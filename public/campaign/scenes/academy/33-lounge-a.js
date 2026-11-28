@@ -847,12 +847,16 @@ scene("deck_inya", {
       ] }
     ] },
     { text: "Your eyes have unfocused. Your voice runs on under your breath." },
-    { say: "rowan", text: "\"…Bubbles soaks the hits. Cute Bunny, Cheering Rabbit, Town Guard, wide and cheap. Haressassins shoot from the turn after they land.\"" },
+    { say: "rowan", text: "\"…Bubbles soaks the hits. Cute Bunny, Cheering Rabbit, Town Guard, wide and cheap. Haressassins strike every turn, from the turn after they land.\"" },
     { say: "rowan", text: "\"Bunny Bombs ticking in the back, and she picks when it goes. Deepsea Idol and Thicket for cover.\" A pause. \"Fast. Thin. Bubbles falls, everything falls.\"" },
     { say: "inya", text: "\"…\"" },
     { text: "She looks at you for a long moment." },
-    { say: "inya", text: "\"Who told you about Bubbles.\"" },
-    { say: "rowan", text: "\"Nobody. It's the whole deck.\"" },
+    { when: (s)=>!(!!s.flags["rowan_beat_inya"] || !!s.flags["rowan_lost_to_inya"] || !!s.duels["ferry_inya"]) && !(!!s.flags["ferry_inya_won"] || !!s.flags["ferry_inya_lost"]), say: "inya", text: "\"Who told you about Bubbles.\"" },
+    { when: (s)=>!(!!s.flags["rowan_beat_inya"] || !!s.flags["rowan_lost_to_inya"] || !!s.duels["ferry_inya"]) && !(!!s.flags["ferry_inya_won"] || !!s.flags["ferry_inya_lost"]), say: "rowan", text: "\"Nobody. It's the whole deck.\"" },
+    { when: (s)=>(!!s.flags["rowan_beat_inya"] || !!s.flags["rowan_lost_to_inya"] || !!s.duels["ferry_inya"]), say: "inya", text: "\"You sat across from it *once*.\" Accusing. \"People take three games to work out what Bubbles is for. Some never do.\"" },
+    { when: (s)=>(!!s.flags["rowan_beat_inya"] || !!s.flags["rowan_lost_to_inya"] || !!s.duels["ferry_inya"]), say: "rowan", text: "\"Once was enough. She's the whole deck.\"" },
+    { when: (s)=>!(!!s.flags["rowan_beat_inya"] || !!s.flags["rowan_lost_to_inya"] || !!s.duels["ferry_inya"]) && (!!s.flags["ferry_inya_won"] || !!s.flags["ferry_inya_lost"]), say: "inya", text: "\"You *watched*. From two benches away.\" Accusing. \"Nobody gets Bubbles from two benches away.\"" },
+    { when: (s)=>!(!!s.flags["rowan_beat_inya"] || !!s.flags["rowan_lost_to_inya"] || !!s.duels["ferry_inya"]) && (!!s.flags["ferry_inya_won"] || !!s.flags["ferry_inya_lost"]), say: "rowan", text: "\"I was watching her, not you. She's the whole deck.\"" },
     { say: "inya", text: "\"Rude.\" Quietly, delighted. \"Accurate. But rude.\"" },
     AFF("inya", 1, "Understood the plan"),
     DECK("inya"),
@@ -2462,7 +2466,7 @@ scene("isle_gideon", {
     { when: (s)=>!!s.flags["ferry_inya_lost"], say: "gideon", text: "\"Miss Bell carried all four cases to the Tower door, and would not let the porter take one.\" He considers the dome in front of him. \"I had not allowed for that. I have made a note.\"" },
     { when: (s)=>!!s.flags["ferry_table_settled"], say: "gideon", text: "\"Nobody carried anything up the hill but his own.\" The thin smile. \"It was a strange sensation. I find I do not altogether object to it.\"" },
     { text: "A dome door opens. Somebody comes out very red in the face, and somebody else goes in. His eyes follow both, and return." },
-    { say: "gideon", text: "\"They call us by tower, and then by letter. I am P. I have stood here an hour, and I can tell you what nine people play from the way they came out of that door.\"" },
+    { say: "gideon", text: (s)=>{ const d = s.minutes - 810, t = d < 40 ? "since the first door opened" : d < 100 ? "the best part of an hour" : "two hours"; return "\"They call us by tower, and then by letter. I am P. I have stood here " + t + ", and I can tell you what nine people play from the way they came out of that door.\""; } },
     { when: (s)=>!!s.flags["placement_won"], say: "gideon", text: "\"You won yours. Dome two, against a repeating year. The results sheet by the path is public; I read it before I read my own.\"" },
     { when: (s)=>!!s.flags["placement_lost"], say: "gideon", text: "\"You lost yours. Dome two, to a repeating year. The results sheet by the path is public; I read it before I read my own. I should not let it weigh; it is one number, and they have a whole year in which to change it.\"" },
     { when: (s)=>!s.flags["placement_done"] && !s.flags["placement_won"] && !s.flags["placement_lost"], say: "gideon", text: "\"You have not been in yet. They call the cove at half past one. I shall be reading the results sheet; your line before my own.\"" },
@@ -2541,7 +2545,7 @@ scene("isle_anni", {
     { label: "later" },
     { text: "She has moved exactly as far as the shade has, and no further. The booklet is closed on one finger." },
     { say: "anni", text: "\"Mr Vance. Dome one has had a single appeal. It was denied, correctly, in two sentences.\"" },
-    { say: "anni", text: "\"I counted the sentences. Good afternoon.\"" },
+    { say: "anni", text: (s)=>"\"I counted the sentences. Good " + (s.minutes < 720 ? "morning" : s.minutes < 1080 ? "afternoon" : "evening") + ".\"" },
     { time: 3 }
   ]
 });

@@ -596,7 +596,7 @@ scene("chat_row_b6", {
     { jump: "choiceend_3" },
     { label: "opt_7" },
     { say: "rowan", text: "\"I should get on. Good to meet you all.\"" },
-    { say: "sammy", text: "\"Good — afternoon. Yes. Good afternoon.\"" },
+    { say: "sammy", text: (s)=>s.minutes < 720 ? "\"Good — morning. Yes. Good morning.\"" : s.minutes < 1080 ? "\"Good — afternoon. Yes. Good afternoon.\"" : "\"Good — evening. Yes. Good evening.\"" },
     { end: true },
     { jump: "choiceend_3" },
     { label: "choiceend_3" }

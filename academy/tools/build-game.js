@@ -19,7 +19,7 @@ if (/fonts\.googleapis/.test(head)) throw new Error('Google-Fonts-Verweis nicht 
 let tail = fs.readFileSync(path.join(src, '_tail.html'), 'utf8');
 tail = tail.replace("new Audio('sounds/' + name", "new Audio('/sounds/' + name");
 if (!/'\/sounds\/'/.test(tail)) throw new Error('Klangpfad nicht ersetzt');
-tail = tail.replace('<script src="save-ui.js"></script>', '<script src="save-ui.js"></script>\n<script src="game-bridge.js"></script>');
+tail = tail.replace('<script src="calendar-ui.js"></script>', '<script src="calendar-ui.js"></script>\n<script src="game-bridge.js"></script>');
 let html = head + '\n' + body.replace(/"music\/(bgm_[a-z0-9_]+\.ogg)"/g, '"/music/$1"') + '\n' + tail;
 if (!/<\/html>\s*$/.test(html)) html += '\n</body></html>\n';
 // Farb-Regel des Spiels (CLAUDE.md): Oberflächenfarben der Academy (CSS in <style>) rasten auf die 256-Farben-Palette ein.

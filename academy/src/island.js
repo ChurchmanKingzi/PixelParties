@@ -123,12 +123,79 @@
   // Damit Figuren auf Treppe und Dach nicht vom Deckshaus verdeckt werden, wird es zerlegt: Dach, Treppe und der Treppenschacht der
   // Front werden in die (flachen) Bodenbilder des Schiffs gebacken; stehend bleiben nur die Frontwand links und rechts der Treppe
   // und die beiden Rettungsboote (unter denen man auf den Seitengängen hindurchgeht). Alles pixelgenau aus objects.png, ohne Skalierung.
+  // Diagonal gedrehte Gebäude (Name endet auf _ne/_nw/_se/_sw/_e/_w, mindestens 3 Zellen breit) hatten nur ihr rechteckiges
+  // Sperrfeld: neben der schrägen Wand blieben Zellen frei, und wer dort ging, verschwand hinter dem Bild in der Wand. Jetzt wird
+  // jede Zelle gesperrt, deren Mitte das Bild deckt (Alpha), außer rund um die Türen (Türpunkt bzw. Türzelle, 1 Zelle Rand).
+  // Ausgenommen die Pfahlbungalows der Commons (bungalow*): hinter ihnen liegt der Strand, auf dem Figuren stehen.
+  function maskDiagonals(D, img) {
+    if (window.__ppNoMask) return;
+    const T = 16, DIAG = /_(ne|nw|se|sw|e|w)$/;
+    const cv = document.createElement('canvas'), g = cv.getContext('2d', { willReadFrequently: true });
+    for (const [id, m] of Object.entries(D.maps)) {
+      if (m.inside || !m.objs) continue;
+      const B = bytes(m.block).slice(); let changed = 0;
+      const doorPts = (m.doors || []).map(d => d[5] != null ? [d[5], d[6]] : [d[0] * T + 8, d[1] * T + 8]);
+      for (const o of m.objs) {
+        const n = D.names[o[0]], md = D.ometa[o[0]];
+        if (!n || !DIAG.test(n) || /^bungalow/.test(n) || !md || md[2] < 48) continue;
+        const src = md[11] || img, sx = md[0], sy = md[1], w = md[2], h = md[3], left = o[1] - md[8], top = o[2] - h;
+        cv.width = w; cv.height = h; g.clearRect(0, 0, w, h); g.drawImage(src, sx, sy, w, h, 0, 0, w, h);
+        const px = g.getImageData(0, 0, w, h).data;
+        const op = (x, y) => x >= 0 && y >= 0 && x < w && y < h && px[(y * w + x) * 4 + 3] > 0;
+        for (let cy = Math.floor(top / T); cy <= Math.floor((o[2] - 1) / T); cy++) for (let cx = Math.floor(left / T); cx <= Math.floor((left + w - 1) / T); cx++) {
+          if (cx < 0 || cy < 0 || cx >= m.w || cy >= m.h) continue;
+          const lx = cx * T + 8 - left, ly = cy * T + 10 - top;
+          if (!(op(lx, ly) && op(lx - 4, ly) && op(lx + 4, ly))) continue;
+          if (doorPts.some(([dx, dy]) => Math.abs(dx - (cx * T + 8)) < 24 && Math.abs(dy - (cy * T + 8)) < 24)) continue;
+          if (B[cy * m.w + cx] !== 1) { B[cy * m.w + cx] = 1; changed++; }
+        }
+      }
+      if (changed) m.block = B;
+    }
+  }
+  // Regel (Autor): Ein Weg, der an den Kartenrand stößt, muss dort hinüberführen oder sichtbar enden. Randzellen aus Weg-Terrain,
+  // die nicht in die Nachbarkarte führen (kein Ausgang, oder drüben gesperrt/Wasser), werden zu Boden der Umgebung; unter Bäumen
+  // (gesperrt) auch die Wegzellen dahinter. Läuft ein Weg am Rand entlang, rückt er eine Zelle nach innen, damit er breit bleibt.
+  function fixEdges(D) {
+    if (window.__ppNoEdgeFix) return;
+    const PATH = new Set(['dirt', 'cobble', 'plaza', 'plank', 'gravel'].map(n => D.terrains.indexOf(n)));
+    const GROUND = new Set(['grass', 'meadow', 'shade'].map(n => D.terrains.indexOf(n))), grass = D.terrains.indexOf('grass');
+    const terrOf = (m) => bytes(m.terr);
+    for (const [id, m] of Object.entries(D.maps)) {
+      if (m.inside || !m.terr) continue;
+      const TR = terrOf(m).slice(), B = bytes(m.block); let changed = 0;
+      const W = m.w, H = m.h, at = (x, y) => y * W + x;
+      const repl = (x, y) => {   // häufigstes Nicht-Weg-Terrain ringsum (begehbar), sonst Gras
+        const n = {}; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= W || Y >= H) continue; const v = TR[at(X, Y)]; if (!PATH.has(v) && v >= 2) n[v] = (n[v] || 0) + 1; }
+        let best = grass, c = 0; for (const k in n) if (n[k] > c) { c = n[k]; best = +k; } return best;
+      };
+      for (const s of ['N', 'S', 'W', 'E']) {
+        const to = m.exits && m.exits[s], N = to && D.maps[to], NB = N && bytes(N.block), NT = N && terrOf(N);
+        const len = s === 'N' || s === 'S' ? W : H;
+        for (let k = 0; k < len; k++) {
+          const cell = (d) => s === 'N' ? [k, d] : s === 'S' ? [k, H - 1 - d] : s === 'W' ? [d, k] : [W - 1 - d, k];
+          const [x, y] = cell(0), i = at(x, y); if (!PATH.has(TR[i])) continue;
+          if (N && B[i] !== 1) {
+            const tx = s === 'W' ? N.w - 1 : s === 'E' ? 0 : x, ty = s === 'N' ? N.h - 1 : s === 'S' ? 0 : y;
+            if (tx < N.w && ty < N.h && NB[ty * N.w + tx] !== 1 && NT[ty * N.w + tx] >= 2) continue;   // führt hinüber
+          }
+          if (B[i] === 1) { for (let d = 0; d < 6; d++) { const [X, Y] = cell(d), j = at(X, Y); if (!PATH.has(TR[j]) || B[j] !== 1) break; TR[j] = repl(X, Y); changed++; } continue; }
+          TR[i] = repl(x, y); changed++;
+          const [x1, y1] = cell(1), [x2, y2] = cell(2);
+          if (PATH.has(TR[at(x1, y1)]) && !PATH.has(TR[at(x2, y2)]) && GROUND.has(TR[at(x2, y2)]) && B[at(x2, y2)] !== 1) TR[at(x2, y2)] = TR[at(x1, y1)];
+        }
+      }
+      if (changed) m.terr = TR;
+    }
+  }
   async function ship(D, base) {
     const F = D.maps.ferry; if (!F || D.__ship) return D; D.__ship = true;
     const idx = (n) => D.names.indexOf(n), iDH = idx('ship_deckhouse'), iST = idx('ship_stair');
     const dhO = F.objs.find(o => o[0] === iDH), stO = F.objs.find(o => o[0] === iST);
     if (!dhO || !stO) return D;
     let img; try { img = await loadImg(base + 'objects.png'); } catch (e) { return D; }
+    try { maskDiagonals(D, img); } catch (e) { console.warn('maskDiagonals', e); }
+    try { fixEdges(D); } catch (e) { console.warn('fixEdges', e); }
     const md = D.ometa[iDH], ms = D.ometa[iST], dl = dhO[1] - md[8], dt = dhO[2] - md[3], sl = stO[1] - ms[8], st = stO[2] - ms[3];
     const RAIL = 213, G0 = 43, G1 = 65;            // Zeile der Dachreling (Bildzeile), Spalten des Treppenschachts in der Front
     for (const n of ['ship_base_0', 'ship_base_1']) {
@@ -164,10 +231,32 @@
     return D;
   }
 
+  // Aufschriften der Schilder (engine.js lookText): was wirklich auf dem Schild steht. Fehlt ein Eintrag, zeigt das Schild
+  // den Namen des nächsten Ortes in Großbuchstaben.
+  const SIGNS = {
+    commons_beach: 'THE COMMONS \u2014 EVERYBODY STARTS SOMEWHERE',
+    commons_shore: 'NO LIFEGUARD ON DUTY \u00b7 SWIM AT YOUR OWN RISK',
+    bonfire_pit: 'BONFIRE PIT \u00b7 FIRES OUT BY ONE \u00b7 MAMA IS WATCHING',
+    commons_kitchen: "MAMA'S KITCHEN \u00b7 DINNER AT SIX \u00b7 NO DECKS AT THE TABLE",
+    main_gate: 'PIXEL ACADEMY \u00b7 WELCOME, DUELISTS',
+    ferry_dock: 'ACADEMY FERRY \u00b7 SMUG COINS ONLY PAST THE ARCH',
+    campus_store: 'THE CAMPUS STORE \u00b7 BOOSTERS AT LIST PRICE',
+    job_board: 'JOB BOARD \u00b7 YELLOW: CAMPUS \u00b7 GREEN: TOWN \u00b7 RED: URGENT',
+    rare_lobby: 'RARE HALL \u00b7 RESIDENTS AND SIGNED-IN GUESTS',
+    trial_dome: 'TRIAL DOMES 1\u20134 \u00b7 RANKED MATCHES BY BOOKING',
+    duel_terraces: 'DUEL TERRACES \u00b7 RESULTS TO THE REGISTRAR OR THEY DID NOT HAPPEN',
+    great_arena: 'THE GREAT ARENA',
+    quad: 'THE QUAD \u00b7 KEEP OFF THE FOUNTAIN',
+    library: 'THE LIBRARY \u00b7 SILENCE, PLEASE \u00b7 NO SHUFFLING',
+    infirmary: 'INFIRMARY \u00b7 RING THE BELL',
+    pool: 'POOL \u00b7 LANES IN DORM COLOURS \u00b7 NO DIVING',
+    spectral_lobby: 'SPECTRAL TOWER \u00b7 BY INVITATION',
+  };
   function patch(D) {
     if (D.__island) return D; D.__island = true;
     addSprites(D);
     const M = D.maps, C = M.commons;
+    for (const m of Object.values(M)) for (const pl of (m.places || [])) if (SIGNS[pl.id]) pl.sign = SIGNS[pl.id];
     // Nummern an die Türen
     for (const [id, n] of Object.entries(BUNGALOWS)) if (M[id]) M[id].name = 'Bungalow ' + n;
     if (M.commons__6) M.commons__6.name = 'Bungalow 7 — Your Room';

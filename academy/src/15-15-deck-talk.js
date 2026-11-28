@@ -454,7 +454,7 @@ scene("deck_inya", {
     { text: "Rowan's eyes have unfocused. His voice runs on under his breath." },
     {
       say: "rowan",
-      text: "\"…Bubbles soaks the hits. Cute Bunny, Cheering Rabbit, Town Guard, wide and cheap. Haressassins shoot from the turn after they land. Bunny Bombs ticking in the back, and she picks when it goes. Deepsea Idol and Thicket for cover.\" A pause. \"Fast. Thin. Bubbles falls, everything falls.\""
+      text: "\"…Bubbles soaks the hits. Cute Bunny, Cheering Rabbit, Town Guard, wide and cheap. Haressassins strike every turn, from the turn after they land. Bunny Bombs ticking in the back, and she picks when it goes. Deepsea Idol and Thicket for cover.\" A pause. \"Fast. Thin. Bubbles falls, everything falls.\""
     },
     { say: "inya", text: "\"…\"" },
     { text: "She looks at him for a long moment." },

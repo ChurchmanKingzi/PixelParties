@@ -181,11 +181,11 @@ scene("room_goldfish", {
       text: (s) => "\"Goldfishing,\" the forums call it: playing a deck against nobody, to see if it works. You shuffle " + WORDS(DECKCOUNT(s).main) + " cards, deal a seven, and play the hand out against an invisible opponent, turn by turn, all by yourself."
     },
     { text: "It is a comfort. It is the only table in the world where your hands do not shake." },
+    { time: 25 },
     {
-      text: "Two hours later, a row of cards across the blanket, the phone unlocked, the sea hushing, you realise that it has become the sort of afternoon in which the future is a single, very large, very friendly turn that has not happened yet."
+      text: (s) => { const m = s.minutes, tod = m < 660 ? "morning" : m < 720 ? "late morning" : m < 1020 ? "afternoon" : m < 1260 ? "evening" : "night"; return "Not half an hour later, a row of cards across the blanket, the phone unlocked, the sea hushing, you realise that it has become the sort of " + tod + " in which the future is a single, very large, very friendly turn that has not happened yet."; }
     },
-    { flag: "goldfished" },
-    { time: 25 }
+    { flag: "goldfished" }
   ]
 });
 
@@ -202,7 +202,7 @@ scene("room_letter", {
       text: "*Don't be scared of the real table. A card on a table is the same card it is on a screen. It is the people who are different. They are scarier and better, and you have the second kind of courage already, you just haven't met the first.*"
     },
     { text: "*Call me when you land. Or text, if the signal is bad. Eat something green.*" },
-    { text: "*The dryers are broken again. I am handling it.*" },
+    { text: "*The dryers will break again the minute you are gone. I will handle it.*" },
     { text: "*Love, Dee.*" },
     {
       text: "*P.S. I put sweets in the bottom of the bag. Don't tell your Uncle Marcus. He thinks they're for him.*"
@@ -747,7 +747,7 @@ scene("welcome_supper", {
     { text: "Further down, the one white collar at the table: Freddie, hair still wet, has taken two helpings and is explaining the anatomy of an octopus to an uninterested bench." },
     { text: "From bungalow 4: Maisie is taking the pepper mill apart. Fiona, in black lace, is saying grace in a very deep voice. Leona, ordinary, pleasant, forgettable, has chosen the seat nearest the door." },
     {
-      text: "From bungalow 5: Ed is leaning back on two legs of his chair asking Mama which part of the island is forbidden. Tomi is already trading something under the table, quietly, with a boy you do not recognise. Viktor Hale is not here."
+      text: "From bungalow 5: Ed is leaning back on two legs of his chair asking Mama which part of the island is forbidden. Tomi is already trading something under the table, quietly, with a boy you do not recognise. The third place on their bench is empty."
     },
     {
       text: "From bungalow 6: Sammy, silent at people. Tobias, eating like someone who counts meals. Dmitri, wide awake when everyone else is fading."
@@ -764,9 +764,10 @@ scene("welcome_supper", {
       text: "The whole table, in ragged unison, from the people who have apparently been told this already: \"TELL THE SPOON.\""
     },
     { say: "odalys", text: "\"Good! Eat!\"" },
-    { when: (s)=>!(!!!s.flags["met_viktor"]), jump: "next_11" },
     { text: "The door bangs open." },
+    { when: (s)=>!!s.flags["met_viktor"], text: "Viktor Hale, mud to both knees, has arrived late. The hat with the pale-blue feather, the gold jacket worn like something borrowed, the coil of rope, the brass compass in his fist." },
     {
+      when: (s)=>!s.flags["met_viktor"],
       text: "A lean, tanned boy in a gold jacket worn like something borrowed, in a wide-brimmed grey-brown hat with a pale-blue feather in the band, mud to both knees, has arrived late. He carries a coil of rope and a brass compass."
     },
     {
@@ -774,13 +775,24 @@ scene("welcome_supper", {
       alias: "???",
       text: "\"Sorry. I was — there's a path past the waterfall. I was exploring. It isn't on the map.\" A long pause. \"Mm.\""
     },
-    { say: "odalys", text: "\"SIT. Wash your hands. You smell of mountain.\"" },
+    { say: "odalys", text: "\"Viktor Hale! SIT. Wash your hands. You smell of mountain.\"" },
     {
       run: (s,io)=>{ s.names = s.names || {}; if (!s.names["viktor"]) s.names["viktor"] = "Viktor Hale"; if (io && io.popup && !s.flags["met_viktor"]) io.popup({ type: 'met', id: "viktor", name: "Viktor Hale" }); }
     },
     { flag: "met_viktor" },
-    { label: "next_11" },
-    { label: "end_10" },
+    { text: "The only gap left on the benches is the one nearest the door, beside Leona. He folds himself into it, rope and all." },
+    { say: "viktor", text: "\"Paths come off maps for a reason.\" Low, to nobody. \"The Thornrigg Edge case. Thirty years back. Three walkers on a path somebody had rubbed off the map. Two came down.\"" },
+    { say: "leona", text: "\"And the rope came down with neither of them.\" Even, mild, without looking up from her plate. \"Somebody made a novel of it afterwards. It cheated. It gave the rope to a twin.\"" },
+    { say: "viktor", text: "\"There was no twin.\"" },
+    { say: "leona", text: "\"No. Knox's tenth rule: no twins, unless the reader has been warned. That is why it cheated.\"" },
+    { text: "Viktor turns his head and looks at her: not at the horizon, not at the door. It lasts about as long as one of his bearings." },
+    { say: "viktor", text: "\"Most people only ask about the rope.\"" },
+    { text: "Neither of them says another word to the other all evening. But the salt goes back and forth between them before either has asked for it." },
+    REL("leona", "viktor"),
+    NOTE("viktor", "Collects real, unsolved murder cases and tells them flat, as warnings."),
+    NOTE("viktor", "At the first supper he and Leona found out in two sentences that his murder cases and her detective novels overlap."),
+    NOTE("leona", "At the first supper she and Viktor found out in two sentences that her detective novels and his murder cases overlap."),
+    { flag: "supper_leona_viktor" },
     {
       text: "Ed asks Mama which part of the island is forbidden, and is told, very kindly and very firmly, that she will not be answering that. He seems delighted. He makes a note."
     },

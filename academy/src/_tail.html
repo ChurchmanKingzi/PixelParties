@@ -12,12 +12,17 @@ function newState(){const st=W.start,known=[];for(const[id,l]of Object.entries(W
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(KEY+'_at',String(Date.now()));}catch(e){} if(window.ppAcademyHooks)window.ppAcademyHooks.saved();}
 function load(){try{const r=localStorage.getItem(KEY);if(r){const s=JSON.parse(r);if(s&&s.v===3)return s;}}catch(e){}return null;}
 const mutate = (fn) => { const b = { c: S.coins, it: Object.assign({}, S.items), co: Object.assign({}, S.collection) }; fn(S); save(); renderTop(); foundToasts(b); };
+// Gefundenes zeigt eine Einblendung UND ist hörbar (je Änderung ein Klang: Karte > Gegenstand > Münzen).
 function foundToasts(b){
   try {
-    if (S.coins !== b.c) { const d = S.coins - b.c; if (d > 0) toast('', '+' + d + ' SC', ''); else if (d < 0 && b.c !== undefined) toast('down', d + ' SC', ''); }
-    for (const k of Object.keys(S.items)) if ((S.items[k] || 0) > (b.it[k] || 0)) toast('deck', 'Item found', esc(k));
+    let snd = null;
+    if (S.coins !== b.c) { const d = S.coins - b.c; if (d > 0) { toast('', '+' + d + ' SC', ''); snd = snd || 'gold_gain'; } else if (d < 0 && b.c !== undefined) toast('down', d + ' SC', ''); }
+    for (const k of Object.keys(S.items)) if ((S.items[k] || 0) > (b.it[k] || 0)) { toast('deck', 'Item found', esc(k)); snd = 'shop_purchase'; }
     for (const k of Object.keys(b.it)) if ((S.items[k] || 0) < b.it[k]) toast('', 'Item handed over', esc(k));
-    for (const k of Object.keys(S.collection)) if ((S.collection[k] || 0) > (b.co[k] || 0)) toast('up', 'Card found', esc(k));
+    let cards = 0;
+    for (const k of Object.keys(S.collection)) if ((S.collection[k] || 0) > (b.co[k] || 0)) { toast('up', 'Card found', esc(k)); cards++; }
+    if (cards && cards < 6) snd = 'reveal';   // ein ganzer Booster hat seine eigene Öffnung samt Klängen
+    if (snd) sfx(snd, .5);
   } catch (e) {}
 }
 function renderTop(){
@@ -313,7 +318,9 @@ const runner = cmpMakeRunner(io);
 
 // ───────── Ablauf: Karte = Erkundung, Gespräch = Szene ─────────
 async function fade(fn){ const f = $('fade'); f.classList.add('on'); await sleep(300); await fn(); await sleep(70); f.classList.remove('on'); }
-function setView(v){ view = v; $('app').classList.toggle('mapview', v === 'map'); $('conv').hidden = v !== 'conv'; $('cactors').hidden = v !== 'conv'; $('mapRoot').hidden = v !== 'map'; if (CMAP) CMAP.pause(v !== 'map'); renderTop(); }
+function setView(v){ view = v; $('app').classList.toggle('mapview', v === 'map');
+  // Zurück auf der Karte: die Szene davor ist vorbei, also keine offene Textbox mehr (weder die Szenen-Box noch eine Lesebox der Karte)
+  if (v === 'map') { $('txt').innerHTML = ''; $('spk').hidden = true; $('choices').innerHTML = ''; $('more').hidden = true; $('review').hidden = true; if (CMAP && CMAP.hideSay && !CMAP.panning) CMAP.hideSay(); } $('conv').hidden = v !== 'conv'; $('cactors').hidden = v !== 'conv'; $('mapRoot').hidden = v !== 'map'; if (CMAP) CMAP.pause(v !== 'map'); renderTop(); }
 async function playScene(id, nested){
   const sc = STORY.scenes[id];
   if (!sc) { console.error('Scene missing', id); return null; }
@@ -393,6 +400,21 @@ async function goPlace(id){
 }
 // Zu Fuß angekommen: Wer einen Raum betritt (oder aus einem heraustritt), ist an dem Ort der Geschichte, der dort liegt; ohne Klick, ohne Überblendung,
 // solange dort keine Szene wartet.
+// Beim ersten Betreten eines Außengebiets: die Beschreibung des Gebiets (Kartenpanel, PaMapPlaces[...].sight) erscheint, und die
+// Kamera fährt über die Orte des Gebiets und zurück zum Spieler. Merkt sich besuchte Gebiete in S.areasSeen.
+async function areaIntro(A){
+  if (!S || busy || view !== 'map' || !CMAP || CMAP.A !== A || A.inside || CMAP.panning) return;
+  if ((S.areasSeen || {})[A.id]) return;
+  const P = (typeof PaMapPlaces !== 'undefined' && PaMapPlaces) || {};
+  const places = (A.places || []).filter(p => P[p.id] && P[p.id].sight);
+  if (!places.length) return;
+  mutate(s => { (s.areasSeen = s.areasSeen || {})[A.id] = true; });
+  const nm = String(A.name || ''), near = (p) => (p.x - CMAP.P.x / 16) ** 2 + (p.y - CMAP.P.y / 16) ** 2;
+  const main = places.find(p => nm.indexOf(P[p.id].name) >= 0) || places.slice().sort((a, b) => near(a) - near(b))[0];
+  CMAP.say(P[main.id].name || main.name, P[main.id].sight);
+  const pts = places.slice(0, 3).map(p => [p.x, p.y]);
+  try { await CMAP.pan(pts, 1700); } catch (e) {}
+}
 async function walkedInto(A, from){
   if (!S || busy || view !== 'map' || !CMAP || CMAP.A !== A) return;
   if (!A.inside && !(from && from.inside)) return;                                   // nur Türen, nicht die Ränder der Außenkarten
@@ -464,7 +486,7 @@ async function initMap(){
       look: window.CalderaIsland ? Object.entries(CalderaIsland.LOOK).map(([k, v]) => [new RegExp('^' + k), v]) : [],
       canAct: () => view === 'map' && !busy && $('overlay').hidden,
       onPlace: (p) => { near = p; updateBar(); renderTop(); },
-      onArea: (A) => { const from = curArea; curArea = A; if (S) renderTop(); setTimeout(() => walkedInto(A, from), 60); },
+      onArea: (A) => { const from = curArea; curArea = A; if (S) renderTop(); setTimeout(() => walkedInto(A, from), 60); setTimeout(() => areaIntro(A), 900); },
       onSpot: (sp) => { if (view === 'map' && !busy) spotAct(sp); },
       onTalk: (npc) => { if (DATA.followers[npc.id]) { if (view === 'map') { sfx('ui_prompt_open', .4); talkFollower(npc.id); } return; } const all = Object.entries(W.locations).flatMap(([lid, l]) => (l.objects || []).map(o => Object.assign({}, o, { at: lid }))); const o = all.find(x => x.id === npc.id); if (o && view === 'map') { sfx('ui_prompt_open', .4); talkTo(o); } },
     });
@@ -673,3 +695,4 @@ function askName(){
 <script src="cards-ui.js"></script>
 <script src="profile-ui.js"></script>
 <script src="save-ui.js"></script>
+<script src="calendar-ui.js"></script>

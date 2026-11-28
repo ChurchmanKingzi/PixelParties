@@ -3109,9 +3109,9 @@
     },
     {
      "w": "viktor",
-     "label": "friends",
-     "pub": false,
-     "from": 30
+     "label": "fellow sleuths",
+     "pub": true,
+     "from": 1
     },
     {
      "w": "marrow",
@@ -3704,9 +3704,9 @@
     },
     {
      "w": "leona",
-     "label": "friends",
-     "pub": false,
-     "from": 30
+     "label": "fellow sleuths",
+     "pub": true,
+     "from": 1
     },
     {
      "w": "eloise",

@@ -1949,7 +1949,7 @@ scene("isle_rana", {
       { text: "\"You found the one place on the row where nobody can come up behind you.\"", steps: [
         { say: "rowan", text: "\"You found the one place on the row where nobody can come up behind you.\"" },
         { say: "rana", text: "\"Tide covers the low ones by six. This one stays dry.\"" },
-        { say: "rowan", text: "\"You've been on this island a couple of hours.\"" },
+        { say: "rowan", text: (s) => { const d = s.minutes - 640, t = d < 45 ? "under an hour" : d < 90 ? "an hour" : d < 150 ? "two hours" : d < 210 ? "three hours" : d < 270 ? "four hours" : "half the day"; return "\"You've been on this island " + t + ".\""; } },
         { say: "rana", text: "\"There's a line on the rock where the weed stops. Use your eyes.\"" },
         { text: "There is a line, now that you look: dark weed below it, dry black rock above. It is also, you notice, the furthest rock from the row there is. You suspect that was the real requirement." }
       ] },

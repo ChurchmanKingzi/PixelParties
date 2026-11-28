@@ -488,7 +488,8 @@ scene("ferry_leona", {
     { when: (s)=>!!s.flags["met_leona"], jump: "again" },
     { text: "There is a muster notice screwed to the bulkhead at the bow end of the port walkway: a plan of the ship, two lifeboats, a column of small print. You have walked past it twice this morning." },
     { text: "The third time there is a girl standing in front of it, and you have the uncomfortable feeling that she was there the other two times as well." },
-    { text: "Medium everything. Mousy-brown hair parted in the middle, grey-blue eyes, a gold jacket with its grey collar buttoned exactly as issued, a canvas satchel with a broken buckle. A steel wristwatch a size too large slides down her arm as she lifts a finger to the plan." },
+    { text: "Medium everything. Mousy-brown hair parted in the middle, grey-blue eyes, a gold jacket with its grey collar buttoned exactly as issued, a canvas satchel with a broken buckle and the cracked spine of a paperback showing at its mouth." },
+    { text: "A steel wristwatch a size too large slides down her arm as she lifts a finger to the plan." },
     { say: "leona", alias: "Girl with a satchel", text: "\"Two boats. Thirty persons each.\" An even, mild voice. \"That is enough. I wanted to be sure before I sat down.\"" },
     { choice: [
       { text: "\"Sorry. I didn't see you there.\"", steps: [
@@ -502,6 +503,8 @@ scene("ferry_leona", {
         { say: "rowan", text: "\"You counted the lifeboats?\"" },
         { say: "leona", alias: "Girl with a satchel", text: "\"And the life jackets. Forty-eight, in four lockers. One of the lockers is being sat on.\"" },
         { say: "leona", alias: "Girl with a satchel", text: "\"I like to know how a thing is arranged before I trust it. It takes very little time, and then one can enjoy the view.\"" },
+        { say: "leona", alias: "Girl with a satchel", text: "\"Besides, in a detective novel the person who counts the lifeboats is either the detective or the first body. I prefer to be neither.\"" },
+        { flag: "leona_said_novels" },
         AFF("leona", 2, "Asked what she was doing")
       ] },
       { text: "\"Is it enough? I never thought to check.\"", steps: [
@@ -583,7 +586,7 @@ scene("ferry_leona", {
 scene("chat_leona_ferry", {
   steps: [
     { label: "top" },
-    { when: (s)=>!(s.flags["chat_leona_ferry_1"] && s.flags["chat_leona_ferry_2"] && s.flags["chat_leona_ferry_3"]), jump: "menu" },
+    { when: (s)=>!(s.flags["chat_leona_ferry_1"] && s.flags["chat_leona_ferry_2"] && s.flags["chat_leona_ferry_3"] && s.flags["chat_leona_ferry_4"]), jump: "menu" },
     { flag: "chat_leona_ferry_done" },
     { say: "leona", text: "\"That is everything I have this morning, Rowan. It was more than I usually part with. I didn't mind.\"" },
     { end: true },
@@ -697,6 +700,16 @@ scene("chat_leona_ferry", {
         { flag: "chat_leona_ferry_3" },
         { time: 3 }
       ]),
+      { text: "\"Detective or first body. You've read a lot of murders.\"", when: (s)=>!!s.flags["leona_said_novels"] && !s.flags["chat_leona_ferry_4"], hint: "From what she said", steps: [
+        { say: "rowan", text: "\"Detective or first body. You've read a lot of murders.\"" },
+        { say: "leona", text: "\"All the old ones, more or less.\" She touches the paperback at the mouth of her satchel. \"This is Agatha Christie. Strangers in a house, and one of them is not who they say.\"" },
+        { scene: "leona_books_ferry" }
+      ] },
+      { text: "\"There's a paperback in your satchel. What are you reading?\"", when: (s)=>!s.flags["leona_said_novels"] && !s.flags["chat_leona_ferry_4"], steps: [
+        { say: "rowan", text: "\"There's a paperback in your satchel. What are you reading?\"" },
+        { say: "leona", text: "\"A murder.\" She does not take it out. \"Agatha Christie. Strangers in a house, and one of them is not who they say. It seemed suitable for a boat.\"" },
+        { scene: "leona_books_ferry" }
+      ] },
       { text: "\"I'll let you get back to the notice.\"", steps: [
         { say: "rowan", text: "\"I'll let you get back to the notice.\"" },
         { say: "leona", text: "\"I have finished the notice. But thank you, Rowan.\"" },
@@ -704,6 +717,37 @@ scene("chat_leona_ferry", {
       ] }
     ] },
     { jump: "top" }
+  ]
+});
+
+scene("leona_books_ferry", {
+  steps: [
+    { say: "leona", text: "\"I have read it four times. I know who did it. Now I read it to see how fair she is about it.\"" },
+    { choice: [
+      { text: "\"Fair? To whom?\"", steps: [
+        { say: "rowan", text: "\"Fair? To whom?\"" },
+        { say: "leona", text: "\"To the reader. There are rules. Father Ronald Knox wrote ten of them.\" The mild voice takes on the rhythm of a list learnt by heart." },
+        { say: "leona", text: "\"One: the murderer appears early. Two: no ghosts. Three: not more than one secret room or passage. Six: no lucky accident may help the detective.\"" },
+        { say: "leona", text: "\"Ten: no twins, unless the reader has been warned.\" A pause. \"I leave out five. It was a prejudice, not a rule.\"" },
+        { flag: "leona_said_knox" },
+        NOTE("leona", "Can recite Father Knox's ten rules for a fair detective story, all but the fifth."),
+        AFF("leona", 2, "Asked about the rules")
+      ] },
+      { text: "\"Four times? I'd want a new one by now.\"", steps: [
+        { say: "rowan", text: "\"Four times? I'd want a new one by now.\"" },
+        { say: "leona", text: "\"S. S. van Dine wrote twenty rules for the people who write them. The first is that the reader must have the same chance as the detective.\"" },
+        { say: "leona", text: "\"The second time through, you are the detective. I find that very restful.\"" },
+        AFF("leona", 1, "Asked what she thinks")
+      ] },
+      { text: "\"So which of us on this boat is the murderer?\"", hint: "Dry", steps: [
+        { say: "rowan", text: "\"So which of us on this boat is the murderer?\"" },
+        { say: "leona", text: "\"Nobody has died. It is far too early to say.\" Not a flicker. \"If somebody does, I shall tell you first. You asked nicely.\"" },
+        AFF("leona", 1, "Played along")
+      ] }
+    ] },
+    NOTE("leona", "Loves classic detective novels (Agatha Christie, S. S. van Dine) and rereads them to see whether they play fair."),
+    { flag: "chat_leona_ferry_4" },
+    { time: 3 }
   ]
 });
 
@@ -1382,18 +1426,18 @@ scene("row_b4", {
     { when: (s)=>!!s.flags["leona_ferry_met"], text: "This time you look at the step first. Leona is sitting on it, satchel on her knee, as much a part of the porch as the boards." },
     { when: (s)=>!!s.flags["leona_ferry_met"], say: "leona", text: "\"Rowan.\" Even and mild. \"You looked at the step before you looked at the bench. Thank you.\"" },
     { when: (s)=>!s.flags["leona_ferry_met"], text: "It takes you a moment to see that there is a third person: Leona, on the step, satchel on her knee, as much a part of the porch as the boards." },
-    { when: (s)=>!s.flags["leona_ferry_met"], say: "leona", text: "\"Hello, Rowan.\" Even and mild. \"It's all right. It took Maisie an hour.\"" },
+    { when: (s)=>!s.flags["leona_ferry_met"], say: "leona", text: (s) => { const d = s.minutes - 680, t = d < 30 ? "a good ten minutes" : d < 75 ? "half an hour" : "an hour"; return "\"Hello, Rowan.\" Even and mild. \"It's all right. It took Maisie " + t + ".\""; } },
     { jump: "leona_done" },
     { label: "leona_new" },
     { text: "A third girl is sitting on the step, so ordinary that for a second you take her for part of the porch. Medium everything: mousy-brown hair parted in the middle, grey-blue eyes, a canvas satchel on her knee." },
     { say: "leona", alias: "Girl with a satchel", text: "\"Hello.\" An even, mild voice. \"I'm Leona.\"" },
     MET("leona", "Leona"),
-    { say: "maisie", text: "\"She's ours an' all. Sat there an hour before I clocked her. I asked which qualifier she came through, and d'you know what she said?\"" },
+    { say: "maisie", text: (s) => { const d = s.minutes - 680, t = d < 30 ? "a good ten minutes" : d < 75 ? "half an hour" : "an hour"; return "\"She's ours an' all. Sat there " + t + " before I clocked her. I asked which qualifier she came through, and d'you know what she said?\""; } },
     { say: "leona", text: "\"I got in the same way everyone did. There was a form.\"" },
     { label: "leona_done" },
     { when: (s)=>!!s.flags["row_b4_names"], say: "rowan", text: "\"Rowan Vance. Bungalow seven. I'm doing the row.\"" },
     { when: (s)=>!!s.flags["row_b4_names"], say: "maisie", text: "\"Seven! With the loud one. We've heard him. We've heard him from in here with the door shut.\"" },
-    { say: "maisie", text: "\"Four of us to a bungalow, and I'd not have picked better off a list. Not one of us knew till the door. What are the odds?\"" },
+    { say: "maisie", text: "\"Three of us to a bungalow, and I'd not have picked better off a list. Not one of us knew till the door. What are the odds?\"" },
     { say: "leona", text: "\"Small.\"" },
     { when: (s)=>!!s.flags["leona_told_b4"], text: "Leona's eyes meet yours for exactly as long as it takes to say nothing. Then she is looking at her satchel again." },
     { when: (s)=>!!s.flags["leona_told_b4"], think: "Not one of them. She knew before the ferry was halfway over, and it's still hers to keep." },
@@ -1557,6 +1601,13 @@ scene("chat_row_b4", {
                 { say: "rowan", text: "\"Show me one.\"" },
                 { say: "leona", text: "\"The laundry at the end has a back door onto the beach. It sticks. Lift the handle as you push.\"" },
                 { say: "leona", text: "\"Now you know one. That seems a fair trade for sitting down.\"" }
+              ] },
+              { text: "\"Doors and keys. That's how a country-house murder starts.\"", steps: [
+                { say: "rowan", text: "\"Doors and keys. That's how a country-house murder starts.\"" },
+                { say: "leona", text: "\"Yes. The good ones print a plan of the house at the front. I always checked the author's arithmetic.\"" },
+                { when: (s)=>!!s.flags["leona_said_knox"], say: "leona", text: "\"And you heard Knox's third rule on the boat. One secret passage, at most. I have not found the Commons' yet.\"" },
+                { when: (s)=>!s.flags["leona_said_knox"], say: "leona", text: "\"Father Knox, who wrote the rules for a fair detective story, allowed one secret passage, at most. I have not found the Commons' yet.\"" },
+                NOTE("leona", "Loves country-house mysteries and checks the house plans printed in the front of them.")
               ] }
             ] },
             AFF("leona", 1, "Asked what she likes"),
@@ -1564,7 +1615,7 @@ scene("chat_row_b4", {
           ] },
           { text: "\"Have you been in the bungalow long? Which bed is yours?\"", when: (s)=>!s.flags["chat_leona_2"], steps: [
             { say: "rowan", text: "\"Have you been in the bungalow long? Which bed is yours?\"" },
-            { say: "leona", text: "\"Since noon. The one by the window. I have made the bed.\"" },
+            { say: "leona", text: "\"Since Mama Odalys marched us down. The one by the window. I have made the bed.\"" },
             { when: (s)=>!s.flags["leona_ferry_met"], say: "leona", text: "\"I remember what you told me. 'Rowan.'\" A beat. \"That is an easy name to remember.\"" },
             { when: (s)=>!!s.flags["leona_ferry_met"], say: "leona", text: "\"I remember what you told me, by the muster notice. 'Rowan Vance.'\" A beat. \"It is an easy name to remember. I would have managed a hard one.\"" },
             { say: "rowan", text: "\"Thank you for remembering.\"" },
@@ -1662,7 +1713,7 @@ scene("row_b6", {
     { label: "tobias_done" },
     { when: (s)=>!s.flags["met_dmitri"], jump: "dmitri_new" },
     { text: "In the hammock, under a grey blanket, Dmitri has one eye open." },
-    { when: (s)=>!!s.flags["dmitri_ferry_met"], say: "dmitri", text: "\"Rowan Vance. You find me horizontal again. They tell me it is afternoon now, which is apparently worse.\"" },
+    { when: (s)=>!!s.flags["dmitri_ferry_met"], say: "dmitri", text: (s)=>"\"Rowan Vance. You find me horizontal again. They tell me it is " + (s.minutes < 720 ? "nearly noon" : "afternoon now") + ", which is apparently worse.\"" },
     { when: (s)=>!!s.flags["dmitri_ferry_tea"], say: "dmitri", text: "\"I have not forgotten the tea. You are owed a fresh one. I pay my debts at midnight.\"" },
     { when: (s)=>!s.flags["dmitri_ferry_met"], say: "dmitri", text: "\"…Rowan. You find me horizontal. I am keeping my strength.\"" },
     { jump: "dmitri_done" },
@@ -1670,7 +1721,7 @@ scene("row_b6", {
     { text: "A hollow-eyed boy in a grey beanie is lying in the hammock under a blanket, one eye open." },
     { say: "dmitri", alias: "Boy under a blanket", text: "\"…Dmitri.\"" },
     { text: "Slow, dry, one word at a time as if each cost something." },
-    { say: "dmitri", alias: "Boy under a blanket", text: "\"Morning is a rumour. It is afternoon. I am keeping my strength.\"" },
+    { say: "dmitri", alias: "Boy under a blanket", text: (s)=>s.minutes < 720 ? "\"Morning is a rumour. Noon is a threat. I am keeping my strength.\"" : "\"Morning is a rumour. It is afternoon. I am keeping my strength.\"" },
     MET("dmitri", "Dmitri"),
     { label: "dmitri_done" },
     { when: (s)=>!!s.flags["row_b6_names"], say: "rowan", text: "\"Rowan Vance. Seven, next door.\"" },
@@ -1855,7 +1906,7 @@ scene("chat_row_b6", {
       ] },
       { text: "\"I should get on. Good to see you all.\"", steps: [
         { say: "rowan", text: "\"I should get on. Good to see you all.\"" },
-        { say: "sammy", text: "\"Good — afternoon. Yes. Good afternoon.\"" },
+        { say: "sammy", text: (s)=>s.minutes < 720 ? "\"Good — morning. Yes. Good morning.\"" : s.minutes < 1080 ? "\"Good — afternoon. Yes. Good afternoon.\"" : "\"Good — evening. Yes. Good evening.\"" },
         { end: true }
       ] }
     ] },
@@ -1881,7 +1932,7 @@ scene("row_b6_coat", {
       { text: "\"Sammy. Drink some water.\"", hint: "Kind", steps: [
         { say: "rowan", text: "\"Sammy. Drink some water.\"" },
         { say: "sammy", text: "\"I'm perfectly —\" He sways, very slightly. \"Yes. All right. Water.\"" },
-        { say: "tobias", text: "\"There's a jug inside the door. I put it there an hour back. He's been walking round it.\"" }
+        { say: "tobias", text: (s) => { const d = s.minutes - 680, t = d < 45 ? "when we got in" : d < 105 ? "an hour back" : "hours back"; return "\"There's a jug inside the door. I put it there " + t + ". He's been walking round it.\""; } }
       ] }
     ] },
     AFF("sammy", 2, "Asked about the coat"),

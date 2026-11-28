@@ -1482,7 +1482,7 @@ scene("isle_freddie", {
         { say: "freddie", text: "\"I should hope so, he's just bitten me.\" She opens her hands a crack. A shell, and then legs. \"Hermit crab. Bad-tempered. Lovely.\"" }
       ] }
     ] },
-    { say: "freddie", text: "\"He lives under bungalow four. I've been on this island three hours and I've already got a friend with an address.\"" },
+    { say: "freddie", text: (s) => { const d = s.minutes - 640, t = d < 45 ? "under an hour" : d < 90 ? "an hour" : d < 150 ? "two hours" : d < 210 ? "three hours" : d < 270 ? "four hours" : "half the day"; return "\"He lives under bungalow four. I've been on this island " + t + " and I've already got a friend with an address.\""; } },
     { text: "She has the rubber notebook out of nowhere and is drawing with the crab balanced on the back of her other hand. He comes out, in six lines, wearing his shell at an angle." },
     { say: "freddie", text: "\"They've given me a whole suite up in the tower. One bed, a bath like a rowing boat, and a pool on the terrace. With *corners*. As if the sea needed corners.\"" },
     { say: "freddie", text: "\"So I come down here, where it hasn't got any. And nobody up there has drawn on anything of mine yet. It's eerie.\"" },
@@ -1532,7 +1532,7 @@ scene("isle_marit", {
     MET("marit", "Marit Solberg"),
     NOTE("marit", "Treats everything as a stage. Narrates, loudly."),
     { label: "common" },
-    { say: "marit", text: "\"Listen to this courtyard. Stone on three sides. It *answers*.\" She claps once, and the hall claps back. \"I have been moving in for two hours and I have carried one bag. The acoustics keep interrupting.\"" },
+    { say: "marit", text: (s) => { const d = s.minutes - 680, t = d < 45 ? "half an hour" : d < 90 ? "an hour" : d < 150 ? "two hours" : d < 210 ? "three hours" : "the *entire* afternoon"; return "\"Listen to this courtyard. Stone on three sides. It *answers*.\" She claps once, and the hall claps back. \"I have been moving in for " + t + " and I have carried one bag. The acoustics keep interrupting.\""; } },
     { choice: [
       { text: "\"Is that your trunk you're standing on?\"", steps: [
         { say: "rowan", text: "\"Is that your trunk you're standing on?\"" },
@@ -1607,7 +1607,7 @@ scene("isle_rafa", {
       ] },
       { text: "\"Does she know you're not one of hers?\"", steps: [
         { say: "rowan", text: "\"Does she know you're not one of hers?\"" },
-        { say: "rafa", text: "\"She has not asked. I have not said.\" Low, with half an eye on the flowered back. \"I walked in and said I can chop. She pointed the spoon at the onions. That was two hours ago. It's the best interview I ever had.\"" }
+        { say: "rafa", text: (s) => { const d = s.minutes - 690, t = d < 45 ? "That was half an hour ago." : d < 90 ? "That was an hour ago." : d < 150 ? "That was two hours ago." : d < 210 ? "That was three hours ago." : "That was straight after the Quad."; return "\"She has not asked. I have not said.\" Low, with half an eye on the flowered back. \"I walked in and said I can chop. She pointed the spoon at the onions. " + t + " It's the best interview I ever had.\""; } }
       ] },
       { text: "\"Give me a knife. I'll take half the hill.\"", steps: [
         { say: "rowan", text: "\"Give me a knife. I'll take half the hill.\"" },

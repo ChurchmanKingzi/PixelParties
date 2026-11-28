@@ -1421,7 +1421,9 @@ function CampaignDeckEditor({ state, onSave, onClose, extra }) {
                 </button>
               )}
             </div>
-            <div className="cmp-card-list" ref={collRef} onMouseLeave={() => setHover(null)}>
+            {/* Eigener, einfarbiger Grund: die Zeilen sind halbtransparent, und der Hintergrund des Fensters ist oben heller als unten —
+                ohne ihn wirkten die oberen Zeilen heller, und dieser Streifen scrollte nicht mit. */}
+            <div className="cmp-card-list" ref={collRef} onMouseLeave={() => setHover(null)} style={{ background: '#12101f' }}>
               {/* Verfügbare Karten stehen oben; was komplett im Deck steckt, folgt
                   unter einer eigenen Zwischenzeile, grau und ohne Typfarbe —
                   so findet man das Verfügbare sofort (Sortierung bleibt in
@@ -1462,7 +1464,9 @@ function CampaignDeckEditor({ state, onSave, onClose, extra }) {
             <div className="cmp-col-head">
               DECK <span className={'cmp-count' + (mainOk ? '' : ' is-bad')}>{mainCount}/60</span>
             </div>
-            <div className="cmp-card-list" ref={deckRef} onMouseLeave={() => setHover(null)}>
+            {/* Eigener, einfarbiger Grund: die Zeilen sind halbtransparent, und der Hintergrund des Fensters ist oben heller als unten —
+                ohne ihn wirkten die oberen Zeilen heller, und dieser Streifen scrollte nicht mit. */}
+            <div className="cmp-card-list" ref={deckRef} onMouseLeave={() => setHover(null)} style={{ background: '#12101f' }}>
               {grouped.map(([name, n]) => (
                 <button key={name} className="cmp-card-row"
                   onMouseEnter={() => setHover(name)}

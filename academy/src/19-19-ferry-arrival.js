@@ -236,7 +236,7 @@ scene("arrival_bow", {
     },
     { jump: "end_8" },
     { label: "next_9" },
-    { say: "baylee", text: "\"Morning, Rowan. Almost afternoon.\" A pause. \"Almost there.\"" },
+    { say: "baylee", text: "\"Morning, Rowan.\" A pause. \"Almost there.\"" },
     { label: "end_8" },
     { when: (s)=>!(!!s.flags["met_ed"]), jump: "next_12" },
     { say: "ed", text: "\"THERE'S A WATERFALL!\"" },

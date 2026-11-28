@@ -1525,7 +1525,7 @@ scene("isle_cas", {
     { when: (s)=>!s.flags["met_cas"], say: "cas", alias: "Boy with a microphone", text: "\"And crossing to the fountain now, Rowan Vance, the Wildcard, the name in ink at the roll call. He's coming straight for the commentary position, which we don't often see.\"" },
     { when: (s)=>!s.flags["met_cas"], say: "cas", alias: "Boy with a microphone", text: "\"Caspian Abernathy. Cas, off air. Auxiliary track, Rare Hall. The microphone isn't plugged into anything; I'll save you asking.\"" },
     MET("cas", "Caspian \"Cas\" Abernathy"),
-    { say: "cas", text: "\"It's been a lively first afternoon here on the Quad. We've had a trunk go down the Rare Hall steps unaccompanied, we've had a gentleman bow to the wrong statue, and the fountain, I'm told, is in the form of its life.\"" },
+    { say: "cas", text: "\"It's been a lively first day here on the Quad. We've had a trunk go down the Rare Hall steps unaccompanied, we've had a gentleman bow to the wrong statue, and the fountain, I'm told, is in the form of its life.\"" },
     { when: (s)=>!!s.flags["chat_cas_3"], say: "cas", text: "\"And an update for you: Okonjo, R. has been found. He was the catering. He has unpacked forty jars of spice and one shirt, and I have described every jar.\"" },
     { when: (s)=>!s.flags["chat_cas_3"], say: "cas", text: "\"My room-mate, meanwhile, has unpacked forty jars of spice and one shirt. I've been describing it from the doorway. He has started holding the jars up to the light for me.\"" },
     { choice: [
@@ -1539,7 +1539,7 @@ scene("isle_cas", {
       ] },
       { text: "\"Do you ever have to play one instead of calling it?\"", steps: [
         { say: "rowan", text: "\"Do you ever have to play one instead of calling it?\"" },
-        { say: "cas", text: "\"A probing question from the guest. Yes. Placement duel, later this afternoon. And they've asked me to take the microphone off for it.\"" },
+        { say: "cas", text: "\"A probing question from the guest. Yes. Placement duel, later today. And they've asked me to take the microphone off for it.\"" },
         { text: "His fingers go to the lapel and rest on the clip." },
         { say: "cas", text: "\"I don't… play quiet, much. We'll see how he gets on.\"" },
         { say: "rowan", text: "\"Call it for me afterwards. I'll listen.\"" },

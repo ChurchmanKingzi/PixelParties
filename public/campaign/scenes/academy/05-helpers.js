@@ -40,6 +40,26 @@ const STORY = helpers.story, DATA = helpers.data;
 //     plant Zufälle; er ist in ihrer Nähe noch genauer als sonst). Optionale Szenen und Entscheidungen, in denen Rowan die
 //     beiden zusammenbringen kann (oder es lässt). Daten: teobalt → freddie „crush“ (ersetzt den früheren stillen Schwarm für
 //     Noor, der gestrichen ist). Entwurf im Playtest (44-teobalt-freddie.js), noch nicht im Repo.
+//   LEONA — vernarrt in klassische Kriminalromane: Agatha Christie, S. S. van Dine, Dorothy L. Sayers (echte Autorennamen
+//     ausdrücklich erlaubt; Buchtitel nur ohne reale Orte; van Dines Detektiv nie beim Namen nennen, er heißt wie der Platzhalter).
+//     Wenn es passt, sagt sie Knox' zehn Regeln für einen fairen Kriminalroman auf (Ronald Knox, „Decalogue“), ganz oder einzeln,
+//     kurz und sinngemäß; die fünfte lässt sie aus („a prejudice, not a rule“). Einziges Thema, bei dem sie von sich aus erzählt.
+//     Tag 1: ferry_leona (Rettungsboote, leona_said_novels), leona_books_ferry (Hub-Thema 4 der Fähre, leona_said_knox),
+//     chat_row_b4 (Geheimgang-Regel), welcome_supper. Bibel: CAST.leona (Trait leona_13, voice, lines, likes).
+//   VIKTOR — True-Crime-Fan: erwähnt gern rätselhafte, in der Spielwelt „echte“ Mordfälle, flach wie ein Wetterbericht, um zu
+//     unterstreichen, dass ein Ort oder ein Vorhaben gefährlich ist; höchstens ein Fall je Szene. Fälle immer ERFUNDEN (Name,
+//     Ort, Jahr; keine echten Verbrechen, keine realen Orte) und nie in der Nähe seines Geheimnisses (keine Höhlen, keine
+//     verschwundenen Väter). Bisher: Saltwren-Überfahrt (ferry_viktor, viktor_case_ferry), Kettlemoor Crater (chat_viktor,
+//     viktor_case_crater), Pennick Strand (isle_viktor, viktor_case_strand), Thornrigg Edge (welcome_supper). Bibel: Trait viktor_12.
+//   LEONA & VIKTOR — merken beim ersten Abendessen in zwei Sätzen, dass sich ihre Interessen decken (welcome_supper: er sitzt
+//     zu spät neben ihr an der Tür; sie kennt den Roman zu seinem Fall und die Knox-Regel, gegen die er verstößt; Flag
+//     supper_leona_viktor, REL leona–viktor). Bonds ab Tag 1 „fellow sleuths“ (tauschen Fälle und Regeln, reden sonst wenig);
+//     die tiefere, unausgesprochene Freundschaft (beide sind wegen eines Elternteils hier) bleibt ab etwa Tag 30 („later“).
+//     Hook h_case_table: nach dem Abendessen am Ende der Küchentafel, Rowan kann sich dazusetzen.
+//   CHUCK — kann als Gegner duelliert werden, aber NICHT an Tag 1 (weder auf der Fähre noch in der Reihe). Erste geeignete
+//     Stelle: The Founder's Story Hour in seiner Werkstatt (Tag 15, danach fast jeden Montag 15:00–16:45, „games against the
+//     Founder“), später auch auf Einladung (chuck_e2). Nur zum Spaß oder um einen albernen Einsatz, nie um etwas Echtes.
+//     Deck „Cute Biseria“ (decks.DECKS.chuck; Gist, Typen, Profil und Situationen dort beschreiben noch den alten Alpha-Stapel).
 //   BRANDEN & GEORGIE — einseitige Rivalität (späterer Nebenstrang, noch nicht ausgeschrieben): Branden (zehn, Spectral) war zweimal
 //     nationaler Meister „ten and under“; ab nächstem Jahr muss er in der U16 spielen, der Kategorie, die Georgie (vierzehn) komplett
 //     dominiert. Er fordert sie bei jedem Turnier heraus (bisher neun „friendlies“, „friendlies don't count“), und sie besiegt ihn IMMER.
