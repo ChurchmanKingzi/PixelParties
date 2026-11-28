@@ -309,7 +309,7 @@ scene("chat_branden", {
     { say: "rowan", text: "\"Tell me about being national champion.\"" },
     {
       say: "branden",
-      text: "\"Two years running. Under tens. The final was in a *school gym*, the other kid cried, I did a lap of honour, they let me keep the trophy for a week.\""
+      text: "\"Two years running. Under tens. The final was in a *school gym*, the other kid cried, I did a lap of honor, they let me keep the trophy for a week.\""
     },
     {
       say: "branden",
@@ -339,7 +339,7 @@ scene("chat_branden", {
       say: "branden",
       text: "\"A *ladder*, Rowan.\" Very patient. \"I'm not a *magician*. Technically I'm *better*.\""
     },
-    { say: "branden", text: "\"Don't tell my mum I said 'roof'. She thinks it was a window.\"" },
+    { say: "branden", text: "\"Don't tell my mom I said 'roof'. She thinks it was a window.\"" },
     {
       add: { aff_branden: 2 }
     },
@@ -481,7 +481,7 @@ scene("ferry_freddie", {
     { say: "rowan", text: "\"I'm Rowan. I can hold your jacket, if you want to lean out a bit further.\"" },
     { say: "freddie", alias: "Girl with goggles on her head", text: "\"Oh, *yes*. Good man. Hold this.\"" },
     {
-      text: "She shrugs the jacket off, tosses it over, and, entirely without ceremony, begins to wriggle out of the top of a wetsuit that you now realise she has been wearing underneath all this time, rolling it down to her waist over a sports top."
+      text: "She shrugs the jacket off, tosses it over, and, entirely without ceremony, begins to wriggle out of the top of a wetsuit that you now realize she has been wearing underneath all this time, rolling it down to her waist over a sports top."
     },
     {
       say: "freddie",
@@ -713,7 +713,7 @@ scene("chat_freddie", {
     {
       choice: [
         { text: "You said five brothers. Where do you fit?", goto: "opt_4", when: (s)=>!!!s.flags["chat_freddie_1"] },
-        { text: "What's your favourite thing in the sea?", goto: "opt_5", when: (s)=>!!!s.flags["chat_freddie_2"] },
+        { text: "What's your favorite thing in the sea?", goto: "opt_5", when: (s)=>!!!s.flags["chat_freddie_2"] },
         { text: "Did you say you're going to design cards?", goto: "opt_6", when: (s)=>!!!s.flags["chat_freddie_3"] },
         {
           text: "You and Sunny both swim, don't you?",
@@ -751,7 +751,7 @@ scene("chat_freddie", {
     { jump: "top" },
     { jump: "choiceend_3" },
     { label: "opt_5" },
-    { say: "rowan", text: "\"What's your favourite thing in the sea?\"" },
+    { say: "rowan", text: "\"What's your favorite thing in the sea?\"" },
     {
       say: "freddie",
       text: "\"Octopuses.\" No hesitation. \"They have three hearts, they can open jars, and every single time somebody tells them to stay in the tank, they leave. I think we'd get on.\""
@@ -801,7 +801,7 @@ scene("chat_freddie", {
     { say: "rowan", text: "\"You and Sunny both swim, don't you?\"" },
     {
       say: "freddie",
-      text: "\"Oh, *Sunny*.\" Warmly, and a little threatening. \"We're racing at dawn tomorrow. Two kilometres. She thinks she's going to win. She has no idea about my breaststroke.\""
+      text: "\"Oh, *Sunny*.\" Warmly, and a little threatening. \"We're racing at dawn tomorrow. Two kilometers. She thinks she's going to win. She has no idea about my breaststroke.\""
     },
     { say: "freddie", text: "\"I'm going to let her think so for a *bit*.\"" },
     {

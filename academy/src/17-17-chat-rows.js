@@ -45,7 +45,7 @@ scene("chat_row_b2", {
     { say: "rowan", text: "\"How many names have you got?\"" },
     {
       say: "hedda",
-      text: "\"Eighty-one, since the harbour. I'd have ninety, but half of Rare Hall wouldn't sign without a lawyer.\" Fierce and quick, entirely delighted. \"I counted them twice. I always count twice.\""
+      text: "\"Eighty-one, since the harbor. I'd have ninety, but half of Rare Hall wouldn't sign without a lawyer.\" Fierce and quick, entirely delighted. \"I counted them twice. I always count twice.\""
     },
     {
       add: { aff_hedda: 2 }
@@ -101,7 +101,7 @@ scene("chat_row_b2", {
     { say: "rowan", text: "\"Do you always lie on two chairs with a book on your face?\"" },
     {
       say: "freya",
-      text: "\"Only before ten.\" The book lifts. \"It's how I save my face for the evening. The rest of the day it's a rumour.\""
+      text: "\"Only before ten.\" The book lifts. \"It's how I save my face for the evening. The rest of the day it's a rumor.\""
     },
     { say: "rowan", text: "\"What are you reading?\"" },
     {
@@ -452,7 +452,7 @@ scene("chat_row_b6", {
     { say: "rowan", text: "\"Does it work?\"" },
     {
       say: "sammy",
-      text: "\"…Three people have asked me if I'm unwell since the harbour.\" A very small, hopeful pause. \"That is a very good result, I think.\""
+      text: "\"…Three people have asked me if I'm unwell since the harbor.\" A very small, hopeful pause. \"That is a very good result, I think.\""
     },
     {
       add: { aff_sammy: 2 }
@@ -569,7 +569,7 @@ scene("chat_row_b6", {
     { jump: "choiceend_20" },
     { label: "opt_22" },
     { say: "rowan", text: "\"What kind of tea?\"" },
-    { say: "dmitri", text: "\"Strong. Black. Harbour-strong, which is a different kind of strong.\"" },
+    { say: "dmitri", text: "\"Strong. Black. Harbor-strong, which is a different kind of strong.\"" },
     { text: "For the first time he opens his eyes fully." },
     { say: "dmitri", text: "\"You ask about the tea first. Not the name, not the deck. The tea.\"" },
     {

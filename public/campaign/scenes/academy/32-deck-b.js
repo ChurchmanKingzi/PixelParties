@@ -63,8 +63,8 @@ scene("ferry_mikoto", {
         { say: "mikoto", alias: "Apologetic boy", text: "\"She took it out of my actual hand. I'd only had the one corner.\"" },
         AFF("mikoto", 1, "Laughed with him")
       ] },
-      { text: "\"Don't apologise to the gull. I'm Rowan. Are you all right?\"", steps: [
-        { say: "rowan", text: "\"Don't apologise to the gull. I'm Rowan. Are you all right?\"" },
+      { text: "\"Don't apologize to the gull. I'm Rowan. Are you all right?\"", steps: [
+        { say: "rowan", text: "\"Don't apologize to the gull. I'm Rowan. Are you all right?\"" },
         { say: "mikoto", alias: "Apologetic boy", text: "\"Oh — yes. No. A bit. I'm — thank you for asking, nobody asks.\"" },
         { say: "mikoto", alias: "Apologetic boy", text: "\"It's a very big boat. And a very big sea. And she came at me from the side, which I hadn't planned for.\"" },
         AFF("mikoto", 1, "Asked if he was all right")
@@ -82,7 +82,7 @@ scene("ferry_mikoto", {
     { text: "He ticks it. The tick is very neat." },
     { say: "mikoto", alias: "Apologetic boy", text: "\"Mikoto Yamaguchi. Sorry — I only said half of it before. That's all of it.\"" },
     MET("mikoto", "Mikoto Yamaguchi"),
-    { when: (s)=>!!s.flags["follow_nathan"], say: "nathan", text: "\"He apologised to a GULL!\"" },
+    { when: (s)=>!!s.flags["follow_nathan"], say: "nathan", text: "\"He apologized to a GULL!\"" },
     { when: (s)=>!!s.flags["follow_nathan"] && !!s.flags["follow_baylee"], say: "baylee", text: "\"I would have too. It was a big gull.\"" },
     { add: { ferry_talked: 1 } },
     NOTE("mikoto", "Laughs when he is frightened. Keeps a numbered list of everything that might go wrong today."),
@@ -144,7 +144,7 @@ scene("ferry_mikoto", {
         AFF("mikoto", 1, "Said it kindly")
       ] }
     ] },
-    { text: "Mrs Pemberton shakes out her feathers and looks at him as though a second course might be on its way. His stomach makes a small sound. He apologises for it." },
+    { text: "Mrs Pemberton shakes out her feathers and looks at him as though a second course might be on its way. His stomach makes a small sound. He apologizes for it." },
     { choice: [
       { text: "Go below and find him another lunch. (3 Smug Coins)", when: (s)=>((s.coins||0)>=3), steps: [
         { say: "rowan", text: "\"Wait here. Somebody below must be selling food.\"" },
@@ -171,7 +171,7 @@ scene("ferry_mikoto", {
     { when: (s)=>!!s.flags["mikoto_rowrow"], say: "mikoto", text: "\"Row-Row! Hello. She's still watching me. I think she wants pudding.\"" },
     { when: (s)=>!s.flags["mikoto_rowrow"], say: "mikoto", text: "\"Rowan! Hello. She's still watching me. I think she wants pudding.\"" },
     { time: 5 },
-    { when: (s)=>!s.flags["flag_mikoto_game"], say: "mikoto", text: "\"Would you — would you like a game? You don't have to. I'll understand. I'll apologise all the way through, I should say that now.\"" },
+    { when: (s)=>!s.flags["flag_mikoto_game"], say: "mikoto", text: "\"Would you — would you like a game? You don't have to. I'll understand. I'll apologize all the way through, I should say that now.\"" },
     { when: (s)=>!!s.flags["flag_mikoto_game"] && !!s.flags["chat_mikoto_done"], end: true },
     { choice: [
       { text: "\"Sure, let's play. I'd like that.\"", when: (s)=>!s.flags["flag_mikoto_game"], steps: [
@@ -216,7 +216,7 @@ scene("chat_mikoto", {
         { text: "The giggle gets out before he can catch it." },
         { say: "mikoto", text: "\"The roommate I've been worrying about since the letter came is the person I thought was robbing me.\"" },
         { say: "rowan", text: "\"So did you thank him?\"" },
-        { say: "mikoto", text: "\"I went straight over. I'd practised it. And it came out as 'thank you, Ebi'. At home that means prawn. I didn't decide it! It just arrived!\"" },
+        { say: "mikoto", text: "\"I went straight over. I'd practiced it. And it came out as 'thank you, Ebi'. At home that means prawn. I didn't decide it! It just arrived!\"" },
         { say: "mikoto", text: "\"He looked at me for four seconds. I counted. Then he said 'No.' Then he did a very small bow and went back to the luggage.\"" },
         { choice: [
           { text: "\"I've met him. I don't think that was anger. I think that's how he's built.\"", when: (s)=>!!s.flags["met_eberhart"], hint: "You met Eberhart", steps: [
@@ -468,7 +468,7 @@ scene("post_mikoto", {
     { choice: [
       { text: "\"I'd like him. Thank you, Mikoto.\"", steps: [
         { say: "rowan", text: "\"I'd like him. Thank you, Mikoto.\"" },
-        { say: "mikoto", text: "\"Oh! Good. Good. He's very loyal. It's in the name, so that's — yes.\" He laughs, and for once does not apologise for it." },
+        { say: "mikoto", text: "\"Oh! Good. Good. He's very loyal. It's in the name, so that's — yes.\" He laughs, and for once does not apologize for it." },
         { card: "Loyal Bone Dog", rarity: "uncommon", flag: "mikoto_gave_dog" }
       ] },
       { text: "\"Keep him. Your skeletons need him more than my storm does.\"", steps: [
@@ -608,7 +608,7 @@ scene("chat_branden", {
     { choice: [
       { text: "\"National champion, you said. Tell me about that.\"", when: (s)=>!s.flags["chat_branden_1"] && !!s.flags["branden_said_champion"], steps: [
         { say: "rowan", text: "\"National champion, you said. Tell me about that.\"" },
-        { say: "branden", text: "\"Two years running. Ten and under. The final was in a *school gym*, the other kid cried, I did a lap of honour, they let me keep the trophy for a week.\"" },
+        { say: "branden", text: "\"Two years running. Ten and under. The final was in a *school gym*, the other kid cried, I did a lap of honor, they let me keep the trophy for a week.\"" },
         { say: "branden", text: "\"I do not *give* the trophy back. They keep sending letters. I have a drawer for the letters.\"" },
         { say: "rowan", text: "\"Do you read them?\"" },
         { say: "branden", text: "\"I *file* them.\" Dignified. \"Technically that's a different thing.\"" },
@@ -616,7 +616,7 @@ scene("chat_branden", {
           { text: "\"What happens when the drawer's full?\"", steps: [
             { say: "rowan", text: "\"What happens when the drawer's full?\"" },
             { say: "branden", text: "\"Then I win it again and it's *mine* anyway and they have to send a letter saying sorry. I've planned the whole thing.\"" },
-            { say: "branden", text: "\"…Only I can't win it again. It's ten *and under*. I'm ten and three quarters. I've done the maths about forty times.\"" }
+            { say: "branden", text: "\"…Only I can't win it again. It's ten *and under*. I'm ten and three quarters. I've done the math about forty times.\"" }
           ] },
           { text: "\"Did the other kid really cry?\"", steps: [
             { say: "rowan", text: "\"Did the other kid really cry?\"" },
@@ -639,7 +639,7 @@ scene("chat_branden", {
           { text: "\"Saying sorry is the bad part?\"", steps: [
             { say: "rowan", text: "\"Saying sorry is the bad part?\"" },
             { say: "branden", text: "\"It's the WORST part! You can't be properly beaten by somebody who says sorry! You can't even be *cross*!\"" },
-            { say: "branden", text: "\"…I'm cross anyway. I've practised.\"" }
+            { say: "branden", text: "\"…I'm cross anyway. I've practiced.\"" }
           ] }
         ] },
         AFF("branden", 2, "Let him boast"),
@@ -666,7 +666,7 @@ scene("chat_branden", {
             { say: "branden", text: "\"That's the flaw. I've fixed the flaw. I'm not telling you how.\"" }
           ] }
         ] },
-        { say: "branden", text: "\"Don't tell my mum I said 'roof'. She thinks it was a window.\"" },
+        { say: "branden", text: "\"Don't tell my mom I said 'roof'. She thinks it was a window.\"" },
         AFF("branden", 2, "Asked about the pranks"),
         { flag: "chat_branden_2" },
         NOTE("branden", "Pranks: the bucket, the other bucket, and every shoe in the school gym on the roof."),
@@ -730,7 +730,7 @@ scene("chat_branden", {
           ] },
           { text: "\"Why her? There's a whole boat of people to beat.\"", steps: [
             { say: "rowan", text: "\"Why her? There's a whole boat of people to beat.\"" },
-            { say: "branden", text: "\"Because she's the *best* one. If you beat the best one, you don't have to beat anybody else. That's just maths.\"" },
+            { say: "branden", text: "\"Because she's the *best* one. If you beat the best one, you don't have to beat anybody else. That's just math.\"" },
             AFF("branden", 1, "Asked why her")
           ] }
         ] },
@@ -917,7 +917,7 @@ scene("ferry_eberhart", {
     { say: "rowan", text: "\"Rowan.\"" },
     { text: "A short, exact bow of the head." },
     { say: "eberhart", alias: "Boy with a scar", text: "\"Düsterwald. Eberhart.\"" },
-    { text: "The plain grey trunk at the end of the row, squared to the bulkhead, says the rest in white stencil: E. v. DÜSTERWALD — RARE 101." },
+    { text: "The plain gray trunk at the end of the row, squared to the bulkhead, says the rest in white stencil: E. v. DÜSTERWALD — RARE 101." },
     MET("eberhart", "Eberhart von Düsterwald"),
     { when: (s)=>!!s.flags["follow_nathan"], say: "nathan", text: "\"Did you SEE that? He picked up a whole trunk like it was a SANDWICH!\"" },
     { when: (s)=>!!s.flags["follow_nathan"] && !!s.flags["follow_baylee"], say: "baylee", text: "\"Good knot.\"" },
@@ -1108,7 +1108,7 @@ scene("chat_eberhart", {
             AFF("eberhart", -1, "Liked the nickname")
           ] }
         ] },
-        { say: "eberhart", text: "\"He apologises to everybody. Somebody has taught him that. If a person mocks him for the laughing, you may tell me which person.\"" },
+        { say: "eberhart", text: "\"He apologizes to everybody. Somebody has taught him that. If a person mocks him for the laughing, you may tell me which person.\"" },
         { text: "He says it at exactly the level of everything else, which is what makes you believe it." },
         { flag: "chat_eberhart_3" },
         REL("mikoto", "eberhart"),
@@ -1244,7 +1244,7 @@ scene("isle_eberhart", {
     { when: (s)=>!!s.flags["isle_eberhart_done"], jump: "later" },
     { text: "The trunks of Rare Hall stand in a row on the gravel before the door, and the row is getting shorter." },
     { text: "A tall boy with cropped ash-blond hair, a scar across his left cheek and his red jacket buttoned to the throat comes down the steps empty-handed, takes the next one by both handles and lifts it as though it had asked him to." },
-    { text: "A grey cat is asleep on the third step. He goes round it, each time, by exactly the same margin." },
+    { text: "A gray cat is asleep on the third step. He goes round it, each time, by exactly the same margin." },
     { when: (s)=>!s.flags["met_eberhart"], say: "eberhart", alias: "Boy with a scar", text: "\"Vance. You were read out on the Quad. The Wildcard.\"" },
     { when: (s)=>!s.flags["met_eberhart"], text: "He sets the trunk down, straightens, and gives a short, exact bow of the head." },
     { when: (s)=>!s.flags["met_eberhart"], say: "eberhart", alias: "Boy with a scar", text: "\"Düsterwald. Eberhart. Rare Hall. These are not my trunks. They were in the way of the door.\"" },
@@ -1293,7 +1293,7 @@ scene("isle_eberhart", {
     ] },
     { end: true },
     { label: "later" },
-    { text: "The gravel before Rare Hall is empty. Eberhart stands beside the door at parade rest. The grey cat has moved from the third step to a spot four inches from his left shoe, and is washing." },
+    { text: "The gravel before Rare Hall is empty. Eberhart stands beside the door at parade rest. The gray cat has moved from the third step to a spot four inches from his left shoe, and is washing." },
     { say: "eberhart", text: "\"It is not mine.\"" },
     { text: "You had not said anything." },
     CHAL_ASK("eberhart", "Leave him to the door."),
@@ -1305,7 +1305,7 @@ scene("isle_branden", {
   steps: [
     { when: (s)=>!!s.flags["isle_branden_done"], jump: "later" },
     { text: "On the lawn before the Trial Domes the first-years with the white-and-gold collars are waiting to be called, and are doing it quietly, a careful distance apart. All but one." },
-    { text: "A boy of perhaps ten, with flame-orange hair standing up in spikes and a jacket three sizes too big, is walking along the stone kerb of the path with his arms out, counting." },
+    { text: "A boy of perhaps ten, with flame-orange hair standing up in spikes and a jacket three sizes too big, is walking along the stone curb of the path with his arms out, counting." },
     { when: (s)=>!s.flags["met_branden"], say: "branden", alias: "Flame-haired kid", text: "\"Forty-one, forty-two — YOU! You're the Wildcard! They read you out! Your jacket *fits*! Mine's *enormous*, do you want to swap? No. Technically I need it.\"" },
     { when: (s)=>!s.flags["met_branden"], say: "branden", alias: "Flame-haired kid", text: "\"Branden Sunflower. National champion. Ten and under. Two years running. I'm ten and three quarters and I'm the youngest one here, so everybody else is ancient. You're ancient.\"" },
     { when: (s)=>!s.flags["met_branden"], say: "rowan", text: "\"Rowan. Nineteen.\"" },
@@ -1313,7 +1313,7 @@ scene("isle_branden", {
     { when: (s)=>!!s.flags["met_branden"] && !!s.flags["branden_prank_buddy"], say: "branden", text: "\"Forty-one, forty-two — TIMEKEEPER! You've got a *jacket*! Time me! No, don't, there's nothing to time, that's the whole *problem*.\"" },
     { when: (s)=>!!s.flags["met_branden"] && !s.flags["branden_prank_buddy"], say: "branden", text: "\"Forty-one, forty-two — Jacketless! You're not jacketless! They *fixed* you. That's the only interesting thing that's happened for an *hour*.\"" },
     MET("branden", "Branden Sunflower"),
-    { text: "He hops off the kerb and lands with both feet together, to nobody's applause." },
+    { text: "He hops off the curb and lands with both feet together, to nobody's applause." },
     { say: "branden", text: "\"They're calling us in *alphabet order*. I'm an S. S is practically last. I've been here since for ever and I'm not allowed a lifebuoy and nobody will play me first for practice because they're all *concentrating*.\"" },
     { when: (s)=>!!s.flags["met_georgie"], say: "branden", text: "\"Georgie's an S *as well*, and she's still before me. Sa, Su. She gets *everything* first. She's over there holding her box in both hands like it's going to fly off.\"" },
     { when: (s)=>!!s.flags["branden_marshmallow_pact"], say: "branden", text: "\"And LOOK.\" He points over the domes at the mountain. \"It's *right there*. You can see the top. Have you got the marshmallows? You said. No take-backs.\"" },
@@ -1340,17 +1340,17 @@ scene("isle_branden", {
     ] },
     { when: (s)=>!!s.flags["placement_won"], say: "branden", text: "\"You won yours, I heard. Don't make a face about it. I'm going to win mine *louder*.\"" },
     { when: (s)=>!!s.flags["placement_lost"], say: "branden", text: "\"You lost yours, I heard. That's fine. You're old, you were probably tired. I'll win one for both of us.\"" },
-    { say: "branden", text: "\"Forty-two steps along the kerb. I'm going to do it backwards now. Watch. No — don't watch, it's better if you just *happen* to see.\"" },
+    { say: "branden", text: "\"Forty-two steps along the curb. I'm going to do it backwards now. Watch. No — don't watch, it's better if you just *happen* to see.\"" },
     NOTE("branden", "Waiting for his placement duel by the Trial Domes. Has found out there is no ten-and-under league here, only everybody."),
     { flag: "isle_branden_done" },
-    CHAL_ASK("branden", "Leave him to the kerb."),
+    CHAL_ASK("branden", "Leave him to the curb."),
     { time: 5 },
     { end: true },
     { label: "later" },
-    { text: "Branden is walking along the kerb backwards, very slowly, with his tongue between his teeth." },
+    { text: "Branden is walking along the curb backwards, very slowly, with his tongue between his teeth." },
     { say: "branden", text: "\"Don't TALK to me, I'm on thirty-something. …Have they said S yet? They haven't said S. I'd have *heard* S.\"" },
     { say: "branden", text: "\"Go away. Nicely. Come back when I've won.\"" },
-    CHAL_ASK("branden", "Leave him to the kerb."),
+    CHAL_ASK("branden", "Leave him to the curb."),
     { time: 3 }
   ]
 });

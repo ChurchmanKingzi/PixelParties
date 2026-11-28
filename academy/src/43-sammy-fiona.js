@@ -53,12 +53,12 @@ scene("sf_shadow", {
     { text: "Heads turn as she passes. Nobody says a word to her." },
     { text: "Ten paces behind her comes Sammy, in the long black coat." },
     { text: "When she stops, he stops. When she tilts her head at the astronomy society's telescope, he tilts his at the gardening club's tomatoes. When she moves on, his lips count to three, and he moves on too." },
-    { text: "The tomatoes were not meant to be looked at like that. The girl behind them has started to apologise to them." },
-    { when: (s)=>!!s.flags["met_marit"], text: "On a chair at the theatre club's stall stands Marit, orange tufts, flame clips and all, blue collar turned up to her ears, with a megaphone made of a rolled-up poster." },
-    { when: (s)=>!s.flags["met_marit"], text: "On a chair at the theatre club's stall stands a girl in a black jacket with its blue collar turned up to her ears, flame-orange hair in two tall tufts pinned with little enamel flames, and a megaphone made of a rolled-up poster." },
+    { text: "The tomatoes were not meant to be looked at like that. The girl behind them has started to apologize to them." },
+    { when: (s)=>!!s.flags["met_marit"], text: "On a chair at the theater club's stall stands Marit, orange tufts, flame clips and all, blue collar turned up to her ears, with a megaphone made of a rolled-up poster." },
+    { when: (s)=>!s.flags["met_marit"], text: "On a chair at the theater club's stall stands a girl in a black jacket with its blue collar turned up to her ears, flame-orange hair in two tall tufts pinned with little enamel flames, and a megaphone made of a rolled-up poster." },
     { say: "marit", alias: "Girl with orange bows", text: "\"And **LO!** The **RAVEN** proceeds! And *behind* her — ten paces, never nine — her **SHADOW!** She stops! He stops! *Nobody breathes!*\"" },
-    { say: "marit", alias: "Girl with orange bows", text: "\"Theatre club! Auditions on Thursday! **Shadows especially welcome!**\"" },
-    NOTE("marit", "Ran the theatre club's stall at the Club Fair, narrating Sammy shadowing Fiona through a rolled-up poster."),
+    { say: "marit", alias: "Girl with orange bows", text: "\"Theater club! Auditions on Thursday! **Shadows especially welcome!**\"" },
+    NOTE("marit", "Ran the theater club's stall at the Club Fair, narrating Sammy shadowing Fiona through a rolled-up poster."),
     NOTE("marit", "Calls Fiona 'the Raven'."),
     { text: "Then Sammy sees you, and ducks behind the astronomy table, right next to you, coat and all." },
     { say: "sammy", text: "\"Rowan.\" Low, slow. Then, at ordinary speed, very fast: \"Don't look. Don't — she'll see. Is she looking?\"" },
@@ -68,7 +68,7 @@ scene("sf_shadow", {
         { say: "sammy", text: "\"Fiona.\" A whisper. \"Blackwood. From four. With the parasol.\" A pause. \"…Oh. You knew that. You're doing a face.\"" }
       ] },
       { text: "Look anyway.", steps: [
-        { text: "You look. Fiona is examining a leaflet about the theatre club as though it were a will that had left her nothing." },
+        { text: "You look. Fiona is examining a leaflet about the theater club as though it were a will that had left her nothing." },
         { say: "sammy", text: "\"You *looked*.\" Real anguish, in the ordinary voice. \"That's — fine. It's fine. She didn't turn round. She never turns round. That's one of the things.\"" }
       ] },
       { text: "\"Sammy. Are you following Fiona?\"", steps: [
@@ -77,11 +77,11 @@ scene("sf_shadow", {
       ] }
     ] },
     { say: "sammy", text: "\"Following's when you want something.\" A pause. \"I suppose I want something.\"" },
-    { say: "sammy", text: "\"Have you seen how she does it? She stops, and the whole stall goes quiet. She hasn't said a word. I've been practising the stop since the fountain. Watch.\"" },
+    { say: "sammy", text: "\"Have you seen how she does it? She stops, and the whole stall goes quiet. She hasn't said a word. I've been practicing the stop since the fountain. Watch.\"" },
     { text: "He steps out into the gangway, takes four slow steps with his chin level, and stops dead." },
     { text: "A boy carrying a box of chess clocks walks straight into his back." },
     { say: "sammy", text: "\"Sorry! Sorry. My fault. Entirely my fault.\" He helps pick up the clocks, then comes back behind the table and drops his voice again. \"It's the stopping. Nobody walks into her.\"" },
-    NOTE("sammy", "Has been practising Fiona's walk and her way of stopping dead, so far without success."),
+    NOTE("sammy", "Has been practicing Fiona's walk and her way of stopping dead, so far without success."),
     { choice: [
       { text: "\"Sammy. Have you got a crush on her?\"", hint: "Bold", steps: [
         { say: "rowan", text: "\"Sammy. Have you got a crush on her?\"" },
@@ -115,10 +115,10 @@ scene("sf_shadow", {
         { say: "sammy", text: "\"The *other* voice?\" Appalled. \"The other voice says hello to everybody. That's the whole trouble with it.\"" },
         { say: "rowan", text: "\"Half the Quad has turned round to look at her this afternoon, and not one of them has said a word. You'd be the first.\"" },
         { text: "He considers this the way he considered the tomatoes. Then he squares his shoulders, puts the notebook away, and goes." },
-        { text: "He reaches her at the theatre stall. She turns her head, slowly, and looks at him. You watch the hello die somewhere around his collar." },
+        { text: "He reaches her at the theater stall. She turns her head, slowly, and looks at him. You watch the hello die somewhere around his collar." },
         { say: "sammy", text: "\"…Ominous weather.\"" },
         { text: "Low, slow, under a perfectly blue sky. And he walks straight on past her, round the bunting, and out of sight." },
-        { text: "Fiona looks after him. Then she looks across the Quad, straight at you, with one eyebrow raised by perhaps a millimetre." },
+        { text: "Fiona looks after him. Then she looks across the Quad, straight at you, with one eyebrow raised by perhaps a millimeter." },
         { text: "A minute later Sammy comes back round the far side of the astronomy table, very pale." },
         { say: "sammy", text: "\"I said weather. I had seventeen things written down and I said *weather*.\"" },
         NOTE("sammy", "Had seventeen things written down to say to Fiona, and said 'Ominous weather'."),
@@ -144,7 +144,7 @@ scene("sf_shadow", {
         { say: "rowan", text: "\"From the astronomy table, very.\"" },
         { say: "sammy", text: "\"Right.\" He swallows. \"Right. Then I'll be — subtler. I'll stay further back. Twenty paces. Behind things.\"" },
         { text: "He sets off again at twenty paces, behind things. It is much worse. He ends up peering at her round a bunting pole that is a good deal thinner than he is." },
-        { text: "At the theatre stall Fiona stops, does not turn round, and says something to the leaflet that makes the boy on the theatre stall laugh. Sammy freezes against his pole." },
+        { text: "At the theater stall Fiona stops, does not turn round, and says something to the leaflet that makes the boy on the theater stall laugh. Sammy freezes against his pole." },
         { think: "She knows. She's known the whole time. And now he's hiding behind a stick." },
         NOTE("fiona", "Seemed to know Sammy was following her round the Club Fair, without once turning round."),
         { flag: "sf_shadow_teased" }
@@ -152,7 +152,7 @@ scene("sf_shadow", {
       { text: "\"Stay here. I'll have a word with her.\"", steps: [
         { say: "rowan", text: "\"Stay here. I'll have a word with her.\"" },
         { say: "sammy", text: "\"Rowan — no — Rowan, don't —\"" },
-        { text: "You are already out from behind the table. Fiona does not turn as you come up beside her. She turns a page of the theatre leaflet instead." },
+        { text: "You are already out from behind the table. Fiona does not turn as you come up beside her. She turns a page of the theater leaflet instead." },
         { say: "fiona", text: "\"Rowan Vance. If you have come to tell me that I am being followed, I have known since the fountain.\"" },
         { say: "fiona", text: "\"He pauses when I pause. At the astronomy society he paused very well indeed. It was, I will admit, a creditable pause.\"" },
         NOTE("fiona", "Knew Sammy had been following her since the fountain, and called his pause 'creditable'."),
@@ -160,7 +160,7 @@ scene("sf_shadow", {
         { say: "rowan", text: "\"To learn how you do it.\"" },
         { say: "fiona", text: "\"Do what?\"" },
         { say: "rowan", text: "\"The stopping. He says the whole stall goes quiet.\"" },
-        { text: "She is still for long enough that the boy on the theatre stall starts to tidy leaflets that do not need tidying." },
+        { text: "She is still for long enough that the boy on the theater stall starts to tidy leaflets that do not need tidying." },
         { say: "fiona", text: "\"People generally ask me to stop it. Nobody has ever asked to learn it.\" A breath. \"Tell him — no. Tell him nothing at all. I shall attend to it myself.\"" },
         NOTE("fiona", "People usually ask her to drop the manner; nobody had asked to learn it before Sammy."),
         AFF("fiona", 1, "Spoke plainly for him"),

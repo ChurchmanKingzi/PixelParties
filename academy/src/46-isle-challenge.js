@@ -97,10 +97,10 @@ scene("chal_maisie", { steps: CHAL("maisie", {
 // Fiona: nimmt an, mit einem Einsatz nach ihrer Art (welche Karte man mit ins Grab nähme).
 scene("chal_fiona", { steps: CHAL("fiona", {
   name: "Fiona Blackwood",
-  table: "She moves the candle to the exact centre of the rail, as if the game needed a witness, and deals in the deep shade of the parasol.",
+  table: "She moves the candle to the exact center of the rail, as if the game needed a witness, and deals in the deep shade of the parasol.",
   rules: [ { duel: true, steps: [
     { text: "She closes the book on one finger." },
-    "\"A duel.\" Low, slow, savouring it. \"How delightfully final.\"",
+    "\"A duel.\" Low, slow, savoring it. \"How delightfully final.\"",
     "\"Very well. If I win, you will tell me which card you would like to be buried with. Everybody ought to know.\"" ] } ],
   win: [ "\"Defeated.\" She considers the board. \"In broad daylight. How common.\" The corner of her mouth moves. \"…That was very good. Do not repeat that I said so.\"" ],
   lose: [ "\"Now.\" The voice drops even lower. \"Which card would you be buried with?\"",
@@ -196,7 +196,7 @@ scene("chal_inya", { steps: CHAL("inya", {
       { say: "rowan", text: "\"I'll actually try.\"" },
       "\"Then yes. If you go easy, I'll know, and I'll never play you again. That's not a threat. It's a policy.\"" ] }
   ],
-  win: [ "\"Rude.\"", { text: "Four seconds of sulking cross her face, and then a laugh she did not authorise." }, "\"Fine. Again some time. On a table.\"" ],
+  win: [ "\"Rude.\"", { text: "Four seconds of sulking cross her face, and then a laugh she did not authorize." }, "\"Fine. Again some time. On a table.\"" ],
   lose: [ "\"HA.\" Then, already writing in a notebook: \"Good game. You went for the bunnies too early. Everybody goes for the bunnies too early.\"" ],
   affWin: [2, "Didn't go easy"], affLose: [2, "Didn't go easy"],
   again: [ "\"Once before the domes. I need the rest of my head for mine.\"" ],
@@ -399,9 +399,9 @@ scene("chal_eloise", { steps: CHAL("eloise", {
     { text: "The brush stops." },
     "\"A game. If you don't hurry me. I don't hurry.\"",
     { say: "rowan", text: "\"I won't hurry you.\"" },
-    "\"Then yes. Sit where the light's on your hands. I want to see what colour they go.\"" ] } ],
+    "\"Then yes. Sit where the light's on your hands. I want to see what color they go.\"" ] } ],
   win: [ "\"Oh. You won.\" She looks at the board for a while. \"It went a cold blue at the end, didn't it. I could see it coming, and I didn't mind.\"" ],
-  lose: [ "\"Did I win? I think I did.\" She picks up the brush again. \"Your hands went a sort of brick colour when it turned. I'll keep that.\"" ],
+  lose: [ "\"Did I win? I think I did.\" She picks up the brush again. \"Your hands went a sort of brick color when it turned. I'll keep that.\"" ],
   affWin: [1, "Didn't hurry her"], affLose: [2, "Didn't hurry her"],
   again: [ "\"Not again. Not today. The tower is still in the middle of saying something, and I have to listen.\"" ],
   late: [ "\"Is it late? People keep telling me that. You go, though. It's on your hand, even if you didn't write it there.\"" ]
@@ -427,7 +427,7 @@ scene("chal_cas", { steps: CHAL("cas", {
 // Victoria: nur, wenn Rowan auf der Fähre nach einem Spiel gefragt hat („nach dem Anlegen“); sonst steht es nicht auf der Karte.
 scene("chal_victoria", { steps: CHAL("victoria", {
   name: "Victoria Capulet",
-  table: "She closes the parasol, lays it along the bench, and turns the card face down beside her, which you understand to be a considerable honour.",
+  table: "She closes the parasol, lays it along the bench, and turns the card face down beside her, which you understand to be a considerable honor.",
   rules: [
     { when: (s)=>!!s.flags["victoria_game_after_docks"], duel: true, steps: [
       "\"You asked on the ferry, and I said after the docks.\" She looks at the card in her lap. \"We are after the docks. And the card says 'BENCH again, if you like'.\"",
@@ -464,15 +464,15 @@ scene("chal_eberhart", { steps: CHAL("eberhart", {
 // Mikoto: zitternd, aber ja: Übung für die Kuppel.
 scene("chal_mikoto", { steps: CHAL("mikoto", {
   name: "Mikoto Yamaguchi",
-  table: "You play on the bottom step of Rare Hall. He lays every card down as if it might bite, giggles at the wrong moments, apologises, and plays very well.",
+  table: "You play on the bottom step of Rare Hall. He lays every card down as if it might bite, giggles at the wrong moments, apologizes, and plays very well.",
   rules: [ { duel: true, steps: [
     { when: (s)=>!!s.flags["flag_mikoto_game"], say: "mikoto", text: "\"Another one? Oh — yes. The skeletons would like that. They like getting up again.\"" },
-    { when: (s)=>!s.flags["flag_mikoto_game"], say: "mikoto", text: "\"A game? With me? Now? Oh — yes. No. Yes! I'll apologise all the way through, I should say that now.\"" },
+    { when: (s)=>!s.flags["flag_mikoto_game"], say: "mikoto", text: "\"A game? With me? Now? Oh — yes. No. Yes! I'll apologize all the way through, I should say that now.\"" },
     "\"It's practice. For the dome. That's a good idea, isn't it? Say it's a good idea.\"",
     { say: "rowan", text: "\"It's a good idea.\"" } ] } ],
-  win: [ "\"Sorry — no — you won, that's right, that's what's supposed to happen —\" A helpless giggle. \"I'm putting it on the nice list anyway. 'Practised. Didn't die.'\"" ],
+  win: [ "\"Sorry — no — you won, that's right, that's what's supposed to happen —\" A helpless giggle. \"I'm putting it on the nice list anyway. 'Practiced. Didn't die.'\"" ],
   lose: [ "\"I won? Sorry! I'm so —\" He stops himself, with an effort you can see. \"No. I'm not sorry. I'm writing it down. On the nice list. In ink.\"" ],
-  affWin: [2, "Practised with him"], affLose: [2, "Practised with him"],
+  affWin: [2, "Practiced with him"], affLose: [2, "Practiced with him"],
   again: [ "\"Again? I'd love — no. If I play again I'll use up all my luck before the dome. I've worked it out. Tomorrow?\"" ],
   late: [ "\"It's nearly half one! They call you at half one! Go — sorry — go!\"" ]
 }) });
@@ -582,7 +582,7 @@ scene("chal_anni", { steps: CHAL("anni", {
 // Branden: endlich einer, der mit ihm übt. Auch wenn Rowan ihn auf der Fähre gescholten hat.
 scene("chal_branden", { steps: CHAL("branden", {
   name: "Branden Sunflower",
-  table: "He sits cross-legged on the kerb, sleeves pushed up three times, and deals so fast that one card ends up in the daisies.",
+  table: "He sits cross-legged on the curb, sleeves pushed up three times, and deals so fast that one card ends up in the daisies.",
   rules: [ { duel: true, steps: [
     { when: (s)=>!!s.flags["flag_branden_game"], say: "branden", text: "\"A REMATCH! Rematches count. That's well known.\"" },
     { when: (s)=>!s.flags["flag_branden_game"] && !!s.flags["branden_scolded"], say: "branden", text: "\"You told me *off*. About the lifebuoy.\" Arms folded. Then, very fast: \"…Fine. Only because everybody else is *concentrating*.\"" },
@@ -677,7 +677,7 @@ scene("chal_nathan", { steps: CHAL("nathan", {
     { when: (s)=>s.duels["bed_duel"] === "won", say: "nathan", text: "\"And I want the window back. Not really. A bit. It's a REMATCH, is what it is.\"" },
     { when: (s)=>s.duels["bed_duel"] === "lost", say: "nathan", text: "\"Same as the bed! Except there's no bed left, so we're playing for GLORY.\"" },
     { say: "baylee", text: "\"Keep it down. Walls are thin.\"" } ] } ],
-  win: [ "\"NO! The War Counselors were counselling SO well!\" He flops back onto the socks. \"…Okay, that was good. That was really good. Don't tell anyone in the dome how good, I want to beat you in front of them first.\"" ],
+  win: [ "\"NO! The War Counselors were counseling SO well!\" He flops back onto the socks. \"…Okay, that was good. That was really good. Don't tell anyone in the dome how good, I want to beat you in front of them first.\"" ],
   lose: [ "\"YES! Baylee! BAYLEE! Did you see?\"", { say: "baylee", text: "\"Saw.\"" }, "\"He SAW! That's a witness! That counts!\"" ],
   affWin: [1, "Warmed up with him"], affLose: [2, "Let him have a witness"],
   noteWin: "Played you in bungalow 7 before the placements, and lost loudly.",

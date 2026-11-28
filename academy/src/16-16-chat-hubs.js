@@ -49,7 +49,7 @@ scene("chat_nathan", {
     { run: (s,io)=>{ if (io && io.popup) io.popup({ type: 'aff', id: "nathan", n: 1, why: "Asked about home" }); } },
     { flag: "chat_nathan_1" },
     {
-      run: (s)=>{ s.notes = s.notes || {}; const a = (s.notes["nathan"] = s.notes["nathan"] || []); if (a.indexOf("From a harbour town. One of four brothers; grew up shouting to be heard.") < 0) a.push("From a harbour town. One of four brothers; grew up shouting to be heard."); }
+      run: (s)=>{ s.notes = s.notes || {}; const a = (s.notes["nathan"] = s.notes["nathan"] || []); if (a.indexOf("From a harbor town. One of four brothers; grew up shouting to be heard.") < 0) a.push("From a harbor town. One of four brothers; grew up shouting to be heard."); }
     },
     { time: 2 },
     { jump: "top" },
@@ -295,7 +295,7 @@ scene("chat_ed", {
     { say: "rowan", text: "\"Tell me about the ranch, Ed.\"" },
     {
       say: "ed",
-      text: "\"Lazy V! Three thousand acres and one road, and the road's mostly a rumour! I've been bucked off four horses, a bull, a barn roof and one very surprised goat.\""
+      text: "\"Lazy V! Three thousand acres and one road, and the road's mostly a rumor! I've been bucked off four horses, a bull, a barn roof and one very surprised goat.\""
     },
     {
       say: "ed",
@@ -360,7 +360,7 @@ scene("chat_ed", {
     },
     {
       say: "ed",
-      text: "\"Mum kept the casts. She's got them on a shelf. There's a whole row. We call it the wall of fame.\""
+      text: "\"Mom kept the casts. She's got them on a shelf. There's a whole row. We call it the wall of fame.\""
     },
     { say: "rowan", text: "\"That is — more than I expected.\"" },
     {
@@ -376,7 +376,7 @@ scene("chat_ed", {
     },
     { flag: "chat_ed_x" },
     {
-      run: (s)=>{ s.notes = s.notes || {}; const a = (s.notes["ed"] = s.notes["ed"] || []); if (a.indexOf("Has broken a collarbone twice, a wrist, an ankle, a rib and three toes. His mum keeps the casts on a shelf.") < 0) a.push("Has broken a collarbone twice, a wrist, an ankle, a rib and three toes. His mum keeps the casts on a shelf."); }
+      run: (s)=>{ s.notes = s.notes || {}; const a = (s.notes["ed"] = s.notes["ed"] || []); if (a.indexOf("Has broken a collarbone twice, a wrist, an ankle, a rib and three toes. His mom keeps the casts on a shelf.") < 0) a.push("Has broken a collarbone twice, a wrist, an ankle, a rib and three toes. His mom keeps the casts on a shelf."); }
     },
     { time: 2 },
     { jump: "top" },
@@ -906,7 +906,7 @@ scene("chat_gideon", {
     { say: "rowan", text: "\"How long have you been sitting at this table?\"" },
     {
       say: "gideon",
-      text: "\"Since the harbour. It is the only real table on the ship. One must be seen to be using it.\" He squares the deck, once. \"A table that nobody is at is merely furniture.\""
+      text: "\"Since the harbor. It is the only real table on the ship. One must be seen to be using it.\" He squares the deck, once. \"A table that nobody is at is merely furniture.\""
     },
     { say: "rowan", text: "\"And a table somebody is at?\"" },
     { say: "gideon", text: "\"A position.\"" },
@@ -918,7 +918,7 @@ scene("chat_gideon", {
     },
     { flag: "chat_gideon_1" },
     {
-      run: (s)=>{ s.notes = s.notes || {}; const a = (s.notes["gideon"] = s.notes["gideon"] || []); if (a.indexOf("Has held the lounge table since the harbour: 'a table nobody sits at is furniture.'") < 0) a.push("Has held the lounge table since the harbour: 'a table nobody sits at is furniture.'"); }
+      run: (s)=>{ s.notes = s.notes || {}; const a = (s.notes["gideon"] = s.notes["gideon"] || []); if (a.indexOf("Has held the lounge table since the harbor: 'a table nobody sits at is furniture.'") < 0) a.push("Has held the lounge table since the harbor: 'a table nobody sits at is furniture.'"); }
     },
     { time: 2 },
     { jump: "top" },
@@ -931,7 +931,7 @@ scene("chat_gideon", {
     { say: "gideon", text: "\"Cards, chiefly. Occasionally other things.\"" },
     { say: "rowan", text: "\"Which other things?\"" },
     { say: "gideon", text: "\"Hm.\"" },
-    { text: "The grey eyes rest on you a moment." },
+    { text: "The gray eyes rest on you a moment." },
     { say: "gideon", text: "\"You do ask the right second question, Vance. It is a rare habit.\"" },
     {
       add: { aff_gideon: 2 }
@@ -1110,7 +1110,7 @@ scene("chat_inya", {
     { say: "rowan", text: "\"What do you want out of the Academy, Inya?\"" },
     {
       say: "inya",
-      text: "\"A pro seat.\" No hesitation. \"Not a favour. Not somebody's. *Earned.* I'm going to win it with the cards I've got, in my own name.\""
+      text: "\"A pro seat.\" No hesitation. \"Not a favor. Not somebody's. *Earned.* I'm going to win it with the cards I've got, in my own name.\""
     },
     { say: "rowan", text: "\"Your own name?\"" },
     {
@@ -1724,7 +1724,7 @@ scene("chat_livvie", {
       text: "\"Quick thing — ninety if you eat the Commons breakfast, a hundred and ten if you don't, plus sleeves, plus whatever Tomi's selling you as a necessity.\" Fast, exact, almost relaxed. \"Don't buy sleeves from Tomi. Buy them from me. I'm cheaper and I don't call it 'friend price'.\""
     },
     { say: "rowan", text: "\"I'll remember that.\"" },
-    { say: "livvie", text: "\"Good. Don't make it a favour. Pay me a Smug Coin and it's a transaction.\"" },
+    { say: "livvie", text: "\"Good. Don't make it a favor. Pay me a Smug Coin and it's a transaction.\"" },
     { text: "A very small, very real smile." },
     { say: "livvie", text: "\"Transactions I can do.\"" },
     {
@@ -1793,7 +1793,7 @@ scene("chat_jessica", {
       choice: [
         { text: "Is there a reason for that brooch? A swallow?", goto: "opt_4", when: (s)=>!!!s.flags["chat_jessica_1"] },
         {
-          text: "What's it like, travelling with three caskets?",
+          text: "What's it like, traveling with three caskets?",
           goto: "opt_5",
           when: (s)=>!!!s.flags["chat_jessica_2"]
         },
@@ -1831,13 +1831,13 @@ scene("chat_jessica", {
     { jump: "top" },
     { jump: "choiceend_3" },
     { label: "opt_5" },
-    { say: "rowan", text: "\"What's it like, travelling with three caskets?\"" },
+    { say: "rowan", text: "\"What's it like, traveling with three caskets?\"" },
     {
       say: "jessica",
       text: "\"Ruinous. The leather is the very best, and the porters are not.\" A very small, dry smile. \"I should say I could manage with one. But I find I cannot decide which one.\""
     },
     { say: "rowan", text: "\"Is that a joke?\"" },
-    { say: "jessica", text: "\"A very small one. I am practising them. It is said to be good for a person.\"" },
+    { say: "jessica", text: "\"A very small one. I am practicing them. It is said to be good for a person.\"" },
     {
       add: { aff_jessica: 1 }
     },
@@ -1874,7 +1874,7 @@ scene("chat_jessica", {
     { say: "jessica", text: "\"I plan outings.\"" },
     {
       say: "jessica",
-      text: "\"A picnic. A walk along a harbour wall. A dinner for four, with the seating arranged.\""
+      text: "\"A picnic. A walk along a harbor wall. A dinner for four, with the seating arranged.\""
     },
     { text: "She says it with great seriousness, like a general describing a campaign." },
     {
@@ -1930,7 +1930,7 @@ scene("chat_ashton", {
     {
       choice: [
         {
-          text: "How many roses have you handed out since the harbour?",
+          text: "How many roses have you handed out since the harbor?",
           goto: "opt_4",
           when: (s)=>!!!s.flags["chat_ashton_1"]
         },
@@ -1951,7 +1951,7 @@ scene("chat_ashton", {
     },
     { jump: "choiceend_3" },
     { label: "opt_4" },
-    { say: "rowan", text: "\"How many roses have you handed out since the harbour?\"" },
+    { say: "rowan", text: "\"How many roses have you handed out since the harbor?\"" },
     {
       say: "ashton",
       text: "\"Eleven.\" He examines the stem. \"Seven were accepted. Two were thrown overboard, with great and, I thought, admirable aim. Two are under review.\""
@@ -1973,7 +1973,7 @@ scene("chat_ashton", {
     },
     { flag: "chat_ashton_1" },
     {
-      run: (s)=>{ s.notes = s.notes || {}; const a = (s.notes["ashton"] = s.notes["ashton"] || []); if (a.indexOf("Has handed out eleven roses since the harbour. Seven were accepted.") < 0) a.push("Has handed out eleven roses since the harbour. Seven were accepted."); }
+      run: (s)=>{ s.notes = s.notes || {}; const a = (s.notes["ashton"] = s.notes["ashton"] || []); if (a.indexOf("Has handed out eleven roses since the harbor. Seven were accepted.") < 0) a.push("Has handed out eleven roses since the harbor. Seven were accepted."); }
     },
     { time: 2 },
     { jump: "top" },
@@ -2204,7 +2204,7 @@ scene("chat_victoria", {
       say: "victoria",
       text: "\"Each card is a small window. I cannot open it, but I may look in. It is very restful.\""
     },
-    { say: "rowan", text: "\"Do you have a favourite?\"" },
+    { say: "rowan", text: "\"Do you have a favorite?\"" },
     {
       say: "victoria",
       text: "\"The Moonlight Butterfly. It is lovely. It does not do very much, which I find a comfort.\""
@@ -2290,7 +2290,7 @@ scene("chat_sunny", {
           when: (s)=>(!!s.flags["met_freddie"]&&!!!s.flags["chat_sunny_4"])
         },
         {
-          text: "Why do you swim two kilometres before breakfast?",
+          text: "Why do you swim two kilometers before breakfast?",
           goto: "opt_8",
           when: (s)=>!!!s.flags["chat_sunny_x"]
         },
@@ -2327,7 +2327,7 @@ scene("chat_sunny", {
     { jump: "choiceend_3" },
     { label: "opt_5" },
     { say: "rowan", text: "\"Tell me about the scholarship.\"" },
-    { say: "sunny", text: "\"Four hundred metres, free. I came second at nationals.\"" },
+    { say: "sunny", text: "\"Four hundred meters, free. I came second at nationals.\"" },
     { text: "Her face does something between a grin and a wince." },
     { say: "sunny", text: "\"By a hand's breadth. I still think about the hand.\"" },
     { say: "rowan", text: "\"Does it get better?\"" },
@@ -2386,7 +2386,7 @@ scene("chat_sunny", {
     { jump: "top" },
     { jump: "choiceend_3" },
     { label: "opt_8" },
-    { say: "rowan", text: "\"Why do you swim two kilometres before breakfast?\"" },
+    { say: "rowan", text: "\"Why do you swim two kilometers before breakfast?\"" },
     { say: "sunny", text: "\"Because the water's quiet at six.\"" },
     {
       say: "sunny",
@@ -2405,7 +2405,7 @@ scene("chat_sunny", {
     },
     { flag: "chat_sunny_x" },
     {
-      run: (s)=>{ s.notes = s.notes || {}; const a = (s.notes["sunny"] = s.notes["sunny"] || []); if (a.indexOf("Swims two kilometres at six every morning because the water is quiet and honest.") < 0) a.push("Swims two kilometres at six every morning because the water is quiet and honest."); }
+      run: (s)=>{ s.notes = s.notes || {}; const a = (s.notes["sunny"] = s.notes["sunny"] || []); if (a.indexOf("Swims two kilometers at six every morning because the water is quiet and honest.") < 0) a.push("Swims two kilometers at six every morning because the water is quiet and honest."); }
     },
     { time: 2 },
     { jump: "top" },
@@ -2444,7 +2444,7 @@ scene("chat_marit", {
         { text: "How long have you been doing this, Marit?", goto: "opt_4", when: (s)=>!!!s.flags["chat_marit_1"] },
         { text: "Do you always narrate?", goto: "opt_5", when: (s)=>!!!s.flags["chat_marit_2"] },
         { text: "What's the drama society?", goto: "opt_6", when: (s)=>!!!s.flags["chat_marit_3"] },
-        { text: "Do you have a favourite monologue?", goto: "opt_7", when: (s)=>!!!s.flags["chat_marit_x"] },
+        { text: "Do you have a favorite monologue?", goto: "opt_7", when: (s)=>!!!s.flags["chat_marit_x"] },
         { text: "Steer the talk to cards.", goto: "opt_8", when: (s)=>!!!s.flags["deck_known_marit"] },
         { text: "\"I'll let you get back to the gulls.\"", goto: "opt_9" }
       ]
@@ -2532,10 +2532,10 @@ scene("chat_marit", {
     { jump: "top" },
     { jump: "choiceend_3" },
     { label: "opt_7" },
-    { say: "rowan", text: "\"Do you have a favourite monologue?\"" },
+    { say: "rowan", text: "\"Do you have a favorite monologue?\"" },
     {
       say: "marit",
-      text: "\"Do I have a **FAVOURITE MONOLOGUE!** Sit! *Sit!* No — stand — no — **KNEEL** —\"",
+      text: "\"Do I have a **FAVORITE MONOLOGUE!** Sit! *Sit!* No — stand — no — **KNEEL** —\"",
       shake: true
     },
     {
@@ -2555,7 +2555,7 @@ scene("chat_marit", {
     },
     { flag: "chat_marit_x" },
     {
-      run: (s)=>{ s.notes = s.notes || {}; const a = (s.notes["marit"] = s.notes["marit"] || []); if (a.indexOf("Her favourite monologue is 'The Sandwich of Destiny', written with her brother.") < 0) a.push("Her favourite monologue is 'The Sandwich of Destiny', written with her brother."); }
+      run: (s)=>{ s.notes = s.notes || {}; const a = (s.notes["marit"] = s.notes["marit"] || []); if (a.indexOf("Her favorite monologue is 'The Sandwich of Destiny', written with her brother.") < 0) a.push("Her favorite monologue is 'The Sandwich of Destiny', written with her brother."); }
     },
     { time: 2 },
     { jump: "top" },
@@ -2667,7 +2667,7 @@ scene("chat_teobalt", {
         },
         { text: "Why do you make lists?", goto: "opt_5", when: (s)=>!!!s.flags["chat_teobalt_2"] },
         { text: "What do you want out of the Academy?", goto: "opt_6", when: (s)=>!!!s.flags["chat_teobalt_3"] },
-        { text: "How does your colour system work?", goto: "opt_7", when: (s)=>!!!s.flags["chat_teobalt_x"] },
+        { text: "How does your color system work?", goto: "opt_7", when: (s)=>!!!s.flags["chat_teobalt_x"] },
         { text: "Steer the talk to cards.", goto: "opt_8", when: (s)=>!!!s.flags["deck_known_teobalt"] },
         { text: "I'll let you get back to the rota.", goto: "opt_9" }
       ]
@@ -2739,26 +2739,26 @@ scene("chat_teobalt", {
     { jump: "top" },
     { jump: "choiceend_3" },
     { label: "opt_7" },
-    { say: "rowan", text: "\"How does your colour system work?\"" },
+    { say: "rowan", text: "\"How does your color system work?\"" },
     { say: "teobalt", text: "\"Ah.\"" },
     { text: "A slight brightening, as of a lamp being turned up one notch." },
     {
       say: "teobalt",
-      text: "\"Teal is for things I am worried about. Orange is for things that are ordinary. Violet is for things I have solved. Grey is for things I have not decided how to feel about.\""
+      text: "\"Teal is for things I am worried about. Orange is for things that are ordinary. Violet is for things I have solved. Gray is for things I have not decided how to feel about.\""
     },
-    { say: "rowan", text: "\"Is there a lot of grey?\"" },
-    { say: "teobalt", text: "\"There is currently a *great* deal of grey. It is the whole of the island.\"" },
+    { say: "rowan", text: "\"Is there a lot of gray?\"" },
+    { say: "teobalt", text: "\"There is currently a *great* deal of gray. It is the whole of the island.\"" },
     { text: "He glances, with great gravity, at the horizon." },
     { say: "teobalt", text: "\"I do not know how to list it.\"" },
     {
       add: { aff_teobalt: 2 }
     },
     {
-      run: (s,io)=>{ if (io && io.popup) io.popup({ type: 'aff', id: "teobalt", n: 2, why: "Asked about the colours" }); }
+      run: (s,io)=>{ if (io && io.popup) io.popup({ type: 'aff', id: "teobalt", n: 2, why: "Asked about the colors" }); }
     },
     { flag: "chat_teobalt_x" },
     {
-      run: (s)=>{ s.notes = s.notes || {}; const a = (s.notes["teobalt"] = s.notes["teobalt"] || []); if (a.indexOf("Colour-codes his lists: teal for worries, orange for ordinary, violet for solved, grey for undecided.") < 0) a.push("Colour-codes his lists: teal for worries, orange for ordinary, violet for solved, grey for undecided."); }
+      run: (s)=>{ s.notes = s.notes || {}; const a = (s.notes["teobalt"] = s.notes["teobalt"] || []); if (a.indexOf("Color-codes his lists: teal for worries, orange for ordinary, violet for solved, gray for undecided.") < 0) a.push("Color-codes his lists: teal for worries, orange for ordinary, violet for solved, gray for undecided."); }
     },
     { time: 2 },
     { jump: "top" },
