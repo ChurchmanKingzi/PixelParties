@@ -1,34 +1,38 @@
 === PIXEL PARTIES DECK ===
-Name: Parts of the Soul
-Cover: Cute Nerd Magenta
+Name: Patch Notes
+Cover: Garius, the Great Reformer
 
 == HEROES ==
-Cute Nerd Magenta
-Thep, the Court Scribe
-Alice, the Puppeteer Girl
+Garius, the Great Reformer
+Kit, the Shark Researcher
+Maya, the Nature Fairy
 
 == MAIN DECK ==
-8x Adventurousness
-4x Book of Doom
-2x Cute Cheese
-4x Glass of Marbles
-4x Golden Ankh
-2x Mystery Box
-8x Necromancy
-4x Sandy Blob
-3x Soul Shard Ib
-2x Soul Shard Ka
-2x Soul Shard Khet
-2x Soul Shard Ren
-3x Soul Shard Sekhem
-2x Soul Shard Shut
-6x Summoning Magic
-4x Treasure Chest
+1x 3-Headed Giant
+3x Aggressive Town Guard
+1x Cannon Tower
+2x Cloud Pillow
+4x Creativity
+2x Deepsea Idol
+1x Divine Gift of the Deepsea
+1x Field Cannon
+1x Fruit Bat, Nosferapple
+3x Haressassin
+3x Harpyformer Choir
+4x Inconspicuous Lawn Gnome
+1x Juice
+2x Lamenting Knight
+3x Mr. Jiggles
+2x Pinaxolotl
+2x Scavenging Crane
+2x Shapeshift
+2x Skeleton Archer
+8x Summoning Magic
+3x Suspicious Monster
+2x Thicket
+4x Toughness
+3x Wise Village Elder
 
 == POTION DECK ==
-2x Acid Vial
-1x Bottled Flame
-1x Bottled Lightning
-1x Resuscitation Potion
 
 == SIDE DECK ==

@@ -743,7 +743,7 @@ scene("bungalow_seven_first", {
     {
       text: "Bungalow 7 is the last one on the row, a narrow box of weathered boards on stilts, with a single step and a teal door that squeaks. You push it open."
     },
-    { text: "A long plank room that smells of paint and old salt. Two iron beds stand side by side along the left-hand wall, one under an olive-green blanket and one under a burnt-orange one, each with a trunk at its foot." },
+    { text: "A long plank room that smells of paint and old salt. Two iron beds stand side by side along the left-hand wall, one under an deep-blue blanket and one under a brick-red one, each with a trunk at its foot." },
     { text: "The third bed, under a teal blanket, has the right-hand wall to itself, below a window with teal shutters and the sea in it. A desk and a stool sit under the window; a faded tournament poster with a golden cup hangs over the left-hand beds." },
     { text: "A wardrobe and a tall mirror on the back wall, a surfboard somebody left behind leaning against it, a few playing cards scattered on the boards. A ceiling fan that ticks on every fourth turn." },
     { text: "Nobody's things are in it yet. Not a sock." },
@@ -754,7 +754,7 @@ scene("bungalow_seven_first", {
     },
     { text: "He turns on the spot with his arms wide, like a man who has just been handed a country." },
     { say: "baylee", text: "\"The one by the wall will hold me.\"" },
-    { text: "He sets his hat on the olive-green blanket. The bed gives a worried creak." },
+    { text: "He sets his hat on the deep-blue blanket. The bed gives a worried creak." },
     { say: "baylee", text: "\"If somebody else wants the window.\"" },
     {
       say: "nathan",
@@ -805,7 +805,7 @@ scene("bungalow_seven_first", {
     },
     { say: "baylee", text: "\"Be quick. I'd like my dinner.\"" },
     {
-      text: "You sit on the burnt-orange blanket with the duffel for a table. Nathan drops cross-legged on the floorboards opposite, with his deck box in both hands, and the room goes very quiet in the way rooms go quiet round two people who care about the answer."
+      text: "You sit on the brick-red blanket with the duffel for a table. Nathan drops cross-legged on the floorboards opposite, with his deck box in both hands, and the room goes very quiet in the way rooms go quiet round two people who care about the answer."
     },
     {
       duel: "bed_duel",
@@ -882,7 +882,7 @@ scene("bungalow_seven_first", {
     { jump: "end_5" },
     { label: "next_6" },
     {
-      text: "You drop your duffel on the burnt-orange blanket, against the left-hand wall beside Baylee's. The mattress gives a small, sullen creak. The poster's golden cup looks down at you."
+      text: "You drop your duffel on the brick-red blanket, against the left-hand wall beside Baylee's. The mattress gives a small, sullen creak. The poster's golden cup looks down at you."
     },
     { label: "end_5" },
     { say: "nathan", text: "\"Also I snore! So you know!\"" },
@@ -961,7 +961,7 @@ scene("bungalow_baylee", {
   steps: [
     { when: (s)=>!(!!!s.flags["baylee_room_talked"]), jump: "next_2" },
     {
-      text: "The four things on Baylee's trunk have not moved by a hair. He is sitting on the edge of the olive-green bed with his hat in his hands, looking at the tournament poster as if it were a person he had been introduced to."
+      text: "The four things on Baylee's trunk have not moved by a hair. He is sitting on the edge of the deep-blue bed with his hat in his hands, looking at the tournament poster as if it were a person he had been introduced to."
     },
     { say: "baylee", text: "\"…Rowan.\" A small nod. \"It's a good room.\"" },
     { flag: "baylee_room_talked" },
