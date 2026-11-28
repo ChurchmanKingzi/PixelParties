@@ -1075,7 +1075,8 @@ scene("ferry_tomi", {
             ] },
             NOTE("tomi", "Says your all-Commons prize print is worth nothing in a binder and a seat at the Academy on a table."),
             { flag: "tomi_saw_print" },
-            { flag: "rowan_commons_seen" }
+            { flag: "rowan_commons_seen" },
+            { flag: "deck_remark_tomi" }
           ] },
           { text: "Close it again. Only looking.", steps: [
             { say: "rowan", text: "\"Only looking.\"" },
