@@ -4,7 +4,7 @@ Cover: Rubin, the Dragoneer Champion
 
 == HEROES ==
 Rubin, the Dragoneer Champion
-Kit, the Shark Researcher
+Asriel, the Sapling Sacrificer
 Luna Pele, the Flame Dancer
 
 == MAIN DECK ==
@@ -20,12 +20,11 @@ Luna Pele, the Flame Dancer
 2x Golden Ankh
 4x Green Dragoneer
 4x Icy Dragonegg
-1x Magic Hammer
 4x Red Dragoneer
 4x Shimmering Dragonegg
 2x Sorbereus, the Adapting Dragon
-8x Summoning Magic
-2x Treasure Chest
+10x Summoning Magic
+1x Treasure Chest
 2x Victory Phoenix Cannon
 
 == POTION DECK ==
