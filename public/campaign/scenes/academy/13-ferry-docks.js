@@ -25,7 +25,7 @@ scene("ferry_docks", {
     { text: "Click. Click. He says \"Welcome\" to each head as it passes, as if signing it for." },
     PHOTO("gangway_captain", "Captain Stroud at the head of the gangway, counting everyone off with his clicker", { who: ["abel"], off: true }),
     { when: (s)=>!(!!s.flags["freddie_jumped"]), jump: "next_2" },
-    { say: "abel", text: "\"Thirty-six, and two in the harbour.\"" },
+    { say: "abel", text: "\"Thirty-six, and two in the harbor.\"" },
     { text: "He taps the clicker once against his chest." },
     {
       say: "abel",
@@ -176,7 +176,7 @@ scene("ferry_docks", {
     { name: "Older student", text: "\"Rare! Rare Hall over here, blue collars!\"" },
     {
       name: "Older student",
-      text: "\"Commons — Commons — grey collars, please, bungalows on the beach, follow the sign!\""
+      text: "\"Commons — Commons — gray collars, please, bungalows on the beach, follow the sign!\""
     },
     {
       text: "The water under the planks is so clear you can see crabs arguing on the bottom. The air smells of tar, kelp and wet rope."
@@ -384,7 +384,7 @@ scene("dock_cases_lost", {
 scene("dock_to_quad", {
   steps: [
     { goto: "main_gate", travel: 8 },
-    { text: "The road climbs from the pier between tall palms. At its top the main gate stands open: two pillars of dark brick with lamps on top, a brass plaque set into the left-hand one, and an iron arch fanned out above the gates like a hand of cards, each card holding a coloured gem." },
+    { text: "The road climbs from the pier between tall palms. At its top the main gate stands open: two pillars of dark brick with lamps on top, a brass plaque set into the left-hand one, and an iron arch fanned out above the gates like a hand of cards, each card holding a colored gem." },
     { text: "Beyond it a sandy path runs between more palms to a white building with a red roof." },
     {
       text: "People flow through it in knots. Nobody speaks very loudly. It is the kind of silence that comes over a crowd entering a church or an exam hall, only here it is not reverence but plain, shared, delighted terror."
@@ -418,7 +418,7 @@ scene("quad_address", {
       text: "The thirty-eight new faces collect on the lawn at the foot of the clock tower, in uneasy clumps, each according to its collar, the way oil gathers on water."
     },
     {
-      text: "In front of the tower, a tall woman in a navy suit stands completely still. Grey-streaked braids coiled high, reading glasses on a silver chain. She waits for silence, and gets it in about four seconds."
+      text: "In front of the tower, a tall woman in a navy suit stands completely still. Gray-streaked braids coiled high, reading glasses on a silver chain. She waits for silence, and gets it in about four seconds."
     },
     { say: "vicar", text: "\"Good morning.\"" },
     { text: "Thirty-eight new heartbeats, all in tempo." },
@@ -555,7 +555,7 @@ scene("quad_jacket", {
     { text: "A senior in a gold jacket is reading names off a list and pulling out jackets by size." },
     { name: "Upper-year", text: "Vance. Medium. Hold your arms out." },
     {
-      text: "The jacket is red, stiff and smells of new fabric. It has a plain grey collar. The sleeves are exactly the right length, which feels like a small personal insult."
+      text: "The jacket is red, stiff and smells of new fabric. It has a plain gray collar. The sleeves are exactly the right length, which feels like a small personal insult."
     },
     { flag: "jacket_issued" },
     { text: "A shadow falls across the crate." },
@@ -590,7 +590,7 @@ scene("quad_jacket", {
     { label: "opt_3" },
     { say: "rowan", text: "\"I'll do my best, Chancellor. I'm not sure it will be enough, but it is what I have.\"" },
     { say: "vicar", text: "\"You will do better than that, or you will do something else.\"" },
-    { text: "She does not smile. Something in the line of her mouth, however, has moved a millimetre." },
+    { text: "She does not smile. Something in the line of her mouth, however, has moved a millimeter." },
     { say: "vicar", text: "\"We shall see.\"" },
     {
       add: { aff_vicar: 1 }
@@ -614,7 +614,7 @@ scene("quad_jacket", {
 scene("commons_march", {
   steps: [
     {
-      text: "A large woman in a flowered apron, with grey-black hair under a red kerchief and gold hoops swinging from her ears, has planted herself at the foot of the tower and is calling out, over the din, in a voice that arrives a full room before she does:"
+      text: "A large woman in a flowered apron, with gray-black hair under a red kerchief and gold hoops swinging from her ears, has planted herself at the foot of the tower and is calling out, over the din, in a voice that arrives a full room before she does:"
     },
     {
       say: "odalys",
@@ -638,7 +638,7 @@ scene("commons_march", {
     },
     { flag: "met_odalys" },
     {
-      text: "She turns and sets off down the hill at a pace that belies her age. The Commons follow her down towards the sea, in a loose, gaggling river of grey collars, with Nathan somewhere at its head, already asking her what is for lunch."
+      text: "She turns and sets off down the hill at a pace that belies her age. The Commons follow her down towards the sea, in a loose, gaggling river of gray collars, with Nathan somewhere at its head, already asking her what is for lunch."
     },
     { when: (s)=>!((!!s.flags["has_snapper"]&&!!!s.flags["snapper_delivered"])), jump: "next_2" },
     {
@@ -707,7 +707,7 @@ scene("commons_arrival", {
     },
     { when: (s)=>!(!!s.flags["ferry_table_won"]), jump: "next_2" },
     {
-      text: "From the path behind you comes the measured crunch of a man who is not hurrying. Gideon Pryce, gloves on, a single duffel in his hand, passes through the crowd of grey collars like a dagger through silk, to the step of bungalow 7. He sets the duffel down on the boards beside it."
+      text: "From the path behind you comes the measured crunch of a man who is not hurrying. Gideon Pryce, gloves on, a single duffel in his hand, passes through the crowd of gray collars like a dagger through silk, to the step of bungalow 7. He sets the duffel down on the boards beside it."
     },
     { text: "The whole row watches a white collar do it." },
     { say: "gideon", text: "\"Vance. A small courtesy, paid in full. I congratulate you on a well-played game.\"" },
@@ -820,7 +820,7 @@ scene("bungalow_seven_first", {
         },
         {
           say: "nathan",
-          text: "\"I'll take the poster! I'll be Baylee's *neighbour*! I'll be a very neighbourly neighbour!\"",
+          text: "\"I'll take the poster! I'll be Baylee's *neighbor*! I'll be a very neighborly neighbor!\"",
           mood: "happy"
         },
         {

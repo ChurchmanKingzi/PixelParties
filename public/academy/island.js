@@ -34,7 +34,7 @@
     i_garlic: 'A string of garlic. There are a great many strings of garlic.',
     i_helm: 'The wheel. Brass at the hub, the spokes worn pale where hands have held them for longer than you have been alive.',
     i_charttable: 'A chart of the island under a chipped mug that says WORLD\'S OKAYEST CAPTAIN.',
-    i_cratetarp: 'A small crate under a tarpaulin. It smells of ice and harbour.',
+    i_cratetarp: 'A small crate under a tarpaulin. It smells of ice and harbor.',
   };
   function sheet() {
     const names = Object.keys(ART), W = names.reduce((a, n) => a + ART[n][0].length + 2, 2), H = Math.max(...names.map(n => ART[n].length)) + 2;
@@ -265,7 +265,7 @@
     quad: 'THE QUAD \u00b7 KEEP OFF THE FOUNTAIN',
     library: 'THE LIBRARY \u00b7 SILENCE, PLEASE \u00b7 NO SHUFFLING',
     infirmary: 'INFIRMARY \u00b7 RING THE BELL',
-    pool: 'POOL \u00b7 LANES IN DORM COLOURS \u00b7 NO DIVING',
+    pool: 'POOL \u00b7 LANES IN DORM COLORS \u00b7 NO DIVING',
     spectral_lobby: 'SPECTRAL TOWER \u00b7 BY INVITATION',
   };
   function patch(D) {

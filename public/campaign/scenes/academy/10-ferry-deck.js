@@ -15,10 +15,10 @@ scene("ferry_prologue", {
       text: "The ferry left the mainland at half past ten last night. Nine and a half hours of black water, one bench under a lifeboat, a cocoa you paid for with the last of your real money, and a string of naps that never quite counted as sleep."
     },
     {
-      text: "Now the sky over the bow has gone the colour of weak tea, and on the very edge of it, where the water stops, there is something that is not cloud."
+      text: "Now the sky over the bow has gone the color of weak tea, and on the very edge of it, where the water stops, there is something that is not cloud."
     },
     {
-      text: "An island. It is still far off, a grey smudge slowly deciding to become a cone, with a thin thread of smoke above it. Caldera Key. Pixel Academy."
+      text: "An island. It is still far off, a gray smudge slowly deciding to become a cone, with a thin thread of smoke above it. Caldera Key. Pixel Academy."
     },
     {
       text: "Two weeks ago you were folding other people's sheets in Aunt Dee's laundromat, phone propped against the detergent shelf, climbing the online ladder one match at a time between dryer cycles."
@@ -47,11 +47,11 @@ scene("ferry_prologue", {
       text: "Behind the pouch, a single stiff page: the uniform guide. It is the only part of the letter written like a rulebook, so you have learned it by heart as well."
     },
     { text: "The JACKET is your major. Red is Competitive Play, gold is Game Design, black is Auxiliary." },
-    { text: "The COLLAR is your rank, which means your dorm, and the Academy does not pretend otherwise: white with a gold edge for Spectral at the top, blue for Rare in the middle, plain grey for the Commons at the foot." },
+    { text: "The COLLAR is your rank, which means your dorm, and the Academy does not pretend otherwise: white with a gold edge for Spectral at the top, blue for Rare in the middle, plain gray for the Commons at the foot." },
     { text: "At the bottom, in smaller print: \"Rank is where you start. It is not where you finish.\"" },
-    { think: "Red jacket, grey collar. Competitive Play, and the bottom rung. Fine. I've started from lower." },
+    { think: "Red jacket, gray collar. Competitive Play, and the bottom rung. Fine. I've started from lower." },
     { text: "Yours will be issued on arrival, the letter says. The others received theirs in the post a month ago." },
-    { text: "The deck around you is filling up: duffel bags, deck boxes, thirty-odd people your age in stiff new jackets, mostly red, some gold, a few black, each with a collar of white-and-gold, blue or grey." },
+    { text: "The deck around you is filling up: duffel bags, deck boxes, thirty-odd people your age in stiff new jackets, mostly red, some gold, a few black, each with a collar of white-and-gold, blue or gray." },
     { text: "Every one of them is a stranger. You are the only person on deck in a rain jacket, and the only one who looks like it." },
     { text: "A loudspeaker crackles above the wheelhouse." },
     {
@@ -77,7 +77,7 @@ scene("ferry_prologue", {
     {
       say: "nathan",
       alias: "Spiky-haired boy",
-      text: "\"Nathan Whisper! War Counselors, best deck in the format, don't let anyone tell you different. You look wrecked. You a first-year too? What dorm? I'm the Commons, grey collar, I figure grey's the best colour, it goes with everything.\"",
+      text: "\"Nathan Whisper! War Counselors, best deck in the format, don't let anyone tell you different. You look wrecked. You a first-year too? What dorm? I'm the Commons, gray collar, I figure gray's the best color, it goes with everything.\"",
       mood: "happy"
     },
     {
@@ -92,7 +92,7 @@ scene("ferry_prologue", {
     {
       say: "baylee",
       alias: "Very tall boy in a straw hat",
-      text: "\"Baylee. Commons too. …He has been like this since the harbour.\""
+      text: "\"Baylee. Commons too. …He has been like this since the harbor.\""
     },
     {
       run: (s,io)=>{ s.names = s.names || {}; if (!s.names["baylee"]) s.names["baylee"] = "Baylee"; if (io && io.popup && !s.flags["met_baylee"]) io.popup({ type: 'met', id: "baylee", name: "Baylee" }); }
@@ -210,7 +210,7 @@ scene("ferry_prologue", {
     { say: "baylee", text: "\"Tomi will not cry. Tomi will invoice.\"" },
     {
       say: "nathan",
-      text: "\"Rowan, you're my favourite! I've known you for ninety seconds and you're my favourite!\"",
+      text: "\"Rowan, you're my favorite! I've known you for ninety seconds and you're my favorite!\"",
       mood: "grin"
     },
     { flag: "told_wildcard" },
@@ -229,7 +229,7 @@ scene("ferry_prologue", {
     { say: "baylee", text: "\"Like a bartender.\"" },
     {
       say: "nathan",
-      text: "\"Like a WIZARD bartender. Okay. I like you. You asked ME a question. Nobody asked me a question since the harbour, they all just ran away!\"",
+      text: "\"Like a WIZARD bartender. Okay. I like you. You asked ME a question. Nobody asked me a question since the harbor, they all just ran away!\"",
       mood: "grin"
     },
     {
@@ -302,7 +302,7 @@ scene("ferry_prologue", {
     { jump: "choiceend_9" },
     { label: "opt_12" },
     {
-      text: "Nathan's mouth opens, thinks better of it, and closes. It is perhaps the longest he has been silent since the harbour."
+      text: "Nathan's mouth opens, thinks better of it, and closes. It is perhaps the longest he has been silent since the harbor."
     },
     { say: "baylee", text: "\"Let him look, Nathan.\"" },
     { say: "nathan", text: "\"I'll be around! I'm always around! I'm on the whole ship!\"" },
@@ -352,7 +352,7 @@ scene("deck_rail", {
     { label: "next_2" },
     { when: (s)=>!((s.minutes<600)), jump: "next_3" },
     {
-      text: "The island has grown a mountain. A real one: a grey cone with a thread of smoke and jungle running down its flanks to pale sand. A white speck at its foot has become a lighthouse."
+      text: "The island has grown a mountain. A real one: a gray cone with a thread of smoke and jungle running down its flanks to pale sand. A white speck at its foot has become a lighthouse."
     },
     { jump: "end_1" },
     { label: "next_3" },
@@ -394,15 +394,15 @@ scene("deck_collars", {
       text: "Jackets first, because they are easy: red for Competitive Play, the biggest share, perhaps fifteen of them. Nearly as many gold for Game Design, who carry sketchbooks. As many black for Auxiliary, who carry clipboards and look as if they are already running something."
     },
     {
-      text: "Then collars, which are the interesting part. The white-and-gold ones, Spectral, stand a little apart from the others without seeming to try. The blue ones, Rare, are scattered through the crowd. The grey ones, the Commons, hold their bags in both arms."
+      text: "Then collars, which are the interesting part. The white-and-gold ones, Spectral, stand a little apart from the others without seeming to try. The blue ones, Rare, are scattered through the crowd. The gray ones, the Commons, hold their bags in both arms."
     },
     {
-      text: "You count eight white, twelve blue, seventeen grey. That makes thirty-seven, and the one without a collar at all is the thirty-eighth."
+      text: "You count eight white, twelve blue, seventeen gray. That makes thirty-seven, and the one without a collar at all is the thirty-eighth."
     },
     { text: "Rank, printed on every shoulder. You wonder how long it takes for people to stop reading it." },
     { flag: "counted_collars" },
     { when: (s)=>!(!!s.flags["follow_nathan"]), jump: "next_2" },
-    { say: "nathan", text: "\"Grey is the BEST colour, I decided. It goes with EVERYTHING.\"", mood: "happy" },
+    { say: "nathan", text: "\"Gray is the BEST color, I decided. It goes with EVERYTHING.\"", mood: "happy" },
     { when: (s)=>!(!!s.flags["follow_baylee"]), jump: "next_4" },
     { say: "baylee", text: "\"The white-and-gold ones have a tower.\"" },
     { say: "nathan", text: "\"I HEARD about the tower! I heard it has a fountain!\"", mood: "grin" },
@@ -420,7 +420,7 @@ scene("deck_lighthouse", {
       text: "You borrow the captain's trick of squinting at the horizon, and there it is: a white pencil stroke on the cliff south of the bay. The lighthouse."
     },
     {
-      text: "Beyond it, as the ferry swings its nose, you catch a second tower on the cliff and a thin white line of beach with a row of tiny roofs along it. The Commons, if the rumours are true. They look like a row of sugar cubes."
+      text: "Beyond it, as the ferry swings its nose, you catch a second tower on the cliff and a thin white line of beach with a row of tiny roofs along it. The Commons, if the rumors are true. They look like a row of sugar cubes."
     },
     { flag: "saw_commons_roofs" },
     { when: (s)=>!(!!s.flags["follow_nathan"]), jump: "next_2" },

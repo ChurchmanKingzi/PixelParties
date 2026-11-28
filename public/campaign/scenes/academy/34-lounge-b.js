@@ -233,7 +233,7 @@ scene("chat_magnus", {
             { say: "magnus", text: "\"That isn't a field. I have never — nobody has asked for that.\"" },
             { say: "magnus", text: "\"Ask me again at the end of term. I will have an answer. I will have a *ranked* answer.\"" },
             AFF("magnus", 2, "Asked something new"),
-            NOTE("magnus", "Has never had a favourite card. Looked blank when asked.")
+            NOTE("magnus", "Has never had a favorite card. Looked blank when asked.")
           ] }
         ] },
         { flag: "chat_magnus_2" },
@@ -311,7 +311,7 @@ scene("chat_magnus", {
     { jump: "top" },
     { label: "done" },
     { flag: "chat_magnus_done" },
-    { say: "magnus", text: "\"That is quite enough. I have said more to you in ten minutes than to anybody since the harbour.\" He taps the stylus against his teeth. \"Do not let it go to your head.\"" },
+    { say: "magnus", text: "\"That is quite enough. I have said more to you in ten minutes than to anybody since the harbor.\" He taps the stylus against his teeth. \"Do not let it go to your head.\"" },
     { end: true }
   ]
 });
@@ -390,10 +390,10 @@ scene("ferry_noor", {
     { when: (s)=>!!s.flags["met_noor"], jump: "again" },
     { text: "A calm girl in a blue hijab sits on a window bench with a heavy book open on her knee. Its margins bristle with pencil tabs. Her jacket is black; the brooch that pins the hijab is a very small silver gavel." },
     { text: "The window above her is spotless, and full of sea. She is not looking at the sea. She is reading, with the complete stillness of someone who finishes the sentence before reacting." },
-    { text: "Around her the saloon is a fairground of duffel bags and raised voices. Her bench has a clear half-metre on either side, as if the whole crowd had agreed on it without being told." },
+    { text: "Around her the saloon is a fairground of duffel bags and raised voices. Her bench has a clear half-meter on either side, as if the whole crowd had agreed on it without being told." },
     { text: "You stand there for a moment. Then, unexpectedly, the pencil stops." },
     { say: "noor", alias: "Girl with a rulebook", text: "\"May I help you?\"" },
-    { text: "It is a perfectly courteous question. It is also, you realise, a very polite way of saying that you have been standing in her light for a minute and a half." },
+    { text: "It is a perfectly courteous question. It is also, you realize, a very polite way of saying that you have been standing in her light for a minute and a half." },
     { choice: [
       { text: "\"Sorry, I'm in your light. I'm Rowan. I wondered what could be better than that view.\"", steps: [
         { say: "rowan", text: "\"Sorry, I'm in your light. I'm Rowan. I wondered what could be better than that view.\"" },
@@ -457,13 +457,13 @@ scene("ferry_noor", {
       { text: "\"I'd rather not talk about the table at all, if that's allowed.\"", steps: [
         { say: "rowan", text: "\"I'd rather not talk about the table at all, if that's allowed.\"" },
         { say: "noor", text: "\"It is allowed. It will still be there. Tables are patient.\"" },
-        { text: "She moves the Charter two centimetres along her knee. It takes you a moment to understand that this is an invitation to stay." },
+        { text: "She moves the Charter two centimeters along her knee. It takes you a moment to understand that this is an invitation to stay." },
         AFF("noor", 1, "Said what he wanted")
       ] }
     ] },
     { jump: "firstend" },
     { label: "quiet" },
-    { say: "noor", text: "\"You may sit, if you like. The half-metre is not reserved. People only behave as though it were.\"" },
+    { say: "noor", text: "\"You may sit, if you like. The half-meter is not reserved. People only behave as though it were.\"" },
     { label: "firstend" },
     { think: "She is the calmest person on this ship. I'd like to know what it costs." },
     { time: 8 },
@@ -626,17 +626,17 @@ scene("chat_noor", {
         NOTE("noor", "Moved countries at eleven. Learned two languages and the rules in the same two years."),
         { time: 3 }
       ] },
-      { text: "\"Every bench in here is three deep in bags. Why is there half a metre free on either side of you?\"", when: (s)=>!s.flags["chat_noor_x"] && (s.day===1 && s.minutes<645), steps: [
-        { say: "rowan", text: "\"Every bench in here is three deep in bags. Why is there half a metre free on either side of you?\"" },
+      { text: "\"Every bench in here is three deep in bags. Why is there half a meter free on either side of you?\"", when: (s)=>!s.flags["chat_noor_x"] && (s.day===1 && s.minutes<645), steps: [
+        { say: "rowan", text: "\"Every bench in here is three deep in bags. Why is there half a meter free on either side of you?\"" },
         { say: "noor", text: "\"Two boys had left their bags across the foot of the stairs. I mentioned that it was a gangway, and that the notice by the door asks for gangways to be kept clear.\"" },
-        { say: "noor", text: "\"I quoted the notice. Word appears to have travelled. I am now, I gather, the girl who quotes notices.\"" },
-        { say: "noor", text: "\"It is restful. It is also, I notice, half a metre.\"" },
+        { say: "noor", text: "\"I quoted the notice. Word appears to have traveled. I am now, I gather, the girl who quotes notices.\"" },
+        { say: "noor", text: "\"It is restful. It is also, I notice, half a meter.\"" },
         { choice: [
-          { text: "Sit down in the half-metre.", steps: [
+          { text: "Sit down in the half-meter.", steps: [
             { text: "You sit. The bench is warm from the window. She shifts the Charter on her knee to give you room that she did not need to give." },
             { say: "noor", text: "\"The notice has nothing against that.\"" },
             { say: "noor", text: "\"My roommate, according to my letter, is a Sunniva Aldane. I am told she is the one who has been standing on the rail upstairs. I expect I shall be quoting notices at home as well.\"" },
-            AFF("noor", 3, "Sat in the half-metre")
+            AFF("noor", 3, "Sat in the half-meter")
           ] },
           { text: "\"They'll get over it. You were right about the stairs.\"", steps: [
             { say: "rowan", text: "\"They'll get over it. You were right about the stairs.\"" },
@@ -649,7 +649,7 @@ scene("chat_noor", {
           ] }
         ] },
         { flag: "chat_noor_x" },
-        NOTE("noor", "Quoted the gangway notice at two boys with bags on the stairs. Has had a clear half-metre round her ever since."),
+        NOTE("noor", "Quoted the gangway notice at two boys with bags on the stairs. Has had a clear half-meter round her ever since."),
         { time: 3 }
       ] },
       { text: "\"Would you tell me what you play, Noor?\"", when: (s)=>!s.flags["deck_known_noor"], steps: [
@@ -783,7 +783,7 @@ scene("ferry_livvie", {
         { say: "livvie", text: "\"This one?\" She tilts the clipboard a careful inch towards you. \"Rolls.\"" }
       ] }
     ] },
-    { say: "livvie", text: "\"Thirty-four since the harbour. Three coins each, that's a hundred and two, and that tray never cost her more than twelve.\"" },
+    { say: "livvie", text: "\"Thirty-four since the harbor. Three coins each, that's a hundred and two, and that tray never cost her more than twelve.\"" },
     { say: "livvie", text: "\"It's the best business on this boat. I'm not buying one. I'm *studying* one.\"" },
     { text: "Her stomach growls. It is a small, distinct, entirely audible sound. She does not hear it. She very clearly does not hear it." },
     { say: "livvie", text: "\"I've eaten. I had a big breakfast.\"" },
@@ -909,7 +909,7 @@ scene("chat_livvie", {
             { say: "rowan", text: "\"Who'd play a card just so that it can die?\"" },
             { say: "livvie", text: "\"Anybody who's ever been one coin short.\"" },
             { say: "rowan", text: "\"I've got mainland notes in my sock that are worth nothing past the arch. I'd play it.\"" },
-            { say: "livvie", text: "\"…In your sock.\" The pencil stops, and she looks up. Her eyes are grey, with shadows under them, and extremely clear. \"Right. You're who it's for, then.\"" },
+            { say: "livvie", text: "\"…In your sock.\" The pencil stops, and she looks up. Her eyes are gray, with shadows under them, and extremely clear. \"Right. You're who it's for, then.\"" },
             AFF("livvie", 3, "Knows about short")
           ] },
           { text: "\"Why's it in the margin, and not in the middle of the page?\"", steps: [
@@ -1226,7 +1226,7 @@ scene("chat_junho", {
         { say: "rowan", text: "\"Five identical boxes. How do you tell them apart?\"" },
         { say: "junho", text: "\"By the sleeves.\"" },
         { text: "He opens them one after another, left to right. Red sleeves. Blue. Green. Yellow. The fifth box is full of clear ones." },
-        { say: "junho", text: "\"Colour is function. Red removes things. Blue draws. Green makes resources. Yellow is whatever actually wins.\"" },
+        { say: "junho", text: "\"Color is function. Red removes things. Blue draws. Green makes resources. Yellow is whatever actually wins.\"" },
         { choice: [
           { text: "\"And the clear ones?\"", steps: [
             { say: "rowan", text: "\"And the clear ones?\"" },
@@ -1243,7 +1243,7 @@ scene("chat_junho", {
           ] },
           { text: "\"That's the tidiest thing I've seen all day.\"", steps: [
             { say: "rowan", text: "\"That's the tidiest thing I've seen all day.\"" },
-            { say: "junho", text: "\"Thank you. The first version had seven colours. It tested as a rainbow.\"" },
+            { say: "junho", text: "\"Thank you. The first version had seven colors. It tested as a rainbow.\"" },
             AFF("junho", 1, "Liked the system")
           ] }
         ] },
@@ -1299,7 +1299,7 @@ scene("chat_junho", {
           { text: "\"I've met a Teobalt on this ship. He carries a clipboard.\"", when: (s)=>!!s.flags["met_teobalt"], steps: [
             { say: "rowan", text: "\"I've met a Teobalt on this ship. He carries a clipboard.\"" },
             { say: "junho", text: "\"A clipboard.\"" },
-            { text: "Something in the line of his shoulders eases by about two millimetres." },
+            { text: "Something in the line of his shoulders eases by about two millimeters." },
             { say: "junho", text: "\"Paper. That is compatible. I can work with paper.\"" },
             { flag: "rel_junho_teobalt" },
             AFF("junho", 2, "Brought good news")
@@ -1317,7 +1317,7 @@ scene("chat_junho", {
       ] },
       { text: "\"A painter down the bench says a boy put the lids back on all her jars.\"", when: (s)=>!!s.flags["eloise_said_lids"] && !s.flags["chat_junho_4"], steps: [
         { say: "rowan", text: "\"A painter down the bench says a boy put the lids back on all her jars.\"" },
-        { say: "junho", text: "\"They were open. On a ship. The floor is not level and has not been since the harbour.\"" },
+        { say: "junho", text: "\"They were open. On a ship. The floor is not level and has not been since the harbor.\"" },
         { say: "junho", text: "\"I looked at the painting first. For some time. I had no notes.\"" },
         { say: "junho", text: "\"That has not happened before. So I did the lids.\"" },
         { flag: "chat_junho_4" },
@@ -1362,15 +1362,15 @@ scene("ferry_eloise", {
       { text: "\"How long do you need? I'm not good at being looked at.\"", steps: [
         { say: "rowan", text: "\"How long do you need? I'm not good at being looked at.\"" },
         { say: "eloise", alias: "Girl in a red beret", text: "\"Oh, nobody's looking at *you*, honey. I'm looking at what the light's doing. You're only where it's happening.\"" },
-        { text: "It is, somehow, the most restful thing anybody has said to you since the harbour. You stay where the light is happening until the brush lifts." },
+        { text: "It is, somehow, the most restful thing anybody has said to you since the harbor. You stay where the light is happening until the brush lifts." },
         AFF("eloise", 1, "Stayed anyway")
       ] }
     ] },
-    { text: "She turns the huge book a little towards you. In the corner, by a few slanting lines that must be the stairs, there is a smear of grey-green among all the jacket colours, with one pink-gold dot for an ear." },
+    { text: "She turns the huge book a little towards you. In the corner, by a few slanting lines that must be the stairs, there is a smear of gray-green among all the jacket colors, with one pink-gold dot for an ear." },
     { say: "eloise", alias: "Girl in a red beret", text: "\"That's you. You were the only thing in here that wasn't red or gold or black. I had to mix you specially.\"" },
     { choice: [
-      { text: "\"That's how the stairs felt. Everyone a colour, and me the wrong one.\"", steps: [
-        { say: "rowan", text: "\"That's how the stairs felt. Everyone a colour, and me the wrong one.\"" },
+      { text: "\"That's how the stairs felt. Everyone a color, and me the wrong one.\"", steps: [
+        { say: "rowan", text: "\"That's how the stairs felt. Everyone a color, and me the wrong one.\"" },
         { text: "She looks at you, properly, for the first time: faraway brown eyes that have, briefly, arrived." },
         { say: "eloise", alias: "Girl in a red beret", text: "\"Not wrong. *Unmixed.* They all came out of tubes. You I had to make.\"" },
         { say: "eloise", alias: "Girl in a red beret", text: "\"That's what I was going to tell you, I think. That, or something about your shoes.\"" },
@@ -1395,11 +1395,11 @@ scene("ferry_eloise", {
     MET("eloise", "Eloise Lafayette"),
     { say: "eloise", text: "\"And you're — ?\"" },
     { say: "rowan", text: "\"Rowan.\"" },
-    { say: "eloise", text: "\"Rowan. That's a brown-red, like the berry. I'll keep that. I'm better at keeping colours.\"" },
+    { say: "eloise", text: "\"Rowan. That's a brown-red, like the berry. I'll keep that. I'm better at keeping colors.\"" },
     { when: (s)=>!!s.flags["follow_nathan"], say: "nathan", text: "\"She painted you GREEN, Rowan! Am I in it? Which one's ME?\"" },
     { when: (s)=>!!s.flags["follow_nathan"] && !!s.flags["follow_baylee"], say: "baylee", text: "\"By the stairs. It's good.\"" },
     { add: { ferry_talked: 1 } },
-    NOTE("eloise", "Game Design, Rare Hall 201. Paints the saloon as colours; painted you grey-green, mixed specially."),
+    NOTE("eloise", "Game Design, Rare Hall 201. Paints the saloon as colors; painted you gray-green, mixed specially."),
     { say: "eloise", text: "\"A boy came by before and put all my lids back on. Every one. Neat boy, pen behind his ear. He never said a word, he only looked so relieved.\"" },
     { text: "She looks at the lid in her left hand as if somebody had just handed it to her." },
     { say: "eloise", text: "\"He missed this one.\"" },
@@ -1407,7 +1407,7 @@ scene("ferry_eloise", {
     { time: 7 },
     { end: true },
     { label: "again" },
-    { text: "The painting has more people in it now. You are still grey-green. The ear has been allowed to stay." },
+    { text: "The painting has more people in it now. You are still gray-green. The ear has been allowed to stay." },
     { say: "eloise", text: "\"Oh — the berry. Rowan. See, I kept it.\"" },
     { choice: [
       { text: "\"Have you got a minute? I'll stand wherever you like.\"", when: (s)=>!s.flags["chat_eloise_done"], steps: [
@@ -1481,7 +1481,7 @@ scene("chat_eloise", {
           ] },
           { text: "\"Do you miss it?\"", steps: [
             { say: "rowan", text: "\"Do you miss it?\"" },
-            { say: "eloise", text: "\"I keep meaning to. I get as far as the colour of the house, and then I'm painting the colour of the house.\"" },
+            { say: "eloise", text: "\"I keep meaning to. I get as far as the color of the house, and then I'm painting the color of the house.\"" },
             AFF("eloise", 1, "Asked after home")
           ] }
         ] },
@@ -1503,16 +1503,16 @@ scene("chat_eloise", {
           ] },
           { text: "\"I've met a Marit on this boat. She's loud.\"", when: (s)=>!!s.flags["met_marit"], steps: [
             { say: "rowan", text: "\"I've met a Marit on this boat. She's loud.\"" },
-            { say: "eloise", text: "\"Loud's good. Loud is nearly always a warm colour.\"" },
+            { say: "eloise", text: "\"Loud's good. Loud is nearly always a warm color.\"" },
             { say: "eloise", text: "\"I'll paint her before I meet her and see if I was right. I'm usually right about orange.\"" },
             { flag: "rel_eloise_marit" },
-            AFF("eloise", 2, "Brought her a colour")
+            AFF("eloise", 2, "Brought her a color")
           ] },
-          { text: "\"What colour's 'Eloise'?\"", steps: [
-            { say: "rowan", text: "\"What colour's 'Eloise'?\"" },
+          { text: "\"What color's 'Eloise'?\"", steps: [
+            { say: "rowan", text: "\"What color's 'Eloise'?\"" },
             { say: "eloise", text: "\"Oh, I can't see my own. It's like trying to look at your own eye.\"" },
-            { say: "eloise", text: "\"It felt grey this morning, coming up the gangway. Grey-green. That might be why I noticed you.\"" },
-            AFF("eloise", 2, "Asked for her colour")
+            { say: "eloise", text: "\"It felt gray this morning, coming up the gangway. Gray-green. That might be why I noticed you.\"" },
+            AFF("eloise", 2, "Asked for her color")
           ] }
         ] },
         { flag: "chat_eloise_3" },
@@ -1625,7 +1625,7 @@ scene("isle_noor", {
     { jump: "beat" },
     { label: "known" },
     { text: "She marks her place with the pencil before she looks up." },
-    { say: "noor", text: "\"Rowan. There is rather more than half a metre here, if you want it. Stone is cooler than it looks.\"" },
+    { say: "noor", text: "\"Rowan. There is rather more than half a meter here, if you want it. Stone is cooler than it looks.\"" },
     { when: (s)=>!!s.flags["ferry_table_settled"], say: "noor", text: "\"I have told my roommate about your table twice. A duffel bag and a rolled jacket. She asked whether it was regulation. I said that it was better than regulation; it was not forbidden.\"" },
     { label: "beat" },
     { say: "noor", text: "\"Did you notice what the Chancellor said? Every conflict on this island may be settled at a table. 'The position is that there are no exceptions.'\"" },
@@ -1826,7 +1826,7 @@ scene("isle_eloise", {
     { text: "You stand in front of the tower. It seems simpler than asking." },
     { say: "eloise", alias: "Girl in a red beret", text: "\"There. I'm Eloise. Lafayette. It's on my hand, with the room. And you're the one they read out last. I kept that it was last. I lost the name.\"" },
     { say: "rowan", text: "\"Rowan.\"" },
-    { say: "eloise", alias: "Girl in a red beret", text: "\"Rowan. That's a brown-red, like the berry. I'll keep that; I'm better at keeping colours.\"" },
+    { say: "eloise", alias: "Girl in a red beret", text: "\"Rowan. That's a brown-red, like the berry. I'll keep that; I'm better at keeping colors.\"" },
     MET("eloise", "Eloise Lafayette"),
     { jump: "beat" },
     { label: "known" },

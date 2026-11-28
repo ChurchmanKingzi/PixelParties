@@ -359,7 +359,7 @@ scene("freya_blink", {
         { text: "She does not even pretend to be shy. She stands up on the step and sings, at full voice, a song with a great many verses about a fisherman, a goat and a misunderstanding." },
         NOTE("freya", "Sings loudly and without any shyness, including a very long song from home about a fisherman and a goat."),
         { say: "hedda", alias: FALIAS.hedda, text: "From the window: \"FREYA.\"" },
-        { say: "freya", text: "\"He won, Hedda! It is a debt of honour!\" And she finishes the last verse anyway, with feeling." }
+        { say: "freya", text: "\"He won, Hedda! It is a debt of honor!\" And she finishes the last verse anyway, with feeling." }
       ] }
     ] },
     { when: (s)=>!!s.flags["freya_blink_freya"], say: "freya", text: "\"My forfeit. Tell me one thing you like about me. Out loud, and looking at me. I will know if you look at the candle.\"" },
@@ -510,7 +510,7 @@ scene("freya_night", {
 // ───────────────────────── Der Morgen danach ─────────────────────────
 scene("freya_morning", {
   steps: [
-    { text: "Grey light. The small, tidy noise of the sea. A blanket that smells of wool and aniseed, on a bunk that was not built for anyone your height, let alone two." },
+    { text: "Gray light. The small, tidy noise of the sea. A blanket that smells of wool and aniseed, on a bunk that was not built for anyone your height, let alone two." },
     { text: "Freya is already up, sitting on the end of the bunk in her shirt and tie, the braid redone. A steel flask is in her hand, and her face has gone cool and level again, giving nothing away." },
     { say: "freya", text: "\"Coffee.\" It is not a question. She fills the cap and holds it out." },
     NOTE("freya", "Keeps black coffee in a steel flask, strong enough to stand a spoon in."),
@@ -519,7 +519,7 @@ scene("freya_morning", {
     { say: "freya", text: "\"Hedda is doing the gulls. When she reaches the end, she comes in for her notebook. You have perhaps four minutes. Or you may stay, and be counted.\"" },
     { choice: [
       { text: "Take the coffee and stay.", steps: [
-        { text: "You take it. She says nothing about last night, and neither do you. You drink coffee strong enough to stand a spoon in, side by side, and watch the window go from grey to pale." },
+        { text: "You take it. She says nothing about last night, and neither do you. You drink coffee strong enough to stand a spoon in, side by side, and watch the window go from gray to pale." },
         { say: "freya", text: "\"This is the best part,\" she says eventually, to the window. \"Do not tell anybody. They will all want some.\"" },
         NOTE("freya", "Calls coffee in the quiet morning \"the best part\", and asked him not to tell anybody."),
         AFF("freya", 2, "Stayed for coffee"),
@@ -655,7 +655,7 @@ scene("freya_nathan", {
       { text: "\"No more questions. Seriously.\"", steps: [
         { say: "rowan", text: "\"No more questions. Seriously.\"" },
         { text: "Nathan zips his mouth shut with a finger, locks it, and throws the key over his shoulder. It hits Baylee." },
-        { say: "baylee", text: "\"Ow.\" It did not hurt. He says it anyway, as a favour to the bit." }
+        { say: "baylee", text: "\"Ow.\" It did not hurt. He says it anyway, as a favor to the bit." }
       ] }
     ] },
     { say: "rowan", text: "\"Nathan. Please don't tell everyone.\"" },
@@ -711,7 +711,7 @@ scene("freya_again", {
     { when: (s)=>FV(2)(s) && FT(3)(s), text: "Trixie is on the porch rail, Hedda on the step below her with a pot of glue and a placard. Freya has the top step, and the bottle, and the best view of you coming." },
     { when: (s)=>FV(0)(s) && FT(3)(s), text: "Hedda is on the porch, eating a carrot with great moral force. Trixie is under the eaves, talking to the bee hotel. Freya sits up the moment she sees you." },
     // Begrüßung nach Stand
-    { when: (s)=>!!s.flags["freya_slept"] && FTIER(s) < 3, say: "freya", text: "\"Rowan.\" She makes room, easy as anything. \"Sit. Nothing to report. It is my favourite kind of evening.\"" },
+    { when: (s)=>!!s.flags["freya_slept"] && FTIER(s) < 3, say: "freya", text: "\"Rowan.\" She makes room, easy as anything. \"Sit. Nothing to report. It is my favorite kind of evening.\"" },
     { when: (s)=>!s.flags["freya_slept"] && !!(s.flags["freya_declined"] || s.flags["freya_friends"]), say: "freya", text: "\"Friend Rowan. Sit. I have saved you the end without the splinter.\"" },
     { when: (s)=>!s.flags["freya_slept"] && !s.flags["freya_declined"] && !s.flags["freya_friends"] && FTIER(s) < 3, say: "freya", text: "\"Rowan. Sit. The step has missed you. I have mentioned this to nobody.\"" },
     // Stufe 1: necken
@@ -721,8 +721,8 @@ scene("freya_again", {
     { when: (s)=>FT(1)(s) && FV(2)(s), ...NOTE("trixie", "Talks to the bees in her sleep, according to Freya; once it was about rent.") },
     { when: (s)=>FT(1)(s) && FV(0)(s), say: "freya", text: "The book lifts a quarter of an inch. \"You have caught the sun on your nose. It suits you. I say so in case nobody else has had the manners.\"" },
     // Stufe 2: sagt laut, was ihr Spaß macht
-    { when: (s)=>FT(2)(s) && FV(1)(s), say: "freya", text: "\"Do you know my favourite thing on this island? Not the sea. The half-second before you go red, while you are still deciding whether to.\"" },
-    { when: (s)=>FT(2)(s) && FV(1)(s), ...NOTE("freya", "Says her favourite thing on the island is the half-second before he goes red.") },
+    { when: (s)=>FT(2)(s) && FV(1)(s), say: "freya", text: "\"Do you know my favorite thing on this island? Not the sea. The half-second before you go red, while you are still deciding whether to.\"" },
+    { when: (s)=>FT(2)(s) && FV(1)(s), ...NOTE("freya", "Says her favorite thing on the island is the half-second before he goes red.") },
     { when: (s)=>FT(2)(s) && FV(1)(s), say: "freya", text: "She watches for it, chin on her hand. \"There. That. Worth the whole ferry.\"" },
     { when: (s)=>FT(2)(s) && FV(2)(s), say: "freya", text: "She looks you over, slowly and entirely on purpose, from your shoes to your hair, and watches it land. \"That. I could do that all evening. It is better than a fire, and cheaper.\"" },
     { when: (s)=>FT(2)(s) && FV(0)(s), say: "freya", text: "The book comes off. \"I thought about you at supper. Not sweetly.\" Thoroughly pleased with herself. \"Hedda asked what I was smiling at, so I told her. She has gone to bed early, in protest.\"" },
@@ -841,7 +841,7 @@ scene("freya_night_again", {
     { text: "At the door she stops, as she always does, and turns round with her hand on it." },
     { when: (s)=>FTIER(s) < 3, say: "freya", text: "\"Out loud, Rowan. Same rule as every time. Yes, or not tonight.\"" },
     NOTE("freya", "Wants a yes out loud at the door, every time: no maybes, no nods in the dark."),
-    { when: FT(3), say: "freya", text: "\"I have wanted to say this since supper, so I shall say it here: come to bed with me.\" A beat. \"And you still say yes out loud. I make no exceptions for favourites.\"" },
+    { when: FT(3), say: "freya", text: "\"I have wanted to say this since supper, so I shall say it here: come to bed with me.\" A beat. \"And you still say yes out loud. I make no exceptions for favorites.\"" },
     { choice: [
       { text: "\"Yes.\"", steps: [
         { say: "rowan", text: "\"Yes.\"" },
@@ -892,13 +892,13 @@ scene("freya_public", {
   steps: [
     { when: (s)=>FTIER(s) < 2 || !!s.flags["freya_public_done"] || !!s.flags["freya_porch_only"], end: true },
     { flag: "freya_public_done" },
-    { text: "Supper at Mama's long table: nineteen people, one pot, boleros through the static. Freya sits opposite you, which, you realise too late, was not an accident." },
+    { text: "Supper at Mama's long table: nineteen people, one pot, boleros through the static. Freya sits opposite you, which, you realize too late, was not an accident." },
     { say: "freya", text: "\"Rowan. Pass the bread.\" You pass it. Her fingers take their time about taking it. \"Thank you. You have lovely wrists. I have been meaning to say so in public.\"" },
     { text: "Down the table, several conversations stop, to listen better." },
     { say: "hedda", alias: FALIAS.hedda, text: "\"Freya. There are PEOPLE.\"" },
     { say: "freya", text: "\"There are always people, Hedda. That is the whole point of a table.\"" },
     { say: "trixie", alias: FALIAS.trixie, text: "\"He's gone pink! Look, Hedda, it's like a sunset, only in a face.\"" },
-    { when: (s)=>!s.flags["freya_nathan_secret"], say: "nathan", text: "\"ROWAN! You're the SAME COLOUR AS THE STEW!\"" },
+    { when: (s)=>!s.flags["freya_nathan_secret"], say: "nathan", text: "\"ROWAN! You're the SAME COLOR AS THE STEW!\"" },
     { when: (s)=>!!s.flags["freya_nathan_secret"] && !s.flags["freya_open_secret"], say: "nathan", text: "Nathan coughs into his bread, three times, very pointedly. \"Moths,\" he says, to nobody. \"Lot of moths about. This time of year.\"" },
     { when: (s)=>!!s.flags["freya_nathan_secret"] && !s.flags["freya_open_secret"], ...NOTE("nathan", "Keeps the Freya secret, but keeps alluding to it: moths, coughs, the porch light, second breakfasts.") },
     { when: (s)=>!!s.flags["freya_nathan_secret"] && !s.flags["freya_open_secret"], text: "Baylee, beside him, quietly moves the bread out of his reach." },

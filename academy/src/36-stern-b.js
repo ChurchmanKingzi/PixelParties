@@ -37,12 +37,12 @@ scene("ferry_sunny", {
     MET("sunny", "Sunny Aldane"),
     NOTE("sunny", "Lifeguard on a sports scholarship. Says what she thinks the moment she thinks it."),
     { say: "rowan", text: "\"Everything is going to fall in the water?\"" },
-    { say: "sunny", text: "\"Thirty-eight card players on an island, and half of you have never been outdoors. I've done the maths. It isn't good.\"" },
+    { say: "sunny", text: "\"Thirty-eight card players on an island, and half of you have never been outdoors. I've done the math. It isn't good.\"" },
     { when: (s)=>!!s.flags["follow_nathan"], say: "nathan", text: "\"Is she a lifeguard? Could she save me? I'm not drowning, I'd just like to know!\"" },
     { when: (s)=>!!s.flags["follow_nathan"] && !s.flags["follow_baylee"], say: "sunny", text: "\"You? One arm. I wouldn't even put the cards down.\"" },
     { when: (s)=>!!s.flags["follow_nathan"] && !!s.flags["follow_baylee"], say: "baylee", text: "\"Nathan.\"" },
     { when: (s)=>!!s.flags["follow_nathan"] && !!s.flags["follow_baylee"], say: "sunny", text: "\"Him, one arm.\" She looks up at Baylee, and then some way further up. \"You I'd need a plan for. And a rope.\"" },
-    { say: "sunny", text: "\"Two kilometres before breakfast, every day, that's me. And today there's no pool, so I'm climbing the walls. Well — the rail.\" She drums her heels on it. \"Can you swim, Rowan?\"" },
+    { say: "sunny", text: "\"Two kilometers before breakfast, every day, that's me. And today there's no pool, so I'm climbing the walls. Well — the rail.\" She drums her heels on it. \"Can you swim, Rowan?\"" },
     { flag: "sunny_said_two_k" },
     { choice: [
       { text: "\"Well enough that you won't have to fish me out.\"", steps: [
@@ -92,7 +92,7 @@ scene("ferry_sunny", {
       { text: "Go red and say nothing.", steps: [
         { say: "sunny", text: "\"Ha! There it is.\"" },
         { text: "She looks at you with open, delighted interest." },
-        { say: "sunny", text: "\"That's a good colour on you.\"" },
+        { say: "sunny", text: "\"That's a good color on you.\"" },
         AFF("sunny", 1, "Blushed")
       ] }
     ] },
@@ -136,7 +136,7 @@ scene("ferry_sunny", {
         { scene: "chat_sunny" }
       ] },
       { text: "Wave and move on.", steps: [
-        { text: "She waves back with the whole deck fanned out in her hand, like somebody signalling a plane." }
+        { text: "She waves back with the whole deck fanned out in her hand, like somebody signaling a plane." }
       ] }
     ] },
     { when: (s)=>!!s.flags["sunny_go_game"], jump: "game" },
@@ -154,7 +154,7 @@ scene("ferry_sunny", {
       ],
       onLose: [
         { say: "sunny", text: "\"Ha!\" Triumphant. \"Ten! Go on! Face down!\"" },
-        { text: "You do ten. By the seventh your arms are shaking. By the tenth you are lying on the planks next to a seagull with the sun on your back, and Sunny is lying next to you, laughing, and you realise you are laughing too." },
+        { text: "You do ten. By the seventh your arms are shaking. By the tenth you are lying on the planks next to a seagull with the sun on your back, and Sunny is lying next to you, laughing, and you realize you are laughing too." },
         AFF("sunny", 4, "Did the push-ups")
       ] },
     { scene: "post_sunny" },
@@ -195,7 +195,7 @@ scene("chat_sunny", {
       ] },
       { text: "\"You said you got fast. How fast is fast?\"", when: (s)=>!!s.flags["chat_sunny_1"] && !s.flags["chat_sunny_2"], steps: [
         { say: "rowan", text: "\"You said you got fast. How fast is fast?\"" },
-        { say: "sunny", text: "\"Four hundred metres, free. I came second at nationals.\"" },
+        { say: "sunny", text: "\"Four hundred meters, free. I came second at nationals.\"" },
         { text: "Her face does something between a grin and a wince." },
         { say: "sunny", text: "\"By a hand's breadth. I still think about the hand.\"" },
         { choice: [
@@ -241,8 +241,8 @@ scene("chat_sunny", {
         NOTE("sunny", "Tells people she likes them the second she decides, and the second she stops. Waiting is the one thing she is bad at."),
         { time: 3 }
       ] },
-      { text: "\"Two kilometres before breakfast. Why?\"", when: (s)=>!!s.flags["sunny_said_two_k"] && !s.flags["chat_sunny_x"], steps: [
-        { say: "rowan", text: "\"Two kilometres before breakfast. Why?\"" },
+      { text: "\"Two kilometers before breakfast. Why?\"", when: (s)=>!!s.flags["sunny_said_two_k"] && !s.flags["chat_sunny_x"], steps: [
+        { say: "rowan", text: "\"Two kilometers before breakfast. Why?\"" },
         { say: "sunny", text: "\"Because the water's quiet at six.\"" },
         { say: "sunny", text: "\"You can hear your own heartbeat. Nobody's trying to be your friend, or your coach, or your doctor. It's just you and the line at the bottom of the pool going on and on and on.\"" },
         { choice: [
@@ -262,7 +262,7 @@ scene("chat_sunny", {
         AFF("sunny", 2, "Asked about the early swim"),
         { flag: "chat_sunny_x" },
         { flag: "sunny_invited_swim" },
-        NOTE("sunny", "Swims two kilometres at six every morning because the water is quiet and honest. You are invited."),
+        NOTE("sunny", "Swims two kilometers at six every morning because the water is quiet and honest. You are invited."),
         { time: 3 }
       ] },
       { text: "\"Have you met Freddie? Red hair, goggles, a certain amount of seaweed?\"", when: (s)=>!!s.flags["met_freddie"] && !s.flags["chat_sunny_4"], steps: [
@@ -329,7 +329,7 @@ scene("deck_sunny", {
     ] },
     { text: "Rowan's mouth moves before his voice does, low and quick." },
     { say: "rowan", text: "\"…Pengu, Polar, Snobbit, Snowman. Skates for an extra slide. Spikeblock. Whoolmoth once every hero has a creature.\"" },
-    { say: "rowan", text: "\"Every Slippery slides into the neighbouring hero each turn, and every slide does something. Ingo gets paid per slide.\" A beat. \"Middle hero falls, outer ones aren't neighbours. Right.\"" },
+    { say: "rowan", text: "\"Every Slippery slides into the neighboring hero each turn, and every slide does something. Ingo gets paid per slide.\" A beat. \"Middle hero falls, outer ones aren't neighbors. Right.\"" },
     { say: "sunny", text: "\"…Oh, he's *good*.\"" },
     { text: "She says it to the gulls." },
     { say: "sunny", text: "\"That's the whole weakness and he said it in one go. Rude.\"" },
@@ -367,7 +367,7 @@ scene("post_sunny", {
     ] },
     // Geschenk nach Rowans Sieg: eine Trophäe, die rutscht.
     { text: "She riffles her deck one-handed, without looking, the way she caught it on the rail, and stops on one card: a small, round, extremely pleased-looking penguin." },
-    { say: "sunny", text: "\"Here. Your storm doesn't slide, so have something that does. Slippery Pengu. My favourite. Put him anywhere and he's moved by your next turn.\"" },
+    { say: "sunny", text: "\"Here. Your storm doesn't slide, so have something that does. Slippery Pengu. My favorite. Put him anywhere and he's moved by your next turn.\"" },
     { say: "sunny", text: "\"Not a consolation prize. A trophy. You won, you get a trophy. That's sport.\"" },
     { choice: [
       { text: "\"Thanks. He's going to hate my deck.\"", steps: [
@@ -375,8 +375,8 @@ scene("post_sunny", {
         { say: "sunny", text: "\"He'll slide straight out of it. Keep him in your pocket, then. That's where trophies go.\"" },
         { card: "Slippery Pengu", rarity: "uncommon", flag: "sunny_gave_pengu" }
       ] },
-      { text: "\"Keep him. He's your favourite.\"", steps: [
-        { say: "rowan", text: "\"Keep him. He's your favourite.\"" },
+      { text: "\"Keep him. He's your favorite.\"", steps: [
+        { say: "rowan", text: "\"Keep him. He's your favorite.\"" },
         { say: "sunny", text: "\"Fair. I'd miss him.\" No fuss at all; the penguin goes back into the deck. \"It was a real offer, though. I don't do the other kind.\"" },
         { flag: "sunny_gift_refused" }
       ] }
@@ -409,10 +409,10 @@ scene("ferry_marit", {
     { text: "A girl is standing on a mooring bollard, reciting to the gulls." },
     { text: "Her flame-orange hair flares up into two tall tufts, one on each side of her head, each tied with an orange bow and pinned through with little enamel flames that catch the light when she moves." },
     { text: "Her black jacket is buttoned to the throat, its blue collar turned up as far as it will go." },
-    { text: "\"…and in that hour, when the sea went grey as a forgotten promise —\" She is holding an invisible sword aloft. The gulls are paying attention in the way gulls do, which is to say, as a business matter." },
+    { text: "\"…and in that hour, when the sea went gray as a forgotten promise —\" She is holding an invisible sword aloft. The gulls are paying attention in the way gulls do, which is to say, as a business matter." },
     { text: "She sees you. The recital stops. The sword, you notice, stays up." },
     { say: "marit", alias: "Girl on a bollard", text: "\"A **HUMAN!** An *AUDIENCE!* The gods are *generous* this morning!\"" },
-    { say: "marit", alias: "Girl on a bollard", text: "\"You! You heard the last line. 'Grey as a forgotten promise.'\" The sword arm wavers. \"Honestly, now. Too much?\"" },
+    { say: "marit", alias: "Girl on a bollard", text: "\"You! You heard the last line. 'Gray as a forgotten promise.'\" The sword arm wavers. \"Honestly, now. Too much?\"" },
     { choice: [
       { text: "\"Too much for whom? The gulls were following it.\"", steps: [
         { say: "rowan", text: "\"Too much for whom? The gulls were following it.\"" },
@@ -420,23 +420,23 @@ scene("ferry_marit", {
         { say: "marit", alias: "Girl on a bollard", text: "\"But *you* stopped. Somebody *stopped*. I shall be unbearable about it until lunch.\"" },
         AFF("marit", 2, "Stopped to listen")
       ] },
-      { text: "\"A bit. Promises aren't grey.\"", steps: [
-        { say: "rowan", text: "\"A bit. Promises aren't grey.\"" },
+      { text: "\"A bit. Promises aren't gray.\"", steps: [
+        { say: "rowan", text: "\"A bit. Promises aren't gray.\"" },
         { say: "marit", alias: "Girl on a bollard", text: "\"A **CRITIC!** On the *open sea!*\"" },
         { text: "She clutches her heart. Then, quick and perfectly ordinary, out of the side of her mouth:" },
-        { say: "marit", alias: "Girl on a bollard", text: "\"No, you're right. It was 'grey as dishwater' first, and that was worse. I'll fix it.\"" },
+        { say: "marit", alias: "Girl on a bollard", text: "\"No, you're right. It was 'gray as dishwater' first, and that was worse. I'll fix it.\"" },
         AFF("marit", 2, "Gave an honest note")
       ] },
       { text: "\"What happens in that hour? You stopped before the good part.\"", steps: [
         { say: "rowan", text: "\"What happens in that hour? You stopped before the good part.\"" },
-        { say: "marit", alias: "Girl on a bollard", text: "\"I have no **idea!** I make it up as I go! So far there is a sword, a grey sea and a woman who has been *wronged* — I am fairly sure she has been wronged —\"" },
+        { say: "marit", alias: "Girl on a bollard", text: "\"I have no **idea!** I make it up as I go! So far there is a sword, a gray sea and a woman who has been *wronged* — I am fairly sure she has been wronged —\"" },
         { say: "rowan", text: "\"By whom?\"" },
         { say: "marit", alias: "Girl on a bollard", text: "\"By *whoever walks up next*, as a rule. Congratulations.\"" },
         AFF("marit", 2, "Asked what happens next")
       ] }
     ] },
     { text: "She hops down off the bollard, lands with a turn that shows a flash of red lining, and sheathes the sword that is not there." },
-    { say: "marit", alias: "Girl on a bollard", text: "\"Marit Solberg! Commentary track! Theatre kid **EXTRAORDINAIRE!** Flame-adjacent in every conceivable respect! And *you* — you are the **BROODING STRANGER** without a jacket!\"" },
+    { say: "marit", alias: "Girl on a bollard", text: "\"Marit Solberg! Commentary track! Theater kid **EXTRAORDINAIRE!** Flame-adjacent in every conceivable respect! And *you* — you are the **BROODING STRANGER** without a jacket!\"" },
     MET("marit", "Marit Solberg"),
     NOTE("marit", "Treats everything as a stage. Narrates, loudly."),
     { say: "rowan", text: "\"I'm Rowan Vance, and I'm not brooding. I'm just underdressed.\"" },
@@ -485,7 +485,7 @@ scene("ferry_marit", {
           ] },
           { text: "\"This is a fairly small ship.\"", steps: [
             { say: "rowan", text: "\"This is a fairly small ship.\"" },
-            { say: "marit", text: "\"It is a **TINY** ship! I have been *rationing* myself since the harbour! This is me at **half!**\"" },
+            { say: "marit", text: "\"It is a **TINY** ship! I have been *rationing* myself since the harbor! This is me at **half!**\"" },
             AFF("marit", 2, "Let her be loud")
           ] }
         ] }
@@ -666,7 +666,7 @@ scene("chat_marit", {
       ] },
       { text: "\"Every part in every play. Is there one you'd still do tomorrow?\"", when: (s)=>!!s.flags["chat_marit_1"] && !s.flags["chat_marit_x"], steps: [
         { say: "rowan", text: "\"Every part in every play. Is there one you'd still do tomorrow?\"" },
-        { say: "marit", text: "\"Do I have a **FAVOURITE!** Sit! *Sit!* No — stand — no — **KNEEL** —\"" },
+        { say: "marit", text: "\"Do I have a **FAVORITE!** Sit! *Sit!* No — stand — no — **KNEEL** —\"" },
         { say: "marit", text: "\"It is a monologue. It is called **'The Sandwich of Destiny.'** I wrote it when I was eleven. It runs for nine minutes. It is about a boy who is given a sandwich, and *refuses it*, and spends the rest of his life regretting the *mayonnaise!*\"" },
         { choice: [
           { text: "\"…That's quite a lot about a sandwich.\"", steps: [
@@ -684,7 +684,7 @@ scene("chat_marit", {
         { say: "marit", text: "\"It's the only one I wrote with my brother. He did the boy. I did the sandwich.\"" },
         AFF("marit", 3, "Heard about the Sandwich"),
         { flag: "chat_marit_x" },
-        NOTE("marit", "Her favourite monologue is 'The Sandwich of Destiny', written with her brother."),
+        NOTE("marit", "Her favorite monologue is 'The Sandwich of Destiny', written with her brother."),
         { time: 3 }
       ] },
       { text: "Steer the talk to cards.", when: (s)=>!s.flags["deck_known_marit"], steps: [
@@ -962,7 +962,7 @@ scene("chat_freddie", {
           ] },
           { text: "\"Leave the tank for where?\"", steps: [
             { say: "rowan", text: "\"Leave the tank for where?\"" },
-            { say: "freddie", text: "\"Anywhere! Down a drain, mostly. They find one of them in the wrong tank in the morning, eating the neighbours.\" With deep approval. \"Nobody asks an octopus where it thinks it's going. It just goes.\"" },
+            { say: "freddie", text: "\"Anywhere! Down a drain, mostly. They find one of them in the wrong tank in the morning, eating the neighbors.\" With deep approval. \"Nobody asks an octopus where it thinks it's going. It just goes.\"" },
             { say: "rowan", text: "\"And that's the plan for the island.\"" },
             { say: "freddie", text: "\"That's the plan for *everything*.\"" },
             AFF("freddie", 2, "Asked about the octopus")
@@ -993,7 +993,7 @@ scene("chat_freddie", {
             AFF("freddie", 3, "Admired her card")
           ] }
         ] },
-        { say: "freddie", text: "\"At home, if you leave a drawing on the table, one of five brothers puts a moustache on it. Here somebody has to *mark* it. Out of ten! With a pen! I can't wait.\"" },
+        { say: "freddie", text: "\"At home, if you leave a drawing on the table, one of five brothers puts a mustache on it. Here somebody has to *mark* it. Out of ten! With a pen! I can't wait.\"" },
         { flag: "freddie_said_brothers" },
         { say: "freddie", text: "\"I can't balance anything, mind. I know that.\" Perfectly cheerful about it. \"I'll find somebody in gold who's good at sums and feed them fish until they help.\"" },
         { flag: "chat_freddie_3" },
@@ -1026,7 +1026,7 @@ scene("chat_freddie", {
       ] },
       { text: "\"The other swimmer, on the rail with the towel. Have you two met?\"", when: (s)=>!!s.flags["met_sunny"] && !s.flags["chat_freddie_4"], steps: [
         { say: "rowan", text: "\"The other swimmer, on the rail with the towel. Have you two met?\"" },
-        { say: "freddie", text: "\"Oh, *Sunny*.\" Warmly, and a little threatening. \"We were both after the same bucket. We're racing at dawn tomorrow. Two kilometres. She thinks she's going to win. She has no idea about my breaststroke.\"" },
+        { say: "freddie", text: "\"Oh, *Sunny*.\" Warmly, and a little threatening. \"We were both after the same bucket. We're racing at dawn tomorrow. Two kilometers. She thinks she's going to win. She has no idea about my breaststroke.\"" },
         { choice: [
           { text: "\"She says she's seen your breaststroke.\"", when: (s)=>!!s.flags["chat_sunny_4"], steps: [
             { say: "rowan", text: "\"She says she's seen your breaststroke.\"" },
@@ -1038,7 +1038,7 @@ scene("chat_freddie", {
           ] },
           { text: "\"She looks fast.\"", steps: [
             { say: "rowan", text: "\"She looks fast.\"" },
-            { say: "freddie", text: "\"She looks *very* fast. Shoulders like a wardrobe. I'm not fast. I just don't stop, and people find that upsetting round about the second kilometre.\"" }
+            { say: "freddie", text: "\"She looks *very* fast. Shoulders like a wardrobe. I'm not fast. I just don't stop, and people find that upsetting round about the second kilometer.\"" }
           ] }
         ] },
         { say: "freddie", text: "\"I'm going to let her think she's winning for a *bit*.\"" },
@@ -1145,8 +1145,8 @@ scene("post_freddie", {
     ] },
     { label: "out" },
     { text: "She rolls onto her front, drags one of your Gathering Storms across the planks by its corner, and holds it up against the sky to look at it properly." },
-    { when: (s)=>s.duels["ferry_freddie"] === "won", say: "freddie", text: "\"It's *plain*.\" Delighted, and a little scandalised. \"No waves. Not even a little fish. It's a *Common*. You beat me with a Common!\"" },
-    { when: (s)=>s.duels["ferry_freddie"] !== "won", say: "freddie", text: "\"It's *plain*.\" Delighted, and a little scandalised. \"No waves. Not even a little fish. It's a *Common*. You nearly beat me with a Common!\"" },
+    { when: (s)=>s.duels["ferry_freddie"] === "won", say: "freddie", text: "\"It's *plain*.\" Delighted, and a little scandalized. \"No waves. Not even a little fish. It's a *Common*. You beat me with a Common!\"" },
+    { when: (s)=>s.duels["ferry_freddie"] !== "won", say: "freddie", text: "\"It's *plain*.\" Delighted, and a little scandalized. \"No waves. Not even a little fish. It's a *Common*. You nearly beat me with a Common!\"" },
     { when: (s)=>!!s.flags["rowan_commons_seen"], say: "rowan", text: "\"They're all Commons. Half the ship's told me so already.\"" },
     { when: (s)=>!!s.flags["rowan_commons_seen"], say: "freddie", text: "\"Well, I'm telling you *louder*.\"" },
     { when: (s)=>!s.flags["rowan_commons_seen"], say: "rowan", text: "\"They're all Commons. It was a prize: they printed the list I won with, card for card.\"" },
@@ -1194,7 +1194,7 @@ scene("ferry_rafa", {
     { choice: [
       { text: "\"A cocoa. Some time before midnight.\"", steps: [
         { say: "rowan", text: "\"A cocoa. Some time before midnight.\"" },
-        { say: "rafa", alias: "Boy in a chef's bandana", text: "\"That's not eating. That's a rumour about eating. Here.\"" },
+        { say: "rafa", alias: "Boy in a chef's bandana", text: "\"That's not eating. That's a rumor about eating. Here.\"" },
         AFF("rafa", 2, "Said what was wrong")
       ] },
       { text: "\"I'm fine, thanks.\"", steps: [
@@ -1315,7 +1315,7 @@ scene("chat_rafa", {
           ] },
           { text: "\"And who feeds you?\"", steps: [
             { say: "rowan", text: "\"And who feeds you?\"" },
-            { text: "The green stalk stops moving. It is, you realise, the first time it has stopped." },
+            { text: "The green stalk stops moving. It is, you realize, the first time it has stopped." },
             { say: "rafa", text: "\"…Huh. Nobody on this boat has asked me that.\"" },
             { say: "rafa", text: "\"Right now? Fried plantain. Very ripe, nearly black, a little salt. Somebody else's pan, so I don't have to wash it.\" He laughs, low. \"Now I'm hungry. Look what you did.\"" },
             { flag: "rafa_wants_plantain" },
@@ -1404,16 +1404,16 @@ scene("isle_sunny", {
     MET("sunny", "Sunny Aldane"),
     NOTE("sunny", "Lifeguard on a sports scholarship. Says what she thinks the moment she thinks it."),
     { label: "common" },
-    { say: "sunny", text: "\"Rare Hall's got a pool. A real one, fifty metres, lane ropes, I've been and patted it. And then I walked all the way down here anyway. Don't tell the pool.\"" },
+    { say: "sunny", text: "\"Rare Hall's got a pool. A real one, fifty meters, lane ropes, I've been and patted it. And then I walked all the way down here anyway. Don't tell the pool.\"" },
     { choice: [
-      { text: "\"Why here, if you've got fifty metres of your own?\"", steps: [
-        { say: "rowan", text: "\"Why here, if you've got fifty metres of your own?\"" },
-        { say: "sunny", text: "\"A pool's got a line on the bottom and that's all it's got. This has got weather. I paced the beach: two hundred metres point to point, near enough. Five times across and back and that's breakfast earned.\"" }
+      { text: "\"Why here, if you've got fifty meters of your own?\"", steps: [
+        { say: "rowan", text: "\"Why here, if you've got fifty meters of your own?\"" },
+        { say: "sunny", text: "\"A pool's got a line on the bottom and that's all it's got. This has got weather. I paced the beach: two hundred meters point to point, near enough. Five times across and back and that's breakfast earned.\"" }
       ] },
       { text: "\"Are you allowed down here? This is the Commons.\"", steps: [
         { say: "rowan", text: "\"Are you allowed down here? This is the Commons.\"" },
         { say: "sunny", text: "\"The lady with the spoon looked at me, looked at the towel, and said, 'Wet feet stay off my step.' I'm taking that as a yes.\"" },
-        { say: "sunny", text: "\"Blue collar, grey collar. The sea's not checking.\"" }
+        { say: "sunny", text: "\"Blue collar, gray collar. The sea's not checking.\"" }
       ] },
       { text: "\"Is this where six o'clock happens?\"", when: (s)=>!!s.flags["sunny_invited_swim"], steps: [
         { say: "rowan", text: "\"Is this where six o'clock happens?\"" },
@@ -1421,8 +1421,8 @@ scene("isle_sunny", {
         AFF("sunny", 2, "Remembered six o'clock")
       ] }
     ] },
-    { when: (s)=>!s.flags["met_freddie"], text: "A few metres out, in water that barely covers her, a red-haired girl in diving goggles is floating face down, perfectly still. Sunny has not once looked fully away from her." },
-    { when: (s)=>!!s.flags["met_freddie"], text: "A few metres out, in water that barely covers her, Freddie is floating face down in her diving goggles, perfectly still. Sunny has not once looked fully away from her." },
+    { when: (s)=>!s.flags["met_freddie"], text: "A few meters out, in water that barely covers her, a red-haired girl in diving goggles is floating face down, perfectly still. Sunny has not once looked fully away from her." },
+    { when: (s)=>!!s.flags["met_freddie"], text: "A few meters out, in water that barely covers her, Freddie is floating face down in her diving goggles, perfectly still. Sunny has not once looked fully away from her." },
     { when: (s)=>!!s.flags["freddie_jumped"], say: "sunny", text: "\"Three hundred and ten seconds. I'm not on shift, I'm just counting. After this morning I'll be counting her in my sleep — you bad influence.\"" },
     { when: (s)=>!s.flags["freddie_jumped"], say: "sunny", text: "\"Three hundred and ten seconds. I'm not on shift, I'm just counting. She comes up every six minutes or so, looking like she's found money.\"" },
     { when: (s)=>!!s.flags["placement_won"], say: "sunny", text: "\"Heard you won in the Domes, by the way. Good. Now do it again tomorrow, that's the bit nobody likes.\"" },
@@ -1528,7 +1528,7 @@ scene("isle_marit", {
     { jump: "common" },
     { label: "first" },
     { say: "marit", alias: "Girl with orange bows", text: "\"**VANCE!** The Wildcard! The last name on the roll, read out to a *gasp!* I was there! I *led* the gasp!\"" },
-    { say: "marit", alias: "Girl with orange bows", text: "\"Marit Solberg! Commentary track! Theatre kid **EXTRAORDINAIRE!** And you have walked into my sound check.\"" },
+    { say: "marit", alias: "Girl with orange bows", text: "\"Marit Solberg! Commentary track! Theater kid **EXTRAORDINAIRE!** And you have walked into my sound check.\"" },
     MET("marit", "Marit Solberg"),
     NOTE("marit", "Treats everything as a stage. Narrates, loudly."),
     { label: "common" },
@@ -1701,7 +1701,7 @@ scene("arrival_stern", {
     {
       say: "marit",
       alias: "Girl on a bollard",
-      text: "\"Marit Solberg! Theatre kid **EXTRAORDINAIRE!** We have not met, and I already love you, I have *decided* you are the lead!\"",
+      text: "\"Marit Solberg! Theater kid **EXTRAORDINAIRE!** We have not met, and I already love you, I have *decided* you are the lead!\"",
       shake: true
     },
     {
@@ -1717,11 +1717,11 @@ scene("arrival_stern", {
     { when: (s)=>!(!!s.flags["met_sunny"]), jump: "next_7" },
     { say: "sunny", text: "\"Wildcard! Come and look at THIS, I'm going to have a heart attack.\"" },
     {
-      text: "She has her feet up on the lowest rail bar and is pointing at the shallows, which are the colour of a swimming-pool advert."
+      text: "She has her feet up on the lowest rail bar and is pointing at the shallows, which are the color of a swimming-pool advert."
     },
     {
       say: "sunny",
-      text: "\"I can see the sand. From here. I can see the individual SHELLS. Do you know how long it's been since I was in water over a metre deep? Two days.\""
+      text: "\"I can see the sand. From here. I can see the individual SHELLS. Do you know how long it's been since I was in water over a meter deep? Two days.\""
     },
     { say: "rowan", text: "\"Two days isn't that long.\"" },
     { say: "sunny", text: "\"It's an *eternity.*\"" },
@@ -1754,23 +1754,23 @@ scene("arrival_stern", {
     },
     { when: (s)=>!(!!s.flags["met_freddie"]), jump: "next_10" },
     { say: "freddie", text: "\"Rowan! Jacketless! Hold this!\"" },
-    { text: "She hands you the jacket without looking round, which is, you realise, an instruction." },
+    { text: "She hands you the jacket without looking round, which is, you realize, an instruction." },
     {
       say: "freddie",
-      text: "\"I've been timing it! Four hundred metres to the pier, a bit of a current, I can do it in eight minutes, easily. Eight and a half if the shark's about.\""
+      text: "\"I've been timing it! Four hundred meters to the pier, a bit of a current, I can do it in eight minutes, easily. Eight and a half if the shark's about.\""
     },
     { say: "sunny", text: "\"Freddie. FREDDIE. Get down.\"" },
-    { say: "freddie", text: "\"I've done the maths!\"" },
+    { say: "freddie", text: "\"I've done the math!\"" },
     { say: "sunny", text: "\"It's a *regulation*.\"" },
     { say: "freddie", text: "\"It's a very *short* regulation!\"" },
     { jump: "end_9" },
     { label: "next_10" },
     { say: "freddie", alias: "Girl with goggles on her head", text: "\"Hey! Jacketless! Hold this!\"" },
-    { text: "She hands you the jacket without looking round, which is, you realise, an instruction." },
+    { text: "She hands you the jacket without looking round, which is, you realize, an instruction." },
     {
       say: "freddie",
       alias: "Girl with goggles on her head",
-      text: "\"I've been timing it! Four hundred metres to the pier, a bit of a current, eight minutes, easily. Eight and a half if the shark's about. Winifred Camara. Freddie. Hello!\""
+      text: "\"I've been timing it! Four hundred meters to the pier, a bit of a current, eight minutes, easily. Eight and a half if the shark's about. Winifred Camara. Freddie. Hello!\""
     },
     {
       run: (s,io)=>{ s.names = s.names || {}; if (!s.names["freddie"]) s.names["freddie"] = "Winifred Camara"; if (io && io.popup && !s.flags["met_freddie"]) io.popup({ type: 'met', id: "freddie", name: "Winifred Camara" }); }
@@ -1896,7 +1896,7 @@ scene("arrival_stern", {
     },
     { flag: "met_jessica" },
     {
-      run: (s)=>{ s.notes = s.notes || {}; const a = (s.notes["jessica"] = s.notes["jessica"] || []); if (a.indexOf("Formal, gracious. Travels with three caskets of jewellery.") < 0) a.push("Formal, gracious. Travels with three caskets of jewellery."); }
+      run: (s)=>{ s.notes = s.notes || {}; const a = (s.notes["jessica"] = s.notes["jessica"] || []); if (a.indexOf("Formal, gracious. Travels with three caskets of jewelry.") < 0) a.push("Formal, gracious. Travels with three caskets of jewelry."); }
     },
     { label: "end_16" },
     { when: (s)=>!(!!s.flags["met_ashton"]), jump: "next_20" },

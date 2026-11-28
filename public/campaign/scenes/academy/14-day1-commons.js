@@ -18,7 +18,7 @@ scene("row_boardwalk", {
       text: "Bungalow 3 has bunny bunting over the door. Through the screen you glimpse a spreadsheet pinned inside a wardrobe and, in the far corner, a bed hidden behind a sheet someone has hung from the rafters like a wall."
     },
     {
-      text: "Bungalow 4 has a workbench on the porch with an unauthorised soldering iron on it, and next to it, in the shade, a small black parasol and a candle that nobody lit."
+      text: "Bungalow 4 has a workbench on the porch with an unauthorized soldering iron on it, and next to it, in the shade, a small black parasol and a candle that nobody lit."
     },
     {
       text: "Bungalow 5 has a hand-painted sign on its step: TRADES — ASK TOMI. Under it, a map of the island has been taped to the railing with every forbidden place circled in red."
@@ -175,7 +175,7 @@ scene("room_unpack", {
 scene("room_goldfish", {
   steps: [
     {
-      text: (s) => { const d = DECKCOUNT(s), m = (s.deck && s.deck.main) || null; const storm = !m || (m["Gathering Storm"] || 0) > 0; return "You lay " + (d.name || "your deck") + " out on the bed, card by card, in the old pattern: heroes at the top, abilities down the left, " + (storm ? "the Storm itself centred and facing you." : "the gap where the Storm used to go centred and facing you."); }
+      text: (s) => { const d = DECKCOUNT(s), m = (s.deck && s.deck.main) || null; const storm = !m || (m["Gathering Storm"] || 0) > 0; return "You lay " + (d.name || "your deck") + " out on the bed, card by card, in the old pattern: heroes at the top, abilities down the left, " + (storm ? "the Storm itself centered and facing you." : "the gap where the Storm used to go centered and facing you."); }
     },
     {
       text: (s) => "\"Goldfishing,\" the forums call it: playing a deck against nobody, to see if it works. You shuffle " + WORDS(DECKCOUNT(s).main) + " cards, deal a seven, and play the hand out against an invisible opponent, turn by turn, all by yourself."
@@ -183,7 +183,7 @@ scene("room_goldfish", {
     { text: "It is a comfort. It is the only table in the world where your hands do not shake." },
     { time: 25 },
     {
-      text: (s) => { const m = s.minutes, tod = m < 660 ? "morning" : m < 720 ? "late morning" : m < 1020 ? "afternoon" : m < 1260 ? "evening" : "night"; return "Not half an hour later, a row of cards across the blanket, the phone unlocked, the sea hushing, you realise that it has become the sort of " + tod + " in which the future is a single, very large, very friendly turn that has not happened yet."; }
+      text: (s) => { const m = s.minutes, tod = m < 660 ? "morning" : m < 720 ? "late morning" : m < 1020 ? "afternoon" : m < 1260 ? "evening" : "night"; return "Not half an hour later, a row of cards across the blanket, the phone unlocked, the sea hushing, you realize that it has become the sort of " + tod + " in which the future is a single, very large, very friendly turn that has not happened yet."; }
     },
     { flag: "goldfished" }
   ]
@@ -252,7 +252,7 @@ scene("placement_duel", {
     },
     { say: "hana", text: "\"Your opponent.\"" },
     { text: "A girl comes through the dome door and walks to the opposite side of the table without looking at anyone. Blonde hair in two long hanging braids, each tied off with a large red bow." },
-    { text: "Black polish, chipped. A plain grey collar studded with tiny silver studs, which she dares anyone to mention." },
+    { text: "Black polish, chipped. A plain gray collar studded with tiny silver studs, which she dares anyone to mention." },
     { say: "hana", text: "\"Rana Marika. Repeating year. Please be seated.\"" },
     { when: (s)=>!(!!s.flags["met_rana"]), jump: "next_2" },
     {
@@ -352,7 +352,7 @@ scene("placement_duel", {
       opponentName: "Rana Marika",
       mustWin: false,
       onWin: [
-        { text: "Rana looks at the board for a very long time. It is, you realise, not a defeat. It is an autopsy." },
+        { text: "Rana looks at the board for a very long time. It is, you realize, not a defeat. It is an autopsy." },
         {
           say: "rana",
           text: "\"…You held it.\" Flat, furious, fast. \"You held the Locust for three turns. I didn't — you could have just — whatever.\""
@@ -456,7 +456,7 @@ scene("welcome_supper", {
     { text: "The table is a single slab of dark wood under a tin roof, worn smooth by twelve years of elbows. The benches on both sides have been squeezed together." },
     { text: "Dented pans hang from the walls. Twelve years of group photographs look down from the rafters. A radio on the sill plays boleros through static." },
     {
-      text: "Mama Odalys is carrying a pot that ought to need two people. She sets it down in the centre of the table, in a cloud of steam, with a clang like the end of a bell."
+      text: "Mama Odalys is carrying a pot that ought to need two people. She sets it down in the center of the table, in a cloud of steam, with a clang like the end of a bell."
     },
     { say: "odalys", text: "\"Sit! Sit! Eighteen of you, one bench each, no corners!\"" },
     { text: "Everyone sits. It takes four minutes, three arguments and one mild fire at the end of the table." },
@@ -500,7 +500,7 @@ scene("welcome_supper", {
       text: "\"Sammy Counts. Six.\" Low, slow, ominous. \"Nobody really knows me. That's — I mean, that's deliberate.\" A beat. \"Did that sound deliberate?\""
     },
     { say: "tobias", text: "\"Tobias Crowe. Six. Saltgate.\" And that, evidently, is all." },
-    { say: "dmitri", text: "\"Dmitri Volkov. Six. Morning is a rumour. I have never seen evidence.\"" },
+    { say: "dmitri", text: "\"Dmitri Volkov. Six. Morning is a rumor. I have never seen evidence.\"" },
     { say: "nathan", text: "\"NATHAN WHISPER! SEVEN! WAR COUNSELORS! I SNORE!\"" },
     { say: "baylee", text: "\"Baylee Halvorsen. Seven.\" A long pause. \"…Yup.\"" },
     {
@@ -747,7 +747,7 @@ scene("welcome_supper", {
     { text: "Further down, the one white collar at the table: Freddie, hair still wet, has taken two helpings and is explaining the anatomy of an octopus to an uninterested bench." },
     { text: "From bungalow 4: Maisie is taking the pepper mill apart. Fiona, in black lace, is saying grace in a very deep voice. Leona, ordinary, pleasant, forgettable, has chosen the seat nearest the door." },
     {
-      text: "From bungalow 5: Ed is leaning back on two legs of his chair asking Mama which part of the island is forbidden. Tomi is already trading something under the table, quietly, with a boy you do not recognise. The third place on their bench is empty."
+      text: "From bungalow 5: Ed is leaning back on two legs of his chair asking Mama which part of the island is forbidden. Tomi is already trading something under the table, quietly, with a boy you do not recognize. The third place on their bench is empty."
     },
     {
       text: "From bungalow 6: Sammy, silent at people. Tobias, eating like someone who counts meals. Dmitri, wide awake when everyone else is fading."
@@ -768,7 +768,7 @@ scene("welcome_supper", {
     { when: (s)=>!!s.flags["met_viktor"], text: "Viktor Hale, mud to both knees, has arrived late. The hat with the pale-blue feather, the gold jacket worn like something borrowed, the coil of rope, the brass compass in his fist." },
     {
       when: (s)=>!s.flags["met_viktor"],
-      text: "A lean, tanned boy in a gold jacket worn like something borrowed, in a wide-brimmed grey-brown hat with a pale-blue feather in the band, mud to both knees, has arrived late. He carries a coil of rope and a brass compass."
+      text: "A lean, tanned boy in a gold jacket worn like something borrowed, in a wide-brimmed gray-brown hat with a pale-blue feather in the band, mud to both knees, has arrived late. He carries a coil of rope and a brass compass."
     },
     {
       say: "viktor",

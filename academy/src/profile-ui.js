@@ -116,7 +116,7 @@
     const friends = rep.ids.filter(id => affection(id) > 50), warm = rep.ids.slice().sort((a, b) => affection(b) - affection(a)).slice(0, 3);
     let h = '<div><h2>' + esc(PN() + ' ' + LN()) + '</h2><div class="pf-top"><div id="pfAv"></div><div class="pf-facts">';
     h += '<div class="pf-sub">The Wildcard</div>';
-    h += '<div>Commons · Bungalow 7 · ' + (red ? 'Competitive Play (red jacket, grey collar)' : 'No jacket yet (yours will be issued on arrival)') + '</div>';
+    h += '<div>Commons · Bungalow 7 · ' + (red ? 'Competitive Play (red jacket, gray collar)' : 'No jacket yet (yours will be issued on arrival)') + '</div>';
     h += '<div>Online: <b>Best_Tarleinn</b>, top ten on the ladder for your age bracket, winner of the Wildcard Qualifier</div>';
     h += '<div>Academy ladder: ' + (lad ? '<b>#' + lad + '</b> of 144' : 'unranked until your placement duel') + '</div>';
     h += '<div>Purse: <span class="ppc-coin">' + S.coins + ' SC</span>' + (packs ? ' · ' + packs + ' unopened Booster Pack' + (packs > 1 ? 's' : '') : '') + '</div>';

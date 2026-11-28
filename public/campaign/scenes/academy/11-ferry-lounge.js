@@ -61,7 +61,7 @@ scene("lounge_watch", {
     { think: "Which means the only way to beat him is to wait. Longer than he can." },
     { text: "The deckhand looks at the board for a while, shrugs, finishes his tea and goes back to work." },
     {
-      text: "Gideon looks up, finds you across the felt, and for a half-second something very quiet and very attentive lives behind his grey eyes."
+      text: "Gideon looks up, finds you across the felt, and for a half-second something very quiet and very attentive lives behind his gray eyes."
     },
     { say: "gideon", alias: "Boy in white gloves", text: "\"Did you find that instructive?\"" },
     { flag: "saw_beasts" },
@@ -143,7 +143,7 @@ scene("lounge_benches", {
       text: "The padded benches run the whole length of the saloon, and every one of them has a duffel on it and a gap beneath. You get down on one knee and work your way along."
     },
     {
-      text: "A tin whistle. A sock. Eleven pretzel crumbs, arranged almost artistically. And, behind the third duffel, a heavy teal stapler with TEOBALT F. stencilled neatly on its base, and below that, in smaller letters, IF FOUND, PLEASE STAPLE NOTHING."
+      text: "A tin whistle. A sock. Eleven pretzel crumbs, arranged almost artistically. And, behind the third duffel, a heavy teal stapler with TEOBALT F. stenciled neatly on its base, and below that, in smaller letters, IF FOUND, PLEASE STAPLE NOTHING."
     },
     { think: "Somebody on this ship is missing this very badly." },
     { item: "Teobalt's stapler" },
@@ -180,7 +180,7 @@ scene("lounge_binder", {
       mood: "happy"
     },
     { when: (s)=>!(!!s.flags["follow_baylee"]), jump: "next_4" },
-    { say: "baylee", text: "\"That is a rumour.\"" },
+    { say: "baylee", text: "\"That is a rumor.\"" },
     { label: "next_4" },
     { label: "end_3" },
     { label: "next_2" },
@@ -232,7 +232,7 @@ scene("table_vouch", {
       say: "rowan",
       text: "\"I've beaten people of standing aboard this ship this morning, and I'd say she plays at least as well. Take my word for it, or ask them.\""
     },
-    { text: "A pause. The grey eyes narrow, thoughtfully." },
+    { text: "A pause. The gray eyes narrow, thoughtfully." },
     { say: "gideon", text: "\"I did hear that Prospero's tablet recorded something unusual.\"" },
     { text: "Or Santa. Or Beaumont-Lyle. He does not say which." },
     {
@@ -350,7 +350,7 @@ scene("table_settle", {
     {
       text: "A silence. He looks at the new table. At Noor, standing beside it with her rulebook open to a marked page. At the crowd, who are starting, slowly, to look at the new table too."
     },
-    { text: "The room has two centres. His is no longer the only one." },
+    { text: "The room has two centers. His is no longer the only one." },
     { say: "noor", text: "\"To be precise, a winner who declines every challenger has not defended the seat.\"" },
     { say: "gideon", text: "\"No luggage.\"" },
     { say: "rowan", text: "\"No stake. Nobody carries anything.\"" },

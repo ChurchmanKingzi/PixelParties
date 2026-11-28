@@ -32,7 +32,7 @@ scene("laundry_fold", {
     { text: "A basket of somebody's dry washing has been left on the folding table with a note pinned to it: BACK IN FIVE. The ink is old enough to have faded." },
     { text: "Your hands are folding before you have decided anything. Shirts in thirds. Towels in halves and halves again. A fitted sheet, which defeats most people and has never once defeated you." },
     { think: "Nobody is watching my hands. They don't shake at all." },
-    { text: "You leave the stack squared on the table, the note on top, and feel, for the first time since the harbour, entirely competent." },
+    { text: "You leave the stack squared on the table, the note on top, and feel, for the first time since the harbor, entirely competent." },
     { flag: "laundry_folded" }
   ]
 });

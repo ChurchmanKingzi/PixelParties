@@ -29,12 +29,12 @@ scene("lounge_first", {
       text: "\"I did not say you were not next. I said I do not play first-comers.\""
     },
     {
-      text: "He looks, for the first time, at her. Not at her face. At the plain grey collar above the oversized hoodie."
+      text: "He looks, for the first time, at her. Not at her face. At the plain gray collar above the oversized hoodie."
     },
     {
       say: "gideon",
       alias: "Boy in white gloves",
-      text: "\"My time is not a free-for-all, Miss. A grey collar who has beaten nobody I have heard of has not yet earned a seat at this table. Come back when a player of standing has lost to you.\""
+      text: "\"My time is not a free-for-all, Miss. A gray collar who has beaten nobody I have heard of has not yet earned a seat at this table. Come back when a player of standing has lost to you.\""
     },
     { say: "inya", alias: "Girl with the bunny clip", text: "\"I've beaten three people this morning!\"" },
     { say: "gideon", alias: "Boy in white gloves", text: "\"Whom?\"" },
@@ -46,7 +46,7 @@ scene("lounge_first", {
     { text: "A ripple goes round the benches. It is not quite laughter." },
     { say: "gideon", alias: "Boy in white gloves", text: "\"Quite.\"" },
     {
-      text: "The pale boy's grey eyes travel round the saloon with the unhurried interest of a man choosing a book. They stop at the stairs, where a stranger in a rain jacket is standing among the jackets, and do not move on."
+      text: "The pale boy's gray eyes travel round the saloon with the unhurried interest of a man choosing a book. They stop at the stairs, where a stranger in a rain jacket is standing among the jackets, and do not move on."
     },
     {
       say: "gideon",
@@ -122,7 +122,7 @@ scene("lounge_first", {
           when: (s)=>(!!s.flags["defended_inya_publicly"]&&!!!s.flags["stepped_past_inya"])
         },
         {
-          text: "\"What is this really about? You don't care what colour her collar is, do you?\"",
+          text: "\"What is this really about? You don't care what color her collar is, do you?\"",
           goto: "opt_11",
           when: (s)=>!!!s.flags["gideon_curious_aloud"]
         },
@@ -256,7 +256,7 @@ scene("lounge_first", {
     { end: true },
     { jump: "choiceend_5" },
     { label: "opt_11" },
-    { say: "rowan", text: "\"What is this really about? You don't care what colour her collar is, do you?\"" },
+    { say: "rowan", text: "\"What is this really about? You don't care what color her collar is, do you?\"" },
     {
       say: "gideon",
       alias: "Boy in white gloves",
@@ -402,7 +402,7 @@ scene("lounge_watch", {
     { think: "Which means the only way to beat him is to wait. Longer than he can." },
     { text: "The deckhand looks at the board for a while, shrugs, finishes his tea and goes back to work." },
     {
-      text: "Gideon looks up, finds you across the felt, and for a half-second something very quiet and very attentive lives behind his grey eyes."
+      text: "Gideon looks up, finds you across the felt, and for a half-second something very quiet and very attentive lives behind his gray eyes."
     },
     { say: "gideon", alias: "Boy in white gloves", text: "\"Did you find that instructive?\"" },
     { flag: "saw_beasts" },
@@ -484,7 +484,7 @@ scene("lounge_benches", {
       text: "The padded benches run the whole length of the saloon, and every one of them has a duffel on it and a gap beneath. You get down on one knee and work your way along."
     },
     {
-      text: "A tin whistle. A sock. Eleven pretzel crumbs, arranged almost artistically. And, behind the third duffel, a heavy teal stapler with TEOBALT F. stencilled neatly on its base, and below that, in smaller letters, IF FOUND, PLEASE STAPLE NOTHING."
+      text: "A tin whistle. A sock. Eleven pretzel crumbs, arranged almost artistically. And, behind the third duffel, a heavy teal stapler with TEOBALT F. stenciled neatly on its base, and below that, in smaller letters, IF FOUND, PLEASE STAPLE NOTHING."
     },
     { think: "Somebody on this ship is missing this very badly." },
     { item: "Teobalt's stapler" },
@@ -521,7 +521,7 @@ scene("lounge_binder", {
       mood: "happy"
     },
     { when: (s)=>!(!!s.flags["follow_baylee"]), jump: "next_4" },
-    { say: "baylee", text: "\"That is a rumour.\"" },
+    { say: "baylee", text: "\"That is a rumor.\"" },
     { label: "next_4" },
     { label: "end_3" },
     { label: "next_2" },
@@ -539,7 +539,7 @@ scene("ferry_gideon", {
     { label: "end_1" },
     { when: (s)=>!(!!!s.flags["met_gideon"]), jump: "next_4" },
     {
-      text: "Up close, he is smaller than you expected. Pale, black hair slicked flat, a thin smile that does not reach grey eyes. His jacket is spotless, his collar starched, white and gold."
+      text: "Up close, he is smaller than you expected. Pale, black hair slicked flat, a thin smile that does not reach gray eyes. His jacket is spotless, his collar starched, white and gold."
     },
     { text: "He does not look up. He squares his deck." },
     { say: "gideon", alias: "Boy in white gloves", text: "\"Vance.\"" },
@@ -785,7 +785,7 @@ scene("ferry_inya", {
     { say: "inya", alias: "Girl with the bunny clip", text: "\"Just like that.\"" },
     { say: "rowan", text: "\"Just like that. You've waited long enough.\"" },
     { say: "inya", alias: "Girl with the bunny clip", text: "\"Inya.\"" },
-    { text: "She does not offer a hand. She has not, you realise, let go of the deck box." },
+    { text: "She does not offer a hand. She has not, you realize, let go of the deck box." },
     { say: "inya", alias: "Girl with the bunny clip", text: "\"Bell. And you'd better not let me win.\"" },
     {
       run: (s,io)=>{ s.names = s.names || {}; if (!s.names["inya"]) s.names["inya"] = "Inya Bell"; if (io && io.popup && !s.flags["met_inya"]) io.popup({ type: 'met', id: "inya", name: "Inya Bell" }); }
@@ -971,7 +971,7 @@ scene("ferry_inya", {
     {
       add: { aff_inya: 3 }
     },
-    { run: (s,io)=>{ if (io && io.popup) io.popup({ type: 'aff', id: "inya", n: 3, why: "Apologised" }); } },
+    { run: (s,io)=>{ if (io && io.popup) io.popup({ type: 'aff', id: "inya", n: 3, why: "Apologized" }); } },
     { flag: "inya_forgave" },
     { jump: "choiceend_23" },
     { label: "opt_25" },
@@ -1699,12 +1699,12 @@ scene("ferry_noor", {
       text: "The window behind her is huge and spotless, and full of sea. She is not looking at the sea. She is reading, with the complete stillness of someone who finishes the sentence before reacting."
     },
     {
-      text: "Around her, the saloon is a fairground of duffel bags and raised voices. The bench has a clear half-metre of space on either side, as if the whole crowd had agreed on it without being told."
+      text: "Around her, the saloon is a fairground of duffel bags and raised voices. The bench has a clear half-meter of space on either side, as if the whole crowd had agreed on it without being told."
     },
     { text: "You stand there for a moment. Then, unexpectedly, the pencil stops." },
     { say: "noor", alias: "Girl with a rulebook", text: "\"May I help you?\"" },
     {
-      text: "It is a perfectly courteous question. It is also, you realise, a very polite way of saying that you have been standing in her light for a minute and a half."
+      text: "It is a perfectly courteous question. It is also, you realize, a very polite way of saying that you have been standing in her light for a minute and a half."
     },
     {
       choice: [
@@ -1982,7 +1982,7 @@ scene("ferry_livvie", {
     {
       text: "Then she wipes her fingers on a handkerchief, folds the handkerchief, and looks at you properly for the first time."
     },
-    { text: "Her eyes are grey, with shadows under them, and extremely clear." },
+    { text: "Her eyes are gray, with shadows under them, and extremely clear." },
     { say: "livvie", text: "\"That was kind. I'm going to have to think about what I owe you now.\"" },
     { say: "rowan", text: "\"You don't owe me anything.\"" },
     { say: "livvie", text: "\"Everyone owes something. It's only a question of what it's worth.\"" },
@@ -2264,7 +2264,7 @@ scene("table_challenge_gideon", {
       text: "The room goes quiet in the particular way rooms go quiet when somebody is about to be embarrassed on purpose."
     },
     { say: "gideon", text: "\"Vance.\"" },
-    { text: "He looks you over, grey eyes taking inventory." },
+    { text: "He looks you over, gray eyes taking inventory." },
     { say: "gideon", text: "\"I did not think you would volunteer. How very interesting.\"" },
     {
       say: "gideon",
@@ -2486,7 +2486,7 @@ scene("table_vouch", {
       say: "rowan",
       text: "\"I've beaten people of standing aboard this ship this morning, and I'd say she plays at least as well. Take my word for it, or ask them.\""
     },
-    { text: "A pause. The grey eyes narrow, thoughtfully." },
+    { text: "A pause. The gray eyes narrow, thoughtfully." },
     { say: "gideon", text: "\"I did hear that Prospero's tablet recorded something unusual.\"" },
     { text: "Or Santa. Or Beaumont-Lyle. He does not say which." },
     {
@@ -2604,7 +2604,7 @@ scene("table_settle", {
     {
       text: "A silence. He looks at the new table. At Noor, standing beside it with her rulebook open to a marked page. At the crowd, who are starting, slowly, to look at the new table too."
     },
-    { text: "The room has two centres. His is no longer the only one." },
+    { text: "The room has two centers. His is no longer the only one." },
     { say: "noor", text: "\"To be precise, a winner who declines every challenger has not defended the seat.\"" },
     { say: "gideon", text: "\"No luggage.\"" },
     { say: "rowan", text: "\"No stake. Nobody carries anything.\"" },

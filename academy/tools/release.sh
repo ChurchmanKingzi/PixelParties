@@ -16,5 +16,5 @@ mkdir -p "$repo/academy/src" "$repo/academy/tools"
 rm -f "$repo/academy/src/"* "$repo/academy/tools/"*
 for f in src/*; do cp "$f" "$repo/academy/src/"; done
 mkdir -p "$repo/academy/data"; [ -f data/duel-lines.json ] && cp data/duel-lines.json "$repo/academy/data/"
-for t in lib.js build.js build-game.js check.js splitbox.js export.js dump.js flags.js boxlen.js serve.js decks.py release.sh; do [ -f "tools/$t" ] && cp "tools/$t" "$repo/academy/tools/"; done
+for t in lib.js build.js build-game.js check.js splitbox.js export.js dump.js flags.js boxlen.js serve.js decks.py release.sh us_spelling.py; do [ -f "tools/$t" ] && cp "tools/$t" "$repo/academy/tools/"; done
 echo "Quelle gespiegelt nach $repo/academy/"
