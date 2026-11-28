@@ -1196,7 +1196,8 @@ function cmpPotionCountOk(deck) {
   return true;
 }
 
-function CampaignDeckEditor({ state, onSave, onClose }) {
+// `extra` (optional, Pixel Academy): { label, onClick } — ein zusätzlicher Knopf links in der Fußzeile.
+function CampaignDeckEditor({ state, onSave, onClose, extra }) {
   const [deck, setDeck] = useState(() => JSON.parse(JSON.stringify(state.deck || { heroes: [], mainDeck: [], potionDeck: [], sideDeck: [] })));
   const [filter, setFilter] = useState('');
   const [fType, setFType] = useState('');       // Kartentyp
@@ -1488,6 +1489,7 @@ function CampaignDeckEditor({ state, onSave, onClose }) {
         </div>
 
         <div className="cmp-modal-foot">
+          {extra && <button className="btn" onClick={extra.onClick}>{extra.label}</button>}
           <button className="btn" onClick={onClose}>Cancel</button>
           <button className="btn btn-success" disabled={!legal.legal} onClick={() => onSave(deck)}>Save</button>
         </div>

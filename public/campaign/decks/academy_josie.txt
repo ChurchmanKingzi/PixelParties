@@ -1,0 +1,41 @@
+=== PIXEL PARTIES DECK ===
+Name: House Special
+Cover: Sparrow, the Bumbling Buffoon
+
+== HEROES ==
+Sparrow, the Bumbling Buffoon
+Xiong, the Bamboo Guardian
+Pes'zet, the Plague Bringer
+
+== MAIN DECK ==
+5x Alchemy
+3x Barkeeper
+4x Beer
+4x Biomancy
+3x Blow of the Venom Snake
+5x Fighting
+2x Golden Ankh
+3x Hammer Throw
+4x Heavy Hit
+2x Juice
+3x Philosopher's Stone
+3x Potion Juggler
+4x Quick Attack
+3x Stranglehold
+3x Summoning Magic
+3x The Brewer's Blade
+3x Treasure Chest
+3x Waitress
+
+== POTION DECK ==
+2x Acid Vial
+1x Elixir of Immortality
+2x Elixir of Strength
+1x Flashbang
+2x Healing Potion
+2x Life Serum
+2x Poison Vial
+1x Smoke Vial
+2x Sword in a Bottle
+
+== SIDE DECK ==

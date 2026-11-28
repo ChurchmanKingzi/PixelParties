@@ -1,0 +1,33 @@
+=== PIXEL PARTIES DECK ===
+Name: Regatta
+Cover: Madaga, the Forsaken Seafarer
+
+== HEROES ==
+Madaga, the Forsaken Seafarer
+Codumbus, the Clueless Voyager
+Champion, the Stormbringer
+
+== MAIN DECK ==
+3x Aggressive Town Guard
+3x Attack
+3x Begin the Race!
+2x Cool Repair
+3x Crocodile Race Boat
+2x Declare the Winner
+2x Deepsea Idol
+4x Eager Oarsman
+6x Fighting
+3x Frog Race Boat
+2x Golden Ankh
+4x Heavy Hit
+2x Navigation
+4x Quick Attack
+4x Race Boat Captain
+3x Snake Race Boat
+3x Summoning Magic
+4x Treasure Chest
+3x Whale Race Boat
+
+== POTION DECK ==
+
+== SIDE DECK ==

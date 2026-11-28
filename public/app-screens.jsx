@@ -1643,6 +1643,13 @@ function MainMenu() {
         setScreen('campaign');
         return;
       }
+      // ── Pixel Academy (Story-Kampagne, Testfassung): dreimal die 2 ──
+      if (cheatBufRef.current.slice(-3) === '222') {
+        cheatBufRef.current = '';
+        if (window.playSFX) window.playSFX('ui_click');
+        setScreen('academy');
+        return;
+      }
       if (cheatBufRef.current !== '12345') return;
       cheatBufRef.current = '';
       try {

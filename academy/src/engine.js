@@ -1,0 +1,624 @@
+// Caldera Key map engine: walk the island's maps, enter buildings, read signs, talk to people.
+// One call: CalderaMap.create({ stage, base, ... }) -> Promise<api>. Everything it draws lives inside `stage`.
+//
+// options
+//   stage      element the map fills (position it yourself; the engine adds a canvas and small overlays)
+//   base       url prefix of world.json, ground.png, objects.png            (default '')
+//   hero       url of the hero sheet (36x22: two 18x22 frames) or a canvas  (default base + 'hero.png')
+//   start      { map, x, y } in pixels, or null for the world's own start
+//   minimap    true to offer the world map with fast travel (key M)        (default false)
+//   german     true for German interface texts                              (default false)
+//   look       [[RegExp, text], …] more things to look at, matched against the sprite name (before the built-in list)
+//   world      the parsed world.json, if the host has loaded (and changed) it itself
+//   texts      (kind, info) => string | null | undefined: override what an object says; undefined = built-in text
+//   onPlace    (place | null, area) => void     the nearest named place changed (place: { id, name, text })
+//   onArea     (area) => void                   another map was entered
+//   onTalk     (npc) => void                    the player spoke to a person; the engine shows nothing itself
+//   onRead     ({ kind, title, text }) => bool  return true to show the text yourself instead of the built-in box
+//   canAct     () => bool                       false while the host wants the map frozen (dialogue, menus)
+//   canEnter   (toMapId, fromMapId) => bool     false keeps a door (or the way out of a room) shut
+// api
+//   setPeople(list)   list of { id, name, sprite (canvas 18x22), place (place id) | near: [map, tx, ty] (a free cell at or close to that cell) | map + x + y (pixels) | map alone (a free spot in that room) }
+//   goPlace(id), goTo(map, tx, ty), where() -> { map, x, y, place, inside }, say(title, text), pause(bool),
+//   shrink(image, sx, sy, sw, sh) -> canvas 18x22 (a small outlined figure from a portrait), destroy(), D, P, area(id)
+//   hasPlace(id), placeOf(id) -> map id, setHero(canvas), setGerman(bool) (switch the interface language later),
+//   addMap(id, map) registers a map made at runtime (doors work inside rooms too: area(id).doors.push([x, y, toMapId, 0, -1]) on the
+//   floor cell below a wall opens a door in that wall; the room behind it names its way back in `out`),
+//   setFollowers(list of { id, name, sprite }) figures that trail the player; route(map, tx, ty) -> { dist, step, maps } the walking
+//   distance in cells to a spot anywhere in the world and a cell to point at,
+//   picture(mapId) -> canvas with the whole room drawn (no figures);
+//   inner(placeId) -> map id of the room behind the door at that place or null; a person with `indoors: true` stands in that
+//   room instead of at the door, and goPlace(id, true) puts the player into it; people -> the placed list ({ id, name, map, x, y })
+(function () {
+  'use strict';
+  const CSS = `
+.cm-root{position:absolute;inset:0;overflow:hidden;background:#1b2a5c;touch-action:none;user-select:none;-webkit-user-select:none}
+.cm-root canvas.cm-view{image-rendering:pixelated;display:block;position:absolute;left:0;top:0}
+.cm-fade{position:absolute;inset:0;background:#0d0b14;pointer-events:none}
+.cm-area{position:absolute;left:50%;top:18%;transform:translateX(-50%);font-family:"Pixelify Sans","Courier New",monospace;font-size:24px;color:#e8c170;background:#08060d;border:2px solid #e8c170;box-shadow:4px 4px 0 #000;padding:4px 18px;white-space:nowrap;pointer-events:none;max-width:calc(100% - 32px);overflow:hidden;text-overflow:ellipsis}
+.cm-say{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:min(640px,calc(100% - 24px));background:#1a1626;border:3px solid #e8c170;box-shadow:0 0 0 3px #000,6px 6px 0 3px #000;padding:8px 14px 10px;font-family:"VT323","Courier New",monospace;font-size:22px;line-height:1.15;color:#ece6f5;cursor:pointer}
+.cm-say b{display:block;font-family:"Pixelify Sans","Courier New",monospace;font-size:15px;color:#e8c170;font-weight:600;margin-bottom:2px}
+.cm-say i{display:block;font-style:normal;color:#a79fc0;font-size:16px;text-align:right;margin-top:2px}
+.cm-tip{position:absolute;font-family:"Pixelify Sans","Courier New",monospace;font-size:13px;color:#141020;background:#e8c170;border:2px solid #141020;padding:0 6px;pointer-events:none;white-space:nowrap;transform:translate(-50%,-100%)}
+.cm-mapbtn{position:absolute;right:12px;top:12px;font-family:"Pixelify Sans","Courier New",monospace;font-size:14px;color:#ece6f5;background:#262038;border:2px solid #4a3f6b;padding:4px 10px;cursor:pointer;box-shadow:0 3px 0 #000}
+.cm-map{position:absolute;inset:0;background:#000c;display:grid;place-items:center;padding:16px}
+.cm-mapbox{background:#1a1626;border:3px solid #e8c170;box-shadow:0 0 0 3px #000,8px 8px 0 3px #000;max-width:100%;max-height:100%;display:flex;flex-direction:column;min-height:0}
+.cm-maphead{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:2px solid #4a3f6b;font-family:"Pixelify Sans","Courier New",monospace;color:#e8c170}
+.cm-maphead span{flex:1}
+.cm-maphead button,.cm-list button{font-family:"VT323","Courier New",monospace;font-size:18px;color:#ece6f5;background:#262038;border:2px solid #4a3f6b;padding:1px 8px;cursor:pointer;text-align:left}
+.cm-list button.seen{color:#e8c170}
+.cm-mapbody{display:flex;gap:10px;padding:10px;min-height:0;flex-wrap:wrap;overflow:auto}
+.cm-mini{width:min(576px,100%);height:auto;image-rendering:pixelated;border:2px solid #4a3f6b;cursor:crosshair;flex:0 0 auto}
+.cm-list{flex:1 1 220px;min-width:200px;max-height:360px;overflow-y:auto;display:grid;gap:2px;align-content:start}
+.cm-list h3{font-family:"Pixelify Sans","Courier New",monospace;font-size:13px;letter-spacing:.08em;color:#a79fc0;margin:6px 0 2px;font-weight:normal}
+.cm-root [hidden]{display:none!important}`;
+
+  // what things say when looked at (by sprite name without its direction; first match wins)
+  const LOOK = [
+    [/^i_books|^i_lowshelf/, 'Rule digests, set guides and binders of old tournament reports, shelved by year.'],
+    [/^i_boosters/, 'Booster packs and deck boxes, faced out in neat rows. The newest set is behind the counter.'],
+    [/^i_cardcase|^i_display/, 'Single cards under glass, each with a small handwritten price.'],
+    [/^i_cardrack/, 'A spinner rack of sleeves, dice and bulk commons. It squeaks.'],
+    [/^i_goods/, 'Shelves of everyday things: sleeves, snacks, soap, playmats.'],
+    [/^i_duel/, 'A duel table. The felt is worn pale where ten thousand decks have been cut.'],
+    [/^i_dais/, 'The duel stage. The inlaid lines mark both players\' zones.'],
+    [/^i_bed|^i_bunk|^i_hbed/, 'A bed, made with corners someone was taught at home.'],
+    [/^i_desk/, 'A desk. Pencil shavings, a half-built decklist and a cold cup.'],
+    [/^i_board/, 'Chalk diagrams of a board state, three turns deep. Somebody has written "why?" beside turn two.'],
+    [/^i_notice|^noticeboard/, 'Club posters, lost cards, trade offers in six kinds of handwriting.'],
+    [/^i_map/, 'A map of Caldera Key. A red pin marks the Academy.'],
+    [/^i_starchart/, 'A star chart. Someone has drawn card symbols between the constellations.'],
+    [/^i_scoreboard/, 'The duel board. Three Heroes a side, every one of them standing, waiting.'],
+    [/^i_vending/, 'It sells soda and, for reasons nobody questions, boosters.'],
+    [/^i_cab_/, 'An old arcade cabinet. The high-score table is all the same three initials.'],
+    [/^i_jukebox/, 'A jukebox. Half the labels have been rewritten by hand.'],
+    [/^i_pooltable/, 'A billiard table. One ball is missing and has been for years.'],
+    [/^i_piano/, 'An upright piano, a little out of tune in the salt air.'],
+    [/^i_fridge/, 'Somebody has labelled every shelf. Nobody respects the labels.'],
+    [/^i_kitchen|^i_stove|^i_sink/, 'Clean enough. It smells of coffee and dish soap.'],
+    [/^i_fire/, 'A fireplace. On an island this warm it is mostly for looking at.'],
+    [/^i_trophy/, 'Cups and plates, engraved with names and years.'],
+    [/^i_mail/, 'Pigeonholes for post. Yours is empty.'],
+    [/^i_lockers/, 'Lockers. One has a combination lock with a tiny card sticker on it.'],
+    [/^i_medcab|^i_iv|^i_screen/, 'Clean, labelled, and not yours to touch.'],
+    [/^i_telescope/, 'The telescope is trained on a patch of sky above the crater.'],
+    [/^i_orrery/, 'A brass orrery. One small moon has been added later, in a different metal.'],
+    [/^i_press/, 'An old printing press. A sheet of cards lies half out of the rollers.'],
+    [/^i_console|^i_radio/, 'Dials, switches and a low electric hum.'],
+    [/^i_lens/, 'The lamp of the lighthouse. Even unlit it catches every bit of light in the room.'],
+    [/^i_gears/, 'The works of the clock, turning with a slow tick you feel in your teeth.'],
+    [/^i_altar/, 'A stone pedestal. The air above it is a little colder than the rest of the room.'],
+    [/^i_mural/, 'A relief of figures holding up flat rectangles to the sky.'],
+    [/^i_sarc|^i_chest/, 'It is shut, and looks as if it has been for a long time.'],
+    [/^i_tier|^i_seats|^i_pew/, 'Seats. From here you would see every card that hits the table.'],
+    [/^i_stairs/, 'Stairs up. Not today.'],
+    [/^i_wardrobe|^i_drawers|^i_cupboard/, 'Clothes and the smell of the sea.'],
+    [/^i_tv/, 'A screen showing an arena feed with the sound off.'],
+    [/^i_mirror/, 'You, a little more sunburnt than last week.'],
+    [/^i_easel|^i_cardtable/, 'A card design in progress: a frame, a name box, a great deal of eraser dust.'],
+    [/^i_backdrop|^i_tripod|^i_spot/, 'Studio gear, taped down and labelled.'],
+    [/^i_weights|^i_benchpress|^i_treadmill|^i_bag|^i_horse/, 'Gym equipment. Somebody has left a towel on it.'],
+    [/^i_barshelf|^i_keg/, 'Bottles with island labels you do not know yet.'],
+    [/^i_fishice/, 'Today\'s catch on ice. The price is chalked on a slate.'],
+    [/^i_curio/, 'Things people parted with: a clock, a lamp, a guitar with five strings.'],
+    [/^i_clothrack|^i_mannequin/, 'Island fashion: light cloth, loud colours.'],
+    [/^well$/, 'A well. A coin glints far down.'],
+    [/^statue/, 'A statue of the founder, card in hand. Pigeons have opinions about him.'],
+    [/^fountain/, 'The fountain on the Quad. Someone always throws in a common for luck.'],
+    [/^bench/, null], [/^lamp$/, null],
+    [/^stall_/, 'A market stall. The owner is somewhere near; the prices are on a card.'],
+    [/^boat_/, 'A small boat, pulled up above the tide line.'],
+    [/^mailbox/, 'A mailbox.'],
+    [/^duel_table/, 'An outdoor duel table, bolted down against the wind.'],
+  ];
+  const LOOK_DE = 'Leertaste / Enter: ansehen, ansprechen';
+  const DIRS = /_(sw|w|nw|n|ne|e|se)$/;
+
+  function loadImg(src) { return new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('could not load ' + src)); i.src = src; }); }
+
+  // a small outlined figure (18x22) from a region of a portrait: averaged down, snapped to opaque pixels, dark outline
+  function shrink(image, sx, sy, sw, sh) {
+    const W = 16, H = 20, src = document.createElement('canvas'); src.width = sw; src.height = sh;
+    const sg = src.getContext('2d', { willReadFrequently: true }); sg.drawImage(image, sx, sy, sw, sh, 0, 0, sw, sh);
+    const d = sg.getImageData(0, 0, sw, sh).data, out = document.createElement('canvas'); out.width = 18; out.height = 22;
+    const og = out.getContext('2d'), im = og.createImageData(18, 22), o = im.data, op = new Uint8Array(18 * 22);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const x0 = Math.floor(x * sw / W), x1 = Math.max(x0 + 1, Math.floor((x + 1) * sw / W)), y0 = Math.floor(y * sh / H), y1 = Math.max(y0 + 1, Math.floor((y + 1) * sh / H));
+      let r = 0, g = 0, b = 0, a = 0, n = 0, m = 0;
+      for (let yy = y0; yy < y1; yy++) for (let xx = x0; xx < x1; xx++) { const i = (yy * sw + xx) * 4; m++; if (d[i + 3] > 127) { r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; } a += d[i + 3]; }
+      if (n && a / m >= 120) { const k = ((y + 1) * 18 + x + 1) * 4; o[k] = r / n & 0xf8; o[k + 1] = g / n & 0xf8; o[k + 2] = b / n & 0xf8; o[k + 3] = 255; op[(y + 1) * 18 + x + 1] = 1; }
+    }
+    for (let y = 0; y < 22; y++) for (let x = 0; x < 18; x++) if (!op[y * 18 + x] && ((x > 0 && op[y * 18 + x - 1]) || (x < 17 && op[y * 18 + x + 1]) || (y > 0 && op[y * 18 + x - 18]) || (y < 21 && op[y * 18 + x + 18]))) { const k = (y * 18 + x) * 4; o[k] = 20; o[k + 1] = 16; o[k + 2] = 32; o[k + 3] = 255; }
+    og.putImageData(im, 0, 0); return out;
+  }
+
+  async function create(opt) {
+    opt = opt || {};
+    const base = opt.base || '', stage = opt.stage; let de = !!opt.german;
+    const LOOKS = (opt.look || []).concat(LOOK);        // look: [[RegExp, text], …] — what further things say (asked before the built-in list)
+    if (!document.getElementById('cm-style')) { const st = document.createElement('style'); st.id = 'cm-style'; st.textContent = CSS; document.head.append(st); }
+    const root = document.createElement('div'); root.className = 'cm-root';
+    root.innerHTML = '<canvas class="cm-view"></canvas><div class="cm-tip" hidden></div><div class="cm-area" hidden></div><div class="cm-say" hidden></div><div class="cm-fade" hidden></div>';
+    stage.append(root);
+    const cv = root.querySelector('.cm-view'), g = cv.getContext('2d'), elTip = root.querySelector('.cm-tip'), elArea = root.querySelector('.cm-area'), elSay = root.querySelector('.cm-say'), elFade = root.querySelector('.cm-fade');
+    const [D, ground, objects, heroImg] = await Promise.all([
+      opt.world || fetch(base + 'world.json').then(r => { if (!r.ok) throw new Error('world.json ' + r.status); return r.json(); }),
+      loadImg(base + 'ground.png'), loadImg(base + 'objects.png'),
+      opt.hero && typeof opt.hero !== 'string' ? opt.hero : loadImg(opt.hero || base + 'hero.png')]);
+    let hero = heroImg;
+    const T = D.tile, COLS = D.cols, WATER = 2;
+    const bytes = b => Uint8Array.from(atob(b), c => c.charCodeAt(0));
+    const rowsOf = D.terrains.map(n => D.rows[n]);
+    const baseName = D.names.map(n => n.replace(DIRS, ''));
+    const placeOf = {};                                    // place id -> [map id, place]
+    for (const id of Object.keys(D.maps)) for (const p of D.maps[id].places) if (!placeOf[p.id]) placeOf[p.id] = [id, p];
+    const ready = {};
+    function area(id) {
+      if (ready[id]) return ready[id];
+      const m = D.maps[id], raw = v => (typeof v === 'string' ? bytes(v) : v), a = { id, name: m.name, w: m.w, h: m.h, terr: raw(m.terr), block: raw(m.block), deco: typeof m.deco === 'string' ? new Uint16Array(bytes(m.deco).buffer) : m.deco, exits: m.exits, places: m.places, grid: m.grid, doors: m.doors || [], inside: !!m.inside, out: m.out, spawn: m.spawn, objs: m.objs };
+      a.rows = Array.from({ length: a.h + 1 }, () => []);
+      for (const o of m.objs) a.rows[Math.min(a.h, Math.max(0, Math.floor((o[2] - 1) / T)))].push(o);
+      return (ready[id] = a);
+    }
+    let A = null, people = [], here, alive = true, paused = false, followers = [], trail = [], spots = [];   // spots: anklickbare Stellen (Aktionen des Ortes)
+    const tv = (x, y) => A.terr[Math.min(A.h - 1, Math.max(0, y)) * A.w + Math.min(A.w - 1, Math.max(0, x))];
+    const solidIn = (a, tx, ty) => tx < 0 || ty < 0 || tx >= a.w || ty >= a.h || a.block[ty * a.w + tx] === 1 || a.terr[ty * a.w + tx] < WATER;
+    const hitIn = (a, x, y) => solidIn(a, Math.floor((x - 3) / T), Math.floor((y - 4) / T)) || solidIn(a, Math.floor((x + 3) / T), Math.floor((y - 4) / T)) || solidIn(a, Math.floor((x - 3) / T), Math.floor(y / T)) || solidIn(a, Math.floor((x + 3) / T), Math.floor(y / T));
+    const hitPerson = (x, y) => people.some(p => p.map === A.id && Math.abs(p.x - x) < 9 && Math.abs(p.y - y) < 7);
+    const hit = (x, y) => hitIn(A, x, y) || hitPerson(x, y);
+
+    let scale = 3, VW = 320, VH = 200;
+    function resize() {
+      const w = root.clientWidth || innerWidth, h = root.clientHeight || innerHeight;
+      scale = Math.max(2, Math.min(5, Math.round(Math.min(w / 400, h / 250))));
+      VW = Math.ceil(w / scale); VH = Math.ceil(h / scale);
+      cv.width = VW; cv.height = VH; cv.style.width = VW * scale + 'px'; cv.style.height = VH * scale + 'px';
+      g.imageSmoothingEnabled = false;
+    }
+    const ro = new ResizeObserver(resize); ro.observe(root); resize();
+
+    const P = { x: D.start[1] * T + 8, y: D.start[2] * T + 12, face: 1, fx: 0, fy: 1, step: 0, moving: false };
+    let startMap = D.start[0];
+    if (opt.start && D.maps[opt.start.map] && !hitIn(area(opt.start.map), opt.start.x, opt.start.y)) { startMap = opt.start.map; P.x = opt.start.x; P.y = opt.start.y; }
+    let bannerT = 0;
+    function enter(id, announce) {
+      A = area(id); here = undefined; trail = [];
+      if (announce !== false) { elArea.textContent = A.name; elArea.hidden = false; bannerT = 2.2; }
+      if (opt.onArea) opt.onArea(A);
+    }
+
+    // ── people ──
+    // the room behind the door at an outdoor place (map id), or null
+    function inner(pid) { const e = placeOf[pid]; if (!e || D.maps[e[0]].inside) return null; const d = (D.maps[e[0]].doors || []).find(d => Math.abs(d[0] - e[1].x) <= 1 && Math.abs(d[1] - e[1].y) <= 1); return d ? d[2] : null; }
+    // Where people may stand. A figure must never plug a passage: it stands against a wall or furniture where it can, never in a
+    // gap one or two cells wide, never on or right beside a door, and never where it would cut the walkable floor in two.
+    // Placements are remembered per person and request, so a list that only changes in looks (an alert blinking) moves nobody.
+    const placeMemo = new Map();
+    function setPeople(list) {
+      const taken = new Set(), K = (m, x, y) => m + ':' + x + ':' + y;
+      const sig = (p) => p.id + '|' + (p.near ? p.near.join(',') : '') + '|' + (p.place || '') + '|' + (p.map || '') + '|' + (p.indoors ? 1 : 0) + '|' + (p.x != null ? p.x + ',' + p.y : '');
+      const listSig = (list || []).map(sig).join(';');
+      if (placeMemo.has('__list') && placeMemo.get('__list') !== listSig) placeMemo.clear();
+      placeMemo.set('__list', listSig);
+      people = (list || []).map((p, i) => {
+        let map = p.map, x = p.x, y = p.y;
+        const spot = p.near && D.maps[p.near[0]] ? p.near : null;                                 // near: [map, tx, ty] — a free cell close to that cell
+        const anywhere = !spot && !(p.place && placeOf[p.place]) && p.map && p.x == null && D.maps[p.map];   // { map } alone: somewhere in that room
+        if (spot || (p.place && placeOf[p.place]) || anywhere) {
+          const memo = placeMemo.get(sig(p));
+          if (memo && !taken.has(K(memo[0], memo[1], memo[2]))) { taken.add(K(memo[0], memo[1], memo[2])); return { id: p.id, name: p.name, sprite: p.sprite, map: memo[0], x: memo[1] * T + 8, y: memo[2] * T + 12, face: i % 2 ? -1 : 1 }; }
+          let [mid, pl] = spot ? [spot[0], { x: spot[1], y: spot[2] }] : anywhere ? [p.map, null] : placeOf[p.place]; const room = spot ? null : anywhere ? p.map : p.indoors ? inner(p.place) : null;
+          if (room) { mid = room; const R = area(room); pl = { x: R.w >> 1, y: (R.h >> 1) - 1 }; }   // inside the building: around the middle of the room
+          const B = area(mid); map = mid;
+          const free = (tx, ty) => !hitIn(B, tx * T + 8, ty * T + 12) && !taken.has(K(mid, tx, ty));
+          const nearDoor = (tx, ty) => (B.doors || []).some(d => Math.abs(d[0] - tx) <= 1 && Math.abs(d[1] - ty) <= 1) || (B.inside && ty >= B.h - 3);
+          // would blocking this cell split the free floor? (all free neighbours must stay connected; a cut-off pocket of under 4 cells is fine)
+          const cuts = (tx, ty) => {
+            const nb = []; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (free(tx + dx, ty + dy)) nb.push([tx + dx, ty + dy]);
+            if (nb.length <= 1) return false;
+            // split the neighbours into connected groups (around the blocked cell); a cut matters only if two groups are each bigger than a pocket
+            const comp = new Map(); let big = 0;
+            for (const [sx, sy] of nb) {
+              if (comp.has(K(mid, sx, sy))) continue;
+              const seen = new Set([K(mid, sx, sy)]), q = [[sx, sy]];
+              while (q.length) { const [cx, cy] = q.pop(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = cx + dx, ny = cy + dy, k = K(mid, nx, ny); if ((nx === tx && ny === ty) || seen.has(k) || !free(nx, ny)) continue; seen.add(k); q.push([nx, ny]); } }
+              for (const [ax, ay] of nb) if (seen.has(K(mid, ax, ay))) comp.set(K(mid, ax, ay), 1);
+              if (seen.size >= 4) big++;
+            }
+            return big > 1;
+          };
+          // a gap of one or two cells: blocking here would leave a neighbour squeezed between walls on both sides
+          const narrow = (tx, ty) => {
+            const solid = (cx, cy) => (cx === tx && cy === ty) || !free(cx, cy);
+            if ((solid(tx - 1, ty) && solid(tx + 1, ty)) || (solid(tx, ty - 1) && solid(tx, ty + 1))) return true;
+            for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = tx + dx, ny = ty + dy; if (!free(nx, ny)) continue; if ((solid(nx - 1, ny) && solid(nx + 1, ny)) || (solid(nx, ny - 1) && solid(nx, ny + 1))) return true; }
+            return false;
+          };
+          const hugs = (tx, ty) => { let n = 0; for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) if ((dx || dy) && hitIn(B, (tx + dx) * T + 8, (ty + dy) * T + 12)) n++; return n; };
+          let found = null;
+          // an explicit spot (near) is taken as given, as long as it is free, not at a door and cuts nothing: the author placed it
+          // …but never in a gap one cell wide that people walk through (a dead-end nook is fine)
+          const plug = (tx, ty) => { const o = (x, y) => free(x, y); return (!o(tx - 1, ty) && !o(tx + 1, ty) && o(tx, ty - 1) && o(tx, ty + 1)) || (!o(tx, ty - 1) && !o(tx, ty + 1) && o(tx - 1, ty) && o(tx + 1, ty)); };
+          if (spot && free(pl.x, pl.y) && (spot[3] === 'fest' || (!nearDoor(pl.x, pl.y) && !plug(pl.x, pl.y) && !cuts(pl.x, pl.y)))) found = [pl.x, pl.y];   // 'fest': der Platz gilt, solange er frei ist
+          // pass 0: against a wall, no squeeze, no cut · pass 1: no squeeze, no cut · pass 2: no cut · pass 3: any free cell
+          for (let pass = 0; pass < 4 && !found; pass++) for (let r = spot ? 0 : 1; r < 10 && !found; r++) for (let k = 0; k < Math.max(1, r * 8) && !found; k++) {
+            const a = (k / Math.max(1, r * 8)) * 6.283 + i * 2.4, tx = Math.round(pl.x + Math.cos(a) * r), ty = Math.round(pl.y + Math.sin(a) * r * 0.8);
+            if (!free(tx, ty) || nearDoor(tx, ty)) continue;
+            if (pass < 3 && cuts(tx, ty)) continue;
+            if (pass < 2 && narrow(tx, ty)) continue;
+            if (pass < 1 && hugs(tx, ty) < 1) continue;
+            found = [tx, ty];
+          }
+          if (!found) return null;
+          taken.add(K(mid, found[0], found[1])); placeMemo.set(sig(p), [mid, found[0], found[1]]);
+          x = found[0] * T + 8; y = found[1] * T + 12;
+        }
+        return map && D.maps[map] ? { id: p.id, name: p.name, sprite: p.sprite, map, x, y, face: i % 2 ? -1 : 1 } : null;
+      }).filter(Boolean);
+      // never stand on the player
+      for (const p of people) if (A && p.map === A.id && Math.abs(p.x - P.x) < 9 && Math.abs(p.y - P.y) < 7) { for (const [dx, dy] of [[0, 16], [16, 0], [-16, 0], [0, -16], [16, 16], [-16, 16]]) if (!hitIn(A, P.x + dx, P.y + dy)) { P.x += dx; P.y += dy; break; } }
+    }
+
+    // ── input ──
+    const keys = new Set(); let pointer = null, tapAt = null;
+    const onKeyDown = e => {
+      if (!alive || paused || (opt.canAct && !opt.canAct())) return;
+      const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+      if (!elSay.hidden) { if (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape') { elSay.hidden = true; e.preventDefault(); } return; }
+      if ((e.key === 'm' || e.key === 'M') && opt.minimap) { toggleMap(); return; }
+      if (e.key === ' ' || e.key === 'Enter') { act(); e.preventDefault(); return; }
+      keys.add(e.key.toLowerCase()); if (e.key.startsWith('Arrow')) e.preventDefault();
+    };
+    const onKeyUp = e => keys.delete(e.key.toLowerCase());
+    const onBlur = () => { keys.clear(); pointer = null; };
+    addEventListener('keydown', onKeyDown); addEventListener('keyup', onKeyUp); addEventListener('blur', onBlur);
+    const pt = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / scale, y: (e.clientY - r.top) / scale }; };
+    root.addEventListener('pointerdown', e => {
+      if (paused || (opt.canAct && !opt.canAct()) || e.target.closest('.cm-map,.cm-mapbtn')) return;
+      if (!elSay.hidden) { elSay.hidden = true; return; }
+      const p = pt(e), t = targetAt(p.x + cam.x, p.y + cam.y);
+      if (t && near(t)) { act(t); return; }
+      pointer = p; tapAt = t; try { root.setPointerCapture(e.pointerId); } catch { /* fine */ }
+    });
+    root.addEventListener('pointermove', e => { if (pointer) pointer = pt(e); });
+    for (const n of ['pointerup', 'pointercancel']) root.addEventListener(n, () => { pointer = null; });
+
+    // ── things to look at and talk to ──
+    function lookText(o) {
+      const n = baseName[o[0]];
+      if (n === 'sign' || n === 'signpost') {
+        let best = null, bd = 12 * 12;
+        for (const p of A.places) { const d = (p.x - o[1] / T) ** 2 + (p.y - o[2] / T) ** 2; if (d < bd) { bd = d; best = p; } }
+        return best ? { kind: 'sign', title: best.name, text: best.text || '' } : { kind: 'sign', title: A.name, text: '' };
+      }
+      for (const [re, text] of LOOKS) if (re.test(n)) return text ? { kind: 'object', title: '', text, name: n } : null;
+      return null;
+    }
+    function targets() {
+      const out = [];
+      for (const p of people) if (p.map === A.id) out.push({ npc: p, x: p.x, y: p.y - 8, r: 12 });
+      for (const f of followers) if (Math.abs(f.x - P.x) + Math.abs(f.y - P.y) > 6) out.push({ npc: f, x: f.x, y: f.y - 8, r: 12 });   // who walks along can be spoken to as well
+      for (const sp of spots) if (sp.map === A.id) out.push({ spot: sp, x: sp.x, y: sp.y - 4, r: 10, top: sp.y - 14 });
+      const r0 = Math.max(0, Math.floor(P.y / T) - 4), r1 = Math.min(A.h, Math.floor(P.y / T) + 6);
+      for (let r = r0; r <= r1; r++) for (const o of A.rows[r]) {
+        if (Math.abs(o[1] - P.x) > 70) continue;
+        const m = D.ometa[o[0]]; if (!lookText(o)) continue;
+        out.push({ obj: o, x: o[1], y: o[2] - Math.min(m[3], 24) / 2, r: Math.max(10, m[2] / 2), top: o[2] - m[3] });
+      }
+      return out;
+    }
+    const near = t => { const dx = Math.max(0, Math.abs(t.x - P.x) - t.r), dy = Math.abs(t.y - (P.y - 8)); return dx < 14 && dy < 26; };
+    function targetAt(wx, wy) {
+      let best = null, bd = 1e9;
+      for (const t of targets()) {
+        const m = t.obj ? D.ometa[t.obj[0]] : null;
+        const inBox = t.spot ? Math.abs(wx - t.x) < 12 && Math.abs(wy - t.y) < 12 : t.npc ? Math.abs(wx - t.x) < 10 && wy > t.npc.y - 22 && wy < t.npc.y + 2 : wx > t.obj[1] - m[8] && wx < t.obj[1] - m[8] + m[2] && wy > t.obj[2] - m[3] && wy < t.obj[2];
+        if (!inBox) continue;
+        const d = (t.x - wx) ** 2 + (t.y - wy) ** 2; if (d < bd) { bd = d; best = t; }
+      }
+      return best;
+    }
+    function facing() {
+      let best = null, bs = -1e9;
+      for (const t of targets()) {
+        if (!near(t)) continue;
+        const dx = t.x - P.x, dy = t.y - (P.y - 8), d = Math.hypot(dx, dy) || 1;
+        const s = (dx * P.fx + dy * P.fy) / d * 20 - d + (t.npc ? 12 : t.spot ? 8 : 0);
+        if (s > bs) { bs = s; best = t; }
+      }
+      return best;
+    }
+    function say(title, text) {
+      elSay.innerHTML = ''; if (title) { const b = document.createElement('b'); b.textContent = title; elSay.append(b); }
+      elSay.append(document.createTextNode(text || '')); const i = document.createElement('i'); i.textContent = de ? '▼ Leertaste' : '▼ Space'; elSay.append(i);
+      elSay.hidden = false; keys.clear(); pointer = null;
+    }
+    elSay.addEventListener('pointerdown', e => { elSay.hidden = true; e.stopPropagation(); });
+    function act(t) {
+      t = t || facing(); if (!t) return false;
+      keys.clear(); pointer = null;
+      if (t.npc) { if (t.npc.x < P.x - 2) P.face = -1; else if (t.npc.x > P.x + 2) P.face = 1; t.npc.face = t.npc.x < P.x ? 1 : -1; if (opt.onTalk) opt.onTalk(t.npc); return true; }
+      if (t.spot) { if (t.spot.x < P.x - 2) P.face = -1; else if (t.spot.x > P.x + 2) P.face = 1; if (opt.onSpot) opt.onSpot(t.spot); return true; }
+      let info = lookText(t.obj);
+      if (opt.texts) { const v = opt.texts(info.kind, Object.assign({ place: here, area: A }, info)); if (v === null) return false; if (v !== undefined) info = Object.assign({}, info, { text: v }); }
+      if (!(opt.onRead && opt.onRead(info))) say(info.title, info.text || (de ? 'Hier steht nichts weiter.' : 'Nothing more to see.'));
+      return true;
+    }
+
+    // ── moving between maps ──
+    let cam = { x: 0, y: 0 }, fade = 0, pending = null;
+    const EDGE = 7;
+    function leave(dir) {
+      const to = A.exits[dir]; if (!to || pending) return false;
+      const B = area(to), W = B.w * T, H = B.h * T;
+      const spot = { N: [P.x, H - EDGE - 2], S: [P.x, EDGE + 6], W: [W - EDGE - 2, P.y], E: [EDGE + 2, P.y] }[dir];
+      if (hitIn(B, spot[0], spot[1])) return false;
+      pending = { to, x: spot[0], y: spot[1] }; fade = 0.001; return true;
+    }
+    function update(dt) {
+      if (pending) {
+        fade += dt * 4;
+        if (fade >= 1 && pending.to) { enter(pending.to); P.x = pending.x; P.y = pending.y; pending.to = null; }
+        if (fade >= 2) { pending = null; fade = 0; }
+      }
+      let dx = 0, dy = 0;
+      const frozen = paused || !elSay.hidden || (opt.canAct && !opt.canAct());
+      if (!frozen) {
+        if (keys.has('arrowleft') || keys.has('a')) dx -= 1;
+        if (keys.has('arrowright') || keys.has('d')) dx += 1;
+        if (keys.has('arrowup') || keys.has('w')) dy -= 1;
+        if (keys.has('arrowdown') || keys.has('s')) dy += 1;
+      } else { keys.clear(); pointer = null; }
+      let run = keys.has('shift');
+      if (!dx && !dy && pointer) {
+        const px = pointer.x - (P.x - cam.x), py = pointer.y - (P.y - 8 - cam.y), d = Math.hypot(px, py);
+        if (d > 10) { dx = px / d; dy = py / d; run = d > Math.min(VW, VH) * 0.3; }
+        if (tapAt && near(tapAt)) { const t = tapAt; tapAt = null; act(t); return; }
+      }
+      const len = Math.hypot(dx, dy) || 1, sp = (run ? 132 : 72) * dt;
+      const mx = dx / len * sp, my = dy / len * sp;
+      P.moving = false;
+      if (dx || dy) { P.fx = dx / len; P.fy = dy / len; }
+      if (!pending || !pending.to) {
+        if (mx && !hit(P.x + mx, P.y)) { P.x += mx; P.moving = true; }
+        if (my && !hit(P.x, P.y + my)) { P.y += my; P.moving = true; }
+        if (!pending && A.inside && dy > 0 && P.y > A.h * T - 5 && (!opt.canEnter || opt.canEnter(A.out[0], A.id))) { pending = { to: A.out[0], x: A.out[1] * T + 8, y: A.out[2] * T + 12 }; fade = 0.001; }
+        if (!pending && (dx || dy)) {
+          const fx = P.x / T, fy = (P.y - 4) / T, cx = Math.floor(fx), cy = Math.floor(fy);
+          for (const d of A.doors) if ((d[5] != null ? Math.hypot(P.x - d[5], P.y - 3 - d[6]) < 15 : (cx === d[0] && cy === d[1] && (fx - cx - 0.5) * d[3] + (fy - cy - 0.5) * d[4] > 0.1)) && dx * d[3] + dy * d[4] > 0.3 && (!opt.canEnter || opt.canEnter(d[2], A.id))) { const B = area(d[2]); pending = { to: d[2], x: B.spawn[0] * T, y: B.spawn[1] * T + 10 }; fade = 0.001; break; }
+        }
+        if (!pending && !A.inside) {
+          if (P.x < EDGE && dx < 0) leave('W'); else if (P.x > A.w * T - EDGE && dx > 0) leave('E');
+          else if (P.y < EDGE + 5 && dy < 0) leave('N'); else if (P.y > A.h * T - EDGE + 3 && dy > 0) leave('S');
+        }
+      }
+      if (dx < -0.3) P.face = -1; else if (dx > 0.3) P.face = 1;
+      P.step = P.moving ? P.step + dt * (run ? 11 : 7) : 0;
+      if (P.moving && followers.length) { const l = trail[0]; if (!l || Math.abs(l[0] - P.x) + Math.abs(l[1] - P.y) >= 2) { trail.unshift([P.x, P.y]); if (trail.length > 40 + followers.length * 12) trail.pop(); } }
+      const mw = A.w * T, mh = A.h * T;
+      // Kamera aus der GERUNDETEN Spielerposition: so steht der Spieler pixelfest und die Welt scrollt in ganzen Pixeln (sonst springt
+      // die Figur bei ungerader Bildbreite oder Sprite-Breite bei jedem Schritt zwischen zwei Pixeln hin und her)
+      cam.x = mw <= VW ? Math.round((mw - VW) / 2) : Math.max(0, Math.min(mw - VW, Math.round(P.x) - (VW >> 1)));
+      cam.y = mh <= VH ? Math.round((mh - VH) / 2) : Math.max(0, Math.min(mh - VH, Math.round(P.y) - 12 - (VH >> 1)));
+      if (bannerT > 0) { bannerT -= dt; if (bannerT <= 0) elArea.hidden = true; }
+    }
+    function whereAmI() {
+      let best = null, bd = 6 * 6;
+      for (const p of A.places) { const d = (p.x - P.x / T) ** 2 + (p.y - P.y / T) ** 2; if (d < bd) { bd = d; best = p; } }
+      if (A.inside && !best && A.places.length) { let d0 = 1e9; for (const p of A.places) { const d = (p.x - P.x / T) ** 2 + (p.y - P.y / T) ** 2; if (d < d0) { d0 = d; best = p; } } }
+      if (best !== here) { here = best; if (opt.onPlace) opt.onPlace(best || null, A); }
+    }
+
+    // ── drawing ──
+    function drawGround(frame) {
+      const x0 = Math.floor(cam.x / T), y0 = Math.floor(cam.y / T), x1 = x0 + Math.ceil(VW / T) + 1, y1 = y0 + Math.ceil(VH / T) + 1;
+      for (let y = y0; y <= y1 + 1; y++) for (let x = x0; x <= x1 + 1; x++) {
+        const a = tv(x - 1, y - 1), b = tv(x, y - 1), c = tv(x - 1, y), d = tv(x, y);
+        const lo = Math.min(a, b, c, d), hi = Math.max(a, b, c, d), px = x * T - 8 - cam.x, py = y * T - 8 - cam.y;
+        for (let t = lo; t <= hi; t++) {
+          if (t !== lo && t !== a && t !== b && t !== c && t !== d) continue;
+          const m = (a >= t) | (b >= t) << 1 | (c >= t) << 2 | (d >= t) << 3;
+          const rows = rowsOf[t], row = rows[frame % rows.length], col = m === 15 ? 16 + (x & 1) + 2 * (y & 1) : m;
+          g.drawImage(ground, col * T, row * T, T, T, px, py, T, T);
+        }
+      }
+      for (let y = Math.max(0, y0); y <= Math.min(A.h - 1, y1); y++) for (let x = Math.max(0, x0); x <= Math.min(A.w - 1, x1); x++) {
+        let k = A.deco[y * A.w + x]; if (!k) continue;
+        if (D.anim[k]) k += frame % D.anim[k];
+        g.drawImage(ground, (k % COLS) * T, Math.floor(k / COLS) * T, T, T, x * T - cam.x, y * T - cam.y, T, T);
+      }
+    }
+    const frontY = (o, px) => { const m = D.ometa[o[0]]; return m[9] == null ? o[2] : o[2] - Math.min(m[10], Math.abs(px - (o[1] + m[9]))); };
+    function drawObj(o) { const m = D.ometa[o[0]]; g.drawImage(m[11] || objects, m[0], m[1], m[2], m[3], o[1] - m[8] - cam.x, o[2] - m[3] - cam.y, m[2], m[3]); }   // m[11]: a sprite's own picture (things added at runtime)
+    function drawFigure(sheet, frame, wx, wy, face) {
+      wx = Math.round(wx); wy = Math.round(wy);   // erst die Weltposition auf ganze Pixel, dann versetzen (Breite und Kamera sind ganzzahlig)
+      const x = wx - 9 - cam.x, y = wy - 21 - cam.y;
+      g.fillStyle = '#141020'; for (let i = -5; i <= 5; i++) for (let j = 0; j < 2; j++) if ((i + j) % 2 === 0 && Math.abs(i) < 6 - j * 2) g.fillRect(Math.round(wx - cam.x) + i, Math.round(wy - cam.y) + j, 1, 1);
+      if (sheet.ppNative) { const w = sheet.width, h = sheet.height, nx = wx - (w >> 1) - cam.x, ny = wy - h + 1 - cam.y + (frame ? 1 : 0); if (face < 0) { g.save(); g.translate(nx + w, ny); g.scale(-1, 1); g.drawImage(sheet, 0, 0); g.restore(); } else g.drawImage(sheet, nx, ny); return; }
+      const sx = sheet.width >= 36 ? frame * 18 : 0, oy = sheet.width >= 36 ? 0 : frame;
+      if (face < 0) { g.save(); g.translate(x + 18, y + oy); g.scale(-1, 1); g.drawImage(sheet, sx, 0, 18, 22, 0, 0, 18, 22); g.restore(); }
+      else g.drawImage(sheet, sx, 0, 18, 22, x, y + oy, 18, 22);
+    }
+    function draw(time) {
+      const frame = Math.floor(time / 380);
+      g.fillStyle = A.inside ? '#0e0c16' : '#1b2a5c'; g.fillRect(0, 0, VW, VH);
+      drawGround(frame);
+      const r0 = Math.max(0, Math.floor(cam.y / T) - 1), r1 = Math.min(A.h, Math.floor((cam.y + VH) / T) + 30), xa = cam.x - 330, xb = cam.x + VW + 330;
+      for (let r = r0; r <= r1; r++) for (const o of A.rows[r]) if (D.ometa[o[0]][6] && o[1] > xa && o[1] < xb) drawObj(o);
+      // the figures (player and people) among the standing things. A figure is drawn after everything that stands behind it and
+      // touches it on screen; whatever stands in front of it but had to be drawn earlier (the drawing order of the things follows
+      // their lowest point, which is wrong beside a building whose front runs diagonally) is drawn again inside the figure's box.
+      const figs = [{ y: P.y, x: P.x, me: true, sheet: hero }];
+      for (const p of people) if (p.map === A.id) figs.push({ y: p.y, x: p.x, p, sheet: p.sprite });
+      // Follower stehen eine feste Wegstrecke hinter dem Spieler auf seiner Spur (zwischen den Spurpunkten genau eingepasst):
+      // so laufen sie so gleichmäßig wie er. Früher sprangen sie von Spurpunkt zu Spurpunkt und zitterten gegen den pixelfesten Spieler.
+      const along = (dist) => { let px = P.x, py = P.y, left = dist; for (const t of trail) { const d = Math.hypot(t[0] - px, t[1] - py); if (d >= left && d > 0) { const k = left / d; return [px + (t[0] - px) * k, py + (t[1] - py) * k]; } left -= d; px = t[0]; py = t[1]; } return trail.length ? [px, py] : null; };
+      followers.forEach((f, i) => { const t = along(20 * (i + 1)) || [P.x, P.y - 1]; f.x = t[0]; f.y = t[1]; f.face = t[0] < P.x - 1 ? 1 : t[0] > P.x + 1 ? -1 : P.face; figs.push({ y: f.y - 0.01, x: f.x, p: f, walk: true, sheet: f.sprite }); });
+      figs.sort((a, b) => a.y - b.y);
+      const drawFig = f => f.me ? drawFigure(hero, P.moving ? Math.floor(P.step) % 2 : 0, P.x, P.y, P.face) : drawFigure(f.p.sprite, f.walk ? (P.moving ? Math.floor(P.step + 1) % 2 : 0) : Math.floor(time / 600 + f.p.x) % 6 === 0 ? 1 : 0, f.p.x, f.p.y, f.p.face);
+      const list = [];
+      for (let r = r0; r <= r1; r++) for (const o of A.rows[r]) if (!D.ometa[o[0]][6] && o[1] > xa && o[1] < xb) list.push(o);
+      let floor = 0;
+      for (const f of figs) {
+        const sw = f.sheet && f.sheet.ppNative ? f.sheet.width : 18, sh = f.sheet && f.sheet.ppNative ? f.sheet.height : 22;
+        f.bx = Math.round(f.x - sw / 2) - 1; f.by = Math.round(f.y - sh) - 1; f.bw = sw + 2; f.bh = sh + 5; f.at = floor; f.again = [];
+        for (let i = 0; i < list.length; i++) {
+          const o = list[i], m = D.ometa[o[0]], ox = o[1] - m[8], oy = o[2] - m[3];
+          if (ox >= f.bx + f.bw || ox + m[2] <= f.bx || oy >= f.by + f.bh || oy + m[3] <= f.by) continue;   // does not touch the figure
+          if (frontY(o, f.x) > f.y) f.again.push(i); else f.at = Math.max(f.at, i + 1);
+        }
+        floor = f.at;
+      }
+      let fi = 0;
+      const place = f => {
+        drawFig(f);
+        const late = f.again.filter(i => i < f.at); if (!late.length) return;
+        g.save(); g.beginPath(); g.rect(f.bx - cam.x, f.by - cam.y, f.bw, f.bh); g.clip(); for (const i of late) drawObj(list[i]); g.restore();
+      };
+      for (let i = 0; i < list.length; i++) { while (fi < figs.length && figs[fi].at <= i) place(figs[fi++]); drawObj(list[i]); }
+      while (fi < figs.length) place(figs[fi++]);
+      // Anklickbare Stellen: ein kleines Pixel-Karo darüber, das im Sekundentakt hart blinkt (kein weiches Pulsieren)
+      if (Math.floor(time / 500) % 2 === 0) for (const sp of spots) {
+        if (sp.map !== A.id) continue;
+        const cx = Math.round(sp.x - cam.x), cy = Math.round(sp.y - 20 - cam.y);
+        g.fillStyle = '#141020'; g.fillRect(cx - 1, cy - 3, 3, 7); g.fillRect(cx - 3, cy - 1, 7, 3); g.fillRect(cx - 2, cy - 2, 5, 5);
+        g.fillStyle = '#fad070'; g.fillRect(cx, cy - 2, 1, 5); g.fillRect(cx - 2, cy, 5, 1); g.fillRect(cx - 1, cy - 1, 3, 3);
+        g.fillStyle = '#f8f8f4'; g.fillRect(cx, cy, 1, 1);
+      }
+      const t = paused || !elSay.hidden || pending || (opt.canAct && !opt.canAct()) ? null : facing();
+      if (t) { elTip.hidden = false; elTip.textContent = t.npc ? t.npc.name : t.spot ? t.spot.label : (de ? 'ansehen' : 'look'); elTip.style.left = (t.x - cam.x) * scale + 'px'; elTip.style.top = ((t.npc ? t.npc.y - 24 : t.top) - cam.y) * scale - 2 + 'px'; } else elTip.hidden = true;
+      const v = pending ? (fade <= 1 ? fade : 2 - fade) : 0;
+      elFade.hidden = v <= 0; if (v > 0) elFade.style.opacity = String(Math.round(v * 4) / 4);
+    }
+
+    // the whole of a room as one picture (a backdrop for the host's dialogue view); outdoor maps give their things on plain ground
+    function picture(id) {
+      const B = area(id), c = document.createElement('canvas'); c.width = B.w * T; c.height = B.h * T; const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
+      x.fillStyle = B.inside ? '#0e0c16' : '#62a84a'; x.fillRect(0, 0, c.width, c.height);
+      for (let y = 0; y < B.h; y++) for (let i = 0; i < B.w; i++) { const k = B.deco[y * B.w + i]; if (k) x.drawImage(ground, (k % COLS) * T, Math.floor(k / COLS) * T, T, T, i * T, y * T, T, T); }
+      const put = o => { const m = D.ometa[o[0]]; x.drawImage(m[11] || objects, m[0], m[1], m[2], m[3], o[1] - m[8], o[2] - m[3], m[2], m[3]); };
+      for (const o of B.objs) if (D.ometa[o[0]][6]) put(o);
+      for (const o of B.objs.filter(o => !D.ometa[o[0]][6]).sort((a, b) => a[2] - b[2])) put(o);
+      return c;
+    }
+    // ── world map with fast travel (optional) ──
+    function goTo(id, tx, ty) {
+      const B = area(id);
+      for (let r = 0; r < 14; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+        const x = (tx + dx) * T + 8, y = (ty + dy) * T + 12;
+        if (!hitIn(B, x, y) && !people.some(p => p.map === id && Math.abs(p.x - x) < 9 && Math.abs(p.y - y) < 7)) { enter(id); P.x = x; P.y = y; if (elMap) elMap.hidden = true; return true; }
+      }
+      return false;
+    }
+    function goPlace(pid, indoors) { const e = placeOf[pid]; if (!e) return false; const room = indoors ? inner(pid) : null; if (room) { const R = area(room); if (goTo(room, R.spawn[0], R.spawn[1] - 1)) return true; } const B = area(e[0]); return B.inside ? goTo(e[0], B.spawn[0], B.spawn[1] - 1) : goTo(e[0], e[1].x, e[1].y + 1); }
+    let elMap = null, toggleMap = () => {};
+    // ── the way to a spot (for a pointer and a "how far is it") ──
+    // route(map, tx, ty) -> { dist, step: [x, y], maps } from where the player stands: dist in cells (walked inside the current map,
+    // estimated through the maps after it), step = a cell a few steps along the way (point an arrow at it), maps = maps still to cross; null if no way
+    function route(toMap, tx, ty) {
+      if (!A || !D.maps[toMap]) return null;
+      const portals = id => {
+        const a = area(id), out = [];
+        if (a.inside) { if (a.out && D.maps[a.out[0]]) out.push({ to: a.out[0], cells: [[a.spawn[0], a.h - 2], [a.spawn[0] - 1, a.h - 2]], entry: [a.out[1], a.out[2]], cost: 6 }); }
+        else for (const dir of ['N', 'S', 'W', 'E']) if (a.exits && a.exits[dir] && D.maps[a.exits[dir]]) out.push({ to: a.exits[dir], edge: dir, cost: 45 });
+        for (const d of a.doors) if (D.maps[d[2]]) out.push({ to: d[2], cells: [[d[0], d[1]]], door: true, cost: 6 });
+        return out;
+      };
+      // which maps to cross (fewest, weighted)
+      const best = { [A.id]: 0 }, via = {}, open = [A.id], done = new Set();
+      while (open.length) {
+        open.sort((a, b) => best[a] - best[b]); const id = open.shift(); if (done.has(id)) continue; done.add(id); if (id === toMap) break;
+        for (const pt of portals(id)) { const c = best[id] + pt.cost; if (best[pt.to] == null || c < best[pt.to]) { best[pt.to] = c; via[pt.to] = [id, pt]; open.push(pt.to); } }
+      }
+      if (best[toMap] == null) return null;
+      const chain = []; for (let id = toMap; id !== A.id; id = via[id][0]) chain.unshift(via[id][1]);
+      // cells of the current map, breadth first from the player
+      const W = A.w, H = A.h, dist = new Int16Array(W * H).fill(-1), prev = new Int32Array(W * H).fill(-1);
+      const sx = Math.max(0, Math.min(W - 1, Math.floor(P.x / T))), sy = Math.max(0, Math.min(H - 1, Math.floor((P.y - 4) / T))), q = [sy * W + sx]; dist[q[0]] = 0;
+      for (let i = 0; i < q.length; i++) { const k = q[i], x = k % W, y = (k - x) / W; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy, n = ny * W + nx; if (nx >= 0 && ny >= 0 && nx < W && ny < H && dist[n] < 0 && !hitIn(A, nx * T + 8, ny * T + 12)) { dist[n] = dist[k] + 1; prev[n] = k; q.push(n); } } }
+      const nearest = cells => { let b = -1, bd = 1e9; for (const [x, y] of cells) { if (x < 0 || y < 0 || x >= W || y >= H) continue; const k = y * W + x; if (dist[k] >= 0 && dist[k] < bd) { bd = dist[k]; b = k; } } return b; };
+      const edgeCells = dir => { const c = []; if (dir === 'N' || dir === 'S') for (let x = 0; x < W; x++) c.push([x, dir === 'N' ? 0 : H - 1], [x, dir === 'N' ? 1 : H - 2]); else for (let y = 0; y < H; y++) c.push([dir === 'W' ? 0 : W - 1, y], [dir === 'W' ? 1 : W - 2, y]); return c; };
+      const first = chain[0]; let goal = nearest(first ? (first.edge ? edgeCells(first.edge) : first.cells) : [[tx, ty]]), total, at;
+      if (goal < 0) {            // the spot itself is not walkable (or cut off): the reachable cell closest to it
+        const g = first ? (first.edge ? null : first.cells[0]) : [tx, ty]; let bd = 1e9;
+        if (g) for (const k of q) { const d = Math.abs(k % W - g[0]) + Math.abs(Math.floor(k / W) - g[1]); if (d < bd) { bd = d; goal = k; } }
+        if (goal < 0) goal = q[0];
+        total = dist[goal] + (g ? bd : W);
+      } else total = dist[goal];
+      at = [goal % W, Math.floor(goal / W)];
+      let step = goal; while (dist[step] > 4 && prev[step] >= 0) step = prev[step];
+      // the maps after this one, estimated from where each is entered
+      let id = A.id, pt = at;
+      for (let i = 0; i < chain.length; i++) {
+        const c = chain[i], B = area(c.to), a = area(id);
+        const entry = c.edge ? (c.edge === 'N' ? [pt[0], B.h - 1] : c.edge === 'S' ? [pt[0], 0] : c.edge === 'W' ? [B.w - 1, pt[1]] : [0, pt[1]]) : c.door ? [B.spawn[0], B.spawn[1]] : c.entry;
+        total += 1; id = c.to; pt = entry;
+        const n = chain[i + 1], tgt = n ? (n.edge ? (n.edge === 'N' ? [pt[0], 0] : n.edge === 'S' ? [pt[0], B.h - 1] : n.edge === 'W' ? [0, pt[1]] : [B.w - 1, pt[1]]) : n.cells[0]) : [tx, ty];
+        total += Math.abs(tgt[0] - pt[0]) + Math.abs(tgt[1] - pt[1]); pt = tgt; void a;
+      }
+      return { dist: total, step: [step % W, Math.floor(step / W)], maps: chain.length };
+    }
+
+    if (opt.minimap) {
+      const COLOR = ['#22407a', '#3a8fb4', '#e6c98a', '#78727a', '#5a5766', '#765c60', '#a87c4e', '#62a84a', '#2f7a3e', '#989296', '#d6ccb6', '#9a7044', '#8cc45a', '#3f8a42', '#bcb09c', '#0e0c16'].map(c => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]);
+      const btn = document.createElement('button'); btn.className = 'cm-mapbtn'; btn.textContent = de ? 'Karte' : 'Map'; root.append(btn);
+      elMap = document.createElement('div'); elMap.className = 'cm-map'; elMap.hidden = true;
+      elMap.innerHTML = '<div class="cm-mapbox"><div class="cm-maphead"><span>Caldera Key</span><button>' + (de ? 'Schließen' : 'Close') + '</button></div><div class="cm-mapbody"><canvas class="cm-mini"></canvas><div class="cm-list"></div></div></div>';
+      root.append(elMap);
+      const mini = elMap.querySelector('.cm-mini'), mg = mini.getContext('2d'), ids = Object.keys(D.maps).filter(k => !D.maps[k].inside), CW = D.maps[D.start[0]].w, CH = D.maps[D.start[0]].h;
+      mini.width = 6 * CW; mini.height = 5 * CH;
+      const drawMini = () => {
+        mg.fillStyle = '#22407a'; mg.fillRect(0, 0, mini.width, mini.height);
+        for (const id of ids) {
+          const a = area(id), ox = a.grid[0] * CW, oy = a.grid[1] * CH, im = mg.createImageData(CW, CH);
+          for (let i = 0; i < CW * CH; i++) { const c = COLOR[a.terr[i]]; im.data[i * 4] = c[0]; im.data[i * 4 + 1] = c[1]; im.data[i * 4 + 2] = c[2]; im.data[i * 4 + 3] = 255; }
+          mg.putImageData(im, ox, oy);
+          for (const p of a.places) { mg.fillStyle = '#141020'; mg.fillRect(ox + p.x - 3, oy + p.y - 3, 6, 6); mg.fillStyle = '#f8f8f4'; mg.fillRect(ox + p.x - 2, oy + p.y - 2, 4, 4); }
+        }
+        const O = A.inside ? area(A.out[0]) : A, ox = O.grid[0] * CW, oy = O.grid[1] * CH, mx = A.inside ? A.out[1] : Math.floor(P.x / T), my = A.inside ? A.out[2] : Math.floor(P.y / T);
+        mg.fillStyle = '#141020'; mg.fillRect(ox + mx - 5, oy + my - 5, 10, 10); mg.fillStyle = '#e07458'; mg.fillRect(ox + mx - 3, oy + my - 3, 6, 6);
+      };
+      const fillList = () => {
+        const box = elMap.querySelector('.cm-list'); box.innerHTML = '';
+        for (const id of ids.slice().sort((a, b) => D.maps[a].grid[1] - D.maps[b].grid[1] || D.maps[a].grid[0] - D.maps[b].grid[0])) {
+          const m = D.maps[id], h = document.createElement('h3'); h.textContent = m.name; box.append(h);
+          for (const p of m.places) { const b = document.createElement('button'); b.textContent = p.name; b.addEventListener('click', () => goTo(id, p.x, p.y + 1)); box.append(b); }
+        }
+      };
+      toggleMap = () => { elMap.hidden = !elMap.hidden; if (!elMap.hidden) { drawMini(); fillList(); keys.clear(); pointer = null; } };
+      btn.addEventListener('click', toggleMap); elMap.querySelector('.cm-maphead button').addEventListener('click', toggleMap);
+      elMap.addEventListener('pointerdown', e => { if (e.target === elMap) toggleMap(); });
+      mini.addEventListener('click', e => { const r = mini.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * mini.width, y = (e.clientY - r.top) / r.height * mini.height; const id = ids.find(k => D.maps[k].grid[0] === Math.floor(x / CW) && D.maps[k].grid[1] === Math.floor(y / CH)); if (id) goTo(id, Math.floor(x % CW), Math.floor(y % CH)); });
+    }
+
+    enter(startMap, opt.announce);
+    let last = performance.now();
+    function tick(now) {
+      if (!alive) return;
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      if (root.offsetParent !== null || root.clientWidth) { if (!elMap || elMap.hidden) update(dt); whereAmI(); draw(now); }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+    return {
+      D, P, area, hitIn, goTo, goPlace, setPeople, say, shrink, root, picture,
+      get A() { return A; }, get people() { return people; },
+      setHero(c) { hero = c; }, inner, route,
+      // people who walk behind the player ({ id, name, sprite }); they follow his trail and block nothing
+      // anklickbare Stellen: [{ id, label, map, tx, ty }] (Zelle); onSpot(spot) beim Ansprechen
+      setSpots(list) { spots = (list || []).map(s => Object.assign({}, s, { x: s.tx * T + 8, y: s.ty * T + 12 })); },
+      setFollowers(list) { const old = followers; followers = (list || []).map(f => old.find(o => o.id === f.id && o.sprite === f.sprite) || { id: f.id, name: f.name, sprite: f.sprite, x: P.x, y: P.y, face: 1 }); if (!followers.length) trail = []; },
+      get followers() { return followers; },
+      // Prüfhilfe: wer gerade wo steht (Kachelkoordinaten)
+      peopleNow() { return people.filter(Boolean).map(p => ({ id: p.id, map: p.map, tx: Math.round((p.x - 8) / T), ty: Math.round((p.y - 12) / T) })); },
+      setGerman(v) { de = !!v; },
+      // registers (or replaces) a map made at runtime: same fields as a map in world.json; terr/block/deco may be typed arrays
+      addMap(id, m) { D.maps[id] = m; delete ready[id]; for (const p of m.places || []) if (!placeOf[p.id]) placeOf[p.id] = [id, p]; if (A && A.id === id) A = area(id); },
+      pause(v) { paused = !!v; if (paused) { keys.clear(); pointer = null; } },
+      where() { return { map: A.id, x: Math.round(P.x), y: Math.round(P.y), place: here ? here.id : null, inside: A.inside }; },
+      hasPlace: pid => !!placeOf[pid], placeOf: pid => placeOf[pid] ? placeOf[pid][0] : null,
+      destroy() { alive = false; ro.disconnect(); removeEventListener('keydown', onKeyDown); removeEventListener('keyup', onKeyUp); removeEventListener('blur', onBlur); root.remove(); },
+    };
+  }
+  window.CalderaMap = { create, shrink };
+})();

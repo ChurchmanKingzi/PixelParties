@@ -1,0 +1,35 @@
+=== PIXEL PARTIES DECK ===
+Name: Endgame Study
+Cover: Junshi, the Tactical Genius
+
+== HEROES ==
+Junshi, the Tactical Genius
+Kasperov, the King of Kings [B]
+Tharx, the Never-Losing General
+
+== MAIN DECK ==
+2x Bishop of Kings [B]
+3x Bishop of Kings [W]
+3x Board of Kings
+1x Castling
+3x Deepsea Idol
+2x Golden Ankh
+2x Knight of Kings [B]
+3x Knight of Kings [W]
+3x Leadership
+3x Magic Arts
+3x Pawn Chain
+3x Pawn Sacrifice
+4x Pawn of Kings [B]
+8x Pawn of Kings [W]
+1x Queen of Kings [B]
+2x Queen of Kings [W]
+2x Rook of Kings [B]
+2x Rook of Kings [W]
+6x Summoning Magic
+2x Thicket
+2x Treasure Chest
+
+== POTION DECK ==
+
+== SIDE DECK ==

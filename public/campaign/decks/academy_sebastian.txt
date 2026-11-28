@@ -1,0 +1,32 @@
+=== PIXEL PARTIES DECK ===
+Name: Realpolitik
+Cover: Von Pixmarck, the Iron Chancellor
+
+== HEROES ==
+Von Pixmarck, the Iron Chancellor
+George, the Mad Tyrant King
+Nero Zira, the Mastermind
+
+== MAIN DECK ==
+4x Aggressive Town Guard
+3x Capture
+2x Decay Magic
+2x Deepsea Idol
+6x Diplomacy
+3x Fighting
+2x Golden Ankh
+3x Golden Apple
+3x Haressassin
+4x Heavy Hit
+3x Mimic
+3x Plant Golem
+3x Powder Keg
+4x Quick Attack
+3x Stowaway
+4x Summoning Magic
+4x Treasure Chest
+4x Wealth
+
+== POTION DECK ==
+
+== SIDE DECK ==

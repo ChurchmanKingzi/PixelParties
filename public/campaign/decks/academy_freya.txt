@@ -1,0 +1,39 @@
+=== PIXEL PARTIES DECK ===
+Name: Glacier
+Cover: Fiedel, the Mercenary Mage
+
+== HEROES ==
+Fiedel, the Mercenary Mage
+Klaus, the Cult Leader
+Saya, the Plant Princess
+
+== MAIN DECK ==
+8x Decay Magic
+1x Divine Gift of Biseria
+3x Frost Breaker
+3x Frost Rune
+2x Golden Ankh
+3x Heart of Ice
+3x Iceage
+3x Icy Grave
+3x Instant Cryo Stasis
+3x Mischief Militia - Banner Bearer
+3x Mischief Militia - Bear Rider
+3x Mischief Militia - Chilly Wizard
+3x Mischief Militia - Colored Snow
+2x Mischief Militia - Thaw Blader
+3x Sculpture Guards
+2x Sculpture Theft
+3x Snowstorm Mischief
+4x Summoning Magic
+2x Support Magic
+3x The Master's Plan
+
+== POTION DECK ==
+2x Acid Vial
+2x Elixir of Cold
+1x Healing Potion
+2x Petrifying Potion
+1x Smoke Vial
+
+== SIDE DECK ==

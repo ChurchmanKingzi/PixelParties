@@ -1,5 +1,5 @@
 // Pixel Academy — Kampagne, Tag 1 (Überfahrt und Ankunft auf Caldera Key).
-// Stand aus dem Artefakt „Academy Playtest“. Dieser Unterordner wird vom Spiel noch NICHT geladen (der Server listet nur die Dateien direkt in scenes/).
+// Stand aus dem Artefakt „Academy Playtest“. Dieser Unterordner wird vom Story-Modus (app-campaign.jsx) NICHT geladen; spielbar ist die Academy als eigener Modus unter public/academy/ (Quelle: academy/, Einstieg app-academy.jsx).
 // Beim Übertragen: helpers.story (= { world, scenes }) und helpers.data (Personen, Bezeichnungen; siehe data.json) muss der Lader bereitstellen;
 // io.popup({ type: 'aff' | 'met' | 'deck', … }) ist optional (ohne es entfallen nur die Einblendungen).
 // Der Runner muss Texte als Funktion erlauben (text: (s) => …, ausgewertet mit dem Spielstand) und beim card-Schritt die Seltenheit (rarity) beachten; s.deck = Rowans aktuelles Deck, s.owned = Sammlung je Seltenheit.
@@ -67,7 +67,7 @@ const STORY = helpers.story, DATA = helpers.data;
 //       Mantel über der goldenen Jacke), Leona, Dmitri, Trixie, Mikoto, Viktor · schwarz (Auxiliary): Maisie, Pippa, Victoria,
 //       Cas, Marit, Anni, Jessica, Noor (Schiedsrichter), Tomi, Sammy, Rafa (alle drei Event-Team).
 //     Trixie will viele neue Insekten-Archetypes erfinden. Viktor zeichnet (Karten, Illustration) und wird eng mit Eloise
-//     befreundet (Daten: viktor ↔ eloise „friends“). Sammy will epische, düstere Events gestalten.
+//     befreundet (Daten: viktor und eloise „friends“). Sammy will epische, düstere Events gestalten.
 //   SAMMYS TURNIER (Woche 2 oder später, längerer Nebenstrang): Sammy plant ein großes Turnier mit Sonderregeln und besonderen
 //     Preisen. Rowan kann ihm auf verschiedene Weise helfen und Leute für ihn gewinnen: Teobalt für die Regeln, Tomi für die
 //     Preise, Rafa fürs Catering usw., dazu interessierte Spieler. Wen Rowan gewinnt und wie, prägt das Turnier.
