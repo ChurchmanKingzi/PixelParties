@@ -1398,8 +1398,8 @@ scene("isle_ed", {
         AFF("ed", 2, "Remembered the map")
       ] }
     ] },
-    { when: (s)=>!!s.flags["placement_won"], say: "ed", text: "\"Hey, I watched your duel! From the back of the top bench! You WON it, in front of everybody! I forgot to ask who won mine. There was a bird in the dome.\"" },
-    { when: (s)=>!!s.flags["placement_done"]&&!s.flags["placement_won"], say: "ed", text: "\"Hey, I watched your duel! From the back of the top bench! Didn't go your way, huh. I forgot to ask who won mine. There was a bird in the dome.\"" },
+    { when: (s)=>!!s.flags["placement_won"], say: "ed", text: (s) => "\"Hey, I watched your games! From the back of the top bench! " + (PLACEMENT(s).wins === 3 ? "Three out of three" : "Two out of three") + ", in front of everybody! I forgot to keep score of mine. There was a bird in the dome.\"" },
+    { when: (s)=>!!s.flags["placement_done"]&&!s.flags["placement_won"], say: "ed", text: "\"Hey, I watched your games! From the back of the top bench! Didn't go your way, huh. I forgot to keep score of mine. There was a bird in the dome.\"" },
     { text: "He shifts his grip, and a small landslide of bark comes down past you. For a moment he is quiet, looking out over the roofs at the water." },
     { say: "ed", text: "\"It's hot, though. Real hot. My horse would hate it. And tonight's the first night of my life I won't be able to hear a cow. Do you think that's going to be loud or quiet?\"" },
     { choice: [

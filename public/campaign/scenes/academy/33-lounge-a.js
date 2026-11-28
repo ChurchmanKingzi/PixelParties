@@ -2468,8 +2468,8 @@ scene("isle_gideon", {
     { when: (s)=>!!s.flags["ferry_table_settled"], say: "gideon", text: "\"Nobody carried anything up the hill but his own.\" The thin smile. \"It was a strange sensation. I find I do not altogether object to it.\"" },
     { text: "A dome door opens. Somebody comes out very red in the face, and somebody else goes in. His eyes follow both, and return." },
     { say: "gideon", text: (s)=>{ const d = s.minutes - 810, t = d < 40 ? "since the first door opened" : d < 100 ? "the best part of an hour" : "two hours"; return "\"They call us by tower, and then by letter. I am P. I have stood here " + t + ", and I can tell you what nine people play from the way they came out of that door.\""; } },
-    { when: (s)=>!!s.flags["placement_won"], say: "gideon", text: "\"You won yours. Dome two, against a repeating year. The results sheet by the path is public; I read it before I read my own.\"" },
-    { when: (s)=>!!s.flags["placement_lost"], say: "gideon", text: "\"You lost yours. Dome two, to a repeating year. The results sheet by the path is public; I read it before I read my own. I should not let it weigh; it is one number, and they have a whole year in which to change it.\"" },
+    { when: (s)=>!!s.flags["placement_won"], say: "gideon", text: (s) => "\"" + PLACEMENT(s).words.charAt(0).toUpperCase() + PLACEMENT(s).words.slice(1) + ", Dome two, beginning against a repeating year. The results sheet by the path is public; I read it before I read my own.\"" },
+    { when: (s)=>!!s.flags["placement_lost"], say: "gideon", text: (s) => "\"" + PLACEMENT(s).words.charAt(0).toUpperCase() + PLACEMENT(s).words.slice(1) + ", Dome two, beginning against a repeating year. The results sheet by the path is public; I read it before I read my own. I should not let it weigh; it is one number, and they have a whole year in which to change it.\"" },
     { when: (s)=>!s.flags["placement_done"] && !s.flags["placement_won"] && !s.flags["placement_lost"], say: "gideon", text: "\"You have not been in yet. They call the cove at half past one. I shall be reading the results sheet; your line before my own.\"" },
     { choice: [
       { text: "\"You looked for my name before your own?\"", steps: [
@@ -2589,8 +2589,8 @@ scene("isle_inya", {
         AFF("inya", 2, "Got offered a carrot")
       ] }
     ] },
-    { when: (s)=>!!s.flags["placement_won"], say: "inya", text: "\"You won your placement. It's all over the row.\" A narrow look. \"Good. Then you're still worth beating.\"" },
-    { when: (s)=>!!s.flags["placement_lost"], say: "inya", text: "\"You lost your placement. It's all over the row.\" She holds out a pencil stub, not a notebook. \"One line. What you should have done. Your own paper.\"" },
+    { when: (s)=>!!s.flags["placement_won"], say: "inya", text: "\"You won your placements. It's all over the row.\" A narrow look. \"Good. Then you're still worth beating.\"" },
+    { when: (s)=>!!s.flags["placement_lost"], say: "inya", text: "\"You lost your placements. It's all over the row.\" She holds out a pencil stub, not a notebook. \"One line. What you should have done. Your own paper.\"" },
     { when: (s)=>!s.flags["placement_won"] && !s.flags["placement_lost"], say: "inya", text: (s) => { const a = ALPHA(s), mine = "Bell".localeCompare((s.vars && s.vars.pl) || "Vance", "en", { sensitivity: "base" }) < 0;   // Inya Bell, B
       return "\"They call us at half one. I'm B, so I'm early, and you're " + a.letter + (mine
         ? (a.where === "end" || a.where === "last" ? ", so you get to watch everyone else first." : ", so you get to watch me go first.")

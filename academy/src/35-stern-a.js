@@ -1559,8 +1559,8 @@ scene("isle_cas", {
       { text: "\"What's the line on the Wildcard?\"", steps: [
         { say: "rowan", text: "\"What's the line on the Wildcard?\"" },
         { when: (s)=>!s.flags["placement_done"], say: "cas", text: "\"The Wildcard goes at half past one with the Commons. No form to go on, on a real table. The box is quietly optimistic, and the box has been wrong today already, so take it kindly.\"" },
-        { when: (s)=>!!s.flags["placement_won"], say: "cas", text: "\"Won his placement, I'm told. The box called it at the fountain an hour ago, to nobody, and intends to be insufferable about it.\"" },
-        { when: (s)=>!!s.flags["placement_done"] && !s.flags["placement_won"], say: "cas", text: "\"Dropped his placement, I'm told. It happens to good players on a first table. The box has seen the type before and isn't worried, and nor should he be.\"" },
+        { when: (s)=>!!s.flags["placement_won"], say: "cas", text: "\"Won his placements, I'm told. The box called it at the fountain an hour ago, to nobody, and intends to be insufferable about it.\"" },
+        { when: (s)=>!!s.flags["placement_done"] && !s.flags["placement_won"], say: "cas", text: "\"Dropped his placements, I'm told. It happens to good players on a first table. The box has seen the type before and isn't worried, and nor should he be.\"" },
         AFF("cas", 1, "Asked for his call")
       ] }
     ] },

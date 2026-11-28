@@ -492,13 +492,121 @@ scene("row_b6", {
   ]
 });
 
+// ── Placements (Tag 1): drei Runden im Schweizer System, alle am Feature Table in Dome 2 ──
+// Runde 1 immer gegen Rana (Duell placement_rana). Runde 2 (placement_r2) und 3 (placement_r3) gegen Commons-First-Years mit
+// derselben Bilanz; wer, entscheidet PL_PAIR beim Auslosen (bevorzugt jemand, gegen den Rowan heute noch nicht gespielt hat;
+// sonst Zufall) und merkt es sich in s.vars.placement_r2 / placement_r3. Pools: nach Sieg gegen Rana freya/tobias/fiona,
+// nach Niederlage hedda/trixie/sammy; Runde 3 bei 2–0 nathan/baylee, bei 1–1 leona/dmitri/maisie, bei 0–2 die beiden
+// übrigen aus hedda/trixie/sammy. (Nicht als Gegner: wer an Tag 1 später von seinem eigenen Placement erzählt — Ed, Inya,
+// Livvie, Tomi, Viktor —, und Spectral/Rare, die zu anderen Zeiten gerufen werden.)
+// Startrang im First-Year-Block 107–144 (106 obere Jahrgänge + 38 First-Years) aus der Bilanz; Tiebreak = Stärke der
+// Gegner (wer spät verliert, hat gegen Stärkere verloren): PL_RANK. Belohnung je Bilanz am Ende der Szene.
+// Setzt: s.vars.ladder, placement_wins, placement_r2, placement_r3; Flags placement_rana_won (Runde 1 gewonnen),
+// placement_won (2–1/3–0) bzw. placement_lost (1–2/0–3), placement_unbeaten (3–0), placement_winless (0–3), placement_done.
+const PL_RANK = { WWW: 108, WWL: 112, WLW: 116, LWW: 120, WLL: 126, LWL: 130, LLW: 134, LLL: 143 };
+const PL_KEYS = ["placement_rana", "placement_r2", "placement_r3"];
+const PL_W = (s, n) => PL_KEYS.slice(0, n).filter(k => s.duels[k] === "won").length;   // Siege in den ersten n Runden
+const PL_PAIR = (s, pool) => {
+  const fresh = pool.filter(id => !s.duels["ferry_" + id] && !s.duels["isle_" + id]), a = fresh.length ? fresh : pool;
+  return a[Math.floor(Math.random() * a.length)];
+};
+const PL_OPP = {
+  freya: { full: "Freya Nordlicht",
+    look: "A tall girl with a pale braid over one shoulder takes the chair opposite, as if it had been keeping itself for her.",
+    lookMet: "Freya takes the chair opposite, unhurried, as if it had been keeping itself for her.",
+    pre: ["\"Snowballs.\" She sets her deck down square. \"I tell everybody first. It is only fair.\""],
+    win: ["\"Hm.\" A long, level look at your hands. \"They shake while you are thinking, and not while you are winning. Interesting.\""],
+    lose: ["\"Snow wins in the end. It always does, where I come from.\" She stands. \"Good game, Vance. Really.\""] },
+  tobias: { full: "Tobias Crowe",
+    look: "A broad boy with a broken nose and a hoodie under his jacket sits down opposite and looks at your shoes, your watch and your deck box, in that order.",
+    lookMet: "Tobias sits down opposite, hood up under his jacket, and gives your deck box the look of a man pricing it.",
+    pre: ["\"No offense.\" Low and unhurried. \"Sid'll have your best card off you. Only for the length of the game, mind.\""],
+    win: ["\"Fair's fair.\" He stands and gives you one short nod, the kind you give a man who has paid for his round."],
+    lose: ["\"Nothing personal.\" He squares his deck. \"Sid just likes shiny things. Yours aren't even shiny. That's the funny part.\""] },
+  fiona: { full: "Fiona Blackwood",
+    look: "A pale girl in black lace sits down opposite with the slowness of a funeral arriving. Her lipstick is black. So, you suspect, is her deck.",
+    lookMet: "Fiona sits down opposite with the slowness of a funeral arriving.",
+    pre: ["\"How fitting that we should meet over a table.\" A pause, placed like a candle. \"Tables are where things are laid out.\""],
+    win: ["\"You threw my demons away, and they did not come back.\" She considers it. \"Rude of them. Well played.\""],
+    lose: ["\"Things that are thrown away come back, Mr Vance.\" For a moment her voice jumps an octave, and she hauls it down again. \"I did warn you.\""] },
+  hedda: { full: "Hedda Njord",
+    look: "A tiny girl with green hair and flowers behind both ears drops into the chair opposite and puts a megaphone on the floor beside it, within reach.",
+    lookMet: "Hedda drops into the chair opposite and puts her megaphone on the floor beside it, within reach.",
+    pre: ["\"For the record, elves don't conquer anything. They defend a forest.\" She points at you. \"You are the forest's problem.\""],
+    win: ["\"FINE. Fine.\" Then, much quieter, to her deck: \"The forest regroups.\""],
+    lose: ["\"We DEFENDED it!\" The benches flinch. She sits down again, pink to the ears. \"…Sorry. Good game. We defended it.\""] },
+  trixie: { full: "Trixie Hollis", call: "Beatrix Hollis",
+    look: "A gap-toothed girl in a yellow-and-black striped shirt bounces into the chair opposite, says hello to you and then, in exactly the same tone, to a fly on the table.",
+    lookMet: "Trixie bounces into the chair opposite, says hello to you and then, in exactly the same tone, to a fly on the table.",
+    pre: ["\"Trixie, please! Mine all blow up. Buzz, buzz, bang.\" A wide, gap-toothed smile. \"Sorry in advance!\""],
+    win: ["\"Oh, you got the queen.\" She watches the hologram bee fizzle out. \"Off you go, my lovely. Good game!\""],
+    lose: ["\"Buzz, buzz, BANG!\" She claps, then remembers where she is. \"Sorry! Sorry. Dad says it's not very respectful to bees.\""] },
+  sammy: { full: "Sammy Counts",
+    look: "A slight boy in a long black coat, far too warm for the day, sits down opposite very slowly, as if he had practiced it.",
+    lookMet: "Sammy sits down opposite very slowly, coat and all, as if he had practiced it.",
+    pre: ["\"Nobody really knows my deck.\" Low and slow. Then, in a quite different voice: \"That's deliberate. Did that sound deliberate?\""],
+    win: ["\"Well played.\" The low voice. Then the ordinary one, soft and flat-voweled: \"No, really. That was good.\""],
+    lose: ["\"I won.\" In his ordinary voice, astonished. He clears his throat and tries again, low: \"As foretold.\""] },
+  nathan: { full: "Nathan Whisper",
+    look: "Nathan comes in through the dome door at a trot and stops dead when he sees who is sitting at the table.",
+    lookMet: "Nathan comes in through the dome door at a trot and stops dead when he sees who is sitting at the table.",
+    pre: ["\"ROWAN! It's ME! Bungalow seven, table one! My six old guys hate you already!\"", { say: "hana", text: "\"Mr Whisper. Indoor voice.\"" }],
+    win: ["\"Okay. OKAY. That's fine.\" He shakes your hand far too hard. \"I'm telling everybody my roommate's a monster, though. In a good way.\""],
+    lose: ["\"I BEAT THE —\" Ms Kirishima looks at him. He finishes in a very loud whisper: \"I beat the Wildcard.\""] },
+  baylee: { full: "Baylee Halvorsen",
+    look: "The dome door opens and fills up entirely. Baylee ducks under the frame, comes to the table and sits. The chair has something to say about it.",
+    lookMet: "The dome door opens and fills up entirely. Baylee ducks under the frame, comes to the table and sits. The chair has something to say about it.",
+    pre: ["\"Hey.\""],
+    win: ["He looks at the board for a long while. \"Good game.\" A longer while. \"Sky's yours.\""],
+    lose: ["\"…Sorry.\" A long, flat, farm-country pause. \"Good game, though.\""] },
+  leona: { full: "Leona Helical",
+    look: "A girl you are almost sure you have seen before takes the chair opposite: gold jacket, plain face, a satchel. You could not describe her to anyone.",
+    lookMet: "Leona takes the chair opposite so quietly that you notice her only once she is sitting.",
+    pre: ["\"I play your cards.\" Mild and even. \"I thought you should know. Most people work it out on turn three and take it personally.\""],
+    win: ["\"Well. That settles it.\" She agrees with it, and that is the end of the subject."],
+    lose: ["\"That card was yours a minute ago.\" She hands it back across the table. \"I'd apologize, but you'd only think I meant it.\""] },
+  dmitri: { full: "Dmitri Volkov",
+    look: "A hollow-eyed boy with a blanket over his gold jacket sits down opposite and blinks at the dome lights as if they owed him money.",
+    lookMet: "Dmitri sits down opposite, blanket and all, and blinks at the dome lights as if they owed him money.",
+    pre: ["\"My deck waits for the full moon.\" Slowly, as if each word were being paid for. \"It is broad daylight. We will see.\""],
+    win: ["\"The moon was not up.\" He pulls the blanket closer. \"That is my excuse, and it is astronomy.\""],
+    lose: ["\"Twenty minutes on the clock, and I waited nineteen.\" The faintest smile. \"It is the only thing insomnia teaches.\""] },
+  maisie: { full: "Maisie Voltage",
+    look: "A freckled girl in overalls sits down opposite, pushes a pair of welding goggles up into her hair and gives the holo-table a sharp, professional look.",
+    lookMet: "Maisie sits down opposite, pushes her welding goggles up into her hair and gives the holo-table a sharp, professional look.",
+    pre: ["\"It's humming flat, this. Somebody wants to look at that.\" She shuffles. \"Robots on credit, love. Brilliant till the bill comes.\""],
+    win: ["\"And there's the bill.\" She laughs. \"Same as me dad's van. Good game, love.\""],
+    lose: ["\"Paid it off! First time in history!\" She grins across the table. \"Don't tell me dad.\""] },
+};
+const PL_ORD = ["", "one", "two", "three"];
+// Ein Block je Gegner und Runde: Sprungmarke r<r>_<id>, Ansage mit Bilanz, Duell, Zeit, zurück zu r<r>_end
+const PL_ROUND = (r, id) => {
+  const c = PL_OPP[id], one = (x) => typeof x === "string" ? { say: id, text: x } : x;
+  return [
+    { label: "r" + r + "_" + id },
+    { when: (s)=>!s.flags["met_" + id], text: c.look },
+    { when: (s)=>!!s.flags["met_" + id], text: c.lookMet },
+    { say: "hana", text: (s) => { const w = PL_W(s, r - 1), l = r - 1 - w;
+      return "\"" + (c.call || c.full) + ". " + (w && l ? "One win, one loss." : w ? (w === 1 ? "One win." : "Two wins.") : (l === 1 ? "No wins." : "Two losses.")) + "\""; } },
+    MET(id, c.full),
+    ...c.pre.map(one),
+    { duel: "placement_r" + r, opponent: id, opponentName: c.full, mustWin: false,
+      onWin: [...c.win.map(one), AFF(id, 1, "A proper game"), NOTE(id, "Lost to you in round " + PL_ORD[r] + " of the placements.")],
+      onLose: [...c.lose.map(one), AFF(id, 1, "A proper game"), NOTE(id, "Beat you in round " + PL_ORD[r] + " of the placements.")] },
+    { time: 25 },
+    { jump: "r" + r + "_end" }
+  ];
+};
+const PL_R2 = ["freya", "tobias", "fiona", "hedda", "trixie", "sammy"];
+const PL_R3 = ["nathan", "baylee", "leona", "dmitri", "maisie", "hedda", "trixie", "sammy"];
+
 scene("placement_call", {
   steps: [
     { text: "A boy in a yellow bandana is hammering up the boardwalk at a dead run." },
     {
       say: "tomi",
       // alphabetisch nach Nachnamen: der Buchstabe folgt dem gewählten Nachnamen (ALPHA)
-      text: (s) => "\"WILDCARD! Placement! Placement duels! They're calling the Commons, it's half one, you're drawn for Dome two, they're doing it in alphabetical order, you're " + ALPHA(s).letter + "!\""
+      text: (s) => "\"WILDCARD! Placements! They're calling the Commons, it's half one! Three rounds, back to back, pairings up in alphabetical order, you're " + ALPHA(s).letter + ", you're Dome two!\""
     },
     { say: "tomi", text: "\"Come ON. I've got ten Smug Coins on you not throwing up.\"" },
     { think: "I haven't thought about it all day. Not once. Which is exactly why it's here." },
@@ -523,9 +631,10 @@ scene("placement_duel", {
     { text: "A small, neat girl with black braids stands behind a table at the side with a stamp the size of her fist and the expression of someone who has never once misfiled anything." },
     {
       say: "hana",
-      text: "\"Mr Vance. I am Ms Kirishima, Rules and Judging. This is a placement duel. It is not an examination. It is a measurement. Please be precise with your terminology and do not narrate your emotions.\""
+      text: "\"Mr Vance. I am Ms Kirishima, Rules and Judging. These are the placement duels: three rounds, twenty minutes each, Swiss. Winners play winners; the rest play the rest.\""
     },
-    { say: "hana", text: "\"Your opponent.\"" },
+    { say: "hana", text: "\"It is not an examination. It is a measurement. Please be precise with your terminology and do not narrate your emotions.\"" },
+    { say: "hana", text: "\"Round one. Your opponent.\"" },
     { text: "A girl comes through the dome door and walks to the opposite side of the table without looking at anyone. Blonde hair in two long hanging braids, each tied off with a large red bow." },
     { text: "Black polish, chipped. A plain gray collar studded with tiny silver studs, which she dares anyone to mention." },
     { say: "hana", text: "\"Rana Marika. Repeating year. Please be seated.\"" },
@@ -615,6 +724,7 @@ scene("placement_duel", {
       t += " It is not the list that was registered. It is a relative of it.\" She squares it with one tap.";
       return t + (d.allCommon ? " \"Common throughout, still. The edges are, for the most part, unmarked.\"" : " \"Common, with exceptions. I will not ask where the exceptions came from. I will note that they came from somewhere.\"");
     } },
+    { say: "hana", text: "\"The list as it lies on this table is your ladder registration for Season one. Changes go through the council desk, afternoons only, and count from the next morning.\"" },
     { say: "hana", text: "\"Unsleeved, they will not stay unmarked, and a marked card is a matter for this office. Sleeves by Friday, Mr Vance. That is not a penalty. It is a forecast.\"" },
     { when: (s)=>Object.keys(s.flags).filter((k)=>k.indexOf("deck_remark_")===0 && s.flags[k]).length === 1, think: "She's the second person today to remark on what these are printed on. The first one who can write it down." },
     { when: (s)=>Object.keys(s.flags).filter((k)=>k.indexOf("deck_remark_")===0 && s.flags[k]).length === 2, think: "That makes three people today with a remark about these cards. She's the first one who can write it down." },
@@ -640,14 +750,8 @@ scene("placement_duel", {
           text: "She stands. She does not shake your hand. She does not look at you. At the door she turns, very quickly, and says to nobody:"
         },
         { say: "rana", text: "\"It was good. Don't say anything.\"" },
-        {
-          set: { ladder: 124 }
-        },
-        { flag: "placement_won" },
-        {
-          add: { aff_rana: 2 }
-        },
-        { run: (s,io)=>{ if (io && io.popup) io.popup({ type: 'aff', id: "rana", n: 2, why: "Respected the game" }); } }
+        { flag: "placement_rana_won" },
+        AFF("rana", 2, "Respected the game")
       ],
       onLose: [
         {
@@ -658,54 +762,85 @@ scene("placement_duel", {
           text: "Flat, careful, a reflex. She does not look pleased. She looks, for a moment, like a person who has been given something she does not want to hold."
         },
         { say: "rana", text: "\"Whatever.\"" },
-        {
-          set: { ladder: 132 }
-        },
-        { flag: "placement_lost" },
-        {
-          add: { aff_rana: 1 }
-        },
-        {
-          run: (s,io)=>{ if (io && io.popup) io.popup({ type: 'aff', id: "rana", n: 1, why: "Won without gloating" }); }
-        }
+        AFF("rana", 1, "Won without gloating")
       ]
     },
     {
       text: "The tall man in the doorway gives you one slow, level look. He turns, once, the ring flashing on his thumb, and walks out. Four minutes, by the score clock. Nobody has said a word."
     },
+    { time: 25 },
+    { say: "hana", text: "\"Result recorded. Zeynep.\"" },
+    { text: "At the side table the girl with the stamp brings it down on a slip with a brisk, authoritative thud." },
+    { say: "zeynep", alias: "???", text: (s) => s.duels["placement_rana"] === "won"
+      ? "\"Vance, one. Marika, nothing. Winner signs first.\" She turns the slip round. \"No, the other line. Thank you.\""
+      : "\"Marika, one. Vance, nothing. Winner signs first, then you, under her. Thank you.\"" },
+    MET("zeynep", "Zeynep"),
+    { think: "Twenty minutes, a stamp, another chair. It's almost like playing online. Online doesn't sit on benches and watch your hands." },
+    { say: "hana", text: (s) => "\"Round two. " + (s.duels["placement_rana"] === "won" ? "Winners play winners." : "Those without a win play each other.") + " You remain at this table, Mr Vance. The Wildcard is measured where the judge can see him.\"" },
+    { run: (s) => { s.vars["placement_r2"] = PL_PAIR(s, s.duels["placement_rana"] === "won" ? ["freya", "tobias", "fiona"] : ["hedda", "trixie", "sammy"]); } },
+    { time: 5 },
+    ...PL_R2.map(id => ({ when: (s)=>s.vars["placement_r2"] === id, jump: "r2_" + id })),
+    { jump: "r2_end" },
+    ...[].concat(...PL_R2.map(id => PL_ROUND(2, id))),
+    { label: "r2_end" },
+    { text: "Thud. Zeynep slides the second slip across the table without looking up." },
+    { say: "zeynep", text: (s) => [
+      "\"Vance, nothing and two.\" Still without looking up. \"The last round counts the same as the first.\"",
+      "\"Vance, one and one. The middle of the table.\" A pause. \"Most people live there. It is not a bad address.\"",
+      "\"Vance, two and nothing. Winner signs first.\" A pause. \"You know which line now.\""][PL_W(s, 2)] },
+    { when: (s)=>PL_W(s, 2) === 2, text: "On the benches somebody has started keeping your score on the back of a timetable. The person beside them is copying it." },
+    { when: (s)=>PL_W(s, 2) === 1, text: "The benches empty and refill between rounds. Fewer people leave than came in." },
+    { when: (s)=>PL_W(s, 2) === 0, text: "On the benches somebody says \"Wildcard\" in the tone people use for the weather." },
+    { say: "hana", text: "\"Round three, the last. Pairings by record, as before.\"" },
+    { run: (s) => { const w = PL_W(s, 2), r2 = s.vars["placement_r2"];
+      s.vars["placement_r3"] = PL_PAIR(s, w === 2 ? ["nathan", "baylee"] : w === 1 ? ["leona", "dmitri", "maisie"] : ["hedda", "trixie", "sammy"].filter(id => id !== r2)); } },
+    { time: 5 },
+    ...PL_R3.map(id => ({ when: (s)=>s.vars["placement_r3"] === id, jump: "r3_" + id })),
+    { jump: "r3_end" },
+    ...[].concat(...PL_R3.map(id => PL_ROUND(3, id))),
+    { label: "r3_end" },
+    // Bilanz, Startrang und Flags
+    { run: (s) => {
+      const path = PL_KEYS.map(k => s.duels[k] === "won" ? "W" : "L").join(""), w = PL_W(s, 3);
+      s.vars["placement_wins"] = w; s.vars["ladder"] = PL_RANK[path];
+    } },
+    { when: (s)=>PL_W(s, 3) >= 2, flag: "placement_won" },
+    { when: (s)=>PL_W(s, 3) < 2, flag: "placement_lost" },
+    { when: (s)=>PL_W(s, 3) === 3, flag: "placement_unbeaten" },
+    { when: (s)=>PL_W(s, 3) === 0, flag: "placement_winless" },
     { say: "hana", text: "\"Result recorded. Ranking is a measurement, not a verdict, Mr Vance. Zeynep.\"" },
-    { text: "The girl with the stamp stamps something with a brisk, authoritative thud, and hands you a card." },
-    { say: "zeynep", alias: "???", text: "\"Provisional ladder placement. Season one. Congratulations, you exist. On paper.\"" },
-    {
-      run: (s,io)=>{ s.names = s.names || {}; if (!s.names["zeynep"]) s.names["zeynep"] = "Zeynep"; if (io && io.popup && !s.flags["met_zeynep"]) io.popup({ type: 'met', id: "zeynep", name: "Zeynep" }); }
-    },
-    { flag: "met_zeynep" },
-    { when: (s)=>!(!!s.flags["placement_won"]), jump: "next_9" },
-    { text: "The card reads: PROVISIONAL — RANK 124 OF 144." },
-    { jump: "end_8" },
-    { label: "next_9" },
-    { text: "The card reads: PROVISIONAL — RANK 132 OF 144." },
-    { label: "end_8" },
-    { say: "zeynep", text: "\"You lot go up on the board when the season opens. Day twelve, quarter to eight. Till then the board is the upper years, and you're a card in a box.\"" },
+    { text: "Zeynep stamps something with a brisk, authoritative thud, and hands you a card." },
+    { say: "zeynep", text: "\"Provisional ladder placement. Season one. Congratulations, you exist. On paper.\"" },
+    { text: (s) => "The card reads: PROVISIONAL — RANK " + s.vars["ladder"] + " OF " + PLACEMENT(s).of + "." },
+    { when: (s)=>PL_W(s, 3) === 3, say: "zeynep", text: "\"Three wins in three. A girl in the Tower has the same and a better tiebreak. She said sorry to all three of hers.\"" },
+    { when: (s)=>PL_W(s, 3) === 1 || PL_W(s, 3) === 2, say: "zeynep", text: "\"Ties go on your opponents' records. Lose late, and you lost to somebody good. Lose early, and you didn't.\"" },
+    { when: (s)=>PL_W(s, 3) === 0, say: "zeynep", text: "\"One name under yours. She seemed perfectly content with it.\"" },
+    // Belohnung je Bilanz
+    { when: (s)=>PL_W(s, 3) === 3, say: "zeynep", text: "\"The council pays the unbeaten in cardboard.\" Two booster packs, still in their foil, slide across the table." },
+    { when: (s)=>PL_W(s, 3) === 3, item: "Booster Pack", n: 2 },
+    { when: (s)=>PL_W(s, 3) === 3, say: "zeynep", text: "\"And one from the prize tin.\" A single card in a hard plastic sleeve. \"Not prize print.\"" },
+    { when: (s)=>PL_W(s, 3) === 3, card: "Gathering Storm", rarity: "prismatic" },
+    { when: (s)=>PL_W(s, 3) === 2, say: "zeynep", text: "\"Two wins, one pack from the council.\" It slides across the table, still in its foil. \"Don't open it on the lawn. People watch.\"" },
+    { when: (s)=>PL_W(s, 3) === 2, item: "Booster Pack" },
+    { when: (s)=>PL_W(s, 3) === 1, say: "zeynep", text: "\"One win, fifteen Smug Coins from the council tin.\" A short, exact stack. \"Ms Kirishima calls it lunch money. She has never once paid for lunch with it.\"" },
+    { when: (s)=>PL_W(s, 3) === 1, coins: 15 },
+    { when: (s)=>PL_W(s, 3) === 0, say: "zeynep", text: "\"There is a tin for this as well.\" A single card in a hard plastic sleeve: a Resuscitation Potion. \"The joke is the council's. The rare is yours.\"" },
+    { when: (s)=>PL_W(s, 3) === 0, card: "Resuscitation Potion", rarity: "rare" },
+    { say: "zeynep", text: "\"The board takes the first year tomorrow at quarter to eight, and then it counts: ranked games, twenty places either way, a printed sheet every Monday. Tonight you're a card in a box.\"" },
     { say: "zeynep", text: "\"Somebody always asks, so: number one is Lilia Mann. Two years running. Battle Team captain.\" The stamp goes back in its tin. \"Don't bother looking for her. She's playing the pros this weekend.\"" },
     NOTE("lilia", "Number one on the Academy ladder for two years running, and captain of the Battle Team. Plays in the pro league at weekends."),
-    { think: "A hundred and twenty-something. I was top ten on the ladder a month ago." },
+    NOTE("zeynep", "The ladder's registrar: stamps every ranked result. Handed you your placement card."),
+    { think: true, text: (s) => "A hundred and " + WORDS(s.vars["ladder"] - 100) + ". I was top ten on the ladder a month ago." },
     {
       think: "And I am, for the first time in my life, in a room where that number does not mean what I thought it meant."
     },
-    {
-      run: (s,io)=>{ s.names = s.names || {}; if (!s.names["hana"]) s.names["hana"] = "Ms. Kirishima"; if (io && io.popup && !s.flags["met_hana"]) io.popup({ type: 'met', id: "hana", name: "Ms. Kirishima" }); }
-    },
-    { flag: "met_hana" },
-    {
-      run: (s,io)=>{ s.names = s.names || {}; if (!s.names["rox"]) s.names["rox"] = "Coach Delgado"; if (io && io.popup && !s.flags["met_rox"]) io.popup({ type: 'met', id: "rox", name: "Coach Delgado" }); }
-    },
-    { flag: "met_rox" },
+    MET("hana", "Ms. Kirishima"),
+    MET("rox", "Coach Delgado"),
     {
       text: "The woman with the stopwatch has not moved. She looks at you for a long moment, at your hands, at your shoulders, and then at the rest of you. She says nothing. She makes a very small mark on a clipboard."
     },
     { flag: "placement_done" },
-    { time: 90 }
+    { time: 15 }
   ]
 });
 
@@ -1114,7 +1249,9 @@ scene("first_night", {
     { text: "A long, comfortable pause, full of surf." },
     {
       say: "nathan",
-      text: "\"Were you scared? Today? When the little domes thing happened. I was in the back. I couldn't tell.\""
+      text: (s) => s.vars["placement_r3"] === "nathan"
+        ? "\"Were you scared? Today? When the little domes thing happened. I was right across the table from you and I still couldn't tell.\""
+        : "\"Were you scared? Today? When the little domes thing happened. I was in the back. I couldn't tell.\""
     },
     {
       text: "You look at the ceiling. The fan ticks. From the middle bed, the very large, very gentle shape of Baylee has gone entirely still, which means, you have already learned, that he is listening."

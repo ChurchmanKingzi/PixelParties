@@ -1,6 +1,24 @@
 <script>/* 34-lounge-b.js */
 (function(world,scene){
 /* ───────────────────────── MAGNUS ───────────────────────── */
+// Einsatz (optional, Rowan schlägt ihn vor; Regel DOWNTIME-PREISE in 05-helpers.js): Münzen will Magnus nicht („not data“).
+// Sein Gegenangebot: verliert Rowan, schuldet er ihm ein gewertetes Ladder-Spiel in der ersten Woche, sofort angenommen
+// (magnus_ranked_owed); gewinnt Rowan, verrät Magnus, was er in Spiel achtunddreißig, Zug sieben, auf der Hand hatte (magnus_told_hand).
+const MAGNUS_WAGER = WAGER("magnus", "ferry_magnus", {
+  plain: "\"Just the game.\"",
+  haggle: [ { text: "\"Shall we play for something?\"", steps: [
+      "\"Coins?\" He does not look up from the tablet. \"Coins are not data. Everyone on this boat has coins.\"",
+      "\"If I win, you play me ranked on the ladder in the first week. On the record. When I ask, you accept on the spot.\"",
+      { text: "The smallest pause." },
+      "\"If you win, I tell you what I was holding on turn seven of game thirty-eight.\"" ],
+    counter: { take: "\"A ranked game against turn seven. Done.\"", leave: "\"Just the game. Let it not count.\"",
+      yes: [ "\"Logged.\" The stylus taps once. \"Witnessed by the tablet.\"" ],
+      no: [ "\"As you like. It was never going to count.\"" ],
+      prize: { flag: "magnus_told_hand", note: "Lost to you on the ferry and told you what he held on turn seven of game thirty-eight: Jump in the River, for four turns.",
+        say: [ "\"Jump in the River.\" Very tight. \"Turn seven, game thirty-eight. I had held it for four turns. You never gave me the chance to play it.\"" ] },
+      stake: { flag: "magnus_ranked_owed", note: "Beat you on the ferry for a ranked ladder game in the first week, to be accepted on the spot when he asks.",
+        say: [ "\"First week. Ranked.\" He writes it in, and underlines it. \"I shall ask at the least convenient moment. That is not spite. It is method.\"" ] } } } ]
+});
 scene("ferry_magnus", {
   steps: [
     { when: (s)=>!!s.flags["met_magnus"], jump: "again" },
@@ -132,16 +150,19 @@ scene("ferry_magnus", {
         { flag: "rowan_commons_seen" },
         { flag: "deck_remark_magnus" },
         { flag: "magnus_saw_print" },
+        ...MAGNUS_WAGER.ask,
         { duel: "ferry_magnus", opponent: "magnus", opponentName: "Magnus Prospero", mustWin: false,
           onWin: [
             { say: "magnus", text: "\"Congratulations. No, really. Enjoy it. I'll have the replay broken down by breakfast.\"" },
             { say: "magnus", text: "\"It did not count.\"" },
             AFF("magnus", -1, "Lost to you"),
-            { flag: "beat_magnus" }
+            { flag: "beat_magnus" },
+            ...MAGNUS_WAGER.win
           ],
           onLose: [
             { say: "magnus", text: "\"A clean loss on your side. I'll put it in the file. 'Casual, ferry, unofficial.'\" Thin, relieved smile. \"Forty-one and one.\"" },
-            AFF("magnus", 1, "Beat you fairly")
+            AFF("magnus", 1, "Beat you fairly"),
+            ...MAGNUS_WAGER.lose
           ] },
         { scene: "post_magnus" },
         { flag: "flag_magnus_played" },
@@ -1554,7 +1575,7 @@ scene("isle_magnus", {
     { when: (s)=>!!s.flags["beat_magnus"], say: "magnus", text: "\"The ferry did not count. This counts. I mention it for completeness.\"" },
     { label: "beat" },
     { say: "magnus", text: "\"Have you stood under the board on the Quad? A hundred and six names, on flaps, upper years only. When a rank changes, it *clatters*. Online it only blinks.\"" },
-    { say: "magnus", text: "\"Day twelve they put the rest of us up. A hundred and forty-four. I stood under it for twenty minutes. I should like to be the reason it makes that noise.\"" },
+    { say: "magnus", text: "\"Tomorrow morning they put the rest of us up. A hundred and forty-four. I stood under it for twenty minutes. I should like to be the reason it makes that noise.\"" },
     { choice: [
       { text: "\"You will be. Probably the morning it opens.\"", steps: [
         { say: "rowan", text: "\"You will be. Probably the morning it opens.\"" },
@@ -1773,7 +1794,7 @@ scene("isle_junho", {
     { when: (s)=>!!s.flags["junho_v5"], say: "junho", text: "\"Your queue line was still in it. It was the only sentence that survived from five to nine.\"" },
     { say: "junho", text: "\"I have found something else.\"" },
     { label: "beat" },
-    { say: "junho", text: "\"The board. A hundred and six names, the upper years, in rank order and no other. On day twelve the first year goes up too, and it will be a hundred and forty-four.\"" },
+    { say: "junho", text: "\"The board. A hundred and six names, the upper years, in rank order and no other. Tomorrow morning the first year goes up too, and it will be a hundred and forty-four.\"" },
     { say: "junho", text: "\"To find yourself on it, you must already know how good you are.\"" },
     { say: "junho", text: "\"That is a strange thing to require of a new student. I am drafting an index by surname. It would hang underneath.\"" },
     { choice: [

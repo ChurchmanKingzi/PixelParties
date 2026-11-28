@@ -1584,7 +1584,7 @@ scene("isle_eberhart", {
     ] },
     { say: "eberhart", text: "\"The placement duels are this afternoon. I have walked to the domes and back. Six hundred and ten paces from this door. The tables are good. The chairs are too low.\"" },
     { when: (s)=>!!s.flags["placement_won"], say: "eberhart", text: "\"I am told that you won yours. Then the hands held when it counted. Remember which part of you did that.\"" },
-    { when: (s)=>!!s.flags["placement_lost"], say: "eberhart", text: "\"I am told that you lost yours. One bout. You stood at the table to the end; that is the part one can train from.\"" },
+    { when: (s)=>!!s.flags["placement_lost"], say: "eberhart", text: "\"I am told that it went against you. Three bouts, and you stood at the table to the end of each; that is the part one can train from.\"" },
     { when: (s)=>!s.flags["placement_done"], say: "eberhart", text: "\"When you are called: sit forward, both feet on the floor, and shuffle before you look at him. This is advice. You did not ask for it.\"" },
     NOTE("eberhart", "Carried the Rare Hall trunks in by himself. Walks round the Hall's cat and says it is not his."),
     { flag: "isle_eberhart_done" },
