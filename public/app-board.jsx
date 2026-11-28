@@ -155,7 +155,7 @@ let _isDraggingCard = false;
 // Tooltips. Hier wird der zuletzt gesetzte Stand gemerkt, damit die
 // Abzeichen genau denselben wieder aufrufen koennen.
 // v881 (Als Befund): Die Status-Abzeichen liegen AUF der Karte. Beim
-// Wechsel Karte ↔ Abzeichen feuern `mouseLeave` und `mouseEnter` in
+// Wechsel Karte / Abzeichen feuern `mouseLeave` und `mouseEnter` in
 // wechselnder Reihenfolge; kam das Leave der Karte NACH dem Enter des
 // Abzeichens, loeschte es den gerade neu gesetzten Tooltip und nichts
 // holte ihn zurueck. Statt die Reihenfolge zu erraten, sperren die
