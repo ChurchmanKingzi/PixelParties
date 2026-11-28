@@ -3,7 +3,7 @@
 // Beim Übertragen: helpers.story (= { world, scenes }) und helpers.data (Personen, Bezeichnungen; siehe data.json) muss der Lader bereitstellen;
 // io.popup({ type: 'aff' | 'met' | 'deck', … }) ist optional (ohne es entfallen nur die Einblendungen).
 // Der Runner muss Texte als Funktion erlauben (text: (s) => …, ausgewertet mit dem Spielstand) und beim card-Schritt die Seltenheit (rarity) beachten; s.deck = Rowans aktuelles Deck, s.owned = Sammlung je Seltenheit.
-const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA } = helpers;
+const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN } = helpers;
 scene("ferry_abel", {
   steps: [
     { when: (s)=>!!s.flags["met_abel"], jump: "again" },
@@ -1700,6 +1700,7 @@ scene("row_b2", {
     { label: "first" },
     { flag: "row_b2_seen" },
     { when: (s)=>!!s.flags["met_hedda"], flag: "b2_knew_hedda" },
+    { when: (s)=>!!(s.scenesDone && s.scenesDone["ferry_hedda"]), flag: "b2_saw_petition" },   // hat Board und Petition auf der Fähre gesehen
     { when: (s)=>!!s.flags["met_freya"], flag: "b2_knew_freya" },
     { when: (s)=>!!s.flags["met_trixie"], flag: "b2_knew_trixie" },
     { text: "The porch of bungalow 2 is a small war zone. Banners. A megaphone on the rail. A pot of lavender. A ceramic bowl of water for gulls." },
@@ -1762,7 +1763,8 @@ scene("row_b2", {
         { text: "The megaphone comes up. You are very glad it is not switched on." },
         { say: "hedda", text: "\"Jokes about veganism! The OLDEST evasion in the book!\"" },
         { say: "freya", text: "\"Hedda. He is new. Give him a day.\"" },
-        AFF("hedda", -2, "Joked about veganism")
+        AFF("hedda", -2, "Joked about veganism"),
+        { flag: "hedda_sausage_joke" }
       ] }
     ] },
     { scene: "chat_row_b2" },
@@ -1771,36 +1773,57 @@ scene("row_b2", {
   ]
 });
 
+// Gemeinsamer Schluss des Banner-Themas (drei Einstiege, je nachdem, was Rowan schon von Hedda weiß: nichts, das Flugblatt, die Petition auf der Fähre)
+const HEDDA_LIST = [
+  { say: "hedda", text: "\"Eighty-one, since the harbour. I'd have ninety, but half of Rare Hall wouldn't sign without a lawyer.\" Fierce and quick, entirely delighted. \"I counted them twice. I always count twice.\"" },
+  { when: (s)=>!!s.flags["hedda_signed_bet"], say: "hedda", text: "\"You're line eighty-one. Won on a table, and it still counts.\"" },
+  { when: (s)=>!!s.flags["hedda_signed"] && !s.flags["hedda_signed_bet"], say: "hedda", text: "\"You're on page one. Page one is the brave page; page three only signed because page one had.\"" },
+  { when: (s)=>!s.flags["hedda_signed"], choice: [
+    { text: "\"Make it eighty-two. Where's the pen?\"", steps: [
+      { say: "rowan", text: "\"Make it eighty-two. Where's the pen?\"" },
+      { text: "The board is in your hands before you have finished the sentence. You write ROWAN VANCE. She watches every letter go down." },
+      { say: "hedda", text: "\"Eighty-two.\" With deep satisfaction. \"And I didn't even have to use the megaphone.\"" },
+      { flag: "hedda_signed" },
+      AFF("hedda", 2, "Signed on the porch")
+    ] },
+    { text: "\"Eighty-one's a real number. They'll have to read that.\"", steps: [
+      { say: "rowan", text: "\"Eighty-one's a real number. They'll have to read that.\"" },
+      { say: "hedda", text: "\"They'll have to *answer* it. Reading is what they do instead.\"" }
+    ] }
+  ] },
+  AFF("hedda", 2, "Asked about her cause"),
+  { flag: "chat_hedda_1" }
+];
+
 scene("chat_row_b2", {
   steps: [
     { label: "top" },
-    { when: (s)=>!!s.flags["chat_hedda_done"] && !!s.flags["chat_freya_done"] && !!s.flags["chat_trixie_done"], jump: "done" },
+    { when: (s)=>!!s.flags["chat_hedda_done"] && !!s.flags["chat_freya_done"] && !!s.flags["chat_trixie_done"] && !["hedda", "freya", "trixie"].some(id => CHAL_OPEN(id)(s)), jump: "done" },
     { choice: [
       { text: "Stay with Hedda and her banner.", when: (s)=>!s.flags["chat_hedda_done"], steps: [
         { choice: [
-          { text: "\"What's the banner for, Hedda?\"", when: (s)=>!s.flags["chat_hedda_1"], steps: [
+          { text: "\"What's the banner for, Hedda?\"", when: (s)=>!s.flags["chat_hedda_1"] && !s.flags["hedda_leaflet_read"] && !s.flags["b2_saw_petition"], steps: [
             { say: "rowan", text: "\"What's the banner for, Hedda?\"" },
             { when: (s)=>!s.flags["supper_done"], say: "hedda", text: "\"Tonight's stew! It's a protest and a service announcement! 'Ask what's in the pot!'\" She jabs the brush at the red letters." },
             { when: (s)=>!!s.flags["supper_done"], say: "hedda", text: "\"Tomorrow's breakfast! Tonight's stew got past me. It's a protest and a service announcement! 'Ask what's in the pot!'\" She jabs the brush at the red letters." },
             { say: "hedda", text: "\"People think a petition is a shout. A petition is a *list*. A list is what wins.\"" },
             { say: "rowan", text: "\"How many names have you got?\"" },
-            { say: "hedda", text: "\"Eighty-one, since the harbour. I'd have ninety, but half of Rare Hall wouldn't sign without a lawyer.\" Fierce and quick, entirely delighted. \"I counted them twice. I always count twice.\"" },
-            { when: (s)=>!!s.flags["hedda_signed"], say: "hedda", text: "\"You're on page one. Page one is the brave page; page three only signed because page one had.\"" },
-            { when: (s)=>!s.flags["hedda_signed"], choice: [
-              { text: "\"Make it eighty-two. Where's the pen?\"", steps: [
-                { say: "rowan", text: "\"Make it eighty-two. Where's the pen?\"" },
-                { text: "The board is in your hands before you have finished the sentence. You write ROWAN VANCE. She watches every letter go down." },
-                { say: "hedda", text: "\"Eighty-two.\" With deep satisfaction. \"And I didn't even have to use the megaphone.\"" },
-                { flag: "hedda_signed" },
-                AFF("hedda", 2, "Signed on the porch")
-              ] },
-              { text: "\"Eighty-one's a real number. They'll have to read that.\"", steps: [
-                { say: "rowan", text: "\"Eighty-one's a real number. They'll have to read that.\"" },
-                { say: "hedda", text: "\"They'll have to *answer* it. Reading is what they do instead.\"" }
-              ] }
-            ] },
-            AFF("hedda", 2, "Asked about her cause"),
-            { flag: "chat_hedda_1" }
+            ...HEDDA_LIST
+          ] },
+          { text: "\"So the banner is the leaflet, for the people who won't read four pages?\"", when: (s)=>!s.flags["chat_hedda_1"] && !!s.flags["hedda_leaflet_read"] && !s.flags["b2_saw_petition"], steps: [
+            { say: "rowan", text: "\"So the banner is the leaflet, for the people who won't read four pages?\"" },
+            { when: (s)=>!s.flags["supper_done"], say: "hedda", text: "\"Exactly! Four pages for the readers, four words for everybody else: 'Ask what's in the pot!'\" She jabs the brush at the red letters. \"Tonight's stew first.\"" },
+            { when: (s)=>!!s.flags["supper_done"], say: "hedda", text: "\"Exactly! Four pages for the readers, four words for everybody else: 'Ask what's in the pot!'\" She jabs the brush at the red letters. \"Tonight's stew got past me, so: tomorrow's breakfast.\"" },
+            { say: "hedda", text: "\"And the leaflet's only the argument. The petition is the *list*. A list is what wins.\"" },
+            { say: "rowan", text: "\"How many names have you got?\"" },
+            ...HEDDA_LIST
+          ] },
+          { text: "\"'Ask what's in the pot' again? I thought the board was doing that.\"", when: (s)=>!s.flags["chat_hedda_1"] && !!s.flags["b2_saw_petition"], steps: [
+            { say: "rowan", text: "\"'Ask what's in the pot' again? I thought the board was doing that.\"" },
+            { when: (s)=>!s.flags["supper_done"], say: "hedda", text: "\"The board is for the people who stop. The banner is for the ones who walk past.\" She jabs the brush at the red letters. \"Tonight's stew first.\"" },
+            { when: (s)=>!!s.flags["supper_done"], say: "hedda", text: "\"The board is for the people who stop. The banner is for the ones who walk past.\" She jabs the brush at the red letters. \"Tonight's stew got past me, so: tomorrow's breakfast.\"" },
+            { say: "rowan", text: "\"How many names now? It was about two dozen on the boat.\"" },
+            ...HEDDA_LIST
           ] },
           { text: "\"Why the megaphone? You don't seem short of volume.\"", when: (s)=>!s.flags["chat_hedda_2"], steps: [
             { say: "rowan", text: "\"Why the megaphone? You don't seem short of volume.\"" },
@@ -1904,9 +1927,11 @@ scene("chat_row_b2", {
         ] },
         { when: (s)=>!!s.flags["chat_trixie_1"] && !!s.flags["chat_trixie_2"], flag: "chat_trixie_done" }
       ] },
+      CHAL_PORCH(["hedda", "freya", "trixie"]),
       { text: "\"I should get on. Thanks, all of you.\"", steps: [
         { say: "rowan", text: "\"I should get on. Thanks, all of you.\"" },
-        { say: "hedda", text: "\"Come back! With a signature!\"", when: (s)=>!s.flags["hedda_signed"] },
+        { say: "hedda", text: "\"Come back! With a signature!\"", when: (s)=>!s.flags["hedda_signed"] && !!(s.flags["b2_saw_petition"] || s.flags["chat_hedda_1"]) },
+        { say: "hedda", text: "\"Come back! With an opinion on the sausage!\"", when: (s)=>!s.flags["hedda_signed"] && !(s.flags["b2_saw_petition"] || s.flags["chat_hedda_1"]) },
         { say: "hedda", text: "\"Come back! With a paintbrush!\"", when: (s)=>!!s.flags["hedda_signed"] },
         { say: "trixie", text: "\"Bye! Belinda says bye!\"" },
         { end: true }
@@ -1991,6 +2016,7 @@ scene("isle_rana", {
     { say: "rana", text: "\"Bungalow three's got one who talks through walls and one who's written a timetable instead of unpacking. I've hung a sheet. So I'm here till supper.\"" },
     { label: "end" },
     { flag: "isle_rana_done" },
+    CHAL_ASK("rana", "Leave her to the rock."),
     NOTE("rana", "Has hung a sheet round her bed in bungalow 3, and sits on the last rock of the cove."),
     { time: 5 },
     { end: true },
@@ -1998,6 +2024,7 @@ scene("isle_rana", {
     { text: "She is still on the last rock. The tide has come up one rock nearer; she has not moved for it." },
     { say: "rana", text: "\"Still dry.\"" },
     { text: "It is not clear whether she means the rock. You leave her the sea." },
+    CHAL_ASK("rana", "Leave her the sea."),
     { time: 2 }
   ]
 });
@@ -2053,12 +2080,14 @@ scene("isle_teobalt", {
     ] },
     { when: (s)=>!!s.flags["teobalt_thursday"], say: "teobalt", text: "\"Thursday stands, by the way. It has its own line now.\"" },
     { flag: "isle_teobalt_done" },
+    CHAL_ASK("teobalt", "Leave him to his pacing."),
     NOTE("teobalt", "Shares a room in Rare Hall with Park Jun-ho, who sent his room rules back with eleven numbered comments."),
     { time: 5 },
     { end: true },
     { label: "later" },
     { text: "He is on another diagonal of the Quad now, counting. He holds up one finger without breaking step, reaches the far corner, and writes." },
     { say: "teobalt", text: "\"A hundred and ninety. Thank you for waiting. Version four of the room document has gone back; I shall report.\"" },
+    CHAL_ASK("teobalt", "Leave him to his pacing."),
     { time: 2 }
   ]
 });

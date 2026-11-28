@@ -411,9 +411,11 @@ async function areaIntro(A){
   mutate(s => { (s.areasSeen = s.areasSeen || {})[A.id] = true; });
   const nm = String(A.name || ''), near = (p) => (p.x - CMAP.P.x / 16) ** 2 + (p.y - CMAP.P.y / 16) ** 2;
   const main = places.find(p => nm.indexOf(P[p.id].name) >= 0) || places.slice().sort((a, b) => near(a) - near(b))[0];
-  CMAP.say(P[main.id].name || main.name, P[main.id].sight);
-  const pts = places.slice(0, 3).map(p => [p.x, p.y]);
-  try { await CMAP.pan(pts, 1700); } catch (e) {}
+  const pts = places.slice(0, 3).map(p => [p.x, p.y]), PAN = { pxPerS: 150, holdMs: 900, maxMs: 3400 };
+  // Der Text läuft Wort für Wort mit, solange die Kamera unterwegs ist (bis zum Beginn der Rückfahrt).
+  const total = CMAP.panTime ? CMAP.panTime(pts, 2200, PAN) : 6000;
+  CMAP.say(P[main.id].name || main.name, P[main.id].sight, Math.max(2500, total * 0.8));
+  try { await CMAP.pan(pts, 2200, PAN); } catch (e) {}
 }
 async function walkedInto(A, from){
   if (!S || busy || view !== 'map' || !CMAP || CMAP.A !== A) return;
@@ -696,3 +698,4 @@ function askName(){
 <script src="profile-ui.js"></script>
 <script src="save-ui.js"></script>
 <script src="calendar-ui.js"></script>
+<script src="topbar-ui.js"></script>

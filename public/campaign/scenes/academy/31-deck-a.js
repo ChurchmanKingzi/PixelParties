@@ -3,7 +3,7 @@
 // Beim Übertragen: helpers.story (= { world, scenes }) und helpers.data (Personen, Bezeichnungen; siehe data.json) muss der Lader bereitstellen;
 // io.popup({ type: 'aff' | 'met' | 'deck', … }) ist optional (ohne es entfallen nur die Einblendungen).
 // Der Runner muss Texte als Funktion erlauben (text: (s) => …, ausgewertet mit dem Spielstand) und beim card-Schritt die Seltenheit (rarity) beachten; s.deck = Rowans aktuelles Deck, s.owned = Sammlung je Seltenheit.
-const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA } = helpers;
+const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN } = helpers;
 scene("ferry_nathan", {
   steps: [
     { when: (s)=>!s.flags["ship_knows_wildcard"]&&!s.flags["nathan_inked"]&&!s.flags["nathan_list_beat"], jump: "list" },
@@ -1416,6 +1416,7 @@ scene("isle_ed", {
     { say: "ed", text: "\"Mama says supper's at six, and anybody who's up a tree at six doesn't get any. So that's my deadline. I've never had a deadline before!\"" },
     NOTE("ed", "Was up a palm tree behind the bungalow row on his first afternoon. Has never spent a night out of earshot of a cow."),
     { flag: "isle_ed_done" },
+    CHAL_ASK("ed", "Leave him up the tree."),
     { time: 5 },
     { end: true },
     { label: "later" },
@@ -1423,6 +1424,7 @@ scene("isle_ed", {
     { say: "ed", text: "\"Still up! I'm resting. There's a sort of knee in the tree. The coconuts aren't ripe, I knocked on one.\"" },
     { say: "rowan", text: "\"Six o'clock, Ed.\"" },
     { say: "ed", text: "\"I know! I can see the kitchen chimney from here. When it smokes, I slide.\"" },
+    CHAL_ASK("ed", "Leave him to the tree."),
     { time: 3 }
   ]
 });
@@ -1495,6 +1497,7 @@ scene("isle_viktor", {
     NOTE("viktor", "Collects real, unsolved murder cases and tells them flat, as warnings."),
     NOTE("viktor", "Spent the first day pacing out the Commons cove and correcting the printed map. Looks at the volcano, not the sea."),
     { flag: "isle_viktor_done" },
+    CHAL_ASK("viktor", "Leave him to the tide line."),
     { time: 5 },
     { end: true },
     { label: "later" },
@@ -1502,6 +1505,7 @@ scene("isle_viktor", {
     { say: "viktor", text: "\"A hundred and twelve. I paced it back to be sure. You're in the triangle now, as a dot.\"" },
     { say: "rowan", text: "\"Is it a good likeness?\"" },
     { say: "viktor", text: "\"It's where you were. That's all a map can promise.\"" },
+    CHAL_ASK("viktor", "Leave him to the tide line."),
     { time: 3 }
   ]
 });
@@ -1572,6 +1576,7 @@ scene("isle_georgie", {
     { say: "georgie", text: "\"Not yet.\"" },
     NOTE("georgie", "Before a duel she minds the walking in, not the game."),
     { flag: "isle_georgie_done" },
+    CHAL_ASK("georgie", "Leave her to the waiting."),
     { time: 5 },
     { end: true },
     { label: "later" },
@@ -1581,6 +1586,7 @@ scene("isle_georgie", {
     { when: (s)=>!s.flags["georgie_bench_promise"], say: "georgie", text: "\"Still not yet. It's fine. Waiting is most of it.\"" },
     { when: (s)=>!s.flags["georgie_bench_promise"], say: "rowan", text: "\"The walking in is the short part.\"" },
     { when: (s)=>!s.flags["georgie_bench_promise"], say: "georgie", text: "\"I know. I measured it.\"" },
+    CHAL_ASK("georgie", "Leave her to the waiting."),
     { time: 3 }
   ]
 });

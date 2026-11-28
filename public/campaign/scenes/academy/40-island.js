@@ -4,6 +4,7 @@
 // io.popup({ type: 'aff' | 'met' | 'deck', … }) ist optional (ohne es entfallen nur die Einblendungen).
 // Der Runner muss Texte als Funktion erlauben (text: (s) => …, ausgewertet mit dem Spielstand) und beim card-Schritt die Seltenheit (rarity) beachten; s.deck = Rowans aktuelles Deck, s.owned = Sammlung je Seltenheit.
 const STORY = helpers.story, DATA = helpers.data;
+const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN } = helpers;
 // Die Insel an Tag 1 (und die Commons-Orte, die ab Tag 2 gebraucht werden): Orte (Bungalow-Nummern, Küche in Nr. 1, Waschküche in Nr. 8) und wer wo steht.
 const L = STORY.world.locations;
 Object.assign(L.commons_kitchen, { name: "Bungalow 1 — Mama's Kitchen" });
@@ -56,6 +57,7 @@ scene("isle_odalys", {
         { flag: "isle_odalys_peeled" },
         { time: 15 }
       ] },
+      CHALLENGE("odalys", "Ask whether she plays cards."),
       { text: "\"Six o'clock. I'll be there.\"", steps: [
         { say: "rowan", text: "\"Six o'clock. I'll be there.\"" },
         { say: "odalys", text: "\"I know you will. I have counted you.\"" },

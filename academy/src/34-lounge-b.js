@@ -1575,13 +1575,14 @@ scene("isle_magnus", {
     ] },
     { flag: "isle_magnus_done" },
     { time: 5 },
-    { when: (s)=>!!s.flags["chat_magnus_done"], end: true },
+    { when: (s)=>(!!s.flags["chat_magnus_done"]) && !CHAL_OPEN("magnus")(s), end: true },
     { choice: [
-      { text: "\"While you're waiting: can I ask you something?\"", steps: [
+      { text: "\"While you're waiting: can I ask you something?\"", when: (s)=>!(!!s.flags["chat_magnus_done"]), steps: [
         { say: "rowan", text: "\"While you're waiting: can I ask you something?\"" },
         { say: "magnus", text: "\"Ask. It will keep my hands busy. Do not tell anyone I said that.\"" },
         { scene: "chat_magnus" }
       ] },
+      CHALLENGE("magnus"),
       { text: "Leave him to the doors.", steps: [
         { text: "You leave him in the sun. Behind you a door opens, and the thumb comes down." }
       ] }
@@ -1589,11 +1590,12 @@ scene("isle_magnus", {
     { end: true },
     { label: "again" },
     { say: "magnus", text: "\"Dome three is now averaging thirteen. That is everything I have.\"" },
-    { when: (s)=>!s.flags["chat_magnus_done"], choice: [
-      { text: "\"Then spare me a question while the doors are shut.\"", steps: [
+    { when: (s)=>(!s.flags["chat_magnus_done"]) || CHAL_OPEN("magnus")(s), choice: [
+      { text: "\"Then spare me a question while the doors are shut.\"", when: (s)=>!s.flags["chat_magnus_done"], steps: [
         { say: "rowan", text: "\"Then spare me a question while the doors are shut.\"" },
         { scene: "chat_magnus" }
       ] },
+      CHALLENGE("magnus"),
       { text: "\"Good luck in there.\"", steps: [
         { say: "rowan", text: "\"Good luck in there.\"" },
         { say: "magnus", text: "\"I do not log luck. But thank you. I'll log that you said it.\"" }
@@ -1649,13 +1651,14 @@ scene("isle_noor", {
     { flag: "isle_noor_done" },
     NOTE("noor", "Noticed that the Chancellor's \"no exceptions\" is contradicted by article seven, which has two."),
     { time: 5 },
-    { when: (s)=>!!s.flags["chat_noor_1"] && !!s.flags["chat_noor_2"] && !!s.flags["chat_noor_3"], end: true },
+    { when: (s)=>(!!s.flags["chat_noor_1"] && !!s.flags["chat_noor_2"] && !!s.flags["chat_noor_3"]) && !CHAL_OPEN("noor")(s), end: true },
     { choice: [
-      { text: "\"May I ask you something that isn't in the book?\"", steps: [
+      { text: "\"May I ask you something that isn't in the book?\"", when: (s)=>!(!!s.flags["chat_noor_1"] && !!s.flags["chat_noor_2"] && !!s.flags["chat_noor_3"]), steps: [
         { say: "rowan", text: "\"May I ask you something that isn't in the book?\"" },
         { say: "noor", text: "\"Then it is the more interesting kind. Please.\"" },
         { scene: "chat_noor" }
       ] },
+      CHALLENGE("noor"),
       { text: "Leave her to the shade.", steps: [
         { say: "noor", text: "\"Thank you. Mind the third step. It is loose. I have reported it.\"" }
       ] }
@@ -1664,10 +1667,11 @@ scene("isle_noor", {
     { label: "again" },
     { text: "She has moved one step higher, following the shade. The pencil has moved four tabs on." },
     { say: "noor", text: "\"Rowan. The step is still free. I find that people on this island walk round a person who is reading; I had expected to have to ask.\"" },
-    { when: (s)=>!(s.flags["chat_noor_1"] && s.flags["chat_noor_2"] && s.flags["chat_noor_3"]), choice: [
-      { text: "Sit down and ask her something.", steps: [
+    { when: (s)=>(!(s.flags["chat_noor_1"] && s.flags["chat_noor_2"] && s.flags["chat_noor_3"])) || CHAL_OPEN("noor")(s), choice: [
+      { text: "Sit down and ask her something.", when: (s)=>!(s.flags["chat_noor_1"] && s.flags["chat_noor_2"] && s.flags["chat_noor_3"]), steps: [
         { scene: "chat_noor" }
       ] },
+      CHALLENGE("noor"),
       { text: "Leave her to it.", steps: [
         { text: "You go back down into the noise. Behind you a page turns, exactly once." }
       ] }
@@ -1719,13 +1723,14 @@ scene("isle_livvie", {
     { flag: "isle_livvie_done" },
     NOTE("livvie", "Found out the Commons meals are free: a week now costs her seventy Smug Coins, not ninety."),
     { time: 5 },
-    { when: (s)=>!!s.flags["chat_livvie_done"], end: true },
+    { when: (s)=>(!!s.flags["chat_livvie_done"]) && !CHAL_OPEN("livvie")(s), end: true },
     { choice: [
-      { text: "\"Can the clipboard spare you for a question?\"", steps: [
+      { text: "\"Can the clipboard spare you for a question?\"", when: (s)=>!(!!s.flags["chat_livvie_done"]), steps: [
         { say: "rowan", text: "\"Can the clipboard spare you for a question?\"" },
         { say: "livvie", text: "\"It can. It's only saying seventy over and over. Go on.\"" },
         { scene: "chat_livvie" }
       ] },
+      CHALLENGE("livvie"),
       { text: "Leave her to the seventy.", steps: [
         { text: "You leave her on the step. The pencil goes down the column again, from the top." }
       ] }
@@ -1733,11 +1738,12 @@ scene("isle_livvie", {
     { end: true },
     { label: "again" },
     { say: "livvie", text: "\"Still seventy.\" She does not look up. \"I keep checking. It keeps being seventy.\"" },
-    { when: (s)=>!s.flags["chat_livvie_done"], choice: [
-      { text: "\"Then you've time for a question.\"", steps: [
+    { when: (s)=>(!s.flags["chat_livvie_done"]) || CHAL_OPEN("livvie")(s), choice: [
+      { text: "\"Then you've time for a question.\"", when: (s)=>!s.flags["chat_livvie_done"], steps: [
         { say: "rowan", text: "\"Then you've time for a question.\"" },
         { scene: "chat_livvie" }
       ] },
+      CHALLENGE("livvie"),
       { text: "\"I'll leave you to check it again.\"", steps: [
         { say: "rowan", text: "\"I'll leave you to check it again.\"" },
         { say: "livvie", text: "\"Ta. I will.\"" }
@@ -1792,6 +1798,7 @@ scene("isle_junho", {
     { text: "He straightens the boxes, which were straight." },
     { say: "junho", text: "\"I have never been so content. I did not know that it would feel like this. I've made a note to find out why.\"" },
     { flag: "isle_junho_done" },
+    CHAL_ASK("junho", "Leave him to the index."),
     { flag: "rel_junho_teobalt" },
     NOTE("junho", "Is drafting a surname index for the ladder board. His roommate Teobalt answered his room document with eleven numbered comments, and he has never been so content."),
     { time: 5 },
@@ -1800,6 +1807,7 @@ scene("isle_junho", {
     { say: "junho", text: "\"The index is at version three. It now has a column for how each name is pronounced. I don't know why I added it. I expect to find out.\"" },
     { say: "rowan", text: "\"How's 'Vance' pronounced?\"" },
     { say: "junho", text: "\"Like a full stop, the way they read it at roll call.\" He writes something. \"I've put a second version in the column. Yours.\"" },
+    CHAL_ASK("junho", "Leave him to the index."),
     { time: 2 }
   ]
 });
@@ -1853,6 +1861,7 @@ scene("isle_eloise", {
     ] },
     { say: "eloise", text: "\"My roommate's orange, by the way. I thought she would be, from the name. She opened the window before I'd asked, and then she shouted at a gull.\"" },
     { flag: "isle_eloise_done" },
+    CHAL_ASK("eloise", "Leave her to the tower."),
     { flag: "rel_eloise_marit" },
     NOTE("eloise", "Painted the clock tower with everyone beneath it tipped back: \"it's counting.\" Keeps her appointments written on her hands."),
     { time: 5 },
@@ -1860,6 +1869,7 @@ scene("isle_eloise", {
     { label: "again" },
     { text: "The clock face on the page is still empty. Three more small tilted people have arrived under it." },
     { say: "eloise", text: "\"Don't tell me what it says up there. I'm still deciding what it says down here.\"" },
+    CHAL_ASK("eloise", "Leave her to the tower."),
     { time: 2 }
   ]
 });

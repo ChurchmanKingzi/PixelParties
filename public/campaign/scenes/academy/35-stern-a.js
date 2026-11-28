@@ -3,7 +3,7 @@
 // Beim Übertragen: helpers.story (= { world, scenes }) und helpers.data (Personen, Bezeichnungen; siehe data.json) muss der Lader bereitstellen;
 // io.popup({ type: 'aff' | 'met' | 'deck', … }) ist optional (ohne es entfallen nur die Einblendungen).
 // Der Runner muss Texte als Funktion erlauben (text: (s) => …, ausgewertet mit dem Spielstand) und beim card-Schritt die Seltenheit (rarity) beachten; s.deck = Rowans aktuelles Deck, s.owned = Sammlung je Seltenheit.
-const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA } = helpers;
+const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN } = helpers;
 /* ===================================================================== JESSICA */
 scene("ferry_jessica", {
   steps: [
@@ -1411,12 +1411,14 @@ scene("isle_jessica", {
     { when: (s)=>!s.flags["placement_done"], say: "jessica", text: "\"They call the Commons at half past one. Do not be late. It is the only thing they will not forgive.\"" },
     { when: (s)=>!!s.flags["placement_done"], say: "jessica", text: "\"And yours is done, and you are upright. I shall not ask the result on a lawn. Tell me when there is somewhere to sit.\"" },
     { flag: "isle_jessica_done" },
+    CHAL_ASK("jessica", "Leave her to the loudspeaker."),
     { time: 5 },
     { end: true },
     { label: "again" },
     { say: "jessica", text: "\"Rowan. Five, now.\"" },
     { text: "The loudspeaker shouts something. She raises one finger from the casket lid, by way of a tally, and puts it down again." },
     { say: "jessica", text: "\"Go and be somewhere cooler. I am quite content. I have a chair and a grievance.\"" },
+    CHAL_ASK("jessica", "Leave her to the grievance."),
     { time: 2 }
   ]
 });
@@ -1458,11 +1460,13 @@ scene("isle_ashton", {
     { when: (s)=>!!s.flags["placement_done"] && !s.flags["placement_won"], say: "ashton", text: "\"I hear yours went against you. It will have been the room, not the cards. Rooms pass, Vance. I have lost in some excellent ones.\"" },
     { say: "ashton", text: "\"Now go away, before I start performing for you instead of worrying properly. If I lose, I was unwell. If I win, do mention that you saw it.\"" },
     { flag: "isle_ashton_done" },
+    CHAL_ASK("ashton", "Leave him to his line."),
     { time: 5 },
     { end: true },
     { label: "again" },
     { text: "He is still walking his line on the grass. The rose in his lapel has been straightened to within an inch of its life." },
     { say: "ashton", text: "\"Still not called. I have squared this deck forty times, Vance. It is becoming round.\"" },
+    CHAL_ASK("ashton", "Leave him to his line."),
     { time: 2 }
   ]
 });
@@ -1510,12 +1514,14 @@ scene("isle_victoria", {
     { when: (s)=>!!s.flags["placement_won"], say: "victoria", text: "\"You have had your duel. You look as though it has been put away in the right drawer.\"" },
     { when: (s)=>!!s.flags["placement_done"] && !s.flags["placement_won"], say: "victoria", text: "\"You have had your duel. Something in it did not sit properly. I shall not ask. You may say, if you wish, and I shall listen to all of it.\"" },
     { flag: "isle_victoria_done" },
+    CHAL_ASK("victoria", "Leave her to the bench."),
     { time: 5 },
     { end: true },
     { label: "again" },
     { say: "victoria", text: "\"Rowan.\"" },
     { text: "She glances at the card, and then at the bench, and finds that they still agree." },
     { say: "victoria", text: "\"It is still a bench, and I am still on it. You may sit, or you may go. Neither is on the card, so both are allowed.\"" },
+    CHAL_ASK("victoria", "Leave her to the bench."),
     { time: 2 }
   ]
 });
@@ -1562,11 +1568,13 @@ scene("isle_cas", {
     ] },
     { say: "cas", text: "\"And we go back to the fountain. Lovely pictures. Mind the gentleman with the trunk; he's coming round again.\"" },
     { flag: "isle_cas_done" },
+    CHAL_ASK("cas", "Leave him to the commentary."),
     { time: 5 },
     { end: true },
     { label: "again" },
     { say: "cas", text: "\"And a second visit from the Wildcard. I can report that the fountain is unchanged. I'm told that's what it's for.\"" },
     { when: (s)=>!!s.flags["isle_cas_booked"], say: "cas", text: "\"The booking stands, by the way. I've written it on my hand.\"" },
+    CHAL_ASK("cas", "Leave him to the commentary."),
     { time: 2 }
   ]
 });

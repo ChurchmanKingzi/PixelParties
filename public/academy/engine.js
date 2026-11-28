@@ -264,7 +264,7 @@
     const onKeyDown = e => {
       if (!alive || paused || (opt.canAct && !opt.canAct())) return;
       const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
-      if (!elSay.hidden) { if (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape') { elSay.hidden = true; e.preventDefault(); } return; }
+      if (!elSay.hidden) { if (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape') { closeSay(); e.preventDefault(); } return; }
       if ((e.key === 'm' || e.key === 'M') && opt.minimap) { toggleMap(); return; }
       if (e.key === ' ' || e.key === 'Enter') { act(); e.preventDefault(); return; }
       keys.add(e.key.toLowerCase()); if (e.key.startsWith('Arrow')) e.preventDefault();
@@ -275,7 +275,7 @@
     const pt = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / scale, y: (e.clientY - r.top) / scale }; };
     root.addEventListener('pointerdown', e => {
       if (paused || (opt.canAct && !opt.canAct()) || e.target.closest('.cm-map,.cm-mapbtn')) return;
-      if (!elSay.hidden) { elSay.hidden = true; return; }
+      if (!elSay.hidden) { closeSay(); return; }
       const p = pt(e), t = targetAt(p.x + cam.x, p.y + cam.y);
       if (t && near(t)) { act(t); return; }
       pointer = p; tapAt = t; try { root.setPointerCapture(e.pointerId); } catch { /* fine */ }
@@ -332,12 +332,22 @@
       }
       return best;
     }
-    function say(title, text) {
+    // reveal (ms): der Text erscheint Wort für Wort über diese Dauer; Leertaste/Klick zeigt ihn dann sofort ganz.
+    let sayTimer = null, sayFull = null;
+    function say(title, text, reveal) {
+      if (sayTimer) { clearInterval(sayTimer); sayTimer = null; } sayFull = null;
       elSay.innerHTML = ''; if (title) { const b = document.createElement('b'); b.textContent = title; elSay.append(b); }
-      elSay.append(document.createTextNode(text || '')); const i = document.createElement('i'); i.textContent = de ? '▼ Leertaste' : '▼ Space'; elSay.append(i);
+      const body = document.createTextNode(''); elSay.append(body); const i = document.createElement('i'); i.textContent = de ? '▼ Leertaste' : '▼ Space'; elSay.append(i);
+      const words = String(text || '').split(/(\s+)/);
+      if (reveal > 0 && words.length > 2) {
+        let n = 0; const step = Math.max(45, Math.round(reveal / Math.ceil(words.length / 2))); i.style.visibility = 'hidden';
+        sayFull = () => { clearInterval(sayTimer); sayTimer = null; sayFull = null; body.data = text; i.style.visibility = ''; };
+        sayTimer = setInterval(() => { n += 2; body.data = words.slice(0, n).join(''); if (n >= words.length) sayFull(); }, step);
+      } else body.data = text || '';
       elSay.hidden = false; keys.clear(); pointer = null;
     }
-    elSay.addEventListener('pointerdown', e => { elSay.hidden = true; e.stopPropagation(); });
+    const closeSay = () => { if (sayFull) { sayFull(); return; } elSay.hidden = true; };
+    elSay.addEventListener('pointerdown', e => { closeSay(); e.stopPropagation(); });
     function act(t) {
       t = t || facing(); if (!t) return false;
       keys.clear(); pointer = null;
@@ -371,10 +381,11 @@
       }
       if (camPan) {
         camPan.t += dt * 1000;
-        const pts = camPan.pts, k = Math.min(1, camPan.t / camPan.ms), a = pts[camPan.i], b = pts[Math.min(pts.length - 1, camPan.i + 1)];
+        if (camPan.hold > 0) { camPan.hold -= dt * 1000; if (camPan.hold > 0) { keys.clear(); pointer = null; P.moving = false; return; } camPan.t = 0; }
+        const pts = camPan.pts, ms = camPan.msAt(camPan.i), k = Math.min(1, camPan.t / ms), a = pts[camPan.i], b = pts[Math.min(pts.length - 1, camPan.i + 1)];
         const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;   // sanft an- und auslaufen, gerundet auf ganze Pixel
         const c = camFor(a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e); cam.x = c.x; cam.y = c.y;
-        if (k >= 1) { camPan.i++; camPan.t = 0; if (camPan.i >= pts.length - 1) { const d = camPan.done; camPan = null; if (d) d(); } }
+        if (k >= 1) { camPan.i++; camPan.t = 0; if (camPan.i >= pts.length - 1) { const d = camPan.done; camPan = null; if (d) d(); } else camPan.hold = camPan.holdMs; }
         keys.clear(); pointer = null; P.moving = false;
         return;
       }
@@ -633,12 +644,23 @@
       addMap(id, m) { D.maps[id] = m; delete ready[id]; for (const p of m.places || []) if (!placeOf[p.id]) placeOf[p.id] = [id, p]; if (A && A.id === id) A = area(id); },
       pause(v) { paused = !!v; if (paused) { keys.clear(); pointer = null; } },
       // Kamerafahrt über Kachelpunkte [[tx, ty], …], msPer je Strecke; endet wieder beim Spieler. Liefert ein Promise.
-      pan(tiles, msPer) {
+      // msPer: Mindestdauer je Strecke; längere Strecken fahren mit höchstens pxPerS Pixeln je Sekunde; an jedem Ort holdMs Halt.
+      pan(tiles, msPer, opt) {
         return new Promise(res => {
           if (!A || !tiles || !tiles.length) return res();
           const pts = [[P.x, P.y]].concat(tiles.map(t => [t[0] * T + 8, t[1] * T + 12])).concat([[P.x, P.y]]);
-          camPan = { pts, i: 0, t: 0, ms: Math.max(300, msPer || 1600), done: res };
+          const o = opt || {}, v = o.pxPerS || 140, min = Math.max(300, msPer || 1600);
+          const max = o.maxMs || 1e9, msAt = (i) => { const a = pts[i], b = pts[Math.min(pts.length - 1, i + 1)]; return Math.min(max, Math.max(min, Math.hypot(b[0] - a[0], b[1] - a[1]) / v * 1000)); };
+          camPan = { pts, i: 0, t: 0, msAt, hold: 0, holdMs: o.holdMs || 0, done: res };
         });
+      },
+      // Gesamtdauer einer Fahrt (ms) für dieselben Angaben, ohne sie zu starten
+      panTime(tiles, msPer, opt) {
+        if (!A || !tiles || !tiles.length) return 0;
+        const pts = [[P.x, P.y]].concat(tiles.map(t => [t[0] * T + 8, t[1] * T + 12])).concat([[P.x, P.y]]);
+        const o = opt || {}, v = o.pxPerS || 140, min = Math.max(300, msPer || 1600); let s = 0;
+        for (let i = 0; i < pts.length - 1; i++) s += Math.min(o.maxMs || 1e9, Math.max(min, Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]) / v * 1000));
+        return s + (pts.length - 2) * (o.holdMs || 0);
       },
       get panning() { return !!camPan; },
       hideSay() { elSay.hidden = true; },

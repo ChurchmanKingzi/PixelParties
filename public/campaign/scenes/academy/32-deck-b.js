@@ -3,7 +3,7 @@
 // Beim Übertragen: helpers.story (= { world, scenes }) und helpers.data (Personen, Bezeichnungen; siehe data.json) muss der Lader bereitstellen;
 // io.popup({ type: 'aff' | 'met' | 'deck', … }) ist optional (ohne es entfallen nur die Einblendungen).
 // Der Runner muss Texte als Funktion erlauben (text: (s) => …, ausgewertet mit dem Spielstand) und beim card-Schritt die Seltenheit (rarity) beachten; s.deck = Rowans aktuelles Deck, s.owned = Sammlung je Seltenheit.
-const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA } = helpers;
+const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN } = helpers;
 
 
 scene("deck_pippa", {
@@ -1171,6 +1171,7 @@ scene("isle_pippa", {
     { say: "pippa", text: "\"Good. I'll come down and photograph the first one who does. Tell them to wait for me.\"" },
     NOTE("pippa", "Has a north-facing room in Rare Hall and a roommate with a parasol. Photographed the whole year listening to the Chancellor."),
     { flag: "isle_pippa_done" },
+    CHAL_ASK("pippa", "Leave her to the fountain."),
     { time: 5 },
     { end: true },
     { label: "later" },
@@ -1179,6 +1180,7 @@ scene("isle_pippa", {
     { say: "pippa", text: "\"It moves, you know. A whole hand's width since you were last here. I'm the only person on this island who's been keeping an eye on it.\"" },
     { say: "pippa", text: "\"Go on, you've got places to be. You walk like it. I'll get you from behind.\"" },
     PHOTO("rowan_from_behind", "Rowan walking off across the Quad, from behind", { who: ["rowan"], off: true }),
+    CHAL_ASK("pippa", "Leave her to the shadow."),
     { time: 3 }
   ]
 });
@@ -1225,12 +1227,14 @@ scene("isle_mikoto", {
     NOTE("mikoto", "Has drawn a private line down the middle of Rare Hall 101, because his roommate rises at five."),
     REL("mikoto", "eberhart"),
     { flag: "isle_mikoto_done" },
+    CHAL_ASK("mikoto", "Leave him to the notebook."),
     { time: 5 },
     { end: true },
     { label: "later" },
     { text: "Mikoto is sitting on the bottom step of Rare Hall with the notebook on his knees, opened from the back." },
     { say: "mikoto", text: "\"I'm allowed to sit here. I asked the porter. He said 'it's a step, son', so I think that's a yes.\"" },
     { say: "mikoto", text: "\"Go on. I'm all right. I've got eleven things on the nice side today and it isn't even supper.\"" },
+    CHAL_ASK("mikoto", "Leave him to the step."),
     { time: 3 }
   ]
 });
@@ -1277,13 +1281,14 @@ scene("isle_eberhart", {
     NOTE("eberhart", "Carried the Rare Hall trunks in by himself. Walks round the Hall's cat and says it is not his."),
     { flag: "isle_eberhart_done" },
     { time: 5 },
-    { when: (s)=>!s.flags["eberhart_ferry_met"] || (!!s.flags["chat_eberhart_1"] && !!s.flags["chat_eberhart_2"] && (!s.flags["chat_mikoto_offered"] || !!s.flags["chat_eberhart_3"])), end: true },
+    { when: (s)=>(!s.flags["eberhart_ferry_met"] || (!!s.flags["chat_eberhart_1"] && !!s.flags["chat_eberhart_2"] && (!s.flags["chat_mikoto_offered"] || !!s.flags["chat_eberhart_3"]))) && !CHAL_OPEN("eberhart")(s), end: true },
     { choice: [
-      { text: "\"On the ship you said to ask, if I had a question. I still have one.\"", steps: [
+      { text: "\"On the ship you said to ask, if I had a question. I still have one.\"", when: (s)=>!(!s.flags["eberhart_ferry_met"] || (!!s.flags["chat_eberhart_1"] && !!s.flags["chat_eberhart_2"] && (!s.flags["chat_mikoto_offered"] || !!s.flags["chat_eberhart_3"]))), steps: [
         { say: "rowan", text: "\"On the ship you said to ask, if I had a question. I still have one.\"" },
         { say: "eberhart", text: "\"Then ask it.\" He puts the trunk down. This, you understand, is a courtesy." },
         { scene: "chat_eberhart" }
       ] },
+      CHALLENGE("eberhart"),
       { text: "Leave him to the trunks.", steps: [] }
     ] },
     { end: true },
@@ -1291,6 +1296,7 @@ scene("isle_eberhart", {
     { text: "The gravel before Rare Hall is empty. Eberhart stands beside the door at parade rest. The grey cat has moved from the third step to a spot four inches from his left shoe, and is washing." },
     { say: "eberhart", text: "\"It is not mine.\"" },
     { text: "You had not said anything." },
+    CHAL_ASK("eberhart", "Leave him to the door."),
     { time: 3 }
   ]
 });
@@ -1337,12 +1343,14 @@ scene("isle_branden", {
     { say: "branden", text: "\"Forty-two steps along the kerb. I'm going to do it backwards now. Watch. No — don't watch, it's better if you just *happen* to see.\"" },
     NOTE("branden", "Waiting for his placement duel by the Trial Domes. Has found out there is no ten-and-under league here, only everybody."),
     { flag: "isle_branden_done" },
+    CHAL_ASK("branden", "Leave him to the kerb."),
     { time: 5 },
     { end: true },
     { label: "later" },
     { text: "Branden is walking along the kerb backwards, very slowly, with his tongue between his teeth." },
     { say: "branden", text: "\"Don't TALK to me, I'm on thirty-something. …Have they said S yet? They haven't said S. I'd have *heard* S.\"" },
     { say: "branden", text: "\"Go away. Nicely. Come back when I've won.\"" },
+    CHAL_ASK("branden", "Leave him to the kerb."),
     { time: 3 }
   ]
 });
