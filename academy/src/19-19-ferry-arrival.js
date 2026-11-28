@@ -236,7 +236,7 @@ scene("arrival_bow", {
     },
     { jump: "end_8" },
     { label: "next_9" },
-    { say: "baylee", text: "\"Morning, Rowan. Almost afternoon.\" A pause. \"Almost there.\"" },
+    { say: "baylee", text: "\"Morning, Rowan.\" A pause. \"Almost there.\"" },
     { label: "end_8" },
     { when: (s)=>!(!!s.flags["met_ed"]), jump: "next_12" },
     { say: "ed", text: "\"THERE'S A WATERFALL!\"" },
@@ -657,7 +657,7 @@ scene("arrival_stern", {
     { when: (s)=>!(!!s.flags["met_marit"]), jump: "next_2" },
     {
       say: "marit",
-      text: "\"**FRIENDS!** *ROMANS!* **COUNTRYMEN!** Lend me your ears — and your jackets, I'm not wearing mine, I have a *scarf* —\"",
+      text: "\"**FRIENDS!** *ROMANS!* **COUNTRYMEN!** Lend me your ears — and your jackets, collars UP, like *cloaks* —\"",
       shake: true
     },
     {

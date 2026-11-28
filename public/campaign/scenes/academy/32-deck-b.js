@@ -492,7 +492,7 @@ scene("ferry_branden", {
       { text: "\"That's the ship's lifebuoy. Somebody might need it. I'm Rowan, by the way.\"", steps: [
         { say: "rowan", text: "\"That's the ship's lifebuoy. Somebody might need it. I'm Rowan, by the way.\"" },
         { say: "branden", alias: "Flame-haired kid", text: "\"Nobody's drowning. Technically. I checked the whole deck.\"" },
-        { say: "branden", alias: "Flame-haired kid", text: "\"Branden Sunflower. National champion. Under tens. Two years running. And you're the boring one who's about to tell on me.\"" },
+        { say: "branden", alias: "Flame-haired kid", text: "\"Branden Sunflower. National champion. Ten and under. Two years running. And you're the boring one who's about to tell on me.\"" },
         { say: "rowan", text: "\"I haven't told anyone.\"" },
         { say: "branden", alias: "Flame-haired kid", text: "\"*Yet!*\"" },
         { flag: "branden_scolded" },
@@ -511,7 +511,7 @@ scene("ferry_branden", {
       { text: "\"How old are you, exactly? I'm Rowan, and I'm trying to work out who's in charge here.\"", steps: [
         { say: "rowan", text: "\"How old are you, exactly? I'm Rowan, and I'm trying to work out who's in charge here.\"" },
         { say: "branden", alias: "Flame-haired kid", text: "\"TEN. Ten and three quarters. Technically eleven in spirit.\"" },
-        { say: "branden", alias: "Flame-haired kid", text: "\"Branden Sunflower. National champion. Under tens. Two years running. You can write it down, but I won't wait.\"" },
+        { say: "branden", alias: "Flame-haired kid", text: "\"Branden Sunflower. National champion. Ten and under. Two years running. You can write it down, but I won't wait.\"" },
         AFF("branden", 1, "Asked his age"),
         { flag: "branden_said_champion" }
       ] }
@@ -549,6 +549,17 @@ scene("ferry_branden", {
     { text: "He has found a fresh bit of deck and is arranging a bucket on the lifeboat cover with enormous care." },
     { say: "branden", text: "\"Don't look at the bucket. There's no bucket.\"" },
     { flag: "branden_bucket_seen" },
+    // Brandens einseitige Rivalität mit Georgie (siehe VORGEMERKT in 05-helpers.js): einmalige Anspielung, wenn Rowan sie kennt.
+    { when: (s)=>!!s.flags["met_georgie"] && !s.flags["branden_asked_georgie"], say: "branden", text: "\"I saw you talking to the dragon one. Did she say anything about me? Don't answer. I don't care.\" A pause of about one second. \"Did she?\"" },
+    { when: (s)=>!!s.flags["met_georgie"] && !s.flags["branden_asked_georgie"] && !!s.flags["georgie_thinks_dragons"], say: "rowan", text: "\"She thinks you like her dragons.\"" },
+    { when: (s)=>!!s.flags["met_georgie"] && !s.flags["branden_asked_georgie"] && !!s.flags["georgie_thinks_dragons"], say: "branden", text: "\"I do NOT like her — they're very *good* dragons. That's a different thing.\" He goes back to the bucket, rather pink." },
+    { when: (s)=>!!s.flags["met_georgie"] && !s.flags["branden_asked_georgie"] && !s.flags["georgie_thinks_dragons"] && !!s.flags["chat_georgie_4"], say: "rowan", text: "\"She says you're very good. And that she's looking forward to next year.\"" },
+    { when: (s)=>!!s.flags["met_georgie"] && !s.flags["branden_asked_georgie"] && !s.flags["georgie_thinks_dragons"] && !!s.flags["chat_georgie_4"], say: "branden", text: "\"She's *LOOKING FORWARD* to it?\" He stares at you, appalled. \"That's the most frightening thing anybody's ever said to me.\"" },
+    { when: (s)=>!!s.flags["met_georgie"] && !s.flags["branden_asked_georgie"] && !s.flags["chat_georgie_4"] && !!s.flags["georgie_said_after"], say: "rowan", text: "\"She said you asked her for a game, and she said after the crossing.\"" },
+    { when: (s)=>!!s.flags["met_georgie"] && !s.flags["branden_asked_georgie"] && !s.flags["chat_georgie_4"] && !!s.flags["georgie_said_after"], say: "branden", text: "\"That's what she said LAST YEAR.\" Darkly, to the bucket. \"She's *stalling*. She knows.\"" },
+    { when: (s)=>!!s.flags["met_georgie"] && !s.flags["branden_asked_georgie"] && !s.flags["chat_georgie_4"] && !s.flags["georgie_said_after"], say: "rowan", text: "\"Not a word.\"" },
+    { when: (s)=>!!s.flags["met_georgie"] && !s.flags["branden_asked_georgie"] && !s.flags["chat_georgie_4"] && !s.flags["georgie_said_after"], say: "branden", text: "\"*Typical.* That's a tactic. She's very good at tactics.\"" },
+    { when: (s)=>!!s.flags["met_georgie"], flag: "branden_asked_georgie" },
     { choice: [
       { text: "\"Do you want a game, Branden?\"", when: (s)=>!s.flags["flag_branden_game"] && !s.flags["branden_scolded"], steps: [
         { say: "rowan", text: "\"Do you want a game, Branden?\"" },
@@ -597,7 +608,7 @@ scene("chat_branden", {
     { choice: [
       { text: "\"National champion, you said. Tell me about that.\"", when: (s)=>!s.flags["chat_branden_1"] && !!s.flags["branden_said_champion"], steps: [
         { say: "rowan", text: "\"National champion, you said. Tell me about that.\"" },
-        { say: "branden", text: "\"Two years running. Under tens. The final was in a *school gym*, the other kid cried, I did a lap of honour, they let me keep the trophy for a week.\"" },
+        { say: "branden", text: "\"Two years running. Ten and under. The final was in a *school gym*, the other kid cried, I did a lap of honour, they let me keep the trophy for a week.\"" },
         { say: "branden", text: "\"I do not *give* the trophy back. They keep sending letters. I have a drawer for the letters.\"" },
         { say: "rowan", text: "\"Do you read them?\"" },
         { say: "branden", text: "\"I *file* them.\" Dignified. \"Technically that's a different thing.\"" },
@@ -605,18 +616,37 @@ scene("chat_branden", {
           { text: "\"What happens when the drawer's full?\"", steps: [
             { say: "rowan", text: "\"What happens when the drawer's full?\"" },
             { say: "branden", text: "\"Then I win it again and it's *mine* anyway and they have to send a letter saying sorry. I've planned the whole thing.\"" },
-            { say: "branden", text: "\"…Except I'm not under ten any more. So somebody else has got to win it now. I hope they're *rubbish*.\"" }
+            { say: "branden", text: "\"…Only I can't win it again. It's ten *and under*. I'm ten and three quarters. I've done the maths about forty times.\"" }
           ] },
           { text: "\"Did the other kid really cry?\"", steps: [
             { say: "rowan", text: "\"Did the other kid really cry?\"" },
             { say: "branden", text: "\"LOADS. Buckets. …A bit.\"" },
             { say: "branden", text: "\"I gave him my juice.\" Very fast. \"Don't write that down. That's not part of the story.\"" },
-            AFF("branden", 1, "Heard about the juice")
+            AFF("branden", 1, "Heard about the juice"),
+            { say: "branden", text: "\"Anyway, that was my last one. It's ten *and under*, and I'm ten and three quarters.\"" }
+          ] }
+        ] },
+        { say: "rowan", text: "\"So where do they put you next year?\"" },
+        { say: "branden", text: "\"The *under-sixteens*.\" He says it the way other people say *the dentist*." },
+        { when: (s)=>!!s.flags["met_georgie"], say: "branden", text: "\"With *her* in it. Georgie. The dragon one. She's won it twice, and she says *sorry* when she wins.\"" },
+        { when: (s)=>!s.flags["met_georgie"], say: "branden", text: "\"Do you know who wins the under-sixteens? A girl on this boat with a plush dragon. Twice. And she says *sorry* when she wins.\"" },
+        { choice: [
+          { text: "\"Then you've got a year to get ready.\"", steps: [
+            { say: "rowan", text: "\"Then you've got a year to get ready.\"" },
+            { say: "branden", text: "\"I've got a year to get *better than her*.\" He thinks about it. \"And louder. Mostly better.\"" },
+            AFF("branden", 1, "Took the plan seriously")
+          ] },
+          { text: "\"Saying sorry is the bad part?\"", steps: [
+            { say: "rowan", text: "\"Saying sorry is the bad part?\"" },
+            { say: "branden", text: "\"It's the WORST part! You can't be properly beaten by somebody who says sorry! You can't even be *cross*!\"" },
+            { say: "branden", text: "\"…I'm cross anyway. I've practised.\"" }
           ] }
         ] },
         AFF("branden", 2, "Let him boast"),
         { flag: "chat_branden_1" },
-        NOTE("branden", "National champion, under tens, two years running. Files the trophy letters in a drawer."),
+        { flag: "branden_said_u16" },
+        NOTE("branden", "National champion, ten and under, two years running. Files the trophy letters in a drawer."),
+        NOTE("branden", "Is too old for the ten-and-under category now and moves up to the under-sixteens next year."),
         { time: 2 }
       ] },
       { text: "\"Is the lifebuoy the best you've got, or have there been better ones?\"", when: (s)=>!s.flags["chat_branden_2"], steps: [
@@ -675,23 +705,56 @@ scene("chat_branden", {
       ] },
       { text: "\"Have you met Georgie? The girl with the green plush dragon?\"", when: (s)=>!!s.flags["met_georgie"] && !s.flags["chat_branden_4"], steps: [
         { say: "rowan", text: "\"Have you met Georgie? The girl with the green plush dragon?\"" },
-        { say: "branden", text: "\"The *old* one?\" A snort. \"She's fourteen. She won the under-sixteens. Technically that's the *old people's* league.\"" },
-        { say: "rowan", text: "\"She seemed a bit nervous.\"" },
-        { say: "branden", text: "\"That's because she's seen the competition.\"" },
-        { text: "A beat, and then, a little less loudly:" },
-        { say: "branden", text: "\"…She asked if she could sit on the rope. Nobody asks that. I was going to say yes if she'd asked me. I was going to charge her a Smug Coin.\"" },
-        { say: "branden", text: "\"…It's *annoying*. She used to be the youngest. Now it's me. And everyone's still looking at her *first*.\"" },
+        { say: "branden", text: "\"*Met* her?\" He stops dead, all of him at once. \"She's my *nemesis*.\"" },
         { choice: [
-          { text: "\"You were going to say yes, though.\"", steps: [
-            { say: "rowan", text: "\"You were going to say yes, though.\"" },
-            { say: "branden", text: "\"For a *coin*!\" Outraged. \"…Half a coin. She looked like she'd only got half.\"" }
+          { text: "\"Does she know that?\"", steps: [
+            { say: "rowan", text: "\"Does she know that?\"" },
+            { say: "branden", text: "\"That's not the *point*, Rowan.\"" },
+            { text: "It is, very clearly, the point." }
           ] },
+          { text: "\"She's fourteen and you're ten. How is she your nemesis?\"", steps: [
+            { say: "rowan", text: "\"She's fourteen and you're ten. How is she your nemesis?\"" },
+            { say: "branden", text: "\"Nemesises don't have to be the same *age*! You can't just *say* things like that!\"" }
+          ] }
+        ] },
+        { say: "branden", text: "\"Every nationals I ask her for a game. In the corridor. At the hotel breakfast. Once in a lift, between floors.\"" },
+        { text: "He holds up nine fingers, considers them, and folds them all away again." },
+        { say: "branden", text: "\"Friendlies. Friendlies don't count.\"" },
+        { choice: [
+          { text: "\"And how many of the friendlies did she win?\"", steps: [
+            { say: "rowan", text: "\"And how many of the friendlies did she win?\"" },
+            { say: "branden", text: "\"Friendlies don't *COUNT*, Rowan.\"" },
+            { text: "A long pause, addressed to the rail." },
+            { say: "branden", text: "\"…Nine.\"" },
+            AFF("branden", 1, "Let him say it himself")
+          ] },
+          { text: "\"Why her? There's a whole boat of people to beat.\"", steps: [
+            { say: "rowan", text: "\"Why her? There's a whole boat of people to beat.\"" },
+            { say: "branden", text: "\"Because she's the *best* one. If you beat the best one, you don't have to beat anybody else. That's just maths.\"" },
+            AFF("branden", 1, "Asked why her")
+          ] }
+        ] },
+        { when: (s)=>!s.flags["branden_said_u16"], say: "branden", text: "\"And next year I'm too old for the ten-and-unders, so they put me in the under-sixteens. *Her* league. Then it counts. Every single time.\"" },
+        { when: (s)=>!!s.flags["branden_said_u16"], say: "branden", text: "\"And next year it counts. Every single time.\"" },
+        { text: "He says it like a threat, and also a little like somebody looking up a very long ladder." },
+        { say: "branden", text: "\"And she used to be the youngest everywhere, and now it's *me*, and everybody *still* looks at her first.\"" },
+        { choice: [
           { text: "\"They looked at you first when you had the lifebuoy.\"", steps: [
             { say: "rowan", text: "\"They looked at you first when you had the lifebuoy.\"" },
             { say: "branden", text: "\"…They did, didn't they.\" He thinks about this with his whole face. \"So I just need a lifebuoy *all the time*. That's fine. I can do that.\"" }
+          ] },
+          { text: "\"Maybe she'd rather they didn't.\"", steps: [
+            { say: "rowan", text: "\"Maybe she'd rather they didn't.\"" },
+            { say: "branden", text: "\"Then she's *wasting* it.\"" },
+            { text: "But he says it more quietly, and his eyes go up the deck to the coil of rope, as if to check that she is still there." },
+            AFF("branden", 1, "Made him think")
           ] }
         ] },
         { flag: "chat_branden_4" },
+        { flag: "branden_said_u16" },
+        { flag: "branden_nemesis" },
+        NOTE("branden", "Is too old for the ten-and-under category now and moves up to the under-sixteens next year."),
+        NOTE("branden", "Calls Georgie his nemesis. Has asked her for a game at every nationals, nine times, and never won."),
         NOTE("branden", "Is jealous that Georgie used to be the youngest."),
         REL("branden", "georgie"),
         { time: 2 }
@@ -725,7 +788,7 @@ scene("deck_branden", {
       { text: "\"What do you play, Branden?\"", steps: [
         { say: "rowan", text: "\"What do you play, Branden?\"" },
         { say: "branden", text: "\"BURN! Luna Pele! The Flame Dancer! She turns every burning thing into a card! Fireball! Fireball! Heat Wave! You're welcome!\"" },
-        { say: "branden", text: "\"National champion! Under tens! Technically *burning* is the best way to win a championship. Nobody else has a plan for the other side of the table.\"" },
+        { say: "branden", text: "\"National champion! Ten and under! Technically *burning* is the best way to win a championship. Nobody else has a plan for the other side of the table.\"" },
         { flag: "branden_said_champion" },
         AFF("branden", 1, "Asked about his deck")
       ] },
@@ -800,7 +863,7 @@ scene("post_branden", {
     ] },
     // Geschenk nach Rowans Sieg: ein Booster aus dem Ärmel (Turnierpreis der Unter-Zehn).
     { text: "Then he plunges one arm up the enormous sleeve of his jacket, nearly to the shoulder, and comes out with a booster pack. It is sealed, slightly warm, and has clearly been up there a while." },
-    { say: "branden", text: "\"Here. Under-tens prize. They give you a whole box when you win, and I always win, so I've got *loads*.\" He shoves it at you. \"The champion gives the other person something. That's a rule. It's *my* rule.\"" },
+    { say: "branden", text: "\"Here. Ten-and-under prize. They give you a whole box when you win, and I always win, so I've got *loads*.\" He shoves it at you. \"The champion gives the other person something. That's a rule. It's *my* rule.\"" },
     { choice: [
       { text: "\"Thanks, Branden. I'll open it on the island.\"", steps: [
         { say: "rowan", text: "\"Thanks, Branden. I'll open it on the island.\"" },
@@ -1238,7 +1301,7 @@ scene("isle_branden", {
     { text: "On the lawn before the Trial Domes the first-years with the white-and-gold collars are waiting to be called, and are doing it quietly, a careful distance apart. All but one." },
     { text: "A boy of perhaps ten, with flame-orange hair standing up in spikes and a jacket three sizes too big, is walking along the stone kerb of the path with his arms out, counting." },
     { when: (s)=>!s.flags["met_branden"], say: "branden", alias: "Flame-haired kid", text: "\"Forty-one, forty-two — YOU! You're the Wildcard! They read you out! Your jacket *fits*! Mine's *enormous*, do you want to swap? No. Technically I need it.\"" },
-    { when: (s)=>!s.flags["met_branden"], say: "branden", alias: "Flame-haired kid", text: "\"Branden Sunflower. National champion. Under tens. Two years running. I'm ten and three quarters and I'm the youngest one here, so everybody else is ancient. You're ancient.\"" },
+    { when: (s)=>!s.flags["met_branden"], say: "branden", alias: "Flame-haired kid", text: "\"Branden Sunflower. National champion. Ten and under. Two years running. I'm ten and three quarters and I'm the youngest one here, so everybody else is ancient. You're ancient.\"" },
     { when: (s)=>!s.flags["met_branden"], say: "rowan", text: "\"Rowan. Nineteen.\"" },
     { when: (s)=>!s.flags["met_branden"], say: "branden", alias: "Flame-haired kid", text: "\"*Nineteen.* You're holding up very well.\"" },
     { when: (s)=>!!s.flags["met_branden"] && !!s.flags["branden_prank_buddy"], say: "branden", text: "\"Forty-one, forty-two — TIMEKEEPER! You've got a *jacket*! Time me! No, don't, there's nothing to time, that's the whole *problem*.\"" },
@@ -1250,10 +1313,10 @@ scene("isle_branden", {
     { when: (s)=>!!s.flags["branden_marshmallow_pact"], say: "branden", text: "\"And LOOK.\" He points over the domes at the mountain. \"It's *right there*. You can see the top. Have you got the marshmallows? You said. No take-backs.\"" },
     { when: (s)=>!!s.flags["beat_branden"], say: "branden", text: "\"I'm ready, by the way. For tomorrow. I said tomorrow and I meant it. I've thought of two new things already.\"" },
     { text: "He picks a daisy out of the lawn, looks at it, and puts it in his top pocket, where it vanishes entirely." },
-    { say: "branden", text: "\"…There isn't an under-tens here. Did you know? I asked. There's just *everybody*. All in one go.\"" },
+    { say: "branden", text: "\"…There isn't a ten-and-under here. Did you know? I asked. There's just *everybody*. All in one go.\"" },
     { choice: [
-      { text: "\"Then you're not the under-tens champion today. You're just the one with the fire.\"", when: (s)=>!!s.flags["deck_known_branden"], steps: [
-        { say: "rowan", text: "\"Then you're not the under-tens champion today. You're just the one with the fire.\"" },
+      { text: "\"Then you're not the ten-and-under champion today. You're just the one with the fire.\"", when: (s)=>!!s.flags["deck_known_branden"], steps: [
+        { say: "rowan", text: "\"Then you're not the ten-and-under champion today. You're just the one with the fire.\"" },
         { say: "branden", text: "\"…Just the one with the fire.\" He tries it out, chin up. \"That's *better*. That's actually better. I'm having that. You can't have it back.\"" },
         AFF("branden", 2, "Gave him a better title")
       ] },
@@ -1272,7 +1335,7 @@ scene("isle_branden", {
     { when: (s)=>!!s.flags["placement_won"], say: "branden", text: "\"You won yours, I heard. Don't make a face about it. I'm going to win mine *louder*.\"" },
     { when: (s)=>!!s.flags["placement_lost"], say: "branden", text: "\"You lost yours, I heard. That's fine. You're old, you were probably tired. I'll win one for both of us.\"" },
     { say: "branden", text: "\"Forty-two steps along the kerb. I'm going to do it backwards now. Watch. No — don't watch, it's better if you just *happen* to see.\"" },
-    NOTE("branden", "Waiting for his placement duel by the Trial Domes. Has found out there is no under-tens league here, only everybody."),
+    NOTE("branden", "Waiting for his placement duel by the Trial Domes. Has found out there is no ten-and-under league here, only everybody."),
     { flag: "isle_branden_done" },
     { time: 5 },
     { end: true },

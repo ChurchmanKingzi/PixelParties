@@ -1054,7 +1054,7 @@ scene("deck_georgie", {
       ] },
       { text: "\"Would it be all right if I asked what you play? You can say no.\"", steps: [
         { say: "rowan", text: "\"Would it be all right if I asked what you play? You can say no.\"" },
-        { say: "georgie", text: "\"It's — Hatchery. Dragons and eggs. Rubin and Kit and Luna Pele, she's — it's fine. It's a good deck.\"" },
+        { say: "georgie", text: "\"It's — Hatchery. Dragons and eggs. Rubin and Asriel and Luna Pele, she's — it's fine. It's a good deck.\"" },
         { say: "georgie", text: "\"I said that too quietly, didn't I.\"" },
         AFF("georgie", 2, "Asked gently")
       ] },
@@ -1064,8 +1064,9 @@ scene("deck_georgie", {
       ] }
     ] },
     { text: "Rowan has gone very still. When he speaks it is to the middle distance, soft and fast." },
-    { say: "rowan", text: "\"…Icy, Flaming, Shimmering eggs. Free, 1 HP. Worthless unless they break on your own turn. Sacrifice them into Green Dragoneer. Every sacrifice-summon, Rubin fires a Destruction spell on top.\"" },
-    { say: "rowan", text: "\"Black-Thorn Dragon, and neither can be touched by spells. Luna turns burns into cards.\" A breath. \"Tight. Never wastes a trigger.\"" },
+    { say: "rowan", text: "\"…Icy, Flaming, Shimmering eggs. Free, 1 HP. Worthless unless they break on your own turn. Asriel sacrifices one the turn it lands. Occultism, a hundred to anything.\"" },
+    { say: "rowan", text: "\"Or they go into Green Dragoneer. Every sacrifice-summon, Rubin fires a Destruction spell on top. Black-Thorn Dragon, and neither can be touched by spells.\"" },
+    { say: "rowan", text: "\"Ten Summoning Magic, because nobody starts with it. Luna turns burns into cards.\" A breath. \"Tight. Never wastes a trigger.\"" },
     { say: "georgie", text: "\"You — you know the *order*.\"" },
     { text: "She has gone pink to the ears." },
     { say: "georgie", text: "\"Nobody knows the order.\"" },
@@ -1082,9 +1083,9 @@ scene("post_georgie", {
     { when: (s)=>s.duels["ferry_georgie"]!=="won", jump: "lost" },
     { text: "Georgie is looking at her last egg, which is still unbroken. She has gone very quiet." },
     { say: "georgie", text: "\"I couldn't break it. They only pay when they break on my turn, and you never let me have a turn where it mattered.\"" },
-    { say: "rowan", text: "\"I killed Rubin before he could sacrifice. If he'd survived one more turn the eggs would have broken in your favour.\"" },
-    { say: "georgie", text: "\"You noticed Rubin.\" A very small voice. \"Usually they notice the dragons.\"" },
-    { say: "rowan", text: "\"The dragons are just what he throws.\"" },
+    { say: "rowan", text: "\"I killed Asriel first, before he could sacrifice an egg the turn it came down. With him alive, every egg breaks on your turn.\"" },
+    { say: "georgie", text: "\"You noticed Asriel.\" A very small voice. \"Usually they notice the dragons.\"" },
+    { say: "rowan", text: "\"The dragons are what people see. He's why they come so early.\"" },
     { text: "A tiny, astonished smile." },
     { say: "georgie", text: "\"That's — yes. That's what my dad says.\"" },
     { text: "She picks the plush dragon up off the planks and holds it, and looks at the board a little longer, and then at you. You brace for it. It does not come: she is not upset. She is, if anything, relieved." },
@@ -1125,7 +1126,8 @@ scene("ferry_viktor", {
   steps: [
     { when: (s)=>!!s.flags["met_viktor"], jump: "again" },
     { text: "Right in the point of the bow, past the anchor winch, where the deck narrows to nothing and the spray comes over, a man is sitting on a coil of mooring line with his back against the winch housing. He has picked the one spot on the fore deck that nobody walks past by accident." },
-    { text: "He is lean and tanned, and older than the rest of the deck by a couple of years. A wide-brimmed grey-brown hat with a pale-blue feather in the band. A red jacket with a grey collar, worn like something borrowed. A coil of rope at his belt, and boots that are somehow already wet." },
+    { text: "He is lean and tanned, and older than the rest of the deck by a couple of years. A wide-brimmed grey-brown hat with a pale-blue feather in the band." },
+    { text: "A gold Game Design jacket with a grey collar, worn like something borrowed. A coil of rope at his belt, and boots that are somehow already wet." },
     { text: "He is holding a brass compass flat on his palm. He looks from it to the island and back, and writes a small number on a creased map with a stub of pencil. He does not look up." },
     { choice: [
       { text: "\"What does the compass say?\"", steps: [
@@ -1201,7 +1203,12 @@ scene("ferry_viktor", {
         { say: "rowan", text: "\"They're issuing it when we land. The letter says I'll be conspicuous until then.\"" },
         { say: "viktor", text: "\"You are. From the bridge you would be the one thing on this deck that is not a uniform. Useful, if somebody needs to find you. Bad, if you would prefer they didn't.\"" },
         { say: "rowan", text: "\"Which do you expect?\"" },
-        { say: "viktor", text: "\"I don't know you yet.\"" }
+        { say: "viktor", text: "\"I don't know you yet.\"" },
+        { say: "viktor", text: "\"The *Saltwren* crossing, sixty-one. A girl in a yellow oilskin, the only colour on a grey deck. Forty passengers remembered the coat.\"" },
+        { say: "viktor", text: "\"At the quay it came down the gangway on a man who said he'd found it on a bench. Nobody found her. Nobody could say what her face was like.\"" },
+        { think: "He tells it the way other people give the forecast. You find you are holding your rain jacket closed at the neck." },
+        { flag: "viktor_case_ferry" },
+        NOTE("viktor", "Collects real, unsolved murder cases and tells them flat, as warnings.")
       ] },
       { text: "\"Late. You don't look as if you came straight from school either.\"", steps: [
         { say: "rowan", text: "\"Late. You don't look as if you came straight from school either.\"" },
@@ -1282,7 +1289,7 @@ scene("chat_viktor", {
         { choice: [
           { text: "\"Where did you get the camel?\"", steps: [
             { say: "rowan", text: "\"Where did you get the camel?\"" },
-            { say: "viktor", text: "\"Aqaba. A man in the market was using it as a bookmark. I gave him a better bookmark.\"" },
+            { say: "viktor", text: "\"A port at the edge of a desert. A man in the market was using it as a bookmark. I gave him a better bookmark.\"" },
             { say: "rowan", text: "\"What was the book?\"" },
             { text: "The hat brim comes round. For a second he is plainly pleased to have been asked that and not the other thing." },
             { say: "viktor", text: "\"Tide tables. Three years out of date. He said he liked the pictures.\"" },
@@ -1333,6 +1340,12 @@ scene("chat_viktor", {
             { say: "viktor", text: "\"Then somebody should go first and see whether it holds.\"" },
             { say: "rowan", text: "\"You?\"" },
             { say: "viktor", text: "\"I didn't say that.\" He turns the compass over in his fingers. \"Probably me.\"" },
+            { say: "viktor", text: "\"The Kettlemoor Crater party. Six of them down a rope ladder, for a dare. Five came up the back path, in the dark.\"" },
+            { say: "viktor", text: "\"The ladder had been cut from the top, with the sixth still on it. All five swear they were at the bottom when it went.\"" },
+            { say: "rowan", text: "\"Then one of them is lying.\"" },
+            { say: "viktor", text: "\"Forty years, and nobody has found out which.\" He looks up at the smoke. \"So. Somebody goes first. And somebody stays at the top.\"" },
+            { flag: "viktor_case_crater" },
+            NOTE("viktor", "Collects real, unsolved murder cases and tells them flat, as warnings."),
             AFF("viktor", 1, "Worried about the same boy")
           ] }
         ] },
@@ -1474,7 +1487,13 @@ scene("isle_viktor", {
         AFF("viktor", 1, "Asked, then did it")
       ] }
     ] },
-    NOTE("viktor", "Spent the first afternoon pacing out the Commons cove and correcting the printed map. Looks at the volcano, not the sea."),
+    { say: "viktor", text: "\"Stay this side of that rock when the tide turns. Past it the sand goes soft.\"" },
+    { say: "viktor", text: "\"The Pennick Strand case. A man on a rock like that one, at low water. One line of footprints out to him in the wet sand. None back. They weren't his size.\"" },
+    { when: (s)=>!!s.flags["viktor_case_ferry"] || !!s.flags["viktor_case_crater"], think: "Another one. He tells them the way other people tell you to mind the step." },
+    { when: (s)=>!s.flags["viktor_case_ferry"] && !s.flags["viktor_case_crater"], think: "He tells it the way other people tell you to mind the step. You take a small step back from the wet sand anyway." },
+    { flag: "viktor_case_strand" },
+    NOTE("viktor", "Collects real, unsolved murder cases and tells them flat, as warnings."),
+    NOTE("viktor", "Spent the first day pacing out the Commons cove and correcting the printed map. Looks at the volcano, not the sea."),
     { flag: "isle_viktor_done" },
     { time: 5 },
     { end: true },

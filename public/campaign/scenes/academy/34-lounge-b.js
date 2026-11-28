@@ -1554,11 +1554,11 @@ scene("isle_magnus", {
     { when: (s)=>!!s.flags["magnus_knows_no_table"] && !s.flags["placement_done"], say: "magnus", text: "\"Your first real table is in one of those. I should like it on record that I was told before anyone.\"" },
     { when: (s)=>!!s.flags["beat_magnus"], say: "magnus", text: "\"The ferry did not count. This counts. I mention it for completeness.\"" },
     { label: "beat" },
-    { say: "magnus", text: "\"Have you stood under the board on the Quad? A hundred and forty-four names, on flaps. When a rank changes, it *clatters*. Online it only blinks.\"" },
-    { say: "magnus", text: "\"I stood under it for twenty minutes. I should like to be the reason it makes that noise.\"" },
+    { say: "magnus", text: "\"Have you stood under the board on the Quad? A hundred and six names, on flaps, upper years only. When a rank changes, it *clatters*. Online it only blinks.\"" },
+    { say: "magnus", text: "\"Day twelve they put the rest of us up. A hundred and forty-four. I stood under it for twenty minutes. I should like to be the reason it makes that noise.\"" },
     { choice: [
-      { text: "\"You will be. Probably before supper.\"", steps: [
-        { say: "rowan", text: "\"You will be. Probably before supper.\"" },
+      { text: "\"You will be. Probably the morning it opens.\"", steps: [
+        { say: "rowan", text: "\"You will be. Probably the morning it opens.\"" },
         { say: "magnus", text: "\"Probably is not a —\" He stops himself, which looks like an effort. \"Thank you. I'll note that you said it before the result.\"" },
         AFF("magnus", 1, "Said it beforehand")
       ] },
@@ -1648,7 +1648,7 @@ scene("isle_noor", {
         { say: "noor", text: "\"If she asks. I have a feeling that she is a person who asks.\"" }
       ] }
     ] },
-    { say: "noor", text: "\"Rare Hall, since you have not asked, has twelve house rules framed in the entrance. Two of them contradict each other. I have been on this island for three hours and I already have a letter to write.\"" },
+    { say: "noor", text: (s) => { const d = s.minutes - 640, t = d < 45 ? "under an hour" : d < 90 ? "an hour" : d < 150 ? "two hours" : d < 210 ? "three hours" : d < 270 ? "four hours" : "half the day"; return "\"Rare Hall, since you have not asked, has twelve house rules framed in the entrance. Two of them contradict each other. I have been on this island for " + t + " and I already have a letter to write.\""; } },
     { say: "noor", text: "\"My roommate unpacks by throwing. We get on absurdly well. I cannot account for it, and I have stopped trying.\"" },
     { flag: "isle_noor_done" },
     NOTE("noor", "Noticed that the Chancellor's \"no exceptions\" is contradicted by article seven, which has two."),
@@ -1768,7 +1768,8 @@ scene("isle_junho", {
     { when: (s)=>!!s.flags["junho_v5"], say: "junho", text: "\"Your queue line was still in it. It was the only sentence that survived from five to nine.\"" },
     { say: "junho", text: "\"I have found something else.\"" },
     { label: "beat" },
-    { say: "junho", text: "\"The board. A hundred and forty-four names, in rank order and no other. To find yourself on it you must already know how good you are.\"" },
+    { say: "junho", text: "\"The board. A hundred and six names, the upper years, in rank order and no other. On day twelve the first year goes up too, and it will be a hundred and forty-four.\"" },
+    { say: "junho", text: "\"To find yourself on it, you must already know how good you are.\"" },
     { say: "junho", text: "\"That is a strange thing to require of a new student. I am drafting an index by surname. It would hang underneath.\"" },
     { choice: [
       { text: "\"Maybe making you look is the point.\"", steps: [

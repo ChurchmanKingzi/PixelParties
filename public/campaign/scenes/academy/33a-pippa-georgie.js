@@ -293,6 +293,11 @@ scene("ferry_georgie", {
     { text: "Georgie is on her coil of rope with the deck box in both hands. A yard away, Pippa is photographing a bollard with great seriousness. When Georgie sees you she lifts one hand off the box, about an inch. It is a wave." },
     PHOTO("bollard", "A bollard, taken with great seriousness", { who: [] }),
     { say: "georgie", text: "\"Hi, Rowan.\"" },
+    // Brandens Rivalität: Georgie merkt sie kaum (siehe VORGEMERKT in 05-helpers.js). Einmal, wenn Rowan Branden kennt.
+    { when: (s)=>!!s.flags["met_branden"] && !s.flags["chat_georgie_4"] && !s.flags["georgie_said_after"], say: "georgie", text: "\"Branden asked me for a game again. The flame-haired one. Before the ship had even left.\"" },
+    { when: (s)=>!!s.flags["met_branden"] && !s.flags["chat_georgie_4"] && !s.flags["georgie_said_after"], say: "pippa", text: "\"Third time since the harbour.\" Without lowering the camera." },
+    { when: (s)=>!!s.flags["met_branden"] && !s.flags["chat_georgie_4"] && !s.flags["georgie_said_after"], say: "georgie", text: "\"I said after the crossing. He said that's what I said last year.\" A small, puzzled frown. \"It *is* what I said last year.\"" },
+    { when: (s)=>!!s.flags["met_branden"] && !s.flags["chat_georgie_4"] && !s.flags["georgie_said_after"], flag: "georgie_said_after" },
     { when: (s)=>!!s.flags["georgie_game_later"]&&!s.flags["flag_georgie_played"], say: "georgie", text: "\"You said later. It's fine if it isn't later yet.\"" },
     { when: (s)=>!!s.flags["flag_georgie_played"]&&!s.flags["georgie_again_played"], text: "The plush dragon is back on her backpack. She has turned it so that it faces the patch of deck where you played." },
     { when: (s)=>!!s.flags["flag_georgie_played"], flag: "georgie_again_played" },
@@ -514,28 +519,38 @@ scene("chat_georgie", {
       ] },
       { text: "\"Have you met Branden? Flame-orange hair, the lifebuoy?\"", when: (s)=>!!s.flags["met_branden"]&&!s.flags["chat_georgie_4"], steps: [
         { say: "rowan", text: "\"Have you met Branden? Flame-orange hair, the lifebuoy?\"" },
-        { say: "georgie", text: "\"…Yes.\" Barely audible. \"He said I'm technically retired.\"" },
-        { say: "georgie", text: "\"I used to be the youngest. Everywhere. I liked it. People were gentle about it. He's *louder*, and he's ten, and he is already better at being young than I ever was.\"" },
+        { say: "georgie", text: "\"…Yes.\" Barely audible. \"He's at every nationals. Since I was eleven.\"" },
+        { say: "georgie", text: "\"He asks me for a game every time. In the corridor, usually. Once in a lift.\" She thinks about it. \"He's very good. He plays as if the game might run away if he doesn't hurry.\"" },
         { choice: [
-          { text: "\"That's not a competition.\"", steps: [
-            { say: "rowan", text: "\"That's not a competition.\"" },
-            { say: "georgie", text: "\"It feels like one.\"" },
-            { text: "A very small, very brave pause." },
-            { say: "georgie", text: "\"Is it bad that I want to win?\"" },
-            { say: "rowan", text: "\"I don't think so.\"" }
+          { text: "\"Has he ever beaten you?\"", steps: [
+            { say: "rowan", text: "\"Has he ever beaten you?\"" },
+            { say: "georgie", text: "\"No.\"" },
+            { text: "No pause at all, and nothing proud in it either. Then she hears how it sounded, and looks worried." },
+            { say: "georgie", text: "\"I always say sorry afterwards. Is that why he keeps asking? I thought he liked the dragons.\"" },
+            { say: "rowan", text: "\"I'm not sure it's the dragons.\"" },
+            { say: "georgie", text: "\"Oh.\" She considers it, seriously, for a whole second. \"He does look at Ember a lot.\"" },
+            { flag: "georgie_thinks_dragons" },
+            AFF("georgie", 1, "Asked about the games")
           ] },
           { text: "\"What were you like at ten?\"", steps: [
             { say: "rowan", text: "\"What were you like at ten?\"" },
             { say: "georgie", text: "\"Quiet. I had a deck and a kitchen timer.\"" },
             { text: "Somewhere down the deck somebody whoops. She does not need to look to know who." },
-            { say: "georgie", text: "\"He has everything else.\" A very small, very brave pause. \"Is it bad that I want to win? Not at cards. At the other thing.\"" },
-            { say: "rowan", text: "\"It isn't bad. I don't think the other thing is a game, though.\"" },
-            { say: "georgie", text: "\"Everything's a game. Some of them just don't tell you the rules.\"" }
+            { say: "georgie", text: "\"I used to be the youngest. Everywhere. People were gentle about it.\" A very small pause. \"He's better at being young than I was. Louder.\"" },
+            { say: "rowan", text: "\"Loud isn't the only way to do it.\"" },
+            { say: "georgie", text: "\"…No.\" She turns the deck box over, corner to corner. \"Everything's a game. Some of them just don't tell you the rules.\"" },
+            AFF("georgie", 1, "Said the kind thing"),
+            NOTE("georgie", "Used to be the youngest everywhere, and misses it a little.")
           ] }
         ] },
+        { say: "georgie", text: "\"Next year he has to play in my category. He told me. Three times.\"" },
+        { text: "A small, pleased frown, as if at a puzzle she quite likes." },
+        { say: "georgie", text: "\"I think he's looking forward to it. I am, a bit. It'll be nice to know somebody in the draw.\"" },
+        { when: (s)=>!!s.flags["branden_nemesis"], think: "Down the deck there is a ten-year-old who has been practising being her nemesis for years. She has no idea." },
+        { when: (s)=>!s.flags["branden_nemesis"], think: "I'm not sure 'nice' is the word he'd use." },
         { flag: "chat_georgie_4" },
         REL("branden", "georgie"),
-        NOTE("georgie", "Used to be the youngest everywhere. Branden has taken that from her, and she minds."),
+        NOTE("georgie", "Knows Branden from every nationals. He always asks her for a game and has never won; she has not noticed that he minds."),
         { time: 3 }
       ] },
       { text: "\"Do you know Inya? Green hair, bunny clip, down in the lounge.\"", when: (s)=>!!s.flags["met_inya"]&&!s.flags["chat_georgie_5"], steps: [

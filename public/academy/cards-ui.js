@@ -175,8 +175,11 @@
   }
   function openBooster(after) {
     if (!((S.items || {})[BOOSTER] > 0) || !POOL || !POOL.length) return;
-    const pack = R ? R.rollPack(POOL) : POOL.slice(0, 9).map(n => ({ name: n, rarity: 'common' }));
+    // Kampagnen-Booster: Verteilung wie im Shop (rarities.js rollPack), aber exklusiv dürfen auch Commons darin sein —
+    // was sonst eine Uncommon wäre, ist mit 50 % Wahrscheinlichkeit eine Common.
+    const pack = (R ? R.rollPack(POOL) : POOL.slice(0, 9).map(n => ({ name: n, rarity: 'common' }))).map(c => (c.rarity === 'uncommon' && Math.random() < 0.5 ? { name: c.name, rarity: 'common' } : c));
     mutate(s => { s.items[BOOSTER]--; if (!s.items[BOOSTER]) delete s.items[BOOSTER]; for (const c of pack) { const o = (s.owned[c.name] = s.owned[c.name] || {}); o[c.rarity] = (o[c.rarity] || 0) + 1; s.collection[c.name] = (s.collection[c.name] || 0) + 1; } });
+    if (window.ppAcademyBooster) { window.ppAcademyBooster(pack, after); return; }   // im Spiel: Öffnung wie im Shop (game-bridge.js)
     sfx('reveal', .5);
     const o = $('overlay'); o.hidden = false;
     o.innerHTML = '<div><h2>Booster Pack</h2><div class="note">Click a card to turn it over.</div><div class="ppc-grid ppc-pack" id="ppcP"></div><div class="ppc-detail" id="ppcDet" hidden></div><p><button id="ppcAll">Turn them all</button> <button id="ovok">Back to the collection</button></p></div>';

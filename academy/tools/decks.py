@@ -1,5 +1,6 @@
 # Schreibt die Gegnerdecks der Academy als Deckdateien des Spiels: python3 tools/decks.py <bibel.json> <spiel-repo>
-# Quelle: decks.DECKS der Bibel (heroes, main, potions). Freddie und Branden haben dort keine volle Liste; ihre Decks
+# Quelle: decks.DECKS der Bibel (heroes, main, potions). Vorrang haben fertige Decklisten des Autors unter data/decks/<id>.txt
+# (Chuck, Victoria, Eloise, Maisie, Helical). Figuren in OHNE_DECK spielen nicht (Tomi handelt nur). Freddie und Branden haben dort keine volle Liste; ihre Decks
 # entstehen vorläufig aus Struktur-Decks des Spiels mit ihren Helden (siehe EXTRA). Jede Karte wird gegen data/cards.json geprüft.
 import json, os, sys, re
 bibel, repo = sys.argv[1], sys.argv[2]
@@ -25,10 +26,16 @@ EXTRA['freddie'] = {'name': 'Aquatic', 'heroes': ['Silent Water Mizune', 'Kit, t
 out = os.path.join(repo, 'public', 'campaign', 'decks')
 for f in os.listdir(out):
     if f.startswith('academy_') and f.endswith('.txt'): os.remove(os.path.join(out, f))
+OHNE_DECK = {'tomi'}
+HELD_TAUSCH = {'inya': {'Cute Annoyance Mini': 'Alice, the Transfer Student'}}   # Inya: Alice statt Mini (eigenes Theme)
 n = 0; skipped = []
+extra_dir = os.path.join(os.path.dirname(bibel) or '.', 'data', 'decks')
+eigene = {f[:-4]: os.path.join(extra_dir, f) for f in os.listdir(extra_dir) if f.endswith('.txt')} if os.path.isdir(extra_dir) else {}
+for k, f in eigene.items():
+    open(os.path.join(out, 'academy_' + k + '.txt'), 'w', encoding='utf-8').write(open(f, encoding='utf-8').read()); n += 1
 for k, v in list(D.items()) + list(EXTRA.items()):
-    if k.startswith('guest') or k.startswith('generic'): continue
-    heroes = [h for h in v['heroes'] if h]
+    if k.startswith('guest') or k.startswith('generic') or k in OHNE_DECK or k in eigene: continue
+    heroes = [HELD_TAUSCH.get(k, {}).get(h, h) for h in v['heroes'] if h]
     main = sum(a for a, _ in v['main'])
     miss = [c for c in heroes + [c for _, c in v['main']] + [c for _, c in v.get('potions', [])] if c not in NAMES]
     if len(heroes) != 3 or main != 60 or miss: skipped.append((k, len(heroes), main, miss)); continue

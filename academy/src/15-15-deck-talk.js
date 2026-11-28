@@ -189,7 +189,7 @@ scene("deck_georgie", {
     { say: "rowan", text: "\"Would it be all right if I asked what you play? You can say no.\"" },
     {
       say: "georgie",
-      text: "\"It's — Hatchery. Dragons and eggs. Rubin and Kit and Luna Pele, she's — it's fine. It's a good deck.\""
+      text: "\"It's — Hatchery. Dragons and eggs. Rubin and Asriel and Luna Pele, she's — it's fine. It's a good deck.\""
     },
     { say: "georgie", text: "\"Sorry. I said it too quietly.\"" },
     {
@@ -454,7 +454,7 @@ scene("deck_inya", {
     { text: "Rowan's eyes have unfocused. His voice runs on under his breath." },
     {
       say: "rowan",
-      text: "\"…Bubbles soaks the hits. Cute Bunny, Cheering Rabbit, Town Guard, wide and cheap. Haressassins shoot from the turn after they land. Bunny Bombs ticking in the back, and she picks when it goes. Deepsea Idol and Thicket for cover.\" A pause. \"Fast. Thin. Bubbles falls, everything falls.\""
+      text: "\"…Bubbles soaks the hits. Cute Bunny, Cheering Rabbit, Town Guard, wide and cheap. Haressassins strike every turn, from the turn after they land. Bunny Bombs ticking in the back, and she picks when it goes. Deepsea Idol and Thicket for cover.\" A pause. \"Fast. Thin. Bubbles falls, everything falls.\""
     },
     { say: "inya", text: "\"…\"" },
     { text: "She looks at him for a long moment." },
@@ -986,7 +986,7 @@ scene("deck_marit", {
     {
       choice: [
         {
-          text: "\"Hair like two flames, two orange bows in it, a scarf the colour of coals, and you stepped onto a bollard like it was a stage. Let me guess: Phoenix.\"",
+          text: "\"Hair like two flames, little enamel flames pinned all through it, and you stepped onto a bollard like it was a stage. Let me guess: Phoenix.\"",
           goto: "opt_4",
           hint: "From her look"
         },
@@ -998,7 +998,7 @@ scene("deck_marit", {
     { label: "opt_4" },
     {
       say: "rowan",
-      text: "\"Hair like two flames, two orange bows in it, a scarf the colour of coals, and you stepped onto a bollard like it was a stage. Let me guess: Phoenix.\""
+      text: "\"Hair like two flames, little enamel flames pinned all through it, and you stepped onto a bollard like it was a stage. Let me guess: Phoenix.\""
     },
     {
       say: "marit",
@@ -1279,10 +1279,10 @@ scene("post_georgie", {
     },
     {
       say: "rowan",
-      text: "\"I killed Rubin before he could sacrifice. If he'd survived one more turn the eggs would have broken in your favour.\""
+      text: "\"I killed Asriel first, before he could sacrifice an egg the turn it came down. With him alive, every egg breaks on your turn.\""
     },
-    { say: "georgie", text: "\"You noticed Rubin.\" A very small voice. \"Usually they notice the dragons.\"" },
-    { say: "rowan", text: "\"The dragons are just what he throws.\"" },
+    { say: "georgie", text: "\"You noticed Asriel.\" A very small voice. \"Usually they notice the dragons.\"" },
+    { say: "rowan", text: "\"The dragons are what people see. He's why they come so early.\"" },
     { text: "A tiny, astonished smile." },
     { say: "georgie", text: "\"That's — yes. That's what Pippa says.\"" },
     { jump: "end_3" },
@@ -1489,7 +1489,7 @@ scene("post_marit", {
       shake: true
     },
     {
-      text: "She takes a bow so deep her scarf trails on the planks. The small crowd cheers. And then she drops, mid-flourish, into her ordinary voice, the quick, wry one."
+      text: "She takes a bow so deep the flames in her hair nearly sweep the planks. The small crowd cheers. And then she drops, mid-flourish, into her ordinary voice, the quick, wry one."
     },
     { say: "marit", text: "\"That was lovely. Thank you for letting me. Your Storm was very hard to play around.\"" },
     {

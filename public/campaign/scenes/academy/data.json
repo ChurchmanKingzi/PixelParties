@@ -514,7 +514,7 @@
     "name": "Hatchery",
     "heroes": [
      "Rubin, the Dragoneer Champion",
-     "Kit, the Shark Researcher",
+     "Asriel, the Sapling Sacrificer",
      "Luna Pele, the Flame Dancer"
     ],
     "key": [
@@ -529,6 +529,10 @@
      [
       "Flaming Dragonegg",
       "Same egg; breaking on her turn it sets any target on fire for good."
+     ],
+     [
+      "Asriel, the Sapling Sacrificer",
+      "May sacrifice a creature with Occultism the very turn it is summoned: an egg comes down, is sacrificed for a 100-damage shot and breaks on her own turn at once."
      ]
     ]
    },
@@ -3105,9 +3109,9 @@
     },
     {
      "w": "viktor",
-     "label": "friends",
-     "pub": false,
-     "from": 30
+     "label": "fellow sleuths",
+     "pub": true,
+     "from": 1
     },
     {
      "w": "marrow",
@@ -3700,9 +3704,9 @@
     },
     {
      "w": "leona",
-     "label": "friends",
-     "pub": false,
-     "from": 30
+     "label": "fellow sleuths",
+     "pub": true,
+     "from": 1
     },
     {
      "w": "eloise",

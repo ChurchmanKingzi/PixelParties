@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path'), { files, blocks } = require('.
 const src = path.join(__dirname, '..', 'src'), dst = process.argv[2]; if (!dst) throw new Error('Ziel fehlt');
 fs.mkdirSync(dst, { recursive: true }); for (const f of fs.readdirSync(dst)) if (/\.(js|json)$/.test(f)) fs.unlinkSync(path.join(dst, f));
 // Entwürfe, die der Autor noch nicht freigegeben hat, gehen nicht ins Repo (nach Freigabe aus der Liste nehmen)
-const DRAFT = new Set(['41-freya-evenings.js', '42-truth-or-dare.js', '43-sammy-fiona.js', '44-teobalt-freddie.js']);
+const DRAFT = new Set([]);   // 41–44 sind eingehängt (Testfassung ab Tag 2), keine Entwürfe mehr
 const fl = files(src).filter(f => !DRAFT.has(f)), parsed = fl.map(f => ({ f, b: blocks(fs.readFileSync(path.join(src, f), 'utf8')) }));
 const last = {}; parsed.forEach((p, i) => p.b.forEach(b => { if (b.id) last[b.id] = i; }));
 const NAMES = { '00-world.js': '00-world.js', '05-helpers.js': '05-helpers.js', '10-10-ferry-deck.js': '10-ferry-deck.js', '11-11-ferry-lounge.js': '11-ferry-lounge.js', '12-12-ferry-stern-bridge.js': '12-ferry-stern-bridge.js', '13-13-ferry-docks.js': '13-ferry-docks.js', '14-14-day1-commons.js': '14-day1-commons.js', '15-15-deck-talk.js': '15-deck-talk.js', '16-16-chat-hubs.js': '16-chat-hubs.js', '17-17-chat-rows.js': '17-chat-rows.js', '18-18-new-arrivals.js': '18-new-arrivals.js', '19-19-ferry-arrival.js': '19-ferry-arrival.js' };

@@ -289,7 +289,11 @@
       if (n === 'sign' || n === 'signpost') {
         let best = null, bd = 12 * 12;
         for (const p of A.places) { const d = (p.x - o[1] / T) ** 2 + (p.y - o[2] / T) ** 2; if (d < bd) { bd = d; best = p; } }
-        return best ? { kind: 'sign', title: best.name, text: best.text || '' } : { kind: 'sign', title: A.name, text: '' };
+        // Ein Schild zeigt, was darauf GESCHRIEBEN steht: die Aufschrift (place.sign, siehe island.js SIGNS), sonst der Name des
+        // nächsten Ortes in Großbuchstaben. Die Beschreibung des Ortes (place.text) gehört nicht aufs Schild.
+        const pl = best || { name: A.name };
+        const written = pl.sign || String(pl.name || '').replace(/\s+—\s+/g, ' · ').toUpperCase();
+        return { kind: 'sign', title: de ? 'Das Schild' : 'The sign', text: (de ? 'Darauf steht: ' : 'It reads: ') + '\u201c' + written + '\u201d' };
       }
       for (const [re, text] of LOOKS) if (re.test(n)) return text ? { kind: 'object', title: '', text, name: n } : null;
       return null;
@@ -347,6 +351,10 @@
 
     // ── moving between maps ──
     let cam = { x: 0, y: 0 }, fade = 0, pending = null;
+    // Kamerafahrt (Gebietsbeschreibung beim ersten Betreten): Punkte in Pixeln, die Kamera gleitet in ganzen Pixeln von Punkt zu
+    // Punkt und kehrt zum Spieler zurück; solange steht der Spieler still. camPan = { pts, i, t, ms, done }
+    let camPan = null;
+    const camFor = (x, y) => { const mw = A.w * T, mh = A.h * T; return { x: mw <= VW ? Math.round((mw - VW) / 2) : Math.max(0, Math.min(mw - VW, Math.round(x) - (VW >> 1))), y: mh <= VH ? Math.round((mh - VH) / 2) : Math.max(0, Math.min(mh - VH, Math.round(y) - 12 - (VH >> 1))) }; };
     const EDGE = 7;
     function leave(dir) {
       const to = A.exits[dir]; if (!to || pending) return false;
@@ -360,6 +368,15 @@
         fade += dt * 4;
         if (fade >= 1 && pending.to) { enter(pending.to); P.x = pending.x; P.y = pending.y; pending.to = null; }
         if (fade >= 2) { pending = null; fade = 0; }
+      }
+      if (camPan) {
+        camPan.t += dt * 1000;
+        const pts = camPan.pts, k = Math.min(1, camPan.t / camPan.ms), a = pts[camPan.i], b = pts[Math.min(pts.length - 1, camPan.i + 1)];
+        const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;   // sanft an- und auslaufen, gerundet auf ganze Pixel
+        const c = camFor(a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e); cam.x = c.x; cam.y = c.y;
+        if (k >= 1) { camPan.i++; camPan.t = 0; if (camPan.i >= pts.length - 1) { const d = camPan.done; camPan = null; if (d) d(); } }
+        keys.clear(); pointer = null; P.moving = false;
+        return;
       }
       let dx = 0, dy = 0;
       const frozen = paused || !elSay.hidden || (opt.canAct && !opt.canAct());
@@ -615,6 +632,16 @@
       // registers (or replaces) a map made at runtime: same fields as a map in world.json; terr/block/deco may be typed arrays
       addMap(id, m) { D.maps[id] = m; delete ready[id]; for (const p of m.places || []) if (!placeOf[p.id]) placeOf[p.id] = [id, p]; if (A && A.id === id) A = area(id); },
       pause(v) { paused = !!v; if (paused) { keys.clear(); pointer = null; } },
+      // Kamerafahrt über Kachelpunkte [[tx, ty], …], msPer je Strecke; endet wieder beim Spieler. Liefert ein Promise.
+      pan(tiles, msPer) {
+        return new Promise(res => {
+          if (!A || !tiles || !tiles.length) return res();
+          const pts = [[P.x, P.y]].concat(tiles.map(t => [t[0] * T + 8, t[1] * T + 12])).concat([[P.x, P.y]]);
+          camPan = { pts, i: 0, t: 0, ms: Math.max(300, msPer || 1600), done: res };
+        });
+      },
+      get panning() { return !!camPan; },
+      hideSay() { elSay.hidden = true; },
       where() { return { map: A.id, x: Math.round(P.x), y: Math.round(P.y), place: here ? here.id : null, inside: A.inside }; },
       hasPlace: pid => !!placeOf[pid], placeOf: pid => placeOf[pid] ? placeOf[pid][0] : null,
       destroy() { alive = false; ro.disconnect(); removeEventListener('keydown', onKeyDown); removeEventListener('keyup', onKeyUp); removeEventListener('blur', onBlur); root.remove(); },

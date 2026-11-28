@@ -1421,16 +1421,26 @@ function CampaignDeckEditor({ state, onSave, onClose, extra }) {
                 </button>
               )}
             </div>
-            <div className="cmp-card-list" ref={collRef} onMouseLeave={() => setHover(null)}>
-              {owned.map(([name, count]) => (
-                /* NICHT `disabled`: ein deaktivierter Knopf feuert in
+            {/* Eigener, einfarbiger Grund: die Zeilen sind halbtransparent, und der Hintergrund des Fensters ist oben heller als unten —
+                ohne ihn wirkten die oberen Zeilen heller, und dieser Streifen scrollte nicht mit. */}
+            <div className="cmp-card-list" ref={collRef} onMouseLeave={() => setHover(null)} style={{ background: '#12101f' }}>
+              {/* Verfügbare Karten stehen oben; was komplett im Deck steckt, folgt
+                  unter einer eigenen Zwischenzeile, grau und ohne Typfarbe —
+                  so findet man das Verfügbare sofort (Sortierung bleibt in
+                  beiden Gruppen erhalten). */}
+              {[...owned.filter(([n]) => free(n) > 0), ...owned.filter(([n]) => free(n) <= 0)].map(([name, count], i, all) => (
+                <React.Fragment key={name}>
+                {free(name) <= 0 && (i === 0 || free(all[i - 1][0]) > 0) && (
+                  <div className="cmp-empty" style={{ textAlign: 'center', letterSpacing: 1 }}>ALL COPIES IN YOUR DECK</div>
+                )}
+                {/* NICHT `disabled`: ein deaktivierter Knopf feuert in
                    Chromium keine Mausereignisse, und genau dann bliebe
                    der Tooltip für "0/x"-Zeilen aus. Der Klick wird
-                   stattdessen in addCard abgefangen. */
-                <button key={name} className={'cmp-card-row' + (free(name) <= 0 ? ' is-out' : '')}
+                   stattdessen in addCard abgefangen. */}
+                <button className={'cmp-card-row' + (free(name) <= 0 ? ' is-out' : '')}
                   onMouseEnter={() => setHover(name)}
                   onClick={(e) => addCard(name, e)}>
-                  <span className="cmp-card-name" title={name} style={{ color: cmpTypeColor(name) }}>{name}</span>
+                  <span className="cmp-card-name" title={name} style={{ color: free(name) > 0 ? cmpTypeColor(name) : 'var(--text2)' }}>{name}</span>
                   {/* Wonach gerade sortiert wird, steht auch an der Zeile —
                       sonst wirkt die Reihenfolge willkürlich. */}
                   {sortBy !== 'name' && (
@@ -1438,8 +1448,9 @@ function CampaignDeckEditor({ state, onSave, onClose, extra }) {
                       {sortValue(name) == null ? '–' : sortValue(name)}
                     </span>
                   )}
-                  <span className="cmp-card-count">{free(name)}/{count}</span>
+                  <span className="cmp-card-count" style={free(name) > 0 ? { color: '#fad54a', fontWeight: 700 } : null}>{free(name)}/{count}</span>
                 </button>
+                </React.Fragment>
               ))}
               {owned.length === 0 && (
                 <div className="cmp-empty">
@@ -1453,7 +1464,9 @@ function CampaignDeckEditor({ state, onSave, onClose, extra }) {
             <div className="cmp-col-head">
               DECK <span className={'cmp-count' + (mainOk ? '' : ' is-bad')}>{mainCount}/60</span>
             </div>
-            <div className="cmp-card-list" ref={deckRef} onMouseLeave={() => setHover(null)}>
+            {/* Eigener, einfarbiger Grund: die Zeilen sind halbtransparent, und der Hintergrund des Fensters ist oben heller als unten —
+                ohne ihn wirkten die oberen Zeilen heller, und dieser Streifen scrollte nicht mit. */}
+            <div className="cmp-card-list" ref={deckRef} onMouseLeave={() => setHover(null)} style={{ background: '#12101f' }}>
               {grouped.map(([name, n]) => (
                 <button key={name} className="cmp-card-row"
                   onMouseEnter={() => setHover(name)}

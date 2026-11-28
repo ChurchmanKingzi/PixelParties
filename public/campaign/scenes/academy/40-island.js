@@ -4,9 +4,12 @@
 // io.popup({ type: 'aff' | 'met' | 'deck', … }) ist optional (ohne es entfallen nur die Einblendungen).
 // Der Runner muss Texte als Funktion erlauben (text: (s) => …, ausgewertet mit dem Spielstand) und beim card-Schritt die Seltenheit (rarity) beachten; s.deck = Rowans aktuelles Deck, s.owned = Sammlung je Seltenheit.
 const STORY = helpers.story, DATA = helpers.data;
-// Die Insel an Tag 1: Orte (Bungalow-Nummern, Küche in Nr. 1, Waschküche in Nr. 8) und wer wo steht.
+// Die Insel an Tag 1 (und die Commons-Orte, die ab Tag 2 gebraucht werden): Orte (Bungalow-Nummern, Küche in Nr. 1, Waschküche in Nr. 8) und wer wo steht.
 const L = STORY.world.locations;
 Object.assign(L.commons_kitchen, { name: "Bungalow 1 — Mama's Kitchen" });
+// Strand hinter der Reihe und Bonfire Pit (ab Tag 2 Schauplätze der Nebenstränge): Musik und kurze Wege innerhalb der Commons
+if (L.commons_shore) Object.assign(L.commons_shore, { music: "beach", travel: 3, travelFrom: { commons_beach: 2, commons_room: 2, commons_kitchen: 3, bonfire_pit: 2 } });
+if (L.bonfire_pit) Object.assign(L.bonfire_pit, { music: "beach", travel: 4, travelFrom: { commons_beach: 3, commons_room: 3, commons_kitchen: 4, commons_shore: 2, commons_laundry: 3 } });
 L.commons_laundry = {
   name: "Bungalow 8 — The Laundry", background: "@map", music: "dorm", travel: 1, travelFrom: { commons_beach: 1, commons_room: 1, commons_kitchen: 2 },
   onArrive: [ { scene: "laundry_first", once: true } ],

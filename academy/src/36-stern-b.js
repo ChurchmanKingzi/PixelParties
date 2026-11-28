@@ -407,7 +407,8 @@ scene("ferry_marit", {
   steps: [
     { when: (s)=>!!s.flags["met_marit"], jump: "again" },
     { text: "A girl is standing on a mooring bollard, reciting to the gulls." },
-    { text: "Her flame-orange hair flares up into two tall tufts, one on each side of her head, each tied with an orange bow; a scarf the colour of embers is wound twice round her throat, and the blue collar of her black jacket is turned up as far as it will go." },
+    { text: "Her flame-orange hair flares up into two tall tufts, one on each side of her head, each tied with an orange bow and pinned through with little enamel flames that catch the light when she moves." },
+    { text: "Her black jacket is buttoned to the throat, its blue collar turned up as far as it will go." },
     { text: "\"…and in that hour, when the sea went grey as a forgotten promise —\" She is holding an invisible sword aloft. The gulls are paying attention in the way gulls do, which is to say, as a business matter." },
     { text: "She sees you. The recital stops. The sword, you notice, stays up." },
     { say: "marit", alias: "Girl on a bollard", text: "\"A **HUMAN!** An *AUDIENCE!* The gods are *generous* this morning!\"" },
@@ -422,7 +423,7 @@ scene("ferry_marit", {
       { text: "\"A bit. Promises aren't grey.\"", steps: [
         { say: "rowan", text: "\"A bit. Promises aren't grey.\"" },
         { say: "marit", alias: "Girl on a bollard", text: "\"A **CRITIC!** On the *open sea!*\"" },
-        { text: "She clutches the scarf. Then, quick and perfectly ordinary, out of the side of her mouth:" },
+        { text: "She clutches her heart. Then, quick and perfectly ordinary, out of the side of her mouth:" },
         { say: "marit", alias: "Girl on a bollard", text: "\"No, you're right. It was 'grey as dishwater' first, and that was worse. I'll fix it.\"" },
         AFF("marit", 2, "Gave an honest note")
       ] },
@@ -573,7 +574,7 @@ scene("ferry_marit", {
       ],
       onLose: [
         { say: "marit", text: "\"The **PHOENIX**, ladies and gentlemen! **ALWAYS** the Phoenix!\"" },
-        { text: "She takes a bow so deep that her scarf trails on the planks. The small crowd cheers." },
+        { text: "She takes a bow so deep that the flames in her hair nearly sweep the planks. The small crowd cheers." },
         AFF("marit", 3, "Played with her")
       ] },
     { scene: "post_marit" },
@@ -707,8 +708,8 @@ scene("deck_marit", {
   steps: [
     { when: (s)=>!!s.flags["deck_known_marit"], end: true },
     { choice: [
-      { text: "\"Hair like two flames, two orange bows in it, a scarf the colour of coals, and you stepped onto a bollard like it was a stage. Let me guess: Phoenix.\"", hint: "From her look", steps: [
-        { say: "rowan", text: "\"Hair like two flames, two orange bows in it, a scarf the colour of coals, and you stepped onto a bollard like it was a stage. Let me guess: Phoenix.\"" },
+      { text: "\"Hair like two flames, little enamel flames pinned all through it, and you stepped onto a bollard like it was a stage. Let me guess: Phoenix.\"", hint: "From her look", steps: [
+        { say: "rowan", text: "\"Hair like two flames, little enamel flames pinned all through it, and you stepped onto a bollard like it was a stage. Let me guess: Phoenix.\"" },
         { say: "marit", text: "\"**OH!** *Oh!* He is **GOOD!** The stranger has **SEEN** me!\"" },
         { say: "marit", text: "\"**PHOENIX ENCORE!** The *rise!* The *fall!* The **RISE AGAIN!**\"" },
         AFF("marit", 3, "Read her from her look")
@@ -755,9 +756,9 @@ scene("post_marit", {
     { text: "She looks, for a second, entirely sincere." },
     { say: "marit", text: "\"You do.\"" },
     // Nach Rowans Sieg: Marit lässt für den Sieger sammeln.
-    { text: "Then, as if she has remembered that there is a house, she is up on the bollard again. She unwinds the ember scarf from her throat, holds it out like a collection bag, and goes along the line of watchers with it." },
-    { say: "marit", text: "\"The **HAT** goes **ROUND!** There *is* no hat! The *SCARF* goes round! Pay the victor, you savages, he has been *magnificent!*\"" },
-    { text: "The dozen laugh, and pay. She comes back and tips the scarf out on the bollard beside you: fourteen Smug Coins and one button, which she pockets." },
+    { text: "Then, as if she has remembered that there is a house, she is up on the bollard again. She shrugs off her black jacket, holds it out by the collar like a collection bag, and goes along the line of watchers with it." },
+    { say: "marit", text: "\"The **HAT** goes **ROUND!** There *is* no hat! The *JACKET* goes round! Pay the victor, you savages, he has been *magnificent!*\"" },
+    { text: "The dozen laugh, and pay. She comes back and tips the jacket out on the bollard beside you: fourteen Smug Coins and one button, which she pockets." },
     { choice: [
       { text: "\"Thank you. I've never been paid by an audience before.\"", steps: [
         { say: "rowan", text: "\"Thank you. I've never been paid by an audience before.\"" },
@@ -1477,7 +1478,7 @@ scene("isle_freddie", {
         { say: "freddie", text: "\"I should hope so, he's just bitten me.\" She opens her hands a crack. A shell, and then legs. \"Hermit crab. Bad-tempered. Lovely.\"" }
       ] }
     ] },
-    { say: "freddie", text: "\"He lives under bungalow four. I've been on this island three hours and I've already got a friend with an address.\"" },
+    { say: "freddie", text: (s) => { const d = s.minutes - 640, t = d < 45 ? "under an hour" : d < 90 ? "an hour" : d < 150 ? "two hours" : d < 210 ? "three hours" : d < 270 ? "four hours" : "half the day"; return "\"He lives under bungalow four. I've been on this island " + t + " and I've already got a friend with an address.\""; } },
     { text: "She has the rubber notebook out of nowhere and is drawing with the crab balanced on the back of her other hand. He comes out, in six lines, wearing his shell at an angle." },
     { say: "freddie", text: "\"They've given me a whole suite up in the tower. One bed, a bath like a rowing boat, and a pool on the terrace. With *corners*. As if the sea needed corners.\"" },
     { say: "freddie", text: "\"So I come down here, where it hasn't got any. And nobody up there has drawn on anything of mine yet. It's eerie.\"" },
@@ -1527,7 +1528,7 @@ scene("isle_marit", {
     MET("marit", "Marit Solberg"),
     NOTE("marit", "Treats everything as a stage. Narrates, loudly."),
     { label: "common" },
-    { say: "marit", text: "\"Listen to this courtyard. Stone on three sides. It *answers*.\" She claps once, and the hall claps back. \"I have been moving in for two hours and I have carried one bag. The acoustics keep interrupting.\"" },
+    { say: "marit", text: (s) => { const d = s.minutes - 680, t = d < 45 ? "half an hour" : d < 90 ? "an hour" : d < 150 ? "two hours" : d < 210 ? "three hours" : "the *entire* afternoon"; return "\"Listen to this courtyard. Stone on three sides. It *answers*.\" She claps once, and the hall claps back. \"I have been moving in for " + t + " and I have carried one bag. The acoustics keep interrupting.\""; } },
     { choice: [
       { text: "\"Is that your trunk you're standing on?\"", steps: [
         { say: "rowan", text: "\"Is that your trunk you're standing on?\"" },
@@ -1602,7 +1603,7 @@ scene("isle_rafa", {
       ] },
       { text: "\"Does she know you're not one of hers?\"", steps: [
         { say: "rowan", text: "\"Does she know you're not one of hers?\"" },
-        { say: "rafa", text: "\"She has not asked. I have not said.\" Low, with half an eye on the flowered back. \"I walked in and said I can chop. She pointed the spoon at the onions. That was two hours ago. It's the best interview I ever had.\"" }
+        { say: "rafa", text: (s) => { const d = s.minutes - 690, t = d < 45 ? "That was half an hour ago." : d < 90 ? "That was an hour ago." : d < 150 ? "That was two hours ago." : d < 210 ? "That was three hours ago." : "That was straight after the Quad."; return "\"She has not asked. I have not said.\" Low, with half an eye on the flowered back. \"I walked in and said I can chop. She pointed the spoon at the onions. " + t + " It's the best interview I ever had.\""; } }
       ] },
       { text: "\"Give me a knife. I'll take half the hill.\"", steps: [
         { say: "rowan", text: "\"Give me a knife. I'll take half the hill.\"" },
@@ -1654,7 +1655,7 @@ scene("arrival_stern", {
     { when: (s)=>!(!!s.flags["met_marit"]), jump: "next_2" },
     {
       say: "marit",
-      text: "\"**FRIENDS!** *ROMANS!* **COUNTRYMEN!** Lend me your ears — and your jackets, I'm not wearing mine, I have a *scarf* —\"",
+      text: "\"**FRIENDS!** *ROMANS!* **COUNTRYMEN!** Lend me your ears — and your jackets, collars UP, like *cloaks* —\"",
       shake: true
     },
     {

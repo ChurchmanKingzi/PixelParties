@@ -35,6 +35,34 @@
 //     plant Zufälle; er ist in ihrer Nähe noch genauer als sonst). Optionale Szenen und Entscheidungen, in denen Rowan die
 //     beiden zusammenbringen kann (oder es lässt). Daten: teobalt → freddie „crush“ (ersetzt den früheren stillen Schwarm für
 //     Noor, der gestrichen ist). Entwurf im Playtest (44-teobalt-freddie.js), noch nicht im Repo.
+//   LEONA — vernarrt in klassische Kriminalromane: Agatha Christie, S. S. van Dine, Dorothy L. Sayers (echte Autorennamen
+//     ausdrücklich erlaubt; Buchtitel nur ohne reale Orte; van Dines Detektiv nie beim Namen nennen, er heißt wie der Platzhalter).
+//     Wenn es passt, sagt sie Knox' zehn Regeln für einen fairen Kriminalroman auf (Ronald Knox, „Decalogue“), ganz oder einzeln,
+//     kurz und sinngemäß; die fünfte lässt sie aus („a prejudice, not a rule“). Einziges Thema, bei dem sie von sich aus erzählt.
+//     Tag 1: ferry_leona (Rettungsboote, leona_said_novels), leona_books_ferry (Hub-Thema 4 der Fähre, leona_said_knox),
+//     chat_row_b4 (Geheimgang-Regel), welcome_supper. Bibel: CAST.leona (Trait leona_13, voice, lines, likes).
+//   VIKTOR — True-Crime-Fan: erwähnt gern rätselhafte, in der Spielwelt „echte“ Mordfälle, flach wie ein Wetterbericht, um zu
+//     unterstreichen, dass ein Ort oder ein Vorhaben gefährlich ist; höchstens ein Fall je Szene. Fälle immer ERFUNDEN (Name,
+//     Ort, Jahr; keine echten Verbrechen, keine realen Orte) und nie in der Nähe seines Geheimnisses (keine Höhlen, keine
+//     verschwundenen Väter). Bisher: Saltwren-Überfahrt (ferry_viktor, viktor_case_ferry), Kettlemoor Crater (chat_viktor,
+//     viktor_case_crater), Pennick Strand (isle_viktor, viktor_case_strand), Thornrigg Edge (welcome_supper). Bibel: Trait viktor_12.
+//   LEONA & VIKTOR — merken beim ersten Abendessen in zwei Sätzen, dass sich ihre Interessen decken (welcome_supper: er sitzt
+//     zu spät neben ihr an der Tür; sie kennt den Roman zu seinem Fall und die Knox-Regel, gegen die er verstößt; Flag
+//     supper_leona_viktor, REL leona–viktor). Bonds ab Tag 1 „fellow sleuths“ (tauschen Fälle und Regeln, reden sonst wenig);
+//     die tiefere, unausgesprochene Freundschaft (beide sind wegen eines Elternteils hier) bleibt ab etwa Tag 30 („later“).
+//     Hook h_case_table: nach dem Abendessen am Ende der Küchentafel, Rowan kann sich dazusetzen.
+//   CHUCK — kann als Gegner duelliert werden, aber NICHT an Tag 1 (weder auf der Fähre noch in der Reihe). Erste geeignete
+//     Stelle: The Founder's Story Hour in seiner Werkstatt (Tag 15, danach fast jeden Montag 15:00–16:45, „games against the
+//     Founder“), später auch auf Einladung (chuck_e2). Nur zum Spaß oder um einen albernen Einsatz, nie um etwas Echtes.
+//     Deck „Cute Biseria“ (decks.DECKS.chuck; Gist, Typen, Profil und Situationen dort beschreiben noch den alten Alpha-Stapel).
+//   BRANDEN & GEORGIE — einseitige Rivalität (späterer Nebenstrang, noch nicht ausgeschrieben): Branden (zehn, Spectral) war zweimal
+//     nationaler Meister „ten and under“; ab nächstem Jahr muss er in der U16 spielen, der Kategorie, die Georgie (vierzehn) komplett
+//     dominiert. Er fordert sie bei jedem Turnier heraus (bisher neun „friendlies“, „friendlies don't count“), und sie besiegt ihn IMMER.
+//     Er nennt sie seine Nemesis. Georgie ist schüchtern und merkt die Rivalität kaum: Sie glaubt, er mag ihre Drachen, freut sich, ihn
+//     nächstes Jahr in ihrer Kategorie zu haben, und sagt nach jedem Sieg „sorry“, was ihn rasend macht. Tag 1: chat_branden (Themen 1
+//     und 4), chat_georgie (Thema 4), Anspielungen in ferry_branden/ferry_georgie (Wiedersehen) und beim Appell auf dem Quad. Flaggen:
+//     branden_said_u16, branden_nemesis, branden_asked_georgie, georgie_said_after. Bibel: CAST.branden, Bonds beider, plot.HOOKS
+//     h_branden_rival. Branden gewinnt nie gegen sie, solange der Autor es nicht anders entscheidet.
 //   FIONA trägt als einzige Figur den Namen eines Heroes: „Fiona, the Princess of Blackport“ und die aufgestiegene, besessene
 //     „Fiona, the Empty Vessel of a Forgotten Sorceress“. Das ist ein Thema: auf der Fähre (Hub,
 //     Flag fiona_blackport), in Truth or Dare, und es berührt ihre Angst, nur noch die Rolle zu sein (das leere Gefäß).
@@ -47,6 +75,9 @@
 //     Aufstieg ist immer ein Tausch innerhalb des Fachs. Ein roter Kragen, der nach dem ersten Term unten in der Ladder hängt,
 //     gilt als Versager (Rana letztes Jahr); Elitäre (Gideon, Ashton, Jessica) und Ehrgeizige (Inya) urteilen, die meisten nicht.
 //     Details: curriculum.STANDING in der Bibel.
+//     TAG 1: Die Tafel auf dem Quad zeigt nur die oberen Jahrgänge (106 Namen, unten leere Reihen). Die 38 First-Years bekommen beim
+//     Placement nur einen VORLÄUFIGEN Rang auf einer Karte („PROVISIONAL — RANK n OF 144“) und kommen erst zum Saisonstart (Tag 12,
+//     07:45) auf die Tafel; dann sind es 144 Namen.
 //   ANNI: extrem dünn, isst fast nichts (Grund vorerst offen; nicht Eitelkeit, keine Diät). Höfliche Ausreden („I ate earlier“).
 //     Nie als Witz, nie als attraktiv, keine Zahlen; niemand „heilt“ es mit einer Rede. Wer es bemerkt und bleibt, ohne den Teller
 //     zu kommentieren, gewinnt ihr Vertrauen. Ernste Krise → Krankenstation/Erwachsene, nicht Rowans Privatheldentum.

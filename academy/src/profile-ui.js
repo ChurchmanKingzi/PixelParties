@@ -5,7 +5,8 @@
   'use strict';
   // ── Die Spielerfigur ──
   // Liegt assets/sprites/rowan.png vor (und für die Zeit nach der Jackenausgabe gern rowan_jacket.png), wird dieser Sprite genommen.
-  // Bis dahin ein gezeichneter Platzhalter (16 × 26, Umriss automatisch), Regenjacke bzw. nach der Ausgabe die rote Jacke.
+  // Bis dahin ein gezeichneter Platzhalter (16 × 26, Umriss automatisch): erst ohne Jacke (graues T-Shirt, kurze Ärmel; bei Sonne
+  // trägt niemand eine Regenjacke, und Freddie nennt ihn „Jacketless“), nach der Ausgabe die rote Jacke mit grauem Kragen.
   const SKIN = ['#e2b48a', '#c08a5e'], HAIR = ['#6b4226', '#4a2c18'];
   const SW = 16, SH = 26;   // Größe der Figur (W ist die Welt der Geschichte)
   const jacketIssued = () => !!(S && (S.flags.jacket_issued || (S.scenesDone && S.scenesDone.quad_jacket)));
@@ -18,11 +19,21 @@
     const jk = jacketRed ? ['#b8342c', '#86201c'] : ['#4a7ca8', '#335a7c'], col = jacketRed ? '#a8acb8' : '#335a7c';
     // Beine und Schuhe
     rect(5, 21, 6, 23, '#3a3a4c'); rect(9, 21, 10, 23, '#3a3a4c'); rect(4, 24, 6, 24, '#22202a'); rect(9, 24, 11, 24, '#22202a');
-    // Jacke, Hemd, Kragen, Hände
-    rect(3, 13, 12, 21, jk[0]); rect(11, 14, 12, 21, jk[1]); rect(3, 21, 12, 21, jk[1]);
-    rect(7, 13, 8, 17, '#f0f0f0'); set(6, 13, col); set(9, 13, col); set(5, 13, col); set(10, 13, col); set(6, 14, col); set(9, 14, col);
-    rect(7, 18, 8, 20, jk[1]);
-    rect(2, 15, 2, 19, jk[0]); rect(13, 15, 13, 19, jk[1]); set(2, 20, sk[0]); set(13, 20, sk[1]);
+    if (jacketRed) {
+      // Jacke, Hemd, Kragen, Hände
+      rect(3, 13, 12, 21, jk[0]); rect(11, 14, 12, 21, jk[1]); rect(3, 21, 12, 21, jk[1]);
+      rect(7, 13, 8, 17, '#f0f0f0'); set(6, 13, col); set(9, 13, col); set(5, 13, col); set(10, 13, col); set(6, 14, col); set(9, 14, col);
+      rect(7, 18, 8, 20, jk[1]);
+      rect(2, 15, 2, 19, jk[0]); rect(13, 15, 13, 19, jk[1]); set(2, 20, sk[0]); set(13, 20, sk[1]);
+    } else {
+      // Graues T-Shirt mit kurzen Ärmeln, nackte Unterarme, Hose bis zur Hüfte
+      const tee = ['#808898', '#59606e'];
+      rect(3, 13, 12, 19, tee[0]); rect(11, 14, 12, 19, tee[1]); rect(3, 19, 12, 19, tee[1]);
+      rect(6, 13, 9, 13, tee[1]);                                   // Halsausschnitt
+      rect(2, 14, 2, 15, tee[0]); rect(13, 14, 13, 15, tee[1]);     // Ärmel
+      rect(2, 16, 2, 19, sk[0]); rect(13, 16, 13, 19, sk[1]); set(2, 20, sk[0]); set(13, 20, sk[1]);
+      rect(3, 20, 12, 21, '#3e3e51');
+    }
     // Kopf, Hals, Augen
     rect(4, 4, 11, 11, sk[0]); rect(10, 5, 11, 11, sk[1]); rect(7, 12, 8, 12, sk[1]);
     set(6, 8, '#1c1824'); set(9, 8, '#1c1824'); set(6, 9, '#1c1824'); set(9, 9, '#1c1824'); set(7, 11, sk[1]); set(8, 11, sk[1]);
@@ -105,7 +116,7 @@
     const friends = rep.ids.filter(id => affection(id) > 50), warm = rep.ids.slice().sort((a, b) => affection(b) - affection(a)).slice(0, 3);
     let h = '<div><h2>' + esc(PN() + ' ' + LN()) + '</h2><div class="pf-top"><div id="pfAv"></div><div class="pf-facts">';
     h += '<div class="pf-sub">The Wildcard</div>';
-    h += '<div>Commons · Bungalow 7 · ' + (red ? 'Competitive Play (red jacket, grey collar)' : 'Rain jacket (yours will be issued on arrival)') + '</div>';
+    h += '<div>Commons · Bungalow 7 · ' + (red ? 'Competitive Play (red jacket, grey collar)' : 'No jacket yet (yours will be issued on arrival)') + '</div>';
     h += '<div>Online: <b>Best_Tarleinn</b>, top ten on the ladder for your age bracket, winner of the Wildcard Qualifier</div>';
     h += '<div>Academy ladder: ' + (lad ? '<b>#' + lad + '</b> of 144' : 'unranked until your placement duel') + '</div>';
     h += '<div>Purse: <span class="ppc-coin">' + S.coins + ' SC</span>' + (packs ? ' · ' + packs + ' unopened Booster Pack' + (packs > 1 ? 's' : '') : '') + '</div>';
