@@ -137,6 +137,9 @@
     const B = bytes(F.block).slice(), TR = bytes(F.terr).slice(), plank = D.terrains.indexOf('plank');
     const open = [[13, 22], [13, 24], [13, 25], [13, 26], [13, 27]]; for (let x = 12; x <= 19; x++) open.push([x, 23]);
     for (const [x, y] of open) { B[y * F.w + x] = 0; TR[y * F.w + x] = plank; }   // unter dem Deckshaus steht „deep“ (nicht begehbar)
+    // Zeile 11 liegt hinter der Dachreling (Bildzeile RAIL): früher verdeckte das stehende Deckshaus den Gang, seit das Dach flach
+    // gebacken ist, liefe man über das Dach. Spalten 11–21 (die Dachbreite) sperren; die Seitengänge (9–10, 22–23) bleiben offen.
+    for (let x = 11; x <= 21; x++) B[11 * F.w + x] = 1;
     F.block = B; F.terr = TR;
     F.doors = (F.doors || []).concat([[13, 22, 'ferry__1', 0, -1]]);
     F.places = (F.places || []).filter(p => p.id !== 'ferry_bridge');

@@ -8,27 +8,41 @@
 :root{--bg:#08060c;--panel:#1a1a2e;--panel2:#291f3d;--edge:#223962;--text:#f1e5fa;--dim:#9ba3ca;--gold:#fbc86a;--cyan:#7fdfff;--red:#fe7476;--green:#5bbd7e;--title:"Pixelify Sans","Courier New",monospace;--body:"VT323","Courier New",monospace;color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--text);font-family:var(--body);font-size:21px;line-height:1.25;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
+html,body{height:100%;overflow:hidden}
+body{margin:0;background:#000000;color:var(--text);font-family:var(--body);font-size:21px;line-height:1.25;display:grid;place-items:center;user-select:none;-webkit-user-select:none}
+input,textarea,#overlay pre{user-select:text;-webkit-user-select:text}
 button{font:inherit;color:var(--text);background:var(--panel2);border:2px solid var(--edge);padding:4px 12px;cursor:pointer;box-shadow:0 3px 0 #000000;text-align:left}
 button:hover:not(:disabled),button:focus-visible{border-color:var(--gold);outline:none}
 button:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #000000}
 button:disabled{opacity:.4;cursor:not-allowed}
-#app{max-width:1000px;margin:0 auto;display:flex;flex-direction:column;gap:10px;padding-block:10px 24px;min-height:100%}
-#top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:2px solid var(--edge);padding-bottom:8px}
-#clock{font-family:var(--title);color:var(--gold);font-size:17px;flex:1 1 200px;min-width:0}
-#where{font-family:var(--title);color:var(--cyan);font-size:15px}
+/* Bildschirm: ein fester 16:9-Rahmen, der das Fenster füllt (Rand nur dort, wo das Fenster ein anderes Seitenverhältnis hat).
+   Kopfleiste oben, darunter die Bühne; im Gespräch liegt die Textbox unten über der Bühne, auf der Karte ist sie weg. */
+#app{--topH:46px;--boxH:32%;position:relative;width:min(100vw,calc(100vh * 16 / 9));height:min(100vh,calc(100vw * 9 / 16));background:var(--bg);overflow:hidden}
+#top{position:absolute;left:0;right:0;top:0;height:var(--topH);z-index:30;display:flex;flex-wrap:nowrap;gap:6px;align-items:center;padding:0 10px;background:var(--panel);box-shadow:0 2px 0 0 var(--gold),0 4px 0 0 #000000;overflow:hidden}
+#top .grp{display:flex;gap:4px;align-items:center;padding-left:8px;margin-left:2px;box-shadow:-2px 0 0 0 var(--edge)}
+#top .spacer{flex:1 1 0;min-width:0}
+#top .sm{background:var(--panel2);border:2px solid var(--edge);box-shadow:0 2px 0 #000000;color:var(--text);white-space:nowrap}
+#top .sm:hover,#top .sm:focus-visible{border-color:var(--gold);color:var(--gold)}
+#top #bReset{color:var(--red)}
+#top #bDebug{display:none}
+#app.dev #top #bDebug{display:block}
+#clock{font-family:var(--title);color:var(--gold);font-size:17px;flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:2px 8px;background:#08060c;box-shadow:0 0 0 2px var(--edge)}
+#where{font-family:var(--title);color:var(--cyan);font-size:15px;flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #top .sm{font-family:var(--title);font-size:13px;padding:2px 8px}
-#stage{position:relative;width:100%;aspect-ratio:16/9;max-height:64vh;background:#000000;border:2px solid var(--edge);overflow:hidden}
+#stage{position:absolute;left:0;right:0;top:calc(var(--topH) + 4px);bottom:0;background:#000000;overflow:hidden}
 #conv{position:absolute;inset:0;background:#08060c center/cover no-repeat;image-rendering:pixelated}
 #conv::after{content:"";position:absolute;inset:0;background:linear-gradient(#0000 55%,#0008);pointer-events:none}
-#cactors{position:absolute;inset:0;z-index:2}
+#cactors{position:absolute;left:0;right:0;top:0;bottom:calc(var(--boxH) + 2%);z-index:2}
 .ca{position:absolute;bottom:0;transform:translateX(-50%);aspect-ratio:256/320;transition:left .35s steps(6),filter .2s steps(3)}
 .ca.px{aspect-ratio:auto;bottom:3%}
 .ca canvas{width:100%;height:100%;image-rendering:pixelated;display:block}
 .ca.dim{filter:brightness(.55) saturate(.8)}
-.ca.talk canvas{animation:talk .5s steps(1) infinite}
-@keyframes talk{50%{transform:translateY(calc(var(--bob,4px) * -1))}}
+/* Sprechende Figur: Squash-and-Stretch in ganzen Sprite-Pixeln (eine Zeile höher / eine Zeile flacher und eine Spalte breiter),
+   am Boden verankert, im Bildtakt per steps(1). --sy/--qy/--qx setzt renderConv je Sprite aus seiner Größe. */
+.ca.talk canvas{transform-origin:50% 100%;animation:talk .64s steps(1) infinite}
+.ca:not(.px).talk canvas{animation:talkbig .64s steps(1) infinite}
+@keyframes talk{0%{transform:none}25%{transform:scale(1,var(--sy,1.03))}50%{transform:none}75%{transform:scale(var(--qx,1.04),var(--qy,.97))}}
+@keyframes talkbig{0%{transform:none}25%{transform:scale(1,1.02)}50%{transform:none}75%{transform:scale(1.02,.98)}}
 .ca.ghost{background:linear-gradient(#9ba3ca,#9ba3ca) 50% 8%/34% 20% no-repeat,linear-gradient(#9ba3ca,#9ba3ca) 50% 92%/62% 66% no-repeat;opacity:.6}
 #mapRoot{position:absolute;inset:0}
 #bglabel{position:absolute;top:6px;left:8px;font-family:var(--title);font-size:12px;background:#08060dcc;color:var(--dim);padding:0 6px;z-index:5}
@@ -42,7 +56,8 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .toast .up{color:var(--green)}.toast .dn{color:var(--red)}
 #fade{position:absolute;inset:0;background:#000000;opacity:0;pointer-events:none;transition:opacity .28s steps(5);z-index:40}
 #fade.on{opacity:1}
-#box{position:relative;background:var(--panel);border:2px solid var(--edge);border-top:3px solid var(--gold);padding:14px 16px 44px;height:252px;display:flex;flex-direction:column;gap:8px;cursor:pointer}
+#box{position:absolute;left:2%;right:2%;bottom:2.5%;height:var(--boxH);z-index:25;background:var(--panel);box-shadow:0 0 0 2px var(--edge),0 0 0 4px #000000,inset 0 3px 0 0 var(--gold);padding:14px 16px 44px;display:flex;flex-direction:column;gap:8px;cursor:pointer}
+#app.mapview #box{display:none}
 /* feste Höhe: viele Antwortoptionen scrollen in der Box, statt sie wachsen zu lassen */
 #box #txt{flex:0 0 auto}
 /* bei der Auswahl steht nur die Liste in der Box (der Prompt war die Box davor; mit Back lässt er sich wieder ansehen) */
@@ -150,7 +165,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 
 </style>
 <div id="app">
-  <div id="top"><div id="clock"></div><div id="where"></div><button class="sm" id="bPeople">People</button><button class="sm" id="bDeck">Cards</button><button class="sm" id="bMap" title="Map of Caldera Key (M)">Map</button><button class="sm" id="bTime" title="Skip an hour">+1 h</button><button class="sm" id="bLog">Log</button><button class="sm" id="bDebug">Flags</button><button class="sm" id="bSnd">♪ On</button><button class="sm" id="bReset">Restart</button></div>
+  <div id="top"><div id="clock"></div><div id="where"></div><div class="spacer"></div><div class="grp"><button class="sm" id="bPeople">People</button><button class="sm" id="bDeck">Cards</button><button class="sm" id="bMap" title="Map of Caldera Key (M)">Map</button></div><div class="grp"><button class="sm" id="bTime" title="Skip an hour">+1 h</button><button class="sm" id="bLog">Log</button><button class="sm" id="bDebug">Flags</button></div><div class="grp" id="grpSys"><button class="sm" id="bSnd">♪ On</button><button class="sm" id="bReset">Restart</button></div></div>
   <div id="stage">
     <div id="conv"></div><div id="cactors"></div>
     <div id="mapRoot" hidden></div>
@@ -2624,7 +2639,7 @@ scene("ferry_docks", {
     { when: (s)=>!(!!s.flags["met_marit"]), jump: "next_13" },
     { enter: "marit" },
     { say: "marit", text: "\"**FAREWELL, SHIP!**\"", shake: true },
-    { text: "She is already at the head of the gangway, scarf flapping, hand pressed to her brow." },
+    { text: "She is already at the head of the gangway, the enamel flames in her hair flashing, hand pressed to her brow." },
     { say: "marit", text: "\"*Thou hast carried us well!* **Thou art free to go!**\"", shake: true },
     { name: "Captain Stroud", text: "It is a FERRY, Miss Solberg." },
     { say: "marit", text: "\"**IT IS A VESSEL OF DESTINY!**\"", shake: true },
@@ -2700,7 +2715,7 @@ scene("ferry_docks", {
     },
     { enter: "cati" },
     { text: "At the mooring bollard an old man with a face like driftwood is checking the lines with the minute, unhurried care of someone who has done it every day for forty years." },
-    { text: "A girl with a mail sack, bright-eyed, hair in a braid, is catching the bow rope as it sails across from the deck above." },
+    { text: "A girl with a mail sack, bright-eyed, hair in two thick braids, is catching the bow rope as it sails across from the deck above." },
     { say: "cati", alias: "???", text: "\"Got it! Got it, Captain! You've got the aim of a retired postman!\"" },
     { name: "Captain Stroud", text: "\"I AM a retired postman!\"" },
     {
@@ -2728,11 +2743,21 @@ scene("ferry_docks", {
     { label: "next_23" },
     { label: "end_22" },
     {
+      when: (s)=>!s.flags["met_gideon"],
       text: "Halfway down the pier a pale boy in white gloves holds out a thick fold of mainland notes to a deckhand who has offered to take a case. The deckhand looks at the money the way a person looks at a leaf."
+    },
+    {
+      when: (s)=>!!s.flags["met_gideon"],
+      text: "Halfway down the pier Gideon, white gloves and all, holds out a thick fold of mainland notes to a deckhand who has offered to take a case. The deckhand looks at the money the way a person looks at a leaf."
     },
     { name: "Deckhand", text: "\"Smug Coins only, sir. Mainland paper's no good past the arch.\"" },
     {
+      when: (s)=>!s.flags["met_gideon"],
       text: "The pale boy looks at the notes. For a moment the most self-possessed person on the ship has nothing at all to say."
+    },
+    {
+      when: (s)=>!!s.flags["met_gideon"],
+      text: "Gideon looks at the notes. For a moment the most self-possessed person on the ship has nothing at all to say."
     },
     { when: (s)=>!(!!s.flags["has_snapper"]), jump: "next_25" },
     {
@@ -2756,7 +2781,8 @@ scene("dock_consequences", {
     { jump: "end_1" },
     { label: "next_2" },
     { when: (s)=>!(!!s.flags["ferry_inya_won"]), jump: "next_3" },
-    { text: "Down the jetty a pale boy in white gloves is walking behind a small girl with mint-green hair and a single rucksack, which he is carrying." },
+    { when: (s)=>!s.flags["met_gideon"], text: "Down the jetty a pale boy in white gloves is walking behind a small girl with mint-green hair and a single rucksack, which he is carrying." },
+    { when: (s)=>!!s.flags["met_gideon"], text: "Down the jetty Gideon is walking behind a small girl with mint-green hair and a single rucksack, which he is carrying." },
     { text: "She is eating a cinnamon roll. He has the look of a man who has lost a bet and intends never to mention it. Tomi, passing, pays somebody out of a pocket binder." },
     { jump: "end_1" },
     { label: "next_3" },
@@ -2773,7 +2799,8 @@ scene("dock_consequences", {
     { label: "next_5" },
     { when: (s)=>!(!!s.flags["ferry_table_denied"]), jump: "next_6" },
     { text: "Down the jetty a small girl with mint-green hair is walking alone, deck box clamped to her chest, looking at nobody." },
-    { text: "A little way ahead, a pale boy in white gloves strides up the planks with his hands entirely free and four matched cases being rolled behind him on a cart by an upper-year. Nobody carries anything. It is, somehow, worse." },
+    { when: (s)=>!s.flags["met_gideon"], text: "A little way ahead, a pale boy in white gloves strides up the planks with his hands entirely free and four matched cases being rolled behind him on a cart by an upper-year. Nobody carries anything. It is, somehow, worse." },
+    { when: (s)=>!!s.flags["met_gideon"], text: "A little way ahead, Gideon strides up the planks with his hands entirely free and four matched cases being rolled behind him on a cart by an upper-year. Nobody carries anything. It is, somehow, worse." },
     { when: (s)=>!(!!s.flags["lounge_seen"]), jump: "next_8" },
     { text: "She sees you watching. Her chin comes up. She does not say anything, and neither do you." },
     { label: "next_8" },
@@ -2781,7 +2808,8 @@ scene("dock_consequences", {
     { jump: "end_1" },
     { label: "next_6" },
     { text: "Down the jetty a small girl with mint-green hair is staggering under two matched cases, with two more waiting behind her on the planks." },
-    { text: "She lets nobody take one. A pale boy in white gloves walks ahead of her with his hands entirely free. Tomi, paying out his book, does not look at her." },
+    { when: (s)=>!s.flags["met_gideon"], text: "She lets nobody take one. A pale boy in white gloves walks ahead of her with his hands entirely free. Tomi, paying out his book, does not look at her." },
+    { when: (s)=>!!s.flags["met_gideon"], text: "She lets nobody take one. Gideon walks ahead of her with his hands entirely free. Tomi, paying out his book, does not look at her." },
     { when: (s)=>!(!!s.flags["lounge_seen"]), jump: "next_11" },
     { text: "She sees you watching. Her chin comes up. She does not say anything, and neither do you." },
     { think: "I could have said something. I know I could." },
@@ -2909,12 +2937,12 @@ scene("quad_address", {
     { label: "end_1" },
     { text: "The Quad opens before you like a held breath." },
     {
-      text: "A wide green lawn with palms leaning over it, framed on one side by white arcades under red-tiled roofs. At the far end a clock tower with a blue roof stands guard, and at its foot a tall split-flap display clatters as a rank changes: the ladder board, 144 names long."
+      text: "A wide green lawn with palms leaning over it, framed on one side by white arcades under red-tiled roofs. At the far end a clock tower with a blue roof stands guard, and at its foot a tall split-flap display clatters as a rank changes: the ladder board. Its rows run a long way down, and the bottom third of them is blank."
     },
     {
       text: "To the right, where a sandy path bends round the grass, a fountain: a bronze figure flinging a spray of bronze cards from which the water jumps. Above the roofs the volcano trails its thread of smoke. Students lie on blankets with playmats, argue over rulings, trade out of binders."
     },
-    { think: "There I am. Somewhere on the bottom of that board, in about an hour." },
+    { think: "The blank rows. That will be us, once they have worked out where to put us." },
     {
       text: "The thirty-eight new faces collect on the lawn at the foot of the clock tower, in uneasy clumps, each according to its collar, the way oil gathers on water."
     },
@@ -2922,7 +2950,7 @@ scene("quad_address", {
       text: "In front of the tower, a tall woman in a navy suit stands completely still. Grey-streaked braids coiled high, reading glasses on a silver chain. She waits for silence, and gets it in about four seconds."
     },
     { say: "vicar", text: "\"Good morning.\"" },
-    { text: "A hundred new heartbeats, all in tempo." },
+    { text: "Thirty-eight new heartbeats, all in tempo." },
     {
       say: "vicar",
       text: "\"I am Dr Marguerite Vicar. I am Chancellor of Pixel Academy, and I have been for a very long time.\""
@@ -2956,15 +2984,13 @@ scene("quad_address", {
       say: "octavia",
       text: "\"Santa, Georgie. Montclair, Jessica. Brandt, Anneliese. Beaumont-Lyle, Ashton. Pryce, Gideon. Prospero, Magnus. Camara, Winifred. Sunflower, Branden.\""
     },
-    { when: (s)=>!(!!s.flags["met_branden"]), jump: "next_4" },
     {
-      text: "From somewhere near knee height a high voice shouts \"HERE!\" and then, a moment later, \"AND ALSO I'M HERE!\" Several people in the crowd, you notice, look for the lifebuoy."
+      text: "From somewhere near knee height a hand shoots up, lost to the wrist in a sleeve three sizes too big, and a high voice shouts: \"HERE! Down here! Lower! Everybody always looks too high!\""
     },
-    { jump: "end_3" },
-    { label: "next_4" },
-    {
-      text: "From somewhere near knee height a high voice shouts \"HERE!\" and then, a moment later, \"AND ALSO I'M HERE!\""
-    },
+    { when: (s)=>!!s.flags["met_branden"], text: "Several people in the crowd, you notice, look round for the lifebuoy." },
+    { text: "Then, not nearly quietly enough: \"Hang on. Rank order? So she's FIRST *again*?\"" },
+    { when: (s)=>!!s.flags["met_georgie"], text: "Halfway across the grass Georgie, the first name read, keeps walking. If she heard, it does not show. Her lips are moving; she is counting her steps." },
+    { when: (s)=>!s.flags["met_georgie"], text: "Halfway across the grass a very small girl with a green plush dragon on her backpack, the first name read, keeps walking. If she heard, it does not show. Her lips are moving, as if she were counting her steps." },
     { label: "end_3" },
     { when: (s)=>!!s.flags["met_freddie"], text: "Somewhere behind you a wet voice sings out, \"That's me! The crab portfolio!\" and Freddie goes up the hill backwards, still dripping, waving at the sea as if it were seeing her off." },
     { when: (s)=>!(!!s.flags["met_gideon"]), jump: "next_7" },
@@ -2987,7 +3013,7 @@ scene("quad_address", {
       text: "It is a long list. You start counting, and stop, and start again, because it is easier than thinking about what it means that your name has not been read."
     },
     {
-      text: "The Spectral cluster is gone. The Rare cluster is gone. The lawn has a hole in it where thirty-eight people used to be, and the remainder are all clutching their bags a little tighter."
+      text: "The Spectral cluster is gone. The Rare cluster is gone. The lawn has a hole in it where twenty people used to be, and the remainder are all clutching their bags a little tighter."
     },
     { say: "octavia", text: "\"The Commons.\"" },
     { text: "The word lands with a small, flat, administrative thud." },
@@ -3023,8 +3049,13 @@ scene("quad_address", {
     { text: "Another pause, a precise one." },
     { say: "octavia", text: "\"Vance, Rowan. Late admission. The Wildcard entrant.\"" },
     {
-      text: "Somebody, near the back, says \"oh,\" in the way people say it when they have just worked something out. A girl in a ruffled dress turns her head. A boy with a clipboard looks at his clipboard."
+      text: "Somebody, near the back, says \"oh,\" in the way people say it when they have just worked something out."
     },
+    { when: (s)=>!!s.flags["met_livvie"], text: "Livvie writes something in her column without looking up." },
+    { when: (s)=>!s.flags["met_livvie"], text: "A pale girl with a violet-black bob writes something on a clipboard without looking up." },
+    { when: (s)=>!!s.flags["met_tomi"], text: "Tomi takes the pencil from behind his ear and opens his binder at a fresh page." },
+    { when: (s)=>!s.flags["met_tomi"], text: "A boy in a yellow bandana takes the pencil from behind his ear and opens a binder at a fresh page." },
+    { text: "At the foot of the tower a large woman in a flowered apron nods once, to herself, as if a sum has come out right." },
     { think: "Last. Of course I'm last." },
     { when: (s)=>!(!!s.flags["ferry_table_won"]), jump: "next_17" },
     {
@@ -3117,10 +3148,10 @@ scene("commons_march", {
     {
       say: "odalys",
       alias: "???",
-      text: "\"COMMONS! Commons, over here! Nineteen of you, I counted, don't make me count again! Every one of you has a stomach, and I have a stove!\""
+      text: "\"COMMONS! Commons, over here! Eighteen of you, I counted, don't make me count again! Every one of you has a stomach, and I have a stove!\""
     },
     {
-      text: "There is a wooden spoon in her apron string like a sidearm. She raises it. Nineteen new first-years drift towards her as if drawn by gravity."
+      text: "There is a wooden spoon in her apron string like a sidearm. She raises it. Eighteen new first-years drift towards her as if drawn by gravity."
     },
     {
       say: "odalys",
@@ -3384,8 +3415,9 @@ scene("bungalow_seven_first", {
     },
     { label: "end_5" },
     { say: "nathan", text: "\"Also I snore! So you know!\"" },
-    { say: "baylee", text: "\"He does.\"" },
-    { say: "nathan", text: "\"I DO! My mom says it's like living next to a chainsaw. A friendly chainsaw!\"" },
+    { say: "baylee", text: "\"How loud?\"" },
+    { say: "nathan", text: "\"LOUD! My mom says it's like living next to a chainsaw. A friendly chainsaw!\"" },
+    { text: "Baylee looks at the length of the room, then at his own bed, as if measuring the distance." },
     {
       text: "There is a footlocker at the head of your bed. You open it. Inside is a folded letter in Aunt Dee's handwriting. You do not open it yet."
     },
@@ -3643,7 +3675,7 @@ scene("row_mama", {
     { say: "rowan", text: "\"Who is on the row? I'd like to know whose bungalow is whose.\"" },
     {
       say: "odalys",
-      text: "\"Nineteen. Six bungalows' worth. Every one of them mine.\" A heavy, fond pause. \"Do not let the loud one tell you he is the most trouble. He is the most noise. It is different.\""
+      text: "\"Eighteen. Six bungalows' worth. Every one of them mine.\" A heavy, fond pause. \"Do not let the loud one tell you he is the most trouble. He is the most noise. It is different.\""
     },
     { jump: "choiceend_1" },
     { label: "choiceend_1" },
@@ -3896,17 +3928,18 @@ scene("placement_duel", {
     },
     { say: "hana", text: "\"Result recorded. Ranking is a measurement, not a verdict, Mr Vance. Zeynep.\"" },
     { text: "The girl with the stamp stamps something with a brisk, authoritative thud, and hands you a card." },
-    { say: "zeynep", alias: "???", text: "\"Ladder placement. Season one. Congratulations, you exist.\"" },
+    { say: "zeynep", alias: "???", text: "\"Provisional ladder placement. Season one. Congratulations, you exist. On paper.\"" },
     {
       run: (s,io)=>{ s.names = s.names || {}; if (!s.names["zeynep"]) s.names["zeynep"] = "Zeynep"; if (io && io.popup && !s.flags["met_zeynep"]) io.popup({ type: 'met', id: "zeynep", name: "Zeynep" }); }
     },
     { flag: "met_zeynep" },
     { when: (s)=>!(!!s.flags["placement_won"]), jump: "next_9" },
-    { text: "The card reads: RANK 124 OF 144." },
+    { text: "The card reads: PROVISIONAL — RANK 124 OF 144." },
     { jump: "end_8" },
     { label: "next_9" },
-    { text: "The card reads: RANK 132 OF 144." },
+    { text: "The card reads: PROVISIONAL — RANK 132 OF 144." },
     { label: "end_8" },
+    { say: "zeynep", text: "\"You lot go up on the board when the season opens. Day twelve, quarter to eight. Till then the board is the upper years, and you're a card in a box.\"" },
     { say: "zeynep", text: "\"Somebody always asks, so: number one is Lilia Mann. Two years running. Battle Team captain.\" The stamp goes back in its tin. \"Don't bother looking for her. She's playing the pros this weekend.\"" },
     NOTE("lilia", "Number one on the Academy ladder for two years running, and captain of the Battle Team. Plays in the pro league at weekends."),
     { think: "A hundred and twenty-something. I was top ten on the ladder a month ago." },
@@ -3950,14 +3983,14 @@ scene("welcome_supper", {
     { unflag: "follow_baylee" },
     { music: "friends" },
     {
-      text: "Bungalow one, which is Mama's kitchen, is one long table, one blackened range, and nineteen strangers arriving in clumps."
+      text: "Bungalow one, which is Mama's kitchen, is one long table, one blackened range, and a row's worth of strangers arriving in clumps."
     },
     { text: "The table is a single slab of dark wood under a tin roof, worn smooth by twelve years of elbows. The benches on both sides have been squeezed together." },
     { text: "Dented pans hang from the walls. Twelve years of group photographs look down from the rafters. A radio on the sill plays boleros through static." },
     {
       text: "Mama Odalys is carrying a pot that ought to need two people. She sets it down in the centre of the table, in a cloud of steam, with a clang like the end of a bell."
     },
-    { say: "odalys", text: "\"Sit! Sit! Nineteen of you, one bench each, no corners!\"" },
+    { say: "odalys", text: "\"Sit! Sit! Eighteen of you, one bench each, no corners!\"" },
     { text: "Everyone sits. It takes four minutes, three arguments and one mild fire at the end of the table." },
     {
       say: "odalys",
@@ -3986,7 +4019,7 @@ scene("welcome_supper", {
       say: "freddie",
       text: "\"Winifred Camara. Freddie. Not a bungalow, the tower. They've a dining room up there where a man pours your water. I came down for the noise.\""
     },
-    { say: "odalys", text: "\"Then you eat here. Plate for the tower! One true thing!\"" },
+    { say: "odalys", text: "\"Then nineteen! Plate for the tower! One true thing!\"" },
     { say: "freddie", text: "\"Five brothers. I have seen everything and I am unembarrassed by all of it.\"" },
     { say: "fiona", text: "\"Fiona Blackwood. Four.\"" },
     { text: "Low, slow, a candle placed on every syllable." },
@@ -4251,7 +4284,7 @@ scene("welcome_supper", {
     {
       text: "From bungalow 6: Sammy, silent at people. Tobias, eating like someone who counts meals. Dmitri, wide awake when everyone else is fading."
     },
-    { think: "Nineteen people. Nineteen names. I'm going to be here for two hundred days." },
+    { think: "Eighteen of us, and a swimmer from the tower. Nineteen names. I'm going to be here for two hundred days." },
     { say: "odalys", text: "\"House rules!\"" },
     { text: "The spoon hits a pan. The whole table goes silent." },
     {
@@ -4289,7 +4322,7 @@ scene("welcome_supper", {
       say: "nathan",
       text: "\"I'm telling you all now. So you know. My mom says it's like living next to a chainsaw, but a friendly chainsaw.\""
     },
-    { say: "baylee", text: "\"He does.\"" },
+    { say: "baylee", text: "\"We'll see.\"" },
     { say: "rowan", text: "\"Noted.\"" },
     { say: "nathan", text: "\"HA! 'Noted'! You hear that? He said 'noted'! Very formal! I like him!\"" },
     { text: "A very long, very loud, very good evening follows, in which nothing remotely important happens. Hedda finishes the stew, glares at the empty bowl and says, quietly, \"Fine. FINE. The rice is good.\"" },
@@ -4398,7 +4431,7 @@ scene("first_night", {
     },
     { think: "Day one. I'm still here. I didn't throw up." },
     {
-      think: "Tomorrow the ranking starts for real. Tonight it is just a bed, and a ceiling, and a friendly chainsaw."
+      think: "Tomorrow the school starts for real. Tonight it is just a bed, and a ceiling, and a friendly chainsaw."
     },
     { flag: "day1_complete" },
     { time: 60 }
@@ -5566,7 +5599,7 @@ scene("deck_georgie", {
       ] },
       { text: "\"Would it be all right if I asked what you play? You can say no.\"", steps: [
         { say: "rowan", text: "\"Would it be all right if I asked what you play? You can say no.\"" },
-        { say: "georgie", text: "\"It's — Hatchery. Dragons and eggs. Rubin and Kit and Luna Pele, she's — it's fine. It's a good deck.\"" },
+        { say: "georgie", text: "\"It's — Hatchery. Dragons and eggs. Rubin and Asriel and Luna Pele, she's — it's fine. It's a good deck.\"" },
         { say: "georgie", text: "\"I said that too quietly, didn't I.\"" },
         AFF("georgie", 2, "Asked gently")
       ] },
@@ -5576,8 +5609,9 @@ scene("deck_georgie", {
       ] }
     ] },
     { text: "Rowan has gone very still. When he speaks it is to the middle distance, soft and fast." },
-    { say: "rowan", text: "\"…Icy, Flaming, Shimmering eggs. Free, 1 HP. Worthless unless they break on your own turn. Sacrifice them into Green Dragoneer. Every sacrifice-summon, Rubin fires a Destruction spell on top.\"" },
-    { say: "rowan", text: "\"Black-Thorn Dragon, and neither can be touched by spells. Luna turns burns into cards.\" A breath. \"Tight. Never wastes a trigger.\"" },
+    { say: "rowan", text: "\"…Icy, Flaming, Shimmering eggs. Free, 1 HP. Worthless unless they break on your own turn. Asriel sacrifices one the turn it lands. Occultism, a hundred to anything.\"" },
+    { say: "rowan", text: "\"Or they go into Green Dragoneer. Every sacrifice-summon, Rubin fires a Destruction spell on top. Black-Thorn Dragon, and neither can be touched by spells.\"" },
+    { say: "rowan", text: "\"Ten Summoning Magic, because nobody starts with it. Luna turns burns into cards.\" A breath. \"Tight. Never wastes a trigger.\"" },
     { say: "georgie", text: "\"You — you know the *order*.\"" },
     { text: "She has gone pink to the ears." },
     { say: "georgie", text: "\"Nobody knows the order.\"" },
@@ -5594,9 +5628,9 @@ scene("post_georgie", {
     { when: (s)=>s.duels["ferry_georgie"]!=="won", jump: "lost" },
     { text: "Georgie is looking at her last egg, which is still unbroken. She has gone very quiet." },
     { say: "georgie", text: "\"I couldn't break it. They only pay when they break on my turn, and you never let me have a turn where it mattered.\"" },
-    { say: "rowan", text: "\"I killed Rubin before he could sacrifice. If he'd survived one more turn the eggs would have broken in your favour.\"" },
-    { say: "georgie", text: "\"You noticed Rubin.\" A very small voice. \"Usually they notice the dragons.\"" },
-    { say: "rowan", text: "\"The dragons are just what he throws.\"" },
+    { say: "rowan", text: "\"I killed Asriel first, before he could sacrifice an egg the turn it came down. With him alive, every egg breaks on your turn.\"" },
+    { say: "georgie", text: "\"You noticed Asriel.\" A very small voice. \"Usually they notice the dragons.\"" },
+    { say: "rowan", text: "\"The dragons are what people see. He's why they come so early.\"" },
     { text: "A tiny, astonished smile." },
     { say: "georgie", text: "\"That's — yes. That's what my dad says.\"" },
     { text: "She picks the plush dragon up off the planks and holds it, and looks at the board a little longer, and then at you. You brace for it. It does not come: she is not upset. She is, if anything, relieved." },
@@ -6570,7 +6604,7 @@ scene("ferry_branden", {
       { text: "\"That's the ship's lifebuoy. Somebody might need it. I'm Rowan, by the way.\"", steps: [
         { say: "rowan", text: "\"That's the ship's lifebuoy. Somebody might need it. I'm Rowan, by the way.\"" },
         { say: "branden", alias: "Flame-haired kid", text: "\"Nobody's drowning. Technically. I checked the whole deck.\"" },
-        { say: "branden", alias: "Flame-haired kid", text: "\"Branden Sunflower. National champion. Under tens. Two years running. And you're the boring one who's about to tell on me.\"" },
+        { say: "branden", alias: "Flame-haired kid", text: "\"Branden Sunflower. National champion. Ten and under. Two years running. And you're the boring one who's about to tell on me.\"" },
         { say: "rowan", text: "\"I haven't told anyone.\"" },
         { say: "branden", alias: "Flame-haired kid", text: "\"*Yet!*\"" },
         { flag: "branden_scolded" },
@@ -6589,7 +6623,7 @@ scene("ferry_branden", {
       { text: "\"How old are you, exactly? I'm Rowan, and I'm trying to work out who's in charge here.\"", steps: [
         { say: "rowan", text: "\"How old are you, exactly? I'm Rowan, and I'm trying to work out who's in charge here.\"" },
         { say: "branden", alias: "Flame-haired kid", text: "\"TEN. Ten and three quarters. Technically eleven in spirit.\"" },
-        { say: "branden", alias: "Flame-haired kid", text: "\"Branden Sunflower. National champion. Under tens. Two years running. You can write it down, but I won't wait.\"" },
+        { say: "branden", alias: "Flame-haired kid", text: "\"Branden Sunflower. National champion. Ten and under. Two years running. You can write it down, but I won't wait.\"" },
         AFF("branden", 1, "Asked his age"),
         { flag: "branden_said_champion" }
       ] }
@@ -6627,6 +6661,13 @@ scene("ferry_branden", {
     { text: "He has found a fresh bit of deck and is arranging a bucket on the lifeboat cover with enormous care." },
     { say: "branden", text: "\"Don't look at the bucket. There's no bucket.\"" },
     { flag: "branden_bucket_seen" },
+    // Brandens einseitige Rivalität mit Georgie (siehe VORGEMERKT in 05-helpers.js): einmalige Anspielung, wenn Rowan sie kennt.
+    { when: (s)=>!!s.flags["met_georgie"] && !s.flags["branden_asked_georgie"], say: "branden", text: "\"I saw you talking to the dragon one. Did she say anything about me? Don't answer. I don't care.\" A pause of about one second. \"Did she?\"" },
+    { when: (s)=>!!s.flags["met_georgie"] && !s.flags["branden_asked_georgie"] && !!s.flags["georgie_said_after"], say: "rowan", text: "\"She said you asked her for a game, and she said after the crossing.\"" },
+    { when: (s)=>!!s.flags["met_georgie"] && !s.flags["branden_asked_georgie"] && !!s.flags["georgie_said_after"], say: "branden", text: "\"That's what she said LAST YEAR.\" Darkly, to the bucket. \"She's *stalling*. She knows.\"" },
+    { when: (s)=>!!s.flags["met_georgie"] && !s.flags["branden_asked_georgie"] && !s.flags["georgie_said_after"], say: "rowan", text: "\"Not a word.\"" },
+    { when: (s)=>!!s.flags["met_georgie"] && !s.flags["branden_asked_georgie"] && !s.flags["georgie_said_after"], say: "branden", text: "\"*Typical.* That's a tactic. She's very good at tactics.\"" },
+    { when: (s)=>!!s.flags["met_georgie"], flag: "branden_asked_georgie" },
     { choice: [
       { text: "\"Do you want a game, Branden?\"", when: (s)=>!s.flags["flag_branden_game"] && !s.flags["branden_scolded"], steps: [
         { say: "rowan", text: "\"Do you want a game, Branden?\"" },
@@ -6675,7 +6716,7 @@ scene("chat_branden", {
     { choice: [
       { text: "\"National champion, you said. Tell me about that.\"", when: (s)=>!s.flags["chat_branden_1"] && !!s.flags["branden_said_champion"], steps: [
         { say: "rowan", text: "\"National champion, you said. Tell me about that.\"" },
-        { say: "branden", text: "\"Two years running. Under tens. The final was in a *school gym*, the other kid cried, I did a lap of honour, they let me keep the trophy for a week.\"" },
+        { say: "branden", text: "\"Two years running. Ten and under. The final was in a *school gym*, the other kid cried, I did a lap of honour, they let me keep the trophy for a week.\"" },
         { say: "branden", text: "\"I do not *give* the trophy back. They keep sending letters. I have a drawer for the letters.\"" },
         { say: "rowan", text: "\"Do you read them?\"" },
         { say: "branden", text: "\"I *file* them.\" Dignified. \"Technically that's a different thing.\"" },
@@ -6683,18 +6724,37 @@ scene("chat_branden", {
           { text: "\"What happens when the drawer's full?\"", steps: [
             { say: "rowan", text: "\"What happens when the drawer's full?\"" },
             { say: "branden", text: "\"Then I win it again and it's *mine* anyway and they have to send a letter saying sorry. I've planned the whole thing.\"" },
-            { say: "branden", text: "\"…Except I'm not under ten any more. So somebody else has got to win it now. I hope they're *rubbish*.\"" }
+            { say: "branden", text: "\"…Only I can't win it again. It's ten *and under*. I'm ten and three quarters. I've done the maths about forty times.\"" }
           ] },
           { text: "\"Did the other kid really cry?\"", steps: [
             { say: "rowan", text: "\"Did the other kid really cry?\"" },
             { say: "branden", text: "\"LOADS. Buckets. …A bit.\"" },
             { say: "branden", text: "\"I gave him my juice.\" Very fast. \"Don't write that down. That's not part of the story.\"" },
-            AFF("branden", 1, "Heard about the juice")
+            AFF("branden", 1, "Heard about the juice"),
+            { say: "branden", text: "\"Anyway, that was my last one. It's ten *and under*, and I'm ten and three quarters.\"" }
+          ] }
+        ] },
+        { say: "rowan", text: "\"So where do they put you next year?\"" },
+        { say: "branden", text: "\"The *under-sixteens*.\" He says it the way other people say *the dentist*." },
+        { when: (s)=>!!s.flags["met_georgie"], say: "branden", text: "\"With *her* in it. Georgie. The dragon one. She's won it twice, and she says *sorry* when she wins.\"" },
+        { when: (s)=>!s.flags["met_georgie"], say: "branden", text: "\"Do you know who wins the under-sixteens? A girl on this boat with a plush dragon. Twice. And she says *sorry* when she wins.\"" },
+        { choice: [
+          { text: "\"Then you've got a year to get ready.\"", steps: [
+            { say: "rowan", text: "\"Then you've got a year to get ready.\"" },
+            { say: "branden", text: "\"I've got a year to get *better than her*. That's a different thing.\" He thinks. \"Technically it's the same thing, only louder.\"" },
+            AFF("branden", 1, "Took the plan seriously")
+          ] },
+          { text: "\"Saying sorry is the bad part?\"", steps: [
+            { say: "rowan", text: "\"Saying sorry is the bad part?\"" },
+            { say: "branden", text: "\"It's the WORST part! You can't be properly beaten by somebody who says sorry! You can't even be *cross*!\"" },
+            { say: "branden", text: "\"…I'm cross anyway. I've practised.\"" }
           ] }
         ] },
         AFF("branden", 2, "Let him boast"),
         { flag: "chat_branden_1" },
-        NOTE("branden", "National champion, under tens, two years running. Files the trophy letters in a drawer."),
+        { flag: "branden_said_u16" },
+        NOTE("branden", "National champion, ten and under, two years running. Files the trophy letters in a drawer."),
+        NOTE("branden", "Is too old for the ten-and-under category now and moves up to the under-sixteens next year."),
         { time: 2 }
       ] },
       { text: "\"Is the lifebuoy the best you've got, or have there been better ones?\"", when: (s)=>!s.flags["chat_branden_2"], steps: [
@@ -6753,23 +6813,56 @@ scene("chat_branden", {
       ] },
       { text: "\"Have you met Georgie? The girl with the green plush dragon?\"", when: (s)=>!!s.flags["met_georgie"] && !s.flags["chat_branden_4"], steps: [
         { say: "rowan", text: "\"Have you met Georgie? The girl with the green plush dragon?\"" },
-        { say: "branden", text: "\"The *old* one?\" A snort. \"She's fourteen. She won the under-sixteens. Technically that's the *old people's* league.\"" },
-        { say: "rowan", text: "\"She seemed a bit nervous.\"" },
-        { say: "branden", text: "\"That's because she's seen the competition.\"" },
-        { text: "A beat, and then, a little less loudly:" },
-        { say: "branden", text: "\"…She asked if she could sit on the rope. Nobody asks that. I was going to say yes if she'd asked me. I was going to charge her a Smug Coin.\"" },
-        { say: "branden", text: "\"…It's *annoying*. She used to be the youngest. Now it's me. And everyone's still looking at her *first*.\"" },
+        { say: "branden", text: "\"*Met* her?\" He stops dead, all of him at once. \"She's my *nemesis*.\"" },
         { choice: [
-          { text: "\"You were going to say yes, though.\"", steps: [
-            { say: "rowan", text: "\"You were going to say yes, though.\"" },
-            { say: "branden", text: "\"For a *coin*!\" Outraged. \"…Half a coin. She looked like she'd only got half.\"" }
+          { text: "\"Does she know that?\"", steps: [
+            { say: "rowan", text: "\"Does she know that?\"" },
+            { say: "branden", text: "\"That's not the *point*, Rowan.\"" },
+            { text: "It is, very clearly, the point." }
           ] },
+          { text: "\"She's fourteen and you're ten. How is she your nemesis?\"", steps: [
+            { say: "rowan", text: "\"She's fourteen and you're ten. How is she your nemesis?\"" },
+            { say: "branden", text: "\"Nemesises don't have to be the same *age*! You can't just *say* things like that!\"" }
+          ] }
+        ] },
+        { say: "branden", text: "\"Every nationals I ask her for a game. In the corridor. At the hotel breakfast. Once in a lift, between floors.\"" },
+        { text: "He holds up nine fingers, considers them, and folds them all away again." },
+        { say: "branden", text: "\"Friendlies. Friendlies don't count.\"" },
+        { choice: [
+          { text: "\"And how many of the friendlies did she win?\"", steps: [
+            { say: "rowan", text: "\"And how many of the friendlies did she win?\"" },
+            { say: "branden", text: "\"Friendlies don't *COUNT*, Rowan.\"" },
+            { text: "A long pause, addressed to the rail." },
+            { say: "branden", text: "\"…Nine.\"" },
+            AFF("branden", 1, "Let him say it himself")
+          ] },
+          { text: "\"Why her? There's a whole boat of people to beat.\"", steps: [
+            { say: "rowan", text: "\"Why her? There's a whole boat of people to beat.\"" },
+            { say: "branden", text: "\"Because she's the *best* one. If you beat the best one, you don't have to beat anybody else. That's just maths.\"" },
+            AFF("branden", 1, "Asked why her")
+          ] }
+        ] },
+        { when: (s)=>!s.flags["branden_said_u16"], say: "branden", text: "\"And next year I'm too old for the ten-and-unders, so they put me in the under-sixteens. *Her* league. Then it counts. Every single time.\"" },
+        { when: (s)=>!!s.flags["branden_said_u16"], say: "branden", text: "\"And next year it counts. Every single time.\"" },
+        { text: "He says it like a threat, and also a little like somebody looking up a very long ladder." },
+        { say: "branden", text: "\"And she used to be the youngest everywhere, and now it's *me*, and everybody *still* looks at her first.\"" },
+        { choice: [
           { text: "\"They looked at you first when you had the lifebuoy.\"", steps: [
             { say: "rowan", text: "\"They looked at you first when you had the lifebuoy.\"" },
             { say: "branden", text: "\"…They did, didn't they.\" He thinks about this with his whole face. \"So I just need a lifebuoy *all the time*. That's fine. I can do that.\"" }
+          ] },
+          { text: "\"Maybe she'd rather they didn't.\"", steps: [
+            { say: "rowan", text: "\"Maybe she'd rather they didn't.\"" },
+            { say: "branden", text: "\"Then she's *wasting* it.\"" },
+            { text: "But he says it more quietly, and his eyes go up the deck to the coil of rope, as if to check that she is still there." },
+            AFF("branden", 1, "Made him think")
           ] }
         ] },
         { flag: "chat_branden_4" },
+        { flag: "branden_said_u16" },
+        { flag: "branden_nemesis" },
+        NOTE("branden", "Is too old for the ten-and-under category now and moves up to the under-sixteens next year."),
+        NOTE("branden", "Calls Georgie his nemesis. Has asked her for a game at every nationals, nine times, and never won."),
         NOTE("branden", "Is jealous that Georgie used to be the youngest."),
         REL("branden", "georgie"),
         { time: 2 }
@@ -6803,7 +6896,7 @@ scene("deck_branden", {
       { text: "\"What do you play, Branden?\"", steps: [
         { say: "rowan", text: "\"What do you play, Branden?\"" },
         { say: "branden", text: "\"BURN! Luna Pele! The Flame Dancer! She turns every burning thing into a card! Fireball! Fireball! Heat Wave! You're welcome!\"" },
-        { say: "branden", text: "\"National champion! Under tens! Technically *burning* is the best way to win a championship. Nobody else has a plan for the other side of the table.\"" },
+        { say: "branden", text: "\"National champion! Ten and under! Technically *burning* is the best way to win a championship. Nobody else has a plan for the other side of the table.\"" },
         { flag: "branden_said_champion" },
         AFF("branden", 1, "Asked about his deck")
       ] },
@@ -6878,7 +6971,7 @@ scene("post_branden", {
     ] },
     // Geschenk nach Rowans Sieg: ein Booster aus dem Ärmel (Turnierpreis der Unter-Zehn).
     { text: "Then he plunges one arm up the enormous sleeve of his jacket, nearly to the shoulder, and comes out with a booster pack. It is sealed, slightly warm, and has clearly been up there a while." },
-    { say: "branden", text: "\"Here. Under-tens prize. They give you a whole box when you win, and I always win, so I've got *loads*.\" He shoves it at you. \"The champion gives the other person something. That's a rule. It's *my* rule.\"" },
+    { say: "branden", text: "\"Here. Ten-and-under prize. They give you a whole box when you win, and I always win, so I've got *loads*.\" He shoves it at you. \"The champion gives the other person something. That's a rule. It's *my* rule.\"" },
     { choice: [
       { text: "\"Thanks, Branden. I'll open it on the island.\"", steps: [
         { say: "rowan", text: "\"Thanks, Branden. I'll open it on the island.\"" },
@@ -7316,7 +7409,7 @@ scene("isle_branden", {
     { text: "On the lawn before the Trial Domes the first-years with the white-and-gold collars are waiting to be called, and are doing it quietly, a careful distance apart. All but one." },
     { text: "A boy of perhaps ten, with flame-orange hair standing up in spikes and a jacket three sizes too big, is walking along the stone kerb of the path with his arms out, counting." },
     { when: (s)=>!s.flags["met_branden"], say: "branden", alias: "Flame-haired kid", text: "\"Forty-one, forty-two — YOU! You're the Wildcard! They read you out! Your jacket *fits*! Mine's *enormous*, do you want to swap? No. Technically I need it.\"" },
-    { when: (s)=>!s.flags["met_branden"], say: "branden", alias: "Flame-haired kid", text: "\"Branden Sunflower. National champion. Under tens. Two years running. I'm ten and three quarters and I'm the youngest one here, so everybody else is ancient. You're ancient.\"" },
+    { when: (s)=>!s.flags["met_branden"], say: "branden", alias: "Flame-haired kid", text: "\"Branden Sunflower. National champion. Ten and under. Two years running. I'm ten and three quarters and I'm the youngest one here, so everybody else is ancient. You're ancient.\"" },
     { when: (s)=>!s.flags["met_branden"], say: "rowan", text: "\"Rowan. Nineteen.\"" },
     { when: (s)=>!s.flags["met_branden"], say: "branden", alias: "Flame-haired kid", text: "\"*Nineteen.* You're holding up very well.\"" },
     { when: (s)=>!!s.flags["met_branden"] && !!s.flags["branden_prank_buddy"], say: "branden", text: "\"Forty-one, forty-two — TIMEKEEPER! You've got a *jacket*! Time me! No, don't, there's nothing to time, that's the whole *problem*.\"" },
@@ -7328,10 +7421,10 @@ scene("isle_branden", {
     { when: (s)=>!!s.flags["branden_marshmallow_pact"], say: "branden", text: "\"And LOOK.\" He points over the domes at the mountain. \"It's *right there*. You can see the top. Have you got the marshmallows? You said. No take-backs.\"" },
     { when: (s)=>!!s.flags["beat_branden"], say: "branden", text: "\"I'm ready, by the way. For tomorrow. I said tomorrow and I meant it. I've thought of two new things already.\"" },
     { text: "He picks a daisy out of the lawn, looks at it, and puts it in his top pocket, where it vanishes entirely." },
-    { say: "branden", text: "\"…There isn't an under-tens here. Did you know? I asked. There's just *everybody*. All in one go.\"" },
+    { say: "branden", text: "\"…There isn't a ten-and-under here. Did you know? I asked. There's just *everybody*. All in one go.\"" },
     { choice: [
-      { text: "\"Then you're not the under-tens champion today. You're just the one with the fire.\"", when: (s)=>!!s.flags["deck_known_branden"], steps: [
-        { say: "rowan", text: "\"Then you're not the under-tens champion today. You're just the one with the fire.\"" },
+      { text: "\"Then you're not the ten-and-under champion today. You're just the one with the fire.\"", when: (s)=>!!s.flags["deck_known_branden"], steps: [
+        { say: "rowan", text: "\"Then you're not the ten-and-under champion today. You're just the one with the fire.\"" },
         { say: "branden", text: "\"…Just the one with the fire.\" He tries it out, chin up. \"That's *better*. That's actually better. I'm having that. You can't have it back.\"" },
         AFF("branden", 2, "Gave him a better title")
       ] },
@@ -7350,7 +7443,7 @@ scene("isle_branden", {
     { when: (s)=>!!s.flags["placement_won"], say: "branden", text: "\"You won yours, I heard. Don't make a face about it. I'm going to win mine *louder*.\"" },
     { when: (s)=>!!s.flags["placement_lost"], say: "branden", text: "\"You lost yours, I heard. That's fine. You're old, you were probably tired. I'll win one for both of us.\"" },
     { say: "branden", text: "\"Forty-two steps along the kerb. I'm going to do it backwards now. Watch. No — don't watch, it's better if you just *happen* to see.\"" },
-    NOTE("branden", "Waiting for his placement duel by the Trial Domes. Has found out there is no under-tens league here, only everybody."),
+    NOTE("branden", "Waiting for his placement duel by the Trial Domes. Has found out there is no ten-and-under league here, only everybody."),
     { flag: "isle_branden_done" },
     { time: 5 },
     { end: true },
@@ -10308,6 +10401,11 @@ scene("ferry_georgie", {
     { text: "Georgie is on her coil of rope with the deck box in both hands. A yard away, Pippa is photographing a bollard with great seriousness. When Georgie sees you she lifts one hand off the box, about an inch. It is a wave." },
     PHOTO("bollard", "A bollard, taken with great seriousness", { who: [] }),
     { say: "georgie", text: "\"Hi, Rowan.\"" },
+    // Brandens Rivalität: Georgie merkt sie kaum (siehe VORGEMERKT in 05-helpers.js). Einmal, wenn Rowan Branden kennt.
+    { when: (s)=>!!s.flags["met_branden"] && !s.flags["chat_georgie_4"] && !s.flags["georgie_said_after"], say: "georgie", text: "\"Branden asked me for a game again. The flame-haired one. Before the ship had even left.\"" },
+    { when: (s)=>!!s.flags["met_branden"] && !s.flags["chat_georgie_4"] && !s.flags["georgie_said_after"], say: "pippa", text: "\"Third time since the harbour.\" Without lowering the camera." },
+    { when: (s)=>!!s.flags["met_branden"] && !s.flags["chat_georgie_4"] && !s.flags["georgie_said_after"], say: "georgie", text: "\"I said after the crossing. He said that's what I said last year.\" A small, puzzled frown. \"It *is* what I said last year.\"" },
+    { when: (s)=>!!s.flags["met_branden"] && !s.flags["chat_georgie_4"] && !s.flags["georgie_said_after"], flag: "georgie_said_after" },
     { when: (s)=>!!s.flags["georgie_game_later"]&&!s.flags["flag_georgie_played"], say: "georgie", text: "\"You said later. It's fine if it isn't later yet.\"" },
     { when: (s)=>!!s.flags["flag_georgie_played"]&&!s.flags["georgie_again_played"], text: "The plush dragon is back on her backpack. She has turned it so that it faces the patch of deck where you played." },
     { when: (s)=>!!s.flags["flag_georgie_played"], flag: "georgie_again_played" },
@@ -10529,28 +10627,37 @@ scene("chat_georgie", {
       ] },
       { text: "\"Have you met Branden? Flame-orange hair, the lifebuoy?\"", when: (s)=>!!s.flags["met_branden"]&&!s.flags["chat_georgie_4"], steps: [
         { say: "rowan", text: "\"Have you met Branden? Flame-orange hair, the lifebuoy?\"" },
-        { say: "georgie", text: "\"…Yes.\" Barely audible. \"He said I'm technically retired.\"" },
-        { say: "georgie", text: "\"I used to be the youngest. Everywhere. I liked it. People were gentle about it. He's *louder*, and he's ten, and he is already better at being young than I ever was.\"" },
+        { say: "georgie", text: "\"…Yes.\" Barely audible. \"He's at every nationals. Since I was eleven.\"" },
+        { say: "georgie", text: "\"He asks me for a game every time. In the corridor, usually. Once in a lift.\" She thinks about it. \"He's very good. He plays as if the game might run away if he doesn't hurry.\"" },
         { choice: [
-          { text: "\"That's not a competition.\"", steps: [
-            { say: "rowan", text: "\"That's not a competition.\"" },
-            { say: "georgie", text: "\"It feels like one.\"" },
-            { text: "A very small, very brave pause." },
-            { say: "georgie", text: "\"Is it bad that I want to win?\"" },
-            { say: "rowan", text: "\"I don't think so.\"" }
+          { text: "\"Has he ever beaten you?\"", steps: [
+            { say: "rowan", text: "\"Has he ever beaten you?\"" },
+            { say: "georgie", text: "\"No.\"" },
+            { text: "No pause at all, and nothing proud in it either. Then she hears how it sounded, and looks worried." },
+            { say: "georgie", text: "\"I always say sorry afterwards. Is that why he keeps asking? I thought he liked the dragons.\"" },
+            { say: "rowan", text: "\"I'm not sure it's the dragons.\"" },
+            { say: "georgie", text: "\"Oh.\" She considers it, seriously, for a whole second. \"He does look at Ember a lot.\"" },
+            AFF("georgie", 1, "Asked about the games")
           ] },
           { text: "\"What were you like at ten?\"", steps: [
             { say: "rowan", text: "\"What were you like at ten?\"" },
             { say: "georgie", text: "\"Quiet. I had a deck and a kitchen timer.\"" },
             { text: "Somewhere down the deck somebody whoops. She does not need to look to know who." },
-            { say: "georgie", text: "\"He has everything else.\" A very small, very brave pause. \"Is it bad that I want to win? Not at cards. At the other thing.\"" },
-            { say: "rowan", text: "\"It isn't bad. I don't think the other thing is a game, though.\"" },
-            { say: "georgie", text: "\"Everything's a game. Some of them just don't tell you the rules.\"" }
+            { say: "georgie", text: "\"I used to be the youngest. Everywhere. People were gentle about it.\" A very small pause. \"He's better at being young than I was. Louder.\"" },
+            { say: "rowan", text: "\"Loud isn't the only way to do it.\"" },
+            { say: "georgie", text: "\"…No.\" She turns the deck box over, corner to corner. \"Everything's a game. Some of them just don't tell you the rules.\"" },
+            AFF("georgie", 1, "Said the kind thing"),
+            NOTE("georgie", "Used to be the youngest everywhere, and misses it a little.")
           ] }
         ] },
+        { say: "georgie", text: "\"Next year he has to play in my category. He told me. Three times.\"" },
+        { text: "A small, pleased frown, as if at a puzzle she quite likes." },
+        { say: "georgie", text: "\"I think he's looking forward to it. I am, a bit. It'll be nice to know somebody in the draw.\"" },
+        { when: (s)=>!!s.flags["branden_nemesis"], think: "Down the deck there is a ten-year-old who has been practising being her nemesis for years. She has no idea." },
+        { when: (s)=>!s.flags["branden_nemesis"], think: "I'm not sure 'nice' is the word he'd use." },
         { flag: "chat_georgie_4" },
         REL("branden", "georgie"),
-        NOTE("georgie", "Used to be the youngest everywhere. Branden has taken that from her, and she minds."),
+        NOTE("georgie", "Knows Branden from every nationals. He always asks her for a game and has never won; she has not noticed that he minds."),
         { time: 3 }
       ] },
       { text: "\"Do you know Inya? Green hair, bunny clip, down in the lounge.\"", when: (s)=>!!s.flags["met_inya"]&&!s.flags["chat_georgie_5"], steps: [
@@ -12307,11 +12414,11 @@ scene("isle_magnus", {
     { when: (s)=>!!s.flags["magnus_knows_no_table"] && !s.flags["placement_done"], say: "magnus", text: "\"Your first real table is in one of those. I should like it on record that I was told before anyone.\"" },
     { when: (s)=>!!s.flags["beat_magnus"], say: "magnus", text: "\"The ferry did not count. This counts. I mention it for completeness.\"" },
     { label: "beat" },
-    { say: "magnus", text: "\"Have you stood under the board on the Quad? A hundred and forty-four names, on flaps. When a rank changes, it *clatters*. Online it only blinks.\"" },
-    { say: "magnus", text: "\"I stood under it for twenty minutes. I should like to be the reason it makes that noise.\"" },
+    { say: "magnus", text: "\"Have you stood under the board on the Quad? A hundred and six names, on flaps, upper years only. When a rank changes, it *clatters*. Online it only blinks.\"" },
+    { say: "magnus", text: "\"Day twelve they put the rest of us up. A hundred and forty-four. I stood under it for twenty minutes. I should like to be the reason it makes that noise.\"" },
     { choice: [
-      { text: "\"You will be. Probably before supper.\"", steps: [
-        { say: "rowan", text: "\"You will be. Probably before supper.\"" },
+      { text: "\"You will be. Probably the morning it opens.\"", steps: [
+        { say: "rowan", text: "\"You will be. Probably the morning it opens.\"" },
         { say: "magnus", text: "\"Probably is not a —\" He stops himself, which looks like an effort. \"Thank you. I'll note that you said it before the result.\"" },
         AFF("magnus", 1, "Said it beforehand")
       ] },
@@ -12521,7 +12628,8 @@ scene("isle_junho", {
     { when: (s)=>!!s.flags["junho_v5"], say: "junho", text: "\"Your queue line was still in it. It was the only sentence that survived from five to nine.\"" },
     { say: "junho", text: "\"I have found something else.\"" },
     { label: "beat" },
-    { say: "junho", text: "\"The board. A hundred and forty-four names, in rank order and no other. To find yourself on it you must already know how good you are.\"" },
+    { say: "junho", text: "\"The board. A hundred and six names, the upper years, in rank order and no other. On day twelve the first year goes up too, and it will be a hundred and forty-four.\"" },
+    { say: "junho", text: "\"To find yourself on it, you must already know how good you are.\"" },
     { say: "junho", text: "\"That is a strange thing to require of a new student. I am drafting an index by surname. It would hang underneath.\"" },
     { choice: [
       { text: "\"Maybe making you look is the point.\"", steps: [
@@ -21000,7 +21108,7 @@ scene("arrival_mid", {
     {
       say: "branden",
       alias: "Flame-haired kid",
-      text: "\"…Technically it's an *exercise*.\" A sidelong look. \"Branden Sunflower. National champion. Under tens. Two years running. You can write it down.\""
+      text: "\"…Technically it's an *exercise*.\" A sidelong look. \"Branden Sunflower. National champion. Ten and under. Two years running. You can write it down.\""
     },
     {
       run: (s,io)=>{ s.names = s.names || {}; if (!s.names["branden"]) s.names["branden"] = "Branden Sunflower"; if (io && io.popup && !s.flags["met_branden"]) io.popup({ type: 'met', id: "branden", name: "Branden Sunflower" }); }
@@ -21569,6 +21677,10 @@ function sub(s){
 }
 const castName = (id) => { const c = W.cast[id]; return c ? c.name : id; };
 // Was Rowan über den Namen weiß: 'Olivia "Livvie" Thana' erscheint als 'Livvie Thana', bis der volle Name gefallen ist (@fullname).
+// Namensschild über der Textbox: Staff (Lehrkräfte, Crew, Personal) heißt mit Titel und Nachnamen, wie in W.cast
+// („Captain Stroud“, „Ms. Kirishima“, „Prof. Ashdown“, „Mama Odalys“); Studierende mit Vornamen.
+const STAFF_TITLE = /^(Captain|Prof\.|Professor|Dr\.|Ms\.|Mr\.|Mrs\.|Miss|Nurse|Coach|Chancellor|Mama|Deckhand|Officer|Mate)\b/;
+function tagName(id){ const c = W.cast && W.cast[id]; return (c && STAFF_TITLE.test(c.name || '')) ? c.name : shownName(id); }
 function shownName(id){ if (S.names && S.names[id]) return S.names[id]; const p = DATA.people[id]; return (p && p.first) || castName(id); }
 const knowsRel = (a, b) => !!(S.flags['rel_' + a + '_' + b] || S.flags['rel_' + b + '_' + a]);
 // Bezeichnung einer Beziehung; sie kann sich mit einem Strang ändern: stages: [{ v: 'sf_stage', min: 3, label: 'friends' }] (die letzte erfüllte Stufe gilt)
@@ -21634,8 +21746,8 @@ function layout(n){ if (n <= 1) return [50]; if (n === 2) return [30, 70]; retur
 // Grundhöhe 82 % der früheren (damit Große hineinpassen); Faktoren je Figur: Baylee ist einen Kopf größer als alle, Inya und Georgie sind klein.
 const HEIGHT = { inya: .86, tomi: .92 };   // nur für die alten Porträts; die Pixel-Sprites haben ihre Größe selbst
 function actorHeight(n){ return n <= 2 ? 90 : n === 3 ? 82 : 72; }
-const PXH = 32, PXW = 21;   // höchster und breitester Sprite der Reihe, bestimmt die gemeinsame Pixelgröße
-function pxScale(n){ const st = $('stage'), H = st.clientHeight || 540, Wd = st.clientWidth || 976; const frac = n <= 2 ? 0.9 : 0.84; return Math.max(2, Math.min(Math.floor(H * frac / PXH), Math.floor(Wd / Math.max(2, n) / PXW))); }
+const PXH = 38, PXW = 32;   // höchster und breitester Sprite der Reihe (Rox 38 hoch, Victoria 32 breit), bestimmt die gemeinsame Pixelgröße
+function pxScale(n){ const st = $('cactors'), H = st.clientHeight || 400, Wd = st.clientWidth || 976; const frac = n <= 2 ? 0.9 : 0.84; return Math.max(2, Math.min(Math.floor(H * frac / PXH), Math.floor(Wd / Math.max(2, n) / PXW))); }
 function addActor(id){
   if (!id || id === 'rowan') return;
   if (!actors.includes(id)) {
@@ -21645,7 +21757,14 @@ function addActor(id){
   lastSpoke[id] = hist.length;
   renderConv();
 }
-function expireActors(cur){ const n = actors.length; actors = actors.filter(a => a === cur || (hist.length - (lastSpoke[a] || 0)) <= 8); return actors.length !== n; }
+// Wer in den laufenden Szenen keine Zeile mehr hat, verlässt die Bühne nach seiner letzten Zeile (sobald jemand anderes
+// spricht): Zähler je Szene (sceneLines, Stapel für verschachtelte Szenen) über alle say-Schritte, auch in Verzweigungen.
+// Wer in nicht genommenen Zweigen noch Zeilen hätte, geht wie bisher nach 8 Zeilen ohne Wortmeldung.
+const sceneLines = [];
+function countSays(steps){ const m = new Map(), seen = new Set(); const walk = (o) => { if (!o || typeof o !== 'object' || seen.has(o)) return; seen.add(o); if (typeof o.say === 'string') m.set(o.say, (m.get(o.say) || 0) + 1); for (const k of Object.keys(o)) { const v = o[k]; if (v && typeof v === 'object') walk(v); } }; walk(steps); return m; }
+function linesLeft(id){ let n = 0; for (const m of sceneLines) n += m.get(id) || 0; return n; }
+function spoke(id){ for (let i = sceneLines.length - 1; i >= 0; i--) { const m = sceneLines[i]; if ((m.get(id) || 0) > 0) { m.set(id, m.get(id) - 1); return; } } }
+function expireActors(cur){ const n = actors.length; actors = actors.filter(a => a === cur || ((hist.length - (lastSpoke[a] || 0)) <= 8 && !(sceneLines.length && linesLeft(a) === 0))); return actors.length !== n; }
 function renderConv(){
   const box = $('cactors'); box.innerHTML = '';
   const xs = layout(actors.length), h = actorHeight(actors.length);
@@ -21653,7 +21772,7 @@ function renderConv(){
     const el = document.createElement('div'); el.className = 'ca' + (speakerId && speakerId !== id ? ' dim' : '') + (speakerId === id ? ' talk' : '');
     el.style.left = xs[i] + '%';
     const r = figs.get(id);
-    if (r && r.ok && r.px) { const S0 = pxScale(actors.length), S = S0 + (speakerId === id ? 1 : 0); el.classList.add('px'); el.style.width = (r.px.width * S) + 'px'; el.style.height = (r.px.height * S) + 'px'; el.style.setProperty('--bob', S0 + 'px'); const cv = document.createElement('canvas'); cv.width = r.px.width; cv.height = r.px.height; cv.getContext('2d').drawImage(r.px, 0, 0); el.appendChild(cv); }
+    if (r && r.ok && r.px) { const S0 = pxScale(actors.length), S = S0; el.classList.add('px'); el.style.setProperty('--sy', ((r.px.height + 1) / r.px.height).toFixed(4)); el.style.setProperty('--qy', ((r.px.height - 1) / r.px.height).toFixed(4)); el.style.setProperty('--qx', ((r.px.width + 1) / r.px.width).toFixed(4)); el.style.width = (r.px.width * S) + 'px'; el.style.height = (r.px.height * S) + 'px'; el.style.setProperty('--bob', S0 + 'px'); const cv = document.createElement('canvas'); cv.width = r.px.width; cv.height = r.px.height; cv.getContext('2d').drawImage(r.px, 0, 0); el.appendChild(cv); }
     else if (r && r.ok) { el.style.height = Math.min(98, h * (HEIGHT[id] || 1) * (speakerId === id ? 1.08 : 1)) + '%'; const cv = document.createElement('canvas'); cv.width = 256; cv.height = 320; cv.getContext('2d').drawImage(r.big, 0, 0); el.appendChild(cv); } else { el.style.height = h + '%'; el.classList.add('ghost'); loadFig(id); }
     box.appendChild(el);
   });
@@ -21726,9 +21845,9 @@ function say(l){
   return new Promise(res => {
     affNow = {};
     $('choices').innerHTML = ''; $('box').classList.remove('choosing', 'picklive');
-    const name = sub(l.name || (l.speaker ? ((l.alias && !met(l.speaker)) ? l.alias : shownName(l.speaker)) : (l.think ? 'Rowan' : null)));
+    const name = sub(l.name || (l.speaker ? ((l.alias && !met(l.speaker)) ? l.alias : tagName(l.speaker)) : (l.think ? 'Rowan' : null)));
     speakerId = l.speaker && l.speaker !== 'rowan' ? l.speaker : ((l.speaker === 'rowan' || l.think) ? '__rowan' : null);
-    if (speakerId && speakerId !== '__rowan') { addActor(speakerId); markSeen(speakerId); }
+    if (speakerId && speakerId !== '__rowan') { addActor(speakerId); markSeen(speakerId); spoke(speakerId); }
     expireActors(speakerId);
     renderConv();
     hist.push({ name, text: sub(l.text), think: !!l.think, shake: !!l.shake }); if (hist.length > 300) hist.shift();
@@ -21810,7 +21929,7 @@ const runner = cmpMakeRunner(io);
 
 // ───────── Ablauf: Karte = Erkundung, Gespräch = Szene ─────────
 async function fade(fn){ const f = $('fade'); f.classList.add('on'); await sleep(300); await fn(); await sleep(70); f.classList.remove('on'); }
-function setView(v){ view = v; $('conv').hidden = v !== 'conv'; $('cactors').hidden = v !== 'conv'; $('mapRoot').hidden = v !== 'map'; if (CMAP) CMAP.pause(v !== 'map'); renderTop(); }
+function setView(v){ view = v; $('app').classList.toggle('mapview', v === 'map'); $('conv').hidden = v !== 'conv'; $('cactors').hidden = v !== 'conv'; $('mapRoot').hidden = v !== 'map'; if (CMAP) CMAP.pause(v !== 'map'); renderTop(); }
 async function playScene(id, nested){
   const sc = STORY.scenes[id];
   if (!sc) { console.error('Scene missing', id); return null; }
@@ -21819,7 +21938,9 @@ async function playScene(id, nested){
   if (sc.background !== undefined) sceneBg(sc.background);
   if (sc.music !== undefined) io.music(sc.music);
   let res = null;
+  const lines = countSays(sc.steps || []); sceneLines.push(lines);
   try { res = await runner.runSteps(sc.steps || []); } catch (e) { console.error('Scene ' + id, e); await say({ text: '[Error in scene ' + id + ': ' + e.message + ']' }); }
+  finally { const i = sceneLines.lastIndexOf(lines); if (i >= 0) sceneLines.splice(i, 1); }
   mutate(s => { s.scenesDone[id] = true; });
   if (sc.time) addTime(sc.time);
   return res;
@@ -22125,6 +22246,7 @@ document.addEventListener('keydown', (e) => {
 }, true);
 document.addEventListener('pointerdown', unlockAudio, { once: true });
 $('box').addEventListener('click', () => advance());
+try { if (new URLSearchParams(location.search).has('dev') || localStorage.getItem('academy_dev') === '1') $('app').classList.add('dev'); } catch (e) {}
 $('bBack').onclick = (e) => { e.stopPropagation(); back(); };
 $('bPresent').onclick = (e) => { e.stopPropagation(); toPresent(); };
 $('bPeople').onclick = () => openPanel('people'); $('bDeck').onclick = () => openPanel('deck');

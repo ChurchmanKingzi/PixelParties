@@ -26,6 +26,14 @@
     send({ type: 'music', track: trackOf(key) });
   };
   const resendMusic = () => send({ type: 'music', track: trackOf(curMusic) });
+  // Klänge über das Spiel (gleiche Lautstärke; Fanfaren dämpfen dort die Musik). Direkt nach einem Duell hat das Spielfeld
+  // die Sieges-/Niederlagen-Fanfare schon gespielt: die Szene spielt sie dann nicht noch einmal.
+  let duelEndedAt = 0;
+  sfx = function (name, vol) {   // eslint-disable-line no-global-assign
+    if (!name || !audioOn) return;
+    if ((name === 'victory' || name === 'defeat') && Date.now() - duelEndedAt < 15000) return;
+    send({ type: 'sfx', name, vol: vol == null ? 0.45 : vol });
+  };
 
   // ── Spielstand verdichten / entpacken ──
   const KEY_AT = KEY + '_at', slotKey = (n) => KEY + '_slot' + n;
@@ -131,8 +139,11 @@
     const result = await new Promise(res => {
       waiter = res;
       flush();
-      send({ type: 'duel', duelId: step.duel, opponent: id, opponentName: shownName(id, step), avatar: avatarOf(id), deck: deckForServer() });
+      let me = null; try { me = window.playerSprite ? window.playerSprite(1).toDataURL('image/png') : null; } catch (e) {}
+      const pv = (S.vars && S.vars.pn) || 'Rowan', pl = (S.vars && S.vars.pl) || 'Vance';
+      send({ type: 'duel', duelId: step.duel, opponent: id, opponentName: shownName(id, step), avatar: avatarOf(id), deck: deckForServer(), playerName: pv + ' ' + pl, playerAvatar: me });
     });
+    duelEndedAt = Date.now();
     resendMusic();
     if (result.error) await say({ text: 'The duel could not start: ' + result.error });
     return !!result.won;
@@ -177,10 +188,23 @@
     location.reload();
   };
 
+  // ── Booster: Öffnung wie im Shop des Spiels (gleiche Animation, Tooltips beim Überfahren) ──
+  let boosterWaiter = null;
+  window.ppAcademyBooster = (pack, after) => {
+    try { unlockAudio(); } catch (e) {}
+    const o = $('overlay'); if (o) { o.hidden = true; o.innerHTML = ''; }
+    boosterWaiter = () => { if (window.PPCards) window.PPCards.open('coll'); if (typeof after === 'function') after(); };
+    send({ type: 'booster', cards: pack });
+  };
+  window.addEventListener('message', (e) => {
+    if (e.origin !== ORIGIN || !e.data || e.data.pp !== 'academy' || e.data.type !== 'booster_done') return;
+    const w = boosterWaiter; boosterWaiter = null; if (w) w();
+  });
+
   // ── Verlassen ──
   const leave = document.createElement('button');
   leave.className = 'sm'; leave.id = 'bLeave'; leave.textContent = 'Leave'; leave.title = 'Back to the main menu of Pixel Parties';
   leave.onclick = () => { try { sfx('ui_click', .4); } catch (e) {} flush(); send({ type: 'exit' }); };
-  const top = $('top'); if (top) top.appendChild(leave);
+  const top = $('grpSys') || $('top'); if (top) top.appendChild(leave);
   send({ type: 'ready' });
 })();

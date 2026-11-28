@@ -3698,6 +3698,8 @@ function App() {
         '.card-tooltip-info',
         '.board-tooltip',
         '.tooltip.card-tooltip',
+        // Kampagnen-Deck-Editor (Story-Modus und Pixel Academy): die feste Vorschauspalte scrollt selbst.
+        '.cmp-deck-side',
       ];
       for (const sel of selectors) {
         const els = document.querySelectorAll(sel);
