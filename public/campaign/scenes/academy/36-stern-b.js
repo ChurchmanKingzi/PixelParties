@@ -3,7 +3,7 @@
 // Beim Übertragen: helpers.story (= { world, scenes }) und helpers.data (Personen, Bezeichnungen; siehe data.json) muss der Lader bereitstellen;
 // io.popup({ type: 'aff' | 'met' | 'deck', … }) ist optional (ohne es entfallen nur die Einblendungen).
 // Der Runner muss Texte als Funktion erlauben (text: (s) => …, ausgewertet mit dem Spielstand) und beim card-Schritt die Seltenheit (rarity) beachten; s.deck = Rowans aktuelles Deck, s.owned = Sammlung je Seltenheit.
-const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA } = helpers;
+const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN } = helpers;
 /* ───────────────────────── SUNNY ───────────────────────── */
 scene("ferry_sunny", {
   steps: [
@@ -1437,6 +1437,7 @@ scene("isle_sunny", {
         { text: "You take your shoes off and stand in it. It is warmer than any sea you have ever met. Sunny says nothing at all for nearly a whole minute, which you suspect is a present." },
         AFF("sunny", 1, "Got his feet wet")
       ] },
+      CHALLENGE("sunny"),
       { text: "\"I'll leave you to the counting.\"", steps: [
         { say: "rowan", text: "\"I'll leave you to the counting.\"" },
         { say: "sunny", text: "\"Three hundred and forty. Go on. See you in the water.\"" }
@@ -1448,6 +1449,7 @@ scene("isle_sunny", {
     { label: "later" },
     { text: "Sunny is in up to her knees now, arms folded, still facing the shallows." },
     { say: "sunny", text: "\"Don't talk to me, I'm at four hundred and I've lost my place twice. …No, talk to me. I can do both. Barely.\"" },
+    CHAL_ASK("sunny", "Leave her to the counting."),
     { time: 3 },
     { end: true }
   ]
@@ -1507,11 +1509,13 @@ scene("isle_freddie", {
     ] },
     { say: "freddie", text: "\"Right. He goes home now. Back under in a minute — there's something else down there and it's *bigger*.\"" },
     { flag: "isle_freddie_done" },
+    CHAL_ASK("freddie", "Leave her to the sea."),
     { time: 5 },
     { end: true },
     { label: "later" },
     { text: "She surfaces, pushes the goggles up, sees it is you, and holds up a finger: wait." },
     { say: "freddie", text: "\"It was a sea cucumber. I'm not going to make you hold that one. I'm a good friend.\"" },
+    CHAL_ASK("freddie", "Leave her to the sea."),
     { time: 3 },
     { end: true }
   ]
@@ -1565,6 +1569,7 @@ scene("isle_marit", {
         { text: "It weighs what a small piano weighs. She narrates the ascent, step by step, in the voice of a mountaineering film, and credits you by name at the top." },
         AFF("marit", 2, "Carried the stage")
       ] },
+      CHALLENGE("marit"),
       { text: "\"I'll let you get back to the sound check.\"", steps: [
         { say: "rowan", text: "\"I'll let you get back to the sound check.\"" },
         { say: "marit", text: "\"Go! But walk out *through* the gate, not round it. It's an exit. Use it.\"" }
@@ -1576,6 +1581,7 @@ scene("isle_marit", {
     { label: "later" },
     { text: "The trunk has reached the top step. Marit is sitting on it with a bowl in her lap, blowing on a spoon." },
     { say: "marit", text: "\"Soup. For the Tragic Artist. I am testing it for poison.\" A pause, and the ordinary voice. \"It's very good. She's getting half.\"" },
+    CHAL_ASK("marit", "Leave her to the soup."),
     { time: 3 },
     { end: true }
   ]
@@ -1633,11 +1639,13 @@ scene("isle_rafa", {
       ] }
     ] },
     { flag: "isle_rafa_done" },
+    CHAL_ASK("rafa", "Leave him to the onions."),
     { time: 5 },
     { end: true },
     { label: "later" },
     { text: "The onions are finished. He has been promoted, apparently, to peppers." },
     { say: "rafa", text: "\"Supper is at six. I have seen the pot.\" He kisses his fingertips, briefly, so that the range will not see. \"Come hungry. That is an instruction.\"" },
+    CHAL_ASK("rafa", "Leave him to the peppers."),
     { time: 3 },
     { end: true }
   ]

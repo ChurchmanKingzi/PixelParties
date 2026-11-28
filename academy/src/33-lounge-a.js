@@ -2489,12 +2489,14 @@ scene("isle_gideon", {
     { say: "gideon", text: "\"They are at K. You will forgive me if I watch the door.\"" },
     NOTE("gideon", "Waited an hour at the Trial Domes reading other people's decks off their faces. Reads the public board for your name first."),
     { flag: "isle_gideon_done" },
+    CHAL_ASK("gideon", "Leave him to the door."),
     { time: 5 },
     { end: true },
     { label: "later" },
     { text: "He has not moved from the edge of the group. A small black notebook goes back into his inside pocket as you come up, without hurry." },
     { say: "gideon", text: "\"Vance. They are at M. Two more, and then I shall be obliged to stop watching and be watched.\"" },
     { say: "gideon", text: "\"Go and see your cove. Somebody ought to.\"" },
+    CHAL_ASK("gideon", "Leave him to the door."),
     { time: 3 }
   ]
 });
@@ -2536,12 +2538,14 @@ scene("isle_anni", {
     { say: "anni", text: "\"There were no other candidates.\" A beat, and then, more quietly: \"I did look.\"" },
     NOTE("anni", "Spent the afternoon watching Ms Kirishima judge. Has drafted a lights-out for her corridor in the Spectral Tower."),
     { flag: "isle_anni_done" },
+    CHAL_ASK("anni", "Leave her to the sightline."),
     { time: 5 },
     { end: true },
     { label: "later" },
     { text: "She has moved exactly as far as the shade has, and no further. The booklet is closed on one finger." },
     { say: "anni", text: "\"Mr Vance. Dome one has had a single appeal. It was denied, correctly, in two sentences.\"" },
     { say: "anni", text: (s)=>"\"I counted the sentences. Good " + (s.minutes < 720 ? "morning" : s.minutes < 1080 ? "afternoon" : "evening") + ".\"" },
+    CHAL_ASK("anni", "Leave her to the shade."),
     { time: 3 }
   ]
 });
@@ -2592,6 +2596,7 @@ scene("isle_inya", {
       { text: "Sit down on the step and talk a while.", when: (s)=>!s.flags["chat_inya_done"], steps: [
         { scene: "chat_inya" }
       ] },
+      CHALLENGE("inya"),
       { text: "Leave her to the unpacking.", steps: [
         { say: "rowan", text: "\"I'll leave you to it.\"" },
         { say: "inya", text: "\"Supper's at six. Mind the bunting on your way out, it's level.\"" }
@@ -2607,6 +2612,7 @@ scene("isle_inya", {
       { text: "Talk.", when: (s)=>!s.flags["chat_inya_done"], steps: [
         { scene: "chat_inya" }
       ] },
+      CHALLENGE("inya"),
       { text: "Go quietly.", steps: [
         { text: "You go quietly. The bunting does not so much as swing." }
       ] }
@@ -2656,6 +2662,7 @@ scene("isle_tomi", {
       { text: "Sit down on the step and talk a while.", when: (s)=>!s.flags["chat_tomi_done"], steps: [
         { scene: "chat_tomi" }
       ] },
+      CHALLENGE("tomi", "Ask Tomi for a game."),
       { text: "Leave him to the counter.", steps: [
         { say: "rowan", text: "\"I'll leave you to the counter.\"" },
         { say: "tomi", text: "\"Supper's at six. I've got two to one on fish. Don't tell the ladle.\"" }
@@ -2670,6 +2677,7 @@ scene("isle_tomi", {
       { text: "Sit down and talk a while.", when: (s)=>!s.flags["chat_tomi_done"], steps: [
         { scene: "chat_tomi" }
       ] },
+      CHALLENGE("tomi", "Ask Tomi for a game."),
       { text: "Wave and walk on.", steps: [
         { say: "tomi", text: "\"Come back with something to trade! Or a rumour! Rumours are free to bring in!\"" }
       ] }

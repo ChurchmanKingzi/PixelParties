@@ -52,6 +52,7 @@ scene("isle_odalys", {
         { flag: "isle_odalys_peeled" },
         { time: 15 }
       ] },
+      CHALLENGE("odalys", "Ask whether she plays cards."),
       { text: "\"Six o'clock. I'll be there.\"", steps: [
         { say: "rowan", text: "\"Six o'clock. I'll be there.\"" },
         { say: "odalys", text: "\"I know you will. I have counted you.\"" },

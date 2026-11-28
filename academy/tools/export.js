@@ -14,8 +14,9 @@ parsed.forEach((p, i) => {
   let body = p.b.filter(b => !(b.id && last[b.id] !== i)).map(b => b.text).join('\n'); const count = p.b.filter(b => b.id && last[b.id] === i).length;
   body = body.replace(/^<script>\/\*[^\n]*\*\/\n?/, '').replace(/<\/script>\s*$/, '');
   body = body.replace(/^\(function\(world,scene\)\{[^\n]*\n?/m, '').replace(/\n\}\)\(defineWorld,defineScene\);\s*$/, '\n');
-  if (p.f === '05-helpers.js') body = body.replace(/^const (AFF|MET|DECK|NOTE|REL|PHOTO|DECKCOUNT|WORDS|ALPHA) = /gm, 'helpers.$1 = ');
-  else if (/\b(AFF|MET|DECK|NOTE|REL|PHOTO|DECKCOUNT|WORDS|ALPHA)\(/.test(body)) body = 'const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA } = helpers;\n' + body;
+  // Herausfordern (CHAL…): die Helfer rufen einander und AFF/NOTE auf, darum bleiben sie zusätzlich als lokale Konstanten stehen
+  if (p.f === '05-helpers.js') body = body.replace(/^const (AFF|MET|DECK|NOTE|REL|PHOTO|DECKCOUNT|WORDS|ALPHA) = /gm, 'helpers.$1 = ').replace(/^const (CHAL\w*) = /gm, 'const $1 = helpers.$1 = ').replace(/^(const CHAL\w* = helpers\.CHAL\w* = .*)$/m, 'const { AFF, NOTE } = helpers;\n$1');
+  else if (/\b(AFF|MET|DECK|NOTE|REL|PHOTO|DECKCOUNT|WORDS|ALPHA|CHAL\w*)\(/.test(body)) body = 'const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN } = helpers;\n' + body;
   if (/\bSTORY\b|\bDATA\b/.test(body)) body = 'const STORY = helpers.story, DATA = helpers.data;\n' + body;
   if (p.f !== '00-world.js' && p.f !== '05-helpers.js' && p.f !== '90-people.js' && !count) return;   // nichts mehr übrig (alle Szenen ersetzt)
   const name = NAMES[p.f] || p.f; fs.writeFileSync(path.join(dst, name), HEAD + body.trim() + '\n', 'utf8'); n++; total += count;

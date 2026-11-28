@@ -156,3 +156,60 @@ helpers.ALPHA = (s) => {
 };
 helpers.WORDS = (n) => { const a = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'], t = ['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety']; if (n < 20) return a[n]; if (n < 100) return t[Math.floor(n / 10)] + (n % 10 ? '-' + a[n % 10] : ''); return String(n); };
 helpers.PHOTO = (id, subject, o) => ({ run: (s) => { o = o || {}; s.photos = s.photos || []; if (s.photos.some(p => p.id === id)) return; s.photos.push({ id, subject, who: o.who || [], off: !!o.off, day: s.day, minutes: s.minutes, place: s.location, developed: false }); }, _h: ['photo', id, subject, (o && o.off) ? 'off' : 'seen'] });
+// ── Herausfordern beim freien Erkunden (Tag 1, Insel, zwischen Ankunft und Placement-Aufruf um 13:30) ──
+// Nach dem ersten Text einer Figur (isle_<id>, Veranden row_b2/4/6) bietet ihre Auswahl „Challenge <Name> to a duel.“ an.
+// Die Antwort steht in der Szene chal_<id> (46-isle-challenge.js), gebaut mit CHAL(id, cfg). Ob die Figur annimmt, ablehnt
+// oder eine Bedingung stellt, entscheidet die erste passende Regel in cfg.rules (Flags, Affinität, Fähren-Duelle s.duels).
+//   CHALLENGE(id, text)   Auswahl-Option (für eine vorhandene choice); nur sichtbar, solange CHAL_OPEN(id) gilt
+//   CHAL_ASK(id, leave)   eigener Auswahl-Schritt: „Challenge …“ / leave (Standard „Leave it there.“), für Szenen-Enden
+//   CHAL_PORCH(ids, text) eine Option für eine Veranda: öffnet die Auswahl unter den dreien, die noch offen sind
+//   CHAL_OPEN(id)         Bedingung: Tag 1, vor den Placements (vor 13:30, placement_done/placement_call noch nicht),
+//                         Name bekannt (met_<id>), und die Figur hat nicht endgültig abgesagt (chal_<id>_no)
+// Flags: chal_<id>_done (Inselduell gespielt; Ergebnis in s.duels["isle_<id>"]: "won" = Rowan hat gewonnen),
+//        chal_<id>_no (endgültige Absage für heute; die Option verschwindet). Ein zweites Mal sagt jede Figur freundlich ab.
+// Zeit: ein Duell kostet 30 Minuten; ab 13:01 reicht es nicht mehr bis zum Aufruf, dann sagt die Figur aus Zeitgründen ab.
+// cfg: { name: "Voller Name" (Duell-Anzeige), ask: Rowans Frage, table: Erzählzeile vor dem Duell,
+//        rules: [ { when, steps, duel: true | {table, win, lose, noteWin, noteLose}, bet: {take, leave, yes, no, win, lose, table},
+//                   no: true (endgültig) } ],  — Strings in steps/win/lose/again/late sind Zeilen der Figur
+//        win/lose: Reaktion auf Rowans Sieg bzw. Niederlage, affWin/affLose: [n, "why"], noteWin/noteLose, again, late }
+const { AFF, NOTE } = helpers;
+const CHAL_NAMES = helpers.CHAL_NAMES = { junho: "Jun-ho", odalys: "Mama Odalys" };
+const CHAL_NAME = helpers.CHAL_NAME = (id) => CHAL_NAMES[id] || (id.charAt(0).toUpperCase() + id.slice(1));
+const CHAL_PRE = helpers.CHAL_PRE = (s) => s.day === 1 && s.minutes < 810 && !s.flags["placement_done"] && !(s.eventsDone && s.eventsDone["placement_call"]);
+const CHAL_OPEN = helpers.CHAL_OPEN = (id) => (s) => CHAL_PRE(s) && !!s.flags["met_" + id] && !s.flags["chal_" + id + "_no"];
+const CHAL_LATE = helpers.CHAL_LATE = (s) => s.minutes > 780;
+const CHALLENGE = helpers.CHALLENGE = (id, text) => ({ text: text || ("Challenge " + CHAL_NAME(id) + " to a duel."), hint: "Duel", when: CHAL_OPEN(id), steps: [{ scene: "chal_" + id }] });
+const CHAL_ASK = helpers.CHAL_ASK = (id, leave) => ({ when: CHAL_OPEN(id), choice: [CHALLENGE(id), { text: leave || "Leave it there." }] });
+const CHAL_PORCH = helpers.CHAL_PORCH = (ids, text) => ({ text: text || "Ask the porch for a game.", hint: "Duel", when: (s) => ids.some(id => CHAL_OPEN(id)(s)),
+  steps: [{ choice: ids.map(id => CHALLENGE(id)).concat([{ text: "Not just now." }]) }] });
+const CHAL = helpers.CHAL = (id, c) => {
+  const P = "chal_" + id, out = [];
+  const one = (x) => typeof x === "string" ? { say: id, text: x } : x, many = (a) => (a || []).map(one);
+  const me = (t) => (t && t.charAt(0) === "\"") ? [{ say: "rowan", text: t }] : [];   // gesprochene Option: Rowan wiederholt sie
+  const aff = (a) => (a && a[0]) ? [AFF(id, a[0], a[1])] : [];
+  const fight = (x) => { x = x || {}; return [
+    ...((x.table || c.table) ? [{ text: x.table || c.table }] : []),
+    { duel: "isle_" + id, opponent: id, opponentName: c.name, mustWin: false,
+      onWin: [...many(x.win), ...many(c.win), ...aff(c.affWin), NOTE(id, x.noteWin || c.noteWin || "Lost a game to you on the island, before the placements.")],
+      onLose: [...many(x.lose), ...many(c.lose), ...aff(c.affLose), NOTE(id, x.noteLose || c.noteLose || "Beat you in a game on the island, before the placements.")] },
+    { flag: P + "_done" },
+    { time: c.time || 30 } ]; };
+  out.push(...me(c.ask || "\"Have you got time for a game before they call us?\""));
+  out.push({ when: (s) => !!s.flags[P + "_done"], jump: "again" });
+  c.rules.forEach((r, i) => out.push(r.when ? { when: r.when, jump: "r" + i } : { jump: "r" + i }));
+  c.rules.forEach((r, i) => {
+    out.push({ label: "r" + i });
+    if (r.duel || r.bet) out.push({ when: CHAL_LATE, jump: "late" });
+    out.push(...many(r.steps));
+    if (r.duel) out.push(...fight(r.duel === true ? null : r.duel));
+    if (r.bet) out.push({ choice: [
+      { text: r.bet.take, steps: [...me(r.bet.take), ...many(r.bet.yes), ...fight(r.bet)] },
+      { text: r.bet.leave, steps: [...me(r.bet.leave), ...many(r.bet.no)] } ] });
+    if (r.no) out.push({ flag: P + "_no" });
+    if (!r.duel && !r.bet) out.push({ time: 2 });
+    out.push({ end: true });
+  });
+  out.push({ label: "again" }, ...many(c.again || ["\"Once is plenty before the domes. Ask me another day.\""]), { flag: P + "_no" }, { time: 2 }, { end: true });
+  out.push({ label: "late" }, ...many(c.late || ["\"Not now. They call the Commons at half past one, and a proper game won't fit in before it.\""]), { time: 1 }, { end: true });
+  return out;
+};

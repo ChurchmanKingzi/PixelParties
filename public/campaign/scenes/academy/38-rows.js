@@ -3,7 +3,7 @@
 // Beim Übertragen: helpers.story (= { world, scenes }) und helpers.data (Personen, Bezeichnungen; siehe data.json) muss der Lader bereitstellen;
 // io.popup({ type: 'aff' | 'met' | 'deck', … }) ist optional (ohne es entfallen nur die Einblendungen).
 // Der Runner muss Texte als Funktion erlauben (text: (s) => …, ausgewertet mit dem Spielstand) und beim card-Schritt die Seltenheit (rarity) beachten; s.deck = Rowans aktuelles Deck, s.owned = Sammlung je Seltenheit.
-const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA } = helpers;
+const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN } = helpers;
 scene("ferry_maisie", {
   steps: [
     { when: (s)=>!!s.flags["met_maisie"], jump: "again" },
@@ -1490,7 +1490,7 @@ scene("row_b4", {
 scene("chat_row_b4", {
   steps: [
     { label: "top" },
-    { when: (s)=>!(s.flags["chat_maisie_done"] && s.flags["chat_fiona_done"] && s.flags["chat_leona_done"]), jump: "menu" },
+    { when: (s)=>!(s.flags["chat_maisie_done"] && s.flags["chat_fiona_done"] && s.flags["chat_leona_done"]) || ["maisie", "fiona", "leona"].some(id => CHAL_OPEN(id)(s)), jump: "menu" },
     { flag: "chat_row_b4_done" },
     { say: "maisie", text: "\"Right! That's the lot of us that's dry. You can come by any time. Just mind the hot end.\"" },
     { end: true },
@@ -1643,6 +1643,7 @@ scene("chat_row_b4", {
         ] },
         { when: (s)=>!!s.flags["chat_leona_1"] && !!s.flags["chat_leona_2"], flag: "chat_leona_done" }
       ] },
+      CHAL_PORCH(["maisie", "fiona", "leona"]),
       { text: "\"I should get on. It was good to see you all.\"", steps: [
         { say: "rowan", text: "\"I should get on. It was good to see you all.\"" },
         { say: "maisie", text: "\"Mind the cable, love!\"" },
@@ -1778,7 +1779,7 @@ scene("row_b6", {
 scene("chat_row_b6", {
   steps: [
     { label: "top" },
-    { when: (s)=>!(s.flags["chat_sammy_done"] && s.flags["chat_tobias_done"] && s.flags["chat_dmitri_done"]), jump: "menu" },
+    { when: (s)=>!(s.flags["chat_sammy_done"] && s.flags["chat_tobias_done"] && s.flags["chat_dmitri_done"]) || ["sammy", "tobias", "dmitri"].some(id => CHAL_OPEN(id)(s)), jump: "menu" },
     { flag: "chat_row_b6_done" },
     { say: "dmitri", text: "\"Hm.\" He draws the blanket up. \"That was a very full afternoon for bungalow 6. We shall need the evening to recover from it.\"" },
     { end: true },
@@ -1908,6 +1909,7 @@ scene("chat_row_b6", {
         ] },
         { when: (s)=>!!s.flags["chat_dmitri_1"] && !!s.flags["chat_dmitri_2"], flag: "chat_dmitri_done" }
       ] },
+      CHAL_PORCH(["sammy", "tobias", "dmitri"]),
       { text: "\"I should get on. Good to see you all.\"", steps: [
         { say: "rowan", text: "\"I should get on. Good to see you all.\"" },
         { say: "sammy", text: (s)=>s.minutes < 720 ? "\"Good — morning. Yes. Good morning.\"" : s.minutes < 1080 ? "\"Good — afternoon. Yes. Good afternoon.\"" : "\"Good — evening. Yes. Good evening.\"" },

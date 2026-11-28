@@ -3,7 +3,7 @@
 // Beim Übertragen: helpers.story (= { world, scenes }) und helpers.data (Personen, Bezeichnungen; siehe data.json) muss der Lader bereitstellen;
 // io.popup({ type: 'aff' | 'met' | 'deck', … }) ist optional (ohne es entfallen nur die Einblendungen).
 // Der Runner muss Texte als Funktion erlauben (text: (s) => …, ausgewertet mit dem Spielstand) und beim card-Schritt die Seltenheit (rarity) beachten; s.deck = Rowans aktuelles Deck, s.owned = Sammlung je Seltenheit.
-const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA } = helpers;
+const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN } = helpers;
 // Strang „Sammy & Fiona“ — eingehängt (Testfassung ab Tag 2, siehe 45-days.js und 90-people.js). Sammy läuft Fiona hinterher wie ein Fan und will von ihr
 // lernen (Auftreten, Pausen, Kerze, Mantel); über die ersten Wochen werden die beiden sehr gute Freunde. Rowan stolpert in
 // jede Stufe hinein oder wird hineingezogen. Bewunderung, KEIN Schwarm: Sammy will sein wie sie, nicht mit ihr zusammen sein.

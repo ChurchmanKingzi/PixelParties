@@ -188,6 +188,21 @@
       if (changed) m.terr = TR;
     }
   }
+  // Dinge, die das Gelände nicht selbst sperrt, durch die man aber nicht laufen soll (Volleyballnetz, Schild, Bänke, Boote an Land):
+  // ihre Fußzeile wird gesperrt.
+  function blockObjs(D) {
+    if (window.__ppNoBlockObjs) return;
+    const SOLID = /^(volley|sign|i_bench_in|boat_)/, T = 16;
+    for (const [id, m] of Object.entries(D.maps)) {
+      if (!m.objs) continue; const B = bytes(m.block).slice(); let changed = 0;
+      for (const o of m.objs) {
+        const n = D.names[o[0]], md = D.ometa[o[0]]; if (!n || !md || md[6] || !SOLID.test(n)) continue;
+        const left = o[1] - md[8], y = Math.floor((o[2] - 1) / T); if (y < 0 || y >= m.h) continue;
+        for (let cx = Math.floor((left + 2) / T); cx <= Math.floor((left + md[2] - 3) / T); cx++) if (cx >= 0 && cx < m.w && B[y * m.w + cx] !== 1) { B[y * m.w + cx] = 1; changed++; }
+      }
+      if (changed) m.block = B;
+    }
+  }
   async function ship(D, base) {
     const F = D.maps.ferry; if (!F || D.__ship) return D; D.__ship = true;
     const idx = (n) => D.names.indexOf(n), iDH = idx('ship_deckhouse'), iST = idx('ship_stair');
@@ -196,6 +211,7 @@
     let img; try { img = await loadImg(base + 'objects.png'); } catch (e) { return D; }
     try { maskDiagonals(D, img); } catch (e) { console.warn('maskDiagonals', e); }
     try { fixEdges(D); } catch (e) { console.warn('fixEdges', e); }
+    try { blockObjs(D); } catch (e) { console.warn('blockObjs', e); }
     const md = D.ometa[iDH], ms = D.ometa[iST], dl = dhO[1] - md[8], dt = dhO[2] - md[3], sl = stO[1] - ms[8], st = stO[2] - ms[3];
     const RAIL = 213, G0 = 43, G1 = 65;            // Zeile der Dachreling (Bildzeile), Spalten des Treppenschachts in der Front
     for (const n of ['ship_base_0', 'ship_base_1']) {
