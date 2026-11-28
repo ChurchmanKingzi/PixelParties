@@ -338,12 +338,13 @@
       if (sayTimer) { clearInterval(sayTimer); sayTimer = null; } sayFull = null;
       elSay.innerHTML = ''; if (title) { const b = document.createElement('b'); b.textContent = title; elSay.append(b); }
       const body = document.createTextNode(''); elSay.append(body); const i = document.createElement('i'); i.textContent = de ? '▼ Leertaste' : '▼ Space'; elSay.append(i);
-      const words = String(text || '').split(/(\s+)/);
-      if (reveal > 0 && words.length > 2) {
-        let n = 0; const step = Math.max(45, Math.round(reveal / Math.ceil(words.length / 2))); i.style.visibility = 'hidden';
-        sayFull = () => { clearInterval(sayTimer); sayTimer = null; sayFull = null; body.data = text; i.style.visibility = ''; };
-        sayTimer = setInterval(() => { n += 2; body.data = words.slice(0, n).join(''); if (n >= words.length) sayFull(); }, step);
-      } else body.data = text || '';
+      // Schreibmaschine: Buchstabe für Buchstabe in gleichmäßigem, kurzem Takt (reveal = ms je Zeichen, Standard 26)
+      const full = String(text || '');
+      if (reveal && full.length > 1) {
+        let n = 0; const ms = reveal === true ? 26 : Math.max(12, Math.min(60, reveal)); i.style.visibility = 'hidden';
+        sayFull = () => { clearInterval(sayTimer); sayTimer = null; sayFull = null; body.data = full; i.style.visibility = ''; };
+        sayTimer = setInterval(() => { n += 1; body.data = full.slice(0, n); if (n >= full.length) sayFull(); }, ms);
+      } else body.data = full;
       elSay.hidden = false; keys.clear(); pointer = null;
     }
     const closeSay = () => { if (sayFull) { sayFull(); return; } elSay.hidden = true; };
@@ -467,6 +468,7 @@
       if (face < 0) { g.save(); g.translate(x + 18, y + oy); g.scale(-1, 1); g.drawImage(sheet, sx, 0, 18, 22, 0, 0, 18, 22); g.restore(); }
       else g.drawImage(sheet, sx, 0, 18, 22, x, y + oy, 18, 22);
     }
+    let noFigs = false;   // backdrop(): nur Boden und Dinge, ohne Figuren und Markierungen
     function draw(time) {
       const frame = Math.floor(time / 380);
       g.fillStyle = A.inside ? '#0e0c16' : '#1b2a5c'; g.fillRect(0, 0, VW, VH);
@@ -482,6 +484,7 @@
       // so laufen sie so gleichmäßig wie er. Früher sprangen sie von Spurpunkt zu Spurpunkt und zitterten gegen den pixelfesten Spieler.
       const along = (dist) => { let px = P.x, py = P.y, left = dist; for (const t of trail) { const d = Math.hypot(t[0] - px, t[1] - py); if (d >= left && d > 0) { const k = left / d; return [px + (t[0] - px) * k, py + (t[1] - py) * k]; } left -= d; px = t[0]; py = t[1]; } return trail.length ? [px, py] : null; };
       followers.forEach((f, i) => { const t = along(20 * (i + 1)) || [P.x, P.y - 1]; f.x = t[0]; f.y = t[1]; f.face = t[0] < P.x - 1 ? 1 : t[0] > P.x + 1 ? -1 : P.face; figs.push({ y: f.y - 0.01, x: f.x, p: f, walk: true, sheet: f.sprite }); });
+      if (noFigs) figs.length = 0;
       figs.sort((a, b) => a.y - b.y);
       const drawFig = f => f.me ? drawFigure(hero, P.moving ? Math.floor(P.step) % 2 : 0, P.x, P.y, P.face) : drawFigure(f.p.sprite, f.walk ? (P.moving ? Math.floor(P.step + 1) % 2 : 0) : Math.floor(time / 600 + f.p.x) % 6 === 0 ? 1 : 0, f.p.x, f.p.y, f.p.face);
       const list = [];
@@ -506,7 +509,7 @@
       for (let i = 0; i < list.length; i++) { while (fi < figs.length && figs[fi].at <= i) place(figs[fi++]); drawObj(list[i]); }
       while (fi < figs.length) place(figs[fi++]);
       // Anklickbare Stellen: ein kleines Pixel-Karo darüber, das im Sekundentakt hart blinkt (kein weiches Pulsieren)
-      if (Math.floor(time / 500) % 2 === 0) for (const sp of spots) {
+      if (!noFigs && Math.floor(time / 500) % 2 === 0) for (const sp of spots) {
         if (sp.map !== A.id) continue;
         const cx = Math.round(sp.x - cam.x), cy = Math.round(sp.y - 20 - cam.y);
         g.fillStyle = '#141020'; g.fillRect(cx - 1, cy - 3, 3, 7); g.fillRect(cx - 3, cy - 1, 7, 3); g.fillRect(cx - 2, cy - 2, 5, 5);
@@ -663,6 +666,8 @@
         return s + (pts.length - 2) * (o.holdMs || 0);
       },
       get panning() { return !!camPan; },
+      // Bild des aktuellen Ausschnitts ohne Figuren (Hintergrund für Gespräche im Freien, wo es kein gemaltes Bild gibt)
+      backdrop() { noFigs = true; try { draw(performance.now()); return cv.toDataURL(); } catch (e) { return null; } finally { noFigs = false; } },
       hideSay() { elSay.hidden = true; },
       where() { return { map: A.id, x: Math.round(P.x), y: Math.round(P.y), place: here ? here.id : null, inside: A.inside }; },
       hasPlace: pid => !!placeOf[pid], placeOf: pid => placeOf[pid] ? placeOf[pid][0] : null,

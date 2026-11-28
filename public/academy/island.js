@@ -203,6 +203,17 @@
       if (changed) m.block = B;
     }
   }
+  // Einzelne Dinge entfernen (Autor: zwei Laternen viel zu dicht beieinander am Pool-Gelände); ihre Fußzelle wird wieder frei.
+  function removeObjs(D) {
+    const GONE = [['campus_sw', 'lamp', 536, 272]], T = 16;
+    for (const [mid, name, x, y] of GONE) {
+      const m = D.maps[mid]; if (!m || !m.objs) continue;
+      const i = m.objs.findIndex(o => D.names[o[0]] === name && o[1] === x && o[2] === y); if (i < 0) continue;
+      m.objs.splice(i, 1);
+      const B = bytes(m.block).slice(), cx = Math.floor(x / T), cy = Math.floor((y - 1) / T);
+      if (B[cy * m.w + cx] === 1) { B[cy * m.w + cx] = 0; m.block = B; }
+    }
+  }
   async function ship(D, base) {
     const F = D.maps.ferry; if (!F || D.__ship) return D; D.__ship = true;
     const idx = (n) => D.names.indexOf(n), iDH = idx('ship_deckhouse'), iST = idx('ship_stair');
@@ -211,6 +222,7 @@
     let img; try { img = await loadImg(base + 'objects.png'); } catch (e) { return D; }
     try { maskDiagonals(D, img); } catch (e) { console.warn('maskDiagonals', e); }
     try { fixEdges(D); } catch (e) { console.warn('fixEdges', e); }
+    try { removeObjs(D); } catch (e) { console.warn('removeObjs', e); }
     try { blockObjs(D); } catch (e) { console.warn('blockObjs', e); }
     const md = D.ometa[iDH], ms = D.ometa[iST], dl = dhO[1] - md[8], dt = dhO[2] - md[3], sl = stO[1] - ms[8], st = stO[2] - ms[3];
     const RAIL = 213, G0 = 43, G1 = 65;            // Zeile der Dachreling (Bildzeile), Spalten des Treppenschachts in der Front

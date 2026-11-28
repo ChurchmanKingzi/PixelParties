@@ -97,7 +97,8 @@ const STORY = helpers.story, DATA = helpers.data;
 //     gilt als Versager (Rana letztes Jahr); Elitäre (Gideon, Ashton, Jessica) und Ehrgeizige (Inya) urteilen, die meisten nicht.
 //     Details: curriculum.STANDING in der Bibel.
 //     TAG 1: Die Tafel auf dem Quad zeigt nur die oberen Jahrgänge (106 Namen, unten leere Reihen). Die 38 First-Years spielen
-//     die Placements: DREI Runden im Schweizer System am Nachmittag (je Wohnheim gerufen; Rowan mit den Commons, Runde 1 gegen
+//     die Placements: DREI Runden im Schweizer System am Nachmittag (die Wohnheime wechseln sich an den Tischen ab, mit Pausen zwischen
+//     den Runden; Rowan mit den Commons, Runde 1 gegen
 //     Rana, dann gegen Gegner gleicher Bilanz, siehe placement_duel). Daraus ein VORLÄUFIGER Rang im Block 107–144 auf einer Karte
 //     („PROVISIONAL — RANK n OF 144“, 3–0 oben, 0–3 unten), dazu eine Belohnung je Bilanz. Ms Kirishima registriert dabei das
 //     gespielte Deck als Ladder-Liste; Änderungen am Council-Schalter (nachmittags), gültig ab dem nächsten Morgen.
@@ -148,7 +149,8 @@ const STORY = helpers.story, DATA = helpers.data;
 // WORDS(n)             Zahl als englisches Wort ("sixty"), ab 100 als Ziffern.
 // ALPHA(s)             Rowans Platz in der alphabetischen Liste der 38 First-Years nach Nachnamen. Der Nachname ist frei
 //                      wählbar (s.vars.pl, Standard Vance): { pos, of, letter, where: 'first'|'front'|'middle'|'end'|'last' }.
-//                      Für Teobalts Abfahrtsliste, die Reihenfolge der Placement-Duelle usw. — nie fest „near the end“ schreiben.
+//                      Für Teobalts Abfahrtsliste usw. — nie fest „near the end“ schreiben. NICHT für die Placements: die laufen nach
+//                      Wohnheim und Bilanz (Schweizer System), es gibt dort keine alphabetische Reihenfolge.
 // Belohnungen: { card: "Kartenname", rarity: "rare" } (eine Kopie in dieser Seltenheit, Standard common),
 //              { item: "Booster Pack" } (im Cards-Fenster zu öffnen), { coins: 10 } (Smug Coins).
 helpers.AFF = (id, n, why) => ({ add: { ['aff_' + id]: n }, run: (s, io) => { if (io && io.popup) io.popup({ type: 'aff', id, n, why }); }, _h: ['aff', id, n, why] });
@@ -189,6 +191,23 @@ const PLACEMENT = (s) => {
     words: ['no wins in three', 'one win in three', 'two wins in three', 'three wins in three'][wins] || '',
     rana: d.placement_rana || null, r2: v.placement_r2 || null, r3: v.placement_r3 || null, rank: v.ladder || null, of: PL_UPPER + ALPHA(s).of };
 };
+// ── Placement-Nachmittag (Tag 1): Etappen, Aufrufe, Pausen ── Szenen: placement_call/_duel/_r2/_r3 (14-14), Pausen 47-placement-afternoon.js,
+//   Figuren 90-people.js (Abschnitt „Placement-Nachmittag“). Die Wohnheime wechseln sich an den Tischen ab: Rare Hall und der Tower haben
+//   ihre erste Runde vor halb zwei; die Commons spielen um 13:30, ca. 14:45, ca. 15:45; dazwischen (die Pausen der Commons) spielen
+//   Rare Hall und der Tower ihre Runden 2 und 3. Gegen ca. 16:30 ist alles vorbei. KEINE alphabetische Reihenfolge, nirgends.
+//   s.vars.pl_phase: "r1" (Aufruf, Runde 1) · "p1" (Pause 1) · "r2" · "p2" · "r3" · "done". s.vars.pl_end1/pl_end2: Minute, zu der Runde 1/2 endete.
+//   PL_READY(s, r)  ab dann beginnt Runde r, wenn Rowan Zeynep fragt oder sich an den Tisch setzt
+//   PL_CALL(s, r)   Aufruf (Ereignis pl_call<r>, 47-placement-afternoon.js); wer „In a minute“ sagt (Flag pl_r<r>_called), den holt
+//                   Zeynep 12 Minuten später (pl_fetch<r>, Flag pl_r<r>_late: Ms. Kirishima notiert es)
+//   PL_HERE(s)      Rowan ist bei den Domes (Karte campus_west*, sonst Ort trial_dome/trial_dome_2/great_arena/duel_terraces)
+//   PL_IN(x, y)     EIN Schritt: Rowan steht nach dem Gespräch IN Dome 2 (Kachel x, y). Setzt den Ort trial_dome_2 (ohne Kartenplatz),
+//                   damit die Karte ihn nach dem Gespräch nicht wieder vor die Tür an den Platz „trial_dome“ stellt.
+const PL_PH = (s) => (s && s.vars && s.vars.pl_phase) || "";
+const PL_READY = (s, r) => Math.max(r === 2 ? 875 : 935, ((s && s.vars && s.vars["pl_end" + (r - 1)]) || 0) + 15);
+const PL_CALL = (s, r) => Math.max(r === 2 ? 885 : 945, ((s && s.vars && s.vars["pl_end" + (r - 1)]) || 0) + 25);
+const PL_HERE = (s) => { try { if (typeof CMAP !== "undefined" && CMAP && CMAP.A && CMAP.A.id) return /^campus_west/.test(CMAP.A.id); } catch (e) {}
+  return ["trial_dome", "trial_dome_2", "great_arena", "duel_terraces"].indexOf(s.location) >= 0; };
+const PL_IN = (x, y) => ({ run: (s) => { s.location = "trial_dome_2"; }, mapTo: ["campus_west__2", x, y] });
 // ── Herausfordern beim freien Erkunden (Tag 1, Insel, zwischen Ankunft und Placement-Aufruf um 13:30) ──
 // Nach dem ersten Text einer Figur (isle_<id>, Veranden row_b2/4/6) bietet ihre Auswahl „Challenge <Name> to a duel.“ an.
 // Die Antwort steht in der Szene chal_<id> (46-isle-challenge.js), gebaut mit CHAL(id, cfg). Ob die Figur annimmt, ablehnt

@@ -41,8 +41,13 @@ function whereText(){
 }
 // Hintergrund eines Gesprächs: steht Rowan in einem Raum ohne eigenes Bild, dient das passende Zimmerbild bzw. der Raum selbst als Kulisse.
 const mapPics = {};
+// Gemalte Hintergründe, die einen Innenraum zeigen: steht Rowan im Freien vor so einem Ort (z. B. zwischen den Trial Domes),
+// zeigt das Gespräch stattdessen den Kartenausschnitt um ihn herum (ohne Figuren) statt des Innenraums.
+const INTERIOR_BG = new Set(['trial_dome', 'commons_kitchen', 'commons_room', 'ferry_lounge', 'ferry_bridge']);
 function roomBg(){
-  const A = CMAP && CMAP.A; if (!A || !A.inside || view !== 'map') return null;
+  const A = CMAP && CMAP.A;
+  if (A && !A.inside && view === 'map') { const loc = W.locations[S.location] || {}; if (INTERIOR_BG.has(loc.background) && !/^ferry/.test(A.id)) return '@view'; return null; }
+  if (!A || !A.inside || view !== 'map') return null;
   if ((A.places || []).some(p => p.id === S.location)) return null;                    // der Ort der Geschichte hat sein eigenes Bild
   const n = window.CalderaIsland && CalderaIsland.bungalow(A.id);
   if (n === 1) return 'commons_kitchen'; if (n >= 2 && n <= 7) return 'commons_room';
@@ -51,6 +56,7 @@ function roomBg(){
 function bgUrl(name){
   if (!name) return 'none';
   if (name[0] !== '@') return 'url("assets/bg/' + name + '.png")';
+  if (name === '@view') { const u = CMAP && CMAP.backdrop && CMAP.backdrop(); return u ? 'url("' + u + '")' : 'none'; }
   const id = name === '@map' ? (CMAP && CMAP.placeOf(S.location)) : name.slice(1); if (!id || !CMAP) return 'none';
   try { if (!mapPics[id]) mapPics[id] = CMAP.picture(id).toDataURL(); return 'url("' + mapPics[id] + '")'; } catch (e) { return 'none'; }
 }
@@ -101,7 +107,12 @@ function toggleSound(){
   if (!audioOn) { if (musicEl) { const m = musicEl; musicEl = null; fadeTo(m, 0, 300, () => m.pause()); } }
   else { const k = curMusic; curMusic = null; setMusic(k); }
 }
-function locationMusic(){ if (musicOverride) return; const l = W.locations[S.location] || {}; setMusic(l.music || 'ship'); }
+// Solange die Placements laufen (Tag 1, 13:30 bis etwa 16:45), liegt über dem ganzen Gelände von Campus West die Duellmusik –
+// auch wenn man zwischendurch die Arena oder einen Dome verlässt; davor und danach die Musik des Ortes.
+const placementsOn = () => S.day === 1 && S.minutes >= 810 && S.minutes < 1005 && !S.flags.placements_over;
+function locationMusic(){ if (musicOverride) return; const l = W.locations[S.location] || {}, A = CMAP && CMAP.A;
+  if (placementsOn() && A && /^campus_west/.test(A.id)) { setMusic('duel'); return; }
+  setMusic(l.music === 'duel' ? 'plaza' : (l.music || 'ship')); }   // die Domes ohne Placements: normale Campus-Musik
 
 // ───────── Figuren: Ganzkörper-Sprites aus den Porträt-Sheets (Bild 256x320) ─────────
 const figs = new Map(); let figChain = Promise.resolve();
@@ -361,6 +372,7 @@ const io = {
   gameOver: async (t) => { await new Promise(res => showPanel('The end of this build', '<pre>' + esc(t || '') + '</pre>', res)); },
   playScene: (id, nested) => playScene(id, nested),
   goTo: async (id, cost) => travel(id, cost, true),
+  mapTo: async (t) => { if (CMAP && t && CMAP.D.maps[t[0]]) pendingMapTo = t.slice(0, 3); },
 };
 const runner = cmpMakeRunner(io);
 
@@ -459,11 +471,10 @@ async function areaIntro(A){
   mutate(s => { (s.areasSeen = s.areasSeen || {})[A.id] = true; });
   const nm = String(A.name || ''), near = (p) => (p.x - CMAP.P.x / 16) ** 2 + (p.y - CMAP.P.y / 16) ** 2;
   const main = places.find(p => nm.indexOf(P[p.id].name) >= 0) || places.slice().sort((a, b) => near(a) - near(b))[0];
-  const pts = places.slice(0, 3).map(p => [p.x, p.y]), PAN = { pxPerS: 150, holdMs: 900, maxMs: 3400 };
-  // Der Text läuft Wort für Wort mit, solange die Kamera unterwegs ist (bis zum Beginn der Rückfahrt).
-  const total = CMAP.panTime ? CMAP.panTime(pts, 2200, PAN) : 6000;
-  CMAP.say(P[main.id].name || main.name, P[main.id].sight, Math.max(2500, total * 0.8));
-  try { await CMAP.pan(pts, 2200, PAN); } catch (e) {}
+  // Langsame Fahrt (höchstens 80 px/s, je Strecke 3–6 s, an jedem Ort kurz stehen); der Text läuft dabei Buchstabe für Buchstabe.
+  const pts = places.slice(0, 3).map(p => [p.x, p.y]), PAN = { pxPerS: 80, holdMs: 1200, maxMs: 6000 };
+  CMAP.say(P[main.id].name || main.name, P[main.id].sight, 26);
+  try { await CMAP.pan(pts, 3000, PAN); } catch (e) {}
 }
 async function walkedInto(A, from){
   if (!S || busy || view !== 'map' || !CMAP || CMAP.A !== A) return;
@@ -511,9 +522,13 @@ function refreshFollowers(){
   if (key === followKey) return; followKey = key;
   try { CMAP.setFollowers(ids.map(id => ({ id, name: '', sprite: smallOf(id) }))); } catch (e) { console.warn('followers', e); }
 }
+// mapTo-Ziel einer Szene (z. B. „im Dome stehen bleiben“): gilt vor allen anderen Regeln, sobald das Gespräch endet
+let pendingMapTo = null;
 function syncMap(pos, keepLoc){
   if (!CMAP) return;
   try {
+    if (pendingMapTo) { const t = pendingMapTo; pendingMapTo = null; CMAP.goTo(t[0], t[1], t[2]); lastMapLoc = S.location; }
+    else
     if (pos && keepLoc != null && S.location === keepLoc) { CMAP.goTo(pos.map, Math.floor(pos.x / 16), Math.floor((pos.y - 1) / 16)); lastMapLoc = S.location; }
     else if (lastMapLoc !== S.location) { CMAP.goPlace(S.location); lastMapLoc = S.location; }
   } catch (e) {}
@@ -538,6 +553,8 @@ async function initMap(){
       onPlace: (p) => { near = p; updateBar(); renderTop(); },
       onArea: (A) => { const from = curArea; curArea = A; if (S) renderTop(); setTimeout(() => walkedInto(A, from), 60); setTimeout(() => areaIntro(A), 900); },
       onSpot: (sp) => { if (view === 'map' && !busy) spotAct(sp); },
+      // Türen gesperrter Räume (91-ambient.js: STORY.ambient.blocked zeigt Rowans Satz und hält die Tür zu)
+      canEnter: (to, from) => !(STORY.ambient && STORY.ambient.blocked && STORY.ambient.blocked(to, from)),
       onTalk: (npc) => { if (DATA.followers[npc.id]) { if (view === 'map') { sfx('ui_prompt_open', .4); talkFollower(npc.id); } return; } const all = Object.entries(W.locations).flatMap(([lid, l]) => (l.objects || []).map(o => Object.assign({}, o, { at: lid }))); const o = all.find(x => x.id === npc.id); if (o && view === 'map') { sfx('ui_prompt_open', .4); talkTo(o); } },
     });
     CMAP.pause(true);

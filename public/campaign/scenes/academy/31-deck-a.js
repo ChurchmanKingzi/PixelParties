@@ -1521,7 +1521,7 @@ scene("isle_georgie", {
     { when: (s)=>!s.flags["met_georgie"], say: "georgie", alias: "Girl with the plush dragon", text: "\"You're Rowan Vance. They read it out on the Quad.\" She goes pink. \"Is it all right that I know that already? I'm Georgie. Santa. Georgie Santa.\"" },
     MET("georgie", "Georgie Santa"),
     { say: "georgie", text: "\"They gave me a suite in the tower. It has five doors. One of them is a cupboard, but I counted it.\"" },
-    { say: "georgie", text: "\"We get called one at a time, by the alphabet. I'm an S.\" Her fingers are white on the box. \"I don't mind the duel. I mind the walking in.\"" },
+    { say: "georgie", text: "\"They call the Tower two at a time, whenever a table comes free. Nobody knows who's next.\" Her fingers are white on the box. \"I don't mind the duel. I mind the walking in.\"" },
     { choice: [
       { text: "\"I've done mine. The walking in is the worst of it. After that it's only cards.\"", when: (s)=>!!s.flags["placement_done"], steps: [
         { say: "rowan", text: "\"I've done mine. The walking in is the worst of it. After that it's only cards.\"" },
