@@ -143,7 +143,7 @@ scene("row_mama", {
     { say: "rowan", text: "\"Who is on the row? I'd like to know whose bungalow is whose.\"" },
     {
       say: "odalys",
-      text: "\"Nineteen. Six bungalows' worth. Every one of them mine.\" A heavy, fond pause. \"Do not let the loud one tell you he is the most trouble. He is the most noise. It is different.\""
+      text: "\"Eighteen. Six bungalows' worth. Every one of them mine.\" A heavy, fond pause. \"Do not let the loud one tell you he is the most trouble. He is the most noise. It is different.\""
     },
     { jump: "choiceend_1" },
     { label: "choiceend_1" },
@@ -164,7 +164,7 @@ scene("room_unpack", {
     },
     { card: "Treasure Chest" },
     {
-      text: "You set the good shirt on a hanger. You set the notebook on the desk. You put the phone on the windowsill, where it picks up exactly one bar."
+      text: "You set the good shirt on a hanger in the wardrobe. You set the notebook on the desk. You put the phone on the windowsill, where it picks up exactly one bar."
     },
     { think: "That's everything I own. It fits in a duffel. It also fits in a window." },
     { flag: "unpacked_done" },
@@ -396,17 +396,18 @@ scene("placement_duel", {
     },
     { say: "hana", text: "\"Result recorded. Ranking is a measurement, not a verdict, Mr Vance. Zeynep.\"" },
     { text: "The girl with the stamp stamps something with a brisk, authoritative thud, and hands you a card." },
-    { say: "zeynep", alias: "???", text: "\"Ladder placement. Season one. Congratulations, you exist.\"" },
+    { say: "zeynep", alias: "???", text: "\"Provisional ladder placement. Season one. Congratulations, you exist. On paper.\"" },
     {
       run: (s,io)=>{ s.names = s.names || {}; if (!s.names["zeynep"]) s.names["zeynep"] = "Zeynep"; if (io && io.popup && !s.flags["met_zeynep"]) io.popup({ type: 'met', id: "zeynep", name: "Zeynep" }); }
     },
     { flag: "met_zeynep" },
     { when: (s)=>!(!!s.flags["placement_won"]), jump: "next_9" },
-    { text: "The card reads: RANK 124 OF 144." },
+    { text: "The card reads: PROVISIONAL — RANK 124 OF 144." },
     { jump: "end_8" },
     { label: "next_9" },
-    { text: "The card reads: RANK 132 OF 144." },
+    { text: "The card reads: PROVISIONAL — RANK 132 OF 144." },
     { label: "end_8" },
+    { say: "zeynep", text: "\"You lot go up on the board when the season opens. Day twelve, quarter to eight. Till then the board is the upper years, and you're a card in a box.\"" },
     { say: "zeynep", text: "\"Somebody always asks, so: number one is Lilia Mann. Two years running. Battle Team captain.\" The stamp goes back in its tin. \"Don't bother looking for her. She's playing the pros this weekend.\"" },
     NOTE("lilia", "Number one on the Academy ladder for two years running, and captain of the Battle Team. Plays in the pro league at weekends."),
     { think: "A hundred and twenty-something. I was top ten on the ladder a month ago." },
@@ -450,14 +451,14 @@ scene("welcome_supper", {
     { unflag: "follow_baylee" },
     { music: "friends" },
     {
-      text: "Bungalow one, which is Mama's kitchen, is one long table, one blackened range, and nineteen strangers arriving in clumps."
+      text: "Bungalow one, which is Mama's kitchen, is one long table, one blackened range, and a row's worth of strangers arriving in clumps."
     },
     { text: "The table is a single slab of dark wood under a tin roof, worn smooth by twelve years of elbows. The benches on both sides have been squeezed together." },
     { text: "Dented pans hang from the walls. Twelve years of group photographs look down from the rafters. A radio on the sill plays boleros through static." },
     {
       text: "Mama Odalys is carrying a pot that ought to need two people. She sets it down in the centre of the table, in a cloud of steam, with a clang like the end of a bell."
     },
-    { say: "odalys", text: "\"Sit! Sit! Nineteen of you, one bench each, no corners!\"" },
+    { say: "odalys", text: "\"Sit! Sit! Eighteen of you, one bench each, no corners!\"" },
     { text: "Everyone sits. It takes four minutes, three arguments and one mild fire at the end of the table." },
     {
       say: "odalys",
@@ -486,7 +487,7 @@ scene("welcome_supper", {
       say: "freddie",
       text: "\"Winifred Camara. Freddie. Not a bungalow, the tower. They've a dining room up there where a man pours your water. I came down for the noise.\""
     },
-    { say: "odalys", text: "\"Then you eat here. Plate for the tower! One true thing!\"" },
+    { say: "odalys", text: "\"Then nineteen! Plate for the tower! One true thing!\"" },
     { say: "freddie", text: "\"Five brothers. I have seen everything and I am unembarrassed by all of it.\"" },
     { say: "fiona", text: "\"Fiona Blackwood. Four.\"" },
     { text: "Low, slow, a candle placed on every syllable." },
@@ -751,7 +752,7 @@ scene("welcome_supper", {
     {
       text: "From bungalow 6: Sammy, silent at people. Tobias, eating like someone who counts meals. Dmitri, wide awake when everyone else is fading."
     },
-    { think: "Nineteen people. Nineteen names. I'm going to be here for two hundred days." },
+    { think: "Eighteen of us, and a swimmer from the tower. Nineteen names. I'm going to be here for two hundred days." },
     { say: "odalys", text: "\"House rules!\"" },
     { text: "The spoon hits a pan. The whole table goes silent." },
     {
@@ -789,7 +790,7 @@ scene("welcome_supper", {
       say: "nathan",
       text: "\"I'm telling you all now. So you know. My mom says it's like living next to a chainsaw, but a friendly chainsaw.\""
     },
-    { say: "baylee", text: "\"He does.\"" },
+    { say: "baylee", text: "\"We'll see.\"" },
     { say: "rowan", text: "\"Noted.\"" },
     { say: "nathan", text: "\"HA! 'Noted'! You hear that? He said 'noted'! Very formal! I like him!\"" },
     { text: "A very long, very loud, very good evening follows, in which nothing remotely important happens. Hedda finishes the stew, glares at the empty bowl and says, quietly, \"Fine. FINE. The rice is good.\"" },
@@ -812,7 +813,7 @@ scene("first_night", {
       text: "The row at night is a string of yellow windows. The surf breathes. The geckos chirp under the eaves. Every paving stone rocks a different note under your feet."
     },
     {
-      text: "Back in bungalow 7, the ceiling fan ticks on every fourth turn. Three beds. Three footlockers. One bare bulb that is, at last, switched off."
+      text: "Back in bungalow 7, the ceiling fan ticks on every fourth turn. Three beds. Three trunks. One bare bulb that is, at last, switched off."
     },
     { text: "In the dark, a voice from the bed at the other end of the room says, quite quietly for him:" },
     { say: "nathan", text: "\"Rowan. You awake?\"" },
@@ -898,32 +899,9 @@ scene("first_night", {
     },
     { think: "Day one. I'm still here. I didn't throw up." },
     {
-      think: "Tomorrow the ranking starts for real. Tonight it is just a bed, and a ceiling, and a friendly chainsaw."
+      think: "Tomorrow the school starts for real. Tonight it is just a bed, and a ceiling, and a friendly chainsaw."
     },
     { flag: "day1_complete" },
     { time: 60 }
-  ]
-});
-
-scene("sleep", {
-  steps: [
-    { fx: "fadeout", ms: 700 },
-    { text: "You sleep. Somewhere on the island a bell rings. Somewhere on the row, a chainsaw, friendly, goes on." },
-    { when: (s)=>!(!!s.flags["day1_complete"]), jump: "next_2" },
-    { run: (s)=>{ s.day += 1; s.minutes = 420; } },
-    { goto: "commons_room", travel: 0 },
-    { fx: "fadein", ms: 700 },
-    {
-      gameOver: "END OF THE CURRENT BUILD. Day 1 is complete; Day 2 (Orientation Day) is not written yet. Your save is kept."
-    },
-    { jump: "end_1" },
-    { label: "next_2" },
-    { run: (s)=>{ s.day += 1; s.minutes = 420; } },
-    { goto: "commons_room", travel: 0 },
-    { fx: "fadein", ms: 700 },
-    {
-      text: "Morning on Caldera Key. Day 2 has not been written yet. You are free to wander the row, but there is nothing waiting for you."
-    },
-    { label: "end_1" }
   ]
 });

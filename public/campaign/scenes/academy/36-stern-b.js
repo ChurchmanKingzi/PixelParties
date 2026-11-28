@@ -411,7 +411,8 @@ scene("ferry_marit", {
   steps: [
     { when: (s)=>!!s.flags["met_marit"], jump: "again" },
     { text: "A girl is standing on a mooring bollard, reciting to the gulls." },
-    { text: "Her flame-orange hair flares up into two tall tufts, one on each side of her head, each tied with an orange bow; a scarf the colour of embers is wound twice round her throat, and the blue collar of her black jacket is turned up as far as it will go." },
+    { text: "Her flame-orange hair flares up into two tall tufts, one on each side of her head, each tied with an orange bow and pinned through with little enamel flames that catch the light when she moves." },
+    { text: "Her black jacket is buttoned to the throat, its blue collar turned up as far as it will go." },
     { text: "\"…and in that hour, when the sea went grey as a forgotten promise —\" She is holding an invisible sword aloft. The gulls are paying attention in the way gulls do, which is to say, as a business matter." },
     { text: "She sees you. The recital stops. The sword, you notice, stays up." },
     { say: "marit", alias: "Girl on a bollard", text: "\"A **HUMAN!** An *AUDIENCE!* The gods are *generous* this morning!\"" },
@@ -426,7 +427,7 @@ scene("ferry_marit", {
       { text: "\"A bit. Promises aren't grey.\"", steps: [
         { say: "rowan", text: "\"A bit. Promises aren't grey.\"" },
         { say: "marit", alias: "Girl on a bollard", text: "\"A **CRITIC!** On the *open sea!*\"" },
-        { text: "She clutches the scarf. Then, quick and perfectly ordinary, out of the side of her mouth:" },
+        { text: "She clutches her heart. Then, quick and perfectly ordinary, out of the side of her mouth:" },
         { say: "marit", alias: "Girl on a bollard", text: "\"No, you're right. It was 'grey as dishwater' first, and that was worse. I'll fix it.\"" },
         AFF("marit", 2, "Gave an honest note")
       ] },
@@ -577,7 +578,7 @@ scene("ferry_marit", {
       ],
       onLose: [
         { say: "marit", text: "\"The **PHOENIX**, ladies and gentlemen! **ALWAYS** the Phoenix!\"" },
-        { text: "She takes a bow so deep that her scarf trails on the planks. The small crowd cheers." },
+        { text: "She takes a bow so deep that the flames in her hair nearly sweep the planks. The small crowd cheers." },
         AFF("marit", 3, "Played with her")
       ] },
     { scene: "post_marit" },
@@ -711,8 +712,8 @@ scene("deck_marit", {
   steps: [
     { when: (s)=>!!s.flags["deck_known_marit"], end: true },
     { choice: [
-      { text: "\"Hair like two flames, two orange bows in it, a scarf the colour of coals, and you stepped onto a bollard like it was a stage. Let me guess: Phoenix.\"", hint: "From her look", steps: [
-        { say: "rowan", text: "\"Hair like two flames, two orange bows in it, a scarf the colour of coals, and you stepped onto a bollard like it was a stage. Let me guess: Phoenix.\"" },
+      { text: "\"Hair like two flames, little enamel flames pinned all through it, and you stepped onto a bollard like it was a stage. Let me guess: Phoenix.\"", hint: "From her look", steps: [
+        { say: "rowan", text: "\"Hair like two flames, little enamel flames pinned all through it, and you stepped onto a bollard like it was a stage. Let me guess: Phoenix.\"" },
         { say: "marit", text: "\"**OH!** *Oh!* He is **GOOD!** The stranger has **SEEN** me!\"" },
         { say: "marit", text: "\"**PHOENIX ENCORE!** The *rise!* The *fall!* The **RISE AGAIN!**\"" },
         AFF("marit", 3, "Read her from her look")
@@ -759,9 +760,9 @@ scene("post_marit", {
     { text: "She looks, for a second, entirely sincere." },
     { say: "marit", text: "\"You do.\"" },
     // Nach Rowans Sieg: Marit lässt für den Sieger sammeln.
-    { text: "Then, as if she has remembered that there is a house, she is up on the bollard again. She unwinds the ember scarf from her throat, holds it out like a collection bag, and goes along the line of watchers with it." },
-    { say: "marit", text: "\"The **HAT** goes **ROUND!** There *is* no hat! The *SCARF* goes round! Pay the victor, you savages, he has been *magnificent!*\"" },
-    { text: "The dozen laugh, and pay. She comes back and tips the scarf out on the bollard beside you: fourteen Smug Coins and one button, which she pockets." },
+    { text: "Then, as if she has remembered that there is a house, she is up on the bollard again. She shrugs off her black jacket, holds it out by the collar like a collection bag, and goes along the line of watchers with it." },
+    { say: "marit", text: "\"The **HAT** goes **ROUND!** There *is* no hat! The *JACKET* goes round! Pay the victor, you savages, he has been *magnificent!*\"" },
+    { text: "The dozen laugh, and pay. She comes back and tips the jacket out on the bollard beside you: fourteen Smug Coins and one button, which she pockets." },
     { choice: [
       { text: "\"Thank you. I've never been paid by an audience before.\"", steps: [
         { say: "rowan", text: "\"Thank you. I've never been paid by an audience before.\"" },

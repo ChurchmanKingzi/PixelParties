@@ -2,8 +2,8 @@
 const fs = require('fs'), path = require('path'), { files, blocks } = require('./lib');
 const root = path.join(__dirname, '..'), src = path.join(root, 'src'), out = path.join(root, 'out');
 fs.mkdirSync(out, { recursive: true });
-// Entwürfe zur Durchsicht (noch nicht eingehängt) bleiben aus dem Artefakt; check.js und dump.js lesen sie trotzdem
-const DRAFT = new Set(['41-freya-evenings.js', '42-truth-or-dare.js', '43-sammy-fiona.js', '44-teobalt-freddie.js']);
+// Entwürfe zur Durchsicht (noch nicht eingehängt) bleiben aus dem Artefakt (zurzeit keine); check.js und dump.js lesen sie trotzdem
+const DRAFT = new Set([]);   // 41–44 sind eingehängt (Testfassung ab Tag 2), keine Entwürfe mehr
 const fl = files(src).filter(f => !DRAFT.has(f)), parsed = fl.map(f => ({ f, b: blocks(fs.readFileSync(path.join(src, f), 'utf8')) }));
 const last = {}; parsed.forEach((p, i) => p.b.forEach(b => { if (b.id) last[b.id] = i; }));
 let dropped = 0;

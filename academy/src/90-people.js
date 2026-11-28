@@ -2,6 +2,7 @@
 // Wer wo steht. Diese Datei läuft als letzte Szenen-Datei: Figuren werden nur gesetzt, wenn es ihre Szene gibt.
 //   Fähre: die sechzehn First-Years, die bisher erst auf der Insel auftauchten (alle 38 sind an Bord).
 //   Insel, Tag 1 (Mittag bis zum Abendessen): alle First-Years an ihrem Platz; Szene isle_<id>, für die Bungalows 2, 4 und 6 die Gruppen-Szenen row_b2/4/6.
+//   Ab Tag 2 (Testfassung): nur die Figuren der Nebenstränge 41–44, zu ihren Zeiten an ihren Plätzen (Abschnitt „Ab Tag 2“ unten).
 (function(){
 const W = STORY.world, L = W.locations, has = (id) => !!STORY.scenes[id];
 // Der Spielername ist frei wählbar: Die Szenen schreiben „Rowan“/„Vance“ als Platzhalter, angezeigt wird der gewählte Name
@@ -13,7 +14,7 @@ Object.assign(DATA.people, {"eberhart":{"name":"Eberhart von Düsterwald","first
 Object.assign(DATA.alias, {
   viktor: "Man with a compass", eberhart: "Boy with a scar", sammy: "Boy in a long black coat", tobias: "Boy with a broken nose", dmitri: "Boy under a blanket",
   anni: "Girl with a red pen", junho: "Boy with a row of boxes", eloise: "Girl in a red beret", leona: "Girl with a satchel", maisie: "Girl in welding goggles", fiona: "Girl in black lace",
-  cas: "Boy with a microphone", rafa: "Boy in a chef's bandana", hedda: "Girl with a petition", freya: "Girl under a book", trixie: "Girl in striped socks",
+  cas: "Boy with a microphone", rafa: "Boy in a chef's bandana", hedda: "Girl with a petition", freya: "Girl under a book", trixie: "Girl in a striped shirt",
   odalys: "Woman with a wooden spoon", keoni: "Boy with a ring of keys"
 });
 const ferryOpen = (s) => s.day === 1 && s.minutes < 640;
@@ -21,9 +22,9 @@ const isleOpen = (s) => s.day === 1 && s.minutes < 1080 && !!s.flags["unpacked_s
 function add(lid, id, scene, extra, open) {
   if (!L[lid] || !has(scene)) return;
   const name = (W.cast[id] && W.cast[id].name) || id, alias = DATA.alias[id] || "Somebody", objs = (L[lid].objects = L[lid].objects || []);
-  const base = Object.assign({ sprite: id, scene }, extra || {});
-  objs.push(Object.assign({}, base, { id: id + "@" + lid, label: alias, when: (s) => open(s) && !s.flags["met_" + id] && (!extra || !extra.cond || extra.cond(s)) }));
-  objs.push(Object.assign({}, base, { id: id + "@" + lid + "_m", label: name, when: (s) => open(s) && !!s.flags["met_" + id] && (!extra || !extra.cond || extra.cond(s)) }));
+  const base = Object.assign({ sprite: id, scene }, extra || {}), key = id + "@" + lid + (extra && extra.tag ? "#" + extra.tag : "");
+  objs.push(Object.assign({}, base, { id: key, label: alias, when: (s) => open(s) && !s.flags["met_" + id] && (!extra || !extra.cond || extra.cond(s)) }));
+  objs.push(Object.assign({}, base, { id: key + "_m", label: name, when: (s) => open(s) && !!s.flags["met_" + id] && (!extra || !extra.cond || extra.cond(s)) }));
 }
 // ── Fähre ── (free: das Gespräch findet statt, wo Rowan gerade ist; kein Ortswechsel)
 const FERRY = [
@@ -86,6 +87,39 @@ const ISLE = [
 for (const [lid, id, scene, extra] of ISLE) add(lid, id, scene, extra, isleOpen);
 // Was die Figuren auf den Veranden ersetzen: die Knöpfe „Knock on bungalow 2“ usw.
 if (L.commons_beach && L.commons_beach.actions) L.commons_beach.actions = L.commons_beach.actions.filter(a => !(/^b[246]$/.test(a.id) && (L.commons_beach.objects || []).some(o => o.scene === a.scene)));
+// ── Ab Tag 2: die Nebenstränge (41–44) ── Testfassung ohne Hauptplot; Tageslauf und Hilfsbedingungen in 45-days.js (STORY.days).
+//   Jede Zeile: [Ort, Figur, Szene, Stelle, Tag von, Tag bis, Uhrzeit von, bis (Minuten), Zusatzbedingung]. tag macht die Ids eindeutig.
+const DAYS = STORY.days || { tfMorning: () => null, todTonight: () => false };
+const TFS = (s) => s.vars["tf_stage"] || 0, TFNEW = (s) => s.day > (s.vars["tf_day"] || 0), SFS = (s) => s.vars["sf_stage"] || 0;
+const todLate = (s) => DAYS.todTonight(s) && s.minutes >= 1290;          // am Truth-or-Dare-Abend sitzen alle ab 21:30 am Feuer
+const LATER = [
+  // Freya: jeden Abend auf der Veranda von Bungalow 2 (41-freya-evenings.js)
+  ["fr", ROW, "freya", "freya_evening", { spot: ["commons", 16, 25] }, 2, 999, 1080, 1380, (s) => !todLate(s)],
+  // Abendessen in Bungalow 1 (45-days.js; Rahmen für freya_public / freya_open)
+  ["sup", "commons_kitchen", "odalys", "commons_supper", { room: "commons__0" }, 2, 999, 1080, 1170, null],
+  // Sammy & Fiona (43-sammy-fiona.js): Club-Fair-Ersatz auf dem Quad, Lektion und Ausklang an Bungalow 4, Ladder Board auf dem Quad
+  ["sf1", "quad", "fiona", "sf_shadow", { spot: ["campus_core", 31, 31] }, 3, 3, 870, 990, (s) => !SFS(s) && !!s.flags["met_sammy"] && !!s.flags["met_fiona"]],
+  ["sf1", "quad", "sammy", "sf_shadow", { spot: ["campus_core", 29, 32] }, 3, 3, 870, 990, (s) => !SFS(s) && !!s.flags["met_sammy"] && !!s.flags["met_fiona"]],
+  ["sf2", ROW, "fiona", "sf_lesson", { spot: ["commons", 30, 25] }, 6, 8, 1170, 1260, (s) => SFS(s) === 1],
+  ["sf2", ROW, "sammy", "sf_lesson", { spot: ["commons", 28, 25] }, 6, 8, 1170, 1260, (s) => SFS(s) === 1],
+  ["sf3", "quad", "fiona", "sf_defend_hook", { spot: ["campus_core", 39, 31] }, 12, 12, 420, 510, (s) => SFS(s) === 2],
+  ["sf3", "quad", "sammy", "sf_defend_hook", { spot: ["campus_core", 40, 32] }, 12, 12, 420, 510, (s) => SFS(s) === 2],
+  ["sf4", ROW, "fiona", "sf_friends", { spot: ["commons", 30, 25] }, 16, 18, 1260, 1350, (s) => SFS(s) === 3],
+  ["sf4", ROW, "sammy", "sf_friends", { spot: ["commons", 29, 26] }, 16, 18, 1260, 1350, (s) => SFS(s) === 3],
+  // Truth or Dare (42-truth-or-dare.js): Einladung an der Treppe von Bungalow 7, abends Fiona an der Bonfire Pit
+  ["tod1", ROW, "baylee", "tod_invite_hook", { spot: ["commons", 47, 24] }, 5, 7, 960, 1050, (s) => !s.flags["tod_invited"]],
+  ["tod1", ROW, "fiona", "tod_invite_hook", { spot: ["commons", 45, 25] }, 5, 7, 960, 1050, (s) => !s.flags["tod_invited"]],
+  ["tod1", ROW, "branden", "tod_invite_hook", { spot: ["commons", 44, 25] }, 5, 7, 960, 1050, (s) => !s.flags["tod_invited"]],
+  ["tod2", "bonfire_pit", "fiona", "tod_night_hook", { spot: ["commons", 46, 33] }, 2, 999, 1305, 1365, (s) => DAYS.todTonight(s) && !s.flags["tod_attended"] && !s.flags["tod_skipped"]],
+  // Teobalt & Freddie (44-teobalt-freddie.js)
+  ["tf1", ROW, "teobalt", "tf_notice", { spot: ["commons", 29, 27] }, 2, 3, 1140, 1260, (s) => TFS(s) === 0],
+  ["tf2", "quad", "teobalt", "tf_advice", { spot: ["campus_core", 33, 24] }, 4, 5, 720, 840, (s) => TFS(s) === 1 && TFNEW(s)],
+  ["tf3", ROW, "teobalt", "tf_beach", { spot: ["commons", 30, 41] }, 5, 7, 390, 435, (s) => DAYS.tfMorning(s) === "tf_beach"],
+  ["tf4", "bonfire_pit", "teobalt", "tf_choice", { spot: ["commons", 44, 34] }, 7, 9, 1230, 1350, (s) => TFS(s) === 3 && TFNEW(s) && !DAYS.todTonight(s)],
+  ["tf5", ROW, "teobalt", "tf_coda", { spot: ["commons", 30, 41] }, 2, 999, 390, 435, (s) => DAYS.tfMorning(s) === "tf_coda"],
+];
+for (const [tag, lid, id, scene, extra, d0, d1, m0, m1, cond] of LATER)
+  add(lid, id, scene, Object.assign({ tag, cond: cond || undefined }, extra), (s) => s.day >= d0 && s.day <= d1 && s.minutes >= m0 && s.minutes < m1);
 if (L.commons_kitchen && L.commons_kitchen.actions && has("isle_odalys")) L.commons_kitchen.actions = L.commons_kitchen.actions.filter(a => a.id !== "lunch" && a.id !== "mama");
 })();
 </script>

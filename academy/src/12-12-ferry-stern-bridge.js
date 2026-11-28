@@ -892,7 +892,7 @@ scene("ferry_marit", {
       text: "A girl with two tall flame-shaped tufts of hair, each one tied up with an orange bow, is standing on a mooring bollard, reciting to the gulls."
     },
     {
-      text: "\"…and in that hour, when the sea went grey as a forgotten promise —\" She has long flame-orange hair that flares up into two tall, flame-shaped tufts, one on each side of her head, and a scarf the colour of embers wound twice round her throat. She is holding an invisible sword aloft. The gulls are paying attention in the way gulls do, which is to say, as a business matter."
+      text: "\"…and in that hour, when the sea went grey as a forgotten promise —\" She has long flame-orange hair that flares up into two tall, flame-shaped tufts, one on each side of her head, each pinned through with little enamel flames. She is holding an invisible sword aloft. The gulls are paying attention in the way gulls do, which is to say, as a business matter."
     },
     { text: "She sees you. The recital stops." },
     {

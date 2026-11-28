@@ -1418,7 +1418,7 @@ scene("deck_georgie", {
       ] },
       { text: "\"Would it be all right if I asked what you play? You can say no.\"", steps: [
         { say: "rowan", text: "\"Would it be all right if I asked what you play? You can say no.\"" },
-        { say: "georgie", text: "\"It's — Hatchery. Dragons and eggs. Rubin and Kit and Luna Pele, she's — it's fine. It's a good deck.\"" },
+        { say: "georgie", text: "\"It's — Hatchery. Dragons and eggs. Rubin and Asriel and Luna Pele, she's — it's fine. It's a good deck.\"" },
         { say: "georgie", text: "\"I said that too quietly, didn't I.\"" },
         AFF("georgie", 2, "Asked gently")
       ] },
@@ -1428,8 +1428,9 @@ scene("deck_georgie", {
       ] }
     ] },
     { text: "Rowan has gone very still. When he speaks it is to the middle distance, soft and fast." },
-    { say: "rowan", text: "\"…Icy, Flaming, Shimmering eggs. Free, 1 HP. Worthless unless they break on your own turn. Sacrifice them into Green Dragoneer. Every sacrifice-summon, Rubin fires a Destruction spell on top.\"" },
-    { say: "rowan", text: "\"Black-Thorn Dragon, and neither can be touched by spells. Luna turns burns into cards.\" A breath. \"Tight. Never wastes a trigger.\"" },
+    { say: "rowan", text: "\"…Icy, Flaming, Shimmering eggs. Free, 1 HP. Worthless unless they break on your own turn. Asriel sacrifices one the turn it lands. Occultism, a hundred to anything.\"" },
+    { say: "rowan", text: "\"Or they go into Green Dragoneer. Every sacrifice-summon, Rubin fires a Destruction spell on top. Black-Thorn Dragon, and neither can be touched by spells.\"" },
+    { say: "rowan", text: "\"Ten Summoning Magic, because nobody starts with it. Luna turns burns into cards.\" A breath. \"Tight. Never wastes a trigger.\"" },
     { say: "georgie", text: "\"You — you know the *order*.\"" },
     { text: "She has gone pink to the ears." },
     { say: "georgie", text: "\"Nobody knows the order.\"" },
@@ -1446,9 +1447,9 @@ scene("post_georgie", {
     { when: (s)=>s.duels["ferry_georgie"]!=="won", jump: "lost" },
     { text: "Georgie is looking at her last egg, which is still unbroken. She has gone very quiet." },
     { say: "georgie", text: "\"I couldn't break it. They only pay when they break on my turn, and you never let me have a turn where it mattered.\"" },
-    { say: "rowan", text: "\"I killed Rubin before he could sacrifice. If he'd survived one more turn the eggs would have broken in your favour.\"" },
-    { say: "georgie", text: "\"You noticed Rubin.\" A very small voice. \"Usually they notice the dragons.\"" },
-    { say: "rowan", text: "\"The dragons are just what he throws.\"" },
+    { say: "rowan", text: "\"I killed Asriel first, before he could sacrifice an egg the turn it came down. With him alive, every egg breaks on your turn.\"" },
+    { say: "georgie", text: "\"You noticed Asriel.\" A very small voice. \"Usually they notice the dragons.\"" },
+    { say: "rowan", text: "\"The dragons are what people see. He's why they come so early.\"" },
     { text: "A tiny, astonished smile." },
     { say: "georgie", text: "\"That's — yes. That's what my dad says.\"" },
     { text: "She picks the plush dragon up off the planks and holds it, and looks at the board a little longer, and then at you. You brace for it. It does not come: she is not upset. She is, if anything, relieved." },

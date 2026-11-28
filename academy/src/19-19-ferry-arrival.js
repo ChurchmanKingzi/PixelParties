@@ -657,7 +657,7 @@ scene("arrival_stern", {
     { when: (s)=>!(!!s.flags["met_marit"]), jump: "next_2" },
     {
       say: "marit",
-      text: "\"**FRIENDS!** *ROMANS!* **COUNTRYMEN!** Lend me your ears — and your jackets, I'm not wearing mine, I have a *scarf* —\"",
+      text: "\"**FRIENDS!** *ROMANS!* **COUNTRYMEN!** Lend me your ears — and your jackets, collars UP, like *cloaks* —\"",
       shake: true
     },
     {

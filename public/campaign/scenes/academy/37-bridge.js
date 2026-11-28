@@ -1496,30 +1496,30 @@ scene("ferry_trixie", {
   steps: [
     { when: (s)=>!!s.flags["met_trixie"], jump: "again" },
     { text: "Halfway along the starboard deck a girl is standing at the rail on tiptoe, and then not on tiptoe, and then on tiptoe again. Honey-blonde hair in two bunches that bounce half a beat behind the rest of her." },
-    { text: "A gold jacket, a grey collar with an enamel bee pinned to it, and yellow-striped socks pulled up to the knee. She is talking, earnestly and without a break, to the top of the rail." },
+    { text: "A gold jacket worn open over a yellow-and-black striped shirt, and a grey collar with an enamel bee pinned to it. She is talking, earnestly and without a break, to the top of the rail." },
     { text: "You are about to put a hand on that rail, to get past her." },
-    { say: "trixie", alias: "Girl in striped socks", text: "\"Stop! Sorry! Stop. Right by your hand. Don't swat.\"" },
+    { say: "trixie", alias: "Girl in a striped shirt", text: "\"Stop! Sorry! Stop. Right by your hand. Don't swat.\"" },
     { choice: [
       { text: "Freeze, with your hand in the air.", hint: "Quiet", steps: [
         { text: "You stop, with your hand an inch above the rail. On the varnish, directly under your palm, a honeybee is walking in small, tired circles." },
-        { say: "trixie", alias: "Girl in striped socks", text: "\"Oh, well done. That's just right. Most people flap.\"" },
+        { say: "trixie", alias: "Girl in a striped shirt", text: "\"Oh, well done. That's just right. Most people flap.\"" },
         AFF("trixie", 3, "Stood still for a bee")
       ] },
       { text: "\"Who's by my hand?\"", steps: [
         { say: "rowan", text: "\"Who's by my hand?\"" },
-        { say: "trixie", alias: "Girl in striped socks", text: "\"Her! There! Under your thumb, nearly.\"" },
+        { say: "trixie", alias: "Girl in a striped shirt", text: "\"Her! There! Under your thumb, nearly.\"" },
         { text: "On the varnish, an inch from where your hand was going, a honeybee is walking in small, tired circles." },
-        { say: "trixie", alias: "Girl in striped socks", text: "\"You said 'who'. People mostly say 'what'.\"" },
+        { say: "trixie", alias: "Girl in a striped shirt", text: "\"You said 'who'. People mostly say 'what'.\"" },
         AFF("trixie", 2, "Asked who, not what")
       ] },
       { text: "Step back, fast.", steps: [
         { text: "You jump back. The girl winces: not at you, at the speed." },
-        { say: "trixie", alias: "Girl in striped socks", text: "\"Slowly! Everything slowly. It's all right, you didn't know. Nobody's cross.\"" },
+        { say: "trixie", alias: "Girl in a striped shirt", text: "\"Slowly! Everything slowly. It's all right, you didn't know. Nobody's cross.\"" },
         { text: "On the rail where your hand was going, a honeybee is walking in small, tired circles." }
       ] }
     ] },
     { text: "She lays one finger flat on the rail and waits. Everything else about her is in motion: heels, bunches, stripes. The finger might be carved. After a moment the bee walks up onto it." },
-    { say: "trixie", alias: "Girl in striped socks", text: "\"There you are, my lovely. This is Belinda. I'm Trixie. Trixie Hollis. Belinda, this is — \"" },
+    { say: "trixie", alias: "Girl in a striped shirt", text: "\"There you are, my lovely. This is Belinda. I'm Trixie. Trixie Hollis. Belinda, this is — \"" },
     MET("trixie", "Trixie Hollis"),
     { flag: "trixie_ferry_belinda" },
     { say: "rowan", text: "\"Rowan.\"" },
@@ -1707,8 +1707,8 @@ scene("row_b2", {
     { when: (s)=>!!s.flags["b2_knew_freya"], text: "Freya is lying flat on her back across two chairs, with the same paperback over her face. She has changed furniture, and nothing else." },
     { when: (s)=>!s.flags["b2_knew_hedda"], text: "A tiny green-haired girl with flowers in her hair is painting a banner in great red letters." },
     { when: (s)=>!!s.flags["b2_knew_hedda"], text: "Hedda has swapped the petition board for a paintbrush, and is painting a banner in great red letters." },
-    { when: (s)=>!s.flags["b2_knew_trixie"], text: "And a honey-blonde girl in yellow-striped socks is talking to a bee on the end of her finger." },
-    { when: (s)=>!!s.flags["b2_knew_trixie"], text: "And Trixie, striped socks going like pistons, is still deep in conversation with the bee on her finger." },
+    { when: (s)=>!s.flags["b2_knew_trixie"], text: "And a honey-blonde girl in a yellow-and-black striped shirt is talking to a bee on the end of her finger." },
+    { when: (s)=>!!s.flags["b2_knew_trixie"], text: "And Trixie, bouncing on her heels like a piston, is still deep in conversation with the bee on her finger." },
     { when: (s)=>!!s.flags["b2_knew_hedda"] && !!s.flags["b2_knew_freya"] && !!s.flags["b2_knew_trixie"], think: "The petition, the book and the bee. A whole side deck, moved onto one porch." },
     { when: (s)=>!s.flags["b2_knew_hedda"], say: "hedda", alias: "Girl with a paintbrush", text: "\"You! Are you for the sausage or against the sausage?\"" },
     { when: (s)=>!!s.flags["b2_knew_hedda"] && !!s.flags["hedda_signed"], say: "hedda", text: "\"Vance! Line twenty-seven! Good, you're already on record as somebody who asks. So: are you for the sausage or against the sausage?\"" },
@@ -1730,7 +1730,7 @@ scene("row_b2", {
     MET("freya", "Freya Nordlicht"),
     { flag: "freya_said_wicked" },
     { when: (s)=>!s.flags["b2_knew_trixie"] && !!s.flags["supper_done"], say: "trixie", text: "\"Hello! It's Seven! Bungalow seven! This is Belinda. She's on my finger. Don't swat.\" A gap-toothed grin. \"Hold still, there's a lady on your collar. There! Off she goes.\"" },
-    { when: (s)=>!s.flags["b2_knew_trixie"] && !s.flags["supper_done"], say: "trixie", alias: "Girl in striped socks", text: "\"Hello! Sorry, I'm Trixie. This is Belinda. She's on my finger. Don't swat.\" A gap-toothed grin. \"Hold still, there's a lady on your collar. There! Off she goes.\"" },
+    { when: (s)=>!s.flags["b2_knew_trixie"] && !s.flags["supper_done"], say: "trixie", alias: "Girl in a striped shirt", text: "\"Hello! Sorry, I'm Trixie. This is Belinda. She's on my finger. Don't swat.\" A gap-toothed grin. \"Hold still, there's a lady on your collar. There! Off she goes.\"" },
     { when: (s)=>!!s.flags["b2_knew_trixie"], say: "trixie", text: "\"Rowan! Belinda, LOOK, it's Rowan off the boat!\" A gap-toothed grin. \"Hold still, there's a lady on your collar. There! Off she goes.\"" },
     { when: (s)=>!!s.flags["trixie_held_belinda"], say: "trixie", text: "\"Belinda remembers your finger, by the way. She says it was a very good twig.\"" },
     MET("trixie", "Trixie"),
@@ -2006,7 +2006,7 @@ scene("isle_teobalt", {
   steps: [
     { when: (s)=>!!s.flags["isle_teobalt_done"], jump: "later" },
     { text: "A boy in a long red coat is crossing the Quad in a dead straight line, counting under his breath, with a clipboard held level in front of him like a tray. Where the paths meet he stops, writes a number, and clicks the pen back behind his ear." },
-    { when: (s)=>!s.flags["met_teobalt"], say: "teobalt", alias: "Boy with a clipboard", text: "\"Mr Vance. You were read out last at the roll call; I ticked you myself. Teobalt Fullington, Rare Hall.\"" },
+    { when: (s)=>!s.flags["met_teobalt"], say: "teobalt", alias: "Boy with a clipboard", text: "\"Mr Vance. The Wildcard: the one name on the passenger list in ink, and I had ticked every other one. Teobalt Fullington, Rare Hall.\"" },
     { when: (s)=>!!s.flags["met_teobalt"] && !!s.flags["has_unloading_list"], say: "teobalt", text: "\"Rowan. The unloading held: duffels, trunks, tuba. I have marked the pier as solved. It is the first thing on this island that I have.\"" },
     { when: (s)=>!!s.flags["met_teobalt"] && !s.flags["has_unloading_list"], say: "teobalt", text: "\"Rowan. Good. You may walk with me, if you keep to the left; I am pacing.\"" },
     MET("teobalt", "Teobalt Fullington"),

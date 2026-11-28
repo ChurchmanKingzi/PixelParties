@@ -1582,6 +1582,7 @@ scene("table_rowan_vs_inya", {
         { label: "opt_8" },
         { say: "rowan", text: "\"Then play me, Gideon. You wanted to see the Wildcard. Here he is.\"" },
         { say: "gideon", text: "\"How very agreeable.\"" },
+        { flag: "rowan_inya_time_done", time: 25 },
         { flag: "gideon_challenge_said" },
         { scene: "table_challenge_gideon" },
         { jump: "choiceend_7" },
@@ -1630,7 +1631,7 @@ scene("table_rowan_vs_inya", {
         { scene: "table_inya_vs_gideon" }
       ]
     },
-    { time: 25 }
+    { when: (s)=>!s.flags["rowan_inya_time_done"], time: 25 }
   ]
 });
 
@@ -1674,18 +1675,27 @@ scene("table_challenge_gideon", {
       opponentName: "Gideon Pryce",
       mustWin: false,
       onWin: [
-        { text: "Gideon looks at the board for a long moment. A very slight line appears between his eyebrows." },
-        { say: "gideon", text: "\"You did not attack.\"" },
-        { say: "rowan", text: "\"Not once.\"" },
-        { say: "gideon", text: "\"No.\"" },
-        { text: "He says it as if it were a diagnosis." },
-        { say: "gideon", text: "\"That is — most irregular.\"" },
+        { text: "Gideon looks at the board for a long moment. His side of it is empty. Every Guardian Beast he had is lying in his own discard pile, and there is nothing left on the felt to clear it." },
+        { text: "A very slight line appears between his eyebrows." },
+        { say: "gideon", text: "\"You dealt with my Beasts.\"" },
+        { say: "rowan", text: "\"All of them. At once.\"" },
+        { say: "gideon", text: "\"All of them, at once, and my own pile full of them.\" He says it as if it were a diagnosis. \"I should call that incredible, if I were the sort of man who used the word.\"" },
+        { say: "gideon", text: "\"I am not. It is merely — most irregular.\"" },
         { text: "He puts his gloves back on, one finger at a time, and does not look at you as he speaks." },
         { say: "gideon", text: "\"Well played, Vance. Your duffel will be at your door.\"" },
         {
           text: "The saloon erupts into noise. Nathan, from somewhere behind the crowd, is bellowing \"THE WILDCARD! THE WILDCARD!\" to a room that has already turned to look at him."
         },
         { sfx: "victory" },
+        { when: (s)=>!s.flags["met_tomi"], text: "Three benches back, the boy in the yellow bandana has stopped writing. He is looking at his binder like a man reading his own will." },
+        { when: (s)=>!!s.flags["met_tomi"], text: "Three benches back, Tomi has stopped writing. He is looking at his binder like a man reading his own will." },
+        { when: (s)=>!s.flags["met_magnus"], text: "Behind him a boy with a tablet has the stylus going so fast that it squeaks. Whatever he is logging, he is logging all of it." },
+        { when: (s)=>!!s.flags["met_magnus"], text: "Behind him Magnus has the stylus going so fast that it squeaks. Whatever he is logging, he is logging all of it, and he has not once looked up." },
+        { when: (s)=>!s.flags["met_inya"], text: "At the end of the table the small girl with the mint-green hair has not moved. She is staring at Gideon's empty side of the felt, and her knuckles are white on her deck box." },
+        { when: (s)=>!!s.flags["met_inya"], text: "At the end of the table Inya has not moved. She is staring at Gideon's empty side of the felt, and her knuckles are white on her deck box." },
+        { when: (s)=>!(s.flags["inya_shut_out"] && !s.flags["inya_forgave"]), text: "Then, very slightly, without looking at you, she nods. Once." },
+        { when: (s)=>!!s.flags["inya_shut_out"] && !s.flags["inya_forgave"], text: "She feels you looking, and looks away." },
+        { text: "Only now, with the cards face down, do your hands begin to shake. You put them under the table. Nobody notices: half the room is looking at Nathan, and the other half at Gideon, who is looking at nothing at all." },
         { flag: "ferry_table_won" },
         { flag: "table_resolved" },
         {
@@ -1726,7 +1736,22 @@ scene("table_challenge_gideon", {
       ]
     },
     { scene: "table_payout" },
-    { time: 25 }
+    { time: 25 },
+    // Ende der Szene: Ist das Horn fällig, kündigt es sich an (danach spielt die Karte sofort ferry_arrival); sonst ein Atemzug.
+    { when: (s)=>s.minutes >= 610, jump: "horn" },
+    { text: "Gideon squares his deck against the felt, once, twice, and puts it away. Around you the noise drains slowly back into ordinary talk: the clink of the galley, somebody arguing about a ruling, the engine." },
+    { when: (s)=>!!s.flags["ferry_table_won"], think: "I just won a game with people watching. On a real table. And they're still watching." },
+    { when: (s)=>!!s.flags["ferry_table_lost"], think: "Four cases. Up a hill. Well. My arms have carried worse than leather." },
+    { text: "Through the saloon windows the island is still only a shape in the haze. There is time yet." },
+    { end: true },
+    { label: "horn" },
+    { text: "Under your feet the engine note drops a tone, and then another. The saloon windows, which have held nothing but sea all morning, are suddenly full of green." },
+    { name: "Deckhand", text: "\"Island's up! Captain's on the horn any minute! Anyone wants to see her come in, up top!\"" },
+    { text: "The room empties upwards like a bath with the plug pulled. Bags are snatched off benches. Gideon puts his deck away as though nothing in the world were hurrying him." },
+    { when: (s)=>!!s.flags["ferry_table_won"], say: "nathan", text: "\"ROWAN! You beat the glove guy AND there's an ISLAND! Come ON!\"" },
+    { when: (s)=>!s.flags["ferry_table_won"], say: "nathan", text: "\"ROWAN! There's an ISLAND! The cases can wait, the island can't! Come ON!\"" },
+    { text: "He has your sleeve before you can decide anything. You let him, and the crowd, carry you up the stairs and out into the wind." },
+    { run: (s)=>{ if (s.minutes < 625) s.minutes = 625; } }
   ]
 });
 
@@ -2438,9 +2463,9 @@ scene("isle_gideon", {
     { when: (s)=>!!s.flags["ferry_table_settled"], say: "gideon", text: "\"Nobody carried anything up the hill but his own.\" The thin smile. \"It was a strange sensation. I find I do not altogether object to it.\"" },
     { text: "A dome door opens. Somebody comes out very red in the face, and somebody else goes in. His eyes follow both, and return." },
     { say: "gideon", text: "\"They call us by tower, and then by letter. I am P. I have stood here an hour, and I can tell you what nine people play from the way they came out of that door.\"" },
-    { when: (s)=>!!s.flags["placement_won"], say: "gideon", text: "\"You won yours. Dome two, against a repeating year. The board by the path is public; I read it before I read my own.\"" },
-    { when: (s)=>!!s.flags["placement_lost"], say: "gideon", text: "\"You lost yours. Dome two, to a repeating year. The board by the path is public; I read it before I read my own. I should not let it weigh; it is one number, and they have a whole year in which to change it.\"" },
-    { when: (s)=>!s.flags["placement_done"] && !s.flags["placement_won"] && !s.flags["placement_lost"], say: "gideon", text: "\"You have not been in yet. They call the cove at half past one. I shall be reading the board; your line before my own.\"" },
+    { when: (s)=>!!s.flags["placement_won"], say: "gideon", text: "\"You won yours. Dome two, against a repeating year. The results sheet by the path is public; I read it before I read my own.\"" },
+    { when: (s)=>!!s.flags["placement_lost"], say: "gideon", text: "\"You lost yours. Dome two, to a repeating year. The results sheet by the path is public; I read it before I read my own. I should not let it weigh; it is one number, and they have a whole year in which to change it.\"" },
+    { when: (s)=>!s.flags["placement_done"] && !s.flags["placement_won"] && !s.flags["placement_lost"], say: "gideon", text: "\"You have not been in yet. They call the cove at half past one. I shall be reading the results sheet; your line before my own.\"" },
     { choice: [
       { text: "\"You looked for my name before your own?\"", steps: [
         { say: "rowan", text: "\"You looked for my name before your own?\"" },

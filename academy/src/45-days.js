@@ -1,0 +1,144 @@
+<script>/* 45-days.js */
+// AB TAG 2: freies Spiel (Testfassung). Nach Tag 1 gibt es noch keinen Hauptplot, keinen Unterricht, keine Kurse; geschrieben
+// sind nur die Nebenstränge 41–44. Diese Datei hängt sie in den Tageslauf ein.
+//
+// Tageslauf:
+//   · Tag 1 endet nicht mehr mit gameOver: first_night setzt day1_complete, danach spielt sofort das Ereignis pp_day1_bed die
+//     Szene sleep (diese Datei ersetzt sleep aus 14-14-day1-commons.js). Rowan wacht an Tag 2 um 07:00 in Bungalow 7 auf und
+//     liest den Hinweis auf die Testfassung (day2_morning, zwei Textboxen).
+//   · Jede Nacht: um 23:30 greift W.dayEnd (sleep, Aufwachen 07:00, Bungalow 7). Wer über Mitternacht wach bleibt (+1 h,
+//     Truth or Dare bis ca. 00:30), schläft über das Ereignis pp_late_sleep (00:00–05:30), ohne einen Tag zu verlieren:
+//     sleep zählt den Tag nur weiter, wenn es vor Mitternacht eingeschlafen wird (s.minutes ≥ 12:00).
+//   · In Bungalow 7 gibt es ab 21:00 bis 05:30 die Stelle „Go to bed“ (Rowans Bett; über window.ppSpotProviders, weil
+//     SPOT_POS in _tail.html steht).
+//   · Frühes Wecken (06:30 statt 07:00), wenn an diesem Morgen tf_beach oder tf_coda fällig ist (STORY.days.tfMorning).
+//   · Morgen-Hinweise: Tag 3 Flugblatt zur Club Fair, Tag 5 Baylee repariert nachmittags den Verandastuhl (Truth-or-Dare-
+//     Einladung), Tag 12 Nathan über das Ladder Board auf dem Quad.
+//   · Abendessen: Mama Odalys steht ab Tag 2 von 18:00 bis 19:30 in der Küche (90-people.js) → commons_supper (einmal pro
+//     Abend; ruft freya_open bzw. freya_public, sonst eine kurze allgemeine Zeile).
+// Wo welche Figur wann steht: 90-people.js, Abschnitt „Ab Tag 2“. Gemeinsame Bedingungen: STORY.days (unten).
+(function(world,scene){
+const W = STORY.world;
+const COMMONS = ["commons_beach", "commons_room", "commons_kitchen", "commons_laundry", "commons_shore", "bonfire_pit"];
+const TFS = (s)=>s.vars["tf_stage"]||0, TFD = (s)=>s.vars["tf_day"]||0;
+// Welche Morgenszene von Teobalt & Freddie ist heute fällig? (Bedingungen aus dem Kopf von 44-teobalt-freddie.js)
+const tfMorning = (s)=>{
+  if (TFS(s) === 2 && s.day >= 5 && s.day <= 7 && s.day > TFD(s)) return "tf_beach";
+  if (!s.flags["tf_coda_done"] && s.day >= 2 && ((TFS(s) === 4 && s.day > TFD(s) + 2) || s.day >= 12)) return "tf_coda";
+  return null;
+};
+// Ist heute Fionas Truth-or-Dare-Abend? (tod_invite_hook merkt sich den Tag)
+const todTonight = (s)=>!!s.flags["tod_invited"] && (s.vars["tod_day"]||0) === s.day;
+STORY.days = { COMMONS, tfMorning, todTonight };
+
+W.events.push(
+  // Tag 1 → Tag 2: gleich nach first_night schlafen (statt bis 23:30 herumzulaufen)
+  { id: "pp_day1_bed", scene: "sleep", day: 1, when: (s)=>!!s.flags["day1_complete"] },
+  // nach Mitternacht noch wach: schlafen bis 07:00 (derselbe Kalendertag)
+  { id: "pp_late_sleep", scene: "sleep", once: false, when: (s)=>s.day >= 2 && s.minutes < 330 },
+  // Truth or Dare: am Abend der Einladung, 21:45–22:45, wenn Rowan in den Commons ist (sonst steht Fiona an der Bonfire Pit)
+  { id: "pp_tod_night", scene: "tod_night_hook", from: "21:45", to: "22:45",
+    when: (s)=>todTonight(s) && !s.flags["tod_attended"] && !s.flags["tod_skipped"] && COMMONS.indexOf(s.location) >= 0 },
+  // Club-Fair-Ersatz: Tag 3 auf dem Quad (Sammy und Fiona stehen dort außerdem als Figuren)
+  { id: "pp_sf_shadow", scene: "sf_shadow", day: 3, from: "14:30", to: "16:30",
+    when: (s)=>s.location === "quad" && !!s.flags["met_sammy"] && !!s.flags["met_fiona"] && !(s.vars["sf_stage"]||0) }
+);
+
+// „Go to bed“ in Bungalow 7 (Rowans Bett unter dem Fenster), abends und nachts ab Tag 2
+if (typeof window !== "undefined") {
+  window.ppSpotProviders = window.ppSpotProviders || [];
+  window.ppSpotProviders.push(() => {
+    const st = (typeof S !== "undefined") ? S : null;
+    if (!st || st.day < 2 || !(st.minutes >= 1260 || st.minutes < 330)) return [];
+    return [{ id: "commons_room:bed", label: "Go to bed", map: "commons__6", tx: 10, ty: 5, lid: "commons_room", action: { id: "bed", scene: "go_to_bed" } }];
+  });
+}
+
+// Ersetzt sleep aus 14-14-day1-commons.js (dort endete Tag 1 mit gameOver).
+scene("sleep", {
+  steps: [
+    { fx: "fadeout", ms: 700 },
+    { when: (s)=>s.day === 1, text: "You sleep. Somewhere on the island a bell rings. Somewhere on the row, a chainsaw, friendly, goes on." },
+    { when: (s)=>s.day >= 2 && s.day % 3 === 0, text: "You sleep. Across the room Nathan snores, a friendly chainsaw at a great distance." },
+    { when: (s)=>s.day >= 2 && s.day % 3 === 1, text: "You sleep. All night long the surf breathes under the stilts." },
+    { when: (s)=>s.day >= 2 && s.day % 3 === 2, text: "You sleep. Once, somewhere on the row, a door bangs; then there is nothing but the sea." },
+    // vor Mitternacht eingeschlafen: nächster Tag; nach Mitternacht: derselbe Kalendertag. Früh wach, wenn Teobalt am Strand ist.
+    { run: (s)=>{ if (s.minutes >= 720) s.day += 1; s.minutes = tfMorning(s) ? 390 : 420; } },
+    { goto: "commons_room", travel: 0 },
+    { fx: "fadein", ms: 700 },
+    { when: (s)=>!s.flags["pp_day2_note"], jump: "first" },
+    { when: (s)=>!!tfMorning(s), think: "Awake before seven, for no reason you can name. Through the shutters the cove is grey and glassy, and very nearly empty." },
+    { when: (s)=>s.day === 3, text: "Somebody has pushed a flyer under the door in the night: CLUB FAIR — THE QUAD — THIS AFTERNOON, HALF PAST TWO TILL HALF PAST FOUR. Nathan has circled it twice." },
+    { when: (s)=>s.day === 5 && !s.flags["tod_invited"], say: "baylee", text: "\"Porch chair's broke.\" From the doorway, already dressed. \"Fixing it. Teatime.\"" },
+    { when: (s)=>s.day === 12, say: "nathan", text: "\"Rowan! The ladder board goes up on the Quad at quarter to eight! Season ONE! Go and find me on it, I can't look!\"" },
+    { when: (s)=>!tfMorning(s) && s.day !== 3 && s.day !== 12 && !(s.day === 5 && !s.flags["tod_invited"]) && s.day % 3 === 0, text: "Morning. The fan ticks on every fourth turn. Nathan is already up and singing somewhere outside; Baylee's bed is made, as if nobody had slept in it." },
+    { when: (s)=>!tfMorning(s) && s.day !== 3 && s.day !== 12 && !(s.day === 5 && !s.flags["tod_invited"]) && s.day % 3 === 1, text: "You wake to surf and gulls. Baylee has left a mug of coffee on your trunk. With Baylee, that is never an accident." },
+    { when: (s)=>!tfMorning(s) && s.day !== 3 && s.day !== 12 && !(s.day === 5 && !s.flags["tod_invited"]) && s.day % 3 === 2, text: "Grey light through the teal shutters, then gold. Nathan sleeps flat on his back with both arms out, like a starfish that has won something." },
+    { end: true },
+    { label: "first" },
+    { scene: "day2_morning" }
+  ]
+});
+
+// Der erste Morgen: Hinweis auf die Testfassung
+scene("day2_morning", {
+  steps: [
+    { flag: "pp_day2_note" },
+    { text: "Morning on Caldera Key. Gulls, surf, and the ceiling fan ticking on every fourth turn. Nathan's bed is a landslide of blanket; Baylee's is already made." },
+    { text: "**Test build.** From Day 2 on, only the side stories are written: no classes and no main plot yet. Walk the island, let time pass with **+1 h**, and sleep in bungalow 7." },
+    { text: "People keep their own hours: evenings on the porches of the row and at supper in bungalow 1, middays on the Quad, early mornings on the beach. The island map shows who is where." }
+  ]
+});
+
+scene("go_to_bed", {
+  steps: [
+    { text: "You kick off your shoes and lie down. The bulb goes off; the fan goes on ticking." },
+    { scene: "sleep" }
+  ]
+});
+
+// Abendessen der Commons (Bungalow 1), ab Tag 2: Rahmen für freya_open / freya_public aus 41-freya-evenings.js
+scene("commons_supper", {
+  background: "commons_kitchen",
+  steps: [
+    { when: (s)=>(s.vars["supper_day"]||0) === s.day, jump: "again" },
+    { run: (s)=>{ s.vars["supper_day"] = s.day; s.vars["supper_mark"] = (s.flags["freya_open_secret"] ? 1 : 0) + (s.flags["freya_public_done"] ? 2 : 0); } },
+    { when: (s)=>s.day >= 4, scene: "freya_open" },
+    { when: (s)=>s.day >= 3 && !(s.flags["freya_open_secret"] && !(s.vars["supper_mark"] & 1)), scene: "freya_public" },
+    { when: (s)=>((s.flags["freya_open_secret"] ? 1 : 0) + (s.flags["freya_public_done"] ? 2 : 0)) === s.vars["supper_mark"], jump: "plain" },
+    { time: 45 },
+    { end: true },
+    { label: "plain" },
+    { when: (s)=>s.day % 3 === 0, text: "Supper at Mama's long table: one pot, a great many elbows, boleros through the static. Nathan tells the whole bench about his day at once. Baylee has seconds, and then thirds." },
+    { when: (s)=>s.day % 3 === 1, text: "Supper in bungalow 1. Mama Odalys ladles without looking and never misses a bowl. Hedda demands to know what is in the stew. Nobody finds out; it is very good anyway." },
+    { when: (s)=>s.day % 3 === 2, text: "Supper: rice, beans, fried plantain and the radio. Somebody knocks a jug of water down the bench, and Mama Odalys mops it up without once breaking off her humming." },
+    { time: 45 },
+    { end: true },
+    { label: "again" },
+    { say: "odalys", text: "\"You have eaten, mijo. I counted.\" She points the spoon at the door. \"Go and sit on a step somewhere. It is a good evening for it.\"" }
+  ]
+});
+
+// Einstiege mit Vorlauf
+scene("tod_invite_hook", {
+  steps: [
+    { run: (s)=>{ s.vars["tod_day"] = s.day; } },
+    { scene: "tod_invite" }
+  ]
+});
+// Truth or Dare endet „Bungalow 7 is dark“: danach gleich schlafen (wer absagt, schläft schon in tod_night)
+scene("tod_night_hook", {
+  steps: [
+    { scene: "tod_night" },
+    { when: (s)=>!!s.flags["tod_attended"], scene: "sleep" }
+  ]
+});
+scene("sf_defend_hook", {
+  steps: [
+    // Das Ladder Board ist „seit fünf Minuten“ offen: frühestens 07:45
+    { run: (s)=>{ if (s.minutes < 465) s.minutes = 465; } },
+    { scene: "sf_defend" }
+  ]
+});
+
+})(defineWorld,defineScene);</script>

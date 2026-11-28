@@ -94,6 +94,19 @@
     });
   }
 
+  // Bungalow 7 (Rowans Zimmer) nach dem Hintergrundbild commons_room: links zwei Eisenbetten nebeneinander (Nathan, Baylee) mit
+  // Truhen davor, rechts das dritte Bett unter dem Fenster (Rowan); an der Rückwand Poster, Schrank mit Kleidern, Spiegel und das
+  // Fenster mit Läden, darunter Schreibtisch und Hocker.
+  function bungalow7(D) {
+    return room(D, 17, 11, 'wood', 'f_wood', 7, R => {
+      R.hang('i_poster2', 2, 2);
+      R.putl('i_bed_blue', 1, 5); R.putl('i_bed_red', 3, 5);
+      R.putl('i_chest', 1, 6); R.putl('i_chest', 3, 6);
+      R.putl('i_wardrobe', 6, 3); R.putl('i_mirror', 8, 3);
+      R.hang('i_window_curtain', 11, 2); R.putl('i_desk', 10, 3); R.putl('i_stool', 11, 4);
+      R.putl('i_bed_teal', 14, 5); R.putl('i_chest', 14, 6);
+    });
+  }
   // Das Steuerhaus der Fähre (hinter der Tür auf dem Deckshaus): Fenster nach vorn, das Rad in der Mitte auf dem roten Läufer,
   // Instrumente an der Fensterwand, der Kartentisch links, die Kiste unter der Plane gleich neben der Tür.
   function wheelhouse(D) {
@@ -161,6 +174,7 @@
     // Bungalow 1: die Küche. Der alte Küchenraum (großes Haus) wird das Haus des Stewards.
     if (M.commons__0 && window.CalderaRooms) {
       const K = kitchen(D); K.name = 'Bungalow 1 — Mama\'s Kitchen'; K.out = M.commons__0.out; K.places = [{ id: 'commons_kitchen', name: 'Mama\'s Kitchen', x: K.spawn[0], y: 6, text: 'One long table, one blackened range, and room for one more on the bench.' }]; M.commons__0 = K;
+      const B7 = bungalow7(D); B7.name = 'Bungalow 7 — Your Room'; B7.out = M.commons__6.out; B7.places = [{ id: 'commons_room', name: 'Bungalow 7 — Your Room', x: B7.spawn[0], y: 6, text: 'One plank room: two iron beds side by side on the left, the third under the window with its teal shutters, a trunk at the foot of each, and a ceiling fan that ticks on every fourth turn.' }]; M.commons__6 = B7;
       const L = laundry(D); L.name = 'Bungalow 8 — The Laundry'; L.out = M.commons__7.out; L.places = [{ id: 'commons_laundry', name: 'The Laundry', x: L.spawn[0], y: 6, text: 'Four machines, three dryers and a rota nobody follows.' }]; M.commons__7 = L;
     }
     if (C) {

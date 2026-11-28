@@ -1188,7 +1188,7 @@ scene("arrival_mid", {
     {
       say: "branden",
       alias: "Flame-haired kid",
-      text: "\"…Technically it's an *exercise*.\" A sidelong look. \"Branden Sunflower. National champion. Under tens. Two years running. You can write it down.\""
+      text: "\"…Technically it's an *exercise*.\" A sidelong look. \"Branden Sunflower. National champion. Ten and under. Two years running. You can write it down.\""
     },
     {
       run: (s,io)=>{ s.names = s.names || {}; if (!s.names["branden"]) s.names["branden"] = "Branden Sunflower"; if (io && io.popup && !s.flags["met_branden"]) io.popup({ type: 'met', id: "branden", name: "Branden Sunflower" }); }
@@ -1318,7 +1318,7 @@ scene("arrival_mid", {
     { when: (s)=>!!s.flags["met_fiona"], text: "At the end of the line Fiona comes to a halt under the black parasol, exactly where the shadow of the funnel stops." },
     { say: "pippa", text: "\"Parasol! Could you smile? Only a bit. Only on one side.\"" },
     { say: "fiona", alias: "Girl in black lace", text: "\"No. I shall stand very still instead. It is the same service, and it lasts longer.\"" },
-    { when: (s)=>!s.flags["met_trixie"], text: "The girl beside her is finding stillness a good deal harder. Yellow-striped socks, two bunches of honey-blonde hair, up on her toes and off them again — and one finger held out dead level, with something very small walking along it." },
+    { when: (s)=>!s.flags["met_trixie"], text: "The girl beside her is finding stillness a good deal harder. A yellow-and-black striped shirt, two bunches of honey-blonde hair, up on her toes and off them again — and one finger held out dead level, with something very small walking along it." },
     { when: (s)=>!!s.flags["met_trixie"], text: "Beside her Trixie is finding stillness a good deal harder: up on her toes and off them again, with one finger held out dead level for Belinda." },
     { when: (s)=>!s.flags["met_hedda"], text: "A megaphone comes up over the front row. Somewhere underneath it there is a crown of wildflowers." },
     { when: (s)=>!!s.flags["met_hedda"], text: "A megaphone comes up over the front row. Somewhere underneath it there is Hedda." },
@@ -1411,7 +1411,7 @@ scene("arrival_finale", {
     { text: "In the point of the bow the wide-brimmed hat has at last looked up from its compass." },
     { text: "Beside the trunks a boy with a scar stands as if on parade, and a long black coat streams past a broken nose that is pretending not to see it. And on the nearest bench a grey blanket, which — you watch it happen — sits up." },
     { say: "dmitri", alias: "Boy under a blanket", text: "\"…So. It is true. There is an island.\"" },
-    { text: "Amidships the photograph has come apart into a ragged line along the rail, with a pair of striped socks bobbing up on tiptoe at the end of it." },
+    { text: "Amidships the photograph has come apart into a ragged line along the rail, with a yellow-striped shirt bobbing up on tiptoe at the end of it." },
     { text: "On the saloon stairs a red pen has, for once, got its cap on, and a wine-red beret has turned round to face the island. Aft, a chef's bandana is bent over a crate of tin mugs, counting them, and then looks up and counts heads instead." },
     { ...PHOTO("arrival_group", "Group photo amidships as the island arrives: everyone says \"island\"", { who: ["georgie", "branden", "rana", "teobalt", "freya", "fiona", "trixie", "hedda"], off: true }), when: (s)=>!s.flags["arr_mid"] },
     { when: (s)=>!!s.flags["eloise_time_promise"]&&!s.flags["eloise_time_kept"], think: "I told Eloise I'd say when we were nearly in. Somebody has turned her round. It wasn't me." },
@@ -1482,7 +1482,7 @@ scene("arrival_finale", {
     },
     { label: "next_14" },
     { label: "end_13" },
-    { say: "trixie", alias: "Girl in striped socks", text: "\"Wave slowly, though! Everybody, slowly! There's somebody very small on board who's never seen land before!\"" },
+    { say: "trixie", alias: "Girl in a striped shirt", text: "\"Wave slowly, though! Everybody, slowly! There's somebody very small on board who's never seen land before!\"" },
     { when: (s)=>!(!!s.flags["met_ed"]), jump: "next_16" },
     {
       say: "ed",

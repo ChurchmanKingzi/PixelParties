@@ -8,7 +8,7 @@ const fs = require('fs'), path = require('path'), { files, blocks } = require('.
 const repo = process.argv[2]; if (!repo) throw new Error('Repo-Pfad fehlt');
 const root = path.join(__dirname, '..'), src = path.join(root, 'src'), dst = path.join(repo, 'public', 'academy');
 fs.mkdirSync(dst, { recursive: true });
-const DRAFT = new Set(['41-freya-evenings.js', '42-truth-or-dare.js', '43-sammy-fiona.js', '44-teobalt-freddie.js']);
+const DRAFT = new Set([]);   // 41–44 sind eingehängt (Testfassung ab Tag 2), keine Entwürfe mehr
 const fl = files(src).filter(f => !DRAFT.has(f)), parsed = fl.map(f => ({ f, b: blocks(fs.readFileSync(path.join(src, f), 'utf8')) }));
 const last = {}; parsed.forEach((p, i) => p.b.forEach(b => { if (b.id) last[b.id] = i; }));
 const body = parsed.map((p, i) => p.b.filter(b => !(b.id && last[b.id] !== i)).map(b => b.text).join('\n')).join('\n');

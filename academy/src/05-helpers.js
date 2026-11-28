@@ -35,6 +35,14 @@
 //     plant Zufälle; er ist in ihrer Nähe noch genauer als sonst). Optionale Szenen und Entscheidungen, in denen Rowan die
 //     beiden zusammenbringen kann (oder es lässt). Daten: teobalt → freddie „crush“ (ersetzt den früheren stillen Schwarm für
 //     Noor, der gestrichen ist). Entwurf im Playtest (44-teobalt-freddie.js), noch nicht im Repo.
+//   BRANDEN & GEORGIE — einseitige Rivalität (späterer Nebenstrang, noch nicht ausgeschrieben): Branden (zehn, Spectral) war zweimal
+//     nationaler Meister „ten and under“; ab nächstem Jahr muss er in der U16 spielen, der Kategorie, die Georgie (vierzehn) komplett
+//     dominiert. Er fordert sie bei jedem Turnier heraus (bisher neun „friendlies“, „friendlies don't count“), und sie besiegt ihn IMMER.
+//     Er nennt sie seine Nemesis. Georgie ist schüchtern und merkt die Rivalität kaum: Sie glaubt, er mag ihre Drachen, freut sich, ihn
+//     nächstes Jahr in ihrer Kategorie zu haben, und sagt nach jedem Sieg „sorry“, was ihn rasend macht. Tag 1: chat_branden (Themen 1
+//     und 4), chat_georgie (Thema 4), Anspielungen in ferry_branden/ferry_georgie (Wiedersehen) und beim Appell auf dem Quad. Flaggen:
+//     branden_said_u16, branden_nemesis, branden_asked_georgie, georgie_said_after. Bibel: CAST.branden, Bonds beider, plot.HOOKS
+//     h_branden_rival. Branden gewinnt nie gegen sie, solange der Autor es nicht anders entscheidet.
 //   FIONA trägt als einzige Figur den Namen eines Heroes: „Fiona, the Princess of Blackport“ und die aufgestiegene, besessene
 //     „Fiona, the Empty Vessel of a Forgotten Sorceress“. Das ist ein Thema: auf der Fähre (Hub,
 //     Flag fiona_blackport), in Truth or Dare, und es berührt ihre Angst, nur noch die Rolle zu sein (das leere Gefäß).
@@ -47,6 +55,9 @@
 //     Aufstieg ist immer ein Tausch innerhalb des Fachs. Ein roter Kragen, der nach dem ersten Term unten in der Ladder hängt,
 //     gilt als Versager (Rana letztes Jahr); Elitäre (Gideon, Ashton, Jessica) und Ehrgeizige (Inya) urteilen, die meisten nicht.
 //     Details: curriculum.STANDING in der Bibel.
+//     TAG 1: Die Tafel auf dem Quad zeigt nur die oberen Jahrgänge (106 Namen, unten leere Reihen). Die 38 First-Years bekommen beim
+//     Placement nur einen VORLÄUFIGEN Rang auf einer Karte („PROVISIONAL — RANK n OF 144“) und kommen erst zum Saisonstart (Tag 12,
+//     07:45) auf die Tafel; dann sind es 144 Namen.
 //   ANNI: extrem dünn, isst fast nichts (Grund vorerst offen; nicht Eitelkeit, keine Diät). Höfliche Ausreden („I ate earlier“).
 //     Nie als Witz, nie als attraktiv, keine Zahlen; niemand „heilt“ es mit einer Rede. Wer es bemerkt und bleibt, ohne den Teller
 //     zu kommentieren, gewinnt ihr Vertrauen. Ernste Krise → Krankenstation/Erwachsene, nicht Rowans Privatheldentum.
