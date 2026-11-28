@@ -168,7 +168,53 @@ function renderConv(){
 }
 const pretty = (n) => String(n || '').replace(/_/g, ' ').replace(/\b[a-z]/g, c => c.toUpperCase());
 let curBg = null;
-function sceneBg(name){ if ((name || null) !== curBg) { actors = []; speakerId = null; renderConv(); } setBg(name); }
+// Ortswechsel mitten im Gespräch (Hintergrund wechselt): statt eines harten Schnitts löst sich das alte Bild (Hintergrund und
+// Figuren) in einem 4×4-Bayer-Raster auf, Rasterzelle = Pixelgröße der Figuren, ~30 Bilder/s, harte Kanten (keine Alpha-Blende).
+const DISSOLVE_ORDER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+let dissolveMasks = { s: 0, urls: [] }, dissolveRun = 0;
+function dissolveMask(s, k){
+  if (dissolveMasks.s !== s) {
+    dissolveMasks = { s, urls: [] };
+    for (let n = 0; n <= 16; n++) {
+      const c = document.createElement('canvas'); c.width = c.height = 4 * s; const g = c.getContext('2d'); g.fillStyle = '#000';
+      for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) if (DISSOLVE_ORDER[y * 4 + x] >= n) g.fillRect(x * s, y * s, s, s);
+      dissolveMasks.urls.push(c.toDataURL());
+    }
+  }
+  return dissolveMasks.urls[k];
+}
+function bgDissolve(){
+  const stage = $('stage'), conv = $('conv'); if (!stage || view !== 'conv' || conv.hidden || !curBg) return;
+  const old = document.getElementById('bgOld'); if (old) old.remove();
+  const ov = document.createElement('div'); ov.id = 'bgOld';
+  ov.style.cssText = 'position:absolute;inset:0;z-index:3;pointer-events:none;image-rendering:pixelated';
+  const bg = document.createElement('div');
+  bg.style.position = 'absolute'; bg.style.inset = '0'; bg.style.background = getComputedStyle(conv).background; bg.style.imageRendering = 'pixelated';
+  ov.append(bg);
+  const ca = $('cactors'); if (ca) {
+    const cl = ca.cloneNode(true); cl.removeAttribute('id');
+    const r = ca.getBoundingClientRect(), rs = stage.getBoundingClientRect();
+    Object.assign(cl.style, { position: 'absolute', left: (r.left - rs.left) + 'px', top: (r.top - rs.top) + 'px', width: r.width + 'px', height: r.height + 'px' });
+    const src = ca.querySelectorAll('canvas'), dst = cl.querySelectorAll('canvas');
+    src.forEach((c, i) => { const d = dst[i]; if (!d) return; d.width = c.width; d.height = c.height; const g = d.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(c, 0, 0); });
+    cl.querySelectorAll('.ca').forEach(e => { e.style.animation = 'none'; });
+    ov.append(cl);
+  }
+  stage.append(ov);
+  const s = Math.max(2, Math.round(pxScale(Math.max(1, actors.length)))), run = ++dissolveRun;
+  let k = 0;
+  const step = () => {
+    if (run !== dissolveRun || !ov.isConnected) return;
+    k += 1;
+    if (k >= 16) { ov.remove(); return; }
+    const u = 'url(' + dissolveMask(s, k) + ')';
+    ov.style.webkitMaskImage = u; ov.style.maskImage = u;
+    ov.style.webkitMaskSize = ov.style.maskSize = (4 * s) + 'px ' + (4 * s) + 'px';
+    setTimeout(step, 33);
+  };
+  setTimeout(step, 33);
+}
+function sceneBg(name){ if ((name || null) !== curBg) { bgDissolve(); actors = []; speakerId = null; renderConv(); } setBg(name); }
 function setBg(name){ curBg = name || null; $('conv').style.backgroundImage = bgUrl(name); $('bglabel').textContent = name && name[0] === '@' ? '' : pretty(name); }
 
 // ───────── Text: Typewriter, Auszeichnung, Verlauf ─────────
