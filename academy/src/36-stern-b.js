@@ -1428,7 +1428,7 @@ scene("isle_sunny", {
     { when: (s)=>!!s.flags["freddie_jumped"], say: "sunny", text: "\"Three hundred and ten seconds. I'm not on shift, I'm just counting. After this morning I'll be counting her in my sleep — you bad influence.\"" },
     { when: (s)=>!s.flags["freddie_jumped"], say: "sunny", text: "\"Three hundred and ten seconds. I'm not on shift, I'm just counting. She comes up every six minutes or so, looking like she's found money.\"" },
     { when: (s)=>!!s.flags["placement_won"], say: "sunny", text: "\"Heard you won in the Domes, by the way. Good. Now do it again tomorrow, that's the bit nobody likes.\"" },
-    { when: (s)=>!!s.flags["placement_lost"], say: "sunny", text: "\"Heard about the Domes, by the way. Right. You lost one, you're still standing, your feet are in the sea. That's a decent day. Next.\"" },
+    { when: (s)=>!!s.flags["placement_lost"], say: "sunny", text: "\"Heard about the Domes, by the way. Right. Didn't go your way, you're still standing, your feet are in the sea. That's a decent day. Next.\"" },
     { when: (s)=>!s.flags["placement_done"], say: "sunny", text: "\"You've still got the Domes to come, yeah? Shake your arms out before you go in. Properly, like an idiot. It's for nerves. Works for hands, too.\"" },
     { choice: [
       { text: "Stand in the water for a minute.", steps: [

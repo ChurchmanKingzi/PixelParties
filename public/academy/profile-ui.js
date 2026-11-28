@@ -76,8 +76,10 @@
     else if (f.carried_two_trips) add(3, 'You carried his cases up the hill, in two trips.');
     if (f.rowan_beat_inya) add(8, 'You beat ' + nm('inya') + ' at the card table.');
     if (f.rowan_lost_to_inya) add(4, nm('inya', 1) + ' beat you at the card table, and the room watched.');
-    if (f.placement_won) add(15, 'You won your placement duel against ' + nm('rana') + '.');
-    if (f.placement_lost) add(6, 'You lost your placement duel against ' + nm('rana') + ', and made her work for it.');
+    const pl = (typeof PLACEMENT === 'function' && S.vars && typeof S.vars.placement_wins === 'number') ? PLACEMENT(S) : null;
+    if (pl) add([5, 8, 15, 22][pl.wins], 'You went ' + pl.rec + ' in the placement duels' + (pl.rana === 'won' ? ', beginning with a win over ' + nm('rana') : ', after ' + nm('rana') + ' took the first round') + '.');
+    else if (f.placement_won) add(15, 'You won your placement duel against ' + nm('rana') + '.');
+    else if (f.placement_lost) add(6, 'You lost your placement duel against ' + nm('rana') + ', and made her work for it.');
     for (const id of ['ashton', 'branden', 'georgie', 'magnus']) if (f['beat_' + id]) add(3, 'You beat ' + nm(id) + ' in a friendly duel.');
     return d;
   }
@@ -106,7 +108,7 @@
     ['hana_checked_print', null, () => 'Sleeves by Friday, Ms Kirishima says. It is not a penalty. It is a forecast.'],
   ];
   // ── Was heute noch ansteht (Ereignisse mit Uhrzeit) ──
-  const COMING = { ferry_arrival: 'The ferry ties up at the pier (10:40).', placement_call: 'Placement duels for the Commons, Trial Domes (13:30).', supper_call: 'Supper with the whole Commons, bungalow 1 (18:00).' };
+  const COMING = { ferry_arrival: 'The ferry ties up at the pier (10:40).', placement_call: 'Placement duels for the Commons, three rounds, Trial Domes (13:30).', supper_call: 'Supper with the whole Commons, bungalow 1 (18:00).' };
 
   function draw(o) {
     const rep = reputation(), d = DECKCOUNT(S), red = jacketIssued(), lad = S.vars && S.vars.ladder;
@@ -118,7 +120,7 @@
     h += '<div class="pf-sub">The Wildcard</div>';
     h += '<div>Commons · Bungalow 7 · ' + (red ? 'Competitive Play (red jacket, gray collar)' : 'No jacket yet (yours will be issued on arrival)') + '</div>';
     h += '<div>Online: <b>Best_Tarleinn</b>, top ten on the ladder for your age bracket, winner of the Wildcard Qualifier</div>';
-    h += '<div>Academy ladder: ' + (lad ? '<b>#' + lad + '</b> of 144' : 'unranked until your placement duel') + '</div>';
+    h += '<div>Academy ladder: ' + (lad ? '<b>#' + lad + '</b> of 144' + (S.day === 1 ? ' (provisional; on the board from tomorrow morning)' : '') : 'unranked until the placement duels') + '</div>';
     h += '<div>Purse: <span class="ppc-coin">' + S.coins + ' SC</span>' + (packs ? ' · ' + packs + ' unopened Booster Pack' + (packs > 1 ? 's' : '') : '') + '</div>';
     h += '</div></div>';
     h += '<div class="hh">REPUTATION</div><div><b>' + esc(rep.name) + '</b> · ' + rep.score + '/100</div><div class="bar"><i style="width:' + rep.score + '%"></i></div><div class="note">' + esc(rep.text) + '</div>';

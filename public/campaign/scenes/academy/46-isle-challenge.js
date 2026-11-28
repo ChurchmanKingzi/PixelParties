@@ -62,12 +62,15 @@ scene("chal_freya", { steps: CHAL("freya", {
   late: [ "\"Half past one, Rowan. They will want you with your eyes open. Go.\"" ]
 }) });
 
-// Trixie: sofort, Belinda schaut zu.
+// Trixie: sofort, Belinda schaut zu. Preis (ihr Angebot, einseitig): gewinnt Rowan, bekommt er ihre glänzende Bomblebee.
 scene("chal_trixie", { steps: CHAL("trixie", {
   name: "Trixie Hollis",
   table: "You play on the top porch step. Belinda walks along the edge of Trixie's discard pile as if inspecting it, and is allowed to.",
   rules: [ { duel: true, steps: [
-    "\"A game! Yes! Belinda, a game!\" She holds her finger up to the bee. \"She says yes as well. She likes it when things buzz.\"" ] } ],
+    "\"A game! Yes! Belinda, a game!\" She holds her finger up to the bee. \"She says yes as well. She likes it when things buzz.\"",
+    "\"Ooh, and if you win, you get my shiny Bomblebee! I've got two shiny ones, and bees share. That's the whole point of bees.\"" ],
+    duel: { prize: { card: "Bomblebee", rarity: "uncommon",
+      text: "She gives you the shiny Bomblebee with both hands, very carefully, the way you would hand somebody a real one." } } } ],
   win: [ "\"Oh, you got me! Good one! Belinda, did you see? He saw it coming three turns off.\"",
     "\"She says well done. She's not cross. Bees don't do cross; they just go and do something else.\"" ],
   lose: [ "\"I WON! Did you hear it, at the end, where it all went bzzz — BOOM?\" She claps, carefully, round the bee. \"Sorry, Belinda.\"" ],
@@ -77,6 +80,9 @@ scene("chal_trixie", { steps: CHAL("trixie", {
 }) });
 
 // ── Bungalow 4 ──
+const LEONA_WON = "Lost a game to you on the step, and told you which detective novel to read first: The Murder of Roger Ackroyd.";
+const LEONA_BOOK = { flag: "leona_book",
+  say: [ "\"The Murder of Roger Ackroyd.\" As if reading it off a timetable. \"Read it before anybody tells you anything about it. Anybody at all.\"" ] };
 // Maisie: erst eine Lötstelle festhalten, dann ein Spiel.
 scene("chal_maisie", { steps: CHAL("maisie", {
   name: "Maisie Voltage",
@@ -98,14 +104,19 @@ scene("chal_maisie", { steps: CHAL("maisie", {
   late: [ "\"Half one, in't it? You'll be wanted. Go on, I'll still be here, swearing at this.\"" ]
 }) });
 
-// Fiona: nimmt an, mit einem Einsatz nach ihrer Art (welche Karte man mit ins Grab nähme).
+// Fiona: nimmt an, mit einem Einsatz nach ihrer Art (welche Karte man mit ins Grab nähme); gewinnt Rowan, verrät sie ihre
+// (Information als Preis, Flag fiona_burial_card).
 scene("chal_fiona", { steps: CHAL("fiona", {
   name: "Fiona Blackwood",
   table: "She moves the candle to the exact center of the rail, as if the game needed a witness, and deals in the deep shade of the parasol.",
   rules: [ { duel: true, steps: [
     { text: "She closes the book on one finger." },
     "\"A duel.\" Low, slow, savoring it. \"How delightfully final.\"",
-    "\"Very well. If I win, you will tell me which card you would like to be buried with. Everybody ought to know.\"" ] } ],
+    "\"Very well. If I win, you will tell me which card you would like to be buried with. Everybody ought to know.\"",
+    "\"If you win, I shall tell you mine. That is fair. Very little is.\"" ],
+    duel: { noteWin: "Lost a game to you in the shade, and told you the card she would be buried with: a Harpyformer Choir, because somebody ought to sing.",
+      prize: { flag: "fiona_burial_card",
+      say: [ "\"A bargain is a bargain.\" She opens the book again, at the same page. \"Harpyformer Choir. Somebody ought to sing.\"" ] } } } ],
   win: [ "\"Defeated.\" She considers the board. \"In broad daylight. How common.\" The corner of her mouth moves. \"…That was very good. Do not repeat that I said so.\"" ],
   lose: [ "\"Now.\" The voice drops even lower. \"Which card would you be buried with?\"",
     { say: "rowan", text: "\"I'd have to think about it.\"" },
@@ -115,14 +126,25 @@ scene("chal_fiona", { steps: CHAL("fiona", {
   late: [ "\"Half past one, Rowan Vance. They are about to read your name aloud. Go and answer to it.\"" ]
 }) });
 
-// Leona: nimmt an, still.
+// Leona: nimmt an, still. Rowan kann um eine Buchempfehlung spielen: mag sie ihn (Affinität ≥ 5), nimmt sie an (einseitig);
+// sonst Gegenangebot „in beide Richtungen“: verliert er, liest er ihr Buch zu Ende und sagt ihr, wo er falsch geraten hat.
 scene("chal_leona", { steps: CHAL("leona", {
   name: "Leona Helical",
   table: "She plays on the step, the satchel on her far side, where you cannot reach it. Her cards go down without a sound.",
   rules: [ { duel: true, steps: [
     "\"All right.\" No change in her voice at all. \"Do you play to win, or to see what the other person does?\"",
     { say: "rowan", text: "\"Both, usually.\"" },
-    "\"That's the honest answer. Most people only say one.\"" ] } ],
+    "\"That's the honest answer. Most people only say one.\"" ],
+    haggle: [ { text: "\"Play for a book? If I win, you tell me which detective novel to read first.\"", answers: [
+      { when: AFFV("leona", 5), steps: [ { text: "Something in her face goes up by a single degree." },
+          "\"Yes.\" Then, exactly: \"If you win. Only then. Otherwise you will choose one yourself, and badly.\"" ],
+        prize: LEONA_BOOK, noteWin: LEONA_WON },
+      { steps: [ { text: "She considers it as if it were a small factual puzzle." },
+          "\"Then both ways. If you win, I tell you which one. If I win, I choose one anyway, and you read it to the end and tell me where you guessed wrong. Honestly.\"" ],
+        counter: { take: "\"Both ways. Deal.\"", leave: "\"Just the game, then.\"", prize: LEONA_BOOK, noteWin: LEONA_WON,
+          noteLose: "Beat you on the step and set you a detective novel to read to the end; you owe her an honest account of where you guessed wrong.",
+          stake: { flag: "leona_book_owed",
+            say: [ "\"The Murder of Roger Ackroyd. To the end.\" Even and mild. \"Then tell me where you guessed wrong. Everybody guesses wrong in the same place. I like to hear it.\"" ] } } } ] } ] } ],
   win: [ "\"You won.\" Even and mild. \"You noticed the third turn. Most people don't notice the third turn.\"" ],
   lose: [ "\"I won.\" She says it as if reading it off a form. \"You'll forget how. People usually do.\"" ],
   affWin: [1, "Noticed the third turn"], affLose: [1, "Played her properly"],
@@ -147,17 +169,31 @@ scene("chal_sammy", { steps: CHAL("sammy", {
   late: [ "\"It is nearly half past one.\" Ominously. Then, worried: \"Really, though. You'll be late. Go.\"" ]
 }) });
 
-// Tobias: nimmt an, aber nicht um Geld: von der Reihe nimmt er nichts.
+// Tobias: nimmt an, aber nicht um Geld: von der Reihe nimmt er nichts (Münzen lehnt er ab). Um einen Gefallen spielt er
+// (beidseitig: tobias_owes_favor / rowan_owes_tobias), „nothing with a number on it“.
 scene("chal_tobias", { steps: CHAL("tobias", {
   name: "Tobias Crowe",
   table: "He deals on the step with a speed that has nothing to do with card games, and squares the deck with one hand.",
   rules: [ { duel: true, steps: [
     { text: "He looks at you for a while, hands in his pockets." },
-    "\"For what?\"",
-    { say: "rowan", text: "\"Nothing. Just the game.\"" },
-    "\"Good. I don't play the row for money.\" He gets up off the step. \"The tower, I'd take a week's pocket money off. Go on.\"" ] } ],
+    "\"For what?\"" ],
+    plain: "\"Nothing. Just the game.\"",
+    plainYes: [ "\"Good. I don't play the row for money.\" He gets up off the step. \"The tower, I'd take a week's pocket money off. Go on.\"" ],
+    haggle: [
+      { text: "\"Five a side?\"", when: COINS(5), steps: [
+        "\"No.\" No heat in it at all. \"I don't play the row for money. Nobody on it has any to spare, you included.\"",
+        "\"The tower, I'd take a week's pocket money off. Here it's the game or nothing. Go on.\"" ] },
+      { text: "\"Loser owes the other a favor.\"", steps: [
+        { text: "He looks at the offer the way he looks at everything, as if pricing it, and seems to find it has no price." },
+        "\"A favor I'll play for. Nothing with a number on it, mind. Something you'd do anyway, for a mate.\"" ],
+        noteWin: "Lost a game to you for a favor, and owes you one: nothing with a number on it.",
+        noteLose: "Won a favor off you on the porch step: something you would do anyway, for a mate.",
+        prize: { flag: "tobias_owes_favor",
+          say: [ "\"I owe you one, then.\" He says it as if it were a plain fact about the weather. \"Don't spend it on something stupid.\"" ] },
+        stake: { flag: "rowan_owes_tobias" } } ] } ],
   win: [ "\"Fair.\" A dry beat. \"You don't look like much. That's useful. Keep it.\"" ],
-  lose: [ "\"There.\" He gathers the cards. \"Nothing on it, so nothing owed. That's how it should be on a porch.\"" ],
+  lose: [ { when: (s)=>!s.flags["wager_isle_tobias"], say: "tobias", text: "\"There.\" He gathers the cards. \"Nothing on it, so nothing owed. That's how it should be on a porch.\"" },
+    { when: (s)=>!!s.flags["wager_isle_tobias"], say: "tobias", text: "\"There.\" He gathers the cards. \"One favor. I'll know it when I need it, and so will you.\"" } ],
   affWin: [1, "Played him straight"], affLose: [1, "Didn't sulk"],
   noteWin: "Plays the Commons for nothing; says he would only take money off the tower.",
   noteLose: "Plays the Commons for nothing; says he would only take money off the tower.",
@@ -207,7 +243,8 @@ scene("chal_inya", { steps: CHAL("inya", {
   late: [ "\"It's nearly half one. I'm a B. I'm *early*. Out, I need to think.\"" ]
 }) });
 
-// Livvie: nur um fünf auf jeder Seite, wie immer; ohne fünf Münzen spielt sie nicht.
+// Livvie: nur um fünf auf jeder Seite, wie immer; ohne fünf Münzen spielt sie nicht. Zehn lehnt sie ab („the column knows“);
+// mag sie Rowan (Affinität ≥ 6), legt sie bei fünf ein Gratis-Sleeving obendrauf (livvie_owes_sleeves).
 scene("chal_livvie", { steps: CHAL("livvie", {
   name: "Livvie Thana",
   table: "She makes room on the step by moving the folded jacket an inch, and keeps the score on the clipboard as you go.",
@@ -218,8 +255,17 @@ scene("chal_livvie", { steps: CHAL("livvie", {
       take: "\"Five a side. Go on.\"",
       leave: "\"Not for money. Not today.\"",
       no: [ "\"That's all right. That's a real answer.\" She writes something anyway. \"It's in pencil.\"" ],
-      win: [ { coins: 5, text: "She counts five Smug Coins into your hand, one at a time, and writes it down before the last one lands." } ],
-      lose: [ { coins: -5, text: "You pay her five. She writes it down, then rubs the line out and writes it again, neater." } ] },
+      prize: { coins: 5, text: "She counts five Smug Coins into your hand, one at a time, and writes it down before the last one lands." },
+      stake: { coins: 5, text: "You pay her five. She writes it down, then rubs the line out and writes it again, neater." } },
+      haggle: [ { text: "\"Ten a side?\"", when: COINS(10), answers: [
+        { when: AFFV("livvie", 6), steps: [
+          "\"Ten's two weeks of breakfasts.\" The pencil stops over the line. \"No. Five, like I wrote.\"",
+          "\"But if you win, I'll sleeve your deck. Free. That's not a present. It's advertising.\"" ],
+          counter: { take: "\"Five and the sleeves. Deal.\"", leave: "\"Just the five, then.\"", back: true,
+            prize: { coins: 5, flag: "livvie_owes_sleeves", text: "She counts five Smug Coins into your hand, then writes SLEEVES, R. under the line, and underlines it twice.",
+              note: "Lost a game to you on her step: owes you a set of sleeves for your deck, free, as advertising." },
+            stake: { coins: 5, text: "You pay her five. She writes it down, then rubs out SLEEVES, R., a little regretfully." } } },
+        { steps: [ "\"Five.\" Eyes down. \"I wrote five before you asked. If I rub it out, the column knows.\"" ] } ] } ],
       steps: [
       "\"Five a side, like I said.\" Eyes down; the pencil is already over a fresh line.",
       { when: (s)=>!!s.flags["flag_livvie_played"], say: "livvie", text: "\"You know how it goes. I write it in before we start, so neither of us can be clever after.\"" } ] }
@@ -251,7 +297,7 @@ scene("chal_tomi", { steps: CHAL("tomi", {
     NOTE("tomi", "Doesn't play cards himself: he holds the book, and says you can't do both.") ] } ]
 }) });
 
-// Ed: immer.
+// Ed: immer. Preis (sein Angebot, einseitig): gewinnt Rowan, bekommt er eine glänzende Golden Bananas.
 scene("chal_ed", { steps: CHAL("ed", {
   name: "Ed Venture",
   table: "You deal on the sand in the shade of the palm. Ed plays on his stomach, boots off, hat pushed back, as if the game were a campfire.",
@@ -259,7 +305,10 @@ scene("chal_ed", { steps: CHAL("ed", {
     { when: (s)=>!!s.flags["flag_ed_game"], say: "ed", text: "\"AGAIN? Yes! That makes two! Two's a series! Hang on —\"" },
     { when: (s)=>!s.flags["flag_ed_game"], say: "ed", text: "\"A GAME? Yes! Hang on —\"" },
     { text: "He comes down the palm in one long, uncontrolled slide and lands on his back in the sand, delighted." },
-    "\"I'm fine! Sand's soft! Deal!\"" ] } ],
+    "\"I'm fine! Sand's soft! Deal!\"",
+    "\"Oh! And if you win, you get a Golden Bananas. The shiny kind! I've got three, and Tomi says that's two too many to carry up a tree.\"" ],
+    duel: { prize: { card: "Golden Bananas", rarity: "uncommon",
+      text: "He digs a Golden Bananas out of one of his boots, a little sandy, shiny side up, and presses it on you." } } } ],
   win: [ "\"Whoa! Where did THAT come from? I didn't see it till it was on me! That's the best way to get got!\"" ],
   lose: [ "\"WHOOP! Grab the shiny thing and figure it out on the way down! That's my whole plan, Rowan, and it worked!\"" ],
   affWin: [1, "Played in the sand"], affLose: [1, "Played in the sand"],
@@ -303,6 +352,8 @@ scene("chal_sunny", { steps: CHAL("sunny", {
 }) });
 
 // ── Küche ──
+const RAFA_JAR = { item: "Jar of Rafa's red sauce",
+  text: "He spoons the rest of the red into a jam jar, screws the lid down hard, and pushes it across. \"Takes the paint off a boat. Use it on rice.\"" };
 // Mama Odalys: kein Deck; sie spielt Domino.
 scene("chal_odalys", { steps: CHAL("odalys", {
   name: "Mama Odalys",
@@ -313,20 +364,23 @@ scene("chal_odalys", { steps: CHAL("odalys", {
     NOTE("odalys", "Plays dominoes, not cards, and wins.") ] } ]
 }) });
 
-// Rafa: erst die Zwiebeln. Wer schon mitgeschnitten hat, bekommt sofort ein Spiel.
+// Rafa: erst die Zwiebeln. Wer schon mitgeschnitten hat, bekommt sofort ein Spiel. Preis (sein Angebot, einseitig): ein Glas
+// von seiner roten Soße (Gegenstand); wer verliert, isst sie gleich hier.
 scene("chal_rafa", { steps: CHAL("rafa", {
   name: "Rafa Okonjo",
   table: "He clears a space on the long table with his forearm, sets a saucer of something red between you, and deals with fingers that smell of onion.",
   rules: [
     { when: (s)=>!!s.flags["rafa_chopped_together"], duel: true, steps: [
       "\"You chopped. Okay. People who chop can play.\" He wipes the knife, slowly, and lays it flat. \"One game. Then back to the board.\"",
-      { say: "odalys", text: "\"Cards off my table by six, both of you. I count the forks.\"" } ] },
-    { bet: {
+      { say: "odalys", text: "\"Cards off my table by six, both of you. I count the forks.\"" },
+      "\"You win, you take a jar of the red home. You lose, you eat it here.\"" ], duel: { prize: RAFA_JAR } },
+    { bet: { prize: RAFA_JAR,
       take: "Take a knife and help with the prep.",
       leave: "\"I'll leave you to the prep.\"",
       yes: [ { text: "You chop. He turns your wrist a quarter, once, without a word, and the board clears twice as fast with two." },
         { flag: "rafa_chopped_together" }, AFF("rafa", 1, "Chopped for his game"),
-        { say: "odalys", text: "\"Cards off my table by six, both of you. I count the forks.\"" } ],
+        { say: "odalys", text: "\"Cards off my table by six, both of you. I count the forks.\"" },
+        "\"You win, you take a jar of the red home. You lose, you eat it here.\"" ],
       no: [ "\"Mm. Then the prep wins.\" Not unkindly. \"Come back hungry.\"" ] },
       steps: [
       "\"A game?\" The knife does not stop. \"In a kitchen the prep comes first. Take a knife. When the board is clear, we play.\"" ] }
@@ -496,7 +550,9 @@ scene("chal_marit", { steps: CHAL("marit", {
 }) });
 
 // ── Trial Domes: Spectral wartet ──
-// Gideon: nur mit Einsatz (zehn Smug Coins); bezieht sich auf den Tisch auf der Fähre.
+// Gideon: nur mit Einsatz (zehn Smug Coins, beidseitig); bezieht sich auf den Tisch auf der Fähre. Zwanzig nimmt er an.
+// „Etwas, das du willst“: hat Rowan Georgies prismatisches Ei, will er das (gegen seinen prismatischen Guardian Beast Long;
+// verloren → gideon_has_georgie_egg); sonst eine ehrliche Antwort auf eine Frage seiner Wahl (gideon_owed_answer) gegen zehn.
 scene("chal_gideon", { steps: CHAL("gideon", {
   name: "Gideon Pryce",
   table: "He does not sit on the grass. He finds the end of a bench by the path, wipes nothing off it, and deals with the gloves on.",
@@ -507,8 +563,35 @@ scene("chal_gideon", { steps: CHAL("gideon", {
       take: "\"Ten. Done.\"",
       leave: "\"I'll keep my ten.\"",
       no: [ "\"How resourceful.\" He adjusts one glove. \"Then we both keep everything, and learn nothing.\"" ],
-      win: [ { coins: 10, text: "He counts ten Smug Coins into your palm without taking off the gloves, and does not watch them go." } ],
-      lose: [ { coins: -10, text: "You pay him ten. He drops them into a pocket without counting them, which is somehow worse." } ] },
+      prize: { coins: 10, text: "He counts ten Smug Coins into your palm without taking off the gloves, and does not watch them go." },
+      stake: { coins: 10, text: "You pay him ten. He drops them into a pocket without counting them, which is somehow worse." } },
+      haggle: [
+        { text: "\"Twenty, then. Since it isn't the money.\"", when: COINS(20), steps: [
+          "\"Twenty.\" The smallest pause. \"You do want me to watch you mind. How generous.\"" ],
+          prize: { coins: 20, text: "He counts twenty Smug Coins into your palm, two at a time, and writes nothing down until you have looked away." },
+          stake: { coins: 20, text: "You pay him twenty. He weighs them in one gloved hand, as if the number were a fact about you, and pockets them." },
+          noteWin: "Played you for twenty Smug Coins before the placements, and lost.",
+          noteLose: "Played you for twenty Smug Coins before the placements, and won." },
+        { text: "\"Not coins. Play me for something you actually want.\"", answers: [
+          { when: (s)=>!!s.flags["georgie_gave_egg"] && OWNS(s, "Shimmering Dragonegg", "prismatic"), steps: [
+            "\"Something I want.\" He looks at your deck box as if it were made of glass. \"The Santa girl gave you an egg on the boat. Shimmering Dragonegg. Prismatic.\"",
+            "\"Against it, a Guardian Beast Long. Prismatic. Like for like; I am not a thief.\"" ],
+            counter: { take: "\"The egg against your Long. Done.\"", leave: "\"Not the egg. It was a present.\"",
+              no: [ "\"How sentimental.\" Soft. \"Then ten, as I said. Or nothing.\"" ],
+              prize: { card: "Guardian Beast Long", rarity: "prismatic",
+                text: "He draws a Guardian Beast Long out of its sleeve with two gloved fingers and lays it on your side of the bench, face up, as if returning a glove." },
+              stake: { card: "Shimmering Dragonegg", rarity: "prismatic", flag: "gideon_has_georgie_egg",
+                text: "You hand him the egg. He sleeves it at once, in one of his own sleeves, and it goes into his breast pocket." },
+              noteWin: "Played you for Georgie's egg against his own prismatic Guardian Beast Long, and lost the Long.",
+              noteLose: "Won Georgie's Shimmering Dragonegg off you before the placements. Keeps it in his breast pocket." } },
+          { steps: [
+            "\"Something I want.\" A cool look. \"Very well. If I win, you answer one question of mine. Honestly. At a time I choose.\"",
+            "\"If you win, I pay ten all the same. An answer is worth more than ten coins. I am being generous.\"" ],
+            counter: { take: "\"One question. Done.\"", leave: "\"I'll stick to coins.\"", back: true,
+              prize: { coins: 10, text: "He counts ten Smug Coins into your palm without taking off the gloves. \"Keep your answers,\" he says. \"For now.\"" },
+              stake: { flag: "gideon_owed_answer", text: "He takes out a small black notebook, writes one line, and puts it away without showing you." },
+              noteWin: "Played you for ten Smug Coins against one honest answer, and lost.",
+              noteLose: "Won a promise off you before the placements: one honest answer, to a question of his choosing, when he chooses." } } ] } ],
       steps: [
       { when: (s)=>!!s.flags["ferry_table_won"], say: "gideon", text: "\"You have had one stake out of me today: a duffel, the length of the cove.\" A small, cool smile. \"Let us try something lighter.\"" },
       { when: (s)=>!!s.flags["ferry_table_lost"], say: "gideon", text: "\"You carried my cases up the hill. Let us see whether you can carry a lighter loss.\"" },
@@ -534,13 +617,24 @@ scene("chal_magnus", { steps: CHAL("magnus", {
     NOTE("magnus", "Will not play you off the record: he means to beat you on the board, where it counts.") ] } ]
 }) });
 
-// Ashton: dankbar für die Ablenkung.
+// Ashton: dankbar für die Ablenkung; spielt sonst um nichts. Will Rowan es „interessant“ machen: Gegenangebot Booster Pack
+// gegen ein Kompliment an die junge Dame auf dem Stuhl (ashton_owed_word); nach dem Fährenspiel nicht (Rowan spielt er umsonst).
 scene("chal_ashton", { steps: CHAL("ashton", {
   name: "Ashton Beaumont-Lyle",
   table: "He spreads a silk handkerchief on the grass before he will kneel on it, and deals with the rose still in his lapel.",
   rules: [ { duel: true, steps: [
     "\"A game? Now?\" The deck stops mid-square. \"Vance, you are a lifesaver. If they call Beaumont halfway through, I shall concede with enormous grace, and you will tell everybody I was winning.\"",
-    { when: (s)=>!!s.flags["flag_ashton_game"], say: "ashton", text: "\"No stake, as before. I find I like playing you for nothing. It is very restful.\"" } ] } ],
+    { when: (s)=>!!s.flags["flag_ashton_game"], say: "ashton", text: "\"No stake, as before. I find I like playing you for nothing. It is very restful.\"" } ],
+    haggle: [ { text: "\"Shall we make it interesting?\"", answers: [
+      { when: (s)=>!!s.flags["flag_ashton_game"], steps: [
+        "\"With you? Certainly not.\" He looks very pleased. \"You I play for nothing. It is the one luxury I have that nobody bought me.\"" ] },
+      { steps: [ "\"Interesting.\" He tastes the word. \"Very well. If you win, a Booster Pack. I have a drawer of them; they breed.\"",
+          "\"If I win, you tell the young lady on the chair that I played beautifully. In those words. Not 'well'. *Beautifully.*\"" ],
+        counter: { take: "\"A pack against a compliment. Done.\"", leave: "\"Let's keep it restful.\"",
+          prize: { pack: 1, text: "He produces a Booster Pack from an inside pocket, still sealed, and hands it over with a small bow from the knees." },
+          stake: { flag: "ashton_owed_word" },
+          noteWin: "Lost a game to you on the lawn, and paid a Booster Pack for it with a bow.",
+          noteLose: "Won a promise off you on the lawn: you are to tell the young lady on the chair that he played beautifully. In those words." } } ] } ] } ],
   win: [ "\"Beaten. On a lawn. In front of the Tower.\" His eyes go, for less than a second, to the folding chair. \"…Did she see?\"" ],
   lose: [ "\"Do mention it, won't you? To anybody who asks. And to the young lady on the chair, if she doesn't.\"" ],
   affWin: [1, "Rescued him"], affLose: [1, "Rescued him"],

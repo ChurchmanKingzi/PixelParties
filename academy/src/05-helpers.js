@@ -71,6 +71,19 @@
 //     Flag fiona_blackport), in Truth or Dare, und es berührt ihre Angst, nur noch die Rolle zu sein (das leere Gefäß).
 //   KARTENSTATUS: Ob eine Karte „forbidden“/gebannt ist, spielt in der Kampagne keine Rolle (das gilt erst für ein viel später
 //     erfundenes Custom-Format). Niemand bezieht sich darauf, weder im Text noch in Notizen.
+//   DOWNTIME-PREISE (Regel des Autors, gilt für JEDES freiwillige Spiel in der Downtime, nicht für Pflichtduelle wie die
+//     Placements): Ein Spiel, zu dem Rowan herausfordern kann, KANN um etwas gehen — nicht jedes, sondern je nach Figur,
+//     Stimmung, Affinität (s.vars["aff_<id>"]), Flags und Lage. Die Figur bietet etwas an, verlangt einen Einsatz, oder Rowan
+//     schlägt etwas vor, und sie nimmt an, lehnt ab oder macht ein Gegenangebot. Formen: Smug Coins (beidseitig oder einseitig),
+//     eine seltenere Kopie einer Karte aus IHREM Deck (exakter Name aus cards.json; uncommon für Kleinigkeiten, prismatic nur
+//     gegen Gleichwertiges), ein Gegenstand, ein Booster Pack, ein Gefallen oder eine Information (Flag + Notiz). Viele spielen
+//     nur um die Ehre (Noor, Sammy, Inya, Teobalt …), und das bleibt die Regel. Einsätze bleiben klein und charaktertypisch,
+//     keine Glücksspiel-Exzesse: höchstens etwa zwanzig Münzen; Rowan zahlt nie, was er nicht hat (Münzen nie unter 0), und
+//     verliert eine Karte nur, wenn er diese Kopie besitzt UND es ausdrücklich so vereinbart hat. Mit Georgie und Branden
+//     (minderjährig) wird nie um Münzen oder Karten gespielt; Tomi hält Wetten, spielt aber selbst nicht. Technik: CHAL-Felder
+//     prize/stake/haggle (unten), außerhalb von CHAL WAGER(id, key, …). Bisher: Inselduelle 46-isle-challenge.js (Livvie,
+//     Gideon, Tobias, Leona, Ashton, Ed, Trixie, Fiona, Rafa; Hedda um die Unterschrift), Fähre ferry_magnus. Ältere Fähren-
+//     Einsätze ohne Helfer: Livvie (fünf a side), Inya (Zimtschnecken), Sunny (Liegestütze), Gideons Tisch (Koffer).
 //   LADDER & STANDING: EINE Ladder für die ganze Schule (alle Fächer, alle Jahrgänge, jeder darf jeden fordern, ±20 Plätze);
 //     sie entscheidet Events, Ruf, Battle Team. Den KRAGEN (Wohnheim) entscheidet nur die Bestenliste („Standing“) des eigenen
 //     Fachs je Jahrgang: CP = feste Standing Matches gegen CP-Leute (alle zwei Wochen, Practicum) + Promotion Duels;
@@ -78,9 +91,14 @@
 //     Aufstieg ist immer ein Tausch innerhalb des Fachs. Ein roter Kragen, der nach dem ersten Term unten in der Ladder hängt,
 //     gilt als Versager (Rana letztes Jahr); Elitäre (Gideon, Ashton, Jessica) und Ehrgeizige (Inya) urteilen, die meisten nicht.
 //     Details: curriculum.STANDING in der Bibel.
-//     TAG 1: Die Tafel auf dem Quad zeigt nur die oberen Jahrgänge (106 Namen, unten leere Reihen). Die 38 First-Years bekommen beim
-//     Placement nur einen VORLÄUFIGEN Rang auf einer Karte („PROVISIONAL — RANK n OF 144“) und kommen erst zum Saisonstart (Tag 12,
-//     07:45) auf die Tafel; dann sind es 144 Namen.
+//     TAG 1: Die Tafel auf dem Quad zeigt nur die oberen Jahrgänge (106 Namen, unten leere Reihen). Die 38 First-Years spielen
+//     die Placements: DREI Runden im Schweizer System am Nachmittag (je Wohnheim gerufen; Rowan mit den Commons, Runde 1 gegen
+//     Rana, dann gegen Gegner gleicher Bilanz, siehe placement_duel). Daraus ein VORLÄUFIGER Rang im Block 107–144 auf einer Karte
+//     („PROVISIONAL — RANK n OF 144“, 3–0 oben, 0–3 unten), dazu eine Belohnung je Bilanz. Ms Kirishima registriert dabei das
+//     gespielte Deck als Ladder-Liste; Änderungen am Council-Schalter (nachmittags), gültig ab dem nächsten Morgen.
+//     AB TAG 2, 07:45: Die First-Years stehen auf der Tafel (144 Namen), Ranked zählt (±20 Plätze, Sieg = Platztausch).
+//     Die Tafel klappert bei jedem gestempelten Ergebnis und morgens um 07:45 einmal ganz durch (neue Listen, Strafen).
+//     Montags gibt es das gedruckte Blatt (erstes: Tag 8). Tag 10: Frist zum Gegenzeichnen der Liste beim Council-Clerk.
 //   ANNI: extrem dünn, isst fast nichts (Grund vorerst offen; nicht Eitelkeit, keine Diät). Höfliche Ausreden („I ate earlier“).
 //     Nie als Witz, nie als attraktiv, keine Zahlen; niemand „heilt“ es mit einer Rede. Wer es bemerkt und bleibt, ohne den Teller
 //     zu kommentieren, gewinnt ihr Vertrauen. Ernste Krise → Krankenstation/Erwachsene, nicht Rowans Privatheldentum.
@@ -154,6 +172,18 @@ const ALPHA = (s) => {
 };
 const WORDS = (n) => { const a = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'], t = ['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety']; if (n < 20) return a[n]; if (n < 100) return t[Math.floor(n / 10)] + (n % 10 ? '-' + a[n % 10] : ''); return String(n); };
 const PHOTO = (id, subject, o) => ({ run: (s) => { o = o || {}; s.photos = s.photos || []; if (s.photos.some(p => p.id === id)) return; s.photos.push({ id, subject, who: o.who || [], off: !!o.off, day: s.day, minutes: s.minutes, place: s.location, developed: false }); }, _h: ['photo', id, subject, (o && o.off) ? 'off' : 'seen'] });
+// PLACEMENT(s)         Ergebnis der Placements (Tag 1, placement_duel in 14-14-day1-commons.js): { done, wins (0–3), rec ("2–1"),
+//                      words ("two wins in three"), rana ('won'|'lost'|null: Runde 1), r2, r3 (Gegner-Ids), rank, of (144) }.
+//                      Flags: placement_won (2–1/3–0), placement_lost (1–2/0–3), placement_rana_won, placement_unbeaten (3–0),
+//                      placement_winless (0–3), placement_done. Rang: s.vars.ladder; Duelle placement_rana, placement_r2, placement_r3.
+const PL_UPPER = 106;   // obere Jahrgänge auf der Tafel; mit den 38 First-Years (ALPHA(s).of) sind es 144
+const PLACEMENT = (s) => {
+  const d = (s && s.duels) || {}, v = (s && s.vars) || {};
+  const wins = typeof v.placement_wins === 'number' ? v.placement_wins : ['placement_rana', 'placement_r2', 'placement_r3'].filter(k => d[k] === 'won').length;
+  return { done: !!(s && s.flags && s.flags.placement_done), wins, rec: wins + '–' + (3 - wins),
+    words: ['no wins in three', 'one win in three', 'two wins in three', 'three wins in three'][wins] || '',
+    rana: d.placement_rana || null, r2: v.placement_r2 || null, r3: v.placement_r3 || null, rank: v.ladder || null, of: PL_UPPER + ALPHA(s).of };
+};
 // ── Herausfordern beim freien Erkunden (Tag 1, Insel, zwischen Ankunft und Placement-Aufruf um 13:30) ──
 // Nach dem ersten Text einer Figur (isle_<id>, Veranden row_b2/4/6) bietet ihre Auswahl „Challenge <Name> to a duel.“ an.
 // Die Antwort steht in der Szene chal_<id> (46-isle-challenge.js), gebaut mit CHAL(id, cfg). Ob die Figur annimmt, ablehnt
@@ -167,9 +197,40 @@ const PHOTO = (id, subject, o) => ({ run: (s) => { o = o || {}; s.photos = s.pho
 //        chal_<id>_no (endgültige Absage für heute; die Option verschwindet). Ein zweites Mal sagt jede Figur freundlich ab.
 // Zeit: ein Duell kostet 30 Minuten; ab 13:01 reicht es nicht mehr bis zum Aufruf, dann sagt die Figur aus Zeitgründen ab.
 // cfg: { name: "Voller Name" (Duell-Anzeige), ask: Rowans Frage, table: Erzählzeile vor dem Duell,
-//        rules: [ { when, steps, duel: true | {table, win, lose, noteWin, noteLose}, bet: {take, leave, yes, no, win, lose, table},
+//        rules: [ { when, steps, duel: true | {table, win, lose, noteWin, noteLose, prize}, bet: {take, leave, yes, no, win, lose,
+//                   table, noteWin, noteLose, prize, stake, plain, plainYes}, haggle: [...], plain, plainYes,
 //                   no: true (endgültig) } ],  — Strings in steps/win/lose/again/late sind Zeilen der Figur
 //        win/lose: Reaktion auf Rowans Sieg bzw. Niederlage, affWin/affLose: [n, "why"], noteWin/noteLose, again, late }
+//
+// ── Preise und Einsätze (gilt für jedes freiwillige Spiel in der Downtime; Regel: Autorennotiz DOWNTIME-PREISE oben) ──
+// Ein Spiel KANN um etwas gehen; die meisten gehen um nichts. Drei Wege, alle in einer Regel mit duel oder bet:
+//   duel.prize        Angebot der Figur, EINSEITIG zu Rowans Gunsten (sie nennt es in steps); gilt ohne Rückfrage.
+//                     Einen Einsatz Rowans gibt es so nie: der braucht seine ausdrückliche Zusage (bet, haggle, counter).
+//   bet.prize/.stake  Die Figur spielt nur um diesen Einsatz: take (spielen) / leave (kein Spiel); bet.plain + plainYes
+//                     erlauben zusätzlich „ohne Einsatz“. Ohne prize/stake bleibt bet eine bloße Bedingung (Maisie, Rafa).
+//   haggle: [ask…]    Rowan schlägt selbst etwas vor. ask = { text: Rowans Option, when: sichtbar wenn …, answers: [ … ] }
+//                     (ohne answers ist ask selbst die einzige Antwort). Die erste Antwort, deren when gilt, entscheidet:
+//                       { steps, prize, stake }  → angenommen (steps = Zeilen der Figur)
+//                       { steps, counter: { steps, take, leave, yes, no, prize, stake, walk, back } } → Gegenangebot;
+//                                                    take nimmt an, leave verwirft es (danach wie bei einer Ablehnung;
+//                                                    walk: kein Spiel; back: Rowans leave-Text stimmt dem bet-Angebot zu)
+//                       { steps }                → abgelehnt: bei duel wird ohne Einsatz gespielt, bei bet steht das
+//                                                    ursprüngliche Angebot wieder zur Wahl; { steps, walk: true } → kein Spiel
+//                     Neben den Vorschlägen steht bei duel-Regeln plain (Standard „Just play.“) mit plainYes-Zeilen.
+// prize (für Rowan bei Sieg) / stake (Rowans Einsatz bei Niederlage), Felder frei kombinierbar:
+//   coins: n · card: "Exakter Kartenname", rarity (Standard uncommon; alle Commons hat jeder unbegrenzt, darum ist ein
+//   Kartenpreis immer eine seltenere Kopie aus dem Deck der Figur) · item: "Name", n · pack: n (Booster Packs) ·
+//   flag: "…" (Gefallen, Information, Versprechen) · note: Eintrag im People-Fenster · text: Erzählzeile der Übergabe
+//   (ersetzt die Standardzeile) · say: [Zeilen der Figur danach].
+//   Sicherungen: Ein stake ist nur wählbar, wenn Rowan ihn hat (WAGER_OK: s.coins ≥ coins; Karte nur, wenn er eine Kopie
+//   GENAU dieser Seltenheit besitzt, s.owned, nie eine Common; item nur, wenn vorhanden). Münzen fallen nie unter 0.
+// Flags/Vars je Spiel (key = Duell-Id, z. B. "isle_livvie"): wager_<key> (um etwas gespielt), wager_<key>_won (Rowan hat den
+//   Preis bekommen), wager_<key>_lost (Rowan hat seinen Einsatz bezahlt), wager_<key>_done (abgerechnet);
+//   s.vars["wager_<key>"] = Nummer der vereinbarten Wette (-1 = kein Spiel, leer = ohne Einsatz).
+//   noteWin/noteLose einer Wette (neben prize/stake) ersetzen die Notiz des Duells; prize.note/stake.note kommen hinzu.
+// Außerhalb von CHAL (Fähre, spätere Tage): const W = WAGER(id, key, { haggle, plain, plainYes, bet, prize }) liefert
+//   { ask: [Schritte vor dem Duell], win: [für onWin], lose: [für onLose] }; die Wette wird genau einmal abgerechnet.
+// Kurzbedingungen: COINS(n), OWNS(s, card, rarity), AFFV(id, n) (Affinität s.vars["aff_<id>"] ≥ n), WAGER_OK(w).
 const CHAL_NAMES = { junho: "Jun-ho", odalys: "Mama Odalys" };
 const CHAL_NAME = (id) => CHAL_NAMES[id] || (id.charAt(0).toUpperCase() + id.slice(1));
 const CHAL_PRE = (s) => s.day === 1 && s.minutes < 810 && !s.flags["placement_done"] && !(s.eventsDone && s.eventsDone["placement_call"]);
@@ -179,16 +240,102 @@ const CHALLENGE = (id, text) => ({ text: text || ("Challenge " + CHAL_NAME(id) +
 const CHAL_ASK = (id, leave) => ({ when: CHAL_OPEN(id), choice: [CHALLENGE(id), { text: leave || "Leave it there." }] });
 const CHAL_PORCH = (ids, text) => ({ text: text || "Ask the porch for a game.", hint: "Duel", when: (s) => ids.some(id => CHAL_OPEN(id)(s)),
   steps: [{ choice: ids.map(id => CHALLENGE(id)).concat([{ text: "Not just now." }]) }] });
+const CHAL_LINES = (id, a) => (a || []).map(x => typeof x === "string" ? { say: id, text: x } : x);
+const CHAL_ME = (t) => (t && t.charAt(0) === "\"") ? [{ say: "rowan", text: t }] : [];   // gesprochene Option: Rowan wiederholt sie
+const COINS = (n) => (s) => (s.coins || 0) >= n;
+const OWNS = (s, card, rar) => { rar = rar || "uncommon"; if (rar === "common") return false; const o = (s.owned || {})[card] || {}; return (o[rar] || 0) > 0; };
+const AFFV = (id, n) => (s) => ((s.vars && s.vars["aff_" + id]) || 0) >= n;
+const WAGER_OK = (w) => (s) => { const k = w && w.stake; if (!k) return true;
+  if (k.coins && (s.coins || 0) < k.coins) return false;
+  if (k.card && !OWNS(s, k.card, k.rarity)) return false;
+  if (k.item && !((s.items || {})[k.item] > 0)) return false;
+  return true; };
+const WAGER_EV = (f, s) => typeof f === "function" ? !!f(s) : (typeof cmpCond === "function" ? cmpCond(s, f) : !!f);
+const WAGER_AND = (a, b) => !a ? b : !b ? a : (s) => WAGER_EV(a, s) && WAGER_EV(b, s);
+// Übergabe-Schritte (ohne Bedingung): Preis an Rowan bzw. Rowans Einsatz an die Figur
+const WAGER_STEPS = (id, x, won) => { if (!x) return []; const nm = CHAL_NAME(id), parts = [], n = x.n || 1;
+  if (won) {
+    if (x.coins) parts.push([{ coins: x.coins }, nm + " counts " + WORDS(x.coins) + " Smug Coin" + (x.coins === 1 ? "" : "s") + " into your hand."]);
+    if (x.card) parts.push([{ card: x.card, rarity: x.rarity || "uncommon", n }, nm + " hands you " + (n > 1 ? WORDS(n) + " copies" : "a copy") + " of " + x.card + "."]);
+    if (x.item) parts.push([{ item: x.item, n }, nm + " hands it over: " + x.item + "."]);
+    if (x.pack) parts.push([{ item: "Booster Pack", n: x.pack }, nm + " hands you " + (x.pack > 1 ? WORDS(x.pack) + " Booster Packs" : "a Booster Pack") + ", still sealed."]);
+  } else {
+    if (x.coins) parts.push([{ coins: -x.coins }, "You pay " + nm + " " + WORDS(x.coins) + " Smug Coin" + (x.coins === 1 ? "" : "s") + "."]);
+    if (x.card) parts.push([{ when: (s) => OWNS(s, x.card, x.rarity), card: x.card, rarity: x.rarity || "uncommon", n: -1 }, "You hand " + nm + " your " + x.card + "."]);
+    if (x.item) parts.push([{ when: (s) => ((s.items || {})[x.item] || 0) > 0, item: x.item, n: -n }, "You hand over " + x.item + "."]);
+  }
+  if (x.flag) parts.push([{ flag: x.flag }, null]);
+  const out = parts.map(([st, d], i) => Object.assign(st, (i === 0 && x.text) ? { text: x.text } : (!x.text && d) ? { text: d } : {}));
+  if (x.note) out.push(NOTE(id, x.note));
+  return out.concat(CHAL_LINES(id, x.say));
+};
+// Abrechnung aller möglichen Wetten L eines Spiels: nur die vereinbarte (s.vars), genau einmal
+const WAGER_RES = (id, key, L, won) => { const V = "wager_" + key, out = [];
+  L.forEach((w, i) => {
+    const c = (s) => s.vars[V] === i && !s.flags[V + "_done"], x = won ? w.prize : w.stake;
+    WAGER_STEPS(id, x, won).forEach(st => out.push(Object.assign({}, st, { when: WAGER_AND(c, st.when) })));
+    if (x) out.push({ when: c, flag: V + (won ? "_won" : "_lost") });
+    out.push({ when: c, flag: V + "_done" });
+  });
+  return out; };
+// Notiz nach dem Spiel: die der vereinbarten Wette, sonst die allgemeine
+const WAGER_NOTE = (id, key, L, won, dflt) => { const V = "wager_" + key, k = won ? "noteWin" : "noteLose", own = [];
+  L.forEach((w, i) => { if (w[k]) own.push(Object.assign({}, NOTE(id, w[k]), { when: (s) => s.vars[V] === i })); });
+  if (!dflt) return own;
+  return own.concat([Object.assign({}, NOTE(id, dflt), { when: (s) => !L.some((w, i) => w[k] && s.vars[V] === i) })]); };
+// Gespräch vor dem Spiel: setzt s.vars["wager_<key>"] (Nummer in L, -1 = kein Spiel, leer = ohne Einsatz)
+const WAGER_TALK = (id, key, o, L) => {
+  const V = "wager_" + key, many = (a) => CHAL_LINES(id, a), me = CHAL_ME;
+  const reg = (w) => { L.push(w); return L.length - 1; };
+  const set = (i) => ({ run: (s) => { s.vars[V] = i; if (i >= 0) s.flags[V] = true; } });
+  const out = [{ run: (s) => { delete s.vars[V]; } }];
+  if (o.prize) { const pi = reg({ prize: o.prize }); out.push(Object.assign(set(pi), o.prize.when ? { when: o.prize.when } : {})); }
+  const b = o.bet, bi = (b && (b.prize || b.stake)) ? reg(b) : -2;
+  const take = () => ({ text: b.take, when: WAGER_OK(b), steps: [...me(b.take), ...many(b.yes), ...(bi >= 0 ? [set(bi)] : [])] });
+  const plain = () => ({ text: b.plain, steps: [...me(b.plain), ...many(b.plainYes), { run: (s) => { delete s.vars[V]; } }] });
+  const leave = () => ({ text: b.leave, steps: [...me(b.leave), ...many(b.no), set(-1)] });
+  const fallback = () => b ? [{ choice: [take(), ...(b.plain ? [plain()] : []), leave()] }] : [];
+  const back = () => [Object.assign(set(bi), { when: WAGER_OK(b) }), Object.assign(set(-1), { when: (s) => !WAGER_OK(b)(s) })];
+  const ask = (a) => {
+    const ans = a.answers || [a], st = [...me(a.text)];
+    ans.forEach((x, j) => st.push(x.when ? { when: x.when, jump: "a" + j } : { jump: "a" + j }));
+    st.push({ jump: "a_fb" });
+    ans.forEach((x, j) => {
+      st.push({ label: "a" + j }, ...many(x.steps));
+      if (x.prize || x.stake) st.push(set(reg(x)), { jump: "a_end" });
+      else if (x.counter) { const k = x.counter, ki = reg(k);
+        st.push(...many(k.steps), { choice: [
+          { text: k.take, when: WAGER_OK(k), steps: [...me(k.take), ...many(k.yes), set(ki)] },
+          { text: k.leave, steps: [...me(k.leave), ...many(k.no), ...(k.walk ? [set(-1)] : (k.back && bi >= 0) ? back() : fallback())] } ] }, { jump: "a_end" }); }
+      else if (x.walk) st.push(set(-1), { jump: "a_end" });
+      else st.push({ jump: "a_fb" });
+    });
+    st.push({ label: "a_fb" }, ...fallback(), { label: "a_end" });
+    return { text: a.text, when: WAGER_AND(a.when, a.answers ? null : WAGER_OK(a)), steps: st };
+  };
+  const opts = [];
+  if (b) opts.push(take());
+  (o.haggle || []).forEach(a => opts.push(ask(a)));
+  if (b && b.plain) opts.push(plain());
+  if (b) opts.push(leave());
+  else if (o.haggle) opts.push({ text: o.plain || "Just play.", steps: [...me(o.plain), ...many(o.plainYes)] });
+  if (opts.length) out.push({ choice: opts });
+  return out;
+};
+// Für Duelle außerhalb von CHAL: Schritte vor dem Duell (ask) und die Abrechnung für onWin/onLose
+const WAGER = (id, key, o) => { const L = [], ask = WAGER_TALK(id, key, o || {}, L);
+  return { ask, win: WAGER_RES(id, key, L, true).concat(WAGER_NOTE(id, key, L, true)), lose: WAGER_RES(id, key, L, false).concat(WAGER_NOTE(id, key, L, false)) }; };
 const CHAL = (id, c) => {
-  const P = "chal_" + id, out = [];
-  const one = (x) => typeof x === "string" ? { say: id, text: x } : x, many = (a) => (a || []).map(one);
-  const me = (t) => (t && t.charAt(0) === "\"") ? [{ say: "rowan", text: t }] : [];   // gesprochene Option: Rowan wiederholt sie
+  const P = "chal_" + id, K = "isle_" + id, V = "wager_" + K, out = [];
+  const many = (a) => CHAL_LINES(id, a), me = CHAL_ME;
   const aff = (a) => (a && a[0]) ? [AFF(id, a[0], a[1])] : [];
-  const fight = (x) => { x = x || {}; return [
+  const fight = (x, L) => { x = x || {}; return [
     ...((x.table || c.table) ? [{ text: x.table || c.table }] : []),
-    { duel: "isle_" + id, opponent: id, opponentName: c.name, mustWin: false,
-      onWin: [...many(x.win), ...many(c.win), ...aff(c.affWin), NOTE(id, x.noteWin || c.noteWin || "Lost a game to you on the island, before the placements.")],
-      onLose: [...many(x.lose), ...many(c.lose), ...aff(c.affLose), NOTE(id, x.noteLose || c.noteLose || "Beat you in a game on the island, before the placements.")] },
+    { duel: K, opponent: id, opponentName: c.name, mustWin: false,
+      onWin: [...many(x.win), ...many(c.win), ...WAGER_RES(id, K, L, true), ...aff(c.affWin),
+        ...WAGER_NOTE(id, K, L, true, x.noteWin || c.noteWin || "Lost a game to you on the island, before the placements.")],
+      onLose: [...many(x.lose), ...many(c.lose), ...WAGER_RES(id, K, L, false), ...aff(c.affLose),
+        ...WAGER_NOTE(id, K, L, false, x.noteLose || c.noteLose || "Beat you in a game on the island, before the placements.")] },
     { flag: P + "_done" },
     { time: c.time || 30 } ]; };
   out.push(...me(c.ask || "\"Have you got time for a game before they call us?\""));
@@ -198,10 +345,12 @@ const CHAL = (id, c) => {
     out.push({ label: "r" + i });
     if (r.duel || r.bet) out.push({ when: CHAL_LATE, jump: "late" });
     out.push(...many(r.steps));
-    if (r.duel) out.push(...fight(r.duel === true ? null : r.duel));
-    if (r.bet) out.push({ choice: [
-      { text: r.bet.take, steps: [...me(r.bet.take), ...many(r.bet.yes), ...fight(r.bet)] },
-      { text: r.bet.leave, steps: [...me(r.bet.leave), ...many(r.bet.no)] } ] });
+    if (r.duel || r.bet) {
+      const L = [], x = r.bet || (r.duel === true ? null : r.duel);
+      out.push(...WAGER_TALK(id, K, { bet: r.bet, haggle: r.haggle, plain: r.plain, plainYes: r.plainYes, prize: (!r.bet && x) ? x.prize : null }, L));
+      out.push({ when: (s) => s.vars[V] === -1, jump: "r" + i + "x" });
+      out.push(...fight(x, L), { end: true }, { label: "r" + i + "x" }, { run: (s) => { delete s.vars[V]; } });
+    }
     if (r.no) out.push({ flag: P + "_no" });
     if (!r.duel && !r.bet) out.push({ time: 2 });
     out.push({ end: true });

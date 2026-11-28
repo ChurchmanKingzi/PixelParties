@@ -18,7 +18,8 @@ const STORY = helpers.story, DATA = helpers.data;
 //     SPOT_POS in _tail.html steht).
 //   · Frühes Wecken (06:30 statt 07:00), wenn an diesem Morgen tf_beach oder tf_coda fällig ist (STORY.days.tfMorning).
 //   · Morgen-Hinweise: Tag 3 Flugblatt zur Club Fair, Tag 5 Baylee repariert nachmittags den Verandastuhl (Truth-or-Dare-
-//     Einladung), Tag 12 Nathan über das Ladder Board auf dem Quad.
+//     Einladung), Tag 12 Nathan über das Ladder Board auf dem Quad (Morgenlauf 07:45; sf_defend). Am ersten Morgen (Tag 2,
+//     day2_morning) erinnert Nathan daran, dass die First-Years um 07:45 auf das Board kommen (Ladder ab Tag 2).
 //   · Abendessen: Mama Odalys steht ab Tag 2 von 18:00 bis 19:30 in der Küche (90-people.js) → commons_supper (einmal pro
 //     Abend; ruft freya_open bzw. freya_public, sonst eine kurze allgemeine Zeile).
 // Wo welche Figur wann steht: 90-people.js, Abschnitt „Ab Tag 2“. Gemeinsame Bedingungen: STORY.days (unten).
@@ -74,7 +75,7 @@ scene("sleep", {
     { when: (s)=>!!tfMorning(s), think: "Awake before seven, for no reason you can name. Through the shutters the cove is gray and glassy, and very nearly empty." },
     { when: (s)=>s.day === 3, text: "Somebody has pushed a flyer under the door in the night: CLUB FAIR — THE QUAD — THIS AFTERNOON, HALF PAST TWO TILL HALF PAST FOUR. Nathan has circled it twice." },
     { when: (s)=>s.day === 5 && !s.flags["tod_invited"], say: "baylee", text: "\"Porch chair's broke.\" From the doorway, already dressed. \"Fixing it. Teatime.\"" },
-    { when: (s)=>s.day === 12, say: "nathan", text: "\"Rowan! The ladder board goes up on the Quad at quarter to eight! Season ONE! Go and find me on it, I can't look!\"" },
+    { when: (s)=>s.day === 12, say: "nathan", text: "\"Rowan! The board! It does its big clatter at quarter to eight, and I beat a second-year yesterday, a real one! Go and watch me move, I can't look!\"" },
     { when: (s)=>!tfMorning(s) && s.day !== 3 && s.day !== 12 && !(s.day === 5 && !s.flags["tod_invited"]) && s.day % 3 === 0, text: "Morning. The fan ticks on every fourth turn. Nathan is already up and singing somewhere outside; Baylee's bed is made, as if nobody had slept in it." },
     { when: (s)=>!tfMorning(s) && s.day !== 3 && s.day !== 12 && !(s.day === 5 && !s.flags["tod_invited"]) && s.day % 3 === 1, text: "You wake to surf and gulls. Baylee has left a mug of coffee on your trunk. With Baylee, that is never an accident." },
     { when: (s)=>!tfMorning(s) && s.day !== 3 && s.day !== 12 && !(s.day === 5 && !s.flags["tod_invited"]) && s.day % 3 === 2, text: "Gray light through the teal shutters, then gold. Nathan sleeps flat on his back with both arms out, like a starfish that has won something." },
@@ -89,6 +90,7 @@ scene("day2_morning", {
   steps: [
     { flag: "pp_day2_note" },
     { text: "Morning on Caldera Key. Gulls, surf, and the ceiling fan ticking on every fourth turn. Nathan's bed is a landslide of blanket; Baylee's is already made." },
+    { say: "nathan", text: "\"Rowan!\" From somewhere under the blanket. \"Quarter to eight they put us on the ladder board, all of us! It counts from today! Go and find me on it, I can't look!\"" },
     { text: "**Test build.** From Day 2 on, only the side stories are written: no classes and no main plot yet. Walk the island, let time pass with **+1 h**, and sleep in bungalow 7." },
     { text: "People keep their own hours: evenings on the porches of the row and at supper in bungalow 1, middays on the Quad, early mornings on the beach. The island map shows who is where." }
   ]
@@ -139,7 +141,7 @@ scene("tod_night_hook", {
 });
 scene("sf_defend_hook", {
   steps: [
-    // Das Ladder Board ist „seit fünf Minuten“ offen: frühestens 07:45
+    // Das Ladder Board hat „vor fünf Minuten“ seinen Morgenlauf (07:45) beendet: frühestens 07:45
     { run: (s)=>{ if (s.minutes < 465) s.minutes = 465; } },
     { scene: "sf_defend" }
   ]

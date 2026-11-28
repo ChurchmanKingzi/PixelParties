@@ -1991,16 +1991,16 @@ scene("isle_rana", {
     { say: "rowan", text: "\"I wasn't going to.\"" },
     { say: "rana", text: "\"'Repeating year.' She read it out like a seat number.\"" },
     { text: "A wave comes in, thinks about the rock, and goes out again. She watches it do that." },
-    { when: (s)=>!!s.flags["placement_won"], say: "rana", text: "\"You held the Locust three turns. Who told you to hold it?\"" },
-    { when: (s)=>!s.flags["placement_won"], say: "rana", text: "\"And don't tell me it was close. I was there.\"" },
+    { when: (s)=>s.duels["placement_rana"] === "won", say: "rana", text: "\"You held the Locust three turns. Who told you to hold it?\"" },
+    { when: (s)=>s.duels["placement_rana"] !== "won", say: "rana", text: "\"And don't tell me it was close. I was there.\"" },
     { choice: [
-      { text: "\"Nobody. It was waiting for one thing. I didn't give it the thing.\"", when: (s)=>!!s.flags["placement_won"], steps: [
+      { text: "\"Nobody. It was waiting for one thing. I didn't give it the thing.\"", when: (s)=>s.duels["placement_rana"] === "won", steps: [
         { say: "rowan", text: "\"Nobody. It was waiting for one thing. I didn't give it the thing.\"" },
         { say: "rana", text: "\"Right. That's — yes. That's the read.\" Fast, forward, nearly pleased. \"Nobody does that. They get bored and feed it.\"" },
         { text: "She hears herself, and looks at the sea as if it had interrupted." },
         AFF("rana", 2, "Talked about the line")
       ] },
-      { text: "\"It wasn't close. Your list did what it was built to do.\"", when: (s)=>!s.flags["placement_won"], steps: [
+      { text: "\"It wasn't close. Your list did what it was built to do.\"", when: (s)=>s.duels["placement_rana"] !== "won", steps: [
         { say: "rowan", text: "\"It wasn't close. Your list did what it was built to do.\"" },
         { say: "rana", text: "\"…Yeah. It did.\" She says it to the water, carefully, as if it might be taken back off her. \"Your hands were going the whole time. You still didn't misplay till the end.\"" },
         AFF("rana", 2, "Praised the list, not her")
@@ -2061,8 +2061,8 @@ scene("isle_teobalt", {
         AFF("teobalt", 2, "Saw the resemblance")
       ] }
     ] },
-    { when: (s)=>!!s.flags["placement_won"], say: "teobalt", text: "\"Your placement duel, I am told, went well. Dome 2. I have moved you up in my estimate. No, you may not see the estimate.\"" },
-    { when: (s)=>!!s.flags["placement_done"] && !s.flags["placement_won"], say: "teobalt", text: "\"Your placement duel, I am told, did not go your way. It is one point. I have asked several people today not to draw a line through one point.\"" },
+    { when: (s)=>!!s.flags["placement_won"], say: "teobalt", text: "\"Your placement duels, I am told, went well. Dome 2. I have moved you up in my estimate. No, you may not see the estimate.\"" },
+    { when: (s)=>!!s.flags["placement_done"] && !s.flags["placement_won"], say: "teobalt", text: "\"Your placement duels, I am told, did not go your way. It is three points. I have asked several people today not to draw a line through three points.\"" },
     { when: (s)=>!s.flags["placement_done"], say: "teobalt", text: "\"The Commons are called to the domes at half past one. From this spot it is four minutes at a reasonable pace. I have walked it, so that you need not guess.\"" },
     { say: "teobalt", text: "\"One question, for the year. Which bungalow are you?\"" },
     { say: "rowan", text: "\"Seven.\"" },

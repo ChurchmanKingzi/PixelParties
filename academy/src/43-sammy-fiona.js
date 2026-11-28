@@ -22,7 +22,8 @@
 //    Fragt fiona_ferry_candle (Rowan hielt auf dem Schiff die Hände um ihre Laterne), chat_sammy_ferry_1 (Fotos daheim)
 //    und fiona_blackport (sie erzählte auf der Fähre von ihrer Namensvetterin, dem Hero „Princess of Blackport“; Sammy
 //    bewundert in dieser Szene die Karten).
-// 3. sf_defend  — Tag 12 morgens, 07:45–08:05, am Ranglisten-Brett auf dem Quad (Ladder Season 1 Opens). Einhängen: wenn
+// 3. sf_defend  — Tag 12 morgens, 07:45–08:05, am Ranglisten-Brett auf dem Quad (es klappert jeden Morgen um 07:45 einmal ganz
+//    durch; die First-Years stehen seit Tag 2 darauf). Einhängen: wenn
 //    Rowan in dem Fenster auf den Quad kommt und sf_stage === 2. Gideon (nie in der Bucht gewesen, spricht Fiona nie direkt
 //    an) spottet zu Sammy über „the cove's witch“ und ihren „apprentice“. Wahl: selbst einschreiten (sf_defend_rowan),
 //    Sammy Raum lassen (sf_defend_room) oder ihn bremsen (sf_defend_hushed). In den ersten beiden verteidigt Sammy Fiona
@@ -38,7 +39,7 @@
 //      (Hinweis in sleep, 45-days.js). Zusätzlich als Ereignis, wenn Rowan in dem Fenster auf dem Quad ist (Ort quad).
 //      Bedingung met_sammy && met_fiona && !sf_stage.
 //   2. sf_lesson: Tag 6–8, 19:30–21:00, Veranda von Bungalow 4 (commons 30/25 und 28/25), sf_stage === 1.
-//   3. sf_defend: Tag 12, 07:00–08:30 auf dem Quad (Ladder-Board-Ersatz: der Quad; Nathan erwähnt das Brett am Morgen),
+//   3. sf_defend: Tag 12, 07:00–08:30 auf dem Quad (Ladder-Board-Ersatz: der Quad; Nathan schickt Rowan am Morgen hin),
 //      sf_stage === 2, über sf_defend_hook (45-days.js), das die Uhr auf frühestens 07:45 stellt.
 //   4. sf_friends: Tag 16–18, 21:00–22:30, Stufen von Bungalow 4, sf_stage === 3.
 //
@@ -319,7 +320,7 @@ scene("sf_lesson", {
 scene("sf_defend", {
   steps: [
     { when: (s)=>(s.vars["sf_stage"]||0) >= 3, end: true },
-    { text: "The ladder board on the Quad has been live for five minutes, and half the first year is standing in front of it looking for its own name." },
+    { text: "The ladder board on the Quad finished its morning clatter five minutes ago, and half the first year is standing in front of it looking for its own name." },
     { text: "Fiona is at the edge of the crowd under her parasol. Sammy is beside her: not ten paces behind, not one pace behind, beside. As you come up she murmurs \"Beside,\" and he corrects half an inch." },
     { say: "sammy", text: "\"Rowan Vance.\" Low, slow, no checking. Then: \"Morning! You're on there. I looked. I look for everyone I know, it's quicker than looking for me.\"" },
     NOTE("sammy", "Looks for everyone he knows on the ladder board before he looks for himself."),
