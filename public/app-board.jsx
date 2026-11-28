@@ -3,6 +3,13 @@
 //  BoardCard, BoardZone, animations, effects,
 //  prompts, and the main GameBoard component
 // ═══════════════════════════════════════════
+
+// Attribut-/HTML-Escaping für Bild-URLs, die per innerHTML in Animations-Elemente gesetzt werden.
+// Hülle/Sleeve-Werte kommen vom Gegner (Profil) — ein `"` darin würde sonst aus dem src-Attribut
+// ausbrechen (Stored XSS, Sicherheitsaudit 25.11.). Der Server prüft die Werte ebenfalls.
+function ppAttrEsc(v) {
+  return String(v == null ? '' : v).replace(/[&<>"'`]/g, c => '&#' + c.charCodeAt(0) + ';');
+}
 const { useState, useEffect, useRef, useCallback, useMemo, useContext, useLayoutEffect } = React;
 const { api, emitSocket, socket, AppContext, CardMini, CardFoil, FoilBrettContext,
         cardImageUrl, skinImageUrl, typeColor, typeClass, CARDS_BY_NAME, SKINS_DB,
@@ -1558,7 +1565,6 @@ function OppDrawAnimCard({ id, startX, startY, endX, endY, cardName, cardbackUrl
     if (window.PP_ZONE_WATCH) an.push('PP_ZONE_WATCH (Zonen-Renderstelle)');
     if (window.PP_FLIGHT_WATCH) an.push('PP_FLIGHT_WATCH (Flug-Neustarts)');
     if (an.length) console.log('%c[Diagnose] AKTIV: ' + an.join(', '), 'color:#c7855b;font-weight:bold');
-    else console.log('[Diagnose] keine Browser-Sonde aktiv — ?watch=alle an die Adresse haengen.');
   } catch (e) { /* egal */ }
 })();
 
@@ -3226,7 +3232,26 @@ const HeroIdleAnims = (() => {
   const TAKT_MS = 20;
   let pruefSchmutz = true, pruefZuletzt = -Infinity;
   let takt = 0;
-  function markiere() { pruefSchmutz = true; }
+  // ★ Sprite-Versatz nach Layoutwechseln (Befund: „beim Anhängen einer NEUEN Ability stehen die Hero-Idle-Sprites kurz an falschen Stellen"): Eine neue
+  // Ability-Zone verschiebt die Brettmitte (`--center-offset`, Messschleife `check()`) um einige Pixel; die Beobachter meldeten das nur als „schmutz",
+  // nachgeführt wurden die Figuren erst im nächsten 20-ms-Takt — also mindestens ein Bild NACH der Karte. Jetzt läuft der Abgleich sofort als
+  // Mikroaufgabe (vor dem nächsten Zeichnen, höchstens einmal je Aufgabe), sobald ein Beobachter, ein Hover-Ereignis oder ein Zustandswechsel „schmutz" meldet.
+  let sofortGeplant = false;
+  function sofortAbgleichen() {
+    sofortGeplant = false;
+    if (!schritte.size) return;
+    const now = performance.now();
+    pruefSchmutz = false; pruefZuletzt = now;
+    try { ebeneAbgleichen(); } catch {}
+    for (const s of schritte) { try { s(now, true); } catch {} }
+  }
+  // Höchstens ~60 Sofort-Abgleiche je Sekunde: die Messschleife des Bretts lässt `--center-offset`/`--board-scale` dauernd um Bruchteile eines Pixels
+  // pendeln (gemessen: ~20 echte Änderungen/s im Leerlauf); das darf nicht jedes Mal einen vollen Abgleich auslösen. Ein größerer Sprung nach einer Ruhepause
+  // (neue Ability-Zone, Hover, Fenstergröße) wird dagegen sofort nachgezogen, alles Übrige beim nächsten 20-ms-Takt wie bisher.
+  function markiere() {
+    pruefSchmutz = true;
+    if (!sofortGeplant && schritte.size && performance.now() - pruefZuletzt >= 16) { sofortGeplant = true; if (typeof queueMicrotask === 'function') queueMicrotask(sofortAbgleichen); else Promise.resolve().then(sofortAbgleichen); }
+  }
   function naechsterTakt() { if (!takt && schritte.size) takt = setTimeout(tick, TAKT_MS); }
   function tick() {
     takt = 0;
@@ -3295,6 +3320,19 @@ const HeroIdleAnims = (() => {
   // Meldet „schmutz", sobald sich Größe der Ebene/ihres Wrappers ändert
   // oder `class`/`style`/`data-pp-dragging` der Ebene oder eines Vorfahren
   // (inkl. <html>: `--board-scale`, `--center-offset`, Scroll-Modus).
+  // Gleicher Text bis auf Zahlen, und jede Zahl weicht nur minimal ab (Pixelwerte und große Zahlen < 0,8, Maßstäbe < 0,004).
+  function nurKleinesPendeln(a, b) {
+    if (a == null || b == null) return false;
+    const re = /(-?\d+(?:\.\d+)?)(px)?/g;
+    const za = [...String(a).matchAll(re)], zb = [...String(b).matchAll(re)];
+    if (za.length !== zb.length || String(a).replace(re, '#') !== String(b).replace(re, '#')) return false;
+    for (let i = 0; i < za.length; i++) {
+      const x = parseFloat(za[i][1]), y = parseFloat(zb[i][1]), d = Math.abs(x - y);
+      const px = !!za[i][2] || Math.max(Math.abs(x), Math.abs(y)) >= 10;
+      if (d > (px ? 0.8 : 0.004)) return false;
+    }
+    return true;
+  }
   function beobachteEbene(plane) {
     try {
       if (ebeneRO) ebeneRO.disconnect();
@@ -3302,14 +3340,42 @@ const HeroIdleAnims = (() => {
       ebeneRO = ebeneMO = null;
       if (!plane) return;
       if (typeof ResizeObserver !== 'undefined') {
-        ebeneRO = new ResizeObserver(markiere);
+        // Größenänderung unter ~1 px (die Messschleife lässt die Höhe um 1 px pendeln) zählt nur leise; alles andere zieht die Figuren sofort nach.
+        const letzteGroesse = new WeakMap();
+        ebeneRO = new ResizeObserver((eintraege) => {
+          let laut = false;
+          for (const e of eintraege) {
+            const r = e.contentRect, v = letzteGroesse.get(e.target);
+            letzteGroesse.set(e.target, [r.width, r.height]);
+            if (!v || Math.abs(v[0] - r.width) > 1.1 || Math.abs(v[1] - r.height) > 1.1) laut = true;
+          }
+          if (laut) markiere(); else pruefSchmutz = true;
+        });
         ebeneRO.observe(plane);
         if (plane.parentElement) ebeneRO.observe(plane.parentElement);
       }
       if (typeof MutationObserver !== 'undefined') {
-        ebeneMO = new MutationObserver(markiere);
+        // Nur ECHTE Änderungen melden: die Messschleife des Bretts (`check()`) schaltet `board-flat-measure`/`can-scroll` und schreibt `--center-offset`
+        // in jedem Render hin und her — am Ende oft mit demselben Wert wie vorher. Wer dann jedes Mal sofort nachmisst (`markiere`), liest ~4-mal so oft
+        // wie nötig; verglichen wird deshalb der Endwert mit dem Wert VOR der ersten Änderung dieser Aufgabe.
+        ebeneMO = new MutationObserver((eintraege) => {
+          const vorher = new Map();
+          for (const r of eintraege) {
+            let m = vorher.get(r.target);
+            if (!m) vorher.set(r.target, m = {});
+            if (!(r.attributeName in m)) m[r.attributeName] = r.oldValue;
+          }
+          let laut = false, leise = false;
+          for (const [el, m] of vorher) for (const a in m) {
+            const jetzt = el.getAttribute(a);
+            if (jetzt === m[a]) continue;
+            if (a === 'style' && nurKleinesPendeln(m[a], jetzt)) leise = true; else laut = true;
+          }
+          if (laut) markiere();          // echter Sprung (neue Zone, Zoom, Klassenwechsel): Figuren sofort nachführen
+          else if (leise) pruefSchmutz = true;          // Pendeln um Bruchteile eines Pixels: beim nächsten 20-ms-Takt wie bisher
+        });
         for (let e = plane; e; e = e.parentElement) {
-          ebeneMO.observe(e, { attributes: true, attributeFilter: ['class', 'style', 'data-pp-dragging'] });
+          ebeneMO.observe(e, { attributes: true, attributeOldValue: true, attributeFilter: ['class', 'style', 'data-pp-dragging'] });
         }
       }
     } catch {}
@@ -45885,8 +45951,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       const imgUrl = !faceDown && cardName ? cardImageUrl(cardName) : null;
       const cardback = ownerIsMe ? (me.cardback || '/cardback.png') : (opp.cardback || '/cardback.png');
       fly.innerHTML = imgUrl
-        ? `<img src="${imgUrl}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit" draggable="false" />`
-        : `<img src="${cardback}" style="width:100%;height:100%;object-fit:cover" draggable="false" />`;
+        ? `<img src="${ppAttrEsc(imgUrl)}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit" draggable="false" />`
+        : `<img src="${ppAttrEsc(cardback)}" style="width:100%;height:100%;object-fit:cover" draggable="false" />`;
       const dx = (dr.left + dr.width / 2) - (sr.left + sr.width / 2);
       const dy = (dr.top + dr.height / 2) - (sr.top + sr.height / 2);
       // ★ v1258 — Weltverankerung: liegt ein Ende im Feld, startet der
@@ -45927,7 +45993,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       const back = ownerIsMe ? (me.cardback || '/cardback.png') : (opp.cardback || '/cardback.png');
       const el = document.createElement('div');
       el.className = 'hand-present-fly';
-      el.innerHTML = `<img src="${ownerIsMe ? face : back}" draggable="false" /><span class="hand-present-eye">👁</span>`;
+      el.innerHTML = `<img src="${ppAttrEsc(ownerIsMe ? face : back)}" draggable="false" /><span class="hand-present-eye">👁</span>`;
       el.style.cssText = `left:${sx}px;top:${sy}px;width:${w}px;height:${h}px;`;
       document.body.appendChild(el);
       const img = el.querySelector('img');
@@ -46009,7 +46075,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       fly.className = 'board-card hand-to-board-fly';
       const imgUrl = cardName ? cardImageUrl(cardName) : null;
       fly.innerHTML = imgUrl
-        ? `<img src="${imgUrl}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit" draggable="false" />`
+        ? `<img src="${ppAttrEsc(imgUrl)}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit" draggable="false" />`
         : `<img src="/cardback.png" style="width:100%;height:100%;object-fit:cover" draggable="false" />`;
       const dx = (dr.left + dr.width / 2) - (sr.left + sr.width / 2);
       const dy = (dr.top + dr.height / 2) - (sr.top + sr.height / 2);
@@ -46236,7 +46302,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                    transform 780ms cubic-bezier(.25,.7,.35,1), opacity 220ms linear;
       `;
       el.innerHTML = bild
-        ? `<img src="${bild}" style="width:100%;height:100%;object-fit:cover" draggable="false" />`
+        ? `<img src="${ppAttrEsc(bild)}" style="width:100%;height:100%;object-fit:cover" draggable="false" />`
         : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:var(--bg3);color:var(--text1);font-size:13px;text-align:center;padding:6px">${karte.name}</div>`;
       document.body.appendChild(el);
       if (window.playSFX) window.playSFX('reveal', { category: 'effect', dedupe: 150 });
@@ -52389,7 +52455,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           + `margin:${-ch / 2}px 0 0 ${-cw / 2}px;z-index:10095;pointer-events:none;will-change:transform;`;
         const bild = window.cardImageUrl ? window.cardImageUrl(d.cardName) : null;
         el.innerHTML = (bild
-          ? `<img src="${bild}" draggable="false" style="width:100%;height:100%;object-fit:cover;border-radius:6px;display:block" />`
+          ? `<img src="${ppAttrEsc(bild)}" draggable="false" style="width:100%;height:100%;object-fit:cover;border-radius:6px;display:block" />`
           : `<div style="width:100%;height:100%;border-radius:6px;background:#3a2412"></div>`)
           + '<span class="chaorc-wurf-russ"></span>';
         (wA.welt && window.ppFxWeltSchicht ? window.ppFxWeltSchicht() : document.body).appendChild(el);
@@ -54848,15 +54914,6 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       // etc.). If only the first fires but nothing after, `gameState` was
       // unexpectedly null. If "emitting" fires but no server log shows up,
       // the socket is disconnected or the handler wasn't bound.
-      console.log('[handleRematch] click', {
-        hasGameState: !!gameState,
-        isCpuBattle: gameState?.isCpuBattle,
-        roomId: gameState?.roomId,
-        resultReason: gameState?.result?.reason,
-        resultIsCpuBattle: gameState?.result?.isCpuBattle,
-        socketConnected: socket?.connected,
-        socketId: socket?.id,
-      });
       if (window.stopSFX) { window.stopSFX('victory'); window.stopSFX('defeat'); }
       if (!gameState) {
         console.error('[handleRematch] aborting — gameState is null');
@@ -54876,11 +54933,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         // `change_deck` (already synced via the dropdown). CPU deck is
         // omitted — the server defaults to the previous match's CPU deck,
         // so "Rematch" means "same opponent, your chosen deck".
-        console.log('[handleRematch] emitting rematch_cpu_battle', { roomId: gameState.roomId });
         socket.emit('rematch_cpu_battle', { roomId: gameState.roomId });
         return;
       }
-      console.log('[handleRematch] emitting request_rematch (PvP)', { roomId: gameState.roomId });
       socket.emit('request_rematch', { roomId: gameState.roomId });
     } catch (err) {
       console.error('[handleRematch] threw:', err);
