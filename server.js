@@ -4772,10 +4772,35 @@ app.get('/api/shop/cpu-avatars', authMiddleware, async (req, res) => {
 });
 
 // POST /api/shop/buy — buy a specific item
+// ───────────────────────────────────────────────────────────────
+//  ATOMARER KAUF (Sicherheitsaudit 28.11., Tester-Meldung „mit zu wenig Gold gekauft, negatives Gold")
+//  Bisher: SC lesen → pruefen → Gegenstand vergeben → SC abziehen (`sc = sc - ?` ohne Bedingung), alles ohne Transaktion. Zwei parallele Anfragen
+//  (oder ein zweiter Prozess / eine entfernte Datenbank) konnten beide die Pruefung bestehen und das Konto unter 0 druecken.
+//  Jetzt: Abzug mit Bedingung (`AND sc >= ?`) und die Vergabe in DERSELBEN Transaktion — alles oder nichts. Preise stammen immer vom Server.
+//  `aktion(tx)` darf `throw new KaufAbbruch('grund')` werfen (dann wird auch der Abzug zurueckgenommen). Rueckgabe: { erg } oder { abbruch: 'sc' | 'grund' }.
+// ───────────────────────────────────────────────────────────────
+class KaufAbbruch extends Error { constructor(grund) { super(grund); this.grund = grund; } }
+async function sicherKaufen(userId, preis, aktion) {
+  if (!Number.isFinite(preis) || preis < 0 || !Number.isInteger(preis)) throw new Error('Ungueltiger Preis');
+  let erg;
+  try {
+    await db.transaction(async (tx) => {
+      const upd = await tx.run('UPDATE users SET sc = sc - ? WHERE id = ? AND sc >= ?', [preis, userId, preis]);
+      if (!upd.rowsAffected) throw new KaufAbbruch('sc');
+      erg = await aktion(tx);
+    });
+  } catch (err) {
+    if (err instanceof KaufAbbruch) return { abbruch: err.grund };
+    throw err;
+  }
+  return { erg };
+}
+const KAUF_FEHLER = { sc: [400, 'Not enough SC'], owned: [409, 'Already owned'] };
+
 app.post('/api/shop/buy', authMiddleware, async (req, res) => {
-  const { itemType, itemId } = req.body;
-  if (!itemType || !itemId) return res.status(400).json({ error: 'Missing itemType or itemId' });
-  const price = SHOP_PRICES[itemType];
+  const { itemType, itemId } = req.body || {};
+  if (typeof itemType !== 'string' || typeof itemId !== 'string' || !itemType || !itemId) return res.status(400).json({ error: 'Missing itemType or itemId' });
+  const price = Object.hasOwn(SHOP_PRICES, itemType) ? SHOP_PRICES[itemType] : undefined;   // kein Zugriff auf Prototyp-Eigenschaften ("__proto__", "toString" …)
   if (price === undefined) return res.status(400).json({ error: 'Invalid item type' });
   // Skins, Avatare und Sleeves gibt es nur noch per Zufalls-Pull (/api/shop/buy-random[-skin]) – nicht gezielt.
   if (GACHA_ONLY_TYPES.has(itemType)) return res.status(403).json({ error: 'Skins, Avatars and Sleeves can only be pulled at random.' });
@@ -4796,17 +4821,12 @@ app.post('/api/shop/buy', authMiddleware, async (req, res) => {
     }
   }
 
-  // Check already owned
-  const existing = await db.get('SELECT id FROM user_shop_items WHERE user_id = ? AND item_type = ? AND item_id = ?', [req.user.userId, itemType, itemId]);
-  if (existing) return res.status(409).json({ error: 'Already owned' });
-
-  // Check SC balance
-  const user = await db.get('SELECT sc FROM users WHERE id = ?', [req.user.userId]);
-  if ((user.sc || 0) < price) return res.status(400).json({ error: 'Not enough SC' });
-
-  // Deduct and add
-  await db.run('UPDATE users SET sc = sc - ? WHERE id = ?', [price, req.user.userId]);
-  await db.run('INSERT INTO user_shop_items (id, user_id, item_type, item_id) VALUES (?, ?, ?, ?)', [uuidv4(), req.user.userId, itemType, itemId]);
+  // Besitz pruefen, SC atomar abziehen und vergeben — in einer Transaktion
+  const kauf = await sicherKaufen(req.user.userId, price, async (tx) => {
+    if (await tx.get('SELECT id FROM user_shop_items WHERE user_id = ? AND item_type = ? AND item_id = ?', [req.user.userId, itemType, itemId])) throw new KaufAbbruch('owned');
+    await tx.run('INSERT INTO user_shop_items (id, user_id, item_type, item_id) VALUES (?, ?, ?, ?)', [uuidv4(), req.user.userId, itemType, itemId]);
+  });
+  if (kauf.abbruch) { const [code, msg] = KAUF_FEHLER[kauf.abbruch] || [400, 'Purchase failed']; return res.status(code).json({ error: msg }); }
 
   const updated = await db.get('SELECT * FROM users WHERE id = ?', [req.user.userId]);
   res.json({ ok: true, sc: updated.sc });
@@ -5289,15 +5309,17 @@ async function pullFromPool(userId, itemType, pool, preowned = [], dbh = db) {
 
 // POST /api/shop/buy-random-skin — pull a random skin (a duplicate upgrades its frame)
 app.post('/api/shop/buy-random-skin', authMiddleware, async (req, res) => {
-  const user = await db.get('SELECT sc FROM users WHERE id = ?', [req.user.userId]);
-  if ((user.sc || 0) < RANDOM_PRICES.skin) return res.status(400).json({ error: 'Not enough SC' });
-
   const heroOf = new Map(getAvailableSkins().map(s => [s.skinName, s.heroName]));
   const extras = await extraPullItems(req.user.userId, 'skin');           // exklusive Skins, die man schon besitzt: ab jetzt als Kopie ziehbar
   for (const x of extras) heroOf.set(x.id, x.heroName);
-  const got = await pullFromPool(req.user.userId, 'skin', getAvailableSkins().map(s => s.skinName), extras.map(x => x.id));
-  if (!got) return res.status(400).json({ error: 'All skins are at maximum rank!' });
-  await db.run('UPDATE users SET sc = sc - ? WHERE id = ?', [RANDOM_PRICES.skin, req.user.userId]);
+  const kauf = await sicherKaufen(req.user.userId, RANDOM_PRICES.skin, async (tx) => {
+    const g = await pullFromPool(req.user.userId, 'skin', getAvailableSkins().map(s => s.skinName), extras.map(x => x.id), tx);
+    if (!g) throw new KaufAbbruch('max');
+    return g;
+  });
+  if (kauf.abbruch === 'max') return res.status(400).json({ error: 'All skins are at maximum rank!' });
+  if (kauf.abbruch) { const [code, msg] = KAUF_FEHLER[kauf.abbruch] || [400, 'Purchase failed']; return res.status(code).json({ error: msg }); }
+  const got = kauf.erg;
 
   const updated = await db.get('SELECT * FROM users WHERE id = ?', [req.user.userId]);
   res.json({ ok: true, sc: updated.sc, skinName: got.id, heroName: heroOf.get(got.id), isNew: got.isNew, dupes: got.dupes });
@@ -5305,23 +5327,26 @@ app.post('/api/shop/buy-random-skin', authMiddleware, async (req, res) => {
 
 // POST /api/shop/buy-random — pull a random avatar or sleeve (a duplicate upgrades its frame)
 app.post('/api/shop/buy-random', authMiddleware, async (req, res) => {
-  const { itemType } = req.body;
-  if (!itemType || !RANDOM_PRICES[itemType]) return res.status(400).json({ error: 'Invalid item type for random buy' });
+  const { itemType } = req.body || {};
+  if (typeof itemType !== 'string' || !Object.hasOwn(RANDOM_PRICES, itemType) || !RANDOM_PRICES[itemType]) return res.status(400).json({ error: 'Invalid item type for random buy' });
   if (itemType === 'skin') return res.status(400).json({ error: 'Use /api/shop/buy-random-skin for skins' });
 
   const price = RANDOM_PRICES[itemType];
-  const user = await db.get('SELECT sc FROM users WHERE id = ?', [req.user.userId]);
-  if ((user.sc || 0) < price) return res.status(400).json({ error: 'Not enough SC' });
 
   const subdir = itemType === 'avatar' ? 'avatars' : 'sleeves';
   const allItems = scanShopDir(subdir).map(f => path.basename(f, path.extname(f)))
     .filter(id => itemType !== 'sleeve' || !cpuSleeves.isCpuSleeve(id))
     .filter(id => itemType !== 'avatar' || !cpuAvatars.isCpuAvatar(id));
   const extras = await extraPullItems(req.user.userId, itemType);         // Start-/Gegner-Items: nur als Kopie ziehbar
-  const got = await pullFromPool(req.user.userId, itemType, allItems, extras.map(x => x.id));
-  if (!got) return res.status(400).json({ error: 'All ' + subdir + ' are at maximum rank!' });
+  const kauf = await sicherKaufen(req.user.userId, price, async (tx) => {
+    const g = await pullFromPool(req.user.userId, itemType, allItems, extras.map(x => x.id), tx);
+    if (!g) throw new KaufAbbruch('max');
+    return g;
+  });
+  if (kauf.abbruch === 'max') return res.status(400).json({ error: 'All ' + subdir + ' are at maximum rank!' });
+  if (kauf.abbruch) { const [code, msg] = KAUF_FEHLER[kauf.abbruch] || [400, 'Purchase failed']; return res.status(code).json({ error: msg }); }
+  const got = kauf.erg;
   const extra = extras.find(x => x.id === got.id) || null;
-  await db.run('UPDATE users SET sc = sc - ? WHERE id = ?', [price, req.user.userId]);
 
   const updated = await db.get('SELECT * FROM users WHERE id = ?', [req.user.userId]);
   res.json({ ok: true, sc: updated.sc, itemId: got.id, itemType, isNew: got.isNew, dupes: got.dupes, extra: extra ? { src: extra.src, name: extra.name } : null });
@@ -5342,8 +5367,8 @@ require('./wheel-api')({
 
 // POST /api/shop/buy-structure-deck — buy a specific structure deck by its file id.
 app.post('/api/shop/buy-structure-deck', authMiddleware, async (req, res) => {
-  const { structureId } = req.body;
-  if (!structureId) return res.status(400).json({ error: 'Missing structureId' });
+  const { structureId } = req.body || {};
+  if (typeof structureId !== 'string' || !structureId) return res.status(400).json({ error: 'Missing structureId' });
 
   const deck = loadSampleDecks().find(d => d.isStructure && d.structureId === structureId);
   if (!deck) return res.status(404).json({ error: 'Structure deck not found' });
@@ -5358,14 +5383,11 @@ app.post('/api/shop/buy-structure-deck', authMiddleware, async (req, res) => {
   );
   if (already) return res.status(409).json({ error: 'Already owned' });
 
-  const user = await db.get('SELECT sc FROM users WHERE id = ?', [req.user.userId]);
-  if ((user.sc || 0) < STRUCTURE_DECK_PRICE) return res.status(400).json({ error: 'Not enough SC' });
-
-  await db.run('UPDATE users SET sc = sc - ? WHERE id = ?', [STRUCTURE_DECK_PRICE, req.user.userId]);
-  await db.run(
-    'INSERT INTO user_shop_items (id, user_id, item_type, item_id) VALUES (?, ?, ?, ?)',
-    [uuidv4(), req.user.userId, 'structure_deck', structureId]
-  );
+  const kauf = await sicherKaufen(req.user.userId, STRUCTURE_DECK_PRICE, async (tx) => {
+    if (await tx.get("SELECT id FROM user_shop_items WHERE user_id = ? AND item_type = 'structure_deck' AND item_id = ?", [req.user.userId, structureId])) throw new KaufAbbruch('owned');
+    await tx.run('INSERT INTO user_shop_items (id, user_id, item_type, item_id) VALUES (?, ?, ?, ?)', [uuidv4(), req.user.userId, 'structure_deck', structureId]);
+  });
+  if (kauf.abbruch) { const [code, msg] = KAUF_FEHLER[kauf.abbruch] || [400, 'Purchase failed']; return res.status(code).json({ error: msg }); }
   const updated = await db.get('SELECT * FROM users WHERE id = ?', [req.user.userId]);
   res.json({ ok: true, sc: updated.sc, structureId });
 });
@@ -5385,15 +5407,12 @@ app.post('/api/shop/buy-random-structure-deck', authMiddleware, async (req, res)
   const unowned = all.filter(d => !ownedSet.has(d.structureId));
   if (unowned.length === 0) return res.status(400).json({ error: 'You already own all Structure Decks!' });
 
-  const user = await db.get('SELECT sc FROM users WHERE id = ?', [req.user.userId]);
-  if ((user.sc || 0) < STRUCTURE_DECK_RANDOM_PRICE) return res.status(400).json({ error: 'Not enough SC' });
-
   const pick = unowned[Math.floor(Math.random() * unowned.length)];
-  await db.run('UPDATE users SET sc = sc - ? WHERE id = ?', [STRUCTURE_DECK_RANDOM_PRICE, req.user.userId]);
-  await db.run(
-    'INSERT INTO user_shop_items (id, user_id, item_type, item_id) VALUES (?, ?, ?, ?)',
-    [uuidv4(), req.user.userId, 'structure_deck', pick.structureId]
-  );
+  const kauf = await sicherKaufen(req.user.userId, STRUCTURE_DECK_RANDOM_PRICE, async (tx) => {
+    if (await tx.get("SELECT id FROM user_shop_items WHERE user_id = ? AND item_type = 'structure_deck' AND item_id = ?", [req.user.userId, pick.structureId])) throw new KaufAbbruch('owned');
+    await tx.run('INSERT INTO user_shop_items (id, user_id, item_type, item_id) VALUES (?, ?, ?, ?)', [uuidv4(), req.user.userId, 'structure_deck', pick.structureId]);
+  });
+  if (kauf.abbruch) { const [code, msg] = KAUF_FEHLER[kauf.abbruch] || [400, 'Purchase failed']; return res.status(code).json({ error: msg }); }
   const updated = await db.get('SELECT * FROM users WHERE id = ?', [req.user.userId]);
   res.json({
     ok: true, sc: updated.sc,
