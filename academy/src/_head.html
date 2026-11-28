@@ -238,6 +238,18 @@ function cmpMakeRunner(io) {
   const SIG_STOP = { stop: true };
   const ends = (r) => r === SIG_END || r === SIG_STOP;
 
+  // Zeit eines Duells: Der erste Zeitschritt, der nach einem Duell in derselben Liste folgt (vor der nächsten Auswahl,
+  // Sprungmarke oder dem nächsten Duell), wird schon zu Beginn des Duells gebucht. So steht die Uhr beim Verlassen des Duells
+  // bereits auf der neuen Zeit, statt erst nach dem Gespräch danach weiterzuspringen. Der vorgezogene Schritt zählt dann nicht doppelt.
+  const timeAhead = new Map(), timeDone = new Set();
+  function duelTimeStep(steps, i) {
+    for (let j = i + 1; j < steps.length; j++) {
+      const s = steps[j]; if (!s) continue;
+      if (s.duel || s.choice || s.label || s.jump || s.end || s.goto || s.scene) return null;
+      if (s.time) return s.when == null ? s : null;
+    }
+    return null;
+  }
   async function runSteps(steps) {
     if (!Array.isArray(steps)) return null;
     let i = 0;
@@ -247,6 +259,7 @@ function cmpMakeRunner(io) {
       const step = steps[i];
       if (!step) { i++; continue; }
       if (step.when != null && !cmpCond(io.state(), step.when)) { i++; continue; }
+      if (step.duel) { const ts = duelTimeStep(steps, i); if (ts) timeAhead.set(step, ts); else timeAhead.delete(step); }
       const res = await runStep(step);
       if (ends(res)) return res;
       if (res && res.jump) {
@@ -310,7 +323,7 @@ function cmpMakeRunner(io) {
     if (step.run) io.mutate(s => { try { step.run(s, io); } catch (e) { console.error('[Kampagne] run() warf:', e); } });
 
     // ── Zeit ──
-    if (step.time) io.addTime(step.time);
+    if (step.time) { if (timeDone.has(step)) timeDone.delete(step); else io.addTime(step.time); }
 
     // ── Ausgabe ──
     if (step.text || step.say || step.think) {
@@ -339,6 +352,8 @@ function cmpMakeRunner(io) {
 
     // ── Duell ──
     if (step.duel) {
+      const ts = timeAhead.get(step);
+      if (ts) { timeDone.add(ts); io.addTime(ts.time); }
       const won = await io.duel(step);
       io.mutate(s => { s.duels[step.duel] = won ? 'won' : 'lost'; });
       const branch = won ? step.onWin : step.onLose;
