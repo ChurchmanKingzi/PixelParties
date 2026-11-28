@@ -6,10 +6,15 @@
 //   Musik:   läuft über die Musiksteuerung des Spiels (gleiche Lautstärke wie überall), nicht über ein eigenes Audio-Element.
 //   Deckbau: „Cards“ öffnet den Deck-Editor des Spiels (Kartenbilder, Filter, Vorschau) mit Rowans Sammlung als Grenze;
 //            „Collection“ darin führt zur Sammlungsansicht der Academy (Seltenheiten, Booster, Verkauf).
+//   Spielstand: am Pixel-Parties-Account (Server-Tabelle academy_progress), laufendes Spiel und 6 Speicherplätze. Beim Start
+//            gewinnt der neuere Stand (Account oder Browser); danach wird gebündelt gespeichert (2,5 s nach der letzten
+//            Änderung, sofort vor Duellen und beim Verlassen). Zum Sparen verdichtet: Notizen werden zu Kennungen
+//            ('~' + Hash ihres Texts, aufgelöst über alle NOTE-Schritte der Szenen), das Zuneigungs-Protokoll behält je
+//            Figur die letzten 6 Einträge (mehr zeigt das People-Fenster nicht). Der Server packt zusätzlich mit zlib.
 //   Verlassen: Knopf „Leave“ in der Kopfleiste führt zurück ins Hauptmenü des Spiels.
 (function () {
   'use strict';
-  if (window.parent === window) return;   // einzeln geöffnet (Test): alles bleibt wie im Artefakt
+  if (!new URLSearchParams(location.search).has('game')) return;   // nur im Spiel (iframe mit ?game=1); sonst alles wie im Artefakt
   const ORIGIN = location.origin;
   const send = (m) => { try { window.parent.postMessage(Object.assign({ pp: 'academy-frame' }, m), ORIGIN); } catch (e) {} };
   document.documentElement.classList.add('in-game');
@@ -22,11 +27,53 @@
   };
   const resendMusic = () => send({ type: 'music', track: trackOf(curMusic) });
 
+  // ── Spielstand verdichten / entpacken ──
+  const KEY_AT = KEY + '_at', slotKey = (n) => KEY + '_slot' + n;
+  let NOTE_ID = null, NOTE_TXT = null;
+  const fnv = (t) => { let h = 0x811c9dc5; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return (h >>> 0).toString(36); };
+  function noteTable() {
+    if (NOTE_ID) return;
+    NOTE_ID = new Map(); NOTE_TXT = new Map();
+    const bad = new Set(), seen = new Set();
+    const walk = (o) => {
+      if (!o || typeof o !== 'object' || seen.has(o)) return; seen.add(o);
+      if (Array.isArray(o._h) && o._h[0] === 'note' && typeof o._h[2] === 'string') {
+        const t = o._h[2], id = '~' + fnv(t);
+        if (NOTE_TXT.has(id) && NOTE_TXT.get(id) !== t) bad.add(id); else NOTE_TXT.set(id, t);
+      }
+      for (const k of Object.keys(o)) { const v = o[k]; if (v && typeof v === 'object') walk(v); }
+    };
+    walk(STORY);
+    for (const id of bad) NOTE_TXT.delete(id);   // Kollision: diese Texte bleiben ausgeschrieben
+    for (const [id, t] of NOTE_TXT) NOTE_ID.set(t, id);
+  }
+  function compact(st) {
+    if (!st) return st;
+    noteTable();
+    const c = JSON.parse(JSON.stringify(st));
+    if (c.notes) for (const k of Object.keys(c.notes)) c.notes[k] = (c.notes[k] || []).map(t => NOTE_ID.get(t) || t);
+    if (Array.isArray(c.affLog)) {
+      const per = {}, out = [];
+      for (let i = c.affLog.length - 1; i >= 0; i--) { const a = c.affLog[i]; per[a && a.id] = (per[a && a.id] || 0) + 1; if (per[a && a.id] <= 6) out.push(a); }
+      c.affLog = out.reverse();
+    }
+    return c;
+  }
+  function expand(st) {
+    if (!st) return st;
+    noteTable();
+    if (st.notes) for (const k of Object.keys(st.notes)) st.notes[k] = (st.notes[k] || []).map(t => (typeof t === 'string' && t[0] === '~') ? NOTE_TXT.get(t) : t).filter(Boolean);
+    return st;
+  }
+
   // ── Nachrichten vom Spiel ──
   let waiter = null, deckWaiter = null;
+  const asks = {};
+  const ask = (msg, reply, ms) => new Promise((res, rej) => { asks[reply] = res; send(msg); setTimeout(() => { if (asks[reply] === res) { delete asks[reply]; rej(new Error('timeout')); } }, ms); });
   window.addEventListener('message', (e) => {
     if (e.origin !== ORIGIN || !e.data || e.data.pp !== 'academy') return;
     const m = e.data;
+    if (asks[m.type]) { const r = asks[m.type]; delete asks[m.type]; r(m); return; }
     if (m.type === 'duel_result' && waiter) { const w = waiter; waiter = null; w(m); }
     else if (m.type === 'deck_saved' || m.type === 'deck_closed') {
       if (m.type === 'deck_saved' && m.deck) {
@@ -83,6 +130,7 @@
     $('choices').innerHTML = ''; $('more').hidden = true;
     const result = await new Promise(res => {
       waiter = res;
+      flush();
       send({ type: 'duel', duelId: step.duel, opponent: id, opponentName: shownName(id, step), avatar: avatarOf(id), deck: deckForServer() });
     });
     resendMusic();
@@ -90,10 +138,49 @@
     return !!result.won;
   };
 
+  // ── Speichern am Account ──
+  let saveT = null;
+  const localAt = () => Number(localStorage.getItem(KEY_AT)) || 0;
+  function flush() { clearTimeout(saveT); saveT = null; if (S && S.v === 3) send({ type: 'save', state: compact(S), at: localAt() || Date.now() }); }
+  window.ppAcademyHooks = {
+    saved() { clearTimeout(saveT); saveT = setTimeout(flush, 2500); },
+    slot(n, entry) { send({ type: 'slot', n, entry: entry ? { at: entry.at, state: compact(entry.state) } : null }); },
+    loaded(st) { clearTimeout(saveT); saveT = null; send({ type: 'save', state: compact(st), at: Date.now() }); },
+  };
+  window.addEventListener('pagehide', () => { if (saveT) flush(); });
+
+  // Start: Stand am Account mit dem Browser abgleichen (neuer gewinnt), dann gibt _tail.html den Start frei.
+  (async () => {
+    try {
+      const acc = await ask({ type: 'load_request' }, 'account_state', 5000);
+      if (acc && !acc.error) {
+        const la = localAt(), raw = localStorage.getItem(KEY);
+        if (acc.cur && acc.cur.v === 3 && acc.at > la) { localStorage.setItem(KEY, JSON.stringify(expand(acc.cur))); localStorage.setItem(KEY_AT, String(acc.at)); }
+        else if (raw) { const loc = JSON.parse(raw); if (loc && loc.v === 3 && (!acc.cur || la > acc.at)) send({ type: 'save', state: compact(loc), at: la || Date.now() }); }
+        for (let n = 1; n <= 6; n++) {
+          const se = (acc.slots || [])[n - 1]; let le = null;
+          try { le = JSON.parse(localStorage.getItem(slotKey(n)) || 'null'); } catch (e) {}
+          if (se && se.state && (!le || !(le.at >= se.at))) localStorage.setItem(slotKey(n), JSON.stringify({ at: se.at, state: expand(se.state) }));
+          else if (le && le.state && (!se || le.at > se.at)) send({ type: 'slot', n, entry: { at: le.at, state: compact(le.state) } });
+        }
+      }
+    } catch (e) { console.warn('[academy] Abgleich mit dem Account nicht möglich:', e.message); }
+    if (window.ppAcademyBootGo) window.ppAcademyBootGo();
+  })();
+
+  // „Restart“: auch das laufende Spiel am Account löschen (sonst käme es beim nächsten Start zurück).
+  const rb = $('bReset');
+  if (rb) rb.onclick = async () => {
+    clearTimeout(saveT); saveT = null;
+    try { await ask({ type: 'reset' }, 'reset_done', 5000); } catch (e) {}
+    try { localStorage.removeItem(KEY); localStorage.removeItem(KEY_AT); } catch (e) {}
+    location.reload();
+  };
+
   // ── Verlassen ──
   const leave = document.createElement('button');
   leave.className = 'sm'; leave.id = 'bLeave'; leave.textContent = 'Leave'; leave.title = 'Back to the main menu of Pixel Parties';
-  leave.onclick = () => { try { sfx('ui_click', .4); } catch (e) {} send({ type: 'exit' }); };
+  leave.onclick = () => { try { sfx('ui_click', .4); } catch (e) {} flush(); send({ type: 'exit' }); };
   const top = $('top'); if (top) top.appendChild(leave);
   send({ type: 'ready' });
 })();

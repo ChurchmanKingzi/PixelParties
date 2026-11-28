@@ -21516,7 +21516,8 @@ let CMAP = null, near = null, lastMapLoc = null, musicOverride = false, curArea 
 const esc = (t) => String(t).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 function newState(){const st=W.start,known=[];for(const[id,l]of Object.entries(W.locations))if(l.known)known.push(id);if(known.indexOf(st.location)<0)known.push(st.location);return{v:3,day:st.day,minutes:cmpTime(st.time,480),location:st.location,flags:{},vars:{},items:{},coins:st.coins||0,known,locked:{},visited:{},scenesDone:{},eventsDone:{},duels:{},collection:{},affLog:[]};}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+// KEY_at: Zeitpunkt des letzten Speicherns (die Spielfassung vergleicht damit den Stand am Account); ppAcademyHooks nur im Spiel.
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(KEY+'_at',String(Date.now()));}catch(e){} if(window.ppAcademyHooks)window.ppAcademyHooks.saved();}
 function load(){try{const r=localStorage.getItem(KEY);if(r){const s=JSON.parse(r);if(s&&s.v===3)return s;}}catch(e){}return null;}
 const mutate = (fn) => { const b = { c: S.coins, it: Object.assign({}, S.items), co: Object.assign({}, S.collection) }; fn(S); save(); renderTop(); foundToasts(b); };
 function foundToasts(b){
@@ -22152,6 +22153,8 @@ function askName(){
   });
 }
 (async () => {
+  // Spielfassung (?game=1): erst den Stand am Account abgleichen (academy/src/game-bridge.js gibt das Startsignal), höchstens 6 s.
+  if (new URLSearchParams(location.search).has('game')) await new Promise(res => { window.ppAcademyBootGo = res; setTimeout(res, 6000); });
   S = load() || newState(); renderTop(); $('bSnd').textContent = audioOn ? '♪ On' : '♪ Off';
   setBg((W.locations[S.location] || {}).background); setView('conv'); await initMap();
   setMusic((W.locations[S.location] || {}).music || 'ship');

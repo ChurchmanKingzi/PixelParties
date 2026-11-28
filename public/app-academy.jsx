@@ -12,6 +12,11 @@
 //      { type:'duel_result', duelId, won } zurück an die Academy.
 //    • MUSIK: { type:'music', track } läuft über die Musiksteuerung des
 //      Spiels ('campaign:<track>' → /music/bgm_<track>.ogg).
+//    • SPIELSTAND am Account: { type:'load_request' } → GET /api/academy/state
+//      → { type:'account_state', cur, at, slots }; { type:'save', state, at }
+//      → PUT /api/academy/state (gebündelt: läuft schon eine Anfrage, wird
+//      nur der jeweils neueste Stand nachgeschickt); { type:'slot', n, entry }
+//      → PUT /api/academy/slot; { type:'reset' } → DELETE, dann 'reset_done'.
 //    • VERLASSEN: { type:'exit' } führt ins Hauptmenü.
 //  Der iframe bleibt während des Duells eingehängt (nur verborgen), damit
 //  die laufende Szene auf das Ergebnis warten kann.
@@ -27,6 +32,7 @@ function AcademyScreen() {
   const musicRef = useRef(null);      // zuletzt von der Academy gewünschter Track
   const [duelState, setDuelState] = useState(null);
   const [deckEdit, setDeckEdit] = useState(null);   // { deck, collection } solange der Deck-Editor offen ist
+  const saveRef = useRef({ busy: false, next: null });   // Autosave am Account: höchstens eine Anfrage gleichzeitig
 
   const post = useCallback((msg) => {
     const w = frameRef.current && frameRef.current.contentWindow;
@@ -47,7 +53,28 @@ function AcademyScreen() {
     const onMsg = (e) => {
       if (e.origin !== window.location.origin || !e.data || e.data.pp !== 'academy-frame') return;
       const m = e.data;
-      if (m.type === 'exit') {
+      if (m.type === 'load_request') {
+        api('/academy/state')
+          .then(d => post({ type: 'account_state', cur: d.cur || null, at: d.at || 0, slots: d.slots || [] }))
+          .catch(err => post({ type: 'account_state', error: String(err && err.message || err) }));
+      } else if (m.type === 'save') {
+        const q = saveRef.current;
+        q.next = { state: m.state, at: m.at };
+        const pump = () => {
+          if (q.busy || !q.next) return;
+          const body = q.next; q.next = null; q.busy = true;
+          api('/academy/state', { method: 'PUT', body: JSON.stringify(body) })
+            .catch(err => console.warn('[academy] Speichern am Account fehlgeschlagen:', err.message))
+            .then(() => { q.busy = false; pump(); });
+        };
+        pump();
+      } else if (m.type === 'slot') {
+        api('/academy/slot', { method: 'PUT', body: JSON.stringify({ n: m.n, entry: m.entry || null }) })
+          .catch(err => notify('Academy save slot: ' + err.message, 'error'));
+      } else if (m.type === 'reset') {
+        saveRef.current.next = null;
+        api('/academy/state', { method: 'DELETE' }).catch(() => {}).then(() => post({ type: 'reset_done' }));
+      } else if (m.type === 'exit') {
         if (window.playSFX) window.playSFX('ui_click');
         setBgmMode('menu');
         setScreen('menu');
@@ -81,7 +108,7 @@ function AcademyScreen() {
     };
     window.addEventListener('message', onMsg);
     return () => window.removeEventListener('message', onMsg);
-  }, [setScreen, setBgmMode]);
+  }, [setScreen, setBgmMode, notify, post]);
 
   // ── Duell-Anbindung (wie im Story-Modus, siehe app-campaign.jsx) ──
   useEffect(() => {
@@ -151,7 +178,7 @@ function AcademyScreen() {
         <iframe
           ref={frameRef}
           className="academy-frame"
-          src="/academy/index.html"
+          src="/academy/index.html?game=1"
           title="Pixel Academy"
           style={{ width: '100%', height: '100%', border: 0, display: 'block' }}
           onLoad={() => { try { frameRef.current.focus(); } catch (e) {} }}

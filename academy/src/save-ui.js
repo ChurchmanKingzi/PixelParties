@@ -14,14 +14,15 @@
   const when = (s) => 'Day ' + s.day + ' · ' + DAYS[(s.day - 1) % 7] + ' ' + cmpFmtTime(s.minutes);
   function loadState(st) {
     if (!st || st.v !== 3) { note('That is not a save from this game.'); return; }
-    try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { note('Your browser does not allow storing the game here.'); return; }
+    try { localStorage.setItem(KEY, JSON.stringify(st)); localStorage.setItem(KEY + '_at', String(Date.now())); } catch (e) { note('Your browser does not allow storing the game here.'); return; }
+    if (window.ppAcademyHooks) window.ppAcademyHooks.loaded(st);
     location.reload();
   }
   let msg = '';
   const note = (t) => { msg = t; const n = $('svNote'); if (n) { n.textContent = t; n.hidden = !t; } };
   function draw(o) {
     const free = canSave();
-    let h = '<div><h2>Save and Load</h2><div class="note">' + (free ? 'Saves stay in this browser. Export a file to keep one somewhere else.' : 'You can save once you are free to walk around, not in the middle of a conversation. Loading works any time.') + '</div><div class="sv-list">';
+    let h = '<div><h2>Save and Load</h2><div class="note">' + (free ? (window.ppAcademyHooks ? 'Your game and these slots are kept on your Pixel Parties account.' : 'Saves stay in this browser. Export a file to keep one somewhere else.') : 'You can save once you are free to walk around, not in the middle of a conversation. Loading works any time.') + '</div><div class="sv-list">';
     for (let n = 1; n <= SLOTS; n++) {
       const e = read(n);
       h += '<div class="sv-row"><span class="sv-n">' + n + '</span><span class="sv-t">' + (e ? '<b>' + esc(who(e.state)) + '</b> · ' + esc(when(e.state)) + '<br><span class="note">' + esc(placeName(e.state)) + ' · saved ' + esc(stamp(e.at)) + '</span>' : '<span class="note">Empty</span>') + '</span>'
@@ -35,7 +36,7 @@
     o.querySelectorAll('[data-save]').forEach(b => b.onclick = () => {
       const n = +b.dataset.save; if (!canSave()) return;
       if (read(n) && b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Really overwrite?'; return; }
-      try { localStorage.setItem(slotKey(n), JSON.stringify({ at: Date.now(), state: S })); msg = 'Saved in slot ' + n + '.'; sfx('buff', .4); } catch (e) { msg = 'Could not save: the browser has no room or does not allow it.'; }
+      try { const entry = { at: Date.now(), state: S }; localStorage.setItem(slotKey(n), JSON.stringify(entry)); if (window.ppAcademyHooks) window.ppAcademyHooks.slot(n, entry); msg = 'Saved in slot ' + n + (window.ppAcademyHooks ? ' (on your account).' : '.'); sfx('buff', .4); } catch (e) { msg = 'Could not save: the browser has no room or does not allow it.'; }
       draw(o);
     });
     o.querySelectorAll('[data-load]').forEach(b => b.onclick = () => {
@@ -44,7 +45,7 @@
     });
     o.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
       if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Really delete?'; return; }
-      try { localStorage.removeItem(slotKey(+b.dataset.del)); } catch (e) {} msg = 'Slot ' + b.dataset.del + ' is empty again.'; draw(o);
+      try { localStorage.removeItem(slotKey(+b.dataset.del)); } catch (e) {} if (window.ppAcademyHooks) window.ppAcademyHooks.slot(+b.dataset.del, null); msg = 'Slot ' + b.dataset.del + ' is empty again.'; draw(o);
     });
     $('svExp').onclick = () => {
       const blob = new Blob([JSON.stringify({ game: 'academy-playtest', at: Date.now(), state: S }, null, 1)], { type: 'application/json' });
