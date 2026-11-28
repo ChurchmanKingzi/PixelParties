@@ -1573,6 +1573,15 @@ async function initDatabase() {
     updated_at TEXT NOT NULL DEFAULT (datetime('now'))
   )`);
 
+  // Pixel Academy: laufendes Spiel und sechs Speicherplätze je Account, komprimiert (siehe /api/academy/*).
+  await db.execute(`CREATE TABLE IF NOT EXISTS academy_progress (
+    user_id TEXT PRIMARY KEY,
+    cur TEXT,
+    cur_at INTEGER NOT NULL DEFAULT 0,
+    slots TEXT,
+    updated_at INTEGER NOT NULL DEFAULT (unixepoch())
+  )`);
+
   console.log('[DB] Tables initialized');
 }
 
@@ -3353,6 +3362,39 @@ function campaignDeckLegal(deck) {
   return true;
 }
 
+// ── PIXEL ACADEMY (public/academy/) ──
+// Die Academy führt Sammlung und Deck im Browser (Spielstand des Story-Modus) und schickt zum Duell
+// ihr aktuelles Deck mit: { name, heroes: [3 Namen], main: { Karte: n }, potions: { Karte: n } }.
+// Hier wird es in ein Spieldeck übersetzt und streng geprüft (nur bekannte Karten, höchstens 4
+// Kopien je Nicht-Fähigkeit, Helden-Startfähigkeiten aus der Kartendatenbank). Das Gegnerdeck
+// kommt aus public/campaign/decks/academy_<figur>.txt (erzeugt aus der Bibel der Academy).
+function academyDeckFromClient(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const db = getCardDB();
+  const heroNames = Array.isArray(raw.heroes) ? raw.heroes.slice(0, 3) : [];
+  const heroes = [0, 1, 2].map(i => {
+    const name = typeof heroNames[i] === 'string' ? heroNames[i] : null;
+    const card = name ? db[name] : null;
+    if (!card || card.cardType !== 'Hero') return { hero: null, ability1: null, ability2: null };
+    return { hero: name, ability1: card.startingAbility1 || null, ability2: card.startingAbility2 || null };
+  });
+  const expand = (obj, max) => {
+    const out = [];
+    if (!obj || typeof obj !== 'object') return out;
+    for (const [name, n] of Object.entries(obj)) {
+      const card = db[name];
+      if (!card || card.cardType === 'Hero') continue;
+      const cap = card.cardType === 'Ability' ? 60 : 4;
+      const k = Math.max(0, Math.min(cap, Math.floor(Number(n) || 0)));
+      for (let j = 0; j < k && out.length < max; j++) out.push(name);
+    }
+    return out;
+  };
+  const mainDeck = expand(raw.main, 60);
+  const potionDeck = expand(raw.potions, 15);
+  return { name: String(raw.name || 'Academy deck').slice(0, 60), coverCard: heroes[0].hero || '', heroes, mainDeck, potionDeck, sideDeck: [] };
+}
+
 // ═══════════════════════════════════════════════════════════════════
 //  ANTE (Kartensatz)
 // ═══════════════════════════════════════════════════════════════════
@@ -3450,6 +3492,78 @@ app.get('/api/campaign/deck/:slug', authMiddleware, (req, res) => {
   const deck = loadCampaignDeck(req.params.slug);
   if (!deck) return res.status(404).json({ error: 'Campaign deck not found' });
   res.json({ deck });
+});
+
+// ── PIXEL ACADEMY: Spielstand am Account ──
+// Die Academy (public/academy/, eingebettet über app-academy.jsx) schickt ihren Spielstand schon verdichtet:
+// Notizen als Kennungen statt Text, Zuneigungs-Protokoll gekürzt (siehe academy/src/game-bridge.js). Hier wird er
+// zusätzlich mit zlib (deflate-raw, base64) gepackt. Typischer Stand nach Tag 1: wenige KB je Account.
+// Eine Zeile je Account: `cur` (laufendes Spiel + Zeitpunkt `cur_at`) und `slots` (Array mit 6 Plätzen, je
+// { at, state } oder null), beide gepackt.
+const ACADEMY_MAX_PACKED = 96 * 1024;   // je Feld; Schutz gegen aufgeblähte Stände
+const ACADEMY_SLOTS = 6;
+const academyPack = (obj) => zlib.deflateRawSync(Buffer.from(JSON.stringify(obj), 'utf8'), { level: 9 }).toString('base64');
+const academyUnpack = (txt) => { try { return txt ? JSON.parse(zlib.inflateRawSync(Buffer.from(txt, 'base64')).toString('utf8')) : null; } catch { return null; } };
+const academyStateOk = (st) => !!st && typeof st === 'object' && !Array.isArray(st) && st.v === 3;
+
+app.get('/api/academy/state', authMiddleware, async (req, res) => {
+  try {
+    const row = await db.get('SELECT cur, cur_at, slots FROM academy_progress WHERE user_id = ?', [req.user.userId]);
+    const slots = (row && academyUnpack(row.slots)) || [];
+    res.json({ cur: row ? academyUnpack(row.cur) : null, at: row ? Number(row.cur_at) || 0 : 0, slots: Array.from({ length: ACADEMY_SLOTS }, (_, i) => slots[i] || null) });
+  } catch (e) {
+    console.error('[Academy] Lesen fehlgeschlagen:', e.message);
+    res.status(500).json({ error: 'Failed to read Academy save' });
+  }
+});
+
+// PUT /api/academy/state { state, at } — laufendes Spiel (Autosave, gebündelt vom Client).
+app.put('/api/academy/state', authMiddleware, async (req, res) => {
+  try {
+    const { state, at } = req.body || {};
+    if (!academyStateOk(state)) return res.status(400).json({ error: 'Invalid Academy state' });
+    const packed = academyPack(state);
+    if (packed.length > ACADEMY_MAX_PACKED) return res.status(413).json({ error: 'Academy state too large' });
+    const when = Math.max(0, Math.floor(Number(at) || Date.now()));
+    await db.run(`INSERT INTO academy_progress (user_id, cur, cur_at, updated_at) VALUES (?, ?, ?, unixepoch())
+      ON CONFLICT(user_id) DO UPDATE SET cur = excluded.cur, cur_at = excluded.cur_at, updated_at = unixepoch()`, [req.user.userId, packed, when]);
+    res.json({ ok: true, bytes: packed.length });
+  } catch (e) {
+    console.error('[Academy] Speichern fehlgeschlagen:', e.message);
+    res.status(500).json({ error: 'Failed to save Academy state' });
+  }
+});
+
+// DELETE /api/academy/state — laufendes Spiel löschen („Restart“ in der Academy); Speicherplätze bleiben.
+app.delete('/api/academy/state', authMiddleware, async (req, res) => {
+  try {
+    await db.run('UPDATE academy_progress SET cur = NULL, cur_at = 0, updated_at = unixepoch() WHERE user_id = ?', [req.user.userId]);
+    res.json({ ok: true });
+  } catch (e) {
+    console.error('[Academy] Zurücksetzen fehlgeschlagen:', e.message);
+    res.status(500).json({ error: 'Failed to reset Academy state' });
+  }
+});
+
+// PUT /api/academy/slot { n: 1..6, entry: { at, state } | null } — ein Speicherplatz.
+app.put('/api/academy/slot', authMiddleware, async (req, res) => {
+  try {
+    const n = Math.floor(Number((req.body || {}).n));
+    const entry = (req.body || {}).entry;
+    if (!(n >= 1 && n <= ACADEMY_SLOTS)) return res.status(400).json({ error: 'Invalid slot' });
+    if (entry != null && !(entry && academyStateOk(entry.state))) return res.status(400).json({ error: 'Invalid slot entry' });
+    const row = await db.get('SELECT slots FROM academy_progress WHERE user_id = ?', [req.user.userId]);
+    const slots = Array.from({ length: ACADEMY_SLOTS }, (_, i) => ((row && academyUnpack(row.slots)) || [])[i] || null);
+    slots[n - 1] = entry ? { at: Math.max(0, Math.floor(Number(entry.at) || Date.now())), state: entry.state } : null;
+    const packed = academyPack(slots);
+    if (packed.length > ACADEMY_MAX_PACKED * 2) return res.status(413).json({ error: 'Academy save slots too large' });
+    await db.run(`INSERT INTO academy_progress (user_id, slots, updated_at) VALUES (?, ?, unixepoch())
+      ON CONFLICT(user_id) DO UPDATE SET slots = excluded.slots, updated_at = unixepoch()`, [req.user.userId, packed]);
+    res.json({ ok: true, bytes: packed.length });
+  } catch (e) {
+    console.error('[Academy] Speicherplatz fehlgeschlagen:', e.message);
+    res.status(500).json({ error: 'Failed to save Academy slot' });
+  }
 });
 
 // GET /api/campaign/state — Speicherstand (oder null für "neu").
@@ -19669,6 +19783,14 @@ io.on('connection', (socket) => {
     if (campaign) {
       // Spielerdeck kommt aus dem SPEICHERSTAND, nicht vom Client — sonst
       // könnte man im Story-Modus ein beliebiges Deck einschmuggeln.
+      if (campaign.academy) {
+        // Pixel Academy: Deck kommt mit der Anfrage (siehe academyDeckFromClient).
+        playerDeck = academyDeckFromClient(campaign.academyDeck);
+        if (!campaignDeckLegal(playerDeck)) {
+          socket.emit('cpu_battle_error', 'Your Academy deck is not legal (3 different Heroes, 60 cards).');
+          return;
+        }
+      } else {
       let saved = null;
       try {
         const row = await db.get('SELECT state FROM campaign_progress WHERE user_id = ?', [currentUser.userId]);
@@ -19678,6 +19800,7 @@ io.on('connection', (socket) => {
       if (!campaignDeckLegal(playerDeck)) {
         socket.emit('cpu_battle_error', 'Your campaign deck is incomplete (3 Heroes, 60 cards).');
         return;
+      }
       }
       cpuDeck = loadCampaignDeck(campaign.opponent);
       if (!campaignDeckLegal(cpuDeck)) {
@@ -19752,7 +19875,7 @@ io.on('connection', (socket) => {
       // Testschalter (siehe CAMPAIGN_TEST_ENEMY_HP): greift NACH
       // setupGameState und VOR startGameEngine, damit die Engine die
       // gesenkten Werte als Ausgangslage übernimmt.
-      if (CAMPAIGN_TEST_ENEMY_HP != null) {
+      if (CAMPAIGN_TEST_ENEMY_HP != null && !campaign.academy) {   // die Academy spielt echte Duelle
         for (const h of (room.gameState.players?.[1]?.heroes || [])) {
           if (!h || !h.name) continue;
           h.hp = CAMPAIGN_TEST_ENEMY_HP;
@@ -19768,7 +19891,7 @@ io.on('connection', (socket) => {
         if (campaign.opponentName) room.gameState.players[1].username = campaign.opponentName;
         // Nur Pfade aus dem Kampagnen-Portraitordner zulassen.
         const av = String(campaign.opponentAvatar || '');
-        if (/^\/campaign\/avatars\/[^./][^/]*$/.test(av)) {
+        if (/^\/campaign\/avatars\/[^./][^/]*$/.test(av) || /^\/academy\/assets\/(portraits|sprites)\/[a-z0-9_-]+\.png$/.test(av)) {
           room.gameState.players[1].avatar = av;
         }
       }
@@ -19982,9 +20105,13 @@ io.on('connection', (socket) => {
   // createCpuBattle auch ausgewertet, fiel aber genau hier unter den
   // Tisch. Ergebnis: das Kampffeld fiel weiter auf den Zuschnitt des
   // mittleren Helden zurück.
-  socket.on('start_campaign_duel', ({ duelId, opponent, opponentName, opponentAvatar, ante } = {}) => {
+  socket.on('start_campaign_duel', ({ duelId, opponent, opponentName, opponentAvatar, ante, academy, deck } = {}) => {
     if (!currentUser) return;
-    createCpuBattle({ campaign: { duelId, opponent, opponentName, opponentAvatar, ante: !!ante } })
+    const campaign = academy
+      ? { duelId, opponent: 'academy_' + String(opponent || '').toLowerCase().replace(/[^a-z0-9_]/g, ''), opponentName, opponentAvatar,
+          ante: false, retry: false, academy: true, academyDeck: deck }
+      : { duelId, opponent, opponentName, opponentAvatar, ante: !!ante };
+    createCpuBattle({ campaign })
       .catch(err => {
         console.error('[Campaign] Duell-Start fehlgeschlagen:', err.message, err.stack);
         socket.emit('cpu_battle_error', 'Could not start duel: ' + (err.message || 'unknown'));

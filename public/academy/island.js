@@ -1,0 +1,179 @@
+// Caldera Key – Ergänzungen der Inselkarte für die Kampagne (geladen nach engine.js und room-builder.js).
+//   CalderaIsland.patch(D) -> D     ändert die geladene world.json, bevor die Engine sie bekommt (CalderaMap.create({ world: D })):
+//     · die acht Bungalows der Commons tragen ihre Nummer im Namen ("Bungalow 3"); Nr. 7 ist Rowans Zimmer
+//     · Bungalow 1 ist Mama Odalys' große Küche, Bungalow 8 die große Waschküche (eigene Innenräume, hier gebaut)
+//     · das große Haus oben rechts (früher "Mama's Kitchen") ist das Haus des Row-Stewards
+//     · neue Möbel-Sprites (Waschmaschine, Trockner, Wäschekorb, Bügelbrett, Pfannenleiste, Knoblauchzopf), als Pixelart gezeichnet
+//   CalderaIsland.BUNGALOWS         Karten-Id -> Nummer        CalderaIsland.bungalow(mapId) -> Nummer | null
+//   CalderaIsland.SPOTS             benannte Stellen (Karte, Zelle) für Figuren, die nicht an einem Ort der Geschichte stehen
+(function () {
+  'use strict';
+  const PAL = { k: '#141020', w: '#f8f8f4', g: '#dfe3ea', s: '#8c93a6', d: '#343c52', m: '#66728c', D: '#4a556e', b: '#58b4c4', l: '#8cd6d0', B: '#3a8fb4', r: '#c04a44', t: '#2f968a',
+    y: '#dcb040', o: '#f08a34', O: '#fad070', n: '#b88c5a', N: '#8a6540', c: '#e6c98a', C: '#e2cfa6', p: '#e39aa0', v: '#b9bfcc', W: '#f6fbf4', G: '#62a84a' };
+  // Jede Zeile ein Pixelzeile; '.' = durchsichtig.
+  const ART = {
+    i_washer: ['.kkkkkkkkkkkkkk.', 'kwwwwwwwwwwwwwwk', 'kwggggggggggggwk', 'kwgrgtggggddggwk', 'kwggggggggggggwk', 'kssssssssssssssk', 'kwwwwwwwwwwwwwwk', 'kwwwwddddddwwwwk', 'kwwwdbbbbbbdwwwk', 'kwwdbbllbbbbdwwk', 'kwwdbllbbbbbdwwk', 'kwwdbbbbbbBBdwwk', 'kwwdbbbbbBBBdwwk', 'kwwwdbbbbbbdwwwk', 'kwwwwddddddwwwwk', 'kwwwwwwwwwwwwwwk', 'kggggggggggggggk', 'kggggggggggggggk', 'kkkkkkkkkkkkkkkk', '.kk..........kk.'],
+    i_dryer: ['.kkkkkkkkkkkkkk.', 'kggggggggggggggk', 'kgvvvvvvvvvvvvgk', 'kgvddvvvvyvovvgk', 'kgvvvvvvvvvvvvgk', 'kssssssssssssssk', 'kggggggggggggggk', 'kggggddddddggggk', 'kgggdoooooodgggk', 'kggdooOOoooodggk', 'kggdoOOooooodggk', 'kggdoooooorrdggk', 'kggdooooorrrdggk', 'kgggdoooooodgggk', 'kggggddddddggggk', 'kggggggggggggggk', 'kvvvvvvvvvvvvvvk', 'kvvvvvvvvvvvvvvk', 'kkkkkkkkkkkkkkkk', '.kk..........kk.'],
+    i_basket: ['....rrr.WW....', '..ttrrrWWWpp..', '.kttrrWWWWppk.', 'kcccccccccccck', 'kcnCcnCcnCcnCk', 'kCcnCcnCcnCcnk', 'kcnCcnCcnCcnCk', 'kCcnCcnCcnCcnk', '.kcccccccccck.', '..kkkkkkkkkk..'],
+    i_ironing: ['..................kkkk......', '.................kddddk.....', '.................kdmmdk.....', '..kkkkkkkkkkkkkkkkkkkkkkkk..', '.kvvvvvvvvvvvvvvvvvvvvvvvvk.', 'kvvWWvvvvvvvvvvvvvvvvvvvvvvk', '.kkkkkkkkkkkkkkkkkkkkkkkkkk.', '.....kk..............kk.....', '......kk............kk......', '.......kk..........kk.......', '........kk........kk........', '.........kk......kk.........', '..........kk....kk..........', '...........kk..kk...........', '..........kk....kk..........', '.........kk......kk.........', '........kk........kk........', '.......kk..........kk.......'],
+    i_pans: ['kkkkkkkkkkkkkkkkkkkkkkkkkkkkkk', 'knnnnnnnnnnnnnnnnnnnnnnnnnnnnk', 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkk', '...k........k.........k.......', '...k........k.........k.......', '..kkk......kkk.......kkk......', '.kdddk....kmmmk.....kdddk.....', 'kdDDDdk..kmsssmk...kdDDDdk....', 'kdDmDdk..kmsvsmk...kdDDDdk....', 'kdDDDdk..kmsssmk...kdDmDdk....', '.kdddk....kmmmk.....kdDDdk....', '..kkk......kkk.......kddk.....', '......................kk......'],
+    i_garlic: ['.kk.', '.nn.', 'kWWk', 'kWCk', '.kk.', 'kWWk', 'kCWk', '.kk.', 'kWWk', 'kWCk', '.kk.', '.GG.', '.G..'],
+    // Steuerhaus der Fähre: Steuerrad auf Sockel, Kartentisch mit Seekarte und Becher, Kiste unter einer Plane
+    i_helm: ['.......knk.......', '.......knk.......', '...k.kkknkkk.k...', '..knknnnnnnnknk..', '...knnkknkknnk...', '..knnnkknkknnnk..', '..knkknknknkknk..', 'kkknkkkyyykkknkkk', 'nnnnnnnyyynnnNnnn', 'kkkNkkkyyykkkNkkk', '..kNkknknknkkNk..', '..kNNnkknkknNNk..', '...kNNkknkkNNk...', '..knkNNNNNNNknk..', '...k.kkNnNkk.k...', '......kNnNk......', '......kNnNk......', '......kNNNk......', '......kNNNk......', '......kNNNk......', '......kNNNk......', '.....kkNNNkk.....', '....kNNNNNNNk....', '....kNNNNNNNk....', '.....kkkkkkk.....'],
+    i_charttable: ['.kkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.', 'knnnnnnnnnnnnnnnnnnnnnnnnnnnnnnk', 'knngggggggggggggggggggnnnnnnnnnk', 'knnCCCCslslslslslsCCCCnnngwwgnnk', 'knnCCCllllGGGGGllllCCCnnnwwwwwnk', 'knnCCllllGGGdGGGllllCCnnnwwwwwnk', 'knnCClllGGGGGGGGGlllCCnnnwwwwnnk', 'knnCCCllllGGrGGllllCCCnnnwwwwnnk', 'knnCCCClllllllllllCCCCnnnnnnnnnk', 'knnCCCCCCCCCCCCCCCCCCCnnnnnnnnnk', 'knnnnnnnnnnnnnnnnnnnnnnnnnnnnnnk', 'kNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNk', 'kNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNk', 'kNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNk', '.kNNkkkkkkkkkkkkkkkkkkkkkkkkNNk.', '.kNNk......................kNNk.', '.kNNk......................kNNk.', '.kNNk......................kNNk.', '..kk........................kk..'],
+    i_cratetarp: ['.kkkkkkkkkkkkkk.', 'ktttttctttnnNnnk', 'ktttttctttnnNnnk', 'kttBttctttnnNnnk', 'ktttBtctttnnNnnk', 'ktttttctttnnNnnk', 'ktttttcttttttttk', 'ktttttcttBtttttk', 'ktttttctttttBttk', 'kcccccccccccccck', 'ktttttcttttttttk', 'kttBttcttttBtttk', 'ktttttcttttttttk', 'kBBBBBBBBBBBBBBk', '.kkkkkkkkkkkkkk.'],
+  };
+  // name -> [Zellen breit, Zellen tief, flach?]   (Fußabdruck wie in world.json: ometa[4], ometa[5])
+  const FOOT = { i_washer: [1, 1], i_dryer: [1, 1], i_basket: [1, 1], i_ironing: [2, 1], i_pans: [0, 0], i_garlic: [0, 0], i_helm: [1, 1], i_charttable: [2, 1], i_cratetarp: [1, 1] };
+  const LOOK = {
+    i_washer: 'A washing machine with a chalked rota on its lid. Somebody has written BUNGALOW 5: YOUR SOCKS ARE STILL IN HERE.',
+    i_dryer: 'A tumble dryer, warm to the touch. It thumps like a slow heart.',
+    i_basket: 'A basket of somebody else\'s washing, folded better than you would have expected.',
+    i_ironing: 'An ironing board. The iron is cold. Your hands know exactly what to do with it.',
+    i_pans: 'Dented pans on a rail, each one blacker than the last.',
+    i_garlic: 'A string of garlic. There are a great many strings of garlic.',
+    i_helm: 'The wheel. Brass at the hub, the spokes worn pale where hands have held them for longer than you have been alive.',
+    i_charttable: 'A chart of the island under a chipped mug that says WORLD\'S OKAYEST CAPTAIN.',
+    i_cratetarp: 'A small crate under a tarpaulin. It smells of ice and harbour.',
+  };
+  function sheet() {
+    const names = Object.keys(ART), W = names.reduce((a, n) => a + ART[n][0].length + 2, 2), H = Math.max(...names.map(n => ART[n].length)) + 2;
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), at = {}; let x = 1;
+    for (const n of names) { const rows = ART[n]; at[n] = [x, 1, rows[0].length, rows.length]; rows.forEach((row, j) => { for (let i = 0; i < row.length; i++) { const col = PAL[row[i]]; if (col) { g.fillStyle = col; g.fillRect(x + i, 1 + j, 1, 1); } } }); x += rows[0].length + 2; }
+    return { c, at };
+  }
+  function addSprites(D) {
+    if (D.names.indexOf('i_washer') >= 0) return;
+    const { c, at } = sheet();
+    for (const n of Object.keys(ART)) { const [sx, sy, w, h] = at[n], f = FOOT[n]; D.names.push(n); D.ometa.push([sx, sy, w, h, f[0], f[1], 0, 0, w >> 1, null, null, c]); }
+  }
+
+  const BUNGALOWS = { commons__0: 1, commons__1: 2, commons__2: 3, commons__3: 4, commons__4: 5, commons__5: 6, commons__6: 7, commons__7: 8 };
+  const ROOMS = {};   // Karten-Id -> fertiger Raum (einmal gebaut)
+
+  // Ein Raum aus der Hand: Möbel werden Zelle für Zelle gesetzt (Room.putl = linke Zelle, vordere Reihe).
+  function room(D, w, h, mat, floor, seed, fill, windows) {
+    const CR = window.CalderaRooms, SM = {}; D.names.forEach((n, i) => { SM[n] = D.ometa[i]; });
+    const R = new CR.Room(w, h, mat, floor, SM, D.decoIdx, seed, !!windows); R.box(); R.exit(w >> 1);
+    fill(R);
+    const M = R.done(), idx = {}; D.names.forEach((n, i) => { idx[n] = i; });
+    const flat = n => (/^i_rug|^i_mat/.test(n) ? 0 : 1);
+    M.objs = M.objs.filter(o => idx[o[0]] != null).map(([n, x, y]) => [idx[n], x, y, flat(n)]).sort((a, b) => a[3] - b[3] || a[2] - b[2] || a[1] - b[1]).map(o => o.slice(0, 3));
+    M.inside = true; M.places = []; M.exits = {}; M.doors = [];
+    return M;
+  }
+  // Bungalow 1: eine offene Küche, ein langer Tisch, die Wände voller Pfannen, Knoblauch und Gruppenfotos.
+  function kitchen(D) {
+    return room(D, 27, 16, 'wood', 'f_wood', 11, R => {
+      // Rückwand: Kühlschrank, Küchenzeile, Lücken für Pfannen und Knoblauch, der geschwärzte Herd in der Ecke
+      R.putl('i_fridge', 1, 3); R.putl('i_kitchen', 2, 3); R.putl('i_sink', 5, 3); R.putl('i_kitchen', 10, 3); R.putl('i_shelf_pots', 13, 3);
+      R.putl('i_cupboard', 19, 3); R.putl('i_shelf_pots', 20, 3); R.putl('i_stove', 23, 3); R.putl('i_stove', 24, 3);
+      R.hang('i_pans', 7, 2); R.hang('i_garlic', 6, 2); R.hang('i_garlic', 9, 2); R.hang('i_pans', 16, 2); R.hang('i_garlic', 15, 2); R.hang('i_garlic', 18, 2); R.hang('i_garlic', 22, 2);
+      // der lange Tisch: sieben Tischstücke in einer Reihe, Bänke davor und dahinter
+      for (let i = 0; i < 8; i++) { const x = 5 + i * 2; R.putl('i_bench_in', x, 8); R.putl('i_table', x, 9); R.putl(R.v('i_bench_in', 'n'), x, 10, false); }
+      // Seiten: Vorräte, Radio, Fässer
+      R.putl('i_keg', 1, 6); R.putl('i_sacks', 1, 9); R.putl('barrel', 1, 12); R.putl('i_sacks', 2, 13);
+      R.putl('i_radio', 24, 6); R.putl(R.v('i_sacks', 'w'), 25, 10); R.putl('barrel', 25, 13); R.putl('i_plant', 23, 13);
+      R.putl('i_counter', 16, 13);
+      // zwölf Jahre Gruppenfotos
+      for (const [x, n] of [[8, 0], [17, 2], [25, 1]]) R.hang('i_painting' + n, x, 2);
+    });
+  }
+  // Bungalow 8: die Waschküche der Row.
+  function laundry(D) {
+    return room(D, 21, 14, 'white', 'f_check', 8, R => {
+      for (const x of [1, 2, 3, 4]) R.putl('i_washer', x, 3);
+      R.putl('i_sink', 6, 3); R.putl('i_dryer', 8, 3); R.putl('i_dryer', 9, 3); R.putl('i_dryer', 10, 3);
+      R.putl('i_shelf_metal', 12, 3); R.putl('i_towelrack', 15, 3); R.putl('i_cupboard', 17, 3); R.putl('i_basket', 19, 3);
+      R.hang('i_notice', 7, 2); R.hang('i_clock', 11, 2); R.hang('i_poster1', 16, 2);
+      // Falttisch in der Mitte, Körbe darum
+      R.putl('i_counter_long', 8, 8); R.putl('i_basket', 7, 8); R.putl('i_basket', 13, 9);
+      R.putl('i_ironing', 3, 7); R.putl('i_tub', 1, 10); R.putl('i_basket', 4, 10);
+      R.putl('i_clothrack', 16, 7); R.putl('i_clothrack', 16, 10); R.putl('i_bench_in', 9, 11, false);
+      R.putl('i_sacks', 1, 12); R.putl('i_sacks', 19, 12); R.putl('i_vending', 19, 7);
+    });
+  }
+
+  // Das Steuerhaus der Fähre (hinter der Tür auf dem Deckshaus): Fenster nach vorn, das Rad in der Mitte auf dem roten Läufer,
+  // Instrumente an der Fensterwand, der Kartentisch links, die Kiste unter der Plane gleich neben der Tür.
+  function wheelhouse(D) {
+    return room(D, 13, 10, 'white', 'f_wood', 5, R => {
+      R.putl('i_console', 2, 3); R.putl('i_console', 9, 3); R.putl('i_radio', 11, 3);
+      R.hang('i_clock', 4, 2); R.hang('i_map', 8, 2);
+      R.putl('i_rug_red', 5, 5, false); R.putl('i_helm', 6, 5);
+      R.putl('i_charttable', 1, 6); R.putl('i_cratetarp', 8, 8);
+    }, true);
+  }
+  const loadImg = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error(src)); i.src = src; });
+  const bytes = (v) => typeof v === 'string' ? Uint8Array.from(atob(v), c => c.charCodeAt(0)) : v;
+  // Die Fähre: Die Metalltreppe und das Dach des Deckshauses (die Brückennock) werden begehbar, hinter der Tür liegt das Steuerhaus.
+  // Damit Figuren auf Treppe und Dach nicht vom Deckshaus verdeckt werden, wird es zerlegt: Dach, Treppe und der Treppenschacht der
+  // Front werden in die (flachen) Bodenbilder des Schiffs gebacken; stehend bleiben nur die Frontwand links und rechts der Treppe
+  // und die beiden Rettungsboote (unter denen man auf den Seitengängen hindurchgeht). Alles pixelgenau aus objects.png, ohne Skalierung.
+  async function ship(D, base) {
+    const F = D.maps.ferry; if (!F || D.__ship) return D; D.__ship = true;
+    const idx = (n) => D.names.indexOf(n), iDH = idx('ship_deckhouse'), iST = idx('ship_stair');
+    const dhO = F.objs.find(o => o[0] === iDH), stO = F.objs.find(o => o[0] === iST);
+    if (!dhO || !stO) return D;
+    let img; try { img = await loadImg(base + 'objects.png'); } catch (e) { return D; }
+    const md = D.ometa[iDH], ms = D.ometa[iST], dl = dhO[1] - md[8], dt = dhO[2] - md[3], sl = stO[1] - ms[8], st = stO[2] - ms[3];
+    const RAIL = 213, G0 = 43, G1 = 65;            // Zeile der Dachreling (Bildzeile), Spalten des Treppenschachts in der Front
+    for (const n of ['ship_base_0', 'ship_base_1']) {
+      const ib = idx(n), bo = F.objs.find(o => o[0] === ib); if (!bo) continue;
+      const mb = D.ometa[ib], bl = bo[1] - mb[8], bt = bo[2] - mb[3];
+      const c = document.createElement('canvas'); c.width = mb[2]; c.height = mb[3]; const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+      g.drawImage(mb[11] || img, mb[0], mb[1], mb[2], mb[3], 0, 0, mb[2], mb[3]);
+      g.drawImage(img, md[0], md[1], md[2], RAIL, dl - bl, dt - bt, md[2], RAIL);
+      g.drawImage(img, md[0] + G0, md[1] + RAIL, G1 - G0, md[3] - RAIL, dl + G0 - bl, dt + RAIL - bt, G1 - G0, md[3] - RAIL);
+      g.drawImage(img, ms[0], ms[1], ms[2], ms[3], sl - bl, st - bt, ms[2], ms[3]);
+      D.names.push(n + '_roof'); D.ometa.push([0, 0, mb[2], mb[3], mb[4], mb[5], 1, mb[7], mb[8], mb[9], mb[10], c]); bo[0] = D.names.length - 1;
+    }
+    const piece = (n, sx, sy, w, h) => { D.names.push(n); D.ometa.push([md[0] + sx, md[1] + sy, w, h, 0, 0, 0, 0, 0, null, null]); return D.names.length - 1; };
+    const fl = piece('ship_front_l', 0, RAIL, G0, md[3] - RAIL), fr = piece('ship_front_r', G1, RAIL, md[2] - G1, md[3] - RAIL);
+    const bl = piece('ship_lifeboat_l', 8, 56, 21, 70), br = piece('ship_lifeboat_r', 175, 56, 22, 70);
+    F.objs = F.objs.filter(o => o !== dhO && o !== stO).concat([[fl, dl, dhO[2]], [fr, dl + G1, dhO[2]], [bl, dl + 8, dt + 126], [br, dl + 175, dt + 126]]);
+    // begehbar: die Treppe (Spalte 13, Zeilen 23–27), die Tür des Steuerhauses (13, 22) und der schmale Gang vor seiner Front
+    // (Zeile 23, Spalten 12–19). Spalte 11 und das übrige Dach bleiben zu: dort grenzt das Deckshaus an die Seitengänge.
+    const B = bytes(F.block).slice(), TR = bytes(F.terr).slice(), plank = D.terrains.indexOf('plank');
+    const open = [[13, 22], [13, 24], [13, 25], [13, 26], [13, 27]]; for (let x = 12; x <= 19; x++) open.push([x, 23]);
+    for (const [x, y] of open) { B[y * F.w + x] = 0; TR[y * F.w + x] = plank; }   // unter dem Deckshaus steht „deep“ (nicht begehbar)
+    F.block = B; F.terr = TR;
+    F.doors = (F.doors || []).concat([[13, 22, 'ferry__1', 0, -1]]);
+    F.places = (F.places || []).filter(p => p.id !== 'ferry_bridge');
+    if (window.CalderaRooms) {
+      const R = wheelhouse(D); R.name = 'The Wheelhouse'; R.out = ['ferry', 13, 22];
+      R.places = [{ id: 'ferry_bridge', name: 'The Wheelhouse', x: R.spawn[0], y: 5, text: 'Brass, polished wood, a spoked wheel and the island dead ahead through the windows.' }];
+      D.maps.ferry__1 = R;
+    }
+    return D;
+  }
+
+  function patch(D) {
+    if (D.__island) return D; D.__island = true;
+    addSprites(D);
+    const M = D.maps, C = M.commons;
+    // Nummern an die Türen
+    for (const [id, n] of Object.entries(BUNGALOWS)) if (M[id]) M[id].name = 'Bungalow ' + n;
+    if (M.commons__6) M.commons__6.name = 'Bungalow 7 — Your Room';
+    // Bungalow 1: die Küche. Der alte Küchenraum (großes Haus) wird das Haus des Stewards.
+    if (M.commons__0 && window.CalderaRooms) {
+      const K = kitchen(D); K.name = 'Bungalow 1 — Mama\'s Kitchen'; K.out = M.commons__0.out; K.places = [{ id: 'commons_kitchen', name: 'Mama\'s Kitchen', x: K.spawn[0], y: 6, text: 'One long table, one blackened range, and room for one more on the bench.' }]; M.commons__0 = K;
+      const L = laundry(D); L.name = 'Bungalow 8 — The Laundry'; L.out = M.commons__7.out; L.places = [{ id: 'commons_laundry', name: 'The Laundry', x: L.spawn[0], y: 6, text: 'Four machines, three dryers and a rota nobody follows.' }]; M.commons__7 = L;
+    }
+    if (C) {
+      C.places = C.places.filter(p => p.id !== 'commons_kitchen');
+      C.places.push({ id: 'steward_house', name: 'The Steward\'s House', x: 60, y: 11, text: 'Keys, repair slips and the lost-property crate. Knock first.' });
+    }
+    if (M.commons__8) M.commons__8.name = 'The Steward\'s House';
+    return D;
+  }
+
+  // Stellen für Figuren auf der Fähre und der Insel: [Karte, Zelle x, Zelle y]
+  const SPOTS = {
+    ferry_port_a: ['ferry', 9, 14], ferry_port_b: ['ferry', 9, 18], ferry_port_c: ['ferry', 9, 22],
+    ferry_star_a: ['ferry', 23, 14], ferry_star_b: ['ferry', 23, 18], ferry_star_c: ['ferry', 23, 22],
+    ferry_bow_l: ['ferry', 12, 33], ferry_bow_r: ['ferry', 20, 33], ferry_bow_tip: ['ferry', 16, 36], ferry_bow_bench: ['ferry', 14, 35],
+    ferry_stern_l: ['ferry', 11, 10], ferry_stern_r: ['ferry', 21, 10], ferry_stern_rail: ['ferry', 16, 5],
+  };
+  window.CalderaIsland = { patch, ship, BUNGALOWS, bungalow: id => BUNGALOWS[id] || null, SPOTS, LOOK, ART, PAL };
+})();

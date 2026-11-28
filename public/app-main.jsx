@@ -3736,7 +3736,7 @@ function App() {
       // Die Kampagne faengt Escape selbst ab (Menue / Untermenues
       // schliessen). Ohne diese Ausnahme wuerde ein Escape mitten in
       // einer Szene den ganzen Story-Modus verlassen.
-      if (e.key === 'Escape' && !e.defaultPrevented && user && screen !== 'menu' && screen !== 'play' && screen !== 'deckbuilder' && screen !== 'campaign') {
+      if (e.key === 'Escape' && !e.defaultPrevented && user && screen !== 'menu' && screen !== 'play' && screen !== 'deckbuilder' && screen !== 'campaign' && screen !== 'academy') {
         setScreen('menu');
       }
     };
@@ -3805,6 +3805,7 @@ function App() {
           screen === 'rules' ? <RulesScreen /> :
           screen === 'puzzle-create' ? <PuzzleCreator /> :
           screen === 'campaign' ? <CampaignScreen /> :
+          screen === 'academy' ? <AcademyScreen /> :
           <MainMenu />}
       </GameErrorBoundary>
     </AppContext.Provider>

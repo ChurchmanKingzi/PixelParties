@@ -1,0 +1,35 @@
+=== PIXEL PARTIES DECK ===
+Name: Iron Parade
+Cover: Toras, Master of all Weapons
+
+== HEROES ==
+Toras, Master of all Weapons
+Boris, the Guardian of Blackport
+Alex, Trainer of Heroes
+
+== MAIN DECK ==
+3x Attack
+2x Blade of the Frostbringer
+2x Breaking Strike
+3x Club of Gobbo
+2x Cool Repair
+4x Critical Strike
+8x Fighting
+2x Glass Sword
+2x Golden Ankh
+4x Heavy Hit
+3x Muscle Training
+2x Phalanx Pike
+4x Quick Attack
+2x Sacred Hammer of the Volcano
+2x Shield of Death
+2x The Sun Sword
+2x Toughness
+3x Treasure Chest
+3x Warhorse
+3x Wealth
+2x Whirlwind Strike
+
+== POTION DECK ==
+
+== SIDE DECK ==
