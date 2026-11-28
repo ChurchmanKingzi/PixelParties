@@ -8,7 +8,7 @@
   const placeName = (id) => (W.locations[id] && W.locations[id].name) || id;
   const DATES = [
     { day: 1, at: '10:40', title: 'The ferry ties up at Caldera Key', place: 'ferry_dock', note: 'From the admission letter.' },
-    { day: 1, at: '13:30', title: 'Placement Duels: three rounds back to back, to set a starting rank', place: 'trial_dome', known: (s) => s.minutes >= 640 || !!s.flags.ferry_arrived || s.day > 1 },
+    { day: 1, at: '13:30', title: 'Placement Duels: three rounds through the afternoon, to set a starting rank', place: 'trial_dome', known: (s) => s.minutes >= 640 || !!s.flags.ferry_arrived || s.day > 1 },
     { day: 1, at: '18:00', title: 'Welcome supper for the Commons', place: 'commons_kitchen', known: (s) => s.location.indexOf('commons') === 0 || s.day > 1 || s.minutes >= 900 },
     { day: 3, at: '14:30', title: 'Club Fair: stalls round the fountain', place: 'quad', known: (s) => s.day >= 2 },
     { day: 2, at: '07:45', title: 'Ladder Season 1 opens: the first-years go up on the board', place: 'quad', known: (s) => !!s.flags.placement_done || s.day > 1 },

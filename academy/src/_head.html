@@ -369,6 +369,8 @@ function cmpMakeRunner(io) {
     if (step.deckEdit) await io.deckEdit();
     if (step.scene) { const r = await io.playScene(step.scene, true); if (r === SIG_STOP) return SIG_STOP; }
     if (step.goto) await io.goTo(step.goto, step.travel != null ? step.travel : 0);
+    // mapTo: [kartenId, kachelX, kachelY] – wo Rowan nach dem Gespräch auf der Karte steht (z. B. im Dome statt davor)
+    if (step.mapTo && io.mapTo) await io.mapTo(step.mapTo);
     if (step.gameOver) { await io.gameOver(step.gameOver); return SIG_STOP; }
     if (step.jump) return { jump: step.jump };
     if (step.end) return SIG_END;
