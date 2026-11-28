@@ -624,7 +624,8 @@ scene("chat_ashton", {
         ] },
         { say: "ashton", text: "\"And the prize has arrived, I take it.\" A glance at your pocket: the first time he has looked anywhere but your face. \"The printed list.\"" },
         { when: (s)=>!s.flags["rowan_commons_seen"], say: "ashton", text: "\"In Commons, every card. I looked it up, the way one looks up what a rival's horse eats. In my building that would count as a scandal.\"" },
-        { when: (s)=>!!s.flags["rowan_commons_seen"], say: "rowan", text: "\"Go on. Tell me they're all Commons. Everybody else has.\"" },
+        { when: (s)=>Object.keys(s.flags).filter((k)=>k.indexOf("deck_remark_")===0 && s.flags[k]).length >= 3, say: "rowan", text: "\"Go on. Tell me they're all Commons. Everybody else has.\"" },
+        { when: (s)=>Object.keys(s.flags).filter((k)=>k.indexOf("deck_remark_")===0 && s.flags[k]).length >= 1 && Object.keys(s.flags).filter((k)=>k.indexOf("deck_remark_")===0 && s.flags[k]).length < 3, say: "rowan", text: "\"Go on. Tell me they're all Commons. You won't be the first.\"" },
         { when: (s)=>!!s.flags["rowan_commons_seen"], say: "ashton", text: "\"I was going to be *delicate* about it.\" Wounded. \"In my building, you understand, that would count as a scandal.\"" },
         { choice: [
           { text: "\"They play exactly the same.\"", steps: [
@@ -638,6 +639,7 @@ scene("chat_ashton", {
           ] }
         ] },
         { flag: "rowan_commons_seen" },
+        { flag: "deck_remark_ashton" },
         { flag: "chat_ashton_2" },
         NOTE("ashton", "Watches every replay of every player in the year, and is far sharper about cards than he lets on."),
         { time: 3 }

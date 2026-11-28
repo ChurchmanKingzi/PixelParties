@@ -1151,7 +1151,8 @@ scene("post_freddie", {
     { text: "She rolls onto her front, drags one of your Gathering Storms across the planks by its corner, and holds it up against the sky to look at it properly." },
     { when: (s)=>s.duels["ferry_freddie"] === "won", say: "freddie", text: "\"It's *plain*.\" Delighted, and a little scandalized. \"No waves. Not even a little fish. It's a *Common*. You beat me with a Common!\"" },
     { when: (s)=>s.duels["ferry_freddie"] !== "won", say: "freddie", text: "\"It's *plain*.\" Delighted, and a little scandalized. \"No waves. Not even a little fish. It's a *Common*. You nearly beat me with a Common!\"" },
-    { when: (s)=>!!s.flags["rowan_commons_seen"], say: "rowan", text: "\"They're all Commons. Half the ship's told me so already.\"" },
+    { when: (s)=>Object.keys(s.flags).filter((k)=>k.indexOf("deck_remark_")===0 && s.flags[k]).length >= 3, say: "rowan", text: "\"They're all Commons. Half the ship's told me so already.\"" },
+    { when: (s)=>Object.keys(s.flags).filter((k)=>k.indexOf("deck_remark_")===0 && s.flags[k]).length >= 1 && Object.keys(s.flags).filter((k)=>k.indexOf("deck_remark_")===0 && s.flags[k]).length < 3, say: "rowan", text: "\"They're all Commons. You're not the first to notice.\"" },
     { when: (s)=>!!s.flags["rowan_commons_seen"], say: "freddie", text: "\"Well, I'm telling you *louder*.\"" },
     { when: (s)=>!s.flags["rowan_commons_seen"], say: "rowan", text: "\"They're all Commons. It was a prize: they printed the list I won with, card for card.\"" },
     { say: "freddie", text: "\"Mine are the other way round. Gorgeous, and they don't do anything.\" She says it with enormous affection, and hands the Storm back." },
@@ -1181,6 +1182,7 @@ scene("post_freddie", {
       ] }
     ] },
     { flag: "rowan_commons_seen" },
+    { flag: "deck_remark_freddie" },
     AFF("freddie", 1, "Talked it through")
   ]
 });

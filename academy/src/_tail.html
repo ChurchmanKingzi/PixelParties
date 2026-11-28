@@ -68,7 +68,7 @@ const castName = (id) => { const c = W.cast[id]; return c ? c.name : id; };
 // Was Rowan über den Namen weiß: 'Olivia "Livvie" Thana' erscheint als 'Livvie Thana', bis der volle Name gefallen ist (@fullname).
 // Namensschild über der Textbox: Staff (Lehrkräfte, Crew, Personal) heißt mit Titel und Nachnamen, wie in W.cast
 // („Captain Stroud“, „Ms. Kirishima“, „Prof. Ashdown“, „Mama Odalys“); Studierende mit Vornamen.
-const STAFF_TITLE = /^(Captain|Prof\.|Professor|Dr\.|Ms\.|Mr\.|Mrs\.|Miss|Nurse|Coach|Chancellor|Mama|Deckhand|Officer|Mate)\b/;
+const STAFF_TITLE = /^(Captain|Prof\.|Professor|Dr\.|Ms\.|Mr\.|Mrs\.|Miss|Nurse|Coach|Chancellor|Mama|Madame|Deckhand|Officer|Mate)(?=\s)/;   // kein \b: nach „Ms.“ folgt keine Wortgrenze
 function tagName(id){ const c = W.cast && W.cast[id]; return (c && STAFF_TITLE.test(c.name || '')) ? c.name : shownName(id); }
 function shownName(id){ if (S.names && S.names[id]) return S.names[id]; const p = DATA.people[id]; return (p && p.first) || castName(id); }
 const knowsRel = (a, b) => !!(S.flags['rel_' + a + '_' + b] || S.flags['rel_' + b + '_' + a]);
@@ -153,7 +153,9 @@ const sceneLines = [];
 function countSays(steps){ const m = new Map(), seen = new Set(); const walk = (o) => { if (!o || typeof o !== 'object' || seen.has(o)) return; seen.add(o); if (typeof o.say === 'string') m.set(o.say, (m.get(o.say) || 0) + 1); for (const k of Object.keys(o)) { const v = o[k]; if (v && typeof v === 'object') walk(v); } }; walk(steps); return m; }
 function linesLeft(id){ let n = 0; for (const m of sceneLines) n += m.get(id) || 0; return n; }
 function spoke(id){ for (let i = sceneLines.length - 1; i >= 0; i--) { const m = sceneLines[i]; if ((m.get(id) || 0) > 0) { m.set(id, m.get(id) - 1); return; } } }
-function expireActors(cur){ const n = actors.length; actors = actors.filter(a => a === cur || ((hist.length - (lastSpoke[a] || 0)) <= 8 && !(sceneLines.length && linesLeft(a) === 0))); return actors.length !== n; }
+// Wer per enter-Schritt auftritt, ohne in der Szene zu sprechen (beschriebene Lehrkräfte), bleibt einige Textboxen lang stehen.
+const stayUntil = {};
+function expireActors(cur){ const n = actors.length; actors = actors.filter(a => a === cur || (stayUntil[a] || -1) >= hist.length || ((hist.length - (lastSpoke[a] || 0)) <= 8 && !(sceneLines.length && linesLeft(a) === 0))); return actors.length !== n; }
 function renderConv(){
   const box = $('cactors'); box.innerHTML = '';
   const xs = layout(actors.length), h = actorHeight(actors.length);
@@ -343,7 +345,7 @@ const io = {
   state: () => S, mutate, sleep, say, choose, addTime, popup,
   setBg(n){ sceneBg(n); },
   clearActors(){ actors = []; renderConv(); },
-  enter(id){ const sp = (W.cast[id] && W.cast[id].sprite) || id; addActor(sp); markSeen(sp); },
+  enter(id){ const sp = (W.cast[id] && W.cast[id].sprite) || id; stayUntil[sp] = hist.length + 3; addActor(sp); markSeen(sp); },
   exit(id){ actors = actors.filter(a => a !== id); renderConv(); },
   move(){}, face(){}, dim(){}, music(n){ if (MUSIC[n]) { musicOverride = true; setMusic(n); } },
   fx: async (name, ms) => { const f = $('fade'); if (name === 'fadeout') { f.classList.add('on'); await sleep(Math.min(ms || 400, 900)); } else if (name === 'fadein') { f.classList.remove('on'); await sleep(Math.min(ms || 400, 900)); } else if (name === 'flash' || name === 'shake') { await sleep(150); } }, revealCards: async () => {},

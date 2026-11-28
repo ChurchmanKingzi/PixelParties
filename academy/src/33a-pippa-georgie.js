@@ -334,10 +334,12 @@ scene("georgie_game", {
         { say: "georgie", text: "\"Shuffle, please. Thoroughly. Then we begin.\"" },
         { text: "You shuffle and lay out your three Heroes. The new cards stick and clump, and one tries to leave altogether. Georgie watches the deck and not your hands, which is somehow kinder." },
         { say: "georgie", text: "\"Nicolas, Tarleinn, Semi. Gold, Potions, Spells.\" Clipped, certain, reading the deck behind the Heroes. \"It's a very sharp list. There's nothing in it that's only there to be pretty.\"" },
-        { when: (s)=>!!s.flags["rowan_commons_seen"], say: "rowan", text: "\"Including the frames, I keep hearing.\"" },
+        { when: (s)=>Object.keys(s.flags).filter((k)=>k.indexOf("deck_remark_")===0 && s.flags[k]).length >= 2, say: "rowan", text: "\"Including the frames, I keep hearing.\"" },
+        { when: (s)=>Object.keys(s.flags).filter((k)=>k.indexOf("deck_remark_")===0 && s.flags[k]).length === 1, say: "rowan", text: "\"Including the frames, so I've heard.\"" },
         { when: (s)=>!!s.flags["rowan_commons_seen"], say: "georgie", text: "\"…Oh. They're Commons.\" She had not noticed, and looks faintly surprised that anybody would. \"Frames don't count.\"" },
         { when: (s)=>!s.flags["rowan_commons_seen"], say: "georgie", text: "\"They're all Commons, too.\" Not a judgment. A fact, set down on the table like a card. \"Frames don't count.\"" },
         { flag: "rowan_commons_seen" },
+        { flag: "deck_remark_georgie" },
         { duel: "ferry_georgie", opponent: "georgie", opponentName: "Georgie Santa", mustWin: false,
           onWin: [
             { text: "Georgie stares at the board for a long time, completely still." },

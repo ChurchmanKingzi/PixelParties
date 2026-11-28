@@ -244,6 +244,7 @@ scene("placement_duel", {
     {
       text: "The benches fill. Forty strangers. They are, in their way, the first people who have ever looked at your hands."
     },
+    { enter: "hana" },
     { text: "A young woman in a pencil skirt, with a sleek black bob, red-framed glasses and a slim black brace on her right wrist stands at the judge's chair." },
     { text: "A small, neat girl with black braids stands behind a table at the side with a stamp the size of her fist and the expression of someone who has never once misfiled anything." },
     {
@@ -266,11 +267,12 @@ scene("placement_duel", {
     {
       text: "A tall man in a black turtleneck has appeared in the doorway, hands in his pockets. Silver temples, a sharp goatee, a world-finalist's ring on his right hand that he is turning slowly with his thumb. He does not enter. He does not speak. He is, you understand, watching you."
     },
+    { enter: "rox" },
     {
       text: "Beside the door, a compact woman with cropped dark hair and a whistle round her neck is looking at your hands. She has a stopwatch in her fist. She does not click it."
     },
     {
-      think: "Professor Santángel, from the prospectus. And Coach Rox, from the same page. They're watching. Of course they're watching."
+      think: "Professor Santángel, from the prospectus. And Coach Delgado — 'Coach Rox', the same page called her. They're watching. Of course they're watching."
     },
     { text: "Your hands begin to shake." },
     {
@@ -340,10 +342,13 @@ scene("placement_duel", {
       return t + (d.allCommon ? " \"Common throughout, still. The edges are, for the most part, unmarked.\"" : " \"Common, with exceptions. I will not ask where the exceptions came from. I will note that they came from somewhere.\"");
     } },
     { say: "hana", text: "\"Unsleeved, they will not stay unmarked, and a marked card is a matter for this office. Sleeves by Friday, Mr Vance. That is not a penalty. It is a forecast.\"" },
-    { when: (s)=>!!s.flags["rowan_commons_seen"], think: "Everybody has had something to say about these cards today. She's the first one who can write it down." },
-    { when: (s)=>!s.flags["rowan_commons_seen"], think: "Prize print. It sounds more official when she says it. It also sounds a lot like 'cheap'." },
+    { when: (s)=>Object.keys(s.flags).filter((k)=>k.indexOf("deck_remark_")===0 && s.flags[k]).length === 1, think: "She's the second person today to remark on what these are printed on. The first one who can write it down." },
+    { when: (s)=>Object.keys(s.flags).filter((k)=>k.indexOf("deck_remark_")===0 && s.flags[k]).length === 2, think: "That makes three people today with a remark about these cards. She's the first one who can write it down." },
+    { when: (s)=>Object.keys(s.flags).filter((k)=>k.indexOf("deck_remark_")===0 && s.flags[k]).length >= 3, think: "Everybody has had something to say about these cards today. She's the first one who can write it down." },
+    { when: (s)=>Object.keys(s.flags).filter((k)=>k.indexOf("deck_remark_")===0 && s.flags[k]).length === 0, think: "Prize print. It sounds more official when she says it. It also sounds a lot like 'cheap'." },
     { when: (s)=>!!s.flags["met_rana"], say: "rana", text: "\"…The prize list.\" Under her breath, to her own deck. \"Lovely.\"" },
     { flag: "rowan_commons_seen" },
+    { flag: "deck_remark_hana" },
     { flag: "hana_checked_print" },
     { say: "hana", text: "\"Begin.\"" },
     {
@@ -419,7 +424,7 @@ scene("placement_duel", {
     },
     { flag: "met_hana" },
     {
-      run: (s,io)=>{ s.names = s.names || {}; if (!s.names["rox"]) s.names["rox"] = "Coach Rox"; if (io && io.popup && !s.flags["met_rox"]) io.popup({ type: 'met', id: "rox", name: "Coach Rox" }); }
+      run: (s,io)=>{ s.names = s.names || {}; if (!s.names["rox"]) s.names["rox"] = "Coach Delgado"; if (io && io.popup && !s.flags["met_rox"]) io.popup({ type: 'met', id: "rox", name: "Coach Delgado" }); }
     },
     { flag: "met_rox" },
     {

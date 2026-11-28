@@ -130,6 +130,7 @@ scene("ferry_magnus", {
         { when: (s)=>!!s.flags["rowan_commons_seen"], say: "magnus", text: "\"I am the first who knew before he looked. Note the distinction.\"" },
         { say: "magnus", text: "\"I approve, if it matters. Foil glares under lights, and a Common has nothing on it but the numbers.\" A glance down at his own white sneakers, which have a great deal on them. \"Cards are not shoes.\"" },
         { flag: "rowan_commons_seen" },
+        { flag: "deck_remark_magnus" },
         { flag: "magnus_saw_print" },
         { duel: "ferry_magnus", opponent: "magnus", opponentName: "Magnus Prospero", mustWin: false,
           onWin: [
@@ -940,7 +941,8 @@ scene("chat_livvie", {
               { text: "Open the box and tilt it towards her.", steps: [
                 { text: "She does not touch. She reads the edges and the face card the way she reads a column, and the pencil stops." },
                 { say: "livvie", text: "\"…They're commons.\" Then, fast: \"Sorry. That's not a price, that's just what they are. All of them, aren't they? Every one. And new. The edges haven't even gone soft.\"" },
-                { when: (s)=>!!s.flags["rowan_commons_seen"], say: "rowan", text: "\"So I keep being told.\"" },
+                { when: (s)=>Object.keys(s.flags).filter((k)=>k.indexOf("deck_remark_")===0 && s.flags[k]).length >= 2, say: "rowan", text: "\"So I keep being told.\"" },
+                { when: (s)=>Object.keys(s.flags).filter((k)=>k.indexOf("deck_remark_")===0 && s.flags[k]).length === 1, say: "rowan", text: "\"So I've been told.\"" },
                 { when: (s)=>!!s.flags["rowan_commons_seen"], say: "livvie", text: "\"Then I'll skip that bit and charge you less for the rest.\"" },
                 { when: (s)=>!!(s.flags["told_wildcard"] || s.flags["ship_knows_wildcard"]), say: "rowan", text: "\"It's the Qualifier prize. They print the list you won with, card for card, all in Commons.\"" },
                 { when: (s)=>!(s.flags["told_wildcard"] || s.flags["ship_knows_wildcard"]), say: "rowan", text: "\"It was a prize. They printed the list I won with, card for card, all in Commons.\"" },
@@ -950,6 +952,7 @@ scene("chat_livvie", {
                 AFF("livvie", 2, "Showed her inside"),
                 NOTE("livvie", "Saw your prize print of commons and called it the best kind of deck: one that won with nothing that cost anything."),
                 { flag: "rowan_commons_seen" },
+                { flag: "deck_remark_livvie" },
                 { flag: "livvie_saw_print" }
               ] },
               { text: "\"Whatever it's worth, it's not for sale.\"", steps: [
