@@ -423,7 +423,7 @@ function ZaehlZahl({ wert }) {
 }
 window.ZaehlZahl = ZaehlZahl;
 
-function BoardCard({ cardName, faceDown, flipped, label, hp, maxHp, atk, hpPosition, style, noTooltip, skins, tooltipCardOverride, tooltipDarunter, tooltipDarunterTitel, inheritedEffects, copiedHeroes, revealTooltipWhenFaceDown, abilities, orbs, effectiveLevel, stampBonus, showLevelBadge, handLevel, handCost, handNotes, abilityLevel, rarity: rarityProp, children }) {
+function BoardCard({ cardName, faceDown, flipped, label, hp, maxHp, atk, hpPosition, style, noTooltip, skins, tooltipCardOverride, tooltipDarunter, tooltipDarunterTitel, inheritedEffects, copiedHeroes, revealTooltipWhenFaceDown, abilities, orbs, effectiveLevel, stampBonus, showLevelBadge, handLevel, handCost, handNotes, abilityLevel, liveCounters, rarity: rarityProp, children }) {
   const card = faceDown ? null : CARDS_BY_NAME[cardName];
   // Rarity der Karteninstanz (Prop vor card.rarity; Test-Schalter ?rarity=… vor beidem). Auf dem Brett und in der Hand nur als Standbild (CardFoil, FoilBrettContext).
   const rar = faceDown ? 'common' : ppRarityOf(card, rarityProp);
@@ -474,12 +474,14 @@ function BoardCard({ cardName, faceDown, flipped, label, hp, maxHp, atk, hpPosit
     if (!tooltipBase) return null;
     const hasLiveAbilities = Array.isArray(abilities) && abilities.length > 0;
     const hasLiveOrbs = Array.isArray(orbs) && orbs.length > 0;
-    if (hp == null && maxHp == null && atk == null && effectiveLevel == null && (!inheritedEffects || inheritedEffects.length === 0) && (!copiedHeroes || copiedHeroes.length === 0) && !hasLiveAbilities && !hasLiveOrbs && !(handNotes && handNotes.length) && abilityLevel == null) return tooltipBase;
+    if (hp == null && maxHp == null && atk == null && effectiveLevel == null && (!inheritedEffects || inheritedEffects.length === 0) && (!copiedHeroes || copiedHeroes.length === 0) && !hasLiveAbilities && !hasLiveOrbs && !(handNotes && handNotes.length) && abilityLevel == null && !(liveCounters && liveCounters.length)) return tooltipBase;
     return {
       ...tooltipBase,
       _liveHp:    hp    != null ? hp    : tooltipBase._liveHp,
       _liveMaxHp: maxHp != null ? maxHp : tooltipBase._liveMaxHp,
       _liveAtk:   atk   != null ? atk   : tooltipBase._liveAtk,
+      // Zähler der Karte auf dem Brett (Bunny Bombs: Bomb Counters …): `[{ key, label, value }]` aus `ppZaehlerListe(counters)` — stehen im Tooltip neben HP und Stufe.
+      _liveCounters: (liveCounters && liveCounters.length) ? liveCounters : tooltipBase._liveCounters,
       // Lethe pile-stamp aware level — feeds CardTooltipContent's
       // stats line so the hover preview shows the effective Lv (with
       // a "(+N)" suffix when the bonus is non-zero).
@@ -3245,12 +3247,12 @@ const HeroIdleAnims = (() => {
     try { ebeneAbgleichen(); } catch {}
     for (const s of schritte) { try { s(now, true); } catch {} }
   }
-  // Höchstens ~60 Sofort-Abgleiche je Sekunde: die Messschleife des Bretts lässt `--center-offset`/`--board-scale` dauernd um Bruchteile eines Pixels
-  // pendeln (gemessen: ~20 echte Änderungen/s im Leerlauf); das darf nicht jedes Mal einen vollen Abgleich auslösen. Ein größerer Sprung nach einer Ruhepause
-  // (neue Ability-Zone, Hover, Fenstergröße) wird dagegen sofort nachgezogen, alles Übrige beim nächsten 20-ms-Takt wie bisher.
+  // Kein Mindestabstand zwischen zwei Sofort-Abgleichen: die Messschleife des Bretts läuft beim Ein-/Ausklappen von Log & Chat in mehreren Durchgängen im
+  // Abstand von nur ~10 ms (jedesmal anderer Scroll-/Fix-Modus der Hülle); ein Mindestabstand ließ den letzten Durchgang bis zum nächsten 20-ms-Takt unbeantwortet — ein Bild lang
+  // standen alle Figuren um bis zu ~350 px daneben. Das Pendeln um Bruchteile eines Pixels im Leerlauf meldet der Beobachter dafür nur noch leise (`nurKleinesPendeln`).
   function markiere() {
     pruefSchmutz = true;
-    if (!sofortGeplant && schritte.size && performance.now() - pruefZuletzt >= 16) { sofortGeplant = true; if (typeof queueMicrotask === 'function') queueMicrotask(sofortAbgleichen); else Promise.resolve().then(sofortAbgleichen); }
+    if (!sofortGeplant && schritte.size) { sofortGeplant = true; if (typeof queueMicrotask === 'function') queueMicrotask(sofortAbgleichen); else Promise.resolve().then(sofortAbgleichen); }
   }
   function naechsterTakt() { if (!takt && schritte.size) takt = setTimeout(tick, TAKT_MS); }
   function tick() {
@@ -59717,14 +59719,14 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                             ].filter(Boolean).join(' ')} />;
                         })();
                         return <>
-                          <BoardCard cardName={cards[0]} rarity={rarCards[0] || undefined} hp={curHp} maxHp={mHp} hpPosition="creature" skins={gameSkins} style={_fremdRing ? { ...(creatureStyle || {}), ..._fremdRing } : creatureStyle} tooltipCardOverride={tooltipOverride} inheritedEffects={cc?._inheritedEffects}
+                          <BoardCard cardName={cards[0]} rarity={rarCards[0] || undefined} hp={curHp} maxHp={mHp} hpPosition="creature" skins={gameSkins} style={_fremdRing ? { ...(creatureStyle || {}), ..._fremdRing } : creatureStyle} tooltipCardOverride={tooltipOverride} inheritedEffects={cc?._inheritedEffects} liveCounters={window.ppZaehlerListe ? window.ppZaehlerListe(cc) : undefined}
                             effectiveLevel={_effLvl} stampBonus={_letheBonus} />
                           {_figur}
                         </>;
                       })()
                     ) : (
                       <div className="board-stack">
-                        {(() => { const curHp = cc?.currentHp ?? cc?.maxHp ?? cc?._cardDataOverride?.hp ?? CARDS_BY_NAME[cards[cards.length-1]]?.hp; const mHp = cc?.maxHp ?? cc?._cardDataOverride?.hp ?? CARDS_BY_NAME[cards[cards.length-1]]?.hp; return <BoardCard cardName={cards[cards.length-1]} rarity={rarCards[cards.length-1] || undefined} hp={curHp} maxHp={mHp} hpPosition="creature" label={cards.length+''} skins={gameSkins} />; })()}
+                        {(() => { const curHp = cc?.currentHp ?? cc?.maxHp ?? cc?._cardDataOverride?.hp ?? CARDS_BY_NAME[cards[cards.length-1]]?.hp; const mHp = cc?.maxHp ?? cc?._cardDataOverride?.hp ?? CARDS_BY_NAME[cards[cards.length-1]]?.hp; return <BoardCard cardName={cards[cards.length-1]} rarity={rarCards[cards.length-1] || undefined} hp={curHp} maxHp={mHp} hpPosition="creature" label={cards.length+''} skins={gameSkins} liveCounters={window.ppZaehlerListe ? window.ppZaehlerListe(cc) : undefined} />; })()}
                       </div>
                     )}
                     {/* ── Geteilte Zone: Stueckzahl + Nachschlagen ──

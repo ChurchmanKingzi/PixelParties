@@ -9869,16 +9869,32 @@ function TTStat({ kind, label, color, children }) {
 }
 
 /** Wertekacheln; `hpMax` (Live-Wert) erscheint klein hinter der aktuellen HP. Ohne Werte: nichts. */
-function TTStats({ hp, hpMax, atk, cost }) {
-  if (hp == null && atk == null && cost == null) return null;
+function TTStats({ hp, hpMax, atk, cost, counters }) {
+  const zaehler = Array.isArray(counters) ? counters : [];
+  if (hp == null && atk == null && cost == null && !zaehler.length) return null;
   return (
-    <div style={{ display: 'flex', gap: 10 }}>
+    <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
       {hp != null && <TTStat kind="hp" label="HP" color={TT_HP_COLOR}>{hp}{hpMax != null && <span style={{ fontSize: 12, opacity: .75 }}> / {hpMax}</span>}</TTStat>}
       {atk != null && <TTStat kind="atk" label="ATK" color={TT_ATK_COLOR}>{atk}</TTStat>}
       {cost != null && <TTStat kind="cost" label="Cost" color={TT_COST_COLOR}>{cost}</TTStat>}
+      {zaehler.map(z => <TTStat key={z.key} kind="zaehler" label={z.label} color={TT_COST_COLOR}>×{z.value}</TTStat>)}
     </div>
   );
 }
+
+/** Zähler einer Kreatur auf dem Brett (`creatureCounters[...]`) für den Karten-Tooltip: `[{ key, label, value }]`, nur Werte > 0 (Reihenfolge wie die Abzeichen auf der Karte). */
+const PP_ZAEHLER_ANZEIGE = [
+  ['bunnyBombCounter', 'Bomb Counters'], ['bombCounters', 'Bomb Counters'], ['skullCounter', 'Skull Counters'], ['pythiaCounters', 'Pythia Counters'],
+  ['headCounter', 'Head Counters'], ['demonCounter', 'Demon Counters'], ['changeCounter', 'Change Counters'], ['balance', 'Balance Counters'],
+  ['applause', 'Applause Counters'], ['luck', 'Luck Counters'], ['preserve', 'Preserve Counters'],
+];
+function ppZaehlerListe(cc) {
+  if (!cc || typeof cc !== 'object') return [];
+  const l = [];
+  for (const [key, label] of PP_ZAEHLER_ANZEIGE) { const v = cc[key]; if (typeof v === 'number' && v > 0) l.push({ key, label, value: v }); }
+  return l;
+}
+window.ppZaehlerListe = ppZaehlerListe;
 
 /** Hinweisfeld im Pixel-Rahmen (Ascension Bonus, Orbs, geerbte Effekte, Handhinweise); `title` optional. */
 function TTCallout({ color, title, children }) {
@@ -10224,7 +10240,8 @@ function CardTooltipContent({ card, children, imageUrl }) {
             hp={card._liveHp != null ? card._liveHp : card.hp}
             hpMax={card._liveMaxHp != null ? card._liveMaxHp : null}
             atk={card._liveAtk != null ? card._liveAtk : card.atk}
-            cost={cardCostText(card)} />
+            cost={cardCostText(card)}
+            counters={card._liveCounters} />
           {/* Heroes zeigen KEINE Abilities im Tooltip (Als Vorgabe 12.10.): sie liegen sichtbar in den Ability-Zonen, und bei
               Ascended Heroes beschreiben die startingAbility-Felder den Ascension Bonus — der steht hier als ganzer Satz. */}
           {bonus && <TTCallout color={TT_ASCENDED_COLOR}>{bonus}</TTCallout>}

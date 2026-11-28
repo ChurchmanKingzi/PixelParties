@@ -1,4 +1,4 @@
-/* PP-HART-GEBACKEN f2499a671d00c821 — ERZEUGT von scripts/hart/build-css.js aus style.css (pixel-hart.js vorab angewandt) — nicht von Hand ändern. */
+/* PP-HART-GEBACKEN 297e8fcc4042b39b — ERZEUGT von scripts/hart/build-css.js aus style.css (pixel-hart.js vorab angewandt) — nicht von Hand ändern. */
 .pp-hart-gebacken { --pp-hart: 1; }
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&display=swap');
 
@@ -3471,7 +3471,10 @@ body:has(.pz-layout) .pp-bg-particles { display: none; }
      über dem Brett liegen) und deckte mit ihrem Hintergrund alles zu, was vom Brett nach oben ragt. Jetzt trägt nur noch der Kartenfächer die 400; die Zeile selbst ist keine
      eigene Ebene mehr — ihr Hintergrund liegt unter den Figuren (Hülle, z-index 51), die Handkarten des Gegners weiter darüber. */
   .game-hand-opp { z-index: auto; }
-  .game-hand-opp .game-hand-cards { position: relative; z-index: 400; }
+  /* ★ 28.11. (Als Vorgabe: „Creature Sprites sollen ÜBER den Handkarten des Gegners angezeigt werden"): Die Creatures der gegnerischen hinteren Reihe ragen in die Kopfzeile. Der Kartenfächer liegt jetzt auf 50 —
+     immer noch über Brett und Zonen (der Clip ist ein eigener Kontext auf 0; so liegt auch eine aufgeklappte Handkarte weiter über den Support Zones), aber UNTER der Figuren-Hülle (51); die
+     Hinweisfahnen (9999), die eigene Hand (10000) und die Kartenflüge (10150) liegen darüber wie bisher. Die Phasenspalte (50) sitzt bei einem Gleichstand später im DOM, liegt also darüber. */
+  .game-hand-opp .game-hand-cards { position: relative; z-index: 50; }
 }
 /* Ebene für Animationen UNTER den Heldenfiguren (`unterFiguren: true`, z. B. die Aura von You are the Chosen One!!!): derselbe z-index wie die Sprite-Hülle, im DOM aber davor — die Figuren
    malen darüber, Brett und Karten liegen darunter. Die Animationen selbst sitzen in einer `.fx-welt-lock`-Hülle (fixed, Scrollstand zurückgenommen). */
