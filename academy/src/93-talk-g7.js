@@ -1131,9 +1131,12 @@ scene("talk_santangel_day2", {
     { label: "office" },
     { text: "Prof. Santángel's office: a chessboard with no pieces, a single espresso cup, and a whiteboard on which someone has written TEMPO and then, much smaller, nothing else." },
     LEARN("santangel_like_6"),
-    { say: "santangel", text: "\"Tempo and Resource is Thursday. Begin a ledger today: every game, every turn, what you spent and what you got. You will hate it. Then you will be better.\"" },
+    { when: (s) => !KNOWS(s, "santangel_x_ledger"), say: "santangel", text: "\"Tempo and Resource is Thursday. Begin a ledger today: every game, every turn, what you spent and what you got. You will hate it. Then you will be better.\"" },
+    { when: (s) => KNOWS(s, "santangel_x_ledger"), say: "santangel", text: "\"Tempo and Resource is Thursday. You have begun the ledger I mentioned, I assume. Every game, every turn, what you spent and what you got. You will hate it. Then you will be better.\"" },
     { choice: [
-      { text: "\"Why a ledger?\"", steps: [ME("\"Why a ledger?\""),
+      { text: "\"I've started it.\"", when: (s) => KNOWS(s, "santangel_x_ledger"), steps: [ME("\"I've started it.\""),
+        { say: "santangel", text: "\"Then you already hate it.\" Something that is not quite approval. \"Bring it on Thursday. In pencil.\"" }] },
+      { text: "\"Why a ledger?\"", when: (s) => !KNOWS(s, "santangel_x_ledger"), steps: [ME("\"Why a ledger?\""),
         { say: "santangel", text: "\"Because memory flatters. Paper does not.\"" },
         NOTE("santangel", "Wants every Competitive Play student to keep a ledger of every turn: 'Memory flatters. Paper does not.'"), LEARN("santangel_x_ledger")] },
       { text: "Leave." }] },
@@ -1604,7 +1607,8 @@ scene("talk_silas_week2", {
     { say: "silas", text: "\"Clear night. You'll see the beam from your porch, if you look for it.\"" },
     { choice: [
       { text: "\"Could I climb up, sometime?\"", steps: [ME("\"Could I climb up, sometime?\""),
-        { say: "silas", text: "\"Sometime.\" A long pause, not unfriendly. \"Ask me again.\"" },
+        { when: (s) => !KNOWS(s, "silas_like_3"), say: "silas", text: "\"Sometime.\" A long pause, not unfriendly. \"Ask me again.\"" },
+        { when: (s) => KNOWS(s, "silas_like_3"), say: "silas", text: "\"You asked the first week. I remember.\" A long pause, not unfriendly. \"Sometime. Keep asking.\"" },
         LEARN("silas_like_3"),
         { flag: "talk_silas_climb" }] },
       { text: "Watch the beam go round once, then leave." }] },
@@ -1644,7 +1648,7 @@ scene("talk_selene_day2", {
       { text: "\"Do you hear a lot, in here?\"", steps: [ME("\"Do you hear a lot, in here?\""),
         { say: "selene", text: "\"I don't gossip.\" A low laugh. \"I listen. People put their secrets down in warm water and forget them. I just don't pick them up.\"" },
         NOTE("selene", "Keeps the campus spa. 'I don't gossip. I listen.'"), LEARN("selene_3")] },
-      { text: "\"Maybe I'll come back for a soak.\"", steps: [{ say: "selene", text: "\"Mm. 'Maybe' is a very nice word. It leaves the door open.\"" }, LEARN("selene_habit")] }] },
+      { text: "\"Maybe I'll come back for a soak.\"", steps: [{ say: "selene", text: "\"Mm. Come when your shoulders ask you to. They'll know before you do.\"" }, LEARN("selene_habit")] }] },
     TIPSTEP("selene", "c", TPL.selene),
     ...ENDR("selene", "talk_selene_day2", ["\"Still here? Then sit. Being still is allowed.\""])
   ]
@@ -1743,9 +1747,12 @@ scene("talk_dex_day2", {
     NOTE("dex", "Owns the Sleeve & Binder in Port Mulligan. 'Condition's everything. Cards, people.'"),
     LEARN("dex_1", "dex_like_2"),
     { choice: [
-      { text: "\"What should a first-year buy first?\"", when: NF("talk_dex_advice"), steps: [ME("\"What should a first-year buy first?\""),
+      { text: "\"What should a first-year buy first?\"", when: (s) => !s.flags.talk_dex_advice && !KNOWS(s, "dex_like_4"), steps: [ME("\"What should a first-year buy first?\""),
         { say: "dex", text: "\"Sleeves. A mat. Nothing else for a week.\" He pushes his glasses up. \"Kids come in wanting the card that wins. You asked the right question. I noticed.\"" },
         LEARN("dex_like_4"),
+        AFF("dex", 1, "Asked what to buy, not what wins"), { flag: "talk_dex_advice" }] },
+      { text: "\"Sleeves and a mat, you said. Which sleeves?\"", when: (s) => !s.flags.talk_dex_advice && KNOWS(s, "dex_like_4"), steps: [ME("\"Sleeves and a mat, you said. Which sleeves?\""),
+        { say: "dex", text: "\"Matte. Plain. The cheap ones, until you know the deck.\" He pushes his glasses up. \"Kids come in wanting the card that wins. You came back for the boring part. I noticed.\"" },
         AFF("dex", 1, "Asked what to buy, not what wins"), { flag: "talk_dex_advice" }] },
       { text: "Browse the bulk boxes for a while.", steps: [
         { text: "Twenty minutes, two hundred cards, three you'd want and one that makes you laugh out loud. Dex doesn't look up, but he's smiling into his beard." }, { time: 20 }] },

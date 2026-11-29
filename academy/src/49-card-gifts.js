@@ -598,7 +598,7 @@ CGL["trixie"] = {
   tiers: { low: ["\"For me? Oh, thank you! It's going in the hive tonight. The deck hive. Not the real one, they'd eat it.\""],
     mid: ["\"Ooh, it's shiny! Shiny ones go off brighter, I'm almost sure of it. Thank you, Rowan!\""],
     high: ["\"Oh, Rowan, it's beautiful!\" She holds it up as if it might fly off. \"I'm going to show everyone. Not touch. Just show.\""],
-    top: ["\"Oh.\" She goes very quiet, the way she does near a hive. \"That's the loveliest thing anybody's ever... thank you. I'll keep it safe. Safer than safe.\""] },
+    top: ["\"Oh.\" She goes very quiet, the way people do near a hive. \"That's the loveliest thing anybody's ever... thank you. I'll keep it safe. Safer than safe.\""] },
   key: { "Bomblebee": "\"A Bomblebee! When one of mine goes down, she buzzes off and hits something else really hard. They look after each other. That's what bees do!\"",
     "Carpet Bomblebee": "\"Carpet Bomblebee! It goes bzzz all across your heroes, every one of them. It's not mean, it's just thorough.\"",
     "Dive Bomblebee": "\"Dive Bomblebee! It tucks one of your cards under your deck. Like a bee putting something away for later.\"" },
