@@ -481,7 +481,7 @@ TALK("cati", "day2", {
         "\"Board mornings are the worst for post. Everybody comes to look, nobody comes to send.\" She stamps something with feeling. \"First outgoing sack goes down tomorrow on the boat. Eight sharp.\"",
         AFF("cati", 1, "You asked about her morning."),
       ] },
-      { text: "\"Who writes to you, then? Your mum?\"", steps: [
+      { text: "\"Who writes to you, then? Your mom?\"", steps: [
         "\"Some of them write.\" Quick, and then nothing at all. She turns to the next pigeonhole and sorts it twice. \"Next question, pet.\"",
         AFF("cati", -1, "You asked about her mother."),
       ] },

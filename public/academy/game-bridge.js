@@ -129,7 +129,7 @@
   }, true);
   const deckForServer = () => {
     const d = S.deck || {};
-    return { name: d.name || 'Rowan', heroes: (d.heroes || []).slice(0, 3), main: Object.assign({}, d.main || {}), potions: Object.assign({}, d.potions || {}) };
+    return { name: d.name || 'Rowan', heroes: (d.heroes || []).slice(0, 3), main: Object.assign({}, d.main || {}), potions: Object.assign({}, d.potions || {}), rar: d.rar && typeof d.rar === 'object' ? JSON.parse(JSON.stringify(d.rar)) : null };
   };
   const shownName = (id, step) => met(id) ? ((S.names && S.names[id]) || step.opponentName || id) : (aliasName(id) || step.opponentName || 'Opponent');
   const avatarOf = (id) => (DATA.px || []).indexOf(id) >= 0 ? '/academy/assets/sprites/' + id + '.png' : '/academy/assets/portraits/' + id + '.png';

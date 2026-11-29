@@ -1280,6 +1280,17 @@
      "how": "told",
      "learner": "rowan",
      "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+    },
+    {
+     "scene": "talk_inya_post_placement",
+     "file": "93-talk-g1.js",
+     "day": 1,
+     "from": "16:00",
+     "to": "18:00",
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"I'll go easy on you, if we ever play.\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
     }
    ]
   },
@@ -1313,7 +1324,19 @@
    "text": "Jokes about rabbits as food",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_inya_evening1",
+     "file": "93-talk-g1.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:00",
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"Nine rabbits at home? That's a lot of stew.\"“ (when SUPPED)",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "inya_dislike_6": {
    "who": "inya",
@@ -3352,6 +3375,24 @@
      "how": "inferred",
      "learner": "rowan",
      "cond": "Runde 3: Rowan gegen Nathan"
+    },
+    {
+     "scene": "talk_baylee_day2",
+     "file": "93-talk-g2.js",
+     "day": 2,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „Call along the row: \"Everybody! Baylee fixed the step!\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    },
+    {
+     "scene": "talk_baylee_beach",
+     "file": "93-talk-g2.js",
+     "day": 7,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „Shout down the beach: \"Nathan! Come and look at Baylee!\"“ (when BEACH_ON)",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
     }
    ]
   },
@@ -3361,7 +3402,17 @@
    "text": "Jokes about his size",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_baylee_club_fair",
+     "file": "93-talk-g2.js",
+     "day": 3,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"A man your size? You'd float like a barn door.\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "baylee_dislike_3": {
    "who": "baylee",
@@ -3396,7 +3447,19 @@
    "text": "Being pushed to talk",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_baylee_post_placement",
+     "file": "93-talk-g2.js",
+     "day": 1,
+     "from": "16:00",
+     "to": "18:00",
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"Come on, say more than three words. What's your story?\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "baylee_dislike_6": {
    "who": "baylee",
@@ -5635,6 +5698,15 @@
      "how": "inferred",
      "learner": "rowan",
      "cond": "when SUPPED"
+    },
+    {
+     "scene": "talk_livvie_beach",
+     "file": "93-talk-g1.js",
+     "day": 7,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „Hold out a credit. \"Here. Get yourself one.\"“ (when (s) => AT_COVE(s) && (s.coins || 0) >= 1)",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
     }
    ]
   },
@@ -5644,7 +5716,19 @@
    "text": "Being told to rest",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_livvie_post_placement",
+     "file": "93-talk-g1.js",
+     "day": 1,
+     "from": "16:00",
+     "to": "18:00",
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"You should rest. It's your first day.\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "livvie_dislike_3": {
    "who": "livvie",
@@ -5680,7 +5764,17 @@
    "text": "Anyone going through her spreadsheet",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_livvie_day2",
+     "file": "93-talk-g1.js",
+     "day": 2,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „Lean over her shoulder to read the pencil columns.“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "livvie_dislike_6": {
    "who": "livvie",
@@ -5688,7 +5782,17 @@
    "text": "Being called fragile",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_livvie_club_fair",
+     "file": "93-talk-g1.js",
+     "day": 3,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"Five clubs? You'll fall over by Friday.\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "livvie_dislike_7": {
    "who": "livvie",
@@ -6345,6 +6449,17 @@
      "learner": "rowan",
      "cond": "Option „hobby, or a calling?“",
      "note": "geschätzt"
+    },
+    {
+     "scene": "talk_marit_post_placement",
+     "file": "93-talk-g3.js",
+     "day": 1,
+     "from": "16:00",
+     "to": "18:00",
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"You're a bit much, you know that?\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
     }
    ]
   },
@@ -6362,7 +6477,19 @@
    "text": "Cynicism about things people love",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_marit_evening1",
+     "file": "93-talk-g3.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:00",
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"It's just the planet turning, Marit.\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "marit_dislike_4": {
    "who": "marit",
@@ -6371,6 +6498,15 @@
    "deep": false,
    "how": "",
    "sources": [
+    {
+     "scene": "talk_marit_day2",
+     "file": "93-talk-g3.js",
+     "day": 2,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „Ignore the performance and look for your own name.“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    },
     {
      "scene": "talk_marit_day2",
      "file": "93-talk-g3.js",
@@ -7113,7 +7249,17 @@
    "text": "Being called stupid",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_nathan_day2",
+     "file": "93-talk-g2.js",
+     "day": 2,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"Nobody's hiding anything, Nathan. Don't be stupid.\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "nathan_dislike_2": {
    "who": "nathan",
@@ -7121,7 +7267,19 @@
    "text": "Whispering, hints, sarcasm he does not get",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_nathan_evening1",
+     "file": "93-talk-g2.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:00",
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"Oh, yes. Tell the spoon. Very normal.\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "nathan_dislike_3": {
    "who": "nathan",
@@ -7711,6 +7869,17 @@
      "cond": "Frage 'Are you all right?'"
     },
     {
+     "scene": "talk_rana_post_placement",
+     "file": "93-talk-g1.js",
+     "day": 1,
+     "from": "16:00",
+     "to": "18:00",
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"Don't take it so hard. It's only the placements.\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    },
+    {
      "scene": "talk_rana_day2",
      "file": "93-talk-g1.js",
      "day": 2,
@@ -7719,6 +7888,15 @@
      "how": "inferred",
      "learner": "rowan",
      "cond": "option \"It'll move. You'll move it.\""
+    },
+    {
+     "scene": "talk_rana_beach",
+     "file": "93-talk-g1.js",
+     "day": 7,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"Don't you ever get lonely, sitting on your own?\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
     }
    ]
   },
@@ -7775,6 +7953,15 @@
      "to": "15:13",
      "how": "inferred",
      "learner": "rowan"
+    },
+    {
+     "scene": "talk_rana_town",
+     "file": "93-talk-g1.js",
+     "day": 6,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"Professor Santángel could help you with the build, you know.\"“ (when (s) => !!s.flags[\"met_santangel\"])",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
     }
    ]
   },
@@ -7784,7 +7971,19 @@
    "text": "Being called 'cute when angry'",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_rana_evening1",
+     "file": "93-talk-g1.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:00",
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"You're kind of cute when you're grumpy, you know.\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "rana_dislike_6": {
    "who": "rana",
@@ -8248,6 +8447,15 @@
      "learner": "rowan",
      "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
      "note": "Trinket-Geschenk"
+    },
+    {
+     "scene": "talk_teobalt_bonfire",
+     "file": "93-talk-g3.js",
+     "day": 5,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"A rota for a bonfire? It's meant to be chaos, Teobalt.\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
     }
    ]
   },
@@ -8257,7 +8465,19 @@
    "text": "Promises not kept",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_teobalt_evening1",
+     "file": "93-talk-g3.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:00",
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"About Thursday. I might not make it. We'll see.\"“ (when F(\"teobalt_thursday\"))",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "teobalt_dislike_3": {
    "who": "teobalt",
@@ -8265,7 +8485,19 @@
    "text": "Being called bossy",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_teobalt_post_placement",
+     "file": "93-talk-g3.js",
+     "day": 1,
+     "from": "16:00",
+     "to": "18:00",
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"A list of everybody's porches? Bit bossy, isn't it?\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "teobalt_dislike_4": {
    "who": "teobalt",
@@ -9034,7 +9266,19 @@
    "text": "Official explanations",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_viktor_post_placement",
+     "file": "93-talk-g2.js",
+     "day": 1,
+     "from": "16:00",
+     "to": "18:00",
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"Probably a landslide. They'd have said if it was anything.\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "viktor_dislike_2": {
    "who": "viktor",
@@ -9042,7 +9286,17 @@
    "text": "Being asked about his grades",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_viktor_classes",
+     "file": "93-talk-g2.js",
+     "day": 3,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"Won't your grades suffer, missing all this?\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "viktor_dislike_3": {
    "who": "viktor",
@@ -9622,7 +9876,19 @@
    "text": "Cheating, angle-shooting, 'it's only casual'",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_noor_evening1",
+     "file": "93-talk-g3.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:00",
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"It's only casual play, Noor. Who cares about the rules?\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "noor_dislike_2": {
    "who": "noor",
@@ -9630,7 +9896,19 @@
    "text": "Being treated as exotic or as a rulebook with legs",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_noor_post_placement",
+     "file": "93-talk-g3.js",
+     "day": 1,
+     "from": "16:00",
+     "to": "18:00",
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"You're basically a walking rulebook, aren't you?\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "noor_dislike_3": {
    "who": "noor",
@@ -9654,7 +9932,17 @@
    "text": "Pressure about physical closeness",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_noor_bonfire",
+     "file": "93-talk-g3.js",
+     "day": 5,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „Sit down right beside her on the jacket, shoulder to shoulder.“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "noor_dislike_6": {
    "who": "noor",
@@ -9662,7 +9950,17 @@
    "text": "Gossip",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_noor_classes",
+     "file": "93-talk-g3.js",
+     "day": 3,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"So what's the gossip on Sunny and the Tower boy?\"“ (when MT(\"sunny\"))",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "noor_dislike_7": {
    "who": "noor",
@@ -9670,7 +9968,17 @@
    "text": "Contempt for judges",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_noor_day2",
+     "file": "93-talk-g3.js",
+     "day": 2,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"Judges just slow the game down, honestly.\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "noor_fear": {
    "who": "noor",
@@ -10453,7 +10761,19 @@
    "text": "Being asked to introduce him to a prettier friend",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_pippa_evening1",
+     "file": "93-talk-g3.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:00",
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"Any of your friends single? You could introduce me.\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "pippa_dislike_2": {
    "who": "pippa",
@@ -10462,6 +10782,15 @@
    "deep": false,
    "how": "",
    "sources": [
+    {
+     "scene": "talk_pippa_day2",
+     "file": "93-talk-g3.js",
+     "day": 2,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „Strike a pose for her camera.“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    },
     {
      "scene": "talk_pippa_club_fair",
      "file": "93-talk-g3.js",
@@ -10488,7 +10817,19 @@
    "text": "Being called 'the photo girl'",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_pippa_post_placement",
+     "file": "93-talk-g3.js",
+     "day": 1,
+     "from": "16:00",
+     "to": "18:00",
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"You're the photo girl, right?\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "pippa_dislike_5": {
    "who": "pippa",
@@ -10496,7 +10837,17 @@
    "text": "Georgie being teased",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_pippa_beach",
+     "file": "93-talk-g3.js",
+     "day": 7,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"Georgie says sorry more than she plays. It's a bit sad.\"“ (when MT(\"georgie\"))",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "pippa_dislike_6": {
    "who": "pippa",
@@ -10504,7 +10855,17 @@
    "text": "Flash used without asking",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_pippa_bonfire",
+     "file": "93-talk-g3.js",
+     "day": 5,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"Use the flash. Then you'll actually see something.\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "pippa_fear": {
    "who": "pippa",
@@ -11297,6 +11658,17 @@
      "learner": "rowan",
      "cond": "Frage „How fast is fast?“",
      "note": "geschätzt"
+    },
+    {
+     "scene": "talk_sunny_post_placement",
+     "file": "93-talk-g3.js",
+     "day": 1,
+     "from": "16:00",
+     "to": "18:00",
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"Lifeguard, though. So you're the fun one with the whistle.\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
     }
    ]
   },
@@ -11307,6 +11679,17 @@
    "deep": false,
    "how": "",
    "sources": [
+    {
+     "scene": "talk_sunny_evening1",
+     "file": "93-talk-g3.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:00",
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"Maybe. Or not. I don't know, what do you think? In? Out?\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    },
     {
      "scene": "talk_sunny_club_fair",
      "file": "93-talk-g3.js",
@@ -11325,7 +11708,17 @@
    "text": "People who mock beginners",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_sunny_club_fair",
+     "file": "93-talk-g3.js",
+     "day": 3,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"I'll come and watch Baylee try to swim. That'll be a laugh.\"“ (when OR(KN(\"baylee_5\"), F(\"baylee_cant_swim\")))",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "sunny_dislike_4": {
    "who": "sunny",
@@ -12240,7 +12633,19 @@
    "text": "Being called a crook",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_tomi_post_placement",
+     "file": "93-talk-g2.js",
+     "day": 1,
+     "from": "16:00",
+     "to": "18:00",
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"A book on first-years? Isn't that a bit crooked?\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "tomi_dislike_2": {
    "who": "tomi",
@@ -12272,7 +12677,19 @@
    "text": "Questions about who takes his cut",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_tomi_evening1",
+     "file": "93-talk-g2.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:00",
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"So who takes your cut, Tomi?\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "tomi_dislike_6": {
    "who": "tomi",
@@ -23416,7 +23833,19 @@
    "text": "Being laughed at rather than with",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_sammy_post_placement",
+     "file": "93-talk-g2.js",
+     "day": 1,
+     "from": "16:00",
+     "to": "18:00",
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „Laugh. \"'The domes remember'? Seriously?\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "sammy_dislike_2": {
    "who": "sammy",
@@ -23424,7 +23853,17 @@
    "text": "Having the notebook read aloud",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_sammy_week2",
+     "file": "93-talk-g2.js",
+     "day": 8,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „Pull the line book out of his coat pocket and read number thirty-two aloud.“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "sammy_dislike_3": {
    "who": "sammy",
@@ -23473,6 +23912,15 @@
      "learner": "rowan,fiona,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
      "cond": "Towards Sammy. > \"Say one thing to the circle in your ordinary voice. Not the low one.\"",
      "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+    },
+    {
+     "scene": "talk_sammy_beach",
+     "file": "93-talk-g2.js",
+     "day": 7,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"You're sweating through it, Sammy. Just admit it's hot.\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
     }
    ]
   },
@@ -23501,6 +23949,17 @@
      "learner": "rowan",
      "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
      "note": "Trinket-Geschenk"
+    },
+    {
+     "scene": "talk_sammy_evening1",
+     "file": "93-talk-g2.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:00",
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"You're quite cute when you brood, you know.\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
     }
    ]
   },
@@ -24487,6 +24946,17 @@
    "how": "",
    "sources": [
     {
+     "scene": "talk_leona_post_placement",
+     "file": "93-talk-g1.js",
+     "day": 1,
+     "from": "16:00",
+     "to": "18:00",
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"How did you get in, anyway? Nobody seems to know.\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    },
+    {
      "scene": "tod_turn",
      "file": "42-truth-or-dare.js",
      "day": 5,
@@ -24545,7 +25015,17 @@
    "text": "Being steered toward Professor Helical 'since you must be related'",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_leona_classes",
+     "file": "93-talk-g1.js",
+     "day": 3,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"You should ask Professor Helical for tips. You're related, aren't you?\"“ (when (s) => KNOWS(s, \"leona_4\"))",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "leona_dislike_8": {
    "who": "leona",
@@ -25243,7 +25723,19 @@
    "text": "Being touched without being asked",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_victoria_post_placement",
+     "file": "93-talk-g3.js",
+     "day": 1,
+     "from": "16:00",
+     "to": "18:00",
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „Touch her shoulder to say hello.“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "victoria_dislike_2": {
    "who": "victoria",
@@ -25251,7 +25743,17 @@
    "text": "Jokes at her expense, explained or not",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_victoria_bonfire",
+     "file": "93-talk-g3.js",
+     "day": 5,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"Sitting like that, you look like a doll somebody put on a log.\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "victoria_dislike_3": {
    "who": "victoria",
@@ -25310,7 +25812,17 @@
    "text": "Changed plans",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_victoria_town",
+     "file": "93-talk-g3.js",
+     "day": 6,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"Change of plan. Come to the Night Market with me instead.\"“ (when D6)",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "victoria_dislike_5": {
    "who": "victoria",
@@ -25318,7 +25830,19 @@
    "text": "Being spoken about as if absent",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_victoria_evening1",
+     "file": "93-talk-g3.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:00",
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „Ask Pippa: \"Is she always like this?\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "victoria_dislike_6": {
    "who": "victoria",
@@ -25337,6 +25861,15 @@
      "learner": "rowan",
      "cond": "option \"Hey, you, in the lace! What's the story with the parasol? Does it c…\"",
      "note": "Fähre (geschätzt)"
+    },
+    {
+     "scene": "talk_victoria_day2",
+     "file": "93-talk-g3.js",
+     "day": 2,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"Come on, the tours go at eleven. Hurry up.\"“ (when BEF(11))",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
     }
    ]
   },
@@ -25357,6 +25890,15 @@
      "learner": "rowan",
      "cond": "option \"It'll all be organized. Don't worry about it.\"",
      "note": "Fähre (geschätzt)"
+    },
+    {
+     "scene": "talk_victoria_classes",
+     "file": "93-talk-g3.js",
+     "day": 3,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"I'm sure your commentary was the best in the class.\"“ (when D5)",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
     }
    ]
   },
@@ -26416,7 +26958,19 @@
    "text": "Nicknames",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_eberhart_post_placement",
+     "file": "93-talk-g3.js",
+     "day": 1,
+     "from": "16:00",
+     "to": "18:00",
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"Three and oh! Nice one, Ebby.\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "eberhart_dislike_2": {
    "who": "eberhart",
@@ -26425,6 +26979,15 @@
    "deep": false,
    "how": "",
    "sources": [
+    {
+     "scene": "talk_eberhart_club_fair",
+     "file": "93-talk-g3.js",
+     "day": 3,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"Come along to the theater club with me. It'll be fun!\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    },
     {
      "scene": "talk_eberhart_bonfire",
      "file": "93-talk-g3.js",
@@ -26474,6 +27037,15 @@
      "learner": "rowan",
      "cond": "option \"Mikoto, the boy with the gull. He says you carried his trunk up the gangway.\"",
      "note": "Zeit geschätzt (Fährüberfahrt)"
+    },
+    {
+     "scene": "talk_eberhart_classes",
+     "file": "93-talk-g3.js",
+     "day": 3,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"Bet Mikoto nearly fainted when Santángel called on him.\"“ (when MT(\"mikoto\"))",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
     }
    ]
   },
@@ -26494,6 +27066,17 @@
      "learner": "rowan",
      "cond": "option \"What's the 'v' for, on your trunk?\"",
      "note": "Zeit geschätzt (Fährüberfahrt)"
+    },
+    {
+     "scene": "talk_eberhart_evening1",
+     "file": "93-talk-g3.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:00",
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"So it's von Düsterwald? Are you a lord or something?\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
     }
    ]
   },
@@ -26503,7 +27086,17 @@
    "text": "Drunkenness, his own family's above all",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_eberhart_bonfire",
+     "file": "93-talk-g3.js",
+     "day": 5,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"Come down and have a drink. Freya's handing bottles round.\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "eberhart_fear": {
    "who": "eberhart",
@@ -27856,7 +28449,19 @@
    "text": "'You can't do that'",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_maisie_post_placement",
+     "file": "93-talk-g1.js",
+     "day": 1,
+     "from": "16:00",
+     "to": "18:00",
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"You can't build that. Nobody can.\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "maisie_dislike_2": {
    "who": "maisie",
@@ -27875,6 +28480,15 @@
      "learner": "rowan",
      "cond": "... dann \"Solid light? Is that even possible?\"",
      "note": "Fähre, geschätzt"
+    },
+    {
+     "scene": "talk_maisie_day2",
+     "file": "93-talk-g1.js",
+     "day": 2,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"You'll get yourself thrown out, poking about down there.\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
     }
    ]
   },
@@ -27900,7 +28514,17 @@
    "text": "Anyone touching the bench mid-solder",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_maisie_club_fair",
+     "file": "93-talk-g1.js",
+     "day": 3,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „Reach in to help with the wire she's working on.“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "maisie_dislike_6": {
    "who": "maisie",
@@ -27928,7 +28552,17 @@
    "text": "Being patronized about tools",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_maisie_classes",
+     "file": "93-talk-g1.js",
+     "day": 3,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"Careful with the tools down there, yeah? It's not a scrapyard.\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "maisie_fear": {
    "who": "maisie",
@@ -28714,7 +29348,19 @@
    "text": "Being told to calm down",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_mikoto_post_placement",
+     "file": "93-talk-g3.js",
+     "day": 1,
+     "from": "16:00",
+     "to": "18:00",
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"Calm down, Mikoto. Breathe.\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "mikoto_dislike_2": {
    "who": "mikoto",
@@ -28722,7 +29368,17 @@
    "text": "Sudden shouting",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_mikoto_bonfire",
+     "file": "93-talk-g3.js",
+     "day": 5,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „Lean in behind him and shout \"BOO!\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "mikoto_dislike_3": {
    "who": "mikoto",
@@ -28730,7 +29386,19 @@
    "text": "Being imitated",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_mikoto_evening1",
+     "file": "93-talk-g3.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:00",
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „Do his giggle back at him.“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "mikoto_dislike_4": {
    "who": "mikoto",
@@ -28738,7 +29406,17 @@
    "text": "Having his lists read out",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_mikoto_classes",
+     "file": "93-talk-g3.js",
+     "day": 3,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „Read the top of his worry list out loud.“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "mikoto_dislike_5": {
    "who": "mikoto",
@@ -28766,7 +29444,17 @@
    "text": "Being left behind in a corridor",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_mikoto_day2",
+     "file": "93-talk-g3.js",
+     "day": 2,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"Actually, I'll go on ahead. You'll only make us late.\"“ (when BEF(9))",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "mikoto_fear": {
    "who": "mikoto",
@@ -29568,6 +30256,15 @@
      "learner": "rowan",
      "cond": "... \"You could say hello first.\"",
      "note": "Fähre, geschätzt"
+    },
+    {
+     "scene": "talk_fiona_club_fair",
+     "file": "93-talk-g1.js",
+     "day": 3,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"The whole black lace thing really suits you, you know.\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
     }
    ]
   },
@@ -29588,6 +30285,15 @@
      "learner": "rowan",
      "cond": "Frage \"Somebody keeps walking past us.\"",
      "note": "Fähre, geschätzt"
+    },
+    {
+     "scene": "talk_fiona_week2",
+     "file": "93-talk-g1.js",
+     "day": 8,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"Maybe they just think you're pretty. Can't blame them.\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
     }
    ]
   },
@@ -29597,7 +30303,17 @@
    "text": "Squeamishness about death",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_fiona_classes",
+     "file": "93-talk-g1.js",
+     "day": 3,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"Can we talk about something less grim than kings in coffins?\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "fiona_dislike_4": {
    "who": "fiona",
@@ -29625,6 +30341,17 @@
      "how": "seen",
      "learner": "pippa",
      "cond": "Pippa schon getroffen"
+    },
+    {
+     "scene": "talk_fiona_post_placement",
+     "file": "93-talk-g1.js",
+     "day": 1,
+     "from": "16:00",
+     "to": "18:00",
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"Cheer up. Try a smile, it's a lovely day.\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
     }
    ]
   },
@@ -29703,7 +30430,19 @@
    "text": "Jokes about witches",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_fiona_evening1",
+     "file": "93-talk-g1.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:00",
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"A candle in a jar. Are you a witch or something?\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "fiona_dislike_7": {
    "who": "fiona",
@@ -29712,6 +30451,15 @@
    "deep": false,
    "how": "",
    "sources": [
+    {
+     "scene": "talk_fiona_day2",
+     "file": "93-talk-g1.js",
+     "day": 2,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „Do her voice: \"Like a family plot.\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    },
     {
      "scene": "tod_turn",
      "file": "42-truth-or-dare.js",
@@ -30570,7 +31318,28 @@
    "text": "Prudishness and moralizing",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_freya_evening1",
+     "file": "93-talk-g1.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:00",
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"Should you be drinking that on the first night?\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    },
+    {
+     "scene": "talk_freya_tod",
+     "file": "93-talk-g1.js",
+     "day": 6,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"Some of those dares went a bit far.\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "freya_dislike_2": {
    "who": "freya",
@@ -30589,6 +31358,15 @@
      "learner": "rowan,fiona,sammy,tobias,hedda,maisie,leona,jessica,ashton,pippa,marit",
      "cond": "\"Truth.\" > \"Pippa.\" · when TOD_FO",
      "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+    },
+    {
+     "scene": "talk_freya_week2",
+     "file": "93-talk-g1.js",
+     "day": 8,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"Whose porch were you on last night?\"“ (when (s) => ((s.vars || {})[\"freya_nights\"] || 0) > 0)",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
     }
    ]
   },
@@ -30600,6 +31378,15 @@
    "how": "",
    "sources": [
     {
+     "scene": "talk_freya_day2",
+     "file": "93-talk-g1.js",
+     "day": 2,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"You look pale. Do you want to sit down?\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    },
+    {
      "scene": "freya_morning",
      "file": "41-freya-evenings.js",
      "day": 5,
@@ -30609,6 +31396,15 @@
      "learner": "rowan",
      "cond": "... \"I don't know yet if it suits me.\"",
      "note": "Morgen nach der ersten Nacht, frühestens Tag 5"
+    },
+    {
+     "scene": "talk_freya_beach",
+     "file": "93-talk-g1.js",
+     "day": 7,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"You shouldn't swim out there on your own. What if you cramp?\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
     }
    ]
   },
@@ -30675,7 +31471,19 @@
    "text": "Being called 'ice queen'",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_freya_post_placement",
+     "file": "93-talk-g1.js",
+     "day": 1,
+     "from": "16:00",
+     "to": "18:00",
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"Ice queen of bungalow two, then.\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "freya_fear": {
    "who": "freya",
@@ -31701,7 +32509,17 @@
    "text": "Meat eaten in front of her",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_hedda_bonfire",
+     "file": "93-talk-g1.js",
+     "day": 5,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „Fetch a sausage from the next grill and eat it beside her.“ (when AT_FIRE)",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "hedda_dislike_2": {
    "who": "hedda",
@@ -31710,6 +32528,17 @@
    "deep": false,
    "how": "",
    "sources": [
+    {
+     "scene": "talk_hedda_post_placement",
+     "file": "93-talk-g1.js",
+     "day": 1,
+     "from": "16:00",
+     "to": "18:00",
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"It's just how the board works, isn't it?\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    },
     {
      "scene": "talk_hedda_post_placement",
      "file": "93-talk-g1.js",
@@ -31748,6 +32577,15 @@
      "learner": "rowan",
      "cond": "Option: Wurst-Witz",
      "note": "geschätzt"
+    },
+    {
+     "scene": "talk_hedda_classes",
+     "file": "93-talk-g1.js",
+     "day": 3,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"Ever thought about just having a burger and a quiet life?\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
     }
    ]
   },
@@ -31757,7 +32595,28 @@
    "text": "Indifference",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_hedda_evening1",
+     "file": "93-talk-g1.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:00",
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"It's a drain, Hedda.\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    },
+    {
+     "scene": "talk_hedda_beach",
+     "file": "93-talk-g1.js",
+     "day": 7,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"It's only a crab, Hedda.\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "hedda_dislike_6": {
    "who": "hedda",
@@ -31776,6 +32635,15 @@
      "learner": "rowan,fiona,sammy,tobias,freya,maisie,leona,jessica,ashton,pippa,marit",
      "cond": "Towards Freya. > \"Best night of your life. Go.\"",
      "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+    },
+    {
+     "scene": "talk_hedda_town",
+     "file": "93-talk-g1.js",
+     "day": 6,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"There's a sign for fishing trips on the quay. Two hours. Want to go?\"“ (when (s) => s.day === 6 && s.minutes < 1080)",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
     }
    ]
   },
@@ -31785,7 +32653,17 @@
    "text": "Being humored",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_hedda_week2",
+     "file": "93-talk-g1.js",
+     "day": 8,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „Nod along, in the voice for small children: \"That's great, Hedda. Really.\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "hedda_fear": {
    "who": "hedda",
@@ -32388,7 +33266,19 @@
    "text": "Snitches",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_tobias_evening1",
+     "file": "93-talk-g2.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:00",
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"If anyone bothers Sammy, I'll tell Ms. Kirishima.\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "tobias_dislike_5": {
    "who": "tobias",
@@ -32416,7 +33306,17 @@
    "text": "Questions about where something came from",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_tobias_town",
+     "file": "93-talk-g2.js",
+     "day": 6,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"Where'd you learn prices like that? Did you sell things on?\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "tobias_fear": {
    "who": "tobias",
@@ -33008,7 +33908,19 @@
    "text": "Being told to be careful as a goodbye",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_ed_evening1",
+     "file": "93-talk-g2.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:00",
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"Promise me you'll be careful out there, Ed.\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "ed_dislike_5": {
    "who": "ed",
@@ -33027,6 +33939,17 @@
      "learner": "rowan",
      "cond": "option \"Does the hat ever come off?\"",
      "note": "WIDERSPRUCH zur Bibel ed_8 (Hut des älteren Bruders); Zeit geschätzt (Fährüberfahrt)"
+    },
+    {
+     "scene": "talk_ed_post_placement",
+     "file": "93-talk-g2.js",
+     "day": 1,
+     "from": "16:00",
+     "to": "18:00",
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „Reach up and take his hat, so it doesn't get wet.“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
     },
     {
      "scene": "talk_ed_post_placement",
@@ -33701,6 +34624,17 @@
      "learner": "rowan",
      "cond": "option \"What's it supposed to be?\"",
      "note": "Fähre (geschätzt)"
+    },
+    {
+     "scene": "talk_eloise_post_placement",
+     "file": "93-talk-g3.js",
+     "day": 1,
+     "from": "16:00",
+     "to": "18:00",
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"What's it supposed to be?\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
     }
    ]
   },
@@ -33731,6 +34665,15 @@
      "learner": "rowan",
      "cond": "option \"What's the tower doing to you?\"",
      "note": "Insel Tag 1, Freizeit vor dem Abendessen (geschätzt)"
+    },
+    {
+     "scene": "talk_eloise_day2",
+     "file": "93-talk-g3.js",
+     "day": 2,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"Come on, Eloise. Hurry up, we'll be late.\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
     }
    ]
   },
@@ -33740,7 +34683,19 @@
    "text": "Being told she is 'away with the fairies'",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_eloise_evening1",
+     "file": "93-talk-g3.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:00",
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"You're really away with the fairies, aren't you?\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "eloise_dislike_4": {
    "who": "eloise",
@@ -33777,7 +34732,17 @@
    "text": "People moving her canvases",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_eloise_club_fair",
+     "file": "93-talk-g3.js",
+     "day": 3,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „Straighten the banner on the paving for her.“ (when FAIR)",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "eloise_dislike_6": {
    "who": "eloise",
@@ -33785,7 +34750,17 @@
    "text": "Being reminded of something in a tone",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_eloise_week2",
+     "file": "93-talk-g3.js",
+     "day": 8,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"Don't forget to actually give it to him this time.\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "eloise_dislike_7": {
    "who": "eloise",
@@ -34942,6 +35917,17 @@
      "learner": "rowan",
      "cond": "Trixie noch unbekannt, vor dem Abendessen",
      "note": "geschätzt"
+    },
+    {
+     "scene": "talk_trixie_evening1",
+     "file": "93-talk-g1.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:00",
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „Swat the mosquito on your arm.“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
     }
    ]
   },
@@ -34951,7 +35937,19 @@
    "text": "Being shushed",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_trixie_post_placement",
+     "file": "93-talk-g1.js",
+     "day": 1,
+     "from": "16:00",
+     "to": "18:00",
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"Shh. Sorry. I'm too tired for this right now.\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "trixie_dislike_3": {
    "who": "trixie",
@@ -35013,7 +36011,17 @@
    "text": "Being called scatterbrained",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_trixie_day2",
+     "file": "93-talk-g1.js",
+     "day": 2,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"Do you ever finish a sentence before starting the next one?\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "trixie_fear": {
    "who": "trixie",
@@ -35926,6 +36934,17 @@
      "learner": "rowan",
      "cond": "Option \"Large enough. There's a volcano on it.\"",
      "note": "Fähre, geschätzt"
+    },
+    {
+     "scene": "talk_dmitri_post_placement",
+     "file": "93-talk-g2.js",
+     "day": 1,
+     "from": "16:00",
+     "to": "18:00",
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"Lazy afternoon, then?\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
     }
    ]
   },
@@ -35935,7 +36954,17 @@
    "text": "Gossip made of what he has seen",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_dmitri_bonfire",
+     "file": "93-talk-g2.js",
+     "day": 5,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"Come on. You saw who walked Freya home.\"“ (when NOT(BONF_ON))",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "dmitri_dislike_4": {
    "who": "dmitri",
@@ -35943,7 +36972,19 @@
    "text": "Bright overhead lights",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_dmitri_evening1",
+     "file": "93-talk-g2.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:00",
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"Can we put the porch light on? I can't see a thing.\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "dmitri_dislike_5": {
    "who": "dmitri",
@@ -36564,7 +37605,17 @@
    "text": "Food wasted",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_rafa_club_fair",
+     "file": "93-talk-g3.js",
+     "day": 3,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „Take a bite, find it too hot, and drop the rest in the bin.“ (when FAIR)",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "rafa_dislike_3": {
    "who": "rafa",
@@ -36572,7 +37623,19 @@
    "text": "'It's just cooking'",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_rafa_post_placement",
+     "file": "93-talk-g3.js",
+     "day": 1,
+     "from": "16:00",
+     "to": "18:00",
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"It's just cooking, Rafa. This is a card school.\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "rafa_dislike_4": {
    "who": "rafa",
@@ -36580,7 +37643,19 @@
    "text": "People who eat without tasting",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_rafa_evening1",
+     "file": "93-talk-g3.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:00",
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"I skipped lunch, so I wolfed it. Didn't really taste it.\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "rafa_dislike_5": {
    "who": "rafa",
@@ -36607,7 +37682,17 @@
    "text": "Being rushed at the stove",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_rafa_bonfire",
+     "file": "93-talk-g3.js",
+     "day": 5,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"Come on, Rafa, faster. There's a queue.\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "rafa_fear": {
    "who": "rafa",
@@ -37638,7 +38723,17 @@
    "text": "Being interrupted mid-word",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_cas_day2",
+     "file": "93-talk-g3.js",
+     "day": 2,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „Cut in while he's mid-word: \"Yeah, yeah. Where am I?\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "cas_dislike_2": {
    "who": "cas",
@@ -37665,7 +38760,19 @@
    "text": "Impressions of his voice",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_cas_post_placement",
+     "file": "93-talk-g3.js",
+     "day": 1,
+     "from": "16:00",
+     "to": "18:00",
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „Do his voice: \"And the Wildcard is, folks, VERY impressed.\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "cas_dislike_4": {
    "who": "cas",
@@ -37673,7 +38780,17 @@
    "text": "Dead air he did not choose",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_cas_beach",
+     "file": "93-talk-g3.js",
+     "day": 7,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"Can you just stop narrating for five minutes?\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "cas_dislike_5": {
    "who": "cas",
@@ -38400,7 +39517,17 @@
    "text": "'It's fine, leave it'",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_junho_day2",
+     "file": "93-talk-g3.js",
+     "day": 2,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"It's fine, leave it. Nobody needs an index.\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "junho_dislike_3": {
    "who": "junho",
@@ -38408,7 +39535,19 @@
    "text": "Sarcasm he has to decode",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_junho_evening1",
+     "file": "93-talk-g3.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:00",
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"Oh, great. A board review in the dark. Just what I needed.\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "junho_dislike_4": {
    "who": "junho",
@@ -38416,7 +39555,19 @@
    "text": "Being called a robot",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_junho_post_placement",
+     "file": "93-talk-g3.js",
+     "day": 1,
+     "from": "16:00",
+     "to": "18:00",
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Option „\"Do you ever switch off? You're like a robot.\"“",
+     "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    }
+   ]
   },
   "junho_dislike_5": {
    "who": "junho",
@@ -62457,6 +63608,15 @@
      "learner": "hedda",
      "cond": "Option „Meat, sometimes.“",
      "note": "geschätzt"
+    },
+    {
+     "scene": "talk_hedda_bonfire",
+     "file": "93-talk-g1.js",
+     "day": 5,
+     "how": "seen",
+     "learner": "hedda",
+     "cond": "Option „Fetch a sausage from the next grill and eat it beside her.“ (when AT_FIRE)",
+     "note": "k39: Malus-Option"
     }
    ],
    "added_by": "k06"
@@ -92153,6 +93313,101 @@
     }
    ],
    "added_by": "k37"
+  },
+  "rowan_x_reached_notebook": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "He reached for Gideon's black notebook on the Tower terrace, uninvited.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "talk_gideon_evening1",
+     "file": "93-talk-g4.js",
+     "day": 1,
+     "how": "seen",
+     "learner": "gideon",
+     "cond": "Option „Flip his notebook open, just to see.“",
+     "note": "k40: Malus-Option, die Figur merkt es sich"
+    }
+   ],
+   "added_by": "k40"
+  },
+  "rowan_x_asked_pryce_business": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "He asked Gideon how the family sleeve business was doing.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "talk_gideon_week2",
+     "file": "93-talk-g4.js",
+     "day": 8,
+     "how": "seen",
+     "learner": "gideon",
+     "cond": "Option „So how's the sleeve business doing these days?“ (nur wenn Rowan gideon_6 weiß)",
+     "note": "k40: Malus-Option, die Figur merkt es sich"
+    }
+   ],
+   "added_by": "k40"
+  },
+  "rowan_x_fed_bex_fake": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "He once fed Bex a made-up story for the stream and let her believe it a beat too long.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "talk_bex_bonfire",
+     "file": "93-talk-g4.js",
+     "day": 5,
+     "how": "seen",
+     "learner": "bex",
+     "cond": "Option „Feed her something juicy. Make it up.“",
+     "note": "k40: Malus-Option, die Figur merkt es sich"
+    }
+   ],
+   "added_by": "k40"
+  },
+  "rowan_x_wanted_georgie_on_air": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "He suggested Bex should run Georgie as the story of the day.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "talk_bex_evening1",
+     "file": "93-talk-g4.js",
+     "day": 1,
+     "how": "seen",
+     "learner": "bex",
+     "cond": "Option „Georgie's the real story, though.“",
+     "note": "k40: Malus-Option, die Figur merkt es sich"
+    }
+   ],
+   "added_by": "k40"
+  },
+  "rowan_x_lied_breakfast": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "He told Mama Odalys he had eaten breakfast when he hadn't.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "talk_odalys_classes",
+     "file": "93-talk-g7.js",
+     "day": 3,
+     "how": "seen",
+     "learner": "odalys",
+     "cond": "Option „I ate.“ (You didn't.)",
+     "note": "k40: Malus-Option, die Figur merkt es sich"
+    }
+   ],
+   "added_by": "k40"
   }
  },
  "relBase": {

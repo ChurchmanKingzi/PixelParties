@@ -416,8 +416,7 @@ TALK("nathan", "tod", [
       SAY("nathan", `"HA! Was it on purpose? He'll say it was on purpose."`),
       TELL("nathan", "sammy_x_fell_over_log"),
       SAY("nathan", `"…Don't tell him I laughed. He's all right, Sammy. He holds the door for me and I'm not even near the door."`),
-      LEARN("nathan_x_likes_sammy"),
-      AFF("nathan", 1, "Gave me something to laugh at") ])
+      LEARN("nathan_x_likes_sammy") ])
   ] },
   SAY("nathan", (s) => `"ANYWAY. ${CAP(UP(s).t)}! Life goes ON, Rowan!"`, { when: UPK() })
 ], POOL("nathan", P_NATHAN));

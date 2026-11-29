@@ -1232,6 +1232,7 @@ TALK("gideon", "evening1", {
         N("You reach for it. A gloved finger is on the cover before yours, without any hurry at all."),
         GI(`"Over the shoulder." Very softly. "How very forward of you, Mr. Vance. I shall write that down too. Elsewhere."`),
         LEARN("gideon_dislike_4"),
+        TELL("gideon", "rowan_x_reached_notebook"),
         AFF("gideon", -2, "Reached for my notebook")]),
       OPT(`"What goes in the notebook tonight?"`, [
         GI(`"Results. Rooms. Who sat beside whom at supper." He does not open it. "Tonight's page is short. The Tower ate in silence. The cove, I'm told, ate in a choir."`),
@@ -1377,6 +1378,7 @@ TALK("gideon", "week2", {
         GI(`"Thriving." At once, and far too smoothly. "One does not ask that of a person, Mr. Vance. One asks his shareholders."`),
         N("He writes nothing down. Somehow that is worse."),
         LEARN("gideon_dislike_1"),
+        TELL("gideon", "rowan_x_asked_pryce_business"),
         AFF("gideon", -2, "Asked about the family business")], { when: (s) => KNOWS(s, "gideon_6") }),
       OPT(`"Why do you want it so badly?"`, [
         GI(`"Because the person who holds the file is never the one in it." Quietly, before he can stop it. Then, smoothly: "And the Council has very good stationery."`), LEARN("gideon_want")])
@@ -2314,6 +2316,7 @@ TALK("bex", "evening1", {
         AFF("bex", 2, "Said I look tired")]),
       OPT(`"Georgie's the real story, though. You should run it."`, [
         BE(`"No." The broadcast voice goes out like a light. "She's fourteen. Ask me that again and you're off my contacts, Storm, and I like you."`),
+        TELL("bex", "rowan_x_wanted_georgie_on_air"),
         AFF("bex", -2, "Wanted Georgie on air")], { when: MET_("georgie") }),
       OPT(`"Who gets the worst nickname?"`, [
         BE(`"Whoever asks for a good one." A grin. "Never ask. Fatal."`)]),
@@ -2411,6 +2414,7 @@ TALK("bex", "bonfire", {
       OPT("Feed her something juicy. Make it up.", [
         N("You invent something about a second-year and a borrowed rowboat. She starts typing; then she stops, and looks at you over the top of the laptop."),
         BE(`"Is that true?" You leave it a beat too long. "Right." The cat ears tilt. "Don't do that to me, Storm. I put my face on what you tell me."`),
+        TELL("bex", "rowan_x_fed_bex_fake"),
         AFF("bex", -2, "Fed me something made up")]),
       OPT(`"Nothing's news tonight."`, [
         BE(`"Ooh. Loyalty to sources." Approvingly. "That's a good look on you, Storm. Annoying. But good."`),

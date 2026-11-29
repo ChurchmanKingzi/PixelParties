@@ -113,7 +113,7 @@ PUT("fiona", "quad", CORE(32, 35), ...FAIR);
 PUT("leona", "quad", CORE(38, 24), DAY(3), HR(15, 17));
 PUT("rana", "quad", CORE(46, 36), DAY(3), HR(15.5, 17));                  // am Rand, wenn auf den Brunnenstufen vorgespielt wird
 PUT("freya", "quad", CORE(30, 25), DAY(3), HR(14.5, 16));
-// Tag 5 abends: Commons Bonfire Mixer an der Bonfire Pit (Freya steht abends auf ihrer Veranda, 41-freya-evenings.js)
+// Tag 5 abends: Commons Bonfire Mixer an der Bonfire Pit (Freya sitzt ab 19:30 an der Feuerstelle, ab 22:00 auf ihrer Veranda; 41-freya-evenings.js, STORY.evening in 91-ambient.js)
 const FIRE = [DAY(5), HR(19, 22)];
 PUT("hedda", "bonfire_pit", COM(49, 33), DAY(5), HR(18, 22));
 PUT("trixie", "bonfire_pit", COM(47, 37), ...FIRE);
@@ -2279,7 +2279,7 @@ const P_RANA = [
   "\"Twenty places up from you there's somebody coasting. Find him. Beat him. Don't tell me about it.\"",
   { when: AFTN, t: "\"Hot.\" A pause. \"That's all you get.\"" },
   { when: (s) => !!s.flags["met_inya"] && s.minutes >= 840 && s.minutes < 1080, t: "\"Bell's at the arcade, probably. Losing to a machine and calling it practice.\"" },
-  { when: (s) => s.minutes >= 1290, t: "\"Terraces after ten. Lamps on, nobody talking. Bring a deck or don't come.\"" },
+  { when: (s) => s.minutes >= 1290, t: "\"Bungalow Three, the porch, after nine. One lamp, nobody talking. Bring a deck or don't come.\"" },
   "\"Everybody on this island plays the same twelve cards in a different order and calls it a deck.\" A pause. \"Whatever.\"",
   { when: (s) => WEEKDAY(s) && s.minutes >= 840 && s.minutes < 1080, t: "\"Battle Team's in the Arena till six. Don't go and stand at the door. Everybody does. It's embarrassing.\"" }
 ];

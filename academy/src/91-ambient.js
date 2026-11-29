@@ -248,8 +248,9 @@ const EVE = (function () {
   const R = { eberhart: [3, 5], mikoto: [4, 7], teobalt: [10, 13], junho: [10, 7], cas: [14, 5], rafa: [15, 5], marit: [19, 5], eloise: [20, 5],
     noor: [12, 13], sunny: [21, 7], pippa: [18, 14], victoria: [14, 12], priya: [18, 7], ophelia: [6, 13], bex: [3, 12], imara: [16, 12],
     pilar: [20, 12], zeynep: [19, 13], shirin: [5, 14], felix: [5, 4], lucas: [8, 4], tariq: [12, 4], gani: [21, 12], brant: [9, 11], kenji: [7, 12] };
-  const T = { georgie: [22, 44], jessica: [21, 42], anni: [24, 44], ashton: [26, 42], gideon: [31, 43], magnus: [28, 44], freddie: [31, 41],
-    willas: [34, 44], octavia: [36, 42], dom: [35, 40], sebastian: [37, 44], baraka: [29, 40], branden: null, thandi: null };
+  // (Terrasse: gepflasterter Rand um das Becken, Reihen 39–42; ab Reihe 44 verdecken die Baumkronen die Figuren, im Becken steht niemand)
+  const T = { georgie: [20, 40], jessica: [23, 39], anni: [22, 40], ashton: [26, 39], gideon: [33, 42], magnus: [27, 40], freddie: [31, 41],
+    willas: [17, 40], octavia: [34, 39], dom: [35, 40], sebastian: [32, 40], baraka: [18, 39], branden: null, thandi: null };
   const AWAY = new Set(["cati", "keoni", "tavita"]);                          // Commons ohne Bungalow (Steward, Proctor, Botin): nur Wohnbereich
   const OWN = { wren: ["design_lab"], saoirse: ["boathouse", "beach_cove"] };   // wohnen, wo sie arbeiten (Bibel schedule Night)
   const STAFF = new Set(["camille", "odalys", "rox", "hana", "ashdown", "vivienne", "santangel", "helical", "blum", "okonkwo", "chuck", "silas",
@@ -299,7 +300,7 @@ const EVE = (function () {
   };
   // Stelle je Phase: [Karte, x, y] und Ort der Geschichte
   const spot = (id, ph) => {
-    if (C[id]) { const c = C[id]; return ph === "porch" ? [["commons", c[4], c[5]], "commons_beach"] : ph === "pit" ? [["commons", 44, 38], "bonfire_pit"] : [[c[0], c[2], c[3]], "commons_beach"]; }
+    if (C[id]) { const c = C[id]; return ph === "porch" ? [["commons", c[4], c[5]], "commons_beach"] : ph === "pit" ? [["commons", 45, 37], "bonfire_pit"] : [[c[0], c[2], c[3]], "commons_beach"]; }
     if (R[id]) return [["gate__0", R[id][0], R[id][1]], "rare_lobby"];
     if (T[id]) return [["spectral", T[id][0], T[id][1]], "spectral_terrace"];
     return null;

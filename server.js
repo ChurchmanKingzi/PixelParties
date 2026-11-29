@@ -3392,7 +3392,34 @@ function academyDeckFromClient(raw) {
   };
   const mainDeck = expand(raw.main, 60);
   const potionDeck = expand(raw.potions, 15);
-  return { name: String(raw.name || 'Academy deck').slice(0, 60), coverCard: heroes[0].hero || '', heroes, mainDeck, potionDeck, sideDeck: [] };
+  const deck = { name: String(raw.name || 'Academy deck').slice(0, 60), coverCard: heroes[0].hero || '', heroes, mainDeck, potionDeck, sideDeck: [] };
+  // Seltenheiten aus dem Kampagnen-Deck-Builder (raw.rar = { main|potions: { Karte: { Seltenheit: n } }, heroes: [{ hero, ability1, ability2 }] }).
+  // Besitz liegt im Kampagnen-Spielstand (Client), nicht im Konto — darum rarityTemp (keine Abwertung auf Konto-Besitz). Nur Optik.
+  const R = raw.rar && typeof raw.rar === 'object' && !Array.isArray(raw.rar) ? raw.rar : null;
+  if (R) {
+    const zone = (list, rars) => {
+      const pools = {};
+      return list.map(name => {
+        if (!pools[name]) {
+          const byR = rars && typeof rars === 'object' && rars[name] && typeof rars[name] === 'object' ? rars[name] : {};
+          const pool = [];
+          for (const r of Object.keys(byR).filter(RARITIES.isRarity).sort((a, b) => RARITIES.rank(b) - RARITIES.rank(a))) {
+            const n = Math.max(0, Math.min(60, Math.floor(Number(byR[r]) || 0)));
+            for (let j = 0; j < n; j++) pool.push(r);
+          }
+          pools[name] = pool;
+        }
+        return pools[name].shift() || 'common';
+      });
+    };
+    const hr = Array.isArray(R.heroes) ? R.heroes : [];
+    deck.rarities = RARITIES.normalizeDeckRarities(deck, {
+      main: zone(mainDeck, R.main), potion: zone(potionDeck, R.potions), side: [],
+      heroes: [0, 1, 2].map(i => (hr[i] && typeof hr[i] === 'object' ? hr[i] : {})),
+    });
+    if (!RARITIES.hasAnyRarity(deck.rarities)) delete deck.rarities; else deck.rarityTemp = true;
+  }
+  return deck;
 }
 
 // Pixel Academy: Karten, die der Spieler einer Figur in höherer Seltenheit geschenkt hat (Spielstand S.npcDeckUp[<figur>], von der
@@ -19882,7 +19909,7 @@ io.on('connection', (socket) => {
       mainDeck: d.mainDeck || [], heroes: d.heroes || [],
       potionDeck: d.potionDeck || [], sideDeck: d.sideDeck || [],
       skins: d.skins || {},
-      rarities: d.rarities || null, rarityTemp: d.mode === 'drafted',   // Rarity je Kopie (setupGameState prueft sie gegen den Besitz)
+      rarities: d.rarities || null, rarityTemp: d.mode === 'drafted' || d.rarityTemp === true,   // Rarity je Kopie (setupGameState prueft sie gegen den Besitz)
     }));
 
     // CPU-Skin-System: ggf. traegt der mittlere Gegner-Held einen Skin.

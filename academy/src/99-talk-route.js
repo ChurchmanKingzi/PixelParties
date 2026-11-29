@@ -72,6 +72,12 @@
   // Wohnbereich, bei Abendereignissen und an Abendorten). Eingewickelt wird t.when selbst, damit auch WHERE-Abfragen der
   // Gesprächsdateien (93-talk-g4.js) die Figur nicht mehr dort sehen.
   const EVE = STORY.evening || null;
+  // 93-talk-g6.js fragt Plätze über die eigene Tabelle ab (WHERE/AT6 für Zeilen je Ort): dort dieselbe Regel in die Zusatzbedingung
+  const G6 = STORY.talkG6;
+  if (EVE && G6 && Array.isArray(G6.SCHED)) for (const r of G6.SCHED) {
+    if (!Array.isArray(r) || r._eve) continue;
+    const c = r[5]; r._eve = true; r[5] = (s) => (!c || !!c(s)) && !EVE.off(r[0], r[2], s);
+  }
   if (EVE) for (const t of STORY.talkAt || []) {
     if (!t || typeof t.when !== 'function' || t._eve) continue;
     const w = t.when; t._eve = true; t.when = (s) => !!w(s) && !EVE.off(t.id, t.lid, s);
@@ -134,6 +140,7 @@
         const entry = st.some(x => x && x.label === 'small') ? 'small' : st.some(x => x && x.label === 'again') ? 'again' : null; if (!entry) continue;
         const set = (s) => { const ph = E.phase(id, s) || ph0[0]; return (SET[ph] || SET[ph0[0]])(id, n)(s); };
         defineScene('eve_' + id + '_' + ep, { steps: [{ bg: '@view', when: OUTSIDE }, { text: set }, { jump: entry }, ...st] });
+        wrapOf(id, 'eve_' + id + '_' + ep, 'talkw_eve_' + id + '_' + ep);
       }
       const homeScene = (s) => {
         let k = talkScene(id, s);
