@@ -53653,7 +53653,8 @@ function foundToasts(b){
     for (const k of Object.keys(S.items)) if ((S.items[k] || 0) > (b.it[k] || 0)) { toast('deck', 'Item found', esc(k)); snd = 'shop_purchase'; }
     for (const k of Object.keys(b.it)) if ((S.items[k] || 0) < b.it[k]) toast('', 'Item handed over', esc(k));
     let cards = 0;
-    for (const k of Object.keys(S.collection)) if ((S.collection[k] || 0) > (b.co[k] || 0)) { toast('up', 'Card found', esc(k)); cards++; }
+    // Karten meldet der card-Schritt selbst (io.revealCards: „Card received“ mit Bild); hier nur zählen (Klang), sonst doppelt
+    for (const k of Object.keys(S.collection)) if ((S.collection[k] || 0) > (b.co[k] || 0)) { if (!io.revealCards) toast('up', 'Card found', esc(k)); cards++; }
     if (cards && cards < 6) snd = 'reveal';   // ein ganzer Booster hat seine eigene Öffnung samt Klängen
     if (snd) sfx(snd, .5);
   } catch (e) {}
