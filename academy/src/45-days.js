@@ -65,6 +65,7 @@ scene("sleep", {
     { when: (s)=>s.day === 1, text: "You sleep. Somewhere on the island a bell rings. Somewhere on the row, a chainsaw, friendly, goes on." },
     { when: (s)=>s.day >= 2 && s.day % 3 === 0, show: "nathan" },
     { when: (s)=>s.day >= 2 && s.day % 3 === 0, text: "You sleep. Across the room Nathan snores, a friendly chainsaw at a great distance." },
+    Object.assign(LEARN("nathan_2"), { when: (s)=>s.day >= 2 && s.day % 3 === 0 }),
     { when: (s)=>s.day >= 2 && s.day % 3 === 1, text: "You sleep. All night long the surf breathes under the stilts." },
     { when: (s)=>s.day >= 2 && s.day % 3 === 2, text: "You sleep. Once, somewhere on the row, a door bangs; then there is nothing but the sea." },
     // vor Mitternacht eingeschlafen: nächster Tag; nach Mitternacht: derselbe Kalendertag. Früh wach, wenn Teobalt am Strand ist.
@@ -75,9 +76,13 @@ scene("sleep", {
     { when: (s)=>!!tfMorning(s), think: "Awake before seven, for no reason you can name. Through the shutters the cove is gray and glassy, and very nearly empty." },
     { when: (s)=>s.day === 3, text: "Somebody has pushed a flyer under the door in the night: CLUB FAIR — THE QUAD — THIS AFTERNOON, HALF PAST TWO TILL HALF PAST FOUR. Nathan has circled it twice." },
     { when: (s)=>s.day === 5 && !s.flags["tod_invited"], say: "baylee", text: "\"Porch chair's broke.\" From the doorway, already dressed. \"Fixing it. Teatime.\"" },
+    Object.assign(LEARN("baylee_2"), { when: (s)=>s.day === 5 && !s.flags["tod_invited"] }),
     { when: (s)=>s.day === 12, say: "nathan", text: "\"Rowan! The board! It does its big clatter at quarter to eight, and I beat a second-year yesterday, a real one! Go and watch me move, I can't look!\"" },
+    Object.assign(LEARN("nathan_x_cant_look"), { when: (s)=>s.day === 12 }),
     { when: (s)=>!tfMorning(s) && s.day !== 3 && s.day !== 12 && !(s.day === 5 && !s.flags["tod_invited"]) && s.day % 3 === 0, text: "Morning. The fan ticks on every fourth turn. Nathan is already up and singing somewhere outside; Baylee's bed is made, as if nobody had slept in it." },
+    Object.assign(LEARN("baylee_1"), { when: (s)=>!tfMorning(s) && s.day !== 3 && s.day !== 12 && !(s.day === 5 && !s.flags["tod_invited"]) && s.day % 3 === 0 }),
     { when: (s)=>!tfMorning(s) && s.day !== 3 && s.day !== 12 && !(s.day === 5 && !s.flags["tod_invited"]) && s.day % 3 === 1, text: "You wake to surf and gulls. Baylee has left a mug of coffee on your trunk. With Baylee, that is never an accident." },
+    Object.assign(LEARN("baylee_x_leaves_coffee"), { when: (s)=>!tfMorning(s) && s.day !== 3 && s.day !== 12 && !(s.day === 5 && !s.flags["tod_invited"]) && s.day % 3 === 1 }),
     { when: (s)=>!tfMorning(s) && s.day !== 3 && s.day !== 12 && !(s.day === 5 && !s.flags["tod_invited"]) && s.day % 3 === 2, show: "nathan" },
     { when: (s)=>!tfMorning(s) && s.day !== 3 && s.day !== 12 && !(s.day === 5 && !s.flags["tod_invited"]) && s.day % 3 === 2, text: "Gray light through the teal shutters, then gold. Nathan sleeps flat on his back with both arms out, like a starfish that has won something." },
     { end: true },
@@ -91,7 +96,9 @@ scene("day2_morning", {
   steps: [
     { flag: "pp_day2_note" },
     { text: "Morning on Caldera Key. Gulls, surf, and the ceiling fan ticking on every fourth turn. Nathan's bed is a landslide of blanket; Baylee's is already made." },
+    LEARN("baylee_1"),
     { say: "nathan", text: "\"Rowan!\" From somewhere under the blanket. \"Quarter to eight they put us on the ladder board, all of us! It counts from today! Go and find me on it, I can't look!\"" },
+    LEARN("nathan_x_cant_look"),
     { text: "**Test build.** From Day 2 on, only the side stories are written: no classes and no main plot yet. Walk the island, let time pass with **+1 h**, and sleep in bungalow 7." },
     { text: "People keep their own hours: evenings on the porches of the row and at supper in bungalow 1, middays on the Quad, early mornings on the beach. The island map shows who is where." }
   ]
@@ -118,13 +125,17 @@ scene("commons_supper", {
     { label: "plain" },
     { when: (s)=>s.day % 3 === 0, show: ["baylee", "nathan"] },
     { when: (s)=>s.day % 3 === 0, text: "Supper at Mama's long table: one pot, a great many elbows, boleros through the static. Nathan tells the whole bench about his day at once. Baylee has seconds, and then thirds." },
+    Object.assign(LEARN("nathan_1"), { when: (s)=>s.day % 3 === 0 }),
     { when: (s)=>s.day % 3 === 1, show: "hedda" },
     { when: (s)=>s.day % 3 === 1, text: "Supper in bungalow 1. Mama Odalys ladles without looking and never misses a bowl. Hedda demands to know what is in the stew. Nobody finds out; it is very good anyway." },
+    Object.assign(LEARN("hedda_2"), { when: (s)=>s.day % 3 === 1 }),
     { when: (s)=>s.day % 3 === 2, text: "Supper: rice, beans, fried plantain and the radio. Somebody knocks a jug of water down the bench, and Mama Odalys mops it up without once breaking off her humming." },
+    Object.assign(LEARN("odalys_4"), { when: (s)=>s.day % 3 === 2 }),
     { time: 45 },
     { end: true },
     { label: "again" },
-    { say: "odalys", text: "\"You have eaten, mijo. I counted.\" She points the spoon at the door. \"Go and sit on a step somewhere. It is a good evening for it.\"" }
+    { say: "odalys", text: "\"You have eaten, mijo. I counted.\" She points the spoon at the door. \"Go and sit on a step somewhere. It is a good evening for it.\"" },
+    LEARN("odalys_habit", "odalys_2", "odalys_3"),
   ]
 });
 

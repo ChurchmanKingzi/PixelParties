@@ -394,6 +394,7 @@ scene("lounge_watch", {
     { text: "You find a spot at the rail of the crowd where you can see both hands." },
     { text: "The deckhand leads with everything he has: an attack on turn one, another on turn two, a Creature behind it. Gideon does nothing. He builds." },
     { text: "A single Guardian Beast, two, then a third, set one beside the other like fence posts. The deckhand commits again on turn three and the board blinks." },
+    LEARN("gideon_deck"),
     {
       text: "Gideon has not attacked once. He has not needed to. Every blow the deckhand swung came back at him, and then some."
     },
@@ -401,12 +402,14 @@ scene("lounge_watch", {
     {
       think: "He never attacks first. He sits behind the Guardians and lets you commit. He wins entirely on the counter-swing."
     },
+    LEARN("gideon_5"),
     { think: "Which means the only way to beat him is to wait. Longer than he can." },
     { text: "The deckhand looks at the board for a while, shrugs, finishes his tea and goes back to work." },
     {
       text: "Gideon looks up, finds you across the felt, and for a half-second something very quiet and very attentive lives behind his gray eyes."
     },
     { say: "gideon", alias: "Boy in white gloves", text: "\"Did you find that instructive?\"" },
+    TELL("gideon", "rowan_x_scouted_gideon"),
     { flag: "saw_beasts" },
     {
       choice: [
@@ -418,6 +421,7 @@ scene("lounge_watch", {
     { label: "opt_6" },
     { say: "rowan", text: "\"Very. You build well.\"" },
     { say: "gideon", alias: "Boy in white gloves", text: "\"How resourceful of you to notice.\"" },
+    LEARN("gideon_habit"),
     { jump: "choiceend_5" },
     { label: "opt_7" },
     { say: "rowan", text: "\"Not especially. Nothing happened.\"" },
@@ -470,6 +474,7 @@ scene("lounge_galley", {
     { label: "choiceend_1" },
     { when: (s)=>!(!!s.flags["follow_nathan"]), jump: "next_6" },
     { say: "nathan", text: "\"A ROLL! Rowan, do you have three coins? I have… a button.\"", mood: "happy" },
+    LEARN("nathan_like_2", "nathan_x_no_coins"),
     { when: (s)=>!(!!s.flags["follow_baylee"]), jump: "next_8" },
     { say: "baylee", text: "\"No.\"" },
     { label: "next_8" },
@@ -488,6 +493,7 @@ scene("lounge_benches", {
     {
       text: "A tin whistle. A sock. Eleven pretzel crumbs, arranged almost artistically. And, behind the third duffel, a heavy teal stapler with TEOBALT F. stenciled neatly on its base, and below that, in smaller letters, IF FOUND, PLEASE STAPLE NOTHING."
     },
+    LEARN("teobalt_like_5"),
     { think: "Somebody on this ship is missing this very badly." },
     { item: "Teobalt's stapler" },
     { flag: "found_stapler" },
@@ -495,6 +501,7 @@ scene("lounge_benches", {
     { say: "nathan", text: "\"What are you looking for? Is it a sock? I lost a sock!\"", mood: "grin" },
     { when: (s)=>!(!!s.flags["follow_baylee"]), jump: "next_4" },
     { say: "baylee", text: "\"You lost four.\"" },
+    LEARN("nathan_x_loses_socks"),
     { label: "next_4" },
     { label: "end_3" },
     { label: "next_2" },
@@ -511,9 +518,11 @@ scene("lounge_binder", {
     {
       text: "You page through it. Every sleeve holds a card, every card has a price in pencil, and every price has been crossed out and rewritten at least once. The cheapest is a common at one Smug Coin. The most expensive is a rare at fourteen, and it has a sleeve of its own."
     },
+    LEARN("tomi_1"),
     {
       text: "You find, tucked into the back pocket, a small notebook. On the first page: a column of initials and numbers. G.P. 3–0. Then, next to it, in smaller letters: *never first. counters. 3 for 3.*"
     },
+    LEARN("tomi_x_scouting_notes", "gideon_5"),
     { text: "You close it. It is not yours, and you have a conscience, or at least a very strict aunt." },
     { flag: "saw_counter" },
     { when: (s)=>!(!!s.flags["follow_nathan"]), jump: "next_2" },
@@ -2489,8 +2498,10 @@ scene("table_vouch", {
       say: "rowan",
       text: "\"I've beaten people of standing aboard this ship this morning, and I'd say she plays at least as well. Take my word for it, or ask them.\""
     },
+    WITNESS(["gideon", "inya"], "rowan_x_ferry_wins"),
     { text: "A pause. The gray eyes narrow, thoughtfully." },
     { say: "gideon", text: "\"I did hear that Prospero's tablet recorded something unusual.\"" },
+    LEARN("gideon_4"),
     { text: "Or Santa. Or Beaumont-Lyle. He does not say which." },
     {
       say: "gideon",
@@ -2518,6 +2529,7 @@ scene("table_vouch", {
       say: "gideon",
       text: "\"Three nobodies, by her own account.\" Mild. \"It does not become more with repetition.\""
     },
+    FEEL("inya", "gideon", -1, "He dismissed her three wins as three nobodies."),
     {
       add: { aff_gideon: 0 }
     },
@@ -2595,6 +2607,7 @@ scene("table_settle", {
     { say: "noor", text: "\"It is not.\"" },
     { say: "rowan", text: "\"Then I'd like to build one.\"" },
     { say: "noor", text: "\"To be precise,\"" },
+    LEARN("noor_habit"),
     { text: "and there is, for the first time, something almost like delight under the dry courtesy," },
     { say: "noor", text: "\"you may use the hatch side. The benches are bolted in. You will need a bag.\"" },
     {
@@ -2610,9 +2623,12 @@ scene("table_settle", {
     },
     { text: "The room has two centers. His is no longer the only one." },
     { say: "noor", text: "\"To be precise, a winner who declines every challenger has not defended the seat.\"" },
+    LEARN("noor_1"),
+    FEEL("gideon", "noor", -1, "She ruled against him in front of the whole lounge."),
     { say: "gideon", text: "\"No luggage.\"" },
     { say: "rowan", text: "\"No stake. Nobody carries anything.\"" },
     { say: "gideon", text: "\"I do not play for nothing.\"" },
+    LEARN("gideon_x_never_for_nothing"),
     {
       say: "rowan",
       text: "\"Then play for the room. Everyone's going to watch, whatever you do. You may as well win in front of them.\""
@@ -2621,13 +2637,20 @@ scene("table_settle", {
       text: "He considers that for a long moment. And then, slowly, a thin smile appears on his face, the first real one all morning."
     },
     { say: "gideon", text: "\"How resourceful.\"" },
+    LEARN("gideon_habit"),
     { text: "He crosses the saloon, takes off his gloves, and sits at the worst table on the ship." },
+    LEARN("gideon_1"),
     {
       text: "The game takes twenty minutes, and it is, by all accounts, quite good. Inya waits him out for six turns, and he finally attacks first, and she loses by the width of a single rabbit. She shakes his hand afterwards and says \"Rematch\" and he says \"I should be delighted.\""
     },
+    LEARN("inya_deck", "inya_like_1"),
+    FEEL("inya", "gideon", 1, "He finally played her and agreed to a rematch."),
+    FEEL("gideon", "inya", 1, "She waited him out for six turns at the table."),
+    FEEL("inya", "noor", 1, "Her ruling got Inya the game she had waited for."),
     { text: "Nobody carries anything." },
     { flag: "ferry_table_settled" },
     { flag: "table_resolved" },
+    WITNESS(["gideon", "inya", "noor"], "rowan_x_built_table"),
     {
       add: { aff_inya: 4 }
     },
@@ -2695,6 +2718,7 @@ scene("inya_rematch", {
       say: "inya",
       text: "\"Don't let me win. Loser pays for the rolls. Two cinnamon rolls, six Smug Coins, no arguments.\""
     },
+    LEARN("inya_dislike_1"),
     { when: (s)=>!(!!s.flags["follow_nathan"]), jump: "next_6" },
     { say: "nathan", text: "\"I'll hold the bets! Nobody's betting! I'll hold the NOT-bets!\"", mood: "happy" },
     { when: (s)=>!(!!s.flags["follow_baylee"]), jump: "next_8" },
@@ -2710,9 +2734,12 @@ scene("inya_rematch", {
       mustWin: false,
       onWin: [
         { say: "inya", text: "\"Rude.\"" },
+        LEARN("inya_habit"),
         { text: "Instantly. Four seconds of furious sulking pass across her face. Then, very fast:" },
         { say: "inya", text: "\"Rematch. Not now. Later. On a real table. You owe me a real table.\"" },
+        LEARN("inya_like_1"),
         { say: "inya", text: "\"And I owe you rolls. I know. I pay what I owe.\"" },
+        LEARN("inya_x_pays_debts"),
         {
           add: { aff_inya: 3 }
         },
@@ -2731,6 +2758,8 @@ scene("inya_rematch", {
         { flag: "rowan_paid_rolls" }
       ]
     },
+    LEARN("inya_deck"),
+    TELL("inya", "rowan_deck"),
     { scene: "inya_rolls" },
     { scene: "post_inya" },
     { flag: "flag_inya_played" },
@@ -2853,6 +2882,7 @@ scene("table_payout", {
     {
       text: "Tomi finds you in the crowd afterwards and presses twenty Smug Coins into your palm. \"Gideon came in. As written. You were good for ten, wasn't it?\""
     },
+    LEARN("tomi_2"),
     { jump: "end_1" },
     { label: "next_2" },
     {
@@ -2864,6 +2894,7 @@ scene("table_payout", {
     {
       text: "Tomi finds you in the crowd afterwards and presses twenty Smug Coins into your palm. \"Against Gideon came in. You and four other optimists. I'm a poorer man, but a happier one.\""
     },
+    LEARN("tomi_2"),
     { jump: "end_1" },
     { label: "next_3" },
     {
@@ -2875,6 +2906,7 @@ scene("table_payout", {
     {
       text: "Tomi finds you afterwards and presses your ten Smug Coins back into your hand. \"No result, no money. All bets void.\""
     },
+    LEARN("tomi_2"),
     { jump: "end_1" },
     { label: "next_4" },
     { when: (s)=>!((!!s.flags["bet_gideon"]||!!s.flags["bet_inya"])), jump: "next_5" },

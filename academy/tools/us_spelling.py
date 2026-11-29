@@ -225,20 +225,21 @@ def save(path, old, new):
     print('geändert:', path)
     if not DRY: open(path, 'w', encoding='utf-8').write(new)
 
-for f in sorted(glob.glob('src/*.js')):
-    t = open(f, encoding='utf-8').read(); save(f, t, conv_js(t))
-for f in ['src/_head.html', 'src/_tail.html']:
-    t = open(f, encoding='utf-8').read(); save(f, t, conv_html(t))
-for f, keys, fmt in [('data/duel-lines.json', None, 'lines'), ('pa-data.json', None, 'bible'), ('files/assets/map/world.json', {'name', 'text', 'sign', 'label'}, 'world')]:
-    if not os.path.exists(f): continue
-    t = open(f, encoding='utf-8').read(); d = json.loads(t)
-    nd = walk(d, keys)
-    if nd == d: continue
-    if fmt == 'bible': new = json.dumps(nd, ensure_ascii=False, indent=1)
-    elif fmt == 'world':
-        new = json.dumps(nd, ensure_ascii=False, separators=(',', ':')) if '\n' not in t.strip() else json.dumps(nd, ensure_ascii=False, indent=1)
-    else:
-        ind = 2 if '\n  "' in t else (1 if '\n "' in t else None)
-        new = json.dumps(nd, ensure_ascii=False, indent=ind) + ('\n' if t.endswith('\n') else '')
-    save(f, t, new)
-print(sum(counts.values()), 'Ersetzungen;', ', '.join(f'{k}→{MAP[k]}:{v}' for k, v in sorted(counts.items(), key=lambda kv: -kv[1])[:60]))
+if __name__ == '__main__':                                             # als Modul (tools/knowledge.py) nur conv_text nutzen
+    for f in sorted(glob.glob('src/*.js')):
+        t = open(f, encoding='utf-8').read(); save(f, t, conv_js(t))
+    for f in ['src/_head.html', 'src/_tail.html']:
+        t = open(f, encoding='utf-8').read(); save(f, t, conv_html(t))
+    for f, keys, fmt in [('data/duel-lines.json', None, 'lines'), ('pa-data.json', None, 'bible'), ('files/assets/map/world.json', {'name', 'text', 'sign', 'label'}, 'world')]:
+        if not os.path.exists(f): continue
+        t = open(f, encoding='utf-8').read(); d = json.loads(t)
+        nd = walk(d, keys)
+        if nd == d: continue
+        if fmt == 'bible': new = json.dumps(nd, ensure_ascii=False, indent=1)
+        elif fmt == 'world':
+            new = json.dumps(nd, ensure_ascii=False, separators=(',', ':')) if '\n' not in t.strip() else json.dumps(nd, ensure_ascii=False, indent=1)
+        else:
+            ind = 2 if '\n  "' in t else (1 if '\n "' in t else None)
+            new = json.dumps(nd, ensure_ascii=False, indent=ind) + ('\n' if t.endswith('\n') else '')
+        save(f, t, new)
+    print(sum(counts.values()), 'Ersetzungen;', ', '.join(f'{k}→{MAP[k]}:{v}' for k, v in sorted(counts.items(), key=lambda kv: -kv[1])[:60]))

@@ -3,7 +3,7 @@
 // Beim Übertragen: helpers.story (= { world, scenes }) und helpers.data (Personen, Bezeichnungen; siehe data.json) muss der Lader bereitstellen;
 // io.popup({ type: 'aff' | 'met' | 'deck', … }) ist optional (ohne es entfallen nur die Einblendungen).
 // Der Runner muss Texte als Funktion erlauben (text: (s) => …, ausgewertet mit dem Spielstand) und beim card-Schritt die Seltenheit (rarity) beachten; s.deck = Rowans aktuelles Deck, s.owned = Sammlung je Seltenheit.
-const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN } = helpers;
+const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION } = helpers;
 // FREYAS ABENDE — eingehängt (Testfassung ab Tag 2, siehe 45-days.js und 90-people.js).
 //
 // SO IST ES EINGEHÄNGT:
@@ -129,7 +129,9 @@ scene("freya_evening", {
     { end: true },
     { label: "early" },
     { text: "Bungalow 2 is quiet. Freya is flat on the porch bench with a paperback over her face, and does not stir." },
+    LEARN("freya_x_book_on_face"),
     { when: (s)=>!!s.flags["freya_said_wicked"], think: "Not her hour yet. She did say: wicked by ten." },
+    { when: (s)=>!!s.flags["freya_said_wicked"], ...LEARN("freya_x_after_ten") },
     { when: (s)=>!s.flags["freya_said_wicked"], think: "Not her hour yet, by the look of it." },
     { end: true },
     { label: "twice" },
@@ -148,9 +150,12 @@ scene("freya_visit1", {
     { when: (s)=>s.minutes < 1290, say: "freya", text: "\"It is not ten.\" The book does not move. \"But I will allow it. Early is a kind of compliment.\" It comes off; she sits up, grinning, and moves down to the top step." },
     { when: (s)=>s.minutes >= 1290, text: "Freya sits on the top step in her shirtsleeves, tie pulled loose, the red jacket folded beside her like a flag. A bottle of something clear stands by her hand, next to two small glasses." },
     { when: (s)=>s.minutes >= 1290, say: "freya", text: "\"Rowan.\" Not a greeting so much as a verdict. Then a slow, wide grin. \"Good. I hoped it would be you. After ten, I generally get what I hope for.\"" },
+    LEARN("freya_x_dorm", "freya_x_after_ten"),
     { say: "hedda", alias: FALIAS.hedda, text: "\"Good. A witness.\" She raps the clipboard at you. \"This lamp kills forty moths a night. I've counted. I want it OFF.\"" },
     NOTE("hedda", "Has counted the moths the porch lamp of bungalow 2 kills: forty a night."),
+    LEARN("hedda_x_lamp_moths"),
     { say: "freya", text: "\"And I want it on.\" She points her glass at you. \"Somebody has come up my path, Hedda. I should like to watch him go red.\"" },
+    WITNESS(["hedda", "trixie"], "freya_x_flirting_rowan"),
     { choice: [
       { text: "\"I'm not going to go red.\"", steps: [
         { say: "rowan", text: "\"I'm not going to go red.\"" },
@@ -174,23 +179,30 @@ scene("freya_visit1", {
     { when: (s)=>!s.flags["freya_lamp_off"], say: "trixie", alias: FALIAS.trixie, text: "\"Half an hour, then off!\" Trixie swings her feet up onto the rail. \"Moths are ever so patient. They'll wait half an hour if you ask nicely.\"" },
     { when: (s)=>!s.flags["freya_lamp_off"], say: "hedda", alias: FALIAS.hedda, text: "\"Thirty minutes.\" She sets a tin egg timer on the sill and climbs down. \"And then bed. Gulls at half past five; somebody on this island has to count them.\"" },
     { when: (s)=>!!s.flags["freya_lamp_off"], say: "hedda", alias: FALIAS.hedda, text: "Hedda climbs down off the chair, glowing with victory. \"Bed. Gulls at half past five; somebody on this island has to count them.\"" },
+    LEARN("hedda_5"),
     { say: "hedda", alias: FALIAS.hedda, text: "She points the clipboard at the bottle. \"Water, Freya. One glass for every one of those.\"" },
     NOTE("hedda", "Tells Freya to drink a glass of water for every glass from the bottle."),
+    LEARN("hedda_x_minds_freya"),
     NOTE("hedda", "Counts the gulls every morning at half past five."),
     { say: "freya", text: "\"Yes, Mother.\"" },
     { say: "trixie", alias: FALIAS.trixie, text: "The door bangs behind Hedda. Trixie hops off the rail and leans in to you, as if passing on something about a hive. \"She's been watching the path since supper, you know.\"" },
+    LEARN("hedda_x_dorm"),
     { say: "freya", text: "\"I was watching the sea. The path was in the way.\"" },
+    LEARN("freya_x_watched_path"),
     { say: "trixie", alias: FALIAS.trixie, text: "\"Course you were.\" She pats the bee on her collar, as if they both know, and skips off round the side of the bungalow to say goodnight to a bee hotel she has nailed up under the eaves." },
     NOTE("freya", "Trixie says she watched the path all evening for him; Freya says she was watching the sea."),
     NOTE("trixie", "Has nailed up a bee hotel under the eaves of bungalow 2 and says goodnight to it."),
+    LEARN("trixie_2", "trixie_x_dorm"),
     { say: "freya", text: "\"Sit. Here, by me. Not that end; there is a splinter there, and I am saving it for somebody I dislike.\" She pours two glasses and holds one out to you between two fingers." },
     NOTE("freya", "Keeps the splintery end of her step for people she dislikes."),
+    LEARN("freya_x_splinter_seat"),
     { choice: [
       { text: "Take the glass.", steps: [
         { text: "It smells of aniseed and goes down like a lit match." },
         { say: "rowan", text: "\"What *is* that?\"" },
         { say: "freya", text: "\"Something from home. It tastes of liquorice and bad decisions. Only the liquorice is guaranteed.\"" },
         NOTE("freya", "Drinks something clear from home that smells of aniseed: \"liquorice and bad decisions\", she says."),
+        LEARN("freya_x_aniseed_spirit"),
       ] },
       { text: "\"Water for me, if there's any going.\"", steps: [
         { say: "rowan", text: "\"Water for me, if there's any going.\"" },
@@ -198,16 +210,19 @@ scene("freya_visit1", {
         { text: "She goes in and comes back with a jug and a tin mug, and no fuss at all." },
         { say: "freya", text: "\"Good. I like a man who knows his own glass. After ten they are rarer than you would think.\"" },
         NOTE("freya", "Likes it when somebody knows his own glass and asks for water."),
+        LEARN("freya_like_2"),
         { flag: "freya_water" }
       ] }
     ] },
     { say: "freya", text: "She lifts her glass at the night in general. \"To Hedda's moths. May every one of them find a lamp that loves it back.\"" },
     NOTE("freya", "Proposes toasts to absurd things; one night, to Hedda's moths."),
+    LEARN("freya_habit"),
     { text: "You drink to the moths. She settles back on her elbows and looks at you as if you were the view." },
     { when: (s)=>!!s.flags["chat_freya_2"], say: "freya", text: "\"So. I said that by ten I would tell you what I think of you, and then what I should like to do about it.\"" },
     { when: (s)=>!s.flags["chat_freya_2"], say: "freya", text: "\"So. This is how I am after ten. First I tell you what I think of you. Then what I should like to do about it.\"" },
     { say: "freya", text: "\"What I think: you have a good mouth that you do not use enough, and you sit as if somebody might take the step away. I like both.\" A comfortable pause. \"One of them I should like to fix.\"" },
     NOTE("freya", "After ten she tells you what she thinks of you, and then what she would like to do about it."),
+    LEARN("freya_4"),
     { choice: [
       { text: "\"…Which one?\"", hint: "Play along", steps: [
         { say: "rowan", text: "\"…Which one?\"" },
@@ -229,10 +244,12 @@ scene("freya_visit1", {
       ] }
     ] },
     { say: "freya", text: "\"Your hands are shaking, Rowan.\" Not teasing, this time; only looking. \"Is it the step, or is it me?\"" },
+    TELL("freya", "rowan_x_hands_shake"),
     { text: "She does not wait for an answer. She puts her own hand down flat on the step beside yours, an inch away, not touching, the way you would set a cup down near somebody." },
     { say: "freya", text: "\"There. Two hands on this step, and only one is shaking. Between us it averages out.\"" },
     { say: "freya", text: "\"And so that nobody is surprised later: I flirt because it is fun, and I mean every word. I do not mean anything I have not said.\"" },
     NOTE("freya", "Flirts because it is fun and means every word, but nothing she has not said."),
+    LEARN("freya_x_flirts_for_fun"),
     { say: "freya", text: "\"Come again. Another night. Bring that face.\"" },
     { when: (s)=>!s.flags["freya_lamp_off"], say: "freya", text: "On the sill the egg timer goes off with a tinny clatter. A small hand comes out of a window and switches off the lamp. \"Hedda,\" says Freya to the dark, with enormous approval." },
     { when: (s)=>!!s.flags["freya_lamp_off"], text: "Somewhere inside, an alarm clock goes off: Hedda, going to bed on the stroke. Freya laughs until she has to put her glass down." },
@@ -248,17 +265,22 @@ scene("freya_visit2", {
   steps: [
     { show: "trixie" },
     { text: "Bungalow 2's porch is dark tonight. Only Trixie is on it, cross-legged under the eaves with a torch, explaining something to the bee hotel." },
+    LEARN("trixie_1"),
     { say: "trixie", alias: FALIAS.trixie, text: "\"Oh! It's you! Good.\" The torch swings round. \"She's round the back, on the steps. She said if it's you, send you round. If it's anyone else, she's dead.\"" },
     { say: "trixie", alias: FALIAS.trixie, text: "\"Are you nervous, or just walking? Your face does the same thing for both.\" A gap-toothed beam. \"Never mind. The bees say good luck.\"" },
     NOTE("trixie", "Asks blunt, kind questions, like whether you are nervous or just walking."),
+    LEARN("trixie_8"),
     { text: "Behind the bungalow, three wooden steps go down into the sand. The cove opens out in front of them, flat and silver, and far along the beach the Bonfire Pit is a small orange eye." },
     { text: "Freya sits on the bottom step with her boots off and her feet in the cold sand. Beside her: the bottle, one glass, and a jam jar with a candle in it." },
     { say: "freya", text: "\"I bet myself a glass that you would come back.\" She pours it, and drinks it, with great satisfaction. \"I always pay my debts.\"" },
     NOTE("freya", "Makes bets with herself, and pays them off in drink."),
+    LEARN("freya_x_bets_herself"),
     { say: "hedda", alias: FALIAS.hedda, text: "Above you a window bangs open. \"If you two are going to flirt, do it QUIETER. Some of us are up with the gulls.\"" },
     { say: "freya", text: "\"We are not flirting, Hedda. I am flirting. He is going red.\"" },
     { say: "hedda", alias: FALIAS.hedda, text: "\"Then tell him to go red QUIETER.\" The window bangs shut." },
+    TELL("hedda", "freya_x_flirting_rowan"),
     { say: "freya", text: "\"Now. Where I am from, the dark lasts so long that people invent games for it. This is the best one. Two people, one candle. You look at each other. Whoever looks away first pays a forfeit, and the other one chooses it.\"" },
+    LEARN("freya_x_staring_game", "freya_x_dark_winters"),
     { choice: [
       { text: "\"Deal.\"", steps: [
         { say: "rowan", text: "\"Deal.\"" },
@@ -267,6 +289,7 @@ scene("freya_visit2", {
       ] },
       { text: "\"Being stared at is the one thing I'm bad at. You've seen my hands.\"", hint: "Honest", steps: [
         { say: "rowan", text: "\"Being stared at is the one thing I'm bad at. You've seen my hands.\"" },
+        TELL("freya", "rowan_x_hands_shake"),
         { say: "freya", text: "\"I have. That is why it is a good game for you.\" Then, more quietly: \"But not if it is a bad one. Say which.\"" },
         { choice: [
           { text: "\"…One round. Go easy.\"", steps: [
@@ -294,6 +317,7 @@ scene("freya_visit2", {
     { say: "freya", text: "The candle has burned down to a stub. \"I should like to kiss you goodnight, Rowan. Only that, tonight.\"" },
     { say: "freya", text: "\"You may say no, and I will like you exactly as much. Possibly more. It is rare.\"" },
     NOTE("freya", "Asks before she kisses anybody, and means it when she says no is fine."),
+    LEARN("freya_x_asks_first"),
     { choice: [
       { text: "\"Yes.\"", steps: [
         { say: "rowan", text: "\"Yes.\"" },
@@ -305,6 +329,7 @@ scene("freya_visit2", {
         { say: "rowan", text: "\"I'd like to. Can we go slower than that?\"" },
         { say: "freya", text: "\"Slower. I can do slower. I come from a place where the sun takes three months to come up.\"" },
         NOTE("freya", "Comes from a place where the sun takes three months to come up."),
+        LEARN("freya_x_dark_winters"),
         { text: "She kisses two of her own fingertips instead, and touches them, very lightly, to the back of your hand." },
         AFF("freya", 1, "Asked for slower, plainly"),
         { flag: "freya_slow" }
@@ -313,6 +338,7 @@ scene("freya_visit2", {
         { say: "rowan", text: "\"No. I don't think I want that.\"" },
         { say: "freya", text: "\"Then no.\" No pause, no sulk; she simply believes you. \"Thank you for saying it with your mouth. Most people say it with their feet, halfway down the path.\"" },
         NOTE("freya", "Takes a no said out loud at once, and thinks better of you for it."),
+        LEARN("freya_like_1"),
         AFF("freya", 2, "Said no straight out"),
         { flag: "freya_no_kiss" }
       ] }
@@ -343,6 +369,7 @@ scene("freya_blink", {
         { text: "You last eleven seconds, which is ten more than you expected. Then the sea becomes extremely interesting." },
         { say: "freya", text: "\"Eleven. That is respectable. My cousin managed four, and he was pretending to be a bear at the time.\"" },
         NOTE("freya", "Has a cousin who once lasted four seconds at the staring game while pretending to be a bear."),
+        LEARN("freya_x_bear_cousin"),
         { flag: "freya_blink_freya" }
       ] },
       { text: "\"Hedda's watching us from the window.\"", hint: "Cheat", steps: [
@@ -358,12 +385,14 @@ scene("freya_blink", {
         { say: "rowan", text: "\"Tell me one true thing nobody else here knows.\"" },
         { text: "She thinks about it properly, which you had not expected." },
         { say: "freya", text: "\"I have never read the end of the book I keep on my face. Not once, and I have had it for years. I know who did it.\" A shrug. \"I do not want to find out I am right. It would spoil it.\"" },
-        NOTE("freya", "Has never read the end of the book she keeps on her face, although she knows who did it.")
+        NOTE("freya", "Has never read the end of the book she keeps on her face, although she knows who did it."),
+        LEARN("freya_x_unread_ending")
       ] },
       { text: "\"Sing something. From home.\"", steps: [
         { say: "rowan", text: "\"Sing something. From home.\"" },
         { text: "She does not even pretend to be shy. She stands up on the step and sings, at full voice, a song with a great many verses about a fisherman, a goat and a misunderstanding." },
         NOTE("freya", "Sings loudly and without any shyness, including a very long song from home about a fisherman and a goat."),
+        LEARN("freya_x_sings_loud"),
         { say: "hedda", alias: FALIAS.hedda, text: "From the window: \"FREYA.\"" },
         { say: "freya", text: "\"He won, Hedda! It is a debt of honor!\" And she finishes the last verse anyway, with feeling." }
       ] }
@@ -390,6 +419,7 @@ scene("freya_blink", {
 const FREYA_STEP_EVENING = [
   { text: "She pulls the cork at last, and the night turns back into an ordinary good one. She tells you about the worst ski instructor she ever had, at length and with impressions." },
   NOTE("freya", "Skis, and does impressions of the worst ski instructor she ever had."),
+  LEARN("freya_x_skis"),
   { text: "You laugh until your ribs hurt. Somewhere along the beach, a moth sheet glows like a small cinema screen." },
   { say: "freya", text: "\"Goodnight, Rowan. Mind the top step; it still has opinions.\"" }
 ];
@@ -403,12 +433,16 @@ scene("freya_visit3", {
     { text: "As you come along the row, the door of bungalow 2 opens and two people back out of it carrying a bedsheet." },
     { say: "trixie", alias: FALIAS.trixie, text: "\"Moth night!\" Trixie has a paraffin lamp in one hand and a roll of tape in the other. \"We're doing a census! You hang a sheet with a lamp behind it, and they all come and say hello!\"" },
     NOTE("trixie", "Holds moth nights: a sheet, a lamp behind it, and a census of whatever comes."),
+    LEARN("trixie_x_moth_nights"),
     { say: "hedda", alias: FALIAS.hedda, text: "\"Trixie's doing a census.\" Hedda has the other end of the sheet, and a pencil in her teeth, which she removes. \"I'm making sure nobody treads on them.\"" },
     NOTE("hedda", "Goes along on Trixie's moth nights to make sure nobody treads on the moths."),
+    LEARN("hedda_x_moth_guard"),
     { say: "hedda", alias: FALIAS.hedda, text: "\"We're out till dawn. Freya's round the back.\" A narrow, assessing look, which has a long way to travel upwards. \"She's had one glass. I counted.\"" },
     NOTE("hedda", "Keeps count of how many glasses Freya has had."),
+    LEARN("hedda_x_minds_freya"),
     { say: "trixie", alias: FALIAS.trixie, text: "\"There's water by your bunk, Freya!\" she bellows at the bungalow, and off they go towards the Bonfire Pit, the sheet flapping between them like a flag of surrender." },
     NOTE("trixie", "Leaves a glass of water by Freya's bunk."),
+    LEARN("trixie_x_minds_freya"),
     { text: "Behind the bungalow the steps are where they were, and so is she. No candle tonight: only the cove, very still, with the moon laid down across it." },
     { text: "The bottle stands beside her, corked. There is one glass, half full, and it stays half full." },
     { say: "freya", text: "\"Rowan. Sit with me.\" She does not grin this time. She looks at you levelly, without a trace of it, which is somehow worse." },
@@ -418,6 +452,7 @@ scene("freya_visit3", {
     NOTE("freya", "Asked him to stay after one glass, on purpose, so that it was her asking and not the bottle."),
     { say: "freya", text: "\"And so it is said before and not after: this is not the start of a love story. I do not want one. I like you, I should like a good night, and coffee in the morning. That is the whole offer.\"" },
     NOTE("freya", "Says plainly she does not want a love story: a good night and coffee in the morning is the whole offer."),
+    LEARN("freya_x_no_love_story"),
     { say: "freya", text: "\"It is a good offer.\" The corner of her mouth moves. \"But it is only an offer. No is a perfectly good word on this step.\"" },
     { choice: [
       { text: "\"Yes. I'd like that.\"", steps: [
@@ -444,6 +479,7 @@ scene("freya_visit3", {
         { say: "freya", text: "\"Then that is what we have.\" No pause at all. \"Do not look like that, Rowan; I am not wounded. I asked a question and you gave me a real answer.\"" },
         { say: "freya", text: "\"Most people answer that question with a maybe, or an early start they have just remembered. A plain no is a compliment.\"" },
         NOTE("freya", "Takes a plain no as a compliment."),
+        LEARN("freya_like_1"),
         AFF("freya", 2, "Gave her a real answer"),
         { flag: "freya_declined" },
         ...FREYA_STEP_EVENING
@@ -454,6 +490,7 @@ scene("freya_visit3", {
     { label: "friends" },
     { text: "Behind bungalow 2 the steps are where they were, and so is Freya, with the bottle and two glasses and the moon on the cove." },
     { text: "From somewhere along the beach comes Trixie's voice, telling a moth it is beautiful, and Hedda's, telling Trixie to keep her voice down for the moth." },
+    LEARN("trixie_1"),
     { say: "freya", text: "\"Rowan. Sit.\" She hands you a glass without a speech. \"You said no to a kiss the other night, and you said it properly. So I shall not ask you anything of that kind again.\"" },
     NOTE("freya", "Promised never to ask him for more than friendship again after he said no to a kiss."),
     { say: "freya", text: "\"I am telling you so that you can stop waiting for it. You have been sitting on this step like a man waiting for a bus.\"" },
@@ -471,6 +508,7 @@ scene("freya_visit3", {
     ] },
     { text: "So instead she explains her deck to you. As far as you can follow, it is a snowball fight with excellent paperwork, and she has never lost one." },
     NOTE("freya", "Her deck, as far as he can follow, is a snowball fight with excellent paperwork, and she says she has never lost one."),
+    LEARN("freya_deck"),
     { say: "freya", text: "\"Goodnight, friend Rowan. That is not a demotion. I keep the good ones.\"" },
     AFF("freya", 1, "Kept coming anyway"),
     { flag: "freya_friends" },
@@ -485,6 +523,7 @@ scene("freya_night", {
     { text: "At the door she stops with her hand on it, and turns round." },
     { say: "freya", text: "\"Once more, out loud. I do not do maybe, and I do not do nods in the dark.\"" },
     NOTE("freya", "Wants a yes out loud at the door, every time: no maybes, no nods in the dark."),
+    LEARN("freya_x_asks_first"),
     { say: "freya", text: "\"Yes, or not tonight. Both are good answers. I have heard both before, and liked the people who said them.\"" },
     { choice: [
       { text: "\"Yes.\"", steps: [
@@ -523,16 +562,19 @@ scene("freya_morning", {
     NOTE("freya", "Keeps black coffee in a steel flask, strong enough to stand a spoon in."),
     { text: "Through the window, down on the beach, a small voice is counting. \"Twenty-nine. Thirty. Thirty-one…\"" },
     NOTE("hedda", "Counts the gulls every morning at half past five."),
+    LEARN("hedda_5"),
     { say: "freya", text: "\"Hedda is doing the gulls. When she reaches the end, she comes in for her notebook. You have perhaps four minutes. Or you may stay, and be counted.\"" },
     { choice: [
       { text: "Take the coffee and stay.", steps: [
         { text: "You take it. She says nothing about last night, and neither do you. You drink coffee strong enough to stand a spoon in, side by side, and watch the window go from gray to pale." },
         { say: "freya", text: "\"This is the best part,\" she says eventually, to the window. \"Do not tell anybody. They will all want some.\"" },
+        LEARN("freya_like_6"),
         NOTE("freya", "Calls coffee in the quiet morning \"the best part\", and asked him not to tell anybody."),
         AFF("freya", 2, "Stayed for coffee"),
         { show: "hedda" },
         { text: "The door opens. Hedda comes in for her notebook, sees you, and stops dead." },
         { say: "hedda", alias: FALIAS.hedda, text: "\"…Thirty-eight gulls.\" She picks up the notebook. \"I am writing down thirty-eight gulls. That is ALL I am writing down.\"" },
+        TELL("hedda", "rowan_x_slept_with_freya"),
         { text: "She goes out again. Behind her coffee, Freya is shaking with silent laughter." },
         { say: "freya", text: "\"Come and sit on my step again, Rowan. Nothing has to be different.\"" },
         { say: "freya", text: "\"And the bunk is too short and the blanket smells of aniseed, and you are welcome in it whenever you like. That is not a question. It is a standing offer, like the step.\"" }
@@ -540,8 +582,10 @@ scene("freya_morning", {
       { text: "\"Should we talk about last night?\"", steps: [
         { say: "rowan", text: "\"Should we talk about last night?\"" },
         { say: "freya", text: "\"No.\" Level, not unkind. \"It was good. That is the whole report.\"" },
+        LEARN("freya_like_6"),
         { say: "freya", text: "\"I will say one thing, in the morning, so that you know it is sober. I like you. I do not want a sweetheart. Both are true, and neither one is a promise.\"" },
         NOTE("freya", "Says she likes him and does not want a sweetheart, and that neither is a promise."),
+        LEARN("freya_x_no_love_story"),
         { choice: [
           { text: "\"That suits me.\"", steps: [
             { say: "rowan", text: "\"That suits me.\"" },
@@ -551,6 +595,7 @@ scene("freya_morning", {
             { say: "rowan", text: "\"I don't know yet if it suits me. But I heard you.\"" },
             { say: "freya", text: "\"That is fair. When you know, tell me, and I will not break. I am not made of glass, Rowan. I come from a long way north of glass.\"" },
             NOTE("freya", "Does not want to be handled as if she might break: \"a long way north of glass\"."),
+            LEARN("freya_dislike_3"),
             AFF("freya", 1, "Didn't pretend")
           ] }
         ] },
@@ -564,6 +609,7 @@ scene("freya_morning", {
         { show: "hedda" },
         { text: "The back steps do not creak. Hedda, however, is standing at the bottom of them with her notebook." },
         { say: "hedda", alias: FALIAS.hedda, text: "\"— thirty-seven, thirty-eight —\" She sees you. A pause. \"— thirty-nine.\"" },
+        TELL("hedda", "rowan_x_slept_with_freya"),
         { text: "She writes it down. You are fairly sure you are thirty-nine." }
       ] }
     ] },
@@ -599,6 +645,7 @@ scene("freya_nathan", {
     { say: "nathan", text: "\"ROWAN. Don't sit down. Interrogations are standing up. I read that somewhere.\"" },
     { say: "nathan", text: "\"Your bunk has not been slept in. I checked. I checked TWICE. Once at two and once at four. I'm not proud of the four.\"" },
     NOTE("nathan", "Notices an empty bunk, and checked it twice in the night (at two and at four)."),
+    LEARN("nathan_x_checked_bunk"),
     { say: "baylee", text: "\"He woke me for the four.\"" },
     { say: "nathan", text: "\"So. Where. Were. You.\" He holds up a finger for every word, and then one more, for emphasis." },
     { choice: [
@@ -612,12 +659,15 @@ scene("freya_nathan", {
         { choice: [
           { text: "\"Yes. Freya.\"", steps: [
             { say: "rowan", text: "\"Yes. Freya.\"" },
-            { flag: "freya_nathan_told" }
+            { flag: "freya_nathan_told" },
+            WITNESS(["nathan", "baylee"], "rowan_x_slept_with_freya")
           ] },
           { text: "\"I'm not going to confirm that.\"", steps: [
             { say: "rowan", text: "\"I'm not going to confirm that.\"" },
             { say: "baylee", text: "\"That's a yes.\" Into the coffee. \"Where I'm from, that's a yes.\"" },
             NOTE("baylee", "Where he is from, refusing to confirm something counts as a yes."),
+            LEARN("baylee_x_farm_sayings"),
+            WITNESS(["nathan", "baylee"], "rowan_x_slept_with_freya"),
             { flag: "freya_nathan_told" }
           ] }
         ] }
@@ -626,6 +676,7 @@ scene("freya_nathan", {
         { say: "rowan", text: "\"With Freya.\"" },
         { text: "Nathan opens his mouth. Nothing comes out of it, which you have never seen happen before." },
         { say: "baylee", text: "\"Huh.\" He goes back to the boot. \"Good for you.\"" },
+        WITNESS(["nathan", "baylee"], "rowan_x_slept_with_freya"),
         AFF("nathan", 1, "Told me straight"),
         { flag: "freya_nathan_told" }
       ] },
@@ -634,6 +685,7 @@ scene("freya_nathan", {
         { text: "It visibly costs him something. He holds the question in for a count of five, like somebody holding a sneeze." },
         { say: "nathan", text: "\"Okay. Okay! Not saying is allowed. It's in the roommate rules. I'm writing the roommate rules. It's rule four.\"" },
         NOTE("nathan", "Keeps a secret if you ask him first. Has started writing roommate rules (rule four: not saying is allowed)."),
+        LEARN("nathan_x_roommate_rules"),
         { say: "nathan", text: "\"But if you're okay, blink twice. That's rule five. I just made rule five.\"" },
         { choice: [
           { text: "Blink twice.", steps: [
@@ -648,10 +700,12 @@ scene("freya_nathan", {
           ] }
         ] },
         { say: "baylee", text: "\"Moth dust.\" He points at your sleeve with the mug, without looking up. \"Just saying.\"" },
-        { say: "nathan", text: "\"BAYLEE. Rule four!\" He claps his hands over his ears. \"I didn't hear that. I'm not deducing anything. I'm deducing NOTHING.\"" }
+        { say: "nathan", text: "\"BAYLEE. Rule four!\" He claps his hands over his ears. \"I didn't hear that. I'm not deducing anything. I'm deducing NOTHING.\"" },
+        TELL("baylee", "rowan_x_slept_with_freya")
       ] }
     ] },
     { when: (s)=>!!s.flags["freya_nathan_told"], say: "nathan", text: "\"FREYA. Freya under-the-book Freya. Freya who lies across two chairs and makes Hedda move her petitions.\"" },
+    { when: (s)=>!!s.flags["freya_nathan_told"], ...LEARN("freya_x_book_on_face") },
     { when: (s)=>!!s.flags["freya_nathan_told"], say: "nathan", text: "\"Is she your GIRLFRIEND? Do I have to be nice to her? I'm already nice to her. Do I have to be NICER?\"" },
     { when: (s)=>!!s.flags["freya_nathan_told"], choice: [
       { text: "\"It's not like that. It's casual. We both like it that way.\"", steps: [
@@ -661,7 +715,8 @@ scene("freya_nathan", {
         NOTE("baylee", "Compares a casual thing to a cat that visits: you do not own it, it just comes by."),
         { say: "nathan", text: "\"BAYLEE.\"" },
         { say: "baylee", text: "\"Good cats, those. You don't own them. They just come by.\" He finishes the boot. \"Best kind.\"" },
-        NOTE("baylee", "Has a farm saying for everything, and the saying is usually right.")
+        NOTE("baylee", "Has a farm saying for everything, and the saying is usually right."),
+        LEARN("baylee_x_farm_sayings")
       ] },
       { text: "\"No more questions. Seriously.\"", steps: [
         { say: "rowan", text: "\"No more questions. Seriously.\"" },
@@ -676,12 +731,14 @@ scene("freya_nathan", {
     { when: (s)=>!(s.flags["nathan_tell_beat"] && s.flags["nathan_read_list"]), say: "nathan", text: "\"I won't! I —\" He stops, and visibly remembers something. \"Wait. My mom says you ask FIRST. So I'm asking first. Is it okay if I don't tell anyone?\"" },
     { when: (s)=>!(s.flags["nathan_tell_beat"] && s.flags["nathan_read_list"]), say: "nathan", text: "\"She'd be so proud. I'm going to write and tell her. Not about THIS. About the asking.\"" },
     NOTE("nathan", "His mom taught him to ask before telling somebody's secret, not after."),
+    LEARN("nathan_x_asks_before_telling"),
     { choice: [
       { text: "\"That's the right order. Thanks, Nathan.\"", steps: [
         { say: "rowan", text: "\"That's the right order. Thanks, Nathan.\"" },
         { when: (s)=>!!(s.flags["nathan_tell_beat"] && s.flags["nathan_read_list"]), say: "nathan", text: "\"This is a REAL one.\" Both hands over his mouth, muffled. \"Not like the Wildcard. That one lasted eleven people, and then it was just true.\"" },
         { when: (s)=>!(s.flags["nathan_tell_beat"] && s.flags["nathan_read_list"]), say: "nathan", text: "\"This is a REAL secret.\" Both hands over his mouth, muffled. \"I've never had a real one. I've had a surprise party, once, and I told the person.\"" },
         NOTE("nathan", "Has never kept a real secret before; he once told somebody about their own surprise party."),
+        LEARN("nathan_x_bad_with_secrets"),
         { say: "nathan", text: "\"This one stays in bungalow 7. Baylee, it stays in bungalow 7.\"" },
         { say: "baylee", text: "\"Wasn't going anywhere.\"" },
         AFF("nathan", 2, "Trusted me with it"),
@@ -692,6 +749,7 @@ scene("freya_nathan", {
         { say: "nathan", text: "\"I will last until GRADUATION.\" Hand on his heart. \"Baylee, time me.\"" },
         { say: "baylee", text: "\"Starting now.\" He does not look at a clock. He does not own one." },
         NOTE("baylee", "Does not own a clock."),
+        LEARN("baylee_x_no_clock"),
         AFF("nathan", 1, "Believed in me, sort of"),
         { flag: "freya_nathan_secret" }
       ] }
@@ -701,6 +759,7 @@ scene("freya_nathan", {
     { say: "baylee", text: "\"You look like you slept.\" A beat. \"Some.\"" },
     { say: "nathan", text: "\"Also I'm leaving the porch light on. From now on. In case.\" Very casually, to the ceiling. \"For moths. I like moths now.\"" },
     NOTE("nathan", "Has started leaving the porch light of bungalow 7 on, \"for moths\"."),
+    LEARN("nathan_x_porch_light"),
     NOTE("nathan", "Keeps a secret if you ask him first."),
     AFF("baylee", 1, "Cold coffee, no questions"),
     { time: 15 }
@@ -714,9 +773,11 @@ scene("freya_again", {
     // Bühne (wechselt mit der Besuchszahl); auf Stufe 3 sind die Mitbewohnerinnen noch da
     { when: (s)=>FV(1)(s) && FTIER(s) < 3, text: "A new banner is drying on the porch rail of bungalow 2: SHARE THE BEACH WITH THE CRABS. Freya sits on the step below it, glass in hand, like its patron." },
     { when: FV(1), ...NOTE("hedda", "Paints protest banners and dries them on the porch rail of bungalow 2.") },
+    { when: FV(1), ...LEARN("hedda_3") },
     { when: (s)=>FV(2)(s) && FTIER(s) < 3, text: "Freya is on the back steps, boots off, feet in the sand. Somebody has left a white sheet pegged up along the beach behind her, glowing faintly in the dark." },
     { when: (s)=>FV(0)(s) && FTIER(s) < 3, text: "Freya is flat along the porch bench with a paperback over her face, although it is well after dark. A protest, you gather, against the heat." },
     { when: (s)=>FV(0)(s) && FTIER(s) < 3, ...NOTE("freya", "Sometimes lies under her paperback even after dark, as a protest against the heat.") },
+    { when: (s)=>FV(0)(s) && FTIER(s) < 3, ...LEARN("freya_x_book_on_face", "freya_dislike_6") },
     { when: (s)=>FV(1)(s) && FT(3)(s), show: ["hedda", "trixie"] },
     { when: (s)=>FV(1)(s) && FT(3)(s), text: "The porch of bungalow 2 is full tonight: Hedda painting a banner, Trixie on the rail with her heels swinging, and Freya on the top step with her glass, watching the path." },
     { when: (s)=>FV(1)(s) && FT(3)(s), ...NOTE("hedda", "Paints protest banners and dries them on the porch rail of bungalow 2.") },
@@ -724,6 +785,7 @@ scene("freya_again", {
     { when: (s)=>FV(2)(s) && FT(3)(s), text: "Trixie is on the porch rail, Hedda on the step below her with a pot of glue and a placard. Freya has the top step, and the bottle, and the best view of you coming." },
     { when: (s)=>FV(0)(s) && FT(3)(s), show: ["hedda", "trixie"] },
     { when: (s)=>FV(0)(s) && FT(3)(s), text: "Hedda is on the porch, eating a carrot with great moral force. Trixie is under the eaves, talking to the bee hotel. Freya sits up the moment she sees you." },
+    { when: (s)=>FV(0)(s) && FT(3)(s), ...LEARN("hedda_2", "trixie_1") },
     // Begrüßung nach Stand
     { when: (s)=>!!s.flags["freya_slept"] && FTIER(s) < 3, say: "freya", text: "\"Rowan.\" She makes room, easy as anything. \"Sit. Nothing to report. It is my favorite kind of evening.\"" },
     { when: (s)=>!s.flags["freya_slept"] && !!(s.flags["freya_declined"] || s.flags["freya_friends"]), say: "freya", text: "\"Friend Rowan. Sit. I have saved you the end without the splinter.\"" },
@@ -731,8 +793,10 @@ scene("freya_again", {
     // Stufe 1: necken
     { when: (s)=>FT(1)(s) && FV(1)(s), say: "freya", text: "\"Hedda has a new petition. It is against me; apparently I sing on the back steps.\" She considers this. \"I signed it. It is a fair petition.\"" },
     { when: (s)=>FT(1)(s) && FV(1)(s), ...NOTE("hedda", "Started a petition against Freya singing on the back steps; Freya signed it.") },
+    { when: (s)=>FT(1)(s) && FV(1)(s), ...LEARN("hedda_4", "freya_x_sings_loud") },
     { when: (s)=>FT(1)(s) && FV(2)(s), say: "freya", text: "\"Trixie talks in her sleep. To the bees. Last night it was about rent.\" Thoroughly pleased to be indiscreet. \"Do not tell her I told you. Tell her I told everybody.\"" },
     { when: (s)=>FT(1)(s) && FV(2)(s), ...NOTE("trixie", "Talks to the bees in her sleep, according to Freya; once it was about rent.") },
+    { when: (s)=>FT(1)(s) && FV(2)(s), ...LEARN("trixie_x_sleep_talks") },
     { when: (s)=>FT(1)(s) && FV(0)(s), say: "freya", text: "The book lifts a quarter of an inch. \"You have caught the sun on your nose. It suits you. I say so in case nobody else has had the manners.\"" },
     // Stufe 2: sagt laut, was ihr Spaß macht
     { when: (s)=>FT(2)(s) && FV(1)(s), say: "freya", text: "\"Do you know my favorite thing on this island? Not the sea. The half-second before you go red, while you are still deciding whether to.\"" },
@@ -741,6 +805,7 @@ scene("freya_again", {
     { when: (s)=>FT(2)(s) && FV(2)(s), say: "freya", text: "She looks you over, slowly and entirely on purpose, from your shoes to your hair, and watches it land. \"That. I could do that all evening. It is better than a fire, and cheaper.\"" },
     { when: (s)=>FT(2)(s) && FV(0)(s), say: "freya", text: "The book comes off. \"I thought about you at supper. Not sweetly.\" Thoroughly pleased with herself. \"Hedda asked what I was smiling at, so I told her. She has gone to bed early, in protest.\"" },
     { when: (s)=>FT(2)(s) && FV(0)(s), ...NOTE("freya", "Tells her roommates exactly what she thinks about him, which sends Hedda to bed in protest.") },
+    { when: (s)=>FT(2)(s) && FV(0)(s), ...TELL("hedda", "freya_x_flirting_rowan") },
     // Stufe 3: offen forsch, vor den Mitbewohnerinnen
     { when: (s)=>FT(3)(s) && FV(1)(s), say: "freya", text: "\"Rowan. Good. Come here and sit where I can reach you.\" She pats her own knee, and then, as a concession to the public, the step." },
     { when: (s)=>FT(3)(s) && FV(1)(s), say: "hedda", alias: FALIAS.hedda, text: "\"I am RIGHT HERE, Freya.\"" },
@@ -752,6 +817,7 @@ scene("freya_again", {
     { when: (s)=>FT(3)(s) && FV(0)(s), say: "freya", text: "She hooks one finger in your collar, in full view of the porch, and tows you down onto the step beside her. \"Hello. I have missed this face all day. And several other parts.\"" },
     { when: (s)=>FT(3)(s) && FV(0)(s), say: "hedda", alias: FALIAS.hedda, text: "\"Some of us are EATING.\"" },
     { when: FT(3), text: "Eventually the porch empties of roommates: Hedda with enormous dignity, Trixie with a wink so large it involves her whole face." },
+    { when: FT(3), ...WITNESS(["hedda", "trixie"], "freya_x_flirting_rowan") },
     // Je einmal: bleibt casual
     { when: (s)=>FT(2)(s) && !s.flags["freya_said_t2"], flag: "freya_said_t2", say: "freya", text: "\"Before you get ideas from the way I am talking: still no love story. I like you a great deal, and I like this, and that is all it is. It is plenty.\"" },
     { when: (s)=>!!s.flags["freya_said_t2"], ...NOTE("freya", "Says it stays casual however she talks: she likes him a great deal, and that is all it is.") },
@@ -851,6 +917,7 @@ scene("freya_night_again", {
     { when: (s)=>FNIGHTS(s) % 3 === 1, ...NOTE("freya", "Bought Trixie a second lamp for her moth nights, and is not ashamed of it.") },
     { when: (s)=>FNIGHTS(s) % 3 === 2, say: "freya", text: "\"Still standing. Hedda is sleeping out on the point tonight for the gull count, and Trixie has gone with her to keep the gulls calm.\"" },
     { when: (s)=>FNIGHTS(s) % 3 === 2, ...NOTE("hedda", "Sometimes sleeps out on the point for the gull count.") },
+    { when: (s)=>FNIGHTS(s) % 3 === 2, ...LEARN("hedda_5") },
     { when: (s)=>FNIGHTS(s) % 3 === 0, say: "freya", text: "\"Always. The others have taken blankets to the Bonfire Pit to watch for shooting stars. Trixie says it is a meteor shower. Hedda says it is a vigil.\"" },
     { text: "At the door she stops, as she always does, and turns round with her hand on it." },
     { when: (s)=>FTIER(s) < 3, say: "freya", text: "\"Out loud, Rowan. Same rule as every time. Yes, or not tonight.\"" },
@@ -879,14 +946,18 @@ scene("freya_night_again", {
     { when: (s)=>FNIGHTS(s) % 3 === 2, text: "You wake first, for once. Freya is asleep diagonally, with all of the blanket and most of the bunk, one arm over her face like a paperback." },
     { when: (s)=>FNIGHTS(s) % 3 === 2, ...NOTE("freya", "Sleeps diagonally, with all of the blanket, and wants no clever talk before her coffee.") },
     { when: (s)=>FNIGHTS(s) % 3 === 2, say: "freya", text: "Without opening her eyes: \"Coffee is in the flask. Pour me one, and say nothing clever until I have drunk it.\"" },
+    { when: (s)=>FNIGHTS(s) % 3 === 2, ...LEARN("freya_like_6") },
     { when: (s)=>FNIGHTS(s) % 3 === 2, text: "You pour. You say nothing clever. It goes down very well." },
     { when: (s)=>FNIGHTS(s) % 3 === 0, text: "You wake to the door banging and a gust of cold air. Freya comes in from the cove, dripping, the braid dark with seawater." },
     { when: (s)=>FNIGHTS(s) % 3 === 0, say: "freya", text: "\"Eleven degrees. Perfect.\" She drips on you, deliberately. \"Get up. You are keeping my bunk warm, and it is getting ideas.\"" },
     { when: (s)=>FNIGHTS(s) % 3 === 0, ...NOTE("freya", "Swims in the cove at dawn and thinks eleven degrees is perfect.") },
+    { when: (s)=>FNIGHTS(s) % 3 === 0, ...LEARN("freya_like_3") },
     { when: (s)=>FNIGHTS(s) % 3 === 1, show: "trixie" },
     { when: (s)=>FNIGHTS(s) % 3 === 1, text: "When you wake, Trixie is sitting on the end of the other bunk with toast, already in her striped shirt, back from the shooting stars." },
     { when: (s)=>FNIGHTS(s) % 3 === 1, say: "trixie", alias: FALIAS.trixie, text: "\"Morning, Rowan! Honey on toast? Everyone who stays gets honey. Freya, he's awake!\"" },
     { when: (s)=>FNIGHTS(s) % 3 === 1, ...NOTE("trixie", "Gives honey on toast to everybody who stays over in bungalow 2.") },
+    { when: (s)=>FNIGHTS(s) % 3 === 1, ...LEARN("trixie_x_honey_rota") },
+    { when: (s)=>FNIGHTS(s) % 3 === 1, ...TELL("trixie", "rowan_x_slept_with_freya") },
     { when: (s)=>FNIGHTS(s) % 3 === 1, say: "freya", text: "From under the pillow: \"Nobody is awake. Give him the honey and lower your voice.\"" },
     { when: (s)=>!!s.flags["freya_nathan_done"] && FNIGHTS(s) === 2, think: "Nathan has stopped asking where I sleep. Nathan has started leaving the porch light on, which is somehow worse." },
     { when: (s)=>!!s.flags["freya_nathan_secret"] && !s.flags["freya_open_secret"] && FNIGHTS(s) === 3, show: "nathan" },
@@ -915,6 +986,7 @@ scene("freya_public", {
     { say: "hedda", alias: FALIAS.hedda, text: "\"Freya. There are PEOPLE.\"" },
     { say: "freya", text: "\"There are always people, Hedda. That is the whole point of a table.\"" },
     { say: "trixie", alias: FALIAS.trixie, text: "\"He's gone pink! Look, Hedda, it's like a sunset, only in a face.\"" },
+    WITNESS(["hedda", "trixie", "nathan", "baylee", "odalys"], "freya_x_flirting_rowan"),
     { when: (s)=>!s.flags["freya_nathan_secret"], say: "nathan", text: "\"ROWAN! You're the SAME COLOR AS THE STEW!\"" },
     { when: (s)=>!!s.flags["freya_nathan_secret"] && !s.flags["freya_open_secret"], say: "nathan", text: "Nathan coughs into his bread, three times, very pointedly. \"Moths,\" he says, to nobody. \"Lot of moths about. This time of year.\"" },
     { when: (s)=>!!s.flags["freya_nathan_secret"] && !s.flags["freya_open_secret"], ...NOTE("nathan", "Keeps the Freya secret, but keeps alluding to it: moths, coughs, the porch light, second breakfasts.") },
@@ -933,6 +1005,7 @@ scene("freya_public", {
         { say: "rowan", text: "\"Mama, this stew's excellent. What's in it?\"" },
         { say: "hedda", alias: FALIAS.hedda, text: "Hedda swings round like a compass needle. \"YES, Mama. What IS in it?\"" },
         NOTE("hedda", "Will always, at once, demand to know what is in Mama's stew."),
+        LEARN("hedda_2"),
         { text: "The table erupts, gratefully. Across it, Freya mouths *coward* at you, and looks thoroughly delighted." }
       ] },
       { text: "Lean across, and ask her quietly to keep it for the porch.", steps: [
@@ -962,12 +1035,17 @@ scene("freya_open", {
     { when: (s)=>!s.flags["freya_open_pub"], text: "She steals a piece of bread off your plate. You let her. You do not even look round; you just move the butter nearer, and that, it turns out, is the mistake." },
     { say: "trixie", alias: FALIAS.trixie, text: "Trixie, bright and helpful, to the whole table: \"Is Rowan living with us now? Only I need to know for the honey rota.\"" },
     NOTE("trixie", "Keeps a honey rota for bungalow 2."),
+    LEARN("trixie_x_honey_rota"),
     { text: "Nineteen people stop chewing at once. Somewhere in the silence the radio finishes a bolero." },
     { when: (s)=>!!s.flags["met_tomi"], say: "tomi", text: "Tomi, without looking up, holds out a hand along the bench. \"Pay up. I had this week. Friend price.\"" },
     { when: (s)=>!!s.flags["met_tomi"], ...NOTE("tomi", "Ran a bet on Rowan and Freya at the Commons table, and won it.") },
+    { when: (s)=>!!s.flags["met_tomi"], ...LEARN("tomi_2") },
+    { when: (s)=>!!s.flags["met_tomi"], ...TELL("tomi", "rowan_x_slept_with_freya") },
     { say: "hedda", alias: FALIAS.hedda, text: "\"I have slept OUTSIDE,\" says Hedda, to the room, \"more than once. For MOTHS. I would like that minuted.\"" },
     NOTE("hedda", "Has slept outside more than once so that Freya could have the bungalow."),
+    LEARN("hedda_x_slept_outside"),
     { say: "freya", text: "Freya, entirely unbothered, butters her bread. \"Yes, Trixie, put him on the rota. He sleeps over, sometimes. It is very casual and extremely good.\"" },
+    WITNESS(["hedda", "trixie", "odalys", "nathan", "baylee"], "rowan_x_slept_with_freya"),
     { say: "freya", text: "\"And it is the least interesting thing at this table. Hedda, tell them about the crab.\"" },
     { choice: [
       { text: "\"It's true. And she's right — it's casual.\"", hint: "Own it", steps: [
@@ -988,6 +1066,7 @@ scene("freya_open", {
     { when: (s)=>!!s.flags["freya_nathan_secret"], say: "nathan", text: "Nathan slumps across the table with his arms out, like a man crossing a finish line. \"OH, thank GOODNESS.\"" },
     { when: (s)=>!!s.flags["freya_nathan_secret"], say: "nathan", text: "\"Do you know how many times I've said 'moths'? I've had to LIKE moths, Rowan. For WEEKS. I bought a BOOK about moths.\"" },
     { when: (s)=>!!s.flags["freya_nathan_secret"], ...NOTE("nathan", "Bought a book about moths while keeping the Freya secret, and is very relieved it is out.") },
+    { when: (s)=>!!s.flags["freya_nathan_secret"], ...LEARN("nathan_x_moth_book") },
     { when: (s)=>!!s.flags["freya_nathan_secret"], say: "baylee", text: "\"It's a good book.\"" },
     { unflag: "freya_open_pub" },
     NOTE("freya", "Everyone on the Commons knows he sleeps over at bungalow 2 sometimes. Freya could not be less bothered.")

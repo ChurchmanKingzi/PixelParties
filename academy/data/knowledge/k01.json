@@ -1,0 +1,2075 @@
+{
+ "facts": {
+  "rowan_x_scouted_gideon": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "He watched Gideon's counter-game closely at the ferry table.",
+   "deep": false
+  },
+  "rowan_x_ferry_wins": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "He beat at least one ranked Spectral first-year on the ferry before it docked.",
+   "deep": false
+  },
+  "rowan_x_built_table": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "He built a makeshift second table in the ferry lounge so that Gideon would finally play Inya.",
+   "deep": false
+  },
+  "rowan_x_carried_gideon_cases": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "He lost to Gideon at the ferry table and carried his four cases up to the Spectral Tower in front of the whole jetty.",
+   "deep": false
+  },
+  "rowan_x_beat_gideon_ferry": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "He beat Gideon at the ferry table; Gideon carried his duffel down to Bungalow 7.",
+   "deep": false
+  },
+  "nathan_x_loves_gray": {
+   "who": "nathan",
+   "cat": "opinion",
+   "text": "He has decided gray is the best color because it goes with everything.",
+   "deep": false
+  },
+  "nathan_x_tells_everyone": {
+   "who": "nathan",
+   "cat": "trait",
+   "text": "He cannot keep news to himself; whatever he hears, the whole boat hears.",
+   "deep": false
+  },
+  "nathan_x_no_coins": {
+   "who": "nathan",
+   "cat": "trait",
+   "text": "He never seems to have coins on him and offers a button instead.",
+   "deep": false
+  },
+  "nathan_x_loses_socks": {
+   "who": "nathan",
+   "cat": "habit",
+   "text": "He loses socks constantly: four on the crossing alone.",
+   "deep": false
+  },
+  "nathan_x_duffel_label": {
+   "who": "nathan",
+   "cat": "family",
+   "text": "His duffel is labeled OPEN ME AND DIE, with a tidier 'please don't' beneath it in another hand.",
+   "deep": false
+  },
+  "nathan_x_mom_boosters": {
+   "who": "nathan",
+   "cat": "family",
+   "text": "His mom packed three booster packs in his bag 'for making friends', and he texts her at once when one works.",
+   "deep": false
+  },
+  "baylee_x_holds_small": {
+   "who": "baylee",
+   "cat": "body",
+   "text": "He is the tallest first-year by a head and a half and holds his shoulders in so that people can get past.",
+   "deep": false
+  },
+  "baylee_x_very_strong": {
+   "who": "baylee",
+   "cat": "body",
+   "text": "He picks up a heavy leather case one-handed, like a loaf of bread.",
+   "deep": false
+  },
+  "baylee_x_four_things": {
+   "who": "baylee",
+   "cat": "history",
+   "text": "He unpacked only four things: a folded blanket, a framed photograph, a tin of liniment and a coiled lasso.",
+   "deep": false
+  },
+  "gideon_x_refuses_inya": {
+   "who": "gideon",
+   "cat": "event",
+   "text": "On the ferry he held the lounge table from before dawn, won three in a row and would not play Inya.",
+   "deep": false
+  },
+  "gideon_x_never_for_nothing": {
+   "who": "gideon",
+   "cat": "trait",
+   "text": "He does not play for nothing; a game needs a stake or an audience.",
+   "deep": false
+  },
+  "gideon_x_mainland_money": {
+   "who": "gideon",
+   "cat": "event",
+   "text": "He tried to tip a deckhand with a thick fold of mainland notes and was told they are worthless past the arch.",
+   "deep": false
+  },
+  "inya_x_pays_debts": {
+   "who": "inya",
+   "cat": "trait",
+   "text": "She always pays what she owes, bets included.",
+   "deep": false
+  },
+  "inya_x_beat_gideon_ferry": {
+   "who": "inya",
+   "cat": "event",
+   "text": "She beat Gideon at the ferry table, and he had to carry her rucksack ashore.",
+   "deep": false
+  },
+  "inya_x_lost_gideon_ferry": {
+   "who": "inya",
+   "cat": "event",
+   "text": "She lost to Gideon at the ferry table and carried his four cases herself, letting nobody help.",
+   "deep": false
+  },
+  "tomi_x_scouting_notes": {
+   "who": "tomi",
+   "cat": "habit",
+   "text": "He keeps a notebook in the back of his binder with every player's record and how they play.",
+   "deep": false
+  },
+  "marit_x_declaims": {
+   "who": "marit",
+   "cat": "habit",
+   "text": "She recites and declaims aloud to anything, gulls and ferries included.",
+   "deep": false
+  },
+  "pippa_x_camera": {
+   "who": "pippa",
+   "cat": "hobby",
+   "text": "She carries a camera everywhere and labels its gear with her name.",
+   "deep": false
+  },
+  "livvie_x_one_small_bag": {
+   "who": "livvie",
+   "cat": "history",
+   "text": "She came to the island with one small bag, tied twice.",
+   "deep": false
+  },
+  "odalys_x_loose_step": {
+   "who": "odalys",
+   "cat": "habit",
+   "text": "She says she has fixed the loose board on the step at the top of the bungalow row. She has not.",
+   "deep": false
+  },
+  "odalys_x_house_rules": {
+   "who": "odalys",
+   "cat": "trait",
+   "text": "Her Commons rules: nobody eats alone, nobody skips breakfast, lights out means quiet, and if you are sad, tell somebody.",
+   "deep": false
+  },
+  "odalys_x_waits_for_abel": {
+   "who": "odalys",
+   "cat": "relation",
+   "text": "Captain Stroud has sent her the best of his catch for twenty-two years without ever saying a word, and she has noticed.",
+   "deep": true
+  },
+  "georgie_x_only_hotels": {
+   "who": "georgie",
+   "cat": "history",
+   "text": "Before the island she had only ever traveled to hotels.",
+   "deep": false
+  },
+  "georgie_x_counts_steps": {
+   "who": "georgie",
+   "cat": "tic",
+   "text": "She counts her steps under her breath when she is nervous.",
+   "deep": false
+  },
+  "abel_x_retired_postman": {
+   "who": "abel",
+   "cat": "history",
+   "text": "He is, by his own account, a retired postman.",
+   "deep": false
+  },
+  "freddie_x_breath_claim": {
+   "who": "freddie",
+   "cat": "trait",
+   "text": "She claims she stayed under the harbor water for eight and a half minutes; Sunny says it was seven and a half.",
+   "deep": false
+  },
+  "sammy_x_hates_samuel": {
+   "who": "sammy",
+   "cat": "dislike",
+   "text": "He flinches at his full name, Samuel.",
+   "deep": false
+  },
+  "branden_x_too_small": {
+   "who": "branden",
+   "cat": "body",
+   "text": "He is so small that he complains everybody always looks too high for him.",
+   "deep": false
+  },
+  "branden_x_minds_georgie_first": {
+   "who": "branden",
+   "cat": "opinion",
+   "text": "He grumbles, not quietly enough, that Georgie is always first.",
+   "deep": false
+  },
+  "georgie_x_dorm": {
+   "who": "georgie",
+   "cat": "history",
+   "text": "She lives in the Spectral Tower.",
+   "deep": false
+  },
+  "jessica_x_dorm": {
+   "who": "jessica",
+   "cat": "history",
+   "text": "She lives in the Spectral Tower.",
+   "deep": false
+  },
+  "anni_x_dorm": {
+   "who": "anni",
+   "cat": "history",
+   "text": "She lives in the Spectral Tower.",
+   "deep": false
+  },
+  "ashton_x_dorm": {
+   "who": "ashton",
+   "cat": "history",
+   "text": "He lives in the Spectral Tower.",
+   "deep": false
+  },
+  "gideon_x_dorm": {
+   "who": "gideon",
+   "cat": "history",
+   "text": "He lives in the Spectral Tower.",
+   "deep": false
+  },
+  "magnus_x_dorm": {
+   "who": "magnus",
+   "cat": "history",
+   "text": "He lives in the Spectral Tower.",
+   "deep": false
+  },
+  "freddie_x_dorm": {
+   "who": "freddie",
+   "cat": "history",
+   "text": "She lives in the Spectral Tower.",
+   "deep": false
+  },
+  "branden_x_dorm": {
+   "who": "branden",
+   "cat": "history",
+   "text": "He lives in the Spectral Tower.",
+   "deep": false
+  },
+  "eberhart_x_dorm": {
+   "who": "eberhart",
+   "cat": "history",
+   "text": "He lives in Rare Hall.",
+   "deep": false
+  },
+  "mikoto_x_dorm": {
+   "who": "mikoto",
+   "cat": "history",
+   "text": "He lives in Rare Hall.",
+   "deep": false
+  },
+  "junho_x_dorm": {
+   "who": "junho",
+   "cat": "history",
+   "text": "He lives in Rare Hall.",
+   "deep": false
+  },
+  "teobalt_x_dorm": {
+   "who": "teobalt",
+   "cat": "history",
+   "text": "He lives in Rare Hall.",
+   "deep": false
+  },
+  "cas_x_dorm": {
+   "who": "cas",
+   "cat": "history",
+   "text": "He lives in Rare Hall.",
+   "deep": false
+  },
+  "rafa_x_dorm": {
+   "who": "rafa",
+   "cat": "history",
+   "text": "He lives in Rare Hall.",
+   "deep": false
+  },
+  "eloise_x_dorm": {
+   "who": "eloise",
+   "cat": "history",
+   "text": "She lives in Rare Hall.",
+   "deep": false
+  },
+  "marit_x_dorm": {
+   "who": "marit",
+   "cat": "history",
+   "text": "She lives in Rare Hall.",
+   "deep": false
+  },
+  "noor_x_dorm": {
+   "who": "noor",
+   "cat": "history",
+   "text": "She lives in Rare Hall.",
+   "deep": false
+  },
+  "sunny_x_dorm": {
+   "who": "sunny",
+   "cat": "history",
+   "text": "She lives in Rare Hall.",
+   "deep": false
+  },
+  "pippa_x_dorm": {
+   "who": "pippa",
+   "cat": "history",
+   "text": "She lives in Rare Hall.",
+   "deep": false
+  },
+  "victoria_x_dorm": {
+   "who": "victoria",
+   "cat": "history",
+   "text": "She lives in Rare Hall.",
+   "deep": false
+  },
+  "freya_x_dorm": {
+   "who": "freya",
+   "cat": "history",
+   "text": "She lives in Bungalow 2 in the Commons, with Hedda and Trixie.",
+   "deep": false
+  },
+  "hedda_x_dorm": {
+   "who": "hedda",
+   "cat": "history",
+   "text": "She lives in Bungalow 2 in the Commons, with Freya and Trixie.",
+   "deep": false
+  },
+  "trixie_x_dorm": {
+   "who": "trixie",
+   "cat": "history",
+   "text": "She lives in Bungalow 2 in the Commons, with Freya and Hedda.",
+   "deep": false
+  },
+  "inya_x_dorm": {
+   "who": "inya",
+   "cat": "history",
+   "text": "She lives in Bungalow 3 in the Commons, with Livvie and Rana.",
+   "deep": false
+  },
+  "livvie_x_dorm": {
+   "who": "livvie",
+   "cat": "history",
+   "text": "She lives in Bungalow 3 in the Commons, with Inya and Rana.",
+   "deep": false
+  },
+  "rana_x_dorm": {
+   "who": "rana",
+   "cat": "history",
+   "text": "She lives in Bungalow 3 in the Commons, with Inya and Livvie.",
+   "deep": false
+  },
+  "maisie_x_dorm": {
+   "who": "maisie",
+   "cat": "history",
+   "text": "She lives in Bungalow 4 in the Commons, with Fiona and Leona.",
+   "deep": false
+  },
+  "fiona_x_dorm": {
+   "who": "fiona",
+   "cat": "history",
+   "text": "She lives in Bungalow 4 in the Commons, with Maisie and Leona.",
+   "deep": false
+  },
+  "leona_x_dorm": {
+   "who": "leona",
+   "cat": "history",
+   "text": "She lives in Bungalow 4 in the Commons, with Maisie and Fiona.",
+   "deep": false
+  },
+  "ed_x_dorm": {
+   "who": "ed",
+   "cat": "history",
+   "text": "He lives in Bungalow 5 in the Commons, with Tomi and Viktor.",
+   "deep": false
+  },
+  "tomi_x_dorm": {
+   "who": "tomi",
+   "cat": "history",
+   "text": "He lives in Bungalow 5 in the Commons, with Ed and Viktor.",
+   "deep": false
+  },
+  "viktor_x_dorm": {
+   "who": "viktor",
+   "cat": "history",
+   "text": "He lives in Bungalow 5 in the Commons, with Ed and Tomi.",
+   "deep": false
+  },
+  "sammy_x_dorm": {
+   "who": "sammy",
+   "cat": "history",
+   "text": "He lives in Bungalow 6 in the Commons, with Tobias and Dmitri.",
+   "deep": false
+  },
+  "tobias_x_dorm": {
+   "who": "tobias",
+   "cat": "history",
+   "text": "He lives in Bungalow 6 in the Commons, with Sammy and Dmitri.",
+   "deep": false
+  },
+  "dmitri_x_dorm": {
+   "who": "dmitri",
+   "cat": "history",
+   "text": "He lives in Bungalow 6 in the Commons, with Sammy and Tobias.",
+   "deep": false
+  },
+  "baylee_x_dorm": {
+   "who": "baylee",
+   "cat": "history",
+   "text": "He lives in Bungalow 7 in the Commons, with Nathan and Rowan.",
+   "deep": false
+  },
+  "nathan_x_dorm": {
+   "who": "nathan",
+   "cat": "history",
+   "text": "He lives in Bungalow 7 in the Commons, with Baylee and Rowan.",
+   "deep": false
+  }
+ },
+ "sources": [
+  {
+   "key": "nathan_1",
+   "scene": "ferry_prologue",
+   "file": "10-10-ferry-deck.js",
+   "day": 1,
+   "from": "08:00",
+   "to": "08:15",
+   "how": "seen",
+   "learner": "rowan"
+  },
+  {
+   "key": "baylee_x_holds_small",
+   "scene": "ferry_prologue",
+   "file": "10-10-ferry-deck.js",
+   "day": 1,
+   "from": "08:00",
+   "to": "08:15",
+   "how": "seen",
+   "learner": "rowan"
+  },
+  {
+   "key": "nathan_deck",
+   "scene": "ferry_prologue",
+   "file": "10-10-ferry-deck.js",
+   "day": 1,
+   "from": "08:00",
+   "to": "08:15",
+   "how": "told",
+   "learner": "rowan",
+   "note": "nathan_x_dorm: hier nur „Commons“, Bungalow erst bei der Verlesung"
+  },
+  {
+   "key": "nathan_x_dorm",
+   "scene": "ferry_prologue",
+   "file": "10-10-ferry-deck.js",
+   "day": 1,
+   "from": "08:00",
+   "to": "08:15",
+   "how": "told",
+   "learner": "rowan",
+   "note": "nathan_x_dorm: hier nur „Commons“, Bungalow erst bei der Verlesung"
+  },
+  {
+   "key": "nathan_x_loves_gray",
+   "scene": "ferry_prologue",
+   "file": "10-10-ferry-deck.js",
+   "day": 1,
+   "from": "08:00",
+   "to": "08:15",
+   "how": "told",
+   "learner": "rowan",
+   "note": "nathan_x_dorm: hier nur „Commons“, Bungalow erst bei der Verlesung"
+  },
+  {
+   "key": "baylee_x_dorm",
+   "scene": "ferry_prologue",
+   "file": "10-10-ferry-deck.js",
+   "day": 1,
+   "from": "08:00",
+   "to": "08:15",
+   "how": "told",
+   "learner": "rowan",
+   "note": "nur „Commons“, Bungalow erst bei der Verlesung"
+  },
+  {
+   "key": "rowan_x_bungalow7",
+   "scene": "ferry_prologue",
+   "file": "10-10-ferry-deck.js",
+   "day": 1,
+   "from": "08:00",
+   "to": "08:15",
+   "how": "told",
+   "learner": "nathan,baylee",
+   "cond": "Vorstellung: voller Name + Bungalow 7"
+  },
+  {
+   "key": "rowan_x_wildcard",
+   "scene": "ferry_prologue",
+   "file": "10-10-ferry-deck.js",
+   "day": 1,
+   "from": "08:00",
+   "to": "08:15",
+   "how": "told",
+   "learner": "nathan,baylee",
+   "cond": "Vorstellung voll → „Yes, that's me“"
+  },
+  {
+   "key": "nathan_x_tells_everyone",
+   "scene": "ferry_prologue",
+   "file": "10-10-ferry-deck.js",
+   "day": 1,
+   "from": "08:00",
+   "to": "08:15",
+   "how": "inferred",
+   "learner": "rowan",
+   "cond": "Vorstellung voll → „Yes, that's me“"
+  },
+  {
+   "key": "rowan_x_wildcard",
+   "scene": "ferry_prologue",
+   "file": "10-10-ferry-deck.js",
+   "day": 1,
+   "from": "08:00",
+   "to": "08:15",
+   "how": "told",
+   "learner": "nathan,baylee",
+   "cond": "Vorstellung voll → „rather the whole boat didn't hear“"
+  },
+  {
+   "key": "nathan_x_tells_everyone",
+   "scene": "ferry_prologue",
+   "file": "10-10-ferry-deck.js",
+   "day": 1,
+   "from": "08:00",
+   "to": "08:15",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Vorstellung voll → „rather the whole boat didn't hear“"
+  },
+  {
+   "key": "rowan_x_wildcard",
+   "scene": "ferry_prologue",
+   "file": "10-10-ferry-deck.js",
+   "day": 1,
+   "from": "08:00",
+   "to": "08:15",
+   "how": "told",
+   "learner": "nathan,baylee",
+   "cond": "Vorstellung voll → „I'd like a cut“"
+  },
+  {
+   "key": "tomi_2",
+   "scene": "ferry_prologue",
+   "file": "10-10-ferry-deck.js",
+   "day": 1,
+   "from": "08:00",
+   "to": "08:15",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Vorstellung voll → „I'd like a cut“"
+  },
+  {
+   "key": "gideon_1",
+   "scene": "ferry_prologue",
+   "file": "10-10-ferry-deck.js",
+   "day": 1,
+   "from": "08:00",
+   "to": "08:15",
+   "how": "told",
+   "learner": "rowan",
+   "note": "nur: trägt weiße Handschuhe (von Nathan)"
+  },
+  {
+   "key": "gideon_x_refuses_inya",
+   "scene": "ferry_prologue",
+   "file": "10-10-ferry-deck.js",
+   "day": 1,
+   "from": "08:00",
+   "to": "08:15",
+   "how": "told",
+   "learner": "rowan"
+  },
+  {
+   "key": "tomi_2",
+   "scene": "ferry_prologue",
+   "file": "10-10-ferry-deck.js",
+   "day": 1,
+   "from": "08:00",
+   "to": "08:15",
+   "how": "told",
+   "learner": "rowan"
+  },
+  {
+   "key": "jessica_1",
+   "scene": "ferry_prologue",
+   "file": "10-10-ferry-deck.js",
+   "day": 1,
+   "from": "08:00",
+   "to": "08:15",
+   "how": "told",
+   "learner": "rowan",
+   "note": "Nathan nennt keinen Namen („a girl with three treasure chests“); Zuordnung erst beim Treffen"
+  },
+  {
+   "key": "rowan_x_wildcard",
+   "scene": "ship_figures_it_out",
+   "file": "10-10-ferry-deck.js",
+   "day": 1,
+   "from": "09:45",
+   "to": "09:50",
+   "how": "inferred",
+   "learner": "nathan,baylee,ed,inya,rana,freya,fiona,tobias,livvie,hedda,trixie,leona,dmitri,maisie,viktor,tomi,sammy,eberhart,mikoto,teobalt,junho,cas,rafa,marit,eloise,noor,sunny,pippa,victoria,georgie,jessica,anni,ashton,gideon,magnus,freddie,branden",
+   "cond": "Ereignis 09:45, nur wenn Rowan es Nathan nicht gesagt hat",
+   "note": "das ganze Schiff zählt Kragen und Regenjacke ab"
+  },
+  {
+   "key": "rowan_x_no_jacket",
+   "scene": "ship_figures_it_out",
+   "file": "10-10-ferry-deck.js",
+   "day": 1,
+   "from": "09:45",
+   "to": "09:50",
+   "how": "inferred",
+   "learner": "nathan,baylee,ed,inya,rana,freya,fiona,tobias,livvie,hedda,trixie,leona,dmitri,maisie,viktor,tomi,sammy,eberhart,mikoto,teobalt,junho,cas,rafa,marit,eloise,noor,sunny,pippa,victoria,georgie,jessica,anni,ashton,gideon,magnus,freddie,branden",
+   "cond": "Ereignis 09:45, nur wenn Rowan es Nathan nicht gesagt hat",
+   "note": "das ganze Schiff zählt Kragen und Regenjacke ab"
+  },
+  {
+   "key": "nathan_x_loves_gray",
+   "scene": "deck_collars",
+   "file": "10-10-ferry-deck.js",
+   "day": 1,
+   "from": "08:00",
+   "to": "10:40",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Nathan begleitet Rowan",
+   "note": "geschätzt"
+  },
+  {
+   "key": "nathan_like_2",
+   "scene": "lounge_galley",
+   "file": "11-11-ferry-lounge.js",
+   "day": 1,
+   "from": "08:00",
+   "to": "10:40",
+   "how": "inferred",
+   "learner": "rowan",
+   "cond": "Nathan begleitet Rowan",
+   "note": "geschätzt"
+  },
+  {
+   "key": "nathan_x_no_coins",
+   "scene": "lounge_galley",
+   "file": "11-11-ferry-lounge.js",
+   "day": 1,
+   "from": "08:00",
+   "to": "10:40",
+   "how": "inferred",
+   "learner": "rowan",
+   "cond": "Nathan begleitet Rowan",
+   "note": "geschätzt"
+  },
+  {
+   "key": "teobalt_like_5",
+   "scene": "lounge_benches",
+   "file": "11-11-ferry-lounge.js",
+   "day": 1,
+   "from": "08:00",
+   "to": "10:40",
+   "how": "inferred",
+   "learner": "rowan",
+   "note": "Hefter mit „TEOBALT F.“ und „PLEASE STAPLE NOTHING“; Zuordnung beim Treffen; geschätzt"
+  },
+  {
+   "key": "nathan_x_loses_socks",
+   "scene": "lounge_benches",
+   "file": "11-11-ferry-lounge.js",
+   "day": 1,
+   "from": "08:00",
+   "to": "10:40",
+   "how": "overheard",
+   "learner": "rowan",
+   "cond": "Nathan und Baylee begleiten Rowan",
+   "note": "geschätzt"
+  },
+  {
+   "key": "tomi_1",
+   "scene": "lounge_binder",
+   "file": "11-11-ferry-lounge.js",
+   "day": 1,
+   "from": "08:00",
+   "to": "10:40",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Binder „TRADES — ASK TOMI“; geschätzt"
+  },
+  {
+   "key": "tomi_x_scouting_notes",
+   "scene": "lounge_binder",
+   "file": "11-11-ferry-lounge.js",
+   "day": 1,
+   "from": "08:00",
+   "to": "10:40",
+   "how": "inferred",
+   "learner": "rowan",
+   "note": "„G.P. 3–0 … never first. counters.“; geschätzt"
+  },
+  {
+   "key": "gideon_5",
+   "scene": "lounge_binder",
+   "file": "11-11-ferry-lounge.js",
+   "day": 1,
+   "from": "08:00",
+   "to": "10:40",
+   "how": "inferred",
+   "learner": "rowan",
+   "note": "„G.P. 3–0 … never first. counters.“; geschätzt"
+  },
+  {
+   "key": "gideon_deck",
+   "scene": "lounge_watch",
+   "file": "11-11-ferry-lounge.js",
+   "day": 1,
+   "from": "08:00",
+   "to": "10:15",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "geschätzt"
+  },
+  {
+   "key": "gideon_5",
+   "scene": "lounge_watch",
+   "file": "11-11-ferry-lounge.js",
+   "day": 1,
+   "from": "08:00",
+   "to": "10:15",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "geschätzt"
+  },
+  {
+   "key": "rowan_x_scouted_gideon",
+   "scene": "lounge_watch",
+   "file": "11-11-ferry-lounge.js",
+   "day": 1,
+   "from": "08:00",
+   "to": "10:15",
+   "how": "seen",
+   "learner": "gideon",
+   "note": "geschätzt"
+  },
+  {
+   "key": "gideon_habit",
+   "scene": "lounge_watch",
+   "file": "11-11-ferry-lounge.js",
+   "day": 1,
+   "from": "08:00",
+   "to": "10:15",
+   "how": "overheard",
+   "learner": "rowan",
+   "cond": "Antwort „Very. You build well.“",
+   "note": "geschätzt"
+  },
+  {
+   "key": "rowan_x_ferry_wins",
+   "scene": "table_vouch",
+   "file": "11-11-ferry-lounge.js",
+   "day": 1,
+   "from": "08:15",
+   "to": "10:30",
+   "how": "told",
+   "learner": "gideon,inya",
+   "cond": "Rowan hat Magnus, Georgie oder Ashton geschlagen; Option „I've beaten people of standing“",
+   "note": "geschätzt"
+  },
+  {
+   "key": "gideon_4",
+   "scene": "table_vouch",
+   "file": "11-11-ferry-lounge.js",
+   "day": 1,
+   "from": "08:15",
+   "to": "10:30",
+   "how": "inferred",
+   "learner": "rowan",
+   "cond": "wie oben",
+   "note": "er weiß von Rowans Siegen, ohne gefragt zu haben; geschätzt"
+  },
+  {
+   "key": "noor_habit",
+   "scene": "table_settle",
+   "file": "11-11-ferry-lounge.js",
+   "day": 1,
+   "from": "08:15",
+   "to": "10:40",
+   "how": "overheard",
+   "learner": "rowan",
+   "note": "geschätzt"
+  },
+  {
+   "key": "noor_1",
+   "scene": "table_settle",
+   "file": "11-11-ferry-lounge.js",
+   "day": 1,
+   "from": "08:15",
+   "to": "10:40",
+   "how": "inferred",
+   "learner": "rowan",
+   "note": "nur: kennt die Regeln/Charter genau; geschätzt"
+  },
+  {
+   "key": "gideon_x_never_for_nothing",
+   "scene": "table_settle",
+   "file": "11-11-ferry-lounge.js",
+   "day": 1,
+   "from": "08:15",
+   "to": "10:40",
+   "how": "told",
+   "learner": "rowan",
+   "note": "geschätzt"
+  },
+  {
+   "key": "gideon_habit",
+   "scene": "table_settle",
+   "file": "11-11-ferry-lounge.js",
+   "day": 1,
+   "from": "08:15",
+   "to": "10:40",
+   "how": "overheard",
+   "learner": "rowan",
+   "note": "geschätzt"
+  },
+  {
+   "key": "gideon_1",
+   "scene": "table_settle",
+   "file": "11-11-ferry-lounge.js",
+   "day": 1,
+   "from": "08:15",
+   "to": "10:40",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "nimmt die Handschuhe zum Spielen ab; geschätzt"
+  },
+  {
+   "key": "inya_deck",
+   "scene": "table_settle",
+   "file": "11-11-ferry-lounge.js",
+   "day": 1,
+   "from": "08:15",
+   "to": "10:40",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "geschätzt"
+  },
+  {
+   "key": "inya_like_1",
+   "scene": "table_settle",
+   "file": "11-11-ferry-lounge.js",
+   "day": 1,
+   "from": "08:15",
+   "to": "10:40",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "geschätzt"
+  },
+  {
+   "key": "rowan_x_built_table",
+   "scene": "table_settle",
+   "file": "11-11-ferry-lounge.js",
+   "day": 1,
+   "from": "08:15",
+   "to": "10:40",
+   "how": "seen",
+   "learner": "gideon,inya,noor",
+   "note": "der ganze Salon sieht zu; geschätzt"
+  },
+  {
+   "key": "inya_dislike_1",
+   "scene": "inya_rematch",
+   "file": "11-11-ferry-lounge.js",
+   "day": 1,
+   "from": "08:30",
+   "to": "10:40",
+   "how": "told",
+   "learner": "rowan",
+   "note": "geschätzt"
+  },
+  {
+   "key": "inya_habit",
+   "scene": "inya_rematch",
+   "file": "11-11-ferry-lounge.js",
+   "day": 1,
+   "from": "08:30",
+   "to": "10:40",
+   "how": "overheard",
+   "learner": "rowan",
+   "cond": "Rowan gewinnt die Partie",
+   "note": "geschätzt"
+  },
+  {
+   "key": "inya_like_1",
+   "scene": "inya_rematch",
+   "file": "11-11-ferry-lounge.js",
+   "day": 1,
+   "from": "08:30",
+   "to": "10:40",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Rowan gewinnt die Partie",
+   "note": "geschätzt"
+  },
+  {
+   "key": "inya_x_pays_debts",
+   "scene": "inya_rematch",
+   "file": "11-11-ferry-lounge.js",
+   "day": 1,
+   "from": "08:30",
+   "to": "10:40",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Rowan gewinnt die Partie",
+   "note": "geschätzt"
+  },
+  {
+   "key": "inya_deck",
+   "scene": "inya_rematch",
+   "file": "11-11-ferry-lounge.js",
+   "day": 1,
+   "from": "08:30",
+   "to": "10:40",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "geschätzt"
+  },
+  {
+   "key": "rowan_deck",
+   "scene": "inya_rematch",
+   "file": "11-11-ferry-lounge.js",
+   "day": 1,
+   "from": "08:30",
+   "to": "10:40",
+   "how": "seen",
+   "learner": "inya",
+   "note": "geschätzt"
+  },
+  {
+   "key": "tomi_2",
+   "scene": "table_payout",
+   "file": "11-11-ferry-lounge.js",
+   "day": 1,
+   "from": "09:00",
+   "to": "10:40",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Wette auf Gideon gewonnen",
+   "note": "geschätzt"
+  },
+  {
+   "key": "tomi_2",
+   "scene": "table_payout",
+   "file": "11-11-ferry-lounge.js",
+   "day": 1,
+   "from": "09:00",
+   "to": "10:40",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Wette auf Inya/gegen Gideon gewonnen",
+   "note": "geschätzt"
+  },
+  {
+   "key": "tomi_2",
+   "scene": "table_payout",
+   "file": "11-11-ferry-lounge.js",
+   "day": 1,
+   "from": "09:00",
+   "to": "10:40",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Wette, aber kein Ergebnis",
+   "note": "geschätzt"
+  },
+  {
+   "key": "marit_x_declaims",
+   "scene": "stern_first",
+   "file": "12-12-ferry-stern-bridge.js",
+   "day": 1,
+   "from": "08:00",
+   "to": "10:40",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "noch ohne Namen; geschätzt"
+  },
+  {
+   "key": "ashton_1",
+   "scene": "stern_first",
+   "file": "12-12-ferry-stern-bridge.js",
+   "day": 1,
+   "from": "08:00",
+   "to": "10:40",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "noch ohne Namen; ashton_1 nur: hält eine Rose; geschätzt"
+  },
+  {
+   "key": "victoria_1",
+   "scene": "stern_first",
+   "file": "12-12-ferry-stern-bridge.js",
+   "day": 1,
+   "from": "08:00",
+   "to": "10:40",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "noch ohne Namen; ashton_1 nur: hält eine Rose; geschätzt"
+  },
+  {
+   "key": "pippa_x_camera",
+   "scene": "stern_wake",
+   "file": "12-12-ferry-stern-bridge.js",
+   "day": 1,
+   "from": "08:00",
+   "to": "10:40",
+   "how": "inferred",
+   "learner": "rowan",
+   "cond": "Objektivdeckel noch nicht gefunden",
+   "note": "„LUND P.“; geschätzt"
+  },
+  {
+   "key": "nathan_x_duffel_label",
+   "scene": "stern_cage",
+   "file": "12-12-ferry-stern-bridge.js",
+   "day": 1,
+   "from": "08:00",
+   "to": "10:40",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Gepäckzettel; „LUND P.“/„THANA O.“ erst mit den Nachnamen zuzuordnen; geschätzt"
+  },
+  {
+   "key": "pippa_x_camera",
+   "scene": "stern_cage",
+   "file": "12-12-ferry-stern-bridge.js",
+   "day": 1,
+   "from": "08:00",
+   "to": "10:40",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Gepäckzettel; „LUND P.“/„THANA O.“ erst mit den Nachnamen zuzuordnen; geschätzt"
+  },
+  {
+   "key": "livvie_x_one_small_bag",
+   "scene": "stern_cage",
+   "file": "12-12-ferry-stern-bridge.js",
+   "day": 1,
+   "from": "08:00",
+   "to": "10:40",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Gepäckzettel; „LUND P.“/„THANA O.“ erst mit den Nachnamen zuzuordnen; geschätzt"
+  },
+  {
+   "key": "abel_1",
+   "scene": "ferry_docks",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "10:55",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "geschätzt"
+  },
+  {
+   "key": "odalys_x_loose_step",
+   "scene": "ferry_docks",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "10:55",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Rowan trägt den Snapper (has_snapper)",
+   "note": "geschätzt"
+  },
+  {
+   "key": "georgie_2",
+   "scene": "ferry_docks",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "10:55",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Georgie schon getroffen",
+   "note": "geschätzt"
+  },
+  {
+   "key": "georgie_x_only_hotels",
+   "scene": "ferry_docks",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "10:55",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Georgie schon getroffen",
+   "note": "geschätzt"
+  },
+  {
+   "key": "jessica_1",
+   "scene": "ferry_docks",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "10:55",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Jessica schon getroffen",
+   "note": "geschätzt"
+  },
+  {
+   "key": "marit_x_declaims",
+   "scene": "ferry_docks",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "10:55",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Marit schon getroffen",
+   "note": "geschätzt"
+  },
+  {
+   "key": "ed_habit",
+   "scene": "ferry_docks",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "10:55",
+   "how": "overheard",
+   "learner": "rowan",
+   "cond": "Ed schon getroffen",
+   "note": "geschätzt"
+  },
+  {
+   "key": "inya_x_beat_gideon_ferry",
+   "scene": "ferry_docks",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "10:55",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Inya hat Gideon an der Fähre geschlagen (ferry_inya_won)",
+   "note": "geschätzt"
+  },
+  {
+   "key": "inya_x_dorm",
+   "scene": "ferry_docks",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "10:55",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Inya getroffen, kein Fähre-Ergebnis mit ihr",
+   "note": "geschätzt"
+  },
+  {
+   "key": "abel_habit",
+   "scene": "ferry_docks",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "10:55",
+   "how": "overheard",
+   "learner": "rowan",
+   "note": "geschätzt"
+  },
+  {
+   "key": "cati_3",
+   "scene": "ferry_docks",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "10:55",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "geschätzt"
+  },
+  {
+   "key": "abel_x_retired_postman",
+   "scene": "ferry_docks",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "10:55",
+   "how": "told",
+   "learner": "rowan",
+   "note": "geschätzt"
+  },
+  {
+   "key": "cati_1",
+   "scene": "ferry_docks",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "10:55",
+   "how": "told",
+   "learner": "rowan",
+   "note": "geschätzt"
+  },
+  {
+   "key": "freddie_x_breath_claim",
+   "scene": "ferry_docks",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "10:55",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Freddie ist gesprungen (freddie_jumped)",
+   "note": "geschätzt"
+  },
+  {
+   "key": "gideon_x_mainland_money",
+   "scene": "ferry_docks",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "10:55",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "geschätzt"
+  },
+  {
+   "key": "inya_x_beat_gideon_ferry",
+   "scene": "dock_consequences",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "10:55",
+   "to": "11:00",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "ferry_inya_won",
+   "note": "geschätzt"
+  },
+  {
+   "key": "inya_x_lost_gideon_ferry",
+   "scene": "dock_consequences",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "10:55",
+   "to": "11:00",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "ferry_inya_lost",
+   "note": "geschätzt"
+  },
+  {
+   "key": "gideon_x_dorm",
+   "scene": "dock_cases_lost",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "10:55",
+   "to": "11:35",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Rowan hat an der Fähre gegen Gideon verloren",
+   "note": "geschätzt"
+  },
+  {
+   "key": "rowan_x_carried_gideon_cases",
+   "scene": "dock_cases_lost",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "10:55",
+   "to": "11:35",
+   "how": "seen",
+   "learner": "nathan,baylee,ed,inya,rana,freya,fiona,tobias,livvie,hedda,trixie,leona,dmitri,maisie,viktor,tomi,sammy,eberhart,mikoto,teobalt,junho,cas,rafa,marit,eloise,noor,sunny,pippa,victoria,georgie,jessica,anni,ashton,gideon,magnus,freddie,branden",
+   "cond": "Rowan hat an der Fähre gegen Gideon verloren",
+   "note": "„the whole jetty is the audience“; geschätzt"
+  },
+  {
+   "key": "baylee_x_very_strong",
+   "scene": "dock_cases_lost",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "10:55",
+   "to": "11:35",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Baylee hilft tragen",
+   "note": "geschätzt"
+  },
+  {
+   "key": "inya_habit",
+   "scene": "dock_cases_lost",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "10:55",
+   "to": "11:35",
+   "how": "overheard",
+   "learner": "rowan",
+   "cond": "Rowan trägt alle vier allein",
+   "note": "geschätzt"
+  },
+  {
+   "key": "branden_x_too_small",
+   "scene": "quad_address",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "11:00",
+   "to": "11:40",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "ohne Treffen noch ohne Namen; geschätzt"
+  },
+  {
+   "key": "branden_x_minds_georgie_first",
+   "scene": "quad_address",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "11:00",
+   "to": "11:40",
+   "how": "overheard",
+   "learner": "rowan",
+   "note": "ohne Treffen noch ohne Namen; geschätzt"
+  },
+  {
+   "key": "georgie_x_counts_steps",
+   "scene": "quad_address",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "11:00",
+   "to": "11:40",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "geschätzt"
+  },
+  {
+   "key": "okonkwo_1",
+   "scene": "quad_address",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "11:00",
+   "to": "11:40",
+   "how": "told",
+   "learner": "rowan",
+   "note": "Szenen-Id vicar = Bibel okonkwo; geschätzt"
+  },
+  {
+   "key": "okonkwo_habit",
+   "scene": "quad_address",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "11:00",
+   "to": "11:40",
+   "how": "overheard",
+   "learner": "rowan",
+   "note": "„The position is …“; vicar = okonkwo; geschätzt"
+  },
+  {
+   "key": "octavia_1",
+   "scene": "quad_address",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "11:00",
+   "to": "11:40",
+   "how": "inferred",
+   "learner": "rowan",
+   "note": "Ratsschärpe, liest die Listen; geschätzt"
+  },
+  {
+   "key": "georgie_x_dorm",
+   "scene": "quad_address",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "11:00",
+   "to": "11:40",
+   "how": "announced",
+   "learner": "rowan,nathan,baylee,ed,inya,rana,freya,fiona,tobias,livvie,hedda,trixie,leona,dmitri,maisie,viktor,tomi,sammy,eberhart,mikoto,teobalt,junho,cas,rafa,marit,eloise,noor,sunny,pippa,victoria,georgie,jessica,anni,ashton,gideon,magnus,freddie,branden",
+   "note": "geschätzt"
+  },
+  {
+   "key": "jessica_x_dorm",
+   "scene": "quad_address",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "11:00",
+   "to": "11:40",
+   "how": "announced",
+   "learner": "rowan,nathan,baylee,ed,inya,rana,freya,fiona,tobias,livvie,hedda,trixie,leona,dmitri,maisie,viktor,tomi,sammy,eberhart,mikoto,teobalt,junho,cas,rafa,marit,eloise,noor,sunny,pippa,victoria,georgie,jessica,anni,ashton,gideon,magnus,freddie,branden",
+   "note": "geschätzt"
+  },
+  {
+   "key": "anni_x_dorm",
+   "scene": "quad_address",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "11:00",
+   "to": "11:40",
+   "how": "announced",
+   "learner": "rowan,nathan,baylee,ed,inya,rana,freya,fiona,tobias,livvie,hedda,trixie,leona,dmitri,maisie,viktor,tomi,sammy,eberhart,mikoto,teobalt,junho,cas,rafa,marit,eloise,noor,sunny,pippa,victoria,georgie,jessica,anni,ashton,gideon,magnus,freddie,branden",
+   "note": "geschätzt"
+  },
+  {
+   "key": "ashton_x_dorm",
+   "scene": "quad_address",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "11:00",
+   "to": "11:40",
+   "how": "announced",
+   "learner": "rowan,nathan,baylee,ed,inya,rana,freya,fiona,tobias,livvie,hedda,trixie,leona,dmitri,maisie,viktor,tomi,sammy,eberhart,mikoto,teobalt,junho,cas,rafa,marit,eloise,noor,sunny,pippa,victoria,georgie,jessica,anni,ashton,gideon,magnus,freddie,branden",
+   "note": "geschätzt"
+  },
+  {
+   "key": "gideon_x_dorm",
+   "scene": "quad_address",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "11:00",
+   "to": "11:40",
+   "how": "announced",
+   "learner": "rowan,nathan,baylee,ed,inya,rana,freya,fiona,tobias,livvie,hedda,trixie,leona,dmitri,maisie,viktor,tomi,sammy,eberhart,mikoto,teobalt,junho,cas,rafa,marit,eloise,noor,sunny,pippa,victoria,georgie,jessica,anni,ashton,gideon,magnus,freddie,branden",
+   "note": "geschätzt"
+  },
+  {
+   "key": "magnus_x_dorm",
+   "scene": "quad_address",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "11:00",
+   "to": "11:40",
+   "how": "announced",
+   "learner": "rowan,nathan,baylee,ed,inya,rana,freya,fiona,tobias,livvie,hedda,trixie,leona,dmitri,maisie,viktor,tomi,sammy,eberhart,mikoto,teobalt,junho,cas,rafa,marit,eloise,noor,sunny,pippa,victoria,georgie,jessica,anni,ashton,gideon,magnus,freddie,branden",
+   "note": "geschätzt"
+  },
+  {
+   "key": "freddie_x_dorm",
+   "scene": "quad_address",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "11:00",
+   "to": "11:40",
+   "how": "announced",
+   "learner": "rowan,nathan,baylee,ed,inya,rana,freya,fiona,tobias,livvie,hedda,trixie,leona,dmitri,maisie,viktor,tomi,sammy,eberhart,mikoto,teobalt,junho,cas,rafa,marit,eloise,noor,sunny,pippa,victoria,georgie,jessica,anni,ashton,gideon,magnus,freddie,branden",
+   "note": "geschätzt"
+  },
+  {
+   "key": "branden_x_dorm",
+   "scene": "quad_address",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "11:00",
+   "to": "11:40",
+   "how": "announced",
+   "learner": "rowan,nathan,baylee,ed,inya,rana,freya,fiona,tobias,livvie,hedda,trixie,leona,dmitri,maisie,viktor,tomi,sammy,eberhart,mikoto,teobalt,junho,cas,rafa,marit,eloise,noor,sunny,pippa,victoria,georgie,jessica,anni,ashton,gideon,magnus,freddie,branden",
+   "note": "geschätzt"
+  },
+  {
+   "key": "eberhart_x_dorm",
+   "scene": "quad_address",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "11:00",
+   "to": "11:40",
+   "how": "announced",
+   "learner": "rowan,nathan,baylee,ed,inya,rana,freya,fiona,tobias,livvie,hedda,trixie,leona,dmitri,maisie,viktor,tomi,sammy,eberhart,mikoto,teobalt,junho,cas,rafa,marit,eloise,noor,sunny,pippa,victoria,georgie,jessica,anni,ashton,gideon,magnus,freddie,branden",
+   "note": "geschätzt"
+  },
+  {
+   "key": "mikoto_x_dorm",
+   "scene": "quad_address",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "11:00",
+   "to": "11:40",
+   "how": "announced",
+   "learner": "rowan,nathan,baylee,ed,inya,rana,freya,fiona,tobias,livvie,hedda,trixie,leona,dmitri,maisie,viktor,tomi,sammy,eberhart,mikoto,teobalt,junho,cas,rafa,marit,eloise,noor,sunny,pippa,victoria,georgie,jessica,anni,ashton,gideon,magnus,freddie,branden",
+   "note": "geschätzt"
+  },
+  {
+   "key": "junho_x_dorm",
+   "scene": "quad_address",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "11:00",
+   "to": "11:40",
+   "how": "announced",
+   "learner": "rowan,nathan,baylee,ed,inya,rana,freya,fiona,tobias,livvie,hedda,trixie,leona,dmitri,maisie,viktor,tomi,sammy,eberhart,mikoto,teobalt,junho,cas,rafa,marit,eloise,noor,sunny,pippa,victoria,georgie,jessica,anni,ashton,gideon,magnus,freddie,branden",
+   "note": "geschätzt"
+  },
+  {
+   "key": "teobalt_x_dorm",
+   "scene": "quad_address",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "11:00",
+   "to": "11:40",
+   "how": "announced",
+   "learner": "rowan,nathan,baylee,ed,inya,rana,freya,fiona,tobias,livvie,hedda,trixie,leona,dmitri,maisie,viktor,tomi,sammy,eberhart,mikoto,teobalt,junho,cas,rafa,marit,eloise,noor,sunny,pippa,victoria,georgie,jessica,anni,ashton,gideon,magnus,freddie,branden",
+   "note": "geschätzt"
+  },
+  {
+   "key": "cas_x_dorm",
+   "scene": "quad_address",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "11:00",
+   "to": "11:40",
+   "how": "announced",
+   "learner": "rowan,nathan,baylee,ed,inya,rana,freya,fiona,tobias,livvie,hedda,trixie,leona,dmitri,maisie,viktor,tomi,sammy,eberhart,mikoto,teobalt,junho,cas,rafa,marit,eloise,noor,sunny,pippa,victoria,georgie,jessica,anni,ashton,gideon,magnus,freddie,branden",
+   "note": "geschätzt"
+  },
+  {
+   "key": "rafa_x_dorm",
+   "scene": "quad_address",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "11:00",
+   "to": "11:40",
+   "how": "announced",
+   "learner": "rowan,nathan,baylee,ed,inya,rana,freya,fiona,tobias,livvie,hedda,trixie,leona,dmitri,maisie,viktor,tomi,sammy,eberhart,mikoto,teobalt,junho,cas,rafa,marit,eloise,noor,sunny,pippa,victoria,georgie,jessica,anni,ashton,gideon,magnus,freddie,branden",
+   "note": "geschätzt"
+  },
+  {
+   "key": "eloise_x_dorm",
+   "scene": "quad_address",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "11:00",
+   "to": "11:40",
+   "how": "announced",
+   "learner": "rowan,nathan,baylee,ed,inya,rana,freya,fiona,tobias,livvie,hedda,trixie,leona,dmitri,maisie,viktor,tomi,sammy,eberhart,mikoto,teobalt,junho,cas,rafa,marit,eloise,noor,sunny,pippa,victoria,georgie,jessica,anni,ashton,gideon,magnus,freddie,branden",
+   "note": "geschätzt"
+  },
+  {
+   "key": "marit_x_dorm",
+   "scene": "quad_address",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "11:00",
+   "to": "11:40",
+   "how": "announced",
+   "learner": "rowan,nathan,baylee,ed,inya,rana,freya,fiona,tobias,livvie,hedda,trixie,leona,dmitri,maisie,viktor,tomi,sammy,eberhart,mikoto,teobalt,junho,cas,rafa,marit,eloise,noor,sunny,pippa,victoria,georgie,jessica,anni,ashton,gideon,magnus,freddie,branden",
+   "note": "geschätzt"
+  },
+  {
+   "key": "noor_x_dorm",
+   "scene": "quad_address",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "11:00",
+   "to": "11:40",
+   "how": "announced",
+   "learner": "rowan,nathan,baylee,ed,inya,rana,freya,fiona,tobias,livvie,hedda,trixie,leona,dmitri,maisie,viktor,tomi,sammy,eberhart,mikoto,teobalt,junho,cas,rafa,marit,eloise,noor,sunny,pippa,victoria,georgie,jessica,anni,ashton,gideon,magnus,freddie,branden",
+   "note": "geschätzt"
+  },
+  {
+   "key": "sunny_x_dorm",
+   "scene": "quad_address",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "11:00",
+   "to": "11:40",
+   "how": "announced",
+   "learner": "rowan,nathan,baylee,ed,inya,rana,freya,fiona,tobias,livvie,hedda,trixie,leona,dmitri,maisie,viktor,tomi,sammy,eberhart,mikoto,teobalt,junho,cas,rafa,marit,eloise,noor,sunny,pippa,victoria,georgie,jessica,anni,ashton,gideon,magnus,freddie,branden",
+   "note": "geschätzt"
+  },
+  {
+   "key": "pippa_x_dorm",
+   "scene": "quad_address",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "11:00",
+   "to": "11:40",
+   "how": "announced",
+   "learner": "rowan,nathan,baylee,ed,inya,rana,freya,fiona,tobias,livvie,hedda,trixie,leona,dmitri,maisie,viktor,tomi,sammy,eberhart,mikoto,teobalt,junho,cas,rafa,marit,eloise,noor,sunny,pippa,victoria,georgie,jessica,anni,ashton,gideon,magnus,freddie,branden",
+   "note": "geschätzt"
+  },
+  {
+   "key": "victoria_x_dorm",
+   "scene": "quad_address",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "11:00",
+   "to": "11:40",
+   "how": "announced",
+   "learner": "rowan,nathan,baylee,ed,inya,rana,freya,fiona,tobias,livvie,hedda,trixie,leona,dmitri,maisie,viktor,tomi,sammy,eberhart,mikoto,teobalt,junho,cas,rafa,marit,eloise,noor,sunny,pippa,victoria,georgie,jessica,anni,ashton,gideon,magnus,freddie,branden",
+   "note": "geschätzt"
+  },
+  {
+   "key": "freya_x_dorm",
+   "scene": "quad_address",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "11:00",
+   "to": "11:40",
+   "how": "announced",
+   "learner": "rowan,nathan,baylee,ed,inya,rana,freya,fiona,tobias,livvie,hedda,trixie,leona,dmitri,maisie,viktor,tomi,sammy,eberhart,mikoto,teobalt,junho,cas,rafa,marit,eloise,noor,sunny,pippa,victoria,georgie,jessica,anni,ashton,gideon,magnus,freddie,branden",
+   "note": "geschätzt"
+  },
+  {
+   "key": "hedda_x_dorm",
+   "scene": "quad_address",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "11:00",
+   "to": "11:40",
+   "how": "announced",
+   "learner": "rowan,nathan,baylee,ed,inya,rana,freya,fiona,tobias,livvie,hedda,trixie,leona,dmitri,maisie,viktor,tomi,sammy,eberhart,mikoto,teobalt,junho,cas,rafa,marit,eloise,noor,sunny,pippa,victoria,georgie,jessica,anni,ashton,gideon,magnus,freddie,branden",
+   "note": "geschätzt"
+  },
+  {
+   "key": "trixie_x_dorm",
+   "scene": "quad_address",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "11:00",
+   "to": "11:40",
+   "how": "announced",
+   "learner": "rowan,nathan,baylee,ed,inya,rana,freya,fiona,tobias,livvie,hedda,trixie,leona,dmitri,maisie,viktor,tomi,sammy,eberhart,mikoto,teobalt,junho,cas,rafa,marit,eloise,noor,sunny,pippa,victoria,georgie,jessica,anni,ashton,gideon,magnus,freddie,branden",
+   "note": "geschätzt"
+  },
+  {
+   "key": "inya_x_dorm",
+   "scene": "quad_address",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "11:00",
+   "to": "11:40",
+   "how": "announced",
+   "learner": "rowan,nathan,baylee,ed,inya,rana,freya,fiona,tobias,livvie,hedda,trixie,leona,dmitri,maisie,viktor,tomi,sammy,eberhart,mikoto,teobalt,junho,cas,rafa,marit,eloise,noor,sunny,pippa,victoria,georgie,jessica,anni,ashton,gideon,magnus,freddie,branden",
+   "note": "geschätzt"
+  },
+  {
+   "key": "livvie_x_dorm",
+   "scene": "quad_address",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "11:00",
+   "to": "11:40",
+   "how": "announced",
+   "learner": "rowan,nathan,baylee,ed,inya,rana,freya,fiona,tobias,livvie,hedda,trixie,leona,dmitri,maisie,viktor,tomi,sammy,eberhart,mikoto,teobalt,junho,cas,rafa,marit,eloise,noor,sunny,pippa,victoria,georgie,jessica,anni,ashton,gideon,magnus,freddie,branden",
+   "note": "geschätzt"
+  },
+  {
+   "key": "rana_x_dorm",
+   "scene": "quad_address",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "11:00",
+   "to": "11:40",
+   "how": "announced",
+   "learner": "rowan,nathan,baylee,ed,inya,rana,freya,fiona,tobias,livvie,hedda,trixie,leona,dmitri,maisie,viktor,tomi,sammy,eberhart,mikoto,teobalt,junho,cas,rafa,marit,eloise,noor,sunny,pippa,victoria,georgie,jessica,anni,ashton,gideon,magnus,freddie,branden",
+   "note": "geschätzt"
+  },
+  {
+   "key": "maisie_x_dorm",
+   "scene": "quad_address",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "11:00",
+   "to": "11:40",
+   "how": "announced",
+   "learner": "rowan,nathan,baylee,ed,inya,rana,freya,fiona,tobias,livvie,hedda,trixie,leona,dmitri,maisie,viktor,tomi,sammy,eberhart,mikoto,teobalt,junho,cas,rafa,marit,eloise,noor,sunny,pippa,victoria,georgie,jessica,anni,ashton,gideon,magnus,freddie,branden",
+   "note": "geschätzt"
+  },
+  {
+   "key": "fiona_x_dorm",
+   "scene": "quad_address",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "11:00",
+   "to": "11:40",
+   "how": "announced",
+   "learner": "rowan,nathan,baylee,ed,inya,rana,freya,fiona,tobias,livvie,hedda,trixie,leona,dmitri,maisie,viktor,tomi,sammy,eberhart,mikoto,teobalt,junho,cas,rafa,marit,eloise,noor,sunny,pippa,victoria,georgie,jessica,anni,ashton,gideon,magnus,freddie,branden",
+   "note": "geschätzt"
+  },
+  {
+   "key": "leona_x_dorm",
+   "scene": "quad_address",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "11:00",
+   "to": "11:40",
+   "how": "announced",
+   "learner": "rowan,nathan,baylee,ed,inya,rana,freya,fiona,tobias,livvie,hedda,trixie,leona,dmitri,maisie,viktor,tomi,sammy,eberhart,mikoto,teobalt,junho,cas,rafa,marit,eloise,noor,sunny,pippa,victoria,georgie,jessica,anni,ashton,gideon,magnus,freddie,branden",
+   "note": "geschätzt"
+  },
+  {
+   "key": "ed_x_dorm",
+   "scene": "quad_address",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "11:00",
+   "to": "11:40",
+   "how": "announced",
+   "learner": "rowan,nathan,baylee,ed,inya,rana,freya,fiona,tobias,livvie,hedda,trixie,leona,dmitri,maisie,viktor,tomi,sammy,eberhart,mikoto,teobalt,junho,cas,rafa,marit,eloise,noor,sunny,pippa,victoria,georgie,jessica,anni,ashton,gideon,magnus,freddie,branden",
+   "note": "geschätzt"
+  },
+  {
+   "key": "tomi_x_dorm",
+   "scene": "quad_address",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "11:00",
+   "to": "11:40",
+   "how": "announced",
+   "learner": "rowan,nathan,baylee,ed,inya,rana,freya,fiona,tobias,livvie,hedda,trixie,leona,dmitri,maisie,viktor,tomi,sammy,eberhart,mikoto,teobalt,junho,cas,rafa,marit,eloise,noor,sunny,pippa,victoria,georgie,jessica,anni,ashton,gideon,magnus,freddie,branden",
+   "note": "geschätzt"
+  },
+  {
+   "key": "viktor_x_dorm",
+   "scene": "quad_address",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "11:00",
+   "to": "11:40",
+   "how": "announced",
+   "learner": "rowan,nathan,baylee,ed,inya,rana,freya,fiona,tobias,livvie,hedda,trixie,leona,dmitri,maisie,viktor,tomi,sammy,eberhart,mikoto,teobalt,junho,cas,rafa,marit,eloise,noor,sunny,pippa,victoria,georgie,jessica,anni,ashton,gideon,magnus,freddie,branden",
+   "note": "geschätzt"
+  },
+  {
+   "key": "sammy_x_dorm",
+   "scene": "quad_address",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "11:00",
+   "to": "11:40",
+   "how": "announced",
+   "learner": "rowan,nathan,baylee,ed,inya,rana,freya,fiona,tobias,livvie,hedda,trixie,leona,dmitri,maisie,viktor,tomi,sammy,eberhart,mikoto,teobalt,junho,cas,rafa,marit,eloise,noor,sunny,pippa,victoria,georgie,jessica,anni,ashton,gideon,magnus,freddie,branden",
+   "note": "geschätzt"
+  },
+  {
+   "key": "tobias_x_dorm",
+   "scene": "quad_address",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "11:00",
+   "to": "11:40",
+   "how": "announced",
+   "learner": "rowan,nathan,baylee,ed,inya,rana,freya,fiona,tobias,livvie,hedda,trixie,leona,dmitri,maisie,viktor,tomi,sammy,eberhart,mikoto,teobalt,junho,cas,rafa,marit,eloise,noor,sunny,pippa,victoria,georgie,jessica,anni,ashton,gideon,magnus,freddie,branden",
+   "note": "geschätzt"
+  },
+  {
+   "key": "dmitri_x_dorm",
+   "scene": "quad_address",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "11:00",
+   "to": "11:40",
+   "how": "announced",
+   "learner": "rowan,nathan,baylee,ed,inya,rana,freya,fiona,tobias,livvie,hedda,trixie,leona,dmitri,maisie,viktor,tomi,sammy,eberhart,mikoto,teobalt,junho,cas,rafa,marit,eloise,noor,sunny,pippa,victoria,georgie,jessica,anni,ashton,gideon,magnus,freddie,branden",
+   "note": "geschätzt"
+  },
+  {
+   "key": "baylee_x_dorm",
+   "scene": "quad_address",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "11:00",
+   "to": "11:40",
+   "how": "announced",
+   "learner": "rowan,nathan,baylee,ed,inya,rana,freya,fiona,tobias,livvie,hedda,trixie,leona,dmitri,maisie,viktor,tomi,sammy,eberhart,mikoto,teobalt,junho,cas,rafa,marit,eloise,noor,sunny,pippa,victoria,georgie,jessica,anni,ashton,gideon,magnus,freddie,branden",
+   "note": "geschätzt"
+  },
+  {
+   "key": "nathan_x_dorm",
+   "scene": "quad_address",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "11:00",
+   "to": "11:40",
+   "how": "announced",
+   "learner": "rowan,nathan,baylee,ed,inya,rana,freya,fiona,tobias,livvie,hedda,trixie,leona,dmitri,maisie,viktor,tomi,sammy,eberhart,mikoto,teobalt,junho,cas,rafa,marit,eloise,noor,sunny,pippa,victoria,georgie,jessica,anni,ashton,gideon,magnus,freddie,branden",
+   "note": "geschätzt"
+  },
+  {
+   "key": "sammy_x_hates_samuel",
+   "scene": "quad_address",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "11:00",
+   "to": "11:40",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "geschätzt"
+  },
+  {
+   "key": "rowan_x_bungalow7",
+   "scene": "quad_address",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "11:00",
+   "to": "11:40",
+   "how": "announced",
+   "learner": "nathan,baylee,ed,inya,rana,freya,fiona,tobias,livvie,hedda,trixie,leona,dmitri,maisie,viktor,tomi,sammy,eberhart,mikoto,teobalt,junho,cas,rafa,marit,eloise,noor,sunny,pippa,victoria,georgie,jessica,anni,ashton,gideon,magnus,freddie,branden",
+   "note": "geschätzt"
+  },
+  {
+   "key": "rowan_x_wildcard",
+   "scene": "quad_address",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "11:00",
+   "to": "11:40",
+   "how": "announced",
+   "learner": "nathan,baylee,ed,inya,rana,freya,fiona,tobias,livvie,hedda,trixie,leona,dmitri,maisie,viktor,tomi,sammy,eberhart,mikoto,teobalt,junho,cas,rafa,marit,eloise,noor,sunny,pippa,victoria,georgie,jessica,anni,ashton,gideon,magnus,freddie,branden",
+   "note": "geschätzt"
+  },
+  {
+   "key": "rowan_x_beat_gideon_ferry",
+   "scene": "quad_address",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "11:00",
+   "to": "11:40",
+   "how": "overheard",
+   "learner": "freya,hedda,trixie,inya,livvie,rana,maisie,fiona,leona,ed,tomi,viktor,sammy,tobias,dmitri,baylee,nathan",
+   "cond": "Rowan hat Gideon an der Fähre geschlagen (ferry_table_won)",
+   "note": "Nathans „Flüstern“ hört die ganze Commons-Gruppe; geschätzt"
+  },
+  {
+   "key": "odalys_3",
+   "scene": "commons_march",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "11:40",
+   "to": "12:00",
+   "how": "seen",
+   "learner": "rowan,freya,hedda,trixie,inya,livvie,rana,maisie,fiona,leona,ed,tomi,viktor,sammy,tobias,dmitri,baylee,nathan",
+   "note": "geschätzt"
+  },
+  {
+   "key": "odalys_1",
+   "scene": "commons_march",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "11:40",
+   "to": "12:00",
+   "how": "told",
+   "learner": "rowan,freya,hedda,trixie,inya,livvie,rana,maisie,fiona,leona,ed,tomi,viktor,sammy,tobias,dmitri,baylee,nathan",
+   "note": "nur: führt Küche und Reihe; geschätzt"
+  },
+  {
+   "key": "odalys_x_house_rules",
+   "scene": "commons_march",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "11:40",
+   "to": "12:00",
+   "how": "announced",
+   "learner": "rowan,freya,hedda,trixie,inya,livvie,rana,maisie,fiona,leona,ed,tomi,viktor,sammy,tobias,dmitri,baylee,nathan",
+   "note": "geschätzt"
+  },
+  {
+   "key": "nathan_like_2",
+   "scene": "commons_march",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "11:40",
+   "to": "12:00",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "geschätzt"
+  },
+  {
+   "key": "abel_3",
+   "scene": "commons_march",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "11:40",
+   "to": "12:00",
+   "how": "overheard",
+   "learner": "rowan",
+   "cond": "Rowan übergibt den Snapper",
+   "note": "geschätzt"
+  },
+  {
+   "key": "odalys_x_waits_for_abel",
+   "scene": "commons_march",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "11:40",
+   "to": "12:00",
+   "how": "overheard",
+   "learner": "rowan",
+   "cond": "Rowan übergibt den Snapper",
+   "note": "geschätzt"
+  },
+  {
+   "key": "odalys_habit",
+   "scene": "commons_march",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "11:40",
+   "to": "12:00",
+   "how": "overheard",
+   "learner": "rowan",
+   "cond": "Rowan übergibt den Snapper",
+   "note": "geschätzt"
+  },
+  {
+   "key": "rowan_x_beat_gideon_ferry",
+   "scene": "commons_arrival",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "12:00",
+   "to": "12:10",
+   "how": "seen",
+   "learner": "freya,hedda,trixie,inya,livvie,rana,maisie,fiona,leona,ed,tomi,viktor,sammy,tobias,dmitri,baylee,nathan",
+   "cond": "ferry_table_won",
+   "note": "geschätzt"
+  },
+  {
+   "key": "gideon_4",
+   "scene": "commons_arrival",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "12:00",
+   "to": "12:10",
+   "how": "inferred",
+   "learner": "rowan",
+   "cond": "ferry_table_won",
+   "note": "sieht sich unterwegs alles an; vgl. gideon_2 (setzt angeblich nie einen Fuß in die Commons); geschätzt"
+  },
+  {
+   "key": "nathan_deck",
+   "scene": "bungalow_seven_first",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "12:10",
+   "to": "12:40",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Bett-Duell",
+   "note": "geschätzt"
+  },
+  {
+   "key": "rowan_deck",
+   "scene": "bungalow_seven_first",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "12:10",
+   "to": "12:40",
+   "how": "seen",
+   "learner": "nathan,baylee",
+   "cond": "Bett-Duell",
+   "note": "geschätzt"
+  },
+  {
+   "key": "nathan_x_mom_boosters",
+   "scene": "bungalow_seven_first",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "12:10",
+   "to": "12:40",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Rowan gewinnt das Bett-Duell",
+   "note": "geschätzt"
+  },
+  {
+   "key": "nathan_2",
+   "scene": "bungalow_seven_first",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "12:10",
+   "to": "12:40",
+   "how": "told",
+   "learner": "rowan,baylee",
+   "note": "nur: schnarcht; geschätzt"
+  },
+  {
+   "key": "baylee_x_four_things",
+   "scene": "bungalow_seven_first",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "12:10",
+   "to": "12:40",
+   "how": "seen",
+   "learner": "rowan,nathan",
+   "note": "geschätzt"
+  }
+ ],
+ "rel": [
+  {
+   "a": "inya",
+   "b": "gideon",
+   "delta": -1,
+   "why": "He dismissed her three wins as three nobodies.",
+   "scene": "table_vouch",
+   "file": "11-11-ferry-lounge.js",
+   "day": 1,
+   "cond": "Option „Never mind my standing“"
+  },
+  {
+   "a": "gideon",
+   "b": "noor",
+   "delta": -1,
+   "why": "She ruled against him in front of the whole lounge.",
+   "scene": "table_settle",
+   "file": "11-11-ferry-lounge.js",
+   "day": 1
+  },
+  {
+   "a": "inya",
+   "b": "gideon",
+   "delta": 1,
+   "why": "He finally played her and agreed to a rematch.",
+   "scene": "table_settle",
+   "file": "11-11-ferry-lounge.js",
+   "day": 1
+  },
+  {
+   "a": "gideon",
+   "b": "inya",
+   "delta": 1,
+   "why": "She waited him out for six turns at the table.",
+   "scene": "table_settle",
+   "file": "11-11-ferry-lounge.js",
+   "day": 1
+  },
+  {
+   "a": "inya",
+   "b": "noor",
+   "delta": 1,
+   "why": "Her ruling got Inya the game she had waited for.",
+   "scene": "table_settle",
+   "file": "11-11-ferry-lounge.js",
+   "day": 1
+  },
+  {
+   "a": "gideon",
+   "b": "nathan",
+   "delta": -1,
+   "why": "Nathan barged in as an uninvited second carrier, shouting.",
+   "scene": "dock_cases_lost",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "cond": "Nathan hilft tragen"
+  },
+  {
+   "a": "gideon",
+   "b": "baylee",
+   "delta": -1,
+   "why": "Baylee faced him down over the carrying terms.",
+   "scene": "dock_cases_lost",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "cond": "Baylee hilft tragen"
+  },
+  {
+   "a": "odalys",
+   "b": "abel",
+   "delta": 1,
+   "why": "He sent her the good snapper again.",
+   "scene": "commons_march",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "cond": "Rowan übergibt den Snapper"
+  }
+ ]
+}

@@ -670,7 +670,19 @@ function peoplePanel(sel, draw){
     const p = DATA.people[sel], v = affection(sel), st = stageOf(sel, v);
     let h = '<p><button id="pback">◀ All people</button></p><div class="det"><div class="pcard" id="pic"></div><b style="font-family:var(--title);font-size:22px;color:var(--gold)">' + esc(met(sel) ? shownName(sel) : aliasName(sel)) + '</b>' + (met(sel) ? '' : '<div class="note">You have not been introduced.</div>');
     const nts = (S.notes && S.notes[sel]) || [];
-    h += '<div class="hh">WHAT YOU KNOW</div>' + (nts.length ? nts.map(x => '<div>· ' + esc(sub(x)) + '</div>').join('') : '<div class="note">' + (met(sel) ? 'Only that you have met.' : 'Nothing yet.') + '</div>');
+    h += '<div class="hh">WHAT YOU KNOW</div>' + (nts.length ? nts.map(x => '<div>· ' + esc(sub(x)) + '</div>').join('') : Object.keys((S.know && S.know.r) || {}).some(k => STORY.facts && STORY.facts[k] && STORY.facts[k][0] === sel && STORY.facts[k][1] !== 'deck' && STORY.facts[k][1] !== 'secret') ? '' : '<div class="note">' + (met(sel) ? 'Only that you have met.' : 'Nothing yet.') + '</div>');
+    // Gelernte Fakten (LEARN, 05-helpers.js) nach Art geordnet; was die Figur über Rowan weiß (TELL/WITNESS)
+    { const F = STORY.facts || {}, kr = (S.know && S.know.r) || {}, kn = (S.know && S.know.n && S.know.n[sel]) || {};
+      const GROUPS = [['like', 'LIKES'], ['dislike', 'DISLIKES'], ['habit', 'HABITS'], ['hobby', 'HOBBIES'], ['skill', 'GOOD AT'], ['tic', 'HABITS'], ['family', 'FAMILY AND HOME'], ['history', 'BACKGROUND'], ['trait', 'BACKGROUND'], ['opinion', 'OPINIONS'], ['plan', 'PLANS'], ['fear', 'FEARS'], ['want', 'WANTS']];
+      const mine = Object.keys(kr).filter(k => F[k] && F[k][0] === sel && F[k][1] !== 'deck' && F[k][1] !== 'secret' && F[k][2]);
+      const seenG = {};
+      for (const [cat, title] of GROUPS) { const ks = mine.filter(k => F[k][1] === cat); if (!ks.length) continue;
+        if (!seenG[title]) { h += '<div class="hh">' + title + '</div>'; seenG[title] = 1; }
+        h += ks.map(k => '<div>· ' + esc(sub(FACT_TEXT(S, k))) + '</div>').join(''); }
+      const rest = mine.filter(k => !GROUPS.some(g => g[0] === F[k][1]));
+      if (rest.length) h += '<div class="hh">ALSO</div>' + rest.map(k => '<div>· ' + esc(sub(FACT_TEXT(S, k))) + '</div>').join('');
+      const aboutMe = Object.keys(kn).filter(k => F[k] && F[k][0] === 'rowan' && F[k][2]);
+      if (met(sel) && aboutMe.length) h += '<div class="hh">WHAT THEY KNOW ABOUT YOU</div>' + aboutMe.map(k => '<div class="note">· ' + esc(sub(FACT_TEXT(S, k))) + '</div>').join(''); }
     if (sel === 'pippa' && met(sel) && (S.photos || []).length) h += '<div class="hh">ON HER FILM (UNDEVELOPED)</div>' + S.photos.map(p => '<div>· ' + esc(sub(p.subject)) + '<span class="note"> — Day ' + p.day + ', ' + cmpFmtTime(p.minutes) + (p.off ? ', not seen' : '') + '</span></div>').join('');
     if (met(sel)) h += '<div class="hh">HOW YOU STAND</div><div>' + esc(st.name) + ' · ' + v + '/' + st.cap + '</div><div class="bar"><i style="width:' + v + '%"></i></div>';
     const log = (S.affLog || []).filter(a => a.id === sel).slice(-6).reverse();
