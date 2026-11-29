@@ -306,6 +306,7 @@ scene("ferry_baylee", {
     { when: (s)=>s.location==="ferry_lounge", jump: "indoors" },
     { text: "Baylee has stopped at the rail with one hand on it, as if holding the ship in place while the rest of it moves." },
     { text: "In the full sun, with the straw hat pushed back and his jacket slung over one shoulder, he looks like a scarecrow that has been promoted. Several students walk round him, very carefully, as round a monument." },
+    { show: "nathan" },
     { text: "Somewhere behind you Nathan is telling somebody, with great volume, about a plate." },
     { say: "baylee", text: "\"Morning.\"" },
     { say: "rowan", text: "\"Morning.\"" },
@@ -1398,8 +1399,8 @@ scene("isle_ed", {
         AFF("ed", 2, "Remembered the map")
       ] }
     ] },
-    { when: (s)=>!!s.flags["placement_won"], say: "ed", text: (s) => "\"Hey, I watched your games! From the back of the top bench! " + (PLACEMENT(s).wins === 3 ? "Three out of three" : "Two out of three") + ", in front of everybody! I forgot to keep score of mine. There was a bird in the dome.\"" },
-    { when: (s)=>!!s.flags["placement_done"]&&!s.flags["placement_won"], say: "ed", text: "\"Hey, I watched your games! From the back of the top bench! Didn't go your way, huh. I forgot to keep score of mine. There was a bird in the dome.\"" },
+    { when: (s)=>!!s.flags["placement_won"], say: "ed", text: (s) => "\"Hey, I could see your table from mine! Every round! " + (PLACEMENT(s).wins === 3 ? "Three out of three" : "Two out of three") + ", in front of everybody! I forgot to keep score of mine. There was a bird in the dome.\"" },
+    { when: (s)=>!!s.flags["placement_done"]&&!s.flags["placement_won"], say: "ed", text: "\"Hey, I could see your table from mine! Every round! Didn't go your way, huh. I forgot to keep score of mine. There was a bird in the dome.\"" },
     { text: "He shifts his grip, and a small landslide of bark comes down past you. For a moment he is quiet, looking out over the roofs at the water." },
     { say: "ed", text: "\"It's hot, though. Real hot. My horse would hate it. And tonight's the first night of my life I won't be able to hear a cow. Do you think that's going to be loud or quiet?\"" },
     { choice: [
@@ -1468,7 +1469,7 @@ scene("isle_viktor", {
         { think: "You would not put Smug Coins on it." }
       ] }
     ] },
-    { when: (s)=>!!s.flags["placement_done"], say: "viktor", text: "\"They called me to the domes at half past one, with the rest of the row. I went. It seemed polite. The light is better down here.\"" },
+    { when: (s)=>!!s.flags["placement_done"], say: "viktor", text: "\"They called me to the domes at half past one, with the rest of the year. I went. It seemed polite. The light is better down here.\"" },
     { text: "He folds the map along a crease that is not one of the printer's, and looks at you as if you were a piece of equipment that might do." },
     { say: "viktor", text: "\"You could be useful. Stand by that rock. The one with the weed on it. Face me.\"" },
     { choice: [
@@ -1554,6 +1555,7 @@ scene("isle_georgie", {
         AFF("georgie", 1, "Asked after the dragon")
       ] }
     ] },
+    { show: "branden" },
     { text: "Across the lawn a very small boy with flame-orange hair comes round the nearest dome at a sprint, sleeves flapping past his hands, and vanishes round it again." },
     { when: (s)=>!!s.flags["met_branden"], say: "georgie", text: "\"That's eleven times. Branden says he's warming up.\"" },
     { when: (s)=>!s.flags["met_branden"], say: "georgie", text: "\"That's eleven times. He says he's warming up. He's ten.\"" },

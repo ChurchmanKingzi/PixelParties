@@ -87,6 +87,7 @@ scene("ferry_gideon", {
     ] },
     { when: (s)=>!!s.flags["table_resolved"], jump: "cove" },
 
+    { show: "inya" },
     { text: "At the far end of the felt the small girl with the deck box has not gone anywhere. He does not look at her to speak of her." },
     { say: "gideon", text: "\"Miss Bell. Inya Bell: she gave the room her name before you came down, at some volume.\"" },
     { say: "gideon", text: "\"It is not a rule. It is a preference, and I hold the table. I play those who have beaten somebody worth beating. Miss Bell has not, and I have told her how she might.\"" },
@@ -515,6 +516,7 @@ scene("ferry_inya", {
       ] },
       { text: "Stand beside her and say nothing at all.", steps: [
         { text: "She glances at you sideways, then back at the table. She does not say thank you. She does not move away either." },
+        { show: "gideon" },
         { text: "A minute goes by. The engine hums. The pale boy squares his deck." },
         { say: "inya", alias: "Girl with the bunny clip", text: "\"…Inya.\" Without looking at you. \"Bell.\"" },
         { say: "rowan", text: "\"Rowan.\"" },
@@ -1506,10 +1508,12 @@ scene("table_rowan_vs_inya", {
     { label: "next_2" },
     { label: "end_1" },
     { flag: "inya_engaged" },
+    { when: (s)=>!!s.flags["met_gideon"], show: "gideon" },
     {
       when: (s)=>!!s.flags["met_gideon"],
       text: "Gideon rises from the brass-rimmed table for the first time all morning, takes his gloves, and steps aside onto the nearest bench. He sets himself down with his hands folded, as if the room had been built around a show."
     },
+    { when: (s)=>!s.flags["met_gideon"], show: "gideon" },
     {
       when: (s)=>!s.flags["met_gideon"],
       text: "The boy in the white gloves rises from the brass-rimmed table for the first time all morning, takes his gloves, and steps aside onto the nearest bench. He sets himself down with his hands folded, as if the room had been built around a show."
@@ -1517,9 +1521,11 @@ scene("table_rowan_vs_inya", {
     { when: (s)=>!!s.flags["met_gideon"], say: "gideon", text: "\"The table is yours, Vance. For the demonstration.\"" },
     { when: (s)=>!s.flags["met_gideon"], say: "gideon", alias: "Boy in white gloves", text: "\"Gideon Pryce. The table is yours, Vance. For the demonstration.\"" },
     MET("gideon", "Gideon Pryce"),
+    { show: "tomi" },
     {
       text: "The saloon closes around you like a crowd round a street fight. Half the ship. The boy in the yellow bandana is writing in the lid of his binder at a speed that suggests he has been waiting for this all morning."
     },
+    { show: "inya" },
     {
       text: "Inya sits across from you. The deck box in her hands has stopped shaking. Yours is a different matter. Your fingers will not do what you tell them, and they know that you know."
     },
@@ -1648,6 +1654,7 @@ scene("table_challenge_gideon", {
     { label: "next_2" },
     { label: "end_1" },
     { when: (s)=>!(!!s.flags["stepped_past_inya"]), jump: "next_4" },
+    { show: "inya" },
     { text: "Inya looks at you across the felt as you pull out the chair. She says nothing. She does not need to." },
     { label: "next_4" },
     { label: "end_3" },
@@ -1667,6 +1674,7 @@ scene("table_challenge_gideon", {
     },
     { say: "rowan", text: "\"One.\"" },
     { say: "gideon", text: "\"Then the odds on the book are fair to you.\"" },
+    { show: "tomi" },
     { text: "The boy in the yellow bandana, three benches back, is writing furiously." },
     {
       text: "Your hands shake the moment you pick up the deck. You hide them under the table, take a long breath, and try to remember that the cards under your fingers are the same cards you have played four hundred times in a laundromat."
@@ -1688,15 +1696,22 @@ scene("table_challenge_gideon", {
         { say: "gideon", text: "\"I am not. It is merely — most irregular.\"" },
         { text: "He puts his gloves back on, one finger at a time, and does not look at you as he speaks." },
         { say: "gideon", text: "\"Well played, Vance. Your duffel will be at your door.\"" },
+        { show: "nathan" },
         {
           text: "The saloon erupts into noise. Nathan, from somewhere behind the crowd, is bellowing \"THE WILDCARD! THE WILDCARD!\" to a room that has already turned to look at him."
         },
         { sfx: "victory" },
+        { when: (s)=>!s.flags["met_tomi"], show: "tomi" },
         { when: (s)=>!s.flags["met_tomi"], text: "Three benches back, the boy in the yellow bandana has stopped writing. He is looking at his binder like a man reading his own will." },
+        { when: (s)=>!!s.flags["met_tomi"], show: "tomi" },
         { when: (s)=>!!s.flags["met_tomi"], text: "Three benches back, Tomi has stopped writing. He is looking at his binder like a man reading his own will." },
+        { when: (s)=>!s.flags["met_magnus"], show: "magnus" },
         { when: (s)=>!s.flags["met_magnus"], text: "Behind him a boy with a tablet has the stylus going so fast that it squeaks. Whatever he is logging, he is logging all of it." },
+        { when: (s)=>!!s.flags["met_magnus"], show: "magnus" },
         { when: (s)=>!!s.flags["met_magnus"], text: "Behind him Magnus has the stylus going so fast that it squeaks. Whatever he is logging, he is logging all of it, and he has not once looked up." },
+        { when: (s)=>!s.flags["met_inya"], show: "inya" },
         { when: (s)=>!s.flags["met_inya"], text: "At the end of the table the small girl with the mint-green hair has not moved. She is staring at Gideon's empty side of the felt, and her knuckles are white on her deck box." },
+        { when: (s)=>!!s.flags["met_inya"], show: "inya" },
         { when: (s)=>!!s.flags["met_inya"], text: "At the end of the table Inya has not moved. She is staring at Gideon's empty side of the felt, and her knuckles are white on her deck box." },
         { when: (s)=>!(s.flags["inya_shut_out"] && !s.flags["inya_forgave"]), text: "Then, very slightly, without looking at you, she nods. Once." },
         { when: (s)=>!!s.flags["inya_shut_out"] && !s.flags["inya_forgave"], text: "She feels you looking, and looks away." },
@@ -1724,6 +1739,7 @@ scene("table_challenge_gideon", {
         { label: "end_5" },
         { text: "Your hand, you notice, has stopped shaking. It just hasn't done anything useful." },
         { say: "gideon", text: "\"Four cases. The Spectral Tower, Vance. I will go first. Do try to keep up.\"" },
+        { show: ["nathan", "baylee"] },
         {
           text: "A groan goes through the saloon, rolling aft like a wave. Nathan, at the back: \"He CARRIED them? He's going to CARRY them? Baylee, he's going to carry them!\""
         },
@@ -1819,8 +1835,10 @@ scene("table_inya_vs_gideon", {
     {
       text: "You watch her do it. She builds, a single sad little bunny at a time, a wall of them, a field, and she does not attack. She does not attack on turn three or on turn four or on turn five. The crowd murmurs. On the bench behind you, the bookmaker's pencil has stopped."
     },
+    { show: "gideon" },
     { text: "By turn eight, a flicker of impatience crosses Gideon's face for the first time all morning." },
     { text: "On turn nine, he attacks first." },
+    { show: "inya" },
     {
       text: "Inya takes the counter-swing in both hands and sets off a chain of Bunny Bombs that makes the saloon lights flicker."
     },
@@ -1840,6 +1858,7 @@ scene("table_inya_vs_gideon", {
     {
       text: "And he stands, and does it without ceremony: he takes off his jacket, folds it, and starts looking for his luggage."
     },
+    { show: "nathan" },
     { text: "The saloon explodes. Nathan: \"THE LITTLE ONE! THE LITTLE ONE!\"" },
     { sfx: "victory" },
     { flag: "ferry_inya_won" },
@@ -1849,6 +1868,7 @@ scene("table_inya_vs_gideon", {
     { run: (s,io)=>{ if (io && io.popup) io.popup({ type: 'aff', id: "inya", n: 5, why: "You told her how" }); } },
     { jump: "end_7" },
     { label: "next_8" },
+    { show: "inya" },
     { text: "Inya attacks on turn one." },
     { text: "It is a good attack. It is also precisely what he has been waiting for." },
     {
@@ -1886,12 +1906,14 @@ scene("lounge_first", {
     { text: "It smells of coffee and warm wool. The engine is a hum you feel in the soles of your feet." },
     { text: "At the far end a steel urn steams on the counter of a galley hatch, with a hand-lettered sign for coffee and cinnamon rolls." },
     { text: "In the middle of the saloon, on a square of green carpet, stands the only real card table on the ship: green felt, a raised brass rim to keep the cards from sliding, a brass plate screwed to the edge, a ring of blue stools. People are standing round it two deep." },
+    { show: "gideon" },
     {
       text: "At the table sits a pale boy with a starched white-and-gold collar, squaring his deck against the felt. He does it twice, as if it might have changed. A pair of white cotton gloves lies folded beside it. He has not looked up since you came in."
     },
     {
       text: "On the bench behind him stand four matched leather cases with brass corners, strapped shut, and a card propped against them in a very neat hand: THE STAKES AT THIS TABLE: THE LOSER CARRIES THE WINNER'S LUGGAGE UP THE HILL."
     },
+    { show: "inya" },
     {
       text: "At the far end of the table stands a small girl with mint-green hair in two low tails, held with a bunny-shaped clip. She is holding a deck box in both hands, a tiny bunny charm dangling from its clasp, and the box is shaking slightly, the way a leaf shakes."
     },
@@ -1941,6 +1963,7 @@ scene("lounge_first", {
     { label: "end_1" },
     { say: "gideon", alias: "Boy in white gloves", text: "\"Beat him, in front of this table, and I will concede that you are worth my time. Then we shall play, for the usual stake: the loser carries the winner's luggage up the hill.\"" },
     { say: "gideon", alias: "Boy in white gloves", text: "\"Mine is those four cases, Vance. Yours, I gather, is one duffel. I shall try to be a gentle winner. Until then, the table is closed.\"" },
+    { show: "tomi" },
     {
       text: "On the nearest bench a boy in a yellow bandana turns the lid of his binder towards the room and takes the pencil from behind his ear."
     },
@@ -2325,6 +2348,7 @@ scene("table_default", {
     { label: "end_1" },
     { when: (s)=>!(s.location==="ferry_lounge"), jump: "next_4" },
     { bg: "ferry_lounge" },
+    { show: ["gideon", "inya"] },
     { text: "The pale boy at the card table looks at the clock, then at the girl at the end of his table, who has not moved." },
     { say: "gideon", text: "\"We dock in half an hour. The table is closed.\"" },
     { text: "He gathers his gloves, one by one." },
@@ -2467,10 +2491,10 @@ scene("isle_gideon", {
     { when: (s)=>!!s.flags["ferry_inya_lost"], say: "gideon", text: "\"Miss Bell carried all four cases to the Tower door, and would not let the porter take one.\" He considers the dome in front of him. \"I had not allowed for that. I have made a note.\"" },
     { when: (s)=>!!s.flags["ferry_table_settled"], say: "gideon", text: "\"Nobody carried anything up the hill but his own.\" The thin smile. \"It was a strange sensation. I find I do not altogether object to it.\"" },
     { text: "A dome door opens. Somebody comes out very red in the face, and somebody else goes in. His eyes follow both, and return." },
-    { say: "gideon", text: (s)=>{ const d = s.minutes - 810, t = d < 40 ? "since the first door opened" : d < 100 ? "the best part of an hour" : "two hours"; return "\"They call us by hall, and then a pair at a time as the tables come free. I have stood here " + t + ", and I can tell you what nine people play from the way they came out of that door.\""; } },
+    { say: "gideon", text: (s)=>{ const d = s.minutes - 810, t = d < 40 ? "since the first door opened" : d < 100 ? "the best part of an hour" : "two hours"; return "\"At half past one they call all thirty-eight of us at once, every hall together. Until then the upper years have the tables for ranked games. I have stood here " + t + ", and I can tell you what nine of them play from the way they came out of that door.\""; } },
     { when: (s)=>!!s.flags["placement_won"], say: "gideon", text: (s) => "\"" + PLACEMENT(s).words.charAt(0).toUpperCase() + PLACEMENT(s).words.slice(1) + ", Dome two, beginning against a repeating year. The results sheet by the path is public; I read it before I read my own.\"" },
     { when: (s)=>!!s.flags["placement_lost"], say: "gideon", text: (s) => "\"" + PLACEMENT(s).words.charAt(0).toUpperCase() + PLACEMENT(s).words.slice(1) + ", Dome two, beginning against a repeating year. The results sheet by the path is public; I read it before I read my own. I should not let it weigh; it is one number, and they have a whole year in which to change it.\"" },
-    { when: (s)=>!s.flags["placement_done"] && !s.flags["placement_won"] && !s.flags["placement_lost"], say: "gideon", text: "\"You have not been in yet. They call the cove at half past one. I shall be reading the results sheet; your line before my own.\"" },
+    { when: (s)=>!s.flags["placement_done"] && !s.flags["placement_won"] && !s.flags["placement_lost"], say: "gideon", text: "\"You have not been in yet. They call the whole year at half past one. I shall be reading the results sheet; your line before my own.\"" },
     { choice: [
       { text: "\"You looked for my name before your own?\"", steps: [
         { say: "rowan", text: "\"You looked for my name before your own?\"" },
@@ -2515,6 +2539,7 @@ scene("isle_anni", {
     { when: (s)=>!!s.flags["met_anni"], say: "anni", text: "\"Mr Vance. One step to the left, please. You are in the sightline. Thank you.\"" },
     { when: (s)=>!!s.flags["met_anni"], say: "anni", text: "\"The ferry came to nineteen. I handed the list in at the porter's lodge.\" Her mouth goes thin. \"He said 'thank you, miss,' and put it under a mug.\"" },
     MET("anni", "Anneliese Brandt"),
+    { show: "hana" },
     { text: "Through the open door you can see a round table under a ring of lights, and beside it a young woman with a sleek black bob and red-framed glasses, standing by a high-backed chair." },
     { say: "anni", text: "\"That is Ms Kirishima. Rules and Judging. I have been watching her for forty minutes, and I have not written anything down for ten.\"" },
     { say: "anni", text: "\"She told a boy not to narrate his emotions. He was crying at the time. He stopped. I should very much like to know how that is done.\"" },
@@ -2591,7 +2616,7 @@ scene("isle_inya", {
     ] },
     { when: (s)=>!!s.flags["placement_won"], say: "inya", text: "\"You won your placements. It's all over the row.\" A narrow look. \"Good. Then you're still worth beating.\"" },
     { when: (s)=>!!s.flags["placement_lost"], say: "inya", text: "\"You lost your placements. It's all over the row.\" She holds out a pencil stub, not a notebook. \"One line. What you should have done. Your own paper.\"" },
-    { when: (s)=>!s.flags["placement_won"] && !s.flags["placement_lost"], say: "inya", text: "\"They call us at half one, the whole row at once. Three rounds, Swiss, winners play winners. You could get me in the last one.\" A quick, narrow grin. \"I can't decide if I want that.\"" },
+    { when: (s)=>!s.flags["placement_won"] && !s.flags["placement_lost"], say: "inya", text: "\"They call us at half one, the whole year at once. Three rounds, Swiss, winners play winners. You could get me in the last one.\" A quick, narrow grin. \"I can't decide if I want that.\"" },
     NOTE("inya", "Has the bed by the door in bungalow 3 and calls it the best room she has ever had."),
     { flag: "isle_inya_done" },
     { choice: [
@@ -2633,7 +2658,7 @@ scene("isle_tomi", {
     { when: (s)=>!!s.flags["met_tomi"], say: "tomi", text: "\"Wildcard! Welcome to head office. Mind the step, the step is the counter.\"" },
     MET("tomi", "Tomás Reyes"),
     { when: (s)=>!!s.flags["placement_won"] || !!s.flags["placement_lost"], say: "tomi", text: "\"And you didn't throw up! In front of the whole dome!\" He shows you a line in the binder with a tick beside it. \"Ten coins. I'd buy you something, but I'm thinking it very warmly instead.\"" },
-    { when: (s)=>!s.flags["placement_won"] && !s.flags["placement_lost"], say: "tomi", text: "\"They call the Commons at half one. I'm doing the running; nobody asked me to, I just know where everybody is. And I've got ten on you not throwing up, so eat light.\"" },
+    { when: (s)=>!s.flags["placement_won"] && !s.flags["placement_lost"], say: "tomi", text: "\"They call the whole year at half one, every hall at once. I'm doing the running for the cove; nobody asked me to, I just know where everybody is. And I've got ten on you not throwing up, so eat light.\"" },
     { when: (s)=>!!s.flags["tomi_honest"], say: "tomi", text: "\"Ferry book's closed, by the way. Both sides, paid at the dock, like I said. It's in the lid if you want to check. Nobody ever checks. I leave it open anyway.\"" },
     { say: "tomi", text: "\"I told people everything's cheaper on the island by Friday.\" He turns one binder round. Every penciled price has a fresh line through it. \"It's cheaper by *lunch*. There's a shop. I'm ruined, in a very small way.\"" },
     { say: "tomi", text: "\"And the roommates. One's circled every forbidden place on that map and numbered them. The other one made his bed, put a coil of rope on it, and left. I've opened a book. I feel bad about the odds.\"" },

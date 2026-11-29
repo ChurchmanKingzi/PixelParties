@@ -1497,6 +1497,7 @@ scene("isle_mikoto", {
   steps: [
     { when: (s)=>!!s.flags["isle_mikoto_done"], jump: "later" },
     { text: "On the steps of Rare Hall a thin boy in round glasses is standing beside the space where, evidently, a trunk used to be." },
+    { show: "eberhart" },
     { text: "He has a notebook open and a pencil on a string, and he is looking at the gap. A few steps off, a tall boy with a scar on his cheek is going in through the door with a trunk on his shoulder." },
     { when: (s)=>!s.flags["met_mikoto"], say: "mikoto", alias: "Apologetic boy", text: "\"Sorry — was that yours? No. No, it was mine. He's taken mine. Sorry. You're Rowan Vance, they read it out, I wrote it down.\"" },
     { when: (s)=>!s.flags["met_mikoto"], text: "He laughs, high and helpless, and stops as though somebody had put a hand over it." },
@@ -1528,7 +1529,7 @@ scene("isle_mikoto", {
       ] }
     ] },
     { text: "The tall boy comes out again, empty-handed, passes within a yard of you both, and picks up somebody else's trunk without breaking step." },
-    { say: "mikoto", text: "\"And there are placement duels this afternoon. On a real table, in a dome, with people. That's number one on my list of things that could go wrong. I asked when Rare is called and they said 'you'll hear', which isn't a time.\"" },
+    { say: "mikoto", text: "\"And there are placement duels this afternoon. On a real table, in a dome, with people. That's number one on my list of things that could go wrong. I asked when we're called and they said 'half past one, all of you at once', which is a time, which is worse.\"" },
     { when: (s)=>!!s.flags["placement_done"], say: "mikoto", text: "\"You've had yours. You're still walking about. That helps, actually. I'm going to look at you and think: he's still walking about.\"" },
     { when: (s)=>!s.flags["placement_done"], say: "rowan", text: "\"I haven't had mine either. We can both not know.\"" },
     { when: (s)=>!s.flags["placement_done"], say: "mikoto", text: "\"Oh. Oh, good. It's much better with two.\"" },

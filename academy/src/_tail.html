@@ -41,12 +41,9 @@ function whereText(){
 }
 // Hintergrund eines Gesprächs: steht Rowan in einem Raum ohne eigenes Bild, dient das passende Zimmerbild bzw. der Raum selbst als Kulisse.
 const mapPics = {};
-// Gemalte Hintergründe, die einen Innenraum zeigen: steht Rowan im Freien vor so einem Ort (z. B. zwischen den Trial Domes),
-// zeigt das Gespräch stattdessen den Kartenausschnitt um ihn herum (ohne Figuren) statt des Innenraums.
-const INTERIOR_BG = new Set(['trial_dome', 'commons_kitchen', 'commons_room', 'ferry_lounge', 'ferry_bridge']);
+// (Autor: Gespräche im Freien zeigen wieder das gemalte Bild des Ortes, auch wenn es ein Innenraum ist – kein Kartenausschnitt.)
 function roomBg(){
   const A = CMAP && CMAP.A;
-  if (A && !A.inside && view === 'map') { const loc = W.locations[S.location] || {}; if (INTERIOR_BG.has(loc.background) && !/^ferry/.test(A.id)) return '@view'; return null; }
   if (!A || !A.inside || view !== 'map') return null;
   if ((A.places || []).some(p => p.id === S.location)) return null;                    // der Ort der Geschichte hat sein eigenes Bild
   const n = window.CalderaIsland && CalderaIsland.bungalow(A.id);
@@ -56,7 +53,6 @@ function roomBg(){
 function bgUrl(name){
   if (!name) return 'none';
   if (name[0] !== '@') return 'url("assets/bg/' + name + '.png")';
-  if (name === '@view') { const u = CMAP && CMAP.backdrop && CMAP.backdrop(); return u ? 'url("' + u + '")' : 'none'; }
   const id = name === '@map' ? (CMAP && CMAP.placeOf(S.location)) : name.slice(1); if (!id || !CMAP) return 'none';
   try { if (!mapPics[id]) mapPics[id] = CMAP.picture(id).toDataURL(); return 'url("' + mapPics[id] + '")'; } catch (e) { return 'none'; }
 }
@@ -227,8 +223,9 @@ function bgDissolve(){
   };
   setTimeout(step, 33);
 }
-function sceneBg(name){ if ((name || null) !== curBg) { bgDissolve(); actors = []; speakerId = null; renderConv(); } setBg(name); }
-function setBg(name){ curBg = name || null; $('conv').style.backgroundImage = bgUrl(name); $('bglabel').textContent = name && name[0] === '@' ? '' : pretty(name); }
+function sceneBg(name){ if (name === '@view') name = (W.locations[S.location] || {}).background || curBg; if ((name || null) !== curBg) { bgDissolve(); actors = []; speakerId = null; renderConv(); } setBg(name); }
+function setBg(name){ if (name === '@view') name = (W.locations[S.location] || {}).background || curBg;   // „@view“ (Szenen im Freien) = das gemalte Bild des Ortes
+  curBg = name || null; $('conv').style.backgroundImage = bgUrl(name); $('bglabel').textContent = name && name[0] === '@' ? '' : pretty(name); }
 
 // ───────── Text: Typewriter, Auszeichnung, Verlauf ─────────
 function parseInline(raw){
@@ -354,9 +351,10 @@ function stageOf(id, v){ const list = DATA.stages.friend; for (const s of list) 
 
 const io = {
   state: () => S, mutate, sleep, say, choose, addTime, popup,
-  setBg(n){ sceneBg(n); },
+  setBg(n){ if (hist.length === convStartHist) setBg(n); else sceneBg(n); },   // vor der ersten Zeile: nur das Bild, Figuren bleiben
   clearActors(){ actors = []; renderConv(); },
   enter(id){ const sp = (W.cast[id] && W.cast[id].sprite) || id; stayUntil[sp] = hist.length + 3; addActor(sp); markSeen(sp); },
+  show(ids, n){ for (const id of [].concat(ids)) { const sp = (W.cast[id] && W.cast[id].sprite) || id; stayUntil[sp] = Math.max(stayUntil[sp] || -1, hist.length + Math.max(1, n || 2) - 1); addActor(sp); markSeen(sp); } },
   exit(id){ actors = actors.filter(a => a !== id); renderConv(); },
   move(){}, face(){}, dim(){}, music(n){ if (MUSIC[n]) { musicOverride = true; setMusic(n); } },
   fx: async (name, ms) => { const f = $('fade'); if (name === 'fadeout') { f.classList.add('on'); await sleep(Math.min(ms || 400, 900)); } else if (name === 'fadein') { f.classList.remove('on'); await sleep(Math.min(ms || 400, 900)); } else if (name === 'flash' || name === 'shake') { await sleep(150); } }, revealCards: async () => {},
@@ -386,7 +384,9 @@ async function playScene(id, nested){
   if (!sc) { console.error('Scene missing', id); return null; }
   if (sc.once && S.scenesDone[id]) return null;
   if (!cmpCond(S, sc.when)) return null;
-  if (sc.background !== undefined) sceneBg(sc.background);
+  // Hintergrund der Szene: steht noch keine Zeile dieses Gesprächs da, nur das Bild tauschen – die Figuren, mit denen das
+  // Gespräch begonnen hat (z. B. die angesprochene Person), bleiben stehen; später im Gespräch ist es ein Ortswechsel.
+  if (sc.background !== undefined) { if (hist.length === convStartHist) setBg(sc.background === '@view' ? (W.locations[S.location] || {}).background || curBg : sc.background); else sceneBg(sc.background); }
   if (sc.music !== undefined) io.music(sc.music);
   let res = null;
   const lines = countSays(sc.steps || []); sceneLines.push(lines);
@@ -420,8 +420,9 @@ async function afterScene(){
 }
 // Ein Gespräch: Überblendung ins Gespräch, Szene(n) spielen, danach zurück zur Karte.
 // keepLoc: Ort, an dem Rowan nach dem Gespräch weiterläuft; steht er dort noch, kehrt er auf den Pixel zurück (kein Teleport zum Ortsanfang).
+let convStartHist = -1;
 async function conversation(fn, preset, keepLoc){
-  if (busy) return; busy = true; updateBar();
+  if (busy) return; busy = true; updateBar(); convStartHist = hist.length;
   const pos = CMAP && view === 'map' ? { map: CMAP.A.id, x: CMAP.P.x, y: CMAP.P.y } : null;
   await fade(async () => { actors = []; lastSpoke = {}; (preset || []).forEach(id => { actors.push(id); lastSpoke[id] = hist.length; loadFig(id); }); speakerId = null; setBg(roomBg() || (W.locations[S.location] || {}).background); setView('conv'); renderConv(); $('choices').innerHTML = ''; });
   try { await fn(); await afterScene(); } catch (e) { console.error(e); }
@@ -473,7 +474,7 @@ async function areaIntro(A){
   const main = places.find(p => nm.indexOf(P[p.id].name) >= 0) || places.slice().sort((a, b) => near(a) - near(b))[0];
   // Langsame Fahrt (höchstens 80 px/s, je Strecke 3–6 s, an jedem Ort kurz stehen); der Text läuft dabei Buchstabe für Buchstabe.
   const pts = places.slice(0, 3).map(p => [p.x, p.y]), PAN = { pxPerS: 80, holdMs: 1200, maxMs: 6000 };
-  CMAP.say(P[main.id].name || main.name, P[main.id].sight, 26);
+  // (Autor: kein Text mehr – nur die Fahrt und der Ortsname; Leertaste bricht ab)
   try { await CMAP.pan(pts, 3000, PAN); } catch (e) {}
 }
 async function walkedInto(A, from){

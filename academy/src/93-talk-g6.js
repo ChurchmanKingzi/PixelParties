@@ -400,6 +400,7 @@ TALK("felix", "classes", [
 ], [SAY("felix", "\"Don't stand on the wet bit. That's everywhere. Sorry.\"")]);
 
 TALK("felix", "club_fair", [
+  { when: AT6("felix", "fair"), show: "eloise" },
   TXT("Felix sits on a bench near the fountain, drawing the fair instead of joining it: stalls, banners, a girl in a red beret painting the theater club's banner instead of signing up for anything.", AT6("felix", "fair")),
   SAY("felix", "\"Look at her. She paints what the banner is doing, not what it says.\" He doesn't take his eyes off the girl in the beret. \"I'd like to see her sketchbook one day. Not today. Today she's busy.\"", AT6("felix", "fair")),
   SAY("felix", "\"Did you join anything? I joined nothing, again. Every year the theater club asks me, and every year I paint their banner instead.\"", (s) => WHERE("felix", s) !== "fair"),

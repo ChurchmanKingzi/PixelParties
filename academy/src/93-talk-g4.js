@@ -3,8 +3,8 @@
 //   zeynep, willas, bex. Rahmen: 06-talk.js (Stufen) und 99-talk-route.js (Plätze, Szenenwahl).
 // Szenen talk_<id>_<stufe>; beim zweiten Ansprechen derselben Stufe (Flag talk_<id>_<stufe>_seen) nur eine kurze andere Zeile.
 //   Kennt Rowan die Figur noch nicht (met_<id> fehlt), spielt vorher eine Kennenlern-Zeile mit MET.
-//   Tower-Placements (fest, passend zu 47-placement-afternoon.js und den Bonds der Bibel): Georgie 3–0 (Runde 1 Magnus, 2 Gideon,
-//   3 Branden), vorläufig 107; Branden 2–1 (111); Gideon 2–1 (115); Jessica 2–1 (117, schlug Ashton in Runde 1); Magnus 2–1
+//   Tower-Placements (fest, passend zu 47-placement-afternoon.js und den Bonds der Bibel; Schweizer System über alle Wohnheime, Tabelle
+//   im Kopf von 47 bzw. PL_TABLE in 05-helpers.js): Georgie 3–0 (Runde 1 Magnus, 2 Gideon, 3 Branden), vorläufig 107; Branden 2–1 (111); Gideon 2–1 (115); Jessica 2–1 (117, schlug Ashton in Runde 1); Magnus 2–1
 //   (121, verlor Runde 1 gegen Georgie); Anni 1–2 (129); Ashton 1–2 (133). Rowans Rang aus PLACEMENT(s) (108–143) fällt nie darauf.
 //   Erstes Wochenblatt (Tag 8, Kalender ladder_week_1): Georgie 64, Branden 89, Jessica +9, Ashton +11 (122), Anni +4.
 //   Ashton und Sunny (Bibel: „exes“, Tag 2–6): Tag 2 lädt er sie zum Essen ein, Tag 6 beendet sie es beim Schwimmen.
@@ -41,7 +41,7 @@ const ME = (t) => ({ say: "rowan", text: t });
 const DESC = { georgie: "a small girl with a violet feather in her hair", jessica: "a girl with dark-chestnut curls and a jewel at her throat",
   anni: "a girl with a tight auburn bun and a red pen", ashton: "a tall boy with a rose in his lapel", gideon: "a boy in white gloves",
   magnus: "a wiry boy with a tablet", branden: "a flame-haired kid", zeynep: "a girl with a ledger and a brass stamp",
-  willas: "a freckled fourth-year with rolled sleeves", bex: "a girl in a cat-eared headset" };
+  willas: "a red-haired fourth-year with rolled sleeves", bex: "a girl in a cat-eared headset" };
 const NAMES = [["Jessica Montclair", "jessica"], ["Gideon Pryce", "gideon"], ["Branden Sunflower", "branden"], ["Bex Calloway", "bex"], ["Willas Tann", "willas"],
   ["Georgie", "georgie"], ["Jessica", "jessica"], ["Anni", "anni"], ["Ashton", "ashton"], ["Gideon", "gideon"], ["Magnus", "magnus"], ["Branden", "branden"],
   ["Zeynep", "zeynep"], ["Willas", "willas"], ["Bex", "bex"], ["Ember", "ember"]];
@@ -59,7 +59,7 @@ const FULL = { georgie: "Georgie Santa", jessica: "Jessica Montclair", anni: "An
   gideon: "Gideon Pryce", magnus: "Magnus Prospero", branden: "Branden Sunflower", zeynep: "Zeynep", willas: "Willas Tann", bex: "Bex Calloway" };
 const AL = { georgie: "Girl with the dark-purple feather", jessica: "Girl with the caskets", anni: "Girl with a red pen", ashton: "Boy with a rose",
   gideon: "Boy in white gloves", magnus: "Boy with a tablet", branden: "Flame-haired kid", zeynep: "Girl with a stamp",
-  willas: "Freckled boy with rolled sleeves", bex: "Girl with a cat-eared headset" };
+  willas: "Red-haired boy with rolled sleeves", bex: "Girl with a cat-eared headset" };
 // Kennenlernen, falls Rowan die Figur noch nicht kennt (danach geht es mit dem Hauptteil weiter)
 const MEET = {
   georgie: [GE(`"Oh — you're Rowan Vance. They read you out on the Quad." She goes pink to the ears. "I'm Georgie. Georgie Santa. This is Ember." A worn green plush dragon is held up, by way of proof.`, { alias: AL.georgie })],

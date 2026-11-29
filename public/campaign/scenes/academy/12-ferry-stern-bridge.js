@@ -13,7 +13,9 @@ scene("stern_first", {
     { text: "The open after deck: a long white wake running back to an empty horizon, gulls riding the air above the flagstaff, a wire luggage cage stacked to the top with trunks." },
     { text: "One bench stands dry under a blue-and-white striped awning, a lifebuoy hung on the rail beside it. The rest of the planking shines with spray." },
     { text: "It is quieter here than forward. The mainland is gone." },
+    { show: "marit" },
     { text: "Half a dozen people are scattered across the deck, each in their own small piece of calm, and none of them is quarreling with anybody. A girl is reciting to the gulls." },
+    { show: ["ashton", "victoria"] },
     { text: "A boy is standing very nobly at the rail holding a rose. Beside the cage, a very still girl in a ruffled dress sits alone under a parasol." },
     { think: "So this is where people go who want to meet each other." },
     { time: 3 }
@@ -95,6 +97,7 @@ scene("bridge_first", {
     },
     { text: "The wheelhouse door stands open on its hook. Inside is a bright room of brass and polished wood: a big spoked wheel on a red rug, two banks of dials, a chart table." },
     { text: "Through the front windows lies the island, dead ahead and larger now, its gray cone trailing a thread of smoke." },
+    { show: "abel" },
     { text: "A man in a navy suit and a blue bowler hat stands at the wheel with his feet apart, talking without turning round." },
     { text: "Out on the wing, if you lean over the rail, the whole ship lies below you." },
     { time: 3 }
@@ -104,6 +107,7 @@ scene("bridge_first", {
 scene("bridge_overlook", {
   steps: [
     { text: "You step back out onto the wing. From up here you can see who is where. A knot of people at the lounge stair. A girl on the stern rail with her feet over the wake." },
+    { show: ["nathan", "baylee"] },
     { text: "A small crowd round a bollard where somebody is waving an arm at the gulls. Nathan, a spiky dot, in motion on the fore deck, talking at a very tall dot." },
     { when: (s)=>!(!!s.flags["table_resolved"]), jump: "next_2" },
     {

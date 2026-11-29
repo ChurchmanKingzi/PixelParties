@@ -121,12 +121,13 @@ const LATER = [
 for (const [tag, lid, id, scene, extra, d0, d1, m0, m1, cond] of LATER)
   add(lid, id, scene, Object.assign({ tag, cond: cond || undefined }, extra), (s) => s.day >= d0 && s.day <= d1 && s.minutes >= m0 && s.minutes < m1);
 // ══ Placement-Nachmittag (Tag 1) ══ Abschnitt des Placement-Nachmittags; Szenen in 47-placement-afternoon.js, Etappen (s.vars.pl_phase)
-//   und PL_*-Helfer in 05-helpers.js. Nur diesen Abschnitt für den Nachmittag in den Domes ändern.
-//   1) Die First-Years spielen jetzt selbst: Ihre Inselfiguren (ISLE, außer Mama Odalys) verschwinden vom Aufruf (Ereignis placement_call)
-//      bis placement_done. Die Spectral-Figuren vor den Domes (isle_gideon, isle_ashton …) warten in ihren Texten noch auf ihr Placement;
-//      sie bleiben nach dem Aufruf für den Rest von Tag 1 weg (ihre Pausen-/Danach-Fassungen stehen unten).
-//   2) Wer in den Pausen (pl_phase p1/p2) und danach (done, bis 18:00) in Dome 1 (campus_west__1), Dome 2 (campus_west__2) und auf dem
-//      Vorplatz (campus_west) steht. Nur Figuren mit Sprite oder Porträt; Prof. Santángel und der Floor Judge im Cardigan nur im Text.
+//   und PL_*-Helfer (samt Paarungstabelle PL_TABLE) in 05-helpers.js. Nur diesen Abschnitt für den Nachmittag in den Domes ändern.
+//   1) Um 13:30 werden ALLE 38 First-Years aufgerufen: Ihre Inselfiguren (ISLE, außer Mama Odalys) verschwinden vom Aufruf (Ereignis
+//      placement_call) bis placement_done (die Wartenden vor den Domes für den Rest von Tag 1; danach gelten die Gesprächsplätze der Gruppen).
+//   2) Wer in den Pausen (pl_phase p1/p2/p3) und danach (done, bis 18:00) in Dome 1 (campus_west__1), Dome 2 (campus_west__2) und auf dem
+//      Vorplatz (campus_west) steht, liefert 47-placement-afternoon.js als STORY.plPeople: Paare an den Tischen der laufenden Runde (Plätze
+//      links x-1 und rechts x+3 der Tische aus window.CalderaIsland.DOME_TABLES), nach Spielende an ihren Danach-Plätzen, dazu Zeynep,
+//      Ms. Kirishima und Coach Delgado. Prof. Santángel und die Floor Judges nur im Text.
 if (has("pl_zeynep")) {
   const PL_CALLED = (s) => s.day === 1 && !!(s.eventsDone && s.eventsDone["placement_call"]);
   const PL_ON = (s) => PL_CALLED(s) && !s.flags["placement_done"];
@@ -136,41 +137,8 @@ if (has("pl_zeynep")) {
       const w = o.when; o.when = lid === "trial_dome" ? (s) => w(s) && !PL_CALLED(s) : (s) => w(s) && !PL_ON(s);
     }
   }
-  const P1 = (s) => s.day === 1 && PL_PH(s) === "p1", P2 = (s) => s.day === 1 && PL_PH(s) === "p2";
-  const PD = (s) => s.day === 1 && PL_PH(s) === "done" && s.minutes < 1080;
-  const D1 = (x, y, f) => ["campus_west__1", x, y].concat(f ? ["fest"] : []), D2 = (x, y, f) => ["campus_west__2", x, y].concat(f ? ["fest"] : []);
-  const OUT = (x, y) => ["campus_west", x, y];
-  const R2 = (id) => (s) => s.vars["placement_r2"] === id, R3 = (id) => (s) => s.vars["placement_r3"] === id;
-  // [tag, Figur, Szene, Stelle, offen, Zusatzbedingung, Ausrufezeichen („will etwas“)]
-  const PLP = [
-    // Dome 2: Zeynep am Pult neben dem Ledger; in den Pausen spielt Rare Hall am Feature Table; danach räumt Ms. Kirishima die Stühle
-    ["pl", "zeynep", "pl_zeynep", D2(11, 4), (s) => P1(s) || P2(s) || (PD(s) && s.minutes < 1065)],
-    ["pl1", "cas", "pl_watch_d2", D2(6, 7, 1), P1], ["pl1", "victoria", "pl_watch_d2", D2(9, 7, 1), P1],
-    ["pl2", "noor", "pl_watch_d2", D2(6, 7, 1), P2], ["pl2", "pippa", "pl_watch_d2", D2(9, 7, 1), P2],
-    ["pl1", "ed", "pl1_ed", D2(4, 6), P1], ["pl2", "livvie", "pl2_livvie", D2(4, 6), P2],
-    ["pl3", "hana", "pl_hana", D2(5, 5), (s) => PD(s) && s.minutes < 1050],
-    // Dome 1: Georgie spielt ihre Runden 2 und 3, Ms. Kirishima richtet; Pause 2: Rana und Coach Delgado auf der Bank
-    ["pl", "hana", "pl_hana", D1(9, 5), (s) => P1(s) || P2(s)],
-    ["pl1", "georgie", "pl_watch_d1", D1(6, 7, 1), P1], ["pl1", "gideon", "pl_watch_d1", D1(9, 7, 1), P1],
-    ["pl2", "georgie", "pl_watch_d1", D1(6, 7, 1), P2], ["pl2", "branden", "pl_watch_d1", D1(9, 7, 1), P2],
-    ["pl2", "rana", "pl2_rana", D1(4, 6), P2], ["pl2", "rox", "pl2_rox", D1(4, 8), P2],
-    // Vorplatz, Pause 1: Commons zwischen Runde 1 und 2, der Tower zwischen seinen Runden
-    ["pl1", "rana", "pl1_rana", OUT(6, 42), P1],
-    ["pl1", "nathan", "pl1_nathan", OUT(21, 49), P1, null, (s) => !s.flags["pl1_nathan_done"]],
-    ["pl1", "tomi", "pl1_tomi", OUT(13, 49), P1], ["pl1", "inya", "pl1_inya", OUT(25, 49), P1], ["pl1", "rox", "pl1_rox", OUT(19, 48), P1],
-    ["pl1", "ashton", "pl1_ashton", OUT(20, 44), P1], ["pl1", "jessica", "pl1_jessica", OUT(26, 46), P1],
-    ["pl1", "branden", "pl1_branden", OUT(23, 48), P1, null, (s) => !s.flags["pl1_branden_done"]],
-    ...["freya", "tobias", "fiona", "hedda", "trixie", "sammy"].map(id => ["pl1", id, "pl1_opp_" + id, OUT(10, 50), P1, R2(id)]),
-    // Vorplatz, Pause 2
-    ["pl2", "nathan", "pl2_nathan", OUT(21, 49), P2], ["pl2", "baylee", "pl2_baylee", OUT(19, 50), P2], ["pl2", "tomi", "pl2_tomi", OUT(13, 49), P2],
-    ["pl2", "hedda", "pl2_hedda", OUT(9, 49), P2], ["pl2", "sammy", "pl2_sammy", OUT(28, 47), P2], ["pl2", "gideon", "pl2_gideon", OUT(16, 50), P2],
-    ...["leona", "dmitri", "maisie", "trixie"].map(id => ["pl2", id, "pl2_opp_" + id, OUT(10, 50), P2, R3(id)]),
-    // Danach: der Tower ist fertig, ein paar bleiben auf dem Rasen (die Commons gehen zurück an die Reihe, ihre Inselfiguren sind wieder da)
-    ["pl3", "georgie", "pl3_georgie", OUT(18, 46), PD], ["pl3", "branden", "pl3_branden", OUT(23, 48), PD],
-    ["pl3", "ashton", "pl3_ashton", OUT(20, 44), PD], ["pl3", "jessica", "pl3_jessica", OUT(26, 46), PD],
-  ];
-  for (const [tag, id, scene, spot, open, cond, alert] of PLP)
-    add("trial_dome", id, scene, Object.assign({ tag, spot, cond: cond || undefined }, alert ? { alert } : {}), open);
+  for (const [tag, id, scene, spot, open, alert] of (STORY.plPeople || []))
+    add("trial_dome", id, scene, Object.assign({ tag, spot }, alert ? { alert } : {}), open);
 }
 if (L.commons_kitchen && L.commons_kitchen.actions && has("isle_odalys")) L.commons_kitchen.actions = L.commons_kitchen.actions.filter(a => a.id !== "lunch" && a.id !== "mama");
 })();

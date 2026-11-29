@@ -181,7 +181,8 @@ scene("talk_freya_post_placement", {
     T("freya", "\"It is warm. Even the sea.\" A level look over her shoulder. \"At home you could not stand in it this long. You would lose the feet.\""),
     { when: WON("freya"), say: "freya", text: "\"You beat me, Vance. Round two.\" She reports it like weather. \"I came here to think about it. It isn't working. The water is too warm to think in.\"" },
     { when: LOST("freya"), say: "freya", text: "\"I beat you in round two. You shook while you were thinking, and then you stopped thinking.\" A small nod. \"That part was good.\"" },
-    { when: NOPLAY("freya"), say: "freya", text: "\"Snow, two tables in a row. The last round I don't talk about. Not sober.\"" },
+    { when: (s) => NOPLAY("freya")(s) && PL_WINS(s, "freya", 3) === 3, say: "freya", text: "\"Snow, three tables in a row. It is not personal. It is weather.\"" },
+    { when: (s) => NOPLAY("freya")(s) && PL_WINS(s, "freya", 3) < 3, say: "freya", text: "\"Snow, two tables in a row. The last round I don't talk about. Not sober.\"" },
     { choice: [
       { text: "\"How do you swim in it, if it's that warm?\"", steps: [
         ME("\"How do you swim in it, if it's that warm?\""),
@@ -797,9 +798,9 @@ scene("talk_inya_post_placement", {
   steps: [
     ...IN("inya", "post_placement"),
     { text: "Inya sits cross-legged on the top step of bungalow three, hoodie sleeves over her knuckles, writing small and fast in the back of a notebook." },
-    T("inya", "\"Two and oh, then the last one. Lost it.\" She does not look up. \"I'm writing down what I should have done. It's a short line. Kept the removal for the wrong bunny.\""),
-    { when: (s) => WINS(s) === 3, say: "inya", text: "\"Three and oh, you. Rude.\" A short look. \"Accurate. But rude.\"" },
-    { when: (s) => WINS(s) === 2, say: "inya", text: "\"Two and one, you. Same as me. Good. Then nobody's ahead.\"" },
+    T("inya", "\"Three and oh.\" She does not look up. \"I'm writing down what I'd have done if I'd lost the last. It's a short line. Kept the removal for the wrong bunny. I nearly did.\""),
+    { when: (s) => WINS(s) === 3, say: "inya", text: "\"Three and oh, you. Rude.\" A short look. \"Accurate. But rude. Same as me, then. Nobody's ahead.\"" },
+    { when: (s) => WINS(s) === 2, say: "inya", text: "\"Two and one, you. One behind me. Good. Then it's worth catching up.\"" },
     { when: (s) => WINS(s) === 1, say: "inya", text: "\"One and two, you. You'll climb. I'll be watching, so climb properly.\"" },
     { when: (s) => WINS(s) === 0, say: "inya", text: "\"Zero and three, you.\" A short look. \"Don't let that be the last thing that happened. Tomorrow it counts. Rematch the board.\"" },
     { choice: [
@@ -1379,6 +1380,7 @@ scene("talk_maisie_post_placement", {
     ...IN("maisie", "post_placement"),
     { text: "On the porch of bungalow four Maisie has built a workbench out of a door, two crates and an extension cord that runs off along the boardwalk to somewhere nobody has approved." },
     { say: "maisie", alias: AL("maisie"), text: "\"Projector lamps. The domes chucked out three this afternoon. Perfectly good, just sulking.\" She holds one up to the light. \"Placement were fine. One up, one down.\"" },
+    { when: (s) => !!PL_GAME(s, "maisie", 3) && PL_GAME(s, "maisie", 3).opp !== "rowan", say: "maisie", text: (s) => PL_GAME(s, "maisie", 3).won ? "\"Then the last one up, and all. Robots paid off twice in one day. Unheard of.\"" : "\"Then the last one down. Bill came early, same as me dad's van.\"" },
     { when: WON("maisie"), say: "maisie", text: "\"Then you, last round. You had me fair, love. Me robots ran out of credit and the bill came in all at once.\"" },
     { when: LOST("maisie"), say: "maisie", text: "\"Then you, last round! Sorry, love. For once the bill came due on the other side of the table.\"" },
     { choice: [
@@ -1686,6 +1688,7 @@ scene("talk_fiona_beach", {
     ...IN("fiona", "beach"),
     { when: AT_COVE, text: "Under a large black umbrella at the back of Driftwood Cove, in two coats of sun cream and a wide hat, Fiona sits upright on a towel as though at a graveside." },
     T("fiona", "\"I came to the cove. Under protest.\" A pause. \"I shall say this once: the sea is very beautiful and I want nothing to do with it.\""),
+    { show: "nathan" },
     { text: "Down at the waterline Nathan takes a running jump at a wave and lands, flat, on somebody's towel. Fiona laughs: high and bright and sweet, a full octave above anything you have heard from her. She clears her throat." },
     T("fiona", "\"You did not hear that.\""),
     { choice: [

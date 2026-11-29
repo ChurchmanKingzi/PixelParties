@@ -214,6 +214,21 @@
       if (B[cy * m.w + cx] === 1) { B[cy * m.w + cx] = 0; m.block = B; }
     }
   }
+  // Die Trial Domes innen (Autor: in den Placements spielen ALLE gleichzeitig, Schweizer System über alle Wohnheime): je Dome
+  // zehn Duelltische in zwei Reihen zu fünf, Gänge dazwischen, Anzeigetafel und Konsole an der Rückwand, Scheinwerfer, Bänke an den
+  // Seiten, der Stuhl der Schiedsrichterin vorn. Dome 2 hat in der Mitte der vorderen Reihe den Feature-Tisch auf einem Teppich.
+  // DOME_TABLES: linke Kachel x und Zeile y jedes Tisches (3 breit); Spieler stehen links (x-1, y) und rechts (x+3, y).
+  const DOME_TABLES = [3, 9, 15, 21, 27].flatMap(x => [[x, 7], [x, 13]]);
+  function dome(D, feature, seed) {
+    return room(D, 33, 21, 'white', 'f_stone', seed, R => {
+      R.hang('i_banner_red', 3, 2); R.hang('i_banner_blue', 29, 2); R.hang('i_banner_red', 12, 2); R.hang('i_banner_blue', 20, 2);
+      R.putl('i_scoreboard', 15, 3); R.putl('i_console', 22, 3); R.putl('i_console', 8, 3);
+      for (const [x, y] of DOME_TABLES) { if (feature && x === 15 && y === 7) R.putl('i_rug_blue', 15, 8, false); R.putl('i_duel', x, y); }
+      R.putl('i_armchair_blue', 16, 10);
+      for (const [x, y] of [[1, 5], [31, 5], [1, 11], [31, 11]]) R.putl('i_spot', x, y);
+      for (const y of [16]) { R.putl('i_pew_e', 1, y); R.putl('i_pew_e', 3, y); R.putl('i_pew_e', 29, y); R.putl('i_pew_e', 31, y); }
+    });
+  }
   async function ship(D, base) {
     const F = D.maps.ferry; if (!F || D.__ship) return D; D.__ship = true;
     const idx = (n) => D.names.indexOf(n), iDH = idx('ship_deckhouse'), iST = idx('ship_stair');
@@ -294,6 +309,10 @@
       const B7 = bungalow7(D); B7.name = 'Bungalow 7 — Your Room'; B7.out = M.commons__6.out; B7.places = [{ id: 'commons_room', name: 'Bungalow 7 — Your Room', x: B7.spawn[0], y: 6, text: 'One plank room: two iron beds side by side on the left, the third under the window with its teal shutters, a trunk at the foot of each, and a ceiling fan that ticks on every fourth turn.' }]; M.commons__6 = B7;
       const L = laundry(D); L.name = 'Bungalow 8 — The Laundry'; L.out = M.commons__7.out; L.places = [{ id: 'commons_laundry', name: 'The Laundry', x: L.spawn[0], y: 6, text: 'Four machines, three dryers and a rota nobody follows.' }]; M.commons__7 = L;
     }
+    // die Trial Domes: größer, zehn Tische je Dome (Name und Ausgang bleiben)
+    if (window.CalderaRooms) for (const [id, feat, seed] of [['campus_west__1', false, 21], ['campus_west__2', true, 22]]) {
+      if (!M[id]) continue; const old = M[id], Dm = dome(D, feat, seed); Dm.name = old.name; Dm.out = old.out; Dm.places = old.places || []; M[id] = Dm;
+    }
     if (C) {
       C.places = C.places.filter(p => p.id !== 'commons_kitchen');
       C.places.push({ id: 'steward_house', name: 'The Steward\'s House', x: 60, y: 11, text: 'Keys, repair slips and the lost-property crate. Knock first.' });
@@ -309,5 +328,5 @@
     ferry_bow_l: ['ferry', 12, 33], ferry_bow_r: ['ferry', 20, 33], ferry_bow_tip: ['ferry', 16, 36], ferry_bow_bench: ['ferry', 14, 35],
     ferry_stern_l: ['ferry', 11, 10], ferry_stern_r: ['ferry', 21, 10], ferry_stern_rail: ['ferry', 16, 5],
   };
-  window.CalderaIsland = { patch, ship, BUNGALOWS, bungalow: id => BUNGALOWS[id] || null, SPOTS, LOOK, ART, PAL };
+  window.CalderaIsland = { DOME_TABLES, patch, ship, BUNGALOWS, bungalow: id => BUNGALOWS[id] || null, SPOTS, LOOK, ART, PAL };
 })();

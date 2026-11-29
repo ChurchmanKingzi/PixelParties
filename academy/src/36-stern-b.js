@@ -1423,7 +1423,9 @@ scene("isle_sunny", {
         AFF("sunny", 2, "Remembered six o'clock")
       ] }
     ] },
+    { when: (s)=>!s.flags["met_freddie"], show: "freddie" },
     { when: (s)=>!s.flags["met_freddie"], text: "A few meters out, in water that barely covers her, a red-haired girl in diving goggles is floating face down, perfectly still. Sunny has not once looked fully away from her." },
+    { when: (s)=>!!s.flags["met_freddie"], show: "freddie" },
     { when: (s)=>!!s.flags["met_freddie"], text: "A few meters out, in water that barely covers her, Freddie is floating face down in her diving goggles, perfectly still. Sunny has not once looked fully away from her." },
     { when: (s)=>!!s.flags["freddie_jumped"], say: "sunny", text: "\"Three hundred and ten seconds. I'm not on shift, I'm just counting. After this morning I'll be counting her in my sleep — you bad influence.\"" },
     { when: (s)=>!s.flags["freddie_jumped"], say: "sunny", text: "\"Three hundred and ten seconds. I'm not on shift, I'm just counting. She comes up every six minutes or so, looking like she's found money.\"" },
@@ -1588,6 +1590,7 @@ scene("isle_marit", {
 scene("isle_rafa", {
   steps: [
     { when: (s)=>!!s.flags["isle_rafa_done"], jump: "later" },
+    { show: "odalys" },
     { text: "Bungalow one is hot, loud with a radio, and smells of something that has been frying since before you were born. At the range a broad woman in a flowered apron has her back to the room." },
     { text: "At the near end of the long table, behind a hill of onions that is slowly becoming a hill of chopped onions, sits a boy in a chef's bandana and a borrowed apron, his black jacket, blue collar, on a hook behind him." },
     { when: (s)=>!s.flags["met_rafa"], jump: "first" },

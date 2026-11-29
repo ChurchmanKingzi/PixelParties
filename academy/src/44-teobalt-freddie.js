@@ -103,7 +103,9 @@ scene("tf_notice", {
         { flag: "tf_silent" }
       ] }
     ] },
+    { when: (s)=>!!s.flags["met_freddie"], show: "freddie" },
     { when: (s)=>!!s.flags["met_freddie"], text: "The water by the stilts boils. Freddie comes up with her goggles on and something clenched in one fist, sees the coat, and waves the something." },
+    { when: (s)=>!s.flags["met_freddie"], show: "freddie" },
     { when: (s)=>!s.flags["met_freddie"], text: "The water by the stilts boils. A red-haired girl in diving goggles comes up with something clenched in one fist, sees the coat, and waves the something." },
     { say: "freddie", alias: "Girl in diving goggles", text: "\"TEOBALT! WHAT WAS THAT ONE?\"" },
     { say: "teobalt", text: "\"Nine minutes and six seconds!\"" },
@@ -121,6 +123,7 @@ scene("tf_notice", {
     { when: (s)=>!!s.flags["freddie_jumped"], say: "teobalt", text: "\"I also had her at the pier, on the first morning, from the rail. Eight minutes and four seconds.\"" },
     { when: (s)=>!!s.flags["freddie_jumped"], say: "teobalt", text: "\"Miss Aldane, the lifeguard, says seven and a half. Miss Camara says eight and a half. Neither of them had a watch.\" A small pause. \"I had a watch.\"" },
     { when: (s)=>!!s.flags["freddie_jumped"], ...NOTE("teobalt", "Timed Freddie's swim to the pier on the first morning: eight minutes and four seconds.") },
+    { show: "baylee" },
     { text: "Baylee goes past on the boardwalk behind you with a mug in each hand. He looks at the coat, then at the water, then at you." },
     { say: "baylee", text: "\"Third night running.\"" },
     { say: "teobalt", text: "\"The survey is thorough,\" Teobalt agrees, and Baylee nods slowly, as if that were one way of putting it, and walks on." },
@@ -214,7 +217,9 @@ scene("tf_advice", {
     ] },
     { say: "teobalt", text: "\"Thank you for the four minutes. It was seven. I shall carry the difference.\"" },
     { text: "He sets off again across the Quad. For the first few paces it is a straight line." },
+    { when: (s)=>!!s.flags["met_marit"], show: "marit" },
     { when: (s)=>!!s.flags["met_marit"], text: "He has gone perhaps ten paces when Marit arrives at your elbow as if lowered from the flies, collar first, watching him go." },
+    { when: (s)=>!s.flags["met_marit"], show: "marit" },
     { when: (s)=>!s.flags["met_marit"], text: "He has gone perhaps ten paces when a girl with flame-orange hair, tied up in two tall tufts with orange bows, arrives at your elbow, blue collar first, watching him go." },
     { say: "marit", alias: "Girl with orange bows", text: "\"And **EXIT** the clerk, stage left, carrying his heart in *triplicate!*\" Then, delighted: \"He hummed at breakfast. In Rare Hall. *Teobalt.* Half the common room put their spoons down.\"" },
     { say: "marit", alias: "Girl with orange bows", text: "Quick and low, in a perfectly ordinary voice: \"Whoever she is, she'd better be kind to him. He mended my shutter without being asked.\"" },
@@ -269,6 +274,7 @@ scene("tf_beach", {
     { when: (s)=>!!s.flags["tf_left_towel"], jump: "towel" },
 
     { label: "landing" },
+    { show: "freddie" },
     { text: "Freddie wades out of the shallows, shoves the goggles up into her hair, and stops dead at the sight of him." },
     { say: "freddie", text: "\"Is that a STOPWATCH? Teobalt! Are you *timing* me?\"" },
     { when: (s)=>!!s.flags["tf_helped"], say: "teobalt", text: "\"Yes.\" His eyes go, once, to the orange line on the clipboard. \"Eleven minutes and forty seconds, to the buoy and back. There was a current.\"" },
@@ -296,6 +302,7 @@ scene("tf_beach", {
     { say: "freddie", text: "\"Nobody writes down my facts.\" Much more quietly. \"They say 'mm' and go and have breakfast.\"" },
     NOTE("teobalt", "Writes down Freddie's sea facts, as accurate information."),
     NOTE("freddie", "Loves being timed properly. Says nobody ever writes down her facts."),
+    { when: (s)=>!!s.flags["met_sunny"], show: "sunny" },
     { when: (s)=>!!s.flags["met_sunny"], text: "Up on the lifeguard chair at the far end of the cove, Sunny lowers her own stopwatch, looks at the two of them, and very deliberately puts it in her pocket." },
     { choice: [
       { text: "\"Did you bring her a towel as well, Teobalt?\"", hint: "Nudge", steps: [
@@ -339,6 +346,7 @@ scene("tf_beach", {
     { jump: "end" },
 
     { label: "towel" },
+    { show: "freddie" },
     { text: "A minute later Freddie wades out of the shallows, shoves the goggles up, and finds the towel on the step. She reads the slip of paper under the pebble, and then reads it to you, at volume four." },
     { say: "freddie", text: "\"'Towel, spare. In six-forty. Out approximately six fifty-one. Current moderate. T.F.'\"" },
     { say: "freddie", text: "\"*Approximately!* Who leaves a TOWEL? With my TIMES on it?\"" },
@@ -372,6 +380,7 @@ scene("tf_choice", {
   steps: [
     { text: "The bonfire at the east end of the cove has burned down to the good part: low, orange and loud with other people. Somebody has a guitar. Somebody else has marshmallows and no sense of proportion." },
     { text: "Teobalt is sitting at the end of a log, a little outside the firelight, with the clipboard on his knees. He is not writing. He is looking across the fire." },
+    { show: "freddie" },
     { text: "On the far side Freddie is telling a ring of people about a fish, with both arms." },
     { say: "nathan", text: "\"Rowan. ROWAN. The clipboard guy is looking at Freddie like she's a *sunset*.\"" },
     NOTE("nathan", "Has noticed how Teobalt looks at Freddie."),
@@ -407,7 +416,9 @@ scene("tf_choice", {
             { text: "He goes round the fire alone, in a dead straight line, which means stepping over somebody's guitar." }
           ] }
         ] },
+        { when: (s)=>!!s.flags["met_marit"], show: "marit" },
         { when: (s)=>!!s.flags["met_marit"], text: "Somewhere behind you, low and urgent, Marit has started a commentary." },
+        { when: (s)=>!s.flags["met_marit"], show: "marit" },
         { when: (s)=>!s.flags["met_marit"], text: "Somewhere behind you, low and urgent, a girl with orange bows in her hair has started a commentary." },
         { say: "marit", alias: "Girl with orange bows", text: "\"…and he's *UP* — he's down — he's up *again* — Fullington approaches the fire, and the crowd holds its **BREATH** —\"" },
         { text: "Three people turn round and hush her. She hushes herself, louder than any of them, and is quiet." },
@@ -476,6 +487,7 @@ scene("tf_coda", {
   steps: [
     { when: (s)=>!!s.flags["tf_together"], jump: "pair" },
 
+    { show: "freddie", for: 3 },
     { text: "Twenty to seven on the boardwalk behind the bungalow row. The cove is gray and glassy, and out at the buoy a red head is going round in a long, unhurried crawl." },
     { when: (s)=>TF(s) === 0 && !!s.flags["met_teobalt"], text: "At the waterline, on a folding stool, sits Teobalt Fullington of Rare Hall, in a long red coat buttoned to the collar, holding a stopwatch. He is a long way from Rare Hall." },
     { when: (s)=>TF(s) === 0 && !!s.flags["met_teobalt"] && !!s.flags["met_freddie"], think: "That's Freddie out there. I didn't know those two knew each other." },
@@ -501,10 +513,12 @@ scene("tf_coda", {
       ] }
     ] },
     { text: "He turns the page. On the back, in the middle, in gold, there is one word: YES. Underneath it, smaller, in brackets: (BRING SPARE WATCH.)" },
+    { show: "freddie" },
     { text: "Out at the buoy the red head comes up, sees the coat, and an arm goes up out of the water like a signal." },
     { when: (s)=>!!s.flags["met_freddie"], say: "freddie", text: "\"TEOBALT! TOMORROW! DON'T YOU DARE FORGET!\"" },
     { when: (s)=>!s.flags["met_freddie"], say: "freddie", alias: "Girl in the water", text: "\"TEOBALT! TOMORROW! DON'T YOU DARE FORGET!\"" },
     { say: "teobalt", text: "\"I have it in writing!\"" },
+    { when: (s)=>!s.flags["met_freddie"], show: "freddie" },
     { when: (s)=>!s.flags["met_freddie"], text: "The red head swims in to the shallows, stands up, shoves a pair of diving goggles up into her hair and beams at you both." },
     { when: (s)=>!s.flags["met_freddie"], say: "freddie", alias: "Girl in diving goggles", text: "\"Hello! You're his second reader! I'm Freddie — Winifred Camara, but anything but Winifred. Tell him I mean it!\"" },
     { when: (s)=>!s.flags["met_freddie"], ...NOTE("freddie", "Goes by Freddie; she does not care for Winifred.") },
@@ -522,10 +536,13 @@ scene("tf_coda", {
     { label: "pair" },
     { text: "Twenty to seven, and somebody has laid a rope of floats across the cove in a line so straight that it can only have been measured. There are two lanes. One of them is occupied." },
     { text: "Teobalt is in the water in a white swimming cap, doing a slow, upright, careful breaststroke, like a man reading a long document he intends to sign." },
+    { show: "freddie" },
     { text: "Freddie is wading alongside him, waist-deep, with his stopwatch held up out of the splash." },
     { say: "freddie", text: "\"FORTY-ONE SECONDS! That's a PERSONAL BEST! It's your *only* best, but it COUNTS!\"" },
     { say: "teobalt", text: "\"It counts,\" Teobalt agrees, out of breath, and touches the rope at the end of the lane as if signing for it." },
+    { when: (s)=>!!s.flags["met_marit"], show: "marit" },
     { when: (s)=>!!s.flags["met_marit"], text: "On the boardwalk above the cove Marit is sitting on the rail with a mug, collar turned up against the early wind, and an audience of two gulls, broadcasting." },
+    { when: (s)=>!s.flags["met_marit"], show: "marit" },
     { when: (s)=>!s.flags["met_marit"], text: "On the boardwalk above the cove a girl with flame-orange hair in two orange bows is sitting on the rail with a mug, broadcasting to two gulls." },
     { say: "marit", alias: "Girl with orange bows", text: "\"— and Fullington takes the final meter with the form of a man *filing a form in triplicate* — the rope — he *touches* the rope — and the Commons goes **WILD!**\"" },
     { text: "The Commons, at twenty to seven, is you and a heron. She raises her mug to you, and says nothing more for the rest of the morning, which may be a record." },

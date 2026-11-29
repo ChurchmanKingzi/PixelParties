@@ -670,6 +670,7 @@ TALK("priya", "bonfire", {
   main: [
     { when: HERE("priya", "fire"), text: "Priya stands at the very edge of the firelight with her arms folded, looking along the logs as though she were counting seats." },
     { when: HERE("priya", "fire"), say: "priya", text: "\"I said I'd look in. I've looked in.\" She doesn't leave." },
+    { when: AND(HERE("priya", "fire"), MET_("rana")), show: "rana" },
     { when: AND(HERE("priya", "fire"), MET_("rana")), text: "Across the fire Rana sits among the Commons, laughing at something. Priya watches her a moment too long, then looks at the sea instead." },
     { when: HERE("priya", "fire"), choice: [
       { text: "Offer her a marshmallow.", steps: [

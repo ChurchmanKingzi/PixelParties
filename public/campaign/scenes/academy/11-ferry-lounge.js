@@ -33,6 +33,7 @@ scene("lounge_plate", {
 scene("lounge_watch", {
   steps: [
     { when: (s)=>!(!!s.flags["table_resolved"]), jump: "next_2" },
+    { show: "gideon" },
     {
       text: "Gideon has gone back to squaring his deck. The crowd has thinned. There is nothing left to watch that you have not already seen."
     },
@@ -47,6 +48,7 @@ scene("lounge_watch", {
     {
       text: "A freckled deckhand on his break, a mug of tea in one hand and a deck of cards in the other, says, \"Go on, then. One. I've got eleven minutes.\""
     },
+    { show: "gideon" },
     { text: "Gideon inclines his head a quarter of an inch. \"How kind.\"" },
     { text: "You find a spot at the rail of the crowd where you can see both hands." },
     { text: "The deckhand leads with everything he has: an attack on turn one, another on turn two, a Creature behind it. Gideon does nothing. He builds." },
@@ -207,6 +209,7 @@ scene("table_vouch", {
     { label: "next_2" },
     { label: "end_1" },
     { flag: "vouch_tried" },
+    { show: "gideon" },
     { text: "You cross to the brass-rimmed table. The boy in the white gloves does not look up." },
     { say: "rowan", text: "\"I'd like to speak for Inya Bell.\"" },
     { say: "gideon", text: "\"How kind. And what, exactly, is your standing?\"" },
@@ -332,6 +335,7 @@ scene("table_settle", {
     { end: true },
     { label: "next_4" },
     { label: "end_3" },
+    { show: "noor" },
     { text: "You cross the saloon to the bench where Noor is reading. She looks up at once." },
     { say: "rowan", text: "\"If a second table isn't forbidden — \"" },
     { say: "noor", text: "\"It is not.\"" },
@@ -459,6 +463,7 @@ scene("table_payout", {
       jump: "next_2"
     },
     { coins: 20 },
+    { show: "tomi" },
     {
       text: "Tomi finds you in the crowd afterwards and presses twenty Smug Coins into your palm. \"Gideon came in. As written. You were good for ten, wasn't it?\""
     },
@@ -469,6 +474,7 @@ scene("table_payout", {
       jump: "next_3"
     },
     { coins: 20 },
+    { show: "tomi" },
     {
       text: "Tomi finds you in the crowd afterwards and presses twenty Smug Coins into your palm. \"Against Gideon came in. You and four other optimists. I'm a poorer man, but a happier one.\""
     },
@@ -479,6 +485,7 @@ scene("table_payout", {
       jump: "next_4"
     },
     { coins: 10 },
+    { show: "tomi" },
     {
       text: "Tomi finds you afterwards and presses your ten Smug Coins back into your hand. \"No result, no money. All bets void.\""
     },

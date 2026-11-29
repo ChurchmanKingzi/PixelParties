@@ -246,7 +246,7 @@ if (typeof DATA !== "undefined") {
   for (const [k, v] of Object.entries(add)) if (DATA.people && !DATA.people[k]) DATA.people[k] = v;
   Object.assign(DATA.alias = DATA.alias || {}, Object.assign({
     camille: "Nurse in green scrubs", wren: "Girl in pajamas and a gold jacket", bex: "Girl with a cat-eared headset", shirin: "Girl at the tutor desk",
-    saoirse: "Barefoot girl with copper curls", priya: "Girl with an archer's wrist guard", willas: "Freckled boy with rolled sleeves", imara: "Girl with a ledger",
+    saoirse: "Barefoot girl with copper curls", priya: "Girl with an archer's wrist guard", willas: "Red-haired boy with rolled sleeves", imara: "Girl with a ledger",
     pilar: "Girl with a red-ribboned ponytail", ophelia: "Girl with chopped blond hair", thandi: "Tall girl with a sign-out book", ashdown: "Woman in a field vest",
     vivienne: "Woman in a stage blazer", rox: "Woman with a whistle", cati: "Girl with a mail satchel", octavia: "Girl with a council sash", zeynep: "Girl with a stamp"
   }, DATA.alias));
@@ -606,13 +606,16 @@ scene("amb_willas", {
   steps: [
     ...ROUTE("willas", ["gate", "caf", "arena", "bar"]),
     { label: "meet" },
-    { text: "Stocky, red-brown spiky hair, a scar through one eyebrow, sleeves rolled to the elbow, and a Battle Team pin on a jacket he is not wearing so much as carrying." },
-    { say: "willas", alias: "Freckled boy with rolled sleeves", text: "\"Who taught you to shuffle, a cement mixer? Give it here.\" Thirty seconds later: \"See? Not hard. Willas. Sorry. That came out wrong. Most things do.\"" },
+    { when: (s)=>s.day === 1, text: "A stocky upper-year with red-brown spiky hair and a scar through one eyebrow is hauling a steamer trunk up the path towards Rare Hall. It is plastered with concert-hall stickers, and it is very obviously not his." },
+    { when: (s)=>s.day === 1, say: "willas", alias: "Red-haired boy with rolled sleeves", text: "\"It's the singer's. Tall one, at the arch, clapping to hear the walls answer. This has been sitting on the path since the ferry, and she keeps walking past it to sing.\"" },
+    { when: (s)=>s.day === 1, say: "willas", text: "\"Willas. Battle Team. I carry things, mostly other people's. That sounded rude. It wasn't meant rude. Most things aren't.\"" },
+    { when: (s)=>s.day > 1, text: "Stocky, red-brown spiky hair, a scar through one eyebrow, sleeves rolled to the elbow, and a Battle Team pin on a jacket he is not wearing so much as carrying." },
+    { when: (s)=>s.day > 1, say: "willas", alias: "Red-haired boy with rolled sleeves", text: "\"You're the Wildcard. Willas. Battle Team. Sorry if I stared; I stare. It comes out wrong. Most things do.\"" },
     MET("willas", "Willas Tann"),
     NOTE("willas", "Fourth year, Battle Team starter. Insults first, apologizes ninety seconds later, carries everybody's luggage."),
     { jump: "go" },
     { label: "gate" },
-    { when: (s)=>s.day === 1, say: "willas", text: "\"First-years and their trunks. Every year. Who packs a trunk for an island? Give it here, I'll take that end.\"" },
+    { when: (s)=>s.day === 1, say: "willas", text: "\"Still hauling. The singer's trunk weighs more than the singer, and the singer is not small. Don't tell her I said that. Do tell her it's in the lobby.\"" },
     { when: (s)=>s.day > 1, say: "willas", text: "\"The Mulligan's shut Tuesdays, so I'm out here being a statue. You all right? You look all right.\"" },
     { jump: "out" },
     { label: "caf" },

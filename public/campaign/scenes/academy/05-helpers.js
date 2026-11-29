@@ -53,7 +53,8 @@ const STORY = helpers.story, DATA = helpers.data;
 //     unterstreichen, dass ein Ort oder ein Vorhaben gefährlich ist; höchstens ein Fall je Szene. Fälle immer ERFUNDEN (Name,
 //     Ort, Jahr; keine echten Verbrechen, keine realen Orte) und nie in der Nähe seines Geheimnisses (keine Höhlen, keine
 //     verschwundenen Väter). Bisher: Saltwren-Überfahrt (ferry_viktor, viktor_case_ferry), Kettlemoor Crater (chat_viktor,
-//     viktor_case_crater), Pennick Strand (isle_viktor, viktor_case_strand), Thornrigg Edge (welcome_supper). Bibel: Trait viktor_12.
+//     viktor_case_crater), Pennick Strand (isle_viktor, viktor_case_strand), Thornrigg Edge (welcome_supper), Vessmark-Konvoi und Garrow Light (Zuschau-Szenen
+//     der Placements, 47-placement-afternoon.js). Bibel: Trait viktor_12.
 //   LEONA & VIKTOR — merken beim ersten Abendessen in zwei Sätzen, dass sich ihre Interessen decken (welcome_supper: er sitzt
 //     zu spät neben ihr an der Tür; sie kennt den Roman zu seinem Fall und die Knox-Regel, gegen die er verstößt; Flag
 //     supper_leona_viktor, REL leona–viktor). Bonds ab Tag 1 „fellow sleuths“ (tauschen Fälle und Regeln, reden sonst wenig);
@@ -97,9 +98,10 @@ const STORY = helpers.story, DATA = helpers.data;
 //     gilt als Versager (Rana letztes Jahr); Elitäre (Gideon, Ashton, Jessica) und Ehrgeizige (Inya) urteilen, die meisten nicht.
 //     Details: curriculum.STANDING in der Bibel.
 //     TAG 1: Die Tafel auf dem Quad zeigt nur die oberen Jahrgänge (106 Namen, unten leere Reihen). Die 38 First-Years spielen
-//     die Placements: DREI Runden im Schweizer System am Nachmittag (die Wohnheime wechseln sich an den Tischen ab, mit Pausen zwischen
-//     den Runden; Rowan mit den Commons, Runde 1 gegen
-//     Rana, dann gegen Gegner gleicher Bilanz, siehe placement_duel). Daraus ein VORLÄUFIGER Rang im Block 107–144 auf einer Karte
+//     die Placements: DREI Runden im Schweizer System am Nachmittag, ALLE 38 gleichzeitig an den zwanzig Tischen der beiden Domes, über
+//     alle Wohnheime hinweg (jeder kann jeden bekommen). Rowans Deck ist schnell: Er ist jede Runde früh fertig und wartet, bis alle Tische
+//     fertig sind (daher die Pausen). Runde 1 gegen Rana, dann gegen Gegner gleicher Bilanz (Tabelle PL_TABLE unten, Kopf von
+//     47-placement-afternoon.js). Daraus ein VORLÄUFIGER Rang im Block 107–144 auf einer Karte
 //     („PROVISIONAL — RANK n OF 144“, 3–0 oben, 0–3 unten), dazu eine Belohnung je Bilanz. Ms Kirishima registriert dabei das
 //     gespielte Deck als Ladder-Liste; Änderungen am Council-Schalter (nachmittags), gültig ab dem nächsten Morgen.
 //     AB TAG 2, 07:45: Die First-Years stehen auf der Tafel (144 Namen), Ranked zählt (±20 Plätze, Sieg = Platztausch).
@@ -150,7 +152,7 @@ const STORY = helpers.story, DATA = helpers.data;
 // ALPHA(s)             Rowans Platz in der alphabetischen Liste der 38 First-Years nach Nachnamen. Der Nachname ist frei
 //                      wählbar (s.vars.pl, Standard Vance): { pos, of, letter, where: 'first'|'front'|'middle'|'end'|'last' }.
 //                      Für Teobalts Abfahrtsliste usw. — nie fest „near the end“ schreiben. NICHT für die Placements: die laufen nach
-//                      Wohnheim und Bilanz (Schweizer System), es gibt dort keine alphabetische Reihenfolge.
+//                      Bilanz (Schweizer System über alle Wohnheime), es gibt dort keine alphabetische Reihenfolge.
 // Belohnungen: { card: "Kartenname", rarity: "rare" } (eine Kopie in dieser Seltenheit, Standard common),
 //              { item: "Booster Pack" } (im Cards-Fenster zu öffnen), { coins: 10 } (Smug Coins).
 helpers.AFF = (id, n, why) => ({ add: { ['aff_' + id]: n }, run: (s, io) => { if (io && io.popup) io.popup({ type: 'aff', id, n, why }); }, _h: ['aff', id, n, why] });
@@ -191,23 +193,109 @@ const PLACEMENT = (s) => {
     words: ['no wins in three', 'one win in three', 'two wins in three', 'three wins in three'][wins] || '',
     rana: d.placement_rana || null, r2: v.placement_r2 || null, r3: v.placement_r3 || null, rank: v.ladder || null, of: PL_UPPER + ALPHA(s).of };
 };
-// ── Placement-Nachmittag (Tag 1): Etappen, Aufrufe, Pausen ── Szenen: placement_call/_duel/_r2/_r3 (14-14), Pausen 47-placement-afternoon.js,
-//   Figuren 90-people.js (Abschnitt „Placement-Nachmittag“). Die Wohnheime wechseln sich an den Tischen ab: Rare Hall und der Tower haben
-//   ihre erste Runde vor halb zwei; die Commons spielen um 13:30, ca. 14:45, ca. 15:45; dazwischen (die Pausen der Commons) spielen
-//   Rare Hall und der Tower ihre Runden 2 und 3. Gegen ca. 16:30 ist alles vorbei. KEINE alphabetische Reihenfolge, nirgends.
-//   s.vars.pl_phase: "r1" (Aufruf, Runde 1) · "p1" (Pause 1) · "r2" · "p2" · "r3" · "done". s.vars.pl_end1/pl_end2: Minute, zu der Runde 1/2 endete.
-//   PL_READY(s, r)  ab dann beginnt Runde r, wenn Rowan Zeynep fragt oder sich an den Tisch setzt
+// ── Placement-Nachmittag (Tag 1): Etappen, Aufrufe, Pausen ── Szenen: placement_call/_duel/_r2/_r3 (14-14), Pausen und Schluss
+//   47-placement-afternoon.js, Figuren 90-people.js (Abschnitt „Placement-Nachmittag“). Um 13:30 werden ALLE 38 First-Years aufgerufen;
+//   jede Runde spielen alle 19 Paare gleichzeitig an den zwanzig Tischen der Domes (Dome 2, Tisch (15,7) auf dem Teppich: Rowans
+//   Feature-Tisch). Rowans Deck ist kanonisch sehr schnell: Er ist jede Runde als Erster fertig (pl_end<r>), die übrigen Tische werden
+//   nach und nach frei (PL_FIN: Minuten nach Rowans Ende), der letzte nach PL_LAST Minuten. Erst dann stehen alle Ergebnisse fest:
+//   Zeynep hängt die neuen Paarungen aus (PL_POSTED), fünf Minuten später läutet sie zur nächsten Runde (PL_CALL). Nach Runde 3 wartet
+//   Rowan ebenso, bis alle fertig sind; dann gibt es die Rangkarten (Ereignis pl_final, 47). Gegen 16:10 ist alles vorbei.
+//   KEINE alphabetische Reihenfolge, nirgends; keine Trennung nach Wohnheimen (Schweizer System über alle).
+//   s.vars.pl_phase: "r1" (Aufruf, Runde 1) · "p1" (Pause 1: die übrigen spielen Runde 1) · "r2" · "p2" · "r3" · "p3" (Rowan ist fertig,
+//   die übrigen spielen Runde 3) · "done" (Karten verteilt). s.vars.pl_end1/2/3: Minute, zu der Rowans Runde 1/2/3 endete.
+//   PL_READY(s, r)  ab dann beginnt Runde r, wenn Rowan Zeynep fragt oder sich an den Tisch setzt (= alle Tische fertig, Paarungen hängen)
 //   PL_CALL(s, r)   Aufruf (Ereignis pl_call<r>, 47-placement-afternoon.js); wer „In a minute“ sagt (Flag pl_r<r>_called), den holt
 //                   Zeynep 12 Minuten später (pl_fetch<r>, Flag pl_r<r>_late: Ms. Kirishima notiert es)
 //   PL_HERE(s)      Rowan ist bei den Domes (Karte campus_west*, sonst Ort trial_dome/trial_dome_2/great_arena/duel_terraces)
 //   PL_IN(x, y)     EIN Schritt: Rowan steht nach dem Gespräch IN Dome 2 (Kachel x, y). Setzt den Ort trial_dome_2 (ohne Kartenplatz),
 //                   damit die Karte ihn nach dem Gespräch nicht wieder vor die Tür an den Platz „trial_dome“ stellt.
+//
+// PL_TABLE(o) / PL_TAB(s): die vollständige Paarungstabelle aller 38 (Runde 1–3) für Rowans Ast o = { r1, x, r2, y, r3 } (r = 'W'/'L'/null
+//   aus Rowans Sicht, x/y = seine Gegner in Runde 2/3). Spiel = [a, b, Sieger] (Sieger null, solange Rowans Spiel offen ist). Kommentar mit
+//   der Tabelle: Kopf von 47-placement-afternoon.js; geprüft für alle 92 Äste (feste Bilanzen der Gruppen-Dateien 93-talk-g1…g4, keine
+//   Wiederholungen, Rangblöcke passend zu PL_RANK). Abfragen: PL_GAME(s, id, r) → { opp, won, key } · PL_WINS(s, id, n) → Siege in den
+//   ersten n Runden · PL_OVER(s, id, r) → das Spiel von id in Runde r ist vorbei (nach Rowans Ende + PL_FIN) · PL_POSTED(s, r).
 const PL_PH = (s) => (s && s.vars && s.vars.pl_phase) || "";
-const PL_READY = (s, r) => Math.max(r === 2 ? 875 : 935, ((s && s.vars && s.vars["pl_end" + (r - 1)]) || 0) + 15);
-const PL_CALL = (s, r) => Math.max(r === 2 ? 885 : 945, ((s && s.vars && s.vars["pl_end" + (r - 1)]) || 0) + 25);
+const PL_E = (s, r) => (s && s.vars && s.vars["pl_end" + r]) || 0;
+const PL_LAST = 28;                                                   // der letzte Tisch einer Runde ist so viele Minuten nach Rowan fertig
+const PL_READY = (s, r) => PL_E(s, r - 1) + PL_LAST;
+const PL_CALL = (s, r) => PL_E(s, r - 1) + PL_LAST + 5;
+const PL_POSTED = (s, r) => !!PL_E(s, r - 1) && s.minutes >= PL_READY(s, r);
 const PL_HERE = (s) => { try { if (typeof CMAP !== "undefined" && CMAP && CMAP.A && CMAP.A.id) return /^campus_west/.test(CMAP.A.id); } catch (e) {}
   return ["trial_dome", "trial_dome_2", "great_arena", "duel_terraces"].indexOf(s.location) >= 0; };
 const PL_IN = (x, y) => ({ run: (s) => { s.location = "trial_dome_2"; }, mapTo: ["campus_west__2", x, y] });
+// ── Die Paarungstabelle (Schweizer System über alle Wohnheime; Erklärung oben, ausgeschrieben im Kopf von 47) ──
+const PL_IDS = ["rowan", "nathan", "baylee", "ed", "inya", "rana", "freya", "fiona", "tobias", "livvie", "hedda", "trixie", "leona", "dmitri", "maisie",
+  "viktor", "tomi", "sammy", "eberhart", "mikoto", "teobalt", "junho", "cas", "rafa", "marit", "eloise", "noor", "sunny", "pippa", "victoria",
+  "georgie", "jessica", "anni", "ashton", "gideon", "magnus", "freddie", "branden"];
+const PL_POOL2 = { W: ["freya", "tobias", "fiona", "jessica", "noor"], L: ["hedda", "trixie", "sammy", "anni"] };   // Rowans Gegner in Runde 2
+const PL_POOL3 = (x, w) => w === 2 ? ["nathan", "baylee"] : w === 1 ? ["leona", "dmitri", "maisie"] : ["hedda", "trixie", "sammy"].filter(id => id !== x);
+function PL_TABLE(o) {
+  const G = (a, b) => [a, b, a], RW = (opp, res) => ["rowan", opp, res === "W" ? "rowan" : res === "L" ? opp : null];
+  const r1 = [G("eberhart", "junho"), G("sunny", "rafa"), G("noor", "marit"), G("teobalt", "cas"), G("pippa", "victoria"), G("eloise", "mikoto"),
+    G("georgie", "magnus"), G("jessica", "ashton"), G("nathan", "hedda"), G("fiona", "sammy"), G("tobias", "ed"), G("freya", "viktor"),
+    G("branden", "maisie"), G("gideon", "livvie"), G("inya", "anni"), G("freddie", "tomi"), G("baylee", "trixie"), G("leona", "dmitri"), RW("rana", o.r1)];
+  if (!o.r1 || !o.x) return [r1];
+  const W1 = o.r1 === "W", x = o.x;
+  const r2 = [G("georgie", "gideon"), G("eberhart", "freddie"), G("sunny", "leona"), G("nathan", "pippa"), G("baylee", "eloise"), G("inya", "rana"),
+    G("cas", "victoria"), G("mikoto", "marit"), G("junho", "rafa"), G("dmitri", "tomi"), G("magnus", "ashton"), RW(x, o.r2)];
+  if (W1) r2.push(...({ freya: [G("fiona", "tobias"), G("branden", "jessica"), G("teobalt", "noor")],
+      tobias: [G("freya", "fiona"), G("branden", "jessica"), G("teobalt", "noor")], fiona: [G("freya", "tobias"), G("branden", "jessica"), G("teobalt", "noor")],
+      jessica: [G("freya", "tobias"), G("branden", "fiona"), G("teobalt", "noor")], noor: [G("freya", "tobias"), G("branden", "jessica"), G("teobalt", "fiona")] }[x] || []),
+    G("livvie", "hedda"), G("ed", "sammy"), G("maisie", "anni"), G("viktor", "trixie"));
+  else r2.push(G("freya", "tobias"), G("branden", "jessica"), G("teobalt", "noor"), G("fiona", "viktor"),
+    ...({ hedda: [G("livvie", "trixie"), G("ed", "sammy"), G("maisie", "anni")], trixie: [G("livvie", "hedda"), G("ed", "sammy"), G("maisie", "anni")],
+      sammy: [G("livvie", "hedda"), G("ed", "trixie"), G("maisie", "anni")], anni: [G("livvie", "hedda"), G("ed", "sammy"), G("maisie", "trixie")] }[x] || []));
+  if (!o.r2 || !o.y) return [r1, r2];
+  const W2 = o.r2 === "W", y = o.y;
+  const r3 = [G("georgie", "branden"), G("eberhart", "sunny"), G("junho", "teobalt"), G("cas", "ed"), G("gideon", "mikoto"), G("victoria", "eloise"),
+    G("rafa", "marit"), G("ashton", "viktor"), G("rana", "tomi"), RW(y, o.r3)];
+  if (y !== "nathan") r3.push(G("inya", "nathan"));
+  if (W1 && W2) {                                    // Rowan 2–0 (gegen Nathan oder Baylee); x ist 1–1
+    const P1 = x === "freya" ? "fiona" : "freya";
+    if (y === "nathan") r3.push(G("inya", P1), G("leona", "baylee")); else r3.push(G("leona", P1));
+    const third = { freya: "freya", tobias: "fiona", fiona: "fiona", jessica: "fiona", noor: "fiona" }[x];
+    r3.push(G("noor", "pippa"), G("magnus", "dmitri"), G("jessica", "freddie"), G("tobias", "livvie"), G(third, "maisie"));
+  } else if (W1) {                                   // Rowan 1–1 (verlor gegen x), x ist 2–0 und verliert jetzt
+    const D = x === "freya" ? "fiona" : x, lo = { freya: ["tobias", "jessica"], tobias: ["fiona", "jessica"], fiona: ["tobias", "jessica"],
+      jessica: ["tobias", "fiona"], noor: ["tobias", "jessica", "fiona"] }[x] || [];
+    if (y === "leona") r3.push(G("freya", "baylee"), G("maisie", D)); else r3.push(G("freya", D), G("leona", "baylee"));
+    const P = new Set(["freddie", "livvie", "dmitri", "maisie", "magnus"].concat(lo, x === "noor" ? ["pippa"] : []).filter(id => id !== y && !(y === "leona" && id === "maisie")));
+    const take = (a, b) => { if (P.has(a) && P.has(b)) { r3.push(G(a, b)); P.delete(a); P.delete(b); return true; } return false; };
+    if (x === "noor") { take("jessica", "pippa"); take("fiona", "freddie"); } else r3.push(G("noor", "pippa"));
+    take("magnus", "dmitri") || take("magnus", "maisie");
+    take("jessica", "freddie") || take("fiona", "freddie");
+    take("tobias", "livvie") || take("fiona", "livvie");
+  } else if (W2) {                                   // Rowan 1–1 (schlug x), x bleibt 0–2
+    if (y === "leona") r3.push(G("freya", "baylee"), G("maisie", "fiona")); else r3.push(G("freya", "fiona"), G("leona", "baylee"));
+    r3.push(G("noor", "pippa"), G("tobias", "livvie"), G("jessica", "freddie"), y === "dmitri" ? G("magnus", "maisie") : G("magnus", "dmitri"),
+      G("anni", "hedda"), G("sammy", "trixie"));
+  } else {                                           // Rowan 0–2 gegen y; x ist 1–1 und verliert gegen Maisie
+    r3.push(G("freya", "fiona"), G("leona", "baylee"), G("noor", "pippa"), G("tobias", "livvie"), G("jessica", "freddie"), G("magnus", "dmitri"), G("maisie", x));
+    const z = ["hedda", "trixie", "sammy", "anni"].filter(id => id !== x && id !== y);
+    r3.push(z.indexOf("anni") >= 0 ? G("anni", z.find(id => id !== "anni")) : z.indexOf("sammy") >= 0 ? G("sammy", z.find(id => id !== "sammy")) : G("trixie", "hedda"));
+  }
+  if (W1) r3.push(G("anni", "hedda"), G("sammy", "trixie"));
+  return [r1, r2, r3];
+}
+const PL_OF = (s) => { const d = (s && s.duels) || {}, v = (s && s.vars) || {}, r = (k) => d[k] === "won" ? "W" : d[k] === "lost" ? "L" : null;
+  return { r1: r("placement_rana"), x: v.placement_r2 || null, r2: r("placement_r2"), y: v.placement_r3 || null, r3: r("placement_r3") }; };
+const PL_TAB = (s) => PL_TABLE(PL_OF(s));
+const PL_GAME = (s, id, r) => { const R = PL_TAB(s)[r - 1]; if (!R) return null; const g = R.find(q => q[0] === id || q[1] === id); if (!g) return null;
+  return { opp: g[0] === id ? g[1] : g[0], won: g[2] == null ? null : g[2] === id, key: g[0] + "-" + g[1] }; };
+const PL_WINS = (s, id, n) => PL_TAB(s).slice(0, n || 3).filter(R => R.some(g => g[2] === id)).length;
+// Wann die Tische frei werden: Minuten nach Rowans Ende der Runde (Schlüssel „Sieger-Verlierer“ bzw. Reihenfolge aus PL_TABLE).
+// Nicht genannte Spiele enden irgendwo dazwischen (fest aus dem Schlüssel berechnet); der letzte Tisch jeder Runde bei PL_LAST.
+const PL_FIN = [{ "nathan-hedda": 3, "branden-maisie": 6, "baylee-trixie": 8, "freddie-tomi": 9, "inya-anni": 10, "tobias-ed": 11, "jessica-ashton": 12,
+    "fiona-sammy": 14, "gideon-livvie": 15, "leona-dmitri": 17, "freya-viktor": 18, "sunny-rafa": 19, "eberhart-junho": 20, "noor-marit": 21,
+    "pippa-victoria": 22, "eloise-mikoto": 24, "georgie-magnus": 25, "teobalt-cas": 28 },
+  { "inya-rana": 4, "nathan-pippa": 6, "baylee-eloise": 9, "eberhart-freddie": 11, "dmitri-tomi": 12, "sunny-leona": 14, "junho-rafa": 16,
+    "georgie-gideon": 18, "mikoto-marit": 20, "magnus-ashton": 22, "cas-victoria": 28 },
+  { "inya-nathan": 5, "rana-tomi": 6, "rafa-marit": 8, "cas-ed": 10, "georgie-branden": 12, "gideon-mikoto": 14, "eberhart-sunny": 16, "ashton-viktor": 18,
+    "victoria-eloise": 20, "noor-pippa": 22, "junho-teobalt": 26 }];
+const PL_FINISH = (r, key) => { const f = PL_FIN[r - 1] && PL_FIN[r - 1][key]; if (f != null) return f; let h = 0; for (const c of key) h = (h * 31 + c.charCodeAt(0)) % 997; return 5 + h % 21; };
+const PL_OVER = (s, id, r) => { const e = PL_E(s, r); if (!e) return false; const g = PL_GAME(s, id, r); if (!g) return false;
+  return g.opp === "rowan" || id === "rowan" || s.minutes >= e + PL_FINISH(r, g.key); };
 // ── Herausfordern beim freien Erkunden (Tag 1, Insel, zwischen Ankunft und Placement-Aufruf um 13:30) ──
 // Nach dem ersten Text einer Figur (isle_<id>, Veranden row_b2/4/6) bietet ihre Auswahl „Challenge <Name> to a duel.“ an.
 // Die Antwort steht in der Szene chal_<id> (46-isle-challenge.js), gebaut mit CHAL(id, cfg). Ob die Figur annimmt, ablehnt
@@ -381,6 +469,6 @@ const CHAL = helpers.CHAL = (id, c) => {
     out.push({ end: true });
   });
   out.push({ label: "again" }, ...many(c.again || ["\"Once is plenty before the domes. Ask me another day.\""]), { flag: P + "_no" }, { time: 2 }, { end: true });
-  out.push({ label: "late" }, ...many(c.late || ["\"Not now. They call the Commons at half past one, and a proper game won't fit in before it.\""]), { time: 1 }, { end: true });
+  out.push({ label: "late" }, ...many(c.late || ["\"Not now. They call all of us at half past one, and a proper game won't fit in before it.\""]), { time: 1 }, { end: true });
   return out;
 };
