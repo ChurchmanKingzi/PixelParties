@@ -174,6 +174,9 @@ const REL = (a, b) => ({ flag: 'rel_' + a + '_' + b, _h: ['rel', a, b] });
 //      Verhalten zwischen Figuren: OPINION(s, 'rana', 'nathan') < 0 → sie meidet ihn.
 //   3. Jede Enthüllung direkt nach der Zeile markieren (gleiches when): LEARN / TELL / WITNESS; jede Kränkung, Hilfe, Bloßstellung zwischen Figuren,
 //      die der Betroffene mitbekommt: FEEL. Nicht wiederholen, was die Bibel-Bonds schon festlegen.
+//   GESPRÄCHE AB TAG 2 (Stufen-Szenen talk_*): vor allem situativ – Lage, dezente Tipps (nächster Termin, wo jemand ist), Smalltalk.
+//      Persönliche Inhalte dürfen weiter vorkommen; bevorzugt aus vorhandenen, noch offenen Fakten (knowledge_report.py --open --char <id>),
+//      statt ständig neue Fakten zu erfinden, die dann alle konsistent gehalten werden müssen.
 //   4. Neue Fakten in ein Fragment data/knowledge/<thema>.json (facts/sources/rel, Schema in tools/knowledge.py; Schlüssel <id>_x_<kurz>,
 //      vorher mit knowledge_report prüfen, ob es den Fakt schon gibt), dann python3 tools/knowledge.py und python3 tools/knowledge_check.py.
 // Fakten, deren Text vom Spielverlauf abhängt (People-Fenster zeigt dann diesen Text statt des Katalogtexts; null = Katalogtext)
