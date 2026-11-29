@@ -14070,7 +14070,7 @@ html:not([data-phase-bereit]) .phase-column { visibility: hidden; }
   flex-direction: column;
   gap: 2px;
   max-width: calc(280px * var(--board-scale));
-  z-index: 100;
+  z-index: 10300;   /* Spieler-Debuffs liegen über allem auf dem Brett: Figuren-Ebene 51, Hand 10000, Karten-/Effektflüge und Welt-Ebenen bis 10206 — nur Menüs/Overlays (ab 20000) liegen darüber */
   pointer-events: none;
 }
 /* Handy: die Hinweise lagen links oben ueber dem Gegnernamen/-Avatar in der oberen Handleiste und bei Textboxen darunter — jetzt unter die Leiste
@@ -14081,9 +14081,10 @@ html:not([data-phase-bereit]) .phase-column { visibility: hidden; }
 .phase-debuff-item {
   font-size: calc(13px * var(--board-scale));
   font-weight: 700;
-  text-shadow: 0 0 6px rgba(255,26,26,.3), 1px 1px 0 #000;
+  /* Scharfer Text: harter Schatten statt Weichzeichner-Schein und KEIN Dauer-Puls — eine laufende Opacity-Animation lässt den Text von der Pixel-Pipeline (pixel-anim) als
+     Bild backen/mischen, und er wirkte dann unscharf; Pixelart-Regel: kein Weichzeichner, keine Alpha-Überblendung. */
+  text-shadow: 1px 1px 0 #000;
   line-height: 1.3;
-  animation: summonLockPulse 2s ease-in-out infinite;
 }
 
 /* ===== TOKEN TOOLTIP (left of main tooltip) =====

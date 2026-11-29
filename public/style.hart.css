@@ -1,4 +1,4 @@
-/* PP-HART-GEBACKEN 16e99a16f7d121c0 — ERZEUGT von scripts/hart/build-css.js aus style.css (pixel-hart.js vorab angewandt) — nicht von Hand ändern. */
+/* PP-HART-GEBACKEN a17b31f3c1013494 — ERZEUGT von scripts/hart/build-css.js aus style.css (pixel-hart.js vorab angewandt) — nicht von Hand ändern. */
 .pp-hart-gebacken { --pp-hart: 1; }
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&display=swap');
 
@@ -13927,7 +13927,7 @@ html:not([data-phase-bereit]) .phase-column { visibility: hidden; }
   flex-direction: column;
   gap: 2px;
   max-width: calc(280px * var(--board-scale));
-  z-index: 100;
+  z-index: 10300;   /* Spieler-Debuffs liegen über allem auf dem Brett: Figuren-Ebene 51, Hand 10000, Karten-/Effektflüge und Welt-Ebenen bis 10206 — nur Menüs/Overlays (ab 20000) liegen darüber */
   pointer-events: none;
 }
 /* Handy: die Hinweise lagen links oben ueber dem Gegnernamen/-Avatar in der oberen Handleiste und bei Textboxen darunter — jetzt unter die Leiste
@@ -13938,9 +13938,10 @@ html:not([data-phase-bereit]) .phase-column { visibility: hidden; }
 .phase-debuff-item {
   font-size: calc(13px * var(--board-scale));
   font-weight: 700;
-  text-shadow: rgb(42, 4, 4) -2px 0px 0px, rgb(42, 4, 4) 2px 0px 0px, rgb(42, 4, 4) 0px -2px 0px, rgb(42, 4, 4) 0px 2px 0px, rgb(42, 4, 4) -2px -2px 0px, rgb(42, 4, 4) 2px -2px 0px, rgb(42, 4, 4) -2px 2px 0px, rgb(42, 4, 4) 2px 2px 0px, rgb(0, 0, 0) 1px 1px 0px;
+  /* Scharfer Text: harter Schatten statt Weichzeichner-Schein und KEIN Dauer-Puls — eine laufende Opacity-Animation lässt den Text von der Pixel-Pipeline (pixel-anim) als
+     Bild backen/mischen, und er wirkte dann unscharf; Pixelart-Regel: kein Weichzeichner, keine Alpha-Überblendung. */
+  text-shadow: 1px 1px 0 #000;
   line-height: 1.3;
-  animation: summonLockPulse 2s ease-in-out infinite;
 }
 
 /* ===== TOKEN TOOLTIP (left of main tooltip) =====
