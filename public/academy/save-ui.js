@@ -64,7 +64,7 @@
   st.textContent = '.sv-list{margin:10px 0}.sv-row{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:2px solid #2a2640}.sv-n{font-family:var(--title);color:var(--gold);width:1.4em}.sv-t{flex:1;line-height:1.3}'
     + '@media (max-width:560px){.sv-row{flex-wrap:wrap}.sv-t{flex-basis:80%}}';
   document.head.append(st);
-  const btn = document.createElement('button'); btn.className = 'sm'; btn.id = 'bSave'; btn.textContent = 'Save'; btn.title = 'Save and load'; btn.onclick = openSave;
+  const btn = document.createElement('button'); btn.className = 'sm'; btn.id = 'bSave'; btn.textContent = 'Save / Load'; btn.title = 'Save and load'; btn.onclick = openSave;
   const reset = $('bReset'); reset.parentNode.insertBefore(btn, reset);
   window.openSave = openSave;
 })();
