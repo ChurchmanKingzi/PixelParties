@@ -37,6 +37,9 @@ const todTonight = (s)=>!!s.flags["tod_invited"] && (s.vars["tod_day"]||0) === s
 STORY.days = { COMMONS, tfMorning, todTonight };
 
 W.events.push(
+  // Tag 1, nach dem Abendessen: freier Abend; die erste Nacht beginnt in Bungalow 7 oder spätestens um 23:00
+  { id: "pp_first_night", scene: "first_night", day: 1, at: "commons_room", when: (s)=>!!s.flags["supper_done"] && !s.flags["day1_complete"] },
+  { id: "pp_first_night_late", scene: "first_night", day: 1, from: "23:00", when: (s)=>!!s.flags["supper_done"] && !s.flags["day1_complete"] },
   // Tag 1 → Tag 2: gleich nach first_night schlafen (statt bis 23:30 herumzulaufen)
   { id: "pp_day1_bed", scene: "sleep", day: 1, when: (s)=>!!s.flags["day1_complete"] },
   // nach Mitternacht noch wach: schlafen bis 07:00 (derselbe Kalendertag)

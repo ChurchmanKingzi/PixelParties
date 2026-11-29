@@ -1288,7 +1288,8 @@ scene("welcome_supper", {
     },
     { flag: "supper_done" },
     { time: 120 },
-    { scene: "first_night" }
+    // Danach ist der Abend frei (Gesprächsstufe evening1); die erste Nacht beginnt, wenn Rowan Bungalow 7 betritt, spätestens um 23:00 (45-days.js).
+    { text: "Mama Odalys shoos the last of you out of her kitchen with a tea towel. The row is lit, the night is young, and bungalow 7 will keep until you want it." }
   ]
 });
 

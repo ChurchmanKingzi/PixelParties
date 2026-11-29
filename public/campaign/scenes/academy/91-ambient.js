@@ -270,7 +270,8 @@ const LOCKS = {
   campus_core__7: [OR(AND(D1, H("11:30", "14:00")), AND(D2, OR(H("07:00", "09:30"), H("11:30", "14:00"), H("17:30", "20:30")))),
     (s) => "The Mess has its shutters down. BREAKFAST 7–9:30 · LUNCH 11:30–2 · DINNER 5:30–8:30." + (s.day === 1 ? " Tonight Mama is feeding the Commons anyway." : "")],
   campus_east__1: [AND(WD, OR(H("11:00", "14:00"), AND(ON(TUE, FRI), H("18:30", "21:00")))), TXT(FIRSTDAY("The Broadcast Studio"), "The ON AIR lamp is dark and the studio door is locked. THE TOP DECK · LIVE TUE & FRI, 6:30 PM.")],
-  campus_east__2: [NEVER, "Chuck's Workshop. The half-door is bolted from inside, and something in there is ticking. Not my business."],
+  // Founder's Story Hour (Bibel): ab Tag 15 montags 15:00–16:45 offen
+  campus_east__2: [(s) => s.day >= 15 && (s.day - 1) % 7 === 0 && s.minutes >= 900 && s.minutes < 1005, "Chuck's Workshop. The half-door is bolted from inside, and something in there is ticking. Not my business."],
   campus_east__3: [AND(D2, H("08:00", "19:00")), TXT(FIRSTDAY("The greenhouse"), "The greenhouse is locked. OPEN IN DAYLIGHT, says a tag on the handle.")],
   campus_east__4: [AND(D2, H("15:00", "21:00")), TXT(FIRSTDAY("The theater"), "The Little Theater. REHEARSALS 3–9 PM, says the board; right now the doors are shut.")],
   campus_east__5: [AND(D2, H("08:00", "22:00")), TXT(FIRSTDAY("The Student Lounge"), "The Student Lounge is shut. OPEN 8 AM TO 10 PM. Chairs up, lights off.")],
@@ -290,7 +291,10 @@ const LOCKS = {
   town_north__2: [AND(NOT(MON), OR(H("09:00", "20:00"), AND(ON(FRI), H("20:00", "21:30")))), TXT(FIRSTDAY("The Sleeve & Binder"),
     (s) => DOW(s) === MON ? "The Sleeve & Binder is closed on Mondays. I press my nose to the glass anyway." : "The Sleeve & Binder is closed for the night. TUE–SUN, 9 TO 8 · FRIDAY NIGHT DRAFT.")],
   town_north__3: [NEVER, "Second Draw Pawn & Loan. The grille is down. I've nothing to pawn, and nothing I'd want back."],
-  lighthouse__0: [NEVER, "The lighthouse door is locked. VISITORS CLIMB BY THE KEEPER'S LEAVE. No keeper in sight."],
+  // Text hängt davon ab, ob Mr. Grieve gerade vor dem Leuchtturm steht (93-talk-g7.js: Tag 1 15–18, ab Tag 2 täglich 16–20)
+  lighthouse__0: [NEVER, (s) => ((s.day === 1 && s.minutes >= 900 && s.minutes < 1080) || (s.day >= 2 && s.minutes >= 960 && s.minutes < 1200))
+    ? "The lighthouse door is locked. VISITORS CLIMB BY THE KEEPER'S LEAVE. The keeper is right there, and he has not offered."
+    : "The lighthouse door is locked. VISITORS CLIMB BY THE KEEPER'S LEAVE. No keeper in sight."],
   spectral__0: [NEVER, "Spectral Tower. BY INVITATION, the sign says, and the concierge behind the glass looks as if he means it."],
   umbra__0: [NEVER, "Umbra House is boarded up and chained. A council notice: STRUCTURAL DAMAGE · NO ENTRY."],
   umbra__1: [NEVER, "The Old Observatory is padlocked. ASTRONOMY CLUB · CLEAR WEDNESDAYS."],
