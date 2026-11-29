@@ -1757,6 +1757,7 @@ class GameEngine {
     // `_hasRevealInterceptor`).
     for (let i = 0; i < (this.gs.players || []).length; i++) {
       this._installHandRevealInterceptor(i);
+      if (this.gs.players[i]?.discardPile) this._ablageUmleitungVerfolgen(i);   // dito die Ablage-Umleitung (Forsaken, The Root of all Evil): ein geklontes Array trägt die Überlagerung nicht
     }
     // Re-attach `_deferredSurprises` (entries contain Jumpscare's function
     // closure, which can't survive cloning). Fresh shallow copy so a
@@ -15668,7 +15669,16 @@ class GameEngine {
     const def = (name, fn) => Object.defineProperty(arr, name, { value: fn, enumerable: false, configurable: true, writable: true });
     def('_umleitungVerfolgt', true);
     const filtern = (items) => {
-      if (!items.length || !engine._wurzelAktiv()) return items;
+      if (!items.length) return items;
+      // Madaga (Forsaken): ALLES, was in die Ablage käme, wird gelöscht. Die Umleitung hängt hier (an der EINEN Überlagerung von push/unshift, die auch
+      // `_ablageVerfolgen`, die Wurzel und `restore()` kennen) statt an einer eigenen `push`-Ersetzung, die jede spätere Neuanlage dieser Überlagerung
+      // (erste Ablage-Verfolgung nach dem Debuff, Zurückspulen eines Schnappschusses) überschrieb — Navigation & Co. warfen dann in die Ablage.
+      if (ps._discardToDeleteActive) {
+        engine._geloeschtVerfolgen(pi);
+        for (const n of items) { ps.deletedPile.push(n); engine.log('card_deleted', { card: n, player: ps.username, source: 'Forsaken' }); }
+        return [];
+      }
+      if (!engine._wurzelAktiv()) return items;
       const db = engine._getCardDB();
       const rest = [];
       for (const n of items) {
@@ -19889,12 +19899,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     const ps = this.gs.players[playerIdx];
     if (!ps || ps._discardToDeleteActive) return;
     ps._discardToDeleteActive = true;
-    const originalPush = Array.prototype.push;
-    const pile = ps.discardPile;
-    const deleted = ps.deletedPile;
-    pile.push = function (...cards) {
-      return originalPush.apply(deleted, cards);
-    };
+    // Die Umleitung selbst steckt in `_ablageUmleitungVerfolgen` (`filtern`, liest das Flag); hier nur sicherstellen, dass sie am Stapel hängt.
+    this._ablageUmleitungVerfolgen(playerIdx);
   }
 
   /**
@@ -19905,10 +19911,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   disableDiscardToDelete(playerIdx) {
     const ps = this.gs.players[playerIdx];
     if (!ps || !ps._discardToDeleteActive) return;
-    delete ps._discardToDeleteActive;
-    delete ps.discardPile.push; // Remove instance override, restoring Array.prototype.push
-    delete ps.discardPile._umleitungVerfolgt;
-    this._ablageUmleitungVerfolgen(playerIdx);   // The Root of all Evil: Umleitung wieder anlegen
+    delete ps._discardToDeleteActive;   // die Umleitung (`_ablageUmleitungVerfolgen`) liest das Flag; die Überlagerung selbst bleibt (Wurzel, Verfolgung, Meldung)
   }
 
   /**
@@ -61557,6 +61560,14 @@ this._deathWatch = (this._deathWatchStack || []).length
     // ★ The Root of all Evil: Creatures, die in eine Ablage kaemen, landen im GELOESCHT-Stapel — die Fluege dorthin
     // muessen das auch zeigen. Zentral hier umgeschrieben (statt an jedem der vielen Flug-Aufrufe): Flug zur Ablage
     // → Flug zum Geloescht-Stapel; Deck→Ablage-Animationen werden nach Creatures (Loeschmodus) und Rest geteilt.
+    // ★ Madaga (Forsaken): die Karten LANDEN im Gelöscht-Stapel (Umleitung in `_ablageUmleitungVerfolgen`) — der Flug muss das auch zeigen, nicht in die Ablage fliegen.
+    if (data && (event === 'play_pile_transfer' || event === 'deck_to_discard_animation' || event === 'mill_center_reveal')) {
+      const _ziel = (event === 'play_pile_transfer' && data.toOwner != null) ? data.toOwner : data.owner;
+      if (this.gs.players[_ziel]?._discardToDeleteActive) {
+        if (event === 'play_pile_transfer' && data.to === 'discard') data = { ...data, to: 'deleted' };
+        else if (event !== 'play_pile_transfer' && !data.deleteMode && Array.isArray(data.cardNames)) data = { ...data, deleteMode: true };
+      }
+    }
     if (this._wurzelAktiv()) {
       const db = this._getCardDB();
       const istKreatur = (n) => { const cd = db[n]; return !!cd && hasCardType(cd, 'Creature'); };
