@@ -130,7 +130,8 @@ const CG_DECKS = {
 //     busy    an manchen Tagen keine Lust (fester Würfel aus Figur und Tag, cfg.busy Prozent, Standard 15; nie bei der ersten Frage)
 //     yes     Zusage (cfg.yesUp, wenn Rowan in den Placements mehr Siege hatte als die Figur) → optional Wette (cfg.bet, WAGER aus
 //             05-helpers.js; nie mit Georgie/Branden; „plain“ heißt jetzt: um den Tischpreis) → Tischpreis (DP_ASK, siehe
-//             TISCHPREIS unten und in 05-helpers.js: immer, außer eine vereinbarte Wette verspricht schon Greifbares) → Duell
+//             TISCHPREIS unten und in 05-helpers.js: immer, außer eine vereinbarte Wette verspricht schon Greifbares) → Wahl
+//             „You're on.“ / „Actually... I'll sit this one out.“ (ZURÜCKZIEHEN unten: Malus, für heute abgesagt) → Duell
 //   Duell: Id "dw_<id>_<Tag>" (eindeutig je Tag; Ergebnis in s.duels), opponent, opponentName; 30 Minuten; Fragen/Absagen 2.
 //   Danach: win/lose-Zeile (Sieg/Niederlage aus Rowans Sicht), erste Partie +1 Zuneigung (cfg.affEach: jede Partie),
 //   NOTE je Ausgang; vars.duelw_day_<id>, duelw_n_<id> (Partien), duelw_w_<id> (Rowans Siege).
@@ -157,7 +158,8 @@ const CG_DECKS = {
 //     after; AFF-Popup; erste Gabe einer Schlüssel-/Lieblingskarte bzw. eines Helden: lines.learn (LEARN-Schritt), erste Gabe
 //     überhaupt: lines.learnAny. Gesetzt: Flag cardgift_<id>_<karte> (Kleinbuchstaben, Nicht-Buchstaben → _),
 //     vars.cardgift_day_<id>, vars.cardgifts_given, vars["cgn_<id>_<karte>"] (Anzahl), s.cardGiftLog = [[Karte, Seltenheit, id,
-//     Tag, AFF], …] (die letzten 60), NOTE bei der ersten Gabe einer Karte.
+//     Tag, AFF], …] (die letzten 60), s.npcDeckUp[id][Karte] (die Figur spielt die Kopie, siehe AUFWERTUNG IM DECK DER FIGUR),
+//     NOTE bei der ersten Gabe einer Karte.
 // ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 const CG_ORDER = ["common", "uncommon", "rare", "prismatic", "super", "storm", "spectral", "stained", "umbra"];
 const CG_LABEL = { common: "Common", uncommon: "Uncommon", rare: "Rare", prismatic: "Prismatic", super: "Super Rare", storm: "Storm Rare", spectral: "Spectral", stained: "Stained Rare", umbra: "Umbra" };
@@ -197,6 +199,20 @@ function CG_CANDS(s, id) {
 }
 const CG_PREV = (s, id, n) => ((s.vars || {})["cgn_" + id + "_" + CG_SLUG(n)] || 0);
 const CG_AFF = (s, id, n, r) => Math.max(1, Math.min(15, Math.round((CG_BASE[r] || 1) * CG_MULT[CG_KIND(id, n)] * CG_REPEAT[Math.min(2, CG_PREV(s, id, n))])));
+// AUFWERTUNG IM DECK DER FIGUR (Wunsch des Autors: „Wenn man einem NPC eine seltene Version einer seiner Karten gibt, sollte diese,
+// falls applicable, eine Kopie mit niedrigerer Rarity in seinem Deck ersetzen (lowest rarity first)“):
+//   s.npcDeckUp[id] = { "Kartenname": [Seltenheit, …] } — jede an die Figur geschenkte Kopie (ab Uncommon) einer Karte ihres
+//   Duelldecks, absteigend sortiert, höchstens 8 je Karte (die höchsten bleiben). game-bridge.js schickt die Liste der Figur bei
+//   jedem Duell gegen sie mit (Nachricht "duel", Feld opponentUp → start_campaign_duel); der Server (server.js,
+//   academyOpponentRarities) ersetzt damit im Gegnerdeck academy_<id>.txt je Geschenk die niedrigste vorhandene Kopie dieser
+//   Karte, nur wenn das Geschenk höher ist (bei Gleichstand zuerst Held bzw. Start-Fähigkeiten, dann Main Deck, dann Potions);
+//   mehr Geschenke als Kopien: die höchsten zählen. Ändert sich das Deck der Figur, gelten die Einträge für die Karten, die noch drin sind.
+const CG_UP_MAX = 8;
+function CG_UP_ADD(s, id, n, r) {
+  if (!s || !CG_BASE[r] || CG_NAMES(id).indexOf(n) < 0) return;
+  const all = (s.npcDeckUp = s.npcDeckUp || {}), mine = (all[id] = all[id] || {}), a = (mine[n] = mine[n] || []);
+  a.push(r); a.sort((x, y) => CG_ORDER.indexOf(y) - CG_ORDER.indexOf(x)); if (a.length > CG_UP_MAX) a.length = CG_UP_MAX;
+}
 const CG_DAYOK = (s) => s.day > 1 || (s.day === 1 && (s.vars || {}).pl_phase === "done" && s.minutes >= 1080);
 const CG_CAN = (s, id) => !!s && !CG_NO.has(id) && !!CG_DECKS[id] && CG_DAYOK(s) && !!(s.flags || {})["met_" + id] && !(s.flags || {})["follow_" + id]
   && (s.vars || {})["cardgift_day_" + id] !== s.day && CG_CANDS(s, id).length > 0;
@@ -268,6 +284,7 @@ function cgiftScene(id) {
       s.vars.cardgifts_given = (s.vars.cardgifts_given || 0) + 1; s.flags["cardgift_" + id + "_" + slug] = true;
       if (s.vars.cg_kind !== "card") s.flags["cardgift_" + id + "_key"] = true;
       (s.cardGiftLog = s.cardGiftLog || []).push([n, r, id, s.day, s.vars.cg_aff]); if (s.cardGiftLog.length > 60) s.cardGiftLog.shift();
+      CG_UP_ADD(s, id, n, r);   // die Figur spielt die Kopie ab jetzt (AUFWERTUNG IM DECK DER FIGUR)
     } },
     { text: (s) => CG_HAND[CG_TIER[s.vars.cg_rar] || "low"](s.vars.cg_card, s.vars.cg_rar) },
     ...dyn(line(0)), ...dyn(line(1)), ...dyn(after),
@@ -361,6 +378,7 @@ function duelScene(id) {
     { run: (s) => { delete s.vars[V]; } },
     ...(W ? [{ run: (s) => { for (const x of ["", "_won", "_lost", "_done"]) delete s.flags[V + x]; } }, ...W.ask, { when: (s) => s.vars[V] === -1, jump: "walk" }] : []),
     ...DP_ASK(id, K, W ? W.L : [], c.stakes || {}),
+    { when: (s) => s.vars.dp_back === 1, jump: "back" },
     ...lines(c.table || null),
     { duel: K, opponent: id, opponentName: fullName, mustWin: false,
       onWin: [...one("win", get("win")), ...(W ? W.win : []), ...DP_PAY(id, true), book(true), NOTE(id, "Lost a game to you after the placements.")],
@@ -368,6 +386,8 @@ function duelScene(id) {
     { time: 30 },
     { end: true },
     { label: "walk" }, { run: (s) => { delete s.vars[V]; s.vars["duelw_no_" + id] = s.day; } }, { time: 2 }, { end: true },
+    // Zurückgezogen nach der Ansage (dprize_<id>, DP_BACKOUT): kein Duell, eine vereinbarte Wette entfällt
+    { label: "back" }, { run: (s) => { delete s.vars.dp_back; delete s.vars[V]; delete s.flags[V]; s.vars["duelw_no_" + id] = s.day; } }, { time: 2 }, { end: true },
   ];
   for (const k of codes) {
     steps.push({ label: k }, { run: (s) => { delete s.vars.dw_v; if (DW_NO_TODAY[k]) s.vars["duelw_no_" + id] = s.day; } });
@@ -435,6 +455,85 @@ function DP_ANNOUNCE(s) {
   return lead + what + " to you if you win, and nothing from you if you lose.";
 }
 const DP_ON = (mode) => (s) => s.vars.dp_mode === mode && s.vars.dp_on === 1 && !!s.vars.dp_id;
+// ── ZURÜCKZIEHEN NACH DER ANSAGE (Wunsch des Autors: „Fordert man jemanden heraus, sollte man nach dem Nennen der Stakes noch eine
+//    Chance haben, abzulehnen, ggf. mit Meinungsmalus. Generell habe ich das Gefühl, dass es noch viel zu wenig Interaktionen/Choices
+//    gibt, bei denen ein Malus überhaupt möglich ist.“) ──
+// Nach DP_ANNOUNCE (nur mit Tischpreis, dp_on 1; eine ausdrücklich vereinbarte Wette um Greifbares hat Rowan schon angenommen)
+// wählt Rowan DP_PLAY („spielen“) oder DP_QUIT („zurückziehen“). Zurückziehen: Zeile der Figur (DP_BACK_LINE[id], sonst
+// DWL[id].back, sonst DP_BACK_GEN nach Typ), Zuneigung −n, NOTE beim ersten Mal; das Duell gilt für heute als abgesagt
+// (vars.duelw_no_<id> = Tag, Flag chal_<id>_no: die Herausforderungs-Option verschwindet für heute), alle dp_*-Werte werden gelöscht
+// und vars.dp_back = 1 gesetzt; CHAL (05-helpers.js) und duelScene springen dann ohne Duell ans Ende (Label "back", 2 Minuten).
+// Malus nach Typ (DP_BACK_TYPE; ohne Eintrag: Staff und Stadt "staff", sonst "friendly"):
+//   proud 3 (Stolze/Elitäre: es ist eine Kränkung) · keen 2 (Kompetitive: sie wollten das Spiel) · friendly 1 · staff 1 ·
+//   kid: Georgie 0, Branden 1 (Kinder kaum) · relieved 0 (wem jeder Einsatz zuwider ist: Chuck, Prof. Ashdown, Silas, Lucas;
+//   sie sind eher erleichtert).
+//   Wiederholung: jedes weitere Zurückziehen bei derselben Figur +1 (höchstens +2), nicht bei Malus 0. vars.dpb_n_<id> zählt mit.
+const DP_PLAY = "\"You're on.\"", DP_QUIT = "\"Actually... I'll sit this one out.\"";
+const DP_BACK_BASE = { proud: 3, keen: 2, friendly: 1, staff: 1, kid: 0, relieved: 0 };
+const DP_BACK_TYPE = { gideon: "proud", ashton: "proud", magnus: "proud", jessica: "proud", eberhart: "proud", santangel: "proud", isolde: "proud",
+  octavia: "proud", brant: "proud", rex: "proud", sebastian: "proud",
+  inya: "keen", rana: "keen", freya: "keen", fiona: "keen", sunny: "keen", tobias: "keen", hedda: "keen", marit: "keen", willas: "keen", priya: "keen",
+  kenji: "keen", dom: "keen", tariq: "keen", cati: "keen", imara: "keen", ophelia: "keen", saoirse: "keen", rox: "keen",
+  georgie: "kid", branden: "friendly",
+  chuck: "relieved", ashdown: "relieved", silas: "relieved", lucas: "relieved" };
+const DP_BACK_KIND = (id) => DP_BACK_TYPE[id] || (DW_STAFF(id) || (DWL[id] || {}).town || (DWL[id] || {}).staff === true ? "staff" : "friendly");
+const DP_BACK_N = (s, id) => { const b = DP_BACK_BASE[DP_BACK_KIND(id)] || 0; return b ? Math.min(b + 2, b + ((s.vars || {})["dpb_n_" + id] || 0)) : 0; };
+// Zeilen der Figur (Stimme aus der Bibel; Erstsemester einzeln, die übrigen nach Typ). Text der Figur inkl. Anführungszeichen.
+const DP_BACK_LINE = {
+  nathan: "\"Wait, what? You ASKED me!\" He throws both hands up. \"Fine. FINE. I'm telling everyone you chickened out. Nicely, though.\"",
+  baylee: "\"Oh.\" A long pause. He puts the deck back in its box, slowly. \"All right. Another day.\"",
+  ed: "\"Aw, man! I was all warmed up!\" He bounces on his heels anyway. \"Next time, no take-backs.\"",
+  inya: "\"You're backing out.\" Flat. \"After the stakes. Wow.\" Four seconds of sulk, and this time no laugh at the end of it. \"Don't ask me again today.\"",
+  rana: "\"Seriously?\" She sweeps her cards together. \"You asked. I said yes. Don't waste my time like that.\"",
+  freya: "\"Mm.\" She picks the book back up. \"Asking for a game and then losing your nerve over the stakes. Not your best look.\"",
+  fiona: "\"You flinched at the stakes.\" Each word set down like a candle. \"The wheel remembers who flinches.\"",
+  tobias: "\"Right.\" Level, and colder for it. \"You asked, I said yes, you walked. I'll remember that.\"",
+  livvie: "\"Oh. That's all right.\" Flat. \"I'll just put the hour I set aside back where I found it.\"",
+  hedda: "\"You're WITHDRAWING? After the terms were on the table?\" Fierce. \"That's noted. That is officially noted.\"",
+  trixie: "\"Oh! Okay!\" A flicker of disappointment, then she spots something in the grass. \"That's fine. More time for the beetle.\"",
+  leona: "\"All right.\" Mild. She agrees with it. \"You didn't want to risk it. That's sensible, I suppose.\"",
+  dmitri: "\"Pity.\" Very dry. \"I had woken up for it.\"",
+  maisie: "\"Oh, you're having me on.\" She shoves her cards back in the tin. \"Right. Fair enough. Your loss, love.\"",
+  viktor: "He looks at you for a long moment, then past you, at the water. \"Rough ground ahead, so you turned back. People do.\"",
+  sammy: "\"Oh.\" Normal speed, normal voice, a little hurt. \"That's... fine. I had an entrance planned. It'll keep.\"",
+  eberhart: "\"You withdraw.\" A short silence. \"Then the challenge was not serious. I will remember this.\"",
+  mikoto: "\"Oh! No, that's, that's fine, really, I wasn't...\" A bright, helpless giggle. \"Sorry. I'd shuffled already. It's fine!\"",
+  teobalt: "\"Withdrawn after the terms were stated.\" He makes a small note. \"Procedurally irregular. I will overlook it. Once.\"",
+  junho: "\"I see.\" He considers it. \"A proposed adjustment: raise your concerns before the stakes are named, not after.\"",
+  cas: "\"And the challenger folds before the opening hand!\" Then, in his own voice: \"Ouch, Rowan. Another time.\"",
+  rafa: "\"No worries.\" Easy. \"The pot can wait. It usually tastes better for it.\"",
+  marit: "\"And the challenger LEAVES the stage, ladies and gentlemen!\" Then, quietly, ordinary: \"That was a bit cold of you, you know.\"",
+  eloise: "\"Oh.\" She drifts back to the light on the water. \"That's all right. The cards weren't in a hurry.\"",
+  noor: "\"Withdrawing after the terms is permitted.\" Deadpan. \"Not admired. Permitted.\"",
+  sunny: "\"Oh, come ON! You can't call the game and then sit on the bench!\" She shakes her head, half laughing. \"Weak, Rowan. Weak.\"",
+  pippa: "\"Oh! Okay.\" She lowers the camera she had half raised. \"I had a good angle, too. Another time.\"",
+  victoria: "\"You have changed your mind.\" She states it plainly. \"Then the cards were shuffled for nothing.\"",
+  georgie: "\"Oh.\" Very quietly. \"That's okay.\" She tucks Ember back under her arm. \"Maybe tomorrow?\"",
+  jessica: "\"Oh dear.\" Warm, beautifully finished, and with no warmth in it at all. \"One doesn't ask a lady to the table and then leave her sitting at it.\"",
+  anni: "\"You issued a challenge and withdrew it after the terms.\" Crisp. \"That isn't against any rule. It is poor form.\"",
+  ashton: "\"Cold feet, old thing?\" The drawl is lazy; the look isn't. \"How very disappointing. I'd told people.\"",
+  gideon: "\"Of course.\" Very softly. \"You counted the cost and found it too high. I should have expected that.\"",
+  magnus: "\"You're withdrawing. Noted.\" He taps the tablet. \"In my numbers that's a forfeit, Rowan. One-nil.\"",
+  freddie: "\"Aw! Okay!\" She wrings out her hair. \"More lengths for me, then. Ask me again tomorrow!\"",
+  branden: "\"You're SCARED.\" Delighted, then offended. \"Technically that's a forfeit. I'm counting it. I'm counting it as a WIN.\"",
+  odalys: "\"Ay, so much fuss for nothing!\" She flaps the dish towel at you. \"Go on, shoo. The pot needs me more than you do.\"",
+  chuck: "\"Ha! Just as well, just as well.\" He looks honestly relieved. \"I never liked a game that was for something. Come by and play me for a biscuit.\"",
+};
+const DP_BACK_GEN = {
+  proud: "\"I see.\" A pause just long enough to be noticed. \"Do let me know when you've found your nerve.\"",
+  keen: "\"Seriously? You asked me.\" A short, unimpressed look. \"Fine. Don't ask again today.\"",
+  friendly: "\"Oh. Okay.\" A shrug that doesn't quite land. \"Another time, then.\"",
+  staff: "\"As you like.\" A small nod, a little cooler than before. \"Another day, perhaps.\"",
+  kid: "\"Oh.\" A small pause. \"That's okay. Maybe tomorrow?\"",
+  relieved: "\"Just as well.\" It sounds honestly relieved. \"I never much liked playing for anything.\"",
+};
+const DP_BACK_SAY = (id) => DP_BACK_LINE[id] || (DWL[id] || {}).back || DP_BACK_GEN[DP_BACK_KIND(id)] || DP_BACK_GEN.friendly;
+function DP_BACKOUT(s, io, id) {
+  const v = s.vars, n = DP_BACK_N(s, id);
+  for (const k of DP_VARS) delete v[k];
+  v.dp_back = 1; v["dpb_n_" + id] = (v["dpb_n_" + id] || 0) + 1; v["duelw_no_" + id] = s.day; s.flags["chal_" + id + "_no"] = true;
+  if (n) { v["aff_" + id] = (v["aff_" + id] || 0) - n; if (io && io.popup) io.popup({ type: "aff", id, n: -n, why: "You backed out once the stakes were named" }); }
+}
 function dprizeScene(id) {
   const name = "dprize_" + id; if (STORY.scenes[name]) return name;
   const mine = (mode) => (s) => DP_ON(mode)(s) && s.vars.dp_id === id;
@@ -444,6 +543,11 @@ function dprizeScene(id) {
   const steps = [
     ...say.map(st => Object.assign({}, st, { when: mine("ask") })),
     { when: mine("ask"), text: DP_ANNOUNCE },
+    // Spielen oder zurückziehen (siehe ZURÜCKZIEHEN oben)
+    { when: mine("ask"), choice: [
+      { text: DP_PLAY, steps: [{ say: "rowan", text: DP_PLAY }] },
+      { text: DP_QUIT, steps: [{ say: "rowan", text: DP_QUIT }, { say: id, text: DP_BACK_SAY(id) }, { run: (s, io) => DP_BACKOUT(s, io, id) },
+        Object.assign({}, NOTE(id, "Watched you back out of a game once the stakes were named."), { when: (s) => s.vars["dpb_n_" + id] === 1 })] } ] },
     // Sieg: Münzen (voll oder klein), Karte (Uncommon oder Common, aus dem Deck der Figur), Pack
     ...[...new Set([DP_COINS(id), DP_SMALL(id)])].map(n => ({ when: win("coins", (s) => s.vars.dp_n === n), coins: n, text: nm + " counts " + DP_W(n) + " into your hand." })),
     ...DP_POOL(id).flatMap(n => ["uncommon", "common"].map(r => ({ when: win("card", (s) => s.vars.dp_card === n && s.vars.dp_rar === r), card: n, rarity: r, from: id,
@@ -462,7 +566,7 @@ STORY.cardGift.candidates = CG_CANDS; STORY.cardGift.canGive = CG_CAN; STORY.car
 STORY.cardGift.kind = CG_KIND; STORY.cardGift.LABEL = CG_LABEL; STORY.cardGift.ORDER = CG_ORDER; STORY.cardGift.decks = CG_DECKS; STORY.cardGift.names = CG_NAMES;
 STORY.duelTalk.canDuel = DW_CAN; STORY.duelTalk.duelScene = duelScene; STORY.duelTalk.verdict = DW_VERDICT;
 STORY.duelPrize = { prep: DP_PREP, pool: DP_POOL, coins: DP_COINS, small: DP_SMALL, stake: DP_STAKE, skill: DP_SKILL, kids: DP_KIDS, scene: dprizeScene };
-STORY.cardGift.okRarity = CG_OKRAR; STORY.cardGift.from = CG_FROM;
+STORY.cardGift.okRarity = CG_OKRAR; STORY.cardGift.from = CG_FROM; STORY.cardGift.upgrade = CG_UP_ADD;
 // Auswahlfenster (src/cardgift-ui.js): solange _tail.html es nicht einbindet, nach dem Aufbau der Seite nachladen (wie 48-finds.js)
 if (typeof document !== "undefined" && typeof window !== "undefined" && document.addEventListener) {
   const boot = () => { if (window.PPCardGift || document.querySelector("script[data-pp-cardgift]")) return; const sc = document.createElement("script"); sc.src = "cardgift-ui.js"; sc.setAttribute("data-pp-cardgift", "1"); document.body.appendChild(sc); };

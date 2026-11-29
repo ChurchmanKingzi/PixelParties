@@ -1,8 +1,19 @@
 // Karten im Playtest: Sammlung (je Seltenheit), Deckbau mit den Regeln des Spiels, Booster öffnen, Läden.
 // Lädt NACH dem Host-Skript (_tail) und benutzt dessen Namen (S, mutate, esc, sfx, $, DATA, W, showPanel, unlockAudio, toast, updateBar …).
 // Zustand:  S.owned = { Kartenname: { common: n, rare: n, … } }   (die Sammlung; jede Kopie hat eine Seltenheit)
-//           S.deck  = { name, heroes: [3 Namen], main: { Name: n }, potions: { Name: n } }   (Rowans aktuelles Deck)
-//           S.items['Booster Pack'] = Anzahl ungeöffneter Booster; S.flags.shop_open_<laden> = Laden freigeschaltet
+//           S.deck  = { id, name, heroes: [3 Namen], main: { Name: n }, potions: { Name: n }, rar?, cover? }   (das Deck, mit dem
+//                     Rowan spielt; Duelle, Regeln, Verkauf und Kartengeschenke lesen nur dieses)
+//           S.decks = [ Decks wie S.deck ]   (alle Kampagnen-Decks; der Eintrag mit S.deck.id spiegelt S.deck, syncDecks).
+//                     rar (optional) = Seltenheit je Kopie: { main: { Name: { rare: n, … } }, potions: { … },
+//                     heroes: [{ hero, ability1, ability2 }] }, nur Nicht-Common; was nicht drinsteht, ist Common.
+//                     Bearbeitet werden die Decks im Spiel im Deck-Builder des Spiels (game-bridge.js, public/app-academy.jsx),
+//                     im Playtest hier im Deck-Fenster (Decks anlegen, kopieren, umbenennen, löschen, wechseln).
+//           S.items[<Pack>] = ungeöffnete Booster eines Pack-Typs des Spiels (PACKS unten, Name = packItem, etwa
+//                     'Rise of Monia Booster' oder 'Hero Pack'); S.items['Booster Pack'] (ältere Stände) öffnet sich als
+//                     zufälliger Pack-Typ. Szenen dürfen weiter { item: "Booster Pack" } vergeben: io.mutate macht daraus
+//                     beim Vergeben einen konkreten Pack-Typ (packFor: passend zur gebenden Figur, sonst gewichtet zufällig);
+//                     ein bestimmter Typ: { item: "Rise of Monia Booster" } usw.
+//           S.flags.shop_open_<laden> = Laden freigeschaltet
 // Karten:   cards.json (aus data/cards.json des Spiels, mit Bildposition aus Pixel Academy: art = [Blatt, Spalte, Zeile])
 // Regeln:   wie isDeckLegal/getCardMax in public/app-shared.jsx, vereinfacht auf das, was Rowans Sammlung betreffen kann:
 //           3 Helden (verschieden), Main Deck genau 60, je Karte höchstens 4 (Fähigkeiten beliebig, Potions 2 über Main + Potion
@@ -15,13 +26,28 @@
   const LABEL = R ? R.LABEL : { common: 'Common' };
   const VALUE = { common: 1, uncommon: 4, rare: 12, prismatic: 30, super: 70, storm: 140, spectral: 280, stained: 520, umbra: 1000 };
   const PACK_PRICE = 45, MARKUP = 1.6, SELL_RATE = 0.5, BOOSTER = 'Booster Pack';
+  // Pack-Typen des Spiels (data/shop/Boosterpacks/boosters.json; Pools wie rarities.js cardsOfPack). w = Gewicht beim Zufall.
+  const PACKS = [
+    { id: 'clash', name: 'Clash of Heroes', w: 16 }, { id: 'monia', name: 'Rise of Monia', w: 14 }, { id: 'future', name: 'Dreadful Future', w: 12 },
+    { id: 'world1', name: 'Around the World 1', w: 11 }, { id: 'world2', name: 'Around the World 2', w: 11 }, { id: 'community', name: 'Community Pack', w: 10 },
+    { id: 'trials', name: 'Trials and Tribulations', w: 12 }, { id: 'hero', name: 'Hero Pack', w: 7 }, { id: 'ability', name: 'Ability Pack', w: 7 },
+  ];
+  const packItem = (p) => /Pack$/.test(p.name) ? p.name : p.name + ' Booster';
+  const PACK_BY_ITEM = {}, PACK_BY_ID = {};
+  for (const p of PACKS) { PACK_BY_ITEM[packItem(p)] = p; PACK_BY_ID[p.id] = p; }
+  const isPack = (k) => k === BOOSTER || !!PACK_BY_ITEM[k];
+  // Ungeöffnete Booster: [Gegenstand, Anzahl], konkrete Typen in der Reihenfolge von PACKS, dann ältere 'Booster Pack'
+  const packKeys = () => { const it = (S && S.items) || {}; return PACKS.map(packItem).concat([BOOSTER]).filter(k => it[k] > 0).map(k => [k, it[k]]); };
+  const packCount = () => packKeys().reduce((a, x) => a + x[1], 0);
+  const GAME = new URLSearchParams(location.search).has('game');
   const NICOLAS = 'Nicolas, the Hidden Alchemist';
   // Läden: die Ware ist dieselbe wie in Pixel Academy (Q.system.SHOPS); freigeschaltet über ein Flag (shop_open_<id>).
   const SHOPS = {
     campus_store: { name: 'The Campus Store', packs: true, singles: 0, buys: 0, note: 'Boosters and sleeves. No singles, and the store does not buy cards.' },
-    card_shop: { name: 'The Sleeve & Binder', packs: true, singles: 10, buys: SELL_RATE, note: 'Singles change every day. Dex and Mika buy cards at half their value.' },
+    card_shop: { name: 'The Sleeve & Binder', packs: 'all', singles: 10, buys: SELL_RATE, note: 'Singles change every day. Dex and Mika buy cards at half their value.' },
   };
-  let CDB = null, POOL = null, loading = null;
+  let CDB = null, POOL = null, loading = null, ART = null, MASKS = null;
+  const POOLS = {};
   const card = (n) => (CDB && CDB[n]) || null;
 
   // ── Laden der Kartendaten ──
@@ -33,6 +59,69 @@
       return CDB;
     }).catch(e => { console.warn('cards.json', e); CDB = {}; POOL = []; return CDB; });
     return loading;
+  }
+
+  // ── Pack-Pools: wie im Shop des Spiels (rarities.js cardsOfPack: Pack-Art nach Set/Typ, keine Tokens, nur Karten mit
+  //    Kartenbild). Im Spiel zählt das Kartenbild-Verzeichnis des Spiels (/data/card-art/index.json), im Playtest das Motiv im
+  //    Atlas der Academy (art). Ohne rarities.js: der alte Gesamtpool.
+  async function artIndex() {
+    if (!GAME) return null;
+    if (ART === null) ART = await fetch('/data/card-art/index.json').then(r => (r.ok ? r.json() : false)).catch(() => false);
+    return ART || null;
+  }
+  async function poolOf(id) {
+    await load();
+    if (POOLS[id]) return POOLS[id];
+    if (!R || !R.cardsOfPack) return POOL;
+    const ai = await artIndex();
+    const list = Object.values(CDB).filter(c => ai ? true : !!c.art).map(c => ({ name: c.n, cardType: c.t, setID: c.set, archetype: c.ar }));
+    return (POOLS[id] = R.cardsOfPack(id, list, ai || undefined).map(c => c.name));
+  }
+  // Umbra/Stained/Storm nur für Karten mit Motiv-Maske (wie der Server); im Playtest ohne Masken jede Karte.
+  async function maskFn() {
+    if (MASKS) return MASKS;
+    let fx = null; try { fx = window.parent && window.parent !== window ? window.parent.PpRarityFx : null; } catch (e) {}
+    if (fx && fx.loadMasks && fx.hasMask) { try { await fx.loadMasks(); MASKS = (n) => !!fx.hasMask(n); return MASKS; } catch (e) {} }
+    return () => true;
+  }
+  // ── Welcher Pack-Typ? ──
+  const weighted = (rnd) => { const r = (rnd == null ? Math.random() : rnd) * PACKS.reduce((a, p) => a + p.w, 0); let x = r; for (const p of PACKS) { x -= p.w; if (x < 0) return p; } return PACKS[0]; };
+  // Typ einer Figur: der Set-Pack, aus dem die meisten Karten ihres Duelldecks stammen (Helden und Fähigkeiten zählen
+  // nicht; dafür gibt es eigene Packs). Ohne Duelldeck oder ohne Kartendaten: keiner.
+  const SIG = {};
+  function signature(id) {
+    if (!id || !CDB || !R || !R.packOfCard) return null;
+    if (SIG[id] !== undefined) return SIG[id];
+    const CG = (typeof STORY !== 'undefined' && STORY.cardGift) || {};
+    const names = CG.names ? CG.names(id) : [], n = {};
+    for (const nm of names) { const c = card(nm); if (!c || c.t === 'Hero' || c.t === 'Ability' || c.t === 'Ascended Hero') continue; const k = R.packOfCard({ name: c.n, setID: c.set, archetype: c.ar }); n[k] = (n[k] || 0) + 1; }
+    let best = null; for (const k of Object.keys(n)) if (!best || n[k] > n[best]) best = k;
+    return (SIG[id] = best ? PACK_BY_ID[best] || null : null);
+  }
+  // packFor(id): Booster von einer Figur sind meist (60 %) aus „ihrem“ Set, sonst und ohne Figur gewichtet zufällig.
+  function packFor(id) { const sig = signature(id); if (sig && Math.random() < 0.6) return sig; return weighted(); }
+  // Wer gibt gerade? Tischpreis (dp_id), dann die sprechende Figur, sonst die einzige Figur auf der Bühne.
+  function giverNow() {
+    const v = (S && S.vars) || {}, ok = (id) => !!id && id !== 'rowan' && id !== '__rowan' && !!(W.cast || {})[id];
+    if (ok(v.dp_id)) return v.dp_id;
+    try { if (ok(speakerId)) return speakerId; } catch (e) {}
+    try { const on = (actors || []).filter(ok); if (on.length === 1) return on[0]; } catch (e) {}
+    return null;
+  }
+  // Szenen-Schritte { item: "Booster Pack" } laufen über io.mutate: neue allgemeine Booster werden sofort zu einem Pack-Typ
+  // (die Einblendung „Item found“ zeigt dann seinen Namen). Was schon vorher als 'Booster Pack' im Stand lag, bleibt so.
+  if (typeof io !== 'undefined' && io.mutate) {
+    const baseMutate = io.mutate;
+    io.mutate = (fn) => baseMutate((s) => {
+      const before = (s.items || {})[BOOSTER] || 0;
+      fn(s);
+      const after = (s.items || {})[BOOSTER] || 0;
+      if (after > before) {
+        const who = giverNow();
+        for (let i = 0; i < after - before; i++) { const k = packItem(packFor(who)); s.items[k] = (s.items[k] || 0) + 1; }
+        if (before) s.items[BOOSTER] = before; else delete s.items[BOOSTER];
+      }
+    });
   }
 
   // ── Zustand: beim ersten Gebrauch aus Rowans Startdeck aufbauen ──
@@ -52,6 +141,48 @@
       for (const c of D.main) S.deck.main[c.name] = c.n;
       for (const c of D.potions) S.deck.potions[c.name] = c.n;
     }
+    syncDecks(S);
+  }
+  // ── Mehrere Decks (S.decks): S.deck ist das gespielte Deck und die Wahrheit für seinen Eintrag in S.decks ──
+  const clone = (x) => JSON.parse(JSON.stringify(x));
+  const newDeckId = () => 'd' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
+  function syncDecks(s) {
+    if (!s || !s.deck) return;
+    if (!s.deck.id) s.deck.id = 'd1';
+    if (!Array.isArray(s.decks)) s.decks = [];
+    s.decks = s.decks.filter(d => d && typeof d === 'object' && d.id);
+    const i = s.decks.findIndex(d => d.id === s.deck.id), c = clone(s.deck);
+    if (i >= 0) s.decks[i] = c; else s.decks.unshift(c);
+  }
+  const cleanDeck = (d) => {
+    const cnt = (o) => { const out = {}; for (const [n, k] of Object.entries(o && typeof o === 'object' ? o : {})) { const v = Math.floor(Number(k) || 0); if (v > 0) out[n] = Math.min(60, v); } return out; };
+    const out = { id: String(d.id || newDeckId()).slice(0, 40), name: String(d.name || 'Deck').slice(0, 40), heroes: (Array.isArray(d.heroes) ? d.heroes : []).filter(h => typeof h === 'string').slice(0, 3), main: cnt(d.main), potions: cnt(d.potions) };
+    if (d.rar && typeof d.rar === 'object') out.rar = clone(d.rar);
+    if (typeof d.cover === 'string' && d.cover) out.cover = d.cover;
+    return out;
+  };
+  // Alle Decks (mit dem aktuellen Stand des gespielten Decks)
+  function decks() { if (!S) return []; ensure(); return clone(S.decks); }
+  // Aus dem Deck-Builder des Spiels: die ganze Liste und welches Deck gespielt wird
+  function setDecks(list, activeId) {
+    const L = (Array.isArray(list) ? list : []).filter(d => d && typeof d === 'object').map(cleanDeck);
+    if (!L.length) return;
+    mutate(s => { s.decks = L; s.deck = clone(L.find(d => d.id === activeId) || L[0]); });
+  }
+  // Seltenheiten je Kopie (rar) passend zu den Stückzahlen halten (Playtest-Fenster ändert nur Stückzahlen)
+  function clipRar(d, heroesBefore) {
+    if (!d.rar) return;
+    for (const z of ['main', 'potions']) {
+      const m = d.rar[z]; if (!m) continue;
+      for (const n of Object.keys(m)) {
+        let left = (d[z] || {})[n] || 0;
+        for (const r of ORDER.slice().reverse()) { if (!m[n][r]) continue; const k = Math.min(m[n][r], left); left -= k; if (k) m[n][r] = k; else delete m[n][r]; }
+        if (!Object.keys(m[n]).length) delete m[n];
+      }
+      if (!Object.keys(m).length) delete d.rar[z];
+    }
+    if (d.rar.heroes && JSON.stringify(heroesBefore) !== JSON.stringify(d.heroes)) delete d.rar.heroes;
+    if (!Object.keys(d.rar).length) delete d.rar;
   }
   const ownedTotal = (n) => Object.values((S.owned || {})[n] || {}).reduce((a, k) => a + k, 0);
   const bestRarity = (n) => { const o = (S.owned || {})[n] || {}; let b = 'common'; for (const r of ORDER) if (o[r] > 0) b = r; return b; };
@@ -95,7 +226,10 @@
 .ppc-detail{display:flex;gap:10px;align-items:flex-start;border-left:3px solid var(--cyan);padding:6px 8px;margin:8px 0;font-size:16px;color:var(--dim)}.ppc-detail b{color:var(--text);font-weight:400}
 .ppc-search{font:inherit;font-size:17px;background:#0a0810;color:var(--text);border:2px solid var(--edge);padding:2px 8px;width:100%;margin:0 0 6px}
 .ppc-pack .ppc-card{animation:ppcin .1s steps(1) both}@keyframes ppcin{from{visibility:hidden}to{visibility:visible}}
-.ppc-coin{color:var(--gold)}`;
+.ppc-coin{color:var(--gold)}
+.ppc-decks{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px}.ppc-decks button{padding:0 8px;font-size:15px;box-shadow:none}.ppc-decks button.on{border-color:var(--gold);color:var(--gold)}
+.ppc-decks input{font:inherit;font-size:16px;background:#0a0810;color:var(--text);border:2px solid var(--edge);padding:1px 6px;width:14ch}
+.ppc-packs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}`;
   const st = document.createElement('style'); st.textContent = CSS; document.head.append(st);
   const artDiv = (n) => { const c = card(n), d = document.createElement('div'); d.className = 'art' + (c && c.art ? '' : ' none'); if (c && c.art) d.style.cssText = 'background-image:url("assets/cards' + c.art[0] + '.png");background-position:' + (-c.art[1] * 76) + 'px ' + (-c.art[2] * 51) + 'px'; return d; };
   const rtag = (r) => '<span class="ppc-rt ' + r + '">' + esc(LABEL[r] || r) + '</span>';
@@ -128,12 +262,27 @@
   }
   function deckView(body, redraw) {
     const d = S.deck, probs = problems(), main = sum(d.main), pot = sum(d.potions);
-    body.innerHTML = '<div class="note">' + esc(d.name) + ' · ' + d.heroes.length + ' Heroes + ' + d.heroes.length * 2 + ' starting Abilities + ' + main + ' main deck + ' + pot + ' Potion Deck</div>'
+    // Deckwahl: das gewählte Deck ist das, mit dem Rowan spielt (★); hier bearbeitet wird immer dieses.
+    const all = decks();
+    const bar = '<div class="ppc-decks"><span class="note">Your decks:</span>' + all.map(x => '<button data-deck="' + esc(x.id) + '"' + (x.id === d.id ? ' class="on" title="You play this deck in duels"' : ' title="Play and edit this deck"') + '>' + (x.id === d.id ? '★ ' : '') + esc(x.name) + '</button>').join('')
+      + '<button id="ppcDNew" title="An empty new deck">+ New</button><button id="ppcDCopy" title="A copy of this deck">Copy</button>'
+      + '<button id="ppcDDel"' + (all.length > 1 ? '' : ' disabled') + '>Delete</button> <input id="ppcDName" maxlength="40" value="' + esc(d.name).replace(/"/g, '&quot;') + '" title="Rename this deck"></div>';
+    body.innerHTML = bar + '<div class="note">' + esc(d.name) + ' · ' + d.heroes.length + ' Heroes + ' + d.heroes.length * 2 + ' starting Abilities + ' + main + ' main deck + ' + pot + ' Potion Deck</div>'
       + (probs.length ? '<div class="ppc-bad">' + probs.map(esc).join('<br>') + '</div>' : '<div class="ppc-ok">Legal deck.</div>')
       + (Object.values(S.owned).every(o => Object.keys(o).every(r => r === 'common' || !o[r])) ? '<div class="note">Your first deck was the prize for the Wildcard Qualifier: a printed copy of your winning list. Every card in it is a Common.</div>' : '')
       + '<div class="ppc-detail" id="ppcDet" hidden></div><div class="ppc-two"><div id="ppcDeck"></div><div id="ppcPool"></div></div>';
     const det = $('ppcDet'), L = $('ppcDeck'), P = $('ppcPool');
-    const change = (fn) => { mutate(s => { fn(s.deck); for (const k of ['main', 'potions']) for (const n of Object.keys(s.deck[k])) if (!s.deck[k][n]) delete s.deck[k][n]; }); sfx('ui_click', .3); redraw(); };
+    const change = (fn) => { mutate(s => { const hb = (s.deck.heroes || []).slice(); fn(s.deck); for (const k of ['main', 'potions']) for (const n of Object.keys(s.deck[k])) if (!s.deck[k][n]) delete s.deck[k][n]; clipRar(s.deck, hb); syncDecks(s); }); sfx('ui_click', .3); redraw(); };
+    body.querySelectorAll('[data-deck]').forEach(b => { b.onclick = () => { const id = b.dataset.deck; if (id === d.id) return; mutate(s => { syncDecks(s); const t = s.decks.find(x => x.id === id); if (t) s.deck = clone(t); }); sfx('ui_click', .3); redraw(); }; });
+    $('ppcDNew').onclick = () => { mutate(s => { syncDecks(s); const nd = { id: newDeckId(), name: 'Deck ' + (s.decks.length + 1), heroes: [], main: {}, potions: {} }; s.decks.push(nd); s.deck = clone(nd); }); sfx('ui_click', .3); redraw(); };
+    $('ppcDCopy').onclick = () => { mutate(s => { syncDecks(s); const nd = Object.assign(clone(s.deck), { id: newDeckId(), name: (s.deck.name + ' (copy)').slice(0, 40) }); s.decks.push(nd); s.deck = clone(nd); }); sfx('ui_click', .3); redraw(); };
+    const del = $('ppcDDel');
+    del.onclick = () => {
+      if (all.length < 2) return;
+      if (!del.dataset.sure) { del.dataset.sure = 1; del.textContent = 'Delete ' + d.name + '?'; return; }
+      mutate(s => { syncDecks(s); s.decks = s.decks.filter(x => x.id !== s.deck.id); s.deck = clone(s.decks[0]); }); sfx('ui_click', .3); redraw();
+    };
+    $('ppcDName').onchange = (e) => { const v = String(e.target.value || '').trim().slice(0, 40); if (!v || v === d.name) return; mutate(s => { s.deck.name = v; syncDecks(s); }); redraw(); };
     const row = (n, k, minus, plus) => { const r = document.createElement('div'); r.className = 'ppc-row'; r.innerHTML = '<span class="n">' + k + '</span><span class="nm">' + esc(n) + '</span>'; r.querySelector('.nm').onclick = () => showDetail(det, n); if (minus) { const b = document.createElement('button'); b.textContent = '−'; b.title = 'Take one out'; b.onclick = minus; r.append(b); } if (plus) { const b = document.createElement('button'); b.textContent = '+'; b.title = 'Put one more in'; b.onclick = plus; r.append(b); } return r; };
     const head = (t) => { const h = document.createElement('div'); h.className = 'hh'; h.textContent = t; return h; };
     L.append(head('HEROES (' + d.heroes.length + '/3)'));
@@ -158,11 +307,11 @@
     }
   }
   function collView(body, redraw) {
-    const boosters = (S.items || {})[BOOSTER] || 0;
+    const packs = packKeys();
     body.innerHTML = '<div class="note">Everything you own, by rarity. <span class="ppc-coin">' + S.coins + ' SC</span></div>'
-      + (boosters ? '<p><button id="ppcOpen">Open a Booster Pack (' + boosters + ' unopened)</button></p>' : '')
+      + (packs.length ? '<div class="hh">UNOPENED BOOSTERS</div><div class="ppc-packs">' + packs.map(([k, n]) => '<button data-open="' + esc(k) + '" title="' + (k === BOOSTER ? 'An older pack: which set it is, you see when you open it.' : 'Open one') + '">Open: ' + esc(k) + (n > 1 ? ' ×' + n : '') + '</button>').join('') + '</div>' : '')
       + '<input class="ppc-search" id="ppcQ" placeholder="Search your cards" autocomplete="off"><div class="ppc-detail" id="ppcDet" hidden></div><div class="ppc-grid" id="ppcG"></div>';
-    if (boosters) $('ppcOpen').onclick = () => openBooster(redraw);
+    body.querySelectorAll('[data-open]').forEach(b => { b.onclick = () => openBooster(redraw, b.dataset.open); });
     const det = $('ppcDet'), G = $('ppcG');
     const fill = () => {
       const q = $('ppcQ').value.trim().toLowerCase(); G.innerHTML = '';
@@ -173,16 +322,27 @@
     };
     $('ppcQ').oninput = fill; fill();
   }
-  function openBooster(after) {
-    if (!((S.items || {})[BOOSTER] > 0) || !POOL || !POOL.length) return;
+  // openBooster(after, key): einen ungeöffneten Booster öffnen (key = Gegenstand, sonst der erste vorhandene). Inhalt aus dem
+  // Pool genau dieses Pack-Typs; ein älteres 'Booster Pack' wird erst hier zu einem (gewichtet zufälligen) Typ.
+  let opening = false;
+  async function openBooster(after, key) {
+    if (opening || !S) return;
+    const have = packKeys().map(x => x[0]);
+    if (!have.length) return;
+    if (!key || have.indexOf(key) < 0) key = have[0];
+    const pk = PACK_BY_ITEM[key] || weighted();
+    opening = true;
+    let pool = [], hasMask = () => true;
+    try { pool = await poolOf(pk.id); hasMask = await maskFn(); } catch (e) {} finally { opening = false; }
+    if (!pool || !pool.length || !((S.items || {})[key] > 0)) return;
     // Kampagnen-Booster: Verteilung wie im Shop (rarities.js rollPack), aber exklusiv dürfen auch Commons darin sein —
     // was sonst eine Uncommon wäre, ist mit 50 % Wahrscheinlichkeit eine Common.
-    const pack = (R ? R.rollPack(POOL) : POOL.slice(0, 9).map(n => ({ name: n, rarity: 'common' }))).map(c => (c.rarity === 'uncommon' && Math.random() < 0.5 ? { name: c.name, rarity: 'common' } : c));
-    mutate(s => { s.items[BOOSTER]--; if (!s.items[BOOSTER]) delete s.items[BOOSTER]; for (const c of pack) { const o = (s.owned[c.name] = s.owned[c.name] || {}); o[c.rarity] = (o[c.rarity] || 0) + 1; s.collection[c.name] = (s.collection[c.name] || 0) + 1; } });
-    if (window.ppAcademyBooster) { window.ppAcademyBooster(pack, after); return; }   // im Spiel: Öffnung wie im Shop (game-bridge.js)
+    const pack = (R ? R.rollPack(pool, { hasMask }) : pool.slice(0, 9).map(n => ({ name: n, rarity: 'common' }))).map(c => (c.rarity === 'uncommon' && Math.random() < 0.5 ? { name: c.name, rarity: 'common' } : c));
+    mutate(s => { s.items[key]--; if (!s.items[key]) delete s.items[key]; for (const c of pack) { const o = (s.owned[c.name] = s.owned[c.name] || {}); o[c.rarity] = (o[c.rarity] || 0) + 1; s.collection[c.name] = (s.collection[c.name] || 0) + 1; } });
+    if (window.ppAcademyBooster) { window.ppAcademyBooster(pack, after, pk.id); return; }   // im Spiel: Öffnung wie im Shop (game-bridge.js)
     sfx('reveal', .5);
     const o = $('overlay'); o.hidden = false;
-    o.innerHTML = '<div><h2>Booster Pack</h2><div class="note">Click a card to turn it over.</div><div class="ppc-grid ppc-pack" id="ppcP"></div><div class="ppc-detail" id="ppcDet" hidden></div><p><button id="ppcAll">Turn them all</button> <button id="ovok">Back to the collection</button></p></div>';
+    o.innerHTML = '<div><h2>' + esc(packItem(pk)) + '</h2><div class="note">Click a card to turn it over.</div><div class="ppc-grid ppc-pack" id="ppcP"></div><div class="ppc-detail" id="ppcDet" hidden></div><p><button id="ppcAll">Turn them all</button> <button id="ovok">Back to the collection</button></p></div>';
     const P = $('ppcP'), det = $('ppcDet');
     pack.forEach((c) => {
       const b = document.createElement('button'); b.className = 'ppc-card'; b.innerHTML = '<div class="art none"></div><div>?</div>';
@@ -197,6 +357,13 @@
   const shopHere = () => { if (!S) return null; for (const id of Object.keys(SHOPS)) { if (S.location === id) return id; try { if (CMAP && CMAP.A && CMAP.inner(id) === CMAP.A.id) return id; } catch (e) {} } return null; };
   const shopOpen = (id) => !!S.flags['shop_open_' + id];
   function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  // Booster im Laden: die Sleeve & Binder führt alle Pack-Typen, der Campus Store jeden Tag drei (fest je Tag)
+  function shopPacks(id) {
+    if (SHOPS[id].packs === 'all') return PACKS.slice();
+    const r = rng(S.day * 104729 + 17), left = PACKS.slice(), out = [];
+    while (out.length < 3 && left.length) { const tot = left.reduce((a, p) => a + p.w, 0); let x = r() * tot, i = 0; for (; i < left.length - 1; i++) { x -= left[i].w; if (x < 0) break; } out.push(left.splice(i, 1)[0]); }
+    return PACKS.filter(p => out.indexOf(p) >= 0);
+  }
   function singles(id) {
     const s = SHOPS[id]; if (!s.singles || !POOL) return [];
     const r = rng(S.day * 7919 + id.length * 31), tiers = ['uncommon', 'uncommon', 'rare', 'rare', 'rare', 'prismatic', 'prismatic', 'super', 'storm', 'uncommon'];
@@ -208,13 +375,13 @@
     const s = SHOPS[id], o = $('overlay'); o.hidden = false;
     const draw = () => {
       o.innerHTML = '<div><h2>' + esc(s.name) + '</h2><div class="note">' + esc(s.note) + ' · You have <span class="ppc-coin">' + S.coins + ' SC</span></div>'
-        + (s.packs ? '<div class="hh">BOOSTERS</div><p><button id="ppcBuy">Buy a Booster Pack — ' + PACK_PRICE + ' SC</button></p>' : '')
+        + (s.packs ? '<div class="hh">BOOSTERS</div><div class="ppc-packs">' + shopPacks(id).map(p => '<button data-buy="' + p.id + '"' + (S.coins < PACK_PRICE ? ' disabled' : '') + '>' + esc(packItem(p)) + ' — ' + PACK_PRICE + ' SC</button>').join('') + '</div>' : '')
         + (s.singles ? '<div class="hh">SINGLES TODAY</div><div class="ppc-grid" id="ppcS"></div>' : '')
         + (s.buys ? '<div class="hh">SELL</div><div class="note">Only copies your deck does not use. They pay ' + Math.round(s.buys * 100) + ' % of a card\'s value.</div><div id="ppcSell"></div>' : '')
         + '<div class="ppc-detail" id="ppcDet" hidden></div><p><button id="ovok">Leave the shop</button></p></div>';
       $('ovok').onclick = () => { o.hidden = true; o.innerHTML = ''; };
       const det = $('ppcDet');
-      if (s.packs) { const b = $('ppcBuy'); b.disabled = S.coins < PACK_PRICE; b.onclick = () => { mutate(x => { x.coins -= PACK_PRICE; x.items[BOOSTER] = (x.items[BOOSTER] || 0) + 1; }); draw(); }; }
+      if (s.packs) o.querySelectorAll('[data-buy]').forEach(b => { b.onclick = () => { const p = PACK_BY_ID[b.dataset.buy]; if (!p || S.coins < PACK_PRICE) return; const k = packItem(p); mutate(x => { x.coins -= PACK_PRICE; x.items[k] = (x.items[k] || 0) + 1; }); sfx('shop_purchase', .5); draw(); }; });
       if (s.singles) for (const c of singles(id)) {
         const t = cardTile(c.name, c.sold ? 'sold' : LABEL[c.rarity] + ' · ' + c.price + ' SC', c.rarity, (n) => showDetail(det, n));
         if (!c.sold) { const b = document.createElement('button'); b.textContent = 'Buy'; b.disabled = S.coins < c.price; b.onclick = (e) => { e.stopPropagation(); mutate(x => { x.coins -= c.price; const ow = (x.owned[c.name] = x.owned[c.name] || {}); ow[c.rarity] = (ow[c.rarity] || 0) + 1; x.collection[c.name] = (x.collection[c.name] || 0) + 1; x.shopSold = x.shopSold || {}; (x.shopSold[id + '|' + x.day] = x.shopSold[id + '|' + x.day] || []).push(c.i); }); sfx('shop_purchase', .5); draw(); }; t.append(b); }
@@ -271,15 +438,17 @@
   const baseDebug = $('bDebug').onclick;
   $('bDebug').onclick = () => {
     baseDebug(); const p = $('pbody'); if (!p) return;
-    const b = document.createElement('p'); b.innerHTML = '<button id="ppcT1">Test: unlock both shops</button> <button id="ppcT2">Test: +1 Booster Pack</button> <button id="ppcT3">Test: +100 SC</button>';
+    const b = document.createElement('p'); b.innerHTML = '<button id="ppcT1">Test: unlock both shops</button> <button id="ppcT2">Test: +1 old Booster Pack</button> <button id="ppcT4">Test: +1 of each pack type</button> <button id="ppcT3">Test: +100 SC</button>';
     p.append(b);
     $('ppcT1').onclick = () => { mutate(s => { for (const id of Object.keys(SHOPS)) s.flags['shop_open_' + id] = true; }); refresh(); };
     $('ppcT2').onclick = () => { mutate(s => { s.items[BOOSTER] = (s.items[BOOSTER] || 0) + 1; }); };
     $('ppcT3').onclick = () => { mutate(s => { s.coins += 100; }); };
+    $('ppcT4').onclick = () => { mutate(s => { for (const p of PACKS) { const k = packItem(p); s.items[k] = (s.items[k] || 0) + 1; } }); };
   };
   // Läden als Orte bekannt machen, Zustand früh anlegen
   for (const id of Object.keys(SHOPS)) if (W.locations[id]) Object.assign(W.locations[id], { shop: id });
   const t0 = setInterval(() => { if (S) { ensure(); save(); clearInterval(t0); } }, 200);
   load();
-  window.PPCards = { ensure, problems, open, shop, openBooster, load, SHOPS };
+  window.PPCards = { ensure, problems, open, shop, openBooster, load, SHOPS, decks, setDecks, syncDecks: () => syncDecks(S),
+    PACKS, packItem, packFor, isPack, packKeys, packCount, poolOf };
 })();

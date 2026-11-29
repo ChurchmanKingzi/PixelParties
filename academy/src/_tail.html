@@ -16,7 +16,7 @@ const mutate = (fn) => { const b = { c: S.coins, it: Object.assign({}, S.items),
 function foundToasts(b){
   try {
     let snd = null;
-    if (S.coins !== b.c) { const d = S.coins - b.c; if (d > 0) { toast('', '+' + d + ' SC', ''); snd = snd || 'gold_gain'; } else if (d < 0 && b.c !== undefined) toast('down', d + ' SC', ''); }
+    if (S.coins !== b.c) { const d = S.coins - b.c; const coin = window.ppSvg ? '<span class="ppcoin">' + window.ppSvg('coin') + '</span>' : ' SC'; if (d > 0) { toast('coin', '+' + d + coin, ''); snd = snd || 'gold_gain'; } else if (d < 0 && b.c !== undefined) toast('down coin', '−' + (-d) + coin, ''); }
     for (const k of Object.keys(S.items)) if ((S.items[k] || 0) > (b.it[k] || 0)) { toast('deck', 'Item found', esc(k)); snd = 'shop_purchase'; }
     for (const k of Object.keys(b.it)) if ((S.items[k] || 0) < b.it[k]) toast('', 'Item handed over', esc(k));
     let cards = 0;
@@ -483,6 +483,22 @@ async function goPlace(id){
 // solange dort keine Szene wartet.
 // Beim ersten Betreten eines Außengebiets: die Beschreibung des Gebiets (Kartenpanel, PaMapPlaces[...].sight) erscheint, und die
 // Kamera fährt über die Orte des Gebiets und zurück zum Spieler. Merkt sich besuchte Gebiete in S.areasSeen.
+// Tageszeit auf der Karte: Pixel-Dither aus Palettenfarben (4×4-Bayer, keine Transparenz), am Weltraster verankert (wandert mit
+// der Kamera, flimmert nicht). Abendrot ab 17:30, Dämmerung ab 19:00, Abend ab 20:00, Nacht ab 21:00, Morgengrauen bis 7:00.
+// Drinnen nur nachts ein Hauch (Lampenlicht).
+const TINT_B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], tintPats = {};
+function tintStage(m, inside){
+  let st = m >= 1260 || m < 300 ? [6, '#1a1a2e'] : m >= 1200 ? [5, '#1a1a2e'] : m >= 1140 ? [3, '#401a66'] : m >= 1050 ? [2, '#9d342f'] : m < 360 ? [4, '#1a1a2e'] : m < 420 ? [2, '#401a66'] : null;
+  if (st && inside) st = st[0] >= 5 ? [2, '#1a1a2e'] : null;
+  return st;
+}
+function timeTint(g, cam, VW, VH, A){
+  if (!S) return; const st = tintStage(S.minutes, A && A.inside); if (!st) return;
+  const key = st[0] + st[1]; let pat = tintPats[key];
+  if (!pat) { const c = document.createElement('canvas'); c.width = c.height = 4; const x = c.getContext('2d'); x.fillStyle = st[1]; for (let i = 0; i < 16; i++) if (TINT_B4[i] < st[0]) x.fillRect(i % 4, i >> 2, 1, 1); pat = tintPats[key] = g.createPattern(c, 'repeat'); }
+  const ox = ((Math.round(cam.x) % 4) + 4) % 4, oy = ((Math.round(cam.y) % 4) + 4) % 4;
+  g.save(); g.translate(-ox, -oy); g.fillStyle = pat; g.fillRect(0, 0, VW + 4, VH + 4); g.restore();
+}
 // Tagesabschnitte, in denen Rowan ein Gebiet nicht verlassen soll (Tag 1). Karten-Id ohne „__N“ (Räume) zählt.
 //   vor den Placements (bis 13:30): nur die Commons · während der Placements: nur das Dome-Gelände · danach bis zum Abendessen: nur der Campus
 const baseMap = (id) => String(id || '').replace(/__\d+$/, '');
@@ -617,6 +633,7 @@ async function initMap(){
       onArea: (A) => { const from = curArea; curArea = A; if (S) renderTop(); walkedInto(A, from); if (!busy && introPlaces(A)) introHold = true; setTimeout(() => areaIntro(A), busy ? 900 : 450); },
       onSpot: (sp) => { if (view === 'map' && !busy) spotAct(sp); },
       // Türen gesperrter Räume (91-ambient.js: STORY.ambient.blocked zeigt Rowans Satz und hält die Tür zu)
+      tint: (g, cam, VW, VH, A) => timeTint(g, cam, VW, VH, A),
       canEnter: (to, from) => !zoneBlocked(to, from) && !(STORY.ambient && STORY.ambient.blocked && STORY.ambient.blocked(to, from)),
       onTalk: (npc) => { if (DATA.followers[npc.id]) { if (view === 'map') { sfx('ui_prompt_open', .4); talkFollower(npc.id); } return; } const all = Object.entries(W.locations).flatMap(([lid, l]) => (l.objects || []).map(o => Object.assign({}, o, { at: lid }))); const o = all.find(x => x.id === npc.id); if (o && view === 'map') { sfx('ui_prompt_open', .4); talkTo(o); } },
     });

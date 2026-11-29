@@ -17,6 +17,7 @@
 //   onRead     ({ kind, title, text }) => bool  return true to show the text yourself instead of the built-in box
 //   canAct     () => bool                       false while the host wants the map frozen (dialogue, menus)
 //   canEnter   (toMapId, fromMapId) => bool     false keeps a door (or the way out of a room) shut
+//   tint       (g, cam, VW, VH, area) => void   draws a time-of-day layer over the world, below spots and labels
 // api
 //   setPeople(list)   list of { id, name, sprite (canvas 18x22), place (place id) | near: [map, tx, ty] (a free cell at or close to that cell) | map + x + y (pixels) | map alone (a free spot in that room) }
 //   goPlace(id), goTo(map, tx, ty), where() -> { map, x, y, place, inside }, say(title, text), pause(bool),
@@ -519,6 +520,7 @@
       };
       for (let i = 0; i < list.length; i++) { while (fi < figs.length && figs[fi].at <= i) place(figs[fi++]); drawObj(list[i]); }
       while (fi < figs.length) place(figs[fi++]);
+      if (opt.tint) opt.tint(g, cam, VW, VH, A);   // Tageszeit: gedithertes Abend-/Nachtlicht über der Welt (unter Stellen und Beschriftungen)
       // Anklickbare Stellen: ein kleines Pixel-Karo darüber, das im Sekundentakt hart blinkt (kein weiches Pulsieren)
       if (!noFigs && Math.floor(time / 500) % 2 === 0) for (const sp of spots) {
         if (sp.map !== A.id) continue;

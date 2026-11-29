@@ -581,6 +581,10 @@ TALK("baraka", "day2", [
       LEARN("baraka_like_1"),
       TELL("baraka", "rowan_x_sore_wrist"),
       AFF("baraka", 1, "You told him where it actually hurts.") ] },
+    { text: "\"It's nothing. I'll walk it off.\"", steps: [
+      SAY("baraka", "\"'Walk it off.'\" He says it like the name of an old enemy. \"Half the ankles I taped this year walked it off first. Sit. Show me.\""),
+      LEARN("baraka_dislike_2"),
+      AFF("baraka", -1, "You said you'd walk it off.") ] },
     { text: "\"Nowhere. Just looking around.\"", steps: [
       SAY("baraka", "\"That's what they all say. Then they tell me what really happened.\" A slow, unbothered smile. \"I'll be here.\"") ] } ] },
   TIPSTEP("baraka", "c", (x) => Q(x.t) + " A slow blink. " + Q(x.p || "Eat before you go."), ["board", "orient"]),
@@ -595,6 +599,10 @@ TALK("baraka", "classes", [
       NOTE("baraka", "Swam the four hundred meters freestyle for his country's juniors, until his shoulder."), LEARN("baraka_4") ] },
     { text: "\"Busy in here?\"", steps: [
       SAY("baraka", "\"Two fainters and a paper cut that bled on a rulebook. The owner of the rulebook was more upset than the owner of the finger.\"") ] },
+    { text: "\"Who fainted? Anyone I know?\"", steps: [
+      SAY("baraka", "\"Nobody you'll hear about from me.\" Slow, unbothered, and quite final. \"A ward isn't a results sheet. Nobody in it gets read out.\""),
+      LEARN("baraka_dislike_4"),
+      AFF("baraka", -1, "You asked who was on the ward.") ] },
     { text: "Leave him to his book.", steps: [
       SAY("baraka", "\"Good man.\" He finds his page again. \"The sheriff's about to make a mistake. I like to be there for it.\"") ] } ] },
   TIPSTEP("baraka", "c", (x) => Q(x.t) + " A slow blink. " + Q(x.p || "Drink something on the way.")),
@@ -668,6 +676,10 @@ TALK("sebastian", "day2", [
     { text: "\"And if I wanted something stamped?\"", steps: [
       SAY("sebastian", "\"Then you'd come to the desk at noon with the right form and the right collar on it, and I'd be delighted.\" He smiles evenly. \"Mostly the form.\""), LEARN("sebastian_3"),
       SAY("sebastian", "\"Decklist changes go to the clerk's desk in the afternoon, by the way. They count from the next morning.\"") ] },
+    { text: "\"Bit of a snob about the board, aren't you?\"", steps: [
+      SAY("sebastian", "\"Traditional,\" he says warmly, as if agreeing with you. \"'Snob' is what people call 'traditional' when they're standing underneath it.\" The smile does not move at all."),
+      LEARN("sebastian_dislike_5"),
+      AFF("sebastian", -1, "You called him a snob.") ] },
     { text: "\"Underneath is where I live.\"", steps: [
       SAY("sebastian", "\"For now.\" He says it warmly. You are three paths away before you notice that it wasn't a compliment."),
       NOTE("sebastian", "Agrees with you first and refuses you second; you notice which it was halfway down the corridor."), LEARN("sebastian_x_warm_refusal") ] } ] },
@@ -682,6 +694,10 @@ TALK("sebastian", "classes", [
     { text: "Ask for a pass into town before Saturday.", steps: [
       SAY("sebastian", "\"Not this term.\" He lets it sit, then smiles. \"Off-campus passes start with the first town Saturday, like everyone's. I'd hate for you to have a head start the Tower didn't. The carts leave the main gate on the hour from nine.\""),
       NOTE("sebastian", "Never says no. Says 'not this term'."), LEARN("sebastian_2") ] },
+    { text: "\"Couldn't you just slip me a pass? Nobody would know.\"", steps: [
+      SAY("sebastian", "\"I would know.\" Warmly; he agrees with you first. \"And you're quite right that nobody else would. That is precisely what the line is for.\""),
+      LEARN("sebastian_dislike_4"),
+      AFF("sebastian", -1, "You asked for a shortcut from below the line.") ] },
     { text: "Ask what the council actually does.", steps: [
       SAY("sebastian", "\"The president keeps the island running.\" A pause, exactly long enough. \"I keep it calm. We sit on Mondays and Thursdays at two, in the chamber. Any student may come and watch.\""),
       AFF("sebastian", 1, "You asked for his view before deciding anything."), LEARN("sebastian_like_2") ] } ] },
@@ -852,6 +868,10 @@ TALK("gani", "town", [
     { text: "\"That's your score, isn't it?\"", steps: [
       SAY("gani", "\"Can't prove it.\" One side of his mouth smiles. \"Don't try.\""),
       NOTE("gani", "Holds an anonymous high score on the dance machine at Coin-Op Cove. Probably.") ] },
+    { text: "\"Go on, put your name up properly and take a bow!\"", steps: [
+      SAY("gani", "\"No.\" A small yelp of a laugh, and he takes one step back into the dark by the machine. \"Bows are for the people on the stage. I'm the stage.\""),
+      LEARN("gani_dislike_3"),
+      AFF("gani", -1, "You tried to pull him out for a bow.") ] },
     { text: "Leave it unproven.", steps: [
       SAY("gani", "\"Good. You'd make a decent crew hand. Crew never asks whose name is on anything.\""),
       AFF("gani", 1, "You left his high score unproven.") ] } ] }
@@ -969,6 +989,10 @@ TALK("tariq", "classes", [
     { text: "\"Only four hundred and twelve? I'd have thought the archivist would have the exact number.\"", steps: [
       SAY("tariq", "\"That is the exact number.\" A pause. \"Four hundred and thirteen. Somebody donated a binder on Tuesday.\" He grins. \"Fine. You get a point.\""),
       AFF("tariq", 1, "You teased him back."), NOTE("tariq", "Teases everybody, and likes being teased back with equal wit."), LEARN("tariq_4", "tariq_like_4") ] },
+    { text: "\"Just fetch me the bird one, would you? That's your job.\"", steps: [
+      SAY("tariq", "\"My job.\" Amused, but only with the mouth. \"My job is knowing where it is. Fetching it is a favor, and you've just spent yours.\" He goes back to the register. \"Shelf B-3. Gloves.\""),
+      LEARN("tariq_dislike_3"),
+      AFF("tariq", -2, "You treated him as the help.") ] },
     { text: "Just ask for the bird card.", steps: [
       SAY("tariq", "\"Shelf B-3, binder eleven, page four. The one with the heron. It's always the heron.\""), LEARN("tariq_habit") ] } ] }
 ], ["\"Still the heron? It's always the heron.\""]);
@@ -995,6 +1019,10 @@ TALK("tariq", "week2", [
       SAY("tariq", "\"Gloves.\" He waits until you've put them on, both of them, properly. Then he sets a sleeved tournament proof in front of you and doesn't let go of the sleeve."),
       LEARN("tariq_dislike_1"),
       AFF("tariq", 1, "You put the gloves on properly.") ] },
+    { text: "Reach for one of the old sheets before he has found the gloves.", steps: [
+      SAY("tariq", "\"Gloves.\" Not loud; the eyebrow does the rest. He slides the sheet out from under your fingers. \"That has outlived three archivists. It doesn't need to meet your thumb.\""),
+      LEARN("tariq_dislike_1"),
+      AFF("tariq", -1, "You touched old stock bare-handed.") ] },
     { text: "Leave him to his register.", steps: [
       SAY("tariq", "\"Off you go. Put the chair back where it was. I'll know.\""), LEARN("tariq_3") ] } ] }
 ], ["\"Chair. Where it was. Thank you.\""]);
@@ -1034,6 +1062,10 @@ TALK("keoni", "evening1", [
     { text: "\"Pale. Nothing rhymes with whale that's nice, but pale's close.\"", when: (s) => s.minutes < 1365, steps: [
       SAY("keoni", "He writes it down. \"'It sighs like a whale and it runs cold and pale.' Ha! That's going in. Slip thirty-one has a co-author now.\""),
       AFF("keoni", 1, "You helped rhyme a repair slip.") ] },
+    { text: "\"Thirty-one slips? Mama should have had it fixed by now.\"", when: (s) => s.minutes < 1365, steps: [
+      SAY("keoni", "\"Mama's done everything but sing to it.\" The drawl goes flat for once. \"It's the Academy's boiler and the Academy's workshop. Don't put it on her, gang.\""),
+      LEARN("keoni_dislike_6"),
+      AFF("keoni", -1, "You blamed Mama for the boiler.") ] },
     { text: "\"What happens if I get locked out?\"", steps: [
       SAY("keoni", "\"You knock. Bungalow nine, past the rocks. After two in the morning, knock like you mean it. I sleep like a canoe.\"", (s) => !KNOWS(s, "keoni_x_bungalow_nine")),
       SAY("keoni", "\"Same as I said: bungalow nine, past the rocks.\" A grin. \"And after two, knock like you mean it. I sleep like a canoe.\"", (s) => KNOWS(s, "keoni_x_bungalow_nine")),
@@ -1092,6 +1124,10 @@ TALK("keoni", "town", [
       SAY("keoni", "\"Bring me the tin. Any tin. Not a sardine one.\" He grins. \"Things used till they wear out. That's the good stuff.\""),
       LEARN("keoni_like_6"),
       { flag: "keoni_box_offer" }, NOTE("keoni", "Offered to make you a deck box out of an old tin, if you bring him one."), AFF("keoni", 1, "You took him up on the box.") ] },
+    { text: "\"A box out of an old tin? I'd rather not carry junk around.\"", steps: [
+      SAY("keoni", "\"Junk.\" He turns the word over like a stone with something living under it. \"Nothing's junk. It's just waiting for the right job.\" Back to the sanding, a little harder."),
+      LEARN("keoni_dislike_2"),
+      AFF("keoni", -1, "You called it junk.") ] },
     { text: "Leave him to it.", steps: [
       SAY("keoni", "\"Later, then.\" Back to the sanding.") ] } ] },
   SAY("keoni", "\"Beach Day's tomorrow afternoon at the cove. I'm making towel tables out of an old door. Come and break one in.\"", (s) => s.day === 6),
@@ -1186,6 +1222,10 @@ TALK("tavita", "bonfire", [
     { text: "\"Then I'll walk somebody else home too.\"", steps: [
       SAY("tavita", "\"Good man.\" A slow nod, as if a slip had been torn up somewhere. \"That's the rule I like best.\""),
       AFF("tavita", 1, "You offered to walk a first-year home.") ] },
+    { text: "\"It's a party, Tavita. Let people up on the rocks, just this once.\"", steps: [
+      SAY("tavita", "\"No.\" Gentle, and entirely final. \"'Just this once' is the only time anybody ever falls.\" He goes back to his plate, and does not look at you again for a while."),
+      LEARN("tavita_dislike_5"),
+      AFF("tavita", -1, "You asked him to make an exception, just this once.") ] },
     { text: "\"I can walk myself.\"", steps: [
       SAY("tavita", "\"Everybody can. That isn't the rule.\" He goes back to his plate.") ] } ] },
   TIPSTEP("tavita", "c", (x) => Q(x.t) + " He nods once, slowly. " + Q(x.p || "Sleep first."), ["bonfire"]),
@@ -1323,6 +1363,11 @@ TALK("chuck", "week2", [
     { text: "\"Could we play now?\"", steps: [
       SAY("chuck", "\"Now? No, no. Now I'm busy being mysterious.\" He pats the bolted door. \"Monday. I'll still be mysterious, but with tea.\""),
       { flag: "chuck_story_hour_told" }, NOTE("chuck", "Opens his workshop on Mondays at three, from the fifteenth: tea, a story, and games against the Founder for a silly ante.") ] },
+    { text: "\"Straight answer, Chuck: who actually owns the card licenses now?\"", steps: [
+      SAY("chuck", "\"Ah.\" The beam stays where it is, but the story goes out of it like air out of a sail. \"Licenses. Lawyers. Boards. Ask me about dragons instead. I know more true things about dragons.\""),
+      LEARN("chuck_dislike_2"),
+      { flag: "chuck_story_hour_told" }, NOTE("chuck", "Opens his workshop on Mondays at three, from the fifteenth: tea, a story, and games against the Founder for a silly ante."),
+      AFF("chuck", -1, "You pinned him down about the licenses.") ] },
     { text: "\"What counts as a silly ante?\"", steps: [
       SAY("chuck", "\"A button. A promise to sing. A biscuit, broken exactly in half.\" Deeply serious. \"Never money. Money makes people play like accountants.\""),
       LEARN("chuck_dislike_2"),
