@@ -101,7 +101,7 @@ G("saoirse", {
       "\"For me? Grand. It'll live in the boathouse with the rest of the found things.\"" ],
     mid: [ "\"Would you look at the shine on that. Like the sea at six in the morning. Thanks, pet.\"",
       "\"That's lovely, Rowan. I'll take it with no strings, and if there are strings I'll cut them.\"" ],
-    high: [ "\"Well now.\" For a moment the lazy voice goes flat and exact, the way it does at a table. \"That's a serious card to give away. Thank you. I mean it, which I don't always.\"" ],
+    high: [ "\"Well now.\" For a moment the lazy voice goes flat and exact, like a player's at a table. \"That's a serious card to give away. Thank you. I mean it, which I don't always.\"" ],
     top: [ "\"I don't know what to say to that, and I always know what to say.\" She holds it up to the light like sea glass. \"Come out on the water some morning. I'll show you where I'd keep it.\"" ]
   },
   key: {
@@ -123,7 +123,7 @@ G("priya", {
       "\"You didn't have to.\" A breath. \"I know you know that. Thank you.\"" ],
     mid: [ "\"That's generous. I don't like being handed things I didn't win.\" A breath. \"But a gift isn't a seat. Thank you.\"",
       "\"That's a good copy. I'll keep it sleeved and use it properly. Fair.\"" ],
-    high: [ "\"This is too much.\" She holds it out; you don't take it back. She breathes, the way she does before a shot. \"All right. Then I owe you a rematch and an arrow.\"" ],
+    high: [ "\"This is too much.\" She holds it out; you don't take it back. She breathes, the way an archer does before a shot. \"All right. Then I owe you a rematch and an arrow.\"" ],
     top: [ "\"I can't earn this back.\" She says it plainly, the way she says everything. \"So I'll stop trying to, and just say thank you. That's harder than it sounds.\"" ]
   },
   key: {
@@ -258,7 +258,7 @@ G("pilar", {
     mid: [ "\"Oh, it sparkles! Trust me, it will be beautiful in my deck. It's beautiful already.\"",
       "\"You're generous. I'm going to cast you in something nice at the next festival. That's how thank-yous work on my clipboard.\"" ],
     high: [ "\"Oh.\" The sparkle switches off like a lamp, and someone tired and honest looks at you. \"That's really kind. Thank you. Don't tell anyone I stopped smiling.\"" ],
-    top: [ "\"I don't have a bulletin line for this.\" She puts the clipboard down, which she never does. \"Thank you. Truly. The real version, not the cheerful one.\"" ]
+    top: [ "\"I don't have a bulletin line for this.\" She puts the clipboard down. It seems to cost her something. \"Thank you. Truly. The real version, not the cheerful one.\"" ]
   },
   key: {
     "Sentient Bomb Golems": "\"Bomb Golems! Three in one zone and the finale goes off. Everyone gets on the stage, and nobody gets cut.\"",
@@ -324,7 +324,7 @@ G("wren", {
       "\"Oh. For me? Mm. Put it by my elbow. Not on the sketch. By. Thank you.\"" ],
     mid: [ "\"Hm-mm. The foil sits a little proud on this run.\" She sniffs it, briefly. \"Good batch. Thank you, really.\"",
       "\"Oh, this is lovely. It's looking at you. Tilt it. See?\"" ],
-    high: [ "\"Oh.\" She stops drawing, which almost never happens. \"This one feels different to hold. I want to know why. Can I — I mean, it's mine now. Thank you.\"" ],
+    high: [ "\"Oh.\" She stops drawing. You get the feeling that does not happen often. \"This one feels different to hold. I want to know why. Can I — I mean, it's mine now. Thank you.\"" ],
     top: [ "\"Hmm.\" A long hum. She holds it by the edges, very still. \"Some prints feel like they're paying attention. This is one. Thank you. I'm going to sit with it for a while.\"" ]
   },
   key: {

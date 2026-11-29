@@ -238,10 +238,10 @@ scene("ferry_pippa_georgie", {
     LEARN("pippa_8"),
     { label: "wild" },
     { when: (s)=>!!s.flags["pg_wild"], say: "georgie", text: "\"…The Wildcard is the last seat.\" Barely audible. \"It's the hardest one to get.\"" },
-    { when: (s)=>!!s.flags["pg_wild"], say: "pippa", text: "\"That's her impressed face. It's very hard to photograph.\"" },
+    { when: (s)=>!!s.flags["pg_wild"], say: "pippa", text: "\"That's her impressed face. I've been after it since the harbor. It's very hard to photograph.\"" },
 
     // ---- Abschluss ----
-    { say: "pippa", text: "\"A gull goes over low, and the camera goes after it, and so, for a step or two, does Pippa. 'Go on, you two. Talk cards. She goes all sharp; it's the best light she's got.'\"" },
+    { say: "pippa", text: "\"A gull goes over low, and the camera goes after it, and so, for a step or two, does Pippa. 'Go on, you two. Talk cards. I bet she goes all sharp. That'll be the best light she's got.'\"" },
     PHOTO("gull_low", "A gull going over the foredeck, low", { who: [] }),
     { choice: [
       { text: "\"Would you like a game, Georgie? Nothing riding on it, just for fun.\"", steps: [
@@ -539,7 +539,8 @@ scene("chat_georgie", {
         { when: ABOARD, text: "She pulls it out from under her knee. It is a school workbook with a cheerful cartoon croissant on the cover. Somebody has given the croissant a dragon's tail in biro." },
         { when: ASHORE, say: "rowan", text: "\"That workbook. Is it in trouble?\"" },
         { when: ASHORE, text: "She turns it round to show you. It is a school workbook with a cheerful cartoon croissant on the cover. Somebody has given the croissant a dragon's tail in biro." },
-        { say: "georgie", text: "\"Languages. I do ordinary school by post, in the evenings. I'm three units behind. The verbs are horrible.\"" },
+        { when: (s)=>!KNOWS(s, "georgie_4"), say: "georgie", text: "\"Languages. I do ordinary school by post, in the evenings. I'm three units behind. The verbs are horrible.\"" },
+        { when: (s)=>KNOWS(s, "georgie_4"), say: "georgie", text: "\"The verbs. Still. I told you they were horrible, and they've got worse since.\"" },
         LEARN("georgie_4"),
         { choice: [
           { text: "\"Mine was worse. I took it for one term.\"", steps: [

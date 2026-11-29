@@ -825,7 +825,9 @@ scene("pl1_rana", {
         { text: "After a long time:" },
         { say: "rana", text: "\"He stood in the door. The turtleneck. Four minutes.\" She does not say whose four minutes they were. \"He signed my form last year. The one that put me back.\"" },
         LEARN("santangel_x_watched_rowan", "santangel_4", "rana_x_blames_santangel", "rana_like_8"),
-        { say: "rana", text: "\"So now they read out 'repeating year' after my name. In case the benches wanted to know where to look.\"" },
+        { when: (s)=>!s.flags["rana_said_repeating"], say: "rana", text: "\"So now they read out 'repeating year' after my name. In case the benches wanted to know where to look.\"" },
+        { when: (s)=>!!s.flags["rana_said_repeating"], say: "rana", text: "\"And now the benches know where to look.\"" },
+        { flag: "rana_said_repeating" },
         LEARN("rana_x_announced_repeating", "rana_1"),
         AFF("rana", 2, "Sat with her without asking"),
         { flag: "pl_rana_santangel" },
@@ -940,8 +942,10 @@ scene("pl1_branden", {
         ME("\"Who are you hoping for next?\""),
         { when: (s)=>!PL_POSTED(s, 2), say: "branden", text: "\"Don't know! They post it when they post it! But if it's Georgie, I'm READY. I've been ready nine times.\"" },
         { when: (s)=>PL_POSTED(s, 2), say: "branden", text: (s) => "\"It's UP! It's not Georgie, it's " + (((PL_GAME(s, "branden", 2) || {}).opp === "fiona") ? "the lace girl" : "Jessica") + ". But if it's Georgie in round three, I'm READY. I've been ready nine times.\"" },
-        ME("\"Nine times?\""),
-        { say: "branden", text: "\"Nine friendlies. Friendlies don't count.\" Very seriously, for a moment, he is not bouncing. \"This one counts.\"" }, LEARN("branden_4") ] }
+        { when: (s)=>!KNOWS(s, "branden_4"), say: "rowan", text: "\"Nine times?\"" },
+        { when: (s)=>!KNOWS(s, "branden_4"), say: "branden", text: "\"Nine friendlies. Friendlies don't count.\" Very seriously, for a moment, he is not bouncing. \"This one counts.\"" },
+        { when: (s)=>KNOWS(s, "branden_4"), say: "rowan", text: "\"The nine friendlies.\"" },
+        { when: (s)=>KNOWS(s, "branden_4"), say: "branden", text: "\"Which don't count.\" Very seriously, for a moment, he is not bouncing. \"This one counts.\"" }, LEARN("branden_4") ] }
     ] },
     { when: GEO_LIVE, say: "branden", text: "\"Fine. FINE. I'm going to go and watch Georgie's face till she's finished. For research.\"" },
     { when: (s)=>!GEO_LIVE(s), say: "branden", text: "\"Fine. FINE. I'm going to go and read the board again. For research.\"" },
@@ -1004,7 +1008,7 @@ scene("pl1_tomi", {
     { choice: [
       { text: "\"What's the book saying?\"", steps: [
         ME("\"What's the book saying?\""),
-        { when: R1W, say: "tomi", text: "\"Nineteen up, nineteen down, same as every Swiss round since chairs. You're in the top half, and the top half's got Nordlicht in it, and she's never lost a game she announced.\"" },
+        { when: R1W, say: "tomi", text: "\"Nineteen up, nineteen down, same as every Swiss round since chairs. You're in the top half, and the top half's got Nordlicht in it, and word is she's never lost a game she announced.\"" },
         Object.assign(LEARN("freya_x_announces_deck"), { when: R1W }),
         Object.assign(TELL("tomi", "rowan_x_placement_r1"), { when: R1W }),
         { when: (s)=>!R1W(s), say: "tomi", text: "\"Nineteen up, nineteen down, same as every Swiss round since chairs. You're in the bottom half with the interesting people. Long odds on you going winless. People like you. It's bad for my margins.\"" },
@@ -1066,7 +1070,7 @@ scene("pl1_inya", {
     LEARN("inya_x_placement_r1", "anni_x_placement_r1", "anni_habit"),
     { when: R1W, say: "inya", text: "\"So you're in my half. Good. Don't lose before I get to you.\"" },
     Object.assign(TELL("inya", "rowan_x_placement_r1"), { when: R1W }),
-    { when: (s)=>!R1W(s), say: "inya", text: "\"Rana got you. She's good.\" A short look toward the back of the dome. \"She's better than her collar. Don't tell her I said so, she'll argue with it.\"" },
+    { when: (s)=>!R1W(s), say: "inya", text: "\"Rana got you. She's good.\" A short look toward the back of the dome. \"She's better than her collar. Don't tell her I said so. I bet she'd argue with it.\"" },
     Object.assign(LEARN("inya_x_rates_rana"), { when: (s)=>!R1W(s) }),
     Object.assign(TELL("inya", "rowan_x_placement_r1"), { when: (s)=>!R1W(s) }),
     { choice: [
@@ -1553,7 +1557,7 @@ scene("pl2_tomi", {
         { text: "He says it without any patter at all, and he does not write it down." } ] },
       { text: "\"Is Rana all right?\"", steps: [
         ME("\"Is Rana all right?\""),
-        { say: "tomi", text: "\"Marika's never all right. She's just good.\" He closes the binder on his pencil. \"Don't tell her I said either.\"" }, LEARN("tomi_x_respects_rana") ] },
+        { say: "tomi", text: "\"Marika hasn't looked all right once today. She's just good.\" He closes the binder on his pencil. \"Don't tell her I said either.\"" }, LEARN("tomi_x_respects_rana") ] },
       { text: "Leave him to it." }
     ] },
     { time: 2 }
@@ -1968,7 +1972,7 @@ scene("plw3_georgie-branden", { steps: [
 
 AFTER("pla3_rafa-marit", { show: ["marit", "rafa"],
   full: ["At the back of Dome 2 {marit} is eating {rafa}'s biscuit with enormous dignity.",
-    ["marit", "\"Act THREE! A biscuit! Our heroine dies a third time and is *FED!*\""], ["rafa", "\"She played well. Better than the first two.\" To you, quietly: \"She always does, at the end.\""], LEARN("rafa_x_placement", "marit_x_placement", "marit_1")],
+    ["marit", "\"Act THREE! A biscuit! Our heroine dies a third time and is *FED!*\""], ["rafa", "\"She played well. Better than the first two.\" To you, quietly: \"She saved the best for last. Some people do.\""], LEARN("rafa_x_placement", "marit_x_placement", "marit_1")],
   short: ["marit", "\"*Zero* and three, and still the loudest person on the island!\""] });
 AFTER("pla3_cas-ed", { show: ["ed", "cas"],
   full: [N("{^ed} is lying on the side bench of Dome 2 again, hat on his chest. {^cas} sits on the end of it with his microphone back on, describing the roof.", { when: (s) => !!s.flags["pl1_ed_seen"] }),
@@ -2002,7 +2006,7 @@ AFTER("pla3_noor-pippa", { show: ["pippa", "noor"],
   short: ["pippa", "\"Sixteen left on the roll. I'm saving them for the faces when the cards come.\""] });
 AFTER("pla3_junho-teobalt", { show: ["teobalt", "junho"],
   full: ["{^teobalt} and {junho} stand at the back of Dome 1 with a clipboard and a tablet, already going over the game they have just finished, in opposite directions.",
-    ["teobalt", "\"My roommate beat me in the last round. I intend to be insufferable about it.\""], ["junho", "\"You're always insufferable. Now it's documented.\""], LEARN("junho_x_placement", "teobalt_x_placement", "junho_x_rooms_with_teobalt", "junho_3")],
+    ["teobalt", "\"My roommate beat me in the last round. I intend to be insufferable about it.\""], ["junho", "\"You have been insufferable since the gangway. Now it's documented.\""], LEARN("junho_x_placement", "teobalt_x_placement", "junho_x_rooms_with_teobalt", "junho_3")],
   short: ["teobalt", "\"We are adding a clause to the room document. About placements.\""] });
 
 // Rowans Gegner der dritten Runde, gleich danach (ein Satz zum Spiel)
@@ -2078,7 +2082,8 @@ scene("pl3_inya", {
       return o === "nathan" ? "\"Three and oh.\" She says it the way other people say the time. \"Your roommate played like he was trying to scare off a bear. I played like I was the bear.\""
         : "\"Three and oh.\" She says it the way other people say the time. \"" + CAP(NM(s, o)) + " played well. I played better. It isn't complicated.\""; } },
         LEARN("inya_x_placement"),
-    { say: "inya", text: "\"I keep a page in the back of my notebook. Every loss, one line, what I should have done.\" She pulls it out of the pocket, opens it at today. \"Nothing. There's nothing to write.\"" },
+    { when: (s)=>!KNOWS(s, "inya_3"), say: "inya", text: "\"I keep a page in the back of my notebook. Every loss, one line, what I should have done.\" She pulls it out of the pocket, opens it at today. \"Nothing. There's nothing to write.\"" },
+    { when: (s)=>KNOWS(s, "inya_3"), say: "inya", text: "\"The notebook.\" She pulls it out of the pocket, opens it at today. \"Nothing. There's nothing to write.\"" },
     LEARN("inya_3"),
     { say: "inya", text: "\"It feels wrong. Like a step that isn't there in the dark.\"" },
     { when: (s)=>PL_WINS(s, "rowan", 3) === 3, say: "inya", text: "\"You too. Three and oh. Good.\" A short, narrow look. \"Then tomorrow I'll take it off you, and it'll mean something.\"" },
@@ -2100,7 +2105,7 @@ scene("pl3_inya", {
         ME("\"Who's next for you? Tomorrow, I mean.\""),
         { say: "inya", text: "\"Whoever's twenty places up. Every day.\" Flat. \"Then twenty more.\"" }, LEARN("inya_x_ladder_plan") ] }
     ] },
-    { say: "inya", text: "\"I'm going to go and tell Rana. She'll say 'whatever'. That means well done.\"" },
+    { say: "inya", text: "\"I'm going to go and tell Rana. She'll probably say 'whatever'. I've decided that means well done.\"" },
     LEARN("rana_habit"),
     { text: "She goes, hands still in her pocket, at the pace of somebody who has already decided where the next twenty places are." },
     { flag: "pl_enc_inya" },

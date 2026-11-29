@@ -1,0 +1,136 @@
+{
+ "facts": {},
+ "sources": [
+  {
+   "key": "georgie_x_tower_suite",
+   "scene": "isle_georgie",
+   "file": "31-deck-a.js",
+   "day": 1,
+   "how": "told",
+   "learner": "rowan",
+   "cond": "ohne KNOWS: Suite mit fünf Türen erzählt; mit KNOWS (chat_georgie): nur Rückbezug „Still five.“",
+   "note": "Runde Vertrautheit/Wiederholung: Rückbezug statt Neuerzählung, wenn schon gehört"
+  },
+  {
+   "key": "livvie_2",
+   "scene": "isle_livvie",
+   "file": "34-lounge-b.js",
+   "day": 1,
+   "how": "told",
+   "learner": "rowan",
+   "cond": "ohne KNOWS (chat_livvie): Stipendium erzählt; sonst „You know about next year.“",
+   "note": "Runde Vertrautheit/Wiederholung: Rückbezug statt Neuerzählung, wenn schon gehört"
+  },
+  {
+   "key": "junho_x_room_doc",
+   "scene": "isle_junho",
+   "file": "34-lounge-b.js",
+   "day": 1,
+   "how": "told",
+   "learner": "rowan",
+   "cond": "mit KNOWS (chat_junho) als Fortsetzung „An update on the room document“",
+   "note": "Runde Vertrautheit/Wiederholung: Rückbezug statt Neuerzählung, wenn schon gehört"
+  },
+  {
+   "key": "eloise_x_roommate_marit",
+   "scene": "isle_eloise",
+   "file": "34-lounge-b.js",
+   "day": 1,
+   "how": "told",
+   "learner": "rowan",
+   "cond": "mit KNOWS (chat_eloise) „Marit's still orange“ statt Neuvorstellung",
+   "note": "Runde Vertrautheit/Wiederholung: Rückbezug statt Neuerzählung, wenn schon gehört"
+  },
+  {
+   "key": "freddie_x_spectral_suite",
+   "scene": "isle_freddie",
+   "file": "36-stern-b.js",
+   "day": 1,
+   "how": "told",
+   "learner": "rowan",
+   "cond": "nach chat_freddie_1 nur die neuen Einzelheiten (Wanne, Becken mit Ecken)",
+   "note": "Runde Vertrautheit/Wiederholung: Rückbezug statt Neuerzählung, wenn schon gehört"
+  },
+  {
+   "key": "inya_3",
+   "scene": "pl3_inya",
+   "file": "47-placement-afternoon.js",
+   "day": 1,
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "mit KNOWS nur „The notebook.“ statt Erklärung",
+   "note": "Runde Vertrautheit/Wiederholung: Rückbezug statt Neuerzählung, wenn schon gehört"
+  },
+  {
+   "key": "branden_4",
+   "scene": "pl1_branden",
+   "file": "47-placement-afternoon.js",
+   "day": 1,
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Option „Who are you hoping for next?“; mit KNOWS (chat_branden) Rückbezug „The nine friendlies.“",
+   "note": "Runde Vertrautheit/Wiederholung: Rückbezug statt Neuerzählung, wenn schon gehört"
+  },
+  {
+   "key": "rana_x_announced_repeating",
+   "scene": "pl1_rana",
+   "file": "47-placement-afternoon.js",
+   "day": 1,
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Flag rana_said_repeating: nur einmal beklagt (isle_rana „after“ oder pl1_rana)",
+   "note": "Runde Vertrautheit/Wiederholung: Rückbezug statt Neuerzählung, wenn schon gehört"
+  },
+  {
+   "key": "rana_1",
+   "scene": "isle_rana",
+   "file": "37-bridge.js",
+   "day": 1,
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Abschnitt „after“; Flag rana_said_repeating: schon in pl1_rana gesagt → „Once is plenty.“",
+   "note": "Runde Vertrautheit/Wiederholung: Rückbezug statt Neuerzählung, wenn schon gehört"
+  },
+  {
+   "key": "sammy_x_admires_fiona",
+   "scene": "sf_shadow",
+   "file": "43-sammy-fiona.js",
+   "day": 3,
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Option „Why her?“; nach chat_sammy_orbit (Fähre) „I told you on the boat.“",
+   "note": "Runde Vertrautheit/Wiederholung: Rückbezug statt Neuerzählung, wenn schon gehört"
+  },
+  {
+   "key": "cas_x_dream_final",
+   "scene": "amb_cas",
+   "file": "91-ambient.js",
+   "day": 2,
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Quad, gerade Tage; mit KNOWS (talk_cas_evening1) „Still practicing for that final“",
+   "note": "Runde Vertrautheit/Wiederholung: Rückbezug statt Neuerzählung, wenn schon gehört"
+  },
+  {
+   "key": "freddie_x_always_in_sea",
+   "scene": "chal_sunny",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "how": "told",
+   "learner": "rowan",
+   "cond": "umformuliert: Sunnys Beobachtung von heute („hardly been out since we landed“), kein Urteil",
+   "note": "Runde Vertrautheit: Tag-1-Urteil als Beobachtung"
+  },
+  {
+   "key": "tomi_x_respects_rana",
+   "scene": "pl2_tomi",
+   "file": "47-placement-afternoon.js",
+   "day": 1,
+   "how": "told",
+   "learner": "rowan",
+   "cond": "umformuliert: „hasn't looked all right once today“ statt „never all right“",
+   "note": "Runde Vertrautheit: Tag-1-Urteil als Beobachtung"
+  }
+ ],
+ "rel": []
+}

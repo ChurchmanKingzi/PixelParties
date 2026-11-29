@@ -1553,8 +1553,8 @@ scene("chat_cas", {
             { say: "cas", text: "\"'Looking forward to sharing, R.' To a deckhand called Ron. Who was, in fairness to him, very gracious about it.\"" },
             { say: "cas", text: "\"And he's gone red. Abernathy, replaying it now in his head, and it does not improve on a second viewing.\"" }
           ] },
-          { text: "\"I've met him. Rafa. Chef's bandana, always chewing something.\"", hint: "You know him", when: (s)=>!!s.flags["met_rafa"], steps: [
-            { say: "rowan", text: "\"I've met him. Rafa. Chef's bandana, always chewing something.\"" },
+          { text: "\"I've met him. Rafa. Chef's bandana. He was chewing something the whole time.\"", hint: "You know him", when: (s)=>!!s.flags["met_rafa"], steps: [
+            { say: "rowan", text: "\"I've met him. Rafa. Chef's bandana. He was chewing something the whole time.\"" },
             TELL("cas", "rafa_4"),
             { say: "cas", text: "\"And there's the identification, from an unexpected source! Bandana. Chewing. I have been calling that man's ladling for half an hour and had him down as catering.\"" },
             { say: "cas", text: "\"I'll go over. In a bit. When there's a break in play.\"" },

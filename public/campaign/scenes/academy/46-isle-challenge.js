@@ -376,7 +376,7 @@ scene("chal_sunny", { steps: CHAL("sunny", {
     "\"There's somebody in the water.\" She does not take her eyes off the shallows. \"I don't look away from somebody in the water. Not for a game, not for anything.\"",
     LEARN("sunny_x_never_looks_away", "sunny_1"),
     { when: (s)=>!!s.flags["flag_sunny_game"], say: "sunny", text: "\"Not even for ten push-ups. And you know I like those.\"" },
-    "\"Ask me when the sea's empty. Which, with her, is never.\"",
+    "\"Ask me when the sea's empty. She's hardly been out since we landed, so: not soon.\"",
     LEARN("freddie_x_always_in_sea"),
     NOTE("sunny", "Won't look away from anybody in the water, not even for a game.") ] } ]
 }) });

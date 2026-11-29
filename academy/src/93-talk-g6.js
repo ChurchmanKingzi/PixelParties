@@ -561,7 +561,7 @@ TALK("baraka", "post_placement", [
           SAY("baraka", "\"Good man.\" He doesn't pick it up. He's still counting the swimmers.") ] } ] } ] },
     { text: "Ask about the pool.", steps: [
       SAY("baraka", "\"Fifty meters, lanes in dorm colors, and no running on the deck.\" Somebody runs. He doesn't raise his voice; he lowers it, and they stop. \"I'm not shouting. I'm disappointed. It's worse.\""),
-      NOTE("baraka", "Never runs and never shouts at the pool, and people stop anyway."), LEARN("baraka_3", "baraka_dislike_1"),
+      NOTE("baraka", "Doesn't shout at the pool; he lowers his voice, and people stop anyway."), LEARN("baraka_3", "baraka_dislike_1"),
       SAY("baraka", "\"Swim if you like. Slow is fine. Stopping in the deep end is the only thing I mind.\""), LEARN("baraka_like_3") ] },
     { text: "\"Long day for you too?\"", steps: [
       SAY("baraka", "\"Long day for the bag. Not for me.\" He pats it. \"Two rolls of tape, one ice pack, and nobody needed the big scissors. That's a good placement day.\""),
@@ -1016,7 +1016,7 @@ TALK("keoni", "post_placement", [
       SAY("keoni", "\"Old Row, past the rocks. Bungalow nine. Upper-years who like the food.\" He taps the plank. \"Tunk. Good.\""), LEARN("keoni_x_bungalow_nine"),
       SAY("keoni", "\"Locked out, you come and knock. Any time. After two in the morning, knock like you mean it.\"") ] },
     { text: "\"Anything I should know about bungalow 7?\"", steps: [
-      SAY("keoni", "\"Fan ticks on every fourth turn. Leave it. It's been ticking since before me.\" He thinks. \"Hot water's first come, first served. Your quiet roommate's up before the gulls.\""),
+      SAY("keoni", "\"Fan ticks on every fourth turn. Leave it. It's been ticking since before me.\" He thinks. \"Hot water's first come, first served. Your quiet roommate already asked me what time it comes on.\" A pause. \"Nobody's ever asked me that.\""),
       NOTE("keoni", "Says the fan in bungalow 7 ticks on every fourth turn and should be left alone.") ] } ] },
   TXT("He goes back to the plank and lines up the next screw by eye."),
 ], [SAY("keoni", "\"Lift and push. Not shoulder.\""), SAY("keoni", "\"Six o'clock, Mama's. Don't make her ring the bell.\"")]);
@@ -1035,7 +1035,8 @@ TALK("keoni", "evening1", [
       SAY("keoni", "He writes it down. \"'It sighs like a whale and it runs cold and pale.' Ha! That's going in. Slip thirty-one has a co-author now.\""),
       AFF("keoni", 1, "You helped rhyme a repair slip.") ] },
     { text: "\"What happens if I get locked out?\"", steps: [
-      SAY("keoni", "\"You knock. Bungalow nine, past the rocks. After two in the morning, knock like you mean it. I sleep like a canoe.\""),
+      SAY("keoni", "\"You knock. Bungalow nine, past the rocks. After two in the morning, knock like you mean it. I sleep like a canoe.\"", (s) => !KNOWS(s, "keoni_x_bungalow_nine")),
+      SAY("keoni", "\"Same as I said: bungalow nine, past the rocks.\" A grin. \"And after two, knock like you mean it. I sleep like a canoe.\"", (s) => KNOWS(s, "keoni_x_bungalow_nine")),
       LEARN("keoni_x_bungalow_nine") ] },
     { text: "\"Good night, Keoni.\"", steps: [
       SAY("keoni", "\"Night. Lift and push.\" He's already back on the slip.") ] } ] },
@@ -1115,7 +1116,7 @@ TALK("keoni", "week2", [
 // ══ TAVITA ══
 TALK("tavita", "evening1", [
   TXT("A brass storm lantern comes along the boardwalk, swinging low. Behind it walks Tavita, trimming the wick with his thumb as he goes."),
-  SAY("tavita", "\"First night. Everybody's too excited to sleep and too tired to know it.\" He lifts the lantern to look at your face, not unkindly."),
+  SAY("tavita", "\"First night. Half the row is pretending to sleep, and the other half isn't pretending anything.\" He lifts the lantern to look at your face, not unkindly."),
   SAY("tavita", (s) => "\"" + cap(PL(s).words || "three rounds") + " this afternoon, I heard. " + (PL(s).wins >= 2 ? "Good. Don't let it go to your feet. Feet are where it goes first." : "Good. You turned up and you finished. That's the part I write down.") + "\""),
   TELL("tavita", "rowan_x_placement_record"),
   SAY("tavita", "\"Tomorrow your year goes up on the board, on the Quad at a quarter to eight. Orientation at nine, in the Lecture Hall. They make me stand up there. I'm the one who looks like a door.\""),

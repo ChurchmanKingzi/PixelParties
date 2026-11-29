@@ -23,6 +23,12 @@
 //   (Rowan hat mit Hedda Möwen gezählt), maisie_bench_held (hat Maisie an der Werkbank geholfen), leona_rule_asked (hat Leona nach
 //   einer Knox-Regel gefragt), inya_rematch_promised (Rowan hat Inya ein Rematch zugesagt). Mitgesetzt (wie auf der Fähre):
 //   leona_said_novels, leona_said_knox (Leona hat ihre Krimis bzw. Knox erklärt), chat_inya_3 (Inya hat vom Verlust-Notizbuch erzählt).
+// VERTRAUTHEIT UND WIEDERHOLUNGEN (Autor): An Tag 1 kennen sich die Figuren erst seit dem Morgen (Ausnahmen nur laut Bibel, bonds
+//   mit from: 0, z. B. Inya und Georgie). Urteile über Gewohnheiten oder Charakter anderer daher nur als erster Eindruck, Vermutung
+//   oder Beobachtung von heute. Was Rowan schon gehört haben kann (KNOWS, Flag, scenesDone, z. B. Fähre, Inselszenen, die Zeilen
+//   gleich nach einem Placement-Spiel in 47-placement-afternoon.js: pl2_<id>, pl3_opp, AFTER-Szenen), wird nicht noch einmal
+//   erzählt: dann steht eine Rückbezug-Fassung daneben (Fundstellen: data/knowledge/k36.json).
+// Weitere Flags (Runde Vertrautheit): fiona_said_story_time (Fiona hat am Tag 5 vorab die Zeit ihrer Geistergeschichte genannt).
 // Plätze (unten, STORY.talkAt): Tag 1 nach den Placements bis 18:00 und am Abend; ab Tag 2 Ergänzungen zum Tagesplan aus
 //   91-ambient.js (Board am Morgen von Tag 2 und Tag 8, Club Fair, Bonfire, Stadtsamstag, Night Market, Beach Day, Abende).
 //   Jeder Platz gilt nur, wenn dieselbe Figur nicht gerade anderswo als Figur einer Szene steht (Stränge 41–44, 90-people.js);
@@ -266,7 +272,8 @@ scene("talk_freya_post_placement", {
     T("freya", "\"It is warm. Even the sea.\" A level look over her shoulder. \"At home you could not stand in it this long. You would lose the feet.\""),
     LEARN("freya_like_3"),
     { when: WON("freya"), say: "freya", text: "\"You beat me, Vance. Round two.\" She reports it like weather. \"I came here to think about it. It isn't working. The water is too warm to think in.\"" },
-    { when: LOST("freya"), say: "freya", text: "\"I beat you in round two. You shook while you were thinking, and then you stopped thinking.\" A small nod. \"That part was good.\"" },
+    { when: (s) => LOST("freya")(s) && !(s.scenesDone || {})["pl2_freya"], say: "freya", text: "\"I beat you in round two. You shook while you were thinking, and then you stopped thinking.\" A small nod. \"That part was good.\"" },
+    { when: (s) => LOST("freya")(s) && !!(s.scenesDone || {})["pl2_freya"], say: "freya", text: "\"Round two was mine. I told you what was good about yours.\" A small nod. \"It is still true out here.\"" },
     Object.assign(TELL("freya", "rowan_x_hands_shake"), { when: LOST("freya") }),
     { when: (s) => NOPLAY("freya")(s) && PL_WINS(s, "freya", 3) === 3, say: "freya", text: "\"Snow, three tables in a row. It is not personal. It is weather.\"" },
     Object.assign(LEARN("freya_x_placement"), { when: (s) => NOPLAY("freya")(s) && PL_WINS(s, "freya", 3) === 3 }),
@@ -447,7 +454,8 @@ scene("talk_freya_club_fair", {
     { choice: [
       { text: "\"Clay shooting?\"", steps: [
         ME("\"Clay shooting?\""),
-        T("freya", "\"Where I grew up there's a rifle by every door. For the bears.\" Level. \"Here they give you clay plates and ear muffs. It's very civilized. I'll hate it and go every week.\""),
+        { when: (s) => !KNOWS(s, "freya_5"), say: "freya", text: "\"Where I grew up there's a rifle by every door. For the bears.\" Level. \"Here they give you clay plates and ear muffs. It's very civilized. I'll hate it and go every week.\"" },
+        { when: (s) => KNOWS(s, "freya_5"), say: "freya", text: "\"You know about the rifles at home.\" Level. \"Here they give you clay plates and ear muffs instead. It's very civilized. I'll hate it and go every week.\"" },
         LEARN("freya_5"),
         NOTE("freya", "Grew up far north, in a place with a rifle by every door because of the bears.") ] },
       { text: "\"What should I join?\"", steps: [
@@ -655,6 +663,8 @@ const P_HEDDA = [
   { when: (s) => s.minutes >= 1110 && s.minutes < 1320, t: "\"Laundry. The second machine eats socks. I've drafted a motion. It's a sock motion.\"" },
   "\"The Battle Team has no sign-up sheet. A team that picks its own members with no posted criteria? I have QUESTIONS. Nobody will take them.\""
 ];
+// Rowan hat Heddas Satz gleich nach Runde 3 schon gehört (pl3_opp, 47-placement-afternoon.js)
+const HE_R3SEEN = (s) => (s.vars || {})["placement_r3"] === "hedda" && !!(s.scenesDone || {})["pl3_opp"];
 scene("talk_hedda_post_placement", {
   steps: [
     ...IN("hedda", "post_placement"),
@@ -662,9 +672,11 @@ scene("talk_hedda_post_placement", {
     LEARN("hedda_4"),
     { when: ALL(WON("hedda"), (s) => KEY("hedda", s) === "placement_r2"), say: "hedda", text: "\"You beat me in round two. I'm not upset. I've drafted a motion.\"" },
     { when: ALL(LOST("hedda"), (s) => KEY("hedda", s) === "placement_r2"), say: "hedda", text: "\"I beat you! Round two! The forest DEFENDED itself!\" Then, quieter: \"Sorry. I'm still a bit loud about it.\"" },
-    { when: ALL(WON("hedda"), (s) => KEY("hedda", s) === "placement_r3"), say: "hedda", text: "\"The Pre-Winners' Final. You won it. It turns out it was the Not-Winners' Final, which is exactly my point.\"" },
-    { when: ALL(LOST("hedda"), (s) => KEY("hedda", s) === "placement_r3"), say: "hedda", text: "\"I won the Pre-Winners' Final! Against YOU. It turns out it was the Not-Winners' Final. I'm keeping the name.\"" },
-    { when: NOPLAY("hedda"), say: "hedda", text: "\"Nathan Whisper beat me, then Thana beat me and apologized afterwards, in a really reasonable voice.\" Outraged. \"Do you know how hard it is to petition against a reasonable voice?\"" },
+    { when: ALL(WON("hedda"), (s) => KEY("hedda", s) === "placement_r3", (s) => !HE_R3SEEN(s)), say: "hedda", text: "\"The Pre-Winners' Final. You won it. It turns out it was the Not-Winners' Final, which is exactly my point.\"" },
+    { when: ALL(LOST("hedda"), (s) => KEY("hedda", s) === "placement_r3", (s) => !HE_R3SEEN(s)), say: "hedda", text: "\"I won the Pre-Winners' Final! Against YOU. It turns out it was the Not-Winners' Final. I'm keeping the name.\"" },
+    { when: ALL((s) => KEY("hedda", s) === "placement_r3", HE_R3SEEN), say: "hedda", text: "\"The Pre-Winners' Final is in the minutes now. Under its real name.\" She smooths the tape. \"You were there. You're a witness. That's nearly a signature.\"" },
+    { when: (s) => NOPLAY("hedda")(s) && !(s.scenesDone || {})["pl2_hedda"], say: "hedda", text: "\"Nathan Whisper beat me, then Thana beat me and apologized afterwards, in a really reasonable voice.\" Outraged. \"Do you know how hard it is to petition against a reasonable voice?\"" },
+    { when: (s) => NOPLAY("hedda")(s) && !!(s.scenesDone || {})["pl2_hedda"], say: "hedda", text: "\"You heard about Thana's reasonable voice.\" Outraged, still. \"I've started a file on it. It's thicker than the petition.\"" },
     Object.assign(LEARN("hedda_x_placement"), { when: NOPLAY("hedda") }),
     { when: NOPLAY("hedda"), say: "hedda", text: (s) => ["\"And you went zero for three. Good. Not GOOD. Evidence. You're exactly who this petition is for.\"",
       "\"And you got one in three. One! Do you know what they'll do with one? They'll put you at the bottom of a list and call it a ranking.\"",
@@ -705,7 +717,8 @@ scene("talk_hedda_post_placement", {
         ] } ] },
       { text: "\"Does anyone read these?\"", steps: [
         ME("\"Does anyone read these?\""),
-        T("hedda", "\"Somebody always reads them. That's the point.\" A pause. \"Usually it's me. I keep every one. Somebody has to.\""),
+        { when: (s) => !KNOWS(s, "hedda_x_keeps_petitions"), say: "hedda", text: "\"Somebody always reads them. That's the point.\" A pause. \"Usually it's me. I keep every one. Somebody has to.\"" },
+        { when: (s) => KNOWS(s, "hedda_x_keeps_petitions"), say: "hedda", text: "\"Somebody always reads them. That's the point.\" A pause. \"You know who keeps them.\"" },
         LEARN("hedda_x_keeps_petitions"),
         T("hedda", "\"I've got a folder of the ones nobody signed. It's the thickest folder. It's also the most interesting.\"") ] }
     ] },
@@ -735,7 +748,8 @@ scene("talk_hedda_evening1", {
       { text: "\"What's wrong with the drain?\"", steps: [
         ME("\"What's wrong with the drain?\""),
         T("hedda", "\"It runs out under the boardwalk onto the beach. Soap. Onto the BEACH. Where the birds stand.\""),
-        T("hedda", "\"I count them in the mornings. Half past six, behind the row. Somebody should know if they go.\""),
+        { when: (s) => !KNOWS(s, "hedda_5"), say: "hedda", text: "\"I count them in the mornings. Half past six, behind the row. Somebody should know if they go.\"" },
+        { when: (s) => KNOWS(s, "hedda_5"), say: "hedda", text: "\"You know I count them. Tomorrow it's half past six, behind the row. The first count on the island.\"" },
         LEARN("hedda_5"),
         NOTE("hedda", "Counts the birds on the beach behind the row every morning at half past six.") ] },
       { text: "\"Was the stew really 'mostly'?\"", steps: [
@@ -1022,13 +1036,17 @@ const P_TRIXIE = [
   { when: (s) => EVEN(s) && s.minutes < 1140, t: "\"Supper's at six! I help Mama with the plates if I'm early. She lets me as long as I don't bring anything alive.\"" },
   "\"Somebody on the Terraces was playing spiders today. I said hello to every one of them.\" A pause. \"He didn't like that. They did.\""
 ];
+// Rowan hat Trixies Satz zum gemeinsamen Spiel schon gleich danach gehört (pl2_trixie nach Runde 2, pl3_opp nach Runde 3)
+const TR_SEEN = (s) => { const k = KEY("trixie", s), d = s.scenesDone || {}; return (k === "placement_r2" && !!d.pl2_trixie) || (k === "placement_r3" && !!d.pl3_opp); };
 scene("talk_trixie_post_placement", {
   steps: [
     ...IN("trixie", "post_placement"),
     { text: "Trixie has her nose and both palms flat against the greenhouse glass. A tag on the door says OPEN TOMORROW. Inside, under a sheet in the corner, something is humming." },
     T("trixie", "\"There's a hive in there! A real one! They're cross, but only a bit. Like when you've moved house and can't find the kettle.\""),
-    { when: WON("trixie"), say: "trixie", text: "\"You beat me! You got the queen. It was ever so neat, I didn't even mind.\"" },
-    { when: LOST("trixie"), say: "trixie", text: "\"I blew you up! Sorry! Buzz, buzz, bang.\" A gap-toothed wince. \"Was it all right? You looked a bit pale after.\"" },
+    { when: (s) => WON("trixie")(s) && !TR_SEEN(s), say: "trixie", text: "\"You beat me! You got the queen. It was ever so neat, I didn't even mind.\"" },
+    { when: (s) => LOST("trixie")(s) && !TR_SEEN(s), say: "trixie", text: "\"I blew you up! Sorry! Buzz, buzz, bang.\" A gap-toothed wince. \"Was it all right? You looked a bit pale after.\"" },
+    { when: (s) => WON("trixie")(s) && TR_SEEN(s), say: "trixie", text: "\"The queen's forgiven you, by the way. I asked her again after.\"" },
+    { when: (s) => LOST("trixie")(s) && TR_SEEN(s), say: "trixie", text: "\"You've got your color back! I was a bit worried, after the bang. Only a bit.\"" },
     { when: NOPLAY("trixie"), say: "trixie", text: "\"I didn't win much. Baylee's dinosaurs sat on my bees. Very politely, but they sat.\" A shrug that goes all the way down to her shoes. \"Dad'll ask, and I'll tell him about the hive instead.\"" },
     Object.assign(LEARN("trixie_x_placement"), { when: NOPLAY("trixie") }),
     { when: NOPLAY("trixie"), say: "trixie", text: (s) => ["\"Somebody said you didn't win any. That's all right! The first day's mostly for finding out where the doors are.\"",
@@ -1037,7 +1055,7 @@ scene("talk_trixie_post_placement", {
       "\"And you won ALL of them! Nathan's been telling the palm trees.\""][WINS(s)] },
     TELL("trixie", "rowan_x_placement_record"),
     { when: (s) => !!s.flags["trixie_ferry_belinda"], say: "trixie", text: "\"And Belinda's safe! The bee from the boat. She's in a matchbox in my pocket with a bit of clover. She's going in the bee hotel tonight.\"" },
-    T("trixie", "\"I'm in bungalow two, with Freya and Hedda. Freya's ever so quiet and Hedda isn't. It's like living with weather.\""),
+    T("trixie", "\"I'm in bungalow two, with Freya and Hedda. Freya's hardly said a word since we got the key, and Hedda hasn't stopped. It's like living with weather.\""),
     LEARN("trixie_x_dorm", "freya_x_dorm", "hedda_x_dorm"),
     T("trixie", "\"Are you all right, though? Properly? You've got a placement face.\""),
     LEARN("trixie_8"),
@@ -1098,7 +1116,7 @@ scene("talk_trixie_evening1", {
     { when: (s) => !SUPPED(s), jump: "before" },
     { text: "Trixie is up on the porch rail of bungalow two, pinning a small wooden box under the eaves: drilled holes, bundled reeds, a tiny painted door." },
     LEARN("trixie_2"),
-    T("trixie", "\"Bee hotel! For the solitary ones. Not everybody wants a hive. Some of them just want a room and to be left alone.\" A wobble on the rail. \"Like Rana!\""),
+    T("trixie", "\"Bee hotel! For the solitary ones. Not everybody wants a hive. Some of them just want a room and to be left alone.\" A wobble on the rail. \"Like Rana, maybe! I don't know her yet. She just looks like somebody who'd like a room with a tiny door.\""),
     T("trixie", "\"And Mama let me keep the beetle. Well. She didn't say I couldn't. That's nearly the same.\""),
     { when: (s) => !!s.flags["told_row_laundromat"], say: "trixie", text: "\"I liked your true thing. Folding sheets is like bees. Lots of small jobs, and then suddenly everything's tidy.\"" },
     { choice: [
@@ -1388,17 +1406,19 @@ scene("talk_inya_post_placement", {
   steps: [
     ...IN("inya", "post_placement"),
     { text: "Inya sits cross-legged on the top step of bungalow three, hoodie sleeves over her knuckles, writing small and fast in the back of a notebook." },
-    T("inya", "\"Three and oh.\" She does not look up. \"Anni, then Rana, then the last one. The last one was close. I nearly kept the removal for the wrong bunny.\""),
+    { when: (s) => !KNOWS(s, "inya_x_placement"), say: "inya", text: "\"Three and oh.\" She does not look up. \"Anni, then Rana, then the last one. The last one was close. I nearly kept the removal for the wrong bunny.\"" },
+    { when: (s) => KNOWS(s, "inya_x_placement"), say: "inya", text: "\"Still three and oh. I checked the slips twice.\" She does not look up. \"Anni, then Rana, then the last one. I nearly kept the removal for the wrong bunny.\"" },
     LEARN("inya_x_placement"),
-    { when: (s) => WINS(s) === 3, say: "inya", text: "\"Three and oh, you. Rude.\" A short look. \"Accurate. But rude. Same as me, then. Nobody's ahead.\"" },
-    { when: (s) => WINS(s) === 2, say: "inya", text: "\"Two and one, you. One behind me. Good. Then it's worth catching up.\"" },
-    { when: (s) => WINS(s) === 1, say: "inya", text: "\"One and two, you. You'll climb. I'll be watching, so climb properly.\"" },
-    { when: (s) => WINS(s) === 0, say: "inya", text: "\"Zero and three, you.\" A short look. \"Don't let that be the last thing that happened. Tomorrow it counts. Rematch the board.\"" },
+    { when: (s) => !!(s.scenesDone || {})["pl3_inya"], say: "inya", text: "\"I've said what I think of your afternoon. It hasn't changed since the dome.\"" },
+    { when: (s) => WINS(s) === 3 && !(s.scenesDone || {})["pl3_inya"], say: "inya", text: "\"Three and oh, you. Rude.\" A short look. \"Accurate. But rude. Same as me, then. Nobody's ahead.\"" },
+    { when: (s) => WINS(s) === 2 && !(s.scenesDone || {})["pl3_inya"], say: "inya", text: "\"Two and one, you. One behind me. Good. Then it's worth catching up.\"" },
+    { when: (s) => WINS(s) === 1 && !(s.scenesDone || {})["pl3_inya"], say: "inya", text: "\"One and two, you. You'll climb. I'll be watching, so climb properly.\"" },
+    { when: (s) => WINS(s) === 0 && !(s.scenesDone || {})["pl3_inya"], say: "inya", text: "\"Zero and three, you.\" A short look. \"Don't let that be the last thing that happened. Tomorrow it counts. Rematch the board.\"" },
     TELL("inya", "rowan_x_placement_record"),
     { when: (s) => !!s.flags["ferry_inya_won"], say: "inya", text: "\"And Gideon carried my rucksack up the pier this morning. In front of everybody.\" Something like joy, quickly folded away. \"Best morning of my life. So far.\"" },
     { when: (s) => !!s.flags["ferry_inya_lost"], say: "inya", text: "\"And I carried Gideon's four cases up the pier this morning. All four. Nobody helped. I didn't let them.\" A pause. \"Next time he carries mine.\"" },
     { when: (s) => !!s.flags["ferry_table_won"], say: "inya", text: "\"And you beat Gideon on the boat. In front of the whole lounge.\" Narrowly. \"That was supposed to be me.\"" },
-    T("inya", "\"Bungalow three. Me, Livvie, Rana. Livvie wants it quiet. Rana wants everyone dead. I want it loud.\" A beat. \"We'll see who wins.\""),
+    T("inya", "\"Bungalow three. Me, Livvie, Rana. Livvie's asked for quiet twice since lunch. Rana's put a sheet up. I want it loud.\" A beat. \"We'll see who wins.\""),
     LEARN("inya_x_dorm", "livvie_x_dorm", "rana_x_dorm"),
     { choice: [
       { text: "\"What goes in the back of the notebook?\"", when: (s) => !KNOWS(s, "inya_3"), steps: [
@@ -1419,14 +1439,16 @@ scene("talk_inya_post_placement", {
         AFF("inya", 1, "Offered her a game") ] },
       { text: "\"You're sharing with Rana?\"", steps: [
         ME("\"You're sharing with Rana?\""),
-        T("inya", "\"I beat her in round two. She's better than her collar. She knows it, and she hates that I know it.\" A short look. \"I like her already. Don't tell her.\""),
+        { when: (s) => !KNOWS(s, "inya_x_rates_rana"), say: "inya", text: "\"I beat her in round two. She's better than her collar. She knows it, and she hates that I know it.\" A short look. \"I like her already. Don't tell her.\"" },
+        { when: (s) => KNOWS(s, "inya_x_rates_rana"), say: "inya", text: "\"I beat her in round two. It was close. I told you what she is.\" A short look. \"I like her already. Still don't tell her.\"" },
         LEARN("inya_x_rates_rana"),
         T("inya", "\"I asked for the Commons, you know. My entrance rank said Rare Hall. I said no.\""),
         LEARN("inya_1"),
         { choice: [
           { text: "\"Why?\"", steps: [
             ME("\"Why?\""),
-            T("inya", "\"Rare Hall has carpets. Carpets are quiet.\" Instantly, and in a tone that closes the subject. \"Here you can hear the whole row from your bed. That's better.\""),
+            { when: (s) => !KNOWS(s, "inya_x_likes_loud"), say: "inya", text: "\"Rare Hall has carpets. Carpets are quiet.\" Instantly, and in a tone that closes the subject. \"Here you can hear the whole row from your bed. That's better.\"" },
+            { when: (s) => KNOWS(s, "inya_x_likes_loud"), say: "inya", text: "\"Carpets.\" Instantly, and in a tone that closes the subject. \"You've heard what I think of quiet.\"" },
             LEARN("inya_x_likes_loud") ] },
           { text: "\"Good call.\"", steps: [
             ME("\"Good call.\""),
@@ -1446,7 +1468,7 @@ scene("talk_inya_evening1", {
     { text: "Inya sits in the sand under the back steps of bungalow three. Beside her, a tiny radio murmurs on low." },
     { when: SUPPED, say: "inya", text: "\"Mama got Rana to pass the salt. That's progress. I'm counting it.\"" },
     Object.assign(LEARN("rana_x_salt_for_inya"), { when: SUPPED }),
-    { when: ALL(SUPPED, (s) => !!s.flags["supper_with_inya"]), say: "inya", text: "\"And you sat with us. Not to be nice. Good.\" A short look. \"Livvie gave you her plantain. She doesn't give anybody anything.\"" },
+    { when: ALL(SUPPED, (s) => !!s.flags["supper_with_inya"]), say: "inya", text: "\"And you sat with us. Not to be nice. Good.\" A short look. \"Livvie gave you her plantain. She's held on to everything all day. I offered her a carrot this afternoon and she looked at it like a loan.\"" },
     { when: ALL(SUPPED, (s) => !!s.flags["row_knows_handle"]), say: "inya", text: "\"Best_Tarleinn.\" Flat. \"I've watched your replays. All of them. You'd better not be a fraud on a real table.\"" },
     T("inya", "\"Livvie says the radio can't be on all night. I say it's on low. We're negotiating.\" A beat. \"I'm winning.\""),
     LEARN("inya_4"),
@@ -1458,10 +1480,13 @@ scene("talk_inya_evening1", {
         T("inya", "\"It's mostly the weather from the mainland. Gale warnings for places I'll never go.\" A pause. \"Very calming.\"") ] },
       { text: "\"Rabbits really turn ninety degrees at full speed?\"", when: SUPPED, steps: [
         ME("\"Rabbits really turn ninety degrees at full speed?\""),
-        T("inya", "\"Yes. It's called a binky when they do it for fun. I've got nine at home. The biggest is Colonel. Fifteen pounds.\" Tax-law voice. \"He sits on my feet when I study.\""),
+        { when: (s) => !KNOWS(s, "inya_x_colonel"), say: "inya", text: "\"Yes. It's called a binky when they do it for fun. I've got nine at home. The biggest is Colonel. Fifteen pounds.\" Tax-law voice. \"He sits on my feet when I study.\"" },
+        { when: (s) => !KNOWS(s, "inya_x_colonel"), say: "inya", text: "\"Remember his name. People who ask about rabbits and then forget the answer are worse than people who don't ask.\"" },
+        { when: (s) => KNOWS(s, "inya_x_colonel"), say: "inya", text: "\"Yes. It's called a binky when they do it for fun.\" Tax-law voice. \"Not Colonel. Fifteen pounds doesn't binky. It considers it.\"" },
+        { when: (s) => KNOWS(s, "inya_x_colonel") && KNOWS(s, "inya_x_rabbit_neighbor"), say: "inya", text: "\"He'll be off his food tonight. Day one of four. Then he forgives me.\" A pause. \"You remembered his name. Good.\"" },
+        { when: (s) => KNOWS(s, "inya_x_colonel") && !KNOWS(s, "inya_x_rabbit_neighbor"), say: "inya", text: "\"He'll be sulking at home tonight. Nobody's feet are right.\" A pause. \"You remembered his name. Good.\"" },
         LEARN("inya_x_colonel"),
         AFF("inya", 1, "Asked about the rabbits"),
-        T("inya", "\"Remember his name. People who ask about rabbits and then forget the answer are worse than people who don't ask.\""),
         LEARN("inya_like_2") ] },
       { text: "\"Tomorrow, then. The ladder.\"", when: (s) => !!s.flags["inya_rematch_promised"], steps: [
         ME("\"Tomorrow, then. The ladder.\""),
@@ -1774,7 +1799,8 @@ scene("talk_livvie_post_placement", {
         LEARN("livvie_like_7") ] },
       { text: "\"What's it all for?\"", steps: [
         ME("\"What's it all for?\""),
-        T("livvie", "\"Next year.\" To the receipt, not to you. \"I'm here on one year. The other three I buy.\""),
+        { when: (s) => !KNOWS(s, "livvie_2"), say: "livvie", text: "\"Next year.\" To the receipt, not to you. \"I'm here on one year. The other three I buy.\"" },
+        { when: (s) => KNOWS(s, "livvie_2"), say: "livvie", text: "\"Next year. You know that one.\" To the receipt, not to you. \"It's still the only number that matters.\"" },
         LEARN("livvie_2"),
         NOTE("livvie", "Is here on a one-year scholarship and has to find next year's tuition herself."),
         { choice: [
@@ -2092,16 +2118,18 @@ scene("talk_rana_post_placement", {
     { text: "The Duel Terraces are empty: forty tables under their covers, the lamps unlit. Rana sits alone on the top step of the highest one, cutting three cards to the top of her deck, over and over." },
     { when: WON("rana"), say: "rana", text: "\"You.\" Not a question. \"Come to look at the one you beat?\"" },
     { when: (s) => !WON("rana")(s), say: "rana", text: "\"You.\" Not a question. \"Come to look at the one who beat you? Same face as earlier.\"" },
-    { when: WON("rana"), say: "rana", text: "\"One and two. Bell, then Reyes, who I should've beaten faster.\" Flat. \"Provisional. It all moves tomorrow.\"" },
+    { when: (s) => KNOWS(s, "rana_x_placement"), say: "rana", text: "\"You heard the rest behind the dome.\" Flat. \"It hasn't improved. Provisional. It all moves tomorrow.\"" },
+    { when: (s) => WON("rana")(s) && !KNOWS(s, "rana_x_placement"), say: "rana", text: "\"One and two. Bell, then Reyes, who I should've beaten faster.\" Flat. \"Provisional. It all moves tomorrow.\"" },
     Object.assign(LEARN("rana_x_placement"), { when: WON("rana") }),
-    { when: (s) => !WON("rana")(s), say: "rana", text: "\"Two and one. Bell got me in the middle.\" Flat. \"Provisional. It all moves tomorrow.\"" },
+    { when: (s) => !WON("rana")(s) && !KNOWS(s, "rana_x_placement"), say: "rana", text: "\"Two and one. Bell got me in the middle.\" Flat. \"Provisional. It all moves tomorrow.\"" },
     Object.assign(LEARN("rana_x_placement"), { when: (s) => !WON("rana")(s) }),
     { say: "rana", text: (s) => WON("rana")(s)
       ? ["\"Provisional.\"", "\"And then you lost both of the others. So I lost to a one-and-two.\" Flat. \"Great.\"", "\"And you finished two and one.\" A pause. \"That's about right.\"", "\"And then you won the other two as well.\" A pause, very short. \"Don't make a speech about it.\""][WINS(s)]
       : ["\"And you didn't win after me either. Don't look at me like that. I only did the first one.\"", "\"You scraped one back after me. Fine.\"", "\"And you won both the others. So I beat a two-and-one.\" A pause. \"That's something.\"", "\"Provisional.\""][WINS(s)] },
     TELL("rana", "rowan_x_placement_record"),
     { when: (s) => !!(s.scenesDone || {})["ferry_rana"], say: "rana", text: "\"Boat this morning, table this afternoon.\" She does not look up. \"You get around.\"" },
-    T("rana", "\"Bungalow three. Bell and Thana. One talks, one counts.\" A cut, three cards. \"I've put a sheet up round my bed. It's not a wall. It's a sheet.\""),
+    { when: (s) => !KNOWS(s, "rana_x_hung_sheet"), say: "rana", text: "\"Bungalow three. Bell and Thana. One talks, one counts.\" A cut, three cards. \"I've put a sheet up round my bed. It's not a wall. It's a sheet.\"" },
+    { when: (s) => KNOWS(s, "rana_x_hung_sheet"), say: "rana", text: "\"Bungalow three. Bell and Thana. One talks, one counts.\" A cut, three cards. \"The sheet's still up. Bell talks through it anyway.\"" },
     LEARN("rana_x_dorm", "inya_x_dorm", "livvie_x_dorm", "rana_x_hung_sheet"),
     { choice: [
       { text: "\"Why up here?\"", steps: [
@@ -2113,7 +2141,8 @@ scene("talk_rana_post_placement", {
       { text: "\"Show me that cut again.\"", steps: [
         ME("\"Show me that cut again.\""),
         { text: "She looks at you a long moment. Then she does it again, slower." },
-        T("rana", "\"Three to the top. Locust under the Ants. You want the swarm a turn early.\" Fast, exact, almost happy, until she notices. \"It's not that interesting.\""),
+        { when: (s) => !KNOWS(s, "rana_4"), say: "rana", text: "\"Three to the top. Locust under the Ants. You want the swarm a turn early.\" Fast, exact, almost happy, until she notices. \"It's not that interesting.\"" },
+        { when: (s) => KNOWS(s, "rana_4"), say: "rana", text: "\"Same as at the table. You know what it's for.\" Faster this time, exact, almost happy, until she notices. \"It's still not that interesting.\"" },
         LEARN("rana_4"),
         AFF("rana", 2, "Asked about her build"),
         { choice: [
@@ -2387,6 +2416,8 @@ scene("talk_rana_tod", {
 // ════════ MAISIE (Bungalow 4) ════════
 // Maisie spricht als einzige britisch (Autorennotiz in 05-helpers.js): Schreibweise in ihrer Rede bleibt.
 const MA = (text, o) => Object.assign({ say: "maisie", alias: AL("maisie"), text }, o || {});
+// Rowan hat Maisies Satz gleich nach Runde 3 schon gehört (pl3_opp, 47-placement-afternoon.js): dann nur ein Rückbezug
+const MA_R3SEEN = (s) => (s.vars || {})["placement_r3"] === "maisie" && !!(s.scenesDone || {})["pl3_opp"];
 const P_MAISIE = [
   { when: UPK(), t: (s) => "\"Oh, and " + UP(s).t + ", love. I've written it on me hand.\" She shows you. It is written in solder." },
   { when: (s) => s.minutes >= 420 && s.minutes < 660, t: "\"Mornings I'm round the back of the Design Lab, at the Founder's workshop. He lets me sort his drawer of bits. It's a very big drawer.\"" },
@@ -2405,9 +2436,11 @@ scene("talk_maisie_post_placement", {
     MA("\"Projector lamps. The domes chucked out three this afternoon. Perfectly good, just sulking.\" She holds one up to the light. \"Placements were fine. One up, one down.\""),
     LEARN("maisie_x_placement"),
     MA((s) => PL_GAME(s, "maisie", 3) && PL_GAME(s, "maisie", 3).won ? "\"Then the last one up, and all. Robots paid off twice in one day. Unheard of.\"" : "\"Then the last one down. Bill came early, same as me dad's van.\"", { when: (s) => !!PL_GAME(s, "maisie", 3) && PL_GAME(s, "maisie", 3).opp !== "rowan" }),
-    MA("\"Then you, last round. You had me fair, love. Me robots ran out of credit and the bill came in all at once.\"", { when: WON("maisie") }),
+    MA("\"Then you, last round. You had me fair, love. Me robots ran out of credit and the bill came in all at once.\"", { when: (s) => WON("maisie")(s) && !MA_R3SEEN(s) }),
+    MA("\"Then you, last round. I've said me piece about the bill outside the dome, love. It still stands.\"", { when: (s) => WON("maisie")(s) && MA_R3SEEN(s) }),
     Object.assign(LEARN("maisie_4"), { when: WON("maisie") }),
-    MA("\"Then you, last round! Sorry, love. For once the bill came due on the other side of the table.\"", { when: LOST("maisie") }),
+    MA("\"Then you, last round! Sorry, love. For once the bill came due on the other side of the table.\"", { when: (s) => LOST("maisie")(s) && !MA_R3SEEN(s) }),
+    MA("\"Then you, last round! I've still not told me dad. I'm saving it for the postcard.\"", { when: (s) => LOST("maisie")(s) && MA_R3SEEN(s) }),
     Object.assign(LEARN("maisie_4"), { when: LOST("maisie") }),
     MA((s) => ["\"And you came out nowt for three, they're saying. Don't fret. First run of owt always smokes a bit.\"",
       "\"One for three, you, they're saying. One's a working prototype, love.\"",
@@ -2429,11 +2462,13 @@ scene("talk_maisie_post_placement", {
       { text: "\"Is that extension cord allowed?\"", steps: [
         ME("\"Is that extension cord allowed?\""),
         MA("\"Allowed's a big word, love.\" Cheerfully. \"It's not NOT allowed. Nobody's said owt yet.\""),
-        MA("\"Unlike the junction box at Dome Two. Hums flat. I told a man in a lanyard at lunch.\" A shrug. \"He wrote it on his hand and then washed it.\""),
+        MA("\"Unlike the junction box at Dome Two. Hums flat. I told a man in a lanyard at lunch.\" A shrug. \"He wrote it on his hand and then washed it.\"", { when: (s) => !KNOWS(s, "maisie_x_humming_box") }),
+        MA("\"Unlike that junction box at Dome Two. Still humming flat, I'll bet. Nobody's been near it.\" A shrug. \"You heard me say it. That makes two of us who know.\"", { when: (s) => KNOWS(s, "maisie_x_humming_box") }),
         LEARN("maisie_x_humming_box") ] },
       { text: "\"What are you building?\"", steps: [
         ME("\"What are you building?\""),
-        MA("\"Today? A bench.\" She pats it. \"After that, a hologram you can shake hands with. Every one on this island's a lantern slide with ambitions.\""),
+        MA("\"Today? A bench.\" She pats it. \"After that, a hologram you can shake hands with. Every one on this island's a lantern slide with ambitions.\"", { when: (s) => !KNOWS(s, "maisie_3") }),
+        MA("\"Today? A bench.\" She pats it. \"After that, you know what. The one you can shake hands with. I've not gone off it since the boat.\"", { when: (s) => KNOWS(s, "maisie_3") }),
         LEARN("maisie_3", "maisie_want", "maisie_x_holo_flat"),
         NOTE("maisie", "Wants to build a hologram solid enough to shake hands with, and talks about it as a matter of when."),
         { choice: [
@@ -2472,7 +2507,7 @@ scene("talk_maisie_evening1", {
       { text: "\"How are the roommates?\"", steps: [
         ME("\"How are the roommates?\""),
         MA("\"Grand. Fiona's lit a candle in the window and Leona's read the fire notice twice. Between them we're safe and spooky.\""),
-        MA("\"I like them. Fiona's funnier than she lets on and Leona's sharper than she lets on. I'm exactly what I let on.\"") ] },
+        MA("\"I like them. I reckon Fiona's funnier than she lets on, and Leona's sharper. Ask me again in a week; I've only had 'em since this morning. I'm exactly what I let on.\"") ] },
       { text: "\"Does it really eat socks?\"", steps: [
         ME("\"Does it really eat socks?\""),
         MA("\"Eleven in the drum. Odd ones, every one.\" Darkly. \"It's been keeping the other halves somewhere. I'll find 'em.\"") ] }
@@ -2704,6 +2739,8 @@ const P_FIONA = [
   { when: MET_("sammy"), t: "\"Mr. Counts is usually ten steps behind me. If you are looking for him, turn round.\"" },
   { when: MORN, t: "\"Good morning.\" As if confirming a rumor. \"I am told they happen every day here.\"" }
 ];
+// Rowan hat Fionas Satz zum gemeinsamen Spiel schon gleich danach gehört (pl2_fiona, 47-placement-afternoon.js)
+const FI_SEEN = (s) => KEY("fiona", s) === "placement_r2" && !!(s.scenesDone || {})["pl2_fiona"];
 scene("talk_fiona_post_placement", {
   steps: [
     ...IN("fiona", "post_placement"),
@@ -2711,9 +2748,11 @@ scene("talk_fiona_post_placement", {
     LEARN("fiona_1"),
     T("fiona", "\"Rowan Vance. You have survived the placements.\" A pause, placed with care. \"Most people do. It is the ones who don't that make the stories.\""),
     LEARN("fiona_habit"),
-    { when: WON("fiona"), say: "fiona", text: "\"You threw my demons away, and they did not come back. I have been sitting here deciding whether to forgive them.\"" },
+    { when: (s) => WON("fiona")(s) && !FI_SEEN(s), say: "fiona", text: "\"You threw my demons away, and they did not come back. I have been sitting here deciding whether to forgive them.\"" },
+    { when: (s) => WON("fiona")(s) && FI_SEEN(s), say: "fiona", text: "\"I have decided about my demons.\" A pause, placed with care. \"I forgive them. You, I am still considering.\"" },
     Object.assign(LEARN("fiona_4"), { when: WON("fiona") }),
-    { when: LOST("fiona"), say: "fiona", text: "\"I did warn you. Things that are thrown away come back. It is not a threat. It is a deck.\"" },
+    { when: (s) => LOST("fiona")(s) && !FI_SEEN(s), say: "fiona", text: "\"I did warn you. Things that are thrown away come back. It is not a threat. It is a deck.\"" },
+    { when: (s) => LOST("fiona")(s) && FI_SEEN(s), say: "fiona", text: "\"You have been warned once today about things that come back.\" A slow blink. \"I shan't do it twice. Twice would be a threat.\"" },
     Object.assign(LEARN("fiona_4"), { when: LOST("fiona") }),
     { when: NOPLAY("fiona"), say: "fiona", text: "\"I buried Mr. Counts in the first round. Gently. He thanked me afterwards, which I found rather moving.\"" },
     Object.assign(LEARN("fiona_x_placement", "sammy_x_placement"), { when: NOPLAY("fiona") }),
@@ -2723,7 +2762,7 @@ scene("talk_fiona_post_placement", {
       "\"And you, I hear, took all three. Mr. Whisper has been announcing it to the palms.\""][WINS(s)] },
     TELL("fiona", "rowan_x_placement_record"),
     { when: (s) => !!s.flags["fiona_ferry_candle"], say: "fiona", text: "\"You saw me light the candle earlier.\" A slow blink. \"You did not ask about it. That was well done.\"" },
-    T("fiona", "\"Bungalow four. Maisie Voltage and Leona Helical, and a window I have already improved with lace.\" A pause. \"Maisie will set fire to something before supper. Leona will notice first.\""),
+    T("fiona", "\"Bungalow four. Maisie Voltage and Leona Helical, and a window I have already improved with lace.\" A pause. \"Maisie unpacked a soldering iron before her pillow. I expect she will set fire to something before supper, and that Leona will notice first.\""),
     LEARN("fiona_x_dorm", "maisie_x_dorm", "leona_x_dorm"),
     { choice: [
       { text: "\"Why the parasol?\"", steps: [
@@ -2748,7 +2787,8 @@ scene("talk_fiona_post_placement", {
         ] } ] },
       { text: "\"How are your roommates?\"", steps: [
         ME("\"How are your roommates?\""),
-        T("fiona", "\"I have known them four hours. I brought shortbread, earplugs and a spare candle for each of them, in case.\" Low. \"One should arrive prepared for the living as well as the dead.\""),
+        { when: (s) => !KNOWS(s, "fiona_x_shortbread"), say: "fiona", text: "\"I have known them four hours. I brought shortbread, earplugs and a spare candle for each of them, in case.\" Low. \"One should arrive prepared for the living as well as the dead.\"" },
+        { when: (s) => KNOWS(s, "fiona_x_shortbread"), say: "fiona", text: "\"I have known them four hours. The shortbread has been accepted. The earplugs have not yet been needed.\" Low. \"It is early. One stays prepared.\"" },
         LEARN("fiona_x_shortbread"),
         AFF("fiona", 1, "Asked after her roommates") ] }
     ] },
@@ -2783,7 +2823,8 @@ scene("talk_fiona_evening1", {
     ] },
     { jump: "out" },
     { label: "before" },
-    T("fiona", "\"Supper. I shall say grace, if nobody else does. Somebody should thank the beans.\""),
+    { when: (s) => !KNOWS(s, "fiona_x_says_grace"), say: "fiona", text: "\"Supper. I shall say grace, if nobody else does. Somebody should thank the beans.\"" },
+    { when: (s) => KNOWS(s, "fiona_x_says_grace"), say: "fiona", text: "\"Supper. The grace is ready.\" A slow nod toward the kitchen. \"The beans have no idea what is coming.\"" },
     LEARN("fiona_x_says_grace"),
     { label: "out" },
     ...OUT("fiona", "evening1", 4),
@@ -2843,7 +2884,7 @@ scene("talk_fiona_classes", {
         T("fiona", "\"Half past two. I intend to drift.\" A pause. \"People step aside when I drift. It saves a great deal of time at a fair.\"") ] },
       { text: "\"Bonfire tonight.\"", when: (s) => s.day === 5, steps: [
         ME("\"Bonfire tonight.\""),
-        T("fiona", "\"I am telling a ghost story at twenty to ten. Sit where you can see the sea.\" A slow look. \"It matters for the last line.\"") ] }
+        T("fiona", "\"I am telling a ghost story at twenty to ten. Sit where you can see the sea.\" A slow look. \"It matters for the last line.\""), { flag: "fiona_said_story_time" } ] }
     ] },
     ...OUT("fiona", "classes"),
     ...POOL("fiona", P_FIONA),
@@ -2908,7 +2949,7 @@ scene("talk_fiona_bonfire", {
     { jump: "out" },
     { label: "fire" },
     { text: "Fiona sits on the log nearest the sea, very upright, her face lit from below like a portrait somebody meant to be unsettling." },
-    T("fiona", (s) => s.minutes < 1300 ? "\"I am telling a ghost story at twenty to ten. A proper one, from home, with an ending.\" A slow look. \"Sit where you can see the sea. It matters for the last line.\"" : "\"The story has been told.\" A slow look at the sea. \"If you heard the bell at the end, you know. If you didn't, I won't tell it twice in one night.\""),
+    T("fiona", (s) => s.minutes < 1300 ? (s.flags["fiona_said_story_time"] ? "\"Twenty to ten. A proper one, from home, with an ending.\" A slow look. \"You remember where to sit.\"" : "\"I am telling a ghost story at twenty to ten. A proper one, from home, with an ending.\" A slow look. \"Sit where you can see the sea. It matters for the last line.\"") : "\"The story has been told.\" A slow look at the sea. \"If you heard the bell at the end, you know. If you didn't, I won't tell it twice in one night.\""),
     LEARN("fiona_x_ghost_story"),
     { label: "out" },
     ...OUT("fiona", "bonfire"),
@@ -3047,15 +3088,19 @@ const P_LEONA = [
   "\"Somebody left a deck on a table in the Library today. I didn't touch it.\" A pause. \"I noted the time.\"",
   { when: AFTN, t: "\"It's warm.\" Mild. \"I don't mind. I'm told I don't mind most things.\"" }
 ];
+// Rowan hat Leonas Satz gleich nach Runde 3 schon gehört (pl3_opp, 47-placement-afternoon.js)
+const LE_R3SEEN = (s) => (s.vars || {})["placement_r3"] === "leona" && !!(s.scenesDone || {})["pl3_opp"];
 scene("talk_leona_post_placement", {
   steps: [
     ...IN("leona", "post_placement"),
     { text: "In the far corner of the Library, between the local history shelf and a window nobody has opened in years, Leona sits with a folder of old campus maps and a pencil sharpened to a chisel point." },
     LEARN("leona_5"),
     T("leona", "\"Hello, Rowan. You've found the quietest chair on the island. I've only had it an hour.\""),
-    { when: WON("leona"), say: "leona", text: "\"You beat me in the last round. You deserved to. I played my average.\"" },
+    { when: (s) => WON("leona")(s) && !LE_R3SEEN(s), say: "leona", text: "\"You beat me in the last round. You deserved to. I played my average.\"" },
+    { when: (s) => WON("leona")(s) && LE_R3SEEN(s), say: "leona", text: "\"I've been over the last round again. You still deserved it. I still played my average.\"" },
     Object.assign(LEARN("leona_6"), { when: WON("leona") }),
-    { when: LOST("leona"), say: "leona", text: "\"I beat you in the last round. I'm not entirely sure how. You may have been tired.\"" },
+    { when: (s) => LOST("leona")(s) && !LE_R3SEEN(s), say: "leona", text: "\"I beat you in the last round. I'm not entirely sure how. You may have been tired.\"" },
+    { when: (s) => LOST("leona")(s) && LE_R3SEEN(s), say: "leona", text: "\"I've been over the last round again. I still don't know how I won it.\" Mild. \"I've stopped suspecting you of being tired. It's a theory without evidence.\"" },
     { when: NOPLAY("leona"), say: "leona", text: "\"One and one, and then the last. I'm an average player. I don't mind saying so.\"" },
     Object.assign(LEARN("leona_x_placement", "leona_6"), { when: NOPLAY("leona") }),
     { when: NOPLAY("leona"), say: "leona", text: (s) => ["\"You went none for three, I heard. That happens to someone every year.\" Mild. \"It's useful. Nobody watches you afterwards.\"",
@@ -3117,7 +3162,7 @@ scene("talk_leona_evening1", {
     ...IN("leona", "evening1"),
     { text: "Leona sits at the very end of the boardwalk past bungalow four, a paperback open on her knee, reading by the light from somebody's window." },
     { when: (s) => !SUPPED(s), jump: "before" },
-    { when: (s) => !!s.flags["supper_leona_viktor"], say: "leona", text: "\"Viktor Hale knows the Thornrigg Edge case.\" Mild. \"Most people only ask about the rope.\"" },
+    { when: (s) => !!s.flags["supper_leona_viktor"], say: "leona", text: "\"Viktor Hale knows the Thornrigg Edge case.\" Mild. \"He said most people only ask about the rope. He's right.\"" },
     Object.assign(LEARN("leona_x_notices_viktor"), { when: (s) => !!s.flags["supper_leona_viktor"] }),
     { when: (s) => !!s.flags["supper_leona_viktor"], text: "It is the second time she has said something about him tonight. For Leona, that is very nearly a parade." },
     { when: (s) => !s.flags["supper_leona_viktor"], say: "leona", text: "\"Supper was good. I had the seat by the door. Viktor Hale came in last, with mud to the knee.\" Mild. \"Nobody else noticed the mud was dry.\"" },
@@ -3139,7 +3184,8 @@ scene("talk_leona_evening1", {
     T("leona", "\"Good night, Rowan. The board goes at quarter to eight. I'll be there at twenty to. Nobody will notice.\""),
     { jump: "out" },
     { label: "before" },
-    T("leona", "\"Supper is at six. I'll take the seat by the door. I always do.\" A pause. \"It's the best one for watching who comes in late.\""),
+    { when: (s) => !KNOWS(s, "leona_x_seat_by_door"), say: "leona", text: "\"Supper is at six. I'll take the seat by the door. I always do.\" A pause. \"It's the best one for watching who comes in late.\"" },
+    { when: (s) => KNOWS(s, "leona_x_seat_by_door"), say: "leona", text: "\"Supper. You know where I'll be.\" A pause. \"By the door. It's the best seat for watching who comes in late.\"" },
     LEARN("leona_x_seat_by_door"),
     { label: "out" },
     ...OUT("leona", "evening1", 4),

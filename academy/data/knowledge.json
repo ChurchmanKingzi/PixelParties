@@ -906,6 +906,15 @@
    "how": "Play her and lose or win; she writes it down in front of you.",
    "sources": [
     {
+     "scene": "pl3_inya",
+     "file": "47-placement-afternoon.js",
+     "day": 1,
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "mit KNOWS nur „The notebook.“ statt Erklärung",
+     "note": "Runde Vertrautheit/Wiederholung: Rückbezug statt Neuerzählung, wenn schon gehört"
+    },
+    {
      "scene": "post_inya",
      "file": "33-lounge-a.js",
      "day": 1,
@@ -3846,6 +3855,17 @@
      "cond": "option \"Come down one evening and see for yourself.\""
     },
     {
+     "scene": "talk_jessica_evening1",
+     "file": "93-talk-g4.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "21:30",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Option „Come down one evening“; kennt Rowan die Regel schon (chat_jessica, isle_jessica), nur Rückbezug („You know my terms“)",
+     "note": "k37: Wiederholung vermieden"
+    },
+    {
      "scene": "talk_jessica_club_fair",
      "file": "93-talk-g4.js",
      "day": 3,
@@ -4374,6 +4394,17 @@
      "to": "23:59",
      "how": "told",
      "learner": "rowan"
+    },
+    {
+     "scene": "talk_georgie_evening1",
+     "file": "93-talk-g4.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "21:00",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "erzählt nur, wenn Rowan es noch nicht weiß (chat_georgie, amb_georgie); sonst Rückbezug („The verbs again. I'm still behind.“)",
+     "note": "k37: Wiederholung vermieden"
     },
     {
      "scene": "amb_georgie",
@@ -5096,6 +5127,15 @@
    "deep": false,
    "how": "She says it plainly if asked why she works so much.",
    "sources": [
+    {
+     "scene": "isle_livvie",
+     "file": "34-lounge-b.js",
+     "day": 1,
+     "how": "told",
+     "learner": "rowan",
+     "cond": "ohne KNOWS (chat_livvie): Stipendium erzählt; sonst „You know about next year.“",
+     "note": "Runde Vertrautheit/Wiederholung: Rückbezug statt Neuerzählung, wenn schon gehört"
+    },
     {
      "scene": "chat_livvie",
      "file": "34-lounge-b.js",
@@ -7203,6 +7243,15 @@
    "deep": false,
    "how": "Common knowledge; Nathan announces it on Day 1.",
    "sources": [
+    {
+     "scene": "isle_rana",
+     "file": "37-bridge.js",
+     "day": 1,
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Abschnitt „after“; Flag rana_said_repeating: schon in pl1_rana gesagt → „Once is plenty.“",
+     "note": "Runde Vertrautheit/Wiederholung: Rückbezug statt Neuerzählung, wenn schon gehört"
+    },
     {
      "scene": "isle_rana",
      "file": "37-bridge.js",
@@ -19432,6 +19481,15 @@
      "scene": "talk_silas_week2",
      "file": "93-talk-g7.js",
      "day": 8,
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Option „Could I climb up, sometime?“; hat Rowan in der ersten Woche schon gefragt, erinnert Mr. Grieve daran",
+     "note": "k37"
+    },
+    {
+     "scene": "talk_silas_week2",
+     "file": "93-talk-g7.js",
+     "day": 8,
      "from": "16:00",
      "to": "20:00",
      "how": "inferred",
@@ -20382,6 +20440,15 @@
      "learner": "rowan",
      "cond": "Option „What should a first-year buy first?“",
      "note": "Runde 10: wiederhergestellt"
+    },
+    {
+     "scene": "talk_dex_day2",
+     "file": "93-talk-g7.js",
+     "day": 2,
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Option „What should a first-year buy first?“ nur, wenn Rowan den Rat noch nicht hat; sonst „Sleeves and a mat, you said. Which sleeves?“ (lernt nichts Neues)",
+     "note": "k37: Wiederholung vermieden"
     }
    ]
   },
@@ -44815,6 +44882,15 @@
    "how": "Mention Georgie to him on the ferry.",
    "sources": [
     {
+     "scene": "pl1_branden",
+     "file": "47-placement-afternoon.js",
+     "day": 1,
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Option „Who are you hoping for next?“; mit KNOWS (chat_branden) Rückbezug „The nine friendlies.“",
+     "note": "Runde Vertrautheit/Wiederholung: Rückbezug statt Neuerzählung, wenn schon gehört"
+    },
+    {
      "scene": "ferry_branden",
      "file": "32-deck-b.js",
      "day": 1,
@@ -56030,6 +56106,15 @@
    "how": "",
    "sources": [
     {
+     "scene": "isle_georgie",
+     "file": "31-deck-a.js",
+     "day": 1,
+     "how": "told",
+     "learner": "rowan",
+     "cond": "ohne KNOWS: Suite mit fünf Türen erzählt; mit KNOWS (chat_georgie): nur Rückbezug „Still five.“",
+     "note": "Runde Vertrautheit/Wiederholung: Rückbezug statt Neuerzählung, wenn schon gehört"
+    },
+    {
      "scene": "chat_georgie",
      "file": "33a-pippa-georgie.js",
      "day": 1,
@@ -60645,6 +60730,15 @@
    "how": "",
    "sources": [
     {
+     "scene": "isle_junho",
+     "file": "34-lounge-b.js",
+     "day": 1,
+     "how": "told",
+     "learner": "rowan",
+     "cond": "mit KNOWS (chat_junho) als Fortsetzung „An update on the room document“",
+     "note": "Runde Vertrautheit/Wiederholung: Rückbezug statt Neuerzählung, wenn schon gehört"
+    },
+    {
      "scene": "chat_junho",
      "file": "34-lounge-b.js",
      "day": 1,
@@ -61170,6 +61264,15 @@
    "deep": false,
    "how": "",
    "sources": [
+    {
+     "scene": "isle_eloise",
+     "file": "34-lounge-b.js",
+     "day": 1,
+     "how": "told",
+     "learner": "rowan",
+     "cond": "mit KNOWS (chat_eloise) „Marit's still orange“ statt Neuvorstellung",
+     "note": "Runde Vertrautheit/Wiederholung: Rückbezug statt Neuerzählung, wenn schon gehört"
+    },
     {
      "scene": "chat_eloise",
      "file": "34-lounge-b.js",
@@ -63202,6 +63305,15 @@
    "deep": false,
    "how": "",
    "sources": [
+    {
+     "scene": "isle_freddie",
+     "file": "36-stern-b.js",
+     "day": 1,
+     "how": "told",
+     "learner": "rowan",
+     "cond": "nach chat_freddie_1 nur die neuen Einzelheiten (Wanne, Becken mit Ecken)",
+     "note": "Runde Vertrautheit/Wiederholung: Rückbezug statt Neuerzählung, wenn schon gehört"
+    },
     {
      "scene": "chat_freddie",
      "file": "36-stern-b.js",
@@ -66007,6 +66119,15 @@
      "learner": "rowan",
      "cond": "Lounge nachmittags",
      "note": "ab Tag 2: Lounge 14–18, Theater 18–21"
+    },
+    {
+     "scene": "sf_shadow",
+     "file": "43-sammy-fiona.js",
+     "day": 3,
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Option „Why her?“; nach chat_sammy_orbit (Fähre) „I told you on the boat.“",
+     "note": "Runde Vertrautheit/Wiederholung: Rückbezug statt Neuerzählung, wenn schon gehört"
     },
     {
      "scene": "sf_shadow",
@@ -70821,6 +70942,15 @@
    "deep": false,
    "how": "",
    "sources": [
+    {
+     "scene": "chal_sunny",
+     "file": "46-isle-challenge.js",
+     "day": 1,
+     "how": "told",
+     "learner": "rowan",
+     "cond": "umformuliert: Sunnys Beobachtung von heute („hardly been out since we landed“), kein Urteil",
+     "note": "Runde Vertrautheit: Tag-1-Urteil als Beobachtung"
+    },
     {
      "scene": "chal_freddie",
      "file": "46-isle-challenge.js",
@@ -76097,6 +76227,15 @@
      "scene": "pl1_rana",
      "file": "47-placement-afternoon.js",
      "day": 1,
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Flag rana_said_repeating: nur einmal beklagt (isle_rana „after“ oder pl1_rana)",
+     "note": "Runde Vertrautheit/Wiederholung: Rückbezug statt Neuerzählung, wenn schon gehört"
+    },
+    {
+     "scene": "pl1_rana",
+     "file": "47-placement-afternoon.js",
+     "day": 1,
      "from": "13:56",
      "to": "14:29",
      "how": "told",
@@ -76414,6 +76553,15 @@
    "deep": false,
    "how": "",
    "sources": [
+    {
+     "scene": "pl2_tomi",
+     "file": "47-placement-afternoon.js",
+     "day": 1,
+     "how": "told",
+     "learner": "rowan",
+     "cond": "umformuliert: „hasn't looked all right once today“ statt „never all right“",
+     "note": "Runde Vertrautheit: Tag-1-Urteil als Beobachtung"
+    },
     {
      "scene": "pl2_tomi",
      "file": "47-placement-afternoon.js",
@@ -78275,6 +78423,17 @@
      "learner": "rowan"
     },
     {
+     "scene": "talk_willas_evening1",
+     "file": "93-talk-g4.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:00",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Option „Who's the captain?“ nur, wenn Rowan es noch nicht weiß; sonst Option „What's the captain like?“ ohne Neuigkeit",
+     "note": "k37: Wiederholung vermieden"
+    },
+    {
      "scene": "talk_saoirse_day2",
      "file": "93-talk-g5.js",
      "day": 2,
@@ -79103,6 +79262,16 @@
    "how": "",
    "sources": [
     {
+     "scene": "talk_cas_post_placement",
+     "file": "93-talk-g3.js",
+     "day": 1,
+     "to": "18:00",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Option „Do you love boats, or just this one?“ (mit Rückbezug, wenn schon am Bootshaus gehört)",
+     "note": "Runde Vertrautheit/Wiederholungen: Fundstelle ergänzt"
+    },
+    {
      "scene": "amb_cas",
      "file": "91-ambient.js",
      "day": 2,
@@ -79131,6 +79300,15 @@
      "to": "23:00",
      "how": "told",
      "learner": "rowan"
+    },
+    {
+     "scene": "amb_cas",
+     "file": "91-ambient.js",
+     "day": 2,
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Quad, gerade Tage; mit KNOWS (talk_cas_evening1) „Still practicing for that final“",
+     "note": "Runde Vertrautheit/Wiederholung: Rückbezug statt Neuerzählung, wenn schon gehört"
     },
     {
      "scene": "amb_cas",
@@ -89401,6 +89579,15 @@
      "learner": "rowan",
      "cond": "Option „Who's number one?“",
      "note": "wiederhergestellt (r10) aus der Fassung vor dem Situationsmodus"
+    },
+    {
+     "scene": "talk_saoirse_day2",
+     "file": "93-talk-g5.js",
+     "day": 2,
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Option „What's the captain like?“, wenn Rowan schon weiß, wer Nummer eins ist (sonst „Who's number one?“)",
+     "note": "k37: Rowan fragt nicht nach Bekanntem"
     }
    ],
    "added_by": "k12"
@@ -90090,6 +90277,15 @@
      "scene": "talk_kenji_bonfire",
      "file": "93-talk-g5.js",
      "day": 5,
+     "how": "told",
+     "learner": "rowan",
+     "cond": "„I said that already“ nur, wenn Rowan es schon von ihm gehört hat (post_placement)",
+     "note": "k37"
+    },
+    {
+     "scene": "talk_kenji_bonfire",
+     "file": "93-talk-g5.js",
+     "day": 5,
      "from": "19:00",
      "how": "told",
      "learner": "rowan"
@@ -90451,6 +90647,17 @@
      "how": "told",
      "learner": "rowan",
      "note": "Neufassung 2026-11 (Tag 1 ausgebaut, ab Tag 2 Situationsmodus)"
+    },
+    {
+     "scene": "talk_keoni_evening1",
+     "file": "93-talk-g6.js",
+     "day": 1,
+     "from": "20:00",
+     "to": "23:30",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Option „What happens if I get locked out?“; schon gehört (post_placement): Rückbezug „Same as I said“",
+     "note": "k37: Wiederholung vermieden"
     }
    ],
    "added_by": "k12"
@@ -90989,6 +91196,15 @@
      "how": "told",
      "learner": "rowan",
      "note": "Neufassung 2026-11 (Tag 1 ausgebaut, ab Tag 2 Situationsmodus)"
+    },
+    {
+     "scene": "talk_santangel_day2",
+     "file": "93-talk-g7.js",
+     "day": 2,
+     "how": "told",
+     "learner": "rowan",
+     "cond": "im Büro: Option „Why a ledger?“ nur, wenn Rowan es nicht schon an Tag 1 gehört hat; sonst „I've started it.“",
+     "note": "k37: Wiederholung vermieden"
     },
     {
      "scene": "talk_santangel_day2",
@@ -91907,6 +92123,36 @@
     }
    ],
    "added_by": "k32"
+  },
+  "octavia_x_council_hours": {
+   "who": "octavia",
+   "cat": "habit",
+   "text": "The student council takes petitions at noon on weekdays and sits on Mondays and Thursdays at two; Octavia sums it up as 'nothing in student life happens without a signature. Mine.'",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "talk_octavia_post_placement",
+     "file": "93-talk-g5.js",
+     "day": 1,
+     "from": "16:10",
+     "to": "18:00",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Option „What does the council actually do?“",
+     "note": "k37: neu, damit Tag 2 die drei Sätze nicht wörtlich wiederholt"
+    },
+    {
+     "scene": "talk_octavia_day2",
+     "file": "93-talk-g5.js",
+     "day": 2,
+     "how": "told",
+     "learner": "rowan",
+     "cond": "erzählt nur, wenn Rowan es noch nicht weiß; sonst Rückbezug („the three sentences I gave you yesterday“)",
+     "note": "k37"
+    }
+   ],
+   "added_by": "k37"
   }
  },
  "relBase": {

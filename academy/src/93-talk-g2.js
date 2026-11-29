@@ -29,6 +29,11 @@
 //   Viktors erfundene Fälle: viktor_case_ashbeck (Club Fair), viktor_case_glasshollow (Bonfire), viktor_case_quillan (Night Market),
 //   viktor_case_marrow (Beach Day). Gesetzt wird außerdem tobias_said_saltgate (wie in 38-rows.js), wenn er Saltgate nennt, und
 //   chat_nathan_3 (wie 31-deck-a.js), wenn Nathan am ersten Abend sein Beweis-Notizbuch zeigt.
+// VERTRAUTHEIT UND WIEDERHOLUNGEN (Autor): An Tag 1 kennen sich die Figuren erst seit dem Morgen (Ausnahmen nur laut Bibel, bonds
+//   mit from: 0, z. B. Inya und Georgie). Urteile über Gewohnheiten oder Charakter anderer daher nur als erster Eindruck, Vermutung
+//   oder Beobachtung von heute. Was Rowan schon gehört haben kann (KNOWS, Flag, scenesDone, z. B. Fähre, Inselszenen, die Zeilen
+//   gleich nach einem Placement-Spiel in 47-placement-afternoon.js: pl2_<id>, pl3_opp, AFTER-Szenen), wird nicht noch einmal
+//   erzählt: dann steht eine Rückbezug-Fassung daneben (Fundstellen: data/knowledge/k36.json).
 (function(world,scene){
 const W = STORY.world, L = W.locations, EPOCH = STORY.epoch, DAYS = STORY.days || { todTonight: () => false };
 
@@ -49,6 +54,10 @@ const WON = (k) => (s) => (s.duels || {})[k] === "won";
 const R2 = (id) => (s) => s.vars["placement_r2"] === id, R3 = (id) => (s) => s.vars["placement_r3"] === id;
 const WINS = (s) => PLACEMENT(s).wins;
 const SUPPED = F("supper_done");
+// Szenen, die Rowan schon gesehen hat (s.scenesDone); R3SEEN: Rowans Gegner der dritten Runde hat seinen Satz gleich nach dem Spiel
+//   schon gesagt (pl3_opp, 47-placement-afternoon.js), dann im Gespräch danach nur ein Rückbezug
+const SC = (id) => (s) => !!(s.scenesDone || {})[id];
+const R3SEEN = SC("pl3_opp");
 const COINS_OK = (n) => (s) => (s.coins || 0) >= n;
 // Bezeichnungen, solange Rowan den Namen nicht kennt (wie DATA.alias bzw. 47-placement-afternoon.js)
 const AL = Object.assign({ nathan: "Spiky-haired boy", baylee: "Very tall boy in a straw hat", ed: "Boy in a battered hat", tomi: "Boy in a yellow bandana",
@@ -122,11 +131,14 @@ const P_NATHAN = [
 
 TALK("nathan", "post_placement", [
   NAR(`Nathan has taken the base apart and rebuilt it as a scoreboard: rows of socks across the floor of bungalow 7, one sock per name, in an order nobody else could follow.`),
-  SAY("nathan", `"YOU BEAT ME! In the derby! I'm two and one and the one is YOU, so it doesn't count, it's a family loss!"`, { when: N_LOST_ROWAN }),
+  SAY("nathan", `"YOU BEAT ME! In the derby! I'm two and one and the one is YOU, so it doesn't count, it's a family loss!"`, { when: AND(N_LOST_ROWAN, NOT(R3SEEN)) }),
+  SAY("nathan", `"Still a family loss! I've decided. I've told Baylee. He said 'yup', so it's official."`, { when: AND(N_LOST_ROWAN, R3SEEN) }),
   Object.assign(LEARN("nathan_x_placement"), { when: N_LOST_ROWAN }),
-  SAY("nathan", `"THREE AND OH! Me! I beat my own ROOMMATE! I've already written to my mom! I haven't, I can't find a stamp, but in my HEAD!"`, { when: N_BEAT_ROWAN }),
+  SAY("nathan", `"THREE AND OH! Me! I beat my own ROOMMATE! I've already written to my mom! I haven't, I can't find a stamp, but in my HEAD!"`, { when: AND(N_BEAT_ROWAN, NOT(R3SEEN)) }),
+  SAY("nathan", `"Still three and oh! I checked! It didn't wear off! I've written to my mom in my HEAD! Twice!"`, { when: AND(N_BEAT_ROWAN, R3SEEN) }),
   Object.assign(LEARN("nathan_x_placement"), { when: N_BEAT_ROWAN }),
-  SAY("nathan", `"Two and one! Bell got me in the last one. She played like she was mad at the cards personally. I've never been so scared of a bunny clip."`, { when: NOT(N_DERBY) }),
+  SAY("nathan", `"Two and one! Bell got me in the last one. She played like she was mad at the cards personally. I've never been so scared of a bunny clip."`, { when: AND(NOT(N_DERBY), NOT(SC("pl3_nathan"))) }),
+  SAY("nathan", `"Still two and one! I've been saying it all afternoon. I've never been so scared of a bunny clip as I was of Bell's."`, { when: AND(NOT(N_DERBY), SC("pl3_nathan")) }),
   Object.assign(LEARN("nathan_x_placement"), { when: NOT(N_DERBY) }),
   SAY("nathan", (s) => [
     `"And you went oh and three, but you got a RARE out of it! I got a pack. A pack's just paper till you open it. A rare's a rare!"`,
@@ -153,7 +165,8 @@ TALK("nathan", "post_placement", [
     OPT(`"Well played today, Nathan."`, [
       SAY("nathan", `"…Yeah?" For a second he is very quiet. Then, all at once: "Say it again at supper. Loudly. So the whole row hears."`),
       AFF("nathan", 1, "Said well played"),
-      SAY("nathan", `"Four brothers, at home. In Brinehaven, right on the harbor. You had to shout to get the salt. Nobody ever said 'well played'. They said 'pass the salt' and 'you're in my chair'."`),
+      SAY("nathan", `"Four brothers, at home. In Brinehaven, right on the harbor. You had to shout to get the salt. Nobody ever said 'well played'. They said 'pass the salt' and 'you're in my chair'."`, { when: NOT(KN("nathan_3")) }),
+      SAY("nathan", `"At home nobody says it. You've heard about the dinner table. Nobody ever said 'well played'. They said 'pass the salt' and 'you're in my chair'."`, { when: KN("nathan_3") }),
       LEARN("nathan_3"),
       NOTE("nathan", "One of four brothers from Brinehaven, a harbor town; learned to shout to be heard at dinner.") ]),
     OPT(`"Supper's at six, right?"`, [
@@ -179,7 +192,7 @@ TALK("nathan", "evening1", [
       Object.assign(TELL("nathan", "rowan_x_online_handle"), { when: (s) => !!s.flags["row_knows_handle"] }),
       Object.assign(TELL("nathan", "rowan_x_aunt_dee"), { when: (s) => !!s.flags["told_row_laundromat"] }),
       Object.assign(LEARN("nathan_2"), { when: (s) => !s.flags["row_knows_handle"] }),
-  SAY("nathan", `"And you sat with US!" He nudges your knee with his. "Unit. I said unit. Baylee passed the rice. That's Baylee for 'I love you'."`, { when: F("supper_with_roommates") }),
+  SAY("nathan", `"And you sat with US!" He nudges your knee with his. "Unit. I said unit. Baylee passed the rice. I THINK that's Baylee for 'I love you'. I'm still learning Baylee. It's a hard language."`, { when: F("supper_with_roommates") }),
   SAY("nathan", `"Tell the spoon. Who tells a SPOON? …I'm going to tell the spoon. I'm going to tell it everything."`),
   NAR(`There is a battered notebook on his knees, held shut with a rubber band and a great deal of hope.`),
   { choice: [
@@ -401,7 +414,8 @@ const P_BAYLEE = [
 TALK("baylee", "post_placement", [
   NAR(`Baylee is sitting on the edge of the deep-blue bed, unlacing his boots with great care, as if they had done a hard day's work and deserved it.`),
   SAY("baylee", `"Good game." A long pause. "You saw the Trex coming. Most don't."`, { when: B_LOST_ROWAN }),
-  SAY("baylee", `"Three and oh." He looks at his hands as if they had done it without him. "…Sorry. Good game."`, { when: B_BEAT_ROWAN }),
+  SAY("baylee", `"Three and oh." He looks at his hands as if they had done it without him. "…Sorry. Good game."`, { when: AND(B_BEAT_ROWAN, NOT(R3SEEN)) }),
+  SAY("baylee", `"Said sorry already." He looks at his hands as if they had done it without him. "Still am. Bit."`, { when: AND(B_BEAT_ROWAN, R3SEEN) }),
   Object.assign(LEARN("baylee_x_placement"), { when: B_BEAT_ROWAN }),
   SAY("baylee", `"Two and one." A pause. "Last one was a girl with a book. Never looked up from it. Beat me anyway."`, { when: NOT(B_DERBY) }),
   Object.assign(LEARN("baylee_x_placement"), { when: NOT(B_DERBY) }),
@@ -414,20 +428,25 @@ TALK("baylee", "post_placement", [
       SAY("baylee", `"Little arms. Strong, though. People laugh. Shouldn't."`),
       NOTE("baylee", "Knows the real dinosaur behind every Gigantisaur card, and what the card gets wrong (the Trex's arms, for one).") ]),
     OPT(`"Tired?"`, [
-      SAY("baylee", `"Been up since half past four." A pause. "Always am."`),
+      SAY("baylee", `"Been up since half past four." A pause. "Always am."`, { when: NOT(KN("baylee_1")) }),
+      SAY("baylee", `"Half four." A pause. "Same as always. You know."`, { when: KN("baylee_1") }),
       LEARN("baylee_1"),
       NOTE("baylee", "Gets up at half past four every morning."),
-      SAY("baylee", `"Dairy farm, back home. North of everything." A long pause. "Cows don't wait."`),
+      SAY("baylee", `"Dairy farm, back home. North of everything." A long pause. "Cows don't wait."`, { when: NOT(KN("baylee_x_dairy_farm")) }),
+      SAY("baylee", `"Cows back home are up by now. Tomorrow, I mean." A long pause. "Body doesn't know I've left."`, { when: KN("baylee_x_dairy_farm") }),
       LEARN("baylee_x_dairy_farm") ]),
-    OPT(`"Where did you learn to play?"`, [
+    OPT(`"Still glad somebody left that starter deck?"`, { when: KN("baylee_3"), steps: [
+      SAY("baylee", `"Yup." A long pause, while he sets one boot beside the other. "Late start. Still a start."`),
+      AFF("baylee", 1, "Remembered how he started") ] }),
+    OPT(`"Where did you learn to play?"`, { when: NOT(KN("baylee_3")), steps: [
       SAY("baylee", `"Feed store." A long pause, while he sets one boot beside the other. "Starter deck on the counter. Nobody came back for it."`),
       SAY("baylee", `"Year ago. Bit more." He looks at his hands. "Late start. Still a start."`),
       LEARN("baylee_3"),
       NOTE("baylee", "Found the game at nineteen, from a starter deck left on a feed-store counter."),
-      AFF("baylee", 1, "Asked how he started") ]),
+      AFF("baylee", 1, "Asked how he started") ] }),
     OPT("Leave him to his boots.")
   ] },
-  SAY("baylee", `"Supper at six." A pause. "Nathan'll tell you. Every five minutes."`)
+  SAY("baylee", `"Supper at six." A pause. "Nathan's told me. Four times."`)
 ], [
   SAY("baylee", `"Supper at six." He sets the boots side by side, toes level.`)
 ]);
@@ -664,7 +683,8 @@ TALK("ed", "post_placement", [
       LEARN("ed_4"),
       SAY("ed", `"Two against is still one for, technically. Mine."`) ]),
     OPT(`"Go on, then. I'll hold your hat."`, [
-      SAY("ed", `"Nobody holds the hat." Quite serious, for about a second; then the grin is back. "But you can watch. Watching's nearly as good."`),
+      SAY("ed", `"Nobody holds the hat." Quite serious, for about a second; then the grin is back. "But you can watch. Watching's nearly as good."`, { when: NOT(KN("ed_dislike_5")) }),
+      SAY("ed", `"Rule one, remember? Nobody holds the hat." Quite serious, for about a second; then the grin is back. "But you can watch. Watching's nearly as good."`, { when: KN("ed_dislike_5") }),
       LEARN("ed_1", "ed_dislike_5"),
       NAR(`He swings out over the water, lets go at the top, and comes up laughing, with the hat still on.`),
       AFF("ed", 1, "Egged me on"),
@@ -714,7 +734,8 @@ TALK("ed", "evening1", [
 TALK("ed", "day2", [
   ...PREB(PRE2),
   SAY("ed", `"The board's up! I'm on it! Somewhere near the bottom, where the view's best."`, { when: (s) => s.minutes < 600 }),
-  SAY("ed", `"And there's a whole speech at nine about the rules! I'm sitting right at the front. I'm writing down every place they say not to go."`, { when: (s) => s.minutes < 540 }),
+  SAY("ed", `"And there's a whole speech at nine about the rules! I'm sitting right at the front. I'm writing down every place they say not to go."`, { when: (s) => s.minutes < 540 && !s.flags["talk_ed_evening1_seen"] }),
+  SAY("ed", `"Front row at nine, like I said! I've sharpened two pencils. Every place they say not to go, I'm writing down."`, { when: (s) => s.minutes < 540 && !!s.flags["talk_ed_evening1_seen"] }),
   Object.assign(LEARN("ed_x_forbidden_list"), { when: (s) => s.minutes < 540 }),
   SAY("ed", `"'The wild island only in daylight, and never alone.'" He has it word for word. "Never ALONE, Rowan. So all I need is a buddy."`, { when: (s) => s.minutes >= 600 }),
   SAY("ed", `"And Umbra House is CLOSED. Keep off. That's the best sign I've ever heard of, and I haven't even seen it yet."`, { when: (s) => s.minutes >= 600 }),
@@ -907,7 +928,8 @@ TALK("tomi", "post_placement", [
   LEARN("tomi_x_dorm", "ed_x_dorm", "viktor_x_dorm"),
   { choice: [
     OPT(`"How did yours go?"`, [
-      SAY("tomi", `"Oh and three. Borrowed deck. Gave it back with a thank-you note and a fresh sleeve on every card."`),
+      SAY("tomi", `"Oh and three. Borrowed deck. Gave it back with a thank-you note and a fresh sleeve on every card."`, { when: NOT(KN("tomi_x_placement")) }),
+      SAY("tomi", `"Same as I told you by the board. Oh and three, deck back with a thank-you note." A beat. "A fresh sleeve on every card. I didn't mention the sleeves."`, { when: KN("tomi_x_placement") }),
       LEARN("tomi_x_placement", "tomi_deck"),
       SAY("tomi", `"Placements are compulsory. Playing isn't my line." A shrug. "I'm retired."`),
       NOTE("tomi", "Played the placements on a borrowed deck because they are compulsory; doesn't keep a deck of his own."),
@@ -1160,10 +1182,11 @@ TALK("viktor", "post_placement", [
 TALK("viktor", "evening1", [
   NAR(`The table has been cleared, and Viktor has spread a sheet of tracing paper over the end of it, weighed down with a salt cellar and a mug. It is a map of the island, half drawn, in pencil.`),
   LEARN("viktor_2"),
-  SAY("viktor", `"The official one has the falls three hundred meters too far east." He taps the place. "And no path. There's a path."`),
+  SAY("viktor", `"The official one has the falls three hundred meters too far east." He taps the place. "And no path. There's a path."`, { when: NF("talk_viktor_post_placement_seen") }),
+  SAY("viktor", `"The official one has the falls three hundred meters too far east." He taps the place. "And still no path. You've seen where it starts."`, { when: F("talk_viktor_post_placement_seen") }),
   { choice: [
     OPT(`"Show me the path."`, [
-      NAR(`He looks at you properly, which he does not often do. Then he takes the pencil and draws it for you: up past the falls, along the ridge, and stopping where the paper stops.`),
+      NAR(`He looks at you properly, which today he has hardly done. Then he takes the pencil and draws it for you: up past the falls, along the ridge, and stopping where the paper stops.`),
       SAY("viktor", `"That's as far as I've walked. The rest would be guessing. I don't draw guessing."`),
       LEARN("viktor_like_1"),
       AFF("viktor", 2, "Asked to be shown the route") ]),
@@ -1343,6 +1366,8 @@ TALK("viktor", "tod", [
 // Placements: Runde 1 gegen Fiona verloren („how fitting“); gegen Rowan ggf. in Runde 2 oder 3. Strang 43 (sf_stage) wird gelesen.
 const S_ROWAN_WON = OR(AND(R2("sammy"), WON("placement_r2")), AND(R3("sammy"), WON("placement_r3")));
 const S_ROWAN_LOST = OR(AND(R2("sammy"), NOT(WON("placement_r2"))), AND(R3("sammy"), NOT(WON("placement_r3"))));
+// Rowan hat Sammys Satz zum gemeinsamen Spiel gleich danach gehört (pl2_sammy nach Runde 2, pl3_opp nach Runde 3)
+const S_SEEN = OR(AND(R2("sammy"), SC("pl2_sammy")), AND(R3("sammy"), SC("pl3_opp")));
 const SFS = (s) => s.vars["sf_stage"] || 0;
 const P_SAMMY = [
   { when: UPK(), t: (s) => `"${CAP(UP(s).t)}." Low and slow, like a prophecy. Then, ordinary: "It's on the noticeboard. I just wanted to say it like that."` },
@@ -1360,14 +1385,16 @@ TALK("sammy", "post_placement", [
   LEARN("sammy_1"),
   SAYA("sammy", `"Sammy Counts." Low and slow. "Nobody knows my deck."`),
   MET("sammy", "Sammy Counts"),
-  SAY("sammy", `"You beat me. Earlier." Low; then, in his ordinary voice: "No, it's fine. It was a good game. I've written it down."`, { when: S_ROWAN_WON }),
+  SAY("sammy", `"You beat me. Earlier." Low; then, in his ordinary voice: "No, it's fine. It was a good game. I've written it down."`, { when: AND(S_ROWAN_WON, NOT(S_SEEN)) }),
+  SAY("sammy", `"I've written our game down." Low; then, in his ordinary voice: "The losing part. It reads better than it played."`, { when: AND(S_ROWAN_WON, S_SEEN) }),
   Object.assign(LEARN("sammy_habit"), { when: S_ROWAN_WON }),
-  SAY("sammy", `"I beat you." Still astonished, in his ordinary voice. "I keep saying it to myself. Is that allowed? It feels like it shouldn't be allowed."`, { when: S_ROWAN_LOST }),
+  SAY("sammy", `"I beat you." Still astonished, in his ordinary voice. "I keep saying it to myself. Is that allowed? It feels like it shouldn't be allowed."`, { when: AND(S_ROWAN_LOST, NOT(S_SEEN)) }),
+  SAY("sammy", `"I'm still saying it to myself. That I beat you." Ordinary, a little sheepish. "Is that allowed? It feels like it shouldn't be allowed."`, { when: AND(S_ROWAN_LOST, S_SEEN) }),
   SAY("sammy", `"Fiona Blackwood beat me in round one. She said 'how fitting'." A pause. "I'm going to think about that for the rest of my life."`, { when: AND(NOT(S_ROWAN_WON), NOT(S_ROWAN_LOST)) }),
   Object.assign(LEARN("sammy_x_placement", "fiona_x_placement"), { when: AND(NOT(S_ROWAN_WON), NOT(S_ROWAN_LOST)) }),
   SAY("sammy", (s) => [`"And you went…" Ordinary, kindly. "It doesn't matter. Nobody remembers the first day. I'm counting on it."`, `"One win, you. One is a very mysterious number." He tries it low. "One."`, `"Two wins, you. That's good. That's —" low — "ominously good."`, `"Three, you." Ordinary, impressed. "People will remember you. I'm a bit jealous. Sorry."`][WINS(s)], { when: AND(NOT(S_ROWAN_WON), NOT(S_ROWAN_LOST)) }),
   TELL("sammy", "rowan_x_placement_record"),
-  SAY("sammy", `"I'm in bungalow six. With Tobias and Dmitri." Ordinary: "Tobias is very nice to me and I don't know why. Dmitri is awake. All the time."`),
+  SAY("sammy", `"I'm in bungalow six. With Tobias and Dmitri." Ordinary: "Tobias has been very nice to me all day and I don't know why. Dmitri says he's been up since three. In the morning. On purpose."`),
   LEARN("sammy_x_dorm", "tobias_x_dorm", "dmitri_x_dorm"),
   SAY("sammy", `"I had a line ready for the end. Number twelve. 'The domes remember.'" He looks hopeful and slightly ill. "I didn't get to use it."`),
   { choice: [
@@ -1385,10 +1412,12 @@ TALK("sammy", "post_placement", [
       ] } ]),
     OPT(`"Number twelve?"`, [
       SAY("sammy", `"There's a — I keep a list." He pats the coat. "Not a list. A dossier. Of — things. Forget I said 'list'."`), LEARN("sammy_4"),
-      SAY("sammy", `"The coat took four months. I chose it in February." Ordinary, earnest. "I've never stuck with anything for four months before. So I'm keeping it on."`),
+      SAY("sammy", `"The coat took four months. I chose it in February." Ordinary, earnest. "I've never stuck with anything for four months before. So I'm keeping it on."`, { when: NOT(KN("sammy_x_coat_planned")) }),
+      SAY("sammy", `"The coat's in there too. Under 'commitments'." Ordinary, earnest. "It's still the only thing I've stuck with. So it stays on."`, { when: KN("sammy_x_coat_planned") }),
       LEARN("sammy_x_coat_planned") ]),
     OPT(`"Isn't it hot in that coat?"`, [
-      SAY("sammy", `"Yes." Low and grave. Then, ordinary and honest: "So hot. I've brought talc. Please don't tell anyone about the talc."`),
+      SAY("sammy", `"Yes." Low and grave. Then, ordinary and honest: "So hot. I've brought talc. Please don't tell anyone about the talc."`, { when: NOT(KN("sammy_x_talc")) }),
+      SAY("sammy", `"Yes." Low and grave. Then, ordinary and honest: "So hot. The talc is doing its best. You're still the only one who knows about the talc."`, { when: KN("sammy_x_talc") }),
       LEARN("sammy_x_talc"),
       AFF("sammy", 1, "Didn't laugh at the coat") ])
   ] },
@@ -1617,7 +1646,8 @@ TALK("tobias", "post_placement", [
   NAR(`Down at the ferry dock, Tobias is sitting on a bollard with his hands in his pockets, watching two porters load the last of Rare Hall's trunks onto a cart.`),
   SAYA("tobias", `"Crowe. Tobias." A level look. "We've not met. That's all right."`),
   MET("tobias", "Tobias Crowe"),
-  SAY("tobias", `"Two and one. One of the one was you." A nod. "Fair game. You stop shaking once you've drawn. Most don't."`, { when: AND(TB_R2_ROWAN, WON("placement_r2")) }),
+  SAY("tobias", `"Two and one. One of the one was you." A nod. "Fair game. You stop shaking once you've drawn. Most don't."`, { when: AND(TB_R2_ROWAN, WON("placement_r2"), NOT(SC("pl2_tobias"))) }),
+  SAY("tobias", `"Two and one. One of the one was you." A nod. "Fair game. I said my bit by the bags."`, { when: AND(TB_R2_ROWAN, WON("placement_r2"), SC("pl2_tobias")) }),
   Object.assign(LEARN("tobias_x_placement"), { when: AND(TB_R2_ROWAN, WON("placement_r2")) }),
   Object.assign(TELL("tobias", "rowan_x_hands_shake"), { when: AND(TB_R2_ROWAN, WON("placement_r2")) }),
   SAY("tobias", `"Two and one. Beat the cowboy, beat you, lost the last." A shrug. "Should've quit while I was ahead. Never do."`, { when: TB_BEAT_ROWAN }),
@@ -1864,15 +1894,18 @@ TALK("dmitri", "post_placement", [
   NAR(`Down on the sand behind the row, somebody has slung a hammock between two palms, and Dmitri is in it under his blanket, though the afternoon is hot enough to cook on.`),
   SAYA("dmitri", `"Dmitri." He doesn't open his eyes. "One word. Paid for."`),
   MET("dmitri", "Dmitri Volkov"),
-  SAY("dmitri", `"You beat me in the last one." A long pause. "Fairly. I was awake for most of it."`, { when: AND(R3("dmitri"), WON("placement_r3")) }),
+  SAY("dmitri", `"You beat me in the last one." A long pause. "Fairly. I was awake for most of it."`, { when: AND(R3("dmitri"), WON("placement_r3"), NOT(R3SEEN)) }),
+  SAY("dmitri", `"You beat me in the last one. I have blamed the moon." A long pause. "It has not objected."`, { when: AND(R3("dmitri"), WON("placement_r3"), R3SEEN) }),
   Object.assign(LEARN("dmitri_x_placement"), { when: AND(R3("dmitri"), WON("placement_r3")) }),
-  SAY("dmitri", `"I beat you." A faint smile, without opening his eyes. "At ten past four. I have been up since three. It helps more than you would think."`, { when: AND(R3("dmitri"), NOT(WON("placement_r3"))) }),
+  SAY("dmitri", `"I beat you." A faint smile, without opening his eyes. "At ten past four. I have been up since three. It helps more than you would think."`, { when: AND(R3("dmitri"), NOT(WON("placement_r3")), NOT(SC("pl2_dmitri"))) }),
+  SAY("dmitri", `"I beat you." A faint smile, without opening his eyes. "At ten past four. I said being up since three would help. It did."`, { when: AND(R3("dmitri"), NOT(WON("placement_r3")), SC("pl2_dmitri")) }),
   Object.assign(LEARN("dmitri_x_placement", "dmitri_habit"), { when: AND(R3("dmitri"), NOT(WON("placement_r3"))) }),
   SAY("dmitri", `"One and two." A long pause. "I yawned on lethal against Reyes. He apologized to his binder. It was very moving."`, { when: NOT(R3("dmitri")) }),
   Object.assign(LEARN("dmitri_x_placement"), { when: NOT(R3("dmitri")) }),
   SAY("dmitri", (s) => [`"You, none." One eye opens. "Good. Now nobody expects anything. That is the most restful place to be."`, `"You, one." The eye closes. "One is plenty. I had one."`, `"You, two." A pause. "Respectable. Nathan has told me twice."`, `"You, three." A long pause. "Nathan has told the hammock."`][WINS(s)], { when: NOT(R3("dmitri")) }),
   TELL("dmitri", "rowan_x_placement_record"),
-  SAY("dmitri", `"Before evening I am a rumor." A pause. "Come back after dark. I will be a person."`),
+  SAY("dmitri", `"Before evening I am a rumor." A pause. "Come back after dark. I will be a person."`, { when: NOT(KN("dmitri_x_night_person")) }),
+  SAY("dmitri", `"Still a rumor." A pause. "You know when to come back."`, { when: KN("dmitri_x_night_person") }),
   LEARN("dmitri_x_night_person"),
   { choice: [
     OPT(`"Do you ever sleep?"`, [
@@ -2162,10 +2195,14 @@ TALK("freddie", "evening1", [
   SAY("freddie", `"I explained the octopus to the bench. The bench didn't care." A pause. "The bench was wrong."`),
   LEARN("freddie_x_octopus"),
   { choice: [
-    OPT(`"Tell me about the octopus, then."`, [
+    OPT(`"Tell me about the octopus, then."`, { when: NF("chat_freddie_2"), steps: [
       SAY("freddie", `"Three hearts!" Instantly, delighted. "Blue blood! Brains in its arms! It tastes things with its ARMS!"`),
       SAY("freddie", `"I'm making it a card. It plays three things at once, and they all have opinions."`),
-      AFF("freddie", 2, "Asked about the octopus") ]),
+      AFF("freddie", 2, "Asked about the octopus") ] }),
+    OPT(`"Did the bench hear about the jars?"`, { when: F("chat_freddie_2"), steps: [
+      SAY("freddie", `"The bench heard about the jars." Grimly. "And the three hearts. I told it the new bit, too: it tastes things with its ARMS. Nothing."`),
+      SAY("freddie", `"I'm making it a card. It plays three things at once, and they all have opinions."`),
+      AFF("freddie", 2, "Asked about the octopus") ] }),
     OPT(`"Will you get back up to the Tower all right?"`, [
       SAY("freddie", `"I could swim it. I won't. There's a path and a lamp." She grins. "And a concierge who'll look at my feet. I'll wipe them. Probably."`), LEARN("freddie_x_swims_everywhere") ]),
     OPT(`"Swim tomorrow morning?"`, [

@@ -108,7 +108,8 @@ scene("sf_shadow", {
       ] },
       { text: "\"Why her?\"", steps: [
         { say: "rowan", text: "\"Why her?\"" },
-        { say: "sammy", text: "\"Because she's *real*.\" He says it to the telescope. \"I've got a coat. She's got a — whole person, all the way through. It fits her. Nobody's ever asked her if she's unwell.\"" },
+        { when: (s)=>!s.flags["chat_sammy_orbit"], say: "sammy", text: "\"Because she's *real*.\" He says it to the telescope. \"I've got a coat. She's got a — whole person, all the way through. It fits her. Nobody's ever asked her if she's unwell.\"" },
+        { when: (s)=>!!s.flags["chat_sammy_orbit"], say: "sammy", text: "\"I told you on the boat.\" He says it to the telescope. \"She's real, all the way through. It fits her. Nobody's ever asked her if she's unwell.\"" },
         NOTE("sammy", "Admires Fiona Blackwood: he thinks she is the real thing he is only pretending to be."),
         LEARN("sammy_x_admires_fiona")
       ] },
