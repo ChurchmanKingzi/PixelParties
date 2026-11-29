@@ -224,7 +224,7 @@ scene("freya_visit1", {
         { say: "rowan", text: "\"…Which one?\"" },
         { say: "freya", text: "\"Guess.\"" },
         { text: "She lets the silence run. She is entirely at home in it. You are not." },
-        { say: "freya", text: "\"The sitting. You thought I meant the other one.\" The grin comes back, slowly. \"And now you are red, Rowan. I can see it in this light. I could see it from the ferry.\"" },
+        { say: "freya", text: (s) => "\"The sitting. You thought I meant the other one.\" The grin comes back, slowly. \"And now you are red, Rowan. I can see it in this light. I could see it from " + ((s.scenesDone && s.scenesDone["ferry_freya"]) ? "the ferry" : "the other end of the supper bench") + ".\"" },
         AFF("freya", 1, "Played along")
       ] },
       { text: "\"Do you say that to everyone who sits on your step?\"", steps: [

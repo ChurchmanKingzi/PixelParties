@@ -2084,7 +2084,19 @@
    "text": "Smugness, cravats and people who say 'actually'",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "give_willas",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    }
+   ]
   },
   "willas_dislike_3": {
    "who": "willas",
@@ -2576,6 +2588,17 @@
      "learner": "rowan",
      "cond": "option \"The joke about gulls. From the speech. Let's hear it.\"",
      "note": "von der Fähre oder auf der Insel aufrufbar (geschätzt)"
+    },
+    {
+     "scene": "give_ashton",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
     }
    ]
   },
@@ -2650,6 +2673,17 @@
    "deep": false,
    "how": "",
    "sources": [
+    {
+     "scene": "give_ashton",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    },
     {
      "scene": "talk_ashton_beach",
      "file": "93-talk-g4.js",
@@ -3217,6 +3251,17 @@
      "learner": "rowan",
      "cond": "option \"How long have you been playing, Baylee?\"",
      "note": "Zeit geschätzt (Fährüberfahrt)"
+    },
+    {
+     "scene": "give_baylee",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
     }
    ]
   },
@@ -3804,7 +3849,19 @@
    "text": "Handmade or thought-out gestures over bought ones",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "give_jessica",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    }
+   ]
   },
   "jessica_like_3": {
    "who": "jessica",
@@ -3967,7 +4024,19 @@
    "text": "Offers of money",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "give_jessica",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    }
+   ]
   },
   "jessica_fear": {
    "who": "jessica",
@@ -4480,6 +4549,17 @@
      "note": "Fähre, Vordeck; geschätzt"
     },
     {
+     "scene": "give_georgie",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    },
+    {
      "scene": "talk_thandi_bonfire",
      "file": "93-talk-g5.js",
      "day": 5,
@@ -4538,6 +4618,17 @@
      "learner": "rowan",
      "cond": "Option „Go down and say hello“",
      "note": "Fähre, Vordeck; geschätzt"
+    },
+    {
+     "scene": "give_georgie",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
     },
     {
      "scene": "talk_georgie_classes",
@@ -5365,6 +5456,17 @@
      "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
     },
     {
+     "scene": "give_livvie",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    },
+    {
      "scene": "talk_livvie_evening1",
      "file": "93-talk-g1.js",
      "day": 1,
@@ -5943,6 +6045,17 @@
    "deep": false,
    "how": "",
    "sources": [
+    {
+     "scene": "give_marit",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    },
     {
      "scene": "talk_cas_bonfire",
      "file": "93-talk-g3.js",
@@ -6738,7 +6851,19 @@
    "text": "Anyone who listens to the evidence notebook",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "give_nathan",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    }
+   ]
   },
   "nathan_like_5": {
    "who": "nathan",
@@ -7320,7 +7445,19 @@
    "text": "Anyone mentioning Priya's team pin",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "give_rana",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    }
+   ]
   },
   "rana_dislike_4": {
    "who": "rana",
@@ -7712,6 +7849,17 @@
      "note": "Hefter mit „TEOBALT F.“ und „PLEASE STAPLE NOTHING“; Zuordnung beim Treffen; geschätzt"
     },
     {
+     "scene": "give_teobalt",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    },
+    {
      "scene": "talk_teobalt_town",
      "file": "93-talk-g3.js",
      "day": 6,
@@ -7766,7 +7914,19 @@
    "text": "Chaos for its own sake",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "give_teobalt",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    }
+   ]
   },
   "teobalt_dislike_2": {
    "who": "teobalt",
@@ -8405,6 +8565,17 @@
    "deep": false,
    "how": "",
    "sources": [
+    {
+     "scene": "give_viktor",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    },
     {
      "scene": "talk_viktor_town",
      "file": "93-talk-g2.js",
@@ -9822,6 +9993,17 @@
    "how": "",
    "sources": [
     {
+     "scene": "give_pippa",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    },
+    {
      "scene": "isle_pippa",
      "file": "32-deck-b.js",
      "day": 1,
@@ -10659,6 +10841,17 @@
      "learner": "rowan",
      "cond": "Frage nach den zwei Kilometern",
      "note": "geschätzt"
+    },
+    {
+     "scene": "give_sunny",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
     },
     {
      "scene": "talk_sunny_club_fair",
@@ -11626,6 +11819,17 @@
      "learner": "rowan",
      "cond": "Option „What's actually worth buying“",
      "note": "Fähre, Lounge; geschätzt"
+    },
+    {
+     "scene": "give_tomi",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
     }
    ]
   },
@@ -12484,7 +12688,19 @@
    "text": "Sloppiness",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "give_gideon",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    }
+   ]
   },
   "gideon_dislike_3": {
    "who": "gideon",
@@ -13560,7 +13776,19 @@
    "text": "Sea glass, driftwood, found things",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "give_saoirse",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    }
+   ]
   },
   "saoirse_like_7": {
    "who": "saoirse",
@@ -14369,6 +14597,17 @@
    "deep": false,
    "how": "",
    "sources": [
+    {
+     "scene": "give_priya",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    },
     {
      "scene": "talk_priya_week2",
      "file": "93-talk-g5.js",
@@ -15479,6 +15718,17 @@
    "how": "",
    "sources": [
     {
+     "scene": "give_wren",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    },
+    {
      "scene": "talk_wren_town",
      "file": "93-talk-g5.js",
      "day": 6,
@@ -15593,6 +15843,17 @@
    "deep": false,
    "how": "",
    "sources": [
+    {
+     "scene": "give_wren",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    },
     {
      "scene": "talk_wren_bonfire",
      "file": "93-talk-g5.js",
@@ -17074,6 +17335,17 @@
    "how": "",
    "sources": [
     {
+     "scene": "give_blum",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    },
+    {
      "scene": "talk_blum_day2",
      "file": "93-talk-g7.js",
      "day": 2,
@@ -17141,7 +17413,19 @@
    "text": "Gambling with other people's stakes",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "give_blum",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    }
+   ]
   },
   "blum_dislike_3": {
    "who": "blum",
@@ -17333,7 +17617,19 @@
    "text": "Careful observation in the field",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "give_ashdown",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    }
+   ]
   },
   "ashdown_like_2": {
    "who": "ashdown",
@@ -17430,7 +17726,19 @@
    "text": "Souvenir-hunters",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "give_ashdown",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    }
+   ]
   },
   "ashdown_dislike_2": {
    "who": "ashdown",
@@ -18018,7 +18326,19 @@
    "text": "Dullness",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "give_vivienne",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    }
+   ]
   },
   "vivienne_dislike_2": {
    "who": "vivienne",
@@ -18329,6 +18649,17 @@
    "how": "",
    "sources": [
     {
+     "scene": "give_camille",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    },
+    {
      "scene": "talk_camille_town",
      "file": "93-talk-g7.js",
      "day": 6,
@@ -18388,7 +18719,19 @@
    "text": "Recklessness with one's own health",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "give_camille",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    }
+   ]
   },
   "camille_dislike_4": {
    "who": "camille",
@@ -18584,6 +18927,17 @@
    "how": "",
    "sources": [
     {
+     "scene": "give_silas",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    },
+    {
      "scene": "talk_silas_post_placement",
      "file": "93-talk-g7.js",
      "day": 1,
@@ -18684,7 +19038,19 @@
    "text": "Anyone rattling the Umbra padlock",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "give_silas",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    }
+   ]
   },
   "silas_fear": {
    "who": "silas",
@@ -22376,7 +22742,19 @@
    "text": "Candles, blackout curtains, a well-timed door",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "give_sammy",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    }
+   ]
   },
   "sammy_like_6": {
    "who": "sammy",
@@ -22490,7 +22868,19 @@
    "text": "Being called 'cute' while brooding",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "give_sammy",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    }
+   ]
   },
   "sammy_fear": {
    "who": "sammy",
@@ -23325,6 +23715,17 @@
    "how": "",
    "sources": [
     {
+     "scene": "give_leona",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    },
+    {
      "scene": "talk_leona_beach",
      "file": "93-talk-g1.js",
      "day": 7,
@@ -24158,7 +24559,19 @@
    "text": "Ribbons in the correct color",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "give_victoria",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    }
+   ]
   },
   "victoria_dislike_1": {
    "who": "victoria",
@@ -24597,6 +25010,17 @@
    "how": "",
    "sources": [
     {
+     "scene": "give_ophelia",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    },
+    {
      "scene": "talk_ophelia_club_fair",
      "file": "93-talk-g5.js",
      "day": 3,
@@ -24671,7 +25095,19 @@
    "text": "Ornament and flattery",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "give_ophelia",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    }
+   ]
   },
   "ophelia_dislike_4": {
    "who": "ophelia",
@@ -25251,6 +25687,17 @@
      "how": "seen",
      "learner": "rowan",
      "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+    },
+    {
+     "scene": "give_eberhart",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
     }
    ]
   },
@@ -26568,7 +27015,19 @@
    "text": "Scrap, salvage, a good skip",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "give_maisie",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    }
+   ]
   },
   "maisie_like_4": {
    "who": "maisie",
@@ -28197,6 +28656,17 @@
    "how": "",
    "sources": [
     {
+     "scene": "give_fiona",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    },
+    {
      "scene": "chat_row_b4",
      "file": "38-rows.js",
      "day": 1,
@@ -28272,6 +28742,17 @@
    "deep": false,
    "how": "",
    "sources": [
+    {
+     "scene": "give_fiona",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    },
     {
      "scene": "tod_night",
      "file": "42-truth-or-dare.js",
@@ -29200,6 +29681,17 @@
    "deep": false,
    "how": "",
    "sources": [
+    {
+     "scene": "give_freya",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    },
     {
      "scene": "talk_freya_evening1",
      "file": "93-talk-g1.js",
@@ -30306,6 +30798,17 @@
      "note": "geschätzt"
     },
     {
+     "scene": "give_hedda",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    },
+    {
      "scene": "talk_hedda_day2",
      "file": "93-talk-g1.js",
      "day": 2,
@@ -30853,6 +31356,17 @@
    "how": "",
    "sources": [
     {
+     "scene": "give_tobias",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    },
+    {
      "scene": "amb_tobias",
      "file": "91-ambient.js",
      "day": 2,
@@ -30948,6 +31462,17 @@
    "deep": false,
    "how": "",
    "sources": [
+    {
+     "scene": "give_tobias",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    },
     {
      "scene": "pl1_tobias",
      "file": "47-placement-afternoon.js",
@@ -31439,6 +31964,17 @@
    "how": "",
    "sources": [
     {
+     "scene": "give_ed",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    },
+    {
      "scene": "amb_ed",
      "file": "91-ambient.js",
      "day": 2,
@@ -31583,7 +32119,19 @@
    "text": "Sitting still",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "give_ed",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    }
+   ]
   },
   "ed_fear": {
    "who": "ed",
@@ -32006,7 +32554,19 @@
    "text": "Color named exactly",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "give_eloise",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    }
+   ]
   },
   "eloise_like_4": {
    "who": "eloise",
@@ -32556,7 +33116,19 @@
    "text": "Old equipment kept running",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "give_helical",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    }
+   ]
   },
   "helical_like_4": {
    "who": "helical",
@@ -33227,6 +33799,17 @@
    "deep": false,
    "how": "",
    "sources": [
+    {
+     "scene": "give_trixie",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    },
     {
      "scene": "amb_trixie",
      "file": "91-ambient.js",
@@ -34202,7 +34785,19 @@
    "text": "Quiet, the sea at night, the moon",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "give_dmitri",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    }
+   ]
   },
   "dmitri_like_7": {
    "who": "dmitri",
@@ -35848,6 +36443,17 @@
      "note": "von der Fähre oder auf der Insel aufrufbar (geschätzt)"
     },
     {
+     "scene": "give_cas",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    },
+    {
      "scene": "talk_cas_post_placement",
      "file": "93-talk-g3.js",
      "day": 1,
@@ -36694,7 +37300,19 @@
    "text": "Barley tea, sharp pencils",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "give_junho",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    }
+   ]
   },
   "junho_dislike_1": {
    "who": "junho",
@@ -36734,7 +37352,19 @@
    "text": "Unlabeled things",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "give_junho",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    }
+   ]
   },
   "junho_dislike_6": {
    "who": "junho",
@@ -37310,7 +37940,19 @@
    "text": "Mess",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "give_anni",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    }
+   ]
   },
   "anni_dislike_4": {
    "who": "anni",
@@ -40972,6 +41614,17 @@
    "how": "",
    "sources": [
     {
+     "scene": "give_zeynep",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    },
+    {
      "scene": "pl_zeynep",
      "file": "47-placement-afternoon.js",
      "day": 1,
@@ -43188,6 +43841,17 @@
    "deep": false,
    "how": "",
    "sources": [
+    {
+     "scene": "give_branden",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    },
     {
      "scene": "tod_night",
      "file": "42-truth-or-dare.js",
@@ -63940,6 +64604,17 @@
    "deep": false,
    "how": "",
    "sources": [
+    {
+     "scene": "give_freddie",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    },
     {
      "scene": "row_b4",
      "file": "38-rows.js",
@@ -87839,6 +88514,363 @@
     }
    ],
    "added_by": "k13"
+  },
+  "inya_x_rabbit_things": {
+   "who": "inya",
+   "cat": "like",
+   "text": "She wears anything with a rabbit on it, and dares people to call it cute.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "give_inya",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    }
+   ],
+   "added_by": "k15"
+  },
+  "livvie_x_pencil_to_the_end": {
+   "who": "livvie",
+   "cat": "habit",
+   "text": "She uses a pencil down to the last inch; throwing one away at four inches strikes her as waste.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "give_livvie",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    }
+   ],
+   "added_by": "k15"
+  },
+  "rana_x_trusts_dice": {
+   "who": "rana",
+   "cat": "opinion",
+   "text": "She likes dice because they have never once gone easy on anyone.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "give_rana",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    }
+   ],
+   "added_by": "k15"
+  },
+  "mikoto_x_bone_die": {
+   "who": "mikoto",
+   "cat": "like",
+   "text": "He keeps a bone die in the corner of his pencil case; a skeleton deck, he says, deserves one.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "give_mikoto",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    }
+   ],
+   "added_by": "k15"
+  },
+  "rafa_x_salt_shell": {
+   "who": "rafa",
+   "cat": "family",
+   "text": "He keeps salt in a shell by the stove, the way his grandmother did.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "give_rafa",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    }
+   ],
+   "added_by": "k15"
+  },
+  "noor_x_honest_compass": {
+   "who": "noor",
+   "cat": "like",
+   "text": "She likes an honest compass: it points the same way whoever is holding it.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "give_noor",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    }
+   ],
+   "added_by": "k15"
+  },
+  "georgie_x_star_ceiling": {
+   "who": "georgie",
+   "cat": "family",
+   "text": "At home she had a whole ceiling of glow-in-the-dark stars.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "give_georgie",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    }
+   ],
+   "added_by": "k15"
+  },
+  "gideon_x_keeps_keys": {
+   "who": "gideon",
+   "cat": "habit",
+   "text": "He keeps keys whose locks he has never seen, until he knows what they open.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "give_gideon",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    }
+   ],
+   "added_by": "k15"
+  },
+  "magnus_x_arcade_board": {
+   "who": "magnus",
+   "cat": "plan",
+   "text": "He has his eye on one cabinet at Coin-Op Cove whose high score nobody has beaten since it opened.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "give_magnus",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    }
+   ],
+   "added_by": "k15"
+  },
+  "hana_x_rulings_in_pencil": {
+   "who": "hana",
+   "cat": "habit",
+   "text": "She writes her rulings in pencil: a ruling can be corrected, and ink only pretends otherwise.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "give_hana",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    }
+   ],
+   "added_by": "k15"
+  },
+  "rox_x_north_first": {
+   "who": "rox",
+   "cat": "opinion",
+   "text": "She wants every rookie to know where north is before they know where the scoreboard is.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "give_rox",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    }
+   ],
+   "added_by": "k15"
+  },
+  "odalys_x_shell_sill": {
+   "who": "odalys",
+   "cat": "habit",
+   "text": "Her kitchen windowsill holds a shell from every Commons kid who ever brought her one.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "give_odalys",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    }
+   ],
+   "added_by": "k15"
+  },
+  "santangel_x_dice": {
+   "who": "santangel",
+   "cat": "opinion",
+   "text": "His one free lesson for first-years: throw the die without looking at it first.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "give_santangel",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    }
+   ],
+   "added_by": "k15"
+  },
+  "vivienne_x_ties_cue_cards": {
+   "who": "vivienne",
+   "cat": "habit",
+   "text": "She ties her cue cards with ribbon, so nobody can tell which page she cut.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "give_vivienne",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    }
+   ],
+   "added_by": "k15"
+  },
+  "willas_x_fixes_compass": {
+   "who": "willas",
+   "cat": "skill",
+   "text": "He can reseat a sticking compass needle with a pin in two minutes.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "give_willas",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    }
+   ],
+   "added_by": "k15"
+  },
+  "bex_x_tokens": {
+   "who": "bex",
+   "cat": "habit",
+   "text": "She keeps arcade tokens in her headset case.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "give_bex",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    }
+   ],
+   "added_by": "k15"
+  },
+  "priya_x_fletches": {
+   "who": "priya",
+   "cat": "skill",
+   "text": "She fletches her own arrows and keeps an eye out for a good feather.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "give_priya",
+     "file": "48-finds.js",
+     "day": 1,
+     "from": "10:40",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
+     "note": "Trinket-Geschenk"
+    }
+   ],
+   "added_by": "k15"
   }
  },
  "relBase": {

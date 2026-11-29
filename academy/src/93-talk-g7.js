@@ -635,7 +635,11 @@ scene("talk_camille_post_placement", {
     { say: "camille", text: "\"And you. Sit a moment. When did you last eat?\"" },
     LEARN("camille_habit"),
     { choice: [
-      { text: "\"Honestly? On the ferry.\"", steps: [
+      { text: "\"Lunch. Mama Odalys didn't give me a choice.\"", when: (s) => !!s.flags["had_lunch"], steps: [
+        { say: "camille", text: "\"Good. She never does.\" A barley sugar goes into your palm anyway. \"That's for the afternoon you've had. Supper at the Commons is at six. Eat that too.\"" },
+        LEARN("camille_like_4"),
+        AFF("camille", 1, "Answered honestly when she asked when he last ate")] },
+      { text: "\"Honestly? On the ferry.\"", when: (s) => !s.flags["had_lunch"], steps: [
         { text: "She nods as if you had confirmed a diagnosis and puts a barley sugar in your palm." },
         { say: "camille", text: "\"Thank you for the true answer. Supper at the Commons is at six. Mama Odalys will finish what I started.\"" },
         LEARN("camille_like_4"),

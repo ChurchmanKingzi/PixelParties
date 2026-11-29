@@ -4,6 +4,11 @@
 // io.popup({ type: 'aff' | 'met' | 'deck', … }) ist optional (ohne es entfallen nur die Einblendungen).
 // Der Runner muss Texte als Funktion erlauben (text: (s) => …, ausgewertet mit dem Spielstand) und beim card-Schritt die Seltenheit (rarity) beachten; s.deck = Rowans aktuelles Deck, s.owned = Sammlung je Seltenheit.
 const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION } = helpers;
+// ORT DES GESPRÄCHS: chat_*/deck_* laufen auf der Fähre und an Tag 1 auch auf der Insel (isle_*, Hülle talkw_* aus 99-talk-route.js,
+//   bungalow_*). Fährtexte (Motor, Deck, Reling, Mitreisende) nur mit ABOARD; Rückgriffe auf die erste Begegnung an Bord nur mit FMET(id).
+const ABOARD = (s) => ["ferry_deck", "ferry_lounge", "ferry_stern", "ferry_bridge"].indexOf(s.location) >= 0;
+const ASHORE = (s) => !ABOARD(s);
+const FMET = (id) => (s) => ABOARD(s) || !!(s.scenesDone && s.scenesDone["ferry_" + id]);   // auf der Fähre kennengelernt
 /* ───────────────────────── MAGNUS ───────────────────────── */
 // Einsatz (optional, Rowan schlägt ihn vor; Regel DOWNTIME-PREISE in 05-helpers.js): Münzen will Magnus nicht („not data“).
 // Sein Gegenangebot: verliert Rowan, schuldet er ihm ein gewertetes Ladder-Spiel in der ersten Woche, sofort angenommen
@@ -1141,7 +1146,10 @@ scene("chat_livvie", {
         NOTE("livvie", "Says the best cheap cards are made by people who have had to count."),
         { time: 3 }
       ] },
-      { text: "\"What do you play, for your five a side?\"", when: (s)=>!s.flags["deck_known_livvie"], steps: [
+      { text: "\"What do you play, for your five a side?\"", when: (s)=>!s.flags["deck_known_livvie"] && FMET("livvie")(s), steps: [
+        { scene: "deck_livvie" }
+      ] },
+      { text: "\"What do you play, Livvie?\"", when: (s)=>!s.flags["deck_known_livvie"] && !FMET("livvie")(s), steps: [
         { scene: "deck_livvie" }
       ] },
       { text: "\"I'll let you get back to your sums.\"", steps: [
@@ -1161,7 +1169,8 @@ scene("chat_livvie", {
 scene("deck_livvie", {
   steps: [
     { when: (s)=>!!s.flags["deck_known_livvie"], end: true },
-    { say: "rowan", text: "\"What do you play, for your five a side?\"" },
+    { when: FMET("livvie"), say: "rowan", text: "\"What do you play, for your five a side?\"" },
+    { when: (s)=>!FMET("livvie")(s), say: "rowan", text: "\"What do you play, Livvie?\"" },
     { say: "livvie", text: "\"Crystal Gifts.\" Eyes down, and a small sideways look to see how it lands." },
     { say: "livvie", text: "\"Cooldin opens the Well on turn one. I give you a card a turn. It sits revealed in your hand, and it breaks something.\"" },
     AFF("livvie", 1, "Asked about her deck"),
@@ -1336,12 +1345,15 @@ scene("ferry_junho", {
 scene("chat_junho", {
   steps: [
     { label: "top" },
-    { when: (s)=>!!s.flags["chat_junho_1"] && !!s.flags["chat_junho_2"] && !!s.flags["chat_junho_3"] && !s.flags["chat_junho_done"], jump: "done" },
+    // Auf der Insel (Hülle talkw_junho_*) kennt er seinen Mitbewohner schon (Thema 3 nur an Bord); die Bank, die Kartenschachteln
+    // in einer Reihe und die erste Notiz gehören zur Lounge.
+    { when: (s)=>(!!s.flags["chat_junho_1"] || !(FMET("junho")(s) || !!s.flags["isle_junho_done"])) && (!!s.flags["chat_junho_2"] || !(FMET("junho")(s) || !!s.flags["isle_junho_done"] || KNOWS(s, "junho_habit"))) && (!!s.flags["chat_junho_3"] || ASHORE(s)) && !s.flags["chat_junho_done"], jump: "done" },
     { choice: [
-      { text: "\"Five identical boxes. How do you tell them apart?\"", when: (s)=>!s.flags["chat_junho_1"], steps: [
+      { text: "\"Five identical boxes. How do you tell them apart?\"", when: (s)=>!s.flags["chat_junho_1"] && (FMET("junho")(s) || !!s.flags["isle_junho_done"]), steps: [
         { say: "rowan", text: "\"Five identical boxes. How do you tell them apart?\"" },
         { say: "junho", text: "\"By the sleeves.\"" },
-        { text: "He opens them one after another, left to right. Red sleeves. Blue. Green. Yellow. The fifth box is full of clear ones." },
+        { when: ABOARD, text: "He opens them one after another, left to right. Red sleeves. Blue. Green. Yellow. The fifth box is full of clear ones." },
+        { when: ASHORE, text: "He has them with him, of course. He sets them out in a row and opens them one after another, left to right. Red sleeves. Blue. Green. Yellow. The fifth box is full of clear ones." },
         { say: "junho", text: "\"Color is function. Red removes things. Blue draws. Green makes resources. Yellow is whatever actually wins.\"" },
         LEARN("junho_2"),
         { choice: [
@@ -1368,8 +1380,9 @@ scene("chat_junho", {
         NOTE("junho", "Sleeves his cards by what they do: red removes, blue draws, green makes resources, yellow wins. The clear box, for cards he can't classify, is the fullest."),
         { time: 3 }
       ] },
-      { text: "\"Do you hand a note to everyone you've just met?\"", when: (s)=>!s.flags["chat_junho_2"], steps: [
-        { say: "rowan", text: "\"Do you hand a note to everyone you've just met?\"" },
+      { text: "Ask about his notes.", when: (s)=>!s.flags["chat_junho_2"] && (FMET("junho")(s) || !!s.flags["isle_junho_done"] || KNOWS(s, "junho_habit")), steps: [
+        { when: FMET("junho"), say: "rowan", text: "\"Do you hand a note to everyone you've just met?\"" },
+        { when: (s)=>!FMET("junho")(s), say: "rowan", text: "\"'Patch one.' Do you give a note on everything? Even on yourself?\"" },
         { say: "junho", text: "\"Yes.\"" },
         { say: "junho", text: "\"It is the kindest thing I know how to do. It means somebody has looked at you closely enough to find the one thing that is off. Nobody does that for a stranger. So I do.\"" },
         LEARN("junho_8"),
@@ -1387,7 +1400,8 @@ scene("chat_junho", {
             { say: "rowan", text: "\"Then here's one back: say the good line first.\"" },
             { say: "junho", text: "\"Good line first.\" The stylus is already moving. \"That is implementable.\"" },
             { when: (s)=>!!s.flags["rowan_singled_out"], say: "junho", text: "\"You came down those stairs into a room that was staring at you, and you didn't leave. I should have led with that.\"" },
-            { when: (s)=>!s.flags["rowan_singled_out"], say: "junho", text: "\"A stranger asked you to read his plate, and you read it properly. I should have led with that.\"" },
+            { when: (s)=>!s.flags["rowan_singled_out"] && FMET("junho")(s), say: "junho", text: "\"A stranger asked you to read his plate, and you read it properly. I should have led with that.\"" },
+            { when: (s)=>!s.flags["rowan_singled_out"] && !FMET("junho")(s), say: "junho", text: "\"A stranger stopped you with a question about a board, and you answered it instead of asking why. I should have led with that.\"" },
             AFF("junho", 3, "Gave him a note")
           ] },
           { text: "\"Most people will only hear the criticism.\"", steps: [
@@ -1403,7 +1417,7 @@ scene("chat_junho", {
         NOTE("junho", "Believes a specific note is the kindest thing one person can give another. His mother runs a cram school back home."),
         { time: 3 }
       ] },
-      { text: "\"Room one-oh-two. Do you know who you're sharing with?\"", when: (s)=>!s.flags["chat_junho_3"], steps: [
+      { text: "\"Room one-oh-two. Do you know who you're sharing with?\"", when: (s)=>!s.flags["chat_junho_3"] && ABOARD(s), steps: [
         { say: "rowan", text: "\"Room one-oh-two. Do you know who you're sharing with?\"" },
         { say: "junho", text: "\"A Teobalt. The letter gave a name and nothing else, which makes it an under-specified letter.\"" },
         LEARN("junho_x_roommate_teobalt"),
@@ -1440,7 +1454,7 @@ scene("chat_junho", {
         NOTE("junho", "Has drafted a shared document for his room before meeting his roommate, a Teobalt. Headings only."),
         { time: 3 }
       ] },
-      { text: "\"A painter down the bench says a boy put the lids back on all her jars.\"", when: (s)=>!!s.flags["eloise_said_lids"] && !s.flags["chat_junho_4"], steps: [
+      { text: "\"A painter down the bench says a boy put the lids back on all her jars.\"", when: (s)=>!!s.flags["eloise_said_lids"] && !s.flags["chat_junho_4"] && ABOARD(s), steps: [
         { say: "rowan", text: "\"A painter down the bench says a boy put the lids back on all her jars.\"" },
         { say: "junho", text: "\"They were open. On a ship. The floor is not level and has not been since the harbor.\"" },
         { say: "junho", text: "\"I looked at the painting first. For some time. I had no notes.\"" },
@@ -1450,9 +1464,24 @@ scene("chat_junho", {
         NOTE("junho", "Looked at Eloise's painting for some time and had no notes. Put the lids back on her jars instead."),
         { time: 2 }
       ] },
-      { text: "\"I'll let you get back to the plate.\"", steps: [
+      { text: "\"Eloise says a boy on the ferry put the lids back on all her jars.\"", when: (s)=>!!s.flags["eloise_said_lids"] && !s.flags["chat_junho_4"] && ASHORE(s), steps: [
+        { say: "rowan", text: "\"Eloise says a boy on the ferry put the lids back on all her jars.\"" },
+        { say: "junho", text: "\"They were open. On a ship. The floor was not level, and had not been since the harbor.\"" },
+        { say: "junho", text: "\"I looked at the painting first. For some time. I had no notes.\"" },
+        { say: "junho", text: "\"That has not happened before. So I did the lids.\"" },
+        LEARN("junho_x_capped_jars", "junho_x_eloise_no_notes"),
+        { flag: "chat_junho_4" },
+        NOTE("junho", "Looked at Eloise's painting for some time and had no notes. Put the lids back on her jars instead."),
+        { time: 2 }
+      ] },
+      { text: "\"I'll let you get back to the plate.\"", when: ABOARD, steps: [
         { say: "rowan", text: "\"I'll let you get back to the plate.\"" },
         { say: "junho", text: "\"Thank you. If you think of a shorter word for 'longest', I am on this bench until the dock.\"" },
+        { end: true }
+      ] },
+      { text: "\"I'll let you get back to the index.\"", when: ASHORE, steps: [
+        { say: "rowan", text: "\"I'll let you get back to the index.\"" },
+        { say: "junho", text: "\"Thank you. If you think of a shorter word for 'surname', I am in Rare Hall, room one-oh-two.\"" },
         { end: true }
       ] }
     ] },
@@ -1562,7 +1591,33 @@ scene("chat_eloise", {
     { label: "top" },
     { when: (s)=>!!s.flags["chat_eloise_1"] && !!s.flags["chat_eloise_2"] && !!s.flags["chat_eloise_3"] && !s.flags["chat_eloise_done"], jump: "done" },
     { choice: [
-      { text: "\"Everyone else at a window is looking at the island. You've got your back to it.\"", when: (s)=>!s.flags["chat_eloise_1"], steps: [
+      // Auf der Insel (Hülle talkw_eloise_*: Gezeitentümpel bzw. Strand) eine eigene Fassung von Thema 1 ohne Lounge-Fenster.
+      { text: "\"What's the island doing, now that you're standing on it?\"", when: (s)=>!s.flags["chat_eloise_1"] && ASHORE(s), steps: [
+        { say: "rowan", text: "\"What's the island doing, now that you're standing on it?\"" },
+        { say: "eloise", text: "\"Pulling. Still.\" She does not look up from the page. \"I paint what a thing's doing, not what it looks like. From the boat it was a thumbnail out there and enormous *in here*.\" She taps her chest with the brush and leaves a mark on her jacket that she does not notice." },
+        { say: "eloise", text: "\"Now it's the other way round. It's enormous out there, and I can't find the edges of it in here yet.\"" },
+        LEARN("eloise_8"),
+        { choice: [
+          { text: "\"It'll settle.\"", steps: [
+            { say: "rowan", text: "\"It'll settle.\"" },
+            { say: "eloise", text: "\"Things don't settle. They dry. That's different.\" She considers the page. \"Give it a week. Then I'll know what color it was.\"" },
+            AFF("eloise", 1, "Waited for it with her")
+          ] },
+          { text: "\"And what's it doing to you?\"", steps: [
+            { say: "rowan", text: "\"And what's it doing to you?\"" },
+            { say: "eloise", text: "\"…Oh. Nobody turns it round.\"" },
+            { say: "eloise", text: "\"It's the first place I've ever gone that my mama didn't paint first. So it's very loud, and it's that —\"" },
+            { text: "She has stopped. She is staring past your shoulder at the water." },
+            { say: "eloise", text: "\"Viridian. Just there, where it goes over the rocks. — No. It's gone. It was viridian.\"" },
+            LEARN("eloise_habit"),
+            AFF("eloise", 3, "Turned the question round")
+          ] }
+        ] },
+        { flag: "chat_eloise_1" },
+        NOTE("eloise", "Paints what a thing is doing, not what it looks like. The island, she says, is \"pulling\"."),
+        { time: 3 }
+      ] },
+      { text: "\"Everyone else at a window is looking at the island. You've got your back to it.\"", when: (s)=>!s.flags["chat_eloise_1"] && ABOARD(s), steps: [
         { say: "rowan", text: "\"Everyone else at a window is looking at the island. You've got your back to it.\"" },
         { say: "eloise", text: "\"I did the island already.\"" },
         { text: "She turns back one enormous page. The island fills it edge to edge, dark and steep, far too big for the paper. Out of the real window it is still a small blue shape on the line of the sea." },
@@ -1595,8 +1650,8 @@ scene("chat_eloise", {
         NOTE("eloise", "Paints what a thing is doing, not what it looks like. Her island fills the whole page: \"it's pulling.\""),
         { time: 3 }
       ] },
-      { text: "\"That sketchbook doesn't fit the bench. Don't they make smaller ones?\"", when: (s)=>!s.flags["chat_eloise_2"], steps: [
-        { say: "rowan", text: "\"That sketchbook doesn't fit the bench. Don't they make smaller ones?\"" },
+      { text: "\"That sketchbook's enormous. Don't they make smaller ones?\"", when: (s)=>!s.flags["chat_eloise_2"], steps: [
+        { say: "rowan", text: "\"That sketchbook's enormous. Don't they make smaller ones?\"" },
         { say: "eloise", text: "\"They do. I can't see anything in them.\"" },
         { say: "eloise", text: "\"My grandmother painted shop signs, and my mama paints carnival floats. Back home the whole city is a carnival twice a year. I learned on things you're meant to read from across the street with a crowd in the way.\"" },
         LEARN("eloise_5"),
@@ -1611,10 +1666,16 @@ scene("chat_eloise", {
             { say: "eloise", text: "\"That somebody's meant to be me. It's the part I can't do yet.\"" },
             AFF("eloise", 2, "Asked what she came for")
           ] },
-          { text: "\"A float's a long way from a ferry bench.\"", steps: [
+          { text: "\"A float's a long way from a ferry bench.\"", when: ABOARD, steps: [
             { say: "rowan", text: "\"A float's a long way from a ferry bench.\"" },
             { say: "eloise", text: "\"A float's only a painting that goes past you, instead of you going past it.\"" },
             { say: "eloise", text: "\"This is the first time I've been the one going past.\" She sounds quietly delighted by it. \"I keep waving at things.\"" },
+            AFF("eloise", 1, "Got her talking of home")
+          ] },
+          { text: "\"A float's a long way from here.\"", when: ASHORE, steps: [
+            { say: "rowan", text: "\"A float's a long way from here.\"" },
+            { say: "eloise", text: "\"A float's only a painting that goes past you, instead of you going past it.\"" },
+            { say: "eloise", text: "\"This morning I was the one going past. The whole way across, on the boat.\" She sounds quietly delighted by it. \"I kept waving at things.\"" },
             AFF("eloise", 1, "Got her talking of home")
           ] },
           { text: "\"Do you miss it?\"", steps: [
@@ -1631,10 +1692,11 @@ scene("chat_eloise", {
         { say: "rowan", text: "\"Your room's written on your hand. Is that so it can't get lost?\"" },
         { say: "eloise", text: "\"I lose the ends of things. Sentences. Mornings. I had the letter, and then I didn't, so before it went I copied the room on.\"" },
         LEARN("eloise_3"),
-        { say: "eloise", text: "\"It said who I'm sharing with, too. Marit. I didn't write that down, I just kept it. It's an orange sort of word.\"" },
+        { when: ABOARD, say: "eloise", text: "\"It said who I'm sharing with, too. Marit. I didn't write that down, I just kept it. It's an orange sort of word.\"" },
+        { when: ASHORE, say: "eloise", text: "\"It said who I'm sharing with, too. Marit. I didn't write that down, I just kept it. It was an orange sort of word, and she is. Orange.\"" },
         LEARN("eloise_x_roommate_marit"),
         { choice: [
-          { text: "\"Shall I come and tell you when we're nearly in? I've nothing but time on this boat.\"", steps: [
+          { text: "\"Shall I come and tell you when we're nearly in? I've nothing but time on this boat.\"", when: ABOARD, steps: [
             { say: "rowan", text: "\"Shall I come and tell you when we're nearly in? I've nothing but time on this boat.\"" },
             { say: "eloise", text: "\"Would you? Don't say it like a bell. People say it like a bell.\"" },
             LEARN("eloise_like_5"),
@@ -1642,11 +1704,27 @@ scene("chat_eloise", {
             AFF("eloise", 3, "Offered to keep the time"),
             { flag: "eloise_time_promise" }
           ] },
-          { text: "\"I've met a Marit on this boat. She's loud.\"", when: (s)=>!!s.flags["met_marit"], steps: [
+          { text: "\"I've met a Marit on this boat. She's loud.\"", when: (s)=>!!s.flags["met_marit"] && ABOARD(s), steps: [
             { say: "rowan", text: "\"I've met a Marit on this boat. She's loud.\"" },
             TELL("eloise", "marit_x_loud"),
             { say: "eloise", text: "\"Loud's good. Loud is nearly always a warm color.\"" },
             { say: "eloise", text: "\"I'll paint her before I meet her and see if I was right. I'm usually right about orange.\"" },
+            FEEL("eloise", "marit", 1, "Heard she was loud: \"nearly always a warm color\""),
+            { flag: "rel_eloise_marit" },
+            AFF("eloise", 2, "Brought her a color")
+          ] },
+          { text: "\"Shall I come and find you when it's time to go in?\"", when: ASHORE, steps: [
+            { say: "rowan", text: "\"Shall I come and find you when it's time to go in?\"" },
+            { say: "eloise", text: "\"Would you? Don't say it like a bell. People say it like a bell.\"" },
+            LEARN("eloise_like_5"),
+            { say: "eloise", text: "\"Just come and stand where you're standing now. I'll know.\"" },
+            AFF("eloise", 3, "Offered to keep the time")
+          ] },
+          { text: "\"Marit's your roommate? She's loud.\"", when: (s)=>!!s.flags["met_marit"] && ASHORE(s), steps: [
+            { say: "rowan", text: "\"Marit's your roommate? She's loud.\"" },
+            TELL("eloise", "marit_x_loud"),
+            { say: "eloise", text: "\"Loud's good. Loud is nearly always a warm color.\"" },
+            { say: "eloise", text: "\"She opened the window before I'd asked, and then she shouted at a gull. I was right about orange. I'm usually right about orange.\"" },
             FEEL("eloise", "marit", 1, "Heard she was loud: \"nearly always a warm color\""),
             { flag: "rel_eloise_marit" },
             AFF("eloise", 2, "Brought her a color")
@@ -1662,8 +1740,13 @@ scene("chat_eloise", {
         NOTE("eloise", "Loses the ends of sentences and mornings; writes what matters on her hand. Her roommate is a Marit, \"an orange sort of word\"."),
         { time: 3 }
       ] },
-      { text: "\"I'll let you get back to the room.\"", steps: [
+      { text: "\"I'll let you get back to the room.\"", when: ABOARD, steps: [
         { say: "rowan", text: "\"I'll let you get back to the room.\"" },
+        { say: "eloise", text: "\"Mm. — Mind the jar. Not that one. The one I haven't put down yet.\"" },
+        { end: true }
+      ] },
+      { text: "\"I'll let you get back to it.\"", when: ASHORE, steps: [
+        { say: "rowan", text: "\"I'll let you get back to it.\"" },
         { say: "eloise", text: "\"Mm. — Mind the jar. Not that one. The one I haven't put down yet.\"" },
         { end: true }
       ] }
@@ -1681,7 +1764,7 @@ scene("chat_eloise", {
 scene("isle_magnus", {
   steps: [
     { when: (s)=>!!s.flags["isle_magnus_done"], jump: "again" },
-    { text: "Two small white domes stand side by side at the end of the lawn. The white-and-gold collars are waiting for their names in the one strip of shade, in a clump." },
+    { text: "Two small white domes stand side by side at the end of the lawn. The white-and-gold collars are waiting for half past one in the one strip of shade, in a clump." },
     { text: "One of them is not in the shade. He is standing in full sun, where he can see both doors at once, with a tablet in the crook of his arm." },
     { text: "A door opens. Somebody comes out. His thumb comes down. His sneakers are very white, and the grass has not got to them yet." },
     { when: (s)=>!!s.flags["met_magnus"], jump: "known" },
@@ -2007,19 +2090,19 @@ scene("isle_eloise", {
     { label: "beat" },
     { say: "eloise", text: "\"It's counting. That's what it's doing. See how everybody under it has tipped back? They all look up to find out how late they are.\"" },
     LEARN("eloise_8"),
-    { say: "eloise", text: "\"I'm to be somewhere at three myself. It's on the other hand.\"" },
-    { text: "She shows you the other hand. In green paint, a little smeared: DOME 4 — 3." },
+    { say: "eloise", text: "\"I'm to be somewhere at half past one myself. It's on the other hand.\"" },
+    { text: "She shows you the other hand. In green paint, a little smeared: DOMES — 1:30." },
     LEARN("eloise_x_writes_on_hand"),
     { choice: [
-      { text: "\"Shall I come and find you when it's time?\"", when: (s)=>s.minutes < 900, steps: [
+      { text: "\"Shall I come and find you when it's time?\"", when: (s)=>s.minutes < 810, steps: [
         { say: "rowan", text: "\"Shall I come and find you when it's time?\"" },
         { say: "eloise", text: "\"Would you? Just come and stand in front of the tower again. I'll understand.\"" },
         { say: "eloise", text: "\"People tell me the time as if I'd dropped it. You say it like it's only weather.\"" },
         LEARN("eloise_like_5"),
         AFF("eloise", 2, "Kept the time kindly")
       ] },
-      { text: "\"Eloise. It's gone three.\"", when: (s)=>s.minutes >= 900, steps: [
-        { say: "rowan", text: "\"Eloise. It's gone three.\"" },
+      { text: "\"Eloise. It's gone half past one.\"", when: (s)=>s.minutes >= 810, steps: [
+        { say: "rowan", text: "\"Eloise. It's gone half past one.\"" },
         { say: "eloise", text: "\"Has it?\"" },
         { text: "She looks up at the clock, then down at the clock on the page, as if one of them ought to settle it." },
         { say: "eloise", text: "\"Then they'll have started without me, and now they'll have to stop. Thank you. You said it like weather. Most people say it like I'd dropped it.\"" },

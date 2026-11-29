@@ -1,5 +1,10 @@
 <script>/* 37-bridge.js */
 (function(world,scene){
+// ORT DES GESPRÄCHS: chat_*/deck_* laufen auf der Fähre und an Tag 1 auch auf der Insel (isle_*, Hülle talkw_* aus 99-talk-route.js,
+//   bungalow_*). Fährtexte (Motor, Deck, Reling, Mitreisende) nur mit ABOARD; Rückgriffe auf die erste Begegnung an Bord nur mit FMET(id).
+const ABOARD = (s) => ["ferry_deck", "ferry_lounge", "ferry_stern", "ferry_bridge"].indexOf(s.location) >= 0;
+const ASHORE = (s) => !ABOARD(s);
+const FMET = (id) => (s) => ABOARD(s) || !!(s.scenesDone && s.scenesDone["ferry_" + id]);   // auf der Fähre kennengelernt
 scene("ferry_abel", {
   steps: [
     { when: (s)=>!!s.flags["met_abel"], jump: "again" },
@@ -567,7 +572,29 @@ scene("chat_rana", {
     { label: "top" },
     { when: (s)=>!!s.flags["chat_rana_1"] && !!s.flags["chat_rana_2"] && !!s.flags["chat_rana_3"], jump: "done" },
     { choice: [
-      { text: "Sit quietly, and find out what she is really looking at.", when: (s)=>!s.flags["chat_rana_1"], hint: "Quiet", steps: [
+      // Auf der Insel (Hülle talkw_rana_*: leere Duel Terraces bzw. Ende des Strands) gibt es keine Treppe, kein Vordeck und kein Spiel
+      // zum Zuschauen; Thema 1 und 2 dort in eigener Fassung, Thema 3 ohne die fehlende Jacke.
+      { text: "Sit with her for a while and say nothing.", when: (s)=>!s.flags["chat_rana_1"] && ASHORE(s), hint: "Quiet", steps: [
+        { text: "Neither of you says anything for a while. Somewhere below, the sea does all the talking." },
+        { text: "She cuts three cards to the top of her deck, looks at them, and shuffles them back in. Then again. Her other hand has found its way to her mouth; she bites a nail, notices, and puts the hand under her knee." },
+        { choice: [
+          { text: "\"What are you looking for in those three?\"", steps: [
+            { say: "rowan", text: "\"What are you looking for in those three?\"" },
+            { say: "rana", text: "\"The opening I didn't get.\" Flat. \"I keep cutting till it comes up. Then I know it was in there.\"" },
+            { say: "rana", text: "\"…It was in there. It just didn't come when it was asked.\"" },
+            AFF("rana", 2, "Asked what she was looking for")
+          ] },
+          { text: "Keep quiet.", hint: "Quiet", steps: [
+            { text: "You keep quiet. After a while the cutting slows down, and stops, and the deck goes back in its box." },
+            { say: "rana", text: "\"…Free country. Sit where you like.\"" },
+            AFF("rana", 2, "Stayed, and said nothing")
+          ] }
+        ] },
+        { flag: "chat_rana_1" },
+        NOTE("rana", "Will let you sit near her if you say nothing."),
+        { time: 4 }
+      ] },
+      { text: "Sit quietly, and find out what she is really looking at.", when: (s)=>!s.flags["chat_rana_1"] && ABOARD(s), hint: "Quiet", steps: [
         { text: "Neither of you says anything for a while. The stair is cold. The gulls complain about the wake." },
         { text: "She is not, you slowly work out, watching the planks at all. Past her knees, under the rope rail, there is a clear line down to a bench on the fore deck, where two boys in red jackets have a game laid out between them." },
         { text: "Rana bites a nail, looks at it, and puts the hand down. A moment later it is back at her mouth." },
@@ -596,7 +623,38 @@ scene("chat_rana", {
         NOTE("rana", "Follows other people's games from a distance, and bites her nails over them."),
         { time: 4 }
       ] },
-      { text: "\"Everybody else on this ship is looking at the island. You've got your back to it.\"", when: (s)=>!s.flags["chat_rana_2"], steps: [
+      { text: "\"Everybody's still gawping at the island. You haven't looked at it once.\"", when: (s)=>!s.flags["chat_rana_2"] && ASHORE(s), steps: [
+        { say: "rowan", text: "\"Everybody's still gawping at the island. You haven't looked at it once.\"" },
+        { say: "rana", text: "\"So?\"" },
+        { say: "rana", text: "\"It's an island. I'm on it. Staring at it doesn't make it any further away.\"" },
+        { choice: [
+          { text: "\"Further away from what?\"", steps: [
+            { say: "rowan", text: "\"Further away from what?\"" },
+            { say: "rana", text: "\"Everything.\" A pause. \"That's what an island's for. You'd think.\"" },
+            { text: "The last two words come out smaller than the rest. She looks annoyed with them." },
+            LEARN("rana_x_far_away"),
+            AFF("rana", 1, "Asked the real question")
+          ] },
+          { text: "\"I still don't quite believe in it.\"", steps: [
+            { say: "rowan", text: "\"I still don't quite believe in it.\"" },
+            { say: "rana", text: "\"You will. It's a place with a timetable now. Everywhere is.\"" },
+            { say: "rowan", text: "\"You sound sure.\"" },
+            { say: "rana", text: "\"It's a school. I've been to school.\"" }
+          ] }
+        ] },
+        { text: "The sea fills the silence for a while. Then, to her knees:" },
+        { say: "rana", text: "\"…Seven, isn't it. Your bungalow.\"" },
+        { say: "rowan", text: "\"Seven.\"" },
+        { say: "rana", text: "\"Three.\" It is a moment before you understand that this is information, freely given. \"Seven's four doors off. Good. You won't hear me and I won't hear you.\"" },
+        TELL("rana", "rowan_x_bungalow7"),
+        LEARN("rana_x_dorm"),
+        AFF("rana", 2, "Gave her something to say"),
+        { flag: "chat_rana_2" },
+        NOTE("rana", "Likes the island because it is far away from everything."),
+        NOTE("rana", "Gray collar: the Commons, bungalow 3."),
+        { time: 3 }
+      ] },
+      { text: "\"Everybody else on this ship is looking at the island. You've got your back to it.\"", when: (s)=>!s.flags["chat_rana_2"] && ABOARD(s), steps: [
         { say: "rowan", text: "\"Everybody else on this ship is looking at the island. You've got your back to it.\"" },
         { say: "rana", text: "\"So?\"" },
         { say: "rowan", text: "\"So I wondered what the planks have got that a volcano hasn't.\"" },
@@ -646,7 +704,15 @@ scene("chat_rana", {
             { say: "rana", text: "\"It's a collar.\"" },
             AFF("rana", 3, "Praised the work, exactly")
           ] },
-          { text: "\"Because I'd like to know whether it's allowed.\"", steps: [
+          { text: "\"Because I'd like to know whether it's allowed.\"", when: ASHORE, steps: [
+            { say: "rowan", text: "\"Because I'd like to know whether it's allowed.\"" },
+            { say: "rana", text: "\"Did anybody tell you what goes on yours?\"" },
+            { say: "rowan", text: "\"Nobody's said a word.\"" },
+            { say: "rana", text: "\"They will. Somebody will tell you what goes on it and what doesn't, and it'll be a long list.\" A stud gets a quarter turn. \"Mine's still gray. Gray's the rule. Read the rule.\"" },
+            { text: "It is a long speech, for her. She looks faintly disgusted about that." },
+            AFF("rana", 1, "Asked about the rule")
+          ] },
+          { text: "\"Because I'd like to know whether it's allowed.\"", when: ABOARD, steps: [
             { say: "rowan", text: "\"Because I'd like to know whether it's allowed.\"" },
             { say: "rana", text: "\"Are you allowed to not have a jacket?\"" },
             { say: "rowan", text: "\"Apparently not. They're finding me one.\"" },
@@ -736,7 +802,11 @@ scene("answer_rana", {
         { say: "rowan", text: "\"I know.\"" },
         { say: "rana", text: "\"…Huh.\"" }
       ] },
-      { text: "\"Ask me again on the island.\"", steps: [
+      { text: "\"Ask me again across a table.\"", when: ASHORE, steps: [
+        { say: "rowan", text: "\"Ask me again across a table.\"" },
+        { say: "rana", text: "\"I wasn't asking.\"" }
+      ] },
+      { text: "\"Ask me again on the island.\"", when: ABOARD, steps: [
         { say: "rowan", text: "\"Ask me again on the island.\"" },
         { say: "rana", text: "\"I wasn't asking.\"" }
       ] }
@@ -943,9 +1013,10 @@ scene("teobalt_stapler", {
 scene("chat_teobalt", {
   steps: [
     { label: "top" },
-    { when: (s)=>!!s.flags["chat_teobalt_1"] && !!s.flags["chat_teobalt_2"] && !!s.flags["chat_teobalt_3"] && !!s.flags["chat_teobalt_x"], jump: "done" },
+    // Die Ausladeordnung (Thema 1) gibt es nur an Bord; auf der Insel ist längst ausgeladen.
+    { when: (s)=>(!!s.flags["chat_teobalt_1"] || ASHORE(s)) && !!s.flags["chat_teobalt_2"] && !!s.flags["chat_teobalt_3"] && !!s.flags["chat_teobalt_x"], jump: "done" },
     { choice: [
-      { text: "\"Have you settled it yet? The unloading order?\"", when: (s)=>!s.flags["chat_teobalt_1"], steps: [
+      { text: "\"Have you settled it yet? The unloading order?\"", when: (s)=>!s.flags["chat_teobalt_1"] && ABOARD(s), steps: [
         { say: "rowan", text: "\"Have you settled it yet? The unloading order?\"" },
         { say: "teobalt", text: "\"Provisionally. Duffels, then trunks, then the tuba.\"" },
         LEARN("teobalt_x_tuba"),
@@ -1002,8 +1073,8 @@ scene("chat_teobalt", {
         NOTE("teobalt", "Eldest of six. Drew up his first rota at ten, in wax crayon."),
         { time: 3 }
       ] },
-      { text: "\"You've planned the gangway. Have you planned the year as well?\"", when: (s)=>!s.flags["chat_teobalt_3"], steps: [
-        { say: "rowan", text: "\"You've planned the gangway. Have you planned the year as well?\"" },
+      { text: "\"You plan everything. Have you planned the year as well?\"", when: (s)=>!s.flags["chat_teobalt_3"], steps: [
+        { say: "rowan", text: "\"You plan everything. Have you planned the year as well?\"" },
         { say: "teobalt", text: "\"In outline. I have left room for the unforeseen. It has its own page.\"" },
         { say: "rowan", text: "\"And what's at the top? Of the year, not the unforeseen.\"" },
         { say: "teobalt", text: "\"For things to work.\" A pause. \"I know it sounds small. It is not small. Ask anyone who has ever lost a stapler.\"" },
@@ -1048,7 +1119,8 @@ scene("chat_teobalt", {
         { when: (s)=>!!s.flags["has_unloading_list"], say: "teobalt", text: "\"Teal you have met already: worries. Orange is for things that are ordinary. Violet is for things I have solved. Gray is for things I have not decided how to feel about.\"" },
         LEARN("teobalt_x_color_code"),
         { say: "rowan", text: "\"Is there a lot of gray?\"" },
-        { say: "teobalt", text: "\"There is currently a *great* deal of gray. It is the whole of the island.\" He glances, with great gravity, at the horizon. \"I do not know how to list it.\"" },
+        { when: ABOARD, say: "teobalt", text: "\"There is currently a *great* deal of gray. It is the whole of the island.\" He glances, with great gravity, at the horizon. \"I do not know how to list it.\"" },
+        { when: ASHORE, say: "teobalt", text: "\"There is currently a *great* deal of gray. It is most of the island.\" He glances, with great gravity, at the volcano. \"I do not know how to list it.\"" },
         { choice: [
           { text: "\"Start with the pier. You've done the pier already.\"", steps: [
             { say: "rowan", text: "\"Start with the pier. You've done the pier already.\"" },
@@ -1060,7 +1132,8 @@ scene("chat_teobalt", {
           ] },
           { text: "\"What color am I?\"", steps: [
             { say: "rowan", text: "\"What color am I?\"" },
-            { say: "teobalt", text: "\"You were gray when you came up the stair.\" He does not need to consult anything. \"At present you are orange.\"" },
+            { when: ABOARD, say: "teobalt", text: "\"You were gray when you came up the stair.\" He does not need to consult anything. \"At present you are orange.\"" },
+            { when: ASHORE, say: "teobalt", text: "\"You were gray when we first spoke.\" He does not need to consult anything. \"At present you are orange.\"" },
             { say: "rowan", text: "\"Ordinary.\"" },
             { say: "teobalt", text: "\"It is a compliment. I am extremely fond of ordinary. Ordinary is what is left over when everything has gone right.\"" },
             AFF("teobalt", 2, "Asked his own color")
@@ -1080,20 +1153,27 @@ scene("chat_teobalt", {
         { choice: [
           { text: "\"Thursday of which week?\"", steps: [
             { say: "rowan", text: "\"Thursday of which week?\"" },
-            { say: "teobalt", text: "\"This one. I cannot yet give you an hour, because nobody has told us the timetable, which worries me. I shall find you. I am good at finding people; they tend to be where they were told to be, plus four minutes.\"" }
+            { when: ASHORE, say: "teobalt", text: "\"This one. I cannot yet give you an hour; the timetable comes tomorrow, and I have not seen it, which worries me. I shall find you. I am good at finding people; they tend to be where they were told to be, plus four minutes.\"" },
+            { when: ABOARD, say: "teobalt", text: "\"This one. I cannot yet give you an hour, because nobody has told us the timetable, which worries me. I shall find you. I am good at finding people; they tend to be where they were told to be, plus four minutes.\"" }
           ] },
           { text: "\"Thursday. I'll try to be easy to find.\"", steps: [
             { say: "rowan", text: "\"Thursday. I'll try to be easy to find.\"" },
-            { say: "teobalt", text: "\"You will be the one without the jacket. And if they have found you a jacket by then, I shall have a note of which.\"" }
+            { when: ABOARD, say: "teobalt", text: "\"You will be the one without the jacket. And if they have found you a jacket by then, I shall have a note of which.\"" },
+            { when: ASHORE, say: "teobalt", text: "\"You will be the one in the red jacket with the gray collar. I have a note of it already.\"" }
           ] }
         ] },
         { flag: "teobalt_thursday" },
         AFF("teobalt", 1, "Asked for a game"),
         { time: 2 }
       ] },
-      { text: "\"I'll let you get back to the trunks.\"", steps: [
+      { text: "\"I'll let you get back to the trunks.\"", when: ABOARD, steps: [
         { say: "rowan", text: "\"I'll let you get back to the trunks.\"" },
         { say: "teobalt", text: "\"Thank you. They will not sort themselves.\"" },
+        { end: true }
+      ] },
+      { text: "\"I'll let you get back to your list.\"", when: ASHORE, steps: [
+        { say: "rowan", text: "\"I'll let you get back to your list.\"" },
+        { say: "teobalt", text: "\"Thank you. It will not sort itself.\"" },
         { end: true }
       ] }
     ] },
@@ -2012,7 +2092,7 @@ scene("chat_row_b2", {
             AFF("freya", 2, "Played along"),
             { flag: "chat_freya_1" }
           ] },
-          { text: "\"You said 'wicked by ten'. What does that mean, exactly?\"", when: (s)=>!s.flags["chat_freya_2"], steps: [
+          { text: "\"You said 'wicked by ten'. What does that mean, exactly?\"", when: (s)=>!s.flags["chat_freya_2"] && !!s.flags["freya_said_wicked"], steps: [
             { say: "rowan", text: "\"You said 'wicked by ten'. What does that mean, exactly?\"" },
             { say: "freya", text: "\"It means that by ten I will tell you what I think of you, and then I will tell you what I should like to do about it.\" A cool, level pause. \"Both parts are, as a rule, flattering.\"" },
             LEARN("freya_4"),

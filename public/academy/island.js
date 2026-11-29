@@ -21,10 +21,16 @@
     // Steuerhaus der Fähre: Steuerrad auf Sockel, Kartentisch mit Seekarte und Becher, Kiste unter einer Plane
     i_helm: ['.......knk.......', '.......knk.......', '...k.kkknkkk.k...', '..knknnnnnnnknk..', '...knnkknkknnk...', '..knnnkknkknnnk..', '..knkknknknkknk..', 'kkknkkkyyykkknkkk', 'nnnnnnnyyynnnNnnn', 'kkkNkkkyyykkkNkkk', '..kNkknknknkkNk..', '..kNNnkknkknNNk..', '...kNNkknkkNNk...', '..knkNNNNNNNknk..', '...k.kkNnNkk.k...', '......kNnNk......', '......kNnNk......', '......kNNNk......', '......kNNNk......', '......kNNNk......', '......kNNNk......', '.....kkNNNkk.....', '....kNNNNNNNk....', '....kNNNNNNNk....', '.....kkkkkkk.....'],
     i_charttable: ['.kkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.', 'knnnnnnnnnnnnnnnnnnnnnnnnnnnnnnk', 'knngggggggggggggggggggnnnnnnnnnk', 'knnCCCCslslslslslsCCCCnnngwwgnnk', 'knnCCCllllGGGGGllllCCCnnnwwwwwnk', 'knnCCllllGGGdGGGllllCCnnnwwwwwnk', 'knnCClllGGGGGGGGGlllCCnnnwwwwnnk', 'knnCCCllllGGrGGllllCCCnnnwwwwnnk', 'knnCCCClllllllllllCCCCnnnnnnnnnk', 'knnCCCCCCCCCCCCCCCCCCCnnnnnnnnnk', 'knnnnnnnnnnnnnnnnnnnnnnnnnnnnnnk', 'kNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNk', 'kNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNk', 'kNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNk', '.kNNkkkkkkkkkkkkkkkkkkkkkkkkNNk.', '.kNNk......................kNNk.', '.kNNk......................kNNk.', '.kNNk......................kNNk.', '..kk........................kk..'],
+    // Bildschirm der Trial Domes (statt der Punktetafel): angedeutete, unlesbare Zeilen, Kopfzeile gold, je Paarung ein Punkt und zwei
+    // Namen; eigene Farben aus der Spielpalette (ART_PAL), keine Verläufe
+    i_pairscreen: ['kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk', 'kLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLk', 'kFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFk', 'kFFkkkkkkkkkkkkkkkkkkkkkkkkkkFFk', 'kFFksssssssssssssssssssssssskFFk', 'kFFkSyyyySyyySSySyySSYYSSSSSkFFk', 'kFFksyyyysyyssyssyyssYsssssskFFk', 'kFFkSSSSSSSSSSSSSSSSSSSSSSSSkFFk', 'kFFksrsccssscsssCCCCCssssssskFFk', 'kFFkSSSccSSScSvSSCCCCSSSSSSSkFFk', 'kFFksssssssssssssssssssssssskFFk', 'kFFkSgScSccccSSSSCCCSSSSSSSSkFFk', 'kFFksssssssccsvsCCsCsssssssskFFk', 'kFFkSSSSSSSSSSSSSSSSSSSSSSSSkFFk', 'kFFksgscccccsssCCCCCsssssssskFFk', 'kFFkSSScScScSvSSCSCCSSSSSSSSkFFk', 'kFFksssssssssssssssssssssssskFFk', 'kFFkSrScccScSSSCCCSCSSSSSSSSkFFk', 'kFFksssccccssvssCssCsssssssskFFk', 'kFFkkkkkkkkkkkkkkkkkkkkkkkkkkFFk', 'kFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFk', 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk', '..DDDDkkDDDDDDDDDDDDDDDDkkDDDD..', '......kk................kk......', '................................'],
     i_cratetarp: ['.kkkkkkkkkkkkkk.', 'ktttttctttnnNnnk', 'ktttttctttnnNnnk', 'kttBttctttnnNnnk', 'ktttBtctttnnNnnk', 'ktttttctttnnNnnk', 'ktttttcttttttttk', 'ktttttcttBtttttk', 'ktttttctttttBttk', 'kcccccccccccccck', 'ktttttcttttttttk', 'kttBttcttttBtttk', 'ktttttcttttttttk', 'kBBBBBBBBBBBBBBk', '.kkkkkkkkkkkkkk.'],
   };
-  // name -> [Zellen breit, Zellen tief, flach?]   (Fußabdruck wie in world.json: ometa[4], ometa[5])
-  const FOOT = { i_washer: [1, 1], i_dryer: [1, 1], i_basket: [1, 1], i_ironing: [2, 1], i_pans: [0, 0], i_garlic: [0, 0], i_helm: [1, 1], i_charttable: [2, 1], i_cratetarp: [1, 1] };
+  // Sprites mit eigener Farbtabelle (sonst PAL). i_pairscreen: nur Farben aus data/palette.json des Spiels.
+  const ART_PAL = { i_pairscreen: { k: '#12101f', L: '#59606e', F: '#3e3e51', D: '#282834', S: '#00213f', s: '#14285a', y: '#ffd066', Y: '#c79e05',
+    c: '#b3e8f9', C: '#399edf', r: '#e94e53', g: '#4bcd7c', v: '#7e7d9b' } };
+  // name -> [Zellen breit, Zellen tief, flach?]   (Fußabdruck wie in world.json: ometa[4], ometa[5]; flach = ometa[6], wie die Punktetafel)
+  const FOOT = { i_pairscreen: [0, 0, 1], i_washer: [1, 1], i_dryer: [1, 1], i_basket: [1, 1], i_ironing: [2, 1], i_pans: [0, 0], i_garlic: [0, 0], i_helm: [1, 1], i_charttable: [2, 1], i_cratetarp: [1, 1] };
   const LOOK = {
     i_washer: 'A washing machine with a chalked rota on its lid. Somebody has written BUNGALOW 5: YOUR SOCKS ARE STILL IN HERE.',
     i_dryer: 'A tumble dryer, warm to the touch. It thumps like a slow heart.',
@@ -35,17 +41,17 @@
     i_helm: 'The wheel. Brass at the hub, the spokes worn pale where hands have held them for longer than you have been alive.',
     i_charttable: 'A chart of the island under a chipped mug that says WORLD\'S OKAYEST CAPTAIN.',
     i_cratetarp: 'A small crate under a tarpaulin. It smells of ice and harbor.',
-  };
+  };   // i_pairscreen: Text in engine.js (LOOK)
   function sheet() {
     const names = Object.keys(ART), W = names.reduce((a, n) => a + ART[n][0].length + 2, 2), H = Math.max(...names.map(n => ART[n].length)) + 2;
     const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), at = {}; let x = 1;
-    for (const n of names) { const rows = ART[n]; at[n] = [x, 1, rows[0].length, rows.length]; rows.forEach((row, j) => { for (let i = 0; i < row.length; i++) { const col = PAL[row[i]]; if (col) { g.fillStyle = col; g.fillRect(x + i, 1 + j, 1, 1); } } }); x += rows[0].length + 2; }
+    for (const n of names) { const rows = ART[n]; at[n] = [x, 1, rows[0].length, rows.length]; rows.forEach((row, j) => { for (let i = 0; i < row.length; i++) { const col = (ART_PAL[n] || PAL)[row[i]]; if (col) { g.fillStyle = col; g.fillRect(x + i, 1 + j, 1, 1); } } }); x += rows[0].length + 2; }
     return { c, at };
   }
   function addSprites(D) {
     if (D.names.indexOf('i_washer') >= 0) return;
     const { c, at } = sheet();
-    for (const n of Object.keys(ART)) { const [sx, sy, w, h] = at[n], f = FOOT[n]; D.names.push(n); D.ometa.push([sx, sy, w, h, f[0], f[1], 0, 0, w >> 1, null, null, c]); }
+    for (const n of Object.keys(ART)) { const [sx, sy, w, h] = at[n], f = FOOT[n]; D.names.push(n); D.ometa.push([sx, sy, w, h, f[0], f[1], f[2] ? 1 : 0, 0, w >> 1, null, null, c]); }
   }
 
   const BUNGALOWS = { commons__0: 1, commons__1: 2, commons__2: 3, commons__3: 4, commons__4: 5, commons__5: 6, commons__6: 7, commons__7: 8 };
@@ -215,14 +221,14 @@
     }
   }
   // Die Trial Domes innen (Autor: in den Placements spielen ALLE gleichzeitig, Schweizer System über alle Wohnheime): je Dome
-  // zehn Duelltische in zwei Reihen zu fünf, Gänge dazwischen, Anzeigetafel und Konsole an der Rückwand, Scheinwerfer, Bänke an den
+  // zehn Duelltische in zwei Reihen zu fünf, Gänge dazwischen, Bildschirm (i_pairscreen; davor die Stelle „The screen“, 47) und Konsolen an der Rückwand, Scheinwerfer, Bänke an den
   // Seiten, der Stuhl der Schiedsrichterin vorn. Dome 2 hat in der Mitte der vorderen Reihe den Feature-Tisch auf einem Teppich.
   // DOME_TABLES: linke Kachel x und Zeile y jedes Tisches (3 breit); Spieler stehen links (x-1, y) und rechts (x+3, y).
   const DOME_TABLES = [3, 9, 15, 21, 27].flatMap(x => [[x, 7], [x, 13]]);
   function dome(D, feature, seed) {
     return room(D, 33, 21, 'white', 'f_stone', seed, R => {
       R.hang('i_banner_red', 3, 2); R.hang('i_banner_blue', 29, 2); R.hang('i_banner_red', 12, 2); R.hang('i_banner_blue', 20, 2);
-      R.putl('i_scoreboard', 15, 3); R.putl('i_console', 22, 3); R.putl('i_console', 8, 3);
+      R.putl('i_pairscreen', 15, 3); R.putl('i_console', 22, 3); R.putl('i_console', 8, 3);
       for (const [x, y] of DOME_TABLES) { if (feature && x === 15 && y === 7) R.putl('i_rug_blue', 15, 8, false); R.putl('i_duel', x, y); }
       R.putl('i_armchair_blue', 16, 10);
       for (const [x, y] of [[1, 5], [31, 5], [1, 11], [31, 11]]) R.putl('i_spot', x, y);

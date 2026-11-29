@@ -330,7 +330,7 @@ TOD("ophelia", ["post_placement", "day2", "classes", "club_fair", "bonfire", "to
 
 // ═══════════ CATI ═══════════ (Commons, Old Row; Campus-Post; liest Postkarten, nie Briefe)
 MEET.cati = [
-  { say: "cati", alias: "Girl with a mail satchel", text: "\"Wildcard! I caught your ferry's rope this morning. Cati, campus post. If you've got a letter for home, give it to me. If you don't, I'll find you one.\"" },
+  { say: "cati", alias: "Girl with a mail satchel", text: (s) => "\"Wildcard! I caught your ferry's rope " + (s.day === 1 ? "this morning" : s.day === 2 ? "yesterday morning" : "the morning you came in") + ". Cati, campus post. If you've got a letter for home, give it to me. If you don't, I'll find you one.\"" },
   LEARN("cati_1", "cati_3"),
   TELL("cati", "rowan_x_wildcard"),
   MET("cati", "Cati Fagundes"),

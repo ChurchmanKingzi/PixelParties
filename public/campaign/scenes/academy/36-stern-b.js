@@ -4,6 +4,11 @@
 // io.popup({ type: 'aff' | 'met' | 'deck', … }) ist optional (ohne es entfallen nur die Einblendungen).
 // Der Runner muss Texte als Funktion erlauben (text: (s) => …, ausgewertet mit dem Spielstand) und beim card-Schritt die Seltenheit (rarity) beachten; s.deck = Rowans aktuelles Deck, s.owned = Sammlung je Seltenheit.
 const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION } = helpers;
+// ORT DES GESPRÄCHS: chat_*/deck_* laufen auf der Fähre und an Tag 1 auch auf der Insel (isle_*, Hülle talkw_* aus 99-talk-route.js,
+//   bungalow_*). Fährtexte (Motor, Deck, Reling, Mitreisende) nur mit ABOARD; Rückgriffe auf die erste Begegnung an Bord nur mit FMET(id).
+const ABOARD = (s) => ["ferry_deck", "ferry_lounge", "ferry_stern", "ferry_bridge"].indexOf(s.location) >= 0;
+const ASHORE = (s) => !ABOARD(s);
+const FMET = (id) => (s) => ABOARD(s) || !!(s.scenesDone && s.scenesDone["ferry_" + id]);   // auf der Fähre kennengelernt
 /* ───────────────────────── SUNNY ───────────────────────── */
 scene("ferry_sunny", {
   steps: [
@@ -220,7 +225,7 @@ scene("chat_sunny", {
         { choice: [
           { text: "\"Does it get better?\"", steps: [
             { say: "rowan", text: "\"Does it get better?\"" },
-            { say: "sunny", text: "\"It gets *quieter*. Same thing, I reckon.\" She kicks her feet over the wake. \"Some nights I still swim it in my head. I lose by a hand every time.\"" }
+            { say: "sunny", text: "\"It gets *quieter*. Same thing, I reckon.\" She kicks her heels against nothing. \"Some nights I still swim it in my head. I lose by a hand every time.\"" }
           ] },
           { text: "\"Second in the country sounds all right to me.\"", steps: [
             { say: "rowan", text: "\"Second in the country sounds all right to me.\"" },
@@ -250,10 +255,12 @@ scene("chat_sunny", {
             { say: "sunny", text: "\"Constantly! I told a coach his stroke plan was rubbish with his boss stood right behind me. It *was* rubbish. I still had to swim it.\"" }
           ] }
         ] },
-        { when: (s)=>!s.flags["met_ashton"], say: "sunny", text: "\"Look — see the bloke along the rail with the rose?\"" },
-        { when: (s)=>!!s.flags["met_ashton"], say: "sunny", text: "\"Look — see Ashton along the rail, with the rose?\"" },
-        { text: "You look. He has not put the rose down. He appears to be showing the sea his better side." },
-        { say: "sunny", text: "\"Great jaw. Knows it. I'll have told him by lunch, and then we'll all know where we stand.\"" },
+        { when: (s)=>!s.flags["met_ashton"] && ABOARD(s), say: "sunny", text: "\"Look — see the bloke along the rail with the rose?\"" },
+        { when: (s)=>!!s.flags["met_ashton"] && ABOARD(s), say: "sunny", text: "\"Look — see Ashton along the rail, with the rose?\"" },
+        { when: ABOARD, text: "You look. He has not put the rose down. He appears to be showing the sea his better side." },
+        { when: ABOARD, say: "sunny", text: "\"Great jaw. Knows it. I'll have told him by lunch, and then we'll all know where we stand.\"" },
+        { when: (s)=>!s.flags["met_ashton"] && ASHORE(s), say: "sunny", text: "\"Look — the bloke with the rose, on the ferry? Great jaw. Knows it. I'll have told him by supper, and then we'll all know where we stand.\"" },
+        { when: (s)=>!!s.flags["met_ashton"] && ASHORE(s), say: "sunny", text: "\"Look — Ashton, with the rose? Great jaw. Knows it. I'll have told him by supper, and then we'll all know where we stand.\"" },
         LEARN("sunny_x_eyes_ashton"),
         { say: "rowan", text: "\"And if where you stand is nowhere?\"" },
         { say: "sunny", text: "\"Then it took one morning instead of a term.\" Quieter, for a moment, and looking at the water: \"It's the waiting I'm rubbish at. You hang on to a thing you should have said, and then the moment's gone and you've still got it in your mouth.\"" },
@@ -305,13 +312,19 @@ scene("chat_sunny", {
             { say: "sunny", text: "\"Did she! Ha!\" Delighted. \"Oh, she's good. Right. No lending, then. She gets the real thing from the first length.\"" },
             FEEL("sunny", "freddie", 1, "Liked that Freddie is scheming to beat her")
           ] },
-          { text: "\"Racing where? Nobody's seen the island yet.\"", steps: [
+          { text: "\"Racing where? Nobody's seen the island yet.\"", when: ABOARD, steps: [
             { say: "rowan", text: "\"Racing where? Nobody's seen the island yet.\"" },
+            { say: "sunny", text: "\"It's an *island*, Rowan. Worst case we go round it. And then I'll take every single one after.\"" }
+          ] },
+          { text: "\"Racing where?\"", when: ASHORE, steps: [
+            { say: "rowan", text: "\"Racing where?\"" },
             { say: "sunny", text: "\"It's an *island*, Rowan. Worst case we go round it. And then I'll take every single one after.\"" }
           ] }
         ] },
-        { text: "She looks down the deck at the red head hanging over the stern rail, and for a moment the breeziness goes out of her face and something short and practical looks out instead." },
-        { say: "sunny", text: "\"Tell you what, though. She's been measuring the drop off this stern all morning. With her eyes. I know that look; I've *had* that look. I'm not on shift till Monday and I can already tell who's going in after her.\"" },
+        { when: ABOARD, text: "She looks down the deck at the red head hanging over the stern rail, and for a moment the breeziness goes out of her face and something short and practical looks out instead." },
+        { when: ASHORE, text: "For a moment the breeziness goes out of her face, and something short and practical looks out instead." },
+        { when: ABOARD, say: "sunny", text: "\"Tell you what, though. She's been measuring the drop off this stern all morning. With her eyes. I know that look; I've *had* that look. I'm not on shift till Monday and I can already tell who's going in after her.\"" },
+        { when: ASHORE, say: "sunny", text: "\"Tell you what, though. She spent the whole crossing measuring the drop off that stern. With her eyes. I know that look; I've *had* that look. I'm not on shift till Monday and I can already tell who's going in after her.\"" },
         LEARN("freddie_x_eyes_the_drop", "sunny_x_watches_freddie"),
         AFF("sunny", 1, "Mentioned Freddie"),
         { flag: "chat_sunny_4" },
@@ -322,9 +335,14 @@ scene("chat_sunny", {
       { text: "Steer the talk to cards.", when: (s)=>!s.flags["deck_known_sunny"], steps: [
         { scene: "deck_sunny" }
       ] },
-      { text: "\"I'd better see the rest of the ship.\"", steps: [
+      { text: "\"I'd better see the rest of the ship.\"", when: ABOARD, steps: [
         { say: "rowan", text: "\"I'd better see the rest of the ship.\"" },
         { say: "sunny", text: "\"Go! See you on land! Don't fall in. I'm not on shift till Monday, so if you must, make it Monday.\"" },
+        { end: true }
+      ] },
+      { text: "\"I'd better get going.\"", when: ASHORE, steps: [
+        { say: "rowan", text: "\"I'd better get going.\"" },
+        { say: "sunny", text: "\"Go! Don't fall in anything. I'm not on shift till Monday, so if you must, make it Monday.\"" },
         { end: true }
       ] }
     ] },
@@ -370,7 +388,7 @@ scene("deck_sunny", {
       ] },
       { text: "\"Sorry. I read a lot of decklists. It just comes out.\"", steps: [
         { say: "rowan", text: "\"Sorry. I read a lot of decklists. It just comes out.\"" },
-        { say: "sunny", text: "\"Don't be sorry! Go round this whole boat doing it and come back and tell me everyone's.\" A beat. \"Kidding. Mostly.\"" }
+        { say: "sunny", text: "\"Don't be sorry! Go round doing it to everybody and come back and tell me everyone's.\" A beat. \"Kidding. Mostly.\"" }
       ] }
     ] },
     DECK("sunny")
@@ -630,8 +648,9 @@ scene("chat_marit", {
     { label: "top" },
     { when: (s)=>!!(s.flags["chat_marit_1"] && s.flags["chat_marit_2"] && s.flags["chat_marit_3"] && s.flags["chat_marit_x"]) && !s.flags["chat_marit_done"], jump: "done" },
     { choice: [
-      { text: "\"Where did you learn to project like that? They can hear you at the funnel.\"", when: (s)=>!s.flags["chat_marit_1"], steps: [
-        { say: "rowan", text: "\"Where did you learn to project like that? They can hear you at the funnel.\"" },
+      { text: "Ask where she learned to project like that.", when: (s)=>!s.flags["chat_marit_1"], steps: [
+        { when: ABOARD, say: "rowan", text: "\"Where did you learn to project like that? They can hear you at the funnel.\"" },
+        { when: ASHORE, say: "rowan", text: "\"Where did you learn to project like that? They can hear you at the lighthouse.\"" },
         { say: "marit", text: "\"**LEARN?** Darling. I have been **every part** in **every school play** in a town of four hundred souls! I was the **Wicked Stepmother!** The **Fairy Godmother!** Both **Ugly Sisters!** And the *Pumpkin!*\"" },
         LEARN("marit_3"),
         { choice: [
@@ -662,7 +681,8 @@ scene("chat_marit", {
           { text: "\"And when you're alone?\"", steps: [
             { say: "rowan", text: "\"And when you're alone?\"" },
             { say: "marit", text: "\"…\"" },
-            { text: "A long pause, much quieter than anything she has done all morning." },
+            { when: ABOARD, text: "A long pause, much quieter than anything she has done all morning." },
+            { when: ASHORE, text: "A long pause, much quieter than anything she has done all day." },
             { say: "marit", text: "\"Then I narrate for the walls. The quiet is the part I can't stand. I'd rather fill it with *anything*.\"" },
             LEARN("marit_x_cant_stand_quiet"),
             AFF("marit", 3, "Asked what she's like alone")
@@ -690,8 +710,10 @@ scene("chat_marit", {
         { say: "marit", text: "\"**THE DRAMA SOCIETY!** Membership is **FREE**, auditions are **OPTIONAL**, and parts are assigned **WITHOUT CONSENT!**\"" },
         LEARN("marit_2"),
         { say: "marit", text: "\"Current membership: me.\" The aside voice. \"And one gull, on probation.\"" },
-        { text: "She sweeps an arm across the after deck like somebody showing a house." },
-        { say: "marit", text: "\"But *look* at them! The girl under the parasol has not moved in half an hour: that is **discipline**, I want her for a *tower*. And you —\"" },
+        { when: ABOARD, text: "She sweeps an arm across the after deck like somebody showing a house." },
+        { when: ABOARD, say: "marit", text: "\"But *look* at them! The girl under the parasol has not moved in half an hour: that is **discipline**, I want her for a *tower*. And you —\"" },
+        { when: ASHORE, text: "She sweeps an arm across everything in sight like somebody showing a house." },
+        { when: ASHORE, say: "marit", text: "\"But *look* at them! The girl with the parasol sat on one bench for the whole crossing: that is **discipline**, I want her for a *tower*. And you —\"" },
         { choice: [
           { text: "\"I've been cast already, haven't I?\"", steps: [
             { say: "rowan", text: "\"I've been cast already, haven't I?\"" },
@@ -727,8 +749,10 @@ scene("chat_marit", {
           { text: "\"Go on, then. I've got nine minutes.\"", steps: [
             { say: "rowan", text: "\"Go on, then. I've got nine minutes.\"" },
             { say: "marit", text: "\"'It lay before him on the plate — as all things lie before us — *cut diagonally* —'\"" },
-            { text: "A gull lands on the bollard, looks at her and waits. She stops with her hand in the air." },
-            { say: "marit", text: "\"No. Not for *him*. He hasn't paid.\" To you, behind her hand: \"You get the rest on land. With a real sandwich. It needs the prop.\"" }
+            { when: ABOARD, text: "A gull lands on the bollard, looks at her and waits. She stops with her hand in the air." },
+            { when: ASHORE, text: "A gull lands on the nearest wall, looks at her and waits. She stops with her hand in the air." },
+            { when: ABOARD, say: "marit", text: "\"No. Not for *him*. He hasn't paid.\" To you, behind her hand: \"You get the rest on land. With a real sandwich. It needs the prop.\"" },
+            { when: ASHORE, say: "marit", text: "\"No. Not for *him*. He hasn't paid.\" To you, behind her hand: \"You get the rest another day. With a real sandwich. It needs the prop.\"" }
           ] }
         ] },
         { text: "Then, in the quick ordinary voice, very quietly:" },
@@ -751,7 +775,8 @@ scene("chat_marit", {
     { jump: "top" },
     { label: "done" },
     { flag: "chat_marit_done" },
-    { say: "marit", text: "\"**THAT** — ladies and gentlemen — was the *finest* interval of the morning!\"" },
+    { when: ABOARD, say: "marit", text: "\"**THAT** — ladies and gentlemen — was the *finest* interval of the morning!\"" },
+    { when: ASHORE, say: "marit", text: "\"**THAT** — ladies and gentlemen — was the *finest* interval of the day!\"" },
     { end: true }
   ]
 });
@@ -760,8 +785,8 @@ scene("deck_marit", {
   steps: [
     { when: (s)=>!!s.flags["deck_known_marit"], end: true },
     { choice: [
-      { text: "\"Hair like two flames, little enamel flames pinned all through it, and you stepped onto a bollard like it was a stage. Let me guess: Phoenix.\"", hint: "From her look", steps: [
-        { say: "rowan", text: "\"Hair like two flames, little enamel flames pinned all through it, and you stepped onto a bollard like it was a stage. Let me guess: Phoenix.\"" },
+      { text: "\"Hair like two flames, little enamel flames pinned all through it, and you stand on things as if they were a stage. Let me guess: Phoenix.\"", hint: "From her look", steps: [
+        { say: "rowan", text: "\"Hair like two flames, little enamel flames pinned all through it, and you stand on things as if they were a stage. Let me guess: Phoenix.\"" },
         { say: "marit", text: "\"**OH!** *Oh!* He is **GOOD!** The stranger has **SEEN** me!\"" },
         { say: "marit", text: "\"**PHOENIX ENCORE!** The *rise!* The *fall!* The **RISE AGAIN!**\"" },
         AFF("marit", 3, "Read her from her look")
@@ -1086,22 +1111,25 @@ scene("chat_freddie", {
           ] },
           { text: "\"And who held your hand?\"", steps: [
             { say: "rowan", text: "\"And who held your hand?\"" },
-            { text: "She thinks about it honestly, folded over the rail again, with her hair hanging down towards the wake." },
+            { when: ABOARD, text: "She thinks about it honestly, folded over the rail again, with her hair hanging down towards the wake." },
+            { when: ASHORE, text: "She thinks about it honestly, upside down for a moment with her head between her knees." },
             { say: "freddie", text: "\"Nobody had to. I was the one who could swim.\" Then, quickly, the right way up again: \"That's not a sad thing! They had each other and I had the whole sea. I got the better half.\"" },
             AFF("freddie", 3, "Asked who looked after her")
           ] }
         ] },
         { say: "freddie", text: "\"It's the one place nobody was ever ahead of me in the queue, the water. You get in, and it's all yours, right to the edges.\"" },
         LEARN("freddie_x_sea_her_own"),
-        { say: "freddie", text: "\"Spectral Tower, my letter says. A suite. One bed, and it's *mine*.\" She beams. \"I think they've muddled me with somebody. My portfolio was crabs. I'm going to have a shelf.\"" },
+        { when: ABOARD, say: "freddie", text: "\"Spectral Tower, my letter says. A suite. One bed, and it's *mine*.\" She beams. \"I think they've muddled me with somebody. My portfolio was crabs. I'm going to have a shelf.\"" },
+        { when: ASHORE, say: "freddie", text: "\"Spectral Tower. A suite. One bed, and it's *mine*. I've checked twice.\" She beams. \"I think they've muddled me with somebody. My portfolio was crabs. I've got a shelf.\"" },
         LEARN("freddie_x_spectral_suite"),
         { flag: "chat_freddie_1" },
         NOTE("freddie", "Middle of five brothers, three older and two younger. One bathroom, no shame. The sea was the one place that was all hers."),
         NOTE("freddie", "Placed in Spectral Tower, a suite to herself: the first room she has ever had alone. Suspects they muddled her with somebody, because her portfolio was crabs."),
         { time: 3 }
       ] },
-      { text: "\"The other swimmer, on the rail with the towel. Have you two met?\"", when: (s)=>!!s.flags["met_sunny"] && !s.flags["chat_freddie_4"], steps: [
-        { say: "rowan", text: "\"The other swimmer, on the rail with the towel. Have you two met?\"" },
+      { text: "Ask whether she has met Sunny.", when: (s)=>!!s.flags["met_sunny"] && !s.flags["chat_freddie_4"], steps: [
+        { when: ABOARD, say: "rowan", text: "\"The other swimmer, on the rail with the towel. Have you two met?\"" },
+        { when: ASHORE, say: "rowan", text: "\"Sunny, the other swimmer. The one with the towel. Have you two met?\"" },
         { say: "freddie", text: "\"Oh, *Sunny*.\" Warmly, and a little threatening. \"We were both after the same bucket. We're racing at dawn tomorrow. Two kilometers. She thinks she's going to win. She has no idea about my breaststroke.\"" },
         LEARN("freddie_x_races_sunny"),
         { choice: [
@@ -1109,9 +1137,13 @@ scene("chat_freddie", {
             { say: "rowan", text: "\"She says she's seen your breaststroke.\"" },
             { say: "freddie", text: "\"She has *not*. She's seen the one I do when people are looking.\"" }
           ] },
-          { text: "\"Racing where? Nobody's seen the island yet.\"", steps: [
+          { text: "\"Racing where? Nobody's seen the island yet.\"", when: ABOARD, steps: [
             { say: "rowan", text: "\"Racing where? Nobody's seen the island yet.\"" },
             { say: "freddie", text: "\"There'll be water. It's an island. That's what the word *means*.\"" }
+          ] },
+          { text: "\"Racing where?\"", when: ASHORE, steps: [
+            { say: "rowan", text: "\"Racing where?\"" },
+            { say: "freddie", text: "\"There's water. It's an island. That's what the word *means*.\"" }
           ] },
           { text: "\"She looks fast.\"", steps: [
             { say: "rowan", text: "\"She looks fast.\"" },
@@ -1119,7 +1151,8 @@ scene("chat_freddie", {
           ] }
         ] },
         { say: "freddie", text: "\"I'm going to let her think she's winning for a *bit*.\"" },
-        { say: "freddie", text: "\"She keeps looking over here, have you noticed? Like I'm about to do something.\" Innocently, with her eyes on the drop below the rail. \"I can't think what.\"" },
+        { when: ABOARD, say: "freddie", text: "\"She keeps looking over here, have you noticed? Like I'm about to do something.\" Innocently, with her eyes on the drop below the rail. \"I can't think what.\"" },
+        { when: ASHORE, say: "freddie", text: "\"She kept looking over at me the whole crossing, did you notice? Like I was about to do something.\" Innocently, with her eyes on the deepest bit of water in sight. \"I can't think what.\"" },
         LEARN("freddie_x_eyes_the_drop", "sunny_x_watches_freddie"),
         AFF("freddie", 1, "Mentioned Sunny"),
         { flag: "chat_freddie_4" },
@@ -1151,7 +1184,8 @@ scene("deck_freddie", {
       { text: "\"Diving goggles on your forehead, algae in your hair, wet from head to foot. I'm guessing the deck is the sea. Aquatic?\"", hint: "From her gear", steps: [
         { say: "rowan", text: "\"Diving goggles on your forehead, algae in your hair, wet from head to foot. I'm guessing the deck is the sea. Aquatic?\"" },
         { say: "freddie", text: "\"AQUATIC!\"" },
-        { text: "She slaps the rail so hard that a gull relocates." },
+        { when: ABOARD, text: "She slaps the rail so hard that a gull relocates." },
+        { when: ASHORE, text: "She slaps her own knee so hard that a gull relocates." },
         { say: "freddie", text: "\"He's *seen* me! Aquatic! Silent Water Mizune! She's the best-looking hero in the whole game, and everything else follows!\"" },
         AFF("freddie", 3, "Read her from her gear")
       ] },
@@ -1389,9 +1423,10 @@ scene("ferry_rafa", {
 scene("chat_rafa", {
   steps: [
     { label: "top" },
-    { when: (s)=>!!(s.flags["chat_rafa_1"] && s.flags["chat_rafa_2"] && s.flags["chat_rafa_3"]) && !s.flags["chat_rafa_done"], jump: "done" },
+    // Thema 1 (der Becher an Bord) gibt es nur auf der Fähre; an Land zählt es für den Abschluss nicht.
+    { when: (s)=>!!((s.flags["chat_rafa_1"] || ASHORE(s)) && s.flags["chat_rafa_2"] && s.flags["chat_rafa_3"]) && !s.flags["chat_rafa_done"], jump: "done" },
     { choice: [
-      { text: "\"You let that whistling boy walk straight past. Why did I get a mug?\"", when: (s)=>!s.flags["chat_rafa_1"], steps: [
+      { text: "\"You let that whistling boy walk straight past. Why did I get a mug?\"", when: (s)=>!s.flags["chat_rafa_1"] && ABOARD(s), steps: [
         { say: "rowan", text: "\"You let that whistling boy walk straight past. Why did I get a mug?\"" },
         { say: "rafa", text: "\"He had eaten. You can see it in the shoulders. People think hungry looks like hungry. Mostly it looks like 'fine'.\"" },
         LEARN("rafa_1"),
@@ -1437,7 +1472,8 @@ scene("chat_rafa", {
         { say: "rafa", text: "\"Aunty's place is in a port city a long way from here. I grew up over it — born somewhere else again, raised on the smell coming up through the floor. You learn what time it is by what's frying.\"" },
         LEARN("rafa_6"),
         { say: "rowan", text: "\"What time is it now?\"" },
-        { say: "rafa", text: "\"On this boat?\" He sniffs. \"Diesel and yesterday's cinnamon rolls. That is no time at all. That's why I had to do something.\"" },
+        { when: ABOARD, say: "rafa", text: "\"On this boat?\" He sniffs. \"Diesel and yesterday's cinnamon rolls. That is no time at all. That's why I had to do something.\"" },
+        { when: ASHORE, say: "rafa", text: "\"Here?\" He sniffs. \"Onions, and somebody's rice. That is a proper time. On the boat it was diesel and yesterday's cinnamon rolls, which is no time at all. That's why I had to do something.\"" },
         AFF("rafa", 2, "Asked what he was chewing"),
         { flag: "chat_rafa_2" },
         NOTE("rafa", "Born far from here, raised over his aunt's restaurant in a big port city. Always chewing something, and knows what it is good for."),
@@ -1465,7 +1501,8 @@ scene("chat_rafa", {
             AFF("rafa", 2, "Guessed where his head is")
           ] }
         ] },
-        { say: "rafa", text: "\"My roommate is already on this deck, by the way. Boy with a microphone clipped to his lapel. He said his own name into it, and it's the name in my letter: Rare Hall, one-oh-three.\"" },
+        { when: ASHORE, say: "rafa", text: "\"My roommate, by the way, is the boy with a microphone clipped to his lapel. He said his own name into it on the ferry, and it was the name in my letter: Rare Hall, one-oh-three.\"" },
+        { when: ABOARD, say: "rafa", text: "\"My roommate is already on this deck, by the way. Boy with a microphone clipped to his lapel. He said his own name into it, and it's the name in my letter: Rare Hall, one-oh-three.\"" },
         LEARN("rafa_x_roommate_cas", "cas_2"),
         { say: "rafa", text: "\"He described my ladling. To nobody. 'And he goes in low with the spoon.'\" A pause. \"I have started pouring a little nicer. I am not proud of it.\"" },
         LEARN("cas_1"),
@@ -1474,17 +1511,23 @@ scene("chat_rafa", {
         NOTE("rafa", "Black jacket, Auxiliary event staff: he means to cater tournaments. Plays a deck built on spices and found the three campus kitchens on the map before the arena."),
         { time: 3 }
       ] },
-      { text: "\"I'll let you get back to the kettle.\"", steps: [
+      { text: "\"I'll let you get back to the kettle.\"", when: ABOARD, steps: [
         { say: "rowan", text: "\"I'll let you get back to the kettle.\"" },
         { say: "rafa", text: "\"Go on. And Rowan — eat something at eleven. I will know.\"" },
+        { end: true }
+      ] },
+      { text: "\"I'll let you get back to it.\"", when: ASHORE, steps: [
+        { say: "rowan", text: "\"I'll let you get back to it.\"" },
+        { say: "rafa", text: "\"Go on. And Rowan — eat something before you sleep. I will know.\"" },
         { end: true }
       ] }
     ] },
     { jump: "top" },
     { label: "done" },
     { flag: "chat_rafa_done" },
-    { text: "He takes the empty mug out of your hands, looks into it, and is satisfied." },
-    { say: "rafa", text: "\"That's all my secrets, and two mugs. Find me on land. There will be an actual kitchen, and then you'll see something.\"" },
+    { when: ABOARD, text: "He takes the empty mug out of your hands, looks into it, and is satisfied." },
+    { when: ABOARD, say: "rafa", text: "\"That's all my secrets, and two mugs. Find me on land. There will be an actual kitchen, and then you'll see something.\"" },
+    { when: ASHORE, say: "rafa", text: "\"That's all my secrets. Find me in the kitchen some time. There is an actual stove, and then you'll see something.\"" },
     { end: true }
   ]
 });

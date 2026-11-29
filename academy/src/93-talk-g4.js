@@ -553,7 +553,8 @@ TALK("anni", "club_fair", {
       OPT(`"Bring the one from the ferry."`, [
         AN(`"Which one from the —" She stops. The flush climbs from the collar to the ears. "…I miscounted the collars. By one. It was you, without a jacket. I had not decided whether you counted."`),
         AFF("anni", 1, "Remembered the ferry"),
-        NOTE("anni", "Miscounted the collars on the ferry by one: you, without a jacket."), LEARN("anni_x_collar_count"), TELL("anni", "rowan_x_no_jacket")]),
+        NOTE("anni", "Miscounted the collars on the ferry by one: you, without a jacket."), LEARN("anni_x_collar_count"), TELL("anni", "rowan_x_no_jacket")],
+        { when: (s) => !!(s.scenesDone && s.scenesDone["ferry_anni"]) }),   // setzt voraus, dass Rowan Anni an Bord beim Zählen erlebt hat
       OPT(`"Joining anything else?"`, [
         AN(`"No." Then, more precisely: "The theater has asked for a prompter. Someone who knows every line and says nothing until it is needed." She looks at the theater stall, and then very firmly away. "I am considering it."`), LEARN("anni_x_prompter")])
     ] }
