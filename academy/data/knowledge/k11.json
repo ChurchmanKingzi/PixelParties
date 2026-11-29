@@ -138,12 +138,6 @@
    "text": "He keeps a 'nice list' in his notebook, a page for each person, and reads it every night.",
    "deep": false
   },
-  "mikoto_x_gull_contract": {
-   "who": "mikoto",
-   "cat": "trait",
-   "text": "A gull has followed him since the ferry because of half a cheese roll; he has named it Contract.",
-   "deep": false
-  },
   "mikoto_x_waits_lights_out": {
    "who": "mikoto",
    "cat": "habit",
@@ -1001,6 +995,12 @@
    "cat": "trait",
    "text": "Under the big stage voice she has an ordinary one, quick and quiet, and that is the one that tells the truth.",
    "deep": false
+  },
+  "mikoto_x_gull_pemberton": {
+   "who": "mikoto",
+   "cat": "trait",
+   "text": "A gull took his sandwich on the ferry and has followed him ever since; he calls her Mrs. Pemberton.",
+   "deep": false
   }
  },
  "sources": [
@@ -1780,7 +1780,7 @@
    "note": "he has heard how Rowan did (all three record variants)"
   },
   {
-   "key": "mikoto_x_gull_contract",
+   "key": "mikoto_x_gull_pemberton",
    "scene": "talk_mikoto_post_placement",
    "file": "93-talk-g3.js",
    "day": 1,
@@ -2031,7 +2031,7 @@
    "cond": "when OR(NM, D7)"
   },
   {
-   "key": "mikoto_x_gull_contract",
+   "key": "mikoto_x_gull_pemberton",
    "scene": "talk_mikoto_town",
    "file": "93-talk-g3.js",
    "day": 6,
@@ -4803,7 +4803,7 @@
    "cond": "day 5; option \"Give me the tongs for ten minutes. Go and eat.\""
   },
   {
-   "key": "mikoto_x_gull_contract",
+   "key": "mikoto_x_gull_pemberton",
    "scene": "talk_rafa_bonfire",
    "file": "93-talk-g3.js",
    "day": 6,
@@ -8967,7 +8967,7 @@
    "cond": "when D6"
   },
   {
-   "key": "mikoto_x_gull_contract",
+   "key": "mikoto_x_gull_pemberton",
    "scene": "talk_rafa_bonfire",
    "file": "93-talk-g3.js",
    "day": 6,

@@ -258,12 +258,6 @@
    "text": "To him a rule is just a map somebody else drew: it shows him where to go.",
    "deep": false
   },
-  "ed_x_hat_grandad": {
-   "who": "ed",
-   "cat": "history",
-   "text": "He says the hat was his grandad's. Rule one: nobody touches the hat.",
-   "deep": false
-  },
   "ed_x_would_chase_hat": {
    "who": "ed",
    "cat": "trait",
@@ -471,7 +465,7 @@
   "mikoto_x_gull_pemberton": {
    "who": "mikoto",
    "cat": "history",
-   "text": "He named the gull that stole his egg-and-cress sandwich on the ferry Mrs Pemberton.",
+   "text": "A gull took his sandwich on the ferry and has followed him ever since; he calls her Mrs. Pemberton.",
    "deep": false
   },
   "mikoto_x_mother_rules": {
@@ -1622,7 +1616,7 @@
    "note": "WIDERSPRUCH zur Bibel ed_8 (Hut des älteren Bruders); Zeit geschätzt (Fährüberfahrt)"
   },
   {
-   "key": "ed_x_hat_grandad",
+   "key": "ed_8",
    "scene": "chat_ed",
    "file": "31-deck-a.js",
    "day": 1,

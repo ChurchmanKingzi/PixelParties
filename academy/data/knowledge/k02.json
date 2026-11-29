@@ -186,12 +186,6 @@
    "text": "He admits he is a bit scared: nobody here is from anywhere near where he is from.",
    "deep": true
   },
-  "nathan_x_hamster": {
-   "who": "nathan",
-   "cat": "family",
-   "text": "Back home he has his mom and a hamster.",
-   "deep": false
-  },
   "baylee_x_still_listening": {
    "who": "baylee",
    "cat": "tic",
@@ -1662,7 +1656,7 @@
    "note": "Uhrzeit geschätzt (beginnt beim Betreten von Bungalow 7, spätestens 23:00)"
   },
   {
-   "key": "nathan_x_hamster",
+   "key": "nathan_3",
    "scene": "first_night",
    "file": "14-14-day1-commons.js",
    "day": 1,

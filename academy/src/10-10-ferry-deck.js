@@ -1488,7 +1488,7 @@ scene("ferry_mikoto", {
     {
       say: "mikoto",
       alias: "Apologetic boy",
-      text: "\"She's called Mrs Pemberton. I decided. She's very good at what she does.\""
+      text: "\"She's called Mrs. Pemberton. I decided. She's very good at what she does.\""
     },
     { jump: "choiceend_3" },
     { label: "opt_5" },

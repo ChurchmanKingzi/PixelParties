@@ -980,8 +980,8 @@ scene("chat_ed", {
         { say: "rowan", text: "\"Does the hat ever come off?\"" },
         { say: "ed", text: "\"**NO.**\"" },
         { text: "Very fast, and very serious. Then, cheerfully, a half-second later:" },
-        { say: "ed", text: "\"It was my grandad's. Rule one. Nobody touches the hat.\"" },
-        LEARN("ed_1", "ed_dislike_5", "ed_x_hat_grandad"),
+        { say: "ed", text: "\"It was my brother's. Rule one. Nobody touches the hat.\"" },
+        LEARN("ed_1", "ed_dislike_5", "ed_8"),
         { choice: [
           { text: "\"I wasn't going to.\"", steps: [
             { say: "rowan", text: "\"I wasn't going to.\"" },

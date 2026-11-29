@@ -1455,9 +1455,9 @@ scene("first_night", {
     { say: "rowan", text: "\"Were you, Nathan? Scared, I mean?\"" },
     {
       say: "nathan",
-      text: "\"Me? NO.\" A pause. \"…A bit. Nobody here's from anywhere near where I'm from. Everyone's got like, a whole deck of people. I've got my mom and a hamster.\""
+      text: "\"Me? NO.\" A pause. \"…A bit. Nobody here's from anywhere near where I'm from. At home it's me and three brothers and you have to SHOUT to get the potatoes. Here nobody even knows to pass me the potatoes.\""
     },
-    WITNESS(["rowan", "baylee"], "nathan_x_far_from_home", "nathan_x_hamster"),
+    WITNESS(["rowan", "baylee"], "nathan_x_far_from_home", "nathan_3"),
     { say: "baylee", text: "\"I've got a lot of cows.\"" },
     WITNESS(["rowan", "nathan"], "baylee_x_cows"),
     { say: "nathan", text: "\"BAYLEE'S GOT COWS!\"" },

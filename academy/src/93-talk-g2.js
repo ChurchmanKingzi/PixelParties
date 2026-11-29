@@ -52,6 +52,8 @@ const FAIR_ON = AND(D(3), T(870, 1020));                     // Club Fair läuft
 const BONF_ON = AND(D(5), T(1140, 1335));                    // Bonfire Mixer läuft (Tag 5, 19:00–22:15)
 const MARKET_ON = AND(D(6), T(1110, 1290));                  // Night Market (Tag 6, 18:30–21:30)
 const BEACH_ON = AND(D(7), T(840, 1020));                    // Beach Day (Tag 7, 14:00–17:00)
+// Volleyball am Beach Day (entschieden in talk_inya_beach, 93-talk-g1.js): gewonnen nur mit beach_vb_won; vor 15:00 ohne Ergebnis läuft es noch
+const VB_WON2 = (s) => !!s.flags.beach_vb_won, VB_PENDING = (s) => s.day === 7 && s.minutes < 900 && !s.flags.beach_vb_won && !s.flags.beach_vb_lost;
 const EXPED_DONE = (s) => s.day > 10 || (s.day === 10 && s.minutes >= 1005);   // Eds Blowhole-Expedition (Tag 10, 15:00–16:45)
 
 // Eine Gesprächsszene je Figur und Stufe: beim zweiten Mal nur die kurzen Zeilen aus again
@@ -163,7 +165,7 @@ TALK("nathan", "classes", [
 ]);
 
 TALK("nathan", "club_fair", [
-  SAY("nathan", `"There's no SHEET for the Battle Team! I asked the guy with the eyebrow scar and he said she's 'at work'! How do you join a thing with no sheet? You can't even sign it wrong!"`, { when: FAIR_ON }),
+  SAY("nathan", `"There's no TABLE for the Battle Team! I walked round the whole Quad TWICE! I asked the guy with the eyebrow scar and he said she's 'at work'! How do you join a thing with no table? You can't even sign it wrong!"`, { when: FAIR_ON }),
   SAY("nathan", `"So I signed astronomy. They've got a telescope. You know what you see through a telescope, Rowan? EVIDENCE."`, { when: FAIR_ON }),
   Object.assign(LEARN("nathan_x_clubs"), { when: FAIR_ON }),
   SAY("nathan", `"I joined the astronomy club! You know what you see through a telescope? EVIDENCE."`, { when: NOT(FAIR_ON) }),
@@ -233,7 +235,10 @@ TALK("nathan", "beach", [
     OPT(`"Somebody should get him some sunscreen."`, [
       SAY("nathan", `"I TRIED! He said he 'doesn't burn, he goes pink and then he's done.' He's not DONE, Rowan. He's still going."`) ]),
     OPT(`"Did you win the volleyball?"`, [
-      SAY("nathan", `"We LOST! Inya plays like it's for money! It's not for money! I checked with Tomi. It's very much not for money, and he's furious about it."`), LEARN("inya_x_volleyball") ])
+      SAY("nathan", `"It's not OVER! Inya says it's not over until she says it's over! She hasn't said!"`, { when: VB_PENDING }),
+      SAY("nathan", `"We WON! Inya plays like it's for money! It's not for money! I checked with Tomi. It's very much not for money, and he's furious about it."`, { when: AND(NOT(VB_PENDING), VB_WON2) }),
+      SAY("nathan", `"We LOST! Inya plays like it's for money! It's not for money! I checked with Tomi. It's very much not for money, and he's furious about it."`, { when: AND(NOT(VB_PENDING), NOT(VB_WON2)) }),
+      Object.assign(LEARN("inya_x_volleyball"), { when: NOT(VB_PENDING) }) ])
   ] }
 ], [
   SAY("nathan", `"I've got sand in places sand shouldn't even KNOW about!"`)
@@ -1650,7 +1655,9 @@ TALK("dmitri", "beach", [
       { show: "nathan" },
       NAR(`You leave him to it. Somewhere behind you Nathan lands a cannonball, and the whole beach cheers. Dmitri does not stir.`) ] }),
     OPT(`"You missed the volleyball."`, { when: NOT(BEACH_ON), steps: [
-      SAY("dmitri", `"I heard it." A pause. "Nathan lost loudly. Inya won quietly. It sounded correct."`), LEARN("inya_x_volleyball") ] }),
+      SAY("dmitri", `"I heard it." A pause. "Nathan won loudly. Inya won quietly. It sounded correct."`, { when: VB_WON2 }),
+      SAY("dmitri", `"I heard it." A pause. "Nathan lost loudly. Inya lost very quietly. That one I worried about."`, { when: NOT(VB_WON2) }),
+      LEARN("inya_x_volleyball") ] }),
     OPT("Leave him to the evening.", { when: NOT(BEACH_ON) })
   ] }
 ], [

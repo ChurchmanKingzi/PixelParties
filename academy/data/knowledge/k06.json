@@ -48,16 +48,10 @@
    "text": "He swims badly, 'mostly sideways'.",
    "deep": false
   },
-  "sunny_x_broken_leg": {
-   "who": "sunny",
-   "cat": "history",
-   "text": "She broke her leg at nine (a garage roof, a dare, a cousin) and took up swimming because the pool was the only place it didn't hurt.",
-   "deep": false
-  },
   "sunny_x_second_nationals": {
    "who": "sunny",
    "cat": "history",
-   "text": "She came second at nationals in the 400 meters freestyle by a hand's breadth, and still thinks about the hand.",
+   "text": "She came second in the 200 meters butterfly at national juniors, by a hand's breadth, and still thinks about the hand.",
    "deep": false
   },
   "sunny_x_hates_waiting": {
@@ -557,6 +551,12 @@
    "cat": "history",
    "text": "She lives in Bungalow 2 in the Commons, with Hedda and Freya.",
    "deep": false
+  },
+  "sunny_x_shoulder": {
+   "who": "sunny",
+   "cat": "history",
+   "text": "Her shoulder went at seventeen: a torn labrum, two surgeries, and her times never came back.",
+   "deep": false
   }
  },
  "sources": [
@@ -700,7 +700,7 @@
    "note": "geschätzt"
   },
   {
-   "key": "sunny_x_broken_leg",
+   "key": "sunny_x_shoulder",
    "scene": "chat_sunny",
    "file": "36-stern-b.js",
    "day": 1,

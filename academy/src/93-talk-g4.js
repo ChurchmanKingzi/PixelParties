@@ -1080,8 +1080,9 @@ TALK("magnus", "classes", {
 
 TALK("magnus", "club_fair", {
   main: [
-    IF((s) => s.day === 3 && s.minutes >= 870 && s.minutes < 1020, N("At the Battle Team's table — a banner, a trophy, and no sign-up sheet at all — Magnus is asking the fourth-year behind it, for the third time, about a spreadsheet.")),
-    MA(`"The vice-captain has a number for everyone. Everyone. It's a spreadsheet." He looks at the table as if the spreadsheet might be underneath it. "I don't want a team place yet. I want to see the column I'm in."`),
+    IF((s) => s.day === 3 && s.minutes >= 870 && s.minutes < 1020, N("Between the Chess Club and the Swim Squad there is a gap in the row of folding tables, just wide enough for one more. Magnus is standing in it with his tablet, looking at the grass as if a sign-up sheet might grow out of it.")),
+    MA(`"The Battle Team hasn't got a table. Every club on this island has a table. I've walked the whole Quad twice."`),
+    MA(`"The vice-captain has a number for everyone. Everyone. It's a spreadsheet." He looks at the empty grass as if the spreadsheet might be underneath it. "I don't want a team place yet. I want to see the column I'm in."`),
     MA(`"There's no sheet because the captain picks. No tryouts. One person decides." He sounds genuinely pained. "It isn't even a ranked system. It's a hat."`),
     LEARN("lilia_x_no_tryouts"),
     { choice: [
@@ -1558,8 +1559,9 @@ TALK("willas", "classes", {
 
 TALK("willas", "club_fair", {
   main: [
-    IF((s) => s.day === 3 && s.minutes >= 870 && s.minutes < 1020, N("The Battle Team's table has a banner, a trophy, a framed photograph of last year's team and no sign-up sheet. Willas sits behind it with his arms folded, being looked at.")),
-    WI(`"There's no sheet. There's no tryouts. She picks." He says it for the hundredth time today, not unkindly. "People still queue to look at the table. Can't blame them. It's a nice table."`),
+    IF((s) => s.day === 3 && s.minutes >= 870 && s.minutes < 1020, N("Willas stands at the edge of the Quad with his arms folded and a Battle Team pin on his red jacket, which makes him, as far as the first-years can tell, the Battle Team's stall. They keep coming up to ask him where the queue is.")),
+    WI(`"There's no table. There's no sheet. There's no tryouts. It's invite-only. She picks." He says it for the hundredth time today, not unkindly. "Every red jacket on this island wants in. Can't blame them. I wanted in."`),
+    LEARN("lilia_x_invite_only"),
     LEARN("lilia_x_no_tryouts"),
     WI(`"And your Tower lad with the tablet's asked me for Dom's spreadsheet three times. I haven't GOT Dom's spreadsheet. Nobody's got Dom's spreadsheet. I'm not sure Dom's got it."`),
     { choice: [
