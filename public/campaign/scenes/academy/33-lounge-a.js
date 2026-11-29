@@ -908,6 +908,7 @@ scene("deck_inya", {
     ] },
     { text: "Your eyes have unfocused. Your voice runs on under your breath." },
     { say: "rowan", text: "\"…Bubbles soaks the hits. Cute Bunny, Cheering Rabbit, Town Guard, wide and cheap. Haressassins strike every turn, from the turn after they land.\"" },
+    { say: "rowan", text: "\"And Alice behind them, hitting for every bunny that's sat a turn.\"" },
     { say: "rowan", text: "\"Bunny Bombs ticking in the back, and she picks when it goes. Deepsea Idol and Thicket for cover.\" A pause. \"Fast. Thin. Bubbles falls, everything falls.\"" },
     TELL("inya", "rowan_x_reads_decks"),
     { say: "inya", text: "\"…\"" },

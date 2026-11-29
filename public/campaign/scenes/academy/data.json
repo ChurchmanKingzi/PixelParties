@@ -748,10 +748,14 @@
     "name": "Hop & Pop",
     "heroes": [
      "Bubbles, the Bouncy Bunny",
-     "Cute Annoyance Mini",
+     "Alice, the Puppeteer Girl",
      "Maya, the Nature Fairy"
     ],
     "key": [
+     [
+      "Alice, the Puppeteer Girl",
+      "Once per turn hits one of your targets for 50 for every creature Inya has had on the board since before this turn: the wider the bunnies, the harder she hits."
+     ],
      [
       "Bubbles, the Bouncy Bunny",
       "A very tough hero who can take any damage aimed at Inya's creatures himself. If he goes down that way, Inya refills her hand."

@@ -27,7 +27,7 @@ out = os.path.join(repo, 'public', 'campaign', 'decks')
 for f in os.listdir(out):
     if f.startswith('academy_') and f.endswith('.txt'): os.remove(os.path.join(out, f))
 OHNE_DECK = {'tomi'}
-HELD_TAUSCH = {'inya': {'Cute Annoyance Mini': 'Alice, the Transfer Student'}}   # Inya: Alice statt Mini (eigenes Theme)
+HELD_TAUSCH = {}   # früher Inya: Mini → Transfer Student; Inya spielt jetzt laut Bibel Alice, the Puppeteer Girl
 n = 0; skipped = []
 extra_dir = os.path.join(os.path.dirname(bibel) or '.', 'data', 'decks')
 eigene = {f[:-4]: os.path.join(extra_dir, f) for f in os.listdir(extra_dir) if f.endswith('.txt')} if os.path.isdir(extra_dir) else {}
