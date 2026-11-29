@@ -4,7 +4,9 @@
 // egal in welcher Stufe, stellt sich die Figur vor (INTRO, MET, Notiz); danach folgt der Text der Stufe.
 //   Szenen: talk_<id>_<stufe> (TALK unten). Erneutes Ansprechen derselben Stufe: Flag talk_<id>_<stufe>_seen → an Tag 1 eine kurze
 //   andere Zeile, ab Tag 2 reihum eine Zeile aus CHAT[id] (Smalltalk, Tipps, wo jemand ist; siehe SITUATIONSMODUS unten).
-//   Ab Tag 2 erzählen die Figuren nichts Persönliches mehr (kein LEARN über sie selbst): Lage, Smalltalk, Hinweise auf Termine.
+//   Ab Tag 2 sind die Gespräche vor allem situativ (Lage, Tipps, Smalltalk). Persönliches darf weiter vorkommen (LEARN, eigene
+//   Antwortoption „Ask about …“), bevorzugt aus vorhandenen, noch offenen Fakten der Master-Liste
+//   (python3 tools/knowledge_report.py --open --char <id>), statt neue Fakten zu erfinden.
 //   Stufe „tod“ (Tag nach Fionas Truth or Dare): talk_<id>_tod verzweigt auf die Szene der eigentlichen Stufe (EP0), weil
 //   99-talk-route.js in „tod“ sonst auf week2 zurückfiele (auch an Tag 6/7). Keoni und Tavita haben dort zuerst eine eigene Zeile
 //   über die lange Nacht an der Bonfire Pit (Flags talk_keoni_tod_seen, talk_tavita_tod_seen; Tavita: tavita_tod_warned).
@@ -233,10 +235,12 @@ const INTRO = {
 
 // ══ SITUATIONSMODUS AB TAG 2 (Wunsch des Autors) ══
 // Tag 1 (post_placement, evening1): die Gespräche dürfen noch Neues erzählen (LEARN), reagieren auf die Placements und sagen, was
-// morgen ansteht (Board 07:45 auf dem Quad, Orientation 09:00 im Lecture Hall). Ab Tag 2 geben sie nichts Persönliches mehr preis
-// (keine Familie, Vergangenheit, Vorlieben; kein LEARN über die Figur selbst): Lage, Smalltalk (Wetter, Board, Clubs, Battle Team,
-// Karten) und leise Hinweise: der nächste Termin mit Zeit und Ort (NEXT/TIP) und, wo es passt, wo eine Figur gerade steht (SEEN).
+// morgen ansteht (Board 07:45 auf dem Quad, Orientation 09:00 im Lecture Hall). Ab Tag 2 stehen Lage, Smalltalk (Wetter, Board,
+// Clubs, Battle Team, Karten) und leise Hinweise im Vordergrund: der nächste Termin mit Zeit und Ort (NEXT/TIP) und, wo es passt, wo
+// eine Figur gerade steht (SEEN). Persönliche Inhalte (Herkunft, Familie, Vorlieben, Geschichten) dürfen weiter vorkommen, im Hauptteil
+// oder als eigene Antwortoption; neue Fakten nur sparsam, lieber offene Fakten der Master-Liste nutzen (Entlastung der Writer, Konsistenz).
 // Wiederholte Besuche ab Tag 2: ROT(id, Zeilen) wählt reihum (s.vars["rot_<id>"]) eine der Zeilen, deren when gilt (CHAT[id] je Figur).
+//   Eine Zeile darf learn: LEARN(…) tragen (Wissen, das genau diese Zeile verrät; z. B. die Gewohnheit einer Figur).
 // STORY.g67 = { EV, NEXT, TIP, TIPSTEP, ROT, SEEN, up } nutzt auch 93-talk-g7.js (lädt danach).
 // Termine – nur Wahres: Bibel calendar.EVENTS und RECURRING, 45-days.js, 91-ambient.js. Zeiten und Orte:
 //   Tag 2  07:45 Board auf dem Quad (Santángel eröffnet 08:05) · 09:00 Orientation, Lecture Hall (11:00 Führungen ab dem Brunnen,
@@ -397,7 +401,7 @@ const G67 = STORY.g67 = (function () {
   };
   // SEENL(ids, tpl): Pool-Zeile „X ist gerade …“
   const SEENL = (ids, tpl) => ({ when: (s) => !!SEEN(s, ids), t: (s) => { const x = SEEN(s, ids); return x ? tpl(x, s) : ""; } });
-  // ROT(id, lines): Zeilen { t: Text oder (s) => Text, when?, n?: Erzähltext statt Rede } reihum; immer mindestens eine ohne when angeben
+  // ROT(id, lines): Zeilen { t: Text oder (s) => Text, when?, n?: Erzähltext statt Rede, learn?: LEARN(…) } reihum; immer mindestens eine ohne when angeben
   const ROT = (id, lines) => {
     const key = "rot_" + id, L = (lines || []).map(l => typeof l === "string" || typeof l === "function" ? { t: l } : l);
     const cur = (s) => { const a = L.filter(l => { try { return !l.when || !!l.when(s); } catch (e) { return false; } }); return a.length ? a[((s.vars || {})[key] || 0) % a.length] : null; };
@@ -405,6 +409,7 @@ const G67 = STORY.g67 = (function () {
     return [
       { say: id, when: (s) => { const c = cur(s); return !!c && !c.n; }, text: txt },
       { when: (s) => { const c = cur(s); return !!c && !!c.n; }, text: txt },
+      { when: (s) => { const c = cur(s); return !!c && !!c.learn; }, run: (s) => { const c = cur(s); if (c && c.learn) [].concat(c.learn).forEach(x => x.run(s)); } },
       { run: (s) => { s.vars = s.vars || {}; s.vars[key] = (s.vars[key] || 0) + 1; } }
     ];
   };
@@ -573,6 +578,7 @@ TALK("baraka", "day2", [
   { choice: [
     { text: "Tell him where it actually hurts: your wrist, from shuffling half the night.", steps: [
       SAY("baraka", "\"Ah. A straight answer.\" He turns your wrist over with long, careful fingers. \"Rest it. You won't. So shuffle overhand for a day, and stop when it clicks.\""),
+      LEARN("baraka_like_1"),
       TELL("baraka", "rowan_x_sore_wrist"),
       AFF("baraka", 1, "You told him where it actually hurts.") ] },
     { text: "\"Nowhere. Just looking around.\"", steps: [
@@ -584,99 +590,125 @@ TALK("baraka", "classes", [
   SAY("baraka", "\"Wednesday is the worst day for the infirmary. Lore in the morning makes people faint from boredom, and Table Practicum at midday makes them faint from nerves.\"", DAY(3)),
   SAY("baraka", "\"End of your first week of lectures. Coach Delgado's had her first Conditioning class; I taped four ankles and one ego.\"", DAY(5)),
   { choice: [
+    { text: "\"Did you swim, before all this?\"", steps: [
+      SAY("baraka", "\"I was fast once. Four hundred free.\" He looks at the water and not at you. \"Then my shoulder had other plans.\""),
+      NOTE("baraka", "Swam the four hundred meters freestyle for his country's juniors, until his shoulder."), LEARN("baraka_4") ] },
     { text: "\"Busy in here?\"", steps: [
       SAY("baraka", "\"Two fainters and a paper cut that bled on a rulebook. The owner of the rulebook was more upset than the owner of the finger.\"") ] },
     { text: "Leave him to his book.", steps: [
       SAY("baraka", "\"Good man.\" He finds his page again. \"The sheriff's about to make a mistake. I like to be there for it.\"") ] } ] },
   TIPSTEP("baraka", "c", (x) => Q(x.t) + " A slow blink. " + Q(x.p || "Drink something on the way.")),
-], ["\"Breathe out first. Then whatever it is.\""]);
+], [{ t: "\"Breathe out first. Then whatever it is.\"", learn: LEARN("baraka_habit") }]);
 
 TALK("baraka", "club_fair", [
   TXT("Baraka sits on the corner of the swim squad's table under a hand-lettered sign, SWIM SQUAD · WEDNESDAYS, with one eye on the fountain, as if somebody might fall in it.", AT6("baraka", "fair")),
-  SAY("baraka", "\"I'm not recruiting. I'm here in case somebody falls in the fountain. The first-year in the lifeguard shirt does the recruiting.\"", AT6("baraka", "fair")),
-  { when: AT6("baraka", "fair"), ...LEARN("sunny_x_swim_squad") },
+  SAY("baraka", "\"I'm not recruiting. I'm the reason the swim squad is allowed to exist; they swim under my certificate. And I'm here in case somebody falls in the fountain. The first-year in the lifeguard shirt does the recruiting.\"", AT6("baraka", "fair")),
+  SAY("baraka", "\"She out-swims me already. Don't tell her I said so.\"", AT6("baraka", "fair")),
+  { when: AT6("baraka", "fair"), ...LEARN("baraka_2", "sunny_1", "sunny_x_outswims_baraka", "sunny_x_swim_squad") },
   SAY("baraka", "\"Half the Commons signed up for swim squad at the fair. Next Wednesday I find out which half can swim.\"", (s) => WHERE("baraka", s) !== "fair"),
-  SAY("baraka", "\"Same rule at the pool as everywhere. Slow is fine. Keep going. Stopping in the deep water is the only thing I mind.\"", (s) => WHERE("baraka", s) !== "fair"),
+  SAY("baraka", "\"My rule's the same as at home on the lake. Slow is fine. Keep going. Stopping in the deep water is the only thing I mind.\"", (s) => WHERE("baraka", s) !== "fair"),
+  { when: (s) => WHERE("baraka", s) !== "fair", ...LEARN("baraka_like_3") },
   TIPSTEP("baraka", "c", (x) => Q(x.t) + " A slow blink. " + Q(x.p || "Bring water."), ["fair"]),
 ], ["\"Wednesdays. Bring a towel and no showing off in the deep end.\""]);
 
 TALK("baraka", "bonfire", [
   TXT("Baraka sits on the log farthest from the fire with his first-aid bag between his feet, like a man at a wedding who has been asked to hold the coats."),
-  SAY("baraka", "\"Somebody always picks up a stick by the wrong end. I'm here for the stick.\" He watches the sparks go up."),
-  SAY("baraka", "\"Go on. Enjoy it. Sit upwind, drink water between the songs, and if you burn yourself, tell me where it hurts, not how you did it.\""),
+  SAY("baraka", "\"Somebody always picks up a stick by the wrong end. I'm here for the stick.\" He watches the sparks go up. \"At home a fire like this has fish on it. Tilapia, ugali, and my mother arguing with the man who brought the fish.\""),
+  SAY("baraka", "\"She sells fish at the lake market. She has never once lost an argument about change.\" A slow smile. \"Go on. Enjoy it. Sit upwind, drink water between the songs, and if you burn yourself, tell me where it hurts, not how you did it.\""),
+  NOTE("baraka", "His mother sells fish at the lake market back home and never loses an argument about change."),
+  LEARN("baraka_6", "baraka_like_4", "baraka_like_1"),
   TIPSTEP("baraka", "c", (x) => Q(x.t) + " A slow blink. " + Q("Sleep first, though."), ["bonfire"]),
 ], ["\"Stick. Right end. Thank you.\""]);
 
 TALK("baraka", "town", [
   TXT("Baraka stands at the edge of the fish market with his hands in his pockets, watching an auctioneer the way other people watch a final.", AT6("baraka", "quay")),
-  SAY("baraka", "\"Look at him. He lost the argument a minute ago and he doesn't know it yet.\"", AT6("baraka", "quay")),
+  SAY("baraka", "\"My mother would take this man apart. Look at him. He lost the argument a minute ago and he doesn't know it yet.\"", AT6("baraka", "quay")),
+  { when: AT6("baraka", "quay"), ...LEARN("baraka_6") },
   SAY("baraka", "\"First Saturday in town? Don't buy anything on the quay before eleven. The prices come down when the cats get bored.\"", AT6("baraka", "quay")),
   SAY("baraka", "\"Saturday night. Sunburn, an ankle from the arcade, and a boy who tried a skewer from every stall at the Night Market.\" He does not say which boy. \"Water. For all three.\"", (s) => WHERE("baraka", s) !== "quay"),
   TIPSTEP("baraka", "c", (x) => Q(x.t) + " A slow blink. " + Q(x.p || "Hat, and water.")),
 ], ["\"After eleven. Trust the cats.\""]);
 
 TALK("baraka", "beach", [
-  TXT("Baraka stands at the waterline in a red cap with a whistle he hasn't used, the sea around his ankles."),
-  SAY("baraka", "\"The first-year's in the chair today. I'm here because the certificate's mine. I time her lengths and say nothing.\""),
-  LEARN("sunny_x_beach_lifeguard"),
+  TXT("Baraka stands at the waterline in a red cap with a whistle he hasn't used, the sea around his ankles. A pale surgical scar runs over his right shoulder."),
+  SAY("baraka", "\"The first-year's in the chair today. I'm here because her certificate is mine. She's better in the water than I am now. I time her lengths and say nothing.\""),
+  LEARN("baraka_2", "sunny_x_beach_lifeguard"),
   { choice: [
+    { text: "Ask about the scar.", steps: [
+      SAY("baraka", "\"Rebuilt. Then rebuilt again.\" A slow blink, and something closes, politely. \"It's a shoulder. Not a story.\""),
+      LEARN("baraka_4", "baraka_dislike_7"),
+      AFF("baraka", -1, "You asked about the shoulder.") ] },
     { text: "Ask where the deep water starts.", steps: [
       SAY("baraka", "\"Thirty strokes out it goes from green to blue. Stay where it's green until you've seen her swim the blue.\" His shoulders come down an inch. \"Good question. Most people don't ask.\""),
-      AFF("baraka", 1, "You asked about the water.") ] },
+      AFF("baraka", 1, "You asked about the water, not the scar.") ] },
     { text: "\"Who's winning the volleyball?\"", steps: [
       SAY("baraka", "\"Whoever's had the most water. I'm not joking. Watch the second set.\"") ] } ] },
   TIPSTEP("baraka", "c", (x) => Q(x.t) + " A slow blink. " + Q(x.p || "Sleep tonight. Properly."), ["beach"]),
 ], ["\"Green, not blue. I'm watching.\""]);
 
 TALK("baraka", "week2", [
-  SAY("baraka", "\"The first printed sheet's up by the board. Half the Tower came in today with headaches. I gave them water.\"", (s) => s.day <= 9),
+  SAY("baraka", "\"The first printed sheet's up by the board. Half the Tower came in today with headaches. I gave them water. Results read out loud give people headaches.\"", (s) => s.day <= 9),
+  { when: (s) => s.day <= 9, ...LEARN("baraka_dislike_4") },
   SAY("baraka", "\"Second week. The ankles are healing and the egos aren't. That's the usual order.\"", (s) => s.day > 9),
   SAY("baraka", "\"If you're playing ranked every evening now, stand up between games. Walk to the fountain and back. Your back will thank you at the Freshman Cup.\""),
+  SAY("baraka", "\"Me? I rank about twentieth. I used to be higher. Sharks keep moving or they sink.\" The slow smile. \"I'm sinking nicely.\""),
+  NOTE("baraka", "Ranks about twentieth on the ladder, used to be higher, and says he doesn't mind."),
+  LEARN("baraka_7", "baraka_deck"),
   TIPSTEP("baraka", "c", (x) => Q(x.t) + " A slow blink. " + Q(x.p || "Eat before you go.")),
 ], ["\"Water. Sit down. Tell me what really happened.\""]);
 
 // ══ SEBASTIAN ══
 TALK("sebastian", "day2", [
   TXT("Sebastian has the permits desk in the council chamber: a ledger, a tray of forms in three colors, and a slim brass stamp case that he keeps closed under one hand.", AT6("sebastian", "desk")),
+  { when: AT6("sebastian", "desk"), ...LEARN("sebastian_4") },
   TXT("Sebastian stands at the edge of the Quad watching the ladder board, hands clasped, like a man watching a tide he has the timetable for.", AT6("sebastian", "board")),
   SAY("sebastian", "\"The board has been kind to some of your neighbors and unkind to others. It isn't personal. Order isn't unkind. It only looks that way from underneath.\""),
   SAY("sebastian", "\"Classes begin tomorrow: the first bell at twenty to nine, Lore and History at nine in the Lecture Hall, Table Practicum at half past eleven in the Domes. And Wednesday afternoon the Club Fair, round the fountain. I stamp the charters.\""),
   { choice: [
     { text: "\"And if I wanted something stamped?\"", steps: [
-      SAY("sebastian", "\"Then you'd come to the desk at noon with the right form, and I'd be delighted.\" He smiles evenly. \"Mostly the form.\""),
+      SAY("sebastian", "\"Then you'd come to the desk at noon with the right form and the right collar on it, and I'd be delighted.\" He smiles evenly. \"Mostly the form.\""), LEARN("sebastian_3"),
       SAY("sebastian", "\"Decklist changes go to the clerk's desk in the afternoon, by the way. They count from the next morning.\"") ] },
     { text: "\"Underneath is where I live.\"", steps: [
-      SAY("sebastian", "\"For now.\" He says it warmly. You are three paths away before you notice that it wasn't a compliment.") ] } ] },
+      SAY("sebastian", "\"For now.\" He says it warmly. You are three paths away before you notice that it wasn't a compliment."),
+      NOTE("sebastian", "Agrees with you first and refuses you second; you notice which it was halfway down the corridor."), LEARN("sebastian_x_warm_refusal") ] } ] },
 ], ["\"Noon, the right form. I'll be here.\""]);
 
 TALK("sebastian", "classes", [
   SAY("sebastian", "\"Your first lectures. I hope Lore and History didn't put you to sleep. It put me to sleep in my first year, and I sat in the front row so that nobody would notice.\"", DAY(3)),
   SAY("sebastian", "\"Friday. Your first week of lectures done, and a bonfire at the Commons tonight. The council permitted it, naturally. I signed it myself.\"", DAY(5)),
+  { when: DAY(5), ...LEARN("sebastian_1") },
   SAY("sebastian", "\"The Club Fair is this afternoon at half past two, round the fountain. Seventeen charters, and I stamp every one. Join two clubs, not five.\"", AND(DAY(3), (s) => s.minutes < 870)),
   { choice: [
     { text: "Ask for a pass into town before Saturday.", steps: [
-      SAY("sebastian", "\"Not this term.\" He lets it sit, then smiles. \"Off-campus passes start with the first town Saturday, like everyone's. The carts leave the main gate on the hour from nine.\"") ] },
+      SAY("sebastian", "\"Not this term.\" He lets it sit, then smiles. \"Off-campus passes start with the first town Saturday, like everyone's. I'd hate for you to have a head start the Tower didn't. The carts leave the main gate on the hour from nine.\""),
+      NOTE("sebastian", "Never says no. Says 'not this term'."), LEARN("sebastian_2") ] },
     { text: "Ask what the council actually does.", steps: [
       SAY("sebastian", "\"The president keeps the island running.\" A pause, exactly long enough. \"I keep it calm. We sit on Mondays and Thursdays at two, in the chamber. Any student may come and watch.\""),
-      AFF("sebastian", 1, "You asked for his view before deciding anything.") ] } ] },
+      AFF("sebastian", 1, "You asked for his view before deciding anything."), LEARN("sebastian_like_2") ] } ] },
   TIPSTEP("sebastian", "c", (x) => Q(x.t) + " A single dimple. " + Q(x.p || "I mention it so that nobody can say they weren't told."), ["fair", "bonfire"]),
 ], ["\"Still here? Calm suits you.\""]);
 
 TALK("sebastian", "club_fair", [
-  TXT("At a folding table by the fountain Sebastian is countersigning club charters with his own brass stamp, one after another.", AT6("sebastian", "fair")),
-  SAY("sebastian", "\"Seventeen charters, one unauthorized stall with three causes, and a megaphone.\" Not a ripple in his voice. \"Let's keep this calm. Pilar is moving the megaphone.\"", AT6("sebastian", "fair")),
+  TXT("At a folding table by the fountain Sebastian is countersigning club charters with his own brass stamp, one after another. Nobody else is allowed to touch it.", AT6("sebastian", "fair")),
+  { when: AT6("sebastian", "fair"), ...LEARN("sebastian_4", "sebastian_dislike_7") },
+  SAY("sebastian", "\"Seventeen charters, one unauthorized stall with three causes, and a megaphone.\" Not a ripple in his voice. \"Let's keep this calm. The megaphone is the only part I object to, and Pilar is moving it.\"", AT6("sebastian", "fair")),
+  { when: AT6("sebastian", "fair"), ...LEARN("sebastian_habit", "sebastian_dislike_2", "pilar_dislike_4") },
   SAY("sebastian", "\"Join two clubs, not five. People who join five sign nothing properly. The sheets close at five.\"", AT6("sebastian", "fair")),
   TXT("Sebastian is tidying the forms on the permits desk into three exact stacks, as if they had been rude to him.", (s) => WHERE("sebastian", s) !== "fair"),
-  SAY("sebastian", "\"The fair went beautifully. Every charter stamped by five o'clock.\" He straightens a stack that was already straight. \"On Thursdays the head proctor reads the inspection list aloud in session. With feeling. Do come.\"", (s) => WHERE("sebastian", s) !== "fair"),
-  { when: (s) => WHERE("sebastian", s) !== "fair", ...LEARN("tavita_x_reads_list_aloud") },
+  SAY("sebastian", "\"The fair went beautifully. Every charter stamped by five o'clock.\" He straightens a stack that was already straight. \"On Thursdays the head proctor reads the inspection list aloud in session. With feeling. He's very popular.\" The dimple doesn't come. \"Do come.\"", (s) => WHERE("sebastian", s) !== "fair"),
+  { when: (s) => WHERE("sebastian", s) !== "fair", ...LEARN("tavita_x_reads_list_aloud", "sebastian_x_resents_list") },
   TIPSTEP("sebastian", "c", (x) => Q(x.t) + " A single dimple. " + Q(x.p || "Do try to be on time."), ["fair"]),
 ], ["\"Two clubs. Not five.\""]);
 
 TALK("sebastian", "town", [
   TXT("In Maison Topdeck's long gilt mirror Sebastian is considering a linen jacket with the seriousness other people give an exam."),
   SAY("sebastian", "\"The Wildcard in town. Have you been to the Sleeve & Binder yet? Go early, before the Saturday event fills the back tables at two.\""),
+  SAY("sebastian", "\"Well-cut clothes are a kind of courtesy. People decide how to speak to you before you've opened your mouth.\" He glances, kindly, at your gray collar. \"Not that yours isn't... serviceable.\""),
+  LEARN("sebastian_like_5"),
   SAY("sebastian", "\"And the last cart back leaves Main Street at half past nine. The gate shuts at ten. I'd hate to stamp a late return on your first Saturday.\""),
   { choice: [
+    { text: "\"Was that a dig?\"", steps: [
+      SAY("sebastian", "\"It was advice. Digs are for people who want something.\" He turns back to the mirror. \"I want very little from you. Yet.\"") ] },
     { text: "\"The jacket suits you.\"", steps: [
       SAY("sebastian", "\"It does, doesn't it.\" He is pleased and doesn't hide it, which is somehow the most honest thing you've seen him do."),
       AFF("sebastian", 1, "You said the jacket suited him.") ] },
@@ -698,35 +730,44 @@ TALK("sebastian", "week2", [
 TALK("felix", "day2", [
   TXT("Felix has a corner of the Student Lounge by the window, sketchbook on his knee, pencils fanned along the sill in an order nobody else could follow.", AT6("felix", "lounge")),
   TXT("Felix is up a stepladder in front of the Rare common-room mural, touching up a sea serpent's eye by lamplight.", AT6("felix", "mural")),
+  { when: AT6("felix", "mural"), ...LEARN("felix_2") },
   SAY("felix", "\"The board went up this morning, didn't it. Everybody came through here the same color afterward. A sort of tired green.\""),
   SAY("felix", "\"Orientation was all strip lights, I hear. Every first-year in here this afternoon has the same squint.\"", (s) => s.minutes >= 900),
+  SAY("felix", "\"I draw dreams, if people tell me them. Not what they meant. What color the floor was.\""),
+  LEARN("felix_1", "felix_habit"),
   { choice: [
-    { text: "Tell him a dream, honestly: the ferry, and a deck you couldn't shuffle.", steps: [
+    { text: "Tell him one, honestly: the ferry, and a deck you couldn't shuffle.", steps: [
       SAY("felix", "\"Good. Small and true.\" He draws for a minute without looking down once. \"And the deck. What color was the back of it?\""),
+      LEARN("felix_like_1"),
       TELL("felix", "rowan_x_dream_ferry"),
       { flag: "felix_dream_told" }, AFF("felix", 1, "You told him a dream honestly.") ] },
     { text: "Make one up to impress him.", steps: [
       SAY("felix", "He listens all the way through, then closes the sketchbook, gently. \"That's a good story. It isn't a dream.\" No offense in it at all, which is worse."),
+      LEARN("felix_dislike_5"),
       AFF("felix", -1, "He could tell you made the dream up.") ] },
     { text: "\"I don't remember my dreams.\"", steps: [
       SAY("felix", "\"Nobody does, the first week. The island's too loud. Come back when it's gone quiet.\"") ] } ] }
 ], ["\"Still the same green. It'll wear off by Friday.\""]);
 
 TALK("felix", "classes", [
-  TXT("In the Design Lab Felix is inking a card frame with a brush the width of an eyelash, while somebody at the next desk sleeps upright over a cutting mat.", AT6("felix", "lab")),
-  SAY("felix", "\"First week of classes. The Lab smells of ink and panic. It's my favorite smell.\"", AT6("felix", "lab")),
+  TXT("In the Design Lab Felix is inking a card frame with a brush the width of an eyelash, while a girl in pajamas sleeps upright at the next desk, over a cutting mat.", AT6("felix", "lab")),
+  SAY("felix", "\"Wren. My designer. She hasn't slept since Sunday. I'm the only one she listens to about it, and only after midnight.\" He lowers his voice. \"First week of classes. The Lab smells of ink and panic. It's my favorite smell.\"", AT6("felix", "lab")),
+  { when: AT6("felix", "lab"), ...LEARN("felix_5", "wren_1") },
   TXT("Felix is on his knees on a backdrop the size of a sail, painting a volcano the color of a bruise. The paint is wet. It will be wet for days.", AT6("felix", "stage")),
   SAY("felix", "\"The theater club wanted 'dramatic'. I gave them a sunset nobody's ever seen. Gani will light it so it looks deliberate.\"", AT6("felix", "stage")),
-  SAY("felix", "\"Lectures, yes. Prof. Ashdown has the best profile for it. You can draw a whole argument in her eyebrows.\""),
+  { when: AT6("felix", "stage"), ...LEARN("felix_2", "gani_1") },
+  SAY("felix", "\"Lectures, yes. I sit at the back and draw the professor. It's the only way I remember what they said. Prof. Ashdown has the best profile for it. You can draw a whole argument in her eyebrows.\""),
+  LEARN("felix_x_draws_lectures"),
   SAY("felix", "\"There's a Club Fair this afternoon, round the fountain, from half past two. I'll be on a bench, drawing it instead of joining it.\"", AND(DAY(3), (s) => s.minutes < 870)),
 ], ["\"Don't stand on the wet bit. That's everywhere. Sorry.\""]);
 
 TALK("felix", "club_fair", [
   { when: AT6("felix", "fair"), show: "eloise" },
   TXT("Felix sits on a bench near the fountain, drawing the fair instead of joining it: stalls, banners, a girl in a red beret painting the theater club's banner instead of signing up for anything.", AT6("felix", "fair")),
-  SAY("felix", "\"Look at her. She paints what the banner is doing, not what it says.\"", AT6("felix", "fair")),
-  { when: AT6("felix", "fair"), ...LEARN("eloise_x_theater_banner") },
-  SAY("felix", "\"Did you join anything? Half the Lounge came back from the fair with flyers. The theater club's are the prettiest. I'm not saying why.\"", (s) => WHERE("felix", s) !== "fair"),
+  SAY("felix", "\"Look at her. She paints what the banner is doing, not what it says.\" He doesn't take his eyes off the girl in the beret. \"I'd like to see her sketchbook one day. Not today. Today she's busy.\"", AT6("felix", "fair")),
+  { when: AT6("felix", "fair"), ...LEARN("felix_x_admires_eloise", "eloise_8", "eloise_x_theater_banner") },
+  SAY("felix", "\"Did you join anything? I joined nothing, again. Every year the theater club asks me, and every year I paint their banner instead. Half the Lounge came back from the fair with their flyers. The prettiest ones. I'm not saying why.\"", (s) => WHERE("felix", s) !== "fair"),
+  { when: (s) => WHERE("felix", s) !== "fair", ...LEARN("felix_2") },
   SAY("felix", "\"Teobalt came up at the fair and asked which club I'd recommend, by number of meetings per term. I drew him as a heron. He seemed to accept it.\"", (s) => WHERE("felix", s) !== "fair"),
   { when: (s) => WHERE("felix", s) !== "fair", ...LEARN("felix_x_teobalt_heron") },
 ], ["\"Stand there. No, there. The light's better on your left side.\""]);
@@ -737,15 +778,22 @@ TALK("felix", "bonfire", [
   { choice: [
     { text: "Sit down and watch him draw, quietly.", steps: [
       TXT("You sit. He draws. Neither of you says a word for a long time, and it is the most comfortable silence you have had on the island."),
+      LEARN("felix_like_2"),
       AFF("felix", 1, "You watched him work, quietly.") ] },
     { text: "Ask what all the faces mean.", steps: [
       SAY("felix", "\"Mean?\" He winces as if you'd stepped on a brush. \"They don't mean. They're orange.\""),
+      LEARN("felix_dislike_2"),
       AFF("felix", -1, "You asked what it meant.") ] } ] }
 ], ["\"Orange. Then black. Then orange.\""]);
 
 TALK("felix", "town", [
   TXT("At the far end of the Night Market, beside a fortune teller's table hung with shawls, Felix has a pitch of his own: a stool, a lantern, and a line of sketches pegged on a string."),
-  SAY("felix", "\"Your first Night Market. Look at it. Every lantern a different temperature.\" He pegs up a skewer seller in mid-shout. \"Have a skewer from the third stall. The second one's pretty, but it lies.\""),
+  SAY("felix", "\"Your first Night Market. Look at it. Every lantern a different temperature.\" He pegs up a skewer seller in mid-shout. \"Market Saturdays I sell sketches here. Madame Oru lets me share her light.\""),
+  SAY("felix", "\"She says I draw the things she can't say. I say she says the things I can't draw. We get along.\""),
+  NOTE("felix", "Sells sketches at the Night Market on Saturdays, beside the fortune teller's table."),
+  LEARN("felix_4", "oru_like_5"),
+  SAY("felix", "\"Have a skewer from the third stall. The second one's pretty, but it lies.\""),
+  LEARN("felix_like_5"),
   SAY("felix", "\"Mind the time, though. The last cart up the hill goes at half past nine, and the driver doesn't wait for artists. I've checked.\"", (s) => s.minutes < 1290),
 ], ["\"Third stall. Trust me.\""]);
 
@@ -758,6 +806,8 @@ TALK("felix", "beach", [
 TALK("felix", "week2", [
   SAY("felix", "\"A week. You've gone a different color since the ferry. Less gray. More... I'll find the word. It'll be a paint, not a word.\""),
   SAY("felix", "\"Everybody's walking round with the printed sheet folded in a pocket. Same fold, same pocket. I could draw the whole year as one coat.\""),
+  SAY("felix", "\"Jun-ho sent my sketch for his card back with eleven numbered corrections. I drew every correction as a little creature in the margin. He's asked for more corrections.\""),
+  LEARN("felix_x_junho_card", "junho_5"),
   SAY("felix", "He turns the sketchbook round: a laundromat in pencil, every dryer a different color, and a deck in the middle that won't sit still. \"Your dream. It's yours now. I'll do it again if I need it.\"", (s) => !!s.flags["felix_dream_told"]),
 ], ["\"Hold still. No. You can move. Habit.\""]);
 
@@ -767,25 +817,29 @@ TALK("gani", "day2", [
   TXT("High on the rigging platform at the arena's edge, Gani is running a cue sheet into his headset while heroes three stories tall flicker on and off over the practice table.", AT6("gani", "arena")),
   TXT("In the Little Theater's booth Gani sits in the dark with the dimmer board glowing in front of him like a small city.", AT6("gani", "booth")),
   SAY("gani", "\"Yesterday's placements: two domes, twenty tables, all live at once, and not one table dropped. Nobody noticed.\" He sounds deeply satisfied. \"Best show is the one where nobody knows I exist.\""),
+  LEARN("gani_want"),
   SAY("gani", "\"Today the domes are open for ranked. Book a table, or play on the Terraces. The Terraces have no holograms, so nobody blames me.\""),
   { choice: [
     { text: "Whistle, softly, to see what he does.", steps: [
       SAY("gani", "He goes white. \"Out. No. Stop.\" Then, quieter, once you have: \"Not on a stage. Never on a stage. Sailors rigged the first theaters, and a whistle was the signal to drop a sandbag.\""),
-      AFF("gani", -1, "You whistled on his stage.") ] },
+      AFF("gani", -1, "You whistled on his stage."), NOTE("gani", "Will not let anyone whistle on a stage, and can explain why."), LEARN("gani_2", "gani_dislike_1") ] },
     { text: "\"How does it actually work?\"", steps: [
       SAY("gani", "\"Ask me that again and I'll love you forever.\" He tilts a lens a hair. \"Flat and flickering is what a hologram is. My job is making you forget it.\""),
-      AFF("gani", 1, "You asked how it works.") ] } ] }
-], ["\"Standing by. Not for you. Generally.\""]);
+      AFF("gani", 1, "You asked how it works."), LEARN("gani_like_7") ] } ] }
+], [{ t: "\"Standing by. Not for you. Generally.\"", learn: LEARN("gani_habit") }]);
 
 TALK("gani", "classes", [
   TXT("Gani is going down the row of tables in the first Trial Dome with a soft cloth, polishing every lens twice.", AT6("gani", "domes")),
   SAY("gani", "\"First real classes. Table Practicum's in here at half past eleven, so every lens gets polished twice. If yours flickers, it's sulking, not broken.\"", AT6("gani", "domes")),
-  SAY("gani", "\"Projector four is sulking. It gets like that in this heat.\" He writes it down in a pocket notebook. \"Nobody believes me till it flickers.\"", (s) => WHERE("gani", s) !== "domes"),
+  SAY("gani", "\"Projector four is sulking. It gets like that in this heat.\" He writes it down in a pocket notebook full of lamp-hours. \"Nobody believes me till it flickers.\"", (s) => WHERE("gani", s) !== "domes"),
+  NOTE("gani", "Knows each of the arena's projectors by its fault and logs every flicker in a pocket notebook."),
+  LEARN("gani_3"),
 ], ["\"Fourteen, fifteen, sixteen. Don't make me lose count.\""]);
 
 TALK("gani", "club_fair", [
   TXT("On the fountain steps Gani is taping cables down in neat glow-yellow crosses for the demonstrations, headset on, counting.", AT6("gani", "fair")),
   SAY("gani", "\"Demonstrations at half past three. Four hundred people, one portable table, and an extension cord I don't trust.\" Into the headset: \"Standing by.\" To you: \"Don't trip on my crosses. They're there so nobody trips.\"", AT6("gani", "fair")),
+  { when: AT6("gani", "fair"), ...LEARN("gani_habit") },
   SAY("gani", "\"The fair went fine. The extension cord held.\" He pats a coil of it on his shoulder. \"I've thanked it. You laugh. It held.\"", (s) => WHERE("gani", s) !== "fair"),
   SAY("gani", "\"Friday's the bonfire. No rig, no lights, just fire. My night off. Fire never drops a cue.\"", (s) => WHERE("gani", s) !== "fair" && s.day <= 5),
 ], ["\"Mind the crosses.\""]);
@@ -793,9 +847,11 @@ TALK("gani", "club_fair", [
 TALK("gani", "town", [
   TXT("At the back of Coin-Op Cove the dance machine plays a tinny jingle to nobody. Its high-score table reads ???. Gani stands beside it with his hands in his pockets, very casually not playing."),
   SAY("gani", "\"Arcade, Saturday. I'm not playing. I'm watching.\" He does not look at the top score. \"Nobody can prove anything.\""),
+  LEARN("gani_5"),
   { choice: [
     { text: "\"That's your score, isn't it?\"", steps: [
-      SAY("gani", "\"Can't prove it.\" One side of his mouth smiles. \"Don't try.\"") ] },
+      SAY("gani", "\"Can't prove it.\" One side of his mouth smiles. \"Don't try.\""),
+      NOTE("gani", "Holds an anonymous high score on the dance machine at Coin-Op Cove. Probably.") ] },
     { text: "Leave it unproven.", steps: [
       SAY("gani", "\"Good. You'd make a decent crew hand. Crew never asks whose name is on anything.\""),
       AFF("gani", 1, "You left his high score unproven.") ] } ] }
@@ -803,6 +859,8 @@ TALK("gani", "town", [
 
 TALK("gani", "week2", [
   SAY("gani", (s) => s.day < 9 ? "\"First week down. The arena rig didn't drop a cue all week, and on Tuesday the Top Deck comes back on air from my feeds. So of course now it will.\"" : "\"Second week. The Top Deck's back on air, off my feeds, and they haven't dropped once.\" He knocks on the nearest wooden thing. \"Yet.\""),
+  SAY("gani", "\"My gran sends prayer cards for my lamps. I've told her they're LEDs. She prays anyway.\" A shrug. \"They haven't blown. I'm not asking questions.\""),
+  LEARN("gani_6"),
   SAY("gani", "\"If you want to see the rig do something pretty, sit in the arena stands on a weekday afternoon. The Battle Team doesn't look up. You should.\""),
 ], ["\"Standing by on lights. Standing by on sound. Standing by on you not touching that.\""]);
 
@@ -835,19 +893,23 @@ TALK("lucas", "day2", [
   TXT("On the Duel Terraces Lucas goes from table to table under the striped awnings, crouching at each one, never once raising his voice above the clicking dice."),
   SAY("lucas", "\"First day of ranked. Everybody challenges everybody, and half of it is people finding out what 'response' means.\" He straightens slowly, all the way up. \"It's a long term.\""),
   SAY("lucas", "\"If somebody out here tells you a rule you don't recognize, call me. That's a warning, not a penalty. A warning only means somebody noticed. It'll be me. I'm on your side.\""),
+  LEARN("lucas_1"),
   SAY("lucas", "\"And when you've finished, call the result to [[zeynep|the duty clerk with the stamp]] before you pack up. If it isn't stamped, it didn't happen.\""),
 ], ["\"Call me if it gets loud. It won't, mostly.\""]);
 
 TALK("lucas", "classes", [
   TXT("In the lunch queue at the Mess Lucas is holding an empty tray and looking at the hot counter as if it were a ruling he can't make.", AT6("lucas", "mess")),
   SAY("lucas", "\"What are you having?\" Entirely sincere, and slightly desperate. \"I'll have what you're having. Or... no. I'll wait.\"", AT6("lucas", "mess")),
+  { when: AT6("lucas", "mess"), ...LEARN("lucas_7") },
   { when: AT6("lucas", "mess"), choice: [
     { text: "\"What would you like?\" And wait for the answer.", steps: [
       TXT("He opens his mouth and closes it again. The queue shuffles forward. You wait."),
       SAY("lucas", "\"The soup,\" he says at last, as if confessing. \"I think I'd like the soup.\" He looks faintly astonished, and takes it."),
-      AFF("lucas", 1, "You asked what he wanted and waited for the answer.") ] },
+      AFF("lucas", 1, "You asked what he wanted and waited for the answer."),
+      NOTE("lucas", "Can settle anybody's argument, and can't order his own lunch without asking what everyone else is having."), LEARN("lucas_like_2", "lucas_9") ] },
     { text: "\"Whatever you want.\"", steps: [
       SAY("lucas", "\"That's...\" He smiles, very gently. \"That's what everybody says.\" He takes what the person in front had."),
+      LEARN("lucas_dislike_6"),
       AFF("lucas", -1, "You said 'whatever you want'.") ] } ] },
   SAY("lucas", "\"Friday afternoons the tables get louder. Bonfire tonight, so everybody's playing faster than they think. I just slow them down a little.\"", (s) => s.day === 5 && WHERE("lucas", s) !== "mess"),
   SAY("lucas", "\"The Judge Circle has a table at the Club Fair this afternoon, round the fountain. You don't have to sign anything. Just come and argue, nicely.\"", AND(DAY(3), (s) => s.minutes < 870)),
@@ -863,27 +925,35 @@ TALK("lucas", "club_fair", [
 
 TALK("lucas", "bonfire", [
   TXT("Lucas sits cross-legged beside a driftwood plank laid across two logs, the table for the firelight duels. He manages to crouch even sitting down."),
-  SAY("lucas", "\"No holograms down here. Just cards and sand.\" A die rolls off the plank and he catches it without looking. \"The firelight duels start after eight. Anybody can sit down.\""),
+  SAY("lucas", "\"No holograms down here. Just cards and sand. It's how I learned.\" A die rolls off the plank and he catches it without looking. \"Eldest of seven. You learn to catch things.\""),
+  NOTE("lucas", "Eldest of seven, from a village in the flat bog country; that's where he learned to referee."),
+  LEARN("lucas_6"),
+  SAY("lucas", "\"The firelight duels start after eight. Anybody can sit down.\""),
   SAY("lucas", "\"Play somebody, if you like. I'll judge. I won't give a single penalty tonight. It's a bonfire.\""),
 ], ["\"Warnings only tonight. Even for the sand.\""]);
 
 TALK("lucas", "town", [
   TXT("At the back of the Sleeve & Binder, among eight scarred tournament tables, Lucas is floor-judging a Saturday side event with a clipboard held very gently, as if it might bruise."),
-  SAY("lucas", "\"Saturdays I judge here. Mika has the other half of the room. She naps between rounds; I worry between rounds. It evens out.\""),
-  LEARN("lucas_x_judges_shop"),
+  SAY("lucas", "\"Saturdays I judge here. Mika and I have done the shop for two years; she has the other half of the room. She naps between rounds; I worry between rounds. It evens out.\""),
+  LEARN("lucas_x_judges_shop", "mika_4", "mika_1"),
   SAY("lucas", "\"Your first look at single prices?\" He winces on your behalf. \"The bulk box at the back is a coin a card. Some very good decks have come out of that box.\""),
 ], ["\"Round three's starting. Bulk box. I mean it.\""]);
 
 TALK("lucas", "week2", [
   SAY("lucas", "\"First Judge Circle of the year. Somebody brought a ruling I got wrong last spring. I thanked them. I meant it.\"", AT6("lucas", "circle")),
-  { when: AT6("lucas", "circle"), ...LEARN("lucas_x_judge_circle") },
-  SAY("lucas", "\"Second week. I've given nine warnings and no penalties.\" A soft smile. \"The tables are calmer than last week. People have stopped slamming their cards. Mostly.\""),
+  { when: AT6("lucas", "circle"), ...LEARN("lucas_like_1", "lucas_x_judge_circle") },
+  SAY("lucas", "\"Second week. I've given nine warnings and no penalties.\" A soft smile. \"Ms. Kirishima says a penalty is the truth. I keep trying to tell the truth with a warning. The tables are calmer than last week, anyway. People have stopped slamming their cards. Mostly.\""),
+  LEARN("hana_x_penalty_is_truth"),
+  SAY("lucas", "\"My deck? It came in a box, and I never changed a card.\" He looks at his hands. \"I'd have to decide which.\""),
+  NOTE("lucas", "Plays a structure deck exactly as it came out of the box."),
+  LEARN("lucas_4"),
   SAY("lucas", "\"If you're thinking about the Freshman Cup, the practice night's on the Terraces. Come and play anyone. I'll judge.\"", (s) => s.day >= 13 && s.day <= 16),
 ], ["\"No rush. Sit down whenever you like.\""]);
 
 // ══ TARIQ ══
 TALK("tariq", "day2", [
   TXT("Behind the archive rail Tariq is writing in the reading-room register in a small slanting ledger hand. Fountain pen. Not a single blot."),
+  LEARN("tariq_7"),
   SAY("tariq", "\"First day of ranked, and nineteen first-years have asked me for the same old tournament binder. Somebody told them there's a secret list in it.\" He looks delighted. \"There isn't. I'm letting them look.\""),
   { choice: [
     { text: "\"Why let them look?\"", steps: [
@@ -898,21 +968,24 @@ TALK("tariq", "classes", [
   { choice: [
     { text: "\"Only four hundred and twelve? I'd have thought the archivist would have the exact number.\"", steps: [
       SAY("tariq", "\"That is the exact number.\" A pause. \"Four hundred and thirteen. Somebody donated a binder on Tuesday.\" He grins. \"Fine. You get a point.\""),
-      AFF("tariq", 1, "You teased him back.") ] },
+      AFF("tariq", 1, "You teased him back."), NOTE("tariq", "Teases everybody, and likes being teased back with equal wit."), LEARN("tariq_4", "tariq_like_4") ] },
     { text: "Just ask for the bird card.", steps: [
-      SAY("tariq", "\"Shelf B-3, binder eleven, page four. The one with the heron. It's always the heron.\"") ] } ] }
+      SAY("tariq", "\"Shelf B-3, binder eleven, page four. The one with the heron. It's always the heron.\""), LEARN("tariq_habit") ] } ] }
 ], ["\"Still the heron? It's always the heron.\""]);
 
 TALK("tariq", "club_fair", [
   SAY("tariq", "\"You're missing the Club Fair. I can hear the megaphone from in here.\" He doesn't look up from the register. \"The archive doesn't have a stall. The archive has me.\"", DAY(3)),
   SAY("tariq", "\"Somebody returned a binder after the fair with a photo club flyer in it as a bookmark. I've filed the flyer.\" A beat. \"Separately.\"", DAY(4)),
   SAY("tariq", "\"Somebody moved this ledger two inches to the left last night. I'm not angry.\" He puts it back exactly. \"I'm fascinated.\""),
+  NOTE("tariq", "Notices when anything in the archive has been moved, borrowed or put back wrong."),
+  LEARN("tariq_3"),
 ], ["\"Two inches. Left. I'll find out.\""]);
 
 TALK("tariq", "town", [
   TXT("At a Night Market stall of old foreign-language printings Tariq is going through a shoebox of cards with his gloves on, while the stallholder watches him with deep suspicion."),
   SAY("tariq", "\"Look. A misprint: the text box belongs to a different card.\" He holds it up to the lantern. \"Three credits. The man has no idea what he's got. I'm going to tell him, which is the stupidest thing I'll do all week.\""),
   TXT("He tells him. The stallholder doubles the price on the spot. Tariq pays it, looking entirely satisfied."),
+  LEARN("tariq_x_honest_dealer"),
 ], ["\"Worth it. Don't tell anyone I'm honest. It's bad for business.\""]);
 
 TALK("tariq", "week2", [
@@ -920,9 +993,10 @@ TALK("tariq", "week2", [
   { choice: [
     { text: "\"Can I see something old?\"", steps: [
       SAY("tariq", "\"Gloves.\" He waits until you've put them on, both of them, properly. Then he sets a sleeved tournament proof in front of you and doesn't let go of the sleeve."),
+      LEARN("tariq_dislike_1"),
       AFF("tariq", 1, "You put the gloves on properly.") ] },
     { text: "Leave him to his register.", steps: [
-      SAY("tariq", "\"Off you go. Put the chair back where it was. I'll know.\"") ] } ] }
+      SAY("tariq", "\"Off you go. Put the chair back where it was. I'll know.\""), LEARN("tariq_3") ] } ] }
 ], ["\"Chair. Where it was. Thank you.\""]);
 
 // ══ KEONI ══
@@ -969,18 +1043,24 @@ TALK("keoni", "evening1", [
 
 TALK("keoni", "day2", [
   TXT("In the Design Lab Keoni is gluing a tiny hinged box out of card and balsa: a deck box with a lid that closes with a whisper.", AT6("keoni", "lab")),
-  SAY("keoni", "\"Everybody wants to make the card. Nobody asks where it lives.\" He closes the lid. Whisper.", AT6("keoni", "lab")),
+  SAY("keoni", "\"Everybody wants to make the card. Nobody asks where it lives.\" He closes the lid. Whisper. \"I design the boxes.\"", AT6("keoni", "lab")),
+  { when: AT6("keoni", "lab"), ...LEARN("keoni_5") },
   TXT("Keoni is crouched under bungalow 8 with a torch, sorting a crate of odds and ends into piles.", AT6("keoni", "row")),
   SAY("keoni", "\"Lost property. One slipper, six deck boxes, somebody's retainer. And that's just since yesterday.\"", AT6("keoni", "row")),
+  { when: AT6("keoni", "row"), ...NOTE("keoni", "Keeps the row's lost-property crate under bungalow 8 and remembers everything in it.") },
+  { when: AT6("keoni", "row"), ...LEARN("keoni_2") },
   SAY("keoni", "\"Board went up this morning, right? Whole row went quiet at a quarter to eight. Then your roommate found his name and the quiet was over.\""),
   SAY("keoni", "\"Classes tomorrow. First bell's at twenty to nine. Leave by half past eight; the Lecture Hall's farther than it looks.\"", (s) => s.minutes >= 900),
-], ["\"Lose something? Crate under B8. Probably.\""]);
+], [{ t: "\"Lose something? Crate under B8. Probably.\"", learn: LEARN("keoni_2") }]);
 
 TALK("keoni", "classes", [
   SAY("keoni", "\"Third year, so I'm meant to be finishing cards. I'm making a box for them instead.\" A lopsided grin. \"It's a box. It counts.\"", AT6("keoni", "lab")),
+  { when: AT6("keoni", "lab"), ...LEARN("keoni_5", "keoni_9") },
   SAY("keoni", "\"Your roommate brought me the broken porch chair with the missing screw in his other hand.\" He holds the screw up like a jewel. \"Nobody does that. I could cry.\"", (s) => WHERE("keoni", s) !== "lab"),
+  SAY("keoni", "\"My pops builds canoes, back home. A thing's not finished till it's been in the water and back. A chair's not finished till somebody heavy sits in it.\""),
+  LEARN("keoni_6"),
   SAY("keoni", "\"Bonfire's Friday after supper, down at the pit. I'm on the grill. Bring nothing but a sweater; the wind comes off the water after nine.\"", (s) => s.day < 5 || s.minutes < 1140),
-], ["\"Can fix. Not today, not with this. But can fix.\""]);
+], [{ t: "\"Can fix. Not today, not with this. But can fix.\"", learn: LEARN("keoni_habit") }]);
 
 TALK("keoni", "club_fair", [
   TXT("Keoni is working his way round the Club Fair stalls with a mallet, knocking each trestle leg once and listening.", AT6("keoni", "fair")),
@@ -992,18 +1072,24 @@ TALK("keoni", "club_fair", [
 
 TALK("keoni", "bonfire", [
   TXT("At the grill on the lee side of the bonfire Keoni turns skewers with his fingers and a pair of pliers, a pan of rice-and-spam squares balanced on a log beside him.", AT6("keoni", "fire")),
-  SAY("keoni", "\"Spam musubi. A breakfast, a lunch and an apology.\" He hands you two. \"Firelight duels start after eight, over by the plank. Lucas is judging. Nobody gets a penalty tonight.\"", AT6("keoni", "fire")),
+  SAY("keoni", "\"Spam musubi. A breakfast, a lunch and an apology.\" He hands you two. \"I owe Mama a few, for borrowing her second-best pan.\"", AT6("keoni", "fire")),
+  { when: AT6("keoni", "fire"), ...LEARN("keoni_7") },
+  SAY("keoni", "\"Firelight duels start after eight, over by the plank. Lucas is judging. Nobody gets a penalty tonight.\" He looks past the fire at the black water. \"Pops would have the whole row out in a canoe by now. Me, I stay where it's sand.\"", AT6("keoni", "fire")),
+  { when: AT6("keoni", "fire"), ...LEARN("keoni_dislike_7") },
   SAY("keoni", "\"Morning after a bonfire. Everybody's got sand somewhere they didn't put it. I've swept three porches and found one shoe.\"", (s) => WHERE("keoni", s) !== "fire"),
   SAY("keoni", "\"Town Saturday today. Carts leave the main gate on the hour from nine. Sign out at the lodge or Tavi finds you.\"", (s) => WHERE("keoni", s) !== "fire" && s.day === 6),
 ], ["\"Last one's yours. Don't tell Mama.\""]);
 
 TALK("keoni", "town", [
   TXT("Keoni sits on an upturned crate outside the half-door of the boat shed behind the Design Lab, sanding a little wooden tray. The door is bolted. Something inside is ticking.", AT6("keoni", "shop")),
-  SAY("keoni", "\"Saturdays I work out of Chuck's shop. He lets me use the good clamps.\"", AT6("keoni", "shop")),
+  SAY("keoni", "\"Saturdays I work out of Chuck's shop. He lets me use the good clamps. He likes my boxes better than most people's cards and says so in front of the class.\" A wince. \"Embarrassing for the class.\"", AT6("keoni", "shop")),
+  { when: AT6("keoni", "shop"), ...LEARN("keoni_x_chuck_workshop") },
   SAY("keoni", "\"Town day! Did you find the Sleeve & Binder? Don't pay for a deck box in there. Bring me a cigar tin and I'll make you one.\"", (s) => WHERE("keoni", s) !== "shop"),
+  { when: (s) => WHERE("keoni", s) !== "shop", ...LEARN("keoni_5") },
   { choice: [
     { text: "\"You'd really make me a box?\"", steps: [
-      SAY("keoni", "\"Bring me the tin.\" He grins. \"Any tin. Not a sardine one.\""),
+      SAY("keoni", "\"Bring me the tin. Any tin. Not a sardine one.\" He grins. \"Things used till they wear out. That's the good stuff.\""),
+      LEARN("keoni_like_6"),
       { flag: "keoni_box_offer" }, NOTE("keoni", "Offered to make you a deck box out of an old tin, if you bring him one."), AFF("keoni", 1, "You took him up on the box.") ] },
     { text: "Leave him to it.", steps: [
       SAY("keoni", "\"Later, then.\" Back to the sanding.") ] } ] },
@@ -1013,12 +1099,15 @@ TALK("keoni", "town", [
 TALK("keoni", "beach", [
   TXT("Keoni sits on a driftwood trunk well back from the water, building a table for the towel duels out of an old door and two crates.", AT6("keoni", "cove")),
   SAY("keoni", "\"Commons invited everybody, so somebody had to make tables.\" He tests it with his elbow. \"Door's solid. The crates have opinions. Sit on the left.\"", AT6("keoni", "cove")),
+  SAY("keoni", "He looks out to where the water turns dark blue. \"I'm not a deep-water guy. Funny, for a canoe builder's kid.\"", AT6("keoni", "cove")),
+  { when: AT6("keoni", "cove"), ...LEARN("keoni_6", "keoni_dislike_7") },
   SAY("keoni", "\"Beach day done. Half the row's red as a fire truck. I've put the aloe on Mama's porch. Tell your roommate. The quiet one.\"", (s) => WHERE("keoni", s) !== "cove"),
   SAY("keoni", "\"Tomorrow the first printed sheet goes up by the board, a quarter to eight. The row'll be up early. I'm warning you about the noise, not the sheet.\"", (s) => WHERE("keoni", s) !== "cove"),
 ], ["\"Mind the cards. Somebody's got to.\""]);
 
 TALK("keoni", "week2", [
   SAY("keoni", "\"Week two. Thirty-two slips for the boiler now. Thirty-two. I'm doing them as a ballad.\""),
+  LEARN("keoni_3", "keoni_x_rhyme_slips"),
   SAY("keoni", (s) => INSP(s) === 0 ? "\"Room inspection's on Sunday, eleven o'clock. The big guy with the lantern and Mama with the spoon. Tidy under the bed. Tavi looks under beds.\"" : INSP(s) === 1 ? "\"Inspection's today, eleven o'clock. Under the bed. I'm serious. Tavi looks under beds.\"" : "\"Inspection's done. Nobody's bunk fell down while I was watching. That's my whole report.\""),
   { when: (s) => INSP(s) < 2, ...LEARN("tavita_1") },
 ], ["\"Eleven o'clock, gang. Plywood.\""]);
@@ -1049,21 +1138,29 @@ TALK("tavita", "evening1", [
 TALK("tavita", "day2", [
   TXT("In the gym at dawn Tavita is pushing a sled stacked with weights across the floor, slowly, like a man moving a house.", AT6("tavita", "gym")),
   SAY("tavita", "\"Gym's open from seven. I push the sled; the sled pushes back. It's a fair arrangement.\"", AT6("tavita", "gym")),
+  SAY("tavita", "\"Conditioning. I played prop for my province's under-eighteens. The body doesn't forget it wants to be pushed.\"", AT6("tavita", "gym")),
+  { when: AT6("tavita", "gym"), ...LEARN("tavita_5") },
   TXT("Tavita walks the gravel paths of the Quad with his storm lantern, saying good night to every bench, occupied or not.", AT6("tavita", "rounds")),
+  { when: AT6("tavita", "rounds"), ...LEARN("tavita_6") },
   SAY("tavita", "\"Your name's on the board now. That's a big day. Mind it doesn't eat you.\" He considers you. \"Have you eaten?\""),
+  LEARN("tavita_x_have_you_eaten"),
   { choice: [
     { text: "\"Not yet.\"", steps: [
       SAY("tavita", "\"Then that's the first thing. Mama's. Then the board.\" He says it the way other people give directions."),
       AFF("tavita", 1, "You told him the truth about dinner.") ] },
     { text: "\"Yes.\" (You haven't.)", steps: [
       TXT("He goes very quiet. It is somehow much worse than shouting."),
+      LEARN("tavita_dislike_1"),
       SAY("tavita", "\"All right.\" Gently. \"Mama's is open till half past ten. If you happen to be passing.\""),
       AFF("tavita", -1, "You lied to him about something small.") ] } ] },
   TIPSTEP("tavita", "c", (x) => Q(x.t) + " He says it like a man reading a list out loud, because he is. " + Q(x.p || "Tell your row."), ["board"]),
 ], ["\"Eaten? Good. Bed by eleven.\""]);
 
 TALK("tavita", "classes", [
-  SAY("tavita", "\"First week of lectures. Yesterday I carried a second-year to the infirmary because he wouldn't wake up. He was just tired.\" A slow smile. \"Nurse Moreau told me to put him down gently. I did.\""),
+  SAY("tavita", "\"First week of lectures. Yesterday I carried a second-year to the infirmary because he wouldn't wake up. He was just tired.\" A slow smile. \"Nurse Moreau told me to put him down gently. I did. Then she told me to sit down.\" The smile widens. \"She's the only one who tells me to sit down.\""),
+  LEARN("tavita_x_moreau_sit"),
+  SAY("tavita", "\"A slip is cheaper than a stretcher. I learned that the dear way.\""),
+  LEARN("tavita_x_dear_way"),
   SAY("tavita", "\"If anybody on your row isn't eating, you tell Mama. If anybody isn't sleeping, you tell the nurse. If anybody's on the rocks after dark, you tell me.\""),
   TIPSTEP("tavita", "c", (x) => Q(x.t) + " He nods once, slowly. " + Q(x.p || "Tell your row.")),
 ], ["\"Morning. Eat breakfast. It's free and it's there.\""]);
@@ -1071,17 +1168,19 @@ TALK("tavita", "classes", [
 TALK("tavita", "club_fair", [
   TXT("Tavita stands at the edge of the Club Fair with his arms folded, nearly the size of a stall himself, watching a megaphone go past in a first-year's hand.", AT6("tavita", "fair")),
   SAY("tavita", "\"Doors and floors are mine. The shouting is Pilar's.\" The megaphone squawks. \"That stall with three causes. First one's free.\"", AT6("tavita", "fair")),
-  { when: AT6("tavita", "fair"), ...LEARN("tavita_habit") },
-  SAY("tavita", "\"Thursday session. I read the inspection list out loud. Same list for the Tower as for the Row, read the same way.\" He shrugs, enormous. \"Any student can come and listen.\"", AT6("tavita", "session")),
-  { when: AT6("tavita", "session"), ...LEARN("tavita_x_reads_list_aloud") },
+  { when: AT6("tavita", "fair"), ...LEARN("tavita_habit", "tavita_2") },
+  SAY("tavita", "\"Thursday session. I read the inspection list out loud. The vice-president hates that.\" He shrugs, enormous. \"Same list for the Tower as for the Row, read the same way, out loud. Any student can come and listen.\"", AT6("tavita", "session")),
+  { when: AT6("tavita", "session"), ...LEARN("tavita_x_reads_list_aloud", "sebastian_x_resents_list", "tavita_3") },
   SAY("tavita", "\"Club Fair's done, everybody signed up for something, and nobody fell in the fountain.\" He raises the lantern. \"Good day. Bed by eleven.\"", AT6("tavita", "rounds")),
   SAY("tavita", "\"Morning after the fair. Nobody fell in the fountain. Somebody tried.\" He sets the sled down. \"Have you eaten?\"", AT6("tavita", "gym")),
+  { when: AT6("tavita", "gym"), ...LEARN("tavita_x_have_you_eaten") },
   TIPSTEP("tavita", "c", (x) => Q(x.t) + " He nods once, slowly. " + Q(x.p || "Tell your row."), ["fair"]),
 ], ["\"Same list. Out loud.\""]);
 
 TALK("tavita", "bonfire", [
   TXT("Tavita sits on the biggest log by the fire with his lantern unlit beside him and a plate balanced on his knee: second helpings, with the third already in view."),
   SAY("tavita", "\"Doors and fire are mine tonight. Nobody climbs the rocks, nobody drinks on them, and everybody walks a first-year home.\" He looks at you. \"You're a first-year. Somebody walks you home.\""),
+  LEARN("tavita_dislike_4", "tavita_like_4", "tavita_like_3"),
   { choice: [
     { text: "\"Then I'll walk somebody else home too.\"", steps: [
       SAY("tavita", "\"Good man.\" A slow nod, as if a slip had been torn up somewhere. \"That's the rule I like best.\""),
@@ -1089,20 +1188,22 @@ TALK("tavita", "bonfire", [
     { text: "\"I can walk myself.\"", steps: [
       SAY("tavita", "\"Everybody can. That isn't the rule.\" He goes back to his plate.") ] } ] },
   TIPSTEP("tavita", "c", (x) => Q(x.t) + " He nods once, slowly. " + Q(x.p || "Sleep first."), ["bonfire"]),
-], ["\"Rocks: no. Water: the lifeguard's. Home: together.\""]);
+], ["\"Rocks: no. Water: [[sunny|the lifeguard]]'s. Home: together.\""]);
 
 TALK("tavita", "town", [
   TXT("Tavita stands at the gate of the old customs yard with his storm lantern lit, though the lanterns overhead make it pointless. He says good evening to everybody who comes in.", AT6("tavita", "market")),
   SAY("tavita", "\"Last cart back is half past nine. The gate shuts at ten. I'll be on the last cart, counting heads.\"", AT6("tavita", "market")),
   TXT("Tavita has the end of Mama's long table and a plate of rice in front of him the size of a hubcap.", AT6("tavita", "kitchen")),
-  SAY("tavita", "\"Sunday. Quiet day. Letters, laundry, and the beach this afternoon.\" He lifts his spoon. \"Beach Day's at the cove from one. The rocks are mine. Nobody up there with a drink.\"", AT6("tavita", "kitchen")),
+  SAY("tavita", "\"Four years at this table. I turned Rare Hall down twice. People think it's a statement.\" He lifts his spoon. \"It's the rice.\"", AT6("tavita", "kitchen")),
+  { when: AT6("tavita", "kitchen"), ...LEARN("tavita_4") },
+  SAY("tavita", "\"Sunday. Quiet day. Letters, laundry, and the beach this afternoon. Beach Day's at the cove from one. The rocks are mine. Nobody up there with a drink.\"", AT6("tavita", "kitchen")),
   TIPSTEP("tavita", "c", (x) => Q(x.t) + " He nods once, slowly. " + Q(x.p || "Count yourself."), ["lastcart", "beach"]),
 ], ["\"Half past nine. Last cart. Count yourself.\""]);
 
 TALK("tavita", "beach", [
   TXT("Tavita stands knee-deep in the shallows with his sash off for once, throwing a rugby ball to a row of first-years who drop it one after another."),
-  SAY("tavita", "\"Catch with the hands, not the face.\" Another one drops it. \"Beach day. The rocks are mine: nobody up there with a drink. The water's the lifeguard's.\""),
-  LEARN("sunny_x_beach_lifeguard"),
+  SAY("tavita", "\"Catch with the hands, not the face.\" Another one drops it. \"Beach day. The rocks are mine: nobody up there with a drink. The water's [[sunny|the lifeguard]]'s.\""),
+  LEARN("tavita_dislike_4", "sunny_x_beach_lifeguard"),
   SAY("tavita", "He lobs the ball to you, gently, from very far away. \"Your turn. Hands.\""),
   TIPSTEP("tavita", "c", (x) => Q(x.t) + " He nods once, slowly. " + Q(x.p || "Tell your row."), ["beach"]),
 ], ["\"Hands. Good. Better than the last one.\""]);
@@ -1110,7 +1211,9 @@ TALK("tavita", "beach", [
 TALK("tavita", "week2", [
   TXT("Tavita is at the end of Mama's table, Sunday plate in front of him, reading the week's lost-property list.", AT6("tavita", "kitchen")),
   SAY("tavita", (s) => INSP(s) === 0 ? "\"Inspection's on Sunday, eleven o'clock. I look under every bed on the Row and every bed in the Tower. Same list.\"" : INSP(s) === 1 ? "\"Inspection at eleven. Every bed on the Row, every bed in the Tower. Same list.\" He finishes his rice. \"Go and look under yours.\"" : "\"Inspection's done for the term. Everybody still in their own bed by morning. That's all I want.\""),
+  LEARN("tavita_3"),
   SAY("tavita", "\"Second week's when people stop being new and start being late.\" He taps the slip pad in his breast pocket. \"First one's free. Remember that it was free.\"", (s) => s.day >= 8),
+  { when: (s) => s.day >= 8, ...LEARN("tavita_habit", "tavita_2") },
   TIPSTEP("tavita", "c", (x) => Q(x.t) + " He nods once, slowly. " + Q(x.p || "Tell your row."), ["inspect"]),
 ], ["\"Have you eaten? Then go on.\""]);
 
@@ -1120,7 +1223,7 @@ TALK("brant", "day2", [
   TXT("Brant has a table to himself under the terrace awnings, feet up on the second chair.", AT6("brant", "terr")),
   TXT("Brant leans in the passage up to the Rare common room, so that anybody going up has to ask.", AT6("brant", "lobby")),
   SAY("brant", (s) => "\"Nice binder, " + RANKNAME(s) + ". Be a shame if it had a page missing.\" He waits a beat. \"Relax. It's a joke.\""),
-  LEARN("brant_habit"),
+  LEARN("brant_habit", "brant_1"),
   { choice: [
     { text: "\"Hilarious.\" Walk on.", steps: [
       SAY("brant", "\"Gray collars. No sense of humor.\" He lets you go, but somehow it is you who has to step round him.") ] },
@@ -1137,27 +1240,32 @@ TALK("brant", "day2", [
 TALK("brant", "classes", [
   TXT("Brant has his table on the terraces at lunch, shuffling a deck box of cards that look too good for it."),
   SAY("brant", "\"I'll play anybody for anything. I don't lose to gray collars.\" He looks at you as if pricing something. \"Not today, though. Today I'm eating.\""),
+  LEARN("brant_7", "brant_dislike_6"),
 ], ["\"Eating. Go away.\""]);
 
 TALK("brant", "club_fair", [
   SAY("brant", "\"Clubs.\" He watches the fair as if it were a zoo. \"Knitting for losers. The only club that matters is the Battle Team, and they haven't got a stall, have they? They don't need one.\"", AT6("brant", "fair")),
   SAY("brant", "\"Fair's over, and everybody's got a flyer and a badge. Badges. Like the board doesn't already say who you are.\"", (s) => !AT6("brant", "fair")(s)),
-], ["\"What? Nobody said anything.\""]);
+  SAY("brant", "He looks over his shoulder first. \"Tann's a mascot. The Captain's dog. Somebody should say it.\" Having said it, quietly, he looks over his shoulder again."),
+  LEARN("brant_dislike_1", "brant_3"),
+], ["\"What? Nobody heard that.\""]);
 
 TALK("brant", "town", [
   TXT("Brant leans against the window of the Sleeve & Binder, blocking half of it, a deck box so new the hinge still squeaks."),
   SAY("brant", (s) => "\"First time in town, " + RANKNAME(s) + "? Singles in there cost more than your bungalow. Tell you what. You need a card, you come to me. Call it a loan.\" The early laugh. \"Call it tuition.\""),
+  LEARN("brant_1"),
   { choice: [
     { text: "\"No thanks.\"", steps: [
       SAY("brant", "\"Your loss.\" He shrugs, already looking past you at the next gray collar.") ] },
     { text: "\"And what's the interest on a loan from you?\"", steps: [
       SAY("brant", "\"Smart.\" The grin stays. His eyes don't. \"Too smart. Smart gets noticed.\""),
-      AFF("brant", -1, "You saw through his loan.") ] } ] }
+      NOTE("brant", "Offers first-years 'loans' of cards. Calls it tuition."), AFF("brant", -1, "You saw through his loan.") ] } ] }
 ], ["\"Offer stands. Tuition.\""]);
 
 TALK("brant", "week2", [
   SAY("brant", (s) => "\"First sheet's out. You moved, " + RANKNAME(s) + ". Up, down, I don't care.\" He taps the chain at his throat. \"I just like knowing the numbers.\""),
   SAY("brant", "\"Trading's legal. Ask anybody. Ask the vice-president.\" Behind him, at the next table, a first-year is holding a binder with a gap in it."),
+  LEARN("brant_1"),
 ], ["\"Numbers. I like numbers.\""]);
 
 // ══ CHUCK ══ (kein Duell vor Tag 15)
@@ -1165,6 +1273,7 @@ TALK("chuck", "day2", [
   TXT("Outside the bolted half-door of the boat shed behind the Design Lab, Chuck sits on a lobster pot in his sandals, sorting a shoebox of old sketches into three piles that follow no rule anybody else could name."),
   SAY("chuck", "\"Orientation! Did they tell you about me? Founder, honorary lecturer, gloriously unreliable.\" He points the mug at you. \"The last one is the only true bit.\""),
   SAY("chuck", "\"A card isn't a picture of a thing. It's a promise somebody made about a thing. Write that down. No, don't. You'll lose it. Remember it. Better.\""),
+  LEARN("chuck_x_card_is_promise"),
   SAY("chuck", "\"Classes tomorrow! Lore first. Prof. Ashdown will tell you not to believe my stories. She's quite right. Believe them anyway; it's more fun.\""),
 ], ["\"Still here? Good. The kettle's thinking about it.\""]);
 
@@ -1172,6 +1281,9 @@ TALK("chuck", "classes", [
   TXT("On the boathouse slipway Chuck is redoing every knot on a row of kayaks, one after another, muttering about whoever tied them."),
   SAY("chuck", "\"Who taught this island to tie a cleat hitch? Whoever it was, I hope they're happy, wherever they've drifted to.\" He finishes one with a snap. \"Lectures, yes. I give the odd one on Thursdays, when I remember it's Thursday.\""),
   SAY("chuck", "\"Balanced? Nothing alive is balanced. I want it fair. Different word. That one you can write down.\""),
+  LEARN("chuck_x_fair_not_balanced"),
+  NOTE("chuck", "Was a deckhand before he was a designer, and reties every knot he sees tied wrong."),
+  LEARN("chuck_2", "chuck_like_5"),
   SAY("chuck", "\"Bonfire tonight! The Commons sing. Terribly. Wonderfully. Go and sing.\"", (s) => s.minutes < 1140),
 ], ["\"Over, under, through. Again. No, the other over.\""]);
 
@@ -1187,19 +1299,23 @@ TALK("chuck", "club_fair", [
 TALK("chuck", "bonfire", [
   TXT("The Quad is gray and empty except for Chuck, walking the gravel paths in a long rumpled tweed coat, talking quietly to nobody in particular. He stops when he sees you."),
   SAY("chuck", "\"Early bird. Or a late one. I heard the Commons singing last night all the way up at the workshop. Terrible. Wonderful. Somebody had a voice like a foghorn.\""),
-  SAY("chuck", "\"Town Saturday! The carts go from the main gate at nine. Have the bread at the bakery on Main Street. Don't have the fried squid. Trust an old sailor.\""),
+  SAY("chuck", "\"I don't sleep much. Old men and lighthouses.\" The voice drops, short, and comes straight back up. \"Go and get breakfast before the Tower eats it all.\""),
+  NOTE("chuck", "Sleeps badly and walks the campus before dawn, talking to nobody in particular."),
+  LEARN("chuck_6"),
+  SAY("chuck", "\"Town Saturday! The carts go from the main gate at nine, and on the hour till twelve. Sign out at the lodge, or the big lad with the lantern comes looking.\""),
 ], ["\"Breakfast. Go. I'm only talking to the fountain.\""]);
 
 TALK("chuck", "town", [
   TXT("On the harbor quay Chuck is down on one knee retying a fishing boat's mooring line, while the fisherman who tied it stands over him, arguing and losing."),
   SAY("chuck", "\"Hands don't forget.\" He tugs the line tight. \"First Saturday in town! Have you had the fried squid from the cart by the steps? No? Good. Don't. Have the bread.\""),
+  LEARN("chuck_2"),
   SAY("chuck", "\"People will tell you where I get my ideas. Don't believe any of them. Don't ask an old man where he gets his ideas, either. He might tell you, and then where would we both be?\""),
 ], ["\"The bread. Trust an old sailor about bread.\""]);
 
 TALK("chuck", "week2", [
   SAY("chuck", "\"A week! You've survived a week. I never survived my first week anywhere. I just kept turning up.\""),
   SAY("chuck", (s) => "\"" + (s.day === 8 ? "A week from today" : "Monday") + ", three o'clock, my door is open. Tea, a story, and anybody who wants a game against the Founder can have one. Bring a silly ante.\" He winks. \"I play terribly and cheat worse.\"", (s) => s.day < 15),
-  { when: (s) => s.day < 15, ...LEARN("chuck_x_story_hour") },
+  { when: (s) => s.day < 15, ...LEARN("chuck_x_story_hour", "chuck_like_6") },
   SAY("chuck", "\"Mondays at three. You know where the kettle is. It's shaped like a dragon, so you can't miss it.\"", (s) => s.day >= 15),
   { when: (s) => s.day >= 15, ...LEARN("chuck_x_story_hour") },
   { when: (s) => s.day < 15, choice: [
@@ -1208,6 +1324,7 @@ TALK("chuck", "week2", [
       { flag: "chuck_story_hour_told" }, NOTE("chuck", "Opens his workshop on Mondays at three, from the fifteenth: tea, a story, and games against the Founder for a silly ante.") ] },
     { text: "\"What counts as a silly ante?\"", steps: [
       SAY("chuck", "\"A button. A promise to sing. A biscuit, broken exactly in half.\" Deeply serious. \"Never money. Money makes people play like accountants.\""),
+      LEARN("chuck_dislike_2"),
       { flag: "chuck_story_hour_told" }, NOTE("chuck", "Opens his workshop on Mondays at three, from the fifteenth: tea, a story, and games against the Founder for a silly ante."),
       AFF("chuck", 1, "You asked about the ante, not the stakes.") ] } ] },
 ], ["\"Monday. Three. A silly ante. Tell your friends.\""]);
@@ -1217,16 +1334,19 @@ const TODSAY = {
   keoni: [
     SAY("keoni", "\"Somebody was down at the pit last night till way past eleven.\" He doesn't ask who. \"I knocked on the post. The post lost.\""),
     SAY("keoni", "\"Next time, sit at the far end, by the rocks. Sound carries off the water. I'm not writing anybody up.\" A wince. \"Tavi might.\""),
+    LEARN("keoni_4"),
   ],
   tavita: [
     SAY("tavita", "\"Bonfire pit. Gone midnight. Last night.\" He doesn't ask whether you were there. He waits."),
     { choice: [
       { text: "Own up plainly: you were there.", steps: [
         SAY("tavita", "\"Thank you for not making me ask twice.\" He holds up one finger. \"First one's free. Second one's a slip. Third one, you and me have a cup of tea with Mama, and nobody enjoys that.\""),
+        LEARN("tavita_habit", "tavita_2", "tavita_like_1"),
         TELL("tavita", "rowan_x_at_truth_or_dare"),
         AFF("tavita", 1, "You told him the truth plainly."), { flag: "tavita_tod_warned" } ] },
       { text: "\"I don't know what you mean.\"", steps: [
         TXT("He goes very quiet, and stays quiet for long enough that you hear the sea."),
+        LEARN("tavita_dislike_1"),
         SAY("tavita", "\"All right.\" Gently. \"Then this is the free one, for somebody. Whoever it was.\""),
         AFF("tavita", -1, "You lied to him."), { flag: "tavita_tod_warned" } ] } ] },
   ],
