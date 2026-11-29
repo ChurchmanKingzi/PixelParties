@@ -8741,6 +8741,20 @@ function broadcastHandToBoard(room, ownerIdx, payload, forceOwnerAnim = false) {
   }
 }
 
+/**
+ * Mulligan: das Mischen sichtbar machen (Rütteln auf dem Stapel + Klang, wie jedes Mischen der Engine — `deck_shuffle`, s. `shuffleDeck`). Der Mulligan mischt direkt in server.js
+ * (vor `engine.startGame()`), also ging das Ereignis bisher nicht hinaus. Haupt- und Trankdeck, sofern sie mehr als eine Karte haben (wie `shuffleDeck`).
+ */
+function mulliganMischAnzeigen(room, pi) {
+  try {
+    const ps = room?.gameState?.players?.[pi];
+    const engine = room?.engine;
+    if (!ps || !engine) return;
+    if ((ps.mainDeck || []).length > 1) engine._broadcastEvent('deck_shuffle', { owner: pi, deckType: 'main' });
+    if ((ps.potionDeck || []).length > 1) engine._broadcastEvent('deck_shuffle', { owner: pi, deckType: 'potion' });
+  } catch (err) { console.error('[mulligan] Mischanzeige:', err.message); }
+}
+
 // ─── Action helpers (shared between socket handlers and the CPU brain) ───
 // Each helper contains the action's full logic EXCEPT the socket-level auth and
 // "is this really your turn / your hand index" checks. The caller is trusted to
@@ -17323,6 +17337,8 @@ io.on('connection', (socket) => {
         // Shuffle both decks
         shuffle(ps.mainDeck);
         shuffle(ps.potionDeck);
+        mulliganMischAnzeigen(room, pi);
+        await new Promise(r => setTimeout(r, 700));   // die Mischanimation (620 ms) läuft aus, bevor die neuen Karten gezogen werden
         // Draw replacements: potions from potion deck, rest from main deck
         const mainToDraw = handSize - potionCount;
         for (let i = 0; i < mainToDraw; i++) {
@@ -20010,6 +20026,8 @@ io.on('connection', (socket) => {
             await new Promise(r => setTimeout(r, 1000));
             shuffleArr(ps.mainDeck);
             shuffleArr(ps.potionDeck);
+            mulliganMischAnzeigen(room, 1);
+            await new Promise(r => setTimeout(r, 700));   // wie beim Menschen: Mischanimation ausspielen, dann ziehen
             const mainToDraw = handSize - potionCount;
             for (let i = 0; i < mainToDraw; i++) {
               if (!room.gameState || ps.mainDeck.length === 0) break;
