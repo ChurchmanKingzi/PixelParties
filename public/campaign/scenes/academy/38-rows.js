@@ -1067,8 +1067,8 @@ scene("chat_sammy_ferry", {
         { flag: "chat_sammy_ferry_3" },
         { time: 3 }
       ] },
-      { text: "\"You keep walking past the girl in black.\"", when: (s)=>!!s.flags["sammy_orbit_seen"] && !s.flags["chat_sammy_orbit"], steps: [
-        { say: "rowan", text: "\"You keep walking past the girl in black.\"" },
+      { text: "\"You keep walking past [[fiona|the girl in black]].\"", when: (s)=>!!s.flags["sammy_orbit_seen"] && !s.flags["chat_sammy_orbit"], steps: [
+        { say: "rowan", text: "\"You keep walking past [[fiona|the girl in black]].\"" },
         { say: "sammy", text: "\"I'm taking the air.\" Low, slow. Then, much faster: \"On a circuit. It's a circuit. People do circuits on ships, it's — nautical.\"" },
         LEARN("sammy_x_orbits_fiona"),
         { text: "He looks at the horizon very hard, as if it might back him up." },

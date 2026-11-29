@@ -146,6 +146,8 @@ const STORY = helpers.story, DATA = helpers.data;
 //     romanceable werden), bekommt später eine Fortsetzung.
 //   ALTER: Pixel Academy ist höhere Bildung; alle Studierenden sind volljährig (18+), außer Georgie und Branden (Branden etwa
 //     zehn). Flirt, Romanze und Sex nur zwischen Erwachsenen; Georgie und Branden bleiben davon ganz ausgenommen.
+// [[id|Beschreibung]] Figur in Text oder Antwort: zeigt den Vornamen (Staff: Titel + Nachname), sobald Rowan sie kennt (met_id),
+//                      sonst die Beschreibung. Beispiel: "You've made [[gideon|the boy in gloves]] the same white as the wall."
 // DECKCOUNT(s)         Rowans AKTUELLES Deck gezählt (er kann es umbauen): { heroes, abilities, main, potions, total, allCommon }.
 //                      Für Texte, die Karten zählen: { text: (s) => "…" + WORDS(DECKCOUNT(s).main) + "…" } (Texte dürfen Funktionen sein).
 // WORDS(n)             Zahl als englisches Wort ("sixty"), ab 100 als Ziffern.

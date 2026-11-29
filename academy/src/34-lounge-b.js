@@ -1500,8 +1500,8 @@ scene("ferry_eloise", {
         { say: "eloise", alias: "Girl in a red beret", text: "\"That's what I was going to tell you, I think. That, or something about your shoes.\"" },
         AFF("eloise", 3, "Said what it felt like")
       ] },
-      { text: "\"You've made the boy in gloves the same white as the wall.\"", when: (s)=>!!s.flags["rowan_singled_out"] || !!s.flags["met_gideon"], steps: [
-        { say: "rowan", text: "\"You've made the boy in gloves the same white as the wall.\"" },
+      { text: "\"You've made [[gideon|the boy in gloves]] the same white as the wall.\"", when: (s)=>!!s.flags["rowan_singled_out"] || !!s.flags["met_gideon"], steps: [
+        { say: "rowan", text: "\"You've made [[gideon|the boy in gloves]] the same white as the wall.\"" },
         { say: "eloise", alias: "Girl in a red beret", text: "\"He *is* the wall. Look, everybody's bouncing off him.\"" },
         { say: "eloise", alias: "Girl in a red beret", text: "\"Oh, I like that you saw that. People mostly hunt for themselves and stop.\"" },
         AFF("eloise", 2, "Looked properly")
