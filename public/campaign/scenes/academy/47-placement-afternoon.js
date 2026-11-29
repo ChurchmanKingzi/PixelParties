@@ -18,12 +18,24 @@ const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLEN
 //   Zeynep die Rangkarten aus (pl_final). Eine Runde: zwanzig Minuten Uhr plus fünf Extrazüge (Ms. Kirishima), Rowans Spiele dauern je
 //   etwa acht Minuten. Zeiten bei zügigem Spiel: Aufruf 13:30, Runde 1 ≈13:45–13:56, Pause 1 bis ≈14:29, Runde 2 bis ≈14:40, Pause 2 bis
 //   ≈15:13, Runde 3 bis ≈15:24, Karten ≈15:52 (danach 15 Minuten Ausklang), frei bis zum Abendessen um 18:00.
-// IN DEN PAUSEN: An den Tischen sitzen die Paare der laufenden Runde (Figuren an beiden Plätzen x-1 und x+3), nicht jedes Paar, aber die
-//   meisten. Ist ein Paar fertig (PL_OVER), ist der Tisch leer, und beide stehen woanders (Bank, Vorplatz, Tür) und reden: eigene kurze Szene
-//   über das Ergebnis (pla<r>_<sieger>-<verlierer> oder eine eigene Szene der Figur). Wer noch spielt, hat eine Zuschau-Szene
-//   (plw<r>_<…>): einmal mit vollem Text, danach nur eine kurze andere Zeile. Rowans nächster Gegner steht ab dem Aushang mit „!“ da.
+// IN DEN PAUSEN: An den Tischen sitzen ALLE Paare der laufenden Runde (Figuren an beiden Plätzen x-1 und x+3): die aus R1T/R2T/R3T mit
+//   eigener Zuschau-Szene, die übrigen der Runden 2 und 3 an einem festen Tisch (FIX, beim Laden über alle Äste berechnet) mit einer kurzen
+//   allgemeinen. SEATS(s, r) (auch STORY.plSeats) liefert Dome und Tisch jeder Paarung. Ist ein Paar fertig (PL_OVER), ist der Tisch leer,
+//   und beide stehen woanders (Bank, Vorplatz, Tür) und reden: eigene kurze Szene über das Ergebnis (pla<r>_<sieger>-<verlierer> oder eine
+//   eigene Szene der Figur). Wer noch spielt, hat eine Zuschau-Szene (plw<r>_<…>): einmal mit vollem Text, danach nur eine kurze andere
+//   Zeile. Rowans nächster Gegner steht ab dem Aushang mit „!“ da.
+// ORTE UND TEXTE (Autor: Persistenz): Wo ein Text eine Figur hinschickt („I'm going back in to watch …“), steht sie danach auch dort
+//   (MOVES im Abschnitt „Wer wann wo steht“); Texte, die von Rowans Standort abhängen (draußen, Dome 1, Dome 2), fragen AT(s); Zahlen
+//   laufender Spiele kommen aus OPEN/LIVE_IN, nicht aus festen Wörtern. Danach-Szenen gibt es nur, wenn das Spiel der Figur zur Uhrzeit
+//   vorbei ist (AFT prüft PL_OVER; Begegnungen ebenso, und nicht gleich nachdem Rowan ihr beim Spielen zugesehen hat).
+// WIEDERHOLUNGEN („again“, „back on …“) nur, wenn Rowan die frühere Szene gesehen hat (Flags plw<r>_<key>, pla<r>_<key>, pl1_<id>_seen …),
+//   sonst eine Fassung ohne. Georgies „How was the walking in?“ (pl3_georgie) nur, wenn er davon weiß (georgie_x_minds_walking_in / Bank-Versprechen).
+// BILDSCHIRM in jedem Dome (Sprite i_pairscreen aus island.js, Stelle „The screen“ davor): pl_screen1/2 zeigt die laufenden Paarungen
+//   dieses Domes, nach dem letzten Tisch die ausgehängten der nächsten Runde, sonst passende Standzeilen. Die Ergebnistafel draußen
+//   (pl_board) zeigt nur Runden, die zur Uhrzeit gespielt sind.
 // BEGEGNUNGEN (Figuren kommen auf Rowan zu; Ereignisse unten, nur bei den Domes, höchstens eine zugleich, mindestens acht Minuten Abstand
-//   über s.vars.pl_enc): Pause 1 Nathan (ab +4) und Branden (ab +14), Pause 2 Pippa (ab +8) und Freddie (ab +19), Pause 3 Inya (ab +7).
+//   über s.vars.pl_enc; die Figur ist fertig und Rowan hat ihr nicht in den letzten zehn Minuten zugesehen, s.vars.pl_wt_<id>):
+//   Pause 1 Nathan (ab +4, bis zum Aushang) und Branden (ab +14), Pause 2 Pippa (ab +8) und Freddie (ab +19), Pause 3 Inya (ab +7).
 //   Jede hat mehrere Textboxen, eine kleine Auswahl, eine Abschiedszeile und kostet Zeit; danach steht die Figur mit einer kurzen Zeile da.
 //
 // PAARUNGSTABELLE (fest; PL_TABLE in 05-helpers.js, geprüft für alle 92 Äste: jede Runde jeder genau einmal, keine Wiederholung, Bilanzen
@@ -58,7 +70,7 @@ const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLEN
 // Neue Flags: pl_w<r>_<key> / pl_a<r>_<key> (Zuschau- bzw. Danach-Szene gesehen), pl_enc_<id> (Begegnung gespielt), pl_has_locust /
 //   pl_locust_back / pl_locust_zeynep, pl_rana_build, pl_rana_santangel, pl_rana_hands, pl_georgie_bench, pl_hana_brace, pl_hana_chairs,
 //   pl_zeynep_q, pl_zeynep_deck, pl_zeynep_tin, pl_rox_asked, pl_branden_after, pl_ed_bird, pl_hedda_signed, pl_hedda_signed2, pl_saw_ledger,
-//   pl_nathan_rana, pl_pippa_photo, pl_r2_called/pl_r3_called, pl_r2_late/pl_r3_late. Vars: pl_phase, pl_end1/2/3, pl_called2/3, pl_enc.
+//   pl_nathan_rana, pl_pippa_photo, pl1_tomi_seen, pl_r2_called/pl_r3_called, pl_r2_late/pl_r3_late. Vars: pl_phase, pl_end1/2/3, pl_called2/3, pl_enc, pl_wt_<id> (Minute des letzten Zusehens).
 
 // Ein Ort ohne Kartenplatz für „in Dome 2“ (PL_IN setzt ihn): so bleibt Rowan nach dem Gespräch im Dome stehen.
 if (STORY.world && STORY.world.locations) {
@@ -104,7 +116,7 @@ const ME = (text) => ({ say: "rowan", text });
 // Zeile aus Daten: "Erzählung" · ["id", "Rede"] · ["think", "Gedanke"] · fertiger Schritt (Objekt)
 // Kurzfassung beim zweiten Besuch: eine einzelne Sprecherzeile ["id", "…"] ist EINE Zeile, nicht zwei Erzählzeilen
 const SHORTL = (x) => (Array.isArray(x) && x.length === 2 && typeof x[0] === "string" && typeof x[1] === "string" && /^[a-z_]+$/.test(x[0])) ? [x] : [].concat(x);
-const LN = (x) => Array.isArray(x) ? (x[0] === "think" ? { think: TX(x[1]) } : T(x[0], x[1])) : typeof x === "string" ? N(x) : x;
+const LN = (x) => Array.isArray(x) ? (x[0] === "think" ? { think: true, text: TX(x[1]) } : T(x[0], x[1])) : typeof x === "string" ? N(x) : x;
 const UN = (id) => (s) => !s.flags["met_" + id];
 const PH = (p) => (s) => PL_PH(s) === p;
 const R1W = (s) => s.duels["placement_rana"] === "won";
@@ -120,15 +132,45 @@ const SUR = { rana: "Marika", nathan: "Whisper", baylee: "Halvorsen", freya: "No
   gideon: "Pryce", magnus: "Prospero", freddie: "Camara", branden: "Sunflower", rowan: "Vance" };
 const UP = (id) => (SUR[id] || id).toUpperCase();
 const ORD = ["", "ONE", "TWO", "THREE"];
-// Ergebnisse einer Runde, so weit gestempelt (laufende Runde: nur fertige Tische), als Zeilen für die Tafel
-const DONE_GAMES = (s, r) => { const R = PL_TAB(s)[r - 1] || [], live = PL_PH(s) === "p" + r;
-  return R.filter(g => g[2] && (!live || PL_OVER(s, g[0], r))); };
+// Ergebnisse einer Runde, so weit gestempelt, als Zeilen für die Tafel. PL_TABLE kennt die Sieger der nächsten Runde schon, sobald
+// Rowans Gegner feststeht (placement_r2/_r3 am Ende seiner Runde); gezeigt wird nur, was zur Uhrzeit gespielt ist: frühere Runden ganz,
+// die laufende Runde (Pause p<r>) nur die fertigen Tische, spätere Runden gar nicht.
+const RN = (s) => ({ r1: 1, p1: 1, r2: 2, p2: 2, r3: 3, p3: 3, done: 4 })[PL_PH(s)] || 0;
+const DONE_GAMES = (s, r) => { const R = PL_TAB(s)[r - 1] || [], n = RN(s);
+  if (n < r || PL_PH(s) === "r" + r) return [];
+  return R.filter(g => g[2] && (n > r || PL_OVER(s, g[0], r))); };
 const RES = (g) => UP(g[2]) + " beat " + UP(g[2] === g[0] ? g[1] : g[0]);
 const CHUNKS = (s, r) => { const out = [], list = DONE_GAMES(s, r).sort((a, b) => (a[0] === "rowan" || a[1] === "rowan") ? -1 : (b[0] === "rowan" || b[1] === "rowan") ? 1 : 0).map(RES);
   let cur = ""; for (const e of list) { if (cur && (cur + " · " + e).length > 230) { out.push(cur); cur = e; } else cur = cur ? cur + " · " + e : e; }
   if (cur) out.push(cur); return out; };
 const OPEN = (s, r) => (PL_TAB(s)[r - 1] || []).filter(g => g[0] !== "rowan" && g[1] !== "rowan" && !PL_OVER(s, g[0], r)).length;
-const ENC_OK = (s, after) => PL_HERE(s) && s.minutes >= (s.vars["pl_enc"] || 0) + 8 && s.minutes >= after;
+// Begegnung: Rowan bei den Domes, Abstand zur letzten Begegnung, frühestens ab „after“; die Figur id ist mit ihrem Spiel der Runde r
+// wirklich fertig, und Rowan hat ihr nicht eben erst beim Spielen zugesehen (WATCH merkt sich die Minute in pl_wt_<id>)
+const ENC_OK = (s, after, id, r) => PL_HERE(s) && s.minutes >= (s.vars["pl_enc"] || 0) + 8 && s.minutes >= after
+  && (!id || (PL_OVER(s, id, r) && s.minutes >= (s.vars["pl_wt_" + id] || -99) + 10));
+// Wo Rowan gerade steht (für Texte, die davon abhängen): "d1"/"d2" in Dome 1/2, sonst "out" (Vorplatz bzw. übrige Karte)
+const AT = (s) => { try { if (typeof CMAP !== "undefined" && CMAP && CMAP.A && CMAP.A.id) { const id = CMAP.A.id; return id === "campus_west__1" ? "d1" : id === "campus_west__2" ? "d2" : "out"; } } catch (e) {}
+  return s.location === "trial_dome_2" ? "d2" : "out"; };
+// Tische: Dome und Platz JEDER Paarung einer Runde. Rowan am Feature-Tisch (Dome 2, 15/7), Georgie vorn in der Mitte von Dome 1, die
+// Paare aus R1T/R2T/R3T an ihren Tischen (dort sitzen sie auch auf der Karte), alle übrigen der Reihe nach an den freien Tischen
+// (Dome 1 zuerst). Nummern je Dome: vordere Reihe (y 7) Tisch 1–5 von links, hintere (y 13) Tisch 6–10 (wie DOME_TABLES in island.js).
+const DT = [7, 13].flatMap(y => [3, 9, 15, 21, 27].map(x => [x, y]));
+const TNUM = (t) => DT.findIndex(q => q[0] === t[1] && q[1] === t[2]) + 1;
+const SEATS = (s, r) => { const R = PL_TAB(s)[r - 1] || [], T = [null, R1T, R2T, R3T][r] || [], out = {}, used = {}, K = (g) => g[0] + "-" + g[1];
+  const take = (key, t) => { out[key] = t; used[t.join(",")] = true; };
+  for (const g of R) { const key = K(g);
+    if (g[0] === "rowan" || g[1] === "rowan") take(key, [2, 15, 7]);
+    else if (g[0] === "georgie" || g[1] === "georgie") take(key, [1, 15, 7]);
+    else { const t = T.find(e => e[0] === key); if (t) take(key, [t[1], t[2], t[3]]); else if (FIX[r] && FIX[r][key]) take(key, FIX[r][key]); } }
+  const free = [1, 2].flatMap(d => DT.map(([x, y]) => [d, x, y])).filter(t => !used[t.join(",")]);
+  for (const g of R) if (!out[K(g)]) out[K(g)] = free.shift() || [1, 0, 0];
+  return out; };
+// Laufende Spiele der Runde r in Dome d (ohne Rowans), nach Tischnummer
+const LIVE_IN = (s, r, d) => { const st = SEATS(s, r);
+  return (PL_TAB(s)[r - 1] || []).filter(g => g[0] !== "rowan" && g[1] !== "rowan" && !PL_OVER(s, g[0], r)).map(g => ({ g, t: st[g[0] + "-" + g[1]] }))
+    .filter(e => e.t[0] === d).sort((a, b) => TNUM(a.t) - TNUM(b.t)); };
+// „n games still going“ für Texte (Zahl als Wort)
+const GAMES = (n) => WORDS(n) + (n === 1 ? " game" : " games");
 const ENC_END = { run: (s) => { s.vars["pl_enc"] = s.minutes; } };
 
 // ── Aufrufe, Begegnungen und Rangkarten (Ereignisse) ──
@@ -139,11 +181,11 @@ W.events.push(
   { id: "pl_fetch3", scene: "pl_fetch3", day: 1, when: (s)=>PL_PH(s) === "p2" && !!s.flags["pl_r3_called"] && s.minutes >= (s.vars["pl_called3"] || 0) + 12 },
   { id: "pl_final", scene: "pl_final", day: 1, when: (s)=>PL_PH(s) === "p3" && s.minutes >= PL_E(s, 3) + PL_LAST },
   // Wer von sich aus kommt (nur bei den Domes, eine Begegnung zur Zeit, mit Abstand)
-  { id: "pl_enc_nathan", scene: "pl1_nathan", day: 1, when: (s)=>PH("p1")(s) && !s.flags["pl_enc_nathan"] && ENC_OK(s, PL_E(s, 1) + 4) && s.minutes < PL_CALL(s, 2) },
-  { id: "pl_enc_branden", scene: "pl1_branden", day: 1, when: (s)=>PH("p1")(s) && !s.flags["pl_enc_branden"] && ENC_OK(s, PL_E(s, 1) + 14) && s.minutes < PL_CALL(s, 2) },
-  { id: "pl_enc_pippa", scene: "pl2_pippa", day: 1, when: (s)=>PH("p2")(s) && !s.flags["pl_enc_pippa"] && ENC_OK(s, PL_E(s, 2) + 8) && s.minutes < PL_CALL(s, 3) },
-  { id: "pl_enc_freddie", scene: "pl2_freddie", day: 1, when: (s)=>PH("p2")(s) && !s.flags["pl_enc_freddie"] && ENC_OK(s, PL_E(s, 2) + 19) && s.minutes < PL_CALL(s, 3) },
-  { id: "pl_enc_inya", scene: "pl3_inya", day: 1, when: (s)=>PH("p3")(s) && !s.flags["pl_enc_inya"] && ENC_OK(s, PL_E(s, 3) + 7) && s.minutes < PL_E(s, 3) + PL_LAST - 4 }
+  { id: "pl_enc_nathan", scene: "pl1_nathan", day: 1, when: (s)=>PH("p1")(s) && !s.flags["pl_enc_nathan"] && ENC_OK(s, PL_E(s, 1) + 4, "nathan", 1) && s.minutes < PL_READY(s, 2) },
+  { id: "pl_enc_branden", scene: "pl1_branden", day: 1, when: (s)=>PH("p1")(s) && !s.flags["pl_enc_branden"] && ENC_OK(s, PL_E(s, 1) + 14, "branden", 1) && s.minutes < PL_CALL(s, 2) },
+  { id: "pl_enc_pippa", scene: "pl2_pippa", day: 1, when: (s)=>PH("p2")(s) && !s.flags["pl_enc_pippa"] && ENC_OK(s, PL_E(s, 2) + 8, "pippa", 2) && s.minutes < PL_CALL(s, 3) },
+  { id: "pl_enc_freddie", scene: "pl2_freddie", day: 1, when: (s)=>PH("p2")(s) && !s.flags["pl_enc_freddie"] && ENC_OK(s, PL_E(s, 2) + 19, "freddie", 2) && s.minutes < PL_CALL(s, 3) },
+  { id: "pl_enc_inya", scene: "pl3_inya", day: 1, when: (s)=>PH("p3")(s) && !s.flags["pl_enc_inya"] && ENC_OK(s, PL_E(s, 3) + 7, "inya", 3) && s.minutes < PL_E(s, 3) + PL_LAST - 4 }
 );
 
 // Stellen auf der Karte: Ergebnistafel (draußen), Zeyneps Ledger und Ranas verlorene Karte (Dome 2), der eigene Platz am Feature-Tisch
@@ -159,6 +201,8 @@ if (typeof window !== "undefined") {
     if ((ph === "p1" || ph === "p2") && (st.flags["pl_r" + r + "_called"] || st.minutes >= PL_READY(st, r))) out.push({ id: "trial_dome:pl_seat", label: "Your seat", map: "campus_west__2", tx: 14, ty: 7, lid: "trial_dome", action: { id: "pl_seat", scene: "pl_sit" } });
     return out;
   });
+  // Der Bildschirm an der Rückwand jedes Domes (Sprite i_pairscreen, island.js): immer ansehbar, Szene pl_screen1/2 (unten)
+  window.ppSpotProviders.push(() => [1, 2].map(d => ({ id: "dome" + d + ":pl_screen", label: "The screen", map: "campus_west__" + d, tx: 15, ty: 4, action: { id: "pl_screen" + d, scene: "pl_screen" + d } })));
 }
 
 // ── Aufrufe und Abholen ──
@@ -305,10 +349,38 @@ scene("pl_board", {
     ...BOARD_ROUND(3),
     Object.assign(LEARN("nathan_x_placement", "baylee_x_placement", "ed_x_placement", "inya_x_placement", "rana_x_placement", "freya_x_placement", "fiona_x_placement", "tobias_x_placement", "livvie_x_placement", "hedda_x_placement", "trixie_x_placement", "leona_x_placement", "dmitri_x_placement", "maisie_x_placement", "viktor_x_placement", "tomi_x_placement", "sammy_x_placement", "eberhart_x_placement", "mikoto_x_placement", "teobalt_x_placement", "junho_x_placement", "cas_x_placement", "rafa_x_placement", "marit_x_placement", "eloise_x_placement", "noor_x_placement", "sunny_x_placement", "pippa_x_placement", "victoria_x_placement", "georgie_x_placement", "jessica_x_placement", "anni_x_placement", "ashton_x_placement", "gideon_x_placement", "magnus_x_placement", "freddie_x_placement", "branden_x_placement"), { when: PH("done") }),
     { when: PH("p3"), text: (s) => { const n = OPEN(s, 3); return n ? "Underneath: " + WORDS(n).toUpperCase() + (n === 1 ? " TABLE" : " TABLES") + " STILL PLAYING. CARDS WHEN THE LAST IS IN." : "Underneath: ALL TABLES DONE. CARDS AT THE CONSOLE."; } },
-    { when: (s)=>PH("p3")(s) || PH("done")(s), think: (s) => "And there I am, " + PLACEMENT(s).rec + ". In chalk it looks almost permanent." },
+    { when: (s)=>PH("p3")(s) || PH("done")(s), think: true, text: (s) => "And there I am, " + PLACEMENT(s).rec + ". In chalk it looks almost permanent." },
     { time: 2 }
   ]
 });
+
+// Der Bildschirm in Dome d: in den Pausen die Paarungen dieses Domes, die gerade noch spielen (aus PL_TABLE, SEATS und der Uhrzeit;
+// Namen nur für bekannte Figuren, sonst die Beschreibung), sobald alles fertig ist die ausgehängten Paarungen der nächsten Runde,
+// sonst passende Standzeilen (vor dem Aufruf, nach den Placements, an anderen Tagen).
+const SCR_LINE = (s, e) => "Table " + WORDS(TNUM(e.t)) + ": " + NM(s, e.g[0]) + " v. " + NM(s, e.g[1]);
+const SCR_LIST = (s, d) => { const ph = PL_PH(s), r = RN(s);
+  if (s.day !== 1 || !/^p[123]$/.test(ph)) return [];
+  const live = LIVE_IN(s, r, d); if (live.length) return live.map(e => SCR_LINE(s, e));
+  if (r < 3 && PL_POSTED(s, r + 1)) { const st = SEATS(s, r + 1);
+    return (PL_TAB(s)[r] || []).map(g => ({ g, t: st[g[0] + "-" + g[1]] })).filter(e => e.t[0] === d).sort((a, b) => TNUM(a.t) - TNUM(b.t)).map(e => SCR_LINE(s, e)); }
+  return []; };
+const SCR_CHUNKS = (s, d) => { const out = []; let cur = "";
+  for (const e of SCR_LIST(s, d)) { if (cur && (cur + " · " + e).length > 220) { out.push(cur); cur = e; } else cur = cur ? cur + " · " + e : e; }
+  if (cur) out.push(cur); return out; };
+const SCREEN = (d) => scene("pl_screen" + d, { steps: [
+  { text: "Up close, the blurred rows on the screen at the back wall turn out to be letters after all: big square ones, a little too bright, crawling slowly upward." },
+  { when: (s)=>s.day !== 1, text: "TRIAL DOME " + ["", "ONE", "TWO"][d] + " · RANKED MATCHES BY BOOKING · Then a booking list: names you don't know yet, times, table numbers. Every table is somebody's at some point today." },
+  { when: (s)=>s.day === 1 && !(s.eventsDone || {})["placement_call"], text: "PLACEMENTS · ALL FIRST YEARS · HALF PAST ONE · BOTH DOMES. The line goes round and round, as if somebody might otherwise forget." },
+  { when: (s)=>s.day === 1 && !!(s.eventsDone || {})["placement_call"] && /^r[123]$/.test(PL_PH(s)), text: (s) => "ROUND " + ORD[RN(s)] + " · IN PROGRESS · ALL TABLES. Nothing else; the names come up when the first table is done." },
+  { when: (s)=>s.day === 1 && PL_PH(s) === "done", text: "PLACEMENTS COMPLETE · THIRTY-EIGHT OF THIRTY-EIGHT · RANKED PLAY FROM TOMORROW, 07:45. Under it the tables of this dome, all ten of them, marked FREE." },
+  { when: (s)=>/^p[123]$/.test(PL_PH(s)) && LIVE_IN(s, RN(s), d).length > 0, text: (s) => "ROUND " + ORD[RN(s)] + " · DOME " + ["", "ONE", "TWO"][d] + " · STILL PLAYING. Underneath, the tables of this dome that have not finished, one line each. Every now and then a line blinks out, and the rest close up." },
+  { when: (s)=>/^p[12]$/.test(PL_PH(s)) && !LIVE_IN(s, RN(s), d).length && PL_POSTED(s, RN(s) + 1), text: (s) => "ROUND " + ORD[RN(s) + 1] + " · DOME " + ["", "ONE", "TWO"][d] + " · PAIRINGS AS POSTED. Underneath, who sits where in this dome next." },
+  { when: (s)=>/^p[123]$/.test(PL_PH(s)) && !LIVE_IN(s, RN(s), d).length && !(RN(s) < 3 && PL_POSTED(s, RN(s) + 1)),
+    text: (s) => { const n = OPEN(s, RN(s)); return "ROUND " + ORD[RN(s)] + " · DOME " + ["", "ONE", "TWO"][d] + " · ALL TABLES DONE. " + (n ? "And smaller: " + WORDS(n).toUpperCase() + (n === 1 ? " TABLE" : " TABLES") + " STILL PLAYING IN DOME " + ["", "TWO", "ONE"][d] + "." : RN(s) === 3 ? "And smaller: CARDS AT THE CONSOLE." : ""); } },
+  ...[0, 1, 2, 3].map(i => ({ when: (s) => !!SCR_CHUNKS(s, d)[i], text: (s) => SCR_CHUNKS(s, d)[i] + "." })),
+  { when: (s)=>d === 2 && /^p[123]$/.test(PL_PH(s)) && LIVE_IN(s, RN(s), d).length > 0, think: "The feature table isn't on it. Mine finished first. It's starting to feel like a habit." },
+  { time: 1 } ] });
+SCREEN(1); SCREEN(2);
 
 scene("pl_ledger", {
   steps: [
@@ -534,8 +606,9 @@ scene("pl2_rox", {
 });
 
 // ── Bausteine: Zuschauen (einmal voll, danach kurz) und Danach (fertige Paare reden woanders) ──
+const WATCHED = (a, b) => ({ run: (s) => { s.vars["pl_wt_" + a] = s.vars["pl_wt_" + b] = s.minutes; } });
 const WATCH = (id, a, b, full, short, t) => scene(id, { steps: [
-  { show: [a, b], for: 3 },
+  { show: [a, b], for: 3 }, WATCHED(a, b),
   { when: (s) => !!s.flags[id], jump: "again" },
   ...full.map(LN), { flag: id }, { time: t || 4 }, { end: true },
   { label: "again" }, ...SHORTL(short).map(LN), { time: 1 } ] });
@@ -628,7 +701,7 @@ scene("pl_watch_georgie", {
   ]
 });
 scene("plw1_georgie-magnus", { steps: [
-  { show: ["georgie", "magnus"], for: 3 },
+  { show: ["georgie", "magnus"], for: 3 }, WATCHED("georgie", "magnus"),
   { when: (s)=>!!s.flags["plw1_georgie-magnus"], jump: "again" },
   N("At the center table of Dome 1 {georgie} has set a green plush dragon on the left edge of the felt, where she asked the judge whether it was permitted."),
   LEARN("georgie_2"),
@@ -703,7 +776,7 @@ AFTER("pla1_freya-viktor", { show: ["freya", "viktor"],
   next: { freya: [MET("freya", "Freya Nordlicht"), ["freya", "\"Vance. We are paired. I read the board.\" She turns a page. \"I will tell you what I play when we sit down. Not before. I have a rule about it.\""], LEARN("freya_x_announces_deck")] },
   full: ["{^freya} is reading on the low wall in front of Dome 2, in the one patch of shade, as if the afternoon had been arranged around her. A few yards off, {viktor} sits with a sketchbook on his knee, drawing the ground under her feet.",
     ["viktor", "\"She told me first. Snow.\" A long pause. \"Then she did exactly what she said. Most people lie about their decks. It was restful.\""], FEEL("viktor", "freya", 1, "She told him her deck first and then did exactly that"), LEARN("freya_x_placement_r1", "viktor_x_placement_r1", "freya_x_announces_deck", "viktor_x_sketches"),
-    ["freya", "\"I watched your hands through the door, Vance.\" She turns a page. \"They are very good hands, when they are still.\""], LEARN("freya_4"), TELL("freya", "rowan_x_hands_shake"),
+    ["freya", "\"I watched your hands across the dome, Vance.\" She turns a page. \"They are very good hands, when they are still.\""], LEARN("freya_4"), TELL("freya", "rowan_x_hands_shake"),
     { choice: [
       { text: "\"And when they aren't?\"", steps: [ ME("\"And when they aren't?\""), T("freya", "\"Then they are interesting.\""), N("She looks up at last, and holds it a second longer than she needs to.") ] },
       { text: "\"What are you reading?\"", steps: [ ME("\"What are you reading?\""), T("freya", "\"A book about snow. It is very long and nothing happens. I find it restful.\"") ] }
@@ -715,7 +788,7 @@ scene("pl1_rana", {
   steps: [
     { when: (s)=>!!s.flags["pl1_rana_done"], jump: "again" },
     { text: "Behind the first dome, where the path gives up and the ferns begin, Rana is sitting on the curb with her deck in her lap." },
-    { text: "She is cutting the same three cards to the top, over and over, without looking at them. From inside both domes comes the murmur of eighteen games that are still going." },
+    { text: (s) => "She is cutting the same three cards to the top, over and over, without looking at them. From inside both domes comes the murmur of " + GAMES(OPEN(s, 1)) + " that " + (OPEN(s, 1) === 1 ? "is" : "are") + " still going." },
     LEARN("rana_x_cuts_three"),
     { when: R1W, say: "rana", text: "\"Don't.\" She has not looked up. \"Whatever it is. Don't.\"" },
     { when: (s)=>!R1W(s), say: "rana", text: "\"If you've come to say well played, I know. I was there.\"" },
@@ -774,13 +847,17 @@ scene("pl1_rana", {
   ]
 });
 
-// Begegnung: Nathan kommt als Erster aus dem Dome (sein Tisch ist nach Rowans der erste, der fertig ist)
+// Begegnung: Nathan kommt als Erster aus dem Dome (sein Tisch ist nach Rowans der erste, der fertig ist). Texte je nach Rowans
+// Standort (AT) und danach, ob Baylee (Dome 2, Tisch 9/7) noch spielt; Nathans Platz danach: MOVES unten (bei Baylees Tisch, dann bei Baylee draußen).
+const BAY1 = (s) => !PL_OVER(s, "baylee", 1);
 scene("pl1_nathan", {
   steps: [
     { when: (s)=>!!s.flags["pl_enc_nathan"], jump: "again" },
     { show: "nathan", for: 4 },
     { say: "nathan", text: "\"ROWAN!\"" },
-    N("{^nathan} comes out of Dome 2 at a dead run, skids on the gravel and very nearly takes out an upper year carrying four cups of water. He apologizes to her, and then, separately, to the water."),
+    N("{^nathan} comes at you across the gravel at a dead run, skids, and very nearly takes out an upper year carrying four cups of water. He apologizes to her, and then, separately, to the water.", { when: (s)=>AT(s) === "out" }),
+    N("{^nathan} comes up the aisle of Dome 2 at a dead run, from his table at the end of the front row, and very nearly takes out a floor judge carrying four cups of water. He apologizes to her, and then, separately, to the water.", { when: (s)=>AT(s) === "d2" }),
+    N("{^nathan} comes in through the door of Dome 1 at a dead run and very nearly takes out a floor judge carrying four cups of water. He apologizes to her, and then, separately, to the water.", { when: (s)=>AT(s) === "d1" }),
     { say: "nathan", text: "\"I BEAT NJORD! Hedda! The petition girl! Second table done in the whole place, after yours! She's started a petition against ME now! It's got two signatures and one of them's hers!\"" },
     TELL("nathan", "hedda_x_petition_nathan"),
     LEARN("nathan_x_placement_r1", "hedda_x_placement_r1", "hedda_x_petition_nathan", "nathan_1"),
@@ -788,8 +865,9 @@ scene("pl1_nathan", {
     Object.assign(TELL("nathan", "rowan_x_placement_r1", "rowan_x_fast_deck"), { when: R1W }),
     { when: (s)=>!R1W(s), say: "nathan", text: "\"And you — okay, you lost, but to REPEATING YEAR, and she's had a whole extra year, so really it's like losing to a second-year, which is basically winning!\"" },
     Object.assign(TELL("nathan", "rowan_x_placement_r1"), { when: (s)=>!R1W(s) }),
-    { say: "nathan", text: "\"And now we WAIT. Zeynep says nobody gets paired till the last table's done. The LAST table, Rowan! That's going to be somebody who thinks for a living!\"" },
-    { think: "Eighteen games still going in two domes, and the two fastest players on the island are standing out here with nothing to do." },
+    { when: (s)=>!PL_POSTED(s, 2), say: "nathan", text: "\"And now we WAIT. Zeynep says nobody gets paired till the last table's done. The LAST table, Rowan! That's going to be somebody who thinks for a living!\"" },
+    { when: (s)=>PL_POSTED(s, 2), say: "nathan", text: "\"And it's POSTED! I've got the camera girl from Rare Hall! I waited for the LAST table, Rowan! It was somebody who thinks for a living!\"" },
+    { when: (s)=>OPEN(s, 1) > 0, think: true, text: (s) => CAP(GAMES(OPEN(s, 1))) + " still going in two domes, and the two fastest players on the island are standing " + (AT(s) === "out" ? "out here" : "in the aisle") + " with nothing to do." },
     { choice: [
       { text: "\"Her name's Rana.\"", steps: [
         ME("\"Her name's Rana.\""),
@@ -800,35 +878,45 @@ scene("pl1_nathan", {
         LEARN("rana_x_dorm", "inya_x_bungalow3"),
         { flag: "pl_nathan_rana" },
         AFF("nathan", 1, "Told him straight") ] },
-      { text: "\"Who's still playing?\"", steps: [
+      { text: "\"Who's still playing?\"", when: (s)=>OPEN(s, 1) > 0, steps: [
         ME("\"Who's still playing?\""),
-        { say: "nathan", text: "\"EVERYBODY. Baylee's got the bee girl, Tobias has got Ed, and the Tower's all doing their faces in Dome one. Even the ten-year-old!\"" },
+        { say: "nathan", text: (s) => { const p = [BAY1(s) ? "Baylee's got the bee girl" : "", !PL_OVER(s, "tobias", 1) ? "Tobias has got Ed" : ""].filter(Boolean);
+          return "\"EVERYBODY. " + (p.length ? p.join(", ") + ", and the" : "The") + " Tower's all doing their faces in Dome one." + (PL_OVER(s, "branden", 1) ? "\"" : " Even the ten-year-old!\""); } },
         { say: "nathan", text: "\"And nobody knows who's next. I asked Zeynep. She said 'when it is posted' and stamped my hand.\" He shows you. It says RECORDED, slightly crooked." } ] },
       { text: "\"Nathan. Indoor voice.\"", steps: [
         ME("\"Nathan. Indoor voice.\""),
-        { say: "nathan", text: "\"We're OUTDOORS.\" A pause. Then, in what he sincerely believes is a whisper: \"We're outdoors.\"" },
-        { text: "From inside the dome, a voice you know says: \"Mr. Whisper.\" He winces all the way down to his shoes." } ] }
+        { when: (s)=>AT(s) === "out", say: "nathan", text: "\"We're OUTDOORS.\" A pause. Then, in what he sincerely believes is a whisper: \"We're outdoors.\"" },
+        { when: (s)=>AT(s) === "out", text: "From the open door of Dome 2, a voice you know says: \"Mr. Whisper.\" It is Zeynep's. He winces all the way down to his shoes." },
+        { when: (s)=>AT(s) !== "out", say: "nathan", text: "\"I AM using my —\" He hears it. Then, in what he sincerely believes is a whisper: \"This is my indoor voice.\"" },
+        { when: (s)=>AT(s) === "d2", text: "From the console, without looking up, Zeynep says: \"Mr. Whisper.\" He winces all the way down to his shoes." },
+        { when: (s)=>AT(s) === "d1", text: "From the center table, without looking up, Ms. Kirishima says: \"Mr. Whisper.\" He winces all the way down to his shoes." } ] }
     ] },
-    { say: "nathan", text: "\"Okay. OKAY. I'm going back in to watch Baylee finish. Moral support. Quiet moral support.\" He points at you. \"Don't go anywhere. Actually, go anywhere, you've got ages.\"" },
-    { text: "He goes back through the dome door at a trot. A moment later, from inside, Ms. Kirishima's voice: \"Mr. Whisper.\" And then, much quieter, Nathan's: \"Sorry.\"" },
+    { when: BAY1, say: "nathan", text: (s) => "\"Okay. OKAY. I'm going " + (AT(s) === "d2" ? "back over there" : "back into Dome 2") + " to watch Baylee finish. Moral support. Quiet moral support.\" He points at you. \"Don't go anywhere. Actually, go anywhere, you've got ages.\"" },
+    { when: (s)=>!BAY1(s), say: "nathan", text: "\"Okay. OKAY. Baylee's done, he's out on the grass being sorry at the bee girl. I'm going to go and be supportive near him. Quietly.\" He points at you. \"Don't go anywhere. Actually, go anywhere, you've got ages.\"" },
+    { when: (s)=>BAY1(s) && AT(s) === "out", text: "He goes back through the door of Dome 2 at a trot. A moment later, from inside, Zeynep's voice: \"Mr. Whisper.\" And then, much quieter, Nathan's: \"Sorry.\"" },
+    N("He trots back down the aisle and plants himself behind {baylee}'s chair, as quietly as a person can plant himself, which in his case is not very.", { when: (s)=>BAY1(s) && AT(s) === "d2" }),
+    { when: (s)=>BAY1(s) && AT(s) === "d1", text: "He is out of the door again at a trot, back across to Dome 2. You can hear him most of the way." },
+    N("He goes off at a trot toward the curve of Dome 2, where {baylee} is sitting in the grass.", { when: (s)=>!BAY1(s) }),
     { flag: "pl_enc_nathan" },
     { time: 6 },
     ENC_END,
     { end: true },
     { label: "again" },
     { show: "nathan" },
-    { say: "nathan", text: "\"Still one and oh! Still loud about it! Zeynep says if I ask her the time again she'll stamp my other hand!\"" },
+    { when: BAY1, say: "nathan", text: "\"Shh. SHH. Baylee's on turn nine. I'm being moral support.\" At full volume. \"Zeynep says if I ask her the time again she'll stamp my other hand!\"" },
+    { when: (s)=>!BAY1(s), say: "nathan", text: "\"Still one and oh! Still loud about it! Zeynep says if I ask her the time again she'll stamp my other hand!\"" },
     { time: 1 }
   ]
 });
 
-// Begegnung: Branden (sein Spiel war nach neun Zügen vorbei; seitdem fragt er alle)
+// Begegnung: Branden (sein Spiel war nach neun Zügen vorbei; seitdem fragt er alle). Danach (MOVES): solange Georgie spielt, in Dome 1
+// an ihrem Tisch, sonst an der Ergebnistafel.
 scene("pl1_branden", {
   steps: [
     { when: (s)=>!!s.flags["pl_enc_branden"], jump: "again" },
     { show: "branden", for: 4 },
     { text: "Something small and flame-haired hits you at waist height." },
-    { when: (s)=>!!s.flags["met_branden"], say: "branden", text: "\"WILDCARD! I've been looking for you for ELEVEN MINUTES! Play me! Practice! You've got a break, I've got a break, everybody's got a break!\"" },
+    { when: (s)=>!!s.flags["met_branden"], say: "branden", text: (s) => "\"WILDCARD! I've been looking for you for " + WORDS(Math.max(2, s.minutes - PL_E(s, 1) - 6)).toUpperCase() + " MINUTES! Play me! Practice! You've got a break, I've got a break, everybody's got a break!\"" },
     { when: UN("branden"), say: "branden", alias: AL.branden, text: "\"You're the Wildcard! I'm Branden! Branden Sunflower! Play me! Practice! You've got a break, I've got a break, everybody's got a break!\"" },
     MET("branden", "Branden Sunflower"),
     { say: "branden", text: "\"I'm one and oh. I beat a girl with GOGGLES on her head. In NINE turns. Nine! She said 'ta, love' after. What's ta?\"" },
@@ -837,12 +925,15 @@ scene("pl1_branden", {
     TELL("branden", "maisie_x_ta_love"),
     { say: "branden", text: "\"For LOSING?\" He thinks about this with his whole face. \"That's weird. I like her.\"" },
     FEEL("branden", "maisie", 1, "She said 'ta, love' after he beat her"),
-    { say: "branden", text: "\"Everybody fast is done and everybody slow is still in there doing faces. The Tower's worst. Georgie's been on turn eleven for a WEEK.\"" },
+    { when: GEO_LIVE, say: "branden", text: "\"Everybody fast is done and everybody slow is still in there doing faces. The Tower's worst. Georgie's been on turn eleven for a WEEK.\"" },
+    { when: (s)=>!GEO_LIVE(s), say: "branden", text: "\"Everybody fast was done AGES ago. Georgie only just finished. She said sorry to the tablet boy. I heard it from the DOOR.\"" },
     { choice: [
       { text: "\"Not between rounds, Branden.\"", steps: [
         ME("\"Not between rounds, Branden.\""),
         { say: "branden", text: "\"That's what EVERYBODY says! It's not even a rule!\"" },
-        { text: "From inside Dome 1, without raising her voice, Ms. Kirishima says: \"It is a rule.\"" },
+        { when: (s)=>AT(s) === "out", text: "From the open door of Dome 1, without raising her voice, Ms. Kirishima says: \"It is a rule.\"" },
+        { when: (s)=>AT(s) === "d1", text: "From the center table, without looking up, Ms. Kirishima says: \"It is a rule.\"" },
+        { when: (s)=>AT(s) === "d2", text: "From the console, without looking up, Zeynep says: \"It is a rule.\"" },
         { say: "branden", text: "\"…It's a rule.\"" } ] },
       { text: "\"After the placements. If there's time.\"", steps: [
         ME("\"After the placements. If there's time.\""),
@@ -852,12 +943,16 @@ scene("pl1_branden", {
         { flag: "pl_branden_after" } ] },
       { text: "\"Who are you hoping for next?\"", steps: [
         ME("\"Who are you hoping for next?\""),
-        { say: "branden", text: "\"Don't know! They post it when they post it! But if it's Georgie, I'm READY. I've been ready nine times.\"" },
+        { when: (s)=>!PL_POSTED(s, 2), say: "branden", text: "\"Don't know! They post it when they post it! But if it's Georgie, I'm READY. I've been ready nine times.\"" },
+        { when: (s)=>PL_POSTED(s, 2), say: "branden", text: (s) => "\"It's UP! It's not Georgie, it's " + (((PL_GAME(s, "branden", 2) || {}).opp === "fiona") ? "the lace girl" : "Jessica") + ". But if it's Georgie in round three, I'm READY. I've been ready nine times.\"" },
         ME("\"Nine times?\""),
         { say: "branden", text: "\"Nine friendlies. Friendlies don't count.\" Very seriously, for a moment, he is not bouncing. \"This one counts.\"" }, LEARN("branden_4") ] }
     ] },
-    { say: "branden", text: "\"Fine. FINE. I'm going to go and watch Georgie's face till she's finished. For research.\"" },
-    { text: "Then he is off again round the curve of the dome, sleeves flapping past his hands, to ask three more people on the way." },
+    { when: GEO_LIVE, say: "branden", text: "\"Fine. FINE. I'm going to go and watch Georgie's face till she's finished. For research.\"" },
+    { when: (s)=>!GEO_LIVE(s), say: "branden", text: "\"Fine. FINE. I'm going to go and read the board again. For research.\"" },
+    { when: (s)=>GEO_LIVE(s) && AT(s) === "d1", text: "He gets no farther than the aisle beside the center table, where he can see Georgie's face, and goes perfectly, unnaturally still." },
+    { when: (s)=>GEO_LIVE(s) && AT(s) !== "d1", text: "Then he is off toward Dome 1, sleeves flapping past his hands, asking three more people on the way." },
+    { when: (s)=>!GEO_LIVE(s), text: "Then he is off toward the results board, sleeves flapping past his hands, asking three more people on the way." },
     { flag: "pl_enc_branden" },
     { time: 5 },
     ENC_END,
@@ -878,7 +973,7 @@ scene("pl1_hedda", {
     LEARN("hedda_1", "hedda_4"),
     { when: UN("hedda"), say: "hedda", alias: AL.hedda, text: "\"Hedda Njord! Petitions! Don't make the face, everybody makes the face.\"" },
     MET("hedda", "Hedda Njord"),
-    { say: "hedda", text: "\"Petition against shouting in domes.\" She holds out the clipboard. \"Specifically Nathan Whisper. He CELEBRATED. In a DOME. While eighteen other tables were THINKING.\"" },
+    { say: "hedda", text: "\"Petition against shouting in domes.\" She holds out the clipboard. \"Specifically Nathan Whisper. He CELEBRATED. In a DOME. While SEVENTEEN other tables were THINKING.\"" },
     FEEL("hedda", "nathan", -1, "He celebrated at full volume in a dome while others were still playing"),
     LEARN("hedda_x_petition_nathan", "nathan_x_placement_r1"),
     { choice: [
@@ -919,8 +1014,9 @@ scene("pl1_tomi", {
         Object.assign(TELL("tomi", "rowan_x_placement_r1"), { when: R1W }),
         { when: (s)=>!R1W(s), say: "tomi", text: "\"Nineteen up, nineteen down, same as every Swiss round since chairs. You're in the bottom half with the interesting people. Long odds on you going winless. People like you. It's bad for my margins.\"" },
         Object.assign(TELL("tomi", "rowan_x_placement_r1"), { when: (s)=>!R1W(s) }),
-        { say: "tomi", text: "\"Hot money's on Bell. The bunny clip. She took the Tower girl with the red pen apart like a watch, and then put her back together for her, which was the scary part.\"" },
-        LEARN("inya_x_placement_r1", "anni_x_placement_r1"),
+        { when: (s)=>PL_OVER(s, "inya", 1), say: "tomi", text: "\"Hot money's on Bell. The bunny clip. She took the Tower girl with the red pen apart like a watch, and then put her back together for her, which was the scary part.\"" },
+        Object.assign(LEARN("inya_x_placement_r1", "anni_x_placement_r1"), { when: (s)=>PL_OVER(s, "inya", 1) }),
+        { when: (s)=>!PL_OVER(s, "inya", 1), say: "tomi", text: "\"Hot money's on Bell. The bunny clip. She's in Dome one right now, taking the Tower girl with the red pen apart like a watch. Front row. Go and look, it's educational.\"" },
         { say: "tomi", text: "\"And the book doesn't close till the last table does. I've got a side bet on Fullington's pocket watch.\"" }, LEARN("teobalt_x_pocket_watch") ] },
       { text: "\"How did yours go?\"", steps: [
         ME("\"How did yours go?\""),
@@ -935,6 +1031,7 @@ scene("pl1_tomi", {
         NOTE("tomi", "Won't take bets against Rana: \"You don't make book on a Commons kid having a bad year.\"") ] },
       { text: "Leave him to it." }
     ] },
+    { flag: "pl1_tomi_seen" },
     { time: 3 }
   ]
 });
@@ -1038,7 +1135,7 @@ scene("pl1_ed", {
         LEARN("ed_x_placement_r1", "tobias_x_placement_r1"),
         { say: "ed", text: "\"There's always another round, right? That's the whole thing about rounds.\"" } ] },
       { text: "Lie down on the bench and look for the bird.", steps: [
-        { text: "You lie down on the bench beside him. The lattice goes up and up, cream and sky-blue. Below it the dome murmurs: eight games still going, cards on felt, somebody's chair." },
+        { text: (s) => { const n = LIVE_IN(s, 1, 2).length; return "You lie down on the bench beside him. The lattice goes up and up, cream and sky-blue. " + (n ? "Below it the dome murmurs: " + GAMES(n) + " still going, cards on felt, somebody's chair." : "Below it the dome is nearly quiet now: empty tables, a floor judge's pen, somebody's chair."); } },
         { text: "Then something small and brown crosses a triangle of light, and is gone." },
         { say: "ed", text: "\"SEE?\"" },
         AFF("ed", 2, "Looked for the bird"),
@@ -1216,7 +1313,7 @@ scene("pl1_maisie", {
   steps: [
     { show: "maisie" },
     { when: (s)=>!!s.flags["pl1_maisie_seen"], jump: "again" },
-    N("{^maisie} is kneeling on the gravel with the cover off a junction box at the foot of Dome 2, her welding goggles pushed up into her hair."),
+    N("{^maisie} is kneeling in the grass with the cover off a junction box at the foot of Dome 2, her welding goggles pushed up into her hair."),
     LEARN("maisie_2"),
     { when: UN("maisie"), say: "maisie", alias: AL.maisie, text: "\"Ey up. Maisie. Bungalow four. Pass us that, love.\" You pass her that." },
     Object.assign(LEARN("maisie_x_dorm", "maisie_x_ta_love"), { when: UN("maisie") }),
@@ -1238,7 +1335,8 @@ scene("pl1_maisie", {
 
 // ══ PAUSE 2: die übrigen spielen Runde 2 ══
 const R2T = [
-  ["nathan-pippa", 2, 3, 7, ["{^nathan} is playing {pippa}, who has had to hand her camera to the judge's desk again and keeps looking at it. {^nathan} keeps looking at it too, out of solidarity.",
+  ["nathan-pippa", 2, 3, 7, [N("{^nathan} is playing {pippa}, who has had to hand her camera to the judge's desk again and keeps looking at it. {^nathan} keeps looking at it too, out of solidarity.", { when: (s) => !!s.flags["plw1_pippa-victoria"] || !!s.flags["pla1_pippa-victoria"] }),
+      N("{^nathan} is playing {pippa}, who has had to hand her camera in at the judge's desk for the game and keeps looking at it. {^nathan} keeps looking at it too, out of solidarity.", { when: (s) => !(s.flags["plw1_pippa-victoria"] || s.flags["pla1_pippa-victoria"]) }),
       ["nathan", "\"It's FINE. It's right THERE. I can see it from here!\""], ["pippa", "\"I know. Thank you. Your turn.\""], LEARN("pippa_x_camera")],
     "{^pippa} has waved at her camera. So, a moment later, has {nathan}."],
   ["baylee-eloise", 2, 9, 7, ["{^baylee} has folded himself into the chair opposite {eloise}. She tells him the color of every card she plays, and he listens as if colors were weather.",
@@ -1277,9 +1375,10 @@ const R2T = [
 ];
 for (const [key, , , , full, short] of R2T) { const [a, b] = key.split("-"); WATCH("plw2_" + key, a, b, full, short); }
 scene("plw2_georgie-gideon", { steps: [
-  { show: ["georgie", "gideon"], for: 3 },
+  { show: ["georgie", "gideon"], for: 3 }, WATCHED("georgie", "gideon"),
   { when: (s)=>!!s.flags["plw2_georgie-gideon"], jump: "again" },
-  N("Dome 1 is quieter than yours. At the center table {georgie} has the green plush dragon on the left edge of the felt again. Opposite her, {gideon} plays in white gloves with exquisite manners, and is losing."),
+  N("Dome 1 is quieter than yours. At the center table {georgie} has the green plush dragon on the left edge of the felt again. Opposite her, {gideon} plays with exquisite manners, and is losing.", { when: (s) => !!s.flags["plw1_georgie-magnus"] }),
+  N("Dome 1 is quieter than yours. At the center table {georgie} has set a green plush dragon on the left edge of the felt. Opposite her, {gideon} plays with exquisite manners, and is losing.", { when: (s) => !(s.flags["plw1_georgie-magnus"]) }),
   LEARN("georgie_2", "gideon_1"),
   ...BENCH,
   { text: "At a table the hesitation goes out of her entirely. She speaks in short, exact game language, and every word is a decision someone else will have to live with." },
@@ -1308,8 +1407,8 @@ scene("pl2_rana", {
   steps: [
     { when: (s)=>!!s.flags["pl2_rana_done"], jump: "again" },
     { when: GEO_LIVE, show: ["georgie", "gideon"] },
-    { when: GEO_LIVE, text: (s) => "Rana is on the front bench of Dome 1 with her knees drawn up, watching " + NM(s, "georgie") + " take apart " + NM(s, "gideon") + ". She is biting her nails, steadily, down to the quick." },
-    { when: (s)=>!GEO_LIVE(s), text: "Rana is on the front bench of Dome 1 with her knees drawn up, watching the last tables. She is biting her nails, steadily, down to the quick." },
+    { when: GEO_LIVE, text: (s) => "Rana is on the side bench of Dome 1 with her knees drawn up, watching " + NM(s, "georgie") + " take apart " + NM(s, "gideon") + ". She is biting her nails, steadily, down to the quick." },
+    { when: (s)=>!GEO_LIVE(s), text: "Rana is on the side bench of Dome 1 with her knees drawn up, watching the last tables. She is biting her nails, steadily, down to the quick." },
     { think: "She didn't touch them once at our table. Not once." },
     NOTE("rana", "Bites her nails during other people's games, not her own."),
     LEARN("rana_3"),
@@ -1350,7 +1449,7 @@ scene("pl2_rana", {
     { time: 5 },
     { end: true },
     { label: "again" },
-    { text: "Rana is still on the front bench, still watching somebody else's game, still biting her nails." },
+    { text: "Rana is still on the side bench, still watching somebody else's game, still biting her nails." },
     { say: "rana", text: "\"Go and win something. One of us should.\"" },
     { time: 1 }
   ]
@@ -1360,7 +1459,7 @@ scene("pl2_inya", {
   steps: [
     { show: "inya" },
     { when: (s)=>!!s.flags["pl2_inya_seen"], jump: "again" },
-    N("{^inya} is sitting on the grass outside Dome 1 with a notebook on her knee, writing nothing in it."),
+    N("{^inya} is sitting on the ground with her back against the wall of Dome 1, a notebook on her knee, writing nothing in it."),
     { when: UN("inya"), say: "inya", alias: AL.inya, text: "\"Inya. Bell. Bungalow three.\"" },
     Object.assign(LEARN("inya_x_bungalow3"), { when: UN("inya") }),
     MET("inya", "Inya Bell"),
@@ -1429,7 +1528,7 @@ scene("pl2_baylee", {
     { when: (s)=>W2(s) < 2, say: "baylee", text: "\"Last one counts the same as the first.\" He says it as if he had read it somewhere, and agreed with it." },
     { choice: [
       { text: "Sit down next to him.", steps: [
-        { text: "You sit. The dome is warm against your back. Inside it, nine tables murmur. Neither of you says anything for a while, and it is the most restful conversation you have had all day." },
+        { text: (s) => { const n = LIVE_IN(s, 2, 2).length; return "You sit. The dome is warm against your back. " + (n ? "Inside it, " + WORDS(n) + (n === 1 ? " table murmurs" : " tables murmur") + "." : "Inside it, nothing murmurs at all any more.") + " Neither of you says anything for a while, and it is the most restful conversation you have had all day."; } },
         LEARN("baylee_like_1"),
         AFF("baylee", 1, "Sat a while") ] },
       { text: "Leave him be." }
@@ -1441,7 +1540,8 @@ scene("pl2_baylee", {
 scene("pl2_tomi", {
   steps: [
     { show: "tomi" },
-    N("{^tomi} is back on his crate by the board. The binder has acquired a second binder."),
+    N("{^tomi} is back on his crate by the board. The binder has acquired a second binder.", { when: (s) => !!s.flags["pl1_tomi_seen"] }),
+    N("{^tomi} has set up shop on an upturned crate beside the results board, two binders open on his knees, pencil behind one ear.", { when: (s) => !(s.flags["pl1_tomi_seen"]) }),
     { say: "tomi", text: "\"Oh and two, me. I'm a rounding error. But the BOOK, Wildcard. The book is having the day of its life.\"" },
     TELL("tomi", "rowan_x_placement_r1", "rowan_x_placement_r2"),
     LEARN("tomi_x_placement_r2", "dmitri_x_placement_r2", "tomi_2"),
@@ -1669,12 +1769,14 @@ AFTER("pl2_fiona", { show: ["fiona"],
     { when: (s)=>X2(s) !== "fiona", say: "fiona", alias: AL.fiona, text: "\"The child from the Tower beat me.\" A pause, placed with care. \"He was very loud about it, which I found I respected. The dead are seldom loud.\"" }, Object.assign(FEEL("fiona", "branden", 1, "He beat her loudly, which she respected"), { when: (s)=>X2(s) !== "fiona" }), Object.assign(LEARN("fiona_x_placement_r2", "fiona_habit"), { when: (s)=>X2(s) !== "fiona" })],
   short: ["fiona", "\"I am still in the shade. One round more, and then the shade may have me.\""] });
 AFTER("pl2_freya", { show: ["freya"],
-  full: ["{^freya} is reading on the low wall in front of Dome 2 again, as if nothing had happened, which for her may be the case.",
+  full: [N("{^freya} is reading on the low wall in front of Dome 2 again, as if nothing had happened, which for her may be the case.", { when: (s) => !!s.flags["pla1_freya-viktor"] }),
+    N("{^freya} is reading on the low wall in front of Dome 2, in the one patch of shade, as if nothing had happened, which for her may be the case.", { when: (s) => !(s.flags["pla1_freya-viktor"]) }),
     { when: R2W, say: "freya", alias: AL.freya, text: "\"Hm.\" She does not look up from the book. \"Your hands shake while you are thinking, and not while you are winning. I wrote that down.\"" }, Object.assign(TELL("freya", "rowan_x_hands_shake"), { when: R2W }),
     { when: (s)=>!R2W(s), say: "freya", alias: AL.freya, text: "\"Snow wins in the end, Vance. It always does, where I come from.\" She turns a page. \"You stopped shaking around turn four. That part was good.\"" }, Object.assign(LEARN("freya_x_northern_home"), { when: (s)=>!R2W(s) }), Object.assign(TELL("freya", "rowan_x_hands_shake"), { when: (s)=>!R2W(s) })],
   short: ["freya", "\"Still reading. Still nothing happens. Still restful.\""] });
 AFTER("pl2_tobias", { show: ["tobias"],
-  full: ["{^tobias} is back on the low wall by the bags, hood up.",
+  full: [N("{^tobias} is back on the low wall by the bags, hood up.", { when: (s) => !!s.flags["pl1_tobias_seen"] }),
+    N("{^tobias} sits on the low wall beside a heap of other people's bags, hood up, watching them the way a dog watches a gate.", { when: (s) => !(s.flags["pl1_tobias_seen"]) }),
     { when: R2W, say: "tobias", alias: AL.tobias, text: "\"Fair's fair.\" One short nod, the kind you give a man who has paid for his round. \"You stop shaking once you've drawn. Most don't.\"" }, Object.assign(TELL("tobias", "rowan_x_hands_shake"), { when: R2W }),
     { when: (s)=>!R2W(s), say: "tobias", alias: AL.tobias, text: "\"Nothing personal.\" He does not get up. \"Sid just likes shiny things. Yours aren't even shiny. That's the funny part.\"" }, Object.assign(LEARN("tobias_deck"), { when: (s)=>!R2W(s) }), Object.assign(TELL("tobias", "rowan_x_prize_deck"), { when: (s)=>!R2W(s) })],
   short: ["tobias", "\"Still watching the bags.\""] });
@@ -1689,7 +1791,9 @@ AFTER("pl2_anni", { show: ["anni"],
     { when: (s)=>!R2W(s), say: "anni", alias: AL.anni, text: "\"I did not hesitate.\" She says it as if reading a ruling. \"Not once. I have written it down, in case I need to remember that it is possible.\"" }, Object.assign(LEARN("anni_x_hesitation"), { when: (s)=>!R2W(s) })],
   short: ["anni", "\"Paragraph four-two, Mr. Vance. I am telling you so that somebody knows.\""] });
 
-// Begegnung: Pippa (sie verlor gegen Nathan und hat ihre Kamera wieder)
+// Begegnung: Pippa (sie verlor gegen Nathan und hat ihre Kamera wieder). Danach (MOVES) in Dome 1: solange Georgie spielt bei
+// Ms. Kirishima, sonst bei Georgie auf der Bank. Für das Foto am Feature-Tisch geht Rowan mit ihr in Dome 2 (PL_IN).
+const TO_FEATURE = [N("She walks you into Dome 2, between the tables that are still playing, to the empty feature table on its blue carpet.", { when: (s)=>AT(s) !== "d2" })];
 scene("pl2_pippa", {
   steps: [
     { when: (s)=>!!s.flags["pl_enc_pippa"], jump: "again" },
@@ -1707,30 +1811,34 @@ scene("pl2_pippa", {
     { say: "pippa", text: "\"Can I take yours? Your hands, I mean. On the edge of the feature table, while it's empty. It won't be empty again for ages, and then it'll be full of you.\"" },
     { choice: [
       { text: "\"Go on, then.\"", steps: [
-        ME("\"Go on, then.\""),
+        ME("\"Go on, then.\""), ...TO_FEATURE,
         { text: "You put your hands on the rim of the empty feature table, under its ring of lights. They shake a little. You let them." },
         TELL("pippa", "rowan_x_hands_shake"),
         { say: "pippa", text: "\"Perfect. Don't stop. I mean, do stop, eventually. But not for this.\"" },
         { text: "Click. She winds the film on with her thumb, very carefully, the way you would close a door on somebody sleeping." },
         PHOTO("pl_feature_hands", "Rowan's hands on the rim of the empty feature table between rounds", { who: ["rowan"] }),
         AFF("pippa", 1, "Let her take the picture"),
-        { flag: "pl_pippa_photo" } ] },
+        { flag: "pl_pippa_photo" }, PL_IN(14, 9) ] },
       { text: "\"Take the table without me.\"", steps: [
         ME("\"Take the table without me.\""),
-        { say: "pippa", text: "\"Ooh. That's a better one, actually.\" She crouches. \"An empty chair is a question.\"" },
+        { say: "pippa", text: "\"Ooh. That's a better one, actually.\" She crouches. \"An empty chair is a question.\"" }, ...TO_FEATURE,
         { text: "Click." },
-        PHOTO("pl_feature_empty", "The empty feature table in Dome 2 between rounds", { who: [] }) ] },
+        PHOTO("pl_feature_empty", "The empty feature table in Dome 2 between rounds", { who: [] }), PL_IN(14, 9) ] },
       { text: "\"Not today.\"", steps: [
         ME("\"Not today.\""),
         { say: "pippa", text: "\"That's fine! That's completely fine. I'll take the doorway instead. Doorways never say no.\"" },
-        { text: "Click: the door of Dome 2, half open, and the bright lawn beyond it." },
-        PHOTO("pl_dome_door", "The door of Dome 2 between rounds, half open onto the lawn", { who: [] }) ] }
+        { when: (s)=>AT(s) !== "d1", text: "Click: the door of Dome 2, half open, and the bright lawn beyond it." },
+        Object.assign(PHOTO("pl_dome_door", "The door of Dome 2 between rounds, half open onto the lawn", { who: [] }), { when: (s)=>AT(s) !== "d1" }),
+        { when: (s)=>AT(s) === "d1", text: "Click: the door of Dome 1, half open, and the bright lawn beyond it." },
+        Object.assign(PHOTO("pl_dome_door", "The door of Dome 1 between rounds, half open onto the lawn", { who: [] }), { when: (s)=>AT(s) === "d1" }) ] }
     ] },
     { say: "pippa", text: "\"Developed in a week. Nobody sees anything till then. Not even me. That's the rule.\"" },
     LEARN("pippa_x_develops_film"),
-    { say: "pippa", text: "\"I'm going to go and not watch Georgie. I promised her I wouldn't. So I'm going to watch Jessica watching her, which is different.\"" },
+    { when: GEO_LIVE, say: "pippa", text: "\"I'm going to go and not watch Georgie. I promised her I wouldn't. So I'm going to watch Ms. Kirishima watching her, which is different.\"" },
+    { when: (s)=>!GEO_LIVE(s), say: "pippa", text: "\"Georgie's finished. I promised her I wouldn't watch, and I didn't, so now I'm allowed to go and say well done. That's the rule. I made it.\"" },
     LEARN("pippa_x_georgie"),
-    { text: "She goes off toward Dome 1 at a half-run, winding the film on as she goes, and very nearly walks into a floor judge, whom she also photographs." },
+    { when: (s)=>AT(s) !== "d1", text: "She goes off toward Dome 1 at a half-run, winding the film on as she goes, and very nearly walks into a floor judge, whom she also photographs." },
+    { when: (s)=>AT(s) === "d1", text: "She goes off across the dome at a half-run, winding the film on as she goes, and very nearly walks into a floor judge, whom she also photographs." },
     { flag: "pl_enc_pippa" },
     { time: 6 },
     ENC_END,
@@ -1742,7 +1850,7 @@ scene("pl2_pippa", {
   ]
 });
 
-// Begegnung: Freddie (verlor gegen Eberhart, hat sich die Arme im Brunnen gekühlt)
+// Begegnung: Freddie (verlor gegen Eberhart, hat sich die Arme im Seerosenteich östlich der Arena gekühlt; dort steht sie die ganze Pause)
 scene("pl2_freddie", {
   steps: [
     { when: (s)=>!!s.flags["pl_enc_freddie"], jump: "again" },
@@ -1751,7 +1859,7 @@ scene("pl2_freddie", {
     { when: UN("freddie"), say: "freddie", alias: AL.freddie, text: "\"Sorry! Hello! Freddie Camara, the Tower, but I'm all right really, I swim.\"" },
     Object.assign(LEARN("freddie_x_spectral", "freddie_x_swimmer"), { when: UN("freddie") }),
     MET("freddie", "Freddie Camara"),
-    { say: "freddie", text: "\"I went and stood in the fountain by the path. Just my arms. Between rounds you have to put SOMETHING in water, or you go strange.\"" },
+    { say: "freddie", text: "\"I went and stood in the lily pond past the arena. Just my arms. Between rounds you have to put SOMETHING in water, or you go strange.\"" },
     LEARN("freddie_x_needs_water"),
     { say: "freddie", text: (s) => "\"One and one now. " + (MT(s, "eberhart") ? "Eberhart" : "The boy with the scar") + " bowed at me before every single attack. So I've drawn him as a lobster.\" She shows you: a lobster, bowing. \"Very formal animal, the lobster.\"" },
     LEARN("freddie_x_placement_r1", "freddie_x_placement_r2", "eberhart_x_placement_r2", "eberhart_2", "freddie_x_sea_creatures"),
@@ -1774,7 +1882,7 @@ scene("pl2_freddie", {
         TELL("freddie", "rowan_x_hands_shake"),
         NOTE("freddie", "Draws everybody she meets at the placements as a sea creature. You are an octopus.") ] }
     ] },
-    { say: "freddie", text: "\"Right! I'm going back to the fountain. My arms are drying out, and I've got a whole other round to get through.\"" },
+    { say: "freddie", text: "\"Right! I'm going back to the pond. My arms are drying out, and I've got a whole other round to get through.\"" },
     { text: "She goes off at a jog, dripping, sketchbook held high like a tray." },
     { flag: "pl_enc_freddie" },
     { time: 5 },
@@ -1793,7 +1901,8 @@ const R3T = [
       "{^noor} plays the way some people speak: complete, exact, nothing wasted. Every so often she waits, politely, for {pippa} to stop looking at the camera.",
       ["noor", "\"Your turn, Pippa.\""], ["pippa", "\"I know. I'm just saying goodbye to it.\""], LEARN("pippa_x_camera")],
     "{^pippa} catches your eye across the dome, mouths \"hi\", points at the judge's desk, at the camera, and then, tragically, at her own heart."],
-  ["cas-ed", 2, 9, 7, ["{^cas} is commentating under his breath again. {^ed} keeps looking up at the roof, and every time he does, {cas} commentates that too.",
+  ["cas-ed", 2, 9, 7, [N("{^cas} is commentating under his breath again. {^ed} keeps looking up at the roof, and every time he does, {cas} commentates that too.", { when: (s) => !!s.flags["plw1_teobalt-cas"] || !!s.flags["plw2_cas-victoria"] }),
+      N("{^cas} is commentating his own game under his breath. {^ed} keeps looking up at the roof, and every time he does, {cas} commentates that too.", { when: (s) => !(s.flags["plw1_teobalt-cas"] || s.flags["plw2_cas-victoria"]) }),
       ["cas", "\"…and Venture looks to the heavens, folks, for guidance, or for a bird —\""], ["ed", "\"Bird.\""], LEARN("cas_1", "ed_x_dome_bird")],
     "{^ed} has found the bird. {^cas} is describing it to the dome, quietly, like a golf course."],
   ["victoria-eloise", 2, 21, 7, ["{^victoria} and {eloise} are playing very slowly, because every few turns one of them stops to say something kind about the other's cards.",
@@ -1819,8 +1928,37 @@ const R3T = [
     "{^mikoto} has apologized again. {^gideon} has bowed again."],
 ];
 for (const [key, , , , full, short] of R3T) { const [a, b] = key.split("-"); WATCH("plw3_" + key, a, b, full, short); }
+
+// Die übrigen Paare der Runden 2 und 3 (nicht in R2T/R3T): je Paarung ein FESTER Tisch, beim Laden über alle Äste von PL_TABLE so
+// gewählt, dass sich in keinem Ast zwei Spiele einen Tisch teilen (frei = nicht Rowans, nicht Georgies, nicht aus R2T/R3T). So sitzen
+// wirklich alle 38 an den zwanzig Tischen, und der Bildschirm im Dome (pl_screen1/2) zeigt nur Tische, an denen jemand sitzt.
+// Zuschau-Szene: eine von drei kurzen allgemeinen Fassungen (fester Index aus dem Schlüssel).
+const PL_BRANCHES = (() => { const out = [];
+  for (const r1 of ["W", "L"]) for (const x of PL_POOL2[r1]) for (const r2 of ["W", "L"]) {
+    const w = (r1 === "W" ? 1 : 0) + (r2 === "W" ? 1 : 0); for (const y of PL_POOL3(x, w)) out.push({ r1, x, r2, y, r3: "W" }); }
+  return out; })();
+const FIX = [null, {}, {}, {}];
+for (const [r, T] of [[2, R2T], [3, R3T]]) {
+  const count = {}, br = [], all = [1, 2].flatMap(d => DT.map(([x, y]) => d + "," + x + "," + y));
+  for (const o of PL_BRANCHES) { const used = new Set(["2,15,7", "1,15,7"]), un = [];
+    for (const g of PL_TABLE(o)[r - 1] || []) { const key = g[0] + "-" + g[1];
+      if (["rowan", "georgie"].some(id => g[0] === id || g[1] === id)) continue;
+      const t = T.find(e => e[0] === key); if (t) used.add(t[1] + "," + t[2] + "," + t[3]); else un.push(key); }
+    br.push({ used, un }); for (const k of un) count[k] = (count[k] || 0) + 1; }
+  for (const key of Object.keys(count).sort((a, b) => count[b] - count[a] || (a < b ? -1 : 1))) {
+    const mine = br.filter(q => q.un.indexOf(key) >= 0);
+    const t = all.find(c => mine.every(q => !q.used.has(c) && !q.un.some(k => k !== key && FIX[r][k] && FIX[r][k].join(",") === c)));
+    if (t) FIX[r][key] = t.split(",").map(Number); else console.warn("Placement: kein fester Tisch für", r, key);
+  }
+}
+const PLAIN = [
+  [(a, b) => "{^" + a + "} and {" + b + "} are deep in their game, elbows on the felt. Neither of them looks up when you stop at the end of the table.", "A card goes down. Then, after a long time, another one."],
+  [(a, b) => "At this table {" + a + "} is thinking and {" + b + "} is waiting, and then the other way round. A floor judge drifts past, looks, and drifts on.", "Nobody here is in a hurry. It is the kind of game that ends in the last ten minutes or not at all."],
+  [(a, b) => "{^" + a + "} plays a card and sits back. {^" + b + "} leans in and reads it twice, lips moving slightly.", "The felt between them is crowded now, and neither of them is willing to say who is winning."]];
+for (const r of [2, 3]) for (const key of Object.keys(FIX[r])) { const [a, b] = key.split("-"), v = PLAIN[(a.length + b.length) % 3];
+  WATCH("plw" + r + "_" + key, a, b, [v[0](a, b), v[1]], "{^" + a + "} and {" + b + "} are still at it.", 3); }
 scene("plw3_georgie-branden", { steps: [
-  { show: ["georgie", "branden"], for: 3 },
+  { show: ["georgie", "branden"], for: 3 }, WATCHED("georgie", "branden"),
   { when: (s)=>!!s.flags["plw3_georgie-branden"], jump: "again" },
   N("In Dome 1 {georgie} is playing {branden} at the center table, and {branden} is talking."),
   T("branden", "\"— and TECHNICALLY that's a —\""),
@@ -1838,7 +1976,8 @@ AFTER("pla3_rafa-marit", { show: ["marit", "rafa"],
     ["marit", "\"Act THREE! A biscuit! Our heroine dies a third time and is *FED!*\""], ["rafa", "\"She played well. Better than the first two.\" To you, quietly: \"She always does, at the end.\""], LEARN("rafa_x_placement", "marit_x_placement", "marit_1")],
   short: ["marit", "\"*Zero* and three, and still the loudest person on the island!\""] });
 AFTER("pla3_cas-ed", { show: ["ed", "cas"],
-  full: ["{^ed} is lying on the side bench of Dome 2 again, hat on his chest. {^cas} sits on the end of it with his microphone back on, describing the roof.",
+  full: [N("{^ed} is lying on the side bench of Dome 2 again, hat on his chest. {^cas} sits on the end of it with his microphone back on, describing the roof.", { when: (s) => !!s.flags["pl1_ed_seen"] }),
+    N("{^ed} is lying flat on his back along the side bench of Dome 2, hat on his chest. {^cas} sits on the end of it with his microphone back on, describing the roof.", { when: (s) => !(s.flags["pl1_ed_seen"]) }),
     ["cas", "\"And the bird, folks, was real. The box apologizes to Mr. Venture for every doubt.\""], ["ed", "\"Told you.\" Very contentedly. \"One and two. Saw a bird. Best day ever.\""], LEARN("ed_x_placement", "cas_x_placement", "ed_x_dome_bird", "cas_x_the_box")],
   short: ["ed", "\"It went into the other dome. It does that.\""] });
 AFTER("pla3_georgie-branden", { show: ["georgie", "branden"],
@@ -1851,7 +1990,7 @@ AFTER("pla3_gideon-mikoto", { show: ["mikoto", "gideon"],
     ["mikoto", "\"Thank you. Really. It was very — you were very polite. Sorry.\""], ["gideon", "\"You apologized eleven times, Mr. Yamaguchi. I counted. It is a tournament record I should not like to see broken.\""], LEARN("gideon_x_placement", "mikoto_x_placement", "mikoto_x_apologizes")],
   short: ["mikoto", "\"Twelve. I said it once more on the way out. Sorry.\""] });
 AFTER("pla3_eberhart-sunny", { show: ["sunny", "eberhart"],
-  full: ["{^sunny} has her towel round her neck again. {^eberhart} stands beside her, at ease, as if they had just finished a race rather than a game.",
+  full: ["{^sunny} has a towel round her neck. {^eberhart} stands beside her, at ease, as if they had just finished a race rather than a game.",
     ["sunny", "\"He bowed before AND after. I bowed back and nearly went over the chair.\""], ["eberhart", "\"Your second turn was honest. The fourth was afraid.\""], ["sunny", "\"I was RAGING!\" To you, grinning: \"I'm getting him in a rematch. He'll bow, and I'll win.\""], LEARN("eberhart_x_placement", "sunny_x_placement", "eberhart_2")],
   short: ["eberhart", "\"Three bouts. Three won. The chairs were still too low.\""] });
 AFTER("pla3_ashton-viktor", { show: ["ashton", "viktor"],
@@ -1895,7 +2034,8 @@ scene("pl3_opp", {
 scene("pl3_rana", {
   steps: [
     { show: "rana" },
-    { text: "Rana is back on the curb behind Dome 1, cutting three cards to the top." },
+    { when: (s) => !!s.flags["pl1_rana_done"], text: "Rana is back on the curb behind Dome 1, cutting three cards to the top." },
+    { when: (s) => !(s.flags["pl1_rana_done"]), text: "Behind Dome 1, where the path gives up and the ferns begin, Rana is sitting on the curb, cutting three cards to the top." },
     { when: R1W, say: "rana", text: "\"One and two. Reyes in the last. I should've beaten him faster.\" Flat. \"Whatever. It's provisional.\"" },
     Object.assign(LEARN("rana_x_placement", "rana_habit"), { when: R1W }),
     { when: (s)=>!R1W(s), say: "rana", text: "\"Two and one. Bell got me in the middle.\" Flat. \"Whatever. It's provisional.\"" },
@@ -2060,11 +2200,17 @@ scene("pl3_georgie", {
       { text: "\"Three wins. You should be proud.\"", steps: [
         ME("\"Three wins. You should be proud.\""),
         { say: "georgie", text: "\"I'm —\" She tries the word, and puts it down again. \"…pleased. Proud is for after. Ms. Kirishima said.\"" }, LEARN("hana_5") ] },
-      { text: "\"How was the walking in?\"", steps: [
+      { text: "\"How was the walking in?\"", when: (s)=>KNOWS(s, "georgie_x_minds_walking_in") || !!s.flags["georgie_bench_promise"], steps: [
         ME("\"How was the walking in?\""),
         { say: "georgie", text: "\"Fourteen steps. Then a table.\" She almost smiles. \"It's always a table.\"" },
         LEARN("georgie_x_counts_steps"),
-        AFF("georgie", 1, "Asked the right question") ] }
+        AFF("georgie", 1, "Asked the right question") ] },
+      { text: "\"You look like somebody who's just been let out of somewhere.\"", when: (s)=>!(KNOWS(s, "georgie_x_minds_walking_in") || s.flags["georgie_bench_promise"]), steps: [
+        ME("\"You look like somebody who's just been let out of somewhere.\""),
+        { say: "georgie", text: "\"Domes are very loud when you win.\" She smooths the dragon's ear flat. \"Nobody says anything. Everybody looks.\"" },
+        { say: "georgie", text: "\"I counted the steps out. Fourteen. It's the same as in, so that's all right.\"" },
+        LEARN("georgie_x_counts_steps"),
+        AFF("georgie", 1, "Noticed without making a fuss") ] }
     ] },
     { time: 2 }
   ]
@@ -2124,39 +2270,52 @@ const PP = (r) => (s) => s.day === 1 && PL_PH(s) === "p" + r;
 const D1 = (x, y) => ["campus_west__1", x, y, "fest"], D2 = (x, y) => ["campus_west__2", x, y, "fest"], O = (x, y) => ["campus_west", x, y];
 const PEOPLE = [], put = (tag, id, sc, spot, open, alert) => PEOPLE.push([tag, id, sc, spot, open, alert || null]);
 const GEO = [[1, "georgie-magnus"], [2, "georgie-gideon"], [3, "georgie-branden"]];
-for (const [r, T] of [[1, R1T], [2, R2T], [3, R3T]]) for (const [key, dome, x, y] of T.concat(GEO.filter(g => g[0] === r).map(g => [g[1], 1, 15, 7]))) {
+for (const [r, T] of [[1, R1T], [2, R2T], [3, R3T]]) for (const [key, dome, x, y] of T.concat(GEO.filter(g => g[0] === r).map(g => [g[1], 1, 15, 7]), Object.entries(FIX[r] || {}).map(([k, t]) => [k, t[0], t[1], t[2]]))) {
   const [a, b] = key.split("-"), M = dome === 1 ? D1 : D2;
   for (const [id, sx] of [[a, x - 1], [b, x + 3]])
     put("s" + r + "_" + key, id, "plw" + r + "_" + key, M(sx, y), (s) => { if (!PP(r)(s)) return false; const g = PL_GAME(s, id, r); return !!g && g.key === key && !PL_OVER(s, id, r); });
 }
-const AFT = (r, id, sc, spot, extra, alert) => put("a" + r + (extra ? "_" + sc : ""), id, sc, spot, (s) => PP(r)(s) && PL_OVER(s, id, r) && (!extra || !!extra(s)), alert);
+// Wohin eine Figur laut Text gegangen ist (Begegnungen), dort steht sie dann auch, statt an ihrem Danach-Platz: [Runde, Figur, Szene,
+// Platz, solange]. Gilt eine Zeile, weicht der AFT-Platz derselben Figur in derselben Runde.
+const MOVES = [
+  [1, "nathan", "pl1_nathan", D2(10, 8), (s) => !!s.flags["pl_enc_nathan"] && !PL_OVER(s, "baylee", 1)],     // hinter Baylees Stuhl (Tisch 9/7)
+  [1, "nathan", "pl1_nathan", O(19, 47), (s) => !!s.flags["pl_enc_nathan"] && PL_OVER(s, "baylee", 1)],      // bei Baylee und Trixie draußen
+  [1, "branden", "pl1_branden", D1(13, 8), (s) => !!s.flags["pl_enc_branden"] && GEO_LIVE(s)],               // an Georgies Tisch
+  [1, "branden", "pl1_branden", O(14, 49), (s) => !!s.flags["pl_enc_branden"] && !GEO_LIVE(s)],              // an der Ergebnistafel
+  [2, "pippa", "pl2_pippa", D1(19, 9), (s) => !!s.flags["pl_enc_pippa"] && GEO_LIVE(s)],                     // neben Ms. Kirishima
+  [2, "pippa", "pl2_pippa", D1(28, 17), (s) => !!s.flags["pl_enc_pippa"] && !GEO_LIVE(s)],                   // bei Georgie (hintere Bank)
+  [3, "inya", "pl3_inya", O(6, 43), (s) => !!s.flags["pl_enc_inya"]],                                        // bei Rana auf dem Bordstein
+];
+const MOVED = (s, r, id) => MOVES.some(m => m[0] === r && m[1] === id && m[4](s));
+MOVES.forEach(([r, id, sc, spot, c], i) => put("m" + r + "_" + i, id, sc, spot, (s) => PP(r)(s) && PL_OVER(s, id, r) && !!c(s)));
+const AFT = (r, id, sc, spot, extra, alert) => put("a" + r + (extra ? "_" + sc : ""), id, sc, spot, (s) => PP(r)(s) && PL_OVER(s, id, r) && (!extra || !!extra(s)) && !MOVED(s, r, id), alert);
 const NX = (id) => (s) => NEXT(id)(s) && !s.flags[NK(id)(s)];
 const ENC = (k) => (s) => !s.flags[k];
 const KEY = (id, r, key) => (s) => { const g = PL_GAME(s, id, r); return !!g && g.key === key; };
 // Pause 1
 [["rana", "pl1_rana", O(6, 42)], ["nathan", "pl1_nathan", O(21, 49), null, ENC("pl_enc_nathan")], ["hedda", "pl1_hedda", O(9, 49), null, NX("hedda")],
  ["baylee", "pla1_baylee-trixie", O(18, 46)], ["trixie", "pla1_baylee-trixie", O(20, 46), null, NX("trixie")], ["tomi", "pl1_tomi", O(13, 49)],
- ["freddie", "pl1_freddie", D1(2, 15)], ["inya", "pl1_inya", O(25, 49)], ["anni", "pl1_anni", D1(30, 15), null, NX("anni")], ["ed", "pl1_ed", D2(30, 14)],
+ ["freddie", "pl1_freddie", D1(2, 15)], ["inya", "pl1_inya", O(10, 46)], ["anni", "pl1_anni", D1(30, 15), null, NX("anni")], ["ed", "pl1_ed", D2(30, 14)],
  ["tobias", "pl1_tobias", O(28, 47), null, NX("tobias")], ["ashton", "pl1_ashton", O(20, 44)], ["jessica", "pl1_jessica", O(26, 46), null, NX("jessica")],
  ["fiona", "pl1_fiona", O(32, 46), null, NX("fiona")], ["sammy", "pl1_sammy", O(30, 46), null, NX("sammy")],
- ["gideon", "pla1_gideon-livvie", O(10, 48)], ["livvie", "pla1_gideon-livvie", O(8, 48)], ["leona", "pla1_leona-dmitri", O(24, 51)], ["dmitri", "pla1_leona-dmitri", O(27, 51)],
+ ["gideon", "pla1_gideon-livvie", O(10, 48)], ["livvie", "pla1_gideon-livvie", O(8, 48)], ["leona", "pla1_leona-dmitri", O(23, 44)], ["dmitri", "pla1_leona-dmitri", O(26, 44)],
  ["freya", "pla1_freya-viktor", O(16, 50), null, NX("freya")], ["viktor", "pla1_freya-viktor", O(14, 50)], ["sunny", "pla1_sunny-rafa", O(33, 49)], ["rafa", "pla1_sunny-rafa", O(31, 49)],
  ["eberhart", "pla1_eberhart-junho", D2(8, 18)], ["junho", "pla1_eberhart-junho", D2(10, 18)], ["noor", "pla1_noor-marit", D2(22, 18), null, NX("noor")], ["marit", "pla1_noor-marit", D2(24, 18)],
  ["pippa", "pla1_pippa-victoria", D1(8, 18)], ["victoria", "pla1_pippa-victoria", D1(10, 18)], ["eloise", "pla1_eloise-mikoto", D2(26, 18)], ["mikoto", "pla1_eloise-mikoto", D2(28, 18)],
  ["georgie", "pla1_georgie-magnus", D1(2, 16)], ["magnus", "pla1_georgie-magnus", D1(4, 18)], ["teobalt", "pla1_teobalt-cas", D1(22, 18)], ["cas", "pla1_teobalt-cas", D1(24, 18)],
- ["branden", "pl1_branden", O(23, 48), null, ENC("pl_enc_branden")], ["maisie", "pl1_maisie", O(22, 50)]
+ ["branden", "pl1_branden", O(23, 48), null, ENC("pl_enc_branden")], ["maisie", "pl1_maisie", O(13, 47)]
 ].forEach(([id, sc, spot, extra, alert]) => AFT(1, id, sc, spot, extra, alert));
 // Pause 2
-[["inya", "pl2_inya", O(25, 49)], ["rana", "pl2_rana", D1(2, 14)], ["nathan", "pl2_nathan", O(21, 49), null, NX("nathan")], ["pippa", "pl2_pippa", O(29, 49), null, ENC("pl_enc_pippa")],
- ["baylee", "pl2_baylee", O(18, 46), null, NX("baylee")], ["eloise", "pl2_eloise", O(20, 46)], ["eberhart", "pl2_eberhart", D1(8, 18)], ["freddie", "pl2_freddie", O(10, 50), null, ENC("pl_enc_freddie")],
+[["inya", "pl2_inya", O(10, 46)], ["rana", "pl2_rana", D1(2, 14)], ["nathan", "pl2_nathan", O(21, 49), null, NX("nathan")], ["pippa", "pl2_pippa", O(29, 49), null, ENC("pl_enc_pippa")],
+ ["baylee", "pl2_baylee", O(18, 46), null, NX("baylee")], ["eloise", "pl2_eloise", O(20, 46)], ["eberhart", "pl2_eberhart", D1(8, 18)], ["freddie", "pl2_freddie", O(60, 36), null, ENC("pl_enc_freddie")],
  ["branden", "pl2_branden", O(23, 48)], ["jessica", "pl2_jessica", O(26, 46), (s) => KEY("jessica", 2, "branden-jessica")(s) || X2(s) === "jessica"],
- ["fiona", "pl2_fiona", O(32, 46), (s) => KEY("fiona", 2, "branden-fiona")(s) || X2(s) === "fiona"], ["dmitri", "pl2_dmitri", O(27, 51), null, NX("dmitri")], ["tomi", "pl2_tomi", O(13, 49)],
- ["sunny", "pl2_sunny", O(33, 49)], ["leona", "pl2_leona", O(24, 51), null, NX("leona")], ["junho", "pla2_junho-rafa", D2(10, 18)], ["rafa", "pla2_junho-rafa", D2(8, 18)],
+ ["fiona", "pl2_fiona", O(32, 46), (s) => KEY("fiona", 2, "branden-fiona")(s) || X2(s) === "fiona"], ["dmitri", "pl2_dmitri", O(26, 44), null, NX("dmitri")], ["tomi", "pl2_tomi", O(13, 49)],
+ ["sunny", "pl2_sunny", O(28, 44)], ["leona", "pl2_leona", O(23, 44), null, NX("leona")], ["junho", "pla2_junho-rafa", D2(10, 18)], ["rafa", "pla2_junho-rafa", D2(8, 18)],
  ["georgie", "pl2_georgie", D1(30, 16)], ["gideon", "pl2_gideon", O(11, 48)], ["mikoto", "pla2_mikoto-marit", D2(28, 18)], ["marit", "pla2_mikoto-marit", D2(26, 18)],
  ["magnus", "pl2_magnus", D1(22, 18)], ["ashton", "pl2_ashton", O(20, 44)], ["cas", "pla2_cas-victoria", D2(22, 18)], ["victoria", "pla2_cas-victoria", D2(24, 18)],
  ["livvie", "pl2_livvie", D2(30, 15)], ["hedda", "pl2_hedda", O(9, 49), null, NX("hedda")], ["sammy", "pl2_sammy", O(13, 47), null, NX("sammy")],
- ["maisie", "pl2_maisie", O(19, 46), null, NX("maisie")], ["trixie", "pl2_trixie", O(30, 50), null, NX("trixie")],
- ["freya", "pl2_freya", O(16, 50), (s) => X2(s) === "freya"], ["tobias", "pl2_tobias", O(31, 47), (s) => X2(s) === "tobias"],
+ ["maisie", "pl2_maisie", O(18, 48), null, NX("maisie")], ["trixie", "pl2_trixie", O(30, 50), null, NX("trixie")],
+ ["freya", "pl2_freya", O(16, 50), (s) => X2(s) === "freya"], ["tobias", "pl2_tobias", O(28, 47), (s) => X2(s) === "tobias"],
  ["noor", "pl2_noor", D2(4, 18), (s) => X2(s) === "noor"], ["anni", "pl2_anni", D1(30, 15), (s) => X2(s) === "anni"]
 ].forEach(([id, sc, spot, extra, alert]) => AFT(2, id, sc, spot, extra, alert));
 // Pause 3 (die Gegner der dritten Runde stehen gleich nach Rowans Spiel draußen)
@@ -2176,8 +2335,10 @@ const ANYP = (s) => s.day === 1 && /^p[123]$/.test(PL_PH(s)), PD = (s) => s.day 
 put("pl", "zeynep", "pl_zeynep", D2(21, 4), (s) => ANYP(s) || (PD(s) && s.minutes < 1065));
 put("pl", "hana", "pl_hana", D1(17, 10), ANYP);
 put("pl3", "hana", "pl_hana", D2(5, 5), (s) => PD(s) && s.minutes < 1050);
-put("pl1", "rox", "pl1_rox", O(19, 48), PP(1));
+put("pl1", "rox", "pl1_rox", O(12, 46), PP(1));
 put("pl2", "rox", "pl2_rox", D1(2, 15), PP(2));
 put("pd", "georgie", "pl3_georgie", O(18, 46), PD); put("pd", "branden", "pl3_branden", O(23, 48), PD);
 put("pd", "ashton", "pl3_ashton", O(20, 44), PD); put("pd", "jessica", "pl3_jessica", O(26, 46), PD);
 STORY.plPeople = PEOPLE;
+// Tische je Runde für Prüfungen und andere Dateien: STORY.plSeats(s, r) → { "a-b": [Dome, x, y] }
+STORY.plSeats = SEATS;

@@ -490,6 +490,11 @@ scene("quad_address", {
       say: "vicar",
       text: "\"For today, you will be assigned a dormitory. The lists will be read in rank order. Do not take your assignment as a verdict. It is merely an arrangement. Verdicts, on this island, are earned at the table.\""
     },
+    {
+      say: "vicar",
+      text: "\"The first of those verdicts is this afternoon. At half past one, all thirty-eight of you will sit down in the Trial Domes for your placements: three games each, against each other. Your place on the ladder starts there. Be on time.\""
+    },
+    { think: "Half past one. Three games. Today." },
     { say: "vicar", text: "\"Miss Sterling.\"" },
     { show: "octavia" },
     {

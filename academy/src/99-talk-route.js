@@ -1,5 +1,8 @@
 <script>/* 99-talk-route.js */
 // Setzt die Gesprächsstufen um (siehe 06-talk.js): Plätze aus STORY.talkAt, Szenenwahl nach Stufe, alte Inselplätze nach den Placements weg.
+// ACHTUNG für Schreibende: Die Hüllen bieten chat_<id> und deck_<id>/shop_<id> auch AN LAND an (Tag 1 nach den Placements, deck_* an jedem Tag).
+// Diese Hubs stammen von der Fähre: jede Zeile über Motor, Reling, Mitreisende oder die erste Begegnung an Bord braucht ABOARD(s)/FMET(id)
+// (lokale Helfer in 31–37/33a), sonst eine Inselfassung.
 (function () {
   const W = STORY.world, L = W.locations, SC = STORY.scenes, EP = STORY.epochs, epoch = STORY.epoch;
   const AMBIENT = /^(isle_|amb_|row_b|chat_row|bungalow_)/;            // Orts-/Inselszenen, die eine Stufen-Szene ersetzen darf
@@ -20,15 +23,30 @@
     if (!sc) return sc;
     if (wrapped[sc] !== undefined) return wrapped[sc] || sc;
     const chat = SC['chat_' + id] ? 'chat_' + id : null, deck = SC['shop_' + id] ? 'shop_' + id : (SC['deck_' + id] ? 'deck_' + id : null);
-    if (!chat && !deck) { wrapped[sc] = null; return sc; }
+    // Geschenke (48-finds.js): „Give something.“, solange Rowan ein Trinket hat und der Figur heute noch nichts geschenkt hat
+    const give = STORY.finds && STORY.finds.giveScene ? STORY.finds.giveScene(id) : null;
+    // Herausfordern und Karten schenken (49-card-gifts.js): „Challenge … to a duel.“ ab den Placements, „Give … a card.“ ab Tag 1 abends
+    const CG = STORY.cardGift || {}, DT = STORY.duelTalk || {};
+    const duel = DT.duelScene ? DT.duelScene(id) : null, cgift = CG.giveScene ? CG.giveScene(id) : null;
+    if (!chat && !deck && !give && !duel && !cgift) { wrapped[sc] = null; return sc; }
     const chatOpen = (s) => !!chat && s.day === 1 && !s.flags['chat_' + id + '_done'];   // die Fragerunden handeln von Fähre und Ankunft: nur an Tag 1
     const deckOpen = (s) => !!deck && !s.flags['deck_known_' + id] && !s.flags['shop_' + id + '_done'];
+    const giveOpen = (s) => !!give && STORY.finds.canGive(s, id);
+    const duelOpen = (s) => !!duel && DT.canDuel(s, id);
+    const cgiftOpen = (s) => !!cgift && CG.canGive(s, id);
+    // Kleine Geschenke (49c-small-gifts.js): nach der Stufen-Szene schenkt die Figur Rowan gelegentlich etwas (Münzen, Common-Karte, Trinket, Pack)
+    const SG = STORY.smallGift || {}, sgift = SG.scene ? SG.scene(id) : null;
     const name = 'talkw_' + sc.slice(5);
     defineScene(name, { steps: [
+      ...(sgift ? [{ run: (s) => SG.mark(s, id) }] : []),
       { scene: sc },
-      { when: (s) => !!s.flags['met_' + id] && (chatOpen(s) || deckOpen(s)), choice: [
+      ...(sgift ? [{ when: (s) => SG.due(s, id), scene: sgift }] : []),
+      { when: (s) => !!s.flags['met_' + id] && (chatOpen(s) || deckOpen(s) || giveOpen(s) || duelOpen(s) || cgiftOpen(s)), choice: [
         { text: "\"Can I ask you something?\"", when: chatOpen, steps: [{ say: 'rowan', text: "\"Can I ask you something?\"" }, { scene: chat }] },
         { text: "\"Talk me through your deck, if you've got a minute.\"", when: deckOpen, steps: [{ say: 'rowan', text: "\"Talk me through your deck, if you've got a minute.\"" }, { scene: deck }] },
+        { text: "Challenge [[" + id + "|them]] to a duel.", hint: "Duel", when: duelOpen, steps: [{ scene: duel }] },
+        { text: "Give [[" + id + "|them]] a card.", hint: "Card", when: cgiftOpen, steps: [{ scene: cgift }] },
+        { text: "Give something.", when: giveOpen, steps: [{ scene: give }] },
         { text: "\"See you around.\"", steps: [{ say: 'rowan', text: "\"See you around.\"" }] }
       ] }
     ] });

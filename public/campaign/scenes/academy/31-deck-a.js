@@ -4,6 +4,11 @@
 // io.popup({ type: 'aff' | 'met' | 'deck', … }) ist optional (ohne es entfallen nur die Einblendungen).
 // Der Runner muss Texte als Funktion erlauben (text: (s) => …, ausgewertet mit dem Spielstand) und beim card-Schritt die Seltenheit (rarity) beachten; s.deck = Rowans aktuelles Deck, s.owned = Sammlung je Seltenheit.
 const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION } = helpers;
+// ORT DES GESPRÄCHS: chat_*/deck_* laufen auf der Fähre und an Tag 1 auch auf der Insel (isle_*, Hülle talkw_* aus 99-talk-route.js,
+//   bungalow_*). Fährtexte (Motor, Deck, Reling, Mitreisende) nur mit ABOARD; Rückgriffe auf die erste Begegnung an Bord nur mit FMET(id).
+const ABOARD = (s) => ["ferry_deck", "ferry_lounge", "ferry_stern", "ferry_bridge"].indexOf(s.location) >= 0;
+const ASHORE = (s) => !ABOARD(s);
+const FMET = (id) => (s) => ABOARD(s) || !!(s.scenesDone && s.scenesDone["ferry_" + id]);   // auf der Fähre kennengelernt
 scene("ferry_nathan", {
   steps: [
     { when: (s)=>!s.flags["ship_knows_wildcard"]&&!s.flags["nathan_inked"]&&!s.flags["nathan_list_beat"], jump: "list" },
@@ -730,7 +735,7 @@ scene("post_baylee", {
       { text: "\"Thanks, Baylee. I'll let this one out.\"", steps: [
         { say: "rowan", text: "\"Thanks, Baylee. I'll let this one out.\"" },
         { say: "baylee", text: "\"Good.\" A slow nod, as if a gate had been shut properly." },
-        { card: "Gigantisaur Chimera", rarity: "uncommon", flag: "baylee_gave_chimera" }
+        { card: "Gigantisaur Chimera", rarity: "common", from: "baylee", flag: "baylee_gave_chimera" }
       ] },
       { text: "\"Keep it. It's the best animal you've got.\"", steps: [
         { say: "rowan", text: "\"Keep it. It's the best animal you've got.\"" },
@@ -932,7 +937,8 @@ scene("chat_ed", {
         { say: "ed", text: "\"Mom says I'm half rope. She's right, I was walking on a fence before I was walking on the ground.\"" },
         { say: "rowan", text: "\"And the other half?\"" },
         { say: "ed", text: "\"Hat!\"" },
-        { text: "He looks down the deck, at the benches and the rail and thirty-odd strangers in stiff new jackets, and for once he is not looking for something to climb." },
+        { when: ABOARD, text: "He looks down the deck, at the benches and the rail and thirty-odd strangers in stiff new jackets, and for once he is not looking for something to climb." },
+        { when: ASHORE, text: "He looks round at the paths and the roofs and the strangers in stiff new jackets going by in twos and threes, and for once he is not looking for something to climb." },
         { say: "ed", text: "\"It's quiet up there, though. Real quiet. You can go a week and the only new thing is the sky. I've never seen this many people my own age in one place. I keep counting them.\"" },
         { say: "ed", text: "\"I want to know every one of them. Is that weird?\"" },
         LEARN("ed_x_wants_to_know_everyone"),
@@ -943,8 +949,10 @@ scene("chat_ed", {
         NOTE("ed", "Grew up on the Lazy V Ranch, where the only new thing in a week is the sky. His horse is called Pickles. Wants to know everyone on the ship."),
         { time: 3 }
       ] },
-      { text: "\"You were the first one on this deck to spot the crater. Is that where you're headed first?\"", when: (s)=>!s.flags["chat_ed_2"], steps: [
-        { say: "rowan", text: "\"You were the first one on this deck to spot the crater. Is that where you're headed first?\"" },
+      { text: "Ask whether the crater is where he's headed first.", when: (s)=>!s.flags["chat_ed_2"], steps: [
+        { when: ABOARD, say: "rowan", text: "\"You were the first one on this deck to spot the crater. Is that where you're headed first?\"" },
+        { when: (s)=>ASHORE(s) && FMET("ed")(s), say: "rowan", text: "\"You were the first one on the ferry to spot the crater. Is that where you're headed first?\"" },
+        { when: (s)=>!FMET("ed")(s), say: "rowan", text: "\"That volcano's got a crater in the top, Ed. Is that where you're headed first?\"" },
         { say: "ed", text: "\"The crater! Then the ruins field! Then the north shore. A guy in the lounge told me there's a sign up there that says DO NOT, in capitals, and then the paint's worn off. Do not WHAT? Somebody's got to go and find out what.\"" },
         LEARN("ed_x_forbidden_map", "ed_x_crater_plan"),
         { choice: [
@@ -968,7 +976,8 @@ scene("chat_ed", {
             AFF("ed", 1, "Called it terrible, kindly")
           ] }
         ] },
-        { say: "ed", text: "\"There's a guy right up in the point of the bow with a rope on his belt. Real rope, not ship rope. I asked him if it was for climbing, and he looked at the island for about a minute and went 'Mm.' I think that was a yes.\"" },
+        { when: ABOARD, say: "ed", text: "\"There's a guy right up in the point of the bow with a rope on his belt. Real rope, not ship rope. I asked him if it was for climbing, and he looked at the island for about a minute and went 'Mm.' I think that was a yes.\"" },
+        { when: ASHORE, say: "ed", text: "\"There was a guy right up in the point of the bow, coming over, with a rope on his belt. Real rope, not ship rope. I asked him if it was for climbing, and he looked at the island for about a minute and went 'Mm.' I think that was a yes.\"" },
         LEARN("viktor_x_rope_on_belt"),
         TELL("ed", "viktor_x_rope_on_belt"),
         { when: (s)=>!s.flags["ed_map_offered"], say: "ed", text: "\"I've got a map in my bag with all the forbidden places on it, and I'm taking names for the crater. So far it's me. You in?\"" },
@@ -992,8 +1001,9 @@ scene("chat_ed", {
             { say: "ed", text: "\"I know! You're a good guy! You can *look* at it, though.\"" },
             { text: "He tilts the brim a quarter-inch towards you, with the air of a man unveiling a statue." }
           ] },
-          { text: "\"And if the wind takes it, out here?\"", steps: [
-            { say: "rowan", text: "\"And if the wind takes it, out here?\"" },
+          { text: "Ask what happens if the wind takes it.", steps: [
+            { when: ABOARD, say: "rowan", text: "\"And if the wind takes it, out here?\"" },
+            { when: ASHORE, say: "rowan", text: "\"And if the wind takes it, up on a cliff somewhere?\"" },
             { say: "ed", text: "\"Then I go after it.\"" },
             { say: "rowan", text: "\"Into the sea.\"" },
             { say: "ed", text: "\"Into wherever.\"" },
@@ -1040,9 +1050,14 @@ scene("chat_ed", {
       { text: "Steer the talk to cards.", when: (s)=>!s.flags["deck_known_ed"], steps: [
         { scene: "deck_ed" }
       ] },
-      { text: "\"I should go and look at the rest of the ship. See you, Ed.\"", steps: [
+      { text: "\"I should go and look at the rest of the ship. See you, Ed.\"", when: ABOARD, steps: [
         { say: "rowan", text: "\"I should go and look at the rest of the ship. See you, Ed.\"" },
         { say: "ed", text: "\"See you on the sand! Bring rope!\"" },
+        { end: true }
+      ] },
+      { text: "\"I should go and look around some more. See you, Ed.\"", when: ASHORE, steps: [
+        { say: "rowan", text: "\"I should go and look around some more. See you, Ed.\"" },
+        { say: "ed", text: "\"See you around! Bring rope!\"" },
         { end: true }
       ] }
     ] },
@@ -1054,8 +1069,8 @@ scene("deck_ed", {
   steps: [
     { when: (s)=>!!s.flags["deck_known_ed"], end: true },
     { choice: [
-      { text: "\"Cowboy hat, ranch, boots over the rail. Horses, I'd say. Warhorse, Sun Sword, everything piled on one hero?\"", hint: "From his look", steps: [
-        { say: "rowan", text: "\"Cowboy hat, ranch, boots over the rail. Horses, I'd say. Warhorse, Sun Sword, everything piled on one hero?\"" },
+      { text: "\"Cowboy hat, boots, never both feet on the ground. Horses, I'd say. Warhorse, Sun Sword, everything piled on one hero?\"", hint: "From his look", steps: [
+        { say: "rowan", text: "\"Cowboy hat, boots, never both feet on the ground. Horses, I'd say. Warhorse, Sun Sword, everything piled on one hero?\"" },
         { say: "ed", text: "\"Ha! Nope! Horses are lovely, I'd never say a word against a horse, but no.\"" },
         { say: "ed", text: "\"**MONKEES!** Two e's! Monkee Rodeo! The hat's for the *Rodeo!* Not the horse!\"" },
         { say: "rowan", text: "\"…Monkees. Right. That's — that's a better one than mine.\"" },
@@ -1072,7 +1087,8 @@ scene("deck_ed", {
         { end: true }
       ] }
     ] },
-    { text: "Rowan has stopped listening to the joke. His eyes are on the sea and his voice drops to a rapid undertone." },
+    { when: ABOARD, text: "Rowan has stopped listening to the joke. His eyes are on the sea and his voice drops to a rapid undertone." },
+    { when: ASHORE, text: "Rowan has stopped listening to the joke. His eyes are on nothing in particular and his voice drops to a rapid undertone." },
     { say: "rowan", text: "\"…Gold in, Monkee out. Cheeky hits, Nimble free, Resilient free. Non-Fungible pays when it comes and when it goes. Wealth. Treasure Chest. Golden Bananas.\"" },
     { say: "rowan", text: "\"Real money goes onto Logan as Invest Counters, rolls over, deletes a hero at end of turn. Smug Coin. Bamboo Shield.\" He frowns. \"Logan's the smallest hero on the table. Freeze him and the bank stops. Right.\"" },
     { say: "ed", text: "\"Did he just say freeze my banker?\" He waves a hand in front of your face, with interest. \"Rowan? Can people DO that? He's not blinking.\"" },
@@ -1114,7 +1130,7 @@ scene("post_ed", {
       { text: "\"Thanks, Ed. I'll keep it somewhere safer than a hat.\"", steps: [
         { say: "rowan", text: "\"Thanks, Ed. I'll keep it somewhere safer than a hat.\"" },
         { say: "ed", text: "\"There's nowhere safer than a hat!\" He jams it back on his head, slightly crooked, to prove it." },
-        { card: "Smug Coin", rarity: "rare", flag: "ed_gave_smug_coin" }
+        { card: "Smug Coin", rarity: "common", from: "ed", flag: "ed_gave_smug_coin" }
       ] },
       { text: "\"Keep it in the hat. I think you're going to need it more than I am.\"", steps: [
         { say: "rowan", text: "\"Keep it in the hat. I think you're going to need it more than I am.\"" },
@@ -1132,8 +1148,8 @@ scene("deck_georgie", {
   steps: [
     { when: (s)=>!!s.flags["deck_known_georgie"], end: true },
     { choice: [
-      { text: "\"That dragon on your bag. Is the deck dragons?\"", hint: "Ember is a clue", when: (s)=>!!s.flags["georgie_ember"], steps: [
-        { say: "rowan", text: "\"That dragon on your bag. Is the deck dragons?\"" },
+      { text: "\"That dragon of yours. Is the deck dragons?\"", hint: "Ember is a clue", when: (s)=>!!s.flags["georgie_ember"], steps: [
+        { say: "rowan", text: "\"That dragon of yours. Is the deck dragons?\"" },
         { say: "georgie", text: "\"…Yes.\"" },
         { text: "Barely a whisper. Then, quicker, as if she must say it before she loses the nerve:" },
         { say: "georgie", text: "\"Hatchery. Dragons, and eggs. The eggs come first.\"" },
@@ -1191,22 +1207,22 @@ scene("post_georgie", {
     { say: "rowan", text: "\"Why wouldn't I be?\"" },
     { say: "georgie", text: "\"I don't know. I've not lost very often. I didn't know what happens next.\" A breath. \"This is all right.\"" },
     LEARN("georgie_fear"),
-    // Geschenk nach Rowans Sieg: ihr Lieblings-Ei, prismatisch (die seltene Ausnahme).
+    // Geschenk nach Rowans Sieg: ihr Lieblings-Ei, eine abgegriffene Common-Kopie (Geschenke an Rowan sind immer Common, 05-helpers.js).
     { text: "She sets the dragon down beside her, opens her deck box and goes through it with the speed of somebody who knows where every card lives." },
-    { text: "She stops at an egg, holds it a moment, and then holds it out. It is not printed like your cards: when it tilts, the whole face of it runs through every color there is." },
+    { text: "She stops at an egg, holds it a moment, and then holds it out. It is an ordinary printing, soft at the corners, the sleeve gone cloudy from being taken out and looked at." },
     { say: "georgie", text: "\"Shimmering Dragonegg. You can have it. If you want.\" Very quickly: \"It's my favorite one, so it's a proper present, not a spare. Eggs are for when you don't know what happens next.\"" },
     LEARN("georgie_x_gave_egg"),
     { choice: [
-      { text: "\"Georgie, that's a prismatic. You can't just give that away.\"", steps: [
-        { say: "rowan", text: "\"Georgie, that's a prismatic. You can't just give that away.\"" },
+      { text: "\"Georgie, that's your favorite. You can't just give that away.\"", steps: [
+        { say: "rowan", text: "\"Georgie, that's your favorite. You can't just give that away.\"" },
         { say: "georgie", text: "\"I can. It's mine.\" Quiet, and surprisingly firm. \"I've never given anybody a card before. I wanted to know what it's like.\"" },
         LEARN("georgie_x_never_gave_card"),
-        { card: "Shimmering Dragonegg", rarity: "prismatic", flag: "georgie_gave_egg" }
+        { card: "Shimmering Dragonegg", rarity: "common", from: "georgie", flag: "georgie_gave_egg" }
       ] },
       { text: "\"Thank you. I'll look after it.\"", steps: [
         { say: "rowan", text: "\"Thank you. I'll look after it.\"" },
         { say: "georgie", text: "\"You don't have to look after it. That's the good thing about eggs.\" The tiny smile again. \"You just keep it until you find out.\"" },
-        { card: "Shimmering Dragonegg", rarity: "prismatic", flag: "georgie_gave_egg" }
+        { card: "Shimmering Dragonegg", rarity: "common", from: "georgie", flag: "georgie_gave_egg" }
       ] }
     ] },
     { jump: "after" },
@@ -1370,7 +1386,8 @@ scene("ferry_viktor", {
 scene("chat_viktor", {
   steps: [
     { label: "top" },
-    { when: (s)=>!!s.flags["chat_viktor_1"]&&!!s.flags["chat_viktor_2"]&&!!s.flags["chat_viktor_3"]&&(!!s.flags["chat_viktor_4"]||!s.flags["met_ed"]), flag: "chat_viktor_done", say: "viktor", text: "\"That's more than I usually say before land.\" He lifts the compass again, and that is that.", end: true },
+    { when: (s)=>ABOARD(s)&&!!s.flags["chat_viktor_1"]&&!!s.flags["chat_viktor_2"]&&!!s.flags["chat_viktor_3"]&&(!!s.flags["chat_viktor_4"]||!s.flags["met_ed"]), flag: "chat_viktor_done", say: "viktor", text: "\"That's more than I usually say before land.\" He lifts the compass again, and that is that.", end: true },
+    { when: (s)=>ASHORE(s)&&!!s.flags["chat_viktor_1"]&&!!s.flags["chat_viktor_2"]&&!!s.flags["chat_viktor_3"]&&(!!s.flags["chat_viktor_4"]||!s.flags["met_ed"]), flag: "chat_viktor_done", say: "viktor", text: "\"That's more than I usually say in a week.\" He lifts the compass again, and that is that.", end: true },
     { choice: [
       { text: "\"The rope, the compass, the boots. You didn't learn any of that at a card table.\"", when: (s)=>!s.flags["chat_viktor_1"], steps: [
         { say: "rowan", text: "\"The rope, the compass, the boots. You didn't learn any of that at a card table.\"" },
@@ -1432,9 +1449,11 @@ scene("chat_viktor", {
         { say: "viktor", text: "\"The quay, last night. Heron, I think. It was lying by a bollard and everyone was stepping over it.\"" },
         { say: "viktor", text: "\"It seemed a waste of a feather.\"" },
         LEARN("viktor_x_heron_feather"),
-        { when: (s)=>!!s.flags["chat_georgie_1"], say: "rowan", text: "\"You're the second person today who's told me that. There's a girl on a coil of rope back there with a dark-purple one. Same reason.\"" },
+        { when: (s)=>!!s.flags["chat_georgie_1"]&&ABOARD(s), say: "rowan", text: "\"You're the second person today who's told me that. There's a girl on a coil of rope back there with a dark-purple one. Same reason.\"" },
+        { when: (s)=>!!s.flags["chat_georgie_1"]&&ASHORE(s), say: "rowan", text: "\"You're the second person today who's told me that. Georgie wears a dark-purple one in her hair. Same reason.\"" },
         { when: (s)=>!!s.flags["chat_georgie_1"], ...TELL("viktor", "georgie_x_feather_story") },
-        { when: (s)=>!!s.flags["chat_georgie_1"], say: "viktor", text: "\"Then she has good eyes.\" He glances down the deck, once, to see for himself. \"Most people only pick up what they came for.\"" },
+        { when: (s)=>!!s.flags["chat_georgie_1"]&&ABOARD(s), say: "viktor", text: "\"Then she has good eyes.\" He glances down the deck, once, to see for himself. \"Most people only pick up what they came for.\"" },
+        { when: (s)=>!!s.flags["chat_georgie_1"]&&ASHORE(s), say: "viktor", text: "\"Then she has good eyes.\" He turns the feather a quarter-turn in the band. \"Most people only pick up what they came for.\"" },
         { when: (s)=>!!s.flags["chat_georgie_1"], ...FEEL("viktor", "georgie", 1, "Heard she picked up a feather everyone else had passed by") },
         { when: (s)=>!s.flags["chat_georgie_1"], say: "rowan", text: "\"So you pick things up.\"" },
         { when: (s)=>!s.flags["chat_georgie_1"], say: "viktor", text: "\"Things that are where they shouldn't be. It's usually worth asking how they got there.\"" },
@@ -1449,7 +1468,8 @@ scene("chat_viktor", {
       { text: "\"Bungalow five. You're sharing with Ed, then. The hat, the rail, no fear at all.\"", when: (s)=>!!s.flags["met_ed"]&&!s.flags["chat_viktor_4"], steps: [
         { say: "rowan", text: "\"Bungalow five. You're sharing with Ed, then. The hat, the rail, no fear at all.\"" },
         { say: "viktor", text: "\"I know.\"" },
-        { text: "A long pause, with the engine in it." },
+        { when: ABOARD, text: "A long pause, with the engine in it." },
+        { when: ASHORE, text: "A long pause, with the wind in it." },
         { say: "viktor", text: "\"He asked me the name of every knot on this belt. Then he tied two of them. Badly. But from memory, after seeing them once.\"" },
         LEARN("ed_like_4"),
         { say: "viktor", text: "\"He'll follow me. That kind does.\"" },
@@ -1459,7 +1479,7 @@ scene("chat_viktor", {
             { say: "rowan", text: "\"Is that a problem?\"" },
             { say: "viktor", text: "\"It's a second water bottle.\"" }
           ] },
-          { text: "\"He wants to walk down into the crater. He told me before he'd told me his name.\"", steps: [
+          { text: "\"He wants to walk down into the crater. He told me before he'd told me his name.\"", when: FMET("ed"), steps: [
             { say: "rowan", text: "\"He wants to walk down into the crater. He told me before he'd told me his name.\"" },
             TELL("viktor", "ed_x_crater_plan"),
             { say: "viktor", text: "\"Then somebody should go first and see whether it holds.\"" },
@@ -1483,7 +1503,8 @@ scene("chat_viktor", {
       ] },
       { text: "\"I'll let you get back to your bearings.\"", steps: [
         { say: "rowan", text: "\"I'll let you get back to your bearings.\"" },
-        { say: "viktor", text: "\"Mind the wet patch. The bow takes one in ten.\"" },
+        { when: ABOARD, say: "viktor", text: "\"Mind the wet patch. The bow takes one in ten.\"" },
+        { when: ASHORE, say: "viktor", text: "\"Mind where you put your feet.\"" },
         { end: true }
       ] }
     ] },
@@ -1603,7 +1624,7 @@ scene("isle_viktor", {
         LEARN("viktor_x_bunk_by_door"),
         AFF("viktor", 1, "Asked a plain question")
       ] },
-      { text: "\"Mama Odalys says nobody eats alone. Supper's at six.\"", steps: [
+      { text: "\"Mama Odalys says nobody eats alone. Supper's at six.\"", when: (s)=>KNOWS(s, "odalys_x_house_rules"), steps: [
         { say: "rowan", text: "\"Mama Odalys says nobody eats alone. Supper's at six.\"" },
         { say: "viktor", text: "\"I heard. She said it to me in particular. Twice.\"" },
         { text: "He looks at the mountain, and then at the angle of the sun, like a man doing a sum he already knows the answer to." },
@@ -1668,7 +1689,7 @@ scene("isle_georgie", {
     MET("georgie", "Georgie Santa"),
     { say: "georgie", text: "\"They gave me a suite in the tower. It has five doors. One of them is a cupboard, but I counted it.\"" },
     LEARN("georgie_x_dorm", "georgie_x_tower_suite"),
-    { say: "georgie", text: "\"They call the Tower two at a time, whenever a table comes free. Nobody knows who's next.\" Her fingers are white on the box. \"I don't mind the duel. I mind the walking in.\"" },
+    { say: "georgie", text: "\"They call all of us at half past one. Every hall at once, at twenty tables.\" Her fingers are white on the box. \"I don't mind the duel. I mind the walking in.\"" },
     LEARN("georgie_x_minds_walking_in"),
     { choice: [
       { text: "\"I've done mine. The walking in is the worst of it. After that it's only cards.\"", when: (s)=>!!s.flags["placement_done"], steps: [
@@ -1726,7 +1747,7 @@ scene("isle_georgie", {
         AFF("georgie", 1, "Thought she might run")
       ] }
     ] },
-    { text: "A door opens in the second dome, and a voice calls a name. It is not hers. She breathes out." },
+    { text: "A door opens in the second dome. Two upper-years come out, arguing about a ruling, and nobody calls a name. She breathes out." },
     { say: "georgie", text: "\"Not yet.\"" },
     NOTE("georgie", "Before a duel she minds the walking in, not the game."),
     { flag: "isle_georgie_done" },

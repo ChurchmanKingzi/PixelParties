@@ -68,6 +68,7 @@
     [/^i_notice|^noticeboard/, 'Club posters, lost cards, trade offers in six kinds of handwriting.'],
     [/^i_map/, 'A map of Caldera Key. A red pin marks the Academy.'],
     [/^i_starchart/, 'A star chart. Someone has drawn card symbols between the constellations.'],
+    [/^i_pairscreen/, 'A screen on the back wall. Rows of small square letters crawl slowly up it, too blurred to read from here: names, by the look of it, two to a line.'],
     [/^i_scoreboard/, 'The duel board. Three Heroes a side, every one of them standing, waiting.'],
     [/^i_vending/, 'It sells soda and, for reasons nobody questions, boosters.'],
     [/^i_cab_/, 'An old arcade cabinet. The high-score table is all the same three initials.'],
@@ -378,6 +379,7 @@
     const EDGE = 7;
     function leave(dir) {
       const to = A.exits[dir]; if (!to || pending) return false;
+      if (opt.canEnter && !opt.canEnter(to, A.id)) return false;               // auch Kartenränder können gesperrt sein (Tagesabschnitte)
       const B = area(to), W = B.w * T, H = B.h * T;
       const spot = { N: [P.x, H - EDGE - 2], S: [P.x, EDGE + 6], W: [W - EDGE - 2, P.y], E: [EDGE + 2, P.y] }[dir];
       if (hitIn(B, spot[0], spot[1])) return false;
@@ -520,6 +522,7 @@
       // Anklickbare Stellen: ein kleines Pixel-Karo darüber, das im Sekundentakt hart blinkt (kein weiches Pulsieren)
       if (!noFigs && Math.floor(time / 500) % 2 === 0) for (const sp of spots) {
         if (sp.map !== A.id) continue;
+        if (sp.hidden && Math.hypot(sp.x - P.x, sp.y - P.y) > 40) continue;           // versteckte Fundstücke blinken erst aus der Nähe (2–3 Kacheln)
         const cx = Math.round(sp.x - cam.x), cy = Math.round(sp.y - 20 - cam.y);
         g.fillStyle = '#141020'; g.fillRect(cx - 1, cy - 3, 3, 7); g.fillRect(cx - 3, cy - 1, 7, 3); g.fillRect(cx - 2, cy - 2, 5, 5);
         g.fillStyle = '#fad070'; g.fillRect(cx, cy - 2, 1, 5); g.fillRect(cx - 2, cy, 5, 1); g.fillRect(cx - 1, cy - 1, 3, 3);

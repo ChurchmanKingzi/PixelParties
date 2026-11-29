@@ -82,8 +82,11 @@ const STORY = helpers.story, DATA = helpers.data;
 //     Stimmung, Affinität (s.vars["aff_<id>"]), Flags und Lage. Die Figur bietet etwas an, verlangt einen Einsatz, oder Rowan
 //     schlägt etwas vor, und sie nimmt an, lehnt ab oder macht ein Gegenangebot. Formen: Smug Coins (beidseitig oder einseitig),
 //     eine seltenere Kopie einer Karte aus IHREM Deck (exakter Name aus cards.json; uncommon für Kleinigkeiten, prismatic nur
-//     gegen Gleichwertiges), ein Gegenstand, ein Booster Pack, ein Gefallen oder eine Information (Flag + Notiz). Viele spielen
-//     nur um die Ehre (Noor, Sammy, Inya, Teobalt …), und das bleibt die Regel. Einsätze bleiben klein und charaktertypisch,
+//     gegen Gleichwertiges), ein Gegenstand, ein Booster Pack, ein Gefallen oder eine Information (Flag + Notiz).
+//     NEUE REGEL (Autor): „Gewertete Duelle sollten außerdem immer um einen Preis, SC, Karten, Packs... gespielt werden, damit
+//     sie sich für den Spieler auch lohnen!“ Darum gibt es zu jedem freiwilligen Duell (CHAL vor den Placements, duelw_* danach)
+//     einen TISCHPREIS (unten, Mechanik in 49-card-gifts.js), sobald keine vereinbarte Wette Rowan schon etwas Greifbares
+//     (Münzen, Karte, Gegenstand, Pack) verspricht; „nur um die Ehre“ gibt es nicht mehr. Einsätze bleiben klein und charaktertypisch,
 //     keine Glücksspiel-Exzesse: höchstens etwa zwanzig Münzen; Rowan zahlt nie, was er nicht hat (Münzen nie unter 0), und
 //     verliert eine Karte nur, wenn er diese Kopie besitzt UND es ausdrücklich so vereinbart hat. Mit Georgie und Branden
 //     (minderjährig) wird nie um Münzen oder Karten gespielt; Tomi hält Wetten, spielt aber selbst nicht. Technik: CHAL-Felder
@@ -157,6 +160,11 @@ const STORY = helpers.story, DATA = helpers.data;
 //                      Bilanz (Schweizer System über alle Wohnheime), es gibt dort keine alphabetische Reihenfolge.
 // Belohnungen: { card: "Kartenname", rarity: "rare" } (eine Kopie in dieser Seltenheit, Standard common),
 //              { item: "Booster Pack" } (im Cards-Fenster zu öffnen), { coins: 10 } (Smug Coins).
+//              Kommt die Karte von einer Figur (Geschenk, Preis, Wette), gehört from: "<id>" dazu: der Schritt merkt sich die Kopie in
+//              s.cardFrom[id] = ["Karte|seltenheit", …], und Rowan kann genau diese Karte in dieser Seltenheit der Figur nicht
+//              zurückschenken (49-card-gifts.js). GESCHENKE von Figuren an Rowan sind immer Common (Wunsch des Autors: „so kann man
+//              diese Geschenke nicht einfach zurückgeben, um Affection zu bekommen“); Rowan selbst verschenkt nur ab Uncommon.
+//              Preise aus Duellen und Wetten (Placements, WAGER, Tischpreis) dürfen seltener sein.
 helpers.AFF = (id, n, why) => ({ add: { ['aff_' + id]: n }, run: (s, io) => { if (io && io.popup) io.popup({ type: 'aff', id, n, why }); }, _h: ['aff', id, n, why] });
 helpers.MET = (id, full) => ({ run: (s, io) => { s.names = s.names || {}; if (full && !s.names[id]) s.names[id] = full; if (io && io.popup && !s.flags['met_' + id]) io.popup({ type: 'met', id, name: full }); s.flags['met_' + id] = true; }, _h: ['met', id, full] });
 helpers.DECK = (id) => ({ run: (s, io) => { if (io && io.popup && !s.flags['deck_known_' + id]) io.popup({ type: 'deck', id }); s.flags['deck_known_' + id] = true; s.know = s.know || { r: {}, n: {} }; s.know.r = s.know.r || {}; if (s.know.r[id + '_deck'] == null) s.know.r[id + '_deck'] = s.day; }, _h: ['deck', id] });
@@ -179,6 +187,9 @@ helpers.REL = (a, b) => ({ flag: 'rel_' + a + '_' + b, _h: ['rel', a, b] });
 //      Verhalten zwischen Figuren: OPINION(s, 'rana', 'nathan') < 0 → sie meidet ihn.
 //   3. Jede Enthüllung direkt nach der Zeile markieren (gleiches when): LEARN / TELL / WITNESS; jede Kränkung, Hilfe, Bloßstellung zwischen Figuren,
 //      die der Betroffene mitbekommt: FEEL. Nicht wiederholen, was die Bibel-Bonds schon festlegen.
+//   GESPRÄCHE AB TAG 2 (Stufen-Szenen talk_*): vor allem situativ – Lage, dezente Tipps (nächster Termin, wo jemand ist), Smalltalk.
+//      Persönliche Inhalte dürfen weiter vorkommen; bevorzugt aus vorhandenen, noch offenen Fakten (knowledge_report.py --open --char <id>),
+//      statt ständig neue Fakten zu erfinden, die dann alle konsistent gehalten werden müssen.
 //   4. Neue Fakten in ein Fragment data/knowledge/<thema>.json (facts/sources/rel, Schema in tools/knowledge.py; Schlüssel <id>_x_<kurz>,
 //      vorher mit knowledge_report prüfen, ob es den Fakt schon gibt), dann python3 tools/knowledge.py und python3 tools/knowledge_check.py.
 // Fakten, deren Text vom Spielverlauf abhängt (People-Fenster zeigt dann diesen Text statt des Katalogtexts; null = Katalogtext)
@@ -353,7 +364,8 @@ const PL_OVER = (s, id, r) => { const e = PL_E(s, r); if (!e) return false; cons
 //        rules: [ { when, steps, duel: true | {table, win, lose, noteWin, noteLose, prize}, bet: {take, leave, yes, no, win, lose,
 //                   table, noteWin, noteLose, prize, stake, plain, plainYes}, haggle: [...], plain, plainYes,
 //                   no: true (endgültig) } ],  — Strings in steps/win/lose/again/late sind Zeilen der Figur
-//        win/lose: Reaktion auf Rowans Sieg bzw. Niederlage, affWin/affLose: [n, "why"], noteWin/noteLose, again, late }
+//        win/lose: Reaktion auf Rowans Sieg bzw. Niederlage, affWin/affLose: [n, "why"], noteWin/noteLose, again, late,
+//        stakes: Tischpreis-Einstellung (siehe TISCHPREIS unten; auch je Regel als r.stakes) }
 //
 // ── Preise und Einsätze (gilt für jedes freiwillige Spiel in der Downtime; Regel: Autorennotiz DOWNTIME-PREISE oben) ──
 // Ein Spiel KANN um etwas gehen; die meisten gehen um nichts. Drei Wege, alle in einer Regel mit duel oder bet:
@@ -383,7 +395,27 @@ const PL_OVER = (s, id, r) => { const e = PL_E(s, r); if (!e) return false; cons
 //   noteWin/noteLose einer Wette (neben prize/stake) ersetzen die Notiz des Duells; prize.note/stake.note kommen hinzu.
 // Außerhalb von CHAL (Fähre, spätere Tage): const W = WAGER(id, key, { haggle, plain, plainYes, bet, prize }) liefert
 //   { ask: [Schritte vor dem Duell], win: [für onWin], lose: [für onLose] }; die Wette wird genau einmal abgerechnet.
+//   Rückgabe zusätzlich L (Liste der möglichen Wetten, für den Tischpreis).
 // Kurzbedingungen: COINS(n), OWNS(s, card, rarity), AFFV(id, n) (Affinität s.vars["aff_<id>"] ≥ n), WAGER_OK(w).
+//   OWNS ohne Seltenheit prüft eine Uncommon-Kopie; eine Common-Kopie zählt nur, wenn "common" ausdrücklich genannt ist (etwa
+//   ein Geschenk, das Rowan noch hat, wie Georgies Ei).
+//
+// ── TISCHPREIS (jedes freiwillige Duell geht um etwas; Daten und Szenen dprize_<id> in 49-card-gifts.js) ──
+// CHAL (hier) und duelw_<id> (49-card-gifts.js) spielen vor dem Duell DP_ASK und in onWin/onLose DP_PAY. Der Tischpreis gilt,
+// wenn KEINE vereinbarte Wette Rowan Greifbares verspricht (prize mit coins/card/item/pack); eine Wette um einen Gefallen,
+// eine Unterschrift oder eine Information bekommt ihn obendrauf („On top of that …“). Vor dem Duell nennt der Erzähltext (bzw.
+// stakes.say die Figur) die Bedingungen. Preis (deterministisch aus Figur, Tag und Duell):
+//   Münzen   DP_COINS = 2,5 × Bibel cast.CAST.<id>.duel.skill, gerundet, 5 bis 25 (Skill 2 → 5, 4 → 10, 6 → 15, 8 → 20, 10 → 25)
+//   Karte    eine Uncommon-Kopie aus dem Deck der Figur (Main/Potions ohne Helden, Schlüssel- und Lieblingskarten), from: id
+//   Pack     ein Booster Pack
+//   Verteilung: 60 % Münzen, 30 % Karte, 10 % Pack.
+// Rowans Einsatz: DP_STAKE = ein Drittel des Münzpreises, aufgerundet, 2 bis 8 Smug Coins, nur wenn er sie hat; hat er sie nicht,
+//   setzt er nichts, und der Preis wird kleiner (halbe Münzen, mindestens 3; Karte nur Common; statt Pack Münzen). Kein Einsatz bei
+//   Wetten, die selbst einen Einsatz Rowans festlegen, bei Kindern (Georgie, Branden: nur Karten, nie Geld) und bei stakes.stake
+//   false. cfg.stakes (CHAL-Konfiguration, Regel r.stakes oder STORY.duelTalk.lines[id].stakes):
+//   { kind: "coins" | "card" | "pack" (fester Preis), stake: false (Rowan setzt nie etwas), say: [Zeilen der Figur davor] }.
+// Vars während des Duells: dp_mode, dp_id, dp_on, dp_top, dp_kind, dp_n, dp_card, dp_rar, dp_stake (danach gelöscht);
+//   s.vars["dpw_<id>"] zählt gewonnene Tischpreise je Figur.
 const { AFF, NOTE } = helpers;
 const CHAL_NAMES = helpers.CHAL_NAMES = { junho: "Jun-ho", odalys: "Mama Odalys" };
 const CHAL_NAME = helpers.CHAL_NAME = (id) => CHAL_NAMES[id] || (id.charAt(0).toUpperCase() + id.slice(1));
@@ -397,7 +429,7 @@ const CHAL_PORCH = helpers.CHAL_PORCH = (ids, text) => ({ text: text || "Ask the
 const CHAL_LINES = helpers.CHAL_LINES = (id, a) => (a || []).map(x => typeof x === "string" ? { say: id, text: x } : x);
 const CHAL_ME = helpers.CHAL_ME = (t) => (t && t.charAt(0) === "\"") ? [{ say: "rowan", text: t }] : [];   // gesprochene Option: Rowan wiederholt sie
 const COINS = (n) => (s) => (s.coins || 0) >= n;
-const OWNS = (s, card, rar) => { rar = rar || "uncommon"; if (rar === "common") return false; const o = (s.owned || {})[card] || {}; return (o[rar] || 0) > 0; };
+const OWNS = (s, card, rar) => { rar = rar || "uncommon"; const o = (s.owned || {})[card] || {}; return (o[rar] || 0) > 0; };
 const AFFV = (id, n) => (s) => ((s.vars && s.vars["aff_" + id]) || 0) >= n;
 const WAGER_OK = (w) => (s) => { const k = w && w.stake; if (!k) return true;
   if (k.coins && (s.coins || 0) < k.coins) return false;
@@ -410,7 +442,7 @@ const WAGER_AND = (a, b) => !a ? b : !b ? a : (s) => WAGER_EV(a, s) && WAGER_EV(
 const WAGER_STEPS = (id, x, won) => { if (!x) return []; const nm = CHAL_NAME(id), parts = [], n = x.n || 1;
   if (won) {
     if (x.coins) parts.push([{ coins: x.coins }, nm + " counts " + WORDS(x.coins) + " Smug Coin" + (x.coins === 1 ? "" : "s") + " into your hand."]);
-    if (x.card) parts.push([{ card: x.card, rarity: x.rarity || "uncommon", n }, nm + " hands you " + (n > 1 ? WORDS(n) + " copies" : "a copy") + " of " + x.card + "."]);
+    if (x.card) parts.push([{ card: x.card, rarity: x.rarity || "uncommon", n, from: id }, nm + " hands you " + (n > 1 ? WORDS(n) + " copies" : "a copy") + " of " + x.card + "."]);
     if (x.item) parts.push([{ item: x.item, n }, nm + " hands it over: " + x.item + "."]);
     if (x.pack) parts.push([{ item: "Booster Pack", n: x.pack }, nm + " hands you " + (x.pack > 1 ? WORDS(x.pack) + " Booster Packs" : "a Booster Pack") + ", still sealed."]);
   } else {
@@ -478,17 +510,21 @@ const WAGER_TALK = (id, key, o, L) => {
 };
 // Für Duelle außerhalb von CHAL: Schritte vor dem Duell (ask) und die Abrechnung für onWin/onLose
 const WAGER = (id, key, o) => { const L = [], ask = WAGER_TALK(id, key, o || {}, L);
-  return { ask, win: WAGER_RES(id, key, L, true).concat(WAGER_NOTE(id, key, L, true)), lose: WAGER_RES(id, key, L, false).concat(WAGER_NOTE(id, key, L, false)) }; };
+  return { ask, L, win: WAGER_RES(id, key, L, true).concat(WAGER_NOTE(id, key, L, true)), lose: WAGER_RES(id, key, L, false).concat(WAGER_NOTE(id, key, L, false)) }; };
+// Tischpreis: Schritte vor dem Duell (Festlegen und Ansage) bzw. in onWin/onLose (Abrechnung); Mechanik in 49-card-gifts.js
+const DP_ASK = (id, key, L, o) => [{ run: (s) => { if (STORY.duelPrize) STORY.duelPrize.prep(s, id, key, L || [], o || {}); } }, { scene: "dprize_" + id }];
+const DP_PAY = (id, won) => [{ run: (s) => { s.vars.dp_mode = won ? "win" : "lose"; } }, { scene: "dprize_" + id }];
 const CHAL = helpers.CHAL = (id, c) => {
   const P = "chal_" + id, K = "isle_" + id, V = "wager_" + K, out = [];
   const many = (a) => CHAL_LINES(id, a), me = CHAL_ME;
   const aff = (a) => (a && a[0]) ? [AFF(id, a[0], a[1])] : [];
-  const fight = (x, L) => { x = x || {}; return [
+  const fight = (x, L, r) => { x = x || {}; return [
+    ...DP_ASK(id, K, L, Object.assign({}, c.stakes || {}, (r && r.stakes) || {})),
     ...((x.table || c.table) ? [{ text: x.table || c.table }] : []),
     { duel: K, opponent: id, opponentName: c.name, mustWin: false,
-      onWin: [...many(x.win), ...many(c.win), ...WAGER_RES(id, K, L, true), ...aff(c.affWin),
+      onWin: [...many(x.win), ...many(c.win), ...WAGER_RES(id, K, L, true), ...DP_PAY(id, true), ...aff(c.affWin),
         ...WAGER_NOTE(id, K, L, true, x.noteWin || c.noteWin || "Lost a game to you on the island, before the placements.")],
-      onLose: [...many(x.lose), ...many(c.lose), ...WAGER_RES(id, K, L, false), ...aff(c.affLose),
+      onLose: [...many(x.lose), ...many(c.lose), ...WAGER_RES(id, K, L, false), ...DP_PAY(id, false), ...aff(c.affLose),
         ...WAGER_NOTE(id, K, L, false, x.noteLose || c.noteLose || "Beat you in a game on the island, before the placements.")] },
     { flag: P + "_done" },
     { time: c.time || 30 } ]; };
@@ -503,7 +539,7 @@ const CHAL = helpers.CHAL = (id, c) => {
       const L = [], x = r.bet || (r.duel === true ? null : r.duel);
       out.push(...WAGER_TALK(id, K, { bet: r.bet, haggle: r.haggle, plain: r.plain, plainYes: r.plainYes, prize: (!r.bet && x) ? x.prize : null }, L));
       out.push({ when: (s) => s.vars[V] === -1, jump: "r" + i + "x" });
-      out.push(...fight(x, L), { end: true }, { label: "r" + i + "x" }, { run: (s) => { delete s.vars[V]; } });
+      out.push(...fight(x, L, r), { end: true }, { label: "r" + i + "x" }, { run: (s) => { delete s.vars[V]; } });
     }
     if (r.no) out.push({ flag: P + "_no" });
     if (!r.duel && !r.bet) out.push({ time: 2 });

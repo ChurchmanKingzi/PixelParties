@@ -641,7 +641,7 @@ const PL_R3 = ["nathan", "baylee", "leona", "dmitri", "maisie", "hedda", "trixie
 
 scene("placement_call", {
   steps: [
-    { run: (s) => { s.vars["pl_phase"] = "r1"; } },
+    { run: (s) => { s.vars["pl_phase"] = "r1"; if (s.day === 1 && s.minutes > 810) s.minutes = 810; } },   // Tomi kommt PUNKT halb zwei, egal wie lange das Gespräch davor gedauert hätte
     { when: (s)=>PL_HERE(s), jump: "here" },
     { show: "tomi" },
     { text: "A boy in a yellow bandana is hammering up the boardwalk at a dead run." },
@@ -948,7 +948,7 @@ scene("placement_r3", {
 scene("supper_call", {
   steps: [
     {
-      text: "The first sign is the smell. It comes up the beach on the breeze from the end of the row: cumin, garlic, frying plantain, something slow and dark with beans in it. It is warm and loud and unmistakably addressed to you."
+      text: "The first sign is the smell. It comes up from the Commons on the breeze, from the end of the row: cumin, garlic, frying plantain, something slow and dark with beans in it. It is warm and loud and unmistakably addressed to you."
     },
     {
       text: "Then a bell rings, once, with the particular, brassy authority of a woman who has been ringing it for twelve years. The whole boardwalk answers in a murmur of doors."
@@ -1370,6 +1370,18 @@ scene("welcome_supper", {
     { text: "A very long, very loud, very good evening follows, in which nothing remotely important happens. Hedda finishes the stew, glares at the empty bowl and says, quietly, \"Fine. FINE. The rice is good.\"" },
     { text: "Freya laughs for the first time since you sat down, a low warm sound, and says \"To the ferry captain's hat.\" Nobody quite knows why. Everyone drinks. Livvie eats three helpings and does not look at anyone. Mama Odalys, noticing, slides a fourth in front of her without comment." },
     LEARN("freya_habit", "livvie_7", "odalys_2"),
+    // Ansage für Tag 2 (Bibel-Kalender: ladder_s1_opens, orientation; Agenda Tag 2)
+    { text: "When the pot is empty the spoon comes up again, and the table goes quiet without being told." },
+    {
+      say: "odalys",
+      text: "\"Tomorrow! Breakfast from six, here, and nobody skips it. Quarter to eight they put every one of you up on the big board on the Quad. Nine o'clock, Orientation, in the Lecture Hall: the Chancellor, the teachers, the three majors, your ladder, the Charter.\""
+    },
+    {
+      say: "odalys",
+      text: "\"Eleven, the campus tours from the fountain, one for each dorm, and you go with the Commons. Lunch at the Mess at half past twelve, and you are done by three. Tomorrow you are all early. Understood?\""
+    },
+    { text: "A ragged, well-fed chorus: \"Yes, Mama.\"" },
+    { flag: "heard_day2_plan" },
     {
       text: "By the time the last plate is dry the stars have come out over the cove and the radio has gone to a slow song that Mama hums, quietly, over the sink."
     },
@@ -1475,6 +1487,8 @@ scene("first_night", {
     {
       text: "A very long, very comfortable silence follows. The surf hushes. Somewhere on the boardwalk, a gecko chirps twice, as if checking the room."
     },
+    { say: "nathan", text: "\"Quarter to eight tomorrow. The board.\" A rustle, as of a boy counting on his fingers in the dark. \"Then Orientation at nine, the Lecture Hall. If I don't wake up, wake me up. I always wake up.\"" },
+    { say: "baylee", text: "\"He doesn't.\"" },
     { say: "nathan", text: "\"'Night, Wildcard.\"" },
     { say: "baylee", text: "\"Night.\"" },
     { say: "rowan", text: "\"…Night.\"" },

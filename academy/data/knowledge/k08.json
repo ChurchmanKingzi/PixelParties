@@ -801,7 +801,7 @@
   "rowan_x_georgie_egg": {
    "who": "rowan",
    "cat": "event",
-   "text": "On the ferry Georgie gave him a prismatic Shimmering Dragonegg.",
+   "text": "On the ferry Georgie gave him a Shimmering Dragonegg.",
    "deep": false
   },
   "magnus_x_rival_rowan": {
@@ -3647,17 +3647,6 @@
    "from": "19:00",
    "to": "21:00",
    "how": "seen",
-   "learner": "rowan",
-   "note": "Tag 2–3, hier 2 geschätzt"
-  },
-  {
-   "key": "teobalt_x_bungalow_roofs",
-   "scene": "tf_notice",
-   "file": "44-teobalt-freddie.js",
-   "day": 2,
-   "from": "19:00",
-   "to": "21:00",
-   "how": "told",
    "learner": "rowan",
    "note": "Tag 2–3, hier 2 geschätzt"
   },

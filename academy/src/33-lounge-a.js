@@ -1,5 +1,10 @@
 <script>/* 33-lounge-a.js */
 (function(world,scene){
+// ORT DES GESPRÄCHS: chat_*/deck_* laufen auf der Fähre und an Tag 1 auch auf der Insel (isle_*, Hülle talkw_* aus 99-talk-route.js,
+//   bungalow_*). Fährtexte (Motor, Deck, Reling, Mitreisende) nur mit ABOARD; Rückgriffe auf die erste Begegnung an Bord nur mit FMET(id).
+const ABOARD = (s) => ["ferry_deck", "ferry_lounge", "ferry_stern", "ferry_bridge"].indexOf(s.location) >= 0;
+const ASHORE = (s) => !ABOARD(s);
+const FMET = (id) => (s) => ABOARD(s) || !!(s.scenesDone && s.scenesDone["ferry_" + id]);   // auf der Fähre kennengelernt
 scene("ferry_gideon", {
   steps: [
     { when: (s)=>!!s.flags["lounge_seen"], jump: "seen" },
@@ -206,15 +211,17 @@ scene("ferry_gideon", {
 scene("chat_gideon", {
   steps: [
     { label: "top" },
-    { when: (s)=>!(!!s.flags["chat_gideon_1"] && !!s.flags["chat_gideon_2"] && !!s.flags["chat_gideon_3"] && !!s.flags["chat_gideon_4"] && !!s.flags["chat_gideon_x"] && (!!s.flags["deck_known_gideon"] || !!s.flags["deck_skipped_gideon"])), jump: "ask" },
+    { when: (s)=>!((!!s.flags["chat_gideon_1"] || !FMET("gideon")(s)) && !!s.flags["chat_gideon_2"] && !!s.flags["chat_gideon_3"] && !!s.flags["chat_gideon_4"] && !!s.flags["chat_gideon_x"] && (!!s.flags["deck_known_gideon"] || !!s.flags["deck_skipped_gideon"])), jump: "ask" },
     { flag: "chat_gideon_done" },
     { say: "gideon", text: "\"That will do, Vance. I find that I have said rather more than I intended. Do not mention it to anyone.\" A quarter-inch of a smile. \"I shall know if you do.\"" },
     { end: true },
     { label: "ask" },
     { choice: [
-      { text: "\"You were at this table before I came down the stairs. How long before?\"", when: (s)=>!s.flags["chat_gideon_1"], steps: [
-        { say: "rowan", text: "\"You were at this table before I came down the stairs. How long before?\"" },
-        { say: "gideon", text: "\"Since the harbor. I was first up the gangway, by some forty minutes.\" He squares the deck, once. \"It is the only real table on the ship. One must be seen to be using it. A table that nobody is at is merely furniture.\"" },
+      { text: "Ask how long he had been at the lounge table.", when: (s)=>!s.flags["chat_gideon_1"] && FMET("gideon")(s), steps: [
+        { when: ABOARD, say: "rowan", text: "\"You were at this table before I came down the stairs. How long before?\"" },
+        { when: ASHORE, say: "rowan", text: "\"You were at that lounge table before I came down the stairs. How long before?\"" },
+        { when: ABOARD, say: "gideon", text: "\"Since the harbor. I was first up the gangway, by some forty minutes.\" He squares the deck, once. \"It is the only real table on the ship. One must be seen to be using it. A table that nobody is at is merely furniture.\"" },
+        { when: ASHORE, say: "gideon", text: "\"Since the harbor. I was first up the gangway, by some forty minutes.\" He straightens a glove, once. \"It was the only real table on the ship. One must be seen to be using it. A table that nobody is at is merely furniture.\"" },
         { say: "rowan", text: "\"And a table somebody is at?\"" },
         { say: "gideon", text: "\"A position.\"" },
         LEARN("gideon_x_first_aboard", "gideon_x_tables_positions"),
@@ -229,12 +236,18 @@ scene("chat_gideon", {
           { text: "\"It looks like a lonely position.\"", steps: [
             { say: "rowan", text: "\"It looks like a lonely position.\"" },
             { say: "gideon", text: "\"…\"" },
-            { text: "The deck is squared a second time, which it did not need." },
+            { when: ABOARD, text: "The deck is squared a second time, which it did not need." },
+            { when: ASHORE, text: "The glove is straightened a second time, which it did not need." },
             { say: "gideon", text: "\"I have been perfectly well occupied. One learns more from who approaches a table than from who sits at it.\" A beat. \"You, for example, came with a question and not a deck.\"" },
             AFF("gideon", 1, "Said it without pity")
           ] },
-          { text: "\"And when we dock? What happens to the position then?\"", steps: [
+          { text: "\"And when we dock? What happens to the position then?\"", when: ABOARD, steps: [
             { say: "rowan", text: "\"And when we dock? What happens to the position then?\"" },
+            { say: "gideon", text: "\"Then one finds the next table. There is always a next table, Vance.\"" },
+            { say: "gideon", text: "\"The art is to be sitting at it before the room has understood that it matters.\"" }
+          ] },
+          { text: "\"And now that we've docked? What happens to the position?\"", when: ASHORE, steps: [
+            { say: "rowan", text: "\"And now that we've docked? What happens to the position?\"" },
             { say: "gideon", text: "\"Then one finds the next table. There is always a next table, Vance.\"" },
             { say: "gideon", text: "\"The art is to be sitting at it before the room has understood that it matters.\"" }
           ] }
@@ -246,7 +259,8 @@ scene("chat_gideon", {
       { text: "\"Why the white gloves?\"", when: (s)=>!s.flags["chat_gideon_2"], steps: [
         { say: "rowan", text: "\"Why the white gloves?\"" },
         { say: "gideon", text: "\"Manners.\"" },
-        { text: "He lays one bare hand flat on the felt, the way another boy might lay down a card." },
+        { when: ABOARD, text: "He lays one bare hand flat on the felt, the way another boy might lay down a card." },
+        { when: ASHORE, text: "He turns one gloved hand over, palm up, the way another boy might show a card." },
         { say: "gideon", text: "\"One should have clean hands when one touches things that belong to other people.\"" },
         { say: "gideon", text: "\"Cards, chiefly. Occasionally other things.\"" },
         LEARN("gideon_1", "gideon_x_gloves_reason"),
@@ -258,7 +272,7 @@ scene("chat_gideon", {
             { say: "gideon", text: "\"You do ask the right second question, Vance. It is a rare habit.\"" },
             AFF("gideon", 2, "Asked the second question")
           ] },
-          { text: "\"But they're off. They've been lying next to the deck since I sat down.\"", steps: [
+          { text: "\"But they're off. They've been lying next to the deck since I sat down.\"", when: ABOARD, steps: [
             { say: "rowan", text: "\"But they're off. They've been lying next to the deck since I sat down.\"" },
             { say: "gideon", text: "\"One cannot shuffle in cotton.\" As one explains a thing to a child, though not unkindly. \"One can do very little that matters in cotton. They come off for the part that counts, and go back on for everything else.\"" },
             { say: "rowan", text: "\"That sounds like most of the day.\"" },
@@ -312,8 +326,9 @@ scene("chat_gideon", {
         NOTE("gideon", "Asks everybody questions and remembers every answer. Learned the game from a book, and then from losing."),
         { time: 2 },
       ] },
-      { text: "\"You haven't smiled at a card since I came in. Do you ever actually enjoy it?\"", when: (s)=>!s.flags["chat_gideon_4"], steps: [
-        { say: "rowan", text: "\"You haven't smiled at a card since I came in. Do you ever actually enjoy it?\"" },
+      { text: "Ask whether he ever actually enjoys it.", when: (s)=>!s.flags["chat_gideon_4"], steps: [
+        { when: ABOARD, say: "rowan", text: "\"You haven't smiled at a card since I came in. Do you ever actually enjoy it?\"" },
+        { when: ASHORE, say: "rowan", text: "\"I've never once seen you smile at a card. Do you ever actually enjoy it?\"" },
         { say: "gideon", text: "\"Enjoy.\" He tilts his head. \"You have a very quiet face, Vance. I find that I cannot tell what it is thinking at all.\"" },
         TELL("gideon", "rowan_x_quiet_face"),
         { text: "The corner of his mouth moves." },
@@ -322,7 +337,8 @@ scene("chat_gideon", {
           { text: "\"That wasn't an answer.\"", steps: [
             { say: "rowan", text: "\"That wasn't an answer.\"" },
             { say: "gideon", text: "\"No.\"" },
-            { say: "gideon", text: "\"There is a moment,\" he says, to the felt, \"just before the other person understands what has already happened to them. It is brief. I enjoy that.\"" },
+            { when: ABOARD, say: "gideon", text: "\"There is a moment,\" he says, to the felt, \"just before the other person understands what has already happened to them. It is brief. I enjoy that.\"" },
+            { when: ASHORE, say: "gideon", text: "\"There is a moment,\" he says, to his gloves, \"just before the other person understands what has already happened to them. It is brief. I enjoy that.\"" },
             { say: "gideon", text: "\"Everything before it is work. I do not mind work.\"" },
             LEARN("gideon_x_enjoys_moment"),
             AFF("gideon", 2, "Did not let it go")
@@ -353,7 +369,8 @@ scene("chat_gideon", {
         { say: "rowan", text: "\"You called the Commons 'the cove'. What do you know about it that I don't?\"" },
         { say: "gideon", text: "\"The cove.\"" },
         { text: "He says it with great precision, as if holding the word at arm's length." },
-        { say: "gideon", text: "\"Nothing at first hand. Nobody aboard has set foot on the island. I merely read what I am sent, which most people do not.\"" },
+        { when: ABOARD, say: "gideon", text: "\"Nothing at first hand. Nobody aboard has set foot on the island. I merely read what I am sent, which most people do not.\"" },
+        { when: ASHORE, say: "gideon", text: "\"Nothing at first hand. I have not been down there. I merely read what I am sent, which most people do not.\"" },
         { say: "gideon", text: "\"A beach, eight bungalows, a woman with a spoon. It sounds, I confess, extremely dull.\" A beat. \"It is also the only part of the Academy that cannot be seen from the Tower. The plans are quite clear on the point.\"" },
         LEARN("gideon_2", "gideon_x_blind_spots"),
         { choice: [
@@ -388,7 +405,9 @@ scene("chat_gideon", {
       ] },
       { text: "\"I'll leave you to your cards, Gideon.\"", steps: [
         { say: "rowan", text: "\"I'll leave you to your cards, Gideon.\"" },
-        { say: "gideon", text: "\"Good morning, then.\"" },
+        { when: ABOARD, say: "gideon", text: "\"Good morning, then.\"" },
+        { when: (s)=>ASHORE(s) && s.minutes < 1080, say: "gideon", text: "\"Good afternoon, then.\"" },
+        { when: (s)=>ASHORE(s) && s.minutes >= 1080, say: "gideon", text: "\"Good evening, then.\"" },
         { end: true }
       ] }
     ] },
@@ -427,7 +446,8 @@ scene("deck_gideon", {
     LEARN("gideon_habit"),
     { say: "rowan", text: "\"It only breaks if something lands in your pile and nothing is there to delete it.\"" },
     { say: "gideon", text: "\"…\"" },
-    { text: "He squares his deck against the felt. Once. Twice." },
+    { when: ABOARD, text: "He squares his deck against the felt. Once. Twice." },
+    { when: ASHORE, text: "He squares his deck against his palm. Once. Twice." },
     { say: "gideon", text: "\"You may keep that thought. I shall be keeping it as well.\"" },
     DECK("gideon"),
     { flag: "deck_known_gideon" }
@@ -1214,9 +1234,11 @@ scene("chat_tomi", {
         { choice: [
           { text: "\"I'm for the Commons myself.\"", when: (s)=>!s.flags["isle_tomi_done"], steps: [
             { say: "rowan", text: "\"I'm for the Commons myself.\"" },
-            { say: "tomi", text: "\"I know. I can read a list.\" He flicks his own gray collar. \"So that's you sorted: best price, one bad trade back. *One.* I write it down.\"" },
+            { when: ABOARD, say: "tomi", text: "\"I know. I can read a list.\" He flicks his own gray collar. \"So that's you sorted: best price, one bad trade back. *One.* I write it down.\"" },
+            { when: ASHORE, say: "tomi", text: "\"I know. I can read a collar.\" He flicks his own gray one. \"So that's you sorted: best price, one bad trade back. *One.* I write it down.\"" },
             TELL("tomi", "rowan_x_commons"),
-            { say: "tomi", text: "\"Gray collars look after gray collars. You'll have one by tonight. Start practicing.\"" }
+            { when: ABOARD, say: "tomi", text: "\"Gray collars look after gray collars. You'll have one by tonight. Start practicing.\"" },
+            { when: ASHORE, say: "tomi", text: "\"Gray collars look after gray collars. Wear it like you mean it.\"" }
           ] },
           { text: "\"And the tower?\"", steps: [
             { say: "rowan", text: "\"And the tower?\"" },
@@ -1246,7 +1268,7 @@ scene("chat_tomi", {
         { choice: [
           { text: "\"And the line on me? Past the first table.\"", steps: [
             { say: "rowan", text: "\"And the line on me? Past the first table.\"" },
-            { when: (s)=>!!s.flags["rowan_singled_out"], say: "tomi", text: "\"Top eight of the year, twelve to one.\" No pause to work it out; it has been sitting there. \"It was twenty before you came down those stairs, got pointed at, and didn't leave.\"" },
+            { when: (s)=>!!s.flags["rowan_singled_out"], say: "tomi", text: "\"Top eight of the year, twelve to one.\" No pause to work it out; it has been sitting there. \"It was twenty before you came down the lounge stairs, got pointed at, and didn't leave.\"" },
             { when: (s)=>!s.flags["rowan_singled_out"], say: "tomi", text: "\"Top eight of the year, twelve to one.\" No pause to work it out; it has been sitting there." },
             { say: "tomi", text: "\"Don't get proud. Twelve to one is still me saying no eleven times.\"" }
           ] },
@@ -1487,7 +1509,8 @@ scene("chat_anni", {
     { label: "top" },
     { when: (s)=>!(!!s.flags["chat_anni_1"] && !!s.flags["chat_anni_2"] && !!s.flags["chat_anni_3"]), jump: "ask" },
     { flag: "chat_anni_done" },
-    { say: "anni", text: "\"That is sufficient for one crossing.\" She squares the booklet against her palm. \"I have enjoyed — it has been orderly. Good morning, Mr Vance.\"" },
+    { when: ABOARD, say: "anni", text: "\"That is sufficient for one crossing.\" She squares the booklet against her palm. \"I have enjoyed — it has been orderly. Good morning, Mr Vance.\"" },
+    { when: ASHORE, say: "anni", text: (s) => "\"That is sufficient for one day.\" She squares the booklet against her palm. \"I have enjoyed — it has been orderly. Good " + (s.minutes < 1080 ? "afternoon" : "evening") + ", Mr Vance.\"" },
     { end: true },
     { label: "ask" },
     { choice: [
@@ -1505,11 +1528,19 @@ scene("chat_anni", {
             { say: "anni", text: "\"The cello case had air holes.\" The corner of her mouth moves, and is corrected. \"My father says the charming ones never think about the tortoises.\"" },
             AFF("anni", 2, "Asked for the story")
           ] },
-          { text: "\"So who is the charming one on this ship?\"", steps: [
+          { text: "\"So who is the charming one on this ship?\"", when: ABOARD, steps: [
             { say: "rowan", text: "\"So who is the charming one on this ship?\"" },
             { say: "anni", text: "\"Not the one at the table. He is *courteous*, which is colder and lasts longer.\"" },
             LEARN("anni_x_wary_of_gideon"),
             { say: "anni", text: "\"The charming one is on the upper deck. A young man handing roses to people he has not been introduced to.\" The pen taps the booklet, once. \"I have not found the paragraph. I am confident that there is one.\"" },
+            LEARN("ashton_1"),
+            AFF("anni", 1, "Asked whom she meant")
+          ] },
+          { text: "\"So who is the charming one here?\"", when: ASHORE, steps: [
+            { say: "rowan", text: "\"So who is the charming one here?\"" },
+            { say: "anni", text: "\"Not the one in the gloves. He is *courteous*, which is colder and lasts longer.\"" },
+            LEARN("anni_x_wary_of_gideon"),
+            { say: "anni", text: "\"The charming one hands out roses to people he has not been introduced to. He did it all the way across.\" The pen taps the booklet, once. \"I have not found the paragraph. I am confident that there is one.\"" },
             LEARN("ashton_1"),
             AFF("anni", 1, "Asked whom she meant")
           ] },
@@ -1556,7 +1587,8 @@ scene("chat_anni", {
             AFF("anni", 1, "Asked about the verb")
           ] }
         ] },
-        { say: "anni", text: "\"What I do not have is the Charter. First-years were told that it could not be had before Monday.\" Her eyes go, for a moment, to a bench under the windows, where a girl is reading something a good deal thicker. \"She has one. I intend to ask her how. Correctly.\"" },
+        { when: ABOARD, say: "anni", text: "\"What I do not have is the Charter. First-years were told that it could not be had before Monday.\" Her eyes go, for a moment, to a bench under the windows, where a girl is reading something a good deal thicker. \"She has one. I intend to ask her how. Correctly.\"" },
+        { when: ASHORE, say: "anni", text: "\"What I do not have is the Charter. First-years were told that it could not be had before Monday.\" A small, exact pause. \"A girl in the ferry lounge was reading one. I intend to ask her how. Correctly.\"" },
         { flag: "chat_anni_2" },
         NOTE("anni", "Has read two editions of the conduct booklet and means to be a head judge nobody can charm."),
         { time: 2 },
@@ -2674,7 +2706,7 @@ scene("isle_gideon", {
         Object.assign(LEARN("gideon_x_knows_nobody"), { when: (s)=>!s.flags["gideon_invited"] }),
       ] }
     ] },
-    { say: "gideon", text: "\"They are at K. You will forgive me if I watch the door.\"" },
+    { say: "gideon", text: "\"You will forgive me if I watch the door. One learns a great deal from who comes out of it.\"" },
     NOTE("gideon", "Waited an hour at the Trial Domes reading other people's decks off their faces. Reads the public board for your name first."),
     { flag: "isle_gideon_done" },
     CHAL_ASK("gideon", "Leave him to the door."),
@@ -2683,7 +2715,7 @@ scene("isle_gideon", {
     { label: "later" },
     { text: "He has not moved from the edge of the group. A small black notebook goes back into his inside pocket as you come up, without hurry." },
     LEARN("gideon_8"),
-    { say: "gideon", text: "\"Vance. They are at M. Two more, and then I shall be obliged to stop watching and be watched.\"" },
+    { say: "gideon", text: "\"Vance. Not long now, and then I shall be obliged to stop watching and be watched.\"" },
     { say: "gideon", text: "\"Go and see your cove. Somebody ought to.\"" },
     CHAL_ASK("gideon", "Leave him to the door."),
     { time: 3 }
