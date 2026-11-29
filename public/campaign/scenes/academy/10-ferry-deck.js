@@ -333,7 +333,7 @@ scene("ferry_prologue", {
     { scene: "lounge_first" },
     { end: true },
     { label: "stay" },
-    { think: "Calm down. Nobody here has seen you play. Nobody even knows who Best_Tarleinn is." },
+    { think: "Calm down. Nobody here has seen you play across a real table. The ones who know the name Best_Tarleinn have never seen the face behind it." },
     {
       text: "The deck is yours for the moment. The ship has several places in it, and a lot of people who have not yet decided what they think of you."
     },

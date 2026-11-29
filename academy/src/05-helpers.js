@@ -411,6 +411,9 @@ const PL_OVER = (s, id, r) => { const e = PL_E(s, r); if (!e) return false; cons
 //   { kind: "coins" | "card" | "pack" (fester Preis), stake: false (Rowan setzt nie etwas), say: [Zeilen der Figur davor] }.
 // Vars während des Duells: dp_mode, dp_id, dp_on, dp_top, dp_kind, dp_n, dp_card, dp_rar, dp_stake (danach gelöscht);
 //   s.vars["dpw_<id>"] zählt gewonnene Tischpreise je Figur.
+// ZURÜCKZIEHEN (Wunsch des Autors): Nach der Ansage wählt Rowan „You're on.“ oder „Actually... I'll sit this one out.“; Zurückziehen
+//   kostet je nach Figur 0 bis 3 Zuneigung (Wiederholung mehr), bringt eine Zeile der Figur und sagt das Duell für heute ab
+//   (chal_<id>_no, vars.duelw_no_<id>). Werte, Zeilen und Ablauf: 49-card-gifts.js, ZURÜCKZIEHEN; CHAL springt danach zu "back".
 const CHAL_NAMES = { junho: "Jun-ho", odalys: "Mama Odalys" };
 const CHAL_NAME = (id) => CHAL_NAMES[id] || (id.charAt(0).toUpperCase() + id.slice(1));
 const CHAL_PRE = (s) => s.day === 1 && s.minutes < 810 && !s.flags["placement_done"] && !(s.eventsDone && s.eventsDone["placement_call"]);
@@ -514,6 +517,7 @@ const CHAL = (id, c) => {
   const aff = (a) => (a && a[0]) ? [AFF(id, a[0], a[1])] : [];
   const fight = (x, L, r) => { x = x || {}; return [
     ...DP_ASK(id, K, L, Object.assign({}, c.stakes || {}, (r && r.stakes) || {})),
+    { when: (s) => s.vars.dp_back === 1, jump: "back" },
     ...((x.table || c.table) ? [{ text: x.table || c.table }] : []),
     { duel: K, opponent: id, opponentName: c.name, mustWin: false,
       onWin: [...many(x.win), ...many(c.win), ...WAGER_RES(id, K, L, true), ...DP_PAY(id, true), ...aff(c.affWin),
@@ -541,6 +545,8 @@ const CHAL = (id, c) => {
   });
   out.push({ label: "again" }, ...many(c.again || ["\"Once is plenty before the domes. Ask me another day.\""]), { flag: P + "_no" }, { time: 2 }, { end: true });
   out.push({ label: "late" }, ...many(c.late || ["\"Not now. They call all of us at half past one, and a proper game won't fit in before it.\""]), { time: 1 }, { end: true });
+  // Nach der Ansage des Tischpreises zurückgezogen (dprize_<id>, 49-card-gifts.js ZURÜCKZIEHEN: Malus, chal_<id>_no schon gesetzt)
+  out.push({ label: "back" }, { run: (s) => { delete s.vars.dp_back; delete s.vars[V]; delete s.flags[V]; } }, { time: 2 }, { end: true });
   return out;
 };
 </script>

@@ -1,0 +1,87 @@
+{
+ "facts": {
+  "rowan_x_reached_notebook": {
+   "who": "rowan",
+   "cat": "event",
+   "deep": false,
+   "text": "He reached for Gideon's black notebook on the Tower terrace, uninvited."
+  },
+  "rowan_x_asked_pryce_business": {
+   "who": "rowan",
+   "cat": "event",
+   "deep": false,
+   "text": "He asked Gideon how the family sleeve business was doing."
+  },
+  "rowan_x_fed_bex_fake": {
+   "who": "rowan",
+   "cat": "event",
+   "deep": false,
+   "text": "He once fed Bex a made-up story for the stream and let her believe it a beat too long."
+  },
+  "rowan_x_wanted_georgie_on_air": {
+   "who": "rowan",
+   "cat": "event",
+   "deep": false,
+   "text": "He suggested Bex should run Georgie as the story of the day."
+  },
+  "rowan_x_lied_breakfast": {
+   "who": "rowan",
+   "cat": "event",
+   "deep": false,
+   "text": "He told Mama Odalys he had eaten breakfast when he hadn't."
+  }
+ },
+ "sources": [
+  {
+   "key": "rowan_x_reached_notebook",
+   "scene": "talk_gideon_evening1",
+   "file": "93-talk-g4.js",
+   "day": 1,
+   "how": "seen",
+   "learner": "gideon",
+   "cond": "Option „Flip his notebook open, just to see.“",
+   "note": "k40: Malus-Option, die Figur merkt es sich"
+  },
+  {
+   "key": "rowan_x_asked_pryce_business",
+   "scene": "talk_gideon_week2",
+   "file": "93-talk-g4.js",
+   "day": 8,
+   "how": "seen",
+   "learner": "gideon",
+   "cond": "Option „So how's the sleeve business doing these days?“ (nur wenn Rowan gideon_6 weiß)",
+   "note": "k40: Malus-Option, die Figur merkt es sich"
+  },
+  {
+   "key": "rowan_x_fed_bex_fake",
+   "scene": "talk_bex_bonfire",
+   "file": "93-talk-g4.js",
+   "day": 5,
+   "how": "seen",
+   "learner": "bex",
+   "cond": "Option „Feed her something juicy. Make it up.“",
+   "note": "k40: Malus-Option, die Figur merkt es sich"
+  },
+  {
+   "key": "rowan_x_wanted_georgie_on_air",
+   "scene": "talk_bex_evening1",
+   "file": "93-talk-g4.js",
+   "day": 1,
+   "how": "seen",
+   "learner": "bex",
+   "cond": "Option „Georgie's the real story, though.“",
+   "note": "k40: Malus-Option, die Figur merkt es sich"
+  },
+  {
+   "key": "rowan_x_lied_breakfast",
+   "scene": "talk_odalys_classes",
+   "file": "93-talk-g7.js",
+   "day": 3,
+   "how": "seen",
+   "learner": "odalys",
+   "cond": "Option „I ate.“ (You didn't.)",
+   "note": "k40: Malus-Option, die Figur merkt es sich"
+  }
+ ],
+ "rel": []
+}

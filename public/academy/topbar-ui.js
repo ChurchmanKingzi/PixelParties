@@ -53,10 +53,8 @@
     '#where{display:flex;align-items:center;gap:6px;height:28px;padding:0 10px 0 6px;margin-left:6px;color:var(--cyan);font-size:15px;box-shadow:0 2px 0 0 var(--edge)}',
     '#where .ppx{flex:0 0 auto;display:block}',
     '#where span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}',
-    '#ppNext{display:flex;align-items:center;gap:6px;height:28px;padding:0 10px 0 6px;margin-left:6px;color:var(--gold);font-size:15px;font-family:"Pixelify Sans","Courier New",monospace;box-shadow:0 2px 0 0 var(--edge);cursor:pointer;min-width:0}',
-    '#ppNext span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}',
     '@container (max-width: 1400px){#top .sm .lb{display:none} #top .sm{padding:0 7px}}',
-    '@container (max-width: 820px){.ppHud.day .wd{display:none} #where{display:none} #ppNext{display:none} #top{gap:5px;padding:0 6px} #top .grp{gap:4px;padding-left:7px} #top .sm{padding:0 3px;gap:0} #top .grp{gap:3px;padding-left:6px} #clock{gap:7px} .ppHud.coin .u{display:none} .ppHud{padding:0 6px;gap:4px;font-size:14px} .ppHud .ppx{display:none} .ppHud.coin .ppx{display:block}}',
+    '@container (max-width: 820px){.ppHud.day .wd{display:none} #where{display:none} #top{gap:5px;padding:0 6px} #top .grp{gap:4px;padding-left:7px} #top .sm{padding:0 3px;gap:0} #top .grp{gap:3px;padding-left:6px} #clock{gap:7px} .ppHud.coin .u{display:none} .ppHud{padding:0 6px;gap:4px;font-size:14px} .ppHud .ppx{display:none} .ppHud.coin .ppx{display:block}}',
   ].join('\n');
   document.head.append(st);
 
@@ -72,6 +70,7 @@
   new MutationObserver(decoAll).observe(top, { childList: true, subtree: true, characterData: true });
   decoAll();
 
+  window.ppSvg = svg;   // Pixel-Symbole auch für Einblendungen (z. B. Münze bei „+5“)
   // Schilder links: Tag, Uhrzeit, Münzen; daneben der Ort mit Stecknadel
   const WD = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
   const esc2 = (t) => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -85,10 +84,6 @@
           + '<div class="ppHud coin" title="Smug Coins">' + svg('coin') + '<span>' + S.coins + '<span class="u"> SC</span></span></div>';
         const w = $('where'), txt = w.textContent;
         w.innerHTML = svg('pin') + '<span></span>'; w.querySelector('span').textContent = txt; w.title = txt;
-        // Richtung: der nächste bekannte Termin (Kalender) gleich neben dem Ort
-        const nx = window.ppNextDate && window.ppNextDate(); let nb = $('ppNext');
-        if (!nb) { nb = document.createElement('div'); nb.id = 'ppNext'; w.after(nb); }
-        nb.hidden = !nx; if (nx) { nb.innerHTML = svg('clock') + '<span></span>'; nb.querySelector('span').textContent = 'Next: ' + nx.what + ' · ' + nx.when; nb.title = nx.what + ', ' + nx.when + ', ' + nx.where; nb.onclick = () => { try { $('bCal') && $('bCal').click(); } catch (e) {} }; }
       }
     } catch (e) {}
     return r;

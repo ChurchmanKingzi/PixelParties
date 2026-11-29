@@ -17,6 +17,10 @@
 // Fehlt die Szene einer Stufe, gilt die jüngste frühere vorhandene Stufe derselben Figur (außer vor den Placements).
 // Plätze: STORY.talkAt.push({ id, lid, spot: [kartenId, x, y], when: (s) => …, tag }) – die Figur steht dort, solange when gilt
 // (lid = Ort der Geschichte, an dem das Gespräch spielt; when sollte die Stufe und ein Zeitfenster prüfen). 99-talk-route.js setzt das um.
+// Abends gilt darüber die Abendregel (91-ambient.js, STORY.evening): ab der Aufbruchszeit der Figur (20:00–22:00, je Figur fest)
+// weichen ihre Plätze außerhalb des eigenen Wohnbereichs (außer bei Abendereignissen und an Abendorten), sie steht dann an ihrem
+// Wohnort (Veranda/Bungalow, Rare-Hall-Lobby, Tower-Terrasse) und spricht dort ihre Stufen-Szene ab dem Wiedersehens-Teil
+// (eve_<id>_<stufe>); ab 23:00 schlafen alle. Wer einen Platz nach 20:00 außerhalb des Wohnbereichs braucht: EVX in 91-ambient.js.
 (function () {
   const EPOCHS = ['arrival', 'post_placement', 'evening1', 'day2', 'classes', 'club_fair', 'bonfire', 'town', 'beach', 'week2', 'tod'];
   function epoch(s) {

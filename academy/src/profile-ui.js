@@ -114,14 +114,14 @@
     const rep = reputation(), d = DECKCOUNT(S), red = jacketIssued(), lad = S.vars && S.vars.ladder;
     const duels = Object.entries(S.duels || {}), won = duels.filter(x => x[1] === 'won').length, lost = duels.length - won;
     const own = S.owned || {}, uniq = Object.keys(own).length, copies = Object.values(own).reduce((a, r) => a + Object.values(r).reduce((b, n) => b + n, 0), 0);
-    const packs = (S.items && S.items['Booster Pack']) || 0, photos = (S.photos || []).filter(p => (p.who || []).indexOf('rowan') >= 0).length;
+    const packs = (window.PPCards && window.PPCards.packCount) ? window.PPCards.packCount() : ((S.items && S.items['Booster Pack']) || 0), photos = (S.photos || []).filter(p => (p.who || []).indexOf('rowan') >= 0).length;
     const friends = rep.ids.filter(id => affection(id) > 50), warm = rep.ids.slice().sort((a, b) => affection(b) - affection(a)).slice(0, 3);
     let h = '<div><h2>' + esc(PN() + ' ' + LN()) + '</h2><div class="pf-top"><div id="pfAv"></div><div class="pf-facts">';
     h += '<div class="pf-sub">The Wildcard</div>';
     h += '<div>Commons · Bungalow 7 · ' + (red ? 'Competitive Play (red jacket, gray collar)' : 'No jacket yet (yours will be issued on arrival)') + '</div>';
     h += '<div>Online: <b>Best_Tarleinn</b>, top ten on the ladder for your age bracket, winner of the Wildcard Qualifier</div>';
     h += '<div>Academy ladder: ' + (lad ? '<b>#' + lad + '</b> of 144' + (S.day === 1 ? ' (provisional; on the board from tomorrow morning)' : '') : 'unranked until the placement duels') + '</div>';
-    h += '<div>Purse: <span class="ppc-coin">' + S.coins + ' SC</span>' + (packs ? ' · ' + packs + ' unopened Booster Pack' + (packs > 1 ? 's' : '') : '') + '</div>';
+    h += '<div>Purse: <span class="ppc-coin">' + S.coins + ' SC</span>' + (packs ? ' · ' + packs + ' unopened booster' + (packs > 1 ? 's' : '') : '') + '</div>';
     h += '</div></div>';
     h += '<div class="hh">REPUTATION</div><div><b>' + esc(rep.name) + '</b> · ' + rep.score + '/100</div><div class="bar"><i style="width:' + rep.score + '%"></i></div><div class="note">' + esc(rep.text) + '</div>';
     h += rep.deeds.map(x => '<div class="pf-li">' + esc(sub(x.text)) + '</div>').join('');

@@ -52,7 +52,7 @@
       h += '<div class="pk-det" id="pkDet"' + (d ? '' : ' hidden') + '>' + (d ? sprite(d, 5) + '<div><b>' + esc(T[d].name) + '</b><br>' + esc(T[d].text) + '</div>' : '') + '</div>';
     } else h += '<div class="note">Nothing yet. Keep an eye out for anything that glints.</div>';
     const other = Object.entries(items).filter(([k, n]) => n > 0 && !names.has(k));
-    h += '<div class="hh">THINGS YOU CARRY</div>' + (other.length ? other.map(([k, n]) => '<div class="pk-row"><span class="n">' + n + '</span><span>' + esc(k) + '</span>' + (k === 'Booster Pack' && window.PPCards ? ' <button id="pkOpen">Open one</button>' : '') + '</div>').join('') : '<div class="note">Nothing but what you came with.</div>');
+    h += '<div class="hh">THINGS YOU CARRY</div>' + (other.length ? other.map(([k, n]) => '<div class="pk-row"><span class="n">' + n + '</span><span>' + esc(k) + '</span>' + (window.PPCards && (window.PPCards.isPack ? window.PPCards.isPack(k) : k === 'Booster Pack') ? ' <button data-pkopen="' + esc(k) + '">Open one</button>' : '') + '</div>').join('') : '<div class="note">Nothing but what you came with.</div>');
     const fl = S.flags || {}, byArea = {};
     for (const f of FD.FINDS) { const a = (byArea[f.area] = byArea[f.area] || [0, 0]); a[1]++; if (fl['find_' + f.id]) a[0]++; }
     const got = FD.FINDS.filter(f => fl['find_' + f.id]).length;
@@ -64,7 +64,7 @@
     o.innerHTML = h;
     $('ovok').onclick = () => { o.hidden = true; o.innerHTML = ''; };
     o.querySelectorAll('.pk-t').forEach(b => b.onclick = () => { sel = sel === b.dataset.t ? null : b.dataset.t; draw(o); });
-    const ob = $('pkOpen'); if (ob) ob.onclick = () => window.PPCards.openBooster(() => draw(o));
+    o.querySelectorAll('[data-pkopen]').forEach(b => { b.onclick = () => window.PPCards.openBooster(() => draw(o), b.dataset.pkopen); });
   }
   function openPockets() { if (!S) return; try { unlockAudio(); } catch (e) {} sfx('ui_prompt_open', .35); const o = $('overlay'); o.hidden = false; draw(o); }
 

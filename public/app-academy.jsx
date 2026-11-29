@@ -18,6 +18,10 @@
 //      nur der jeweils neueste Stand nachgeschickt); { type:'slot', n, entry }
 //      → PUT /api/academy/slot; { type:'reset' } → DELETE, dann 'reset_done'.
 //    • VERLASSEN: { type:'exit' } führt ins Hauptmenü.
+//    • DECKS: { type:'deck_edit', decks, activeId, owned } öffnet den Deck-Builder des Spiels im Kampagnen-Modus (nur Rowans
+//      Sammlung, nur Kampagnen-Decks); jede Speicherung → { type:'deck_saved', keep:true, decks, activeId, deck }, Schließen →
+//      { type:'deck_closed', then? }. Ohne decks/owned (ältere Academy): der schlichte CampaignDeckEditor.
+//    • BOOSTER: { type:'booster', packId, cards } zeigt die Öffnung des Shops mit genau diesem Pack → { type:'booster_done' }.
 //  Der iframe bleibt während des Duells eingehängt (nur verborgen), damit
 //  die laufende Szene auf das Ergebnis warten kann.
 //  Testtasten im Duell wie im Story-Modus: 1 gewinnt sofort, 0 verliert.
@@ -125,6 +129,74 @@ function AcademyDuelIntro({ intro, onCovered, onGone }) {
   );
 }
 
+// ── Kampagnen-Decks: Format der Academy ⇄ Format des Deck-Builders ──
+// Academy (S.decks / S.deck, academy/src/cards-ui.js): { id, name, heroes: [3 Namen], main: { Karte: n }, potions: { Karte: n },
+//   rar: { main: { Karte: { Seltenheit: n } }, potions: { … }, heroes: [{ hero, ability1, ability2 }] } (nur Nicht-Common), cover }.
+// Deck-Builder: { id, name, heroes: [{ hero, ability1, ability2 }], mainDeck: [...], potionDeck: [...], sideDeck: [], rarities, coverCard, isDefault }.
+// Start-Fähigkeiten kommen aus der Kartendatenbank des Spiels (wie academyDeckFromClient in server.js).
+const PP_ACAD_RAR = ['common', 'uncommon', 'rare', 'prismatic', 'super', 'storm', 'spectral', 'stained', 'umbra'];
+function ppAcadDeckToGame(d, activeId) {
+  const db = window.CARDS_BY_NAME || {};
+  const R = (d && d.rar) || {};
+  const zone = (counts, rars) => {
+    const names = [], rr = [];
+    for (const [n, k] of Object.entries(counts || {})) {
+      const nk = Math.max(0, Math.min(60, Math.floor(Number(k) || 0)));
+      const byR = (rars && rars[n]) || {};
+      const pool = [];
+      for (let i = PP_ACAD_RAR.length - 1; i > 0; i--) for (let j = 0; j < (Number(byR[PP_ACAD_RAR[i]]) || 0); j++) pool.push(PP_ACAD_RAR[i]);
+      for (let j = 0; j < nk; j++) { names.push(n); rr.push(pool[j] || 'common'); }
+    }
+    return { names, rr };
+  };
+  const main = zone(d && d.main, R.main), pot = zone(d && d.potions, R.potions);
+  const hs = Array.isArray(d && d.heroes) ? d.heroes : [];
+  const heroes = [0, 1, 2].map(i => {
+    const n = typeof hs[i] === 'string' ? hs[i] : null, c = n ? db[n] : null;
+    return { hero: n, ability1: (c && c.startingAbility1) || null, ability2: (c && c.startingAbility2) || null };
+  });
+  const hr = heroes.map((h, i) => {
+    const x = (Array.isArray(R.heroes) && R.heroes[i]) || {};
+    const ok = (r) => (PP_ACAD_RAR.indexOf(r) >= 0 ? r : 'common');
+    return { hero: ok(x.hero), ability1: ok(x.ability1), ability2: ok(x.ability2) };
+  });
+  return {
+    id: String((d && d.id) || 'd1'), name: String((d && d.name) || 'Academy deck').slice(0, 40),
+    heroes, mainDeck: main.names, potionDeck: pot.names, sideDeck: [],
+    rarities: { main: main.rr, potion: pot.rr, side: [], heroes: hr },
+    coverCard: (d && typeof d.cover === 'string') ? d.cover : '', skins: {}, isDefault: !!activeId && String(d && d.id) === String(activeId),
+  };
+}
+function ppAcadDeckFromGame(g) {
+  const R = (g && g.rarities) || {};
+  const zone = (names, rars) => {
+    const counts = {}, byR = {};
+    (names || []).forEach((n, i) => {
+      if (!n) return;
+      counts[n] = (counts[n] || 0) + 1;
+      const r = (rars && rars[i]) || 'common';
+      if (r !== 'common' && PP_ACAD_RAR.indexOf(r) > 0) { const o = byR[n] || (byR[n] = {}); o[r] = (o[r] || 0) + 1; }
+    });
+    return { counts, byR };
+  };
+  const main = zone(g && g.mainDeck, R.main), pot = zone(g && g.potionDeck, R.potion);
+  const heroes = [], hr = [];
+  ((g && g.heroes) || []).forEach((h, i) => {
+    if (!h || !h.hero) return;
+    heroes.push(h.hero);
+    const x = (R.heroes && R.heroes[i]) || {};
+    hr.push({ hero: x.hero || 'common', ability1: x.ability1 || 'common', ability2: x.ability2 || 'common' });
+  });
+  const rar = {};
+  if (Object.keys(main.byR).length) rar.main = main.byR;
+  if (Object.keys(pot.byR).length) rar.potions = pot.byR;
+  if (hr.some(x => x.hero !== 'common' || x.ability1 !== 'common' || x.ability2 !== 'common')) rar.heroes = hr;
+  const out = { id: g.id, name: g.name || 'Deck', heroes, main: main.counts, potions: pot.counts };
+  if (Object.keys(rar).length) out.rar = rar;
+  if (g.coverCard) out.cover = g.coverCard;
+  return out;
+}
+
 function AcademyScreen() {
   const { setScreen, notify, setBgmMode } = useContext(AppContext);
   const frameRef = useRef(null);
@@ -188,16 +260,29 @@ function AcademyScreen() {
       } else if (m.type === 'sfx') {
         if (window.playSFX && typeof m.name === 'string' && /^[a-z0-9_]+$/.test(m.name)) window.playSFX(m.name, { volume: Math.max(0, Math.min(1, Number(m.vol) || 0.45)) });
       } else if (m.type === 'booster') {
-        // Gleiche Öffnung wie im Shop; das Bild des Packs ist das erste Pack aus boosters.json.
+        // Gleiche Öffnung wie im Shop, mit genau dem Pack, das die Academy geöffnet hat (m.packId aus boosters.json; den Inhalt
+        // hat die Academy aus dessen Pool gewürfelt). Cover: eine der regulären Varianten (Gold/Umbra gibt es nur am Glücksrad).
         const cards = Array.isArray(m.cards) ? m.cards.filter(c => c && typeof c.name === 'string').slice(0, 12) : [];
         const show = (bl) => {
-          const pk = (bl && bl.packs && bl.packs[0]) || null, v = pk && (pk.variants || [])[0];
+          const packs = (bl && bl.packs) || [];
+          const pk = packs.find(p => p.id === m.packId) || packs[0] || null;
+          const reg = pk ? (pk.variants || []).filter(v => !v.special) : [];
+          const v = reg.length ? reg[Math.floor(Math.random() * reg.length)] : (pk && (pk.variants || [])[0]);
           setBooster({ boosters: bl || { packs: [] }, packs: [{ id: 'academy-' + Date.now(), packId: pk ? pk.id : 'academy', variantId: v ? v.id : null, cards, sold: -1, source: 'academy' }] });
         };
         if (window.ppBoosterApi) window.ppBoosterApi.list().then(r => show(r.ok ? r.data : null)).catch(() => show(null)); else show(null);
+      } else if (m.type === 'deck_edit' && Array.isArray(m.decks) && m.owned && typeof m.owned === 'object' && window.DeckBuilder) {
+        // Der Deck-Builder des Spiels im Kampagnen-Modus (app-deckbuilder.jsx, ppAcadDeckApi): nur Rowans Sammlung, nur die
+        // Kampagnen-Decks aus dem Spielstand der Academy (nie die Decks des Kontos). Jede gespeicherte Änderung geht sofort als
+        // { type:'deck_saved', keep:true, decks, activeId, deck } zurück, das Schließen als 'deck_closed'.
+        const decks = m.decks.filter(d => d && typeof d === 'object').slice(0, 60).map(d => ppAcadDeckToGame(d, m.activeId));
+        if (!decks.length) return;
+        if (!decks.some(d => d.isDefault)) decks[0].isDefault = true;
+        if (window.playSFX) window.playSFX('ui_prompt_open');
+        setDeckEdit({ builder: true, key: Date.now(), decks, owned: m.owned });
       } else if (m.type === 'deck_edit') {
-        // Deck-Editor des Spiels (wie im Story-Modus), begrenzt auf Rowans Sammlung. Die Academy schickt Heldennamen;
-        // die Start-Fähigkeiten stehen in der Kartendatenbank.
+        // Ältere Academy-Fassung (ein Deck, Sammlung als Stückzahlen): der schlichte Deck-Editor des Story-Modus.
+        // Die Academy schickt Heldennamen; die Start-Fähigkeiten stehen in der Kartendatenbank.
         const db = window.CARDS_BY_NAME || {};
         const d = m.deck || {};
         const heroes = [0, 1, 2].map(i => {
@@ -220,6 +305,8 @@ function AcademyScreen() {
           deck: m.deck,
           playerName: m.playerName || null,
           playerAvatar: m.playerAvatar || null,
+          // Geschenkte seltenere Kopien im Gegnerdeck ({ Karte: [Seltenheit, …] }, Academy S.npcDeckUp[Figur]).
+          opponentUp: (m.opponentUp && typeof m.opponentUp === 'object') ? m.opponentUp : null,
         });
       }
     };
@@ -314,7 +401,21 @@ function AcademyScreen() {
         <window.BoosterOpening key={booster.packs[0].id} packs={booster.packs} boosters={booster.boosters} sc={0}
           onClaimed={() => {}} local={{ onAdd: () => { setBooster(null); post({ type: 'booster_done' }); } }} />
       )}
-      {deckEdit && window.CampaignDeckEditor && !duelState && (
+      {deckEdit && deckEdit.builder && window.DeckBuilder && !duelState && (
+        <div className="academy-deckbuilder" style={{ position: 'fixed', inset: 0, zIndex: 45, background: 'var(--bg)' }}>
+          <window.DeckBuilder key={deckEdit.key} campaign={{
+            decks: deckEdit.decks,
+            owned: deckEdit.owned,
+            onChange: (list) => {
+              const act = list.find(d => d.isDefault) || list[0];
+              post({ type: 'deck_saved', keep: true, decks: list.map(ppAcadDeckFromGame), activeId: act ? act.id : null, deck: act ? ppAcadDeckFromGame(act) : null });
+            },
+            onClose: () => { if (window.playSFX) window.playSFX('ui_click'); setBgmMode(musicRef.current ? 'campaign:' + musicRef.current : 'menu'); setDeckEdit(null); post({ type: 'deck_closed' }); },
+            onCollection: () => { setBgmMode(musicRef.current ? 'campaign:' + musicRef.current : 'menu'); setDeckEdit(null); post({ type: 'deck_closed', then: 'collection' }); },
+          }} />
+        </div>
+      )}
+      {deckEdit && !deckEdit.builder && window.CampaignDeckEditor && !duelState && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 45 }}>
         <window.CampaignDeckEditor
           state={deckEdit}
