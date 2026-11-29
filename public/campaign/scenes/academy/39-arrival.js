@@ -3,7 +3,7 @@
 // Beim Übertragen: helpers.story (= { world, scenes }) und helpers.data (Personen, Bezeichnungen; siehe data.json) muss der Lader bereitstellen;
 // io.popup({ type: 'aff' | 'met' | 'deck', … }) ist optional (ohne es entfallen nur die Einblendungen).
 // Der Runner muss Texte als Funktion erlauben (text: (s) => …, ausgewertet mit dem Spielstand) und beim card-Schritt die Seltenheit (rarity) beachten; s.deck = Rowans aktuelles Deck, s.owned = Sammlung je Seltenheit.
-const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN } = helpers;
+const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION } = helpers;
 scene("ferry_arrival", {
   background: "ferry_deck",
   steps: [
@@ -39,6 +39,7 @@ scene("ferry_arrival", {
     { when: (s)=>!s.flags["met_hedda"], text: "On the starboard side a tiny girl under a crown of wildflowers is working her way down the line of people with a pen on a string, faster than before, like somebody getting the washing in ahead of rain." },
     { when: (s)=>!!s.flags["met_hedda"], show: "hedda" },
     { when: (s)=>!!s.flags["met_hedda"], text: "On the starboard side Hedda is working her way down the line of people with the pen on its string, faster than before, like somebody getting the washing in ahead of rain." },
+    LEARN("hedda_4"),
     { when: (s)=>!s.flags["met_freya"], show: "freya" },
     { when: (s)=>!s.flags["met_freya"], text: "On the bench bolted to the deckhouse behind her, a paperback lifts a quarter of an inch off a face. One pale eye considers the horn. The book comes down again." },
     { when: (s)=>!!s.flags["met_freya"], show: "freya" },
@@ -247,6 +248,7 @@ scene("arrival_bow", {
       say: "nathan",
       text: "\"Rowan. Can I say a thing? Before everybody comes. It's — I'm glad you took my hand. This morning. When I stuck it out. Everybody else has been running away from me since the harbor, and I was getting really loud about it, so nobody would notice.\""
     },
+    LEARN("nathan_x_loud_cover"),
     { say: "rowan", text: "\"Nathan, you were extremely loud.\"" },
     { say: "nathan", text: "\"It WORKED! You noticed!\"", mood: "happy" },
     { jump: "end_4" },
@@ -257,6 +259,7 @@ scene("arrival_bow", {
       text: "\"Big day, Wildcard! Big day! Do you know what they do on the first night? I read about it. There's a feast and a speech, and somebody gets thrown in the sea. I'm hoping it's not me. I'm hoping it's Baylee.\"",
       mood: "happy"
     },
+    TELL("nathan", "rowan_x_wildcard"),
     { say: "baylee", text: "\"I'd float.\"" },
     { say: "nathan", text: "\"He WOULD.\"", mood: "laughing" },
     { jump: "end_4" },
@@ -265,6 +268,7 @@ scene("arrival_bow", {
       say: "nathan",
       text: "\"Hey.\" A pause, quite uncharacteristic. \"I hope we're okay. I think I talk a lot. People tell me. I'm trying to say that I know that, and I'll — I'll dial it back. For you. By, like, fifteen percent.\""
     },
+    LEARN("nathan_1"),
     { say: "rowan", text: "\"Fifteen percent would be a start.\"" },
     { say: "nathan", text: "\"FIFTEEN! Watch me!\"", mood: "happy" },
     { label: "end_4" },
@@ -281,6 +285,7 @@ scene("arrival_bow", {
     { say: "baylee", text: "\"That's us. That's the last one. Seven.\"" },
     { say: "rowan", text: "\"How can you tell?\"" },
     { say: "baylee", text: "\"It's the one that looks like it's trying not to be noticed.\"" },
+    LEARN("baylee_like_1"),
     {
       run: (s)=>{ s.notes = s.notes || {}; const a = (s.notes["baylee"] = s.notes["baylee"] || []); if (a.indexOf("Notices things and says very little. Likes quiet company.") < 0) a.push("Notices things and says very little. Likes quiet company."); }
     },
@@ -340,6 +345,8 @@ scene("arrival_bow", {
       mood: "grin"
     },
     { say: "ed", alias: "Boy in a battered hat", text: "\"Ed Venture! Lazy V Ranch! The horse is Pickles! Hello!\"" },
+    LEARN("ed_x_lazy_v_ranch"),
+    TELL("nathan", "ed_x_lazy_v_ranch"),
     {
       run: (s,io)=>{ s.names = s.names || {}; if (!s.names["ed"]) s.names["ed"] = "Ed Venture"; if (io && io.popup && !s.flags["met_ed"]) io.popup({ type: 'met', id: "ed", name: "Ed Venture" }); }
     },
@@ -348,13 +355,17 @@ scene("arrival_bow", {
       run: (s)=>{ s.notes = s.notes || {}; const a = (s.notes["ed"] = s.notes["ed"] || []); if (a.indexOf("Hangs off things. Asks whether everything is dangerous, hopefully.") < 0) a.push("Hangs off things. Asks whether everything is dangerous, hopefully."); }
     },
     { label: "end_11" },
+    LEARN("ed_habit", "ed_4"),
     { when: (s)=>!s.flags["met_viktor"], show: "viktor" },
     { when: (s)=>!s.flags["met_viktor"], text: "Right in the point of the bow, where the deck narrows to nothing, a lean man in a wide-brimmed hat with a pale-blue feather in the band has not looked up at any of this." },
     { when: (s)=>!s.flags["met_viktor"], text: "He holds a brass compass flat on his palm, sights along it at the cliff, and writes a small number on a creased map." },
     { when: (s)=>!!s.flags["met_viktor"], show: "viktor" },
     { when: (s)=>!!s.flags["met_viktor"], text: "Right in the point of the bow, Viktor has not looked up at any of this. He holds the compass flat on his palm, sights along it at the cliff, and writes a small number on the map." },
     { say: "viktor", alias: "Man with a compass", text: "\"A little east of the cone. High up. The printed map has trees there.\"" },
+    LEARN("viktor_2"),
     { text: "He says it to the map. Ed hears it anyway, and looks round at him the way a dog looks at somebody who has just picked up a lead." },
+    FEEL("ed", "viktor", 1, "Knew where the waterfall comes from"),
+    TELL("ed", "viktor_2"),
     { when: (s)=>!!s.flags["viktor_notch"], say: "viktor", alias: "Man with a compass", text: "\"Water comes down from somewhere, Rowan. I would start at your notch.\"" },
     { when: (s)=>!(!!s.flags["met_mikoto"]), jump: "next_18" },
     {
@@ -362,6 +373,7 @@ scene("arrival_bow", {
       text: "\"Oh — oh, Rowan, hello. Sorry. Look, there's — I think I have to sit down. Everything is — everything is so much larger than the pictures.\""
     },
     { text: "He laughs, high and brief, and presses a hand over his mouth." },
+    LEARN("mikoto_2"),
     { say: "mikoto", text: "\"Sorry. I'm looking. I'm looking at it.\"" },
     { say: "rowan", text: "\"You can hold the rail if you need to.\"" },
     { say: "mikoto", text: "\"Thank you.\"" },
@@ -378,6 +390,7 @@ scene("arrival_bow", {
       alias: "Apologetic boy",
       text: "\"Sorry. Sorry! I'm — it's just a very big volcano. I'm making a list. I'm — oh, you're looking at me. Mikoto. Yamaguchi. I'm Mikoto, I'm having a very good time, it just doesn't look like it.\""
     },
+    LEARN("mikoto_3", "mikoto_2"),
     {
       run: (s,io)=>{ s.names = s.names || {}; if (!s.names["mikoto"]) s.names["mikoto"] = "Mikoto Yamaguchi"; if (io && io.popup && !s.flags["met_mikoto"]) io.popup({ type: 'met', id: "mikoto", name: "Mikoto Yamaguchi" }); }
     },
@@ -392,6 +405,7 @@ scene("arrival_bow", {
     { say: "mikoto", text: "\"Oh.\"" },
     { text: "His face does something complicated and grateful." },
     { say: "mikoto", text: "\"Oh, that's — thank you. Row-Row. Would it — sorry. May I? Row-Row?\"" },
+    LEARN("mikoto_habit"),
     {
       add: { aff_mikoto: 2 }
     },
@@ -408,7 +422,9 @@ scene("arrival_bow", {
     { when: (s)=>!s.flags["met_tobias"], text: "On the middle bench a broad boy with a broken nose, hands in his pockets, puts out one boot without turning his head and moves the hem aside. It is done so smoothly that the coat's owner never knows." },
     { when: (s)=>!!s.flags["met_tobias"], show: "tobias" },
     { when: (s)=>!!s.flags["met_tobias"], text: "On the middle bench Tobias, hands still in his pockets, puts out one boot without turning his head and moves the hem aside. It is done so smoothly that the coat's owner never knows." },
+    LEARN("tobias_2"),
     { say: "sammy", alias: "Boy in a long black coat", text: "\"The island —\" Low, slow, ominous. A long pause. \"…is actually quite big, isn't it.\"" },
+    LEARN("sammy_habit"),
     { say: "tobias", alias: "Boy with a broken nose", text: "\"Coat like that wants a minder.\" Quietly, to you and not to him. \"Don't tell him it's got one.\"" },
     {
       text: "A bell rings somewhere, thin and bright. The deck lurches an inch to starboard as the ship comes round."
@@ -455,6 +471,7 @@ scene("arrival_stairs", {
     { when: (s)=>!s.flags["met_junho"], text: "Two steps below her a boy in a gold jacket, a stylus behind his ear, has set five identical deck boxes along the tread and is squaring the row against the edge of the step. The step is not quite straight. He has noticed." },
     { when: (s)=>!!s.flags["met_junho"], show: "junho" },
     { when: (s)=>!!s.flags["met_junho"], text: "Two steps below her Jun-ho has set the five deck boxes along the tread and is squaring the row against the edge of the step. The step is not quite straight. He has noticed." },
+    LEARN("junho_5"),
     { when: (s)=>!(!!s.flags["ferry_table_won"]), jump: "next_2" },
     { show: "gideon" },
     {
@@ -520,6 +537,7 @@ scene("arrival_stairs", {
     { when: (s)=>!s.flags["met_gideon"], text: "The pale boy in the white gloves is standing on the bottom step with nothing at all in his hands. Four dark leather cases stand three steps higher, round the feet of a girl who is not looking at them." },
     { say: "gideon", alias: "Boy in white gloves", text: "\"Vance.\"" },
     { say: "gideon", alias: "Boy in white gloves", text: "\"She attacked on turn one. People do.\" A glance up the stairs, and away again. \"I had rather hoped, this once, that somebody would not.\"" },
+    LEARN("gideon_5"),
     { jump: "end_1" },
     { label: "gid_settled" },
     { when: (s)=>!(!!s.flags["ferry_table_settled"]), jump: "next_5" },
@@ -590,7 +608,9 @@ scene("arrival_stairs", {
       alias: "Girl with the bunny clip",
       text: "\"Are we — are you going to the Commons? Bungalow three. I asked. It was in the letter.\""
     },
+    LEARN("inya_x_bungalow3"),
     { say: "rowan", text: "\"Seven.\"" },
+    TELL("inya", "rowan_x_bungalow7"),
     { say: "inya", alias: "Girl with the bunny clip", text: "\"Seven.\"" },
     { text: "She considers it, with the air of a girl memorizing a map." },
     { say: "inya", alias: "Girl with the bunny clip", text: "\"That's — fine. That's four doors down. I'll know where to find you.\"" },
@@ -605,12 +625,14 @@ scene("arrival_stairs", {
     { when: (s)=>!s.flags["met_gideon"], show: "inya" },
     { when: (s)=>!s.flags["met_gideon"], text: "A small girl with mint-green tails held by a bunny clip is standing on the lowest step with a deck box pressed to her chest, and her eyes are fixed on the boy in the white gloves as if he were an exam." },
     { say: "inya", alias: "Girl with the bunny clip", text: "\"…You. The one without the jacket.\"" },
+    TELL("inya", "rowan_x_no_jacket"),
     { say: "rowan", text: "\"Rowan.\"" },
     {
       say: "inya",
       alias: "Girl with the bunny clip",
       text: "\"Inya. Bell. Inya Bell.\" A beat. \"I'm in the Commons. Don't say anything about the bunny.\""
     },
+    LEARN("inya_x_bunny_touchy"),
     {
       run: (s,io)=>{ s.names = s.names || {}; if (!s.names["inya"]) s.names["inya"] = "Inya Bell"; if (io && io.popup && !s.flags["met_inya"]) io.popup({ type: 'met', id: "inya", name: "Inya Bell" }); }
     },
@@ -634,11 +656,13 @@ scene("arrival_stairs", {
       say: "tomi",
       text: "\"Last book of the crossing. First one down the gangway, first one to cry on the pier, and whether the captain gets us tied up without saying 'folks'. That one's already paid out.\""
     },
+    LEARN("tomi_2"),
     { say: "rowan", text: "\"Who's winning?\"" },
     {
       say: "tomi",
       text: "\"The man who's not betting.\" He grins. \"Friend price, Rowan. Everything's friend price. It's very stressful.\""
     },
+    LEARN("tomi_habit"),
     {
       add: { aff_tomi: 1 }
     },
@@ -656,6 +680,8 @@ scene("arrival_stairs", {
       alias: "Boy in a yellow bandana",
       text: "\"Wildcard! No — hold on — you're THE Wildcard. Don't move. Tomás Reyes. Tomi. I run the book.\""
     },
+    LEARN("tomi_2"),
+    TELL("tomi", "rowan_x_wildcard"),
     {
       run: (s,io)=>{ s.names = s.names || {}; if (!s.names["tomi"]) s.names["tomi"] = "Tomás Reyes"; if (io && io.popup && !s.flags["met_tomi"]) io.popup({ type: 'met', id: "tomi", name: "Tomás Reyes" }); }
     },
@@ -669,6 +695,7 @@ scene("arrival_stairs", {
     { when: (s)=>!!s.flags["met_anni"], show: "anni" },
     { when: (s)=>!!s.flags["met_anni"], text: "On the step above him Anni is standing, heels together, although there is room to sit. The booklet is open. The red pen has its cap off." },
     { say: "anni", alias: "Girl with a red pen", text: "\"Organized wagering among students. Section nine, paragraph two. I am entering it a second time, because it is happening a second time.\"" },
+    LEARN("anni_2", "anni_habit"),
     { text: "Tomi turns the binder a few degrees towards her, so that she can copy the odds down correctly." },
     { when: (s)=>!!s.flags["met_anni"], say: "anni", alias: "Girl with a red pen", text: "\"Mr Vance.\" The gray eyes come up for exactly one second. \"Your hood is straight. I am not noting that, either.\"" },
     { when: (s)=>!(!!s.flags["met_noor"]), jump: "next_16" },
@@ -678,6 +705,7 @@ scene("arrival_stairs", {
       say: "noor",
       text: "\"I am on article seven again. Arrival. I find it comforting that there is a rule for it. Clause four: no one may disembark before the gangway. I thought you would like to know.\""
     },
+    LEARN("noor_1"),
     { say: "rowan", text: "\"Thank you, Noor.\"" },
     {
       say: "noor",
@@ -702,6 +730,8 @@ scene("arrival_stairs", {
       alias: "Girl with a rulebook",
       text: "\"Noor Al-Sayed. You are the entrant in ink. I read the list twice. I find that it was nicely typed.\""
     },
+    LEARN("noor_1"),
+    TELL("noor", "rowan_x_wildcard"),
     {
       run: (s,io)=>{ s.names = s.names || {}; if (!s.names["noor"]) s.names["noor"] = "Noor Al-Sayed"; if (io && io.popup && !s.flags["met_noor"]) io.popup({ type: 'met', id: "noor", name: "Noor Al-Sayed" }); }
     },
@@ -711,6 +741,7 @@ scene("arrival_stairs", {
     },
     { label: "end_15" },
     { when: (s)=>!!s.flags["junho_v5"], say: "junho", alias: "Boy with a row of boxes", text: "\"Rowan. Version nine. Your queue is still in it. I have added the word 'please', and I am not sure it survives review.\"" },
+    { when: (s)=>!!s.flags["junho_v5"], ...LEARN("junho_4") },
     { when: (s)=>!((!!s.flags["met_livvie"]&&!!s.flags["livvie_fed"])), jump: "next_19" },
     { text: "Livvie has come up the stairs behind you, eating a cinnamon roll in tiny, exact bites, with the other hand cupped under it to catch the crumbs." },
     { say: "livvie", text: "\"Quick thing.\"" },
@@ -719,6 +750,7 @@ scene("arrival_stairs", {
       say: "livvie",
       text: "\"The Commons kitchen is the first bungalow. Mama Odalys runs it. Breakfast at six, supper at six. Do not be late. Do not be early. Do not say the word 'diet'.\""
     },
+    LEARN("odalys_x_kitchen_rules"),
     { say: "rowan", text: "\"Is that all?\"" },
     { say: "livvie", text: "\"That's the whole payment. I've priced it. It's about right.\"" },
     { text: "A tiny, sideways look to see if it landed." },
@@ -742,6 +774,7 @@ scene("arrival_stairs", {
       say: "livvie",
       text: "\"The Commons kitchen is the first bungalow. Mama Odalys. Breakfast at six, supper at six. Do not be late.\""
     },
+    LEARN("odalys_x_kitchen_rules"),
     { say: "rowan", text: "\"That's useful. Thank you.\"" },
     { say: "livvie", text: "\"That one was a free sample.\" A tiny, sideways look. \"Don't get used to it.\"" },
     { flag: "livvie_tip_odalys" },
@@ -760,6 +793,7 @@ scene("arrival_stairs", {
     { say: "livvie", alias: "Girl with a clipboard", text: "\"Quick thing. You look like you've not eaten.\"" },
     { text: "She says it to the clipboard, and then, before you can answer, as if you had asked her the same:" },
     { say: "livvie", alias: "Girl with a clipboard", text: "\"I've eaten. I had a big breakfast. Livvie Thana.\"" },
+    LEARN("livvie_7"),
     {
       run: (s,io)=>{ s.names = s.names || {}; if (!s.names["livvie"]) s.names["livvie"] = "Livvie Thana"; if (io && io.popup && !s.flags["met_livvie"]) io.popup({ type: 'met', id: "livvie", name: "Livvie Thana" }); }
     },
@@ -768,6 +802,7 @@ scene("arrival_stairs", {
       run: (s)=>{ s.notes = s.notes || {}; const a = (s.notes["livvie"] = s.notes["livvie"] || []); if (a.indexOf("Says she has eaten. Says it to her clipboard.") < 0) a.push("Says she has eaten. Says it to her clipboard."); }
     },
     { label: "end_18" },
+    LEARN("livvie_habit"),
     { when: (s)=>!s.flags["eloise_time_promise"], jump: "eloise_plain" },
     { show: "eloise" },
     { text: "You climb past the row of deck boxes and stand a step below Eloise, where the sun comes round the funnel, the way you stood for her at the window. You do not say it like a bell. You do not say anything." },
@@ -780,6 +815,7 @@ scene("arrival_stairs", {
     { jump: "eloise_end" },
     { label: "eloise_plain" },
     { when: (s)=>!!s.flags["met_eloise"], say: "eloise", alias: "Girl in a red beret", text: "\"Oh — the berry. Stay there a second. You've got the whole sky round you.\"" },
+    { when: (s)=>!!s.flags["met_eloise"], ...LEARN("eloise_7") },
     { label: "eloise_end" },
     { time: 3 }
   ]
@@ -801,6 +837,7 @@ scene("arrival_stern", {
     { when: (s)=>!!s.flags["met_cas"], show: "cas" },
     { when: (s)=>!!s.flags["met_cas"], text: "At the flagstaff Cas is still on air, with his back to the wake and the lead of his microphone still plugged into nothing." },
     { say: "cas", alias: "Boy with a microphone", text: "\"…and we're into the closing minutes here on the stern deck. The wake is as straight as it has been all morning, the island is coming round onto the bow, and on the bollard the lady with the orange bows is about to address the nation.\"" },
+    LEARN("cas_1", "cas_2"),
     { when: (s)=>!(!!s.flags["met_marit"]), jump: "next_2" },
     {
       say: "marit",
@@ -814,12 +851,14 @@ scene("arrival_stern", {
     },
     { say: "rowan", text: "\"Marit, please sit down. You're on a bollard.\"" },
     { say: "marit", text: "\"A bollard is a **PLINTH!**\"", shake: true },
+    LEARN("marit_habit"),
     { when: (s)=>!(((s.vars["aff_marit"]||0)>=13)), jump: "next_4" },
     { text: "She drops, abruptly, out of the big voice, into the quick wry one." },
     {
       say: "marit",
       text: "\"I'm really glad you came to find me. I wasn't going to say that, there's a whole speech. It's got a pause in it. But you're here, and — it'd be silly not to say it.\""
     },
+    LEARN("marit_x_real_voice"),
     {
       add: { aff_marit: 2 }
     },
@@ -840,12 +879,14 @@ scene("arrival_stern", {
       text: "\"**ACT ONE, SCENE LAST!** The voyage ends! The island RISES! And there — look! — a **STRANGER** on the stern deck, in a rain jacket, who has no idea what comes *next!*\"",
       shake: true
     },
+    TELL("marit", "rowan_x_no_jacket"),
     {
       say: "marit",
       alias: "Girl on a bollard",
       text: "\"Marit Solberg! Theater kid **EXTRAORDINAIRE!** We have not met, and I already love you, I have *decided* you are the lead!\"",
       shake: true
     },
+    LEARN("marit_habit"),
     {
       run: (s,io)=>{ s.names = s.names || {}; if (!s.names["marit"]) s.names["marit"] = "Marit Solberg"; if (io && io.popup && !s.flags["met_marit"]) io.popup({ type: 'met', id: "marit", name: "Marit Solberg" }); }
     },
@@ -855,6 +896,7 @@ scene("arrival_stern", {
     },
     { say: "rowan", text: "\"Rowan. I'm not sure I'd know what to do with a lead.\"" },
     { say: "marit", text: "\"Nobody does! That's what *rehearsals* are for!\"", shake: true },
+    LEARN("marit_2"),
     { label: "end_1" },
     { when: (s)=>!(!!s.flags["met_sunny"]), jump: "next_7" },
     { say: "sunny", text: "\"Wildcard! Come and look at THIS, I'm going to have a heart attack.\"" },
@@ -867,6 +909,7 @@ scene("arrival_stern", {
     },
     { say: "rowan", text: "\"Two days isn't that long.\"" },
     { say: "sunny", text: "\"It's an *eternity.*\"" },
+    LEARN("sunny_2"),
     { jump: "end_6" },
     { label: "next_7" },
     { show: "sunny" },
@@ -884,6 +927,7 @@ scene("arrival_stern", {
       alias: "Girl on the rail",
       text: "\"Sunny Aldane. Lifeguard. Sports scholarship. I've been looking forward to a swim for two *days*, which I understand is not long, but it is to *me!*\""
     },
+    LEARN("sunny_1", "sunny_2"),
     {
       run: (s,io)=>{ s.names = s.names || {}; if (!s.names["sunny"]) s.names["sunny"] = "Sunny Aldane"; if (io && io.popup && !s.flags["met_sunny"]) io.popup({ type: 'met', id: "sunny", name: "Sunny Aldane" }); }
     },
@@ -892,6 +936,7 @@ scene("arrival_stern", {
       run: (s)=>{ s.notes = s.notes || {}; const a = (s.notes["sunny"] = s.notes["sunny"] || []); if (a.indexOf("Lifeguard on a sports scholarship. Says exactly what she thinks.") < 0) a.push("Lifeguard on a sports scholarship. Says exactly what she thinks."); }
     },
     { label: "end_6" },
+    TELL("sunny", "rowan_x_wildcard"),
     { when: (s)=>!s.flags["met_freddie"], show: "freddie" },
     { when: (s)=>!s.flags["met_freddie"], text: "A girl with wet red hair and diving goggles pushed up on her forehead, a gold jacket with a white, gold-edged collar worn open over a swimsuit, is climbing the stern rail." },
     { when: (s)=>!!s.flags["met_freddie"], text: "Freddie is climbing the stern rail: wet red hair, diving goggles pushed up on her forehead, the gold jacket open over her swimsuit." },
@@ -925,6 +970,8 @@ scene("arrival_stern", {
     { say: "sunny", alias: "Girl on the rail", text: "\"FREDDIE. Get *down*.\"" },
     { say: "freddie", alias: "Girl with goggles on her head", text: "\"It's a very short regulation!\"" },
     { label: "end_9" },
+    LEARN("freddie_x_swimmer"),
+    TELL("freddie", "rowan_x_no_jacket"),
     {
       text: "The jacket is warm from the sun. The girl it belongs to is already halfway over the rail with one foot on the outer bar, and the sea is a long way down."
     },
@@ -941,6 +988,7 @@ scene("arrival_stern", {
     { label: "opt_13" },
     { say: "rowan", text: "\"Freddie, the captain will have your head. Come back over.\"" },
     { say: "freddie", text: "\"Oh, *you're* no fun. Neither of you is any fun. I've got *five brothers* at home for that.\"" },
+    LEARN("freddie_x_five_brothers"),
     {
       text: "She comes back over the rail like a cat from a garden wall and lands on her feet beside Sunny, who is gripping the back of her swimsuit strap with an expression of pure loving violence."
     },
@@ -965,6 +1013,7 @@ scene("arrival_stern", {
     {
       text: "She is gone before the word has finished. A long, clean, glittering arc over the stern rail and a very small white splash a long way down."
     },
+    WITNESS(["rowan", "sunny", "cas", "jessica", "ashton", "marit", "victoria", "rafa"], "freddie_x_jumped_ferry"),
     {
       text: "From somewhere over the bridge wing comes the captain's voice, not on the loudspeaker this time, just a man at the end of his patience: \"THAT'S THIRTY-SEVEN. THAT'S THIRTY-SEVEN, AND NOT THIRTY-EIGHT, AND I WILL HAVE A WORD.\""
     },
@@ -976,7 +1025,9 @@ scene("arrival_stern", {
     {
       text: "A whoop, a splash, and then two figures in the white water, one cheering, one swearing, both laughing."
     },
+    FEEL("freddie", "sunny", 1, "Jumped in after her"),
     { say: "cas", alias: "Boy with a microphone", text: "\"Two in the water! A clean entry from the first, an enthusiastic one from the second. The commentary box would like it on record that it advised nobody.\"" },
+    WITNESS(["freddie", "sunny", "cas", "jessica", "ashton", "marit", "victoria", "rafa"], "rowan_x_freddie_jump"),
     {
       add: { aff_freddie: 4 }
     },
@@ -1044,6 +1095,7 @@ scene("arrival_stern", {
       run: (s)=>{ s.notes = s.notes || {}; const a = (s.notes["jessica"] = s.notes["jessica"] || []); if (a.indexOf("Formal and gracious. Will not leave her casket.") < 0) a.push("Formal and gracious. Will not leave her casket."); }
     },
     { label: "end_16" },
+    LEARN("jessica_1"),
     { when: (s)=>!(!!s.flags["met_ashton"]), jump: "next_20" },
     { say: "ashton", text: "\"Vance! Rescue me.\"" },
     {
@@ -1055,6 +1107,7 @@ scene("arrival_stern", {
     },
     { say: "rowan", text: "\"You're not.\"" },
     { say: "ashton", text: "\"I am, old thing! I'm ten per cent less ignored than I was at breakfast.\"" },
+    LEARN("ashton_habit"),
     { jump: "end_19" },
     { label: "next_20" },
     { show: "ashton" },
@@ -1066,6 +1119,7 @@ scene("arrival_stern", {
       alias: "Boy with a rose",
       text: "\"Ashton Beaumont-Lyle. You'll know the name. If you don't, nobody does.\" He does not look round. \"I'm told you are the entrant in ink. I have prepared a speech for the lady. It has four paragraphs and a joke about gulls.\""
     },
+    TELL("ashton", "rowan_x_wildcard"),
     {
       run: (s,io)=>{ s.names = s.names || {}; if (!s.names["ashton"]) s.names["ashton"] = "Ashton Beaumont-Lyle"; if (io && io.popup && !s.flags["met_ashton"]) io.popup({ type: 'met', id: "ashton", name: "Ashton Beaumont-Lyle" }); }
     },
@@ -1074,14 +1128,17 @@ scene("arrival_stern", {
       run: (s)=>{ s.notes = s.notes || {}; const a = (s.notes["ashton"] = s.notes["ashton"] || []); if (a.indexOf("Carries a rose, and a four-paragraph speech for the girl with the caskets.") < 0) a.push("Carries a rose, and a four-paragraph speech for the girl with the caskets."); }
     },
     { label: "end_19" },
+    LEARN("ashton_x_courting_jessica"),
     { when: (s)=>!s.flags["met_rafa"], show: "rafa" },
     { when: (s)=>!s.flags["met_rafa"], text: "A round-faced, broad-shouldered boy in a chef's bandana, with a green stalk going from one corner of his mouth to the other, is working his way along the rail with an onion crate on his hip, taking tin mugs out of people's hands." },
     { when: (s)=>!!s.flags["met_rafa"], show: "rafa" },
     { when: (s)=>!!s.flags["met_rafa"], text: "Rafa is working his way along the rail with an onion crate on his hip, taking tin mugs out of people's hands. The green stalk has changed sides again." },
+    LEARN("rafa_4"),
     { say: "rafa", alias: "Boy in a chef's bandana", text: "\"Mugs, please. Mugs. I promised the lady downstairs every one of them back, and I am two short and not looking at the sea.\"" },
     { text: "He takes one off the rail at Ashton's elbow, looks into it, and then at Ashton, with professional sorrow." },
     { say: "rafa", alias: "Boy in a chef's bandana", text: "\"Half. A speech in four paragraphs, and the man stops at half a mug. This is why she is looking at the water.\"" },
     { when: (s)=>!!s.flags["rafa_fed_rowan"], say: "rafa", alias: "Boy in a chef's bandana", text: "\"Rowan.\" The same look goes over you, and comes back better pleased. \"One mug better than this morning. On land I find you something you have to chew.\"" },
+    { when: (s)=>!!s.flags["rafa_fed_rowan"], ...LEARN("rafa_1") },
     { when: (s)=>!(!!s.flags["met_victoria"]), jump: "next_23" },
     { say: "victoria", text: "\"Rowan.\"" },
     {
@@ -1114,6 +1171,7 @@ scene("arrival_stern", {
       alias: "Girl with a parasol",
       text: "\"Forty-one.\" She turns her head, slowly. \"I was counting the palm trees on the nearest slope. There are forty-one. I wished to know. Victoria Capulet.\""
     },
+    LEARN("victoria_x_counts"),
     {
       run: (s,io)=>{ s.names = s.names || {}; if (!s.names["victoria"]) s.names["victoria"] = "Victoria Capulet"; if (io && io.popup && !s.flags["met_victoria"]) io.popup({ type: 'met', id: "victoria", name: "Victoria Capulet" }); }
     },
@@ -1157,6 +1215,7 @@ scene("arrival_mid", {
       alias: "Girl with a camera",
       text: "\"You! Stranger! Yes, you! Stand there. No, there. No — in front of the lifeboat. Perfect. Hold it —\" Click. \"Pippa Lund. I'm the photographer. Nobody asked me to be. I've shot twelve people now. Everyone's got the same face when the island arrives. It's lovely.\""
     },
+    LEARN("pippa_x_photographer"),
     PHOTO("rowan_arrival", "Rowan in front of the lifeboat as the island arrives", { who: ["rowan"] }),
     PHOTO("arrival_twelve", "Twelve people with the same face as the island arrives", { who: [], off: true }),
     {
@@ -1167,6 +1226,7 @@ scene("arrival_mid", {
       run: (s)=>{ s.notes = s.notes || {}; const a = (s.notes["pippa"] = s.notes["pippa"] || []); if (a.indexOf("Photographs everyone. Film only.") < 0) a.push("Photographs everyone. Film only."); }
     },
     { label: "end_1" },
+    LEARN("pippa_habit"),
     { when: (s)=>!(!!s.flags["met_georgie"]), jump: "next_5" },
     { text: "Georgie is standing on the lowest rung of the lifeboat ladder, with a deck box in one hand and the green dragon plush in the other, and her eyes are enormous." },
     { text: "She has not said anything, but she is smiling, a small, astonished, private smile, the way you smile when you are alone with a thing you love." },
@@ -1205,8 +1265,10 @@ scene("arrival_mid", {
       run: (s)=>{ s.notes = s.notes || {}; const a = (s.notes["georgie"] = s.notes["georgie"] || []); if (a.indexOf("Very shy. Carries a dragon plush named Ember.") < 0) a.push("Very shy. Carries a dragon plush named Ember."); }
     },
     { label: "end_4" },
+    LEARN("georgie_2"),
     { when: (s)=>!(!!s.flags["met_branden"]), jump: "next_8" },
     { say: "branden", text: "\"ROWAN! Jacketless! Look! I've got it!\"" },
+    TELL("branden", "rowan_x_no_jacket"),
     {
       text: "He is holding the lifebuoy over his head like a trophy, and he is, with great delicacy, not looking at the bridge wing."
     },
@@ -1219,6 +1281,7 @@ scene("arrival_mid", {
     { when: (s)=>!(!!s.flags["branden_prank_buddy"]), jump: "next_10" },
     { say: "branden", text: "\"Rowan! Tell him it's an exercise! You timed it! You're my WITNESS!\"" },
     { say: "rowan", text: "\"I timed it, Captain. It was eleven seconds.\"" },
+    WITNESS(["branden", "pippa", "georgie", "rana", "teobalt"], "rowan_x_covered_branden"),
     { name: "Captain Stroud", text: "Eleven seconds is a *record*, young man. Put it back." },
     {
       add: { aff_branden: 2 }
@@ -1248,6 +1311,7 @@ scene("arrival_mid", {
       alias: "Flame-haired kid",
       text: "\"…Technically it's an *exercise*.\" A sidelong look. \"Branden Sunflower. National champion. Ten and under. Two years running. You can write it down.\""
     },
+    LEARN("branden_1"),
     {
       run: (s,io)=>{ s.names = s.names || {}; if (!s.names["branden"]) s.names["branden"] = "Branden Sunflower"; if (io && io.popup && !s.flags["met_branden"]) io.popup({ type: 'met', id: "branden", name: "Branden Sunflower" }); }
     },
@@ -1256,12 +1320,15 @@ scene("arrival_mid", {
       run: (s)=>{ s.notes = s.notes || {}; const a = (s.notes["branden"] = s.notes["branden"] || []); if (a.indexOf("Ten, loud, and a national champion. Pranks everyone.") < 0) a.push("Ten, loud, and a national champion. Pranks everyone."); }
     },
     { label: "end_7" },
+    LEARN("branden_2"),
+    WITNESS(["georgie", "pippa", "rana", "teobalt"], "branden_2"),
     { when: (s)=>!s.flags["met_maisie"], show: "maisie" },
     { when: (s)=>!s.flags["met_maisie"], text: "A girl in oil-stained overalls, with a black jacket knotted round her waist and welding goggles holding back a great deal of copper-brown hair, has walked straight past him to the empty bracket on the rail, and is running a thumb along it." },
     { when: (s)=>!!s.flags["met_maisie"], show: "maisie" },
     { when: (s)=>!!s.flags["met_maisie"], text: "Maisie has walked straight past him to the empty bracket on the rail, and is running a thumb along it." },
     { say: "maisie", alias: "Girl in welding goggles", text: "\"No wonder it came away so easy. Spring's gone, look. That's not theft, love, that's gravity with a helper.\"" },
     { text: "She takes a screwdriver out of her hair and has the bracket tight again in four turns. The buoy will now have to be put back properly, which she seems to regard as the whole point." },
+    LEARN("maisie_2"),
     { when: (s)=>!(!!s.flags["met_rana"]), jump: "next_14" },
     { show: "rana" },
     {
@@ -1276,6 +1343,7 @@ scene("arrival_mid", {
       say: "rana",
       text: "\"It's pretty. I know it's pretty. I know what it looks like when it's —\" She stops. \"…I've seen it before. Last year. Don't ask.\""
     },
+    LEARN("rana_x_seen_island_before"),
     {
       run: (s)=>{ s.notes = s.notes || {}; const a = (s.notes["rana"] = s.notes["rana"] || []); if (a.indexOf("Has been to the island before. Will not say why.") < 0) a.push("Has been to the island before. Will not say why."); }
     },
@@ -1359,11 +1427,13 @@ scene("arrival_mid", {
       middle: "\"You are in the middle. It is alphabetical. It is the most restful place on a list.\"", end: "\"You are near the end. It is alphabetical. It is nothing personal.\"",
       last: "\"You are last. It is alphabetical. It is nothing personal.\"" })[ALPHA(s).where] },
     { label: "end_19" },
+    LEARN("teobalt_x_unloading_order"),
     { when: (s)=>!s.flags["met_leona"], show: "leona" },
     { when: (s)=>!s.flags["met_leona"], text: "A yard from his elbow, in plain view, a girl with mousy-brown hair and a canvas satchel with a broken buckle is waiting to be counted. He counts the crate beside her." },
     { when: (s)=>!!s.flags["met_leona"], show: "leona" },
     { when: (s)=>!!s.flags["met_leona"], text: "A yard from his elbow, in plain view, Leona is waiting to be counted. He counts the crate beside her." },
     { say: "leona", alias: "Girl with a satchel", text: "\"He has counted me twice and missed me three times. I think it comes out even.\"" },
+    LEARN("leona_x_unnoticed"),
     { when: (s)=>!(!!s.flags["met_pippa"]), jump: "next_26" },
     { text: "Pippa jumps off the crate with the camera held out in front of her like a lantern." },
     {
@@ -1387,16 +1457,20 @@ scene("arrival_mid", {
     { when: (s)=>!!s.flags["met_fiona"], text: "At the end of the line Fiona comes to a halt under the black parasol, exactly where the shadow of the funnel stops." },
     { say: "pippa", text: "\"Parasol! Could you smile? Only a bit. Only on one side.\"" },
     { say: "fiona", alias: "Girl in black lace", text: "\"No. I shall stand very still instead. It is the same service, and it lasts longer.\"" },
+    LEARN("fiona_dislike_4"),
+    TELL("pippa", "fiona_dislike_4"),
     { when: (s)=>!s.flags["met_trixie"], show: "trixie" },
     { when: (s)=>!s.flags["met_trixie"], text: "The girl beside her is finding stillness a good deal harder. A yellow-and-black striped shirt, two bunches of honey-blonde hair, up on her toes and off them again — and one finger held out dead level, with something very small walking along it." },
     { when: (s)=>!!s.flags["met_trixie"], show: "trixie" },
     { when: (s)=>!!s.flags["met_trixie"], text: "Beside her Trixie is finding stillness a good deal harder: up on her toes and off them again, with one finger held out dead level for Belinda." },
+    { when: (s)=>!!s.flags["met_trixie"], ...LEARN("trixie_1") },
     { when: (s)=>!s.flags["met_hedda"], show: "hedda" },
     { when: (s)=>!s.flags["met_hedda"], text: "A megaphone comes up over the front row. Somewhere underneath it there is a crown of wildflowers." },
     { when: (s)=>!!s.flags["met_hedda"], show: "hedda" },
     { when: (s)=>!!s.flags["met_hedda"], text: "A megaphone comes up over the front row. Somewhere underneath it there is Hedda." },
     { when: (s)=>!s.flags["hedda_signed"], say: "hedda", alias: "Girl with a petition", text: "\"AFTER THE PHOTOGRAPH NOBODY LEAVES WITHOUT SIGNING! THE PEN IS ON A STRING! IT CAN'T GET AWAY EITHER!\"" },
     { when: (s)=>!!s.flags["hedda_signed"], say: "hedda", alias: "Girl with a petition", text: "\"AFTER THE PHOTOGRAPH NOBODY LEAVES WITHOUT SIGNING! — Not you, Vance. You're on the page. Stand there and look signed.\"" },
+    LEARN("hedda_1", "hedda_4", "hedda_habit"),
     { say: "pippa", text: "\"Everyone say — I don't know — 'island'!\"" },
     { text: "All of you, awkwardly, in a ragged line, say \"island.\"" },
     { text: "Click." },
@@ -1419,6 +1493,7 @@ scene("arrival_mid", {
     },
     PHOTO("arrival_twelve", "Twelve people with the same face as the island arrives", { who: [], off: true }),
     { say: "pippa", text: "\"That's — nobody ever — it's a rule. There's always one person behind the —\"" },
+    LEARN("pippa_3"),
     {
       text: "She stops. She looks at the camera, and at you, and at the lifeboat ladder behind her, where Georgie has stopped breathing."
     },
@@ -1430,12 +1505,14 @@ scene("arrival_mid", {
     { text: "She looks at it. Her face does something you cannot name, and you press the shutter." },
     { text: "Click." },
     PHOTO("pippa_by_rowan", "Pippa in front of the island, trying not to pose (taken by Rowan, with her camera)", { who: ["pippa"] }),
+    WITNESS(["pippa", "georgie", "branden", "rana", "teobalt", "freya", "fiona", "trixie", "hedda"], "rowan_x_photographed_pippa"),
     { say: "pippa", text: "\"…\" She is very quiet. \"Is that — how did it look?\"" },
     { say: "rowan", text: "\"Like you.\"" },
     {
       say: "pippa",
       text: "\"…That's the nicest thing anyone's ever said about a photograph.\" A very small, unguarded smile. \"Thank you.\""
     },
+    LEARN("pippa_8"),
     {
       run: (s)=>{ s.notes = s.notes || {}; const a = (s.notes["pippa"] = s.notes["pippa"] || []); if (a.indexOf("Never appears in her own photographs. You took one of her.") < 0) a.push("Never appears in her own photographs. You took one of her."); }
     },
@@ -1492,6 +1569,7 @@ scene("arrival_finale", {
     { when: (s)=>!!s.flags["eloise_time_promise"]&&!s.flags["eloise_time_kept"], think: "I told Eloise I'd say when we were nearly in. Somebody has turned her round. It wasn't me." },
     { when: (s)=>!s.flags["freddie_jumped"], text: "Thirty-eight, counting you. Red, gold and black, and one rain jacket." },
     { when: (s)=>!!s.flags["freddie_jumped"], text: "Thirty-eight came aboard, counting you. The rails hold thirty-six; the other two are dark heads in the water off the quarter, racing the ship to the pier. Red, gold and black, and one rain jacket with a gold one over its arm." },
+    { when: (s)=>!!s.flags["freddie_jumped"], ...WITNESS(["nathan", "baylee", "viktor", "eberhart", "sammy", "dmitri", "tobias", "trixie", "freya"], "freddie_x_jumped_ferry") },
     { enter: "nathan" },
     { enter: "baylee" },
     {
@@ -1558,6 +1636,7 @@ scene("arrival_finale", {
     { label: "next_14" },
     { label: "end_13" },
     { say: "trixie", alias: "Girl in a striped shirt", text: "\"Wave slowly, though! Everybody, slowly! There's somebody very small on board who's never seen land before!\"" },
+    LEARN("trixie_1"),
     { when: (s)=>!(!!s.flags["met_ed"]), jump: "next_16" },
     {
       say: "ed",
@@ -1577,6 +1656,7 @@ scene("arrival_finale", {
     { label: "next_18" },
     { label: "end_17" },
     { say: "freya", alias: "Girl under a book", text: "\"It is too warm, and it is not yet eleven. I intend to complain about this island for years.\"" },
+    LEARN("freya_dislike_6"),
     { when: (s)=>!(!!s.flags["met_marit"]), jump: "next_20" },
     {
       say: "marit",

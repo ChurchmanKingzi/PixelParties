@@ -12,8 +12,10 @@ scene("stern_first", {
     { text: "It is quieter here than forward. The mainland is gone." },
     { show: "marit" },
     { text: "Half a dozen people are scattered across the deck, each in their own small piece of calm, and none of them is quarreling with anybody. A girl is reciting to the gulls." },
+    LEARN("marit_x_declaims"),
     { show: ["ashton", "victoria"] },
     { text: "A boy is standing very nobly at the rail holding a rose. Beside the cage, a very still girl in a ruffled dress sits alone under a parasol." },
+    LEARN("ashton_1", "victoria_1"),
     { think: "So this is where people go who want to meet each other." },
     { time: 3 }
   ]
@@ -33,6 +35,7 @@ scene("stern_wake", {
     {
       text: "Something small and round has rolled into the corner by the scuppers and is rattling there with every swell. A black lens cap, with a name scratched inside it in careful capitals: LUND P."
     },
+    LEARN("pippa_x_camera"),
     { think: "Somebody on this ship is going to be very unhappy about this." },
     { item: "Pippa's lens cap" },
     { flag: "found_lenscap" },
@@ -63,6 +66,7 @@ scene("stern_cage", {
     },
     { text: "You read some. HALVORSEN B. — FRAGILE (a very large hard case that you suspect holds nothing breakable at all)." },
     { text: "WHISPER N. — OPEN ME AND DIE (a battered duffel, with a smaller, tidier label beneath that says in another hand: *please don't*). CAPULET V. — HANDLE WITH GRACE. LUND P. — CAMERA, DON'T. THANA O. — one small bag, tied twice." },
+    LEARN("nathan_x_duffel_label", "pippa_x_camera", "livvie_x_one_small_bag"),
     {
       text: "At the bottom of the pile, sagging, you find your own duffel. The label says, in Aunt Dee's handwriting: ROWAN — CALL HER WHEN YOU LAND."
     },

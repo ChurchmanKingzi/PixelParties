@@ -1,0 +1,64 @@
+{
+ "facts": {
+  "rowan_x_wildcard": {
+   "who": "rowan",
+   "cat": "history",
+   "text": "He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour."
+  },
+  "rowan_x_prize_deck": {
+   "who": "rowan",
+   "cat": "deck",
+   "text": "His deck is the Wildcard Qualifier prize print: his winning list, all Commons, new and unsleeved."
+  },
+  "rowan_x_online_handle": {
+   "who": "rowan",
+   "cat": "history",
+   "text": "Online he plays as Best_Tarleinn and sits in the top ten of his age bracket."
+  },
+  "rowan_x_hands_shake": {
+   "who": "rowan",
+   "cat": "tic",
+   "text": "His hands shake at a physical table until the first card goes down."
+  },
+  "rowan_x_aunt_dee": {
+   "who": "rowan",
+   "cat": "family",
+   "text": "He was raised by his Aunt Dee above her laundromat."
+  },
+  "rowan_x_hometown": {
+   "who": "rowan",
+   "cat": "family",
+   "text": "He comes from a rainy northern port town."
+  },
+  "rowan_x_no_jacket": {
+   "who": "rowan",
+   "cat": "history",
+   "text": "He arrived without a red jacket; his was issued on the island."
+  },
+  "rowan_x_bungalow7": {
+   "who": "rowan",
+   "cat": "history",
+   "text": "He lives in Bungalow 7 in the Commons with Nathan and Baylee."
+  },
+  "rowan_x_cp_major": {
+   "who": "rowan",
+   "cat": "history",
+   "text": "He studies Competitive Play."
+  },
+  "rowan_x_first_table": {
+   "who": "rowan",
+   "cat": "history",
+   "text": "He had never played on a physical table in front of people before the placements."
+  },
+  "rowan_x_fast_deck": {
+   "who": "rowan",
+   "cat": "skill",
+   "text": "His deck is very fast; he finishes games long before most tables."
+  },
+  "rowan_x_placement_record": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "How Rowan did in the placements (his record and provisional rank)."
+  }
+ }
+}

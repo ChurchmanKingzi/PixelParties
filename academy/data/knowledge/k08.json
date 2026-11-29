@@ -1,0 +1,6413 @@
+{
+ "facts": {
+  "fiona_x_mother_stationery": {
+   "who": "fiona",
+   "cat": "family",
+   "text": "Her mother sends her the funeral home's black-edged stationery by the ream.",
+   "deep": false
+  },
+  "fiona_x_porch_flowers": {
+   "who": "fiona",
+   "cat": "event",
+   "text": "Somebody keeps leaving unsigned flowers from the Tower planters on her porch, and she means to find out who.",
+   "deep": false
+  },
+  "fiona_x_blackport_cards": {
+   "who": "fiona",
+   "cat": "history",
+   "text": "She shares her name with the Fiona cards, the Princess of Blackport and the Empty Vessel, and has been asked which she is since she was fourteen.",
+   "deep": false
+  },
+  "fiona_x_surnames": {
+   "who": "fiona",
+   "cat": "habit",
+   "text": "She calls people by their surnames; Pippa thinks it is her way of liking them.",
+   "deep": false
+  },
+  "fiona_x_old_manners": {
+   "who": "fiona",
+   "cat": "like",
+   "text": "She approves of old-fashioned manners, such as a kiss on the hand, correctly done.",
+   "deep": false
+  },
+  "fiona_x_loves_loophole": {
+   "who": "fiona",
+   "cat": "like",
+   "text": "She respects a good loophole; her mother, she says, would offer its finder a job.",
+   "deep": false
+  },
+  "fiona_x_aunt_hearse": {
+   "who": "fiona",
+   "cat": "family",
+   "text": "Her family once had a hearse that would only start for her aunt.",
+   "deep": false
+  },
+  "fiona_x_window_candle": {
+   "who": "fiona",
+   "cat": "family",
+   "text": "In her family a candle burns in the front window while one of them is away; her mother keeps one for her, so she keeps one here to answer it.",
+   "deep": false
+  },
+  "fiona_x_homesick": {
+   "who": "fiona",
+   "cat": "trait",
+   "text": "She has been homesick since the ferry and misses her mother, and finds that mortifying.",
+   "deep": true
+  },
+  "fiona_x_nineteen": {
+   "who": "fiona",
+   "cat": "body",
+   "text": "She is nineteen.",
+   "deep": false
+  },
+  "fiona_x_real_voice": {
+   "who": "fiona",
+   "cat": "trait",
+   "text": "Her real voice is light, high and northern; the deep one is put on.",
+   "deep": true
+  },
+  "baylee_x_slow_player": {
+   "who": "baylee",
+   "cat": "skill",
+   "text": "He plays cards slowly and says so himself: 'Slow.'",
+   "deep": false
+  },
+  "baylee_x_cow_daisy": {
+   "who": "baylee",
+   "cat": "family",
+   "text": "One of the cows he talks to in his sleep is called Daisy.",
+   "deep": false
+  },
+  "freya_x_dmitri_lighthouse": {
+   "who": "freya",
+   "cat": "relation",
+   "text": "She calls Dmitri her lighthouse; he comes to walk her home when she has had too much.",
+   "deep": false
+  },
+  "leona_x_overlooked": {
+   "who": "leona",
+   "cat": "trait",
+   "text": "People tend to overlook her, and she says so mildly: they generally have to look for her.",
+   "deep": false
+  },
+  "leona_x_first_name": {
+   "who": "leona",
+   "cat": "trait",
+   "text": "She goes by her first name and prefers it.",
+   "deep": false
+  },
+  "leona_x_observant": {
+   "who": "leona",
+   "cat": "skill",
+   "text": "She quietly notices everything in a room: who sat where, who looked at whom, who drank how much.",
+   "deep": false
+  },
+  "leona_x_light_fingers": {
+   "who": "leona",
+   "cat": "skill",
+   "text": "She has light fingers: on a dare she lifted Ashton's cufflink without anybody noticing.",
+   "deep": false
+  },
+  "sammy_x_imitates_fiona": {
+   "who": "sammy",
+   "cat": "habit",
+   "text": "He copies Fiona's walk, her pauses and her manner, and takes notes on them.",
+   "deep": false
+  },
+  "sammy_x_coat_reason": {
+   "who": "sammy",
+   "cat": "history",
+   "text": "He wears the coat so that somebody will ask about him; at home you had to count him twice to find him.",
+   "deep": true
+  },
+  "sammy_x_admires_fiona": {
+   "who": "sammy",
+   "cat": "relation",
+   "text": "He admires Fiona: he thinks she is the real thing he is only pretending to be.",
+   "deep": false
+  },
+  "tobias_x_counts_exits": {
+   "who": "tobias",
+   "cat": "habit",
+   "text": "He sits with his back to a wall and counts the ways out of a place.",
+   "deep": false
+  },
+  "tobias_x_leaves_flowers": {
+   "who": "tobias",
+   "cat": "relation",
+   "text": "He is very probably the one leaving unsigned flowers on Fiona's porch.",
+   "deep": true
+  },
+  "tobias_x_bacon": {
+   "who": "tobias",
+   "cat": "like",
+   "text": "He eats bacon every morning, three rashers, and says so to Hedda's face.",
+   "deep": false
+  },
+  "tobias_x_thief_rule": {
+   "who": "tobias",
+   "cat": "opinion",
+   "text": "He admits he has stolen, but never from anybody who would miss it; that, he says, is the whole rule.",
+   "deep": true
+  },
+  "tobias_x_kid_photo": {
+   "who": "tobias",
+   "cat": "history",
+   "text": "The most valuable thing he owns is a school photo of a kid; he will not say whose.",
+   "deep": true
+  },
+  "freya_x_always_dare": {
+   "who": "freya",
+   "cat": "habit",
+   "text": "At Truth or Dare she always picks dare; truth, she says, she tells for free.",
+   "deep": false
+  },
+  "freya_x_grandmother": {
+   "who": "freya",
+   "cat": "family",
+   "text": "Her grandmother, by her account, was nobody's idea of a prim old lady.",
+   "deep": false
+  },
+  "freya_x_fancies_tobias": {
+   "who": "freya",
+   "cat": "relation",
+   "text": "She fancies Tobias, who keeps turning her down because he is 'working'.",
+   "deep": false
+  },
+  "freya_x_confides_hedda": {
+   "who": "freya",
+   "cat": "relation",
+   "text": "She tells Hedda nearly everything.",
+   "deep": false
+  },
+  "freya_x_best_night": {
+   "who": "freya",
+   "cat": "history",
+   "text": "Her best night: thirty below, a sauna by a frozen lake, a hole in the ice and a fisherman's son.",
+   "deep": false
+  },
+  "freya_x_ice_fishing": {
+   "who": "freya",
+   "cat": "skill",
+   "text": "She beat Tobias, a boxer, at arm-wrestling: 'Ice fishing. Forearms.'",
+   "deep": false
+  },
+  "hedda_x_cordial": {
+   "who": "hedda",
+   "cat": "habit",
+   "text": "On nights out she drinks cordial, not alcohol.",
+   "deep": false
+  },
+  "hedda_x_never_lies": {
+   "who": "hedda",
+   "cat": "trait",
+   "text": "She has never once told a lie to anybody's face.",
+   "deep": false
+  },
+  "hedda_x_dad_writes": {
+   "who": "hedda",
+   "cat": "family",
+   "text": "Her father writes to her; she does not write back, and will not say why.",
+   "deep": true
+  },
+  "hedda_x_hates_attacking": {
+   "who": "hedda",
+   "cat": "skill",
+   "text": "She plays her forest deck a turn too slowly because she hates to attack.",
+   "deep": false
+  },
+  "maisie_x_burned_curtains": {
+   "who": "maisie",
+   "cat": "event",
+   "text": "She has set fire to Fiona's curtains twice.",
+   "deep": false
+  },
+  "maisie_x_dad_lathe": {
+   "who": "maisie",
+   "cat": "family",
+   "text": "Her dad works at a lathe; his hands go steady once he stops being watched.",
+   "deep": false
+  },
+  "maisie_x_northern_talk": {
+   "who": "maisie",
+   "cat": "tic",
+   "text": "She talks broad northern: 'love', 'owt', 'summat', 'me dad'.",
+   "deep": false
+  },
+  "maisie_x_auntie_brenda": {
+   "who": "maisie",
+   "cat": "family",
+   "text": "She once set fire to her Auntie Brenda's caravan awning, and names her prototypes after her.",
+   "deep": false
+  },
+  "jessica_x_brooch_agathe": {
+   "who": "jessica",
+   "cat": "like",
+   "text": "Her jet brooch is called Agathe and 'has been to four funerals and enjoyed every one of them'.",
+   "deep": false
+  },
+  "jessica_x_let_ashton_version": {
+   "who": "jessica",
+   "cat": "relation",
+   "text": "In front of everyone she let Ashton keep his version of their break-up: that he ended it.",
+   "deep": false
+  },
+  "jessica_x_third_casket": {
+   "who": "jessica",
+   "cat": "history",
+   "text": "Her third casket holds something of her grandmother's that is not jewelry; she will not say what.",
+   "deep": true
+  },
+  "ashton_x_goes_pink": {
+   "who": "ashton",
+   "cat": "tic",
+   "text": "He goes pink when somebody picks him, and blames the fire.",
+   "deep": false
+  },
+  "ashton_x_tips_quietly": {
+   "who": "ashton",
+   "cat": "trait",
+   "text": "He tips the kitchen staff properly when nobody is looking, according to Tobias.",
+   "deep": false
+  },
+  "ashton_x_fled_freya": {
+   "who": "ashton",
+   "cat": "event",
+   "text": "When Freya answered his rose with a plain offer of an evening, he fled: 'withdrew in good order'.",
+   "deep": false
+  },
+  "ashton_x_eleven_words": {
+   "who": "ashton",
+   "cat": "want",
+   "text": "He has a sentence of eleven words for Jessica that he has not yet said.",
+   "deep": true
+  },
+  "ashton_x_kiss_seven": {
+   "who": "ashton",
+   "cat": "event",
+   "text": "Jessica gave his kissing seven out of ten: 'very well rehearsed'.",
+   "deep": false
+  },
+  "marit_x_staged_entrance": {
+   "who": "marit",
+   "cat": "habit",
+   "text": "She stages her own entrances, down to waiting behind the rocks for her cue.",
+   "deep": false
+  },
+  "marit_x_ashton_nemesis": {
+   "who": "marit",
+   "cat": "relation",
+   "text": "She has declared Ashton her nemesis, apparently on the spot.",
+   "deep": false
+  },
+  "marit_x_sweet_on_rowan": {
+   "who": "marit",
+   "cat": "relation",
+   "text": "She is sweeter on Rowan than her performance lets on.",
+   "deep": true
+  },
+  "marit_x_silence_costs": {
+   "who": "marit",
+   "cat": "fear",
+   "text": "Being made to keep silent frightens her; a quiet minute costs her far more than it should.",
+   "deep": true
+  },
+  "marit_x_ashton_villain": {
+   "who": "marit",
+   "cat": "opinion",
+   "text": "She casts Ashton as the villain of her shows and has written him a death scene.",
+   "deep": false
+  },
+  "marit_x_casts_rowan_lead": {
+   "who": "marit",
+   "cat": "opinion",
+   "text": "She would cast Rowan as her leading man.",
+   "deep": false
+  },
+  "pippa_x_hides_behind_camera": {
+   "who": "pippa",
+   "cat": "habit",
+   "text": "When she is flustered she reaches for her camera to hide behind.",
+   "deep": false
+  },
+  "pippa_x_likes_rowan": {
+   "who": "pippa",
+   "cat": "relation",
+   "text": "She is plainly sweet on Rowan.",
+   "deep": true
+  },
+  "rowan_x_fiona_candle": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "On the ferry he kept Fiona's candle alight for her in a high wind.",
+   "deep": false
+  },
+  "rowan_x_freya_porch": {
+   "who": "rowan",
+   "cat": "relation",
+   "text": "He spends evenings on Freya's porch.",
+   "deep": false
+  },
+  "rowan_x_kissed_freya": {
+   "who": "rowan",
+   "cat": "relation",
+   "text": "He has kissed Freya.",
+   "deep": false
+  },
+  "rowan_x_declined_freya": {
+   "who": "rowan",
+   "cat": "relation",
+   "text": "He turned Freya down, kindly, and they stayed friends.",
+   "deep": false
+  },
+  "rowan_x_tod_thought_freya": {
+   "who": "rowan",
+   "cat": "relation",
+   "text": "At Fiona's Truth or Dare he said Freya was the one he had thought about kissing.",
+   "deep": false
+  },
+  "rowan_x_tod_thought_pippa": {
+   "who": "rowan",
+   "cat": "relation",
+   "text": "At Fiona's Truth or Dare he said Pippa was the one he had thought about kissing.",
+   "deep": false
+  },
+  "rowan_x_tod_thought_fiona": {
+   "who": "rowan",
+   "cat": "relation",
+   "text": "At Fiona's Truth or Dare he said Fiona was the one he had thought about kissing.",
+   "deep": false
+  },
+  "rowan_x_tod_thought_ashton": {
+   "who": "rowan",
+   "cat": "relation",
+   "text": "At Fiona's Truth or Dare he named Ashton, dryly, as the one he had thought about kissing.",
+   "deep": false
+  },
+  "rowan_x_tod_thought_marit": {
+   "who": "rowan",
+   "cat": "relation",
+   "text": "At Fiona's Truth or Dare he said Marit was the one he had thought about kissing.",
+   "deep": false
+  },
+  "rowan_x_tod_kiss_freya": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "On a dare at Fiona's bonfire he kissed Freya.",
+   "deep": false
+  },
+  "rowan_x_tod_kiss_pippa": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "On a dare at Fiona's bonfire he kissed Pippa on the cheek.",
+   "deep": false
+  },
+  "rowan_x_tod_kiss_marit": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "On a dare at Fiona's bonfire he kissed Marit on the cheek.",
+   "deep": false
+  },
+  "rowan_x_tod_kiss_fiona_hand": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "On a dare at Fiona's bonfire he kissed the back of Fiona's hand.",
+   "deep": false
+  },
+  "rowan_x_tod_kiss_bottle": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "Dared to kiss somebody at Fiona's bonfire, he kissed the bottle instead.",
+   "deep": false
+  },
+  "rowan_x_fixed_dryer": {
+   "who": "rowan",
+   "cat": "history",
+   "text": "He once broke a dryer at his aunt's laundromat, then fixed it himself (the belt).",
+   "deep": false
+  },
+  "rowan_x_threw_mouse": {
+   "who": "rowan",
+   "cat": "history",
+   "text": "He once threw a computer mouse at a wall after a bad ranked game.",
+   "deep": false
+  },
+  "rowan_x_laundromat_light": {
+   "who": "rowan",
+   "cat": "family",
+   "text": "His aunt leaves the laundromat light on when he is out.",
+   "deep": false
+  },
+  "sammy_x_fiona_binder": {
+   "who": "sammy",
+   "cat": "like",
+   "text": "He keeps the Fiona cards, the Princess of Blackport and the Empty Vessel, in his binder, just to look at.",
+   "deep": false
+  },
+  "sammy_x_looks_for_others": {
+   "who": "sammy",
+   "cat": "habit",
+   "text": "On the ladder board he looks for everyone he knows before he looks for himself.",
+   "deep": false
+  },
+  "sammy_x_checks_temperature": {
+   "who": "sammy",
+   "cat": "habit",
+   "text": "He checks the temperature every day now, and tells Fiona.",
+   "deep": false
+  },
+  "sammy_x_close_fiona": {
+   "who": "sammy",
+   "cat": "relation",
+   "text": "He and Fiona have become close friends; they finish each other's gloomy sentences.",
+   "deep": false
+  },
+  "sammy_x_counted_at_home": {
+   "who": "sammy",
+   "cat": "history",
+   "text": "At home he once counted how many people looked up when he came into a room; mostly it was none.",
+   "deep": true
+  },
+  "marit_x_calls_fiona_raven": {
+   "who": "marit",
+   "cat": "habit",
+   "text": "She calls Fiona 'the Raven'.",
+   "deep": false
+  },
+  "fiona_x_asked_to_stop": {
+   "who": "fiona",
+   "cat": "history",
+   "text": "People usually ask her to drop the manner; nobody had ever asked to learn it before Sammy.",
+   "deep": false
+  },
+  "fiona_x_candle_philosophy": {
+   "who": "fiona",
+   "cat": "opinion",
+   "text": "She says one lights a candle not to be seen lighting it, but because it is going to be dark.",
+   "deep": false
+  },
+  "fiona_x_room_stays_quiet": {
+   "who": "fiona",
+   "cat": "trait",
+   "text": "When she walks into a room it goes quiet and stays quiet, and nobody comes over.",
+   "deep": true
+  },
+  "fiona_x_teaches_sammy": {
+   "who": "fiona",
+   "cat": "relation",
+   "text": "She gives Sammy lessons in being ominous on her porch, and pretends to find it a great nuisance.",
+   "deep": false
+  },
+  "fiona_x_shortbread": {
+   "who": "fiona",
+   "cat": "trait",
+   "text": "She brought shortbread across the sea for people she had never met.",
+   "deep": false
+  },
+  "fiona_x_never_defended": {
+   "who": "fiona",
+   "cat": "history",
+   "text": "People defend her from herself, but nobody had ever defended her from somebody else until Sammy did.",
+   "deep": true
+  },
+  "fiona_x_scarf_for_sammy": {
+   "who": "fiona",
+   "cat": "relation",
+   "text": "She is knitting Sammy a black scarf for a winter the island will never have.",
+   "deep": false
+  },
+  "fiona_x_sammy_good_morning": {
+   "who": "fiona",
+   "cat": "relation",
+   "text": "Sammy says good morning to her every day and means nothing by it, which is exactly what she had wished for.",
+   "deep": false
+  },
+  "gideon_x_mocks_fiona": {
+   "who": "gideon",
+   "cat": "opinion",
+   "text": "He sneers at Fiona as 'the cove's witch' and at Sammy as her apprentice.",
+   "deep": false
+  },
+  "gideon_x_avoids_fiona_eyes": {
+   "who": "gideon",
+   "cat": "tic",
+   "text": "He never once looks at Fiona, not even while talking about her.",
+   "deep": true
+  },
+  "tobias_x_watches_for_sammy": {
+   "who": "tobias",
+   "cat": "relation",
+   "text": "He looks up when Sammy comes into a room, though he pretends to be looking at the door.",
+   "deep": false
+  },
+  "dmitri_x_porch_light": {
+   "who": "dmitri",
+   "cat": "habit",
+   "text": "He leaves bungalow six's porch light on all night.",
+   "deep": false
+  },
+  "teobalt_x_clipboard": {
+   "who": "teobalt",
+   "cat": "habit",
+   "text": "He carries a clipboard everywhere, with a pen behind one ear.",
+   "deep": false
+  },
+  "teobalt_x_gold_column": {
+   "who": "teobalt",
+   "cat": "relation",
+   "text": "He keeps a column in gold ink about Freddie's swims, her times and her facts; he says it is for safety.",
+   "deep": false
+  },
+  "teobalt_x_fond_of_freddie": {
+   "who": "teobalt",
+   "cat": "relation",
+   "text": "He has fallen for Freddie, visibly to everyone before himself.",
+   "deep": false
+  },
+  "teobalt_x_roommate_junho": {
+   "who": "teobalt",
+   "cat": "relation",
+   "text": "He shares a room in Rare Hall with Park Jun-ho.",
+   "deep": false
+  },
+  "teobalt_x_says_miss_camara": {
+   "who": "teobalt",
+   "cat": "tic",
+   "text": "He finds it hard to call Freddie by her first name out loud, and says 'Miss Camara'.",
+   "deep": false
+  },
+  "teobalt_x_coincidence_plan": {
+   "who": "teobalt",
+   "cat": "plan",
+   "text": "He drew up a written plan for an 'accidental' meeting with Freddie; its Appendix B, what to do if she speaks first, was blank.",
+   "deep": false
+  },
+  "teobalt_x_no_color_hope": {
+   "who": "teobalt",
+   "cat": "trait",
+   "text": "He has no ink color for hope; he has never needed one.",
+   "deep": false
+  },
+  "teobalt_x_spares": {
+   "who": "teobalt",
+   "cat": "habit",
+   "text": "He brings a spare of everything that can fail, down to a second stopwatch.",
+   "deep": false
+  },
+  "teobalt_x_mended_shutter": {
+   "who": "teobalt",
+   "cat": "trait",
+   "text": "He mended Marit's shutter without being asked.",
+   "deep": false
+  },
+  "teobalt_x_warm_towel": {
+   "who": "teobalt",
+   "cat": "relation",
+   "text": "He keeps a towel warm inside his buttoned coat for Freddie.",
+   "deep": false
+  },
+  "teobalt_x_pool_lanes": {
+   "who": "teobalt",
+   "cat": "skill",
+   "text": "He swims adequately in a pool with lanes, but not in the sea: it has no lanes.",
+   "deep": false
+  },
+  "freddie_x_evening_swims": {
+   "who": "freddie",
+   "cat": "hobby",
+   "text": "She swims in the cove behind the bungalows after supper, about nine minutes at a time.",
+   "deep": false
+  },
+  "freddie_x_hums_underwater": {
+   "who": "freddie",
+   "cat": "tic",
+   "text": "She hums underwater and laughs at the top of anybody's scale.",
+   "deep": false
+  },
+  "freddie_x_always_speaks_first": {
+   "who": "freddie",
+   "cat": "trait",
+   "text": "She always speaks first, even from underwater.",
+   "deep": false
+  },
+  "freddie_x_brothers_cheated": {
+   "who": "freddie",
+   "cat": "family",
+   "text": "Her brothers used to count her swims out loud, and cheated: they skipped the sevens.",
+   "deep": false
+  },
+  "freddie_x_sea_facts": {
+   "who": "freddie",
+   "cat": "hobby",
+   "text": "She collects sea facts and shouts them: a starfish has no brain, a shrimp can snap its claw hard enough to boil the water.",
+   "deep": false
+  },
+  "freddie_x_loves_being_timed": {
+   "who": "freddie",
+   "cat": "like",
+   "text": "She loves being timed properly and having her facts written down; most people say 'mm' and go and have breakfast.",
+   "deep": false
+  },
+  "freddie_x_seven_one_bathroom": {
+   "who": "freddie",
+   "cat": "family",
+   "text": "She grew up one of seven with one bathroom: no rota, only a scrum.",
+   "deep": false
+  },
+  "freddie_x_crab_card": {
+   "who": "freddie",
+   "cat": "plan",
+   "text": "She is drawing a crab card and has asked Teobalt to do its numbers.",
+   "deep": false
+  },
+  "freddie_x_notebook": {
+   "who": "freddie",
+   "cat": "hobby",
+   "text": "She keeps a notebook of card drawings in a rubber cover: a crab in a hat, something labeled SOMETHING (BIG).",
+   "deep": false
+  },
+  "freddie_x_morning_swim": {
+   "who": "freddie",
+   "cat": "habit",
+   "text": "She swims out to the buoy and back before breakfast, at twenty to seven.",
+   "deep": false
+  },
+  "freddie_x_nobody_waited": {
+   "who": "freddie",
+   "cat": "want",
+   "text": "Nobody ever waited on the beach for her at home; that was the point of the sea. She would quite like somebody to.",
+   "deep": true
+  },
+  "freddie_x_teaching_teobalt": {
+   "who": "freddie",
+   "cat": "relation",
+   "text": "She is teaching Teobalt to swim in the sea, every morning at 06:40, in lanes she makes from rope and floats.",
+   "deep": false
+  },
+  "freddie_x_loudest_animal": {
+   "who": "freddie",
+   "cat": "opinion",
+   "text": "She maintains that the loudest animal in the sea is herself.",
+   "deep": false
+  },
+  "sunny_x_times_freddie": {
+   "who": "sunny",
+   "cat": "habit",
+   "text": "She times Freddie's swims, and, Freddie says, rounds down.",
+   "deep": false
+  },
+  "marit_x_commentates_lessons": {
+   "who": "marit",
+   "cat": "habit",
+   "text": "She comes down to the Commons cove at dawn to commentate Teobalt's swimming lessons.",
+   "deep": false
+  },
+  "freya_x_bad_before_ten": {
+   "who": "freya",
+   "cat": "habit",
+   "text": "She claims she plays badly before ten in the morning, and loses gracefully.",
+   "deep": false
+  },
+  "trixie_x_helps_hedda_banners": {
+   "who": "trixie",
+   "cat": "relation",
+   "text": "She helps Hedda paint the protest banners.",
+   "deep": false
+  },
+  "fiona_x_burial_card": {
+   "who": "fiona",
+   "cat": "opinion",
+   "text": "The card she would like to be buried with is a Harpyformer Choir, because somebody ought to sing.",
+   "deep": false
+  },
+  "tobias_x_fast_hands": {
+   "who": "tobias",
+   "cat": "skill",
+   "text": "He deals with a speed that has nothing to do with card games.",
+   "deep": false
+  },
+  "tobias_x_no_money_row": {
+   "who": "tobias",
+   "cat": "opinion",
+   "text": "He will not play the Commons for money; the Tower, he says, he would happily take a week of pocket money off.",
+   "deep": false
+  },
+  "dmitri_x_plays_after_midnight": {
+   "who": "dmitri",
+   "cat": "habit",
+   "text": "He will not play cards by day; he says he is only worth beating after midnight.",
+   "deep": false
+  },
+  "livvie_x_money_column": {
+   "who": "livvie",
+   "cat": "habit",
+   "text": "She plays only for five a side, never for money people have not got, and writes every game into her column in pencil before it starts.",
+   "deep": false
+  },
+  "livvie_x_sleeving": {
+   "who": "livvie",
+   "cat": "skill",
+   "text": "She sleeves decks for people, as a business: 'not a present, advertising'.",
+   "deep": false
+  },
+  "rana_x_no_game_before": {
+   "who": "rana",
+   "cat": "opinion",
+   "text": "She will not play anybody before a placement: you take that game in with you.",
+   "deep": false
+  },
+  "freddie_x_thinks_underwater": {
+   "who": "freddie",
+   "cat": "habit",
+   "text": "She says she thinks best underwater.",
+   "deep": false
+  },
+  "freddie_x_always_in_sea": {
+   "who": "freddie",
+   "cat": "habit",
+   "text": "She is practically never out of the sea.",
+   "deep": false
+  },
+  "sunny_x_never_looks_away": {
+   "who": "sunny",
+   "cat": "trait",
+   "text": "She will not look away from anybody in the water, not for a game, not for anything.",
+   "deep": false
+  },
+  "odalys_x_dominoes": {
+   "who": "odalys",
+   "cat": "hobby",
+   "text": "She plays dominoes, not cards, and wins, and nobody asks how.",
+   "deep": false
+  },
+  "rafa_x_red_sauce": {
+   "who": "rafa",
+   "cat": "skill",
+   "text": "He makes a fierce red sauce that 'takes the paint off a boat'.",
+   "deep": false
+  },
+  "junho_x_five_versions": {
+   "who": "junho",
+   "cat": "habit",
+   "text": "He keeps five boxed versions of his deck: the current one, and four old ones to see how far it has come.",
+   "deep": false
+  },
+  "mikoto_x_nice_list": {
+   "who": "mikoto",
+   "cat": "habit",
+   "text": "He keeps a 'nice list' of things that went well, in ink.",
+   "deep": false
+  },
+  "rowan_x_georgie_egg": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "On the ferry Georgie gave him a prismatic Shimmering Dragonegg.",
+   "deep": false
+  },
+  "magnus_x_rival_rowan": {
+   "who": "magnus",
+   "cat": "plan",
+   "text": "He means to beat Rowan on the official ladder board, never off the record.",
+   "deep": false
+  },
+  "georgie_x_hates_waiting": {
+   "who": "georgie",
+   "cat": "trait",
+   "text": "She finds waiting before a match the worst part, and counts her steps going in.",
+   "deep": false
+  },
+  "anni_x_no_play_near_tables": {
+   "who": "anni",
+   "cat": "opinion",
+   "text": "She will not play within sight of a judged table, though she admits no rule forbids it; she is drafting one.",
+   "deep": false
+  },
+  "baylee_x_on_nathan": {
+   "who": "baylee",
+   "cat": "opinion",
+   "text": "He thinks Nathan is a good one who just does not know where the volume knob is: 'He talks. I listen. It evens out.'",
+   "deep": false
+  },
+  "branden_x_ten": {
+   "who": "branden",
+   "cat": "body",
+   "text": "He is ten years old.",
+   "deep": false
+  },
+  "georgie_x_fiona_letter": {
+   "who": "georgie",
+   "cat": "event",
+   "text": "Fiona told her by wax-sealed letter, very nicely, that she could not come to Truth or Dare; Georgie has kept the letter.",
+   "deep": false
+  },
+  "sammy_x_two_voices": {
+   "who": "sammy",
+   "cat": "tic",
+   "text": "He puts on a low, ominous voice; his real one is ordinary, sweet and northern, and jumps out an octave higher when he is startled.",
+   "deep": false
+  },
+  "sammy_x_fiona_jar": {
+   "who": "sammy",
+   "cat": "relation",
+   "text": "After the Night Market he bought a jar and a black candle for it, like the one on Fiona's sill. He says it's a coincidence.",
+   "deep": false
+  },
+  "rowan_x_slept_with_freya": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "He sometimes spends the night with Freya in Bungalow 2; both say it is casual.",
+   "deep": false
+  },
+  "marit_x_tod_silence": {
+   "who": "marit",
+   "cat": "event",
+   "text": "At Fiona's Truth or Dare she kept a whole minute of silence on Ashton's dare; she hated every second and is proud of every second.",
+   "deep": false
+  },
+  "fiona_x_princess_name": {
+   "who": "fiona",
+   "cat": "history",
+   "text": "At fourteen her school called her Princess after the Hero Fiona of Blackport; she chose to be the possessed Ascended version, and the lace dates from that week.",
+   "deep": false
+  },
+  "pippa_x_asks_first": {
+   "who": "pippa",
+   "cat": "habit",
+   "text": "She always asks before she takes someone's photograph.",
+   "deep": false
+  },
+  "hedda_x_minds_freya": {
+   "who": "hedda",
+   "cat": "relation",
+   "text": "She counts Freya's glasses and makes her drink a glass of water for each one.",
+   "deep": false
+  },
+  "ashton_x_eyes_jessica": {
+   "who": "ashton",
+   "cat": "relation",
+   "text": "He still watches Jessica Montclair when he thinks nobody notices.",
+   "deep": false
+  },
+  "jessica_x_dated_ashton": {
+   "who": "jessica",
+   "cat": "relation",
+   "text": "She and Ashton Beaumont-Lyle were together for one season in the city, last spring.",
+   "deep": false
+  },
+  "marit_x_theater_recruiter": {
+   "who": "marit",
+   "cat": "event",
+   "text": "She recruited for the theater club from a trunk at the Club Fair: eleven of its sixteen new members are hers.",
+   "deep": false
+  },
+  "teobalt_x_color_code": {
+   "who": "teobalt",
+   "cat": "habit",
+   "text": "He color-codes his lists: teal for worries, orange for ordinary, violet for solved, gray for undecided.",
+   "deep": false
+  },
+  "teobalt_x_bungalow_roofs": {
+   "who": "teobalt",
+   "cat": "plan",
+   "text": "He wants to list the Commons bungalows' roofs, because a thing nobody has listed is a thing nobody will mend.",
+   "deep": false
+  },
+  "freddie_x_spectral": {
+   "who": "freddie",
+   "cat": "history",
+   "text": "She lives in Spectral Tower, and doesn't want it held against her.",
+   "deep": false
+  },
+  "freddie_x_winifred": {
+   "who": "freddie",
+   "cat": "dislike",
+   "text": "Her full name is Winifred Camara, and she answers to anything but Winifred.",
+   "deep": false
+  },
+  "freddie_x_sea_her_own": {
+   "who": "freddie",
+   "cat": "trait",
+   "text": "At home the sea was the one place that was all hers; she was the one who could swim.",
+   "deep": false
+  },
+  "rowan_x_signed_pot_petition": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "He signed Hedda's 'Ask what's in the pot' petition.",
+   "deep": false
+  },
+  "hedda_x_pot_petition": {
+   "who": "hedda",
+   "cat": "plan",
+   "text": "She is campaigning for every kitchen on the island to post what is in each dish: 'Ask what's in the pot'.",
+   "deep": false
+  },
+  "livvie_x_budget_week": {
+   "who": "livvie",
+   "cat": "habit",
+   "text": "She has costed a week on the island to the coin.",
+   "deep": false
+  },
+  "pippa_x_rooms_with_victoria": {
+   "who": "pippa",
+   "cat": "relation",
+   "text": "She shares her Rare Hall room with the girl with the parasol (Victoria), who has asked her to stop narrating the light.",
+   "deep": false
+  },
+  "gideon_x_never_for_nothing": {
+   "who": "gideon",
+   "cat": "trait",
+   "text": "He does not play for nothing; a game needs a stake or an audience.",
+   "deep": false
+  },
+  "fiona_x_dorm": {
+   "who": "fiona",
+   "cat": "history",
+   "text": "She lives in bungalow four on the Commons row.",
+   "deep": false
+  },
+  "freya_x_dorm": {
+   "who": "freya",
+   "cat": "history",
+   "text": "She lives in bungalow two.",
+   "deep": false
+  },
+  "marit_x_dorm": {
+   "who": "marit",
+   "cat": "history",
+   "text": "She lives in Rare Hall.",
+   "deep": false
+  },
+  "sammy_x_dorm": {
+   "who": "sammy",
+   "cat": "history",
+   "text": "He lives in bungalow six.",
+   "deep": false
+  },
+  "teobalt_x_dorm": {
+   "who": "teobalt",
+   "cat": "history",
+   "text": "He lives in Rare Hall.",
+   "deep": false
+  },
+  "tobias_x_dorm": {
+   "who": "tobias",
+   "cat": "history",
+   "text": "He lives in bungalow six.",
+   "deep": false
+  }
+ },
+ "sources": [
+  {
+   "key": "fiona_x_dorm",
+   "scene": "tod_invite",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "16:00",
+   "to": "17:30",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "when tod_fiona_new",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "fiona_1",
+   "scene": "tod_invite",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "16:00",
+   "to": "17:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "rowan_x_bungalow7",
+   "scene": "tod_invite",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "16:00",
+   "to": "17:30",
+   "how": "inferred",
+   "learner": "fiona",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; sie bringt die Einladung an Bungalow 7"
+  },
+  {
+   "key": "fiona_x_mother_stationery",
+   "scene": "tod_invite",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "16:00",
+   "to": "17:30",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "when fiona_funeral_home",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "fiona_x_porch_flowers",
+   "scene": "tod_invite",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "16:00",
+   "to": "17:30",
+   "how": "told",
+   "learner": "rowan,baylee,branden",
+   "cond": "\"'The darkest secrets of everyone on this island.' That's ambitious.\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "branden_x_ten",
+   "scene": "tod_invite",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "16:00",
+   "to": "17:30",
+   "how": "told",
+   "learner": "rowan,baylee",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "branden_dislike_5",
+   "scene": "tod_invite",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "16:00",
+   "to": "17:30",
+   "how": "inferred",
+   "learner": "rowan,fiona,baylee",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "georgie_x_fiona_letter",
+   "scene": "tod_invite",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "16:00",
+   "to": "17:30",
+   "how": "told",
+   "learner": "rowan,baylee,branden",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "baylee_1",
+   "scene": "tod_invite",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "16:00",
+   "to": "17:30",
+   "how": "told",
+   "learner": "rowan,branden",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "baylee_x_slow_player",
+   "scene": "tod_invite",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "16:00",
+   "to": "17:30",
+   "how": "told",
+   "learner": "rowan,branden,fiona",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "baylee_2",
+   "scene": "tod_invite",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "16:00",
+   "to": "17:30",
+   "how": "seen",
+   "learner": "rowan,fiona,branden",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "branden_like_1",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "leona_x_overlooked",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "when met_leona",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "hedda_1",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "sammy_x_two_voices",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "seen",
+   "learner": "rowan,fiona,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "sammy_x_fiona_jar",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "seen",
+   "learner": "rowan,fiona,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "tobias_x_counts_exits",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "told",
+   "learner": "rowan,fiona,sammy,freya,hedda,maisie,leona,jessica,ashton,pippa",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "rowan_x_slept_with_freya",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "announced",
+   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa",
+   "cond": "when TOD_FO",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "rowan_x_slept_with_freya",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "inferred",
+   "learner": "hedda",
+   "cond": "when TOD_FH",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Hedda wusste es schon vorher (teilt die Wand)"
+  },
+  {
+   "key": "rowan_x_freya_porch",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "announced",
+   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa",
+   "cond": "when TOD_FK",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "rowan_x_declined_freya",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "announced",
+   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa",
+   "cond": "when TOD_FN",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "fiona_x_dorm",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "told",
+   "learner": "rowan,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "leona_x_first_name",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "told",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,jessica,ashton,pippa",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "maisie_x_burned_curtains",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "told",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,leona,jessica,ashton,pippa",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "jessica_like_1",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "inferred",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,ashton,pippa",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "jessica_6",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "told",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,ashton,pippa",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "jessica_x_brooch_agathe",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "told",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,ashton,pippa",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "jessica_1",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "told",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,ashton,pippa",
+   "cond": "when tod_jessica_known",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "ashton_1",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "seen",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,pippa",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "fiona_like_8",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "inferred",
+   "learner": "rowan,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "fiona_x_blackport_cards",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "told",
+   "learner": "rowan,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "fiona_x_surnames",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "told",
+   "learner": "rowan",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Pippa flüstert es Rowan zu"
+  },
+  {
+   "key": "marit_x_dorm",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "told",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "marit_x_staged_entrance",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "inferred",
+   "learner": "rowan",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "marit_4",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "marit_x_ashton_nemesis",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "told",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "marit_x_sweet_on_rowan",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "inferred",
+   "learner": "rowan",
+   "cond": "when TOD_FO",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "rowan_x_fiona_candle",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "announced",
+   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "when fiona_ferry_candle",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "fiona_5",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "told",
+   "learner": "rowan,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "when !fiona_ferry_candle && fiona_funeral_home",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "freya_habit",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "seen",
+   "learner": "rowan,fiona,sammy,tobias,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "hedda_x_cordial",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "inferred",
+   "learner": "rowan,fiona,sammy,tobias,freya,maisie,leona,jessica,ashton,pippa,marit",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "tobias_2",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "seen",
+   "learner": "rowan,fiona,sammy,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "rowan_x_tod_thought_freya",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "announced",
+   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "\"Truth.\" > \"You.\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "freya_4",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "told",
+   "learner": "rowan,fiona,sammy,tobias,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "\"Truth.\" > \"You.\" · when TOD_F0(s) || TOD_FV(s)",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "pippa_x_hides_behind_camera",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "seen",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,marit",
+   "cond": "\"Truth.\" > \"Pippa.\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "freya_dislike_2",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "inferred",
+   "learner": "rowan,fiona,sammy,tobias,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "\"Truth.\" > \"Pippa.\" · when TOD_FO",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "rowan_x_tod_thought_pippa",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "announced",
+   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "\"Truth.\" > \"Pippa.\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "pippa_x_likes_rowan",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "inferred",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,marit",
+   "cond": "\"Truth.\" > \"Pippa.\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "rowan_x_tod_thought_fiona",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "announced",
+   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "\"Truth.\" > \"Fiona.\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "ashton_x_goes_pink",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "seen",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,pippa,marit",
+   "cond": "\"Truth.\" > \"Ashton. Somebody ought to.\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "rowan_x_tod_thought_ashton",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "announced",
+   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "\"Truth.\" > \"Ashton. Somebody ought to.\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "marit_8",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "seen",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa",
+   "cond": "\"Truth.\" > \"Marit.\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "rowan_x_tod_thought_marit",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "announced",
+   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "\"Truth.\" > \"Marit.\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "freya_x_grandmother",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "told",
+   "learner": "rowan,fiona,sammy,tobias,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "\"Dare.\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "rowan_x_tod_kiss_freya",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "seen",
+   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "\"Dare.\" > \"You, then.\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "rowan_x_kissed_freya",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "announced",
+   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "\"Dare.\" > \"You, then.\" · when TOD_FK",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "rowan_x_tod_kiss_pippa",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "seen",
+   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "\"Dare.\" > Kiss Pippa on the cheek.",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "pippa_x_likes_rowan",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "inferred",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,marit",
+   "cond": "\"Dare.\" > Kiss Pippa on the cheek.",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "rowan_x_tod_kiss_marit",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "seen",
+   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "\"Dare.\" > Ask Marit, across the fire, if she'll let you.",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "marit_8",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "seen",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa",
+   "cond": "\"Dare.\" > Ask Marit, across the fire, if she'll let you.",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "rowan_x_tod_kiss_fiona_hand",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "seen",
+   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "\"Dare.\" > Cross the circle and kiss the back of Fiona's hand.",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "fiona_x_old_manners",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "told",
+   "learner": "rowan,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "\"Dare.\" > Cross the circle and kiss the back of Fiona's hand.",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "rowan_x_tod_kiss_bottle",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "seen",
+   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "\"Dare.\" > Pick up the bottle and kiss that.",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "fiona_x_loves_loophole",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "told",
+   "learner": "rowan,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "\"Dare.\" > Pick up the bottle and kiss that.",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "freya_like_1",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "inferred",
+   "learner": "rowan",
+   "cond": "\"Dare.\" > \"No. Not on a dare.\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "fiona_x_porch_flowers",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "told",
+   "learner": "rowan,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "tobias_x_leaves_flowers",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "inferred",
+   "learner": "rowan,fiona",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "freya_x_always_dare",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "seen",
+   "learner": "rowan,fiona,sammy,tobias,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "freya_x_fancies_tobias",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "seen",
+   "learner": "rowan,fiona,sammy,tobias,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "sammy_1",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "marit_x_tod_silence",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "seen",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "marit_x_silence_costs",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "inferred",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "fiona_x_aunt_hearse",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "told",
+   "learner": "rowan,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "fiona_5",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "told",
+   "learner": "rowan,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "rowan_x_aunt_dee",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "told",
+   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "\"Truth.\" > \"A dryer. At my aunt's laundromat. Then I fixed it, so it shouldn't…",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "rowan_x_fixed_dryer",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "told",
+   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "\"Truth.\" > \"A dryer. At my aunt's laundromat. Then I fixed it, so it shouldn't…",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "rowan_x_threw_mouse",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "told",
+   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "\"Truth.\" > \"A mouse. I threw it at a wall after a bad ranked game.\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "rowan_x_hands_shake",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "seen",
+   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "\"Dare.\" > Try it.",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "maisie_x_dad_lathe",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "told",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,leona,jessica,ashton,pippa,marit",
+   "cond": "\"Dare.\" > Try it.",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "maisie_x_northern_talk",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "\"Dare.\" > Try it.",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "rowan_x_hands_shake",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "inferred",
+   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "\"Dare.\" > \"No. Not with everyone watching.\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "fiona_x_princess_name",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "told",
+   "learner": "rowan,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "\"Ashton's question, then. Princess, or Empty Vessel?\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "fiona_x_window_candle",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "told",
+   "learner": "rowan,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "fiona_x_homesick",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "told",
+   "learner": "rowan,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "fiona_x_nineteen",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "told",
+   "learner": "rowan,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "fiona_fear",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "told",
+   "learner": "rowan,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "fiona_x_real_voice",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "seen",
+   "learner": "rowan,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "sammy_x_admires_fiona",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "inferred",
+   "learner": "rowan",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "rowan_x_laundromat_light",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "told",
+   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "\"My aunt leaves the laundromat light on when I'm out. Same thing, I…",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "rowan_x_aunt_dee",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "told",
+   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "\"My aunt leaves the laundromat light on when I'm out. Same thing, I…",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "fiona_6",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "seen",
+   "learner": "rowan,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "freya_x_dorm",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "inferred",
+   "learner": "rowan,fiona,sammy,tobias,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "freya_3",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "inferred",
+   "learner": "rowan,fiona,sammy,tobias,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "rowan_x_slept_with_freya",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "overheard",
+   "learner": "hedda",
+   "cond": "when TOD_FH",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "dmitri_6",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "seen",
+   "learner": "rowan,fiona,sammy,tobias,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "freya_x_dmitri_lighthouse",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "seen",
+   "learner": "rowan,fiona,sammy,tobias,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "pippa_x_asks_first",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "seen",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,marit",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "baylee_8",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "overheard",
+   "learner": "rowan",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "baylee_x_cow_daisy",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "overheard",
+   "learner": "rowan",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "branden_like_5",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "inferred",
+   "learner": "rowan",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "sammy_x_coat_reason",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "told",
+   "learner": "rowan,fiona,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "Towards Sammy. > \"Why the coat? The real reason.\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "sammy_like_4",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "inferred",
+   "learner": "rowan",
+   "cond": "Towards Sammy. > \"Why the coat? The real reason.\" > \"It's a good coat.\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "sammy_x_admires_fiona",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "told",
+   "learner": "rowan,fiona,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "Towards Sammy. > \"Who in this circle would you most like to be?\" > Wait. Let him get there.",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "sammy_x_admires_fiona",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "inferred",
+   "learner": "rowan,fiona,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "Towards Sammy. > \"Who in this circle would you most like to be?\" > \"You don't have to say it. We can all see who you're not looking at.\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "sammy_6",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "told",
+   "learner": "rowan,fiona,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "Towards Sammy. > \"Say one thing to the circle in your ordinary voice. Not the low one.\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "sammy_dislike_4",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "told",
+   "learner": "rowan,fiona,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "Towards Sammy. > \"Say one thing to the circle in your ordinary voice. Not the low one.\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "tobias_2",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "seen",
+   "learner": "rowan,fiona,sammy,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "Towards Sammy. > \"Take the coat off. Five minutes.\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "sammy_1",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "seen",
+   "learner": "rowan,fiona,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "Towards Sammy. > \"Take the coat off. Five minutes.\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "freya_x_confides_hedda",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "told",
+   "learner": "rowan,fiona,sammy,tobias,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "Towards Freya.",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "freya_x_always_dare",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "told",
+   "learner": "rowan,fiona,sammy,tobias,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "Towards Freya. · when tod_pick === 2",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "freya_x_best_night",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "told",
+   "learner": "rowan,fiona,sammy,tobias,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "Towards Freya. > \"Best night of your life. Go.\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "freya_like_3",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "told",
+   "learner": "rowan,fiona,sammy,tobias,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "Towards Freya. > \"Best night of your life. Go.\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "hedda_dislike_6",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "inferred",
+   "learner": "rowan,fiona,sammy,tobias,freya,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "Towards Freya. > \"Best night of your life. Go.\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "freya_9",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "inferred",
+   "learner": "rowan,fiona,sammy,tobias,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "Towards Freya. > \"When were you last on your own? Properly on your own.\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "freya_6",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "told",
+   "learner": "rowan,fiona,sammy,tobias,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "Towards Freya. > \"Swim. Now. To the rocks and back.\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "hedda_x_minds_freya",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "seen",
+   "learner": "rowan,fiona,sammy,tobias,freya,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "Towards Freya. > \"Drink a pint of water. All of it.\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "hedda_like_1",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "inferred",
+   "learner": "rowan,fiona,sammy,tobias,freya,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "Towards Hedda.",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "hedda_x_never_lies",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "inferred",
+   "learner": "rowan",
+   "cond": "Towards Hedda. > \"What's the last thing you ate that you'd picket?\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "hedda_9",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "told",
+   "learner": "rowan,fiona,sammy,tobias,freya,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "Towards Hedda. > \"What's the last thing you ate that you'd picket?\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "hedda_2",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "told",
+   "learner": "rowan,fiona,sammy,tobias,freya,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "Towards Hedda. > \"What's the last thing you ate that you'd picket?\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "hedda_7",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "told",
+   "learner": "rowan,fiona,sammy,tobias,freya,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "Towards Hedda. > \"When were you last home?\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "hedda_x_dad_writes",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "told",
+   "learner": "rowan,fiona,sammy,tobias,freya,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "Towards Hedda. > \"When were you last home?\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "tobias_x_bacon",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "told",
+   "learner": "rowan,fiona,sammy,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "Towards Hedda. > \"Kiss whoever here eats the most meat.\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "maisie_x_burned_curtains",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "told",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,leona,jessica,ashton,pippa,marit",
+   "cond": "Towards Maisie. > \"What's the worst thing you've ever set fire to?\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "maisie_x_auntie_brenda",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "told",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,leona,jessica,ashton,pippa,marit",
+   "cond": "Towards Maisie. > \"What's the worst thing you've ever set fire to?\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "maisie_fear",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "told",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,leona,jessica,ashton,pippa,marit",
+   "cond": "Towards Maisie. > \"What are you actually scared of?\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "maisie_7",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "told",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,leona,jessica,ashton,pippa,marit",
+   "cond": "Towards Maisie. > \"What are you actually scared of?\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "fiona_dislike_7",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "told",
+   "learner": "rowan,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "Towards Maisie. > \"Do your best Fiona.\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "leona_x_overlooked",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "seen",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,jessica,ashton,pippa,marit",
+   "cond": "Towards Leona.",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "leona_x_observant",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "seen",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,jessica,ashton,pippa,marit",
+   "cond": "Towards Leona. > \"What do you make of this lot? Honestly.\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "ashton_x_eyes_jessica",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "told",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,pippa,marit",
+   "cond": "Towards Leona. > \"What do you make of this lot? Honestly.\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "tobias_x_counts_exits",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "told",
+   "learner": "rowan,fiona,sammy,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "Towards Leona. > \"What do you make of this lot? Honestly.\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "leona_like_10",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "told",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,jessica,ashton,pippa,marit",
+   "cond": "Towards Leona. > \"What do you make of this lot? Honestly.\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "leona_1",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "seen",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,jessica,ashton,pippa,marit",
+   "cond": "Towards Leona. > \"How did you get in? Which qualifier?\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "leona_dislike_1",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "inferred",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,jessica,ashton,pippa,marit",
+   "cond": "Towards Leona. > \"How did you get in? Which qualifier?\" > \"Come on. Everybody came through somewhere.\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "leona_x_light_fingers",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "seen",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,jessica,ashton,pippa,marit",
+   "cond": "Towards Leona. > \"Pinch something off somebody without them noticing. Give it back a…",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "tobias_x_thief_rule",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "told",
+   "learner": "rowan,fiona,sammy,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "Towards Tobias. > \"Have you ever stolen anything?\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "tobias_habit",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "seen",
+   "learner": "rowan,fiona,sammy,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "Towards Tobias. > \"What's the most valuable thing you own?\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "tobias_x_kid_photo",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "told",
+   "learner": "rowan,fiona,sammy,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "Towards Tobias. > \"What's the most valuable thing you own?\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "ashton_x_tips_quietly",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "told",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,pippa,marit",
+   "cond": "Towards Tobias. > \"Say something nice to Ashton. And mean it.\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "tobias_like_5",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "inferred",
+   "learner": "rowan",
+   "cond": "Towards Tobias. > \"Arm-wrestle Freya.\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "freya_x_ice_fishing",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "seen",
+   "learner": "rowan,fiona,sammy,tobias,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "Towards Tobias. > \"Arm-wrestle Freya.\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "freya_4",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "told",
+   "learner": "rowan,fiona,sammy,tobias,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "Towards Ashton. > \"Have you ever been turned down?\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "ashton_x_fled_freya",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "told",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,pippa,marit",
+   "cond": "Towards Ashton. > \"Have you ever been turned down?\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "jessica_x_dated_ashton",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "seen",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,ashton,pippa,marit",
+   "cond": "Towards Ashton. > \"Who actually ended it — you or Jessica?\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "jessica_x_let_ashton_version",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "seen",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,ashton,pippa,marit",
+   "cond": "Towards Ashton. > \"Who actually ended it — you or Jessica?\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "ashton_x_eyes_jessica",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Towards Ashton. > \"Say one thing to somebody here with no flattery in it at all.\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "hedda_x_hates_attacking",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "told",
+   "learner": "rowan,fiona,sammy,tobias,freya,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "Towards Ashton. > \"Say one thing to somebody here with no flattery in it at all.\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "ashton_4",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "inferred",
+   "learner": "rowan",
+   "cond": "Towards Ashton. > \"Say one thing to somebody here with no flattery in it at all.\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "ashton_x_eleven_words",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "overheard",
+   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,pippa,marit",
+   "cond": "Towards Ashton. > \"Say your eleven words. To her. Now.\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "jessica_9",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "inferred",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,ashton,pippa,marit",
+   "cond": "Towards Jessica. · when tod_pick === 2",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "jessica_4",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "told",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,ashton,pippa,marit",
+   "cond": "Towards Jessica. > \"What would you have done tonight if nobody had invited you?\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "jessica_like_1",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "told",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,ashton,pippa,marit",
+   "cond": "Towards Jessica. > \"What would you have done tonight if nobody had invited you?\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "jessica_x_third_casket",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "told",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,ashton,pippa,marit",
+   "cond": "Towards Jessica. > \"What's in the third casket?\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "ashton_x_kiss_seven",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "told",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,pippa,marit",
+   "cond": "Towards Jessica. > \"Tell Ashton how he kisses. Marks out of ten.\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "marit_8",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "told",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa",
+   "cond": "Towards Marit. > \"What are you like when nobody's watching?\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "marit_like_4",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "inferred",
+   "learner": "rowan",
+   "cond": "Towards Marit. > \"What are you like when nobody's watching?\" > \"I'd like to meet her some time.\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "marit_x_ashton_villain",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "told",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa",
+   "cond": "Towards Marit. > \"Who in this circle would you cast as your leading man?\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "marit_2",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "told",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa",
+   "cond": "Towards Marit. > \"Who in this circle would you cast as your leading man?\" · when marit_cast_rowan",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "marit_x_casts_rowan_lead",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "told",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa",
+   "cond": "Towards Marit. > \"Who in this circle would you cast as your leading man?\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "marit_x_sweet_on_rowan",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "inferred",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa",
+   "cond": "Towards Marit. > \"Who in this circle would you cast as your leading man?\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "marit_1",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "seen",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa",
+   "cond": "Towards Marit. > \"Commentate the next round. Properly. Every move.\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "pippa_3",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "told",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,marit",
+   "cond": "Towards Pippa. > \"Are you ever in your own photographs?\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "pippa_like_1",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "told",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,marit",
+   "cond": "Towards Pippa. > \"Are you ever in your own photographs?\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "pippa_5",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "told",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,marit",
+   "cond": "Towards Pippa. > \"Who's in the most photographs on that camera?\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "pippa_x_likes_rowan",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "inferred",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,marit",
+   "cond": "Towards Pippa. > \"Who's in the most photographs on that camera?\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "pippa_like_2",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "inferred",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,marit",
+   "cond": "Towards Pippa. > \"Let me take your picture. With your camera.\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "maisie_habit",
+   "scene": "tod_maisie_fix",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "seen",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,leona,jessica,ashton,pippa,marit",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "maisie_2",
+   "scene": "tod_maisie_fix",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "from": "22:15",
+   "to": "23:40",
+   "how": "seen",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,leona,jessica,ashton,pippa,marit",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "key": "sammy_x_imitates_fiona",
+   "scene": "sf_shadow",
+   "file": "43-sammy-fiona.js",
+   "day": 3,
+   "from": "14:30",
+   "to": "16:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Club Fair auf dem Quad"
+  },
+  {
+   "key": "marit_4",
+   "scene": "sf_shadow",
+   "file": "43-sammy-fiona.js",
+   "day": 3,
+   "from": "14:30",
+   "to": "16:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Club Fair auf dem Quad"
+  },
+  {
+   "key": "sammy_x_imitates_fiona",
+   "scene": "sf_shadow",
+   "file": "43-sammy-fiona.js",
+   "day": 3,
+   "from": "14:30",
+   "to": "16:30",
+   "how": "announced",
+   "learner": "rowan,fiona,marit",
+   "note": "Club Fair auf dem Quad; Marit erzählt es über den ganzen Quad"
+  },
+  {
+   "key": "marit_x_theater_recruiter",
+   "scene": "sf_shadow",
+   "file": "43-sammy-fiona.js",
+   "day": 3,
+   "from": "14:30",
+   "to": "16:30",
+   "how": "seen",
+   "learner": "rowan,fiona,sammy",
+   "note": "Club Fair auf dem Quad"
+  },
+  {
+   "key": "marit_x_calls_fiona_raven",
+   "scene": "sf_shadow",
+   "file": "43-sammy-fiona.js",
+   "day": 3,
+   "from": "14:30",
+   "to": "16:30",
+   "how": "overheard",
+   "learner": "rowan,fiona,sammy",
+   "note": "Club Fair auf dem Quad"
+  },
+  {
+   "key": "sammy_x_two_voices",
+   "scene": "sf_shadow",
+   "file": "43-sammy-fiona.js",
+   "day": 3,
+   "from": "14:30",
+   "to": "16:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Club Fair auf dem Quad"
+  },
+  {
+   "key": "fiona_x_dorm",
+   "scene": "sf_shadow",
+   "file": "43-sammy-fiona.js",
+   "day": 3,
+   "from": "14:30",
+   "to": "16:30",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "\"Is who looking?\"",
+   "note": "Club Fair auf dem Quad"
+  },
+  {
+   "key": "sammy_x_admires_fiona",
+   "scene": "sf_shadow",
+   "file": "43-sammy-fiona.js",
+   "day": 3,
+   "from": "14:30",
+   "to": "16:30",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "\"Sammy. Have you got a crush on her?\"",
+   "note": "Club Fair auf dem Quad"
+  },
+  {
+   "key": "sammy_x_admires_fiona",
+   "scene": "sf_shadow",
+   "file": "43-sammy-fiona.js",
+   "day": 3,
+   "from": "14:30",
+   "to": "16:30",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "\"Why her?\"",
+   "note": "Club Fair auf dem Quad"
+  },
+  {
+   "key": "sammy_x_admires_fiona",
+   "scene": "sf_shadow",
+   "file": "43-sammy-fiona.js",
+   "day": 3,
+   "from": "14:30",
+   "to": "16:30",
+   "how": "inferred",
+   "learner": "rowan",
+   "cond": "\"She's putting it on too, you know. Same as you.\"",
+   "note": "Club Fair auf dem Quad"
+  },
+  {
+   "key": "sammy_4",
+   "scene": "sf_shadow",
+   "file": "43-sammy-fiona.js",
+   "day": 3,
+   "from": "14:30",
+   "to": "16:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Club Fair auf dem Quad"
+  },
+  {
+   "key": "sammy_x_imitates_fiona",
+   "scene": "sf_shadow",
+   "file": "43-sammy-fiona.js",
+   "day": 3,
+   "from": "14:30",
+   "to": "16:30",
+   "how": "inferred",
+   "learner": "fiona",
+   "cond": "\"Go over and say hello. In the other voice.\"",
+   "note": "Club Fair auf dem Quad"
+  },
+  {
+   "key": "sammy_4",
+   "scene": "sf_shadow",
+   "file": "43-sammy-fiona.js",
+   "day": 3,
+   "from": "14:30",
+   "to": "16:30",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "\"Go over and say hello. In the other voice.\"",
+   "note": "Club Fair auf dem Quad"
+  },
+  {
+   "key": "sammy_x_imitates_fiona",
+   "scene": "sf_shadow",
+   "file": "43-sammy-fiona.js",
+   "day": 3,
+   "from": "14:30",
+   "to": "16:30",
+   "how": "seen",
+   "learner": "fiona",
+   "cond": "\"You've been doing her walk at the tomatoes for five minutes. The t…",
+   "note": "Club Fair auf dem Quad"
+  },
+  {
+   "key": "sammy_x_imitates_fiona",
+   "scene": "sf_shadow",
+   "file": "43-sammy-fiona.js",
+   "day": 3,
+   "from": "14:30",
+   "to": "16:30",
+   "how": "seen",
+   "learner": "fiona",
+   "cond": "\"Stay here. I'll have a word with her.\"",
+   "note": "Club Fair auf dem Quad"
+  },
+  {
+   "key": "sammy_x_dorm",
+   "scene": "sf_shadow",
+   "file": "43-sammy-fiona.js",
+   "day": 3,
+   "from": "14:30",
+   "to": "16:30",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "\"Stay here. I'll have a word with her.\"",
+   "note": "Club Fair auf dem Quad"
+  },
+  {
+   "key": "sammy_x_admires_fiona",
+   "scene": "sf_shadow",
+   "file": "43-sammy-fiona.js",
+   "day": 3,
+   "from": "14:30",
+   "to": "16:30",
+   "how": "told",
+   "learner": "fiona",
+   "cond": "\"Stay here. I'll have a word with her.\"",
+   "note": "Club Fair auf dem Quad"
+  },
+  {
+   "key": "fiona_x_asked_to_stop",
+   "scene": "sf_shadow",
+   "file": "43-sammy-fiona.js",
+   "day": 3,
+   "from": "14:30",
+   "to": "16:30",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "\"Stay here. I'll have a word with her.\"",
+   "note": "Club Fair auf dem Quad"
+  },
+  {
+   "key": "sammy_x_admires_fiona",
+   "scene": "sf_shadow",
+   "file": "43-sammy-fiona.js",
+   "day": 3,
+   "from": "14:30",
+   "to": "16:30",
+   "how": "told",
+   "learner": "rowan",
+   "note": "Club Fair auf dem Quad"
+  },
+  {
+   "key": "fiona_3",
+   "scene": "sf_lesson",
+   "file": "43-sammy-fiona.js",
+   "day": 6,
+   "from": "19:30",
+   "to": "21:00",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 6–8 (erster Abend an Bungalow 4 mit sf_stage 1), hier 6 geschätzt"
+  },
+  {
+   "key": "maisie_1",
+   "scene": "sf_lesson",
+   "file": "43-sammy-fiona.js",
+   "day": 6,
+   "from": "19:30",
+   "to": "21:00",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 6–8 (erster Abend an Bungalow 4 mit sf_stage 1), hier 6 geschätzt"
+  },
+  {
+   "key": "sammy_x_imitates_fiona",
+   "scene": "sf_lesson",
+   "file": "43-sammy-fiona.js",
+   "day": 6,
+   "from": "19:30",
+   "to": "21:00",
+   "how": "told",
+   "learner": "rowan",
+   "note": "Tag 6–8 (erster Abend an Bungalow 4 mit sf_stage 1), hier 6 geschätzt"
+  },
+  {
+   "key": "sammy_x_imitates_fiona",
+   "scene": "sf_lesson",
+   "file": "43-sammy-fiona.js",
+   "day": 6,
+   "from": "19:30",
+   "to": "21:00",
+   "how": "seen",
+   "learner": "maisie",
+   "note": "Tag 6–8 (erster Abend an Bungalow 4 mit sf_stage 1), hier 6 geschätzt; Sammy hat Maisie seine Notizen gezeigt"
+  },
+  {
+   "key": "fiona_x_blackport_cards",
+   "scene": "sf_lesson",
+   "file": "43-sammy-fiona.js",
+   "day": 6,
+   "from": "19:30",
+   "to": "21:00",
+   "how": "told",
+   "learner": "rowan",
+   "note": "Tag 6–8 (erster Abend an Bungalow 4 mit sf_stage 1), hier 6 geschätzt"
+  },
+  {
+   "key": "sammy_x_fiona_binder",
+   "scene": "sf_lesson",
+   "file": "43-sammy-fiona.js",
+   "day": 6,
+   "from": "19:30",
+   "to": "21:00",
+   "how": "told",
+   "learner": "rowan,fiona",
+   "note": "Tag 6–8 (erster Abend an Bungalow 4 mit sf_stage 1), hier 6 geschätzt"
+  },
+  {
+   "key": "sammy_x_admires_fiona",
+   "scene": "sf_lesson",
+   "file": "43-sammy-fiona.js",
+   "day": 6,
+   "from": "19:30",
+   "to": "21:00",
+   "how": "told",
+   "learner": "fiona",
+   "note": "Tag 6–8 (erster Abend an Bungalow 4 mit sf_stage 1), hier 6 geschätzt"
+  },
+  {
+   "key": "sammy_habit",
+   "scene": "sf_lesson",
+   "file": "43-sammy-fiona.js",
+   "day": 6,
+   "from": "19:30",
+   "to": "21:00",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 6–8 (erster Abend an Bungalow 4 mit sf_stage 1), hier 6 geschätzt"
+  },
+  {
+   "key": "rowan_x_fiona_candle",
+   "scene": "sf_lesson",
+   "file": "43-sammy-fiona.js",
+   "day": 6,
+   "from": "19:30",
+   "to": "21:00",
+   "how": "told",
+   "learner": "sammy",
+   "cond": "when fiona_ferry_candle",
+   "note": "Tag 6–8 (erster Abend an Bungalow 4 mit sf_stage 1), hier 6 geschätzt"
+  },
+  {
+   "key": "fiona_x_candle_philosophy",
+   "scene": "sf_lesson",
+   "file": "43-sammy-fiona.js",
+   "day": 6,
+   "from": "19:30",
+   "to": "21:00",
+   "how": "told",
+   "learner": "rowan,sammy",
+   "note": "Tag 6–8 (erster Abend an Bungalow 4 mit sf_stage 1), hier 6 geschätzt"
+  },
+  {
+   "key": "sammy_1",
+   "scene": "sf_lesson",
+   "file": "43-sammy-fiona.js",
+   "day": 6,
+   "from": "19:30",
+   "to": "21:00",
+   "how": "seen",
+   "learner": "rowan,fiona",
+   "note": "Tag 6–8 (erster Abend an Bungalow 4 mit sf_stage 1), hier 6 geschätzt"
+  },
+  {
+   "key": "sammy_8",
+   "scene": "sf_lesson",
+   "file": "43-sammy-fiona.js",
+   "day": 6,
+   "from": "19:30",
+   "to": "21:00",
+   "how": "inferred",
+   "learner": "rowan,fiona",
+   "note": "Tag 6–8 (erster Abend an Bungalow 4 mit sf_stage 1), hier 6 geschätzt"
+  },
+  {
+   "key": "fiona_x_room_stays_quiet",
+   "scene": "sf_lesson",
+   "file": "43-sammy-fiona.js",
+   "day": 6,
+   "from": "19:30",
+   "to": "21:00",
+   "how": "told",
+   "learner": "rowan,sammy",
+   "note": "Tag 6–8 (erster Abend an Bungalow 4 mit sf_stage 1), hier 6 geschätzt"
+  },
+  {
+   "key": "fiona_6",
+   "scene": "sf_lesson",
+   "file": "43-sammy-fiona.js",
+   "day": 6,
+   "from": "19:30",
+   "to": "21:00",
+   "how": "seen",
+   "learner": "rowan,sammy",
+   "note": "Tag 6–8 (erster Abend an Bungalow 4 mit sf_stage 1), hier 6 geschätzt"
+  },
+  {
+   "key": "fiona_x_teaches_sammy",
+   "scene": "sf_lesson",
+   "file": "43-sammy-fiona.js",
+   "day": 6,
+   "from": "19:30",
+   "to": "21:00",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 6–8 (erster Abend an Bungalow 4 mit sf_stage 1), hier 6 geschätzt"
+  },
+  {
+   "key": "sammy_x_looks_for_others",
+   "scene": "sf_defend",
+   "file": "43-sammy-fiona.js",
+   "day": 12,
+   "from": "07:45",
+   "to": "08:05",
+   "how": "told",
+   "learner": "rowan",
+   "note": "Ranglisten-Brett auf dem Quad"
+  },
+  {
+   "key": "gideon_1",
+   "scene": "sf_defend",
+   "file": "43-sammy-fiona.js",
+   "day": 12,
+   "from": "07:45",
+   "to": "08:05",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Ranglisten-Brett auf dem Quad"
+  },
+  {
+   "key": "gideon_x_mocks_fiona",
+   "scene": "sf_defend",
+   "file": "43-sammy-fiona.js",
+   "day": 12,
+   "from": "07:45",
+   "to": "08:05",
+   "how": "overheard",
+   "learner": "rowan,fiona,sammy,marit",
+   "note": "Ranglisten-Brett auf dem Quad; Marit steht hinter der Menge"
+  },
+  {
+   "key": "fiona_x_shortbread",
+   "scene": "sf_defend",
+   "file": "43-sammy-fiona.js",
+   "day": 12,
+   "from": "07:45",
+   "to": "08:05",
+   "how": "told",
+   "learner": "rowan,gideon,marit",
+   "cond": "when sf_defend_room",
+   "note": "Ranglisten-Brett auf dem Quad"
+  },
+  {
+   "key": "sammy_x_admires_fiona",
+   "scene": "sf_defend",
+   "file": "43-sammy-fiona.js",
+   "day": 12,
+   "from": "07:45",
+   "to": "08:05",
+   "how": "told",
+   "learner": "rowan,fiona,gideon,marit",
+   "cond": "Sammy spricht (nicht nach \"Leave it, Sammy\")",
+   "note": "Ranglisten-Brett auf dem Quad"
+  },
+  {
+   "key": "fiona_habit",
+   "scene": "sf_defend",
+   "file": "43-sammy-fiona.js",
+   "day": 12,
+   "from": "07:45",
+   "to": "08:05",
+   "how": "seen",
+   "learner": "rowan,sammy,gideon,marit",
+   "note": "Ranglisten-Brett auf dem Quad"
+  },
+  {
+   "key": "gideon_x_avoids_fiona_eyes",
+   "scene": "sf_defend",
+   "file": "43-sammy-fiona.js",
+   "day": 12,
+   "from": "07:45",
+   "to": "08:05",
+   "how": "inferred",
+   "learner": "rowan",
+   "note": "Ranglisten-Brett auf dem Quad"
+  },
+  {
+   "key": "gideon_habit",
+   "scene": "sf_defend",
+   "file": "43-sammy-fiona.js",
+   "day": 12,
+   "from": "07:45",
+   "to": "08:05",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Ranglisten-Brett auf dem Quad"
+  },
+  {
+   "key": "marit_4",
+   "scene": "sf_defend",
+   "file": "43-sammy-fiona.js",
+   "day": 12,
+   "from": "07:45",
+   "to": "08:05",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Ranglisten-Brett auf dem Quad"
+  },
+  {
+   "key": "marit_2",
+   "scene": "sf_defend",
+   "file": "43-sammy-fiona.js",
+   "day": 12,
+   "from": "07:45",
+   "to": "08:05",
+   "how": "seen",
+   "learner": "rowan,sammy,fiona",
+   "cond": "when sf_sammy_spoke",
+   "note": "Ranglisten-Brett auf dem Quad"
+  },
+  {
+   "key": "fiona_x_never_defended",
+   "scene": "sf_defend",
+   "file": "43-sammy-fiona.js",
+   "day": 12,
+   "from": "07:45",
+   "to": "08:05",
+   "how": "told",
+   "learner": "rowan,sammy",
+   "cond": "Sammy hat gesprochen (nicht hushed)",
+   "note": "Ranglisten-Brett auf dem Quad"
+  },
+  {
+   "key": "sammy_4",
+   "scene": "sf_defend",
+   "file": "43-sammy-fiona.js",
+   "day": 12,
+   "from": "07:45",
+   "to": "08:05",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "nach Leave it, Sammy (sf_defend_hushed)",
+   "note": "Ranglisten-Brett auf dem Quad"
+  },
+  {
+   "key": "fiona_7",
+   "scene": "sf_friends",
+   "file": "43-sammy-fiona.js",
+   "day": 16,
+   "from": "21:00",
+   "to": "22:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 16–18, hier 16 geschätzt"
+  },
+  {
+   "key": "sammy_x_checks_temperature",
+   "scene": "sf_friends",
+   "file": "43-sammy-fiona.js",
+   "day": 16,
+   "from": "21:00",
+   "to": "22:30",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "\"It's twenty-eight degrees, Fiona.\"",
+   "note": "Tag 16–18, hier 16 geschätzt"
+  },
+  {
+   "key": "fiona_x_scarf_for_sammy",
+   "scene": "sf_friends",
+   "file": "43-sammy-fiona.js",
+   "day": 16,
+   "from": "21:00",
+   "to": "22:30",
+   "how": "told",
+   "learner": "rowan",
+   "note": "Tag 16–18, hier 16 geschätzt"
+  },
+  {
+   "key": "sammy_x_close_fiona",
+   "scene": "sf_friends",
+   "file": "43-sammy-fiona.js",
+   "day": 16,
+   "from": "21:00",
+   "to": "22:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 16–18, hier 16 geschätzt"
+  },
+  {
+   "key": "fiona_x_sammy_good_morning",
+   "scene": "sf_friends",
+   "file": "43-sammy-fiona.js",
+   "day": 16,
+   "from": "21:00",
+   "to": "22:30",
+   "how": "told",
+   "learner": "rowan",
+   "note": "Tag 16–18, hier 16 geschätzt"
+  },
+  {
+   "key": "fiona_9",
+   "scene": "sf_friends",
+   "file": "43-sammy-fiona.js",
+   "day": 16,
+   "from": "21:00",
+   "to": "22:30",
+   "how": "inferred",
+   "learner": "rowan",
+   "note": "Tag 16–18, hier 16 geschätzt"
+  },
+  {
+   "key": "sammy_x_counted_at_home",
+   "scene": "sf_friends",
+   "file": "43-sammy-fiona.js",
+   "day": 16,
+   "from": "21:00",
+   "to": "22:30",
+   "how": "told",
+   "learner": "rowan,fiona",
+   "note": "Tag 16–18, hier 16 geschätzt"
+  },
+  {
+   "key": "tobias_x_watches_for_sammy",
+   "scene": "sf_friends",
+   "file": "43-sammy-fiona.js",
+   "day": 16,
+   "from": "21:00",
+   "to": "22:30",
+   "how": "told",
+   "learner": "rowan,fiona",
+   "note": "Tag 16–18, hier 16 geschätzt"
+  },
+  {
+   "key": "dmitri_x_porch_light",
+   "scene": "sf_friends",
+   "file": "43-sammy-fiona.js",
+   "day": 16,
+   "from": "21:00",
+   "to": "22:30",
+   "how": "told",
+   "learner": "rowan,fiona",
+   "cond": "\"Count Dmitri as well. He's awake for every one of them.\"",
+   "note": "Tag 16–18, hier 16 geschätzt"
+  },
+  {
+   "key": "teobalt_x_clipboard",
+   "scene": "tf_notice",
+   "file": "44-teobalt-freddie.js",
+   "day": 2,
+   "from": "19:00",
+   "to": "21:00",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 2–3, hier 2 geschätzt"
+  },
+  {
+   "key": "rowan_x_bungalow7",
+   "scene": "tf_notice",
+   "file": "44-teobalt-freddie.js",
+   "day": 2,
+   "from": "19:00",
+   "to": "21:00",
+   "how": "told",
+   "learner": "teobalt",
+   "cond": "when !isle_teobalt_done",
+   "note": "Tag 2–3, hier 2 geschätzt"
+  },
+  {
+   "key": "rowan_x_bungalow7",
+   "scene": "tf_notice",
+   "file": "44-teobalt-freddie.js",
+   "day": 2,
+   "from": "19:00",
+   "to": "21:00",
+   "how": "told",
+   "learner": "teobalt",
+   "note": "Tag 2–3, hier 2 geschätzt"
+  },
+  {
+   "key": "teobalt_x_dorm",
+   "scene": "tf_notice",
+   "file": "44-teobalt-freddie.js",
+   "day": 2,
+   "from": "19:00",
+   "to": "21:00",
+   "how": "told",
+   "learner": "rowan",
+   "note": "Tag 2–3, hier 2 geschätzt"
+  },
+  {
+   "key": "teobalt_x_color_code",
+   "scene": "tf_notice",
+   "file": "44-teobalt-freddie.js",
+   "day": 2,
+   "from": "19:00",
+   "to": "21:00",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 2–3, hier 2 geschätzt"
+  },
+  {
+   "key": "teobalt_x_bungalow_roofs",
+   "scene": "tf_notice",
+   "file": "44-teobalt-freddie.js",
+   "day": 2,
+   "from": "19:00",
+   "to": "21:00",
+   "how": "told",
+   "learner": "rowan",
+   "note": "Tag 2–3, hier 2 geschätzt"
+  },
+  {
+   "key": "freddie_x_evening_swims",
+   "scene": "tf_notice",
+   "file": "44-teobalt-freddie.js",
+   "day": 2,
+   "from": "19:00",
+   "to": "21:00",
+   "how": "told",
+   "learner": "rowan",
+   "note": "Tag 2–3, hier 2 geschätzt"
+  },
+  {
+   "key": "freddie_x_hums_underwater",
+   "scene": "tf_notice",
+   "file": "44-teobalt-freddie.js",
+   "day": 2,
+   "from": "19:00",
+   "to": "21:00",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 2–3, hier 2 geschätzt; aus Teobalts Notizen"
+  },
+  {
+   "key": "freddie_x_spectral",
+   "scene": "tf_notice",
+   "file": "44-teobalt-freddie.js",
+   "day": 2,
+   "from": "19:00",
+   "to": "21:00",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "when !met_freddie",
+   "note": "Tag 2–3, hier 2 geschätzt"
+  },
+  {
+   "key": "freddie_x_winifred",
+   "scene": "tf_notice",
+   "file": "44-teobalt-freddie.js",
+   "day": 2,
+   "from": "19:00",
+   "to": "21:00",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "when !met_freddie",
+   "note": "Tag 2–3, hier 2 geschätzt"
+  },
+  {
+   "key": "sunny_1",
+   "scene": "tf_notice",
+   "file": "44-teobalt-freddie.js",
+   "day": 2,
+   "from": "19:00",
+   "to": "21:00",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "when freddie_jumped",
+   "note": "Tag 2–3, hier 2 geschätzt"
+  },
+  {
+   "key": "teobalt_x_fond_of_freddie",
+   "scene": "tf_notice",
+   "file": "44-teobalt-freddie.js",
+   "day": 2,
+   "from": "19:00",
+   "to": "21:00",
+   "how": "inferred",
+   "learner": "baylee",
+   "note": "Tag 2–3, hier 2 geschätzt"
+  },
+  {
+   "key": "teobalt_x_fond_of_freddie",
+   "scene": "tf_notice",
+   "file": "44-teobalt-freddie.js",
+   "day": 2,
+   "from": "19:00",
+   "to": "21:00",
+   "how": "inferred",
+   "learner": "rowan",
+   "note": "Tag 2–3, hier 2 geschätzt"
+  },
+  {
+   "key": "teobalt_x_gold_column",
+   "scene": "tf_notice",
+   "file": "44-teobalt-freddie.js",
+   "day": 2,
+   "from": "19:00",
+   "to": "21:00",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 2–3, hier 2 geschätzt"
+  },
+  {
+   "key": "teobalt_x_roommate_junho",
+   "scene": "tf_advice",
+   "file": "44-teobalt-freddie.js",
+   "day": 4,
+   "from": "12:00",
+   "to": "14:00",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "when tf_silent && !rel_junho_teobalt",
+   "note": "Tag 4–5, hier 4 geschätzt"
+  },
+  {
+   "key": "teobalt_x_gold_column",
+   "scene": "tf_advice",
+   "file": "44-teobalt-freddie.js",
+   "day": 4,
+   "from": "12:00",
+   "to": "14:00",
+   "how": "inferred",
+   "learner": "junho",
+   "cond": "when tf_silent",
+   "note": "Tag 4–5, hier 4 geschätzt; Jun-ho schrieb 'Column G?' an den Rand"
+  },
+  {
+   "key": "teobalt_x_fond_of_freddie",
+   "scene": "tf_advice",
+   "file": "44-teobalt-freddie.js",
+   "day": 4,
+   "from": "12:00",
+   "to": "14:00",
+   "how": "told",
+   "learner": "rowan",
+   "note": "Tag 4–5, hier 4 geschätzt"
+  },
+  {
+   "key": "teobalt_x_says_miss_camara",
+   "scene": "tf_advice",
+   "file": "44-teobalt-freddie.js",
+   "day": 4,
+   "from": "12:00",
+   "to": "14:00",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "\"Who?\"",
+   "note": "Tag 4–5, hier 4 geschätzt"
+  },
+  {
+   "key": "teobalt_x_coincidence_plan",
+   "scene": "tf_advice",
+   "file": "44-teobalt-freddie.js",
+   "day": 4,
+   "from": "12:00",
+   "to": "14:00",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 4–5, hier 4 geschätzt"
+  },
+  {
+   "key": "freddie_x_always_speaks_first",
+   "scene": "tf_advice",
+   "file": "44-teobalt-freddie.js",
+   "day": 4,
+   "from": "12:00",
+   "to": "14:00",
+   "how": "told",
+   "learner": "rowan",
+   "note": "Tag 4–5, hier 4 geschätzt"
+  },
+  {
+   "key": "teobalt_x_no_color_hope",
+   "scene": "tf_advice",
+   "file": "44-teobalt-freddie.js",
+   "day": 4,
+   "from": "12:00",
+   "to": "14:00",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "\"Give me a pen. Let's write Appendix B.\"",
+   "note": "Tag 4–5, hier 4 geschätzt"
+  },
+  {
+   "key": "teobalt_x_spares",
+   "scene": "tf_advice",
+   "file": "44-teobalt-freddie.js",
+   "day": 4,
+   "from": "12:00",
+   "to": "14:00",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "\"Give me a pen. Let's write Appendix B.\"",
+   "note": "Tag 4–5, hier 4 geschätzt"
+  },
+  {
+   "key": "teobalt_fear",
+   "scene": "tf_advice",
+   "file": "44-teobalt-freddie.js",
+   "day": 4,
+   "from": "12:00",
+   "to": "14:00",
+   "how": "inferred",
+   "learner": "rowan",
+   "cond": "\"I'd leave it, Teobalt. It might not go the way the plan says.\"",
+   "note": "Tag 4–5, hier 4 geschätzt"
+  },
+  {
+   "key": "teobalt_x_fond_of_freddie",
+   "scene": "tf_advice",
+   "file": "44-teobalt-freddie.js",
+   "day": 4,
+   "from": "12:00",
+   "to": "14:00",
+   "how": "told",
+   "learner": "rowan",
+   "note": "Tag 4–5, hier 4 geschätzt; Marit erzählt"
+  },
+  {
+   "key": "marit_x_dorm",
+   "scene": "tf_advice",
+   "file": "44-teobalt-freddie.js",
+   "day": 4,
+   "from": "12:00",
+   "to": "14:00",
+   "how": "inferred",
+   "learner": "rowan",
+   "note": "Tag 4–5, hier 4 geschätzt"
+  },
+  {
+   "key": "teobalt_x_mended_shutter",
+   "scene": "tf_advice",
+   "file": "44-teobalt-freddie.js",
+   "day": 4,
+   "from": "12:00",
+   "to": "14:00",
+   "how": "told",
+   "learner": "rowan",
+   "note": "Tag 4–5, hier 4 geschätzt"
+  },
+  {
+   "key": "teobalt_x_fond_of_freddie",
+   "scene": "tf_advice",
+   "file": "44-teobalt-freddie.js",
+   "day": 4,
+   "from": "12:00",
+   "to": "14:00",
+   "how": "inferred",
+   "learner": "marit",
+   "note": "Tag 4–5, hier 4 geschätzt"
+  },
+  {
+   "key": "teobalt_x_spares",
+   "scene": "tf_beach",
+   "file": "44-teobalt-freddie.js",
+   "day": 5,
+   "from": "06:30",
+   "to": "07:15",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "when tf_helped",
+   "note": "Tag 5–7, hier 5 geschätzt"
+  },
+  {
+   "key": "teobalt_x_warm_towel",
+   "scene": "tf_beach",
+   "file": "44-teobalt-freddie.js",
+   "day": 5,
+   "from": "06:30",
+   "to": "07:15",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Let him go.",
+   "note": "Tag 5–7, hier 5 geschätzt"
+  },
+  {
+   "key": "freddie_x_brothers_cheated",
+   "scene": "tf_beach",
+   "file": "44-teobalt-freddie.js",
+   "day": 5,
+   "from": "06:30",
+   "to": "07:15",
+   "how": "told",
+   "learner": "rowan,teobalt",
+   "cond": "Teobalt bleibt am Strand (Landung)",
+   "note": "Tag 5–7, hier 5 geschätzt"
+  },
+  {
+   "key": "sunny_x_times_freddie",
+   "scene": "tf_beach",
+   "file": "44-teobalt-freddie.js",
+   "day": 5,
+   "from": "06:30",
+   "to": "07:15",
+   "how": "told",
+   "learner": "rowan,teobalt",
+   "cond": "Teobalt bleibt am Strand (Landung)",
+   "note": "Tag 5–7, hier 5 geschätzt"
+  },
+  {
+   "key": "teobalt_x_spares",
+   "scene": "tf_beach",
+   "file": "44-teobalt-freddie.js",
+   "day": 5,
+   "from": "06:30",
+   "to": "07:15",
+   "how": "seen",
+   "learner": "rowan,freddie",
+   "cond": "when tf_helped · Teobalt bleibt am Strand (Landung)",
+   "note": "Tag 5–7, hier 5 geschätzt"
+  },
+  {
+   "key": "freddie_x_sea_facts",
+   "scene": "tf_beach",
+   "file": "44-teobalt-freddie.js",
+   "day": 5,
+   "from": "06:30",
+   "to": "07:15",
+   "how": "told",
+   "learner": "rowan,teobalt",
+   "cond": "Teobalt bleibt am Strand (Landung)",
+   "note": "Tag 5–7, hier 5 geschätzt"
+  },
+  {
+   "key": "freddie_x_loves_being_timed",
+   "scene": "tf_beach",
+   "file": "44-teobalt-freddie.js",
+   "day": 5,
+   "from": "06:30",
+   "to": "07:15",
+   "how": "told",
+   "learner": "rowan,teobalt",
+   "cond": "Teobalt bleibt am Strand (Landung)",
+   "note": "Tag 5–7, hier 5 geschätzt"
+  },
+  {
+   "key": "teobalt_x_fond_of_freddie",
+   "scene": "tf_beach",
+   "file": "44-teobalt-freddie.js",
+   "day": 5,
+   "from": "06:30",
+   "to": "07:15",
+   "how": "inferred",
+   "learner": "sunny",
+   "cond": "when met_sunny · Teobalt bleibt am Strand (Landung)",
+   "note": "Tag 5–7, hier 5 geschätzt"
+  },
+  {
+   "key": "teobalt_x_warm_towel",
+   "scene": "tf_beach",
+   "file": "44-teobalt-freddie.js",
+   "day": 5,
+   "from": "06:30",
+   "to": "07:15",
+   "how": "seen",
+   "learner": "rowan,freddie",
+   "cond": "\"Did you bring her a towel as well, Teobalt?\" · Teobalt bleibt am Strand (Landung)",
+   "note": "Tag 5–7, hier 5 geschätzt"
+  },
+  {
+   "key": "teobalt_5",
+   "scene": "tf_beach",
+   "file": "44-teobalt-freddie.js",
+   "day": 5,
+   "from": "06:30",
+   "to": "07:15",
+   "how": "told",
+   "learner": "rowan,freddie",
+   "cond": "\"Teobalt, tell her about the bathroom rota.\" · Teobalt bleibt am Strand (Landung)",
+   "note": "Tag 5–7, hier 5 geschätzt"
+  },
+  {
+   "key": "freddie_x_seven_one_bathroom",
+   "scene": "tf_beach",
+   "file": "44-teobalt-freddie.js",
+   "day": 5,
+   "from": "06:30",
+   "to": "07:15",
+   "how": "told",
+   "learner": "rowan,teobalt",
+   "cond": "\"Teobalt, tell her about the bathroom rota.\" · Teobalt bleibt am Strand (Landung)",
+   "note": "Tag 5–7, hier 5 geschätzt"
+  },
+  {
+   "key": "freddie_x_crab_card",
+   "scene": "tf_beach",
+   "file": "44-teobalt-freddie.js",
+   "day": 5,
+   "from": "06:30",
+   "to": "07:15",
+   "how": "told",
+   "learner": "rowan,teobalt",
+   "cond": "Teobalt bleibt am Strand (Landung)",
+   "note": "Tag 5–7, hier 5 geschätzt"
+  },
+  {
+   "key": "teobalt_x_warm_towel",
+   "scene": "tf_beach",
+   "file": "44-teobalt-freddie.js",
+   "day": 5,
+   "from": "06:30",
+   "to": "07:15",
+   "how": "told",
+   "learner": "freddie",
+   "cond": "\"Teobalt. He was here.\"",
+   "note": "Tag 5–7, hier 5 geschätzt"
+  },
+  {
+   "key": "freddie_x_notebook",
+   "scene": "tf_beach",
+   "file": "44-teobalt-freddie.js",
+   "day": 5,
+   "from": "06:30",
+   "to": "07:15",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 5–7, hier 5 geschätzt"
+  },
+  {
+   "key": "freddie_x_morning_swim",
+   "scene": "tf_beach",
+   "file": "44-teobalt-freddie.js",
+   "day": 5,
+   "from": "06:30",
+   "to": "07:15",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 5–7, hier 5 geschätzt"
+  },
+  {
+   "key": "teobalt_x_fond_of_freddie",
+   "scene": "tf_choice",
+   "file": "44-teobalt-freddie.js",
+   "day": 7,
+   "from": "20:30",
+   "to": "22:30",
+   "how": "told",
+   "learner": "rowan,baylee",
+   "note": "Tag 7–9, hier 7 geschätzt; Nathan sagt es laut"
+  },
+  {
+   "key": "teobalt_x_fond_of_freddie",
+   "scene": "tf_choice",
+   "file": "44-teobalt-freddie.js",
+   "day": 7,
+   "from": "20:30",
+   "to": "22:30",
+   "how": "seen",
+   "learner": "nathan",
+   "note": "Tag 7–9, hier 7 geschätzt"
+  },
+  {
+   "key": "teobalt_habit",
+   "scene": "tf_choice",
+   "file": "44-teobalt-freddie.js",
+   "day": 7,
+   "from": "20:30",
+   "to": "22:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 7–9, hier 7 geschätzt"
+  },
+  {
+   "key": "freddie_x_sea_her_own",
+   "scene": "tf_choice",
+   "file": "44-teobalt-freddie.js",
+   "day": 7,
+   "from": "20:30",
+   "to": "22:30",
+   "how": "told",
+   "learner": "rowan",
+   "note": "Tag 7–9, hier 7 geschätzt"
+  },
+  {
+   "key": "teobalt_x_pool_lanes",
+   "scene": "tf_choice",
+   "file": "44-teobalt-freddie.js",
+   "day": 7,
+   "from": "20:30",
+   "to": "22:30",
+   "how": "told",
+   "learner": "rowan",
+   "note": "Tag 7–9, hier 7 geschätzt"
+  },
+  {
+   "key": "teobalt_x_fond_of_freddie",
+   "scene": "tf_choice",
+   "file": "44-teobalt-freddie.js",
+   "day": 7,
+   "from": "20:30",
+   "to": "22:30",
+   "how": "announced",
+   "learner": "nathan,baylee,marit,freddie",
+   "cond": "\"Ask her to teach you. Lanes and all. You time her, she times you.\"",
+   "note": "Tag 7–9, hier 7 geschätzt"
+  },
+  {
+   "key": "teobalt_x_pool_lanes",
+   "scene": "tf_choice",
+   "file": "44-teobalt-freddie.js",
+   "day": 7,
+   "from": "20:30",
+   "to": "22:30",
+   "how": "announced",
+   "learner": "nathan,baylee,marit,freddie",
+   "cond": "\"Ask her to teach you. Lanes and all. You time her, she times you.\"",
+   "note": "Tag 7–9, hier 7 geschätzt"
+  },
+  {
+   "key": "freddie_x_teaching_teobalt",
+   "scene": "tf_choice",
+   "file": "44-teobalt-freddie.js",
+   "day": 7,
+   "from": "20:30",
+   "to": "22:30",
+   "how": "seen",
+   "learner": "rowan,nathan,baylee,marit",
+   "cond": "\"Ask her to teach you. Lanes and all. You time her, she times you.\"",
+   "note": "Tag 7–9, hier 7 geschätzt"
+  },
+  {
+   "key": "freddie_x_sea_facts",
+   "scene": "tf_choice",
+   "file": "44-teobalt-freddie.js",
+   "day": 7,
+   "from": "20:30",
+   "to": "22:30",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "\"Wait here.\" Go round the fire to Freddie.",
+   "note": "Tag 7–9, hier 7 geschätzt"
+  },
+  {
+   "key": "teobalt_x_pool_lanes",
+   "scene": "tf_choice",
+   "file": "44-teobalt-freddie.js",
+   "day": 7,
+   "from": "20:30",
+   "to": "22:30",
+   "how": "told",
+   "learner": "freddie",
+   "cond": "\"Wait here.\" Go round the fire to Freddie.",
+   "note": "Tag 7–9, hier 7 geschätzt"
+  },
+  {
+   "key": "teobalt_x_gold_column",
+   "scene": "tf_choice",
+   "file": "44-teobalt-freddie.js",
+   "day": 7,
+   "from": "20:30",
+   "to": "22:30",
+   "how": "told",
+   "learner": "freddie",
+   "cond": "\"Wait here.\" Go round the fire to Freddie.",
+   "note": "Tag 7–9, hier 7 geschätzt"
+  },
+  {
+   "key": "teobalt_x_fond_of_freddie",
+   "scene": "tf_choice",
+   "file": "44-teobalt-freddie.js",
+   "day": 7,
+   "from": "20:30",
+   "to": "22:30",
+   "how": "inferred",
+   "learner": "freddie",
+   "cond": "\"Wait here.\" Go round the fire to Freddie.",
+   "note": "Tag 7–9, hier 7 geschätzt"
+  },
+  {
+   "key": "freddie_x_nobody_waited",
+   "scene": "tf_choice",
+   "file": "44-teobalt-freddie.js",
+   "day": 7,
+   "from": "20:30",
+   "to": "22:30",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "\"Wait here.\" Go round the fire to Freddie.",
+   "note": "Tag 7–9, hier 7 geschätzt"
+  },
+  {
+   "key": "teobalt_x_clipboard",
+   "scene": "tf_coda",
+   "file": "44-teobalt-freddie.js",
+   "day": 12,
+   "from": "06:30",
+   "to": "07:15",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "when TF(s) === 0 && !met_teobalt · langsame Fassung (ohne tf_together)",
+   "note": "ab Tag 12 oder drei Tage nach tf_choice, hier 12 geschätzt"
+  },
+  {
+   "key": "rowan_x_bungalow7",
+   "scene": "tf_coda",
+   "file": "44-teobalt-freddie.js",
+   "day": 12,
+   "from": "06:30",
+   "to": "07:15",
+   "how": "told",
+   "learner": "teobalt",
+   "cond": "when !met_teobalt · langsame Fassung (ohne tf_together)",
+   "note": "ab Tag 12 oder drei Tage nach tf_choice, hier 12 geschätzt"
+  },
+  {
+   "key": "teobalt_x_dorm",
+   "scene": "tf_coda",
+   "file": "44-teobalt-freddie.js",
+   "day": 12,
+   "from": "06:30",
+   "to": "07:15",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "when !met_teobalt · langsame Fassung (ohne tf_together)",
+   "note": "ab Tag 12 oder drei Tage nach tf_choice, hier 12 geschätzt"
+  },
+  {
+   "key": "freddie_x_teaching_teobalt",
+   "scene": "tf_coda",
+   "file": "44-teobalt-freddie.js",
+   "day": 12,
+   "from": "06:30",
+   "to": "07:15",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "langsame Fassung (ohne tf_together)",
+   "note": "ab Tag 12 oder drei Tage nach tf_choice, hier 12 geschätzt"
+  },
+  {
+   "key": "teobalt_x_pool_lanes",
+   "scene": "tf_coda",
+   "file": "44-teobalt-freddie.js",
+   "day": 12,
+   "from": "06:30",
+   "to": "07:15",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "langsame Fassung (ohne tf_together)",
+   "note": "ab Tag 12 oder drei Tage nach tf_choice, hier 12 geschätzt"
+  },
+  {
+   "key": "teobalt_x_gold_column",
+   "scene": "tf_coda",
+   "file": "44-teobalt-freddie.js",
+   "day": 12,
+   "from": "06:30",
+   "to": "07:15",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "langsame Fassung (ohne tf_together)",
+   "note": "ab Tag 12 oder drei Tage nach tf_choice, hier 12 geschätzt"
+  },
+  {
+   "key": "freddie_x_winifred",
+   "scene": "tf_coda",
+   "file": "44-teobalt-freddie.js",
+   "day": 12,
+   "from": "06:30",
+   "to": "07:15",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "when !met_freddie · langsame Fassung (ohne tf_together)",
+   "note": "ab Tag 12 oder drei Tage nach tf_choice, hier 12 geschätzt"
+  },
+  {
+   "key": "teobalt_x_fond_of_freddie",
+   "scene": "tf_coda",
+   "file": "44-teobalt-freddie.js",
+   "day": 12,
+   "from": "06:30",
+   "to": "07:15",
+   "how": "inferred",
+   "learner": "rowan",
+   "cond": "langsame Fassung (ohne tf_together)",
+   "note": "ab Tag 12 oder drei Tage nach tf_choice, hier 12 geschätzt"
+  },
+  {
+   "key": "freddie_x_teaching_teobalt",
+   "scene": "tf_coda",
+   "file": "44-teobalt-freddie.js",
+   "day": 12,
+   "from": "06:30",
+   "to": "07:15",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Fassung mit tf_together",
+   "note": "ab Tag 12 oder drei Tage nach tf_choice, hier 12 geschätzt"
+  },
+  {
+   "key": "marit_x_commentates_lessons",
+   "scene": "tf_coda",
+   "file": "44-teobalt-freddie.js",
+   "day": 12,
+   "from": "06:30",
+   "to": "07:15",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Fassung mit tf_together",
+   "note": "ab Tag 12 oder drei Tage nach tf_choice, hier 12 geschätzt"
+  },
+  {
+   "key": "freddie_x_loudest_animal",
+   "scene": "tf_coda",
+   "file": "44-teobalt-freddie.js",
+   "day": 12,
+   "from": "06:30",
+   "to": "07:15",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Fassung mit tf_together",
+   "note": "ab Tag 12 oder drei Tage nach tf_choice, hier 12 geschätzt"
+  },
+  {
+   "key": "teobalt_x_gold_column",
+   "scene": "tf_coda",
+   "file": "44-teobalt-freddie.js",
+   "day": 12,
+   "from": "06:30",
+   "to": "07:15",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Fassung mit tf_together",
+   "note": "ab Tag 12 oder drei Tage nach tf_choice, hier 12 geschätzt"
+  },
+  {
+   "key": "teobalt_want",
+   "scene": "tf_coda",
+   "file": "44-teobalt-freddie.js",
+   "day": 12,
+   "from": "06:30",
+   "to": "07:15",
+   "how": "inferred",
+   "learner": "rowan",
+   "cond": "\"You look happy, Teobalt.\" · Fassung mit tf_together",
+   "note": "ab Tag 12 oder drei Tage nach tf_choice, hier 12 geschätzt"
+  },
+  {
+   "key": "hedda_like_1",
+   "scene": "chal_hedda",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "told",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "rowan_x_signed_pot_petition",
+   "scene": "chal_hedda",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "hedda",
+   "cond": "Wette verloren",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "hedda_x_pot_petition",
+   "scene": "chal_hedda",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "when !KNOWS_PETITION(s)",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "hedda_4",
+   "scene": "chal_hedda",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "inferred",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "hedda_6",
+   "scene": "chal_hedda",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "inferred",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30); hedda_like_3: der Wassernapf der Möwen auf dem Tisch"
+  },
+  {
+   "key": "hedda_like_3",
+   "scene": "chal_hedda",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "inferred",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30); hedda_like_3: der Wassernapf der Möwen auf dem Tisch"
+  },
+  {
+   "key": "hedda_6",
+   "scene": "chal_hedda",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "inferred",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "hedda_like_3",
+   "scene": "chal_hedda",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "inferred",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "freya_x_bad_before_ten",
+   "scene": "chal_freya",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "told",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "freya_6",
+   "scene": "chal_freya",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "inferred",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "freya_3",
+   "scene": "chal_freya",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "inferred",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "trixie_1",
+   "scene": "chal_trixie",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "trixie_4",
+   "scene": "chal_trixie",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "trixie_x_helps_hedda_banners",
+   "scene": "chal_trixie",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "told",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "rowan_x_hands_shake",
+   "scene": "chal_maisie",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "inferred",
+   "learner": "maisie",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "rowan_x_hands_shake",
+   "scene": "chal_maisie",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "told",
+   "learner": "maisie",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "maisie_habit",
+   "scene": "chal_maisie",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "maisie_1",
+   "scene": "chal_maisie",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "maisie_1",
+   "scene": "chal_maisie",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "maisie_x_northern_talk",
+   "scene": "chal_maisie",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "fiona_habit",
+   "scene": "chal_fiona",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "fiona_x_burial_card",
+   "scene": "chal_fiona",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Preis bei Rowans Sieg",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "fiona_3",
+   "scene": "chal_fiona",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "fiona_3",
+   "scene": "chal_fiona",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "leona_like_2",
+   "scene": "chal_leona",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Preis: Buchempfehlung (LEONA_BOOK)",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "leona_like_2",
+   "scene": "chal_leona",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Einsatz: Rowan muss das Buch lesen",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "leona_x_overlooked",
+   "scene": "chal_leona",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "inferred",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "leona_like_1",
+   "scene": "chal_leona",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "inferred",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "sammy_x_two_voices",
+   "scene": "chal_sammy",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "sammy_habit",
+   "scene": "chal_sammy",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "sammy_1",
+   "scene": "chal_sammy",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "sammy_habit",
+   "scene": "chal_sammy",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "sammy_1",
+   "scene": "chal_sammy",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "tobias_x_no_money_row",
+   "scene": "chal_tobias",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "told",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "tobias_2",
+   "scene": "chal_tobias",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "inferred",
+   "learner": "rowan",
+   "cond": "\"Five a side?\"",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "tobias_x_no_money_row",
+   "scene": "chal_tobias",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "\"Five a side?\"",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "tobias_habit",
+   "scene": "chal_tobias",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "\"Loser owes the other a favor.\"",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "tobias_x_fast_hands",
+   "scene": "chal_tobias",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "tobias_x_fast_hands",
+   "scene": "chal_tobias",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "tobias_x_dorm",
+   "scene": "chal_tobias",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "inferred",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "dmitri_x_plays_after_midnight",
+   "scene": "chal_dmitri",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "told",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "inya_like_1",
+   "scene": "chal_inya",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "told",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "inya_dislike_1",
+   "scene": "chal_inya",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "told",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "inya_dislike_1",
+   "scene": "chal_inya",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "told",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "inya_habit",
+   "scene": "chal_inya",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "livvie_x_money_column",
+   "scene": "chal_livvie",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "told",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "livvie_x_money_column",
+   "scene": "chal_livvie",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "livvie_x_budget_week",
+   "scene": "chal_livvie",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "inferred",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "livvie_x_sleeving",
+   "scene": "chal_livvie",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "inferred",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "livvie_dislike_1",
+   "scene": "chal_livvie",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "inferred",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "livvie_x_budget_week",
+   "scene": "chal_livvie",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "inferred",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "rana_x_no_game_before",
+   "scene": "chal_rana",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "told",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "rana_habit",
+   "scene": "chal_rana",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "told",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "tomi_2",
+   "scene": "chal_tomi",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "told",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "tomi_deck",
+   "scene": "chal_tomi",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "told",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "rowan_x_wildcard",
+   "scene": "chal_tomi",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "inferred",
+   "learner": "tomi",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "ed_7",
+   "scene": "chal_ed",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "inferred",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "ed_1",
+   "scene": "chal_ed",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "ed_1",
+   "scene": "chal_ed",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "viktor_habit",
+   "scene": "chal_viktor",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "viktor_dislike_6",
+   "scene": "chal_viktor",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "inferred",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "freddie_x_thinks_underwater",
+   "scene": "chal_freddie",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "when flag_freddie_game",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "freddie_x_always_in_sea",
+   "scene": "chal_freddie",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "sunny_x_never_looks_away",
+   "scene": "chal_sunny",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "told",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "sunny_1",
+   "scene": "chal_sunny",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "told",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "freddie_x_always_in_sea",
+   "scene": "chal_sunny",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "inferred",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "odalys_x_dominoes",
+   "scene": "chal_odalys",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "told",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "rafa_like_4",
+   "scene": "chal_rafa",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "inferred",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "rafa_like_4",
+   "scene": "chal_rafa",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "inferred",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "rafa_5",
+   "scene": "chal_rafa",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "inferred",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "rafa_x_red_sauce",
+   "scene": "chal_rafa",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "inferred",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "rafa_x_red_sauce",
+   "scene": "chal_rafa",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "rafa_dislike_1",
+   "scene": "chal_rafa",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "inferred",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "pippa_habit",
+   "scene": "chal_pippa",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "pippa_habit",
+   "scene": "chal_pippa",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "teobalt_x_clipboard",
+   "scene": "chal_teobalt",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "teobalt_habit",
+   "scene": "chal_teobalt",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "noor_5",
+   "scene": "chal_noor",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "told",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "junho_x_five_versions",
+   "scene": "chal_junho",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "junho_5",
+   "scene": "chal_junho",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "junho_8",
+   "scene": "chal_junho",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "inferred",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "eloise_dislike_2",
+   "scene": "chal_eloise",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "told",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "eloise_habit",
+   "scene": "chal_eloise",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "eloise_3",
+   "scene": "chal_eloise",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "inferred",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "cas_1",
+   "scene": "chal_cas",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "told",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "cas_3",
+   "scene": "chal_cas",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "cas_7",
+   "scene": "chal_cas",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "cas_7",
+   "scene": "chal_cas",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "victoria_5",
+   "scene": "chal_victoria",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "told",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "victoria_5",
+   "scene": "chal_victoria",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "inferred",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "pippa_x_rooms_with_victoria",
+   "scene": "chal_victoria",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "inferred",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "victoria_like_3",
+   "scene": "chal_victoria",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "inferred",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "victoria_habit",
+   "scene": "chal_victoria",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "eberhart_like_6",
+   "scene": "chal_eberhart",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30); die Katze sitzt beim Spiel wie ein Schiedsrichter"
+  },
+  {
+   "key": "eberhart_like_6",
+   "scene": "chal_eberhart",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "rowan_x_hands_shake",
+   "scene": "chal_eberhart",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "eberhart",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "eberhart_1",
+   "scene": "chal_eberhart",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "inferred",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "mikoto_2",
+   "scene": "chal_mikoto",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "mikoto_8",
+   "scene": "chal_mikoto",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "mikoto_x_nice_list",
+   "scene": "chal_mikoto",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "mikoto_2",
+   "scene": "chal_mikoto",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "mikoto_8",
+   "scene": "chal_mikoto",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "mikoto_x_nice_list",
+   "scene": "chal_mikoto",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "marit_habit",
+   "scene": "chal_marit",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "marit_1",
+   "scene": "chal_marit",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "marit_habit",
+   "scene": "chal_marit",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "marit_1",
+   "scene": "chal_marit",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "gideon_x_never_for_nothing",
+   "scene": "chal_gideon",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "told",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "gideon_habit",
+   "scene": "chal_gideon",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "gideon_4",
+   "scene": "chal_gideon",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "inferred",
+   "learner": "rowan",
+   "cond": "\"Twenty, then. Since it isn't the money.\"",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "gideon_x_never_for_nothing",
+   "scene": "chal_gideon",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "told",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "gideon_8",
+   "scene": "chal_gideon",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "inferred",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "gideon_1",
+   "scene": "chal_gideon",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "inferred",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "gideon_1",
+   "scene": "chal_gideon",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "magnus_x_rival_rowan",
+   "scene": "chal_magnus",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "told",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "ashton_8",
+   "scene": "chal_ashton",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "inferred",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "ashton_5",
+   "scene": "chal_ashton",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "inferred",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "ashton_x_eyes_jessica",
+   "scene": "chal_ashton",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "inferred",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "ashton_x_eyes_jessica",
+   "scene": "chal_ashton",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "ashton_1",
+   "scene": "chal_ashton",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "ashton_1",
+   "scene": "chal_ashton",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "jessica_like_1",
+   "scene": "chal_jessica",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "when !jessica_game_promised",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "georgie_x_hates_waiting",
+   "scene": "chal_georgie",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "told",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "georgie_2",
+   "scene": "chal_georgie",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "georgie_habit",
+   "scene": "chal_georgie",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "georgie_2",
+   "scene": "chal_georgie",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "georgie_x_hates_waiting",
+   "scene": "chal_georgie",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "told",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "anni_x_no_play_near_tables",
+   "scene": "chal_anni",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "told",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "anni_habit",
+   "scene": "chal_anni",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "told",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "branden_habit",
+   "scene": "chal_branden",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "nathan_3",
+   "scene": "bungalow_nathan",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "inferred",
+   "learner": "rowan",
+   "cond": "\"How are you finding it so far?\"",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "baylee_x_on_nathan",
+   "scene": "bungalow_baylee",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "\"Is it all right, sharing with Nathan? He's a lot.\"",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "baylee_x_slow_player",
+   "scene": "chal_baylee",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "baylee_x_slow_player",
+   "scene": "chal_baylee",
+   "file": "46-isle-challenge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "13:30",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  }
+ ],
+ "rel": [
+  {
+   "a": "fiona",
+   "b": "baylee",
+   "delta": 1,
+   "why": "Agreed to mind Branden for her evening",
+   "scene": "tod_invite",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "a": "branden",
+   "b": "baylee",
+   "delta": 1,
+   "why": "Spent the evening at cards with him",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "a": "marit",
+   "b": "fiona",
+   "delta": 1,
+   "why": "Saved her an entrance",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "a": "sammy",
+   "b": "freya",
+   "delta": 1,
+   "why": "Kissed his forehead like a blessing",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "a": "sammy",
+   "b": "tobias",
+   "delta": 1,
+   "why": "Caught him when he tripped",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "a": "marit",
+   "b": "ashton",
+   "delta": -1,
+   "why": "Dared her into a minute of silence",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "a": "fiona",
+   "b": "sammy",
+   "delta": 1,
+   "why": "Asked her the right question",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "cond": "\"Sammy's had his hand up all night. Let him ask.\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "a": "fiona",
+   "b": "marit",
+   "delta": 1,
+   "why": "Filled the silence after her secret kindly",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "cond": "Give her a small nod. Let her fill it.",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "a": "fiona",
+   "b": "leona",
+   "delta": 1,
+   "why": "Moved a candle closer after her secret",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "a": "sammy",
+   "b": "fiona",
+   "delta": 1,
+   "why": "Heard her secret and liked her the more for it",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "a": "fiona",
+   "b": "sammy",
+   "delta": 1,
+   "why": "Stayed behind to help with the candles",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "a": "fiona",
+   "b": "sammy",
+   "delta": 1,
+   "why": "Said he admires her, kindly meant",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "cond": "Towards Sammy. > \"Who in this circle would you most like to be?\" > Wait. Let him get there.",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "a": "fiona",
+   "b": "sammy",
+   "delta": 1,
+   "why": "Spoke to the circle in his own voice",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "cond": "Towards Sammy. > \"Say one thing to the circle in your ordinary voice. Not the low one.\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "a": "sammy",
+   "b": "tobias",
+   "delta": 1,
+   "why": "Stood up for him about the coat",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "cond": "Towards Sammy. > \"Take the coat off. Five minutes.\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "a": "hedda",
+   "b": "freya",
+   "delta": 1,
+   "why": "Held her when home came up",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "cond": "Towards Hedda. > \"When were you last home?\" > Let it be.",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "a": "fiona",
+   "b": "maisie",
+   "delta": 1,
+   "why": "Refused to do her voice",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "cond": "Towards Maisie. > \"Do your best Fiona.\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "a": "tobias",
+   "b": "leona",
+   "delta": 1,
+   "why": "Saw how much she notices",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "cond": "Towards Leona. > \"What do you make of this lot? Honestly.\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "a": "tobias",
+   "b": "leona",
+   "delta": 1,
+   "why": "Watched her lift the cufflink, a fellow professional",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "cond": "Towards Leona. > \"Pinch something off somebody without them noticing. Give it back a…",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "a": "leona",
+   "b": "tobias",
+   "delta": 1,
+   "why": "Kept quiet about her sleight of hand",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "cond": "Towards Leona. > \"Pinch something off somebody without them noticing. Give it back a…",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "a": "ashton",
+   "b": "tobias",
+   "delta": 1,
+   "why": "Said something true and kind about him",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "cond": "Towards Tobias. > \"Say something nice to Ashton. And mean it.\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "a": "tobias",
+   "b": "freya",
+   "delta": 1,
+   "why": "Beat him fairly at arm-wrestling",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "cond": "Towards Tobias. > \"Arm-wrestle Freya.\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "a": "ashton",
+   "b": "jessica",
+   "delta": 1,
+   "why": "Let him keep his version in front of everyone",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "cond": "Towards Ashton. > \"Who actually ended it — you or Jessica?\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "a": "hedda",
+   "b": "ashton",
+   "delta": 1,
+   "why": "Told her a plain true thing about her play",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "cond": "Towards Ashton. > \"Say one thing to somebody here with no flattery in it at all.\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "a": "fiona",
+   "b": "marit",
+   "delta": 1,
+   "why": "Commentated a round with nobody the joke",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "cond": "Towards Marit. > \"Commentate the next round. Properly. Every move.\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "a": "ashton",
+   "b": "marit",
+   "delta": 1,
+   "why": "Praised his deck and meant it",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "cond": "Towards Marit. > \"Sit next to Ashton and be nice to him for a whole round.\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "a": "marit",
+   "b": "ashton",
+   "delta": 1,
+   "why": "Found she admired his deck",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "cond": "Towards Marit. > \"Sit next to Ashton and be nice to him for a whole round.\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "a": "fiona",
+   "b": "pippa",
+   "delta": 1,
+   "why": "Described her kindly, as a photograph",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "cond": "Towards Pippa. > \"Describe Fiona the way you'd describe a photograph.\"",
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "a": "hedda",
+   "b": "maisie",
+   "delta": 1,
+   "why": "Mended her squealing megaphone",
+   "scene": "tod_maisie_fix",
+   "file": "42-truth-or-dare.js",
+   "day": 5,
+   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+  },
+  {
+   "a": "sammy",
+   "b": "marit",
+   "delta": -1,
+   "why": "Narrated his shadowing to the whole Quad",
+   "scene": "sf_shadow",
+   "file": "43-sammy-fiona.js",
+   "day": 3,
+   "note": "Club Fair auf dem Quad"
+  },
+  {
+   "a": "fiona",
+   "b": "sammy",
+   "delta": 1,
+   "why": "Wants to learn her manner, not have her drop it",
+   "scene": "sf_shadow",
+   "file": "43-sammy-fiona.js",
+   "day": 3,
+   "cond": "\"Stay here. I'll have a word with her.\"",
+   "note": "Club Fair auf dem Quad"
+  },
+  {
+   "a": "sammy",
+   "b": "fiona",
+   "delta": 1,
+   "why": "Called his pause creditable",
+   "scene": "sf_shadow",
+   "file": "43-sammy-fiona.js",
+   "day": 3,
+   "cond": "\"Stay here. I'll have a word with her.\"",
+   "note": "Club Fair auf dem Quad"
+  },
+  {
+   "a": "fiona",
+   "b": "sammy",
+   "delta": 1,
+   "why": "Prefers her own voice to the card",
+   "scene": "sf_lesson",
+   "file": "43-sammy-fiona.js",
+   "day": 6,
+   "note": "Tag 6–8 (erster Abend an Bungalow 4 mit sf_stage 1), hier 6 geschätzt"
+  },
+  {
+   "a": "sammy",
+   "b": "fiona",
+   "delta": 1,
+   "why": "Called him Sammy for the first time",
+   "scene": "sf_lesson",
+   "file": "43-sammy-fiona.js",
+   "day": 6,
+   "note": "Tag 6–8 (erster Abend an Bungalow 4 mit sf_stage 1), hier 6 geschätzt"
+  },
+  {
+   "a": "sammy",
+   "b": "gideon",
+   "delta": -2,
+   "why": "Mocked Fiona as the cove witch",
+   "scene": "sf_defend",
+   "file": "43-sammy-fiona.js",
+   "day": 12,
+   "note": "Ranglisten-Brett auf dem Quad"
+  },
+  {
+   "a": "fiona",
+   "b": "gideon",
+   "delta": -1,
+   "why": "Called her a witch and Sammy her apprentice",
+   "scene": "sf_defend",
+   "file": "43-sammy-fiona.js",
+   "day": 12,
+   "note": "Ranglisten-Brett auf dem Quad"
+  },
+  {
+   "a": "sammy",
+   "b": "fiona",
+   "delta": 1,
+   "why": "Defended his coat before the whole Quad",
+   "scene": "sf_defend",
+   "file": "43-sammy-fiona.js",
+   "day": 12,
+   "note": "Ranglisten-Brett auf dem Quad"
+  },
+  {
+   "a": "sammy",
+   "b": "marit",
+   "delta": 1,
+   "why": "Wanted him as her Dark Stranger",
+   "scene": "sf_defend",
+   "file": "43-sammy-fiona.js",
+   "day": 12,
+   "cond": "when sf_sammy_spoke",
+   "note": "Ranglisten-Brett auf dem Quad"
+  },
+  {
+   "a": "fiona",
+   "b": "sammy",
+   "delta": 2,
+   "why": "Defended her to Gideon in his own voice",
+   "scene": "sf_defend",
+   "file": "43-sammy-fiona.js",
+   "day": 12,
+   "cond": "Sammy hat gesprochen (nicht hushed)",
+   "note": "Ranglisten-Brett auf dem Quad"
+  },
+  {
+   "a": "fiona",
+   "b": "sammy",
+   "delta": 1,
+   "why": "Stood beside her when Gideon started",
+   "scene": "sf_defend",
+   "file": "43-sammy-fiona.js",
+   "day": 12,
+   "cond": "nach Leave it, Sammy (sf_defend_hushed)",
+   "note": "Ranglisten-Brett auf dem Quad"
+  },
+  {
+   "a": "sammy",
+   "b": "dmitri",
+   "delta": 1,
+   "why": "Noticed Dmitri keeps the porch light on all night",
+   "scene": "sf_friends",
+   "file": "43-sammy-fiona.js",
+   "day": 16,
+   "cond": "\"Count Dmitri as well. He's awake for every one of them.\"",
+   "note": "Tag 16–18, hier 16 geschätzt"
+  },
+  {
+   "a": "freddie",
+   "b": "teobalt",
+   "delta": 1,
+   "why": "Times her swims properly",
+   "scene": "tf_beach",
+   "file": "44-teobalt-freddie.js",
+   "day": 5,
+   "cond": "Teobalt bleibt am Strand (Landung)",
+   "note": "Tag 5–7, hier 5 geschätzt"
+  },
+  {
+   "a": "freddie",
+   "b": "teobalt",
+   "delta": 1,
+   "why": "Wrote her sea facts down",
+   "scene": "tf_beach",
+   "file": "44-teobalt-freddie.js",
+   "day": 5,
+   "cond": "Teobalt bleibt am Strand (Landung)",
+   "note": "Tag 5–7, hier 5 geschätzt"
+  },
+  {
+   "a": "freddie",
+   "b": "teobalt",
+   "delta": 1,
+   "why": "Kept a towel warm for her in his coat",
+   "scene": "tf_beach",
+   "file": "44-teobalt-freddie.js",
+   "day": 5,
+   "cond": "\"Did you bring her a towel as well, Teobalt?\" · Teobalt bleibt am Strand (Landung)",
+   "note": "Tag 5–7, hier 5 geschätzt"
+  },
+  {
+   "a": "freddie",
+   "b": "teobalt",
+   "delta": 1,
+   "why": "Left her a warm towel with her times",
+   "scene": "tf_beach",
+   "file": "44-teobalt-freddie.js",
+   "day": 5,
+   "cond": "\"Teobalt. He was here.\"",
+   "note": "Tag 5–7, hier 5 geschätzt"
+  },
+  {
+   "a": "freddie",
+   "b": "teobalt",
+   "delta": 2,
+   "why": "Asked her to teach him to swim, every day",
+   "scene": "tf_choice",
+   "file": "44-teobalt-freddie.js",
+   "day": 7,
+   "cond": "\"Ask her to teach you. Lanes and all. You time her, she times you.\"",
+   "note": "Tag 7–9, hier 7 geschätzt"
+  },
+  {
+   "a": "teobalt",
+   "b": "freddie",
+   "delta": 2,
+   "why": "Said yes to lanes and no end date",
+   "scene": "tf_choice",
+   "file": "44-teobalt-freddie.js",
+   "day": 7,
+   "cond": "\"Ask her to teach you. Lanes and all. You time her, she times you.\"",
+   "note": "Tag 7–9, hier 7 geschätzt"
+  },
+  {
+   "a": "freddie",
+   "b": "teobalt",
+   "delta": 2,
+   "why": "Learned he keeps a gold column about her",
+   "scene": "tf_choice",
+   "file": "44-teobalt-freddie.js",
+   "day": 7,
+   "cond": "\"Wait here.\" Go round the fire to Freddie.",
+   "note": "Tag 7–9, hier 7 geschätzt"
+  },
+  {
+   "a": "teobalt",
+   "b": "freddie",
+   "delta": 2,
+   "why": "She wrote in his format: lanes, tomorrow",
+   "scene": "tf_choice",
+   "file": "44-teobalt-freddie.js",
+   "day": 7,
+   "cond": "\"Wait here.\" Go round the fire to Freddie.",
+   "note": "Tag 7–9, hier 7 geschätzt"
+  },
+  {
+   "a": "teobalt",
+   "b": "freddie",
+   "delta": 2,
+   "why": "She counted his mornings and told him to get in",
+   "scene": "tf_coda",
+   "file": "44-teobalt-freddie.js",
+   "day": 12,
+   "cond": "langsame Fassung (ohne tf_together)",
+   "note": "ab Tag 12 oder drei Tage nach tf_choice, hier 12 geschätzt"
+  },
+  {
+   "a": "freddie",
+   "b": "teobalt",
+   "delta": 2,
+   "why": "He sat on the beach nine mornings timing her",
+   "scene": "tf_coda",
+   "file": "44-teobalt-freddie.js",
+   "day": 12,
+   "cond": "langsame Fassung (ohne tf_together)",
+   "note": "ab Tag 12 oder drei Tage nach tf_choice, hier 12 geschätzt"
+  }
+ ]
+}

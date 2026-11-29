@@ -152,9 +152,46 @@
 //              { item: "Booster Pack" } (im Cards-Fenster zu öffnen), { coins: 10 } (Smug Coins).
 const AFF = (id, n, why) => ({ add: { ['aff_' + id]: n }, run: (s, io) => { if (io && io.popup) io.popup({ type: 'aff', id, n, why }); }, _h: ['aff', id, n, why] });
 const MET = (id, full) => ({ run: (s, io) => { s.names = s.names || {}; if (full && !s.names[id]) s.names[id] = full; if (io && io.popup && !s.flags['met_' + id]) io.popup({ type: 'met', id, name: full }); s.flags['met_' + id] = true; }, _h: ['met', id, full] });
-const DECK = (id) => ({ run: (s, io) => { if (io && io.popup && !s.flags['deck_known_' + id]) io.popup({ type: 'deck', id }); s.flags['deck_known_' + id] = true; }, _h: ['deck', id] });
+const DECK = (id) => ({ run: (s, io) => { if (io && io.popup && !s.flags['deck_known_' + id]) io.popup({ type: 'deck', id }); s.flags['deck_known_' + id] = true; s.know = s.know || { r: {}, n: {} }; s.know.r = s.know.r || {}; if (s.know.r[id + '_deck'] == null) s.know.r[id + '_deck'] = s.day; }, _h: ['deck', id] });
 const NOTE = (id, text) => ({ run: (s) => { s.notes = s.notes || {}; const a = (s.notes[id] = s.notes[id] || []); if (a.indexOf(text) < 0) a.push(text); }, _h: ['note', id, text] });
 const REL = (a, b) => ({ flag: 'rel_' + a + '_' + b, _h: ['rel', a, b] });
+// WISSEN UND HALTUNGEN — Katalog: 07-knowledge.js (erzeugt von tools/knowledge.py aus Bibel + data/knowledge/*.json);
+// Übersicht für Schreibende: python3 tools/knowledge_report.py [--char id] [--day N]. Schlüssel: Bibel-Trait-Ids (leona_13),
+// <id>_like_N, <id>_dislike_N, <id>_fear, <id>_want, <id>_habit, <id>_deck, dazu neue aus den Fragmenten (<id>_x_<kurz>), über Rowan rowan_*.
+//   LEARN(key, …)           Rowan erfährt diese Fakten (über wen, steht im Katalog); erscheinen im People-Fenster unter „What you know“
+//   TELL(npc, key, …)       eine Figur erfährt Fakten (über Rowan: rowan_*; über andere Figuren: deren Schlüssel)
+//   WITNESS([ids], key, …)  mehrere Figuren bekommen es mit (zuhören, zusehen, mithören); Rowan zählt nur, wenn 'rowan' dabei ist
+//   FEEL(a, b, n, why)      Haltung von Figur a gegenüber Figur b ändert sich um n (-3…+3 je Ereignis); zu Rowan weiter AFF
+// Bedingungen: KNOWS(s, key) – Rowan weiß es; HEARD(s, npc, key) – die Figur weiß es; OPINION(s, a, b) – Zahl aus Grundhaltung
+// (Bibel-Bonds ab ihrem Tag: friends +2, distrusts −2 …) plus allen FEEL-Änderungen. Gespeichert in s.know = { r: {key: Tag}, n: {npc: {key: Tag}} },
+// s.rel = { "a>b": Summe }, s.relLog = [[a, b, n, why, Tag], …] (die letzten 300).
+// NEUE SZENEN SCHREIBEN (Pflicht, damit optionale Szenen ineinandergreifen können):
+//   1. Vorher lesen, was Rowan und die Figur bis zum Tag der Szene übereinander wissen KÖNNEN und wo es vorkommt:
+//      python3 tools/knowledge_report.py --char <id> --day <N>   (bzw. --rowan --day N; --open --char <id> = noch nie thematisiert, Stoff für Neues)
+//   2. Gesprächsoptionen auf Gewusstes stützen: { when: (s) => KNOWS(s, 'leona_like_3'), text: "…" }; was die Figur über Rowan weiß: HEARD(s, 'leona', 'rowan_x_hands_shake');
+//      Verhalten zwischen Figuren: OPINION(s, 'rana', 'nathan') < 0 → sie meidet ihn.
+//   3. Jede Enthüllung direkt nach der Zeile markieren (gleiches when): LEARN / TELL / WITNESS; jede Kränkung, Hilfe, Bloßstellung zwischen Figuren,
+//      die der Betroffene mitbekommt: FEEL. Nicht wiederholen, was die Bibel-Bonds schon festlegen.
+//   4. Neue Fakten in ein Fragment data/knowledge/<thema>.json (facts/sources/rel, Schema in tools/knowledge.py; Schlüssel <id>_x_<kurz>,
+//      vorher mit knowledge_report prüfen, ob es den Fakt schon gibt), dann python3 tools/knowledge.py und python3 tools/knowledge_check.py.
+// Fakten, deren Text vom Spielverlauf abhängt (People-Fenster zeigt dann diesen Text statt des Katalogtexts; null = Katalogtext)
+STORY.factText = {
+  rowan_x_ferry_table: (s) => s.flags.ferry_table_won ? "He beat Gideon at the ferry lounge table, in front of the whole room." : s.flags.ferry_table_lost ? "He lost to Gideon at the ferry lounge table and carried his cases." : s.flags.ferry_inya_won ? "He told Inya how to beat Gideon at the ferry table, and she did." : "He sat in on the games at the ferry lounge table.",
+  inya_x_ferry_gideon: (s) => s.flags.ferry_inya_won ? "She beat Gideon at the ferry lounge table." : s.flags.ferry_inya_lost ? "She lost to Gideon at the ferry lounge table and carried his four cases." : "She spent the crossing trying to get a game out of Gideon.",
+  rowan_x_placement_r1: (s) => s.duels && s.duels.placement_rana === "won" ? "He beat Rana Marika in his first placement game." : s.duels && s.duels.placement_rana ? "He lost his first placement game, to Rana Marika." : "His first placement game was against Rana Marika.",
+  rowan_x_placement_r2: (s) => s.duels && s.duels.placement_r2 === "won" ? "He won his second placement game." : s.duels && s.duels.placement_r2 ? "He lost his second placement game." : null,
+  rowan_x_placement_record: (s) => { const d = s.duels || {}, k = ["placement_rana", "placement_r2", "placement_r3"]; if (!d.placement_r3) return null; const w = k.filter(x => d[x] === "won").length; return "He went " + w + "–" + (3 - w) + " in the placements."; },
+};
+const FACT_TEXT = (s, key) => { const f = STORY.factText && STORY.factText[key], t = f ? f(s) : null; return t || (STORY.facts && STORY.facts[key] ? STORY.facts[key][2] : ''); };
+const KNOW_ = (s) => (s.know = s.know || { r: {}, n: {} }, s.know.r = s.know.r || {}, s.know.n = s.know.n || {}, s.know);
+const LEARN = (...keys) => ({ run: (s) => { const k = KNOW_(s); for (const key of keys) if (k.r[key] == null) k.r[key] = s.day; }, _h: ['learn'].concat(keys) });
+const TELL = (npc, ...keys) => ({ run: (s) => { const k = KNOW_(s), m = (k.n[npc] = k.n[npc] || {}); for (const key of keys) if (m[key] == null) m[key] = s.day; }, _h: ['tell', npc].concat(keys) });
+const WITNESS = (ids, ...keys) => ({ run: (s) => { const k = KNOW_(s); for (const id of [].concat(ids)) { const m = id === 'rowan' ? k.r : (k.n[id] = k.n[id] || {}); for (const key of keys) if (m[key] == null) m[key] = s.day; } }, _h: ['witness', [].concat(ids).join(',')].concat(keys) });
+// FEEL wirkt je (a, b, why) nur EINMAL (wiederholbare Gesprächsszenen zählen sonst bei jedem Besuch erneut); s.relDone merkt sich das.
+const FEEL = (a, b, n, why) => ({ run: (s) => { const once = a + '>' + b + '|' + (why || ''); s.relDone = s.relDone || {}; if (s.relDone[once]) return; s.relDone[once] = s.day || 1; s.rel = s.rel || {}; s.rel[a + '>' + b] = (s.rel[a + '>' + b] || 0) + n; s.relLog = s.relLog || []; s.relLog.push([a, b, n, why || '', s.day]); if (s.relLog.length > 300) s.relLog.splice(0, s.relLog.length - 300); }, _h: ['feel', a, b, n, why] });
+const KNOWS = (s, key) => !!(s.know && s.know.r && s.know.r[key] != null);
+const HEARD = (s, npc, key) => !!(s.know && s.know.n && s.know.n[npc] && s.know.n[npc][key] != null);
+const OPINION = (s, a, b) => { const base = (typeof STORY !== 'undefined' && STORY.relBase && STORY.relBase[a + '>' + b]) || null; return (base && s.day >= (base[1] || 0) ? base[0] : 0) + ((s.rel && s.rel[a + '>' + b]) || 0); };
 const DECKCOUNT = (s) => {
   const d = s.deck || {}, R = (typeof DATA !== 'undefined' && DATA.rowan) || {}, sum = (o) => Object.values(o || {}).reduce((a, n) => a + n, 0);
   const heroes = d.heroes ? d.heroes.length : (R.heroes || []).length;

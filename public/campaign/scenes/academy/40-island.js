@@ -4,7 +4,7 @@
 // io.popup({ type: 'aff' | 'met' | 'deck', … }) ist optional (ohne es entfallen nur die Einblendungen).
 // Der Runner muss Texte als Funktion erlauben (text: (s) => …, ausgewertet mit dem Spielstand) und beim card-Schritt die Seltenheit (rarity) beachten; s.deck = Rowans aktuelles Deck, s.owned = Sammlung je Seltenheit.
 const STORY = helpers.story, DATA = helpers.data;
-const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN } = helpers;
+const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION } = helpers;
 // Die Insel an Tag 1 (und die Commons-Orte, die ab Tag 2 gebraucht werden): Orte (Bungalow-Nummern, Küche in Nr. 1, Waschküche in Nr. 8) und wer wo steht.
 const L = STORY.world.locations;
 Object.assign(L.commons_kitchen, { name: "Bungalow 1 — Mama's Kitchen" });
@@ -21,6 +21,7 @@ scene("laundry_first", {
   steps: [
     { text: "Bungalow 8 has no beds in it. It has four washing machines, three dryers, a folding table worn pale down the middle, and the warm, clean, slightly scorched smell that you have known all your life." },
     { text: "A rota is chalked on a slate by the door. BUNGALOW 2: MON. BUNGALOW 3: TUE. Somebody has added, in a different hand, BUNGALOW 5: WHENEVER TOMI SAYS, and somebody else has crossed that out twice." },
+    LEARN("tomi_x_bungalow5"),
     { think: "Detergent, hot lint, a dryer thumping like a slow heart. Two weeks and an ocean away from Aunt Dee's, and here it is again." },
     { think: "…I know how every machine in this room works. That is more than I can say for the rest of the island." },
     { run: (s)=>{ if (s.known.indexOf("commons_laundry") < 0) s.known.push("commons_laundry"); } }
@@ -49,10 +50,13 @@ scene("isle_odalys", {
     { end: true },
     { label: "busy" },
     { text: "Mama Odalys is tasting something off the end of the wooden spoon with her eyes shut. She points the spoon at you without opening them." },
+    LEARN("odalys_3"),
     { say: "odalys", text: "\"Six o'clock, mijo. Not before. If you are hungry now there is bread under the cloth, and if you are only lonely, sit down and peel.\"" },
+    LEARN("odalys_habit", "odalys_2"),
     { choice: [
       { text: "Sit down and peel.", steps: [
         { text: "You peel. She hums along with the radio, a half-beat behind it, and once, without comment, moves the bowl two inches nearer your hand." },
+        LEARN("odalys_4"),
         { when: (s)=>!s.flags["isle_odalys_peeled"], add: { aff_odalys: 1 }, run: (s,io)=>{ if (io && io.popup) io.popup({ type: 'aff', id: "odalys", n: 1, why: "Peeled without being asked twice" }); } },
         { flag: "isle_odalys_peeled" },
         { time: 15 }

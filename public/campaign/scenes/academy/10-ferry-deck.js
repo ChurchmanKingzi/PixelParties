@@ -3,6 +3,7 @@
 // Beim Übertragen: helpers.story (= { world, scenes }) und helpers.data (Personen, Bezeichnungen; siehe data.json) muss der Lader bereitstellen;
 // io.popup({ type: 'aff' | 'met' | 'deck', … }) ist optional (ohne es entfallen nur die Einblendungen).
 // Der Runner muss Texte als Funktion erlauben (text: (s) => …, ausgewertet mit dem Spielstand) und beim card-Schritt die Seltenheit (rarity) beachten; s.deck = Rowans aktuelles Deck, s.owned = Sammlung je Seltenheit.
+const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION } = helpers;
 scene("ferry_prologue", {
   once: true,
   background: "ferry_deck",
@@ -66,6 +67,7 @@ scene("ferry_prologue", {
       mood: "laughing",
       shake: true
     },
+    LEARN("nathan_1"),
     {
       text: "The shout comes from about a foot behind your ear. Its owner has a square face, spiky charcoal hair standing up like a crown with one magenta clip at the temple, a chipped front tooth and the widest grin you have seen all week. He points at the volcano with his whole arm."
     },
@@ -73,6 +75,7 @@ scene("ferry_prologue", {
     {
       text: "The \"big guy\" is not hard to find. He is the tallest person on the deck by a head and a half, in a straw hat as wide as a cartwheel, sunburnt, built like a barn door, his jacket slung over one shoulder, and he stands with his shoulders pulled in so that people can get past him."
     },
+    LEARN("baylee_x_holds_small"),
     { say: "baylee", alias: "Very tall boy in a straw hat", text: "\"…I see it.\"", mood: "shy" },
     {
       say: "nathan",
@@ -80,6 +83,7 @@ scene("ferry_prologue", {
       text: "\"Nathan Whisper! War Counselors, best deck in the format, don't let anyone tell you different. You look wrecked. You a first-year too? What dorm? I'm the Commons, gray collar, I figure gray's the best color, it goes with everything.\"",
       mood: "happy"
     },
+    LEARN("nathan_deck", "nathan_x_dorm", "nathan_x_loves_gray"),
     {
       run: (s,io)=>{ s.names = s.names || {}; if (!s.names["nathan"]) s.names["nathan"] = "Nathan Whisper"; if (io && io.popup && !s.flags["met_nathan"]) io.popup({ type: 'met', id: "nathan", name: "Nathan Whisper" }); }
     },
@@ -94,6 +98,7 @@ scene("ferry_prologue", {
       alias: "Very tall boy in a straw hat",
       text: "\"Baylee. Commons too. …He has been like this since the harbor.\""
     },
+    LEARN("baylee_x_dorm"),
     {
       run: (s,io)=>{ s.names = s.names || {}; if (!s.names["baylee"]) s.names["baylee"] = "Baylee"; if (io && io.popup && !s.flags["met_baylee"]) io.popup({ type: 'met', id: "baylee", name: "Baylee" }); }
     },
@@ -128,6 +133,7 @@ scene("ferry_prologue", {
       say: "rowan",
       text: "\"Rowan Vance. Yes, first-year, and I think I'm in the Commons as well, bungalow seven. I only got my housing two weeks ago, so I'm still catching up on what any of this means.\""
     },
+    WITNESS(["nathan", "baylee"], "rowan_x_bungalow7"),
     {
       add: { aff_nathan: 1 }
     },
@@ -167,6 +173,7 @@ scene("ferry_prologue", {
       say: "rowan",
       text: "\"Yes, that's me. I won the Wildcard Qualifier two weeks ago, the last open seat of the year. I still feel a bit strange saying it out loud.\""
     },
+    WITNESS(["nathan", "baylee"], "rowan_x_wildcard"),
     {
       say: "nathan",
       text: "\"THE LAST OPEN SEAT! Baylee, he got the last seat! That's like winning the lottery but with cards!\"",
@@ -180,6 +187,7 @@ scene("ferry_prologue", {
     },
     { say: "rowan", text: "\"Please don't tell everyone. I only just got here.\"" },
     { say: "nathan", text: "\"I'm already telling everyone!\"", mood: "laughing" },
+    LEARN("nathan_x_tells_everyone"),
     { flag: "told_wildcard" },
     { flag: "ship_knows_wildcard" },
     { jump: "choiceend_5" },
@@ -188,6 +196,7 @@ scene("ferry_prologue", {
       say: "rowan",
       text: "\"Yes. But I would honestly rather the whole boat didn't hear about it before I've even found the lounge.\""
     },
+    WITNESS(["nathan", "baylee"], "rowan_x_wildcard"),
     {
       say: "nathan",
       text: "\"Oh. OH. You're shy! That's fine! I get it! I'll only tell, like, half the boat!\"",
@@ -196,17 +205,20 @@ scene("ferry_prologue", {
     { say: "baylee", text: "\"Nathan.\"" },
     { say: "nathan", text: "\"A quarter! A QUARTER of the boat.\"", mood: "grin" },
     { say: "baylee", text: "\"He will tell all of it.\"" },
+    LEARN("nathan_x_tells_everyone"),
     { say: "nathan", text: "\"I will tell all of it.\"", mood: "laughing" },
     { flag: "told_wildcard" },
     { flag: "ship_knows_wildcard" },
     { jump: "choiceend_5" },
     { label: "opt_8" },
     { say: "rowan", text: "\"That's me. Does the betting pool pay out to the winner of the mystery? I'd like a cut.\"" },
+    WITNESS(["nathan", "baylee"], "rowan_x_wildcard"),
     {
       say: "nathan",
       text: "\"A CUT! Baylee, he wants a CUT! Tomi is holding the pool, Tomi is going to cry!\"",
       mood: "laughing"
     },
+    LEARN("tomi_2"),
     { say: "baylee", text: "\"Tomi will not cry. Tomi will invoice.\"" },
     {
       say: "nathan",
@@ -261,16 +273,19 @@ scene("ferry_prologue", {
       text: "\"Okay, listen. Down those steps there's a lounge with an actual card table, green felt and everything. A guy in white gloves has sat at it since before dawn. Gideon something. Won three in a row.\"",
       mood: "laughing"
     },
+    LEARN("gideon_1"),
     {
       say: "nathan",
       text: "\"And there's this tiny girl with green hair, Inya, she's been waiting twenty minutes to play him and he won't. He just sits there. And a kid called Tomi is taking bets on it. Bets! On a boat!\"",
       mood: "grin"
     },
+    LEARN("gideon_x_refuses_inya", "tomi_2"),
     {
       say: "nathan",
       text: "\"Also, at the back there's a girl with three treasure chests. Real ones. I counted. And the captain lets you look at the steering wheel if you ask nice.\"",
       mood: "happy"
     },
+    LEARN("jessica_1"),
     {
       text: "Under the wheelhouse a door stands open on a flight of steps. You can hear it from here: cards slapping on felt, a girl's voice, quick and sharp, and a second voice that stays low and does not hurry. A few people on the benches have turned their heads that way."
     },
@@ -339,6 +354,7 @@ scene("ship_figures_it_out", {
     },
     { think: "Well. That didn't take long." },
     { flag: "ship_knows_wildcard" },
+    WITNESS(["nathan", "baylee", "ed", "inya", "rana", "freya", "fiona", "tobias", "livvie", "hedda", "trixie", "leona", "dmitri", "maisie", "viktor", "tomi", "sammy", "eberhart", "mikoto", "teobalt", "junho", "cas", "rafa", "marit", "eloise", "noor", "sunny", "pippa", "victoria", "georgie", "jessica", "anni", "ashton", "gideon", "magnus", "freddie", "branden"], "rowan_x_wildcard", "rowan_x_no_jacket"),
     { time: 0 }
   ]
 });
@@ -404,6 +420,7 @@ scene("deck_collars", {
     { flag: "counted_collars" },
     { when: (s)=>!(!!s.flags["follow_nathan"]), jump: "next_2" },
     { say: "nathan", text: "\"Gray is the BEST color, I decided. It goes with EVERYTHING.\"", mood: "happy" },
+    LEARN("nathan_x_loves_gray"),
     { when: (s)=>!(!!s.flags["follow_baylee"]), jump: "next_4" },
     { say: "baylee", text: "\"The white-and-gold ones have a tower.\"" },
     { say: "nathan", text: "\"I HEARD about the tower! I heard it has a fountain!\"", mood: "grin" },
