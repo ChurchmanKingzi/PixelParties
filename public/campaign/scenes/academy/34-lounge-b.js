@@ -1946,7 +1946,8 @@ scene("isle_livvie", {
       { text: "\"What'll you do with the twenty?\"", steps: [
         { say: "rowan", text: "\"What'll you do with the twenty?\"" },
         { say: "livvie", text: "\"Not spend it. That's the whole use of it.\"" },
-        { say: "livvie", text: "\"I've one year here paid for, and the next one's on me. Twenty a week's the first number all day that's gone the right way.\"" },
+        { when: (s)=>!KNOWS(s, "livvie_2"), say: "livvie", text: "\"I've one year here paid for, and the next one's on me. Twenty a week's the first number all day that's gone the right way.\"" },
+        { when: (s)=>KNOWS(s, "livvie_2"), say: "livvie", text: "\"You know about next year. Twenty a week's the first number all day that's gone the right way.\"" },
         LEARN("livvie_2"),
         AFF("livvie", 1, "Asked about the sum"),
         NOTE("livvie", "Here on a one-year scholarship. Next year's fees are hers to find.")
@@ -2047,7 +2048,8 @@ scene("isle_junho", {
         AFF("junho", 1, "Saved the boxes")
       ] }
     ] },
-    { say: "junho", text: "\"I have met my roommate, a Teobalt Fullington. I had drafted a document for our room, headings only. He returned it within the hour, with eleven numbered comments.\"" },
+    { when: (s)=>!KNOWS(s, "junho_x_room_doc"), say: "junho", text: "\"I have met my roommate, a Teobalt Fullington. I had drafted a document for our room, headings only. He returned it within the hour, with eleven numbered comments.\"" },
+    { when: (s)=>KNOWS(s, "junho_x_room_doc"), say: "junho", text: "\"An update on the room document. My roommate, a Teobalt Fullington, returned it within the hour, with eleven numbered comments.\"" },
     LEARN("junho_x_roommate_teobalt", "junho_x_room_doc"),
     TELL("teobalt", "junho_x_room_doc"),
     { text: "He straightens the boxes, which were straight." },
@@ -2122,7 +2124,8 @@ scene("isle_eloise", {
         AFF("eloise", 1, "Looked properly")
       ] }
     ] },
-    { say: "eloise", text: "\"My roommate's orange, by the way. I thought she would be, from the name. She opened the window before I'd asked, and then she shouted at a gull.\"" },
+    { when: (s)=>!KNOWS(s, "eloise_x_roommate_marit"), say: "eloise", text: "\"My roommate's orange, by the way. I thought she would be, from the name. She opened the window before I'd asked, and then she shouted at a gull.\"" },
+    { when: (s)=>KNOWS(s, "eloise_x_roommate_marit"), say: "eloise", text: "\"Marit's still orange, by the way. She opened the window before I'd asked, and then she shouted at a gull.\"" },
     LEARN("eloise_x_roommate_marit", "eloise_like_4"),
     FEEL("eloise", "marit", 1, "Opened the window before she asked"),
     { flag: "isle_eloise_done" },

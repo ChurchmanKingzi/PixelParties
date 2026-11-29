@@ -1,0 +1,133 @@
+{
+ "facts": {
+  "octavia_x_council_hours": {
+   "who": "octavia",
+   "cat": "habit",
+   "deep": false,
+   "text": "The student council takes petitions at noon on weekdays and sits on Mondays and Thursdays at two; Octavia sums it up as 'nothing in student life happens without a signature. Mine.'"
+  }
+ },
+ "sources": [
+  {
+   "key": "octavia_x_council_hours",
+   "scene": "talk_octavia_post_placement",
+   "file": "93-talk-g5.js",
+   "day": 1,
+   "from": "16:10",
+   "to": "18:00",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Option „What does the council actually do?“",
+   "note": "k37: neu, damit Tag 2 die drei Sätze nicht wörtlich wiederholt"
+  },
+  {
+   "key": "octavia_x_council_hours",
+   "scene": "talk_octavia_day2",
+   "file": "93-talk-g5.js",
+   "day": 2,
+   "how": "told",
+   "learner": "rowan",
+   "cond": "erzählt nur, wenn Rowan es noch nicht weiß; sonst Rückbezug („the three sentences I gave you yesterday“)",
+   "note": "k37"
+  },
+  {
+   "key": "georgie_4",
+   "scene": "talk_georgie_evening1",
+   "file": "93-talk-g4.js",
+   "day": 1,
+   "from": "18:00",
+   "to": "21:00",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "erzählt nur, wenn Rowan es noch nicht weiß (chat_georgie, amb_georgie); sonst Rückbezug („The verbs again. I'm still behind.“)",
+   "note": "k37: Wiederholung vermieden"
+  },
+  {
+   "key": "jessica_like_1",
+   "scene": "talk_jessica_evening1",
+   "file": "93-talk-g4.js",
+   "day": 1,
+   "from": "18:00",
+   "to": "21:30",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Option „Come down one evening“; kennt Rowan die Regel schon (chat_jessica, isle_jessica), nur Rückbezug („You know my terms“)",
+   "note": "k37: Wiederholung vermieden"
+  },
+  {
+   "key": "lilia_x_captain",
+   "scene": "talk_willas_evening1",
+   "file": "93-talk-g4.js",
+   "day": 1,
+   "from": "18:00",
+   "to": "23:00",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Option „Who's the captain?“ nur, wenn Rowan es noch nicht weiß; sonst Option „What's the captain like?“ ohne Neuigkeit",
+   "note": "k37: Wiederholung vermieden"
+  },
+  {
+   "key": "saoirse_x_lilia_best_friend",
+   "scene": "talk_saoirse_day2",
+   "file": "93-talk-g5.js",
+   "day": 2,
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Option „What's the captain like?“, wenn Rowan schon weiß, wer Nummer eins ist (sonst „Who's number one?“)",
+   "note": "k37: Rowan fragt nicht nach Bekanntem"
+  },
+  {
+   "key": "kenji_x_rates_rana",
+   "scene": "talk_kenji_bonfire",
+   "file": "93-talk-g5.js",
+   "day": 5,
+   "how": "told",
+   "learner": "rowan",
+   "cond": "„I said that already“ nur, wenn Rowan es schon von ihm gehört hat (post_placement)",
+   "note": "k37"
+  },
+  {
+   "key": "keoni_x_bungalow_nine",
+   "scene": "talk_keoni_evening1",
+   "file": "93-talk-g6.js",
+   "day": 1,
+   "from": "20:00",
+   "to": "23:30",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Option „What happens if I get locked out?“; schon gehört (post_placement): Rückbezug „Same as I said“",
+   "note": "k37: Wiederholung vermieden"
+  },
+  {
+   "key": "dex_like_4",
+   "scene": "talk_dex_day2",
+   "file": "93-talk-g7.js",
+   "day": 2,
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Option „What should a first-year buy first?“ nur, wenn Rowan den Rat noch nicht hat; sonst „Sleeves and a mat, you said. Which sleeves?“ (lernt nichts Neues)",
+   "note": "k37: Wiederholung vermieden"
+  },
+  {
+   "key": "santangel_x_ledger",
+   "scene": "talk_santangel_day2",
+   "file": "93-talk-g7.js",
+   "day": 2,
+   "how": "told",
+   "learner": "rowan",
+   "cond": "im Büro: Option „Why a ledger?“ nur, wenn Rowan es nicht schon an Tag 1 gehört hat; sonst „I've started it.“",
+   "note": "k37: Wiederholung vermieden"
+  },
+  {
+   "key": "silas_like_3",
+   "scene": "talk_silas_week2",
+   "file": "93-talk-g7.js",
+   "day": 8,
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Option „Could I climb up, sometime?“; hat Rowan in der ersten Woche schon gefragt, erinnert Mr. Grieve daran",
+   "note": "k37"
+  }
+ ],
+ "rel": []
+}

@@ -229,7 +229,7 @@ scene("arrival_bow", {
       mood: "laughing"
     },
     { say: "baylee", text: "\"There were thirteen.\"" },
-    { say: "nathan", text: "\"Thirteen! He's right! He's always right! It's very annoying!\"", mood: "grin" },
+    { say: "nathan", text: "\"Thirteen! He's right! He's been right all morning! It's very annoying!\"", mood: "grin" },
     { jump: "end_1" },
     { label: "next_2" },
     {
@@ -1437,7 +1437,7 @@ scene("arrival_mid", {
     { text: "Pippa jumps off the crate with the camera held out in front of her like a lantern." },
     {
       say: "pippa",
-      text: "\"Right! Everybody! Group photo! Everybody who's here! Georgie, you're at the front. Branden, drop the buoy. Rana — Rana, I can see your elbow, I'll take it. Teobalt, stand — no, you're fine, you're fine, you're always fine.\""
+      text: "\"Right! Everybody! Group photo! Everybody who's here! Georgie, you're at the front. Branden, drop the buoy. Rana — Rana, I can see your elbow, I'll take it. Teobalt, stand — no, you're fine, you're fine, you've been fine all morning.\""
     },
     { when: (s)=>!(!!s.flags["pippa_photo_promised"]), jump: "next_28" },
     {

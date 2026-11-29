@@ -1,0 +1,17 @@
+{
+  "facts": {},
+  "sources": [
+    {
+      "key": "cas_x_boats",
+      "scene": "talk_cas_post_placement",
+      "file": "93-talk-g3.js",
+      "day": 1,
+      "to": "18:00",
+      "how": "told",
+      "learner": "rowan",
+      "cond": "Option „Do you love boats, or just this one?“ (mit Rückbezug, wenn schon am Bootshaus gehört)",
+      "note": "Runde Vertrautheit/Wiederholungen: Fundstelle ergänzt"
+    }
+  ],
+  "rel": []
+}
