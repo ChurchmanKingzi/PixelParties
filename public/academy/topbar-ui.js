@@ -88,5 +88,27 @@
     return r;
   };
   try { if (S) window.renderTop(); } catch (e) {}
+
+  // Klick-Sound für JEDEN Knopf (Menüs, Panels, Speichern/Laden, Deck-Editor …): Wer keinen eigenen Sound spielt, bekommt einen.
+  // Schließen/Zurück/Abbrechen klingen wie „cancel“, gesperrte Knöpfe nach „error“. Eigene Sounds (z. B. ui_prompt_open) gehen vor.
+  let lastSfx = 0;
+  const wrapSfx = () => { const orig = window.sfx; if (!orig || orig.__ppWrapped) return; const w = function () { lastSfx = performance.now(); return orig.apply(this, arguments); }; w.__ppWrapped = true; window.sfx = w; };
+  wrapSfx(); setTimeout(wrapSfx, 0);
+  const CANCEL = /^\s*(✕|×|x|close|back|cancel|leave|no|not now|◀\s*back|◀\s*all people|done)\b/i;
+  document.addEventListener('click', (e) => {
+    const b = e.target && e.target.closest && e.target.closest('button, [role="button"]'); if (!b) return;
+    const t0 = performance.now();
+    setTimeout(() => {
+      if (lastSfx >= t0 - 5) return;                                   // der Knopf hat selbst einen Sound gespielt
+      try { unlockAudio(); } catch (err) {}
+      const txt = (b.getAttribute('aria-label') || b.title || b.textContent || '').trim();
+      window.sfx(b.disabled ? 'ui_error' : (CANCEL.test(txt) || /close|back/i.test(b.id || '') ? 'ui_cancel' : 'ui_click'), .32);
+    }, 0);
+  }, true);
+  // gesperrte Knöpfe bekommen kein click-Ereignis: darum über pointerdown
+  document.addEventListener('pointerdown', (e) => {
+    const b = e.target && e.target.closest && e.target.closest('button'); if (!b || !b.disabled) return;
+    try { window.sfx('ui_error', .25); } catch (err) {}
+  }, true);
   window.ppPixelIcon = svg;
 })();
