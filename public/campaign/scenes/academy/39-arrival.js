@@ -1427,7 +1427,6 @@ scene("arrival_mid", {
       middle: "\"You are in the middle. It is alphabetical. It is the most restful place on a list.\"", end: "\"You are near the end. It is alphabetical. It is nothing personal.\"",
       last: "\"You are last. It is alphabetical. It is nothing personal.\"" })[ALPHA(s).where] },
     { label: "end_19" },
-    LEARN("teobalt_x_unloading_order"),
     { when: (s)=>!s.flags["met_leona"], show: "leona" },
     { when: (s)=>!s.flags["met_leona"], text: "A yard from his elbow, in plain view, a girl with mousy-brown hair and a canvas satchel with a broken buckle is waiting to be counted. He counts the crate beside her." },
     { when: (s)=>!!s.flags["met_leona"], show: "leona" },

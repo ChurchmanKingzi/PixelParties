@@ -4,6 +4,8 @@
 //   bungalow_*). Fährtexte (Motor, Deck, Reling, Mitreisende) nur mit ABOARD; Rückgriffe auf die erste Begegnung an Bord nur mit FMET(id).
 const ABOARD = (s) => ["ferry_deck", "ferry_lounge", "ferry_stern", "ferry_bridge"].indexOf(s.location) >= 0;
 const ASHORE = (s) => !ABOARD(s);
+// Rowan weiß, dass Teobalt den Kapitän nach der Ausladeordnung gefragt hat (nur aus ferry_teobalt; das Durchzählen in 39-arrival.js verrät es nicht)
+const TEO_ASKED = (s) => !!s.flags["met_teobalt"] && KNOWS(s, "teobalt_x_unloading_order");
 const FMET = (id) => (s) => ABOARD(s) || !!(s.scenesDone && s.scenesDone["ferry_" + id]);   // auf der Fähre kennengelernt
 scene("ferry_abel", {
   steps: [
@@ -142,10 +144,10 @@ scene("ferry_abel", {
             AFF("abel", 2, "Asked about nerve")
           ] }
         ] },
-        { when: (s)=>!!s.flags["met_teobalt"], say: "rowan", text: "\"There's a boy outside your door who'd like the unloading order in writing, by the way.\"" },
-        { when: (s)=>!!s.flags["met_teobalt"], say: "abel", text: "\"The clipboard! He's asked me three times. The third time he brought a diagram. It comes off in the order it comes off; it always has.\"" },
-        { when: (s)=>!!s.flags["met_teobalt"], ...LEARN("teobalt_x_unloading_order") },
-        { when: (s)=>!!s.flags["met_teobalt"], say: "abel", text: "\"Good lad, mind. He'll be running something by Christmas. Probably me.\"" },
+        { when: (s)=>TEO_ASKED(s), say: "rowan", text: "\"There's a boy outside your door who'd like the unloading order in writing, by the way.\"" },
+        { when: (s)=>TEO_ASKED(s), say: "abel", text: "\"The clipboard! He's asked me three times. The third time he brought a diagram. It comes off in the order it comes off; it always has.\"" },
+        { when: TEO_ASKED, ...LEARN("teobalt_x_unloading_order") },
+        { when: TEO_ASKED, say: "abel", text: "\"Good lad, mind. He'll be running something by Christmas. Probably me.\"" },
         { flag: "abel_t_dock" },
         NOTE("abel", "Ties up at 10:40 on the nose, and says he sails slowly on purpose."),
         { time: 4 }
@@ -906,7 +908,30 @@ scene("ferry_teobalt", {
     { when: (s)=>!!s.flags["has_unloading_list"] && !s.flags["teobalt_teal_noticed"], jump: "teal" },
     { when: (s)=>!!s.flags["stapler_returned"], say: "teobalt", text: "\"Rowan.\" The stapler is on top of the clipboard now, squared to its edge. \"I am between items. Please.\"" },
     { when: (s)=>!s.flags["stapler_returned"], say: "teobalt", text: "\"Rowan. I am at the trunks, and the trunks can wait. Please.\"" },
-    { jump: "menu" },
+    // Wer Teobalt nur vom Durchzählen kennt (39-arrival.js), hat von seiner Liste noch nichts gehört: erst hier erwähnt er sie.
+    { when: (s)=>!!s.flags["chat_teobalt_offered"] || !!s.flags["has_unloading_list"], jump: "menu" },
+    { say: "teobalt", text: "\"I have drawn up a list of my own, by the way. It is provisional. Most things are, before ten-forty.\"" },
+    { flag: "chat_teobalt_offered" },
+    { time: 3 },
+    { choice: [
+      { text: "\"May I see it?\"", steps: [
+        { say: "rowan", text: "\"May I see it?\"" },
+        { scene: "teobalt_list" }
+      ] },
+      { text: "Hold out the stapler you found in the lounge.", when: (s)=>!!s.flags["found_stapler"] && !s.flags["stapler_returned"], steps: [
+        { scene: "teobalt_stapler" }
+      ] },
+      { text: "\"Have you got a moment between items?\"", when: (s)=>!s.flags["chat_teobalt_done"], steps: [
+        { say: "rowan", text: "\"Have you got a moment between items?\"" },
+        { say: "teobalt", text: "\"I have four. I allowed for it.\"" },
+        { scene: "chat_teobalt" }
+      ] },
+      { text: "\"I'll let you get back to it.\"", steps: [
+        { say: "rowan", text: "\"I'll let you get back to it.\"" },
+        { say: "teobalt", text: "\"Thank you. Mind the third stair; I have reported it.\"" }
+      ] }
+    ] },
+    { end: true },
     { label: "teal" },
     { say: "teobalt", text: "\"Rowan. Is the list working?\"" },
     { say: "rowan", text: "\"It's wonderful. It's teal.\"" },
@@ -919,7 +944,7 @@ scene("ferry_teobalt", {
       { text: "Hold out the stapler you found in the lounge.", when: (s)=>!!s.flags["found_stapler"] && !s.flags["stapler_returned"], steps: [
         { scene: "teobalt_stapler" }
       ] },
-      { text: "\"Could I see that list of yours after all?\"", when: (s)=>!s.flags["has_unloading_list"], steps: [
+      { text: "\"Could I see that list of yours after all?\"", when: (s)=>!s.flags["has_unloading_list"] && !!s.flags["chat_teobalt_offered"], steps: [
         { say: "rowan", text: "\"Could I see that list of yours after all?\"" },
         { scene: "teobalt_list" }
       ] },
@@ -1016,7 +1041,7 @@ scene("chat_teobalt", {
     // Die Ausladeordnung (Thema 1) gibt es nur an Bord; auf der Insel ist längst ausgeladen.
     { when: (s)=>(!!s.flags["chat_teobalt_1"] || ASHORE(s)) && !!s.flags["chat_teobalt_2"] && !!s.flags["chat_teobalt_3"] && !!s.flags["chat_teobalt_x"], jump: "done" },
     { choice: [
-      { text: "\"Have you settled it yet? The unloading order?\"", when: (s)=>!s.flags["chat_teobalt_1"] && ABOARD(s), steps: [
+      { text: "\"Have you settled it yet? The unloading order?\"", when: (s)=>!s.flags["chat_teobalt_1"] && ABOARD(s) && (KNOWS(s, "teobalt_x_unloading_order") || !!s.flags["has_unloading_list"]), steps: [
         { say: "rowan", text: "\"Have you settled it yet? The unloading order?\"" },
         { say: "teobalt", text: "\"Provisionally. Duffels, then trunks, then the tuba.\"" },
         LEARN("teobalt_x_tuba"),
@@ -2218,7 +2243,7 @@ scene("isle_rana", {
         AFF("rana", 2, "Took the next rock")
       ] }
     ] },
-    { say: "rana", text: "\"Domes are at half one. Don't be early. If you're early you have to sit and watch the one before, and then you play that game instead of yours.\"" },
+    { say: "rana", text: "\"Domes are at half one. Don't be early. Somebody'll want to play you before your real games have even started.\"" },
     { jump: "end" },
     { label: "after" },
     { say: "rana", text: "\"Don't.\"" },
@@ -2310,17 +2335,25 @@ scene("isle_teobalt", {
     { say: "teobalt", text: "\"One question, for the year. Which bungalow are you?\"" },
     { say: "rowan", text: "\"Seven.\"" },
     TELL("teobalt", "rowan_x_bungalow7"),
-    { say: "teobalt", text: "\"Does the roof leak?\"" },
+    { say: "teobalt", text: "\"The Commons. Then you will find out before I do.\" A mark. \"How much goes on down there that is on no form at all?\"" },
     { choice: [
-      { text: "\"I've hardly been inside it. Ask me after it rains.\"", steps: [
-        { say: "rowan", text: "\"I've hardly been inside it. Ask me after it rains.\"" },
-        { say: "teobalt", text: "\"I shall. Nobody has listed the bungalows. I looked. There is a list for the Tower's chandeliers and none for your roofs.\"" },
-        LEARN("teobalt_x_bungalow_roofs")
+      { text: "\"I've hardly unpacked. Ask me in a week.\"", steps: [
+        { say: "rowan", text: "\"I've hardly unpacked. Ask me in a week.\"" },
+        { say: "teobalt", text: "\"I shall. Nobody has listed the bungalows; I looked. There is a list for the Tower's chandeliers and none for your row. I mean to make one: what is down there, and how much of it the rules know about.\"" },
+        LEARN("teobalt_x_bungalow_list")
       ] },
-      { text: "\"Why would Rare Hall want to know about a Commons roof?\"", steps: [
-        { say: "rowan", text: "\"Why would Rare Hall want to know about a Commons roof?\"" },
-        { say: "teobalt", text: "\"Rare Hall does not. I do. Nobody has listed the bungalows; I looked. A thing nobody has listed is a thing nobody will mend.\"" },
-        LEARN("teobalt_x_bungalow_roofs"),
+      { text: "\"A workbench on an extension cord, for a start.\"", when: (s)=>KNOWS(s, "maisie_1"), steps: [
+        { say: "rowan", text: "\"A workbench on an extension cord, for a start.\"" },
+        TELL("teobalt", "maisie_1"),
+        { text: "He writes EXTENSION CORD, then a question mark, then underlines the question mark." },
+        { say: "teobalt", text: "\"Then it has begun already. I had hoped it would take until Tuesday.\" Not displeased. \"Nobody has listed the bungalows. I mean to: what is down there, and how much of it the rules know about.\"" },
+        LEARN("teobalt_x_bungalow_list"),
+        AFF("teobalt", 1, "Gave him a first entry")
+      ] },
+      { text: "\"Why would Rare Hall want to know what goes on in the Commons?\"", steps: [
+        { say: "rowan", text: "\"Why would Rare Hall want to know what goes on in the Commons?\"" },
+        { say: "teobalt", text: "\"Rare Hall does not. I do. Nobody has listed the bungalows; I looked. A thing nobody has written down is a thing nobody can defend, once somebody else writes it down first.\"" },
+        LEARN("teobalt_x_bungalow_list"),
         AFF("teobalt", 1, "Asked why he cares")
       ] }
     ] },

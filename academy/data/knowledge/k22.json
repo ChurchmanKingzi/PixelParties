@@ -1,0 +1,216 @@
+{
+ "facts": {},
+ "sources": [
+  {
+   "key": "bex_x_premiere",
+   "scene": "talk_bex_post_placement",
+   "file": "93-talk-g4.js",
+   "day": 1,
+   "from": "16:10",
+   "to": "18:00",
+   "how": "told",
+   "learner": "rowan"
+  },
+  {
+   "key": "georgie_habit",
+   "scene": "talk_georgie_evening1",
+   "file": "93-talk-g4.js",
+   "day": 1,
+   "from": "18:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan"
+  },
+  {
+   "key": "lilia_x_invite_only",
+   "scene": "talk_willas_club_fair",
+   "file": "93-talk-g4.js",
+   "day": 3,
+   "from": "14:30",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan"
+  },
+  {
+   "key": "lilia_x_captain",
+   "scene": "talk_willas_evening1",
+   "file": "93-talk-g4.js",
+   "day": 1,
+   "from": "18:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan"
+  },
+  {
+   "key": "lilia_x_number_one",
+   "scene": "talk_willas_evening1",
+   "file": "93-talk-g4.js",
+   "day": 1,
+   "from": "18:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan"
+  },
+  {
+   "key": "cati_5",
+   "scene": "talk_cati_post_placement",
+   "file": "93-talk-g5.js",
+   "day": 1,
+   "from": "16:10",
+   "to": "18:00",
+   "how": "told",
+   "learner": "rowan"
+  },
+  {
+   "key": "lilia_x_invite_only",
+   "scene": "talk_dom_club_fair",
+   "file": "93-talk-g5.js",
+   "day": 3,
+   "from": "14:30",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan"
+  },
+  {
+   "key": "lilia_x_invite_only",
+   "scene": "talk_dom_post_placement",
+   "file": "93-talk-g5.js",
+   "day": 1,
+   "from": "16:10",
+   "to": "18:00",
+   "how": "told",
+   "learner": "rowan"
+  },
+  {
+   "key": "imara_6",
+   "scene": "talk_imara_post_placement",
+   "file": "93-talk-g5.js",
+   "day": 1,
+   "from": "16:10",
+   "to": "18:00",
+   "how": "told",
+   "learner": "rowan"
+  },
+  {
+   "key": "lilia_x_invite_only",
+   "scene": "talk_pilar_post_placement",
+   "file": "93-talk-g5.js",
+   "day": 1,
+   "from": "16:10",
+   "to": "18:00",
+   "how": "told",
+   "learner": "rowan"
+  },
+  {
+   "key": "pilar_3",
+   "scene": "talk_pilar_post_placement",
+   "file": "93-talk-g5.js",
+   "day": 1,
+   "from": "16:10",
+   "to": "18:00",
+   "how": "told",
+   "learner": "rowan"
+  },
+  {
+   "key": "pilar_x_writes_speeches",
+   "scene": "talk_pilar_post_placement",
+   "file": "93-talk-g5.js",
+   "day": 1,
+   "from": "16:10",
+   "to": "18:00",
+   "how": "told",
+   "learner": "rowan"
+  },
+  {
+   "key": "priya_3",
+   "scene": "talk_priya_post_placement",
+   "file": "93-talk-g5.js",
+   "day": 1,
+   "from": "16:10",
+   "to": "18:00",
+   "how": "told",
+   "learner": "rowan"
+  },
+  {
+   "key": "lilia_x_invite_only",
+   "scene": "talk_saoirse_club_fair",
+   "file": "93-talk-g5.js",
+   "day": 3,
+   "from": "14:30",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan"
+  },
+  {
+   "key": "lilia_x_captain",
+   "scene": "talk_saoirse_post_placement",
+   "file": "93-talk-g5.js",
+   "day": 1,
+   "from": "16:10",
+   "to": "18:00",
+   "how": "told",
+   "learner": "rowan"
+  },
+  {
+   "key": "lilia_x_number_one",
+   "scene": "talk_saoirse_post_placement",
+   "file": "93-talk-g5.js",
+   "day": 1,
+   "from": "16:10",
+   "to": "18:00",
+   "how": "told",
+   "learner": "rowan"
+  },
+  {
+   "key": "saoirse_4",
+   "scene": "talk_saoirse_post_placement",
+   "file": "93-talk-g5.js",
+   "day": 1,
+   "from": "16:10",
+   "to": "18:00",
+   "how": "told",
+   "learner": "rowan"
+  },
+  {
+   "key": "branden_x_placement",
+   "scene": "talk_thandi_post_placement",
+   "file": "93-talk-g5.js",
+   "day": 1,
+   "from": "16:10",
+   "to": "18:00",
+   "how": "told",
+   "learner": "rowan"
+  },
+  {
+   "key": "georgie_x_bedtime",
+   "scene": "talk_thandi_post_placement",
+   "file": "93-talk-g5.js",
+   "day": 1,
+   "from": "16:10",
+   "to": "18:00",
+   "how": "told",
+   "learner": "rowan"
+  },
+  {
+   "key": "thandi_3",
+   "scene": "talk_thandi_post_placement",
+   "file": "93-talk-g5.js",
+   "day": 1,
+   "from": "16:10",
+   "to": "18:00",
+   "how": "told",
+   "learner": "rowan"
+  },
+  {
+   "key": "wren_x_puppet_design",
+   "scene": "talk_wren_post_placement",
+   "file": "93-talk-g5.js",
+   "day": 1,
+   "from": "16:10",
+   "to": "18:00",
+   "how": "told",
+   "learner": "rowan"
+  }
+ ],
+ "rel": []
+}

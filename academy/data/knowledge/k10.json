@@ -1486,17 +1486,6 @@
    "cond": "when (s) => NOPLAY(\"freya\")(s) && PL_WINS(s, \"freya\", 3) < 3"
   },
   {
-   "key": "freya_x_burn_peel",
-   "scene": "talk_freya_post_placement",
-   "file": "93-talk-g1.js",
-   "day": 1,
-   "from": "16:10",
-   "to": "18:00",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"You'll get sunburned standing like that.\""
-  },
-  {
    "key": "freya_like_5",
    "scene": "talk_freya_evening1",
    "file": "93-talk-g1.js",
@@ -1506,63 +1495,6 @@
    "how": "seen",
    "learner": "rowan",
    "cond": "when SUPPED"
-  },
-  {
-   "key": "freya_8",
-   "scene": "talk_freya_day2",
-   "file": "93-talk-g1.js",
-   "day": 2,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "inferred",
-   "learner": "rowan",
-   "cond": "option \"How's the head?\""
-  },
-  {
-   "key": "freya_x_eyes_closed",
-   "scene": "talk_freya_day2",
-   "file": "93-talk-g1.js",
-   "day": 2,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"Orientation's at nine.\""
-  },
-  {
-   "key": "freya_x_approves_ashdown",
-   "scene": "talk_freya_classes",
-   "file": "93-talk-g1.js",
-   "day": 3,
-   "from": "07:00",
-   "to": "14:30",
-   "how": "told",
-   "learner": "rowan",
-   "note": "classes: day 3 morning or day 5"
-  },
-  {
-   "key": "freya_x_plays_cold",
-   "scene": "talk_freya_classes",
-   "file": "93-talk-g1.js",
-   "day": 3,
-   "from": "07:00",
-   "to": "14:30",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"What did she say about yours?\"",
-   "note": "classes: day 3 morning or day 5"
-  },
-  {
-   "key": "freya_x_morning_swim",
-   "scene": "talk_freya_classes",
-   "file": "93-talk-g1.js",
-   "day": 3,
-   "from": "07:00",
-   "to": "14:30",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"Somebody said you swim before breakfast.\"",
-   "note": "classes: day 3 morning or day 5"
   },
   {
    "key": "freya_x_clubs",
@@ -1584,18 +1516,6 @@
    "to": "23:59",
    "how": "told",
    "learner": "rowan",
-   "note": "club_fair: day 3 from 14:30 or day 4"
-  },
-  {
-   "key": "freya_5",
-   "scene": "talk_freya_club_fair",
-   "file": "93-talk-g1.js",
-   "day": 3,
-   "from": "14:30",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"Clay shooting?\"",
    "note": "club_fair: day 3 from 14:30 or day 4"
   },
   {
@@ -1621,64 +1541,6 @@
    "learner": "rowan",
    "cond": "option \"I wasn't there.\"",
    "note": "bonfire: day 5 evening to day 6 10:00"
-  },
-  {
-   "key": "freya_like_4",
-   "scene": "talk_freya_bonfire",
-   "file": "93-talk-g1.js",
-   "day": 5,
-   "from": "19:00",
-   "to": "10:00",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"I wasn't there.\"",
-   "note": "bonfire: day 5 evening to day 6 10:00"
-  },
-  {
-   "key": "freya_3",
-   "scene": "talk_freya_bonfire",
-   "file": "93-talk-g1.js",
-   "day": 5,
-   "from": "19:00",
-   "to": "10:00",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"I wasn't there.\"",
-   "note": "bonfire: day 5 evening to day 6 10:00"
-  },
-  {
-   "key": "freya_like_6",
-   "scene": "talk_freya_bonfire",
-   "file": "93-talk-g1.js",
-   "day": 5,
-   "from": "19:00",
-   "to": "10:00",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"You were magnificent.\"",
-   "note": "bonfire: day 5 evening to day 6 10:00"
-  },
-  {
-   "key": "freya_6",
-   "scene": "talk_freya_town",
-   "file": "93-talk-g1.js",
-   "day": 6,
-   "from": "10:00",
-   "to": "13:00",
-   "how": "told",
-   "learner": "rowan",
-   "note": "town: day 6 from 10:00 to day 7 13:00"
-  },
-  {
-   "key": "freya_6",
-   "scene": "talk_freya_town",
-   "file": "93-talk-g1.js",
-   "day": 6,
-   "from": "10:00",
-   "to": "13:00",
-   "how": "seen",
-   "learner": "rowan",
-   "note": "town: day 6 from 10:00 to day 7 13:00"
   },
   {
    "key": "freya_x_swims_the_point",
@@ -1712,17 +1574,6 @@
    "how": "told",
    "learner": "rowan",
    "cond": "option \"Did you play volleyball?\""
-  },
-  {
-   "key": "freya_like_3",
-   "scene": "talk_freya_beach",
-   "file": "93-talk-g1.js",
-   "day": 7,
-   "from": "13:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"Round the headland? On your own?\""
   },
   {
    "key": "freya_x_week1_rise",
@@ -1760,30 +1611,6 @@
    "note": "week2: day 8 or later"
   },
   {
-   "key": "freya_8",
-   "scene": "talk_freya_week2",
-   "file": "93-talk-g1.js",
-   "day": 8,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"How far did the arrow go?\"",
-   "note": "week2: day 8 or later"
-  },
-  {
-   "key": "freya_7",
-   "scene": "talk_freya_week2",
-   "file": "93-talk-g1.js",
-   "day": 8,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"Any rules for week two?\"",
-   "note": "week2: day 8 or later"
-  },
-  {
    "key": "freya_x_tobias_tally",
    "scene": "talk_freya_tod",
    "file": "93-talk-g1.js",
@@ -1804,18 +1631,6 @@
    "how": "told",
    "learner": "rowan",
    "cond": "when (s) => !!s.flags[\"tod_pried_freya\"]",
-   "note": "tod: night of Fiona's Truth or Dare (day 5-7) or the day after"
-  },
-  {
-   "key": "freya_9",
-   "scene": "talk_freya_tod",
-   "file": "93-talk-g1.js",
-   "day": 5,
-   "from": "22:00",
-   "to": "23:59",
-   "how": "inferred",
-   "learner": "rowan",
-   "cond": "option \"Good night, though.\"",
    "note": "tod: night of Fiona's Truth or Dare (day 5-7) or the day after"
   },
   {
@@ -1862,16 +1677,6 @@
    "cond": "when SUPPED"
   },
   {
-   "key": "hedda_5",
-   "scene": "talk_hedda_day2",
-   "file": "93-talk-g1.js",
-   "day": 2,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan"
-  },
-  {
    "key": "rowan_x_placement_record",
    "scene": "talk_hedda_day2",
    "file": "93-talk-g1.js",
@@ -1880,39 +1685,6 @@
    "to": "23:59",
    "how": "seen",
    "learner": "hedda"
-  },
-  {
-   "key": "hedda_like_6",
-   "scene": "talk_hedda_day2",
-   "file": "93-talk-g1.js",
-   "day": 2,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "inferred",
-   "learner": "rowan",
-   "cond": "option \"Can I see the notebook?\""
-  },
-  {
-   "key": "hedda_4",
-   "scene": "talk_hedda_day2",
-   "file": "93-talk-g1.js",
-   "day": 2,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"Where's the petition about the board?\""
-  },
-  {
-   "key": "hedda_x_reasonable_adults",
-   "scene": "talk_hedda_classes",
-   "file": "93-talk-g1.js",
-   "day": 3,
-   "from": "07:00",
-   "to": "14:30",
-   "how": "told",
-   "learner": "rowan",
-   "note": "classes: day 3 morning or day 5"
   },
   {
    "key": "hedda_x_clean_grill",
@@ -1984,18 +1756,6 @@
    "note": "bonfire: day 5 evening to day 6 10:00"
   },
   {
-   "key": "hedda_5",
-   "scene": "talk_hedda_bonfire",
-   "file": "93-talk-g1.js",
-   "day": 5,
-   "from": "19:00",
-   "to": "10:00",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "when (s) => !AT_FIRE(s)",
-   "note": "bonfire: day 5 evening to day 6 10:00"
-  },
-  {
    "key": "hedda_x_rafa_tray",
    "scene": "talk_hedda_bonfire",
    "file": "93-talk-g1.js",
@@ -2007,63 +1767,7 @@
    "note": "bonfire: day 5 evening to day 6 10:00"
   },
   {
-   "key": "hedda_5",
-   "scene": "talk_hedda_town",
-   "file": "93-talk-g1.js",
-   "day": 6,
-   "from": "10:00",
-   "to": "13:00",
-   "how": "told",
-   "learner": "rowan",
-   "note": "town: day 6 from 10:00 to day 7 13:00"
-  },
-  {
-   "key": "hedda_7",
-   "scene": "talk_hedda_town",
-   "file": "93-talk-g1.js",
-   "day": 6,
-   "from": "10:00",
-   "to": "13:00",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"Njord. Is that a fishing name?\"",
-   "note": "town: day 6 from 10:00 to day 7 13:00"
-  },
-  {
-   "key": "hedda_2",
-   "scene": "talk_hedda_town",
-   "file": "93-talk-g1.js",
-   "day": 6,
-   "from": "10:00",
-   "to": "13:00",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"Njord. Is that a fishing name?\"",
-   "note": "town: day 6 from 10:00 to day 7 13:00"
-  },
-  {
-   "key": "hedda_8",
-   "scene": "talk_hedda_beach",
-   "file": "93-talk-g1.js",
-   "day": 7,
-   "from": "13:00",
-   "to": "23:59",
-   "how": "seen",
-   "learner": "rowan"
-  },
-  {
    "key": "hedda_x_week1",
-   "scene": "talk_hedda_week2",
-   "file": "93-talk-g1.js",
-   "day": 8,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "note": "week2: day 8 or later"
-  },
-  {
-   "key": "hedda_5",
    "scene": "talk_hedda_week2",
    "file": "93-talk-g1.js",
    "day": 8,
@@ -2194,51 +1898,6 @@
    "learner": "rowan"
   },
   {
-   "key": "trixie_like_7",
-   "scene": "talk_trixie_day2",
-   "file": "93-talk-g1.js",
-   "day": 2,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "inferred",
-   "learner": "rowan",
-   "cond": "option \"Can I come and see the hive?\""
-  },
-  {
-   "key": "trixie_3",
-   "scene": "talk_trixie_classes",
-   "file": "93-talk-g1.js",
-   "day": 3,
-   "from": "07:00",
-   "to": "14:30",
-   "how": "told",
-   "learner": "rowan",
-   "note": "classes: day 3 morning or day 5"
-  },
-  {
-   "key": "trixie_11",
-   "scene": "talk_trixie_classes",
-   "file": "93-talk-g1.js",
-   "day": 3,
-   "from": "07:00",
-   "to": "14:30",
-   "how": "told",
-   "learner": "rowan",
-   "note": "classes: day 3 morning or day 5"
-  },
-  {
-   "key": "trixie_x_moth_court",
-   "scene": "talk_trixie_classes",
-   "file": "93-talk-g1.js",
-   "day": 3,
-   "from": "07:00",
-   "to": "14:30",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"Then give him one.\"",
-   "note": "classes: day 3 morning or day 5"
-  },
-  {
    "key": "trixie_x_gardening_club",
    "scene": "talk_trixie_club_fair",
    "file": "93-talk-g1.js",
@@ -2257,17 +1916,6 @@
    "from": "14:30",
    "to": "23:59",
    "how": "told",
-   "learner": "rowan",
-   "note": "club_fair: day 3 from 14:30 or day 4"
-  },
-  {
-   "key": "trixie_habit",
-   "scene": "talk_trixie_club_fair",
-   "file": "93-talk-g1.js",
-   "day": 3,
-   "from": "14:30",
-   "to": "23:59",
-   "how": "seen",
    "learner": "rowan",
    "note": "club_fair: day 3 from 14:30 or day 4"
   },
@@ -2318,28 +1966,6 @@
    "note": "bonfire: day 5 evening to day 6 10:00"
   },
   {
-   "key": "trixie_1",
-   "scene": "talk_trixie_bonfire",
-   "file": "93-talk-g1.js",
-   "day": 5,
-   "from": "19:00",
-   "to": "10:00",
-   "how": "seen",
-   "learner": "rowan",
-   "note": "bonfire: day 5 evening to day 6 10:00"
-  },
-  {
-   "key": "fiona_habit",
-   "scene": "talk_trixie_bonfire",
-   "file": "93-talk-g1.js",
-   "day": 5,
-   "from": "19:00",
-   "to": "10:00",
-   "how": "seen",
-   "learner": "rowan",
-   "note": "bonfire: day 5 evening to day 6 10:00"
-  },
-  {
    "key": "fiona_x_ghost_story",
    "scene": "talk_trixie_bonfire",
    "file": "93-talk-g1.js",
@@ -2349,29 +1975,6 @@
    "how": "told",
    "learner": "rowan",
    "note": "bonfire: day 5 evening to day 6 10:00"
-  },
-  {
-   "key": "trixie_like_4",
-   "scene": "talk_trixie_town",
-   "file": "93-talk-g1.js",
-   "day": 6,
-   "from": "10:00",
-   "to": "13:00",
-   "how": "told",
-   "learner": "rowan",
-   "note": "town: day 6 from 10:00 to day 7 13:00"
-  },
-  {
-   "key": "trixie_5",
-   "scene": "talk_trixie_town",
-   "file": "93-talk-g1.js",
-   "day": 6,
-   "from": "10:00",
-   "to": "13:00",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"Tell me about your dad's bees.\"",
-   "note": "town: day 6 from 10:00 to day 7 13:00"
   },
   {
    "key": "trixie_x_tide_pools",
@@ -2494,16 +2097,6 @@
    "learner": "rowan"
   },
   {
-   "key": "livvie_like_8",
-   "scene": "talk_inya_evening1",
-   "file": "93-talk-g1.js",
-   "day": 1,
-   "from": "18:00",
-   "to": "23:59",
-   "how": "inferred",
-   "learner": "rowan"
-  },
-  {
    "key": "rowan_x_placement_record",
    "scene": "talk_inya_day2",
    "file": "93-talk-g1.js",
@@ -2524,28 +2117,6 @@
    "learner": "rowan"
   },
   {
-   "key": "lilia_7",
-   "scene": "talk_inya_day2",
-   "file": "93-talk-g1.js",
-   "day": 2,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"Who's at the top?\""
-  },
-  {
-   "key": "inya_x_showy_cut",
-   "scene": "talk_inya_classes",
-   "file": "93-talk-g1.js",
-   "day": 3,
-   "from": "07:00",
-   "to": "14:30",
-   "how": "told",
-   "learner": "rowan",
-   "note": "classes: day 3 morning or day 5"
-  },
-  {
    "key": "inya_x_clubs",
    "scene": "talk_inya_club_fair",
    "file": "93-talk-g1.js",
@@ -2554,30 +2125,6 @@
    "to": "23:59",
    "how": "told",
    "learner": "rowan",
-   "note": "club_fair: day 3 from 14:30 or day 4"
-  },
-  {
-   "key": "inya_x_dodges_swimming",
-   "scene": "talk_inya_club_fair",
-   "file": "93-talk-g1.js",
-   "day": 3,
-   "from": "14:30",
-   "to": "23:59",
-   "how": "inferred",
-   "learner": "rowan",
-   "cond": "option \"Swimming's not your thing?\"",
-   "note": "club_fair: day 3 from 14:30 or day 4"
-  },
-  {
-   "key": "inya_like_1",
-   "scene": "talk_inya_club_fair",
-   "file": "93-talk-g1.js",
-   "day": 3,
-   "from": "14:30",
-   "to": "23:59",
-   "how": "inferred",
-   "learner": "rowan",
-   "cond": "option \"Duel society. Any good?\"",
    "note": "club_fair: day 3 from 14:30 or day 4"
   },
   {
@@ -2603,28 +2150,6 @@
    "note": "bonfire: day 5 evening to day 6 10:00"
   },
   {
-   "key": "tomi_2",
-   "scene": "talk_inya_bonfire",
-   "file": "93-talk-g1.js",
-   "day": 5,
-   "from": "19:00",
-   "to": "10:00",
-   "how": "told",
-   "learner": "rowan",
-   "note": "bonfire: day 5 evening to day 6 10:00"
-  },
-  {
-   "key": "inya_3",
-   "scene": "talk_inya_bonfire",
-   "file": "93-talk-g1.js",
-   "day": 5,
-   "from": "19:00",
-   "to": "10:00",
-   "how": "told",
-   "learner": "rowan",
-   "note": "bonfire: day 5 evening to day 6 10:00"
-  },
-  {
    "key": "inya_x_plank_winner",
    "scene": "talk_inya_bonfire",
    "file": "93-talk-g1.js",
@@ -2634,17 +2159,6 @@
    "how": "seen",
    "learner": "rowan",
    "note": "bonfire: day 5 evening to day 6 10:00"
-  },
-  {
-   "key": "inya_like_3",
-   "scene": "talk_inya_town",
-   "file": "93-talk-g1.js",
-   "day": 6,
-   "from": "10:00",
-   "to": "13:00",
-   "how": "seen",
-   "learner": "rowan",
-   "note": "town: day 6 from 10:00 to day 7 13:00"
   },
   {
    "key": "livvie_x_sells_rare",
@@ -2670,17 +2184,6 @@
    "note": "town: day 6 from 10:00 to day 7 13:00"
   },
   {
-   "key": "tomi_2",
-   "scene": "talk_inya_town",
-   "file": "93-talk-g1.js",
-   "day": 6,
-   "from": "10:00",
-   "to": "13:00",
-   "how": "told",
-   "learner": "rowan",
-   "note": "town: day 6 from 10:00 to day 7 13:00"
-  },
-  {
    "key": "inya_x_volleyball",
    "scene": "talk_inya_beach",
    "file": "93-talk-g1.js",
@@ -2691,17 +2194,6 @@
    "learner": "rowan"
   },
   {
-   "key": "inya_x_dodges_swimming",
-   "scene": "talk_inya_beach",
-   "file": "93-talk-g1.js",
-   "day": 7,
-   "from": "13:00",
-   "to": "23:59",
-   "how": "inferred",
-   "learner": "rowan",
-   "cond": "option \"You're not going in further?\""
-  },
-  {
    "key": "inya_x_week1_rise",
    "scene": "talk_inya_week2",
    "file": "93-talk-g1.js",
@@ -2709,17 +2201,6 @@
    "from": "06:00",
    "to": "23:59",
    "how": "told",
-   "learner": "rowan",
-   "note": "week2: day 8 or later"
-  },
-  {
-   "key": "inya_2",
-   "scene": "talk_inya_week2",
-   "file": "93-talk-g1.js",
-   "day": 8,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "inferred",
    "learner": "rowan",
    "note": "week2: day 8 or later"
   },
@@ -2798,50 +2279,6 @@
    "learner": "rowan"
   },
   {
-   "key": "livvie_1",
-   "scene": "talk_livvie_day2",
-   "file": "93-talk-g1.js",
-   "day": 2,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan"
-  },
-  {
-   "key": "livvie_7",
-   "scene": "talk_livvie_day2",
-   "file": "93-talk-g1.js",
-   "day": 2,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "inferred",
-   "learner": "rowan",
-   "cond": "option \"Did you eat?\""
-  },
-  {
-   "key": "livvie_4",
-   "scene": "talk_livvie_classes",
-   "file": "93-talk-g1.js",
-   "day": 3,
-   "from": "07:00",
-   "to": "14:30",
-   "how": "seen",
-   "learner": "rowan",
-   "note": "classes: day 3 morning or day 5"
-  },
-  {
-   "key": "livvie_like_4",
-   "scene": "talk_livvie_classes",
-   "file": "93-talk-g1.js",
-   "day": 3,
-   "from": "07:00",
-   "to": "14:30",
-   "how": "inferred",
-   "learner": "rowan",
-   "cond": "option \"That's really good.\"",
-   "note": "classes: day 3 morning or day 5"
-  },
-  {
    "key": "livvie_x_clubs",
    "scene": "talk_livvie_club_fair",
    "file": "93-talk-g1.js",
@@ -2862,42 +2299,6 @@
    "how": "told",
    "learner": "rowan",
    "cond": "when (s) => !AT_FIRE(s)",
-   "note": "bonfire: day 5 evening to day 6 10:00"
-  },
-  {
-   "key": "livvie_6",
-   "scene": "talk_livvie_bonfire",
-   "file": "93-talk-g1.js",
-   "day": 5,
-   "from": "19:00",
-   "to": "10:00",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"You've got a brother?\"",
-   "note": "bonfire: day 5 evening to day 6 10:00"
-  },
-  {
-   "key": "livvie_like_3",
-   "scene": "talk_livvie_bonfire",
-   "file": "93-talk-g1.js",
-   "day": 5,
-   "from": "19:00",
-   "to": "10:00",
-   "how": "inferred",
-   "learner": "rowan",
-   "cond": "option \"Did you eat anything?\"",
-   "note": "bonfire: day 5 evening to day 6 10:00"
-  },
-  {
-   "key": "rafa_1",
-   "scene": "talk_livvie_bonfire",
-   "file": "93-talk-g1.js",
-   "day": 5,
-   "from": "19:00",
-   "to": "10:00",
-   "how": "inferred",
-   "learner": "rowan",
-   "cond": "option \"Did you eat anything?\"",
    "note": "bonfire: day 5 evening to day 6 10:00"
   },
   {
@@ -2947,17 +2348,6 @@
    "note": "town: day 6 from 10:00 to day 7 13:00"
   },
   {
-   "key": "livvie_7",
-   "scene": "talk_livvie_town",
-   "file": "93-talk-g1.js",
-   "day": 6,
-   "from": "10:00",
-   "to": "13:00",
-   "how": "told",
-   "learner": "rowan",
-   "note": "town: day 6 from 10:00 to day 7 13:00"
-  },
-  {
    "key": "livvie_x_beach_drinks",
    "scene": "talk_livvie_beach",
    "file": "93-talk-g1.js",
@@ -2968,17 +2358,6 @@
    "learner": "rowan"
   },
   {
-   "key": "livvie_like_2",
-   "scene": "talk_livvie_beach",
-   "file": "93-talk-g1.js",
-   "day": 7,
-   "from": "13:00",
-   "to": "23:59",
-   "how": "inferred",
-   "learner": "rowan",
-   "cond": "option Buy two. Hand her one."
-  },
-  {
    "key": "livvie_x_week1_same",
    "scene": "talk_livvie_week2",
    "file": "93-talk-g1.js",
@@ -2987,29 +2366,6 @@
    "to": "23:59",
    "how": "told",
    "learner": "rowan",
-   "note": "week2: day 8 or later"
-  },
-  {
-   "key": "livvie_1",
-   "scene": "talk_livvie_week2",
-   "file": "93-talk-g1.js",
-   "day": 8,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "note": "week2: day 8 or later"
-  },
-  {
-   "key": "livvie_habit",
-   "scene": "talk_livvie_week2",
-   "file": "93-talk-g1.js",
-   "day": 8,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "seen",
-   "learner": "rowan",
-   "cond": "option \"Need a hand with one?\"",
    "note": "week2: day 8 or later"
   },
   {
@@ -3100,76 +2456,6 @@
    "learner": "rana"
   },
   {
-   "key": "rana_dislike_1",
-   "scene": "talk_rana_day2",
-   "file": "93-talk-g1.js",
-   "day": 2,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "inferred",
-   "learner": "rowan",
-   "cond": "option \"It'll move. You'll move it.\""
-  },
-  {
-   "key": "rana_x_watched_hands",
-   "scene": "talk_rana_classes",
-   "file": "93-talk-g1.js",
-   "day": 3,
-   "from": "07:00",
-   "to": "14:30",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"So what's different in a real game?\"",
-   "note": "classes: day 3 morning or day 5"
-  },
-  {
-   "key": "rana_3",
-   "scene": "talk_rana_club_fair",
-   "file": "93-talk-g1.js",
-   "day": 3,
-   "from": "14:30",
-   "to": "23:59",
-   "how": "seen",
-   "learner": "rowan",
-   "cond": "when (s) => s.day === 3 && s.minutes >= 930 && s.minutes < 1020",
-   "note": "club_fair: day 3 from 14:30 or day 4"
-  },
-  {
-   "key": "rana_x_no_clubs",
-   "scene": "talk_rana_club_fair",
-   "file": "93-talk-g1.js",
-   "day": 3,
-   "from": "14:30",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "note": "club_fair: day 3 from 14:30 or day 4"
-  },
-  {
-   "key": "rana_x_reads_hands",
-   "scene": "talk_rana_club_fair",
-   "file": "93-talk-g1.js",
-   "day": 3,
-   "from": "14:30",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"How can you tell?\"",
-   "note": "club_fair: day 3 from 14:30 or day 4"
-  },
-  {
-   "key": "rana_want",
-   "scene": "talk_rana_club_fair",
-   "file": "93-talk-g1.js",
-   "day": 3,
-   "from": "14:30",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"You don't want to join anything?\"",
-   "note": "club_fair: day 3 from 14:30 or day 4"
-  },
-  {
    "key": "rana_x_passed_shell",
    "scene": "talk_rana_bonfire",
    "file": "93-talk-g1.js",
@@ -3194,63 +2480,7 @@
    "note": "bonfire: day 5 evening to day 6 10:00"
   },
   {
-   "key": "rana_x_inya_errands",
-   "scene": "talk_rana_town",
-   "file": "93-talk-g1.js",
-   "day": 6,
-   "from": "10:00",
-   "to": "13:00",
-   "how": "told",
-   "learner": "rowan",
-   "note": "town: day 6 from 10:00 to day 7 13:00"
-  },
-  {
-   "key": "rana_like_3",
-   "scene": "talk_rana_town",
-   "file": "93-talk-g1.js",
-   "day": 6,
-   "from": "10:00",
-   "to": "13:00",
-   "how": "inferred",
-   "learner": "rowan",
-   "cond": "option \"Testing anything?\"",
-   "note": "town: day 6 from 10:00 to day 7 13:00"
-  },
-  {
-   "key": "rana_4",
-   "scene": "talk_rana_town",
-   "file": "93-talk-g1.js",
-   "day": 6,
-   "from": "10:00",
-   "to": "13:00",
-   "how": "inferred",
-   "learner": "rowan",
-   "cond": "option \"Testing anything?\"",
-   "note": "town: day 6 from 10:00 to day 7 13:00"
-  },
-  {
-   "key": "rana_dislike_2",
-   "scene": "talk_rana_beach",
-   "file": "93-talk-g1.js",
-   "day": 7,
-   "from": "13:00",
-   "to": "23:59",
-   "how": "inferred",
-   "learner": "rowan"
-  },
-  {
    "key": "rana_x_week1_rise",
-   "scene": "talk_rana_week2",
-   "file": "93-talk-g1.js",
-   "day": 8,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "note": "week2: day 8 or later"
-  },
-  {
-   "key": "rana_x_last_year_stall",
    "scene": "talk_rana_week2",
    "file": "93-talk-g1.js",
    "day": 8,
@@ -3358,17 +2588,6 @@
    "note": "classes: day 3 morning or day 5"
   },
   {
-   "key": "leona_4",
-   "scene": "talk_maisie_classes",
-   "file": "93-talk-g1.js",
-   "day": 3,
-   "from": "07:00",
-   "to": "14:30",
-   "how": "told",
-   "learner": "rowan",
-   "note": "classes: day 3 morning or day 5"
-  },
-  {
    "key": "maisie_x_clubs",
    "scene": "talk_maisie_club_fair",
    "file": "93-talk-g1.js",
@@ -3380,30 +2599,6 @@
    "note": "club_fair: day 3 from 14:30 or day 4"
   },
   {
-   "key": "maisie_habit",
-   "scene": "talk_maisie_club_fair",
-   "file": "93-talk-g1.js",
-   "day": 3,
-   "from": "14:30",
-   "to": "23:59",
-   "how": "seen",
-   "learner": "rowan",
-   "cond": "option \"Hold anything for you?\"",
-   "note": "club_fair: day 3 from 14:30 or day 4"
-  },
-  {
-   "key": "maisie_like_7",
-   "scene": "talk_maisie_club_fair",
-   "file": "93-talk-g1.js",
-   "day": 3,
-   "from": "14:30",
-   "to": "23:59",
-   "how": "inferred",
-   "learner": "rowan",
-   "cond": "option \"Is it safe to work on that plugged in?\"",
-   "note": "club_fair: day 3 from 14:30 or day 4"
-  },
-  {
    "key": "maisie_x_fairy_lights",
    "scene": "talk_maisie_bonfire",
    "file": "93-talk-g1.js",
@@ -3424,70 +2619,6 @@
    "how": "told",
    "learner": "rowan",
    "note": "bonfire: day 5 evening to day 6 10:00"
-  },
-  {
-   "key": "fiona_like_4",
-   "scene": "talk_maisie_bonfire",
-   "file": "93-talk-g1.js",
-   "day": 5,
-   "from": "19:00",
-   "to": "10:00",
-   "how": "inferred",
-   "learner": "rowan",
-   "note": "bonfire: day 5 evening to day 6 10:00"
-  },
-  {
-   "key": "maisie_x_dad_talker",
-   "scene": "talk_maisie_town",
-   "file": "93-talk-g1.js",
-   "day": 6,
-   "from": "10:00",
-   "to": "13:00",
-   "how": "told",
-   "learner": "rowan",
-   "note": "town: day 6 from 10:00 to day 7 13:00"
-  },
-  {
-   "key": "maisie_5",
-   "scene": "talk_maisie_town",
-   "file": "93-talk-g1.js",
-   "day": 6,
-   "from": "10:00",
-   "to": "13:00",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"Tell me about your dad.\"",
-   "note": "town: day 6 from 10:00 to day 7 13:00"
-  },
-  {
-   "key": "maisie_2",
-   "scene": "talk_maisie_beach",
-   "file": "93-talk-g1.js",
-   "day": 7,
-   "from": "13:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan"
-  },
-  {
-   "key": "fiona_dislike_5",
-   "scene": "talk_maisie_beach",
-   "file": "93-talk-g1.js",
-   "day": 7,
-   "from": "13:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan"
-  },
-  {
-   "key": "maisie_like_8",
-   "scene": "talk_maisie_beach",
-   "file": "93-talk-g1.js",
-   "day": 7,
-   "from": "13:00",
-   "to": "23:59",
-   "how": "inferred",
-   "learner": "rowan"
   },
   {
    "key": "maisie_x_week1_steady",
@@ -3630,51 +2761,6 @@
    "cond": "when (s) => !SUPPED(s)"
   },
   {
-   "key": "fiona_habit",
-   "scene": "talk_fiona_day2",
-   "file": "93-talk-g1.js",
-   "day": 2,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"What were you hoping she'd say?\""
-  },
-  {
-   "key": "fiona_x_times_speeches",
-   "scene": "talk_fiona_day2",
-   "file": "93-talk-g1.js",
-   "day": 2,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"You timed the Chancellor?\""
-  },
-  {
-   "key": "fiona_5",
-   "scene": "talk_fiona_day2",
-   "file": "93-talk-g1.js",
-   "day": 2,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "inferred",
-   "learner": "rowan",
-   "cond": "option \"You timed the Chancellor?\""
-  },
-  {
-   "key": "fiona_7",
-   "scene": "talk_fiona_classes",
-   "file": "93-talk-g1.js",
-   "day": 3,
-   "from": "07:00",
-   "to": "14:30",
-   "how": "inferred",
-   "learner": "rowan",
-   "cond": "option \"What would you be buried with?\"",
-   "note": "classes: day 3 morning or day 5"
-  },
-  {
    "key": "fiona_x_clubs",
    "scene": "talk_fiona_club_fair",
    "file": "93-talk-g1.js",
@@ -3693,17 +2779,6 @@
    "from": "14:30",
    "to": "23:59",
    "how": "told",
-   "learner": "rowan",
-   "note": "club_fair: day 3 from 14:30 or day 4"
-  },
-  {
-   "key": "fiona_7",
-   "scene": "talk_fiona_club_fair",
-   "file": "93-talk-g1.js",
-   "day": 3,
-   "from": "14:30",
-   "to": "23:59",
-   "how": "inferred",
    "learner": "rowan",
    "note": "club_fair: day 3 from 14:30 or day 4"
   },
@@ -3732,18 +2807,6 @@
    "note": "club_fair: day 3 from 14:30 or day 4"
   },
   {
-   "key": "fiona_x_sammy_shadow",
-   "scene": "talk_fiona_club_fair",
-   "file": "93-talk-g1.js",
-   "day": 3,
-   "from": "14:30",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"Does Sammy bother you?\"",
-   "note": "club_fair: day 3 from 14:30 or day 4"
-  },
-  {
    "key": "fiona_x_ghost_story",
    "scene": "talk_fiona_bonfire",
    "file": "93-talk-g1.js",
@@ -3766,18 +2829,6 @@
    "note": "bonfire: day 5 evening to day 6 10:00"
   },
   {
-   "key": "fiona_like_4",
-   "scene": "talk_fiona_bonfire",
-   "file": "93-talk-g1.js",
-   "day": 5,
-   "from": "19:00",
-   "to": "10:00",
-   "how": "inferred",
-   "learner": "rowan",
-   "cond": "option \"Tell it to me in the dark some time.\"",
-   "note": "bonfire: day 5 evening to day 6 10:00"
-  },
-  {
    "key": "fiona_x_ghost_story",
    "scene": "talk_fiona_bonfire",
    "file": "93-talk-g1.js",
@@ -3789,38 +2840,6 @@
    "note": "bonfire: day 5 evening to day 6 10:00"
   },
   {
-   "key": "fiona_x_mouthless_mask",
-   "scene": "talk_fiona_town",
-   "file": "93-talk-g1.js",
-   "day": 6,
-   "from": "10:00",
-   "to": "13:00",
-   "how": "told",
-   "learner": "rowan",
-   "note": "town: day 6 from 10:00 to day 7 13:00"
-  },
-  {
-   "key": "fiona_dislike_5",
-   "scene": "talk_fiona_beach",
-   "file": "93-talk-g1.js",
-   "day": 7,
-   "from": "13:00",
-   "to": "23:59",
-   "how": "seen",
-   "learner": "rowan",
-   "cond": "when AT_COVE"
-  },
-  {
-   "key": "fiona_6",
-   "scene": "talk_fiona_beach",
-   "file": "93-talk-g1.js",
-   "day": 7,
-   "from": "13:00",
-   "to": "23:59",
-   "how": "seen",
-   "learner": "rowan"
-  },
-  {
    "key": "fiona_x_week1_rise",
    "scene": "talk_fiona_week2",
    "file": "93-talk-g1.js",
@@ -3828,28 +2847,6 @@
    "from": "06:00",
    "to": "23:59",
    "how": "told",
-   "learner": "rowan",
-   "note": "week2: day 8 or later"
-  },
-  {
-   "key": "fiona_2",
-   "scene": "talk_fiona_week2",
-   "file": "93-talk-g1.js",
-   "day": 8,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "inferred",
-   "learner": "rowan",
-   "note": "week2: day 8 or later"
-  },
-  {
-   "key": "fiona_like_8",
-   "scene": "talk_fiona_week2",
-   "file": "93-talk-g1.js",
-   "day": 8,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "inferred",
    "learner": "rowan",
    "note": "week2: day 8 or later"
   },
@@ -3961,73 +2958,6 @@
    "cond": "when (s) => !s.flags[\"supper_leona_viktor\"]"
   },
   {
-   "key": "leona_x_counts_exits",
-   "scene": "talk_leona_day2",
-   "file": "93-talk-g1.js",
-   "day": 2,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan"
-  },
-  {
-   "key": "leona_like_2",
-   "scene": "talk_leona_day2",
-   "file": "93-talk-g1.js",
-   "day": 2,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"Where are the other two?\""
-  },
-  {
-   "key": "leona_10",
-   "scene": "talk_leona_classes",
-   "file": "93-talk-g1.js",
-   "day": 3,
-   "from": "07:00",
-   "to": "14:30",
-   "how": "told",
-   "learner": "rowan",
-   "note": "classes: day 3 morning or day 5"
-  },
-  {
-   "key": "leona_like_7",
-   "scene": "talk_leona_classes",
-   "file": "93-talk-g1.js",
-   "day": 3,
-   "from": "07:00",
-   "to": "14:30",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"Is it fun?\"",
-   "note": "classes: day 3 morning or day 5"
-  },
-  {
-   "key": "leona_x_mystery_society",
-   "scene": "talk_leona_club_fair",
-   "file": "93-talk-g1.js",
-   "day": 3,
-   "from": "14:30",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "note": "club_fair: day 3 from 14:30 or day 4"
-  },
-  {
-   "key": "leona_13",
-   "scene": "talk_leona_club_fair",
-   "file": "93-talk-g1.js",
-   "day": 3,
-   "from": "14:30",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"I'd join a Mystery Society.\"",
-   "note": "club_fair: day 3 from 14:30 or day 4"
-  },
-  {
    "key": "leona_x_skipped_bonfire",
    "scene": "talk_leona_bonfire",
    "file": "93-talk-g1.js",
@@ -4052,17 +2982,6 @@
    "note": "bonfire: day 5 evening to day 6 10:00"
   },
   {
-   "key": "leona_x_accounts",
-   "scene": "talk_leona_bonfire",
-   "file": "93-talk-g1.js",
-   "day": 5,
-   "from": "19:00",
-   "to": "10:00",
-   "how": "told",
-   "learner": "rowan",
-   "note": "bonfire: day 5 evening to day 6 10:00"
-  },
-  {
    "key": "fiona_x_ghost_story",
    "scene": "talk_leona_bonfire",
    "file": "93-talk-g1.js",
@@ -4075,50 +2994,6 @@
    "note": "bonfire: day 5 evening to day 6 10:00"
   },
   {
-   "key": "leona_x_cafe_window",
-   "scene": "talk_leona_town",
-   "file": "93-talk-g1.js",
-   "day": 6,
-   "from": "10:00",
-   "to": "13:00",
-   "how": "told",
-   "learner": "rowan",
-   "note": "town: day 6 from 10:00 to day 7 13:00"
-  },
-  {
-   "key": "tomi_1",
-   "scene": "talk_leona_town",
-   "file": "93-talk-g1.js",
-   "day": 6,
-   "from": "10:00",
-   "to": "13:00",
-   "how": "inferred",
-   "learner": "rowan",
-   "note": "town: day 6 from 10:00 to day 7 13:00"
-  },
-  {
-   "key": "leona_13",
-   "scene": "talk_leona_town",
-   "file": "93-talk-g1.js",
-   "day": 6,
-   "from": "10:00",
-   "to": "13:00",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"What are you reading?\"",
-   "note": "town: day 6 from 10:00 to day 7 13:00"
-  },
-  {
-   "key": "leona_x_avoids_photos",
-   "scene": "talk_leona_beach",
-   "file": "93-talk-g1.js",
-   "day": 7,
-   "from": "13:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan"
-  },
-  {
    "key": "freya_x_swims_the_point",
    "scene": "talk_leona_beach",
    "file": "93-talk-g1.js",
@@ -4126,26 +3001,6 @@
    "from": "13:00",
    "to": "23:59",
    "how": "told",
-   "learner": "rowan"
-  },
-  {
-   "key": "fiona_dislike_5",
-   "scene": "talk_leona_beach",
-   "file": "93-talk-g1.js",
-   "day": 7,
-   "from": "13:00",
-   "to": "23:59",
-   "how": "inferred",
-   "learner": "rowan"
-  },
-  {
-   "key": "leona_like_6",
-   "scene": "talk_leona_beach",
-   "file": "93-talk-g1.js",
-   "day": 7,
-   "from": "13:00",
-   "to": "23:59",
-   "how": "inferred",
    "learner": "rowan"
   },
   {
@@ -4172,18 +3027,6 @@
    "note": "week2: day 8 or later"
   },
   {
-   "key": "leona_like_11",
-   "scene": "talk_leona_week2",
-   "file": "93-talk-g1.js",
-   "day": 8,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "when (s) => !!s.flags[\"met_viktor\"]",
-   "note": "week2: day 8 or later"
-  },
-  {
    "key": "maisie_x_slept_on_leona",
    "scene": "talk_leona_tod",
    "file": "93-talk-g1.js",
@@ -4192,18 +3035,6 @@
    "to": "23:59",
    "how": "told",
    "learner": "rowan",
-   "note": "tod: night of Fiona's Truth or Dare (day 5-7) or the day after"
-  },
-  {
-   "key": "leona_like_10",
-   "scene": "talk_leona_tod",
-   "file": "93-talk-g1.js",
-   "day": 5,
-   "from": "22:00",
-   "to": "23:59",
-   "how": "inferred",
-   "learner": "rowan",
-   "cond": "when (s) => !!s.flags[\"tod_asked_leona\"] && !s.flags[\"tod_pried_leona\"]",
    "note": "tod: night of Fiona's Truth or Dare (day 5-7) or the day after"
   },
   {
@@ -4237,17 +3068,6 @@
    "to": "23:59",
    "how": "told",
    "learner": "rowan"
-  },
-  {
-   "key": "maisie_x_plant_hum",
-   "scene": "talk_maisie_day2",
-   "file": "93-talk-g1.js",
-   "day": 2,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"What's down there?\""
   },
   {
    "key": "nathan_x_placement",
@@ -4337,17 +3157,6 @@
    "cond": "when (s) => !s.flags[\"row_knows_handle\"]"
   },
   {
-   "key": "nathan_6",
-   "scene": "talk_nathan_day2",
-   "file": "93-talk-g2.js",
-   "day": 2,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"She's real, Nathan.\""
-  },
-  {
    "key": "rowan_x_placement_record",
    "scene": "talk_nathan_day2",
    "file": "93-talk-g2.js",
@@ -4357,30 +3166,6 @@
    "how": "seen",
    "learner": "nathan",
    "cond": "when (s) => !!s.vars[\"ladder\"]"
-  },
-  {
-   "key": "nathan_x_crab_notes",
-   "scene": "talk_nathan_classes",
-   "file": "93-talk-g2.js",
-   "day": 3,
-   "from": "07:00",
-   "to": "14:30",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"Want to go over the notes together?\"",
-   "note": "classes: day 3 morning or day 5"
-  },
-  {
-   "key": "nathan_6",
-   "scene": "talk_nathan_classes",
-   "file": "93-talk-g2.js",
-   "day": 3,
-   "from": "07:00",
-   "to": "14:30",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"What did Ashdown mean, do you think?\"",
-   "note": "classes: day 3 morning or day 5"
   },
   {
    "key": "nathan_x_clubs",
@@ -4419,18 +3204,6 @@
    "note": "club_fair: day 3 from 14:30 or day 4"
   },
   {
-   "key": "nathan_6",
-   "scene": "talk_nathan_club_fair",
-   "file": "93-talk-g2.js",
-   "day": 3,
-   "from": "14:30",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"Evidence of what?\"",
-   "note": "club_fair: day 3 from 14:30 or day 4"
-  },
-  {
    "key": "nathan_x_shell_story",
    "scene": "talk_nathan_bonfire",
    "file": "93-talk-g2.js",
@@ -4440,42 +3213,6 @@
    "how": "told",
    "learner": "rowan",
    "cond": "when NOT(BONF_ON)",
-   "note": "bonfire: day 5 evening to day 6 10:00"
-  },
-  {
-   "key": "nathan_3",
-   "scene": "talk_nathan_bonfire",
-   "file": "93-talk-g2.js",
-   "day": 5,
-   "from": "19:00",
-   "to": "10:00",
-   "how": "inferred",
-   "learner": "rowan",
-   "cond": "when NOT(BONF_ON)",
-   "note": "bonfire: day 5 evening to day 6 10:00"
-  },
-  {
-   "key": "nathan_3",
-   "scene": "talk_nathan_bonfire",
-   "file": "93-talk-g2.js",
-   "day": 5,
-   "from": "19:00",
-   "to": "10:00",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"Tell me the canoe story.\"",
-   "note": "bonfire: day 5 evening to day 6 10:00"
-  },
-  {
-   "key": "nathan_4",
-   "scene": "talk_nathan_bonfire",
-   "file": "93-talk-g2.js",
-   "day": 5,
-   "from": "19:00",
-   "to": "10:00",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"How much do you owe Tomi now?\"",
    "note": "bonfire: day 5 evening to day 6 10:00"
   },
   {
@@ -4559,17 +3296,6 @@
    "note": "week2: day 8 or later"
   },
   {
-   "key": "baylee_8",
-   "scene": "talk_nathan_week2",
-   "file": "93-talk-g2.js",
-   "day": 8,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "note": "week2: day 8 or later"
-  },
-  {
    "key": "baylee_x_walked_branden",
    "scene": "talk_nathan_tod",
    "file": "93-talk-g2.js",
@@ -4611,18 +3337,6 @@
    "to": "23:59",
    "how": "told",
    "learner": "nathan",
-   "cond": "option \"Sammy fell over a log.\"",
-   "note": "tod: night of Fiona's Truth or Dare (day 5-7) or the day after"
-  },
-  {
-   "key": "nathan_x_likes_sammy",
-   "scene": "talk_nathan_tod",
-   "file": "93-talk-g2.js",
-   "day": 5,
-   "from": "22:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
    "cond": "option \"Sammy fell over a log.\"",
    "note": "tod: night of Fiona's Truth or Dare (day 5-7) or the day after"
   },
@@ -4693,60 +3407,6 @@
    "cond": "option Lean on the rail beside him."
   },
   {
-   "key": "baylee_1",
-   "scene": "talk_baylee_day2",
-   "file": "93-talk-g2.js",
-   "day": 2,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan"
-  },
-  {
-   "key": "baylee_2",
-   "scene": "talk_baylee_day2",
-   "file": "93-talk-g2.js",
-   "day": 2,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan"
-  },
-  {
-   "key": "baylee_2",
-   "scene": "talk_baylee_day2",
-   "file": "93-talk-g2.js",
-   "day": 2,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "inferred",
-   "learner": "rowan",
-   "cond": "option \"Thanks for fixing the step.\""
-  },
-  {
-   "key": "nathan_2",
-   "scene": "talk_baylee_day2",
-   "file": "93-talk-g2.js",
-   "day": 2,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"Did you sleep at all?\""
-  },
-  {
-   "key": "baylee_like_2",
-   "scene": "talk_baylee_classes",
-   "file": "93-talk-g2.js",
-   "day": 3,
-   "from": "07:00",
-   "to": "14:30",
-   "how": "seen",
-   "learner": "rowan",
-   "cond": "option \"Want to read through the Practicum sheet together?\"",
-   "note": "classes: day 3 morning or day 5"
-  },
-  {
    "key": "baylee_x_clubs",
    "scene": "talk_baylee_club_fair",
    "file": "93-talk-g2.js",
@@ -4768,18 +3428,6 @@
    "how": "told",
    "learner": "rowan",
    "cond": "when NOT(FAIR_ON)",
-   "note": "club_fair: day 3 from 14:30 or day 4"
-  },
-  {
-   "key": "baylee_5",
-   "scene": "talk_baylee_club_fair",
-   "file": "93-talk-g2.js",
-   "day": 3,
-   "from": "14:30",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"You can't swim?\"",
    "note": "club_fair: day 3 from 14:30 or day 4"
   },
   {
@@ -4819,41 +3467,6 @@
    "note": "bonfire: day 5 evening to day 6 10:00"
   },
   {
-   "key": "baylee_6",
-   "scene": "talk_baylee_town",
-   "file": "93-talk-g2.js",
-   "day": 6,
-   "from": "10:00",
-   "to": "13:00",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"What's the number on your hand?\"",
-   "note": "town: day 6 from 10:00 to day 7 13:00"
-  },
-  {
-   "key": "tomi_1",
-   "scene": "talk_baylee_town",
-   "file": "93-talk-g2.js",
-   "day": 6,
-   "from": "10:00",
-   "to": "13:00",
-   "how": "inferred",
-   "learner": "rowan",
-   "cond": "option \"Did you buy anything?\"",
-   "note": "town: day 6 from 10:00 to day 7 13:00"
-  },
-  {
-   "key": "baylee_5",
-   "scene": "talk_baylee_beach",
-   "file": "93-talk-g2.js",
-   "day": 7,
-   "from": "13:00",
-   "to": "23:59",
-   "how": "inferred",
-   "learner": "rowan",
-   "cond": "when BEACH_ON"
-  },
-  {
    "key": "baylee_x_sunburn",
    "scene": "talk_baylee_beach",
    "file": "93-talk-g2.js",
@@ -4876,17 +3489,6 @@
    "cond": "option \"That's quite a sunburn, Baylee.\""
   },
   {
-   "key": "freddie_x_swims_everywhere",
-   "scene": "talk_baylee_beach",
-   "file": "93-talk-g2.js",
-   "day": 7,
-   "from": "13:00",
-   "to": "23:59",
-   "how": "seen",
-   "learner": "rowan",
-   "cond": "option Get him into the shade."
-  },
-  {
    "key": "baylee_x_week1_rise",
    "scene": "talk_baylee_week2",
    "file": "93-talk-g2.js",
@@ -4895,30 +3497,6 @@
    "to": "23:59",
    "how": "told",
    "learner": "rowan",
-   "note": "week2: day 8 or later"
-  },
-  {
-   "key": "baylee_8",
-   "scene": "talk_baylee_week2",
-   "file": "93-talk-g2.js",
-   "day": 8,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"Cows, apparently.\"",
-   "note": "week2: day 8 or later"
-  },
-  {
-   "key": "nathan_2",
-   "scene": "talk_baylee_week2",
-   "file": "93-talk-g2.js",
-   "day": 8,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"Don't worry about it.\"",
    "note": "week2: day 8 or later"
   },
   {
@@ -5017,28 +3595,6 @@
    "learner": "rowan"
   },
   {
-   "key": "ed_x_forbidden_list",
-   "scene": "talk_ed_day2",
-   "file": "93-talk-g2.js",
-   "day": 2,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "when (s) => s.minutes < 600"
-  },
-  {
-   "key": "ed_4",
-   "scene": "talk_ed_day2",
-   "file": "93-talk-g2.js",
-   "day": 2,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "when (s) => s.minutes >= 600"
-  },
-  {
    "key": "ed_x_clubs",
    "scene": "talk_ed_club_fair",
    "file": "93-talk-g2.js",
@@ -5086,18 +3642,6 @@
    "note": "club_fair: day 3 from 14:30 or day 4"
   },
   {
-   "key": "viktor_dislike_5",
-   "scene": "talk_ed_club_fair",
-   "file": "93-talk-g2.js",
-   "day": 3,
-   "from": "14:30",
-   "to": "23:59",
-   "how": "inferred",
-   "learner": "rowan",
-   "cond": "option \"Does Viktor mind you following him?\"",
-   "note": "club_fair: day 3 from 14:30 or day 4"
-  },
-  {
    "key": "fiona_x_ghost_story",
    "scene": "talk_ed_bonfire",
    "file": "93-talk-g2.js",
@@ -5120,30 +3664,6 @@
    "learner": "rowan",
    "cond": "when NOT(BONF_ON)",
    "note": "bonfire: day 5 evening to day 6 10:00"
-  },
-  {
-   "key": "ed_1",
-   "scene": "talk_ed_bonfire",
-   "file": "93-talk-g2.js",
-   "day": 5,
-   "from": "19:00",
-   "to": "10:00",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "when NOT(BONF_ON)",
-   "note": "bonfire: day 5 evening to day 6 10:00"
-  },
-  {
-   "key": "tomi_1",
-   "scene": "talk_ed_town",
-   "file": "93-talk-g2.js",
-   "day": 6,
-   "from": "10:00",
-   "to": "13:00",
-   "how": "inferred",
-   "learner": "rowan",
-   "cond": "when D(6)",
-   "note": "town: day 6 from 10:00 to day 7 13:00"
   },
   {
    "key": "ed_x_fortune",
@@ -5178,17 +3698,6 @@
    "how": "told",
    "learner": "rowan",
    "cond": "when NOT(BEACH_ON)"
-  },
-  {
-   "key": "ed_x_hears_actually",
-   "scene": "talk_ed_beach",
-   "file": "93-talk-g2.js",
-   "day": 7,
-   "from": "13:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"Yes, Ed. That bit is actually dangerous.\""
   },
   {
    "key": "ed_x_blowhole_expedition",
@@ -5356,84 +3865,6 @@
    "cond": "option \"What's in the binder?\""
   },
   {
-   "key": "tomi_2",
-   "scene": "talk_tomi_day2",
-   "file": "93-talk-g2.js",
-   "day": 2,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan"
-  },
-  {
-   "key": "nathan_4",
-   "scene": "talk_tomi_day2",
-   "file": "93-talk-g2.js",
-   "day": 2,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan"
-  },
-  {
-   "key": "tomi_x_lets_nathan_ride",
-   "scene": "talk_tomi_day2",
-   "file": "93-talk-g2.js",
-   "day": 2,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"Nathan owes you six?\""
-  },
-  {
-   "key": "tomi_9",
-   "scene": "talk_tomi_classes",
-   "file": "93-talk-g2.js",
-   "day": 3,
-   "from": "07:00",
-   "to": "14:30",
-   "how": "told",
-   "learner": "rowan",
-   "note": "classes: day 3 morning or day 5"
-  },
-  {
-   "key": "tomi_habit",
-   "scene": "talk_tomi_classes",
-   "file": "93-talk-g2.js",
-   "day": 3,
-   "from": "07:00",
-   "to": "14:30",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"Where do you get ice on an island?\"",
-   "note": "classes: day 3 morning or day 5"
-  },
-  {
-   "key": "hedda_1",
-   "scene": "talk_tomi_club_fair",
-   "file": "93-talk-g2.js",
-   "day": 3,
-   "from": "14:30",
-   "to": "23:59",
-   "how": "inferred",
-   "learner": "rowan",
-   "cond": "when NOT(FAIR_ON)",
-   "note": "club_fair: day 3 from 14:30 or day 4"
-  },
-  {
-   "key": "tomi_like_2",
-   "scene": "talk_tomi_club_fair",
-   "file": "93-talk-g2.js",
-   "day": 3,
-   "from": "14:30",
-   "to": "23:59",
-   "how": "inferred",
-   "learner": "rowan",
-   "cond": "option \"So who joined what?\"",
-   "note": "club_fair: day 3 from 14:30 or day 4"
-  },
-  {
    "key": "nathan_x_clubs",
    "scene": "talk_tomi_club_fair",
    "file": "93-talk-g2.js",
@@ -5456,66 +3887,6 @@
    "learner": "rowan",
    "cond": "option \"So who joined what?\"",
    "note": "club_fair: day 3 from 14:30 or day 4"
-  },
-  {
-   "key": "tomi_5",
-   "scene": "talk_tomi_club_fair",
-   "file": "93-talk-g2.js",
-   "day": 3,
-   "from": "14:30",
-   "to": "23:59",
-   "how": "seen",
-   "learner": "rowan",
-   "cond": "option \"Need a hand with the trestles?\"",
-   "note": "club_fair: day 3 from 14:30 or day 4"
-  },
-  {
-   "key": "tomi_2",
-   "scene": "talk_tomi_bonfire",
-   "file": "93-talk-g2.js",
-   "day": 5,
-   "from": "19:00",
-   "to": "10:00",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "when BONF_ON",
-   "note": "bonfire: day 5 evening to day 6 10:00"
-  },
-  {
-   "key": "nathan_4",
-   "scene": "talk_tomi_bonfire",
-   "file": "93-talk-g2.js",
-   "day": 5,
-   "from": "19:00",
-   "to": "10:00",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "when BONF_ON",
-   "note": "bonfire: day 5 evening to day 6 10:00"
-  },
-  {
-   "key": "tomi_1",
-   "scene": "talk_tomi_bonfire",
-   "file": "93-talk-g2.js",
-   "day": 5,
-   "from": "19:00",
-   "to": "10:00",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"What shouldn't I buy in town?\"",
-   "note": "bonfire: day 5 evening to day 6 10:00"
-  },
-  {
-   "key": "tomi_like_1",
-   "scene": "talk_tomi_town",
-   "file": "93-talk-g2.js",
-   "day": 6,
-   "from": "10:00",
-   "to": "13:00",
-   "how": "inferred",
-   "learner": "rowan",
-   "cond": "option \"Will you haggle for me?\"",
-   "note": "town: day 6 from 10:00 to day 7 13:00"
   },
   {
    "key": "tomi_x_harbor_market",
@@ -5562,17 +3933,6 @@
    "learner": "rowan"
   },
   {
-   "key": "tobias_x_watches_bags",
-   "scene": "talk_tomi_beach",
-   "file": "93-talk-g2.js",
-   "day": 7,
-   "from": "13:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"Do you ever swim?\""
-  },
-  {
    "key": "tomi_x_week1_floor",
    "scene": "talk_tomi_week2",
    "file": "93-talk-g2.js",
@@ -5606,29 +3966,6 @@
    "learner": "rowan",
    "cond": "when EXPED_DONE",
    "note": "week2: day 8 or later"
-  },
-  {
-   "key": "georgie_habit",
-   "scene": "talk_tomi_week2",
-   "file": "93-talk-g2.js",
-   "day": 8,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"What's the book on this week?\"",
-   "note": "week2: day 8 or later"
-  },
-  {
-   "key": "tomi_x_no_book_on_secrets",
-   "scene": "talk_tomi_tod",
-   "file": "93-talk-g2.js",
-   "day": 5,
-   "from": "22:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "note": "tod: night of Fiona's Truth or Dare (day 5-7) or the day after"
   },
   {
    "key": "rowan_x_at_truth_or_dare",
@@ -5717,50 +4054,6 @@
    "cond": "option \"Leona seemed to know your case.\""
   },
   {
-   "key": "viktor_x_skips_class",
-   "scene": "talk_viktor_day2",
-   "file": "93-talk-g2.js",
-   "day": 2,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "inferred",
-   "learner": "rowan"
-  },
-  {
-   "key": "viktor_x_skips_class",
-   "scene": "talk_viktor_day2",
-   "file": "93-talk-g2.js",
-   "day": 2,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"You'll get in trouble for skipping.\""
-  },
-  {
-   "key": "viktor_x_skips_class",
-   "scene": "talk_viktor_classes",
-   "file": "93-talk-g2.js",
-   "day": 3,
-   "from": "07:00",
-   "to": "14:30",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "when D(3)",
-   "note": "classes: day 3 morning or day 5"
-  },
-  {
-   "key": "viktor_9",
-   "scene": "talk_viktor_classes",
-   "file": "93-talk-g2.js",
-   "day": 3,
-   "from": "07:00",
-   "to": "14:30",
-   "how": "told",
-   "learner": "rowan",
-   "note": "classes: day 3 morning or day 5"
-  },
-  {
    "key": "viktor_x_outdoor_club",
    "scene": "talk_viktor_club_fair",
    "file": "93-talk-g2.js",
@@ -5785,29 +4078,6 @@
    "note": "club_fair: day 3 from 14:30 or day 4"
   },
   {
-   "key": "viktor_12",
-   "scene": "talk_viktor_club_fair",
-   "file": "93-talk-g2.js",
-   "day": 3,
-   "from": "14:30",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "note": "club_fair: day 3 from 14:30 or day 4"
-  },
-  {
-   "key": "viktor_x_knows_better",
-   "scene": "talk_viktor_club_fair",
-   "file": "93-talk-g2.js",
-   "day": 3,
-   "from": "14:30",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"Will you tell them their map's wrong?\"",
-   "note": "club_fair: day 3 from 14:30 or day 4"
-  },
-  {
    "key": "ed_x_ahead_of_viktor",
    "scene": "talk_viktor_club_fair",
    "file": "93-talk-g2.js",
@@ -5818,100 +4088,6 @@
    "learner": "rowan",
    "cond": "option \"Ed says you're best friends now.\"",
    "note": "club_fair: day 3 from 14:30 or day 4"
-  },
-  {
-   "key": "viktor_dislike_5",
-   "scene": "talk_viktor_club_fair",
-   "file": "93-talk-g2.js",
-   "day": 3,
-   "from": "14:30",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"Ed says you're best friends now.\"",
-   "note": "club_fair: day 3 from 14:30 or day 4"
-  },
-  {
-   "key": "viktor_12",
-   "scene": "talk_viktor_bonfire",
-   "file": "93-talk-g2.js",
-   "day": 5,
-   "from": "19:00",
-   "to": "10:00",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "when BONF_ON",
-   "note": "bonfire: day 5 evening to day 6 10:00"
-  },
-  {
-   "key": "viktor_x_walks_at_night",
-   "scene": "talk_viktor_bonfire",
-   "file": "93-talk-g2.js",
-   "day": 5,
-   "from": "19:00",
-   "to": "10:00",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "when NOT(BONF_ON)",
-   "note": "bonfire: day 5 evening to day 6 10:00"
-  },
-  {
-   "key": "viktor_like_5",
-   "scene": "talk_viktor_town",
-   "file": "93-talk-g2.js",
-   "day": 6,
-   "from": "10:00",
-   "to": "13:00",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "when AND(D(6), T(0, 1110))",
-   "note": "town: day 6 from 10:00 to day 7 13:00"
-  },
-  {
-   "key": "viktor_12",
-   "scene": "talk_viktor_town",
-   "file": "93-talk-g2.js",
-   "day": 6,
-   "from": "10:00",
-   "to": "13:00",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "when MARKET_ON",
-   "note": "town: day 6 from 10:00 to day 7 13:00"
-  },
-  {
-   "key": "viktor_like_5",
-   "scene": "talk_viktor_town",
-   "file": "93-talk-g2.js",
-   "day": 6,
-   "from": "10:00",
-   "to": "13:00",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "when AND(NOT(MARKET_ON), OR(NOT(D(6)), T(1290, 1440)))",
-   "note": "town: day 6 from 10:00 to day 7 13:00"
-  },
-  {
-   "key": "viktor_12",
-   "scene": "talk_viktor_beach",
-   "file": "93-talk-g2.js",
-   "day": 7,
-   "from": "13:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "when BEACH_ON"
-  },
-  {
-   "key": "viktor_4",
-   "scene": "talk_viktor_beach",
-   "file": "93-talk-g2.js",
-   "day": 7,
-   "from": "13:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"Come and swim.\""
   },
   {
    "key": "viktor_x_week1_down",
@@ -5937,30 +4113,6 @@
    "note": "week2: day 8 or later"
   },
   {
-   "key": "viktor_x_looks_out_for_ed",
-   "scene": "talk_viktor_week2",
-   "file": "93-talk-g2.js",
-   "day": 8,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "inferred",
-   "learner": "rowan",
-   "cond": "option \"You're looking out for him.\"",
-   "note": "week2: day 8 or later"
-  },
-  {
-   "key": "viktor_2",
-   "scene": "talk_viktor_week2",
-   "file": "93-talk-g2.js",
-   "day": 8,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"How's the map coming?\"",
-   "note": "week2: day 8 or later"
-  },
-  {
    "key": "rowan_x_at_truth_or_dare",
    "scene": "talk_viktor_tod",
    "file": "93-talk-g2.js",
@@ -5969,18 +4121,6 @@
    "to": "23:59",
    "how": "inferred",
    "learner": "viktor",
-   "note": "tod: night of Fiona's Truth or Dare (day 5-7) or the day after"
-  },
-  {
-   "key": "viktor_x_walks_at_night",
-   "scene": "talk_viktor_tod",
-   "file": "93-talk-g2.js",
-   "day": 5,
-   "from": "22:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"What were you doing on the headland at midnight?\"",
    "note": "tod: night of Fiona's Truth or Dare (day 5-7) or the day after"
   },
   {
@@ -6083,52 +4223,6 @@
    "cond": "when (s) => !s.flags[\"supper_quiet_end\"]"
   },
   {
-   "key": "sammy_8",
-   "scene": "talk_sammy_day2",
-   "file": "93-talk-g2.js",
-   "day": 2,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "inferred",
-   "learner": "rowan"
-  },
-  {
-   "key": "sammy_10",
-   "scene": "talk_sammy_classes",
-   "file": "93-talk-g2.js",
-   "day": 3,
-   "from": "07:00",
-   "to": "14:30",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "when NOT(D(3))",
-   "note": "classes: day 3 morning or day 5"
-  },
-  {
-   "key": "sammy_9",
-   "scene": "talk_sammy_classes",
-   "file": "93-talk-g2.js",
-   "day": 3,
-   "from": "07:00",
-   "to": "14:30",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"What's in the other notebook?\"",
-   "note": "classes: day 3 morning or day 5"
-  },
-  {
-   "key": "sammy_10",
-   "scene": "talk_sammy_classes",
-   "file": "93-talk-g2.js",
-   "day": 3,
-   "from": "07:00",
-   "to": "14:30",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"You're good at that, I bet.\"",
-   "note": "classes: day 3 morning or day 5"
-  },
-  {
    "key": "sammy_x_follows_fiona",
    "scene": "talk_sammy_club_fair",
    "file": "93-talk-g2.js",
@@ -6152,18 +4246,6 @@
    "note": "club_fair: day 3 from 14:30 or day 4"
   },
   {
-   "key": "sammy_10",
-   "scene": "talk_sammy_club_fair",
-   "file": "93-talk-g2.js",
-   "day": 3,
-   "from": "14:30",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"You'd be good on the crew, too.\"",
-   "note": "club_fair: day 3 from 14:30 or day 4"
-  },
-  {
    "key": "fiona_x_ghost_story",
    "scene": "talk_sammy_bonfire",
    "file": "93-talk-g2.js",
@@ -6173,18 +4255,6 @@
    "how": "told",
    "learner": "rowan",
    "cond": "when NOT(BONF_ON)",
-   "note": "bonfire: day 5 evening to day 6 10:00"
-  },
-  {
-   "key": "tobias_2",
-   "scene": "talk_sammy_bonfire",
-   "file": "93-talk-g2.js",
-   "day": 5,
-   "from": "19:00",
-   "to": "10:00",
-   "how": "inferred",
-   "learner": "rowan",
-   "cond": "option \"Tobias forgot to breathe?\"",
    "note": "bonfire: day 5 evening to day 6 10:00"
   },
   {
@@ -6200,27 +4270,6 @@
    "note": "town: day 6 from 10:00 to day 7 13:00"
   },
   {
-   "key": "sammy_1",
-   "scene": "talk_sammy_beach",
-   "file": "93-talk-g2.js",
-   "day": 7,
-   "from": "13:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan"
-  },
-  {
-   "key": "sammy_like_4",
-   "scene": "talk_sammy_beach",
-   "file": "93-talk-g2.js",
-   "day": 7,
-   "from": "13:00",
-   "to": "23:59",
-   "how": "inferred",
-   "learner": "rowan",
-   "cond": "option \"It's a good coat, Sammy.\""
-  },
-  {
    "key": "sammy_x_week1_down",
    "scene": "talk_sammy_week2",
    "file": "93-talk-g2.js",
@@ -6230,17 +4279,6 @@
    "how": "told",
    "learner": "rowan",
    "cond": "when (s) => SFS(s) < 2",
-   "note": "week2: day 8 or later"
-  },
-  {
-   "key": "sammy_4",
-   "scene": "talk_sammy_week2",
-   "file": "93-talk-g2.js",
-   "day": 8,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
    "note": "week2: day 8 or later"
   },
   {
@@ -6361,64 +4399,6 @@
    "learner": "rowan"
   },
   {
-   "key": "tobias_4",
-   "scene": "talk_tobias_day2",
-   "file": "93-talk-g2.js",
-   "day": 2,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"What do you make of the place so far?\""
-  },
-  {
-   "key": "tobias_x_boxing",
-   "scene": "talk_tobias_classes",
-   "file": "93-talk-g2.js",
-   "day": 3,
-   "from": "07:00",
-   "to": "14:30",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"You box?\"",
-   "note": "classes: day 3 morning or day 5"
-  },
-  {
-   "key": "tobias_like_5",
-   "scene": "talk_tobias_classes",
-   "file": "93-talk-g2.js",
-   "day": 3,
-   "from": "07:00",
-   "to": "14:30",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"You box?\"",
-   "note": "classes: day 3 morning or day 5"
-  },
-  {
-   "key": "tobias_x_no_clubs",
-   "scene": "talk_tobias_club_fair",
-   "file": "93-talk-g2.js",
-   "day": 3,
-   "from": "14:30",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "note": "club_fair: day 3 from 14:30 or day 4"
-  },
-  {
-   "key": "tobias_x_back_to_wall",
-   "scene": "talk_tobias_bonfire",
-   "file": "93-talk-g2.js",
-   "day": 5,
-   "from": "19:00",
-   "to": "10:00",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"Come and sit by the fire.\"",
-   "note": "bonfire: day 5 evening to day 6 10:00"
-  },
-  {
    "key": "fiona_x_ghost_story",
    "scene": "talk_tobias_bonfire",
    "file": "93-talk-g2.js",
@@ -6431,64 +4411,6 @@
    "note": "bonfire: day 5 evening to day 6 10:00"
   },
   {
-   "key": "tobias_habit",
-   "scene": "talk_tobias_town",
-   "file": "93-talk-g2.js",
-   "day": 6,
-   "from": "10:00",
-   "to": "13:00",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "when AND(D(6), T(0, 1080))",
-   "note": "town: day 6 from 10:00 to day 7 13:00"
-  },
-  {
-   "key": "tobias_habit",
-   "scene": "talk_tobias_town",
-   "file": "93-talk-g2.js",
-   "day": 6,
-   "from": "10:00",
-   "to": "13:00",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "when NOT(AND(D(6), T(0, 1080)))",
-   "note": "town: day 6 from 10:00 to day 7 13:00"
-  },
-  {
-   "key": "tobias_2",
-   "scene": "talk_tobias_town",
-   "file": "93-talk-g2.js",
-   "day": 6,
-   "from": "10:00",
-   "to": "13:00",
-   "how": "inferred",
-   "learner": "rowan",
-   "cond": "option \"Are you going to buy it?\"",
-   "note": "town: day 6 from 10:00 to day 7 13:00"
-  },
-  {
-   "key": "tobias_x_watches_bags",
-   "scene": "talk_tobias_beach",
-   "file": "93-talk-g2.js",
-   "day": 7,
-   "from": "13:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "when BEACH_ON"
-  },
-  {
-   "key": "tobias_x_watches_bags",
-   "scene": "talk_tobias_beach",
-   "file": "93-talk-g2.js",
-   "day": 7,
-   "from": "13:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "when NOT(BEACH_ON)"
-  },
-  {
    "key": "tobias_x_week1_rise",
    "scene": "talk_tobias_week2",
    "file": "93-talk-g2.js",
@@ -6497,18 +4419,6 @@
    "to": "23:59",
    "how": "told",
    "learner": "rowan",
-   "note": "week2: day 8 or later"
-  },
-  {
-   "key": "tobias_x_folds_laundry",
-   "scene": "talk_tobias_week2",
-   "file": "93-talk-g2.js",
-   "day": 8,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "inferred",
-   "learner": "rowan",
-   "cond": "option \"It's you, isn't it? Folding them.\"",
    "note": "week2: day 8 or later"
   },
   {
@@ -6619,94 +4529,6 @@
    "learner": "rowan"
   },
   {
-   "key": "dmitri_2",
-   "scene": "talk_dmitri_day2",
-   "file": "93-talk-g2.js",
-   "day": 2,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "when NIGHT"
-  },
-  {
-   "key": "dmitri_2",
-   "scene": "talk_dmitri_day2",
-   "file": "93-talk-g2.js",
-   "day": 2,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "inferred",
-   "learner": "rowan",
-   "cond": "when (s) => s.minutes >= 600 && !NIGHT(s)"
-  },
-  {
-   "key": "sammy_3",
-   "scene": "talk_dmitri_day2",
-   "file": "93-talk-g2.js",
-   "day": 2,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan"
-  },
-  {
-   "key": "dmitri_2",
-   "scene": "talk_dmitri_day2",
-   "file": "93-talk-g2.js",
-   "day": 2,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"You sleep with your eyes open?\""
-  },
-  {
-   "key": "dmitri_7",
-   "scene": "talk_dmitri_day2",
-   "file": "93-talk-g2.js",
-   "day": 2,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "inferred",
-   "learner": "rowan",
-   "cond": "option \"You sleep with your eyes open?\""
-  },
-  {
-   "key": "dmitri_3",
-   "scene": "talk_dmitri_day2",
-   "file": "93-talk-g2.js",
-   "day": 2,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"What's the row like at night?\""
-  },
-  {
-   "key": "nathan_x_crab_notes",
-   "scene": "talk_dmitri_classes",
-   "file": "93-talk-g2.js",
-   "day": 3,
-   "from": "07:00",
-   "to": "14:30",
-   "how": "told",
-   "learner": "rowan",
-   "note": "classes: day 3 morning or day 5"
-  },
-  {
-   "key": "dmitri_dislike_6",
-   "scene": "talk_dmitri_classes",
-   "file": "93-talk-g2.js",
-   "day": 3,
-   "from": "07:00",
-   "to": "14:30",
-   "how": "inferred",
-   "learner": "rowan",
-   "cond": "option \"Maybe try going to bed earlier?\"",
-   "note": "classes: day 3 morning or day 5"
-  },
-  {
    "key": "dmitri_x_clubs",
    "scene": "talk_dmitri_club_fair",
    "file": "93-talk-g2.js",
@@ -6752,18 +4574,6 @@
    "how": "told",
    "learner": "rowan",
    "cond": "when NOT(FAIR_ON)",
-   "note": "club_fair: day 3 from 14:30 or day 4"
-  },
-  {
-   "key": "dmitri_4",
-   "scene": "talk_dmitri_club_fair",
-   "file": "93-talk-g2.js",
-   "day": 3,
-   "from": "14:30",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"Will you be looking for anything in particular?\"",
    "note": "club_fair: day 3 from 14:30 or day 4"
   },
   {
@@ -6791,54 +4601,6 @@
    "note": "bonfire: day 5 evening to day 6 10:00"
   },
   {
-   "key": "dmitri_6",
-   "scene": "talk_dmitri_bonfire",
-   "file": "93-talk-g2.js",
-   "day": 5,
-   "from": "19:00",
-   "to": "10:00",
-   "how": "inferred",
-   "learner": "rowan",
-   "cond": "when BONF_ON",
-   "note": "bonfire: day 5 evening to day 6 10:00"
-  },
-  {
-   "key": "dmitri_habit",
-   "scene": "talk_dmitri_bonfire",
-   "file": "93-talk-g2.js",
-   "day": 5,
-   "from": "19:00",
-   "to": "10:00",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "when NOT(BONF_ON)",
-   "note": "bonfire: day 5 evening to day 6 10:00"
-  },
-  {
-   "key": "dmitri_3",
-   "scene": "talk_dmitri_bonfire",
-   "file": "93-talk-g2.js",
-   "day": 5,
-   "from": "19:00",
-   "to": "10:00",
-   "how": "inferred",
-   "learner": "rowan",
-   "cond": "option \"Who walked whom home?\"",
-   "note": "bonfire: day 5 evening to day 6 10:00"
-  },
-  {
-   "key": "dmitri_like_2",
-   "scene": "talk_dmitri_town",
-   "file": "93-talk-g2.js",
-   "day": 6,
-   "from": "10:00",
-   "to": "13:00",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"What would you buy, if you came?\"",
-   "note": "town: day 6 from 10:00 to day 7 13:00"
-  },
-  {
    "key": "dmitri_x_slept_beach_day",
    "scene": "talk_dmitri_beach",
    "file": "93-talk-g2.js",
@@ -6861,17 +4623,6 @@
    "cond": "when NOT(BEACH_ON)"
   },
   {
-   "key": "dmitri_habit",
-   "scene": "talk_dmitri_beach",
-   "file": "93-talk-g2.js",
-   "day": 7,
-   "from": "13:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option Move the crab."
-  },
-  {
    "key": "inya_x_volleyball",
    "scene": "talk_dmitri_beach",
    "file": "93-talk-g2.js",
@@ -6881,18 +4632,6 @@
    "how": "told",
    "learner": "rowan",
    "cond": "option \"You missed the volleyball.\""
-  },
-  {
-   "key": "dmitri_10",
-   "scene": "talk_dmitri_week2",
-   "file": "93-talk-g2.js",
-   "day": 8,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "seen",
-   "learner": "rowan",
-   "cond": "when NIGHT",
-   "note": "week2: day 8 or later"
   },
   {
    "key": "dmitri_like_4",
@@ -6907,41 +4646,6 @@
    "note": "week2: day 8 or later"
   },
   {
-   "key": "dmitri_10",
-   "scene": "talk_dmitri_week2",
-   "file": "93-talk-g2.js",
-   "day": 8,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "when NOT(NIGHT)",
-   "note": "week2: day 8 or later"
-  },
-  {
-   "key": "dmitri_10",
-   "scene": "talk_dmitri_week2",
-   "file": "93-talk-g2.js",
-   "day": 8,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"Why the times in the corner?\"",
-   "note": "week2: day 8 or later"
-  },
-  {
-   "key": "dmitri_habit",
-   "scene": "talk_dmitri_tod",
-   "file": "93-talk-g2.js",
-   "day": 5,
-   "from": "22:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "note": "tod: night of Fiona's Truth or Dare (day 5-7) or the day after"
-  },
-  {
    "key": "rowan_x_at_truth_or_dare",
    "scene": "talk_dmitri_tod",
    "file": "93-talk-g2.js",
@@ -6950,17 +4654,6 @@
    "to": "23:59",
    "how": "seen",
    "learner": "dmitri",
-   "note": "tod: night of Fiona's Truth or Dare (day 5-7) or the day after"
-  },
-  {
-   "key": "dmitri_3",
-   "scene": "talk_dmitri_tod",
-   "file": "93-talk-g2.js",
-   "day": 5,
-   "from": "22:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
    "note": "tod: night of Fiona's Truth or Dare (day 5-7) or the day after"
   },
   {
@@ -7036,17 +4729,6 @@
    "cond": "option \"Aren't you due at the Tower for dinner?\""
   },
   {
-   "key": "freddie_x_prefers_commons",
-   "scene": "talk_freddie_day2",
-   "file": "93-talk-g2.js",
-   "day": 2,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"What's the Tower actually like?\""
-  },
-  {
    "key": "freddie_x_octopus",
    "scene": "talk_freddie_evening1",
    "file": "93-talk-g2.js",
@@ -7079,53 +4761,6 @@
    "cond": "option \"Will you get back up to the Tower all right?\""
   },
   {
-   "key": "freddie_x_tide_pools",
-   "scene": "talk_freddie_day2",
-   "file": "93-talk-g2.js",
-   "day": 2,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "when (s) => s.minutes >= 700"
-  },
-  {
-   "key": "freddie_x_crab_card",
-   "scene": "talk_freddie_classes",
-   "file": "93-talk-g2.js",
-   "day": 3,
-   "from": "07:00",
-   "to": "14:30",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "when D(3)",
-   "note": "classes: day 3 morning or day 5"
-  },
-  {
-   "key": "freddie_x_crab_card",
-   "scene": "talk_freddie_classes",
-   "file": "93-talk-g2.js",
-   "day": 3,
-   "from": "07:00",
-   "to": "14:30",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "when NOT(D(3))",
-   "note": "classes: day 3 morning or day 5"
-  },
-  {
-   "key": "freddie_x_draws_creatures",
-   "scene": "talk_freddie_classes",
-   "file": "93-talk-g2.js",
-   "day": 3,
-   "from": "07:00",
-   "to": "14:30",
-   "how": "seen",
-   "learner": "rowan",
-   "cond": "option \"Draw me something.\"",
-   "note": "classes: day 3 morning or day 5"
-  },
-  {
    "key": "freddie_x_clubs",
    "scene": "talk_freddie_club_fair",
    "file": "93-talk-g2.js",
@@ -7150,66 +4785,6 @@
    "note": "club_fair: day 3 from 14:30 or day 4"
   },
   {
-   "key": "freddie_x_stays_under",
-   "scene": "talk_freddie_club_fair",
-   "file": "93-talk-g2.js",
-   "day": 3,
-   "from": "14:30",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"Sunny's been keeping an eye on you, hasn't she?\"",
-   "note": "club_fair: day 3 from 14:30 or day 4"
-  },
-  {
-   "key": "freddie_x_swims_everywhere",
-   "scene": "talk_freddie_bonfire",
-   "file": "93-talk-g2.js",
-   "day": 5,
-   "from": "19:00",
-   "to": "10:00",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "when BONF_ON",
-   "note": "bonfire: day 5 evening to day 6 10:00"
-  },
-  {
-   "key": "freddie_x_swims_everywhere",
-   "scene": "talk_freddie_bonfire",
-   "file": "93-talk-g2.js",
-   "day": 5,
-   "from": "19:00",
-   "to": "10:00",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "when NOT(BONF_ON)",
-   "note": "bonfire: day 5 evening to day 6 10:00"
-  },
-  {
-   "key": "freddie_x_octopus",
-   "scene": "talk_freddie_bonfire",
-   "file": "93-talk-g2.js",
-   "day": 5,
-   "from": "19:00",
-   "to": "10:00",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "when NOT(BONF_ON)",
-   "note": "bonfire: day 5 evening to day 6 10:00"
-  },
-  {
-   "key": "freddie_x_octopus",
-   "scene": "talk_freddie_town",
-   "file": "93-talk-g2.js",
-   "day": 6,
-   "from": "10:00",
-   "to": "13:00",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "when D(6)",
-   "note": "town: day 6 from 10:00 to day 7 13:00"
-  },
-  {
    "key": "freddie_x_waterproof_books",
    "scene": "talk_freddie_town",
    "file": "93-talk-g2.js",
@@ -7219,17 +4794,6 @@
    "how": "told",
    "learner": "rowan",
    "note": "town: day 6 from 10:00 to day 7 13:00"
-  },
-  {
-   "key": "freddie_x_swims_everywhere",
-   "scene": "talk_freddie_beach",
-   "file": "93-talk-g2.js",
-   "day": 7,
-   "from": "13:00",
-   "to": "23:59",
-   "how": "seen",
-   "learner": "rowan",
-   "cond": "when BEACH_ON"
   },
   {
    "key": "freddie_x_swim_island",
@@ -7253,51 +4817,6 @@
    "note": "week2: day 8 or later"
   },
   {
-   "key": "freddie_x_mizune",
-   "scene": "talk_freddie_week2",
-   "file": "93-talk-g2.js",
-   "day": 8,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "note": "week2: day 8 or later"
-  },
-  {
-   "key": "freddie_x_waterproof_books",
-   "scene": "talk_freddie_week2",
-   "file": "93-talk-g2.js",
-   "day": 8,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "note": "week2: day 8 or later"
-  },
-  {
-   "key": "freddie_x_no_secrets",
-   "scene": "talk_freddie_tod",
-   "file": "93-talk-g2.js",
-   "day": 5,
-   "from": "22:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "note": "tod: night of Fiona's Truth or Dare (day 5-7) or the day after"
-  },
-  {
-   "key": "freddie_x_five_brothers",
-   "scene": "talk_freddie_tod",
-   "file": "93-talk-g2.js",
-   "day": 5,
-   "from": "22:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"Nothing left at all?\"",
-   "note": "tod: night of Fiona's Truth or Dare (day 5-7) or the day after"
-  },
-  {
    "key": "nathan_x_cannonball",
    "scene": "talk_nathan_beach",
    "file": "93-talk-g2.js",
@@ -7319,30 +4838,6 @@
    "learner": "rowan",
    "cond": "when NOT(FAIR_ON)",
    "note": "club_fair: day 3 from 14:30 or day 4"
-  },
-  {
-   "key": "ed_x_roof_homework",
-   "scene": "talk_ed_classes",
-   "file": "93-talk-g2.js",
-   "day": 3,
-   "from": "07:00",
-   "to": "14:30",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"Do your own homework, Ed.\"",
-   "note": "classes: day 3 morning or day 5"
-  },
-  {
-   "key": "ed_want",
-   "scene": "talk_ed_classes",
-   "file": "93-talk-g2.js",
-   "day": 3,
-   "from": "07:00",
-   "to": "14:30",
-   "how": "inferred",
-   "learner": "rowan",
-   "cond": "when D(3)",
-   "note": "classes: day 3 morning or day 5"
   },
   {
    "key": "magnus_1",
@@ -7507,38 +5002,6 @@
    "cond": "option \"Three wins today. Feeling proud yet?\""
   },
   {
-   "key": "georgie_x_stared_at",
-   "scene": "talk_georgie_day2",
-   "file": "93-talk-g4.js",
-   "day": 2,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan"
-  },
-  {
-   "key": "georgie_3",
-   "scene": "talk_georgie_classes",
-   "file": "93-talk-g4.js",
-   "day": 3,
-   "from": "07:00",
-   "to": "14:30",
-   "how": "told",
-   "learner": "rowan",
-   "note": "classes: day 3 morning or day 5"
-  },
-  {
-   "key": "georgie_dislike_2",
-   "scene": "talk_georgie_classes",
-   "file": "93-talk-g4.js",
-   "day": 3,
-   "from": "07:00",
-   "to": "14:30",
-   "how": "told",
-   "learner": "rowan",
-   "note": "classes: day 3 morning or day 5"
-  },
-  {
    "key": "georgie_x_astronomy",
    "scene": "talk_georgie_club_fair",
    "file": "93-talk-g4.js",
@@ -7551,18 +5014,6 @@
    "note": "club_fair: day 3 from 14:30 or day 4"
   },
   {
-   "key": "georgie_x_tell_me",
-   "scene": "talk_georgie_bonfire",
-   "file": "93-talk-g4.js",
-   "day": 5,
-   "from": "19:00",
-   "to": "10:00",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"You didn't miss much.\"",
-   "note": "bonfire: day 5 evening to day 6 10:00"
-  },
-  {
    "key": "jessica_x_town_with_georgie",
    "scene": "talk_georgie_town",
    "file": "93-talk-g4.js",
@@ -7571,41 +5022,6 @@
    "to": "13:00",
    "how": "told",
    "learner": "rowan",
-   "note": "town: day 6 from 10:00 to day 7 13:00"
-  },
-  {
-   "key": "jessica_8",
-   "scene": "talk_georgie_town",
-   "file": "93-talk-g4.js",
-   "day": 6,
-   "from": "10:00",
-   "to": "13:00",
-   "how": "inferred",
-   "learner": "rowan",
-   "note": "town: day 6 from 10:00 to day 7 13:00"
-  },
-  {
-   "key": "georgie_like_7",
-   "scene": "talk_georgie_town",
-   "file": "93-talk-g4.js",
-   "day": 6,
-   "from": "10:00",
-   "to": "13:00",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"Have you been to the card shop yet?\"",
-   "note": "town: day 6 from 10:00 to day 7 13:00"
-  },
-  {
-   "key": "georgie_like_1",
-   "scene": "talk_georgie_town",
-   "file": "93-talk-g4.js",
-   "day": 6,
-   "from": "10:00",
-   "to": "13:00",
-   "how": "inferred",
-   "learner": "rowan",
-   "cond": "option \"Want some company until she's back?\"",
    "note": "town: day 6 from 10:00 to day 7 13:00"
   },
   {
@@ -7649,28 +5065,6 @@
    "to": "23:59",
    "how": "seen",
    "learner": "rowan"
-  },
-  {
-   "key": "georgie_like_5",
-   "scene": "talk_georgie_beach",
-   "file": "93-talk-g4.js",
-   "day": 7,
-   "from": "13:00",
-   "to": "23:59",
-   "how": "inferred",
-   "learner": "rowan",
-   "cond": "option \"Walk me through that last turn.\""
-  },
-  {
-   "key": "georgie_dislike_1",
-   "scene": "talk_georgie_beach",
-   "file": "93-talk-g4.js",
-   "day": 7,
-   "from": "13:00",
-   "to": "23:59",
-   "how": "inferred",
-   "learner": "rowan",
-   "cond": "option \"Walk me through that last turn.\""
   },
   {
    "key": "georgie_x_week1",
@@ -7692,18 +5086,6 @@
    "to": "23:59",
    "how": "told",
    "learner": "rowan",
-   "note": "week2: day 8 or later"
-  },
-  {
-   "key": "georgie_6",
-   "scene": "talk_georgie_week2",
-   "file": "93-talk-g4.js",
-   "day": 8,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"Will you send the sheet home?\"; when AFFV(\"georgie\", 5)",
    "note": "week2: day 8 or later"
   },
   {
@@ -7782,38 +5164,6 @@
    "learner": "rowan"
   },
   {
-   "key": "georgie_x_stared_at",
-   "scene": "talk_jessica_day2",
-   "file": "93-talk-g4.js",
-   "day": 2,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan"
-  },
-  {
-   "key": "jessica_x_composure",
-   "scene": "talk_jessica_day2",
-   "file": "93-talk-g4.js",
-   "day": 2,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"Anything from orientation worth keeping?\""
-  },
-  {
-   "key": "jessica_habit",
-   "scene": "talk_jessica_day2",
-   "file": "93-talk-g4.js",
-   "day": 2,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "seen",
-   "learner": "rowan",
-   "cond": "option \"You made a good wall.\""
-  },
-  {
    "key": "jessica_x_desk_with_marit",
    "scene": "talk_jessica_classes",
    "file": "93-talk-g4.js",
@@ -7822,30 +5172,6 @@
    "to": "14:30",
    "how": "told",
    "learner": "rowan",
-   "note": "classes: day 3 morning or day 5"
-  },
-  {
-   "key": "jessica_like_4",
-   "scene": "talk_jessica_classes",
-   "file": "93-talk-g4.js",
-   "day": 3,
-   "from": "07:00",
-   "to": "14:30",
-   "how": "inferred",
-   "learner": "rowan",
-   "cond": "option \"What does a commentator actually need?\"",
-   "note": "classes: day 3 morning or day 5"
-  },
-  {
-   "key": "jessica_x_be_listened_to",
-   "scene": "talk_jessica_classes",
-   "file": "93-talk-g4.js",
-   "day": 3,
-   "from": "07:00",
-   "to": "14:30",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"I'd watch the two of you.\"",
    "note": "classes: day 3 morning or day 5"
   },
   {
@@ -7894,28 +5220,6 @@
    "note": "town: day 6 from 10:00 to day 7 13:00"
   },
   {
-   "key": "jessica_2",
-   "scene": "talk_jessica_town",
-   "file": "93-talk-g4.js",
-   "day": 6,
-   "from": "10:00",
-   "to": "13:00",
-   "how": "told",
-   "learner": "rowan",
-   "note": "town: day 6 from 10:00 to day 7 13:00"
-  },
-  {
-   "key": "jessica_2",
-   "scene": "talk_jessica_town",
-   "file": "93-talk-g4.js",
-   "day": 6,
-   "from": "10:00",
-   "to": "13:00",
-   "how": "told",
-   "learner": "rowan",
-   "note": "town: day 6 from 10:00 to day 7 13:00"
-  },
-  {
    "key": "jessica_like_1",
    "scene": "talk_jessica_town",
    "file": "93-talk-g4.js",
@@ -7951,17 +5255,6 @@
   },
   {
    "key": "jessica_x_week1_rise",
-   "scene": "talk_jessica_week2",
-   "file": "93-talk-g4.js",
-   "day": 8,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "note": "week2: day 8 or later"
-  },
-  {
-   "key": "jessica_5",
    "scene": "talk_jessica_week2",
    "file": "93-talk-g4.js",
    "day": 8,
@@ -8125,51 +5418,6 @@
    "note": "club_fair: day 3 from 14:30 or day 4"
   },
   {
-   "key": "anni_x_keeps_count",
-   "scene": "talk_anni_bonfire",
-   "file": "93-talk-g4.js",
-   "day": 5,
-   "from": "19:00",
-   "to": "10:00",
-   "how": "told",
-   "learner": "rowan",
-   "note": "bonfire: day 5 evening to day 6 10:00"
-  },
-  {
-   "key": "anni_2",
-   "scene": "talk_anni_bonfire",
-   "file": "93-talk-g4.js",
-   "day": 5,
-   "from": "19:00",
-   "to": "10:00",
-   "how": "told",
-   "learner": "rowan",
-   "note": "bonfire: day 5 evening to day 6 10:00"
-  },
-  {
-   "key": "anni_2",
-   "scene": "talk_anni_bonfire",
-   "file": "93-talk-g4.js",
-   "day": 5,
-   "from": "19:00",
-   "to": "10:00",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"Why not report them?\"",
-   "note": "bonfire: day 5 evening to day 6 10:00"
-  },
-  {
-   "key": "anni_x_keeps_count",
-   "scene": "talk_anni_town",
-   "file": "93-talk-g4.js",
-   "day": 6,
-   "from": "10:00",
-   "to": "13:00",
-   "how": "told",
-   "learner": "rowan",
-   "note": "town: day 6 from 10:00 to day 7 13:00"
-  },
-  {
    "key": "anni_10",
    "scene": "talk_anni_town",
    "file": "93-talk-g4.js",
@@ -8201,27 +5449,6 @@
    "to": "23:59",
    "how": "told",
    "learner": "rowan"
-  },
-  {
-   "key": "anni_6",
-   "scene": "talk_anni_beach",
-   "file": "93-talk-g4.js",
-   "day": 7,
-   "from": "13:00",
-   "to": "23:59",
-   "how": "inferred",
-   "learner": "rowan"
-  },
-  {
-   "key": "anni_x_keeps_count",
-   "scene": "talk_anni_beach",
-   "file": "93-talk-g4.js",
-   "day": 7,
-   "from": "13:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"Do you ever take a day off?\""
   },
   {
    "key": "anni_x_week1_rise",
@@ -8256,18 +5483,6 @@
    "how": "told",
    "learner": "rowan",
    "cond": "when (s) => !(s.day === 8 && s.minutes < 1140)",
-   "note": "week2: day 8 or later"
-  },
-  {
-   "key": "anni_x_never_checked",
-   "scene": "talk_anni_week2",
-   "file": "93-talk-g4.js",
-   "day": 8,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"Do you ever get one wrong?\"",
    "note": "week2: day 8 or later"
   },
   {
@@ -8313,17 +5528,6 @@
    "learner": "rowan"
   },
   {
-   "key": "ashton_4",
-   "scene": "talk_ashton_classes",
-   "file": "93-talk-g4.js",
-   "day": 3,
-   "from": "07:00",
-   "to": "14:30",
-   "how": "told",
-   "learner": "rowan",
-   "note": "classes: day 3 morning or day 5"
-  },
-  {
    "key": "magnus_1",
    "scene": "talk_ashton_classes",
    "file": "93-talk-g4.js",
@@ -8346,18 +5550,6 @@
    "note": "classes: day 3 morning or day 5"
   },
   {
-   "key": "ashton_like_2",
-   "scene": "talk_ashton_classes",
-   "file": "93-talk-g4.js",
-   "day": 3,
-   "from": "07:00",
-   "to": "14:30",
-   "how": "inferred",
-   "learner": "rowan",
-   "cond": "option \"I've watched some of yours, too.\"",
-   "note": "classes: day 3 morning or day 5"
-  },
-  {
    "key": "ashton_x_clubs",
    "scene": "talk_ashton_club_fair",
    "file": "93-talk-g4.js",
@@ -8376,17 +5568,6 @@
    "from": "19:00",
    "to": "10:00",
    "how": "told",
-   "learner": "rowan",
-   "note": "bonfire: day 5 evening to day 6 10:00"
-  },
-  {
-   "key": "ashton_7",
-   "scene": "talk_ashton_bonfire",
-   "file": "93-talk-g4.js",
-   "day": 5,
-   "from": "19:00",
-   "to": "10:00",
-   "how": "inferred",
    "learner": "rowan",
    "note": "bonfire: day 5 evening to day 6 10:00"
   },
@@ -8413,50 +5594,6 @@
    "note": "town: day 6 from 10:00 to day 7 13:00"
   },
   {
-   "key": "ashton_2",
-   "scene": "talk_ashton_town",
-   "file": "93-talk-g4.js",
-   "day": 6,
-   "from": "10:00",
-   "to": "13:00",
-   "how": "told",
-   "learner": "rowan",
-   "note": "town: day 6 from 10:00 to day 7 13:00"
-  },
-  {
-   "key": "ashton_5",
-   "scene": "talk_ashton_town",
-   "file": "93-talk-g4.js",
-   "day": 6,
-   "from": "10:00",
-   "to": "13:00",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"You just tipped her more than the roses cost.\"",
-   "note": "town: day 6 from 10:00 to day 7 13:00"
-  },
-  {
-   "key": "ashton_6",
-   "scene": "talk_ashton_town",
-   "file": "93-talk-g4.js",
-   "day": 6,
-   "from": "10:00",
-   "to": "13:00",
-   "how": "told",
-   "learner": "rowan",
-   "note": "town: day 6 from 10:00 to day 7 13:00"
-  },
-  {
-   "key": "ashton_dislike_5",
-   "scene": "talk_ashton_beach",
-   "file": "93-talk-g4.js",
-   "day": 7,
-   "from": "13:00",
-   "to": "23:59",
-   "how": "inferred",
-   "learner": "rowan"
-  },
-  {
    "key": "ashton_x_week1_rise",
    "scene": "talk_ashton_week2",
    "file": "93-talk-g4.js",
@@ -8465,18 +5602,6 @@
    "to": "23:59",
    "how": "told",
    "learner": "rowan",
-   "note": "week2: day 8 or later"
-  },
-  {
-   "key": "ashton_x_secretly_trying",
-   "scene": "talk_ashton_week2",
-   "file": "93-talk-g4.js",
-   "day": 8,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"Eleven places is real, Ashton.\"",
    "note": "week2: day 8 or later"
   },
   {
@@ -8588,29 +5713,6 @@
    "cond": "option \"Georgie beat you. Does that sting?\""
   },
   {
-   "key": "gideon_x_enjoys_being_right",
-   "scene": "talk_gideon_day2",
-   "file": "93-talk-g4.js",
-   "day": 2,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"Do you ever just enjoy things?\""
-  },
-  {
-   "key": "gideon_dislike_5",
-   "scene": "talk_gideon_classes",
-   "file": "93-talk-g4.js",
-   "day": 3,
-   "from": "07:00",
-   "to": "14:30",
-   "how": "seen",
-   "learner": "rowan",
-   "cond": "option \"Leave Sammy alone.\"",
-   "note": "classes: day 3 morning or day 5"
-  },
-  {
    "key": "gideon_x_runs_for_rep",
    "scene": "talk_gideon_club_fair",
    "file": "93-talk-g4.js",
@@ -8631,17 +5733,6 @@
    "how": "told",
    "learner": "rowan",
    "note": "club_fair: day 3 from 14:30 or day 4"
-  },
-  {
-   "key": "gideon_2",
-   "scene": "talk_gideon_bonfire",
-   "file": "93-talk-g4.js",
-   "day": 5,
-   "from": "19:00",
-   "to": "10:00",
-   "how": "told",
-   "learner": "rowan",
-   "note": "bonfire: day 5 evening to day 6 10:00"
   },
   {
    "key": "gideon_4",
@@ -8666,52 +5757,6 @@
    "note": "town: day 6 from 10:00 to day 7 13:00"
   },
   {
-   "key": "gideon_6",
-   "scene": "talk_gideon_town",
-   "file": "93-talk-g4.js",
-   "day": 6,
-   "from": "10:00",
-   "to": "13:00",
-   "how": "seen",
-   "learner": "rowan",
-   "note": "town: day 6 from 10:00 to day 7 13:00"
-  },
-  {
-   "key": "gideon_6",
-   "scene": "talk_gideon_town",
-   "file": "93-talk-g4.js",
-   "day": 6,
-   "from": "10:00",
-   "to": "13:00",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"Pryce. Any relation?\"",
-   "note": "town: day 6 from 10:00 to day 7 13:00"
-  },
-  {
-   "key": "gideon_like_6",
-   "scene": "talk_gideon_town",
-   "file": "93-talk-g4.js",
-   "day": 6,
-   "from": "10:00",
-   "to": "13:00",
-   "how": "inferred",
-   "learner": "rowan",
-   "cond": "option Say nothing about the small print.",
-   "note": "town: day 6 from 10:00 to day 7 13:00"
-  },
-  {
-   "key": "gideon_7",
-   "scene": "talk_gideon_beach",
-   "file": "93-talk-g4.js",
-   "day": 7,
-   "from": "13:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"Who do you write to?\""
-  },
-  {
    "key": "georgie_x_week1",
    "scene": "talk_gideon_week2",
    "file": "93-talk-g4.js",
@@ -8719,17 +5764,6 @@
    "from": "06:00",
    "to": "23:59",
    "how": "told",
-   "learner": "rowan",
-   "note": "week2: day 8 or later"
-  },
-  {
-   "key": "gideon_5",
-   "scene": "talk_gideon_week2",
-   "file": "93-talk-g4.js",
-   "day": 8,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "inferred",
    "learner": "rowan",
    "note": "week2: day 8 or later"
   },
@@ -8742,18 +5776,6 @@
    "to": "23:59",
    "how": "told",
    "learner": "rowan",
-   "note": "week2: day 8 or later"
-  },
-  {
-   "key": "gideon_want",
-   "scene": "talk_gideon_week2",
-   "file": "93-talk-g4.js",
-   "day": 8,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"Why do you want it so badly?\"",
    "note": "week2: day 8 or later"
   },
   {
@@ -8828,17 +5850,6 @@
    "learner": "rowan"
   },
   {
-   "key": "magnus_dislike_2",
-   "scene": "talk_magnus_day2",
-   "file": "93-talk-g4.js",
-   "day": 2,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"It's only a ladder, Magnus.\""
-  },
-  {
    "key": "magnus_like_2",
    "scene": "talk_magnus_classes",
    "file": "93-talk-g4.js",
@@ -8847,18 +5858,6 @@
    "to": "14:30",
    "how": "told",
    "learner": "rowan",
-   "note": "classes: day 3 morning or day 5"
-  },
-  {
-   "key": "magnus_7",
-   "scene": "talk_magnus_classes",
-   "file": "93-talk-g4.js",
-   "day": 3,
-   "from": "07:00",
-   "to": "14:30",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"Do you have a favorite card?\"",
    "note": "classes: day 3 morning or day 5"
   },
   {
@@ -8907,17 +5906,6 @@
    "note": "town: day 6 from 10:00 to day 7 13:00"
   },
   {
-   "key": "magnus_dislike_6",
-   "scene": "talk_magnus_town",
-   "file": "93-talk-g4.js",
-   "day": 6,
-   "from": "10:00",
-   "to": "13:00",
-   "how": "inferred",
-   "learner": "rowan",
-   "note": "town: day 6 from 10:00 to day 7 13:00"
-  },
-  {
    "key": "magnus_x_saturday_sanctioned",
    "scene": "talk_magnus_town",
    "file": "93-talk-g4.js",
@@ -8929,30 +5917,6 @@
    "note": "town: day 6 from 10:00 to day 7 13:00"
   },
   {
-   "key": "magnus_6",
-   "scene": "talk_magnus_town",
-   "file": "93-talk-g4.js",
-   "day": 6,
-   "from": "10:00",
-   "to": "13:00",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"Prospero. Like the magician?\"",
-   "note": "town: day 6 from 10:00 to day 7 13:00"
-  },
-  {
-   "key": "magnus_dislike_5",
-   "scene": "talk_magnus_town",
-   "file": "93-talk-g4.js",
-   "day": 6,
-   "from": "10:00",
-   "to": "13:00",
-   "how": "inferred",
-   "learner": "rowan",
-   "cond": "option \"Prospero. Like the magician?\"",
-   "note": "town: day 6 from 10:00 to day 7 13:00"
-  },
-  {
    "key": "magnus_like_2",
    "scene": "talk_magnus_beach",
    "file": "93-talk-g4.js",
@@ -8961,39 +5925,6 @@
    "to": "23:59",
    "how": "inferred",
    "learner": "rowan"
-  },
-  {
-   "key": "magnus_3",
-   "scene": "talk_magnus_week2",
-   "file": "93-talk-g4.js",
-   "day": 8,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "note": "week2: day 8 or later"
-  },
-  {
-   "key": "gideon_5",
-   "scene": "talk_magnus_week2",
-   "file": "93-talk-g4.js",
-   "day": 8,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "note": "week2: day 8 or later"
-  },
-  {
-   "key": "ashton_x_secretly_trying",
-   "scene": "talk_magnus_week2",
-   "file": "93-talk-g4.js",
-   "day": 8,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "inferred",
-   "learner": "rowan",
-   "note": "week2: day 8 or later"
   },
   {
    "key": "magnus_want",
@@ -9083,16 +6014,6 @@
    "cond": "option \"She's said sorry ten times now?\""
   },
   {
-   "key": "branden_want",
-   "scene": "talk_branden_day2",
-   "file": "93-talk-g4.js",
-   "day": 2,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "inferred",
-   "learner": "rowan"
-  },
-  {
    "key": "branden_x_likes_georgies_dragons",
    "scene": "talk_branden_day2",
    "file": "93-talk-g4.js",
@@ -9102,17 +6023,6 @@
    "how": "told",
    "learner": "rowan",
    "cond": "option \"Does she even know you're her rival?\""
-  },
-  {
-   "key": "branden_dislike_6",
-   "scene": "talk_branden_classes",
-   "file": "93-talk-g4.js",
-   "day": 3,
-   "from": "07:00",
-   "to": "14:30",
-   "how": "told",
-   "learner": "rowan",
-   "note": "classes: day 3 morning or day 5"
   },
   {
    "key": "branden_x_detention",
@@ -9149,17 +6059,6 @@
    "note": "classes: day 3 morning or day 5"
   },
   {
-   "key": "branden_3",
-   "scene": "talk_branden_club_fair",
-   "file": "93-talk-g4.js",
-   "day": 3,
-   "from": "14:30",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "note": "club_fair: day 3 from 14:30 or day 4"
-  },
-  {
    "key": "branden_x_outdoor_club",
    "scene": "talk_branden_club_fair",
    "file": "93-talk-g4.js",
@@ -9172,63 +6071,6 @@
    "note": "club_fair: day 3 from 14:30 or day 4"
   },
   {
-   "key": "branden_like_6",
-   "scene": "talk_branden_club_fair",
-   "file": "93-talk-g4.js",
-   "day": 3,
-   "from": "14:30",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"You'd need a grown-up with you.\"",
-   "note": "club_fair: day 3 from 14:30 or day 4"
-  },
-  {
-   "key": "branden_like_4",
-   "scene": "talk_branden_bonfire",
-   "file": "93-talk-g4.js",
-   "day": 5,
-   "from": "19:00",
-   "to": "10:00",
-   "how": "told",
-   "learner": "rowan",
-   "note": "bonfire: day 5 evening to day 6 10:00"
-  },
-  {
-   "key": "branden_like_4",
-   "scene": "talk_branden_bonfire",
-   "file": "93-talk-g4.js",
-   "day": 5,
-   "from": "19:00",
-   "to": "10:00",
-   "how": "told",
-   "learner": "rowan",
-   "note": "bonfire: day 5 evening to day 6 10:00"
-  },
-  {
-   "key": "branden_like_1",
-   "scene": "talk_branden_town",
-   "file": "93-talk-g4.js",
-   "day": 6,
-   "from": "10:00",
-   "to": "13:00",
-   "how": "told",
-   "learner": "rowan",
-   "note": "town: day 6 from 10:00 to day 7 13:00"
-  },
-  {
-   "key": "branden_2",
-   "scene": "talk_branden_town",
-   "file": "93-talk-g4.js",
-   "day": 6,
-   "from": "10:00",
-   "to": "13:00",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"What's the best prank you've ever pulled?\"",
-   "note": "town: day 6 from 10:00 to day 7 13:00"
-  },
-  {
    "key": "branden_habit",
    "scene": "talk_branden_town",
    "file": "93-talk-g4.js",
@@ -9239,27 +6081,6 @@
    "learner": "rowan",
    "cond": "option Take the second controller.",
    "note": "town: day 6 from 10:00 to day 7 13:00"
-  },
-  {
-   "key": "branden_dislike_4",
-   "scene": "talk_branden_beach",
-   "file": "93-talk-g4.js",
-   "day": 7,
-   "from": "13:00",
-   "to": "23:59",
-   "how": "inferred",
-   "learner": "rowan"
-  },
-  {
-   "key": "branden_like_6",
-   "scene": "talk_branden_beach",
-   "file": "93-talk-g4.js",
-   "day": 7,
-   "from": "13:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option Help him dig the lava ditch."
   },
   {
    "key": "branden_5",
@@ -9297,17 +6118,6 @@
   },
   {
    "key": "baylee_x_walked_branden",
-   "scene": "talk_branden_tod",
-   "file": "93-talk-g4.js",
-   "day": 5,
-   "from": "22:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "note": "tod: night of Fiona's Truth or Dare (day 5-7) or the day after"
-  },
-  {
-   "key": "branden_dislike_5",
    "scene": "talk_branden_tod",
    "file": "93-talk-g4.js",
    "day": 5,
@@ -9381,40 +6191,6 @@
    "learner": "rowan"
   },
   {
-   "key": "zeynep_dislike_1",
-   "scene": "talk_zeynep_day2",
-   "file": "93-talk-g4.js",
-   "day": 2,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"Can't you just stamp it without the signatures?\""
-  },
-  {
-   "key": "zeynep_x_unmarked_rulings",
-   "scene": "talk_zeynep_classes",
-   "file": "93-talk-g4.js",
-   "day": 3,
-   "from": "07:00",
-   "to": "14:30",
-   "how": "told",
-   "learner": "rowan",
-   "note": "classes: day 3 morning or day 5"
-  },
-  {
-   "key": "zeynep_like_3",
-   "scene": "talk_zeynep_classes",
-   "file": "93-talk-g4.js",
-   "day": 3,
-   "from": "07:00",
-   "to": "14:30",
-   "how": "inferred",
-   "learner": "rowan",
-   "cond": "option \"How does a ruling come back unmarked?\"",
-   "note": "classes: day 3 morning or day 5"
-  },
-  {
    "key": "anni_x_judge_circle",
    "scene": "talk_zeynep_club_fair",
    "file": "93-talk-g4.js",
@@ -9425,87 +6201,6 @@
    "learner": "rowan",
    "cond": "when MET_(\"anni\")",
    "note": "club_fair: day 3 from 14:30 or day 4"
-  },
-  {
-   "key": "anni_2",
-   "scene": "talk_zeynep_club_fair",
-   "file": "93-talk-g4.js",
-   "day": 3,
-   "from": "14:30",
-   "to": "23:59",
-   "how": "inferred",
-   "learner": "rowan",
-   "cond": "when MET_(\"anni\")",
-   "note": "club_fair: day 3 from 14:30 or day 4"
-  },
-  {
-   "key": "zeynep_like_1",
-   "scene": "talk_zeynep_club_fair",
-   "file": "93-talk-g4.js",
-   "day": 3,
-   "from": "14:30",
-   "to": "23:59",
-   "how": "inferred",
-   "learner": "rowan",
-   "cond": "option \"Can I ask you a rules question?\"",
-   "note": "club_fair: day 3 from 14:30 or day 4"
-  },
-  {
-   "key": "zeynep_4",
-   "scene": "talk_zeynep_club_fair",
-   "file": "93-talk-g4.js",
-   "day": 3,
-   "from": "14:30",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"Do you ever do anything for fun?\"",
-   "note": "club_fair: day 3 from 14:30 or day 4"
-  },
-  {
-   "key": "zeynep_like_4",
-   "scene": "talk_zeynep_club_fair",
-   "file": "93-talk-g4.js",
-   "day": 3,
-   "from": "14:30",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"Do you ever do anything for fun?\"",
-   "note": "club_fair: day 3 from 14:30 or day 4"
-  },
-  {
-   "key": "zeynep_4",
-   "scene": "talk_zeynep_town",
-   "file": "93-talk-g4.js",
-   "day": 6,
-   "from": "10:00",
-   "to": "13:00",
-   "how": "told",
-   "learner": "rowan",
-   "note": "town: day 6 from 10:00 to day 7 13:00"
-  },
-  {
-   "key": "zeynep_like_6",
-   "scene": "talk_zeynep_town",
-   "file": "93-talk-g4.js",
-   "day": 6,
-   "from": "10:00",
-   "to": "13:00",
-   "how": "told",
-   "learner": "rowan",
-   "note": "town: day 6 from 10:00 to day 7 13:00"
-  },
-  {
-   "key": "zeynep_4",
-   "scene": "talk_zeynep_town",
-   "file": "93-talk-g4.js",
-   "day": 6,
-   "from": "10:00",
-   "to": "13:00",
-   "how": "told",
-   "learner": "rowan",
-   "note": "town: day 6 from 10:00 to day 7 13:00"
   },
   {
    "key": "zeynep_10",
@@ -9639,41 +6334,6 @@
    "cond": "option \"What was your first night like?\""
   },
   {
-   "key": "willas_x_loud_is_scared",
-   "scene": "talk_willas_day2",
-   "file": "93-talk-g4.js",
-   "day": 2,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"Were you scared, your first day?\""
-  },
-  {
-   "key": "willas_x_west_window",
-   "scene": "talk_willas_classes",
-   "file": "93-talk-g4.js",
-   "day": 3,
-   "from": "07:00",
-   "to": "14:30",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"Can I watch the team train sometime?\"",
-   "note": "classes: day 3 morning or day 5"
-  },
-  {
-   "key": "willas_7",
-   "scene": "talk_willas_classes",
-   "file": "93-talk-g4.js",
-   "day": 3,
-   "from": "07:00",
-   "to": "14:30",
-   "how": "inferred",
-   "learner": "rowan",
-   "cond": "option \"Before dawn? Every single day?\"",
-   "note": "classes: day 3 morning or day 5"
-  },
-  {
    "key": "lilia_x_no_tryouts",
    "scene": "talk_willas_club_fair",
    "file": "93-talk-g4.js",
@@ -9719,18 +6379,6 @@
    "note": "bonfire: day 5 evening to day 6 10:00"
   },
   {
-   "key": "willas_5",
-   "scene": "talk_willas_bonfire",
-   "file": "93-talk-g4.js",
-   "day": 5,
-   "from": "19:00",
-   "to": "10:00",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"You're good at this.\"",
-   "note": "bonfire: day 5 evening to day 6 10:00"
-  },
-  {
    "key": "lilia_9",
    "scene": "talk_willas_town",
    "file": "93-talk-g4.js",
@@ -9765,17 +6413,6 @@
   },
   {
    "key": "willas_x_first_year",
-   "scene": "talk_willas_week2",
-   "file": "93-talk-g4.js",
-   "day": 8,
-   "from": "06:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "note": "week2: day 8 or later"
-  },
-  {
-   "key": "willas_4",
    "scene": "talk_willas_week2",
    "file": "93-talk-g4.js",
    "day": 8,
@@ -9882,18 +6519,6 @@
    "note": "classes: day 3 morning or day 5"
   },
   {
-   "key": "bex_8",
-   "scene": "talk_bex_classes",
-   "file": "93-talk-g4.js",
-   "day": 3,
-   "from": "07:00",
-   "to": "14:30",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"What happens when you're off-mic?\"",
-   "note": "classes: day 3 morning or day 5"
-  },
-  {
    "key": "bex_x_wants_jessica",
    "scene": "talk_bex_club_fair",
    "file": "93-talk-g4.js",
@@ -9918,30 +6543,6 @@
    "note": "club_fair: day 3 from 14:30 or day 4"
   },
   {
-   "key": "bex_4",
-   "scene": "talk_bex_club_fair",
-   "file": "93-talk-g4.js",
-   "day": 3,
-   "from": "14:30",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"What's the best thing you've ever streamed?\"",
-   "note": "club_fair: day 3 from 14:30 or day 4"
-  },
-  {
-   "key": "bex_like_8",
-   "scene": "talk_bex_bonfire",
-   "file": "93-talk-g4.js",
-   "day": 5,
-   "from": "19:00",
-   "to": "10:00",
-   "how": "inferred",
-   "learner": "rowan",
-   "cond": "option \"Nothing's news tonight.\"",
-   "note": "bonfire: day 5 evening to day 6 10:00"
-  },
-  {
    "key": "ashton_x_sunny_ended",
    "scene": "talk_bex_town",
    "file": "93-talk-g4.js",
@@ -9949,17 +6550,6 @@
    "from": "10:00",
    "to": "13:00",
    "how": "told",
-   "learner": "rowan",
-   "note": "town: day 6 from 10:00 to day 7 13:00"
-  },
-  {
-   "key": "bex_3",
-   "scene": "talk_bex_town",
-   "file": "93-talk-g4.js",
-   "day": 6,
-   "from": "10:00",
-   "to": "13:00",
-   "how": "inferred",
    "learner": "rowan",
    "note": "town: day 6 from 10:00 to day 7 13:00"
   },
@@ -9993,17 +6583,6 @@
    "to": "23:59",
    "how": "told",
    "learner": "rowan"
-  },
-  {
-   "key": "bex_5",
-   "scene": "talk_bex_beach",
-   "file": "93-talk-g4.js",
-   "day": 7,
-   "from": "13:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "option \"Want a hand with the tripod?\""
   },
   {
    "key": "bex_x_protects_georgie",
@@ -10048,17 +6627,6 @@
    "how": "told",
    "learner": "bex",
    "note": "week2: day 8 or later"
-  },
-  {
-   "key": "bex_x_not_news",
-   "scene": "talk_bex_tod",
-   "file": "93-talk-g4.js",
-   "day": 5,
-   "from": "22:00",
-   "to": "23:59",
-   "how": "told",
-   "learner": "rowan",
-   "note": "tod: night of Fiona's Truth or Dare (day 5-7) or the day after"
   },
   {
    "key": "gideon_x_knows_evaluator",
@@ -10137,15 +6705,6 @@
    "delta": 1,
    "why": "Asked her nicely to join, for nothing",
    "scene": "talk_livvie_club_fair",
-   "file": "93-talk-g1.js",
-   "day": 3
-  },
-  {
-   "a": "leona",
-   "b": "maisie",
-   "delta": -1,
-   "why": "Asked whether Professor Helical is her father",
-   "scene": "talk_maisie_classes",
    "file": "93-talk-g1.js",
    "day": 3
   },

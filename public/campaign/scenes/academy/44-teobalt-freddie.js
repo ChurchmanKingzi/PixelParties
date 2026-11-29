@@ -27,8 +27,9 @@ const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLEN
 // gesetzt per run). Szenen bitte jeweils nur anbieten, wenn tf_stage den genannten Wert hat und s.day > s.vars.tf_day.
 //
 // 1. tf_notice  – Tag 2 oder 3, abends 19:00–21:00, Commons-Strand hinter der Bungalow-Reihe (commons_beach), an den
-//                 Stelzen von Bungalow 4. Teobalt „vermisst die Bungalows“ (Haken aus isle_teobalt: niemand hat sie
-//                 gelistet) und führt eine goldene Spalte über Freddies Abendschwimmen. Bedingung: tf_stage 0, day >= 2.
+//                 Stelzen von Bungalow 4. Teobalt listet die Bungalows (Haken aus isle_teobalt: niemand hat sie
+//                 gelistet): vor allem, was dort nicht ganz regelkonform ist (Heddas Plakate ohne Stempel, Maisies
+//                 Werkbank am Verlängerungskabel, Tomis Binder auf der Stufe, Ranas Laken; teobalt_x_bungalow_irregulars) und führt eine goldene Spalte über Freddies Abendschwimmen. Bedingung: tf_stage 0, day >= 2.
 //                 Setzt: tf_stage=1, tf_pointed | tf_teased | tf_silent, REL teobalt–freddie, NOTE.
 // 2. tf_advice  – Tag 4 oder 5, Mittagspause 12:00–14:00, Quad. Teobalt hat ein „logistisches Problem“ (Plan für einen
 //                 Zufall). Bedingung: tf_stage 1. Setzt: tf_stage=2, tf_helped | tf_talk | tf_discouraged.
@@ -57,8 +58,8 @@ scene("tf_notice", {
   background: "commons_beach",
   steps: [
     { text: "Supper is over and the light has gone the color of weak tea. Behind the bungalow row, at the stilts of bungalow 4, somebody in a long red coat buttoned to the collar is kneeling in the sand." },
-    { when: (s)=>!!s.flags["met_teobalt"], text: "Teobalt. He has a clipboard, a torch, a folding ruler and a pen behind one ear, and he is measuring the gap between a stilt and the sand with the air of a man taking a pulse." },
-    { when: (s)=>!s.flags["met_teobalt"], text: "A boy with dark-blue hair in neat spikes. He has a clipboard, a torch, a folding ruler and a pen behind one ear, and he is measuring the gap between a stilt and the sand like a man taking a pulse." },
+    { when: (s)=>!!s.flags["met_teobalt"], text: "Teobalt. He has a clipboard, a torch, a folding ruler and a pen behind one ear, and he is following an orange extension cord down off the porch of bungalow 4 and in under the boards, with the air of a man taking a pulse." },
+    { when: (s)=>!s.flags["met_teobalt"], text: "A boy with dark-blue hair in neat spikes. He has a clipboard, a torch, a folding ruler and a pen behind one ear, and he is following an orange extension cord down off the porch of bungalow 4 and in under the boards, like a man taking a pulse." },
     LEARN("teobalt_x_clipboard"),
     { when: (s)=>!s.flags["met_teobalt"], jump: "intro" },
     { when: (s)=>!!s.flags["isle_teobalt_done"], say: "teobalt", text: "\"Rowan. Good evening. You will remember that nobody has listed the bungalows. I am listing them.\"" },
@@ -75,14 +76,19 @@ scene("tf_notice", {
     NOTE("teobalt", "Lives in Rare Hall."),
     LEARN("teobalt_x_dorm"),
     { label: "page" },
-    { text: "He hands you the clipboard, so that you can admire it. The page is ruled in four inks, teal, orange, violet and gray, one bungalow to a row: STILTS, STEPS, ROOF, SHUTTERS." },
+    { text: "He hands you the clipboard, so that you can admire it. The page is ruled in four inks, teal, orange, violet and gray, one bungalow to a row, under three headings: AS FOUND · PERMITTED? · BY WHOM. The middle column is very nearly all N." },
     LEARN("teobalt_x_color_code"),
-    { text: "Down the right-hand edge runs a fifth column, in gold. Only the row for bungalow 4, where the swimmer goes in, has anything in it, and it is very full." },
+    { say: "teobalt", text: "\"Bungalow two: posters. Eleven of them, on two rails, a post and a palm tree, and not one stamped by the council. Miss Njord says a stamp would be asking permission to be right.\"" },
+    { say: "teobalt", text: "\"Bungalow four: a workbench on the porch, running off this.\" He lifts the cord an inch. \"I asked Miss Voltage who had approved it. She asked me to hold a soldering iron. I held it. That is not an answer.\"" },
+    { say: "teobalt", text: "\"Bungalow five: a card binder doing business on the step, with prices. Bungalow three: a bedsheet hung from the rafters, which is either a curtain or a structural alteration. I have entered it as both.\"" },
+    LEARN("teobalt_x_bungalow_list", "teobalt_x_bungalow_irregulars"),
+    { think: "And that's only what he's found. He hasn't been to supper." },
+    { say: "teobalt", text: "\"I am not reporting any of it. I am writing it down. One day somebody will write the Commons down for worse reasons, and it is better if the first list was made by somebody who likes the place.\"" },
+    { text: "Down the right-hand edge runs one more column, in gold. Only the row for bungalow 4, where the swimmer goes in, has anything in it, and it is very full." },
     { text: "SWIMMER (1). IN 19:02. OUT 19:11. 9 MIN 06 S. GOGGLES: GREEN. HUMS UNDERWATER (NOT AUDIBLE; INFERRED FROM BUBBLES)." },
     { text: "OBSERVED: LAUGHS. VOLUME 4 (OF 4). CRAB: ONE. NAME UNDER DISCUSSION." },
-    NOTE("teobalt", "Is surveying the Commons bungalows (stilts, steps, roofs, shutters), because nobody else has listed them."),
-    LEARN("teobalt_x_bungalow_roofs"),
-    { think: "That isn't a roof." },
+    NOTE("teobalt", "Is listing everything on the Commons row that the rules do not know about (posters, cords, binders, bedsheets); not to report it, he says, but so that somebody who likes the place writes it down first."),
+    { think: "That isn't against any rule I know of." },
     { text: "Out in the shallows something red-haired comes up, blows like a small whale, and goes under again." },
     { say: "teobalt", text: "\"Nine minutes and six seconds,\" he says, to nobody in particular. \"Her second this evening. The first was also nine minutes and six seconds. In the sea, that is remarkable.\"" },
     NOTE("freddie", "Swims in the cove behind the bungalows after supper, about nine minutes at a time."),
@@ -90,8 +96,8 @@ scene("tf_notice", {
     NOTE("freddie", "According to Teobalt's notes, she hums underwater and laughs at the top of his scale."),
     LEARN("freddie_x_hums_underwater"),
     { choice: [
-      { text: "\"That's a lot of column for one stilt.\"", hint: "Point it out", steps: [
-        { say: "rowan", text: "\"That's a lot of column for one stilt.\"" },
+      { text: "\"That's a lot of column for one swimmer.\"", hint: "Point it out", steps: [
+        { say: "rowan", text: "\"That's a lot of column for one swimmer.\"" },
         { say: "teobalt", text: "\"It is a safety column. A person swimming alone after supper, underneath a building, is a risk. Somebody ought to have it written down.\"" },
         { say: "rowan", text: "\"And the humming?\"" },
         { say: "teobalt", text: "\"The humming is…\" The pen stops. \"The humming is context.\"" },
@@ -274,7 +280,7 @@ scene("tf_beach", {
     { when: (s)=>!!s.flags["tf_talk"], text: "Around it, on a groundsheet squared to the tideline: a thermometer, a tide table in a plastic sleeve, a flask and a first-aid tin. On the clipboard, in large capitals, he has written NO AGENDA." },
     { when: (s)=>!!s.flags["tf_talk"], text: "There is one stopwatch. He is holding it in both hands." },
     { when: (s)=>!s.flags["tf_helped"] && !s.flags["tf_talk"], text: "A sign propped against the stool says SURVEY: STILTS, B1–B8. The tape measure is still in its case." },
-    { say: "teobalt", text: "\"Rowan. You are early. That is either bad sleep or bungalow seven's roof.\"" },
+    { say: "teobalt", text: "\"Rowan. You are early. That is either bad sleep or a roommate.\"" },
     { say: "rowan", text: "\"Bad sleep. And you?\"" },
     { when: (s)=>!!s.flags["tf_helped"], say: "teobalt", text: "\"I slept adequately. I have brought two of everything that can fail, and one of everything that cannot.\"" },
     Object.assign(LEARN("teobalt_x_spares"), { when: (s)=>!!s.flags["tf_helped"] }),

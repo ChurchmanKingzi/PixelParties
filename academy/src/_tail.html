@@ -61,7 +61,9 @@ function bgUrl(name){
 const PN = () => (S && S.vars && S.vars.pn) || 'Rowan';
 const LN = () => (S && S.vars && S.vars.pl) || 'Vance';
 // [[id|Beschreibung]] in Texten und Antworten: der Name, sobald Rowan die Figur kennt (met_id), sonst die Beschreibung
-function knownRef(s){ return String(s).replace(/\[\[([a-z_]+)\|([^\]]+)\]\]/g, (m, id, d) => met(id) ? (STAFF_TITLE.test(castName(id) || '') ? tagName(id) : shownName(id).split(' ')[0]) : d); }
+function knownRef(s){ return String(s).replace(/\[\[([a-z_]+)\|([^\]]+)\]\]/g, (m, id, d) => met(id) ? (STAFF_TITLE.test(castName(id) || '') ? tagName(id) : callName(id)) : d); }
+// Rufname: der Spitzname in Anführungszeichen, falls der volle Name einen hat (Winifred "Freddie" Camara → Freddie), sonst der Vorname
+function callName(id){ const n = shownName(id) || '', q = /"([^"]+)"/.exec(n); return q ? q[1] : n.split(' ')[0]; }
 function sub(s){
   if (s == null) return s;
   if (typeof s === 'string' && s.indexOf('[[') >= 0) s = knownRef(s);
@@ -110,7 +112,7 @@ function toggleSound(){
 }
 // Solange die Placements laufen (Tag 1, 13:30 bis etwa 16:45), liegt über dem ganzen Gelände von Campus West die Duellmusik –
 // auch wenn man zwischendurch die Arena oder einen Dome verlässt; davor und danach die Musik des Ortes.
-const placementsOn = () => S.day === 1 && S.minutes >= 810 && S.minutes < 1005 && !S.flags.placements_over;
+const placementsOn = () => S.day === 1 && S.minutes >= 810 && S.minutes < 1005 && !S.flags.placements_over && !(S.vars && S.vars.pl_phase === 'done');   // nach dem letzten Spiel wieder normale Musik
 function locationMusic(){ if (musicOverride) return; const l = W.locations[S.location] || {}, A = CMAP && CMAP.A;
   if (placementsOn() && A && /^campus_west/.test(A.id)) { setMusic('duel'); return; }
   setMusic(l.music === 'duel' ? 'plaza' : (l.music || 'ship')); }   // die Domes ohne Placements: normale Campus-Musik
@@ -521,9 +523,21 @@ async function areaIntro(A){
 }
 // Durch eine Tür (oder vom Innenraum hinaus) gegangen: Ort setzen; steht eine Szene an, SOFORT ins Gespräch mit ihrem Hintergrund
 // (kein Bild der Karte vorher, keine Abblende über die Karte) – onArea ruft das ohne Verzögerung auf.
+// Draußen folgt der Ort der Geschichte dem Spieler: an einem Ort vorbei (onPlace) oder über den Kartenrand in ein anderes Gebiet –
+// sonst stünde in der Karte/Kopfleiste noch der letzte Ort mit Tür (z. B. „The Great Arena“ an der Driftwood Cove).
+function setPlace(id){ if (!id || id === S.location || !W.locations[id] || S.locked[id] || !cmpCond(S, W.locations[id].when)) return false;
+  mutate(s => { s.location = id; s.visited[id] = (s.visited[id] || 0) + 1; if (s.known.indexOf(id) < 0) s.known.push(id); }); lastMapLoc = id; return true; }
+// Orte mit eigenem Raum (Tür) setzt weiter nur das Betreten (walkedInto, mit Ankunftsszenen) – hier nur Orte im Freien
+const openAir = (pid) => !(CMAP && CMAP.inner && CMAP.inner(pid));
+function followPlace(p){ if (!S || busy || view !== 'map' || !CMAP || !CMAP.A || CMAP.A.inside || !p || !openAir(p.id)) return; if (setPlace(p.id)) locationMusic(); }
+function areaPlace(A){   // beim Wechsel über den Kartenrand: nächster Ort im neuen Gebiet
+  if (!A || A.inside || (A.places || []).some(p => p.id === S.location)) return;
+  let best = null, bd = Infinity; for (const x of A.places || []) { if (!W.locations[x.id] || !openAir(x.id)) continue; const d = (x.x - CMAP.P.x / 16) ** 2 + (x.y - CMAP.P.y / 16) ** 2; if (d < bd) { bd = d; best = x; } }
+  if (best && setPlace(best.id)) { musicOverride = false; locationMusic(); }
+}
 function walkedInto(A, from){
   if (!S || busy || view !== 'map' || !CMAP || CMAP.A !== A) return;
-  if (!A.inside && !(from && from.inside)) return;                                   // nur Türen, nicht die Ränder der Außenkarten
+  if (!A.inside && !(from && from.inside)) { areaPlace(A); return; }                 // Kartenrand: nur den Ort nachziehen (Türen siehe unten)
   let p = null;
   if (A.inside) p = (A.places || []).find(x => W.locations[x.id]) || null;
   else { let bd = 5 * 5; for (const x of A.places || []) { if (!W.locations[x.id]) continue; const d = (x.x - CMAP.P.x / 16) ** 2 + (x.y - CMAP.P.y / 16) ** 2; if (d < bd) { bd = d; p = x; } } }
@@ -598,7 +612,7 @@ async function initMap(){
     CMAP = await window.CalderaMap.create({ stage: $('mapRoot'), base: 'assets/map/', world, hero: blankSprite('#e8c170'), minimap: false, german: false,
       look: window.CalderaIsland ? Object.entries(CalderaIsland.LOOK).map(([k, v]) => [new RegExp('^' + k), v]) : [],
       canAct: () => view === 'map' && !busy && !introHold && $('overlay').hidden,
-      onPlace: (p) => { near = p; updateBar(); renderTop(); },
+      onPlace: (p) => { near = p; followPlace(p); updateBar(); renderTop(); },
       onArea: (A) => { const from = curArea; curArea = A; if (S) renderTop(); walkedInto(A, from); if (!busy && introPlaces(A)) introHold = true; setTimeout(() => areaIntro(A), busy ? 900 : 450); },
       onSpot: (sp) => { if (view === 'map' && !busy) spotAct(sp); },
       // Türen gesperrter Räume (91-ambient.js: STORY.ambient.blocked zeigt Rowans Satz und hält die Tür zu)
@@ -643,7 +657,8 @@ let spotKey = '';
 function mapSpots(){
   const out = [];
   for (const [lid, loc] of Object.entries(W.locations)) {
-    const acts = (loc.actions || []).filter(a => a.scene && cmpCond(S, a.when)); if (!acts.length) continue;
+    // Ortsaktionen sind kleine Ereignisse („Walk the boardwalk“): einmal gespielt, verschwinden sie (außer mit repeat: true)
+    const acts = (loc.actions || []).filter(a => a.scene && cmpCond(S, a.when) && (a.repeat || !(S.scenesDone || {})[a.scene])); if (!acts.length) continue;
     acts.forEach((a) => {
       const pos = SPOT_POS[lid + ':' + a.id];
       if (!pos) { console.warn('Aktion ohne Stelle auf der Karte:', lid + ':' + a.id); return; }
@@ -717,17 +732,14 @@ function peoplePanel(sel, draw){
     const p = DATA.people[sel], v = affection(sel), st = stageOf(sel, v);
     let h = '<p><button id="pback">◀ All people</button></p><div class="det"><div class="pcard" id="pic"></div><b style="font-family:var(--title);font-size:22px;color:var(--gold)">' + esc(met(sel) ? shownName(sel) : aliasName(sel)) + '</b>' + (met(sel) ? '' : '<div class="note">You have not been introduced.</div>');
     const nts = (S.notes && S.notes[sel]) || [];
-    h += '<div class="hh">WHAT YOU KNOW</div>' + (nts.length ? nts.map(x => '<div>· ' + esc(sub(x)) + '</div>').join('') : Object.keys((S.know && S.know.r) || {}).some(k => STORY.facts && STORY.facts[k] && STORY.facts[k][0] === sel && STORY.facts[k][1] !== 'deck' && STORY.facts[k][1] !== 'secret') ? '' : '<div class="note">' + (met(sel) ? 'Only that you have met.' : 'Nothing yet.') + '</div>');
-    // Gelernte Fakten (LEARN, 05-helpers.js) nach Art geordnet; was die Figur über Rowan weiß (TELL/WITNESS)
+    // WHAT YOU KNOW: Notizen plus gelernte Fakten über Meinungen, Pläne, Ereignisse und Beziehungen. Vorlieben, Abneigungen,
+    // Hobbys, Eigenheiten, Herkunft usw. bleiben intern (Wissens-Katalog für Schreibende), sie stehen hier nicht als Liste.
     { const F = STORY.facts || {}, kr = (S.know && S.know.r) || {}, kn = (S.know && S.know.n && S.know.n[sel]) || {};
-      const GROUPS = [['like', 'LIKES'], ['dislike', 'DISLIKES'], ['habit', 'HABITS'], ['hobby', 'HOBBIES'], ['skill', 'GOOD AT'], ['tic', 'HABITS'], ['family', 'FAMILY AND HOME'], ['history', 'BACKGROUND'], ['trait', 'BACKGROUND'], ['opinion', 'OPINIONS'], ['plan', 'PLANS'], ['fear', 'FEARS'], ['want', 'WANTS']];
-      const mine = Object.keys(kr).filter(k => F[k] && F[k][0] === sel && F[k][1] !== 'deck' && F[k][1] !== 'secret' && F[k][2]);
-      const seenG = {};
-      for (const [cat, title] of GROUPS) { const ks = mine.filter(k => F[k][1] === cat); if (!ks.length) continue;
-        if (!seenG[title]) { h += '<div class="hh">' + title + '</div>'; seenG[title] = 1; }
-        h += ks.map(k => '<div>· ' + esc(sub(FACT_TEXT(S, k))) + '</div>').join(''); }
-      const rest = mine.filter(k => !GROUPS.some(g => g[0] === F[k][1]));
-      if (rest.length) h += '<div class="hh">ALSO</div>' + rest.map(k => '<div>· ' + esc(sub(FACT_TEXT(S, k))) + '</div>').join('');
+      const HIDE = { like: 1, dislike: 1, habit: 1, hobby: 1, skill: 1, tic: 1, family: 1, history: 1, trait: 1, fear: 1, want: 1, deck: 1, secret: 1, body: 1 };
+      const facts = Object.keys(kr).filter(k => F[k] && F[k][0] === sel && !HIDE[F[k][1]] && F[k][2]).sort((a, b) => kr[a] - kr[b]).map(k => FACT_TEXT(S, k));
+      const seen = new Set(), rows = [];
+      for (const x of nts.concat(facts)) { const t = sub(x); if (!seen.has(t)) { seen.add(t); rows.push(t); } }
+      h += '<div class="hh">WHAT YOU KNOW</div>' + (rows.length ? rows.map(x => '<div>· ' + esc(x) + '</div>').join('') : '<div class="note">' + (met(sel) ? 'Only that you have met.' : 'Nothing yet.') + '</div>');
       const aboutMe = Object.keys(kn).filter(k => F[k] && F[k][0] === 'rowan' && F[k][2]);
       if (met(sel) && aboutMe.length) h += '<div class="hh">WHAT THEY KNOW ABOUT YOU</div>' + aboutMe.map(k => '<div class="note">· ' + esc(sub(FACT_TEXT(S, k))) + '</div>').join(''); }
     if (sel === 'pippa' && met(sel) && (S.photos || []).length) h += '<div class="hh">ON HER FILM (UNDEVELOPED)</div>' + S.photos.map(p => '<div>· ' + esc(sub(p.subject)) + '<span class="note"> — Day ' + p.day + ', ' + cmpFmtTime(p.minutes) + (p.off ? ', not seen' : '') + '</span></div>').join('');
@@ -736,7 +748,7 @@ function peoplePanel(sel, draw){
     if (log.length) h += '<div class="note">' + log.map(a => (a.n > 0 ? '▲ +' : '▼ ') + a.n + ' ' + esc(a.why || '')).join(' · ') + '</div>';
     if (met(sel)) h += '<div class="hh">DECK</div>';
     if (met(sel) && S.flags['deck_known_' + sel] && p.deck) h += '<div><b>' + esc(p.deck.name) + '</b></div><div class="note">Heroes: ' + esc(p.deck.heroes.join(', ')) + '</div>' + p.deck.key.map(k => '<div class="eff"><b>' + esc(k[0]) + '</b>: ' + esc(k[1]) + '</div>').join('');
-    else if (met(sel)) h += '<div class="note">You do not know what ' + esc(shownName(sel).split(' ')[0]) + ' plays yet. Ask, or guess from the clues.</div>';
+    else if (met(sel)) h += '<div class="note">You do not know what ' + esc(callName(sel)) + ' plays yet. Ask, or guess from the clues.</div>';
     const bonds = p.bonds.filter(b => knowsRel(sel, b.w) && DATA.people[b.w]);
     if (met(sel)) h += '<div class="hh">RELATIONSHIPS YOU KNOW OF</div>' + (bonds.length ? bonds.map(b => '<div>' + esc(met(b.w) ? shownName(b.w) : aliasName(b.w)) + ' — ' + esc(bondLabel(b)) + '</div>').join('') : '<div class="note">Nothing yet.</div>');
     h += '</div>'; body.innerHTML = h;
@@ -745,7 +757,7 @@ function peoplePanel(sel, draw){
   }
   if (!ids.length) { body.innerHTML = '<div class="note">You have not met anyone yet.</div>'; return; }
   const g = document.createElement('div'); g.className = 'pgrid';
-  ids.forEach(id => { const p = DATA.people[id], v = affection(id), st = stageOf(id, v); const b = document.createElement('button'); b.className = 'pcard'; b.appendChild(headCanvas(id, 48)); const d = document.createElement('div'); d.style.minWidth = 0; d.innerHTML = met(id) ? ('<b>' + esc(shownName(id).split(' ')[0]) + '</b><small>' + esc(st.name) + ' · ' + v + '</small><div class="bar"><i style="width:' + v + '%"></i></div>' + (S.flags['deck_known_' + id] && p.deck ? '<small>' + esc(p.deck.name) + '</small>' : '')) : ('<b>' + esc(aliasName(id)) + '</b><small>not introduced</small>'); b.appendChild(d); b.onclick = () => draw('people', id); g.appendChild(b); });
+  ids.forEach(id => { const p = DATA.people[id], v = affection(id), st = stageOf(id, v); const b = document.createElement('button'); b.className = 'pcard'; b.appendChild(headCanvas(id, 48)); const d = document.createElement('div'); d.style.minWidth = 0; d.innerHTML = met(id) ? ('<b>' + esc(callName(id)) + '</b><small>' + esc(st.name) + ' · ' + v + '</small><div class="bar"><i style="width:' + v + '%"></i></div>' + (S.flags['deck_known_' + id] && p.deck ? '<small>' + esc(p.deck.name) + '</small>' : '')) : ('<b>' + esc(aliasName(id)) + '</b><small>not introduced</small>'); b.appendChild(d); b.onclick = () => draw('people', id); g.appendChild(b); });
   body.innerHTML = ''; body.appendChild(g);
 }
 function deckPanel(coll){
@@ -765,7 +777,9 @@ function deckPanel(coll){
 document.addEventListener('keydown', (e) => {
   unlockAudio();
   if (view !== 'conv' || !$('overlay').hidden) return;
-  if ((e.key === ' ' || e.key === 'Enter') && document.activeElement.tagName !== 'BUTTON') { e.preventDefault(); advance(); }
+  const fb = document.activeElement && document.activeElement.tagName === 'BUTTON' ? document.activeElement : null;
+  if ((e.key === ' ' || e.key === 'Enter') && fb && !fb.closest('#choices')) { e.preventDefault(); fb.blur(); advance(); return; }   // liegengebliebener Menü-Fokus
+  if ((e.key === ' ' || e.key === 'Enter') && !fb) { e.preventDefault(); advance(); }
   if (e.key === 'ArrowLeft') back(); if (e.key === 'ArrowRight') stepForward();
 });
 // Escape schließt jedes Untermenü (People, Cards, Karte, Log, Flags, Läden, Booster). Nur der Brief mit der Namenswahl hat
@@ -787,6 +801,9 @@ $('bLog').onclick = () => { showPanel('Log (last 60 lines)', '<pre>' + esc(hist.
 $('bDebug').onclick = () => showPanel('Flags and variables', '<pre>' + esc(Object.keys(S.flags).sort().join(', ') + '\n\n' + JSON.stringify(S.vars)) + '</pre>');
 $('bTime').onclick = () => oneHour();
 $('bMap').onclick = () => openMap();
+// Ein angeklickter Knopf (Kopfleiste, Fenster, Karte) behält sonst den Fokus: Leertaste/Enter zum Weiterklicken der Textbox
+// lösten ihn dann erneut aus. Nach jedem Mausklick den Fokus wieder abgeben (Auswahlknöpfe der Textbox verschwinden ohnehin).
+document.addEventListener('click', (e) => { const b = e.target && e.target.closest && e.target.closest('button, [role=button], a'); if (b && e.detail > 0) setTimeout(() => { try { b.blur(); } catch (x) {} }, 0); }, true);
 document.addEventListener('keydown', (e) => { if ((e.key === 'm' || e.key === 'M') && view === 'map' && !busy && $('overlay').hidden && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) openMap(); else if (e.key === 'Escape' && $('pamHost')) { $('overlay').hidden = true; $('overlay').innerHTML = ''; } });
 $('bSnd').onclick = () => { unlockAudio(); toggleSound(); };
 $('bReset').onclick = () => { try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); };
@@ -825,3 +842,4 @@ function askName(){
 <script src="calendar-ui.js"></script>
 <script src="topbar-ui.js"></script>
 <script src="trinkets-ui.js"></script>
+<script src="cardgift-ui.js"></script>

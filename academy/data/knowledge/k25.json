@@ -1,0 +1,63 @@
+{
+ "facts": {
+  "teobalt_x_bungalow_list": {
+   "who": "teobalt",
+   "cat": "plan",
+   "text": "He means to list the Commons bungalows: everything that goes on down there, and how much of it the rules know about.",
+   "deep": false
+  },
+  "teobalt_x_bungalow_irregulars": {
+   "who": "teobalt",
+   "cat": "event",
+   "text": "His list of the Commons row is mostly things the rules do not know about: Hedda's posters with no council stamp, Maisie's workbench on an unapproved extension cord, a card binder doing business on a step, a bedsheet hung from the rafters of bungalow three. He reports none of it; he writes it down so that the first list of the Commons is made by somebody who likes the place.",
+   "deep": false
+  }
+ },
+ "sources": [
+  {
+   "key": "teobalt_x_bungalow_list",
+   "scene": "isle_teobalt",
+   "file": "37-bridge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "18:00",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "erste Begegnung auf dem Quad; jede Antwort auf seine Frage nach den Bungalows"
+  },
+  {
+   "key": "teobalt_x_bungalow_list",
+   "scene": "tf_notice",
+   "file": "44-teobalt-freddie.js",
+   "day": 2,
+   "from": "19:00",
+   "to": "21:00",
+   "how": "told",
+   "learner": "rowan",
+   "note": "Tag 2–3, hier 2 geschätzt"
+  },
+  {
+   "key": "teobalt_x_bungalow_irregulars",
+   "scene": "tf_notice",
+   "file": "44-teobalt-freddie.js",
+   "day": 2,
+   "from": "19:00",
+   "to": "21:00",
+   "how": "told",
+   "learner": "rowan",
+   "note": "Tag 2–3, hier 2 geschätzt"
+  },
+  {
+   "key": "maisie_1",
+   "scene": "isle_teobalt",
+   "file": "37-bridge.js",
+   "day": 1,
+   "from": "10:40",
+   "to": "18:00",
+   "how": "told",
+   "learner": "teobalt",
+   "cond": "Rowan kennt die Werkbank (KNOWS maisie_1), Option \"A workbench on an extension cord, for a start.\""
+  }
+ ],
+ "rel": []
+}
