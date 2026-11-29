@@ -1,46 +1,80 @@
 {
  "px": [
+  "abel",
   "anni",
   "ashdown",
   "ashton",
+  "baraka",
   "baylee",
   "bex",
+  "blum",
   "branden",
   "brant",
   "camille",
+  "cas",
   "cati",
+  "chuck",
+  "dex",
+  "dmitri",
+  "dom",
+  "eberhart",
+  "ed",
   "eloise",
+  "felix",
   "fiona",
   "freddie",
   "freya",
+  "gani",
   "georgie",
+  "gideon",
   "hana",
   "hedda",
+  "helical",
   "imara",
   "inya",
   "isolde",
   "jessica",
+  "josie",
+  "junho",
+  "kenji",
+  "keoni",
   "leona",
   "lilia",
   "livvie",
+  "lucas",
+  "magnus",
   "maisie",
   "marit",
+  "marrow",
+  "mika",
+  "mikoto",
   "nathan",
   "noor",
   "octavia",
   "odalys",
   "ophelia",
+  "oru",
   "pilar",
   "pippa",
   "priya",
+  "rafa",
   "rana",
+  "rex",
   "rox",
+  "sammy",
+  "santangel",
   "saoirse",
+  "sebastian",
+  "selene",
   "shirin",
+  "silas",
   "sunny",
+  "tariq",
   "tavita",
   "teobalt",
   "thandi",
+  "tobias",
+  "tomi",
   "trixie",
   "vicar",
   "victoria",
@@ -53,10 +87,10 @@
  "letter": {
   "salutation": "Dear Mr.",
   "paragraphs": [
-   "Pixel Academy, founded in the conviction that the game is the finest instrument of character yet devised, has the honour to confirm your admission to the incoming class, at the eleventh hour and not without astonishment on our part, as its Wildcard entrant: the last open seat of the year.",
+   "Pixel Academy, founded in the conviction that the game is the finest instrument of character yet devised, has the honor to confirm your admission to the incoming class, at the eleventh hour and not without astonishment on our part, as its Wildcard entrant: the last open seat of the year.",
    "You will cross to Caldera Key by the Academy ferry, which ties up at the pier at twenty minutes to eleven on the morning of Monday, the first day of term. The island has never been impressed by anyone arriving early.",
    "In view of the lateness of your admission you are placed in the Commons, Bungalow 7, on the south cove, which you will share with two fellow first-years. The dormitories of the Academy are ranked, as all things worth having are, and the Commons stands at the foot of the ladder. You are to begin there, as many who have since climbed it have done before you.",
-   "You are enrolled in the Competitive Play major, whose jacket is red. Your fellow students received theirs by post a month ago. Owing to the shortness of the notice, yours will be issued to you upon arrival, together with the plain grey collar of the Commons. Until then you will, we regret, be conspicuous.",
+   "You are enrolled in the Competitive Play major, whose jacket is red. Your fellow students received theirs by post a month ago. Owing to the shortness of the notice, yours will be issued to you upon arrival, together with the plain gray collar of the Commons. Until then you will, we regret, be conspicuous.",
    "Enclosed is the Academy's customary purse of one hundred and forty Smug Coins, the currency of the island and of no other place."
   ],
   "closing": "With every expectation,",
@@ -514,7 +548,7 @@
     "name": "Hatchery",
     "heroes": [
      "Rubin, the Dragoneer Champion",
-     "Kit, the Shark Researcher",
+     "Asriel, the Sapling Sacrificer",
      "Luna Pele, the Flame Dancer"
     ],
     "key": [
@@ -529,6 +563,10 @@
      [
       "Flaming Dragonegg",
       "Same egg; breaking on her turn it sets any target on fire for good."
+     ],
+     [
+      "Asriel, the Sapling Sacrificer",
+      "May sacrifice a creature with Occultism the very turn it is summoned: an egg comes down, is sacrificed for a 100-damage shot and breaks on her own turn at once."
      ]
     ]
    },
@@ -710,10 +748,14 @@
     "name": "Hop & Pop",
     "heroes": [
      "Bubbles, the Bouncy Bunny",
-     "Cute Annoyance Mini",
+     "Alice, the Puppeteer Girl",
      "Maya, the Nature Fairy"
     ],
     "key": [
+     [
+      "Alice, the Puppeteer Girl",
+      "Once per turn hits one of your targets for 50 for every creature Inya has had on the board since before this turn: the wider the bunnies, the harder she hits."
+     ],
      [
       "Bubbles, the Bouncy Bunny",
       "A very tough hero who can take any damage aimed at Inya's creatures himself. If he goes down that way, Inya refills her hand."
@@ -1655,7 +1697,7 @@
     "key": [
      [
       "Slippery Spikeblock",
-      "One-health block. Every time it slides to a neighbouring hero it hits your hero in the same position."
+      "One-health block. Every time it slides to a neighboring hero it hits your hero in the same position."
      ],
      [
       "Slippery Snowman",
@@ -1905,7 +1947,7 @@
      ],
      [
       "Cybug LADYBUG",
-      "Face-down. When you activate an Ability, it is cancelled and a copy of any Ability on the board is knocked off. Paid for with a Magic Amethyst."
+      "Face-down. When you activate an Ability, it is canceled and a copy of any Ability on the board is knocked off. Paid for with a Magic Amethyst."
      ],
      [
       "Cybug ANTS",
@@ -3105,9 +3147,9 @@
     },
     {
      "w": "viktor",
-     "label": "friends",
-     "pub": false,
-     "from": 30
+     "label": "fellow sleuths",
+     "pub": true,
+     "from": 1
     },
     {
      "w": "marrow",
@@ -3700,9 +3742,9 @@
     },
     {
      "w": "leona",
-     "label": "friends",
-     "pub": false,
-     "from": 30
+     "label": "fellow sleuths",
+     "pub": true,
+     "from": 1
     },
     {
      "w": "eloise",

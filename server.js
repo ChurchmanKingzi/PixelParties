@@ -4260,8 +4260,23 @@ const CPU_MESSAGES = {
     middleHeroKilled: "Deeeaaad? ...Adapt...! ...Overcome it...!",
   },
 };
+// Pixel Academy: Sprüche je Figur aus public/campaign/decks/academy-lines.json (erzeugt aus der Bibel, siehe
+// academy/tools/release.sh). Der Deckschlüssel eines Academy-Duells ist 'campaign-academy_<figur>'. Alle drei Helden
+// zählen gleich: der Spruch für den mittleren Helden ist derselbe wie für jeden anderen.
+let _academyLines = null, _academyLinesMtime = 0;
+function academyLinesFor(deckId) {
+  const m = /^campaign-academy_([a-z0-9_]+)$/.exec(String(deckId || ''));
+  if (!m) return null;
+  try {
+    const file = path.join(CAMPAIGN_DIR, 'decks', 'academy-lines.json');
+    const mt = fs.statSync(file).mtimeMs;
+    if (!_academyLines || mt !== _academyLinesMtime) { _academyLines = JSON.parse(fs.readFileSync(file, 'utf8')); _academyLinesMtime = mt; }
+  } catch { return null; }
+  const l = _academyLines[m[1]];
+  return l ? { greeting: l.greeting, victory: l.victory, defeat: l.defeat, heroKilled: l.heroKilled, middleHeroKilled: l.heroKilled } : null;
+}
 function getCpuMessages(deckId) {
-  const m = CPU_MESSAGES[deckId] || {};
+  const m = academyLinesFor(deckId) || CPU_MESSAGES[deckId] || {};
   return { greeting: m.greeting || '', victory: m.victory || '', defeat: m.defeat || '', heroKilled: m.heroKilled || '', middleHeroKilled: m.middleHeroKilled || '', bounce: !!m.bounce };
 }
 
@@ -19895,6 +19910,13 @@ io.on('connection', (socket) => {
           room.gameState.players[1].avatar = av;
         }
       }
+      // Pixel Academy: der Spieler tritt als seine Figur an — eingegebener Name und Rowans Sprite (kleines PNG als data-URL).
+      if (campaign.academy && room.gameState.players?.[0]) {
+        const nm = String(campaign.playerName || '').replace(/[<>&"]/g, '').trim().slice(0, 30);
+        if (nm) room.gameState.players[0].username = nm;
+        const pa = String(campaign.playerAvatar || '');
+        if (/^data:image\/png;base64,[A-Za-z0-9+/=]{16,24000}$/.test(pa)) room.gameState.players[0].avatar = pa;
+      }
     }
     const firstPlayer = Math.random() < 0.5 ? 0 : 1;
     console.log(`[SP trace] firstPlayer=${firstPlayer} (0=human, 1=CPU)`);
@@ -20105,11 +20127,11 @@ io.on('connection', (socket) => {
   // createCpuBattle auch ausgewertet, fiel aber genau hier unter den
   // Tisch. Ergebnis: das Kampffeld fiel weiter auf den Zuschnitt des
   // mittleren Helden zurück.
-  socket.on('start_campaign_duel', ({ duelId, opponent, opponentName, opponentAvatar, ante, academy, deck } = {}) => {
+  socket.on('start_campaign_duel', ({ duelId, opponent, opponentName, opponentAvatar, ante, academy, deck, playerName, playerAvatar } = {}) => {
     if (!currentUser) return;
     const campaign = academy
       ? { duelId, opponent: 'academy_' + String(opponent || '').toLowerCase().replace(/[^a-z0-9_]/g, ''), opponentName, opponentAvatar,
-          ante: false, retry: false, academy: true, academyDeck: deck }
+          ante: false, retry: false, academy: true, academyDeck: deck, playerName, playerAvatar }
       : { duelId, opponent, opponentName, opponentAvatar, ante: !!ante };
     createCpuBattle({ campaign })
       .catch(err => {

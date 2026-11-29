@@ -10,6 +10,7 @@ scene("ferry_docks", {
     {
       text: "The decks empty at once, the way a bath empties: a few big gulps, a swirl, and then the whole crowd is pouring towards the head of the gangway, duffels bumping, deck boxes clutched, voices rising."
     },
+    { show: "abel" },
     {
       text: "Captain Stroud is standing at the top of it, with his bowler in one hand and a small brass clicker in the other, and a look of grim, sentimental concentration."
     },
@@ -18,10 +19,11 @@ scene("ferry_docks", {
       say: "abel",
       text: "\"ONE AT A TIME! One at a time, folks, I want every one of you off this ship in the same number as you came on! Thirty-eight! I will count you out and I will count you in!\""
     },
+    LEARN("abel_1"),
     { text: "Click. Click. He says \"Welcome\" to each head as it passes, as if signing it for." },
     PHOTO("gangway_captain", "Captain Stroud at the head of the gangway, counting everyone off with his clicker", { who: ["abel"], off: true }),
     { when: (s)=>!(!!s.flags["freddie_jumped"]), jump: "next_2" },
-    { say: "abel", text: "\"Thirty-six, and two in the harbour.\"" },
+    { say: "abel", text: "\"Thirty-six, and two in the harbor.\"" },
     { text: "He taps the clicker once against his chest." },
     {
       say: "abel",
@@ -63,6 +65,7 @@ scene("ferry_docks", {
       say: "abel",
       text: "\"…No. Not the gangway step. *The* step. At the top of the bungalow row. It's got a loose board. She'll tell you she's fixed it. She hasn't.\""
     },
+    LEARN("odalys_x_loose_step"),
     {
       add: { aff_abel: 2 }
     },
@@ -78,6 +81,7 @@ scene("ferry_docks", {
       say: "georgie",
       text: "\"…Is it all right if I go first? Ember wanted to see it.\" She lifts the green plush dragon an inch. \"She's — it's the first time she's been somewhere that's not a hotel.\""
     },
+    LEARN("georgie_2", "georgie_x_only_hotels"),
     {
       say: "abel",
       text: "\"Little miss, you go as first as you like.\" He tips his hat. \"Mind the plank. It's got opinions.\""
@@ -94,6 +98,7 @@ scene("ferry_docks", {
     {
       text: "She passes, with two ship's porters behind her wheeling three leather caskets on a trolley, and a graciousness so complete that nobody dares to hurry her."
     },
+    LEARN("jessica_1"),
     { say: "jessica", text: "\"I shall see you on the island. It is not a large one.\"" },
     { say: "rowan", text: "\"I'll look out for you.\"" },
     { say: "jessica", text: "\"Do.\" A small smile. \"Cross the lawn.\"" },
@@ -103,8 +108,9 @@ scene("ferry_docks", {
     { when: (s)=>!(!!s.flags["met_marit"]), jump: "next_13" },
     { enter: "marit" },
     { say: "marit", text: "\"**FAREWELL, SHIP!**\"", shake: true },
-    { text: "She is already at the head of the gangway, scarf flapping, hand pressed to her brow." },
+    { text: "She is already at the head of the gangway, the enamel flames in her hair flashing, hand pressed to her brow." },
     { say: "marit", text: "\"*Thou hast carried us well!* **Thou art free to go!**\"", shake: true },
+    LEARN("marit_x_declaims"),
     { name: "Captain Stroud", text: "It is a FERRY, Miss Solberg." },
     { say: "marit", text: "\"**IT IS A VESSEL OF DESTINY!**\"", shake: true },
     { exit: "marit" },
@@ -113,6 +119,7 @@ scene("ferry_docks", {
     { when: (s)=>!(!!s.flags["met_ed"]), jump: "next_15" },
     { enter: "ed" },
     { say: "ed", text: "\"Is the plank dangerous? It looks dangerous! It looks really good!\"" },
+    LEARN("ed_habit"),
     {
       text: "He is already halfway down it with both arms out, like a tightrope walker, to the unconcealed horror of the deckhand beside him."
     },
@@ -123,9 +130,11 @@ scene("ferry_docks", {
     { enter: "inya" },
     { when: (s)=>!(!!s.flags["ferry_inya_won"]), jump: "next_19" },
     { say: "inya", text: "\"Hey. Hey, Wildcard.\"" },
+    { show: "gideon" },
     {
       text: "She goes by with her chin high and her deck box under her arm. Behind her, ten paces back, Gideon is carrying her rucksack with a face like a man being photographed with a tax inspector."
     },
+    LEARN("inya_x_beat_gideon_ferry"),
     { say: "inya", text: "\"Watch this.\"" },
     { jump: "end_18" },
     { label: "next_19" },
@@ -134,6 +143,7 @@ scene("ferry_docks", {
     { jump: "end_18" },
     { label: "next_20" },
     { say: "inya", text: "\"Bunkhouse three. Bunkhouse number three. Come and find me on the beach.\"" },
+    LEARN("inya_x_dorm"),
     { text: "She says it fast, like a challenge." },
     { say: "inya", text: "\"I want that game.\"" },
     { label: "end_18" },
@@ -141,6 +151,7 @@ scene("ferry_docks", {
     { label: "next_17" },
     { label: "end_16" },
     { say: "abel", text: "\"…Thirty. Thirty-one. Thirty-two. Mind your heads. Mind your elbows.\"" },
+    LEARN("abel_habit"),
     { text: "And then it is your turn." },
     {
       text: "The gangway is steeper than it looked. The planks ring, one after another, under your feet, and the rail is warm from the sun. Halfway down you stop, for no reason, and look back at the ship."
@@ -172,21 +183,25 @@ scene("ferry_docks", {
     { name: "Older student", text: "\"Rare! Rare Hall over here, blue collars!\"" },
     {
       name: "Older student",
-      text: "\"Commons — Commons — grey collars, please, bungalows on the beach, follow the sign!\""
+      text: "\"Commons — Commons — gray collars, please, bungalows on the beach, follow the sign!\""
     },
     {
       text: "The water under the planks is so clear you can see crabs arguing on the bottom. The air smells of tar, kelp and wet rope."
     },
     { enter: "cati" },
     { text: "At the mooring bollard an old man with a face like driftwood is checking the lines with the minute, unhurried care of someone who has done it every day for forty years." },
-    { text: "A girl with a mail sack, bright-eyed, hair in a braid, is catching the bow rope as it sails across from the deck above." },
+    { show: "cati" },
+    { text: "A girl with a mail sack, bright-eyed, hair in two thick braids, is catching the bow rope as it sails across from the deck above." },
+    LEARN("cati_3"),
     { say: "cati", alias: "???", text: "\"Got it! Got it, Captain! You've got the aim of a retired postman!\"" },
     { name: "Captain Stroud", text: "\"I AM a retired postman!\"" },
+    LEARN("abel_x_retired_postman"),
     {
       say: "cati",
       alias: "???",
       text: "\"I'm Cati! Campus post! If you've got a letter for home, you give it to me, and if you don't, I'll find you one!\""
     },
+    LEARN("cati_1"),
     {
       run: (s,io)=>{ s.names = s.names || {}; if (!s.names["cati"]) s.names["cati"] = "Cati"; if (io && io.popup && !s.flags["met_cati"]) io.popup({ type: 'met', id: "cati", name: "Cati" }); }
     },
@@ -201,17 +216,31 @@ scene("ferry_docks", {
     { text: "At the far side of the pier a dripping figure with red hair, green algae and diving goggles on her forehead is hauling herself up a ladder, grinning." },
     { text: "A towel-wrapped lifeguard is hauling after her and shouting something about \"a *week* of nothing but breaststroke.\"" },
     { say: "freddie", text: "\"ROWAN! JACKETLESS! IT WAS EIGHT AND A HALF MINUTES! I TOLD YOU!\"" },
+    LEARN("freddie_x_breath_claim"),
     { say: "sunny", text: "\"Seven and a half, you absolute liar.\"" },
     { exit: "freddie" },
     { exit: "sunny" },
     { label: "next_23" },
     { label: "end_22" },
+    { when: (s)=>!s.flags["met_gideon"], show: "gideon" },
     {
+      when: (s)=>!s.flags["met_gideon"],
       text: "Halfway down the pier a pale boy in white gloves holds out a thick fold of mainland notes to a deckhand who has offered to take a case. The deckhand looks at the money the way a person looks at a leaf."
     },
-    { name: "Deckhand", text: "\"Smug Coins only, sir. Mainland paper's no good past the arch.\"" },
+    { when: (s)=>!!s.flags["met_gideon"], show: "gideon" },
     {
+      when: (s)=>!!s.flags["met_gideon"],
+      text: "Halfway down the pier Gideon, white gloves and all, holds out a thick fold of mainland notes to a deckhand who has offered to take a case. The deckhand looks at the money the way a person looks at a leaf."
+    },
+    { name: "Deckhand", text: "\"Smug Coins only, sir. Mainland paper's no good past the arch.\"" },
+    LEARN("gideon_x_mainland_money"),
+    {
+      when: (s)=>!s.flags["met_gideon"],
       text: "The pale boy looks at the notes. For a moment the most self-possessed person on the ship has nothing at all to say."
+    },
+    {
+      when: (s)=>!!s.flags["met_gideon"],
+      text: "Gideon looks at the notes. For a moment the most self-possessed person on the ship has nothing at all to say."
     },
     { when: (s)=>!(!!s.flags["has_snapper"]), jump: "next_25" },
     {
@@ -235,32 +264,48 @@ scene("dock_consequences", {
     { jump: "end_1" },
     { label: "next_2" },
     { when: (s)=>!(!!s.flags["ferry_inya_won"]), jump: "next_3" },
-    { text: "Down the jetty a pale boy in white gloves is walking behind a small girl with mint-green hair and a single rucksack, which he is carrying." },
+    { when: (s)=>!s.flags["met_gideon"], show: ["gideon", "inya"] },
+    { when: (s)=>!s.flags["met_gideon"], text: "Down the jetty a pale boy in white gloves is walking behind a small girl with mint-green hair and a single rucksack, which he is carrying." },
+    { when: (s)=>!!s.flags["met_gideon"], show: ["gideon", "inya"] },
+    { when: (s)=>!!s.flags["met_gideon"], text: "Down the jetty Gideon is walking behind a small girl with mint-green hair and a single rucksack, which he is carrying." },
+    { show: "tomi" },
     { text: "She is eating a cinnamon roll. He has the look of a man who has lost a bet and intends never to mention it. Tomi, passing, pays somebody out of a pocket binder." },
+    LEARN("inya_x_beat_gideon_ferry"),
     { jump: "end_1" },
     { label: "next_3" },
     { when: (s)=>!(!!s.flags["ferry_table_won"]), jump: "next_4" },
+    { show: "gideon" },
     { text: "Gideon, ahead of you on the jetty, is looking at his four cases with the grave disinterest of a man who has been told he owes somebody a duffel and is deciding when to start." },
     { text: "Three of his things are being rolled on a cart by an upper-year in a gold jacket. The fourth, you notice, is not." },
     { jump: "end_1" },
     { label: "next_4" },
     { when: (s)=>!(!!s.flags["ferry_table_settled"]), jump: "next_5" },
+    { show: ["gideon", "inya"] },
     {
       text: "Gideon, a dozen paces ahead, glances back once. He inclines his head a quarter of an inch, as one does to an equal. Beside him, Inya walks with her deck box tucked under her arm and a spring in her step."
     },
     { jump: "end_1" },
     { label: "next_5" },
     { when: (s)=>!(!!s.flags["ferry_table_denied"]), jump: "next_6" },
+    { show: "inya" },
     { text: "Down the jetty a small girl with mint-green hair is walking alone, deck box clamped to her chest, looking at nobody." },
-    { text: "A little way ahead, a pale boy in white gloves strides up the planks with his hands entirely free and four matched cases being rolled behind him on a cart by an upper-year. Nobody carries anything. It is, somehow, worse." },
+    { when: (s)=>!s.flags["met_gideon"], show: "gideon" },
+    { when: (s)=>!s.flags["met_gideon"], text: "A little way ahead, a pale boy in white gloves strides up the planks with his hands entirely free and four matched cases being rolled behind him on a cart by an upper-year. Nobody carries anything. It is, somehow, worse." },
+    { when: (s)=>!!s.flags["met_gideon"], show: "gideon" },
+    { when: (s)=>!!s.flags["met_gideon"], text: "A little way ahead, Gideon strides up the planks with his hands entirely free and four matched cases being rolled behind him on a cart by an upper-year. Nobody carries anything. It is, somehow, worse." },
     { when: (s)=>!(!!s.flags["lounge_seen"]), jump: "next_8" },
     { text: "She sees you watching. Her chin comes up. She does not say anything, and neither do you." },
     { label: "next_8" },
     { label: "end_7" },
     { jump: "end_1" },
     { label: "next_6" },
+    { show: "inya" },
     { text: "Down the jetty a small girl with mint-green hair is staggering under two matched cases, with two more waiting behind her on the planks." },
-    { text: "She lets nobody take one. A pale boy in white gloves walks ahead of her with his hands entirely free. Tomi, paying out his book, does not look at her." },
+    LEARN("inya_x_lost_gideon_ferry"),
+    { when: (s)=>!s.flags["met_gideon"], show: ["gideon", "tomi"] },
+    { when: (s)=>!s.flags["met_gideon"], text: "She lets nobody take one. A pale boy in white gloves walks ahead of her with his hands entirely free. Tomi, paying out his book, does not look at her." },
+    { when: (s)=>!!s.flags["met_gideon"], show: ["gideon", "tomi"] },
+    { when: (s)=>!!s.flags["met_gideon"], text: "She lets nobody take one. Gideon walks ahead of her with his hands entirely free. Tomi, paying out his book, does not look at her." },
     { when: (s)=>!(!!s.flags["lounge_seen"]), jump: "next_11" },
     { text: "She sees you watching. Her chin comes up. She does not say anything, and neither do you." },
     { think: "I could have said something. I know I could." },
@@ -277,9 +322,11 @@ scene("dock_cases_lost", {
       say: "gideon",
       text: "\"Four cases, Vance. To the Spectral Tower, which is at the top of the hill. I will lead the way.\""
     },
+    LEARN("gideon_x_dorm"),
     {
       text: "He does not carry anything. He does not need to. He has just turned the dock into a stage, and the whole jetty is the audience."
     },
+    WITNESS(["nathan", "baylee", "ed", "inya", "rana", "freya", "fiona", "tobias", "livvie", "hedda", "trixie", "leona", "dmitri", "maisie", "viktor", "tomi", "sammy", "eberhart", "mikoto", "teobalt", "junho", "cas", "rafa", "marit", "eloise", "noor", "sunny", "pippa", "victoria", "georgie", "jessica", "anni", "ashton", "gideon", "magnus", "freddie", "branden"], "rowan_x_carried_gideon_cases"),
     {
       text: "The cases are matched, dark leather with brass corners, heavier than they have any right to be. You lift one. You lift two. Your back remembers the laundromat."
     },
@@ -300,6 +347,7 @@ scene("dock_cases_lost", {
     { jump: "choiceend_1" },
     { label: "opt_3" },
     { text: "You do not make it to the foot of the jetty. The third case slips. The fourth, which was balanced precariously on the top, falls into your arms in a way that is technically carrying." },
+    { show: "nathan" },
     { text: "Behind you somebody gasps. Somebody else, Nathan, says very loudly: \"He's doing it! He's CARRYING them ALL!\"" },
     {
       text: "You do not drop a case. You do, however, discover muscles you did not know you had, and they are all in agony."
@@ -316,6 +364,7 @@ scene("dock_cases_lost", {
       text: "Gideon looks at Nathan. Nathan looks at Gideon. It is, for a moment, a contest of two different species of confidence, and the loser, you suspect, is whoever has to sit next to either of them at lunch."
     },
     { say: "gideon", text: "\"…Very well. The terms did not forbid it.\"" },
+    FEEL("gideon", "nathan", -1, "Nathan barged in as an uninvited second carrier, shouting."),
     {
       add: { aff_nathan: 3 }
     },
@@ -323,14 +372,17 @@ scene("dock_cases_lost", {
     { flag: "nathan_carried" },
     { jump: "choiceend_1" },
     { label: "opt_5" },
+    { show: "baylee" },
     {
       text: "Baylee has not said a word. He has simply picked up the heaviest case in one hand, as if it were a loaf of bread, and is waiting, politely, for you to say it is all right."
     },
+    LEARN("baylee_x_very_strong"),
     { say: "baylee", text: "\"…Okay?\"" },
     { say: "gideon", text: "\"I do not recall asking for a second carrier.\"" },
     { text: "Baylee looks at him for a long moment, from a considerable height." },
     { say: "baylee", text: "\"Wasn't in the rules. Was it.\"" },
     { say: "gideon", text: "\"…No.\"" },
+    FEEL("gideon", "baylee", -1, "Baylee faced him down over the carrying terms."),
     {
       add: { aff_baylee: 3 }
     },
@@ -344,12 +396,14 @@ scene("dock_cases_lost", {
     { text: "He says it quite courteously. He does not gloat. He does not need to." },
     { when: (s)=>!(!!!s.flags["carried_all_four"]), jump: "next_7" },
     { when: (s)=>!((!!!s.flags["nathan_carried"]&&!!!s.flags["baylee_carried"])), jump: "next_9" },
+    { show: "inya" },
     {
       text: "Beside you, a small girl with mint-green hair has been walking all the way up the avenue as well, a few steps behind, with her hands in her hoodie pockets. She stops at the tower door."
     },
     { say: "inya", text: "\"I'd have been carrying those.\" Quietly. \"If you hadn't asked.\"" },
     { say: "rowan", text: "\"I know.\"" },
     { say: "inya", text: "\"Rude. Accurate. Thank you.\"" },
+    LEARN("inya_habit"),
     {
       add: { aff_inya: 3 }
     },
@@ -367,7 +421,7 @@ scene("dock_cases_lost", {
 scene("dock_to_quad", {
   steps: [
     { goto: "main_gate", travel: 8 },
-    { text: "The road climbs from the pier between tall palms. At its top the main gate stands open: two pillars of dark brick with lamps on top, a brass plaque set into the left-hand one, and an iron arch fanned out above the gates like a hand of cards, each card holding a coloured gem." },
+    { text: "The road climbs from the pier between tall palms. At its top the main gate stands open: two pillars of dark brick with lamps on top, a brass plaque set into the left-hand one, and an iron arch fanned out above the gates like a hand of cards, each card holding a colored gem." },
     { text: "Beyond it a sandy path runs between more palms to a white building with a red roof." },
     {
       text: "People flow through it in knots. Nobody speaks very loudly. It is the kind of silence that comes over a crowd entering a church or an exam hall, only here it is not reverence but plain, shared, delighted terror."
@@ -381,6 +435,7 @@ scene("quad_address", {
   steps: [
     { goto: "quad", travel: 3 },
     { when: (s)=>!(!!s.flags["ferry_table_lost"]), jump: "next_2" },
+    { show: "vicar" },
     {
       text: "You come up through the rear colonnade at a stagger, soaked in sweat, arms trembling, just as a tall woman on the steps is finishing her first sentence. Nobody turns round. You slide into the back of the crowd like a coat onto a hook."
     },
@@ -388,24 +443,29 @@ scene("quad_address", {
     { label: "end_1" },
     { text: "The Quad opens before you like a held breath." },
     {
-      text: "A wide green lawn with palms leaning over it, framed on one side by white arcades under red-tiled roofs. At the far end a clock tower with a blue roof stands guard, and at its foot a tall split-flap display clatters as a rank changes: the ladder board, 144 names long."
+      text: "A wide green lawn with palms leaning over it, framed on one side by white arcades under red-tiled roofs. At the far end a clock tower with a blue roof stands guard."
+    },
+    {
+      text: "At its foot a tall split-flap display clatters as a rank changes: the ladder board. Its rows run a long way down, and the bottom quarter of them is blank."
     },
     {
       text: "To the right, where a sandy path bends round the grass, a fountain: a bronze figure flinging a spray of bronze cards from which the water jumps. Above the roofs the volcano trails its thread of smoke. Students lie on blankets with playmats, argue over rulings, trade out of binders."
     },
-    { think: "There I am. Somewhere on the bottom of that board, in about an hour." },
+    { think: "The blank rows. That will be us, once they have worked out where to put us." },
     {
       text: "The thirty-eight new faces collect on the lawn at the foot of the clock tower, in uneasy clumps, each according to its collar, the way oil gathers on water."
     },
+    { show: "vicar" },
     {
-      text: "In front of the tower, a tall woman in a navy suit stands completely still. Grey-streaked braids coiled high, reading glasses on a silver chain. She waits for silence, and gets it in about four seconds."
+      text: "In front of the tower, a tall woman in a navy suit stands completely still. Gray-streaked braids coiled high, reading glasses on a silver chain. She waits for silence, and gets it in about four seconds."
     },
     { say: "vicar", text: "\"Good morning.\"" },
-    { text: "A hundred new heartbeats, all in tempo." },
+    { text: "Thirty-eight new heartbeats, all in tempo." },
     {
       say: "vicar",
       text: "\"I am Dr Marguerite Vicar. I am Chancellor of Pixel Academy, and I have been for a very long time.\""
     },
+    LEARN("okonkwo_1"),
     {
       say: "vicar",
       text: "\"You have been admitted to this school out of two thousand, one hundred and fourteen applicants. That is not a boast. It is a statistic, and I distrust everything else I might say about it.\""
@@ -421,30 +481,38 @@ scene("quad_address", {
       say: "vicar",
       text: "\"There is one law on this island above all the others. Every conflict here may be settled at a table. Every one. You will be given the Charter tomorrow. Read it. The position is that there are no exceptions.\""
     },
+    LEARN("okonkwo_habit"),
     {
       say: "vicar",
       text: "\"For today, you will be assigned a dormitory. The lists will be read in rank order. Do not take your assignment as a verdict. It is merely an arrangement. Verdicts, on this island, are earned at the table.\""
     },
     { say: "vicar", text: "\"Miss Sterling.\"" },
+    { show: "octavia" },
     {
       text: "She steps aside. The woman who takes her place is taller, silver-blonde in a flawless chignon, with a dark council sash worn over a gold jacket like a rank. She opens a leather folio with the air of someone opening a ledger."
     },
+    LEARN("octavia_1"),
     { say: "octavia", text: "\"Spectral Tower.\"" },
     { text: "A single, crisp, unhurried syllable at a time." },
     {
       say: "octavia",
       text: "\"Santa, Georgie. Montclair, Jessica. Brandt, Anneliese. Beaumont-Lyle, Ashton. Pryce, Gideon. Prospero, Magnus. Camara, Winifred. Sunflower, Branden.\""
     },
-    { when: (s)=>!(!!s.flags["met_branden"]), jump: "next_4" },
+    WITNESS(["rowan", "nathan", "baylee", "ed", "inya", "rana", "freya", "fiona", "tobias", "livvie", "hedda", "trixie", "leona", "dmitri", "maisie", "viktor", "tomi", "sammy", "eberhart", "mikoto", "teobalt", "junho", "cas", "rafa", "marit", "eloise", "noor", "sunny", "pippa", "victoria", "georgie", "jessica", "anni", "ashton", "gideon", "magnus", "freddie", "branden"], "georgie_x_dorm", "jessica_x_dorm", "anni_x_dorm", "ashton_x_dorm", "gideon_x_dorm", "magnus_x_dorm", "freddie_x_dorm", "branden_x_dorm"),
     {
-      text: "From somewhere near knee height a high voice shouts \"HERE!\" and then, a moment later, \"AND ALSO I'M HERE!\" Several people in the crowd, you notice, look for the lifebuoy."
+      text: "From somewhere near knee height a hand shoots up, lost to the wrist in a sleeve three sizes too big, and a high voice shouts: \"HERE! Down here! Lower! Everybody always looks too high!\""
     },
-    { jump: "end_3" },
-    { label: "next_4" },
-    {
-      text: "From somewhere near knee height a high voice shouts \"HERE!\" and then, a moment later, \"AND ALSO I'M HERE!\""
-    },
+    LEARN("branden_x_too_small"),
+    { when: (s)=>!!s.flags["met_branden"], text: "Several people in the crowd, you notice, look round for the lifebuoy." },
+    { text: "Then, not nearly quietly enough: \"Hang on. Rank order? So she's FIRST *again*?\"" },
+    LEARN("branden_x_minds_georgie_first"),
+    { when: (s)=>!!s.flags["met_georgie"], show: "georgie" },
+    { when: (s)=>!!s.flags["met_georgie"], text: "Halfway across the grass Georgie, the first name read, keeps walking. If she heard, it does not show. Her lips are moving; she is counting her steps." },
+    { when: (s)=>!s.flags["met_georgie"], show: "georgie" },
+    { when: (s)=>!s.flags["met_georgie"], text: "Halfway across the grass a very small girl with a green plush dragon on her backpack, the first name read, keeps walking. If she heard, it does not show. Her lips are moving, as if she were counting her steps." },
+    LEARN("georgie_x_counts_steps"),
     { label: "end_3" },
+    { when: (s)=>!!s.flags["met_freddie"], show: "freddie" },
     { when: (s)=>!!s.flags["met_freddie"], text: "Somewhere behind you a wet voice sings out, \"That's me! The crab portfolio!\" and Freddie goes up the hill backwards, still dripping, waving at the sea as if it were seeing her off." },
     { when: (s)=>!(!!s.flags["met_gideon"]), jump: "next_7" },
     { text: "From somewhere to your left, a thin, courteous voice murmurs, \"Here.\" You do not turn round." },
@@ -457,6 +525,7 @@ scene("quad_address", {
       say: "octavia",
       text: "\"Rare Hall. Von Düsterwald, Eberhart. Yamaguchi, Mikoto. Park, Jun-ho. Fullington, Teobalt. Abernathy, Caspian. Okonjo, Rafael. Lafayette, Eloise. Solberg, Marit. Al-Sayed, Noor. Aldane, Sunniva. Lund, Pippa. Capulet, Victoria.\""
     },
+    WITNESS(["rowan", "nathan", "baylee", "ed", "inya", "rana", "freya", "fiona", "tobias", "livvie", "hedda", "trixie", "leona", "dmitri", "maisie", "viktor", "tomi", "sammy", "eberhart", "mikoto", "teobalt", "junho", "cas", "rafa", "marit", "eloise", "noor", "sunny", "pippa", "victoria", "georgie", "jessica", "anni", "ashton", "gideon", "magnus", "freddie", "branden"], "eberhart_x_dorm", "mikoto_x_dorm", "junho_x_dorm", "teobalt_x_dorm", "cas_x_dorm", "rafa_x_dorm", "eloise_x_dorm", "marit_x_dorm", "noor_x_dorm", "sunny_x_dorm", "pippa_x_dorm", "victoria_x_dorm"),
     { when: (s)=>!(!!s.flags["met_sunny"]), jump: "next_9" },
     { run: (s)=>{ s.names = s.names || {}; s.names["sunny"] = "Sunniva \"Sunny\" Aldane"; } },
     { flag: "fullname_sunny" },
@@ -466,7 +535,7 @@ scene("quad_address", {
       text: "It is a long list. You start counting, and stop, and start again, because it is easier than thinking about what it means that your name has not been read."
     },
     {
-      text: "The Spectral cluster is gone. The Rare cluster is gone. The lawn has a hole in it where thirty-eight people used to be, and the remainder are all clutching their bags a little tighter."
+      text: "The Spectral cluster is gone. The Rare cluster is gone. The lawn has a hole in it where twenty people used to be, and the remainder are all clutching their bags a little tighter."
     },
     { say: "octavia", text: "\"The Commons.\"" },
     { text: "The word lands with a small, flat, administrative thud." },
@@ -474,13 +543,20 @@ scene("quad_address", {
       say: "octavia",
       text: "\"Bungalows one through eight. Bungalow two: Nordlicht, Freya. Njord, Hedda. Hollis, Beatrix.\""
     },
+    WITNESS(["rowan", "nathan", "baylee", "ed", "inya", "rana", "freya", "fiona", "tobias", "livvie", "hedda", "trixie", "leona", "dmitri", "maisie", "viktor", "tomi", "sammy", "eberhart", "mikoto", "teobalt", "junho", "cas", "rafa", "marit", "eloise", "noor", "sunny", "pippa", "victoria", "georgie", "jessica", "anni", "ashton", "gideon", "magnus", "freddie", "branden"], "freya_x_dorm", "hedda_x_dorm", "trixie_x_dorm"),
     { say: "octavia", text: "\"Bungalow three: Bell, Inya. Thana, Olivia. Marika, Rana.\"" },
+    WITNESS(["rowan", "nathan", "baylee", "ed", "inya", "rana", "freya", "fiona", "tobias", "livvie", "hedda", "trixie", "leona", "dmitri", "maisie", "viktor", "tomi", "sammy", "eberhart", "mikoto", "teobalt", "junho", "cas", "rafa", "marit", "eloise", "noor", "sunny", "pippa", "victoria", "georgie", "jessica", "anni", "ashton", "gideon", "magnus", "freddie", "branden"], "inya_x_dorm", "livvie_x_dorm", "rana_x_dorm"),
     { say: "octavia", text: "\"Bungalow four: Voltage, Maisie. Blackwood, Fiona. Helical, Leona.\"" },
+    WITNESS(["rowan", "nathan", "baylee", "ed", "inya", "rana", "freya", "fiona", "tobias", "livvie", "hedda", "trixie", "leona", "dmitri", "maisie", "viktor", "tomi", "sammy", "eberhart", "mikoto", "teobalt", "junho", "cas", "rafa", "marit", "eloise", "noor", "sunny", "pippa", "victoria", "georgie", "jessica", "anni", "ashton", "gideon", "magnus", "freddie", "branden"], "maisie_x_dorm", "fiona_x_dorm", "leona_x_dorm"),
     { say: "octavia", text: "\"Bungalow five: Venture, Ed. Reyes, Tomás. Hale, Viktor.\"" },
+    WITNESS(["rowan", "nathan", "baylee", "ed", "inya", "rana", "freya", "fiona", "tobias", "livvie", "hedda", "trixie", "leona", "dmitri", "maisie", "viktor", "tomi", "sammy", "eberhart", "mikoto", "teobalt", "junho", "cas", "rafa", "marit", "eloise", "noor", "sunny", "pippa", "victoria", "georgie", "jessica", "anni", "ashton", "gideon", "magnus", "freddie", "branden"], "ed_x_dorm", "tomi_x_dorm", "viktor_x_dorm"),
     { say: "octavia", text: "\"Bungalow six: Counts, Samuel. Crowe, Tobias. Volkov, Dmitri.\"" },
+    WITNESS(["rowan", "nathan", "baylee", "ed", "inya", "rana", "freya", "fiona", "tobias", "livvie", "hedda", "trixie", "leona", "dmitri", "maisie", "viktor", "tomi", "sammy", "eberhart", "mikoto", "teobalt", "junho", "cas", "rafa", "marit", "eloise", "noor", "sunny", "pippa", "victoria", "georgie", "jessica", "anni", "ashton", "gideon", "magnus", "freddie", "branden"], "sammy_x_dorm", "tobias_x_dorm", "dmitri_x_dorm"),
+    { show: "sammy" },
     {
       text: "Out at the edge of the lawn, a boy in a long black coat flinches at \"Samuel\" as if it were a draught."
     },
+    LEARN("sammy_x_hates_samuel"),
     { when: (s)=>!(!!s.flags["met_livvie"]), jump: "next_11" },
     { run: (s)=>{ s.names = s.names || {}; s.names["livvie"] = "Olivia \"Livvie\" Thana"; } },
     { flag: "fullname_livvie" },
@@ -498,25 +574,41 @@ scene("quad_address", {
     { label: "end_14" },
     { text: "A pause. She turns a page." },
     { say: "octavia", text: "\"Bungalow seven. Halvorsen, Baylee. Whisper, Nathan.\"" },
+    WITNESS(["rowan", "nathan", "baylee", "ed", "inya", "rana", "freya", "fiona", "tobias", "livvie", "hedda", "trixie", "leona", "dmitri", "maisie", "viktor", "tomi", "sammy", "eberhart", "mikoto", "teobalt", "junho", "cas", "rafa", "marit", "eloise", "noor", "sunny", "pippa", "victoria", "georgie", "jessica", "anni", "ashton", "gideon", "magnus", "freddie", "branden"], "baylee_x_dorm", "nathan_x_dorm"),
     { flag: "rel_nathan_baylee" },
     { text: "Another pause, a precise one." },
     { say: "octavia", text: "\"Vance, Rowan. Late admission. The Wildcard entrant.\"" },
+    WITNESS(["nathan", "baylee", "ed", "inya", "rana", "freya", "fiona", "tobias", "livvie", "hedda", "trixie", "leona", "dmitri", "maisie", "viktor", "tomi", "sammy", "eberhart", "mikoto", "teobalt", "junho", "cas", "rafa", "marit", "eloise", "noor", "sunny", "pippa", "victoria", "georgie", "jessica", "anni", "ashton", "gideon", "magnus", "freddie", "branden"], "rowan_x_bungalow7", "rowan_x_wildcard"),
     {
-      text: "Somebody, near the back, says \"oh,\" in the way people say it when they have just worked something out. A girl in a ruffled dress turns her head. A boy with a clipboard looks at his clipboard."
+      text: "Somebody, near the back, says \"oh,\" in the way people say it when they have just worked something out."
     },
+    { when: (s)=>!!s.flags["met_livvie"], show: "livvie" },
+    { when: (s)=>!!s.flags["met_livvie"], text: "Livvie writes something in her column without looking up." },
+    { when: (s)=>!s.flags["met_livvie"], show: "livvie" },
+    { when: (s)=>!s.flags["met_livvie"], text: "A pale girl with a violet-black bob writes something on a clipboard without looking up." },
+    { when: (s)=>!!s.flags["met_tomi"], show: "tomi" },
+    { when: (s)=>!!s.flags["met_tomi"], text: "Tomi takes the pencil from behind his ear and opens his binder at a fresh page." },
+    { when: (s)=>!s.flags["met_tomi"], show: "tomi" },
+    { when: (s)=>!s.flags["met_tomi"], text: "A boy in a yellow bandana takes the pencil from behind his ear and opens a binder at a fresh page." },
+    { show: "odalys" },
+    { text: "At the foot of the tower a large woman in a flowered apron nods once, to herself, as if a sum has come out right." },
     { think: "Last. Of course I'm last." },
     { when: (s)=>!(!!s.flags["ferry_table_won"]), jump: "next_17" },
+    { show: "nathan" },
     {
       text: "Nathan, at your elbow, whispers with a volume that is not, in any sense, a whisper: \"You BEAT the glove guy and they read you out LAST? That's criminal!\""
     },
+    WITNESS(["freya", "hedda", "trixie", "inya", "livvie", "rana", "maisie", "fiona", "leona", "ed", "tomi", "viktor", "sammy", "tobias", "dmitri", "baylee", "nathan"], "rowan_x_beat_gideon_ferry"),
     { jump: "end_16" },
     { label: "next_17" },
     { when: (s)=>!(!!s.flags["ferry_table_lost"]), jump: "next_18" },
+    { show: "nathan" },
     {
       text: "Nathan, at your elbow, whispers with a volume that is not, in any sense, a whisper: \"Four cases up a HILL and they read you out LAST? That is a CRIME.\""
     },
     { jump: "end_16" },
     { label: "next_18" },
+    { show: "nathan" },
     {
       text: "Nathan, at your elbow, whispers with a volume that is not, in any sense, a whisper: \"LAST. You're LAST. That's the best spot, Wildcard, that's the closing act!\""
     },
@@ -532,7 +624,7 @@ scene("quad_jacket", {
     { text: "A senior in a gold jacket is reading names off a list and pulling out jackets by size." },
     { name: "Upper-year", text: "Vance. Medium. Hold your arms out." },
     {
-      text: "The jacket is red, stiff and smells of new fabric. It has a plain grey collar. The sleeves are exactly the right length, which feels like a small personal insult."
+      text: "The jacket is red, stiff and smells of new fabric. It has a plain gray collar. The sleeves are exactly the right length, which feels like a small personal insult."
     },
     { flag: "jacket_issued" },
     { text: "A shadow falls across the crate." },
@@ -567,7 +659,7 @@ scene("quad_jacket", {
     { label: "opt_3" },
     { say: "rowan", text: "\"I'll do my best, Chancellor. I'm not sure it will be enough, but it is what I have.\"" },
     { say: "vicar", text: "\"You will do better than that, or you will do something else.\"" },
-    { text: "She does not smile. Something in the line of her mouth, however, has moved a millimetre." },
+    { text: "She does not smile. Something in the line of her mouth, however, has moved a millimeter." },
     { say: "vicar", text: "\"We shall see.\"" },
     {
       add: { aff_vicar: 1 }
@@ -590,33 +682,39 @@ scene("quad_jacket", {
 
 scene("commons_march", {
   steps: [
+    { show: "odalys" },
     {
-      text: "A large woman in a flowered apron, with grey-black hair under a red kerchief and gold hoops swinging from her ears, has planted herself at the foot of the tower and is calling out, over the din, in a voice that arrives a full room before she does:"
+      text: "A large woman in a flowered apron, with gray-black hair under a red kerchief and gold hoops swinging from her ears, has planted herself at the foot of the tower and is calling out, over the din, in a voice that arrives a full room before she does:"
     },
     {
       say: "odalys",
       alias: "???",
-      text: "\"COMMONS! Commons, over here! Nineteen of you, I counted, don't make me count again! Every one of you has a stomach, and I have a stove!\""
+      text: "\"COMMONS! Commons, over here! Eighteen of you, I counted, don't make me count again! Every one of you has a stomach, and I have a stove!\""
     },
     {
-      text: "There is a wooden spoon in her apron string like a sidearm. She raises it. Nineteen new first-years drift towards her as if drawn by gravity."
+      text: "There is a wooden spoon in her apron string like a sidearm. She raises it. Eighteen new first-years drift towards her as if drawn by gravity."
     },
+    WITNESS(["rowan", "freya", "hedda", "trixie", "inya", "livvie", "rana", "maisie", "fiona", "leona", "ed", "tomi", "viktor", "sammy", "tobias", "dmitri", "baylee", "nathan"], "odalys_3"),
     {
       say: "odalys",
       alias: "???",
       text: "\"I am Mama Odalys! Mrs Fuentes to the staff, Mama to everyone with sense! I run the kitchen, I run the row, and I run you! Rules!\""
     },
+    WITNESS(["rowan", "freya", "hedda", "trixie", "inya", "livvie", "rana", "maisie", "fiona", "leona", "ed", "tomi", "viktor", "sammy", "tobias", "dmitri", "baylee", "nathan"], "odalys_1"),
     {
       say: "odalys",
       text: "\"One! Nobody eats alone! Two! Nobody skips breakfast! Three! Lights out means quiet! Four! If you are sad, tell somebody! If you cannot tell somebody, tell me! If you cannot tell me, tell the spoon! Come!\""
     },
+    WITNESS(["rowan", "freya", "hedda", "trixie", "inya", "livvie", "rana", "maisie", "fiona", "leona", "ed", "tomi", "viktor", "sammy", "tobias", "dmitri", "baylee", "nathan"], "odalys_x_house_rules"),
     {
       run: (s,io)=>{ s.names = s.names || {}; if (!s.names["odalys"]) s.names["odalys"] = "Mama Odalys"; if (io && io.popup && !s.flags["met_odalys"]) io.popup({ type: 'met', id: "odalys", name: "Mama Odalys" }); }
     },
     { flag: "met_odalys" },
+    { show: "nathan" },
     {
-      text: "She turns and sets off down the hill at a pace that belies her age. The Commons follow her down towards the sea, in a loose, gaggling river of grey collars, with Nathan somewhere at its head, already asking her what is for lunch."
+      text: "She turns and sets off down the hill at a pace that belies her age. The Commons follow her down towards the sea, in a loose, gaggling river of gray collars, with Nathan somewhere at its head, already asking her what is for lunch."
     },
+    LEARN("nathan_like_2"),
     { when: (s)=>!((!!s.flags["has_snapper"]&&!!!s.flags["snapper_delivered"])), jump: "next_2" },
     {
       text: "You are still carrying a small crate of snapper. It smells, increasingly, of snapper. You catch up with her at the head of the line."
@@ -645,7 +743,10 @@ scene("commons_march", {
       say: "odalys",
       text: "\"…He always sends the good lot.\" Very quietly, to the fish. \"Twenty-two years, and he's never once said a thing. Not one word.\""
     },
+    LEARN("abel_3", "odalys_x_waits_for_abel"),
+    FEEL("odalys", "abel", 1, "He sent her the good snapper again."),
     { say: "odalys", text: "\"Thank you, mijo. You have a face like a good man. Come eat.\"" },
+    LEARN("odalys_habit"),
     {
       add: { aff_odalys: 5 }
     },
@@ -683,16 +784,22 @@ scene("commons_arrival", {
       text: "\"Number one is my kitchen! Number eight is the laundry!\" A sweep of the spoon. \"Your numbers are on the doors! Dinner is at six! Go!\""
     },
     { when: (s)=>!(!!s.flags["ferry_table_won"]), jump: "next_2" },
+    { show: "gideon" },
     {
-      text: "From the path behind you comes the measured crunch of a man who is not hurrying. Gideon Pryce, gloves on, a single duffel in his hand, passes through the crowd of grey collars like a dagger through silk, to the step of bungalow 7. He sets the duffel down on the boards beside it."
+      text: "From the path behind you comes the measured crunch of a man who is not hurrying. Gideon Pryce, gloves on, a single duffel in his hand, passes through the crowd of gray collars like a dagger through silk, to the step of bungalow 7. He sets the duffel down on the boards beside it."
     },
     { text: "The whole row watches a white collar do it." },
-    { say: "gideon", text: "\"Vance. A small courtesy, paid in full. I congratulate you on a well-played game.\"" },
+    WITNESS(["freya", "hedda", "trixie", "inya", "livvie", "rana", "maisie", "fiona", "leona", "ed", "tomi", "viktor", "sammy", "tobias", "dmitri", "baylee", "nathan"], "rowan_x_beat_gideon_ferry"),
+    { say: "gideon", text: "\"Vance. A wager is a debt, and I pay my debts in person, wherever the creditor happens to live.\" The smallest glance along the row. \"A small courtesy, paid in full. I congratulate you on a well-played game.\"" },
+    WITNESS(["rowan", "freya", "hedda", "trixie", "inya", "livvie", "rana", "maisie", "fiona", "leona", "ed", "tomi", "viktor", "sammy", "tobias", "dmitri", "baylee", "nathan"], "gideon_x_pays_debts"),
     { text: "He pauses. A quarter-inch smile." },
     { say: "gideon", text: "\"I should dislike it very much if it were an accident.\"" },
     {
       text: "He turns and goes back up the path without hurrying, having looked, you notice, at absolutely everything on the way."
     },
+    { say: "hedda", text: "\"Write the date down. A Tower boot on the Commons boards. It does not happen.\"" },
+    WITNESS(["rowan", "freya", "trixie", "inya", "livvie", "rana", "maisie", "fiona", "leona", "ed", "tomi", "viktor", "sammy", "tobias", "dmitri", "baylee", "nathan"], "gideon_2"),
+    LEARN("gideon_4"),
     { say: "nathan", text: "\"He CARRIED it. The glove guy CARRIED IT. Baylee, did you see that, he —\"" },
     { say: "baylee", text: "\"I saw it.\"" },
     {
@@ -720,9 +827,9 @@ scene("bungalow_seven_first", {
     {
       text: "Bungalow 7 is the last one on the row, a narrow box of weathered boards on stilts, with a single step and a teal door that squeaks. You push it open."
     },
-    { text: "A long plank room that smells of paint and old salt. Three iron beds stand in a row against the back wall, each with a footlocker at its head: one under a blue blanket, one under a red, one under a teal." },
-    { text: "There is a curtained window at the left end of the wall, and another above a wobbly desk and chair in the right-hand corner, and between them a faded tournament poster with a golden cup on it." },
-    { text: "A plant by the door. A low bookshelf. A teal rug. A ceiling fan that ticks on every fourth turn." },
+    { text: "A long plank room that smells of paint and old salt. Two iron beds stand side by side along the left-hand wall, one under an deep-blue blanket and one under a brick-red one, each with a trunk at its foot." },
+    { text: "The third bed, under a teal blanket, has the right-hand wall to itself, below a window with teal shutters and the sea in it. A desk and a stool sit under the window; a faded tournament poster with a golden cup hangs over the left-hand beds." },
+    { text: "A wardrobe and a tall mirror on the back wall, a surfboard somebody left behind leaning against it, a few playing cards scattered on the boards. A ceiling fan that ticks on every fourth turn." },
     { text: "Nobody's things are in it yet. Not a sock." },
     {
       say: "nathan",
@@ -730,21 +837,21 @@ scene("bungalow_seven_first", {
       mood: "happy"
     },
     { text: "He turns on the spot with his arms wide, like a man who has just been handed a country." },
-    { say: "baylee", text: "\"The middle one will hold me.\"" },
-    { text: "He sets his hat on the red blanket. The bed gives a worried creak." },
-    { say: "baylee", text: "\"If somebody else wants the corners.\"" },
+    { say: "baylee", text: "\"The one by the wall will hold me.\"" },
+    { text: "He sets his hat on the deep-blue blanket. The bed gives a worried creak." },
+    { say: "baylee", text: "\"If somebody else wants the window.\"" },
     {
       say: "nathan",
-      text: "\"The corners are the BEST. The left one has the sea in its window, I can see it from here, I can *smell* it. The right one has the desk. The desk has a window too, but it looks at the neighbours' wall.\"",
+      text: "\"The window one is the BEST. It has the sea in it, I can see it from here, I can *smell* it. AND the desk. The other one is next to Baylee, under the poster.\"",
       mood: "grin"
     },
-    { say: "nathan", text: "\"DIBS ON THE SEA! Left window! Dibs!\"", mood: "laughing" },
+    { say: "nathan", text: "\"DIBS ON THE SEA! Window bed! Dibs!\"", mood: "laughing" },
     {
-      prompt: "The sea bed, or the desk?",
+      prompt: "The sea bed, or the one by Baylee?",
       choice: [
-        { text: "\"Take the sea, Nathan. I'd rather have the desk, I need a table to lay out my deck.\"", goto: "opt_2" },
+        { text: "\"Take the sea, Nathan. I'll have the one by the poster. A wall at my back suits me.\"", goto: "opt_2" },
         {
-          text: "\"I'd like the sea too. Let's duel for it: the winner gets the left bed, the loser gets the desk.\"",
+          text: "\"I'd like the sea too. Let's duel for it: the winner gets the window bed, the loser gets the one by Baylee.\"",
           goto: "opt_3"
         },
         { text: "\"I don't mind. I'll take whatever is left.\"", goto: "opt_4" }
@@ -752,7 +859,7 @@ scene("bungalow_seven_first", {
     },
     { jump: "choiceend_1" },
     { label: "opt_2" },
-    { say: "rowan", text: "\"Take the sea, Nathan. I'd rather have the desk, I need a table to lay out my deck.\"" },
+    { say: "rowan", text: "\"Take the sea, Nathan. I'll have the one by the poster. A wall at my back suits me.\"" },
     { say: "nathan", text: "\"REALLY? You're giving me the SEA? Baylee, he's giving me the sea!\"", mood: "happy" },
     { say: "baylee", text: "\"I heard.\"" },
     {
@@ -773,7 +880,7 @@ scene("bungalow_seven_first", {
     { label: "opt_3" },
     {
       say: "rowan",
-      text: "\"I'd like the sea too. Let's duel for it: the winner gets the left bed, the loser gets the desk.\""
+      text: "\"I'd like the sea too. Let's duel for it: the winner gets the window bed, the loser gets the one by Baylee.\""
     },
     {
       say: "nathan",
@@ -782,7 +889,7 @@ scene("bungalow_seven_first", {
     },
     { say: "baylee", text: "\"Be quick. I'd like my dinner.\"" },
     {
-      text: "You sit on the teal blanket with the duffel for a table. Nathan drops cross-legged on the rug opposite, with his deck box in both hands, and the room goes very quiet in the way rooms go quiet round two people who care about the answer."
+      text: "You sit on the brick-red blanket with the duffel for a table. Nathan drops cross-legged on the floorboards opposite, with his deck box in both hands, and the room goes very quiet in the way rooms go quiet round two people who care about the answer."
     },
     {
       duel: "bed_duel",
@@ -797,7 +904,7 @@ scene("bungalow_seven_first", {
         },
         {
           say: "nathan",
-          text: "\"I'll take the desk! I'll be the *scholar* of the family! I'll be very scholarly at it!\"",
+          text: "\"I'll take the poster! I'll be Baylee's *neighbor*! I'll be a very neighborly neighbor!\"",
           mood: "happy"
         },
         {
@@ -810,6 +917,7 @@ scene("bungalow_seven_first", {
         // Nach Rowans Sieg: ein Booster aus Moms „Freunde-finden“-Vorrat.
         { text: "Then he plunges both arms into his duffel, rummages with the sound of a small landslide, and comes up holding a booster pack, still in its wrapper, at arm's length, like a summons." },
         { say: "nathan", text: "\"My MOM put three of these in my bag! She said they're for MAKING FRIENDS!\" He waggles it at you. \"You beat me for my own window on day ONE! I think that's the most friends two people can be!\"", mood: "happy" },
+        LEARN("nathan_x_mom_boosters"),
         { choice: [
           { text: "\"Thanks, Nathan. Tell her it worked.\"", steps: [
             { say: "rowan", text: "\"Thanks, Nathan. Tell her it worked.\"" },
@@ -825,10 +933,10 @@ scene("bungalow_seven_first", {
       ],
       onLose: [
         { say: "nathan", text: "\"THE SEA IS MINE! I'm going to say that again! THE SEA IS MINE!\"", mood: "laughing" },
-        { text: "He drops onto the blue blanket with his arms spread." },
+        { text: "He drops onto the teal blanket with his arms spread." },
         {
           say: "nathan",
-          text: "\"The desk is a very good desk, Rowan. It has a window on a wall. Walls are underrated.\"",
+          text: "\"The poster is a very good poster, Rowan. It has a cup on it. Cups are underrated.\"",
           mood: "laughing"
         },
         {
@@ -842,6 +950,8 @@ scene("bungalow_seven_first", {
         }
       ]
     },
+    LEARN("nathan_deck"),
+    WITNESS(["nathan", "baylee"], "rowan_deck"),
     { jump: "choiceend_1" },
     { label: "opt_4" },
     { say: "rowan", text: "\"I don't mind. I'll take whatever is left.\"" },
@@ -854,22 +964,25 @@ scene("bungalow_seven_first", {
     { label: "choiceend_1" },
     { when: (s)=>!((s.vars["bed_rowan"]==="left")), jump: "next_6" },
     {
-      text: "You drop your duffel on the blue blanket. The mattress gives a small, sullen creak. The sea hushes at the window just above the headboard."
+      text: "You drop your duffel on the teal blanket. The mattress gives a small, sullen creak. The sea hushes at the window above the headboard, and the desk is right there beneath it."
     },
     { jump: "end_5" },
     { label: "next_6" },
     {
-      text: "You drop your duffel on the teal blanket. The mattress gives a small, sullen creak. The desk is a few steps away, with the window over it, which does indeed look at the neighbours' wall."
+      text: "You drop your duffel on the brick-red blanket, against the left-hand wall beside Baylee's. The mattress gives a small, sullen creak. The poster's golden cup looks down at you."
     },
     { label: "end_5" },
     { say: "nathan", text: "\"Also I snore! So you know!\"" },
-    { say: "baylee", text: "\"He does.\"" },
-    { say: "nathan", text: "\"I DO! My mom says it's like living next to a chainsaw. A friendly chainsaw!\"" },
+    WITNESS(["rowan", "baylee"], "nathan_2"),
+    { say: "baylee", text: "\"How loud?\"" },
+    { say: "nathan", text: "\"LOUD! My mom says it's like living next to a chainsaw. A friendly chainsaw!\"" },
+    { text: "Baylee looks at the length of the room, then at his own bed, as if measuring the distance." },
     {
-      text: "There is a footlocker at the head of your bed. You open it. Inside is a folded letter in Aunt Dee's handwriting. You do not open it yet."
+      text: "There is a trunk at the foot of your bed. You open it. Inside is a folded letter in Aunt Dee's handwriting. You do not open it yet."
     },
     { think: "I live here now. This is where I live." },
-    { text: "Nathan turns to his corner and tips an entire duffel out onto his blanket. Baylee unpacks exactly four things, a folded blanket, a framed photograph, a tin of liniment and a coiled lasso, and sets each of them on his footlocker like a very small altar." },
+    { text: "Nathan turns to his corner and tips an entire duffel out onto his blanket. Baylee unpacks exactly four things, a folded blanket, a framed photograph, a tin of liniment and a coiled lasso, and sets each of them on his trunk like a very small altar." },
+    WITNESS(["rowan", "nathan"], "baylee_x_four_things"),
     { text: "Neither of them is going anywhere. Neither of them, you notice, is in a hurry to follow you either." },
     { flag: "unpacked_started" },
     { unflag: "follow_nathan" },
@@ -937,7 +1050,7 @@ scene("bungalow_baylee", {
   steps: [
     { when: (s)=>!(!!!s.flags["baylee_room_talked"]), jump: "next_2" },
     {
-      text: "The four things on Baylee's footlocker have not moved by a hair. He is sitting on the edge of the red bed with his hat in his hands, looking at the tournament poster as if it were a person he had been introduced to."
+      text: "The four things on Baylee's trunk have not moved by a hair. He is sitting on the edge of the deep-blue bed with his hat in his hands, looking at the tournament poster as if it were a person he had been introduced to."
     },
     { say: "baylee", text: "\"…Rowan.\" A small nod. \"It's a good room.\"" },
     { flag: "baylee_room_talked" },

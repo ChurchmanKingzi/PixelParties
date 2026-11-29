@@ -1268,7 +1268,9 @@ const BP_WAVE_MS = 150;     // Flip All mit mehreren Packs: Abstand der Wellen (
 
 // Props: packs [{ id, packId, variantId, cards, sold }] (oder `pending` = ein Pack), boosters (GET /api/boosters: price, sellback), sc (Kontostand), onSc(n),
 // onClaimed(data, info), onRipMore(data)
-function BoosterOpening({ packs: packsProp, pending, boosters, sc, onSc, onClaimed, onRipMore }) {
+// local (optional, Pixel Academy): { onAdd() } — die Karten gehören einem Story-Spielstand, nicht dem Account: dieselbe Öffnung und
+//   dieselben Tooltips, aber kein Abholen über den Server, kein „Sell Back!“, kein „Add and rip one more!“ und keine SC-Anzeige.
+function BoosterOpening({ packs: packsProp, pending, boosters, sc, onSc, onClaimed, onRipMore, local }) {
   const packs = packsProp || (pending ? [pending] : []);
   const n = packs.length, multi = n > 1;
   const first = packs[0] || {};
@@ -1524,12 +1526,13 @@ function BoosterOpening({ packs: packsProp, pending, boosters, sc, onSc, onClaim
   const sellTable = (boosters && boosters.sellback) || (window.PpRarities && window.PpRarities.SELLBACK) || {};
   const ripCost = packPrice * n;
   // Am Glücksrad gewonnene Packs: kein „Add and rip one more“ (der Nachkauf kostet SC und gehört zum Shop-Kauf)
-  const noRip = (packsProp || (pending ? [pending] : [])).some(p => p && p.source === 'wheel');
+  const noRip = !!local || (packsProp || (pending ? [pending] : [])).some(p => p && p.source === 'wheel');
   const canRip = (sc || 0) >= ripCost;       // Gutschriften aus Sell Back stehen schon im Kontostand
   const ids = packs.map(p => p.id);
 
   const claim = async () => {
     if (claiming) return;
+    if (local) { setClaiming(true); bpPlay('shop_purchase', { volume: 0.8 }); local.onAdd && local.onAdd(); return; }
     setClaiming(true); setErr(''); setNote('');
     try {
       const r = await window.ppBoosterApi.claim(ids);
@@ -1587,7 +1590,7 @@ function BoosterOpening({ packs: packsProp, pending, boosters, sc, onSc, onClaim
     const [pi, i] = where[g];
     return (
       <BpCard key={g} idx={g} card={c} geom={blockGeom} slot={slot} open={!!flipped[g]} quick={flipped[g] === 'q'} hold={Math.round((BP_FACE_DELAY[c.rarity] || 0) / BP_TAKT)} hot={hover === g}
-        sold={soldArr[pi] === i} sellOff={soldArr[pi] >= 0 || selling || claiming} sellValue={sellTable[c.rarity] || 0} onSell={sell}
+        sold={soldArr[pi] === i} sellOff={soldArr[pi] >= 0 || selling || claiming} sellValue={local ? 0 : (sellTable[c.rarity] || 0)} onSell={sell}
         multi={multi} scrollRef={scrollRef} regEl={regEl} onSeen={onSeen}
         onEdge={onEdge} onDone={onCardDone} onClick={(k) => { mixRef.current = 1; flip(k); }} onHover={(k, on) => setHover(on ? k : (h => (h === k ? -1 : h)))} />
     );
@@ -1673,7 +1676,7 @@ function BoosterOpening({ packs: packsProp, pending, boosters, sc, onSc, onClaim
           {note && <div className="bp-hint bp-hint-warn">{note}</div>}
         </div>
       )}
-      {phase === 'cards' && (
+      {phase === 'cards' && !local && (
         <div className={'bp-sc' + (scHit ? ' bp-sc-hit' : '')} key={scHit ? 'hit' + scHit.key : 'idle'} title="Your Smug Coins">
           <img src="/data/sc.png" className="bp-coin" alt="" /> {sc || 0}
           {scHit && <span className="bp-sc-plus">+{scHit.n}</span>}

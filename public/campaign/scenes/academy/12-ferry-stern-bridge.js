@@ -3,6 +3,7 @@
 // Beim Übertragen: helpers.story (= { world, scenes }) und helpers.data (Personen, Bezeichnungen; siehe data.json) muss der Lader bereitstellen;
 // io.popup({ type: 'aff' | 'met' | 'deck', … }) ist optional (ohne es entfallen nur die Einblendungen).
 // Der Runner muss Texte als Funktion erlauben (text: (s) => …, ausgewertet mit dem Spielstand) und beim card-Schritt die Seltenheit (rarity) beachten; s.deck = Rowans aktuelles Deck, s.owned = Sammlung je Seltenheit.
+const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION } = helpers;
 scene("stern_first", {
   once: true,
   background: "ferry_stern",
@@ -13,8 +14,12 @@ scene("stern_first", {
     { text: "The open after deck: a long white wake running back to an empty horizon, gulls riding the air above the flagstaff, a wire luggage cage stacked to the top with trunks." },
     { text: "One bench stands dry under a blue-and-white striped awning, a lifebuoy hung on the rail beside it. The rest of the planking shines with spray." },
     { text: "It is quieter here than forward. The mainland is gone." },
-    { text: "Half a dozen people are scattered across the deck, each in their own small piece of calm, and none of them is quarrelling with anybody. A girl is reciting to the gulls." },
+    { show: "marit" },
+    { text: "Half a dozen people are scattered across the deck, each in their own small piece of calm, and none of them is quarreling with anybody. A girl is reciting to the gulls." },
+    LEARN("marit_x_declaims"),
+    { show: ["ashton", "victoria"] },
     { text: "A boy is standing very nobly at the rail holding a rose. Beside the cage, a very still girl in a ruffled dress sits alone under a parasol." },
+    LEARN("ashton_1", "victoria_1"),
     { think: "So this is where people go who want to meet each other." },
     { time: 3 }
   ]
@@ -26,7 +31,7 @@ scene("stern_wake", {
       text: "The wake is a long white seam, stitched behind the ship and closing as it goes. Gulls ride the air above it with their wings fixed, barely moving. They watch the water like accountants."
     },
     {
-      text: "You stand at the rail with the wind behind you and say nothing to anyone. It is, you realise, the longest you have been quiet since you got on the boat."
+      text: "You stand at the rail with the wind behind you and say nothing to anyone. It is, you realize, the longest you have been quiet since you got on the boat."
     },
     { think: "Nobody is looking at me. Nobody is waiting for me to do anything." },
     { text: "It feels, for a moment, like a gift." },
@@ -34,6 +39,7 @@ scene("stern_wake", {
     {
       text: "Something small and round has rolled into the corner by the scuppers and is rattling there with every swell. A black lens cap, with a name scratched inside it in careful capitals: LUND P."
     },
+    LEARN("pippa_x_camera"),
     { think: "Somebody on this ship is going to be very unhappy about this." },
     { item: "Pippa's lens cap" },
     { flag: "found_lenscap" },
@@ -64,6 +70,7 @@ scene("stern_cage", {
     },
     { text: "You read some. HALVORSEN B. — FRAGILE (a very large hard case that you suspect holds nothing breakable at all)." },
     { text: "WHISPER N. — OPEN ME AND DIE (a battered duffel, with a smaller, tidier label beneath that says in another hand: *please don't*). CAPULET V. — HANDLE WITH GRACE. LUND P. — CAMERA, DON'T. THANA O. — one small bag, tied twice." },
+    LEARN("nathan_x_duffel_label", "pippa_x_camera", "livvie_x_one_small_bag"),
     {
       text: "At the bottom of the pile, sagging, you find your own duffel. The label says, in Aunt Dee's handwriting: ROWAN — CALL HER WHEN YOU LAND."
     },
@@ -94,7 +101,8 @@ scene("bridge_first", {
       text: "You take the iron stair two steps at a time. The wing at the top has a rope rail, a brass bell, a lifebuoy, and a fire axe in a red frame beside a clipboard."
     },
     { text: "The wheelhouse door stands open on its hook. Inside is a bright room of brass and polished wood: a big spoked wheel on a red rug, two banks of dials, a chart table." },
-    { text: "Through the front windows lies the island, dead ahead and larger now, its grey cone trailing a thread of smoke." },
+    { text: "Through the front windows lies the island, dead ahead and larger now, its gray cone trailing a thread of smoke." },
+    { show: "abel" },
     { text: "A man in a navy suit and a blue bowler hat stands at the wheel with his feet apart, talking without turning round." },
     { text: "Out on the wing, if you lean over the rail, the whole ship lies below you." },
     { time: 3 }
@@ -104,6 +112,7 @@ scene("bridge_first", {
 scene("bridge_overlook", {
   steps: [
     { text: "You step back out onto the wing. From up here you can see who is where. A knot of people at the lounge stair. A girl on the stern rail with her feet over the wake." },
+    { show: ["nathan", "baylee"] },
     { text: "A small crowd round a bollard where somebody is waving an arm at the gulls. Nathan, a spiky dot, in motion on the fore deck, talking at a very tall dot." },
     { when: (s)=>!(!!s.flags["table_resolved"]), jump: "next_2" },
     {
@@ -141,7 +150,7 @@ scene("bridge_plate", {
 scene("bridge_chart", {
   steps: [
     { text: "The chart is pinned flat by a chipped mug that says WORLD'S OKAYEST CAPTAIN." },
-    { text: "It shows the island as a rough, blunt oval with a volcano at the centre, the pier on the south coast, a bay with the town on its western curve, and a dotted line round the north shore labelled, in a very old hand, DO NOT." },
+    { text: "It shows the island as a rough, blunt oval with a volcano at the center, the pier on the south coast, a bay with the town on its western curve, and a dotted line round the north shore labeled, in a very old hand, DO NOT." },
     { text: "Somebody has drawn a small boat on the south side, dead on the pier, and written: *tie up 10.40*." },
     { when: (s)=>!(!!s.flags["follow_nathan"]), jump: "next_2" },
     { say: "nathan", text: "\"That's US! That little dot is US!\"", mood: "happy" },

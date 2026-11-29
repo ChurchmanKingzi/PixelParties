@@ -12,10 +12,10 @@ scene("ferry_prologue", {
       text: "The ferry left the mainland at half past ten last night. Nine and a half hours of black water, one bench under a lifeboat, a cocoa you paid for with the last of your real money, and a string of naps that never quite counted as sleep."
     },
     {
-      text: "Now the sky over the bow has gone the colour of weak tea, and on the very edge of it, where the water stops, there is something that is not cloud."
+      text: "Now the sky over the bow has gone the color of weak tea, and on the very edge of it, where the water stops, there is something that is not cloud."
     },
     {
-      text: "An island. It is still far off, a grey smudge slowly deciding to become a cone, with a thin thread of smoke above it. Caldera Key. Pixel Academy."
+      text: "An island. It is still far off, a gray smudge slowly deciding to become a cone, with a thin thread of smoke above it. Caldera Key. Pixel Academy."
     },
     {
       text: "Two weeks ago you were folding other people's sheets in Aunt Dee's laundromat, phone propped against the detergent shelf, climbing the online ladder one match at a time between dryer cycles."
@@ -44,11 +44,11 @@ scene("ferry_prologue", {
       text: "Behind the pouch, a single stiff page: the uniform guide. It is the only part of the letter written like a rulebook, so you have learned it by heart as well."
     },
     { text: "The JACKET is your major. Red is Competitive Play, gold is Game Design, black is Auxiliary." },
-    { text: "The COLLAR is your rank, which means your dorm, and the Academy does not pretend otherwise: white with a gold edge for Spectral at the top, blue for Rare in the middle, plain grey for the Commons at the foot." },
+    { text: "The COLLAR is your rank, which means your dorm, and the Academy does not pretend otherwise: white with a gold edge for Spectral at the top, blue for Rare in the middle, plain gray for the Commons at the foot." },
     { text: "At the bottom, in smaller print: \"Rank is where you start. It is not where you finish.\"" },
-    { think: "Red jacket, grey collar. Competitive Play, and the bottom rung. Fine. I've started from lower." },
+    { think: "Red jacket, gray collar. Competitive Play, and the bottom rung. Fine. I've started from lower." },
     { text: "Yours will be issued on arrival, the letter says. The others received theirs in the post a month ago." },
-    { text: "The deck around you is filling up: duffel bags, deck boxes, thirty-odd people your age in stiff new jackets, mostly red, some gold, a few black, each with a collar of white-and-gold, blue or grey." },
+    { text: "The deck around you is filling up: duffel bags, deck boxes, thirty-odd people your age in stiff new jackets, mostly red, some gold, a few black, each with a collar of white-and-gold, blue or gray." },
     { text: "Every one of them is a stranger. You are the only person on deck in a rain jacket, and the only one who looks like it." },
     { text: "A loudspeaker crackles above the wheelhouse." },
     {
@@ -63,6 +63,7 @@ scene("ferry_prologue", {
       mood: "laughing",
       shake: true
     },
+    LEARN("nathan_1"),
     {
       text: "The shout comes from about a foot behind your ear. Its owner has a square face, spiky charcoal hair standing up like a crown with one magenta clip at the temple, a chipped front tooth and the widest grin you have seen all week. He points at the volcano with his whole arm."
     },
@@ -70,13 +71,15 @@ scene("ferry_prologue", {
     {
       text: "The \"big guy\" is not hard to find. He is the tallest person on the deck by a head and a half, in a straw hat as wide as a cartwheel, sunburnt, built like a barn door, his jacket slung over one shoulder, and he stands with his shoulders pulled in so that people can get past him."
     },
+    LEARN("baylee_x_holds_small"),
     { say: "baylee", alias: "Very tall boy in a straw hat", text: "\"…I see it.\"", mood: "shy" },
     {
       say: "nathan",
       alias: "Spiky-haired boy",
-      text: "\"Nathan Whisper! War Counselors, best deck in the format, don't let anyone tell you different. You look wrecked. You a first-year too? What dorm? I'm the Commons, grey collar, I figure grey's the best colour, it goes with everything.\"",
+      text: "\"Nathan Whisper! War Counselors, best deck in the format, don't let anyone tell you different. You look wrecked. You a first-year too? What dorm? I'm the Commons, gray collar, I figure gray's the best color, it goes with everything.\"",
       mood: "happy"
     },
+    LEARN("nathan_deck", "nathan_x_dorm", "nathan_x_loves_gray"),
     {
       run: (s,io)=>{ s.names = s.names || {}; if (!s.names["nathan"]) s.names["nathan"] = "Nathan Whisper"; if (io && io.popup && !s.flags["met_nathan"]) io.popup({ type: 'met', id: "nathan", name: "Nathan Whisper" }); }
     },
@@ -89,8 +92,9 @@ scene("ferry_prologue", {
     {
       say: "baylee",
       alias: "Very tall boy in a straw hat",
-      text: "\"Baylee. Commons too. …He has been like this since the harbour.\""
+      text: "\"Baylee. Commons too. …He has been like this since the harbor.\""
     },
+    LEARN("baylee_x_dorm"),
     {
       run: (s,io)=>{ s.names = s.names || {}; if (!s.names["baylee"]) s.names["baylee"] = "Baylee"; if (io && io.popup && !s.flags["met_baylee"]) io.popup({ type: 'met', id: "baylee", name: "Baylee" }); }
     },
@@ -125,6 +129,7 @@ scene("ferry_prologue", {
       say: "rowan",
       text: "\"Rowan Vance. Yes, first-year, and I think I'm in the Commons as well, bungalow seven. I only got my housing two weeks ago, so I'm still catching up on what any of this means.\""
     },
+    WITNESS(["nathan", "baylee"], "rowan_x_bungalow7"),
     {
       add: { aff_nathan: 1 }
     },
@@ -164,6 +169,7 @@ scene("ferry_prologue", {
       say: "rowan",
       text: "\"Yes, that's me. I won the Wildcard Qualifier two weeks ago, the last open seat of the year. I still feel a bit strange saying it out loud.\""
     },
+    WITNESS(["nathan", "baylee"], "rowan_x_wildcard"),
     {
       say: "nathan",
       text: "\"THE LAST OPEN SEAT! Baylee, he got the last seat! That's like winning the lottery but with cards!\"",
@@ -177,6 +183,7 @@ scene("ferry_prologue", {
     },
     { say: "rowan", text: "\"Please don't tell everyone. I only just got here.\"" },
     { say: "nathan", text: "\"I'm already telling everyone!\"", mood: "laughing" },
+    LEARN("nathan_x_tells_everyone"),
     { flag: "told_wildcard" },
     { flag: "ship_knows_wildcard" },
     { jump: "choiceend_5" },
@@ -185,6 +192,7 @@ scene("ferry_prologue", {
       say: "rowan",
       text: "\"Yes. But I would honestly rather the whole boat didn't hear about it before I've even found the lounge.\""
     },
+    WITNESS(["nathan", "baylee"], "rowan_x_wildcard"),
     {
       say: "nathan",
       text: "\"Oh. OH. You're shy! That's fine! I get it! I'll only tell, like, half the boat!\"",
@@ -193,21 +201,24 @@ scene("ferry_prologue", {
     { say: "baylee", text: "\"Nathan.\"" },
     { say: "nathan", text: "\"A quarter! A QUARTER of the boat.\"", mood: "grin" },
     { say: "baylee", text: "\"He will tell all of it.\"" },
+    LEARN("nathan_x_tells_everyone"),
     { say: "nathan", text: "\"I will tell all of it.\"", mood: "laughing" },
     { flag: "told_wildcard" },
     { flag: "ship_knows_wildcard" },
     { jump: "choiceend_5" },
     { label: "opt_8" },
     { say: "rowan", text: "\"That's me. Does the betting pool pay out to the winner of the mystery? I'd like a cut.\"" },
+    WITNESS(["nathan", "baylee"], "rowan_x_wildcard"),
     {
       say: "nathan",
       text: "\"A CUT! Baylee, he wants a CUT! Tomi is holding the pool, Tomi is going to cry!\"",
       mood: "laughing"
     },
+    LEARN("tomi_2"),
     { say: "baylee", text: "\"Tomi will not cry. Tomi will invoice.\"" },
     {
       say: "nathan",
-      text: "\"Rowan, you're my favourite! I've known you for ninety seconds and you're my favourite!\"",
+      text: "\"Rowan, you're my favorite! I've known you for ninety seconds and you're my favorite!\"",
       mood: "grin"
     },
     { flag: "told_wildcard" },
@@ -226,7 +237,7 @@ scene("ferry_prologue", {
     { say: "baylee", text: "\"Like a bartender.\"" },
     {
       say: "nathan",
-      text: "\"Like a WIZARD bartender. Okay. I like you. You asked ME a question. Nobody asked me a question since the harbour, they all just ran away!\"",
+      text: "\"Like a WIZARD bartender. Okay. I like you. You asked ME a question. Nobody asked me a question since the harbor, they all just ran away!\"",
       mood: "grin"
     },
     {
@@ -258,16 +269,19 @@ scene("ferry_prologue", {
       text: "\"Okay, listen. Down those steps there's a lounge with an actual card table, green felt and everything. A guy in white gloves has sat at it since before dawn. Gideon something. Won three in a row.\"",
       mood: "laughing"
     },
+    LEARN("gideon_1"),
     {
       say: "nathan",
       text: "\"And there's this tiny girl with green hair, Inya, she's been waiting twenty minutes to play him and he won't. He just sits there. And a kid called Tomi is taking bets on it. Bets! On a boat!\"",
       mood: "grin"
     },
+    LEARN("gideon_x_refuses_inya", "tomi_2"),
     {
       say: "nathan",
       text: "\"Also, at the back there's a girl with three treasure chests. Real ones. I counted. And the captain lets you look at the steering wheel if you ask nice.\"",
       mood: "happy"
     },
+    LEARN("jessica_1"),
     {
       text: "Under the wheelhouse a door stands open on a flight of steps. You can hear it from here: cards slapping on felt, a girl's voice, quick and sharp, and a second voice that stays low and does not hurry. A few people on the benches have turned their heads that way."
     },
@@ -299,7 +313,7 @@ scene("ferry_prologue", {
     { jump: "choiceend_9" },
     { label: "opt_12" },
     {
-      text: "Nathan's mouth opens, thinks better of it, and closes. It is perhaps the longest he has been silent since the harbour."
+      text: "Nathan's mouth opens, thinks better of it, and closes. It is perhaps the longest he has been silent since the harbor."
     },
     { say: "baylee", text: "\"Let him look, Nathan.\"" },
     { say: "nathan", text: "\"I'll be around! I'm always around! I'm on the whole ship!\"" },
@@ -336,6 +350,7 @@ scene("ship_figures_it_out", {
     },
     { think: "Well. That didn't take long." },
     { flag: "ship_knows_wildcard" },
+    WITNESS(["nathan", "baylee", "ed", "inya", "rana", "freya", "fiona", "tobias", "livvie", "hedda", "trixie", "leona", "dmitri", "maisie", "viktor", "tomi", "sammy", "eberhart", "mikoto", "teobalt", "junho", "cas", "rafa", "marit", "eloise", "noor", "sunny", "pippa", "victoria", "georgie", "jessica", "anni", "ashton", "gideon", "magnus", "freddie", "branden"], "rowan_x_wildcard", "rowan_x_no_jacket"),
     { time: 0 }
   ]
 });
@@ -349,7 +364,7 @@ scene("deck_rail", {
     { label: "next_2" },
     { when: (s)=>!((s.minutes<600)), jump: "next_3" },
     {
-      text: "The island has grown a mountain. A real one: a grey cone with a thread of smoke and jungle running down its flanks to pale sand. A white speck at its foot has become a lighthouse."
+      text: "The island has grown a mountain. A real one: a gray cone with a thread of smoke and jungle running down its flanks to pale sand. A white speck at its foot has become a lighthouse."
     },
     { jump: "end_1" },
     { label: "next_3" },
@@ -359,6 +374,7 @@ scene("deck_rail", {
     { label: "end_1" },
     { think: "In two weeks I will be on a real table in front of real people. I will be fine. I will be fine." },
     { when: (s)=>!(!!!s.flags["follow_nathan"]), jump: "next_6" },
+    { show: "nathan" },
     { text: "Somewhere behind you Nathan is telling somebody about the plate." },
     { jump: "end_5" },
     { label: "next_6" },
@@ -391,15 +407,16 @@ scene("deck_collars", {
       text: "Jackets first, because they are easy: red for Competitive Play, the biggest share, perhaps fifteen of them. Nearly as many gold for Game Design, who carry sketchbooks. As many black for Auxiliary, who carry clipboards and look as if they are already running something."
     },
     {
-      text: "Then collars, which are the interesting part. The white-and-gold ones, Spectral, stand a little apart from the others without seeming to try. The blue ones, Rare, are scattered through the crowd. The grey ones, the Commons, hold their bags in both arms."
+      text: "Then collars, which are the interesting part. The white-and-gold ones, Spectral, stand a little apart from the others without seeming to try. The blue ones, Rare, are scattered through the crowd. The gray ones, the Commons, hold their bags in both arms."
     },
     {
-      text: "You count eight white, twelve blue, seventeen grey. That makes thirty-seven, and the one without a collar at all is the thirty-eighth."
+      text: "You count eight white, twelve blue, seventeen gray. That makes thirty-seven, and the one without a collar at all is the thirty-eighth."
     },
     { text: "Rank, printed on every shoulder. You wonder how long it takes for people to stop reading it." },
     { flag: "counted_collars" },
     { when: (s)=>!(!!s.flags["follow_nathan"]), jump: "next_2" },
-    { say: "nathan", text: "\"Grey is the BEST colour, I decided. It goes with EVERYTHING.\"", mood: "happy" },
+    { say: "nathan", text: "\"Gray is the BEST color, I decided. It goes with EVERYTHING.\"", mood: "happy" },
+    LEARN("nathan_x_loves_gray"),
     { when: (s)=>!(!!s.flags["follow_baylee"]), jump: "next_4" },
     { say: "baylee", text: "\"The white-and-gold ones have a tower.\"" },
     { say: "nathan", text: "\"I HEARD about the tower! I heard it has a fountain!\"", mood: "grin" },
@@ -417,7 +434,7 @@ scene("deck_lighthouse", {
       text: "You borrow the captain's trick of squinting at the horizon, and there it is: a white pencil stroke on the cliff south of the bay. The lighthouse."
     },
     {
-      text: "Beyond it, as the ferry swings its nose, you catch a second tower on the cliff and a thin white line of beach with a row of tiny roofs along it. The Commons, if the rumours are true. They look like a row of sugar cubes."
+      text: "Beyond it, as the ferry swings its nose, you catch a second tower on the cliff and a thin white line of beach with a row of tiny roofs along it. The Commons, if the rumors are true. They look like a row of sugar cubes."
     },
     { flag: "saw_commons_roofs" },
     { when: (s)=>!(!!s.flags["follow_nathan"]), jump: "next_2" },
@@ -485,7 +502,7 @@ scene("ferry_nathan", {
       mood: "happy"
     },
     { say: "rowan", text: "\"That's — fair.\"" },
-    { say: "nathan", text: "\"No offence!\"", mood: "laughing" },
+    { say: "nathan", text: "\"No offense!\"", mood: "laughing" },
     {
       add: { aff_nathan: 1 }
     },
@@ -605,7 +622,7 @@ scene("ferry_baylee", {
     { text: "A pause long enough to watch a gull cross the sky." },
     {
       say: "baylee",
-      text: "\"Met him at the harbour. Sat next to me on the bus. Told me about his whole family before the first stop.\""
+      text: "\"Met him at the harbor. Sat next to me on the bus. Told me about his whole family before the first stop.\""
     },
     {
       say: "baylee",
@@ -663,7 +680,7 @@ scene("ferry_baylee", {
     { say: "baylee", text: "\"It's fine. I take up room.\"" },
     { say: "rowan", text: "\"I think you take up exactly the right amount.\"" },
     { say: "baylee", text: "\"…\"" },
-    { text: "His ears go the colour of the hat." },
+    { text: "His ears go the color of the hat." },
     { say: "baylee", text: "\"Thanks.\"" },
     {
       run: (s)=>{ s.notes = s.notes || {}; const a = (s.notes["baylee"] = s.notes["baylee"] || []); if (a.indexOf("People walk round him instead of saying hello. Nathan did say hello first.") < 0) a.push("People walk round him instead of saying hello. Nathan did say hello first."); }
@@ -867,7 +884,7 @@ scene("ferry_ed", {
     },
     {
       say: "ed",
-      text: "\"Do you know how long it's been since I saw water I couldn't walk across? This is the best thing that ever happened to me. Don't tell my mum, she'll think I've become soft.\""
+      text: "\"Do you know how long it's been since I saw water I couldn't walk across? This is the best thing that ever happened to me. Don't tell my mom, she'll think I've become soft.\""
     },
     { say: "rowan", text: "\"I won't.\"" },
     { say: "ed", text: "\"What's yours?\"" },
@@ -979,7 +996,7 @@ scene("ferry_ed", {
     { jump: "choiceend_17" },
     { label: "opt_19" },
     { say: "rowan", text: "\"Maybe later. I want to see the rest of the ship.\"" },
-    { say: "ed", text: "\"Later! Great! Later's my second favourite time!\"" },
+    { say: "ed", text: "\"Later! Great! Later's my second favorite time!\"" },
     { jump: "choiceend_17" },
     { label: "opt_20" },
     { say: "rowan", text: "\"First, tell me about the ranch.\"" },
@@ -1019,7 +1036,7 @@ scene("ferry_georgie", {
     {
       text: "There is something curiously still about her. It is not calm. It is more the stillness of a small animal that has learned that moving is what gets you noticed."
     },
-    { text: "She notices you looking, and goes the colour of a tomato." },
+    { text: "She notices you looking, and goes the color of a tomato." },
     { say: "georgie", alias: "Girl with the plush dragon", text: "\"Sorry. Was I — is this your rope?\"" },
     {
       choice: [
@@ -1091,7 +1108,7 @@ scene("ferry_georgie", {
     { label: "opt_11" },
     { say: "rowan", text: "\"Is that a dragon on your bag?\"" },
     {
-      text: "A green plush dragon hangs from her backpack by one wing, much loved and slightly grey around the edges."
+      text: "A green plush dragon hangs from her backpack by one wing, much loved and slightly gray around the edges."
     },
     { say: "georgie", text: "\"Ember.\"" },
     { text: "It is almost a whisper." },
@@ -1460,7 +1477,7 @@ scene("ferry_mikoto", {
     {
       choice: [
         { text: "It's all right, really. I'm Rowan. And I think the gull won that one fair and square.", goto: "opt_4" },
-        { text: "\"Don't apologise to the gull. I'm Rowan. Are you all right?\"", goto: "opt_5" }
+        { text: "\"Don't apologize to the gull. I'm Rowan. Are you all right?\"", goto: "opt_5" }
       ]
     },
     { jump: "choiceend_3" },
@@ -1471,11 +1488,11 @@ scene("ferry_mikoto", {
     {
       say: "mikoto",
       alias: "Apologetic boy",
-      text: "\"She's called Mrs Pemberton. I decided. She's very good at what she does.\""
+      text: "\"She's called Mrs. Pemberton. I decided. She's very good at what she does.\""
     },
     { jump: "choiceend_3" },
     { label: "opt_5" },
-    { say: "rowan", text: "\"Don't apologise to the gull. I'm Rowan. Are you all right?\"" },
+    { say: "rowan", text: "\"Don't apologize to the gull. I'm Rowan. Are you all right?\"" },
     { say: "mikoto", alias: "Apologetic boy", text: "\"Oh — yes. No. A bit. I'm — thank you for asking, nobody asks.\"" },
     {
       say: "mikoto",
@@ -1489,7 +1506,7 @@ scene("ferry_mikoto", {
     },
     { flag: "met_mikoto" },
     { when: (s)=>!(!!s.flags["follow_nathan"]), jump: "next_7" },
-    { say: "nathan", text: "\"He apologised to a GULL!\"", mood: "laughing" },
+    { say: "nathan", text: "\"He apologized to a GULL!\"", mood: "laughing" },
     { when: (s)=>!(!!s.flags["follow_baylee"]), jump: "next_9" },
     { say: "baylee", text: "\"I would have too. It was a big gull.\"" },
     { label: "next_9" },
@@ -1576,7 +1593,7 @@ scene("ferry_mikoto", {
     { when: (s)=>!(!!!s.flags["flag_mikoto_game"]), jump: "next_19" },
     {
       say: "mikoto",
-      text: "\"Rowan! Hi. Hello. Would you — would you like a game? You don't have to. I'll understand. I'm a bit — I'll apologise all the way through.\""
+      text: "\"Rowan! Hi. Hello. Would you — would you like a game? You don't have to. I'll understand. I'm a bit — I'll apologize all the way through.\""
     },
     {
       choice: [

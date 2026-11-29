@@ -5,7 +5,7 @@ scene("shop_nathan", {
     { say: "rowan", text: "\"War Counselors. You said best deck in the format. Talk me through it.\"" },
     {
       say: "nathan",
-      text: "\"SIX different dudes! Censpartan, Cykyran, Gorinthian, Harpthenean, Minocrete, Thebinxan, I can say them ALL, I practised in the shower! You play one a turn and every dude is better for every OTHER dude on the table. It's basically Thanksgiving!\"",
+      text: "\"SIX different dudes! Censpartan, Cykyran, Gorinthian, Harpthenean, Minocrete, Thebinxan, I can say them ALL, I practiced in the shower! You play one a turn and every dude is better for every OTHER dude on the table. It's basically Thanksgiving!\"",
       mood: "happy"
     },
     { text: "Rowan's eyes have drifted out of focus. His lips are moving a half-second ahead of his voice." },
@@ -189,7 +189,7 @@ scene("deck_georgie", {
     { say: "rowan", text: "\"Would it be all right if I asked what you play? You can say no.\"" },
     {
       say: "georgie",
-      text: "\"It's — Hatchery. Dragons and eggs. Rubin and Kit and Luna Pele, she's — it's fine. It's a good deck.\""
+      text: "\"It's — Hatchery. Dragons and eggs. Rubin and Asriel and Luna Pele, she's — it's fine. It's a good deck.\""
     },
     { say: "georgie", text: "\"Sorry. I said it too quietly.\"" },
     {
@@ -454,7 +454,7 @@ scene("deck_inya", {
     { text: "Rowan's eyes have unfocused. His voice runs on under his breath." },
     {
       say: "rowan",
-      text: "\"…Bubbles soaks the hits. Cute Bunny, Cheering Rabbit, Town Guard, wide and cheap. Haressassins shoot from the turn after they land. Bunny Bombs ticking in the back, and she picks when it goes. Deepsea Idol and Thicket for cover.\" A pause. \"Fast. Thin. Bubbles falls, everything falls.\""
+      text: "\"…Bubbles soaks the hits. Cute Bunny, Cheering Rabbit, Town Guard, wide and cheap. Haressassins strike every turn, from the turn after they land. Bunny Bombs ticking in the back, and she picks when it goes. Deepsea Idol and Thicket for cover.\" A pause. \"Fast. Thin. Bubbles falls, everything falls.\""
     },
     { say: "inya", text: "\"…\"" },
     { text: "She looks at him for a long moment." },
@@ -715,7 +715,7 @@ scene("deck_jessica", {
     {
       choice: [
         {
-          text: "Three caskets of jewellery. Is the deck the same idea? Everything you own piled onto one hero, Sun Sword, Warhorse?",
+          text: "Three caskets of jewelry. Is the deck the same idea? Everything you own piled onto one hero, Sun Sword, Warhorse?",
           goto: "opt_4",
           hint: "From her caskets"
         },
@@ -727,14 +727,14 @@ scene("deck_jessica", {
     { label: "opt_4" },
     {
       say: "rowan",
-      text: "\"Three caskets of jewellery. Is the deck the same idea? Everything you own piled onto one hero, Sun Sword, Warhorse?\""
+      text: "\"Three caskets of jewelry. Is the deck the same idea? Everything you own piled onto one hero, Sun Sword, Warhorse?\""
     },
     { say: "jessica", text: "\"How lovely.\"" },
     { text: "The most gracious tilt of the head." },
     { say: "jessica", text: "\"That was a considered guess. Dowry.\"" },
     {
       say: "jessica",
-      text: "\"I out-spend people, Rowan. Willy takes five cards or a pile of gold, and all of it goes into jewellery for Boris.\""
+      text: "\"I out-spend people, Rowan. Willy takes five cards or a pile of gold, and all of it goes into jewelry for Boris.\""
     },
     {
       add: { aff_jessica: 3 }
@@ -764,7 +764,7 @@ scene("deck_jessica", {
       say: "rowan",
       text: "\"…Wealth. Treasure Chest. Mimic. A gold pile nobody else has. Sun Sword, Warhorse, the Vampiric Sword when it comes. All on Boris. Heavy Hit stuns, Quick Attack swings again, heals off the damage. Golden Apple borrows a hero of mine.\" A pause. \"Everything she paid for sits on one hero. Freeze him, stun him — the whole dowry sits.\""
     },
-    { say: "jessica", text: "\"You read the hero card.\" She says it quietly. \"Most people read the jewellery.\"" },
+    { say: "jessica", text: "\"You read the hero card.\" She says it quietly. \"Most people read the jewelry.\"" },
     {
       run: (s,io)=>{ if (io && io.popup && !s.flags["deck_known_jessica"]) io.popup({ type: 'deck', id: "jessica" }); }
     },
@@ -894,7 +894,7 @@ scene("deck_victoria", {
     { text: "Rowan's eyes have unfocused, and for a few seconds the words come out without a face behind them." },
     {
       say: "rowan",
-      text: "\"…Moonlight Butterfly. Cute Bird, no Phoenix behind it. Rainbow's Arrow. Angelfeather Arrow, an arrow with no attack. Gems, every colour. Heal. Healing Melody. Golden Apple — borrows a hero of mine. Magic Ruby. No engine. No finisher. Wins if I beat myself.\""
+      text: "\"…Moonlight Butterfly. Cute Bird, no Phoenix behind it. Rainbow's Arrow. Angelfeather Arrow, an arrow with no attack. Gems, every color. Heal. Healing Melody. Golden Apple — borrows a hero of mine. Magic Ruby. No engine. No finisher. Wins if I beat myself.\""
     },
     { text: "He blinks. His eyes come back. He has said all of that out loud." },
     {
@@ -965,7 +965,7 @@ scene("deck_sunny", {
     { text: "Rowan's mouth moves before his voice does, low and quick." },
     {
       say: "rowan",
-      text: "\"…Pengu, Polar, Snobbit, Snowman. Skates for an extra slide. Spikeblock. Whoolmoth once every hero has a creature. Every Slippery slides into the neighbouring hero each turn, and every slide does something. Ingo gets paid per slide.\" A beat. \"Middle hero falls, outer ones aren't neighbours. Right.\""
+      text: "\"…Pengu, Polar, Snobbit, Snowman. Skates for an extra slide. Spikeblock. Whoolmoth once every hero has a creature. Every Slippery slides into the neighboring hero each turn, and every slide does something. Ingo gets paid per slide.\" A beat. \"Middle hero falls, outer ones aren't neighbors. Right.\""
     },
     { say: "sunny", text: "\"…Oh, he's *good*.\"" },
     { text: "She says it to the gulls." },
@@ -986,7 +986,7 @@ scene("deck_marit", {
     {
       choice: [
         {
-          text: "\"Hair like two flames, two orange bows in it, a scarf the colour of coals, and you stepped onto a bollard like it was a stage. Let me guess: Phoenix.\"",
+          text: "\"Hair like two flames, little enamel flames pinned all through it, and you stepped onto a bollard like it was a stage. Let me guess: Phoenix.\"",
           goto: "opt_4",
           hint: "From her look"
         },
@@ -998,7 +998,7 @@ scene("deck_marit", {
     { label: "opt_4" },
     {
       say: "rowan",
-      text: "\"Hair like two flames, two orange bows in it, a scarf the colour of coals, and you stepped onto a bollard like it was a stage. Let me guess: Phoenix.\""
+      text: "\"Hair like two flames, little enamel flames pinned all through it, and you stepped onto a bollard like it was a stage. Let me guess: Phoenix.\""
     },
     {
       say: "marit",
@@ -1279,10 +1279,10 @@ scene("post_georgie", {
     },
     {
       say: "rowan",
-      text: "\"I killed Rubin before he could sacrifice. If he'd survived one more turn the eggs would have broken in your favour.\""
+      text: "\"I killed Asriel first, before he could sacrifice an egg the turn it came down. With him alive, every egg breaks on your turn.\""
     },
-    { say: "georgie", text: "\"You noticed Rubin.\" A very small voice. \"Usually they notice the dragons.\"" },
-    { say: "rowan", text: "\"The dragons are just what he throws.\"" },
+    { say: "georgie", text: "\"You noticed Asriel.\" A very small voice. \"Usually they notice the dragons.\"" },
+    { say: "rowan", text: "\"The dragons are what people see. He's why they come so early.\"" },
     { text: "A tiny, astonished smile." },
     { say: "georgie", text: "\"That's — yes. That's what Pippa says.\"" },
     { jump: "end_3" },
@@ -1489,7 +1489,7 @@ scene("post_marit", {
       shake: true
     },
     {
-      text: "She takes a bow so deep her scarf trails on the planks. The small crowd cheers. And then she drops, mid-flourish, into her ordinary voice, the quick, wry one."
+      text: "She takes a bow so deep the flames in her hair nearly sweep the planks. The small crowd cheers. And then she drops, mid-flourish, into her ordinary voice, the quick, wry one."
     },
     { say: "marit", text: "\"That was lovely. Thank you for letting me. Your Storm was very hard to play around.\"" },
     {

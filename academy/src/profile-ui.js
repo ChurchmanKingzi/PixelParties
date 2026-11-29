@@ -5,7 +5,8 @@
   'use strict';
   // ── Die Spielerfigur ──
   // Liegt assets/sprites/rowan.png vor (und für die Zeit nach der Jackenausgabe gern rowan_jacket.png), wird dieser Sprite genommen.
-  // Bis dahin ein gezeichneter Platzhalter (16 × 26, Umriss automatisch), Regenjacke bzw. nach der Ausgabe die rote Jacke.
+  // Bis dahin ein gezeichneter Platzhalter (16 × 26, Umriss automatisch): erst ohne Jacke (graues T-Shirt, kurze Ärmel; bei Sonne
+  // trägt niemand eine Regenjacke, und Freddie nennt ihn „Jacketless“), nach der Ausgabe die rote Jacke mit grauem Kragen.
   const SKIN = ['#e2b48a', '#c08a5e'], HAIR = ['#6b4226', '#4a2c18'];
   const SW = 16, SH = 26;   // Größe der Figur (W ist die Welt der Geschichte)
   const jacketIssued = () => !!(S && (S.flags.jacket_issued || (S.scenesDone && S.scenesDone.quad_jacket)));
@@ -18,11 +19,21 @@
     const jk = jacketRed ? ['#b8342c', '#86201c'] : ['#4a7ca8', '#335a7c'], col = jacketRed ? '#a8acb8' : '#335a7c';
     // Beine und Schuhe
     rect(5, 21, 6, 23, '#3a3a4c'); rect(9, 21, 10, 23, '#3a3a4c'); rect(4, 24, 6, 24, '#22202a'); rect(9, 24, 11, 24, '#22202a');
-    // Jacke, Hemd, Kragen, Hände
-    rect(3, 13, 12, 21, jk[0]); rect(11, 14, 12, 21, jk[1]); rect(3, 21, 12, 21, jk[1]);
-    rect(7, 13, 8, 17, '#f0f0f0'); set(6, 13, col); set(9, 13, col); set(5, 13, col); set(10, 13, col); set(6, 14, col); set(9, 14, col);
-    rect(7, 18, 8, 20, jk[1]);
-    rect(2, 15, 2, 19, jk[0]); rect(13, 15, 13, 19, jk[1]); set(2, 20, sk[0]); set(13, 20, sk[1]);
+    if (jacketRed) {
+      // Jacke, Hemd, Kragen, Hände
+      rect(3, 13, 12, 21, jk[0]); rect(11, 14, 12, 21, jk[1]); rect(3, 21, 12, 21, jk[1]);
+      rect(7, 13, 8, 17, '#f0f0f0'); set(6, 13, col); set(9, 13, col); set(5, 13, col); set(10, 13, col); set(6, 14, col); set(9, 14, col);
+      rect(7, 18, 8, 20, jk[1]);
+      rect(2, 15, 2, 19, jk[0]); rect(13, 15, 13, 19, jk[1]); set(2, 20, sk[0]); set(13, 20, sk[1]);
+    } else {
+      // Graues T-Shirt mit kurzen Ärmeln, nackte Unterarme, Hose bis zur Hüfte
+      const tee = ['#808898', '#59606e'];
+      rect(3, 13, 12, 19, tee[0]); rect(11, 14, 12, 19, tee[1]); rect(3, 19, 12, 19, tee[1]);
+      rect(6, 13, 9, 13, tee[1]);                                   // Halsausschnitt
+      rect(2, 14, 2, 15, tee[0]); rect(13, 14, 13, 15, tee[1]);     // Ärmel
+      rect(2, 16, 2, 19, sk[0]); rect(13, 16, 13, 19, sk[1]); set(2, 20, sk[0]); set(13, 20, sk[1]);
+      rect(3, 20, 12, 21, '#3e3e51');
+    }
     // Kopf, Hals, Augen
     rect(4, 4, 11, 11, sk[0]); rect(10, 5, 11, 11, sk[1]); rect(7, 12, 8, 12, sk[1]);
     set(6, 8, '#1c1824'); set(9, 8, '#1c1824'); set(6, 9, '#1c1824'); set(9, 9, '#1c1824'); set(7, 11, sk[1]); set(8, 11, sk[1]);
@@ -65,8 +76,10 @@
     else if (f.carried_two_trips) add(3, 'You carried his cases up the hill, in two trips.');
     if (f.rowan_beat_inya) add(8, 'You beat ' + nm('inya') + ' at the card table.');
     if (f.rowan_lost_to_inya) add(4, nm('inya', 1) + ' beat you at the card table, and the room watched.');
-    if (f.placement_won) add(15, 'You won your placement duel against ' + nm('rana') + '.');
-    if (f.placement_lost) add(6, 'You lost your placement duel against ' + nm('rana') + ', and made her work for it.');
+    const pl = (typeof PLACEMENT === 'function' && S.vars && typeof S.vars.placement_wins === 'number') ? PLACEMENT(S) : null;
+    if (pl) add([5, 8, 15, 22][pl.wins], 'You went ' + pl.rec + ' in the placement duels' + (pl.rana === 'won' ? ', beginning with a win over ' + nm('rana') : ', after ' + nm('rana') + ' took the first round') + '.');
+    else if (f.placement_won) add(15, 'You won your placement duel against ' + nm('rana') + '.');
+    else if (f.placement_lost) add(6, 'You lost your placement duel against ' + nm('rana') + ', and made her work for it.');
     for (const id of ['ashton', 'branden', 'georgie', 'magnus']) if (f['beat_' + id]) add(3, 'You beat ' + nm(id) + ' in a friendly duel.');
     return d;
   }
@@ -95,7 +108,7 @@
     ['hana_checked_print', null, () => 'Sleeves by Friday, Ms Kirishima says. It is not a penalty. It is a forecast.'],
   ];
   // ── Was heute noch ansteht (Ereignisse mit Uhrzeit) ──
-  const COMING = { ferry_arrival: 'The ferry ties up at the pier (10:40).', placement_call: 'Placement duels for the Commons, Trial Domes (13:30).', supper_call: 'Supper with the whole Commons, bungalow 1 (18:00).' };
+  const COMING = { ferry_arrival: 'The ferry ties up at the pier (10:40).', placement_call: 'Placement duels for the Commons, three rounds, Trial Domes (13:30).', supper_call: 'Supper with the whole Commons, bungalow 1 (18:00).' };
 
   function draw(o) {
     const rep = reputation(), d = DECKCOUNT(S), red = jacketIssued(), lad = S.vars && S.vars.ladder;
@@ -105,9 +118,9 @@
     const friends = rep.ids.filter(id => affection(id) > 50), warm = rep.ids.slice().sort((a, b) => affection(b) - affection(a)).slice(0, 3);
     let h = '<div><h2>' + esc(PN() + ' ' + LN()) + '</h2><div class="pf-top"><div id="pfAv"></div><div class="pf-facts">';
     h += '<div class="pf-sub">The Wildcard</div>';
-    h += '<div>Commons · Bungalow 7 · ' + (red ? 'Competitive Play (red jacket, grey collar)' : 'Rain jacket (yours will be issued on arrival)') + '</div>';
+    h += '<div>Commons · Bungalow 7 · ' + (red ? 'Competitive Play (red jacket, gray collar)' : 'No jacket yet (yours will be issued on arrival)') + '</div>';
     h += '<div>Online: <b>Best_Tarleinn</b>, top ten on the ladder for your age bracket, winner of the Wildcard Qualifier</div>';
-    h += '<div>Academy ladder: ' + (lad ? '<b>#' + lad + '</b> of 144' : 'unranked until your placement duel') + '</div>';
+    h += '<div>Academy ladder: ' + (lad ? '<b>#' + lad + '</b> of 144' + (S.day === 1 ? ' (provisional; on the board from tomorrow morning)' : '') : 'unranked until the placement duels') + '</div>';
     h += '<div>Purse: <span class="ppc-coin">' + S.coins + ' SC</span>' + (packs ? ' · ' + packs + ' unopened Booster Pack' + (packs > 1 ? 's' : '') : '') + '</div>';
     h += '</div></div>';
     h += '<div class="hh">REPUTATION</div><div><b>' + esc(rep.name) + '</b> · ' + rep.score + '/100</div><div class="bar"><i style="width:' + rep.score + '%"></i></div><div class="note">' + esc(rep.text) + '</div>';

@@ -24,6 +24,107 @@
 //  Noch nicht öffentlich: Hauptmenü, dreimal die 2.
 // ═══════════════════════════════════════════════════════════════════
 
+// ── Übergang ins Duell (wie der Wechsel in den Kampfmodus eines RPGs) ──
+// Eine Dither-Welle läuft von außen nach innen: jede Zelle füllt sich in 16 Stufen eines 4×4-Bayer-Rasters (harte Pixel, keine
+// Alpha-Überblendung), 30 Bilder/s, ~1,1 s. Dann senkt sich die Figur des Gegners in ganzen Pixeln ein, „DUEL“ erscheint Buchstabe
+// für Buchstabe, dann der Name. Steht das Spielfeld, zieht sich die Karte stufenweise zurück und die Welle läuft rückwärts (~1 s).
+// Rasterzelle S: Hero-Pixel-Näherung (CLAUDE.md, Pixelgröße), eine Zelle = 8 × S.
+const PP_BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+function ppDitherTiles(S, cell) {
+  const out = [];
+  for (let lv = 0; lv <= 16; lv++) {
+    const c = document.createElement('canvas'); c.width = cell; c.height = cell;
+    const g = c.getContext('2d'); g.fillStyle = '#000000';
+    for (let y = 0; y < cell / S; y++) for (let x = 0; x < cell / S; x++) if (PP_BAYER4[(y % 4) * 4 + (x % 4)] < lv) g.fillRect(x * S, y * S, S, S);
+    out.push(c);
+  }
+  return out;
+}
+function AcademyDuelIntro({ intro, onCovered, onGone }) {
+  const cvRef = useRef(null);
+  const orderRef = useRef(null);
+  const [card, setCard] = useState(0);          // 0 = keine Karte, 1…12 = Aufbau der Karte in Bildschritten
+  const [spriteSize, setSpriteSize] = useState(null);
+  // Zellen zeichnen: Stufe je Zelle aus ihrer Startzeit (Reihenfolge der Welle) und der Rampe
+  const paint = (g, o, t, dir) => {
+    const { cells, cell, tiles, spread, ramp } = o;
+    for (const c of cells) {
+      const kk = dir < 0 ? 1 - c.k : c.k;                // abdecken: außen zuerst; auflösen: von der Mitte aus
+      let lv = Math.round(16 * Math.min(1, Math.max(0, (t - kk * spread) / ramp)));
+      if (dir < 0) lv = 16 - lv;
+      if (lv === c.lv) continue;
+      c.lv = lv;
+      g.clearRect(c.x * cell, c.y * cell, cell, cell);
+      if (lv > 0) g.drawImage(tiles[lv], c.x * cell, c.y * cell);
+    }
+  };
+  useEffect(() => {
+    if (!intro) return;
+    const cv = cvRef.current; if (!cv) return;
+    const W = window.innerWidth, H = window.innerHeight;
+    cv.width = W; cv.height = H;
+    const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
+    const S = Math.max(2, Math.round(H / 270)), cell = 8 * S;
+    const cols = Math.ceil(W / cell), rows = Math.ceil(H / cell), cx = cols / 2, cy = rows / 2, rMax = Math.hypot(cx, cy);
+    const cells = [];
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+      const dx = x + 0.5 - cx, dy = y + 0.5 - cy;
+      const ang = (Math.atan2(dy, dx) + Math.PI) / (2 * Math.PI);
+      cells.push({ x, y, k: Math.min(1, Math.max(0, (Math.hypot(dx, dy) / rMax) * 0.75 + ang * 0.25)), lv: 0 });
+    }
+    for (const c of cells) c.k = 1 - c.k;                // außen zuerst
+    const o = { cells, cell, tiles: ppDitherTiles(S, cell), spread: 0.72, ramp: 0.28 };
+    orderRef.current = o;
+    setCard(0);
+    if (window.playSFX) window.playSFX('match_start', { volume: 0.9 });
+    const FR = 34; let f = 0;
+    const t = setInterval(() => {
+      f++; paint(g, o, f / FR, 1);
+      if (f >= FR) {
+        clearInterval(t);
+        g.fillStyle = '#000000'; g.fillRect(0, 0, W, H);
+        let a = 0; const ta = setInterval(() => { a++; setCard(a); if (a >= 12) { clearInterval(ta); onCovered && onCovered(); } }, 33);
+        o.cardTimer = ta;
+      }
+    }, 33);
+    return () => { clearInterval(t); if (o.cardTimer) clearInterval(o.cardTimer); };
+  }, [intro && intro.key]);
+  // Auflösen, sobald das Spielfeld steht: erst die Karte zurück, dann die Welle rückwärts
+  useEffect(() => {
+    if (!intro || intro.phase !== 'out' || !orderRef.current) return;
+    const cv = cvRef.current; if (!cv) return;
+    const g = cv.getContext('2d'); const o = orderRef.current;
+    for (const c of o.cells) c.lv = 16;
+    let a = 12, f = 0; const FR = 30;
+    const t = setInterval(() => {
+      if (a > 0) { a = Math.max(0, a - 2); setCard(a); return; }
+      f++; paint(g, o, f / FR, -1);
+      if (f >= FR) { clearInterval(t); g.clearRect(0, 0, cv.width, cv.height); onGone && onGone(); }
+    }, 33);
+    return () => clearInterval(t);
+  }, [intro && intro.phase]);
+  useEffect(() => {
+    if (!intro || !intro.sprite) { setSpriteSize(null); return; }
+    const im = new Image(); im.onload = () => setSpriteSize({ w: im.width, h: im.height }); im.src = intro.sprite;
+  }, [intro && intro.sprite]);
+  if (!intro) return null;
+  const k = spriteSize ? Math.max(2, Math.floor(Math.min(window.innerHeight * 0.3, 260) / spriteSize.h)) : 0;
+  const drop = Math.max(0, 6 - card) * 2 * k;               // Figur sinkt in ganzen Sprite-Pixeln ein (6 Schritte)
+  const word = 'DUEL'.slice(0, Math.max(0, Math.min(4, card - 5)));
+  return (
+    <div style={{ position: 'fixed', inset: 0, zIndex: 20000, pointerEvents: 'all' }}>
+      <canvas ref={cvRef} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', imageRendering: 'pixelated' }} />
+      {card > 0 && (
+        <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 18, overflow: 'hidden' }}>
+          {spriteSize && <img src={intro.sprite} alt="" draggable={false} style={{ width: spriteSize.w * k, height: spriteSize.h * k, imageRendering: 'pixelated', transform: 'translateY(' + (-drop) + 'px)', visibility: card >= 1 ? 'visible' : 'hidden' }} />}
+          <div style={{ fontFamily: "'Pixel Intv', monospace", color: '#fad54a', fontSize: 44, letterSpacing: 6, minHeight: 52, whiteSpace: 'pre' }}>{word.padEnd(4, ' ')}</div>
+          <div style={{ fontFamily: "'Pixel Intv', monospace", color: '#ffffff', fontSize: 18, minHeight: 22, visibility: card >= 10 ? 'visible' : 'hidden' }}>{intro.name}</div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function AcademyScreen() {
   const { setScreen, notify, setBgmMode } = useContext(AppContext);
   const frameRef = useRef(null);
@@ -31,6 +132,9 @@ function AcademyScreen() {
   const outcomeRef = useRef(null);    // true/false aus campaign_duel_result
   const musicRef = useRef(null);      // zuletzt von der Academy gewünschter Track
   const [duelState, setDuelState] = useState(null);
+  const [intro, setIntro] = useState(null);         // Übergang ins Duell: { key, name, sprite, phase: 'in' | 'hold' | 'out' }
+  const pendingStartRef = useRef(null);             // Duell-Anfrage, die nach dem Zulaufen der Blöcke abgeschickt wird
+  const [booster, setBooster] = useState(null);     // { packs, boosters } während ein Kampagnen-Booster geöffnet wird
   const [deckEdit, setDeckEdit] = useState(null);   // { deck, collection } solange der Deck-Editor offen ist
   const saveRef = useRef({ busy: false, next: null });   // Autosave am Account: höchstens eine Anfrage gleichzeitig
 
@@ -81,6 +185,16 @@ function AcademyScreen() {
       } else if (m.type === 'music') {
         musicRef.current = m.track || null;
         if (!pendingRef.current) setBgmMode(m.track ? 'campaign:' + m.track : 'menu');
+      } else if (m.type === 'sfx') {
+        if (window.playSFX && typeof m.name === 'string' && /^[a-z0-9_]+$/.test(m.name)) window.playSFX(m.name, { volume: Math.max(0, Math.min(1, Number(m.vol) || 0.45)) });
+      } else if (m.type === 'booster') {
+        // Gleiche Öffnung wie im Shop; das Bild des Packs ist das erste Pack aus boosters.json.
+        const cards = Array.isArray(m.cards) ? m.cards.filter(c => c && typeof c.name === 'string').slice(0, 12) : [];
+        const show = (bl) => {
+          const pk = (bl && bl.packs && bl.packs[0]) || null, v = pk && (pk.variants || [])[0];
+          setBooster({ boosters: bl || { packs: [] }, packs: [{ id: 'academy-' + Date.now(), packId: pk ? pk.id : 'academy', variantId: v ? v.id : null, cards, sold: -1, source: 'academy' }] });
+        };
+        if (window.ppBoosterApi) window.ppBoosterApi.list().then(r => show(r.ok ? r.data : null)).catch(() => show(null)); else show(null);
       } else if (m.type === 'deck_edit') {
         // Deck-Editor des Spiels (wie im Story-Modus), begrenzt auf Rowans Sammlung. Die Academy schickt Heldennamen;
         // die Start-Fähigkeiten stehen in der Kartendatenbank.
@@ -96,13 +210,16 @@ function AcademyScreen() {
         if (pendingRef.current) return;
         pendingRef.current = { duelId: m.duelId };
         outcomeRef.current = null;
-        socket.emit('start_campaign_duel', {
+        setIntro({ key: Date.now(), name: m.opponentName || 'Opponent', sprite: m.avatar || null, phase: 'in' });
+        pendingStartRef.current = () => socket.emit('start_campaign_duel', {
           duelId: m.duelId,
           opponent: m.opponent,
           opponentName: m.opponentName,
           opponentAvatar: m.avatar || null,
           academy: true,
           deck: m.deck,
+          playerName: m.playerName || null,
+          playerAvatar: m.playerAvatar || null,
         });
       }
     };
@@ -114,12 +231,13 @@ function AcademyScreen() {
   useEffect(() => {
     const onGameState = (gs) => {
       if (window.ppZustandVeraltet?.(gs)) return;
-      if (gs && gs.isCampaign && pendingRef.current) setDuelState(gs);
+      if (gs && gs.isCampaign && pendingRef.current) { setDuelState(gs); setIntro(it => (it && it.phase === 'hold' ? { ...it, phase: 'out' } : it)); }
     };
     const onResult = (r) => { if (pendingRef.current) outcomeRef.current = !!(r && r.won); };
     const onError = (msg) => {
       if (!pendingRef.current) return;
       notify('Duel: ' + msg, 'error');
+      setIntro(null);
       finishDuel(false, String(msg || 'unknown'));
     };
     socket.on('game_state', onGameState);
@@ -184,6 +302,18 @@ function AcademyScreen() {
           onLoad={() => { try { frameRef.current.focus(); } catch (e) {} }}
         />
       </div>
+      <AcademyDuelIntro
+        intro={intro}
+        onCovered={() => {
+          // Kurz „DUEL“ und den Gegner zeigen, dann die Partie anfordern; die Blöcke bleiben, bis das Spielfeld steht.
+          setTimeout(() => { setIntro(it => (it ? { ...it, phase: 'hold' } : it)); const go = pendingStartRef.current; pendingStartRef.current = null; if (go) go(); }, 700);
+        }}
+        onGone={() => setIntro(null)}
+      />
+      {booster && window.BoosterOpening && !duelState && (
+        <window.BoosterOpening key={booster.packs[0].id} packs={booster.packs} boosters={booster.boosters} sc={0}
+          onClaimed={() => {}} local={{ onAdd: () => { setBooster(null); post({ type: 'booster_done' }); } }} />
+      )}
       {deckEdit && window.CampaignDeckEditor && !duelState && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 45 }}>
         <window.CampaignDeckEditor

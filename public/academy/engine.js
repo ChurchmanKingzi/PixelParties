@@ -74,13 +74,13 @@
     [/^i_jukebox/, 'A jukebox. Half the labels have been rewritten by hand.'],
     [/^i_pooltable/, 'A billiard table. One ball is missing and has been for years.'],
     [/^i_piano/, 'An upright piano, a little out of tune in the salt air.'],
-    [/^i_fridge/, 'Somebody has labelled every shelf. Nobody respects the labels.'],
+    [/^i_fridge/, 'Somebody has labeled every shelf. Nobody respects the labels.'],
     [/^i_kitchen|^i_stove|^i_sink/, 'Clean enough. It smells of coffee and dish soap.'],
     [/^i_fire/, 'A fireplace. On an island this warm it is mostly for looking at.'],
     [/^i_trophy/, 'Cups and plates, engraved with names and years.'],
     [/^i_mail/, 'Pigeonholes for post. Yours is empty.'],
     [/^i_lockers/, 'Lockers. One has a combination lock with a tiny card sticker on it.'],
-    [/^i_medcab|^i_iv|^i_screen/, 'Clean, labelled, and not yours to touch.'],
+    [/^i_medcab|^i_iv|^i_screen/, 'Clean, labeled, and not yours to touch.'],
     [/^i_telescope/, 'The telescope is trained on a patch of sky above the crater.'],
     [/^i_orrery/, 'A brass orrery. One small moon has been added later, in a different metal.'],
     [/^i_press/, 'An old printing press. A sheet of cards lies half out of the rollers.'],
@@ -96,12 +96,12 @@
     [/^i_tv/, 'A screen showing an arena feed with the sound off.'],
     [/^i_mirror/, 'You, a little more sunburnt than last week.'],
     [/^i_easel|^i_cardtable/, 'A card design in progress: a frame, a name box, a great deal of eraser dust.'],
-    [/^i_backdrop|^i_tripod|^i_spot/, 'Studio gear, taped down and labelled.'],
+    [/^i_backdrop|^i_tripod|^i_spot/, 'Studio gear, taped down and labeled.'],
     [/^i_weights|^i_benchpress|^i_treadmill|^i_bag|^i_horse/, 'Gym equipment. Somebody has left a towel on it.'],
     [/^i_barshelf|^i_keg/, 'Bottles with island labels you do not know yet.'],
     [/^i_fishice/, 'Today\'s catch on ice. The price is chalked on a slate.'],
     [/^i_curio/, 'Things people parted with: a clock, a lamp, a guitar with five strings.'],
-    [/^i_clothrack|^i_mannequin/, 'Island fashion: light cloth, loud colours.'],
+    [/^i_clothrack|^i_mannequin/, 'Island fashion: light cloth, loud colors.'],
     [/^well$/, 'A well. A coin glints far down.'],
     [/^statue/, 'A statue of the founder, card in hand. Pigeons have opinions about him.'],
     [/^fountain/, 'The fountain on the Quad. Someone always throws in a common for luck.'],
@@ -261,10 +261,18 @@
 
     // ── input ──
     const keys = new Set(); let pointer = null, tapAt = null;
+    // Kamerafahrt abbrechen (Leertaste/Enter/Escape/Klick): die Kamera gleitet in einer halben Sekunde zum Spieler zurück
+    function cancelPan() {
+      if (!camPan || camPan.cancelled) return false;
+      const c = [cam.x + (VW >> 1), cam.y + 12 + (VH >> 1)], done = camPan.done;
+      camPan = { pts: [c, [P.x, P.y]], i: 0, t: 0, msAt: () => 500, hold: 0, holdMs: 0, done, cancelled: true };
+      return true;
+    }
     const onKeyDown = e => {
+      if (alive && camPan && (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape')) { cancelPan(); e.preventDefault(); return; }
       if (!alive || paused || (opt.canAct && !opt.canAct())) return;
       const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
-      if (!elSay.hidden) { if (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape') { elSay.hidden = true; e.preventDefault(); } return; }
+      if (!elSay.hidden) { if (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape') { closeSay(); e.preventDefault(); } return; }
       if ((e.key === 'm' || e.key === 'M') && opt.minimap) { toggleMap(); return; }
       if (e.key === ' ' || e.key === 'Enter') { act(); e.preventDefault(); return; }
       keys.add(e.key.toLowerCase()); if (e.key.startsWith('Arrow')) e.preventDefault();
@@ -274,8 +282,9 @@
     addEventListener('keydown', onKeyDown); addEventListener('keyup', onKeyUp); addEventListener('blur', onBlur);
     const pt = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / scale, y: (e.clientY - r.top) / scale }; };
     root.addEventListener('pointerdown', e => {
+      if (camPan) { cancelPan(); return; }
       if (paused || (opt.canAct && !opt.canAct()) || e.target.closest('.cm-map,.cm-mapbtn')) return;
-      if (!elSay.hidden) { elSay.hidden = true; return; }
+      if (!elSay.hidden) { closeSay(); return; }
       const p = pt(e), t = targetAt(p.x + cam.x, p.y + cam.y);
       if (t && near(t)) { act(t); return; }
       pointer = p; tapAt = t; try { root.setPointerCapture(e.pointerId); } catch { /* fine */ }
@@ -289,7 +298,11 @@
       if (n === 'sign' || n === 'signpost') {
         let best = null, bd = 12 * 12;
         for (const p of A.places) { const d = (p.x - o[1] / T) ** 2 + (p.y - o[2] / T) ** 2; if (d < bd) { bd = d; best = p; } }
-        return best ? { kind: 'sign', title: best.name, text: best.text || '' } : { kind: 'sign', title: A.name, text: '' };
+        // Ein Schild zeigt, was darauf GESCHRIEBEN steht: die Aufschrift (place.sign, siehe island.js SIGNS), sonst der Name des
+        // nächsten Ortes in Großbuchstaben. Die Beschreibung des Ortes (place.text) gehört nicht aufs Schild.
+        const pl = best || { name: A.name };
+        const written = pl.sign || String(pl.name || '').replace(/\s+—\s+/g, ' · ').toUpperCase();
+        return { kind: 'sign', title: de ? 'Das Schild' : 'The sign', text: (de ? 'Darauf steht: ' : 'It reads: ') + '\u201c' + written + '\u201d' };
       }
       for (const [re, text] of LOOKS) if (re.test(n)) return text ? { kind: 'object', title: '', text, name: n } : null;
       return null;
@@ -328,12 +341,23 @@
       }
       return best;
     }
-    function say(title, text) {
+    // reveal (ms): der Text erscheint Wort für Wort über diese Dauer; Leertaste/Klick zeigt ihn dann sofort ganz.
+    let sayTimer = null, sayFull = null;
+    function say(title, text, reveal) {
+      if (sayTimer) { clearInterval(sayTimer); sayTimer = null; } sayFull = null;
       elSay.innerHTML = ''; if (title) { const b = document.createElement('b'); b.textContent = title; elSay.append(b); }
-      elSay.append(document.createTextNode(text || '')); const i = document.createElement('i'); i.textContent = de ? '▼ Leertaste' : '▼ Space'; elSay.append(i);
+      const body = document.createTextNode(''); elSay.append(body); const i = document.createElement('i'); i.textContent = de ? '▼ Leertaste' : '▼ Space'; elSay.append(i);
+      // Schreibmaschine: Buchstabe für Buchstabe in gleichmäßigem, kurzem Takt (reveal = ms je Zeichen, Standard 26)
+      const full = String(text || '');
+      if (reveal && full.length > 1) {
+        let n = 0; const ms = reveal === true ? 26 : Math.max(12, Math.min(60, reveal)); i.style.visibility = 'hidden';
+        sayFull = () => { clearInterval(sayTimer); sayTimer = null; sayFull = null; body.data = full; i.style.visibility = ''; };
+        sayTimer = setInterval(() => { n += 1; body.data = full.slice(0, n); if (n >= full.length) sayFull(); }, ms);
+      } else body.data = full;
       elSay.hidden = false; keys.clear(); pointer = null;
     }
-    elSay.addEventListener('pointerdown', e => { elSay.hidden = true; e.stopPropagation(); });
+    const closeSay = () => { if (sayFull) { sayFull(); return; } elSay.hidden = true; };
+    elSay.addEventListener('pointerdown', e => { closeSay(); e.stopPropagation(); });
     function act(t) {
       t = t || facing(); if (!t) return false;
       keys.clear(); pointer = null;
@@ -347,6 +371,10 @@
 
     // ── moving between maps ──
     let cam = { x: 0, y: 0 }, fade = 0, pending = null;
+    // Kamerafahrt (Gebietsbeschreibung beim ersten Betreten): Punkte in Pixeln, die Kamera gleitet in ganzen Pixeln von Punkt zu
+    // Punkt und kehrt zum Spieler zurück; solange steht der Spieler still. camPan = { pts, i, t, ms, done }
+    let camPan = null;
+    const camFor = (x, y) => { const mw = A.w * T, mh = A.h * T; return { x: mw <= VW ? Math.round((mw - VW) / 2) : Math.max(0, Math.min(mw - VW, Math.round(x) - (VW >> 1))), y: mh <= VH ? Math.round((mh - VH) / 2) : Math.max(0, Math.min(mh - VH, Math.round(y) - 12 - (VH >> 1))) }; };
     const EDGE = 7;
     function leave(dir) {
       const to = A.exits[dir]; if (!to || pending) return false;
@@ -360,6 +388,16 @@
         fade += dt * 4;
         if (fade >= 1 && pending.to) { enter(pending.to); P.x = pending.x; P.y = pending.y; pending.to = null; }
         if (fade >= 2) { pending = null; fade = 0; }
+      }
+      if (camPan) {
+        camPan.t += dt * 1000;
+        if (camPan.hold > 0) { camPan.hold -= dt * 1000; if (camPan.hold > 0) { keys.clear(); pointer = null; P.moving = false; return; } camPan.t = 0; }
+        const pts = camPan.pts, ms = camPan.msAt(camPan.i), k = Math.min(1, camPan.t / ms), a = pts[camPan.i], b = pts[Math.min(pts.length - 1, camPan.i + 1)];
+        const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;   // sanft an- und auslaufen, gerundet auf ganze Pixel
+        const c = camFor(a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e); cam.x = c.x; cam.y = c.y;
+        if (k >= 1) { camPan.i++; camPan.t = 0; if (camPan.i >= pts.length - 1) { const d = camPan.done; camPan = null; if (d) d(); } else camPan.hold = camPan.holdMs; }
+        keys.clear(); pointer = null; P.moving = false;
+        return;
       }
       let dx = 0, dy = 0;
       const frozen = paused || !elSay.hidden || (opt.canAct && !opt.canAct());
@@ -439,6 +477,7 @@
       if (face < 0) { g.save(); g.translate(x + 18, y + oy); g.scale(-1, 1); g.drawImage(sheet, sx, 0, 18, 22, 0, 0, 18, 22); g.restore(); }
       else g.drawImage(sheet, sx, 0, 18, 22, x, y + oy, 18, 22);
     }
+    let noFigs = false;   // backdrop(): nur Boden und Dinge, ohne Figuren und Markierungen
     function draw(time) {
       const frame = Math.floor(time / 380);
       g.fillStyle = A.inside ? '#0e0c16' : '#1b2a5c'; g.fillRect(0, 0, VW, VH);
@@ -454,6 +493,7 @@
       // so laufen sie so gleichmäßig wie er. Früher sprangen sie von Spurpunkt zu Spurpunkt und zitterten gegen den pixelfesten Spieler.
       const along = (dist) => { let px = P.x, py = P.y, left = dist; for (const t of trail) { const d = Math.hypot(t[0] - px, t[1] - py); if (d >= left && d > 0) { const k = left / d; return [px + (t[0] - px) * k, py + (t[1] - py) * k]; } left -= d; px = t[0]; py = t[1]; } return trail.length ? [px, py] : null; };
       followers.forEach((f, i) => { const t = along(20 * (i + 1)) || [P.x, P.y - 1]; f.x = t[0]; f.y = t[1]; f.face = t[0] < P.x - 1 ? 1 : t[0] > P.x + 1 ? -1 : P.face; figs.push({ y: f.y - 0.01, x: f.x, p: f, walk: true, sheet: f.sprite }); });
+      if (noFigs) figs.length = 0;
       figs.sort((a, b) => a.y - b.y);
       const drawFig = f => f.me ? drawFigure(hero, P.moving ? Math.floor(P.step) % 2 : 0, P.x, P.y, P.face) : drawFigure(f.p.sprite, f.walk ? (P.moving ? Math.floor(P.step + 1) % 2 : 0) : Math.floor(time / 600 + f.p.x) % 6 === 0 ? 1 : 0, f.p.x, f.p.y, f.p.face);
       const list = [];
@@ -478,7 +518,7 @@
       for (let i = 0; i < list.length; i++) { while (fi < figs.length && figs[fi].at <= i) place(figs[fi++]); drawObj(list[i]); }
       while (fi < figs.length) place(figs[fi++]);
       // Anklickbare Stellen: ein kleines Pixel-Karo darüber, das im Sekundentakt hart blinkt (kein weiches Pulsieren)
-      if (Math.floor(time / 500) % 2 === 0) for (const sp of spots) {
+      if (!noFigs && Math.floor(time / 500) % 2 === 0) for (const sp of spots) {
         if (sp.map !== A.id) continue;
         const cx = Math.round(sp.x - cam.x), cy = Math.round(sp.y - 20 - cam.y);
         g.fillStyle = '#141020'; g.fillRect(cx - 1, cy - 3, 3, 7); g.fillRect(cx - 3, cy - 1, 7, 3); g.fillRect(cx - 2, cy - 2, 5, 5);
@@ -615,6 +655,30 @@
       // registers (or replaces) a map made at runtime: same fields as a map in world.json; terr/block/deco may be typed arrays
       addMap(id, m) { D.maps[id] = m; delete ready[id]; for (const p of m.places || []) if (!placeOf[p.id]) placeOf[p.id] = [id, p]; if (A && A.id === id) A = area(id); },
       pause(v) { paused = !!v; if (paused) { keys.clear(); pointer = null; } },
+      // Kamerafahrt über Kachelpunkte [[tx, ty], …], msPer je Strecke; endet wieder beim Spieler. Liefert ein Promise.
+      // msPer: Mindestdauer je Strecke; längere Strecken fahren mit höchstens pxPerS Pixeln je Sekunde; an jedem Ort holdMs Halt.
+      pan(tiles, msPer, opt) {
+        return new Promise(res => {
+          if (!A || !tiles || !tiles.length) return res();
+          const pts = [[P.x, P.y]].concat(tiles.map(t => [t[0] * T + 8, t[1] * T + 12])).concat([[P.x, P.y]]);
+          const o = opt || {}, v = o.pxPerS || 140, min = Math.max(300, msPer || 1600);
+          const max = o.maxMs || 1e9, msAt = (i) => { const a = pts[i], b = pts[Math.min(pts.length - 1, i + 1)]; return Math.min(max, Math.max(min, Math.hypot(b[0] - a[0], b[1] - a[1]) / v * 1000)); };
+          elArea.textContent = A.name; elArea.hidden = false; bannerT = 9999;   // Ortsname bleibt während der Fahrt stehen
+          camPan = { pts, i: 0, t: 0, msAt, hold: 0, holdMs: o.holdMs || 0, done: () => { bannerT = 1.2; res(); } };
+        });
+      },
+      // Gesamtdauer einer Fahrt (ms) für dieselben Angaben, ohne sie zu starten
+      panTime(tiles, msPer, opt) {
+        if (!A || !tiles || !tiles.length) return 0;
+        const pts = [[P.x, P.y]].concat(tiles.map(t => [t[0] * T + 8, t[1] * T + 12])).concat([[P.x, P.y]]);
+        const o = opt || {}, v = o.pxPerS || 140, min = Math.max(300, msPer || 1600); let s = 0;
+        for (let i = 0; i < pts.length - 1; i++) s += Math.min(o.maxMs || 1e9, Math.max(min, Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]) / v * 1000));
+        return s + (pts.length - 2) * (o.holdMs || 0);
+      },
+      get panning() { return !!camPan; },
+      // Bild des aktuellen Ausschnitts ohne Figuren (Hintergrund für Gespräche im Freien, wo es kein gemaltes Bild gibt)
+      backdrop() { noFigs = true; try { draw(performance.now()); return cv.toDataURL(); } catch (e) { return null; } finally { noFigs = false; } },
+      hideSay() { elSay.hidden = true; },
       where() { return { map: A.id, x: Math.round(P.x), y: Math.round(P.y), place: here ? here.id : null, inside: A.inside }; },
       hasPlace: pid => !!placeOf[pid], placeOf: pid => placeOf[pid] ? placeOf[pid][0] : null,
       destroy() { alive = false; ro.disconnect(); removeEventListener('keydown', onKeyDown); removeEventListener('keyup', onKeyUp); removeEventListener('blur', onBlur); root.remove(); },

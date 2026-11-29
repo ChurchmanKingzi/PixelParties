@@ -1,0 +1,121 @@
+{
+ "facts": {
+  "sunny_x_shoulder": {
+   "who": "sunny",
+   "cat": "history",
+   "text": "Her shoulder went at seventeen: a torn labrum, two surgeries, and her times never came back.",
+   "deep": false
+  },
+  "gideon_x_pays_debts": {
+   "who": "gideon",
+   "cat": "trait",
+   "text": "He pays his wagers in person, even when the creditor lives in the Commons.",
+   "deep": false
+  },
+  "lilia_x_invite_only": {
+   "who": "lilia",
+   "cat": "trait",
+   "text": "Her Battle Team has no stall at the Club Fair and takes no sign-ups: it is invitation-only, and every red jacket wants in.",
+   "deep": false
+  },
+  "rowan_x_beach_volleyball": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "He played volleyball for the Commons on Beach Day.",
+   "deep": false
+  }
+ },
+ "sources": [
+  {
+   "key": "sunny_6",
+   "scene": "chat_sunny",
+   "file": "36-stern-b.js",
+   "day": 1,
+   "from": "08:00",
+   "to": "10:40",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Option „Sports scholarship …“",
+   "note": "geschätzt"
+  },
+  {
+   "key": "sunny_x_shoulder",
+   "scene": "chat_sunny",
+   "file": "36-stern-b.js",
+   "day": 1,
+   "from": "08:00",
+   "to": "10:40",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Option „Sports scholarship …“",
+   "note": "geschätzt"
+  },
+  {
+   "key": "gideon_x_pays_debts",
+   "scene": "commons_arrival",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "11:30",
+   "to": "12:00",
+   "how": "told",
+   "learner": "rowan,freya,hedda,trixie,inya,livvie,rana,maisie,fiona,leona,ed,tomi,viktor,sammy,tobias,dmitri,baylee,nathan",
+   "cond": "Rowan hat Gideon am Fährtisch geschlagen",
+   "note": "geschätzt"
+  },
+  {
+   "key": "gideon_2",
+   "scene": "commons_arrival",
+   "file": "13-13-ferry-docks.js",
+   "day": 1,
+   "from": "11:30",
+   "to": "12:00",
+   "how": "told",
+   "learner": "rowan,freya,trixie,inya,livvie,rana,maisie,fiona,leona,ed,tomi,viktor,sammy,tobias,dmitri,baylee,nathan",
+   "cond": "Rowan hat Gideon am Fährtisch geschlagen (Hedda: „A Tower boot on the Commons boards“)",
+   "note": "geschätzt"
+  },
+  {
+   "key": "lilia_x_invite_only",
+   "scene": "talk_willas_club_fair",
+   "file": "93-talk-g4.js",
+   "day": 3,
+   "from": "14:30",
+   "to": "17:00",
+   "how": "told",
+   "learner": "rowan"
+  },
+  {
+   "key": "lilia_x_invite_only",
+   "scene": "talk_saoirse_club_fair",
+   "file": "93-talk-g5.js",
+   "day": 3,
+   "from": "14:30",
+   "to": "17:00",
+   "how": "told",
+   "learner": "rowan"
+  },
+  {
+   "key": "lilia_x_invite_only",
+   "scene": "talk_dom_club_fair",
+   "file": "93-talk-g5.js",
+   "day": 3,
+   "from": "14:30",
+   "to": "17:00",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "auf der Fair"
+  },
+  {
+   "key": "rowan_x_beach_volleyball",
+   "scene": "talk_inya_beach",
+   "file": "93-talk-g1.js",
+   "day": 7,
+   "from": "14:00",
+   "to": "15:00",
+   "how": "seen",
+   "learner": "rowan,inya,freya,hedda,trixie,livvie,rana,maisie,fiona,leona,ed,tomi,viktor,sammy,tobias,dmitri,baylee,nathan",
+   "cond": "Rowan spielt mit (Sieg nur mit Ecke decken UND Matchball für Inya)"
+  }
+ ],
+ "rel": []
+}

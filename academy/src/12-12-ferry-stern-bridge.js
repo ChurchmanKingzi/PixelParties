@@ -10,8 +10,12 @@ scene("stern_first", {
     { text: "The open after deck: a long white wake running back to an empty horizon, gulls riding the air above the flagstaff, a wire luggage cage stacked to the top with trunks." },
     { text: "One bench stands dry under a blue-and-white striped awning, a lifebuoy hung on the rail beside it. The rest of the planking shines with spray." },
     { text: "It is quieter here than forward. The mainland is gone." },
-    { text: "Half a dozen people are scattered across the deck, each in their own small piece of calm, and none of them is quarrelling with anybody. A girl is reciting to the gulls." },
+    { show: "marit" },
+    { text: "Half a dozen people are scattered across the deck, each in their own small piece of calm, and none of them is quarreling with anybody. A girl is reciting to the gulls." },
+    LEARN("marit_x_declaims"),
+    { show: ["ashton", "victoria"] },
     { text: "A boy is standing very nobly at the rail holding a rose. Beside the cage, a very still girl in a ruffled dress sits alone under a parasol." },
+    LEARN("ashton_1", "victoria_1"),
     { think: "So this is where people go who want to meet each other." },
     { time: 3 }
   ]
@@ -23,7 +27,7 @@ scene("stern_wake", {
       text: "The wake is a long white seam, stitched behind the ship and closing as it goes. Gulls ride the air above it with their wings fixed, barely moving. They watch the water like accountants."
     },
     {
-      text: "You stand at the rail with the wind behind you and say nothing to anyone. It is, you realise, the longest you have been quiet since you got on the boat."
+      text: "You stand at the rail with the wind behind you and say nothing to anyone. It is, you realize, the longest you have been quiet since you got on the boat."
     },
     { think: "Nobody is looking at me. Nobody is waiting for me to do anything." },
     { text: "It feels, for a moment, like a gift." },
@@ -31,6 +35,7 @@ scene("stern_wake", {
     {
       text: "Something small and round has rolled into the corner by the scuppers and is rattling there with every swell. A black lens cap, with a name scratched inside it in careful capitals: LUND P."
     },
+    LEARN("pippa_x_camera"),
     { think: "Somebody on this ship is going to be very unhappy about this." },
     { item: "Pippa's lens cap" },
     { flag: "found_lenscap" },
@@ -61,6 +66,7 @@ scene("stern_cage", {
     },
     { text: "You read some. HALVORSEN B. — FRAGILE (a very large hard case that you suspect holds nothing breakable at all)." },
     { text: "WHISPER N. — OPEN ME AND DIE (a battered duffel, with a smaller, tidier label beneath that says in another hand: *please don't*). CAPULET V. — HANDLE WITH GRACE. LUND P. — CAMERA, DON'T. THANA O. — one small bag, tied twice." },
+    LEARN("nathan_x_duffel_label", "pippa_x_camera", "livvie_x_one_small_bag"),
     {
       text: "At the bottom of the pile, sagging, you find your own duffel. The label says, in Aunt Dee's handwriting: ROWAN — CALL HER WHEN YOU LAND."
     },
@@ -223,7 +229,7 @@ scene("ferry_jessica", {
       add: { ferry_talked: 1 }
     },
     {
-      run: (s)=>{ s.notes = s.notes || {}; const a = (s.notes["jessica"] = s.notes["jessica"] || []); if (a.indexOf("Gracious and formal. Travels with three caskets of jewellery.") < 0) a.push("Gracious and formal. Travels with three caskets of jewellery."); }
+      run: (s)=>{ s.notes = s.notes || {}; const a = (s.notes["jessica"] = s.notes["jessica"] || []); if (a.indexOf("Gracious and formal. Travels with three caskets of jewelry.") < 0) a.push("Gracious and formal. Travels with three caskets of jewelry."); }
     },
     { when: (s)=>!(!!s.flags["jessica_plain"]), jump: "next_20" },
     { say: "jessica", text: "\"Where are you going to be living?\"" },
@@ -568,7 +574,7 @@ scene("ferry_victoria", {
     {
       say: "victoria",
       alias: "Girl with a parasol",
-      text: "\"Yes.\" She turns her head, slowly. \"I should like that. I have been here since Tuesday.\" A pause. \"That is a joke. I am told that I do not make them. I was practising.\""
+      text: "\"Yes.\" She turns her head, slowly. \"I should like that. I have been here since Tuesday.\" A pause. \"That is a joke. I am told that I do not make them. I was practicing.\""
     },
     { say: "victoria", alias: "Girl with a parasol", text: "\"Victoria Capulet.\"" },
     {
@@ -648,7 +654,7 @@ scene("ferry_victoria", {
     { label: "next_2" },
     { say: "victoria", text: "\"Rowan.\"" },
     { text: "She looks up. It is a very still, very attentive look." },
-    { say: "victoria", text: "\"The sea has been exactly the same colour since we left. I find that restful.\"" },
+    { say: "victoria", text: "\"The sea has been exactly the same color since we left. I find that restful.\"" },
     {
       choice: [
         {
@@ -783,7 +789,7 @@ scene("ferry_sunny", {
     { label: "opt_13" },
     { say: "sunny", text: "\"Ha! There it is.\"" },
     { text: "She looks at you with open, delighted interest." },
-    { say: "sunny", text: "\"That's a good colour on you.\"" },
+    { say: "sunny", text: "\"That's a good color on you.\"" },
     {
       add: { aff_sunny: 1 }
     },
@@ -830,7 +836,7 @@ scene("ferry_sunny", {
       onLose: [
         { say: "sunny", text: "\"Ha!\" Triumphant. \"Ten! Go on! Face down!\"" },
         {
-          text: "You do ten. By the seventh your arms are shaking. By the tenth you are lying on the planks next to a seagull with the sun on your back, and Sunny is lying next to you, laughing, and you realise you are laughing too."
+          text: "You do ten. By the seventh your arms are shaking. By the tenth you are lying on the planks next to a seagull with the sun on your back, and Sunny is lying next to you, laughing, and you realize you are laughing too."
         },
         {
           add: { aff_sunny: 4 }
@@ -892,7 +898,7 @@ scene("ferry_marit", {
       text: "A girl with two tall flame-shaped tufts of hair, each one tied up with an orange bow, is standing on a mooring bollard, reciting to the gulls."
     },
     {
-      text: "\"…and in that hour, when the sea went grey as a forgotten promise —\" She has long flame-orange hair that flares up into two tall, flame-shaped tufts, one on each side of her head, and a scarf the colour of embers wound twice round her throat. She is holding an invisible sword aloft. The gulls are paying attention in the way gulls do, which is to say, as a business matter."
+      text: "\"…and in that hour, when the sea went gray as a forgotten promise —\" She has long flame-orange hair that flares up into two tall, flame-shaped tufts, one on each side of her head, each pinned through with little enamel flames. She is holding an invisible sword aloft. The gulls are paying attention in the way gulls do, which is to say, as a business matter."
     },
     { text: "She sees you. The recital stops." },
     {
@@ -904,7 +910,7 @@ scene("ferry_marit", {
     {
       say: "marit",
       alias: "Girl on a bollard",
-      text: "\"Marit Solberg! Commentary track! Theatre kid **EXTRAORDINAIRE!** Flame-adjacent in every conceivable respect! And *you* — you are the **BROODING STRANGER** without a jacket!\"",
+      text: "\"Marit Solberg! Commentary track! Theater kid **EXTRAORDINAIRE!** Flame-adjacent in every conceivable respect! And *you* — you are the **BROODING STRANGER** without a jacket!\"",
       shake: true
     },
     {
@@ -1089,7 +1095,8 @@ scene("bridge_first", {
       text: "You take the iron stair two steps at a time. The wing at the top has a rope rail, a brass bell, a lifebuoy, and a fire axe in a red frame beside a clipboard."
     },
     { text: "The wheelhouse door stands open on its hook. Inside is a bright room of brass and polished wood: a big spoked wheel on a red rug, two banks of dials, a chart table." },
-    { text: "Through the front windows lies the island, dead ahead and larger now, its grey cone trailing a thread of smoke." },
+    { text: "Through the front windows lies the island, dead ahead and larger now, its gray cone trailing a thread of smoke." },
+    { show: "abel" },
     { text: "A man in a navy suit and a blue bowler hat stands at the wheel with his feet apart, talking without turning round." },
     { text: "Out on the wing, if you lean over the rail, the whole ship lies below you." },
     { time: 3 }
@@ -1099,6 +1106,7 @@ scene("bridge_first", {
 scene("bridge_overlook", {
   steps: [
     { text: "You step back out onto the wing. From up here you can see who is where. A knot of people at the lounge stair. A girl on the stern rail with her feet over the wake." },
+    { show: ["nathan", "baylee"] },
     { text: "A small crowd round a bollard where somebody is waving an arm at the gulls. Nathan, a spiky dot, in motion on the fore deck, talking at a very tall dot." },
     { when: (s)=>!(!!s.flags["table_resolved"]), jump: "next_2" },
     {
@@ -1136,7 +1144,7 @@ scene("bridge_plate", {
 scene("bridge_chart", {
   steps: [
     { text: "The chart is pinned flat by a chipped mug that says WORLD'S OKAYEST CAPTAIN." },
-    { text: "It shows the island as a rough, blunt oval with a volcano at the centre, the pier on the south coast, a bay with the town on its western curve, and a dotted line round the north shore labelled, in a very old hand, DO NOT." },
+    { text: "It shows the island as a rough, blunt oval with a volcano at the center, the pier on the south coast, a bay with the town on its western curve, and a dotted line round the north shore labeled, in a very old hand, DO NOT." },
     { text: "Somebody has drawn a small boat on the south side, dead on the pier, and written: *tie up 10.40*." },
     { when: (s)=>!(!!s.flags["follow_nathan"]), jump: "next_2" },
     { say: "nathan", text: "\"That's US! That little dot is US!\"", mood: "happy" },
@@ -1196,7 +1204,7 @@ scene("ferry_abel", {
   steps: [
     { when: (s)=>!(!!!s.flags["met_abel"]), jump: "next_2" },
     {
-      text: "The man at the wheel is barrel-chested, with a full white beard and a blue bowler hat gone soft with age. His face is the colour and texture of a good saddle."
+      text: "The man at the wheel is barrel-chested, with a full white beard and a blue bowler hat gone soft with age. His face is the color and texture of a good saddle."
     },
     {
       text: "The wheelhouse is warm and bright with brass. He has both hands on the wheel, with his feet planted apart, as if the whole ship were a very large, very slow horse that needed to be reminded who was riding it."
@@ -1329,7 +1337,7 @@ scene("ferry_rana", {
       text: "At the head of the iron stair, just off the top step, a girl is sitting with her arms round her knees and her back turned to the rail, as far from anybody as it is possible to be on a ship."
     },
     {
-      text: "Blonde hair in two long braids that hang down in front of her shoulders, each one tied off with a large red bow. Black nail polish, chipped from biting. A plain grey collar studded with tiny silver studs."
+      text: "Blonde hair in two long braids that hang down in front of her shoulders, each one tied off with a large red bow. Black nail polish, chipped from biting. A plain gray collar studded with tiny silver studs."
     },
     { text: "She is watching the planks." },
     {
@@ -1556,7 +1564,7 @@ scene("ferry_teobalt", {
       say: "teobalt",
       text: "\"One: the unloading order, which I have taken the liberty of estimating. Two: who has my stapler, which is not relevant yet. Three is confidential until I have solved one and two.\""
     },
-    { text: "He tears out a clean copy and hands it over. It is colour-coded." },
+    { text: "He tears out a clean copy and hands it over. It is color-coded." },
     { say: "teobalt", text: "\"I used teal for the items I am worried about.\"" },
     { say: "rowan", text: "\"There's a lot of teal.\"" },
     { say: "teobalt", text: "\"I am a worrying person.\"" },

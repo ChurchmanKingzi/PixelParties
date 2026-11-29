@@ -26,11 +26,11 @@ scene("ferry_arrival", {
       text: "\"Fifteen minutes, folks. Mind your luggage and your elbows. The ladies and gentlemen who are going to want a last look, the rail is wide enough for all of you. The gentleman with the lifebuoy knows who he is.\""
     },
     {
-      text: "You are standing at the rail with your hands on the wet iron, and you are, for the first time since the harbour, entirely alone."
+      text: "You are standing at the rail with your hands on the wet iron, and you are, for the first time since the harbor, entirely alone."
     },
     { text: "The island has stopped being a picture. It has trees on it now." },
     {
-      text: "A grey cone of volcano, a thread of smoke leaning off its top. Jungle pouring down the flanks to a ribbon of pale sand, and, on the sand, tiny and perfect, a long wooden pier with a blue arch at its end. A little red cable car crawls along a wire over the canopy like a bead on a string. The sea around it is so clear that you can see, where the ship's shadow falls, a line where the green turns to blue."
+      text: "A gray cone of volcano, a thread of smoke leaning off its top. Jungle pouring down the flanks to a ribbon of pale sand, and, on the sand, tiny and perfect, a long wooden pier with a blue arch at its end. A little red cable car crawls along a wire over the canopy like a bead on a string. The sea around it is so clear that you can see, where the ship's shadow falls, a line where the green turns to blue."
     },
     { think: "That's it. That's where I live now." },
     { think: "Fifteen minutes. And then I won't be a person on a boat any more. I'll be a person on an island." },
@@ -104,7 +104,7 @@ scene("arrival_hub", {
           ]
         },
         {
-          text: "Go to the middle of the deck, where somebody is organising a photograph.",
+          text: "Go to the middle of the deck, where somebody is organizing a photograph.",
           goto: "opt_11",
           when: (s)=>!!!s.flags["arr_mid"],
           who: [
@@ -195,7 +195,7 @@ scene("arrival_bow", {
     },
     {
       say: "nathan",
-      text: "\"Rowan. Can I say a thing? Before everybody comes. It's — I'm glad you took my hand. This morning. When I stuck it out. Everybody else has been running away from me since the harbour, and I was getting really loud about it, so nobody would notice.\""
+      text: "\"Rowan. Can I say a thing? Before everybody comes. It's — I'm glad you took my hand. This morning. When I stuck it out. Everybody else has been running away from me since the harbor, and I was getting really loud about it, so nobody would notice.\""
     },
     { say: "rowan", text: "\"Nathan, you were extremely loud.\"" },
     { say: "nathan", text: "\"It WORKED! You noticed!\"", mood: "happy" },
@@ -236,7 +236,7 @@ scene("arrival_bow", {
     },
     { jump: "end_8" },
     { label: "next_9" },
-    { say: "baylee", text: "\"Morning, Rowan. Almost afternoon.\" A pause. \"Almost there.\"" },
+    { say: "baylee", text: "\"Morning, Rowan.\" A pause. \"Almost there.\"" },
     { label: "end_8" },
     { when: (s)=>!(!!s.flags["met_ed"]), jump: "next_12" },
     { say: "ed", text: "\"THERE'S A WATERFALL!\"" },
@@ -402,7 +402,7 @@ scene("arrival_stairs", {
     { label: "next_3" },
     { when: (s)=>!(!!s.flags["ferry_inya_won"]), jump: "next_4" },
     {
-      text: "Gideon has two bruise-coloured shadows under his eyes that were not there at breakfast. He stands apart from the others, gloved hands folded. Beside his feet there is a small rucksack, which is not his. It belongs to someone shorter."
+      text: "Gideon has two bruise-colored shadows under his eyes that were not there at breakfast. He stands apart from the others, gloved hands folded. Beside his feet there is a small rucksack, which is not his. It belongs to someone shorter."
     },
     { say: "gideon", text: "\"I am told you have an opinion of the outcome, Vance.\"" },
     { say: "rowan", text: "\"I think it was a very good game.\"" },
@@ -479,7 +479,7 @@ scene("arrival_stairs", {
     },
     { say: "rowan", text: "\"Seven.\"" },
     { say: "inya", text: "\"Seven.\"" },
-    { text: "She considers it, with the air of a girl memorising a map." },
+    { text: "She considers it, with the air of a girl memorizing a map." },
     { say: "inya", text: "\"That's — fine. That's four doors down. I'll know where to find you.\"" },
     {
       add: { aff_inya: 1 }
@@ -553,7 +553,7 @@ scene("arrival_stairs", {
     { say: "rowan", text: "\"Thank you, Noor.\"" },
     {
       say: "noor",
-      text: "\"It is not a favour. It is information.\" A faint, dry smile. \"It is possible that I am a little nervous.\""
+      text: "\"It is not a favor. It is information.\" A faint, dry smile. \"It is possible that I am a little nervous.\""
     },
     {
       add: { aff_noor: 1 }
@@ -597,7 +597,7 @@ scene("arrival_stairs", {
     { say: "livvie", text: "\"…It's also about to be six. So go and eat something.\"" },
     { flag: "livvie_tip_odalys" },
     {
-      run: (s)=>{ s.notes = s.notes || {}; const a = (s.notes["livvie"] = s.notes["livvie"] || []); if (a.indexOf("Pays back every favour in information. Counts everything.") < 0) a.push("Pays back every favour in information. Counts everything."); }
+      run: (s)=>{ s.notes = s.notes || {}; const a = (s.notes["livvie"] = s.notes["livvie"] || []); if (a.indexOf("Pays back every favor in information. Counts everything.") < 0) a.push("Pays back every favor in information. Counts everything."); }
     },
     {
       add: { aff_livvie: 2 }
@@ -657,7 +657,7 @@ scene("arrival_stern", {
     { when: (s)=>!(!!s.flags["met_marit"]), jump: "next_2" },
     {
       say: "marit",
-      text: "\"**FRIENDS!** *ROMANS!* **COUNTRYMEN!** Lend me your ears — and your jackets, I'm not wearing mine, I have a *scarf* —\"",
+      text: "\"**FRIENDS!** *ROMANS!* **COUNTRYMEN!** Lend me your ears — and your jackets, collars UP, like *cloaks* —\"",
       shake: true
     },
     {
@@ -695,7 +695,7 @@ scene("arrival_stern", {
     {
       say: "marit",
       alias: "Girl on a bollard",
-      text: "\"Marit Solberg! Theatre kid **EXTRAORDINAIRE!** We have not met, and I already love you, I have *decided* you are the lead!\"",
+      text: "\"Marit Solberg! Theater kid **EXTRAORDINAIRE!** We have not met, and I already love you, I have *decided* you are the lead!\"",
       shake: true
     },
     {
@@ -711,11 +711,11 @@ scene("arrival_stern", {
     { when: (s)=>!(!!s.flags["met_sunny"]), jump: "next_7" },
     { say: "sunny", text: "\"Wildcard! Come and look at THIS, I'm going to have a heart attack.\"" },
     {
-      text: "She has her feet up on the lowest rail bar and is pointing at the shallows, which are the colour of a swimming-pool advert."
+      text: "She has her feet up on the lowest rail bar and is pointing at the shallows, which are the color of a swimming-pool advert."
     },
     {
       say: "sunny",
-      text: "\"I can see the sand. From here. I can see the individual SHELLS. Do you know how long it's been since I was in water over a metre deep? Two days.\""
+      text: "\"I can see the sand. From here. I can see the individual SHELLS. Do you know how long it's been since I was in water over a meter deep? Two days.\""
     },
     { say: "rowan", text: "\"Two days isn't that long.\"" },
     { say: "sunny", text: "\"It's an *eternity.*\"" },
@@ -748,23 +748,23 @@ scene("arrival_stern", {
     },
     { when: (s)=>!(!!s.flags["met_freddie"]), jump: "next_10" },
     { say: "freddie", text: "\"Rowan! Jacketless! Hold this!\"" },
-    { text: "She hands you the jacket without looking round, which is, you realise, an instruction." },
+    { text: "She hands you the jacket without looking round, which is, you realize, an instruction." },
     {
       say: "freddie",
-      text: "\"I've been timing it! Four hundred metres to the pier, a bit of a current, I can do it in eight minutes, easily. Eight and a half if the shark's about.\""
+      text: "\"I've been timing it! Four hundred meters to the pier, a bit of a current, I can do it in eight minutes, easily. Eight and a half if the shark's about.\""
     },
     { say: "sunny", text: "\"Freddie. FREDDIE. Get down.\"" },
-    { say: "freddie", text: "\"I've done the maths!\"" },
+    { say: "freddie", text: "\"I've done the math!\"" },
     { say: "sunny", text: "\"It's a *regulation*.\"" },
     { say: "freddie", text: "\"It's a very *short* regulation!\"" },
     { jump: "end_9" },
     { label: "next_10" },
     { say: "freddie", alias: "Girl with goggles on her head", text: "\"Hey! Jacketless! Hold this!\"" },
-    { text: "She hands you the jacket without looking round, which is, you realise, an instruction." },
+    { text: "She hands you the jacket without looking round, which is, you realize, an instruction." },
     {
       say: "freddie",
       alias: "Girl with goggles on her head",
-      text: "\"I've been timing it! Four hundred metres to the pier, a bit of a current, eight minutes, easily. Eight and a half if the shark's about. Winifred Camara. Freddie. Hello!\""
+      text: "\"I've been timing it! Four hundred meters to the pier, a bit of a current, eight minutes, easily. Eight and a half if the shark's about. Winifred Camara. Freddie. Hello!\""
     },
     {
       run: (s,io)=>{ s.names = s.names || {}; if (!s.names["freddie"]) s.names["freddie"] = "Winifred Camara"; if (io && io.popup && !s.flags["met_freddie"]) io.popup({ type: 'met', id: "freddie", name: "Winifred Camara" }); }
@@ -890,7 +890,7 @@ scene("arrival_stern", {
     },
     { flag: "met_jessica" },
     {
-      run: (s)=>{ s.notes = s.notes || {}; const a = (s.notes["jessica"] = s.notes["jessica"] || []); if (a.indexOf("Formal, gracious. Travels with three caskets of jewellery.") < 0) a.push("Formal, gracious. Travels with three caskets of jewellery."); }
+      run: (s)=>{ s.notes = s.notes || {}; const a = (s.notes["jessica"] = s.notes["jessica"] || []); if (a.indexOf("Formal, gracious. Travels with three caskets of jewelry.") < 0) a.push("Formal, gracious. Travels with three caskets of jewelry."); }
     },
     { label: "end_16" },
     { when: (s)=>!(!!s.flags["met_ashton"]), jump: "next_20" },
@@ -1172,7 +1172,7 @@ scene("arrival_mid", {
     },
     { flag: "met_teobalt" },
     {
-      run: (s)=>{ s.notes = s.notes || {}; const a = (s.notes["teobalt"] = s.notes["teobalt"] || []); if (a.indexOf("Makes lists. Organises everything.") < 0) a.push("Makes lists. Organises everything."); }
+      run: (s)=>{ s.notes = s.notes || {}; const a = (s.notes["teobalt"] = s.notes["teobalt"] || []); if (a.indexOf("Makes lists. Organizes everything.") < 0) a.push("Makes lists. Organizes everything."); }
     },
     { say: "rowan", text: "\"Rowan. How am I doing?\"" },
     { say: "teobalt", text: "\"You are in the middle. It is alphabetical. It is nothing personal.\"" },
