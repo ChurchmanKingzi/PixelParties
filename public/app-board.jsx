@@ -38513,6 +38513,15 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     return () => { clearTimeout(t); socket.off('connect', melden); };
   }, [playAnimations, gameState?.roomId]);
 
+  // Keine Markierung auf dem Spielfeld: `user-select: none` (style.css) deckt Brett, Hände und Zonen ab; dieser Riegel fängt, was darüber hinaus (Ebenen außerhalb von
+  // `.game-layout`: Effekt-Schichten, Tooltips, Strg+A, Ziehen über Spalten hinweg) markiert würde. Eingabefelder sowie Log & Chat bleiben ausgenommen.
+  useEffect(() => {
+    const frei = (n) => { const e = n && (n.nodeType === 1 ? n : n.parentElement); return !!(e && e.closest && e.closest('input, textarea, [contenteditable="true"], .chat-log-column, .pp-select-ok')); };
+    const onSelectStart = (ev) => { if (!document.querySelector('.game-layout')) return; if (!frei(ev.target)) ev.preventDefault(); };
+    document.addEventListener('selectstart', onSelectStart, true);
+    return () => document.removeEventListener('selectstart', onSelectStart, true);
+  }, []);
+
   useEffect(() => {
     window._playAnimations = playAnimations;
     if (playAnimations) {

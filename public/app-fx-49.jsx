@@ -14,7 +14,7 @@
 //       art 'komet'            : Flanken-Schweif wie im Trailer: 10 Bilder zurück, links und rechts je ein Teilchen (Creme im Wechsel mit `farbe`), die ersten drei Bilder 2×2 Zellen.
 //     Gebündelter Einstieg für den Kartenzug: `ppFx49Zug(el, {von, nach, dauer, w, h})`.
 //  2. EINSCHLAG — `window.ppFx49Einschlag(w, h, farbe)` liefert den Zusatz für die Funken-Leinwand der Zonen (`ppFx44Funken(box, liste, farbe, zusatz)`, app-fx-44): zwei Schockringe (Creme, dann
-//     Kartenfarbe; Radius easeOutCubic 0 → 26 bzw. 18 Zellen je 40 Zellen Kartenbreite, 0,34 s, Dicke 2 → 1) und ein gedithertes Aufleuchten in der Kartenfarbe (ersetzt `zoneLandGlow`).
+//     Kartenfarbe; Radius easeOutCubic 0 → 26 bzw. 18 Zellen je 40 Zellen Kartenbreite, 0,34 s, Dicke 2 → 1) (das Aufleuchten als einfarbiges Oval entfällt).
 //     Vorher: CSS-Animationen `zoneLandRing` (Rahmen mit Schein) und `zoneLandGlow` (Verlauf), beide vom Laufzeit-Backer abgetastet; jetzt zeichnet dieselbe Leinwand, die schon die Funken trägt.
 //  Kosten: eine Leinwand je Effekt, rein zeitabhängige Teilchen (keine Zustände, ≤ 24 Rechtecke je Bild), Leinwand lebt < 1 s; Aufwärmen im Leerlauf wie bei den Projektilen.
 // ═════════════════════════════════════════════════════════════════
@@ -243,22 +243,7 @@ window.ppFx49Einschlag = function (w, h, farbe, zelle) {
     return {
       S, R, ende: 680,
       malen: (put, c0, gw, gh, t) => {
-        const u = t / 620;
-        if (u > 0 && u < 1) {                                          // Aufleuchten (vorher radialer Verlauf): gedithertes Oval, innen dichter, Maß .35 → 1,05, Spitze bei 18 %
-          const sk = 0.35 + 0.7 * (1 - Math.pow(1 - u, 2.5)), peak = u < 0.18 ? 0.55 * u / 0.18 : 0.55 * (1 - (u - 0.18) / 0.82);
-          const rx = 0.8 * wz * sk, ry = 0.8 * hz * sk;
-          if (peak > 0.04 && rx >= 1 && ry >= 1) {
-            const y0 = Math.max(0, Math.floor(c0 - ry)), y1 = Math.min(gh - 1, Math.ceil(c0 + ry)), x0 = Math.max(0, Math.floor(c0 - rx)), x1 = Math.min(gw - 1, Math.ceil(c0 + rx));
-            for (let Y = y0; Y <= y1; Y++) {
-              const dy = (Y + 0.5 - c0) / ry;
-              for (let X = x0; X <= x1; X++) {
-                const dx = (X + 0.5 - c0) / rx, q = dx * dx + dy * dy;
-                if (q >= 1) continue;
-                put(X, Y, kern, peak * (1 - Math.sqrt(q)));
-              }
-            }
-          }
-        }
+        // (Das frühere gedithertes Aufleuchten — ein einfarbiges Oval über der Zone — entfällt.)
         const dt = t / 1000;                                           // Schockringe (Trailer: 0,34 s; Creme 2 → 1 dick, Kartenfarbe ab 0,04 s)
         const cxz = Math.round(c0), cyz = Math.round(c0);
         if (dt >= 0 && dt <= 0.34) ring(put, c0, cxz, cyz, Math.max(1, Math.round(ppFx49EaseOutCubic(dt / 0.34) * 26 * k)), (dt < 0.1 ? 2 : 1) + dicke, C.creme);

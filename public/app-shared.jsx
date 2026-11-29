@@ -7770,7 +7770,6 @@ function spawnZoneLandFx(el, opts) {
       + ((wirt && ebene) ? '' : ' zone-land-summon-ohne-wirt');
     oben.style.cssText = mitte + masse;
     const teileS = [
-      '<i class="zone-land-glow"></i>',
       '<i class="zone-summon-shine"><b></b></i>',
       '<i class="zone-summon-beam"></i>',
     ];
@@ -7806,12 +7805,13 @@ function spawnZoneLandFx(el, opts) {
 
   // Schockringe + Aufleuchten (app-fx-49) laufen auf der Funken-Leinwand; ohne sie (Notbremse `__ppFxAlt`, Animationen aus, Modul fehlt) bleiben Ring und Schein als CSS-Knoten.
   const zusatz = (!!window.ppFx49Einschlag && !!window.ppFx44Funken && !window.__ppFxAlt) ? window.ppFx49Einschlag(r.width, r.height, farbe, window.ppFxZelle ? window.ppFxZelle(el) : 0) : null;
-  const teile = zusatz ? funkenHtml(n) : ['<i class="zone-land-glow"></i>', '<i class="zone-land-ring"></i>', ...funkenHtml(n)];
+  // Kein Aufleuchten (einfarbiges Oval über der Zone) mehr: weder als Leinwand-Dither noch als Verlaufs-Knoten (Spielgestalter-Entscheidung).
+  const teile = zusatz ? funkenHtml(n) : ['<i class="zone-land-ring"></i>', ...funkenHtml(n)];
   box.innerHTML = teile.join('');
   schicht().appendChild(box);
   if (funkenDaten.length) {
     const lauft = window.ppFx44Funken(box, funkenDaten, farbe, zusatz);
-    if (zusatz && !lauft && window._playAnimations !== false) box.insertAdjacentHTML('afterbegin', '<i class="zone-land-glow"></i><i class="zone-land-ring"></i>');
+    if (zusatz && !lauft && window._playAnimations !== false) box.insertAdjacentHTML('afterbegin', '<i class="zone-land-ring"></i>');
   }
   setTimeout(() => box.remove(), ZONE_FX_MS + 150);
 }
