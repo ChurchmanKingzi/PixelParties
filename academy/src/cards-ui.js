@@ -238,7 +238,7 @@
   // ── Anbindung an den Host ──
   window.deckPanel = (coll) => { open(coll ? 'coll' : 'deck'); };
   $('bDeck').onclick = () => open('deck');
-  io.revealCards = async (list) => { ensure(); await load(); for (const [n, k, r] of list) { const t = toast('up', 'Card received', esc(n) + (r && r !== 'common' ? ' · ' + esc(LABEL[r] || r) : '') + (k > 1 ? ' ×' + k : '')); const a = artDiv(n); a.style.cssText += ';width:64px;height:43px;flex:0 0 auto;border:3px solid var(--edge)'; t.prepend(a); } };
+  io.revealCards = async (list) => { ensure(); await load(); for (const [n, k, r] of list) { const t = toast('up', 'Card received', esc(n) + (r && r !== 'common' ? ' · ' + esc(LABEL[r] || r) : '') + (k > 1 ? ' ×' + k : '')); let url = null; try { if (window.parent && window.parent !== window && window.parent.cardImageUrl) url = window.parent.cardImageUrl(n); } catch (e) {} if (url) { const im = new Image(); im.src = url; im.alt = ''; im.style.cssText = 'height:96px;width:auto;flex:0 0 auto;border:3px solid var(--edge);image-rendering:pixelated'; t.prepend(im); setTimeout(() => t.remove(), 7000); } else { const a = artDiv(n); a.style.cssText += ';width:76px;height:51px;flex:0 0 auto;border:3px solid var(--edge)'; t.prepend(a); } } };
   // Läden: die Theke im Laden ist eine anklickbare Stelle auf der Karte (statt eines Knopfes unter der Textbox)
   const SHOP_COUNTER = { campus_store: [5, 7], card_shop: [3, 16] };
   (window.ppSpotProviders = window.ppSpotProviders || []).push(() => {

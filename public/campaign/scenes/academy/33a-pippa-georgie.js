@@ -4,6 +4,11 @@
 // io.popup({ type: 'aff' | 'met' | 'deck', … }) ist optional (ohne es entfallen nur die Einblendungen).
 // Der Runner muss Texte als Funktion erlauben (text: (s) => …, ausgewertet mit dem Spielstand) und beim card-Schritt die Seltenheit (rarity) beachten; s.deck = Rowans aktuelles Deck, s.owned = Sammlung je Seltenheit.
 const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION } = helpers;
+// ORT DES GESPRÄCHS: chat_*/deck_* laufen auf der Fähre und an Tag 1 auch auf der Insel (isle_*, Hülle talkw_* aus 99-talk-route.js,
+//   bungalow_*). Fährtexte (Motor, Deck, Reling, Mitreisende) nur mit ABOARD; Rückgriffe auf die erste Begegnung an Bord nur mit FMET(id).
+const ABOARD = (s) => ["ferry_deck", "ferry_lounge", "ferry_stern", "ferry_bridge"].indexOf(s.location) >= 0;
+const ASHORE = (s) => !ABOARD(s);
+const FMET = (id) => (s) => ABOARD(s) || !!(s.scenesDone && s.scenesDone["ferry_" + id]);   // auf der Fähre kennengelernt
 scene("ferry_pippa_georgie", {
   steps: [
     // Gemeinsame erste Begegnung mit Pippa und Georgie (stehen nebeneinander auf dem Vordeck).
@@ -420,9 +425,11 @@ scene("chat_georgie", {
     { label: "top" },
     { when: (s)=>!!s.flags["chat_georgie_1"]&&!!s.flags["chat_georgie_2"]&&!!s.flags["chat_georgie_3"]&&!!s.flags["chat_georgie_6"]&&!!s.flags["chat_georgie_x"], flag: "chat_georgie_done", say: "georgie", text: "\"Thank you for — for asking things. Normally people ask me about the winning.\" A tiny pause. \"You asked about the feather.\"", end: true },
     { choice: [
-      { text: "\"Pippa kept turning you so the feather caught the light. Is there a story to it?\"", when: (s)=>!s.flags["chat_georgie_1"], steps: [
-        { say: "rowan", text: "\"Pippa kept turning you so the feather caught the light. Is there a story to it?\"" },
-        PHOTO("georgie_rope", "Georgie on the rope coil, feather to the light, looking at the volcano", { who: ["georgie"] }),
+      // Auf der Insel (Abend von Tag 1, Spectral-Terrasse) ist Pippa nicht dabei; pg_met = die gemeinsame Szene an Bord (Seil, Mischen, Feder).
+      { text: "Ask about the feather in her hair.", when: (s)=>!s.flags["chat_georgie_1"], steps: [
+        { when: (s)=>!!s.flags["pg_met"], say: "rowan", text: "\"Pippa kept turning you so the feather caught the light. Is there a story to it?\"" },
+        { when: (s)=>!s.flags["pg_met"], say: "rowan", text: "\"That feather in your hair. Is there a story to it?\"" },
+        Object.assign(PHOTO("georgie_rope", "Georgie on the rope coil, feather to the light, looking at the volcano", { who: ["georgie"] }), { when: (s)=>!!s.flags["pg_met"] }),
         { text: "She touches it, as if to make sure it is still there." },
         { say: "georgie", text: "\"I found it on the steps outside the hall where I played my first big final. Nobody else wanted it, and I thought somebody should.\"" },
         LEARN("georgie_x_feather_story"),
@@ -435,7 +442,8 @@ scene("chat_georgie", {
           { text: "\"So it's a lucky feather.\"", steps: [
             { say: "rowan", text: "\"So it's a lucky feather.\"" },
             { say: "georgie", text: "\"No. Luck is variance. I don't wear variance.\"" },
-            { text: "It is the voice from the shuffle again, clipped and certain. Then she hears it too, and goes pink." },
+            { when: (s)=>!!s.flags["pg_met"], text: "It is the voice from the shuffle again, clipped and certain. Then she hears it too, and goes pink." },
+            { when: (s)=>!s.flags["pg_met"], text: "For a moment the voice is somebody else's, clipped and certain. Then she hears it too, and goes pink." },
             { say: "georgie", text: "\"It's — it's a nice color. That's all it is.\"" }
           ] }
         ] },
@@ -443,14 +451,14 @@ scene("chat_georgie", {
         LEARN("georgie_1"),
         { say: "rowan", text: "\"And he let you keep it.\"" },
         { say: "georgie", text: "\"He said it suited me better. He hasn't got much hair.\"" },
-        { say: "pippa", text: "\"*That's* going on the tape.\" From the bollard, without turning round." },
-        TELL("pippa", "georgie_x_feather_story"),
+        { when: ABOARD, say: "pippa", text: "\"*That's* going on the tape.\" From the bollard, without turning round." },
+        Object.assign(TELL("pippa", "georgie_x_feather_story"), { when: ABOARD }),
         AFF("georgie", 2, "Asked about the feather"),
         { flag: "chat_georgie_1" },
         NOTE("georgie", "The dark-purple feather came from the steps outside the hall of her first big final, when she was eleven."),
         { time: 3 }
       ] },
-      { text: "\"Your hands went dead still the second you had the cards. Mine don't. How do you do that?\"", when: (s)=>!s.flags["chat_georgie_2"], steps: [
+      { text: "\"Your hands went dead still the second you had the cards. Mine don't. How do you do that?\"", when: (s)=>!s.flags["chat_georgie_2"] && !!s.flags["pg_met"], steps: [
         { say: "rowan", text: "\"Your hands went dead still the second you had the cards. Mine don't. How do you do that?\"" },
         TELL("georgie", "rowan_x_hands_shake"),
         { when: (s)=>!s.flags["georgie_knows_online"], say: "georgie", text: "\"Yours shake?\" A flicker of surprise, and then something warmer. \"In front of people?\"" },
@@ -466,10 +474,10 @@ scene("chat_georgie", {
           { text: "\"Do yours still shake?\"", steps: [
             { say: "rowan", text: "\"Do yours still shake?\"" },
             { say: "georgie", text: "\"Before. Not during.\"" },
-            { say: "pippa", text: "\"It's true. I've got the before. All the way up the gangway.\"" },
-            PHOTO("georgie_gangway", "Georgie coming up the gangway at the harbor, hands shaking before the crossing", { who: ["georgie"], off: true }),
-            { say: "georgie", text: "\"You weren't supposed to be looking.\"" },
-            { say: "pippa", text: "\"I'm always supposed to be looking.\"" },
+            { when: ABOARD, say: "pippa", text: "\"It's true. I've got the before. All the way up the gangway.\"" },
+            Object.assign(PHOTO("georgie_gangway", "Georgie coming up the gangway at the harbor, hands shaking before the crossing", { who: ["georgie"], off: true }), { when: ABOARD }),
+            { when: ABOARD, say: "georgie", text: "\"You weren't supposed to be looking.\"" },
+            { when: ABOARD, say: "pippa", text: "\"I'm always supposed to be looking.\"" },
             { text: "Georgie holds one hand out flat over the deck box. It is perfectly steady. She studies it as if it belonged to somebody she rather admired." },
             { say: "georgie", text: "\"During, I'm not really there. There's only the board. It's the other bits I can't do. The hello bits.\"" },
             LEARN("georgie_x_hands_before", "georgie_x_social_hard"),
@@ -486,7 +494,8 @@ scene("chat_georgie", {
       { text: "\"White and gold on your collar. That's the tower, isn't it?\"", when: (s)=>!s.flags["chat_georgie_6"], steps: [
         { say: "rowan", text: "\"White and gold on your collar. That's the tower, isn't it?\"" },
         { text: "She looks down at her own collar as if somebody had spilled it on her." },
-        { say: "georgie", text: "\"The letter says 'suite'. I've never had a suite. I don't know what you do with the other rooms.\"" },
+        { when: ABOARD, say: "georgie", text: "\"The letter says 'suite'. I've never had a suite. I don't know what you do with the other rooms.\"" },
+        { when: ASHORE, say: "georgie", text: "\"It's a suite. Five doors. One's a cupboard, but I counted it.\" A pause. \"I still don't know what you do with the other rooms.\"" },
         LEARN("georgie_x_tower_suite"),
         { choice: [
           { text: "\"Give the dragon one of them.\"", steps: [
@@ -494,37 +503,42 @@ scene("chat_georgie", {
             { text: "A giggle escapes. She claps a hand over her mouth, too late." },
             { say: "georgie", text: "\"She'd want the one with the window. She's called Ember. She's been to nationals twice.\"" },
             LEARN("georgie_2"),
-            { show: "pippa" },
-            { text: "Pippa, passing, reaches for the plush to tilt it towards the light." },
-            { say: "georgie", text: "\"Not by the wing.\"" },
-            { text: "It comes out exactly like *slower clumps*. Pippa's hand changes course at once and takes the dragon round the middle, very respectfully." },
-            { say: "pippa", text: "\"Sorry, Ember.\"" },
-            LEARN("georgie_dislike_6"),
-            TELL("pippa", "georgie_dislike_6"),
-            FEEL("georgie", "pippa", 1, "Apologized to Ember at once"),
+            { when: ABOARD, show: "pippa" },
+            { when: ABOARD, text: "Pippa, passing, reaches for the plush to tilt it towards the light." },
+            { when: ABOARD, say: "georgie", text: "\"Not by the wing.\"" },
+            { when: ABOARD, text: "It comes out exactly like *slower clumps*. Pippa's hand changes course at once and takes the dragon round the middle, very respectfully." },
+            { when: ABOARD, say: "pippa", text: "\"Sorry, Ember.\"" },
+            Object.assign(LEARN("georgie_dislike_6"), { when: ABOARD }),
+            Object.assign(TELL("pippa", "georgie_dislike_6"), { when: ABOARD }),
+            Object.assign(FEEL("georgie", "pippa", 1, "Apologized to Ember at once"), { when: ABOARD }),
+            { when: ASHORE, text: "She sets the plush on the step beside her, facing the sea, and straightens one ear. Not the wing; you notice she does not touch the wing." },
             { flag: "georgie_ember" },
-            NOTE("georgie", "Her green dragon plush is called Ember. Do not hold it by the wing."),
+            Object.assign(NOTE("georgie", "Her green dragon plush is called Ember. Do not hold it by the wing."), { when: ABOARD }),
+            Object.assign(NOTE("georgie", "Her green dragon plush is called Ember."), { when: ASHORE }),
             AFF("georgie", 2, "Made her laugh")
           ] },
           { text: "\"That sounds like a lot of doors for one person.\"", steps: [
             { say: "rowan", text: "\"That sounds like a lot of doors for one person.\"" },
             { say: "georgie", text: "\"…It's fine.\" She turns the deck box over once, corner to corner. \"It is quite a lot of doors.\"" },
-            { say: "pippa", text: "\"Rare Hall's four minutes from the tower. I've looked at the map.\" Lightly, as though it were about the weather. \"In case anybody's counting doors.\"" },
-            LEARN("pippa_x_rare_hall"),
+            { when: ABOARD, say: "pippa", text: "\"Rare Hall's four minutes from the tower. I've looked at the map.\" Lightly, as though it were about the weather. \"In case anybody's counting doors.\"" },
+            Object.assign(LEARN("pippa_x_rare_hall"), { when: ABOARD }),
             AFF("georgie", 1, "Said the true thing")
           ] }
         ] },
         { say: "georgie", text: "\"Which dorm are you?\" A beat. \"Pippa says I'm supposed to ask people things back.\"" },
-        { say: "rowan", text: "\"The Commons. Gray collar, once they give me one.\"" },
+        { when: ABOARD, say: "rowan", text: "\"The Commons. Gray collar, once they give me one.\"" },
+        { when: ASHORE, say: "rowan", text: "\"The Commons. Gray collar.\"" },
         TELL("georgie", "rowan_x_commons"),
         { say: "georgie", text: "\"Gray's nice.\" She sounds almost wistful. \"Nobody looks twice at gray.\"" },
         { flag: "chat_georgie_6" },
         NOTE("georgie", "Has a suite in the Spectral Tower to herself, and does not know what to do with all the doors."),
         { time: 3 }
       ] },
-      { text: "Ask about the workbook she was half sitting on.", when: (s)=>!s.flags["chat_georgie_3"], steps: [
-        { say: "rowan", text: "\"You were sitting on a book. Is it in trouble?\"" },
-        { text: "She pulls it out from under her knee. It is a school workbook with a cheerful cartoon croissant on the cover. Somebody has given the croissant a dragon's tail in biro." },
+      { text: "Ask about her workbook.", when: (s)=>!s.flags["chat_georgie_3"], steps: [
+        { when: ABOARD, say: "rowan", text: "\"You were sitting on a book. Is it in trouble?\"" },
+        { when: ABOARD, text: "She pulls it out from under her knee. It is a school workbook with a cheerful cartoon croissant on the cover. Somebody has given the croissant a dragon's tail in biro." },
+        { when: ASHORE, say: "rowan", text: "\"That workbook. Is it in trouble?\"" },
+        { when: ASHORE, text: "She turns it round to show you. It is a school workbook with a cheerful cartoon croissant on the cover. Somebody has given the croissant a dragon's tail in biro." },
         { say: "georgie", text: "\"Languages. I do ordinary school by post, in the evenings. I'm three units behind. The verbs are horrible.\"" },
         LEARN("georgie_4"),
         { choice: [
@@ -538,7 +552,7 @@ scene("chat_georgie", {
           ] },
           { text: "\"And when it isn't cards or verbs?\"", steps: [
             { say: "rowan", text: "\"And when it isn't cards or verbs?\"" },
-            { say: "georgie", text: "\"Draw dragons. Eat pudding.\" She brightens, very slightly. \"Is there pudding on the island, do you know? The letter didn't say.\"" },
+            { say: "georgie", text: "\"Draw dragons. Eat pudding.\" She brightens, very slightly. \"Is there pudding every night here, do you know? The letter didn't say.\"" },
             LEARN("georgie_like_7", "georgie_like_6"),
             { say: "rowan", text: "\"I'll find out and report back.\"" },
             { say: "georgie", text: "\"Thank you.\"" },
@@ -578,8 +592,8 @@ scene("chat_georgie", {
         NOTE("georgie", "Likes the part of a tournament after the last handshake, when people share sandwiches."),
         { time: 3 }
       ] },
-      { text: "\"Have you met Branden? Flame-orange hair, the lifebuoy?\"", when: (s)=>!!s.flags["met_branden"]&&!s.flags["chat_georgie_4"], steps: [
-        { say: "rowan", text: "\"Have you met Branden? Flame-orange hair, the lifebuoy?\"" },
+      { text: "\"Have you met Branden? Flame-orange hair, about ten?\"", when: (s)=>!!s.flags["met_branden"]&&!s.flags["chat_georgie_4"], steps: [
+        { say: "rowan", text: "\"Have you met Branden? Flame-orange hair, about ten?\"" },
         { say: "georgie", text: "\"…Yes.\" Barely audible. \"He's at every nationals. Since I was eleven.\"" },
         { say: "georgie", text: "\"He asks me for a game every time. In the corridor, usually. Once in a lift.\" She thinks about it. \"He's very good. He plays as if the game might run away if he doesn't hurry.\"" },
         LEARN("georgie_9"),
@@ -598,7 +612,8 @@ scene("chat_georgie", {
           { text: "\"What were you like at ten?\"", steps: [
             { say: "rowan", text: "\"What were you like at ten?\"" },
             { say: "georgie", text: "\"Quiet. I had a deck and a kitchen timer.\"" },
-            { text: "Somewhere down the deck somebody whoops. She does not need to look to know who." },
+            { when: ABOARD, text: "Somewhere down the deck somebody whoops. She does not need to look to know who." },
+            { when: ASHORE, text: "Somewhere below the terrace somebody whoops. She does not need to look to know who." },
             { say: "georgie", text: "\"I used to be the youngest. Everywhere. People were gentle about it.\" A very small pause. \"He's better at being young than I was. Louder.\"" },
             LEARN("georgie_x_was_youngest"),
             { say: "rowan", text: "\"Loud isn't the only way to do it.\"" },
@@ -610,31 +625,46 @@ scene("chat_georgie", {
         { say: "georgie", text: "\"Next year he has to play in my category. He told me. Three times.\"" },
         { text: "A small, pleased frown, as if at a puzzle she quite likes." },
         { say: "georgie", text: "\"I think he's looking forward to it. I am, a bit. It'll be nice to know somebody in the draw.\"" },
-        { when: (s)=>!!s.flags["branden_nemesis"], think: "Down the deck there is a ten-year-old who has been practicing being her nemesis for years. She has no idea." },
+        { when: (s)=>!!s.flags["branden_nemesis"]&&ABOARD(s), think: "Down the deck there is a ten-year-old who has been practicing being her nemesis for years. She has no idea." },
+        { when: (s)=>!!s.flags["branden_nemesis"]&&ASHORE(s), think: "Somewhere in this tower there is a ten-year-old who has been practicing being her nemesis for years. She has no idea." },
         { when: (s)=>!s.flags["branden_nemesis"], think: "I'm not sure 'nice' is the word he'd use." },
         { flag: "chat_georgie_4" },
         REL("branden", "georgie"),
         NOTE("georgie", "Knows Branden from every nationals. He always asks her for a game and has never won; she has not noticed that he minds."),
         { time: 3 }
       ] },
-      { text: "\"Do you know Inya? Green hair, bunny clip, down in the lounge.\"", when: (s)=>!!s.flags["met_inya"]&&!s.flags["chat_georgie_5"], steps: [
-        { say: "rowan", text: "\"Do you know Inya? Green hair, bunny clip, down in the lounge.\"" },
+      { text: "Ask whether she knows Inya.", when: (s)=>!!s.flags["met_inya"]&&!s.flags["chat_georgie_5"], steps: [
+        { when: ABOARD, say: "rowan", text: "\"Do you know Inya? Green hair, bunny clip, down in the lounge.\"" },
+        { when: ASHORE, say: "rowan", text: "\"Do you know Inya? Green hair, bunny clip, Commons?\"" },
         { text: "Her whole face changes. For a moment she looks exactly fourteen, and pleased." },
-        { say: "georgie", text: "\"Inya's — yes. I saw her go down the stairs with her deck box out. You don't talk to somebody who has their deck box out.\"" },
+        { when: ABOARD, say: "georgie", text: "\"Inya's — yes. I saw her go down the stairs with her deck box out. You don't talk to somebody who has their deck box out.\"" },
+        { when: ASHORE, say: "georgie", text: "\"Inya's — yes. I saw her on the ferry with her deck box out. You don't talk to somebody who has their deck box out.\"" },
         { say: "georgie", text: "\"We played at a regional once. She didn't go easy on me. Everybody goes easy, and then they're cross about it. She just played. Afterwards she bought me a juice.\"" },
         LEARN("georgie_x_inya_regional"),
         { choice: [
-          { text: "\"Go down and say hello. She'd want you to.\"", steps: [
+          { text: "\"Go down and say hello. She'd want you to.\"", when: ABOARD, steps: [
             { say: "rowan", text: "\"Go down and say hello. She'd want you to.\"" },
             { say: "georgie", text: "\"There are a lot of people down there.\" She looks at the lounge door as if it were the mouth of something. \"…Maybe when there are fewer.\"" },
             LEARN("georgie_dislike_2"),
             AFF("georgie", 1, "Thought she'd be welcome")
           ] },
-          { text: "\"I'll tell her you're up here.\"", steps: [
+          { text: "\"I'll tell her you're up here.\"", when: ABOARD, steps: [
             { say: "rowan", text: "\"I'll tell her you're up here.\"" },
             { say: "georgie", text: "\"Would you?\" Then, fast: \"Don't say I asked. Say the rope is free.\"" },
             { say: "rowan", text: "\"The rope is free. I can remember that.\"" },
             { flag: "georgie_rope_message" },
+            AFF("georgie", 2, "Carried her message")
+          ] },
+          { text: "\"Go and find her tomorrow. She'd want you to.\"", when: ASHORE, steps: [
+            { say: "rowan", text: "\"Go and find her tomorrow. She'd want you to.\"" },
+            { say: "georgie", text: "\"The Commons is very loud.\" She looks down the hill toward the row as if it were the mouth of something. \"…Maybe when there are fewer people.\"" },
+            LEARN("georgie_dislike_2"),
+            AFF("georgie", 1, "Thought she'd be welcome")
+          ] },
+          { text: "\"I'll tell her you said hello.\"", when: ASHORE, steps: [
+            { say: "rowan", text: "\"I'll tell her you said hello.\"" },
+            { say: "georgie", text: "\"Would you?\" Then, fast: \"Don't say I asked. Say I said it first.\"" },
+            { say: "rowan", text: "\"You said it first. I can remember that.\"" },
             AFF("georgie", 2, "Carried her message")
           ] }
         ] },
@@ -661,10 +691,14 @@ scene("chat_pippa", {
   steps: [
     // Folge-Hub nach der gemeinsamen Szene.
     { label: "top" },
+    // Auf der Insel (Tag 1 nach den Placements bzw. abends, Hülle talkw_pippa_*) ist Georgie nicht dabei und es gibt kein Seil; pg_met = die
+    // gemeinsame Szene an Bord (Zitat vom Seil, Bild 34). Thema 2 gibt es dort in einer Inselfassung ohne Georgie.
     { when: (s)=>!!s.flags["chat_pippa_1"]&&!!s.flags["chat_pippa_2"]&&!!s.flags["chat_pippa_3"]&&!!s.flags["chat_pippa_x"]&&(!!s.flags["deck_known_pippa"]||!!s.flags["deck_skipped_pippa"])&&!s.flags["chat_pippa_done"], jump: "done" },
     { choice: [
-      { text: "\"Thirty-eight faces. What are you hoping is on the roll?\"", when: (s)=>!s.flags["chat_pippa_1"], steps: [
-        { say: "rowan", text: "\"Thirty-eight faces. What are you hoping is on the roll?\"" },
+      { text: "Ask what she's hoping is on the roll.", when: (s)=>!s.flags["chat_pippa_1"], steps: [
+        { when: ABOARD, say: "rowan", text: "\"Thirty-eight faces. What are you hoping is on the roll?\"" },
+        { when: (s)=>ASHORE(s) && !!s.flags["pg_met"], say: "rowan", text: "\"Thirty-eight faces before we docked. What are you hoping is on the roll?\"" },
+        { when: (s)=>ASHORE(s) && !s.flags["pg_met"], say: "rowan", text: "\"A whole year of first-years on film. What are you hoping is on the roll?\"" },
         { say: "pippa", text: "\"Mostly rubbish! Thirty-eight people being brave at a camera.\"" },
         { say: "pippa", text: "\"But somewhere in there, one where somebody looks like themselves.\" She lifts the camera and does not click. \"Not nice, not clever. Just like themselves. That's the whole job, really. Everything else is practice.\"" },
         LEARN("pippa_x_true_photo"),
@@ -677,9 +711,11 @@ scene("chat_pippa", {
             LEARN("baylee_2"),
             PHOTO("baylee_bench", "Baylee moving a whole bench by himself, so somebody else's bag is in the shade", { who: ["baylee"], off: true }),
             { when: (s)=>!!s.flags["pg_two_people"], say: "pippa", text: "\"And the second Georgie, the one with the cards. And — well. Frame thirty-four was all right.\" She is suddenly very busy with the strap. \"Don't put that in a caption.\"" },
-            { when: (s)=>!s.flags["pg_two_people"], say: "pippa", text: "\"And Georgie shuffling, obviously. And — well. Frame thirty-four was all right.\" She is suddenly very busy with the strap. \"Don't put that in a caption.\"" },
-            PHOTO("rowan_frame_eleven", "Frame thirty-four: Rowan, rope, pocket", { who: ["rowan"] }),
-            PHOTO("georgie_hands", "Georgie's hands shuffling, eight riffles, Ember at her elbow (no face)", { who: ["georgie"] }),
+            { when: (s)=>!s.flags["pg_two_people"] && !!s.flags["pg_met"], say: "pippa", text: "\"And Georgie shuffling, obviously. And — well. Frame thirty-four was all right.\" She is suddenly very busy with the strap. \"Don't put that in a caption.\"" },
+            { when: (s)=>!s.flags["pg_met"], say: "pippa", text: "\"And a girl called Georgie, shuffling. Fourteen, and the steadiest hands on the island. And — well. The one of you just now was all right.\" She is suddenly very busy with the strap. \"Don't put that in a caption.\"" },
+            Object.assign(PHOTO("rowan_frame_eleven", "Frame thirty-four: Rowan, rope, pocket", { who: ["rowan"] }), { when: (s)=>!!s.flags["pg_met"] }),
+            Object.assign(PHOTO("georgie_hands", "Georgie's hands shuffling, eight riffles, Ember at her elbow (no face)", { who: ["georgie"] }), { when: (s)=>!!s.flags["pg_met"] }),
+            Object.assign(PHOTO("georgie_hands", "Georgie's hands shuffling, eight riffles, Ember at her elbow (no face)", { who: ["georgie"], off: true }), { when: (s)=>!s.flags["pg_met"] }),
             AFF("pippa", 1, "Asked who she liked")
           ] },
           { text: "\"It's also a good way never to be on the other side of one.\"", steps: [
@@ -700,10 +736,52 @@ scene("chat_pippa", {
         ] },
         AFF("pippa", 2, "Asked about her work"),
         { flag: "chat_pippa_1" },
-        NOTE("pippa", "Is photographing all the first-years before the ship docks. Wants one photograph where somebody looks like themselves."),
+        Object.assign(NOTE("pippa", "Is photographing all the first-years before the ship docks. Wants one photograph where somebody looks like themselves."), { when: ABOARD }),
+        Object.assign(NOTE("pippa", "Is photographing all the first-years. Wants one photograph where somebody looks like themselves."), { when: ASHORE }),
         { time: 2 }
       ] },
-      { text: "\"'She's allowed to sit on the rope. I've told her.' You talk about her like family.\"", when: (s)=>!s.flags["chat_pippa_2"], steps: [
+      { text: "\"You talk about Georgie like family.\"", when: (s)=>!s.flags["chat_pippa_2"] && ASHORE(s) && (!!s.flags["pg_met"] || KNOWS(s, "pippa_2")), steps: [
+        { say: "rowan", text: "\"You talk about Georgie like family.\"" },
+        { say: "pippa", text: "\"Do I? Good.\"" },
+        { text: "She pats one of her bulging pockets without looking. Something in it is unmistakably a squashed bread roll." },
+        { say: "pippa", text: "\"For later. She'll say she had tea. Tea is a drink.\" A shrug. \"Since the harbor this morning. I've decided I'm her older sister. It's not up for discussion.\"" },
+        LEARN("pippa_2"),
+        { choice: [
+          { text: "\"Since this morning is quick, for a sister.\"", steps: [
+            { say: "rowan", text: "\"Since this morning is quick, for a sister.\"" },
+            { say: "pippa", text: "\"I've had practice. Three little brothers, at home. You learn to spot the one who hasn't eaten and isn't going to say.\"" },
+            LEARN("pippa_6"),
+          ] },
+          { text: "\"Does she get a vote?\"", steps: [
+            { say: "rowan", text: "\"Does she get a vote?\"" },
+            { say: "pippa", text: "\"No! That's the entire point of an older sister. Ask my brothers. There are three of them, at home, and not one has ever had a vote.\"" },
+            LEARN("pippa_6"),
+          ] }
+        ] },
+        { text: "She winds the film on a notch with her thumb, which she does not need to do." },
+        { say: "pippa", text: "\"The house will be so tidy without me. Nobody's had to find anybody's other shoe since I left. They'll be fine. That's the annoying part.\"" },
+        { choice: [
+          { text: "\"They'll have lost every shoe by Friday.\"", steps: [
+            { say: "rowan", text: "\"They'll have lost every shoe by Friday.\"" },
+            { say: "pippa", text: "\"…Yes. Yes, they will.\" It cheers her up enormously." }
+          ] },
+          { text: "\"Being needed is a hard thing to leave at home.\"", steps: [
+            { say: "rowan", text: "\"Being needed is a hard thing to leave at home.\"" },
+            { text: "She looks at you over the camera for a second too long, as if you had walked into a frame she had not set up." },
+            { say: "pippa", text: "\"…That's very good light you're standing in. Don't do that.\"" },
+            AFF("pippa", 1, "Saw past the joke")
+          ] }
+        ] },
+        AFF("pippa", 2, "Cared about Georgie"),
+        { flag: "chat_pippa_2" },
+        { flag: "pippa_georgie_sister" },
+        { flag: "pippa_said_brothers" },
+        REL("pippa", "georgie"),
+        NOTE("pippa", "Has appointed herself Georgie's older sister, and keeps bread rolls in her pockets for her."),
+        NOTE("pippa", "Has three younger brothers at home."),
+        { time: 2 }
+      ] },
+      { text: "\"'She's allowed to sit on the rope. I've told her.' You talk about her like family.\"", when: (s)=>!s.flags["chat_pippa_2"] && ABOARD(s) && !!s.flags["pg_met"], steps: [
         { say: "rowan", text: "\"'She's allowed to sit on the rope. I've told her.' You talk about her like family.\"" },
         { say: "pippa", text: "\"Do I? Good.\"" },
         { show: "georgie" },
@@ -751,19 +829,27 @@ scene("chat_pippa", {
         NOTE("pippa", "Has three younger brothers at home."),
         { time: 2 }
       ] },
-      { text: "\"Thirty-four frames on that roll, and not one of them is you. Is there a picture of you anywhere?\"", when: (s)=>!s.flags["chat_pippa_3"], steps: [
-        { say: "rowan", text: "\"Thirty-four frames on that roll, and not one of them is you. Is there a picture of you anywhere?\"" },
+      { text: "\"All those frames on that roll, and not one of them is you. Is there a picture of you anywhere?\"", when: (s)=>!s.flags["chat_pippa_3"], steps: [
+        { say: "rowan", text: "\"All those frames on that roll, and not one of them is you. Is there a picture of you anywhere?\"" },
         { say: "pippa", text: "\"Hm?\" The camera comes down an inch. \"Oh — no. Thirty-seven, and a photographer. Somebody has to be behind it. It's a rule. There's always one person behind it.\"" },
         LEARN("pippa_3"),
         { text: "A very small pause. It is quick, and she covers it with a grin, but it was there." },
         LEARN("pippa_8"),
-        { say: "georgie", text: "\"I offered.\" From the rope. \"She said I'd hold it like a deck box.\"" },
-        { say: "pippa", text: "\"You would! Both hands, like it might go off.\" Then, to you: \"You could try. You'll be terrible. It'll be perfect.\"" },
+        { when: ABOARD, say: "georgie", text: "\"I offered.\" From the rope. \"She said I'd hold it like a deck box.\"" },
+        { when: ABOARD, say: "pippa", text: "\"You would! Both hands, like it might go off.\" Then, to you: \"You could try. You'll be terrible. It'll be perfect.\"" },
+        { when: ASHORE, say: "pippa", text: "\"Georgie offered once. I said she'd hold it like a deck box.\" Then, to you: \"You could try. You'll be terrible. It'll be perfect.\"" },
         { text: "She has the strap half over her head before she stops." },
-        { say: "pippa", text: "\"…No. Wait. That's the good roll, and you'd cut my head off. On the island. When I've got one loaded that doesn't matter.\"" },
+        { when: ABOARD, say: "pippa", text: "\"…No. Wait. That's the good roll, and you'd cut my head off. On the island. When I've got one loaded that doesn't matter.\"" },
+        { when: ASHORE, say: "pippa", text: "\"…No. Wait. That's the good roll, and you'd cut my head off. Another day. When I've got one loaded that doesn't matter.\"" },
         { choice: [
-          { text: "\"On the island, then. I'm holding you to it.\"", steps: [
+          { text: "\"On the island, then. I'm holding you to it.\"", when: ABOARD, steps: [
             { say: "rowan", text: "\"On the island, then. I'm holding you to it.\"" },
+            { say: "pippa", text: "\"People say that.\" Lightly. \"Fine. Hold me to it. I'm the one behind the camera, I'm easy to find.\"" },
+            AFF("pippa", 2, "Meant to come back"),
+            { flag: "pippa_owes_portrait" }
+          ] },
+          { text: "\"Another day, then. I'm holding you to it.\"", when: ASHORE, steps: [
+            { say: "rowan", text: "\"Another day, then. I'm holding you to it.\"" },
             { say: "pippa", text: "\"People say that.\" Lightly. \"Fine. Hold me to it. I'm the one behind the camera, I'm easy to find.\"" },
             AFF("pippa", 2, "Meant to come back"),
             { flag: "pippa_owes_portrait" }
@@ -785,8 +871,8 @@ scene("chat_pippa", {
         NOTE("pippa", "Is in none of her own photographs: 'somebody has to be behind the camera.'"),
         { time: 2 }
       ] },
-      { text: "\"No deleting, you said. Is there a frame you're glad you couldn't?\"", when: (s)=>!s.flags["chat_pippa_x"], steps: [
-        { say: "rowan", text: "\"No deleting, you said. Is there a frame you're glad you couldn't?\"" },
+      { text: "\"You can't delete a frame on film. Is there one you're glad you couldn't?\"", when: (s)=>!s.flags["chat_pippa_x"], steps: [
+        { say: "rowan", text: "\"You can't delete a frame on film. Is there one you're glad you couldn't?\"" },
         { say: "pippa", text: "\"Oh — easy. A man asleep on a night bus. Holding a goldfish in a bag. A real one. Alive. Swimming.\"" },
         { say: "pippa", text: "\"He had his coat buttoned over it so that it'd stay warm, and he'd fallen asleep with his hand over the top, like a very small hat. I took it from the stairs.\"" },
         { say: "rowan", text: "\"Is it any good?\"" },
@@ -796,20 +882,24 @@ scene("chat_pippa", {
           { text: "\"Then why keep it?\"", steps: [
             { say: "rowan", text: "\"Then why keep it?\"" },
             { say: "pippa", text: "\"Because it's the one where I thought, there's somebody who's looking after something. And that's what I want to take, all the time. Somebody looking after something.\"" },
-            { text: "Her eyes go, without her meaning them to, to the rope coil and the girl on it." }
+            { when: ABOARD, text: "Her eyes go, without her meaning them to, to the rope coil and the girl on it." },
+            { when: ASHORE, text: "Her eyes go, without her meaning them to, off toward wherever Georgie is just now." }
           ] },
           { text: "\"You took mine without asking, too. What's the difference?\"", steps: [
             { say: "rowan", text: "\"You took mine without asking, too. What's the difference?\"" },
-            PHOTO("rowan_frame_eleven", "Frame thirty-four: Rowan, rope, pocket", { who: ["rowan"] }),
-            { say: "pippa", text: "\"You were looking at an island. He was looking after a fish.\"" },
+            Object.assign(PHOTO("rowan_frame_eleven", "Frame thirty-four: Rowan, rope, pocket", { who: ["rowan"] }), { when: (s)=>!!s.flags["pg_met"] }),
+            { when: (s)=>!!s.flags["pg_met"], say: "pippa", text: "\"You were looking at an island. He was looking after a fish.\"" },
+            { when: (s)=>!s.flags["pg_met"], say: "pippa", text: "\"You were just standing there. He was looking after a fish.\"" },
             { say: "pippa", text: "\"…All right, there's less difference than I'd like. Yours I'll show you before anybody else sees it. That's the rule I made after him. He's why there's a rule.\"" },
             LEARN("pippa_x_show_first"),
             AFF("pippa", 1, "Asked the fair question")
           ] }
         ] },
-        { text: "The engine drums under the planks. She looks at the camera in her hands as if it had spoken out of turn." },
+        { when: ABOARD, text: "The engine drums under the planks. She looks at the camera in her hands as if it had spoken out of turn." },
+        { when: ASHORE, text: "Somewhere behind her a door bangs. She looks at the camera in her hands as if it had spoken out of turn." },
         { say: "pippa", text: "\"That got serious. Quick, say something about the weather.\"" },
-        { say: "rowan", text: "\"It's windy.\"" },
+        { when: ABOARD, say: "rowan", text: "\"It's windy.\"" },
+        { when: ASHORE, say: "rowan", text: "\"It's warm.\"" },
         { say: "pippa", text: "\"Thank you.\"" },
         AFF("pippa", 2, "Heard about the goldfish"),
         { flag: "chat_pippa_x" },

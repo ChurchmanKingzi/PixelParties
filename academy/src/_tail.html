@@ -44,10 +44,12 @@ const mapPics = {};
 // (Autor: Gespräche im Freien zeigen wieder das gemalte Bild des Ortes, auch wenn es ein Innenraum ist – kein Kartenausschnitt.)
 function roomBg(){
   const A = CMAP && CMAP.A;
+  if (A && /^campus_west__[12]$/.test(A.id)) return 'trial_dome';
   if (!A || !A.inside || view !== 'map') return null;
   if ((A.places || []).some(p => p.id === S.location)) return null;                    // der Ort der Geschichte hat sein eigenes Bild
   const n = window.CalderaIsland && CalderaIsland.bungalow(A.id);
   if (n === 1) return 'commons_kitchen'; if (n >= 2 && n <= 7) return 'commons_room';
+  if (/^campus_west__[12]$/.test(A.id)) return 'trial_dome';                         // in den Domes das gemalte Dome-Innere, nie ein Kartenbild
   return '@' + A.id;
 }
 function bgUrl(name){
@@ -161,11 +163,16 @@ function addActor(id){
 // Wer in nicht genommenen Zweigen noch Zeilen hätte, geht wie bisher nach 8 Zeilen ohne Wortmeldung.
 const sceneLines = [];
 function countSays(steps){ const m = new Map(), seen = new Set(); const walk = (o) => { if (!o || typeof o !== 'object' || seen.has(o)) return; seen.add(o); if (typeof o.say === 'string') m.set(o.say, (m.get(o.say) || 0) + 1); for (const k of Object.keys(o)) { const v = o[k]; if (v && typeof v === 'object') walk(v); } }; walk(steps); return m; }
-function linesLeft(id){ let n = 0; for (const m of sceneLines) n += m.get(id) || 0; return n; }
+function linesLeft(id){ const m = sceneLines[sceneLines.length - 1]; return m ? (m.get(id) || 0) : 0; }   // nur die laufende (innerste) Szene
+// Zeilen, die der Runner überspringt (when nicht erfüllt, nicht gewählter Zweig, übersprungener Sprungbereich), zählen nicht mehr:
+// wer danach in der Szene nichts mehr sagt, verlässt die Bühne nach seiner letzten Zeile (Regel des Autors).
+function skipSays(o){ const seen = new Set(); const walk = (x) => { if (!x || typeof x !== 'object' || seen.has(x)) return; seen.add(x); if (typeof x.say === 'string') spoke(x.say); for (const k of Object.keys(x)) { const v = x[k]; if (v && typeof v === 'object') walk(v); } }; walk(o); }
 function spoke(id){ for (let i = sceneLines.length - 1; i >= 0; i--) { const m = sceneLines[i]; if ((m.get(id) || 0) > 0) { m.set(id, m.get(id) - 1); return; } } }
 // Wer per enter-Schritt auftritt, ohne in der Szene zu sprechen (beschriebene Lehrkräfte), bleibt einige Textboxen lang stehen.
 const stayUntil = {};
-function expireActors(cur){ const n = actors.length; actors = actors.filter(a => a === cur || (stayUntil[a] || -1) >= hist.length || ((hist.length - (lastSpoke[a] || 0)) <= 8 && !(sceneLines.length && linesLeft(a) === 0))); return actors.length !== n; }
+// Gesprächspartner (die angesprochene Figur) bleibt für das ganze Gespräch stehen – Gesprächsmenüs laufen in Schleifen.
+let convKeep = new Set();
+function expireActors(cur){ const n = actors.length; actors = actors.filter(a => a === cur || convKeep.has(a) || (stayUntil[a] || -1) >= hist.length || ((hist.length - (lastSpoke[a] || 0)) <= 8 && !(sceneLines.length && linesLeft(a) === 0))); return actors.length !== n; }
 function renderConv(){
   const box = $('cactors'); box.innerHTML = '';
   const xs = layout(actors.length), h = actorHeight(actors.length);
@@ -314,7 +321,9 @@ async function choose(c){
     $('more').hidden = true; $('choices').hidden = false; $('choices').scrollTop = 0; $('box').classList.add('choosing', 'picklive'); $('bPresent').hidden = true; $('review').hidden = true; $('bBack').disabled = hist.length < 1;
   });
 }
-function addTime(m){ if (!m) return; mutate(s => { s.minutes += m; while (s.minutes >= 1440) { s.minutes -= 1440; s.day++; } }); }
+// Auf der Fähre (Tag 1 bis zum Anlegen um 10:40) kosten Gespräche nur gut die Hälfte der Zeit, damit man mehr Leute ansprechen kann.
+const FERRY_TIME = 0.55;
+function addTime(m){ if (!m) return; if (S && S.day === 1 && S.minutes < 640 && /^ferry/.test(S.location || '') && m > 0) m = Math.max(1, Math.round(m * FERRY_TIME)); mutate(s => { s.minutes += m; while (s.minutes >= 1440) { s.minutes -= 1440; s.day++; } }); }
 
 // ───────── Popups: kennengelernt, Zuneigung, Deck ─────────
 function toast(kind, head, sub, id){
@@ -357,6 +366,7 @@ const io = {
   setBg(n){ if (hist.length === convStartHist) setBg(n); else sceneBg(n); },   // vor der ersten Zeile: nur das Bild, Figuren bleiben
   clearActors(){ actors = []; renderConv(); },
   enter(id){ const sp = (W.cast[id] && W.cast[id].sprite) || id; stayUntil[sp] = hist.length + 3; addActor(sp); markSeen(sp); },
+  skipped(step){ skipSays(step); },
   show(ids, n){ for (const id of [].concat(ids)) { const sp = (W.cast[id] && W.cast[id].sprite) || id; stayUntil[sp] = Math.max(stayUntil[sp] || -1, hist.length + Math.max(1, n || 2) - 1); addActor(sp); markSeen(sp); } },
   exit(id){ actors = actors.filter(a => a !== id); renderConv(); },
   move(){}, face(){}, dim(){}, music(n){ if (MUSIC[n]) { musicOverride = true; setMusic(n); } },
@@ -419,7 +429,8 @@ async function afterScene(){
   const de = W.dayEnd;
   if (dayEndDue()) { if (de.scene && STORY.scenes[de.scene]) await playScene(de.scene, true); else mutate(s => { s.day++; s.minutes = cmpTime(de.wake, 420); }); if (de.location) mutate(s => { s.location = de.location; }); }
   let guard = 0, ev;
-  while ((ev = pickEvent()) && guard++ < 6) { mutate(s => { s.eventsDone[ev.id || ev.scene] = true; }); await playScene(ev.scene, true); }
+  // Automatische Szene (Ansage, Rundenende …): wer noch auf der Bühne steht, geht vorher ab
+  while ((ev = pickEvent()) && guard++ < 6) { mutate(s => { s.eventsDone[ev.id || ev.scene] = true; }); actors = []; speakerId = null; convKeep = new Set(); renderConv(); await playScene(ev.scene, true); }
 }
 // Ein Gespräch: Überblendung ins Gespräch, Szene(n) spielen, danach zurück zur Karte.
 // keepLoc: Ort, an dem Rowan nach dem Gespräch weiterläuft; steht er dort noch, kehrt er auf den Pixel zurück (kein Teleport zum Ortsanfang).
@@ -427,6 +438,7 @@ let convStartHist = -1;
 async function conversation(fn, preset, keepLoc, instantBg){
   if (busy) return; busy = true; updateBar(); convStartHist = hist.length;
   const pos = CMAP && view === 'map' ? { map: CMAP.A.id, x: CMAP.P.x, y: CMAP.P.y } : null;
+  convKeep = new Set(preset || []);
   const enterConv = async () => { actors = []; lastSpoke = {}; (preset || []).forEach(id => { actors.push(id); lastSpoke[id] = hist.length; loadFig(id); }); speakerId = null; setBg(instantBg || roomBg() || (W.locations[S.location] || {}).background); setView('conv'); renderConv(); $('choices').innerHTML = ''; };
   if (instantBg) await enterConv(); else await fade(enterConv);   // instantBg: Szene beim Betreten einer Karte – gleich ihr Bild, keine Abblende
   try { await fn(); await afterScene(); } catch (e) { console.error(e); }
@@ -461,18 +473,43 @@ async function travel(id, cost, fromScene){
 async function goPlace(id){
   if (busy) return;
   const info = placeInfo(id); if (!info || !info.ok || id === S.location) return;
+  { const zr = zoneRule(), m = CMAP && CMAP.placeOf(id); if (zr && m && !zr.ok(m)) { try { $('overlay').hidden = true; CMAP.say(PN(), zr.say, true); } catch (e) {} return; } }
   await conversation(async () => { await travel(id, undefined, true); const sc = arriveScene(); if (sc) await playScene(sc, true); }, []);
 }
 // Zu Fuß angekommen: Wer einen Raum betritt (oder aus einem heraustritt), ist an dem Ort der Geschichte, der dort liegt; ohne Klick, ohne Überblendung,
 // solange dort keine Szene wartet.
 // Beim ersten Betreten eines Außengebiets: die Beschreibung des Gebiets (Kartenpanel, PaMapPlaces[...].sight) erscheint, und die
 // Kamera fährt über die Orte des Gebiets und zurück zum Spieler. Merkt sich besuchte Gebiete in S.areasSeen.
-async function areaIntro(A){
-  if (!S || busy || view !== 'map' || !CMAP || CMAP.A !== A || A.inside || CMAP.panning) return;
-  if ((S.areasSeen || {})[A.id]) return;
+// Tagesabschnitte, in denen Rowan ein Gebiet nicht verlassen soll (Tag 1). Karten-Id ohne „__N“ (Räume) zählt.
+//   vor den Placements (bis 13:30): nur die Commons · während der Placements: nur das Dome-Gelände · danach bis zum Abendessen: nur der Campus
+const baseMap = (id) => String(id || '').replace(/__\d+$/, '');
+function zoneRule(){
+  if (!S || S.day !== 1) return null;
+  const ph = S.vars && S.vars.pl_phase;
+  if (!ph && S.minutes < 810 && S.flags && (S.scenesDone || {}).commons_arrival) return { ok: (m) => baseMap(m) === 'commons', say: "I should look around here first and get to know people." };
+  if (ph && ph !== 'done') return { ok: (m) => m === 'campus_west' || m === 'campus_west__1' || m === 'campus_west__2', say: "Not between games. They could call me any minute." };
+  if (ph === 'done' && !(S.flags && S.flags.supper_done) && S.minutes < 1080) return { ok: (m) => ['campus_west', 'campus_core', 'campus_east', 'campus_sw', 'commons'].indexOf(baseMap(m)) >= 0, say: "I shouldn't go that far. Supper's at six." };
+  return null;
+}
+let zoneSaid = 0;
+function zoneBlocked(to, from){
+  const r = zoneRule(); if (!r || !r.ok(from) || r.ok(to)) return false;   // nur das Verlassen des erlaubten Gebiets wird gesperrt
+  if (Date.now() - zoneSaid > 2500) { zoneSaid = Date.now(); try { if (CMAP && CMAP.say) CMAP.say(PN(), r.say, true); } catch (e) {} }
+  return true;
+}
+// Gebiets-Einführung: steht sie an, ist Rowan ab dem Betreten bis zum Ende der Fahrt eingefroren (introHold, siehe canAct)
+let introHold = false;
+function introPlaces(A){
+  if (!S || !A || A.inside || (S.areasSeen || {})[A.id]) return null;
   const P = (typeof PaMapPlaces !== 'undefined' && PaMapPlaces) || {};
   const places = (A.places || []).filter(p => P[p.id] && P[p.id].sight);
-  if (!places.length) return;
+  return places.length ? places : null;
+}
+async function areaIntro(A){
+  if (!S || busy || view !== 'map' || !CMAP || CMAP.A !== A || A.inside || CMAP.panning) { introHold = false; return; }
+  const P = (typeof PaMapPlaces !== 'undefined' && PaMapPlaces) || {};
+  const places = introPlaces(A);
+  if (!places) { introHold = false; return; }
   mutate(s => { (s.areasSeen = s.areasSeen || {})[A.id] = true; });
   const nm = String(A.name || ''), near = (p) => (p.x - CMAP.P.x / 16) ** 2 + (p.y - CMAP.P.y / 16) ** 2;
   const main = places.find(p => nm.indexOf(P[p.id].name) >= 0) || places.slice().sort((a, b) => near(a) - near(b))[0];
@@ -480,6 +517,7 @@ async function areaIntro(A){
   const pts = places.slice(0, 3).map(p => [p.x, p.y]), PAN = { pxPerS: 80, holdMs: 1200, maxMs: 6000 };
   // (Autor: kein Text mehr – nur die Fahrt und der Ortsname; Leertaste bricht ab)
   try { await CMAP.pan(pts, 3000, PAN); } catch (e) {}
+  introHold = false;
 }
 // Durch eine Tür (oder vom Innenraum hinaus) gegangen: Ort setzen; steht eine Szene an, SOFORT ins Gespräch mit ihrem Hintergrund
 // (kein Bild der Karte vorher, keine Abblende über die Karte) – onArea ruft das ohne Verzögerung auf.
@@ -559,12 +597,12 @@ async function initMap(){
     if (window.CalderaIsland && CalderaIsland.ship) world = await CalderaIsland.ship(world, 'assets/map/');
     CMAP = await window.CalderaMap.create({ stage: $('mapRoot'), base: 'assets/map/', world, hero: blankSprite('#e8c170'), minimap: false, german: false,
       look: window.CalderaIsland ? Object.entries(CalderaIsland.LOOK).map(([k, v]) => [new RegExp('^' + k), v]) : [],
-      canAct: () => view === 'map' && !busy && $('overlay').hidden,
+      canAct: () => view === 'map' && !busy && !introHold && $('overlay').hidden,
       onPlace: (p) => { near = p; updateBar(); renderTop(); },
-      onArea: (A) => { const from = curArea; curArea = A; if (S) renderTop(); walkedInto(A, from); setTimeout(() => areaIntro(A), 900); },
+      onArea: (A) => { const from = curArea; curArea = A; if (S) renderTop(); walkedInto(A, from); if (!busy && introPlaces(A)) introHold = true; setTimeout(() => areaIntro(A), busy ? 900 : 450); },
       onSpot: (sp) => { if (view === 'map' && !busy) spotAct(sp); },
       // Türen gesperrter Räume (91-ambient.js: STORY.ambient.blocked zeigt Rowans Satz und hält die Tür zu)
-      canEnter: (to, from) => !(STORY.ambient && STORY.ambient.blocked && STORY.ambient.blocked(to, from)),
+      canEnter: (to, from) => !zoneBlocked(to, from) && !(STORY.ambient && STORY.ambient.blocked && STORY.ambient.blocked(to, from)),
       onTalk: (npc) => { if (DATA.followers[npc.id]) { if (view === 'map') { sfx('ui_prompt_open', .4); talkFollower(npc.id); } return; } const all = Object.entries(W.locations).flatMap(([lid, l]) => (l.objects || []).map(o => Object.assign({}, o, { at: lid }))); const o = all.find(x => x.id === npc.id); if (o && view === 'map') { sfx('ui_prompt_open', .4); talkTo(o); } },
     });
     CMAP.pause(true);
@@ -786,3 +824,4 @@ function askName(){
 <script src="save-ui.js"></script>
 <script src="calendar-ui.js"></script>
 <script src="topbar-ui.js"></script>
+<script src="trinkets-ui.js"></script>

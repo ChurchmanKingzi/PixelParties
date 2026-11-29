@@ -641,7 +641,7 @@ const PL_R3 = ["nathan", "baylee", "leona", "dmitri", "maisie", "hedda", "trixie
 
 scene("placement_call", {
   steps: [
-    { run: (s) => { s.vars["pl_phase"] = "r1"; } },
+    { run: (s) => { s.vars["pl_phase"] = "r1"; if (s.day === 1 && s.minutes > 810) s.minutes = 810; } },   // Tomi kommt PUNKT halb zwei, egal wie lange das Gespräch davor gedauert hätte
     { when: (s)=>PL_HERE(s), jump: "here" },
     { show: "tomi" },
     { text: "A boy in a yellow bandana is hammering up the boardwalk at a dead run." },
@@ -948,7 +948,7 @@ scene("placement_r3", {
 scene("supper_call", {
   steps: [
     {
-      text: "The first sign is the smell. It comes up the beach on the breeze from the end of the row: cumin, garlic, frying plantain, something slow and dark with beans in it. It is warm and loud and unmistakably addressed to you."
+      text: "The first sign is the smell. It comes up from the Commons on the breeze, from the end of the row: cumin, garlic, frying plantain, something slow and dark with beans in it. It is warm and loud and unmistakably addressed to you."
     },
     {
       text: "Then a bell rings, once, with the particular, brassy authority of a woman who has been ringing it for twelve years. The whole boardwalk answers in a murmur of doors."

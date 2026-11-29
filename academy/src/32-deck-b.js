@@ -1,5 +1,10 @@
 <script>/* 32-deck-b.js */
 (function(world,scene){
+// ORT DES GESPRÄCHS: chat_*/deck_* laufen auf der Fähre und an Tag 1 auch auf der Insel (isle_*, Hülle talkw_* aus 99-talk-route.js,
+//   bungalow_*). Fährtexte (Motor, Deck, Reling, Mitreisende) nur mit ABOARD; Rückgriffe auf die erste Begegnung an Bord nur mit FMET(id).
+const ABOARD = (s) => ["ferry_deck", "ferry_lounge", "ferry_stern", "ferry_bridge"].indexOf(s.location) >= 0;
+const ASHORE = (s) => !ABOARD(s);
+const FMET = (id) => (s) => ABOARD(s) || !!(s.scenesDone && s.scenesDone["ferry_" + id]);   // auf der Fähre kennengelernt
 scene("ferry_pippa", {
   steps: [
     { when: (s)=>!!s.flags["met_pippa"], jump: "again" },
@@ -532,9 +537,10 @@ scene("ferry_mikoto", {
 scene("chat_mikoto", {
   steps: [
     { label: "top" },
-    { when: (s)=>!!s.flags["chat_mikoto_1"] && !!s.flags["chat_mikoto_2"] && !!s.flags["chat_mikoto_3"] && !!s.flags["chat_mikoto_x"] && !!s.flags["chat_mikoto_r"] && (!!s.flags["deck_known_mikoto"] || !!s.flags["deck_skipped_mikoto"]) && !s.flags["chat_mikoto_done"], jump: "done" },
+    // Die Themen r, 1 und 2 setzen die erste Begegnung an Bord voraus (Möwe, Koffer, „where we're allowed to stand“), 3 die Liste (Fähre oder isle_mikoto).
+    { when: (s)=>(!!s.flags["chat_mikoto_1"] || !FMET("mikoto")(s)) && (!!s.flags["chat_mikoto_2"] || !FMET("mikoto")(s)) && !!s.flags["chat_mikoto_3"] && !!s.flags["chat_mikoto_x"] && (!!s.flags["chat_mikoto_r"] || !FMET("mikoto")(s) || !!s.flags["isle_mikoto_done"]) && (!!s.flags["deck_known_mikoto"] || !!s.flags["deck_skipped_mikoto"]) && !s.flags["chat_mikoto_done"], jump: "done" },
     { choice: [
-      { text: "\"The tall one who walked off with your trunk. Did you ever get to thank him?\"", when: (s)=>!s.flags["chat_mikoto_r"], steps: [
+      { text: "\"The tall one who walked off with your trunk. Did you ever get to thank him?\"", when: (s)=>!s.flags["chat_mikoto_r"] && FMET("mikoto")(s) && !s.flags["isle_mikoto_done"], steps: [
         { say: "rowan", text: "\"The tall one who walked off with your trunk. Did you ever get to thank him?\"" },
         { say: "mikoto", text: "\"It's worse than that. I read my letter again, to calm down. Rare Hall, room 101, sharing with Eberhart von Düsterwald.\"" },
         LEARN("eberhart_x_rooms_with_mikoto", "mikoto_x_dorm"),
@@ -582,7 +588,7 @@ scene("chat_mikoto", {
         NOTE("mikoto", "Shares Rare Hall 101 with Eberhart von Düsterwald, the tall boy who carried his trunk. Has already called him 'Ebi' by accident."),
         { time: 2 }
       ] },
-      { text: "\"You checked where we're allowed to stand. Do you check everything?\"", when: (s)=>!s.flags["chat_mikoto_1"], steps: [
+      { text: "\"You checked where we're allowed to stand. Do you check everything?\"", when: (s)=>!s.flags["chat_mikoto_1"] && FMET("mikoto")(s), steps: [
         { say: "rowan", text: "\"You checked where we're allowed to stand. Do you check everything?\"" },
         { say: "mikoto", text: "\"Everything. Sorry. It's — if I know where the edge is, I can stand quite near it. If I don't, I stand in the middle and get in everybody's way.\"" },
         { say: "mikoto", text: "\"That's why here, really. My mother looked the Academy up. She said: he's very good at lists, a place with a lot of rules will suit him.\" A quick, high laugh, stopped at once. \"The handbook came with the letter. It's eleven pages. I'd hoped for more.\"" },
@@ -614,7 +620,7 @@ scene("chat_mikoto", {
         NOTE("mikoto", "His mother thought a place full of rules would suit him. The handbook turned out to be eleven pages."),
         { time: 2 }
       ] },
-      { text: "\"Does everybody get a nickname, or only me and the gull?\"", when: (s)=>!s.flags["chat_mikoto_2"], steps: [
+      { text: "\"Does everybody get a nickname, or only me and the gull?\"", when: (s)=>!s.flags["chat_mikoto_2"] && FMET("mikoto")(s), steps: [
         { say: "rowan", text: "\"Does everybody get a nickname, or only me and the gull?\"" },
         { say: "mikoto", text: "\"Everybody! Sorry. I can't help it. The captain's Bowler; he's got a blue one, a real one. I haven't decided about the volcano yet. I'm waiting for it to do something.\"" },
         LEARN("mikoto_1"),
@@ -654,8 +660,9 @@ scene("chat_mikoto", {
         NOTE("mikoto", "Nicknames everybody: the captain is Bowler, the gull is Mrs. Pemberton. A name he made himself is one he cannot get wrong."),
         { time: 2 }
       ] },
-      { text: "\"The gull's ticked off. What's at the top of the list now?\"", when: (s)=>!s.flags["chat_mikoto_3"], steps: [
-        { say: "rowan", text: "\"The gull's ticked off. What's at the top of the list now?\"" },
+      { text: "Ask what's at the top of his list now.", when: (s)=>!s.flags["chat_mikoto_3"] && (FMET("mikoto")(s) || !!s.flags["isle_mikoto_done"]), steps: [
+        { when: FMET("mikoto"), say: "rowan", text: "\"The gull's ticked off. What's at the top of the list now?\"" },
+        { when: (s)=>!FMET("mikoto")(s), say: "rowan", text: "\"That list of things that could go wrong today. What's at the top of it now?\"" },
         { say: "mikoto", text: "\"Oh — it isn't in order of the day. It's in order of likelihood.\"" },
         { say: "mikoto", text: "\"One: my first duel on a real table, with people round it. Two: the person I'm sharing a room with. Three: that I laugh at the wrong moment and somebody thinks it's about them.\"" },
         LEARN("mikoto_x_fears_real_table"),
@@ -719,8 +726,13 @@ scene("chat_mikoto", {
       { text: "Steer the talk to cards.", when: (s)=>!s.flags["deck_known_mikoto"], steps: [
         { scene: "deck_mikoto" }
       ] },
-      { text: "\"I'll go and see more of the ship. Good talking to you, Mikoto.\"", steps: [
+      { text: "\"I'll go and see more of the ship. Good talking to you, Mikoto.\"", when: ABOARD, steps: [
         { say: "rowan", text: "\"I'll go and see more of the ship. Good talking to you, Mikoto.\"" },
+        { say: "mikoto", text: "\"Oh — you too! Sorry! Not sorry. Good. You too.\"" },
+        { end: true }
+      ] },
+      { text: "\"I'll let you get on. Good talking to you, Mikoto.\"", when: ASHORE, steps: [
+        { say: "rowan", text: "\"I'll let you get on. Good talking to you, Mikoto.\"" },
         { say: "mikoto", text: "\"Oh — you too! Sorry! Not sorry. Good. You too.\"" },
         { end: true }
       ] }
@@ -966,7 +978,7 @@ scene("ferry_branden", {
 scene("chat_branden", {
   steps: [
     { label: "top" },
-    { when: (s)=>(!!s.flags["chat_branden_1"] || !s.flags["branden_said_champion"]) && !!s.flags["chat_branden_2"] && !!s.flags["chat_branden_3"] && (!!s.flags["chat_branden_4"] || !s.flags["met_georgie"]) && (!!s.flags["deck_known_branden"] || !!s.flags["deck_skipped_branden"]) && !s.flags["chat_branden_done"], jump: "done" },
+    { when: (s)=>(!!s.flags["chat_branden_1"] || !s.flags["branden_said_champion"]) && (!!s.flags["chat_branden_2"] || !FMET("branden")(s)) && !!s.flags["chat_branden_3"] && (!!s.flags["chat_branden_4"] || !s.flags["met_georgie"]) && (!!s.flags["deck_known_branden"] || !!s.flags["deck_skipped_branden"]) && !s.flags["chat_branden_done"], jump: "done" },
     { choice: [
       { text: "\"National champion, you said. Tell me about that.\"", when: (s)=>!s.flags["chat_branden_1"] && !!s.flags["branden_said_champion"], steps: [
         { say: "rowan", text: "\"National champion, you said. Tell me about that.\"" },
@@ -995,7 +1007,8 @@ scene("chat_branden", {
         LEARN("branden_5"),
         { when: (s)=>!!s.flags["met_georgie"], say: "branden", text: "\"With *her* in it. Georgie. The dragon one. She's won it twice, and she says *sorry* when she wins.\"" },
         { when: (s)=>!!s.flags["met_georgie"], ...LEARN("georgie_x_u16_champion", "georgie_habit") },
-        { when: (s)=>!s.flags["met_georgie"], say: "branden", text: "\"Do you know who wins the under-sixteens? A girl on this boat with a plush dragon. Twice. And she says *sorry* when she wins.\"" },
+        { when: (s)=>!s.flags["met_georgie"] && ABOARD(s), say: "branden", text: "\"Do you know who wins the under-sixteens? A girl on this boat with a plush dragon. Twice. And she says *sorry* when she wins.\"" },
+        { when: (s)=>!s.flags["met_georgie"] && ASHORE(s), say: "branden", text: "\"Do you know who wins the under-sixteens? A girl here with a plush dragon. Twice. And she says *sorry* when she wins.\"" },
         { when: (s)=>!s.flags["met_georgie"], ...LEARN("georgie_x_u16_champion", "georgie_habit") },
         { choice: [
           { text: "\"Then you've got a year to get ready.\"", steps: [
@@ -1017,7 +1030,7 @@ scene("chat_branden", {
         NOTE("branden", "Is too old for the ten-and-under category now and moves up to the under-sixteens next year."),
         { time: 2 }
       ] },
-      { text: "\"Is the lifebuoy the best you've got, or have there been better ones?\"", when: (s)=>!s.flags["chat_branden_2"], steps: [
+      { text: "\"Is the lifebuoy the best you've got, or have there been better ones?\"", when: (s)=>!s.flags["chat_branden_2"] && FMET("branden")(s), steps: [
         { say: "rowan", text: "\"Is the lifebuoy the best you've got, or have there been better ones?\"" },
         { say: "branden", text: "\"Oh, *wow*, do you have an hour? There was the bucket. And the other bucket. And the time I put every single shoe in the school gym on the roof.\"" },
         LEARN("branden_2"),
@@ -1061,11 +1074,16 @@ scene("chat_branden", {
           ] },
           { text: "\"Too much for whom?\"", steps: [
             { say: "rowan", text: "\"Too much for whom?\"" },
-            { say: "branden", text: "\"For — I don't know. For indoors.\" He kicks the rail, not hard. \"A volcano's *outdoors*. You can't be too much for a volcano. It's bigger.\"" },
+            { when: ABOARD, say: "branden", text: "\"For — I don't know. For indoors.\" He kicks the rail, not hard. \"A volcano's *outdoors*. You can't be too much for a volcano. It's bigger.\"" },
+            { when: ASHORE, say: "branden", text: "\"For — I don't know. For indoors.\" He kicks at the ground, not hard. \"A volcano's *outdoors*. You can't be too much for a volcano. It's bigger.\"" },
             AFF("branden", 1, "Took his side")
           ] },
-          { text: "Say nothing. Look at the island with him.", steps: [
+          { text: "Say nothing. Look at the island with him.", when: ABOARD, steps: [
             { text: "You both look at it. The mountain sits on the horizon with a little cloud on top, like a hat it has not noticed." },
+            { say: "branden", text: "\"…It's got a hat on. I'm going to tell it.\"" }
+          ] },
+          { text: "Say nothing. Look up at the volcano with him.", when: ASHORE, steps: [
+            { text: "You both look up at it. The mountain stands over the trees with a little cloud on top, like a hat it has not noticed." },
             { say: "branden", text: "\"…It's got a hat on. I'm going to tell it.\"" }
           ] }
         ] },
@@ -1097,12 +1115,17 @@ scene("chat_branden", {
           { text: "\"And how many of the friendlies did she win?\"", steps: [
             { say: "rowan", text: "\"And how many of the friendlies did she win?\"" },
             { say: "branden", text: "\"Friendlies don't *COUNT*, Rowan.\"" },
-            { text: "A long pause, addressed to the rail." },
+            { when: ABOARD, text: "A long pause, addressed to the rail." },
+            { when: ASHORE, text: "A long pause, addressed to his shoes." },
             { say: "branden", text: "\"…Nine.\"" },
             AFF("branden", 1, "Let him say it himself")
           ] },
-          { text: "\"Why her? There's a whole boat of people to beat.\"", steps: [
+          { text: "\"Why her? There's a whole boat of people to beat.\"", when: ABOARD, steps: [
             { say: "rowan", text: "\"Why her? There's a whole boat of people to beat.\"" },
+            { say: "branden", text: "\"Because she's the *best* one. If you beat the best one, you don't have to beat anybody else. That's just math.\"" }
+          ] },
+          { text: "\"Why her? There's a whole school of people to beat.\"", when: ASHORE, steps: [
+            { say: "rowan", text: "\"Why her? There's a whole school of people to beat.\"" },
             { say: "branden", text: "\"Because she's the *best* one. If you beat the best one, you don't have to beat anybody else. That's just math.\"" },
             AFF("branden", 1, "Asked why her")
           ] }
@@ -1114,14 +1137,15 @@ scene("chat_branden", {
         { say: "branden", text: "\"And she used to be the youngest everywhere, and now it's *me*, and everybody *still* looks at her first.\"" },
         LEARN("branden_x_minds_georgie_first"),
         { choice: [
-          { text: "\"They looked at you first when you had the lifebuoy.\"", steps: [
+          { text: "\"They looked at you first when you had the lifebuoy.\"", when: FMET("branden"), steps: [
             { say: "rowan", text: "\"They looked at you first when you had the lifebuoy.\"" },
             { say: "branden", text: "\"…They did, didn't they.\" He thinks about this with his whole face. \"So I just need a lifebuoy *all the time*. That's fine. I can do that.\"" }
           ] },
           { text: "\"Maybe she'd rather they didn't.\"", steps: [
             { say: "rowan", text: "\"Maybe she'd rather they didn't.\"" },
             { say: "branden", text: "\"Then she's *wasting* it.\"" },
-            { text: "But he says it more quietly, and his eyes go up the deck to the coil of rope, as if to check that she is still there." },
+            { when: ABOARD, text: "But he says it more quietly, and his eyes go up the deck to the coil of rope, as if to check that she is still there." },
+            { when: ASHORE, text: "But he says it more quietly, and his eyes go off across the grass, as if to check where she has got to." },
             AFF("branden", 1, "Made him think")
           ] }
         ] },
@@ -1137,14 +1161,19 @@ scene("chat_branden", {
       { text: "Steer the talk to cards.", when: (s)=>!s.flags["deck_known_branden"], steps: [
         { scene: "deck_branden" }
       ] },
-      { text: "\"I'll leave you to your bucket.\"", when: (s)=>!!s.flags["branden_bucket_seen"], steps: [
+      { text: "\"I'll leave you to your bucket.\"", when: (s)=>!!s.flags["branden_bucket_seen"] && ABOARD(s), steps: [
         { say: "rowan", text: "\"I'll leave you to your bucket.\"" },
         { say: "branden", text: "\"There's no bucket!\"" },
         { end: true }
       ] },
-      { text: "\"I'll leave you to your lifebuoy.\"", when: (s)=>!s.flags["branden_bucket_seen"], steps: [
+      { text: "\"I'll leave you to your lifebuoy.\"", when: (s)=>!s.flags["branden_bucket_seen"] && ABOARD(s), steps: [
         { say: "rowan", text: "\"I'll leave you to your lifebuoy.\"" },
         { say: "branden", text: "\"It's not MINE. I'm *minding* it.\"" },
+        { end: true }
+      ] },
+      { text: "\"I'll leave you to it, Branden.\"", when: ASHORE, steps: [
+        { say: "rowan", text: "\"I'll leave you to it, Branden.\"" },
+        { say: "branden", text: "\"Leave me to WHAT? I'm not doing anything!\" A pause. \"…Yet.\"" },
         { end: true }
       ] }
     ] },
@@ -1432,8 +1461,9 @@ scene("chat_eberhart", {
         NOTE("eberhart", "The scar is from academic fencing. He calls it the mark of having stood still."),
         { time: 2 }
       ] },
-      { text: "\"Forty-one paces at five in the morning. What does that look like?\"", when: (s)=>!s.flags["chat_eberhart_2"], steps: [
-        { say: "rowan", text: "\"Forty-one paces at five in the morning. What does that look like?\"" },
+      { text: "Ask what his mornings look like.", when: (s)=>!s.flags["chat_eberhart_2"], steps: [
+        { when: FMET("eberhart"), say: "rowan", text: "\"Forty-one paces at five in the morning. What does that look like?\"" },
+        { when: (s)=>!FMET("eberhart")(s), say: "rowan", text: "\"You look like somebody who trains before anybody else is up. What does that look like?\"" },
         { say: "eberhart", text: "\"Running. Then strength. Then forty minutes with the deck: shuffle, cut, deal, and again. The hands must do it without me.\"" },
         { say: "rowan", text: "\"Forty minutes of shuffling.\"" },
         { say: "eberhart", text: "\"A sloppy shuffle is bad footwork. One sees at once who has not done the work.\"" },
@@ -1466,8 +1496,8 @@ scene("chat_eberhart", {
             { say: "eberhart", text: "\"So. Now you.\"" },
             { say: "rowan", text: "\"…Later.\"" },
             { say: "eberhart", text: "\"Later is not a time. Name one.\"" },
-            { when: (s)=>!s.flags["isle_eberhart_done"], say: "rowan", text: "\"On the island. This week.\"" },
-            { when: (s)=>!!s.flags["isle_eberhart_done"], say: "rowan", text: "\"Tomorrow. After supper.\"" },
+            { when: (s)=>!s.flags["isle_eberhart_done"] && ABOARD(s), say: "rowan", text: "\"On the island. This week.\"" },
+            { when: (s)=>!!s.flags["isle_eberhart_done"] || ASHORE(s), say: "rowan", text: "\"Tomorrow. After supper.\"" },
             { say: "eberhart", text: "\"Good. I will ask.\"" },
             AFF("eberhart", 1, "Named a time"),
             { flag: "eberhart_shuffle_owed" }
@@ -1751,7 +1781,7 @@ scene("isle_branden", {
     { when: (s)=>!!s.flags["met_branden"] && !s.flags["branden_prank_buddy"], say: "branden", text: "\"Forty-one, forty-two — Jacketless! You're not jacketless! They *fixed* you. That's the only interesting thing that's happened for an *hour*.\"" },
     MET("branden", "Branden Sunflower"),
     { text: "He hops off the curb and lands with both feet together, to nobody's applause." },
-    { say: "branden", text: "\"They call the Tower two at a time whenever a table's free, and they keep picking *other* people. I've been here since for ever and I'm not allowed a lifebuoy and nobody will play me first for practice because they're all *concentrating*.\"" },
+    { say: "branden", text: "\"They don't call ANY of us till half past one, and then it's *everybody* at once, and till then the big ones have all the tables. I've been here since for ever and I'm not allowed a lifebuoy and nobody will play me first for practice because they're all *concentrating*.\"" },
     { when: (s)=>!!s.flags["met_georgie"], say: "branden", text: "\"Georgie's waiting *as well*, and she'll get called before me, you watch. She gets *everything* first. She's over there holding her box in both hands like it's going to fly off.\"" },
     { when: (s)=>!!s.flags["met_georgie"], ...LEARN("branden_x_minds_georgie_first") },
     { when: (s)=>!!s.flags["branden_marshmallow_pact"], say: "branden", text: "\"And LOOK.\" He points over the domes at the mountain. \"It's *right there*. You can see the top. Have you got the marshmallows? You said. No take-backs.\"" },
@@ -1789,7 +1819,7 @@ scene("isle_branden", {
     { end: true },
     { label: "later" },
     { text: "Branden is walking along the curb backwards, very slowly, with his tongue between his teeth." },
-    { say: "branden", text: "\"Don't TALK to me, I'm on thirty-something. …Have they said S yet? They haven't said S. I'd have *heard* S.\"" },
+    { say: "branden", text: "\"Don't TALK to me, I'm on thirty-something. …Is it half past one yet? It isn't. I'd have *heard* half past one.\"" },
     { say: "branden", text: "\"Go away. Nicely. Come back when I've won.\"" },
     CHAL_ASK("branden", "Leave him to the curb."),
     { time: 3 }

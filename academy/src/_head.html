@@ -258,13 +258,14 @@ function cmpMakeRunner(io) {
       if (++guard > 20000) { console.error('[Kampagne] Endlosschleife in einer Szene abgebrochen.'); break; }
       const step = steps[i];
       if (!step) { i++; continue; }
-      if (step.when != null && !cmpCond(io.state(), step.when)) { i++; continue; }
+      if (step.when != null && !cmpCond(io.state(), step.when)) { if (io.skipped) io.skipped(step); i++; continue; }
       if (step.duel) { const ts = duelTimeStep(steps, i); if (ts) timeAhead.set(step, ts); else timeAhead.delete(step); }
       const res = await runStep(step);
       if (ends(res)) return res;
       if (res && res.jump) {
         const target = cmpFindLabel(steps, res.jump);
         if (target < 0) { console.error('[Kampagne] Sprungmarke "' + res.jump + '" fehlt.'); return null; }
+        if (io.skipped) for (let k = i + 1; k < target; k++) io.skipped(steps[k]);   // übersprungene Zeilen zählen nicht mehr (Bühne)
         i = target + 1;
         continue;
       }
@@ -343,6 +344,7 @@ function cmpMakeRunner(io) {
       if (opts.length) {
         const pick = await io.choose({ prompt: step.prompt, options: opts });
         const chosen = opts[pick];
+        if (io.skipped) step.choice.forEach(o => { if (o && o !== chosen) io.skipped(o); });   // nicht gewählte Zweige: ihre Zeilen fallen weg
         if (chosen) {
           if (chosen.time) io.addTime(chosen.time);
           if (chosen.flag) io.mutate(s => { s.flags[chosen.flag] = true; });
