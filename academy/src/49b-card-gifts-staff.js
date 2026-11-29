@@ -4,7 +4,7 @@
 // Wunsch des Autors: Reaktionen je Figur (nicht je Szene); die wichtigsten Karten und die Helden lösen eigene Reaktionen aus;
 // je seltener die Kopie, desto stärker die Reaktion (und der Affection-Bonus, den die Mechanik vergibt).
 // Datenform je Figur (Zeilen sind Rede der Figur samt Anführungszeichen; kurze Erzählung dazwischen ist erlaubt):
-//   tiers:  low (common/uncommon) · mid (rare/prismatic) · high (super/storm/spectral) · top (stained/umbra); je 1–3 Varianten.
+//   tiers:  low (uncommon) · mid (rare/prismatic) · high (super/storm/spectral) · top (stained/umbra); je 1–3 Varianten.
 //           Die Stufenzeilen nennen weder Karte noch genaue Seltenheit (eine Stufe umfasst mehrere).
 //   key:    Schlüsselkarten des eigenen Decks (decks.DECKS.<id>.gist/plan), Name exakt wie in src/cards.json; seltenheitsneutral.
 //   hero:   die eigenen Helden (Start-Fähigkeiten der Helden stehen, wo sie wichtig sind, unter key).

@@ -34,9 +34,13 @@
     const giveOpen = (s) => !!give && STORY.finds.canGive(s, id);
     const duelOpen = (s) => !!duel && DT.canDuel(s, id);
     const cgiftOpen = (s) => !!cgift && CG.canGive(s, id);
+    // Kleine Geschenke (49c-small-gifts.js): nach der Stufen-Szene schenkt die Figur Rowan gelegentlich etwas (Münzen, Common-Karte, Trinket, Pack)
+    const SG = STORY.smallGift || {}, sgift = SG.scene ? SG.scene(id) : null;
     const name = 'talkw_' + sc.slice(5);
     defineScene(name, { steps: [
+      ...(sgift ? [{ run: (s) => SG.mark(s, id) }] : []),
       { scene: sc },
+      ...(sgift ? [{ when: (s) => SG.due(s, id), scene: sgift }] : []),
       { when: (s) => !!s.flags['met_' + id] && (chatOpen(s) || deckOpen(s) || giveOpen(s) || duelOpen(s) || cgiftOpen(s)), choice: [
         { text: "\"Can I ask you something?\"", when: chatOpen, steps: [{ say: 'rowan', text: "\"Can I ask you something?\"" }, { scene: chat }] },
         { text: "\"Talk me through your deck, if you've got a minute.\"", when: deckOpen, steps: [{ say: 'rowan', text: "\"Talk me through your deck, if you've got a minute.\"" }, { scene: deck }] },
