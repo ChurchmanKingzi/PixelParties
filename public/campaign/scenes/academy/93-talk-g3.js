@@ -16,11 +16,13 @@ const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLEN
 //   Zwei Fassungen, wo eine Stufe ein Ereignis und den Morgen danach umfasst: bonfire (Tag 5 am Feuer / Tag 6 früh), town
 //   (Tag 6 / Tag 7 vormittags), club_fair (Tag 3 an den Ständen 14:30–17:00 / danach und Tag 4).
 //
-// PLACEMENTS DER RARE HALL (Tag 1, Schweizer System unter sich in Dome 2; festgelegt für diese Texte, passend zu 47-placement-
-//   afternoon.js: Cas–Victoria in Pause 1 = Runde 2, Noor–Pippa in Pause 2 = Runde 3):
-//   R1: Eberhart–Jun-ho, Sunny–Rafa, Noor–Marit, Teobalt–Cas, Pippa–Victoria, Eloise–Mikoto (jeweils der Erste gewinnt)
-//   R2: Eberhart–Eloise, Sunny–Pippa, Teobalt–Noor, Cas–Victoria, Jun-ho–Rafa, Mikoto–Marit
-//   R3: Eberhart–Sunny, Jun-ho–Teobalt (Zimmergenossen), Noor–Pippa, Cas–Mikoto, Victoria–Eloise, Rafa–Marit
+// PLACEMENTS DER RARE HALL (Tag 1, Schweizer System über ALLE Wohnheime, alle gleichzeitig in beiden Domes; vollständige Tabelle im
+//   Kopf von 47-placement-afternoon.js bzw. PL_TABLE in 05-helpers.js; hier nur die Spiele der Rare Hall, jeweils der Erste gewinnt):
+//   R1: Eberhart–Jun-ho, Sunny–Rafa, Noor–Marit, Teobalt–Cas, Pippa–Victoria, Eloise–Mikoto
+//   R2: Eberhart–Freddie (T), Sunny–Leona (C), Nathan (C)–Pippa, Baylee (C)–Eloise, Teobalt–Noor, Cas–Victoria, Jun-ho–Rafa, Mikoto–Marit
+//   R3: Eberhart–Sunny, Jun-ho–Teobalt (Zimmergenossen), Noor–Pippa, Cas–Ed (C), Gideon (T)–Mikoto, Victoria–Eloise, Rafa–Marit
+//   Ausnahme: Rowan kann Noor in Runde 2 bekommen (nach Sieg gegen Rana); dann Teobalt–Fiona statt Teobalt–Noor, und verliert Rowan
+//   gegen Noor, verliert sie Runde 3 gegen Freya und Pippa gegen Jessica (Texte von Noor und Pippa unten mit PL_GAME).
 //   Bilanz: Eberhart 3–0 · Sunny, Teobalt, Jun-ho, Noor, Cas 2–1 · Eloise, Pippa, Mikoto, Victoria, Rafa 1–2 · Marit 0–3
 //   (Marit steht damit an Tag 2 auf Platz 144, ganz unten; Rowan mit 0–3 ist 143.)
 //
@@ -299,7 +301,7 @@ scene("talk_mikoto_post_placement", {
     { when: NEW("mikoto"), jump: "meet" },
     { label: "main" },
     { say: "mikoto", text: "\"Rowan! I won one! The middle one! Against Marit, and she said *ALAS* so loudly that the floor judge dropped her pen, and then she shook my hand and called me a worthy foe. Nobody's ever called me a foe.\"" },
-    { say: "mikoto", text: "\"I lost the other two. The first to Eloise, who had the time painted on her hand, and the last to Cas, who commentated my loss very kindly. That made it worse. No, better. I'm not sure.\"" },
+    { say: "mikoto", text: "\"I lost the other two. The first to Eloise, who had the time painted on her hand, and the last to Gideon Pryce, who was very polite about it. That made it worse. No, better. I'm not sure.\"" },
     { when: (s) => PLACEMENT(s).wins >= 2, say: "mikoto", text: (s) => ("\"And you went " + P(s).rec + "! I heard Cas tell the fountain. That's on the nice list. Your page, I mean. You've got a page.\"") },
     { when: W1, say: "mikoto", text: "\"And you went one and two! Same as me! That's a club. That's two of us still walking about.\"" },
     { when: W0, say: "mikoto", text: "\"And you had a hard afternoon, I heard. Sorry. Marit had the same, and she says it's 'a tragedy in three acts', which sounds much better than 'lost'. I'd borrow it.\"" },
@@ -997,7 +999,7 @@ scene("talk_cas_post_placement", {
     { when: NEW("cas"), jump: "meet" },
     { label: "main" },
     { say: "cas", text: "\"And she's making ready to go, folks, the Second Chance, a lovely line coming off the stern —\" He stops. \"Sorry. I've been quiet for three games. It's all coming out at once.\"" },
-    { say: "cas", text: "\"Two and one, no microphone. I lost the first to Teobalt, on time management. Then I beat Victoria, who said 'thank you, that was very thorough', and Mikoto, who apologized to me for losing.\"" },
+    { say: "cas", text: "\"Two and one, no microphone. I lost the first to Teobalt, on time management. Then I beat Victoria, who said 'thank you, that was very thorough', and Ed Venture from the Commons, who watched a bird in the roof the whole time.\"" },
     { when: F("isle_cas_booked"), say: "cas", text: "\"And you booked a replay. Right.\" The voice comes on like a lamp. \"Game two. Abernathy at the table, no microphone, and for the first time in his life the only commentary is the sound of his own cards. Folks, it's deafening.\"" },
     { when: F("isle_cas_booked"), say: "cas", text: "\"...And he wins it anyway. Not prettily. Quietly.\" The ordinary voice, careful on the consonants: \"Th-thank you. For listening to it.\"" },
     Object.assign({}, AFF("cas", 1, "Listened to the replay he had booked"), { when: F("isle_cas_booked") }),
@@ -1233,7 +1235,7 @@ scene("talk_rafa_post_placement", {
     { when: F("rafa_chopped_together"), say: "rafa", text: "\"You chopped onions with me this morning. Mama said they were 'acceptable'. She meant mine. Yours, she said, were 'enthusiastic'.\"" },
     { say: "rafa", text: "\"Supper's at six for the Commons. I'm not Commons. I'm staying anyway, till she tells me to go. She hasn't. I'm counting that as a job.\"" },
     { choice: [
-      { text: "Char peppers with him.", steps: [{ text: "He shows you how to blacken the skins over the flame and let them sweat in a bowl under a plate. Mama Odalys glances over once and says nothing, which you understand is the highest grade in this room." }, { say: "rafa", text: "\"You hear that silence? That's a pass.\"" }, AFF("rafa", 2, "Helped with the peppers")] },
+      { text: "Char peppers with him.", steps: [{ show: "odalys" }, { text: "He shows you how to blacken the skins over the flame and let them sweat in a bowl under a plate. Mama Odalys glances over once and says nothing, which you understand is the highest grade in this room." }, { say: "rafa", text: "\"You hear that silence? That's a pass.\"" }, AFF("rafa", 2, "Helped with the peppers")] },
       { text: "\"What's for supper?\"", steps: [{ say: "rowan", text: "\"What's for supper?\"" }, { say: "rafa", text: "\"Black beans, rice, plantain, and something with pork that Mama won't name in front of the petition girl.\" He grins. \"You'll see. Come hungry. That's an instruction.\"" }] }] },
     { flag: "talk_rafa_post_placement_seen" },
     { time: 5 },
@@ -1721,7 +1723,7 @@ scene("talk_eloise_post_placement", {
     { when: NEW("eloise"), jump: "meet" },
     { label: "main" },
     { say: "eloise", text: "\"Oh. Rowan. Like the berry.\" She doesn't look up. \"The pools are green underneath. Not sea green. A green with a secret. I've been trying for an hour.\"" },
-    { say: "eloise", text: "\"My games were one, then two. I won the first because it was on my hand and I was there. Then I lost to the boy with the scar, and to the girl with the parasol, who said my Heroes had very kind faces. They do.\"" },
+    { say: "eloise", text: "\"My games were one, then two. I won the first because it was on my hand and I was there. Then I lost to a very tall boy in a straw hat, who said yup to every color, and to the girl with the parasol, who said my Heroes had very kind faces. They do.\"" },
     { say: "eloise", text: "\"I wasn't sure where to go after. So I walked until the island ran out.\" She looks at the water round her rock, slowly. \"It's run out more than I thought.\"" },
     { choice: [
       { text: "\"The tide's coming in. Let me walk you back.\"", steps: [{ say: "rowan", text: "\"The tide's coming in. Let me walk you back.\"" }, { say: "eloise", text: "\"Is it? It is.\" She looks at the water as if it were a color she would have to mix. \"Yes. Walk me. Tell me when to step, as if it were weather.\"" }, AFF("eloise", 2, "Found her when she had wandered off"), NOTE("eloise", "Wandered out to the tide pools after her placements and did not notice the tide coming in round her rock.")] },
@@ -1961,7 +1963,9 @@ scene("talk_noor_post_placement", {
     { when: NEW("noor"), jump: "meet" },
     { label: "main" },
     { say: "noor", text: "\"Mr. Vance. Two of the house rules contradict each other. I have now confirmed it in four lights: the window, the lamp, the window again, and the porter's torch.\"" },
-    { say: "noor", text: "\"My placements went two and one. I lost to Teobalt, correctly. I beat Marit and Pippa. Pippa had to give her camera to the registrar for the length of the game, and played as if she were waiting for news from a hospital.\"" },
+    { when: (s) => !PL_GAME(s, "noor", 2) || PL_GAME(s, "noor", 2).opp !== "rowan", say: "noor", text: "\"My placements went two and one. I lost to Teobalt, correctly. I beat Marit and Pippa. Pippa had to give her camera to the registrar for the length of the game, and played as if she were waiting for news from a hospital.\"" },
+    { when: (s) => !!PL_GAME(s, "noor", 2) && PL_GAME(s, "noor", 2).opp === "rowan" && PL_GAME(s, "noor", 2).won === false, say: "noor", text: "\"My placements went two and one. I lost to you, correctly. I beat Marit and Pippa. Pippa had to give her camera to the registrar for the length of the game, and played as if she were waiting for news from a hospital.\"" },
+    { when: (s) => !!PL_GAME(s, "noor", 2) && PL_GAME(s, "noor", 2).opp === "rowan" && PL_GAME(s, "noor", 2).won === true, say: "noor", text: "\"My placements went two and one. I beat Marit, and you, and then I lost the last to Freya Nordlicht, who announced her deck before the first card. I respect that more than I can say.\"" },
     { say: "noor", text: (s) => ("\"Yours, I am told, went " + P(s).rec + ". To be precise, a placement is provisional. I mention it so that you will remember that, whichever way it went.\"") },
     { choice: [
       { text: "\"Which rules contradict?\"", steps: [{ say: "rowan", text: "\"Which rules contradict?\"" }, { say: "noor", text: "\"Seven: residents shall not prop open the courtyard door. Eleven: the courtyard door shall be propped for deliveries.\" She closes the book. \"Deliveries come at all hours. So the door is always propped, and everybody is always in breach.\"" }, AFF("noor", 1, "Asked which rules"), NOTE("noor", "Found that two of Rare Hall's twelve framed house rules contradict each other: seven and eleven, about the courtyard door.")] },
@@ -2189,7 +2193,7 @@ scene("talk_sunny_post_placement", {
     { text: (s) => MT("sunny")(s) ? "In the shallows behind the bungalow row Sunny stands in the sea up to her knees, red jacket in a heap on the sand, towel round her neck, looking at the water the way other people look at a menu." : "In the shallows behind the bungalow row a tall, sun-browned girl stands in the sea up to her knees, red jacket in a heap on the sand, towel round her neck, looking at the water the way other people look at a menu." },
     { when: NEW("sunny"), jump: "meet" },
     { label: "main" },
-    { say: "sunny", text: "\"Two and one! Beat Rafa, beat Pippa, lost to Eberhart in the last. He bowed before *and* after. I bowed back and nearly went over the chair.\"" },
+    { say: "sunny", text: "\"Two and one! Beat Rafa, beat Leona from the Commons, who kept playing my own cards at me, lost to Eberhart in the last. He bowed before *and* after. I bowed back and nearly went over the chair.\"" },
     { say: "sunny", text: "\"The chairs in there are too low, by the way. Eberhart says so too. First thing we've agreed on.\"" },
     { when: RW, say: "sunny", text: (s) => ("\"" + P(s).rec + " for you, I heard. Nice. Tomorrow it's ranked and it counts, so enjoy tonight.\"") },
     { when: RL, say: "sunny", text: (s) => ("\"" + P(s).rec + ", I heard. Right. Didn't go your way. Feet in the sea, that's the fix. Come on.\"") },
@@ -2420,15 +2424,15 @@ scene("talk_pippa_post_placement", {
   steps: [
     VIEW,
     { when: F("talk_pippa_post_placement_seen"), jump: "again" },
-    { text: (s) => MT("pippa")(s) ? "On a low wall on the path below the Great Arena, just out of sight of the domes, Pippa sits with her camera in her lap, looking back toward the lawn where the Tower first-years are still waiting." : "On a low wall on the path below the Great Arena, just out of sight of the domes, a freckled girl in a yellow bow tie sits with her camera in her lap, looking back toward the lawn where the Tower first-years are still waiting." },
+    { text: (s) => MT("pippa")(s) ? "On a low wall on the path below the Great Arena, just out of sight of the domes, Pippa sits with her camera in her lap, looking back toward the lawn where the Tower first-years are still standing about with their cards." : "On a low wall on the path below the Great Arena, just out of sight of the domes, a freckled girl in a yellow bow tie sits with her camera in her lap, looking back toward the lawn where the Tower first-years are still standing about with their cards." },
     { when: NEW("pippa"), jump: "meet" },
     { label: "main" },
     { say: "pippa", text: "\"Rowan! It's all right, you can move; the light's gone flat anyway.\" The camera comes down without a click. \"I'm waiting for Georgie. She's still on the lawn with the Tower lot. I said I'd walk her up for supper.\"" },
-    { say: "pippa", text: "\"One and two, mine. I lost the last to Noor. They made me give my camera to the registrar for the whole game.\" A long, tragic breath. \"Twenty minutes. I could see it across the dome. It was being so brave.\"" },
-    { say: "pippa", text: (s) => ("\"And you went " + P(s).rec + "! I didn't see it. I wasn't allowed in. I'm still cross.\"") },
+    { say: "pippa", text: (s) => "\"One and two, mine. I lost the last to " + ((PL_GAME(s, "pippa", 3) || {}).opp === "jessica" ? "Jessica" : "Noor") + ". They made me give my camera to the registrar for the whole game.\" A long, tragic breath. \"Twenty minutes. I could see it across the dome. It was being so brave.\"" },
+    { say: "pippa", text: (s) => ("\"And you went " + P(s).rec + "! I didn't see it. I was at my own table, saying goodbye to my camera. I'm still cross.\"") },
     { when: AND(F("pippa_owes_portrait"), NF("pippa_photographed"), NF("tod_pippa_photo")), say: "pippa", text: "\"And you still owe me a go. With my camera. I haven't forgotten. I'm only being very patient about it.\"" },
     { choice: [
-      { text: "\"Georgie won all three, didn't she?\"", steps: [{ say: "rowan", text: "\"Georgie won all three, didn't she?\"" }, { say: "pippa", text: "\"Three and oh, and she said sorry to every one of them.\" She glows like a parent at a prize-giving. \"I wasn't allowed in there either. Jessica sent me a note. It just said: '3–0. Sorry, sorry, sorry.'\"" }, AFF("pippa", 1, "Asked about Georgie"), NOTE("pippa", "Waited below the domes to walk Georgie up after her placements. Heard about Georgie's three and oh in a note from Jessica.")] },
+      { text: "\"Georgie won all three, didn't she?\"", steps: [{ say: "rowan", text: "\"Georgie won all three, didn't she?\"" }, { say: "pippa", text: "\"Three and oh, and she said sorry to every one of them.\" She glows like a parent at a prize-giving. \"She made me promise not to watch. Jessica sent me a note. It just said: '3–0. Sorry, sorry, sorry.'\"" }, AFF("pippa", 1, "Asked about Georgie"), NOTE("pippa", "Waited below the domes to walk Georgie up after her placements. Heard about Georgie's three and oh in a note from Jessica.")] },
       { text: "\"Take a picture while you wait.\"", steps: [{ say: "rowan", text: "\"Take a picture while you wait.\"" }, { say: "pippa", text: "\"Of what? Oh —\" She swings the camera round, squints, and catches the long shadow of the arena lying across the empty path. \"That. Thank you. I'd been sitting in it.\"" }, PHOTO("g3_arena_shadow", "The Great Arena's long afternoon shadow across an empty path", { who: [] }), AFF("pippa", 1, "Showed her a picture")] }] },
     { flag: "talk_pippa_post_placement_seen" },
     { time: 5 },
@@ -2456,7 +2460,7 @@ scene("talk_pippa_evening1", {
     { say: "pippa", text: "\"Georgie's tucked up in the Tower. She said supper was a seven. That's high for a Monday.\"" },
     { choice: [
       { text: "\"What does your card say for tomorrow?\"", steps: [{ say: "rowan", text: "\"What does your card say for tomorrow?\"" }, { say: "pippa", text: "\"I don't do one. I just follow hers.\" She laughs, and then stops. \"...Huh. That's a strange thing to hear myself say.\"" }, AFF("pippa", 2, "Asked about her own card"), NOTE("pippa", "Writes Victoria's day on a card every night and keeps none for herself: \"I just follow hers.\"")] },
-      { text: "\"Can I hear what tomorrow's got?\"", steps: [{ say: "rowan", text: "\"Can I hear what tomorrow's got?\"" }, { say: "pippa", text: "\"Ask her. It's hers.\"" }, { text: "Victoria inclines her head: you may. You read the card aloud. When you reach END OF A ROW she nods once, as if a bargain had been kept." }, AFF("pippa", 1, "Asked Victoria rather than about her"), AFF("victoria", 1, "Asked before reading her card")] }] },
+      { text: "\"Can I hear what tomorrow's got?\"", steps: [{ say: "rowan", text: "\"Can I hear what tomorrow's got?\"" }, { say: "pippa", text: "\"Ask her. It's hers.\"" }, { show: "victoria" }, { text: "Victoria inclines her head: you may. You read the card aloud. When you reach END OF A ROW she nods once, as if a bargain had been kept." }, AFF("pippa", 1, "Asked Victoria rather than about her"), AFF("victoria", 1, "Asked before reading her card")] }] },
     { flag: "talk_pippa_evening1_seen" },
     { time: 5 },
     { end: true },
@@ -2627,7 +2631,7 @@ scene("talk_pippa_beach", {
     { say: "pippa", text: "\"Look at her! Two third-years, and she's said sorry eleven times.\" She glows. \"I'm not even taking pictures of it. I just want to watch.\"" },
     { say: "pippa", text: "\"Sunny's in the high chair. Marit's gone into the sea dramatically twice. Victoria's under her parasol with her shoes on, very content. Golden hour's at six. That's when it gets really good.\"" },
     { choice: [
-      { text: "\"Go and sit with Georgie. I'll guard the camera.\"", steps: [{ say: "rowan", text: "\"Go and sit with Georgie. I'll guard the camera.\"" }, { say: "pippa", text: "\"You'd guard it?\" She considers you, the bag, you. \"...Okay. Ten minutes. Don't let a gull near it. They know.\"" }, { text: "She sits at Georgie's elbow and loses three hands in a row, delighted. When she comes back she checks the camera once, and then not again." }, AFF("pippa", 2, "Guarded her camera")] },
+      { text: "\"Go and sit with Georgie. I'll guard the camera.\"", steps: [{ say: "rowan", text: "\"Go and sit with Georgie. I'll guard the camera.\"" }, { say: "pippa", text: "\"You'd guard it?\" She considers you, the bag, you. \"...Okay. Ten minutes. Don't let a gull near it. They know.\"" }, { show: "georgie" }, { text: "She sits at Georgie's elbow and loses three hands in a row, delighted. When she comes back she checks the camera once, and then not again." }, AFF("pippa", 2, "Guarded her camera")] },
       { text: "\"What's so special about golden hour?\"", steps: [{ say: "rowan", text: "\"What's so special about golden hour?\"" }, { say: "pippa", text: "\"Everything goes warm and forgiving. Even Gideon looks relaxed at golden hour.\" A beat. \"Almost.\"" }, NOTE("pippa", "Thinks golden hour makes everybody look forgiving: \"Even Gideon looks relaxed at golden hour. Almost.\"")] }] },
     { flag: "talk_pippa_beach_seen" },
     { time: 5 },

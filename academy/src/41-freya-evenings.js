@@ -138,6 +138,7 @@ scene("freya_evening", {
 scene("freya_visit1", {
   steps: [
     { text: "The porch lamp of bungalow 2 is on, and every moth in the Commons has heard about it." },
+    { show: ["hedda", "trixie"] },
     { text: "Hedda is standing on a chair underneath it with a clipboard, one hand on the switch. Trixie sits on the rail beside her, heels swinging, the enamel bee on her collar winking in the light." },
     { when: (s)=>s.minutes < 1290, text: "Freya is stretched along the porch bench with a paperback over her face. A bottle of something clear stands on the boards by her hand, next to two small glasses." },
     { when: (s)=>s.minutes < 1290, say: "freya", text: "\"It is not ten.\" The book does not move. \"But I will allow it. Early is a kind of compliment.\" It comes off; she sits up, grinning, and moves down to the top step." },
@@ -241,6 +242,7 @@ scene("freya_visit1", {
 // ───────────────────────── Besuch 2: näher; ihr Spiel ─────────────────────────
 scene("freya_visit2", {
   steps: [
+    { show: "trixie" },
     { text: "Bungalow 2's porch is dark tonight. Only Trixie is on it, cross-legged under the eaves with a torch, explaining something to the bee hotel." },
     { say: "trixie", alias: FALIAS.trixie, text: "\"Oh! It's you! Good.\" The torch swings round. \"She's round the back, on the steps. She said if it's you, send you round. If it's anyone else, she's dead.\"" },
     { say: "trixie", alias: FALIAS.trixie, text: "\"Are you nervous, or just walking? Your face does the same thing for both.\" A gap-toothed beam. \"Never mind. The bees say good luck.\"" },
@@ -393,6 +395,7 @@ scene("freya_visit3", {
     { flag: "freya_invited" },
     { add: { freya_visits: 1 } },
     { when: (s)=>!!s.flags["freya_no_kiss"], jump: "friends" },
+    { show: ["trixie", "hedda"] },
     { text: "As you come along the row, the door of bungalow 2 opens and two people back out of it carrying a bedsheet." },
     { say: "trixie", alias: FALIAS.trixie, text: "\"Moth night!\" Trixie has a paraffin lamp in one hand and a roll of tape in the other. \"We're doing a census! You hang a sheet with a lamp behind it, and they all come and say hello!\"" },
     NOTE("trixie", "Holds moth nights: a sheet, a lamp behind it, and a census of whatever comes."),
@@ -523,6 +526,7 @@ scene("freya_morning", {
         { say: "freya", text: "\"This is the best part,\" she says eventually, to the window. \"Do not tell anybody. They will all want some.\"" },
         NOTE("freya", "Calls coffee in the quiet morning \"the best part\", and asked him not to tell anybody."),
         AFF("freya", 2, "Stayed for coffee"),
+        { show: "hedda" },
         { text: "The door opens. Hedda comes in for her notebook, sees you, and stops dead." },
         { say: "hedda", alias: FALIAS.hedda, text: "\"…Thirty-eight gulls.\" She picks up the notebook. \"I am writing down thirty-eight gulls. That is ALL I am writing down.\"" },
         { text: "She goes out again. Behind her coffee, Freya is shaking with silent laughter." },
@@ -553,6 +557,7 @@ scene("freya_morning", {
         { text: "You find your shoes. Freya points the flask at the back door without looking round." },
         { say: "freya", text: "\"The back steps. The front ones creak, and Hedda has ears like a gull.\"" },
         { say: "freya", text: "Then, as you reach the door: \"Rowan. The step is yours any night. So is the bunk, if you want it. Standing offer; nothing has to be different.\"" },
+        { show: "hedda" },
         { text: "The back steps do not creak. Hedda, however, is standing at the bottom of them with her notebook." },
         { say: "hedda", alias: FALIAS.hedda, text: "\"— thirty-seven, thirty-eight —\" She sees you. A pause. \"— thirty-nine.\"" },
         { text: "She writes it down. You are fairly sure you are thirty-nine." }
@@ -583,7 +588,9 @@ scene("freya_nathan", {
     { flag: "freya_nathan_done" },
     { goto: "commons_room", travel: 2 },
     { text: "Bungalow 7 is three doors along. The row is still asleep. You open the door as quietly as a door can be opened." },
+    { show: "nathan" },
     { text: "Nathan is sitting bolt upright on his bunk, fully dressed, hair already up, with the look of somebody who has been waiting since a quarter to six." },
+    { show: "baylee" },
     { text: "Baylee is on the bunk under the window, lacing a boot, with a mug of coffee on the sill beside him." },
     { say: "nathan", text: "\"ROWAN. Don't sit down. Interrogations are standing up. I read that somewhere.\"" },
     { say: "nathan", text: "\"Your bunk has not been slept in. I checked. I checked TWICE. Once at two and once at four. I'm not proud of the four.\"" },
@@ -706,9 +713,12 @@ scene("freya_again", {
     { when: (s)=>FV(2)(s) && FTIER(s) < 3, text: "Freya is on the back steps, boots off, feet in the sand. Somebody has left a white sheet pegged up along the beach behind her, glowing faintly in the dark." },
     { when: (s)=>FV(0)(s) && FTIER(s) < 3, text: "Freya is flat along the porch bench with a paperback over her face, although it is well after dark. A protest, you gather, against the heat." },
     { when: (s)=>FV(0)(s) && FTIER(s) < 3, ...NOTE("freya", "Sometimes lies under her paperback even after dark, as a protest against the heat.") },
+    { when: (s)=>FV(1)(s) && FT(3)(s), show: ["hedda", "trixie"] },
     { when: (s)=>FV(1)(s) && FT(3)(s), text: "The porch of bungalow 2 is full tonight: Hedda painting a banner, Trixie on the rail with her heels swinging, and Freya on the top step with her glass, watching the path." },
     { when: (s)=>FV(1)(s) && FT(3)(s), ...NOTE("hedda", "Paints protest banners and dries them on the porch rail of bungalow 2.") },
+    { when: (s)=>FV(2)(s) && FT(3)(s), show: ["hedda", "trixie"] },
     { when: (s)=>FV(2)(s) && FT(3)(s), text: "Trixie is on the porch rail, Hedda on the step below her with a pot of glue and a placard. Freya has the top step, and the bottle, and the best view of you coming." },
+    { when: (s)=>FV(0)(s) && FT(3)(s), show: ["hedda", "trixie"] },
     { when: (s)=>FV(0)(s) && FT(3)(s), text: "Hedda is on the porch, eating a carrot with great moral force. Trixie is under the eaves, talking to the bee hotel. Freya sits up the moment she sees you." },
     // Begrüßung nach Stand
     { when: (s)=>!!s.flags["freya_slept"] && FTIER(s) < 3, say: "freya", text: "\"Rowan.\" She makes room, easy as anything. \"Sit. Nothing to report. It is my favorite kind of evening.\"" },
@@ -869,11 +879,13 @@ scene("freya_night_again", {
     { when: (s)=>FNIGHTS(s) % 3 === 0, text: "You wake to the door banging and a gust of cold air. Freya comes in from the cove, dripping, the braid dark with seawater." },
     { when: (s)=>FNIGHTS(s) % 3 === 0, say: "freya", text: "\"Eleven degrees. Perfect.\" She drips on you, deliberately. \"Get up. You are keeping my bunk warm, and it is getting ideas.\"" },
     { when: (s)=>FNIGHTS(s) % 3 === 0, ...NOTE("freya", "Swims in the cove at dawn and thinks eleven degrees is perfect.") },
+    { when: (s)=>FNIGHTS(s) % 3 === 1, show: "trixie" },
     { when: (s)=>FNIGHTS(s) % 3 === 1, text: "When you wake, Trixie is sitting on the end of the other bunk with toast, already in her striped shirt, back from the shooting stars." },
     { when: (s)=>FNIGHTS(s) % 3 === 1, say: "trixie", alias: FALIAS.trixie, text: "\"Morning, Rowan! Honey on toast? Everyone who stays gets honey. Freya, he's awake!\"" },
     { when: (s)=>FNIGHTS(s) % 3 === 1, ...NOTE("trixie", "Gives honey on toast to everybody who stays over in bungalow 2.") },
     { when: (s)=>FNIGHTS(s) % 3 === 1, say: "freya", text: "From under the pillow: \"Nobody is awake. Give him the honey and lower your voice.\"" },
     { when: (s)=>!!s.flags["freya_nathan_done"] && FNIGHTS(s) === 2, think: "Nathan has stopped asking where I sleep. Nathan has started leaving the porch light on, which is somehow worse." },
+    { when: (s)=>!!s.flags["freya_nathan_secret"] && !s.flags["freya_open_secret"] && FNIGHTS(s) === 3, show: "nathan" },
     { when: (s)=>!!s.flags["freya_nathan_secret"] && !s.flags["freya_open_secret"] && FNIGHTS(s) === 3, text: "Back in bungalow 7, Nathan slides a second plate of toast across to you without a word, and winks so hard his whole face takes part." },
     { when: (s)=>!!s.flags["freya_nathan_secret"] && !s.flags["freya_open_secret"] && FNIGHTS(s) === 3, say: "nathan", text: "\"Second breakfast. No reason.\" Very casually, to the toast. \"Big night for the moths, I heard.\"" },
     { when: (s)=>!!s.flags["freya_nathan_secret"] && !s.flags["freya_open_secret"] && FNIGHTS(s) === 3, ...NOTE("nathan", "Keeps the Freya secret, but keeps alluding to it: moths, coughs, the porch light, second breakfasts.") },
@@ -892,6 +904,7 @@ scene("freya_public", {
   steps: [
     { when: (s)=>FTIER(s) < 2 || !!s.flags["freya_public_done"] || !!s.flags["freya_porch_only"], end: true },
     { flag: "freya_public_done" },
+    { show: "freya" },
     { text: "Supper at Mama's long table: nineteen people, one pot, boleros through the static. Freya sits opposite you, which, you realize too late, was not an accident." },
     { say: "freya", text: "\"Rowan. Pass the bread.\" You pass it. Her fingers take their time about taking it. \"Thank you. You have lovely wrists. I have been meaning to say so in public.\"" },
     { text: "Down the table, several conversations stop, to listen better." },
@@ -901,6 +914,7 @@ scene("freya_public", {
     { when: (s)=>!s.flags["freya_nathan_secret"], say: "nathan", text: "\"ROWAN! You're the SAME COLOR AS THE STEW!\"" },
     { when: (s)=>!!s.flags["freya_nathan_secret"] && !s.flags["freya_open_secret"], say: "nathan", text: "Nathan coughs into his bread, three times, very pointedly. \"Moths,\" he says, to nobody. \"Lot of moths about. This time of year.\"" },
     { when: (s)=>!!s.flags["freya_nathan_secret"] && !s.flags["freya_open_secret"], ...NOTE("nathan", "Keeps the Freya secret, but keeps alluding to it: moths, coughs, the porch light, second breakfasts.") },
+    { when: (s)=>!!s.flags["freya_nathan_secret"] && !s.flags["freya_open_secret"], show: "baylee" },
     { when: (s)=>!!s.flags["freya_nathan_secret"] && !s.flags["freya_open_secret"], text: "Baylee, beside him, quietly moves the bread out of his reach." },
     { say: "odalys", alias: FALIAS.odalys, text: "Mama Odalys, without looking up from the ladle: \"Freya. Eat.\"" },
     { choice: [
@@ -939,6 +953,7 @@ scene("freya_open", {
     { when: (s)=>!!s.flags["freya_open_secret"], end: true },
     { when: (s)=>!s.flags["freya_open_pub"] && !FOPEN(s), end: true },
     { flag: "freya_open_secret" },
+    { when: (s)=>!s.flags["freya_open_pub"], show: "freya" },
     { when: (s)=>!s.flags["freya_open_pub"], text: "Supper at Mama's long table. Freya comes in late, braid still damp from the cove, and takes the space beside you as if it had her name on it." },
     { when: (s)=>!s.flags["freya_open_pub"], text: "She steals a piece of bread off your plate. You let her. You do not even look round; you just move the butter nearer, and that, it turns out, is the mistake." },
     { say: "trixie", alias: FALIAS.trixie, text: "Trixie, bright and helpful, to the whole table: \"Is Rowan living with us now? Only I need to know for the honey rota.\"" },

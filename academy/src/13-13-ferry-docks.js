@@ -10,6 +10,7 @@ scene("ferry_docks", {
     {
       text: "The decks empty at once, the way a bath empties: a few big gulps, a swirl, and then the whole crowd is pouring towards the head of the gangway, duffels bumping, deck boxes clutched, voices rising."
     },
+    { show: "abel" },
     {
       text: "Captain Stroud is standing at the top of it, with his bowler in one hand and a small brass clicker in the other, and a look of grim, sentimental concentration."
     },
@@ -123,6 +124,7 @@ scene("ferry_docks", {
     { enter: "inya" },
     { when: (s)=>!(!!s.flags["ferry_inya_won"]), jump: "next_19" },
     { say: "inya", text: "\"Hey. Hey, Wildcard.\"" },
+    { show: "gideon" },
     {
       text: "She goes by with her chin high and her deck box under her arm. Behind her, ten paces back, Gideon is carrying her rucksack with a face like a man being photographed with a tax inspector."
     },
@@ -179,6 +181,7 @@ scene("ferry_docks", {
     },
     { enter: "cati" },
     { text: "At the mooring bollard an old man with a face like driftwood is checking the lines with the minute, unhurried care of someone who has done it every day for forty years." },
+    { show: "cati" },
     { text: "A girl with a mail sack, bright-eyed, hair in two thick braids, is catching the bow rope as it sails across from the deck above." },
     { say: "cati", alias: "???", text: "\"Got it! Got it, Captain! You've got the aim of a retired postman!\"" },
     { name: "Captain Stroud", text: "\"I AM a retired postman!\"" },
@@ -206,10 +209,12 @@ scene("ferry_docks", {
     { exit: "sunny" },
     { label: "next_23" },
     { label: "end_22" },
+    { when: (s)=>!s.flags["met_gideon"], show: "gideon" },
     {
       when: (s)=>!s.flags["met_gideon"],
       text: "Halfway down the pier a pale boy in white gloves holds out a thick fold of mainland notes to a deckhand who has offered to take a case. The deckhand looks at the money the way a person looks at a leaf."
     },
+    { when: (s)=>!!s.flags["met_gideon"], show: "gideon" },
     {
       when: (s)=>!!s.flags["met_gideon"],
       text: "Halfway down the pier Gideon, white gloves and all, holds out a thick fold of mainland notes to a deckhand who has offered to take a case. The deckhand looks at the money the way a person looks at a leaf."
@@ -245,25 +250,33 @@ scene("dock_consequences", {
     { jump: "end_1" },
     { label: "next_2" },
     { when: (s)=>!(!!s.flags["ferry_inya_won"]), jump: "next_3" },
+    { when: (s)=>!s.flags["met_gideon"], show: ["gideon", "inya"] },
     { when: (s)=>!s.flags["met_gideon"], text: "Down the jetty a pale boy in white gloves is walking behind a small girl with mint-green hair and a single rucksack, which he is carrying." },
+    { when: (s)=>!!s.flags["met_gideon"], show: ["gideon", "inya"] },
     { when: (s)=>!!s.flags["met_gideon"], text: "Down the jetty Gideon is walking behind a small girl with mint-green hair and a single rucksack, which he is carrying." },
+    { show: "tomi" },
     { text: "She is eating a cinnamon roll. He has the look of a man who has lost a bet and intends never to mention it. Tomi, passing, pays somebody out of a pocket binder." },
     { jump: "end_1" },
     { label: "next_3" },
     { when: (s)=>!(!!s.flags["ferry_table_won"]), jump: "next_4" },
+    { show: "gideon" },
     { text: "Gideon, ahead of you on the jetty, is looking at his four cases with the grave disinterest of a man who has been told he owes somebody a duffel and is deciding when to start." },
     { text: "Three of his things are being rolled on a cart by an upper-year in a gold jacket. The fourth, you notice, is not." },
     { jump: "end_1" },
     { label: "next_4" },
     { when: (s)=>!(!!s.flags["ferry_table_settled"]), jump: "next_5" },
+    { show: ["gideon", "inya"] },
     {
       text: "Gideon, a dozen paces ahead, glances back once. He inclines his head a quarter of an inch, as one does to an equal. Beside him, Inya walks with her deck box tucked under her arm and a spring in her step."
     },
     { jump: "end_1" },
     { label: "next_5" },
     { when: (s)=>!(!!s.flags["ferry_table_denied"]), jump: "next_6" },
+    { show: "inya" },
     { text: "Down the jetty a small girl with mint-green hair is walking alone, deck box clamped to her chest, looking at nobody." },
+    { when: (s)=>!s.flags["met_gideon"], show: "gideon" },
     { when: (s)=>!s.flags["met_gideon"], text: "A little way ahead, a pale boy in white gloves strides up the planks with his hands entirely free and four matched cases being rolled behind him on a cart by an upper-year. Nobody carries anything. It is, somehow, worse." },
+    { when: (s)=>!!s.flags["met_gideon"], show: "gideon" },
     { when: (s)=>!!s.flags["met_gideon"], text: "A little way ahead, Gideon strides up the planks with his hands entirely free and four matched cases being rolled behind him on a cart by an upper-year. Nobody carries anything. It is, somehow, worse." },
     { when: (s)=>!(!!s.flags["lounge_seen"]), jump: "next_8" },
     { text: "She sees you watching. Her chin comes up. She does not say anything, and neither do you." },
@@ -271,8 +284,11 @@ scene("dock_consequences", {
     { label: "end_7" },
     { jump: "end_1" },
     { label: "next_6" },
+    { show: "inya" },
     { text: "Down the jetty a small girl with mint-green hair is staggering under two matched cases, with two more waiting behind her on the planks." },
+    { when: (s)=>!s.flags["met_gideon"], show: ["gideon", "tomi"] },
     { when: (s)=>!s.flags["met_gideon"], text: "She lets nobody take one. A pale boy in white gloves walks ahead of her with his hands entirely free. Tomi, paying out his book, does not look at her." },
+    { when: (s)=>!!s.flags["met_gideon"], show: ["gideon", "tomi"] },
     { when: (s)=>!!s.flags["met_gideon"], text: "She lets nobody take one. Gideon walks ahead of her with his hands entirely free. Tomi, paying out his book, does not look at her." },
     { when: (s)=>!(!!s.flags["lounge_seen"]), jump: "next_11" },
     { text: "She sees you watching. Her chin comes up. She does not say anything, and neither do you." },
@@ -313,6 +329,7 @@ scene("dock_cases_lost", {
     { jump: "choiceend_1" },
     { label: "opt_3" },
     { text: "You do not make it to the foot of the jetty. The third case slips. The fourth, which was balanced precariously on the top, falls into your arms in a way that is technically carrying." },
+    { show: "nathan" },
     { text: "Behind you somebody gasps. Somebody else, Nathan, says very loudly: \"He's doing it! He's CARRYING them ALL!\"" },
     {
       text: "You do not drop a case. You do, however, discover muscles you did not know you had, and they are all in agony."
@@ -336,6 +353,7 @@ scene("dock_cases_lost", {
     { flag: "nathan_carried" },
     { jump: "choiceend_1" },
     { label: "opt_5" },
+    { show: "baylee" },
     {
       text: "Baylee has not said a word. He has simply picked up the heaviest case in one hand, as if it were a loaf of bread, and is waiting, politely, for you to say it is all right."
     },
@@ -357,6 +375,7 @@ scene("dock_cases_lost", {
     { text: "He says it quite courteously. He does not gloat. He does not need to." },
     { when: (s)=>!(!!!s.flags["carried_all_four"]), jump: "next_7" },
     { when: (s)=>!((!!!s.flags["nathan_carried"]&&!!!s.flags["baylee_carried"])), jump: "next_9" },
+    { show: "inya" },
     {
       text: "Beside you, a small girl with mint-green hair has been walking all the way up the avenue as well, a few steps behind, with her hands in her hoodie pockets. She stops at the tower door."
     },
@@ -394,6 +413,7 @@ scene("quad_address", {
   steps: [
     { goto: "quad", travel: 3 },
     { when: (s)=>!(!!s.flags["ferry_table_lost"]), jump: "next_2" },
+    { show: "vicar" },
     {
       text: "You come up through the rear colonnade at a stagger, soaked in sweat, arms trembling, just as a tall woman on the steps is finishing her first sentence. Nobody turns round. You slide into the back of the crowd like a coat onto a hook."
     },
@@ -413,6 +433,7 @@ scene("quad_address", {
     {
       text: "The thirty-eight new faces collect on the lawn at the foot of the clock tower, in uneasy clumps, each according to its collar, the way oil gathers on water."
     },
+    { show: "vicar" },
     {
       text: "In front of the tower, a tall woman in a navy suit stands completely still. Gray-streaked braids coiled high, reading glasses on a silver chain. She waits for silence, and gets it in about four seconds."
     },
@@ -442,6 +463,7 @@ scene("quad_address", {
       text: "\"For today, you will be assigned a dormitory. The lists will be read in rank order. Do not take your assignment as a verdict. It is merely an arrangement. Verdicts, on this island, are earned at the table.\""
     },
     { say: "vicar", text: "\"Miss Sterling.\"" },
+    { show: "octavia" },
     {
       text: "She steps aside. The woman who takes her place is taller, silver-blonde in a flawless chignon, with a dark council sash worn over a gold jacket like a rank. She opens a leather folio with the air of someone opening a ledger."
     },
@@ -456,9 +478,12 @@ scene("quad_address", {
     },
     { when: (s)=>!!s.flags["met_branden"], text: "Several people in the crowd, you notice, look round for the lifebuoy." },
     { text: "Then, not nearly quietly enough: \"Hang on. Rank order? So she's FIRST *again*?\"" },
+    { when: (s)=>!!s.flags["met_georgie"], show: "georgie" },
     { when: (s)=>!!s.flags["met_georgie"], text: "Halfway across the grass Georgie, the first name read, keeps walking. If she heard, it does not show. Her lips are moving; she is counting her steps." },
+    { when: (s)=>!s.flags["met_georgie"], show: "georgie" },
     { when: (s)=>!s.flags["met_georgie"], text: "Halfway across the grass a very small girl with a green plush dragon on her backpack, the first name read, keeps walking. If she heard, it does not show. Her lips are moving, as if she were counting her steps." },
     { label: "end_3" },
+    { when: (s)=>!!s.flags["met_freddie"], show: "freddie" },
     { when: (s)=>!!s.flags["met_freddie"], text: "Somewhere behind you a wet voice sings out, \"That's me! The crab portfolio!\" and Freddie goes up the hill backwards, still dripping, waving at the sea as if it were seeing her off." },
     { when: (s)=>!(!!s.flags["met_gideon"]), jump: "next_7" },
     { text: "From somewhere to your left, a thin, courteous voice murmurs, \"Here.\" You do not turn round." },
@@ -492,6 +517,7 @@ scene("quad_address", {
     { say: "octavia", text: "\"Bungalow four: Voltage, Maisie. Blackwood, Fiona. Helical, Leona.\"" },
     { say: "octavia", text: "\"Bungalow five: Venture, Ed. Reyes, Tomás. Hale, Viktor.\"" },
     { say: "octavia", text: "\"Bungalow six: Counts, Samuel. Crowe, Tobias. Volkov, Dmitri.\"" },
+    { show: "sammy" },
     {
       text: "Out at the edge of the lawn, a boy in a long black coat flinches at \"Samuel\" as if it were a draught."
     },
@@ -518,24 +544,32 @@ scene("quad_address", {
     {
       text: "Somebody, near the back, says \"oh,\" in the way people say it when they have just worked something out."
     },
+    { when: (s)=>!!s.flags["met_livvie"], show: "livvie" },
     { when: (s)=>!!s.flags["met_livvie"], text: "Livvie writes something in her column without looking up." },
+    { when: (s)=>!s.flags["met_livvie"], show: "livvie" },
     { when: (s)=>!s.flags["met_livvie"], text: "A pale girl with a violet-black bob writes something on a clipboard without looking up." },
+    { when: (s)=>!!s.flags["met_tomi"], show: "tomi" },
     { when: (s)=>!!s.flags["met_tomi"], text: "Tomi takes the pencil from behind his ear and opens his binder at a fresh page." },
+    { when: (s)=>!s.flags["met_tomi"], show: "tomi" },
     { when: (s)=>!s.flags["met_tomi"], text: "A boy in a yellow bandana takes the pencil from behind his ear and opens a binder at a fresh page." },
+    { show: "odalys" },
     { text: "At the foot of the tower a large woman in a flowered apron nods once, to herself, as if a sum has come out right." },
     { think: "Last. Of course I'm last." },
     { when: (s)=>!(!!s.flags["ferry_table_won"]), jump: "next_17" },
+    { show: "nathan" },
     {
       text: "Nathan, at your elbow, whispers with a volume that is not, in any sense, a whisper: \"You BEAT the glove guy and they read you out LAST? That's criminal!\""
     },
     { jump: "end_16" },
     { label: "next_17" },
     { when: (s)=>!(!!s.flags["ferry_table_lost"]), jump: "next_18" },
+    { show: "nathan" },
     {
       text: "Nathan, at your elbow, whispers with a volume that is not, in any sense, a whisper: \"Four cases up a HILL and they read you out LAST? That is a CRIME.\""
     },
     { jump: "end_16" },
     { label: "next_18" },
+    { show: "nathan" },
     {
       text: "Nathan, at your elbow, whispers with a volume that is not, in any sense, a whisper: \"LAST. You're LAST. That's the best spot, Wildcard, that's the closing act!\""
     },
@@ -609,6 +643,7 @@ scene("quad_jacket", {
 
 scene("commons_march", {
   steps: [
+    { show: "odalys" },
     {
       text: "A large woman in a flowered apron, with gray-black hair under a red kerchief and gold hoops swinging from her ears, has planted herself at the foot of the tower and is calling out, over the din, in a voice that arrives a full room before she does:"
     },
@@ -633,6 +668,7 @@ scene("commons_march", {
       run: (s,io)=>{ s.names = s.names || {}; if (!s.names["odalys"]) s.names["odalys"] = "Mama Odalys"; if (io && io.popup && !s.flags["met_odalys"]) io.popup({ type: 'met', id: "odalys", name: "Mama Odalys" }); }
     },
     { flag: "met_odalys" },
+    { show: "nathan" },
     {
       text: "She turns and sets off down the hill at a pace that belies her age. The Commons follow her down towards the sea, in a loose, gaggling river of gray collars, with Nathan somewhere at its head, already asking her what is for lunch."
     },
@@ -702,6 +738,7 @@ scene("commons_arrival", {
       text: "\"Number one is my kitchen! Number eight is the laundry!\" A sweep of the spoon. \"Your numbers are on the doors! Dinner is at six! Go!\""
     },
     { when: (s)=>!(!!s.flags["ferry_table_won"]), jump: "next_2" },
+    { show: "gideon" },
     {
       text: "From the path behind you comes the measured crunch of a man who is not hurrying. Gideon Pryce, gloves on, a single duffel in his hand, passes through the crowd of gray collars like a dagger through silk, to the step of bungalow 7. He sets the duffel down on the boards beside it."
     },

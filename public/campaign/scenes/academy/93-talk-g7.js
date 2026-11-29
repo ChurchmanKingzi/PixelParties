@@ -324,6 +324,7 @@ scene("talk_odalys_week2", {
     { say: "odalys", text: (s) => s.day === 8 ? "\"Nathan read me the whole paper they put up on the Quad this morning. Every name above his. It took a long time.\"" : "\"The card things I don't understand, and I don't need to. I understand the faces you come home with.\"" },
     { jump: "ask" },
     { label: "market" },
+    { show: ["baylee", "rafa"] },
     { text: "Market day on Main Street. Mama Odalys moves down the stalls like a ship of the line, with Baylee and Rafa behind her as porters, each carrying more than seems wise." },
     { say: "odalys", text: "\"Don't stand in front of the peppers, they're mine. Ten minutes more and I have everything for the week. Then you can carry something too.\"" },
     { label: "ask" },
@@ -407,6 +408,7 @@ scene("talk_hana_club_fair", {
 scene("talk_hana_town", {
   steps: [
     ...HEAD("hana", "talk_hana_town", MEET.hana),
+    { show: "mika" },
     { text: "At the back of the Sleeve & Binder, eight players hunch over the tournament tables. Ms. Kirishima stands against the wall in a plain gray cardigan, with no clipboard, watching Mika judge." },
     { say: "hana", text: "\"Mr. Vance.\" Out of uniform her sentences come shorter. \"I am not judging. It is my day off. I am watching somebody else judge. That is different.\"" },
     { say: "hana", text: "\"She is good. She calls a ruling before the player knows he has made a mistake.\" Almost a smile. \"Do not tell her I said so. She would become unbearable.\"" },
@@ -671,6 +673,7 @@ scene("talk_camille_beach", {
     { say: "camille", text: "\"Sunscreen. Every two hours. I'm saying it to everyone. The tall boy in the straw hat is already pink, and he's been here twenty minutes.\"" },
     { choice: [
       { text: "\"I'll take a bottle around to the others.\"", when: NF("talk_camille_sunscreen"), steps: [
+        { show: ["baylee", "nathan"] },
         { text: "You make a round of the towels. Nathan argues. Baylee says \"Thanks\" and turns the color of the bottle cap anyway." },
         { say: "camille", text: "\"Help I don't have to supervise. You have no idea how rare that is.\"" },
         AFF("camille", 1, "Handed out sunscreen at the cove"), { flag: "talk_camille_sunscreen" }, { time: 15 }] },
@@ -1117,6 +1120,7 @@ scene("talk_vivienne_week2", {
     { say: "vivienne", text: (s) => s.day < 9 ? "\"Tuesday the Top Deck has its season premiere. Studio audience welcome, doors at six-thirty. Bex may pull someone up on air for thirty seconds. Wear something.\"" : "\"My class can finally say nothing on air without panicking, darling. It's the most beautiful silence I've heard in years.\"" },
     { jump: "done" },
     { label: "premiere" },
+    { show: "bex" },
     { text: "The ON AIR lamp is lit and the studio is packed for the Top Deck's season premiere. Ms. Laurent stands in the dark behind camera two, mouthing every line half a second before Bex says it." },
     { say: "vivienne", text: "\"Shh. She's good, isn't she? Better than I was at her age. Don't you ever tell her I said that, darling, or I'll have to retire again.\"" },
     { label: "done" },

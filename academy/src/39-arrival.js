@@ -27,18 +27,26 @@ scene("ferry_arrival", {
     {
       text: "People abandon whatever they were doing. Bags are shouldered. Somebody calls \"Island!\" and somebody else, from the stern, calls \"We KNOW.\""
     },
+    { when: (s)=>!s.flags["met_maisie"], show: "maisie" },
     { when: (s)=>!s.flags["met_maisie"], text: "Along the port walkway a girl in oil-stained overalls climbs down off an upturned bucket, counts the screws in her palm, and seems satisfied with the number." },
+    { when: (s)=>!!s.flags["met_maisie"], show: "maisie" },
     { when: (s)=>!!s.flags["met_maisie"], text: "Along the port walkway Maisie climbs down off her bucket, counts the screws in her palm, and seems satisfied with the number." },
+    { when: (s)=>!s.flags["met_hedda"], show: "hedda" },
     { when: (s)=>!s.flags["met_hedda"], text: "On the starboard side a tiny girl under a crown of wildflowers is working her way down the line of people with a pen on a string, faster than before, like somebody getting the washing in ahead of rain." },
+    { when: (s)=>!!s.flags["met_hedda"], show: "hedda" },
     { when: (s)=>!!s.flags["met_hedda"], text: "On the starboard side Hedda is working her way down the line of people with the pen on its string, faster than before, like somebody getting the washing in ahead of rain." },
+    { when: (s)=>!s.flags["met_freya"], show: "freya" },
     { when: (s)=>!s.flags["met_freya"], text: "On the bench bolted to the deckhouse behind her, a paperback lifts a quarter of an inch off a face. One pale eye considers the horn. The book comes down again." },
+    { when: (s)=>!!s.flags["met_freya"], show: "freya" },
     { when: (s)=>!!s.flags["met_freya"], text: "On the bench behind her, Freya's paperback lifts a quarter of an inch. One pale eye considers the horn. The book comes down again." },
     { text: "The captain's voice comes on the loudspeaker, unhurried and warm." },
     {
       name: "Loudspeaker",
       text: "\"Fifteen minutes, folks. Mind your luggage and your elbows. The ladies and gentlemen who are going to want a last look, the rail is wide enough for all of you. The gentleman with the lifebuoy knows who he is.\""
     },
+    { when: (s)=>!s.flags["met_viktor"], show: "viktor" },
     { when: (s)=>!s.flags["met_viktor"], text: "Up in the point of the bow a man in a wide-brimmed hat does not look up at the loudspeaker. He looks at a brass compass, and then at the island, like somebody checking the captain's arithmetic." },
+    { when: (s)=>!!s.flags["met_viktor"], show: "viktor" },
     { when: (s)=>!!s.flags["met_viktor"], text: "Up in the point of the bow Viktor does not look up at the loudspeaker. He looks at the compass, and then at the island, like somebody checking the captain's arithmetic." },
     {
       text: "You are standing at the rail with your hands on the wet iron, and you are, for the first time since the harbor, entirely alone."
@@ -49,7 +57,9 @@ scene("ferry_arrival", {
     { think: "That's it. That's where I live now." },
     { think: "Fifteen minutes. And then I won't be a person on a boat any more. I'll be a person on an island." },
     { text: "Behind you, the iron door of the saloon bangs open, and the whole ship starts to arrive." },
+    { when: (s)=>!s.flags["met_junho"], show: "junho" },
     { when: (s)=>!s.flags["met_junho"], text: "The first one through it is a boy in a gold jacket carrying five identical deck boxes in a stack, with his chin on the top one, like a waiter with a difficult cake." },
+    { when: (s)=>!!s.flags["met_junho"], show: "junho" },
     { when: (s)=>!!s.flags["met_junho"], text: "The first one through it is Jun-ho, carrying all five deck boxes in a stack, with his chin on the top one, like a waiter with a difficult cake." },
     { scene: "arrival_hub" },
     // Angelegt wird immer um 10:40 (Karte im Steuerhaus: „tie up 10.40“), gleich wie lange der Rundgang gedauert hat.
@@ -275,8 +285,10 @@ scene("arrival_bow", {
     { say: "baylee", text: "\"Morning, Rowan. Nearly eleven.\" A pause. \"Nearly there.\"" },
     { label: "end_8" },
     { when: (s)=>!s.flags["met_eberhart"], text: "Baylee is not the only fixed point on the fore deck." },
+    { when: (s)=>!s.flags["met_eberhart"], show: "eberhart" },
     { when: (s)=>!s.flags["met_eberhart"], text: "Against the forward bulkhead the first-years' trunks stand in a stack so square that it looks drawn, and beside it, at something like parade rest, stands a tall boy with cropped ash-blond hair and an old, straight scar across one cheek." },
     { when: (s)=>!s.flags["met_eberhart"], text: "He is facing the island as if it had been assigned to him." },
+    { when: (s)=>!!s.flags["met_eberhart"], show: "eberhart" },
     { when: (s)=>!!s.flags["met_eberhart"], text: "Baylee is not the only fixed point on the fore deck. Beside the trunks, which are still square, Eberhart stands at parade rest with his hands behind his back. He is facing the island as if it had been assigned to him." },
     { when: (s)=>!(!!s.flags["met_ed"]), jump: "next_12" },
     { say: "ed", text: "\"THERE'S A WATERFALL!\"" },
@@ -309,6 +321,7 @@ scene("arrival_bow", {
     { label: "end_13" },
     { jump: "end_11" },
     { label: "next_12" },
+    { show: "ed" },
     {
       text: "A boy in a battered cowboy hat is standing on the lowest bar of the rail with one hand wrapped round a stanchion and the other pointing at the cliff. The hat is holding on by a miracle."
     },
@@ -331,8 +344,10 @@ scene("arrival_bow", {
       run: (s)=>{ s.notes = s.notes || {}; const a = (s.notes["ed"] = s.notes["ed"] || []); if (a.indexOf("Hangs off things. Asks whether everything is dangerous, hopefully.") < 0) a.push("Hangs off things. Asks whether everything is dangerous, hopefully."); }
     },
     { label: "end_11" },
+    { when: (s)=>!s.flags["met_viktor"], show: "viktor" },
     { when: (s)=>!s.flags["met_viktor"], text: "Right in the point of the bow, where the deck narrows to nothing, a lean man in a wide-brimmed hat with a pale-blue feather in the band has not looked up at any of this." },
     { when: (s)=>!s.flags["met_viktor"], text: "He holds a brass compass flat on his palm, sights along it at the cliff, and writes a small number on a creased map." },
+    { when: (s)=>!!s.flags["met_viktor"], show: "viktor" },
     { when: (s)=>!!s.flags["met_viktor"], text: "Right in the point of the bow, Viktor has not looked up at any of this. He holds the compass flat on his palm, sights along it at the cliff, and writes a small number on the map." },
     { say: "viktor", alias: "Man with a compass", text: "\"A little east of the cone. High up. The printed map has trees there.\"" },
     { text: "He says it to the map. Ed hears it anyway, and looks round at him the way a dog looks at somebody who has just picked up a lead." },
@@ -350,6 +365,7 @@ scene("arrival_bow", {
     { say: "mikoto", text: "\"That's — very nice. That's nicer than 'calm down'.\"" },
     { jump: "end_17" },
     { label: "next_18" },
+    { show: "mikoto" },
     {
       text: "A thin boy in round glasses is at the rail, holding on with both hands and breathing very carefully."
     },
@@ -379,17 +395,23 @@ scene("arrival_bow", {
       run: (s,io)=>{ if (io && io.popup) io.popup({ type: 'aff', id: "mikoto", n: 2, why: "Said he was nervous too" }); }
     },
     { label: "end_17" },
+    { when: (s)=>!s.flags["met_sammy"], show: "sammy" },
     { when: (s)=>!s.flags["met_sammy"], text: "Behind the crowd, alone at the rail beyond the last bench, a slight boy in a long black coat is brooding at the island: chin down, one eye lost under a black fringe." },
     { when: (s)=>!s.flags["met_sammy"], text: "The coat is flying straight out behind him like a flag, and one corner of it is feeling its way towards a deck cleat." },
+    { when: (s)=>!!s.flags["met_sammy"], show: "sammy" },
     { when: (s)=>!!s.flags["met_sammy"], text: "Behind the crowd, alone at the rail beyond the last bench, Sammy is brooding at the island, chin down. The coat is flying straight out behind him like a flag, and one corner of it is feeling its way back towards the deck cleat." },
+    { when: (s)=>!s.flags["met_tobias"], show: "tobias" },
     { when: (s)=>!s.flags["met_tobias"], text: "On the middle bench a broad boy with a broken nose, hands in his pockets, puts out one boot without turning his head and moves the hem aside. It is done so smoothly that the coat's owner never knows." },
+    { when: (s)=>!!s.flags["met_tobias"], show: "tobias" },
     { when: (s)=>!!s.flags["met_tobias"], text: "On the middle bench Tobias, hands still in his pockets, puts out one boot without turning his head and moves the hem aside. It is done so smoothly that the coat's owner never knows." },
     { say: "sammy", alias: "Boy in a long black coat", text: "\"The island —\" Low, slow, ominous. A long pause. \"…is actually quite big, isn't it.\"" },
     { say: "tobias", alias: "Boy with a broken nose", text: "\"Coat like that wants a minder.\" Quietly, to you and not to him. \"Don't tell him it's got one.\"" },
     {
       text: "A bell rings somewhere, thin and bright. The deck lurches an inch to starboard as the ship comes round."
     },
+    { when: (s)=>!s.flags["met_eberhart"], show: "eberhart" },
     { when: (s)=>!s.flags["met_eberhart"], text: "The stack of trunks does not move. The boy with the scar looks at it once anyway, to make sure it has understood." },
+    { when: (s)=>!!s.flags["met_eberhart"], show: "eberhart" },
     { when: (s)=>!!s.flags["met_eberhart"], text: "The stack of trunks does not move. Eberhart looks at it once anyway, to make sure it has understood." },
     { when: (s)=>!(!!s.flags["follow_nathan"]), jump: "next_21" },
     { say: "nathan", text: "\"WE'RE TURNING! The island's TURNING! Baylee, the island is TURNING!\"", mood: "laughing" },
@@ -400,7 +422,9 @@ scene("arrival_bow", {
     { say: "nathan", text: "\"WE'RE TURNING! The island's TURNING!\"", mood: "laughing" },
     { say: "baylee", text: "\"It's us, Nathan.\"" },
     { label: "end_20" },
+    { when: (s)=>!s.flags["met_dmitri"], show: "dmitri" },
     { when: (s)=>!s.flags["met_dmitri"], text: "On the bench nearest the bow a long boy under a gray blanket, beanie down to his eyebrows, has not got up for any of it. He is lying with the island behind his head, looking at the sky over the stern, one hand resting on a dented steel thermos." },
+    { when: (s)=>!!s.flags["met_dmitri"], show: "dmitri" },
     { when: (s)=>!!s.flags["met_dmitri"], text: "On the bench nearest the bow, Dmitri has not got up for any of it. He is still facing the wrong way, with one hand on the thermos." },
     { say: "dmitri", alias: "Boy under a blanket", text: "\"…They say it turns.\" To the sky, slowly. \"Somebody tell me when it has finished. I am going to look at it once, and I would like it to be standing still.\"" },
     { say: "baylee", text: "\"Soon.\"" },
@@ -419,11 +443,16 @@ scene("arrival_stairs", {
     {
       text: "The saloon stairs have turned into a gallery. The people from the table have come up with their drinks and their opinions, and have arranged themselves on the iron steps like an audience at the end of a play that nobody has quite agreed to applaud."
     },
+    { when: (s)=>!s.flags["met_eloise"], show: "eloise" },
     { when: (s)=>!s.flags["met_eloise"], text: "Not everyone from the saloon has come up to look at the island. On the top step a girl in a wine-red beret is kneeling over a sketchbook too big for the stair, with dried paint in her hair and her back to the island. She is painting the stairs, and the people on them, as stripes." },
+    { when: (s)=>!!s.flags["met_eloise"], show: "eloise" },
     { when: (s)=>!!s.flags["met_eloise"], text: "Not everyone from the saloon has come up to look at the island. On the top step Eloise is kneeling over the sketchbook with her back to the island. She is painting the stairs, and the people on them, as stripes." },
+    { when: (s)=>!s.flags["met_junho"], show: "junho" },
     { when: (s)=>!s.flags["met_junho"], text: "Two steps below her a boy in a gold jacket, a stylus behind his ear, has set five identical deck boxes along the tread and is squaring the row against the edge of the step. The step is not quite straight. He has noticed." },
+    { when: (s)=>!!s.flags["met_junho"], show: "junho" },
     { when: (s)=>!!s.flags["met_junho"], text: "Two steps below her Jun-ho has set the five deck boxes along the tread and is squaring the row against the edge of the step. The step is not quite straight. He has noticed." },
     { when: (s)=>!(!!s.flags["ferry_table_won"]), jump: "next_2" },
+    { show: "gideon" },
     {
       text: "Gideon is standing on the bottom step with a single duffel at his feet. It is the first time you have seen him without all four of his cases within arm's reach. He is looking at the island with the controlled attention of a man re-reading a contract."
     },
@@ -466,7 +495,9 @@ scene("arrival_stairs", {
     { jump: "end_1" },
     { label: "next_3" },
     { when: (s)=>!(!!s.flags["ferry_inya_won"]), jump: "next_4" },
+    { when: (s)=>!!s.flags["met_gideon"], show: "gideon" },
     { when: (s)=>!!s.flags["met_gideon"], text: "Gideon has two bruise-colored shadows under his eyes that were not there an hour ago. He stands apart from the others, gloved hands folded. Beside his feet there is a small rucksack, which is not his. It belongs to someone shorter." },
+    { when: (s)=>!s.flags["met_gideon"], show: "gideon" },
     { when: (s)=>!s.flags["met_gideon"], text: "The pale boy in the white gloves has two bruise-colored shadows under his eyes that were not there an hour ago. He stands apart from the others, hands folded. Beside his feet there is a small rucksack, which is not his. It belongs to someone shorter." },
     { say: "gideon", alias: "Boy in white gloves", text: "\"I am told you have an opinion of the outcome, Vance.\"" },
     { say: "rowan", text: "\"I think it was a very good game.\"" },
@@ -479,14 +510,18 @@ scene("arrival_stairs", {
     { jump: "end_1" },
     { label: "next_4" },
     { when: (s)=>!s.flags["ferry_inya_lost"], jump: "gid_settled" },
+    { when: (s)=>!!s.flags["met_gideon"], show: "gideon" },
     { when: (s)=>!!s.flags["met_gideon"], text: "Gideon is standing on the bottom step with his gloves on and nothing at all in his hands. His four dark cases stand three steps higher, round the feet of a girl who is not looking at them." },
+    { when: (s)=>!s.flags["met_gideon"], show: "gideon" },
     { when: (s)=>!s.flags["met_gideon"], text: "The pale boy in the white gloves is standing on the bottom step with nothing at all in his hands. Four dark leather cases stand three steps higher, round the feet of a girl who is not looking at them." },
     { say: "gideon", alias: "Boy in white gloves", text: "\"Vance.\"" },
     { say: "gideon", alias: "Boy in white gloves", text: "\"She attacked on turn one. People do.\" A glance up the stairs, and away again. \"I had rather hoped, this once, that somebody would not.\"" },
     { jump: "end_1" },
     { label: "gid_settled" },
     { when: (s)=>!(!!s.flags["ferry_table_settled"]), jump: "next_5" },
+    { when: (s)=>!!s.flags["met_gideon"], show: "gideon" },
     { when: (s)=>!!s.flags["met_gideon"], text: "Gideon is turning a pair of white gloves slowly over in his hands. He has the look of a man who has had an idea that he did not choose and is, against every instinct, quite pleased with." },
+    { when: (s)=>!s.flags["met_gideon"], show: "gideon" },
     { when: (s)=>!s.flags["met_gideon"], text: "The pale boy from the card table is turning a pair of white gloves slowly over in his hands. He has the look of a man who has had an idea that he did not choose and is, against every instinct, quite pleased with." },
     {
       say: "gideon",
@@ -501,7 +536,9 @@ scene("arrival_stairs", {
     },
     { jump: "end_1" },
     { label: "next_5" },
+    { when: (s)=>!!s.flags["met_gideon"], show: "gideon" },
     { when: (s)=>!!s.flags["met_gideon"], text: "Gideon is standing at the foot of the stairs exactly as he stood at the end of his table, gloves on, hands folded, although the table is now a deck below him. The habit seems to be stronger than the room." },
+    { when: (s)=>!s.flags["met_gideon"], show: "gideon" },
     { when: (s)=>!s.flags["met_gideon"], text: "The pale boy in the white gloves is standing at the foot of the stairs exactly as he stood at the end of the card table, hands folded, although the table is now a deck below him. The habit seems to be stronger than the room." },
     { say: "gideon", alias: "Boy in white gloves", text: "\"Vance.\"" },
     { text: "A very small, very formal nod." },
@@ -559,7 +596,9 @@ scene("arrival_stairs", {
     { run: (s,io)=>{ if (io && io.popup) io.popup({ type: 'aff', id: "inya", n: 1, why: "Compared bungalows" }); } },
     { jump: "end_7" },
     { label: "next_10" },
+    { when: (s)=>!!s.flags["met_gideon"], show: "inya" },
     { when: (s)=>!!s.flags["met_gideon"], text: "A small girl with mint-green tails held by a bunny clip is standing on the lowest step with a deck box pressed to her chest, and her eyes are fixed on Gideon as if he were an exam." },
+    { when: (s)=>!s.flags["met_gideon"], show: "inya" },
     { when: (s)=>!s.flags["met_gideon"], text: "A small girl with mint-green tails held by a bunny clip is standing on the lowest step with a deck box pressed to her chest, and her eyes are fixed on the boy in the white gloves as if he were an exam." },
     { say: "inya", alias: "Girl with the bunny clip", text: "\"…You. The one without the jacket.\"" },
     { say: "rowan", text: "\"Rowan.\"" },
@@ -604,6 +643,7 @@ scene("arrival_stairs", {
     },
     { jump: "end_12" },
     { label: "next_13" },
+    { show: "tomi" },
     {
       text: "A boy in a yellow bandana, with a canvas bag of binders, is conducting business on the middle step with an air of tired joy."
     },
@@ -620,7 +660,9 @@ scene("arrival_stairs", {
       run: (s)=>{ s.notes = s.notes || {}; const a = (s.notes["tomi"] = s.notes["tomi"] || []); if (a.indexOf("Runs the book on the ship.") < 0) a.push("Runs the book on the ship."); }
     },
     { label: "end_12" },
+    { when: (s)=>!s.flags["met_anni"], show: "anni" },
     { when: (s)=>!s.flags["met_anni"], text: "On the step above him a very thin girl is standing, heels together, although there is room to sit: a black jacket that hangs from her shoulders, its white-and-gold collar ironed on, an auburn bun, large square glasses, a small gray booklet, and a red pen with its cap off." },
+    { when: (s)=>!!s.flags["met_anni"], show: "anni" },
     { when: (s)=>!!s.flags["met_anni"], text: "On the step above him Anni is standing, heels together, although there is room to sit. The booklet is open. The red pen has its cap off." },
     { say: "anni", alias: "Girl with a red pen", text: "\"Organized wagering among students. Section nine, paragraph two. I am entering it a second time, because it is happening a second time.\"" },
     { text: "Tomi turns the binder a few degrees towards her, so that she can copy the odds down correctly." },
@@ -645,6 +687,7 @@ scene("arrival_stairs", {
     },
     { jump: "end_15" },
     { label: "next_16" },
+    { show: "noor" },
     {
       text: "A girl in a blue hijab is sitting on the second stair with a bound book open on her knee, and has marked her place with a pencil, as if the ship might not wait for her."
     },
@@ -706,6 +749,7 @@ scene("arrival_stairs", {
     },
     { jump: "end_18" },
     { label: "next_20" },
+    { show: "livvie" },
     {
       text: "A very pale, thin girl with a violet-black bob is standing at the bottom of the stairs with a pencil and a clipboard, adding up a column in short, exact strokes."
     },
@@ -721,6 +765,7 @@ scene("arrival_stairs", {
     },
     { label: "end_18" },
     { when: (s)=>!s.flags["eloise_time_promise"], jump: "eloise_plain" },
+    { show: "eloise" },
     { text: "You climb past the row of deck boxes and stand a step below Eloise, where the sun comes round the funnel, the way you stood for her at the window. You do not say it like a bell. You do not say anything." },
     { text: "The brush stops. She looks at your ear, and then at your face, and then at where your face is pointing, which is over her shoulder." },
     { say: "eloise", alias: "Girl in a red beret", text: "\"Oh. It's got *close*. It was only little when I looked. Nobody said. — No. You did. Just now. That was you saying it.\"" },
@@ -747,7 +792,9 @@ scene("arrival_stern", {
     {
       text: "The stern is where the ship has put its grand gestures. The wake is long and white, the awning snaps in the breeze, and the stern rail is crowded with people who have each decided to be in a different film."
     },
+    { when: (s)=>!s.flags["met_cas"], show: "cas" },
     { when: (s)=>!s.flags["met_cas"], text: "At the flagstaff, with his back to the wake, a boy in a long striped scarf is talking steadily to a small microphone clipped to his lapel. Its lead comes out of the bottom of the scarf and stops." },
+    { when: (s)=>!!s.flags["met_cas"], show: "cas" },
     { when: (s)=>!!s.flags["met_cas"], text: "At the flagstaff Cas is still on air, with his back to the wake and the lead of his microphone still plugged into nothing." },
     { say: "cas", alias: "Boy with a microphone", text: "\"…and we're into the closing minutes here on the stern deck. The wake is as straight as it has been all morning, the island is coming round onto the bow, and on the bollard the lady with the orange bows is about to address the nation.\"" },
     { when: (s)=>!(!!s.flags["met_marit"]), jump: "next_2" },
@@ -779,6 +826,7 @@ scene("arrival_stern", {
     { label: "end_3" },
     { jump: "end_1" },
     { label: "next_2" },
+    { show: "marit" },
     {
       text: "A girl with two tall tufts of flame-orange hair, each tied up with an orange bow, is standing on a mooring bollard with her arms flung out, reciting at the island."
     },
@@ -817,6 +865,7 @@ scene("arrival_stern", {
     { say: "sunny", text: "\"It's an *eternity.*\"" },
     { jump: "end_6" },
     { label: "next_7" },
+    { show: "sunny" },
     {
       text: "A tall girl is sitting on the lowest bar of the rail with her bare feet dangling, a towel round her neck, grinning at the shallows as if they were an old friend."
     },
@@ -839,6 +888,7 @@ scene("arrival_stern", {
       run: (s)=>{ s.notes = s.notes || {}; const a = (s.notes["sunny"] = s.notes["sunny"] || []); if (a.indexOf("Lifeguard on a sports scholarship. Says exactly what she thinks.") < 0) a.push("Lifeguard on a sports scholarship. Says exactly what she thinks."); }
     },
     { label: "end_6" },
+    { when: (s)=>!s.flags["met_freddie"], show: "freddie" },
     { when: (s)=>!s.flags["met_freddie"], text: "A girl with wet red hair and diving goggles pushed up on her forehead, a gold jacket with a white, gold-edged collar worn open over a swimsuit, is climbing the stern rail." },
     { when: (s)=>!!s.flags["met_freddie"], text: "Freddie is climbing the stern rail: wet red hair, diving goggles pushed up on her forehead, the gold jacket open over her swimsuit." },
     { when: (s)=>!(!!s.flags["met_freddie"]), jump: "next_10" },
@@ -968,6 +1018,7 @@ scene("arrival_stern", {
     { run: (s,io)=>{ if (io && io.popup) io.popup({ type: 'aff', id: "jessica", n: 1, why: "Answered in kind" }); } },
     { jump: "end_16" },
     { label: "next_17" },
+    { show: "jessica" },
     { text: "A girl with a gold chain at her throat is standing a little apart from the commotion with one ringed hand on a small leather casket." },
     { text: "A small swallow charm hangs from the chain. Her face wears a look of patient serenity, like a lamp that has not yet been told it is the only light in the room." },
     {
@@ -1002,6 +1053,7 @@ scene("arrival_stern", {
     { say: "ashton", text: "\"I am, old thing! I'm ten per cent less ignored than I was at breakfast.\"" },
     { jump: "end_19" },
     { label: "next_20" },
+    { show: "ashton" },
     {
       text: "A tall boy with violet hair swept into a smooth dome is standing at the rail with a single red rose, and the thorn of it pinched between finger and thumb of his other hand. His whole attention is directed at the girl with the gold chain."
     },
@@ -1018,7 +1070,9 @@ scene("arrival_stern", {
       run: (s)=>{ s.notes = s.notes || {}; const a = (s.notes["ashton"] = s.notes["ashton"] || []); if (a.indexOf("Carries a rose, and a four-paragraph speech for the girl with the caskets.") < 0) a.push("Carries a rose, and a four-paragraph speech for the girl with the caskets."); }
     },
     { label: "end_19" },
+    { when: (s)=>!s.flags["met_rafa"], show: "rafa" },
     { when: (s)=>!s.flags["met_rafa"], text: "A round-faced, broad-shouldered boy in a chef's bandana, with a green stalk going from one corner of his mouth to the other, is working his way along the rail with an onion crate on his hip, taking tin mugs out of people's hands." },
+    { when: (s)=>!!s.flags["met_rafa"], show: "rafa" },
     { when: (s)=>!!s.flags["met_rafa"], text: "Rafa is working his way along the rail with an onion crate on his hip, taking tin mugs out of people's hands. The green stalk has changed sides again." },
     { say: "rafa", alias: "Boy in a chef's bandana", text: "\"Mugs, please. Mugs. I promised the lady downstairs every one of them back, and I am two short and not looking at the sea.\"" },
     { text: "He takes one off the rail at Ashton's elbow, looks into it, and then at Ashton, with professional sorrow." },
@@ -1047,6 +1101,7 @@ scene("arrival_stern", {
     { run: (s,io)=>{ if (io && io.popup) io.popup({ type: 'aff', id: "victoria", n: 2, why: "Sat with her" }); } },
     { jump: "end_22" },
     { label: "next_23" },
+    { show: "victoria" },
     {
       text: "On the dry bench under the awning a girl in a ruffled dress is sitting with a lace parasol open over her head, although she is already in the shade. Her wide sky-blue eyes are on the island, and her lips are moving very slightly, as if she were counting."
     },
@@ -1089,6 +1144,7 @@ scene("arrival_mid", {
     PHOTO("arrival_twelve", "Twelve people with the same face as the island arrives", { who: [], off: true }),
     { jump: "end_1" },
     { label: "next_2" },
+    { show: "pippa" },
     {
       text: "A girl with a heavy old film camera round her neck is standing on a crate with her eye pressed to the viewfinder, arranging four people with a series of small, firm hand-signals."
     },
@@ -1126,6 +1182,7 @@ scene("arrival_mid", {
     },
     { jump: "end_4" },
     { label: "next_5" },
+    { show: "georgie" },
     {
       text: "A small girl in a jacket too big for her is standing on the lowest rung of the lifeboat ladder with a deck box in one hand and a green dragon plush in the other, and her eyes are enormous. She has not said anything, but she is smiling, a small, astonished, private smile."
     },
@@ -1169,6 +1226,7 @@ scene("arrival_mid", {
     { label: "end_9" },
     { jump: "end_7" },
     { label: "next_8" },
+    { show: "branden" },
     {
       text: "A small boy with flame-orange spikes of hair is holding a lifebuoy over his head, and is, with great delicacy, not looking up at the bridge wing."
     },
@@ -1194,11 +1252,14 @@ scene("arrival_mid", {
       run: (s)=>{ s.notes = s.notes || {}; const a = (s.notes["branden"] = s.notes["branden"] || []); if (a.indexOf("Ten, loud, and a national champion. Pranks everyone.") < 0) a.push("Ten, loud, and a national champion. Pranks everyone."); }
     },
     { label: "end_7" },
+    { when: (s)=>!s.flags["met_maisie"], show: "maisie" },
     { when: (s)=>!s.flags["met_maisie"], text: "A girl in oil-stained overalls, with a black jacket knotted round her waist and welding goggles holding back a great deal of copper-brown hair, has walked straight past him to the empty bracket on the rail, and is running a thumb along it." },
+    { when: (s)=>!!s.flags["met_maisie"], show: "maisie" },
     { when: (s)=>!!s.flags["met_maisie"], text: "Maisie has walked straight past him to the empty bracket on the rail, and is running a thumb along it." },
     { say: "maisie", alias: "Girl in welding goggles", text: "\"No wonder it came away so easy. Spring's gone, look. That's not theft, love, that's gravity with a helper.\"" },
     { text: "She takes a screwdriver out of her hair and has the bracket tight again in four turns. The buoy will now have to be put back properly, which she seems to regard as the whole point." },
     { when: (s)=>!(!!s.flags["met_rana"]), jump: "next_14" },
+    { show: "rana" },
     {
       text: "On the top step of the iron stair to the wheelhouse, a girl with two long blonde braids, each one tied off with a big red bow, is sitting, knees drawn up, with her back to the crowd and her eyes on the island."
     },
@@ -1226,6 +1287,7 @@ scene("arrival_mid", {
     { label: "end_15" },
     { jump: "end_13" },
     { label: "next_14" },
+    { show: "rana" },
     {
       text: "On the top step of the iron stair to the wheelhouse a girl is sitting with her knees drawn up and her back to the crowd. Her hair hangs in two long blonde braids with big red bows, and her eyes are on the island."
     },
@@ -1272,6 +1334,7 @@ scene("arrival_mid", {
     { label: "end_21" },
     { jump: "end_19" },
     { label: "next_20" },
+    { show: "teobalt" },
     {
       text: "A boy in a long red coat buttoned to the collar is standing perfectly straight beside the stair with a clipboard at chest height, counting heads aloud, under his breath, to the nearest crate."
     },
@@ -1292,7 +1355,9 @@ scene("arrival_mid", {
       middle: "\"You are in the middle. It is alphabetical. It is the most restful place on a list.\"", end: "\"You are near the end. It is alphabetical. It is nothing personal.\"",
       last: "\"You are last. It is alphabetical. It is nothing personal.\"" })[ALPHA(s).where] },
     { label: "end_19" },
+    { when: (s)=>!s.flags["met_leona"], show: "leona" },
     { when: (s)=>!s.flags["met_leona"], text: "A yard from his elbow, in plain view, a girl with mousy-brown hair and a canvas satchel with a broken buckle is waiting to be counted. He counts the crate beside her." },
+    { when: (s)=>!!s.flags["met_leona"], show: "leona" },
     { when: (s)=>!!s.flags["met_leona"], text: "A yard from his elbow, in plain view, Leona is waiting to be counted. He counts the crate beside her." },
     { say: "leona", alias: "Girl with a satchel", text: "\"He has counted me twice and missed me three times. I think it comes out even.\"" },
     { when: (s)=>!(!!s.flags["met_pippa"]), jump: "next_26" },
@@ -1308,15 +1373,23 @@ scene("arrival_mid", {
     },
     { label: "next_28" },
     { label: "end_27" },
+    { when: (s)=>!s.flags["met_freya"], show: "freya" },
     { when: (s)=>!s.flags["met_freya"], text: "The photograph has been gathering people the way a gutter gathers rain. In the back row a very long girl with an ice-blonde braid has arrived holding a paperback flat on top of her head, like a roof against the sun." },
+    { when: (s)=>!!s.flags["met_freya"], show: "freya" },
     { when: (s)=>!!s.flags["met_freya"], text: "The photograph has been gathering people the way a gutter gathers rain. In the back row Freya has arrived, holding the paperback flat on top of her head, like a roof against the sun." },
+    { when: (s)=>!s.flags["met_fiona"], show: "fiona" },
     { when: (s)=>!s.flags["met_fiona"], text: "At the end of the line a girl in black lace comes to a halt under a black parasol, exactly where the shadow of the funnel stops." },
+    { when: (s)=>!!s.flags["met_fiona"], show: "fiona" },
     { when: (s)=>!!s.flags["met_fiona"], text: "At the end of the line Fiona comes to a halt under the black parasol, exactly where the shadow of the funnel stops." },
     { say: "pippa", text: "\"Parasol! Could you smile? Only a bit. Only on one side.\"" },
     { say: "fiona", alias: "Girl in black lace", text: "\"No. I shall stand very still instead. It is the same service, and it lasts longer.\"" },
+    { when: (s)=>!s.flags["met_trixie"], show: "trixie" },
     { when: (s)=>!s.flags["met_trixie"], text: "The girl beside her is finding stillness a good deal harder. A yellow-and-black striped shirt, two bunches of honey-blonde hair, up on her toes and off them again — and one finger held out dead level, with something very small walking along it." },
+    { when: (s)=>!!s.flags["met_trixie"], show: "trixie" },
     { when: (s)=>!!s.flags["met_trixie"], text: "Beside her Trixie is finding stillness a good deal harder: up on her toes and off them again, with one finger held out dead level for Belinda." },
+    { when: (s)=>!s.flags["met_hedda"], show: "hedda" },
     { when: (s)=>!s.flags["met_hedda"], text: "A megaphone comes up over the front row. Somewhere underneath it there is a crown of wildflowers." },
+    { when: (s)=>!!s.flags["met_hedda"], show: "hedda" },
     { when: (s)=>!!s.flags["met_hedda"], text: "A megaphone comes up over the front row. Somewhere underneath it there is Hedda." },
     { when: (s)=>!s.flags["hedda_signed"], say: "hedda", alias: "Girl with a petition", text: "\"AFTER THE PHOTOGRAPH NOBODY LEAVES WITHOUT SIGNING! THE PEN IS ON A STRING! IT CAN'T GET AWAY EITHER!\"" },
     { when: (s)=>!!s.flags["hedda_signed"], say: "hedda", alias: "Girl with a petition", text: "\"AFTER THE PHOTOGRAPH NOBODY LEAVES WITHOUT SIGNING! — Not you, Vance. You're on the page. Stand there and look signed.\"" },
@@ -1404,7 +1477,9 @@ scene("arrival_finale", {
     },
     { text: "Everyone on board has come to the rails." },
     { text: "You look along them, bow to stern, because for once they are all in one place." },
+    { show: "viktor" },
     { text: "In the point of the bow the wide-brimmed hat has at last looked up from its compass." },
+    { show: ["eberhart", "sammy", "dmitri"] },
     { text: "Beside the trunks a boy with a scar stands as if on parade, and a long black coat streams past a broken nose that is pretending not to see it. And on the nearest bench a gray blanket, which — you watch it happen — sits up." },
     { say: "dmitri", alias: "Boy under a blanket", text: "\"…So. It is true. There is an island.\"" },
     { text: "Amidships the photograph has come apart into a ragged line along the rail, with a yellow-striped shirt bobbing up on tiptoe at the end of it." },

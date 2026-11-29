@@ -359,6 +359,7 @@ scene("deck_rail", {
     { label: "end_1" },
     { think: "In two weeks I will be on a real table in front of real people. I will be fine. I will be fine." },
     { when: (s)=>!(!!!s.flags["follow_nathan"]), jump: "next_6" },
+    { show: "nathan" },
     { text: "Somewhere behind you Nathan is telling somebody about the plate." },
     { jump: "end_5" },
     { label: "next_6" },

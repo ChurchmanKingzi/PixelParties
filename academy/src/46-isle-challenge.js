@@ -334,7 +334,7 @@ scene("chal_freddie", { steps: CHAL("freddie", {
   lose: [ "\"I WON! With the *sea*!\"", "\"Right. Hold out your hand when I come up. Don't look like that, it might be lovely.\"" ],
   affWin: [1, "Played on the wet sand"], affLose: [2, "Agreed to hold it"],
   again: [ "\"Once is lovely. Twice and I'll miss the big thing down there. Tomorrow!\"" ],
-  late: [ "\"Isn't it nearly half one? They're calling the Commons! Go!\"" ]
+  late: [ "\"Isn't it nearly half one? They're calling all of us at once! Go!\"" ]
 }) });
 
 // Sunny: nicht, solange jemand im Wasser ist; nicht mal für zehn Liegestütze.
@@ -599,7 +599,7 @@ scene("chal_gideon", { steps: CHAL("gideon", {
   noteWin: "Played you for ten Smug Coins before the placements, and lost.",
   noteLose: "Played you for ten Smug Coins before the placements, and won.",
   again: [ "\"Once is a stake. Twice is a habit, and habits are what one files about other people.\"" ],
-  late: [ "\"They call the cove at half past one. I should not like to be the reason the Wildcard was late; it would be the only thing anybody said about me today.\"" ]
+  late: [ "\"They call the whole year at half past one. I should not like to be the reason the Wildcard was late; it would be the only thing anybody said about me today.\"" ]
 }) });
 
 // Magnus: nicht inoffiziell. Wenn er Rowan überholt, dann auf der Tafel.
@@ -635,7 +635,7 @@ scene("chal_ashton", { steps: CHAL("ashton", {
   lose: [ "\"Do mention it, won't you? To anybody who asks. And to the young lady on the chair, if she doesn't.\"" ],
   affWin: [1, "Rescued him"], affLose: [1, "Rescued him"],
   again: [ "\"Twice? My dear Vance, I should be worn out before the examiners got to me. Go and rescue somebody else.\"" ],
-  late: [ "\"They'll be calling the Commons any minute. Go, Vance, before I make you late out of pure selfishness.\"" ]
+  late: [ "\"They'll be calling the whole year any minute, you and me included. Go, Vance, before I make us both late out of pure selfishness.\"" ]
 }) });
 
 // Jessica: nicht auf dem Rasen; sie setzt Zeit und Ort schriftlich fest.

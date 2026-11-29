@@ -492,21 +492,22 @@ scene("row_b6", {
   ]
 });
 
-// ── Placements (Tag 1): drei Runden im Schweizer System, alle am Feature Table in Dome 2 ──
-// Etappen (seit dem Umbau): placement_call (Ereignis 13:30) → placement_duel (Runde 1) → Pause 1 auf der Karte → placement_r2 →
-// Pause 2 → placement_r3 (Runde 3, Rang, Belohnung, Ausklang). Jede Runde endet IN Dome 2 (PL_IN); Aufrufe, Abholen, Pausen-Szenen und
-// Figuren: 47-placement-afternoon.js und 90-people.js („Placement-Nachmittag“). Der Gegner der nächsten Runde wird am Ende der Runde davor
-// ausgelost (steht in der Pause auf der Tafel). Keine alphabetische Reihenfolge: die Wohnheime wechseln sich an den Tischen ab.
-// Runde 1 immer gegen Rana (Duell placement_rana). Runde 2 (placement_r2) und 3 (placement_r3) gegen Commons-First-Years mit
-// derselben Bilanz; wer, entscheidet PL_PAIR beim Auslosen (bevorzugt jemand, gegen den Rowan heute noch nicht gespielt hat;
-// sonst Zufall) und merkt es sich in s.vars.placement_r2 / placement_r3. Pools: nach Sieg gegen Rana freya/tobias/fiona,
-// nach Niederlage hedda/trixie/sammy; Runde 3 bei 2–0 nathan/baylee, bei 1–1 leona/dmitri/maisie, bei 0–2 die beiden
-// übrigen aus hedda/trixie/sammy. (Nicht als Gegner: wer an Tag 1 später von seinem eigenen Placement erzählt — Ed, Inya,
-// Livvie, Tomi, Viktor —, und Spectral/Rare, die zu anderen Zeiten gerufen werden.)
+// ── Placements (Tag 1): drei Runden im Schweizer System, ALLE 38 First-Years gleichzeitig an den zwanzig Tischen der Domes ──
+// Etappen: placement_call (Ereignis 13:30, alle werden aufgerufen) → placement_duel (Runde 1) → Pause 1 → placement_r2 → Pause 2 →
+// placement_r3 → Pause 3 (die übrigen spielen Runde 3 zu Ende) → pl_final (Rangkarten, Belohnung, Ausklang; 47-placement-afternoon.js).
+// Rowan spielt jede Runde am Feature-Tisch in Dome 2 unter Ms. Kirishimas Augen; sein Deck ist schnell, er ist jedes Mal als Erster fertig
+// und wartet, bis alle Tische fertig sind (Paarungen erst, wenn alle Ergebnisse da sind). Jede Runde endet IN Dome 2 (PL_IN).
+// Aufrufe, Abholen, Pausen-Szenen, Tabelle aller Paarungen: 47-placement-afternoon.js (Kopf) und PL_TABLE in 05-helpers.js; Figuren:
+// 90-people.js („Placement-Nachmittag“). Keine alphabetische Reihenfolge, keine Trennung nach Wohnheimen.
+// Runde 1 immer gegen Rana (Duell placement_rana). Runde 2 (placement_r2) und 3 (placement_r3) gegen Gegner derselben Bilanz aus allen
+// Wohnheimen; wer, entscheidet PL_PAIR beim Auslosen (bevorzugt jemand, gegen den Rowan heute noch nicht gespielt hat; sonst Zufall) und
+// merkt es sich in s.vars.placement_r2 / placement_r3 (öffentlich erst, wenn Zeynep die Paarungen aushängt). Pools: PL_POOL2 / PL_POOL3
+// (05-helpers.js): nach Sieg gegen Rana Freya, Tobias, Fiona, Jessica (Tower) oder Noor (Rare Hall); nach Niederlage Hedda, Trixie,
+// Sammy oder Anni (Tower); Runde 3 bei 2–0 Nathan/Baylee, bei 1–1 Leona/Dmitri/Maisie, bei 0–2 die übrigen aus Hedda/Trixie/Sammy.
 // Startrang im First-Year-Block 107–144 (106 obere Jahrgänge + 38 First-Years) aus der Bilanz; Tiebreak = Stärke der
-// Gegner (wer spät verliert, hat gegen Stärkere verloren): PL_RANK. Belohnung je Bilanz am Ende der Szene.
-// Setzt: s.vars.ladder, placement_wins, placement_r2, placement_r3; Flags placement_rana_won (Runde 1 gewonnen),
-// placement_won (2–1/3–0) bzw. placement_lost (1–2/0–3), placement_unbeaten (3–0), placement_winless (0–3), placement_done.
+// Gegner (wer spät verliert, hat gegen Stärkere verloren): PL_RANK (vergeben in pl_final). Belohnung je Bilanz dort.
+// Setzt: s.vars.placement_wins, placement_r2, placement_r3 (hier), s.vars.ladder (pl_final); Flags placement_rana_won (Runde 1 gewonnen),
+// placement_won (2–1/3–0) bzw. placement_lost (1–2/0–3), placement_unbeaten (3–0), placement_winless (0–3) nach Runde 3, placement_done (pl_final).
 const PL_RANK = { WWW: 108, WWL: 112, WLW: 116, LWW: 120, WLL: 126, LWL: 130, LLW: 134, LLL: 143 };
 const PL_KEYS = ["placement_rana", "placement_r2", "placement_r3"];
 const PL_W = (s, n) => PL_KEYS.slice(0, n).filter(k => s.duels[k] === "won").length;   // Siege in den ersten n Runden
@@ -581,6 +582,24 @@ const PL_OPP = {
     pre: ["\"It's humming flat, this. Somebody wants to look at that.\" She shuffles. \"Robots on credit, love. Brilliant till the bill comes.\""],
     win: ["\"And there's the bill.\" She laughs. \"Same as me dad's van. Good game, love.\""],
     lose: ["\"Paid it off! First time in history!\" She grins across the table. \"Don't tell me dad.\""] },
+  jessica: { full: "Jessica Montclair",
+    look: "A girl with long golden curls under a small gold coronet takes the chair opposite as if it had been held out for her. A brooch shaped like a small enamel bird sits at her collar.",
+    lookMet: "Jessica takes the chair opposite as if it had been held out for her, and sets her deck down square with two fingers.",
+    pre: ["\"Mr. Vance. I had hoped the draw would be kind enough to make this formal.\" A small, finished smile. \"It has been. Shall we?\""],
+    win: ["\"How lovely.\" She means, very clearly, the other thing. Then, warmer: \"No. Truly. That was well played. I shall say so where it will be repeated.\""],
+    lose: ["\"Thank you, Mr. Vance.\" She squares her cards without hurry. \"You were quicker than I was. You are not, I think, quicker than you will be.\""] },
+  noor: { full: "Noor Al-Sayed",
+    look: "A quiet girl in a blue hijab sits down opposite and lays a rulebook beside her deck, tabs outward. A small silver gavel is pinned at her temple.",
+    lookMet: "Noor sits down opposite and lays her rulebook beside her deck, tabs outward, where both of you can reach it.",
+    pre: ["\"Noor.\" She inclines her head. \"If you are unsure of a ruling, ask the judge, not me. I would answer, and that would not be fair to either of us.\""],
+    win: ["\"Correct.\" A pause, entirely sincere. \"Your sequencing on the fourth turn was correct. I wanted to say so before the result made it sound like comfort.\""],
+    lose: ["\"To be precise, you were one card short on the last turn.\" Quietly, not unkindly. \"Not one card wrong. One card short. It is the better problem to have.\""] },
+  anni: { full: "Anneliese Brandt", call: "Anneliese Brandt",
+    look: "A girl with a tight auburn bun and large square glasses sits down opposite, straight as a ruler. Her jacket hangs from her shoulders as if from a hanger. A red pen lies beside her deck.",
+    lookMet: "Anni sits down opposite, straight as a ruler, and lays her red pen beside her deck, exactly parallel to it.",
+    pre: ["\"Anni, please. Only the register says Anneliese.\" Crisp. \"I should tell you my dogs are loyal. It is in the name of every card. It is not a figure of speech.\""],
+    win: ["\"Paragraph seven-one: a concession is made by the player, not the board.\" She lays her hand flat. \"I concede. Well played, Mr. Vance.\""],
+    lose: ["\"That is a win.\" She checks the board once more, as if it might be appealed. \"Mine. I did not hesitate. I should like that noted somewhere.\""] },
 };
 const PL_ORD = ["", "one", "two", "three"];
 // Ein Block je Gegner und Runde: Sprungmarke r<r>_<id>, Ansage mit Bilanz, Duell, Zeit, zurück zu r<r>_end
@@ -588,6 +607,7 @@ const PL_ROUND = (r, id) => {
   const c = PL_OPP[id], one = (x) => typeof x === "string" ? { say: id, text: x } : x;
   return [
     { label: "r" + r + "_" + id },
+    { show: id, for: 3 },
     { when: (s)=>!s.flags["met_" + id], text: c.look },
     { when: (s)=>!!s.flags["met_" + id], text: c.lookMet },
     { say: "hana", text: (s) => { const w = PL_W(s, r - 1), l = r - 1 - w;
@@ -597,27 +617,32 @@ const PL_ROUND = (r, id) => {
     { duel: "placement_r" + r, opponent: id, opponentName: c.full, mustWin: false,
       onWin: [...c.win.map(one), AFF(id, 1, "A proper game"), NOTE(id, "Lost to you in round " + PL_ORD[r] + " of the placements.")],
       onLose: [...c.lose.map(one), AFF(id, 1, "A proper game"), NOTE(id, "Beat you in round " + PL_ORD[r] + " of the placements.")] },
-    { time: 25 },
+    { time: 8 },
     { jump: "r" + r + "_end" }
   ];
 };
-const PL_R2 = ["freya", "tobias", "fiona", "hedda", "trixie", "sammy"];
+const PL_R2 = PL_POOL2.W.concat(PL_POOL2.L);
 const PL_R3 = ["nathan", "baylee", "leona", "dmitri", "maisie", "hedda", "trixie", "sammy"];
 
 scene("placement_call", {
   steps: [
     { run: (s) => { s.vars["pl_phase"] = "r1"; } },
     { when: (s)=>PL_HERE(s), jump: "here" },
+    { show: "tomi" },
     { text: "A boy in a yellow bandana is hammering up the boardwalk at a dead run." },
-    { say: "tomi", text: "\"WILDCARD! Placements! They're calling the Commons, it's half one! Three rounds, Swiss, the other halls get the tables in between, and you're Dome two!\"" },
+    { say: "tomi", text: "\"WILDCARD! Placements! They're calling the whole first year, it's half one! All thirty-eight at once, twenty tables, three rounds, Swiss!\"" },
+    { say: "tomi", text: "\"Every hall in together: Commons, Rare Hall, the Tower, no favorites. And you're Dome two, the feature table, where the judge can see you. Lucky you.\"" },
     { say: "tomi", text: "\"Come ON. I've got ten Smug Coins on you not throwing up.\"" },
     { think: "I haven't thought about it all day. Not once. Which is exactly why it's here." },
     { goto: "trial_dome", travel: 12 },
     { scene: "placement_duel" },
     { end: true },
     { label: "here" },
+    { show: "zeynep" },
     { text: "The door of the second dome bangs open. A small, neat girl with a brass stamp on a reel at her hip leans out and rings a handbell, three brisk strokes." },
-    { say: "zeynep", alias: "???", text: "\"The Commons, please! Round one. Pairings are posted. Dome two: Vance and Marika.\"" },
+    { say: "zeynep", alias: "???", text: "\"First years, please! All thirty-eight! Round one. Pairings are posted on both doors.\" A glance at her slip. \"Dome two, feature table: Vance and Marika.\"" },
+    { text: "All over the lawn, people who have been pretending not to wait stop pretending: white-and-gold collars, blue collars, gray. They go in through both doors in one long, nervous crowd." },
+    { show: "tomi" },
     { text: "Down the path a boy in a yellow bandana arrives at a dead run, sees you already standing here, and looks personally cheated." },
     { say: "tomi", text: "\"You're HERE? I ran the whole cove! …Ten Smug Coins on you not throwing up. Go on, then.\"" },
     { think: "I haven't thought about it all day. Not once. Which is exactly why it's here." },
@@ -630,22 +655,25 @@ scene("placement_duel", {
   background: "trial_dome",
   steps: [
     {
-      text: "Two small white domes stand side by side like half-buried golf balls, each with a number over the door. You are Dome 2."
+      text: "Two white domes stand side by side like half-buried golf balls, each with a number over the door. You are Dome 2."
     },
-    { text: "Inside, the roof is a lattice of cream and sky-blue triangles, bright as the inside of an egg. A single holo-table sits on a round dais with a glowing cyan ring, under a ring of lights, and three holographic cards drift above it like paper lanterns." },
-    { text: "A scoreboard on a stand blinks in one corner. A high-backed judge's chair waits by the door. Wooden benches along the wall are filling with people. The acoustics are odd: a whisper at the table reaches the back wall." },
+    { text: "Inside, the roof is a lattice of cream and sky-blue triangles, bright as the inside of an egg. Ten holo-tables stand in two rows of five, and at every one of them two first-years are sitting down opposite each other." },
+    { text: "Yours is the one in the middle of the front row, on a blue carpet, under its own ring of lights: the feature table. A high-backed judge's chair waits beside it. The acoustics are odd: a whisper at the table reaches the back wall." },
     {
-      text: "The benches fill. Forty strangers. They are, in their way, the first people who have ever looked at your hands."
+      text: "Upper years fill the benches along the sides. Forty strangers, and every one of them looks at the feature table first. They are, in their way, the first people who have ever looked at your hands."
     },
     { enter: "hana" },
     { text: "A young woman in a pencil skirt, with a sleek black bob, red-framed glasses and a slim black brace on her right wrist stands at the judge's chair." },
+    { show: "zeynep" },
     { text: "A slim, straight-backed girl with short black hair and one silver-white lock at the front stands behind a table at the side with a stamp the size of her fist and the expression of someone who has never once misfiled anything." },
     {
       say: "hana",
-      text: "\"Mr. Vance. I am Ms. Kirishima, Rules and Judging. These are the placement duels: three rounds, twenty minutes each, Swiss. Winners play winners; the rest play the rest.\""
+      text: "\"Mr. Vance. I am Ms. Kirishima, Rules and Judging. These are the placement duels: three rounds, Swiss, the whole year at once. Twenty minutes on the clock, then five extra turns. Winners play winners; the rest play the rest.\""
     },
     { say: "hana", text: "\"It is not an examination. It is a measurement. Please be precise with your terminology and do not narrate your emotions.\"" },
+    { say: "hana", text: "\"A round is paired when every table has finished, not before. Swiss does not pair on half the results. If you finish early, you wait. Everyone waits for the slowest table.\"" },
     { say: "hana", text: "\"Round one. Your opponent.\"" },
+    { show: "rana", for: 4 },
     { text: "A girl comes through the dome door and walks to the opposite side of the table without looking at anyone. Blonde hair in two long hanging braids, each tied off with a large red bow." },
     { text: "Black polish, chipped. A plain gray collar studded with tiny silver studs, which she dares anyone to mention." },
     { say: "hana", text: "\"Rana Marika. Repeating year. Please be seated.\"" },
@@ -658,6 +686,7 @@ scene("placement_duel", {
     { label: "next_2" },
     { say: "rana", alias: "Scowling girl", text: "\"Whatever.\"" },
     { label: "end_1" },
+    { show: "santangel" },
     {
       text: "A tall man in a black turtleneck has appeared in the doorway, hands in his pockets. Silver temples, a sharp goatee, a world-finalist's ring on his right hand that he is turning slowly with his thumb. He does not enter. He does not speak. He is, you understand, watching you."
     },
@@ -779,7 +808,9 @@ scene("placement_duel", {
     {
       text: "The tall man in the doorway gives you one slow, level look. He turns, once, the ring flashing on his thumb, and walks out. Four minutes, by the score clock. Nobody has said a word."
     },
-    { time: 25 },
+    { text: "Your table is the first in the dome to go dark. All around it the other nine are still lit, still murmuring, the first turns barely played." },
+    { think: "That was quick. The deck is quick. Everybody said so online, and it turns out a dome agrees." },
+    { time: 8 },
     { say: "hana", text: "\"Result recorded. Zeynep.\"" },
     { text: "At the side table the girl with the stamp brings it down on a slip with a brisk, authoritative thud." },
     { say: "zeynep", alias: "???", text: (s) => s.duels["placement_rana"] === "won"
@@ -787,19 +818,19 @@ scene("placement_duel", {
       : "\"Marika, one. Vance, nothing. Winner signs first, then you, under her. Thank you.\"" },
     MET("zeynep", "Zeynep"),
     MET("rana", "Rana Marika"),
-    { think: "Twenty minutes and a stamp. It's almost like playing online. Online doesn't sit on benches and watch your hands." },
+    { think: "Eight minutes and a stamp. It's almost like playing online. Online doesn't sit on benches and watch your hands." },
     MET("hana", "Ms. Kirishima"),
     MET("rox", "Coach Delgado"),
     // Gegner der zweiten Runde schon jetzt auslosen: er steht in der Pause auf der Tafel und auf dem Vorplatz (47-placement-afternoon.js)
-    { run: (s) => { s.vars["placement_r2"] = PL_PAIR(s, s.duels["placement_rana"] === "won" ? ["freya", "tobias", "fiona"] : ["hedda", "trixie", "sammy"]); } },
-    { say: "hana", text: "\"Round two is called when the tables come back to the Commons. Until then they belong to Rare Hall and the Tower.\"" },
-    { say: "hana", text: "\"You may leave the dome, Mr. Vance. You may not leave earshot. When Zeynep rings, you come.\"" },
-    { say: "zeynep", text: "\"Pairings go up on the board by the path. Yours is there already.\" She does not look up. \"Don't ask me who. Read it.\"" },
-    { text: "The benches empty toward the door in a rush of talk. Two blue collars from Rare Hall are already waiting to take the chairs, and a very tall third-year in a cardigan crouches by the table to wipe down the felt." },
-    { text: "Ms. Kirishima tucks her clipboard under her arm and walks out, unhurried, toward the first dome. Coach Delgado has already stepped outside. Nobody saw her go." },
+    { run: (s) => { s.vars["placement_r2"] = PL_PAIR(s, s.duels["placement_rana"] === "won" ? PL_POOL2.W : PL_POOL2.L); } },
+    { say: "hana", text: "\"Your deck is quick, Mr. Vance. Most are not. Round two is paired when the last of the nineteen tables has finished, and called five minutes after.\"" },
+    { say: "hana", text: "\"You may leave the dome. You may not leave earshot. When Zeynep rings, you come.\"" },
+    { say: "zeynep", text: "\"Pairings go up on the board by the path when the last slip is in. Not before.\" She does not look up. \"Don't ask me who. I don't know yet either.\"" },
+    { text: "Rana is already gone. Around your empty table the dome goes on playing: eighteen games in two domes, in whispers that carry to the back wall." },
+    { text: "Ms. Kirishima tucks her clipboard under her arm and walks off between the rows, unhurried, toward the first dome. Coach Delgado has already stepped outside. Nobody saw her go." },
     { time: 3 },
     { run: (s) => { s.vars["pl_end1"] = s.minutes; s.vars["pl_phase"] = "p1"; } },
-    PL_IN(10, 6)
+    PL_IN(12, 10)
   ]
 });
 
@@ -808,18 +839,20 @@ scene("placement_r2", {
   background: "trial_dome",
   steps: [
     { run: (s) => { s.vars["pl_phase"] = "r2"; } },
+    { when: (s)=>!!s.flags["pl_has_locust"] && !s.flags["pl_locust_back"], show: "zeynep" },
     { when: (s)=>!!s.flags["pl_has_locust"] && !s.flags["pl_locust_back"], text: "On the way to your chair you leave the sleeved Locust on the console by Zeynep's ledger. \"Marika's,\" you tell her. She writes that down too." },
     { when: (s)=>!!s.flags["pl_has_locust"] && !s.flags["pl_locust_back"], flag: "pl_locust_zeynep" },
-    { text: "Dome 2 again. The cardigan has gone, the felt is clean, and the benches are filling for the second time: some of the same faces, and some who have heard there might be something to see." },
-    { when: (s)=>!!s.flags["pl_r2_late"], say: "hana", text: "\"Mr. Vance. The Commons were called twelve minutes ago. I have written down twelve.\"" },
+    { text: "Dome 2 again. Every table in both domes is full for the second time, thirty-eight people in new pairs, and the benches are filling too: some of the same faces, and some who have heard there might be something to see." },
+    { when: (s)=>!!s.flags["pl_r2_late"], say: "hana", text: "\"Mr. Vance. Round two was called twelve minutes ago. Thirty-six people sat down on time. I have written down twelve.\"" },
     Object.assign(AFF("hana", -1, "Late to the table"), { when: (s)=>!!s.flags["pl_r2_late"] }),
-    { say: "hana", text: (s) => "\"Round two. " + (s.duels["placement_rana"] === "won" ? "Winners play winners." : "Those without a win play each other.") + " You remain at this table, Mr. Vance. The Wildcard is measured where the judge can see him.\"" },
+    { say: "hana", text: (s) => "\"Round two. " + (s.duels["placement_rana"] === "won" ? "Winners play winners." : "Those without a win play each other.") + " You remain at the feature table, Mr. Vance. The Wildcard is measured where the judge can see him.\"" },
     { when: (s)=>s.duels["placement_rana"] === "won", think: "My hands know this chair now. They shake anyway, but more politely." },
     { when: (s)=>s.duels["placement_rana"] !== "won", think: "Same chair. Same hands. Somebody new across the table." },
     ...PL_R2.map(id => ({ when: (s)=>s.vars["placement_r2"] === id, jump: "r2_" + id })),
     { jump: "r2_end" },
     ...[].concat(...PL_R2.map(id => PL_ROUND(2, id))),
     { label: "r2_end" },
+    { show: "zeynep" },
     { text: "Thud. Zeynep slides the second slip across the table without looking up." },
     { say: "zeynep", text: (s) => [
       "\"Vance, nothing and two.\" Still without looking up. \"The last round counts the same as the first.\"",
@@ -828,22 +861,24 @@ scene("placement_r2", {
     { when: (s)=>PL_W(s, 2) === 2, text: "On the benches somebody has started keeping your score on the back of a timetable. The person beside them is copying it." },
     { when: (s)=>PL_W(s, 2) === 1, text: "The benches empty and refill between rounds. Fewer people leave than came in." },
     { when: (s)=>PL_W(s, 2) === 0, text: "On the benches somebody says \"Wildcard\" in the tone people use for the weather." },
-    { say: "hana", text: "\"Round three, the last, when the tables come back. Pairings by record, as before.\"" },
+    { say: "hana", text: "\"Round three, the last, when every table has finished. Pairings by record, as before.\"" },
     { run: (s) => { const w = PL_W(s, 2), r2 = s.vars["placement_r2"];
-      s.vars["placement_r3"] = PL_PAIR(s, w === 2 ? ["nathan", "baylee"] : w === 1 ? ["leona", "dmitri", "maisie"] : ["hedda", "trixie", "sammy"].filter(id => id !== r2)); } },
-    { text: "She is out of the door before the ink on the slip is dry, toward the first dome again." },
+      s.vars["placement_r3"] = PL_PAIR(s, PL_POOL3(r2, w)); } },
+    { text: "Again your table is the first to go dark. Ms. Kirishima walks off down the rows toward the slowest games before the ink on the slip is dry." },
     { time: 3 },
     { run: (s) => { s.vars["pl_end2"] = s.minutes; s.vars["pl_phase"] = "p2"; } },
-    PL_IN(10, 6)
+    PL_IN(12, 10)
   ]
 });
 
-// Runde 3 und Ergebnis: ausgelöst von pl_call3/pl_fetch3 oder von Zeynep bzw. „Your seat“ in Pause 2; endet IN Dome 2 (PL_IN)
+// Runde 3: ausgelöst von pl_call3/pl_fetch3 oder von Zeynep bzw. „Your seat“ in Pause 2; endet IN Dome 2 (PL_IN). Bilanz und Flags hier;
+// Rang, Karte und Belohnung erst, wenn alle Tische fertig sind (Ereignis pl_final, 47-placement-afternoon.js).
 scene("placement_r3", {
   background: "trial_dome",
   steps: [
     { run: (s) => { s.vars["pl_phase"] = "r3"; } },
     { text: "The third time, the walk from the door to the chair is eleven steps. You know, because you counted them, because your hands needed something to do." },
+    { text: "Twenty tables, thirty-eight people, the last round. Both domes are quieter than they were at half past one; everybody in them now knows exactly what one game is worth." },
     { when: (s)=>!!s.flags["pl_r3_late"] && !!s.flags["pl_r2_late"], say: "hana", text: "\"Mr. Vance. Late twice is a habit, and a habit is a matter for this office. I have written it down.\"" },
     { when: (s)=>!!s.flags["pl_r3_late"] && !s.flags["pl_r2_late"], say: "hana", text: "\"Mr. Vance. The last round was called some time ago. I have written down how long.\"" },
     Object.assign(AFF("hana", -1, "Late to the table"), { when: (s)=>!!s.flags["pl_r3_late"] }),
@@ -853,56 +888,21 @@ scene("placement_r3", {
     { jump: "r3_end" },
     ...[].concat(...PL_R3.map(id => PL_ROUND(3, id))),
     { label: "r3_end" },
-    // Bilanz, Startrang und Flags
-    { run: (s) => {
-      const path = PL_KEYS.map(k => s.duels[k] === "won" ? "W" : "L").join(""), w = PL_W(s, 3);
-      s.vars["placement_wins"] = w; s.vars["ladder"] = PL_RANK[path];
-    } },
+    // Bilanz und Flags (der Rang folgt in pl_final, wenn alle Ergebnisse da sind)
+    { run: (s) => { s.vars["placement_wins"] = PL_W(s, 3); } },
     { when: (s)=>PL_W(s, 3) >= 2, flag: "placement_won" },
     { when: (s)=>PL_W(s, 3) < 2, flag: "placement_lost" },
     { when: (s)=>PL_W(s, 3) === 3, flag: "placement_unbeaten" },
     { when: (s)=>PL_W(s, 3) === 0, flag: "placement_winless" },
-    { say: "hana", text: "\"Result recorded. Ranking is a measurement, not a verdict, Mr. Vance. Zeynep.\"" },
-    { text: "Zeynep stamps something with a brisk, authoritative thud, and hands you a card." },
-    { say: "zeynep", text: "\"Provisional ladder placement. Season one. Congratulations, you exist. On paper.\"" },
-    { text: (s) => "The card reads: PROVISIONAL — RANK " + s.vars["ladder"] + " OF " + PLACEMENT(s).of + "." },
-    { when: (s)=>PL_W(s, 3) === 3, say: "zeynep", text: "\"Three wins in three. A girl in the Tower has the same and a better tiebreak. She said sorry to all three of hers.\"" },
-    { when: (s)=>PL_W(s, 3) === 1 || PL_W(s, 3) === 2, say: "zeynep", text: "\"Ties go on your opponents' records. Lose late, and you lost to somebody good. Lose early, and you didn't.\"" },
-    { when: (s)=>PL_W(s, 3) === 0, say: "zeynep", text: "\"One name under yours. She seemed perfectly content with it.\"" },
-    // Belohnung je Bilanz
-    { when: (s)=>PL_W(s, 3) === 3, say: "zeynep", text: "\"The council pays the unbeaten in cardboard.\" Two booster packs, still in their foil, slide across the table." },
-    { when: (s)=>PL_W(s, 3) === 3, item: "Booster Pack", n: 2 },
-    { when: (s)=>PL_W(s, 3) === 3, say: "zeynep", text: "\"And one from the prize tin.\" A single card in a hard plastic sleeve. \"Not prize print.\"" },
-    { when: (s)=>PL_W(s, 3) === 3, card: "Gathering Storm", rarity: "prismatic" },
-    { when: (s)=>PL_W(s, 3) === 2, say: "zeynep", text: "\"Two wins, one pack from the council.\" It slides across the table, still in its foil. \"Don't open it on the lawn. People watch.\"" },
-    { when: (s)=>PL_W(s, 3) === 2, item: "Booster Pack" },
-    { when: (s)=>PL_W(s, 3) === 1, say: "zeynep", text: "\"One win, fifteen Smug Coins from the council tin.\" A short, exact stack. \"Ms. Kirishima calls it lunch money. She has never once paid for lunch with it.\"" },
-    { when: (s)=>PL_W(s, 3) === 1, coins: 15 },
-    { when: (s)=>PL_W(s, 3) === 0, say: "zeynep", text: "\"There is a tin for this as well.\" A single card in a hard plastic sleeve: a Resuscitation Potion. \"The joke is the council's. The rare is yours.\"" },
-    { when: (s)=>PL_W(s, 3) === 0, card: "Resuscitation Potion", rarity: "rare" },
-    { say: "zeynep", text: "\"The board takes the first year tomorrow at quarter to eight, and then it counts: ranked games, twenty places either way, a printed sheet every Monday. Tonight you're a card in a box.\"" },
-    { say: "zeynep", text: "\"Somebody always asks, so: number one is Lilia Mann. Two years running. Battle Team captain.\" The stamp goes back in its tin. \"Don't bother looking for her. She's playing the pros this weekend.\"" },
-    NOTE("lilia", "Number one on the Academy ladder for two years running, and captain of the Battle Team. Plays in the pro league at weekends."),
-    NOTE("zeynep", "The ladder's registrar: stamps every ranked result. Handed you your placement card."),
-    { think: true, text: (s) => "A hundred and " + WORDS(s.vars["ladder"] - 100) + ". I was top ten on the ladder a month ago." },
-    {
-      think: "And I am, for the first time in my life, in a room where that number does not mean what I thought it meant."
-    },
-    {
-      text: "The woman with the stopwatch has not moved. She looks at you for a long moment, at your hands, at your shoulders, and then at the rest of you. She says nothing. She makes a very small mark on a clipboard."
-    },
-    { flag: "placement_done" },
-    { time: 15 },
-    // Ausklang statt hartem Schnitt: Rowan bleibt in Dome 2 stehen (PL_IN); danach freie Zeit bis zum Abendessen um 18:00
-    { run: (s) => { s.vars["pl_phase"] = "done"; } },
-    { text: "And then it is over, the way the end of an exam is over: all at once, with nobody quite believing it." },
-    { text: "Zeynep stamps the last slips of the afternoon, reading each one under her breath as it comes in. \"Marika, one. Reyes, nothing.\" Thud. Out on the terraces, Rana has won her third." },
-    { when: (s)=>s.duels["placement_rana"] === "won", think: "One win in three for her, and it came at the end. I hope somebody tells her that counts." },
-    { when: (s)=>s.duels["placement_rana"] !== "won", think: "Two in three for her, and one of them was me. She'll remember the loss in the middle longer than either." },
-    { text: "The benches empty for the last time, slower now. People stop in the doorway and look back at the table, as if it might do something else. Through the open door come the sounds of the domes winding down: a laugh, a chair scraped back, the Tower collecting its people off the lawn." },
-    { text: "Ms. Kirishima has stayed behind. She is folding up the judges' chairs along the wall herself, one at a time, left-handed." },
-    { think: "Supper's at six, at Mama Odalys's. Until then the island is mine, and for once nobody is going to look at my hands." },
-    PL_IN(9, 8)
+    { show: "zeynep" },
+    { text: "Thud. The third slip, the last of yours." },
+    { say: "zeynep", text: (s) => "\"Vance, " + ["no wins in three", "one win in three", "two wins in three", "three in three"][PL_W(s, 3)] + ". Recorded.\" She looks up for once. \"Your rank, when every table is done. Not before.\"" },
+    { say: "hana", text: "\"A rank is a comparison, Mr. Vance, and a comparison needs everyone in it. Tiebreaks are your opponents' results. Some of your opponents are still playing.\"" },
+    { text: "For the third time your table is the first to go dark. Around it the rest of the year plays on, nineteen games for one last result each." },
+    { think: "Three games. Fast ones. It's done, and it isn't, because a number has to wait for eighteen other tables." },
+    { time: 3 },
+    { run: (s) => { s.vars["pl_end3"] = s.minutes; s.vars["pl_phase"] = "p3"; } },
+    PL_IN(12, 10)
   ]
 });
 
@@ -1152,12 +1152,14 @@ scene("welcome_supper", {
     { flag: "supper_with_roommates" },
     { jump: "choiceend_5" },
     { label: "opt_7" },
+    { show: "inya" },
     {
       text: "A small girl with long mint-green hair in two tails is sitting cross-legged on a bench, an oversized hoodie round her like a tent. She sees you coming. Her eyes narrow."
     },
     { say: "inya", text: "\"Don't sit here to be nice.\"" },
     { say: "rowan", text: "\"I'm sitting here because there's a seat.\"" },
     { say: "inya", text: "\"…Fine.\" A beat. \"That's better.\"" },
+    { show: "livvie" },
     {
       text: "Next to her, a pale girl with a violet-black bob is eating very fast and very neatly, as if each forkful is a transaction. She looks at your plate, looks at hers, and with a very slight movement pushes the last piece of plantain towards you."
     },
@@ -1241,6 +1243,7 @@ scene("welcome_supper", {
     },
     { say: "odalys", text: "\"Good! Eat!\"" },
     { text: "The door bangs open." },
+    { when: (s)=>!!s.flags["met_viktor"], show: "viktor" },
     { when: (s)=>!!s.flags["met_viktor"], text: "Viktor Hale, mud to both knees, has arrived late. The hat with the pale-blue feather, the gold jacket worn like something borrowed, the coil of rope, the brass compass in his fist." },
     {
       when: (s)=>!s.flags["met_viktor"],
@@ -1316,6 +1319,7 @@ scene("first_night", {
         ? "\"Were you scared? Today? When the little domes thing happened. I was right across the table from you and I still couldn't tell.\""
         : "\"Were you scared? Today? When the little domes thing happened. I was in the back. I couldn't tell.\""
     },
+    { show: "baylee" },
     {
       text: "You look at the ceiling. The fan ticks. From the middle bed, the very large, very gentle shape of Baylee has gone entirely still, which means, you have already learned, that he is listening."
     },

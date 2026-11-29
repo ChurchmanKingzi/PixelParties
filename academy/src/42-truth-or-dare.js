@@ -122,10 +122,15 @@ scene("tod_invite", {
     { when: (s)=>!s.flags["met_fiona"], flag: "tod_fiona_new" },
     { when: (s)=>!s.flags["met_branden"], flag: "tod_branden_new" },
     { flag: "tod_invited" },
+    { show: "baylee" },
     { text: "Late afternoon. The porch of bungalow 7 is in shade, and Baylee is on the top step, mending the leg of a chair with a penknife and enormous patience." },
+    { when: (s)=>!s.flags["tod_fiona_new"], show: "fiona" },
     { when: (s)=>!s.flags["tod_fiona_new"], text: "Up the row, under a black parasol, Fiona is walking from porch to porch with a stack of black-edged envelopes, leaving one at each door as if she were delivering bad news in installments." },
+    { when: (s)=>!!s.flags["tod_fiona_new"], show: "fiona" },
     { when: (s)=>!!s.flags["tod_fiona_new"], text: "Up the row, under a black parasol, a girl in black lace is walking from porch to porch with a stack of black-edged envelopes, leaving one at each door as if she were delivering bad news in installments." },
+    { when: (s)=>!!s.flags["tod_branden_new"], show: "branden" },
     { when: (s)=>!!s.flags["tod_branden_new"], text: "Four paces behind her comes a boy of about ten with flame-orange hair and his hands clasped behind his back, in the manner of somebody who believes he is invisible." },
+    { when: (s)=>!s.flags["tod_branden_new"], show: "branden" },
     { when: (s)=>!s.flags["tod_branden_new"], text: "Four paces behind her comes Branden, hands clasped behind his back, in the manner of somebody who believes he is invisible. His hair, which is not, gives him away from forty yards." },
     { text: "She stops at the foot of your steps. Four paces back, so does he." },
     { when: (s)=>!!s.flags["tod_fiona_new"], say: "fiona", alias: "Girl in black lace", text: "\"Bungalow seven.\" Low, slow, each syllable set down like a candle. \"I am told it holds one boy who never stops, one who hardly starts, and you, who translates.\"" },
@@ -231,6 +236,7 @@ scene("tod_night", {
     ] },
     { label: "walk" },
     { goto: "commons_beach", travel: 0 },
+    { show: ["baylee", "branden"] },
     { text: "A quarter to ten. The sand is still warm. As you come off the porch, two people are coming along the row the other way: one very large, one very small, wrapped in a blanket like a cape." },
     { say: "branden", text: "\"I won FOUR. He's SLOW. I'm only going up to the Tower because I *want* to.\"" },
     { text: "Branden's eyes go past you, down the beach, to the orange glow at the far end of the cove." },
@@ -246,12 +252,17 @@ scene("tod_night", {
     { goto: "bonfire_pit", travel: 4 },
     { text: "The Bonfire Pit is a ring of driftwood logs round a hollow in the sand, at the very end of the cove where the rocks begin. The fire in the middle is just getting its courage up." },
     { text: "Somebody has set jam jars in the sand all round the ring, each with a candle in it, so that the circle has a second, smaller circle of light inside the first." },
+    { show: "fiona" },
     { text: "Fiona stands at the head of it in black lace and a velvet choker, holding a small box lined with black velvet. It looks exactly like what it is: a coffin for objects." },
     { when: (s)=>!!s.flags["tod_late_yes"], say: "fiona", text: "\"Rowan Vance. You declined.\" A pause, perfectly judged. \"You may un-decline once. It is an old custom. I invented it just now.\"" },
     { when: (s)=>!s.flags["tod_late_yes"], say: "fiona", text: "\"Rowan Vance. You came.\" She says it as if it had been in some doubt, and the doubt had been interesting." },
+    { when: (s)=>!!s.flags["met_pippa"] && !!s.flags["met_leona"], show: ["leona", "pippa"] },
     { when: (s)=>!!s.flags["met_pippa"] && !!s.flags["met_leona"], text: "There is room on a log between Pippa, who shuffles up to make it bigger, and Leona, who had already left it." },
+    { when: (s)=>!s.flags["met_pippa"] && !!s.flags["met_leona"], show: ["leona", "pippa"] },
     { when: (s)=>!s.flags["met_pippa"] && !!s.flags["met_leona"], text: "There is room on a log between a girl with a camera, who shuffles up to make it bigger, and Leona, who had already left it." },
+    { when: (s)=>!!s.flags["met_pippa"] && !s.flags["met_leona"], show: ["leona", "pippa"] },
     { when: (s)=>!!s.flags["met_pippa"] && !s.flags["met_leona"], text: "There is room on a log between Pippa, who shuffles up to make it bigger, and a girl with a satchel, who had already left it." },
+    { when: (s)=>!s.flags["met_pippa"] && !s.flags["met_leona"], show: ["leona", "pippa"] },
     { when: (s)=>!s.flags["met_pippa"] && !s.flags["met_leona"], text: "There is room on a log between a girl with a camera, who shuffles up to make it bigger, and a girl with a satchel, who had already left it." },
     { when: (s)=>!!s.flags["met_leona"], say: "leona", text: "\"I kept you the end.\" Mild. \"People generally have to look for me. I thought I'd save you the trouble.\"" },
     { flag: "tod_attended" },
@@ -266,7 +277,9 @@ scene("tod_night", {
     { say: "fiona", text: "\"Four.\" She holds out the velvet box. \"Miss Lund.\"" },
     { say: "pippa", alias: "Girl with a camera", text: "\"Oh, come *on*.\" But she lays the camera in the box like a sleeping animal. \"It's got film in. Be nice to it.\"" },
     { say: "fiona", text: "\"And Miss Njord.\"" },
+    { when: (s)=>!s.flags["met_hedda"], show: "hedda" },
     { when: (s)=>!s.flags["met_hedda"], text: "A small girl with moss-green hair and a crown of wildflowers clutches a megaphone to her chest." },
+    { when: (s)=>!!s.flags["met_hedda"], show: "hedda" },
     { when: (s)=>!!s.flags["met_hedda"], text: "Hedda clutches the megaphone to her chest like a cat that is about to be taken to the vet." },
     { say: "hedda", alias: "Girl with a megaphone", text: "\"If you think I'm putting a megaphone in a COFFIN —\"" },
     { say: "fiona", text: "\"I do.\"" },
@@ -285,6 +298,7 @@ scene("tod_night", {
     { say: "tobias", text: "\"Three.\" From the rock, without taking his hands out of his pockets. \"Four if you swim.\"" },
     NOTE("tobias", "Sits with his back to a wall, and counts the ways out of a place."),
     { say: "fiona", text: "\"Miss Nordlicht, who has brought the bottle, and also everything that used to be in it. Miss Njord, of the protest.\"" },
+    { when: (s)=>!s.flags["met_freya"], show: "freya" },
     { when: (s)=>!s.flags["met_freya"], text: "The bottle's owner is long and ice-blonde, and lying back on one elbow on the sand with a flask in her other hand." },
     MET("freya", "Freya Nordlicht"),
     MET("hedda", "Hedda Njord"),
@@ -307,6 +321,7 @@ scene("tod_night", {
     { when: (s)=>!!s.flags["maisie_ferry_met"], say: "maisie", text: "\"And there's lamp lad! Sit tight, love, I'm on cordial. I'll mend you later.\"" },
     { say: "fiona", text: "\"From the Tower, Miss Montclair, who answered her invitation in writing, by return, on better paper than mine.\"" },
     MET("jessica", "Jessica Montclair"),
+    { show: "jessica" },
     { text: "Jessica has brought a folding chair, a shawl and a jet brooch. She inclines her head to the circle as though it were a dinner table she had been looking forward to." },
     { say: "jessica", text: "\"I wore Agathe, in honor of the hostess.\" A touch at the brooch. \"She has been to four funerals and enjoyed every one of them.\"" },
     NOTE("jessica", "Her jet brooch is called Agathe, and 'has been to four funerals and enjoyed every one of them'."),
@@ -331,7 +346,9 @@ scene("tod_night", {
     { when: (s)=>!!s.flags["pippa_owes_portrait"], say: "pippa", text: "\"There's a second roll in my pocket, by the way. One that doesn't matter.\" Even quieter. \"In case anybody owes anybody a go.\"" },
     { say: "fiona", text: "\"And Miss Solberg, of Rare Hall, who is eleven minutes late, and whose entrance I have saved for the end of the roll, where it can do least harm.\"" },
     { text: "On cue — exactly on cue, as if she had been waiting behind the rocks for it, which she had — a lantern rises out of the dark at the water's edge." },
+    { when: (s)=>!s.flags["tod_marit_known"], show: "marit" },
     { when: (s)=>!s.flags["tod_marit_known"], text: "Under it comes a girl with flame-orange hair standing up at the crown like a fire catching, little enamel flames pinned in it, gold eyes and a black jacket with its blue collar turned up to the ears." },
+    { when: (s)=>!!s.flags["tod_marit_known"], show: "marit" },
     { when: (s)=>!!s.flags["tod_marit_known"], text: "Under it comes Marit, flame clips and all, collar up, the red lining of her jacket flashing on the turn." },
     { say: "marit", alias: "Girl with a lantern", text: "\"NOT late! *FASHIONABLY DELAYED!* Marit Solberg! Commentary track! Theater kid **EXTRAORDINAIRE!** And *never*, ever late for a *fire!*\"" },
     MET("marit", "Marit Solberg"),
@@ -577,6 +594,7 @@ scene("tod_night", {
     { text: "Then Ashton spins, gives the bottle a nudge that fate would not have dared, and stops it, with great precision, at Marit." },
     { say: "marit", text: "\"**DARE!** Obviously! Have you *met* me?\"" },
     { say: "ashton", text: "\"Then I dare you, Solberg, to be quiet. One whole minute. Not a word.\"" },
+    { show: "leona" },
     { text: "The circle makes a sound of pure delight. Marit opens her mouth, and shuts it. Leona, without being asked, turns her watch to the firelight." },
     { text: "Marit does not say a word. She mimes instead: the sea, a storm, a ship going down, a heroine clinging to the mast, a very small seagull. The circle howls. Fiona, against her will, applauds." },
     { text: "Somewhere around forty seconds the mime runs out of ship. For the last part of the minute she just sits, hands clamped together in her lap, looking at the fire as if it might go out." },
@@ -768,7 +786,9 @@ scene("tod_night", {
     { say: "fiona", text: "\"One. No faces.\"" },
     { text: "Pippa kneels in the sand and photographs the circle of feet round the embers: boots, sandals, a pair of very good shoes, a hem of black coat, a pair of welding boots, boots with flame-orange laces, and yours." },
     PHOTO("tod_feet", "Eleven pairs of feet round the embers of Fiona's bonfire, no faces", { who: ["fiona", "sammy", "freya", "hedda", "maisie", "leona", "tobias", "ashton", "jessica", "marit", "rowan"] }),
+    { when: (s)=>!!s.flags["met_dmitri"], show: "dmitri" },
     { when: (s)=>!!s.flags["met_dmitri"], text: "Out of the dark at the edge of the light comes Dmitri, gray beanie, dented thermos, as if he had been sent for, and stands over Freya." },
+    { when: (s)=>!s.flags["met_dmitri"], show: "dmitri" },
     { when: (s)=>!s.flags["met_dmitri"], text: "Out of the dark at the edge of the light comes a hollow-eyed boy in a gray beanie with a dented thermos, as if he had been sent for, and stands over Freya." },
     { when: (s)=>!!s.flags["met_dmitri"], say: "dmitri", text: "\"Bungalow two.\" Slow and dry. \"It is still where you left it. I have checked.\"" },
     { when: (s)=>!s.flags["met_dmitri"], say: "dmitri", alias: "Boy in a gray beanie", text: "\"Bungalow two.\" Slow and dry. \"It is still where you left it. I have checked.\"" },
@@ -803,6 +823,7 @@ scene("tod_turn", {
     { text: "You set the bottle spinning. It goes round in the sand with a dry, gritty whisper, slows — and, as rule three allows, accepts a small nudge from fate." },
     { choice: [
       { text: "Towards Sammy.", when: (s)=>!s.flags["tod_asked_sammy"] && !s.flags["tod_dared_sammy"], steps: [
+        { show: "sammy" },
         { text: "It stops at Sammy. He sits up so fast that the coat creaks." },
         { say: "rowan", text: "\"Sammy. Truth or dare?\"" },
         { run: (s)=>{ s.vars["tod_pick"] = TOD_PICK.sammy(s); } },
@@ -832,6 +853,7 @@ scene("tod_turn", {
               ] },
               { text: "\"Who in this circle would you most like to be?\"", steps: [
                 { say: "rowan", text: "\"Who in this circle would you most like to be?\"" },
+                { show: "fiona" },
                 { text: "Sammy goes red from the collar to the ear cuff. He is not looking at Fiona so hard that it is practically audible." },
                 { choice: [
                   { text: "Wait. Let him get there.", steps: [
@@ -864,9 +886,11 @@ scene("tod_turn", {
               { text: "\"Say one thing to the circle in your ordinary voice. Not the low one.\"", steps: [
                 { say: "rowan", text: "\"Say one thing to the circle in your ordinary voice. Not the low one.\"" },
                 { say: "sammy", text: "\"My ordinary —\"" },
+                { show: "tobias" },
                 { text: "He looks round the ring of faces as if counting exits. Tobias, on the rock, holds up three fingers. Sammy takes a breath." },
                 { say: "sammy", text: "\"Hi. I'm Sammy. I'm from a house with five kids in it, I'm the middle one, and I am really, *really* hot in this coat.\"" },
                 NOTE("sammy", "Middle child of five, and really, really hot in that coat."),
+                { show: ["freya", "maisie"] },
                 { text: "A beat. Then the circle laughs — with him, all of it, and he can tell. Freya applauds over her head. Maisie shouts \"Take it OFF, then, love!\"" },
                 { say: "sammy", text: "\"Never.\" Low and grave, and grinning all over his face." },
                 { say: "fiona", text: "\"Thank you, Mr Counts.\" Low, slow. \"That is the first entirely true sentence of the evening.\"" },
@@ -902,6 +926,7 @@ scene("tod_turn", {
         { label: "done_sammy" }
       ] },
       { text: "Towards Freya.", when: (s)=>!s.flags["tod_asked_freya"] && !s.flags["tod_dared_freya"], steps: [
+        { show: "freya" },
         { text: "It stops at Freya, who receives the news lying down." },
         { say: "freya", text: "\"Me! Finally. Go on. I've nothing to hide, and most of it I've told Hedda already.\"" },
         { say: "rowan", text: "\"Freya. Truth or dare?\"" },
@@ -958,7 +983,9 @@ scene("tod_turn", {
               { text: "\"Swim. Now. To the rocks and back.\"", steps: [
                 { say: "rowan", text: "\"Swim. Now. To the rocks and back.\"" },
                 { say: "freya", text: "\"*Finally.* A dare for a grown woman.\"" },
+                { show: "fiona" },
                 { text: "She is out of her boots, jacket and tie before Fiona has finished saying \"the sea is very dark\", and runs into it in her shirt with a shriek of pure joy." },
+                { show: "ashton" },
                 { text: "She comes back four minutes later, streaming, and wrings out her braid over Ashton's shoes." },
                 { say: "freya", text: "\"Too warm.\" Disgusted. \"Like a bath somebody else has used.\"" },
                 AFF("freya", 2, "Dared me to swim")
@@ -967,6 +994,7 @@ scene("tod_turn", {
                 { say: "rowan", text: "\"Drink a pint of water. All of it.\"" },
                 { say: "freya", text: "\"That,\" says Freya, sitting up, \"is the cruellest dare of the night.\"" },
                 { when: (s)=>!!s.flags["freya_water"], say: "freya", text: "\"On my own porch he asks for water for himself. Here he makes *me* drink it. In public.\"" },
+                { show: "hedda" },
                 { text: "Hedda has a bottle of water out of her bag before anybody can blink." },
                 { say: "hedda", text: "\"I've had this ready since nine.\"" },
                 NOTE("hedda", "Keeps a bottle of water ready for Freya on nights out."),
@@ -980,6 +1008,7 @@ scene("tod_turn", {
         { label: "done_freya" }
       ] },
       { text: "Towards Hedda.", when: (s)=>!s.flags["tod_asked_hedda"] && !s.flags["tod_dared_hedda"], steps: [
+        { show: "hedda" },
         { text: "It stops at Hedda, who sits up straight, chin out, ready for a fight." },
         { say: "hedda", text: "\"Go on, then. I've got nothing to be ashamed of. I've got a leaflet about it.\"" },
         { say: "rowan", text: "\"Hedda. Truth or dare?\"" },
@@ -996,6 +1025,7 @@ scene("tod_turn", {
                 { say: "freya", text: "\"Hedda.\"" },
                 { say: "hedda", text: "\"Flan.\" Furious, and very small. \"Mama's flan. Last night. At one in the morning. It's made of EGGS and MILK and I *know*.\"" },
                 { say: "hedda", text: "\"…I had two.\"" },
+                { show: "maisie" },
                 { text: "Freya howls. Maisie wants to know whether it was good. Hedda says it was the best thing she has ever eaten and that she hates it." },
                 { choice: [
                   { text: "\"Rule one. It stays at the fire.\"", steps: [
@@ -1021,6 +1051,7 @@ scene("tod_turn", {
                 NOTE("hedda", "Has not been home in two years. Her father writes to her; she does not write back, and would not talk about it."),
                 { choice: [
                   { text: "Let it be.", steps: [
+                    { show: "freya" },
                     { text: "You let it be. Freya's arm goes round her shoulders and stays there, and Hedda, for once, does not argue with it." },
                     AFF("hedda", 1, "Let me stop there")
                   ] },
@@ -1061,6 +1092,7 @@ scene("tod_turn", {
         { label: "done_hedda" }
       ] },
       { text: "Towards Maisie.", when: (s)=>!s.flags["tod_asked_maisie"] && !s.flags["tod_dared_maisie"], steps: [
+        { show: "maisie" },
         { text: "It stops at Maisie, who has spent the last ten minutes straightening a hairgrip into something useful and looks up as if she had been caught." },
         { say: "maisie", text: "\"Me? Go on, then. Be gentle, I've had a cordial.\"" },
         { say: "rowan", text: "\"Maisie. Truth or dare?\"" },
@@ -1110,6 +1142,7 @@ scene("tod_turn", {
             { choice: [
               { text: "\"Do your best Fiona.\"", steps: [
                 { say: "rowan", text: "\"Do your best Fiona.\"" },
+                { show: "fiona" },
                 { text: "Fiona's head turns, very slowly, like a door in a house nobody lives in." },
                 { say: "maisie", text: "\"Oh no. No, no, no.\" Both hands up. \"Not doing that, love. She'd haunt me while she's still alive. Give us another.\"" },
                 { say: "fiona", text: "\"Thank you, Maisie.\" And then, to you, a degree cooler: \"Nobody does my voice, Rowan Vance. It is the one thing I own outright.\"" },
@@ -1134,6 +1167,7 @@ scene("tod_turn", {
         { label: "done_maisie" }
       ] },
       { text: "Towards Leona.", when: (s)=>!s.flags["tod_asked_leona"] && !s.flags["tod_dared_leona"], steps: [
+        { show: "leona" },
         { text: "It stops at Leona, on your other side. It takes the circle a moment to work out who the bottle means." },
         { say: "leona", text: "\"Oh.\" Mild. \"That has never happened before. It must be the angle.\"" },
         { say: "rowan", text: "\"Leona. Truth or dare?\"" },
@@ -1155,6 +1189,7 @@ scene("tod_turn", {
                 NOTE("leona", "Watches how things and people are arranged; people forget she is there."),
                 NOTE("ashton", "Looked at Jessica eleven times in an evening, by Leona's count."),
                 REL("ashton", "jessica"),
+                { show: "tobias" },
                 { text: "On the rock, Tobias is looking at her for rather longer than he looks at most things, as though she were a lock he had not expected to find on this door." },
                 AFF("leona", 3, "Asked what I think")
               ] },
@@ -1191,6 +1226,7 @@ scene("tod_turn", {
                 { say: "leona", text: "\"That is a very cruel dare.\" Mild." },
                 { text: "She stands up. It takes the circle a moment to notice that she has." },
                 { say: "leona", text: "\"Excuse me.\" Nothing. She waits. Then, at exactly the same volume: \"Ashton, your cufflink is in the sand.\"" },
+                { show: "ashton" },
                 { text: "Ashton looks down. So does everybody else, and then at her." },
                 { say: "leona", text: "\"It isn't. But you are all looking at me now.\"" },
                 { text: "She turns the big steel watch to the firelight and watches it, in perfect silence, for a full minute. Nobody looks away. Nobody quite knows why." },
@@ -1200,11 +1236,13 @@ scene("tod_turn", {
               { text: "\"Pinch something off somebody without them noticing. Give it back after.\"", steps: [
                 { say: "rowan", text: "\"Pinch something off somebody without them noticing. Give it back after.\"" },
                 { say: "leona", text: "\"That's a very specific dare.\"" },
+                { show: "ashton" },
                 { text: "She agrees with it so pleasantly that the subject simply closes, and for the next few minutes she does nothing whatever but listen to Ashton." },
                 { text: "Then she leans across and hands him a silver cufflink." },
                 { say: "leona", text: "\"You dropped this.\"" },
                 { say: "ashton", text: "\"Did I? Good heavens.\" He had not noticed. Nobody had." },
                 NOTE("leona", "Lifted Ashton's cufflink on a dare without anybody noticing, and gave it back."),
+                { show: "tobias" },
                 { text: "Nobody, that is, except Tobias. On the rock he has watched her hands the whole time, and says nothing at all. She says nothing back. Something has been agreed." },
                 NOTE("tobias", "Watched Leona's hands the whole time she was lifting the cufflink, and said nothing."),
                 AFF("leona", 1, "A fair dare")
@@ -1213,6 +1251,7 @@ scene("tod_turn", {
         { label: "done_leona" }
       ] },
       { text: "Towards Tobias.", when: (s)=>!s.flags["tod_asked_tobias"] && !s.flags["tod_dared_tobias"], steps: [
+        { show: "tobias" },
         { text: "It stops at the rock. Tobias looks at the bottle as though pricing it." },
         { say: "tobias", text: "\"Go on, then, Vance.\"" },
         { say: "rowan", text: "\"Tobias. Truth or dare?\"" },
@@ -1225,6 +1264,7 @@ scene("tod_turn", {
               { text: "\"Have you ever stolen anything?\"", steps: [
                 { say: "rowan", text: "\"Have you ever stolen anything?\"" },
                 { say: "tobias", text: "\"Yes.\"" },
+                { show: "ashton" },
                 { text: "Just that. The circle goes quiet. Ashton's hand goes, entirely without his permission, to his cuffs." },
                 { say: "tobias", text: "\"Never off anyone who'd miss it. That's not a boast. That's the whole rule.\" He looks at the cuffs. \"Yours are safe. They're vulgar.\"" },
                 { choice: [
@@ -1267,6 +1307,7 @@ scene("tod_turn", {
             { choice: [
               { text: "\"Say something nice to Ashton. And mean it.\"", steps: [
                 { say: "rowan", text: "\"Say something nice to Ashton. And mean it.\"" },
+                { show: "ashton" },
                 { text: "Tobias regards Ashton the way he might read the hallmark on a spoon." },
                 { say: "ashton", text: "\"Do your worst, old thing.\"" },
                 { say: "tobias", text: "\"Your cufflinks are worth more than my bungalow.\"" },
@@ -1281,6 +1322,7 @@ scene("tod_turn", {
               { text: "\"Arm-wrestle Freya.\"", steps: [
                 { say: "rowan", text: "\"Arm-wrestle Freya.\"" },
                 { say: "freya", text: "\"YES.\"" },
+                { show: ["hedda", "maisie"] },
                 { text: "They lie on their fronts on either side of a log, hands locked. It goes on for a long time. Maisie commentates. Hedda keeps time, loudly, without a megaphone, which turns out to make no difference." },
                 { text: "Then Freya wins, and Tobias, who boxes, looks at his own hand as if it had been sold to him under false pretenses." },
                 { say: "freya", text: "\"Ice fishing.\" Kindly. \"Forearms.\"" },
@@ -1292,6 +1334,7 @@ scene("tod_turn", {
         { label: "done_tobias" }
       ] },
       { text: "Towards Ashton.", when: (s)=>!s.flags["tod_asked_ashton"] && !s.flags["tod_dared_ashton"], steps: [
+        { show: "ashton" },
         { text: "It stops at Ashton, who straightens his cuffs as though for a photographer." },
         { say: "ashton", text: "\"Vance! Do your worst. I have been waiting all evening to be found interesting.\"" },
         { say: "rowan", text: "\"Ashton. Truth or dare?\"" },
@@ -1316,8 +1359,10 @@ scene("tod_turn", {
               ] },
               { text: "\"Who actually ended it — you or Jessica?\"", when: (s)=>!!s.flags["jessica_ex_known"] || !!s.flags["ashton_says_ended"], hint: "Pointed", steps: [
                 { say: "rowan", text: "\"Who actually ended it — you or Jessica?\"" },
+                { show: "jessica" },
                 { text: "The circle goes very still. Jessica looks at the fire." },
                 { say: "ashton", text: "\"I did.\" At once, smoothly, the way a man says his own name." },
+                { show: "jessica" },
                 { text: "A small silence. Then Jessica, from the folding chair, without the least change of expression:" },
                 { say: "jessica", text: "\"He did.\"" },
                 { text: "Ashton looks at her as if she had handed him something, and he could not for the life of him think where to put it." },
@@ -1334,6 +1379,7 @@ scene("tod_turn", {
               { text: "\"Say one thing to somebody here with no flattery in it at all.\"", steps: [
                 { say: "rowan", text: "\"Say one thing to somebody here with no flattery in it at all.\"" },
                 { say: "ashton", text: "\"No flattery. A dare devised by a sadist.\"" },
+                { show: ["hedda", "jessica"] },
                 { text: "His eyes go to Jessica — and away, very fast. They land, of all places, on Hedda." },
                 { say: "ashton", text: "\"Miss Njord. Your forest deck is the best-built deck in the Commons, and you play it a turn too slowly, because you hate to attack.\"" },
                 { say: "hedda", text: "\"That's —\" She draws breath for a speech, and lets it go. \"…Yes. That's true.\"" },
@@ -1357,6 +1403,7 @@ scene("tod_turn", {
         { label: "done_ashton" }
       ] },
       { text: "Towards Jessica.", when: (s)=>!s.flags["tod_asked_jessica"] && !s.flags["tod_dared_jessica"], steps: [
+        { show: "jessica" },
         { text: "It stops, with great courtesy, at the foot of the folding chair." },
         { when: (s)=>!!s.flags["tod_jessica_known"], say: "jessica", text: "\"Rowan.\" She sets her cup down. \"I had rather hoped it would be you who asked. You will at least do it in whole sentences.\"" },
         { when: (s)=>!s.flags["tod_jessica_known"], say: "jessica", text: "\"Rowan.\" She sets her cup down. \"You look like a man who asks in whole sentences. Do prove me right.\"" },
@@ -1414,6 +1461,7 @@ scene("tod_turn", {
               ] },
               { text: "\"Tell Ashton how he kisses. Marks out of ten.\"", hint: "Wicked", when: (s)=>!!s.flags["jessica_ex_known"] || !!s.flags["ashton_says_ended"], steps: [
                 { say: "rowan", text: "\"Tell Ashton how he kisses. Marks out of ten.\"" },
+                { show: ["ashton", "freya", "maisie"] },
                 { text: "Freya sits bolt upright. Maisie drops her hairgrip. Ashton closes his eyes like a man before a firing squad who has asked not to be blindfolded." },
                 { say: "jessica", text: "\"Seven.\" Unhurried. \"He was very well rehearsed. One could hear the stage directions.\"" },
                 { say: "ashton", text: "\"Seven is a *triumph*. I had prepared myself for six.\"" },
@@ -1425,6 +1473,7 @@ scene("tod_turn", {
         { label: "done_jessica" }
       ] },
       { text: "Towards Marit.", when: (s)=>!s.flags["tod_asked_marit"] && !s.flags["tod_dared_marit"], steps: [
+        { show: "marit" },
         { text: "It stops at Marit, who receives it as though the house lights had just gone down." },
         { say: "marit", text: "\"*ME!* The bottle has impeccable taste!\"" },
         { say: "rowan", text: "\"Marit. Truth or dare?\"" },
@@ -1482,6 +1531,7 @@ scene("tod_turn", {
             { say: "rowan", text: "\"Commentate the next round. Properly. Every move.\"" },
             { say: "marit", text: "\"*Finally*, a man who understands *casting!*\"" },
             { text: "She does it beautifully: the spin, the wobble, Hedda's choice of truth \"from the *forest* end of the table\", Tobias's pass \"in the grand tradition of men on rocks\"." },
+            { show: "fiona" },
             { text: "She gives everybody a voice, a nickname and a moment of glory. Nobody is the joke. Fiona tolerates the whole broadcast with immense dignity and the very faint beginnings of a smile." },
             { say: "fiona", text: "\"Thank you, Miss Solberg. That will do. That will more than do.\"" },
             NOTE("marit", "Commentated a whole round of Truth or Dare, with a voice for everyone, and made nobody the joke."),
@@ -1490,6 +1540,7 @@ scene("tod_turn", {
           { text: "\"Sit next to Ashton and be nice to him for a whole round.\"", hint: "Wicked", steps: [
             { say: "rowan", text: "\"Sit next to Ashton and be nice to him for a whole round.\"" },
             { say: "marit", text: "\"A **TRUCE?** With my *NEMESIS?*\" She is already moving. \"This is the cruellest thing anybody has ever done to me. I'm *thrilled*.\"" },
+            { show: "ashton" },
             { text: "She sits down next to Ashton, very straight, and is nice to him with such ferocity that he leans away. Then, somewhere in the middle, she forgets to be fierce." },
             { say: "marit", text: "\"Your Pollution deck is clever.\" Quite ordinary. \"Everything a little poisoned so people show you who they are. I hate how clever it is.\"" },
             { say: "ashton", text: "\"…Thank you, Solberg.\" He looks at her as if she were a card he had not seen in any replay." },
@@ -1501,6 +1552,7 @@ scene("tod_turn", {
         { label: "done_marit" }
       ] },
       { text: "Towards Pippa.", when: (s)=>!s.flags["tod_asked_pippa"] && !s.flags["tod_dared_pippa"], steps: [
+        { show: "pippa" },
         { text: "It stops at Pippa, right next to you. She looks at the bottle, and then at you, and then at the velvet box, as if the camera might be able to help." },
         { say: "pippa", text: "\"Oh no. Okay. Okay! Go.\"" },
         { say: "rowan", text: "\"Pippa. Truth or dare?\"" },
@@ -1565,6 +1617,7 @@ scene("tod_turn", {
                 { when: (s)=>!!s.flags["pippa_owes_portrait"], say: "pippa", text: "\"You said on the island.\" Very quietly. \"I suppose this is the island.\"" },
                 { say: "fiona", text: "\"For the purposes of the dare.\" The velvet box opens." },
                 { say: "pippa", text: "\"Okay. Wind on here. Look through there. Don't — just wait until I stop doing a face. I'm doing a face.\"" },
+                { show: "maisie" },
                 { text: "She is. Then Maisie says something about Auntie Brenda, and the face goes, and Pippa laughs, firelit, looking straight into the lens, and you press the shutter." },
                 { text: "The camera goes back in the box. Pippa sits with her hands over her mouth for some time." },
                 { say: "pippa", text: "\"That's the first one of me on that roll.\" Quietly. \"You'll have to wait a week. Everybody does.\"" },
@@ -1584,6 +1637,7 @@ scene("tod_turn", {
         { label: "done_pippa" }
       ] },
       { text: "Hand the bottle on without asking anyone.", steps: [
+        { show: "pippa" },
         { text: "You stop the bottle with one finger and pass it to Pippa." },
         { say: "fiona", text: "\"Generous.\" A pause. \"Or cowardly. One cannot tell in this light. Both are permitted.\"" }
       ] }
@@ -1594,10 +1648,12 @@ scene("tod_turn", {
 
 scene("tod_maisie_fix", {
   steps: [
+    { show: "maisie" },
     { text: "Maisie's eyes go straight to the velvet box." },
     { say: "maisie", text: "\"Can I have the megaphone? It squeals. It's squealed since the ferry. I've been *dying*.\"" },
     { say: "fiona", text: "\"For the purposes of the dare.\"" },
     { say: "maisie", text: "\"Hold that a sec.\" Her cordial lands in your hand. Hedda's megaphone is in her lap, and the straightened hairgrip goes into its battery hatch." },
+    { show: "hedda" },
     { text: "Two minutes later she hands it back to Hedda, who tests it, suspiciously, on the sea. \"TESTING.\" The squeal has gone. The sea does not reply." },
     { say: "hedda", text: "\"…What did you DO to it?\"" },
     { say: "maisie", text: "\"Told it off.\" Very pleased with herself. \"It wanted telling.\"" },

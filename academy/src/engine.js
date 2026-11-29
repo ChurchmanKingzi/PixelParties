@@ -261,7 +261,15 @@
 
     // ── input ──
     const keys = new Set(); let pointer = null, tapAt = null;
+    // Kamerafahrt abbrechen (Leertaste/Enter/Escape/Klick): die Kamera gleitet in einer halben Sekunde zum Spieler zurück
+    function cancelPan() {
+      if (!camPan || camPan.cancelled) return false;
+      const c = [cam.x + (VW >> 1), cam.y + 12 + (VH >> 1)], done = camPan.done;
+      camPan = { pts: [c, [P.x, P.y]], i: 0, t: 0, msAt: () => 500, hold: 0, holdMs: 0, done, cancelled: true };
+      return true;
+    }
     const onKeyDown = e => {
+      if (alive && camPan && (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape')) { cancelPan(); e.preventDefault(); return; }
       if (!alive || paused || (opt.canAct && !opt.canAct())) return;
       const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
       if (!elSay.hidden) { if (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape') { closeSay(); e.preventDefault(); } return; }
@@ -274,6 +282,7 @@
     addEventListener('keydown', onKeyDown); addEventListener('keyup', onKeyUp); addEventListener('blur', onBlur);
     const pt = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / scale, y: (e.clientY - r.top) / scale }; };
     root.addEventListener('pointerdown', e => {
+      if (camPan) { cancelPan(); return; }
       if (paused || (opt.canAct && !opt.canAct()) || e.target.closest('.cm-map,.cm-mapbtn')) return;
       if (!elSay.hidden) { closeSay(); return; }
       const p = pt(e), t = targetAt(p.x + cam.x, p.y + cam.y);
@@ -654,7 +663,8 @@
           const pts = [[P.x, P.y]].concat(tiles.map(t => [t[0] * T + 8, t[1] * T + 12])).concat([[P.x, P.y]]);
           const o = opt || {}, v = o.pxPerS || 140, min = Math.max(300, msPer || 1600);
           const max = o.maxMs || 1e9, msAt = (i) => { const a = pts[i], b = pts[Math.min(pts.length - 1, i + 1)]; return Math.min(max, Math.max(min, Math.hypot(b[0] - a[0], b[1] - a[1]) / v * 1000)); };
-          camPan = { pts, i: 0, t: 0, msAt, hold: 0, holdMs: o.holdMs || 0, done: res };
+          elArea.textContent = A.name; elArea.hidden = false; bannerT = 9999;   // Ortsname bleibt während der Fahrt stehen
+          camPan = { pts, i: 0, t: 0, msAt, hold: 0, holdMs: o.holdMs || 0, done: () => { bannerT = 1.2; res(); } };
         });
       },
       // Gesamtdauer einer Fahrt (ms) für dieselben Angaben, ohne sie zu starten

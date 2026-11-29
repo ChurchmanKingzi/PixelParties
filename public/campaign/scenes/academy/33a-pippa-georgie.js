@@ -11,7 +11,9 @@ scene("ferry_pippa_georgie", {
     { when: (s)=>!!s.flags["pg_from_pippa"], jump: "from_pippa" },
 
     // ---- Rowan geht auf das Mädchen auf dem Tau zu ----
+    { show: "georgie" },
     { text: "She is sitting on a coil of rope with a deck box held in both hands, in a red jacket at least one size too big, its cuffs turned back twice. A dark-purple feather is pinned in her wild black hair. A green plush dragon hangs from her backpack by one wing." },
+    { show: "pippa" },
     { text: "A girl with a heavy old film camera is orbiting her with great concentration: freckles, a yellow bow tie, strawberry-orange hair sticking up at the crown. There is a gray sock on the end of her lens, which she pulls off for each shot." },
     { say: "pippa", alias: "Girl with a camera", text: "\"Chin up. No — down. Feather to the light. Now look at the volcano like it owes you money.\"" },
     PHOTO("georgie_rope", "Georgie on the rope coil, feather to the light, looking at the volcano", { who: ["georgie"] }),
@@ -49,8 +51,10 @@ scene("ferry_pippa_georgie", {
 
     // ---- Rowan geht auf das Mädchen mit der Kamera zu ----
     { label: "from_pippa" },
+    { show: "pippa" },
     { text: "A girl with a heavy old film camera is crouched on the planks at a very odd angle, like a heron deciding about a fish." },
     { text: "Strawberry-orange hair sticks up at the crown; there is a yellow bow tie under her chin, freckles on every visible surface and a gray sock dangling from the end of her lens." },
+    { show: "georgie" },
     { text: "Her fish is a small girl on a coil of rope: a red jacket at least one size too big, cuffs turned back twice, a deck box held in both hands, a dark-purple feather in wild black hair. A green plush dragon hangs from her backpack by one wing." },
     { say: "pippa", alias: "Girl with a camera", text: "\"Feather to the light. Now look at the volcano like it owes you money. No — like it owes you *a lot* of money.\"" },
     PHOTO("georgie_rope", "Georgie on the rope coil, feather to the light, looking at the volcano", { who: ["georgie"] }),
@@ -232,6 +236,7 @@ scene("pippa_lenscap", {
       { text: "Give Pippa the lens cap you found.", steps: [
         { text: "You hold out the black lens cap from the stern, the one with LUND P. scratched inside it." },
         { say: "pippa", text: "\"My — oh, my CAP! It was in the — I have been using Georgie's *sock*!\"" },
+        { show: "georgie" },
         { text: "She presses it to her chest, then, quickly, onto the lens. The sock goes back to Georgie, who folds it very small and puts it in her pocket." },
         { say: "pippa", text: "\"Click. Home. Where did you — never mind, don't tell me, I'll want it to be a mystery. You get a photograph. A good one. I'll have it by the end of the week.\"" },
         { item: "Pippa's lens cap", n: -1 },
@@ -253,6 +258,7 @@ scene("ferry_pippa", {
     { when: (s)=>!!s.flags["georgie_wants_game_now"], scene: "georgie_game" },
     { end: true },
     { label: "again" },
+    { show: "georgie" },
     { text: "Pippa has wedged herself between two lifeboat chocks, a yard from Georgie's rope, and is changing a roll of film inside her jacket, by feel, with her eyes on the sky." },
     { say: "pippa", text: "\"Rowan! Four seconds. If the light gets in, I lose the whole foredeck.\"" },
     { text: "Something clicks shut inside the jacket. Her hands come out with a little gray canister, which she licks, labels and drops into her bag." },
@@ -290,6 +296,7 @@ scene("ferry_georgie", {
     { when: (s)=>!!s.flags["georgie_wants_game_now"], scene: "georgie_game" },
     { end: true },
     { label: "again" },
+    { show: "pippa" },
     { text: "Georgie is on her coil of rope with the deck box in both hands. A yard away, Pippa is photographing a bollard with great seriousness. When Georgie sees you she lifts one hand off the box, about an inch. It is a wave." },
     PHOTO("bollard", "A bollard, taken with great seriousness", { who: [] }),
     { say: "georgie", text: "\"Hi, Rowan.\"" },
@@ -445,6 +452,7 @@ scene("chat_georgie", {
             { say: "rowan", text: "\"Give the dragon one of them.\"" },
             { text: "A giggle escapes. She claps a hand over her mouth, too late." },
             { say: "georgie", text: "\"She'd want the one with the window. She's called Ember. She's been to nationals twice.\"" },
+            { show: "pippa" },
             { text: "Pippa, passing, reaches for the plush to tilt it towards the light." },
             { say: "georgie", text: "\"Not by the wing.\"" },
             { text: "It comes out exactly like *slower clumps*. Pippa's hand changes course at once and takes the dragon round the middle, very respectfully." },
@@ -637,6 +645,7 @@ scene("chat_pippa", {
       { text: "\"'She's allowed to sit on the rope. I've told her.' You talk about her like family.\"", when: (s)=>!s.flags["chat_pippa_2"], steps: [
         { say: "rowan", text: "\"'She's allowed to sit on the rope. I've told her.' You talk about her like family.\"" },
         { say: "pippa", text: "\"Do I? Good.\"" },
+        { show: "georgie" },
         { text: "Without looking, she takes a squashed bread roll out of one of her bulging pockets and puts it down on the rope beside Georgie, the way you would put down a coaster." },
         { say: "georgie", text: "\"I had tea.\"" },
         { say: "pippa", text: "\"Tea is a drink, Georgie.\" Back to you. \"Since the harbor this morning. I've decided I'm her older sister. It's not up for discussion.\"" },

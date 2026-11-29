@@ -5,8 +5,9 @@
 //   Im Kreis von Truth or Dare saßen aus dieser Gruppe nur Sammy und Tobias (42-truth-or-dare.js); Baylee brachte Branden zum Tower.
 //   Erneutes Ansprechen in derselben Stufe: Flag talk_<id>_<stufe>_seen, dann nur eine kurze andere Zeile.
 // Placement-Ergebnisse (fest, passend zu 47-placement-afternoon.js und 14-14-day1-commons.js):
-//   Nathan 2–1 (Runde 3 gegen Bell verloren; gegen Rowan: 2–1 bzw. 3–0) · Baylee 2–1 (Runde 3 gegen Nordlicht verloren; gegen Rowan
-//   2–1 bzw. 3–0) · Ed 1–2 · Tomi 0–3 (geliehenes Deck, spielt sonst nie) · Tobias 2–1 · Dmitri 1–2 (gegen Rowan in Runde 3: 1–2
+//   (Schweizer System über alle Wohnheime, vollständige Tabelle im Kopf von 47-placement-afternoon.js / PL_TABLE in 05-helpers.js)
+//   Nathan 2–1 (Runde 3 gegen Bell verloren; gegen Rowan: 2–1 bzw. 3–0) · Baylee 2–1 (Runde 3 gegen „a girl with a book“: Helical,
+//   oder Nordlicht, wenn Leona gegen Rowan spielt; gegen Rowan 2–1 bzw. 3–0) · Ed 1–2 · Tomi 0–3 (geliehenes Deck, spielt sonst nie) · Tobias 2–1 · Dmitri 1–2 (gegen Rowan in Runde 3: 1–2
 //   bzw. 2–1) · Viktor zählt nicht mit · Sammy: Runde 1 gegen Fiona verloren (sonst nicht beziffert) · Freddie (Tower) 1–2.
 // Plätze (SPOTS unten, über STORY.talkAt): Tag 1 nach den Placements und abends neue Plätze (Nathan und Baylee bleiben bis 18:00 in
 //   Bungalow 7, dort stehen sie schon über 00-world.js); ab Tag 2 Lücken im Tagesplan von 91-ambient.js gefüllt und Ereignisse:
@@ -152,7 +153,7 @@ TALK("nathan", "classes", [
 ]);
 
 TALK("nathan", "club_fair", [
-  SAY("nathan", `"There's no SHEET for the Battle Team! I asked the freckly guy and he said she's 'at work'! How do you join a thing with no sheet? You can't even sign it wrong!"`, { when: FAIR_ON }),
+  SAY("nathan", `"There's no SHEET for the Battle Team! I asked the guy with the eyebrow scar and he said she's 'at work'! How do you join a thing with no sheet? You can't even sign it wrong!"`, { when: FAIR_ON }),
   SAY("nathan", `"So I signed astronomy. They've got a telescope. You know what you see through a telescope, Rowan? EVIDENCE."`, { when: FAIR_ON }),
   SAY("nathan", `"I joined the astronomy club! You know what you see through a telescope? EVIDENCE."`, { when: NOT(FAIR_ON) }),
   SAY("nathan", `"The Battle Team hasn't got a sheet. Willas says the captain picks people herself. So I'm going to be very, VERY visible."`, { when: NOT(FAIR_ON) }),
@@ -379,6 +380,7 @@ TALK("baylee", "beach", [
       SAY("baylee", `"Don't burn. Go pink." A pause. "Then I'm done."`),
       NAR(`He is very clearly not done.`) ]),
     OPT("Get him into the shade.", { when: BEACH_ON, steps: [
+      { show: "freddie" },
       NAR(`You drag his towel into the shade of the leaning palm, and he lets you. For a while you both watch Freddie swim out to the rock and back, out and back, like a needle sewing.`),
       AFF("baylee", 1, "Got me into the shade") ] })
   ] }
@@ -556,6 +558,7 @@ TALK("ed", "beach", [
       NOTE("ed", "Listens, for once, when somebody tells him plainly that something is actually dangerous.") ]),
     OPT(`"Only one way to find out."`, [
       SAY("ed", `"THAT'S what I said!"`),
+      { show: "sunny" },
       NAR(`From her tall chair, Sunny points at him, then at you, then at the sand, and blows the whistle once. Ed sits.`) ])
   ] }
 ], [
@@ -1457,6 +1460,7 @@ TALK("dmitri", "beach", [
       SAY("dmitri", `"Thank you." He has not opened his eyes. "He had been there since half past two. We had an understanding."`),
       AFF("dmitri", 1, "Moved the crab") ] }),
     OPT("Leave him be.", { when: BEACH_ON, steps: [
+      { show: "nathan" },
       NAR(`You leave him to it. Somewhere behind you Nathan lands a cannonball, and the whole beach cheers. Dmitri does not stir.`) ] }),
     OPT(`"You missed the volleyball."`, { when: NOT(BEACH_ON), steps: [
       SAY("dmitri", `"I heard it." A pause. "Nathan lost loudly. Inya won quietly. It sounded correct."`) ] }),
