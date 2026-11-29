@@ -850,7 +850,7 @@ scene("ferry_livvie", {
         { say: "livvie", alias: "Girl with a clipboard", text: "\"It's a deck box, though. Square corners. I'm only saying, the whole room can see which pocket.\"" }
       ] }
     ] },
-    { say: "livvie", alias: "Girl with a clipboard", text: "\"Livvie Thana. I trade. I run lists. And I play, five a side.\"" },
+    { say: "livvie", alias: "Girl with a clipboard", text: "\"Livvie Thana. I trade. I run lists. And I play, ten a side.\"" },
     LEARN("livvie_x_trader"),
     MET("livvie", "Livvie Thana"),
     { when: (s)=>!!s.flags["follow_nathan"], say: "nathan", text: "\"Rowan, is that girl counting US?\"" },
@@ -877,7 +877,7 @@ scene("ferry_livvie", {
     { text: "A longer pause. The cinnamon is warm and loud and unfair." },
     { say: "livvie", text: "\"Yesterday counts.\"" },
     LEARN("livvie_7"),
-    NOTE("livvie", "Trades, runs lists, plays for five a side. Counted every cinnamon roll sold on the ferry and bought none."),
+    NOTE("livvie", "Trades, runs lists, plays for ten a side. Counted every cinnamon roll sold on the ferry and bought none."),
     { choice: [
       { text: "\"I'm getting one, and I can't manage a whole one this early. Take half off my hands?\"", when: (s)=>(s.coins||0)>=3, steps: [
         { say: "rowan", text: "\"I'm getting one, and I can't manage a whole one this early. Take half off my hands?\"" },
@@ -939,30 +939,30 @@ scene("ferry_livvie", {
       ] }
     ] },
     { time: 8 },
-    { say: "livvie", text: "\"So. Five a side? Or you've more questions. People usually have, once they've seen the clipboard.\"" },
+    { say: "livvie", text: "\"So. Ten a side? Or you've more questions. People usually have, once they've seen the clipboard.\"" },
     { jump: "menu" },
     { label: "again" },
     { when: (s)=>!!s.flags["livvie_fed"] && !s.flags["flag_livvie_played"], text: "There are four crumbs on the edge of the clipboard. She has lined them up." },
-    { when: (s)=>!s.flags["flag_livvie_played"], say: "livvie", text: "\"Rowan. Five a side?\"" },
+    { when: (s)=>!s.flags["flag_livvie_played"], say: "livvie", text: "\"Rowan. Ten a side?\"" },
     { when: (s)=>!!s.flags["flag_livvie_played"], say: "livvie", text: "\"Rowan.\" A small, wry nod at the hatch. \"Forty-four now. She's having a good morning.\"" },
     { time: 2 },
     { label: "menu" },
     { choice: [
-      { text: "\"Five a side. Go on.\"", when: (s)=>(s.coins||0)>=5 && !s.flags["flag_livvie_played"], steps: [
-        { say: "rowan", text: "\"Five a side. Go on.\"" },
-        { say: "livvie", text: "\"Five. Thank you.\"" },
+      { text: "\"Ten a side. Go on.\"", when: (s)=>(s.coins||0)>=10 && !s.flags["flag_livvie_played"], steps: [
+        { say: "rowan", text: "\"Ten a side. Go on.\"" },
+        { say: "livvie", text: "\"Ten. Thank you.\"" },
         { duel: "ferry_livvie", opponent: "livvie", opponentName: "Livvie Thana", mustWin: false,
           onWin: [
             { say: "livvie", text: "\"My deck gives people presents. They hate it.\"" },
-            { coins: 5, text: "She pays out five from a coin purse that is nearly empty." },
+            { coins: 10, text: "She pays out ten from a coin purse that is nearly empty." },
             { say: "livvie", text: "\"…It's the nicest thing I own.\"" },
             AFF("livvie", 2, "Fair game")
           ],
           onLose: [
-            { coins: -5 },
-            { say: "livvie", text: "\"I took five off you.\" Eyes down. \"I'll give you three back if you promise not to say I did.\"" },
+            { coins: -10 },
+            { say: "livvie", text: "\"I took ten off you.\" Eyes down. \"I'll give you five back if you promise not to say I did.\"" },
             { text: "She does not wait for an answer." },
-            { coins: 3 },
+            { coins: 5 },
             AFF("livvie", 2, "Generous")
           ] },
         { scene: "post_livvie" },
@@ -1146,7 +1146,7 @@ scene("chat_livvie", {
         NOTE("livvie", "Says the best cheap cards are made by people who have had to count."),
         { time: 3 }
       ] },
-      { text: "\"What do you play, for your five a side?\"", when: (s)=>!s.flags["deck_known_livvie"] && FMET("livvie")(s), steps: [
+      { text: "\"What do you play, for your ten a side?\"", when: (s)=>!s.flags["deck_known_livvie"] && FMET("livvie")(s), steps: [
         { scene: "deck_livvie" }
       ] },
       { text: "\"What do you play, Livvie?\"", when: (s)=>!s.flags["deck_known_livvie"] && !FMET("livvie")(s), steps: [
@@ -1169,7 +1169,7 @@ scene("chat_livvie", {
 scene("deck_livvie", {
   steps: [
     { when: (s)=>!!s.flags["deck_known_livvie"], end: true },
-    { when: FMET("livvie"), say: "rowan", text: "\"What do you play, for your five a side?\"" },
+    { when: FMET("livvie"), say: "rowan", text: "\"What do you play, for your ten a side?\"" },
     { when: (s)=>!FMET("livvie")(s), say: "rowan", text: "\"What do you play, Livvie?\"" },
     { say: "livvie", text: "\"Crystal Gifts.\" Eyes down, and a small sideways look to see how it lands." },
     { say: "livvie", text: "\"Cooldin opens the Well on turn one. I give you a card a turn. It sits revealed in your hand, and it breaks something.\"" },
@@ -1196,13 +1196,13 @@ scene("post_livvie", {
   steps: [
     DECK("livvie"),
     { when: (s)=>s.duels["ferry_livvie"] !== "won", jump: "lost" },
-    { text: "Livvie counts the five Smug Coins out twice, each coin with great precision." },
+    { text: "Livvie counts the ten Smug Coins out twice, each coin with great precision." },
     { say: "livvie", text: "\"Your Gathering Storm broke a Crystal I handed you. Did you notice?\"" },
     { say: "rowan", text: "\"I noticed. I played around the Well by not taking the first one. It cost me tempo.\"" },
     { say: "livvie", text: "\"That's the intended counter.\" She looks, unexpectedly, impressed. \"Nobody works it out. They all take the gift.\"" },
     { jump: "after" },
     { label: "lost" },
-    { text: "Livvie takes your five Smug Coins and then, half a second later, hands three of them back without looking at you." },
+    { text: "Livvie takes your ten Smug Coins and then, half a second later, hands five of them back without looking at you." },
     { say: "livvie", text: "\"The Crystal Well gave you a Crystal on turn one, and you used it to break my own spell level.\"" },
     { say: "rowan", text: "\"That was the whole plan. Turn your own present against you.\"" },
     { say: "livvie", text: "\"Nobody does that.\" To the clipboard. \"It was quite clever.\" She writes that down as well." },
@@ -1216,7 +1216,7 @@ scene("post_livvie", {
       ] },
       { text: "\"Same again some time?\"", steps: [
         { say: "rowan", text: "\"Same again some time?\"" },
-        { say: "livvie", text: "\"Five a side.\" She has already written it down. \"You're in the column. That's a compliment; it's not a long column.\"" }
+        { say: "livvie", text: "\"Ten a side.\" She has already written it down. \"You're in the column. That's a compliment; it's not a long column.\"" }
       ] }
     ] },
     AFF("livvie", 1, "Talked it through")
@@ -1931,7 +1931,7 @@ scene("isle_livvie", {
     { say: "livvie", alias: "Girl with a clipboard", text: "\"You're Vance. Bungalow seven.\" Eyes down. \"Don't be alarmed. I've got everyone down. It's not personal, it's a column.\"" },
     TELL("livvie", "rowan_x_bungalow7"),
     { say: "rowan", text: "\"Rowan. What's the column for?\"" },
-    { say: "livvie", alias: "Girl with a clipboard", text: "\"Who's where, and what they've got that they'll swap. Livvie Thana. I trade. I run lists. I play, five a side. Sorry — I ought to have said that first, it sounds better in that order.\"" },
+    { say: "livvie", alias: "Girl with a clipboard", text: "\"Who's where, and what they've got that they'll swap. Livvie Thana. I trade. I run lists. I play, ten a side. Sorry — I ought to have said that first, it sounds better in that order.\"" },
     LEARN("livvie_x_trader"),
     MET("livvie", "Livvie Thana"),
     { jump: "beat" },

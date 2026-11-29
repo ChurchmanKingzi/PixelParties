@@ -375,7 +375,7 @@ scene("talk_eberhart_week2", {
     ...OPEN("eberhart", "week2"),
     { when: D8, say: "eberhart", text: "\"The printed sheet. I have climbed. Not far. Correctly.\" He says it as if reading out a weather report. \"Seven bouts this week. Five won. Two I learned from.\"" },
     { when: (s) => s.day > 8, say: "eberhart", text: "\"The sheet goes up on Mondays at a quarter to eight. Between Mondays I do not look. More than once a week is nerves.\"" },
-    { say: "eberhart", text: "\"Coach Delgado has given me the harder regimen in full. Five in the morning is now half past four. I have thanked her by doing it.\"" },
+    { say: "eberhart", text: "\"Coach Delgado has given me the harder regimen in full. Five in the morning is now half past four. I have thanked her by doing it.\" A pause. \"Not in the gym. Before seven the gym is the Battle Team's, door shut. Mine is the sea and the Terrace steps.\"" },
     LEARN("eberhart_x_harder_regimen", "eberhart_1"),
     { when: (s) => s.day >= 16 && s.day <= 18, say: "eberhart", text: "\"Freshman Cup registration closes on Thursday, at the registrar's table on the Terraces. First-years only. No fee.\" A pause. \"I have registered. I mention it so that you will not be surprised to see me there.\"" },
     { choice: [
@@ -695,7 +695,7 @@ scene("talk_teobalt_evening1", {
       { text: "\"About Thursday. I might not make it. We'll see.\"", when: F("teobalt_thursday"), steps: [{ say: "rowan", text: "\"About Thursday. I might not make it. We'll see.\"" },
         { say: "teobalt", text: "\"We'll see.\" He writes it down, and you can see it goes in the wrong color. \"I'll keep the line open. Lines are cheap. Keeping them is the whole point of having them.\"" },
         LEARN("teobalt_dislike_2"), AFF("teobalt", -1, "Wavered on a promise")] },
-      { text: "\"Which way is the Commons tour going?\"", steps: [{ say: "rowan", text: "\"Which way is the Commons tour going?\"" }, { say: "teobalt", text: "\"Fountain, library, Lecture Hall, the domes, the long way round the arena, and back down the avenue. You'll walk two kilometers and see nothing you can eat. Take a roll from Mama's.\"" }] },
+      { text: "\"Which way is the Commons tour going?\"", steps: [{ say: "rowan", text: "\"Which way is the Commons tour going?\"" }, { say: "teobalt", text: "\"Fountain, store, library, round the arena, the domes, the Terraces, lunch, and then the long way back by the gate. You'll walk two kilometers and see nothing you can eat. Take a roll from Mama's.\"" }] },
       { text: "\"Get some sleep, Teobalt.\"", steps: [{ say: "rowan", text: "\"Get some sleep, Teobalt.\"" }, { say: "teobalt", text: "\"At eleven. It's on the rota.\" A pause. \"Thank you. People don't often say it as if they mean it.\"" }, LEARN("teobalt_like_7"), AFF("teobalt", 1, "Told him to rest, and meant it")] }] },
     ...CLOSE("teobalt", "evening1", { again: AGAIN1("teobalt", "\"A hundred and ninety. Still. The Quad is very consistent. I approve of the Quad.\"", "\"Quarter to eight. The board. Bring your eyes and leave your nerves; there's no room on the list for nerves.\"") })
   ]
@@ -707,7 +707,7 @@ scene("talk_teobalt_day2", {
       { when: BOARD, text: (s) => MT("teobalt")(s) ? "Teobalt stands a little in front of the board with his clipboard, ticking names as they clatter into place, as if the board might otherwise lose some." : "A boy in a long red coat stands a little in front of the board with his clipboard, ticking names as they clatter into place, as if the board might otherwise lose some." }]),
     { say: "teobalt", text: "\"A hundred and forty-four. I counted them in as they came up. All present.\" A small, private satisfaction. \"The board doesn't need me. It's nice to be sure.\"" },
     LEARN("teobalt_x_measures"),
-    { when: BEF(9), say: "teobalt", text: (s) => "\"Orientation at nine, then tours by dorm from the fountain at eleven. " + (F("talk_teobalt_evening1_seen")(s) ? "The Commons tour still has the longest walk. " : "The Commons tour has the longest walk and the shortest guide. ") + "I've told the guide. She said, 'Thanks, Fullington.' She knew my name. I'm not sure how I feel about that.\"" },
+    { when: BEF(9), say: "teobalt", text: (s) => "\"Orientation at nine, then tours by dorm from the fountain at eleven. " + (F("talk_teobalt_evening1_seen")(s) ? "The Commons tour still has the longest walk. " : "The Commons tour has the longest walk and the shortest guide. ") + "I've told the guide. He said, 'Thanks, Fullington.' She knew my name. I'm not sure how I feel about that.\"" },
     { when: AFT(9), say: "teobalt", text: "\"Orientation ran nine minutes over. I timed it. I don't blame the Chancellor. Nine minutes is the length of a good argument.\"" },
     Object.assign({}, LEARN("teobalt_x_measures"), { when: AFT(9) }),
     { when: AFT(12), say: "teobalt", text: "\"Classes tomorrow. First bell at twenty to nine. Check the timetable on the Lecture Hall door; it's been changed twice since breakfast and nobody has said so.\"" },
@@ -1090,7 +1090,7 @@ scene("talk_cas_post_placement", {
     TELL("cas", "rowan_x_placement_record", "rowan_x_first_table"),
     { choice: [
       { text: "\"Do you love boats, or just this one?\"", steps: [{ say: "rowan", text: "\"Do you love boats, or just this one?\"" }, { when: NOT(KN("cas_x_boats")), say: "cas", text: "\"All of them. A boat is a sentence that knows where it's going.\" He watches the ferry. \"But this one brought us.\"" }, { when: KN("cas_x_boats"), say: "cas", text: "\"All of them. I've told you what a boat is, folks; the box stands by it.\" He watches the ferry. \"But this one brought us.\"" }, { say: "cas", text: "\"I wanted to see it off properly. Somebody should.\"" },
-        { say: "cas", text: "\"Wednesdays and Saturdays she comes back. Mid-morning, post and parcels. I've already decided I'll be here for every one. That's a lot of Wednesdays. I'm looking forward to all of them.\"" },
+        { say: "cas", text: "\"Wednesdays and Saturdays she comes back. Mid-morning, post and parcels. I've already decided I'll watch every one come in, if the timetable lets me. That's a lot of Wednesdays. I'm looking forward to all of them.\"" },
         LEARN("cas_like_3", "cas_x_saw_ferry_off", "cas_x_boats"), AFF("cas", 1, "Asked about the boats"), NOTE("cas", "Came down to the pier on the first afternoon to see the ferry off \"properly\", because somebody should.")] },
       { text: "\"Who did you get as a roommate?\"", steps: [{ say: "rowan", text: "\"Who did you get as a roommate?\"" }, { say: "cas", text: "\"Rafa Okonjo. Room 103.\" The hand opens, delighted. \"The man has unpacked a cast-iron pan before his shirts. He doesn't mind noise, folks. He *makes* noise. It sizzles.\"" },
         { say: "cas", text: "Off air, quieter: \"I asked for someone who wouldn't mind me. I think I got someone who won't even notice. That's better, actually. That's much better.\"" },
@@ -1472,7 +1472,7 @@ DESC.marit = "A girl with flame-orange hair, orange enamel clips and a black jac
 POOL.marit = [
   { w: HASE("marit"), t: (s) => { const e = NEXTE(s, "marit"); return "\"**COMING SOON!** " + CAP(e.what) + "! " + CAP(e.when) + "! " + CAP(e.where) + "!\" Ordinary: \"I read the noticeboard so other people don't have to. It's a public service.\""; } },
   { w: AND(FROM(9), (s) => DOW(s) === 1 || DOW(s) === 4, (s) => s.minutes < 1260), t: "\"The Top Deck's live tonight at seven! I'm *reacting* from the second row!\" Ordinary: \"If you come, sit where the camera can't see you. It finds me anyway. It's a gift.\"" },
-  { w: AND(EVE, (s) => s.minutes < 1150), t: "\"Sunset at seven, *exactly*, like a shop closing!\" Ordinary: \"I'll be on your beach. I'm always on your beach. Mama's started waving.\"" },
+  { w: AND(EVE, (s) => s.minutes < 1150), t: "\"Sunset at seven, *exactly*, like a shop closing!\" Ordinary: \"Watch it from your beach. Best seat on the island.\"" },
   { w: AND(MORN, FROM(2)), t: "\"Good *MORNING!*\" Ordinary: \"I warm up at the arch of the gate every morning. The arch is the only audience on the island that never misses a cue.\"" },
   { w: WKE, t: "\"Lilia Mann is off the island again! *Playing for MONEY!* Fourth year, number one, and I've never once seen her face.\" Ordinary: \"I've got a reaction ready for when I do. It's my best one.\"" },
   { w: FROM(8), t: (s) => "\"I check the sheet every Monday for two names: mine, and " + (F("marit_cast_rowan")(s) ? "my brooding stranger's" : "yours") + ".\" Ordinary: \"You're doing fine. I'd tell you if you weren't. Loudly.\"" },
@@ -1520,7 +1520,7 @@ scene("talk_marit_evening1", {
     { when: (s) => s.minutes < 1170, say: "marit", text: "\"*Seven o'clock!* Exactly as the porter promised! Down it goes, like a *CURTAIN!*\" Ordinary: \"I came down to see if it really does it all at once. It really does.\"" },
     { when: (s) => s.minutes >= 1170, say: "marit", text: "\"You *missed* it! At seven, like a *CURTAIN!* Whoosh!\" Ordinary: \"It really does it all at once. I'm going to need a minute to forgive it.\"" },
     LEARN("marit_x_long_evenings"),
-    { say: "marit", text: "\"Rare Hall dines under a portrait of a man with a quill. The Commons had *eighteen people* and *one pot*, and I could hear the laughing from the road. I'm coming down here for every sunset. I've decided.\"" },
+    { say: "marit", text: "\"Rare Hall dines under a portrait of a man with a quill. The Commons had *eighteen people* and *one pot*, and I could hear the laughing from the road. I'd come down here for every sunset, if they let me. I've decided.\"" },
     LEARN("marit_x_sunsets"),
     { when: SUPPED, say: "marit", text: "\"Was it as good as it sounded? Tell me one thing that happened. Something *small*. Small things are the best props.\"" },
     { when: SUPPED, say: "rowan", text: "\"Someone took the pepper mill apart during grace.\"" },
@@ -2684,14 +2684,14 @@ scene("talk_victoria_club_fair", {
     ...OPEN("victoria", "club_fair", [
       { when: FAIR, text: (s) => MT("victoria")(s) ? "On her bench at the edge of the Quad Victoria sits under her parasol as far from the Club Fair as the Quad allows, watching it as one watches weather out at sea." : "On her bench at the edge of the Quad a girl in ribbons and ruffles sits under her parasol as far from the Club Fair as the Quad allows, watching it as one watches weather out at sea." }]),
     { when: FAIR, say: "victoria", text: "\"A great many people are shouting about clubs. Pippa wrote CLUB FAIR, 2:30 — OPTIONAL on my card. I have opted to observe.\"" },
-    { when: NOT(FAIR), say: "victoria", text: "\"There was a Club Fair. I observed it from this bench. Pippa had written OPTIONAL on my card, and I opted.\"" },
+    { when: NOT(FAIR), say: "victoria", text: "\"There was a Club Fair. I observed it from my bench. Pippa had written OPTIONAL on my card, and I opted.\"" },
     LEARN("victoria_5", "victoria_dislike_3"),
     { say: "victoria", text: "\"The theater club's banner was very good. The letters lean, as people lean when they are hurrying toward something they want. Miss Lafayette painted it. Miss Solberg stood on a trunk below it, which was less good, but more like her.\"" },
     LEARN("eloise_x_theater_banner", "marit_x_theater_recruiter"),
     TELL("victoria", "eloise_x_theater_banner", "marit_x_theater_recruiter"),
     { choice: [
       { text: "\"Is there a club you'd want, if it were quiet?\"", steps: [{ say: "rowan", text: "\"Is there a club you'd want, if it were quiet?\"" }, { say: "victoria", text: "\"A club for sitting by the fountain at four.\" She considers it. \"It would have very few members and no meetings. I should like to be its president.\"" }, LEARN("victoria_x_fountain_club"), AFF("victoria", 1, "Asked what she would want"), NOTE("victoria", "Would found \"a club for sitting by the fountain at four\", with very few members and no meetings.")] },
-      { text: "\"Which stall did you like best, from here?\"", steps: [{ say: "rowan", text: "\"Which stall did you like best, from here?\"" }, { say: "victoria", text: "\"The Judge Circle's. Miss Al-Sayed sat at it for an hour without anybody coming, and did not once look as though she minded. That is very good posture.\"" }] },
+      { text: "\"Which stall did you like best, from your bench?\"", steps: [{ say: "rowan", text: "\"Which stall did you like best, from your bench?\"" }, { say: "victoria", text: "\"The Judge Circle's. Miss Al-Sayed sat at it for an hour without anybody coming, and did not once look as though she minded. That is very good posture.\"" }] },
       { text: "\"Can I fetch you a leaflet from anywhere?\"", steps: [{ say: "rowan", text: "\"Can I fetch you a leaflet from anywhere?\"" }, { say: "victoria", text: "\"No, thank you. But it was a kind question, and you asked it instead of doing it.\"" }, AFF("victoria", 1, "Asked instead of doing")] }] },
     ...CLOSE("victoria", "club_fair", { desc: true, lines: [{ w: FAIR, t: "\"Still observing. It is very loud weather today.\"" }] })
   ]
@@ -2880,6 +2880,16 @@ FILL("mikoto", "main_gate", ["gate", 21, 18], (s) => WEEKDAY(s) && s.minutes >= 
 FILL("eloise", "commons_shore", ["commons", 20, 37], (s) => s.day >= 2 && s.minutes >= 1020 && s.minutes < 1140, "sunset");
 FILL("teobalt", "rare_lobby", ["gate__0", 10, 13], (s) => s.day >= 2 && s.minutes >= 1080 && s.minutes < 1260, "eve");
 FILL("eberhart", "gym", ["campus_sw__3", 14, 6], (s) => s.day >= 2 && s.minutes >= 420 && s.minutes < 510, "dawn");
+
+// ── Orts-Prüfung (Runde 10): Szenen, deren Hauptteil nur an einem Ort stimmt (Beach Day an der Cove). Steht die Figur woanders
+//    (vorher auf dem Campus, abends Lobby/Quad/Leuchtturm), springt die Szene zum Wiedersehens-Teil (again: Smalltalk-Vorrat);
+//    der Hauptteil bleibt für das Treffen an der Cove offen (_seen wird nicht gesetzt). Wer die Figur noch nicht kennt, lernt sie
+//    erst kennen (MEETS). STORY.talkHelp.place (06-talk.js) sieht, wo die Figur gerade auf der Karte steht.
+const GATE = (key, id, lid) => { const sc = STORY.scenes[key]; if (!sc || !Array.isArray(sc.steps)) return;
+  sc.steps.splice(1, 0, { when: (s) => !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id, lid)(s), jump: "gate_off" });
+  sc.steps.push({ end: true }, { label: "gate_off" }, { when: NEW(id), jump: "gate_meet" }, { jump: "again" },
+    { label: "gate_meet" }, ...(MEETS[id] || []), { jump: "again" }); };
+["mikoto", "teobalt", "junho", "cas", "eloise", "sunny", "pippa", "victoria", "rafa"].forEach((id) => GATE("talk_" + id + "_beach", id, "beach_cove"));
 
 })(defineWorld, defineScene);
 </script>

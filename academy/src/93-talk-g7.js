@@ -324,7 +324,7 @@ const CHAT = {
     "\"Gossip's currency. I give fair change.\"",
     "\"The Judge Circle's Mondays at seven, up the hill. I come up for it. Say hi.\"",
     "\"Say hello before you ask a price. That's the whole secret.\"",
-    "\"Hot in here. Dex won't open the back door. 'Sea air warps foils.' He's right. I'm still hot.\"",
+    { when: ON(/^town_north__2$/), t: "\"Hot in here. Dex won't open the back door. 'Sea air warps foils.' He's right. I'm still hot.\"" },
   ],
   josie: [
     "\"Same again?\"",
@@ -1515,7 +1515,7 @@ scene("talk_vivienne_town", {
       { text: "\"Seen anyone interesting together in town today?\"", steps: [ME("\"Seen anyone interesting together in town today?\""),
         { say: "vivienne", text: "\"Dozens.\" She lowers the sunglasses one inch, and raises them again. \"And not one of them will hear it from me, darling. Neither will you. That's the whole trick of being trusted.\"" },
         LEARN("vivienne_dislike_6"), AFF("vivienne", -1, "Fished for gossip")] },
-      { text: "Leave her to the harbor." }] },
+      { text: "Leave her to her coffee." }] },
     TIPSTEP("vivienne", "c", TPL.vivienne, ["town", "lastcart"]),
     ...ENDR("vivienne", "talk_vivienne_town", ["\"Same table next weekend. I'm a creature of habit, and the light's good.\""])
   ]

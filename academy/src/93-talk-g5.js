@@ -47,8 +47,11 @@ function SCHED(id, rows) {
     const before = prev.slice();
     const when = (s) => { try { return !!s && !!cond(s) && !before.some(c => c(s)); } catch (e) { return false; } };
     prev.push(cond);
-    STORY.talkAt.push({ id, lid, spot, when, tag: "g5" + tag });
-    (PLACES[id] = PLACES[id] || {})[tag] = when;
+    const t = { id, lid, spot, when, tag: "g5" + tag };
+    STORY.talkAt.push(t);
+    // HERE liest t.when zur Laufzeit: 99-talk-route.js wickelt es in die Abendregel (STORY.evening) ein, danach gilt ein Platz,
+    // den die Figur abends verlassen hat, auch für HERE nicht mehr (Orts-Prüfung, Runde 10)
+    (PLACES[id] = PLACES[id] || {})[tag] = (s) => !!t.when(s);
   }
 }
 const HERE = (id, tag) => (s) => !!(PLACES[id] && PLACES[id][tag] && PLACES[id][tag](s));
@@ -377,7 +380,7 @@ TALK("ophelia", "town", {
 });
 TALK("ophelia", "beach", {
   main: [
-    "\"The whole Commons is at the cove. I can hear them from here.\" She doesn't seem to mind.",
+    "\"The whole Commons is at the cove. You can hear them all the way up on campus.\" She doesn't seem to mind.",
     "\"Half of Rare Hall went down at two with towels. The other half said they weren't going and went at three.\"",
     "\"I don't swim in front of people. I swim at six when the pool is empty. That isn't a secret, it's a timetable.\"",
     LEARN("ophelia_x_swims_at_six"),
@@ -845,7 +848,7 @@ TALK("saoirse", "week2", {
     { when: (s) => s.day <= 12 && !!s.flags["met_freya"], say: "saoirse", text: "\"Your Freya's having a party at the cove on Friday. I said I'd come. I always come to things on beaches.\"" },
     { when: (s) => s.day <= 12 && !!s.flags["met_freya"], ...LEARN("freya_x_cove_party") },
   ],
-  again: [N("\"Wildcard.\" A lazy salute with two fingers, and she's back to watching the water.")],
+  again: [N("\"Wildcard.\" A lazy salute with two fingers, and she's back to what she was doing.")],
 });
 TOD("saoirse", ["post_placement", "day2", "classes", "club_fair", "bonfire", "town", "beach", "week2"], [
   "\"I hear you lot played truth or dare round the fire last night, with candles. Brave.\"",
@@ -1358,11 +1361,11 @@ TALK("shirin", "town", {
 });
 TALK("shirin", "beach", {
   main: [
-    "\"Beach day. I'm working. I'll go down at four and get sunburned for exactly one hour, like a responsible adult.\"",
-    "\"Somebody has to be here for the ones who panic on a Sunday. There's always one. Sometimes it's me.\"",
+    (s) => PLAN("shirin", "gym")(s) ? "\"Beach day. I worked. I went down at four and got sunburned for exactly one hour, like a responsible adult.\"" : "\"Beach day. I'm working. I'll go down at four and get sunburned for exactly one hour, like a responsible adult.\"",
+    (s) => PLAN("shirin", "gym")(s) ? "\"Somebody has to be at the tutor desk for the ones who panic on a Sunday. There's always one. Sometimes it's me.\"" : "\"Somebody has to be here for the ones who panic on a Sunday. There's always one. Sometimes it's me.\"",
     LEARN("shirin_x_sometimes_panics"),
   ],
-  again: ["\"Four o'clock. One hour. Then sunburn.\""],
+  again: [(s) => s.minutes < 960 ? "\"Four o'clock. One hour. Then sunburn.\"" : "\"One hour of sunburn. Exactly one. Very responsible.\""],
 });
 TALK("shirin", "week2", {
   main: [

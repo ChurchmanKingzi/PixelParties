@@ -101,7 +101,7 @@ const PLAN = [
   ["bex", "studio", "broadcast_studio", ["campus_east__1", 10, 9], WD, "11:00", "14:00"],
   ["bex", "east", "broadcast_studio", ["campus_east", 34, 17], WD, "14:00", "18:00"],
   ["bex", "studio", "broadcast_studio", ["campus_east__1", 10, 9], ON(TUE, FRI), "18:30", "21:00"],
-  ["bex", "bar", "bar", ["harbour__1", 16, 5], NOT(TUE), "21:30", "23:59"],
+  ["bex", "bar", "bar", ["harbour__1", 16, 5], AND(NOT(TUE), (s) => !(s.day >= 11 && (s.day - 11) % 14 === 0)), "21:30", "23:59"],   // nicht an Movie-Night-Abenden (jeder zweite Donnerstag ab Tag 11; Bex am Projektor)
   ["bex", "town", "main_street", ["town_north", 40, 16], WE, "12:00", "18:00"],
   ["imara", "jobs", "job_board", ["gate__2", 7, 5], D2, "11:00", "14:00"],
   ["imara", "council", "council_room", ["campus_core__6", 5, 10], ON(MON, THU), "14:00", "17:00"],
@@ -214,7 +214,8 @@ const OTHERS = {};
 const othersOf = (sp) => { if (!OTHERS[sp]) { OTHERS[sp] = []; for (const l of Object.values(W.locations)) for (const o of (l.objects || [])) if (!o._amb && o.sprite === sp) OTHERS[sp].push(o); } return OTHERS[sp]; };
 const shown = (o, s) => { try { return typeof o.when === "function" ? !!o.when(s) : (typeof cmpCond === "function" ? cmpCond(s, o.when) : o.when == null); } catch (e) { return false; } };
 const busyElsewhere = (sp, s) => othersOf(sp).some(o => shown(o, s));
-const todLate = (s) => !!DAYS.todTonight(s) && (s.minutes >= 1290 || s.minutes < 330);
+// An Tag 5 läuft vorher der Bonfire Mixer an derselben Feuerstelle (52-bonfire.js): dort erst ab 22:10, sonst stünde sie leer
+const todLate = (s) => !!DAYS.todTonight(s) && (s.minutes >= (s.day === 5 ? 1330 : 1290) || s.minutes < 330);
 // ── ABENDREGEL (Wunsch des Autors: „Abends, so ab acht, sollten die NPCs beginnen, sich in ihre Räume/Bungalows zu begeben …
 //    Man sollte spüren, dass Zeit vergeht“). Gilt für alle Plätze dieser Datei (active), für STORY.talkAt (99-talk-route.js
 //    wickelt jedes when ein) und setzt die Figuren dort ab, wo sie wohnen (Heim-Figuren, ebenfalls in 99-talk-route.js).
@@ -350,10 +351,12 @@ const LOCKS = {
   campus_west__0: [AND(WD, H("15:00", "18:00")), (s) => "Both doors are chained. A card behind the glass: BATTLE TEAM PRACTICE · WEEKDAYS 3–6 PM · STANDS OPEN DURING PRACTICE."
     + (s.day === 1 ? " Chalked underneath: FIRST PRACTICE OF TERM · TUESDAY. So, tomorrow at three." : DOW(s) >= SAT ? " It's the weekend. Nothing for me in there till Monday." : s.minutes < 900 ? " Not till three, then." : " Nothing for me in there now.")],
   campus_core__0: [H("08:00", "22:00"), "The Library is dark. OPEN 8 AM TO 10 PM · SILENCE, PLEASE."],
-  // Testfassung: Orientation (Tag 2, 09:00) und Unterricht (ab Tag 3, werktags 09:00–10:30 und 11:30–13:00) laufen ohne Szene;
-  // der Satz sagt nur, was gerade drinnen ist.
-  campus_core__1: [NEVER, (s) => s.day === 1 ? "Kowalczyk Lecture Hall. Nobody is lecturing anybody yet. A card on the doors: ORIENTATION · TOMORROW · 9 AM."
+  // Orientation (Tag 2, Türen 08:30–10:54) spielt 50-orientation.js (STORY.orientation.open); Unterricht (ab Tag 3, werktags
+  // 09:00–10:30 und 11:30–13:00) läuft noch ohne Szene; der Satz sagt nur, was gerade drinnen ist.
+  campus_core__1: [(s) => !!(STORY.orientation && STORY.orientation.open(s)), (s) => s.day === 1 ? "Kowalczyk Lecture Hall. Nobody is lecturing anybody yet. A card on the doors: ORIENTATION · TOMORROW · 9 AM."
     : s.day === 2 && s.minutes < 540 ? "Kowalczyk Lecture Hall. ORIENTATION · 9 AM, says the card on the doors. Still locked."
+    : s.day === 2 && s.minutes < 660 && s.flags && s.flags.or_hall_left ? "I walked out of Orientation. Walking back in, in front of everyone, isn't going to happen."
+    : s.day === 2 && s.minutes >= 654 && s.minutes < 660 ? "Kowalczyk Lecture Hall. Empty again: the whole first year has gone down to the fountain."
     : s.day === 2 && s.minutes < 660 ? "Kowalczyk Lecture Hall. Behind the doors, a microphone and the whole first year being welcomed. Orientation."
     : s.day >= 3 && DOW(s) <= FRI && (H("09:00", "10:30")(s) || H("11:30", "13:00")(s)) ? "Kowalczyk Lecture Hall. A lecture is on; the doors stay shut till the bell."
     : "Kowalczyk Lecture Hall. Empty between lectures, and I'm not about to sit in an empty one."],

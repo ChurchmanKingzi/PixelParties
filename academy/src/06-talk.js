@@ -44,6 +44,16 @@
   // at(…): gilt in diesen Stufen – am Truth-or-Dare-Tag auch, wenn die Stufe des Tages passt (Plätze verschwinden dann nicht)
   const at = (...eps) => (s) => eps.indexOf(epoch(s)) >= 0 || eps.indexOf(baseEpoch(s)) >= 0;
   STORY.epochs = EPOCHS; STORY.epoch = epoch; STORY.baseEpoch = baseEpoch; STORY.talkAt = STORY.talkAt || [];
-  STORY.talkHelp = { hours, at, both: (a, b) => (s) => a(s) && b(s) };
+  // place(id, s): Ort der Geschichte, an dem die Figur gerade auf der Karte steht (wie mapPeople in _tail.html, samt Abendregel
+  // und Heimplätzen der Abendregel), sonst null. Für Zeilen, die nur an einem Ort stimmen: STORY.talkHelp.at_(id, "quad", …)(s).
+  const shownObj = (o, s) => { try { return typeof o.when === 'function' ? !!o.when(s) : (typeof cmpCond === 'function' ? !!cmpCond(s, o.when) : o.when == null); } catch (e) { return false; } };
+  function place(id, s) {
+    const L = STORY.world && STORY.world.locations; if (!L || !s) return null;
+    if ((s.flags || {})['follow_' + id]) return null;
+    for (const [lid, loc] of Object.entries(L)) for (const o of loc.objects || []) if (o.sprite === id && shownObj(o, s)) return lid;
+    return null;
+  }
+  const at_ = (id, ...lids) => (s) => lids.indexOf(place(id, s)) >= 0;
+  STORY.talkHelp = { hours, at, both: (a, b) => (s) => a(s) && b(s), place, at_ };
 })();
 </script>

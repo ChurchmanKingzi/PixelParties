@@ -130,6 +130,10 @@ const EVTS = [
   { d: 8, from: 1140, to: 1245, txt: "the first Judge Circle in Seminar Room 2B", det: "seven o'clock; bring a ruling you got wrong" },
   { d: 9, from: 1110, to: 1180, txt: "the Top Deck premiere at the Broadcast Studio", det: "doors at half past six" },
   { d: 10, from: 840, to: 1080, txt: "the deadline to countersign your list at the council clerk's desk", det: "two till six, or it costs ten places" },
+  // Ankündigungen (Runde 10): Movie Night (Bibel movie_night_1, sichtbar ab Tag 6) und die Strandparty an der Cove (freya_first_friday, ab Tag 9);
+  // EVNEXT nennt sie höchstens zwei Tage vorher, also innerhalb der Sichtbarkeit. Nur Termin und Ort.
+  { d: 11, from: 1170, to: 1320, txt: "Movie Night in the Student Lounge", det: "seats from half past seven, the film at eight" },
+  { d: 12, from: 1230, to: 1380, txt: "the beach party at Driftwood Cove", det: "from half past eight" },
   { d: 15, from: 900, to: 1005, txt: "the first Founder's Story Hour in Chuck's workshop", det: "three o'clock" },
   { d: 16, from: 1110, to: 1275, txt: "Freshman Cup practice night on the Terraces", det: "half past six, and the registration table is there" },
   { d: 19, from: 480, to: 900, txt: "the Freshman Cup", det: "the roster goes up on the arena doors at eight" },
@@ -592,9 +596,10 @@ TALK("jessica", "bonfire", {
 
 TALK("jessica", "town", {
   main: [
-    { when: (s) => s.day === 6 && s.minutes >= 1080, jump: "market" },
+    { when: (s) => s.day === 6 && s.minutes >= 1110, jump: "market" },
     { when: (s) => s.day !== 6, jump: "sun" },
-    JE(`"Georgie is in the café with a hot chocolate and a book. I am in here with a decision." Through the boutique window a hat on a stand looks back at her. "I have tried on eleven. I shall buy none of them, and then one for her."`),
+    JE((s) => s.minutes < 840 ? `"Georgie is in the café with a hot chocolate and a book. I am in here with a decision." Through the boutique window a hat on a stand looks back at her. "I have tried on eleven. I shall buy none of them, and then one for her."`
+      : `"This morning Georgie had the café, a hot chocolate and a book. I had Maison Topdeck and a decision." A small pause. "I tried on eleven hats. I bought none of them, and then one for her."`),
     LEARN("jessica_x_town_with_georgie"),
     JE(`"Tonight I have planned the Night Market. Lanterns at six, the last cart at half past nine. I have it written on a card." She shows you the card. It is engraved.`),
     LEARN("jessica_2"),
@@ -807,7 +812,7 @@ TALK("anni", "classes", {
         AN(`"Nobody 'won'. It is a date, not a duel." The flush, faintly. "…Professor Ashdown said mine was more precise and hers more useful. I am still deciding which I would rather have been told."`),
         AFF("anni", 1, "Asked how it went")]),
       OPT(`"Are you blushing?"`, [
-        AN(`"It is warm in here." The flush climbs to her hairline regardless. "Remarking on the color of a person's face is not a ruling, Mr. Vance. It is only rude."`),
+        AN(`"It is warm." The flush climbs to her hairline regardless. "Remarking on the color of a person's face is not a ruling, Mr. Vance. It is only rude."`),
         AFF("anni", -1, "Teased me about blushing")]),
       OPT(`"Sounds like you've found a friend."`, [
         AN(`"A colleague." Instantly. Then, after a moment, as if checking the paragraph: "It is possible to have both."`)])
@@ -863,7 +868,7 @@ TALK("anni", "bonfire", {
 
 TALK("anni", "town", {
   main: [
-    { when: (s) => !(s.day === 6 && s.minutes >= 1080), jump: "day" },
+    { when: (s) => !(s.day === 6 && s.minutes >= 1140), jump: "day" },
     IF((s) => s.minutes >= 1140 && s.minutes < 1290, N("At the edge of the Night Market, where the lanterns give out, Anni stands with her book under her arm and watches the clock on the old customs house.")),
     AN(`"The last cart is at half past nine. Seven residents of the Tower are still in this yard. I am not here to collect them." A pause. "I am here in case they need collecting."`),
     LEARN("anni_x_keeps_count"),
@@ -1029,7 +1034,7 @@ TALK("ashton", "club_fair", {
     IF((s) => s.day === 3 && s.minutes >= 870 && s.minutes < 1020, N("At the theater stall Ashton has been handed a script, and holds it the way he holds roses: for effect, with the thorns already off.")),
     AS(`"I've joined the Little Theater. Purely for the lighting. Everybody looks better under a gel." He fans himself with the script. "And they're short of a lead who doesn't mind being upstaged."`),
     LEARN("ashton_x_clubs"),
-    AS(`"Somebody at this stall says I'm 'structurally a villain'. I've decided to take it as a compliment to my cheekbones."`),
+    AS((s) => s.day === 3 && s.minutes >= 870 && s.minutes < 1020 ? `"Somebody at this stall says I'm 'structurally a villain'. I've decided to take it as a compliment to my cheekbones."` : `"Somebody at the theater stall said I'm 'structurally a villain'. I've decided to take it as a compliment to my cheekbones."`),
     { choice: [
       OPT(`"What's the play?"`, [
         AS(`"Something with a duel at the end, a letter nobody reads in time, and a man who says the wrong thing beautifully." A small, crooked pause. "I'm told I won't need much rehearsal."`),
@@ -1109,6 +1114,7 @@ TALK("ashton", "town", {
 
 TALK("ashton", "beach", {
   main: [
+    { when: (s) => !(s.day === 7 && s.minutes >= 840 && s.minutes < 1020), jump: "off" },
     IF((s) => s.day === 7 && s.minutes >= 840 && s.minutes < 1020, N("Ashton has colonized a deck chair at the dry end of the cove, fully dressed, under a parasol he did not bring, at a careful distance from the sand.")),
     AS(`"I'm here for the volleyball, Vance. Somebody has to lose to Saoirse with dignity, and nobody else has the shoes for it."`),
     LEARN("ashton_dislike_5"),
@@ -1121,7 +1127,13 @@ TALK("ashton", "beach", {
       OPT(`"Mind if I take the other chair?"`, [
         AS(`"It's a free chair. That's what's so unnerving about the Commons, Vance. All the chairs are free." He pats it anyway.`),
         AFF("ashton", 1, "Sat with me")])
-    ] }
+    ] },
+    { jump: "done" },
+    { label: "off" },
+    AS((s) => s.minutes < 840 ? `"Beach day, Vance. I'm going down for the volleyball. Somebody has to lose to Saoirse with dignity, and nobody else has the shoes for it."`
+      : `"I went down for the volleyball, Vance. Somebody had to lose to Saoirse with dignity, and nobody else had the shoes for it." He inspects a cuff. "Not a grain of sand. A triumph of the will."`),
+    LEARN("ashton_dislike_5"),
+    { label: "done" }
   ],
   again: [AS(`"Still dry, Vance. A triumph of the will."`)]
 });
@@ -1454,7 +1466,7 @@ TALK("magnus", "evening1", {
         MA(`"In a minute." He checks the tablet. "The flaps reset at midnight. I want to hear what that sounds like."`)]),
       OPT(`"What happens once we're up there?"`, [
         MA(`"Ranked counts from tomorrow. Twenty places either way. Win and you swap with them." He says it as if reciting a favorite poem. "Every result stamped by the registrar, or it didn't happen."`),
-        MA(`"Twenty places. You and I are in range." A pause, quite deliberate. "I'm only mentioning it."`)])
+        MA((s) => Math.abs(((s.vars || {}).ladder || 121) - 121) <= 20 ? `"Twenty places. You and I are in range." A pause, quite deliberate. "I'm only mentioning it."` : `"Twenty places. You and I aren't, quite." A pause, quite deliberate. "Yet. I'm only mentioning it."`)])
     ] },
     N("Behind you, the Commons is still singing something, very badly, from the far side of the hill. Magnus tilts his head at it as though logging the key.")
   ],
@@ -1507,7 +1519,7 @@ TALK("magnus", "club_fair", {
   main: [
     IF((s) => s.day === 3 && s.minutes >= 870 && s.minutes < 1020, N("Between the Chess Club and the Swim Squad there is a gap in the row of folding tables, just wide enough for one more. Magnus is standing in it with his tablet, looking at the grass as if a sign-up sheet might grow out of it.")),
     MA(`"The Battle Team hasn't got a table. Every club on this island has a table. I've walked the whole Quad twice."`),
-    MA(`"The vice-captain has a number for everyone. Everyone. It's a spreadsheet." He looks at the empty grass as if the spreadsheet might be underneath it. "I don't want a team place yet. I want to see the column I'm in."`),
+    MA(`"The vice-captain has a number for everyone. Everyone. It's a spreadsheet." He frowns at nothing in particular, as if the spreadsheet might be hiding somewhere nearby. "I don't want a team place yet. I want to see the column I'm in."`),
     MA(`"There's no sheet because the captain picks. No tryouts. One person decides." He sounds genuinely pained. "It isn't even a ranked system. It's a hat."`),
     LEARN("lilia_x_no_tryouts"),
     { choice: [
@@ -2138,7 +2150,7 @@ TALK("willas", "classes", {
 TALK("willas", "club_fair", {
   main: [
     IF((s) => s.day === 3 && s.minutes >= 870 && s.minutes < 1020, N("Willas stands at the edge of the Quad with his arms folded and a Battle Team pin on his red jacket, which makes him, as far as the first-years can tell, the Battle Team's stall. They keep coming up to ask him where the queue is.")),
-    WI(`"There's no table. There's no sheet. There's no tryouts. It's invite-only. She picks." He says it for the hundredth time today, not unkindly. "Every red jacket on this island wants in. Can't blame them. I wanted in."`),
+    WI((s) => (s.day === 3 && s.minutes >= 870 && s.minutes < 1020 ? `"There's no table. ` : `"There was no table at the fair. `) + `There's no sheet. There's no tryouts. It's invite-only. She picks." He says it for the hundredth time today, not unkindly. "Every red jacket on this island wants in. Can't blame them. I wanted in."`),
     LEARN("lilia_x_invite_only"),
     LEARN("lilia_x_no_tryouts"),
     WI(`"And your Tower lad with the tablet's asked me for Dom's spreadsheet three times. I haven't GOT Dom's spreadsheet. Nobody's got Dom's spreadsheet. I'm not sure Dom's got it."`),
@@ -2151,7 +2163,7 @@ TALK("willas", "club_fair", {
         WI(`"No." Then, ninety seconds late and much quieter: "Sorry. No, though. Nobody manages her and nobody manages me. Get good where she can see it. That's the only word there is."`),
         AFF("willas", -1, "Wanted me to handle the captain for him")]),
       OPT(`"Is the captain here?"`, [
-        WI(`"Not here. She doesn't do fairs." Fast, proud, and a little lonely. "Somewhere with a deck and no people, probably. Weekends she's on the mainland, playing the pros. You'll see her name before you see her."`), LEARN("lilia_9")])
+        WI((s) => (s.day === 3 && s.minutes >= 870 && s.minutes < 1020 ? `"Not here. She doesn't do fairs."` : `"Not here. She doesn't do crowds."`) + ` Fast, proud, and a little lonely. "Somewhere with a deck and no people, probably. Weekends she's on the mainland, playing the pros. You'll see her name before you see her."`), LEARN("lilia_9")])
     ] }
   ],
   again: [WI(`"Still no sheet. Still a nice table."`)]
@@ -2183,6 +2195,7 @@ TALK("willas", "bonfire", {
 TALK("willas", "town", {
   main: [
     { when: (s) => s.day !== 6, jump: "sun" },
+    { when: (s) => !(s.minutes >= 660 && s.minutes < 960), jump: "eve6" },
     IF((s) => s.minutes >= 660 && s.minutes < 960, N("Down at the harbor, Willas carries crates of something clinking from a cart to the back door of The Mulligan, two at a time, for no money at all.")),
     WI(`"Saturday. Captain's on the mainland, playing the pros. I'm here, lifting things." He stacks another crate. "Everybody's where they're good."`),
     LEARN("lilia_9"),
@@ -2201,6 +2214,10 @@ TALK("willas", "town", {
         AFF("willas", 1, "Picked up a crate")])
     ] },
     { jump: "done" },
+    { label: "eve6" },
+    WI(`"Saturday. Captain's on the mainland, playing the pros. I spent the day lifting Josie's crates." He flexes one hand. "Everybody's where they're good."`),
+    LEARN("lilia_9"),
+    { jump: "done" },
     { label: "sun" },
     WI(`"Josie paid me in fries for yesterday's crates. Best wage I've had all year."`),
     { label: "done" }
@@ -2208,20 +2225,33 @@ TALK("willas", "town", {
   again: [WI(`"Last crate. Then tea. You know the drill."`)]
 });
 
+// Open Tryouts (Bibel battle_team_tryouts, Tag 33; ladder_snapshot_1, Tag 31): Willas sagt ausdrücklich, dass die Ladder am Snapshot
+// entscheidet, wer gesetzt wird, und warum die Tryouts erst drei Wochen nach der Ankündigung (Tag 12) sind. Einmal (talk_willas_tryouts):
+// im Hauptteil von week2 oder, wenn der schon gesehen ist, beim nächsten Wiedersehen vor dem Smalltalk (siehe unten nach TALK week2).
+const WI_TRY = [
+  WI((s) => `"You'll have heard: open tryouts, ` + TRYWHEN(s) + `, Great Arena. One reserve seat." He lowers his voice, not much. "And here's the bit nobody reads. `
+    + (SNAPDONE(s) ? `The ladder's already had its say. Snapshot on Wednesday, six o'clock: the top eight on it who aren't on the team got seeded in.` : `The ladder decides who gets in. Ladder snapshot, the Wednesday before, six o'clock: the top eight on it who aren't on the team get seeded in.`)
+    + ` That's it. That's the invitation."`),
+  WI((s) => (33 - s.day > 3 ? `"That's why it's so far off.` : `"That's why it took three weeks.`) + ` We couldn't agree on a name for the last seat, so first the ladder has to run and show us who's even worth arguing about." A shrug. "Everybody else can still sign in at two on the day and take their chances. But a seed's how you get looked at."`),
+  LEARN("lilia_x_tryouts_exception"),
+  NOTE("lilia", "Battle Team Open Tryouts, Day 33: the top 8 non-team players at Ladder Snapshot I (Day 31, 18:00) are seeded. That is why the tryouts come so late: the ladder has to run first."),
+  { flag: "talk_willas_tryouts" }
+].map((x) => Object.assign({}, x, { when: x.when || (() => true) }));
+const WI_KIT = (s) => (s.day - 1) % 7 === 6 && s.minutes >= 900 && s.minutes < 1080;   // sonntags 15–18 Uhr in Mamas Küche (Platzplan)
 TALK("willas", "beach", {
   main: [
     IF((s) => (s.day - 1) % 7 === 6 && s.minutes >= 900 && s.minutes < 1080, N("In Mama Odalys's kitchen, Willas sits on the end of the bench peeling a mountain of plantains with a knife too small for his hands, and does not look like a fourth-year at all.")),
     // Bungalow fünf hat er Rowan am ersten Abend erzählt (evening1, willas_x_eyebrow_scar): dann nur der Rückbezug
-    IF((s) => !KNOWS(s, "willas_x_eyebrow_scar"), WI(`"Sundays I come home." He nods at the stove. "Started here. Bungalow five. Mama needs hands, I've got two, and she still makes me peel. Nobody's ever been promoted off peeling."`)),
-    IF((s) => KNOWS(s, "willas_x_eyebrow_scar"), WI(`"Sundays I come home." He nods at the stove. "Three years since that bunk bed, and Mama still makes me peel. Nobody's ever been promoted off peeling."`)),
+    IF((s) => !KNOWS(s, "willas_x_eyebrow_scar"), WI((s) => (WI_KIT(s) ? `"Sundays I come home." He nods at the stove. "Started here.` : `"Sundays I go home to the Commons. Started there.`) + ` Bungalow five. Mama needs hands, I've got two, and she still makes me peel. Nobody's ever been promoted off peeling."`)),
+    IF((s) => KNOWS(s, "willas_x_eyebrow_scar"), WI((s) => (WI_KIT(s) ? `"Sundays I come home." He nods at the stove. "` : `"Sundays I go home to the Commons. `) + `Three years since that bunk bed, and Mama still makes me peel. Nobody's ever been promoted off peeling."`)),
     NOTE("willas", "Started in the Commons, and comes back to Mama Odalys's kitchen most Sundays."),
     LEARN("willas_1"),
     WI(`"Heard the cove's mad today. Beach day. Volleyball, a rope swing, Nathan Whisper landing on a playmat from a height." A grin. "Every year. There's always a Nathan."`),
     { choice: [
       OPT("Take a knife and help peel.", [
         N("You take the second knife. He shows you the trick with the thumb without being asked, and then pretends he didn't."),
-        AFF("willas", 1, "Helped peel")]),
-      OPT(`"Does the captain ever come down here?"`, [
+        AFF("willas", 1, "Helped peel")], { when: WI_KIT }),
+      OPT(`"Does the captain ever come down to Mama's?"`, [
         WI(`"Once. Ate three plates and said it was the best food on the island." He looks at the plantain. "Mama's never forgiven her for only coming once."`)])
     ] }
   ],
@@ -2231,12 +2261,13 @@ TALK("willas", "beach", {
 TALK("willas", "week2", {
   main: [
     // Seine eigene Bilanz im ersten Jahr kennt Rowan evtl. schon (post_placement bei eins zu zwei: willas_x_first_year)
-    IF((s) => !KNOWS(s, "willas_x_first_year"), WI(`"Sheet's up. Read it, don't marry it." He leans on the railing with a paper cup of tea. "My first sheet I was a hundred and thirty-something. Look at me now. Fourth year, Battle Team, carrying everybody's luggage."`)),
-    IF((s) => KNOWS(s, "willas_x_first_year"), WI(`"Sheet's up. Read it, don't marry it." He leans on the railing with a paper cup of tea. "Mine said a hundred and thirty-something, first year. I told you. Look at me now. Still carrying everybody's luggage."`)),
+    IF((s) => !KNOWS(s, "willas_x_first_year"), WI(`"Sheet's up. Read it, don't marry it." He wraps both hands round a paper cup of tea. "My first sheet I was a hundred and thirty-something. Look at me now. Fourth year, Battle Team, carrying everybody's luggage."`)),
+    IF((s) => KNOWS(s, "willas_x_first_year"), WI(`"Sheet's up. Read it, don't marry it." He wraps both hands round a paper cup of tea. "Mine said a hundred and thirty-something, first year. I told you. Look at me now. Still carrying everybody's luggage."`)),
     LEARN("willas_x_first_year"),
     WI(`"There's a thread every Monday about who the weakest starter is. It's me. It's always me." A shrug, too hard. "Let 'em. I read them first. Nothing they say is worse than what I've already read."`),
     LEARN("willas_4"),
     WI(`"Coach has the team on doubles all week. Stands are open, three to six, like always." He blows on the tea. "Bring a cushion. The benches are concrete and so's Coach."`),
+    ...WI_TRY.map((x) => IF((s) => TRYON(s) && x.when(s), x)),
     { choice: [
       OPT(`"Anything I should be doing this week?"`, [
         WI((s) => (s.day <= 10 ? `"Countersign your list at the clerk's desk by Wednesday, or it's ten places. Ten! For a pen! ` : `"Play people. Up the window, not down it. `) + `And get every result stamped. If Zeynep didn't stamp it, it didn't happen, and I don't care how good the game was."`),
@@ -2255,6 +2286,12 @@ TALK("willas", "week2", {
   ],
   again: [WI(`"Sheet, tea, Arena. Monday's a good day. Don't tell anyone."`)]
 });
+// Tryouts beim nächsten Wiedersehen, falls der Hauptteil von week2 vor Tag 12 lief (einmal, vor der again-Zeile bzw. dem Smalltalk)
+{ const sc = STORY.scenes["talk_willas_week2"]; if (sc && Array.isArray(sc.steps)) {
+  const i = sc.steps.findIndex((x) => x && x.label === "again");
+  sc.steps.splice(i + 1, 0, { when: (s) => TRYON(s) && !s.flags["talk_willas_tryouts"], jump: "tryouts" });
+  sc.steps.push({ end: true }, { label: "tryouts" }, ...WI_TRY, { time: 2 });
+} }
 
 
 // ══════════════════════ BEX ══════════════════════
@@ -2532,7 +2569,7 @@ SPOT("georgie", "cafe", ["town_north__0", 2, 11], DAY(6), H(10.5, 13.5));
 SPOT("georgie", "beach_cove", ["tide", 45, 31], DAY(7), H(14, 17.5));
 // Jessica
 SPOT("jessica", "spectral_terrace", ["spectral", 21, 42], EP("evening1"), H(18, 21.5));
-SPOT("jessica", "spectral_lobby", ["spectral", 34, 32], FROM(2), H(7, 8));
+SPOT("jessica", "spectral_lobby", ["spectral", 34, 32], FROM(2), (s) => H(7, 8)(s) && !(s.day === 2 && s.minutes >= 450));   // Tag 2 ab 07:30 an der Tafel (50-orientation.js)
 SPOT("jessica", "quad", [Q, 43, 25], FAIR);
 SPOT("jessica", "bonfire_pit", ["commons", 43, 32], DAY(5), H(19, 22));
 SPOT("jessica", "night_market", ["harbour", 38, 17], DAY(6), H(18.5, 21.5));

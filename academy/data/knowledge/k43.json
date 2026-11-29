@@ -1,0 +1,503 @@
+{
+ "facts": {
+  "rowan_x_bonfire_log": {
+   "who": "rowan",
+   "cat": "event",
+   "deep": false,
+   "text": "He carried his log down to the Bonfire Mixer, as Mama asked everybody to."
+  },
+  "rowan_x_firelight_duel": {
+   "who": "rowan",
+   "cat": "event",
+   "deep": false,
+   "text": "He played a firelight duel on plank two at the Bonfire Mixer."
+  },
+  "rowan_x_shell_story": {
+   "who": "rowan",
+   "cat": "event",
+   "deep": false,
+   "text": "The talking shell came to him at the Bonfire Mixer."
+  },
+  "rowan_x_shell_lie": {
+   "who": "rowan",
+   "cat": "event",
+   "deep": false,
+   "text": "At the Bonfire Mixer he told the talking shell a tall story and swore it was true; Hedda called it, and Mama took the shell back."
+  },
+  "rowan_x_walked_freya": {
+   "who": "rowan",
+   "cat": "event",
+   "deep": false,
+   "text": "After the Bonfire Mixer he helped Hedda and Trixie get Freya home to bungalow 2, and didn't try anything."
+  },
+  "rowan_x_missed_cart": {
+   "who": "rowan",
+   "cat": "event",
+   "deep": false,
+   "text": "He missed the last cart back from Port Mulligan on the first town Saturday and walked the harbor road; Tavita let him in at the shut gate with his one free warning."
+  },
+  "ophelia_x_two_logs": {
+   "who": "ophelia",
+   "cat": "event",
+   "deep": false,
+   "text": "At the Bonfire Mixer she sat two logs behind her sister Victoria, as if by coincidence, and never once looked her way."
+  },
+  "jessica_x_other_half": {
+   "who": "jessica",
+   "cat": "event",
+   "deep": false,
+   "text": "She came down to the Commons bonfire 'to see how the other half lives', meaning to stay for one song, and stayed much longer."
+  },
+  "eberhart_x_eleven_minutes": {
+   "who": "eberhart",
+   "cat": "event",
+   "deep": false,
+   "text": "He came down to the Bonfire Mixer at nine, as he had promised, said ten minutes, and left after eleven."
+  },
+  "gideon_x_edge_of_light": {
+   "who": "gideon",
+   "cat": "event",
+   "deep": false,
+   "text": "During Fiona's ghost story at the Bonfire Mixer he stood at the very edge of the light, pretending to be leaving, and did not leave until it was over."
+  }
+ },
+ "sources": [
+  {
+   "key": "rowan_x_bonfire_log",
+   "scene": "bf_wood",
+   "file": "52-bonfire.js",
+   "day": 5,
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Option: zwei Scheite und eine Kiste tragen",
+   "note": "k43",
+   "from": "18:00",
+   "to": "18:45"
+  },
+  {
+   "key": "rowan_x_firelight_duel",
+   "scene": "bf_duels",
+   "file": "52-bonfire.js",
+   "day": 5,
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Duell an der zweiten Planke (Nathan oder Sunny)",
+   "note": "k43",
+   "from": "20:15",
+   "to": "21:00"
+  },
+  {
+   "key": "rowan_x_firelight_duel",
+   "scene": "bf_duels",
+   "file": "52-bonfire.js",
+   "day": 5,
+   "how": "seen",
+   "learner": "nathan",
+   "cond": "Rowan spielt gegen Nathan (bzw. Sunny, Zuschauer am Feuer)",
+   "note": "k43",
+   "from": "20:15",
+   "to": "21:00"
+  },
+  {
+   "key": "rowan_x_shell_story",
+   "scene": "bf_round",
+   "file": "52-bonfire.js",
+   "day": 5,
+   "how": "told",
+   "learner": "odalys",
+   "cond": "Rowans Muschel-Runde (alle am Feuer)",
+   "note": "k43",
+   "from": "21:55",
+   "to": "22:10"
+  },
+  {
+   "key": "rowan_x_shell_lie",
+   "scene": "bf_round",
+   "file": "52-bonfire.js",
+   "day": 5,
+   "how": "seen",
+   "learner": "hedda",
+   "cond": "Option: Lügengeschichte als wahr ausgeben",
+   "note": "k43",
+   "from": "21:55",
+   "to": "22:10"
+  },
+  {
+   "key": "rowan_x_walked_freya",
+   "scene": "bf_embers",
+   "file": "52-bonfire.js",
+   "day": 5,
+   "how": "seen",
+   "learner": "hedda",
+   "cond": "Option: Freya mit Hedda und Trixie heimbringen",
+   "note": "k43",
+   "from": "22:10",
+   "to": "22:45"
+  },
+  {
+   "key": "rowan_x_missed_cart",
+   "scene": "nm_missed",
+   "file": "53-night-market.js",
+   "day": 6,
+   "how": "seen",
+   "learner": "tavita",
+   "cond": "Rowan verpasst den letzten Karren (21:30)",
+   "note": "k43",
+   "from": "21:31"
+  },
+  {
+   "key": "ophelia_x_two_logs",
+   "scene": "bf_crowd",
+   "file": "52-bonfire.js",
+   "day": 5,
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Ankunft der anderen Wohnheime",
+   "note": "k43",
+   "from": "19:20",
+   "to": "20:15"
+  },
+  {
+   "key": "jessica_x_other_half",
+   "scene": "bf_crowd",
+   "file": "52-bonfire.js",
+   "day": 5,
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Ankunft der anderen Wohnheime",
+   "note": "k43",
+   "from": "19:20",
+   "to": "20:15"
+  },
+  {
+   "key": "eberhart_x_eleven_minutes",
+   "scene": "bf_shell",
+   "file": "52-bonfire.js",
+   "day": 5,
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "nur mit talk_eberhart_nine",
+   "note": "k43",
+   "from": "21:00",
+   "to": "21:40"
+  },
+  {
+   "key": "gideon_x_edge_of_light",
+   "scene": "bf_ghost",
+   "file": "52-bonfire.js",
+   "day": 5,
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Option: den Jungen am Rand des Lichts beobachten",
+   "note": "k43",
+   "from": "21:40",
+   "to": "21:55"
+  },
+  {
+   "key": "inya_x_plank_winner",
+   "scene": "bf_duels",
+   "file": "52-bonfire.js",
+   "day": 5,
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Feuerschein-Duelle",
+   "note": "k43",
+   "from": "20:15",
+   "to": "21:00"
+  },
+  {
+   "key": "tomi_x_beat_inya_plank",
+   "scene": "bf_duels",
+   "file": "52-bonfire.js",
+   "day": 5,
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Feuerschein-Duelle",
+   "note": "k43",
+   "from": "20:15",
+   "to": "21:00"
+  },
+  {
+   "key": "baylee_x_shell_story",
+   "scene": "bf_shell",
+   "file": "52-bonfire.js",
+   "day": 5,
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Muschel",
+   "note": "k43",
+   "from": "21:00",
+   "to": "21:40"
+  },
+  {
+   "key": "nathan_x_shell_story",
+   "scene": "bf_ghost",
+   "file": "52-bonfire.js",
+   "day": 5,
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Mama nimmt Nathan die Muschel ab",
+   "note": "k43",
+   "from": "21:40",
+   "to": "21:55"
+  },
+  {
+   "key": "cas_x_bonfire_quiet",
+   "scene": "bf_shell",
+   "file": "52-bonfire.js",
+   "day": 5,
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Muschel",
+   "note": "k43",
+   "from": "21:00",
+   "to": "21:40"
+  },
+  {
+   "key": "fiona_x_ghost_story",
+   "scene": "bf_ghost",
+   "file": "52-bonfire.js",
+   "day": 5,
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Geistergeschichte",
+   "note": "k43",
+   "from": "21:40",
+   "to": "21:55"
+  },
+  {
+   "key": "trixie_x_shrieked",
+   "scene": "bf_ghost",
+   "file": "52-bonfire.js",
+   "day": 5,
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Geistergeschichte",
+   "note": "k43",
+   "from": "21:40",
+   "to": "21:55"
+  },
+  {
+   "key": "livvie_x_shell_story",
+   "scene": "bf_round",
+   "file": "52-bonfire.js",
+   "day": 5,
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "zweite Runde",
+   "note": "k43",
+   "from": "21:55",
+   "to": "22:10"
+  },
+  {
+   "key": "rana_x_passed_shell",
+   "scene": "bf_round",
+   "file": "52-bonfire.js",
+   "day": 5,
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "zweite Runde",
+   "note": "k43",
+   "from": "21:55",
+   "to": "22:10"
+  },
+  {
+   "key": "jessica_x_held_shell",
+   "scene": "bf_round",
+   "file": "52-bonfire.js",
+   "day": 5,
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "zweite Runde",
+   "note": "k43",
+   "from": "21:55",
+   "to": "22:10"
+  },
+  {
+   "key": "ashton_x_shell_truth",
+   "scene": "bf_round",
+   "file": "52-bonfire.js",
+   "day": 5,
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "zweite Runde",
+   "note": "k43",
+   "from": "21:55",
+   "to": "22:10"
+  },
+  {
+   "key": "marit_x_lantern_entrance",
+   "scene": "bf_crowd",
+   "file": "52-bonfire.js",
+   "day": 5,
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Marits Auftritt",
+   "note": "k43",
+   "from": "19:20",
+   "to": "20:15"
+  },
+  {
+   "key": "teobalt_x_bonfire_on_time",
+   "scene": "bf_light",
+   "file": "52-bonfire.js",
+   "day": 5,
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Anzünden",
+   "note": "k43",
+   "from": "18:45",
+   "to": "19:20"
+  },
+  {
+   "key": "hedda_x_clean_grill",
+   "scene": "bf_wood",
+   "file": "52-bonfire.js",
+   "day": 5,
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Holz und Grill",
+   "note": "k43",
+   "from": "18:00",
+   "to": "18:45"
+  },
+  {
+   "key": "hedda_x_rafa_tray",
+   "scene": "bf_song",
+   "file": "52-bonfire.js",
+   "day": 5,
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Singen",
+   "note": "k43",
+   "from": "19:50",
+   "to": "20:15"
+  },
+  {
+   "key": "freya_x_bonfire_singing",
+   "scene": "bf_embers",
+   "file": "52-bonfire.js",
+   "day": 5,
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Freya heimbringen",
+   "note": "k43",
+   "from": "22:10",
+   "to": "22:45"
+  },
+  {
+   "key": "trixie_x_water_for_freya",
+   "scene": "bf_embers",
+   "file": "52-bonfire.js",
+   "day": 5,
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Freya heimbringen",
+   "note": "k43",
+   "from": "22:10",
+   "to": "22:45"
+  },
+  {
+   "key": "willas_x_bonfire_grill",
+   "scene": "bf_shell",
+   "file": "52-bonfire.js",
+   "day": 5,
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Option: zum Grill",
+   "note": "k43",
+   "from": "21:00",
+   "to": "21:40"
+  },
+  {
+   "key": "rowan_x_laundromat_light",
+   "scene": "bf_round",
+   "file": "52-bonfire.js",
+   "day": 5,
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Rowans Muschel (alle am Feuer)",
+   "note": "k43",
+   "from": "21:55",
+   "to": "22:10"
+  },
+  {
+   "key": "livvie_x_market_shift",
+   "scene": "nm_lanterns",
+   "file": "53-night-market.js",
+   "day": 6,
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Laternen",
+   "note": "k43",
+   "from": "18:00"
+  },
+  {
+   "key": "inya_x_plush_rabbit",
+   "scene": "nm_band",
+   "file": "53-night-market.js",
+   "day": 6,
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Ringwerfen",
+   "note": "k43",
+   "from": "19:15"
+  },
+  {
+   "key": "ed_x_fortune",
+   "scene": "nm_far_end",
+   "file": "53-night-market.js",
+   "day": 6,
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "hinteres Ende",
+   "note": "k43",
+   "from": "20:00"
+  },
+  {
+   "key": "marit_x_deck_reading",
+   "scene": "nm_far_end",
+   "file": "53-night-market.js",
+   "day": 6,
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "hinteres Ende",
+   "note": "k43",
+   "from": "20:00"
+  },
+  {
+   "key": "cas_x_afraid_of_reading",
+   "scene": "nm_far_end",
+   "file": "53-night-market.js",
+   "day": 6,
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "hinteres Ende",
+   "note": "k43",
+   "from": "20:00"
+  },
+  {
+   "key": "teobalt_x_sign_out_book",
+   "scene": "nm_cart_out",
+   "file": "53-night-market.js",
+   "day": 6,
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Karren am Tor",
+   "note": "k43",
+   "from": "09:00"
+  },
+  {
+   "key": "tavita_habit",
+   "scene": "nm_missed",
+   "file": "53-night-market.js",
+   "day": 6,
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Tavita am Tor",
+   "note": "k43",
+   "from": "21:31"
+  }
+ ],
+ "rel": []
+}

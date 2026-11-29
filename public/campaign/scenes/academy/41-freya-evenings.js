@@ -110,6 +110,9 @@ const FREASK = (s)=>{
 scene("freya_evening", {
   steps: [
     { when: (s)=>!s.flags["met_freya"], jump: "stranger" },
+    // nach ff_door_fail (55-first-friday.js): erst ein kühler Abend, bis Rowan sich ohne Ausreden entschuldigt hat (ff_mended)
+    { when: (s)=>!!s.flags["ff_door_fail"] && !s.flags["ff_mended"] && s.minutes >= 1080, scene: "ff_porch_cold" },
+    { when: (s)=>(s.vars["ff_cold_day"]||0) === s.day, end: true },
     { when: (s)=>s.minutes < 1080, jump: "early" },
     { when: (s)=>(s.vars["freya_day"]||0) === s.day, jump: "twice" },
     { run: (s)=>{ s.vars["freya_day"] = s.day; } },
