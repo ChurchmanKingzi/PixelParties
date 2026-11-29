@@ -40,3 +40,13 @@ test('Forsaken endet mit dem Zug: danach landet der Abwurf wieder in der Ablage'
   assert.deepEqual(gs.players[0].discardPile, ['Ice']);
   assert.deepEqual(gs.players[0].deletedPile, []);
 });
+
+// Gathering Storm: die CPU (Wählender) muss `minRequired` Ziele wählen; die Karten-Antwort wird für `kind: 'effectTarget'` (so ruft die Engine sie auf) gegeben.
+test('Gathering Storm: cpuResponse antwortet auf effectTarget mit allen geforderten Zielen', () => {
+  const storm = require('../cards/effects/gathering-storm');
+  const eng = { gs: { players: [{ heroes: [] }, { heroes: [{ hp: 60 }, { hp: 400 }, { hp: 500 }] }] }, _getCardDB: () => ({}), cardInstances: [] };
+  const valid = [0, 1, 2].map(i => ({ id: `hero-1-${i}`, type: 'hero', owner: 1, heroIdx: i, cardName: 'H' + i }));
+  const ids = storm.cpuResponse(eng, 'effectTarget', { validTargets: valid, config: { damage: 70, minRequired: 3, maxTotal: 3 } });
+  assert.equal(ids.length, 3);
+  assert.equal(new Set(ids).size, 3);
+});

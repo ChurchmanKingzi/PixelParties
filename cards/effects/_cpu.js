@@ -7159,8 +7159,17 @@ function installCpuBrain(engine) {
         const _ar = deckProfile.areaRemovalChoice(engine, playerIdx, validTargets, config);
         if (_ar) areaPick = _ar.ids;
       }
-      const picked = (cardPick !== undefined) ? cardPick
+      let picked = (cardPick !== undefined) ? cardPick
         : (scriptedPick || areaPick || priorPick || engine._getCpuTargetResponse(validTargets, config, playerIdx));
+      // Dieselben Picker-Regeln wie für einen Klick im Client (`korrigiereZielAuswahl`: Ober- UND Untergrenzen `maxTotal`/`minRequired`, `maxPerType` …). Dieser Wrapper kehrt für die CPU
+      // zurück, ohne `promptEffectTarget` der Engine (samt `_zielwahlAbschliessen`) je zu erreichen; Prior, MCTS-Plan und Bereichs-Wahl liefern aber oft EIN Ziel. Gathering Storm („the opponent
+      // chooses 3 targets", `minRequired: 3`) traf deshalb nur das eine gelernte Ziel (Kit), solange die CPU der Wählende war.
+      if (Array.isArray(picked) && picked.length > 0 && typeof engine.korrigiereZielAuswahl === 'function') {
+        try {
+          const _k = engine.korrigiereZielAuswahl(validTargets, config, picked);
+          picked = Array.isArray(_k) ? _k : [];
+        } catch (err) { console.error('[CPU brain] korrigiereZielAuswahl threw:', err.message); }
+      }
       // Log-Stempel für den Recorder (record.targetPicks): die FINALE
       // Wahl, egal welcher Pfad sie traf — klassifiziert als Tags.
       try {
