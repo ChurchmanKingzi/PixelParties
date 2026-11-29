@@ -3651,17 +3651,6 @@
    "note": "Tag 2–3, hier 2 geschätzt"
   },
   {
-   "key": "teobalt_x_bungalow_roofs",
-   "scene": "tf_notice",
-   "file": "44-teobalt-freddie.js",
-   "day": 2,
-   "from": "19:00",
-   "to": "21:00",
-   "how": "told",
-   "learner": "rowan",
-   "note": "Tag 2–3, hier 2 geschätzt"
-  },
-  {
    "key": "freddie_x_evening_swims",
    "scene": "tf_notice",
    "file": "44-teobalt-freddie.js",

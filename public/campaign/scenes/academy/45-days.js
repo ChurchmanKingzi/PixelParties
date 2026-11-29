@@ -18,9 +18,13 @@ const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLEN
 //   · In Bungalow 7 gibt es ab 21:00 bis 05:30 die Stelle „Go to bed“ (Rowans Bett; über window.ppSpotProviders, weil
 //     SPOT_POS in _tail.html steht).
 //   · Frühes Wecken (06:30 statt 07:00), wenn an diesem Morgen tf_beach oder tf_coda fällig ist (STORY.days.tfMorning).
-//   · Morgen-Hinweise: Tag 3 Flugblatt zur Club Fair, Tag 5 Baylee repariert nachmittags den Verandastuhl (Truth-or-Dare-
-//     Einladung), Tag 12 Nathan über das Ladder Board auf dem Quad (Morgenlauf 07:45; sf_defend). Am ersten Morgen (Tag 2,
-//     day2_morning) erinnert Nathan daran, dass die First-Years um 07:45 auf das Board kommen (Ladder ab Tag 2).
+//   · Morgen-Hinweise: Tag 3 Nathan zum Unterrichtsbeginn (Glocke 08:40, Stundenpläne auf dem Quad) und Flugblatt zur Club
+//     Fair, Tag 5 Baylee repariert nachmittags den Verandastuhl (Truth-or-Dare-Einladung) und Nathan zum Bonfire (18:00 Holz,
+//     18:45 Feuer), Tag 6 Nathan zum Stadtsamstag (Karren ab Haupttor 9–12 Uhr, letzter zurück 21:30, Night Market 18:00),
+//     Tag 7 Baylee zum Beach Day (14:00), Tag 12 Nathan über das Ladder Board auf dem Quad (Morgenlauf 07:45; sf_defend).
+//     Am ersten Morgen (Tag 2, day2_morning) erinnert Nathan an das Board (07:45) und an Orientation (09:00, Lecture Hall).
+//     Ansagen am Vorabend: Tag 1 Mama Odalys beim welcome_supper (Tag 2) und Nathan in first_night; commons_supper an Tag 2
+//     (Unterricht, Club Fair), Tag 4 (Bonfire) und Tag 6 (Beach Day). Zeiten: Bibel-Kalender und Agenda.
 //   · Abendessen: Mama Odalys steht ab Tag 2 von 18:00 bis 19:30 in der Küche (90-people.js) → commons_supper (einmal pro
 //     Abend; ruft freya_open bzw. freya_public, sonst eine kurze allgemeine Zeile).
 // Wo welche Figur wann steht: 90-people.js, Abschnitt „Ab Tag 2“. Gemeinsame Bedingungen: STORY.days (unten).
@@ -35,6 +39,8 @@ const tfMorning = (s)=>{
 };
 // Ist heute Fionas Truth-or-Dare-Abend? (tod_invite_hook merkt sich den Tag)
 const todTonight = (s)=>!!s.flags["tod_invited"] && (s.vars["tod_day"]||0) === s.day;
+// Morgen mit eigenem Tageshinweis (sleep): dann kein allgemeiner Morgensatz
+const DAYNOTE = (s)=>[3, 5, 6, 7, 12].indexOf(s.day) >= 0;
 STORY.days = { COMMONS, tfMorning, todTonight };
 
 W.events.push(
@@ -79,17 +85,21 @@ scene("sleep", {
     { fx: "fadein", ms: 700 },
     { when: (s)=>!s.flags["pp_day2_note"], jump: "first" },
     { when: (s)=>!!tfMorning(s), think: "Awake before seven, for no reason you can name. Through the shutters the cove is gray and glassy, and very nearly empty." },
-    { when: (s)=>s.day === 3, text: "Somebody has pushed a flyer under the door in the night: CLUB FAIR — THE QUAD — THIS AFTERNOON, HALF PAST TWO TILL HALF PAST FOUR. Nathan has circled it twice." },
+    { when: (s)=>s.day === 3, say: "nathan", text: "\"Rowan! CLASSES! First bell's at twenty to nine, they hand the timetables out on the Quad! I've been up since six! I've been dressed since five past six!\"" },
+    { when: (s)=>s.day === 3, text: "Somebody has pushed a flyer under the door in the night: CLUB FAIR — THE QUAD — THIS AFTERNOON, HALF PAST TWO TILL HALF PAST FOUR · DEMONSTRATIONS ON THE FOUNTAIN STEPS AT HALF PAST THREE. Nathan has circled it twice." },
     { when: (s)=>s.day === 5 && !s.flags["tod_invited"], say: "baylee", text: "\"Porch chair's broke.\" From the doorway, already dressed. \"Fixing it. Teatime.\"" },
     Object.assign(LEARN("baylee_2"), { when: (s)=>s.day === 5 && !s.flags["tod_invited"] }),
+    { when: (s)=>s.day === 5, say: "nathan", text: "\"BONFIRE TONIGHT! Down at the cove, our cove! Wood at six, they light it at quarter to seven, and every dorm comes down! Every dorm, Rowan!\"" },
+    { when: (s)=>s.day === 6, say: "nathan", text: "\"Town day! The carts go from the main gate on the hour, nine till twelve, and you sign out at the lodge. Last one back from Main Street is half past nine. Night Market at six! Lanterns!\"" },
+    { when: (s)=>s.day === 7, say: "baylee", text: "\"Beach. Two o'clock.\" From the doorway, a towel already over one shoulder. A pause. \"Volleyball.\"" },
     { when: (s)=>s.day === 12, say: "nathan", text: "\"Rowan! The board! It does its big clatter at quarter to eight, and I beat a second-year yesterday, a real one! Go and watch me move, I can't look!\"" },
     Object.assign(LEARN("nathan_x_cant_look"), { when: (s)=>s.day === 12 }),
-    { when: (s)=>!tfMorning(s) && s.day !== 3 && s.day !== 12 && !(s.day === 5 && !s.flags["tod_invited"]) && s.day % 3 === 0, text: "Morning. The fan ticks on every fourth turn. Nathan is already up and singing somewhere outside; Baylee's bed is made, as if nobody had slept in it." },
-    Object.assign(LEARN("baylee_1"), { when: (s)=>!tfMorning(s) && s.day !== 3 && s.day !== 12 && !(s.day === 5 && !s.flags["tod_invited"]) && s.day % 3 === 0 }),
-    { when: (s)=>!tfMorning(s) && s.day !== 3 && s.day !== 12 && !(s.day === 5 && !s.flags["tod_invited"]) && s.day % 3 === 1, text: "You wake to surf and gulls. Baylee has left a mug of coffee on your trunk. With Baylee, that is never an accident." },
-    Object.assign(LEARN("baylee_x_leaves_coffee"), { when: (s)=>!tfMorning(s) && s.day !== 3 && s.day !== 12 && !(s.day === 5 && !s.flags["tod_invited"]) && s.day % 3 === 1 }),
-    { when: (s)=>!tfMorning(s) && s.day !== 3 && s.day !== 12 && !(s.day === 5 && !s.flags["tod_invited"]) && s.day % 3 === 2, show: "nathan" },
-    { when: (s)=>!tfMorning(s) && s.day !== 3 && s.day !== 12 && !(s.day === 5 && !s.flags["tod_invited"]) && s.day % 3 === 2, text: "Gray light through the teal shutters, then gold. Nathan sleeps flat on his back with both arms out, like a starfish that has won something." },
+    { when: (s)=>!tfMorning(s) && !DAYNOTE(s) && s.day % 3 === 0, text: "Morning. The fan ticks on every fourth turn. Nathan is already up and singing somewhere outside; Baylee's bed is made, as if nobody had slept in it." },
+    Object.assign(LEARN("baylee_1"), { when: (s)=>!tfMorning(s) && !DAYNOTE(s) && s.day % 3 === 0 }),
+    { when: (s)=>!tfMorning(s) && !DAYNOTE(s) && s.day % 3 === 1, text: "You wake to surf and gulls. Baylee has left a mug of coffee on your trunk. With Baylee, that is never an accident." },
+    Object.assign(LEARN("baylee_x_leaves_coffee"), { when: (s)=>!tfMorning(s) && !DAYNOTE(s) && s.day % 3 === 1 }),
+    { when: (s)=>!tfMorning(s) && !DAYNOTE(s) && s.day % 3 === 2, show: "nathan" },
+    { when: (s)=>!tfMorning(s) && !DAYNOTE(s) && s.day % 3 === 2, text: "Gray light through the teal shutters, then gold. Nathan sleeps flat on his back with both arms out, like a starfish that has won something." },
     { end: true },
     { label: "first" },
     { scene: "day2_morning" }
@@ -104,7 +114,8 @@ scene("day2_morning", {
     LEARN("baylee_1"),
     { say: "nathan", text: "\"Rowan!\" From somewhere under the blanket. \"Quarter to eight they put us on the ladder board, all of us! It counts from today! Go and find me on it, I can't look!\"" },
     LEARN("nathan_x_cant_look"),
-    { text: "**Test build.** From Day 2 on, only the side stories are written: no classes and no main plot yet. Walk the island, let time pass with **+1 h**, and sleep in bungalow 7." },
+    { say: "nathan", text: "\"And then Orientation! Nine o'clock, the Lecture Hall! Then the tours from the fountain at eleven! Mama said!\"" },
+    { text: "**Test build.** From Day 2 on, only the side stories are written: Orientation, classes and the main plot happen off the page, and the Lecture Hall stays shut. Walk the island, let time pass with **+1 h**, and sleep in bungalow 7." },
     { text: "People keep their own hours: evenings on the porches of the row and at supper in bungalow 1, middays on the Quad, early mornings on the beach. The island map shows who is where." }
   ]
 });
@@ -122,6 +133,10 @@ scene("commons_supper", {
   steps: [
     { when: (s)=>(s.vars["supper_day"]||0) === s.day, jump: "again" },
     { run: (s)=>{ s.vars["supper_day"] = s.day; s.vars["supper_mark"] = (s.flags["freya_open_secret"] ? 1 : 0) + (s.flags["freya_public_done"] ? 2 : 0); } },
+    // Mama sagt den nächsten Tag an (Zeiten aus dem Bibel-Kalender: classes_begin, club_fair, bonfire_mixer, beach_day_1)
+    { when: (s)=>s.day === 2, say: "odalys", text: "\"Tomorrow, classes! The bell goes at twenty to nine, and your timetables are on the Quad. In the afternoon the club fair, round the fountain from half past two, and every one of you joins one thing. One. I don't care what.\"" },
+    { when: (s)=>s.day === 4, say: "odalys", text: "\"Tomorrow is Friday, so tomorrow is the bonfire, down at our cove. Wood at six, the fire at quarter to seven, and the other dorms come to us. Our cove, our fire. Everybody carries one log.\"" },
+    { when: (s)=>s.day === 6, say: "odalys", text: "\"Tomorrow, the beach, at two. The swimmers and the Commons ask the whole school, and the lifeguard is there till five. Hats! I am not nursing nineteen lobsters.\"" },
     { when: (s)=>s.day >= 4, scene: "freya_open" },
     { when: (s)=>s.day >= 3 && !(s.flags["freya_open_secret"] && !(s.vars["supper_mark"] & 1)), scene: "freya_public" },
     { when: (s)=>((s.flags["freya_open_secret"] ? 1 : 0) + (s.flags["freya_public_done"] ? 2 : 0)) === s.vars["supper_mark"], jump: "plain" },

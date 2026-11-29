@@ -376,15 +376,16 @@ scene("deck_sunny", {
     ] },
     { text: "Rowan's mouth moves before his voice does, low and quick." },
     { say: "rowan", text: "\"…Pengu, Polar, Snobbit, Snowman. Skates for an extra slide. Spikeblock. Whoolmoth once every hero has a creature.\"" },
-    { say: "rowan", text: "\"Every Slippery slides into the neighboring hero each turn, and every slide does something. Ingo gets paid per slide.\" A beat. \"Middle hero falls, outer ones aren't neighbors. Right.\"" },
+    { say: "rowan", text: "\"Every Slippery slides into the neighboring hero each turn, and every slide does something. Ingo gets paid per slide.\"" },
+    { say: "rowan", text: "A beat. \"But nothing slides before her next turn, and half of them have the health of a paper cup. Kill them on my turn and the slide never happens. One at a time, mind; a sweep just eats a Deepsea Idol. Right.\"" },
     TELL("sunny", "rowan_x_reads_decks"),
     { say: "sunny", text: "\"…Oh, he's *good*.\"" },
     { text: "She says it to the gulls." },
     { say: "sunny", text: "\"That's the whole weakness and he said it in one go. Rude.\"" },
     { choice: [
-      { text: "\"It's only a weakness if the other side finds the middle hero.\"", steps: [
-        { say: "rowan", text: "\"It's only a weakness if the other side finds the middle hero.\"" },
-        { say: "sunny", text: "\"That's what I said. Rude *and* clever.\"" }
+      { text: "\"It's only a weakness if the other side has the patience to pick them off.\"", steps: [
+        { say: "rowan", text: "\"It's only a weakness if the other side has the patience to pick them off.\"" },
+        { say: "sunny", text: "\"Which nobody does, because they're *adorable*. Rude *and* clever.\"" }
       ] },
       { text: "\"Sorry. I read a lot of decklists. It just comes out.\"", steps: [
         { say: "rowan", text: "\"Sorry. I read a lot of decklists. It just comes out.\"" },
@@ -1186,7 +1187,7 @@ scene("deck_freddie", {
         { say: "freddie", text: "\"AQUATIC!\"" },
         { when: ABOARD, text: "She slaps the rail so hard that a gull relocates." },
         { when: ASHORE, text: "She slaps her own knee so hard that a gull relocates." },
-        { say: "freddie", text: "\"He's *seen* me! Aquatic! Silent Water Mizune! She's the best-looking hero in the whole game, and everything else follows!\"" },
+        { say: "freddie", text: "\"He's *seen* me! Aquatic! Silent Water Mizune! Best-looking boy in the whole game, and everything else follows!\"" },
         AFF("freddie", 3, "Read her from her gear")
       ] },
       { text: "\"What do you play, Freddie?\"", steps: [
@@ -1250,11 +1251,11 @@ scene("post_freddie", {
     { choice: [
       { text: "\"It isn't. You had a lot of draw and I had nowhere to hide.\"", steps: [
         { say: "rowan", text: "\"It isn't. You had a lot of draw and I had nowhere to hide.\"" },
-        { say: "freddie", text: "\"Mizune did that! I'll tell her.\" She pats the deck box. \"Good girl.\"" }
+        { say: "freddie", text: "\"Mizune did that! I'll tell him.\" She pats the deck box. \"Good boy.\"" }
       ] },
       { text: "\"Don't tell anyone how you did it. They'll want an aquarium too.\"", steps: [
         { say: "rowan", text: "\"Don't tell anyone how you did it. They'll want an aquarium too.\"" },
-        { say: "freddie", text: "\"They can't have mine.\" She pats the deck box. \"Good girl, Mizune. He's a nice loser. We like him.\"" }
+        { say: "freddie", text: "\"They can't have mine.\" She pats the deck box. \"Good boy, Mizune. That one's a nice loser. We like him.\"" }
       ] }
     ] },
     { label: "out" },

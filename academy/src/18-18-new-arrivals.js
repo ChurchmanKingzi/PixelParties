@@ -613,7 +613,7 @@ scene("deck_freddie", {
     { text: "She slaps the rail so hard that a gull relocates." },
     {
       say: "freddie",
-      text: "\"He's *seen* me! Aquatic! Silent Water Mizune! She's the best-looking hero in the whole game, and everything else follows!\""
+      text: "\"He's *seen* me! Aquatic! Silent Water Mizune! He's the best-looking hero in the whole game, and everything else follows!\""
     },
     {
       add: { aff_freddie: 3 }
@@ -684,7 +684,7 @@ scene("post_freddie", {
       text: "\"I *won*. With a Water Golem and a shark. The Aquatics didn't do anything at all, and I won anyway.\" She is thrilled. \"Is that allowed? Is it *always* going to be this easy?\""
     },
     { say: "rowan", text: "\"It isn't. You had a lot of draw and I had nowhere to hide.\"" },
-    { say: "freddie", text: "\"Mizune did that! I'll tell her.\" She pats the deck box. \"Good girl.\"" },
+    { say: "freddie", text: "\"Mizune did that! I'll tell him.\" She pats the deck box. \"Good boy.\"" },
     { label: "end_3" },
     {
       add: { aff_freddie: 1 }

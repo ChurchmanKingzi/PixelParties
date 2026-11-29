@@ -1624,7 +1624,7 @@ scene("isle_viktor", {
         LEARN("viktor_x_bunk_by_door"),
         AFF("viktor", 1, "Asked a plain question")
       ] },
-      { text: "\"Mama Odalys says nobody eats alone. Supper's at six.\"", steps: [
+      { text: "\"Mama Odalys says nobody eats alone. Supper's at six.\"", when: (s)=>KNOWS(s, "odalys_x_house_rules"), steps: [
         { say: "rowan", text: "\"Mama Odalys says nobody eats alone. Supper's at six.\"" },
         { say: "viktor", text: "\"I heard. She said it to me in particular. Twice.\"" },
         { text: "He looks at the mountain, and then at the angle of the sun, like a man doing a sum he already knows the answer to." },

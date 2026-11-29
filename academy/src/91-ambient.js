@@ -18,7 +18,8 @@
 //       canEnter: (to, from) => !(STORY.ambient && STORY.ambient.blocked(to, from))
 //   · Bewusste Ausnahmen (offen, oft leer): die Bungalows 2–6 und Rowans Zimmer (Privaträume; Bewohner sind unterwegs), die
 //     Waschküche außerhalb von morgens/abends, Driftwood Cove und Mulligan Point abends, die Wildnis nördlich des Campus.
-//   · Die Große Arena ist nur zum Training des Battle Teams offen (werktags 15–18 Uhr, ab Tag 2). Drinnen und vor der Tür gibt
+//   · Die Große Arena ist nur zum Training des Battle Teams offen (werktags 15–18 Uhr, erstes Training Tag 2 = Dienstag;
+//     an Tag 1 sagt der Türtext, dass es morgen um drei beginnt). Drinnen und vor der Tür gibt
 //     es Hinweise auf Lilia Mann (Banner, Siegertafel, Pokalvitrine, Foto, leerer Kapitänsstuhl, Aushang): über
 //     window.ppSpotProviders als ansehbare Stellen. LILIA SELBST TRITT NICHT AUF (Autorennotiz in 05-helpers.js).
 // STORY.ambient: { at(id, s) → Schlüssel des Ortes, an dem die Figur gerade steht (oder null), lockText(mapId, s) → Satz oder
@@ -252,9 +253,17 @@ const FIRSTDAY = (what) => (s) => s.day === 1
   : null;
 const TXT = (d1, other) => (s) => (d1 && d1(s)) || (typeof other === "function" ? other(s) : other);
 const LOCKS = {
-  campus_west__0: [AND(WD, H("15:00", "18:00")), "Both doors are chained. A card behind the glass: BATTLE TEAM PRACTICE · WEEKDAYS 3–6 PM · STANDS OPEN DURING PRACTICE. Nothing for me in there now."],
+  // Training des Battle Teams: werktags 15–18 Uhr, das erste des Semesters an Tag 2 (Dienstag) um 15 Uhr (PLAN: WD = ab Tag 2)
+  campus_west__0: [AND(WD, H("15:00", "18:00")), (s) => "Both doors are chained. A card behind the glass: BATTLE TEAM PRACTICE · WEEKDAYS 3–6 PM · STANDS OPEN DURING PRACTICE."
+    + (s.day === 1 ? " Chalked underneath: FIRST PRACTICE OF TERM · TUESDAY. So, tomorrow at three." : DOW(s) >= SAT ? " It's the weekend. Nothing for me in there till Monday." : s.minutes < 900 ? " Not till three, then." : " Nothing for me in there now.")],
   campus_core__0: [H("08:00", "22:00"), "The Library is dark. OPEN 8 AM TO 10 PM · SILENCE, PLEASE."],
-  campus_core__1: [NEVER, "Kowalczyk Lecture Hall. Nobody is lecturing anybody yet, and I'm not about to sit in an empty one."],
+  // Testfassung: Orientation (Tag 2, 09:00) und Unterricht (ab Tag 3, werktags 09:00–10:30 und 11:30–13:00) laufen ohne Szene;
+  // der Satz sagt nur, was gerade drinnen ist.
+  campus_core__1: [NEVER, (s) => s.day === 1 ? "Kowalczyk Lecture Hall. Nobody is lecturing anybody yet. A card on the doors: ORIENTATION · TOMORROW · 9 AM."
+    : s.day === 2 && s.minutes < 540 ? "Kowalczyk Lecture Hall. ORIENTATION · 9 AM, says the card on the doors. Still locked."
+    : s.day === 2 && s.minutes < 660 ? "Kowalczyk Lecture Hall. Behind the doors, a microphone and the whole first year being welcomed. Orientation."
+    : s.day >= 3 && DOW(s) <= FRI && (H("09:00", "10:30")(s) || H("11:30", "13:00")(s)) ? "Kowalczyk Lecture Hall. A lecture is on; the doors stay shut till the bell."
+    : "Kowalczyk Lecture Hall. Empty between lectures, and I'm not about to sit in an empty one."],
   campus_core__2: [AND(ON(MON), H("19:00", "21:00")), "Seminar Room 2B is locked. A note on the door: JUDGE CIRCLE · MONDAYS 7 PM."],
   campus_core__3: [NEVER, "The stair door to the clock room is locked. A tag on the latch: KEY WITH MR. GRIEVE."],
   campus_core__4: [AND(WD, H("14:00", "17:00")), TXT(FIRSTDAY("The Faculty Wing"), "The Faculty Wing. OFFICE HOURS WEEKDAYS 2–5 PM · STAFF ONLY OTHERWISE. I'll come back with a reason.")],
@@ -1777,6 +1786,7 @@ scene("amb_arena_notice", {
   steps: [
     VIEW,
     { text: "A glass notice case by the arena doors. BATTLE TEAM PRACTICE · WEEKDAYS 3–6 PM · STANDS OPEN DURING PRACTICE · NO FLASH. Under it, a typed sheet: LADDER · TOP TEN, the first line already printed in bold." },
+    { when: (s)=>s.day === 1, text: "Somebody has chalked on the glass, in capitals: FIRST PRACTICE OF TERM · TUESDAY, 3 PM." },
     { text: "1. MANN, L. · 4TH YEAR · SPECTRAL. Pinned beside it, a poster for the Saturday stream: KABOOM PRO LEAGUE · LIVE ON THE TOP DECK. Somebody has circled one name on the poster and written OURS." },
     { think: "Two years at number one. And still in the case, every week, like a fixture." },
     LEARN("lilia_x_number_one", "lilia_x_spectral_fourth", "lilia_x_pro_league"),

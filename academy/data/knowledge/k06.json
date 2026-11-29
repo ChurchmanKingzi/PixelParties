@@ -4321,30 +4321,6 @@
    "note": "geschätzt"
   },
   {
-   "key": "teobalt_x_bungalow_roofs",
-   "scene": "isle_teobalt",
-   "file": "37-bridge.js",
-   "day": 1,
-   "from": "10:40",
-   "to": "18:00",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "Option „Ask me after it rains.“",
-   "note": "geschätzt"
-  },
-  {
-   "key": "teobalt_x_bungalow_roofs",
-   "scene": "isle_teobalt",
-   "file": "37-bridge.js",
-   "day": 1,
-   "from": "10:40",
-   "to": "18:00",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "Option „Why would Rare Hall want to know …“",
-   "note": "geschätzt"
-  },
-  {
    "key": "sunny_deck",
    "scene": "deck_sunny",
    "file": "36-stern-b.js",

@@ -4099,16 +4099,6 @@
    "cond": "Rana schon getroffen, aff_rana >= 11"
   },
   {
-   "key": "teobalt_x_unloading_order",
-   "scene": "arrival_mid",
-   "file": "39-arrival.js",
-   "day": 1,
-   "from": "10:25",
-   "to": "10:40",
-   "how": "told",
-   "learner": "rowan"
-  },
-  {
    "key": "leona_x_unnoticed",
    "scene": "arrival_mid",
    "file": "39-arrival.js",
