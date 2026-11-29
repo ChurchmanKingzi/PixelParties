@@ -741,7 +741,7 @@
   "livvie_x_money_column": {
    "who": "livvie",
    "cat": "habit",
-   "text": "She plays only for five a side, never for money people have not got, and writes every game into her column in pencil before it starts.",
+   "text": "She plays only for ten a side, never for money people have not got, and writes every game into her column in pencil before it starts.",
    "deep": false
   },
   "livvie_x_sleeving": {
@@ -4763,7 +4763,7 @@
    "to": "13:30",
    "how": "inferred",
    "learner": "rowan",
-   "cond": "\"Five a side?\"",
+   "cond": "\"Ten a side?\"",
    "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
   },
   {
@@ -4775,7 +4775,7 @@
    "to": "13:30",
    "how": "told",
    "learner": "rowan",
-   "cond": "\"Five a side?\"",
+   "cond": "\"Ten a side?\"",
    "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
   },
   {

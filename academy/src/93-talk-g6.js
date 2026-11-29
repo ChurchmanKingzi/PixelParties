@@ -310,6 +310,10 @@ const G67 = STORY.g67 = (function () {
     { id: "movie1", d: 11, a: "19:30", b: "22:00", k: "c", lid: "student_lounge", from: 6,
       t: (r, n) => n ? "Movie Night's on in the Student Lounge till ten." : "Movie Night is " + eve(r) + " in the Student Lounge: seats from half past seven, the film at eight.",
       p: "Bring a cushion." },
+    // Strandparty an der Cove (Bibel freya_first_friday, sichtbar ab Tag 9): nur Termin und Ort (Runde 10)
+    { id: "cove12", d: 12, a: "20:30", b: "23:00", k: "c", lid: "beach_cove", from: 9,
+      t: (r, n) => n ? "There's a beach party on at Driftwood Cove." : "There's a beach party at Driftwood Cove " + eve(r) + ", from half past eight. [[freya|A Commons girl]]'s putting it on.",
+      p: "" },
     { id: "harbor", d: 13, a: "08:30", b: "14:00", k: "a", lid: "main_street", from: 8,
       t: (r, n) => n ? "Harbor Market Day is on along Main Street and the quay till two." : "Harbor Market Day is " + r + " on Main Street and the quay, half past eight till two. Carts from the main gate on the hour.",
       p: "Second-hand binders are cheap that day." },
@@ -444,7 +448,7 @@ const CHAT = {
     { when: (s) => s.minutes >= 900 && s.minutes < 1080, t: "\"The light's gone yellow. It does that at four. Everything looks like an old photograph for twenty minutes.\"" },
     { when: (s) => s.minutes >= 1080, t: "\"Lamplight. Everybody looks like a painting of themselves.\"" },
     TIP("c", (x) => Q(x.t) + " He writes the time on the back of your hand in green before you can stop him. \"There. Now you'll remember.\""),
-    "\"The Battle Team's in the arena again. All that red under the lights. Somebody should paint it. Not me. I'd get the reds wrong.\"",
+    { when: (s) => WD(s) && s.minutes >= 900 && s.minutes < 1080, t: "\"The Battle Team's in the arena again. All that red under the lights. Somebody should paint it. Not me. I'd get the reds wrong.\"" },
     "\"Look at the art on your cards sometime, not the numbers. Somebody stayed up all night on every one of them.\"",
     SEENL(["eloise", "pippa"], (x) => Q(x.n + "'s " + x.at + ", if you're looking. Go and look at the color of the light there.")),
     "\"Everybody's talking about the ladder board. I keep looking at the lettering. It's beautiful. Nobody else notices.\"",
@@ -460,11 +464,11 @@ const CHAT = {
   lucas: [
     "\"No rush. Truly.\"",
     TIP("c", (x) => Q(x.t) + " He says it gently, as if it might be bad news. " + Q(x.p || "No rush, though.")),
-    "\"If you play ranked out here, call the result to [[zeynep|the duty clerk with the stamp]] before you pack up. If it isn't stamped, it didn't happen.\"",
+    "\"If you play ranked on the Terraces, call the result to [[zeynep|the duty clerk with the stamp]] before you pack up. If it isn't stamped, it didn't happen.\"",
     "\"Most first-years challenge the person right above them. It isn't wrong. It's only what everybody does.\"",
     "\"The Judge Circle's Mondays at seven, Seminar Room 2B. You don't have to judge. You only have to have been wrong once.\"",
     SEENL(["noor", "nathan", "baylee"], (x) => Q(x.n + " is " + x.at + " just now, if you were looking.")),
-    "\"Wind's up on the terraces. Hold your cards low. The sea has a very big hand.\"",
+    { when: (s) => s.minutes >= 600 && s.minutes < 1140, t: "\"Wind's up on the terraces today. Hold your cards low. The sea has a very big hand.\"" },
   ],
   tariq: [
     "\"Gloves.\"",
@@ -683,7 +687,7 @@ TALK("sebastian", "day2", [
     { text: "\"Underneath is where I live.\"", steps: [
       SAY("sebastian", "\"For now.\" He says it warmly. You are three paths away before you notice that it wasn't a compliment."),
       NOTE("sebastian", "Agrees with you first and refuses you second; you notice which it was halfway down the corridor."), LEARN("sebastian_x_warm_refusal") ] } ] },
-], ["\"Noon, the right form. I'll be here.\""]);
+], ["\"Noon, the right form, at the permits desk. I'll be delighted.\""]);
 
 TALK("sebastian", "classes", [
   SAY("sebastian", "\"Your first lectures. I hope Lore and History didn't put you to sleep. It put me to sleep in my first year, and I sat in the front row so that nobody would notice.\"", DAY(3)),
@@ -747,8 +751,8 @@ TALK("felix", "day2", [
   TXT("Felix has a corner of the Student Lounge by the window, sketchbook on his knee, pencils fanned along the sill in an order nobody else could follow.", AT6("felix", "lounge")),
   TXT("Felix is up a stepladder in front of the Rare common-room mural, touching up a sea serpent's eye by lamplight.", AT6("felix", "mural")),
   { when: AT6("felix", "mural"), ...LEARN("felix_2") },
-  SAY("felix", "\"The board went up this morning, didn't it. Everybody came through here the same color afterward. A sort of tired green.\""),
-  SAY("felix", "\"Orientation was all strip lights, I hear. Every first-year in here this afternoon has the same squint.\"", (s) => s.minutes >= 900),
+  SAY("felix", "\"The board went up this morning, didn't it. Everybody I've seen since has been the same color. A sort of tired green.\""),
+  SAY("felix", "\"Orientation was all strip lights, I hear. Every first-year who came past this afternoon had the same squint.\"", (s) => s.minutes >= 900),
   SAY("felix", "\"I draw dreams, if people tell me them. Not what they meant. What color the floor was.\""),
   LEARN("felix_1", "felix_habit"),
   { choice: [
@@ -1170,7 +1174,7 @@ TALK("tavita", "evening1", [
     { text: "\"Good night, Tavita.\"", steps: [
       SAY("tavita", "\"Good night. Bed by eleven.\" A wide, slow smile. \"That's not a rule tonight. That's advice. Tomorrow it's a rule.\"") ] } ] },
   TXT("The lantern swings on down the boardwalk, toward the dark end of the row."),
-], [SAY("tavita", "\"Bed. I'll still be here in the morning.\""), SAY("tavita", "\"Quarter to eight, the Quad. Nine, the Lecture Hall. Breakfast before both.\"")]);
+], [SAY("tavita", "\"Bed. I'll still be around in the morning.\""), SAY("tavita", "\"Quarter to eight, the Quad. Nine, the Lecture Hall. Breakfast before both.\"")]);
 
 TALK("tavita", "day2", [
   TXT("In the gym at dawn Tavita is pushing a sled stacked with weights across the floor, slowly, like a man moving a house.", AT6("tavita", "gym")),

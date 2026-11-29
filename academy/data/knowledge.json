@@ -1022,7 +1022,19 @@
    "text": "She is afraid of deep water and has never told the pool crowd why she stays in the shallow end.",
    "deep": false,
    "how": "A pool, beach or boat scene.",
-   "sources": []
+   "sources": [
+    {
+     "scene": "mn_dark_inya",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
+    }
+   ]
   },
   "inya_6": {
    "who": "inya",
@@ -1176,6 +1188,17 @@
      "learner": "rowan",
      "cond": "not during the Night Market",
      "note": "town: day 6 from 10:00 to day 7 13:00"
+    },
+    {
+     "scene": "mn_dark_inya",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
     }
    ]
   },
@@ -1209,7 +1232,19 @@
    "text": "Standing up for Commons kids",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "or_s_arena",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "11:45",
+     "to": "11:58",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Option: für Inya gegen Gideon antworten",
+     "note": "k42: Orientation-Tour"
+    }
+   ]
   },
   "inya_dislike_1": {
    "who": "inya",
@@ -1459,6 +1494,17 @@
      "learner": "rowan",
      "cond": "Rowan trägt alle vier allein",
      "note": "geschätzt"
+    },
+    {
+     "scene": "mn_dark_inya",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
     }
    ]
   },
@@ -4421,6 +4467,17 @@
    "how": "Be at the library at Midday.",
    "sources": [
     {
+     "scene": "or_lt_tower",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "12:30",
+     "to": "13:15",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Mittag am Tower-Ende",
+     "note": "k42: Orientation-Tour"
+    },
+    {
      "scene": "talk_georgie_classes",
      "file": "93-talk-g4.js",
      "day": 3,
@@ -5170,6 +5227,17 @@
      "learner": "rowan",
      "cond": "Job Board",
      "note": "ab Tag 2: Job Board 8–11, Strand 14–18"
+    },
+    {
+     "scene": "or_s_arcade",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "11:15",
+     "to": "11:29",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Station Job Board",
+     "note": "k42: Orientation-Tour"
     },
     {
      "scene": "talk_livvie_week2",
@@ -6229,6 +6297,17 @@
      "to": "23:00",
      "how": "told",
      "learner": "rowan"
+    },
+    {
+     "scene": "mn_film",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
     }
    ]
   },
@@ -6319,7 +6398,19 @@
    "text": "Playing along with a bit, fully",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "mn_film",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
+    }
+   ]
   },
   "marit_like_2": {
    "who": "marit",
@@ -6327,7 +6418,19 @@
    "text": "Being given a good line (and credit)",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "mn_film",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
+    }
+   ]
   },
   "marit_like_3": {
    "who": "marit",
@@ -6460,6 +6563,28 @@
      "learner": "rowan",
      "cond": "Option „\"You're a bit much, you know that?\"“",
      "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    },
+    {
+     "scene": "mn_film",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
+    },
+    {
+     "scene": "mn_dark_marit",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
     }
    ]
   },
@@ -10266,6 +10391,17 @@
      "how": "told",
      "learner": "rowan",
      "cond": "day 6; option \"Were you in any of them?\""
+    },
+    {
+     "scene": "mn_dark_pippa",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
     }
    ]
   },
@@ -10640,6 +10776,17 @@
      "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,marit",
      "cond": "Towards Pippa. > \"Let me take your picture. With your camera.\"",
      "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+    },
+    {
+     "scene": "mn_dark_pippa",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
     }
    ]
   },
@@ -10772,6 +10919,17 @@
      "learner": "rowan",
      "cond": "Option „\"Any of your friends single? You could introduce me.\"“",
      "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    },
+    {
+     "scene": "mn_dark_pippa",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
     }
    ]
   },
@@ -10800,6 +10958,17 @@
      "how": "told",
      "learner": "rowan",
      "cond": "at the fair; option \"Stand in front of the photo club's stall.\""
+    },
+    {
+     "scene": "mn_p_pippa",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
     }
    ]
   },
@@ -10864,6 +11033,17 @@
      "learner": "rowan",
      "cond": "Option „\"Use the flash. Then you'll actually see something.\"“",
      "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    },
+    {
+     "scene": "mn_dark_pippa",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
     }
    ]
   },
@@ -11496,7 +11676,19 @@
    "text": "Directness — say it or do it",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "ff_swim",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "20:25",
+     "to": "23:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday an der Driftwood Cove"
+    }
+   ]
   },
   "sunny_like_2": {
    "who": "sunny",
@@ -11504,7 +11696,19 @@
    "text": "Any physical activity shared: swimming, running, carrying",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "ff_t_sunny",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "20:25",
+     "to": "23:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday an der Driftwood Cove"
+    }
+   ]
   },
   "sunny_like_3": {
    "who": "sunny",
@@ -11726,7 +11930,19 @@
    "text": "Recklessness around water",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "ff_swim",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "20:25",
+     "to": "23:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday an der Driftwood Cove"
+    }
+   ]
   },
   "sunny_dislike_5": {
    "who": "sunny",
@@ -12311,6 +12527,17 @@
      "learner": "rowan",
      "cond": "when MARKET",
      "note": "town: day 6 from 10:00 to day 7 13:00"
+    },
+    {
+     "scene": "mn_p_tomi",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
     }
    ]
   },
@@ -12467,7 +12694,19 @@
    "text": "He sends a money order to his grandmother every second Friday.",
    "deep": false,
    "how": "Meet him at the harbor post counter.",
-   "sources": []
+   "sources": [
+    {
+     "scene": "mn_dark_tomi",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
+    }
+   ]
   },
   "tomi_7": {
    "who": "tomi",
@@ -12624,6 +12863,17 @@
      "learner": "rowan",
      "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
      "note": "Trinket-Geschenk"
+    },
+    {
+     "scene": "mn_dark_tomi",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
     }
    ]
   },
@@ -12644,6 +12894,17 @@
      "learner": "rowan",
      "cond": "Option „\"A book on first-years? Isn't that a bit crooked?\"“",
      "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    },
+    {
+     "scene": "mn_dark_tomi",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
     }
    ]
   },
@@ -12781,6 +13042,17 @@
      "learner": "rowan",
      "cond": "option \"Where do you get ice on an island?\"",
      "note": "classes: day 3 morning or day 5"
+    },
+    {
+     "scene": "mn_p_tomi",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
     }
    ]
   },
@@ -14328,6 +14600,17 @@
      "day": 8,
      "how": "told",
      "learner": "rowan"
+    },
+    {
+     "scene": "ff_t_saoirse",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "20:25",
+     "to": "23:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday an der Driftwood Cove"
     }
    ]
   },
@@ -14500,7 +14783,19 @@
    "text": "She grew up in Spindrift Bay, a surf village on a wild western coast, and learned the game on a lifeboat-station table.",
    "deep": false,
    "how": "Ask where she is from.",
-   "sources": []
+   "sources": [
+    {
+     "scene": "ff_swim",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "20:25",
+     "to": "23:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday an der Driftwood Cove"
+    }
+   ]
   },
   "saoirse_6": {
    "who": "saoirse",
@@ -14551,6 +14846,17 @@
      "learner": "rowan",
      "cond": "an der Cove, Option „I'll try.“",
      "note": "wiederhergestellt (r10) aus der Fassung vor dem Situationsmodus"
+    },
+    {
+     "scene": "ff_swim",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "20:25",
+     "to": "23:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday an der Driftwood Cove"
     }
    ]
   },
@@ -14579,6 +14885,17 @@
      "learner": "rowan",
      "cond": "an der Feuerstelle, Option „Sit on the sand beside her.“",
      "note": "wiederhergestellt (r10) aus der Fassung vor dem Situationsmodus"
+    },
+    {
+     "scene": "ff_t_saoirse",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "20:25",
+     "to": "23:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday an der Driftwood Cove"
     }
    ]
   },
@@ -14588,7 +14905,19 @@
    "text": "Rule-bending done with style",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "ff_t_saoirse",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "20:25",
+     "to": "23:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday an der Driftwood Cove"
+    }
+   ]
   },
   "saoirse_like_5": {
    "who": "saoirse",
@@ -14643,6 +14972,17 @@
      "learner": "rowan",
      "cond": "an der Feuerstelle (Tag 5, 19–22:30)",
      "note": "wiederhergestellt (r10) aus der Fassung vor dem Situationsmodus"
+    },
+    {
+     "scene": "ff_late",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "22:50",
+     "to": "01:30",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday, spät (bis etwa 01:30)"
     }
    ]
   },
@@ -14756,6 +15096,17 @@
      "learner": "rowan",
      "cond": "Option „Why no shoes?“",
      "note": "wiederhergestellt (r10) aus der Fassung vor dem Situationsmodus"
+    },
+    {
+     "scene": "ff_t_saoirse",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "20:25",
+     "to": "23:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday an der Driftwood Cove"
     }
    ]
   },
@@ -15960,6 +16311,17 @@
      "learner": "rowan",
      "cond": "Staffelauftakt der Top Deck (Tag 9, Studio)",
      "note": "Runde 10: wiederhergestellt"
+    },
+    {
+     "scene": "mn_arrive",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
     }
    ]
   },
@@ -16096,6 +16458,17 @@
      "how": "told",
      "learner": "rowan",
      "cond": "option \"Off the record: my hands shook.\""
+    },
+    {
+     "scene": "mn_walk_bex",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
     }
    ]
   },
@@ -16105,7 +16478,19 @@
    "text": "She was a foster kid, moved nine times, and learned to be the one who knows what is going on in any house within a day.",
    "deep": false,
    "how": "Close stage; said like a headline, then not.",
-   "sources": []
+   "sources": [
+    {
+     "scene": "mn_dark_bex",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
+    }
+   ]
   },
   "bex_8": {
    "who": "bex",
@@ -16124,6 +16509,17 @@
      "learner": "rowan",
      "cond": "option \"What happens when you're off-mic?\"",
      "note": "classes: day 3 morning or day 5; wiederhergestellt (r10) aus der Fassung vor dem Situationsmodus"
+    },
+    {
+     "scene": "mn_dark_bex",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
     }
    ]
   },
@@ -16149,7 +16545,19 @@
    "text": "Banter at speed",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "mn_dark_bex",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
+    }
+   ]
   },
   "bex_like_3": {
    "who": "bex",
@@ -16173,7 +16581,19 @@
    "text": "Technical help with the rig",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "mn_film",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
+    }
+   ]
   },
   "bex_like_6": {
    "who": "bex",
@@ -16236,7 +16656,19 @@
    "text": "Being called a gossip",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "mn_dark_bex",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
+    }
+   ]
   },
   "bex_dislike_3": {
    "who": "bex",
@@ -16340,6 +16772,17 @@
      "how": "seen",
      "learner": "rowan",
      "cond": "when W(3)"
+    },
+    {
+     "scene": "mn_arrive",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
     }
    ]
   },
@@ -19053,6 +19496,17 @@
      "note": "ab Tag 2: Gym 7–12, Arena werktags 15–18"
     },
     {
+     "scene": "or_s_gym",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "13:48",
+     "to": "14:02",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Option: die Planke bis zum Ende halten",
+     "note": "k42: Orientation-Tour"
+    },
+    {
      "scene": "talk_rox_classes",
      "file": "93-talk-g7.js",
      "day": 3,
@@ -19386,6 +19840,17 @@
    "deep": false,
    "how": "Visit the infirmary.",
    "sources": [
+    {
+     "scene": "or_s_infirmary",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "14:02",
+     "to": "14:15",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Station Krankenstation",
+     "note": "k42: Orientation-Tour"
+    },
     {
      "scene": "talk_camille_town",
      "file": "93-talk-g7.js",
@@ -19724,6 +20189,17 @@
      "to": "18:00",
      "how": "told",
      "learner": "rowan"
+    },
+    {
+     "scene": "or_s_infirmary",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "14:02",
+     "to": "14:15",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Option: ein Bonbon nehmen",
+     "note": "k42: Orientation-Tour"
     }
    ]
   },
@@ -19997,6 +20473,17 @@
      "learner": "rowan",
      "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
      "note": "Trinket-Geschenk"
+    },
+    {
+     "scene": "or_s_fountain",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "11:00",
+     "to": "11:15",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Station Brunnen",
+     "note": "k42: Orientation-Tour"
     }
    ]
   },
@@ -23567,6 +24054,17 @@
    "deep": false,
    "how": "Ask what the other notebook is; or the Little Theater on a weekend.",
    "sources": [
+    {
+     "scene": "or_s_theater",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "14:27",
+     "to": "14:37",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Station Little Theater (Sammy schreibt in sein zweites Notizbuch)",
+     "note": "k42: Orientation-Tour"
+    },
     {
      "scene": "talk_sammy_classes",
      "file": "93-talk-g2.js",
@@ -29914,6 +30412,17 @@
      "note": "Runde 9 (Gesprächsstufen ausgebaut, Tag 1)"
     },
     {
+     "scene": "or_lt_b4",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "12:30",
+     "to": "13:15",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Option: Fiona nach dem Familienbetrieb fragen",
+     "note": "k42: Orientation-Tour"
+    },
+    {
      "scene": "tod_night",
      "file": "42-truth-or-dare.js",
      "day": 5,
@@ -30696,6 +31205,17 @@
      "to": "20:00",
      "how": "seen",
      "learner": "rowan"
+    },
+    {
+     "scene": "ff_toasts",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "20:25",
+     "to": "23:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday an der Driftwood Cove"
     }
    ]
   },
@@ -30715,6 +31235,17 @@
      "how": "seen",
      "learner": "rowan",
      "note": "Megaphon, Banner, Bienenhotel, Flaschen vor Bungalow 2; zuzuordnen ab dem Abendessen (Bungalow-Nummern); Uhrzeit geschätzt (Commons-Vormittag vor den Placements)"
+    },
+    {
+     "scene": "ff_walk",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "22:50",
+     "to": "01:30",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday, spät (bis etwa 01:30)"
     }
    ]
   },
@@ -30766,6 +31297,17 @@
      "how": "inferred",
      "learner": "rowan,fiona,sammy,tobias,hedda,maisie,leona,jessica,ashton,pippa,marit",
      "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+    },
+    {
+     "scene": "ff_late",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "22:50",
+     "to": "01:30",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday, spät (bis etwa 01:30)"
     }
    ]
   },
@@ -31067,6 +31609,17 @@
      "learner": "rowan,fiona,sammy,tobias,hedda,maisie,leona,jessica,ashton,pippa,marit",
      "cond": "Towards Freya. > \"When were you last on your own? Properly on your own.\"",
      "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+    },
+    {
+     "scene": "ff_walk",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "22:50",
+     "to": "01:30",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday, spät (bis etwa 01:30)"
     }
    ]
   },
@@ -31140,6 +31693,28 @@
      "learner": "rowan",
      "cond": "Option \"Water for me\"",
      "note": "frühestens Tag 2"
+    },
+    {
+     "scene": "ff_arrive",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "20:25",
+     "to": "23:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday an der Driftwood Cove"
+    },
+    {
+     "scene": "ff_swim",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "20:25",
+     "to": "23:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday an der Driftwood Cove"
     }
    ]
   },
@@ -31190,6 +31765,17 @@
      "how": "told",
      "learner": "rowan",
      "cond": "option \"Round the headland? On your own?\""
+    },
+    {
+     "scene": "ff_swim",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "20:25",
+     "to": "23:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday an der Driftwood Cove"
     }
    ]
   },
@@ -31210,6 +31796,17 @@
      "learner": "rowan",
      "cond": "option \"I wasn't there.\"",
      "note": "bonfire: day 5 evening to day 6 10:00"
+    },
+    {
+     "scene": "ff_walk",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "22:50",
+     "to": "01:30",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday, spät (bis etwa 01:30)"
     }
    ]
   },
@@ -31293,6 +31890,17 @@
      "learner": "rowan",
      "cond": "freya_nights % 3 == 2",
      "note": "weitere Nächte, frühestens Tag 6; Morgen am Folgetag"
+    },
+    {
+     "scene": "ff_dawn",
+     "file": "55-first-friday.js",
+     "day": 13,
+     "from": "07:00",
+     "to": "08:30",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Morgen nach dem First Friday, hinter der Reihe"
     }
    ]
   },
@@ -31302,7 +31910,19 @@
    "text": "Being told the truth about her drinking by someone who then stays",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "ff_dawn",
+     "file": "55-first-friday.js",
+     "day": 13,
+     "from": "07:00",
+     "to": "08:30",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Morgen nach dem First Friday, hinter der Reihe"
+    }
+   ]
   },
   "freya_like_8": {
    "who": "freya",
@@ -31310,7 +31930,19 @@
    "text": "Dancing",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "ff_late",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "22:50",
+     "to": "01:30",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday, spät (bis etwa 01:30)"
+    }
+   ]
   },
   "freya_dislike_1": {
    "who": "freya",
@@ -31338,6 +31970,17 @@
      "learner": "rowan",
      "cond": "Option „\"Some of those dares went a bit far.\"“",
      "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    },
+    {
+     "scene": "ff_lecture",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "20:25",
+     "to": "23:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday an der Driftwood Cove"
     }
    ]
   },
@@ -31414,7 +32057,19 @@
    "text": "Men who try it when she is drunk",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "ff_door_fail",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "22:50",
+     "to": "01:30",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday, spät (bis etwa 01:30)"
+    }
+   ]
   },
   "freya_dislike_5": {
    "who": "freya",
@@ -31491,7 +32146,19 @@
    "text": "A silent room in the dark season, and turning into the man who sat in it.",
    "deep": true,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "ff_walk",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "22:50",
+     "to": "01:30",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday, spät (bis etwa 01:30)"
+    }
+   ]
   },
   "freya_want": {
    "who": "freya",
@@ -31499,7 +32166,19 @@
    "text": "A full room, a full glass, and — unadmitted — somebody still there in the gray morning.",
    "deep": true,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "ff_dawn",
+     "file": "55-first-friday.js",
+     "day": 13,
+     "from": "07:00",
+     "to": "08:30",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Morgen nach dem First Friday, hinter der Reihe"
+    }
+   ]
   },
   "freya_secret": {
    "who": "freya",
@@ -31567,6 +32246,17 @@
      "how": "seen",
      "learner": "rowan,fiona,sammy,tobias,hedda,maisie,leona,jessica,ashton,pippa,marit",
      "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+    },
+    {
+     "scene": "ff_toasts",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "20:25",
+     "to": "23:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday an der Driftwood Cove"
     }
    ]
   },
@@ -32016,6 +32706,17 @@
      "note": "ab Tag 2: Pool, Job Board, Waschküche"
     },
     {
+     "scene": "or_lt_bungalows",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "12:30",
+     "to": "13:15",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Mittag am Tisch der Bungalows 2 und 3, Option unterschreiben",
+     "note": "k42: Orientation-Tour"
+    },
+    {
      "scene": "freya_again",
      "file": "41-freya-evenings.js",
      "day": 5,
@@ -32127,6 +32828,17 @@
      "how": "told",
      "learner": "rowan",
      "note": "week2: day 8 or later"
+    },
+    {
+     "scene": "ff_pit_hedda",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "19:30",
+     "to": "20:25",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Freitagsfeuer an der Pit vor der Party"
     }
    ]
   },
@@ -32549,6 +33261,17 @@
      "learner": "rowan",
      "cond": "option \"Isn't sorting what a school is for?\"",
      "note": "Runde 9 (Gesprächsstufen ausgebaut, Tag 1)"
+    },
+    {
+     "scene": "ff_pit_hedda",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "19:30",
+     "to": "20:25",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Freitagsfeuer an der Pit vor der Party"
     }
    ]
   },
@@ -32662,6 +33385,17 @@
      "learner": "rowan",
      "cond": "Option „Nod along, in the voice for small children: \"That's great, Hedda. Really.\"“",
      "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    },
+    {
+     "scene": "ff_t_hedda",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "20:25",
+     "to": "23:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday an der Driftwood Cove"
     }
    ]
   },
@@ -32911,7 +33645,7 @@
      "to": "13:30",
      "how": "inferred",
      "learner": "rowan",
-     "cond": "\"Five a side?\"",
+     "cond": "\"Ten a side?\"",
      "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
     },
     {
@@ -33664,6 +34398,17 @@
      "learner": "rowan",
      "cond": "vor Bungalow 5, morgens",
      "note": "ab Tag 2: Strand 7–11, Arcade 12–14, Stadt ab 18"
+    },
+    {
+     "scene": "or_s_fountain",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "11:00",
+     "to": "11:15",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Station Brunnen: Ed bei Umbra House",
+     "note": "k42: Orientation-Tour"
     }
    ]
   },
@@ -34954,6 +35699,17 @@
      "to": "18:00",
      "how": "told",
      "learner": "rowan"
+    },
+    {
+     "scene": "or_s_domes",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "11:58",
+     "to": "12:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Option: mit Maisie schauen oder den Professor fragen",
+     "note": "k42: Orientation-Tour"
     }
    ]
   },
@@ -35545,6 +36301,17 @@
      "how": "told",
      "learner": "rowan",
      "note": "classes: day 3 morning or day 5"
+    },
+    {
+     "scene": "ff_late",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "22:50",
+     "to": "01:30",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday, spät (bis etwa 01:30)"
     }
    ]
   },
@@ -35747,6 +36514,17 @@
      "how": "inferred",
      "learner": "rowan",
      "cond": "option \"Honestly? Tired.\""
+    },
+    {
+     "scene": "ff_pit_trixie",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "19:30",
+     "to": "20:25",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Freitagsfeuer an der Pit vor der Party"
     }
    ]
   },
@@ -35857,7 +36635,19 @@
    "text": "People who are gentle with small things",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "ff_t_trixie",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "20:25",
+     "to": "23:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday an der Driftwood Cove"
+    }
+   ]
   },
   "trixie_like_9": {
    "who": "trixie",
@@ -36097,6 +36887,17 @@
      "learner": "rowan",
      "cond": "erstes Treffen",
      "note": "ab Tag 2: Krankenstations-Hecke 7–11, Gewächshaus 14–19"
+    },
+    {
+     "scene": "or_s_greenhouse",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "14:15",
+     "to": "14:27",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Option: mit Trixie eine Biene suchen",
+     "note": "k42: Orientation-Tour"
     },
     {
      "scene": "talk_trixie_club_fair",
@@ -36493,6 +37294,17 @@
      "learner": "rowan",
      "cond": "ab 21 Uhr",
      "note": "ab Tag 2: Strand 11–15, Lounge ab 18"
+    },
+    {
+     "scene": "or_m_dmitri",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "12:30",
+     "to": "13:15",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Dmitri in der Mess ansprechen (nach dem Essen)",
+     "note": "k42: Orientation-Tour"
     }
    ]
   },
@@ -38145,6 +38957,17 @@
      "learner": "rowan",
      "cond": "first meeting (met_cas not yet set); or later",
      "note": "the unplugged microphone; he greets Rowan as the Wildcard"
+    },
+    {
+     "scene": "ff_t_cas",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "20:25",
+     "to": "23:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday an der Driftwood Cove"
     }
    ]
   },
@@ -38323,6 +39146,17 @@
      "learner": "rowan",
      "cond": "first meeting (met_cas not yet set); or later",
      "note": "the unplugged microphone; he greets Rowan as the Wildcard"
+    },
+    {
+     "scene": "ff_t_cas",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "20:25",
+     "to": "23:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday an der Driftwood Cove"
     }
    ]
   },
@@ -38535,6 +39369,17 @@
      "learner": "rowan",
      "cond": "when D5",
      "note": "Marit has noticed that Cas catches on a word off air, and waits for him"
+    },
+    {
+     "scene": "ff_t_cas",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "20:25",
+     "to": "23:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday an der Driftwood Cove"
     }
    ]
   },
@@ -38571,7 +39416,19 @@
    "text": "A co-commentator with good timing",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "ff_t_cas",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "20:25",
+     "to": "23:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday an der Driftwood Cove"
+    }
+   ]
   },
   "cas_like_3": {
    "who": "cas",
@@ -38808,6 +39665,17 @@
      "how": "inferred",
      "learner": "rowan",
      "cond": "option \"You never switch off, do you?\""
+    },
+    {
+     "scene": "ff_t_cas",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "20:25",
+     "to": "23:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday an der Driftwood Cove"
     }
    ]
   },
@@ -41420,6 +42288,17 @@
      "how": "told",
      "learner": "rowan",
      "note": "Kennenlernen (MEET): beim ersten Ansprechen in jeder Stufen-Szene"
+    },
+    {
+     "scene": "or_s_arcade",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "11:15",
+     "to": "11:29",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Station Job Board",
+     "note": "k42: Orientation-Tour"
     }
    ]
   },
@@ -41796,6 +42675,17 @@
      "note": "Kennenlernen (INTRO): beim ersten Ansprechen in jeder Stufen-Szene"
     },
     {
+     "scene": "or_start",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "11:00",
+     "to": "11:15",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Tourstart am Brunnen (bzw. or_join, wer zu spät kommt)",
+     "note": "k42: Orientation-Tour"
+    },
+    {
      "scene": "talk_keoni_week2",
      "file": "93-talk-g6.js",
      "day": 8,
@@ -41821,6 +42711,17 @@
      "how": "told",
      "learner": "rowan",
      "note": "Kennenlernen (INTRO): beim ersten Ansprechen in jeder Stufen-Szene"
+    },
+    {
+     "scene": "or_s_fountain",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "11:00",
+     "to": "11:15",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "wie tavita_habit",
+     "note": "k42: Orientation-Tour"
     },
     {
      "scene": "talk_tavita_club_fair",
@@ -41895,6 +42796,17 @@
    "how": "Commons kitchen, any Sunday.",
    "sources": [
     {
+     "scene": "or_lt_b4",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "12:30",
+     "to": "13:15",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Mittag am Tisch von Bungalow 4",
+     "note": "k42: Orientation-Tour"
+    },
+    {
      "scene": "talk_tavita_town",
      "file": "93-talk-g6.js",
      "day": 7,
@@ -41942,6 +42854,17 @@
      "to": "23:30",
      "how": "seen",
      "learner": "rowan"
+    },
+    {
+     "scene": "or_s_gate",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "14:46",
+     "to": "14:58",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Option: nach den Nachtrunden fragen",
+     "note": "k42: Orientation-Tour"
     },
     {
      "scene": "talk_tavita_day2",
@@ -42198,6 +43121,17 @@
    "how": "",
    "sources": [
     {
+     "scene": "or_s_fountain",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "11:00",
+     "to": "11:15",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Option: Ed beim Zaun unterstützen (sonst später: Werkstatttür, Wiedereinholen)",
+     "note": "k42: Orientation-Tour"
+    },
+    {
      "scene": "talk_tavita_club_fair",
      "file": "93-talk-g6.js",
      "day": 3,
@@ -42216,6 +43150,16 @@
      "learner": "rowan",
      "cond": "Tag nach Truth or Dare (bzw. Abend nach 22 Uhr), einmal, Option: ehrlich zugeben",
      "note": "Runde 10: wiederhergestellt"
+    },
+    {
+     "scene": "nm_missed",
+     "file": "53-night-market.js",
+     "day": 6,
+     "from": "21:31",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Tavita am Tor",
+     "note": "k43"
     },
     {
      "scene": "talk_tavita_week2",
@@ -43667,6 +44611,17 @@
      "learner": "rowan",
      "cond": "erstes Treffen",
      "note": "ab Tag 2: Hafen 7–11, Arena werktags 15–18, Terrassen 18–22"
+    },
+    {
+     "scene": "or_s_domes",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "11:58",
+     "to": "12:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Station Trial Domes",
+     "note": "k42: Orientation-Tour"
     }
    ]
   },
@@ -44186,6 +45141,17 @@
      "how": "told",
      "learner": "rowan",
      "note": "Kennenlernen (MEET): beim ersten Ansprechen in jeder Stufen-Szene"
+    },
+    {
+     "scene": "or_s_library",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "11:29",
+     "to": "11:45",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Station Bibliothek",
+     "note": "k42: Orientation-Tour"
     }
    ]
   },
@@ -45044,6 +46010,17 @@
      "how": "told",
      "learner": "rowan",
      "note": "Kennenlernen (MEET): beim ersten Ansprechen in jeder Stufen-Szene"
+    },
+    {
+     "scene": "or_s_arcade",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "11:15",
+     "to": "11:29",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Station Campus Store",
+     "note": "k42: Orientation-Tour"
     },
     {
      "scene": "talk_cati_classes",
@@ -51869,6 +52846,17 @@
      "learner": "rowan",
      "cond": "Marit schon getroffen",
      "note": "geschätzt"
+    },
+    {
+     "scene": "mn_film",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
     }
    ],
    "added_by": "k01"
@@ -58694,6 +59682,17 @@
      "learner": "rowan",
      "cond": "Option „I'd walk away“",
      "note": "Fähre, Lounge; geschätzt"
+    },
+    {
+     "scene": "or_s_arena",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "11:45",
+     "to": "11:58",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Option: Inya selbst antworten lassen",
+     "note": "k42: Orientation-Tour"
     }
    ],
    "added_by": "k04"
@@ -58770,6 +59769,17 @@
      "learner": "rowan",
      "cond": "Rowan trug Gideons Koffer, ohne zu fragen",
      "note": "Insel Tag 1, vor oder nach den Placements; geschätzt"
+    },
+    {
+     "scene": "mn_dark_inya",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
     }
    ],
    "added_by": "k04"
@@ -58822,6 +59832,17 @@
      "learner": "rowan",
      "cond": "Tisch schon entschieden",
      "note": "Fähre, Lounge; geschätzt"
+    },
+    {
+     "scene": "mn_dark_inya",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
     }
    ],
    "added_by": "k04"
@@ -59167,6 +60188,17 @@
      "learner": "rowan",
      "cond": "Option „You opened a book on me“",
      "note": "Fähre, Lounge; geschätzt"
+    },
+    {
+     "scene": "mn_p_tomi",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
     }
    ],
    "added_by": "k04"
@@ -59188,6 +60220,17 @@
      "learner": "rowan",
      "cond": "Option „not ready to be a market“",
      "note": "Fähre, Lounge; geschätzt"
+    },
+    {
+     "scene": "mn_walk_tomi",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
     }
    ],
    "added_by": "k04"
@@ -59230,6 +60273,17 @@
      "learner": "rowan",
      "cond": "Binder-Option „Why is every price crossed out“",
      "note": "Fähre, Lounge; geschätzt"
+    },
+    {
+     "scene": "mn_dark_tomi",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
     }
    ],
    "added_by": "k04"
@@ -59250,6 +60304,17 @@
      "how": "told",
      "learner": "rowan",
      "note": "Fähre-Lounge oder Insel (über isle_tomi); geschätzt"
+    },
+    {
+     "scene": "mn_film",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
     }
    ],
    "added_by": "k04"
@@ -59824,6 +60889,17 @@
      "learner": "rowan",
      "cond": "Option „You took mine without asking, too“",
      "note": "Fähre, Vordeck; geschätzt"
+    },
+    {
+     "scene": "mn_walk_pippa",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
     }
    ],
    "added_by": "k04"
@@ -59957,6 +61033,17 @@
      "learner": "rowan",
      "cond": "Option „It's the ship's rope“",
      "note": "Fähre, Vordeck; geschätzt"
+    },
+    {
+     "scene": "or_lt_tower",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "12:30",
+     "to": "13:15",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Mittag am Tower-Ende",
+     "note": "k42: Orientation-Tour"
     }
    ],
    "added_by": "k04"
@@ -60153,6 +61240,17 @@
      "how": "told",
      "learner": "rowan",
      "note": "Fähre, Vordeck; geschätzt"
+    },
+    {
+     "scene": "or_lt_tower",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "12:30",
+     "to": "13:15",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Option: Georgie nach dem Essen fragen",
+     "note": "k42: Orientation-Tour"
     }
    ],
    "added_by": "k04"
@@ -63940,6 +65038,17 @@
      "learner": "rowan",
      "cond": "Frage „Do you say that to everyone?“",
      "note": "geschätzt"
+    },
+    {
+     "scene": "or_lt_rare",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "12:30",
+     "to": "13:15",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Mittag am Rare-Hall-Tisch",
+     "note": "k42: Orientation-Tour"
     }
    ],
    "added_by": "k06"
@@ -64022,6 +65131,17 @@
      "to": "23:00",
      "how": "told",
      "learner": "rowan"
+    },
+    {
+     "scene": "mn_dark_marit",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
     }
    ],
    "added_by": "k06"
@@ -65627,6 +66747,28 @@
      "learner": "rowan",
      "cond": "Gespräch über das Banner",
      "note": "geschätzt"
+    },
+    {
+     "scene": "ff_pit_hedda",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "19:30",
+     "to": "20:25",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Freitagsfeuer an der Pit vor der Party"
+    },
+    {
+     "scene": "ff_swim",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "20:25",
+     "to": "23:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday an der Driftwood Cove"
     }
    ],
    "added_by": "k06"
@@ -68139,6 +69281,17 @@
      "to": "18:00",
      "how": "seen",
      "learner": "rowan"
+    },
+    {
+     "scene": "mn_dark_marit",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
     }
    ],
    "added_by": "k07"
@@ -68291,6 +69444,17 @@
      "learner": "rowan,fiona,sammy,tobias,freya,maisie,leona,jessica,ashton,pippa,marit",
      "cond": "Towards Freya. > \"Drink a pint of water. All of it.\"",
      "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+    },
+    {
+     "scene": "ff_t_hedda",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "20:25",
+     "to": "23:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday an der Driftwood Cove"
     }
    ],
    "added_by": "k07"
@@ -68363,6 +69527,17 @@
      "learner": "rowan",
      "cond": "Option \"Take the glass.\"",
      "note": "frühestens Tag 2"
+    },
+    {
+     "scene": "ff_arrive",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "20:25",
+     "to": "23:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday an der Driftwood Cove"
     }
    ],
    "added_by": "k07"
@@ -68383,6 +69558,17 @@
      "how": "told",
      "learner": "rowan",
      "note": "frühestens Tag 2"
+    },
+    {
+     "scene": "ff_walk",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "22:50",
+     "to": "01:30",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday, spät (bis etwa 01:30)"
     }
    ],
    "added_by": "k07"
@@ -68516,6 +69702,17 @@
      "learner": "rowan",
      "cond": "Option \"Can we go slower than that?\"",
      "note": "frühestens Tag 3, geschätzt"
+    },
+    {
+     "scene": "ff_t_freya",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "20:25",
+     "to": "23:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday an der Driftwood Cove"
     }
    ],
    "added_by": "k07"
@@ -68620,6 +69817,17 @@
      "learner": "rowan",
      "cond": "Stufe 1, FV 1",
      "note": "ab dem 4. Besuch, frühestens Tag 5, geschätzt"
+    },
+    {
+     "scene": "ff_arrive",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "20:25",
+     "to": "23:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday an der Driftwood Cove"
     }
    ],
    "added_by": "k07"
@@ -68737,6 +69945,17 @@
      "learner": "rowan",
      "cond": "Besuch 3 (nicht im Freundschaftszweig)",
      "note": "frühestens Tag 4, geschätzt"
+    },
+    {
+     "scene": "ff_pit_trixie",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "19:30",
+     "to": "20:25",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Freitagsfeuer an der Pit vor der Party"
     }
    ],
    "added_by": "k07"
@@ -68758,6 +69977,17 @@
      "learner": "rowan",
      "cond": "Besuch 3 (nicht im Freundschaftszweig)",
      "note": "frühestens Tag 4, geschätzt"
+    },
+    {
+     "scene": "ff_pit_trixie",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "19:30",
+     "to": "20:25",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Freitagsfeuer an der Pit vor der Party"
     }
    ],
    "added_by": "k07"
@@ -70749,6 +71979,17 @@
      "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
      "cond": "\"My aunt leaves the laundromat light on when I'm out. Same thing, I…",
      "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+    },
+    {
+     "scene": "bf_round",
+     "file": "52-bonfire.js",
+     "day": 5,
+     "from": "21:55",
+     "to": "22:10",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Rowans Muschel (alle am Feuer)",
+     "note": "k43"
     }
    ],
    "added_by": "k08"
@@ -71978,7 +73219,7 @@
      "to": "13:30",
      "how": "told",
      "learner": "rowan",
-     "cond": "\"Five a side?\"",
+     "cond": "\"Ten a side?\"",
      "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
     }
    ],
@@ -72007,7 +73248,7 @@
   "livvie_x_money_column": {
    "who": "livvie",
    "cat": "habit",
-   "text": "She plays only for five a side, never for money people have not got, and writes every game into her column in pencil before it starts.",
+   "text": "She plays only for ten a side, never for money people have not got, and writes every game into her column in pencil before it starts.",
    "deep": false,
    "how": "",
    "sources": [
@@ -72150,6 +73391,17 @@
      "how": "told",
      "learner": "rowan",
      "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+    },
+    {
+     "scene": "ff_swim",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "20:25",
+     "to": "23:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday an der Driftwood Cove"
     }
    ],
    "added_by": "k08"
@@ -72634,6 +73886,17 @@
      "to": "23:59",
      "how": "told",
      "learner": "rowan"
+    },
+    {
+     "scene": "mn_dark_pippa",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
     }
    ],
    "added_by": "k08"
@@ -78268,6 +79531,17 @@
      "how": "seen",
      "learner": "rowan",
      "cond": "Frage nach der Hitze in der Spitze"
+    },
+    {
+     "scene": "or_lt_b4",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "12:30",
+     "to": "13:15",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Option: Fiona nach dem Familienbetrieb fragen",
+     "note": "k42: Orientation-Tour"
     }
    ],
    "added_by": "k09"
@@ -78821,6 +80095,17 @@
      "to": "15:52",
      "how": "told",
      "learner": "rowan"
+    },
+    {
+     "scene": "ff_t_cas",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "20:25",
+     "to": "23:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday an der Driftwood Cove"
     }
    ],
    "added_by": "k09"
@@ -78935,6 +80220,17 @@
      "to": "23:00",
      "how": "told",
      "learner": "rowan"
+    },
+    {
+     "scene": "mn_dark_pippa",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
     }
    ],
    "added_by": "k09"
@@ -79099,6 +80395,17 @@
      "learner": "rowan",
      "cond": "ungerader Tag",
      "note": "ab Tag 2: Spa 14–18"
+    },
+    {
+     "scene": "ff_pit_freya",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "19:30",
+     "to": "20:25",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Freitagsfeuer an der Pit vor der Party"
     }
    ],
    "added_by": "k09"
@@ -80007,6 +81314,17 @@
      "note": "ab Tag 2"
     },
     {
+     "scene": "or_s_arena",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "11:45",
+     "to": "11:58",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Station Great Arena; Schluss auf dem Quad",
+     "note": "k42: Orientation-Tour"
+    },
+    {
      "scene": "amb_arena_bench",
      "file": "91-ambient.js",
      "day": 2,
@@ -80855,6 +82173,28 @@
      "learner": "rowan",
      "cond": "when DAY6AM",
      "note": "bonfire: day 5 evening to day 6 10:00"
+    },
+    {
+     "scene": "bf_embers",
+     "file": "52-bonfire.js",
+     "day": 5,
+     "from": "22:10",
+     "to": "22:45",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Freya heimbringen",
+     "note": "k43"
+    },
+    {
+     "scene": "ff_walk",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "22:50",
+     "to": "01:30",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday, spät (bis etwa 01:30)"
     }
    ],
    "added_by": "k10"
@@ -80887,6 +82227,17 @@
      "learner": "rowan",
      "cond": "when BONF_ON",
      "note": "bonfire: day 5 evening to day 6 10:00"
+    },
+    {
+     "scene": "bf_embers",
+     "file": "52-bonfire.js",
+     "day": 5,
+     "from": "22:10",
+     "to": "22:45",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Freya heimbringen",
+     "note": "k43"
     }
    ],
    "added_by": "k10"
@@ -81152,6 +82503,17 @@
      "note": "club_fair: day 3 from 14:30 or day 4"
     },
     {
+     "scene": "bf_wood",
+     "file": "52-bonfire.js",
+     "day": 5,
+     "from": "18:00",
+     "to": "18:45",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Holz und Grill",
+     "note": "k43"
+    },
+    {
      "scene": "talk_hedda_bonfire",
      "file": "93-talk-g1.js",
      "day": 5,
@@ -81201,6 +82563,17 @@
      "how": "told",
      "learner": "rowan",
      "note": "bonfire: day 5 evening to day 6 10:00"
+    },
+    {
+     "scene": "bf_song",
+     "file": "52-bonfire.js",
+     "day": 5,
+     "from": "19:50",
+     "to": "20:15",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Singen",
+     "note": "k43"
     }
    ],
    "added_by": "k10"
@@ -81302,6 +82675,28 @@
      "learner": "rowan",
      "cond": "option \"Then give him one.\"",
      "note": "classes: day 3 morning or day 5"
+    },
+    {
+     "scene": "ff_t_trixie",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "20:25",
+     "to": "23:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday an der Driftwood Cove"
+    },
+    {
+     "scene": "ff_late",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "22:50",
+     "to": "01:30",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday, spät (bis etwa 01:30)"
     }
    ],
    "added_by": "k10"
@@ -81373,6 +82768,17 @@
      "how": "told",
      "learner": "rowan",
      "note": "bonfire: day 5 evening to day 6 10:00"
+    },
+    {
+     "scene": "bf_ghost",
+     "file": "52-bonfire.js",
+     "day": 5,
+     "from": "21:40",
+     "to": "21:55",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Geistergeschichte",
+     "note": "k43"
     }
    ],
    "added_by": "k10"
@@ -81489,6 +82895,17 @@
      "learner": "rowan",
      "cond": "when NOT(BONF_ON)",
      "note": "bonfire: day 5 evening to day 6 10:00"
+    },
+    {
+     "scene": "bf_ghost",
+     "file": "52-bonfire.js",
+     "day": 5,
+     "from": "21:40",
+     "to": "21:55",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Geistergeschichte",
+     "note": "k43"
     }
    ],
    "added_by": "k10"
@@ -81682,6 +83099,17 @@
      "how": "inferred",
      "learner": "rowan",
      "cond": "option \"You're not going in further?\" (when AT_COVE)"
+    },
+    {
+     "scene": "mn_dark_inya",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
     }
    ],
    "added_by": "k10"
@@ -81723,6 +83151,17 @@
      "learner": "rowan",
      "cond": "option \"Who won the plank?\"",
      "note": "Runde 9 (Situationsmodus)"
+    },
+    {
+     "scene": "bf_duels",
+     "file": "52-bonfire.js",
+     "day": 5,
+     "from": "20:15",
+     "to": "21:00",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Feuerschein-Duelle",
+     "note": "k43"
     }
    ],
    "added_by": "k10"
@@ -81754,6 +83193,17 @@
      "learner": "rowan",
      "cond": "option \"Who won the plank?\"",
      "note": "Runde 9 (Situationsmodus)"
+    },
+    {
+     "scene": "bf_duels",
+     "file": "52-bonfire.js",
+     "day": 5,
+     "from": "20:15",
+     "to": "21:00",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Feuerschein-Duelle",
+     "note": "k43"
     }
    ],
    "added_by": "k10"
@@ -81838,6 +83288,16 @@
      "how": "told",
      "learner": "rowan",
      "note": "town: day 6 from 10:00 to day 7 13:00"
+    },
+    {
+     "scene": "nm_band",
+     "file": "53-night-market.js",
+     "day": 6,
+     "from": "19:15",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Ringwerfen",
+     "note": "k43"
     }
    ],
    "added_by": "k10"
@@ -81938,6 +83398,17 @@
      "learner": "rowan",
      "cond": "when (s) => !AT_FIRE(s)",
      "note": "bonfire: day 5 evening to day 6 10:00"
+    },
+    {
+     "scene": "bf_round",
+     "file": "52-bonfire.js",
+     "day": 5,
+     "from": "21:55",
+     "to": "22:10",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "zweite Runde",
+     "note": "k43"
     }
    ],
    "added_by": "k10"
@@ -81958,6 +83429,16 @@
      "how": "told",
      "learner": "rowan",
      "note": "town: day 6 from 10:00 to day 7 13:00"
+    },
+    {
+     "scene": "nm_lanterns",
+     "file": "53-night-market.js",
+     "day": 6,
+     "from": "18:00",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Laternen",
+     "note": "k43"
     }
    ],
    "added_by": "k10"
@@ -82017,6 +83498,17 @@
      "how": "told",
      "learner": "rowan",
      "cond": "option \"Why up here?\""
+    },
+    {
+     "scene": "or_s_terraces",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "12:10",
+     "to": "12:25",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Option: sich zu Rana setzen",
+     "note": "k42: Orientation-Tour"
     }
    ],
    "added_by": "k10"
@@ -82111,6 +83603,17 @@
      "learner": "rowan",
      "cond": "when (s) => !AT_FIRE(s)",
      "note": "bonfire: day 5 evening to day 6 10:00"
+    },
+    {
+     "scene": "bf_round",
+     "file": "52-bonfire.js",
+     "day": 5,
+     "from": "21:55",
+     "to": "22:10",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "zweite Runde",
+     "note": "k43"
     }
    ],
    "added_by": "k10"
@@ -82791,6 +84294,17 @@
      "to": "23:59",
      "how": "told",
      "learner": "rowan"
+    },
+    {
+     "scene": "or_s_domes",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "11:58",
+     "to": "12:10",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Station Trial Domes",
+     "note": "k42: Orientation-Tour"
     }
    ],
    "added_by": "k10"
@@ -83088,6 +84602,17 @@
      "learner": "rowan",
      "cond": "when NOT(BONF_ON)",
      "note": "bonfire: day 5 evening to day 6 10:00"
+    },
+    {
+     "scene": "bf_ghost",
+     "file": "52-bonfire.js",
+     "day": 5,
+     "from": "21:40",
+     "to": "21:55",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Mama nimmt Nathan die Muschel ab",
+     "note": "k43"
     },
     {
      "scene": "talk_cas_bonfire",
@@ -83434,6 +84959,17 @@
      "learner": "rowan",
      "cond": "when NOT(BONF_ON)",
      "note": "bonfire: day 5 evening to day 6 10:00"
+    },
+    {
+     "scene": "bf_shell",
+     "file": "52-bonfire.js",
+     "day": 5,
+     "from": "21:00",
+     "to": "21:40",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Muschel",
+     "note": "k43"
     }
    ],
    "added_by": "k10"
@@ -83683,6 +85219,16 @@
      "learner": "rowan",
      "cond": "when OR(NOT(D(6)), T(1110, 1440))",
      "note": "town: day 6 from 10:00 to day 7 13:00"
+    },
+    {
+     "scene": "nm_far_end",
+     "file": "53-night-market.js",
+     "day": 6,
+     "from": "20:00",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "hinteres Ende",
+     "note": "k43"
     }
    ],
    "added_by": "k10"
@@ -85074,6 +86620,17 @@
      "how": "told",
      "learner": "rowan",
      "note": "bonfire: day 5 evening to day 6 10:00"
+    },
+    {
+     "scene": "bf_round",
+     "file": "52-bonfire.js",
+     "day": 5,
+     "from": "21:55",
+     "to": "22:10",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "zweite Runde",
+     "note": "k43"
     }
    ],
    "added_by": "k10"
@@ -85449,6 +87006,17 @@
      "how": "told",
      "learner": "rowan",
      "note": "bonfire: day 5 evening to day 6 10:00"
+    },
+    {
+     "scene": "bf_round",
+     "file": "52-bonfire.js",
+     "day": 5,
+     "from": "21:55",
+     "to": "22:10",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "zweite Runde",
+     "note": "k43"
     }
    ],
    "added_by": "k10"
@@ -85976,6 +87544,17 @@
      "how": "told",
      "learner": "rowan",
      "note": "bonfire: day 5 evening to day 6 10:00"
+    },
+    {
+     "scene": "bf_shell",
+     "file": "52-bonfire.js",
+     "day": 5,
+     "from": "21:00",
+     "to": "21:40",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Option: zum Grill",
+     "note": "k43"
     }
    ],
    "added_by": "k10"
@@ -86963,6 +88542,16 @@
      "cond": "when NM"
     },
     {
+     "scene": "nm_far_end",
+     "file": "53-night-market.js",
+     "day": 6,
+     "from": "20:00",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "hinteres Ende",
+     "note": "k43"
+    },
+    {
      "scene": "talk_pippa_town",
      "file": "93-talk-g3.js",
      "day": 7,
@@ -87251,6 +88840,17 @@
      "cond": "option \"Any rota for today?\""
     },
     {
+     "scene": "or_lt_rare",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "12:30",
+     "to": "13:15",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Mittag am Rare-Hall-Tisch",
+     "note": "k42: Orientation-Tour"
+    },
+    {
      "scene": "talk_teobalt_bonfire",
      "file": "93-talk-g3.js",
      "day": 5,
@@ -87382,6 +88982,17 @@
    "how": "",
    "sources": [
     {
+     "scene": "bf_light",
+     "file": "52-bonfire.js",
+     "day": 5,
+     "from": "18:45",
+     "to": "19:20",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Anzünden",
+     "note": "k43"
+    },
+    {
      "scene": "talk_junho_bonfire",
      "file": "93-talk-g3.js",
      "day": 6,
@@ -87421,6 +89032,16 @@
    "deep": false,
    "how": "",
    "sources": [
+    {
+     "scene": "nm_cart_out",
+     "file": "53-night-market.js",
+     "day": 6,
+     "from": "09:00",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Karren am Tor",
+     "note": "k43"
+    },
     {
      "scene": "talk_teobalt_town",
      "file": "93-talk-g3.js",
@@ -88200,6 +89821,17 @@
    "how": "",
    "sources": [
     {
+     "scene": "bf_shell",
+     "file": "52-bonfire.js",
+     "day": 5,
+     "from": "21:00",
+     "to": "21:40",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Muschel",
+     "note": "k43"
+    },
+    {
      "scene": "talk_cas_bonfire",
      "file": "93-talk-g3.js",
      "day": 6,
@@ -88240,6 +89872,17 @@
      "cond": "day 5; option \"Your entrance was very good.\""
     },
     {
+     "scene": "bf_crowd",
+     "file": "52-bonfire.js",
+     "day": 5,
+     "from": "19:20",
+     "to": "20:15",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Marits Auftritt",
+     "note": "k43"
+    },
+    {
      "scene": "talk_cas_bonfire",
      "file": "93-talk-g3.js",
      "day": 6,
@@ -88278,6 +89921,16 @@
      "how": "told",
      "learner": "rowan",
      "cond": "Night Market or day 7; option \"Did you have yours read?\""
+    },
+    {
+     "scene": "nm_far_end",
+     "file": "53-night-market.js",
+     "day": 6,
+     "from": "20:00",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "hinteres Ende",
+     "note": "k43"
     }
    ],
    "added_by": "k11"
@@ -88731,6 +90384,17 @@
      "learner": "rowan",
      "cond": "first meeting (met_marit not yet set); or later",
      "note": "she led the gasp when the Wildcard's name was read out"
+    },
+    {
+     "scene": "mn_p_marit",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
     }
    ],
    "added_by": "k11"
@@ -88840,6 +90504,17 @@
      "how": "told",
      "learner": "rowan",
      "cond": "option Lie down on the next towel and say nothing for a while."
+    },
+    {
+     "scene": "mn_dark_marit",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
     }
    ],
    "added_by": "k11"
@@ -89786,6 +91461,17 @@
      "how": "told",
      "learner": "rowan",
      "cond": "option \"Did you learn anything in Practicum?\"; or day 5 until 19:00"
+    },
+    {
+     "scene": "ff_t_sunny",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "20:25",
+     "to": "23:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday an der Driftwood Cove"
     }
    ],
    "added_by": "k11"
@@ -89857,6 +91543,17 @@
      "how": "told",
      "learner": "rowan",
      "cond": "option \"Come down for five minutes. I'll watch the water.\""
+    },
+    {
+     "scene": "ff_late",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "22:50",
+     "to": "01:30",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday, spät (bis etwa 01:30)"
     }
    ],
    "added_by": "k11"
@@ -90828,6 +92525,17 @@
      "learner": "rowan",
      "cond": "when (s) => s.day >= 9 && s.day <= 12",
      "note": "Runde 9 (Situationsmodus)"
+    },
+    {
+     "scene": "ff_card",
+     "file": "55-first-friday.js",
+     "day": 9,
+     "from": "07:00",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Karte unter der Tür von Bungalow 7, Tag 9–12"
     }
    ],
    "added_by": "k12"
@@ -90848,6 +92556,17 @@
      "learner": "rowan",
      "cond": "am Truth-or-Dare-Abend nach 22 Uhr oder am Tag danach, einmal",
      "note": "wiederhergestellt (r10) aus der Fassung vor dem Situationsmodus"
+    },
+    {
+     "scene": "ff_t_saoirse",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "20:25",
+     "to": "23:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday an der Driftwood Cove"
     }
    ],
    "added_by": "k12"
@@ -90984,6 +92703,17 @@
    "how": "",
    "sources": [
     {
+     "scene": "or_s_lab",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "13:22",
+     "to": "13:35",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Station Design Lab",
+     "note": "k42: Orientation-Tour"
+    },
+    {
      "scene": "talk_wren_classes",
      "file": "93-talk-g5.js",
      "day": 3,
@@ -91031,6 +92761,17 @@
    "deep": false,
    "how": "",
    "sources": [
+    {
+     "scene": "or_s_lab",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "13:22",
+     "to": "13:35",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Station Design Lab (Halbtür zur Werkstatt)",
+     "note": "k42: Orientation-Tour"
+    },
     {
      "scene": "talk_wren_week2",
      "file": "93-talk-g5.js",
@@ -92485,6 +94226,17 @@
    "how": "",
    "sources": [
     {
+     "scene": "or_s_fountain",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "11:00",
+     "to": "11:15",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Station Brunnen",
+     "note": "k42: Orientation-Tour"
+    },
+    {
      "scene": "talk_silas_classes",
      "file": "93-talk-g7.js",
      "day": 3,
@@ -93280,6 +95032,17 @@
      "learner": "rowan",
      "cond": "Smalltalk-Reihum bei wiederholtem Besuch (SMALL), nur Tag 12 bis Tag 33 vor 14:00 (TRYON)",
      "note": "Priya erklärt die Ausnahme von „nur auf Einladung“ (Bibel battle_team_tryouts, visibleFrom 12); Smalltalk läuft in jeder Stufen-Szene ab Tag 2, ab Tag 12 praktisch week2"
+    },
+    {
+     "scene": "talk_willas_week2",
+     "file": "93-talk-g4.js",
+     "day": 12,
+     "from": "07:00",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Hauptteil von week2 ab Tag 12 bis zum Sign-in an Tag 33 (TRYON), sonst einmal beim nächsten Wiedersehen (Flag talk_willas_tryouts)",
+     "note": "r10: Willas sagt ausdrücklich, dass der Ladder Snapshot an Tag 31 (Top 8 außerhalb des Teams) die Setzplätze vergibt und die Tryouts deshalb erst an Tag 33 sind"
     }
    ],
    "added_by": "k32"
@@ -93408,6 +95171,2361 @@
     }
    ],
    "added_by": "k40"
+  },
+  "lilia_x_board_gap": {
+   "who": "lilia",
+   "cat": "habit",
+   "text": "On the ladder board her name stands alone at number one, with a gap one row deep under it before line two.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_board",
+     "file": "50-orientation.js",
+     "day": 2,
+     "from": "07:45",
+     "to": "08:05",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Board-Lauf (auch nachträglich)",
+     "note": "k41: Orientation-Morgen"
+    }
+   ],
+   "added_by": "k41"
+  },
+  "nathan_x_asked_lilia": {
+   "who": "nathan",
+   "cat": "event",
+   "text": "When Prof. Santángel opened Season 1 on the Quad, Nathan asked him, loudly, whether Lilia Mann actually exists. ('She exists, Mr. Whisper. She is training.')",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_season",
+     "file": "50-orientation.js",
+     "day": 2,
+     "from": "08:05",
+     "to": "08:20",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Santángels Eröffnung",
+     "note": "k41: Orientation-Morgen"
+    }
+   ],
+   "added_by": "k41"
+  },
+  "santangel_x_season_rules": {
+   "who": "santangel",
+   "cat": "plan",
+   "text": "He opened Season 1 from the clock-tower steps: ranked challenges within twenty places, the winner takes the loser's line, results count only once stamped by the registrar, the board runs every morning at 07:45, a printed sheet on Mondays, the top eight at each snapshot qualify (the first on day 31), deck lists change at the council desk in the afternoons.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_season",
+     "file": "50-orientation.js",
+     "day": 2,
+     "from": "08:05",
+     "to": "08:20",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Santángels Eröffnung; im Saal wiederholt (Beat 3)",
+     "note": "k41: Orientation-Morgen"
+    }
+   ],
+   "added_by": "k41"
+  },
+  "rowan_x_asked_santangel": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "On the opening morning he asked Prof. Santángel a real question about the twenty-place rule, in front of the whole Quad.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_season",
+     "file": "50-orientation.js",
+     "day": 2,
+     "from": "08:05",
+     "to": "08:20",
+     "how": "seen",
+     "learner": "santangel",
+     "cond": "Option „When does 'within twenty' count…“ (auch Zeynep, Magnus)",
+     "note": "k41: Orientation-Morgen"
+    }
+   ],
+   "added_by": "k41"
+  },
+  "magnus_x_first_ranked": {
+   "who": "magnus",
+   "cat": "event",
+   "text": "He challenged Rowan to the first ranked game of Season 1 on the opening morning and played it on the Terraces, under Zeynep's stamp.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_magnus",
+     "file": "50-orientation.js",
+     "day": 2,
+     "from": "08:10",
+     "to": "08:45",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Ranked-Duell gegen Magnus gespielt (auch Magnus, Zeynep)",
+     "note": "k41: Orientation-Morgen"
+    }
+   ],
+   "added_by": "k41"
+  },
+  "vicar_x_welcome": {
+   "who": "vicar",
+   "cat": "event",
+   "text": "Her Orientation welcome took nine minutes: four years, three majors, one Ladder; the Academy expects attendance and honesty at the table; nobody here is owed a place.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_hall",
+     "file": "50-orientation.js",
+     "day": 2,
+     "from": "09:00",
+     "to": "09:09",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Beat 1",
+     "note": "k41: Orientation-Morgen"
+    }
+   ],
+   "added_by": "k41"
+  },
+  "vicar_x_umbra_closed": {
+   "who": "vicar",
+   "cat": "plan",
+   "text": "She told the first-years that Umbra House on the north ridge is closed and they are to keep off, and that the wild interior is for daylight only and never alone; she did not look at the map while she said it.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_hall",
+     "file": "50-orientation.js",
+     "day": 2,
+     "from": "09:00",
+     "to": "09:09",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Beat 1",
+     "note": "k41: Orientation-Morgen"
+    }
+   ],
+   "added_by": "k41"
+  },
+  "vicar_x_read_charter": {
+   "who": "vicar",
+   "cat": "event",
+   "text": "At Orientation she read all nine articles of the Charter aloud, word for word, before the first-years signed it.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_hall",
+     "file": "50-orientation.js",
+     "day": 2,
+     "from": "09:00",
+     "to": "09:09",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Beat 1",
+     "note": "k41: Orientation-Morgen"
+    }
+   ],
+   "added_by": "k41"
+  },
+  "fiona_x_timed_chancellor": {
+   "who": "fiona",
+   "cat": "event",
+   "text": "She timed the Chancellor's welcome and the council president's speech with a silver pocket watch: nine minutes each, and neither mentioned death.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_hall",
+     "file": "50-orientation.js",
+     "day": 2,
+     "from": "09:09",
+     "to": "10:47",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Sitz am Gang (or_seat aisle)",
+     "note": "k41: Orientation-Morgen"
+    }
+   ],
+   "added_by": "k41"
+  },
+  "branden_x_asked_chancellor": {
+   "who": "branden",
+   "cat": "event",
+   "text": "At Orientation he asked the Chancellor in front of everyone whether there is an age limit for the Battle Team. 'No. There is a standard. Sit down, Mr. Sunflower.'",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_hall",
+     "file": "50-orientation.js",
+     "day": 2,
+     "from": "09:09",
+     "to": "09:16",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Beat 1",
+     "note": "k41: Orientation-Morgen"
+    }
+   ],
+   "added_by": "k41"
+  },
+  "noor_x_signed_last": {
+   "who": "noor",
+   "cat": "event",
+   "text": "At Orientation she read the whole Charter booklet, every page, while the hall waited, and signed last.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_hall",
+     "file": "50-orientation.js",
+     "day": 2,
+     "from": "09:09",
+     "to": "09:16",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Unterschrift der Charter",
+     "note": "k41: Orientation-Morgen"
+    }
+   ],
+   "added_by": "k41"
+  },
+  "hana_x_corrected_herself": {
+   "who": "hana",
+   "cat": "habit",
+   "text": "Introducing herself at Orientation she corrected a term in her own sentence: 'chief judge', not 'head judge'.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_hall",
+     "file": "50-orientation.js",
+     "day": 2,
+     "from": "09:16",
+     "to": "09:46",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Beat 2",
+     "note": "k41: Orientation-Morgen"
+    }
+   ],
+   "added_by": "k41"
+  },
+  "ashdown_x_reading_list_talk": {
+   "who": "ashdown",
+   "cat": "event",
+   "text": "She spent three of her four Orientation minutes reading out a reading list far too fast for anyone to write down.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_hall",
+     "file": "50-orientation.js",
+     "day": 2,
+     "from": "09:16",
+     "to": "09:46",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Beat 2, nur wach (nicht or_dozed)",
+     "note": "k41: Orientation-Morgen"
+    }
+   ],
+   "added_by": "k41"
+  },
+  "rox_x_stand_up": {
+   "who": "rox",
+   "cat": "event",
+   "text": "At Orientation she made the whole hall stand up and sit down again, told everyone their legs were weak, and was done in forty seconds.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_hall",
+     "file": "50-orientation.js",
+     "day": 2,
+     "from": "09:16",
+     "to": "09:46",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Beat 2",
+     "note": "k41: Orientation-Morgen"
+    }
+   ],
+   "added_by": "k41"
+  },
+  "rowan_x_dozed_orientation": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "He nodded off at Orientation and stood up last when Coach Delgado had the hall stand, so the whole hall had to do it again.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_hall",
+     "file": "50-orientation.js",
+     "day": 2,
+     "from": "09:16",
+     "to": "09:46",
+     "how": "seen",
+     "learner": "rox",
+     "cond": "Option „Rest your eyes“ (auch Gideon)",
+     "note": "k41: Orientation-Morgen"
+    }
+   ],
+   "added_by": "k41"
+  },
+  "vivienne_x_welcome_back": {
+   "who": "vivienne",
+   "cat": "event",
+   "text": "At Orientation she said 'Welcome back' in her broadcast voice, and thirty people turned round in their seats to see who had come back.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_hall",
+     "file": "50-orientation.js",
+     "day": 2,
+     "from": "09:16",
+     "to": "09:46",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Beat 2",
+     "note": "k41: Orientation-Morgen"
+    }
+   ],
+   "added_by": "k41"
+  },
+  "vivienne_x_composure": {
+   "who": "vivienne",
+   "cat": "opinion",
+   "text": "She tells first-years that composure on camera is a profession, not a temperament: it can be learned, and most of them will have to.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_hall",
+     "file": "50-orientation.js",
+     "day": 2,
+     "from": "09:16",
+     "to": "09:46",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Beat 2",
+     "note": "k41: Orientation-Morgen"
+    }
+   ],
+   "added_by": "k41"
+  },
+  "helical_x_lights_on": {
+   "who": "helical",
+   "cat": "event",
+   "text": "The Chancellor introduced him at Orientation as 'the man who keeps the lights on'; the hologram table flickered, and he apologized to it.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_hall",
+     "file": "50-orientation.js",
+     "day": 2,
+     "from": "09:16",
+     "to": "09:46",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Beat 2",
+     "note": "k41: Orientation-Morgen"
+    }
+   ],
+   "added_by": "k41"
+  },
+  "silas_x_three_sentences": {
+   "who": "silas",
+   "cat": "event",
+   "text": "His whole Orientation speech, from the back doors: the north cliffs are rotten, the tide at Mulligan Point comes in faster than you walk, ring the infirmary bell and not the lighthouse.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_hall",
+     "file": "50-orientation.js",
+     "day": 2,
+     "from": "09:16",
+     "to": "09:46",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Beat 2",
+     "note": "k41: Orientation-Morgen"
+    }
+   ],
+   "added_by": "k41"
+  },
+  "santangel_x_forgives": {
+   "who": "santangel",
+   "cat": "opinion",
+   "text": "He tells first-years that the Ladder forgives everything except not playing.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_hall",
+     "file": "50-orientation.js",
+     "day": 2,
+     "from": "09:46",
+     "to": "10:28",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Beat 3",
+     "note": "k41: Orientation-Morgen"
+    }
+   ],
+   "added_by": "k41"
+  },
+  "lilia_x_empty_chair": {
+   "who": "lilia",
+   "cat": "event",
+   "text": "At Orientation the captain's chair stood empty beside Prof. Santángel with a folded card on it, L. MANN: 'The captain apologizes. She is training.'",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_hall",
+     "file": "50-orientation.js",
+     "day": 2,
+     "from": "09:46",
+     "to": "10:28",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Beat 3 (auch für Spätkommer)",
+     "note": "k41: Orientation-Morgen"
+    }
+   ],
+   "added_by": "k41"
+  },
+  "dom_x_read_lilia_card": {
+   "who": "dom",
+   "cat": "event",
+   "text": "At Orientation he read the captain's three sentences off an index card, word for word and without inflection, and the hall applauded a chair.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_hall",
+     "file": "50-orientation.js",
+     "day": 2,
+     "from": "09:46",
+     "to": "10:28",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Beat 3",
+     "note": "k41: Orientation-Morgen"
+    }
+   ],
+   "added_by": "k41"
+  },
+  "wren_x_stand_in": {
+   "who": "wren",
+   "cat": "event",
+   "text": "At Orientation she presented Game Design in place of the absent Founder, ink to the knuckles, humming before she spoke.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_hall",
+     "file": "50-orientation.js",
+     "day": 2,
+     "from": "09:46",
+     "to": "10:28",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Beat 3",
+     "note": "k41: Orientation-Morgen"
+    }
+   ],
+   "added_by": "k41"
+  },
+  "imara_x_credits_talk": {
+   "who": "imara",
+   "cat": "event",
+   "text": "At Orientation she explained credits: Smug Coins are the island's money, the starting purse is not a wage, the job board pays the same day against a receipt, fines are hers, and second-year tuition is due without a scholarship.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_hall",
+     "file": "50-orientation.js",
+     "day": 2,
+     "from": "09:46",
+     "to": "10:28",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Beat 3",
+     "note": "k41: Orientation-Morgen"
+    }
+   ],
+   "added_by": "k41"
+  },
+  "blum_x_grades": {
+   "who": "blum",
+   "cat": "plan",
+   "text": "Grades: every course is graded A to F each term, forty points for attendance, forty for study and twenty for exams; a skipped class counts at once; two F's in a term means probation.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_hall",
+     "file": "50-orientation.js",
+     "day": 2,
+     "from": "09:46",
+     "to": "10:28",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Beat 3",
+     "note": "k41: Orientation-Morgen"
+    }
+   ],
+   "added_by": "k41"
+  },
+  "blum_x_lost_notes": {
+   "who": "blum",
+   "cat": "event",
+   "text": "At Orientation he lost his notes after the second slide, in the dark, and by general agreement gave a better talk without them.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_hall",
+     "file": "50-orientation.js",
+     "day": 2,
+     "from": "09:46",
+     "to": "10:28",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Beat 3",
+     "note": "k41: Orientation-Morgen"
+    }
+   ],
+   "added_by": "k41"
+  },
+  "camille_x_infirmary_word": {
+   "who": "camille",
+   "cat": "event",
+   "text": "She missed most of Orientation over a sprained thumb, came in late, stood up, said 'Infirmary', and sat down again.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_hall",
+     "file": "50-orientation.js",
+     "day": 2,
+     "from": "10:20",
+     "to": "10:28",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Beat 3, 10:20",
+     "note": "k41: Orientation-Morgen"
+    }
+   ],
+   "added_by": "k41"
+  },
+  "junho_x_ladder_minutes": {
+   "who": "junho",
+   "cat": "event",
+   "text": "He timed the Ladder explanations on Orientation morning: twenty-six minutes in three pieces. The board explains it in one look, if you already understand it.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_hall",
+     "file": "50-orientation.js",
+     "day": 2,
+     "from": "10:20",
+     "to": "10:28",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Sitz vorn (or_seat front)",
+     "note": "k41: Orientation-Morgen"
+    }
+   ],
+   "added_by": "k41"
+  },
+  "hana_x_charter_duels": {
+   "who": "hana",
+   "cat": "plan",
+   "text": "Charter Duels: a challenge made aloud, by name, before a witness, with a stated ante cannot be refused, only deferred once for up to three days; the result binds both and the ante is paid at once. An ordinary game binds nobody.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_hall",
+     "file": "50-orientation.js",
+     "day": 2,
+     "from": "10:28",
+     "to": "10:47",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Beat 4",
+     "note": "k41: Orientation-Morgen"
+    }
+   ],
+   "added_by": "k41"
+  },
+  "hana_x_house_rules": {
+   "who": "hana",
+   "cat": "plan",
+   "text": "House rules: uniform in class; every door has its hours; guests sign in at Rare Hall; the Spectral Tower is by invitation; staff rooms and the tunnels are off limits; tell somebody before going into the wild.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_hall",
+     "file": "50-orientation.js",
+     "day": 2,
+     "from": "10:28",
+     "to": "10:47",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Beat 4",
+     "note": "k41: Orientation-Morgen"
+    }
+   ],
+   "added_by": "k41"
+  },
+  "wren_x_scalpel_wave": {
+   "who": "wren",
+   "cat": "event",
+   "text": "When Chuck waved at her from the front at Orientation she waved back with a scalpel, and the people beside her moved a seat away.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_hall",
+     "file": "50-orientation.js",
+     "day": 2,
+     "from": "10:47",
+     "to": "10:54",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Beat 5",
+     "note": "k41: Orientation-Morgen"
+    }
+   ],
+   "added_by": "k41"
+  },
+  "pilar_x_tour_groups": {
+   "who": "pilar",
+   "cat": "plan",
+   "text": "On Orientation day the tours went by dorm from the fountain at eleven: the Commons with Tavita Leota, Rare Hall with Pilar herself, the Spectral Tower with Sebastian Thorne.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_hall",
+     "file": "50-orientation.js",
+     "day": 2,
+     "from": "10:47",
+     "to": "10:54",
+     "how": "announced",
+     "learner": "rowan",
+     "cond": "Beat 5",
+     "note": "k41: Orientation-Morgen"
+    }
+   ],
+   "added_by": "k41"
+  },
+  "rowan_x_left_orientation": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "He walked out of Orientation early, through the back doors.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_hall",
+     "file": "50-orientation.js",
+     "day": 2,
+     "from": "09:16",
+     "to": "10:47",
+     "how": "seen",
+     "learner": "tavita",
+     "cond": "Option „Slip out the back.“ (auch Mr. Grieve)",
+     "note": "k41: Orientation-Morgen"
+    }
+   ],
+   "added_by": "k41"
+  },
+  "tavita_x_tour_guide": {
+   "who": "tavita",
+   "cat": "event",
+   "text": "He led the Commons first-years round the campus on Orientation Day and counted heads at every stop.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_start",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "11:00",
+     "to": "11:15",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Tourstart am Brunnen",
+     "note": "k42: Orientation-Tour"
+    }
+   ],
+   "added_by": "k42"
+  },
+  "tavita_x_umbra": {
+   "who": "tavita",
+   "cat": "event",
+   "text": "On the orientation tour he pointed out Umbra House on the north ridge: 'Closed. Keep off.' He gave no reason but the notice.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_s_fountain",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "11:00",
+     "to": "11:15",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Station Brunnen: Umbra House auf dem Nordkamm",
+     "note": "k42: Orientation-Tour"
+    }
+   ],
+   "added_by": "k42"
+  },
+  "tavita_x_lunch_on_council": {
+   "who": "tavita",
+   "cat": "habit",
+   "text": "He told the Commons first-years that the orientation lunch was on the council; after that a Mess tray costs a gray collar four credits, and Mama's is free.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_lt_b4",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "12:30",
+     "to": "13:15",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Mittag am Tisch von Bungalow 4 (Tavita sitzt dort)",
+     "note": "k42: Orientation-Tour"
+    }
+   ],
+   "added_by": "k42"
+  },
+  "tavita_x_never_alone": {
+   "who": "tavita",
+   "cat": "habit",
+   "text": "His rule for the wild island: daylight only, never alone, and tell somebody before you go. Two who tell him first are not alone.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_s_gate",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "14:46",
+     "to": "14:58",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Station Haupttor",
+     "note": "k42: Orientation-Tour"
+    }
+   ],
+   "added_by": "k42"
+  },
+  "tomi_x_tour_book": {
+   "who": "tomi",
+   "cat": "event",
+   "text": "On the orientation tour he ran a book on whether somebody from the Commons would go missing before lunch, knowing Ed.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_s_arcade",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "11:15",
+     "to": "11:29",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Option: bei Tomi wetten",
+     "note": "k42: Orientation-Tour"
+    }
+   ],
+   "added_by": "k42"
+  },
+  "shirin_x_library_hours": {
+   "who": "shirin",
+   "cat": "habit",
+   "text": "She keeps the library quiet; it is open from eight in the morning to ten at night, and her Tutor Desk is on the ground floor at midday and in the afternoon.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_s_library",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "11:29",
+     "to": "11:45",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Station Bibliothek",
+     "note": "k42: Orientation-Tour"
+    }
+   ],
+   "added_by": "k42"
+  },
+  "shirin_x_archive_rule": {
+   "who": "shirin",
+   "cat": "habit",
+   "text": "Asked about the Card Archive, she always says the same: written permission from staff, supervised, gloves, and no, she can't get you in.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_s_library",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "11:29",
+     "to": "11:45",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Option: Shirin nach dem Archiv fragen",
+     "note": "k42: Orientation-Tour"
+    }
+   ],
+   "added_by": "k42"
+  },
+  "leona_x_fire_exits": {
+   "who": "leona",
+   "cat": "event",
+   "text": "On the orientation tour she counted eleven fire exits in the Lecture Hall building; the plan says nine.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_s_arena",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "11:44",
+     "to": "11:58",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Gang von der Bibliothek zur Arena (an der Lecture Hall vorbei)",
+     "note": "k42: Orientation-Tour"
+    }
+   ],
+   "added_by": "k42"
+  },
+  "rox_x_arena_practice": {
+   "who": "rox",
+   "cat": "habit",
+   "text": "Battle Team practice is in the Great Arena on weekdays from three to six; the stands are open, and she wants them quiet during drills.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_s_arena",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "11:45",
+     "to": "11:58",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Station Great Arena (auch Gym-Option, Schluss auf dem Quad, Coach Delgado vor dem Gym)",
+     "note": "k42: Orientation-Tour"
+    }
+   ],
+   "added_by": "k42"
+  },
+  "viktor_x_skipped_hall": {
+   "who": "viktor",
+   "cat": "event",
+   "text": "He skipped the morning of Orientation and joined the tour at the Great Arena, walking in from the direction of the lighthouse.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_s_arena",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "11:45",
+     "to": "11:58",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Station Great Arena",
+     "note": "k42: Orientation-Tour"
+    }
+   ],
+   "added_by": "k42"
+  },
+  "sebastian_x_by_invitation": {
+   "who": "sebastian",
+   "cat": "tic",
+   "text": "Showing the Tower's first-years round on Orientation Day, he said 'by invitation' so often that Freddie counted.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_s_arena",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "11:45",
+     "to": "11:58",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Station Great Arena: die Tower-Gruppe kreuzt",
+     "note": "k42: Orientation-Tour"
+    }
+   ],
+   "added_by": "k42"
+  },
+  "ed_x_arena_ledge": {
+   "who": "ed",
+   "cat": "event",
+   "text": "On the orientation tour he climbed onto the ledge under the Great Arena banners to see the sea; Tavita lifted him down by the belt.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_s_arena",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "11:45",
+     "to": "11:58",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Station Great Arena",
+     "note": "k42: Orientation-Tour"
+    }
+   ],
+   "added_by": "k42"
+  },
+  "zeynep_x_booking": {
+   "who": "zeynep",
+   "cat": "habit",
+   "text": "Trial Domes are booked at her table at midday: name, opponent, time, twenty places either way on the ladder.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_s_domes",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "11:58",
+     "to": "12:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Option: Zeynep nach dem Buchen fragen",
+     "note": "k42: Orientation-Tour"
+    }
+   ],
+   "added_by": "k42"
+  },
+  "bex_x_on_air_lamp": {
+   "who": "bex",
+   "cat": "habit",
+   "text": "When the ON AIR lamp over the studio door is lit nobody knocks; she waves at passing tours through the glass and holds up cards in marker.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_s_studio",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "13:35",
+     "to": "13:48",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Station Broadcast Studio",
+     "note": "k42: Orientation-Tour"
+    }
+   ],
+   "added_by": "k42"
+  },
+  "camille_x_barley_sugar": {
+   "who": "camille",
+   "cat": "habit",
+   "text": "She keeps a jar of barley sugar on the infirmary desk and offers it to anyone who comes in.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_s_infirmary",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "14:02",
+     "to": "14:15",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Option: ein Bonbon nehmen",
+     "note": "k42: Orientation-Tour"
+    }
+   ],
+   "added_by": "k42"
+  },
+  "trixie_x_greenhouse_bees": {
+   "who": "trixie",
+   "cat": "plan",
+   "text": "On the orientation tour she asked whether the greenhouse could have bees; Tavita told her to ask Mr. Grieve, who would say no first.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_s_greenhouse",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "14:15",
+     "to": "14:27",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Station Gewächshaus",
+     "note": "k42: Orientation-Tour"
+    }
+   ],
+   "added_by": "k42"
+  },
+  "baylee_x_seedlings": {
+   "who": "baylee",
+   "cat": "event",
+   "text": "In the greenhouse on the orientation tour he said more about seedlings than he had said all day: 'Too many in one tray. They fight.'",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_s_greenhouse",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "14:15",
+     "to": "14:27",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Option: Baylee nach den Setzlingen fragen",
+     "note": "k42: Orientation-Tour"
+    }
+   ],
+   "added_by": "k42"
+  },
+  "fiona_x_ghost_light": {
+   "who": "fiona",
+   "cat": "hobby",
+   "text": "She knows why theaters leave a ghost light burning on the empty stage, and prefers the version with ghosts.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_s_theater",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "14:27",
+     "to": "14:37",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Station Little Theater",
+     "note": "k42: Orientation-Tour"
+    }
+   ],
+   "added_by": "k42"
+  },
+  "rowan_x_tour_quiz": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "He answered all three of Tavita's questions at the end of the orientation tour and won the council's booster pack.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_s_end",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "14:58",
+     "to": "15:05",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Quiz am Ende, alle drei Antworten richtig",
+     "note": "k42: Orientation-Tour"
+    }
+   ],
+   "added_by": "k42"
+  },
+  "rowan_x_bonfire_log": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "He carried his log down to the Bonfire Mixer, as Mama asked everybody to.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "bf_wood",
+     "file": "52-bonfire.js",
+     "day": 5,
+     "from": "18:00",
+     "to": "18:45",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Option: zwei Scheite und eine Kiste tragen",
+     "note": "k43"
+    }
+   ],
+   "added_by": "k43"
+  },
+  "rowan_x_firelight_duel": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "He played a firelight duel on plank two at the Bonfire Mixer.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "bf_duels",
+     "file": "52-bonfire.js",
+     "day": 5,
+     "from": "20:15",
+     "to": "21:00",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Duell an der zweiten Planke (Nathan oder Sunny)",
+     "note": "k43"
+    },
+    {
+     "scene": "bf_duels",
+     "file": "52-bonfire.js",
+     "day": 5,
+     "from": "20:15",
+     "to": "21:00",
+     "how": "seen",
+     "learner": "nathan",
+     "cond": "Rowan spielt gegen Nathan (bzw. Sunny, Zuschauer am Feuer)",
+     "note": "k43"
+    }
+   ],
+   "added_by": "k43"
+  },
+  "rowan_x_shell_story": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "The talking shell came to him at the Bonfire Mixer.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "bf_round",
+     "file": "52-bonfire.js",
+     "day": 5,
+     "from": "21:55",
+     "to": "22:10",
+     "how": "told",
+     "learner": "odalys",
+     "cond": "Rowans Muschel-Runde (alle am Feuer)",
+     "note": "k43"
+    }
+   ],
+   "added_by": "k43"
+  },
+  "rowan_x_shell_lie": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "At the Bonfire Mixer he told the talking shell a tall story and swore it was true; Hedda called it, and Mama took the shell back.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "bf_round",
+     "file": "52-bonfire.js",
+     "day": 5,
+     "from": "21:55",
+     "to": "22:10",
+     "how": "seen",
+     "learner": "hedda",
+     "cond": "Option: Lügengeschichte als wahr ausgeben",
+     "note": "k43"
+    }
+   ],
+   "added_by": "k43"
+  },
+  "rowan_x_walked_freya": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "After the Bonfire Mixer he helped Hedda and Trixie get Freya home to bungalow 2, and didn't try anything.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "bf_embers",
+     "file": "52-bonfire.js",
+     "day": 5,
+     "from": "22:10",
+     "to": "22:45",
+     "how": "seen",
+     "learner": "hedda",
+     "cond": "Option: Freya mit Hedda und Trixie heimbringen",
+     "note": "k43"
+    }
+   ],
+   "added_by": "k43"
+  },
+  "rowan_x_missed_cart": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "He missed the last cart back from Port Mulligan on the first town Saturday and walked the harbor road; Tavita let him in at the shut gate with his one free warning.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "nm_missed",
+     "file": "53-night-market.js",
+     "day": 6,
+     "from": "21:31",
+     "how": "seen",
+     "learner": "tavita",
+     "cond": "Rowan verpasst den letzten Karren (21:30)",
+     "note": "k43"
+    }
+   ],
+   "added_by": "k43"
+  },
+  "ophelia_x_two_logs": {
+   "who": "ophelia",
+   "cat": "event",
+   "text": "At the Bonfire Mixer she sat two logs behind her sister Victoria, as if by coincidence, and never once looked her way.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "bf_crowd",
+     "file": "52-bonfire.js",
+     "day": 5,
+     "from": "19:20",
+     "to": "20:15",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Ankunft der anderen Wohnheime",
+     "note": "k43"
+    }
+   ],
+   "added_by": "k43"
+  },
+  "jessica_x_other_half": {
+   "who": "jessica",
+   "cat": "event",
+   "text": "She came down to the Commons bonfire 'to see how the other half lives', meaning to stay for one song, and stayed much longer.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "bf_crowd",
+     "file": "52-bonfire.js",
+     "day": 5,
+     "from": "19:20",
+     "to": "20:15",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Ankunft der anderen Wohnheime",
+     "note": "k43"
+    }
+   ],
+   "added_by": "k43"
+  },
+  "eberhart_x_eleven_minutes": {
+   "who": "eberhart",
+   "cat": "event",
+   "text": "He came down to the Bonfire Mixer at nine, as he had promised, said ten minutes, and left after eleven.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "bf_shell",
+     "file": "52-bonfire.js",
+     "day": 5,
+     "from": "21:00",
+     "to": "21:40",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "nur mit talk_eberhart_nine",
+     "note": "k43"
+    }
+   ],
+   "added_by": "k43"
+  },
+  "gideon_x_edge_of_light": {
+   "who": "gideon",
+   "cat": "event",
+   "text": "During Fiona's ghost story at the Bonfire Mixer he stood at the very edge of the light, pretending to be leaving, and did not leave until it was over.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "bf_ghost",
+     "file": "52-bonfire.js",
+     "day": 5,
+     "from": "21:40",
+     "to": "21:55",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Option: den Jungen am Rand des Lichts beobachten",
+     "note": "k43"
+    }
+   ],
+   "added_by": "k43"
+  },
+  "bex_x_projector": {
+   "who": "bex",
+   "cat": "skill",
+   "text": "She runs the old projector at movie night herself and can rethread a jammed reel in the dark.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "mn_arrive",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
+    },
+    {
+     "scene": "mn_p_bex",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
+    }
+   ],
+   "added_by": "k44"
+  },
+  "bex_x_likes_cinema_dark": {
+   "who": "bex",
+   "cat": "like",
+   "text": "She likes the dark of a cinema: everybody is looking the same way, and nobody is looking at her.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "mn_dark_bex",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
+    }
+   ],
+   "added_by": "k44"
+  },
+  "marit_x_movie_narrates": {
+   "who": "marit",
+   "cat": "event",
+   "text": "At the first Movie Night she narrated the pirate film to the room until somebody silenced her with a cushion.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "mn_film",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "seen",
+     "learner": "rowan,inya,pippa,tomi,bex,junho,mikoto",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
+    }
+   ],
+   "added_by": "k44"
+  },
+  "marit_x_saved_cushion": {
+   "who": "marit",
+   "cat": "habit",
+   "text": "At movie night she keeps the cushion beside her empty, 'saved', and will not say for whom.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "mn_p_marit",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
+    },
+    {
+     "scene": "mn_dark_marit",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
+    }
+   ],
+   "added_by": "k44"
+  },
+  "inya_x_cushion_thrower": {
+   "who": "inya",
+   "cat": "event",
+   "text": "At the first Movie Night she was the one who threw the cushion that silenced Marit.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "mn_film",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
+    }
+   ],
+   "added_by": "k44"
+  },
+  "inya_x_film_footwork": {
+   "who": "inya",
+   "cat": "habit",
+   "text": "She heckles the sword fights in films for their footwork, under her breath.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "mn_film",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
+    }
+   ],
+   "added_by": "k44"
+  },
+  "pippa_x_long_exposure": {
+   "who": "pippa",
+   "cat": "skill",
+   "text": "In the dark she takes four-second exposures by the light of a screen, breathing out and counting.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "mn_dark_pippa",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
+    }
+   ],
+   "added_by": "k44"
+  },
+  "tomi_x_movie_popcorn": {
+   "who": "tomi",
+   "cat": "event",
+   "text": "He sells popcorn at movie night that he did not make, at friend price, and counts the takings by feel in the dark.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "mn_p_tomi",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
+    }
+   ],
+   "added_by": "k44"
+  },
+  "freya_x_the_rule": {
+   "who": "freya",
+   "cat": "trait",
+   "text": "Her one rule, never broken: never the first time when she is drunk, and never with anyone who is.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "ff_cup",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "17:00",
+     "to": "21:30",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Becher in Bungalow 7"
+    },
+    {
+     "scene": "ff_dawn",
+     "file": "55-first-friday.js",
+     "day": 13,
+     "from": "07:00",
+     "to": "08:30",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Morgen nach dem First Friday, hinter der Reihe"
+    }
+   ],
+   "added_by": "k44"
+  },
+  "freya_x_first_friday": {
+   "who": "freya",
+   "cat": "event",
+   "text": "Twelve days into term she threw her First Friday at Driftwood Cove: a driftwood fire, a night swim and toasts in ascending order of grandeur.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "ff_arrive",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "20:25",
+     "to": "23:10",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday an der Driftwood Cove"
+    }
+   ],
+   "added_by": "k44"
+  },
+  "freya_x_steep_headland": {
+   "who": "freya",
+   "cat": "event",
+   "text": "About one in the morning at her own party she sat down in the sand and announced that the headland had become steeper.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "ff_late",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "22:50",
+     "to": "01:30",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday, spät (bis etwa 01:30)"
+    }
+   ],
+   "added_by": "k44"
+  },
+  "freya_x_make_it_summer": {
+   "who": "freya",
+   "cat": "want",
+   "text": "Where she comes from there are four months of dark; she says she drinks 'to make it summer', and that it is not a diagnosis.",
+   "deep": true,
+   "how": "",
+   "sources": [
+    {
+     "scene": "ff_dawn",
+     "file": "55-first-friday.js",
+     "day": 13,
+     "from": "07:00",
+     "to": "08:30",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Morgen nach dem First Friday, hinter der Reihe"
+    }
+   ],
+   "added_by": "k44"
+  },
+  "hedda_x_counts_cups": {
+   "who": "hedda",
+   "cat": "event",
+   "text": "At Freya's First Friday she counted the cups and every swimmer out and back, twice, and went to bed at half past ten for the gulls.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "ff_pit_hedda",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "19:30",
+     "to": "20:25",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Freitagsfeuer an der Pit vor der Party"
+    },
+    {
+     "scene": "ff_t_hedda",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "20:25",
+     "to": "23:10",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday an der Driftwood Cove"
+    }
+   ],
+   "added_by": "k44"
+  },
+  "sunny_x_counts_heads": {
+   "who": "sunny",
+   "cat": "habit",
+   "text": "At a night swim she stands in the shallows and counts heads out loud, off duty or not.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "ff_t_sunny",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "20:25",
+     "to": "23:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday an der Driftwood Cove"
+    },
+    {
+     "scene": "ff_swim",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "20:25",
+     "to": "23:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday an der Driftwood Cove"
+    }
+   ],
+   "added_by": "k44"
+  },
+  "trixie_x_plankton": {
+   "who": "trixie",
+   "cat": "like",
+   "text": "She calls the glowing plankton at Driftwood Cove 'the sea's moths' and wants to put them in a deck.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "ff_t_trixie",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "20:25",
+     "to": "23:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday an der Driftwood Cove"
+    }
+   ],
+   "added_by": "k44"
+  },
+  "cas_x_towel_commentary": {
+   "who": "cas",
+   "cat": "event",
+   "text": "At Freya's beach party he commentated the night swim from a towel he never left.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "ff_t_cas",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "20:25",
+     "to": "23:10",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday an der Driftwood Cove"
+    },
+    {
+     "scene": "ff_swim",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "20:25",
+     "to": "23:10",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday an der Driftwood Cove"
+    }
+   ],
+   "added_by": "k44"
+  },
+  "sammy_x_practice_glad": {
+   "who": "sammy",
+   "cat": "event",
+   "text": "Fiona sent him to Freya's beach party to practice looking glad.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "ff_t_sammy",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "20:25",
+     "to": "23:10",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday an der Driftwood Cove"
+    }
+   ],
+   "added_by": "k44"
+  },
+  "rowan_x_movie_night": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "He came to the first Movie Night in the Student Lounge.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "mn_film",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "seen",
+     "learner": "marit",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
+    },
+    {
+     "scene": "mn_film",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "seen",
+     "learner": "inya",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
+    },
+    {
+     "scene": "mn_film",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "seen",
+     "learner": "pippa",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
+    },
+    {
+     "scene": "mn_film",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "seen",
+     "learner": "tomi",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
+    },
+    {
+     "scene": "mn_film",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "seen",
+     "learner": "bex",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
+    },
+    {
+     "scene": "mn_film",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
+    }
+   ],
+   "added_by": "k44"
+  },
+  "rowan_x_fixed_screen": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "He got the sulking pull-down screen in the Student Lounge to stay down for Bex.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "mn_arrive",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "seen",
+     "learner": "bex",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
+    }
+   ],
+   "added_by": "k44"
+  },
+  "rowan_x_held_torch": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "He held the torch while Bex rethreaded the jammed reel at movie night.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "mn_film",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "seen",
+     "learner": "bex",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
+    }
+   ],
+   "added_by": "k44"
+  },
+  "rowan_x_held_tomis_tin": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "He held Tomi's cash tin in the dark at movie night and gave it back untouched.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "mn_dark_tomi",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "seen",
+     "learner": "tomi",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
+    }
+   ],
+   "added_by": "k44"
+  },
+  "rowan_x_called_tomi_crook": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "He joked at movie night that Tomi's friend price was a crook's price.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "mn_dark_tomi",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "seen",
+     "learner": "tomi",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
+    }
+   ],
+   "added_by": "k44"
+  },
+  "rowan_x_marit_too_much": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "He told Marit in the dark at movie night that she was a lot.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "mn_dark_marit",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "seen",
+     "learner": "marit",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
+    }
+   ],
+   "added_by": "k44"
+  },
+  "rowan_x_teased_inya_water": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "He laughed at Inya in the dark at movie night when a man went overboard in the film.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "mn_dark_inya",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "seen",
+     "learner": "inya",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
+    }
+   ],
+   "added_by": "k44"
+  },
+  "rowan_x_mn_photographed_pippa": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "At movie night he took Pippa's picture with her own camera, by the light of the screen.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "mn_dark_pippa",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "seen",
+     "learner": "pippa",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
+    }
+   ],
+   "added_by": "k44"
+  },
+  "rowan_x_asked_about_victoria": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "Sitting next to Pippa at movie night, he asked her whether her roommate Victoria was seeing anyone.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "mn_dark_pippa",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "seen",
+     "learner": "pippa",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
+    }
+   ],
+   "added_by": "k44"
+  },
+  "rowan_x_asked_the_rule": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "He asked Freya about her rule while she was sober, before her First Friday.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "ff_cup",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "17:00",
+     "to": "21:30",
+     "how": "seen",
+     "learner": "freya",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Becher in Bungalow 7"
+    }
+   ],
+   "added_by": "k44"
+  },
+  "rowan_x_kept_the_rule": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "At her door after the First Friday, he reminded Freya of her own rule and went home.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "ff_walk",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "22:50",
+     "to": "01:30",
+     "how": "seen",
+     "learner": "freya",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday, spät (bis etwa 01:30)"
+    }
+   ],
+   "added_by": "k44"
+  },
+  "rowan_x_ff_walked_freya": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "He walked Freya home over the headland after her First Friday and did not take advantage.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "ff_walk",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "22:50",
+     "to": "01:30",
+     "how": "seen",
+     "learner": "freya",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday, spät (bis etwa 01:30)"
+    }
+   ],
+   "added_by": "k44"
+  },
+  "rowan_x_ff_door": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "After Freya's First Friday he let her pull him into bungalow 2 while she was blind drunk; Hedda stopped him at the door.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "ff_door_fail",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "22:50",
+     "to": "01:30",
+     "how": "seen",
+     "learner": "hedda,trixie",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday, spät (bis etwa 01:30)"
+    },
+    {
+     "scene": "ff_door_fail",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "22:50",
+     "to": "01:30",
+     "how": "seen",
+     "learner": "freya",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday, spät (bis etwa 01:30)"
+    },
+    {
+     "scene": "ff_door_fail",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "22:50",
+     "to": "01:30",
+     "how": "seen",
+     "learner": "nathan",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday, spät (bis etwa 01:30)"
+    },
+    {
+     "scene": "ff_door_fail",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "22:50",
+     "to": "01:30",
+     "how": "seen",
+     "learner": "baylee",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday, spät (bis etwa 01:30)"
+    },
+    {
+     "scene": "ff_door_fail",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "22:50",
+     "to": "01:30",
+     "how": "seen",
+     "learner": "inya",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday, spät (bis etwa 01:30)"
+    },
+    {
+     "scene": "ff_door_fail",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "22:50",
+     "to": "01:30",
+     "how": "seen",
+     "learner": "livvie",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday, spät (bis etwa 01:30)"
+    },
+    {
+     "scene": "ff_door_fail",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "22:50",
+     "to": "01:30",
+     "how": "seen",
+     "learner": "rana",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday, spät (bis etwa 01:30)"
+    },
+    {
+     "scene": "ff_door_fail",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "22:50",
+     "to": "01:30",
+     "how": "seen",
+     "learner": "maisie",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday, spät (bis etwa 01:30)"
+    },
+    {
+     "scene": "ff_door_fail",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "22:50",
+     "to": "01:30",
+     "how": "seen",
+     "learner": "fiona",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday, spät (bis etwa 01:30)"
+    },
+    {
+     "scene": "ff_door_fail",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "22:50",
+     "to": "01:30",
+     "how": "seen",
+     "learner": "leona",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday, spät (bis etwa 01:30)"
+    },
+    {
+     "scene": "ff_door_fail",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "22:50",
+     "to": "01:30",
+     "how": "seen",
+     "learner": "tomi",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday, spät (bis etwa 01:30)"
+    },
+    {
+     "scene": "ff_door_fail",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "22:50",
+     "to": "01:30",
+     "how": "seen",
+     "learner": "ed",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday, spät (bis etwa 01:30)"
+    },
+    {
+     "scene": "ff_door_fail",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "22:50",
+     "to": "01:30",
+     "how": "seen",
+     "learner": "viktor",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday, spät (bis etwa 01:30)"
+    },
+    {
+     "scene": "ff_door_fail",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "22:50",
+     "to": "01:30",
+     "how": "seen",
+     "learner": "sammy",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday, spät (bis etwa 01:30)"
+    },
+    {
+     "scene": "ff_door_fail",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "22:50",
+     "to": "01:30",
+     "how": "seen",
+     "learner": "tobias",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday, spät (bis etwa 01:30)"
+    },
+    {
+     "scene": "ff_door_fail",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "22:50",
+     "to": "01:30",
+     "how": "seen",
+     "learner": "dmitri",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday, spät (bis etwa 01:30)"
+    },
+    {
+     "scene": "ff_door_fail",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "22:50",
+     "to": "01:30",
+     "how": "seen",
+     "learner": "odalys",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday, spät (bis etwa 01:30)"
+    }
+   ],
+   "added_by": "k44"
+  },
+  "rowan_x_ff_lectured": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "He lectured Freya about her drinking.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "ff_lecture",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "20:25",
+     "to": "23:10",
+     "how": "seen",
+     "learner": "freya",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday an der Driftwood Cove"
+    },
+    {
+     "scene": "ff_lecture",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "20:25",
+     "to": "23:10",
+     "how": "seen",
+     "learner": "trixie,hedda",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday an der Driftwood Cove"
+    }
+   ],
+   "added_by": "k44"
+  },
+  "rowan_x_ff_swam_out": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "At Freya's night swim he swam out past the rocks in the dark, and Sunny fetched him back.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "ff_swim",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "20:25",
+     "to": "23:10",
+     "how": "seen",
+     "learner": "sunny,saoirse,hedda",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday an der Driftwood Cove"
+    }
+   ],
+   "added_by": "k44"
+  },
+  "rowan_x_ff_drunk": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "He drank too much at Freya's First Friday, and Sunny walked him home.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "ff_late",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "22:50",
+     "to": "01:30",
+     "how": "seen",
+     "learner": "sunny",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday, spät (bis etwa 01:30)"
+    }
+   ],
+   "added_by": "k44"
+  },
+  "rowan_x_cas_cocommentary": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "He co-commentated Freya's beach party with Cas, and let him finish his sentences.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "ff_t_cas",
+     "file": "55-first-friday.js",
+     "day": 12,
+     "from": "20:25",
+     "to": "23:10",
+     "how": "seen",
+     "learner": "cas",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: First Friday an der Driftwood Cove"
+    }
+   ],
+   "added_by": "k44"
+  },
+  "rowan_x_stayed_morning": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "The morning after the First Friday he told Freya what she had said, and stayed.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "ff_dawn",
+     "file": "55-first-friday.js",
+     "day": 13,
+     "from": "07:00",
+     "to": "08:30",
+     "how": "seen",
+     "learner": "freya",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Morgen nach dem First Friday, hinter der Reihe"
+    }
+   ],
+   "added_by": "k44"
   }
  },
  "relBase": {
@@ -101614,6 +105732,60 @@
    "day": 7,
    "cond": "",
    "frag": "k31"
+  },
+  {
+   "a": "vicar",
+   "b": "hedda",
+   "n": -1,
+   "why": "Asked about Umbra House in front of the hall",
+   "scene": "or_hall",
+   "file": "50-orientation.js",
+   "day": 2,
+   "frag": "k41"
+  },
+  {
+   "a": "inya",
+   "b": "rowan",
+   "delta": -1,
+   "why": "Egged Marit on through the film",
+   "scene": "mn_film",
+   "file": "54-movie-night.js",
+   "day": 11,
+   "cond": "Option: Marit eine Zeile zuspielen",
+   "frag": "k44"
+  },
+  {
+   "a": "hedda",
+   "b": "rowan",
+   "delta": -1,
+   "why": "Swam out past the rocks after drinking",
+   "scene": "ff_swim",
+   "file": "55-first-friday.js",
+   "day": 12,
+   "cond": "Option: hinaus zu den Felsen",
+   "frag": "k44"
+  },
+  {
+   "a": "hedda",
+   "b": "rowan",
+   "delta": -3,
+   "why": "Tried to go in with Freya when she was blind drunk",
+   "scene": "ff_door_fail",
+   "file": "55-first-friday.js",
+   "day": 12,
+   "cond": "Option: sich an der Tür hineinziehen lassen",
+   "frag": "k44"
+  },
+  {
+   "a": "trixie",
+   "b": "rowan",
+   "delta": -2,
+   "why": "Tried to go in with Freya when she was blind drunk",
+   "scene": "ff_door_fail",
+   "file": "55-first-friday.js",
+   "day": 12,
+   "cond": "Option: sich an der Tür hineinziehen lassen",
+   "frag": "k44"
   }
  ]
 }

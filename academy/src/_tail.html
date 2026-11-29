@@ -53,10 +53,14 @@ function roomBg(){
   if (/^campus_west__[12]$/.test(A.id)) return 'trial_dome';                         // in den Domes das gemalte Dome-Innere, nie ein Kartenbild
   return '@' + A.id;
 }
+const BG_PNG = new Set(['commons_beach', 'commons_kitchen', 'commons_room', 'ferry_bridge', 'ferry_deck', 'ferry_dock', 'ferry_lounge', 'ferry_stern', 'main_gate', 'quad', 'trial_dome']);   // assets/bg/*.png
 function bgUrl(name){
   if (!name) return 'none';
-  if (name[0] !== '@') return 'url("assets/bg/' + name + '.png")';
-  const id = name === '@map' ? (CMAP && CMAP.placeOf(S.location)) : name.slice(1); if (!id || !CMAP) return 'none';
+  // Gemalte Bilder gibt es nur für BG_PNG; für alle anderen Orte (Bonfire Pit, Hafen, Main Street, Night Market …) das Kartenbild
+  // des Ortes (bzw. des aktuellen Ortes), nie ein schwarzer Hintergrund
+  if (name[0] !== '@' && BG_PNG.has(name)) return 'url("assets/bg/' + name + '.png")';
+  const id = name[0] !== '@' ? (CMAP && (CMAP.placeOf(W.locations[name] ? name : S.location) || CMAP.placeOf(S.location)))
+    : name === '@map' ? (CMAP && CMAP.placeOf(S.location)) : name.slice(1); if (!id || !CMAP) return 'none';
   try { if (!mapPics[id]) mapPics[id] = CMAP.picture(id).toDataURL(); return 'url("' + mapPics[id] + '")'; } catch (e) { return 'none'; }
 }
 const PN = () => (S && S.vars && S.vars.pn) || 'Rowan';
@@ -238,7 +242,7 @@ function bgDissolve(){
 }
 function sceneBg(name){ if (name === '@view') name = (W.locations[S.location] || {}).background || curBg; if ((name || null) !== curBg) { bgDissolve(); actors = []; speakerId = null; renderConv(); } setBg(name); }
 function setBg(name){ if (name === '@view') name = (W.locations[S.location] || {}).background || curBg;   // „@view“ (Szenen im Freien) = das gemalte Bild des Ortes
-  curBg = name || null; $('conv').style.backgroundImage = bgUrl(name); $('bglabel').textContent = name && name[0] === '@' ? '' : pretty(name); }
+  curBg = name || null; $('conv').style.backgroundImage = bgUrl(name); $('bglabel').textContent = name && name[0] !== '@' && BG_PNG.has(name) ? pretty(name) : ''; }
 
 // ───────── Text: Typewriter, Auszeichnung, Verlauf ─────────
 function parseInline(raw){

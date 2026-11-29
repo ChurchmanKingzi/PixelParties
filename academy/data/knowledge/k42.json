@@ -1,0 +1,769 @@
+{
+ "facts": {
+  "tavita_x_tour_guide": {
+   "who": "tavita",
+   "cat": "event",
+   "deep": false,
+   "text": "He led the Commons first-years round the campus on Orientation Day and counted heads at every stop."
+  },
+  "tavita_x_umbra": {
+   "who": "tavita",
+   "cat": "event",
+   "deep": false,
+   "text": "On the orientation tour he pointed out Umbra House on the north ridge: 'Closed. Keep off.' He gave no reason but the notice."
+  },
+  "tavita_x_lunch_on_council": {
+   "who": "tavita",
+   "cat": "habit",
+   "deep": false,
+   "text": "He told the Commons first-years that the orientation lunch was on the council; after that a Mess tray costs a gray collar four credits, and Mama's is free."
+  },
+  "tavita_x_never_alone": {
+   "who": "tavita",
+   "cat": "habit",
+   "deep": false,
+   "text": "His rule for the wild island: daylight only, never alone, and tell somebody before you go. Two who tell him first are not alone."
+  },
+  "tomi_x_tour_book": {
+   "who": "tomi",
+   "cat": "event",
+   "deep": false,
+   "text": "On the orientation tour he ran a book on whether somebody from the Commons would go missing before lunch, knowing Ed."
+  },
+  "shirin_x_library_hours": {
+   "who": "shirin",
+   "cat": "habit",
+   "deep": false,
+   "text": "She keeps the library quiet; it is open from eight in the morning to ten at night, and her Tutor Desk is on the ground floor at midday and in the afternoon."
+  },
+  "shirin_x_archive_rule": {
+   "who": "shirin",
+   "cat": "habit",
+   "deep": false,
+   "text": "Asked about the Card Archive, she always says the same: written permission from staff, supervised, gloves, and no, she can't get you in."
+  },
+  "leona_x_fire_exits": {
+   "who": "leona",
+   "cat": "event",
+   "deep": false,
+   "text": "On the orientation tour she counted eleven fire exits in the Lecture Hall building; the plan says nine."
+  },
+  "rox_x_arena_practice": {
+   "who": "rox",
+   "cat": "habit",
+   "deep": false,
+   "text": "Battle Team practice is in the Great Arena on weekdays from three to six; the stands are open, and she wants them quiet during drills."
+  },
+  "viktor_x_skipped_hall": {
+   "who": "viktor",
+   "cat": "event",
+   "deep": false,
+   "text": "He skipped the morning of Orientation and joined the tour at the Great Arena, walking in from the direction of the lighthouse."
+  },
+  "sebastian_x_by_invitation": {
+   "who": "sebastian",
+   "cat": "tic",
+   "deep": false,
+   "text": "Showing the Tower's first-years round on Orientation Day, he said 'by invitation' so often that Freddie counted."
+  },
+  "ed_x_arena_ledge": {
+   "who": "ed",
+   "cat": "event",
+   "deep": false,
+   "text": "On the orientation tour he climbed onto the ledge under the Great Arena banners to see the sea; Tavita lifted him down by the belt."
+  },
+  "zeynep_x_booking": {
+   "who": "zeynep",
+   "cat": "habit",
+   "deep": false,
+   "text": "Trial Domes are booked at her table at midday: name, opponent, time, twenty places either way on the ladder."
+  },
+  "bex_x_on_air_lamp": {
+   "who": "bex",
+   "cat": "habit",
+   "deep": false,
+   "text": "When the ON AIR lamp over the studio door is lit nobody knocks; she waves at passing tours through the glass and holds up cards in marker."
+  },
+  "camille_x_barley_sugar": {
+   "who": "camille",
+   "cat": "habit",
+   "deep": false,
+   "text": "She keeps a jar of barley sugar on the infirmary desk and offers it to anyone who comes in."
+  },
+  "trixie_x_greenhouse_bees": {
+   "who": "trixie",
+   "cat": "plan",
+   "deep": false,
+   "text": "On the orientation tour she asked whether the greenhouse could have bees; Tavita told her to ask Mr. Grieve, who would say no first."
+  },
+  "baylee_x_seedlings": {
+   "who": "baylee",
+   "cat": "event",
+   "deep": false,
+   "text": "In the greenhouse on the orientation tour he said more about seedlings than he had said all day: 'Too many in one tray. They fight.'"
+  },
+  "fiona_x_ghost_light": {
+   "who": "fiona",
+   "cat": "hobby",
+   "deep": false,
+   "text": "She knows why theaters leave a ghost light burning on the empty stage, and prefers the version with ghosts."
+  },
+  "rowan_x_tour_quiz": {
+   "who": "rowan",
+   "cat": "event",
+   "deep": false,
+   "text": "He answered all three of Tavita's questions at the end of the orientation tour and won the council's booster pack."
+  }
+ },
+ "sources": [
+  {
+   "key": "tavita_1",
+   "scene": "or_start",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "11:00",
+   "to": "11:15",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Tourstart am Brunnen (bzw. or_join, wer zu spät kommt)",
+   "note": "k42: Orientation-Tour"
+  },
+  {
+   "key": "tavita_x_tour_guide",
+   "scene": "or_start",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "11:00",
+   "to": "11:15",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Tourstart am Brunnen",
+   "note": "k42: Orientation-Tour"
+  },
+  {
+   "key": "silas_x_bell_fast",
+   "scene": "or_s_fountain",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "11:00",
+   "to": "11:15",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Station Brunnen",
+   "note": "k42: Orientation-Tour"
+  },
+  {
+   "key": "tavita_x_umbra",
+   "scene": "or_s_fountain",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "11:00",
+   "to": "11:15",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Station Brunnen: Umbra House auf dem Nordkamm",
+   "note": "k42: Orientation-Tour"
+  },
+  {
+   "key": "silas_dislike_6",
+   "scene": "or_s_fountain",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "11:00",
+   "to": "11:15",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Station Brunnen",
+   "note": "k42: Orientation-Tour"
+  },
+  {
+   "key": "ed_4",
+   "scene": "or_s_fountain",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "11:00",
+   "to": "11:15",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Station Brunnen: Ed bei Umbra House",
+   "note": "k42: Orientation-Tour"
+  },
+  {
+   "key": "tavita_habit",
+   "scene": "or_s_fountain",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "11:00",
+   "to": "11:15",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Option: Ed beim Zaun unterstützen (sonst später: Werkstatttür, Wiedereinholen)",
+   "note": "k42: Orientation-Tour"
+  },
+  {
+   "key": "tavita_2",
+   "scene": "or_s_fountain",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "11:00",
+   "to": "11:15",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "wie tavita_habit",
+   "note": "k42: Orientation-Tour"
+  },
+  {
+   "key": "imara_1",
+   "scene": "or_s_arcade",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "11:15",
+   "to": "11:29",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Station Job Board",
+   "note": "k42: Orientation-Tour"
+  },
+  {
+   "key": "livvie_1",
+   "scene": "or_s_arcade",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "11:15",
+   "to": "11:29",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Station Job Board",
+   "note": "k42: Orientation-Tour"
+  },
+  {
+   "key": "cati_1",
+   "scene": "or_s_arcade",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "11:15",
+   "to": "11:29",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Station Campus Store",
+   "note": "k42: Orientation-Tour"
+  },
+  {
+   "key": "tomi_x_tour_book",
+   "scene": "or_s_arcade",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "11:15",
+   "to": "11:29",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Option: bei Tomi wetten",
+   "note": "k42: Orientation-Tour"
+  },
+  {
+   "key": "shirin_1",
+   "scene": "or_s_library",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "11:29",
+   "to": "11:45",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Station Bibliothek",
+   "note": "k42: Orientation-Tour"
+  },
+  {
+   "key": "shirin_x_library_hours",
+   "scene": "or_s_library",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "11:29",
+   "to": "11:45",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Station Bibliothek",
+   "note": "k42: Orientation-Tour"
+  },
+  {
+   "key": "shirin_x_archive_rule",
+   "scene": "or_s_library",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "11:29",
+   "to": "11:45",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Option: Shirin nach dem Archiv fragen",
+   "note": "k42: Orientation-Tour"
+  },
+  {
+   "key": "leona_x_fire_exits",
+   "scene": "or_s_arena",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "11:44",
+   "to": "11:58",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Gang von der Bibliothek zur Arena (an der Lecture Hall vorbei)",
+   "note": "k42: Orientation-Tour"
+  },
+  {
+   "key": "rox_x_arena_practice",
+   "scene": "or_s_arena",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "11:45",
+   "to": "11:58",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Station Great Arena (auch Gym-Option, Schluss auf dem Quad, Coach Delgado vor dem Gym)",
+   "note": "k42: Orientation-Tour"
+  },
+  {
+   "key": "viktor_x_skipped_hall",
+   "scene": "or_s_arena",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "11:45",
+   "to": "11:58",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Station Great Arena",
+   "note": "k42: Orientation-Tour"
+  },
+  {
+   "key": "sebastian_x_by_invitation",
+   "scene": "or_s_arena",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "11:45",
+   "to": "11:58",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Station Great Arena: die Tower-Gruppe kreuzt",
+   "note": "k42: Orientation-Tour"
+  },
+  {
+   "key": "inya_like_7",
+   "scene": "or_s_arena",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "11:45",
+   "to": "11:58",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Option: für Inya gegen Gideon antworten",
+   "note": "k42: Orientation-Tour"
+  },
+  {
+   "key": "inya_x_never_backs_down",
+   "scene": "or_s_arena",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "11:45",
+   "to": "11:58",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Option: Inya selbst antworten lassen",
+   "note": "k42: Orientation-Tour"
+  },
+  {
+   "key": "lilia_x_skips_practice",
+   "scene": "or_s_arena",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "11:45",
+   "to": "11:58",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Station Great Arena; Schluss auf dem Quad",
+   "note": "k42: Orientation-Tour"
+  },
+  {
+   "key": "ed_x_arena_ledge",
+   "scene": "or_s_arena",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "11:45",
+   "to": "11:58",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Station Great Arena",
+   "note": "k42: Orientation-Tour"
+  },
+  {
+   "key": "zeynep_1",
+   "scene": "or_s_domes",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "11:58",
+   "to": "12:10",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Station Trial Domes",
+   "note": "k42: Orientation-Tour"
+  },
+  {
+   "key": "maisie_x_plant_grate",
+   "scene": "or_s_domes",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "11:58",
+   "to": "12:10",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Station Trial Domes",
+   "note": "k42: Orientation-Tour"
+  },
+  {
+   "key": "helical_2",
+   "scene": "or_s_domes",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "11:58",
+   "to": "12:10",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Option: mit Maisie schauen oder den Professor fragen",
+   "note": "k42: Orientation-Tour"
+  },
+  {
+   "key": "zeynep_x_booking",
+   "scene": "or_s_domes",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "11:58",
+   "to": "12:10",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Option: Zeynep nach dem Buchen fragen",
+   "note": "k42: Orientation-Tour"
+  },
+  {
+   "key": "rana_x_unplayed_tables",
+   "scene": "or_s_terraces",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "12:10",
+   "to": "12:25",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Option: sich zu Rana setzen",
+   "note": "k42: Orientation-Tour"
+  },
+  {
+   "key": "hedda_4",
+   "scene": "or_lt_bungalows",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "12:30",
+   "to": "13:15",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Mittag am Tisch der Bungalows 2 und 3, Option unterschreiben",
+   "note": "k42: Orientation-Tour"
+  },
+  {
+   "key": "tavita_x_lunch_on_council",
+   "scene": "or_lt_b4",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "12:30",
+   "to": "13:15",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Mittag am Tisch von Bungalow 4 (Tavita sitzt dort)",
+   "note": "k42: Orientation-Tour"
+  },
+  {
+   "key": "tavita_4",
+   "scene": "or_lt_b4",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "12:30",
+   "to": "13:15",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Mittag am Tisch von Bungalow 4",
+   "note": "k42: Orientation-Tour"
+  },
+  {
+   "key": "fiona_5",
+   "scene": "or_lt_b4",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "12:30",
+   "to": "13:15",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Option: Fiona nach dem Familienbetrieb fragen",
+   "note": "k42: Orientation-Tour"
+  },
+  {
+   "key": "fiona_x_voice_act",
+   "scene": "or_lt_b4",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "12:30",
+   "to": "13:15",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Option: Fiona nach dem Familienbetrieb fragen",
+   "note": "k42: Orientation-Tour"
+  },
+  {
+   "key": "teobalt_x_rotas",
+   "scene": "or_lt_rare",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "12:30",
+   "to": "13:15",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Mittag am Rare-Hall-Tisch",
+   "note": "k42: Orientation-Tour"
+  },
+  {
+   "key": "sunny_x_eyes_ashton",
+   "scene": "or_lt_rare",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "12:30",
+   "to": "13:15",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Mittag am Rare-Hall-Tisch",
+   "note": "k42: Orientation-Tour"
+  },
+  {
+   "key": "georgie_3",
+   "scene": "or_lt_tower",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "12:30",
+   "to": "13:15",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Mittag am Tower-Ende",
+   "note": "k42: Orientation-Tour"
+  },
+  {
+   "key": "georgie_x_asks_permission",
+   "scene": "or_lt_tower",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "12:30",
+   "to": "13:15",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Mittag am Tower-Ende",
+   "note": "k42: Orientation-Tour"
+  },
+  {
+   "key": "georgie_x_after_handshake",
+   "scene": "or_lt_tower",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "12:30",
+   "to": "13:15",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Option: Georgie nach dem Essen fragen",
+   "note": "k42: Orientation-Tour"
+  },
+  {
+   "key": "dmitri_5",
+   "scene": "or_m_dmitri",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "12:30",
+   "to": "13:15",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Dmitri in der Mess ansprechen (nach dem Essen)",
+   "note": "k42: Orientation-Tour"
+  },
+  {
+   "key": "wren_x_prototype_lab",
+   "scene": "or_s_lab",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "13:22",
+   "to": "13:35",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Station Design Lab",
+   "note": "k42: Orientation-Tour"
+  },
+  {
+   "key": "chuck_x_story_hour",
+   "scene": "or_s_lab",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "13:22",
+   "to": "13:35",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Station Design Lab (Halbtür zur Werkstatt)",
+   "note": "k42: Orientation-Tour"
+  },
+  {
+   "key": "bex_x_on_air_lamp",
+   "scene": "or_s_studio",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "13:35",
+   "to": "13:48",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Station Broadcast Studio",
+   "note": "k42: Orientation-Tour"
+  },
+  {
+   "key": "rox_habit",
+   "scene": "or_s_gym",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "13:48",
+   "to": "14:02",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Option: die Planke bis zum Ende halten",
+   "note": "k42: Orientation-Tour"
+  },
+  {
+   "key": "camille_1",
+   "scene": "or_s_infirmary",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "14:02",
+   "to": "14:15",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Station Krankenstation",
+   "note": "k42: Orientation-Tour"
+  },
+  {
+   "key": "camille_x_barley_sugar",
+   "scene": "or_s_infirmary",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "14:02",
+   "to": "14:15",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Option: ein Bonbon nehmen",
+   "note": "k42: Orientation-Tour"
+  },
+  {
+   "key": "camille_habit",
+   "scene": "or_s_infirmary",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "14:02",
+   "to": "14:15",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Option: ein Bonbon nehmen",
+   "note": "k42: Orientation-Tour"
+  },
+  {
+   "key": "trixie_x_greenhouse_bees",
+   "scene": "or_s_greenhouse",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "14:15",
+   "to": "14:27",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Station Gewächshaus",
+   "note": "k42: Orientation-Tour"
+  },
+  {
+   "key": "baylee_x_seedlings",
+   "scene": "or_s_greenhouse",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "14:15",
+   "to": "14:27",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Option: Baylee nach den Setzlingen fragen",
+   "note": "k42: Orientation-Tour"
+  },
+  {
+   "key": "trixie_habit",
+   "scene": "or_s_greenhouse",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "14:15",
+   "to": "14:27",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Option: mit Trixie eine Biene suchen",
+   "note": "k42: Orientation-Tour"
+  },
+  {
+   "key": "fiona_x_ghost_light",
+   "scene": "or_s_theater",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "14:27",
+   "to": "14:37",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Station Little Theater",
+   "note": "k42: Orientation-Tour"
+  },
+  {
+   "key": "sammy_9",
+   "scene": "or_s_theater",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "14:27",
+   "to": "14:37",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Station Little Theater (Sammy schreibt in sein zweites Notizbuch)",
+   "note": "k42: Orientation-Tour"
+  },
+  {
+   "key": "tavita_x_never_alone",
+   "scene": "or_s_gate",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "14:46",
+   "to": "14:58",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Station Haupttor",
+   "note": "k42: Orientation-Tour"
+  },
+  {
+   "key": "tavita_6",
+   "scene": "or_s_gate",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "14:46",
+   "to": "14:58",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Option: nach den Nachtrunden fragen",
+   "note": "k42: Orientation-Tour"
+  },
+  {
+   "key": "rowan_x_tour_quiz",
+   "scene": "or_s_end",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "14:58",
+   "to": "15:05",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Quiz am Ende, alle drei Antworten richtig",
+   "note": "k42: Orientation-Tour"
+  }
+ ],
+ "rel": []
+}

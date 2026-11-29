@@ -94,7 +94,7 @@ const TFS = (s) => s.vars["tf_stage"] || 0, TFNEW = (s) => s.day > (s.vars["tf_d
 const todLate = (s) => DAYS.todTonight(s) && s.minutes >= 1290;          // am Truth-or-Dare-Abend sitzen alle ab 21:30 am Feuer
 const LATER = [
   // Freya: jeden Abend auf der Veranda von Bungalow 2 (41-freya-evenings.js)
-  ["fr", ROW, "freya", "freya_evening", { spot: ["commons", 16, 25] }, 2, 999, 1080, 1380, (s) => !todLate(s) && !(s.day === 5 && s.minutes >= 1140 && s.minutes < 1320)],   // Tag 5 19–22 Uhr: am Bonfire
+  ["fr", ROW, "freya", "freya_evening", { spot: ["commons", 16, 25] }, 2, 999, 1080, 1380, (s) => !todLate(s) && !(s.day === 5 && s.minutes >= 1140 && s.minutes < 1320) && !(STORY.ffAway && STORY.ffAway(s))],   // Tag 5 19–22 Uhr: am Bonfire; Tag 12 ab 20:25 auf ihrer Party (55-first-friday.js)
   // Abendessen in Bungalow 1 (45-days.js; Rahmen für freya_public / freya_open)
   ["sup", "commons_kitchen", "odalys", "commons_supper", { room: "commons__0" }, 2, 999, 1080, 1170, null],
   // Sammy & Fiona (43-sammy-fiona.js): Club-Fair-Ersatz auf dem Quad, Lektion und Ausklang an Bungalow 4, Ladder Board auf dem Quad

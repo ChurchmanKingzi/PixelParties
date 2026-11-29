@@ -1563,7 +1563,7 @@ scene("post_livvie", {
     { label: "next_2" },
     { label: "end_1" },
     { when: (s)=>!((s.duels["ferry_livvie"]==="won")), jump: "next_4" },
-    { text: "Livvie counts the five Smug Coins twice, each coin with great precision." },
+    { text: "Livvie counts the ten Smug Coins twice, each coin with great precision." },
     { say: "livvie", text: "\"Quick thing — your Gathering Storm broke a Crystal I handed you. Did you notice?\"" },
     { say: "rowan", text: "\"I noticed. I played around the Well by not taking the first one. It cost me tempo.\"" },
     {
@@ -1573,7 +1573,7 @@ scene("post_livvie", {
     { jump: "end_3" },
     { label: "next_4" },
     {
-      text: "Livvie takes your five Smug Coins, then, a half-second later, hands three of them back without looking at you."
+      text: "Livvie takes your ten Smug Coins, then, a half-second later, hands five of them back without looking at you."
     },
     {
       say: "livvie",

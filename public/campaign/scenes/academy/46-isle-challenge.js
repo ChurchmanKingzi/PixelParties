@@ -193,7 +193,7 @@ scene("chal_tobias", { steps: CHAL("tobias", {
     plain: "\"Nothing. Just the game.\"",
     plainYes: [ "\"Good. I don't play the row for money.\" He gets up off the step. \"The tower, I'd take a week's pocket money off. Here it's a spare card off me if you win, and nothing off you. Go on.\"", LEARN("tobias_x_no_money_row") ],
     haggle: [
-      { text: "\"Five a side?\"", when: COINS(5), steps: [
+      { text: "\"Ten a side?\"", when: COINS(10), steps: [
         "\"No.\" No heat in it at all. \"I don't play the row for money. Nobody on it has any to spare, you included.\"",
         LEARN("tobias_2"),
         "\"The tower, I'd take a week's pocket money off. Here it's a spare card off me if you win, and nothing off you. Go on.\"", LEARN("tobias_x_no_money_row") ] },
@@ -267,34 +267,34 @@ scene("chal_livvie", { steps: CHAL("livvie", {
   name: "Livvie Thana",
   table: "She makes room on the step by moving the folded jacket an inch, and keeps the score on the clipboard as you go.",
   rules: [
-    { when: (s)=>(s.coins || 0) < 5, steps: [
-      "\"Five a side.\" A glance at your pocket, and away. \"You're short. I don't play people for money they haven't got. It's bad for the column.\"", LEARN("livvie_x_money_column") ] },
+    { when: (s)=>(s.coins || 0) < 10, steps: [
+      "\"Ten a side.\" A glance at your pocket, and away. \"You're short. I don't play people for money they haven't got. It's bad for the column.\"", LEARN("livvie_x_money_column") ] },
     { bet: {
-      take: "\"Five a side. Go on.\"",
+      take: "\"Ten a side. Go on.\"",
       leave: "\"Not for money. Not today.\"",
       no: [ "\"That's all right. That's a real answer.\" She writes something anyway. \"It's in pencil.\"" ],
-      prize: { coins: 5, text: "She counts five Smug Coins into your hand, one at a time, and writes it down before the last one lands." },
-      stake: { coins: 5, text: "You pay her five. She writes it down, then rubs the line out and writes it again, neater." } },
-      haggle: [ { text: "\"Ten a side?\"", when: COINS(10), answers: [
+      prize: { coins: 10, text: "She counts ten Smug Coins into your hand, one at a time, and writes it down before the last one lands." },
+      stake: { coins: 10, text: "You pay her ten. She writes it down, then rubs the line out and writes it again, neater." } },
+      haggle: [ { text: "\"Twenty a side?\"", when: COINS(20), answers: [
         { when: AFFV("livvie", 6), steps: [
-          "\"Ten's two weeks of breakfasts.\" The pencil stops over the line. \"No. Five, like I wrote.\"",
+          "\"Twenty's two weeks of breakfasts.\" The pencil stops over the line. \"No. Ten, like I wrote.\"",
           LEARN("livvie_x_budget_week"),
           "\"But if you win, I'll sleeve your deck. Free. That's not a present. It's advertising.\"", LEARN("livvie_x_sleeving", "livvie_dislike_1") ],
-          counter: { take: "\"Five and the sleeves. Deal.\"", leave: "\"Just the five, then.\"", back: true,
-            prize: { coins: 5, flag: "livvie_owes_sleeves", text: "She counts five Smug Coins into your hand, then writes SLEEVES, R. under the line, and underlines it twice.",
+          counter: { take: "\"Ten and the sleeves. Deal.\"", leave: "\"Just the ten, then.\"", back: true,
+            prize: { coins: 10, flag: "livvie_owes_sleeves", text: "She counts ten Smug Coins into your hand, then writes SLEEVES, R. under the line, and underlines it twice.",
               note: "Lost a game to you on her step: owes you a set of sleeves for your deck, free, as advertising." },
-            stake: { coins: 5, text: "You pay her five. She writes it down, then rubs out SLEEVES, R., a little regretfully." } } },
-        { steps: [ "\"Five.\" Eyes down. \"I wrote five before you asked. If I rub it out, the column knows.\"" ] } ] } ],
+            stake: { coins: 10, text: "You pay her ten. She writes it down, then rubs out SLEEVES, R., a little regretfully." } } },
+        { steps: [ "\"Ten.\" Eyes down. \"I wrote ten before you asked. If I rub it out, the column knows.\"" ] } ] } ],
       steps: [
-      "\"Five a side, like I said.\" Eyes down; the pencil is already over a fresh line.",
+      "\"Ten a side, like I said.\" Eyes down; the pencil is already over a fresh line.",
       LEARN("livvie_x_money_column"),
       { when: (s)=>!!s.flags["flag_livvie_played"], say: "livvie", text: "\"You know how it goes. I write it in before we start, so neither of us can be clever after.\"" } ] }
   ],
   win: [ "\"Fair. Ta.\" A small sideways look. \"I'd worked out you'd beat me. I'm still cross I was right.\"" ],
-  lose: [ "\"Five.\" Eyes down. \"That's a week of breakfasts I'd budgeted for and don't have to pay. It's been a very strange day.\"", LEARN("livvie_x_budget_week") ],
+  lose: [ "\"Ten.\" Eyes down. \"That's a week of breakfasts I'd budgeted for and don't have to pay. It's been a very strange day.\"", LEARN("livvie_x_budget_week") ],
   affWin: [1, "Paid fair"], affLose: [1, "Paid without fuss"],
-  noteWin: "Played you for five a side on her step before the placements, and paid up.",
-  noteLose: "Played you for five a side on her step before the placements, and won.",
+  noteWin: "Played you for ten a side on her step before the placements, and paid up.",
+  noteLose: "Played you for ten a side on her step before the placements, and won.",
   again: [ "\"Once a day. It's in the column. Otherwise I'd play you till the money ran out, and it'd be mine.\"" ],
   late: [ "\"They call us at half one. A game's thirty minutes. I've done the sum, and it doesn't fit.\"" ]
 }) });

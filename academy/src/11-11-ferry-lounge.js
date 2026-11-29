@@ -2010,7 +2010,7 @@ scene("ferry_livvie", {
     { jump: "choiceend_7" },
     { label: "opt_9" },
     { say: "rowan", text: "\"Do you play, Livvie? What do you run?\"" },
-    { say: "livvie", text: "\"Crystal Gifts. For five Smug Coins a side. Or not at all.\"" },
+    { say: "livvie", text: "\"Crystal Gifts. For ten Smug Coins a side. Or not at all.\"" },
     { text: "She says it quickly, in the voice of someone reading a menu." },
     { say: "rowan", text: "\"That's a very specific price.\"" },
     { say: "livvie", text: "\"It's a very specific deck.\"" },
@@ -2044,10 +2044,10 @@ scene("ferry_livvie", {
     { jump: "end_1" },
     { label: "next_2" },
     { when: (s)=>!(!!!s.flags["flag_livvie_played"]), jump: "next_13" },
-    { say: "livvie", text: "\"Five a side?\"" },
+    { say: "livvie", text: "\"Ten a side?\"" },
     {
       choice: [
-        { text: "Play for five Smug Coins.", goto: "opt_15", when: (s)=>((s.coins||0)>=5) },
+        { text: "Play for ten Smug Coins.", goto: "opt_15", when: (s)=>((s.coins||0)>=10) },
         {
           text: "Could I ask you a few things first? I'm new, and I've got a lot of questions.",
           goto: "opt_16",
@@ -2058,7 +2058,7 @@ scene("ferry_livvie", {
     },
     { jump: "choiceend_14" },
     { label: "opt_15" },
-    { say: "livvie", text: "\"Five. Thank you.\"" },
+    { say: "livvie", text: "\"Ten. Thank you.\"" },
     {
       duel: "ferry_livvie",
       opponent: "livvie",
@@ -2067,7 +2067,7 @@ scene("ferry_livvie", {
       onWin: [
         { coins: 10 },
         { say: "livvie", text: "\"My deck gives people presents. They hate it.\"" },
-        { text: "She pays out five from a coin purse that is nearly empty." },
+        { text: "She pays out ten from a coin purse that is nearly empty." },
         { say: "livvie", text: "\"…It's the nicest thing I own.\"" },
         {
           add: { aff_livvie: 2 }
@@ -2075,13 +2075,13 @@ scene("ferry_livvie", {
         { run: (s,io)=>{ if (io && io.popup) io.popup({ type: 'aff', id: "livvie", n: 2, why: "Fair game" }); } }
       ],
       onLose: [
-        { coins: -5 },
+        { coins: -10 },
         {
           say: "livvie",
-          text: "\"I took five off you.\" Eyes down. \"I'll give you three back if you promise not to say I did.\""
+          text: "\"I took ten off you.\" Eyes down. \"I'll give you five back if you promise not to say I did.\""
         },
         { text: "She does not wait for an answer." },
-        { coins: 3 },
+        { coins: 5 },
         {
           add: { aff_livvie: 2 }
         },
