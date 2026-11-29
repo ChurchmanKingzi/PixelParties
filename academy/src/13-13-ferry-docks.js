@@ -790,12 +790,15 @@ scene("commons_arrival", {
     },
     { text: "The whole row watches a white collar do it." },
     WITNESS(["freya", "hedda", "trixie", "inya", "livvie", "rana", "maisie", "fiona", "leona", "ed", "tomi", "viktor", "sammy", "tobias", "dmitri", "baylee", "nathan"], "rowan_x_beat_gideon_ferry"),
-    { say: "gideon", text: "\"Vance. A small courtesy, paid in full. I congratulate you on a well-played game.\"" },
+    { say: "gideon", text: "\"Vance. A wager is a debt, and I pay my debts in person, wherever the creditor happens to live.\" The smallest glance along the row. \"A small courtesy, paid in full. I congratulate you on a well-played game.\"" },
+    WITNESS(["rowan", "freya", "hedda", "trixie", "inya", "livvie", "rana", "maisie", "fiona", "leona", "ed", "tomi", "viktor", "sammy", "tobias", "dmitri", "baylee", "nathan"], "gideon_x_pays_debts"),
     { text: "He pauses. A quarter-inch smile." },
     { say: "gideon", text: "\"I should dislike it very much if it were an accident.\"" },
     {
       text: "He turns and goes back up the path without hurrying, having looked, you notice, at absolutely everything on the way."
     },
+    { say: "hedda", text: "\"Write the date down. A Tower boot on the Commons boards. It does not happen.\"" },
+    WITNESS(["rowan", "freya", "trixie", "inya", "livvie", "rana", "maisie", "fiona", "leona", "ed", "tomi", "viktor", "sammy", "tobias", "dmitri", "baylee", "nathan"], "gideon_2"),
     LEARN("gideon_4"),
     { say: "nathan", text: "\"He CARRIED it. The glove guy CARRIED IT. Baylee, did you see that, he —\"" },
     { say: "baylee", text: "\"I saw it.\"" },

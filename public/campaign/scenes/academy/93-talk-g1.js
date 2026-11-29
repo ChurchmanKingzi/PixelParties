@@ -1023,23 +1023,80 @@ scene("talk_inya_town", {
   ]
 });
 
+// Beach Day, Volleyball (Commons gegen alle, ca. 14:00–15:00): Rowans Verhalten entscheidet. Spielt er mit und deckt die Ecke
+// UND legt den Matchball für Inya auf, gewinnen die Commons 15:11 (beach_vb_won); sonst verlieren sie (beach_vb_lost; 13:15 bzw. 9:15,
+// oder 11:15 ohne ihn). Trifft er Inya vor 15:00 nicht, ist das Spiel ohne ihn verloren. Abfrage überall: !!s.flags.beach_vb_won.
+const VB_ON = (s) => AT_COVE(s) && s.minutes < 900 && !s.flags.beach_vb_won && !s.flags.beach_vb_lost;
+const VB_WON = (s) => !!s.flags.beach_vb_won;
+const VB_SCORE = (s) => VB_WON(s) ? "Fifteen to eleven" : s.flags.vb_played ? ((s.flags.vb_corner || s.flags.vb_set) ? "Fifteen to thirteen" : "Fifteen to nine") : "Fifteen to eleven";
+const VB_COMMONS = ["freya", "hedda", "trixie", "livvie", "rana", "maisie", "fiona", "leona", "ed", "tomi", "viktor", "sammy", "tobias", "dmitri", "baylee", "nathan"];
 scene("talk_inya_beach", {
   steps: [
     ...IN("inya", "beach"),
-    { when: AT_COVE, text: "Inya stands knee-deep in the shallows by the volleyball net, soaked, glowing, and visibly ready to fight anybody." },
-    T("inya", "\"Volleyball. The Commons against everybody. Fifteen to eleven.\" Fierce joy. \"Losers carried the winners' drinks. A boy from the Tower in a silk shirt carried mine. Best moment of my life so far.\""),
+    { when: VB_ON, jump: "vb" },
+    { label: "res" },
+    { when: AT_COVE, text: (s) => VB_WON(s) ? "Inya stands knee-deep in the shallows by the volleyball net, soaked, glowing, and visibly ready to fight anybody." : "Inya stands knee-deep in the shallows by the volleyball net, soaked, arms folded, glaring at the net as if it had let her down personally." },
+    { when: VB_WON, ...T("inya", "\"Volleyball. The Commons against everybody. Fifteen to eleven.\" Fierce joy. \"Losers carried the winners' drinks. A boy from the Tower in a silk shirt carried mine. Best moment of my life so far.\"") },
+    { when: (s) => !VB_WON(s), ...T("inya", (s) => "\"" + VB_SCORE(s) + ". Them.\" She says it to the net, not to you. \"Losers carry the winners' drinks. I carried a lemonade for a boy from the Tower in a silk shirt. I am going to remember his face for the rest of my life.\"") },
     LEARN("inya_x_volleyball"),
     { choice: [
       { text: "\"You're not going in further?\"", steps: [
         ME("\"You're not going in further?\""),
         T("inya", "\"This is where the ball lands.\" Instantly. \"Swimming's for people with nothing to win.\""), LEARN("inya_x_dodges_swimming") ] },
-      { text: "\"Good set.\"", steps: [
+      { text: "\"Good set.\"", when: VB_WON, steps: [
         ME("\"Good set.\""),
         T("inya", "\"It was a great set. Don't say good.\" Then, grudging: \"Thanks.\""),
-        AFF("inya", 1, "Praised the set, sort of") ] }
+        AFF("inya", 1, "Praised the set, sort of") ] },
+      { text: "\"Next year.\"", when: (s) => !VB_WON(s), steps: [
+        ME("\"Next year.\""),
+        T("inya", "\"Next year,\" she agrees, like a threat. Then, grudging: \"You're on the team. Don't make me ask twice.\""),
+        AFF("inya", 1, "Took the loss with her") ] }
     ] },
     ...OUT("inya", "beach"),
-    T("inya", "\"Fifteen. Eleven,\" she says, like a password.")
+    { when: VB_WON, ...T("inya", "\"Fifteen. Eleven,\" she says, like a password.") },
+    { when: (s) => !VB_WON(s), ...T("inya", "\"Next year,\" she says, like a threat.") },
+    { end: true },
+    { label: "vb" },
+    { text: "Inya is at the volleyball net at the east end of the cove, counting heads on the Commons side with one finger and coming up one short every time." },
+    T("inya", "\"Commons against everybody. We're one short. Nathan counts as half, because of the cannonballs.\" The finger stops on you. \"You. You've got hands. Are you in?\""),
+    { choice: [
+      { text: "\"I'm in.\"", steps: [
+        ME("\"I'm in.\""),
+        { flag: "vb_played" },
+        { text: "It is the Commons against whoever else turned up: three Tower kids in sunglasses, two Rare Hall swimmers and a very tall third-year with a whistle she is not entitled to. Mikoto keeps score from a towel. Nathan cannonballs into the sea between every point." },
+        { text: "At eight all you notice it: the tall girl puts every spike into the same back corner." },
+        { choice: [
+          { text: "Drop back and cover her corner.", steps: [
+            { flag: "vb_corner" },
+            { text: "Three times she hits it there. Three times you are already under it, and the third time Inya shouts something about money." } ] },
+          { text: "Stay at the net and try to block her.", steps: [
+            { text: "She is a head taller than you. The block is a formality; the ball goes over your fingertips and into the corner, twice." } ] }
+        ] },
+        { text: "Match point. The sand has gone cold under your feet, and the ball is high over the Commons side, falling towards you." },
+        { choice: [
+          { text: "Set it up for Inya.", steps: [
+            { flag: "vb_set" },
+            { text: "You get under it and push it up, soft and high. Inya is already in the air." } ] },
+          { text: "Go for it yourself.", steps: [
+            { text: "You swing at it. It goes a long way, mostly sideways." } ] }
+        ] },
+        { when: (s) => !!(s.flags.vb_corner && s.flags.vb_set), flag: "beach_vb_won" },
+        { when: (s) => !(s.flags.vb_corner && s.flags.vb_set), flag: "beach_vb_lost" },
+        { when: VB_WON, text: "The ball hits the sand on the far side so hard it leaves a crater. Fifteen to eleven. The Commons side of the cove makes a noise you will hear in your sleep." },
+        { when: VB_WON, ...WITNESS(["rowan", "inya"].concat(VB_COMMONS), "rowan_x_beach_volleyball") },
+        { when: VB_WON, ...AFF("inya", 2, "Won the volleyball with her") },
+        { when: (s) => !VB_WON(s), text: (s) => VB_SCORE(s) + ", to everybody else. The tall girl blows her whistle she is not entitled to, and the Commons trudge off to fetch the drinks." },
+        { when: (s) => !VB_WON(s), ...WITNESS(["rowan", "inya"].concat(VB_COMMONS), "rowan_x_beach_volleyball") },
+        { when: (s) => !VB_WON(s), ...AFF("inya", 1, "Played for the Commons") },
+        { time: 45 } ] },
+      { text: "\"Not me. I'll watch.\"", steps: [
+        ME("\"Not me. I'll watch.\""),
+        T("inya", "\"Then watch us win.\" She doesn't look at you again."),
+        { flag: "beach_vb_lost" },
+        { text: "You watch. The Commons fight for every point a player short and lose fifteen to eleven; between points Nathan cannonballs into the sea, and once into the net." },
+        { time: 30 } ] }
+    ] },
+    { jump: "res" }
   ]
 });
 

@@ -346,7 +346,7 @@ scene("talk_mikoto_post_placement", {
     Object.assign({}, LEARN("marit_x_placement"), { when: W0 }),
     TELL("mikoto", "rowan_x_placement_record"),
     { choice: [
-      { text: "\"Whose gull is that?\"", steps: [{ say: "rowan", text: "\"Whose gull is that?\"" }, { say: "mikoto", text: "\"Mine? I think? He followed me off the ferry. I gave him half a cheese roll and now he thinks it's a contract.\" A helpless giggle. \"So I've called him Contract.\"" }, LEARN("mikoto_x_gull_contract"), AFF("mikoto", 1, "Asked about the gull"), NOTE("mikoto", "A gull has followed him since the ferry because of half a cheese roll. He has named it Contract.")] },
+      { text: "\"Whose gull is that?\"", steps: [{ say: "rowan", text: "\"Whose gull is that?\"" }, { say: "mikoto", text: "\"Mine? I think? She followed me off the ferry. She took my sandwich on deck and now she seems to think we have a contract.\" A helpless giggle. \"She's Mrs. Pemberton. I decided while she was eating. I'm not good at names, I'm just *firm* about them.\"" }, LEARN("mikoto_x_gull_pemberton"), AFF("mikoto", 1, "Asked about the gull"), NOTE("mikoto", "The gull that took his sandwich on the ferry has followed him ever since. He calls her Mrs. Pemberton.")] },
       { text: "\"A worthy foe. Marit's right.\"", steps: [{ say: "rowan", text: "\"A worthy foe. Marit's right.\"" }, { say: "mikoto", text: "\"Oh, don't. I'll laugh.\" He laughs. \"There. Sorry. It's on the nice list now, so I'll have to read it every night.\"" }, LEARN("mikoto_x_nice_list", "mikoto_2"), AFF("mikoto", 2, "Called him a worthy foe")] }] },
     { flag: "talk_mikoto_post_placement_seen" },
     { time: 5 },
@@ -357,7 +357,7 @@ scene("talk_mikoto_post_placement", {
     MET("mikoto", FULL.mikoto),
     { jump: "main" },
     { label: "again" },
-    { say: "mikoto", text: "\"Contract's still here. I think he's on the nice list too. I haven't decided which side of the line he sleeps on.\"" },
+    { say: "mikoto", text: "\"Mrs. Pemberton's still here. I think she's on the nice list too. I haven't decided which side of the line she sleeps on.\"" },
     { time: 2 }
   ]
 });
@@ -403,7 +403,7 @@ scene("talk_mikoto_day2", {
     { when: AFT(9), say: "mikoto", text: "\"Orientation took the whole morning. I took eleven pages of notes and one page of worries, which is very good for me. Usually it's the other way round.\"" },
     Object.assign({}, LEARN("mikoto_3"), { when: AFT(9) }),
     { choice: [
-      { text: "\"Want to walk over together?\"", when: BEF(9), steps: [{ say: "rowan", text: "\"Want to walk over together?\"" }, { say: "mikoto", text: "\"Yes! Yes. Please. Sorry, I said yes three times. One of them was for Contract.\"" }, AFF("mikoto", 2, "Offered to walk to Orientation with him")] },
+      { text: "\"Want to walk over together?\"", when: BEF(9), steps: [{ say: "rowan", text: "\"Want to walk over together?\"" }, { say: "mikoto", text: "\"Yes! Yes. Please. Sorry, I said yes three times. One of them was for Mrs. Pemberton.\"" }, AFF("mikoto", 2, "Offered to walk to Orientation with him")] },
       { text: "\"Nine minutes isn't bad.\"", steps: [{ say: "rowan", text: "\"Nine minutes isn't bad.\"" }, { say: "mikoto", text: "\"It isn't, is it? Ebi found himself in one. He didn't even look pleased. He looked like a man reading a bus timetable.\"" }, AFF("mikoto", 1, "Liked his nine minutes")] }] },
     { flag: "talk_mikoto_day2_seen" },
     { time: 5 },
@@ -521,7 +521,7 @@ scene("talk_mikoto_town", {
     Object.assign({}, LEARN("marit_x_deck_reading"), { when: OR(NM, D7) }),
     Object.assign({}, TELL("mikoto", "marit_x_deck_reading"), { when: OR(NM, D7) }),
     { choice: [
-      { text: "\"Did the gull come to town with you?\"", steps: [{ say: "rowan", text: "\"Did the gull come to town with you?\"" }, { say: "mikoto", text: "\"On the cart! On the *roof* of the cart! The driver said 'is that yours?' and I said 'it's complicated'.\" He looks amazed at himself. \"I've never said that about anything.\"" }, LEARN("mikoto_x_gull_contract"), AFF("mikoto", 1, "Asked after Contract")] },
+      { text: "\"Did the gull come to town with you?\"", steps: [{ say: "rowan", text: "\"Did the gull come to town with you?\"" }, { say: "mikoto", text: "\"On the cart! On the *roof* of the cart! The driver said 'is that yours?' and I said 'it's complicated'.\" He looks amazed at himself. \"I've never said that about anything.\"" }, LEARN("mikoto_x_gull_pemberton"), AFF("mikoto", 1, "Asked after Mrs. Pemberton")] },
       { text: "\"Have your deck read. I'll stand next to you.\"", when: NM, steps: [{ say: "rowan", text: "\"Have your deck read. I'll stand next to you.\"" }, { say: "mikoto", text: "\"Would you? No. No. Yes?\" A long, wobbling pause. \"...Next time. Put it on the list for next time. That's two of us on it.\"" }, AFF("mikoto", 1, "Offered to stand next to him")] }] },
     { flag: "talk_mikoto_town_seen" },
     { time: 5 },
@@ -532,7 +532,7 @@ scene("talk_mikoto_town", {
     MET("mikoto", FULL.mikoto),
     { jump: "main" },
     { label: "again" },
-    { say: "mikoto", text: "\"The cone's empty. Contract had the last bit. I didn't let him; he took it. That's different.\"" },
+    { say: "mikoto", text: "\"The cone's empty. Mrs. Pemberton had the last bit. I didn't let her; she took it. That's different.\"" },
     { time: 2 }
   ]
 });
@@ -1552,8 +1552,8 @@ scene("talk_rafa_bonfire", {
       { text: "\"What's good?\"", steps: [{ say: "rowan", text: "\"What's good?\"" }, { say: "rafa", text: "\"Everything. But for you —\" He picks a skewer without looking. \"Plantain. You've had a week. Plantain is for a week.\"" }, AFF("rafa", 1, "Let him choose")] },
       { text: "\"Give me the tongs for ten minutes. Go and eat.\"", steps: [{ say: "rowan", text: "\"Give me the tongs for ten minutes. Go and eat.\"" }, { say: "rafa", text: "\"...You'd do that?\" He hands you the tongs as if they were a baby. \"Ten minutes. Turn them at the char, not before.\"" }, { text: "He sits on a log and eats for the first time all evening, and does not once take his eyes off the grill." }, LEARN("rafa_x_forgets_to_eat"), AFF("rafa", 2, "Took the grill so he could eat")] }] },
     { when: D6, say: "rafa", text: "\"The fire? Forty skewers. Thirty-nine came back as sticks. The fortieth I gave to the gull that follows Mikoto, because it had been very patient.\"" },
-    Object.assign({}, LEARN("mikoto_x_gull_contract"), { when: D6 }),
-    Object.assign({}, TELL("rafa", "mikoto_x_gull_contract"), { when: D6 }),
+    Object.assign({}, LEARN("mikoto_x_gull_pemberton"), { when: D6 }),
+    Object.assign({}, TELL("rafa", "mikoto_x_gull_pemberton"), { when: D6 }),
     { when: D6, say: "rafa", text: "\"Cas commentated every plate, and people ate faster. I think we've invented something.\"" },
     Object.assign({}, LEARN("cas_like_4"), { when: D6 }),
     { when: D6, choice: [

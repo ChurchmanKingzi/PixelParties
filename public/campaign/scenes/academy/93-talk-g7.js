@@ -705,7 +705,7 @@ scene("talk_camille_town", {
   steps: [
     ...HEAD("camille", "talk_camille_town", MEET.camille),
     { when: (s) => s.day !== 6, jump: "sunday" },
-    { say: "camille", text: "\"Town Saturday. I'm on call. The visiting doctor only comes on the Wednesday ferry, so this weekend the island has me and a jar of barley sugar.\"" },
+    { say: "camille", text: "\"Town Saturday. I'm on call. The visiting doctor only comes on the Thursday ferry, so this weekend the island has me and a jar of barley sugar.\"" },
     LEARN("camille_1"),
     { choice: [
       { text: "\"Want anything from town?\"", steps: [ME("\"Want anything from town?\""),

@@ -801,7 +801,7 @@ scene("chat_mikoto", {
     { run: (s,io)=>{ if (io && io.popup) io.popup({ type: 'aff', id: "mikoto", n: 2, why: "Played along" }); } },
     { flag: "chat_mikoto_2" },
     {
-      run: (s)=>{ s.notes = s.notes || {}; const a = (s.notes["mikoto"] = s.notes["mikoto"] || []); if (a.indexOf("Nicknames everybody: the captain is Bowler, the gull is Mrs Pemberton.") < 0) a.push("Nicknames everybody: the captain is Bowler, the gull is Mrs Pemberton."); }
+      run: (s)=>{ s.notes = s.notes || {}; const a = (s.notes["mikoto"] = s.notes["mikoto"] || []); if (a.indexOf("Nicknames everybody: the captain is Bowler, the gull is Mrs. Pemberton.") < 0) a.push("Nicknames everybody: the captain is Bowler, the gull is Mrs. Pemberton."); }
     },
     { time: 2 },
     { jump: "top" },

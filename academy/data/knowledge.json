@@ -6492,6 +6492,17 @@
      "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
     },
     {
+     "scene": "first_night",
+     "file": "14-14-day1-commons.js",
+     "day": 1,
+     "from": "22:00",
+     "to": "23:30",
+     "how": "told",
+     "learner": "rowan,baylee",
+     "cond": "Option „Were you, Nathan? Scared?“",
+     "note": "Uhrzeit geschätzt (beginnt beim Betreten von Bungalow 7, spätestens 23:00)"
+    },
+    {
      "scene": "talk_nathan_bonfire",
      "file": "93-talk-g2.js",
      "day": 5,
@@ -9239,7 +9250,7 @@
   "pippa_1": {
    "who": "pippa",
    "cat": "trait",
-   "text": "She photographs everything for the campus stream and has already filled four memory cards.",
+   "text": "She photographs everything on her grandfather's old film camera; nothing can be seen until the rolls are developed, and she has already shot four.",
    "deep": false,
    "how": "Be anywhere; she is there.",
    "sources": [
@@ -9387,7 +9398,7 @@
   "pippa_4": {
    "who": "pippa",
    "cat": "trait",
-   "text": "Her camera was her aunt's and takes real film as well as digital; she develops prints herself.",
+   "text": "Her camera was her grandfather's and takes only film; she develops the prints herself, so nobody sees a picture for a week.",
    "deep": false,
    "how": "Ask about the camera.",
    "sources": [
@@ -9938,7 +9949,7 @@
   "pippa_secret": {
    "who": "pippa",
    "cat": "secret",
-   "text": "Pippa is the eldest of four, the only girl, from a cheerful chaotic house in Ambermouth where she was 'the responsible one' at nine. The camera — her aunt Henny's — arrived the year Henny died and became both a gift and a place to stand: behind it she is useful, invisible and safe. She is sunny, funny, apparently uncomplicated, and convinced she is the plain supporting character in everyone else's story; she is honestly startled by being wanted. Wound: a boy at sixteen who used her as a route to her prettier friend. Contradiction: the most observant person on the island cannot see herself at all. She mothers Georgie from real love and also because being needed is the one way she knows of being kept. Private joke: she titles her contact sheets with what people were pretending to feel versus what they felt.\nHer photographs are EVIDENCE and the GM should seed them. She does not understand what she has until someone lays the prints side by side: (1) Day 27, bungalow row at midday: '{H}' walking back — in one frame {H:he} casts no shadow at all; in the next {H:he} does. (2) A run of candid frames across Stage A in which he is never mid-blink — not once in sixty. (3) Night of Masks: a long exposure in which every masked dancer is blurred and he is perfectly sharp. (4) Trial Dome 3 on the morning of Day 40, taken for the stream after the cart had gone: the taped door, frosted on the INSIDE. (5) A telephoto of Gideon at the harbor on Day 62, phone to his ear, standing very straight beside a man in a gray suit who is not looking at him. (6) Film frames (not digital) of Alpha cards in which the art differs from frame to frame. After Day 40 she is frightened and keeps shooting, because 'if I'm scared and I have the picture, at least there's a picture'. Gideon and later Marrow will want her negatives; her darkroom in the old meter room is turned over around Day 70, and her room searched around Day 80, unless she has been warned to hide them (the lighthouse is safe). Shown on the stream or at an assembly, the Day-27 frames are enough to expose '{H}' publicly. Arc: steps out from behind the camera — the photograph that matters in the finale is one someone else takes of her.\nPLAYER-CRUSH (CORE 9.8): Pippa has `crush: rowan`. She noticed him on the ferry and liked him by the end of the first week, openly — she keeps 'accidentally' photographing him. Her route is deliberately easier and faster to start than most: her affinity rises readily, her first two steps ask little, and she will make small moves herself. Play it honestly: she is interested, not devoted; she still believes she is the plain friend and still needs to be chosen clearly. Her friendship with Ed Venture stays a friendship.",
+   "text": "Pippa is the eldest of four, the only girl, from a cheerful chaotic house in Ambermouth where she was 'the responsible one' at nine. The camera — her grandfather Henning's — arrived the year he died and became both a gift and a place to stand: behind it she is useful, invisible and safe. She is sunny, funny, apparently uncomplicated, and convinced she is the plain supporting character in everyone else's story; she is honestly startled by being wanted. Wound: a boy at sixteen who used her as a route to her prettier friend. Contradiction: the most observant person on the island cannot see herself at all. She mothers Georgie from real love and also because being needed is the one way she knows of being kept. Private joke: she titles her contact sheets with what people were pretending to feel versus what they felt.\nHer photographs are EVIDENCE and the GM should seed them. She does not understand what she has until someone lays the prints side by side: (1) Day 27, bungalow row at midday: '{H}' walking back — in one frame {H:he} casts no shadow at all; in the next {H:he} does. (2) A run of candid frames across Stage A in which he is never mid-blink — not once in sixty. (3) Night of Masks: a long exposure in which every masked dancer is blurred and he is perfectly sharp. (4) Trial Dome 3 on the morning of Day 40, taken for the stream after the cart had gone: the taped door, frosted on the INSIDE. (5) A telephoto of Gideon at the harbor on Day 62, phone to his ear, standing very straight beside a man in a gray suit who is not looking at him. (6) Film frames (not digital) of Alpha cards in which the art differs from frame to frame. After Day 40 she is frightened and keeps shooting, because 'if I'm scared and I have the picture, at least there's a picture'. Gideon and later Marrow will want her negatives; her darkroom in the old meter room is turned over around Day 70, and her room searched around Day 80, unless she has been warned to hide them (the lighthouse is safe). Shown on the stream or at an assembly, the Day-27 frames are enough to expose '{H}' publicly. Arc: steps out from behind the camera — the photograph that matters in the finale is one someone else takes of her.\nPLAYER-CRUSH (CORE 9.8): Pippa has `crush: rowan`. She noticed him on the ferry and liked him by the end of the first week, openly — she keeps 'accidentally' photographing him. Her route is deliberately easier and faster to start than most: her affinity rises readily, her first two steps ask little, and she will make small moves herself. Play it honestly: she is interested, not devoted; she still believes she is the plain friend and still needs to be chosen clearly. Her friendship with Ed Venture stays a friendship.",
    "deep": true,
    "how": "",
    "sources": []
@@ -10531,7 +10542,19 @@
    "text": "She grew up in Coralhaven, a reef town in the hot north, and was national-junior level in butterfly before her shoulder went.",
    "deep": false,
    "how": "Notice the surgical scar; she tells it as a funny story.",
-   "sources": []
+   "sources": [
+    {
+     "scene": "chat_sunny",
+     "file": "36-stern-b.js",
+     "day": 1,
+     "from": "08:00",
+     "to": "10:40",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Option „Sports scholarship …“",
+     "note": "geschätzt"
+    }
+   ]
   },
   "sunny_7": {
    "who": "sunny",
@@ -11936,7 +11959,7 @@
   "gideon_2": {
    "who": "gideon",
    "cat": "trait",
-   "text": "He refers to the Commons as 'the cove' and has never set foot in it.",
+   "text": "He refers to the Commons as 'the cove' and never sets foot in it of his own accord; a debt of honor is the one thing that will take him there.",
    "deep": false,
    "how": "First conversation.",
    "sources": [
@@ -11960,6 +11983,17 @@
      "how": "told",
      "learner": "rowan",
      "note": "Fähre, Lounge; geschätzt"
+    },
+    {
+     "scene": "commons_arrival",
+     "file": "13-13-ferry-docks.js",
+     "day": 1,
+     "from": "11:30",
+     "to": "12:00",
+     "how": "told",
+     "learner": "rowan,freya,trixie,inya,livvie,rana,maisie,fiona,leona,ed,tomi,viktor,sammy,tobias,dmitri,baylee,nathan",
+     "cond": "Rowan hat Gideon am Fährtisch geschlagen (Hedda: „A Tower boot on the Commons boards“)",
+     "note": "geschätzt"
     },
     {
      "scene": "talk_gideon_bonfire",
@@ -31355,7 +31389,19 @@
    "text": "The hat was his older brother's.",
    "deep": false,
    "how": "Trusted; he takes it off to show the name inside.",
-   "sources": []
+   "sources": [
+    {
+     "scene": "chat_ed",
+     "file": "31-deck-a.js",
+     "day": 1,
+     "from": "08:00",
+     "to": "10:40",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "option \"Does the hat ever come off?\"",
+     "note": "WIDERSPRUCH zur Bibel ed_8 (Hut des älteren Bruders); Zeit geschätzt (Fährüberfahrt)"
+    }
+   ]
   },
   "ed_like_1": {
    "who": "ed",
@@ -51606,27 +51652,6 @@
    ],
    "added_by": "k02"
   },
-  "nathan_x_hamster": {
-   "who": "nathan",
-   "cat": "family",
-   "text": "Back home he has his mom and a hamster.",
-   "deep": false,
-   "how": "",
-   "sources": [
-    {
-     "scene": "first_night",
-     "file": "14-14-day1-commons.js",
-     "day": 1,
-     "from": "22:00",
-     "to": "23:30",
-     "how": "told",
-     "learner": "rowan,baylee",
-     "cond": "Option „Were you, Nathan? Scared?“",
-     "note": "Uhrzeit geschätzt (beginnt beim Betreten von Bungalow 7, spätestens 23:00)"
-    }
-   ],
-   "added_by": "k02"
-  },
   "baylee_x_still_listening": {
    "who": "baylee",
    "cat": "tic",
@@ -52987,27 +53012,6 @@
    ],
    "added_by": "k03"
   },
-  "ed_x_hat_grandad": {
-   "who": "ed",
-   "cat": "history",
-   "text": "He says the hat was his grandad's. Rule one: nobody touches the hat.",
-   "deep": false,
-   "how": "",
-   "sources": [
-    {
-     "scene": "chat_ed",
-     "file": "31-deck-a.js",
-     "day": 1,
-     "from": "08:00",
-     "to": "10:40",
-     "how": "told",
-     "learner": "rowan",
-     "cond": "option \"Does the hat ever come off?\"",
-     "note": "WIDERSPRUCH zur Bibel ed_8 (Hut des älteren Bruders); Zeit geschätzt (Fährüberfahrt)"
-    }
-   ],
-   "added_by": "k03"
-  },
   "ed_x_would_chase_hat": {
    "who": "ed",
    "cat": "trait",
@@ -53940,7 +53944,7 @@
   "mikoto_x_gull_pemberton": {
    "who": "mikoto",
    "cat": "history",
-   "text": "He named the gull that stole his egg-and-cress sandwich on the ferry Mrs Pemberton.",
+   "text": "A gull took his sandwich on the ferry and has followed him ever since; he calls her Mrs. Pemberton.",
    "deep": false,
    "how": "",
    "sources": [
@@ -53953,6 +53957,46 @@
      "how": "told",
      "learner": "rowan",
      "note": "WIDERSPRUCH: in k11 heißt die Möwe „Contract“; Zeit geschätzt (Fährüberfahrt)"
+    },
+    {
+     "scene": "talk_mikoto_post_placement",
+     "file": "93-talk-g3.js",
+     "day": 1,
+     "from": "16:10",
+     "to": "18:00",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "option \"Whose gull is that?\""
+    },
+    {
+     "scene": "talk_rafa_bonfire",
+     "file": "93-talk-g3.js",
+     "day": 6,
+     "from": "07:00",
+     "to": "10:00",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "when D6"
+    },
+    {
+     "scene": "talk_rafa_bonfire",
+     "file": "93-talk-g3.js",
+     "day": 6,
+     "from": "07:00",
+     "to": "10:00",
+     "how": "seen",
+     "learner": "rafa",
+     "cond": "when D6"
+    },
+    {
+     "scene": "talk_mikoto_town",
+     "file": "93-talk-g3.js",
+     "day": 6,
+     "from": "10:00",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "option \"Did the gull come to town with you?\"; or day 7 until 13:00"
     }
    ],
    "added_by": "k03"
@@ -59811,31 +59855,10 @@
    ],
    "added_by": "k06"
   },
-  "sunny_x_broken_leg": {
-   "who": "sunny",
-   "cat": "history",
-   "text": "She broke her leg at nine (a garage roof, a dare, a cousin) and took up swimming because the pool was the only place it didn't hurt.",
-   "deep": false,
-   "how": "",
-   "sources": [
-    {
-     "scene": "chat_sunny",
-     "file": "36-stern-b.js",
-     "day": 1,
-     "from": "08:00",
-     "to": "10:40",
-     "how": "told",
-     "learner": "rowan",
-     "cond": "Frage nach dem Sportstipendium",
-     "note": "geschätzt"
-    }
-   ],
-   "added_by": "k06"
-  },
   "sunny_x_second_nationals": {
    "who": "sunny",
    "cat": "history",
-   "text": "She came second at nationals in the 400 meters freestyle by a hand's breadth, and still thinks about the hand.",
+   "text": "She came second in the 200 meters butterfly at national juniors, by a hand's breadth, and still thinks about the hand.",
    "deep": false,
    "how": "",
    "sources": [
@@ -61966,6 +61989,38 @@
      "to": "18:00",
      "how": "told",
      "learner": "rowan",
+     "note": "geschätzt"
+    }
+   ],
+   "added_by": "k06"
+  },
+  "sunny_x_shoulder": {
+   "who": "sunny",
+   "cat": "history",
+   "text": "Her shoulder went at seventeen: a torn labrum, two surgeries, and her times never came back.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "chat_sunny",
+     "file": "36-stern-b.js",
+     "day": 1,
+     "from": "08:00",
+     "to": "10:40",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Frage nach dem Sportstipendium",
+     "note": "geschätzt"
+    },
+    {
+     "scene": "chat_sunny",
+     "file": "36-stern-b.js",
+     "day": 1,
+     "from": "08:00",
+     "to": "10:40",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Option „Sports scholarship …“",
      "note": "geschätzt"
     }
    ],
@@ -76276,7 +76331,7 @@
   "inya_x_volleyball": {
    "who": "inya",
    "cat": "event",
-   "text": "On Beach Day she played volleyball as if somebody owed her money; the Commons team won fifteen to eleven, and a Tower boy in a silk shirt carried her drink.",
+   "text": "On Beach Day she played volleyball for the Commons as if somebody owed her money.",
    "deep": false,
    "how": "",
    "sources": [
@@ -81865,56 +81920,6 @@
      "how": "told",
      "learner": "rowan",
      "cond": "option \"What are you working on?\"; or later"
-    }
-   ],
-   "added_by": "k11"
-  },
-  "mikoto_x_gull_contract": {
-   "who": "mikoto",
-   "cat": "trait",
-   "text": "A gull has followed him since the ferry because of half a cheese roll; he has named it Contract.",
-   "deep": false,
-   "how": "",
-   "sources": [
-    {
-     "scene": "talk_mikoto_post_placement",
-     "file": "93-talk-g3.js",
-     "day": 1,
-     "from": "16:10",
-     "to": "18:00",
-     "how": "told",
-     "learner": "rowan",
-     "cond": "option \"Whose gull is that?\""
-    },
-    {
-     "scene": "talk_rafa_bonfire",
-     "file": "93-talk-g3.js",
-     "day": 6,
-     "from": "07:00",
-     "to": "10:00",
-     "how": "told",
-     "learner": "rowan",
-     "cond": "when D6"
-    },
-    {
-     "scene": "talk_rafa_bonfire",
-     "file": "93-talk-g3.js",
-     "day": 6,
-     "from": "07:00",
-     "to": "10:00",
-     "how": "seen",
-     "learner": "rafa",
-     "cond": "when D6"
-    },
-    {
-     "scene": "talk_mikoto_town",
-     "file": "93-talk-g3.js",
-     "day": 6,
-     "from": "10:00",
-     "to": "23:59",
-     "how": "told",
-     "learner": "rowan",
-     "cond": "option \"Did the gull come to town with you?\"; or day 7 until 13:00"
     }
    ],
    "added_by": "k11"
@@ -87755,6 +87760,85 @@
     }
    ],
    "added_by": "k12"
+  },
+  "gideon_x_pays_debts": {
+   "who": "gideon",
+   "cat": "trait",
+   "text": "He pays his wagers in person, even when the creditor lives in the Commons.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "commons_arrival",
+     "file": "13-13-ferry-docks.js",
+     "day": 1,
+     "from": "11:30",
+     "to": "12:00",
+     "how": "told",
+     "learner": "rowan,freya,hedda,trixie,inya,livvie,rana,maisie,fiona,leona,ed,tomi,viktor,sammy,tobias,dmitri,baylee,nathan",
+     "cond": "Rowan hat Gideon am Fährtisch geschlagen",
+     "note": "geschätzt"
+    }
+   ],
+   "added_by": "k13"
+  },
+  "lilia_x_invite_only": {
+   "who": "lilia",
+   "cat": "trait",
+   "text": "Her Battle Team has no stall at the Club Fair and takes no sign-ups: it is invitation-only, and every red jacket wants in.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "talk_willas_club_fair",
+     "file": "93-talk-g4.js",
+     "day": 3,
+     "from": "14:30",
+     "to": "17:00",
+     "how": "told",
+     "learner": "rowan"
+    },
+    {
+     "scene": "talk_saoirse_club_fair",
+     "file": "93-talk-g5.js",
+     "day": 3,
+     "from": "14:30",
+     "to": "17:00",
+     "how": "told",
+     "learner": "rowan"
+    },
+    {
+     "scene": "talk_dom_club_fair",
+     "file": "93-talk-g5.js",
+     "day": 3,
+     "from": "14:30",
+     "to": "17:00",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "auf der Fair"
+    }
+   ],
+   "added_by": "k13"
+  },
+  "rowan_x_beach_volleyball": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "He played volleyball for the Commons on Beach Day.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "talk_inya_beach",
+     "file": "93-talk-g1.js",
+     "day": 7,
+     "from": "14:00",
+     "to": "15:00",
+     "how": "seen",
+     "learner": "rowan,inya,freya,hedda,trixie,livvie,rana,maisie,fiona,leona,ed,tomi,viktor,sammy,tobias,dmitri,baylee,nathan",
+     "cond": "Rowan spielt mit (Sieg nur mit Ecke decken UND Matchball für Inya)"
+    }
+   ],
+   "added_by": "k13"
   }
  },
  "relBase": {

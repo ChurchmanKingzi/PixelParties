@@ -187,40 +187,40 @@ scene("chat_sunny", {
     { choice: [
       { text: "\"Sports scholarship. How does a swimmer end up at a card school?\"", when: (s)=>!s.flags["chat_sunny_1"], steps: [
         { say: "rowan", text: "\"Sports scholarship. How does a swimmer end up at a card school?\"" },
-        { say: "sunny", text: "\"Broke my leg when I was nine. Fell off a trampoline, do not ask.\"" },
-        LEARN("sunny_x_broken_leg"),
+        { say: "sunny", text: "\"Butterfly. I grew up in Coralhaven, up in the hot north, more in the water than out of it. And I got fast. And then I got *faster*. Everybody back home said I was going to the Games.\"" },
+        LEARN("sunny_6"),
+        { text: "A grin, with a very small shadow behind it." },
+        { say: "sunny", text: "\"Then my shoulder went. Seventeen.\"" },
+        LEARN("sunny_x_shoulder"),
         { choice: [
-          { text: "\"I'm asking.\"", steps: [
-            { say: "rowan", text: "\"I'm asking.\"" },
-            { say: "sunny", text: "\"There was a garage roof. There was a dare. There was a cousin who is still not allowed at my birthday.\"" }
+          { text: "\"What happened?\"", steps: [
+            { say: "rowan", text: "\"What happened?\"" },
+            { say: "sunny", text: "\"Torn labrum. Two surgeries. The shoulder came back and the times didn't. That's the whole story.\"" }
           ] },
           { text: "\"I won't ask.\"", steps: [
             { say: "rowan", text: "\"I won't ask.\"" },
-            { say: "sunny", text: "\"Good man. It's a rubbish story and I come out of it badly.\"" }
+            { say: "sunny", text: "\"Good man. It's a boring story and nobody in it is a villain, which is somehow worse.\"" }
           ] }
         ] },
-        { say: "sunny", text: "\"Anyway. Leg in bits, and the pool was the only place it didn't hurt.\"" },
-        { text: "A grin, with a very small shadow behind it." },
-        { say: "sunny", text: "\"And then I got fast. And then I got *faster*.\"" },
         { say: "rowan", text: "\"And the cards?\"" },
         { say: "sunny", text: "\"Physio waiting rooms! Hours of them. They had a deck on the table and nothing else to do. It was either cards or the fish tank.\"" },
         LEARN("sunny_4"),
         { say: "sunny", text: "\"Turns out I can't sit in a room unless there's something in it to win. The fish got very bored of me.\"" },
         AFF("sunny", 2, "Asked about her story"),
         { flag: "chat_sunny_1" },
-        NOTE("sunny", "Started swimming after breaking a leg at nine. Learned cards in physio waiting rooms."),
+        NOTE("sunny", "Swam butterfly at national-junior level until her shoulder went at seventeen. Learned cards in physio waiting rooms."),
         { time: 3 }
       ] },
       { text: "\"You said you got fast. How fast is fast?\"", when: (s)=>!!s.flags["chat_sunny_1"] && !s.flags["chat_sunny_2"], steps: [
         { say: "rowan", text: "\"You said you got fast. How fast is fast?\"" },
-        { say: "sunny", text: "\"Four hundred meters, free. I came second at nationals.\"" },
+        { say: "sunny", text: "\"Two hundred fly. I came second at national juniors.\"" },
         LEARN("sunny_x_second_nationals"),
         { text: "Her face does something between a grin and a wince." },
         { say: "sunny", text: "\"By a hand's breadth. I still think about the hand.\"" },
         { choice: [
           { text: "\"Does it get better?\"", steps: [
             { say: "rowan", text: "\"Does it get better?\"" },
-            { say: "sunny", text: "\"It gets *quicker*. Same thing, I reckon.\" She kicks her feet over the wake. \"There's always a next race.\"" }
+            { say: "sunny", text: "\"It gets *quieter*. Same thing, I reckon.\" She kicks her feet over the wake. \"Some nights I still swim it in my head. I lose by a hand every time.\"" }
           ] },
           { text: "\"Second in the country sounds all right to me.\"", steps: [
             { say: "rowan", text: "\"Second in the country sounds all right to me.\"" },
@@ -233,7 +233,7 @@ scene("chat_sunny", {
         { say: "sunny", text: "\"Ha!\" She points at you with the whole deck. \"That. That's the right answer.\"" },
         AFF("sunny", 2, "Took her seriously"),
         { flag: "chat_sunny_2" },
-        NOTE("sunny", "Came second at nationals by a hand's breadth. Does not care to be 'just the lifeguard'."),
+        NOTE("sunny", "Came second at national juniors by a hand's breadth. Does not care to be 'just the lifeguard'."),
         { time: 3 }
       ] },
       { text: "\"'I like you. There, said it.' Do you say that to everyone?\"", when: (s)=>!!s.flags["sunny_said_likes"] && !s.flags["chat_sunny_3"], steps: [

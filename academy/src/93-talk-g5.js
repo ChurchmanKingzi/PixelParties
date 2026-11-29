@@ -572,9 +572,11 @@ TALK("saoirse", "classes", {
 });
 TALK("saoirse", "club_fair", {
   main: [
-    { when: HERE("saoirse", "fair"), text: "The Battle Team's table has a banner, a stack of leaflets and an empty chair at the head of it. Saoirse is sitting on the table itself, barefoot, eating an apple." },
-    { when: HERE("saoirse", "fair"), say: "saoirse", text: "\"There's no sign-up for us, pet. No tryouts, no sheet. The captain picks. She's not here, so you're stuck with me and Dom and a great deal of paper.\"" },
-    { when: (s) => !HERE("saoirse", "fair")(s), say: "saoirse", text: "\"Did you see our table at the fair? Very serious. Dom brought a laminator. I brought an apple. Guess which of us people talked to.\"" },
+    { when: HERE("saoirse", "fair"), text: "Saoirse is sitting on the grass at the edge of the fair, barefoot, eating an apple, a little apart from all the folding tables. First-years keep drifting past her, looking for a Battle Team stall that is not there." },
+    { when: HERE("saoirse", "fair"), say: "saoirse", text: "\"There's no stall for us, pet. Never has been. No tryouts, no sheet. The team's invite-only: the captain picks, and she doesn't pick off a folding table. She's not here, so you're stuck with me and an apple.\"" },
+    { when: HERE("saoirse", "fair"), ...LEARN("lilia_x_invite_only") },
+    { when: (s) => !HERE("saoirse", "fair")(s), say: "saoirse", text: "\"Did you go looking for our stall at the fair? Everybody does. Half the red jackets on the Quad walked it twice looking for us. There isn't one, pet. There never is.\"" },
+    { when: (s) => !HERE("saoirse", "fair")(s), ...LEARN("lilia_x_invite_only") },
     "\"Captain's Pick. If she wants you, she'll come and find you. You'll know. Everybody will know.\"",
     LEARN("lilia_x_no_tryouts"),
     { choice: [
@@ -1617,15 +1619,16 @@ TALK("dom", "classes", {
 });
 TALK("dom", "club_fair", {
   main: [
-    { when: HERE("dom", "fair"), text: "The Battle Team's table is the tidiest on the Quad: leaflets squared to the edge, a laminated card reading CAPTAIN'S PICK · NO TRYOUTS, and an empty chair at the head of it." },
+    { when: HERE("dom", "fair"), text: "Dom stands at the edge of the fair with a slim tablet, watching the tables rather than standing at one. The Battle Team has no stall; as far as the first-years can tell, he is the only sign on the Quad that it exists." },
     { when: HERE("dom", "fair"), ...LEARN("lilia_x_no_tryouts") },
-    { when: HERE("dom", "fair"), say: "dom", text: "\"We don't take sign-ups. We take information. Leave your name and your record and I'll file both. The captain picks. She isn't here. The chair is symbolic. I didn't choose the symbolism.\"" },
-    { when: (s) => !HERE("dom", "fair")(s), say: "dom", text: "\"Yesterday's table: forty-one names, nine records, two of them invented. I've filed those separately, under 'optimism'.\"" },
+    { when: HERE("dom", "fair"), say: "dom", text: "\"We don't have a stall and we don't take sign-ups. The team is invitation-only; the captain picks. Every red jacket on this Quad wants in, so I watch the Quad. Give me your name and your record and I'll file both.\"" },
+    { when: HERE("dom", "fair"), ...LEARN("lilia_x_invite_only") },
+    { when: (s) => !HERE("dom", "fair")(s), say: "dom", text: "\"Yesterday forty-one people asked me where our stall was. Nine gave me a record, two of them invented. I've filed those separately, under 'optimism'.\"" },
     { choice: [
       { text: "\"File my name, then.\"", when: (s) => !s.flags["g5_dom_filed"], steps: [
         "\"Noted. Filed.\" He writes it. \"It won't make her pick you. It will make me watch you.\"",
         { flag: "g5_dom_filed" },
-        NOTE("dom", "Filed your name and record at the Battle Team's table. 'It will make me watch you.'"),
+        NOTE("dom", "Filed your name and record at the Club Fair. 'It will make me watch you.'"),
       ] },
       { text: "\"Why no tryouts?\"", steps: [
         "\"Because the captain decided so.\" He adjusts his glasses. \"I disagree with exactly one of her decisions. It isn't that one.\"",

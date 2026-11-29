@@ -58,8 +58,8 @@ scene("ferry_pippa", {
       ] }
     ] },
     { text: "She turns the camera so that you can see it properly: dented brass at the corners, a strap mended with fishing line." },
-    { say: "pippa", text: "\"It was my aunt's. There's a light leak in one corner; I say it gives them character. And you can't delete anything. One frame, and if it's bad you just have to be sorry about it afterwards.\"" },
-    NOTE("pippa", "The camera was her aunt's. Everything she shoots is one frame, no deleting."),
+    { say: "pippa", text: "\"It was my grandfather's. There's a light leak in one corner; I say it gives them character. And you can't delete anything. One frame, and if it's bad you just have to be sorry about it afterwards.\"" },
+    NOTE("pippa", "The camera was her grandfather's. Everything she shoots is one frame, no deleting."),
     { flag: "pippa_film" },
     { say: "pippa", text: "\"Your go. What were you looking at? Not the island — everybody's looking at the island. You were looking at it as if it had asked you something.\"" },
     { choice: [
@@ -429,7 +429,7 @@ scene("ferry_mikoto", {
     FEEL("mikoto", "eberhart", 1, "Carried his trunk up the gangway and set it straight"),
     { say: "mikoto", text: "\"So it wasn't on the list at all. I had to write a new line and tick it at the same time. I've never had to do that.\"" },
     { text: "On the rail, the gull finishes, wipes her beak on the paintwork and settles down to watch him." },
-    { say: "mikoto", text: "\"That's Mrs Pemberton, by the way. I decided while she was eating. She's very good at what she does.\"" },
+    { say: "mikoto", text: "\"That's Mrs. Pemberton, by the way. I decided while she was eating. She's very good at what she does.\"" },
     LEARN("mikoto_x_gull_pemberton"),
     { text: "He glances at the anchor chain beside his shoes, and then at a yellow line painted on the planks a foot behind him." },
     { say: "mikoto", text: "\"Is it all right that we're standing here? I did check. The chain is for the anchor and the yellow line is for the crew, and we're on neither. I asked.\"" },
@@ -469,7 +469,7 @@ scene("ferry_mikoto", {
         AFF("mikoto", 1, "Said it kindly")
       ] }
     ] },
-    { text: "Mrs Pemberton shakes out her feathers and looks at him as though a second course might be on its way. His stomach makes a small sound. He apologizes for it." },
+    { text: "Mrs. Pemberton shakes out her feathers and looks at him as though a second course might be on its way. His stomach makes a small sound. He apologizes for it." },
     { choice: [
       { text: "Go below and find him another lunch. (3 Smug Coins)", when: (s)=>((s.coins||0)>=3), steps: [
         { say: "rowan", text: "\"Wait here. Somebody below must be selling food.\"" },
@@ -651,7 +651,7 @@ scene("chat_mikoto", {
         ] },
         AFF("mikoto", 1, "Played along"),
         { flag: "chat_mikoto_2" },
-        NOTE("mikoto", "Nicknames everybody: the captain is Bowler, the gull is Mrs Pemberton. A name he made himself is one he cannot get wrong."),
+        NOTE("mikoto", "Nicknames everybody: the captain is Bowler, the gull is Mrs. Pemberton. A name he made himself is one he cannot get wrong."),
         { time: 2 }
       ] },
       { text: "\"The gull's ticked off. What's at the top of the list now?\"", when: (s)=>!s.flags["chat_mikoto_3"], steps: [
