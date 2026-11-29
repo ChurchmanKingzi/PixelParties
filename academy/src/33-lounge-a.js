@@ -784,8 +784,8 @@ scene("chat_inya", {
             { say: "rowan", text: "\"Your own name?\"" },
             { say: "inya", text: "\"It's — a figure of speech.\" Fast and flat. \"I want the seat to be mine. That's all.\"" }
           ] },
-          { text: "\"Earned how? By beating people like the one in the white gloves?\"", when: (s)=>!!s.flags["lounge_seen"] && !s.flags["ferry_inya_won"], steps: [
-            { say: "rowan", text: "\"Earned how? By beating people like the one in the white gloves?\"" },
+          { text: "\"Earned how? By beating people like [[gideon|the one in the white gloves]]?\"", when: (s)=>!!s.flags["lounge_seen"] && !s.flags["ferry_inya_won"], steps: [
+            { say: "rowan", text: "\"Earned how? By beating people like [[gideon|the one in the white gloves]]?\"" },
             { say: "inya", text: "\"By beating everyone. In order.\" She counts it off on the edge of the deck box. \"He's only first because he was rude about it.\"" },
             { say: "inya", text: "\"You're on the list too. Don't look like that, it's a compliment.\"" },
             LEARN("inya_x_beat_everyone"),
@@ -2560,7 +2560,7 @@ scene("inya_rolls", {
     {
       choice: [
         { text: "\"How do you tell one breed from another, anyway? Is it the ears?\"", goto: "opt_8" },
-        { text: "\"What did you really think of him? The one in the gloves.\"", when: (s)=>!!s.flags["lounge_seen"], goto: "opt_9" },
+        { text: "\"What did you really think of [[gideon|the one in the gloves]]?\"", when: (s)=>!!s.flags["lounge_seen"], goto: "opt_9" },
         { text: "Eat, and say nothing, and watch the island get bigger.", goto: "opt_10" }
       ]
     },
@@ -2587,7 +2587,7 @@ scene("inya_rolls", {
     },
     { jump: "choiceend_7" },
     { label: "opt_9" },
-    { say: "rowan", text: "\"What did you really think of him? The one in the gloves.\"" },
+    { say: "rowan", text: "\"What did you really think of [[gideon|the one in the gloves]]?\"" },
     {
       say: "inya",
       text: "\"That he's scared.\" A mouthful of roll. \"People who need a wall that tall are scared of something. I just don't know what yet.\""

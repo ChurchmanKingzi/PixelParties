@@ -1419,6 +1419,8 @@ world({
 //     romanceable werden), bekommt später eine Fortsetzung.
 //   ALTER: Pixel Academy ist höhere Bildung; alle Studierenden sind volljährig (18+), außer Georgie und Branden (Branden etwa
 //     zehn). Flirt, Romanze und Sex nur zwischen Erwachsenen; Georgie und Branden bleiben davon ganz ausgenommen.
+// [[id|Beschreibung]] Figur in Text oder Antwort: zeigt den Vornamen (Staff: Titel + Nachname), sobald Rowan sie kennt (met_id),
+//                      sonst die Beschreibung. Beispiel: "You've made [[gideon|the boy in gloves]] the same white as the wall."
 // DECKCOUNT(s)         Rowans AKTUELLES Deck gezählt (er kann es umbauen): { heroes, abilities, main, potions, total, allCommon }.
 //                      Für Texte, die Karten zählen: { text: (s) => "…" + WORDS(DECKCOUNT(s).main) + "…" } (Texte dürfen Funktionen sein).
 // WORDS(n)             Zahl als englisches Wort ("sixty"), ab 100 als Ziffern.
@@ -9372,8 +9374,8 @@ scene("chat_inya", {
             { say: "rowan", text: "\"Your own name?\"" },
             { say: "inya", text: "\"It's — a figure of speech.\" Fast and flat. \"I want the seat to be mine. That's all.\"" }
           ] },
-          { text: "\"Earned how? By beating people like the one in the white gloves?\"", when: (s)=>!!s.flags["lounge_seen"] && !s.flags["ferry_inya_won"], steps: [
-            { say: "rowan", text: "\"Earned how? By beating people like the one in the white gloves?\"" },
+          { text: "\"Earned how? By beating people like [[gideon|the one in the white gloves]]?\"", when: (s)=>!!s.flags["lounge_seen"] && !s.flags["ferry_inya_won"], steps: [
+            { say: "rowan", text: "\"Earned how? By beating people like [[gideon|the one in the white gloves]]?\"" },
             { say: "inya", text: "\"By beating everyone. In order.\" She counts it off on the edge of the deck box. \"He's only first because he was rude about it.\"" },
             { say: "inya", text: "\"You're on the list too. Don't look like that, it's a compliment.\"" },
             LEARN("inya_x_beat_everyone"),
@@ -11148,7 +11150,7 @@ scene("inya_rolls", {
     {
       choice: [
         { text: "\"How do you tell one breed from another, anyway? Is it the ears?\"", goto: "opt_8" },
-        { text: "\"What did you really think of him? The one in the gloves.\"", when: (s)=>!!s.flags["lounge_seen"], goto: "opt_9" },
+        { text: "\"What did you really think of [[gideon|the one in the gloves]]?\"", when: (s)=>!!s.flags["lounge_seen"], goto: "opt_9" },
         { text: "Eat, and say nothing, and watch the island get bigger.", goto: "opt_10" }
       ]
     },
@@ -11175,7 +11177,7 @@ scene("inya_rolls", {
     },
     { jump: "choiceend_7" },
     { label: "opt_9" },
-    { say: "rowan", text: "\"What did you really think of him? The one in the gloves.\"" },
+    { say: "rowan", text: "\"What did you really think of [[gideon|the one in the gloves]]?\"" },
     {
       say: "inya",
       text: "\"That he's scared.\" A mouthful of roll. \"People who need a wall that tall are scared of something. I just don't know what yet.\""
@@ -13815,8 +13817,8 @@ scene("ferry_eloise", {
         { say: "eloise", alias: "Girl in a red beret", text: "\"That's what I was going to tell you, I think. That, or something about your shoes.\"" },
         AFF("eloise", 3, "Said what it felt like")
       ] },
-      { text: "\"You've made the boy in gloves the same white as the wall.\"", when: (s)=>!!s.flags["rowan_singled_out"] || !!s.flags["met_gideon"], steps: [
-        { say: "rowan", text: "\"You've made the boy in gloves the same white as the wall.\"" },
+      { text: "\"You've made [[gideon|the boy in gloves]] the same white as the wall.\"", when: (s)=>!!s.flags["rowan_singled_out"] || !!s.flags["met_gideon"], steps: [
+        { say: "rowan", text: "\"You've made [[gideon|the boy in gloves]] the same white as the wall.\"" },
         { say: "eloise", alias: "Girl in a red beret", text: "\"He *is* the wall. Look, everybody's bouncing off him.\"" },
         { say: "eloise", alias: "Girl in a red beret", text: "\"Oh, I like that you saw that. People mostly hunt for themselves and stop.\"" },
         AFF("eloise", 2, "Looked properly")
@@ -21203,8 +21205,8 @@ scene("chat_sammy_ferry", {
         { flag: "chat_sammy_ferry_3" },
         { time: 3 }
       ] },
-      { text: "\"You keep walking past the girl in black.\"", when: (s)=>!!s.flags["sammy_orbit_seen"] && !s.flags["chat_sammy_orbit"], steps: [
-        { say: "rowan", text: "\"You keep walking past the girl in black.\"" },
+      { text: "\"You keep walking past [[fiona|the girl in black]].\"", when: (s)=>!!s.flags["sammy_orbit_seen"] && !s.flags["chat_sammy_orbit"], steps: [
+        { say: "rowan", text: "\"You keep walking past [[fiona|the girl in black]].\"" },
         { say: "sammy", text: "\"I'm taking the air.\" Low, slow. Then, much faster: \"On a circuit. It's a circuit. People do circuits on ships, it's — nautical.\"" },
         LEARN("sammy_x_orbits_fiona"),
         { text: "He looks at the horizon very hard, as if it might back him up." },
@@ -47751,8 +47753,11 @@ function bgUrl(name){
 }
 const PN = () => (S && S.vars && S.vars.pn) || 'Rowan';
 const LN = () => (S && S.vars && S.vars.pl) || 'Vance';
+// [[id|Beschreibung]] in Texten und Antworten: der Name, sobald Rowan die Figur kennt (met_id), sonst die Beschreibung
+function knownRef(s){ return String(s).replace(/\[\[([a-z_]+)\|([^\]]+)\]\]/g, (m, id, d) => met(id) ? (STAFF_TITLE.test(castName(id) || '') ? tagName(id) : shownName(id).split(' ')[0]) : d); }
 function sub(s){
   if (s == null) return s;
+  if (typeof s === 'string' && s.indexOf('[[') >= 0) s = knownRef(s);
   const f = PN(), l = LN();
   if (f === 'Rowan' && l === 'Vance') return s;
   const rr = f.slice(0, 3);

@@ -25,57 +25,81 @@
 // ═══════════════════════════════════════════════════════════════════
 
 // ── Übergang ins Duell (wie der Wechsel in den Kampfmodus eines RPGs) ──
-// Pixelblöcke laufen spiralförmig von außen nach innen zu (30 Bilder/s, harte Kanten, keine Überblendung), dann erscheinen
-// „DUEL“, der Name und die Figur des Gegners (ganzzahlig vergrößert); steht das Spielfeld, lösen sich die Blöcke in
-// umgekehrter Reihenfolge wieder auf. Blockgröße: ein Vielfaches des Hero-Pixels (siehe CLAUDE.md, Pixelgröße).
+// Eine Dither-Welle läuft von außen nach innen: jede Zelle füllt sich in 16 Stufen eines 4×4-Bayer-Rasters (harte Pixel, keine
+// Alpha-Überblendung), 30 Bilder/s, ~1,1 s. Dann senkt sich die Figur des Gegners in ganzen Pixeln ein, „DUEL“ erscheint Buchstabe
+// für Buchstabe, dann der Name. Steht das Spielfeld, zieht sich die Karte stufenweise zurück und die Welle läuft rückwärts (~1 s).
+// Rasterzelle S: Hero-Pixel-Näherung (CLAUDE.md, Pixelgröße), eine Zelle = 8 × S.
+const PP_BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+function ppDitherTiles(S, cell) {
+  const out = [];
+  for (let lv = 0; lv <= 16; lv++) {
+    const c = document.createElement('canvas'); c.width = cell; c.height = cell;
+    const g = c.getContext('2d'); g.fillStyle = '#000000';
+    for (let y = 0; y < cell / S; y++) for (let x = 0; x < cell / S; x++) if (PP_BAYER4[(y % 4) * 4 + (x % 4)] < lv) g.fillRect(x * S, y * S, S, S);
+    out.push(c);
+  }
+  return out;
+}
 function AcademyDuelIntro({ intro, onCovered, onGone }) {
   const cvRef = useRef(null);
   const orderRef = useRef(null);
-  const [shown, setShown] = useState(false);
+  const [card, setCard] = useState(0);          // 0 = keine Karte, 1…12 = Aufbau der Karte in Bildschritten
   const [spriteSize, setSpriteSize] = useState(null);
+  // Zellen zeichnen: Stufe je Zelle aus ihrer Startzeit (Reihenfolge der Welle) und der Rampe
+  const paint = (g, o, t, dir) => {
+    const { cells, cell, tiles, spread, ramp } = o;
+    for (const c of cells) {
+      const kk = dir < 0 ? 1 - c.k : c.k;                // abdecken: außen zuerst; auflösen: von der Mitte aus
+      let lv = Math.round(16 * Math.min(1, Math.max(0, (t - kk * spread) / ramp)));
+      if (dir < 0) lv = 16 - lv;
+      if (lv === c.lv) continue;
+      c.lv = lv;
+      g.clearRect(c.x * cell, c.y * cell, cell, cell);
+      if (lv > 0) g.drawImage(tiles[lv], c.x * cell, c.y * cell);
+    }
+  };
   useEffect(() => {
     if (!intro) return;
     const cv = cvRef.current; if (!cv) return;
     const W = window.innerWidth, H = window.innerHeight;
     cv.width = W; cv.height = H;
-    const g = cv.getContext('2d');
-    const cell = Math.max(12, Math.round(H / 20 / 4) * 4);
+    const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
+    const S = Math.max(2, Math.round(H / 270)), cell = 8 * S;
     const cols = Math.ceil(W / cell), rows = Math.ceil(H / cell), cx = cols / 2, cy = rows / 2, rMax = Math.hypot(cx, cy);
     const cells = [];
     for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
       const dx = x + 0.5 - cx, dy = y + 0.5 - cy;
       const ang = (Math.atan2(dy, dx) + Math.PI) / (2 * Math.PI);
-      cells.push({ x, y, k: (1 - Math.hypot(dx, dy) / rMax) * 0.7 + ang * 0.3 });
+      cells.push({ x, y, k: Math.min(1, Math.max(0, (Math.hypot(dx, dy) / rMax) * 0.75 + ang * 0.25)), lv: 0 });
     }
-    cells.sort((a, b) => a.k - b.k);
-    orderRef.current = { cells, cell };
-    setShown(false);
+    for (const c of cells) c.k = 1 - c.k;                // außen zuerst
+    const o = { cells, cell, tiles: ppDitherTiles(S, cell), spread: 0.72, ramp: 0.28 };
+    orderRef.current = o;
+    setCard(0);
     if (window.playSFX) window.playSFX('match_start', { volume: 0.9 });
-    const FR = 18; let f = 0;
+    const FR = 34; let f = 0;
     const t = setInterval(() => {
-      f++;
-      const n = Math.ceil(cells.length * f / FR);
-      g.fillStyle = '#000000';
-      for (let i = 0; i < n; i++) g.fillRect(cells[i].x * cell, cells[i].y * cell, cell, cell);
-      if (f === FR - 4) { g.fillStyle = '#ffffff'; }
-      if (f >= FR) { clearInterval(t); setShown(true); onCovered && onCovered(); }
+      f++; paint(g, o, f / FR, 1);
+      if (f >= FR) {
+        clearInterval(t);
+        g.fillStyle = '#000000'; g.fillRect(0, 0, W, H);
+        let a = 0; const ta = setInterval(() => { a++; setCard(a); if (a >= 12) { clearInterval(ta); onCovered && onCovered(); } }, 33);
+        o.cardTimer = ta;
+      }
     }, 33);
-    return () => clearInterval(t);
+    return () => { clearInterval(t); if (o.cardTimer) clearInterval(o.cardTimer); };
   }, [intro && intro.key]);
-  // Auflösen, sobald das Spielfeld steht
+  // Auflösen, sobald das Spielfeld steht: erst die Karte zurück, dann die Welle rückwärts
   useEffect(() => {
     if (!intro || intro.phase !== 'out' || !orderRef.current) return;
     const cv = cvRef.current; if (!cv) return;
-    const g = cv.getContext('2d'); const { cells, cell } = orderRef.current;
-    setShown(false);
-    const FR = 14; let f = 0;
+    const g = cv.getContext('2d'); const o = orderRef.current;
+    for (const c of o.cells) c.lv = 16;
+    let a = 12, f = 0; const FR = 30;
     const t = setInterval(() => {
-      f++;
-      const keep = Math.floor(cells.length * (1 - f / FR));
-      g.clearRect(0, 0, cv.width, cv.height);
-      g.fillStyle = '#000000';
-      for (let i = 0; i < keep; i++) g.fillRect(cells[i].x * cell, cells[i].y * cell, cell, cell);
-      if (f >= FR) { clearInterval(t); onGone && onGone(); }
+      if (a > 0) { a = Math.max(0, a - 2); setCard(a); return; }
+      f++; paint(g, o, f / FR, -1);
+      if (f >= FR) { clearInterval(t); g.clearRect(0, 0, cv.width, cv.height); onGone && onGone(); }
     }, 33);
     return () => clearInterval(t);
   }, [intro && intro.phase]);
@@ -85,14 +109,16 @@ function AcademyDuelIntro({ intro, onCovered, onGone }) {
   }, [intro && intro.sprite]);
   if (!intro) return null;
   const k = spriteSize ? Math.max(2, Math.floor(Math.min(window.innerHeight * 0.3, 260) / spriteSize.h)) : 0;
+  const drop = Math.max(0, 6 - card) * 2 * k;               // Figur sinkt in ganzen Sprite-Pixeln ein (6 Schritte)
+  const word = 'DUEL'.slice(0, Math.max(0, Math.min(4, card - 5)));
   return (
     <div style={{ position: 'fixed', inset: 0, zIndex: 20000, pointerEvents: 'all' }}>
       <canvas ref={cvRef} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', imageRendering: 'pixelated' }} />
-      {shown && (
-        <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 18 }}>
-          {spriteSize && <img src={intro.sprite} alt="" draggable={false} style={{ width: spriteSize.w * k, height: spriteSize.h * k, imageRendering: 'pixelated' }} />}
-          <div style={{ fontFamily: "'Pixel Intv', monospace", color: '#fad54a', fontSize: 44, letterSpacing: 6 }}>DUEL</div>
-          <div style={{ fontFamily: "'Pixel Intv', monospace", color: '#ffffff', fontSize: 18 }}>{intro.name}</div>
+      {card > 0 && (
+        <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 18, overflow: 'hidden' }}>
+          {spriteSize && <img src={intro.sprite} alt="" draggable={false} style={{ width: spriteSize.w * k, height: spriteSize.h * k, imageRendering: 'pixelated', transform: 'translateY(' + (-drop) + 'px)', visibility: card >= 1 ? 'visible' : 'hidden' }} />}
+          <div style={{ fontFamily: "'Pixel Intv', monospace", color: '#fad54a', fontSize: 44, letterSpacing: 6, minHeight: 52, whiteSpace: 'pre' }}>{word.padEnd(4, ' ')}</div>
+          <div style={{ fontFamily: "'Pixel Intv', monospace", color: '#ffffff', fontSize: 18, minHeight: 22, visibility: card >= 10 ? 'visible' : 'hidden' }}>{intro.name}</div>
         </div>
       )}
     </div>
@@ -280,7 +306,7 @@ function AcademyScreen() {
         intro={intro}
         onCovered={() => {
           // Kurz „DUEL“ und den Gegner zeigen, dann die Partie anfordern; die Blöcke bleiben, bis das Spielfeld steht.
-          setTimeout(() => { setIntro(it => (it ? { ...it, phase: 'hold' } : it)); const go = pendingStartRef.current; pendingStartRef.current = null; if (go) go(); }, 900);
+          setTimeout(() => { setIntro(it => (it ? { ...it, phase: 'hold' } : it)); const go = pendingStartRef.current; pendingStartRef.current = null; if (go) go(); }, 700);
         }}
         onGone={() => setIntro(null)}
       />
