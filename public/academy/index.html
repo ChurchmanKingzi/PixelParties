@@ -358,6 +358,13 @@ function cmpMakeRunner(io) {
       if (ts) { timeDone.add(ts); io.addTime(ts.time); }
       const won = await io.duel(step);
       io.mutate(s => { s.duels[step.duel] = won ? 'won' : 'lost'; });
+      // Wer gegen jemanden gespielt hat, kennt danach dessen Deck (wie DECK(id) in 05-helpers.js: Flag, Wissens-Katalog, Einblendung)
+      const opp = typeof step.opponent === 'string' ? step.opponent : null;
+      const pp = opp && typeof DATA !== 'undefined' && DATA.people && DATA.people[opp];
+      if (pp && pp.deck && !io.state().flags['deck_known_' + opp]) {
+        io.mutate(s => { s.flags['deck_known_' + opp] = true; s.know = s.know || { r: {}, n: {} }; s.know.r = s.know.r || {}; if (s.know.r[opp + '_deck'] == null) s.know.r[opp + '_deck'] = s.day; });
+        if (io.popup) io.popup({ type: 'deck', id: opp });
+      }
       const branch = won ? step.onWin : step.onLose;
       const reward = won ? (step.reward || step.rewardWin) : step.rewardLose;
       if (reward) await io.applyReward(reward);
