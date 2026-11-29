@@ -238,7 +238,23 @@
   // ── Anbindung an den Host ──
   window.deckPanel = (coll) => { open(coll ? 'coll' : 'deck'); };
   $('bDeck').onclick = () => open('deck');
-  io.revealCards = async (list) => { ensure(); await load(); for (const [n, k, r] of list) { const t = toast('up', 'Card received', esc(n) + (r && r !== 'common' ? ' · ' + esc(LABEL[r] || r) : '') + (k > 1 ? ' ×' + k : '')); let url = null; try { if (window.parent && window.parent !== window && window.parent.cardImageUrl) url = window.parent.cardImageUrl(n); } catch (e) {} if (url) { const im = new Image(); im.src = url; im.alt = ''; im.style.cssText = 'height:96px;width:auto;flex:0 0 auto;border:3px solid var(--edge);image-rendering:pixelated'; t.prepend(im); setTimeout(() => t.remove(), 7000); } else { const a = artDiv(n); a.style.cssText += ';width:76px;height:51px;flex:0 0 auto;border:3px solid var(--edge)'; t.prepend(a); } } };
+  // Kartenbild in der Einblendung: im Spiel das echte Kartenbild (cardImageUrl des Hauptspiels); fehlt es oder lädt es nicht,
+  // das Motiv aus dem Atlas, ganzzahlig doppelt groß auf einer Leinwand (ohne Glättung), sonst ein Kartenrücken-Muster.
+  const artCanvas = (n, k) => {
+    const c = card(n), cv = document.createElement('canvas'); cv.width = 76 * k; cv.height = 51 * k;
+    cv.style.cssText = 'width:' + (76 * k) + 'px;height:' + (51 * k) + 'px;flex:0 0 auto;border:3px solid var(--edge);image-rendering:pixelated;background:var(--bg)';
+    if (c && c.art) { const im = new Image(); im.onload = () => { const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(im, c.art[1] * 76, c.art[2] * 51, 76, 51, 0, 0, 76 * k, 51 * k); }; im.src = 'assets/cards' + c.art[0] + '.png'; }
+    else { const g = cv.getContext('2d'); for (let y = 0; y < 51 * k; y += 4) for (let x = 0; x < 76 * k; x += 4) { g.fillStyle = ((x + y) / 4) % 2 ? '#291f3d' : '#1a1a2e'; g.fillRect(x, y, 4, 4); } }
+    return cv;
+  };
+  io.revealCards = async (list) => { ensure(); await load(); for (const [n, k, r] of list) {
+    const t = toast('up', 'Card received', esc(n) + (r && r !== 'common' ? ' · ' + esc(LABEL[r] || r) : '') + (k > 1 ? ' ×' + k : ''));
+    let url = null; try { if (window.parent && window.parent !== window && window.parent.cardImageUrl) url = window.parent.cardImageUrl(n); } catch (e) {}
+    const fallback = () => artCanvas(n, 2);
+    if (url) { const im = new Image(); im.alt = ''; im.style.cssText = 'height:128px;width:auto;flex:0 0 auto;border:3px solid var(--edge);image-rendering:pixelated'; im.onerror = () => { im.replaceWith(fallback()); }; im.src = url; t.prepend(im); }
+    else t.prepend(fallback());
+    setTimeout(() => t.remove(), 7000);
+  } };
   // Läden: die Theke im Laden ist eine anklickbare Stelle auf der Karte (statt eines Knopfes unter der Textbox)
   const SHOP_COUNTER = { campus_store: [5, 7], card_shop: [3, 16] };
   (window.ppSpotProviders = window.ppSpotProviders || []).push(() => {
