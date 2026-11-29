@@ -381,7 +381,7 @@
   "georgie_x_gave_egg": {
    "who": "georgie",
    "cat": "event",
-   "text": "After Rowan beat her on the ferry she gave him her favorite card, a prismatic Shimmering Dragonegg.",
+   "text": "After Rowan beat her on the ferry she gave him her favorite card, a Shimmering Dragonegg.",
    "deep": false
   },
   "georgie_x_never_gave_card": {
@@ -1808,7 +1808,7 @@
    "to": "10:40",
    "how": "told",
    "learner": "rowan",
-   "cond": "option \"Georgie, that's a prismatic. You can't just give that away.\"",
+   "cond": "option \"Georgie, that's your favorite. You can't just give that away.\"",
    "note": "Zeit geschätzt (Fährüberfahrt)"
   },
   {

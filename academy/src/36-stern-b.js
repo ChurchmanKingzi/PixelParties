@@ -419,7 +419,7 @@ scene("post_sunny", {
       { text: "\"Thanks. He's going to hate my deck.\"", steps: [
         { say: "rowan", text: "\"Thanks. He's going to hate my deck.\"" },
         { say: "sunny", text: "\"He'll slide straight out of it. Keep him in your pocket, then. That's where trophies go.\"" },
-        { card: "Slippery Pengu", rarity: "uncommon", flag: "sunny_gave_pengu" }
+        { card: "Slippery Pengu", rarity: "common", from: "sunny", flag: "sunny_gave_pengu" }
       ] },
       { text: "\"Keep him. He's your favorite.\"", steps: [
         { say: "rowan", text: "\"Keep him. He's your favorite.\"" },
@@ -1282,7 +1282,7 @@ scene("post_freddie", {
       { text: "\"You know my heroes can cast that one.\"", steps: [
         { say: "rowan", text: "\"You know my heroes can cast that one.\"" },
         { say: "freddie", text: "\"…Oh *no*.\" A long look at the card, and then at you. \"Then don't. Promise me you'll mostly just look at it.\"" },
-        { card: "Aquatic Arrows", rarity: "rare", flag: "freddie_gave_arrows" }
+        { card: "Aquatic Arrows", rarity: "common", from: "freddie", flag: "freddie_gave_arrows" }
       ] },
       { text: "\"Keep your fish. Your deck needs all the looking at it can get.\"", steps: [
         { say: "rowan", text: "\"Keep your fish. Your deck needs all the looking at it can get.\"" },

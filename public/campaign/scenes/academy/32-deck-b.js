@@ -520,7 +520,7 @@ scene("post_mikoto", {
       { text: "\"I'd like him. Thank you, Mikoto.\"", steps: [
         { say: "rowan", text: "\"I'd like him. Thank you, Mikoto.\"" },
         { say: "mikoto", text: "\"Oh! Good. Good. He's very loyal. It's in the name, so that's — yes.\" He laughs, and for once does not apologize for it." },
-        { card: "Loyal Bone Dog", rarity: "uncommon", flag: "mikoto_gave_dog" }
+        { card: "Loyal Bone Dog", rarity: "common", from: "mikoto", flag: "mikoto_gave_dog" }
       ] },
       { text: "\"Keep him. Your skeletons need him more than my storm does.\"", steps: [
         { say: "rowan", text: "\"Keep him. Your skeletons need him more than my storm does.\"" },

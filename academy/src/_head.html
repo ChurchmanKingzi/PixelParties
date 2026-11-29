@@ -312,6 +312,8 @@ function cmpMakeRunner(io) {
         s.collection[step.card] = Math.max(0, (s.collection[step.card] || 0) + n);
         if (!s.collection[step.card]) delete s.collection[step.card];
         s.owned = s.owned || {}; const o = (s.owned[step.card] = s.owned[step.card] || {}); o[rar] = Math.max(0, (o[rar] || 0) + n);
+        // from: "<id>" (optional) – die Kopie kam von dieser Figur (Geschenk, Preis); 49-card-gifts.js lässt sie ihr nicht zurückschenken
+        if (step.from && n > 0) { s.cardFrom = s.cardFrom || {}; const a = (s.cardFrom[step.from] = s.cardFrom[step.from] || []), k = step.card + '|' + rar; if (a.indexOf(k) < 0) a.push(k); }
       });
       // Nur beim Gewinnen zeigen, nicht beim Wegnehmen (n < 0).
       if (n > 0 && io.revealCards) await io.revealCards([[step.card, n, rar]]);

@@ -735,7 +735,7 @@ scene("post_baylee", {
       { text: "\"Thanks, Baylee. I'll let this one out.\"", steps: [
         { say: "rowan", text: "\"Thanks, Baylee. I'll let this one out.\"" },
         { say: "baylee", text: "\"Good.\" A slow nod, as if a gate had been shut properly." },
-        { card: "Gigantisaur Chimera", rarity: "uncommon", flag: "baylee_gave_chimera" }
+        { card: "Gigantisaur Chimera", rarity: "common", from: "baylee", flag: "baylee_gave_chimera" }
       ] },
       { text: "\"Keep it. It's the best animal you've got.\"", steps: [
         { say: "rowan", text: "\"Keep it. It's the best animal you've got.\"" },
@@ -1130,7 +1130,7 @@ scene("post_ed", {
       { text: "\"Thanks, Ed. I'll keep it somewhere safer than a hat.\"", steps: [
         { say: "rowan", text: "\"Thanks, Ed. I'll keep it somewhere safer than a hat.\"" },
         { say: "ed", text: "\"There's nowhere safer than a hat!\" He jams it back on his head, slightly crooked, to prove it." },
-        { card: "Smug Coin", rarity: "rare", flag: "ed_gave_smug_coin" }
+        { card: "Smug Coin", rarity: "common", from: "ed", flag: "ed_gave_smug_coin" }
       ] },
       { text: "\"Keep it in the hat. I think you're going to need it more than I am.\"", steps: [
         { say: "rowan", text: "\"Keep it in the hat. I think you're going to need it more than I am.\"" },
@@ -1207,22 +1207,22 @@ scene("post_georgie", {
     { say: "rowan", text: "\"Why wouldn't I be?\"" },
     { say: "georgie", text: "\"I don't know. I've not lost very often. I didn't know what happens next.\" A breath. \"This is all right.\"" },
     LEARN("georgie_fear"),
-    // Geschenk nach Rowans Sieg: ihr Lieblings-Ei, prismatisch (die seltene Ausnahme).
+    // Geschenk nach Rowans Sieg: ihr Lieblings-Ei, eine abgegriffene Common-Kopie (Geschenke an Rowan sind immer Common, 05-helpers.js).
     { text: "She sets the dragon down beside her, opens her deck box and goes through it with the speed of somebody who knows where every card lives." },
-    { text: "She stops at an egg, holds it a moment, and then holds it out. It is not printed like your cards: when it tilts, the whole face of it runs through every color there is." },
+    { text: "She stops at an egg, holds it a moment, and then holds it out. It is an ordinary printing, soft at the corners, the sleeve gone cloudy from being taken out and looked at." },
     { say: "georgie", text: "\"Shimmering Dragonegg. You can have it. If you want.\" Very quickly: \"It's my favorite one, so it's a proper present, not a spare. Eggs are for when you don't know what happens next.\"" },
     LEARN("georgie_x_gave_egg"),
     { choice: [
-      { text: "\"Georgie, that's a prismatic. You can't just give that away.\"", steps: [
-        { say: "rowan", text: "\"Georgie, that's a prismatic. You can't just give that away.\"" },
+      { text: "\"Georgie, that's your favorite. You can't just give that away.\"", steps: [
+        { say: "rowan", text: "\"Georgie, that's your favorite. You can't just give that away.\"" },
         { say: "georgie", text: "\"I can. It's mine.\" Quiet, and surprisingly firm. \"I've never given anybody a card before. I wanted to know what it's like.\"" },
         LEARN("georgie_x_never_gave_card"),
-        { card: "Shimmering Dragonegg", rarity: "prismatic", flag: "georgie_gave_egg" }
+        { card: "Shimmering Dragonegg", rarity: "common", from: "georgie", flag: "georgie_gave_egg" }
       ] },
       { text: "\"Thank you. I'll look after it.\"", steps: [
         { say: "rowan", text: "\"Thank you. I'll look after it.\"" },
         { say: "georgie", text: "\"You don't have to look after it. That's the good thing about eggs.\" The tiny smile again. \"You just keep it until you find out.\"" },
-        { card: "Shimmering Dragonegg", rarity: "prismatic", flag: "georgie_gave_egg" }
+        { card: "Shimmering Dragonegg", rarity: "common", from: "georgie", flag: "georgie_gave_egg" }
       ] }
     ] },
     { jump: "after" },

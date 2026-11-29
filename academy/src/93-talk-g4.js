@@ -1090,7 +1090,7 @@ TALK("gideon", "post_placement", {
     LEARN("gideon_8"),
     TELL("gideon", "rowan_x_placement_record"),
     IF(F("gideon_has_georgie_egg"), GI(`"Miss Santa's egg is in my deck box, by the way. In a sleeve of its own. I have not played it." A pause he seems not to have intended. "I find that I can't."`)),
-    IF(F("gideon_has_georgie_egg"), NOTE("gideon", "Keeps Georgie's prismatic egg, won from you, in a sleeve of its own, and will not play it.")),
+    IF(F("gideon_has_georgie_egg"), NOTE("gideon", "Keeps Georgie's egg, won from you, in a sleeve of its own, and will not play it.")),
     Object.assign(LEARN("gideon_x_georgie_egg"), { when: F("gideon_has_georgie_egg") }),
     { choice: [
       OPT(`"Anything you'd like to know about the Commons?"`, [
