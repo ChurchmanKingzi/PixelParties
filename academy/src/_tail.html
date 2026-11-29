@@ -421,10 +421,11 @@ async function afterScene(){
 // Ein Gespräch: Überblendung ins Gespräch, Szene(n) spielen, danach zurück zur Karte.
 // keepLoc: Ort, an dem Rowan nach dem Gespräch weiterläuft; steht er dort noch, kehrt er auf den Pixel zurück (kein Teleport zum Ortsanfang).
 let convStartHist = -1;
-async function conversation(fn, preset, keepLoc){
+async function conversation(fn, preset, keepLoc, instantBg){
   if (busy) return; busy = true; updateBar(); convStartHist = hist.length;
   const pos = CMAP && view === 'map' ? { map: CMAP.A.id, x: CMAP.P.x, y: CMAP.P.y } : null;
-  await fade(async () => { actors = []; lastSpoke = {}; (preset || []).forEach(id => { actors.push(id); lastSpoke[id] = hist.length; loadFig(id); }); speakerId = null; setBg(roomBg() || (W.locations[S.location] || {}).background); setView('conv'); renderConv(); $('choices').innerHTML = ''; });
+  const enterConv = async () => { actors = []; lastSpoke = {}; (preset || []).forEach(id => { actors.push(id); lastSpoke[id] = hist.length; loadFig(id); }); speakerId = null; setBg(instantBg || roomBg() || (W.locations[S.location] || {}).background); setView('conv'); renderConv(); $('choices').innerHTML = ''; };
+  if (instantBg) await enterConv(); else await fade(enterConv);   // instantBg: Szene beim Betreten einer Karte – gleich ihr Bild, keine Abblende
   try { await fn(); await afterScene(); } catch (e) { console.error(e); }
   await fade(async () => { actors = []; speakerId = null; $('choices').innerHTML = ''; $('box').classList.remove('choosing', 'picklive'); setView('map'); syncMap(pos, keepLoc); });
   busy = false; locationMusic(); refresh();
@@ -477,7 +478,9 @@ async function areaIntro(A){
   // (Autor: kein Text mehr – nur die Fahrt und der Ortsname; Leertaste bricht ab)
   try { await CMAP.pan(pts, 3000, PAN); } catch (e) {}
 }
-async function walkedInto(A, from){
+// Durch eine Tür (oder vom Innenraum hinaus) gegangen: Ort setzen; steht eine Szene an, SOFORT ins Gespräch mit ihrem Hintergrund
+// (kein Bild der Karte vorher, keine Abblende über die Karte) – onArea ruft das ohne Verzögerung auf.
+function walkedInto(A, from){
   if (!S || busy || view !== 'map' || !CMAP || CMAP.A !== A) return;
   if (!A.inside && !(from && from.inside)) return;                                   // nur Türen, nicht die Ränder der Außenkarten
   let p = null;
@@ -490,8 +493,11 @@ async function walkedInto(A, from){
   mutate(s => { s.location = id; s.visited[id] = (s.visited[id] || 0) + 1; if (s.known.indexOf(id) < 0) s.known.push(id); });
   addTime(cost); lastMapLoc = id; musicOverride = false;
   const sc = arriveScene();
-  if (sc || hasPending()) await conversation(async () => { if (sc) await playScene(sc, true); }, [], id); else refresh();
+  if (sc || hasPending()) { const first = sc || (pickEvent() || {}).scene; conversation(async () => { if (sc) await playScene(sc, true); }, [], id, sceneStartBg(first)); }
+  else refresh();
 }
+// Hintergrund, mit dem eine Szene beginnt (ihr background, sonst das Bild des Raums / Ortes)
+function sceneStartBg(id){ const sc = id && STORY.scenes[id]; let b = sc && sc.background; if (b === '@view') b = (W.locations[S.location] || {}).background; return b || roomBg() || (W.locations[S.location] || {}).background; }
 async function wait15(){ if (busy) return; addTime(15); if (hasPending()) await conversation(async () => {}, [], S.location); else refresh(); }
 async function oneHour(){ if (busy) return; addTime(60); if (hasPending()) await conversation(async () => {}, [], S.location); else refresh(); }
 
@@ -552,7 +558,7 @@ async function initMap(){
       look: window.CalderaIsland ? Object.entries(CalderaIsland.LOOK).map(([k, v]) => [new RegExp('^' + k), v]) : [],
       canAct: () => view === 'map' && !busy && $('overlay').hidden,
       onPlace: (p) => { near = p; updateBar(); renderTop(); },
-      onArea: (A) => { const from = curArea; curArea = A; if (S) renderTop(); setTimeout(() => walkedInto(A, from), 60); setTimeout(() => areaIntro(A), 900); },
+      onArea: (A) => { const from = curArea; curArea = A; if (S) renderTop(); walkedInto(A, from); setTimeout(() => areaIntro(A), 900); },
       onSpot: (sp) => { if (view === 'map' && !busy) spotAct(sp); },
       // Türen gesperrter Räume (91-ambient.js: STORY.ambient.blocked zeigt Rowans Satz und hält die Tür zu)
       canEnter: (to, from) => !(STORY.ambient && STORY.ambient.blocked && STORY.ambient.blocked(to, from)),
