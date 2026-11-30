@@ -4978,16 +4978,18 @@ const ZONE_ANIM_SFX = {
     { name: 'elem_wind', opts: { rate: 0.55, volume: 0.5, delay: 60, category: null, dedupe: 250 } },
     { name: 'heavy_impact', opts: { rate: 0.45, volume: 1.0, delay: 400, category: null, dedupe: 250 } },
   ],
-  spinor_slash: [
-    { name: 'slash', opts: { rate: 1.0, volume: 0.9, delay: 20, category: null, dedupe: 40 } },
-    { name: 'slash', opts: { rate: 1.15, volume: 0.8, delay: 140, category: null, dedupe: 40 } },
-    { name: 'slash', opts: { rate: 0.9, volume: 0.9, delay: 260, category: null, dedupe: 40 } },
-    { name: 'heavy_impact', opts: { rate: 0.8, volume: 0.6, delay: 440, category: null, dedupe: 250 } },
+  spinor_crunch: [
+    { name: 'slash', opts: { rate: 0.6, volume: 0.8, delay: 250, category: null, dedupe: 40 } },
+    { name: 'heavy_impact', opts: { rate: 0.7, volume: 0.9, delay: 300, category: null, dedupe: 40 } },
+    { name: 'critical_strike', opts: { rate: 0.8, volume: 0.6, delay: 305, category: null, dedupe: 40 } },
+    { name: 'heavy_impact', opts: { rate: 0.75, volume: 0.8, delay: 500, category: null, dedupe: 40 } },
+    { name: 'heavy_impact', opts: { rate: 0.65, volume: 0.9, delay: 700, category: null, dedupe: 40 } },
   ],
-  chimera_blast: [
-    { name: 'elem_fire', opts: { rate: 0.7, volume: 0.8, delay: 40, category: null, dedupe: 250 } },
-    { name: 'elem_lightning', opts: { rate: 0.9, volume: 0.6, delay: 120, category: null, dedupe: 250 } },
-    { name: 'heavy_impact', opts: { rate: 0.6, volume: 0.9, delay: 400, category: null, dedupe: 250 } },
+  chimera_crunch: [
+    { name: 'elem_fire', opts: { rate: 0.7, volume: 0.7, delay: 40, category: null, dedupe: 250 } },
+    { name: 'slash', opts: { rate: 0.55, volume: 0.9, delay: 340, category: null, dedupe: 250 } },
+    { name: 'heavy_impact', opts: { rate: 0.55, volume: 1.0, delay: 400, category: null, dedupe: 250 } },
+    { name: 'elem_lightning', opts: { rate: 0.9, volume: 0.6, delay: 410, category: null, dedupe: 250 } },
   ],
   guldefaber_gold: [
     { name: 'buff', opts: { rate: 1.3, volume: 0.6, delay: 0, category: null, dedupe: 250 } },

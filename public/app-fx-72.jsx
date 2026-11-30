@@ -7,11 +7,10 @@
 //  giant_dino_stomp  (Gigantisaur Stomp; ersetzt die DOM-Fassung)  0–380 ms ein riesiger Echsenfuß (Bein mit Schuppen, drei Zehen mit Krallen) stürzt von oben auf die Zielzone (beschleunigend);
 //                    380 ms Einschlag: Bildschirmwackeln (schwer), Quetschen der Zone, Schockstern, flache Staubringe, Staubwolken (klein, gedithert), Geröll in Bögen, sieben Risse im Boden;
 //                    520–900 ms der Fuß hebt sich wieder heraus, die Risse bleiben bis ~1100 ms und dithern weg. Die Engine wartet 560 ms bis zum Schaden (gigantisaur-stomp.js).
-//  spinor_slash      (Gigantisaur Spinor, Nutzlast `cards`)         ein Hieb des Rückensegels je abgeworfener Karte (höchstens 9): diagonale Klingenbänder (Orange, Gelb, Creme)
-//                    schneiden im Abstand von 40 ms über das Ziel, am Ende des Hiebs stieben Funken; nach dem letzten Hieb brechen fünf Knochenstacheln aus dem Boden (steigen, halten, ziehen sich zurück).
-//                    Die Engine wartet 480 ms (gigantisaur-spinor.js).
-//  chimera_blast     (Gigantisaur Chimera, Nutzlast `damage`)       drei Atemstrahlen (Feuer, Gift, Blitz) laufen von oben auf das Ziel zu, dazu kreisen so viele Dino-Schädel (damage / 100, höchstens 10)
-//                    spiralförmig nach innen; bei 400 ms vereinen sich die Strahlen: drei Ringe in den drei Farben, drei Spiralarme aus Funken, kleines Wackeln. Die Engine wartet 420 ms.
+//  spinor_crunch    (Gigantisaur Spinor, Nutzlast `cards`)         ein Kiefer-Paar von oben und unten BEISST zu (1–3 Bisse im Abstand von 200 ms je nach Kartenzahl: ≤ 3 → 1, ≤ 7 → 2, sonst 3; erster Biss bei
+//                    300 ms): grüne Haut, Zähne greifen ineinander, Strahlen, Ring und Knochensplitter am Biss, Quetschen und Wackeln. Die Engine wartet bis zum letzten Biss (gigantisaur-spinor.js).
+//  chimera_crunch   (Gigantisaur Chimera, Nutzlast `damage`)       ein großer Biss von oben und unten bei 400 ms: der obere Kiefer brennt (Flammen), vom unteren tropft Gift, beim Biss zuckt ein Blitz
+//                    zwischen den Zähnen, danach drei Ringe (Feuer, Gift, Blitz). Die Engine wartet 420 ms.
 //  guldefaber_gold   (Güldefaber, Nutzlast `amount`, `goldOwner`)   goldene Ringe am Fuß des Helden, Münzen sprudeln hoch (drehen sich: breit/mittel/schmal) und fliegen im Bogen zur Goldanzeige des
 //                    Besitzers, dort ein kleiner Ring beim Eintreffen. Die Engine bucht das Gold bei 700 ms (g-ldefaber-the-king-of-dwarfs.js).
 //  RÜCKFALL (`window.__ppFxAlt`, Retro): Stomp bleibt die DOM-Fassung; Spinor/Chimera zeigen den alten Biss (`dino_bite`), Güldefaber `gold_sparkle`. Kill-Switch: `window.__ppFx72Aus`.
@@ -63,16 +62,17 @@ function ppFx72Quetschen(props, ms, nach) {
   }, ms);
 }
 function ppFx72Wackeln(ms, art) {
-  return setTimeout(() => { try { if (window.ppFx67EngineWackeln) window.ppFx67EngineWackeln(art); } catch (e) { /* ohne */ } }, ms);
+  // Direkt `ppFx67Wackeln` (ganze Pixel), NICHT `ppFx67EngineWackeln('heavy')`: Letzteres blitzt zusätzlich den ganzen Bildschirm cremefarben auf.
+  return setTimeout(() => { try { if (!window.ppFx67Wackeln) return; let an = true; try { an = window.localStorage.getItem('pp_fx67_wackeln') !== '0'; } catch (e) { /* an */ } if (an) window.ppFx67Wackeln(art === 'heavy' ? { amp: 18, dur: 0.6 } : { amp: 8, dur: 0.3 }); } catch (e) { /* ohne */ } }, ms);
 }
 
 // ───────────────────────── Gigantisaur Stomp ─────────────────────────
 const PP_FX72_STOMP_EINSCHLAG = 380;
-const ppFx72StompMass = (props) => ({ breite: 560, hoehe: 1000, ankerX: 280, ankerY: 820 });
+const ppFx72StompMass = (props) => ({ breite: 900, hoehe: 1100, ankerX: 450, ankerY: 900 });
 const ppFx72StompTeile = (sz) => {
-  const z = ppFx72Zone(sz), W = Math.max(26, Math.round(z.hw * 2 * 1.5)), Hf = Math.round(W * 0.34);
+  const z = ppFx72Zone(sz), W = Math.max(44, Math.round(z.hw * 2 * 2.5)), Hf = Math.round(W * 0.34);
   return {
-    W, Hf, legW: Math.round(W * 0.56),
+    W, Hf, legW: Math.round(W * 0.74),
     staub: Array.from({ length: 13 }, (_, i) => ({ x: (i / 12 - 0.5) * W * 1.2, vx: (i / 12 - 0.5) * ppFx72Zufall(10, 22), vy: ppFx72Zufall(8, 18), r: ppFx72Zufall(1.4, 2.8), c: [PP_FX72_C.staub, PP_FX72_C.erdeHell, PP_FX72_C.erde][i % 3], dauer: ppFx72Zufall(480, 900) })),
     geroell: Array.from({ length: 16 }, () => { const w = ppFx72Zufall(-Math.PI * 0.95, -Math.PI * 0.05); const v = ppFx72Zufall(24, 62); return { vx: Math.cos(w) * v, vy: Math.sin(w) * v, s: Math.random() < 0.4 ? 3 : 2, c: [PP_FX72_C.erdeTief, PP_FX72_C.erdeHell, PP_FX72_C.staub, PP_FX72_C.erde][Math.floor(Math.random() * 4)], dauer: ppFx72Zufall(500, 820) }; }),
     risse: Array.from({ length: 7 }, (_, i) => { const w = Math.PI * (0.06 + 0.88 * (i / 6)) + ppFx72Zufall(-0.08, 0.08); return { w, L: ppFx72Zufall(1.5, 2.5) * z.hw, v: ppFx72Zufall(1.2, 2.6), bis: ppFx72Zufall(0.8, 1) }; }),
@@ -106,7 +106,7 @@ function ppFx72FussMalen(g, cx, yUnten, W, Hf, legW, t) {
   }
 }
 const ppFx72StompMalen = (g, t, sz, te) => {
-  const C = PP_FX72_C, z = ppFx72Zone(sz), cx = sz.cx, boden = sz.cy + z.hh * 0.7, E = PP_FX72_STOMP_EINSCHLAG;
+  const C = PP_FX72_C, z = ppFx72Zone(sz), cx = sz.cx, boden = sz.cy + z.hh * 0.7, E = PP_FX72_STOMP_EINSCHLAG, kk = te.W / Math.max(1, z.hw * 3);   // kk: Größe gegenüber der ersten Fassung (Fuß 1,67-fach)
   const fall = ppFx72U(t, 0, E), heb = ppFx72U(t, 520, 900);
   // Höhe der Fußsohle (Rasterzellen, y nach unten): fällt von weit oben (beschleunigend), steht, hebt sich (abbremsend) heraus
   const oben = -te.Hf - 40, yUnten = t < E ? oben + (boden - oben) * Math.pow(fall, 2.2) : t < 520 ? boden : boden - (boden + 30) * (1 - Math.pow(1 - heb, 2));
@@ -118,24 +118,24 @@ const ppFx72StompMalen = (g, t, sz, te) => {
     for (const r of te.risse) {
       const bis = ppFx72Klemme(dt / (140 / r.v), 0, r.bis), a = ppFx72Aus(t, 1000, 1300);
       if (a <= 0) continue;
-      const x1 = cx + Math.cos(r.w) * r.L, y1 = boden + Math.sin(r.w) * r.L * 0.38;
+      const x1 = cx + Math.cos(r.w) * r.L * kk, y1 = boden + Math.sin(r.w) * r.L * kk * 0.38;
       ppFx72Riss(g, cx, boden, x1, y1, bis, 2, C.erdeTief, a);
       ppFx72Riss(g, cx, boden + 1, x1, y1 + 1, bis, 2, C.erdeHell, a * 0.7);
     }
     // flache Staubringe
     for (let k = 0; k < 2; k++) {
       const u = ppFx72U(dt, k * 60, 380 + k * 60); if (u <= 0 || u >= 1) continue;
-      const rx = (0.4 + 2.2 * Math.pow(u, 0.6)) * z.hw * (k ? 0.8 : 1), a = 1 - Math.pow(u, 1.6);
+      const rx = (0.4 + 2.2 * Math.pow(u, 0.6)) * z.hw * kk * (k ? 0.8 : 1), a = 1 - Math.pow(u, 1.6);
       g.ellRing(cx, boden, rx, rx * 0.3, k ? 1 : (u < 0.3 ? 2 : 1), k ? C.erdeHell : C.hellGold, a);
     }
     // Schockstern (Strahlen, kurz)
     const su = ppFx72U(dt, 0, 110);
-    if (su > 0 && su < 1) for (let i = 0; i < 10; i++) { const w = (i / 10) * Math.PI * 2 + 0.2, L = (2 + 13 * su) * (i % 2 ? 0.7 : 1); g.line(cx + Math.cos(w) * 3, boden + Math.sin(w) * 1.5, cx + Math.cos(w) * L, boden + Math.sin(w) * L * 0.5, i % 2 ? C.staub : C.kralle, 1 - su * 0.6); }
+    if (su > 0 && su < 1) for (let i = 0; i < 10; i++) { const w = (i / 10) * Math.PI * 2 + 0.2, L = (2 + 13 * su) * kk * (i % 2 ? 0.7 : 1); g.line(cx + Math.cos(w) * 3, boden + Math.sin(w) * 1.5, cx + Math.cos(w) * L, boden + Math.sin(w) * L * 0.5, i % 2 ? C.staub : C.kralle, 1 - su * 0.6); }
     // Staubwolken
     for (const s of te.staub) {
       const u = dt / s.dauer; if (u <= 0 || u >= 1) continue;
       const x = cx + s.x + s.vx * (dt / 1000), y = boden - 2 - s.vy * (dt / 1000) * (1 + u), r = s.r * (0.7 + 0.9 * u);
-      g.disc(x, y, r, s.c, 0.5 * (1 - u));
+      g.disc(x, y, r * Math.sqrt(kk), s.c, 0.5 * (1 - u));
     }
     // Geröll
     for (const s of te.geroell) {
@@ -152,117 +152,131 @@ const PpFx72Stomp = ppR1Leinwand(ppFx72StompMalen, 1350, ppFx72StompMass, {
   wirkung: (props) => { const a = ppFx72Wackeln(PP_FX72_STOMP_EINSCHLAG, 'heavy'), b = ppFx72Quetschen(props, PP_FX72_STOMP_EINSCHLAG + 20, 850); return () => { clearTimeout(a); clearTimeout(b); }; },
 });
 
-// ───────────────────────── Gigantisaur Spinor ─────────────────────────
-const ppFx72SpinorMass = () => ({ breite: 360, hoehe: 360 });
-const ppFx72SpinorTeile = (sz) => {
-  const z = ppFx72Zone(sz), p = sz.props || {}, n = ppFx72Klemme(Math.round(p.cards || (p.damage ? p.damage / 50 : 4)), 1, 9), takt = Math.min(48, 380 / n);
-  const hiebe = Array.from({ length: n }, (_, i) => {
-    const a = (i % 2 ? Math.PI * 0.82 : Math.PI * 0.18) + ppFx72Zufall(-0.12, 0.12);   // abwechselnd ↘ und ↙, leicht gestreut
-    const L = z.hw * ppFx72Zufall(3.8, 4.8), jx = ppFx72Zufall(-0.35, 0.35) * z.hw, jy = ppFx72Zufall(-0.3, 0.3) * z.hh;
-    return { start: 20 + i * takt, a, L, jx, jy, dauer: 150 };
-  });
-  const ende = hiebe[hiebe.length - 1].start + 150;
-  return {
-    hiebe, ende,
-    funken: hiebe.map(() => Array.from({ length: 5 }, () => ({ w: ppFx72Zufall(0, Math.PI * 2), v: ppFx72Zufall(14, 34), c: Math.random() < 0.5 ? PP_FX72_C.gelb : PP_FX72_C.creme }))),
-    stacheln: Array.from({ length: 5 }, (_, i) => ({ x: (i / 4 - 0.5) * z.hw * 2.2 + ppFx72Zufall(-2, 2), h: ppFx72Zufall(15, 24), b: ppFx72Zufall(5, 7), v: i * 25 })),
-  };
+// ───────────────────────── Kiefer (Spinor, Chimera: zubeißen) ─────────────────────────
+// Ein Kiefer-Paar in lokalen Koordinaten: Beißachse = y (oben/unten), Beißlinie y = 0. `rot` 1 dreht um 90° (Kiefer von links/rechts) — nur Vielfache von 90°, die Pixel bleiben im Raster.
+const PP_FX72_KIEFER = {
+  spinor: { haut: ppHex('#167927'), hell: ppHex('#4ceb70'), rand: ppHex('#3a5a25'), zahn: ppHex('#fffbd2'), zahnSchatten: ppHex('#e0c085'), zahnfleisch: ppHex('#780014'), hoehle: ppHex('#12101f') },
+  feuer:  { haut: ppHex('#b21a29'), hell: ppHex('#ee6428'), rand: ppHex('#780014'), zahn: ppHex('#fffbd2'), zahnSchatten: ppHex('#e0c085'), zahnfleisch: ppHex('#780014'), hoehle: ppHex('#12101f') },
+  gift:   { haut: ppHex('#167927'), hell: ppHex('#66ff71'), rand: ppHex('#1a4128'), zahn: ppHex('#fffbd2'), zahnSchatten: ppHex('#b4cff8'), zahnfleisch: ppHex('#55011a'), hoehle: ppHex('#12101f') },
 };
-function ppFx72Stachel(g, x, yBasis, h, b, c1, c2, c3) {
-  for (let j = 0; j < h; j++) {
-    const w = Math.max(1, Math.round(b * (1 - j / h))), y = Math.round(yBasis - j), xs = Math.round(x - w / 2);
-    for (let i = 0; i < w; i++) g.put(xs + i, y, i === 0 ? c3 : (i === w - 1 ? c2 : c1), 1);
+function ppFx72KieferMalen(g, cx, cy, rot, Wj, offen, K, zahnN, a) {
+  const P = rot ? (lx, ly, c, al) => g.put(cx + ly, cy + lx, c, al) : (lx, ly, c, al) => g.put(cx + lx, cy + ly, c, al);
+  const zl = Math.max(4, Math.round(Wj * 0.2)), T = Math.max(5, Math.round(Wj * 0.26)), halb = Math.round(Wj / 2);
+  const kiefer = (richtung, breite, dick, versatz) => {   // richtung -1 = oberer Kiefer (Zähne nach unten), +1 = unterer (Zähne nach oben)
+    const spitze = richtung * (offen / 2), zahnfleisch = spitze + richtung * zl, hb = Math.round(breite / 2);   // Zahnspitzen zur Mitte, Zahnfleischlinie außen
+    // Körper: von der Zahnfleischlinie nach außen, nach hinten schmaler (Schnauzenform), Rand dunkel, Oberkante hell
+    for (let j = 0; j < dick; j++) {
+      const f = j / Math.max(1, dick - 1), w = Math.round(hb * (1 - 0.28 * f)), y = Math.round(zahnfleisch + richtung * (j + 1));
+      for (let x = -w; x <= w; x++) { const rand = x === -w || x === w || j === dick - 1; P(x, y, rand ? K.rand : (j === dick - 2 ? K.hell : (Math.abs(x) % 6 < 2 && j % 3 === 1 ? K.rand : K.haut)), a); }
+    }
+    for (let x = -hb; x <= hb; x++) for (let k = 0; k < 2; k++) P(x, Math.round(zahnfleisch - richtung * k), K.zahnfleisch, a);   // Zahnfleischband
+    // Zähne (Dreiecke zur Beißlinie), unterer Kiefer um halben Abstand versetzt
+    const n = zahnN, tb = Math.max(2, Math.round(breite / n * 0.72));
+    for (let i = 0; i < n; i++) {
+      const cxz = Math.round(-hb + (i + 0.5 + versatz) * (breite / n)); if (cxz < -hb || cxz > hb) continue;
+      for (let j = 0; j < zl; j++) { const w = Math.max(1, Math.round(tb * (1 - j / zl) / 2)), y = Math.round(zahnfleisch - richtung * j); for (let x = -w; x <= w; x++) P(cxz + x, y, x >= w && w > 0 ? K.zahnSchatten : K.zahn, a); }
+    }
+  };
+  // Mundhöhle: dunkler Raum zwischen den Zahnreihen (liest sich als geöffnetes Maul), Zunge als helleres Band
+  if (offen > 1) { const hb = Math.round(Wj * 0.44); for (let y = Math.ceil(-offen / 2); y <= offen / 2; y++) for (let x = -hb; x <= hb; x++) P(x, y, Math.abs(y) < offen * 0.12 ? K.zahnfleisch : K.hoehle, a * 0.55);   // gedithert: das Ziel bleibt zu sehen }
+  kiefer(-1, Wj, T, 0);
+  kiefer(1, Wj * 0.88, Math.round(T * 0.8), 0.5);
+}
+/** Öffnung der Kiefer (Rasterzellen) zur Zeit t: schließt auf `schnapp[0]`, beißt dort (kurz ineinander), öffnet halb und schließt wieder, … nach dem letzten Biss öffnet es langsam. */
+function ppFx72Offen(t, schnapp, G0, zl) {
+  const k0 = schnapp[0];
+  if (t < k0) { const u = ppFx72U(t, 0, k0); return G0 * (1 - u * u); }
+  for (let k = 0; k < schnapp.length; k++) {
+    const sk = schnapp[k];
+    if (t < sk + 50) return -zl * 0.35;                                       // Biss: Zähne greifen ineinander
+    const naechst = schnapp[k + 1];
+    if (naechst != null && t < naechst) { const u = ppFx72U(t, sk + 50, naechst), auf = ppFx72U(t, sk + 50, sk + 120); return G0 * 0.5 * auf * (1 - u * u * u); }
+  }
+  return G0 * 0.9 * ppFx72U(t, schnapp[schnapp.length - 1] + 50, schnapp[schnapp.length - 1] + 420);
+}
+const PP_FX72_BRUCH = [PP_FX72_C.kralle, PP_FX72_C.knochen, PP_FX72_C.staub, PP_FX72_C.knochenSchatten];
+/** Beißeffekt an der Beißlinie: kurze Strahlen, Knochensplitter, flacher Ring. `dt` = ms seit dem Biss, `gross` = Größe in Zellen. */
+function ppFx72BissWirkung(g, cx, cy, rot, dt, gross, farbeA, farbeB, splitter) {
+  const su = ppFx72U(dt, 0, 130);
+  if (su < 1) for (let i = 0; i < 12; i++) { const w = (i / 12) * Math.PI * 2 + 0.3, L = (3 + gross * 0.7 * su) * (i % 2 ? 0.65 : 1); g.line(cx + Math.cos(w) * 3, cy + Math.sin(w) * 3, cx + Math.cos(w) * L, cy + Math.sin(w) * L, i % 2 ? farbeB : farbeA, 1 - su * 0.6); }
+  const ru = ppFx72U(dt, 0, 320);
+  if (ru > 0 && ru < 1) { const R = 3 + gross * 1.1 * Math.pow(ru, 0.6); g.ellRing(cx, cy, R, R * 0.62, ru < 0.3 ? 2 : 1, farbeA, 1 - Math.pow(ru, 1.6)); }
+  for (const s of splitter) {
+    const u = dt / s.dauer; if (u <= 0 || u >= 1) continue;
+    const tt = dt / 1000;
+    g.block(cx + s.vx * tt, cy + s.vy * tt + 70 * tt * tt, s.s, s.s, s.c, u < 0.7 ? 1 : 1 - (u - 0.7) / 0.3);
   }
 }
+const ppFx72Splitter = (n, v) => Array.from({ length: n }, () => { const w = Math.random() * Math.PI * 2, sp = ppFx72Zufall(v * 0.5, v); return { vx: Math.cos(w) * sp, vy: Math.sin(w) * sp - v * 0.3, s: Math.random() < 0.35 ? 2 : 1, c: PP_FX72_BRUCH[Math.floor(Math.random() * 4)], dauer: ppFx72Zufall(380, 760) }; });
+
+// ───────────────────────── Gigantisaur Spinor: Crunch ─────────────────────────
+// Kiefer von oben und unten (schmaler, grün); je nach Kartenzahl 1–3 Bisse im Abstand von 200 ms (≤ 3 Karten: 1, ≤ 7: 2, sonst 3). Erster Biss bei 300 ms; `ppFx72SpinorBisse` — gleiche Rechnung im Kartenskript.
+const ppFx72SpinorBisse = (cards) => (cards <= 3 ? 1 : cards <= 7 ? 2 : 3);
+const ppFx72SpinorMass = () => ({ breite: 640, hoehe: 640 });
+const ppFx72SpinorTeile = (sz) => {
+  const z = ppFx72Zone(sz), p = sz.props || {}, n = ppFx72SpinorBisse(Math.round(p.cards || (p.damage ? p.damage / 50 : 4))), Wj = Math.round(Math.max(36, z.hw * 2 * 2.1) * (1 + 0.06 * (n - 1)));
+  return { n, Wj, schnapp: Array.from({ length: n }, (_, i) => 300 + i * 200), splitter: Array.from({ length: n }, () => ppFx72Splitter(16, 50)) };
+};
 const ppFx72SpinorMalen = (g, t, sz, te) => {
-  const C = PP_FX72_C, z = ppFx72Zone(sz), cx = sz.cx, cy = sz.cy, boden = cy + z.hh * 0.8;
-  // Knochenstacheln: brechen nach dem letzten Hieb aus dem Boden
-  const s0 = te.ende - 40;
-  for (const s of te.stacheln) {
-    const u = (t - s0 - s.v) / 520; if (u <= 0 || u >= 1) continue;
-    const h = u < 0.25 ? s.h * (u / 0.25) : u < 0.65 ? s.h : s.h * (1 - (u - 0.65) / 0.35);
-    ppFx72Stachel(g, cx + s.x, boden, Math.round(h), Math.round(s.b), C.knochen, C.knochenSchatten, C.kralle);
-    if (u < 0.2) for (let k = 0; k < 3; k++) g.put(cx + s.x + (k - 1) * 3, boden - 1 - k, C.staub, 0.6);
-  }
-  te.hiebe.forEach((h, i) => {
-    const u = (t - h.start) / h.dauer; if (u < 0 || u > 1.9) return;
-    const dx = Math.cos(h.a), dy = Math.sin(h.a), mx = cx + h.jx, my = cy + h.jy;
-    const x0 = mx - dx * h.L / 2, y0 = my - dy * h.L / 2, x1 = mx + dx * h.L / 2, y1 = my + dy * h.L / 2;
-    const kopf = ppFx72Klemme(u / 0.7, 0, 1), schwanz = ppFx72Klemme((u - 0.75) / 0.9, 0, 1), blass = ppFx72Aus(u, 1.0, 1.9);
-    if (blass <= 0) return;
-    const px = (f) => x0 + (x1 - x0) * f, py = (f) => y0 + (y1 - y0) * f;
-    const form = (c, w) => (f) => (f < schwanz || f > kopf ? null : { w: Math.max(1, w * Math.sin(Math.PI * (0.15 + 0.85 * (f - schwanz) / Math.max(0.001, kopf - schwanz)))), c });
-    ppR1Band(g, x0, y0, x1, y1, form(C.segel, 8), blass);
-    ppR1Band(g, x0, y0, x1, y1, form(C.gelb, 5), blass);
-    ppR1Band(g, x0, y0, x1, y1, form(C.creme, 2), blass);
-    // Funken am Ende des Hiebs
-    if (u >= 0.7 && u < 1.9) { const k = ppFx72U(u, 0.7, 1.9); for (const f of te.funken[i]) g.put(px(1) + Math.cos(f.w) * f.v * k * 0.6, py(1) + Math.sin(f.w) * f.v * k * 0.6, f.c, 1 - k); }
-  });
+  const C = PP_FX72_C, cx = sz.cx, cy = sz.cy, zl = Math.max(4, Math.round(te.Wj * 0.2)), G0 = te.Wj * 0.95;
+  const ende = te.schnapp[te.n - 1] + 470;
+  if (t > ende) return;
+  const a = Math.min(1, t / 90) * ppFx72Aus(t, te.schnapp[te.n - 1] + 200, ende);   // Einblenden vorn, Ausdithern hinten
+  ppFx72KieferMalen(g, cx, cy, 0, te.Wj, ppFx72Offen(t, te.schnapp, G0, zl), PP_FX72_KIEFER.spinor, 7, a);
+  te.schnapp.forEach((sk, i) => { if (t >= sk) ppFx72BissWirkung(g, cx, cy, 1, t - sk, te.Wj * (i === te.n - 1 ? 0.5 : 0.32), C.gelb, C.creme, te.splitter[i]); });
 };
 const PpFx72Spinor = ppR1Leinwand(ppFx72SpinorMalen, 1500, ppFx72SpinorMass, {
   z: 10100, vorbereiten: ppFx72SpinorTeile,
-  wirkung: (props) => { const b = ppFx72Quetschen(props, 430, 450); return () => clearTimeout(b); },
+  wirkung: (props) => {
+    const n = ppFx72SpinorBisse(Math.round(props.cards || (props.damage ? props.damage / 50 : 4))), ids = [];
+    for (let i = 0; i < n; i++) ids.push(ppFx72Wackeln(300 + i * 200, i === n - 1 ? 'heavy' : 'light'));
+    ids.push(ppFx72Quetschen(props, 300 + (n - 1) * 200 + 20, 450));
+    return () => ids.forEach(clearTimeout);
+  },
 });
 
-// ───────────────────────── Gigantisaur Chimera ─────────────────────────
+// ───────────────────────── Gigantisaur Chimera: Crunch ─────────────────────────
+// EIN großer Biss von oben und unten der obere Kiefer brennt (Flammen steigen auf), vom unteren tropft Gift, beim Biss zuckt ein Blitz zwischen den Zähnen,
+// danach drei Ringe in den drei Farben (Feuer, Gift, Blitz). Biss bei 400 ms.
 const PP_FX72_CH_EINSCHLAG = 400;
-const ppFx72ChimeraMass = () => ({ breite: 520, hoehe: 520 });
-const PP_FX72_SCHAEDEL = ['.XXXXXXX.', 'XXXXXXXXX', 'XXXXXXXXX', 'X..XXX..X', 'X..XXX..X', 'XXXXXXXXX', '.XXXXXXX.', '..X.X.X..'];
+const ppFx72ChimeraMass = () => ({ breite: 720, hoehe: 720 });
 const ppFx72ChimeraTeile = (sz) => {
-  const p = sz.props || {}, n = ppFx72Klemme(Math.round((p.damage || 300) / 100), 1, 10);
-  return { n, schaedel: Array.from({ length: n }, (_, i) => ({ w0: (i / n) * Math.PI * 2, start: 60 + i * 22, r0: ppFx72Zufall(34, 44) })), jit: Array.from({ length: 40 }, () => ppFx72Zufall(-1, 1)) };
+  const z = ppFx72Zone(sz), Wj = Math.round(Math.max(38, z.hw * 2 * 2.3));
+  return { Wj, splitter: ppFx72Splitter(22, 56), jit: Array.from({ length: 40 }, () => ppFx72Zufall(-1, 1)),
+    flammen: Array.from({ length: 12 }, (_, i) => ({ x: (i / 11 - 0.5) * 0.9, ph: Math.random(), h: ppFx72Zufall(4, 9) })),
+    tropfen: Array.from({ length: 7 }, (_, i) => ({ x: (i / 6 - 0.5) * 0.8, ph: Math.random(), v: ppFx72Zufall(20, 40) })) };
 };
-function ppFx72Zacken(g, x0, y0, x1, y1, bis, c, a, jit, t) {
-  const n = 9, seed = Math.floor(t / 33), px = [], py = [];
-  const L = Math.hypot(x1 - x0, y1 - y0) || 1, nx = -(y1 - y0) / L, ny = (x1 - x0) / L;
-  for (let i = 0; i <= n; i++) { const f = i / n; const s = (i === 0 || i === n) ? 0 : jit[(i * 3 + seed) % jit.length] * 4; px.push(x0 + (x1 - x0) * f + nx * s); py.push(y0 + (y1 - y0) * f + ny * s); }
-  const m = Math.max(1, Math.ceil(bis * n));
-  for (let i = 1; i <= Math.min(n, m); i++) g.line(px[i - 1], py[i - 1], px[i], py[i], c, a);
-}
 const ppFx72ChimeraMalen = (g, t, sz, te) => {
-  const C = PP_FX72_C, cx = sz.cx, cy = sz.cy, E = PP_FX72_CH_EINSCHLAG, z = ppFx72Zone(sz);
-  const quellen = [
-    { x: cx - 38, y: cy - 62, rand: C.feuer, kern: C.feuerKern, art: 'gerade' },
-    { x: cx + 1, y: cy - 74, rand: C.gift, kern: C.giftKern, art: 'gerade' },
-    { x: cx + 38, y: cy - 62, rand: C.blitz, kern: C.blitzKern, art: 'zacken' },
-  ];
-  // Strahlen (0–E): wachsen von der Quelle zum Ziel, bleiben bis kurz nach dem Einschlag
-  const wachs = ppFx72U(t, 0, E - 60), halt = ppFx72Aus(t, E, E + 140);
-  if (halt > 0) for (const q of quellen) {
-    const x1 = q.x + (cx - q.x) * wachs, y1 = q.y + (cy - q.y) * wachs;
-    if (q.art === 'zacken') { ppFx72Zacken(g, q.x, q.y, x1, y1, 1, q.rand, halt, te.jit, t); ppFx72Zacken(g, q.x + 1, q.y, x1 + 1, y1, 1, q.kern, halt * 0.9, te.jit, t + 33); }
-    else { ppFx72Strecke(g, q.x, q.y, x1, y1, 5, q.rand, halt); ppFx72Strecke(g, q.x, q.y, x1, y1, 3, q.kern, halt); ppFx72Strecke(g, q.x, q.y, x1, y1, 1, C.weiss, halt); }
-    // Funken, die entlang des Strahls laufen
-    for (let k = 0; k < 4; k++) { const f = ((t / 260) + k * 0.25) % 1 * wachs; g.put(q.x + (cx - q.x) * f + ((k * 5) % 3 - 1), q.y + (cy - q.y) * f - ((k * 3) % 3 - 1), C.creme, 0.9 * halt); }
+  const C = PP_FX72_C, cx = sz.cx, cy = sz.cy, E = PP_FX72_CH_EINSCHLAG, Wj = te.Wj, zl = Math.max(4, Math.round(Wj * 0.2)), G0 = Wj * 0.95;
+  const ende = E + 520;
+  if (t > ende + 100) return;
+  const a = Math.min(1, t / 90) * ppFx72Aus(t, E + 160, ende);
+  const offen = ppFx72Offen(t, [E], G0, zl);
+  // Der obere Kiefer (Feuer) und der untere (Gift) mit eigenen Hauttönen: zwei Aufrufe mit je einem Kiefer wäre aufwendig — das Paar bekommt die Feuerhaut, der untere Kiefer wird dann giftgrün übermalt.
+  ppFx72KieferMalen(g, cx, cy, 0, Wj, offen, PP_FX72_KIEFER.feuer, 8, a);
+  // Gift-Unterkiefer: Haut des unteren Kiefers in Giftgrün (gleiche Geometrie, nur y > 0 überschreiben)
+  {
+    const lb = Math.round(Wj * 0.88 / 2), tiefe = Math.round(Math.max(5, Math.round(Wj * 0.26)) * 0.8), zl2 = zl, sp = offen / 2, gum = sp + zl2;
+    for (let j = 0; j < tiefe; j++) { const f = j / Math.max(1, tiefe - 1), w = Math.round(lb * (1 - 0.28 * f)), y = Math.round(gum + j + 1); for (let x = -w; x <= w; x++) { const rand = x === -w || x === w || j === tiefe - 1; g.put(cx + x, cy + y, rand ? PP_FX72_KIEFER.gift.rand : (j === 0 ? PP_FX72_KIEFER.gift.hell : PP_FX72_KIEFER.gift.haut), a); } }
   }
-  // Schädel kreisen nach innen
-  for (const s of te.schaedel) {
-    const u = ppFx72U(t, s.start, E + 20), a = t < s.start ? 0 : ppFx72Aus(t, E, E + 110) * Math.min(1, (t - s.start) / 120);
-    if (a <= 0) continue;
-    const r = s.r0 * (1 - Math.pow(u, 1.5)), w = s.w0 + u * Math.PI * 2.2;
-    g.spr(PP_FX72_SCHAEDEL, { X: C.kralle }, cx + Math.cos(w) * r, cy + Math.sin(w) * r * 0.8, a);
-    g.put(cx + Math.cos(w) * (r + 3), cy + Math.sin(w) * (r + 3) * 0.8, C.gelb, a * 0.6);
-  }
-  // Vereinigung: drei Ringe, Spiralarme, kleiner Stern
+  // Flammen am oberen Kiefer, Gifttropfen am unteren
+  const obenY = cy - (offen / 2 + zl + Math.max(5, Math.round(Wj * 0.26))), untenY = cy + (offen / 2 + zl + Math.max(5, Math.round(Wj * 0.26)) * 0.8);
+  for (const f of te.flammen) { const u = (t / 360 + f.ph) % 1, h = f.h * (1 - u); g.line(cx + f.x * Wj, obenY - u * f.h * 1.5, cx + f.x * Wj, obenY - u * f.h * 1.5 - h * 0.6, u < 0.5 ? C.feuerKern : C.feuer, a * (1 - u * 0.6)); }
+  for (const d of te.tropfen) { const u = (t / 700 + d.ph) % 1; g.block(cx + d.x * Wj, untenY + u * d.v, 2, 2, C.giftKern, a * (1 - u)); }
   if (t >= E) {
     const dt = t - E, farben = [C.feuer, C.giftKern, C.blitz];
+    ppFx72BissWirkung(g, cx, cy, 0, dt, Wj * 0.55, C.feuerKern, C.creme, te.splitter);
+    if (dt < 160) ppFx72Zacken(g, cx - Wj * 0.45, cy, cx + Wj * 0.45, cy, 1, C.blitz, 1 - dt / 160, te.jit, t), ppFx72Zacken(g, cx - Wj * 0.45, cy + 1, cx + Wj * 0.45, cy + 1, 1, C.blitzKern, 1 - dt / 160, te.jit, t + 33);
     for (let k = 0; k < 3; k++) {
-      const u = ppFx72U(dt, k * 50, 360 + k * 50); if (u <= 0 || u >= 1) continue;
-      const R = 3 + 38 * Math.pow(u, 0.6);
-      g.ring(cx, cy, Math.max(0, R - 2), R, farben[k], 1 - Math.pow(u, 1.8));
+      const u = ppFx72U(dt, 60 + k * 50, 420 + k * 50); if (u <= 0 || u >= 1) continue;
+      const R = 4 + Wj * 0.75 * Math.pow(u, 0.6);
+      g.ellRing(cx, cy, R, R * 0.55, 2, farben[k], 1 - Math.pow(u, 1.8));
     }
-    for (let arm = 0; arm < 3; arm++) for (let i = 0; i < 12; i++) {
-      const f = i / 12, u = ppFx72U(dt, i * 8, 420); if (u <= 0 || u >= 1) continue;
-      const w = arm * (Math.PI * 2 / 3) + f * 5 + dt * 0.012, r = (6 + f * 30) * Math.pow(u, 0.55);
-      g.put(cx + Math.cos(w) * r, cy + Math.sin(w) * r * 0.85, farben[arm], 1 - u);
-    }
-    const su = ppFx72U(dt, 0, 120);
-    if (su < 1) for (let i = 0; i < 12; i++) { const w = (i / 12) * Math.PI * 2, L = 3 + 15 * su; g.line(cx + Math.cos(w) * 2, cy + Math.sin(w) * 2, cx + Math.cos(w) * L, cy + Math.sin(w) * L, i % 2 ? C.gelb : C.creme, 1 - su * 0.7); }
   }
 };
-const PpFx72Chimera = ppR1Leinwand(ppFx72ChimeraMalen, 1000, ppFx72ChimeraMass, {
+const PpFx72Chimera = ppR1Leinwand(ppFx72ChimeraMalen, 1100, ppFx72ChimeraMass, {
   z: 10100, vorbereiten: ppFx72ChimeraTeile,
-  wirkung: (props) => { const a = ppFx72Wackeln(PP_FX72_CH_EINSCHLAG, 'light'), b = ppFx72Quetschen(props, PP_FX72_CH_EINSCHLAG + 10, 420); return () => { clearTimeout(a); clearTimeout(b); }; },
+  wirkung: (props) => { const a = ppFx72Wackeln(PP_FX72_CH_EINSCHLAG, 'heavy'), b = ppFx72Quetschen(props, PP_FX72_CH_EINSCHLAG + 10, 450); return () => { clearTimeout(a); clearTimeout(b); }; },
 });
 
 // ───────────────────────── Güldefaber: Gold-Gewinn ─────────────────────────
@@ -287,7 +301,7 @@ const ppFx72GoldMass = (props) => {
 const ppFx72GoldTeile = (sz) => {
   const p = sz.props || {}, z = ppFx72GoldZiel(p) || { dx: 300, dy: 300 }, n = ppFx72Klemme(Math.round((p.amount || 20) / 3), 3, 9), zz = ppFx72Zone(sz);
   return {
-    tx: z.dx / sz.S, ty: z.dy / sz.S,
+    tx: sz.cx + z.dx / sz.S, ty: sz.cy + z.dy / sz.S,   // absolut in Leinwand-Zellen (Anker = Mitte des Helden)
     muenzen: Array.from({ length: n }, (_, i) => ({
       start: 140 + i * 55, vx: ppFx72Zufall(-22, 22), vy: ppFx72Zufall(34, 52), steig: 260, flug: 520 + ppFx72Zufall(0, 120), bogen: ppFx72Zufall(10, 26) * (i % 2 ? 1 : -1), phase: Math.floor(Math.random() * 3),
     })),
@@ -332,7 +346,7 @@ const PpFx72Gold = ppR1Leinwand(ppFx72GoldMalen, 1700, ppFx72GoldMass, { z: 1010
 if (!window.__ppFx72Aus) {
   ppFxUeberschreiben('giant_dino_stomp', PpFx72Stomp);
   // Neue Typen: im Rückfall (`__ppFxAlt`) die bisherigen Bilder
-  ANIM_REGISTRY.spinor_slash = window.__ppFxAlt ? ANIM_REGISTRY.dino_bite : PpFx72Spinor;
-  ANIM_REGISTRY.chimera_blast = window.__ppFxAlt ? ANIM_REGISTRY.dino_bite : PpFx72Chimera;
+  ANIM_REGISTRY.spinor_crunch = window.__ppFxAlt ? ANIM_REGISTRY.dino_bite : PpFx72Spinor;
+  ANIM_REGISTRY.chimera_crunch = window.__ppFxAlt ? ANIM_REGISTRY.dino_bite : PpFx72Chimera;
   ANIM_REGISTRY.guldefaber_gold = window.__ppFxAlt ? ANIM_REGISTRY.gold_sparkle : PpFx72Gold;
 }
