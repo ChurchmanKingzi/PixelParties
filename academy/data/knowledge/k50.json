@@ -1,0 +1,391 @@
+{
+ "facts": {
+  "rowan_x_saw_room9_light": {
+   "who": "rowan",
+   "cat": "event",
+   "deep": false,
+   "text": "At the stargazing night he saw a steady lamp come on in Umbra House's end window, high up under the eaves, at twenty to eleven, while Viktor stood beside him; it went out at twenty past eleven."
+  },
+  "viktor_x_not_him": {
+   "who": "viktor",
+   "cat": "event",
+   "deep": false,
+   "text": "On the observatory catwalk, when a lamp came on in Umbra House, he gripped the rail and said: \"That's not me. I'm here.\""
+  },
+  "dmitri_x_star_log": {
+   "who": "dmitri",
+   "cat": "event",
+   "deep": false,
+   "text": "On the stargazing night he wrote down 22:40 for a window lit on the north ridge, and 23:20 for when it went out."
+  },
+  "pippa_x_star_plate": {
+   "who": "pippa",
+   "cat": "event",
+   "deep": false,
+   "text": "Her forty-minute star-trail plate over the north ridge shows a steady light in Umbra House's end window: \"Somebody sat very still in there.\""
+  },
+  "rowan_x_saw_plate": {
+   "who": "rowan",
+   "cat": "event",
+   "deep": false,
+   "text": "Pippa showed him her star-trail plate from the observatory, with a short bright line in a window of Umbra House."
+  },
+  "silas_x_sits_in_room9": {
+   "who": "silas",
+   "cat": "habit",
+   "deep": false,
+   "text": "He sits in room 9 of Umbra House some nights, the lantern turned low and his cap in his hands."
+  },
+  "silas_x_knew_hale": {
+   "who": "silas",
+   "cat": "relation",
+   "deep": false,
+   "text": "He knew Professor Hale: \"He tipped his hat to this house every morning. Made the lads laugh.\" He knew Viktor for Hale's son by his walk, on the quay."
+  },
+  "viktor_x_drawing_room9": {
+   "who": "viktor",
+   "cat": "history",
+   "deep": true,
+   "text": "A crayon drawing he made at nine, a man with a shovel, signed VIKTOR, hangs over the desk in room 9; he sent it to his father in a letter."
+  },
+  "rowan_x_room9_threshold": {
+   "who": "rowan",
+   "cat": "event",
+   "deep": false,
+   "text": "He stood at the threshold of room 9 in Umbra House with Viktor while Mr. Grieve sat inside, and looked, and took nothing."
+  },
+  "silas_x_sunday": {
+   "who": "silas",
+   "cat": "plan",
+   "deep": false,
+   "text": "He told Viktor to come to the lighthouse on Sunday, after he has wound the clock, and to bring Rowan if Rowan was there: \"Ask me then. Ask me straight.\""
+  },
+  "viktor_x_everyone_knew": {
+   "who": "viktor",
+   "cat": "opinion",
+   "deep": true,
+   "text": "After room 9: \"He knew on the quay. Everyone on this island knew but me.\""
+  },
+  "dmitri_x_log_five": {
+   "who": "dmitri",
+   "cat": "event",
+   "deep": false,
+   "text": "His night log shows bungalow five going out with rope and coming back near dawn, more than once; only times, no names."
+  },
+  "saoirse_x_umbra_dinghy": {
+   "who": "saoirse",
+   "cat": "trait",
+   "deep": false,
+   "text": "Her dinghy's half-painted-over name is UMBRA II; she bought it off the keeper for a crate of beer and doesn't know what the name means."
+  },
+  "rowan_x_gull_rock_initials": {
+   "who": "rowan",
+   "cat": "event",
+   "deep": false,
+   "text": "In the ruined hut on Gull Rock he found four pairs of initials scratched low by the bunk, one of them D.O., and two strokes beside them, like days counted."
+  },
+  "viktor_x_counted_initials": {
+   "who": "viktor",
+   "cat": "event",
+   "deep": false,
+   "text": "On Gull Rock he counted the initials by the bunk without touching them: \"Two nights. Four.\""
+  },
+  "vicar_x_wont_say_hale": {
+   "who": "vicar",
+   "cat": "habit",
+   "deep": false,
+   "text": "She will not say the name Hale aloud; at a hearing about the north ridge she began \"Mr. —\" and stopped."
+  }
+ },
+ "sources": [
+  {
+   "key": "rowan_x_saw_room9_light",
+   "scene": "umb_stargazing",
+   "file": "59-arc1-door.js",
+   "day": 24,
+   "from": "22:40",
+   "to": "23:20",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Sternwarte, Licht in Zimmer 9",
+   "note": "k50: Arc 1, Bewegung IV und Nebenszenen"
+  },
+  {
+   "key": "viktor_x_not_him",
+   "scene": "umb_stargazing",
+   "file": "59-arc1-door.js",
+   "day": 24,
+   "from": "22:40",
+   "to": "23:20",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "mit viktor_trust",
+   "note": "k50: Arc 1, Bewegung IV und Nebenszenen"
+  },
+  {
+   "key": "dmitri_x_star_log",
+   "scene": "umb_stargazing",
+   "file": "59-arc1-door.js",
+   "day": 24,
+   "from": "22:40",
+   "to": "23:20",
+   "how": "overheard",
+   "learner": "rowan",
+   "cond": "Dmitri notiert die Uhrzeit",
+   "note": "k50: Arc 1, Bewegung IV und Nebenszenen"
+  },
+  {
+   "key": "pippa_x_star_plate",
+   "scene": "umb_stargazing",
+   "file": "59-arc1-door.js",
+   "day": 24,
+   "from": "22:40",
+   "to": "23:20",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "ohne viktor_trust: Rowan zeigt Pippa das Licht",
+   "note": "k50: Arc 1, Bewegung IV und Nebenszenen"
+  },
+  {
+   "key": "pippa_x_star_plate",
+   "scene": "umb_plate",
+   "file": "59-arc1-door.js",
+   "day": 25,
+   "from": "11:00",
+   "to": "22:00",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "der entwickelte Abzug",
+   "note": "k50: Arc 1, Bewegung IV und Nebenszenen"
+  },
+  {
+   "key": "rowan_x_saw_plate",
+   "scene": "umb_plate",
+   "file": "59-arc1-door.js",
+   "day": 25,
+   "from": "11:00",
+   "to": "22:00",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "ohne Sternwarte: 'Which building is that?'",
+   "note": "k50: Arc 1, Bewegung IV und Nebenszenen"
+  },
+  {
+   "key": "silas_x_sits_in_room9",
+   "scene": "umb_door",
+   "file": "59-arc1-door.js",
+   "day": 25,
+   "from": "23:00",
+   "to": "23:50",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Höhepunkt: die Tür geht von innen auf",
+   "note": "k50: Arc 1, Bewegung IV und Nebenszenen"
+  },
+  {
+   "key": "silas_x_sits_in_room9",
+   "scene": "umb_door",
+   "file": "59-arc1-door.js",
+   "day": 25,
+   "from": "23:00",
+   "to": "23:50",
+   "how": "seen",
+   "learner": "viktor",
+   "cond": "Höhepunkt",
+   "note": "k50: Arc 1, Bewegung IV und Nebenszenen"
+  },
+  {
+   "key": "silas_x_sits_in_room9",
+   "scene": "umb_viktor_sunday",
+   "file": "59-arc1-door.js",
+   "day": 26,
+   "from": "07:00",
+   "to": "12:00",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Standardfassung, mit viktor_trust",
+   "note": "k50: Arc 1, Bewegung IV und Nebenszenen"
+  },
+  {
+   "key": "silas_x_knew_hale",
+   "scene": "umb_door",
+   "file": "59-arc1-door.js",
+   "day": 25,
+   "from": "23:00",
+   "to": "23:50",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "'You've his walk.'",
+   "note": "k50: Arc 1, Bewegung IV und Nebenszenen"
+  },
+  {
+   "key": "silas_x_knew_hale",
+   "scene": "umb_door",
+   "file": "59-arc1-door.js",
+   "day": 25,
+   "from": "23:00",
+   "to": "23:50",
+   "how": "told",
+   "learner": "viktor",
+   "cond": "'You've his walk.'",
+   "note": "k50: Arc 1, Bewegung IV und Nebenszenen"
+  },
+  {
+   "key": "viktor_x_drawing_room9",
+   "scene": "umb_door",
+   "file": "59-arc1-door.js",
+   "day": 25,
+   "from": "23:00",
+   "to": "23:50",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Blick von der Schwelle",
+   "note": "k50: Arc 1, Bewegung IV und Nebenszenen"
+  },
+  {
+   "key": "viktor_x_drawing_room9",
+   "scene": "umb_door",
+   "file": "59-arc1-door.js",
+   "day": 25,
+   "from": "23:00",
+   "to": "23:50",
+   "how": "told",
+   "learner": "silas",
+   "cond": "Blick von der Schwelle",
+   "note": "k50: Arc 1, Bewegung IV und Nebenszenen"
+  },
+  {
+   "key": "rowan_x_room9_threshold",
+   "scene": "umb_door",
+   "file": "59-arc1-door.js",
+   "day": 25,
+   "from": "23:00",
+   "to": "23:50",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Höhepunkt",
+   "note": "k50: Arc 1, Bewegung IV und Nebenszenen"
+  },
+  {
+   "key": "silas_x_sunday",
+   "scene": "umb_door",
+   "file": "59-arc1-door.js",
+   "day": 25,
+   "from": "23:30",
+   "to": "23:55",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Verabredung für Tag 28",
+   "note": "k50: Arc 1, Bewegung IV und Nebenszenen"
+  },
+  {
+   "key": "silas_x_sunday",
+   "scene": "umb_door",
+   "file": "59-arc1-door.js",
+   "day": 25,
+   "from": "23:30",
+   "to": "23:55",
+   "how": "told",
+   "learner": "viktor",
+   "cond": "Verabredung für Tag 28",
+   "note": "k50: Arc 1, Bewegung IV und Nebenszenen"
+  },
+  {
+   "key": "silas_x_sunday",
+   "scene": "umb_viktor_sunday",
+   "file": "59-arc1-door.js",
+   "day": 26,
+   "from": "07:00",
+   "to": "12:00",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Standardfassung, mit viktor_trust",
+   "note": "k50: Arc 1, Bewegung IV und Nebenszenen"
+  },
+  {
+   "key": "silas_x_sunday",
+   "scene": "umb_last_evening",
+   "file": "59-arc1-door.js",
+   "day": 26,
+   "from": "18:00",
+   "to": "22:30",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Standardfassung, falls morgens verpasst",
+   "note": "k50: Arc 1, Bewegung IV und Nebenszenen"
+  },
+  {
+   "key": "viktor_x_everyone_knew",
+   "scene": "umb_door",
+   "file": "59-arc1-door.js",
+   "day": 26,
+   "from": "00:20",
+   "to": "00:40",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Abstieg an der Sternwarte",
+   "note": "k50: Arc 1, Bewegung IV und Nebenszenen"
+  },
+  {
+   "key": "dmitri_x_log_five",
+   "scene": "umb_dmitri",
+   "file": "59-arc1-door.js",
+   "day": 9,
+   "from": "22:30",
+   "to": "23:30",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Veranda von Bungalow 6, Tag 6-26",
+   "note": "k50: Arc 1, Bewegung IV und Nebenszenen"
+  },
+  {
+   "key": "saoirse_x_umbra_dinghy",
+   "scene": "umb_boat",
+   "file": "59-arc1-door.js",
+   "day": 15,
+   "from": "08:00",
+   "to": "20:00",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Bootshaus, ab Tag 15",
+   "note": "k50: Arc 1, Bewegung IV und Nebenszenen"
+  },
+  {
+   "key": "rowan_x_gull_rock_initials",
+   "scene": "umb_islet",
+   "file": "59-arc1-door.js",
+   "day": 20,
+   "from": "10:00",
+   "to": "15:00",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "mit Saoirse nach Gull Rock",
+   "note": "k50: Arc 1, Bewegung IV und Nebenszenen"
+  },
+  {
+   "key": "viktor_x_counted_initials",
+   "scene": "umb_islet",
+   "file": "59-arc1-door.js",
+   "day": 20,
+   "from": "10:00",
+   "to": "15:00",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "mit viktor_trust, Viktor rudert mit",
+   "note": "k50: Arc 1, Bewegung IV und Nebenszenen"
+  },
+  {
+   "key": "vicar_x_wont_say_hale",
+   "scene": "umb_hearing",
+   "file": "59-arc1-door.js",
+   "day": 9,
+   "from": "08:30",
+   "to": "12:00",
+   "how": "inferred",
+   "learner": "rowan",
+   "cond": "Anhörung nach umb_caught",
+   "note": "k50: Arc 1, Bewegung IV und Nebenszenen"
+  }
+ ],
+ "rel": []
+}
