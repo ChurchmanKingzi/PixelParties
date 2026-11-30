@@ -438,7 +438,7 @@ const PP_FX16_WASSER = ppFx16Hex(['#4e82cb', '#66b6ff', '#4e82cb', '#7bbeea', '#
 const ppFx16Spritzer = ppR1Leinwand((g, t, sz, d) => {
   const S = sz.S, cx = sz.cx, cy = sz.cy;
   const kb = ppFx16BlitzKurve((t - d.blitz.verzug) / d.blitz.dauer);
-  if (kb) ppFx7Glow(g, cx, cy - 15 / S, 60 * kb.sc / S, 30 * kb.sc / S, [ppHex('#2f539d'), ppHex('#4e82cb')], kb.al * 0.85, 1.1);
+  if (kb) 0 && ppFx7Glow(g, cx, cy - 15 / S, 60 * kb.sc / S, 30 * kb.sc / S, [ppHex('#2f539d'), ppHex('#4e82cb')], kb.al * 0.85, 1.1);
   for (const r of d.ringe) {
     const k = (t - r.verzug) / r.dauer;
     if (k < 0 || k > 1) continue;

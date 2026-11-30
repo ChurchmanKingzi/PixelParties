@@ -1,4 +1,4 @@
-/* PP-HART-GEBACKEN d5df0d3a7034c9d9 — ERZEUGT von scripts/hart/build-css.js aus style.css (pixel-hart.js vorab angewandt) — nicht von Hand ändern. */
+/* PP-HART-GEBACKEN 7b2d75606db1015e — ERZEUGT von scripts/hart/build-css.js aus style.css (pixel-hart.js vorab angewandt) — nicht von Hand ändern. */
 .pp-hart-gebacken { --pp-hart: 1; }
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&display=swap');
 
@@ -26852,3 +26852,13 @@ input[type="checkbox"]:focus-visible, input[type="radio"]:focus-visible { outlin
 /* Tooltip-Bild (Skins als hohe Karte): feste Höhe, Bild passt hinein – kein Überlappen mit dem Text darunter */
 .wh-tip-art { height: auto; min-height: 160px; max-height: none; overflow: hidden; }
 .wh-tip-art img { max-width: 100%; max-height: 300px; width: auto; height: auto; object-fit: contain; }
+
+/* ═══ Keine einfarbigen Aufleucht-Ovale (Spielgestalter-Entscheidung) ═══
+   Die „…-flash"-Scheiben der Effekte (Frost Rune/ice_encase, Explosion, Gold, Blitz, Flamme …) sind radiale Verläufe in einem Kreis mit Größen-/Opacity-Animation. Die Pixel-Pipeline macht daraus
+   opake, einfarbige Ovale, die Karten und Zonen überdecken. Sie entfallen überall; die Partikel, Funken und Ringe der Effekte tragen sie allein. */
+.anim-meteor-flash, .anim-lightning-rain-flash, .anim-explosion-flash, .anim-creature-death-flash, .anim-stun-flash, .anim-niu-flash,
+.anim-snake-bite-flash, .anim-cannibalism-flash, .anim-freeze-flash, .anim-thaw-flash, .anim-electric-flash, .anim-flame-flash,
+.anim-black-flame-flash, .anim-wind-flash, .anim-shadow-flash, .anim-gold-flash, .anim-diamond-flash, .anim-dino-impact-flash,
+.anim-ice-block-flash, .anim-ankylo-impact-flash, .anim-idej-absorb-flash, .anim-dark-gear-flash, .anim-cut-flash, .anim-assassin-flash {
+  display: none !important;
+}

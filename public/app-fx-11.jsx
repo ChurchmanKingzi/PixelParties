@@ -26,6 +26,7 @@ const ppFx11Glatt = (u) => { u = ppR1Klemme(u); return u * u * (3 - 2 * u); };  
 const ppFx11Raffer = (p, nat) => Math.min(1, Math.max(0.3, ((p.duration || 1000) - 40) / nat));
 /** Wie `g.glow` (Dither-Stufen von außen nach innen, nie Alpha), nur schneller (Math.sqrt statt Math.hypot, Potenz nur bei p ≠ 1). */
 function ppFx11Glow(g, cx, cy, rx, ry, stufen, a = 1, p = 1) {
+  if (Math.max(rx, ry) >= 10) a *= 0.5;   // große Ovale nie opak: halbe Dichte (gedithert durchscheinend) — Spielgestalter-Entscheidung gegen deckende Ovale auf Karten
   cx = Math.round(cx); cy = Math.round(cy);
   const RX = Math.ceil(rx), RY = Math.ceil(ry), n = stufen.length, irx = 1 / rx, iry = 1 / ry;
   for (let j = -RY; j <= RY; j++) {
@@ -126,7 +127,7 @@ const ppFx11GearCCW = ppR1Leinwand((g, t, sz, d) => {
   if (u > 1) return;
   // Schein (ease-out je Abschnitt): Größe .3 → 1,2 (15 %) → 1 (85 %) → 1,5; Deckung 0 → .8 → .5 → 0
   const fs = ppFx11Kf(u, [[0, 0.3], [0.15, 1.2], [0.85, 1], [1, 1.5]], ppFx11Aus), fo = ppFx11Kf(u, [[0, 0], [0.15, 0.8], [0.85, 0.5], [1, 0]], ppFx11Aus);
-  if (fo > 0.03) ppFx11Glow(g, sz.cx, sz.cy + 10 / 3, 50 * fs * 0.78 / 3, 60 * fs * 0.78 / 3, [C.dunkel, C.mittel], fo * 0.9, 0.9);
+  if (fo > 0.03) 0 && ppFx11Glow(g, sz.cx, sz.cy + 10 / 3, 50 * fs * 0.78 / 3, 60 * fs * 0.78 / 3, [C.dunkel, C.mittel], fo * 0.9, 0.9);
   // Zahnrad (linear): Drehung 0 → −40° → −320° → −360°, Größe .3 → 1 → 1 → .3, Deckung 0 → 1 → 1 → 0
   const rot = ppFx11Kf(u, [[0, 0], [0.15, -40], [0.85, -320], [1, -360]]) * Math.PI / 180;
   const sk = ppFx11Kf(u, [[0, 0.3], [0.15, 1], [0.85, 1], [1, 0.3]]), a = ppFx11Kf(u, [[0, 0], [0.15, 1], [0.85, 1], [1, 0]]);
@@ -289,7 +290,7 @@ const ppFx11Biss = ppFx4Leinwand((g, t, sz, teile) => {
   if (fq >= 0 && fq <= 1) {
     const sx = ppFx8Kf(fq, [[0, 0.25], [0.3, 1.05], [1, 2.1]], ppFx8Aus), sy = ppFx8Kf(fq, [[0, 0.3], [0.3, 0.95], [1, 1.5]], ppFx8Aus), fa = ppFx8Kf(fq, [[0, 0], [0.3, 1], [1, 0]]);
     const rx = Math.min(w.lerp(45, 130) * w.gs * 1.1 * sx, sz.gw * S / 2 - 6) / S, ry = w.lerp(18, 50) * w.gs * 1.1 * sy / S;
-    ppFx11Glow(g, cx, cy, rx, ry, B.blitz[gore ? 'gore' : 'normal'], fa * (1 - rueck), 1);
+    0 && ppFx11Glow(g, cx, cy, rx, ry, B.blitz[gore ? 'gore' : 'normal'], fa * (1 - rueck), 1);
   }
   // Blutspritzer
   for (const s of teile.spritzer) {
@@ -455,7 +456,7 @@ const ppFx11DogBite = ppR1Leinwand((g, t, sz, d) => {
   const fu = (t - 320) / 280;
   if (fu >= 0 && fu <= 1) {
     const sc = ppFx11Kf(fu, [[0, 0.4], [0.35, 1.2], [1, 1.6]], ppFx11Aus), a = ppFx11Kf(fu, [[0, 0], [0.35, 1], [1, 0]], ppFx11Aus);
-    if (a > 0.03) ppFx11Glow(g, cx, cy + 4 / S, 22 * sc * 0.8 / S, 16 * sc * 0.8 / S, [C.blitz[0], C.blitz[1]], a * 0.85, 0.9);
+    if (a > 0.03) 0 && ppFx11Glow(g, cx, cy + 4 / S, 22 * sc * 0.8 / S, 16 * sc * 0.8 / S, [C.blitz[0], C.blitz[1]], a * 0.85, 0.9);
   }
   // Stoßlinien (alle waagerecht nach rechts, braun → Rand): Länge .2 → 1 → 1,3
   d.linien.forEach((l) => {

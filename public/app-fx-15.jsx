@@ -17,6 +17,7 @@ const ppFx15Ei = (u) => u * u;                                      // ease-in
 const ppFx15Eio = (u) => u * u * (3 - 2 * u);                       // ease-in-out
 /** Schnell: Dither-Schein von aussen nach innen (Stufen = Farben), Deckung `a`; wie `g.glow`, nur ohne Math.hypot. */
 function ppFx15Glow(g, cx, cy, rx, ry, stufen, a = 1, p = 1) {
+  if (Math.max(rx, ry) >= 10) a *= 0.5;   // große Ovale nie opak: halbe Dichte (gedithert durchscheinend) — Spielgestalter-Entscheidung gegen deckende Ovale auf Karten
   if (rx < 0.6 || ry < 0.6 || a <= 0.02) return;
   cx = Math.round(cx); cy = Math.round(cy);
   const RX = Math.ceil(rx), RY = Math.ceil(ry), n = stufen.length, irx = 1 / rx, iry = 1 / ry;
@@ -276,7 +277,7 @@ const ppFx15ShieldBlock = ppR1Leinwand((g, t, sz, T) => {
   const bk = (t - 90) / 300;
   if (bk >= 0 && bk <= 1) {
     const [sc, op] = ppKf(bk, [[0, [0.4, 0]], [0.35, [1.2, 1]], [1, [1.6, 0]]]), r = (18 * sc) / S;
-    ppFx15Glow(g, cx, cy, r, r, PP_FX15_SCHILD_BLITZ, op * 0.95, 0.9);
+    0 && ppFx15Glow(g, cx, cy, r, r, PP_FX15_SCHILD_BLITZ, op * 0.95, 0.9);
   }
   const wk = (t - 110) / 460;
   if (wk >= 0 && wk <= 1) {

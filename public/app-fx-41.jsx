@@ -336,7 +336,7 @@ const PpFx41Pferd = ppR1Leinwand((g, t, sz, te) => {
   if (fe < 1) {                                                              // Blitz (Scheibe 80 px · 0 → 2,6 → 3,8)
     const sc = ppFx7Kf(fe, [[0, 0], [0.2, 2.6], [1, 3.8]], ppFx41Ease), a = fe < 0.2 ? fe / 0.2 : 1 - (fe - 0.2) / 0.8;
     const r = 40 * sc / S;
-    if (r > 1) ppFx7Glow(g, ex, ey, r, r, [ppHex('#ff9b3a'), ppHex('#fbe181'), ppHex('#fff8e8')], a * 0.9, 1.8);
+    if (r > 1) 0 && ppFx7Glow(g, ex, ey, r, r, [ppHex('#ff9b3a'), ppHex('#fbe181'), ppHex('#fff8e8')], a * 0.9, 1.8);
   }
   const ring = (verz, ms, farbe, glow) => {
     const k = (w - (verz - t0)) / ms;
@@ -646,7 +646,7 @@ const PpFx41Surefire = ppR1Leinwand((g, t, sz, te) => {
   const S = sz.S, d = te.dur, W = ppHex('#ffffff'), B = ppHex('#bddcef'), M = ppHex('#e5f5fa');
   const ax = sz.cx, ay = sz.cy, bx = sz.cx + te.dx / S, by = sz.cy + te.dy / S, L = Math.hypot(bx - ax, by - ay) || 1, ux = (bx - ax) / L, uy = (by - ay) / L, nx = -uy, ny = ux;
   // Mündungsblitz (46 px · .2 → 1,5, Deckung 0 → 1 → 0, 260 ms)
-  if (t < 260) { const k = t / 260, a = k < 0.3 ? k / 0.3 : 1 - (k - 0.3) / 0.7, r = 23 * (0.2 + 1.3 * k) / S; if (r > 1) ppFx7Glow(g, ax, ay, r, r, [B, M, W], a, 1); }
+  if (t < 260) { const k = t / 260, a = k < 0.3 ? k / 0.3 : 1 - (k - 0.3) / 0.7, r = 23 * (0.2 + 1.3 * k) / S; if (r > 1) 0 && ppFx7Glow(g, ax, ay, r, r, [B, M, W], a, 1); }
   const kopf = ppFx41K(t / d), hx = ax + (bx - ax) * kopf, hy = ay + (by - ay) * kopf;
   // Leuchtspur: wächst mit dem Pfeil, nach der Landung 320 ms ausblenden
   const aus = t <= d ? 1 : 1 - ppFx41K((t - d) / 320);
@@ -665,7 +665,7 @@ const PpFx41Surefire = ppR1Leinwand((g, t, sz, te) => {
   // Einschlag
   const w = t - d;
   if (w >= 0) {
-    if (w < 340) { const k = w / 340, a = k < 0.3 ? k / 0.3 : 1 - (k - 0.3) / 0.7, r = 45 * (0.2 + 1.3 * k) / S; if (r > 1) ppFx7Glow(g, bx, by, r, r, [B, M, W], a, 1); }
+    if (w < 340) { const k = w / 340, a = k < 0.3 ? k / 0.3 : 1 - (k - 0.3) / 0.7, r = 45 * (0.2 + 1.3 * k) / S; if (r > 1) 0 && ppFx7Glow(g, bx, by, r, r, [B, M, W], a, 1); }
     if (w < 380) { const k = w / 380, e = ppFx41Ease(k), r = 28 * (0.3 + 2.1 * e) / S, a = 1 - k; g.ring(bx, by, r, r + 1.2, W, a); g.ring(bx, by, r + 1.2, r + 2.6, B, a * 0.4); }
     if (w < 340) te.funken.forEach((f) => {
       const k = w / 340, e = ppFx41Ease(k), a = 1 - k, a0 = 6 + 40 * e, l = f.l * (0.4 + 0.6 * e) / S * 1.2, c = Math.cos(f.w), s = Math.sin(f.w);
@@ -694,7 +694,7 @@ const PP_FX41_SCHNITT = {
 const ppFx41Bloody = ppR1Leinwand((g, t, sz, te) => {
   const S = sz.S, cx = sz.cx, cy = sz.cy, C = te.C;
   const fk = t / 350;                                                       // Blitz: scaleX .1 → 1,2, Deckung 1 → 0
-  if (fk >= 0 && fk <= 1) { const sc = 0.1 + 1.1 * ppFx41Ease(fk); ppFx7Glow(g, cx, cy, 70 * sc / S, 25 / S, [C.dunkel, C.rosa, C.weiss], 0.8 * (1 - fk), 1); }
+  if (fk >= 0 && fk <= 1) { const sc = 0.1 + 1.1 * ppFx41Ease(fk); 0 && ppFx7Glow(g, cx, cy, 70 * sc / S, 25 / S, [C.dunkel, C.rosa, C.weiss], 0.8 * (1 - fk), 1); }
   const oeffnen = (verz, ms) => { const u = (t - verz) / ms; if (u < 0 || u > 1) return null; return { sy: 0.1 + 0.9 * ppFx41Ease(ppFx41K(u / 0.3)), a: u > 0.8 ? 1 - (u - 0.8) / 0.2 : 1 }; };
   const poly = (pts, sy, c, a) => ppFx7Poly(g, pts.map(([x, y]) => [cx + x / S, cy + y * sy / S]), c, a);
   const fl = oeffnen(80, 900);

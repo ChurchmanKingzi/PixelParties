@@ -38,6 +38,7 @@ function ppFx14Kf(u, stops, ease) {
 }
 /** Schein als Dither-Stufen (von außen nach innen), Deckung `a` (gedithert); `kx`/`ky` schneiden optional auf ein Rechteck zu. Wie `g.glow`, nur schneller (Wurzel statt hypot). */
 function ppFx14Glow(g, cx, cy, rx, ry, stufen, a = 1, p = 1, kx, ky) {
+  if (Math.max(rx, ry) >= 10) a *= 0.5;   // große Ovale nie opak: halbe Dichte (gedithert durchscheinend) — Spielgestalter-Entscheidung gegen deckende Ovale auf Karten
   cx = Math.round(cx); cy = Math.round(cy);
   if (rx < 0.6 || ry < 0.6 || a <= 0.02) return;
   const RX = Math.min(Math.ceil(rx), kx == null ? 1e9 : kx), RY = Math.min(Math.ceil(ry), ky == null ? 1e9 : ky), n = stufen.length, irx = 1 / rx, iry = 1 / ry;
@@ -261,7 +262,7 @@ const ppFx14Hammer = ppR1Leinwand((g, t, sz, te) => {
   const fu = (t - 330) / 450;
   if (fu >= 0 && fu <= 1) {
     const sx = ppFx14Kf(fu, [[0, 0.3], [0.35, 1.4], [1, 2]], PP_FX14_E.aus), sy = ppFx14Kf(fu, [[0, 0.3], [0.35, 1], [1, 1.3]], PP_FX14_E.aus), a = ppFx14Kf(fu, [[0, 1], [0.35, 0.85], [1, 0]], PP_FX14_E.aus);
-    ppFx14Glow(g, cx, cy, (70 * sx) / S, (25 * sy) / S, C.blitz, a, 1.1);
+    0 && ppFx14Glow(g, cx, cy, (70 * sx) / S, (25 * sy) / S, C.blitz, a, 1.1);
   }
   // Hammerkopf
   if (u <= 1) {
@@ -507,7 +508,7 @@ const ppFx14Laser = ppR1Leinwand((g, t, sz, te) => {
   const iu = (t - 540) / 460;
   if (iu >= 0 && iu <= 1) {
     const sc = ppFx14Kf(iu, [[0, 0.35], [0.25, 1.2], [0.6, 1.55], [1, 1.9]], E), a = ppFx14Kf(iu, [[0, 0], [0.25, 1], [0.6, 0.75], [1, 0]], E);
-    if (a > 0.04) ppFx14Glow(g, cx, cy, (55 * sc) / S, (55 * sc) / S, C.blitz, a, 1.2);
+    if (a > 0.04) 0 && ppFx14Glow(g, cx, cy, (55 * sc) / S, (55 * sc) / S, C.blitz, a, 1.2);
   }
   // Glutfunken
   for (const s of te.funken) {
