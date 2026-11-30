@@ -33,13 +33,13 @@
 // Alpha-Überblendung), 30 Bilder/s, ~1,1 s. Dann senkt sich die Figur des Gegners in ganzen Pixeln ein, „DUEL“ erscheint Buchstabe
 // für Buchstabe, dann der Name. Steht das Spielfeld, zieht sich die Karte stufenweise zurück und die Welle läuft rückwärts (~1 s).
 // Rasterzelle S: Hero-Pixel-Näherung (CLAUDE.md, Pixelgröße), eine Zelle = 8 × S.
-const PP_BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+const PP_ACAD_BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 function ppDitherTiles(S, cell) {
   const out = [];
   for (let lv = 0; lv <= 16; lv++) {
     const c = document.createElement('canvas'); c.width = cell; c.height = cell;
     const g = c.getContext('2d'); g.fillStyle = '#000000';
-    for (let y = 0; y < cell / S; y++) for (let x = 0; x < cell / S; x++) if (PP_BAYER4[(y % 4) * 4 + (x % 4)] < lv) g.fillRect(x * S, y * S, S, S);
+    for (let y = 0; y < cell / S; y++) for (let x = 0; x < cell / S; x++) if (PP_ACAD_BAYER4[(y % 4) * 4 + (x % 4)] < lv) g.fillRect(x * S, y * S, S, S);
     out.push(c);
   }
   return out;

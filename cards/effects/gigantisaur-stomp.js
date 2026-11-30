@@ -145,8 +145,8 @@ module.exports = {
         type: 'giant_dino_stomp', owner: target.owner,
         heroIdx: target.heroIdx, zoneSlot: tgtZoneSlot,
       });
-      // Optik (app-fx-72.jsx): der Fuß schlägt bei 380 ms ein (Wackeln, Quetschen, Staub, Risse) — der Schaden folgt kurz darauf.
-      await engine._delay(560);
+      // Optik (app-fx-72.jsx): der Fuß schlägt bei 720 ms ein (Wackeln, Quetschen, Staub, Risse) — der Schaden folgt kurz darauf.
+      await engine._delay(880);
 
       const dmgSource = { name: CARD_NAME, owner: pi, heroIdx, heroOwner: ctx.cardHeroOwner ?? pi };   // Als Befund 29.9.: Brettseite des Wirkers
       if (target.type === 'hero') {

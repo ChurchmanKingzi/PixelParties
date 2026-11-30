@@ -4975,8 +4975,9 @@ const ZONE_ANIM_SFX = {
   ],
   gewaltsame_erweckung:    { name: 'revive', opts: { rate: 0.9, volume: 0.9, category: null, dedupe: 250 } },
   giant_dino_stomp: [
-    { name: 'elem_wind', opts: { rate: 0.55, volume: 0.5, delay: 60, category: null, dedupe: 250 } },
-    { name: 'heavy_impact', opts: { rate: 0.45, volume: 1.0, delay: 400, category: null, dedupe: 250 } },
+    { name: 'elem_wind', opts: { rate: 0.45, volume: 0.5, delay: 120, category: null, dedupe: 250 } },
+    { name: 'heavy_impact', opts: { rate: 0.4, volume: 1.0, delay: 710, category: null, dedupe: 250 } },
+    { name: 'heavy_impact', opts: { rate: 0.3, volume: 0.8, delay: 790, category: null, dedupe: 60 } },
   ],
   spinor_crunch: [
     { name: 'slash', opts: { rate: 0.6, volume: 0.8, delay: 250, category: null, dedupe: 40 } },
