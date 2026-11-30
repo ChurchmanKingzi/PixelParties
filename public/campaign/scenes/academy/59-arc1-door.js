@@ -88,6 +88,7 @@ STORY.factText.rowan_x_room9_threshold = (s) => (s.flags || {}).umb_door_night
 // ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 // Hinweis am Morgen: Dmitri kommt vom Strand (er schläft erst bei Tag), erwähnt die Sternwarte
 scene("umb_star_tip", {
+  background: "commons_beach",
   steps: [
     { flag: "umb_star_heard" },
     { show: "dmitri" },
@@ -99,7 +100,7 @@ scene("umb_star_tip", {
 });
 
 scene("umb_stargazing", {
-  background: "old_observatory",
+  background: "old_observatory",   // BG fehlt: Old Observatory außen (Kuppel, Pinienpfad, Mauer dahinter); Ersatz: old_observatory (innen)
   steps: [
     { run: (s) => { s.flags.umb_star_done = true; s.flags.umb_star_heard = true; if (s.minutes >= HM(22, 38)) s.flags.umb_star_late = true; } },
     { goto: "old_observatory", travel: 0 },
@@ -247,7 +248,7 @@ scene("umb_stargazing", {
     PHOTO("umb_star_trails", "Star trails over the north ridge, with a short unbroken line of lamplight in Umbra House's end window", { who: [] }),
     { run: (s) => { s.flags.umb_lamp_seen = true; } },
     { text: "Inside, the club is putting the cap on the refractor. Pippa folds the tripod, takes Georgie by the dragon and steers her down the Tower path; Noor goes with them, explaining the difference between a satellite and a wish." },
-    { when: OR(F("umb_door_pact"), F("umb_door_declined")), text: "Viktor walks down the pine path with you as far as the row. He doesn't say anything. At the steps of bungalow 5 he stops." },
+    { when: OR(F("umb_door_pact"), F("umb_door_declined")), bg: "commons_beach", text: "Viktor walks down the pine path with you as far as the row. He doesn't say anything. At the steps of bungalow 5 he stops." },
     { when: F("umb_door_pact"), say: "viktor", text: "\"Half past ten.\"" },
     { when: F("umb_door_declined"), say: "viktor", text: "\"I'll tell you.\" A pause. \"Sunday, maybe. Whenever.\"" },
     { when: OR(F("umb_suggested_silas"), F("umb_said_leave")), text: "When you look round for Viktor, he has already gone, and not down the pine path." },
@@ -338,7 +339,7 @@ scene("umb_plate", {
 // S30 · DIE TÜR (Tag 25, 22:30 bis 00:47) · HÖHEPUNKT
 // ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 scene("umb_door", {
-  background: "old_observatory",
+  background: "old_observatory",   // BG fehlt: Old Observatory außen (Kuppel, Pinienpfad, Mauer dahinter); Ersatz: old_observatory (innen)
   steps: [
     { run: (s) => { s.flags.umb_door_night = true; s.flags.umb_door_done = true; } },
     { goto: "old_observatory", travel: 0 },
@@ -359,6 +360,7 @@ scene("umb_door", {
     { bg: "umbra_house" },
     { goto: "umbra_house", travel: 0 },
     { text: "The ridge path, the jungle closing over it, the fence. Viktor unwinds the garden wire at the cut place like a man opening a parcel he has opened before, and winds it up again behind you." },
+    { bg: "umbra_house" },   // BG fehlt: Umbra House innen (Spülküche, Küche, Flur, Treppe); Ersatz: umbra_house
     { text: "Round the back, the scullery shutter; over the sill; the kitchen, where nine years of dust have kept everything exactly where somebody left it on a Thursday." },
     { when: F("umb_took"), text: "In the hall, the coats on their hooks. You know which hook is empty. You don't look at it, and Viktor doesn't look at you not looking." },
     { when: NF("umb_took"), text: "In the hall, the coats on their hooks, the smoke-gray collars dark in the torchlight. Your own gray collar feels very thin." },
@@ -488,6 +490,7 @@ scene("umb_door", {
         SAY("viktor", "\"No.\" A long pause. \"Yes.\" Another. \"Mm.\""),
         AFF("viktor", 1, "Asked if he was all right")] },
       { text: "Walk him to the steps of five.", steps: [
+        { bg: "commons_beach" },
         { text: "You walk with him down to the row without saying anything. At bungalow 5 the porch light is off. Through the screen door you can see Ed asleep on his back with his hat on." },
         { show: "ed" },
         { text: "Viktor goes in without a sound and sets a second bottle of water down by Ed's bed, the way he does every night, and comes back out to the step." },
@@ -496,7 +499,9 @@ scene("umb_door", {
     ] },
     { time: 17 },
     { goto: "commons_room", travel: 0 },
+    { bg: "commons_beach" },
     { text: "You get back to the row at a quarter to one. On the porch of bungalow 6 a light is still on, and a blanket with a man in it lifts one hand an inch off a thermos as you go past." },
+    { bg: "commons_room" },
     { text: "In bungalow 7 you lie down in your clothes. Somewhere above you, in the dark, a crayon man in a big hat is holding a shovel taller than he is." },
     { scene: "sleep" }
   ]
@@ -522,6 +527,7 @@ scene("umb_viktor_sunday", {
 
 // Am Morgen nach der Tür: eine Zeile Müdigkeit
 scene("umb_after_door", {
+  background: "commons_room",   // Baylees Becher auf dem Koffer, Bungalow 7
   steps: [
     { flag: "umb_tired" },
     { when: (s) => s.day % 2 === 0, show: "baylee" },
@@ -660,7 +666,7 @@ scene("umb_boat", {
 });
 
 scene("umb_islet", {
-  background: "islet",
+  background: "boathouse",   // Aufbruch an der Slipanlage; goto islet wechselt nach Gull Rock
   steps: [
     { show: "saoirse" },
     SAY("saoirse", "\"Gull Rock.\" She is already swinging her legs over the side. \"There's nothing out there but seals and a hut, and the seals have better manners. Grab the bow.\""),
@@ -706,8 +712,7 @@ scene("umb_islet", {
 const WITH_V = (s) => { const w = (s.vars || {}).umb_caught_with; if (w) return w === "viktor";
   return !!(s.flags.umbra_entered || s.flags.umb_lookout || s.flags.umb_rope_held || s.flags.umb_ruins_night); };
 scene("umb_hearing", {
-  background: "chancellor_office",
-  steps: [
+  steps: [   // ohne Szenenbild: der Bote findet Rowan dort, wo er gerade ist; goto bringt ins Büro
     { flag: "umb_hearing_done" },
     { text: "A council runner with a sash finds you before you have got anywhere. \"The Chancellor's office,\" she says. \"Now, please.\" She doesn't say please as if it were a question." },
     { goto: "chancellor_office", travel: 0 },

@@ -151,6 +151,9 @@ const ENC_OK = (s, after, id, r) => PL_HERE(s) && s.minutes >= (s.vars["pl_enc"]
 // Wo Rowan gerade steht (für Texte, die davon abhängen): "d1"/"d2" in Dome 1/2, sonst "out" (Vorplatz bzw. übrige Karte)
 const AT = (s) => { try { if (typeof CMAP !== "undefined" && CMAP && CMAP.A && CMAP.A.id) { const id = CMAP.A.id; return id === "campus_west__1" ? "d1" : id === "campus_west__2" ? "d2" : "out"; } } catch (e) {}
   return s.location === "trial_dome_2" ? "d2" : "out"; };
+// Hintergrund draußen bei den Domes (Vorplatz, Bänke, Tür): das gemalte Bild des Vorplatzes. Der Ort der Geschichte ist dort
+// „trial_dome“, dessen Bild das Dome-Innere zeigt; in den Domes bleibt es beim Innenbild (roomBg). Erster Schritt der Pausen-Szenen.
+const PL_OUT = { when: (s) => AT(s) === "out", bg: "trial_domes_plaza" };
 // Tische: Dome und Platz JEDER Paarung einer Runde. Rowan am Feature-Tisch (Dome 2, 15/7), Georgie vorn in der Mitte von Dome 1, die
 // Paare aus R1T/R2T/R3T an ihren Tischen (dort sitzen sie auch auf der Karte), alle übrigen der Reihe nach an den freien Tischen
 // (Dome 1 zuerst). Nummern je Dome: vordere Reihe (y 7) Tisch 1–5 von links, hintere (y 13) Tisch 6–10 (wie DOME_TABLES in island.js).
@@ -227,6 +230,7 @@ scene("pl_call2", {
     ] },
     { end: true },
     { label: "here" },
+    PL_OUT,
     { show: "zeynep" },
     { text: "A handbell rings at the door of Dome 2: three brisk strokes, and the whole lawn goes quiet to listen." },
     { say: "zeynep", text: "\"First years, please! All thirty-eight! Round two. Pairings as posted, both doors.\"" },
@@ -255,6 +259,7 @@ scene("pl_fetch2", {
     { scene: "placement_r2" },
     { end: true },
     { label: "here" },
+    PL_OUT,
     { show: "zeynep" },
     { text: "Zeynep appears at your elbow, the ledger strapped shut under her arm." },
     { say: "zeynep", text: "\"Sixty seconds was some time ago, Mr. Vance. Eighteen tables are playing. Yours is waiting. So is Ms. Kirishima, and she is writing it down.\"" },
@@ -283,6 +288,7 @@ scene("pl_call3", {
     ] },
     { end: true },
     { label: "here" },
+    PL_OUT,
     { show: "zeynep" },
     { text: "The handbell, three strokes, from the door of Dome 2. Fewer people look up this time. The ones who do look at you." },
     { say: "zeynep", text: "\"First years, please! Round three, the last. Pairings as posted.\"" },
@@ -308,6 +314,7 @@ scene("pl_fetch3", {
     { scene: "placement_r3" },
     { end: true },
     { label: "here" },
+    PL_OUT,
     { show: "zeynep" },
     { text: "Zeynep is at your elbow, the ledger strapped shut under her arm. She does not say anything at all. She simply waits, and it works." },
     WITNESS(["zeynep", "hana"], "rowan_x_late_placement"),
@@ -334,6 +341,7 @@ scene("pl_sit", {
 // ── Fundstücke ──
 const BOARD_ROUND = (r) => [0, 1, 2, 3].map(i => ({ when: (s) => !!CHUNKS(s, r)[i], text: (s) => (i ? "" : "ROUND " + ORD[r] + ": ") + CHUNKS(s, r)[i] + " ·" }));
 scene("pl_board", {
+  background: "trial_domes_plaza",   // Ergebnistafel am Weg vor den Domes
   steps: [
     { text: "A blackboard on an easel beside the path, under a little tin roof. Somebody with beautiful handwriting keeps it in chalk: every result in the year, from both domes, as soon as Zeynep has stamped it." },
     ...BOARD_ROUND(1),
@@ -560,6 +568,7 @@ scene("pl_hana", {
 
 scene("pl1_rox", {
   steps: [
+    PL_OUT,
     { text: "Coach Delgado is leaning on the curve of Dome 2 with one foot flat against the wall behind her, stopwatch in her fist, timing something only she can see." },
     LEARN("rox_x_times_walks"),
     { say: "rox", text: "\"Rookie.\"" },
@@ -588,6 +597,7 @@ scene("pl1_rox", {
 
 scene("pl2_rox", {
   steps: [
+    PL_OUT,
     { when: (s)=>!PL_OVER(s, "branden", 2), show: "branden" },
     { text: (s) => "Coach Delgado sits at the end of the bench in Dome 1, elbows on her knees, watching " + (PL_OVER(s, "branden", 2) ? "the empty table where " + NM(s, "branden") + " has just finished" : NM(s, "branden") + "'s hands across the nearest table") + ", and nobody else's." },
     { say: "rox", text: "\"Rookie.\" Without turning her head. \"Ten years old. Quick hands, quicker mouth. One of those I can work with.\"" },
@@ -617,7 +627,7 @@ const NK = (pid) => (s) => "pl_next_" + pid + "_" + PL_PH(s);
 const PAIRED = (pid, lines) => { const c = (s) => NEXT(pid)(s) && !s.flags[NK(pid)(s)];
   return [...lines.map(l => Object.assign({}, LN(l), { when: c })), { when: c, run: (s) => { s.flags[NK(pid)(s)] = true; } }]; };
 const AFTER = (id, o) => scene(id, { steps: [
-  { show: o.show, for: 3 },
+  PL_OUT, { show: o.show, for: 3 },
   ...[].concat(...Object.entries(o.next || {}).map(([pid, lines]) => PAIRED(pid, lines))),
   { when: (s) => !!s.flags[id], jump: "again" },
   ...o.full.map(LN), { flag: id }, { time: o.time || 4 }, { end: true },
@@ -786,6 +796,7 @@ AFTER("pla1_freya-viktor", { show: ["freya", "viktor"],
 // ── Pause 1: Einzelne mit eigener Szene ──
 scene("pl1_rana", {
   steps: [
+    PL_OUT,
     { when: (s)=>!!s.flags["pl1_rana_done"], jump: "again" },
     { text: "Behind the first dome, where the path gives up and the ferns begin, Rana is sitting on the curb with her deck in her lap." },
     { text: (s) => "She is cutting the same three cards to the top, over and over, without looking at them. From inside both domes comes the murmur of " + GAMES(OPEN(s, 1)) + " that " + (OPEN(s, 1) === 1 ? "is" : "are") + " still going." },
@@ -854,6 +865,7 @@ scene("pl1_rana", {
 const BAY1 = (s) => !PL_OVER(s, "baylee", 1);
 scene("pl1_nathan", {
   steps: [
+    PL_OUT,
     { when: (s)=>!!s.flags["pl_enc_nathan"], jump: "again" },
     { show: "nathan", for: 4 },
     { say: "nathan", text: "\"ROWAN!\"" },
@@ -915,6 +927,7 @@ scene("pl1_nathan", {
 // an ihrem Tisch, sonst an der Ergebnistafel.
 scene("pl1_branden", {
   steps: [
+    PL_OUT,
     { when: (s)=>!!s.flags["pl_enc_branden"], jump: "again" },
     { show: "branden", for: 4 },
     { text: "Something small and flame-haired hits you at waist height." },
@@ -970,6 +983,7 @@ scene("pl1_branden", {
 
 scene("pl1_hedda", {
   steps: [
+    PL_OUT,
     { show: "hedda" },
     ...PAIRED("hedda", [MET("hedda", "Hedda Njord"), ["hedda", "\"Vance! We're paired! It's on the board! For the record, I'm not a loser. I'm a pre-winner.\""]]),
     { when: (s)=>!!s.flags["pl1_hedda_seen"], jump: "again" },
@@ -1003,6 +1017,7 @@ scene("pl1_hedda", {
 
 scene("pl1_tomi", {
   steps: [
+    PL_OUT,
     { show: "tomi" },
     N("{^tomi} has set up shop on an upturned crate beside the results board, binder open on his knees, pencil behind one ear, doing brisk trade in nothing anybody could name."),
     { when: UN("tomi"), say: "tomi", alias: AL.tomi, text: "\"Tomi. Tomás Reyes, bungalow five, the book, the binder, the whole operation.\"" },
@@ -1042,6 +1057,7 @@ scene("pl1_tomi", {
 
 scene("pl1_freddie", {
   steps: [
+    PL_OUT,
     { show: "freddie" },
     { when: (s)=>!!s.flags["pl1_freddie_seen"], jump: "again" },
     N("On the side bench of Dome 1 {freddie} sits cross-legged with a sketchbook, goggles pushed up on her head, drawing somebody as a hermit crab."),
@@ -1065,6 +1081,7 @@ scene("pl1_freddie", {
 
 scene("pl1_inya", {
   steps: [
+    PL_OUT,
     { show: "inya" },
     { when: (s)=>!!s.flags["pl1_inya_seen"], jump: "again" },
     N("{^inya} is doing calf stretches against the wall of Dome 1, as if the placements were a footrace."),
@@ -1097,6 +1114,7 @@ scene("pl1_inya", {
 
 scene("pl1_anni", {
   steps: [
+    PL_OUT,
     { show: "anni" },
     ...PAIRED("anni", [MET("anni", "Anneliese Brandt"), ["anni", "\"Mr. Vance. We are paired for round two.\" She closes the booklet on her pen to keep the page. \"I should tell you now that I intend not to hesitate.\""]]),
     { when: (s)=>!!s.flags["pl1_anni_seen"], jump: "again" },
@@ -1122,6 +1140,7 @@ scene("pl1_anni", {
 
 scene("pl1_ed", {
   steps: [
+    PL_OUT,
     { show: "ed" },
     { when: (s)=>!!s.flags["pl1_ed_seen"], jump: "again" },
     N("{^ed} is lying flat on his back along the side bench of Dome 2, hat on his chest, staring straight up at the lattice of the roof."),
@@ -1159,6 +1178,7 @@ scene("pl1_ed", {
 
 scene("pl1_tobias", {
   steps: [
+    PL_OUT,
     { show: "tobias" },
     ...PAIRED("tobias", [MET("tobias", "Tobias Crowe"), ["tobias", "\"Crowe. Tobias. We're on the board together.\" He does not get up. \"Round two. Sid's looking forward to it.\""], LEARN("tobias_deck")]),
     { when: (s)=>!!s.flags["pl1_tobias_seen"], jump: "again" },
@@ -1188,6 +1208,7 @@ scene("pl1_tobias", {
 
 scene("pl1_ashton", {
   steps: [
+    PL_OUT,
     { show: "ashton" },
     { when: (s)=>!!s.flags["pl1_ashton_seen"], jump: "again" },
     { text: "A tall boy with violet hair is walking a short line up and down the grass as if it were a drawing room, a rose in his lapel, squaring a deck that has been square for some time." },
@@ -1221,6 +1242,7 @@ scene("pl1_ashton", {
 
 scene("pl1_jessica", {
   steps: [
+    PL_OUT,
     { show: "jessica" },
     ...PAIRED("jessica", [MET("jessica", "Jessica Montclair"), ["jessica", "\"And the board has paired us, Mr. Vance. Round two.\" A small, finished smile. \"I had rather hoped it would. I read it before I read anything else.\""]]),
     { when: (s)=>!!s.flags["pl1_jessica_seen"], jump: "again" },
@@ -1254,6 +1276,7 @@ scene("pl1_jessica", {
 
 scene("pl1_fiona", {
   steps: [
+    PL_OUT,
     { show: "fiona" },
     ...PAIRED("fiona", [MET("fiona", "Fiona Blackwood"), ["fiona", "\"Mr. Vance. The board has chosen us for each other. I approve of the board.\""]]),
     { when: (s)=>!!s.flags["pl1_fiona_seen"], jump: "again" },
@@ -1285,6 +1308,7 @@ scene("pl1_fiona", {
 
 scene("pl1_sammy", {
   steps: [
+    PL_OUT,
     { show: "sammy" },
     ...PAIRED("sammy", [MET("sammy", "Sammy Counts"), ["sammy", "\"We're paired.\" Low and slow. Then, in a quite different voice: \"Round two. Me and you. I've been practicing a face.\""], LEARN("sammy_x_practices_ominous")]),
     { when: (s)=>!!s.flags["pl1_sammy_seen"], jump: "again" },
@@ -1315,6 +1339,7 @@ scene("pl1_sammy", {
 
 scene("pl1_maisie", {
   steps: [
+    PL_OUT,
     { show: "maisie" },
     { when: (s)=>!!s.flags["pl1_maisie_seen"], jump: "again" },
     N("{^maisie} is kneeling in the grass with the cover off a junction box at the foot of Dome 2, her welding goggles pushed up into her hair."),
@@ -1409,6 +1434,7 @@ AFTER("pla2_cas-victoria", { show: ["cas", "victoria"],
 // Pause 2: Einzelne
 scene("pl2_rana", {
   steps: [
+    PL_OUT,
     { when: (s)=>!!s.flags["pl2_rana_done"], jump: "again" },
     { when: GEO_LIVE, show: ["georgie", "gideon"] },
     { when: GEO_LIVE, text: (s) => "Rana is on the side bench of Dome 1 with her knees drawn up, watching " + NM(s, "georgie") + " take apart " + NM(s, "gideon") + ". She is biting her nails, steadily, down to the quick." },
@@ -1461,6 +1487,7 @@ scene("pl2_rana", {
 
 scene("pl2_inya", {
   steps: [
+    PL_OUT,
     { show: "inya" },
     { when: (s)=>!!s.flags["pl2_inya_seen"], jump: "again" },
     N("{^inya} is sitting on the ground with her back against the wall of Dome 1, a notebook on her knee, writing nothing in it."),
@@ -1483,6 +1510,7 @@ scene("pl2_inya", {
 
 scene("pl2_nathan", {
   steps: [
+    PL_OUT,
     { show: "nathan" },
     { when: (s)=>!!s.flags["pl2_nathan_done"], jump: "again" },
     { say: "nathan", text: "\"TWO AND OH! Me! The camera girl from Rare Hall! She kept waving at her camera, so I kept waving at it too, and I STILL won! Is that sportsmanship? I think that's sportsmanship!\"" },
@@ -1521,6 +1549,7 @@ scene("pl2_nathan", {
 
 scene("pl2_baylee", {
   steps: [
+    PL_OUT,
     { show: "baylee" },
     N("{^baylee} is sitting on the grass with his back against the curve of Dome 2, hat tipped forward, perfectly still."),
     { say: "baylee", text: "\"Hey.\"" },
@@ -1543,6 +1572,7 @@ scene("pl2_baylee", {
 
 scene("pl2_tomi", {
   steps: [
+    PL_OUT,
     { show: "tomi" },
     N("{^tomi} is back on his crate by the board. The binder has acquired a second binder.", { when: (s) => !!s.flags["pl1_tomi_seen"] }),
     N("{^tomi} has set up shop on an upturned crate beside the results board, two binders open on his knees, pencil behind one ear.", { when: (s) => !(s.flags["pl1_tomi_seen"]) }),
@@ -1576,6 +1606,7 @@ const PL_RANKS = { WWW: 108, WWL: 112, WLW: 116, LWW: 120, WLL: 126, LWL: 130, L
 const PL_RANK_IF = (s, won) => PL_RANKS[(R1W(s) ? "W" : "L") + (R2W(s) ? "W" : "L") + (won ? "W" : "L")];
 scene("pl2_livvie", {
   steps: [
+    PL_OUT,
     { show: "livvie" },
     { text: "On the back bench of Dome 2 a girl with a clipboard is keeping a column of figures for the whole year, both domes, in pencil, with the concentration of somebody balancing a till." },
     { when: UN("livvie"), say: "livvie", alias: AL.livvie, text: "\"Livvie. Thana. Bungalow three. Sorry, I'm in the middle of you.\"" },
@@ -1600,6 +1631,7 @@ scene("pl2_livvie", {
 
 scene("pl2_hedda", {
   steps: [
+    PL_OUT,
     { show: "hedda" },
     ...PAIRED("hedda", [["hedda", "\"And we're paired. Last round. I've named it the Pre-Winners' Final. It's on the petition.\""]]),
     { when: UN("hedda"), say: "hedda", alias: AL.hedda, text: "\"Hedda Njord. Petitions. Don't make the face, everybody makes the face.\"" },
@@ -1628,6 +1660,7 @@ scene("pl2_hedda", {
 
 scene("pl2_sammy", {
   steps: [
+    PL_OUT,
     { show: "sammy" },
     ...PAIRED("sammy", [["sammy", "\"And then there's you. Last round.\" He does a face. It is mostly eyebrows. \"I've been practicing.\""]]),
     N("{^sammy} is standing by the results board, very straight, practicing looking ominous at it."),
@@ -1651,6 +1684,7 @@ const TRIXIE_LOST = { viktor: "\"I lost to the man with the compass. He drew my 
   maisie: "\"I lost to Maisie! Her robots ran on credit and the credit didn't run out! She said that's never happened before.\"" };
 scene("pl2_trixie", {
   steps: [
+    PL_OUT,
     { show: "trixie" },
     ...PAIRED("trixie", [["trixie", "\"We're paired! Last round! Sorry in advance! Again!\""]]),
     N("{^trixie} is sitting cross-legged in the clover at the edge of the lawn, explaining something to it."),
@@ -1669,6 +1703,7 @@ scene("pl2_trixie", {
 
 scene("pl2_maisie", {
   steps: [
+    PL_OUT,
     { show: "maisie" },
     ...PAIRED("maisie", [MET("maisie", "Maisie Voltage"), ["maisie", "\"We're paired, love. Last round. Me and you.\" She screws a cover back on. \"Mind, I'm warmed up now.\""]]),
     N("{^maisie} is kneeling by the door of Dome 2 with the cover off something electrical and her welding goggles pushed up into her hair."),
@@ -1684,6 +1719,7 @@ scene("pl2_maisie", {
 
 scene("pl2_leona", {
   steps: [
+    PL_OUT,
     { show: "leona" },
     ...PAIRED("leona", [MET("leona", "Leona"), ["leona", "\"We're paired. Last round. You'll forget my face before the end of it. Everybody does; it's restful.\""], LEARN("leona_x_people_forget_her")]),
     { text: "A girl you are almost sure you have seen before is sitting on the bench by the path with a satchel and a paperback. You could not describe her to anyone." },
@@ -1709,6 +1745,7 @@ scene("pl2_leona", {
 
 scene("pl2_dmitri", {
   steps: [
+    PL_OUT,
     { show: "dmitri" },
     ...PAIRED("dmitri", [MET("dmitri", "Dmitri Volkov"), ["dmitri", "\"We are paired.\" He does not open his eyes. \"Last round. I am resting them for it. It is the only preparation I trust.\""]]),
     { text: "A hollow-eyed boy under a blanket is lying full length on the bench in the shade with his eyes closed." },
@@ -1723,6 +1760,7 @@ scene("pl2_dmitri", {
 
 scene("pl2_gideon", {
   steps: [
+    PL_OUT,
     { show: "gideon" },
     { text: "A boy in white gloves stands by the results board, reading the whole of it, both domes, with the polite attention he might give a menu in a language he despised." },
     { when: UN("gideon"), say: "gideon", alias: AL.gideon, text: "\"Gideon Pryce. The Tower. You will have heard, or you will.\"" },
@@ -1800,6 +1838,7 @@ AFTER("pl2_anni", { show: ["anni"],
 const TO_FEATURE = [N("She walks you into Dome 2, between the tables that are still playing, to the empty feature table on its blue carpet.", { when: (s)=>AT(s) !== "d2" })];
 scene("pl2_pippa", {
   steps: [
+    PL_OUT,
     { when: (s)=>!!s.flags["pl_enc_pippa"], jump: "again" },
     { show: "pippa", for: 4 },
     { text: "A camera shutter goes off right beside your ear." },
@@ -1857,6 +1896,7 @@ scene("pl2_pippa", {
 // Begegnung: Freddie (verlor gegen Eberhart, hat sich die Arme im Seerosenteich östlich der Arena gekühlt; dort steht sie die ganze Pause)
 scene("pl2_freddie", {
   steps: [
+    PL_OUT,
     { when: (s)=>!!s.flags["pl_enc_freddie"], jump: "again" },
     { show: "freddie", for: 4 },
     N("Somebody drips on you. It is {freddie}, goggles pulled down over her eyes, wet to both elbows, holding a sketchbook carefully above her head."),
@@ -2026,6 +2066,7 @@ const R3OPP = {
   sammy: ["\"Well played.\" The low voice. Then the ordinary one: \"No, really. That was good.\"", "\"I won.\" In his ordinary voice, astonished. \"As foretold. I foretold it about four seconds ago.\""] };
 scene("pl3_opp", {
   steps: [
+    PL_OUT,
     ...Object.keys(R3OPP).map(id => ({ when: (s)=>Y3(s) === id, show: id })),
     { text: (s) => CAP(NM(s, Y3(s) || "nathan")) + " has come out of the dome after you, and is waiting for the cards like everybody else." },
     ...[].concat(...Object.entries(R3OPP).map(([id, [w, l]]) => [
@@ -2037,6 +2078,7 @@ scene("pl3_opp", {
 
 scene("pl3_rana", {
   steps: [
+    PL_OUT,
     { show: "rana" },
     { when: (s) => !!s.flags["pl1_rana_done"], text: "Rana is back on the curb behind Dome 1, cutting three cards to the top." },
     { when: (s) => !(s.flags["pl1_rana_done"]), text: "Behind Dome 1, where the path gives up and the ferns begin, Rana is sitting on the curb, cutting three cards to the top." },
@@ -2050,6 +2092,7 @@ scene("pl3_rana", {
 
 scene("pl3_tomi", {
   steps: [
+    PL_OUT,
     { show: "tomi" },
     N("{^tomi} is on his crate by the board with three binders now, paying out to nobody in particular."),
     { say: "tomi", text: "\"Oh and three! Paid in full, borrowed deck back with a thank-you note. Retired.\"" },
@@ -2062,6 +2105,7 @@ scene("pl3_tomi", {
 
 scene("pl3_nathan", {
   steps: [
+    PL_OUT,
     { show: "nathan" },
     { when: (s)=>Y3(s) === "nathan", jump: "derby" },
     { say: "nathan", text: "\"Bell got me! She looked at my cards like they owed her money! Two and one, though. TWO AND ONE, Rowan!\"" },
@@ -2078,6 +2122,7 @@ scene("pl3_nathan", {
 // Begegnung: Inya (3–0, als Erste fertig nach Rowan)
 scene("pl3_inya", {
   steps: [
+    PL_OUT,
     { when: (s)=>!!s.flags["pl_enc_inya"], jump: "again" },
     { show: "inya", for: 4 },
     N("Somebody falls into step beside you without a word. {^inya}, hands in her hoodie pocket, the clip in her hair slightly askew, as if she had been running."),
@@ -2191,6 +2236,7 @@ scene("pl_final", {
 // ── Nach den Placements (bis zum Abendessen): ein paar bleiben noch auf dem Rasen ──
 scene("pl3_georgie", {
   steps: [
+    PL_OUT,
     N("{^georgie} sits at the very edge of the grass with the dragon in her lap and her deck box shut, looking like somebody who has just been let out of somewhere."),
     { when: UN("georgie"), say: "georgie", alias: AL.georgie, text: "\"You're Rowan Vance. They read it out on the Quad. I'm Georgie.\" She goes pink. \"Santa. Georgie Santa.\"" },
     MET("georgie", "Georgie Santa"),
@@ -2223,6 +2269,7 @@ scene("pl3_georgie", {
 
 scene("pl3_branden", {
   steps: [
+    PL_OUT,
     { when: UN("branden"), say: "branden", alias: AL.branden, text: "\"I'm Branden Sunflower and I'm NOT TALKING ABOUT IT.\"" },
     MET("branden", "Branden Sunflower"),
     { say: "branden", text: "\"She said SORRY. Ten times now! And this one COUNTED!\"" },
@@ -2244,6 +2291,7 @@ scene("pl3_branden", {
 
 scene("pl3_ashton", {
   steps: [
+    PL_OUT,
     { when: UN("ashton"), say: "ashton", alias: AL.ashton, text: "\"Ashton Beaumont-Lyle. You'll know the name. If you don't, nobody does.\"" },
     MET("ashton", "Ashton Beaumont-Lyle"),
     { say: "ashton", text: "\"One and two, Vance. I lost the two best-dressed games on the island and won the dullest one.\"" },
@@ -2258,6 +2306,7 @@ scene("pl3_ashton", {
 
 scene("pl3_jessica", {
   steps: [
+    PL_OUT,
     { when: UN("jessica"), say: "jessica", alias: AL.jessica, text: "\"Mr. Vance. Jessica Montclair. You were read out on the Quad, and one does listen.\"" },
     MET("jessica", "Jessica Montclair"),
     { say: "jessica", text: "\"Two and one. Respectable, which is what I was sent here to be.\"" },

@@ -51,6 +51,7 @@ const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLEN
 // Verträglichkeit: In Fionas Truth-or-Dare-Abend (anderer Strang) ist Sammy ihr ergebener Fan; das passt zu jeder Stufe
 // ab 1 (ab Stufe 2 sitzt er neben ihr statt zehn Schritte dahinter). Seine Notizbuch-Nummern (17, 31 …) sind frei gewählt.
 scene("sf_shadow", {
+  background: "quad",
   steps: [
     { when: (s)=>(s.vars["sf_stage"]||0) >= 1, end: true },
     { text: "The Club Fair has turned the Quad into a maze of trestle tables, bunting and people with clipboards. At the swim squad's table somebody is blowing a whistle for no reason at all." },
@@ -213,6 +214,7 @@ scene("sf_shadow", {
 });
 
 scene("sf_lesson", {
+  background: "commons_beach",
   steps: [
     { when: (s)=>(s.vars["sf_stage"]||0) >= 2, end: true },
     { text: "The row is blue with evening. On the porch of bungalow 4 a candle burns on the rail, and a workbench covered in projector parts hums to itself behind it." },
@@ -367,6 +369,7 @@ scene("sf_lesson", {
 });
 
 scene("sf_defend", {
+  background: "quad",   // Ladder Board auf dem Quad
   steps: [
     { when: (s)=>(s.vars["sf_stage"]||0) >= 3, end: true },
     { text: "The ladder board on the Quad finished its morning clatter five minutes ago, and half the first year is standing in front of it looking for its own name." },
@@ -494,6 +497,7 @@ scene("sf_defend", {
 });
 
 scene("sf_friends", {
+  background: "commons_beach",
   steps: [
     { when: (s)=>(s.vars["sf_stage"]||0) >= 4, end: true },
     { text: "It is late, and the row has gone quiet. On the steps of bungalow 4 a single candle burns in a jar." },

@@ -71,6 +71,7 @@ if (typeof window !== "undefined") {
 
 // Ersetzt sleep aus 14-14-day1-commons.js (dort endete Tag 1 mit gameOver).
 scene("sleep", {
+  background: "commons_room",   // Bungalow 7 (dayEnd schickt von überall hierher)
   steps: [
     { fx: "fadeout", ms: 700 },
     // erste Nacht (auch wenn first_night über Mitternacht läuft und s.day schon 2 ist): pp_day2_note fehlt noch

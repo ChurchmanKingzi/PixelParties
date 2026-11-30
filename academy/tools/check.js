@@ -40,5 +40,7 @@ async function runOnce(id, seed, preset) {
 (async () => {
   const ids = Object.keys(STORY.scenes).filter(id => !want.length || want.includes(id)); let n = 0;
   for (const id of ids) for (let k = 0; k < 40; k++) { const preset = k % 4 === 1 ? { follow_nathan: true, follow_baylee: true } : k % 4 === 2 ? { ['met_' + id.replace(/^[a-z]+_/, '')]: true } : {}; await runOnce(id, k * 7919 + 17, preset); n++; }
+  // Hintergründe (tools/bg-check.js): jeder Ort und jeder Szenen-Hintergrund muss auf ein gemaltes Bild führen
+  if (!want.length) { try { for (const e of require('./bg-check').check().errors) err('BG: ' + e); } catch (e) { err('BG: bg-check.js warf: ' + e.message); } }
   const list = [...errs]; console.log(ids.length + ' Szenen, ' + n + ' Durchläufe, ' + list.length + ' Fehler'); for (const e of list.slice(0, 80)) console.log('  ' + e); if (list.length) process.exitCode = 1;
 })();

@@ -822,6 +822,7 @@ scene("ff_walk", {
     { flag: "ff_walked" },
     { show: "freya" },
     { text: "You get her up. She is taller than you remembered and leans on you entirely, an arm round your neck, the bottle still in her other hand until you take it off her, which she allows." },
+    { bg: "beach_cove" },   // BG fehlt: die Landzunge (Headland) zwischen Driftwood Cove und den Commons; Ersatz: beach_cove
     { text: "Trixie lights you to the top of the headland with a lantern and then goes back for the cups. After that it is just the two of you, the rocks, and the moon." },
     { when: (s) => !!s.flags.bf_walked_freya, say: "freya", text: "\"Hedda says you're the one who didn't try anything after the bonfire.\" With great dignity, to the moon. \"I said I'd buy you a drink. I've bought you nineteen. Nineteen cups.\"" },
     // sie flirtet, ungeheuerlich, nach Stand
@@ -932,6 +933,7 @@ scene("ff_door_fail", {
 
 // ───────────────────────── Der Morgen danach (Tag 13) ─────────────────────────
 scene("ff_wake", {
+  background: "commons_room",
   steps: [
     { flag: "ff_wake" },
     { when: (s) => !!s.flags.ff_door_fail, think: "Morning. I remember Hedda's torch. I remember all of it." },
@@ -940,7 +942,7 @@ scene("ff_wake", {
   ]
 });
 scene("ff_dawn", {
-  background: "commons_beach",
+  background: "commons_shore",   // Strand hinter der Reihe, Freya kommt aus dem Meer
   steps: [
     { flag: "ff_dawn_done" },
     { show: "freya" },
