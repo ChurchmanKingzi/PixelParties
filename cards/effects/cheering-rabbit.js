@@ -7,13 +7,19 @@
 //  „Corresponding Hero" = der Held, in dessen Support Zone das Kaninchen steht (Brettseite des Platzes).
 //
 //  ── „FIRST ATTACK OR SPELL IT USES EACH TURN" ───────────────────────────
-//  Die Engine zählt je Held und Zug, wie viele Attacks/Spells er benutzt hat (`heldWuerfeDiesenZug`, gezählt NACH der Auflösung, in `zaehleAlsArt`). Ausnahme: Effekte, die nur
-//  als Attack/Spell ZÄHLEN (Alice, Broghan …), zählen VOR ihrer Auflösung; dann gilt der Wurf als erster, wenn der eine gezählte genau er selbst ist (`hero._wuerfeLetzter`). Solange das 0 ist, ist die Karte, die
-//  gerade aufgelöst wird (`_currentResolvingPlayName`), der erste Wurf — auch ein ganz negierter oder abgebrochener Wurf zählt als benutzt, sobald er die Zählung erreicht.
+//  Die Engine zählt je Held und Zug, wie viele Attacks/Spells er benutzt hat (`heldWuerfeDiesenZug`, `zaehleAlsArt`), und sagt, welcher Wurf gerade aufgelöst wird (`laufenderWurf`):
+//  • Gespielte Attack-/Spell-Karte (Auflösungsstapel, auch Sofort-Güsse: Victory Phoenix Cannon, Archibald, Nieht …): wird NACH der Auflösung gezählt — sie ist der erste Wurf, solange
+//    der Zähler 0 ist und die Quelle die aufgelöste Karte ist. Auch ein ganz negierter oder abgebrochener Wurf zählt als benutzt, sobald er die Zählung erreicht.
+//  • Effekt, der nur als Attack/Spell ZÄHLT (Alice, Broghan, Brackle, Heragas, Patty, Arthor; Bamboo Staff, Sacrificial Dagger, Infected Greatmaw, Javelin Throw, Sword in a Bottle,
+//    Future Tech Fists, Alluring Light …: `alsAttackKette`/`alsSpellKette`): wird VOR der Auflösung gezählt — er ist der erste Wurf, wenn der Zähler genau 1 (er selbst) ist. Jeder
+//    Schaden des Helden während dieses Wurfs gehört dazu (auch wenn die Quelle den Heldennamen trägt: Bamboo Staff, Dagger, Greatmaw, Alluring Light).
+//  • Läuft darunter noch ein ANDERER (ungezählter) Wurf desselben Helden, ist der innere nie der erste (Victory Phoenix Cannon → Magic Arrows, Nieht → Bonus-Attack).
+//  Befund 30.11.: vorher wurde nach Namen geraten — Alice & Co. bekamen den Bonus nie, Bamboo Staff/Dagger/Greatmaw/Alluring Light weiter nie, Folgegüsse im ersten Wurf zusätzlich.
+//  Heldeneffekte, die NICHT als Attack/Spell gelten (Siphem, Vena, Feral, Bakhm, Rha'Bi …), sind kein Wurf: kein Bonus.
 //  Ein Wurf, den der Klon (Clone) kopiert, ist kein Gebrauch des Helden: die Kopie bekommt den Bonus nicht (die Quelle ist der Klon).
 //
 //  ── „50 ADDITIONAL DAMAGE" ──────────────────────────────────────────────
-//  JEDER Schadensvorgang dieser Karte, dessen Quelle der Held ist (`quelleIstHeld`) und dessen Name die aufgelöste Karte ist, bekommt +50 — gegen ALLE Ziele eines Flächenschlags und für ALLE
+//  JEDER Schadensvorgang des ersten Wurfs, dessen Quelle der Held ist (`quelleIstHeld`), bekommt +50 — gegen ALLE Ziele eines Flächenschlags und für ALLE
 //  aufeinanderfolgenden Treffer (Chain Lightning & Co.). Helden-Ziele über `beforeDamage` (True Damage: `beforeTrueDamage`, nur Erhöhungen), Kreaturen-Ziele über `beforeCreatureDamageBatch`; `modifyAmount(+50)` (flat, „Punkt vor Strich":
 //  Verdopplungen verdoppeln den Bonus nicht, Abzüge des Ziels wirken). Nur Schaden > 0 (kein Bonus auf einen Treffer, der 0 ist), nie auf den Helden selbst (Rückstoß), nie Status-Schaden
 //  (Gift/Brand), nie Schaden anderer Quellen (Surprises, Kreaturen).
@@ -27,31 +33,27 @@ const BONUS = 50;
 const KEIN_WURF_SCHADEN = new Set(['status', 'burn', 'poison', 'recoil', 'bleed']);
 
 /** Das Kaninchen leuchtet einmal je Wurf auf (nicht je Treffer). */
-function anzeigen(ctx) {
+function anzeigen(ctx, wurf) {
   const engine = ctx._engine;
-  const key = `${engine.gs.turn}:${engine._currentResolvingPlayName()}`;
+  const key = `${engine.gs.turn}:${wurf?.name}`;
   if (ctx.card._cheerKey === key) return;
   ctx.card._cheerKey = key;
   companionGlow(engine, ctx.card);
 }
 
-/** Gilt der Bonus für diesen Treffer? `quelle` = Schadensquelle, `typ` = Schadenstyp. */
-function bonusGilt(ctx, quelle, typ, hero) {
+/** Der Wurf, zu dem dieser Treffer gehört, wenn er der erste Attack/Spell des Helden in diesem Zug ist — sonst `null`. `quelle` = Schadensquelle, `typ` = Schadenstyp. */
+function ersterWurf(ctx, quelle, typ, hero) {
   const engine = ctx._engine;
-  if (KEIN_WURF_SCHADEN.has(typ)) return false;
-  if (!quelle) return false;
+  if (KEIN_WURF_SCHADEN.has(typ)) return null;
+  if (!quelle) return null;
   const seite = ctx.cardHeroOwner ?? ctx.card.owner;
-  if (!engine.quelleIstHeld(quelle, seite, ctx.cardHeroIdx)) return false;
+  if (!engine.quelleIstHeld(quelle, seite, ctx.cardHeroIdx)) return null;
+  const wurf = engine.laufenderWurf(seite, ctx.cardHeroIdx);
+  if (!wurf || wurf.andere > 0) return null;                            // kein Wurf, oder ein früherer Wurf dieses Helden läuft noch (Folgeguss)
   const n = engine.heldWuerfeDiesenZug(hero);
-  // Effekte, die nur als Attack/Spell ZÄHLEN (Alice, Broghan … über `alsAttackKette`/`alsSpellKette`), sind keine gespielte Karte (kein Eintrag im Auflösungsstapel)
-  // und werden VOR ihrer Auflösung gezählt: Sie sind der erste Wurf, wenn der eine gezählte Wurf genau sie selbst ist (Befund 30.11.: Alice bekam den Bonus nie).
-  if (engine._zaehltAlsArt(quelle)) {
-    const name = quelle.name || quelle.cardName;
-    return n === 0 || (n === 1 && hero._wuerfeLetzter === name);
-  }
-  const aufgeloest = engine._currentResolvingPlayName();
-  if (!aufgeloest || (quelle.name !== aufgeloest && quelle.cardName !== aufgeloest)) return false;
-  return n === 0;
+  if (wurf.art) return (wurf.eigen && n === 1) ? wurf : null;           // als Attack/Spell gezählter Effekt dieses Helden: VOR der Auflösung gezählt
+  if (quelle.name !== wurf.name && quelle.cardName !== wurf.name) return null;
+  return (wurf.eigen !== false && n === 0) ? wurf : null;               // gespielte Karte: NACH der Auflösung gezählt (`eigen` null = Weg ohne Wirker-Angabe)
 }
 
 module.exports = {
@@ -63,9 +65,10 @@ module.exports = {
       const hero = ctx.attachedHero;
       if (!hero?.name || !(hero.hp > 0) || !(ctx.amount > 0)) return;
       if (ctx.target === hero) return;                                  // Rückstoß/Selbstschaden: kein Schaden, „den der Held austeilt"
-      if (!bonusGilt(ctx, ctx.source, ctx.type, hero)) return;
+      const wurf = ersterWurf(ctx, ctx.source, ctx.type, hero);
+      if (!wurf) return;
       ctx.modifyAmount(BONUS);
-      anzeigen(ctx);
+      anzeigen(ctx, wurf);
     },
 
     /** True Damage (Rockfall, Piercer of Heavens, Surefire Shot …): „cannot be reduced or negated" schützt nur vor Senkungen — der Bonus ERHÖHT (Engine `beforeTrueDamage`). */
@@ -74,9 +77,10 @@ module.exports = {
       const hero = ctx.attachedHero;
       if (!hero?.name || !(hero.hp > 0) || !(ctx.amount > 0)) return;
       if (ctx.target === hero) return;
-      if (!bonusGilt(ctx, ctx.source, ctx.type, hero)) return;
+      const wurf = ersterWurf(ctx, ctx.source, ctx.type, hero);
+      if (!wurf) return;
       ctx.modifyAmount(BONUS);
-      anzeigen(ctx);
+      anzeigen(ctx, wurf);
     },
 
     beforeCreatureDamageBatch: (ctx) => {
@@ -85,9 +89,10 @@ module.exports = {
       if (!hero?.name || !(hero.hp > 0)) return;
       for (const e of (ctx.entries || [])) {
         if (e.cancelled || !(e.amount > 0)) continue;
-        if (!bonusGilt(ctx, e.source, e.type, hero)) continue;
+        const wurf = ersterWurf(ctx, e.source, e.type, hero);
+        if (!wurf) continue;
         e.modifyAmount(BONUS);
-        anzeigen(ctx);
+        anzeigen(ctx, wurf);
       }
     },
   },

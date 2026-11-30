@@ -9073,14 +9073,57 @@ class GameEngine {
     return (Array.isArray(stack) && stack.length > 0) ? stack[stack.length - 1] : null;
   }
 
-  _pushResolvingPlay(cardName) {
+  /** `wirker` = `{ seite, heroIdx }` des Helden, der die Karte benutzt (Brettseite + Index; `null` = unbekannt/heldenlos) — parallel in `_resolvingPlayWirker`, Leser: `laufenderWurf`. */
+  _pushResolvingPlay(cardName, wirker = null) {
     if (!this.gs._resolvingPlayStack) this.gs._resolvingPlayStack = [];
+    if (!this.gs._resolvingPlayWirker) this.gs._resolvingPlayWirker = [];
+    this.gs._resolvingPlayWirker.length = this.gs._resolvingPlayStack.length;   // gleich lang halten (Stände ohne die Wirker-Liste)
+    this.gs._resolvingPlayWirker.push(wirker && Number.isInteger(wirker.heroIdx) && wirker.heroIdx >= 0 ? { seite: wirker.seite, heroIdx: wirker.heroIdx } : null);
     this.gs._resolvingPlayStack.push(cardName);
   }
 
   _popResolvingPlay() {
     const stack = this.gs._resolvingPlayStack;
     if (Array.isArray(stack) && stack.length > 0) stack.pop();
+    const wirker = this.gs._resolvingPlayWirker;
+    if (Array.isArray(wirker) && Array.isArray(stack)) wirker.length = Math.min(wirker.length, stack.length);
+  }
+
+  /**
+   * ★ Befund 30.11. (Cheering Rabbit: „the first Attack or Spell it uses each turn"): der INNERSTE Wurf, der gerade aufgelöst wird, aus Sicht des Helden (`seite` = Brettseite, `heroIdx`):
+   * eine gespielte Attack-/Spell-Karte (`_resolvingPlayStack`) oder ein Effekt, der als Attack/Spell ZÄHLT (`alsAttackKette`/`alsSpellKette`/`mitAlsArtWurf`, Stapel `gs._alsArtWuerfe`).
+   * → `null` (kein Wurf) oder `{ art, name, eigen, andere }`: `art` = Effekt, der als Attack/Spell zählt (vor der Auflösung gezählt, `zaehleAlsArt`), sonst gespielte Karte (danach gezählt);
+   * `eigen` = der Wurf gehört diesem Helden (`null` = Weg ohne Wirker-Angabe); `andere` = wie viele WEITERE Würfe dieses Helden darunter noch unaufgelöst (also ungezählt) laufen
+   * (Victory Phoenix Cannon → Magic Arrows, Nieht → Bonus-Attack: der innere ist nie der erste).
+   */
+  laufenderWurf(seite, heroIdx) {
+    const gs = this.gs;
+    const namen = gs?._resolvingPlayStack || [];
+    const wirker = gs?._resolvingPlayWirker || [];
+    const arten = gs?._alsArtWuerfe || [];
+    const tiefe = namen.length;
+    const istEr = (w) => !!w && w.seite === seite && w.heroIdx === heroIdx;
+    const art = arten.length ? arten[arten.length - 1] : null;
+    let wurf;
+    if (art && art.tiefe === tiefe) wurf = { art: true, name: art.name, eigen: istEr(art) };
+    else if (tiefe > 0) wurf = { art: false, name: namen[tiefe - 1], eigen: wirker[tiefe - 1] ? istEr(wirker[tiefe - 1]) : null };
+    else return null;
+    let andere = 0;
+    for (let i = 0; i < tiefe - (wurf.art ? 0 : 1); i++) if (istEr(wirker[i])) andere++;
+    for (let i = 0; i < arten.length - (wurf.art ? 1 : 0); i++) if (istEr(arten[i])) andere++;
+    wurf.andere = andere;
+    return wurf;
+  }
+
+  /** ★ Befund 30.11.: `fn` läuft als Wurf eines Effekts, der als Attack/Spell des Helden ZÄHLT (Eintrag in `gs._alsArtWuerfe`, Leser `laufenderWurf`). `alsAttackKette`/`alsSpellKette` tun das selbst. */
+  async mitAlsArtWurf({ name, pi, heroIdx, heroOwner }, fn) {
+    const gs = this.gs;
+    if (!gs._alsArtWuerfe) gs._alsArtWuerfe = [];
+    const stapel = gs._alsArtWuerfe;
+    const eintrag = { name, seite: Number.isInteger(heroOwner) ? heroOwner : pi, heroIdx, tiefe: (gs._resolvingPlayStack || []).length };
+    stapel.push(eintrag);
+    try { return await fn(); }
+    finally { const i = stapel.lastIndexOf(eintrag); if (i >= 0) stapel.splice(i, 1); }
   }
 
   /** Push a Spell name onto the resolving-Spell stack. Paired with
@@ -27366,7 +27409,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if ((this.gs._spellResolutionDepth || 0) === 0) { delete this.gs._spellNegatedByEffect; delete this.gs._negationWhole; this._visLog = []; }
     this.gs._spellResolutionDepth = (this.gs._spellResolutionDepth || 0) + 1;
     if (cardData.cardType === 'Spell') this._pushResolvingSpell(cardName);
-    if (cardData.cardType === 'Spell' || cardData.cardType === 'Attack') this._pushResolvingPlay(cardName);
+    if (cardData.cardType === 'Spell' || cardData.cardType === 'Attack') this._pushResolvingPlay(cardName, { seite: wirkerSeite, heroIdx });   // Wirker: `laufenderWurf` (Cheering Rabbit)
     // ★ v1303 (Als Vorgabe 23.9.): der Auftritt der schenkenden Karte
     // (Junshi) kommt in dem Moment, in dem der Spell ANFAENGT aufzuloesen
     // — nach Wahl und Wisdom-Kosten, vor seinem Effekt. Vorher lief er
@@ -47212,6 +47255,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const logVorher = gs._spellDamageLog;
     if (hatZiele) gs._spellDamageLog = ziele.filter(Boolean).map(z => ({ ...z }));
     let res;
+    return this.mitAlsArtWurf({ name, pi, heroIdx, heroOwner }, async () => {   // Befund 30.11.: der laufende Wurf (`laufenderWurf`, Cheering Rabbit)
     try {
       if (this._inReactionCheck || this._inMctsSim) {
         const r = resolve ? await resolve() : null;
@@ -47236,6 +47280,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (hatZiele) { if (logVorher === undefined) delete gs._spellDamageLog; else gs._spellDamageLog = logVorher; }
     }
     return res;
+    });
   }
 
   /**
@@ -47278,6 +47323,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const hatZiele = Array.isArray(ziele);
     const logVorher = gs._spellDamageLog;
     if (hatZiele) gs._spellDamageLog = ziele.filter(Boolean).map(z => ({ ...z }));
+    return this.mitAlsArtWurf({ name, pi, heroIdx, heroOwner }, async () => {   // Befund 30.11.: der laufende Wurf (`laufenderWurf`, Cheering Rabbit)
     try {
       if (this._inReactionCheck || this._inMctsSim) {
         const r = resolve ? await resolve() : null;
@@ -47292,6 +47338,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     } finally {
       if (hatZiele) { if (logVorher === undefined) delete gs._spellDamageLog; else gs._spellDamageLog = logVorher; }
     }
+    });
   }
 
   /**
@@ -47363,7 +47410,8 @@ this._deathWatch = (this._deathWatchStack || []).length
    * @param {'attack'|'spell'} art
    * @param {{ pi:number, heroIdx:number, heroOwner?:number, name?:string, karte?:boolean }} q  `pi` = Kontrolleur/Spieler, `heroOwner` = Brettseite des Helden
    */
-  /** W73b: wie viele Attacks/Spells hat dieser Held DIESEN Zug schon benutzt (gezählt nach der Auflösung, `zaehleAlsArt`)? Während der Auflösung der ersten Karte also 0. */
+  /** W73b: wie viele Attacks/Spells hat dieser Held DIESEN Zug schon benutzt (gezählt nach der Auflösung, `zaehleAlsArt`)? Während der Auflösung der ersten Karte also 0 — Effekte, die nur
+   *  als Attack/Spell ZÄHLEN, zählen dagegen VOR ihrer Auflösung (dort also 1); welcher Wurf gerade läuft, sagt `laufenderWurf`. */
   heldWuerfeDiesenZug(hero) {
     return (hero && hero._wuerfeZug === this.gs.turn) ? (hero._wuerfeZahl || 0) : 0;
   }
@@ -47384,9 +47432,6 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (hero) {
       hero._wuerfeZahl = (hero._wuerfeZug === gs.turn ? (hero._wuerfeZahl || 0) : 0) + 1;
       hero._wuerfeZug = gs.turn;
-      // Name des zuletzt gezählten Wurfs: Effekte, die nur als Attack/Spell ZÄHLEN (`alsAttackKette`/`alsSpellKette`: Alice, Broghan …), zählen VOR ihrer Auflösung —
-      // Leser wie Cheering Rabbit („first Attack or Spell") erkennen daran, dass der eine gezählte Wurf genau der ist, der gerade aufgelöst wird.
-      hero._wuerfeLetzter = name || null;
     }
     if (art === 'attack') {
       ps.attacksPlayedThisTurn = (ps.attacksPlayedThisTurn || 0) + 1;
