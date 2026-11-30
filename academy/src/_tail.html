@@ -30,6 +30,7 @@ function renderTop(){
   const loc = W.locations[S.location] || {};
   $('clock').textContent = 'Day ' + S.day + ' · ' + WEEK[(S.day-1)%7] + ' · ' + cmpFmtTime(S.minutes) + ' · ' + S.coins + ' SC';
   $('where').textContent = whereText();
+  try { convTint(); } catch (e) {}   // Abendtönung hinter Gesprächen folgt der Uhr
 }
 // Ortsangabe oben: auf der Karte der Raum bzw. die Stelle, an der Rowan gerade steht (ein Bungalow mit seiner Nummer), im Gespräch der Ort der Geschichte.
 function whereText(){
@@ -242,7 +243,7 @@ function bgDissolve(){
 }
 function sceneBg(name){ if (name === '@view') name = (W.locations[S.location] || {}).background || curBg; if ((name || null) !== curBg) { bgDissolve(); actors = []; speakerId = null; renderConv(); } setBg(name); }
 function setBg(name){ if (name === '@view') name = (W.locations[S.location] || {}).background || curBg;   // „@view“ (Szenen im Freien) = das gemalte Bild des Ortes
-  curBg = name || null; $('conv').style.backgroundImage = bgUrl(name); $('bglabel').textContent = name && name[0] !== '@' && BG_PNG.has(name) ? pretty(name) : ''; }
+  curBg = name || null; $('conv').style.backgroundImage = bgUrl(name); $('bglabel').textContent = name && name[0] !== '@' && BG_PNG.has(name) ? pretty(name) : ''; try { convTint(); } catch (e) {} }
 
 // ───────── Text: Typewriter, Auszeichnung, Verlauf ─────────
 function parseInline(raw){
@@ -502,6 +503,30 @@ function timeTint(g, cam, VW, VH, A){
   if (!pat) { const c = document.createElement('canvas'); c.width = c.height = 4; const x = c.getContext('2d'); x.fillStyle = st[1]; for (let i = 0; i < 16; i++) if (TINT_B4[i] < st[0]) x.fillRect(i % 4, i >> 2, 1, 1); pat = tintPats[key] = g.createPattern(c, 'repeat'); }
   const ox = ((Math.round(cam.x) % 4) + 4) % 4, oy = ((Math.round(cam.y) % 4) + 4) % 4;
   g.save(); g.translate(-ox, -oy); g.fillStyle = pat; g.fillRect(0, 0, VW + 4, VH + 4); g.restore();
+}
+// Abendtönung auch hinter Gesprächen (Wunsch des Autors, bis es gemalte Nachtbilder gibt): dieselben Stufen und Farben wie auf
+// der Karte (tintStage), als 4×4-Bayer-Raster über dem Hintergrundbild, unter den Figuren. Rasterzelle = ein Bildpixel des
+// Hintergrunds (640 Pixel breit), mindestens 2 px; ganzzahlig, keine Alpha-Mischung (Pixelart- und Palettenregel).
+const TINT_IN_BG = new Set(['commons_kitchen', 'commons_room', 'ferry_lounge', 'trial_dome']);
+const convTintUrls = {};
+function convTint(){
+  const conv = $('conv'); if (!conv) return;
+  let el = document.getElementById('convTint');
+  if (!el) { el = document.createElement('div'); el.id = 'convTint'; el.style.cssText = 'position:absolute;inset:0;pointer-events:none;image-rendering:pixelated'; conv.append(el); }
+  const name = curBg; let inside = false;
+  if (name && name[0] === '@') { const id = name === '@map' ? (CMAP && CMAP.placeOf(S.location)) : name.slice(1); const m = id && CMAP && CMAP.D && CMAP.D.maps[id]; inside = !!(m && m.inside); }
+  else if (name) inside = TINT_IN_BG.has(name);
+  const st = S && name ? tintStage(S.minutes, inside) : null;
+  const cell = Math.max(2, Math.round((conv.clientWidth || 1280) / 640));
+  const key = st ? st[0] + st[1] + '|' + cell : '';
+  if (el.dataset.k === key) return;
+  el.dataset.k = key;
+  if (!st) { el.style.backgroundImage = 'none'; return; }
+  let url = convTintUrls[key];
+  if (!url) { const c = document.createElement('canvas'); c.width = c.height = 4 * cell; const x = c.getContext('2d'); x.fillStyle = st[1];
+    for (let i = 0; i < 16; i++) if (TINT_B4[i] < st[0]) x.fillRect((i % 4) * cell, (i >> 2) * cell, cell, cell);
+    url = convTintUrls[key] = c.toDataURL(); }
+  el.style.backgroundImage = 'url(' + url + ')'; el.style.backgroundSize = (4 * cell) + 'px ' + (4 * cell) + 'px';
 }
 // Tagesabschnitte, in denen Rowan ein Gebiet nicht verlassen soll (Tag 1). Karten-Id ohne „__N“ (Räume) zählt.
 //   vor den Placements (bis 13:30): nur die Commons · während der Placements: nur das Dome-Gelände · danach bis zum Abendessen: nur der Campus
