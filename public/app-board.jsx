@@ -3748,13 +3748,18 @@ function HeroEiskruste({ quelleRef, breite, hoehe, rand, stil, schmilzt }) {
   const ref = useRef(null);
   useEffect(() => {
     let versuche = 0, raf = 0, aus = false;
+    // Die Quell-Leinwand (Figur) wird bis zu 30-mal gelesen, solange die Figur noch unsichtbar ist — direkt von ihr per getImageData lieferte Chrome die Meldung
+    // „Multiple readback operations … willReadFrequently". Darum je Versuch in eine kleine Software-Leinwand kopieren und dort lesen.
+    const kopie = document.createElement('canvas'); kopie.width = breite; kopie.height = hoehe;
+    const kg = kopie.getContext('2d', { willReadFrequently: true });
     const male = () => {
       raf = 0;
       if (aus) return;
       const cv = ref.current, quelle = quelleRef.current;
       if (!cv || !quelle) return;
       try {
-        const q = quelle.getContext('2d').getImageData(0, 0, breite, hoehe);
+        kg.clearRect(0, 0, breite, hoehe); kg.drawImage(quelle, 0, 0);
+        const q = kg.getImageData(0, 0, breite, hoehe);
         let sichtbar = false;
         for (let i = 3; i < q.data.length; i += 16) if (q.data[i] > 60) { sichtbar = true; break; }
         if (!sichtbar && versuche++ < 30) { raf = requestAnimationFrame(male); return; }
@@ -7400,7 +7405,7 @@ function GoldSparkleEffect({ x, y }) {
     const speed = 12 + Math.random() * 25;
     return {
       dx: Math.cos(angle) * speed, dy: Math.sin(angle) * speed,
-      size: 3 + Math.random() * 5,
+      size: 3 + Math.random() * 3,
       color: ['#fad54a','#fad54a','#f7f7ad','#ffffff','#f29a3e'][Math.floor(Math.random() * 5)],
       delay: Math.random() * 150,
       dur: 400 + Math.random() * 400,
@@ -7409,10 +7414,13 @@ function GoldSparkleEffect({ x, y }) {
   return (
     <div style={{ position: 'fixed', left: x, top: y, pointerEvents: 'none', zIndex: 10100 }}>
       {/* Kein Aufleucht-Kreis (`anim-gold-flash`) mehr: er lag als einfarbige Scheibe über der Goldanzeige/Zone und verdeckte die Zahl; die Funken tragen den Effekt allein. */}
+      {/* Funken OHNE Schein und eckig (Al, 30.11.2026): der Schein (`box-shadow 0 0 6px`) der gemeinsamen Partikelklasse wird vom
+          Pixelierer zu harten Ringen — jeder Funke lag dann als deckende Scheibe mit Ringen auf der Goldanzeige. */}
       {sparkles.map((s, i) => (
         <div key={'gs'+i} className="anim-explosion-particle" style={{
           '--dx': s.dx + 'px', '--dy': s.dy + 'px', '--size': s.size + 'px',
           '--color': s.color, animationDelay: s.delay + 'ms', animationDuration: s.dur + 'ms',
+          boxShadow: 'none', borderRadius: 0,
         }} />
       ))}
     </div>
@@ -45680,14 +45688,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       setTimeout(() => playAnimation('gold_sparkle', abSel, { duration: 1400 }), 50);
       setTimeout(() => playAnimation('gold_sparkle', abSel, { duration: 1200 }), 250);
       setTimeout(() => playAnimation('gold_sparkle', abSel, { duration: 1000 }), 450);
-      // Sparkle on the gold counter after a short delay
-      setTimeout(() => {
-        const goldEl = document.querySelector(`[data-gold-player="${owner}"]`);
-        if (goldEl) {
-          playAnimation('gold_sparkle', goldEl, { duration: 1000 });
-          setTimeout(() => playAnimation('gold_sparkle', goldEl, { duration: 800 }), 200);
-        }
-      }, 400);
+      // Kein Effekt mehr auf der Goldanzeige (Al, 30.11.2026): Aktivieren/Anlegen einer Ability ändert kein Gold —
+      // dort zeigt sich nur, wenn sich das Gold wirklich ändert (Goldgewinn, Diebstahl, Geschenk, `play_gold_coins`).
     };
     // `bolt: true` macht aus dem geraden Strahl einen BLITZ (Als Vorgabe
     // 21.8. fuer Future Tech Barrage: „eine Salve von Blitzen, die vom

@@ -6189,6 +6189,12 @@ function isDeckLegal(deck, opts) {
     if ((deck.potionDeck || []).some(n => !PDC.accepts([], window.CARDS_BY_NAME[n], erlaubnisse))) reasons.push('Potion Deck may only contain Potions');
     reasons.push(...PDC.permissionProblems([], erlaubnisse, deck.potionDeck || [], n => window.CARDS_BY_NAME[n], copyFamilyKey));
   }
+  // Helden mit Team-Bedingung fuers Main Deck (Gabby, the Pirate Zombie).
+  for (const n of new Set(deck.mainDeck || [])) {
+    if (!mainDeckHeroRequirementMet(deck, n)) {
+      reasons.push('"' + n + '" may only be in the Main Deck if "' + mainDeckHeroRequirement(n) + '" is one of your Starting Heroes');
+    }
+  }
   // Potions im Main Deck brauchen Nicolas ODER einen Gewuerz-Platz
   // („Secret Spice"-Artefakte, siehe spiceMainDeckAllowance).
   const mainPotions = (deck.mainDeck || []).filter(n => window.CARDS_BY_NAME[n]?.cardType === 'Potion');
@@ -6463,6 +6469,21 @@ function isNonStartingHero(cardName) {
   return !!card && card.cardType === 'Hero' && NON_STARTING_HERO_RE.test(String(card.effectEn || card.effect || ''));
 }
 
+// „You may play this card in your main deck if "X" is one of your
+// starting Heroes." (Gabby, the Pirate Zombie): ein Held im Main Deck nur
+// mit X im Team. Aus dem Kartentext gelesen, wie NON_STARTING_HERO_RE.
+const MAIN_DECK_HERO_REQ_RE = /you may play this card in your main deck if "([^"]+)" is one of your starting heroes/i;
+function mainDeckHeroRequirement(cardName) {
+  const card = window.CARDS_BY_NAME?.[cardName];
+  if (!card || card.cardType !== 'Hero') return null;
+  const m = MAIN_DECK_HERO_REQ_RE.exec(String(card.effectEn || card.effect || ''));
+  return m ? m[1] : null;
+}
+function mainDeckHeroRequirementMet(deck, cardName) {
+  const req = mainDeckHeroRequirement(cardName);
+  return !req || (deck?.heroes || []).some(h => h?.hero === req);
+}
+
 function heroFirstName(cardName) {
   return String(cardName || '').split(',')[0].trim();
 }
@@ -6544,6 +6565,7 @@ function canAddCard(deck, cardName, section, opts) {
     // slot still caps at 1 of each Hero (handled in the 'hero'
     // branch below), so global cap stays at 5 (1 team + 4 main).
     if (ct === 'Hero') {
+      if (!mainDeckHeroRequirementMet(deck, cardName)) return false;   // Gabby, the Pirate Zombie
       if ((deck.mainDeck || []).length >= mainDeckMax(deck)) return false;
       const inMain = (deck.mainDeck || []).filter(n => sameCopyFamily(n, cardName)).length;
       if (!noCopyLimit && inMain >= 4) return false;
@@ -8750,6 +8772,7 @@ window.countInDeck = countInDeck;
 window.hasNicolasHero = hasNicolasHero;
 window.canAddCard = canAddCard;
 window.isNonStartingHero = isNonStartingHero;
+window.mainDeckHeroRequirement = mainDeckHeroRequirement;
 window.MULTI_TEAM_HEROES = MULTI_TEAM_HEROES;
 window.getCardMax = getCardMax;
 window.trimOverLimitCopies = trimOverLimitCopies;
