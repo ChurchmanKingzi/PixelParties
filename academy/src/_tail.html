@@ -547,7 +547,10 @@ function zoneBlocked(to, from){
 }
 // Gebiets-Einführung: steht sie an, ist Rowan ab dem Betreten bis zum Ende der Fahrt eingefroren (introHold, siehe canAct)
 let introHold = false;
+// Kamerafahrten beim ersten Betreten eines Gebiets sind abgeschaltet (Wunsch des Autors: „schaden mehr als dass sie nützen“).
+const AREA_INTRO = false;
 function introPlaces(A){
+  if (!AREA_INTRO) return null;
   if (!S || !A || A.inside || (S.areasSeen || {})[A.id]) return null;
   const P = (typeof PaMapPlaces !== 'undefined' && PaMapPlaces) || {};
   const places = (A.places || []).filter(p => P[p.id] && P[p.id].sight);
