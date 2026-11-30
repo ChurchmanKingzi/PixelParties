@@ -19,6 +19,8 @@
 //   canEnter   (toMapId, fromMapId) => bool     false keeps a door (or the way out of a room) shut
 //   phase      0..4 time of day to start with (morning, midday, afternoon, evening, night); api.setTime(p) changes it:
 //              each phase has its own object sheet (shadows) and palette (day, dusk, night) — see the block above enter()
+//   roomLit    (mapId, phase) => bool   in the evening and at night: is the light on in this room? false shows the
+//              room dark (own sheets); default: always lit. Call api.relight() when the answer may have changed.
 // api
 //   setPeople(list)   list of { id, name, sprite (canvas 18x22), place (place id) | near: [map, tx, ty] (a free cell at or close to that cell) | map + x + y (pixels) | map alone (a free spot in that room) }
 //   goPlace(id), goTo(map, tx, ty), where() -> { map, x, y, place, inside }, say(title, text), pause(bool),
@@ -197,8 +199,11 @@
     const litRoom = () => A.inside && !(D.maps[A.id] && D.maps[A.id].ship);
     function applySheets() {
       if (!D.ometaP || !A) return;
-      const lit = litRoom(), p = lit ? 2 : phase, pal = lit ? 'day' : D.palOf[phase];
-      const so = sheet(objFile(p)), sg = sheet(gndFile(pal));
+      // Räume: bei Tageslicht oder brennendem Licht die hellen Blätter; abends und nachts ohne Licht (opt.roomLit gibt
+      // false) eigene dunkle Blätter — Lampen aus, in den Fenstern der Himmel draußen (objects_in_*.png, ground_in_*.png).
+      const room = litRoom(), dark = room && phase >= 3 && !!opt.roomLit && !opt.roomLit(A.id, phase);
+      const lit = room && !dark, p = room ? 2 : phase, pal = lit ? 'day' : D.palOf[phase];
+      const so = sheet(dark ? 'objects_in_' + pal + '.png' : objFile(p)), sg = sheet(dark ? 'ground_in_' + pal + '.png' : gndFile(pal));
       if (so && !(so instanceof Promise)) { oCur = so; OMp = D.ometaP[p]; shownPhase = p; }
       if (sg && !(sg instanceof Promise)) gCur = sg;
       if (so instanceof Promise || sg instanceof Promise) Promise.all([so, sg]).then(() => { if (alive) applySheets(); });
@@ -681,7 +686,7 @@
     return {
       D, P, area, hitIn, goTo, goPlace, setPeople, say, shrink, root, picture,
       get A() { return A; }, get people() { return people; },
-      setHero(c) { hero = c; }, inner, route, setTime, get phase() { return phase; },
+      setHero(c) { hero = c; }, inner, route, setTime, get phase() { return phase; }, relight: () => applySheets(),
       // people who walk behind the player ({ id, name, sprite }); they follow his trail and block nothing
       // anklickbare Stellen: [{ id, label, map, tx, ty }] (Zelle); onSpot(spot) beim Ansprechen
       setSpots(list) { spots = (list || []).map(s => Object.assign({}, s, { x: s.tx * T + 8, y: s.ty * T + 12 })); },
