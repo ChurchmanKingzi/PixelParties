@@ -17,9 +17,11 @@
 //  • „Up to 5 times per turn" = gemeinsamer Rundenzähler (`_charges`,
 //    Regel 16.8.: frische 5 in jedem Spielerzug), Abzeichen am Porträt
 //    über `chargesPerTurn`/`chargeKey`. Träger ist der Held (wie Alex).
-//  • Ein tödlicher Treffer zieht nicht: die Engine meldet `afterDamage`
-//    gefallenen Helden nicht, und ersetzt „Gabby, the Pirate Zombie" die
-//    Niederlage, trägt der Held beim Melden schon den Zombie-Namen.
+//  • Auch der TÖDLICHE Treffer zieht (Al, 30.11.2026): `afterDamage` läuft
+//    vor dem KO-Ablauf, der Held heißt da noch Boarding Broad — nur der
+//    Totenfilter der Engine hielt den Hook zurück. `bypassDeadHeroFilter`
+//    öffnet ihn; erst danach ersetzt ggf. „Gabby, the Pirate Zombie" die
+//    Niederlage. Ein schon abgewickelter Tod (`_koProcessed`) zieht nicht.
 //
 //  Gegenstück: „Gabby, the Pirate Zombie" (eigene Datei) ersetzt ihre
 //  Niederlage aus der Hand.
@@ -35,6 +37,8 @@ const USE_KEY = 'GabbyBoardingDraw';
 
 module.exports = {
   activeIn: ['hero'],
+  // Der tödliche Treffer zählt mit (siehe oben) — `afterDamage` ist der einzige Hook.
+  bypassDeadHeroFilter: true,
 
   // „Up to 5 times per turn" — Abzeichen am Heldenporträt.
   chargesPerTurn: MAX_PRO_ZUG,
@@ -49,10 +53,13 @@ module.exports = {
       if (!hatEffekt(ziel, CARD_NAME)) return;                    // „this Hero"
       if (ctx.attachedHero && ctx.attachedHero !== ziel) return;
       if (!((ctx.realDealt ?? ctx.amount) >= MIN_SCHADEN)) return;
+      if (ziel._koProcessed) return;                              // Tod schon abgewickelt
 
-      // Gezogen wird vom Spieler, der Gabby gerade KONTROLLIERT.
-      const zieher = (gs.players || []).findIndex((_, p) =>
-        engine.heroesControlledBy(p).some(e => e.hero === ziel));
+      // Gezogen wird vom Spieler, der Gabby gerade KONTROLLIERT (auch im
+      // Augenblick ihres Falls — deshalb über die Brettseite, nicht über
+      // die Liste der lebenden Helden).
+      const seite = engine._findHeroOwner(ziel);
+      const zieher = seite >= 0 ? engine.heroSideOf(seite, ziel) : -1;
       const ps = gs.players[zieher];
       if (!ps) return;
       if (ps.handLocked || ps.drawLocked) return;
