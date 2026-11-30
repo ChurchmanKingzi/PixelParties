@@ -60822,22 +60822,19 @@ async function goPlace(id){
 // solange dort keine Szene wartet.
 // Beim ersten Betreten eines Außengebiets: die Beschreibung des Gebiets (Kartenpanel, PaMapPlaces[...].sight) erscheint, und die
 // Kamera fährt über die Orte des Gebiets und zurück zum Spieler. Merkt sich besuchte Gebiete in S.areasSeen.
-// Tageszeit auf der Karte: Pixel-Dither aus Palettenfarben (4×4-Bayer, keine Transparenz), am Weltraster verankert (wandert mit
-// der Kamera, flimmert nicht). Abendrot ab 17:30, Dämmerung ab 19:00, Abend ab 20:00, Nacht ab 21:00, Morgengrauen bis 7:00.
-// Drinnen nur nachts ein Hauch (Lampenlicht).
+// Abendstufen für die Tönung hinter Gesprächen (convTint, gemalte Hintergrundbilder): 4×4-Bayer aus Palettenfarben.
+// Abendrot ab 17:30, Dämmerung ab 19:00, Abend ab 20:00, Nacht ab 21:00, Morgengrauen bis 7:00. Drinnen nur nachts ein Hauch.
+// (Die Karte selbst nutzt dafür eigene Chipsets, siehe mapPhase.)
 const TINT_B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], tintPats = {};
 function tintStage(m, inside){
   let st = m >= 1260 || m < 300 ? [6, '#1a1a2e'] : m >= 1200 ? [5, '#1a1a2e'] : m >= 1140 ? [3, '#401a66'] : m >= 1050 ? [2, '#9d342f'] : m < 360 ? [4, '#1a1a2e'] : m < 420 ? [2, '#401a66'] : null;
   if (st && inside) st = st[0] >= 5 ? [2, '#1a1a2e'] : null;
   return st;
 }
-function timeTint(g, cam, VW, VH, A){
-  if (!S) return; const st = tintStage(S.minutes, A && A.inside); if (!st) return;
-  const key = st[0] + st[1]; let pat = tintPats[key];
-  if (!pat) { const c = document.createElement('canvas'); c.width = c.height = 4; const x = c.getContext('2d'); x.fillStyle = st[1]; for (let i = 0; i < 16; i++) if (TINT_B4[i] < st[0]) x.fillRect(i % 4, i >> 2, 1, 1); pat = tintPats[key] = g.createPattern(c, 'repeat'); }
-  const ox = ((Math.round(cam.x) % 4) + 4) % 4, oy = ((Math.round(cam.y) % 4) + 4) % 4;
-  g.save(); g.translate(-ox, -oy); g.fillStyle = pat; g.fillRect(0, 0, VW + 4, VH + 4); g.restore();
-}
+// Tageszeit auf der Karte: keine Rasterschicht mehr, sondern eigene Chipsets je Phase (engine.js, setTime): Morgen, Mittag,
+// Nachmittag (Tagpalette, Schatten wandern), Abend/Dämmerung, Nacht (eigene Paletten, erleuchtete Fenster, Laternenlicht).
+// Grenzen wie die alten Stufen: Dämmerung ab 17:30 und morgens 5–7 Uhr, Nacht ab 21 Uhr bis 5 Uhr.
+function mapPhase(m){ return m >= 1260 || m < 300 ? 4 : m >= 1050 || m < 420 ? 3 : m < 660 ? 0 : m < 840 ? 1 : 2; }
 // Abendtönung auch hinter Gesprächen (Wunsch des Autors, bis es gemalte Nachtbilder gibt): dieselben Stufen und Farben wie auf
 // der Karte (tintStage), als 4×4-Bayer-Raster über dem Hintergrundbild, unter den Figuren. Rasterzelle = ein Bildpixel des
 // Hintergrunds (640 Pixel breit), mindestens 2 px; ganzzahlig, keine Alpha-Mischung (Pixelart- und Palettenregel).
@@ -60999,12 +60996,11 @@ async function initMap(){
       onArea: (A) => { const from = curArea; curArea = A; if (S) renderTop(); walkedInto(A, from); if (!busy && introPlaces(A)) introHold = true; setTimeout(() => areaIntro(A), busy ? 900 : 450); },
       onSpot: (sp) => { if (view === 'map' && !busy) spotAct(sp); },
       // Türen gesperrter Räume (91-ambient.js: STORY.ambient.blocked zeigt Rowans Satz und hält die Tür zu)
-      tint: (g, cam, VW, VH, A) => timeTint(g, cam, VW, VH, A),
       canEnter: (to, from) => !zoneBlocked(to, from) && !(STORY.ambient && STORY.ambient.blocked && STORY.ambient.blocked(to, from)),
       onTalk: (npc) => { if (DATA.followers[npc.id]) { if (view === 'map') { sfx('ui_prompt_open', .4); talkFollower(npc.id); } return; } const all = Object.entries(W.locations).flatMap(([lid, l]) => (l.objects || []).map(o => Object.assign({}, o, { at: lid }))); const o = all.find(x => x.id === npc.id); if (o && view === 'map') { sfx('ui_prompt_open', .4); talkTo(o); } },
     });
     CMAP.pause(true);
-    setInterval(() => { if (view === 'map') { alertFrame ^= 1; refreshMapPeople(); } }, 500);
+    setInterval(() => { if (CMAP && S && CMAP.setTime) CMAP.setTime(mapPhase(S.minutes), view !== 'map'); if (view === 'map') { alertFrame ^= 1; refreshMapPeople(); } }, 500);
   } catch (e) { console.warn('map failed', e); }
 }
 
