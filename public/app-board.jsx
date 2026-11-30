@@ -7408,7 +7408,7 @@ function GoldSparkleEffect({ x, y }) {
   }), []);
   return (
     <div style={{ position: 'fixed', left: x, top: y, pointerEvents: 'none', zIndex: 10100 }}>
-      <div className="anim-gold-flash" />
+      {/* Kein Aufleucht-Kreis (`anim-gold-flash`) mehr: er lag als einfarbige Scheibe über der Goldanzeige/Zone und verdeckte die Zahl; die Funken tragen den Effekt allein. */}
       {sparkles.map((s, i) => (
         <div key={'gs'+i} className="anim-explosion-particle" style={{
           '--dx': s.dx + 'px', '--dy': s.dy + 'px', '--size': s.size + 'px',
@@ -38518,6 +38518,15 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     socket.on('connect', melden);
     return () => { clearTimeout(t); socket.off('connect', melden); };
   }, [playAnimations, gameState?.roomId]);
+
+  // Keine Markierung auf dem Spielfeld: `user-select: none` (style.css) deckt Brett, Hände und Zonen ab; dieser Riegel fängt, was darüber hinaus (Ebenen außerhalb von
+  // `.game-layout`: Effekt-Schichten, Tooltips, Strg+A, Ziehen über Spalten hinweg) markiert würde. Eingabefelder sowie Log & Chat bleiben ausgenommen.
+  useEffect(() => {
+    const frei = (n) => { const e = n && (n.nodeType === 1 ? n : n.parentElement); return !!(e && e.closest && e.closest('input, textarea, [contenteditable="true"], .chat-log-column, .pp-select-ok')); };
+    const onSelectStart = (ev) => { if (!document.querySelector('.game-layout')) return; if (!frei(ev.target)) ev.preventDefault(); };
+    document.addEventListener('selectstart', onSelectStart, true);
+    return () => document.removeEventListener('selectstart', onSelectStart, true);
+  }, []);
 
   useEffect(() => {
     window._playAnimations = playAnimations;
