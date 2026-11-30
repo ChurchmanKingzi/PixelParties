@@ -86,8 +86,8 @@ OVERRIDES = {
   'vault_antechamber': {'same': True},
   'hollow_field':    {'same': True},
   # ── im Abendlicht gemalt: das Bild ist der Abend (und der Tag), nur die Nacht ist eine eigene Fassung ──
-  'bonfire_pit':     {'same': ['dusk'], 'indoor': False},
-  'volcano_rim':     {'same': ['dusk'], 'indoor': False},
+  'bonfire_pit':     {'indoor': False},
+  'volcano_rim':     {'indoor': False},
   # ── lichtlose Orte: die Stunde ändert wenig ──
   'crater':          {'indoor': False, 'strength': 0.55, 'greysky': [(0, 0, 639, 78)], 'moon': False},
   'lava_tubes':      {'indoor': True, 'strength': 0.3, 'nolight': True, 'ambient': 0},

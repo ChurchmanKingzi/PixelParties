@@ -9,9 +9,6 @@
    "dusk",
    "night"
   ],
-  "bonfire_pit": [
-   "dusk"
-  ],
   "broadcast_studio": [
    "dusk",
    "night"
@@ -55,9 +52,6 @@
   "vault_antechamber": [
    "dusk",
    "night"
-  ],
-  "volcano_rim": [
-   "dusk"
   ]
  }
 }

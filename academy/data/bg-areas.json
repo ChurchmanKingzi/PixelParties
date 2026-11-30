@@ -13,7 +13,7 @@
   "radio": "radio_tower",
   "ruins": "ruins_field",
   "caldera": "volcano_rim",
-  "print_works": "old_print_works",
+  "print_works": "print_works_yard",
   "sea_cave": "sea_cave",
   "umbra": "umbra_house",
   "jungle": "jungle_trail",
@@ -66,11 +66,13 @@
   "spectral__0": "spectral_lobby",
   "umbra__0": "umbra_house",
   "umbra__1": "old_observatory",
-  "radio__0": "radio_tower",
+  "radio__0": "radio_hut",
   "ruins__0": "vault_antechamber",
   "caldera__0": "lava_tubes",
   "print_works__0": "old_print_works",
   "sea_cave__0": "sea_cave",
-  "lighthouse__0": "lighthouse",
-  "orchard__0": "orchard"
+  "lighthouse__0": "lighthouse_lamp_room",
+  "orchard__0": "store_shed",
+  "radio__1": "store_shed",
+  "orchard__1": "store_shed"
 }
