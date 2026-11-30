@@ -26,6 +26,9 @@
     // 54-movie-night.js / 55-first-friday.js: Aushang in der Lounge bzw. Karte unter der Tür (oder von Freya, Saoirse, Tipps gehört)
     { day: 11, at: '19:30', title: 'Movie Night: an old pirate picture (seats from half past seven, film at eight; bring a cushion)', short: 'Movie Night', place: 'student_lounge', note: 'Every other Thursday.', known: (s) => s.day >= 6 && (!!s.flags.mn_flyer || s.day >= 10) },
     { day: 12, at: '20:30', title: "Beach party at Driftwood Cove after the fire, night swim about a quarter past nine ('Bring a cup.' F. Nordlicht, Bungalow 2)", short: 'First Friday', place: 'beach_cove', known: (s) => !!s.flags.ff_card || !!(s.know && s.know.r && s.know.r.freya_x_cove_party != null) },
+    // 59-arc1-door.js: Sternwarte (Bibel stargazing, visibleFrom 17; Dmitri am Morgen) und Mr. Grieves Verabredung (umb_sunday)
+    { day: 24, at: '22:00', title: 'Stargazing Night: the astronomy club opens the old observatory (turns at the telescope until about 23:20; bring a jacket)', short: 'Stargazing', place: 'old_observatory', known: (s) => s.day >= 17 || !!s.flags.umb_star_heard },
+    { day: 28, at: '09:30', title: "Mr. Grieve, at the light, after he has wound the clock ('Ask me then. Ask me straight.')", short: 'Mr. Grieve', place: 'lighthouse', known: (s) => !!s.flags.umb_sunday },
   ];
   const val = (v, s) => (typeof v === 'function' ? v(s) : v);
   const mins = (t) => { const m = /^(\d+):(\d+)$/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : 0; };

@@ -1656,7 +1656,12 @@ scene("talk_inya_day2", {
         T("inya", "\"Lilia Mann. Two years. She plays pro at weekends.\" A flat beat. \"I'm not circling her.\" Another beat. \"Yet.\""), LEARN("lilia_x_number_one", "lilia_x_pro_league") ] },
       { text: "\"What's after orientation?\"", steps: [
         ME("\"What's after orientation?\""),
-        T("inya", "\"Tours at eleven, by dorm, from the fountain. Lunch. More talking till three.\" She sounds personally wronged. \"Then the Terraces. Ranked counts from today.\"") ] }
+        T("inya", "\"Tours at eleven, by dorm, from the fountain. Lunch. More talking till three.\" She sounds personally wronged. \"Then the Terraces. Ranked counts from today.\"") ] },
+      // Echo der Tour (51-orientation-tours.js, Beat N): Inyas Versprecher über Umbra House; sie lässt es nicht zu (Tag 19 in ihrem Strang)
+      { text: "\"Green door?\"", when: (s) => !!s.flags["or_inya_green_door"] && !s.flags["inya_deflected_door"] && s.minutes >= 900, steps: [
+        ME("\"Green door?\""),
+        T("inya", "\"Brochures lie.\" She is already checking the time. \"Ranked at three-oh-one.\""),
+        { flag: "inya_deflected_door" } ] }
     ] },
     { when: (s) => !!s.flags["inya_rematch_promised"], say: "inya", text: "\"And you said you'd play me. I wrote it down.\"" },
     ...OUT("inya", "day2"),

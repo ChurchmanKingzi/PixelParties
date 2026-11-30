@@ -1,0 +1,18 @@
+{
+ "facts": {},
+ "sources": [
+  {
+   "key": "teobalt_x_unexplained_list",
+   "scene": "talk_teobalt_day2",
+   "file": "93-talk-g3.js",
+   "day": 2,
+   "from": "12:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "or_umbra_seen (Tour-Beat N, Nordblick auf Umbra House)",
+   "note": "Arc 1, Echo aus Abschnitt 3.4: \"I keep a list of things nobody here has explained. It's day two. It's a long list.\""
+  }
+ ],
+ "rel": []
+}

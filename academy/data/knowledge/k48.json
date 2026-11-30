@@ -1,0 +1,552 @@
+{
+ "facts": {
+  "rowan_x_held_rope": {
+   "who": "rowan",
+   "cat": "event",
+   "deep": false,
+   "text": "He held the rope for Viktor one night at the rope bridge over the Split and asked no questions."
+  },
+  "viktor_x_rope_bridge_night": {
+   "who": "viktor",
+   "cat": "habit",
+   "deep": false,
+   "text": "He crosses the rope bridge at night, alone past the halfway plank if need be, to reach the ruins field."
+  },
+  "viktor_x_sprained_wrist": {
+   "who": "viktor",
+   "cat": "event",
+   "deep": false,
+   "text": "In the second week he turned up with his left wrist strapped and said he fell out of bed; he lost ten coins to Tomi trying to shuffle one-handed."
+  },
+  "silas_x_log_north_shore": {
+   "who": "silas",
+   "cat": "history",
+   "deep": false,
+   "text": "His oldest worn logbook records taking one man off the north shore fifty years ago, a man who would not let go of a sack of notebooks; he did not charge him. A photograph of a boy at the oars hangs above the shelf."
+  },
+  "silas_x_key_nine": {
+   "who": "silas",
+   "cat": "trait",
+   "deep": false,
+   "text": "On an old iron ring inside the lighthouse door he keeps the keys of a shut building: one of brass tagged 9, worn bright by handling, and one made of black stone."
+  },
+  "silas_x_oils_umbra_locks": {
+   "who": "silas",
+   "cat": "habit",
+   "deep": false,
+   "text": "He oils the Umbra House padlock and chain from the outside, without looking up at the house: 'A shut thing should still be looked after.'"
+  },
+  "rowan_x_covered_viktor": {
+   "who": "rowan",
+   "cat": "event",
+   "deep": false,
+   "text": "He covered for Viktor at the Lore roll call."
+  },
+  "viktor_x_parcel": {
+   "who": "viktor",
+   "cat": "history",
+   "deep": false,
+   "text": "His father's field jacket, compass and journal reached him three years ago in a parcel with no letter and no return address."
+  },
+  "viktor_x_father_aleksander": {
+   "who": "viktor",
+   "cat": "family",
+   "deep": false,
+   "text": "His father was Professor Aleksander Hale, archaeologist and housemaster of Umbra House."
+  },
+  "viktor_x_cave_collapse_letter": {
+   "who": "viktor",
+   "cat": "history",
+   "deep": false,
+   "text": "The Academy wrote that his father died in a cave collapse on an authorized survey on Thursday, the thirteenth of October, nine years ago; there was no body, and his mother signed something."
+  },
+  "viktor_x_journal_twelve_pages": {
+   "who": "viktor",
+   "cat": "trait",
+   "deep": false,
+   "text": "He carries his father's field journal in oilcloth inside his jacket; its last twelve pages were taken out carefully, and the last line left reads: 'Tomorrow, with the Key. Imogen will hold the line. If I am right, they are not pictures.'"
+  },
+  "viktor_x_imogen_line": {
+   "who": "viktor",
+   "cat": "event",
+   "deep": false,
+   "text": "The last line of his father's journal names 'Imogen', Professor Ashdown's first name: 'Imogen will hold the line.' He knows she was his father's graduate student."
+  },
+  "viktor_x_script_theory": {
+   "who": "viktor",
+   "cat": "opinion",
+   "deep": false,
+   "text": "He thinks his father believed the mosaics were a script: 'Not pictures. Words.'"
+  },
+  "viktor_x_flinch_list": {
+   "who": "viktor",
+   "cat": "habit",
+   "deep": false,
+   "text": "He enrolled under his own name to see who would flinch at it: the Chancellor, Professor Ashdown, and the keeper, who looked at his walk."
+  },
+  "viktor_x_reef_map": {
+   "who": "viktor",
+   "cat": "event",
+   "deep": false,
+   "text": "On a night reef walk below the cliff path he showed that the official map has the reef about a hundred meters wrong: 'You can't draw a reef from a boat.'"
+  },
+  "leona_x_noticed_viktor_lie": {
+   "who": "leona",
+   "cat": "event",
+   "deep": false,
+   "text": "At the inquest table she caught Viktor telling the Harrowdale case wrong, on purpose, the evening Umbra House came up."
+  },
+  "viktor_x_avenue": {
+   "who": "viktor",
+   "cat": "opinion",
+   "deep": false,
+   "text": "On the ruins field he said of the avenue of stumps: 'Rock faces don't have avenues.'"
+  },
+  "ashdown_x_rock_face": {
+   "who": "ashdown",
+   "cat": "event",
+   "deep": false,
+   "text": "Asked on the field section where the avenue of stumps leads, she said 'To a rock face' and changed the subject at once."
+  },
+  "ashdown_x_loved_their_game": {
+   "who": "ashdown",
+   "cat": "opinion",
+   "deep": false,
+   "text": "Of the tile-makers she said, privately: 'They loved their game more than their gods. Nobody publishes that.'"
+  }
+ },
+ "sources": [
+  {
+   "key": "rowan_x_held_rope",
+   "scene": "umb_gorge",
+   "file": "57-arc1-rope.js",
+   "day": 8,
+   "from": "21:00",
+   "to": "23:59",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Seil an der Hängebrücke gehalten (umb_rope_yes)",
+   "note": "k48: Arc 1, Bewegung II Rope"
+  },
+  {
+   "key": "viktor_x_rope_bridge_night",
+   "scene": "umb_gorge",
+   "file": "57-arc1-rope.js",
+   "day": 8,
+   "from": "21:00",
+   "to": "23:59",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Seil an der Hängebrücke gehalten",
+   "note": "k48: Arc 1, Bewegung II Rope"
+  },
+  {
+   "key": "viktor_like_4",
+   "scene": "umb_gorge",
+   "file": "57-arc1-rope.js",
+   "day": 8,
+   "from": "21:00",
+   "to": "23:59",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Option „Let a little slack out“ mit Bowline (Ed) oder bestandenem Wurf",
+   "note": "k48: Arc 1, Bewegung II Rope"
+  },
+  {
+   "key": "viktor_x_sprained_wrist",
+   "scene": "umb_wrist",
+   "file": "57-arc1-rope.js",
+   "day": 9,
+   "from": "07:00",
+   "to": "11:00",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Hook-Fallback ohne Seil, Tag 9–14 morgens in den Commons",
+   "note": "k48: Arc 1, Bewegung II Rope"
+  },
+  {
+   "key": "silas_4",
+   "scene": "umb_lamp",
+   "file": "57-arc1-rope.js",
+   "day": 8,
+   "from": "16:00",
+   "to": "18:00",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Job-Zettel am Leuchtturm",
+   "note": "k48: Arc 1, Bewegung II Rope"
+  },
+  {
+   "key": "silas_x_log_north_shore",
+   "scene": "umb_lamp",
+   "file": "57-arc1-rope.js",
+   "day": 8,
+   "from": "16:00",
+   "to": "18:00",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Logbuch beim Tee",
+   "note": "k48: Arc 1, Bewegung II Rope"
+  },
+  {
+   "key": "silas_x_key_nine",
+   "scene": "umb_locks",
+   "file": "57-arc1-rope.js",
+   "day": 9,
+   "from": "16:00",
+   "to": "17:00",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Eisenring an der Leuchtturmtür, Nachmittag nach dem Linsenjob",
+   "note": "k48: Arc 1, Bewegung II Rope"
+  },
+  {
+   "key": "silas_x_oils_umbra_locks",
+   "scene": "umb_locks",
+   "file": "57-arc1-rope.js",
+   "day": 9,
+   "from": "16:00",
+   "to": "18:00",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Schlösser an Umbra House von außen",
+   "note": "k48: Arc 1, Bewegung II Rope"
+  },
+  {
+   "key": "silas_7",
+   "scene": "umb_locks",
+   "file": "57-arc1-rope.js",
+   "day": 9,
+   "from": "16:00",
+   "to": "18:00",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Ende der Lügen-Probe",
+   "note": "k48: Arc 1, Bewegung II Rope"
+  },
+  {
+   "key": "rowan_x_covered_viktor",
+   "scene": "umb_cover",
+   "file": "57-arc1-rope.js",
+   "day": 10,
+   "from": "09:00",
+   "to": "10:30",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Lore-Appell: Ruinenfeld (mit umb_rope_held) oder Handgelenk (Fallback)",
+   "note": "k48: Arc 1, Bewegung II Rope"
+  },
+  {
+   "key": "viktor_6",
+   "scene": "umb_journal",
+   "file": "57-arc1-rope.js",
+   "day": 11,
+   "from": "17:30",
+   "to": "20:30",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "viktor_trust; Felssims am Wasserfall (Handgelenk-Fall ab Tag 20)",
+   "note": "k48: Arc 1, Bewegung II Rope"
+  },
+  {
+   "key": "viktor_x_parcel",
+   "scene": "umb_journal",
+   "file": "57-arc1-rope.js",
+   "day": 11,
+   "from": "17:30",
+   "to": "20:30",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "viktor_trust",
+   "note": "k48: Arc 1, Bewegung II Rope"
+  },
+  {
+   "key": "viktor_7",
+   "scene": "umb_journal",
+   "file": "57-arc1-rope.js",
+   "day": 11,
+   "from": "17:30",
+   "to": "20:30",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "viktor_trust",
+   "note": "k48: Arc 1, Bewegung II Rope"
+  },
+  {
+   "key": "viktor_x_journal_twelve_pages",
+   "scene": "umb_journal",
+   "file": "57-arc1-rope.js",
+   "day": 11,
+   "from": "17:30",
+   "to": "20:30",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "viktor_trust",
+   "note": "k48: Arc 1, Bewegung II Rope"
+  },
+  {
+   "key": "viktor_x_imogen_line",
+   "scene": "umb_journal",
+   "file": "57-arc1-rope.js",
+   "day": 11,
+   "from": "17:30",
+   "to": "20:30",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Option Imogen (Rowan kennt Ashdowns Vornamen)",
+   "note": "k48: Arc 1, Bewegung II Rope"
+  },
+  {
+   "key": "viktor_x_script_theory",
+   "scene": "umb_journal",
+   "file": "57-arc1-rope.js",
+   "day": 11,
+   "from": "17:30",
+   "to": "20:30",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Option „not pictures“",
+   "note": "k48: Arc 1, Bewegung II Rope"
+  },
+  {
+   "key": "viktor_x_father_aleksander",
+   "scene": "umb_journal",
+   "file": "57-arc1-rope.js",
+   "day": 11,
+   "from": "17:30",
+   "to": "20:30",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "viktor_trust",
+   "note": "k48: Arc 1, Bewegung II Rope"
+  },
+  {
+   "key": "viktor_x_cave_collapse_letter",
+   "scene": "umb_journal",
+   "file": "57-arc1-rope.js",
+   "day": 11,
+   "from": "17:30",
+   "to": "20:30",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "viktor_trust",
+   "note": "k48: Arc 1, Bewegung II Rope"
+  },
+  {
+   "key": "viktor_8",
+   "scene": "umb_journal",
+   "file": "57-arc1-rope.js",
+   "day": 11,
+   "from": "17:30",
+   "to": "20:30",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "viktor_trust",
+   "note": "k48: Arc 1, Bewegung II Rope"
+  },
+  {
+   "key": "viktor_x_flinch_list",
+   "scene": "umb_journal",
+   "file": "57-arc1-rope.js",
+   "day": 11,
+   "from": "17:30",
+   "to": "20:30",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "viktor_trust",
+   "note": "k48: Arc 1, Bewegung II Rope"
+  },
+  {
+   "key": "viktor_x_reef_map",
+   "scene": "umb_second_walk",
+   "file": "57-arc1-rope.js",
+   "day": 9,
+   "from": "19:30",
+   "to": "23:40",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Zweiter Gang (umb_rope_held, umb_wants_more, kein viktor_trust)",
+   "note": "k48: Arc 1, Bewegung II Rope"
+  },
+  {
+   "key": "leona_x_viktor_cases",
+   "scene": "umb_inquest",
+   "file": "57-arc1-rope.js",
+   "day": 3,
+   "from": "19:30",
+   "to": "21:00",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Erster Besuch am Tischende (Mo/Mi/Fr)",
+   "note": "k48: Arc 1, Bewegung II Rope"
+  },
+  {
+   "key": "leona_x_noticed_viktor_lie",
+   "scene": "umb_inquest",
+   "file": "57-arc1-rope.js",
+   "day": 3,
+   "from": "19:30",
+   "to": "21:00",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Umbra-Fall öffentlich auf den Tisch gelegt",
+   "note": "k48: Arc 1, Bewegung II Rope"
+  },
+  {
+   "key": "ashdown_dislike_5",
+   "scene": "umb_field",
+   "file": "57-arc1-rope.js",
+   "day": 13,
+   "from": "11:00",
+   "to": "11:10",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Appell am Haupttor",
+   "note": "k48: Arc 1, Bewegung II Rope"
+  },
+  {
+   "key": "ashdown_8",
+   "scene": "umb_field",
+   "file": "57-arc1-rope.js",
+   "day": 13,
+   "from": "11:00",
+   "to": "11:10",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Appell am Haupttor",
+   "note": "k48: Arc 1, Bewegung II Rope"
+  },
+  {
+   "key": "ashdown_1",
+   "scene": "umb_field",
+   "file": "57-arc1-rope.js",
+   "day": 13,
+   "from": "13:00",
+   "to": "14:00",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Ruinenfeld",
+   "note": "k48: Arc 1, Bewegung II Rope"
+  },
+  {
+   "key": "ashdown_like_2",
+   "scene": "umb_field",
+   "file": "57-arc1-rope.js",
+   "day": 13,
+   "from": "13:00",
+   "to": "14:00",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Pippa soll erst schauen, dann fotografieren",
+   "note": "k48: Arc 1, Bewegung II Rope"
+  },
+  {
+   "key": "ashdown_x_rock_face",
+   "scene": "umb_field",
+   "file": "57-arc1-rope.js",
+   "day": 13,
+   "from": "13:00",
+   "to": "14:00",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Viktor fragt nach der Allee",
+   "note": "k48: Arc 1, Bewegung II Rope"
+  },
+  {
+   "key": "viktor_x_avenue",
+   "scene": "umb_field",
+   "file": "57-arc1-rope.js",
+   "day": 13,
+   "from": "14:00",
+   "to": "15:00",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Mittag bei Viktor an der Allee",
+   "note": "k48: Arc 1, Bewegung II Rope"
+  },
+  {
+   "key": "ashdown_like_4",
+   "scene": "umb_field",
+   "file": "57-arc1-rope.js",
+   "day": 13,
+   "from": "14:00",
+   "to": "15:00",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Option Kachelsplitter einstecken",
+   "note": "k48: Arc 1, Bewegung II Rope"
+  },
+  {
+   "key": "ashdown_dislike_1",
+   "scene": "umb_field",
+   "file": "57-arc1-rope.js",
+   "day": 13,
+   "from": "14:00",
+   "to": "15:00",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Option Kachelsplitter einstecken",
+   "note": "k48: Arc 1, Bewegung II Rope"
+  },
+  {
+   "key": "ashdown_2",
+   "scene": "umb_field",
+   "file": "57-arc1-rope.js",
+   "day": 13,
+   "from": "15:00",
+   "to": "16:00",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Option „Did you know a Professor Hale?“",
+   "note": "k48: Arc 1, Bewegung II Rope"
+  },
+  {
+   "key": "ashdown_dislike_2",
+   "scene": "umb_field",
+   "file": "57-arc1-rope.js",
+   "day": 13,
+   "from": "15:00",
+   "to": "16:00",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Option „Did you know a Professor Hale?“",
+   "note": "k48: Arc 1, Bewegung II Rope"
+  },
+  {
+   "key": "ashdown_x_loved_their_game",
+   "scene": "umb_field",
+   "file": "57-arc1-rope.js",
+   "day": 13,
+   "from": "16:30",
+   "to": "17:00",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Private Frage am Tor (ashdown_e1), ohne Kachel und ohne Hale-Frage",
+   "note": "k48: Arc 1, Bewegung II Rope"
+  },
+  {
+   "key": "ashdown_like_3",
+   "scene": "umb_field",
+   "file": "57-arc1-rope.js",
+   "day": 13,
+   "from": "16:30",
+   "to": "17:00",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Private Frage am Tor",
+   "note": "k48: Arc 1, Bewegung II Rope"
+  }
+ ],
+ "rel": [
+  {
+   "a": "tomi",
+   "b": "viktor",
+   "delta": 1,
+   "why": "Paid up without complaint",
+   "scene": "umb_wrist",
+   "file": "57-arc1-rope.js",
+   "day": 9,
+   "cond": "Hook-Fallback ohne Seil"
+  }
+ ]
+}

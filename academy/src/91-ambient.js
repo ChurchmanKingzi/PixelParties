@@ -389,13 +389,14 @@ const LOCKS = {
   town_north__1: [AND(ON(TUE, WED, THU, FRI, SAT), H("09:00", "17:00")), TXT(FIRSTDAY("Maison Topdeck"), "Maison Topdeck. TUE–SAT, 9–5 · FITTINGS BY APPOINTMENT. Not my kind of shop anyway.")],
   town_north__2: [AND(NOT(MON), OR(H("09:00", "20:00"), AND(ON(FRI), H("20:00", "21:30")))), TXT(FIRSTDAY("The Sleeve & Binder"),
     (s) => DOW(s) === MON ? "The Sleeve & Binder is closed on Mondays. I press my nose to the glass anyway." : "The Sleeve & Binder is closed for the night. TUE–SUN, 9 TO 8 · FRIDAY NIGHT DRAFT.")],
-  town_north__3: [NEVER, "Second Draw Pawn & Loan. The grille is down. I've nothing to pawn, and nothing I'd want back."],
+  // Pfandhaus (Bibel places.pawn_shop, Arc 1 K17): Di–Sa 10–17 Uhr
+  town_north__3: [AND(ON(TUE, WED, THU, FRI, SAT), H("10:00", "17:00")), TXT(FIRSTDAY("Second Draw Pawn & Loan"), "Second Draw Pawn & Loan. The grille is down. A brass plate: TUE–SAT, 10–5. I've nothing to pawn anyway.")],
   // Text hängt davon ab, ob Mr. Grieve gerade vor dem Leuchtturm steht (93-talk-g7.js: Tag 1 15–18, ab Tag 2 täglich 16–20)
   lighthouse__0: [NEVER, (s) => ((s.day === 1 && s.minutes >= 900 && s.minutes < 1080) || (s.day >= 2 && s.minutes >= 960 && s.minutes < 1200))
     ? "The lighthouse door is locked. VISITORS CLIMB BY THE KEEPER'S LEAVE. The keeper is right there, and he has not offered."
     : "The lighthouse door is locked. VISITORS CLIMB BY THE KEEPER'S LEAVE. No keeper in sight."],
   spectral__0: [NEVER, "Spectral Tower. BY INVITATION, the sign says, and the concierge behind the glass looks as if he means it."],
-  umbra__0: [NEVER, "Umbra House is boarded up and chained. A council notice: STRUCTURAL DAMAGE · NO ENTRY."],
+  umbra__0: [NEVER, "Umbra House is boarded up and chained. A notice in a plastic sleeve: STRUCTURAL DAMAGE · NO ENTRY · BY ORDER. No date, no signature."],
   umbra__1: [NEVER, "The Old Observatory is padlocked. ASTRONOMY CLUB · CLEAR WEDNESDAYS."],
   radio__0: [NEVER, "A relay hut with a padlock and a warning sign. Nothing in there for me."],
   radio__1: [NEVER, "A store room, padlocked. Nothing in there for me."],
@@ -555,6 +556,7 @@ scene("amb_ashdown", {
     { text: "A woman in a sun-faded field vest with too many pockets, a pencil through the knot of her auburn hair, is looking north at the volcano. She stops when she sees you see her doing it." },
     LEARN("ashdown_x_watches_volcano"),
     { say: "ashdown", alias: "Woman in a field vest", text: "\"Imogen Ashdown. Lore and History of the Game. You're the late admission. Welcome to Caldera Key; please don't climb anything.\"" },
+    { flag: "ashdown_first_name" },
     LEARN("ashdown_1"),
     MET("ashdown", "Prof. Ashdown"),
     NOTE("ashdown", "Teaches Lore and the History of the Game. Looks at the volcano often, and never for long."),
@@ -1632,7 +1634,7 @@ scene("amb_viktor", {
     LEARN("viktor_x_compass"),
     { jump: "go" },
     { label: "light" },
-    { say: "viktor", text: "\"Ninety-one steps to the lamp. In Corrigan's Reach in fifty-eight, the keeper was found at step ninety. Nobody ever settled who counted them.\" A flat pause. \"Mind the rail.\"" },
+    { say: "viktor", text: "\"Two hundred and four steps to the lamp. In Corrigan's Reach in fifty-eight, the keeper was found at step two hundred and three. Nobody ever settled who counted them.\" A flat pause. \"Mind the rail.\"" },
     LEARN("viktor_12"),
     { jump: "out" },
     { label: "sw" },
