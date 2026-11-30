@@ -186,14 +186,19 @@ module.exports = {
 
     // Add remaining 2 to player's hand one at a time (face-up to both players)
     for (const name of playerCards) {
-      engine._broadcastEvent('deck_search_add', { cardName: name, playerIdx: pi });
+      // Expliziter Flug Deck → eigene Hand (wie die Gabe an den Gegner oben): `deck_search_add` zeigt auf der EIGENEN Seite nichts, die Hand-Animation des Clients leitet die Herkunft aus dem
+      // Deck-Rückgang ab — der aber schon beim Entnehmen aller drei Karten kam und von der ERSTEN Karte verbraucht wurde; die zweite flog dann von der Gegnerhand („gestohlen") herein.
+      engine._broadcastEvent('play_pile_transfer', {
+        owner: pi, cardName: name, from: 'deck', to: 'hand', toHandIdx: ps.hand.length, finalHandSize: ps.hand.length + 1,
+      });
+      await engine._delay(600);
       engine.handZugangSync(ps, name, {  });
       engine.noteHandZugangAusStapel(pi, name, { pile: 'deck', source: 'Magic Lamp' });   // W72a: die 2 eigenen Karten kommen aus dem eigenen Deck (Control Monitors)
       // Self-routed cards: track for parity. originalOwner defaults to
       // pi (the holder), so no override needed.
       engine.log('card_added_to_hand', { card: name, player: ps.username, by: 'Magic Lamp' });
       engine.sync();
-      await engine._delay(500);
+      await engine._delay(300);
     }
   },
 };
