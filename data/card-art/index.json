@@ -5698,5 +5698,13 @@
 "Shipwrecked": {
 "id": "Shipwrecked",
 "kind": "a"
+},
+"Gabby, the Boarding Broad": {
+"id": "Gabby_the_Boarding_Broad",
+"kind": "a"
+},
+"Gabby, the Pirate Zombie": {
+"id": "Gabby_the_Pirate_Zombie",
+"kind": "a"
 }
 }
