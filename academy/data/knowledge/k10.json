@@ -252,10 +252,10 @@
    "text": "At the Bonfire Mixer she held the firelight plank, winner stays, for six games.",
    "deep": false
   },
-  "tomi_x_beat_inya_plank": {
-   "who": "tomi",
+  "gideon_x_beat_inya_plank": {
+   "who": "gideon",
    "cat": "event",
-   "text": "At the Bonfire Mixer he ended Inya's six-game run on the firelight plank, having taken bets on himself the whole time.",
+   "text": "At the Bonfire Mixer he stepped out of the dark when Inya asked whether anybody dared, ended her six-game run on the firelight plank with his gloves on, and said he was just leaving.",
    "deep": false
   },
   "livvie_x_sells_rare": {
@@ -2139,7 +2139,7 @@
    "note": "bonfire: day 5 evening to day 6 10:00"
   },
   {
-   "key": "tomi_x_beat_inya_plank",
+   "key": "gideon_x_beat_inya_plank",
    "scene": "talk_inya_bonfire",
    "file": "93-talk-g1.js",
    "day": 5,

@@ -1319,8 +1319,10 @@ TALK("gideon", "club_fair", {
 
 TALK("gideon", "bonfire", {
   main: [
-    GI(`"I'm told the cove held a bonfire. From the terrace it looks like a dropped cigarette." He says "cove" like the name of a minor ailment. "I have never set foot in the cove. I don't intend to start for marshmallows."`),
-    NOTE("gideon", "Calls the Commons 'the cove', and has never set foot in it."),
+    IF((s) => !(s.day === 6 || s.minutes >= 1245), GI(`"I'm told the cove is holding a bonfire. From the terrace it looks like a dropped cigarette." He says "cove" like the name of a minor ailment. "I do not set foot in the cove of my own accord. I don't intend to start for marshmallows."`)),
+    IF((s) => s.day === 6 || s.minutes >= 1245, GI(`"The cove held a bonfire. I passed through it." He says "cove" like the name of a minor ailment. "I do not set foot in the cove of my own accord. A girl with rabbits asked, in front of everybody, whether anybody dared. That is not the same as being invited, but it will do."`)),
+    IF((s) => s.day === 6 || s.minutes >= 1245, LEARN("gideon_x_beat_inya_plank")),
+    NOTE("gideon", "Calls the Commons 'the cove', and never goes there of his own accord."),
     LEARN("gideon_2"),
     GI(`"Who was there?" Lightly. "Only so that I know."`),
     LEARN("gideon_4"),

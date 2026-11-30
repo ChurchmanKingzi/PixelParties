@@ -10,8 +10,8 @@
 //                    half lives“, Ashton verteilt Rosen, Freya entdeckt die Getränke.
 //   19:50 bf_song    Singen: Freya dirigiert spätestens ab der zweiten Strophe mit einer Flasche, Cas kommentiert die Marshmallows,
 //                    Rafa füttert alle, Trixie stellt Florence (eine Motte) vor, Sammy steht geheimnisvoll am Rand des Lichts.
-//   20:15 bf_duels   Feuerschein-Duelle ohne Hologramme: Inyas Planke („winner stays“, sechs Siege, dann schlägt Tomi sie, der die
-//                    ganze Zeit Wetten auf sich selbst nahm; Fakten inya_x_plank_winner, tomi_x_beat_inya_plank). Rowan spielt an
+//   20:15 bf_duels   Feuerschein-Duelle ohne Hologramme: Inyas Planke („winner stays“, sechs Siege, dann schlägt Gideon sie, der „nur vorbeikam“;
+//                    Tomi spielt nie selbst, er hält nur die Wetten; Fakten inya_x_plank_winner, gideon_x_beat_inya_plank). Rowan spielt an
 //                    der zweiten Planke („plank two“) gegen Nathan oder Sunny um einen kleinen Preis, wettet oder sieht zu.
 //   21:00 bf_shell   Die Muschel (Mama): Baylees Kalb (Nathan weint), Mikoto, dann Nathans Geschichte (Brüder, Kanu, Ziege, vierzig
 //                    Minuten, Cas schweigt). Mit talk_eberhart_nine kommt Eberhart um neun und geht nach elf Minuten.
@@ -314,24 +314,29 @@ scene("bf_duels", {
         SAY("tomi", "\"Inya to hold till nine?\" He writes it down. \"Brave. Ten says she does.\""),
         { coins: -10, text: "You give Tomi ten Smug Coins. He makes a small mark in the ledger, under a column with no heading." },
         { text: "Inya wins. Then she wins again. Ed, Maisie, a third-year from Rare Hall, Nathan, Nathan again: six games, each faster than the one before. You start to feel very clever." },
-        { text: "Then Tomi closes the ledger, puts the pencil behind his ear, and sits down at the far end of the plank himself." },
-        SAY("tomi", "\"Book's closed. Bookmaker plays.\""),
-        { text: "He takes Inya's gold, then her board, then the game, while she stares at him across the plank as if he had picked her pocket. Which, in a sense, he has: half the cove had money on her." },
-        SAY("inya", "\"You were taking bets on YOURSELF.\""),
-        SAY("tomi", "\"I was taking bets on the plank. I'm part of the plank.\" He looks over at you. \"Never bet against the book, Wildcard. Your ten is in good hands.\""),
+        { text: "Then Inya looks up at the dark beyond the fire and says, loud enough for the whole cove: \"Anybody else? Or is everybody scared of rabbits?\"" },
+        { show: "gideon" },
+        { text: "[[gideon|a pale boy in white gloves]] steps out of the dark at the edge of the light, sits down at the far end of the plank without taking his gloves off, and cuts." },
+        { text: "He takes Inya's gold, then her board, then the game, without hurrying once, while half the cove watches its money go." },
+        SAY("gideon", "\"I do not come to the cove of my own accord.\" He stands and brushes sand from one knee. \"You asked. I was just leaving.\""),
+        SAY("inya", "\"Then LEAVE.\" Through her teeth. He doesn't; he goes back to the edge of the light and stands there."),
+        SAY("tomi", "\"Nobody had a line on the gloves. Nobody.\" He makes a mark in the ledger and looks over at you. \"Your ten's in the pot, Wildcard. Never bet against the dark.\""),
         SAY("inya", "\"…Thanks for backing me, though.\" Grudging, and quick. \"Next time back me against HIM.\""),
-        WITNESS(ALL, "inya_x_plank_winner", "tomi_x_beat_inya_plank"),
+        WITNESS(ALL, "inya_x_plank_winner", "gideon_x_beat_inya_plank"),
         { flag: "bf_bet_inya" }, AFF("inya", 1, "Backed me on the plank"), AFF("tomi", 1, "Good business"), { time: 30 }] },
       { text: "Just watch the big plank.", steps: [
         { text: "Inya wins. Then she wins again: Ed, Maisie, a third-year from Rare Hall, Nathan, and Nathan once more, six games, each one faster. Her bunnies come wide and cheap, and every removal spell her opponents spend looks wasted the moment it lands." },
         DECK("inya"),
-        { text: "Then Tomi closes his ledger, sits down at the far end of the plank, and ends her run in eleven turns, having taken bets on himself the whole time." },
+        { text: "Then Inya calls into the dark beyond the fire whether anybody else dares, and [[gideon|a pale boy in white gloves]] steps out of it, sits down at the far end of the plank with his gloves on, and ends her run in eleven turns." },
+        { show: "gideon" },
+        SAY("gideon", "\"You asked.\" He stands. \"I was just leaving.\" He goes back to the edge of the light, and does not leave."),
         SAY("inya", "\"RUDE.\" She writes something in the back of a notebook. One line."),
-        WITNESS(ALL, "inya_x_plank_winner", "tomi_x_beat_inya_plank"),
+        WITNESS(ALL, "inya_x_plank_winner", "gideon_x_beat_inya_plank"),
         { time: 30 }] }
     ] },
-    { when: (s) => !!s.flags.bf_duel_nathan || !!s.flags.bf_duel_sunny, text: "Across the fire, the big plank goes on without you: Inya has won six in a row by the time you look up, and then Tomi sits down at the far end of it himself and ends her run, having taken bets on himself the whole time." },
-    { when: (s) => !!s.flags.bf_duel_nathan || !!s.flags.bf_duel_sunny, ...WITNESS(ALL, "inya_x_plank_winner", "tomi_x_beat_inya_plank") },
+    { when: (s) => !!s.flags.bf_duel_nathan || !!s.flags.bf_duel_sunny, text: "Across the fire, the big plank goes on without you: Inya has won six in a row by the time you look up." },
+    { when: (s) => !!s.flags.bf_duel_nathan || !!s.flags.bf_duel_sunny, text: "Then [[gideon|a pale boy in white gloves]] steps out of the dark, sits down at the far end with his gloves on, ends her run, and goes back to the edge of the light, saying he was just leaving." },
+    { when: (s) => !!s.flags.bf_duel_nathan || !!s.flags.bf_duel_sunny, ...WITNESS(ALL, "inya_x_plank_winner", "gideon_x_beat_inya_plank") },
     { when: (s) => !!(s.duels || {}).bf_nathan || !!(s.duels || {}).bf_sunny, ...WITNESS(["nathan", "sunny", "tomi", "willas", "cas", "inya", "marit"], "rowan_x_firelight_duel") }
   ]
 });
@@ -391,7 +396,7 @@ scene("bf_ghost", {
     { text: "[[fiona|The girl in black lace]] stands with the fire behind her, so that her face is all shadow and her voice comes out of it, low and slow, a candle on every syllable." },
     SAY("fiona", "\"This is a story from home. It has a bell in it, and a door, and an ending. Every clue is in the first part.\" A pause. \"Listen to the first part.\""),
     { text: "It is about a house at the end of a sea road, and a bell in it that rings by itself once a year, on the night the boats come home one short. One year somebody goes to the door to see who rang it." },
-    { text: "Three boys forget to breathe: Sammy, sitting as close to her as he dares; Tobias, on his rock with his back to the dune; and, at the very edge of the light, [[gideon|a pale boy in white gloves]] who has been just about to leave for ten minutes now." },
+    { text: "Three boys forget to breathe: Sammy, sitting as close to her as he dares; Tobias, on his rock with his back to the dune; and, at the very edge of the light, [[gideon|a pale boy in white gloves]] who has been just about to leave ever since he got up from the plank." },
     { show: "gideon" },
     { choice: [
       { text: "Keep your eyes on Fiona.", steps: [
@@ -608,7 +613,7 @@ if (L.bonfire_pit) {
   put("teobalt", [44, 33], "bf_fig_teobalt", WIN(HM(18), HM(19)));
   put("odalys", [50, 32], "bf_fig_odalys", WIN(HM(21, 30), HM(22, 30), (s) => !TODGO(s)));
   put("eberhart", [57, 31], "bf_fig_eberhart", WIN(HM(21), HM(21, 11), F("talk_eberhart_nine")));
-  put("gideon", [55, 32], "bf_fig_gideon", WIN(HM(21, 38), HM(21, 55)));
+  put("gideon", [55, 32], "bf_fig_gideon", WIN(HM(20, 45), HM(21, 55)));   // nach der Planke am Rand des Lichts, bis die Geistergeschichte vorbei ist
 }
 
 // ── Stelle „Sit by the fire“ an der Bonfire Pit (Tag 5, 18:00–23:00) und spätes Einhängen in Truth or Dare ──

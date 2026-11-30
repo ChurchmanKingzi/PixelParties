@@ -1728,9 +1728,9 @@ scene("talk_inya_bonfire", {
   steps: [
     ...IN("inya", "bonfire"),
     { when: AT_FIRE, jump: "fire" },
-    T("inya", "\"Firelight duels at the bonfire. A plank across two logs. Winner stays.\" Pleased. \"I stayed for six. Then Tomi beat me, and he'd been taking bets on himself the whole time.\""),
-    LEARN("inya_x_plank_winner", "tomi_x_beat_inya_plank", "tomi_2"),
-    T("inya", "\"Rude. It's in the back of the notebook. One line: never play a bookmaker on his own odds.\""),
+    T("inya", "\"Firelight duels at the bonfire. A plank across two logs. Winner stays.\" Pleased. \"I stayed for six. Then Gideon Pryce came out of the dark in his gloves and beat me, and said he was just leaving.\""),
+    LEARN("inya_x_plank_winner", "gideon_x_beat_inya_plank"),
+    T("inya", "\"He didn't leave. It's in the back of the notebook. One line: never ask the dark if it dares.\""),
     LEARN("inya_3"),
     { flag: "chat_inya_3" },
     T("inya", "\"Next time I'm playing him first. Before he's had time to open a book.\""),
@@ -2504,8 +2504,8 @@ scene("talk_rana_bonfire", {
         T("rana", "\"Nothing true.\" A beat. \"That's why I passed.\"") ] },
       { text: "\"Who won the plank?\"", when: (s) => !AT_FIRE(s), steps: [
         ME("\"Who won the plank?\""),
-        T("rana", "\"Bell, for six. Then Reyes, who'd been taking bets on himself.\" Something almost like approval. \"Dirty. Correct.\""),
-        LEARN("inya_x_plank_winner", "tomi_x_beat_inya_plank") ] },
+        T("rana", "\"Bell, for six. Then Pryce, out of nowhere, in his gloves.\" Something almost like approval. \"Cold. Correct.\""),
+        LEARN("inya_x_plank_winner", "gideon_x_beat_inya_plank") ] },
       { text: "\"Going to town?\"", when: (s) => !AT_FIRE(s), steps: [
         ME("\"Going to town?\""),
         T("rana", "\"Afternoon cart. The card shop's got tables at the back nobody uses.\" A pause. \"Until I do.\"") ] }
