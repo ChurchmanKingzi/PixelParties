@@ -57,6 +57,8 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .toast .ppcoin{display:inline-block;margin-left:6px;vertical-align:-3px}.toast.coin b{display:flex;align-items:center;font-size:24px}
 #fade{position:absolute;inset:0;background:#000000;opacity:0;pointer-events:none;transition:opacity .28s steps(5);z-index:40}
 #fade.on{opacity:1}
+/* Szenen, die bewusst auf Schwarz stehen (fx fadeout, z. B. „You sleep.“): die Textbox liegt über der Abblende, sonst wartet unsichtbarer Text */
+#box.overfade{z-index:41}
 #box{position:absolute;left:2%;right:2%;bottom:2.5%;height:var(--boxH);z-index:25;background:var(--panel);box-shadow:0 0 0 2px var(--edge),0 0 0 4px #000000,inset 0 3px 0 0 var(--gold);padding:14px 16px 44px;display:flex;flex-direction:column;gap:8px;cursor:pointer}
 #app.mapview #box{display:none}
 /* feste Höhe: viele Antwortoptionen scrollen in der Box, statt sie wachsen zu lassen */
@@ -28986,12 +28988,13 @@ if (typeof window !== "undefined") {
 scene("sleep", {
   steps: [
     { fx: "fadeout", ms: 700 },
-    { when: (s)=>s.day === 1, text: "You sleep. Somewhere on the island a bell rings. Somewhere on the row, a chainsaw, friendly, goes on." },
-    { when: (s)=>s.day >= 2 && s.day % 3 === 0, show: "nathan" },
-    { when: (s)=>s.day >= 2 && s.day % 3 === 0, text: "You sleep. Across the room Nathan snores, a friendly chainsaw at a great distance." },
-    Object.assign(LEARN("nathan_2"), { when: (s)=>s.day >= 2 && s.day % 3 === 0 }),
-    { when: (s)=>s.day >= 2 && s.day % 3 === 1, text: "You sleep. All night long the surf breathes under the stilts." },
-    { when: (s)=>s.day >= 2 && s.day % 3 === 2, text: "You sleep. Once, somewhere on the row, a door bangs; then there is nothing but the sea." },
+    // erste Nacht (auch wenn first_night über Mitternacht läuft und s.day schon 2 ist): pp_day2_note fehlt noch
+    { when: (s)=>!s.flags["pp_day2_note"], text: "You sleep. Somewhere on the island a bell rings. Somewhere on the row, a chainsaw, friendly, goes on." },
+    { when: (s)=>!!s.flags["pp_day2_note"] && s.day >= 2 && s.day % 3 === 0, show: "nathan" },
+    { when: (s)=>!!s.flags["pp_day2_note"] && s.day >= 2 && s.day % 3 === 0, text: "You sleep. Across the room Nathan snores, a friendly chainsaw at a great distance." },
+    Object.assign(LEARN("nathan_2"), { when: (s)=>!!s.flags["pp_day2_note"] && s.day >= 2 && s.day % 3 === 0 }),
+    { when: (s)=>!!s.flags["pp_day2_note"] && s.day >= 2 && s.day % 3 === 1, text: "You sleep. All night long the surf breathes under the stilts." },
+    { when: (s)=>!!s.flags["pp_day2_note"] && s.day >= 2 && s.day % 3 === 2, text: "You sleep. Once, somewhere on the row, a door bangs; then there is nothing but the sea." },
     // vor Mitternacht eingeschlafen: nächster Tag; nach Mitternacht: derselbe Kalendertag. Früh wach, wenn Teobalt am Strand ist.
     { run: (s)=>{ if (s.minutes >= 720) s.day += 1; s.minutes = tfMorning(s) ? 390 : 420; } },
     { goto: "commons_room", travel: 0 },
@@ -60686,7 +60689,7 @@ const io = {
   show(ids, n){ for (const id of [].concat(ids)) { const sp = (W.cast[id] && W.cast[id].sprite) || id; stayUntil[sp] = Math.max(stayUntil[sp] || -1, hist.length + Math.max(1, n || 2) - 1); addActor(sp); markSeen(sp); } },
   exit(id){ actors = actors.filter(a => a !== id); renderConv(); },
   move(){}, face(){}, dim(){}, music(n){ if (MUSIC[n]) { musicOverride = true; setMusic(n); } },
-  fx: async (name, ms) => { const f = $('fade'); if (name === 'fadeout') { f.classList.add('on'); await sleep(Math.min(ms || 400, 900)); } else if (name === 'fadein') { f.classList.remove('on'); await sleep(Math.min(ms || 400, 900)); } else if (name === 'flash' || name === 'shake') { await sleep(150); } }, revealCards: async () => {},
+  fx: async (name, ms) => { const f = $('fade'); if (name === 'fadeout') { f.classList.add('on'); await sleep(Math.min(ms || 400, 900)); $('box').classList.add('overfade'); } else if (name === 'fadein') { $('box').classList.remove('overfade'); f.classList.remove('on'); await sleep(Math.min(ms || 400, 900)); } else if (name === 'flash' || name === 'shake') { await sleep(150); } }, revealCards: async () => {},
   applyReward: async (r) => { mutate(s => { if (r.coins) s.coins = Math.max(0, s.coins + r.coins); for (const f of r.flags || []) s.flags[f] = true; }); },
   duel: (step) => new Promise(res => {
     $('spk').hidden = false; $('spk').textContent = 'DUEL'; $('txt').className = '';
@@ -60704,7 +60707,7 @@ const io = {
 const runner = cmpMakeRunner(io);
 
 // ───────── Ablauf: Karte = Erkundung, Gespräch = Szene ─────────
-async function fade(fn){ const f = $('fade'); f.classList.add('on'); await sleep(300); await fn(); await sleep(70); f.classList.remove('on'); }
+async function fade(fn){ const f = $('fade'); f.classList.add('on'); await sleep(300); await fn(); await sleep(70); $('box').classList.remove('overfade'); f.classList.remove('on'); }
 function setView(v){ view = v; $('app').classList.toggle('mapview', v === 'map');
   // Zurück auf der Karte: die Szene davor ist vorbei, also keine offene Textbox mehr (weder die Szenen-Box noch eine Lesebox der Karte)
   if (v === 'map') { $('txt').innerHTML = ''; $('spk').hidden = true; $('choices').innerHTML = ''; $('more').hidden = true; $('review').hidden = true; if (CMAP && CMAP.hideSay && !CMAP.panning) CMAP.hideSay(); } $('conv').hidden = v !== 'conv'; $('cactors').hidden = v !== 'conv'; $('mapRoot').hidden = v !== 'map'; if (CMAP) CMAP.pause(v !== 'map'); renderTop(); }

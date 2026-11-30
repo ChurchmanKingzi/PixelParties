@@ -68,12 +68,13 @@ if (typeof window !== "undefined") {
 scene("sleep", {
   steps: [
     { fx: "fadeout", ms: 700 },
-    { when: (s)=>s.day === 1, text: "You sleep. Somewhere on the island a bell rings. Somewhere on the row, a chainsaw, friendly, goes on." },
-    { when: (s)=>s.day >= 2 && s.day % 3 === 0, show: "nathan" },
-    { when: (s)=>s.day >= 2 && s.day % 3 === 0, text: "You sleep. Across the room Nathan snores, a friendly chainsaw at a great distance." },
-    Object.assign(LEARN("nathan_2"), { when: (s)=>s.day >= 2 && s.day % 3 === 0 }),
-    { when: (s)=>s.day >= 2 && s.day % 3 === 1, text: "You sleep. All night long the surf breathes under the stilts." },
-    { when: (s)=>s.day >= 2 && s.day % 3 === 2, text: "You sleep. Once, somewhere on the row, a door bangs; then there is nothing but the sea." },
+    // erste Nacht (auch wenn first_night über Mitternacht läuft und s.day schon 2 ist): pp_day2_note fehlt noch
+    { when: (s)=>!s.flags["pp_day2_note"], text: "You sleep. Somewhere on the island a bell rings. Somewhere on the row, a chainsaw, friendly, goes on." },
+    { when: (s)=>!!s.flags["pp_day2_note"] && s.day >= 2 && s.day % 3 === 0, show: "nathan" },
+    { when: (s)=>!!s.flags["pp_day2_note"] && s.day >= 2 && s.day % 3 === 0, text: "You sleep. Across the room Nathan snores, a friendly chainsaw at a great distance." },
+    Object.assign(LEARN("nathan_2"), { when: (s)=>!!s.flags["pp_day2_note"] && s.day >= 2 && s.day % 3 === 0 }),
+    { when: (s)=>!!s.flags["pp_day2_note"] && s.day >= 2 && s.day % 3 === 1, text: "You sleep. All night long the surf breathes under the stilts." },
+    { when: (s)=>!!s.flags["pp_day2_note"] && s.day >= 2 && s.day % 3 === 2, text: "You sleep. Once, somewhere on the row, a door bangs; then there is nothing but the sea." },
     // vor Mitternacht eingeschlafen: nächster Tag; nach Mitternacht: derselbe Kalendertag. Früh wach, wenn Teobalt am Strand ist.
     { run: (s)=>{ if (s.minutes >= 720) s.day += 1; s.minutes = tfMorning(s) ? 390 : 420; } },
     { goto: "commons_room", travel: 0 },
