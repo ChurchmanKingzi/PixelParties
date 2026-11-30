@@ -856,7 +856,7 @@ scene("post_marit", {
     { label: "lost" },
     { text: "The cheering thins out. Marit comes up from her bow and drops, mid-flourish, into her ordinary voice, the quick, wry one." },
     { say: "marit", text: "\"That was lovely. Thank you for letting me. Your Storm was very hard to play around.\"" },
-    { say: "rowan", text: "\"I held Chain Lightning for three turns and you discarded two Cute Cats. I thought I had you, and then the Cute Bird died and the Phoenix came back.\"" },
+    { say: "rowan", text: "\"I held Boiling Oil for three turns and you discarded two Cute Cats. I thought I had you, and then the Cute Bird died and the Phoenix came back.\"" },
     { say: "marit", text: "\"I really didn't know that would work. I say it as a joke. It is not a joke.\"" },
     { say: "rowan", text: "\"It works because you're willing to throw cards away. Most people can't.\"" },
     { say: "marit", text: "\"It's the **ONLY** thing I'm good at!\"" },
