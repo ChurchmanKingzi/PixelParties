@@ -4974,7 +4974,25 @@ const ZONE_ANIM_SFX = {
     { name: 'critical_strike', opts: { rate: 0.7, volume: 0.8, delay: 560, category: null, dedupe: 250 } },
   ],
   gewaltsame_erweckung:    { name: 'revive', opts: { rate: 0.9, volume: 0.9, category: null, dedupe: 250 } },
-  giant_dino_stomp:        { name: 'heavy_impact', opts: { rate: 0.45, volume: 1.0, delay: 800, category: null, dedupe: 250 } },
+  giant_dino_stomp: [
+    { name: 'elem_wind', opts: { rate: 0.55, volume: 0.5, delay: 60, category: null, dedupe: 250 } },
+    { name: 'heavy_impact', opts: { rate: 0.45, volume: 1.0, delay: 400, category: null, dedupe: 250 } },
+  ],
+  spinor_slash: [
+    { name: 'slash', opts: { rate: 1.0, volume: 0.9, delay: 20, category: null, dedupe: 40 } },
+    { name: 'slash', opts: { rate: 1.15, volume: 0.8, delay: 140, category: null, dedupe: 40 } },
+    { name: 'slash', opts: { rate: 0.9, volume: 0.9, delay: 260, category: null, dedupe: 40 } },
+    { name: 'heavy_impact', opts: { rate: 0.8, volume: 0.6, delay: 440, category: null, dedupe: 250 } },
+  ],
+  chimera_blast: [
+    { name: 'elem_fire', opts: { rate: 0.7, volume: 0.8, delay: 40, category: null, dedupe: 250 } },
+    { name: 'elem_lightning', opts: { rate: 0.9, volume: 0.6, delay: 120, category: null, dedupe: 250 } },
+    { name: 'heavy_impact', opts: { rate: 0.6, volume: 0.9, delay: 400, category: null, dedupe: 250 } },
+  ],
+  guldefaber_gold: [
+    { name: 'buff', opts: { rate: 1.3, volume: 0.6, delay: 0, category: null, dedupe: 250 } },
+    { name: 'gold_gain', opts: { rate: 1.15, volume: 0.6, delay: 520, category: null, dedupe: 250 } },
+  ],
   gift_shower:             { name: 'gold_gain', opts: { rate: 0.9, volume: 0.7, delay: 180, category: null, dedupe: 250 } },
   golden_banana_rain:      { name: 'gold_gain', opts: { rate: 1.2, volume: 0.7, delay: 280, category: null, dedupe: 250 } },
   golden_feathers: [

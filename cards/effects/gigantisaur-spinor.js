@@ -103,19 +103,19 @@ module.exports = {
     // The `duration` extends with damage so the giant-jaw retreat
     // still completes before the entry is GC'd.
     const tgtZoneSlot = target.type === 'hero' ? -1 : target.slotIdx;
-    const animDuration = Math.round(900 + Math.min(damage, 400) / 400 * 700);
+    // Optik (app-fx-72.jsx, `spinor_slash`): ein Hieb des Rückensegels je abgeworfener Karte (höchstens 9), danach brechen Knochenstacheln aus dem Boden.
     engine._broadcastEvent('play_zone_animation', {
-      type: 'dino_bite', owner: target.owner,
+      type: 'spinor_slash', owner: target.owner,
       heroIdx: target.heroIdx, zoneSlot: tgtZoneSlot,
-      damage,
-      duration: animDuration,
+      damage, cards: discarded,
+      duration: 1500,
     });
     // Let the jaws drop in + snap closed before damage numbers pop —
     // the bite-snap frame lands at ~38–46% of the anim, so a 420 ms
     // wait covers a 900-ms baseline and stays just behind the snap on
     // the longer 1600-ms high-damage variant. Keeps the visual impact
     // perfectly aligned with the damage number.
-    await engine._delay(420);
+    await engine._delay(480);   // die Hiebe laufen ~460 ms, der Schaden kommt mit dem letzten
 
     const dmgSource = { name: CARD_NAME, owner: pi, heroIdx };
     if (target.type === 'hero') {

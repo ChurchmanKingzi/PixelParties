@@ -53,12 +53,26 @@ module.exports = {
   // in `getActiveHeroEffects`). The Action grants Gold unconditionally.
   canActivateHeroEffect() { return true; },
 
+  /**
+   * Optik (app-fx-72.jsx, `guldefaber_gold`): goldene Ringe am Helden, Münzen sprudeln hoch und fliegen zur Goldanzeige des Besitzers. Das Gold wird bei 700 ms gebucht — dann treffen die ersten
+   * Münzen ein, Zahl und Anzeige ziehen mit. Zweiter Aufruf in kurzem Abstand (Aktion + Auslöser) ist unkritisch (Münzen je Aufruf).
+   */
+  async _goldBild(ctx, amount) {
+    const engine = ctx._engine;
+    engine._broadcastEvent('play_zone_animation', {
+      type: 'guldefaber_gold', owner: ctx.cardHeroOwner ?? ctx.cardOwner, heroIdx: ctx.cardHeroIdx, zoneSlot: -1,
+      amount, goldOwner: ctx.cardOwner, duration: 1700,
+    });
+    await engine._delay(700);
+  },
+
   async onHeroEffect(ctx) {
     const engine = ctx._engine;
     const ps = engine.gs.players[ctx.cardOwner];
     // Styx 28.9.: der Held selbst (Brettseite), Gold an den Kontrolleur.
     const hero = ctx.attachedHero ?? engine.gs.players[ctx.cardHeroOwner ?? ctx.cardOwner]?.heroes?.[ctx.cardHeroIdx];
     if (!hero?.name || hero.hp <= 0) return false;
+    await module.exports._goldBild(ctx, ACTION_GOLD);
     await ctx.gainGold(ACTION_GOLD);
     engine.log('guldefaber_action', {
       player: ps.username, hero: hero.name, gold: ACTION_GOLD,
@@ -119,6 +133,7 @@ module.exports = {
       if (!card.counters) card.counters = {};
       card.counters[HOPT_KEY] = true;
 
+      await module.exports._goldBild(ctx, TRIGGER_GOLD);
       await ctx.gainGold(TRIGGER_GOLD);
       engine.log('guldefaber_trigger', {
         player: ps.username, hero: hero.name,
