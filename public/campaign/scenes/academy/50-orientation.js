@@ -333,8 +333,6 @@ scene("or_board_read", {
     { when: (s) => !s.flags["or_season_seen"] && !(s.know && s.know.r && s.know.r["santangel_x_season_rules"] != null), text: "Play in a booked Trial Dome or at a table on the Terraces. If the lower line wins, the lines swap; if the higher line wins, nothing moves. Both players take the result to the registrar: stamped, it happened; unstamped, it did not." },
     { when: (s) => !s.flags["or_season_seen"] && !(s.know && s.know.r && s.know.r["santangel_x_season_rules"] != null), text: "The board moves with every stamped result and runs the whole list each morning at 7:45. A printed sheet every Monday. On snapshot dates the top eight qualify for events; the first snapshot is Day 31. Deck lists change at the council desk, from the next morning." },
     Object.assign(LEARN("santangel_x_season_rules"), { when: (s) => !s.flags["or_season_seen"] }),
-    { when: (s) => !s.flags["or_read_viktor"], text: "One first-year line has nobody standing under it all morning: HALE, V. Its owner has better things to do this morning than read about himself." },
-    { flag: "or_read_viktor" },
     { time: 2 }
   ]
 });
@@ -907,7 +905,7 @@ scene("or_hall", {
     LEARN("wren_x_scalpel_wave"),
     SAY("chuck", "\"I'm meant to say something useful. Instead I'll tell you about the time I crossed the Sandlands with Tarleinn. We had one canteen between us, and Tarleinn said —\""),
     N("It takes ninety seconds. He was there; you can hear that he was there. The canteen, the dune that moved in the night, the floating island that wasn't on any map until Tarleinn looked up. The hall is silent the whole time and laughs in the right two places."),
-    TH("Tarleinn. My hero card. My name online. He talks about him as if he'd walked beside him and lent him his last mouthful of water."),
+    TH("Tarleinn. My hero card. My name online. He talks about her as if he'd walked beside her and given her his last mouthful of water."),
     { flag: "or_chuck_story" },
     LEARN("chuck_x_tarleinn", "chuck_1"),
     N("Through all of it the Chancellor studies the ceiling, with great attention, as though there were a crack in it that needed her."),
