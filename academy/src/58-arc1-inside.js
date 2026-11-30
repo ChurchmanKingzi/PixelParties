@@ -425,10 +425,12 @@ scene("umb_scullery", {
     { label: "inside" },
     { flag: "umbra_entered" },
     LEARN("rowan_x_inside_umbra"), TELL("viktor", "rowan_x_inside_umbra"),
+    { bg: "umbra_scullery" },
     { text: "You go in over a cold stone sill and down into the dark. Viktor opens the lamp to a slit." },
     { text: "A scullery. A stone sink with a rack above it, and in the rack, plates: clean ones, put up to dry nine years ago. A dish towel hangs over the tap, gone stiff as card in the shape of whoever folded it." },
     { text: "The air is cool and still. It smells of dust and old soap and, faintly, under everything, of oranges, from a crate of jars on the shelf labeled MARMALADE in four different hands." },
     SAY("viktor", `"Touch nothing that moves." Low. "Look at anything you like."`),
+    { bg: "umbra_kitchen" },
     { text: "Through the kitchen into the house, and within ten steps you understand what whoever boarded it up must have understood too: nothing here is broken. The floors are level. The plaster is whole. The doors hang true." },
     { think: "Structural damage. You've lived in buildings with more damage than this. You've lived above one." },
     { text: "It isn't damage. It's a pause. An October nine years gone, held exactly where somebody let go of it." },
@@ -436,6 +438,7 @@ scene("umb_scullery", {
     { choice: [
       { text: "The kitchen wall.", when: NF("umb_sc_k"), steps: [
         { flag: "umb_sc_k" }, { flag: "umb_sc_rota_seen" },
+        { bg: "umbra_kitchen" },
         { text: "On the kitchen wall hangs a rota: seven days across, a dozen chores down. Somebody ruled it out carefully in pencil, and nobody ever filled it in." },
         { text: "Except one row. Washing up: Monday, Tuesday, Wednesday, Thursday, in round, careful handwriting, the kind they teach you young, the same name four times. J. HART." },
         { text: "The Friday square is empty." },
@@ -452,6 +455,7 @@ scene("umb_scullery", {
         { time: 4 } ], goto: "rooms" },
       { text: "The common room.", when: NF("umb_sc_c"), steps: [
         { flag: "umb_sc_c" },
+        { bg: "umbra_common_room" },
         { text: "Low chairs round a low table. On the table, mugs, six of them, each with a ring of black crust at the bottom where the last of the tea dried and stayed." },
         { text: "A paperback lies face down on the arm of a chair, keeping somebody's place. A cardigan hangs over the back of another. A box of dominoes has its lid off, and one domino stands on its end, as if somebody had just been about to." },
         { text: "By the door hangs a calendar from the chandlery in Port Mulligan: a fishing boat above, OCTOBER below, and a ring drawn in red pen round THURSDAY 13. Nothing written inside the ring. Nothing crossed off after it." },
@@ -460,6 +464,7 @@ scene("umb_scullery", {
         { time: 4 } ], goto: "rooms" },
       { text: "The coat hooks in the hall.", when: NF("umb_sc_h"), steps: [
         { flag: "umb_sc_h" },
+        { bg: "umbra_hall" },
         { text: "Rows of coat hooks down both sides of the hall, and on the hooks, jackets: red, gold, black, all three majors, all with the same smoke-gray collar. Here and there a scarf. Boots under them, toes together." },
         { text: "Your own collar is gray. Theirs are almost the same. Almost. Theirs are darker, like smoke, like the gray of a fire somebody has just put out." },
         { think: "You find you've put a hand up to your own collar without meaning to." },
@@ -488,6 +493,7 @@ scene("umb_scullery", {
     ] },
 
     { label: "up" },
+    { bg: "umbra_stairs" },
     { text: "The main stair goes up in two flights. Viktor steps over the third stair without looking at it." },
     SAY("viktor", `"Third one talks."`),
     { text: "The corridor on the second floor runs the whole length of the house. Numbered doors, one to eight, and every one of them standing open on its own small room." },
@@ -516,6 +522,7 @@ scene("umb_scullery", {
       { text: "\"Leave it. For tonight.\"", steps: [ ME(`"Leave it. For tonight."`) ] }
     ] },
     { text: "Viktor stands a moment longer. Then he turns the lamp down to its slit, and you go back the way you came: corridor, stair, over the third step, hall, kitchen, scullery, sill." },
+    { bg: "umbra_house" },
     { text: "Outside he sets the shutter back on its hinge and wires the fence shut behind you both, and only then breathes out, as if he'd been holding it since the observatory." },
 
     // ── Heimweg (Viktor nimmt immer den Bogen über die Sternwarte) ──

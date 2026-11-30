@@ -41523,7 +41523,7 @@ scene("umb_lamp", {
     MET("silas", "Mr. Grieve"),
     LEARN("silas_4"),
     N("He unlocks the door with a key from the ring at his belt, takes a can of paraffin and a bundle of rags off a hook inside, and puts both into your arms."),
-    { bg: "lighthouse" },
+    { bg: "lighthouse_lamp_room" },
     N("Up the iron stair, round and round, through the smell of brass polish and paraffin, until the stair stops at a great glass lens like a beehive made of ice, and the whole south of the island lies in the windows."),
     SAY("silas", "\"Rag, not your sleeve.\" He says it from the top step, already turning back down. \"Every prism. The back as well as the front. I'll be at the kettle.\""),
     N("And he goes. He doesn't stay to watch, and he doesn't say he'll come back to check."),
@@ -41536,7 +41536,7 @@ scene("umb_lamp", {
       { text: "Do the front properly. The back can wait.", steps: [
         N("You do the front until it shines, and give the back a lick and a promise. From the window, nobody could tell.")] }
     ] },
-    { bg: "lighthouse" },
+    { bg: "keeper_cottage" },
     N("In the keeper's cottage the kettle has boiled, and the tea he pours is so strong the spoon stands up in it on its own."),
     SAY("silas", "\"All of it?\""),
     { when: F("umb_lamp_honest"), jump: "honest" },
@@ -41787,6 +41787,7 @@ scene("umb_second_walk", {
     { bg: "cliff_path" },
     { time: 40 },
     N("Along under Spectral Tower, onto the cliff path, and then down by iron rungs to where the tide has gone out and left the reef standing in the moonlight like a floor somebody forgot to finish."),
+    { bg: "reef" },
     N("He doesn't talk. You walk the reef behind him, stepping where he steps. The pools hold the stars and small things that move when your shadow goes over them."),
     N("Once he stops, takes the folded official map out of his jacket, holds it to the moon, and puts his finger on the line of the reef. Then he points along the real one. They do not agree by about a hundred meters."),
     SAY("viktor", "\"They drew it from the boat.\" He folds the map away. \"You can't draw a reef from a boat.\""),
@@ -41812,6 +41813,7 @@ scene("umb_second_walk", {
     ] },
     { when: F("umb_walk_early"), jump: "early" },
     { time: 90 },
+    { bg: "cliff_path" },
     N("You come back up the rungs with the tide behind you, wet to the knee and somehow not cold. At the top he stops and looks at the reef, gone under again as if it had never been there."),
     TRUST,
     { when: F("viktor_trust"), jump: "trusted" },
@@ -42641,7 +42643,7 @@ scene("umb_sc_leave", {
 });
 
 scene("umb_scullery", {
-  background: "old_observatory",
+  background: "observatory_path",
   steps: [
     { flag: "umb_sc_done" },
     W_(AT_C, { text: "You go up through the dark campus by the back paths, past the library's shut windows and up the long observatory steps, and nobody sees you but a cat." }),
@@ -42685,10 +42687,12 @@ scene("umb_scullery", {
     { label: "inside" },
     { flag: "umbra_entered" },
     LEARN("rowan_x_inside_umbra"), TELL("viktor", "rowan_x_inside_umbra"),
+    { bg: "umbra_scullery" },
     { text: "You go in over a cold stone sill and down into the dark. Viktor opens the lamp to a slit." },
     { text: "A scullery. A stone sink with a rack above it, and in the rack, plates: clean ones, put up to dry nine years ago. A dish towel hangs over the tap, gone stiff as card in the shape of whoever folded it." },
     { text: "The air is cool and still. It smells of dust and old soap and, faintly, under everything, of oranges, from a crate of jars on the shelf labeled MARMALADE in four different hands." },
     SAY("viktor", `"Touch nothing that moves." Low. "Look at anything you like."`),
+    { bg: "umbra_kitchen" },
     { text: "Through the kitchen into the house, and within ten steps you understand what whoever boarded it up must have understood too: nothing here is broken. The floors are level. The plaster is whole. The doors hang true." },
     { think: "Structural damage. You've lived in buildings with more damage than this. You've lived above one." },
     { text: "It isn't damage. It's a pause. An October nine years gone, held exactly where somebody let go of it." },
@@ -42696,6 +42700,7 @@ scene("umb_scullery", {
     { choice: [
       { text: "The kitchen wall.", when: NF("umb_sc_k"), steps: [
         { flag: "umb_sc_k" }, { flag: "umb_sc_rota_seen" },
+        { bg: "umbra_kitchen" },
         { text: "On the kitchen wall hangs a rota: seven days across, a dozen chores down. Somebody ruled it out carefully in pencil, and nobody ever filled it in." },
         { text: "Except one row. Washing up: Monday, Tuesday, Wednesday, Thursday, in round, careful handwriting, the kind they teach you young, the same name four times. J. HART." },
         { text: "The Friday square is empty." },
@@ -42712,6 +42717,7 @@ scene("umb_scullery", {
         { time: 4 } ], goto: "rooms" },
       { text: "The common room.", when: NF("umb_sc_c"), steps: [
         { flag: "umb_sc_c" },
+        { bg: "umbra_common_room" },
         { text: "Low chairs round a low table. On the table, mugs, six of them, each with a ring of black crust at the bottom where the last of the tea dried and stayed." },
         { text: "A paperback lies face down on the arm of a chair, keeping somebody's place. A cardigan hangs over the back of another. A box of dominoes has its lid off, and one domino stands on its end, as if somebody had just been about to." },
         { text: "By the door hangs a calendar from the chandlery in Port Mulligan: a fishing boat above, OCTOBER below, and a ring drawn in red pen round THURSDAY 13. Nothing written inside the ring. Nothing crossed off after it." },
@@ -42720,6 +42726,7 @@ scene("umb_scullery", {
         { time: 4 } ], goto: "rooms" },
       { text: "The coat hooks in the hall.", when: NF("umb_sc_h"), steps: [
         { flag: "umb_sc_h" },
+        { bg: "umbra_hall" },
         { text: "Rows of coat hooks down both sides of the hall, and on the hooks, jackets: red, gold, black, all three majors, all with the same smoke-gray collar. Here and there a scarf. Boots under them, toes together." },
         { text: "Your own collar is gray. Theirs are almost the same. Almost. Theirs are darker, like smoke, like the gray of a fire somebody has just put out." },
         { think: "You find you've put a hand up to your own collar without meaning to." },
@@ -42748,6 +42755,7 @@ scene("umb_scullery", {
     ] },
 
     { label: "up" },
+    { bg: "umbra_stairs" },
     { text: "The main stair goes up in two flights. Viktor steps over the third stair without looking at it." },
     SAY("viktor", `"Third one talks."`),
     { text: "The corridor on the second floor runs the whole length of the house. Numbered doors, one to eight, and every one of them standing open on its own small room." },
@@ -42776,6 +42784,7 @@ scene("umb_scullery", {
       { text: "\"Leave it. For tonight.\"", steps: [ ME(`"Leave it. For tonight."`) ] }
     ] },
     { text: "Viktor stands a moment longer. Then he turns the lamp down to its slit, and you go back the way you came: corridor, stair, over the third step, hall, kitchen, scullery, sill." },
+    { bg: "umbra_house" },
     { text: "Outside he sets the shutter back on its hinge and wires the fence shut behind you both, and only then breathes out, as if he'd been holding it since the observatory." },
 
     // ── Heimweg (Viktor nimmt immer den Bogen über die Sternwarte) ──
@@ -42826,7 +42835,7 @@ scene("umb_ed_two_ask", {
 });
 
 scene("umb_ed_two", {
-  background: "old_observatory",
+  background: "observatory_path",
   steps: [
     { flag: "umb_ed_two_done" },
     W_(AT_C, { show: "ed" }),
@@ -43054,7 +43063,7 @@ scene("umb_ghost_watch", {
 });
 
 scene("umb_ghost_inside", {
-  background: "old_observatory",
+  background: "observatory_path",
   steps: [
     { flag: "umb_gw_done" }, { flag: "umb_ghost_was_us" },
     W_(AT_C, { text: "At half past nine Viktor goes past the steps of seven without stopping, and you get up and follow, ten paces behind, the way he likes it." }),
@@ -43382,6 +43391,7 @@ scene("umb_stargazing", {
     { when: NF("umb_star_late"), text: "The path comes up through wind-bent pines to a little copper-green dome. The slit in it stands open, a long blade of stars, and under it the brass refractor points at the sky like an old man pointing out a bird." },
     { when: F("umb_star_late"), text: "By the time you reach the top of the pine path the club night has been going for most of an hour. The slit in the copper dome stands open, a blade of stars, and the brass refractor inside has a short queue." },
     { text: "Two third-years from the club take turns at the eyepiece and argue in whispers about a double star. There is cocoa in a flask, passed from hand to hand, and nobody is in a hurry." },
+    { bg: "observatory_path" },
     { show: "pippa" },
     { when: MT("pippa"), text: "Out on the iron catwalk that runs round the dome, Pippa has her camera on a tripod, aimed north over the dark ridge, and is guarding it with her whole body." },
     { when: UN("pippa"), text: "Out on the iron catwalk that runs round the dome, [[pippa|a freckled girl with a yellow bow tie]] has an old camera on a tripod, aimed north over the dark ridge, and is guarding it with her whole body." },
@@ -43612,7 +43622,7 @@ scene("umb_plate", {
 // S30 · DIE TÜR (Tag 25, 22:30 bis 00:47) · HÖHEPUNKT
 // ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 scene("umb_door", {
-  background: "old_observatory",
+  background: "observatory_path",
   steps: [
     { run: (s) => { s.flags.umb_door_night = true; s.flags.umb_door_done = true; } },
     { goto: "old_observatory", travel: 0 },
@@ -43633,9 +43643,12 @@ scene("umb_door", {
     { bg: "umbra_house" },
     { goto: "umbra_house", travel: 0 },
     { text: "The ridge path, the jungle closing over it, the fence. Viktor unwinds the garden wire at the cut place like a man opening a parcel he has opened before, and winds it up again behind you." },
+    { bg: "umbra_scullery" },
     { text: "Round the back, the scullery shutter; over the sill; the kitchen, where nine years of dust have kept everything exactly where somebody left it on a Thursday." },
+    { bg: "umbra_hall" },
     { when: F("umb_took"), text: "In the hall, the coats on their hooks. You know which hook is empty. You don't look at it, and Viktor doesn't look at you not looking." },
     { when: NF("umb_took"), text: "In the hall, the coats on their hooks, the smoke-gray collars dark in the torchlight. Your own gray collar feels very thin." },
+    { bg: "umbra_stairs" },
     { text: "Then the stairs, with Viktor's torch on the treads, the half with no tape on it pointed at the floor." },
     { time: 10 },
     // 2. Der Flur
