@@ -130,13 +130,15 @@ const CG_DECKS = {
 //     busy    an manchen Tagen keine Lust (fester Würfel aus Figur und Tag, cfg.busy Prozent, Standard 15; nie bei der ersten Frage)
 //     yes     Zusage (cfg.yesUp, wenn Rowan in den Placements mehr Siege hatte als die Figur) → optional Wette (cfg.bet, WAGER aus
 //             05-helpers.js; nie mit Georgie/Branden; „plain“ heißt jetzt: um den Tischpreis) → Tischpreis (DP_ASK, siehe
-//             TISCHPREIS unten und in 05-helpers.js: immer, außer eine vereinbarte Wette verspricht schon Greifbares) → Duell
+//             TISCHPREIS unten und in 05-helpers.js: immer, außer eine vereinbarte Wette verspricht schon Greifbares) → Wahl
+//             „You're on.“ / „Actually... I'll sit this one out.“ (ZURÜCKZIEHEN unten: Malus, für heute abgesagt) → Duell
 //   Duell: Id "dw_<id>_<Tag>" (eindeutig je Tag; Ergebnis in s.duels), opponent, opponentName; 30 Minuten; Fragen/Absagen 2.
 //   Danach: win/lose-Zeile (Sieg/Niederlage aus Rowans Sicht), erste Partie +1 Zuneigung (cfg.affEach: jede Partie),
 //   NOTE je Ausgang; vars.duelw_day_<id>, duelw_n_<id> (Partien), duelw_w_<id> (Rowans Siege).
 //
 // KARTEN SCHENKEN (Szene cgift_<id>, Option „Give <Name> a card.“): ab Tag 1 abends (Stufe evening1) bzw. Tag 2, höchstens
-//   eine Karte je Figur und Tag (vars.cardgift_day_<id>), nur wenn Rowan eine passende Kopie übrig hat:
+//   eine Karte je Figur und Tag (vars.cardgift_day_<id>), NUR WENN ROWAN IHR DECK KENNT (flags.deck_known_<id>, gesetzt durch
+//   DECK(id), ein Duell gegen sie oder den Kartenschritt; Wunsch des Autors) und eine passende Kopie übrig hat:
 //     Kandidaten = Karten im Deck der Figur (Helden, deren Start-Fähigkeiten, Main Deck, Potion Deck; CG_DECKS), die Rowan
 //     besitzt (s.owned) und von denen er MEHR Kopien hat, als sein aktuelles Deck (s.deck) braucht. Er wählt Karte und Seltenheit
 //     (welche Kopie); das Deck behält die übrigen Kopien und bleibt gültig. Auswahlfenster: src/cardgift-ui.js (io.fx
@@ -157,7 +159,8 @@ const CG_DECKS = {
 //     after; AFF-Popup; erste Gabe einer Schlüssel-/Lieblingskarte bzw. eines Helden: lines.learn (LEARN-Schritt), erste Gabe
 //     überhaupt: lines.learnAny. Gesetzt: Flag cardgift_<id>_<karte> (Kleinbuchstaben, Nicht-Buchstaben → _),
 //     vars.cardgift_day_<id>, vars.cardgifts_given, vars["cgn_<id>_<karte>"] (Anzahl), s.cardGiftLog = [[Karte, Seltenheit, id,
-//     Tag, AFF], …] (die letzten 60), NOTE bei der ersten Gabe einer Karte.
+//     Tag, AFF], …] (die letzten 60), s.npcDeckUp[id][Karte] (die Figur spielt die Kopie, siehe AUFWERTUNG IM DECK DER FIGUR),
+//     NOTE bei der ersten Gabe einer Karte.
 // ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 const CG_ORDER = ["common", "uncommon", "rare", "prismatic", "super", "storm", "spectral", "stained", "umbra"];
 const CG_LABEL = { common: "Common", uncommon: "Uncommon", rare: "Rare", prismatic: "Prismatic", super: "Super Rare", storm: "Storm Rare", spectral: "Spectral", stained: "Stained Rare", umbra: "Umbra" };
@@ -197,8 +200,23 @@ function CG_CANDS(s, id) {
 }
 const CG_PREV = (s, id, n) => ((s.vars || {})["cgn_" + id + "_" + CG_SLUG(n)] || 0);
 const CG_AFF = (s, id, n, r) => Math.max(1, Math.min(15, Math.round((CG_BASE[r] || 1) * CG_MULT[CG_KIND(id, n)] * CG_REPEAT[Math.min(2, CG_PREV(s, id, n))])));
+// AUFWERTUNG IM DECK DER FIGUR (Wunsch des Autors: „Wenn man einem NPC eine seltene Version einer seiner Karten gibt, sollte diese,
+// falls applicable, eine Kopie mit niedrigerer Rarity in seinem Deck ersetzen (lowest rarity first)“):
+//   s.npcDeckUp[id] = { "Kartenname": [Seltenheit, …] } — jede an die Figur geschenkte Kopie (ab Uncommon) einer Karte ihres
+//   Duelldecks, absteigend sortiert, höchstens 8 je Karte (die höchsten bleiben). game-bridge.js schickt die Liste der Figur bei
+//   jedem Duell gegen sie mit (Nachricht "duel", Feld opponentUp → start_campaign_duel); der Server (server.js,
+//   academyOpponentRarities) ersetzt damit im Gegnerdeck academy_<id>.txt je Geschenk die niedrigste vorhandene Kopie dieser
+//   Karte, nur wenn das Geschenk höher ist (bei Gleichstand zuerst Held bzw. Start-Fähigkeiten, dann Main Deck, dann Potions);
+//   mehr Geschenke als Kopien: die höchsten zählen. Ändert sich das Deck der Figur, gelten die Einträge für die Karten, die noch drin sind.
+const CG_UP_MAX = 8;
+function CG_UP_ADD(s, id, n, r) {
+  if (!s || !CG_BASE[r] || CG_NAMES(id).indexOf(n) < 0) return;
+  const all = (s.npcDeckUp = s.npcDeckUp || {}), mine = (all[id] = all[id] || {}), a = (mine[n] = mine[n] || []);
+  a.push(r); a.sort((x, y) => CG_ORDER.indexOf(y) - CG_ORDER.indexOf(x)); if (a.length > CG_UP_MAX) a.length = CG_UP_MAX;
+}
 const CG_DAYOK = (s) => s.day > 1 || (s.day === 1 && (s.vars || {}).pl_phase === "done" && s.minutes >= 1080);
 const CG_CAN = (s, id) => !!s && !CG_NO.has(id) && !!CG_DECKS[id] && CG_DAYOK(s) && !!(s.flags || {})["met_" + id] && !(s.flags || {})["follow_" + id]
+  && !!(s.flags || {})["deck_known_" + id]   // erst wenn Rowan das Deck der Figur kennt (Wunsch des Autors: Er muss wissen, dass die Karte sie interessiert)
   && (s.vars || {})["cardgift_day_" + id] !== s.day && CG_CANDS(s, id).length > 0;
 // Allgemeine Zeilen (Figuren ohne eigenen Eintrag; ohne Stimme)
 const CG_GEN = {
@@ -268,6 +286,7 @@ function cgiftScene(id) {
       s.vars.cardgifts_given = (s.vars.cardgifts_given || 0) + 1; s.flags["cardgift_" + id + "_" + slug] = true;
       if (s.vars.cg_kind !== "card") s.flags["cardgift_" + id + "_key"] = true;
       (s.cardGiftLog = s.cardGiftLog || []).push([n, r, id, s.day, s.vars.cg_aff]); if (s.cardGiftLog.length > 60) s.cardGiftLog.shift();
+      CG_UP_ADD(s, id, n, r);   // die Figur spielt die Kopie ab jetzt (AUFWERTUNG IM DECK DER FIGUR)
     } },
     { text: (s) => CG_HAND[CG_TIER[s.vars.cg_rar] || "low"](s.vars.cg_card, s.vars.cg_rar) },
     ...dyn(line(0)), ...dyn(line(1)), ...dyn(after),
@@ -361,6 +380,7 @@ function duelScene(id) {
     { run: (s) => { delete s.vars[V]; } },
     ...(W ? [{ run: (s) => { for (const x of ["", "_won", "_lost", "_done"]) delete s.flags[V + x]; } }, ...W.ask, { when: (s) => s.vars[V] === -1, jump: "walk" }] : []),
     ...DP_ASK(id, K, W ? W.L : [], c.stakes || {}),
+    { when: (s) => s.vars.dp_back === 1, jump: "back" },
     ...lines(c.table || null),
     { duel: K, opponent: id, opponentName: fullName, mustWin: false,
       onWin: [...one("win", get("win")), ...(W ? W.win : []), ...DP_PAY(id, true), book(true), NOTE(id, "Lost a game to you after the placements.")],
@@ -368,6 +388,8 @@ function duelScene(id) {
     { time: 30 },
     { end: true },
     { label: "walk" }, { run: (s) => { delete s.vars[V]; s.vars["duelw_no_" + id] = s.day; } }, { time: 2 }, { end: true },
+    // Zurückgezogen nach der Ansage (dprize_<id>, DP_BACKOUT): kein Duell, eine vereinbarte Wette entfällt
+    { label: "back" }, { run: (s) => { delete s.vars.dp_back; delete s.vars[V]; delete s.flags[V]; s.vars["duelw_no_" + id] = s.day; } }, { time: 2 }, { end: true },
   ];
   for (const k of codes) {
     steps.push({ label: k }, { run: (s) => { delete s.vars.dw_v; if (DW_NO_TODAY[k]) s.vars["duelw_no_" + id] = s.day; } });
@@ -392,9 +414,10 @@ const DP_SKILL = { abel:1,anni:3,ashdown:3,ashton:4,baraka:6,baylee:2,bex:4,blum
   odalys:3,okonkwo:5,ophelia:6,oru:7,pilar:4,pippa:3,priya:6,rafa:3,rana:5,rex:8,rox:6,sammy:4,santangel:9,saoirse:8,sebastian:6,selene:3,
   shirin:5,silas:2,sunny:3,tariq:5,tavita:5,teobalt:4,thandi:5,tobias:4,tomi:4,trixie:3,victoria:1,viktor:3,vivienne:5,willas:4,wren:5,zeynep:6 };
 const DP_KIDS = new Set(["georgie", "branden"]);                     // nie um Geld; Rowan setzt nichts
-const DP_COINS = (id) => Math.max(5, Math.min(25, Math.round((DP_SKILL[id] || 4) * 2.5)));
-const DP_SMALL = (id) => Math.max(3, Math.round(DP_COINS(id) / 2));
-const DP_STAKE = (id) => Math.max(2, Math.min(8, Math.ceil(DP_COINS(id) / 3)));
+// Maßstab (Wunsch des Autors): Ein Booster kostet später 20 SC (rarities.js PACK_PRICE), Geld-Einsätze bei Duellen liegen um 10 SC.
+const DP_COINS = (id) => Math.max(8, Math.min(25, Math.round((DP_SKILL[id] || 4) * 2.5)));
+const DP_SMALL = (id) => Math.max(6, Math.round(DP_COINS(id) * 0.6));
+const DP_STAKE = (id) => Math.max(8, Math.min(15, 6 + (DP_SKILL[id] || 4)));
 const DP_MAT = (p) => !!(p && (p.coins || p.card || p.item || p.pack));
 // Preiskarten: bis zu acht Karten aus Main Deck und Potion Deck, ohne Helden, Schlüssel- und Lieblingskarten (feste Auswahl je Figur)
 const DP_POOLS = {};
@@ -435,6 +458,85 @@ function DP_ANNOUNCE(s) {
   return lead + what + " to you if you win, and nothing from you if you lose.";
 }
 const DP_ON = (mode) => (s) => s.vars.dp_mode === mode && s.vars.dp_on === 1 && !!s.vars.dp_id;
+// ── ZURÜCKZIEHEN NACH DER ANSAGE (Wunsch des Autors: „Fordert man jemanden heraus, sollte man nach dem Nennen der Stakes noch eine
+//    Chance haben, abzulehnen, ggf. mit Meinungsmalus. Generell habe ich das Gefühl, dass es noch viel zu wenig Interaktionen/Choices
+//    gibt, bei denen ein Malus überhaupt möglich ist.“) ──
+// Nach DP_ANNOUNCE (nur mit Tischpreis, dp_on 1; eine ausdrücklich vereinbarte Wette um Greifbares hat Rowan schon angenommen)
+// wählt Rowan DP_PLAY („spielen“) oder DP_QUIT („zurückziehen“). Zurückziehen: Zeile der Figur (DP_BACK_LINE[id], sonst
+// DWL[id].back, sonst DP_BACK_GEN nach Typ), Zuneigung −n, NOTE beim ersten Mal; das Duell gilt für heute als abgesagt
+// (vars.duelw_no_<id> = Tag, Flag chal_<id>_no: die Herausforderungs-Option verschwindet für heute), alle dp_*-Werte werden gelöscht
+// und vars.dp_back = 1 gesetzt; CHAL (05-helpers.js) und duelScene springen dann ohne Duell ans Ende (Label "back", 2 Minuten).
+// Malus nach Typ (DP_BACK_TYPE; ohne Eintrag: Staff und Stadt "staff", sonst "friendly"):
+//   proud 3 (Stolze/Elitäre: es ist eine Kränkung) · keen 2 (Kompetitive: sie wollten das Spiel) · friendly 1 · staff 1 ·
+//   kid: Georgie 0, Branden 1 (Kinder kaum) · relieved 0 (wem jeder Einsatz zuwider ist: Chuck, Prof. Ashdown, Silas, Lucas;
+//   sie sind eher erleichtert).
+//   Wiederholung: jedes weitere Zurückziehen bei derselben Figur +1 (höchstens +2), nicht bei Malus 0. vars.dpb_n_<id> zählt mit.
+const DP_PLAY = "\"You're on.\"", DP_QUIT = "\"Actually... I'll sit this one out.\"";
+const DP_BACK_BASE = { proud: 3, keen: 2, friendly: 1, staff: 1, kid: 0, relieved: 0 };
+const DP_BACK_TYPE = { gideon: "proud", ashton: "proud", magnus: "proud", jessica: "proud", eberhart: "proud", santangel: "proud", isolde: "proud",
+  octavia: "proud", brant: "proud", rex: "proud", sebastian: "proud",
+  inya: "keen", rana: "keen", freya: "keen", fiona: "keen", sunny: "keen", tobias: "keen", hedda: "keen", marit: "keen", willas: "keen", priya: "keen",
+  kenji: "keen", dom: "keen", tariq: "keen", cati: "keen", imara: "keen", ophelia: "keen", saoirse: "keen", rox: "keen",
+  georgie: "kid", branden: "friendly",
+  chuck: "relieved", ashdown: "relieved", silas: "relieved", lucas: "relieved" };
+const DP_BACK_KIND = (id) => DP_BACK_TYPE[id] || (DW_STAFF(id) || (DWL[id] || {}).town || (DWL[id] || {}).staff === true ? "staff" : "friendly");
+const DP_BACK_N = (s, id) => { const b = DP_BACK_BASE[DP_BACK_KIND(id)] || 0; return b ? Math.min(b + 2, b + ((s.vars || {})["dpb_n_" + id] || 0)) : 0; };
+// Zeilen der Figur (Stimme aus der Bibel; Erstsemester einzeln, die übrigen nach Typ). Text der Figur inkl. Anführungszeichen.
+const DP_BACK_LINE = {
+  nathan: "\"Wait, what? You ASKED me!\" He throws both hands up. \"Fine. FINE. I'm telling everyone you chickened out. Nicely, though.\"",
+  baylee: "\"Oh.\" A long pause. He puts the deck back in its box, slowly. \"All right. Another day.\"",
+  ed: "\"Aw, man! I was all warmed up!\" He bounces on his heels anyway. \"Next time, no take-backs.\"",
+  inya: "\"You're backing out.\" Flat. \"After the stakes. Wow.\" Four seconds of sulk, and this time no laugh at the end of it. \"Don't ask me again today.\"",
+  rana: "\"Seriously?\" She sweeps her cards together. \"You asked. I said yes. Don't waste my time like that.\"",
+  freya: "\"Mm.\" She picks the book back up. \"Asking for a game and then losing your nerve over the stakes. Not your best look.\"",
+  fiona: "\"You flinched at the stakes.\" Each word set down like a candle. \"The wheel remembers who flinches.\"",
+  tobias: "\"Right.\" Level, and colder for it. \"You asked, I said yes, you walked. I'll remember that.\"",
+  livvie: "\"Oh. That's all right.\" Flat. \"I'll just put the hour I set aside back where I found it.\"",
+  hedda: "\"You're WITHDRAWING? After the terms were on the table?\" Fierce. \"That's noted. That is officially noted.\"",
+  trixie: "\"Oh! Okay!\" A flicker of disappointment, then she spots something in the grass. \"That's fine. More time for the beetle.\"",
+  leona: "\"All right.\" Mild. She agrees with it. \"You didn't want to risk it. That's sensible, I suppose.\"",
+  dmitri: "\"Pity.\" Very dry. \"I had woken up for it.\"",
+  maisie: "\"Oh, you're having me on.\" She shoves her cards back in the tin. \"Right. Fair enough. Your loss, love.\"",
+  viktor: "He looks at you for a long moment, then past you, at the water. \"Rough ground ahead, so you turned back. People do.\"",
+  sammy: "\"Oh.\" Normal speed, normal voice, a little hurt. \"That's... fine. I had an entrance planned. It'll keep.\"",
+  eberhart: "\"You withdraw.\" A short silence. \"Then the challenge was not serious. I will remember this.\"",
+  mikoto: "\"Oh! No, that's, that's fine, really, I wasn't...\" A bright, helpless giggle. \"Sorry. I'd shuffled already. It's fine!\"",
+  teobalt: "\"Withdrawn after the terms were stated.\" He makes a small note. \"Procedurally irregular. I will overlook it. Once.\"",
+  junho: "\"I see.\" He considers it. \"A proposed adjustment: raise your concerns before the stakes are named, not after.\"",
+  cas: "\"And the challenger folds before the opening hand!\" Then, in his own voice: \"Ouch, Rowan. Another time.\"",
+  rafa: "\"No worries.\" Easy. \"The pot can wait. It usually tastes better for it.\"",
+  marit: "\"And the challenger LEAVES the stage, ladies and gentlemen!\" Then, quietly, ordinary: \"That was a bit cold of you, you know.\"",
+  eloise: "\"Oh.\" She drifts back to the light on the water. \"That's all right. The cards weren't in a hurry.\"",
+  noor: "\"Withdrawing after the terms is permitted.\" Deadpan. \"Not admired. Permitted.\"",
+  sunny: "\"Oh, come ON! You can't call the game and then sit on the bench!\" She shakes her head, half laughing. \"Weak, Rowan. Weak.\"",
+  pippa: "\"Oh! Okay.\" She lowers the camera she had half raised. \"I had a good angle, too. Another time.\"",
+  victoria: "\"You have changed your mind.\" She states it plainly. \"Then the cards were shuffled for nothing.\"",
+  georgie: "\"Oh.\" Very quietly. \"That's okay.\" She tucks Ember back under her arm. \"Maybe tomorrow?\"",
+  jessica: "\"Oh dear.\" Warm, beautifully finished, and with no warmth in it at all. \"One doesn't ask a lady to the table and then leave her sitting at it.\"",
+  anni: "\"You issued a challenge and withdrew it after the terms.\" Crisp. \"That isn't against any rule. It is poor form.\"",
+  ashton: "\"Cold feet, old thing?\" The drawl is lazy; the look isn't. \"How very disappointing. I'd told people.\"",
+  gideon: "\"Of course.\" Very softly. \"You counted the cost and found it too high. I should have expected that.\"",
+  magnus: "\"You're withdrawing. Noted.\" He taps the tablet. \"In my numbers that's a forfeit, Rowan. One-nil.\"",
+  freddie: "\"Aw! Okay!\" She wrings out her hair. \"More lengths for me, then. Ask me again tomorrow!\"",
+  branden: "\"You're SCARED.\" Delighted, then offended. \"Technically that's a forfeit. I'm counting it. I'm counting it as a WIN.\"",
+  odalys: "\"Ay, so much fuss for nothing!\" She flaps the dish towel at you. \"Go on, shoo. The pot needs me more than you do.\"",
+  chuck: "\"Ha! Just as well, just as well.\" He looks honestly relieved. \"I never liked a game that was for something. Come by and play me for a biscuit.\"",
+};
+const DP_BACK_GEN = {
+  proud: "\"I see.\" A pause just long enough to be noticed. \"Do let me know when you've found your nerve.\"",
+  keen: "\"Seriously? You asked me.\" A short, unimpressed look. \"Fine. Don't ask again today.\"",
+  friendly: "\"Oh. Okay.\" A shrug that doesn't quite land. \"Another time, then.\"",
+  staff: "\"As you like.\" A small nod, a little cooler than before. \"Another day, perhaps.\"",
+  kid: "\"Oh.\" A small pause. \"That's okay. Maybe tomorrow?\"",
+  relieved: "\"Just as well.\" It sounds honestly relieved. \"I never much liked playing for anything.\"",
+};
+const DP_BACK_SAY = (id) => DP_BACK_LINE[id] || (DWL[id] || {}).back || DP_BACK_GEN[DP_BACK_KIND(id)] || DP_BACK_GEN.friendly;
+function DP_BACKOUT(s, io, id) {
+  const v = s.vars, n = DP_BACK_N(s, id);
+  for (const k of DP_VARS) delete v[k];
+  v.dp_back = 1; v["dpb_n_" + id] = (v["dpb_n_" + id] || 0) + 1; v["duelw_no_" + id] = s.day; s.flags["chal_" + id + "_no"] = true;
+  if (n) { v["aff_" + id] = (v["aff_" + id] || 0) - n; if (io && io.popup) io.popup({ type: "aff", id, n: -n, why: "You backed out once the stakes were named" }); }
+}
 function dprizeScene(id) {
   const name = "dprize_" + id; if (STORY.scenes[name]) return name;
   const mine = (mode) => (s) => DP_ON(mode)(s) && s.vars.dp_id === id;
@@ -444,6 +546,11 @@ function dprizeScene(id) {
   const steps = [
     ...say.map(st => Object.assign({}, st, { when: mine("ask") })),
     { when: mine("ask"), text: DP_ANNOUNCE },
+    // Spielen oder zurückziehen (siehe ZURÜCKZIEHEN oben)
+    { when: mine("ask"), choice: [
+      { text: DP_PLAY, steps: [{ say: "rowan", text: DP_PLAY }] },
+      { text: DP_QUIT, steps: [{ say: "rowan", text: DP_QUIT }, { say: id, text: DP_BACK_SAY(id) }, { run: (s, io) => DP_BACKOUT(s, io, id) },
+        Object.assign({}, NOTE(id, "Watched you back out of a game once the stakes were named."), { when: (s) => s.vars["dpb_n_" + id] === 1 })] } ] },
     // Sieg: Münzen (voll oder klein), Karte (Uncommon oder Common, aus dem Deck der Figur), Pack
     ...[...new Set([DP_COINS(id), DP_SMALL(id)])].map(n => ({ when: win("coins", (s) => s.vars.dp_n === n), coins: n, text: nm + " counts " + DP_W(n) + " into your hand." })),
     ...DP_POOL(id).flatMap(n => ["uncommon", "common"].map(r => ({ when: win("card", (s) => s.vars.dp_card === n && s.vars.dp_rar === r), card: n, rarity: r, from: id,
@@ -462,7 +569,7 @@ STORY.cardGift.candidates = CG_CANDS; STORY.cardGift.canGive = CG_CAN; STORY.car
 STORY.cardGift.kind = CG_KIND; STORY.cardGift.LABEL = CG_LABEL; STORY.cardGift.ORDER = CG_ORDER; STORY.cardGift.decks = CG_DECKS; STORY.cardGift.names = CG_NAMES;
 STORY.duelTalk.canDuel = DW_CAN; STORY.duelTalk.duelScene = duelScene; STORY.duelTalk.verdict = DW_VERDICT;
 STORY.duelPrize = { prep: DP_PREP, pool: DP_POOL, coins: DP_COINS, small: DP_SMALL, stake: DP_STAKE, skill: DP_SKILL, kids: DP_KIDS, scene: dprizeScene };
-STORY.cardGift.okRarity = CG_OKRAR; STORY.cardGift.from = CG_FROM;
+STORY.cardGift.okRarity = CG_OKRAR; STORY.cardGift.from = CG_FROM; STORY.cardGift.upgrade = CG_UP_ADD;
 // Auswahlfenster (src/cardgift-ui.js): solange _tail.html es nicht einbindet, nach dem Aufbau der Seite nachladen (wie 48-finds.js)
 if (typeof document !== "undefined" && typeof window !== "undefined" && document.addEventListener) {
   const boot = () => { if (window.PPCardGift || document.querySelector("script[data-pp-cardgift]")) return; const sc = document.createElement("script"); sc.src = "cardgift-ui.js"; sc.setAttribute("data-pp-cardgift", "1"); document.body.appendChild(sc); };
@@ -920,8 +1027,8 @@ CGL["branden"] = {
 const DWL = STORY.duelTalk.lines;
 const DW_BET = (n, o) => Object.assign({ prize: { coins: n }, stake: { coins: n } }, o);
 Object.assign(DWL, {
-  nathan: { yes: "\"A GAME! Yes! Five on it? I'm betting on myself. I always bet on myself.\"",
-    bet: DW_BET(5, { take: "\"Five on it.\"", plain: "\"Just the table stakes.\"", leave: "\"Actually, maybe later.\"",
+  nathan: { yes: "\"A GAME! Yes! Ten on it? I'm betting on myself. I always bet on myself.\"",
+    bet: DW_BET(10, { take: "\"Ten on it.\"", plain: "\"Just the table stakes.\"", leave: "\"Actually, maybe later.\"",
       yes: ["\"YES. Easiest money I'll never see.\""], plainYes: ["\"Fine! Small stakes! Mostly glory!\""], no: ["\"Later! Hold me to it!\""] }),
     no: "\"Can't, can't, I've got a thing, and the thing is watching me. Tomorrow! Tomorrow I'm all yours.\"",
     win: "\"They didn't line up! They NEVER line up!\" He flings himself back in the chair. \"Rematch. Not now. Soon. Rematch.\"",
@@ -931,25 +1038,25 @@ Object.assign(DWL, {
   ed: { yes: "\"Heck yes! Let's go! What're we playing for? Doesn't matter. Let's go!\"", busy: 10,
     no: "\"Aw, can't, I'm halfway to something. Tell you what: tomorrow, first thing. Unless I'm stuck up a cliff.\"",
     win: "\"Ha! Never saw it coming. Never do! That's half the fun.\"", lose: "\"Payday! Logan, you beautiful bank. Good game, Rowan!\"" },
-  inya: { yes: "\"Finally.\" She is already cutting. \"Loser buys the cinnamon rolls. Five coins. Or are you scared?\"",
-    yesUp: "\"You're above me on the board.\" Flat. \"Not for long. Loser buys the rolls. Five coins. Sit.\"", busy: 5, affEach: true,
-    bet: DW_BET(5, { take: "\"Five. You're buying.\"", plain: "\"Just the table stakes.\"", leave: "\"Another time.\"", yes: ["\"Ha. Shuffle.\""], plainYes: ["\"Coward. Fine. Shuffle.\""], no: ["\"Hm. Your loss.\""],
-      prize: { coins: 5, text: "Inya counts five Smug Coins into your hand, scowling. \"The big rolls. Not the small ones.\"" } }),
+  inya: { yes: "\"Finally.\" She is already cutting. \"Loser buys the cinnamon rolls. Ten coins. Or are you scared?\"",
+    yesUp: "\"You're above me on the board.\" Flat. \"Not for long. Loser buys the rolls. Ten coins. Sit.\"", busy: 5, affEach: true,
+    bet: DW_BET(10, { take: "\"Ten. You're buying.\"", plain: "\"Just the table stakes.\"", leave: "\"Another time.\"", yes: ["\"Ha. Shuffle.\""], plainYes: ["\"Coward. Fine. Shuffle.\""], no: ["\"Hm. Your loss.\""],
+      prize: { coins: 10, text: "Inya counts ten Smug Coins into your hand, scowling. \"The big rolls. Not the small ones.\"" } }),
     no: "\"Not now. I'm tuning. Tonight on the steps, maybe. Or tomorrow.\"",
     win: "\"Ugh.\" Four seconds of sulk; she laughs before it's finished. \"Rematch. Tomorrow. Don't you dare say no.\"", lose: "\"Ha!\" One word: \"Rabbits.\"" },
   rana: { yes: "\"Why?\" A beat. \"...Fine. Sit. Don't take forever.\"", no: "\"Busy. I'm building. Ask me later.\"",
     win: "\"You got lucky on the—\" She stops and checks the board. \"No. That was right. Annoyingly right.\"",
     lose: "\"Called it from turn two.\" Almost happy. \"Again sometime. You're worth testing against.\"" },
-  freya: { yes: "\"Mm. A game.\" She sets the book on her chest. \"Loser buys the next round. Five coins. Or the usual table stakes, which are cheaper.\"",
-    bet: DW_BET(5, { take: "\"Five. I'm buying either way.\"", plain: "\"The usual table stakes.\"", leave: "\"Another time.\"", yes: ["\"Good man.\""], plainYes: ["\"How wholesome. Deal them.\""], no: ["\"Pity. Ask again when you're thirsty.\""] }),
+  freya: { yes: "\"Mm. A game.\" She sets the book on her chest. \"Loser buys the next round. Ten coins. Or the usual table stakes, which are cheaper.\"",
+    bet: DW_BET(10, { take: "\"Ten. I'm buying either way.\"", plain: "\"The usual table stakes.\"", leave: "\"Another time.\"", yes: ["\"Good man.\""], plainYes: ["\"How wholesome. Deal them.\""], no: ["\"Pity. Ask again when you're thirsty.\""] }),
     no: "\"Not now. I am doing nothing, and I am very busy at it.\"",
     win: "\"Well played.\" A slow smile. \"I will drink to it later. You can be there or not.\"", lose: "\"Mm. Frozen solid. You will thaw by supper.\"" },
   fiona: { yes: "\"A game.\" She lets the word sit. \"Very well. Sit down, and do not hold back. I'll know.\"", no: "\"Not today. The wheel is resting.\"",
     win: "\"You beat the wheel.\" A long pause. \"It will turn again. It always does.\"", lose: "\"Nothing on my side stays dead.\" Deadpan. \"I did mention.\"" },
   tobias: { yes: "\"Go on, then.\" He squares the deck in one quick movement. \"No money off you. I don't play friends for money. A spare card off me, though, so it's worth your while.\"", stakes: { kind: "card", stake: false }, no: "\"Not today. Got a job on.\" Level. \"A real one. Moving boxes.\"",
     win: "\"Fair.\" He nods. \"You saw Sid coming. Most don't.\"", lose: "\"Sid had your best card before turn one.\" Almost apologetic. \"It's what he does.\"" },
-  livvie: { yes: "\"Five a side? I'm not rich, but I'm good.\"",
-    bet: DW_BET(5, { take: "\"Five a side.\"", plain: "\"Just the table stakes.\"", leave: "\"Not today.\"", yes: ["\"Good. Sit.\""], plainYes: ["\"Fine. Cheap lesson.\""], no: ["\"That's all right. Sensible, even.\""] }),
+  livvie: { yes: "\"Ten a side? I'm not rich, but I'm good.\"",
+    bet: DW_BET(10, { take: "\"Ten a side.\"", plain: "\"Just the table stakes.\"", leave: "\"Not today.\"", yes: ["\"Good. Sit.\""], plainYes: ["\"Fine. Cheap lesson.\""], no: ["\"That's all right. Sensible, even.\""] }),
     no: "\"Can't. Shift in an hour.\" Flat. \"Ask me when I've eaten.\"",
     win: "\"Hm.\" She writes it down. \"That's one to you. I'll want it back.\"", lose: "\"Presents.\" A small sideways look. \"Nobody ever wants them, and they always take them.\"" },
   hedda: { yes: "\"A game? Yes! Sit. The forest's ready. The forest is always ready.\"", no: "\"Not now, I've got banners drying and a meeting in ten minutes. Tomorrow! Write it down!\"",
@@ -1004,8 +1111,8 @@ Object.assign(DWL, {
     win: "\"Well played. I missed a trigger on turn six. I'll note it.\"", lose: "\"Formation held.\" A small, satisfied nod. \"Thank you for the game.\"" },
   ashton: { yes: "\"A duel, old thing? How bracing. Sit down. I'll try to make it look effortless.\"", no: "\"Not today, I'm afraid. I'm terribly busy being seen elsewhere.\"", rank: true,
     win: "\"Well. That was a clever line.\" Plainly, forgetting the drawl: \"Really clever. Again sometime.\"", lose: "\"Pollution, old thing. Everybody suffers. I just planned for it.\"" },
-  gideon: { yes: "\"Of course.\" Soft. \"Shall we make it interesting? Ten coins. Or the usual table stakes, if you would rather keep it small.\"", rank: true,
-    bet: DW_BET(10, { take: "\"Ten.\"", plain: "\"The table stakes.\"", leave: "\"Another time.\"", yes: ["\"Good.\""], plainYes: ["\"As you like.\""], no: ["\"As you like.\""] }),
+  gideon: { yes: "\"Of course.\" Soft. \"Shall we make it interesting? Twenty coins. Or the usual table stakes, if you would rather keep it small.\"", rank: true,
+    bet: DW_BET(20, { take: "\"Twenty.\"", plain: "\"The table stakes.\"", leave: "\"Another time.\"", yes: ["\"Good.\""], plainYes: ["\"As you like.\""], no: ["\"As you like.\""] }),
     no: "\"Not today. I have a prior engagement.\" He does not say with whom.",
     win: "\"Better play.\" He says it as if it costs him. \"I'll remember it.\"", lose: "\"You attacked first.\" Softly. \"People always do.\"" },
   magnus: { yes: "\"Yes. Now. Sit.\" He is already logging it on the tablet.", yesUp: "\"You're ahead of me on the board. Point-something of a placement.\" Clipped. \"Sit. Let's fix that.\"",

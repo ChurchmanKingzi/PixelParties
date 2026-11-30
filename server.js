@@ -3392,7 +3392,66 @@ function academyDeckFromClient(raw) {
   };
   const mainDeck = expand(raw.main, 60);
   const potionDeck = expand(raw.potions, 15);
-  return { name: String(raw.name || 'Academy deck').slice(0, 60), coverCard: heroes[0].hero || '', heroes, mainDeck, potionDeck, sideDeck: [] };
+  const deck = { name: String(raw.name || 'Academy deck').slice(0, 60), coverCard: heroes[0].hero || '', heroes, mainDeck, potionDeck, sideDeck: [] };
+  // Seltenheiten aus dem Kampagnen-Deck-Builder (raw.rar = { main|potions: { Karte: { Seltenheit: n } }, heroes: [{ hero, ability1, ability2 }] }).
+  // Besitz liegt im Kampagnen-Spielstand (Client), nicht im Konto — darum rarityTemp (keine Abwertung auf Konto-Besitz). Nur Optik.
+  const R = raw.rar && typeof raw.rar === 'object' && !Array.isArray(raw.rar) ? raw.rar : null;
+  if (R) {
+    const zone = (list, rars) => {
+      const pools = {};
+      return list.map(name => {
+        if (!pools[name]) {
+          const byR = rars && typeof rars === 'object' && rars[name] && typeof rars[name] === 'object' ? rars[name] : {};
+          const pool = [];
+          for (const r of Object.keys(byR).filter(RARITIES.isRarity).sort((a, b) => RARITIES.rank(b) - RARITIES.rank(a))) {
+            const n = Math.max(0, Math.min(60, Math.floor(Number(byR[r]) || 0)));
+            for (let j = 0; j < n; j++) pool.push(r);
+          }
+          pools[name] = pool;
+        }
+        return pools[name].shift() || 'common';
+      });
+    };
+    const hr = Array.isArray(R.heroes) ? R.heroes : [];
+    deck.rarities = RARITIES.normalizeDeckRarities(deck, {
+      main: zone(mainDeck, R.main), potion: zone(potionDeck, R.potions), side: [],
+      heroes: [0, 1, 2].map(i => (hr[i] && typeof hr[i] === 'object' ? hr[i] : {})),
+    });
+    if (!RARITIES.hasAnyRarity(deck.rarities)) delete deck.rarities; else deck.rarityTemp = true;
+  }
+  return deck;
+}
+
+// Pixel Academy: Karten, die der Spieler einer Figur in höherer Seltenheit geschenkt hat (Spielstand S.npcDeckUp[<figur>], von der
+// Academy als { Karte: [Seltenheit, …] } mitgeschickt), ersetzen im Gegnerdeck je eine Kopie dieser Karte — die niedrigste zuerst,
+// nur wenn das Geschenk höher ist (Wunsch des Autors: „lowest rarity first“). Bei gleich niedrigen Kopien zuerst Held bzw.
+// Start-Fähigkeiten (liegen ab Zug 1 sichtbar), dann Main Deck, dann Potion Deck. Mehr Geschenke als Kopien: die höchsten zählen.
+// Liefert deck.rarities (Form siehe rarities.js) oder null. Betrifft nur die Optik des CPU-Decks; Unbekanntes wird ignoriert.
+function academyOpponentRarities(deck, up) {
+  if (!deck || !up || typeof up !== 'object' || Array.isArray(up)) return null;
+  const r = RARITIES.normalizeDeckRarities(deck, null);
+  const slots = {};
+  const add = (name, get, set) => { if (name) (slots[name] = slots[name] || []).push({ get, set }); };
+  (deck.heroes || []).forEach((h, i) => {
+    if (!h) return;
+    for (const key of ['hero', 'ability1', 'ability2']) if (h[key]) add(h[key], () => r.heroes[i][key], (x) => { r.heroes[i][key] = x; });
+  });
+  for (const [k, f] of [['main', 'mainDeck'], ['potion', 'potionDeck']]) {
+    (deck[f] || []).forEach((name, i) => add(name, () => r[k][i], (x) => { r[k][i] = x; }));
+  }
+  let any = false;
+  for (const name of Object.keys(up).slice(0, 200)) {
+    const list = slots[name];
+    const gifts = Array.isArray(up[name]) ? up[name].slice(0, 16).filter(RARITIES.isRarity) : [];
+    if (!list || !gifts.length) continue;
+    gifts.sort((a, b) => RARITIES.rank(b) - RARITIES.rank(a));
+    for (const g of gifts) {
+      let low = null;
+      for (const sl of list) if (!low || RARITIES.rank(sl.get()) < RARITIES.rank(low.get())) low = sl;
+      if (low && RARITIES.rank(g) > RARITIES.rank(low.get())) { low.set(g); any = true; }
+    }
+  }
+  return any ? r : null;
 }
 
 // ═══════════════════════════════════════════════════════════════════
@@ -19838,6 +19897,11 @@ io.on('connection', (socket) => {
         socket.emit('cpu_battle_error', 'Campaign deck "' + campaign.opponent + '" is missing or incomplete.');
         return;
       }
+      if (campaign.academy && campaign.academyUp) {
+        // Geschenkte seltenere Kopien spielt die Figur mit (siehe academyOpponentRarities).
+        const ur = academyOpponentRarities(cpuDeck, campaign.academyUp);
+        if (ur) cpuDeck = { ...cpuDeck, rarities: ur };
+      }
       playerDeckId = 'campaign-player';
       cpuDeckId = 'campaign-' + campaign.opponent;
       console.log(`[Campaign] Duell '${campaign.duelId}' gegen '${campaign.opponent}' für ${currentUser.username}`);
@@ -19861,7 +19925,7 @@ io.on('connection', (socket) => {
       mainDeck: d.mainDeck || [], heroes: d.heroes || [],
       potionDeck: d.potionDeck || [], sideDeck: d.sideDeck || [],
       skins: d.skins || {},
-      rarities: d.rarities || null, rarityTemp: d.mode === 'drafted',   // Rarity je Kopie (setupGameState prueft sie gegen den Besitz)
+      rarities: d.rarities || null, rarityTemp: d.mode === 'drafted' || d.rarityTemp === true,   // Rarity je Kopie (setupGameState prueft sie gegen den Besitz)
     }));
 
     // CPU-Skin-System: ggf. traegt der mittlere Gegner-Held einen Skin.
@@ -20145,11 +20209,13 @@ io.on('connection', (socket) => {
   // createCpuBattle auch ausgewertet, fiel aber genau hier unter den
   // Tisch. Ergebnis: das Kampffeld fiel weiter auf den Zuschnitt des
   // mittleren Helden zurück.
-  socket.on('start_campaign_duel', ({ duelId, opponent, opponentName, opponentAvatar, ante, academy, deck, playerName, playerAvatar } = {}) => {
+  socket.on('start_campaign_duel', ({ duelId, opponent, opponentName, opponentAvatar, ante, academy, deck, playerName, playerAvatar, opponentUp } = {}) => {
     if (!currentUser) return;
+    // opponentUp (nur Academy): { Karte: [Seltenheit, …] } — vom Spieler geschenkte seltenere Kopien im Gegnerdeck.
     const campaign = academy
       ? { duelId, opponent: 'academy_' + String(opponent || '').toLowerCase().replace(/[^a-z0-9_]/g, ''), opponentName, opponentAvatar,
-          ante: false, retry: false, academy: true, academyDeck: deck, playerName, playerAvatar }
+          ante: false, retry: false, academy: true, academyDeck: deck, playerName, playerAvatar,
+          academyUp: (opponentUp && typeof opponentUp === 'object' && !Array.isArray(opponentUp)) ? opponentUp : null }
       : { duelId, opponent, opponentName, opponentAvatar, ante: !!ante };
     createCpuBattle({ campaign })
       .catch(err => {

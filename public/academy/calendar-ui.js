@@ -23,6 +23,9 @@
     { day: 6, at: '09:00', title: 'First Town Saturday: carts every hour from the Main Gate, last one back at 21:30', short: 'Town Saturday', place: 'main_gate', known: (s) => s.day >= 5 },
     { day: 6, at: '18:00', title: 'Night Market in Port Mulligan', short: 'Night Market', place: 'night_market', known: (s) => s.day >= 5 },
     { day: 7, at: '14:00', title: 'Beach Day at Driftwood Cove (volleyball at half past two)', short: 'Beach Day', place: 'beach_cove', known: (s) => s.day >= 6 },
+    // 54-movie-night.js / 55-first-friday.js: Aushang in der Lounge bzw. Karte unter der Tür (oder von Freya, Saoirse, Tipps gehört)
+    { day: 11, at: '19:30', title: 'Movie Night: an old pirate picture (seats from half past seven, film at eight; bring a cushion)', short: 'Movie Night', place: 'student_lounge', note: 'Every other Thursday.', known: (s) => s.day >= 6 && (!!s.flags.mn_flyer || s.day >= 10) },
+    { day: 12, at: '20:30', title: "Beach party at Driftwood Cove after the fire, night swim about a quarter past nine ('Bring a cup.' F. Nordlicht, Bungalow 2)", short: 'First Friday', place: 'beach_cove', known: (s) => !!s.flags.ff_card || !!(s.know && s.know.r && s.know.r.freya_x_cove_party != null) },
   ];
   const val = (v, s) => (typeof v === 'function' ? v(s) : v);
   const mins = (t) => { const m = /^(\d+):(\d+)$/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : 0; };

@@ -4,7 +4,9 @@
 //   Duelle:  io.duel schickt Rowans aktuelles Deck an das Spiel; der Server spielt eine echte Partie gegen
 //            public/campaign/decks/academy_<figur>.txt und meldet Sieg oder Niederlage zurück.
 //   Musik:   läuft über die Musiksteuerung des Spiels (gleiche Lautstärke wie überall), nicht über ein eigenes Audio-Element.
-//   Deckbau: „Cards“ öffnet den Deck-Editor des Spiels (Kartenbilder, Filter, Vorschau) mit Rowans Sammlung als Grenze;
+//   Deckbau: „Cards“ öffnet den Deck-Builder des Spiels im Kampagnen-Modus (public/app-deckbuilder.jsx, ppAcadDeckApi):
+//            Karten nur aus Rowans Sammlung (S.owned, je Seltenheit), mehrere Decks, aber nur Kampagnen-Decks (S.decks,
+//            cards-ui.js); jede Speicherung kommt als deck_saved (keep) mit allen Decks zurück, das gespielte wird S.deck.
 //            „Collection“ darin führt zur Sammlungsansicht der Academy (Seltenheiten, Booster, Verkauf).
 //   Spielstand: am Pixel-Parties-Account (Server-Tabelle academy_progress), laufendes Spiel und 6 Speicherplätze. Beim Start
 //            gewinnt der neuere Stand (Account oder Browser); danach wird gebündelt gespeichert (2,5 s nach der letzten
@@ -84,11 +86,17 @@
     if (asks[m.type]) { const r = asks[m.type]; delete asks[m.type]; r(m); return; }
     if (m.type === 'duel_result' && waiter) { const w = waiter; waiter = null; w(m); }
     else if (m.type === 'deck_saved' || m.type === 'deck_closed') {
-      if (m.type === 'deck_saved' && m.deck) {
+      // Deck-Builder des Spiels (Kampagnen-Modus): jede Speicherung bringt alle Kampagnen-Decks und das gespielte (keep: der
+      // Editor bleibt offen). Ohne decks: der schlichte Editor einer älteren Spielfassung (ein Deck, Listen von Namen).
+      if (m.type === 'deck_saved' && Array.isArray(m.decks) && window.PPCards && window.PPCards.setDecks) {
+        window.PPCards.setDecks(m.decks, m.activeId);
+        try { toast('up', 'Deck saved', esc((S.deck && S.deck.name) || '')); } catch (er) {}
+      } else if (m.type === 'deck_saved' && m.deck) {
         const count = (list) => { const o = {}; for (const n of list || []) o[n] = (o[n] || 0) + 1; return o; };
-        mutate(st => { st.deck = { name: (st.deck && st.deck.name) || m.deck.name || 'Rowan', heroes: (m.deck.heroes || []).map(h => h && h.hero).filter(Boolean), main: count(m.deck.mainDeck), potions: count(m.deck.potionDeck) }; });
+        mutate(st => { st.deck = { id: (st.deck && st.deck.id) || 'd1', name: (st.deck && st.deck.name) || m.deck.name || 'Rowan', heroes: (m.deck.heroes || []).map(h => h && h.hero).filter(Boolean), main: count(m.deck.mainDeck), potions: count(m.deck.potionDeck) }; if (window.PPCards && window.PPCards.syncDecks) window.PPCards.syncDecks(); });
         try { toast('up', 'Deck saved', ''); } catch (er) {}
       }
+      if (m.type === 'deck_saved' && m.keep) return;
       const w = deckWaiter; deckWaiter = null;
       if (m.then === 'collection' && window.PPCards) window.PPCards.open('coll');
       if (w) w();
@@ -104,7 +112,10 @@
     const collection = {};
     for (const [n, byR] of Object.entries(S.owned || {})) collection[n] = Object.values(byR).reduce((a, k) => a + k, 0);
     try { unlockAudio(); } catch (e) {}
-    await new Promise(res => { deckWaiter = res; send({ type: 'deck_edit', deck: { name: d.name, heroes: d.heroes || [], mainDeck: list(d.main), potionDeck: list(d.potions) }, collection }); });
+    // decks/activeId/owned: Deck-Builder des Spiels (alle Kampagnen-Decks, Sammlung je Seltenheit); deck/collection: für eine
+    // ältere Spielfassung mit dem schlichten Editor.
+    const decks = window.PPCards && window.PPCards.decks ? window.PPCards.decks() : [];
+    await new Promise(res => { deckWaiter = res; send({ type: 'deck_edit', decks, activeId: d.id || null, owned: JSON.parse(JSON.stringify(S.owned || {})), deck: { name: d.name, heroes: d.heroes || [], mainDeck: list(d.main), potionDeck: list(d.potions) }, collection }); });
   }
   const deckBtn = $('bDeck'); if (deckBtn) deckBtn.onclick = () => { gameEditor(); };
   window.deckPanel = (coll) => { if (coll && window.PPCards) window.PPCards.open('coll'); else gameEditor(); };
@@ -118,7 +129,7 @@
   }, true);
   const deckForServer = () => {
     const d = S.deck || {};
-    return { name: d.name || 'Rowan', heroes: (d.heroes || []).slice(0, 3), main: Object.assign({}, d.main || {}), potions: Object.assign({}, d.potions || {}) };
+    return { name: d.name || 'Rowan', heroes: (d.heroes || []).slice(0, 3), main: Object.assign({}, d.main || {}), potions: Object.assign({}, d.potions || {}), rar: d.rar && typeof d.rar === 'object' ? JSON.parse(JSON.stringify(d.rar)) : null };
   };
   const shownName = (id, step) => met(id) ? ((S.names && S.names[id]) || step.opponentName || id) : (aliasName(id) || step.opponentName || 'Opponent');
   const avatarOf = (id) => (DATA.px || []).indexOf(id) >= 0 ? '/academy/assets/sprites/' + id + '.png' : '/academy/assets/portraits/' + id + '.png';
@@ -141,7 +152,10 @@
       flush();
       let me = null; try { me = window.playerSprite ? window.playerSprite(1).toDataURL('image/png') : null; } catch (e) {}
       const pv = (S.vars && S.vars.pn) || 'Rowan', pl = (S.vars && S.vars.pl) || 'Vance';
-      send({ type: 'duel', duelId: step.duel, opponent: id, opponentName: shownName(id, step), avatar: avatarOf(id), deck: deckForServer(), playerName: pv + ' ' + pl, playerAvatar: me });
+      // opponentUp: Karten, die Rowan der Figur in höherer Seltenheit geschenkt hat (S.npcDeckUp, 49-card-gifts.js); der Server ersetzt
+      // damit im Gegnerdeck je eine niedrigere Kopie (server.js, academyOpponentRarities).
+      const up = (S.npcDeckUp && S.npcDeckUp[id]) || null;
+      send({ type: 'duel', duelId: step.duel, opponent: id, opponentName: shownName(id, step), avatar: avatarOf(id), deck: deckForServer(), playerName: pv + ' ' + pl, playerAvatar: me, opponentUp: up ? JSON.parse(JSON.stringify(up)) : null });
     });
     duelEndedAt = Date.now();
     resendMusic();
@@ -190,11 +204,12 @@
 
   // ── Booster: Öffnung wie im Shop des Spiels (gleiche Animation, Tooltips beim Überfahren) ──
   let boosterWaiter = null;
-  window.ppAcademyBooster = (pack, after) => {
+  // packId: Pack-Typ des Spiels (cards-ui.js PACKS), damit die Öffnung genau dieses Pack zeigt.
+  window.ppAcademyBooster = (pack, after, packId) => {
     try { unlockAudio(); } catch (e) {}
     const o = $('overlay'); if (o) { o.hidden = true; o.innerHTML = ''; }
     boosterWaiter = () => { if (window.PPCards) window.PPCards.open('coll'); if (typeof after === 'function') after(); };
-    send({ type: 'booster', cards: pack });
+    send({ type: 'booster', cards: pack, packId: packId || null });
   };
   window.addEventListener('message', (e) => {
     if (e.origin !== ORIGIN || !e.data || e.data.pp !== 'academy' || e.data.type !== 'booster_done') return;

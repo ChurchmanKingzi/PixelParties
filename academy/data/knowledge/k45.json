@@ -1,0 +1,18 @@
+{
+ "facts": {},
+ "sources": [
+  {
+   "key": "lilia_x_tryouts_exception",
+   "scene": "talk_willas_week2",
+   "file": "93-talk-g4.js",
+   "day": 12,
+   "from": "07:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Hauptteil von week2 ab Tag 12 bis zum Sign-in an Tag 33 (TRYON), sonst einmal beim nächsten Wiedersehen (Flag talk_willas_tryouts)",
+   "note": "r10: Willas sagt ausdrücklich, dass der Ladder Snapshot an Tag 31 (Top 8 außerhalb des Teams) die Setzplätze vergibt und die Tryouts deshalb erst an Tag 33 sind"
+  }
+ ],
+ "rel": []
+}

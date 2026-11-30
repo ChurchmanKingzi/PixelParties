@@ -101,7 +101,7 @@ const PLAN = [
   ["bex", "studio", "broadcast_studio", ["campus_east__1", 10, 9], WD, "11:00", "14:00"],
   ["bex", "east", "broadcast_studio", ["campus_east", 34, 17], WD, "14:00", "18:00"],
   ["bex", "studio", "broadcast_studio", ["campus_east__1", 10, 9], ON(TUE, FRI), "18:30", "21:00"],
-  ["bex", "bar", "bar", ["harbour__1", 16, 5], NOT(TUE), "21:30", "23:59"],
+  ["bex", "bar", "bar", ["harbour__1", 16, 5], AND(NOT(TUE), (s) => !(s.day >= 11 && (s.day - 11) % 14 === 0)), "21:30", "23:59"],   // nicht an Movie-Night-Abenden (jeder zweite Donnerstag ab Tag 11; Bex am Projektor)
   ["bex", "town", "main_street", ["town_north", 40, 16], WE, "12:00", "18:00"],
   ["imara", "jobs", "job_board", ["gate__2", 7, 5], D2, "11:00", "14:00"],
   ["imara", "council", "council_room", ["campus_core__6", 5, 10], ON(MON, THU), "14:00", "17:00"],
@@ -214,9 +214,103 @@ const OTHERS = {};
 const othersOf = (sp) => { if (!OTHERS[sp]) { OTHERS[sp] = []; for (const l of Object.values(W.locations)) for (const o of (l.objects || [])) if (!o._amb && o.sprite === sp) OTHERS[sp].push(o); } return OTHERS[sp]; };
 const shown = (o, s) => { try { return typeof o.when === "function" ? !!o.when(s) : (typeof cmpCond === "function" ? cmpCond(s, o.when) : o.when == null); } catch (e) { return false; } };
 const busyElsewhere = (sp, s) => othersOf(sp).some(o => shown(o, s));
-const todLate = (s) => !!DAYS.todTonight(s) && (s.minutes >= 1290 || s.minutes < 330);
+// An Tag 5 läuft vorher der Bonfire Mixer an derselben Feuerstelle (52-bonfire.js): dort erst ab 22:10, sonst stünde sie leer
+const todLate = (s) => !!DAYS.todTonight(s) && (s.minutes >= (s.day === 5 ? 1330 : 1290) || s.minutes < 330);
+// ── ABENDREGEL (Wunsch des Autors: „Abends, so ab acht, sollten die NPCs beginnen, sich in ihre Räume/Bungalows zu begeben …
+//    Man sollte spüren, dass Zeit vergeht“). Gilt für alle Plätze dieser Datei (active), für STORY.talkAt (99-talk-route.js
+//    wickelt jedes when ein) und setzt die Figuren dort ab, wo sie wohnen (Heim-Figuren, ebenfalls in 99-talk-route.js).
+//   · Jede Figur hat eine feste Aufbruchszeit dep(id) zwischen 20:00 und 22:00 (Viertelstunden, aus dem Namen gerechnet, damit
+//     nicht alle zugleich verschwinden) und eine Schlafenszeit bed(id) zwischen 22:00 und 23:00. Ab dep weichen ihre Tagesplätze;
+//     Plätze in ihrem eigenen Wohnbereich (HOMEZONE) bleiben bis bed. Ab 23:00 schlafen alle (Ausnahmen: NIGHT).
+//   · Wohnorte (Bibel cast.HOUSING): Commons = Veranda des eigenen Bungalows (dep bis bed), danach im Bungalow am eigenen Bett,
+//     ab 23:00 schlafend („schläft“-Zeile beim Ansprechen). Rare Hall = Lobby/Common Room (gate__0), solange sie für Rowan offen
+//     ist (bis 22:00, danach RESIDENTS ONLY), dann oben im Zimmer (von der Karte). Spectral Tower = Terrasse (das Atrium ist für
+//     Rowan immer zu) bis bed, dann in der Suite (von der Karte). Kinder (Branden, Georgie) früher.
+//   · Personal (STAFF) behält seine Arbeitsplätze (deren Zeiten enden von selbst) und ist ab 23:00 weg, außer Nachtdienst (NIGHT).
+//   · Ausnahmen (Plätze bleiben bis zu ihrem eigenen Ende, höchstens bis 23:00): echte Abendereignisse (EVX: Bonfire Tag 5,
+//     Night Market Tag 6, Judge Circle montags, Top Deck dienstags/freitags, Proben im Theater, Movie Night Tag 11 …), Abendorte
+//     der Bibel (system.EVENING_PLACES: Bar, Main Street, Hafen, Café … und die Tower-Terrasse) bis ~22:00, Coin-Op Cove Fr/Sa bis 23:00.
+//     Tag 1 erst nach dem Abendessen (supper_done). Am Truth-or-Dare-Abend sitzen die First-Years ab 21:30 am Feuer (todLate).
+//   · Freya: 19:30–22:00 an der Feuerstelle (Tag 5: am Bonfire), 22:00–23:00 auf der Veranda von Bungalow 2 (freya_evening,
+//     41-freya-evenings.js; 99-talk-route.js beschränkt den Platz aus 90-people.js auf ab 22:00), danach schlafend in Bungalow 2.
+// STORY.evening: { dep, bed, kind, off(id, lid, s), phase(id, s), HOME, HOMEZONE }.
+const EVE = (function () {
+  const hash = (id) => { let h = 7; for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0; return h; };
+  // Commons: [Bungalow-Karte, Nummer, Bett x, y, Veranda x, y] (Veranda auf der Karte commons; Bett = Stelle neben dem eigenen Bett)
+  const C = {
+    freya: ["commons__1", 2, 4, 5, 16, 25], hedda: ["commons__1", 2, 8, 5, 13, 24], trixie: ["commons__1", 2, 12, 5, 17, 24],
+    inya: ["commons__2", 3, 4, 4, 22, 24], livvie: ["commons__2", 3, 8, 4, 20, 22], rana: ["commons__2", 3, 12, 4, 19, 23],
+    maisie: ["commons__3", 4, 4, 5, 27, 25], fiona: ["commons__3", 4, 8, 5, 31, 24], leona: ["commons__3", 4, 12, 5, 32, 24],
+    viktor: ["commons__4", 5, 2, 5, 35, 23], tomi: ["commons__4", 5, 6, 5, 33, 22], ed: ["commons__4", 5, 10, 5, 36, 22],
+    sammy: ["commons__5", 6, 2, 5, 40, 23], tobias: ["commons__5", 6, 6, 5, 41, 25], dmitri: ["commons__5", 6, 10, 5, 42, 23],
+    nathan: ["commons__6", 7, 2, 7, 49, 23], baylee: ["commons__6", 7, 4, 7, 49, 25],
+  };
+  // Rare Hall: Platz in Lobby und Common Room (gate__0); Spectral Tower: Platz auf der Terrasse (Karte spectral)
+  const R = { eberhart: [3, 5], mikoto: [4, 7], teobalt: [10, 13], junho: [10, 7], cas: [14, 5], rafa: [15, 5], marit: [19, 5], eloise: [20, 5],
+    noor: [12, 13], sunny: [21, 7], pippa: [18, 14], victoria: [14, 12], priya: [18, 7], ophelia: [6, 13], bex: [3, 12], imara: [16, 12],
+    pilar: [20, 12], zeynep: [19, 13], shirin: [5, 14], felix: [5, 4], lucas: [8, 4], tariq: [12, 4], gani: [21, 12], brant: [9, 11], kenji: [7, 12] };
+  // (Terrasse: gepflasterter Rand um das Becken, Reihen 39–42; ab Reihe 44 verdecken die Baumkronen die Figuren, im Becken steht niemand)
+  const T = { georgie: [20, 40], jessica: [23, 39], anni: [22, 40], ashton: [26, 39], gideon: [33, 42], magnus: [27, 40], freddie: [31, 41],
+    willas: [17, 40], octavia: [34, 39], dom: [35, 40], sebastian: [32, 40], baraka: [18, 39], branden: null, thandi: null };
+  const AWAY = new Set(["cati", "keoni", "tavita"]);                          // Commons ohne Bungalow (Steward, Proctor, Botin): nur Wohnbereich
+  const OWN = { wren: ["design_lab"], saoirse: ["boathouse", "beach_cove"] };   // wohnen, wo sie arbeiten (Bibel schedule Night)
+  const STAFF = new Set(["camille", "odalys", "rox", "hana", "ashdown", "vivienne", "santangel", "helical", "blum", "okonkwo", "chuck", "silas",
+    "dex", "mika", "josie", "selene", "oru", "abel", "marrow", "isolde", "rex", "vicar"]);
+  const NIGHT = { camille: 1440, josie: 1440, tavita: 1410 };                    // Nachtdienst: Krankenstation, Tresen, Laternenrunde
+  const KIDS = { branden: [1140, 1140], georgie: [1200, 1230] };               // Branden (10) und Georgie (14) gehen früh hinein
+  const COMMONS = ["commons_beach", "commons_room", "commons_kitchen", "commons_laundry", "commons_shore", "bonfire_pit"];
+  const HOMEZONE = { c: COMMONS, a: COMMONS, r: ["rare_lobby", "rare_common_room"], s: ["spectral_lobby", "spectral_terrace", "cliff_path"] };
+  const EVENING_PLACES = ["bar", "night_market", "cafe", "main_street", "harbor", "festival_grounds", "boutique", "inn", "spectral_terrace", "rooftop_garden"];
+  // Abendereignisse: Plätze an diesem Ort bleiben bis zu ihrem eigenen Ende (Bibel calendar.EVENTS / RECURRING)
+  const EVX = [
+    ["bonfire_pit", (s) => s.day === 5], ["night_market", (s) => s.day === 6], ["classroom", (s) => s.day >= 2 && DOW(s) === MON],
+    ["broadcast_studio", (s) => s.day >= 2 && (DOW(s) === TUE || DOW(s) === FRI)], ["theatre", ALL], ["student_lounge", (s) => s.day === 11],
+    ["beach_cove", (s) => s.day === 12], ["commons_kitchen", (s) => s.day === 10 || s.day === 18], ["gym", (s) => s.day === 15],
+    ["duel_terraces", (s) => s.day === 16], ["arcade", (s) => s.day >= 2 && (DOW(s) === FRI || DOW(s) === SAT)],
+  ];
+  const kind = (id) => C[id] ? "c" : R[id] ? "r" : (id in T) ? "s" : AWAY.has(id) ? "a" : OWN[id] ? "o" : STAFF.has(id) ? "x" : null;
+  const dep = (id) => id === "freya" ? 1170 : KIDS[id] ? KIDS[id][0] : 1200 + (hash(id) % 9) * 15;
+  const bed = (id) => { if (id === "freya") return 1380; if (KIDS[id]) return KIDS[id][1];
+    const d = dep(id); return Math.min(1380, Math.max(1320 + ((hash(id) >>> 4) % 5) * 15, d + 30)); };
+  // Uhrzeit des Abends: nach Mitternacht zählt die Nacht weiter (00:30 = 24:30), Morgen ab 05:30
+  const clock = (s) => s.minutes < 330 ? s.minutes + 1440 : s.minutes;
+  const live = (s) => !!s && (s.day >= 2 || (s.day === 1 && !!(s.flags || {}).supper_done && (s.vars || {}).pl_phase === "done"));
+  // off: soll ein Platz (Figur id, Ort lid) jetzt weichen?
+  const off = (id, lid, s) => {
+    if (!live(s)) return false;
+    const k = kind(id), m = clock(s); if (!k) return false;
+    if (k === "x") return m >= (NIGHT[id] || 1380);
+    if (NIGHT[id] && m < NIGHT[id]) return false;
+    if (m < dep(id)) return false;
+    if (m >= 1380) return true;                                                    // ab 23:00 schlafen alle
+    if ((k === "o" ? OWN[id] : HOMEZONE[k]).indexOf(lid) >= 0) return k === "o" ? false : m >= (k === "r" ? Math.min(bed(id), 1320) : bed(id));
+    for (const [l, f] of EVX) if (l === lid && f(s)) return false;
+    if (EVENING_PLACES.indexOf(lid) >= 0) return m >= Math.max(dep(id), 1320 + (hash(id) % 3) * 10);
+    return true;
+  };
+  // phase: wo die Figur gerade wohnt – "porch" | "room" | "sleep" | "lobby" | "terrace" | "pit" | null (nicht auf der Karte)
+  const phase = (id, s) => {
+    if (!live(s) || (s.flags || {})["follow_" + id]) return null;
+    if (FIRST.has(id) && todLate(s)) return null;
+    const k = kind(id), m = clock(s);
+    if (!k || k === "x" || k === "a" || k === "o" || m < dep(id)) return null;
+    if (k === "c") { if (id === "freya" && m < 1320) return "pit"; return m < bed(id) ? "porch" : m < 1380 ? "room" : "sleep"; }
+    if (k === "r") return m < Math.min(bed(id), 1320) && !lockText("gate__0", s) ? "lobby" : null;
+    if (k === "s") return T[id] && m < bed(id) ? "terrace" : null;
+    return null;
+  };
+  // Stelle je Phase: [Karte, x, y] und Ort der Geschichte
+  const spot = (id, ph) => {
+    if (C[id]) { const c = C[id]; return ph === "porch" ? [["commons", c[4], c[5]], "commons_beach"] : ph === "pit" ? [["commons", 45, 37], "bonfire_pit"] : [[c[0], c[2], c[3]], "commons_beach"]; }
+    if (R[id]) return [["gate__0", R[id][0], R[id][1]], "rare_lobby"];
+    if (T[id]) return [["spectral", T[id][0], T[id][1]], "spectral_terrace"];
+    return null;
+  };
+  const num = (id) => C[id] ? C[id][1] : null;
+  return { dep, bed, kind, off, phase, spot, num, HOME: { C, R, T }, HOMEZONE, STAFF, NIGHT, EVX };
+})();
 const active = (r, s) => !!s && r[4](s) && s.minutes >= HM(r[5]) && s.minutes < HM(r[6]) + (r[6] === "23:59" ? 1 : 0)
-  && !(FIRST.has(r[0]) && todLate(s)) && !(s.flags && s.flags["follow_" + r[0]]) && !busyElsewhere(r[0], s);
+  && !(FIRST.has(r[0]) && todLate(s)) && !(s.flags && s.flags["follow_" + r[0]]) && !EVE.off(r[0], r[2], s) && !busyElsewhere(r[0], s);
 const at = (id, s) => { for (const r of PLAN) if (r[0] === id && active(r, s)) return r[1]; return null; };
 
 // Namen für Figuren, die das People-Fenster noch nicht kannte (Deck nur Name und Helden; Rowan lernt es erst mit DECK)
@@ -257,10 +351,12 @@ const LOCKS = {
   campus_west__0: [AND(WD, H("15:00", "18:00")), (s) => "Both doors are chained. A card behind the glass: BATTLE TEAM PRACTICE · WEEKDAYS 3–6 PM · STANDS OPEN DURING PRACTICE."
     + (s.day === 1 ? " Chalked underneath: FIRST PRACTICE OF TERM · TUESDAY. So, tomorrow at three." : DOW(s) >= SAT ? " It's the weekend. Nothing for me in there till Monday." : s.minutes < 900 ? " Not till three, then." : " Nothing for me in there now.")],
   campus_core__0: [H("08:00", "22:00"), "The Library is dark. OPEN 8 AM TO 10 PM · SILENCE, PLEASE."],
-  // Testfassung: Orientation (Tag 2, 09:00) und Unterricht (ab Tag 3, werktags 09:00–10:30 und 11:30–13:00) laufen ohne Szene;
-  // der Satz sagt nur, was gerade drinnen ist.
-  campus_core__1: [NEVER, (s) => s.day === 1 ? "Kowalczyk Lecture Hall. Nobody is lecturing anybody yet. A card on the doors: ORIENTATION · TOMORROW · 9 AM."
+  // Orientation (Tag 2, Türen 08:30–10:54) spielt 50-orientation.js (STORY.orientation.open); Unterricht (ab Tag 3, werktags
+  // 09:00–10:30 und 11:30–13:00) läuft noch ohne Szene; der Satz sagt nur, was gerade drinnen ist.
+  campus_core__1: [(s) => !!(STORY.orientation && STORY.orientation.open(s)), (s) => s.day === 1 ? "Kowalczyk Lecture Hall. Nobody is lecturing anybody yet. A card on the doors: ORIENTATION · TOMORROW · 9 AM."
     : s.day === 2 && s.minutes < 540 ? "Kowalczyk Lecture Hall. ORIENTATION · 9 AM, says the card on the doors. Still locked."
+    : s.day === 2 && s.minutes < 660 && s.flags && s.flags.or_hall_left ? "I walked out of Orientation. Walking back in, in front of everyone, isn't going to happen."
+    : s.day === 2 && s.minutes >= 654 && s.minutes < 660 ? "Kowalczyk Lecture Hall. Empty again: the whole first year has gone down to the fountain."
     : s.day === 2 && s.minutes < 660 ? "Kowalczyk Lecture Hall. Behind the doors, a microphone and the whole first year being welcomed. Orientation."
     : s.day >= 3 && DOW(s) <= FRI && (H("09:00", "10:30")(s) || H("11:30", "13:00")(s)) ? "Kowalczyk Lecture Hall. A lecture is on; the doors stay shut till the bell."
     : "Kowalczyk Lecture Hall. Empty between lectures, and I'm not about to sit in an empty one."],
@@ -325,6 +421,7 @@ const blocked = (to, from) => {
   return true;
 };
 STORY.ambient = { at, lockText, blocked, PLAN, LOCKS, active };
+STORY.evening = EVE;
 
 // Türen: _tail.html reicht canEnter an die Karte durch und fragt dabei STORY.ambient.blocked.
 

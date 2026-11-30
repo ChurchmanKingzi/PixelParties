@@ -55,7 +55,7 @@ scene("row_hammock", {
       text: "You lie in it. The rope creaks. The sun makes a lattice of light and shadow on your eyelids. Somewhere, a radio is playing a bolero. Somewhere else, a long way off, a crowd of strangers is laughing at something."
     },
     {
-      text: "Nobody here knows who Best_Tarleinn is. For twenty minutes, nobody here knows who you are at all, and it feels, unexpectedly, like a very large and generous present."
+      text: "The players who know the name Best_Tarleinn are up in the Tower or the Rare Hall, and none of them has put a face to it yet. For twenty minutes, nobody here knows who you are at all, and it feels, unexpectedly, like a very large and generous present."
     },
     { when: (s)=>!(!!!s.flags["found_hammock_card"]), jump: "next_2" },
     {

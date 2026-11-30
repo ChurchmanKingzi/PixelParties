@@ -117,7 +117,7 @@ function TALK(id, ep, main, again, pre) {
 // Bilanz: 2–1 (Runde 3 gegen Bell), gegen Rowan in Runde 3: 2–1 bzw. 3–0. Rang laut Kalender „about 120“.
 // Das Notizbuch-Gespräch am Abend setzt chat_nathan_3 (wie die Fähren-Fragerunde, 31-deck-a.js), damit sie es nicht noch einmal fragt.
 const N_DERBY = R3("nathan"), N_LOST_ROWAN = AND(R3("nathan"), WON("placement_r3")), N_BEAT_ROWAN = AND(R3("nathan"), NOT(WON("placement_r3")));
-const N_RANK = (s) => N_BEAT_ROWAN(s) ? 110 : (s.vars["ladder"] === 120 ? 121 : 120);
+const N_RANK = (s) => N_BEAT_ROWAN(s) ? 110 : ((STORY.orBoard && STORY.orBoard.rank(s, "nathan")) || (s.vars["ladder"] === 120 ? 121 : 120));   // Tafel von Tag 2 (50-orientation.js)
 const P_NATHAN = [
   { when: UPK(), t: (s) => `"ROWAN! ${CAP(UP(s).t)}! I'm telling EVERYONE! I've told four people already and one of them was a gull!"` },
   { when: (s) => MORN(s) && KNOWS(s, "baylee_1"), t: `"Baylee's been up since half four. He fixed something. He won't say what." Suspicious. "I think it was me."` },
@@ -169,6 +169,11 @@ TALK("nathan", "post_placement", [
       SAY("nathan", `"At home nobody says it. You've heard about the dinner table. Nobody ever said 'well played'. They said 'pass the salt' and 'you're in my chair'."`, { when: KN("nathan_3") }),
       LEARN("nathan_3"),
       NOTE("nathan", "One of four brothers from Brinehaven, a harbor town; learned to shout to be heard at dinner.") ]),
+    OPT(`"A sock scoreboard? Bit childish, isn't it?"`, [
+      SAY("nathan", `"…It's not childish. It's a SYSTEM."`),
+      NAR(`For a second the volume goes right out of him, and he straightens one of the socks with great care.`),
+      SAY("nathan", `"My brothers used to say that. 'Childish.' Then they'd kick the socks."`),
+      AFF("nathan", -1, "Called my scoreboard childish") ]),
     OPT(`"Supper's at six, right?"`, [
       SAY("nathan", `"Six! I've been ready since FOUR. Mama says there's plantain and I don't know what that is and I'm going to eat all of it."`), LEARN("nathan_like_2"),
       SAY("nathan", `"And there's going to be EIGHTEEN of us at one table. Eighteen! At home there were six of us and we needed a referee."`) ])
@@ -199,6 +204,11 @@ TALK("nathan", "evening1", [
     OPT(`"What would you tell it?"`, [
       SAY("nathan", `"That my roommate's all right." He says it to the sea, at about half his usual volume. "Don't tell the spoon I told you first."`),
       AFF("nathan", 1, "Asked what he'd tell the spoon") ]),
+    OPT(`"Oh, yes. Tell the spoon. Very normal."`, [
+      SAY("nathan", `"Is that — was that sarcasm?" He peers at you, honestly lost. "I can't tell with you. Your face doesn't move."`),
+      SAY("nathan", `"Say it straight, Rowan. I always say it straight. It's the only way I know how."`),
+      LEARN("nathan_dislike_2"),
+      AFF("nathan", -1, "Used sarcasm on me") ]),
     OPT(`"Viktor really did smell of mountain."`, [
       SAY("nathan", `"He SMELLED OF MOUNTAIN! Mama said it and she was RIGHT! Wet dog and pencils. That's a mountain. I know that now. Forever."`) ]),
     OPT(`"What's in the notebook?"`, { when: AND(NOT(KN("nathan_6")), NF("chat_nathan_3")), steps: [
@@ -239,6 +249,11 @@ TALK("nathan", "day2", [
       NOTE("nathan", "Has started a page in his evidence notebook on whether Lilia Mann, the ladder's number one, actually exists.") ]),
     OPT(`"Maybe she's just very good at being somewhere else."`, [
       SAY("nathan", `"…That's a superpower. That's a REAL superpower. Write that down. No. I'll write it down."`) ]),
+    OPT(`"Nobody's hiding anything, Nathan. Don't be stupid."`, [
+      NAR(`The volume goes out of him all at once, like air out of a tire.`),
+      SAY("nathan", `"…Not stupid." Quite quietly, for Nathan. "I'm loud. That's different. People mix them up."`),
+      LEARN("nathan_dislike_1"),
+      AFF("nathan", -2, "Called me stupid") ]),
     OPT(`"What's on today?"`, [
       SAY("nathan", (s) => UP(s) ? `"${CAP(UP(s).t)}! Then ranked! Then supper! Then MORE ranked!"` : `"Ranked! Supper! More ranked! It's the best timetable I've ever had!"`) ])
   ] }
@@ -260,6 +275,9 @@ TALK("nathan", "classes", [
     OPT(`"What did Ashdown mean, do you think?"`, { when: D(3), steps: [
       SAY("nathan", `"No idea! That's why I wrote it down twice." A pause, and his eyes go wide. "No. Wait. ALIENS. Obviously. Or bigfoot. She was looking right at the jungle when she said it."`),
       LEARN("nathan_6") ] }),
+    OPT(`"A crab? Did you write anything down at all?"`, [
+      SAY("nathan", `"I drew it so I'd REMEMBER." Too loud, and then not. "Don't laugh at the crab, okay? It's a good crab."`),
+      AFF("nathan", -1, "Laughed at my notes") ]),
     OPT(`"Club Fair this afternoon."`, { when: D(3), steps: [
       SAY("nathan", `"HALF PAST TWO. I'm signing EVERYTHING. I'm going to be in so many clubs. I'm going to be a club."`) ] }),
     OPT(`"Bonfire tonight!"`, { when: D(5), steps: [
@@ -305,6 +323,9 @@ TALK("nathan", "bonfire", [
       SAY("nathan", `"Owe is a strong word! Tomi says six. I say a rematch. We've agreed to disagree, loudly, which is how I agree with everybody."`),
       LEARN("nathan_4"),
       NOTE("nathan", "Owes Tomi's betting pool and keeps betting on himself.") ]),
+    OPT(`"Your shell story was a bit much, honestly."`, { when: NOT(BONF_ON), steps: [
+      SAY("nathan", `"…Was it?" Instantly anxious. "Everybody laughed. I thought they were laughing WITH." A pause. "They were laughing with, right?"`),
+      AFF("nathan", -1, "Said my story was too much") ] }),
     OPT(`"Going to town?"`, { when: NOT(BONF_ON), steps: [
       SAY("nathan", `"PORT MULLIGAN! Carts from nine! There's a rope shop and a pier and a man who sells, I quote, 'curiosities'! I'm going to be SO curious!"`) ] }),
     OPT(`"Who's winning the plank?"`, { when: BONF_ON, steps: [
@@ -387,12 +408,15 @@ TALK("nathan", "tod", [
   { choice: [
     OPT(`"What happens at the fire stays at the fire."`, [
       SAY("nathan", `"That's so COOL. That's so cool and so annoying." He mimes zipping his mouth shut, then immediately unzips it. "Blink twice if there was kissing."`) ]),
+    OPT(`"Fiona was right, though. Not your kind of evening."`, [
+      SAY("nathan", `"Yeah." Quieter than you have ever heard him. "Yeah, I know. I'd have told everybody."`),
+      NAR(`He picks at the edge of the step for a while, and then, a beat too late, the grin comes back.`),
+      AFF("nathan", -1, "Agreed I should be left out") ]),
     OPT(`"Sammy fell over a log."`, [
       SAY("nathan", `"HA! Was it on purpose? He'll say it was on purpose."`),
       TELL("nathan", "sammy_x_fell_over_log"),
       SAY("nathan", `"…Don't tell him I laughed. He's all right, Sammy. He holds the door for me and I'm not even near the door."`),
-      LEARN("nathan_x_likes_sammy"),
-      AFF("nathan", 1, "Gave me something to laugh at") ])
+      LEARN("nathan_x_likes_sammy") ])
   ] },
   SAY("nathan", (s) => `"ANYWAY. ${CAP(UP(s).t)}! Life goes ON, Rowan!"`, { when: UPK() })
 ], POOL("nathan", P_NATHAN));
@@ -405,7 +429,7 @@ const P_BAYLEE = [
   { when: (s) => s.minutes >= 480 && s.minutes < 840, t: `"Greenhouse, mornings. Seedlings want pricking out." A pause. "Trixie talks to 'em. I don't. They grow either way."` },
   { when: AFTN, t: `"Hot." A long look at the sky. "Rain'd be nice." Another look. "Won't, though. Sky's wrong for it."` },
   `"Ladder's like a hill." A pause. "Walk up slow. Don't look back much."`,
-  { when: (s) => s.minutes >= 660 && s.minutes < 840, t: `"Nathan's up the Terraces, probably." A pause. "Can hear him from here, some days."` },
+  { when: (s) => s.minutes >= 660 && s.minutes < 840, t: `"Nathan's up the Terraces, probably." A pause. "Can hear him from the greenhouse, some days."` },
   { when: (s) => s.minutes >= 1020 && s.minutes < 1140, t: `"Supper's at six. Mama does thirds if you finish seconds." A pause. "I finish seconds."` },
   { when: KN("baylee_4"), t: `"Saw a Trex on the Terraces." He seems quietly pleased. "Arms still wrong. Always wrong."` },
   { when: (s) => s.minutes >= 1260, t: `"Night." A pause. "Sleep. Board'll still be there."` }
@@ -444,6 +468,11 @@ TALK("baylee", "post_placement", [
       LEARN("baylee_3"),
       NOTE("baylee", "Found the game at nineteen, from a starter deck left on a feed-store counter."),
       AFF("baylee", 1, "Asked how he started") ] }),
+    OPT(`"Come on, say more than three words. What's your story?"`, [
+      NAR(`A long pause. A longer one.`),
+      SAY("baylee", `"…Tired." He goes back to the second boot. "That's one more."`),
+      LEARN("baylee_dislike_5"),
+      AFF("baylee", -1, "Pushed me to talk") ]),
     OPT("Leave him to his boots.")
   ] },
   SAY("baylee", `"Supper at six." A pause. "Nathan's told me. Four times."`)
@@ -493,6 +522,12 @@ TALK("baylee", "day2", [
       LEARN("baylee_2"),
       NOTE("baylee", "Fixes things around the Commons without being asked, and won't own up to it."),
       AFF("baylee", 1, "Noticed the step") ]),
+    OPT(`Call along the row: "Everybody! Baylee fixed the step!"`, { when: (s) => STORY.talkHelp.at_("baylee", "commons_beach")(s), steps: [
+      ME(`"Everybody! Baylee fixed the step!"`),
+      NAR(`Two porches turn to look. Baylee looks at the step, then at the sea, then nowhere at all. The back of his neck goes red.`),
+      SAY("baylee", `"…Don't." Barely audible. "Rather not."`),
+      LEARN("baylee_dislike_1"),
+      AFF("baylee", -1, "Made me the center of attention") ] }),
     OPT(`"Where are you off to?"`, [
       SAY("baylee", `"Greenhouse, after the talking." A pause. "There's seedlings. Somebody should."`) ]),
     OPT(`"Did you sleep at all?"`, [
@@ -516,6 +551,10 @@ TALK("baylee", "classes", [
       SAY("baylee", `"…Thanks."`),
       AFF("baylee", 2, "Read it with me"),
       NOTE("baylee", "Reads card text slowly and carefully, every word. Slow, not dim.") ]),
+    OPT(`"Can we hurry up a bit? It's only a Practicum sheet."`, [
+      SAY("baylee", `"Go on ahead." No offense in it, quite.`),
+      NAR(`He puts his finger back at the top of the card and starts again, from the first word.`),
+      AFF("baylee", -1, "Hurried me") ]),
     OPT(`"You're right to read it twice."`, [
       SAY("baylee", `"Dad says measure twice." A pause. "Cut once. Same thing."`) ]),
     OPT(`"Club Fair this afternoon."`, { when: D(3), steps: [
@@ -540,6 +579,11 @@ TALK("baylee", "club_fair", [
       NOTE("baylee", "Can't swim; the lifeguard put him on the swim squad's list anyway.") ] }),
     OPT(`"Still can't swim?"`, { when: KN("baylee_5"), steps: [
       SAY("baylee", `"Nope." He considers the sea, which is very large. "Might need to now."`) ] }),
+    OPT(`"A man your size? You'd float like a barn door."`, [
+      SAY("baylee", `"Yup." A long pause. "Heard that one."`),
+      NAR(`He looks back at the sea, and the quiet beside him is not quite as comfortable as it was.`),
+      LEARN("baylee_dislike_2"),
+      AFF("baylee", -1, "Joked about my size") ]),
     OPT(`"Sunny will teach you."`, [
       SAY("baylee", `"Said she would." A long pause. "Didn't laugh. That's something."`), LEARN("sunny_x_swim_lessons"), FEEL("baylee", "sunny", 1, "Offered to teach him to swim and didn't laugh") ]),
     OPT(`"Bonfire on Friday?"`, { when: (s) => s.day <= 5, steps: [
@@ -570,8 +614,8 @@ TALK("baylee", "bonfire", [
 ], POOL("baylee", P_BAYLEE));
 
 TALK("baylee", "town", [
-  SAY("baylee", `"Boats." He is watching the harbor with the face of a man watching a cow do sums. "They float. All of them."`, { when: D(6) }),
-  SAY("baylee", `"Went to town." A pause. "Lot of boats. They float."`, { when: NOT(D(6)) }),
+  SAY("baylee", `"Boats." He is watching the harbor with the face of a man watching a cow do sums. "They float. All of them."`, { when: AND(D(6), T(0, 840)) }),
+  SAY("baylee", `"Went to town." A pause. "Lot of boats. They float."`, { when: NOT(AND(D(6), T(0, 840))) }),
   NAR(`There is a row of figures in blue ballpoint on the palm of his left hand.`),
   { choice: [
     OPT(`"What's the number on your hand?"`, [
@@ -605,6 +649,11 @@ TALK("baylee", "beach", [
       NAR(`You drag his towel into the shade of the leaning palm, and he lets you. For a while you both watch Freddie swim out to the rock and back, out and back, like a needle sewing.`),
       LEARN("freddie_x_swims_everywhere"),
       AFF("baylee", 1, "Got me into the shade") ] }),
+    OPT(`Shout down the beach: "Nathan! Come and look at Baylee!"`, { when: BEACH_ON, steps: [
+      ME(`"Nathan! Come and look at Baylee! He's gone lobster!"`),
+      NAR(`Heads turn all along the cove. Baylee says nothing at all. He pulls his shirt back on, over the burn, slowly, which must hurt.`),
+      LEARN("baylee_dislike_1"),
+      AFF("baylee", -2, "Made a show of my sunburn") ] }),
     OPT(`"First weekly sheet tomorrow."`, [
       SAY("baylee", `"Yup." A pause. "Nathan's set three alarms."`) ])
   ] }
@@ -689,6 +738,12 @@ TALK("ed", "post_placement", [
       NAR(`He swings out over the water, lets go at the top, and comes up laughing, with the hat still on.`),
       AFF("ed", 1, "Egged me on"),
       NOTE("ed", "Never takes off his cowboy hat, and won't let anybody hold it.") ]),
+    OPT("Reach up and take his hat, so it doesn't get wet.", [
+      NAR(`His hand is on the brim before yours gets there. Not rough; just very, very fast.`),
+      SAY("ed", `"Not the hat." Quite serious, and for longer than a second. "Anything else. Not the hat."`),
+      NAR(`Then the grin comes back, a size smaller, and he swings out over the water with the hat jammed down to his ears.`),
+      LEARN("ed_dislike_5"),
+      AFF("ed", -2, "Touched the hat") ]),
     OPT("Test the rope first.", [
       NAR(`You give it three hard pulls. It holds. The branch above it creaks, thinks about it, and holds as well.`),
       SAY("ed", `"See? Now we KNOW. That's science. You're a scientist, Rowan."`),
@@ -720,6 +775,12 @@ TALK("ed", "evening1", [
     OPT(`"Teach me the knot."`, [
       SAY("ed", `"Bowline. Rabbit comes out of the hole, round the tree, back down the hole." He does it slowly for you, twice. "My dad ties it behind his back."`),
       AFF("ed", 1, "Wanted to learn the knot") ]),
+    OPT(`"Promise me you'll be careful out there, Ed."`, [
+      SAY("ed", `"Aw." The grin goes a little crooked. "Everybody says that when they're going. My mom says it on the phone. Every time."`),
+      NAR(`He pulls the bowline very tight.`),
+      SAY("ed", `"Say 'have fun'. Say 'see you after'. Those are better."`),
+      LEARN("ed_dislike_4"),
+      AFF("ed", -1, "Told me to be careful") ]),
     OPT(`"Hungry still?"`, [
       SAY("ed", `"Always!" He produces a paper bag from inside the hat, somehow. "Jerky. I've got nine bags. You can't go anywhere without jerky. You can't come BACK without jerky."`),
       LEARN("ed_like_7"),
@@ -748,6 +809,10 @@ TALK("ed", "day2", [
       SAY("ed", `"DEAL!" He shakes your hand like a pump handle. "Daylight only. Mostly daylight. Daylight-ish."`),
       AFF("ed", 2, "Said he'd be my buddy"),
       { flag: "talk_ed_buddy" } ] }),
+    OPT(`"Count me out. Find somebody else to babysit you."`, { when: (s) => s.minutes >= 600, steps: [
+      SAY("ed", `"Oh." For once the grin takes a second to arrive. "No — that's fine. That's FINE. Somebody'll come."`),
+      NAR(`He looks around, as if counting who.`),
+      AFF("ed", -1, "Wouldn't be my buddy") ] }),
     OPT(`"Save me a seat at the front."`, { when: (s) => s.minutes < 540, steps: [
       SAY("ed", `"Front ROW! Right under the Chancellor! If she says 'don't', I want to hear it first."`) ] }),
     OPT(`"What's next today?"`, [
@@ -770,6 +835,9 @@ TALK("ed", "classes", [
       AFF("ed", 1, "Let me look") ]),
     OPT(`"Do your own homework, Ed."`, [
       SAY("ed", `"Fair!" Not a flicker of offense. "You're right. I'll do it on the roof. I think better higher up."`), LEARN("ed_x_roof_homework") ]),
+    OPT(`"Nine times? It's not that hard, Ed."`, [
+      SAY("ed", `"It is for me!" Cheerful, and then a little less. "Numbers sit still and I don't. That's the whole problem."`),
+      AFF("ed", -1, "Said the homework was easy") ]),
     OPT(`"Club Fair this afternoon."`, { when: D(3), steps: [
       SAY("ed", `"There's an OUTDOOR CLUB! With ropes! I'm going to be first in the queue. I'm going to be the queue."`) ] }),
     OPT(`"Bonfire tonight."`, { when: D(5), steps: [
@@ -853,8 +921,9 @@ TALK("ed", "beach", [
       NOTE("ed", "Listens, for once, when somebody tells him plainly that something is actually dangerous.") ]),
     OPT(`"Only one way to find out."`, [
       SAY("ed", `"THAT'S what I said!"`),
-      { show: "sunny" },
-      NAR(`From her tall chair, Sunny points at him, then at you, then at the sand, and blows the whistle once. Ed sits.`) ])
+      { show: "sunny", when: BEACH_ON },
+      NAR(`From her tall chair, Sunny points at him, then at you, then at the sand, and blows the whistle once. Ed sits.`, { when: BEACH_ON }),
+      NAR(`He looks delighted, and then, for once, thoughtful.`, { when: NOT(BEACH_ON) }) ])
   ] }
 ], POOL("ed", P_ED), [
   SAY("ed", `"BEACH DAY! Lifeguard from two! I've been waiting at the top of the path since half past twelve!"`)
@@ -872,6 +941,10 @@ TALK("ed", "week2", [
       SAY("ed", `"YES! Rowan's in! Bring rope! No — I've got rope. Bring yourself!"`),
       AFF("ed", 2, "Signed up for the expedition"),
       { flag: "talk_ed_expedition_yes" } ] }),
+    OPT(`"Who wants to get soaked by a hole in a rock?"`, { when: NOT(EXPED_DONE), steps: [
+      SAY("ed", `"ME!" Then, cheerfully enough: "That's fine, though. More blowhole for the rest of us."`),
+      NAR(`He doesn't write you on the napkin.`),
+      AFF("ed", -1, "Sneered at the expedition") ] }),
     OPT(`"Is it dangerous?"`, { when: NOT(EXPED_DONE), steps: [
       SAY("ed", `"Properly?" He thinks about it honestly, which takes a while. "Yeah. Little bit. That's why it's Number One."`) ] }),
     OPT(`"Count me in for Number Two."`, { when: EXPED_DONE, steps: [
@@ -892,6 +965,11 @@ TALK("ed", "tod", [
   { choice: [
     OPT(`"You'd have dared somebody into the sea."`, [
       SAY("ed", `"I'd have dared MYSELF into the sea. That's allowed, right? Somebody said it's allowed."`) ]),
+    OPT(`"We left you asleep on purpose. You'd have been too much."`, [
+      SAY("ed", `"…Oh."`),
+      NAR(`For a moment he looks a good deal younger than eighteen.`),
+      SAY("ed", `"Okay. Yeah. Fair." Then the grin comes back, a size smaller than usual. "Too much is my best size."`),
+      AFF("ed", -2, "Left me behind on purpose") ]),
     OPT(`"Next time I'll knock."`, [
       SAY("ed", `"Knock LOUD. I sleep like a rock. A rock with a hat."`),
       AFF("ed", 1, "Promised to knock") ])
@@ -947,6 +1025,12 @@ TALK("tomi", "post_placement", [
     OPT(`"What's the book on tomorrow?"`, [
       SAY("tomi", `"First-years on the board at quarter to eight. Who climbs, who drops, who cries." He licks the pencil. "Cries is a very popular market."`),
       SAY("tomi", `"Ask me again after the board's gone. I never quote odds on a man to his face before supper."`) ]),
+    OPT(`"A book on first-years? Isn't that a bit crooked?"`, [
+      NAR(`The patter stops dead.`),
+      SAY("tomi", `"Crooked is when the house doesn't pay." Quiet and level, nothing friendly left in it. "My house pays. To the credit. Ask anybody on the row."`),
+      NAR(`Then he goes back to counting coins, and does not quote you a price for anything.`),
+      LEARN("tomi_dislike_1"),
+      AFF("tomi", -2, "Called the book crooked") ]),
     OPT("Leave him to the payout.")
   ] },
   SAY("tomi", `"Supper at six, Wildcard. Bring an appetite and a price."`)
@@ -971,6 +1055,10 @@ TALK("tomi", "evening1", [
       LEARN("tomi_1", "tomi_3"),
       NOTE("tomi", "Runs the unofficial Commons trade binder. Never cheats a Commons kid, and gives first-timers one bad trade back for free."),
       AFF("tomi", 1, "Asked about the binder") ]),
+    OPT(`"So who takes your cut, Tomi?"`, [
+      SAY("tomi", `"Nobody." Fast. Then the binder closes, gently, on his thumb. "That's the second question people ask, Wildcard, and the only one I don't answer."`),
+      LEARN("tomi_dislike_5"),
+      AFF("tomi", -1, "Asked who takes my cut") ]),
     OPT(`"Do you ever stop working?"`, [
       SAY("tomi", `"This IS stopping. Working's louder."`),
       SAY("tomi", `"If you've got a biscuit, though, I'll stop for that." He holds out a hand without looking up. "Snacks are the only thing I don't negotiate."`),
@@ -1091,8 +1179,13 @@ TALK("tomi", "beach", [
     OPT("Buy a cordial.", { when: AND(BEACH_ON, COINS_OK(2)), steps: [
       { coins: -2, text: `You hand over two Smug Coins. The cordial is ice-cold and tastes faintly of lime.` },
       SAY("tomi", `"Pleasure doing business."`) ] }),
-    OPT(`"Do you ever swim?"`, [
-      SAY("tomi", `"I watch the bags. Somebody's got to." He nods at Tobias, a little way down the sand. "Him and me. The bag committee."`), LEARN("tobias_x_watches_bags") ]),
+    OPT(`"Two coins for cordial? Mama gives it away for nothing."`, { when: BEACH_ON, steps: [
+      SAY("tomi", `"Mama gives it away at Mama's. This is a beach. Ice costs."`),
+      NAR(`He taps the sign, a little hurt under the patter.`),
+      SAY("tomi", `"Commons price is cost, Wildcard. I make nothing on you lot. That's the whole point of a Commons price."`),
+      AFF("tomi", -1, "Called my prices a rip-off") ] }),
+    OPT(`"Do you ever swim?"`, { when: BEACH_ON, steps: [
+      SAY("tomi", `"I watch the bags. Somebody's got to." He nods at Tobias, a little way down the sand. "Him and me. The bag committee."`), LEARN("tobias_x_watches_bags") ] }),
     OPT(`"Book on the weekly sheet?"`, [
       SAY("tomi", `"Quarter to eight tomorrow, first printed one. Biggest climber of the week." He grins. "Inya's odds-on. She knows it. She's furious about it."`) ])
   ] }
@@ -1130,6 +1223,9 @@ TALK("tomi", "tod", [
     OPT(`"Good."`, [
       SAY("tomi", `"Good." He nods once, as if a deal had closed. "You can tell me who fell over a log, though. That's public."`),
       AFF("tomi", 1, "Agreed with me") ]),
+    OPT(`"Well, since you ask, Marit and Freya were—"`, [
+      SAY("tomi", `"Stop." Flat and quick, no patter in it at all. "I said I don't make book on that kind of night. Don't hand it me for free, either."`),
+      AFF("tomi", -1, "Started gossiping about the fire") ]),
     OPT(`"Sammy fell over a log."`, [
       SAY("tomi", `"Public information. Thank you." He writes nothing down. "Kid's all right. Tell him I said so and I'll deny it."`), TELL("tomi", "sammy_x_fell_over_log") ])
   ] },
@@ -1165,6 +1261,10 @@ TALK("viktor", "post_placement", [
       SAY("viktor", `"Up." He considers the slope. "Then I don't know. That's why I'm here."`),
       NOTE("viktor", "Is drawing his own map of the island, and it is better than the official one."),
       SAY("viktor", `"Paths come off maps for a reason. Usually a dull one. A slide, a bridge that went." A pause. "Usually."`) ]),
+    OPT(`"Probably a landslide. They'd have said if it was anything."`, [
+      SAY("viktor", `"They always say." He folds the map along an old crease. "That's how you know to look."`),
+      LEARN("viktor_dislike_1"),
+      AFF("viktor", -1, "Took the official version") ]),
     OPT(`"Supper's at six."`, [
       SAY("viktor", `"Mm."`),
       NAR(`He does not look at his watch. He looks at the sun, then at the path, and you understand that he is going to be late.`), LEARN("viktor_habit") ]),
@@ -1198,6 +1298,11 @@ TALK("viktor", "evening1", [
       SAY("viktor", `"When I draw a card background it's a real place. To the meter." He shades a ridge. "Otherwise it's a lie with nice colors."`),
       LEARN("viktor_10"),
       NOTE("viktor", "Studies to be an illustrator; every landscape he draws is a real place on the island, accurate to the meter.") ]),
+    OPT(`"Why do you care so much about a path? Looking for somebody?"`, [
+      NAR(`The pencil stops. For a long moment he does not move at all.`),
+      SAY("viktor", `"No."`),
+      NAR(`He goes back to the ridge. The shading is heavier than it was before, and he does not look up again.`),
+      AFF("viktor", -1, "Asked who I'm looking for") ]),
     OPT("Leave him to the map.")
   ] }
 ], [
@@ -1238,6 +1343,12 @@ TALK("viktor", "classes", [
       SAY("viktor", `"The outdoor club has a map on its stall, they say." A pause. "I'll look at the map."`) ] }),
     OPT(`"Bonfire tonight."`, { when: D(5), steps: [
       SAY("viktor", `"I'll be at the edge of it." A pause. "Somebody should count heads at the end."`) ] }),
+    OPT(`"Won't your grades suffer, missing all this?"`, [
+      SAY("viktor", `"Mm."`),
+      NAR(`A long pause, and then, about something else entirely:`),
+      SAY("viktor", `"The stream's lower today. It rained in the hills on Monday."`),
+      LEARN("viktor_dislike_2"),
+      AFF("viktor", -1, "Asked about my grades") ]),
     OPT(`"Do you go to any of the others?"`, [
       SAY("viktor", `"The ones that are outdoors." A long pause. "None of them are."`) ])
   ] }
@@ -1269,11 +1380,15 @@ TALK("viktor", "bonfire", [
   Object.assign(LEARN("viktor_12"), { when: BONF_ON }),
   { when: BONF_ON, flag: "viktor_case_glasshollow" },
   NAR(`Viktor's boots are wet to the ankle and there is ash on his sleeve. He has, it seems, walked the whole tide line since the fire went down.`, { when: NOT(BONF_ON) }),
-  SAY("viktor", `"The tide line runs differently at this end of the cove." A pause. "I wanted to see it in the dark."`, { when: NOT(BONF_ON) }),
+  SAY("viktor", `"The tide line runs differently past the bonfire pit." A pause. "I wanted to see it in the dark."`, { when: NOT(BONF_ON) }),
   Object.assign(LEARN("viktor_x_walks_at_night"), { when: NOT(BONF_ON) }),
   { choice: [
     OPT(`"Why tell me that now?"`, { when: BONF_ON, steps: [
       SAY("viktor", `"So you count the people round you." He looks at the fire. "That's all. Count them. Then enjoy it."`) ] }),
+    OPT(`"Do you have to bring a murder to every party?"`, { when: BONF_ON, steps: [
+      SAY("viktor", `"Mm." A long pause. "Only to the ones by water."`),
+      NAR(`He goes back to the very edge of the light, where the sand turns cold, a step further than before.`),
+      AFF("viktor", -1, "Mocked the case") ] }),
     OPT(`"Sit down, Viktor. Just for one song."`, { when: BONF_ON, steps: [
       NAR(`He looks at the log, then at you, and sits on the very end of it. He says nothing else, but he stays for the whole of the next song, and the one after.`),
       AFF("viktor", 1, "Got me to sit down") ] }),
@@ -1310,19 +1425,23 @@ TALK("viktor", "town", [
 
 TALK("viktor", "beach", [
   NAR(`Viktor is up on the black rocks of the headland, well above the swimmers, watching the tide come in as if it owed him money.`, { when: BEACH_ON }),
-  NAR(`Viktor is coiling his rope on the dry sand above the tide line, very neatly, one loop at a time.`, { when: NOT(BEACH_ON) }),
-  SAY("viktor", `"Tide comes in here faster than it looks. Forty minutes from the rope swing to that rock being an island."`),
+  NAR(`Viktor is coiling his rope, very neatly, one loop at a time.`, { when: NOT(BEACH_ON) }),
+  SAY("viktor", `"Tide comes in here faster than it looks. Forty minutes from the rope swing to that rock being an island."`, { when: BEACH_ON }),
+  SAY("viktor", `"Tide comes in at the cove faster than it looks. Forty minutes from the rope swing to the rock past it being an island."`, { when: NOT(BEACH_ON) }),
   SAY("viktor", `"The Marrow Sound swimmers, seventy-four. Six swam out to a rock at noon, five swam back. The sixth was found on the rock at dusk. The rock had been under water since one."`, { when: BEACH_ON }),
   Object.assign(LEARN("viktor_12"), { when: BEACH_ON }),
   { when: BEACH_ON, flag: "viktor_case_marrow" },
   { choice: [
-    OPT(`"Should we tell the lifeguard?"`, [
-      SAY("viktor", `"She knows." He nods at the tall chair. "She looked at the rock before she looked at anyone. That's how you can tell."`) ]),
-    OPT(`"Come and swim."`, [
+    OPT(`"Should we tell the lifeguard?"`, { when: BEACH_ON, steps: [
+      SAY("viktor", `"She knows." He nods at the tall chair. "She looked at the rock before she looked at anyone. That's how you can tell."`) ] }),
+    OPT(`"Come and swim."`, { when: BEACH_ON, steps: [
       SAY("viktor", `"I've swum in colder." A pause. "There's an ice sheet up north I worked on for a winter. This is a bath."`),
       LEARN("viktor_4"),
       SAY("viktor", `"But somebody should watch the rock. Go on. I'll watch it for you."`),
-      NOTE("viktor", "Has worked a winter on an ice sheet up north; can sleep, and swim, anywhere.") ]),
+      NOTE("viktor", "Has worked a winter on an ice sheet up north; can sleep, and swim, anywhere.") ] }),
+    OPT(`"That's a story, Viktor. The sixth one probably just got cramp."`, { when: BEACH_ON, steps: [
+      SAY("viktor", `"Probably." He does not look away from the rock. "Everybody says probably. Then nobody swims out to check the rock."`),
+      AFF("viktor", -1, "Waved the case away") ] }),
     OPT(`"Weekly sheet tomorrow."`, [
       SAY("viktor", `"I'll have gone down." A pause. "I didn't play. That's how it works."`) ])
   ] }
@@ -1354,6 +1473,9 @@ TALK("viktor", "tod", [
   { choice: [
     OPT(`"What were you doing on the headland at midnight?"`, [
       SAY("viktor", `"Walking." A long pause. "Daylight only is a rule for people who can't see in the dark. It was clear. You could see the reef."`), LEARN("viktor_x_walks_at_night") ]),
+    OPT(`"You were watching us from the headland? That's a bit creepy."`, [
+      SAY("viktor", `"I was watching the tide." Flat. "You were in front of it."`),
+      AFF("viktor", -1, "Called me creepy") ]),
     OPT(`"Fiona would have asked you along."`, [
       SAY("viktor", `"She did." He checks the compass. "I don't do questions in a circle."`),
       LEARN("viktor_x_skipped_tod"),
@@ -1415,6 +1537,12 @@ TALK("sammy", "post_placement", [
       SAY("sammy", `"The coat took four months. I chose it in February." Ordinary, earnest. "I've never stuck with anything for four months before. So I'm keeping it on."`, { when: NOT(KN("sammy_x_coat_planned")) }),
       SAY("sammy", `"The coat's in there too. Under 'commitments'." Ordinary, earnest. "It's still the only thing I've stuck with. So it stays on."`, { when: KN("sammy_x_coat_planned") }),
       LEARN("sammy_x_coat_planned") ]),
+    OPT(`Laugh. "'The domes remember'? Seriously?"`, [
+      ME(`"'The domes remember'? Seriously?"`),
+      NAR(`You laugh before you can stop it. He hears exactly which kind of laugh it is.`),
+      SAY("sammy", `"…No. Not seriously." The ordinary voice, very small. He puts the line away somewhere inside the coat. "I'll work on it."`),
+      LEARN("sammy_dislike_1"),
+      AFF("sammy", -2, "Laughed at my line") ]),
     OPT(`"Isn't it hot in that coat?"`, [
       SAY("sammy", `"Yes." Low and grave. Then, ordinary and honest: "So hot. I've brought talc. Please don't tell anyone about the talc."`, { when: NOT(KN("sammy_x_talc")) }),
       SAY("sammy", `"Yes." Low and grave. Then, ordinary and honest: "So hot. The talc is doing its best. You're still the only one who knows about the talc."`, { when: KN("sammy_x_talc") }),
@@ -1440,6 +1568,11 @@ TALK("sammy", "evening1", [
     OPT(`"It sounded deliberate."`, [
       SAY("sammy", `"…Really?" The ordinary voice, quite high and quite pleased. Then, recovering, low: "Good. Good."`),
       AFF("sammy", 1, "Said it worked") ]),
+    OPT(`"You're quite cute when you brood, you know."`, [
+      SAY("sammy", `"I'm not —" Ordinary, appalled. Then low, with enormous effort: "Brooding is not cute. Brooding is a warning."`),
+      NAR(`He turns his face to the sea so that you will not see it go red. It goes red anyway.`),
+      LEARN("sammy_dislike_6"),
+      AFF("sammy", -1, "Called my brooding cute") ]),
     OPT(`"Your coat's got stew on it."`, [
       SAY("sammy", `"I know." Very quietly. "It's part of the look now."`) ]),
     OPT(`"Walk up to the board with us tomorrow? Quarter to eight."`, [
@@ -1465,6 +1598,10 @@ TALK("sammy", "day2", [
       AFF("sammy", 1, "Gave me a number") ]),
     OPT(`"Honestly? Not yet."`, [
       SAY("sammy", `"Not yet." He nods slowly. "'Not yet' is ominous. I'll take 'not yet'."`) ]),
+    OPT(`"Why would anybody talk about you?"`, [
+      SAY("sammy", `"…No. Right. Of course." The ordinary voice, quite flat.`),
+      NAR(`He looks at the board as if it were a very long way off.`),
+      AFF("sammy", -2, "Said nobody would talk about me") ]),
     OPT(`"Who are you going to challenge?"`, [
       SAY("sammy", `"Somebody who won't see it coming." Low. A pause. Ordinary: "Probably Ed. Ed never sees anything coming. He likes it."`) ]),
     OPT(`"How was orientation?"`, { when: (s) => s.minutes >= 600, steps: [
@@ -1578,6 +1715,11 @@ TALK("sammy", "beach", [
     OPT(`"You could take it off for an hour."`, [
       SAY("sammy", `"Never." Low and grave. Then, rather faintly: "Maybe the boots."`),
       NAR(`He takes the boots off. It is clearly a very big step.`) ]),
+    OPT(`"You're sweating through it, Sammy. Just admit it's hot."`, [
+      SAY("sammy", `"It's not hot." Low, and a drop of sweat runs off his chin as he says it. "It's… atmospheric."`),
+      NAR(`He turns his collar up, which is exactly the wrong direction.`),
+      LEARN("sammy_dislike_4"),
+      AFF("sammy", -1, "Made me admit the heat") ]),
     OPT(`"Weekly sheet tomorrow."`, [
       SAY("sammy", `"Quarter to eight." Low. "I'll look for everyone else first." Ordinary: "Then me. If there's time."`) ])
   ] }
@@ -1598,6 +1740,11 @@ TALK("sammy", "week2", [
       AFF("sammy", 1, "Said they're wondering") ]),
     OPT(`"What's on this week?"`, [
       SAY("sammy", (s) => UP(s) ? `"${CAP(UP(s).t)}." Low. "Mark it." Ordinary: "I've marked it. In pencil, so I can be mysterious about it later."` : `"Theater most evenings. Ranked. Supper." Ordinary: "It's a very busy week for a figure in a coat."`) ]),
+    OPT("Pull the line book out of his coat pocket and read number thirty-two aloud.", [
+      NAR(`You get as far as "The" before he has it back, faster than you would have thought possible in that coat.`),
+      SAY("sammy", `"Don't —" Ordinary, very fast. Then, not looking at you: "Please don't read it out. Ever. It isn't finished. It's never finished."`),
+      LEARN("sammy_dislike_2"),
+      AFF("sammy", -2, "Read my notebook aloud") ]),
     OPT(`"They'd like you without the act, too."`, [
       SAY("sammy", `"Without the —" He goes red to the ear cuff. "It's not an act. It's a — it's a work in progress."`) ])
   ] }
@@ -1617,6 +1764,9 @@ TALK("sammy", "tod", [
     OPT(`"You were good last night, Sammy."`, [
       SAY("sammy", `"…Was I?" The ordinary voice. Then, because he has decided to be brave: "Yes. I think I was. A bit."`),
       AFF("sammy", 1, "Said I was good") ]),
+    OPT(`"The log thing was pretty funny, though."`, [
+      SAY("sammy", `"…Funny." Ordinary and quiet. "Everyone laughed. I was hoping it was the good kind."`),
+      AFF("sammy", -1, "Laughed about the log") ]),
     OPT(`"How's the ankle?"`, [
       SAY("sammy", `"Purple." Low and grave. "Like a bruise from beyond." He checks your face. "Too much?"`) ])
   ] },
@@ -1703,6 +1853,11 @@ TALK("tobias", "evening1", [
     OPT(`"Three sugars?"`, [
       SAY("tobias", `"Three." A level look. "Four's greedy. Two's for people who've never been cold."`),
       NOTE("tobias", "Takes his tea with three sugars.") ]),
+    OPT(`"If anyone bothers Sammy, I'll tell Ms. Kirishima."`, [
+      SAY("tobias", `"Don't." Mild. "Staff fix things by writing them down. Then everybody knows who told, and the kid gets it twice."`),
+      NAR(`He drinks his tea and looks at you a moment longer than he needs to.`),
+      LEARN("tobias_dislike_4"),
+      AFF("tobias", -1, "Wanted to tell staff") ]),
     OPT(`"What did you make of supper?"`, [
       SAY("tobias", `"Mama gave the girl with the bob a fourth helping. Didn't say a word about it." He nods slowly. "That's how you do it. No speech."`),
       LEARN("tobias_dislike_5"),
@@ -1776,7 +1931,7 @@ TALK("tobias", "club_fair", [
 TALK("tobias", "bonfire", [
   NAR(`Tobias is sitting on a rock just outside the ring of logs, back to the dune, where he can see the whole fire and both ways along the beach.`, { when: BONF_ON }),
   SAY("tobias", `"Fiona's doing a story later." He does not look at you. "Heard she's good."`, { when: AND(BONF_ON, T(0, 1300)) }),
-  NAR(`Tobias is raking ash over the last of the embers with the side of his boot, slowly and thoroughly, though nobody asked him to.`, { when: NOT(BONF_ON) }),
+  NAR(`There is ash on Tobias's boots, and he smells faintly of woodsmoke.`, { when: NOT(BONF_ON) }),
   SAY("tobias", `"Fiona's story." A long pause. "Proper ending. Don't often get one of them."`, { when: OR(NOT(BONF_ON), T(1300, 1440)) }),
   Object.assign(LEARN("fiona_x_ghost_story"), { when: OR(NOT(BONF_ON), T(1300, 1440)) }),
   { choice: [
@@ -1810,6 +1965,10 @@ TALK("tobias", "town", [
       AFF("tobias", 1, "Asked about the watch") ]),
     OPT(`"How do you know what it's worth?"`, [
       SAY("tobias", `"Grew up near a lot of windows like that one." Perfectly level. "You learn prices. Or you learn going without."`) ]),
+    OPT(`"Where'd you learn prices like that? Did you sell things on?"`, [
+      SAY("tobias", `"Learned prices." Perfectly level, and the level is the warning. "That's the answer, Vance. You get it once."`),
+      LEARN("tobias_dislike_6"),
+      AFF("tobias", -2, "Asked where I learned prices") ]),
     OPT(`"Night Market tonight?"`, { when: AND(D(6), T(0, 1290)), steps: [
       SAY("tobias", `"Harbor end of it." A pause. "Last cart's half nine. I'll count the Commons on."`) ] }),
     OPT(`"Beach Day this afternoon."`, { when: D(7), steps: [
@@ -1849,6 +2008,9 @@ TALK("tobias", "week2", [
       SAY("tobias", `"Couldn't say." Perfectly calm. "Don't tell them. They'll leave more."`),
       LEARN("tobias_x_folds_laundry"),
       NOTE("tobias", "Folds other people's forgotten laundry and won't admit to it.") ]),
+    OPT(`"I'll tell them it's you. They ought to thank you."`, [
+      SAY("tobias", `"Do that and I'll stop." Calm. "Thanks aren't the point. Thanks are a speech."`),
+      AFF("tobias", -1, "Wanted to tell on me") ]),
     OPT(`"Six places is good going."`, [
       SAY("tobias", `"Six is a start." He looks up the hill. "I'm patient."`) ]),
     OPT(`"What's coming up?"`, [
@@ -1868,6 +2030,9 @@ TALK("tobias", "tod", [
   { choice: [
     OPT(`"Working at what, exactly?"`, [
       SAY("tobias", `"Sitting." Absolutely deadpan. "It's a full-time job, round Freya."`) ]),
+    OPT(`"So you fancy Freya, then?"`, [
+      SAY("tobias", `"Don't." No heat in it, and no give either. "Things said at a fire stay there. You were at it. You'd know."`),
+      AFF("tobias", -1, "Pried about Freya") ]),
     OPT(`"Your ears went red."`, [
       SAY("tobias", `"Didn't." A long pause. "Tell anyone and I'll deny it till I die."`),
       AFF("tobias", 1, "Teased me fair") ])
@@ -1882,7 +2047,7 @@ const NIGHT = (s) => s.minutes >= 1200 || s.minutes < 330;
 const P_DMITRI = [
   { when: UPK(), t: (s) => `"${CAP(UP(s).t)}." Every word paid for. "I mention it. Then I sleep."` },
   { when: (s) => s.minutes >= 660 && s.minutes < 900, t: `"Hammock. Behind the row. Eleven till three." A pause. "Wake me if the island sinks."` },
-  { when: (s) => s.minutes >= 1080 && s.minutes < 1320, t: `"Evenings I am usually in the lounge. The good chair." He is already more awake. "Then the porch, after ten."` },
+  { when: (s) => s.minutes >= 1080 && s.minutes < 1320, t: `"Evenings I am usually in the lounge. The good chair." He is already more awake. "Then the porch, later."` },
   { when: (s) => s.minutes >= 1320 || s.minutes < 330, t: `"Ah. The good hour." He tips the thermos at you. "Everyone is home except the ones who are not. I count."` },
   { when: MORN, t: `"Morning." He says it like the name of an illness. "Go away. Come back after dark."` },
   { when: AFTN, t: `"Hot day. Cool night." A pause. "The night is the part I recommend."` },
@@ -1919,6 +2084,11 @@ TALK("dmitri", "post_placement", [
     OPT(`"Thanks for the tea on the boat."`, { when: F("dmitri_ferry_tea"), steps: [
       SAY("dmitri", `"The thermos remembers you." A faint smile. "Tonight there will be more. It is a very loyal thermos."`),
       AFF("dmitri", 1, "Remembered the tea") ] }),
+    OPT(`"Lazy afternoon, then?"`, [
+      NAR(`One eye opens.`),
+      SAY("dmitri", `"Not lazy." Every word paid for. "I have been awake since three. Lazy people sleep at night. That is very lazy."`),
+      LEARN("dmitri_dislike_2"),
+      AFF("dmitri", -1, "Called me lazy") ]),
     OPT("Let him rest.", [
       NAR(`As you go, without opening his eyes, he lifts one hand about an inch off the blanket, which you understand to be a wave.`) ])
   ] }
@@ -1954,6 +2124,10 @@ TALK("dmitri", "evening1", [
       SAY("dmitri", `"I watch the row. Everyone comes home sometime." A long, slow look along the lit porches. "I notice. I don't repeat."`),
       LEARN("dmitri_3"),
       AFF("dmitri", 1, "Asked about the nights") ]),
+    OPT(`"Can we put the porch light on? I can't see a thing."`, [
+      SAY("dmitri", `"Please don't." He winces at the very thought. "Your eyes will learn in ten minutes. Give them the ten minutes."`),
+      LEARN("dmitri_dislike_4"),
+      AFF("dmitri", -1, "Wanted the light on") ]),
     OPT(`"Don't you sleep?"`, [
       SAY("dmitri", `"Morning is a rumor." He hears himself. "I said that at supper. I will need new material."`) ])
   ] },
@@ -2055,6 +2229,10 @@ TALK("dmitri", "bonfire", [
       SAY("dmitri", `"Everybody got home." Mild, and final. "That is the only part that matters."`),
       LEARN("dmitri_3"),
       AFF("dmitri", 1, "Didn't push") ] }),
+    OPT(`"Come on. You saw who walked Freya home."`, { when: NOT(BONF_ON), steps: [
+      SAY("dmitri", `"I saw a great many things." A sip of tea, very slow. "I am famous for not saying them. Don't make me less famous."`),
+      LEARN("dmitri_dislike_3"),
+      AFF("dmitri", -1, "Pushed me for gossip") ] }),
     OPT(`"You were up all night again."`, { when: NOT(BONF_ON), steps: [
       SAY("dmitri", `"Somebody has to be." He offers you the thermos. "It might as well be someone with tea."`) ] }),
     OPT(`"Going to town?"`, { when: NOT(BONF_ON), steps: [
@@ -2090,6 +2268,11 @@ TALK("dmitri", "beach", [
       SAY("dmitri", `"Thank you." He has not opened his eyes. "He had been there since half past two. We had an understanding."`),
       LEARN("dmitri_habit"),
       AFF("dmitri", 1, "Moved the crab") ] }),
+    OPT("Shake him awake for the volleyball.", { when: BEACH_ON, steps: [
+      NAR(`One eye opens, very slowly, and takes in the full afternoon sun.`),
+      SAY("dmitri", `"…Why."`),
+      NAR(`It is not a question. The eye closes again.`),
+      AFF("dmitri", -1, "Woke me in daylight") ] }),
     OPT("Leave him be.", { when: BEACH_ON, steps: [
       { show: "nathan" },
       NAR(`You leave him to it. Somewhere behind you Nathan lands a cannonball, and the whole beach cheers. Dmitri does not stir.`) ] }),
@@ -2154,7 +2337,7 @@ const P_FREDDIE = [
   { when: AFTN, t: `"Isn't it GORGEOUS? Thirty degrees and the sea's like soup! Lovely soup! Soup with fish in it!"` },
   `"I'm in the hundred-and-thirties on the ladder! It's like being a very old lady. I'm enjoying it enormously."`,
   { when: KN("freddie_x_mizune"), t: `"Mizune won me a game on the Terraces yesterday. I just held the cards. He's very modest about it."` },
-  `"The Tower's lovely, but it's QUIET. I come down here for the noise." A conspiratorial lean. "Don't tell the concierge."`
+  `"The Tower's lovely, but it's QUIET. I go down to the Commons for the noise." A conspiratorial lean. "Don't tell the concierge."`
 ];
 
 TALK("freddie", "post_placement", [
@@ -2174,6 +2357,9 @@ TALK("freddie", "post_placement", [
       SAY("freddie", `"A blue starfish. BLUE. Holding perfectly still so I'll think it's a rock." She doesn't look up. "I'm not falling for it. I've got five brothers."`),
       LEARN("freddie_x_five_brothers"),
       AFF("freddie", 1, "Looked in the pool") ]),
+    OPT(`"Nice to meet you, Winifred."`, { when: (s) => /Winifred/.test(((s.names || {}).freddie) || ""), steps: [
+      SAY("freddie", `"Freddie." Instantly, cheerfully, and with absolute firmness. "Anything but Winifred. Winifred is a great-aunt with a hat pin."`),
+      AFF("freddie", -1, "Called me Winifred") ] }),
     OPT(`"Aren't you due at the Tower for dinner?"`, [
       SAY("freddie", `"There's a man up there who pours your water." A shudder. "I'm going to the Commons. Mama Odalys doesn't pour anything. She puts it down, very hard."`), LEARN("freddie_x_prefers_commons") ]),
     OPT(`"Mizune does everything?"`, [
@@ -2203,6 +2389,9 @@ TALK("freddie", "evening1", [
       SAY("freddie", `"The bench heard about the jars." Grimly. "And the three hearts. I told it the new bit, too: it tastes things with its ARMS. Nothing."`),
       SAY("freddie", `"I'm making it a card. It plays three things at once, and they all have opinions."`),
       AFF("freddie", 2, "Asked about the octopus") ] }),
+    OPT(`"Can we talk about something other than the octopus?"`, [
+      SAY("freddie", `"Oh." She deflates for exactly one second. "Yes. Sorry. People say that." A pause. "The bench said it too, in a way."`),
+      AFF("freddie", -1, "Didn't want the octopus") ]),
     OPT(`"Will you get back up to the Tower all right?"`, [
       SAY("freddie", `"I could swim it. I won't. There's a path and a lamp." She grins. "And a concierge who'll look at my feet. I'll wipe them. Probably."`), LEARN("freddie_x_swims_everywhere") ]),
     OPT(`"Swim tomorrow morning?"`, [
@@ -2219,14 +2408,14 @@ TALK("freddie", "evening1", [
 TALK("freddie", "day2", [
   ...PREB(PRE2),
   SAY("freddie", `"The board's got me in the hundred-and-thirties! I've never been in the hundred-and-thirties of anything. It's like being a very old lady."`, { when: (s) => s.minutes < 700 }),
-  SAY("freddie", `"Our tour had a boy in a waistcoat who said 'by invitation' nine times. I counted. So I'm inviting you to the tide pools instead. Standing invitation."`, { when: (s) => s.minutes >= 700 }),
+  SAY("freddie", `"Our guide said 'by invitation' nine times. Seven before lunch. I counted. So I'm inviting you to the tide pools instead. Standing invitation."`, { when: (s) => s.minutes >= 700 }),
   Object.assign(LEARN("freddie_x_tide_pools"), { when: (s) => s.minutes >= 700 }),
   { choice: [
     OPT(`"I accept the invitation."`, [
       SAY("freddie", `"Brilliant! Bring something to hold. There's always something to hold."`),
       AFF("freddie", 1, "Accepted the invitation") ]),
     OPT(`"What's the Tower actually like?"`, [
-      SAY("freddie", `"Quiet. Carpet everywhere, even where carpet shouldn't be. A pool on the terrace with corners." A pause. "I come down here for the noise."`), LEARN("freddie_x_prefers_commons") ]),
+      SAY("freddie", `"Quiet. Carpet everywhere, even where carpet shouldn't be. A pool on the terrace with corners." A pause. "I go down to the Commons for the noise."`), LEARN("freddie_x_prefers_commons") ]),
     OPT(`"What's on today?"`, [
       SAY("freddie", (s) => UP(s) ? `"${CAP(UP(s).t)}! And then the tide pools, because the tide's out after lunch!"` : `"The tide pools! The tide's out after lunch, and nobody's told the crabs about the ladder."`) ])
   ] }
@@ -2310,6 +2499,9 @@ TALK("freddie", "town", [
       SAY("freddie", `"The bottom of the cove. Nobody's ever drawn the bottom of the cove. It's been lying there for ages, being ignored."`),
       AFF("freddie", 1, "Asked what I'll draw"),
       NOTE("freddie", "Her waterproof sketchbooks came on the Saturday ferry; she means to draw underwater.") ]),
+    OPT(`"It's a fish market, Freddie. What did you think they'd do with him?"`, [
+      SAY("freddie", `"I KNOW what they do." A wobble, quickly mended. "I just hadn't finished drawing him yet."`),
+      AFF("freddie", -1, "Brushed off the octopus") ]),
     OPT(`"Sorry about the octopus."`, [
       SAY("freddie", `"Thank you." Quite seriously. "He had a good face. I got him down before they wrapped him."`) ]),
     OPT(`"Beach Day this afternoon."`, { when: D(7), steps: [
@@ -2330,6 +2522,9 @@ TALK("freddie", "beach", [
       SAY("freddie", `"DEAL!" She shakes your hand with a wet one. "I'm holding you to it. I'll draw it up as a contract. With a crab on it."`),
       AFF("freddie", 2, "Agreed to the swim"),
       { flag: "talk_freddie_swim_deal" } ] }),
+    OPT(`"Round the whole island? That's mad. You'll drown."`, [
+      SAY("freddie", `"Everybody says drown." A little flat, for Freddie. "Nobody ever says 'how far is it' first."`),
+      AFF("freddie", -1, "Said I'd drown") ]),
     OPT(`"I'm not that strong a swimmer."`, [
       SAY("freddie", `"Nobody is, to start with. You start with the rock. Then the next rock." She points. "An island's just a lot of rocks in a row."`) ])
   ] }
@@ -2364,6 +2559,9 @@ TALK("freddie", "tod", [
   { choice: [
     OPT(`"You'd have been good at the dares."`, [
       SAY("freddie", `"I'd have swum somewhere! At night! Sunny would have had a fit." She looks thoughtful. "Next time."`) ]),
+    OPT(`"Probably best she didn't. You'd have told everyone everything."`, [
+      SAY("freddie", `"…Yes." Cheerful, nearly. "That's what I said." A pause. "It sounds different when somebody else says it."`),
+      AFF("freddie", -1, "Agreed I'd blab") ]),
     OPT(`"Nothing left at all?"`, [
       SAY("freddie", `"Five brothers. Nothing about me has been private since I was four." She grins. "It's very freeing."`),
       LEARN("freddie_x_five_brothers"),

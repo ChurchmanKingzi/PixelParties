@@ -2,9 +2,13 @@
 // FREYAS ABENDE — eingehängt (Testfassung ab Tag 2, siehe 45-days.js und 90-people.js).
 //
 // SO IST ES EINGEHÄNGT:
-//   · Freya steht ab Tag 2 jeden Abend von 18:00 bis 23:00 als anklickbare Figur auf der Veranda von Bungalow 2
-//     (90-people.js, Spot commons 16/25, wie row_b2 an Tag 1) → freya_evening. Am Abend von Fionas Truth or Dare
-//     (s.vars.tod_day) ist sie ab 21:30 nicht dort (sie sitzt am Feuer).
+//   · Freya ist ab Tag 2 jeden Abend von 22:00 bis 23:00 („wicked by ten“) als anklickbare Figur auf der Veranda von Bungalow 2
+//     (90-people.js, Spot commons 16/25, wie row_b2 an Tag 1) → freya_evening. Die Abendregel (91-ambient.js, STORY.evening;
+//     umgesetzt in 99-talk-route.js) beschränkt den Platz aus 90-people.js (dort 18:00–23:00) auf ab 22:00: vorher isst sie bei
+//     Mama (18:00–19:30) und sitzt dann bis 22:00 an der Feuerstelle (Tag 5: am Bonfire; dort Smalltalk ihrer Stufe, eve_freya_<stufe>),
+//     ab 23:00 schläft sie in Bungalow 2. Am Abend von Fionas Truth or Dare (s.vars.tod_day) ist sie ab 21:30 nicht dort (sie
+//     sitzt am Feuer). Die Zweige „vor 21:30“ unten (Besuch 1: Buch auf dem Gesicht, „It is not ten“; early) bleiben für ältere
+//     Spielstände stehen, kommen aber nicht mehr vor.
 //   · freya_night / freya_night_again: vor dem Morgen ein run-Schritt mit Tag +1 (freya_night 06:00, freya_night_again
 //     06:30); freya_morning endet auf der Bungalow-Reihe (goto commons_beach), freya_nathan spielt in Bungalow 7 (goto
 //     commons_room), freya_night_again endet auf der Reihe. Der Schlaf-Mechanismus (sleep) wird dabei übersprungen.
@@ -101,6 +105,9 @@ const FREASK = (s)=>{
 scene("freya_evening", {
   steps: [
     { when: (s)=>!s.flags["met_freya"], jump: "stranger" },
+    // nach ff_door_fail (55-first-friday.js): erst ein kühler Abend, bis Rowan sich ohne Ausreden entschuldigt hat (ff_mended)
+    { when: (s)=>!!s.flags["ff_door_fail"] && !s.flags["ff_mended"] && s.minutes >= 1080, scene: "ff_porch_cold" },
+    { when: (s)=>(s.vars["ff_cold_day"]||0) === s.day, end: true },
     { when: (s)=>s.minutes < 1080, jump: "early" },
     { when: (s)=>(s.vars["freya_day"]||0) === s.day, jump: "twice" },
     { run: (s)=>{ s.vars["freya_day"] = s.day; } },

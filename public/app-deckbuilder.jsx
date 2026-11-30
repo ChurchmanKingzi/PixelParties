@@ -20,6 +20,9 @@ let _persistedSectionHist = {};
 //  Regel: ein Deck im Editor ist IMMER besitzkonsistent. `normalizeDeckRarities` stuft zu hohe Rarities herab (hoechste
 //  noch freie Rarity darunter, sonst Common); mit `autoFill` bekommen Eintraege ohne Wert (neu hinzugefuegt) die
 //  hoechste freigeschaltete freie Rarity.
+//  `finite` (Pixel Academy, Kampagnen-Modus unten): die Sammlung zaehlt auch Commons (`coll[Karte].common = n`); jede Kopie
+//  belegt eine besessene Kopie IRGENDEINER Rarity (erst die gewuenschte und darunter, dann darueber). Nur die Starting
+//  Abilities der Helden sind als Common frei (sie gehoeren zum Helden).
 // ═══════════════════════════════════════════
 const RAR_FALLBACK = ['common', 'uncommon', 'rare', 'prismatic', 'super', 'storm', 'spectral', 'stained', 'umbra'];
 const RAR_FALLBACK_LABEL = { common: 'Common', uncommon: 'Uncommon', rare: 'Rare', prismatic: 'Prismatic', super: 'Super Rare', storm: 'Storm Rare', spectral: 'Spectral', umbra: 'Umbra', stained: 'Stained Rare' };
@@ -32,7 +35,7 @@ const rarOwnedCount = (coll, name, r) => {
   return (e && Number(e[r])) || 0;
 };
 
-function normalizeDeckRarities(deck, coll, autoFill) {
+function normalizeDeckRarities(deck, coll, autoFill, finite) {
   if (!deck) return deck;
   const ORDER = rarOrder();
   const cube = isCubeDeck(deck);
@@ -46,7 +49,15 @@ function normalizeDeckRarities(deck, coll, autoFill) {
   // Eintraege: { name, want } je Kopie, in fester Zonenfolge (Helden, Main, Potion, Side).
   const out = { main: [], potion: [], side: [], heroes: [] };
   const pending = [];
-  const claim = (name, want) => {
+  const claim = (name, want, abil) => {
+    if (finite && !cube && !temp && name) {
+      const u = used[name] || (used[name] = {});
+      const frei = (r) => (u[r] || 0) < ((coll && coll[name] && Number(coll[name][r])) || 0);
+      const w = ORDER.indexOf(want);
+      for (let i = w; i >= 0; i--) { const r = ORDER[i]; if (abil && r === 'common') return 'common'; if (frei(r)) { u[r] = (u[r] || 0) + 1; return r; } }
+      for (let i = w + 1; i < ORDER.length; i++) { const r = ORDER[i]; if (frei(r)) { u[r] = (u[r] || 0) + 1; return r; } }
+      return 'common';
+    }
     if (cube || !name || want === 'common') return 'common';
     if (temp) return want;
     const u = used[name] || (used[name] = {});
@@ -56,18 +67,18 @@ function normalizeDeckRarities(deck, coll, autoFill) {
     }
     return 'common';
   };
-  const slot = (arr, idx, name, want) => {
+  const slot = (arr, idx, name, want, abil) => {
     if (!name) { arr[idx] = 'common'; return; }
     const v = valid(want);
-    if (v) arr[idx] = claim(name, v);
-    else if (autoFill && !temp) { arr[idx] = null; pending.push(() => { arr[idx] = claim(name, ORDER[ORDER.length - 1]); }); }
+    if (v) arr[idx] = claim(name, v, abil);
+    else if (autoFill && !temp) { arr[idx] = null; pending.push(() => { arr[idx] = claim(name, ORDER[ORDER.length - 1], abil); }); }
     else arr[idx] = 'common';
   };
   for (let i = 0; i < nHeroes; i++) {
     const h = heroesIn[i] || {};
     const hr = (inR.heroes && inR.heroes[i]) || {};
     const o = { hero: 'common', ability1: 'common', ability2: 'common' };
-    for (const f of HERO_FIELDS) slot(o, f, h[f], hr[f]);
+    for (const f of HERO_FIELDS) slot(o, f, h[f], hr[f], f !== 'hero');
     out.heroes.push(o);
   }
   const zone = (sec, names) => {
@@ -95,15 +106,16 @@ function alignHeroRars(oldH, oldR, newH) {
     return r;
   });
 }
-// Anzahl belegter Kopien je (Karte, Rarity) ueber alle Zonen des Decks.
-function rarUsedCounts(deck) {
+// Anzahl belegter Kopien je (Karte, Rarity) ueber alle Zonen des Decks. `ohneAbilityCommons` (Kampagnen-Modus): Common-Kopien
+// der Starting Abilities zaehlen nicht (sie belegen keine besessene Kopie).
+function rarUsedCounts(deck, ohneAbilityCommons) {
   const used = Object.create(null);
   const add = (n, r) => { if (!n) return; const u = used[n] || (used[n] = {}); u[r] = (u[r] || 0) + 1; };
   const R = deck.rarities || {};
   (deck.mainDeck || []).forEach((n, i) => add(n, (R.main && R.main[i]) || 'common'));
   (deck.potionDeck || []).forEach((n, i) => add(n, (R.potion && R.potion[i]) || 'common'));
   (deck.sideDeck || []).forEach((n, i) => add(n, (R.side && R.side[i]) || 'common'));
-  (deck.heroes || []).forEach((h, i) => { for (const f of HERO_FIELDS) add(h && h[f], (R.heroes && R.heroes[i] && R.heroes[i][f]) || 'common'); });
+  (deck.heroes || []).forEach((h, i) => { for (const f of HERO_FIELDS) { const r = (R.heroes && R.heroes[i] && R.heroes[i][f]) || 'common'; if (ohneAbilityCommons && f !== 'hero' && r === 'common') continue; add(h && h[f], r); } });
   return used;
 }
 // Karten-Objekt mit gesetztem `rarity` (gecacht, damit CardMini stabile Objekte bekommt). Common = die nackte Karte.
@@ -229,8 +241,128 @@ function TipBtn({ tip, children, ...props }) {
   );
 }
 
-function DeckBuilder() {
-  const { user, setScreen, notify, setBgmMode } = useContext(AppContext);
+// ═══════════════════════════════════════════
+//  PIXEL ACADEMY — Kampagnen-Modus des Deck-Editors
+//  <DeckBuilder campaign={{ decks, owned, onChange, onClose, onCollection }} /> (public/app-academy.jsx):
+//  • Decks: NUR die Decks der Kampagne (Spielstand der Academy), nie /api/decks des Kontos. Jeder Deck-Aufruf des Editors
+//    geht an ppAcadDeckApi (Liste im Speicher); jede gespeicherte Aenderung meldet campaign.onChange(alle Decks).
+//    „Default“ ist das Deck, mit dem Rowan spielt (S.deck der Academy).
+//  • Karten: Galerie und Suche nur mit Karten aus campaign.owned ({ Karte: { common: n, rare: n, … } }, Commons zaehlen
+//    mit). Nie mehr Kopien, als besessen sind (Starting Abilities gehoeren zum Helden und zaehlen nicht); die Rarity je
+//    Kopie nur aus besessenen, freien Kopien (normalizeDeckRarities mit `finite`).
+//  • Regeln der Academy zusaetzlich zu isDeckLegal (academy/src/cards-ui.js `problems`, server.js academyDeckFromClient):
+//    kein Side Deck, Helden nur auf Heldenplaetzen, im Potion Deck nur Potions.
+//  • Kein Konto-Zubehoer: keine Beispiel-/Struktur-Decks, keine Cubes, keine Skins, kein Import.
+// ═══════════════════════════════════════════
+const ppAcadClone = (x) => JSON.parse(JSON.stringify(x));
+function ppAcadOwnedTotal(owned, name) {
+  const o = owned && owned[name]; let n = 0;
+  if (o) for (const r of Object.keys(o)) n += Number(o[r]) || 0;
+  return n;
+}
+// Belegte Kopien einer Karte im Deck (Main, Potion, Side, Heldenplaetze; Starting Abilities nicht).
+function ppAcadUsed(deck, name) {
+  let n = 0;
+  for (const k of ['mainDeck', 'potionDeck', 'sideDeck']) for (const x of (deck && deck[k]) || []) if (x === name) n++;
+  for (const h of (deck && deck.heroes) || []) if (h && h.hero === name) n++;
+  return n;
+}
+function ppAcadCanAdd(owned, deck, name, sec) {
+  const c = CARDS_BY_NAME[name];
+  if (!c || sec === 'side') return false;
+  if (sec !== 'hero' && c.cardType === 'Hero') return false;
+  if (sec === 'potion' && c.cardType !== 'Potion') return false;
+  if (!window.canAddCard(deck, name, sec)) return false;
+  return ppAcadUsed(deck, name) < ppAcadOwnedTotal(owned, name);
+}
+// Zusaetzliche Gruende, warum ein Kampagnen-Deck nicht spielbar ist (zu isDeckLegal).
+function ppAcadProblems(owned, deck) {
+  const out = [];
+  if (!deck) return out;
+  if ((deck.sideDeck || []).length) out.push('No Side Deck in the Academy');
+  const names = new Set([...(deck.mainDeck || []), ...(deck.potionDeck || []), ...(deck.heroes || []).map(h => h && h.hero).filter(Boolean)]);
+  for (const n of names) {
+    const u = ppAcadUsed(deck, n), o = ppAcadOwnedTotal(owned, n);
+    if (u > o) out.push(n + ': you own ' + o + ', the deck uses ' + u);
+  }
+  if ((deck.mainDeck || []).some(n => CARDS_BY_NAME[n] && CARDS_BY_NAME[n].cardType === 'Hero')) out.push('Heroes belong in the Hero slots');
+  if ((deck.potionDeck || []).some(n => CARDS_BY_NAME[n] && CARDS_BY_NAME[n].cardType !== 'Potion')) out.push('The Potion Deck may only contain Potions');
+  return out;
+}
+// Deck-Aufrufe des Editors gegen die Kampagnen-Decks (gleiche Antworten wie /api/decks, nur im Speicher).
+function ppAcadDeckApi(k) {
+  const list = ppAcadClone(k.decks || []);
+  const tell = () => { try { if (k.onChange) k.onChange(ppAcadClone(list)); } catch (e) { console.warn('[academy] Decks melden:', e); } };
+  const neueId = () => 'acad-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const leer = () => [0, 1, 2].map(() => ({ hero: null, ability1: null, ability2: null }));
+  const nm = (x, alt) => String(x || alt || 'Deck').trim().slice(0, 40) || 'Deck';
+  const FELDER = ['name', 'heroes', 'mainDeck', 'potionDeck', 'rarities', 'coverCard'];
+  const nein = () => { throw new Error('Not available in the Academy'); };
+  if (list.length && !list.some(d => d.isDefault)) list[0].isDefault = true;
+  return async (pfad, opts) => {
+    const m = (opts && opts.method) || 'GET';
+    const body = (opts && opts.body) ? JSON.parse(opts.body) : {};
+    if (pfad === '/collection') return { rarities: ppAcadClone(k.owned || {}) };
+    if (pfad === '/sample-decks/owned') return { decks: [] };
+    if (pfad === '/shop/owned') return { owned: { skin: [] }, dupes: { skin: {} } };
+    if (pfad === '/decks') {
+      if (m === 'GET') return { decks: ppAcadClone(list) };
+      if (m !== 'POST' || body.mode) nein();
+      const d = { id: neueId(), name: nm(body.name), heroes: leer(), mainDeck: [], potionDeck: [], sideDeck: [], rarities: null, coverCard: '', skins: {}, isDefault: !list.length };
+      list.push(d); tell();
+      return { deck: ppAcadClone(d) };
+    }
+    const mm = /^\/decks\/([^/]+)(\/saveas)?$/.exec(pfad);
+    const i = mm ? list.findIndex(d => d.id === mm[1]) : -1;
+    if (i < 0) nein();
+    if (mm[2]) {
+      if (m !== 'POST') nein();
+      const d = Object.assign(ppAcadClone(list[i]), { id: neueId(), name: nm(body.name, list[i].name), isDefault: false });
+      list.push(d); tell();
+      return { deck: ppAcadClone(d) };
+    }
+    if (m === 'GET') return { deck: ppAcadClone(list[i]) };
+    if (m === 'DELETE') {
+      if (list.length <= 1) nein();
+      const war = list[i].isDefault;
+      list.splice(i, 1);
+      if (war) list[0].isDefault = true;
+      tell();
+      return { ok: true };
+    }
+    if (m === 'PUT') {
+      const d = list[i];
+      for (const f of FELDER) if (f in body) d[f] = ppAcadClone(body[f]);
+      if ('name' in body) d.name = nm(body.name, d.name);
+      d.sideDeck = [];
+      if (body.isDefault === true) list.forEach((x, j) => { x.isDefault = j === i; });
+      tell();
+      return { deck: ppAcadClone(d) };
+    }
+    return nein();
+  };
+}
+
+function DeckBuilder({ campaign } = {}) {
+  const appCtx = useContext(AppContext);
+  const { user, notify, setBgmMode } = appCtx;
+  // Pixel Academy (siehe ppAcadDeckApi): eigene Deckliste, Sammlung als Grenze, „Menue“ fuehrt zurueck in die Academy.
+  const kampagne = campaign || null;
+  const kampRef = useRef(kampagne); kampRef.current = kampagne;
+  const setScreen = kampagne
+    ? (ziel) => { const k = kampRef.current; if (ziel === 'collection' && k.onCollection) k.onCollection(); else k.onClose(); }
+    : appCtx.setScreen;
+  const api = useMemo(() => (kampagne ? ppAcadDeckApi(kampagne) : window.api), []);
+  const kampOwned = kampagne ? (kampagne.owned || {}) : null;
+  const canAddCard = kampagne ? (deck, name, sec) => ppAcadCanAdd(kampOwned, deck, name, sec) : window.canAddCard;
+  const isDeckLegal = kampagne
+    ? (deck) => { const v = window.isDeckLegal(deck); const extra = ppAcadProblems(kampOwned, deck); return extra.length ? { ...v, legal: false, reasons: [...(v.reasons || []), ...extra] } : v; }
+    : window.isDeckLegal;
+  // Besessene Kopien je (Karte, Rarity): im Spiel ist Common unbegrenzt; in der Academy zaehlen auch Commons, frei sind
+  // dort nur die Common-Fassungen der Starting Abilities (`abil`).
+  const ownCount = (name, r, abil) => kampagne
+    ? ((abil && r === 'common') ? Infinity : ((kampOwned[name] && Number(kampOwned[name][r])) || 0))
+    : rarOwnedCount(collection || {}, name, r);
 
   // Musik (v843): eigenes Thema, solange der Deck-Editor eingehaengt
   // ist; beim Verlassen zurueck aufs Menue. Gleiche Bauform wie im
@@ -240,7 +372,8 @@ function DeckBuilder() {
   useEffect(() => {
     if (!setBgmMode) return;
     setBgmMode('deckEditor');
-    return () => setBgmMode('menu');
+    // Academy: die Musik der Kampagne stellt der Host beim Schliessen wieder her.
+    return () => { if (!kampRef.current) setBgmMode('menu'); };
   }, [setBgmMode]);
 
   const [decks, setDecks] = useState([]);
@@ -252,10 +385,11 @@ function DeckBuilder() {
   const [skinDupes, setSkinDupes] = useState(null);
   useEffect(() => { let lebt = true; api('/shop/owned').then(d => { if (lebt) setSkinDupes((d && d.dupes && d.dupes.skin) || {}); }).catch(() => {}); return () => { lebt = false; }; }, []);
   const [activeIdx, setActiveIdx] = useState(0);
-  const [unsaved, setUnsaved] = useState(_persistedUnsaved);
+  // Ungespeichertes bleibt im Spiel ueber Besuche hinweg erhalten; Kampagnen-Decks (Spielstand, Speicherplaetze) nicht.
+  const [unsaved, setUnsaved] = useState(kampagne ? {} : _persistedUnsaved);
 
   // Sync unsaved changes to module-level persistence
-  useEffect(() => { _persistedUnsaved = unsaved; }, [unsaved]);
+  useEffect(() => { if (!kampRef.current) _persistedUnsaved = unsaved; }, [unsaved]);
   const [loaded, setLoaded] = useState(false);
   const [sampleDecks, setSampleDecks] = useState([]);
   const [showSamples, setShowSamples] = useState(true); // legacy — kept so rename is minimal
@@ -299,10 +433,10 @@ function DeckBuilder() {
 
   // Per-section undo/redo history
   // deckId -> { main:{stack,idx}, heroes:{stack,idx}, potion:{stack,idx}, side:{stack,idx} }
-  const shRef = useRef(_persistedSectionHist);
+  const shRef = useRef(kampagne ? {} : _persistedSectionHist);
 
   // Sync section history to module-level persistence
-  useEffect(() => { _persistedSectionHist = shRef.current; });
+  useEffect(() => { if (!kampRef.current) _persistedSectionHist = shRef.current; });
   const getSH = (deckId, sec) => {
     if (!shRef.current[deckId]) shRef.current[deckId] = {};
     if (!shRef.current[deckId][sec]) shRef.current[deckId][sec] = { stack: [null], idx: 0 };
@@ -324,8 +458,8 @@ function DeckBuilder() {
           // A specific deck was requested (e.g. the freshly-built Daily Deck);
           // open it and clear the one-shot request. Otherwise fall back to the
           // default deck.
-          const requestedId = window._deckBuilderOpenDeckId;
-          window._deckBuilderOpenDeckId = null;
+          const requestedId = kampagne ? null : window._deckBuilderOpenDeckId;
+          if (!kampagne) window._deckBuilderOpenDeckId = null;
           const reqIdx = requestedId != null ? data.decks.findIndex(d => d.id === requestedId) : -1;
           if (reqIdx >= 0) setActiveIdx(reqIdx);
           else {
@@ -385,7 +519,7 @@ function DeckBuilder() {
       : base;
     // Jede Quelle (Server, Beispiel-/Strukturdeck, Import, Kopie, Undo) laeuft hier gegen den Besitz: zu hohe Rarities werden herabgestuft,
     // fehlende `rarities` bedeuten Common. Ein nicht besessenes Deck erreicht den Editor nie.
-    return normalizeDeckRarities(merged, collection || {}, false);
+    return normalizeDeckRarities(merged, collection || {}, false, !!kampagne);
   }, [decks, activeIdx, unsaved, sampleDecks, sampleActive, isSampleMode, collection]);
 
   // Section key mapping
@@ -411,7 +545,7 @@ function DeckBuilder() {
       else if (sec === 'heroes') nextDeck.rarities.heroes = alignHeroRars(cd.heroes, oldR.heroes, nm);
       else nextDeck.rarities[sec] = alignRarList(cd[SEC_NAMES[sec]], oldR[sec], nm);
     }
-    const norm = normalizeDeckRarities(nextDeck, collection || {}, true);
+    const norm = normalizeDeckRarities(nextDeck, collection || {}, true, !!kampagne);
     const nr = norm.rarities;
     const rarOverlay = {};
     for (const sec of ['main', 'potion', 'side', 'heroes']) {
@@ -907,7 +1041,8 @@ function DeckBuilder() {
 
   // Left-click deck card → cover card + skin menu
   // Besessene Rarities einer Karte (Common immer; nicht besessene gar nicht erst) und die Rarity einer bestimmten Kopie im Deck.
-  const ownedRarities = (name) => currentDeck?.mode === 'drafted' ? ['common'] : rarOrder().filter(r => r === 'common' || rarOwnedCount(collection || {}, name, r) > 0);
+  // `abil`: eine Starting Ability auf einem Heldenplatz (in der Academy ist dort Common immer frei).
+  const ownedRarities = (name, abil) => currentDeck?.mode === 'drafted' ? ['common'] : rarOrder().filter(r => (r === 'common' && !kampagne) || ownCount(name, r, abil) > 0);
   const copyRarity = (pick) => {
     const R = currentDeck?.rarities;
     if (!R || !pick) return 'common';
@@ -917,9 +1052,10 @@ function DeckBuilder() {
   // Rarity EINER Kopie tauschen — nur gegen eine freie Kopie (Common immer frei).
   const setCopyRarity = (pick, rarity) => {
     if (!currentDeck || !pick || rarity === copyRarity(pick)) return;
-    if (rarity !== 'common') {
-      const used = rarUsedCounts(currentDeck)[pick.name] || {};
-      if ((used[rarity] || 0) >= rarOwnedCount(collection || {}, pick.name, rarity)) return;
+    const abil = pick.sec === 'hero' && !!pick.field && pick.field !== 'hero';
+    if (rarity !== 'common' || (kampagne && !abil)) {
+      const used = rarUsedCounts(currentDeck, !!kampagne)[pick.name] || {};
+      if ((used[rarity] || 0) >= ownCount(pick.name, rarity, abil)) return;
     }
     if (pick.sec === 'hero') {
       const hr = (currentDeck.rarities?.heroes || []).map(r => ({ ...r }));
@@ -993,7 +1129,7 @@ function DeckBuilder() {
         items.push({ label: 'Add to Potion Deck', icon: '🧪', color: '#66ffa2', disabled: !canAddCard(currentDeck, cardName, 'potion'), action: () => addCardTo(cardName, 'potion') });
       }
     }
-    items.push({ label: 'Add to Side Deck', icon: '📦', color: '#7f7f7f', disabled: !canAddCard(currentDeck, cardName, 'side'), action: () => addCardTo(cardName, 'side') });
+    if (!kampagne) items.push({ label: 'Add to Side Deck', icon: '📦', color: '#7f7f7f', disabled: !canAddCard(currentDeck, cardName, 'side'), action: () => addCardTo(cardName, 'side') });
     setCtxMenu({ x: e.clientX, y: e.clientY, items });
   }, [currentDeck, addCardTo]);
 
@@ -1170,13 +1306,23 @@ function DeckBuilder() {
 
   const isCube = isCubeDeck(currentDeck);
 
+  // Academy: der Kartenvorrat ist Rowans Sammlung (in der Reihenfolge der Kartendatenbank; Besessenes ausserhalb von
+  // AVAILABLE_CARDS haengt hinten an). Im Spiel die ganze Datenbank.
+  const vorrat = useMemo(() => {
+    if (!kampagne) return AVAILABLE_CARDS;
+    const da = new Set();
+    const out = AVAILABLE_CARDS.filter(c => { if (ppAcadOwnedTotal(kampOwned, c.name) > 0) { da.add(c.name); return true; } return false; });
+    for (const n of Object.keys(kampOwned).sort()) if (!da.has(n) && CARDS_BY_NAME[n] && ppAcadOwnedTotal(kampOwned, n) > 0) out.push(CARDS_BY_NAME[n]);
+    return out;
+  }, []);
+
   // Filter cards
   // ★ v1166: ERST alle uebrigen Filter (`basisCards`), DANN die
   // Doppelschulen-Option. Nur so laesst sich sagen, ob die Option in
   // dieser Auswahl ueberhaupt etwas bedeutet — sie darf sich nicht
   // selbst beurteilen.
   const basisCards = useMemo(() => {
-    let result = AVAILABLE_CARDS;
+    let result = vorrat;
     // Cubes accept any card except non-Performance Abilities (Performance
     // is the only Ability that's draftable; the rest are tied to specific
     // Heroes and meaningless in a draft pool).
@@ -1259,7 +1405,7 @@ function DeckBuilder() {
   const validation = currentDeck ? isDeckLegal(currentDeck) : { legal: false, reasons: [] };
   const hasUnsaved = currentDeck && unsaved[currentDeck.id];
   // Profil → Skins: der gewählte Skin je Held ersetzt die Karte; ein Deck-Skin hat Vorrang.
-  const viewSkins = window.ppSkinRanksSet({ ...(user?.heroSkins || {}), ...(currentDeck?.skins || {}) }, skinDupes);   // + Rang-Rahmen (`?rahmen=N`) der Skins
+  const viewSkins = window.ppSkinRanksSet({ ...((!kampagne && user?.heroSkins) || {}), ...(currentDeck?.skins || {}) }, skinDupes);   // + Rang-Rahmen (`?rahmen=N`) der Skins
   escStateRef.current = { showLeaveConfirm, rarPick, skinGallery, ctxMenu, renaming, hasUnsaved, isSampleMode, deckDropdownOpen };
   const heroes = currentDeck?.heroes || [{ hero:null,ability1:null,ability2:null },{ hero:null,ability1:null,ability2:null },{ hero:null,ability1:null,ability2:null }];
   // ★ v992: Wie viele Helden verlangt diese Aufstellung? Mit
@@ -1681,8 +1827,8 @@ function DeckBuilder() {
         {/* ★ v1463: Standardknopf wie „← BACK" auf allen anderen Bildschirmen
             (vorher 9 px Schrift und 24 px hoch, siehe style.css
             „KOPFZEILEN-KNOEPFE"). */}
-        <button className="btn" onClick={() => hasUnsaved && !isSampleMode ? setShowLeaveConfirm(true) : setScreen('menu')}>← MENU</button>
-        <h2 className="orbit-font" style={{ fontSize: 22, fontWeight: 800, color: 'var(--player-color)' }}>DECK BUILDER</h2>
+        <button className="btn" onClick={() => hasUnsaved && !isSampleMode ? setShowLeaveConfirm(true) : setScreen('menu')}>{kampagne ? '← BACK' : '← MENU'}</button>
+        <h2 className="orbit-font" style={{ fontSize: 22, fontWeight: 800, color: 'var(--player-color)' }}>{kampagne ? 'ACADEMY DECKS' : 'DECK BUILDER'}</h2>
         {currentDeck && (
           /* Deck name + legality, left-aligned to sit directly above the
              center deck panel (left panel 170 + 1px border + 12px padding). */
@@ -1706,6 +1852,10 @@ function DeckBuilder() {
           </div>
         )}
         <div style={{ flex: 1 }} />
+        {/* Academy: zur Sammlungsansicht der Kampagne (Seltenheiten, Booster), mit derselben Rueckfrage bei Ungespeichertem */}
+        {kampagne && kampagne.onCollection && (
+          <button className="btn" onClick={() => hasUnsaved ? setShowLeaveConfirm('collection') : setScreen('collection')}>COLLECTION</button>
+        )}
         <VolumeControl />
       </div>
 
@@ -1716,7 +1866,7 @@ function DeckBuilder() {
           <div role="button" className="deck-dropdown-toggle" onClick={() => setDeckDropdownOpen(o => !o)}
             style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 10px', cursor: 'pointer', borderBottom: '1px solid var(--bg4)', background: 'var(--bg3)', flexShrink: 0 }}>
             <span className="orbit-font" style={{ flex: 1, fontSize: 11, fontWeight: 700, color: 'var(--text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-              {currentDeck ? currentDeck.name : 'YOUR DECKS'}{hasUnsaved ? ' *' : ''}
+              {currentDeck ? currentDeck.name : (kampagne ? 'ACADEMY DECKS' : 'YOUR DECKS')}{hasUnsaved ? ' *' : ''}
             </span>
             <span style={{ fontSize: 10, color: 'var(--accent)' }}>{deckDropdownOpen ? '▲' : '▼'}</span>
           </div>
@@ -1735,21 +1885,22 @@ function DeckBuilder() {
               <button className="btn btn-danger" style={{ padding: '6px 8px', fontSize: 10, width: '100%' }} onClick={deleteDeck} disabled={decks.length <= 1 || isSampleMode}>🗑 DELETE</button>
               <button className="btn btn-success" style={{ padding: '6px 8px', fontSize: 10, width: '100%' }} onClick={setDefault}
                 disabled={!validation.legal || currentDeck?.isDefault || isCube}
-                title={isCube ? 'Cubes cannot be used as a default play deck' : !validation.legal ? validation.reasons.join(', ') : currentDeck?.isDefault ? 'Already default' : isSampleMode ? 'Will save sample deck and set as default' : 'Set as default deck'}>
-                {currentDeck?.isDefault ? '★ DEFAULT' : '☆ SET DEFAULT'}
+                title={isCube ? 'Cubes cannot be used as a default play deck' : !validation.legal ? validation.reasons.join(', ') : kampagne ? (currentDeck?.isDefault ? 'You play this deck in your duels' : 'Play this deck in your duels') : currentDeck?.isDefault ? 'Already default' : isSampleMode ? 'Will save sample deck and set as default' : 'Set as default deck'}>
+                {kampagne ? (currentDeck?.isDefault ? '★ PLAYING' : '☆ PLAY THIS DECK') : (currentDeck?.isDefault ? '★ DEFAULT' : '☆ SET DEFAULT')}
               </button>
               <div style={{ height: 1, background: 'var(--bg4)', margin: '2px 0' }} />
               <button className="btn" style={{ padding: '6px 8px', fontSize: 10, width: '100%' }} onClick={exportDeck} disabled={!currentDeck}>📤 EXPORT</button>
-              <label className="btn" style={{ padding: '6px 8px', fontSize: 10, width: '100%', cursor: 'pointer', textAlign: 'center' }}>
+              {/* Academy: kein Import (eine Textliste kennt keinen Besitz) */}
+              {!kampagne && <label className="btn" style={{ padding: '6px 8px', fontSize: 10, width: '100%', cursor: 'pointer', textAlign: 'center' }}>
                 📥 IMPORT<input ref={importFileRef} type="file" accept=".txt" onChange={importDeck} style={{ display: 'none' }} />
-              </label>
+              </label>}
             </div>
 
             <div style={{ flex: 1 }} />
 
             {/* New Deck / New Cube */}
             <button className="btn" style={{ margin: '8px 8px 4px', padding: 6, fontSize: 10 }} onClick={neuesDeck}>+ NEW DECK</button>
-            <button className="btn" style={{ margin: '0 8px 8px', padding: 6, fontSize: 10 }} onClick={async () => {
+            {!kampagne && <button className="btn" style={{ margin: '0 8px 8px', padding: 6, fontSize: 10 }} onClick={async () => {
               try {
                 const cubeNumber = decks.filter(d => isCubeDeck(d)).length + 1;
                 const data = await api('/decks', { method: 'POST', body: JSON.stringify({ name: 'Cube ' + cubeNumber, mode: 'cube' }) });
@@ -1757,12 +1908,12 @@ function DeckBuilder() {
                 setActiveIdx(decks.length);
                 setSampleActive(-1);
               } catch (e) { notify(e.message, 'error'); }
-            }}>+ NEW CUBE</button>
+            }}>+ NEW CUBE</button>}
 
             {/* Deck list — opens as a dropdown overlaying the buttons above */}
             {deckDropdownOpen && (
               <div className="deck-dropdown-list" style={{ position: 'absolute', inset: 0, background: 'var(--bg2)', overflowY: 'auto', zIndex: 200, boxShadow: '0 6px 16px rgba(0,0,0,.5)' }}>
-                <div className="orbit-font" style={{ padding: 8, fontSize: 10, color: 'var(--text2)', fontWeight: 700 }}>YOUR DECKS</div>
+                <div className="orbit-font" style={{ padding: 8, fontSize: 10, color: 'var(--text2)', fontWeight: 700 }}>{kampagne ? 'ACADEMY DECKS' : 'YOUR DECKS'}</div>
                 {/* v1323 (Tester-Wunsch): „New Deck" auch direkt in der Liste */}
                 <button className="btn" style={{ margin: '0 8px 6px', padding: 6, fontSize: 10, width: 'calc(100% - 16px)' }}
                   onClick={async () => { await neuesDeck(); setDeckDropdownOpen(false); }}>+ NEW DECK</button>
@@ -2001,7 +2152,7 @@ function DeckBuilder() {
                         {[h?.ability1, h?.ability2].map((ab, ai) => {
                           const abCard = ab ? CARDS_BY_NAME[ab] : null;
                           if (abCard) return <CardMini key={ai} card={cardWithRarity(ab, currentDeck?.rarities?.heroes?.[i]?.['ability' + (ai + 1)])}
-                            onClick={() => { if (!isCube && ownedRarities(ab).length > 1) setRarPick({ name: ab, sec: 'hero', idx: i, field: 'ability' + (ai + 1), items: [] }); }} />;
+                            onClick={() => { if (!isCube && ownedRarities(ab, true).length > 1) setRarPick({ name: ab, sec: 'hero', idx: i, field: 'ability' + (ai + 1), items: [] }); }} />;
                           return (
                             <div key={ai} className="ability-slot" style={{ padding: 6, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                               {ab ? <span style={{ color: '#ffeb1a' }}>{ab}</span> : <span style={{ color: 'var(--text2)' }}>Ability {ai + 1}</span>}
@@ -2057,8 +2208,8 @@ function DeckBuilder() {
               </div>
             </DropSection>
 
-            {/* ── SIDE DECK ── */}
-            <DropSection sectionId="side" onDrop={(d, mx, my) => handleDrop('side', d, mx, my)} onDragPos={onGalleryDragPos} className="deck-section">
+            {/* ── SIDE DECK ── (nicht in der Academy) */}
+            {!kampagne && <DropSection sectionId="side" onDrop={(d, mx, my) => handleDrop('side', d, mx, my)} onDragPos={onGalleryDragPos} className="deck-section">
               <SecHeader sec="side" color="#7f7f7f" icon="📦" label="SIDE DECK" count={(currentDeck?.sideDeck||[]).length} max={15}
                 extra={<TipBtn tip="Sort" className="btn" style={{ padding:'2px 6px', fontSize:8 }} onClick={() => sortSec('side')}>↕</TipBtn>} />
               <div className="deck-section-body" data-deck-section="side">
@@ -2075,7 +2226,7 @@ function DeckBuilder() {
                   </div>;
                 })}
               </div>
-            </DropSection>
+            </DropSection>}
             </>}
 
           </div>
@@ -2085,7 +2236,7 @@ function DeckBuilder() {
         {/* ── RIGHT: CARD DATABASE ── */}
         <div className="db-panel-right" style={{ width: 400, background: 'var(--bg2)', borderLeft: '1px solid var(--bg4)', display: 'flex', flexDirection: 'column', flexShrink: 0 }}>
           <div className="orbit-font" style={{ padding: '8px 10px', fontSize: 11, color: 'var(--text2)', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span style={{ flex: 1 }}>CARD DATABASE ({filteredCards.length} / {AVAILABLE_CARDS.length})</span>
+            <span style={{ flex: 1 }}>{kampagne ? 'YOUR COLLECTION' : 'CARD DATABASE'} ({filteredCards.length} / {vorrat.length})</span>
             <button className="btn" style={{ padding: '2px 8px', fontSize: 9 }} onClick={() => setFiltersCollapsed(c => !c)}
               title={filtersCollapsed ? 'Show filters' : 'Hide filters for more room'}>
               {filtersCollapsed ? '▾ FILTERS' : '▴ FILTERS'}
@@ -2136,7 +2287,7 @@ function DeckBuilder() {
                 const canPotion = canAddCard(currentDeck || {}, card.name, 'potion');
                 const canSide = canAddCard(currentDeck || {}, card.name, 'side');
                 const canAny = canMain || canHero || canPotion || canSide;
-                return (
+                const mini = (
                   <CardMini key={card.name + '-' + i} card={card} dimmed={!canAny}
                     skins={viewSkins}
                     onClick={(e) => showAddMenu(card.name, e)}
@@ -2145,6 +2296,22 @@ function DeckBuilder() {
                     onTouchDragStart={canAny ? (e) => startGalleryTouchDrag(card, e) : undefined}
                     inGallery
                     style={{ width: '100%', height: 120 }} />
+                );
+                if (!kampagne) return mini;
+                // Academy: freie Kopien (besessen minus im Deck), gleiche Plakette wie der Cube-Stapel
+                const frei = ppAcadOwnedTotal(kampOwned, card.name) - ppAcadUsed(currentDeck || {}, card.name);
+                return (
+                  <div key={card.name + '-' + i} style={{ position: 'relative' }} data-acad-free={frei}>
+                    {mini}
+                    <div style={{
+                      position: 'absolute', bottom: 2, right: 2,
+                      background: 'rgba(0,0,0,.85)', color: '#fff',
+                      border: '1px solid #b3d8f9', borderRadius: 4,
+                      padding: '1px 5px', fontSize: 11, fontWeight: 700,
+                      fontFamily: "var(--font-body), sans-serif", lineHeight: 1.2,
+                      pointerEvents: 'none', zIndex: 2
+                    }}>×{Math.max(0, frei)}</div>
+                  </div>
                 );
               })}
             </div></FoilReduziertContext.Provider></FoilKleinContext.Provider>
@@ -2176,11 +2343,11 @@ function DeckBuilder() {
             </div>
             <div style={{ display: 'flex', gap: 12, justifyContent: 'center' }}>
               <button className="btn btn-success" style={{ padding: '8px 24px', fontSize: 12 }}
-                onClick={async () => { await saveCurrent(); setShowLeaveConfirm(false); setScreen('menu'); }}>
+                onClick={async () => { const ziel = showLeaveConfirm === 'collection' ? 'collection' : 'menu'; await saveCurrent(); setShowLeaveConfirm(false); setScreen(ziel); }}>
                 💾 Save
               </button>
               <button className="btn btn-danger" style={{ padding: '8px 24px', fontSize: 12 }}
-                onClick={() => { setShowLeaveConfirm(false); setScreen('menu'); }}>
+                onClick={() => { const ziel = showLeaveConfirm === 'collection' ? 'collection' : 'menu'; setShowLeaveConfirm(false); setScreen(ziel); }}>
                 Leave
               </button>
             </div>
@@ -2189,9 +2356,10 @@ function DeckBuilder() {
       )}
 
       {rarPick && currentDeck && (() => {
-        const opts = ownedRarities(rarPick.name);
+        const pickAbil = rarPick.sec === 'hero' && !!rarPick.field && rarPick.field !== 'hero';
+        const opts = ownedRarities(rarPick.name, pickAbil);
         const cur = copyRarity(rarPick);
-        const used = rarUsedCounts(currentDeck)[rarPick.name] || {};
+        const used = rarUsedCounts(currentDeck, !!kampagne)[rarPick.name] || {};
         return (
           <div className="modal-overlay" data-rarity-dialog style={{ background: 'rgba(0,0,0,.7)', zIndex: 10000 }} onClick={() => setRarPick(null)}>
             <div className="skin-gallery-panel animate-in" onClick={e => e.stopPropagation()} style={{ maxWidth: 560 }}>
@@ -2199,11 +2367,11 @@ function DeckBuilder() {
               <div style={{ fontSize: 10, color: 'var(--text2)', marginBottom: 10 }}>Choose the rarity of this copy · free / owned</div>
               <div className="skin-gallery-grid">
                 {opts.map(r => {
-                  const owned = rarOwnedCount(collection || {}, rarPick.name, r);
+                  const owned = ownCount(rarPick.name, r, pickAbil);
                   const free = owned - (used[r] || 0);
                   return <RarityOptionCard key={r} name={rarPick.name} rarity={r} skins={viewSkins}
-                    selected={r === cur} disabled={r !== cur && r !== 'common' && free <= 0}
-                    countText={r === 'common' ? '∞' : free + '/' + owned}
+                    selected={r === cur} disabled={r !== cur && owned !== Infinity && free <= 0}
+                    countText={owned === Infinity ? '∞' : free + '/' + owned}
                     onPick={(rr) => { setCopyRarity(rarPick, rr); setRarPick(null); }} />;
                 })}
               </div>

@@ -115,7 +115,8 @@ scene("day2_morning", {
     { say: "nathan", text: "\"Rowan!\" From somewhere under the blanket. \"Quarter to eight they put us on the ladder board, all of us! It counts from today! Go and find me on it, I can't look!\"" },
     LEARN("nathan_x_cant_look"),
     { say: "nathan", text: "\"And then Orientation! Nine o'clock, the Lecture Hall! Then the tours from the fountain at eleven! Mama said!\"" },
-    { text: "**Test build.** From Day 2 on, only the side stories are written: Orientation, classes and the main plot happen off the page, and the Lecture Hall stays shut. Walk the island, let time pass with **+1 h**, and sleep in bungalow 7." },
+    { text: "From bungalow 1 comes the smell of coffee and fried plantain: Mama's breakfast, since six. Today: the board on the Quad at a quarter to eight, the season opening at five past, Orientation at nine in the Lecture Hall." },
+    { text: "**Test build.** Classes and the main plot are not written yet. Walk the island, let time pass with **+1 h**, and sleep in bungalow 7." },
     { text: "People keep their own hours: evenings on the porches of the row and at supper in bungalow 1, middays on the Quad, early mornings on the beach. The island map shows who is where." }
   ]
 });

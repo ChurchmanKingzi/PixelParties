@@ -17,6 +17,10 @@
 // Fehlt die Szene einer Stufe, gilt die jüngste frühere vorhandene Stufe derselben Figur (außer vor den Placements).
 // Plätze: STORY.talkAt.push({ id, lid, spot: [kartenId, x, y], when: (s) => …, tag }) – die Figur steht dort, solange when gilt
 // (lid = Ort der Geschichte, an dem das Gespräch spielt; when sollte die Stufe und ein Zeitfenster prüfen). 99-talk-route.js setzt das um.
+// Abends gilt darüber die Abendregel (91-ambient.js, STORY.evening): ab der Aufbruchszeit der Figur (20:00–22:00, je Figur fest)
+// weichen ihre Plätze außerhalb des eigenen Wohnbereichs (außer bei Abendereignissen und an Abendorten), sie steht dann an ihrem
+// Wohnort (Veranda/Bungalow, Rare-Hall-Lobby, Tower-Terrasse) und spricht dort ihre Stufen-Szene ab dem Wiedersehens-Teil
+// (eve_<id>_<stufe>); ab 23:00 schlafen alle. Wer einen Platz nach 20:00 außerhalb des Wohnbereichs braucht: EVX in 91-ambient.js.
 (function () {
   const EPOCHS = ['arrival', 'post_placement', 'evening1', 'day2', 'classes', 'club_fair', 'bonfire', 'town', 'beach', 'week2', 'tod'];
   function epoch(s) {
@@ -40,6 +44,16 @@
   // at(…): gilt in diesen Stufen – am Truth-or-Dare-Tag auch, wenn die Stufe des Tages passt (Plätze verschwinden dann nicht)
   const at = (...eps) => (s) => eps.indexOf(epoch(s)) >= 0 || eps.indexOf(baseEpoch(s)) >= 0;
   STORY.epochs = EPOCHS; STORY.epoch = epoch; STORY.baseEpoch = baseEpoch; STORY.talkAt = STORY.talkAt || [];
-  STORY.talkHelp = { hours, at, both: (a, b) => (s) => a(s) && b(s) };
+  // place(id, s): Ort der Geschichte, an dem die Figur gerade auf der Karte steht (wie mapPeople in _tail.html, samt Abendregel
+  // und Heimplätzen der Abendregel), sonst null. Für Zeilen, die nur an einem Ort stimmen: STORY.talkHelp.at_(id, "quad", …)(s).
+  const shownObj = (o, s) => { try { return typeof o.when === 'function' ? !!o.when(s) : (typeof cmpCond === 'function' ? !!cmpCond(s, o.when) : o.when == null); } catch (e) { return false; } };
+  function place(id, s) {
+    const L = STORY.world && STORY.world.locations; if (!L || !s) return null;
+    if ((s.flags || {})['follow_' + id]) return null;
+    for (const [lid, loc] of Object.entries(L)) for (const o of loc.objects || []) if (o.sprite === id && shownObj(o, s)) return lid;
+    return null;
+  }
+  const at_ = (id, ...lids) => (s) => lids.indexOf(place(id, s)) >= 0;
+  STORY.talkHelp = { hours, at, both: (a, b) => (s) => a(s) && b(s), place, at_ };
 })();
 </script>
