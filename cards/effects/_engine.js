@@ -47384,6 +47384,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (hero) {
       hero._wuerfeZahl = (hero._wuerfeZug === gs.turn ? (hero._wuerfeZahl || 0) : 0) + 1;
       hero._wuerfeZug = gs.turn;
+      // Name des zuletzt gezählten Wurfs: Effekte, die nur als Attack/Spell ZÄHLEN (`alsAttackKette`/`alsSpellKette`: Alice, Broghan …), zählen VOR ihrer Auflösung —
+      // Leser wie Cheering Rabbit („first Attack or Spell") erkennen daran, dass der eine gezählte Wurf genau der ist, der gerade aufgelöst wird.
+      hero._wuerfeLetzter = name || null;
     }
     if (art === 'attack') {
       ps.attacksPlayedThisTurn = (ps.attacksPlayedThisTurn || 0) + 1;
