@@ -93,7 +93,7 @@ scene("umb_star_tip", {
 });
 
 scene("umb_stargazing", {
-  background: "old_observatory",
+  background: "observatory_path",
   steps: [
     { run: (s) => { s.flags.umb_star_done = true; s.flags.umb_star_heard = true; if (s.minutes >= HM(22, 38)) s.flags.umb_star_late = true; } },
     { goto: "old_observatory", travel: 0 },
@@ -332,7 +332,7 @@ scene("umb_plate", {
 // S30 · DIE TÜR (Tag 25, 22:30 bis 00:47) · HÖHEPUNKT
 // ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 scene("umb_door", {
-  background: "old_observatory",
+  background: "observatory_path",
   steps: [
     { run: (s) => { s.flags.umb_door_night = true; s.flags.umb_door_done = true; } },
     { goto: "old_observatory", travel: 0 },

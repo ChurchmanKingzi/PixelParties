@@ -381,7 +381,7 @@ scene("umb_sc_leave", {
 });
 
 scene("umb_scullery", {
-  background: "old_observatory",
+  background: "observatory_path",
   steps: [
     { flag: "umb_sc_done" },
     W_(AT_C, { text: "You go up through the dark campus by the back paths, past the library's shut windows and up the long observatory steps, and nobody sees you but a cat." }),
@@ -566,7 +566,7 @@ scene("umb_ed_two_ask", {
 });
 
 scene("umb_ed_two", {
-  background: "old_observatory",
+  background: "observatory_path",
   steps: [
     { flag: "umb_ed_two_done" },
     W_(AT_C, { show: "ed" }),
@@ -794,7 +794,7 @@ scene("umb_ghost_watch", {
 });
 
 scene("umb_ghost_inside", {
-  background: "old_observatory",
+  background: "observatory_path",
   steps: [
     { flag: "umb_gw_done" }, { flag: "umb_ghost_was_us" },
     W_(AT_C, { text: "At half past nine Viktor goes past the steps of seven without stopping, and you get up and follow, ten paces behind, the way he likes it." }),

@@ -460,7 +460,7 @@ scene("umb_lamp", {
       { text: "Do the front properly. The back can wait.", steps: [
         N("You do the front until it shines, and give the back a lick and a promise. From the window, nobody could tell.")] }
     ] },
-    { bg: "lighthouse" },
+    { bg: "keeper_cottage" },
     N("In the keeper's cottage the kettle has boiled, and the tea he pours is so strong the spoon stands up in it on its own."),
     SAY("silas", "\"All of it?\""),
     { when: F("umb_lamp_honest"), jump: "honest" },
