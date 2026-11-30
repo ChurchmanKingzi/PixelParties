@@ -58,6 +58,7 @@ function ppFx7Blitz(g, cx, cy, h, spiegel, pal, a) {
 }
 /** Wie `g.glow` (Dither-Stufen von außen nach innen, Deckung `a`), nur schneller (Math.sqrt statt Math.hypot, Potenz nur bei p ≠ 1) — die großen Scheine (Radius ~40 Rasterpixel) rechnen je Bild tausende Pixel. */
 function ppFx7Glow(g, cx, cy, rx, ry, stufen, a = 1, p = 1) {
+  if (Math.max(rx, ry) >= 10) a *= 0.5;   // große Ovale nie opak: halbe Dichte (gedithert durchscheinend) — Spielgestalter-Entscheidung gegen deckende Ovale auf Karten
   cx = Math.round(cx); cy = Math.round(cy);
   const RX = Math.ceil(rx), RY = Math.ceil(ry), n = stufen.length, irx = 1 / rx, iry = 1 / ry;
   for (let j = -RY; j <= RY; j++) {

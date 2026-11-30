@@ -62,6 +62,7 @@ function ppFx9Bild(g, zeilen, pal, cx, cy, a, m = 1, am) {
 }
 /** Schein als Dither-Stufen (Ellipse, Stufen von aussen nach innen): `al` = Deckungsfaktor je Stufe (wie die Stopps des alten Radialverlaufs), `a` = Gesamtdeckung; nie Alpha, nur Bayer-Raster. */
 function ppFx9Schein(g, cx, cy, rx, ry, stufen, a, al) {
+  if (Math.max(rx, ry) >= 10) a *= 0.5;   // große Ovale nie opak: halbe Dichte (gedithert durchscheinend) — Spielgestalter-Entscheidung gegen deckende Ovale auf Karten
   if (a <= 0.03 || rx < 0.8 || ry < 0.8) return;
   cx = Math.round(cx); cy = Math.round(cy);
   const RX = Math.ceil(rx), RY = Math.ceil(ry), n = stufen.length, irx = 1 / rx, iry = 1 / ry;
@@ -539,7 +540,7 @@ function ppFx9Pfeilregen(o) {
     const fk = (t - o.blitzVerzug) / 600;
     if (fk >= 0 && fk <= 1) {
       const sc = ppFx9Kf(fk, [[0, 0.3], [0.5, 1.5], [1, 2]], PP_FX9_AUS), a = ppFx9Kf(fk, [[0, 1], [0.5, 0.7], [1, 0]], PP_FX9_AUS), r = (40 * sc) / S;
-      ppFx9Schein(g, cx, cy, r, r, SCHEIN, a, [0.15, 0.3, 0.5]);
+      0 && ppFx9Schein(g, cx, cy, r, r, SCHEIN, a, [0.15, 0.3, 0.5]);
     }
     for (const p of te.pfeile) {
       const u = (t - p.delay) / p.dur;
@@ -895,7 +896,7 @@ const PpFx9BabySpiderLeinwand = ppR1Leinwand((g, t, sz, te) => {
   { const u = (t - 1200) / 520;
     if (u >= 0 && u <= 1) {
       const sc = ppFx9Kf(u, [[0, 0.6], [0.25, 1.05], [1, 1.3]], PP_FX9_AUS), a = ppFx9Kf(u, [[0, 0], [0.25, 1], [1, 0]], PP_FX9_AUS);
-      ppFx9Schein(g, cx, cy, (te.w * 0.75 * sc) / S, (te.h * 0.65 * sc) / S, PP_FX9_SP_BLITZ, a, [0.25, 0.7, 0.95]);
+      0 && ppFx9Schein(g, cx, cy, (te.w * 0.75 * sc) / S, (te.h * 0.65 * sc) / S, PP_FX9_SP_BLITZ, a, [0.25, 0.7, 0.95]);
     } }
   { const u = (t - 1220) / 560;
     if (u >= 0 && u <= 1) {

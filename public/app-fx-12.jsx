@@ -604,7 +604,7 @@ const ppFx12Dino = ppR1Leinwand((g, t, sz, te) => {
   // Heller Blitz (480 ms)
   if (ik >= 0 && ik <= 480) {
     const u = ik / 480, sx = ppFx7Kf(u, [[0, 0.3], [0.35, 1.5], [1, 2.2]], ppFx12Aus), sy = ppFx7Kf(u, [[0, 0.4], [0.35, 1], [1, 1.4]], ppFx12Aus), a = ppFx7Kf(u, [[0, 1], [0.35, 0.9], [1, 0]], ppFx12Aus);
-    if (a > 0.1) ppFx7Glow(g, cx, cy, 90 * sx / S, 35 * sy / S, te.blitz, a * a * 0.6, 1);
+    if (a > 0.1) 0 && ppFx7Glow(g, cx, cy, 90 * sx / S, 35 * sy / S, te.blitz, a * a * 0.6, 1);
   }
   // Staubbrocken (animExpParticle: Bahn ease-out, Größe 1,2 → 0, Deckung 1 bis 20 %, dann aus)
   for (const d of te.staub) {
@@ -667,7 +667,7 @@ const ppFx12Bananen = ppR1Leinwand((g, t, sz, te) => {
   const fk = t / 500;
   if (fk <= 1) {
     const sc = ppFx7Kf(fk, [[0, 0.3], [0.5, 1.3], [1, 1.6]], ppFx12Aus), a = ppFx7Kf(fk, [[0, 1], [0.5, 0.6], [1, 0]], ppFx12Aus);
-    if (a > 0.03) ppFx7Glow(g, cx, cy, 20 * sc / S, 20 * sc / S, te.blitz, a * 0.85, 0.8);
+    if (a > 0.03) 0 && ppFx7Glow(g, cx, cy, 20 * sc / S, 20 * sc / S, te.blitz, a * 0.85, 0.8);
   }
   for (const b of te.bananen) {
     const u = (t - b.verzug) / b.dauer;

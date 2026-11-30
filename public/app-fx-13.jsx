@@ -31,6 +31,7 @@ function ppFx13Bez(x1, y1, x2, y2) {
  * Schneller als `g.glow` (Math.sqrt statt Math.hypot, Potenz nur bei p ≠ 1).
  */
 function ppFx13Glow(g, cx, cy, rx, ry, stufen, a = 1, p = 1) {
+  if (Math.max(rx, ry) >= 10) a *= 0.5;   // große Ovale nie opak: halbe Dichte (gedithert durchscheinend) — Spielgestalter-Entscheidung gegen deckende Ovale auf Karten
   if (rx < 0.6 || ry < 0.6 || a <= 0.01) return;
   cx = Math.round(cx); cy = Math.round(cy);
   const RX = Math.ceil(rx), RY = Math.ceil(ry), n = stufen.length, irx = 1 / rx, iry = 1 / ry;
@@ -103,6 +104,7 @@ function ppFx13Kugel(g, x, y, d, c, hell, a = 1) {
 }
 /** Der Standard-Blitz hinter Heil-/Herz-Effekten (`.anim-gold-flash`, 0,5 s: .3 → 1,3 → 1,6 mal, Deckung 1 → .6 → 0): Scheibe mit Halbmesser `r0` Pixeln, sichtbar bis `sicht` (Anteil des Halbmessers). */
 function ppFx13Blitz(g, t, cx, cy, S, r0, stufen, a, sicht) {
+  return;   // Aufleucht-Ovale entfallen (Spielgestalter-Entscheidung): kein einfarbiges Oval über Karten/Zonen
   const u = t / 500;
   if (u < 0 || u > 1) return;
   const [sc, op] = ppKf(u, [[0, [0.3, 1]], [0.5, [1.3, 0.6]], [1, [1.6, 0]]]);
@@ -511,7 +513,7 @@ const ppFx13IceEncase = ppR1Leinwand((g, t, sz, te) => {
   const fk = (t - 300) / 600;
   if (fk >= 0 && fk <= 1) {
     const [op, sc] = ppKf(fk, [[0, [1, 0.2]], [0.5, [0.7, 1.8]], [1, [0, 2.2]]]);
-    ppFx13Glow(g, cx, cy + 10 / S, 50 * 0.7 * sc / S, 60 * 0.7 * sc / S, [C[5], C[6], C[7]], op * 0.9, 0.9);
+    0 && ppFx13Glow(g, cx, cy + 10 / S, 50 * 0.7 * sc / S, 60 * 0.7 * sc / S, [C[5], C[6], C[7]], op * 0.9, 0.9);
   }
   for (const s of te.kristalle) {
     const u = ppFx13Lauf(t, s.delay, s.dur, 900);
