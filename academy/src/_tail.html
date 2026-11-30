@@ -56,7 +56,8 @@ function roomBg(){
 }
 // Gemalte Hintergründe: Verzeichnis aus bg-index.js (tools/bg-index.js liest assets/bg/*.png und data/bg-areas.json).
 //   png: Bildnamen · time: Tageszeit-Fassungen je Bild (<name>_dusk.png, <name>_night.png, tools/bg-time.py) · area: Karten-Id → Bild
-const PA_BG_ = window.PA_BG || { png: [], time: {}, area: {} };
+//   same: Stunden, in denen das Bild selbst gilt (Abend-/Nachtszenen von Haus aus, fensterlose Räume): keine Fassung, keine Tönung
+const PA_BG_ = Object.assign({ png: [], time: {}, area: {}, same: {} }, window.PA_BG || {});
 const BG_PNG = new Set(PA_BG_.png);
 // Tageszeit eines Hintergrunds, Grenzen wie tintStage/mapPhase: Dämmerung 17:30–21:00 und 5:00–7:00, Nacht 21:00–5:00
 function bgTime(m){ return m >= 1260 || m < 300 ? 'night' : m >= 1050 || m < 420 ? 'dusk' : ''; }
@@ -77,6 +78,7 @@ function bgPainted(name){
   return p && BG_PNG.has(p) ? p : null;
 }
 const bgHasTime = (p, t) => (PA_BG_.time[p] || []).includes(t);
+const bgSameTime = (p, t) => (PA_BG_.same[p] || []).includes(t);
 function bgFile(p){ const t = S ? bgTime(S.minutes) : ''; return t && bgHasTime(p, t) ? p + '_' + t : p; }
 function bgUrl(name){
   if (!name) return 'none';
@@ -568,7 +570,7 @@ function convTint(){
   if (painted) inside = TINT_IN_BG.has(painted);
   else if (name && name[0] === '@') { const id = name === '@map' ? (CMAP && CMAP.placeOf(S.location)) : name.slice(1); const m = id && CMAP && CMAP.D && CMAP.D.maps[id]; inside = !!(m && m.inside); }
   let st = S && name ? tintStage(S.minutes, inside) : null;
-  if (st && painted && bgHasTime(painted, bgTime(S.minutes))) st = null;      // das Bild selbst zeigt schon Abend/Nacht
+  if (st && painted && (bgHasTime(painted, bgTime(S.minutes)) || bgSameTime(painted, bgTime(S.minutes)))) st = null;      // das Bild selbst zeigt schon Abend/Nacht
   const cell = Math.max(2, Math.round((conv.clientWidth || 1280) / 640));
   const key = st ? st[0] + st[1] + '|' + cell : '';
   if (el.dataset.k === key) return;

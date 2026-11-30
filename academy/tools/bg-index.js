@@ -1,8 +1,10 @@
 // Verzeichnis der gemalten Gesprächshintergründe:  node academy/tools/bg-index.js [<repo>]
 // Liest <repo>/public/academy/assets/bg/*.png und (falls vorhanden) academy/data/bg-areas.json und schreibt academy/src/bg-index.js:
-//   window.PA_BG = { png: [Namen …], time: { name: ['dusk', 'night'] }, area: { kartenId: name } }
+//   window.PA_BG = { png: [Namen …], time: { name: ['dusk', 'night'] }, area: { kartenId: name }, same: { name: ['dusk'] } }
 //   png   Bilder ohne Zeit-Endung;  time  vorhandene Tageszeit-Fassungen <name>_dusk.png / <name>_night.png (tools/bg-time.py);
 //   area  Kulisse „@<kartenId>“ → gemaltes Bild (nur Einträge, deren Bild es gibt).
+//   same  { name: ['dusk', 'night'] }: Stunden, in denen das Bild unverändert gilt (Nacht-/Abendszenen von Haus aus, fensterlose
+//         Räume; aus academy/data/bg-time.json, das tools/bg-time.py aus seiner Tabelle schreibt) – dort keine Abendtönung.
 // build-game.js ruft write() bei jedem Bau auf; von Hand nur nötig, wenn Bilder ohne Bau dazukommen.
 const fs = require('fs'), path = require('path');
 const TIMES = ['dusk', 'night'];
@@ -26,14 +28,23 @@ function scan(repo){
       if (png.includes(name)) area[id] = name; else missing.push(id + ' → ' + name);
     }
   }
-  return { png, time, area, missing };
+  const same = {}, sf = path.join(root, 'data', 'bg-time.json');
+  if (fs.existsSync(sf)) {
+    let raw = {};
+    try { raw = JSON.parse(fs.readFileSync(sf, 'utf8')).same || {}; } catch (e) { console.warn('bg-index: bg-time.json nicht lesbar (' + e.message + ')'); }
+    for (const k of Object.keys(raw).sort()) {
+      const t = (raw[k] || []).filter(t => TIMES.includes(t) && !(time[k] || []).includes(t));   // eine vorhandene Datei hat Vorrang
+      if (png.includes(k) && t.length) same[k] = t;
+    }
+  }
+  return { png, time, area, same, missing };
 }
 function write(repo){
   const r = scan(repo), out = path.join(__dirname, '..', 'src', 'bg-index.js');
   const txt = '// Erzeugt von tools/bg-index.js (assets/bg/*.png, data/bg-areas.json) – nicht von Hand ändern.\n'
-    + 'window.PA_BG = ' + JSON.stringify({ png: r.png, time: r.time, area: r.area }) + ';\n';
+    + 'window.PA_BG = ' + JSON.stringify({ png: r.png, time: r.time, area: r.area, same: r.same }) + ';\n';
   if (!fs.existsSync(out) || fs.readFileSync(out, 'utf8') !== txt) fs.writeFileSync(out, txt, 'utf8');
-  console.log('bg-index: ' + r.png.length + ' Bilder, ' + Object.keys(r.time).length + ' mit Tageszeit-Fassungen, ' + Object.keys(r.area).length + ' Gebiete'
+  console.log('bg-index: ' + r.png.length + ' Bilder, ' + Object.keys(r.time).length + ' mit Tageszeit-Fassungen, ' + Object.keys(r.same).length + ' mit unveränderten Stunden, ' + Object.keys(r.area).length + ' Gebiete'
     + (r.missing.length ? ' · ohne Bild (ausgelassen): ' + r.missing.join(', ') : ''));
   return r;
 }

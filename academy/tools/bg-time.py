@@ -44,6 +44,15 @@ from PIL import Image, PngImagePlugin
 #   patches   [[(x, y), (x, y), …], …]: (innen, Abend) Vielecke für warme Lichtflecken
 #   sunpatch  [(x0, y0, x1, y1), …]: gemalter Sonnenfleck (Boden, Tisch) in diesem Kasten; nachts verschwindet er (die hellen
 #             Holz-/Bodenfarben im Kasten fallen auf die Schattenfarben daneben, Maserung bleibt), abends leuchtet er eine Stufe wärmer
+#   window    [(x0, y0, x1, y1) | [(x, y), …], …]: (innen; Kasten oder Vieleck) Fenster samt Aussicht: wie view, und ALLES im Kasten, was nicht Himmel/Wasser ist
+#             (Häuser, Hof, Sprossen), bekommt das Außenlicht
+#   skyall    [Kasten | Vieleck, …]: alles in der Fläche ist Himmel (bedeckter/abendlicher Himmel, Milchglas, Jalousien,
+#             Oberlichter): Helligkeitsrang → Wolkenrampe der Stunde.  greysky: dasselbe, nur für blasse helle Farben (S ≤ 0,35, V ≥ 0,55)
+#   sun       (x, y, r): gemalte Sonne im Himmel; nachts verschwindet ihr Hof, an ihrer Stelle steht der Mond
+#   nolight   True: (innen) nachts kein Deckenlicht annehmen, wenn keine Lampen angegeben sind (verlassene Räume)
+#   strength  0–1: wie stark die Stunde das Bild (außer Himmel/Wasser) verändert; für lichtlose/unterirdische Orte klein wählen
+#   same      True | ['dusk'] | ['night']: diese Stunden zeigen das Bild unverändert (Nacht-/Abendszenen von Haus aus, fensterlose
+#             Räume mit Kunstlicht); es entsteht keine Datei, die Zuordnung steht in academy/data/bg-time.json (→ bg-index.js)
 #   moon      (x, y) | False
 #   ambient   0–3: Grundlichtstufe nachts (innen Standard 1, außen 0)
 OVERRIDES = {
@@ -62,6 +71,73 @@ OVERRIDES = {
   'trial_dome':      {'indoor': True, 'cool': True, 'nosky': [(246, 82, 396, 300), (150, 196, 639, 359)],
                       'keep': [[(262, 82), (378, 82), (424, 262), (216, 262)], [(216, 248), (424, 248), (424, 276), (216, 276)]],
                       'lights': [(320, 215, 230, 1.0, 0)]},
+  # ── von Haus aus Abend/Nacht oder fensterlos mit Kunstlicht: zu jeder Stunde das Bild selbst ──
+  'night_market':    {'same': True},
+  'gala_ballroom':   {'same': True},
+  'arcade':          {'same': True},
+  'bar':             {'same': True},
+  'broadcast_studio': {'same': True},
+  'card_archive':    {'same': True},
+  'card_shop':       {'same': True},
+  'pawn_shop':       {'same': True},
+  'theatre':         {'same': True},
+  'maintenance_tunnels': {'same': True},
+  'mosaic_vault':    {'same': True},
+  'vault_antechamber': {'same': True},
+  'hollow_field':    {'same': True},
+  # ── im Abendlicht gemalt: das Bild ist der Abend (und der Tag), nur die Nacht ist eine eigene Fassung ──
+  'bonfire_pit':     {'same': ['dusk'], 'indoor': False},
+  'volcano_rim':     {'same': ['dusk'], 'indoor': False},
+  # ── lichtlose Orte: die Stunde ändert wenig ──
+  'crater':          {'indoor': False, 'strength': 0.55, 'greysky': [(0, 0, 639, 78)], 'moon': False},
+  'lava_tubes':      {'indoor': True, 'strength': 0.3, 'nolight': True, 'ambient': 0},
+  'sea_cave':        {'indoor': True, 'strength': 0.5, 'nolight': True, 'ambient': 0},
+  # ── draußen ──
+  'harbor':          {'indoor': False},
+  'main_street':     {'indoor': False},
+  'jungle_trail':    {'indoor': False},
+  'waterfall':       {'indoor': False},
+  'ruin_gate':       {'indoor': False},
+  'greenhouse':      {'indoor': False, 'nowindows': True},
+  'north_shore':     {'indoor': False, 'greysky': [[(0, 0), (420, 0), (340, 40), (200, 88), (172, 132), (0, 138)]], 'moon': False},
+  'umbra_house':     {'indoor': False, 'greysky': [(0, 0, 639, 150)], 'nowindows': True},
+  'duel_terraces':   {'nowindows': [(0, 100, 639, 359)], 'nokeep': True},
+  'cliff_path':      {'nowindows': True},
+  'campus_south_walk': {'nokeep': True},
+  'summit_shrine':   {'sun': (523, 78, 60)},
+  'great_arena':     {'indoor': False, 'nowater': [(0, 0, 639, 359)], 'nowindows': True, 'nokeep': True, 'keep': [(285, 78, 356, 182)],
+                      'lights': [(320, 140, 120, 0.8, 0)]},
+  # ── Innenräume: Fenster, echte Lampen, Sonnenflecken ──
+  'boathouse':       {'window': [(214, 94, 424, 182)], 'lights': [(320, 60, 260, 0.7, 0)], 'sunpatch': [(200, 182, 440, 300)]},
+  'boutique':        {'lights': [(340, 72, 300, 1.0, 8)], 'sunpatch': [(0, 262, 300, 359)]},
+  'cafe':            {'window': [(444, 100, 490, 200), (520, 85, 600, 250)], 'lights': [(128, 97, 150, 1.0, 5), (195, 97, 240, 1.0, 5), (262, 97, 150, 1.0, 5)],
+                      'sunpatch': [(330, 212, 610, 292)]},
+  'cafeteria':       {'window': [(476, 78, 520, 212), (536, 72, 604, 215)], 'lights': [(300, 0, 340, 1.0, 0)],
+                      'sunpatch': [(330, 300, 600, 359)]},
+  'campus_store':    {'window': [(0, 22, 120, 158)], 'lights': [(340, 25, 320, 1.0, 0), (500, 40, 280, 1.0, 0)]},
+  'chancellor_office': {'lights': [(583, 140, 210, 1.0, 10), (400, 10, 240, 0.7, 0)], 'sunpatch': [(40, 222, 330, 300)]},
+  'chuck_workshop':  {'lights': [(380, 92, 210, 1.0, 4), (578, 205, 130, 0.9, 0)], 'keep': [(566, 192, 590, 216)], 'sunpatch': [(240, 224, 600, 246)]},
+  'classroom':       {'lights': [(300, 40, 300, 1.0, 0), (480, 40, 300, 1.0, 0)], 'sunpatch': [(20, 236, 340, 330)]},
+  'clock_tower':     {'lights': [(60, 98, 180, 1.0, 6), (420, 60, 200, 0.8, 0)]},
+  'commons_laundry': {'window': [(146, 88, 240, 160)], 'lights': [(268, 82, 240, 1.0, 4)], 'sunpatch': [(165, 228, 420, 262)]},
+  'council_room':    {'window': [[(0, 24), (160, 62), (160, 152), (60, 196), (0, 205)]], 'lights': [(320, 0, 330, 1.0, 0)], 'sunpatch': [(310, 288, 392, 346)]},
+  'design_lab':      {'skyall': [[(130, 0), (300, 0), (290, 38), (200, 38)]], 'lights': [(411, 24, 260, 1.0, 0), (380, 62, 240, 1.0, 0)]},
+  'faculty_wing':    {'window': [(240, 75, 322, 170)], 'lights': [(290, 40, 300, 1.0, 0)]},
+  'gym':             {'lights': [(320, 0, 340, 1.0, 0)], 'keep': [(200, 82, 256, 108)], 'sunpatch': [(150, 228, 460, 300)]},
+  'infirmary':       {'lights': [(300, 60, 320, 1.0, 0)], 'sunpatch': [(290, 228, 560, 330)]},
+  'infirmary_ward':  {'skyall': [(484, 80, 527, 165), (540, 50, 575, 190), (600, 25, 639, 225)], 'lights': [(373, 125, 70, 1.0, 9), (408, 125, 70, 1.0, 9)], 'ambient': 0},
+  'inn':             {'window': [(0, 80, 75, 170)], 'lights': [(240, 185, 230, 1.0, 0)]},
+  'job_board':       {'window': [[(533, 80), (545, 66), (558, 72), (562, 90), (562, 142), (533, 142)], [(580, 60), (600, 36), (625, 28), (639, 28), (639, 142), (580, 142)]],
+                      'lights': [(404, 46, 300, 1.0, 6)]},
+  'lecture_hall':    {'keep': [(370, 60, 540, 235)], 'lights': [(450, 150, 200, 0.9, 0), (320, 0, 340, 0.9, 0)]},
+  'library':         {'lights': [(165, 160, 110, 1.0, 0), (230, 160, 110, 1.0, 0), (405, 160, 110, 1.0, 0), (465, 160, 110, 1.0, 0)]},
+  'old_print_works': {'window': [(78, 28, 152, 205), (288, 90, 382, 136), (226, 118, 242, 202)], 'skyall': [(150, 0, 530, 30)], 'nolight': True},
+  'rare_common_room': {'lights': [(300, 15, 330, 1.0, 0), (430, 15, 300, 1.0, 0)]},
+  'rare_lobby':      {'window': [(552, 50, 639, 180)], 'lights': [(240, 10, 300, 1.0, 0), (440, 10, 300, 1.0, 0)]},
+  'spa':             {'skyall': [(5, 35, 100, 90), (108, 62, 158, 98)], 'lights': [(252, 48, 200, 1.0, 14), (545, 55, 200, 1.0, 14), (233, 295, 110, 1.0, 12), (330, 110, 200, 1.0, 0)]},
+  'spectral_lobby':  {'window': [(277, 98, 356, 204)], 'lights': [(320, 45, 300, 1.0, 0)]},
+  'student_lounge':  {'lights': [(318, 62, 280, 1.0, 5), (525, 40, 280, 1.0, 5)], 'sunpatch': [(270, 225, 460, 330)]},
+  'umbra_room9':     {'window': [(288, 102, 340, 160)], 'skyall': [(288, 102, 340, 160)], 'nolight': True, 'strength': 0.6},
 }
 
 TIMES = ('dusk', 'night')
@@ -213,7 +289,11 @@ def analyse(name, rgb, ov):
     c_water |= (H >= 196) & (H <= 222) & (S >= 0.45) & (V >= 0.45) & (V < 0.74)     # tiefes Meerblau
     limit = boxmask((h, w), [ov['sky']]) if ov.get('sky') else np.ones((h, w), dtype=bool)
     limit &= ~boxmask((h, w), ov.get('nosky'))
-    add = boxmask((h, w), ov.get('addsky')) | boxmask((h, w), ov.get('view'))
+    def area(v):
+        v = v or []
+        return boxmask((h, w), [b for b in v if not isinstance(b[0], (tuple, list))]) | polymask((h, w), [b for b in v if isinstance(b[0], (tuple, list))])
+    winbox = area(ov.get('window'))
+    add = boxmask((h, w), ov.get('addsky')) | boxmask((h, w), ov.get('view')) | winbox
     # Himmel: blaue Flächen ab einer Mindestgröße
     m_blue = c_sky[idx] & limit
     lab, cs = comps(m_blue, 1)
@@ -247,6 +327,8 @@ def analyse(name, rgb, ov):
     # dann die Wolken: weiße Gebiete, deren Rand überwiegend an Himmel grenzt
     wh = cand & ~haze
     cloud = grow(wh, sky, wnear, 0.42, 0.30, 4000) | (add & c_cloud[idx] & ~sky)
+    forced_sky = (area(ov.get('skyall')) & (V[idx] >= 0.3)) | (area(ov.get('greysky')) & (S[idx] <= 0.35) & (V[idx] >= 0.55))
+    cloud |= forced_sky & ~sky
     # kleine Himmelsfetzen zwischen Palmwedeln, Tauen, Geländern: Himmels-/Wolkenfarbe, klein, und ringsum viel Himmel
     air = sky | cloud
     if air.any():
@@ -266,7 +348,7 @@ def analyse(name, rgb, ov):
     A['topsky'] = float(top.mean())
     indoor = ov['indoor'] if 'indoor' in ov else bool(top.mean() < 0.30)
     # Wasser: Wasserfarben, die (über Wellenlichter hinweg) mit dem Himmel zusammenhängen oder groß sind
-    wc = c_water[idx] & limit & ~air & ~boxmask((h, w), ov.get('nowater')); vb = boxmask((h, w), ov.get('view'))
+    wc = c_water[idx] & limit & ~air & ~boxmask((h, w), ov.get('nowater')); vb = boxmask((h, w), ov.get('view')) | winbox
     wide = dilate(wc, 2)
     lab, cs = comps(wide, 1); okw = np.zeros(lab.max() + 1, dtype=bool); touch = dilate(air, 3)
     tcount = np.bincount(lab[touch & wide].ravel(), minlength=lab.max() + 1)
@@ -286,7 +368,7 @@ def analyse(name, rgb, ov):
         c_green = (H >= 60) & (H <= 170) & (S >= 0.22)        # Bäume/Hügel vor dem Fenster
         vbm = vb & (out | c_green[idx])
         view |= erode(dilate(vbm, 2), 2) & vb
-    A['view'] = view
+    A['view'] = view; A['winbox'] = winbox
     # Selbstleuchtendes: Neon (Hologramme, Bildschirme) und Feuer (Gelb+Orange+Rot beieinander)
     c_neon = (V >= 0.90) & (S >= 0.36) & (((H >= 165) & (H <= 192)) | ((H >= 275) & (H <= 335)))
     c_fire = (((H >= 8) & (H <= 58)) | (H >= 352)) & (S >= 0.55) & (V >= 0.86)
@@ -305,9 +387,6 @@ def analyse(name, rgb, ov):
             if a >= 0.12 and b >= 0.12 and c['n'] <= 6000: okf[c['id']] = True
         keep |= fm & okf[lab]
         keep &= ~boxmask((h, w), ov.get('nokeep'))
-    def area(v):
-        v = v or []
-        return boxmask((h, w), [b for b in v if not isinstance(b[0], (tuple, list))]) | polymask((h, w), [b for b in v if isinstance(b[0], (tuple, list))])
     keep |= area(ov.get('keep')) & (V[idx] >= 0.5)
     keep |= area(ov.get('keepsat')) & (V[idx] >= 0.5) & (S[idx] >= 0.25) & ~out
     A['keep'] = keep
@@ -388,6 +467,10 @@ def render(name, A, ov, when):
     idx, cols, V = (A['idx_night'] if when == 'night' else A['idx']), A['cols'], A['V']
     h, w = idx.shape; indoor = A['indoor']
     sky, cloud, water, view, keep, glass, lampglass = (A[k] for k in ('sky', 'cloud', 'water', 'view', 'keep', 'glass', 'lampglass'))
+    sun = ov.get('sun')
+    if sun and when == 'night':
+        circ = (np.arange(w)[None, :] - sun[0]) ** 2 + (np.arange(h)[:, None] - sun[1]) ** 2 <= sun[2] ** 2
+        sky = sky | (cloud & circ); cloud = cloud & ~circ
     air = sky | cloud; outm = air | water
     by = (B4[np.arange(h)[:, None] % 4, np.arange(w)[None, :] % 4] + 0.5) / 16
     rng = random.Random(zlib.crc32((name + when).encode()))
@@ -418,7 +501,7 @@ def render(name, A, ov, when):
     if indoor:
         if when == 'night':
             amb = ov.get('ambient', 1)
-            if not A['lights']: Lf = np.maximum(Lf, spot(w / 2, h * 0.18, w * 0.62, 1.0, 0.8))   # ohne Angabe: Deckenlicht in der Mitte
+            if not A['lights'] and not ov.get('nolight'): Lf = np.maximum(Lf, spot(w / 2, h * 0.18, w * 0.62, 1.0, 0.8))   # ohne Angabe: Deckenlicht in der Mitte
         else:
             if (view & outm).any():
                 d = dist(view, 40)
@@ -437,10 +520,14 @@ def render(name, A, ov, when):
         out[:] = G_room[level, idx]
         vo = view & ~outm
         out[vo] = G_out[0][idx[vo]]
+        wbx = A['winbox'] & ~outm & ~keep
+        out[wbx] = G_out[0][idx[wbx]]
         om = boxmask((h, w), ov.get('outside'))
         out[om] = G_out[level, idx][om]
     else:
         out[:] = G_out[level, idx]
+    k = ov.get('strength', 1.0)
+    if k < 1: out = cols[idx] * 255 * (1 - k) + out * k
     # ── Himmel ──
     HREF = 240.0
     if air.any():
@@ -473,7 +560,7 @@ def render(name, A, ov, when):
             ys, xs = np.nonzero(sky & (level == 0))
             if len(ys):
                 # Mond
-                moon = ov.get('moon', None); mr = 8
+                moon = ov.get('moon', (sun[0], sun[1]) if sun else None); mr = 8
                 if moon is None and (not indoor or sky.sum() > 9000):
                     best = None; pure = sky.astype(np.float32); both = air.astype(np.float32)
                     ii_p = np.pad(pure.cumsum(0).cumsum(1), ((1, 0), (1, 0))); ii_b = np.pad(both.cumsum(0).cumsum(1), ((1, 0), (1, 0)))
@@ -599,11 +686,17 @@ def main():
         if args and name not in args: continue
         ov = OVERRIDES.get(name, {})
         if ov.get('skip'): print(name, 'ausgelassen (Tabelle)'); continue
+        same = TIMES if ov.get('same') is True else tuple(ov.get('same') or ())
+        for when in same:      # diese Stunde zeigt das Bild selbst: eine frühere eigene Fassung entfernen
+            p = os.path.join(dst, name + '_' + when + '.png')
+            if os.path.exists(p) and is_ours(p): os.remove(p)
+        if len(same) == len(TIMES): print('%-22s unverändert zu jeder Stunde (same)' % name); continue
         rgb = np.array(Image.open(os.path.join(src, name + '.png')).convert('RGB'))
         A = analyse(name, rgb, ov)
         if opt.get('--debug'): debug_image(A).save(os.path.join(opt['--debug'], name + '_mask.png'))
         info = []
         for when in TIMES:
+            if when in same: info.append(when + ': wie das Bild'); continue
             p = os.path.join(dst, name + '_' + when + '.png')
             if os.path.exists(p) and not is_ours(p) and not force: info.append(when + ': von Hand, bleibt'); continue
             im, n = to_palette(render(name, A, ov, when))
@@ -612,5 +705,17 @@ def main():
             info.append('%s: %d Farben, %d kB' % (when, n, os.path.getsize(p) // 1024))
         print('%-22s %s (oben %2d%%)  Himmel %2d%%  Wasser %2d%%  Glas %d  Lampen %d  leuchtend %d   %s' % (name, 'innen' if A['indoor'] else 'außen', 100 * A['topsky'],
               100 * (A['sky'] | A['cloud']).mean(), 100 * A['water'].mean(), A['glass'].sum(), len(A['lights']), A['keep'].sum(), ' · '.join(info)))
+
+    # Zuordnung „Stunde zeigt das Bild selbst“ für das Verzeichnis (bg-index.js), immer aus der ganzen Tabelle
+    if not opt.get('--out'):
+        import json
+        alle = set(sources(src)); m = {}
+        for n in sorted(OVERRIDES):
+            sm = OVERRIDES[n].get('same')
+            if n in alle and sm and not OVERRIDES[n].get('skip'):
+                m[n] = [t for t in TIMES if sm is True or t in sm]
+        jp = os.path.join(here, '..', 'data', 'bg-time.json')
+        txt = json.dumps({'_': 'Erzeugt von tools/bg-time.py (Tabelle OVERRIDES, Option same): Stunden, in denen das Bild unverändert gilt.', 'same': m}, indent=1) + '\n'
+        if not os.path.exists(jp) or open(jp, encoding='utf-8').read() != txt: open(jp, 'w', encoding='utf-8').write(txt)
 
 if __name__ == '__main__': main()

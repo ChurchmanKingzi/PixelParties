@@ -60,11 +60,11 @@
 (function (world, scene) {
 const W = STORY.world, L = W.locations;
 if (L.lecture_hall) {
-  L.lecture_hall.background = "@campus_core__1";                          // kein gemaltes Bild: der Raum selbst als Kulisse
+  L.lecture_hall.background = "lecture_hall";                             // das gemalte Bild des Hörsaals
   // Durch die Tür vom Quad: eine Minute (sonst zehn, und wer um 08:55 an der Tür steht, käme zu spät)
   L.lecture_hall.travelFrom = Object.assign({}, L.lecture_hall.travelFrom, { quad: 1, clock_tower: 1, library: 2, classroom: 2, faculty_wing: 2 });
 }
-const HALL_BG = "@campus_core__1";
+const HALL_BG = "lecture_hall";
 const HM = (t) => { const p = t.split(":"); return (+p[0]) * 60 + (+p[1]); };
 const D2 = (s) => s.day === 2;
 const F = (k) => (s) => !!s.flags[k], NF = (k) => (s) => !s.flags[k];

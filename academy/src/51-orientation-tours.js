@@ -60,6 +60,7 @@ const WHEN = (w, step) => Object.assign({}, step, { when: w });
 
 // ── Stationen der Commons (Bibel o_tour1/o_tour2, in dieser Reihenfolge) ──
 // k: Schlüssel · lid: Ort der Geschichte · t: Beginn der Erklärung (Minuten) · from: Beginn des Fensters (falls früher) · bg: Kulisse im Gespräch
+// („@<Karten-Id>“ zeigt das gemalte Bild des Gebiets/Raums aus data/bg-areas.json, sonst das Kartenbild)
 // spot: Mitte der Gruppe auf der Karte [Karte, x, y] (Tavita steht zwei Kacheln davor, Rowan kommt unten an)
 const ST = [
   { k: "fountain", lid: "quad", t: 660, from: 654, bg: "quad", spot: ["campus_core", 35, 32] },
