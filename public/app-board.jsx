@@ -7402,7 +7402,7 @@ function GoldSparkleEffect({ x, y }) {
   }), []);
   return (
     <div style={{ position: 'fixed', left: x, top: y, pointerEvents: 'none', zIndex: 10100 }}>
-      <div className="anim-gold-flash" />
+      {/* Kein Aufleucht-Kreis (`anim-gold-flash`) mehr: er lag als einfarbige Scheibe über der Goldanzeige/Zone und verdeckte die Zahl; die Funken tragen den Effekt allein. */}
       {sparkles.map((s, i) => (
         <div key={'gs'+i} className="anim-explosion-particle" style={{
           '--dx': s.dx + 'px', '--dy': s.dy + 'px', '--size': s.size + 'px',
