@@ -3296,6 +3296,13 @@ body:has(.pz-layout) .pp-bg-particles { display: none; }
 }
 /* Tutorial-Gegner (Monia Bot / Antonia): freigestelltes Pixel-Sprite —
    ganz zeigen, scharf skalieren, auf dunklem Lichthof in seiner Farbe. */
+/* Pixel Academy: Ganzkörper-Sprite einer Figur (HandPortraet erkennt es) — oben ausrichten, damit Kopf und Schultern im
+   Quadrat stehen statt der Brust; scharf skaliert, keine Glättung. */
+.game-hand-avatar-figur {
+  object-fit: cover !important;
+  object-position: 50% 0 !important;
+  image-rendering: pixelated;
+}
 .game-hand-avatar-tutorial {
   object-fit: contain !important;
   image-rendering: pixelated;

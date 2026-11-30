@@ -50,13 +50,17 @@
     '.ppHud{display:flex;align-items:center;gap:6px;height:28px;padding:0 9px 0 7px;background:var(--bg);box-shadow:0 0 0 2px var(--edge),0 0 0 4px #000;font-family:var(--title);font-size:15px;white-space:nowrap;color:var(--text)}',
     '.ppHud b{font-weight:400;color:var(--gold)} .ppHud .ppx{display:block;image-rendering:pixelated}',
     '.ppHud.coin{color:#fad54a}',
-    '#where{display:flex;align-items:center;gap:6px;height:28px;padding:0 10px 0 6px;margin-left:6px;color:var(--cyan);font-size:15px;box-shadow:0 2px 0 0 var(--edge)}',
+    // Ortsname nicht mehr in der Leiste (überlappte je nach Länge die Münzen), sondern als Schild links unter der Kopfzeile
+    '#where{position:absolute;left:10px;top:calc(var(--topH) + 14px);z-index:31;display:flex;align-items:center;gap:6px;height:28px;max-width:46%;padding:0 10px 0 6px;margin:0;color:var(--cyan);font-size:15px;background:var(--bg);box-shadow:0 0 0 2px var(--edge),0 0 0 4px #000;pointer-events:none}',
+    '#bglabel{display:none}',
     '#where .ppx{flex:0 0 auto;display:block}',
     '#where span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}',
     '@container (max-width: 1400px){#top .sm .lb{display:none} #top .sm{padding:0 7px}}',
-    '@container (max-width: 820px){.ppHud.day .wd{display:none} #where{display:none} #top{gap:5px;padding:0 6px} #top .grp{gap:4px;padding-left:7px} #top .sm{padding:0 3px;gap:0} #top .grp{gap:3px;padding-left:6px} #clock{gap:7px} .ppHud.coin .u{display:none} .ppHud{padding:0 6px;gap:4px;font-size:14px} .ppHud .ppx{display:none} .ppHud.coin .ppx{display:block}}',
+    '@container (max-width: 820px){.ppHud.day .wd{display:none} #where{font-size:13px;height:24px} #top{gap:5px;padding:0 6px} #top .grp{gap:4px;padding-left:7px} #top .sm{padding:0 3px;gap:0} #top .grp{gap:3px;padding-left:6px} #clock{gap:7px} .ppHud.coin .u{display:none} .ppHud{padding:0 6px;gap:4px;font-size:14px} .ppHud .ppx{display:none} .ppHud.coin .ppx{display:block}}',
   ].join('\n');
   document.head.append(st);
+  // Ortsname aus der Leiste nach #app (die Leiste schneidet mit overflow:hidden alles darunter ab)
+  try { const w = document.getElementById('where'), app = document.getElementById('app'); if (w && app && w.parentNode !== app) app.append(w); } catch (e) {}
 
   // Knöpfe: Symbol + Beschriftung (der Ton-Knopf zeigt seinen Zustand am Symbol)
   function deco(b) {

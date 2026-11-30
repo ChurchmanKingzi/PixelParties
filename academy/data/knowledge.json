@@ -95595,7 +95595,7 @@
   "lilia_x_empty_chair": {
    "who": "lilia",
    "cat": "event",
-   "text": "At Orientation the captain's chair stood empty beside Prof. Santángel with a folded card on it, L. MANN: 'The captain apologizes. She is training.'",
+   "text": "At Orientation the captain's chair stood empty beside Prof. Santángel with a folded card on it, L. MANN: 'The captain apologizes. She is abroad this week, playing a tournament.'",
    "deep": false,
    "how": "",
    "sources": [
@@ -95861,6 +95861,36 @@
      "learner": "tavita",
      "cond": "Option „Slip out the back.“ (auch Mr. Grieve)",
      "note": "k41: Orientation-Morgen"
+    }
+   ],
+   "added_by": "k41"
+  },
+  "lilia_x_abroad_orientation": {
+   "who": "lilia",
+   "cat": "event",
+   "text": "In the first week of term she was abroad, playing a tournament; she missed Orientation and sent the hall three sentences on an index card.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_hall",
+     "file": "50-orientation.js",
+     "day": 2,
+     "from": "09:46",
+     "to": "10:28",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Beat 3"
+    },
+    {
+     "scene": "or_s_arena",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "11:45",
+     "to": "11:58",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Station Great Arena"
     }
    ],
    "added_by": "k41"

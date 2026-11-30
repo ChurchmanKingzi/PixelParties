@@ -334,7 +334,7 @@ if (typeof DATA !== "undefined") {
   };
   for (const [k, v] of Object.entries(add)) if (DATA.people && !DATA.people[k]) DATA.people[k] = v;
   Object.assign(DATA.alias = DATA.alias || {}, Object.assign({
-    camille: "Nurse in green scrubs", wren: "Girl in pajamas and a gold jacket", bex: "Girl with a cat-eared headset", shirin: "Girl at the tutor desk",
+    camille: "Nurse in a white cap", wren: "Girl in pajamas and a gold jacket", bex: "Girl with a cat-eared headset", shirin: "Girl at the tutor desk",
     saoirse: "Barefoot girl with copper curls", priya: "Girl with an archer's wrist guard", willas: "Red-haired boy with rolled sleeves", imara: "Girl with a ledger",
     pilar: "Girl with a red-ribboned ponytail", ophelia: "Girl with chopped blond hair", thandi: "Tall girl with a sign-out book", ashdown: "Woman in a field vest",
     vivienne: "Woman in a stage blazer", rox: "Woman with a whistle", cati: "Girl with a mail satchel", octavia: "Girl with a council sash", zeynep: "Girl with a stamp"
@@ -456,8 +456,8 @@ scene("amb_camille", {
   steps: [
     ...ROUTE("camille", []),
     { label: "meet" },
-    { text: "A young woman in a pale green scrub top is writing in a chart at the desk, a pink clip losing its fight with her hair." },
-    { say: "camille", alias: "Nurse in green scrubs", text: "\"Hello. You're not bleeding, so you're either lost or curious. I'm Nurse Moreau. Sprains, splinters, homesickness. All three are treatable.\"" },
+    { text: "A young woman in a white nurse's uniform is writing in a chart at the desk, a white cap with a green cross pinned on, and a pink clip losing its fight with her hair." },
+    { say: "camille", alias: "Nurse in a white cap", text: "\"Hello. You're not bleeding, so you're either lost or curious. I'm Nurse Moreau. Sprains, splinters, homesickness. All three are treatable.\"" },
     LEARN("camille_x_short_of_sleep"),
     MET("camille", "Nurse Moreau"),
     NOTE("camille", "The Academy's nurse. Young, kind, and plainly short of sleep."),

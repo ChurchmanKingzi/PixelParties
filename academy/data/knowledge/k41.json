@@ -124,7 +124,7 @@
    "who": "lilia",
    "cat": "event",
    "deep": false,
-   "text": "At Orientation the captain's chair stood empty beside Prof. Santángel with a folded card on it, L. MANN: 'The captain apologizes. She is training.'"
+   "text": "At Orientation the captain's chair stood empty beside Prof. Santángel with a folded card on it, L. MANN: 'The captain apologizes. She is abroad this week, playing a tournament.'"
   },
   "dom_x_read_lilia_card": {
    "who": "dom",
@@ -197,6 +197,12 @@
    "cat": "event",
    "deep": false,
    "text": "He walked out of Orientation early, through the back doors."
+  },
+  "lilia_x_abroad_orientation": {
+   "who": "lilia",
+   "cat": "event",
+   "text": "In the first week of term she was abroad, playing a tournament; she missed Orientation and sent the hall three sentences on an index card.",
+   "deep": false
   }
  },
  "sources": [
@@ -595,6 +601,28 @@
    "learner": "tavita",
    "cond": "Option „Slip out the back.“ (auch Mr. Grieve)",
    "note": "k41: Orientation-Morgen"
+  },
+  {
+   "key": "lilia_x_abroad_orientation",
+   "scene": "or_hall",
+   "file": "50-orientation.js",
+   "day": 2,
+   "from": "09:46",
+   "to": "10:28",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Beat 3"
+  },
+  {
+   "key": "lilia_x_abroad_orientation",
+   "scene": "or_s_arena",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "11:45",
+   "to": "11:58",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Station Great Arena"
   }
  ],
  "rel": [

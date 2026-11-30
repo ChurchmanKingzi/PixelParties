@@ -5449,7 +5449,7 @@ if (typeof document !== 'undefined') {
     const el = e.target;
     if (!el || !el.matches || !el.matches('input, textarea, [contenteditable="true"]')) return;
     if (el.type === 'range' || el.type === 'checkbox' || el.type === 'radio') return;
-    const tippt = e.key === 'Backspace' || (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey);
+    const tippt = e.key === 'Backspace' || (typeof e.key === 'string' && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey);   // Autofill-keydown hat kein key
     if (!tippt) return;
     playSFX('ui_click', { dedupe: 35, volume: 0.22 });
   }, { capture: true });
