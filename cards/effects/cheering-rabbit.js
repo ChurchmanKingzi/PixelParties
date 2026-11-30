@@ -7,7 +7,8 @@
 //  „Corresponding Hero" = der Held, in dessen Support Zone das Kaninchen steht (Brettseite des Platzes).
 //
 //  ── „FIRST ATTACK OR SPELL IT USES EACH TURN" ───────────────────────────
-//  Die Engine zählt je Held und Zug, wie viele Attacks/Spells er benutzt hat (`heldWuerfeDiesenZug`, gezählt NACH der Auflösung, in `zaehleAlsArt`). Solange das 0 ist, ist die Karte, die
+//  Die Engine zählt je Held und Zug, wie viele Attacks/Spells er benutzt hat (`heldWuerfeDiesenZug`, gezählt NACH der Auflösung, in `zaehleAlsArt`). Ausnahme: Effekte, die nur
+//  als Attack/Spell ZÄHLEN (Alice, Broghan …), zählen VOR ihrer Auflösung; dann gilt der Wurf als erster, wenn der eine gezählte genau er selbst ist (`hero._wuerfeLetzter`). Solange das 0 ist, ist die Karte, die
 //  gerade aufgelöst wird (`_currentResolvingPlayName`), der erste Wurf — auch ein ganz negierter oder abgebrochener Wurf zählt als benutzt, sobald er die Zählung erreicht.
 //  Ein Wurf, den der Klon (Clone) kopiert, ist kein Gebrauch des Helden: die Kopie bekommt den Bonus nicht (die Quelle ist der Klon).
 //
@@ -39,11 +40,18 @@ function bonusGilt(ctx, quelle, typ, hero) {
   const engine = ctx._engine;
   if (KEIN_WURF_SCHADEN.has(typ)) return false;
   if (!quelle) return false;
-  const aufgeloest = engine._currentResolvingPlayName();
-  if (!aufgeloest || (quelle.name !== aufgeloest && quelle.cardName !== aufgeloest)) return false;
   const seite = ctx.cardHeroOwner ?? ctx.card.owner;
   if (!engine.quelleIstHeld(quelle, seite, ctx.cardHeroIdx)) return false;
-  return engine.heldWuerfeDiesenZug(hero) === 0;
+  const n = engine.heldWuerfeDiesenZug(hero);
+  // Effekte, die nur als Attack/Spell ZÄHLEN (Alice, Broghan … über `alsAttackKette`/`alsSpellKette`), sind keine gespielte Karte (kein Eintrag im Auflösungsstapel)
+  // und werden VOR ihrer Auflösung gezählt: Sie sind der erste Wurf, wenn der eine gezählte Wurf genau sie selbst ist (Befund 30.11.: Alice bekam den Bonus nie).
+  if (engine._zaehltAlsArt(quelle)) {
+    const name = quelle.name || quelle.cardName;
+    return n === 0 || (n === 1 && hero._wuerfeLetzter === name);
+  }
+  const aufgeloest = engine._currentResolvingPlayName();
+  if (!aufgeloest || (quelle.name !== aufgeloest && quelle.cardName !== aufgeloest)) return false;
+  return n === 0;
 }
 
 module.exports = {
