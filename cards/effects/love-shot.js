@@ -482,11 +482,18 @@ module.exports = {
           const _pfeileVorher = (targetHero._armedArrows || []).length;
           const _pk = await engine.performKettenfenster({ cardName: chosenName, pi, heroIdx: sel.heroIdx, heroOwner: heroSeite, ausHand: true });
           if (_pk.negated) { kettenNegiert = true; kettenGeloescht = !!_pk.negatedToDeleted; gs._spellNegatedByEffect = true; }
-          if (!kettenNegiert) await engine.runHooks('onPlay', {
-            _onlyCard: inst, playedCard: inst,
-            cardName: chosenName, zone: 'hand',
-            heroIdx: sel.heroIdx, _skipReactionCheck: true,
-          });
+          // ★ Befund 30.11.: der performte Spell/die performte Attack liegt während der Auflösung als Wurf des GELIEHENEN Helden im Auflösungsstapel (wie `_castSpellImmediately`) —
+          // sonst sah Cheering Rabbit („first Attack or Spell it uses") beim Kaninchen dieses Helden nur Love Shot und gab nie den Bonus (`engine.laufenderWurf`).
+          if (!kettenNegiert) {
+            engine._pushResolvingPlay(chosenName, { seite: heroSeite, heroIdx: sel.heroIdx });
+            try {
+              await engine.runHooks('onPlay', {
+                _onlyCard: inst, playedCard: inst,
+                cardName: chosenName, zone: 'hand',
+                heroIdx: sel.heroIdx, _skipReactionCheck: true,
+              });
+            } finally { engine._popResolvingPlay(); }
+          }
           if (chosenCd.cardType === 'Attack' && _pfeileVorher === 0 && (targetHero._armedArrows || []).length > 0) await require('./_arrows-shared').clearArmedArrows(engine, pi);   // Pfeile aus diesem Kettenfenster gelten nur für diese Attack
           delete gs._immediateActionContext;
 

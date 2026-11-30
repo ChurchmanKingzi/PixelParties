@@ -124,6 +124,16 @@ function isFirstMagicArtsSpellThisTurn(engine, playerIdx) {
   for (let i = entries.length - 1; i >= 0; i--) {
     const entry = entries[i];
     if (entry.turn !== currentTurn) continue;
+    // ★ Befund 30.11. (wie Fire Bolts, W34a/W47a): ein Effekt, der als Spell ZÄHLT (`engine.zaehleAlsArt`, Log `effect_counted_as_spell`) — vor allem eine im eigenen Zug aktivierte
+    // Magic-Arts-Surprise (Aquatic Spear, Glass Wall …) — ist ein früherer Magic-Arts-Spell dieses Zuges. Die Schulen aus der Kartendatenbank (das Log nennt bei zwei Schulen nur
+    // Destruction Magic: Aquatic Spear/Arrows), sonst die geloggte Schule (Heldeneffekte wie Alice). Vorher übersah Kitsune solche Spells und galt weiter als „first".
+    if (entry.type === 'effect_counted_as_spell') {
+      if (entry.player !== playerName) continue;
+      const ecd = cardDB[entry.card];
+      const schulen = (ecd && (ecd.spellSchool1 || ecd.spellSchool2)) ? [ecd.spellSchool1, ecd.spellSchool2] : [entry.school];
+      if (schulen.includes(SPELL_SCHOOL)) return false;
+      continue;
+    }
     if (entry.type !== 'spell_played' && entry.type !== 'immediate_action') continue;
     if (entry.player !== playerName) continue;
     const cd = cardDB[entry.card];

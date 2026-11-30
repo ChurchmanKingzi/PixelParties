@@ -15,6 +15,8 @@
 //    Schaden des Helden während dieses Wurfs gehört dazu (auch wenn die Quelle den Heldennamen trägt: Bamboo Staff, Dagger, Greatmaw, Alluring Light).
 //  • Läuft darunter noch ein ANDERER (ungezählter) Wurf desselben Helden, ist der innere nie der erste (Victory Phoenix Cannon → Magic Arrows, Nieht → Bonus-Attack).
 //  Befund 30.11.: vorher wurde nach Namen geraten — Alice & Co. bekamen den Bonus nie, Bamboo Staff/Dagger/Greatmaw/Alluring Light weiter nie, Folgegüsse im ersten Wurf zusätzlich.
+//  • Duel: jeder Schlag ist eine eigene Attack — nur der ERSTE Schlag jedes Duellanten (A und B) kann der erste Wurf sein (`mitAlsArtWurf` mit `erster`, `_hero-duel-shared`).
+//    Love Shot: der performte Attack/Spell ist ein Wurf des geliehenen Helden (Befund 30.11.: dessen Kaninchen gab vorher nie den Bonus).
 //  Heldeneffekte, die NICHT als Attack/Spell gelten (Siphem, Vena, Feral, Bakhm, Rha'Bi …), sind kein Wurf: kein Bonus.
 //  Ein Wurf, den der Klon (Clone) kopiert, ist kein Gebrauch des Helden: die Kopie bekommt den Bonus nicht (die Quelle ist der Klon).
 //
@@ -49,7 +51,9 @@ function ersterWurf(ctx, quelle, typ, hero) {
   const seite = ctx.cardHeroOwner ?? ctx.card.owner;
   if (!engine.quelleIstHeld(quelle, seite, ctx.cardHeroIdx)) return null;
   const wurf = engine.laufenderWurf(seite, ctx.cardHeroIdx);
-  if (!wurf || wurf.andere > 0) return null;                            // kein Wurf, oder ein früherer Wurf dieses Helden läuft noch (Folgeguss)
+  if (!wurf) return null;
+  if (typeof wurf.erster === 'boolean') return (wurf.eigen && wurf.erster) ? wurf : null;   // der Aufrufer weiß es selbst (Duel: nur der erste Schlag jedes Duellanten)
+  if (wurf.andere > 0) return null;                                     // ein früherer Wurf dieses Helden läuft noch (Folgeguss)
   const n = engine.heldWuerfeDiesenZug(hero);
   if (wurf.art) return (wurf.eigen && n === 1) ? wurf : null;           // als Attack/Spell gezählter Effekt dieses Helden: VOR der Auflösung gezählt
   if (quelle.name !== wurf.name && quelle.cardName !== wurf.name) return null;

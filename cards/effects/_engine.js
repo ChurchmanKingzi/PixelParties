@@ -9092,7 +9092,7 @@ class GameEngine {
   /**
    * ★ Befund 30.11. (Cheering Rabbit: „the first Attack or Spell it uses each turn"): der INNERSTE Wurf, der gerade aufgelöst wird, aus Sicht des Helden (`seite` = Brettseite, `heroIdx`):
    * eine gespielte Attack-/Spell-Karte (`_resolvingPlayStack`) oder ein Effekt, der als Attack/Spell ZÄHLT (`alsAttackKette`/`alsSpellKette`/`mitAlsArtWurf`, Stapel `gs._alsArtWuerfe`).
-   * → `null` (kein Wurf) oder `{ art, name, eigen, andere }`: `art` = Effekt, der als Attack/Spell zählt (vor der Auflösung gezählt, `zaehleAlsArt`), sonst gespielte Karte (danach gezählt);
+   * → `null` (kein Wurf) oder `{ art, name, eigen, andere, erster? }` (`erster` nur, wenn der Aufrufer von `mitAlsArtWurf` ihn festgelegt hat): `art` = Effekt, der als Attack/Spell zählt (vor der Auflösung gezählt, `zaehleAlsArt`), sonst gespielte Karte (danach gezählt);
    * `eigen` = der Wurf gehört diesem Helden (`null` = Weg ohne Wirker-Angabe); `andere` = wie viele WEITERE Würfe dieses Helden darunter noch unaufgelöst (also ungezählt) laufen
    * (Victory Phoenix Cannon → Magic Arrows, Nieht → Bonus-Attack: der innere ist nie der erste).
    */
@@ -9105,7 +9105,7 @@ class GameEngine {
     const istEr = (w) => !!w && w.seite === seite && w.heroIdx === heroIdx;
     const art = arten.length ? arten[arten.length - 1] : null;
     let wurf;
-    if (art && art.tiefe === tiefe) wurf = { art: true, name: art.name, eigen: istEr(art) };
+    if (art && art.tiefe === tiefe) wurf = { art: true, name: art.name, eigen: istEr(art), ...(typeof art.erster === 'boolean' ? { erster: art.erster } : {}) };
     else if (tiefe > 0) wurf = { art: false, name: namen[tiefe - 1], eigen: wirker[tiefe - 1] ? istEr(wirker[tiefe - 1]) : null };
     else return null;
     let andere = 0;
@@ -9115,12 +9115,14 @@ class GameEngine {
     return wurf;
   }
 
-  /** ★ Befund 30.11.: `fn` läuft als Wurf eines Effekts, der als Attack/Spell des Helden ZÄHLT (Eintrag in `gs._alsArtWuerfe`, Leser `laufenderWurf`). `alsAttackKette`/`alsSpellKette` tun das selbst. */
-  async mitAlsArtWurf({ name, pi, heroIdx, heroOwner }, fn) {
+  /** ★ Befund 30.11.: `fn` läuft als Wurf eines Effekts, der als Attack/Spell des Helden ZÄHLT (Eintrag in `gs._alsArtWuerfe`, Leser `laufenderWurf`). `alsAttackKette`/`alsSpellKette` tun das selbst.
+   *  `erster` (optional, boolean): der Aufrufer weiß selbst, ob dieser Treffer der erste Attack/Spell des Helden in diesem Zug ist (Duel: jeder Schlag ist eine eigene Attack, gezählt wird
+   *  anders) — `laufenderWurf` reicht ihn als `erster` durch. */
+  async mitAlsArtWurf({ name, pi, heroIdx, heroOwner, erster }, fn) {
     const gs = this.gs;
     if (!gs._alsArtWuerfe) gs._alsArtWuerfe = [];
     const stapel = gs._alsArtWuerfe;
-    const eintrag = { name, seite: Number.isInteger(heroOwner) ? heroOwner : pi, heroIdx, tiefe: (gs._resolvingPlayStack || []).length };
+    const eintrag = { name, seite: Number.isInteger(heroOwner) ? heroOwner : pi, heroIdx, tiefe: (gs._resolvingPlayStack || []).length, ...(typeof erster === 'boolean' ? { erster } : {}) };
     stapel.push(eintrag);
     try { return await fn(); }
     finally { const i = stapel.lastIndexOf(eintrag); if (i >= 0) stapel.splice(i, 1); }
