@@ -9970,7 +9970,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
   // is the resolving card; `cardType === 'Spell'` catches Normal,
   // Reaction, Surprise, Attachment, Area subtypes.
   if (cardData.cardType === 'Spell') room.engine._pushResolvingSpell(cardName);
-  if (cardData.cardType === 'Spell' || cardData.cardType === 'Attack') room.engine._pushResolvingPlay(cardName);
+  if (cardData.cardType === 'Spell' || cardData.cardType === 'Attack') room.engine._pushResolvingPlay(cardName, heroless ? null : { seite: heroOwner, heroIdx: heroIdxPub });   // Wirker: `laufenderWurf` (Cheering Rabbit)
   let _spellDepthReleased = false;
   const _releaseSpellDepth = () => {
     if (_spellDepthReleased) return;
