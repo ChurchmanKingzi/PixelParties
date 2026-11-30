@@ -3610,6 +3610,14 @@ app.post('/api/campaign/reset', authMiddleware, async (req, res) => {
 });
 
 // ===== DECK ROUTES =====
+// Ein einzelnes Deck (der Deck-Editor holt es nach „Save as“/Umbenennen eines Beispieldecks). Fehlte bisher: die Anfrage fiel auf die SPA-Seite durch,
+// der Client bekam HTML statt JSON („Unexpected token '<', '<!DOCTYPE'… is not valid JSON“).
+app.get('/api/decks/:id', authMiddleware, async (req, res) => {
+  const row = await db.get('SELECT * FROM decks WHERE id = ? AND user_id = ?', [req.params.id, req.user.userId]);
+  if (!row) return res.status(404).json({ error: 'Deck not found' });
+  res.json({ deck: parseDeck(row) });
+});
+
 app.get('/api/decks', authMiddleware, async (req, res) => {
   const decks = await db.all('SELECT * FROM decks WHERE user_id = ? ORDER BY created_at', [req.user.userId]);
   res.json({ decks: decks.map(parseDeck) });
@@ -24473,6 +24481,9 @@ async function runNetBenchmark() {
 // andere — `/play`, `/deck/123` — laeuft weiter in die SPA, damit
 // kuenftige Client-Routen nicht brechen. Heute gibt es keine: das
 // Frontend kennt kein pushState, die App lebt vollstaendig unter „/".
+// Unbekannte /api-Pfade: JSON-404 statt der SPA-Seite (sonst scheitert der Client mit „Unexpected token '<'“ und der Fehler sagt nichts).
+app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
+
 app.get('*', (req, res, next) => {
   const last = req.path.split('/').pop() || '';
   const dot = last.lastIndexOf('.');

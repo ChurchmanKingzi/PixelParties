@@ -3746,13 +3746,18 @@ function HeroEiskruste({ quelleRef, breite, hoehe, rand, stil, schmilzt }) {
   const ref = useRef(null);
   useEffect(() => {
     let versuche = 0, raf = 0, aus = false;
+    // Die Quell-Leinwand (Figur) wird bis zu 30-mal gelesen, solange die Figur noch unsichtbar ist — direkt von ihr per getImageData lieferte Chrome die Meldung
+    // „Multiple readback operations … willReadFrequently". Darum je Versuch in eine kleine Software-Leinwand kopieren und dort lesen.
+    const kopie = document.createElement('canvas'); kopie.width = breite; kopie.height = hoehe;
+    const kg = kopie.getContext('2d', { willReadFrequently: true });
     const male = () => {
       raf = 0;
       if (aus) return;
       const cv = ref.current, quelle = quelleRef.current;
       if (!cv || !quelle) return;
       try {
-        const q = quelle.getContext('2d').getImageData(0, 0, breite, hoehe);
+        kg.clearRect(0, 0, breite, hoehe); kg.drawImage(quelle, 0, 0);
+        const q = kg.getImageData(0, 0, breite, hoehe);
         let sichtbar = false;
         for (let i = 3; i < q.data.length; i += 16) if (q.data[i] > 60) { sichtbar = true; break; }
         if (!sichtbar && versuche++ < 30) { raf = requestAnimationFrame(male); return; }

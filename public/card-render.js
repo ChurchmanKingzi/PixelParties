@@ -173,11 +173,22 @@
     if (key != null && _boxMemo.size < 400) _boxMemo.set(key, erg);
     return erg;
   }
+  // Messung ueber eine kleine Software-Leinwand: egal, mit welchen Optionen die Karten-Leinwand angelegt wurde (eine uebergebene `target`-Leinwand behaelt ihre),
+  // loest das Lesen dort keine Chrome-Meldung „Multiple readback operations … willReadFrequently“ aus.
+  let _leseCv = null, _leseG = null;
+  function leseBereich(ctx, x, y, w, h) {
+    if (!_leseCv) { _leseCv = document.createElement('canvas'); _leseG = _leseCv.getContext('2d', { willReadFrequently: true }); }
+    if (_leseCv.width !== w || _leseCv.height !== h) { _leseCv.width = w; _leseCv.height = h; } else _leseG.clearRect(0, 0, w, h);
+    // Nur den Teil kopieren, der innerhalb der Leinwand liegt, UNSKALIERT (drawImage staucht sonst eine ueberstehende Quellflaeche; getImageData liefert dort Transparent).
+    const x0 = Math.max(0, x), y0 = Math.max(0, y), x1 = Math.min(ctx.canvas.width, x + w), y1 = Math.min(ctx.canvas.height, y + h);
+    if (x1 > x0 && y1 > y0) _leseG.drawImage(ctx.canvas, x0, y0, x1 - x0, y1 - y0, x0 - x, y0 - y, x1 - x0, y1 - y0);
+    return _leseG.getImageData(0, 0, w, h);
+  }
   function boxHintergrundMessen(ctx, o) {
     try {
       const x = Math.round(o.left + o.width * 0.1), y = Math.round(o.top + o.height * 0.1);
       const w = Math.max(1, Math.round(o.width * 0.8)), h = Math.max(1, Math.round(o.height * 0.8));
-      const d = ctx.getImageData(x, y, w, h).data;
+      const d = leseBereich(ctx, x, y, w, h).data;
       let r = 0, g = 0, b = 0, n = 0;
       for (let i = 0; i < d.length; i += 4 * 5) { if (d[i + 3] < 200) continue; r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; }
       return n > 40 ? [r / n, g / n, b / n] : null;
