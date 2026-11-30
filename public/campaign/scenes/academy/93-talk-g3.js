@@ -2646,7 +2646,7 @@ scene("talk_victoria_evening1", {
 scene("talk_victoria_day2", {
   steps: [
     ...OPEN("victoria", "day2"),
-    { when: AFT(9), say: "victoria", text: "\"Orientation lasted three hours. I sat at the end of a row. Nobody climbed over me.\" This, with deep satisfaction. \"Pippa moved four hundred times. I counted forty and then decided to stop.\"" },
+    { when: AFT(9), say: "victoria", text: "\"Orientation lasted three hours. I sat at the end of a row, so nobody had to climb over me to get to their seat.\" This, with deep satisfaction. \"Pippa moved four hundred times. I counted forty and then decided to stop.\"" },
     Object.assign({}, LEARN("victoria_x_chose_end_of_row"), { when: AFT(9) }),
     { when: BEF(9), say: "victoria", text: "\"Orientation at nine. The end of a row. It is on the card, and so it will be so.\"" },
     { say: "victoria", text: "\"The board this morning was very loud. It sounds like a great many cards shuffled by somebody who does not care for them.\" A pause. \"Ophelia stood behind me while it clattered. She did not touch my shoulder. She very nearly did.\"" },

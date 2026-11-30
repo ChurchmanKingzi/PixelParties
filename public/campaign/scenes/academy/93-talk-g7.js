@@ -153,8 +153,8 @@ const MEET = {
     TELL("rox", "rowan_x_wildcard", "rowan_x_placement_record"),
     MET("rox", "Coach Delgado")],
   camille: [
-    { text: "A young woman in a pale green scrub top looks up from a chart, a pink clip losing its fight with her hair." },
-    { say: "camille", alias: "Nurse in green scrubs", text: "\"Hello. You're not bleeding, so you're either lost or curious. I'm Nurse Moreau. Sit anywhere that isn't a bed.\"" },
+    { text: "A young woman in a white nurse's uniform and cap looks up from a chart, a pink clip losing its fight with her hair." },
+    { say: "camille", alias: "Nurse in a white cap", text: "\"Hello. You're not bleeding, so you're either lost or curious. I'm Nurse Moreau. Sit anywhere that isn't a bed.\"" },
     MET("camille", "Nurse Moreau")],
   ashdown: [
     { text: "A woman in a sun-faded field vest with too many pockets, a pencil stuck through the knot of her auburn hair." },
@@ -884,7 +884,7 @@ scene("talk_camille_post_placement", {
 scene("talk_camille_evening1", {
   steps: [
     ...HEAD("camille", "talk_camille_evening1", MEET.camille),
-    { text: "The infirmary at night: one lamp over the desk, the ward dark behind it, and Nurse Moreau writing up the day in a cardigan over her scrubs." },
+    { text: "The infirmary at night: one lamp over the desk, the ward dark behind it, and Nurse Moreau writing up the day in a cardigan over her uniform, the cap on the desk beside her." },
     { say: "camille", text: "\"Evening. You've had supper? Good. Mama Odalys would have told me if you hadn't. She has my number in a way that I find alarming.\"" },
     { say: "camille", text: (s) => PLACEMENT(s).wins >= 2 ? "\"A good first day, I hear. Good days keep people awake as well as bad ones. Lie down anyway.\"" : "\"A long first day, I hear. Long days are over at midnight whether you like them or not. Help them along: lie down.\"" },
     { choice: [
@@ -1026,7 +1026,7 @@ scene("talk_camille_tod", {
   steps: [
     ...HEAD("camille", "talk_camille_tod", MEET.camille),
     { when: (s) => s.day !== (s.vars.tod_day || 0), jump: "after" },
-    { text: "The infirmary lamp is still lit. Nurse Moreau sits at the desk in a cardigan over her scrubs, a mug gone cold beside her chart." },
+    { text: "The infirmary lamp is still lit. Nurse Moreau sits at the desk in a cardigan over her uniform, a mug gone cold beside her chart." },
     { say: "camille", text: "\"A late night on the beach? I could hear it from here. Nobody's hurt, I hope. Nobody's too sad?\"" },
     TELL("camille", "rowan_x_at_truth_or_dare"),
     { say: "camille", text: "\"Water, then bed. Whatever you heard tonight will still be true in the morning, and you'll carry it better after some sleep.\"" },

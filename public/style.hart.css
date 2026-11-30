@@ -1,4 +1,4 @@
-/* PP-HART-GEBACKEN a17b31f3c1013494 — ERZEUGT von scripts/hart/build-css.js aus style.css (pixel-hart.js vorab angewandt) — nicht von Hand ändern. */
+/* PP-HART-GEBACKEN d5df0d3a7034c9d9 — ERZEUGT von scripts/hart/build-css.js aus style.css (pixel-hart.js vorab angewandt) — nicht von Hand ändern. */
 .pp-hart-gebacken { --pp-hart: 1; }
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&display=swap');
 
@@ -3292,6 +3292,13 @@ body:has(.pz-layout) .pp-bg-particles { display: none; }
 }
 /* Tutorial-Gegner (Monia Bot / Antonia): freigestelltes Pixel-Sprite —
    ganz zeigen, scharf skalieren, auf dunklem Lichthof in seiner Farbe. */
+/* Pixel Academy: Ganzkörper-Sprite einer Figur (HandPortraet erkennt es) — oben ausrichten, damit Kopf und Schultern im
+   Quadrat stehen statt der Brust; scharf skaliert, keine Glättung. */
+.game-hand-avatar-figur {
+  object-fit: cover !important;
+  object-position: 50% 0 !important;
+  image-rendering: pixelated;
+}
 .game-hand-avatar-tutorial {
   object-fit: contain !important;
   image-rendering: pixelated;

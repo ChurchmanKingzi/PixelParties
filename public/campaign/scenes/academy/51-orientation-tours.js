@@ -57,7 +57,7 @@ const AL = { nathan: "Spiky-haired boy", baylee: "Very tall boy in a straw hat",
   magnus: "Boy with a tablet", freddie: "Girl with goggles on her head", branden: "Flame-haired kid", tavita: "Huge boy with a lantern badge",
   pilar: "Girl with a red-ribboned ponytail", sebastian: "Boy with a silver star pin", helical: "Gaunt man in a lab coat", zeynep: "Girl with the stamp",
   rox: "Woman with a whistle", shirin: "Girl at the tutor desk", imara: "Girl with a ledger", cati: "Girl with a mail satchel", wren: "Girl in pajamas and a gold jacket",
-  bex: "Girl with a cat-eared headset", camille: "Nurse in green scrubs", willas: "Red-haired boy with rolled sleeves" };
+  bex: "Girl with a cat-eared headset", camille: "Nurse in a white cap", willas: "Red-haired boy with rolled sleeves" };
 const T = (id, text, o) => Object.assign({ say: id, text }, AL[id] ? { alias: AL[id] } : {}, o || {});
 const N = (text, o) => Object.assign({ text }, o || {});
 const TH = (text) => ({ think: text });
@@ -487,7 +487,7 @@ scene("or_s_arena", { background: "@campus_west", steps: [
     { text: "Glance at Tobias.", steps: [N("[[tobias|The broad boy with the broken nose]] hasn't moved, but he has somehow become slightly bigger."),
       T("tobias", `Level: "Top tier's where you can see who's lying."`), N("[[gideon|The boy in white gloves]] decides the tour is moving on, and moves with it."), AFF("tobias", 1, "Let him say it")] } ] },
   T("branden", `"Is Lilia Mann in there? Does she practice today? Does she come?" [[branden|The flame-haired kid]] has his face against the glass case.`),
-  T("tavita", `"The captain comes when she comes."`), T("sebastian", `"Her chair is kept," says Sebastian, and takes his white collars away round the curve.`), LEARN("lilia_x_skips_practice"),
+  T("tavita", `"Not this week, little man. She's off the island, playing a tournament."`), T("sebastian", `"Her chair is kept," says Sebastian, and takes his white collars away round the curve.`), LEARN("lilia_x_abroad_orientation"),
   N("And then [[ed|the boy in the battered hat]] is gone. A moment later he is halfway up the outside of the arena wall, on the ledge under the banners, waving."),
   T("ed", `"You can see the SEA from here!"`),
   N("Tavita walks over without hurrying, reaches up, takes him by the belt and lifts him down like a suitcase. \"Thank you!\" Ed says, and means it."), LEARN("ed_x_arena_ledge"),
@@ -747,7 +747,7 @@ scene("or_s_gym", { background: "@campus_sw", steps: [
 scene("or_s_infirmary", { background: "@campus_sw__0", steps: [
   ARRIVE(IX.infirmary),
   N("Inside: six curtained beds, a dispensary hatch, an eye chart made of card symbols, a jar of barley sugar on the desk. The windows are open to the sea, and the curtains breathe."),
-  T("camille", `[[camille|A nurse in green scrubs]], a fresh bandage still in her hand, looks at eighteen first-years in her doorway with a tired, kind smile. "Infirmary. I'm Nurse Moreau. I'm here day and night, more or less."`),
+  T("camille", `[[camille|A nurse in a white uniform and cap]], a fresh bandage still in her hand, looks at eighteen first-years in her doorway with a tired, kind smile. "Infirmary. I'm Nurse Moreau. I'm here day and night, more or less."`),
   MET("camille", "Nurse Moreau"),
   T("camille", `"A doctor comes over on his own launch on Thursdays. The rest of the week it's me. Water, sunscreen, sleep. You'd be amazed how many of you I'll see for the lack of one of those."`), LEARN("camille_1"),
   T("ed", `"Where do you keep the crutches?"`), T("camille", `"Why?"`), T("ed", `"Planning."`), T("camille", `She looks at him properly for the first time. "We'll see a lot of each other, won't we."`),
@@ -882,8 +882,8 @@ scene("or_s_end", { background: "quad", steps: [
   { run: (s) => { s.minutes = Math.max(s.minutes, END); } },
   N("And then the clock tower bell begins to ring three, two seconds early, and every head on the Quad turns toward it."),
   T("tavita", `"Three o'clock. Which means," and he points west, past the library, toward the pink curve of the arena roof, "the Battle Team's first practice of term. Great Arena. Now."`),
-  T("tavita", `"Stands are open. Sit quiet. Clap after, not during. Coach Delgado sees everything. And don't wait for the captain. She comes when she comes."`),
-  LEARN("rox_x_arena_practice", "lilia_x_skips_practice"),
+  T("tavita", `"Stands are open. Sit quiet. Clap after, not during. Coach Delgado sees everything. The captain's away at her tournament, so don't wait for her."`),
+  LEARN("rox_x_arena_practice", "lilia_x_abroad_orientation"),
   T("nathan", `"THE BATTLE TEAM." [[nathan|Nathan]] grabs your sleeve. "Rowan! Are you going? You're going. Are you going?"`),
   T("inya", `"Three o'clock," says [[inya|Inya]], to nobody, with deep satisfaction. "Terraces."`),
   T("tavita", `"That's me done. Anybody needs me, I'm the big one." He tucks the list away and is, all at once, just a very large student in a red jacket in the sun.`),

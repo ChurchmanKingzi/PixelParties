@@ -7260,12 +7260,18 @@ function portraetHeld(spieler) {
   const helden = spieler?.heroes || [];
   return helden[1]?.name || helden.find(h => h?.name)?.name || null;
 }
+// Pixel Academy: Figuren sind schmale Ganzkörper-Sprites (z. B. 18 × 33). Mittig ins Quadrat geschnitten zeigte der Rahmen
+// die Brust statt des Gesichts (Befund des Autors). Hochkant-Pixelbilder (klein, deutlich höher als breit) werden darum
+// oben ausgerichtet und scharf skaliert: Kopf und Schultern statt Oberkörper.
+const ppIstGanzkoerperSprite = (img) => !!img && img.naturalWidth > 0 && img.naturalWidth <= 64 && img.naturalHeight >= img.naturalWidth * 1.3;
 function HandPortraet({ src, bildKey, heroName, zustand, extraKlasse }) {
   const [kaputt, setKaputt] = useState(false);
-  useEffect(() => { setKaputt(false); }, [src]);
+  const [sprite, setSprite] = useState(() => typeof src === 'string' && src.indexOf('/academy/assets/sprites/') >= 0);
+  useEffect(() => { setKaputt(false); setSprite(typeof src === 'string' && src.indexOf('/academy/assets/sprites/') >= 0); }, [src]);
   if (src && !kaputt) {
     return <img key={bildKey || 'avatar'} src={src} onError={() => setKaputt(true)}
-      className={'game-hand-avatar game-hand-avatar-big' + (extraKlasse || '') + zustand} />;
+      onLoad={(e) => { if (ppIstGanzkoerperSprite(e.currentTarget)) setSprite(true); }}
+      className={'game-hand-avatar game-hand-avatar-big' + (sprite ? ' game-hand-avatar-figur' : '') + (extraKlasse || '') + zustand} />;
   }
   if (heroName && HeroArtCrop) {
     return (
@@ -62780,8 +62786,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                     const tg = !isMe && tutorialGegner ? tutorialGegner : null;
                     const bild = tg ? tg.avatar : p.avatar;
                     const held = portraetHeld(p);
-                    if (bild) return (isMe || tg || !window.PlayerAvatar)
-                      ? <img src={bild} alt="" style={{ width: 32, height: 32, borderRadius: '50%', objectFit: 'cover' }} />
+                    const figur = typeof bild === 'string' && bild.indexOf('/academy/assets/sprites/') >= 0;   // Pixel Academy: Kopf statt Brust
+                    if (bild) return (isMe || tg || !window.PlayerAvatar || figur)
+                      ? <img src={bild} alt="" style={figur ? { width: 32, height: 32, borderRadius: '50%', objectFit: 'cover', objectPosition: '50% 0', imageRendering: 'pixelated' } : { width: 32, height: 32, borderRadius: '50%', objectFit: 'cover' }} />
                       : <window.PlayerAvatar name={p.username} src={bild} rank={p.avatarRank || 0} alt="" style={{ width: 32, height: 32, borderRadius: p.avatarRank ? 0 : '50%', objectFit: 'cover' }} />;
                     if (held && HeroArtCrop) return <HeroArtCrop heroName={held} width={56} />;
                     return null;
