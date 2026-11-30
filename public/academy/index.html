@@ -408,6 +408,7 @@ function cmpSfx(k){ var m = { coins: 'shop_purchase', item: 'reveal', itemLoss: 
 <script src="room-builder.js"></script>
 <script src="island.js"></script>
 <script src="map-panel.js"></script>
+<script src="bg-index.js"></script>
 <script>/* 00-world.js */
 (function(world,scene){// GENERIERT von campaign/tools/build.js aus campaign/src/*.pps, bible/, src/world.json — nicht von Hand ändern.
 world({
@@ -60364,7 +60365,7 @@ function renderTop(){
   const loc = W.locations[S.location] || {};
   $('clock').textContent = 'Day ' + S.day + ' · ' + WEEK[(S.day-1)%7] + ' · ' + cmpFmtTime(S.minutes) + ' · ' + S.coins + ' SC';
   $('where').textContent = whereText();
-  try { convTint(); } catch (e) {}   // Abendtönung hinter Gesprächen folgt der Uhr
+  try { bgClock(); convTint(); } catch (e) {}   // Tageszeit-Fassung des Hintergrunds bzw. Abendtönung folgen der Uhr
 }
 // Ortsangabe oben: auf der Karte der Raum bzw. die Stelle, an der Rowan gerade steht (ein Bungalow mit seiner Nummer), im Gespräch der Ort der Geschichte.
 function whereText(){
@@ -60388,12 +60389,35 @@ function roomBg(){
   if (/^campus_west__[12]$/.test(A.id)) return 'trial_dome';                         // in den Domes das gemalte Dome-Innere, nie ein Kartenbild
   return '@' + A.id;
 }
-const BG_PNG = new Set(['commons_beach', 'commons_kitchen', 'commons_room', 'ferry_bridge', 'ferry_deck', 'ferry_dock', 'ferry_lounge', 'ferry_stern', 'main_gate', 'quad', 'trial_dome']);   // assets/bg/*.png
+// Gemalte Hintergründe: Verzeichnis aus bg-index.js (tools/bg-index.js liest assets/bg/*.png und data/bg-areas.json).
+//   png: Bildnamen · time: Tageszeit-Fassungen je Bild (<name>_dusk.png, <name>_night.png, tools/bg-time.py) · area: Karten-Id → Bild
+const PA_BG_ = window.PA_BG || { png: [], time: {}, area: {} };
+const BG_PNG = new Set(PA_BG_.png);
+// Tageszeit eines Hintergrunds, Grenzen wie tintStage/mapPhase: Dämmerung 17:30–21:00 und 5:00–7:00, Nacht 21:00–5:00
+function bgTime(m){ return m >= 1260 || m < 300 ? 'night' : m >= 1050 || m < 420 ? 'dusk' : ''; }
+// Karten-Id einer Kulisse („@<kartenId>“, „@map“ oder ein Ort ohne eigenes Bild) bzw. null
+function bgMapId(name){
+  if (!name || !CMAP) return null;
+  if (name[0] !== '@') return CMAP.placeOf(W.locations[name] ? name : S.location) || CMAP.placeOf(S.location);
+  return name === '@map' ? CMAP.placeOf(S.location) : name.slice(1);
+}
+// Das gemalte Bild zu einer Kulisse: der Name selbst, sonst das Bild des Kartengebiets (PA_BG.area; Räume „id__N“ auch über „id“).
+// „@map“ bleibt immer das Kartenbild.
+function bgPainted(name){
+  if (!name) return null;
+  if (name[0] !== '@' && BG_PNG.has(name)) return name;
+  if (name === '@map') return null;
+  const id = name[0] === '@' ? name.slice(1) : bgMapId(name);
+  const p = id && (PA_BG_.area[id] || PA_BG_.area[String(id).replace(/__\d+$/, '')]);
+  return p && BG_PNG.has(p) ? p : null;
+}
+const bgHasTime = (p, t) => (PA_BG_.time[p] || []).includes(t);
+function bgFile(p){ const t = S ? bgTime(S.minutes) : ''; return t && bgHasTime(p, t) ? p + '_' + t : p; }
 function bgUrl(name){
   if (!name) return 'none';
-  // Gemalte Bilder gibt es nur für BG_PNG; für alle anderen Orte (Bonfire Pit, Hafen, Main Street, Night Market …) das Kartenbild
+  // Gemalte Bilder gibt es nur für BG_PNG (und die Gebiete aus PA_BG.area); für alle anderen Orte das Kartenbild
   // des Ortes (bzw. des aktuellen Ortes), nie ein schwarzer Hintergrund
-  if (name[0] !== '@' && BG_PNG.has(name)) return 'url("assets/bg/' + name + '.png")';
+  const p = bgPainted(name); if (p) return 'url("assets/bg/' + bgFile(p) + '.png")';
   const id = name[0] !== '@' ? (CMAP && (CMAP.placeOf(W.locations[name] ? name : S.location) || CMAP.placeOf(S.location)))
     : name === '@map' ? (CMAP && CMAP.placeOf(S.location)) : name.slice(1); if (!id || !CMAP) return 'none';
   try { if (!mapPics[id]) mapPics[id] = CMAP.picture(id).toDataURL(); return 'url("' + mapPics[id] + '")'; } catch (e) { return 'none'; }
@@ -60577,7 +60601,35 @@ function bgDissolve(){
 }
 function sceneBg(name){ if (name === '@view') name = (W.locations[S.location] || {}).background || curBg; if ((name || null) !== curBg) { bgDissolve(); actors = []; speakerId = null; renderConv(); } setBg(name); }
 function setBg(name){ if (name === '@view') name = (W.locations[S.location] || {}).background || curBg;   // „@view“ (Szenen im Freien) = das gemalte Bild des Ortes
-  curBg = name || null; $('conv').style.backgroundImage = bgUrl(name); $('bglabel').textContent = name && name[0] !== '@' && BG_PNG.has(name) ? pretty(name) : ''; try { convTint(); } catch (e) {} }
+  curBg = name || null; bgWant = ''; $('conv').style.backgroundImage = bgShown = bgUrl(name); $('bglabel').textContent = name && name[0] !== '@' && BG_PNG.has(name) ? pretty(name) : ''; try { convTint(); } catch (e) {}
+  const p = bgPainted(curBg); if (p) bgPreNext(p); }
+// Tageszeit-Fassungen: Das Bild folgt der Uhr. Wechselt die Tageszeit mitten im Gespräch (bgClock, von renderTop aus), wird die
+// neue Fassung erst geladen und dann mit derselben Raster-Auflösung wie ein Ortswechsel eingeblendet (Figuren bleiben stehen).
+// Vorgeladen wird nur die Fassung, die für das gezeigte Bild als Nächstes dran ist — nie alle Bilder auf Vorrat.
+let bgShown = '', bgWant = '';
+const bgPre = {};
+function bgPreload(file, cb){
+  let im = bgPre[file]; if (!im) { im = bgPre[file] = new Image(); im.src = 'assets/bg/' + file + '.png'; }
+  if (!cb) return; if (im.complete) { cb(); return; }
+  im.addEventListener('load', cb, { once: true }); im.addEventListener('error', cb, { once: true });
+}
+function bgPreNext(p){
+  if (!S || !(PA_BG_.time[p] || []).length) return;
+  const t = bgTime(S.minutes), nx = t === '' ? 'dusk' : t === 'night' ? 'dusk' : S.minutes >= 1050 ? 'night' : '';
+  const f = nx && bgHasTime(p, nx) ? p + '_' + nx : p;
+  setTimeout(() => { if (bgPainted(curBg) === p) bgPreload(f); }, 1200);
+}
+function bgClock(){
+  if (!curBg || !S) return; const p = bgPainted(curBg); if (!p) return;
+  const f = bgFile(p), u = 'url("assets/bg/' + f + '.png")';
+  if (u === bgShown || u === bgWant) return;
+  bgWant = u;
+  bgPreload(f, () => {
+    if (bgWant !== u) return; bgWant = '';
+    if (bgPainted(curBg) !== p || bgFile(p) !== f) { bgClock(); return; }
+    bgDissolve(); $('conv').style.backgroundImage = bgShown = u; bgPreNext(p);
+  });
+}
 
 // ───────── Text: Typewriter, Auszeichnung, Verlauf ─────────
 function parseInline(raw){
@@ -60822,7 +60874,8 @@ async function goPlace(id){
 // solange dort keine Szene wartet.
 // Beim ersten Betreten eines Außengebiets: die Beschreibung des Gebiets (Kartenpanel, PaMapPlaces[...].sight) erscheint, und die
 // Kamera fährt über die Orte des Gebiets und zurück zum Spieler. Merkt sich besuchte Gebiete in S.areasSeen.
-// Abendstufen für die Tönung hinter Gesprächen (convTint, gemalte Hintergrundbilder): 4×4-Bayer aus Palettenfarben.
+// Abendstufen für die Tönung hinter Gesprächen (convTint; nur noch für Kulissen ohne eigene Tageszeit-Fassung: Kartenbilder
+// und gemalte Bilder, denen die Fassung für die Stunde fehlt): 4×4-Bayer aus Palettenfarben.
 // Abendrot ab 17:30, Dämmerung ab 19:00, Abend ab 20:00, Nacht ab 21:00, Morgengrauen bis 7:00. Drinnen nur nachts ein Hauch.
 // (Die Karte selbst nutzt dafür eigene Chipsets, siehe mapPhase.)
 const TINT_B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], tintPats = {};
@@ -60835,7 +60888,8 @@ function tintStage(m, inside){
 // Nachmittag (Tagpalette, Schatten wandern), Abend/Dämmerung, Nacht (eigene Paletten, erleuchtete Fenster, Laternenlicht).
 // Grenzen wie die alten Stufen: Dämmerung ab 17:30 und morgens 5–7 Uhr, Nacht ab 21 Uhr bis 5 Uhr.
 function mapPhase(m){ return m >= 1260 || m < 300 ? 4 : m >= 1050 || m < 420 ? 3 : m < 660 ? 0 : m < 840 ? 1 : 2; }
-// Abendtönung auch hinter Gesprächen (Wunsch des Autors, bis es gemalte Nachtbilder gibt): dieselben Stufen und Farben wie auf
+// Abendtönung hinter Gesprächen für Kulissen ohne gemalte Tageszeit-Fassung (Bilder mit <name>_dusk/_night.png zeigen stattdessen
+// diese, siehe bgFile/bgClock; dann liegt kein Raster darüber): dieselben Stufen und Farben wie auf
 // der Karte (tintStage), als 4×4-Bayer-Raster über dem Hintergrundbild, unter den Figuren. Rasterzelle = ein Bildpixel des
 // Hintergrunds (640 Pixel breit), mindestens 2 px; ganzzahlig, keine Alpha-Mischung (Pixelart- und Palettenregel).
 const TINT_IN_BG = new Set(['commons_kitchen', 'commons_room', 'ferry_lounge', 'trial_dome']);
@@ -60845,9 +60899,11 @@ function convTint(){
   let el = document.getElementById('convTint');
   if (!el) { el = document.createElement('div'); el.id = 'convTint'; el.style.cssText = 'position:absolute;inset:0;pointer-events:none;image-rendering:pixelated'; conv.append(el); }
   const name = curBg; let inside = false;
-  if (name && name[0] === '@') { const id = name === '@map' ? (CMAP && CMAP.placeOf(S.location)) : name.slice(1); const m = id && CMAP && CMAP.D && CMAP.D.maps[id]; inside = !!(m && m.inside); }
-  else if (name) inside = TINT_IN_BG.has(name);
-  const st = S && name ? tintStage(S.minutes, inside) : null;
+  const painted = name ? bgPainted(name) : null;
+  if (painted) inside = TINT_IN_BG.has(painted);
+  else if (name && name[0] === '@') { const id = name === '@map' ? (CMAP && CMAP.placeOf(S.location)) : name.slice(1); const m = id && CMAP && CMAP.D && CMAP.D.maps[id]; inside = !!(m && m.inside); }
+  let st = S && name ? tintStage(S.minutes, inside) : null;
+  if (st && painted && bgHasTime(painted, bgTime(S.minutes))) st = null;      // das Bild selbst zeigt schon Abend/Nacht
   const cell = Math.max(2, Math.round((conv.clientWidth || 1280) / 640));
   const key = st ? st[0] + st[1] + '|' + cell : '';
   if (el.dataset.k === key) return;

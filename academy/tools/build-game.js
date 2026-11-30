@@ -40,6 +40,8 @@ if (haveAssets) {
 for (const d of ['bg', 'map', 'sprites']) copyDir(path.join(A, d), path.join(AD, d));
 for (const f of fs.readdirSync(A).filter(f => /^cards\d\.png$/.test(f))) fs.copyFileSync(path.join(A, f), path.join(AD, f));
 }
+// Verzeichnis der gemalten Hintergründe (Bilder, Tageszeit-Fassungen, Gebiete) aus dem, was jetzt ausgeliefert wird
+require('./bg-index').write(repo); fs.copyFileSync(path.join(src, 'bg-index.js'), path.join(dst, 'bg-index.js'));
 const px = new Set(JSON.parse(/"px":(\[[^\]]*\])/.exec(head)[1]));
 const portraitsDir = path.join(AD, 'portraits');
 if (haveAssets) {
