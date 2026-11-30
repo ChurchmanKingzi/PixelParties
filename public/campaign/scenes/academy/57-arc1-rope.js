@@ -225,7 +225,6 @@ scene("umb_rope", {
 
 // ═══════════════ S13 · Die Schlucht (Tag 8, Nacht; Bibel t_viktor_gorge, viktor_e2 Teil 1) ═══════════════
 scene("umb_gorge", {
-  background: "commons_beach",
   steps: [
     { flag: "umb_gorge_done" },
     { when: (s) => !INC(s), jump: "far" },
@@ -235,6 +234,7 @@ scene("umb_gorge", {
     { choice: [
       { text: "Run for the row.", steps: [
         { goto: "commons_beach", travel: 12 },
+        { bg: "commons_shore" },   // hinter Bungalow 5
         N("You come round the back of bungalow five twelve minutes late and out of breath. Viktor is sitting on an upturned crate with the rope over his shoulder."),
         { show: "viktor" },
         SAY("viktor", "\"Twelve minutes.\" He doesn't sound annoyed. He sounds like a man writing it down."),
@@ -245,6 +245,7 @@ scene("umb_gorge", {
         { end: true }] }
     ] },
     { label: "meet" },
+    { bg: "commons_shore" },   // hinter Bungalow 5
     { run: (s) => { if (s.minutes < HM(21)) s.minutes = HM(21); } },
     N("Nine o'clock behind bungalow five. The row is all porch lamps and somebody's radio, and the dark starts a yard behind the last stilt."),
     { show: "viktor" },
@@ -382,7 +383,7 @@ scene("umb_wrist", {
   steps: [
     { flag: "umb_wrist_seen" }, { flag: "umb_viktor_wrist" },
     { when: AT("commons_kitchen"), text: "Breakfast at Mama's: coffee, fried plantain, and the radio. At the end of the bench Viktor is trying to shuffle a deck one-handed between mouthfuls, because his left wrist is strapped from the knuckles to halfway up the arm." },
-    { when: NOT(AT("commons_kitchen")), text: "On the steps of bungalow five Viktor sits with a mug, his left wrist strapped from the knuckles to halfway up the arm, shuffling a deck with one hand and losing about a third of it." },
+    { when: NOT(AT("commons_kitchen")), bg: "commons_beach", text: "On the steps of bungalow five Viktor sits with a mug, his left wrist strapped from the knuckles to halfway up the arm, shuffling a deck with one hand and losing about a third of it." },
     { show: ["viktor", "tomi"] },
     SAY("ed", "\"He says he fell out of BED.\" Ed, delighted, to everyone. \"Our beds are a foot off the floor! I've fallen out of mine four times and I've never even bruised!\""),
     SAY("viktor", "\"Mm. Long way down.\""),
@@ -453,7 +454,7 @@ scene("umb_lamp", {
     MET("silas", "Mr. Grieve"),
     LEARN("silas_4"),
     N("He unlocks the door with a key from the ring at his belt, takes a can of paraffin and a bundle of rags off a hook inside, and puts both into your arms."),
-    { bg: "lighthouse" },
+    { bg: "lighthouse_lamp_room" },
     N("Up the iron stair, round and round, through the smell of brass polish and paraffin, until the stair stops at a great glass lens like a beehive made of ice, and the whole south of the island lies in the windows."),
     SAY("silas", "\"Rag, not your sleeve.\" He says it from the top step, already turning back down. \"Every prism. The back as well as the front. I'll be at the kettle.\""),
     N("And he goes. He doesn't stay to watch, and he doesn't say he'll come back to check."),
@@ -466,7 +467,7 @@ scene("umb_lamp", {
       { text: "Do the front properly. The back can wait.", steps: [
         N("You do the front until it shines, and give the back a lick and a promise. From the window, nobody could tell.")] }
     ] },
-    { bg: "lighthouse" },
+    { bg: "lighthouse" },   // BG fehlt: Wärterhäuschen am Leuchtturm (innen); Ersatz: lighthouse (das Häuschen steht im Bild)
     N("In the keeper's cottage the kettle has boiled, and the tea he pours is so strong the spoon stands up in it on its own."),
     SAY("silas", "\"All of it?\""),
     { when: F("umb_lamp_honest"), jump: "honest" },
@@ -593,6 +594,7 @@ scene("umb_locks", {
 
 // ═══════════════ S15 · Decken in Lore (Tag 10, Mittwoch, 09:00) ═══════════════
 scene("umb_lore_hint", {
+  background: "commons_beach",   // Ed auf dem Steg vor Bungalow 5
   steps: [
     { show: "ed" },
     N("Ed is on the boardwalk outside bungalow five with two pencils behind each ear, looking at Viktor's window."),
@@ -617,7 +619,7 @@ scene("umb_lore10_bell", {
   ]
 });
 scene("umb_cover", {
-  background: "@campus_core__1",
+  background: "lecture_hall",
   steps: [
     { run: (s) => { s.location = "lecture_hall"; if (s.minutes < HM(9)) s.minutes = HM(9); } },
     { mapTo: ["campus_core__1", 12, 14] },
@@ -679,7 +681,7 @@ scene("umb_invite", {
     { flag: "umb_journal_invite" },
     { run: (s) => { let d = s.day + 1; if (WRIST(s) && d < 20) d = 20; s.vars.umb_journal_day = JDAY(d); } },
     { when: AT("tide_pools", "beach_cove"), jump: "blowhole" },
-    { show: "viktor" },
+    { show: "viktor", bg: "commons_beach" },   // an der Reihe
     N("Viktor comes along the row with his boots in his hand and stops by you, not quite facing you, the way he stops by a view."),
     { jump: "say" },
     { label: "blowhole" },
@@ -702,7 +704,7 @@ scene("umb_invite", {
 
 // ═══════════════ S16 · Der zweite Gang (Tag 9–14, Nacht, Riff unter dem Cliff Path) ═══════════════
 scene("umb_second_walk", {
-  background: "@view",
+  background: "commons_beach",   // Viktor kommt auf den Steg (nur in den Commons)
   steps: [
     { run: (s) => { s.vars.umb_walk_day = s.day; } },
     { show: "viktor" },
@@ -717,6 +719,7 @@ scene("umb_second_walk", {
     { bg: "cliff_path" },
     { time: 40 },
     N("Along under Spectral Tower, onto the cliff path, and then down by iron rungs to where the tide has gone out and left the reef standing in the moonlight like a floor somebody forgot to finish."),
+    { bg: "tide_pools" },   // BG fehlt: Riff unter dem Cliff Path bei Ebbe; Ersatz: tide_pools
     N("He doesn't talk. You walk the reef behind him, stepping where he steps. The pools hold the stars and small things that move when your shadow goes over them."),
     N("Once he stops, takes the folded official map out of his jacket, holds it to the moon, and puts his finger on the line of the reef. Then he points along the real one. They do not agree by about a hundred meters."),
     SAY("viktor", "\"They drew it from the boat.\" He folds the map away. \"You can't draw a reef from a boat.\""),
@@ -742,6 +745,7 @@ scene("umb_second_walk", {
     ] },
     { when: F("umb_walk_early"), jump: "early" },
     { time: 90 },
+    { bg: "cliff_path" },
     N("You come back up the rungs with the tide behind you, wet to the knee and somehow not cold. At the top he stops and looks at the reef, gone under again as if it had never been there."),
     TRUST,
     { when: F("viktor_trust"), jump: "trusted" },
@@ -761,6 +765,7 @@ scene("umb_second_walk", {
     { end: true },
     { label: "early" },
     { time: 30 },
+    { bg: "cliff_path" },
     N("He walks you back up the rungs in silence and peels off at the top of the cliff path, toward the campsite, not toward the row."),
     { choice: [
       { text: "Go home.", steps: [N("You go home. The row is still awake, porch lamps and a radio, and it feels strange to be back so early.")] },
@@ -879,6 +884,7 @@ scene("umb_journal", {
 });
 // Verpasst: am Morgen danach ein kurzer Hinweis
 scene("umb_journal_nudge", {
+  background: "commons_beach",   // auf dem Steg
   steps: [
     { flag: "umb_journal_nudged" },
     { show: "viktor" },

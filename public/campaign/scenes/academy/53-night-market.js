@@ -72,9 +72,10 @@ scene("nm_cart_back", {
     { when: (s) => s.minutes > HM(20, 30), jump: "last" },   // der nächste wäre der letzte (21:30)
     { when: (s) => s.minutes % 60 !== 30, text: (s) => { const t = s.minutes % 60 < 30 ? Math.floor(s.minutes / 60) * 60 + 30 : Math.floor(s.minutes / 60) * 60 + 90; return "The next cart back goes at " + clk(t) + ". You sit on the church steps until it comes, rattling, down Main Street."; } },
     { run: (s) => { const m = s.minutes % 60; if (m < 30) s.minutes = s.minutes - m + 30; else if (m > 30) s.minutes = s.minutes - m + 90; } },
-    { text: "Up the hill, the town shrinking behind you into a scatter of roofs and gulls. The porter at the gate ticks your name without looking up." },
+    { text: "Up the hill, the town shrinking behind you into a scatter of roofs and gulls." },
     { time: 20 },
     { goto: "main_gate", travel: 0 },
+    { text: "The porter at the gate ticks your name without looking up." },
     { end: true },
     { label: "last" },
     { scene: "nm_last_cart" }
@@ -216,7 +217,7 @@ scene("nm_last_cart", {
 
 // ══ Folge: den letzten Karren verpasst ══
 scene("nm_missed", {
-  background: "harbor",
+  background: "night_market",   // die Stände werden abgebaut (Ereignis überall in der Stadt)
   steps: [
     { flag: "nm_missed_done" },
     { text: "The stalls are coming down. Awnings fold, grills hiss under buckets, the lanterns go out string by string. The last cart is long gone; the hill road goes up into the dark without you." },
