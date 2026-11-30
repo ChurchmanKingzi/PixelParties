@@ -33,6 +33,15 @@
 //   picture(mapId) -> canvas with the whole room drawn (no figures);
 //   inner(placeId) -> map id of the room behind the door at that place or null; a person with `indoors: true` stands in that
 //   room instead of at the door, and goPlace(id, true) puts the player into it; people -> the placed list ({ id, name, map, x, y })
+// cutscene (Zwischenszene: der Spieler steuert nichts; Takt 30 Hz, ganze Pixel; Zellen [tx, ty]; Figur 'rowan' = der Held):
+//   cutscene({ actors: [{ id, name, sprite, at: [tx, ty] | [map, tx, ty] }], inset }) beginnt (inset: unterer Anteil, den die Textbox
+//   verdeckt; die Kamera zentriert darüber), cutscene(null) endet. cutAdd(list), cutRemove(ids), cutPlace([{ id, at, face, over }]) sofort (over: vor allem gezeichnet),
+//   cutWalk([{ id, to, face }], { stagger, speed }) und cutGroup(ids, to, { around, instant, map }) gehen (ids[0] führt, die anderen
+//   verteilen sich um `around`) -> Promise bei Ankunft; cutCam([tx, ty] | id, { snap, max }) fährt die Kamera (Id = ihr folgen) -> Promise;
+//   cutArea(map, { ids, from: 'N'|'S'|'W'|'E', toward, at, cam, dark }) Gebietswechsel mit Bayer-Blende, die Gruppe steht am Eingang;
+//   cutLook(map, from, to) zeigt ein anderes Gebiet ohne Helden (Kamerafahrt from -> to), cutLookBack() kehrt zurück; cutFade(bool);
+//   cutSpeaker(id) Pfeil über der sprechenden Figur; cutFace(id, ±1); cutWhere(id) -> [map, tx, ty]; cutHurry() vierfaches Tempo;
+//   cutFinish() alles sofort ans Ziel; cutActive, cutBusy.
 (function () {
   'use strict';
   const CSS = `
@@ -419,7 +428,209 @@
       if (hitIn(B, spot[0], spot[1])) return false;
       pending = { to, x: spot[0], y: spot[1] }; fade = 0.001; return true;
     }
+    // ── Zwischenszene (Cutscene): Figuren laufen nach Skript, die Kamera fährt, der Spieler steuert nichts ──
+    // Alles im festen 30-Hz-Takt und in ganzen Pixeln (Pixelart-Regel): Figuren gehen 2 px je Takt, die Kamera fährt mit
+    // sanftem An- und Auslaufen, aber jeder Schritt ist ganzzahlig; Gebietswechsel mit einer 4×4-Bayer-Blende (keine Alpha-Blende).
+    // Der Held ist die Figur 'rowan'. Figuren tragen ihre Karte; gezeichnet wird, wer auf der gerade gezeigten Karte steht.
+    let cut = null, cutAcc = 0;
+    const CUT_T = 1 / 30, CUT_ORDER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], cutPats = {};
+    const cellFree = (a, tx, ty) => tx >= 0 && ty >= 0 && tx < a.w && ty < a.h && !hitIn(a, tx * T + 8, ty * T + 12);
+    const cellOf = (o) => [Math.floor(o.x / T), Math.floor((o.y - 4) / T)];
+    const cutObj = (id) => !cut ? null : id === 'rowan' ? cut.me : cut.actors.get(id) || null;
+    const objMap = (o) => o === cut.me ? (cut.home ? cut.home.map : A.id) : o.map;
+    // Weg von Zelle zu Zelle (8 Richtungen, keine Ecken schneiden); unerreichbares Ziel: die erreichbare Zelle, die ihm am nächsten liegt
+    function cutPath(a, from, to) {
+      const W0 = a.w, H0 = a.h, idx = (x, y) => y * W0 + x, prev = new Int32Array(W0 * H0).fill(-2);
+      const s = [Math.max(0, Math.min(W0 - 1, from[0])), Math.max(0, Math.min(H0 - 1, from[1]))], q = [idx(s[0], s[1])]; prev[q[0]] = -1;
+      const goal = idx(to[0], to[1]); let best = q[0], bd = 1e9;
+      for (let i = 0; i < q.length; i++) {
+        const k = q[i], x = k % W0, y = (k - x) / W0, d = Math.abs(x - to[0]) + Math.abs(y - to[1]);
+        if (d < bd) { bd = d; best = k; } if (k === goal) { best = k; break; }
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+          const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= W0 || ny >= H0) continue; const n = idx(nx, ny);
+          if (prev[n] !== -2 || !cellFree(a, nx, ny)) continue;
+          if (dx && dy && (!cellFree(a, x + dx, y) || !cellFree(a, x, y + dy))) continue;
+          prev[n] = k; q.push(n);
+        }
+      }
+      const out = []; for (let k = best; k >= 0 && k !== q[0]; k = prev[k]) out.unshift([(k % W0) * T + 8, Math.floor(k / W0) * T + 12]);
+      return out;
+    }
+    // freie Zellen um einen Punkt, nach Gehweite geordnet (für Gruppen); besetzte Zellen (Leute der Karte, taken) zählen nicht
+    function cutSpread(a, c, n, taken) {
+      const busy = new Set(taken || []), K = (x, y) => x + ',' + y;
+      for (const p of people) if (p.map === a.id) busy.add(K(Math.round((p.x - 8) / T), Math.round((p.y - 12) / T)));
+      let s = c; if (!cellFree(a, s[0], s[1])) { ring: for (let r = 1; r < 10; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (cellFree(a, c[0] + dx, c[1] + dy)) { s = [c[0] + dx, c[1] + dy]; break ring; } }
+      const out = [], seen = new Set([K(s[0], s[1])]), q = [s];
+      for (let i = 0; i < q.length && out.length < n; i++) {
+        const [x, y] = q[i]; if (!busy.has(K(x, y))) out.push([x, y]);
+        for (const [dx, dy] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) { const nx = x + dx, ny = y + dy, k = K(nx, ny); if (seen.has(k) || !cellFree(a, nx, ny)) continue; seen.add(k); q.push([nx, ny]); }
+      }
+      return out;
+    }
+    function cutCamWant(pt) {
+      const mw = A.w * T, mh = A.h * T, vh = Math.max(40, Math.round(VH * (1 - (cut.inset || 0))));
+      return { x: mw <= VW ? Math.round((mw - VW) / 2) : Math.max(0, Math.min(mw - VW, Math.round(pt[0]) - (VW >> 1))),
+        y: mh <= vh ? Math.round((mh - vh) / 2) : Math.max(0, Math.min(mh - vh, Math.round(pt[1]) - 12 - (vh >> 1))) };
+    }
+    function cutCamPoint() { const t = cut.camAt; if (Array.isArray(t)) return t; const o = cutObj(t || 'rowan') || cut.me; return [o.x, o.y]; }
+    function cutStepObj(o) {
+      if (o.delay > 0) { o.delay--; o.moving = false; return; }
+      if (!o.path || !o.path.length) { o.moving = false; return; }
+      const [tx, ty] = o.path[0], sp = o.speed || 2, dx = tx - o.x, dy = ty - o.y;
+      const mx = Math.sign(dx) * Math.min(Math.abs(dx), sp), my = Math.sign(dy) * Math.min(Math.abs(dy), sp);
+      o.x += mx; o.y += my; o.moving = true; o.step = (o.step || 0) + 0.25;
+      if (mx < 0) o.face = -1; else if (mx > 0) o.face = 1;
+      if (o.x === tx && o.y === ty) { o.path.shift(); if (!o.path.length) { o.moving = false; if (o.endFace) o.face = o.endFace; } }
+    }
+    function cutTick() {
+      for (const o of [cut.me, ...cut.actors.values()]) cutStepObj(o);
+      P.x = cut.me.x; P.y = cut.me.y; P.face = cut.me.face; P.moving = !!cut.me.moving; P.step = cut.me.step || 0;
+      // Kamera: ganzzahlige Schritte, Tempo steigt an und fällt vor dem Ziel wieder ab
+      const w = cutCamWant(cutCamPoint()), dx = w.x - cam.x, dy = w.y - cam.y, d = Math.hypot(dx, dy);
+      if (cut.camSnap) { cam.x = w.x; cam.y = w.y; cut.camSnap = false; cut.camRun = 0; }
+      else if (d > 0) {
+        cut.camRun = (cut.camRun || 0) + 1;
+        const v = Math.max(1, Math.min(cut.camMax || 5, Math.ceil(cut.camRun / 3), Math.ceil(d / 6)));
+        let sx = Math.round(dx / d * v), sy = Math.round(dy / d * v); if (!sx && !sy) { if (Math.abs(dx) >= Math.abs(dy)) sx = Math.sign(dx); else sy = Math.sign(dy); }
+        if (Math.abs(sx) > Math.abs(dx)) sx = dx; if (Math.abs(sy) > Math.abs(dy)) sy = dy;
+        cam.x += sx; cam.y += sy;
+      } else cut.camRun = 0;
+      cut.camStill = cam.x === w.x && cam.y === w.y;
+    }
+    function cutFadeTick() {
+      if (!cut.fadeDir) return;
+      cut.fade = Math.max(0, Math.min(16, cut.fade + cut.fadeDir));
+      if ((cut.fadeDir > 0 && cut.fade >= 16) || (cut.fadeDir < 0 && cut.fade <= 0)) { cut.fadeDir = 0; const r = cut.fadeRes; cut.fadeRes = null; if (r) r(); }
+    }
+    const cutMovers = () => [cut.me, ...cut.actors.values()].some(o => o.delay > 0 || (o.path && o.path.length));
+    function cutCheck() { if (!cut.waits.length) return; const left = []; for (const w of cut.waits) { if (w.test()) w.res(); else left.push(w); } cut.waits = left; if (!cut.waits.length) cut.hurry = false; }
+    function cutWait(test) { return new Promise(res => { if (!cut || test()) return res(); cut.waits.push({ test, res }); }); }
+    function cutUpdate(dt) {
+      cutAcc = Math.min(0.25, cutAcc + dt);
+      while (cutAcc >= CUT_T) { cutAcc -= CUT_T; for (let i = 0; i < (cut.hurry ? 4 : 1); i++) cutTick(); cutFadeTick(); cutCheck(); }
+      keys.clear(); pointer = null;
+      if (bannerT > 0) { bannerT -= dt; if (bannerT <= 0) elArea.hidden = true; }
+    }
+    function cutFadeTo(v) { return new Promise(res => { if (!cut) return res(); if (cut.fade === v) return res(); const old = cut.fadeRes; cut.fadeDir = v > cut.fade ? 1 : -1; cut.fadeRes = () => { if (old) old(); res(); }; }); }
+    function cutDrawFade() {
+      if (!cut || !cut.fade) return;
+      if (cut.fade >= 16) { g.fillStyle = '#0d0b14'; g.fillRect(0, 0, VW, VH); return; }
+      let pat = cutPats[cut.fade];
+      if (!pat) { const c = document.createElement('canvas'); c.width = c.height = 4; const x = c.getContext('2d'); x.fillStyle = '#0d0b14'; for (let i = 0; i < 16; i++) if (CUT_ORDER[i] < cut.fade) x.fillRect(i % 4, i >> 2, 1, 1); pat = cutPats[cut.fade] = g.createPattern(c, 'repeat'); }
+      g.fillStyle = pat; g.fillRect(0, 0, VW, VH);
+    }
+    // Sprechende Figur: ein kleiner Pixel-Pfeil über dem Kopf, hüpft im Takt um ein Pixel (steps, kein weiches Pulsieren)
+    function cutDrawSpeaker(time) {
+      const o = cut && cut.speaker ? cutObj(cut.speaker) : null; if (!o || objMap(o) !== A.id || (o === cut.me && cut.hideMe)) return;
+      const sh = o === cut.me ? hero : (typeof o.sprite === 'function' ? o.sprite() : o.sprite), h = sh && sh.ppNative ? sh.height : 22;
+      const x = Math.round(o.x) - cam.x, y = Math.round(o.y) - h - 6 - cam.y + (Math.floor(time / 400) % 2);
+      g.fillStyle = '#141020'; g.fillRect(x - 4, y - 1, 9, 4); g.fillRect(x - 3, y + 3, 7, 1); g.fillRect(x - 2, y + 4, 5, 1); g.fillRect(x - 1, y + 5, 3, 1);
+      g.fillStyle = '#e8c170'; g.fillRect(x - 3, y, 7, 2); g.fillRect(x - 2, y + 2, 5, 1); g.fillRect(x - 1, y + 3, 3, 1); g.fillRect(x, y + 4, 1, 1);
+    }
+    function cutMake(a, mapId) {
+      const at = a.at || [], m = at.length === 3 ? at[0] : mapId || A.id, tx = at.length === 3 ? at[1] : at[0], ty = at.length === 3 ? at[2] : at[1];
+      return { id: a.id, name: a.name || '', sprite: a.sprite, map: m, x: (tx | 0) * T + 8, y: (ty | 0) * T + 12, face: a.face || 1, path: [], delay: 0, step: 0, moving: false };
+    }
+    // Wege für mehrere Figuren: moves = [{ id, to: [tx, ty], face }] (id 'rowan' = Held); stagger: Takte Versatz je Figur
+    function cutSend(moves, o) {
+      o = o || {}; let i = 0;
+      for (const mv of moves) {
+        const ob = cutObj(mv.id); if (!ob) continue; const a = area(objMap(ob));
+        if (ob.map && ob !== cut.me && ob.map !== A.id && !mv.anyMap) { ob.x = mv.to[0] * T + 8; ob.y = mv.to[1] * T + 12; continue; }
+        ob.path = cutPath(a, cellOf(ob), mv.to); ob.delay = (o.stagger == null ? 2 : o.stagger) * i++ + (mv.delay || 0); ob.speed = mv.speed || o.speed || 2; ob.endFace = mv.face || 0;
+      }
+      const ids = moves.map(m => m.id);
+      return cutWait(() => ids.every(id => { const ob = cutObj(id); return !ob || (!ob.delay && !(ob.path && ob.path.length)); }));
+    }
+    // eine Gruppe an einen Ort: der Erste (lead) genau auf `to`, die anderen auf freie Zellen um `around` (Standard: zwei Zellen darunter)
+    function cutFormation(ids, to, o) {
+      o = o || {}; const a = area(o.map || A.id), lead = o.lead === false ? null : ids[0], rest = lead ? ids.slice(1) : ids.slice();
+      const around = o.around || [to[0], to[1] + 2], taken = lead ? [to[0] + ',' + to[1]] : [];
+      const cells = cutSpread(a, around, rest.length, taken), moves = [];
+      if (lead) moves.push({ id: lead, to });
+      rest.forEach((id, i) => { const c = cells[i] || around; moves.push({ id, to: c, face: c[0] < to[0] ? 1 : c[0] > to[0] ? -1 : 0 }); });
+      return moves;
+    }
+    const cutApi = {
+      // Beginn: { actors: [{ id, name, sprite (Canvas oder Funktion), at: [tx, ty] | [map, tx, ty], face }], inset: Anteil unten, den die Textbox verdeckt }
+      cutscene(o) {
+        if (!o) { if (!cut) return; const home = cut.home; cut.waits.forEach(w => w.res()); cut = null; if (home) { enter(home.map, false); P.x = home.x; P.y = home.y; } P.moving = false; return; }
+        cut = { actors: new Map(), me: { id: 'rowan', x: Math.round(P.x), y: Math.round(P.y), face: P.face, path: [], delay: 0, step: 0 }, camAt: 'rowan', camSnap: !o.keepCam, inset: o.inset || 0, fade: 0, fadeDir: 0, waits: [], speaker: null, hideMe: false, home: null };
+        keys.clear(); pointer = null; elSay.hidden = true;
+        for (const a of o.actors || []) cut.actors.set(a.id, cutMake(a));
+      },
+      get cutActive() { return !!cut; },
+      get cutBusy() { return !!cut && (cutMovers() || !cut.camStill || !!cut.fadeDir); },
+      cutInset(v) { if (cut) cut.inset = v || 0; },
+      cutAdd(list) { if (!cut) return; for (const a of list || []) cut.actors.set(a.id, cutMake(a, a.map)); },
+      cutRemove(ids) { if (!cut) return; for (const id of [].concat(ids || [])) cut.actors.delete(id); },
+      cutIds() { return cut ? [...cut.actors.keys()] : []; },
+      cutSprite(id, sprite) { const o = cut && cut.actors.get(id); if (o) o.sprite = sprite; },
+      // sofort hinstellen: list = [{ id, at: [tx, ty] | [map, tx, ty], face }]
+      cutPlace(list) { if (!cut) return; for (const a of list || []) { const ob = cutObj(a.id); if (!ob) continue; if (ob !== cut.me) ob.over = !!a.over; const at = a.at; if (at.length === 3 && ob !== cut.me) ob.map = at[0]; const tx = at.length === 3 ? at[1] : at[0], ty = at.length === 3 ? at[2] : at[1]; ob.x = tx * T + 8; ob.y = ty * T + 12; ob.path = []; ob.delay = 0; if (a.face) ob.face = a.face; } if (cutObj('rowan')) { P.x = cut.me.x; P.y = cut.me.y; } },
+      cutWalk(moves, o) { return cut ? cutSend(moves, o) : Promise.resolve(); },
+      // Gruppe gemeinsam gehen lassen: ids[0] führt (genau auf `to`), die übrigen verteilen sich um o.around; o.instant: sofort hinstellen
+      cutGroup(ids, to, o) {
+        if (!cut) return Promise.resolve(); o = o || {};
+        const moves = cutFormation(ids, to, o);
+        if (o.instant) { cutApi.cutPlace(moves.map(m => ({ id: m.id, at: o.map ? [o.map, m.to[0], m.to[1]] : m.to, face: m.face }))); return Promise.resolve(); }
+        return cutSend(moves, o);
+      },
+      // Kamera: Ziel [tx, ty] (Zelle) oder Figuren-Id ('rowan' = folgt dem Helden); o.snap: sofort; o.max: Pixel je Takt (Standard 5)
+      cutCam(t, o) {
+        if (!cut) return Promise.resolve(); o = o || {};
+        cut.camAt = Array.isArray(t) ? [t[0] * T + 8, t[1] * T + 12] : (t || 'rowan'); cut.camMax = o.max || 5; cut.camRun = 0; cut.camStill = false; if (o.snap) cut.camSnap = true;
+        return cutWait(() => cut.camStill);
+      },
+      cutFade(v) { return cutFadeTo(v ? 16 : 0); },
+      // in ein anderes Gebiet: abblenden, Karte wechseln, Gruppe am Eingang (Kartenrand `from`, der `toward` am nächsten liegt) hinstellen, aufblenden
+      async cutArea(map, o) {
+        if (!cut) return; o = o || {}; if (o.dark) { cut.fade = 16; cut.fadeDir = 0; } else await cutFadeTo(16); cut.home = null; cut.hideMe = false;
+        enter(map, o.announce !== false); const a = A, ids = o.ids || [];
+        let at = o.at;
+        if (!at && o.from) {
+          const toward = o.toward || [a.w >> 1, a.h >> 1], edge = [];
+          const E0 = { N: (i) => [i, 0], S: (i) => [i, a.h - 1], W: (i) => [0, i], E: (i) => [a.w - 1, i] }[o.from], n = o.from === 'N' || o.from === 'S' ? a.w : a.h;
+          for (let i = 0; i < n; i++) { const c = E0(i); if (cellFree(a, c[0], c[1])) edge.push(c); }
+          let best = null, bd = 1e9; for (const c of edge) { const p = cutPath(a, c, toward), e = p.length ? p[p.length - 1] : null; if (!e) continue; const miss = Math.abs((e[0] - 8) / T - toward[0]) + Math.abs((e[1] - 12) / T - toward[1]); const d = p.length + miss * 50; if (d < bd) { bd = d; best = c; } }
+          const inward = { N: [0, 2], S: [0, -2], W: [2, 0], E: [-2, 0] }[o.from]; at = best ? [best[0] + inward[0], best[1] + inward[1]] : toward;
+        }
+        at = at || [a.w >> 1, a.h >> 1];
+        const cells = cutSpread(a, at, ids.length);
+        ids.forEach((id, i) => { const ob = cutObj(id); if (!ob) return; const c = cells[i] || at; if (ob !== cut.me) ob.map = map; ob.x = c[0] * T + 8; ob.y = c[1] * T + 12; ob.path = []; ob.delay = 0; });
+        P.x = cut.me.x; P.y = cut.me.y; cut.camAt = o.cam ? [o.cam[0] * T + 8, o.cam[1] * T + 12] : 'rowan'; cut.camSnap = true;
+        await new Promise(r => setTimeout(r, 60)); await cutFadeTo(0);
+      },
+      // nur hinschauen: anderes Gebiet zeigen (ohne Helden), Kamera von `from` nach `to`; cutLookBack kehrt zurück
+      async cutLook(map, from, to, o) {
+        if (!cut) return; o = o || {}; if (o.dark) { cut.fade = 16; cut.fadeDir = 0; } else await cutFadeTo(16);
+        if (!cut.home) cut.home = { map: A.id, x: cut.me.x, y: cut.me.y };
+        enter(map, o.announce !== false); cut.hideMe = true; cut.camAt = [from[0] * T + 8, from[1] * T + 12]; cut.camSnap = true;
+        await new Promise(r => setTimeout(r, 60)); await cutFadeTo(0);
+        if (to) { cut.camAt = [to[0] * T + 8, to[1] * T + 12]; cut.camMax = o.max || 2; cut.camRun = 0; cut.camStill = false; await cutWait(() => cut.camStill); }
+      },
+      async cutLookBack() {
+        if (!cut || !cut.home) return; await cutFadeTo(16); const h = cut.home; cut.home = null; cut.hideMe = false;
+        enter(h.map, false); cut.me.x = h.x; cut.me.y = h.y; P.x = h.x; P.y = h.y; cut.camAt = 'rowan'; cut.camSnap = true;
+        await new Promise(r => setTimeout(r, 60)); await cutFadeTo(0);
+      },
+      cutSpeaker(id) { if (cut) cut.speaker = id && cutObj(id) ? id : null; },
+      cutFace(id, f) { const o = cutObj(id); if (o) { o.face = f; if (o === cut.me) P.face = f; } },
+      cutWhere(id) { const o = cutObj(id); return o ? [objMap(o), Math.round((o.x - 8) / T), Math.round((o.y - 12) / T)] : null; },
+      // Leertaste während einer Fahrt: alles läuft viermal so schnell (nicht die Blenden)
+      cutHurry() { if (cut && (cutMovers() || !cut.camStill)) cut.hurry = true; },
+      // alles sofort ans Ziel (bevor die Karte verborgen wird, sonst warten die Versprechen auf Takte, die nicht kommen)
+      cutFinish() {
+        if (!cut) return;
+        for (const o of [cut.me, ...cut.actors.values()]) { if (o.path && o.path.length) { const e = o.path[o.path.length - 1]; o.x = e[0]; o.y = e[1]; if (o.endFace) o.face = o.endFace; } o.path = []; o.delay = 0; o.moving = false; }
+        P.x = cut.me.x; P.y = cut.me.y; P.moving = false; const w = cutCamWant(cutCamPoint()); cam.x = w.x; cam.y = w.y; cut.camStill = true;
+        if (cut.fadeDir) { cut.fade = cut.fadeDir > 0 ? 16 : 0; cut.fadeDir = 0; const r = cut.fadeRes; cut.fadeRes = null; if (r) r(); }
+        cutCheck(); cut.waits.forEach(w => w.res()); cut.waits = []; cut.hurry = false;
+      },
+    };
     function update(dt) {
+      if (cut) { cutUpdate(dt); return; }
       if (pending) {
         fade += dt * 4;
         if (fade >= 1 && pending.to) { enter(pending.to); P.x = pending.x; P.y = pending.y; pending.to = null; }
@@ -523,15 +734,16 @@
       // the figures (player and people) among the standing things. A figure is drawn after everything that stands behind it and
       // touches it on screen; whatever stands in front of it but had to be drawn earlier (the drawing order of the things follows
       // their lowest point, which is wrong beside a building whose front runs diagonally) is drawn again inside the figure's box.
-      const figs = [{ y: P.y, x: P.x, me: true, sheet: hero }];
+      const figs = cut && cut.hideMe ? [] : [{ y: P.y, x: P.x, me: true, sheet: hero }], overFigs = [];   // over: vor allem (z. B. auf einem Sims)
       for (const p of people) if (p.map === A.id) figs.push({ y: p.y, x: p.x, p, sheet: p.sprite });
+      if (cut) for (const o of cut.actors.values()) if (o.map === A.id && !o.hidden) { const sh = typeof o.sprite === 'function' ? o.sprite() : o.sprite; if (sh) (o.over ? overFigs : figs).push({ y: o.y, x: o.x, p: o, cut: true, sheet: sh }); }
       // Follower stehen eine feste Wegstrecke hinter dem Spieler auf seiner Spur (zwischen den Spurpunkten genau eingepasst):
       // so laufen sie so gleichmäßig wie er. Früher sprangen sie von Spurpunkt zu Spurpunkt und zitterten gegen den pixelfesten Spieler.
       const along = (dist) => { let px = P.x, py = P.y, left = dist; for (const t of trail) { const d = Math.hypot(t[0] - px, t[1] - py); if (d >= left && d > 0) { const k = left / d; return [px + (t[0] - px) * k, py + (t[1] - py) * k]; } left -= d; px = t[0]; py = t[1]; } return trail.length ? [px, py] : null; };
-      followers.forEach((f, i) => { const t = along(20 * (i + 1)) || [P.x, P.y - 1]; f.x = t[0]; f.y = t[1]; f.face = t[0] < P.x - 1 ? 1 : t[0] > P.x + 1 ? -1 : P.face; figs.push({ y: f.y - 0.01, x: f.x, p: f, walk: true, sheet: f.sprite }); });
+      if (!cut) followers.forEach((f, i) => { const t = along(20 * (i + 1)) || [P.x, P.y - 1]; f.x = t[0]; f.y = t[1]; f.face = t[0] < P.x - 1 ? 1 : t[0] > P.x + 1 ? -1 : P.face; figs.push({ y: f.y - 0.01, x: f.x, p: f, walk: true, sheet: f.sprite }); });
       if (noFigs) figs.length = 0;
       figs.sort((a, b) => a.y - b.y);
-      const drawFig = f => f.me ? drawFigure(hero, P.moving ? Math.floor(P.step) % 2 : 0, P.x, P.y, P.face) : drawFigure(f.p.sprite, f.walk ? (P.moving ? Math.floor(P.step + 1) % 2 : 0) : Math.floor(time / 600 + f.p.x) % 6 === 0 ? 1 : 0, f.p.x, f.p.y, f.p.face);
+      const drawFig = f => f.cut ? drawFigure(f.sheet, f.p.moving ? Math.floor(f.p.step) % 2 : 0, f.p.x, f.p.y, f.p.face) : f.me ? drawFigure(hero, P.moving ? Math.floor(P.step) % 2 : 0, P.x, P.y, P.face) : drawFigure(f.p.sprite, f.walk ? (P.moving ? Math.floor(P.step + 1) % 2 : 0) : Math.floor(time / 600 + f.p.x) % 6 === 0 ? 1 : 0, f.p.x, f.p.y, f.p.face);
       const list = [];
       for (let r = r0; r <= r1; r++) for (const o of A.rows[r]) if (!OMf(o[0])[6] && o[1] > xa && o[1] < xb) list.push(o);
       let floor = 0;
@@ -553,6 +765,7 @@
       };
       for (let i = 0; i < list.length; i++) { while (fi < figs.length && figs[fi].at <= i) place(figs[fi++]); drawObj(list[i]); }
       while (fi < figs.length) place(figs[fi++]);
+      for (const f of overFigs) drawFig(f);
       // Anklickbare Stellen: ein kleines Pixel-Karo darüber, das im Sekundentakt hart blinkt (kein weiches Pulsieren)
       if (!noFigs && Math.floor(time / 500) % 2 === 0) for (const sp of spots) {
         if (sp.map !== A.id) continue;
@@ -562,6 +775,7 @@
         g.fillStyle = '#fad070'; g.fillRect(cx, cy - 2, 1, 5); g.fillRect(cx - 2, cy, 5, 1); g.fillRect(cx - 1, cy - 1, 3, 3);
         g.fillStyle = '#f8f8f4'; g.fillRect(cx, cy, 1, 1);
       }
+      if (cut) { cutDrawSpeaker(time); cutDrawFade(); }
       const t = paused || !elSay.hidden || pending || (opt.canAct && !opt.canAct()) ? null : facing();
       if (t) { elTip.hidden = false; elTip.textContent = t.npc ? t.npc.name : t.spot ? t.spot.label : (de ? 'ansehen' : 'look'); elTip.style.left = (t.x - cam.x) * scale + 'px'; elTip.style.top = ((t.npc ? t.npc.y - 24 : t.top) - cam.y) * scale - 2 + 'px'; } else elTip.hidden = true;
       let v = pending ? (fade <= 1 ? fade : 2 - fade) : 0;
@@ -683,7 +897,7 @@
       requestAnimationFrame(tick);
     }
     requestAnimationFrame(tick);
-    return {
+    const api = {
       D, P, area, hitIn, goTo, goPlace, setPeople, say, shrink, root, picture,
       get A() { return A; }, get people() { return people; },
       setHero(c) { hero = c; }, inner, route, setTime, get phase() { return phase; }, relight: () => applySheets(),
@@ -726,6 +940,8 @@
       hasPlace: pid => !!placeOf[pid], placeOf: pid => placeOf[pid] ? placeOf[pid][0] : null,
       destroy() { alive = false; ro.disconnect(); removeEventListener('keydown', onKeyDown); removeEventListener('keyup', onKeyUp); removeEventListener('blur', onBlur); root.remove(); },
     };
+    Object.defineProperties(api, Object.getOwnPropertyDescriptors(cutApi));
+    return api;
   }
   window.CalderaMap = { create, shrink };
 })();

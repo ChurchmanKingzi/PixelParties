@@ -145,7 +145,7 @@ scene("ferry_magnus", {
         { say: "rowan", text: "\"All right. Let's play.\"" },
         { text: "He has cleared the bench between you before you have finished the sentence. The tablet goes face up beside his deck, recording." },
         { text: "You take out your deck and set the three Heroes face up on the vinyl. The cards are so new that they cling to one another; you have to thumb them apart." },
-        { say: "magnus", text: "\"Nicolas. Tarleinn. Semi.\" Not a question. \"Nine Destruction Magic, eight Leadership, four Gathering Storm, four Yeeting, one Cataclysm. The Qualifier list, as registered.\" He has not touched the tablet. He does not need it for this. \"You have not changed a card.\"" },
+        { say: "magnus", text: "\"Nicolas. Tarleinn. Semi.\" Not a question. \"Nine Destruction Magic, six Leadership, three Gathering Storm, two Yeeting, two Cataclysm. The Qualifier list, as registered.\" He has not touched the tablet. He does not need it for this. \"You have not changed a card.\"" },
         { choice: [
           { text: "\"I couldn't. That's the prize: they print the winning list, card for card.\"", steps: [
             { say: "rowan", text: "\"I couldn't. That's the prize: they print the winning list, card for card.\"" },

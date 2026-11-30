@@ -79,6 +79,18 @@ async function duell(engine, cfg) {
     a: { owner: a.side, heroIdx: a.heroIdx, cardName: held(engine, a)?.name }, b: { owner: b.side, heroIdx: b.heroIdx, cardName: held(engine, b)?.name }, phase, ...extra,
   });
 
+  // ★ Befund 30.11. (Cheering Rabbit, Autor: „nur der erste Treffer, bei BEIDEN Helden"): jeder Schlag ist eine eigene Attack — der ERSTE Schlag eines Duellanten ist sein erster
+  // Attack/Spell dieses Zuges, wenn er vorher keinen benutzt hat (gezählt: `heldWuerfeDiesenZug`; noch laufend: außer der Duel-Karte selbst kein Wurf dieses Helden). Die Schläge laufen
+  // als Wurf des jeweiligen Helden (`engine.mitAlsArtWurf` mit `erster`); vorher bekam A die +50 in JEDER Runde und B nie.
+  const ersterFrei = (x) => {
+    const h = held(engine, x);
+    if (!h) return false;
+    const w = engine.laufenderWurf(x.side, x.heroIdx);
+    return engine.heldWuerfeDiesenZug(h) === 0 && !(w && w.andere > 0);
+  };
+  const ersterA = ersterFrei(a), ersterB = ersterFrei(b);
+  const schlag = (x, erster, fn) => engine.mitAlsArtWurf({ name, pi: x.controller, heroIdx: x.heroIdx, heroOwner: x.side, erster }, fn);
+
   try {
     for (let r = 1; r <= max; r++) {
       if (gs.result) break;
@@ -108,8 +120,8 @@ async function duell(engine, cfg) {
       await engine.beginAoeStrike(1, {});         // Todes-Klammer ohne Flächenfenster (nur zwei Treffer, kein Flächenschlag)
       try {
         const opts = { damageType: 'attack', sourceName: name, hitDelay: 0 };
-        if (lebt(held(engine, b))) await engine.dealDamageToTargets(quelleA, [zielA], { ...opts, damage: atkA });
-        if (lebt(held(engine, a))) { await engine.dealDamageToTargets(quelleB, [zielB], { ...opts, damage: atkB }); bHatGeschlagen = true; }
+        if (lebt(held(engine, b))) await schlag(a, ersterA && r === 1, () => engine.dealDamageToTargets(quelleA, [zielA], { ...opts, damage: atkA }));
+        if (lebt(held(engine, a))) { await schlag(b, ersterB && r === 1, () => engine.dealDamageToTargets(quelleB, [zielB], { ...opts, damage: atkB })); bHatGeschlagen = true; }
       } finally {
         await engine.endMultiHit();
       }

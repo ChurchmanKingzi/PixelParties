@@ -111,7 +111,8 @@ module.exports = {
     // pipeline kicks in for the actual hit.
     // ★ W34a (Al, 22.10.2026, Punkt 3): ein Treffer-Ereignis = ein Zählschritt der Attack-Zähler (wie `alsAttackKette`, das Arthor mit eigener Kette ersetzt).
     await engine.zaehleAlsArt('attack', { pi, heroIdx, heroOwner: feld, name: CARD_NAME });
-    const attackResult = await engine.executeCardWithChain({
+    // Befund 30.11.: der Treffer läuft als Wurf dieses Helden (`engine.mitAlsArtWurf`, wie in `alsAttackKette`) — Cheering Rabbit erkennt daran seinen ersten Attack (`laufenderWurf`).
+    const attackResult = await engine.mitAlsArtWurf({ name: CARD_NAME, pi, heroIdx, heroOwner: feld }, () => engine.executeCardWithChain({
       cardName: CARD_NAME,
       owner: pi,
       cardType: 'Attack',
@@ -139,7 +140,7 @@ module.exports = {
         }
         return true;
       },
-    });
+    }));
 
     // Negated by a Surprise / counter-reaction → still spend the HOPT
     // (engine handles), but skip damage-side cleanup.

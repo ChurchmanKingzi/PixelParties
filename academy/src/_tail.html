@@ -356,6 +356,7 @@ function advance(){
   if (review !== null) { stepForward(); return; }
   if (!typingDone) { finishTyping(); return; }
   if (waiter) { sfx('ui_click', .3); const w = waiter; waiter = null; w(); }
+  else if (view === 'cut' && CMAP && CMAP.cutBusy) CMAP.cutHurry();   // Zwischenszene: Leertaste beschleunigt Gang und Kamera
 }
 function say(l){
   return new Promise(res => {
@@ -363,6 +364,7 @@ function say(l){
     $('choices').innerHTML = ''; $('box').classList.remove('choosing', 'picklive');
     const name = sub(l.name || (l.speaker ? ((l.alias && !met(l.speaker)) ? l.alias : tagName(l.speaker)) : (l.think ? 'Rowan' : null)));
     speakerId = l.speaker && l.speaker !== 'rowan' ? l.speaker : ((l.speaker === 'rowan' || l.think) ? '__rowan' : null);
+    if (view === 'cut' && CMAP && CMAP.cutActive) CMAP.cutSpeaker(l.speaker === 'rowan' || l.think ? 'rowan' : (l.speaker || null));
     if (speakerId && speakerId !== '__rowan') { addActor(speakerId); markSeen(speakerId); spoke(speakerId); }
     expireActors(speakerId);
     renderConv();
@@ -431,7 +433,8 @@ const io = {
   show(ids, n){ for (const id of [].concat(ids)) { const sp = (W.cast[id] && W.cast[id].sprite) || id; stayUntil[sp] = Math.max(stayUntil[sp] || -1, hist.length + Math.max(1, n || 2) - 1); addActor(sp); markSeen(sp); } },
   exit(id){ actors = actors.filter(a => a !== id); renderConv(); },
   move(){}, face(){}, dim(){}, music(n){ if (MUSIC[n]) { musicOverride = true; setMusic(n); } },
-  fx: async (name, ms) => { const f = $('fade'); if (name === 'fadeout') { f.classList.add('on'); await sleep(Math.min(ms || 400, 900)); $('box').classList.add('overfade'); } else if (name === 'fadein') { $('box').classList.remove('overfade'); f.classList.remove('on'); await sleep(Math.min(ms || 400, 900)); } else if (name === 'flash' || name === 'shake') { await sleep(150); } }, revealCards: async () => {},
+  // fx als Funktion: Zwischenszene auf der Karte, (CUT, S) => Promise (siehe CUT unten)
+  fx: async (name, ms) => { if (typeof name === 'function') { try { await name(CUT, S); } catch (e) { console.error('[Kampagne] fx warf:', e); } return; } const f = $('fade'); if (name === 'fadeout') { f.classList.add('on'); await sleep(Math.min(ms || 400, 900)); $('box').classList.add('overfade'); } else if (name === 'fadein') { $('box').classList.remove('overfade'); f.classList.remove('on'); await sleep(Math.min(ms || 400, 900)); } else if (name === 'flash' || name === 'shake') { await sleep(150); } }, revealCards: async () => {},
   applyReward: async (r) => { mutate(s => { if (r.coins) s.coins = Math.max(0, s.coins + r.coins); for (const f of r.flags || []) s.flags[f] = true; }); },
   duel: (step) => new Promise(res => {
     $('spk').hidden = false; $('spk').textContent = 'DUEL'; $('txt').className = '';
@@ -450,9 +453,9 @@ const runner = cmpMakeRunner(io);
 
 // ───────── Ablauf: Karte = Erkundung, Gespräch = Szene ─────────
 async function fade(fn){ const f = $('fade'); f.classList.add('on'); await sleep(300); await fn(); await sleep(70); $('box').classList.remove('overfade'); f.classList.remove('on'); }
-function setView(v){ view = v; $('app').classList.toggle('mapview', v === 'map');
+function setView(v){ view = v; $('app').classList.toggle('mapview', v === 'map'); $('app').classList.toggle('cutview', v === 'cut');
   // Zurück auf der Karte: die Szene davor ist vorbei, also keine offene Textbox mehr (weder die Szenen-Box noch eine Lesebox der Karte)
-  if (v === 'map') { $('txt').innerHTML = ''; $('spk').hidden = true; $('choices').innerHTML = ''; $('more').hidden = true; $('review').hidden = true; if (CMAP && CMAP.hideSay && !CMAP.panning) CMAP.hideSay(); } $('conv').hidden = v !== 'conv'; $('cactors').hidden = v !== 'conv'; $('mapRoot').hidden = v !== 'map'; if (CMAP) CMAP.pause(v !== 'map'); renderTop(); }
+  if (v === 'map') { $('txt').innerHTML = ''; $('spk').hidden = true; $('choices').innerHTML = ''; $('more').hidden = true; $('review').hidden = true; if (CMAP && CMAP.hideSay && !CMAP.panning) CMAP.hideSay(); } $('conv').hidden = v !== 'conv'; $('cactors').hidden = v !== 'conv'; $('mapRoot').hidden = v !== 'map' && v !== 'cut'; if (CMAP) CMAP.pause(v !== 'map'); renderTop(); }
 async function playScene(id, nested){
   const sc = STORY.scenes[id];
   if (!sc) { console.error('Scene missing', id); return null; }
@@ -503,6 +506,7 @@ async function conversation(fn, preset, keepLoc, instantBg){
   const enterConv = async () => { actors = []; lastSpoke = {}; (preset || []).forEach(id => { actors.push(id); lastSpoke[id] = hist.length; loadFig(id); }); speakerId = null; setBg(instantBg || roomBg() || (W.locations[S.location] || {}).background); setView('conv'); renderConv(); $('choices').innerHTML = ''; };
   if (instantBg) await enterConv(); else await fade(enterConv);   // instantBg: Szene beim Betreten einer Karte – gleich ihr Bild, keine Abblende
   try { await fn(); await afterScene(); } catch (e) { console.error(e); }
+  if (CMAP && CMAP.cutActive) CUT.end();   // eine Zwischenszene endet spätestens mit dem Gespräch
   await fade(async () => { actors = []; speakerId = null; $('choices').innerHTML = ''; $('box').classList.remove('choosing', 'picklive'); setView('map'); syncMap(pos, keepLoc); });
   busy = false; locationMusic(); refresh();
 }
@@ -669,6 +673,7 @@ function mapPeople(){
   for (const [lid, loc] of Object.entries(W.locations)) for (const o of (loc.objects || [])) {
     if (!cmpCond(S, o.when)) continue;
     if (S.flags['follow_' + o.sprite]) continue;
+    if (cutHide.has(o.sprite) || cutHideFix.has(o.sprite)) continue;   // spielt gerade in der Zwischenszene mit
     let spr = smallOf(o.sprite); const alert = o.alert != null && cmpCond(S, o.alert);
     if (alert) spr = bangSprite(spr, alertFrame === 1);
     const spot = o.spot ? (Array.isArray(o.spot) ? o.spot : (window.CalderaIsland && CalderaIsland.SPOTS[o.spot])) : null;
@@ -729,6 +734,65 @@ async function initMap(){
     setInterval(() => { if (CMAP && S && CMAP.setTime) CMAP.setTime(mapPhase(S.minutes), view !== 'map'); if (CMAP && CMAP.relight) CMAP.relight(); if (view === 'map') { alertFrame ^= 1; refreshMapPeople(); } }, 500);
   } catch (e) { console.warn('map failed', e); }
 }
+
+// ───────── Zwischenszenen auf der Karte (Cutscene) ─────────
+// Ansicht 'cut': die Karte statt eines Gesprächsbilds, darüber die Textbox; Rowan steuert nichts (engine.js: cutscene …).
+// Szenen steuern sie mit fx-Funktionen: { fx: (c) => c.walk(…) } (c = CUT). Wer mitspielt, steht nicht zugleich an seinem
+// Tagesplatz (cutHide). Wechsel Gespräch <-> Karte: 4×4-Bayer-Abdeckung in der Pixelgröße der Karte (keine Alpha-Blende).
+const cutHide = new Set(), cutHideFix = new Set();   // Mitspieler (Figuren der Szene) und weitere, die solange nicht an ihren Tagesplätzen stehen
+let cutBlank = null;
+const cutSprite = (id) => () => { const r = figs.get(id); return (r && r.small) || cutBlank || (cutBlank = blankSprite('#a79fc0')); };
+function cutInsetNow(){ try { const st = $('stage').getBoundingClientRect(), bx = $('box').getBoundingClientRect(); if (!st.height || !bx.height) return 0.36; return Math.max(0, Math.min(0.6, (st.bottom - bx.top) / st.height)); } catch (e) { return 0.36; } }
+function ditherCover(cover){
+  return new Promise(res => {
+    const stage = $('stage'); let ov = document.getElementById('cutCover');
+    if (!ov) { ov = document.createElement('div'); ov.id = 'cutCover'; ov.style.cssText = 'position:absolute;inset:0;z-index:24;pointer-events:none;background:#0d0b14'; stage.append(ov); }
+    const cv = stage.querySelector('#mapRoot canvas'), r = cv && cv.width ? cv.getBoundingClientRect().width / cv.width : 3, s = Math.max(2, Math.round(r || 3));
+    let k = cover ? 16 : 0;
+    const set = () => { const u = 'url(' + dissolveMask(s, k) + ')'; ov.style.webkitMaskImage = u; ov.style.maskImage = u; ov.style.webkitMaskSize = ov.style.maskSize = (4 * s) + 'px ' + (4 * s) + 'px'; };
+    ov.hidden = false; set();
+    const step = () => { k += cover ? -1 : 1; if (k < 0 || k > 16) { if (!cover) ov.hidden = true; res(); return; } set(); setTimeout(step, 33); };
+    setTimeout(step, 33);
+  });
+}
+const cutActor = (a) => { const id = a.id; cutHide.add(id); loadFig(id); return { id, name: '', sprite: cutSprite(id), at: a.at, face: a.face }; };
+const CUT = {
+  get on(){ return !!(CMAP && CMAP.cutActive); },
+  // start({ map, at: [tx, ty] (Rowan), actors: [{ id, at: [tx, ty] | [map, tx, ty] }], hide: [ids], cam }): Karte zeigen, Zwischenszene beginnen
+  async start(o){
+    if (!CMAP) return;
+    if (view === 'conv') await ditherCover(true);
+    try { CMAP.goTo(o.map, o.at[0], o.at[1]); } catch (e) {}
+    cutHide.clear(); cutHideFix.clear(); for (const id of o.hide || []) cutHideFix.add(id);
+    CMAP.cutscene({ actors: (o.actors || []).map(cutActor), inset: cutInsetNow() });
+    CMAP.cutPlace([{ id: 'rowan', at: o.at, face: o.face }]);
+    refreshMapPeople(true); setView('cut'); CMAP.cutInset(cutInsetNow()); if (o.cam) CMAP.cutCam(o.cam, { snap: true });
+    await sleep(60); if (document.getElementById('cutCover') && !$('cutCover').hidden) await ditherCover(false);
+  },
+  add(list){ if (!this.on) return; CMAP.cutAdd(list.map(a => Object.assign(cutActor(a), { map: a.map }))); refreshMapPeople(true); },
+  remove(ids){ if (!this.on) return; ids = [].concat(ids); CMAP.cutRemove(ids); ids.forEach(id => cutHide.delete(id)); refreshMapPeople(true); },
+  // Innenraum als Gespräch mit Hintergrund (bg wie background: "@campus_core__7", "trial_dome" …)
+  async conv(bg){ if (!this.on) return; CMAP.cutFinish(); if (view === 'cut') await ditherCover(true); actors = []; speakerId = null; renderConv(); setBg(bg); setView('conv'); await sleep(40); await ditherCover(false); },
+  // zurück auf die Karte (nach einem Innenraum)
+  async map(){ if (!this.on || view === 'cut') return; await ditherCover(true); setView('cut'); CMAP.cutInset(cutInsetNow()); await sleep(60); await ditherCover(false); },
+  async walk(moves, o){ if (!this.on) return; await this.map(); return CMAP.cutWalk(moves, o); },
+  async group(ids, to, o){ if (!this.on) return; if (!(o && o.instant)) await this.map(); return CMAP.cutGroup(ids, to, o); },
+  async cam(t, o){ if (!this.on) return; await this.map(); return CMAP.cutCam(t, o); },
+  place(list){ if (this.on) CMAP.cutPlace(list); },
+  face(id, f){ if (this.on) CMAP.cutFace(id, f); },
+  where(id){ return this.on ? CMAP.cutWhere(id) : null; },
+  async area(map, o){
+    if (!this.on) return; o = Object.assign({}, o);
+    if (view !== 'cut') { await ditherCover(true); setView('cut'); CMAP.cutInset(cutInsetNow()); o.dark = true; const p = CMAP.cutArea(map, o); setTimeout(() => { const c = $('cutCover'); if (c) c.hidden = true; }, 40); await p; }
+    else await CMAP.cutArea(map, o);
+    refreshMapPeople(true);
+  },
+  async look(map, from, to, o){ if (!this.on) return; await this.map(); await CMAP.cutLook(map, from, to, o); refreshMapPeople(true); },
+  async lookBack(){ if (!this.on) return; await CMAP.cutLookBack(); refreshMapPeople(true); },
+  // Ende: Rowan bleibt, wo er in der Szene steht (die Leute gehen an ihre Tagesplätze zurück)
+  end(){ if (!CMAP || !CMAP.cutActive) return; CMAP.cutFinish(); const w = CMAP.cutWhere('rowan'); CMAP.cutscene(null); cutHide.clear(); cutHideFix.clear(); const c = $('cutCover'); if (c) c.hidden = true; if (w) pendingMapTo = w; refreshMapPeople(true); },
+};
+window.ppCut = CUT;
 
 // ───────── Leiste unter der Karte ─────────
 function updateBar(){
@@ -882,7 +946,7 @@ function deckPanel(coll){
 
 document.addEventListener('keydown', (e) => {
   unlockAudio();
-  if (view !== 'conv' || !$('overlay').hidden) return;
+  if ((view !== 'conv' && view !== 'cut') || !$('overlay').hidden) return;
   const fb = document.activeElement && document.activeElement.tagName === 'BUTTON' ? document.activeElement : null;
   if ((e.key === ' ' || e.key === 'Enter') && fb && !fb.closest('#choices')) { e.preventDefault(); fb.blur(); advance(); return; }   // liegengebliebener Menü-Fokus
   if ((e.key === ' ' || e.key === 'Enter') && !fb) { e.preventDefault(); advance(); }
@@ -899,6 +963,7 @@ document.addEventListener('keydown', (e) => {
 }, true);
 document.addEventListener('pointerdown', unlockAudio, { once: true });
 $('box').addEventListener('click', () => advance());
+$('mapRoot').addEventListener('pointerdown', () => { if (view === 'cut') advance(); });
 try { if (new URLSearchParams(location.search).has('dev') || localStorage.getItem('academy_dev') === '1') $('app').classList.add('dev'); } catch (e) {}
 $('bBack').onclick = (e) => { e.stopPropagation(); back(); };
 $('bPresent').onclick = (e) => { e.stopPropagation(); toPresent(); };
