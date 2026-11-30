@@ -3748,13 +3748,18 @@ function HeroEiskruste({ quelleRef, breite, hoehe, rand, stil, schmilzt }) {
   const ref = useRef(null);
   useEffect(() => {
     let versuche = 0, raf = 0, aus = false;
+    // Die Quell-Leinwand (Figur) wird bis zu 30-mal gelesen, solange die Figur noch unsichtbar ist — direkt von ihr per getImageData lieferte Chrome die Meldung
+    // „Multiple readback operations … willReadFrequently". Darum je Versuch in eine kleine Software-Leinwand kopieren und dort lesen.
+    const kopie = document.createElement('canvas'); kopie.width = breite; kopie.height = hoehe;
+    const kg = kopie.getContext('2d', { willReadFrequently: true });
     const male = () => {
       raf = 0;
       if (aus) return;
       const cv = ref.current, quelle = quelleRef.current;
       if (!cv || !quelle) return;
       try {
-        const q = quelle.getContext('2d').getImageData(0, 0, breite, hoehe);
+        kg.clearRect(0, 0, breite, hoehe); kg.drawImage(quelle, 0, 0);
+        const q = kg.getImageData(0, 0, breite, hoehe);
         let sichtbar = false;
         for (let i = 3; i < q.data.length; i += 16) if (q.data[i] > 60) { sichtbar = true; break; }
         if (!sichtbar && versuche++ < 30) { raf = requestAnimationFrame(male); return; }
@@ -7260,12 +7265,18 @@ function portraetHeld(spieler) {
   const helden = spieler?.heroes || [];
   return helden[1]?.name || helden.find(h => h?.name)?.name || null;
 }
+// Pixel Academy: Figuren sind schmale Ganzkörper-Sprites (z. B. 18 × 33). Mittig ins Quadrat geschnitten zeigte der Rahmen
+// die Brust statt des Gesichts (Befund des Autors). Hochkant-Pixelbilder (klein, deutlich höher als breit) werden darum
+// oben ausgerichtet und scharf skaliert: Kopf und Schultern statt Oberkörper.
+const ppIstGanzkoerperSprite = (img) => !!img && img.naturalWidth > 0 && img.naturalWidth <= 64 && img.naturalHeight >= img.naturalWidth * 1.3;
 function HandPortraet({ src, bildKey, heroName, zustand, extraKlasse }) {
   const [kaputt, setKaputt] = useState(false);
-  useEffect(() => { setKaputt(false); }, [src]);
+  const [sprite, setSprite] = useState(() => typeof src === 'string' && src.indexOf('/academy/assets/sprites/') >= 0);
+  useEffect(() => { setKaputt(false); setSprite(typeof src === 'string' && src.indexOf('/academy/assets/sprites/') >= 0); }, [src]);
   if (src && !kaputt) {
     return <img key={bildKey || 'avatar'} src={src} onError={() => setKaputt(true)}
-      className={'game-hand-avatar game-hand-avatar-big' + (extraKlasse || '') + zustand} />;
+      onLoad={(e) => { if (ppIstGanzkoerperSprite(e.currentTarget)) setSprite(true); }}
+      className={'game-hand-avatar game-hand-avatar-big' + (sprite ? ' game-hand-avatar-figur' : '') + (extraKlasse || '') + zustand} />;
   }
   if (heroName && HeroArtCrop) {
     return (
@@ -7394,7 +7405,7 @@ function GoldSparkleEffect({ x, y }) {
     const speed = 12 + Math.random() * 25;
     return {
       dx: Math.cos(angle) * speed, dy: Math.sin(angle) * speed,
-      size: 3 + Math.random() * 5,
+      size: 3 + Math.random() * 3,
       color: ['#fad54a','#fad54a','#f7f7ad','#ffffff','#f29a3e'][Math.floor(Math.random() * 5)],
       delay: Math.random() * 150,
       dur: 400 + Math.random() * 400,
@@ -7403,10 +7414,13 @@ function GoldSparkleEffect({ x, y }) {
   return (
     <div style={{ position: 'fixed', left: x, top: y, pointerEvents: 'none', zIndex: 10100 }}>
       {/* Kein Aufleucht-Kreis (`anim-gold-flash`) mehr: er lag als einfarbige Scheibe über der Goldanzeige/Zone und verdeckte die Zahl; die Funken tragen den Effekt allein. */}
+      {/* Funken OHNE Schein und eckig (Al, 30.11.2026): der Schein (`box-shadow 0 0 6px`) der gemeinsamen Partikelklasse wird vom
+          Pixelierer zu harten Ringen — jeder Funke lag dann als deckende Scheibe mit Ringen auf der Goldanzeige. */}
       {sparkles.map((s, i) => (
         <div key={'gs'+i} className="anim-explosion-particle" style={{
           '--dx': s.dx + 'px', '--dy': s.dy + 'px', '--size': s.size + 'px',
           '--color': s.color, animationDelay: s.delay + 'ms', animationDuration: s.dur + 'ms',
+          boxShadow: 'none', borderRadius: 0,
         }} />
       ))}
     </div>
@@ -45674,14 +45688,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       setTimeout(() => playAnimation('gold_sparkle', abSel, { duration: 1400 }), 50);
       setTimeout(() => playAnimation('gold_sparkle', abSel, { duration: 1200 }), 250);
       setTimeout(() => playAnimation('gold_sparkle', abSel, { duration: 1000 }), 450);
-      // Sparkle on the gold counter after a short delay
-      setTimeout(() => {
-        const goldEl = document.querySelector(`[data-gold-player="${owner}"]`);
-        if (goldEl) {
-          playAnimation('gold_sparkle', goldEl, { duration: 1000 });
-          setTimeout(() => playAnimation('gold_sparkle', goldEl, { duration: 800 }), 200);
-        }
-      }, 400);
+      // Kein Effekt mehr auf der Goldanzeige (Al, 30.11.2026): Aktivieren/Anlegen einer Ability ändert kein Gold —
+      // dort zeigt sich nur, wenn sich das Gold wirklich ändert (Goldgewinn, Diebstahl, Geschenk, `play_gold_coins`).
     };
     // `bolt: true` macht aus dem geraden Strahl einen BLITZ (Als Vorgabe
     // 21.8. fuer Future Tech Barrage: „eine Salve von Blitzen, die vom
@@ -62780,8 +62788,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                     const tg = !isMe && tutorialGegner ? tutorialGegner : null;
                     const bild = tg ? tg.avatar : p.avatar;
                     const held = portraetHeld(p);
-                    if (bild) return (isMe || tg || !window.PlayerAvatar)
-                      ? <img src={bild} alt="" style={{ width: 32, height: 32, borderRadius: '50%', objectFit: 'cover' }} />
+                    const figur = typeof bild === 'string' && bild.indexOf('/academy/assets/sprites/') >= 0;   // Pixel Academy: Kopf statt Brust
+                    if (bild) return (isMe || tg || !window.PlayerAvatar || figur)
+                      ? <img src={bild} alt="" style={figur ? { width: 32, height: 32, borderRadius: '50%', objectFit: 'cover', objectPosition: '50% 0', imageRendering: 'pixelated' } : { width: 32, height: 32, borderRadius: '50%', objectFit: 'cover' }} />
                       : <window.PlayerAvatar name={p.username} src={bild} rank={p.avatarRank || 0} alt="" style={{ width: 32, height: 32, borderRadius: p.avatarRank ? 0 : '50%', objectFit: 'cover' }} />;
                     if (held && HeroArtCrop) return <HeroArtCrop heroName={held} width={56} />;
                     return null;

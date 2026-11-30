@@ -1,0 +1,427 @@
+{
+ "facts": {
+  "viktor_x_turned_back": {
+   "who": "viktor",
+   "cat": "event",
+   "deep": false,
+   "text": "At the ruins field one night he found an overgrown path running on north from the end of the avenue, walked ten steps along it and turned back: 'Not without a plan. Not without daylight.'"
+  },
+  "viktor_x_dream_counting": {
+   "who": "viktor",
+   "cat": "secret",
+   "deep": false,
+   "text": "On the island he dreams every night of his father's voice counting, never anywhere else; once it said he had grown taller, and he woke on the trail with his boots on."
+  },
+  "viktor_x_father_counted_tiles": {
+   "who": "viktor",
+   "cat": "family",
+   "deep": false,
+   "text": "His father counted tiles out loud in the field, every one; it drove his mother mad."
+  },
+  "viktor_x_mother_socks": {
+   "who": "viktor",
+   "cat": "family",
+   "deep": false,
+   "text": "His mother signed the Academy's settlement because she was told to; she sends him socks. Good socks."
+  },
+  "teobalt_x_no_umbra_file": {
+   "who": "teobalt",
+   "cat": "event",
+   "deep": false,
+   "text": "As a council delegate he found that the council keeps a file on every building except Umbra House, while the grounds budget pays every year for 'ridge property: locks and paint'."
+  },
+  "ashdown_x_hale_teacher": {
+   "who": "ashdown",
+   "cat": "relation",
+   "deep": false,
+   "text": "Asked about Professor Hale, she said only: 'He was my teacher.'"
+  },
+  "viktor_x_scullery": {
+   "who": "viktor",
+   "cat": "habit",
+   "deep": false,
+   "text": "He gets into Umbra House by a loose scullery shutter behind the house, through a gap in the north fence that he wires shut again behind him."
+  },
+  "josie_x_umbra_first_year": {
+   "who": "josie",
+   "cat": "history",
+   "deep": false,
+   "text": "The Umbra House kitchen rota, stopped nine years ago, has one name on it, four days running: J. Hart."
+  },
+  "rowan_x_inside_umbra": {
+   "who": "rowan",
+   "cat": "event",
+   "deep": false,
+   "text": "He has been inside Umbra House."
+  },
+  "ed_x_expedition_two": {
+   "who": "ed",
+   "cat": "event",
+   "deep": false,
+   "text": "His Expedition Number Two was Umbra House by daylight; he found the mended gap in the north fence: 'Somebody's been IN.'"
+  },
+  "noor_x_article4_note": {
+   "who": "noor",
+   "cat": "event",
+   "deep": false,
+   "text": "She found that in its third year the Academy added Umbra House to the Charter notes as a place no student may enter or be called to; she reads it as a rule against dares."
+  },
+  "tavita_x_ghost_matches": {
+   "who": "tavita",
+   "cat": "opinion",
+   "deep": false,
+   "text": "On the ghost light in Umbra House: 'Ghosts don't need matches.'"
+  },
+  "nathan_x_ghost_watch": {
+   "who": "nathan",
+   "cat": "event",
+   "deep": false,
+   "text": "He held a ghost watch on the Quad with a frying pan, 'in case', and called it a total success because he never needed the pan."
+  },
+  "viktor_x_reads_aloud": {
+   "who": "viktor",
+   "cat": "habit",
+   "deep": false,
+   "text": "He reads his father's handwriting aloud, and his accent changes when he does: 'I learned to talk from a book.'"
+  }
+ },
+ "sources": [
+  {
+   "key": "viktor_like_3",
+   "scene": "umb_ruins_night",
+   "file": "58-arc1-inside.js",
+   "day": 15,
+   "from": "22:00",
+   "to": "23:59",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Ruinen-Nacht (Tag 15, Fallback 17), Weg durch den Dschungel",
+   "note": "k49: Arc 1 Bewegung III"
+  },
+  {
+   "key": "viktor_like_10",
+   "scene": "umb_ruins_night",
+   "file": "58-arc1-inside.js",
+   "day": 15,
+   "from": "22:00",
+   "to": "23:59",
+   "how": "inferred",
+   "learner": "rowan",
+   "cond": "Ruinen-Nacht: Lampe halten oder eine Ecke mitzeichnen",
+   "note": "k49: Arc 1 Bewegung III"
+  },
+  {
+   "key": "viktor_x_turned_back",
+   "scene": "umb_ruins_night",
+   "file": "58-arc1-inside.js",
+   "day": 15,
+   "from": "22:00",
+   "to": "05:40",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Ruinen-Nacht: Pfad hinter der Allee, Viktor kehrt um",
+   "note": "k49: Arc 1 Bewegung III"
+  },
+  {
+   "key": "viktor_x_dream_counting",
+   "scene": "umb_ruins_night",
+   "file": "58-arc1-inside.js",
+   "day": 15,
+   "from": "22:00",
+   "to": "05:40",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Ruinen-Nacht, Feuer am Zeltplatz; nur mit viktor_journal_seen",
+   "note": "k49: Arc 1 Bewegung III"
+  },
+  {
+   "key": "viktor_x_father_counted_tiles",
+   "scene": "umb_ruins_night",
+   "file": "58-arc1-inside.js",
+   "day": 15,
+   "from": "22:00",
+   "to": "05:40",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Ruinen-Nacht: Option 'What was he counting?'",
+   "note": "k49: Arc 1 Bewegung III"
+  },
+  {
+   "key": "teobalt_x_no_umbra_file",
+   "scene": "umb_teobalt_list",
+   "file": "58-arc1-inside.js",
+   "day": 12,
+   "from": "12:00",
+   "to": "17:30",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Council Chamber oder Quad, werktags, mit Umbra-Vorwissen",
+   "note": "k49: Arc 1 Bewegung III"
+  },
+  {
+   "key": "teobalt_x_unexplained_list",
+   "scene": "umb_teobalt_list",
+   "file": "58-arc1-inside.js",
+   "day": 12,
+   "from": "12:00",
+   "to": "17:30",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Teobalt schreibt es auf seine Liste",
+   "note": "k49: Arc 1 Bewegung III"
+  },
+  {
+   "key": "ashdown_4",
+   "scene": "umb_ashdown_after",
+   "file": "58-arc1-inside.js",
+   "day": 17,
+   "from": "10:30",
+   "to": "17:00",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "nach Lore auf dem Quad bzw. Sprechstunde; Auslöser umb_tariq_told oder umb_ashdown_hale",
+   "note": "k49: Arc 1 Bewegung III"
+  },
+  {
+   "key": "ashdown_x_hale_teacher",
+   "scene": "umb_ashdown_after",
+   "file": "58-arc1-inside.js",
+   "day": 17,
+   "from": "10:30",
+   "to": "17:00",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Option 'Was he your friend?' (viktor_journal_seen und ashdown_first_name)",
+   "note": "k49: Arc 1 Bewegung III"
+  },
+  {
+   "key": "viktor_x_scullery",
+   "scene": "umb_scullery",
+   "file": "58-arc1-inside.js",
+   "day": 18,
+   "from": "22:30",
+   "to": "01:10",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Nacht in Umbra House (Tag 16–21, Standard Tag 18)",
+   "note": "k49: Arc 1 Bewegung III"
+  },
+  {
+   "key": "rowan_x_inside_umbra",
+   "scene": "umb_scullery",
+   "file": "58-arc1-inside.js",
+   "day": 18,
+   "from": "22:30",
+   "to": "01:10",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Wahl 'I'm coming in.'",
+   "note": "k49: Arc 1 Bewegung III"
+  },
+  {
+   "key": "rowan_x_inside_umbra",
+   "scene": "umb_scullery",
+   "file": "58-arc1-inside.js",
+   "day": 18,
+   "from": "22:30",
+   "to": "01:10",
+   "how": "seen",
+   "learner": "viktor",
+   "cond": "Viktor ist dabei",
+   "note": "k49: Arc 1 Bewegung III"
+  },
+  {
+   "key": "josie_x_umbra_first_year",
+   "scene": "umb_scullery",
+   "file": "58-arc1-inside.js",
+   "day": 18,
+   "from": "22:30",
+   "to": "01:10",
+   "how": "inferred",
+   "learner": "rowan",
+   "cond": "Küchenplan, nur mit umb_mulligan_sign (Schild J. HART · LICENSEE)",
+   "note": "k49: Arc 1 Bewegung III"
+  },
+  {
+   "key": "ed_x_expedition_two",
+   "scene": "umb_ed_two",
+   "file": "58-arc1-inside.js",
+   "day": 16,
+   "from": "14:30",
+   "to": "17:00",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Eds Expedition Nummer zwei am Zaun von Umbra House (Tag 16–18)",
+   "note": "k49: Arc 1 Bewegung III"
+  },
+  {
+   "key": "ed_x_expedition_two",
+   "scene": "umb_ed_two",
+   "file": "58-arc1-inside.js",
+   "day": 16,
+   "from": "14:30",
+   "to": "17:00",
+   "how": "seen",
+   "learner": "tomi",
+   "cond": "dabei",
+   "note": "k49: Arc 1 Bewegung III"
+  },
+  {
+   "key": "ed_x_expedition_two",
+   "scene": "umb_ed_two",
+   "file": "58-arc1-inside.js",
+   "day": 16,
+   "from": "14:30",
+   "to": "17:00",
+   "how": "seen",
+   "learner": "trixie",
+   "cond": "dabei",
+   "note": "k49: Arc 1 Bewegung III"
+  },
+  {
+   "key": "noor_x_article4_note",
+   "scene": "umb_noor_note",
+   "file": "58-arc1-inside.js",
+   "day": 18,
+   "from": "19:00",
+   "to": "20:30",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Charter Reading Group in der Bibliothek",
+   "note": "k49: Arc 1 Bewegung III"
+  },
+  {
+   "key": "noor_x_article4_note",
+   "scene": "umb_noor_note",
+   "file": "58-arc1-inside.js",
+   "day": 18,
+   "from": "19:00",
+   "to": "20:30",
+   "how": "told",
+   "learner": "junho",
+   "cond": "dabei",
+   "note": "k49: Arc 1 Bewegung III"
+  },
+  {
+   "key": "tavita_x_ghost_matches",
+   "scene": "umb_ghost_watch",
+   "file": "58-arc1-inside.js",
+   "day": 22,
+   "from": "22:15",
+   "to": "23:00",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Ghost Watch auf dem Quad",
+   "note": "k49: Arc 1 Bewegung III"
+  },
+  {
+   "key": "nathan_x_ghost_watch",
+   "scene": "umb_ghost_watch",
+   "file": "58-arc1-inside.js",
+   "day": 22,
+   "from": "22:15",
+   "to": "23:00",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Ghost Watch auf dem Quad",
+   "note": "k49: Arc 1 Bewegung III"
+  },
+  {
+   "key": "nathan_x_ghost_watch",
+   "scene": "umb_ghost_inside",
+   "file": "58-arc1-inside.js",
+   "day": 22,
+   "from": "21:50",
+   "to": "23:40",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Fassung B: Wache unter dem Baum, Nathans Pfanne von weitem",
+   "note": "k49: Arc 1 Bewegung III"
+  },
+  {
+   "key": "nathan_x_ghost_watch",
+   "scene": "umb_gw_tell",
+   "file": "58-arc1-inside.js",
+   "day": 23,
+   "from": "07:00",
+   "to": "11:00",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Nathan erzählt am Morgen, wenn Rowan nicht dabei war",
+   "note": "k49: Arc 1 Bewegung III"
+  },
+  {
+   "key": "tavita_x_ghost_matches",
+   "scene": "umb_gw_tell",
+   "file": "58-arc1-inside.js",
+   "day": 23,
+   "from": "07:00",
+   "to": "11:00",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Nathan erzählt am Morgen (mit Tavitas Satz)",
+   "note": "k49: Arc 1 Bewegung III"
+  },
+  {
+   "key": "viktor_x_reads_aloud",
+   "scene": "umb_storm",
+   "file": "58-arc1-inside.js",
+   "day": 23,
+   "from": "19:20",
+   "to": "21:00",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Sturmabend, Hinterzimmer der Küche; nur mit viktor_journal_seen",
+   "note": "k49: Arc 1 Bewegung III"
+  },
+  {
+   "key": "viktor_x_mother_socks",
+   "scene": "umb_storm",
+   "file": "58-arc1-inside.js",
+   "day": 23,
+   "from": "19:20",
+   "to": "21:00",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Option 'What about your mother?'",
+   "note": "k49: Arc 1 Bewegung III"
+  },
+  {
+   "key": "rowan_x_hands_shake",
+   "scene": "umb_storm",
+   "file": "58-arc1-inside.js",
+   "day": 23,
+   "from": "19:20",
+   "to": "21:00",
+   "how": "told",
+   "learner": "viktor",
+   "cond": "Tausch nach umb_owes_secret",
+   "note": "k49: Arc 1 Bewegung III"
+  },
+  {
+   "key": "rowan_x_online_handle",
+   "scene": "umb_storm",
+   "file": "58-arc1-inside.js",
+   "day": 23,
+   "from": "19:20",
+   "to": "21:00",
+   "how": "told",
+   "learner": "viktor",
+   "cond": "Tausch nach umb_owes_secret",
+   "note": "k49: Arc 1 Bewegung III"
+  },
+  {
+   "key": "rowan_1",
+   "scene": "umb_storm",
+   "file": "58-arc1-inside.js",
+   "day": 23,
+   "from": "19:20",
+   "to": "21:00",
+   "how": "told",
+   "learner": "viktor",
+   "cond": "Tausch nach umb_owes_secret",
+   "note": "k49: Arc 1 Bewegung III"
+  }
+ ],
+ "rel": []
+}

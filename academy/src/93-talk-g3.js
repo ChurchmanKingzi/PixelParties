@@ -711,6 +711,9 @@ scene("talk_teobalt_day2", {
     { when: AFT(9), say: "teobalt", text: "\"Orientation ran nine minutes over. I timed it. I don't blame the Chancellor. Nine minutes is the length of a good argument.\"" },
     Object.assign({}, LEARN("teobalt_x_measures"), { when: AFT(9) }),
     { when: AFT(12), say: "teobalt", text: "\"Classes tomorrow. First bell at twenty to nine. Check the timetable on the Lecture Hall door; it's been changed twice since breakfast and nobody has said so.\"" },
+    // Echo der Tour (Beat N, Nordblick auf Umbra House)
+    { when: AND(F("or_umbra_seen"), AFT(12)), say: "teobalt", text: "\"I keep a list of things nobody here has explained.\" He turns the clipboard so you can see how much of the page is already used. \"It's day two. It's a long list.\"" },
+    Object.assign({}, LEARN("teobalt_x_unexplained_list"), { when: AND(F("or_umbra_seen"), AFT(12)) }),
     { choice: [
       { text: "\"Any rota for today?\"", steps: [{ say: "rowan", text: "\"Any rota for today?\"" }, { say: "teobalt", text: (s) => "\"Three things. One: Orientation. Two: the tour. Three: lunch, which I've put on the rota for everybody who forgets lunch.\" He glances at you. \"You're on it." + (KNOWS(s, "teobalt_x_teal") ? " Teal." : "") + "\"" }, LEARN("teobalt_habit", "teobalt_x_rotas")] },
       { text: "\"How's the room document?\"", when: F("rel_junho_teobalt"), steps: [{ say: "rowan", text: "\"How's the room document?\"" }, { say: "teobalt", text: "\"Version seven. There's a section now called 'Sounds'. Jun-ho hums when he's sorting; I click my pen. We've agreed that we'll both stop, and neither of us has.\"" }, { say: "teobalt", text: "\"It's holding, though. We had a disagreement about the window at six this morning, and the document won.\"" }, LEARN("junho_3", "junho_x_rooms_with_teobalt", "teobalt_x_pen_click"), AFF("teobalt", 1, "Asked after the room document"), NOTE("teobalt", "His room document with Jun-ho is on version seven and has a section called \"Sounds\".")] },
@@ -1060,7 +1063,7 @@ POOL.cas = [
   { w: HASE("cas"), t: (s) => { const e = NEXTE(s, "cas"); return "\"Coming up, folks: " + e.what + ", " + e.when + ", " + e.where + ". The box will be there. The box is always there.\""; } },
   { w: AND(AMB("rafa", "kitchen"), MT("rafa")), t: "\"Rafa's down in Mama's kitchen till six. If you walk past, he'll feed you. That's not a warning. It's a forecast.\"" },
   { w: AND(FROM(9), (s) => DOW(s) === 1 || DOW(s) === 4), t: "\"The Top Deck's live tonight, folks, seven o'clock, from the studio. Ladder predictions, ones to watch, a rules quiz. Bex reads the bottom of the board too. Nobody else does.\"" },
-  { w: AND(MORN, (s) => DOW(s) === 2 || DOW(s) === 5), t: "\"Ferry day! The Second Chance comes in mid-morning and goes out at midday. Post, parcels, a visiting doctor on Wednesdays. I'll be on the pier. Somebody has to see her in properly.\"" },
+  { w: AND(MORN, (s) => DOW(s) === 2 || DOW(s) === 5), t: "\"Ferry day! The Second Chance comes in mid-morning and goes out at midday. Post, parcels, everybody's shopping from the mainland. I'll be on the pier. Somebody has to see her in properly.\"" },
   { w: EVE, t: "\"And at Mulligan Point the lamp's on, folks. One long, two short, every eleven seconds. Reliable as a referee. More reliable than most.\"" },
   { w: WKE, t: "\"The board's top line hasn't moved all season, folks. Mann, first, two years running. She's off the island again this weekend, playing for money. The box would give a great deal to call one of those.\"" },
   { w: FROM(3), t: (s) => "\"And from the bottom of the ladder, a brave move by the Wildcard, " + (RW(s) ? "holding his line against all comers." : "climbing a rung at a time.") + " The box is keeping an eye. The box keeps two.\"" },
@@ -2640,7 +2643,7 @@ scene("talk_victoria_evening1", {
 scene("talk_victoria_day2", {
   steps: [
     ...OPEN("victoria", "day2"),
-    { when: AFT(9), say: "victoria", text: "\"Orientation lasted three hours. I sat at the end of a row. Nobody climbed over me.\" This, with deep satisfaction. \"Pippa moved four hundred times. I counted forty and then decided to stop.\"" },
+    { when: AFT(9), say: "victoria", text: "\"Orientation lasted three hours. I sat at the end of a row, so nobody had to climb over me to get to their seat.\" This, with deep satisfaction. \"Pippa moved four hundred times. I counted forty and then decided to stop.\"" },
     Object.assign({}, LEARN("victoria_x_chose_end_of_row"), { when: AFT(9) }),
     { when: BEF(9), say: "victoria", text: "\"Orientation at nine. The end of a row. It is on the card, and so it will be so.\"" },
     { say: "victoria", text: "\"The board this morning was very loud. It sounds like a great many cards shuffled by somebody who does not care for them.\" A pause. \"Ophelia stood behind me while it clattered. She did not touch my shoulder. She very nearly did.\"" },

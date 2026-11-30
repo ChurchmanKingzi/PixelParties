@@ -153,12 +153,13 @@ const MEET = {
     TELL("rox", "rowan_x_wildcard", "rowan_x_placement_record"),
     MET("rox", "Coach Delgado")],
   camille: [
-    { text: "A young woman in a pale green scrub top looks up from a chart, a pink clip losing its fight with her hair." },
-    { say: "camille", alias: "Nurse in green scrubs", text: "\"Hello. You're not bleeding, so you're either lost or curious. I'm Nurse Moreau. Sit anywhere that isn't a bed.\"" },
+    { text: "A young woman in a white nurse's uniform and cap looks up from a chart, a pink clip losing its fight with her hair." },
+    { say: "camille", alias: "Nurse in a white cap", text: "\"Hello. You're not bleeding, so you're either lost or curious. I'm Nurse Moreau. Sit anywhere that isn't a bed.\"" },
     MET("camille", "Nurse Moreau")],
   ashdown: [
     { text: "A woman in a sun-faded field vest with too many pockets, a pencil stuck through the knot of her auburn hair." },
     { say: "ashdown", alias: "Woman in a field vest", text: "\"Imogen Ashdown, Lore and History of the Game. You're the late admission. Welcome to Caldera Key; please don't climb anything.\"" },
+    { flag: "ashdown_first_name" },
     LEARN("ashdown_1"),
     TELL("ashdown", "rowan_x_wildcard"),
     MET("ashdown", "Prof. Ashdown")],
@@ -322,6 +323,7 @@ const CHAT = {
     "\"Bulk's at the back. A coin a card. Best deal on the island.\"",
     "\"Shop's open nine till eight, half past nine on Fridays, shut on Mondays.\"",
     "\"Sleeves. Have you got sleeves? Sleeve the thing.\"",
+    { when: (s) => s.day >= 6, t: "\"Old Grieve at the light pulled the Founder off the north shore, fifty years back. Half dead, they say.\" He pushes his glasses up. \"Ask either of them and you'll get two different stories. I've heard both. I sell neither.\"" },
     "\"Hot one. Don't leave your deck box on a windowsill. Cards warp.\"",
   ],
   mika: [
@@ -330,6 +332,7 @@ const CHAT = {
     "\"Gossip's currency. I give fair change.\"",
     "\"The Judge Circle's Mondays at seven, up the hill. I come up for it. Say hi.\"",
     "\"Say hello before you ask a price. That's the whole secret.\"",
+    { when: (s) => s.day >= 14, t: "\"Free gossip, since you say hello first: Josie at the Mulligan used to wear a smoke-gray collar. Up the hill, years back.\" A slow look. \"Don't bring it up. That part's free too.\"" },
     { when: ON(/^town_north__2$/), t: "\"Hot in here. Dex won't open the back door. 'Sea air warps foils.' He's right. I'm still hot.\"" },
   ],
   josie: [
@@ -338,6 +341,7 @@ const CHAT = {
     "\"Ginger beer's still ginger beer.\"",
     "\"Not Tuesday. Tuesday the Mulligan rests.\"",
     "\"Boats came in heavy today. The whole harbor smells of money and squid.\"",
+    { when: (s) => s.day >= 22, t: "\"Boats coming in late say there's a lantern on the jungle trail some nights. The keeper, walking his rounds.\" She wipes the same ring off the bar twice. \"Let him walk.\"" },
     { when: (s) => DOW(s) === SAT, t: "\"Last cart up the hill goes at half past nine on Saturdays. I'm not your mother. I'm just telling you.\"" },
   ],
   oru: [
@@ -884,7 +888,7 @@ scene("talk_camille_post_placement", {
 scene("talk_camille_evening1", {
   steps: [
     ...HEAD("camille", "talk_camille_evening1", MEET.camille),
-    { text: "The infirmary at night: one lamp over the desk, the ward dark behind it, and Nurse Moreau writing up the day in a cardigan over her scrubs." },
+    { text: "The infirmary at night: one lamp over the desk, the ward dark behind it, and Nurse Moreau writing up the day in a cardigan over her uniform, the cap on the desk beside her." },
     { say: "camille", text: "\"Evening. You've had supper? Good. Mama Odalys would have told me if you hadn't. She has my number in a way that I find alarming.\"" },
     { say: "camille", text: (s) => PLACEMENT(s).wins >= 2 ? "\"A good first day, I hear. Good days keep people awake as well as bad ones. Lie down anyway.\"" : "\"A long first day, I hear. Long days are over at midnight whether you like them or not. Help them along: lie down.\"" },
     { choice: [
@@ -1026,7 +1030,7 @@ scene("talk_camille_tod", {
   steps: [
     ...HEAD("camille", "talk_camille_tod", MEET.camille),
     { when: (s) => s.day !== (s.vars.tod_day || 0), jump: "after" },
-    { text: "The infirmary lamp is still lit. Nurse Moreau sits at the desk in a cardigan over her scrubs, a mug gone cold beside her chart." },
+    { text: "The infirmary lamp is still lit. Nurse Moreau sits at the desk in a cardigan over her uniform, a mug gone cold beside her chart." },
     { say: "camille", text: "\"A late night on the beach? I could hear it from here. Nobody's hurt, I hope. Nobody's too sad?\"" },
     TELL("camille", "rowan_x_at_truth_or_dare"),
     { say: "camille", text: "\"Water, then bed. Whatever you heard tonight will still be true in the morning, and you'll carry it better after some sleep.\"" },
@@ -1068,7 +1072,8 @@ scene("talk_ashdown_post_placement", {
 scene("talk_ashdown_day2", {
   steps: [
     ...HEAD("ashdown", "talk_ashdown_day2", MEET.ashdown),
-    { text: "Prof. Ashdown's office door stands open: maps pinned three deep, a tray of potsherds labeled in a tiny hand, and a kettle that has seen fieldwork." },
+    { text: "Prof. Ashdown's office door stands open, a small brass plate on it: PROF. IMOGEN ASHDOWN · LORE & HISTORY. Inside, maps pinned three deep, a tray of potsherds labeled in a tiny hand, and a kettle that has seen fieldwork." },
+    { flag: "ashdown_first_name" },
     { say: "ashdown", text: "\"I had four minutes at Orientation and spent three of them on the reading list. Nobody wrote it down. I've pinned it to the door, for the brave.\"" },
     { say: "ashdown", text: "\"Lore and History is tomorrow at nine, in the Lecture Hall. Two pencils. And the Club Fair is tomorrow afternoon, round the fountain, if you need somewhere to put your energy.\"" },
     { choice: [

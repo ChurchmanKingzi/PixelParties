@@ -211,6 +211,7 @@ scene("arrival_hub", {
 });
 
 scene("arrival_bow", {
+  background: "ferry_deck",
   steps: [
     { clear: true },
     { enter: "nathan" },
@@ -449,6 +450,7 @@ scene("arrival_bow", {
 });
 
 scene("arrival_stairs", {
+  background: "ferry_deck",
   steps: [
     { clear: true },
     { enter: "gideon" },
@@ -818,6 +820,7 @@ scene("arrival_stairs", {
 });
 
 scene("arrival_stern", {
+  background: "ferry_stern",   // am Heck
   steps: [
     { clear: true },
     { enter: "jessica" },
@@ -1183,6 +1186,7 @@ scene("arrival_stern", {
 });
 
 scene("arrival_mid", {
+  background: "ferry_deck",
   steps: [
     { clear: true },
     { enter: "georgie" },
@@ -1543,6 +1547,7 @@ scene("arrival_mid", {
 });
 
 scene("arrival_finale", {
+  background: "ferry_deck",   // zurück an der Reling vorn
   steps: [
     { clear: true },
     {

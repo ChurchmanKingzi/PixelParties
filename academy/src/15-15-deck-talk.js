@@ -1494,7 +1494,7 @@ scene("post_marit", {
     { say: "marit", text: "\"That was lovely. Thank you for letting me. Your Storm was very hard to play around.\"" },
     {
       say: "rowan",
-      text: "\"I held Chain Lightning for three turns and you discarded two Cute Cats. I thought I had you, and then the Cute Bird died and the Phoenix came back.\""
+      text: "\"I held Boiling Oil for three turns and you discarded two Cute Cats. I thought I had you, and then the Cute Bird died and the Phoenix came back.\""
     },
     {
       say: "marit",

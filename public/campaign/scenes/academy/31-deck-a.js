@@ -1513,6 +1513,7 @@ scene("chat_viktor", {
 });
 
 scene("isle_ed", {
+  background: "commons_shore",   // hinter der Bungalow-Reihe, am Strand
   steps: [
     { when: (s)=>!!s.flags["isle_ed_done"], jump: "later" },
     { text: "Behind the bungalow row the sand runs down to the cove in one long white slope. A pair of boots is standing at the foot of a palm tree, side by side, as if waiting for a bus." },
@@ -1586,6 +1587,7 @@ scene("isle_ed", {
 });
 
 scene("isle_viktor", {
+  background: "commons_shore",   // Westende der Bucht, Flutlinie
   steps: [
     { when: (s)=>!!s.flags["isle_viktor_done"], jump: "later" },
     { text: "At the west end of the cove, where the bungalows give out and the sand turns to black rock, a man in a wide-brimmed hat stands exactly on the tide line with a map in one hand and a brass compass in the other." },
@@ -1677,6 +1679,7 @@ scene("isle_viktor", {
 });
 
 scene("isle_georgie", {
+  background: "trial_domes_plaza",   // Rasen vor den Trial Domes
   steps: [
     { when: (s)=>!!s.flags["isle_georgie_done"], jump: "later" },
     { text: "The lawn by the Trial Domes is dotted with white-and-gold collars, standing about in twos and threes and pretending not to watch the doors." },

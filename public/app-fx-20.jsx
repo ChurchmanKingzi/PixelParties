@@ -123,22 +123,13 @@ function ppFx20Zunge(g, cx, by, B, H, form, schief, pal, grenz, weich, a) {
 }
 
 // ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
-//  Gold Sparkle (`gold_sparkle`; dieselbe Komponente für `puppet_swap_laki`, `puppet_luck`, `evolution_counter`) — PIXELART. Ein Goldblitz aus drei harten Ringen (hell, gold, orange) wächst
-//  in 500 ms (.3 → 1,3 → 1,6, blendet aus), dazu zwölf Goldkörner (3–8 px, ab 0–150 ms, 400–800 ms), die in alle Richtungen stieben und schrumpfen. Wie vorher: Mitte = Zonenmitte.
+//  Gold Sparkle (`gold_sparkle`; dieselbe Komponente für `puppet_swap_laki`, `puppet_luck`, `evolution_counter`) — PIXELART. Zwölf Goldkörner (3–8 px, ab 0–150 ms, 400–800 ms),
+//  die in alle Richtungen stieben und schrumpfen. Wie vorher: Mitte = Zonenmitte.
+//  KEIN Goldblitz mehr (Al, 30.11.2026): die drei wachsenden Scheiben (hell, gold, orange) lagen deckend über der Goldzahl — „diese Scheibe ist falsch“.
 // ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
-const PP_FX20_GOLD = ['#f7f7ad', '#fad54a', '#f29a3e'].map(ppHex);
 const PP_FX20_GOLDKORN = ['#fad54a', '#fad54a', '#f7f7ad', '#ffffff', '#f29a3e'].map(ppHex);
 const ppFx20GoldSparkle = ppR1Leinwand((g, t, sz, te) => {
-  const S = sz.S, cx = sz.cx, cy = sz.cy, C = PP_FX20_GOLD;
-  const u = t / 500;
-  if (u <= 1) {
-    const sc = ppFx20Kf(u, [[0, 0.3], [0.5, 1.3], [1, 1.6]]), a = ppFx20Kf(u, [[0, 1], [0.5, 0.6], [1, 0]]);
-    if (a > 0.03) {
-      g.disc(cx, cy, 19.2 * sc / S, C[2], a);
-      g.disc(cx, cy, 13 * sc / S, C[1], a);
-      g.disc(cx, cy, 6.2 * sc / S, C[0], a);
-    }
-  }
+  const S = sz.S, cx = sz.cx, cy = sz.cy;
   for (const s of te.funken) {
     const k = (t - s.delay) / s.dur;
     if (k < 0 || k > 1) continue;

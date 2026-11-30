@@ -60,11 +60,11 @@
 (function (world, scene) {
 const W = STORY.world, L = W.locations;
 if (L.lecture_hall) {
-  L.lecture_hall.background = "@campus_core__1";                          // kein gemaltes Bild: der Raum selbst als Kulisse
+  L.lecture_hall.background = "lecture_hall";                             // das gemalte Bild des Hörsaals
   // Durch die Tür vom Quad: eine Minute (sonst zehn, und wer um 08:55 an der Tür steht, käme zu spät)
   L.lecture_hall.travelFrom = Object.assign({}, L.lecture_hall.travelFrom, { quad: 1, clock_tower: 1, library: 2, classroom: 2, faculty_wing: 2 });
 }
-const HALL_BG = "@campus_core__1";
+const HALL_BG = "lecture_hall";
 const HM = (t) => { const p = t.split(":"); return (+p[0]) * 60 + (+p[1]); };
 const D2 = (s) => s.day === 2;
 const F = (k) => (s) => !!s.flags[k], NF = (k) => (s) => !s.flags[k];
@@ -292,6 +292,25 @@ scene("or_board", {
   ]
 });
 
+// Die Ladder noch einmal ERKLÄRT (Wunsch des Autors: wer Santángels Eröffnung um 08:05 verpasst hat, bekommt sie im Saal
+// ausführlich, nicht als Stichwortliste). Wer sie gehört hat, bekommt nur die kurze Zusammenfassung.
+const LADDER_AGAIN = (tag, shortText) => [
+  { when: (s) => !!s.flags["or_season_seen"], text: shortText },
+  { when: (s) => !!s.flags["or_season_seen"], jump: "ladder_again_" + tag },
+  SAY("santangel", "\"One Ladder for the whole Academy. Every student, every year, every major: a hundred and forty-four lines on the board under the clock tower. Line one is the best player on this island. Line one hundred and forty-four is somebody who is about to get better.\""),
+  SAY("santangel", "\"You challenge upward or downward, but only within twenty lines of your own. Say the name, aloud, to the person's face. A challenge spoken within range stays in range, whoever moves before the game is played.\""),
+  SAY("santangel", "\"You play in a Trial Dome, booked at the desk, or at a table on the Terraces. No other ranked tables exist. A game in a corridor is a game in a corridor.\""),
+  SAY("santangel", "\"If the lower line wins, the two of you swap lines. If the higher line wins, nothing moves; the higher line has merely defended it. Nobody ever loses places for accepting a challenge, only for losing one.\""),
+  SAY("santangel", "\"After the game you both take it to the registrar.\" He nods at the front row, where Zeynep lifts her stamp an inch. \"Stamped, it happened. Unstamped, it did not. Do not come to me about games that did not happen.\""),
+  LEARN("zeynep_1"),
+  SAY("santangel", "\"The board moves with every stamped result. Every morning at a quarter to eight it also runs the whole list through once, top to bottom: new lines, changed lines, penalties. Every Monday a printed sheet goes up beside it, for those of you who like to hold a thing in your hand.\""),
+  SAY("santangel", "\"Why it matters: on the snapshot dates, the top eight lines qualify for the events that matter. Cups, invitations, the Battle Team's tryouts. The first snapshot is the thirty-first day of term. Count backward from that.\""),
+  SAY("santangel", "\"Your deck list is registered with the council. Changes are made at their desk in the afternoons and count from the next morning, never during the day you change them.\""),
+  SAY("santangel", "\"And one thing that is not the Ladder: inside each major there is a Standing list. It decides where you live next year. The Ladder decides who you are.\" A pause. \"That is all. I promise you nothing above adequate.\""),
+  LEARN("santangel_x_season_rules", "santangel_2"),
+  { label: "ladder_again_" + tag }
+];
+
 // Die Tafel lesen (Stelle am Uhrturm, Tag 2)
 scene("or_board_read", {
   background: "quad",
@@ -303,8 +322,11 @@ scene("or_board_read", {
     N((s) => ROWS(s, 127, 135)),
     N((s) => ROWS(s, 136, 144)),
     N((s) => "Yours: " + MYRANK(s) + " " + lineOf(s, "rowan") + " Within twenty places: " + Math.max(1, MYRANK(s) - 20) + " to " + Math.min(144, MYRANK(s) + 20) + "."),
-    { when: (s) => !s.flags["or_read_viktor"], text: "One first-year line has nobody standing under it all morning: HALE, V. Its owner has better things to do this morning than read about himself." },
-    { flag: "or_read_viktor" },
+    // Wer weder Santángel noch den Saal gehört hat: der Aushang unter der Tafel erklärt die Ladder vollständig
+    { when: (s) => !s.flags["or_season_seen"] && !(s.know && s.know.r && s.know.r["santangel_x_season_rules"] != null), text: "Under the board, behind glass, a typed notice: LADDER, SEASON ONE. One list for every student, all years and majors, a hundred and forty-four lines. You may challenge anyone within twenty lines of your own, by name and aloud; a challenge spoken in range stays in range." },
+    { when: (s) => !s.flags["or_season_seen"] && !(s.know && s.know.r && s.know.r["santangel_x_season_rules"] != null), text: "Play in a booked Trial Dome or at a table on the Terraces. If the lower line wins, the lines swap; if the higher line wins, nothing moves. Both players take the result to the registrar: stamped, it happened; unstamped, it did not." },
+    { when: (s) => !s.flags["or_season_seen"] && !(s.know && s.know.r && s.know.r["santangel_x_season_rules"] != null), text: "The board moves with every stamped result and runs the whole list each morning at 7:45. A printed sheet every Monday. On snapshot dates the top eight qualify for events; the first snapshot is Day 31. Deck lists change at the council desk, from the next morning." },
+    Object.assign(LEARN("santangel_x_season_rules"), { when: (s) => !s.flags["or_season_seen"] }),
     { time: 2 }
   ]
 });
@@ -330,7 +352,7 @@ scene("or_season", {
     N("Beside you, Nathan's hand shoots up and doesn't wait to be called on."),
     SAY("nathan", "\"Sir! Does she actually EXIST?\" He points at line one. \"Because nobody's SEEN her, sir, I've asked everybody!\""),
     N("A laugh goes around the Quad, the relieved kind. Prof. Santángel lets it finish."),
-    SAY("santangel", "\"She exists, Mr. Whisper. She is training.\" He glances up at the gap under the name, and away. \"Climb, and you may ask her yourself.\""),
+    SAY("santangel", "\"She exists, Mr. Whisper. This week she is abroad, playing a tournament.\" He glances up at the gap under the name, and away. \"Climb, and you may ask her yourself.\""),
     WITNESS(["rowan", "santangel", "zeynep", "magnus"], "nathan_x_asked_lilia"),
     { choice: [
       { text: "\"When does 'within twenty' count: when it's said, or when it's played?\"", steps: [
@@ -731,8 +753,8 @@ scene("or_hall", {
     SAY("vicar", "\"The three majors.\""),
     N("Prof. Santángel again. Beside the pit, next to his chair, stands a second chair, empty, with a folded card on the seat: L. MANN."),
     SAY("santangel", "\"Competitive Play. The red jackets, and the largest of the three. Hours at a real table, in front of real people, and a life on the Ladder. It decides your events, your name and in the end your career.\""),
-    SAY("santangel", "\"The Ladder forgives everything except not playing.\" He lets that sit. \"The captain apologizes. She is training.\""),
-    LEARN("santangel_x_forgives", "lilia_x_empty_chair"),
+    SAY("santangel", "\"The Ladder forgives everything except not playing.\" He lets that sit. \"The captain apologizes. She is abroad this week, playing a tournament, and sends the hall her regards.\""),
+    LEARN("santangel_x_forgives", "lilia_x_empty_chair", "lilia_x_abroad_orientation"),
     N("[[dom|A neat boy in an ironed red jacket]] stands up, takes an index card from his breast pocket and reads it off, word for word, with no inflection at all."),
     MET("dom", "Dominic Achterberg"),
     SAY("dom", "\"'Welcome to the Academy. The Ladder is open to all of you, and so, in time, is the team. Play every game you can, and look after each other.'\" He puts the card away. \"End of message.\""),
@@ -742,7 +764,7 @@ scene("or_hall", {
     IF(SEAT("back"), PHOTO("or_lilia_chair", "the captain's empty chair at Orientation, a folded card on the seat: L. MANN", { who: ["dom"] })),
     N("Game Design has no Founder to present it. Instead a third-year in pajama trousers and a gold jacket comes down with ink to the second knuckle of every finger, and hums, twice, before she speaks."),
     MET("wren", "Wren Ishikawa"),
-    SAY("wren", "\"Mm. Mm-hm. Wren. I'm standing in for Chuck.\" A small wave at the empty armchair. \"Game Design: you design cards, cost them, word them, print them and playtest them until they stop lying to you. Design Contest in the first term. The winner gets printed.\""),
+    SAY("wren", "\"Mm. Mm-hm. Wren. I'm standing in for Chuck.\" A small wave at the empty armchair. \"Game Design: you design cards, balance them, word them, print them and playtest them until they stop lying to you. Design Contest in the first term. The winner gets printed.\""),
     LEARN("wren_x_stand_in", "wren_habit"),
     N("Then Ms. Laurent again, for the black jackets."),
     SAY("vivienne", "\"Auxiliary, darlings. Commentary, judging and refereeing, table and hologram tech, event staff. Without us, a final is two people at a table in an empty room.\""),
@@ -751,7 +773,7 @@ scene("or_hall", {
     SAY("bex", "\"BREAKING: The Top Deck goes back on air next week. Tuesdays and Fridays. Be interesting, and I'll find you.\""),
     LEARN("bex_habit", "bex_1"),
     SAY("vicar", "\"The Ladder, for those of you who were not on the Quad at five past eight.\""),
-    N("Prof. Santángel gives it again, more slowly: one Ladder, a hundred and forty-four lines, twenty places either way, the stamp, the morning run at a quarter to eight, the Monday sheet, the top eight. Each major's own Standing list decides next year's dorm. He doesn't once say 'adequate'."),
+    ...LADDER_AGAIN("b3", "Prof. Santángel gives it again, more slowly, for the ones who missed it: one Ladder, a hundred and forty-four lines, twenty places either way, the stamp, the morning run at a quarter to eight, the Monday sheet, the top eight. Each major's own Standing list decides next year's dorm. You know it already; you listen anyway."),
     LEARN("santangel_x_season_rules"),
     N("Then a girl with a ledger and a key on a string around her neck."),
     MET("imara", "Imara Adeyemi"),
@@ -782,7 +804,7 @@ scene("or_hall", {
     LEARN("blum_x_grades", "blum_x_lost_notes", "blum_habit"),
     N("Without the notes the talk gets better: odds, how often a good player loses anyway, why that's not the same as luck. When the lights come up three people are disappointed."),
     AT(HM("10:20")),
-    N("The side door opens and a nurse in green scrubs slips in, a little out of breath, sleeves pushed up."),
+    N("The side door opens and a nurse in a white uniform and a white cap with a green cross slips in, a little out of breath."),
     SAY("vicar", "\"Nurse Moreau.\""),
     MET("camille", "Nurse Moreau"),
     SAY("camille", "\"Infirmary.\"", {}),
@@ -804,7 +826,7 @@ scene("or_hall", {
     { when: (s) => s.minutes >= HM("10:04"), jump: "b3dark" },
     AT(HM("10:00")),
     SAY("vicar", "\"The Ladder, for those of you who were not on the Quad at five past eight.\""),
-    N("Prof. Santángel gives it again, slowly: one Ladder, a hundred and forty-four lines, twenty places either way, the stamp, the morning run at a quarter to eight, the Monday sheet, the top eight."),
+    ...LADDER_AGAIN("b3late", "Prof. Santángel gives it again, slowly: one Ladder, a hundred and forty-four lines, twenty places either way, the stamp, the morning run at a quarter to eight, the Monday sheet, the top eight. You heard it on the Quad; it sounds the same in here."),
     LEARN("santangel_x_season_rules"),
     N("Then a girl with a ledger talks for eleven minutes about Smug Coins, the job board, fines and receipts. Three people take notes; she counts them."),
     LEARN("imara_x_credits_talk"),
@@ -815,7 +837,7 @@ scene("or_hall", {
     N("When the lights come up you can see the front properly for the first time: beside Prof. Santángel's chair stands an empty one, with a folded card on the seat. L. MANN."),
     LEARN("lilia_x_empty_chair"),
     AT(HM("10:20")),
-    N("The side door opens and a nurse in green scrubs slips in. \"Nurse Moreau,\" says the Chancellor. The nurse stands. \"Infirmary.\" She sits down again."),
+    N("The side door opens and a nurse in a white uniform and cap slips in. \"Nurse Moreau,\" says the Chancellor. The nurse stands. \"Infirmary.\" She sits down again."),
     LEARN("camille_x_infirmary_word"),
 
     // ── B4 10:28: Charter Duels, Hausregeln, Student Council ──
@@ -847,7 +869,8 @@ scene("or_hall", {
     IF(SEAT("front"), LEARN("pilar_x_writes_speeches")),
     { when: SEAT("aisle"), say: "fiona", text: "\"Nine minutes.\" The watch again. \"The same as the Chancellor. Neither of them mentioned death.\" A pause. \"I'm starting to take it personally.\"" },
     IF(SEAT("aisle"), LEARN("fiona_x_timed_chancellor")),
-    { when: SEAT("back"), say: "victoria", text: "\"The end of a row.\" Very softly, with deep satisfaction. \"Nobody has climbed over me once.\"" },
+    { when: SEAT("back"), text: "People have been squeezing in and out along your row all morning, knees turned aside, bags held high. Only [[victoria|the very still girl]] by the steps has not had to stand once: she took the last seat on purpose, so nobody would ever need to get past her." },
+    { when: SEAT("back"), say: "victoria", text: "\"The end of a row.\" Very softly, with deep satisfaction. \"Nobody has had to climb over me. Not once. That is why one sits here.\"" },
     { when: SEAT("back"), choice: [
       { text: "\"I won't be the first.\"", steps: [ME("\"I won't be the first.\""), SAY("victoria", "\"I know.\" She doesn't turn her head. \"You sat down from the other side.\""), AFF("victoria", 1, "Respected the end of her row")] },
       { text: "Smile, and say nothing.", steps: [] }
@@ -876,7 +899,7 @@ scene("or_hall", {
     LEARN("wren_x_scalpel_wave"),
     SAY("chuck", "\"I'm meant to say something useful. Instead I'll tell you about the time I crossed the Sandlands with Tarleinn. We had one canteen between us, and Tarleinn said —\""),
     N("It takes ninety seconds. He was there; you can hear that he was there. The canteen, the dune that moved in the night, the floating island that wasn't on any map until Tarleinn looked up. The hall is silent the whole time and laughs in the right two places."),
-    TH("Tarleinn. My hero card. My name online. He talks about him as if he'd walked beside him and lent him his last mouthful of water."),
+    TH("Tarleinn. My hero card. My name online. He talks about her as if he'd walked beside her and given her his last mouthful of water."),
     { flag: "or_chuck_story" },
     LEARN("chuck_x_tarleinn", "chuck_1"),
     N("Through all of it the Chancellor studies the ceiling, with great attention, as though there were a crack in it that needed her."),

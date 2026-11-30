@@ -50,7 +50,7 @@ const TF = (s)=>(s.vars.tf_stage||0);
 const TFDAY = { run: (s)=>{ s.vars.tf_day = s.day; } };
 
 scene("tf_notice", {
-  background: "commons_beach",
+  background: "commons_shore",   // hinter der Bungalow-Reihe, an den Stelzen von Bungalow 4
   steps: [
     { text: "Supper is over and the light has gone the color of weak tea. Behind the bungalow row, at the stilts of bungalow 4, somebody in a long red coat buttoned to the collar is kneeling in the sand." },
     { when: (s)=>!!s.flags["met_teobalt"], text: "Teobalt. He has a clipboard, a torch, a folding ruler and a pen behind one ear, and he is following an orange extension cord down off the porch of bungalow 4 and in under the boards, with the air of a man taking a pulse." },
@@ -267,7 +267,7 @@ scene("tf_advice", {
 });
 
 scene("tf_beach", {
-  background: "commons_beach",
+  background: "commons_shore",   // die Bucht hinter der Reihe, an der Wasserlinie
   steps: [
     { text: "Twenty to seven, and the cove behind the bungalow row is gray and glassy and nearly empty. Nearly. At the waterline, on a folding stool, sits a long red coat buttoned to the collar." },
     { when: (s)=>!!s.flags["tf_helped"], text: "Around it, on a groundsheet squared to the tideline: two stopwatches, a thermometer, a tide table in a plastic sleeve, a flask, a first-aid tin and a whistle on a lanyard." },
@@ -549,7 +549,7 @@ scene("tf_choice", {
 });
 
 scene("tf_coda", {
-  background: "commons_beach",
+  background: "commons_shore",   // Steg hinter der Reihe, an der Wasserlinie
   steps: [
     { when: (s)=>!!s.flags["tf_together"], jump: "pair" },
 

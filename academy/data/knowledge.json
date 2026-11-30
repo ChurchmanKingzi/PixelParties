@@ -15,6 +15,17 @@
      "to": "23:00",
      "how": "told",
      "learner": "rafa"
+    },
+    {
+     "scene": "umb_storm",
+     "file": "58-arc1-inside.js",
+     "day": 23,
+     "from": "19:20",
+     "to": "21:00",
+     "how": "told",
+     "learner": "viktor",
+     "cond": "Tausch nach umb_owes_secret",
+     "note": "k49: Arc 1 Bewegung III"
     }
    ]
   },
@@ -9177,7 +9188,19 @@
    "text": "The field jacket and the compass belonged to someone else, and he checks the compass when he is thinking.",
    "deep": false,
    "how": "Ask about the jacket; he says 'It was my father's' and nothing more.",
-   "sources": []
+   "sources": [
+    {
+     "scene": "umb_journal",
+     "file": "57-arc1-rope.js",
+     "day": 11,
+     "from": "17:30",
+     "to": "20:30",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "viktor_trust; Felssims am Wasserfall (Handgelenk-Fall ab Tag 20)",
+     "note": "k48: Arc 1, Bewegung II Rope"
+    }
+   ]
   },
   "viktor_7": {
    "who": "viktor",
@@ -9185,7 +9208,19 @@
    "text": "He carries an old leather notebook he reads far more often than he writes in.",
    "deep": false,
    "how": "Walk with him more than once.",
-   "sources": []
+   "sources": [
+    {
+     "scene": "umb_journal",
+     "file": "57-arc1-rope.js",
+     "day": 11,
+     "from": "17:30",
+     "to": "20:30",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "viktor_trust",
+     "note": "k48: Arc 1, Bewegung II Rope"
+    }
+   ]
   },
   "viktor_8": {
    "who": "viktor",
@@ -9193,7 +9228,19 @@
    "text": "He came to the island to find out what happened to someone, and the card game is his cover.",
    "deep": false,
    "how": "Only at Friend or higher, away from campus.",
-   "sources": []
+   "sources": [
+    {
+     "scene": "umb_journal",
+     "file": "57-arc1-rope.js",
+     "day": 11,
+     "from": "17:30",
+     "to": "20:30",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "viktor_trust",
+     "note": "k48: Arc 1, Bewegung II Rope"
+    }
+   ]
   },
   "viktor_like_1": {
    "who": "viktor",
@@ -9239,6 +9286,17 @@
      "learner": "rowan",
      "cond": "option \"Stand at the rail near him and say nothing for a while.\"",
      "note": "Zeit geschätzt (Fährüberfahrt)"
+    },
+    {
+     "scene": "umb_ruins_night",
+     "file": "58-arc1-inside.js",
+     "day": 15,
+     "from": "22:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Ruinen-Nacht (Tag 15, Fallback 17), Weg durch den Dschungel",
+     "note": "k49: Arc 1 Bewegung III"
     }
    ]
   },
@@ -9259,6 +9317,17 @@
      "learner": "rowan",
      "cond": "Nathan und Baylee folgen Rowan",
      "note": "Zeit geschätzt (Fährüberfahrt)"
+    },
+    {
+     "scene": "umb_gorge",
+     "file": "57-arc1-rope.js",
+     "day": 8,
+     "from": "21:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Option „Let a little slack out“ mit Bowline (Ed) oder bestandenem Wurf",
+     "note": "k48: Arc 1, Bewegung II Rope"
     }
    ]
   },
@@ -9354,7 +9423,19 @@
    "text": "Drawing beside someone who does not need to talk",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "umb_ruins_night",
+     "file": "58-arc1-inside.js",
+     "day": 15,
+     "from": "22:00",
+     "to": "23:59",
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Ruinen-Nacht: Lampe halten oder eine Ecke mitzeichnen",
+     "note": "k49: Arc 1 Bewegung III"
+    }
+   ]
   },
   "viktor_like_11": {
    "who": "viktor",
@@ -9516,7 +9597,7 @@
   "viktor_secret": {
    "who": "viktor",
    "cat": "secret",
-   "text": "What Viktor knows, exactly. He is the only child of Professor Aleksander Hale and Dr Birgit Lund-Hale (a glaciologist; divorced; she raised him in a harbor town on a flat, windy coast and on field stations). He was twelve when his father 'died in a cave collapse during an authorized survey' on Caldera Key. The Academy paid a settlement; his mother signed; no body. Three years ago a parcel reached him with no return address (it was sent by Imogen Ashdown, who cannot admit it): his father's field jacket, compass and field journal. At the back the binding thread hangs loose: twelve leaves have been removed along the gutter — not ripped; taken out carefully (by his father, the night before, though Viktor does not know that; they are rolled inside the hollow brass base of the oil lamp in the housemaster's study, Umbra House room 9). From the journal he knows: there is a pre-contact culture his father called 'the tile-makers'; there is a sealed RUIN GATE on the volcano's flank; his father was housemaster of something called Umbra House; the phrase 'the contest binds — both ways?' underlined twice; and the last surviving line: 'Tomorrow, with the Key. Imogen will hold the line. If I am right, they are not pictures.' He does NOT know that his father was recorded, that he is alive in any sense, what the Vault is, or anything about Visitors. He believes his father died in there and that the school lied about how. He enrolled on a first-year visa as cover (he really did qualify — he is a competent, indifferent player), under his own name, on the theory that anyone who flinches at 'Hale' is worth watching. Ashdown flinched. So did Silas. So did the Chancellor.\nWound: he was twelve and was told a story, and has been the adult in every room since. He is angrier than he looks. Contradiction: he trusts terrain completely and people not at all, and is lonelier than anyone in the Commons. Private habit: he reads his father's handwriting aloud, quietly, to practice the accent his father had in it — that is where the faint second lilt under his own comes from. On the island he dreams every night of his father's voice, counting; once it remarked that he had grown. He has told no one, and the dream is real.\nThe bang interests him only as a new hole in the map; he is already out on the north slope that night and reaches the crater on the first morning, Day 27 — where he meets '{H}' walking out of it. {H} walked oddly, {H:his} eyes did not water in the smoke, and {H:he} greeted Viktor by his full name. Viktor has told nobody. He is in the wild more than anyone and finds things first: the boot prints that go in uneven and come out perfectly spaced, the torch still lit at the rim, the dead-silent bird zone, the cracked crust on Day 60. He keeps his maps in the left pannier of his pack (Gideon has reported this). He has already been into Umbra House through a loose scullery shutter and searched room 9 twice without finding anything. He needs three things he cannot get alone: the key to room 9 (Silas), a first-print card (Chuck, the Archive, Ashdown's, or one of the loose ones), and somebody he trusts to hold the rope. Arc: from using the school as cover to having people here; and, in the finale, the choice of whether someone plays for his father's release. If Rowan has not befriended him he goes on alone, into the lava tubes and toward the Vault in Term 2, and in the bad ending he is recorded as his father was.\nWhy the makers' major. The card game is cover; the drawing is not. Aleksander Hale's journal is half sketches — sections of the Ruin Gate, tile rubbings, plans of rooms drawn to scale — and Viktor taught himself to draw by copying his father's line until his own hand had the same habits. He enrolled as an illustrator because it gives a mapmaker what a survey crew never has: a reason to be anywhere on the island with a pencil, and to look very closely at every old card in the Archive. Felix Okoro's Visual Language studio is the only class he never misses. He is very good at ground and frankly bad at faces; his card backgrounds are real places to the meter — the falls, the ruins field, a ridge that is not on the school map — and Felix has begun to suspect that half of them are surveys. Laid side by side, some of his cards would make a route north. His closest friend on campus, to his own surprise, is Eloise Lafayette: she paints people as stripes of color and cannot keep a time; he cannot draw a face and is always early. They sketch the island together at weekends, she paints whoever is in the view and he maps the ground under them, and neither asks the other what they are looking for. He has not shown her the tile rubbings in the journal. If he ever does, she will recognize the floor she keeps painting and turning to the wall.",
+   "text": "What Viktor knows, exactly. He is the only child of Professor Aleksander Hale and Dr Birgit Lund-Hale (a glaciologist; divorced; she raised him in a harbor town on a flat, windy coast and on field stations). He was twelve when his father 'died in a cave collapse during an authorized survey' on Caldera Key on Thursday, the 13th of October, nine years ago. The Academy paid a settlement; his mother signed; no body. Three years ago a parcel reached him with no return address (it was sent by Imogen Ashdown, who cannot admit it): his father's field jacket, compass and field journal. At the back the binding thread hangs loose: twelve leaves have been removed along the gutter — not ripped; taken out carefully (by his father, the night before, though Viktor does not know that; they are rolled inside the hollow brass base of the oil lamp in the housemaster's study, Umbra House room 9). From the journal he knows: there is a pre-contact culture his father called 'the tile-makers'; there is a sealed RUIN GATE on the volcano's flank; his father was housemaster of something called Umbra House; the phrase 'the contest binds — both ways?' underlined twice; and the last surviving line: 'Tomorrow, with the Key. Imogen will hold the line. If I am right, they are not pictures.' He does NOT know that his father was recorded, that he is alive in any sense, what the Vault is, or anything about Visitors. He believes his father died in there and that the school lied about how. He enrolled on a first-year visa as cover (he really did qualify — he is a competent, indifferent player), under his own name, on the theory that anyone who flinches at 'Hale' is worth watching. Ashdown flinched. So did Silas. So did the Chancellor.\nWound: he was twelve and was told a story, and has been the adult in every room since. He is angrier than he looks. Contradiction: he trusts terrain completely and people not at all, and is lonelier than anyone in the Commons. Private habit: he reads his father's handwriting aloud, quietly, to practice the accent his father had in it — that is where the faint second lilt under his own comes from. On the island he dreams every night of his father's voice, counting; once it remarked that he had grown. He has told no one, and the dream is real.\nThe bang interests him only as a new hole in the map; he is already out on the north slope that night and reaches the crater on the first morning, Day 27 — where he meets '{H}' walking out of it. {H} walked oddly, {H:his} eyes did not water in the smoke, and {H:he} greeted Viktor by his full name. Viktor has told nobody. He is in the wild more than anyone and finds things first: the boot prints that go in uneven and come out perfectly spaced, the torch still lit at the rim, the dead-silent bird zone, the cracked crust on Day 60. He keeps his maps in the left pannier of his pack (Gideon has reported this). He gets into Umbra House through a loose scullery shutter (from the second week), but room 9 has its own lock and he has never been inside it before Day 28; with Silas's key (or the door off its hinges) he searches it twice between Day 28 and Day 44 without finding anything. He needs three things he cannot get alone: the key to room 9 (Silas), a first-print card (Chuck, the Archive, Ashdown's, or one of the loose ones), and somebody he trusts to hold the rope. Arc: from using the school as cover to having people here; and, in the finale, the choice of whether someone plays for his father's release. If Rowan has not befriended him he goes on alone, into the lava tubes and toward the Vault in Term 2, and in the bad ending he is recorded as his father was.\nWhy the makers' major. The card game is cover; the drawing is not. Aleksander Hale's journal is half sketches — sections of the Ruin Gate, tile rubbings, plans of rooms drawn to scale — and Viktor taught himself to draw by copying his father's line until his own hand had the same habits. He enrolled as an illustrator because it gives a mapmaker what a survey crew never has: a reason to be anywhere on the island with a pencil, and to look very closely at every old card in the Archive. Felix Okoro's Visual Language studio is the only class he never misses. He is very good at ground and frankly bad at faces; his card backgrounds are real places to the meter — the falls, the ruins field, a ridge that is not on the school map — and Felix has begun to suspect that half of them are surveys. Laid side by side, some of his cards would make a route north. His closest friend on campus, to his own surprise, is Eloise Lafayette: she paints people as stripes of color and cannot keep a time; he cannot draw a face and is always early. They sketch the island together at weekends, she paints whoever is in the view and he maps the ground under them, and neither asks the other what they are looking for. He has not shown her the tile rubbings in the journal. If he ever does, she will recognize the floor she keeps painting and turning to the wall.",
    "deep": true,
    "how": "",
    "sources": []
@@ -18910,6 +18991,17 @@
      "how": "told",
      "learner": "rowan",
      "cond": "bis Tag 12"
+    },
+    {
+     "scene": "umb_field",
+     "file": "57-arc1-rope.js",
+     "day": 13,
+     "from": "13:00",
+     "to": "14:00",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Ruinenfeld",
+     "note": "k48: Arc 1, Bewegung II Rope"
     }
    ]
   },
@@ -18919,7 +19011,19 @@
    "text": "She says 'that's outside the syllabus' more than any other sentence.",
    "deep": false,
    "how": "Ask her anything interesting.",
-   "sources": []
+   "sources": [
+    {
+     "scene": "umb_field",
+     "file": "57-arc1-rope.js",
+     "day": 13,
+     "from": "15:00",
+     "to": "16:00",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Option „Did you know a Professor Hale?“",
+     "note": "k48: Arc 1, Bewegung II Rope"
+    }
+   ]
   },
   "ashdown_3": {
    "who": "ashdown",
@@ -18935,7 +19039,19 @@
    "text": "She has a scar across her left hand and changes the subject when asked.",
    "deep": false,
    "how": "Notice it when she points at a slide.",
-   "sources": []
+   "sources": [
+    {
+     "scene": "umb_ashdown_after",
+     "file": "58-arc1-inside.js",
+     "day": 17,
+     "from": "10:30",
+     "to": "17:00",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "nach Lore auf dem Quad bzw. Sprechstunde; Auslöser umb_tariq_told oder umb_ashdown_hale",
+     "note": "k49: Arc 1 Bewegung III"
+    }
+   ]
   },
   "ashdown_5": {
    "who": "ashdown",
@@ -18967,7 +19083,19 @@
    "text": "She avoids one first-year in particular and watches him when he is not looking.",
    "deep": false,
    "how": "Notice her and Viktor in the same corridor.",
-   "sources": []
+   "sources": [
+    {
+     "scene": "umb_field",
+     "file": "57-arc1-rope.js",
+     "day": 13,
+     "from": "11:00",
+     "to": "11:10",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Appell am Haupttor",
+     "note": "k48: Arc 1, Bewegung II Rope"
+    }
+   ]
   },
   "ashdown_like_1": {
    "who": "ashdown",
@@ -19004,6 +19132,17 @@
      "to": "18:00",
      "how": "told",
      "learner": "rowan"
+    },
+    {
+     "scene": "umb_field",
+     "file": "57-arc1-rope.js",
+     "day": 13,
+     "from": "13:00",
+     "to": "14:00",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Pippa soll erst schauen, dann fotografieren",
+     "note": "k48: Arc 1, Bewegung II Rope"
     }
    ]
   },
@@ -19013,7 +19152,19 @@
    "text": "Questions asked in private rather than in class",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "umb_field",
+     "file": "57-arc1-rope.js",
+     "day": 13,
+     "from": "16:30",
+     "to": "17:00",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Private Frage am Tor",
+     "note": "k48: Arc 1, Bewegung II Rope"
+    }
+   ]
   },
   "ashdown_like_4": {
    "who": "ashdown",
@@ -19041,6 +19192,17 @@
      "learner": "rowan",
      "cond": "Appell am Haupttor (Tag 13)",
      "note": "Runde 10: wiederhergestellt"
+    },
+    {
+     "scene": "umb_field",
+     "file": "57-arc1-rope.js",
+     "day": 13,
+     "from": "14:00",
+     "to": "15:00",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Option Kachelsplitter einstecken",
+     "note": "k48: Arc 1, Bewegung II Rope"
     }
    ]
   },
@@ -19098,6 +19260,17 @@
      "learner": "rowan",
      "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
      "note": "Trinket-Geschenk"
+    },
+    {
+     "scene": "umb_field",
+     "file": "57-arc1-rope.js",
+     "day": 13,
+     "from": "14:00",
+     "to": "15:00",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Option Kachelsplitter einstecken",
+     "note": "k48: Arc 1, Bewegung II Rope"
     }
    ]
   },
@@ -19107,7 +19280,19 @@
    "text": "The name Hale said casually",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "umb_field",
+     "file": "57-arc1-rope.js",
+     "day": 13,
+     "from": "15:00",
+     "to": "16:00",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Option „Did you know a Professor Hale?“",
+     "note": "k48: Arc 1, Bewegung II Rope"
+    }
+   ]
   },
   "ashdown_dislike_3": {
    "who": "ashdown",
@@ -19163,6 +19348,17 @@
      "learner": "rowan",
      "cond": "Appell am Haupttor (Tag 13)",
      "note": "Runde 10: wiederhergestellt"
+    },
+    {
+     "scene": "umb_field",
+     "file": "57-arc1-rope.js",
+     "day": 13,
+     "from": "11:00",
+     "to": "11:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Appell am Haupttor",
+     "note": "k48: Arc 1, Bewegung II Rope"
     }
    ]
   },
@@ -20281,7 +20477,19 @@
    "text": "He hires Commons students for honest work and pays in cash the same day.",
    "deep": false,
    "how": "Job board; Baylee works for him.",
-   "sources": []
+   "sources": [
+    {
+     "scene": "umb_lamp",
+     "file": "57-arc1-rope.js",
+     "day": 8,
+     "from": "16:00",
+     "to": "18:00",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Job-Zettel am Leuchtturm",
+     "note": "k48: Arc 1, Bewegung II Rope"
+    }
+   ]
   },
   "silas_5": {
    "who": "silas",
@@ -20305,7 +20513,19 @@
    "text": "He will not go near the north ridge after dark and will not say why.",
    "deep": false,
    "how": "Ask him to.",
-   "sources": []
+   "sources": [
+    {
+     "scene": "umb_locks",
+     "file": "57-arc1-rope.js",
+     "day": 9,
+     "from": "16:00",
+     "to": "18:00",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Ende der Lügen-Probe",
+     "note": "k48: Arc 1, Bewegung II Rope"
+    }
+   ]
   },
   "silas_8": {
    "who": "silas",
@@ -20475,7 +20695,7 @@
      "note": "Trinket-Geschenk"
     },
     {
-     "scene": "or_s_fountain",
+     "scene": "or_umbra",
      "file": "51-orientation-tours.js",
      "day": 2,
      "from": "11:00",
@@ -34400,7 +34620,7 @@
      "note": "ab Tag 2: Strand 7–11, Arcade 12–14, Stadt ab 18"
     },
     {
-     "scene": "or_s_fountain",
+     "scene": "or_umbra",
      "file": "51-orientation-tours.js",
      "day": 2,
      "from": "11:00",
@@ -37296,15 +37516,15 @@
      "note": "ab Tag 2: Strand 11–15, Lounge ab 18"
     },
     {
-     "scene": "or_m_dmitri",
+     "scene": "or_t2_start",
      "file": "51-orientation-tours.js",
      "day": 2,
-     "from": "12:30",
-     "to": "13:15",
+     "from": "13:15",
+     "to": "13:22",
      "how": "seen",
      "learner": "rowan",
-     "cond": "Dmitri in der Mess ansprechen (nach dem Essen)",
-     "note": "k42: Orientation-Tour"
+     "cond": "Tavita sammelt in der Mess ein; Dmitri teilt seinen Tee",
+     "note": "k46: Orientation-Tour als Zwischenszene"
     }
    ]
   },
@@ -42682,7 +42902,7 @@
      "to": "11:15",
      "how": "told",
      "learner": "rowan",
-     "cond": "Tourstart am Brunnen (bzw. or_join, wer zu spät kommt)",
+     "cond": "Tourstart am Brunnen (11:00–11:10, auch wer auf dem Quad-Gelände eingesammelt wird)",
      "note": "k42: Orientation-Tour"
     },
     {
@@ -42713,14 +42933,14 @@
      "note": "Kennenlernen (INTRO): beim ersten Ansprechen in jeder Stufen-Szene"
     },
     {
-     "scene": "or_s_fountain",
+     "scene": "or_umbra",
      "file": "51-orientation-tours.js",
      "day": 2,
      "from": "11:00",
      "to": "11:15",
      "how": "seen",
      "learner": "rowan",
-     "cond": "wie tavita_habit",
+     "cond": "Option: Ed beim Zaun unterstützen (sonst später: Werkstatttür im Design Lab)",
      "note": "k42: Orientation-Tour"
     },
     {
@@ -43121,14 +43341,14 @@
    "how": "",
    "sources": [
     {
-     "scene": "or_s_fountain",
+     "scene": "or_umbra",
      "file": "51-orientation-tours.js",
      "day": 2,
      "from": "11:00",
      "to": "11:15",
      "how": "seen",
      "learner": "rowan",
-     "cond": "Option: Ed beim Zaun unterstützen (sonst später: Werkstatttür, Wiedereinholen)",
+     "cond": "Option: Ed beim Zaun unterstützen (sonst später: Werkstatttür im Design Lab)",
      "note": "k42: Orientation-Tour"
     },
     {
@@ -49471,6 +49691,17 @@
      "how": "inferred",
      "learner": "ashton",
      "note": "classes: day 3 morning or day 5"
+    },
+    {
+     "scene": "umb_storm",
+     "file": "58-arc1-inside.js",
+     "day": 23,
+     "from": "19:20",
+     "to": "21:00",
+     "how": "told",
+     "learner": "viktor",
+     "cond": "Tausch nach umb_owes_secret",
+     "note": "k49: Arc 1 Bewegung III"
     }
    ],
    "added_by": "00-core"
@@ -50060,6 +50291,17 @@
      "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
      "cond": "\"Dare.\" > \"No. Not with everyone watching.\"",
      "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+    },
+    {
+     "scene": "umb_storm",
+     "file": "58-arc1-inside.js",
+     "day": 23,
+     "from": "19:20",
+     "to": "21:00",
+     "how": "told",
+     "learner": "viktor",
+     "cond": "Tausch nach umb_owes_secret",
+     "note": "k49: Arc 1 Bewegung III"
     }
    ],
    "added_by": "00-core"
@@ -81314,17 +81556,6 @@
      "note": "ab Tag 2"
     },
     {
-     "scene": "or_s_arena",
-     "file": "51-orientation-tours.js",
-     "day": 2,
-     "from": "11:45",
-     "to": "11:58",
-     "how": "told",
-     "learner": "rowan",
-     "cond": "Station Great Arena; Schluss auf dem Quad",
-     "note": "k42: Orientation-Tour"
-    },
-    {
      "scene": "amb_arena_bench",
      "file": "91-ambient.js",
      "day": 2,
@@ -84235,6 +84466,17 @@
    "deep": false,
    "how": "",
    "sources": [
+    {
+     "scene": "umb_inquest",
+     "file": "57-arc1-rope.js",
+     "day": 3,
+     "from": "19:30",
+     "to": "21:00",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Erster Besuch am Tischende (Mo/Mi/Fr)",
+     "note": "k48: Arc 1, Bewegung II Rope"
+    },
     {
      "scene": "talk_leona_week2",
      "file": "93-talk-g1.js",
@@ -88890,6 +89132,17 @@
    "how": "",
    "sources": [
     {
+     "scene": "talk_teobalt_day2",
+     "file": "93-talk-g3.js",
+     "day": 2,
+     "from": "12:00",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "or_umbra_seen (Tour-Beat N, Nordblick auf Umbra House)",
+     "note": "Arc 1, Echo aus Abschnitt 3.4: \"I keep a list of things nobody here has explained. It's day two. It's a long list.\""
+    },
+    {
      "scene": "talk_teobalt_classes",
      "file": "93-talk-g3.js",
      "day": 3,
@@ -88908,6 +89161,17 @@
      "how": "inferred",
      "learner": "rowan",
      "cond": "option \"What's at the top?\"; or day 5 until 19:00"
+    },
+    {
+     "scene": "umb_teobalt_list",
+     "file": "58-arc1-inside.js",
+     "day": 12,
+     "from": "12:00",
+     "to": "17:30",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Teobalt schreibt es auf seine Liste",
+     "note": "k49: Arc 1 Bewegung III"
     }
    ],
    "added_by": "k11"
@@ -95595,7 +95859,7 @@
   "lilia_x_empty_chair": {
    "who": "lilia",
    "cat": "event",
-   "text": "At Orientation the captain's chair stood empty beside Prof. Santángel with a folded card on it, L. MANN: 'The captain apologizes. She is training.'",
+   "text": "At Orientation the captain's chair stood empty beside Prof. Santángel with a folded card on it, L. MANN: 'The captain apologizes. She is abroad this week, playing a tournament.'",
    "deep": false,
    "how": "",
    "sources": [
@@ -95865,6 +96129,47 @@
    ],
    "added_by": "k41"
   },
+  "lilia_x_abroad_orientation": {
+   "who": "lilia",
+   "cat": "event",
+   "text": "In the first week of term she was abroad, playing a tournament; she missed Orientation and sent the hall three sentences on an index card.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_hall",
+     "file": "50-orientation.js",
+     "day": 2,
+     "from": "09:46",
+     "to": "10:28",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Beat 3"
+    },
+    {
+     "scene": "or_s_arena",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "11:45",
+     "to": "11:58",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Station Great Arena"
+    },
+    {
+     "scene": "or_s_arena",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "11:45",
+     "to": "11:58",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Station Great Arena; Schluss auf dem Quad",
+     "note": "k42: Orientation-Tour"
+    }
+   ],
+   "added_by": "k41"
+  },
   "tavita_x_tour_guide": {
    "who": "tavita",
    "cat": "event",
@@ -95894,7 +96199,7 @@
    "how": "",
    "sources": [
     {
-     "scene": "or_s_fountain",
+     "scene": "or_umbra",
      "file": "51-orientation-tours.js",
      "day": 2,
      "from": "11:00",
@@ -96023,11 +96328,11 @@
      "scene": "or_s_arena",
      "file": "51-orientation-tours.js",
      "day": 2,
-     "from": "11:44",
+     "from": "11:42",
      "to": "11:58",
      "how": "seen",
      "learner": "rowan",
-     "cond": "Gang von der Bibliothek zur Arena (an der Lecture Hall vorbei)",
+     "cond": "Halt an der Lecture Hall auf dem Weg zur Arena",
      "note": "k42: Orientation-Tour"
     }
    ],
@@ -96057,7 +96362,7 @@
   "viktor_x_skipped_hall": {
    "who": "viktor",
    "cat": "event",
-   "text": "He skipped the morning of Orientation and joined the tour at the Great Arena, walking in from the direction of the lighthouse.",
+   "text": "He skipped the morning of Orientation and joined the tour at the Great Arena, walking in from the east, the direction of the Quad and the lighthouse beyond it.",
    "deep": false,
    "how": "",
    "sources": [
@@ -97526,6 +97831,1704 @@
     }
    ],
    "added_by": "k44"
+  },
+  "tavita_x_counts_once": {
+   "who": "tavita",
+   "cat": "habit",
+   "text": "On Orientation Day he counted the Commons once, at the fountain at eleven, waited ten minutes for stragglers and then walked; he takes nobody on halfway.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_s_fountain",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "11:00",
+     "to": "11:15",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Tourstart am Brunnen (Kopfzählung, Regeln des Rundgangs)",
+     "note": "k46: Orientation-Tour als Zwischenszene"
+    }
+   ],
+   "added_by": "k46"
+  },
+  "cati_x_mail_deadline": {
+   "who": "cati",
+   "cat": "habit",
+   "text": "Letters for the next ferry have to be in her box by the evening before; after supper they wait for the boat after.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_s_arcade",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "11:15",
+     "to": "11:29",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Station Campus Store",
+     "note": "k46: Orientation-Tour als Zwischenszene"
+    }
+   ],
+   "added_by": "k46"
+  },
+  "imara_x_pay_table": {
+   "who": "imara",
+   "cat": "habit",
+   "text": "Pay for job-board work is counted out at her table, and only against a signed slip.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_s_arcade",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "11:15",
+     "to": "11:29",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Station Job Board",
+     "note": "k46: Orientation-Tour als Zwischenszene"
+    }
+   ],
+   "added_by": "k46"
+  },
+  "bex_x_wildcard_card": {
+   "who": "bex",
+   "cat": "event",
+   "text": "When the Commons tour passed the studio she held up a card to the glass for Rowan: THE WILDCARD!, underlined twice.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_s_studio",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "13:35",
+     "to": "13:48",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Option: zurückwinken",
+     "note": "k46: Orientation-Tour als Zwischenszene"
+    }
+   ],
+   "added_by": "k46"
+  },
+  "teobalt_x_rarity_houses": {
+   "who": "teobalt",
+   "cat": "opinion",
+   "text": "He noticed that the houses are named up the rarity table, Commons, Rare, Spectral, Umbra, and that the top one is closed.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_umbra",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "11:06",
+     "to": "11:12",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Beat N6, nur wenn Rare Hall noch am Becken steht (ort_rh_wait)",
+     "note": "k46: Orientation-Tour, Teaser nach arc1_umbra.md Abschnitt 3"
+    }
+   ],
+   "added_by": "k46"
+  },
+  "noor_x_undated_line": {
+   "who": "noor",
+   "cat": "event",
+   "text": "She noticed that Umbra House is struck through on the map in the Charter notes, and that it is the only change in the booklet without a date.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_umbra",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "11:06",
+     "to": "11:12",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Beat N15, nur mit ort_rh_wait",
+     "note": "k46: Orientation-Tour, Teaser nach arc1_umbra.md Abschnitt 3"
+    }
+   ],
+   "added_by": "k46"
+  },
+  "baylee_x_roof_straight": {
+   "who": "baylee",
+   "cat": "event",
+   "text": "He looked at Umbra House from the Quad and said the roof was straight: \"Damage sags.\"",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_umbra",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "11:06",
+     "to": "11:12",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Beat N14",
+     "note": "k46: Orientation-Tour, Teaser nach arc1_umbra.md Abschnitt 3"
+    }
+   ],
+   "added_by": "k46"
+  },
+  "nathan_x_haunted_theory": {
+   "who": "nathan",
+   "cat": "opinion",
+   "text": "He believes Umbra House is haunted and that a whole class vanished there; Tomi told him at breakfast.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_umbra",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "11:06",
+     "to": "11:12",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Beat N9",
+     "note": "k46: Orientation-Tour, Teaser nach arc1_umbra.md Abschnitt 3"
+    }
+   ],
+   "added_by": "k46"
+  },
+  "inya_x_green_door": {
+   "who": "inya",
+   "cat": "event",
+   "text": "On the tour she said Umbra House's door used to be green, then said she had seen it in the brochure.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_umbra",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "11:06",
+     "to": "11:12",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Beat N20",
+     "note": "k46: Orientation-Tour, Teaser nach arc1_umbra.md Abschnitt 3"
+    }
+   ],
+   "added_by": "k46"
+  },
+  "tomi_x_umbra_book": {
+   "who": "tomi",
+   "cat": "event",
+   "text": "He opened a book on which first-year would be first through the Umbra House fence: Ed at evens.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_umbra",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "11:06",
+     "to": "11:12",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Beat N26",
+     "note": "k46: Orientation-Tour, Teaser nach arc1_umbra.md Abschnitt 3"
+    }
+   ],
+   "added_by": "k46"
+  },
+  "rowan_x_watched_umbra": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "On the tour he stood and studied Umbra House while the others talked.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_umbra",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "11:06",
+     "to": "11:12",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Beat N27, Option still zusehen",
+     "note": "k46: Orientation-Tour, Teaser nach arc1_umbra.md Abschnitt 3"
+    }
+   ],
+   "added_by": "k46"
+  },
+  "viktor_x_saw_from_light": {
+   "who": "viktor",
+   "cat": "event",
+   "text": "He had seen Umbra House from the lighthouse before the tour reached it.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_s_arena",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "11:45",
+     "to": "11:58",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Beat A2",
+     "note": "k46: Orientation-Tour, Teaser nach arc1_umbra.md Abschnitt 3"
+    }
+   ],
+   "added_by": "k46"
+  },
+  "viktor_x_keeper_schedule": {
+   "who": "viktor",
+   "cat": "habit",
+   "text": "He knows the keeper's day to the hour: on the Quad till ten, at the light from four.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_s_arena",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "11:45",
+     "to": "11:58",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Beat A, Option: das Timing bemerken",
+     "note": "k46: Orientation-Tour, Teaser nach arc1_umbra.md Abschnitt 3"
+    }
+   ],
+   "added_by": "k46"
+  },
+  "viktor_x_asked_ridge_path": {
+   "who": "viktor",
+   "cat": "event",
+   "text": "On the tour he asked where the ridge path goes; past the observatory it is keep-off.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "or_s_gate",
+     "file": "51-orientation-tours.js",
+     "day": 2,
+     "from": "14:46",
+     "to": "14:58",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Beat G1",
+     "note": "k46: Orientation-Tour, Teaser nach arc1_umbra.md Abschnitt 3"
+    }
+   ],
+   "added_by": "k46"
+  },
+  "ashdown_x_hale_pause": {
+   "who": "ashdown",
+   "cat": "event",
+   "text": "At the first Lore roll call she stopped at the name Hale and read the next name too fast.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "umb_rollcall",
+     "file": "56-arc1-closed.js",
+     "day": 3,
+     "from": "09:00",
+     "to": "10:30",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Wahl 'Watch Professor Ashdown' (pünktlich); zu spät: Ed erzählt es auf den Stufen",
+     "note": "k47: Arc 1 'Closed' (S04–S11)"
+    }
+   ],
+   "added_by": "k47"
+  },
+  "viktor_x_watches_ashdown": {
+   "who": "viktor",
+   "cat": "habit",
+   "text": "He came to the first Lore class only, sat at the back, and watched the professor, not the slides.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "umb_rollcall",
+     "file": "56-arc1-closed.js",
+     "day": 3,
+     "from": "09:00",
+     "to": "10:30",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Wahl 'Watch the boy at the back'",
+     "note": "k47: Arc 1 'Closed' (S04–S11)"
+    }
+   ],
+   "added_by": "k47"
+  },
+  "rowan_x_umbra_fence": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "He has walked up to the Umbra House fence.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "umb_fence",
+     "file": "56-arc1-closed.js",
+     "day": 4,
+     "from": "08:00",
+     "to": "18:00",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "erster Besuch am Zaun (Stelle 'The gate in the fence' oder über Teobalt)",
+     "note": "k47: Arc 1 'Closed' (S04–S11)"
+    }
+   ],
+   "added_by": "k47"
+  },
+  "teobalt_x_measured_umbra": {
+   "who": "teobalt",
+   "cat": "event",
+   "text": "He measured Umbra House's roofline with a pencil at arm's length, three ways: level.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "umb_teobalt_roof",
+     "file": "56-arc1-closed.js",
+     "day": 4,
+     "from": "14:00",
+     "to": "17:00",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Teobalt am Tor, Tag 4–7 nachmittags",
+     "note": "k47: Arc 1 'Closed' (S04–S11)"
+    }
+   ],
+   "added_by": "k47"
+  },
+  "rowan_x_yearbook_cut": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "In volume three of the yearbook he found the Umbra House page with four students cut out, and a housemaster cut from the staff page: '—nder Hale, Archaeology, Housemaster'.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "umb_yearbook",
+     "file": "56-arc1-closed.js",
+     "day": 4,
+     "from": "08:00",
+     "to": "22:00",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Bibliothek, Stelle 'The yearbooks, west window'",
+     "note": "k47: Arc 1 'Closed' (S04–S11)"
+    }
+   ],
+   "added_by": "k47"
+  },
+  "rowan_x_courier_index": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "In the bound Caldera Courier from nine years ago four issues are cut out, but the index still lists them, among them 'Umbra expedition delayed by weather'.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "umb_courier",
+     "file": "56-arc1-closed.js",
+     "day": 4,
+     "from": "08:00",
+     "to": "22:00",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "im Anschluss ans Jahrbuch oder Stelle 'Bound volumes of the Courier'",
+     "note": "k47: Arc 1 'Closed' (S04–S11)"
+    }
+   ],
+   "added_by": "k47"
+  },
+  "tariq_x_conservation": {
+   "who": "tariq",
+   "cat": "event",
+   "text": "He says A. Hale's survey report has been \"in conservation\" for nine years.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "umb_tariq",
+     "file": "56-arc1-closed.js",
+     "day": 4,
+     "from": "14:00",
+     "to": "18:00",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "nach dem Katalog, wenn Tariq an der Archivtür steht",
+     "note": "k47: Arc 1 'Closed' (S04–S11)"
+    }
+   ],
+   "added_by": "k47"
+  },
+  "chuck_x_umbra_roof": {
+   "who": "chuck",
+   "cat": "opinion",
+   "text": "Asked about Umbra House: \"Good house. Bad roof.\" Then he changed the subject.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "umb_chuck_roof",
+     "file": "56-arc1-closed.js",
+     "day": 5,
+     "from": "10:30",
+     "to": "10:45",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Ende von Card Design Basics (Tag 5) oder Story Hour ab Tag 15; nur mit Wissen um Umbra House",
+     "note": "k47: Arc 1 'Closed' (S04–S11)"
+    }
+   ],
+   "added_by": "k47"
+  },
+  "josie_x_doubles_viktor": {
+   "who": "josie",
+   "cat": "habit",
+   "text": "She pours Viktor Hale's drinks on the house and tears up his tabs.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "umb_mulligan",
+     "file": "56-arc1-closed.js",
+     "day": 6,
+     "from": "18:00",
+     "to": "21:30",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Wahl 'Why does he drink free?' (Samstag Tag 6/13/20)",
+     "note": "k47: Arc 1 'Closed' (S04–S11)"
+    }
+   ],
+   "added_by": "k47"
+  },
+  "pawnbroker_x_four_on_the_boat": {
+   "who": "pawnbroker",
+   "cat": "event",
+   "text": "Nine years ago four students took the Saturday ferry in a hurry; one pawned an old card for the fare.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "umb_pawn",
+     "file": "56-arc1-closed.js",
+     "day": 6,
+     "from": "10:00",
+     "to": "17:00",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Nachfragen 'Whose was it?' und 'They?'",
+     "note": "k47: Arc 1 'Closed' (S04–S11)"
+    }
+   ],
+   "added_by": "k47"
+  },
+  "rowan_x_held_rope": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "He held the rope for Viktor one night at the rope bridge over the Split and asked no questions.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "umb_gorge",
+     "file": "57-arc1-rope.js",
+     "day": 8,
+     "from": "21:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Seil an der Hängebrücke gehalten (umb_rope_yes)",
+     "note": "k48: Arc 1, Bewegung II Rope"
+    }
+   ],
+   "added_by": "k48"
+  },
+  "viktor_x_rope_bridge_night": {
+   "who": "viktor",
+   "cat": "habit",
+   "text": "He crosses the rope bridge at night, alone past the halfway plank if need be, to reach the ruins field.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "umb_gorge",
+     "file": "57-arc1-rope.js",
+     "day": 8,
+     "from": "21:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Seil an der Hängebrücke gehalten",
+     "note": "k48: Arc 1, Bewegung II Rope"
+    }
+   ],
+   "added_by": "k48"
+  },
+  "viktor_x_sprained_wrist": {
+   "who": "viktor",
+   "cat": "event",
+   "text": "In the second week he turned up with his left wrist strapped and said he fell out of bed; he lost ten coins to Tomi trying to shuffle one-handed.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "umb_wrist",
+     "file": "57-arc1-rope.js",
+     "day": 9,
+     "from": "07:00",
+     "to": "11:00",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Hook-Fallback ohne Seil, Tag 9–14 morgens in den Commons",
+     "note": "k48: Arc 1, Bewegung II Rope"
+    }
+   ],
+   "added_by": "k48"
+  },
+  "silas_x_log_north_shore": {
+   "who": "silas",
+   "cat": "history",
+   "text": "His oldest worn logbook records taking one man off the north shore fifty years ago, a man who would not let go of a sack of notebooks; he did not charge him. A photograph of a boy at the oars hangs above the shelf.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "umb_lamp",
+     "file": "57-arc1-rope.js",
+     "day": 8,
+     "from": "16:00",
+     "to": "18:00",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Logbuch beim Tee",
+     "note": "k48: Arc 1, Bewegung II Rope"
+    }
+   ],
+   "added_by": "k48"
+  },
+  "silas_x_key_nine": {
+   "who": "silas",
+   "cat": "trait",
+   "text": "On an old iron ring inside the lighthouse door he keeps the keys of a shut building: one of brass tagged 9, worn bright by handling, and one made of black stone.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "umb_locks",
+     "file": "57-arc1-rope.js",
+     "day": 9,
+     "from": "16:00",
+     "to": "17:00",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Eisenring an der Leuchtturmtür, Nachmittag nach dem Linsenjob",
+     "note": "k48: Arc 1, Bewegung II Rope"
+    }
+   ],
+   "added_by": "k48"
+  },
+  "silas_x_oils_umbra_locks": {
+   "who": "silas",
+   "cat": "habit",
+   "text": "He oils the Umbra House padlock and chain from the outside, without looking up at the house: 'A shut thing should still be looked after.'",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "umb_locks",
+     "file": "57-arc1-rope.js",
+     "day": 9,
+     "from": "16:00",
+     "to": "18:00",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Schlösser an Umbra House von außen",
+     "note": "k48: Arc 1, Bewegung II Rope"
+    }
+   ],
+   "added_by": "k48"
+  },
+  "rowan_x_covered_viktor": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "He covered for Viktor at the Lore roll call.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "umb_cover",
+     "file": "57-arc1-rope.js",
+     "day": 10,
+     "from": "09:00",
+     "to": "10:30",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Lore-Appell: Ruinenfeld (mit umb_rope_held) oder Handgelenk (Fallback)",
+     "note": "k48: Arc 1, Bewegung II Rope"
+    }
+   ],
+   "added_by": "k48"
+  },
+  "viktor_x_parcel": {
+   "who": "viktor",
+   "cat": "history",
+   "text": "His father's field jacket, compass and journal reached him three years ago in a parcel with no letter and no return address.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "umb_journal",
+     "file": "57-arc1-rope.js",
+     "day": 11,
+     "from": "17:30",
+     "to": "20:30",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "viktor_trust",
+     "note": "k48: Arc 1, Bewegung II Rope"
+    }
+   ],
+   "added_by": "k48"
+  },
+  "viktor_x_father_aleksander": {
+   "who": "viktor",
+   "cat": "family",
+   "text": "His father was Professor Aleksander Hale, archaeologist and housemaster of Umbra House.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "umb_journal",
+     "file": "57-arc1-rope.js",
+     "day": 11,
+     "from": "17:30",
+     "to": "20:30",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "viktor_trust",
+     "note": "k48: Arc 1, Bewegung II Rope"
+    }
+   ],
+   "added_by": "k48"
+  },
+  "viktor_x_cave_collapse_letter": {
+   "who": "viktor",
+   "cat": "history",
+   "text": "The Academy wrote that his father died in a cave collapse on an authorized survey on Thursday, the thirteenth of October, nine years ago; there was no body, and his mother signed something.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "umb_journal",
+     "file": "57-arc1-rope.js",
+     "day": 11,
+     "from": "17:30",
+     "to": "20:30",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "viktor_trust",
+     "note": "k48: Arc 1, Bewegung II Rope"
+    }
+   ],
+   "added_by": "k48"
+  },
+  "viktor_x_journal_twelve_pages": {
+   "who": "viktor",
+   "cat": "trait",
+   "text": "He carries his father's field journal in oilcloth inside his jacket; its last twelve pages were taken out carefully, and the last line left reads: 'Tomorrow, with the Key. Imogen will hold the line. If I am right, they are not pictures.'",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "umb_journal",
+     "file": "57-arc1-rope.js",
+     "day": 11,
+     "from": "17:30",
+     "to": "20:30",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "viktor_trust",
+     "note": "k48: Arc 1, Bewegung II Rope"
+    }
+   ],
+   "added_by": "k48"
+  },
+  "viktor_x_imogen_line": {
+   "who": "viktor",
+   "cat": "event",
+   "text": "The last line of his father's journal names 'Imogen', Professor Ashdown's first name: 'Imogen will hold the line.' He knows she was his father's graduate student.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "umb_journal",
+     "file": "57-arc1-rope.js",
+     "day": 11,
+     "from": "17:30",
+     "to": "20:30",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Option Imogen (Rowan kennt Ashdowns Vornamen)",
+     "note": "k48: Arc 1, Bewegung II Rope"
+    }
+   ],
+   "added_by": "k48"
+  },
+  "viktor_x_script_theory": {
+   "who": "viktor",
+   "cat": "opinion",
+   "text": "He thinks his father believed the mosaics were a script: 'Not pictures. Words.'",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "umb_journal",
+     "file": "57-arc1-rope.js",
+     "day": 11,
+     "from": "17:30",
+     "to": "20:30",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Option „not pictures“",
+     "note": "k48: Arc 1, Bewegung II Rope"
+    }
+   ],
+   "added_by": "k48"
+  },
+  "viktor_x_flinch_list": {
+   "who": "viktor",
+   "cat": "habit",
+   "text": "He enrolled under his own name to see who would flinch at it: the Chancellor, Professor Ashdown, and the keeper, who looked at his walk.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "umb_journal",
+     "file": "57-arc1-rope.js",
+     "day": 11,
+     "from": "17:30",
+     "to": "20:30",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "viktor_trust",
+     "note": "k48: Arc 1, Bewegung II Rope"
+    }
+   ],
+   "added_by": "k48"
+  },
+  "viktor_x_reef_map": {
+   "who": "viktor",
+   "cat": "event",
+   "text": "On a night reef walk below the cliff path he showed that the official map has the reef about a hundred meters wrong: 'You can't draw a reef from a boat.'",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "umb_second_walk",
+     "file": "57-arc1-rope.js",
+     "day": 9,
+     "from": "19:30",
+     "to": "23:40",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Zweiter Gang (umb_rope_held, umb_wants_more, kein viktor_trust)",
+     "note": "k48: Arc 1, Bewegung II Rope"
+    }
+   ],
+   "added_by": "k48"
+  },
+  "leona_x_noticed_viktor_lie": {
+   "who": "leona",
+   "cat": "event",
+   "text": "At the inquest table she caught Viktor telling the Harrowdale case wrong, on purpose, the evening Umbra House came up.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "umb_inquest",
+     "file": "57-arc1-rope.js",
+     "day": 3,
+     "from": "19:30",
+     "to": "21:00",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Umbra-Fall öffentlich auf den Tisch gelegt",
+     "note": "k48: Arc 1, Bewegung II Rope"
+    }
+   ],
+   "added_by": "k48"
+  },
+  "viktor_x_avenue": {
+   "who": "viktor",
+   "cat": "opinion",
+   "text": "On the ruins field he said of the avenue of stumps: 'Rock faces don't have avenues.'",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "umb_field",
+     "file": "57-arc1-rope.js",
+     "day": 13,
+     "from": "14:00",
+     "to": "15:00",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Mittag bei Viktor an der Allee",
+     "note": "k48: Arc 1, Bewegung II Rope"
+    }
+   ],
+   "added_by": "k48"
+  },
+  "ashdown_x_rock_face": {
+   "who": "ashdown",
+   "cat": "event",
+   "text": "Asked on the field section where the avenue of stumps leads, she said 'To a rock face' and changed the subject at once.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "umb_field",
+     "file": "57-arc1-rope.js",
+     "day": 13,
+     "from": "13:00",
+     "to": "14:00",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Viktor fragt nach der Allee",
+     "note": "k48: Arc 1, Bewegung II Rope"
+    }
+   ],
+   "added_by": "k48"
+  },
+  "ashdown_x_loved_their_game": {
+   "who": "ashdown",
+   "cat": "opinion",
+   "text": "Of the tile-makers she said, privately: 'They loved their game more than their gods. Nobody publishes that.'",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "umb_field",
+     "file": "57-arc1-rope.js",
+     "day": 13,
+     "from": "16:30",
+     "to": "17:00",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Private Frage am Tor (ashdown_e1), ohne Kachel und ohne Hale-Frage",
+     "note": "k48: Arc 1, Bewegung II Rope"
+    }
+   ],
+   "added_by": "k48"
+  },
+  "viktor_x_turned_back": {
+   "who": "viktor",
+   "cat": "event",
+   "text": "At the ruins field one night he found an overgrown path running on north from the end of the avenue, walked ten steps along it and turned back: 'Not without a plan. Not without daylight.'",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "umb_ruins_night",
+     "file": "58-arc1-inside.js",
+     "day": 15,
+     "from": "22:00",
+     "to": "05:40",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Ruinen-Nacht: Pfad hinter der Allee, Viktor kehrt um",
+     "note": "k49: Arc 1 Bewegung III"
+    }
+   ],
+   "added_by": "k49"
+  },
+  "viktor_x_dream_counting": {
+   "who": "viktor",
+   "cat": "secret",
+   "text": "On the island he dreams every night of his father's voice counting, never anywhere else; once it said he had grown taller, and he woke on the trail with his boots on.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "umb_ruins_night",
+     "file": "58-arc1-inside.js",
+     "day": 15,
+     "from": "22:00",
+     "to": "05:40",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Ruinen-Nacht, Feuer am Zeltplatz; nur mit viktor_journal_seen",
+     "note": "k49: Arc 1 Bewegung III"
+    }
+   ],
+   "added_by": "k49"
+  },
+  "viktor_x_father_counted_tiles": {
+   "who": "viktor",
+   "cat": "family",
+   "text": "His father counted tiles out loud in the field, every one; it drove his mother mad.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "umb_ruins_night",
+     "file": "58-arc1-inside.js",
+     "day": 15,
+     "from": "22:00",
+     "to": "05:40",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Ruinen-Nacht: Option 'What was he counting?'",
+     "note": "k49: Arc 1 Bewegung III"
+    }
+   ],
+   "added_by": "k49"
+  },
+  "viktor_x_mother_socks": {
+   "who": "viktor",
+   "cat": "family",
+   "text": "His mother signed the Academy's settlement because she was told to; she sends him socks. Good socks.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "umb_storm",
+     "file": "58-arc1-inside.js",
+     "day": 23,
+     "from": "19:20",
+     "to": "21:00",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Option 'What about your mother?'",
+     "note": "k49: Arc 1 Bewegung III"
+    }
+   ],
+   "added_by": "k49"
+  },
+  "teobalt_x_no_umbra_file": {
+   "who": "teobalt",
+   "cat": "event",
+   "text": "As a council delegate he found that the council keeps a file on every building except Umbra House, while the grounds budget pays every year for 'ridge property: locks and paint'.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "umb_teobalt_list",
+     "file": "58-arc1-inside.js",
+     "day": 12,
+     "from": "12:00",
+     "to": "17:30",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Council Chamber oder Quad, werktags, mit Umbra-Vorwissen",
+     "note": "k49: Arc 1 Bewegung III"
+    }
+   ],
+   "added_by": "k49"
+  },
+  "ashdown_x_hale_teacher": {
+   "who": "ashdown",
+   "cat": "relation",
+   "text": "Asked about Professor Hale, she said only: 'He was my teacher.'",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "umb_ashdown_after",
+     "file": "58-arc1-inside.js",
+     "day": 17,
+     "from": "10:30",
+     "to": "17:00",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Option 'Was he your friend?' (viktor_journal_seen und ashdown_first_name)",
+     "note": "k49: Arc 1 Bewegung III"
+    }
+   ],
+   "added_by": "k49"
+  },
+  "viktor_x_scullery": {
+   "who": "viktor",
+   "cat": "habit",
+   "text": "He gets into Umbra House by a loose scullery shutter behind the house, through a gap in the north fence that he wires shut again behind him.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "umb_scullery",
+     "file": "58-arc1-inside.js",
+     "day": 18,
+     "from": "22:30",
+     "to": "01:10",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Nacht in Umbra House (Tag 16–21, Standard Tag 18)",
+     "note": "k49: Arc 1 Bewegung III"
+    }
+   ],
+   "added_by": "k49"
+  },
+  "josie_x_umbra_first_year": {
+   "who": "josie",
+   "cat": "history",
+   "text": "The Umbra House kitchen rota, stopped nine years ago, has one name on it, four days running: J. Hart.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "umb_scullery",
+     "file": "58-arc1-inside.js",
+     "day": 18,
+     "from": "22:30",
+     "to": "01:10",
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Küchenplan, nur mit umb_mulligan_sign (Schild J. HART · LICENSEE)",
+     "note": "k49: Arc 1 Bewegung III"
+    }
+   ],
+   "added_by": "k49"
+  },
+  "rowan_x_inside_umbra": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "He has been inside Umbra House.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "umb_scullery",
+     "file": "58-arc1-inside.js",
+     "day": 18,
+     "from": "22:30",
+     "to": "01:10",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Wahl 'I'm coming in.'",
+     "note": "k49: Arc 1 Bewegung III"
+    },
+    {
+     "scene": "umb_scullery",
+     "file": "58-arc1-inside.js",
+     "day": 18,
+     "from": "22:30",
+     "to": "01:10",
+     "how": "seen",
+     "learner": "viktor",
+     "cond": "Viktor ist dabei",
+     "note": "k49: Arc 1 Bewegung III"
+    }
+   ],
+   "added_by": "k49"
+  },
+  "ed_x_expedition_two": {
+   "who": "ed",
+   "cat": "event",
+   "text": "His Expedition Number Two was Umbra House by daylight; he found the mended gap in the north fence: 'Somebody's been IN.'",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "umb_ed_two",
+     "file": "58-arc1-inside.js",
+     "day": 16,
+     "from": "14:30",
+     "to": "17:00",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Eds Expedition Nummer zwei am Zaun von Umbra House (Tag 16–18)",
+     "note": "k49: Arc 1 Bewegung III"
+    },
+    {
+     "scene": "umb_ed_two",
+     "file": "58-arc1-inside.js",
+     "day": 16,
+     "from": "14:30",
+     "to": "17:00",
+     "how": "seen",
+     "learner": "tomi",
+     "cond": "dabei",
+     "note": "k49: Arc 1 Bewegung III"
+    },
+    {
+     "scene": "umb_ed_two",
+     "file": "58-arc1-inside.js",
+     "day": 16,
+     "from": "14:30",
+     "to": "17:00",
+     "how": "seen",
+     "learner": "trixie",
+     "cond": "dabei",
+     "note": "k49: Arc 1 Bewegung III"
+    }
+   ],
+   "added_by": "k49"
+  },
+  "noor_x_article4_note": {
+   "who": "noor",
+   "cat": "event",
+   "text": "She found that in its third year the Academy added Umbra House to the Charter notes as a place no student may enter or be called to; she reads it as a rule against dares.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "umb_noor_note",
+     "file": "58-arc1-inside.js",
+     "day": 18,
+     "from": "19:00",
+     "to": "20:30",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Charter Reading Group in der Bibliothek",
+     "note": "k49: Arc 1 Bewegung III"
+    },
+    {
+     "scene": "umb_noor_note",
+     "file": "58-arc1-inside.js",
+     "day": 18,
+     "from": "19:00",
+     "to": "20:30",
+     "how": "told",
+     "learner": "junho",
+     "cond": "dabei",
+     "note": "k49: Arc 1 Bewegung III"
+    }
+   ],
+   "added_by": "k49"
+  },
+  "tavita_x_ghost_matches": {
+   "who": "tavita",
+   "cat": "opinion",
+   "text": "On the ghost light in Umbra House: 'Ghosts don't need matches.'",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "umb_ghost_watch",
+     "file": "58-arc1-inside.js",
+     "day": 22,
+     "from": "22:15",
+     "to": "23:00",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Ghost Watch auf dem Quad",
+     "note": "k49: Arc 1 Bewegung III"
+    },
+    {
+     "scene": "umb_gw_tell",
+     "file": "58-arc1-inside.js",
+     "day": 23,
+     "from": "07:00",
+     "to": "11:00",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Nathan erzählt am Morgen (mit Tavitas Satz)",
+     "note": "k49: Arc 1 Bewegung III"
+    }
+   ],
+   "added_by": "k49"
+  },
+  "nathan_x_ghost_watch": {
+   "who": "nathan",
+   "cat": "event",
+   "text": "He held a ghost watch on the Quad with a frying pan, 'in case', and called it a total success because he never needed the pan.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "umb_ghost_inside",
+     "file": "58-arc1-inside.js",
+     "day": 22,
+     "from": "21:50",
+     "to": "23:40",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Fassung B: Wache unter dem Baum, Nathans Pfanne von weitem",
+     "note": "k49: Arc 1 Bewegung III"
+    },
+    {
+     "scene": "umb_ghost_watch",
+     "file": "58-arc1-inside.js",
+     "day": 22,
+     "from": "22:15",
+     "to": "23:00",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Ghost Watch auf dem Quad",
+     "note": "k49: Arc 1 Bewegung III"
+    },
+    {
+     "scene": "umb_gw_tell",
+     "file": "58-arc1-inside.js",
+     "day": 23,
+     "from": "07:00",
+     "to": "11:00",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Nathan erzählt am Morgen, wenn Rowan nicht dabei war",
+     "note": "k49: Arc 1 Bewegung III"
+    }
+   ],
+   "added_by": "k49"
+  },
+  "viktor_x_reads_aloud": {
+   "who": "viktor",
+   "cat": "habit",
+   "text": "He reads his father's handwriting aloud, and his accent changes when he does: 'I learned to talk from a book.'",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "umb_storm",
+     "file": "58-arc1-inside.js",
+     "day": 23,
+     "from": "19:20",
+     "to": "21:00",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Sturmabend, Hinterzimmer der Küche; nur mit viktor_journal_seen",
+     "note": "k49: Arc 1 Bewegung III"
+    }
+   ],
+   "added_by": "k49"
+  },
+  "rowan_x_saw_room9_light": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "At the stargazing night he saw a steady lamp come on in Umbra House's end window, high up under the eaves, at twenty to eleven, while Viktor stood beside him; it went out at twenty past eleven.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "umb_stargazing",
+     "file": "59-arc1-door.js",
+     "day": 24,
+     "from": "22:40",
+     "to": "23:20",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Sternwarte, Licht in Zimmer 9",
+     "note": "k50: Arc 1, Bewegung IV und Nebenszenen"
+    }
+   ],
+   "added_by": "k50"
+  },
+  "viktor_x_not_him": {
+   "who": "viktor",
+   "cat": "event",
+   "text": "On the observatory catwalk, when a lamp came on in Umbra House, he gripped the rail and said: \"That's not me. I'm here.\"",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "umb_stargazing",
+     "file": "59-arc1-door.js",
+     "day": 24,
+     "from": "22:40",
+     "to": "23:20",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "mit viktor_trust",
+     "note": "k50: Arc 1, Bewegung IV und Nebenszenen"
+    }
+   ],
+   "added_by": "k50"
+  },
+  "dmitri_x_star_log": {
+   "who": "dmitri",
+   "cat": "event",
+   "text": "On the stargazing night he wrote down 22:40 for a window lit on the north ridge, and 23:20 for when it went out.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "umb_stargazing",
+     "file": "59-arc1-door.js",
+     "day": 24,
+     "from": "22:40",
+     "to": "23:20",
+     "how": "overheard",
+     "learner": "rowan",
+     "cond": "Dmitri notiert die Uhrzeit",
+     "note": "k50: Arc 1, Bewegung IV und Nebenszenen"
+    }
+   ],
+   "added_by": "k50"
+  },
+  "pippa_x_star_plate": {
+   "who": "pippa",
+   "cat": "event",
+   "text": "Her forty-minute star-trail plate over the north ridge shows a steady light in Umbra House's end window: \"Somebody sat very still in there.\"",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "umb_stargazing",
+     "file": "59-arc1-door.js",
+     "day": 24,
+     "from": "22:40",
+     "to": "23:20",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "ohne viktor_trust: Rowan zeigt Pippa das Licht",
+     "note": "k50: Arc 1, Bewegung IV und Nebenszenen"
+    },
+    {
+     "scene": "umb_plate",
+     "file": "59-arc1-door.js",
+     "day": 25,
+     "from": "11:00",
+     "to": "22:00",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "der entwickelte Abzug",
+     "note": "k50: Arc 1, Bewegung IV und Nebenszenen"
+    }
+   ],
+   "added_by": "k50"
+  },
+  "rowan_x_saw_plate": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "Pippa showed him her star-trail plate from the observatory, with a short bright line in a window of Umbra House.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "umb_plate",
+     "file": "59-arc1-door.js",
+     "day": 25,
+     "from": "11:00",
+     "to": "22:00",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "ohne Sternwarte: 'Which building is that?'",
+     "note": "k50: Arc 1, Bewegung IV und Nebenszenen"
+    }
+   ],
+   "added_by": "k50"
+  },
+  "silas_x_sits_in_room9": {
+   "who": "silas",
+   "cat": "habit",
+   "text": "He sits in room 9 of Umbra House some nights, the lantern turned low and his cap in his hands.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "umb_door",
+     "file": "59-arc1-door.js",
+     "day": 25,
+     "from": "23:00",
+     "to": "23:50",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Höhepunkt: die Tür geht von innen auf",
+     "note": "k50: Arc 1, Bewegung IV und Nebenszenen"
+    },
+    {
+     "scene": "umb_door",
+     "file": "59-arc1-door.js",
+     "day": 25,
+     "from": "23:00",
+     "to": "23:50",
+     "how": "seen",
+     "learner": "viktor",
+     "cond": "Höhepunkt",
+     "note": "k50: Arc 1, Bewegung IV und Nebenszenen"
+    },
+    {
+     "scene": "umb_viktor_sunday",
+     "file": "59-arc1-door.js",
+     "day": 26,
+     "from": "07:00",
+     "to": "12:00",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Standardfassung, mit viktor_trust",
+     "note": "k50: Arc 1, Bewegung IV und Nebenszenen"
+    }
+   ],
+   "added_by": "k50"
+  },
+  "silas_x_knew_hale": {
+   "who": "silas",
+   "cat": "relation",
+   "text": "He knew Professor Hale: \"He tipped his hat to this house every morning. Made the lads laugh.\" He knew Viktor for Hale's son by his walk, on the quay.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "umb_door",
+     "file": "59-arc1-door.js",
+     "day": 25,
+     "from": "23:00",
+     "to": "23:50",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "'You've his walk.'",
+     "note": "k50: Arc 1, Bewegung IV und Nebenszenen"
+    },
+    {
+     "scene": "umb_door",
+     "file": "59-arc1-door.js",
+     "day": 25,
+     "from": "23:00",
+     "to": "23:50",
+     "how": "told",
+     "learner": "viktor",
+     "cond": "'You've his walk.'",
+     "note": "k50: Arc 1, Bewegung IV und Nebenszenen"
+    }
+   ],
+   "added_by": "k50"
+  },
+  "viktor_x_drawing_room9": {
+   "who": "viktor",
+   "cat": "history",
+   "text": "A crayon drawing he made at nine, a man with a shovel, signed VIKTOR, hangs over the desk in room 9; he sent it to his father in a letter.",
+   "deep": true,
+   "how": "",
+   "sources": [
+    {
+     "scene": "umb_door",
+     "file": "59-arc1-door.js",
+     "day": 25,
+     "from": "23:00",
+     "to": "23:50",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Blick von der Schwelle",
+     "note": "k50: Arc 1, Bewegung IV und Nebenszenen"
+    },
+    {
+     "scene": "umb_door",
+     "file": "59-arc1-door.js",
+     "day": 25,
+     "from": "23:00",
+     "to": "23:50",
+     "how": "told",
+     "learner": "silas",
+     "cond": "Blick von der Schwelle",
+     "note": "k50: Arc 1, Bewegung IV und Nebenszenen"
+    }
+   ],
+   "added_by": "k50"
+  },
+  "rowan_x_room9_threshold": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "He stood at the threshold of room 9 in Umbra House with Viktor while Mr. Grieve sat inside, and looked, and took nothing.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "umb_door",
+     "file": "59-arc1-door.js",
+     "day": 25,
+     "from": "23:00",
+     "to": "23:50",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Höhepunkt",
+     "note": "k50: Arc 1, Bewegung IV und Nebenszenen"
+    }
+   ],
+   "added_by": "k50"
+  },
+  "silas_x_sunday": {
+   "who": "silas",
+   "cat": "plan",
+   "text": "He told Viktor to come to the lighthouse on Sunday, after he has wound the clock, and to bring Rowan if Rowan was there: \"Ask me then. Ask me straight.\"",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "umb_door",
+     "file": "59-arc1-door.js",
+     "day": 25,
+     "from": "23:30",
+     "to": "23:55",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Verabredung für Tag 28",
+     "note": "k50: Arc 1, Bewegung IV und Nebenszenen"
+    },
+    {
+     "scene": "umb_door",
+     "file": "59-arc1-door.js",
+     "day": 25,
+     "from": "23:30",
+     "to": "23:55",
+     "how": "told",
+     "learner": "viktor",
+     "cond": "Verabredung für Tag 28",
+     "note": "k50: Arc 1, Bewegung IV und Nebenszenen"
+    },
+    {
+     "scene": "umb_viktor_sunday",
+     "file": "59-arc1-door.js",
+     "day": 26,
+     "from": "07:00",
+     "to": "12:00",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Standardfassung, mit viktor_trust",
+     "note": "k50: Arc 1, Bewegung IV und Nebenszenen"
+    },
+    {
+     "scene": "umb_last_evening",
+     "file": "59-arc1-door.js",
+     "day": 26,
+     "from": "18:00",
+     "to": "22:30",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Standardfassung, falls morgens verpasst",
+     "note": "k50: Arc 1, Bewegung IV und Nebenszenen"
+    }
+   ],
+   "added_by": "k50"
+  },
+  "viktor_x_everyone_knew": {
+   "who": "viktor",
+   "cat": "opinion",
+   "text": "After room 9: \"He knew on the quay. Everyone on this island knew but me.\"",
+   "deep": true,
+   "how": "",
+   "sources": [
+    {
+     "scene": "umb_door",
+     "file": "59-arc1-door.js",
+     "day": 26,
+     "from": "00:20",
+     "to": "00:40",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Abstieg an der Sternwarte",
+     "note": "k50: Arc 1, Bewegung IV und Nebenszenen"
+    }
+   ],
+   "added_by": "k50"
+  },
+  "dmitri_x_log_five": {
+   "who": "dmitri",
+   "cat": "event",
+   "text": "His night log shows bungalow five going out with rope and coming back near dawn, more than once; only times, no names.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "umb_dmitri",
+     "file": "59-arc1-door.js",
+     "day": 9,
+     "from": "22:30",
+     "to": "23:30",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Veranda von Bungalow 6, Tag 6-26",
+     "note": "k50: Arc 1, Bewegung IV und Nebenszenen"
+    }
+   ],
+   "added_by": "k50"
+  },
+  "saoirse_x_umbra_dinghy": {
+   "who": "saoirse",
+   "cat": "trait",
+   "text": "Her dinghy's half-painted-over name is UMBRA II; she bought it off the keeper for a crate of beer and doesn't know what the name means.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "umb_boat",
+     "file": "59-arc1-door.js",
+     "day": 15,
+     "from": "08:00",
+     "to": "20:00",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Bootshaus, ab Tag 15",
+     "note": "k50: Arc 1, Bewegung IV und Nebenszenen"
+    }
+   ],
+   "added_by": "k50"
+  },
+  "rowan_x_gull_rock_initials": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "In the ruined hut on Gull Rock he found four pairs of initials scratched low by the bunk, one of them D.O., and two strokes beside them, like days counted.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "umb_islet",
+     "file": "59-arc1-door.js",
+     "day": 20,
+     "from": "10:00",
+     "to": "15:00",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "mit Saoirse nach Gull Rock",
+     "note": "k50: Arc 1, Bewegung IV und Nebenszenen"
+    }
+   ],
+   "added_by": "k50"
+  },
+  "viktor_x_counted_initials": {
+   "who": "viktor",
+   "cat": "event",
+   "text": "On Gull Rock he counted the initials by the bunk without touching them: \"Two nights. Four.\"",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "umb_islet",
+     "file": "59-arc1-door.js",
+     "day": 20,
+     "from": "10:00",
+     "to": "15:00",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "mit viktor_trust, Viktor rudert mit",
+     "note": "k50: Arc 1, Bewegung IV und Nebenszenen"
+    }
+   ],
+   "added_by": "k50"
+  },
+  "vicar_x_wont_say_hale": {
+   "who": "vicar",
+   "cat": "habit",
+   "text": "She will not say the name Hale aloud; at a hearing about the north ridge she began \"Mr. —\" and stopped.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "umb_hearing",
+     "file": "59-arc1-door.js",
+     "day": 9,
+     "from": "08:30",
+     "to": "12:00",
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Anhörung nach umb_caught",
+     "note": "k50: Arc 1, Bewegung IV und Nebenszenen"
+    }
+   ],
+   "added_by": "k50"
   }
  },
  "relBase": {
@@ -105786,6 +107789,17 @@
    "day": 12,
    "cond": "Option: sich an der Tür hineinziehen lassen",
    "frag": "k44"
+  },
+  {
+   "a": "tomi",
+   "b": "viktor",
+   "delta": 1,
+   "why": "Paid up without complaint",
+   "scene": "umb_wrist",
+   "file": "57-arc1-rope.js",
+   "day": 9,
+   "cond": "Hook-Fallback ohne Seil",
+   "frag": "k48"
   }
  ]
 }

@@ -126,7 +126,10 @@ const P_NATHAN = [
   { when: (s) => s.minutes >= 1050 && s.minutes < 1170, t: `"Supper! Mama's doing the thing with the beans! You know the thing! Nobody knows the thing! It's a SECRET thing!"` },
   { when: (s) => s.minutes >= 600 && s.minutes < 840, t: `"I'm going up to the Terraces after this! Come and watch me lose! No — WIN! Come and watch me win! Same thing, different face!"` },
   { when: AFTN, t: `"It's SO HOT. Baylee says it's 'fine'. Baylee says everything's fine. He'd say a volcano was fine. He'd fix the volcano."` },
-  { when: (s) => s.minutes >= 1260, t: `"Bed! Not yet! In a minute! Tell me one thing first! Anything! I'll tell the spoon!"` }
+  { when: (s) => s.minutes >= 1260, t: `"Bed! Not yet! In a minute! Tell me one thing first! Anything! I'll tell the spoon!"` },
+  // Arc 1 „Keep Off“: Gerücht r04 (ab Tag 2, halb wahr) und das Echo der Geisterwache (S26, Tag 22) für alle, die nicht dabei waren
+  { when: (s) => s.day >= 3 && s.day <= 21, t: `"Tomi says a whole class VANISHED up at Umbra House." Hushed, which for Nathan is a normal voice. "He charged me for the second half. I didn't buy it. I'm SCARED of the second half."` },
+  { when: (s) => s.day === 23 && !s.flags["umb_ghost_seen"] && !s.flags["umb_ghost_was_us"], t: `"You MISSED it! Ghost watch, last night, on the Quad! A light in Umbra House, window to window! Tavita came with a flask and said ghosts don't need matches." A pause. "I brought a pan. I didn't need the pan. TOTAL success."` }
 ];
 
 TALK("nathan", "post_placement", [
@@ -709,6 +712,8 @@ const P_ED = [
   { when: AFTN, t: `"It's so hot the rocks past the cove are too hot to climb! I checked! Twice! Once with my hand and once with my whole self!"` },
   `"I played a second-year with spiders on the Terraces! I lost! It was GREAT! He had a spider that ate my monkey!"`,
   { when: (s) => !!s.flags["met_viktor"] && s.minutes >= 420 && s.minutes < 840, t: `"Viktor's usually up at the lighthouse in the mornings. He says he's mapping. I think he's just looking at the sea really hard."` },
+  // Arc 1, S04: wer die erste Lore-Stunde (Tag 3) verpasst hat, hört es von Ed
+  { when: (s) => s.day === 3 && s.minutes >= 630 && !!s.flags["met_viktor"] && !(s.scenesDone || {})["umb_rollcall"], t: `"Lore was WEIRD. Professor Ashdown read the roll and said Viktor's name like it was HOT. Like a pan handle!" He thinks. "He sat at the very back, and then he was gone before the next class. He does that."` },
   { when: ED_EXP, t: (s) => `"Expedition Number One! Tide pools, three o'clock ${ON_(s, 10)}, low water! Bring nothing you mind losing! That's the whole rule!"` },
   { when: (s) => s.minutes >= 1080, t: `"Main Street after supper! There's a man who sells rope by the yard and he lets you try the knots!"` }
 ];
@@ -987,6 +992,9 @@ const P_TOMI = [
   { when: LADDER, t: (s) => `"Book's got you at ${LADDER(s)}, give or take a bad Tuesday." He holds the pencil like a cigar. "I'd take the give."` },
   { when: AFTN, t: `"Hot day, Wildcard. Cold drinks go up a credit by two o'clock." A shrug. "Market forces. I didn't invent them. I just read them."` },
   { when: (s) => s.day >= 8 && s.day < 19, t: `"Freshman Cup's on the nineteenth. Four hundred to the winner and a line on the arena wall. The book's already open."` },
+  // Arc 1: Gerüchte r07 (ab Tag 4) und r13 (ab Tag 8); Tomi verkauft sie, glaubt r13 selbst nicht und fragt nie nach dem Schlamm
+  { when: (s) => s.day >= 4, t: `"Free sample: a real Alpha common went on the mainland last year for more than a Commons kid's whole tuition." He lets that land. "The rest of the story costs extra."` },
+  { when: (s) => s.day >= 8, t: `"Rumor of the week, half price: my quiet roommate's a treasure hunter. Mud to the knee, maps in the pack, gold in the ruins." A shrug. "I don't believe it. I'm still selling it."` },
   `"Rule of the binder: nobody cheats a Commons kid." Flat and quick, no patter in it. "That's not policy. That's me."`
 ];
 
@@ -1237,7 +1245,7 @@ TALK("tomi", "tod", [
 // Die Fälle sind seine Art, vor einem Ort zu warnen (Lage), keine Enthüllung über ihn; ab Tag 2 darum ohne LEARN.
 const P_VIKTOR = [
   { when: UPK(), t: (s) => `"${CAP(UP(s).t)}." He checks the compass. "In case."` },
-  { when: (s) => s.minutes >= 420 && s.minutes < 840, t: `"Mornings I'm at the lighthouse on the point. At low water you can see the reef from the gallery."` },
+  { when: (s) => s.minutes >= 420 && s.minutes < 840, t: `"Mornings I'm out at the lighthouse on the point. At low water you can see the reef from the rocks under it."` },
   { when: (s) => s.minutes >= 1080, t: `"Evenings I'm usually by the pool, at the south end. The lamps there are good for drawing."` },
   `"Wind's backed south." A pause. "Means nothing. I just noticed."`,
   `"Rope bridge sways more after noon. The wind comes up the gorge." A pause. "Cross in the morning."`,
@@ -1428,7 +1436,7 @@ TALK("viktor", "beach", [
   NAR(`Viktor is coiling his rope, very neatly, one loop at a time.`, { when: NOT(BEACH_ON) }),
   SAY("viktor", `"Tide comes in here faster than it looks. Forty minutes from the rope swing to that rock being an island."`, { when: BEACH_ON }),
   SAY("viktor", `"Tide comes in at the cove faster than it looks. Forty minutes from the rope swing to the rock past it being an island."`, { when: NOT(BEACH_ON) }),
-  SAY("viktor", `"The Marrow Sound swimmers, seventy-four. Six swam out to a rock at noon, five swam back. The sixth was found on the rock at dusk. The rock had been under water since one."`, { when: BEACH_ON }),
+  SAY("viktor", `"The Brackwater Sound swimmers, seventy-four. Six swam out to a rock at noon, five swam back. The sixth was found on the rock at dusk. The rock had been under water since one."`, { when: BEACH_ON }),
   Object.assign(LEARN("viktor_12"), { when: BEACH_ON }),
   { when: BEACH_ON, flag: "viktor_case_marrow" },
   { choice: [

@@ -30,7 +30,7 @@ function renderTop(){
   const loc = W.locations[S.location] || {};
   $('clock').textContent = 'Day ' + S.day + ' · ' + WEEK[(S.day-1)%7] + ' · ' + cmpFmtTime(S.minutes) + ' · ' + S.coins + ' SC';
   $('where').textContent = whereText();
-  try { convTint(); } catch (e) {}   // Abendtönung hinter Gesprächen folgt der Uhr
+  try { bgClock(); convTint(); } catch (e) {}   // Tageszeit-Fassung des Hintergrunds bzw. Abendtönung folgen der Uhr
 }
 // Ortsangabe oben: auf der Karte der Raum bzw. die Stelle, an der Rowan gerade steht (ein Bungalow mit seiner Nummer), im Gespräch der Ort der Geschichte.
 function whereText(){
@@ -54,12 +54,37 @@ function roomBg(){
   if (/^campus_west__[12]$/.test(A.id)) return 'trial_dome';                         // in den Domes das gemalte Dome-Innere, nie ein Kartenbild
   return '@' + A.id;
 }
-const BG_PNG = new Set(['commons_beach', 'commons_kitchen', 'commons_room', 'ferry_bridge', 'ferry_deck', 'ferry_dock', 'ferry_lounge', 'ferry_stern', 'main_gate', 'quad', 'trial_dome']);   // assets/bg/*.png
+// Gemalte Hintergründe: Verzeichnis aus bg-index.js (tools/bg-index.js liest assets/bg/*.png und data/bg-areas.json).
+//   png: Bildnamen · time: Tageszeit-Fassungen je Bild (<name>_dusk.png, <name>_night.png, tools/bg-time.py) · area: Karten-Id → Bild
+//   same: Stunden, in denen das Bild selbst gilt (Abend-/Nachtszenen von Haus aus, fensterlose Räume): keine Fassung, keine Tönung
+const PA_BG_ = Object.assign({ png: [], time: {}, area: {}, same: {} }, window.PA_BG || {});
+const BG_PNG = new Set(PA_BG_.png);
+// Tageszeit eines Hintergrunds, Grenzen wie tintStage/mapPhase: Dämmerung 17:30–21:00 und 5:00–7:00, Nacht 21:00–5:00
+function bgTime(m){ return m >= 1260 || m < 300 ? 'night' : m >= 1050 || m < 420 ? 'dusk' : ''; }
+// Karten-Id einer Kulisse („@<kartenId>“, „@map“ oder ein Ort ohne eigenes Bild) bzw. null
+function bgMapId(name){
+  if (!name || !CMAP) return null;
+  if (name[0] !== '@') return CMAP.placeOf(W.locations[name] ? name : S.location) || CMAP.placeOf(S.location);
+  return name === '@map' ? CMAP.placeOf(S.location) : name.slice(1);
+}
+// Das gemalte Bild zu einer Kulisse: der Name selbst, sonst das Bild des Kartengebiets (PA_BG.area; Räume „id__N“ auch über „id“).
+// „@map“ bleibt immer das Kartenbild.
+function bgPainted(name){
+  if (!name) return null;
+  if (name[0] !== '@' && BG_PNG.has(name)) return name;
+  if (name === '@map') return null;
+  const id = name[0] === '@' ? name.slice(1) : bgMapId(name);
+  const p = id && (PA_BG_.area[id] || PA_BG_.area[String(id).replace(/__\d+$/, '')]);
+  return p && BG_PNG.has(p) ? p : null;
+}
+const bgHasTime = (p, t) => (PA_BG_.time[p] || []).includes(t);
+const bgSameTime = (p, t) => (PA_BG_.same[p] || []).includes(t);
+function bgFile(p){ const t = S ? bgTime(S.minutes) : ''; return t && bgHasTime(p, t) ? p + '_' + t : p; }
 function bgUrl(name){
   if (!name) return 'none';
-  // Gemalte Bilder gibt es nur für BG_PNG; für alle anderen Orte (Bonfire Pit, Hafen, Main Street, Night Market …) das Kartenbild
+  // Gemalte Bilder gibt es nur für BG_PNG (und die Gebiete aus PA_BG.area); für alle anderen Orte das Kartenbild
   // des Ortes (bzw. des aktuellen Ortes), nie ein schwarzer Hintergrund
-  if (name[0] !== '@' && BG_PNG.has(name)) return 'url("assets/bg/' + name + '.png")';
+  const p = bgPainted(name); if (p) return 'url("assets/bg/' + bgFile(p) + '.png")';
   const id = name[0] !== '@' ? (CMAP && (CMAP.placeOf(W.locations[name] ? name : S.location) || CMAP.placeOf(S.location)))
     : name === '@map' ? (CMAP && CMAP.placeOf(S.location)) : name.slice(1); if (!id || !CMAP) return 'none';
   try { if (!mapPics[id]) mapPics[id] = CMAP.picture(id).toDataURL(); return 'url("' + mapPics[id] + '")'; } catch (e) { return 'none'; }
@@ -243,7 +268,35 @@ function bgDissolve(){
 }
 function sceneBg(name){ if (name === '@view') name = (W.locations[S.location] || {}).background || curBg; if ((name || null) !== curBg) { bgDissolve(); actors = []; speakerId = null; renderConv(); } setBg(name); }
 function setBg(name){ if (name === '@view') name = (W.locations[S.location] || {}).background || curBg;   // „@view“ (Szenen im Freien) = das gemalte Bild des Ortes
-  curBg = name || null; $('conv').style.backgroundImage = bgUrl(name); $('bglabel').textContent = name && name[0] !== '@' && BG_PNG.has(name) ? pretty(name) : ''; try { convTint(); } catch (e) {} }
+  curBg = name || null; bgWant = ''; $('conv').style.backgroundImage = bgShown = bgUrl(name); $('bglabel').textContent = name && name[0] !== '@' && BG_PNG.has(name) ? pretty(name) : ''; try { convTint(); } catch (e) {}
+  const p = bgPainted(curBg); if (p) bgPreNext(p); }
+// Tageszeit-Fassungen: Das Bild folgt der Uhr. Wechselt die Tageszeit mitten im Gespräch (bgClock, von renderTop aus), wird die
+// neue Fassung erst geladen und dann mit derselben Raster-Auflösung wie ein Ortswechsel eingeblendet (Figuren bleiben stehen).
+// Vorgeladen wird nur die Fassung, die für das gezeigte Bild als Nächstes dran ist — nie alle Bilder auf Vorrat.
+let bgShown = '', bgWant = '';
+const bgPre = {};
+function bgPreload(file, cb){
+  let im = bgPre[file]; if (!im) { im = bgPre[file] = new Image(); im.src = 'assets/bg/' + file + '.png'; }
+  if (!cb) return; if (im.complete) { cb(); return; }
+  im.addEventListener('load', cb, { once: true }); im.addEventListener('error', cb, { once: true });
+}
+function bgPreNext(p){
+  if (!S || !(PA_BG_.time[p] || []).length) return;
+  const t = bgTime(S.minutes), nx = t === '' ? 'dusk' : t === 'night' ? 'dusk' : S.minutes >= 1050 ? 'night' : '';
+  const f = nx && bgHasTime(p, nx) ? p + '_' + nx : p;
+  setTimeout(() => { if (bgPainted(curBg) === p) bgPreload(f); }, 1200);
+}
+function bgClock(){
+  if (!curBg || !S) return; const p = bgPainted(curBg); if (!p) return;
+  const f = bgFile(p), u = 'url("assets/bg/' + f + '.png")';
+  if (u === bgShown || u === bgWant) return;
+  bgWant = u;
+  bgPreload(f, () => {
+    if (bgWant !== u) return; bgWant = '';
+    if (bgPainted(curBg) !== p || bgFile(p) !== f) { bgClock(); return; }
+    bgDissolve(); $('conv').style.backgroundImage = bgShown = u; bgPreNext(p);
+  });
+}
 
 // ───────── Text: Typewriter, Auszeichnung, Verlauf ─────────
 function parseInline(raw){
@@ -303,6 +356,7 @@ function advance(){
   if (review !== null) { stepForward(); return; }
   if (!typingDone) { finishTyping(); return; }
   if (waiter) { sfx('ui_click', .3); const w = waiter; waiter = null; w(); }
+  else if (view === 'cut' && CMAP && CMAP.cutBusy) CMAP.cutHurry();   // Zwischenszene: Leertaste beschleunigt Gang und Kamera
 }
 function say(l){
   return new Promise(res => {
@@ -310,6 +364,7 @@ function say(l){
     $('choices').innerHTML = ''; $('box').classList.remove('choosing', 'picklive');
     const name = sub(l.name || (l.speaker ? ((l.alias && !met(l.speaker)) ? l.alias : tagName(l.speaker)) : (l.think ? 'Rowan' : null)));
     speakerId = l.speaker && l.speaker !== 'rowan' ? l.speaker : ((l.speaker === 'rowan' || l.think) ? '__rowan' : null);
+    if (view === 'cut' && CMAP && CMAP.cutActive) CMAP.cutSpeaker(l.speaker === 'rowan' || l.think ? 'rowan' : (l.speaker || null));
     if (speakerId && speakerId !== '__rowan') { addActor(speakerId); markSeen(speakerId); spoke(speakerId); }
     expireActors(speakerId);
     renderConv();
@@ -378,7 +433,8 @@ const io = {
   show(ids, n){ for (const id of [].concat(ids)) { const sp = (W.cast[id] && W.cast[id].sprite) || id; stayUntil[sp] = Math.max(stayUntil[sp] || -1, hist.length + Math.max(1, n || 2) - 1); addActor(sp); markSeen(sp); } },
   exit(id){ actors = actors.filter(a => a !== id); renderConv(); },
   move(){}, face(){}, dim(){}, music(n){ if (MUSIC[n]) { musicOverride = true; setMusic(n); } },
-  fx: async (name, ms) => { const f = $('fade'); if (name === 'fadeout') { f.classList.add('on'); await sleep(Math.min(ms || 400, 900)); } else if (name === 'fadein') { f.classList.remove('on'); await sleep(Math.min(ms || 400, 900)); } else if (name === 'flash' || name === 'shake') { await sleep(150); } }, revealCards: async () => {},
+  // fx als Funktion: Zwischenszene auf der Karte, (CUT, S) => Promise (siehe CUT unten)
+  fx: async (name, ms) => { if (typeof name === 'function') { try { await name(CUT, S); } catch (e) { console.error('[Kampagne] fx warf:', e); } return; } const f = $('fade'); if (name === 'fadeout') { f.classList.add('on'); await sleep(Math.min(ms || 400, 900)); $('box').classList.add('overfade'); } else if (name === 'fadein') { $('box').classList.remove('overfade'); f.classList.remove('on'); await sleep(Math.min(ms || 400, 900)); } else if (name === 'flash' || name === 'shake') { await sleep(150); } }, revealCards: async () => {},
   applyReward: async (r) => { mutate(s => { if (r.coins) s.coins = Math.max(0, s.coins + r.coins); for (const f of r.flags || []) s.flags[f] = true; }); },
   duel: (step) => new Promise(res => {
     $('spk').hidden = false; $('spk').textContent = 'DUEL'; $('txt').className = '';
@@ -396,10 +452,10 @@ const io = {
 const runner = cmpMakeRunner(io);
 
 // ───────── Ablauf: Karte = Erkundung, Gespräch = Szene ─────────
-async function fade(fn){ const f = $('fade'); f.classList.add('on'); await sleep(300); await fn(); await sleep(70); f.classList.remove('on'); }
-function setView(v){ view = v; $('app').classList.toggle('mapview', v === 'map');
+async function fade(fn){ const f = $('fade'); f.classList.add('on'); await sleep(300); await fn(); await sleep(70); $('box').classList.remove('overfade'); f.classList.remove('on'); }
+function setView(v){ view = v; $('app').classList.toggle('mapview', v === 'map'); $('app').classList.toggle('cutview', v === 'cut');
   // Zurück auf der Karte: die Szene davor ist vorbei, also keine offene Textbox mehr (weder die Szenen-Box noch eine Lesebox der Karte)
-  if (v === 'map') { $('txt').innerHTML = ''; $('spk').hidden = true; $('choices').innerHTML = ''; $('more').hidden = true; $('review').hidden = true; if (CMAP && CMAP.hideSay && !CMAP.panning) CMAP.hideSay(); } $('conv').hidden = v !== 'conv'; $('cactors').hidden = v !== 'conv'; $('mapRoot').hidden = v !== 'map'; if (CMAP) CMAP.pause(v !== 'map'); renderTop(); }
+  if (v === 'map') { $('txt').innerHTML = ''; $('spk').hidden = true; $('choices').innerHTML = ''; $('more').hidden = true; $('review').hidden = true; if (CMAP && CMAP.hideSay && !CMAP.panning) CMAP.hideSay(); } $('conv').hidden = v !== 'conv'; $('cactors').hidden = v !== 'conv'; $('mapRoot').hidden = v !== 'map' && v !== 'cut'; if (CMAP) CMAP.pause(v !== 'map'); renderTop(); }
 async function playScene(id, nested){
   const sc = STORY.scenes[id];
   if (!sc) { console.error('Scene missing', id); return null; }
@@ -450,6 +506,7 @@ async function conversation(fn, preset, keepLoc, instantBg){
   const enterConv = async () => { actors = []; lastSpoke = {}; (preset || []).forEach(id => { actors.push(id); lastSpoke[id] = hist.length; loadFig(id); }); speakerId = null; setBg(instantBg || roomBg() || (W.locations[S.location] || {}).background); setView('conv'); renderConv(); $('choices').innerHTML = ''; };
   if (instantBg) await enterConv(); else await fade(enterConv);   // instantBg: Szene beim Betreten einer Karte – gleich ihr Bild, keine Abblende
   try { await fn(); await afterScene(); } catch (e) { console.error(e); }
+  if (CMAP && CMAP.cutActive) CUT.end();   // eine Zwischenszene endet spätestens mit dem Gespräch
   await fade(async () => { actors = []; speakerId = null; $('choices').innerHTML = ''; $('box').classList.remove('choosing', 'picklive'); setView('map'); syncMap(pos, keepLoc); });
   busy = false; locationMusic(); refresh();
 }
@@ -488,23 +545,22 @@ async function goPlace(id){
 // solange dort keine Szene wartet.
 // Beim ersten Betreten eines Außengebiets: die Beschreibung des Gebiets (Kartenpanel, PaMapPlaces[...].sight) erscheint, und die
 // Kamera fährt über die Orte des Gebiets und zurück zum Spieler. Merkt sich besuchte Gebiete in S.areasSeen.
-// Tageszeit auf der Karte: Pixel-Dither aus Palettenfarben (4×4-Bayer, keine Transparenz), am Weltraster verankert (wandert mit
-// der Kamera, flimmert nicht). Abendrot ab 17:30, Dämmerung ab 19:00, Abend ab 20:00, Nacht ab 21:00, Morgengrauen bis 7:00.
-// Drinnen nur nachts ein Hauch (Lampenlicht).
+// Abendstufen für die Tönung hinter Gesprächen (convTint; nur noch für Kulissen ohne eigene Tageszeit-Fassung: Kartenbilder
+// und gemalte Bilder, denen die Fassung für die Stunde fehlt): 4×4-Bayer aus Palettenfarben.
+// Abendrot ab 17:30, Dämmerung ab 19:00, Abend ab 20:00, Nacht ab 21:00, Morgengrauen bis 7:00. Drinnen nur nachts ein Hauch.
+// (Die Karte selbst nutzt dafür eigene Chipsets, siehe mapPhase.)
 const TINT_B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], tintPats = {};
 function tintStage(m, inside){
   let st = m >= 1260 || m < 300 ? [6, '#1a1a2e'] : m >= 1200 ? [5, '#1a1a2e'] : m >= 1140 ? [3, '#401a66'] : m >= 1050 ? [2, '#9d342f'] : m < 360 ? [4, '#1a1a2e'] : m < 420 ? [2, '#401a66'] : null;
   if (st && inside) st = st[0] >= 5 ? [2, '#1a1a2e'] : null;
   return st;
 }
-function timeTint(g, cam, VW, VH, A){
-  if (!S) return; const st = tintStage(S.minutes, A && A.inside); if (!st) return;
-  const key = st[0] + st[1]; let pat = tintPats[key];
-  if (!pat) { const c = document.createElement('canvas'); c.width = c.height = 4; const x = c.getContext('2d'); x.fillStyle = st[1]; for (let i = 0; i < 16; i++) if (TINT_B4[i] < st[0]) x.fillRect(i % 4, i >> 2, 1, 1); pat = tintPats[key] = g.createPattern(c, 'repeat'); }
-  const ox = ((Math.round(cam.x) % 4) + 4) % 4, oy = ((Math.round(cam.y) % 4) + 4) % 4;
-  g.save(); g.translate(-ox, -oy); g.fillStyle = pat; g.fillRect(0, 0, VW + 4, VH + 4); g.restore();
-}
-// Abendtönung auch hinter Gesprächen (Wunsch des Autors, bis es gemalte Nachtbilder gibt): dieselben Stufen und Farben wie auf
+// Tageszeit auf der Karte: keine Rasterschicht mehr, sondern eigene Chipsets je Phase (engine.js, setTime): Morgen, Mittag,
+// Nachmittag (Tagpalette, Schatten wandern), Abend/Dämmerung, Nacht (eigene Paletten, erleuchtete Fenster, Laternenlicht).
+// Grenzen wie die alten Stufen: Dämmerung ab 17:30 und morgens 5–7 Uhr, Nacht ab 21 Uhr bis 5 Uhr.
+function mapPhase(m){ return m >= 1260 || m < 300 ? 4 : m >= 1050 || m < 420 ? 3 : m < 660 ? 0 : m < 840 ? 1 : 2; }
+// Abendtönung hinter Gesprächen für Kulissen ohne gemalte Tageszeit-Fassung (Bilder mit <name>_dusk/_night.png zeigen stattdessen
+// diese, siehe bgFile/bgClock; dann liegt kein Raster darüber): dieselben Stufen und Farben wie auf
 // der Karte (tintStage), als 4×4-Bayer-Raster über dem Hintergrundbild, unter den Figuren. Rasterzelle = ein Bildpixel des
 // Hintergrunds (640 Pixel breit), mindestens 2 px; ganzzahlig, keine Alpha-Mischung (Pixelart- und Palettenregel).
 const TINT_IN_BG = new Set(['commons_kitchen', 'commons_room', 'ferry_lounge', 'trial_dome']);
@@ -514,9 +570,11 @@ function convTint(){
   let el = document.getElementById('convTint');
   if (!el) { el = document.createElement('div'); el.id = 'convTint'; el.style.cssText = 'position:absolute;inset:0;pointer-events:none;image-rendering:pixelated'; conv.append(el); }
   const name = curBg; let inside = false;
-  if (name && name[0] === '@') { const id = name === '@map' ? (CMAP && CMAP.placeOf(S.location)) : name.slice(1); const m = id && CMAP && CMAP.D && CMAP.D.maps[id]; inside = !!(m && m.inside); }
-  else if (name) inside = TINT_IN_BG.has(name);
-  const st = S && name ? tintStage(S.minutes, inside) : null;
+  const painted = name ? bgPainted(name) : null;
+  if (painted) inside = TINT_IN_BG.has(painted);
+  else if (name && name[0] === '@') { const id = name === '@map' ? (CMAP && CMAP.placeOf(S.location)) : name.slice(1); const m = id && CMAP && CMAP.D && CMAP.D.maps[id]; inside = !!(m && m.inside); }
+  let st = S && name ? tintStage(S.minutes, inside) : null;
+  if (st && painted && (bgHasTime(painted, bgTime(S.minutes)) || bgSameTime(painted, bgTime(S.minutes)))) st = null;      // das Bild selbst zeigt schon Abend/Nacht
   const cell = Math.max(2, Math.round((conv.clientWidth || 1280) / 640));
   const key = st ? st[0] + st[1] + '|' + cell : '';
   if (el.dataset.k === key) return;
@@ -547,7 +605,10 @@ function zoneBlocked(to, from){
 }
 // Gebiets-Einführung: steht sie an, ist Rowan ab dem Betreten bis zum Ende der Fahrt eingefroren (introHold, siehe canAct)
 let introHold = false;
+// Kamerafahrten beim ersten Betreten eines Gebiets sind abgeschaltet (Wunsch des Autors: „schaden mehr als dass sie nützen“).
+const AREA_INTRO = false;
 function introPlaces(A){
+  if (!AREA_INTRO) return null;
   if (!S || !A || A.inside || (S.areasSeen || {})[A.id]) return null;
   const P = (typeof PaMapPlaces !== 'undefined' && PaMapPlaces) || {};
   const places = (A.places || []).filter(p => P[p.id] && P[p.id].sight);
@@ -612,6 +673,7 @@ function mapPeople(){
   for (const [lid, loc] of Object.entries(W.locations)) for (const o of (loc.objects || [])) {
     if (!cmpCond(S, o.when)) continue;
     if (S.flags['follow_' + o.sprite]) continue;
+    if (cutHide.has(o.sprite) || cutHideFix.has(o.sprite)) continue;   // spielt gerade in der Zwischenszene mit
     let spr = smallOf(o.sprite); const alert = o.alert != null && cmpCond(S, o.alert);
     if (alert) spr = bangSprite(spr, alertFrame === 1);
     const spot = o.spot ? (Array.isArray(o.spot) ? o.spot : (window.CalderaIsland && CalderaIsland.SPOTS[o.spot])) : null;
@@ -662,14 +724,75 @@ async function initMap(){
       onArea: (A) => { const from = curArea; curArea = A; if (S) renderTop(); walkedInto(A, from); if (!busy && introPlaces(A)) introHold = true; setTimeout(() => areaIntro(A), busy ? 900 : 450); },
       onSpot: (sp) => { if (view === 'map' && !busy) spotAct(sp); },
       // Türen gesperrter Räume (91-ambient.js: STORY.ambient.blocked zeigt Rowans Satz und hält die Tür zu)
-      tint: (g, cam, VW, VH, A) => timeTint(g, cam, VW, VH, A),
+      // Licht in Räumen am Abend und in der Nacht: es brennt, wo jemand ist (Leute im Raum oder Begleiter); ein leerer Raum
+      // ist dunkel. STORY.ambient.lit(id, phase) kann das je Raum festlegen (true/false; undefined = diese Regel).
+      roomLit: (id, ph) => { const v = STORY.ambient && STORY.ambient.lit ? STORY.ambient.lit(id, ph) : undefined; if (v !== undefined) return !!v; return !!(CMAP && (CMAP.people.some(p => p.map === id) || (CMAP.followers && CMAP.followers.length))); },
       canEnter: (to, from) => !zoneBlocked(to, from) && !(STORY.ambient && STORY.ambient.blocked && STORY.ambient.blocked(to, from)),
       onTalk: (npc) => { if (DATA.followers[npc.id]) { if (view === 'map') { sfx('ui_prompt_open', .4); talkFollower(npc.id); } return; } const all = Object.entries(W.locations).flatMap(([lid, l]) => (l.objects || []).map(o => Object.assign({}, o, { at: lid }))); const o = all.find(x => x.id === npc.id); if (o && view === 'map') { sfx('ui_prompt_open', .4); talkTo(o); } },
     });
     CMAP.pause(true);
-    setInterval(() => { if (view === 'map') { alertFrame ^= 1; refreshMapPeople(); } }, 500);
+    setInterval(() => { if (CMAP && S && CMAP.setTime) CMAP.setTime(mapPhase(S.minutes), view !== 'map'); if (CMAP && CMAP.relight) CMAP.relight(); if (view === 'map') { alertFrame ^= 1; refreshMapPeople(); } }, 500);
   } catch (e) { console.warn('map failed', e); }
 }
+
+// ───────── Zwischenszenen auf der Karte (Cutscene) ─────────
+// Ansicht 'cut': die Karte statt eines Gesprächsbilds, darüber die Textbox; Rowan steuert nichts (engine.js: cutscene …).
+// Szenen steuern sie mit fx-Funktionen: { fx: (c) => c.walk(…) } (c = CUT). Wer mitspielt, steht nicht zugleich an seinem
+// Tagesplatz (cutHide). Wechsel Gespräch <-> Karte: 4×4-Bayer-Abdeckung in der Pixelgröße der Karte (keine Alpha-Blende).
+const cutHide = new Set(), cutHideFix = new Set();   // Mitspieler (Figuren der Szene) und weitere, die solange nicht an ihren Tagesplätzen stehen
+let cutBlank = null;
+const cutSprite = (id) => () => { const r = figs.get(id); return (r && r.small) || cutBlank || (cutBlank = blankSprite('#a79fc0')); };
+function cutInsetNow(){ try { const st = $('stage').getBoundingClientRect(), bx = $('box').getBoundingClientRect(); if (!st.height || !bx.height) return 0.36; return Math.max(0, Math.min(0.6, (st.bottom - bx.top) / st.height)); } catch (e) { return 0.36; } }
+function ditherCover(cover){
+  return new Promise(res => {
+    const stage = $('stage'); let ov = document.getElementById('cutCover');
+    if (!ov) { ov = document.createElement('div'); ov.id = 'cutCover'; ov.style.cssText = 'position:absolute;inset:0;z-index:24;pointer-events:none;background:#0d0b14'; stage.append(ov); }
+    const cv = stage.querySelector('#mapRoot canvas'), r = cv && cv.width ? cv.getBoundingClientRect().width / cv.width : 3, s = Math.max(2, Math.round(r || 3));
+    let k = cover ? 16 : 0;
+    const set = () => { const u = 'url(' + dissolveMask(s, k) + ')'; ov.style.webkitMaskImage = u; ov.style.maskImage = u; ov.style.webkitMaskSize = ov.style.maskSize = (4 * s) + 'px ' + (4 * s) + 'px'; };
+    ov.hidden = false; set();
+    const step = () => { k += cover ? -1 : 1; if (k < 0 || k > 16) { if (!cover) ov.hidden = true; res(); return; } set(); setTimeout(step, 33); };
+    setTimeout(step, 33);
+  });
+}
+const cutActor = (a) => { const id = a.id; cutHide.add(id); loadFig(id); return { id, name: '', sprite: cutSprite(id), at: a.at, face: a.face }; };
+const CUT = {
+  get on(){ return !!(CMAP && CMAP.cutActive); },
+  // start({ map, at: [tx, ty] (Rowan), actors: [{ id, at: [tx, ty] | [map, tx, ty] }], hide: [ids], cam }): Karte zeigen, Zwischenszene beginnen
+  async start(o){
+    if (!CMAP) return;
+    if (view === 'conv') await ditherCover(true);
+    try { CMAP.goTo(o.map, o.at[0], o.at[1]); } catch (e) {}
+    cutHide.clear(); cutHideFix.clear(); for (const id of o.hide || []) cutHideFix.add(id);
+    CMAP.cutscene({ actors: (o.actors || []).map(cutActor), inset: cutInsetNow() });
+    CMAP.cutPlace([{ id: 'rowan', at: o.at, face: o.face }]);
+    refreshMapPeople(true); setView('cut'); CMAP.cutInset(cutInsetNow()); if (o.cam) CMAP.cutCam(o.cam, { snap: true });
+    await sleep(60); if (document.getElementById('cutCover') && !$('cutCover').hidden) await ditherCover(false);
+  },
+  add(list){ if (!this.on) return; CMAP.cutAdd(list.map(a => Object.assign(cutActor(a), { map: a.map }))); refreshMapPeople(true); },
+  remove(ids){ if (!this.on) return; ids = [].concat(ids); CMAP.cutRemove(ids); ids.forEach(id => cutHide.delete(id)); refreshMapPeople(true); },
+  // Innenraum als Gespräch mit Hintergrund (bg wie background: "@campus_core__7", "trial_dome" …)
+  async conv(bg){ if (!this.on) return; CMAP.cutFinish(); if (view === 'cut') await ditherCover(true); actors = []; speakerId = null; renderConv(); setBg(bg); setView('conv'); await sleep(40); await ditherCover(false); },
+  // zurück auf die Karte (nach einem Innenraum)
+  async map(){ if (!this.on || view === 'cut') return; await ditherCover(true); setView('cut'); CMAP.cutInset(cutInsetNow()); await sleep(60); await ditherCover(false); },
+  async walk(moves, o){ if (!this.on) return; await this.map(); return CMAP.cutWalk(moves, o); },
+  async group(ids, to, o){ if (!this.on) return; if (!(o && o.instant)) await this.map(); return CMAP.cutGroup(ids, to, o); },
+  async cam(t, o){ if (!this.on) return; await this.map(); return CMAP.cutCam(t, o); },
+  place(list){ if (this.on) CMAP.cutPlace(list); },
+  face(id, f){ if (this.on) CMAP.cutFace(id, f); },
+  where(id){ return this.on ? CMAP.cutWhere(id) : null; },
+  async area(map, o){
+    if (!this.on) return; o = Object.assign({}, o);
+    if (view !== 'cut') { await ditherCover(true); setView('cut'); CMAP.cutInset(cutInsetNow()); o.dark = true; const p = CMAP.cutArea(map, o); setTimeout(() => { const c = $('cutCover'); if (c) c.hidden = true; }, 40); await p; }
+    else await CMAP.cutArea(map, o);
+    refreshMapPeople(true);
+  },
+  async look(map, from, to, o){ if (!this.on) return; await this.map(); await CMAP.cutLook(map, from, to, o); refreshMapPeople(true); },
+  async lookBack(){ if (!this.on) return; await CMAP.cutLookBack(); refreshMapPeople(true); },
+  // Ende: Rowan bleibt, wo er in der Szene steht (die Leute gehen an ihre Tagesplätze zurück)
+  end(){ if (!CMAP || !CMAP.cutActive) return; CMAP.cutFinish(); const w = CMAP.cutWhere('rowan'); CMAP.cutscene(null); cutHide.clear(); cutHideFix.clear(); const c = $('cutCover'); if (c) c.hidden = true; if (w) pendingMapTo = w; refreshMapPeople(true); },
+};
+window.ppCut = CUT;
 
 // ───────── Leiste unter der Karte ─────────
 function updateBar(){
@@ -823,7 +946,7 @@ function deckPanel(coll){
 
 document.addEventListener('keydown', (e) => {
   unlockAudio();
-  if (view !== 'conv' || !$('overlay').hidden) return;
+  if ((view !== 'conv' && view !== 'cut') || !$('overlay').hidden) return;
   const fb = document.activeElement && document.activeElement.tagName === 'BUTTON' ? document.activeElement : null;
   if ((e.key === ' ' || e.key === 'Enter') && fb && !fb.closest('#choices')) { e.preventDefault(); fb.blur(); advance(); return; }   // liegengebliebener Menü-Fokus
   if ((e.key === ' ' || e.key === 'Enter') && !fb) { e.preventDefault(); advance(); }
@@ -840,6 +963,7 @@ document.addEventListener('keydown', (e) => {
 }, true);
 document.addEventListener('pointerdown', unlockAudio, { once: true });
 $('box').addEventListener('click', () => advance());
+$('mapRoot').addEventListener('pointerdown', () => { if (view === 'cut') advance(); });
 try { if (new URLSearchParams(location.search).has('dev') || localStorage.getItem('academy_dev') === '1') $('app').classList.add('dev'); } catch (e) {}
 $('bBack').onclick = (e) => { e.stopPropagation(); back(); };
 $('bPresent').onclick = (e) => { e.stopPropagation(); toPresent(); };

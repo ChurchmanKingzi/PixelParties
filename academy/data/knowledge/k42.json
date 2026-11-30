@@ -58,7 +58,7 @@
    "who": "viktor",
    "cat": "event",
    "deep": false,
-   "text": "He skipped the morning of Orientation and joined the tour at the Great Arena, walking in from the direction of the lighthouse."
+   "text": "He skipped the morning of Orientation and joined the tour at the Great Arena, walking in from the east, the direction of the Quad and the lighthouse beyond it."
   },
   "sebastian_x_by_invitation": {
    "who": "sebastian",
@@ -125,7 +125,7 @@
    "to": "11:15",
    "how": "told",
    "learner": "rowan",
-   "cond": "Tourstart am Brunnen (bzw. or_join, wer zu spät kommt)",
+   "cond": "Tourstart am Brunnen (11:00–11:10, auch wer auf dem Quad-Gelände eingesammelt wird)",
    "note": "k42: Orientation-Tour"
   },
   {
@@ -154,7 +154,7 @@
   },
   {
    "key": "tavita_x_umbra",
-   "scene": "or_s_fountain",
+   "scene": "or_umbra",
    "file": "51-orientation-tours.js",
    "day": 2,
    "from": "11:00",
@@ -166,7 +166,7 @@
   },
   {
    "key": "silas_dislike_6",
-   "scene": "or_s_fountain",
+   "scene": "or_umbra",
    "file": "51-orientation-tours.js",
    "day": 2,
    "from": "11:00",
@@ -178,7 +178,7 @@
   },
   {
    "key": "ed_4",
-   "scene": "or_s_fountain",
+   "scene": "or_umbra",
    "file": "51-orientation-tours.js",
    "day": 2,
    "from": "11:00",
@@ -190,26 +190,26 @@
   },
   {
    "key": "tavita_habit",
-   "scene": "or_s_fountain",
+   "scene": "or_umbra",
    "file": "51-orientation-tours.js",
    "day": 2,
    "from": "11:00",
    "to": "11:15",
    "how": "seen",
    "learner": "rowan",
-   "cond": "Option: Ed beim Zaun unterstützen (sonst später: Werkstatttür, Wiedereinholen)",
+   "cond": "Option: Ed beim Zaun unterstützen (sonst später: Werkstatttür im Design Lab)",
    "note": "k42: Orientation-Tour"
   },
   {
    "key": "tavita_2",
-   "scene": "or_s_fountain",
+   "scene": "or_umbra",
    "file": "51-orientation-tours.js",
    "day": 2,
    "from": "11:00",
    "to": "11:15",
    "how": "seen",
    "learner": "rowan",
-   "cond": "wie tavita_habit",
+   "cond": "Option: Ed beim Zaun unterstützen (sonst später: Werkstatttür im Design Lab)",
    "note": "k42: Orientation-Tour"
   },
   {
@@ -301,11 +301,11 @@
    "scene": "or_s_arena",
    "file": "51-orientation-tours.js",
    "day": 2,
-   "from": "11:44",
+   "from": "11:42",
    "to": "11:58",
    "how": "seen",
    "learner": "rowan",
-   "cond": "Gang von der Bibliothek zur Arena (an der Lecture Hall vorbei)",
+   "cond": "Halt an der Lecture Hall auf dem Weg zur Arena",
    "note": "k42: Orientation-Tour"
   },
   {
@@ -369,7 +369,7 @@
    "note": "k42: Orientation-Tour"
   },
   {
-   "key": "lilia_x_skips_practice",
+   "key": "lilia_x_abroad_orientation",
    "scene": "or_s_arena",
    "file": "51-orientation-tours.js",
    "day": 2,
@@ -570,18 +570,6 @@
    "how": "told",
    "learner": "rowan",
    "cond": "Option: Georgie nach dem Essen fragen",
-   "note": "k42: Orientation-Tour"
-  },
-  {
-   "key": "dmitri_5",
-   "scene": "or_m_dmitri",
-   "file": "51-orientation-tours.js",
-   "day": 2,
-   "from": "12:30",
-   "to": "13:15",
-   "how": "seen",
-   "learner": "rowan",
-   "cond": "Dmitri in der Mess ansprechen (nach dem Essen)",
    "note": "k42: Orientation-Tour"
   },
   {
