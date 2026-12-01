@@ -275,7 +275,7 @@ module.exports = {
     const hero = engine.gs.players[toOwner]?.heroes?.[toHeroIdx];
     if (!hero?.name) return;
     if (!hero.statuses) hero.statuses = {};
-    if (!hero.statuses.healReversed) hero.statuses.healReversed = { source: CARD_NAME_OHS, appliedBy: inst.originalOwner ?? toOwner };
+    if (!hero.statuses.healReversed) hero.statuses.healReversed = { source: CARD_NAME_OHS, appliedBy: inst.originalOwner ?? toOwner };   // engine-direkt-ok: Spiegel des Anhängsels am neuen Wirt (Umhängen geprüft)
     engine.sync();
   },
 
@@ -363,7 +363,7 @@ module.exports = {
         return;
       }
       const zielTrugSchon = !!targetHero.statuses.healReversed;
-      targetHero.statuses.healReversed = { source: 'Overheal Shock', appliedBy: pi };
+      targetHero.statuses.healReversed = { source: 'Overheal Shock', appliedBy: pi };   // engine-direkt-ok: Spiegel des Anhängsels — `placeAttachment` + Effekt-Immunität oben
 
       engine.sync();
 
@@ -435,7 +435,7 @@ module.exports = {
       );
 
       if (!stillHasShock && hero.statuses?.healReversed) {
-        delete hero.statuses.healReversed;
+        delete hero.statuses.healReversed;   // engine-direkt-ok: Aufräumen — die letzte Kopie verlässt den Wirt
         engine.log('heal_reversed_cleared', { hero: hero.name });
         // Messung (13.8.): eine Shock, die das Brett verlaesst, BEVOR
         // eine Heilung sie eingeloest hat, ist verlorene Investition.

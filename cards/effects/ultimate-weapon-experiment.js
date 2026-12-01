@@ -148,7 +148,7 @@ module.exports = {
           const fehlt = (hero.maxHp || 0) - hero.hp;
           if (fehlt > 0) await engine.actionHealHero(quelle, hero, fehlt);
           const keys = engine.getRemovableHeroStatuses(hero);
-          if (keys.length) engine.cleanseHeroStatuses(hero, heroOwner, heroIdx, keys, CARD_NAME);
+          if (keys.length) engine.cleanseHeroStatuses(hero, heroOwner, heroIdx, keys, CARD_NAME, { sourceOwner: pi, _wInst: ctx.card?.id });   // Engine-direkt 1.12.2026: Quelle
         }
 
         // ④ Rundenende der Ascension — NACH dieser Karte (Ruling).

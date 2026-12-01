@@ -171,7 +171,7 @@ function setzeSchutzschirm(engine, inst) {
   c.forcesTargeting = true;
   c.forcesTargeting_creaturesOnly = true;
   c.buffs = c.buffs || {};
-  c.buffs.forcesTargeting_creaturesOnly = true;
+  c.buffs.forcesTargeting_creaturesOnly = true;   // engine-direkt-ok: Anzeige-Spiegel an der eigenen Kreatur
 }
 
 module.exports = {

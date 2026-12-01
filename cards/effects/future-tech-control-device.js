@@ -106,7 +106,7 @@ module.exports = {
     held.charmedFromOwner = oi;
     held.charmedHeroIdx = inst.heroIdx;
     if (!held.statuses) held.statuses = {};
-    held.statuses.charmed = { controller: pi, appliedTurn: gs.turn, ohneSchutz: true, quelle: CARD_NAME };
+    held.statuses.charmed = { controller: pi, appliedTurn: gs.turn, ohneSchutz: true, quelle: CARD_NAME };   // engine-direkt-ok: Kontroll-Zustand selbst (Kontrollmechanik, kein Katalogstatus)
     engine._heldenStatusVerursacher?.(held.statuses.charmed, { appliedBy: pi });
     // Als Vorgabe 29.9.: keine Support-Zonen-Sperre im Kartentext → der
     // Kontrolleur darf beschwoeren und ausruesten (keine Abilities).
@@ -187,7 +187,7 @@ module.exports = {
       engine.log('ft_control_device_upkeep', { player: ps.username, paid: false });
       if (held && held.charmedBy === pi && held.permaControlBy == null) {
         delete held.charmedBy; delete held.charmedFromOwner; delete held.charmedHeroIdx;
-        if (held.statuses?.charmed?.quelle === CARD_NAME) delete held.statuses.charmed;
+        if (held.statuses?.charmed?.quelle === CARD_NAME) delete held.statuses.charmed;   // engine-direkt-ok: Kontrolle endet (Aufräumen)
         delete held._kontrollRechte;
       }
       await engine.actionDestroyCard(

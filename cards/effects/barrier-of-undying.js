@@ -45,9 +45,8 @@ module.exports = {
     await engine._delay(450);
     // W71b (Al, 25.10.2026): HP auf 1 + spätere Löschung sind ein Effekt DIESER Karte auf die Kreatur (zusätzlich zum Fenster der Zerstörung) — Schutzfenster (Cool Rescuer Monia & Co.)
     // VOR dem Schreiben. Negiert: die Karte rettet nicht, die Kreatur wird wie ohne Barrier besiegt.
-    if (!(await engine.kreaturBetroffen(inst, 'stats', { name: CARD_NAME, owner: reactorIdx }, { sourceOwner: reactorIdx, detail: 'barrier', isSacrifice: !!info?.isSacrifice }))) return { saved: false };
-    if (!inst.counters) inst.counters = {};
-    inst.counters.currentHp = 1;
+    // Engine-Tor (1.12.2026): zusätzlich „unaffected by all cards and effects" (Cardinal Beasts, Cute Conversion), Spell- und gegnerische Effekt-Immunität.
+    if (!(await engine.actionSetCreatureHp(inst, { hp: 1 }, { name: CARD_NAME, owner: reactorIdx }, { sourceOwner: reactorIdx, detail: 'barrier', isSacrifice: !!info?.isSacrifice }))) return { saved: false };
     const besitzer = inst.owner;
     const amZug = gs.activePlayer === besitzer ? gs.turn + 2 : gs.turn + 1;
     engine.markiereBrettLoeschung(inst, amZug, CARD_NAME);

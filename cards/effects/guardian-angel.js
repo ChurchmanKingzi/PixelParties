@@ -133,7 +133,7 @@ module.exports = {
       }
 
       // Set HP to 1 (prevent death)
-      hero.hp = 1;
+      hero.hp = 1;   // engine-direkt-ok: Ersetzung einer an diesem Helden angehängten Karte (Quelle in seiner Spalte, kein Kontroll-Tor); die Heilung danach läuft über `actionHealHero`
       engine.sync();
 
       // ── Play angel descending animation ──

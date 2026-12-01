@@ -242,7 +242,8 @@ module.exports = {
 
       // ── 3. HP übertragen ──
       const mx = maxHp(nutzer, ziel);
-      if (mx > 0 && nutzer.hero.hp > 1 && ziel.hero.hp > 0) {
+      // Engine-Tor (1.12.2026): an einem übernommenen Nutzer, den die Kontrolle gegen die Karten seines Kontrolleurs schützt (Golden Apple & Co.), ist der HP-Verlust nicht zahlbar.
+      if (mx > 0 && nutzer.hero.hp > 1 && ziel.hero.hp > 0 && !engine.heldHpKostenGesperrt(nutzer.hero, pi, ctx.card)) {
         const optionen = [];
         for (let n = 0; n <= Math.min(mx, 60); n++) optionen.push({ id: String(n), label: n === 0 ? 'Transfer nothing' : `${n} HP` });
         const wahl = await engine.promptGeneric(pi, {
@@ -266,7 +267,7 @@ module.exports = {
           await engine._delay(FLOW_VOR_MS);
           // HP-VERLUST, kein Schaden: der Held zahlt, es gibt weder Schadens-Hooks noch Reduktionen.
           const vorher = nutzer.hero.hp;
-          nutzer.hero.hp = Math.max(1, nutzer.hero.hp - amt);
+          engine.actionHeroHpKosten(nutzer.hero, { hp: Math.max(1, nutzer.hero.hp - amt) }, { zahler: pi, quelle: ctx.card });
           engine._scNoteHeroHpLoss?.(nutzer.hero, vorher - nutzer.hero.hp);
           engine.sync();
           const hpVorher = ziel.hero.hp;

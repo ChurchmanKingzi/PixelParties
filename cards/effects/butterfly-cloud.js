@@ -72,14 +72,20 @@ module.exports = {
       // caster (Anti Magic Lv 2+ attached to their own Hero) doesn't
       // pick up the untargetable from their own Butterfly Cloud cast.
       let setztUntargetable = false;   // diese Wolke hat den Status gesetzt (eine frühere Wolke desselben Zuges hat ihn schon)
+      // Engine-direkt (1.12.2026): `untargetable` ist kein Katalogstatus (Wert `true`, von vielen Lesern so erwartet) — das Schreiben bleibt hier,
+      // die Schutz-Tore fragt die Engine: `heroNonDamageEffectBlocked` (Kontroll-Schutz Golden Apple & Co., Spell-/Effekt-Immunität, Resistance).
+      const hSeite = engine._findHeroOwner(hero);
+      const hIdx = hSeite >= 0 ? gs.players[hSeite].heroes.indexOf(hero) : -1;
       if (hero.hp > 0) {
         if (engine._isHeroSpellProtected(hero, 'Butterfly Cloud')) {
           engine.log('status_blocked', { target: hero.name, status: 'untargetable', reason: 'magic_immune' });
           engine._playAntiMagicBlockedAnim(hero);
+        } else if (hIdx >= 0 && await engine.heroNonDamageEffectBlocked(hSeite, hIdx, 'status_add', { sourceOwner: pi, source: ctx.card || 'Butterfly Cloud', statusName: 'untargetable' })) {
+          engine.log('status_blocked', { target: hero.name, status: 'untargetable', reason: 'effect_blocked' });
         } else {
           if (!hero.statuses) hero.statuses = {};
           setztUntargetable = !hero.statuses.untargetable;
-          hero.statuses.untargetable = true;
+          hero.statuses.untargetable = true;   // engine-direkt-ok: Tor `heroNonDamageEffectBlocked` direkt davor (kein Katalogstatus)
           engine.log('status_applied', { target: hero.name, status: 'untargetable', player: ps.username });
         }
         engine.sync();
@@ -101,7 +107,7 @@ module.exports = {
       // (wie Flame Avalanche; `aoeHit` meldet `cancelled`, die Reaktionsfenster setzen `_spellNegatedByEffect`). ──
       if (result?.cancelled || gs._spellCancelled || gs._spellNegatedByEffect) {
         if (setztUntargetable && hero.statuses?.untargetable === true) {
-          delete hero.statuses.untargetable;
+          delete hero.statuses.untargetable;   // engine-direkt-ok: Rücknahme des eigenen Schreibens — die Karte wurde negiert, ihr Effekt hat nie gegolten
           engine.log('status_remove', { target: hero.name, status: 'untargetable', by: 'Butterfly Cloud (negated)' });
           engine.sync();
         }

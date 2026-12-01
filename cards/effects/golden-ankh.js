@@ -63,7 +63,7 @@ module.exports = {
       if (!canReviveHero(hero)) continue;   // v1466
 
       const savedHp = hero.hp;
-      hero.hp = 100;
+      hero.hp = 100;   // engine-direkt-ok: CPU-Probe am Zustand, im finally zurückgesetzt
       let useful = false;
       try {
         const playable = engine.getHeroPlayableCards?.(pi);
@@ -81,7 +81,7 @@ module.exports = {
           if (Array.isArray(creatures) && creatures.some(c => c.heroIdx === hi)) useful = true;
         }
       } finally {
-        hero.hp = savedHp;
+        hero.hp = savedHp;   // engine-direkt-ok: CPU-Probe: Rücksetzen
       }
       if (useful) return true;
     }

@@ -83,7 +83,7 @@ module.exports = {
       // (no bespoke overlay). Same key lives in BUFF_ICONS and the engine
       // filter reads from counters.forcesTargeting directly.
       if (!inst.counters.buffs) inst.counters.buffs = {};
-      inst.counters.buffs.forcesTargeting = true;
+      inst.counters.buffs.forcesTargeting = true;   // engine-direkt-ok: Anzeige-Spiegel an der eigenen Kreatur
 
       engine._broadcastEvent('play_zone_animation', {
         type: 'pollution_place', owner: pi,

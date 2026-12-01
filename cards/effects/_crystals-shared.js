@@ -141,7 +141,7 @@ function refreshWeakeningCrystalNegation(engine, opts = {}) {
       // Aufräumen: der Kristall des bisherigen Halters gilt nicht mehr (Karte weg ODER der Held wird nicht mehr von ihm kontrolliert).
       if (meins) {
         const eigner = cur._wcFor ?? seite;   // ältere Marke ohne `_wcFor` = Halter in der Spalte
-        if (eigner !== kontrolleur || !hatKristall[eigner]) { delete hero.statuses.negated; }
+        if (eigner !== kontrolleur || !hatKristall[eigner]) { delete hero.statuses.negated; }   // engine-direkt-ok: Abgleich — die eigene Kristall-Negierung endet mit Karte/Kontrolle
       }
       if (!hatKristall[kontrolleur]) continue;
       // Anlegen nur, wenn gefordert: Kontrollwechsel (sofort) oder `reapply` (Eintritt in die Hand / Rundenbeginn / Laden / Ablauf einer Fremd-Negation).
@@ -168,6 +168,7 @@ function refreshWeakeningCrystalNegation(engine, opts = {}) {
       // Ein FREMDES `negated` nicht überschreiben; liegt unser Kristall-`negated` schon, bleibt es.
       if (aktuell) continue;
       if (!hero.statuses) hero.statuses = {};
+      // engine-direkt-ok: Dauer-Abgleich der Hand-Karte (`sourceBound`); Tore oben (Karian, Status-Immunitäten, Light Ball, Kontroll-Schutz)
       hero.statuses.negated = {
         _byWeakeningCrystal: true,
         _wcFor: kontrolleur,

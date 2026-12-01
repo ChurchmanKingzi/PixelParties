@@ -124,7 +124,8 @@ module.exports = {
         // „Immediately end your turn" gilt weiter, der Zauber hat aufgelöst.
         if (held) {
           if (engine.hasEffectImmunity(ziel.owner, ziel.heroIdx, ctx.card)) { gesenkt = 0; engine.log('effect_immunity', { hero: held.name, source: CARD_NAME }); }
-          else held.hp = 1;
+          // Engine-Tor (1.12.2026): Golden Apple & Co., Spell-Immunität, Resistance — abgeprallt: nichts gesenkt, kein Rückstoß (wie oben).
+          else if (!(await engine.actionSetHeroHp(held, { hp: 1 }, { sourceOwner: pi, source: ctx.card, effectType: 'hp_to_1' }))) gesenkt = 0;
         }
       } else {
         const inst = ziel.cardInstance || engine.findCards({
@@ -133,8 +134,8 @@ module.exports = {
         // W71b (Al, 25.10.2026): die Senkung auf einer Kreatur ist ein Effekt auf sie — Schutzfenster (Cool Rescuer Monia & Co.) VOR dem Schreiben. Negiert: die Kreatur behält ihre HP,
         // es wurde nichts gesenkt (kein Rückstoß, `gesenkt` = 0); „Immediately end your turn" betrifft keine Kreatur und bleibt.
         if (inst) {
-          if (await engine.kreaturBetroffen(inst, 'stats', { name: CARD_NAME, owner: pi }, { sourceOwner: pi, detail: 'hp_to_1' })) inst.counters.currentHp = 1;
-          else gesenkt = 0;
+          // Engine-Tor (1.12.2026): zusätzlich „unaffected by all cards and effects" (Cardinal Beasts, Cute Conversion), Spell- und gegnerische Effekt-Immunität.
+          if (!(await engine.actionSetCreatureHp(inst, { hp: 1 }, { name: CARD_NAME, owner: pi }, { sourceOwner: pi, detail: 'hp_to_1' }))) gesenkt = 0;
         }
       }
       engine.sync();

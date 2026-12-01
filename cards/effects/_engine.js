@@ -4823,7 +4823,7 @@ class GameEngine {
       },
       /** Remove a buff from a hero. */
       async removeBuff(hero, playerIdx, heroIdx, buffName, opts) {
-        return engine.actionRemoveBuff(hero, playerIdx, heroIdx, buffName, opts);
+        return engine.actionRemoveBuff(hero, playerIdx, heroIdx, buffName, { _wSeite: effectiveController, _wInst: cardInstance?.id, ...(opts || {}) });   // Engine-direkt 1.12.2026: Quellen-Seite
       },
       /** Remove a buff from a creature (card instance). */
       async removeCreatureBuff(inst, buffName, opts) {
@@ -13057,6 +13057,152 @@ class GameEngine {
 
     this.log('max_hp_decrease', { hero: this._heroLabel(hero), amount: effective, newMax: hero.maxHp });
     return effective;
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+  //  ★ ENGINE-TORE FÜR DIREKTWERTE (Spielgestalter 1.12.2026: „Karten, die an der Engine vorbei irgendwas ändern, müssen unbedingt so angepasst
+  //  werden, dass sie das nicht mehr tun."). Kartenskripte schreiben HP/Max-HP von Helden und Kreaturen und ATK von Helden nicht mehr selbst,
+  //  sondern über diese Wege — so greifen Golden Apple & Co. (`wirkungPralltAbAmHelden`), Spell-/Effekt-Immunität, Resistance (`beforeHeroEffect`),
+  //  „unaffected by all cards and effects" (`isOmniImmune`), gegnerische Effekt-Immunität und das Kreaturen-Schutzfenster (`kreaturBetroffen`).
+  //  Wächter: `test/engine-direkt-werte.test.js`; begründete Buchhaltung bleibt direkt und trägt `// engine-direkt-ok: <Grund>`.
+  //  Doku: CARD_API.md „Engine-Tore für Direktwerte".
+  // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+
+  /**
+   * Prallt eine Nicht-Schaden-Wirkung auf die WERTE dieses Helden ab (HP setzen/halbieren/tauschen, „HP drop to 1 instead" …)?
+   * Lebender Held: `heroNonDamageEffectBlocked` (Golden Apple & Co., Spell-Immunität, Effekt-Immunität samt Affected-Fenster, `beforeHeroEffect`: Resistance).
+   * Gefallener Held: nur der Kontroll-Schutz (Golden Apple gilt über den Tod hinaus bis zur Rückgabe).
+   * Achtung: Resistance verbraucht pro Frage einen Block — je Wirkung genau EINMAL fragen (danach `actionSetHeroHp(…, { torGeprueft: true })`).
+   * @param {object} hero
+   * @param {object} [opts] { sourceOwner, source, effectType (Standard 'set_hp'), piercing }
+   * @returns {Promise<boolean>} true = die Wirkung prallt ab
+   */
+  async heldWertGesperrt(hero, opts = {}) {
+    if (!hero?.name) return false;
+    const seite = this._findHeroOwner(hero);
+    if (seite < 0) return false;
+    const heroIdx = this.gs.players[seite].heroes.indexOf(hero);
+    if (hero.hp > 0) return this.heroNonDamageEffectBlocked(seite, heroIdx, opts.effectType || 'set_hp', opts);
+    if (!opts.piercing && this.wirkungPralltAbAmHelden(hero, opts)) {
+      this.log('hero_effect_blocked', { hero: this._heroLabel(hero), effectType: opts.effectType || 'set_hp', source: opts.source?.name || opts.source || null, reason: 'charmed' });
+      return true;
+    }
+    return false;
+  }
+
+  /**
+   * Aktuelle und/oder maximale HP eines Helden als Nicht-Schaden-Wirkung SETZEN. Der Aufrufer rechnet die Werte (Deckel, Untergrenzen bleiben seine Regel),
+   * die Engine fragt das Tor (`heldWertGesperrt`) und schreibt. Kein Log beim Schreiben (die Karte protokolliert selbst), nur beim Abprallen.
+   * @param {object} hero
+   * @param {{hp?: number, maxHp?: number}} werte
+   * @param {object} [opts] wie `heldWertGesperrt`; `torGeprueft: true` = der Aufrufer hat das Tor für DIESE Wirkung schon gefragt (z. B. vor der Animation)
+   * @returns {Promise<boolean>} true = geschrieben
+   */
+  async actionSetHeroHp(hero, werte = {}, opts = {}) {
+    if (!hero?.name) return false;
+    if (!opts.torGeprueft && await this.heldWertGesperrt(hero, opts)) return false;
+    if (werte.maxHp != null) hero.maxHp = werte.maxHp;
+    if (werte.hp != null) hero.hp = werte.hp;
+    return true;
+  }
+
+  /**
+   * HP als KOSTEN eines Helden zahlen (Foresta, Inheritance Ceremony, Gobbo, Rha'Bi …): keine Wirkung im Sinne von Resistance/Immunität — Kosten hält nichts auf —,
+   * aber der Kontroll-Schutz gilt (Ruling 1.12.2026: „unaffected by your other cards" schützt auch vor dem Opfern; Kosten, die verpuffen, wären nicht bezahlt).
+   * Eigene Heldeneffekte (Quelle = Name des Helden) und Karten in seiner Spalte zahlen weiter (`eigeneWirkungPralltAb`).
+   * @param {object} hero
+   * @param {number} zahler   Spieler, der die Kosten zahlt
+   * @param {object|string} [quelle]
+   * @returns {boolean} true = diese Kosten können an diesem Helden NICHT gezahlt werden
+   */
+  heldHpKostenGesperrt(hero, zahler, quelle = null) {
+    return !!hero?.name && this.eigeneWirkungPralltAb(hero, zahler, quelle, { ambient: true });
+  }
+
+  /**
+   * HP-Kosten zahlen: Tor `heldHpKostenGesperrt`, dann die vom Aufrufer gerechneten Werte schreiben.
+   * @param {object} hero
+   * @param {{hp?: number, maxHp?: number}} werte
+   * @param {{zahler: number, quelle?: object|string}} opts
+   * @returns {boolean} true = bezahlt
+   */
+  actionHeroHpKosten(hero, werte = {}, opts = {}) {
+    if (!hero?.name) return false;
+    if (this.heldHpKostenGesperrt(hero, opts.zahler, opts.quelle ?? null)) {
+      this.log('hp_cost_blocked', { hero: this._heroLabel(hero), source: typeof opts.quelle === 'string' ? opts.quelle : (opts.quelle?.name || null), reason: 'charmed' });
+      return false;
+    }
+    if (werte.maxHp != null) hero.maxHp = werte.maxHp;
+    if (werte.hp != null) hero.hp = werte.hp;
+    return true;
+  }
+
+  /**
+   * Prallt eine Nicht-Schaden-Wirkung auf die WERTE dieser Kreatur ab (HP setzen/halbieren/tauschen, „HP become 1 instead" …)?
+   * Tore: verdeckt; „unaffected by all cards and effects" (`isOmniImmune`: Cardinal Beasts, Cute Conversion/Tree `_cardinalImmune`, Golden Wings quellenbewusst,
+   * darin auch „unaffected by Spells" und Cosmic Malfunction); gegnerische Effekt-Immunität (`isOppEffectImmuneFrom`: Sparkfly, Rook/Castling, Board of Kings);
+   * danach das Schutzfenster `kreaturBetroffen` (Cool Rescuer Monia & Co.). Selbstwirkung (Quelle ist die Kreatur selbst) fragt nicht.
+   * @param {CardInstance} inst
+   * @param {object|string} quelle  { name, owner } oder Karteninstanz
+   * @param {object} [opts] { sourceOwner, detail, isSacrifice, ohneFenster }
+   * @returns {Promise<boolean>} true = die Wirkung prallt ab
+   */
+  async kreaturWertGesperrt(inst, quelle, opts = {}) {
+    if (!inst) return true;
+    if (inst.faceDown) return true;
+    if (quelle && typeof quelle === 'object' && (quelle === inst || (quelle.id != null && quelle.id === inst.id))) return false;
+    const q0 = (quelle && typeof quelle === 'object') ? quelle : { name: quelle || this._effectSourceName() || null };
+    const so = typeof opts.sourceOwner === 'number' ? opts.sourceOwner : (q0.controller ?? q0.owner);
+    const q = (typeof so === 'number' && q0.owner == null) ? { ...q0, owner: so } : q0;
+    if (this.isOmniImmune(inst, q, { source: q, sourceOwner: so }) || this.isOppEffectImmuneFrom(inst, q)) {
+      this.log('creature_effect_blocked', { creature: inst.name, effect: 'stats', source: q.name || null, detail: opts.detail || null, reason: 'unaffected' });
+      return true;
+    }
+    if (opts.ohneFenster) return false;
+    return !(await this.kreaturBetroffen(inst, 'stats', q, { sourceOwner: so, ...(opts.detail ? { detail: opts.detail } : {}), ...(opts.isSacrifice ? { isSacrifice: true } : {}) }));
+  }
+
+  /**
+   * Aktuelle und/oder maximale HP einer Kreatur als Nicht-Schaden-Wirkung SETZEN (Gegenstück zu `actionSetHeroHp`). Werte rechnet der Aufrufer.
+   * @param {CardInstance} inst
+   * @param {{hp?: number, maxHp?: number}} werte
+   * @param {object|string} quelle
+   * @param {object} [opts] wie `kreaturWertGesperrt`; `torGeprueft: true` = Tor für DIESE Wirkung schon gefragt
+   * @returns {Promise<boolean>} true = geschrieben
+   */
+  async actionSetCreatureHp(inst, werte = {}, quelle = null, opts = {}) {
+    if (!inst) return false;
+    if (!opts.torGeprueft && await this.kreaturWertGesperrt(inst, quelle, opts)) return false;
+    if (!inst.counters) inst.counters = {};
+    if (werte.maxHp != null) inst.counters.maxHp = werte.maxHp;
+    if (werte.hp != null) inst.counters.currentHp = werte.hp;
+    return true;
+  }
+
+  /**
+   * Prallt ein ATK-Zuschlag einer laufenden Aura (Cykyran: „your Heroes' Base Attack stats are doubled", Taio/Toras „je Artifact", Lizbeth-Fighting …) an diesem Helden ab?
+   * Dasselbe Tor wie `actionPermAtk`: Kontroll-Schutz (Golden Apple & Co.); eigene Heldeneffekte und Karten in seiner Spalte gehen durch.
+   */
+  atkAuraGesperrt(hero, quelle = null, opts = {}) {
+    if (!hero?.name) return false;
+    const so = opts.sourceOwner ?? ((quelle && typeof quelle === 'object') ? (quelle.controller ?? quelle.owner) : undefined);
+    return this.wirkungPralltAbAmHelden(hero, { ...opts, sourceOwner: so }, quelle ?? null);
+  }
+
+  /**
+   * Befristeter/laufender ATK-Zuschlag über den Trichter `_applyHeroAtkDelta` (Fluch-Zwischenspeicher, ATK-Auren, Anzeige) — MIT Tor: ein Zuschlag (delta > 0) prallt
+   * am geschützten Helden ab (`atkAuraGesperrt`); Rücknahmen (delta < 0) laufen immer, damit nie ein Bonus hängen bleibt.
+   * @returns {number} das tatsächlich gebuchte Delta (0 = abgeprallt) — der Aufrufer führt genau diesen Wert in seiner Buchführung
+   */
+  actionAtkAura(hero, ownerIdx, heroIdx, delta, quelle = null, opts = {}) {
+    delta = Math.round(delta || 0);
+    if (!hero?.name || !delta) return 0;
+    if (delta > 0 && this.atkAuraGesperrt(hero, quelle, opts)) {
+      this.log('atk_change_blocked', { hero: this._heroLabel(hero), amount: delta, source: typeof quelle === 'string' ? quelle : (quelle?.name || null), reason: 'charmed' });
+      return 0;
+    }
+    this._applyHeroAtkDelta(hero, ownerIdx, heroIdx, delta);
+    return delta;
   }
 
   /**
@@ -22281,6 +22427,9 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   async actionRemoveBuff(hero, playerIdx, heroIdx, buffName, opts = {}) {
     if (!hero?.buffs?.[buffName]) return;
+    // ★ Engine-direkt (1.12.2026): Buff entfernen DURCH eine Karte (ausdrückliche Seite `opts.sourceOwner`/`_wSeite`) prallt am geschützten übernommenen Helden ab
+    // (Golden Apple & Co., wie `removeHeroStatus`). Ablauf (`opts.ablauf`) und Wege ohne Seite (Aufräumen) bleiben unberührt.
+    if (!opts.ablauf && this.buffEntfernenPralltAb(hero, buffName, opts)) return;
     // Spielgestalter-Entscheidung 16.11.2026: Effekt-Immunität dieser Auflösung (Future Tech Escape Device …) negiert auch das Entfernen von Buffs. Das Auslaufen am Ende der Dauer (`opts.ablauf`)
     // ist kein Effekt einer Karte und bleibt unberührt.
     if (!opts.ablauf) await this.heroAffectWindow(playerIdx, heroIdx);   // „Affected"-Fenster (17.11.2026)
@@ -51896,6 +52045,49 @@ this._deathWatch = (this._deathWatchStack || []).length
   _wQuelleAus(opts = {}) {
     if (opts._wInst == null) return null;
     return this.cardInstances.find(c => c.id === opts._wInst) || null;
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+  // ★ Engine-direkt (Spielgestalter 1.12.2026: „Karten, die an der Engine vorbei irgendwas ändern, müssen so angepasst werden,
+  //   dass sie das nicht mehr tun"): Status/Buffs schreiben Skripte nur noch über die Primitive (`addHeroStatus`, `removeHeroStatus`,
+  //   `actionAddStatus`/`actionRemoveStatus`, `cleanseHeroStatuses`, `actionAddBuff`/`actionRemoveBuff`, Kreatur-Gegenstücke) und
+  //   nennen dabei ihre Quelle (`sourceOwner`/`appliedBy` = Kontrolleur, `source` = Karte, `_wInst` = Instanz). Verbleibende
+  //   Direktzugriffe (eigene Merker, Anzeige-Spiegel, Aufräumen) tragen `// engine-direkt-ok: <Grund>` (test/engine-direkt-status.test.js).
+  // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+
+  /** Tor von `actionRemoveBuff`: Entfernen durch eine Karte mit ausdrücklicher Seite prallt am Kontroll-Schutz ab (Golden Apple, Charme Lv3, Tree …). */
+  buffEntfernenPralltAb(hero, buffName, opts = {}) {
+    const seite = opts.sourceOwner ?? opts._wSeite;
+    if (typeof seite !== 'number' || !this.eigeneWirkungPralltAb(hero, seite, this._wQuelleAus(opts) ?? opts.source ?? null)) return false;
+    this.log('buff_remove_blocked', { target: hero.name, buff: buffName, reason: 'charmed' });
+    return true;
+  }
+
+  /**
+   * Tor für Kartenwirkungen auf einen Helden, deren Zustand die Karte selbst verwaltet und die deshalb kein Primitiv schreiben kann
+   * (Petrifying Potion: Klick-Heilung der eigenen Versteinerung, darunter ein fremder Stun). Synchron, ohne Fenster und Hooks — dieselben
+   * Schutz-Tore wie `removeHeroStatus` (Kontroll-Schutz mit Quellen-Seite, Effekt-Immunität der Auflösung, „other status effects cannot be
+   * removed" bei `opts.status`). Für ANLEGEN ohne Katalogstatus (Siren-Bindung, Butterfly Cloud) gilt `heroNonDamageEffectBlocked`.
+   * @returns {boolean} true = die Wirkung verpufft
+   */
+  heldenWirkungPralltAb(heroOwner, heroIdx, opts = {}) {
+    const hero = this.gs.players[heroOwner]?.heroes?.[heroIdx];
+    if (!hero?.name) return false;
+    const quelle = this._wQuelleAus(opts) ?? opts.source ?? null;
+    const qName = typeof quelle === 'string' ? quelle : (quelle?.name || null);
+    if (typeof opts.sourceOwner === 'number' && this.eigeneWirkungPralltAb(hero, opts.sourceOwner, quelle)) {
+      this.log('hero_effect_blocked', { hero: this._heroLabel(hero), source: qName, reason: 'charmed' });
+      return true;
+    }
+    if (this.hasEffectImmunity(heroOwner, heroIdx, quelle)) {
+      this.log('hero_effect_blocked', { hero: this._heroLabel(hero), source: qName, reason: 'effect_immunity' });
+      return true;
+    }
+    if (opts.status && this._heroStatusRemovalBlocked(heroOwner, heroIdx, opts.status)) {
+      this.log('status_remove_blocked', { target: hero.name, status: opts.status, reason: 'curse_of_aging' });
+      return true;
+    }
+    return false;
   }
 
   /**

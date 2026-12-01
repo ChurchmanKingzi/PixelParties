@@ -125,7 +125,7 @@ module.exports = {
         type: 'gold_sparkle', owner: res.host.owner, heroIdx: res.host.heroIdx, zoneSlot: -1,
       });
       await engine._delay(350);
-      engine.cleanseHeroStatuses(user, res.host.owner, res.host.heroIdx, ['stunned'], CARD_NAME);
+      engine.cleanseHeroStatuses(user, res.host.owner, res.host.heroIdx, ['stunned'], CARD_NAME, { sourceOwner: pi, _wInst: res.inst?.id });   // Engine-direkt 1.12.2026: Quelle
 
       await engine.runHooks('onCardEnterZone', {
         enteringCard: inst, toZone: 'support', toHeroIdx: res.host.heroIdx,

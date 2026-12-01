@@ -96,8 +96,8 @@ module.exports = {
         hp: CREATURE_HP,
         level: 0,
       };
-      inst.counters.currentHp = CREATURE_HP;
-      inst.counters.maxHp = CREATURE_HP;
+      inst.counters.currentHp = CREATURE_HP;   // engine-direkt-ok: Startwerte (Artifact/Spell zählt ab jetzt als Kreatur mit 50 HP)
+      inst.counters.maxHp = CREATURE_HP;   // engine-direkt-ok: wie oben
       engine.log('moana_creature', { card: inst.name });
       engine.sync();
 

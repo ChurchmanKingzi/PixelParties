@@ -606,7 +606,7 @@ async function runCpuTurn(engine, helpers) {
           const h0 = ps.heroes?.[0];
           if (h0?.name) {
             h0.statuses = h0.statuses || {};
-            h0.statuses.poisoned = { stacks: 2, appliedTurn: Math.max(1, gs.turn - 2) };
+            h0.statuses.poisoned = { stacks: 2, appliedTurn: Math.max(1, gs.turn - 2) };   // engine-direkt-ok: Debug-Szenario der CPU (Testaufbau, keine Kartenwirkung)
             cpuLog('[DEBUG] Szenario status: Held 0 → 2 alte Poison-Stacks');
           }
         }
@@ -9168,10 +9168,10 @@ function simulateDamageTargetScore(engine, target, damage, ownerIdx) {
     const h = gs.players[target.owner]?.heroes?.[target.heroIdx];
     if (!h || h.hp <= 0) return null;
     const before = h.hp;
-    h.hp = Math.max(0, h.hp - damage);
+    h.hp = Math.max(0, h.hp - damage);   // engine-direkt-ok: CPU-Simulation am Zustand, sofort zurückgesetzt
     let score = null;
     try { score = evalState(ownerIdx); } catch {}
-    h.hp = before;
+    h.hp = before;   // engine-direkt-ok: CPU-Simulation: Rücksetzen
     return score;
   }
   if (target.type === 'creature' || target.type === 'equip') {
@@ -10972,13 +10972,13 @@ function deadHeroCouldCastWithReviveInHand(engine, pi, cd) {
     const hero = ps.heroes[hi];
     if (!hero?.name || (hero.hp ?? 0) > 0) continue;
     const savedHp = hero.hp;
-    hero.hp = 100;
+    hero.hp = 100;   // engine-direkt-ok: CPU-Probe am Zustand, im finally zurückgesetzt
     let ok = false;
     try {
       // Der Zustand ist hier vorübergehend verändert (hp) — darin gilt ein frischer Auswertungs-Scope, sonst käme das Ergebnis aus dem Cache des unveränderten Zustands.
       ok = engine._withFreshEvalScope(() => listEligibleHeroesForActionCard(engine, pi, cd)).some(e => e.hi === hi);
     } catch { /* defensiv */ } finally {
-      hero.hp = savedHp;
+      hero.hp = savedHp;   // engine-direkt-ok: CPU-Probe: Rücksetzen
     }
     if (ok) return true;
   }

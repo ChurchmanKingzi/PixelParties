@@ -169,7 +169,7 @@ function clearSwapInheritedStatus(inst) {
   // the bounced creature's tenure. The standard buff system will
   // re-create this bag the first time something legitimately buffs
   // this instance.
-  if (inst.counters.buffs) delete inst.counters.buffs;
+  if (inst.counters.buffs) delete inst.counters.buffs;   // engine-direkt-ok: frische Instanz nach dem Zurücknehmen — Altlasten der vorigen Amtszeit
 }
 
 // ─── Enumerate bounceable own creatures ─────

@@ -93,7 +93,7 @@ module.exports = {
         for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
           const hero = ps.heroes[hi];
           if (hero?.buffs?.immortal?.source === 'Ghuanjun') {
-            await engine.actionRemoveBuff(hero, tpi, hi, 'immortal');
+            await engine.actionRemoveBuff(hero, tpi, hi, 'immortal', { ablauf: true });   // Engine-direkt 1.12.2026: Ablauf „until the end of the turn" — ungesperrt
             expired = true;
           }
         }
@@ -103,7 +103,7 @@ module.exports = {
       for (const inst of engine.cardInstances) {
         if (inst.zone !== 'support' || !inst.counters?.buffs?.immortal) continue;
         if (inst.counters.buffs.immortal.source !== 'Ghuanjun') continue;
-        await engine.actionRemoveCreatureBuff(inst, 'immortal');
+        await engine.actionRemoveCreatureBuff(inst, 'immortal', { ablauf: true, forceClear: true });   // Ablauf — ungesperrt
         expired = true;
       }
 
@@ -177,7 +177,7 @@ module.exports = {
         if (otherHero === hero) continue;
         if (!otherHero?.name) continue;
         if (!otherHero.buffs) otherHero.buffs = {};
-        otherHero.buffs.combo_locked = {
+        otherHero.buffs.combo_locked = {   // engine-direkt-ok: nur Anzeige — die Sperre ist eine Spielerregel (`ps.comboLockHeroIdx`, `_engine`), kein Effekt auf den Helden
           source: 'Ghuanjun', expiresAtTurn: gs.turn + 1, expiresForPlayer: oppIdx,
         };
       }
@@ -254,13 +254,18 @@ module.exports = {
       const target = ctx.target;
       if (!target || target.hp === undefined) return;
       if (target.buffs?.immortal) return;
-      if (!target.buffs) target.buffs = {};
-      target.buffs.immortal = {
-        source: 'Ghuanjun',
+      // Engine-direkt (1.12.2026): über `actionAddBuff` mit Quelle — Kontroll-Schutz (Golden Apple & Co.), Effekt-Immunität, Resistance
+      // („any card or effect … except damage") lassen die HP-Untergrenze an diesem Ziel verpuffen.
+      const tOwner = engine._findHeroOwner(target);
+      const tIdx = tOwner >= 0 ? gs.players[tOwner].heroes.indexOf(target) : -1;
+      if (tIdx < 0) return;
+      const ok = await engine.actionAddBuff(target, tOwner, tIdx, 'immortal', {
+        source: 'Ghuanjun', sourceOwner: pi, _wInst: ctx.card?.id,
         expiresAtTurn: gs.turn + 1,
         expiresForPlayer: oppIdx,
         expiresBeforeStatusDamage: true,
-      };
+      });
+      if (!ok) return;
       engine.log('immortal_applied', { target: target.name || 'Hero', by: 'Ghuanjun' });
       engine.sync();
     },
@@ -278,7 +283,7 @@ module.exports = {
     },
 
     // After creature batch: apply Immortal buff with auto-expiry
-    afterCreatureDamageBatch: (ctx) => {
+    afterCreatureDamageBatch: async (ctx) => {
       if (!ctx.entries) return;
       const engine = ctx._engine;
       const gs = engine.gs;
@@ -295,13 +300,14 @@ module.exports = {
         if (e.cancelled) continue;
         const inst = e.inst;
         if (!inst || inst.zone !== 'support' || inst.counters?.buffs?.immortal) continue;
-        if (!inst.counters.buffs) inst.counters.buffs = {};
-        inst.counters.buffs.immortal = {
-          source: 'Ghuanjun',
+        // Engine-direkt (1.12.2026): über `actionAddCreatureBuff` mit Quelle (Cardinal-/Kontroll-Immunität, Golden Wings, Schutzfenster).
+        const ok = await engine.actionAddCreatureBuff(inst, 'immortal', {
+          source: 'Ghuanjun', sourceOwner: pi,
           expiresAtTurn: gs.turn + 1,
           expiresForPlayer: oppIdx,
           expiresBeforeStatusDamage: true,
-        };
+        });
+        if (!ok) continue;
         engine.log('immortal_applied', { target: inst.name, by: 'Ghuanjun' });
       }
     },

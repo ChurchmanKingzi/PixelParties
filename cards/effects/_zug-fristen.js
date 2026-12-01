@@ -74,7 +74,7 @@ function fristenNachSkip(engine, S, Ts) {
       // Perfect Disguise: „cannot be chosen by your opponent during their next turn" (Ablauf ereignisgebunden zu Beginn des nächsten eigenen Zuges des Wirkers,
       // `processStatusExpiry('START')`: dort bleibt der Schutz, wenn der Gegnerzug davor übersprungen war). Wird der EIGENE Zug übersprungen, läuft dieser Beginn
       // nie: der Schutz endet jetzt, sofern der gezählte Gegnerzug davor ein echter war.
-      if (S === pi && hero.statuses?.untargetable?.gegnerZug && istEchterZug(engine, Ts - 1)) { delete hero.statuses.untargetable; n++; }
+      if (S === pi && hero.statuses?.untargetable?.gegnerZug && istEchterZug(engine, Ts - 1)) { delete hero.statuses.untargetable; n++; }   // engine-direkt-ok: Ablauf der Frist (übersprungener Zug)
       // Spott-Stempel am Helden (Puzzle-Editor): wie an der Kreatur.
       forcesTargeting(hero);
       // Zielregeln einer Karte, die nicht mehr auf dem Brett liegt (Stealthy Pursuit: „until the end of your next turn"; Dive Down: dieser Zug).

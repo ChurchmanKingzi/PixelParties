@@ -331,7 +331,7 @@ module.exports = {
           if (h?.name && h.hp > 0) {
             for (const k of entfernen) {
               if (!h.statuses?.[k] && !String(k).startsWith('attach:')) continue;   // mit einem Anhängsel schon gegangen (`attach:`-Schlüssel: ruhendes Status-Anhängsel, kein Status am Helden)
-              geheilt.push(...engine.cleanseHeroStatuses(h, ziel.owner, ziel.heroIdx, [k], CARD_NAME, { piercing: hart }));   // Decay Magic 2: nicht negierbar, auch nicht durch eine Effekt-Immunität (Escape Device)
+              geheilt.push(...engine.cleanseHeroStatuses(h, ziel.owner, ziel.heroIdx, [k], CARD_NAME, { piercing: hart, sourceOwner: pi, _wInst: ctx.card?.id }));   // Decay Magic 2: nicht negierbar, auch nicht durch eine Effekt-Immunität (Escape Device)
             }
           }
         } else if (tInst.zone === 'support') {

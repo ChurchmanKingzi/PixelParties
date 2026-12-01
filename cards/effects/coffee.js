@@ -119,7 +119,7 @@ module.exports = {
     if (removedStatuses.length === 0) return; // Nothing selected — fizzle
 
     // Step 2: Remove selected statuses
-    engine.cleanseHeroStatuses(hero, seite, target.heroIdx, removedStatuses, 'Coffee');
+    engine.cleanseHeroStatuses(hero, seite, target.heroIdx, removedStatuses, 'Coffee', { sourceOwner: pi });   // Engine-direkt 1.12.2026: Quellen-Seite
 
     // Play coffee animation on hero
     engine._broadcastEvent('play_zone_animation', { type: 'coffee_steam', owner: seite, heroIdx: target.heroIdx, zoneSlot: -1 });

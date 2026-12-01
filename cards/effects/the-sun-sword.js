@@ -47,11 +47,13 @@ function abgleichen(engine, ausserId) {
       const seite = engine.heroSideOf(p, hero);
       const soll = hero.hp > 0 && aktiv.has(seite) && !engine.heroImmunGegenEigene?.(p, hi, seite) && !engine.kontrollSchutzGegenAlle?.(hero);
       if (soll) {
+        // engine-direkt-ok: Stempel-Abgleich der Dauerwirkung (W16e), Kontroll-Schutz oben in `soll` geprüft; Stempel + Anzeige
         if (!hero.statuses) hero.statuses = {};
         if (!hero.statuses.freeze_immune) hero.statuses.freeze_immune = { source: 'The Sun Sword' };
         if (!hero.buffs) hero.buffs = {};
-        if (!hero.buffs.freeze_immune) hero.buffs.freeze_immune = { source: 'The Sun Sword' };
+        if (!hero.buffs.freeze_immune) hero.buffs.freeze_immune = { source: 'The Sun Sword' };   // engine-direkt-ok: Anzeige des Stempels
       } else {
+        // engine-direkt-ok: Abgleich — nur der eigene Stempel fällt, wenn der Kreis ihn nicht mehr deckt
         if (hero.statuses?.freeze_immune?.source === 'The Sun Sword') delete hero.statuses.freeze_immune;
         if (hero.buffs?.freeze_immune?.source === 'The Sun Sword') delete hero.buffs.freeze_immune;
       }
@@ -73,8 +75,8 @@ function abgleichen(engine, ausserId) {
       const nativ = !!inst.counters.freeze_immune && !buff;
       inst.counters.freeze_immune = 1;
       if (!inst.counters.buffs) inst.counters.buffs = {};
-      if (!buff) inst.counters.buffs.freeze_immune = { source: 'The Sun Sword', nativ };
-    } else if (buff?.source === 'The Sun Sword') {
+      if (!buff) inst.counters.buffs.freeze_immune = { source: 'The Sun Sword', nativ };   // engine-direkt-ok: Stempel-Abgleich (W16e), Cute-Conversion-Schutz in `soll`
+    } else if (buff?.source === 'The Sun Sword') {   // engine-direkt-ok: Abgleich — nur der eigene Stempel fällt
       if (!buff.nativ) delete inst.counters.freeze_immune;
       delete inst.counters.buffs.freeze_immune;
     }
@@ -88,14 +90,17 @@ function applyFreezeImmunity(engine /*, pi */) { abgleichen(engine); }
  * Heroes: remove frozen status. Creatures: remove frozen counter.
  * Does NOT grant immune status (unlike natural thaw at turn end).
  */
-async function thawAll(engine, pi) {
+async function thawAll(engine, pi, inst = null) {
   const ps = engine.gs.players[pi];
   if (!ps) return;
 
   // Heroes — Kontrolle statt Seite (Styx 28.9.): „Thaw all Frozen targets you control"
   for (const { physOwner, heroIdx: hi, hero } of engine.heroesControlledBy(pi)) {
     if (!hero?.name || hero.hp <= 0 || !hero.statuses?.frozen) continue;
-    delete hero.statuses.frozen;
+    // Engine-direkt (1.12.2026): Auftauen ist eine Wirkung der Karte — über `removeHeroStatus` mit Quelle (Kontroll-Schutz eines per
+    // Golden Apple übernommenen Helden, „other status effects cannot be removed", `onStatusRemoved`-Zuhörer wie Johanna).
+    await engine.removeHeroStatus(physOwner, hi, 'frozen', { sourceOwner: pi, source: 'The Sun Sword', _wInst: inst?.id });
+    if (hero.statuses?.frozen) continue;
     engine._broadcastEvent('play_zone_animation', { type: 'thaw', owner: physOwner, heroIdx: hi, zoneSlot: -1 });
     engine.log('thaw', { target: hero.name, by: 'The Sun Sword' });
   }
@@ -142,7 +147,7 @@ module.exports = {
 
       ctx.grantAtk(ATK_BONUS);
       applyFreezeImmunity(engine, pi);
-      await thawAll(engine, pi);
+      await thawAll(engine, pi, ctx.card);
       engine.sync();
     },
 

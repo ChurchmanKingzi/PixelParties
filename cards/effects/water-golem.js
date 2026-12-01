@@ -68,7 +68,9 @@ async function negationRuhen(engine, golem) {
   if (ziel.type === 'hero') {
     const ng = ziel.hero.statuses?.negated;
     if (ng && ng.sourceBound && ng.source === CARD_NAME) {
-      await engine.removeHeroStatus(ziel.owner, ziel.heroIdx, 'negated', { bypassUnhealable: true });
+      // Engine-direkt (1.12.2026): Quelle angeben, als ENDE der eigenen Wirkung (`natuerlichesEnde`, ungesperrt — ruhender oder gegangener
+      // Golem; ein inzwischen geschützter Held behielte sonst eine Negierung ohne Quelle).
+      await engine.removeHeroStatus(ziel.owner, ziel.heroIdx, 'negated', { bypassUnhealable: true, natuerlichesEnde: true, sourceOwner: golem.controller ?? golem.owner, source: CARD_NAME, _wInst: golem.id });
     }
   } else if (ziel.inst.counters?.negated && ziel.inst.counters.negatedSourceBound === CARD_NAME) {
     delete ziel.inst.counters.negated;
@@ -116,7 +118,9 @@ async function negationLoesen(engine, golem) {
   if (ziel.type === 'hero') {
     const ng = ziel.hero.statuses?.negated;
     if (ng && ng.sourceBound && ng.source === CARD_NAME) {
-      await engine.removeHeroStatus(ziel.owner, ziel.heroIdx, 'negated', { bypassUnhealable: true });
+      // Engine-direkt (1.12.2026): Quelle angeben, als ENDE der eigenen Wirkung (`natuerlichesEnde`, ungesperrt — ruhender oder gegangener
+      // Golem; ein inzwischen geschützter Held behielte sonst eine Negierung ohne Quelle).
+      await engine.removeHeroStatus(ziel.owner, ziel.heroIdx, 'negated', { bypassUnhealable: true, natuerlichesEnde: true, sourceOwner: golem.controller ?? golem.owner, source: CARD_NAME, _wInst: golem.id });
     }
   } else if (ziel.inst.counters?.negated && ziel.inst.counters.negatedSourceBound === CARD_NAME) {
     delete ziel.inst.counters.negated;

@@ -20,8 +20,10 @@ function applyBonus(engine, card, hero, ownerIdx, heroIdx, copyIndex) {
   // accumulator instead. The card-instance counter is always set
   // (the cleanse / leave-zone path will pull it from there to know
   // how much to revoke).
-  engine._applyHeroAtkDelta(hero, ownerIdx, heroIdx, bonus);
-  card.counters.atkGranted = bonus;
+  // Engine-Tor (1.12.2026): `actionAtkAura` — Fighting liegt in der Spalte des Helden (Teil des Helden), das Tor lässt es durch.
+  const gebucht = engine.actionAtkAura(hero, ownerIdx, heroIdx, bonus, card);
+  if (!gebucht) return;
+  card.counters.atkGranted = gebucht;
 
   engine.log('fighting_atk_up', { hero: hero.name, amount: bonus, copy: copyIndex + 1 });
   engine.sync();
@@ -129,7 +131,7 @@ module.exports = {
       // mirrors the Curse-suppression accumulator for revoke
       // semantics. The broadcast fires inside the helper only when
       // the hero is NOT cursed (visible stat unchanged otherwise).
-      engine._applyHeroAtkDelta(hero, seite, ctx.cardHeroIdx, -atkGranted);
+      engine.actionAtkAura(hero, seite, ctx.cardHeroIdx, -atkGranted, ctx.card);   // Rücknahme läuft immer
 
       ctx.log('fighting_atk_down', { hero: hero.name, amount: atkGranted });
       engine.sync();

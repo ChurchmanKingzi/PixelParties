@@ -47,7 +47,7 @@ function reevalImmunity(engine, inst) {
   const cur = inst.counters.buffs.negative_status_immune;
   if (n >= 2) {
     if (!cur) {
-      inst.counters.buffs.negative_status_immune = { source: CARD_NAME, _lunaticGolem: true };
+      inst.counters.buffs.negative_status_immune = { source: CARD_NAME, _lunaticGolem: true };   // engine-direkt-ok: eigener Kreatur-Effekt am Golem selbst (Stufen-Abgleich)
       // Tier 2+ doesn't just block NEW negative statuses — it negates
       // the effects of any it ALREADY has. Cleanse them the moment the
       // immunity turns on so the badges visibly clear (Frozen/Stunned/
@@ -58,7 +58,7 @@ function reevalImmunity(engine, inst) {
       engine.cleanseCreatureStatuses(inst, getNegativeStatuses(), CARD_NAME);
     }
   } else if (cur && cur._lunaticGolem) {
-    delete inst.counters.buffs.negative_status_immune;
+    delete inst.counters.buffs.negative_status_immune;   // engine-direkt-ok: Stufen-Abgleich — nur der eigene Stempel
   }
 }
 

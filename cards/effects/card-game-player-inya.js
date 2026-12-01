@@ -203,8 +203,8 @@ module.exports = {
       const cardDB = engine._getCardDB();
       const baseSpell = cardDB[spellName] || {};
       inst.counters._fantasyBuddyToken = true;
-      inst.counters.currentHp = TOKEN_HP;
-      inst.counters.maxHp = TOKEN_HP;
+      inst.counters.currentHp = TOKEN_HP;   // engine-direkt-ok: Startwerte des frisch beschworenen Tokens
+      inst.counters.maxHp = TOKEN_HP;   // engine-direkt-ok: Startwerte des frisch beschworenen Tokens
       inst.counters._cardDataOverride = {
         ...baseSpell,
         name: 'Fantasy Buddy Token',

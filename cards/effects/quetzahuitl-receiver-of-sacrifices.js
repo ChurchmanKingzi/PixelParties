@@ -173,7 +173,7 @@ async function loescheUebernommenenHelden(engine, phys, hi) {
   engine.cardInstances = engine.cardInstances.filter(c => !(engine.physicalSide(c) === phys && c.heroIdx === hi && (c.zone === 'ability' || c.zone === 'support' || c.zone === 'hero')));
   if (!hps.deletedPile) hps.deletedPile = [];
   hps.deletedPile.push(hero.name);
-  hero.name = null; hero.hp = 0; hero.maxHp = 0; hero.atk = 0; hero.baseAtk = 0; hero.ability1 = null; hero.ability2 = null; hero.statuses = {};
+  hero.name = null; hero.hp = 0; hero.maxHp = 0; hero.atk = 0; hero.baseAtk = 0; hero.ability1 = null; hero.ability2 = null; hero.statuses = {};   // engine-direkt-ok: Heldenplatz leeren („delete all your Heroes")
   for (const k of ['permaControlBy', 'permaControlFrom', 'permaControlHeroIdx', 'charmedBy', 'charmedFromOwner', 'charmedHeroIdx', 'controlledBy', '_kontrolleBisZumTod', '_kontrollRechte']) delete hero[k];
   if (Array.isArray(gs._charmedSupportLocked)) gs._charmedSupportLocked = gs._charmedSupportLocked.filter(e => !(e.owner === phys && e.heroIdx === hi));
 }
@@ -325,10 +325,10 @@ async function performDescent(engine, pi, dyingHero, handInst) {
       ps.deletedPile.push(hero.name);
     }
     hero.name = null;
-    hero.hp = 0;
-    hero.maxHp = 0;
-    hero.atk = 0;
-    hero.baseAtk = 0;
+    hero.hp = 0;   // engine-direkt-ok: Heldenplatz leeren („delete all your Heroes")
+    hero.maxHp = 0;   // engine-direkt-ok: wie oben
+    hero.atk = 0;   // engine-direkt-ok: wie oben
+    hero.baseAtk = 0;   // engine-direkt-ok: wie oben
     hero.ability1 = null;
     hero.ability2 = null;
     hero.statuses = {};
@@ -462,7 +462,7 @@ async function handleLossOnDefeat(ctx) {
   if (gs.skillTest) {
     // Der Kontrolleur scheidet zuerst aus, auch wenn im selben Augenblick andere ausscheiden (checkAllHeroesDead wertet `_quetzaLosers` aus).
     (gs._quetzaLosers || (gs._quetzaLosers = [])).push(pi);
-    for (const h of gs.players[pi]?.heroes || []) if (h && h.name && h.hp > 0) h.hp = 0;
+    for (const h of gs.players[pi]?.heroes || []) if (h && h.name && h.hp > 0) h.hp = 0;   // engine-direkt-ok: Skilltest: der Kontrolleur scheidet aus („you immediately lose the game")
     engine.log('quetzahuitl_defeated', { loser: gs.players[pi]?.username });
     await engine.checkAllHeroesDead();
     return;

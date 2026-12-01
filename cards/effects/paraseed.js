@@ -105,8 +105,8 @@ module.exports = {
       // dieser Gifttick gerade getoetet hat, wiederbeleben.
       const alt = ziel.maxHp || ziel.hp;
       const neu = Math.max(1, alt - abzug);
-      ziel.maxHp = neu;
-      if (ziel.hp > 0) ziel.hp = Math.min(ziel.hp, neu);
+      ziel.maxHp = neu;   // engine-direkt-ok: Folge des Giftschadens, der schon durch die Engine lief („damage … reduces its current and max HP")
+      if (ziel.hp > 0) ziel.hp = Math.min(ziel.hp, neu);   // engine-direkt-ok: wie oben
       engine.sync();
     },
 
