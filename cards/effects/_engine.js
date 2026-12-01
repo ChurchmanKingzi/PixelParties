@@ -28365,51 +28365,11 @@ this._deathWatch = (this._deathWatchStack || []).length
     delete this.gs._pendingActionBurn;
     delete this.gs._spreadingRumorFumbled;   // gleicher Reiter-Vertrag (nur doPlaySpell loest ihn ein)
 
-    // ── Revert charmed heroes (Charme Lv3) ──
-    for (const ps of this.gs.players) {
-      if (!ps) continue;
-      for (const hero of (ps.heroes || [])) {
-        // DAUERHAFTE UEBERNAHME (v718, Paraseed Control) laeuft NICHT
-        // zurueck. Sie benutzt dieselbe Marke `charmedBy` wie Charme —
-        // daran haengen Client, Server und saemtliche Ziel-/Aktions-
-        // sammler — und wird hier am Stempel `permaControlBy` erkannt
-        // und neu gesetzt statt geloescht. Der Charme-Status selbst
-        // wird bei ihr bewusst NICHT gefuehrt: ein dauerhaft
-        // uebernommener Held zaehlt wie ein eigener (Als Ruling 4.9.)
-        // und muss deshalb ausruestbar bleiben (heroCanBeEquipped).
-        if (hero?.permaControlBy != null) {
-          hero.charmedBy = hero.permaControlBy;
-          hero.charmedFromOwner = hero.permaControlFrom;
-          hero.charmedHeroIdx = hero.permaControlHeroIdx;
-          if (hero.statuses?.charmed) delete hero.statuses.charmed;
-        } else if (hero?.charmedBy != null) {
-          delete hero.charmedBy;
-          delete hero.charmedFromOwner;
-          delete hero.charmedHeroIdx;
-          if (hero.statuses?.charmed) delete hero.statuses.charmed;
-          this.log('charme_revert', { hero: hero.name });
-        }
-        // Styx' Kontrolle „bis zum Tod" endet spaetestens hier mit dem Zug.
-        if (hero?._kontrolleBisZumTod) delete hero._kontrolleBisZumTod;
-        // Revert Controlled Attack
-        if (hero?.controlledBy != null) {
-          delete hero.controlledBy;
-        }
-        // Rechte der temporaeren Uebernahme (Als Vorgabe 29.9.) enden mit ihr.
-        if (hero?._kontrollRechte) delete hero._kontrollRechte;
-      }
-    }
-    delete this.gs._charmedSupportLocked;
-    // Support-Zonen-Sperre der dauerhaft uebernommenen Helden neu
-    // aufbauen — die Liste oben ist eine Zug-Liste, der Besitzwechsel
-    // ist es nicht.
-    this._rebuildPermanentSupportLocks();
-
-    // ── Revert temporarily-stolen creatures (Deepsea Succubus, generic) ──
-    // Mirrors the Charme Lv3 revert: creatures whose controller was flipped
-    // get their original controller restored.
-    try { this._revertStolenCreatures(); }
-    catch (err) { console.error('[stolenCreatureRevert]', err.message); }
+    // ── Temporaere Uebernahmen enden (Charme Lv3, Golden Apple, Styx,
+    // Controlled Attack, gestohlene Kreaturen) — VOR den Status-Ticks.
+    // Eigene Methode, weil die Puzzle-Statusphase (switchTurn) denselben
+    // Schritt vor ihren Burn-/Poison-Ticks braucht.
+    this._temporaereKontrolleZurueck();
 
     // ── Clear per-turn archetype override (Deepsea Spores) ──
     // Spores flags ONLY the turn it was cast; the predicate in
@@ -28648,21 +28608,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // ── Einmal-Schadensschilde verfallen (v697): „until the start of
     // your next turn" — zu Beginn des Zuges ihres BESITZERS, VOR den
     // Status-Ticks (die Ticks des neuen Zuges sind nicht mehr gedeckt).
-    {
-      const _ap = this.gs.activePlayer;
-      const _sweep = (list) => {
-        if (!Array.isArray(list) || list.length === 0) return;
-        for (let i = list.length - 1; i >= 0; i--) {
-          if (list[i].ownerIdx === _ap) list.splice(i, 1);
-        }
-      };
-      for (const _p of this.gs.players) {
-        for (const _h of (_p?.heroes || [])) _sweep(_h?._oneShotDmgShields);
-      }
-      for (const _c of this.cardInstances) {
-        if (_c.zone === ZONES.SUPPORT) _sweep(_c.counters?._oneShotDmgShields);
-      }
-    }
+    this._einmalSchildeVerfallen();
 
     // ★ ALLERERSTER SCHRITT DES ZUGES (v867) ─────────────────────────
     // Vor Statusablauf und vor Burn/Poison. Gedacht fuer Effekte, die
@@ -29721,6 +29667,19 @@ this._deathWatch = (this._deathWatchStack || []).length
         // every non-damage Start Phase effect back.
         this.gs.activePlayer = this._cpuPlayerIdx;
         this.gs.turn++;
+        // Was `startTurn` einer echten Partie VOR den Ticks erledigt und
+        // fuer den Statusschaden zaehlt, laeuft auch hier (ohne Hooks):
+        //  * temporaere Kontrolle endet (Golden Apple, Charme Lv3, Styx,
+        //    gestohlene Kreaturen) — der Besitzer hat seinen Helden
+        //    zurueck, bevor er brennt, samt seiner Effekte (Kents Kredit);
+        //  * Einmal-Schadensschilde des Gegners verfallen;
+        //  * Status/Buffs, die zu seinem Zugbeginn VOR dem Statusschaden
+        //    enden (shielded, Ghuanjuns Immortal, Divine Gift of the
+        //    Guardian).
+        this._temporaereKontrolleZurueck();
+        this._einmalSchildeVerfallen();
+        await this.processStatusExpiry('START');
+        await this._processBuffExpiry({ beforeStatusDamage: true });
         await this.processBurnDamage();
         if (this.gs.result) return; // Burn killed all heroes → puzzle success
         await this.processPoisonDamage();
@@ -32535,8 +32494,88 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   /**
+   * Einmal-Schadensschilde (v697, „until the start of your next turn") des
+   * aktiven Spielers verfallen — zu Beginn seines Zuges, VOR den Status-
+   * Ticks. Aufrufer: `startTurn` und die Puzzle-Statusphase in `switchTurn`.
+   */
+  _einmalSchildeVerfallen() {
+    const _ap = this.gs.activePlayer;
+    const _sweep = (list) => {
+      if (!Array.isArray(list) || list.length === 0) return;
+      for (let i = list.length - 1; i >= 0; i--) {
+        if (list[i].ownerIdx === _ap) list.splice(i, 1);
+      }
+    };
+    for (const _p of this.gs.players) {
+      for (const _h of (_p?.heroes || [])) _sweep(_h?._oneShotDmgShields);
+    }
+    for (const _c of this.cardInstances) {
+      if (_c.zone === ZONES.SUPPORT) _sweep(_c.counters?._oneShotDmgShields);
+    }
+  }
+
+  /**
+   * Zugbeginn: temporaere Kontrolle endet. Uebernommene Helden (Charme
+   * Lv3, Golden Apple, The Sixth Circle of Hell, Styx …) und gestohlene
+   * Kreaturen gehen an ihren Besitzer zurueck; dauerhafte Uebernahmen
+   * (Paraseed Control) werden neu gestempelt.
+   * Aufrufer: `startTurn` (vor den Status-Ticks) und die Puzzle-
+   * Statusphase in `switchTurn` — dort brannte ein im Puzzle-Zug
+   * uebernommener Held sonst noch unter dem Kontrolleur, und sein
+   * Besitzer konnte keine kontrolleurabhaengigen Effekte nutzen (Kents
+   * Kredit fuer Bamboo Shield), anders als in einer echten Partie.
+   */
+  _temporaereKontrolleZurueck() {
+    // ── Revert charmed heroes (Charme Lv3) ──
+    for (const ps of this.gs.players) {
+      if (!ps) continue;
+      for (const hero of (ps.heroes || [])) {
+        // DAUERHAFTE UEBERNAHME (v718, Paraseed Control) laeuft NICHT
+        // zurueck. Sie benutzt dieselbe Marke `charmedBy` wie Charme —
+        // daran haengen Client, Server und saemtliche Ziel-/Aktions-
+        // sammler — und wird hier am Stempel `permaControlBy` erkannt
+        // und neu gesetzt statt geloescht. Der Charme-Status selbst
+        // wird bei ihr bewusst NICHT gefuehrt: ein dauerhaft
+        // uebernommener Held zaehlt wie ein eigener (Als Ruling 4.9.)
+        // und muss deshalb ausruestbar bleiben (heroCanBeEquipped).
+        if (hero?.permaControlBy != null) {
+          hero.charmedBy = hero.permaControlBy;
+          hero.charmedFromOwner = hero.permaControlFrom;
+          hero.charmedHeroIdx = hero.permaControlHeroIdx;
+          if (hero.statuses?.charmed) delete hero.statuses.charmed;
+        } else if (hero?.charmedBy != null) {
+          delete hero.charmedBy;
+          delete hero.charmedFromOwner;
+          delete hero.charmedHeroIdx;
+          if (hero.statuses?.charmed) delete hero.statuses.charmed;
+          this.log('charme_revert', { hero: hero.name });
+        }
+        // Styx' Kontrolle „bis zum Tod" endet spaetestens hier mit dem Zug.
+        if (hero?._kontrolleBisZumTod) delete hero._kontrolleBisZumTod;
+        // Revert Controlled Attack
+        if (hero?.controlledBy != null) {
+          delete hero.controlledBy;
+        }
+        // Rechte der temporaeren Uebernahme (Als Vorgabe 29.9.) enden mit ihr.
+        if (hero?._kontrollRechte) delete hero._kontrollRechte;
+      }
+    }
+    delete this.gs._charmedSupportLocked;
+    // Support-Zonen-Sperre der dauerhaft uebernommenen Helden neu
+    // aufbauen — die Liste oben ist eine Zug-Liste, der Besitzwechsel
+    // ist es nicht.
+    this._rebuildPermanentSupportLocks();
+
+    // ── Revert temporarily-stolen creatures (Deepsea Succubus, generic) ──
+    // Mirrors the Charme Lv3 revert: creatures whose controller was flipped
+    // get their original controller restored.
+    try { this._revertStolenCreatures(); }
+    catch (err) { console.error('[stolenCreatureRevert]', err.message); }
+  }
+
+  /**
    * Revert all temporarily-stolen creatures at turn start. Called from
-   * the engine's `startTurn` cleanup block alongside charmed-hero revert.
+   * `_temporaereKontrolleZurueck` alongside charmed-hero revert.
    */
   _revertStolenCreatures() {
     for (const inst of this.cardInstances) {
