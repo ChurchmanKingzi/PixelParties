@@ -7413,7 +7413,7 @@ function GoldSparkleEffect({ x, y }) {
   }), []);
   return (
     <div style={{ position: 'fixed', left: x, top: y, pointerEvents: 'none', zIndex: 10100 }}>
-      {/* Kein Aufleucht-Kreis (`anim-gold-flash`) mehr: er lag als einfarbige Scheibe über der Goldanzeige/Zone und verdeckte die Zahl; die Funken tragen den Effekt allein. */}
+      <div className="anim-gold-flash" />
       {/* Funken OHNE Schein und eckig (Al, 30.11.2026): der Schein (`box-shadow 0 0 6px`) der gemeinsamen Partikelklasse wird vom
           Pixelierer zu harten Ringen — jeder Funke lag dann als deckende Scheibe mit Ringen auf der Goldanzeige. */}
       {sparkles.map((s, i) => (

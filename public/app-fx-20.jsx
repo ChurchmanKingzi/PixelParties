@@ -36,7 +36,6 @@ const ppFx20R = (a, b) => a + Math.random() * (b - a);
 const ppFx20Pick = (l) => l[Math.floor(Math.random() * l.length)];
 /** Schneller Dither-Schein (Stufen von außen nach innen), wie `g.glow`, nur ohne Math.hypot/pow im Innenlauf. */
 function ppFx20Glow(g, cx, cy, rx, ry, stufen, a = 1, p = 1) {
-  if (Math.max(rx, ry) >= 10) a *= 0.5;   // große Ovale nie opak: halbe Dichte (gedithert durchscheinend) — Spielgestalter-Entscheidung gegen deckende Ovale auf Karten
   cx = Math.round(cx); cy = Math.round(cy);
   const RX = Math.ceil(rx), RY = Math.ceil(ry), n = stufen.length, irx = 1 / rx, iry = 1 / ry;
   for (let j = -RY; j <= RY; j++) {

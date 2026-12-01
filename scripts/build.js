@@ -210,6 +210,8 @@ function buildAll({ force = false, quiet = false } = {}) {
     }
   }
   if (!quiet && built === 0) console.log('[build] up to date');
+  // Doppelte Namen auf oberster Ebene überschreiben sich im geteilten globalen Raum (const → var) — laut warnen (der Test test/globale-namen.test.js schlägt dann fehl).
+  try { const dop = require('./globale-namen').doppelteNamen(PUBLIC_DIR, ENTRIES); if (dop.length) console.error('[build] WARNUNG: doppelte globale Namen (überschreiben sich!):\n  ' + dop.join('\n  ')); } catch (e) { /* Prüfung darf den Build nicht stören */ }
   // Motiv-Masken (Umbra/Stained Rare) als kompakte Binärdatei für den Client (public/cardgen/masks.bin)
   try { require('./build-masks.js').build({ quiet }); } catch (e) { console.warn('[build] masks.bin:', e.message); }
   return built;

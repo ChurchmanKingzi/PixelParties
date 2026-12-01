@@ -54,7 +54,7 @@ const ppFx18BloodHearts = ppR1Leinwand((g, t, sz, te) => {
   if (ub >= 0 && ub <= 1) {                                               // `.anim-gold-flash` mit dunklem Blutverlauf
     const [sc, op] = ppKf(ub, [[0, [0.3, 1]], [0.5, [1.3, 0.6]], [1, [1.6, 0]]]);
     const r = 20 * sc / S;
-    0 && ppFx7Glow(g, cx, cy, r, r, PP_FX18_BLUTBLITZ, 0.8 * op, 1);
+    ppFx7Glow(g, cx, cy, r, r, PP_FX18_BLUTBLITZ, 0.8 * op, 1);
   }
   for (const h of te.herzen) {
     const u = (t - h.verzug) / h.dauer;
@@ -143,7 +143,7 @@ const ppFx18CosmicCounterRemove = ppR1Leinwand((g, t, sz, te) => {
   if (uf >= 0 && uf <= 1) {
     const [op, sc] = ppKf(uf, [[0, [0, 0.3]], [0.5, [1, 1.4]], [1, [0, 1.8]]]);
     const r = Math.max(1.2, 7 * sc / S);
-    0 && ppFx7Glow(g, cx, cy, r, r, K.blitz, 0.95 * op, 0.9);
+    ppFx7Glow(g, cx, cy, r, r, K.blitz, 0.95 * op, 0.9);
   }
 }, 800, { breite: 120, hoehe: 120 }, {
   z: 10100,
@@ -171,7 +171,7 @@ const ppFx18CosmicInvaderStrike = ppR1Leinwand((g, t, sz) => {
   if (up >= 0 && up <= 1) {
     const [op, sc] = ppKf(up, [[0, [0, 0.3]], [0.4, [1, 1.3]], [1, [0, 1.8]]]);
     const r = 25 * sc / S;
-    0 && ppFx7Glow(g, cx, cy, r, r, K.blitz, 0.95 * op, 0.9);
+    ppFx7Glow(g, cx, cy, r, r, K.blitz, 0.95 * op, 0.9);
   }
 }, 900, { breite: 200, hoehe: 200 }, { z: 10100 });
 

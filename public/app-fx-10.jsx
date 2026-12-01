@@ -475,7 +475,7 @@ const ppFx10CreatureDeath = ppR1Leinwand((g, t, sz, te) => {
   const fu = t / 700;
   if (fu >= 0 && fu <= 1) {
     const sc = K(fu, [[0, 0.3], [0.3, 1.8], [0.6, 1.2], [1, 2.5]], ppFx7Eo), a = K(fu, [[0, 1], [0.3, 0.9], [0.6, 0.4], [1, 0]], ppFx7Eo), r = 40 * sc / S;
-    0 && ppFx7Glow(g, cx, cy, r, r, C.blitz, a * 0.95, 1.5);
+    ppFx7Glow(g, cx, cy, r, r, C.blitz, a * 0.95, 1.5);
   }
   for (const s of te.seelen) {
     const u = (t - s.delay) / s.dur;
