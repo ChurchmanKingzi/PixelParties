@@ -10935,6 +10935,8 @@ async function doActivateCreatureEffect(room, pi, { heroIdx, zoneSlot, charmedOw
   // B1/S3: Blinded auch serverseitig — dieselbe Prüfung wie in `getActivatableCreatures` (Spielgestalter-Entscheidung 16.11.2026: Kreatur ODER ihr Wirtsheld geblendet UND der Effekt kann NUR
   // gegnerische Ziele wählen — `blindedKreaturGesperrt`). Vorher sperrte nur die Angebotsliste: ein direkter Aufruf (veralteter Client, Skript) aktivierte den Effekt trotz Blendung. (`anyPlayer`: wie die Liste ohne Blendungsprüfung.)
   if (!anyPlayer && room.engine.blindedKreaturGesperrt(inst, pi, effectName, script)) return false;
+  // Boris beim Gegner (Klauseln 1+2): Steal-/Kontroll-Kreatur-Effekte (Spirit of the Heart-Bow) auch auf dem Socket-Weg — Gegenstueck zu `getActivatableCreatures`.
+  if (room.engine.isBorisBlocked(script, pi)) return false;
   // ★ EINMAL PRO SPIEL FUER DEN EFFEKT (v1030, Als Auftrag 12.9.).
   // Eigener Schluessel (`effect:…`), damit „1 Beschwoerung je Partie"
   // und „1 Aktivierung je Partie" nebeneinander stehen koennen.
@@ -12882,6 +12884,8 @@ async function doActivateHeroEffect(room, pi, { heroIdx, charmedOwner, chosenEff
   for (let i = availableEffects.length - 1; i >= 0; i--) {
     const e = availableEffects[i];
     if (!e.trueFormRevert && room.engine.blindedEffektGesperrt(pi, heroOwner, heroIdx, e.name, { script: e.script })) availableEffects.splice(i, 1);
+    // Boris beim Gegner (Klauseln 1+2): Steal-/Kontroll-Heldeneffekte (Enigma, Molinda …) auch auf dem Socket-Weg gesperrt — Gegenstueck zu `getActiveHeroEffects`.
+    else if (!e.trueFormRevert && room.engine.isBorisBlocked(e.script, pi)) availableEffects.splice(i, 1);
   }
   if (availableEffects.length === 0) return false;
 
