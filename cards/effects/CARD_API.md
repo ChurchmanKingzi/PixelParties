@@ -6941,6 +6941,30 @@ Wiederholung, kein zweiter Einsatz. Das Skript sieht `ctx._isRetrigger`.
 Rueckgabe: `true`, wenn der Effekt durchlief; `false`, wenn das Skript
 selbst ausgestiegen ist. Wer eine Sperre daran haengt, prueft das.
 
+### Fremde Zielwahl — „as if redirected" (1.12.2026)
+
+`await engine.kreaturEffektMitFremderZielwahl(inst, waehlerIdx)` laesst
+den aktiven Effekt einer Creature fuer ihren KONTROLLEUR laufen (Kontrolle,
+„du"/„Gegner", Deck, Gold und Schadensquelle bleiben seine), aber jede
+Zielabfrage, die der Effekt an ihn stellt (`ctx.promptDamageTarget`,
+`ctx.promptMultiTarget`, `engine.promptEffectTarget(ctx.cardOwner, …)`),
+beantwortet `waehlerIdx` — Weiche `_fremdeZielwahl` in
+`promptEffectTarget`, nur waehrend genau dieses Effekts, nicht in
+Umleitungsfenstern, nicht fuer Hooks anderer Karten. Die Creature selbst
+ist dabei kein Ziel („except the attacking Creature itself"). Ja/Nein-,
+Options- und Galerie-Abfragen bleiben beim Kontrolleur; Zonenwahlen
+(`promptZonePick`) laufen nicht ueber die Weiche. Das Einmal-Limit gilt
+wie bei einer regulaeren Aktivierung: `engine.kreaturEffektFremdEinsetzbar(inst)`
+(Rundensperre `creature-effect:<id>`, `_effectLockedTurn`, Partie-Grenze,
+stumm/gesperrt/negiert, `canActivateCreatureEffect` aus Sicht des
+Kontrolleurs) ist die Eignung fuer Angebotslisten, und nach dem Lauf sind
+Rundensperre (ausser das Skript setzt `ctx._skipCreatureEffectHopt`) und
+Partie-Grenze verbraucht — auch bei Negation nach der Zielwahl. Keine
+Aktion, keine Kosten, kein Beschwoerungs-Schlaf, unabbrechbar.
+Unterschied zum Leih-Weg (`reactivateCreatureEffect(…, { borrowed: true })`,
+Grimoire/Kohta): dort wechselt die KONTROLLE (der Nutzer ist „du"), hier
+nur die Zielwahl. Nutzer: Shield of Wisdom unter Telekinesis/Sabrina.
+
 ### Erzwungene Aufloesung — `_forceNonCancellable` (v741)
 
 Waehrend der Wiederholung setzt die Engine einen Zaehler, den
