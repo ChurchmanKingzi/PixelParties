@@ -68,9 +68,8 @@ module.exports = {
 
     // Mill from both decks. `actionMillCards` already fires onMill hooks
     // and respects first-turn protection on the receiving side.
-    const milledMine = await engine.actionMillCards(pi, n, {
-      source: CARD_NAME, selfInflicted: true,
-    });
+    // Mill-Prozedere (Cute Cat): nacheinander Deck → Bildschirmmitte → Ablage — eigene Seite per `actionSelfMill`, Gegnerseite ist die Voreinstellung für fremde Mills.
+    const milledMine = await engine.actionSelfMill(pi, n, { source: CARD_NAME });
     const milledOpp = await engine.actionMillCards(oi, n, { source: CARD_NAME });
     engine.log('guardian_beast_ma_mill', {
       player: engine.gs.players[pi]?.username,
