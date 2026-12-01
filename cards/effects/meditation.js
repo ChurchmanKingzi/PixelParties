@@ -113,7 +113,9 @@ module.exports = {
   onFizzledPlay: ({ engine, pi }) => { engine.claimHOPT(HOPT_KEY, pi); },
 
   // ⑧ „You can only play 1 per turn" — grau, sobald in diesem Zug schon eine gespielt wurde.
-  spellPlayCondition(gs, pi) {
+  spellPlayCondition(gs, pi, engine) {
+    // Distracting Crystal fuer JEDEN Weg (auch Leih-/Kopierwege wie Skeleton Wizard, Dajan, Tuscan Mystic, die nur diese Bedingung lesen).
+    if (engine && require('./_crystals-shared').shuffleIntoDeckBlocked(engine, pi)) return false;
     return gs.hoptUsed?.[`${HOPT_KEY}:${pi}`] !== gs.turn;
   },
 

@@ -109,6 +109,23 @@ function _oncePerGameStempeln(ps, script, cardName) {
   ps._oncePerGameUsed.add(script.oncePerGameKey || cardName);
 }
 
+/** Spielbarkeit jenseits von Kosten/Sperr-Marken — dieselben Tore wie der Handweg. Ein Tor, das wirft, sperrt nicht (wie `_free-artifact-shared`). */
+function _jetztSpielbar(engine, pi, cardName, script) {
+  const gs = engine.gs;
+  if (engine.isBorisBlocked?.(script, pi)) return false;
+  if (engine.zurueckmischAktivierungGesperrt?.(pi, script)) return false;
+  try { if (script?.canActivate && !script.canActivate(gs, pi, engine)) return false; }
+  catch { /* kaputtes Tor sperrt nicht */ }
+  const zielend = !!(script?.isTargetingArtifact && typeof script.getValidTargets === 'function' && script.targetingConfig);
+  if (zielend) {
+    try {
+      const config = typeof script.targetingConfig === 'function' ? script.targetingConfig(gs, pi, 0) : script.targetingConfig;
+      if (!config?.alwaysConfirmable && (script.getValidTargets(gs, pi, engine) || []).filter(t => !t?.ineligible).length === 0) return false;
+    } catch { return false; }
+  }
+  return true;
+}
+
 /**
  * Build the deck gallery the player picks from. Filters out any
  * artifact whose reduced cost (max(0, raw - 10)) the player can't
@@ -122,7 +139,6 @@ function _buildEligibleGallery(engine, pi) {
   if (ps._artifactLockTurn === engine.gs.turn) return [];
   if (!engine.pileOutAllowed(pi, 'deck', { sourceOwner: pi })) return [];
   const cardDB = engine._getCardDB();
-  const gold = ps.gold || 0;
   const seen = new Set();
   const out = [];
   for (const cardName of (ps.mainDeck || [])) {
@@ -138,8 +154,12 @@ function _buildEligibleGallery(engine, pi) {
     if (script?.blockedBySummonLock && ps.summonLocked) continue;
     if (cd.subtype && cd.subtype.toLowerCase() === 'equipment' && !engine.hasLegalEquipHero(cardName, pi)) continue;
     if (_oncePerGameVerbraucht(ps, script, cardName)) continue;   // „only 1 per game": ein verbrauchtes Exemplar wird nicht angeboten (wie beim Handspiel)
+    // Nur anbieten, was jetzt auch spielbar ist (wie das Ausgrauen der Hand, `getUnactivatableArtifacts`): das kartenseitige Tor
+    // (Golden Ankh ohne besiegten Helden), Boris beim Gegner, Distracting Crystal und eine Zielkarte ohne waehlbares Ziel.
+    if (!_jetztSpielbar(engine, pi, cardName, script)) continue;
     const reducedCost = _artifactCost(engine, pi, cardName);
-    if (gold < reducedCost || (reducedCost > 0 && engine.goldSpendBlocked(pi))) continue;   // G1 (A09-11): Goldsperre
+    // Kents Kredit zaehlt mit (`canAffordGold`, inkl. Goldsperre G1/A09-11) — nicht das rohe Gold.
+    if (!engine.canAffordGold(pi, reducedCost, cardName)) continue;
     seen.add(cardName);
     out.push({
       name: cardName, source: 'deck', cost: reducedCost,
@@ -449,7 +469,7 @@ module.exports = {
     const rawCost = cd.cost || 0;
     const cost = _artifactCost(engine, pi, chosenName);
     if (_oncePerGameVerbraucht(ps, script, chosenName)) return false;   // Stempel kann sich waehrend der Auswahl geaendert haben
-    if ((ps.gold || 0) < cost || (cost > 0 && engine.goldSpendBlocked(pi))) return false;   // G1 (A09-11): Goldsperre
+    if (!engine.canAffordGold(pi, cost, chosenName)) return false;   // Kents Kredit zaehlt mit; Goldsperre G1 (A09-11) steckt in `canAffordGold`
 
     // Re-verify deck membership; a mid-prompt mill could have removed it.
     if (!ps.mainDeck.includes(chosenName)) return false;

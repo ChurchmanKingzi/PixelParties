@@ -223,7 +223,7 @@ module.exports = {
       // W85c (Atta, Al 29.10.): „reveal them" ist EIN Aufdeck-Ereignis VOR dem Verschieben; eine von Atta gelöschte Karte kommt nie auf die Hand.
       const _ereignis = await engine.aufdeckEreignis(pi, gewaehlt, {
         source: CARD_NAME, zone: 'deck',
-        fenster: () => engine.revealSearchedCards(pi, gewaehlt, CARD_NAME, { _aufdeckGemeldet: true }),
+        fenster: () => engine.revealSearchedCards(pi, gewaehlt, CARD_NAME, { _aufdeckGemeldet: true, ohneFlug: true }),   // Flug + Log kommen vom Hinzufuegen
       });
       const geholt = [];
       for (const n of gewaehlt) {
@@ -233,7 +233,7 @@ module.exports = {
         });
         if (ok) geholt.push(n);
       }
-      if (geholt.length > 0 && !_ereignis.fensterGezeigt) await engine.revealSearchedCards(pi, geholt, CARD_NAME);
+      if (geholt.length > 0 && !_ereignis.fensterGezeigt) await engine.revealSearchedCards(pi, geholt, CARD_NAME, { ohneFlug: true });
       engine.shuffleDeck(pi);
       engine.log('elusive_hind_search', { player: ps.username, cards: geholt });
       engine.sync();

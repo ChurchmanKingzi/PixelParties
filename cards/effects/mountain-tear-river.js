@@ -154,6 +154,29 @@ module.exports = {
     const ps     = gs.players[pi];
     if (!ps) return null;
 
+    // ── Telekinesis / Sabrina / Cute Spider: kein Ausloeser — „the attacker" haengt an der Aktivierungsbedingung, also waehlt der Spieler
+    // ein beliebiges Ziel zum Verbrennen (Telekinesis-Text). Vorher las die Karte `sourceInfo.owner/heroIdx`, die diese Wege nicht setzen,
+    // und verbrannte niemanden. Der DM-3-Bonus darunter bleibt.
+    if (sourceInfo?.telekinesis) {
+      const t = await ctx.promptDamageTarget({
+        side: 'any', types: ['hero', 'creature'], appliesStatus: 'burned',
+        title: CARD_NAME, description: 'Choose any target to Burn.',
+        confirmLabel: '🔥 Burn!', confirmClass: 'btn-danger', cancellable: false, noSpellCancel: true,
+        condition: (z, eng) => !isAlreadyBurned(z, eng),
+      });
+      if (t) {
+        engine._broadcastEvent('play_zone_animation', { type: 'flame_strike', owner: t.owner, heroIdx: t.heroIdx, zoneSlot: t.type === 'hero' ? -1 : t.slotIdx });
+        await engine._delay(500);
+        if (t.type === 'hero') {
+          const h = gs.players[t.owner]?.heroes?.[t.heroIdx];
+          if (h?.name && h.hp > 0) await burnHero(engine, t.owner, t.heroIdx, pi, { festesZiel: true });
+        } else if (t.cardInstance) await burnCreature(engine, t.cardInstance, pi);
+        engine.log('mountain_tear_river_burn', { target: t.cardName || gs.players[t.owner]?.heroes?.[t.heroIdx]?.name, type: t.type, player: ps.username, telekinesis: true });
+        engine.sync();
+      }
+      sourceInfo = { ...sourceInfo, owner: -1, heroIdx: -1, cardInstance: null };   // der Angreifer-Teil unten entfaellt
+    }
+
     const srcInst = sourceInfo.cardInstance;
     const isCreatureSource = srcInst?.zone === 'support';
 

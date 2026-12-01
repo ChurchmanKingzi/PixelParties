@@ -111,6 +111,8 @@ module.exports = {
     // whole effect — the deck-search step is core, mulligan-style
     // shuffle-back also implies hand contents). Grey out in hand.
     if (ps.handLocked) return false;
+    // Distracting Crystal fuer JEDEN Weg (auch Leih-/Kopierwege wie Skeleton Wizard, Dajan, Tuscan Mystic, die nur diese Bedingung lesen).
+    if (engine && require('./_crystals-shared').shuffleIntoDeckBlocked(engine, pi)) return false;
     // „Delete … from your discard pile": unter Knight of Kings [B] nicht zahlbar (A06-08).
     // Ablage-Ausgangssperre (Staff of the Teleporter, nicht bezahlte Eye-of-Ren-Sperre — beide hart): `payRebelliokaiCost` zahlt synchron — die Kosten wären unzahlbar (Spielgestalter-Entscheidung 18.11.2026:
     // ein gesperrter Weg ist nicht wählbar; hier ist es der einzige Weg → Karte nicht spielbar, statt wirkungslos auf der Hand zu bleiben).

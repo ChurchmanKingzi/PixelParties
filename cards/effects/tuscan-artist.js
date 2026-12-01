@@ -51,7 +51,9 @@ module.exports = {
       // `ctx.amount` ist hier der AKTUELLE Stand: die Engine baut den
       // ctx je Listener neu (`_createContext` in der Listener-Schleife),
       // ein vorher laufender Zaehl-Modifikator ist also schon drin.
-      const menge = ctx.amount;
+      // Zieht EIN Effekt aus Haupt- UND Potion Deck (Leadership, Horn in a Bottle …: `engine.actionDrawMainAndPotion`), zaehlt die
+      // Gesamtzahl des Effekts (`effektGesamt`) — beide Teilzuege werden dann gemeinsam negiert oder gemeinsam erlaubt.
+      const menge = Number.isFinite(ctx.effektGesamt) ? ctx.effektGesamt : ctx.amount;
       if (!mengeGesperrt(menge)) return;
 
       // NUR das Ziehen wird negiert, nicht die ausloesende Karte.

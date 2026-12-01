@@ -3329,6 +3329,13 @@ class GameEngine {
         if (!this.gs._discardedOnTurn) this.gs._discardedOnTurn = {};
         this.gs._discardedOnTurn[wer] = this.gs.turn;
       }
+      // In WESSEN Ablage ist die Karte gelandet? Gestohlene Handkarten gehen in die Ablage ihres Besitzers (`_handCardPileOwner`), nicht in die
+      // des Abwerfenden (`playerIdx`). Die Abwurfwege setzen die Instanz bereits auf den Besitzer um; hier einmal fuer alle Zuhoerer abgeleitet
+      // (The Bonegrinder: „sent to YOUR discard pile").
+      if (hookCtx && hookCtx.discardPileOwner == null) {
+        const abgeworfen = hookCtx.discardedInstId != null ? this.cardInstances.find(c => c.id === hookCtx.discardedInstId) : null;
+        hookCtx.discardPileOwner = abgeworfen ? this.kartenBesitzerVon(abgeworfen) : wer;
+      }
     }
     // ★ KONTROLLE ENDET MIT DEM TOD (Styx, the Opened Gate, 28.9.) ────
     // „You take control of the Hero while it is revived by this effect."
@@ -13130,6 +13137,9 @@ class GameEngine {
    * (`deckSearchReveal` mit `cardNames`) statt eines Fensters je Karte; die Flüge/Meldungen je Karte
    * bleiben. `opts.from` = Stapel, aus dem die Karten kamen ('deck' [Standard] | 'discard' | 'deleted') —
    * nur für das Kartengedächtnis des Gegners und den Text des Fensters.
+   * `opts.ohneFlug`: die Karten kamen (oder kommen) per `actionAddCardFromDeckToHand` auf die Hand — das sendet `deck_search_add` und
+   * schreibt `deck_search` schon selbst. Hier dann nur Kartengedaechtnis und Fenster; sonst lag beim Gegner ein zweiter Flug-Eintrag
+   * (der der naechsten gezogenen Karte binnen 2,5 s das Gesicht der gesuchten gab) und das Log zeigte die Suche doppelt.
    */
   async revealSearchedCards(playerIdx, cardNames, title, opts = {}) {
     if (!cardNames || cardNames.length === 0) return;
@@ -13139,12 +13149,12 @@ class GameEngine {
     const from = opts.from || 'deck';
 
     for (const cardName of cardNames) {
-      this._broadcastEvent('deck_search_add', { cardName, playerIdx });
+      if (!opts.ohneFlug) this._broadcastEvent('deck_search_add', { cardName, playerIdx });
       // Der Gegner sieht diese Karte AUS DEM DECK auf die Hand wandern —
       // beides ist damit oeffentlich bekannt (siehe Kartengedaechtnis).
       if (from === 'deck') this.noteKnownCard(oppIdx, cardName, 'deck');   // nur aus dem Deck: `noteKnownCard` bucht jeden anderen Ort auf die Handliste
       this.noteKnownCard(oppIdx, cardName, 'hand');
-      this.log('deck_search', { player: searcherName, card: cardName, by: title });
+      if (!opts.ohneFlug) this.log('deck_search', { player: searcherName, card: cardName, by: title });
       this.sync();
       await this._delay(500);
       if (opts.together) continue;
@@ -13445,7 +13455,7 @@ class GameEngine {
     const ok = await this.actionAddCardFromDeckToHand(playerIdx, cardName, {
       source: title,
       reveal: false,
-      _aufdeckFenster: () => this.revealSearchedCards(playerIdx, [cardName], title, { _aufdeckGemeldet: true }),
+      _aufdeckFenster: () => this.revealSearchedCards(playerIdx, [cardName], title, { _aufdeckGemeldet: true, ohneFlug: true }),
       _aufdeckOut: _out,
       ...(opts.flugStil ? { flugStil: opts.flugStil } : {}),   // 26.9.
     });
@@ -13463,7 +13473,7 @@ class GameEngine {
       return cardName;
     }
 
-    if (!_out.fensterGezeigt) await this.revealSearchedCards(playerIdx, [cardName], title);
+    if (!_out.fensterGezeigt) await this.revealSearchedCards(playerIdx, [cardName], title, { ohneFlug: true });   // Flug + Log kamen schon vom Hinzufuegen
 
     if (opts.shuffle !== false) this.shuffleDeck(playerIdx);
 
@@ -13537,7 +13547,7 @@ class GameEngine {
     // selbst „outside their Resource Phase" verlangen (Pure Advantage
     // Camel), pruefen die Phase weiterhin selbst (`drawInfo.phase`).
     if (!opts._skipBatchHook && !opts._unpreventable && !opts._isResourceDraw) {
-      const batchCtx = { playerIdx, amount: count, deckType: 'main', _skipReactionCheck: true };
+      const batchCtx = { playerIdx, amount: count, deckType: 'main', _skipReactionCheck: true, ...(Number.isFinite(opts.effektGesamt) ? { effektGesamt: opts.effektGesamt } : {}) };
       await this.runHooks(HOOKS.BEFORE_DRAW_BATCH, batchCtx);
       count = Math.max(0, batchCtx.amount);
       if (count === 0) return [];
@@ -14175,7 +14185,7 @@ class GameEngine {
     return pool.listWhere((n, b) => kind === 'potion' ? b === 'potion' : (b !== 'hero' && b !== 'potion')).length === 0;
   }
 
-  async actionDrawFromPotionDeck(playerIdx, count) {
+  async actionDrawFromPotionDeck(playerIdx, count, opts = {}) {
     const ps = this.gs.players[playerIdx];
     if (!ps) return [];
     // Hand-lock gate — same rule as the main-deck draw path. A locked
@@ -14190,7 +14200,7 @@ class GameEngine {
     // Regel wie v1344 fuer den Hauptdeck-Weg: nur `_isResourceDraw`
     // ueberspringt das Fenster).
     {
-      const batchCtx = { playerIdx, amount: count, deckType: 'potion', _skipReactionCheck: true };
+      const batchCtx = { playerIdx, amount: count, deckType: 'potion', _skipReactionCheck: true, ...(Number.isFinite(opts.effektGesamt) ? { effektGesamt: opts.effektGesamt } : {}) };
       await this.runHooks(HOOKS.BEFORE_DRAW_BATCH, batchCtx);
       count = Math.max(0, batchCtx.amount);
       if (count === 0) return [];
@@ -14261,6 +14271,23 @@ class GameEngine {
       await this._delay(lastCardLandingDelay);
     }
     return drawn;
+  }
+
+  /**
+   * Nachziehen nach einem Zurueckmischen („draw the same number"): `haupt` Karten aus dem Hauptdeck, `trank` aus dem Potion Deck
+   * (je zurueckgemischte Potion eine). BEIDE Teile laufen ueber die normalen Ziehwege — Hand-/Zieh-Sperre, Chaos-Diamond-Verbot,
+   * Tuscan-Mystic- und Philosopher's-Stone-Fenster, onDraw, Surprise-Zaehlung. Bis Dezember zogen Leadership, Horn in a Bottle,
+   * Elana, Staff of the Teleporter und Crescent Moon den Potion-Teil per `potionDeck.shift()` an all dem vorbei.
+   * Tuscan Artist bewertet die GESAMTZAHL des Effekts (`effektGesamt` im Batch-Kontext), nicht die beiden Teilzuege einzeln.
+   * @returns {Promise<Array>} gezogene Karten beider Teile
+   */
+  async actionDrawMainAndPotion(playerIdx, haupt, trank, opts = {}) {
+    const h = Math.max(0, haupt | 0), t = Math.max(0, trank | 0);
+    const effektGesamt = h + t;
+    const gezogen = [];
+    if (h > 0) gezogen.push(...(await this.actionDrawCards(playerIdx, h, { ...opts, effektGesamt }) || []));
+    if (t > 0) gezogen.push(...(await this.actionDrawFromPotionDeck(playerIdx, t, { effektGesamt }) || []));
+    return gezogen;
   }
 
   /**
@@ -20088,6 +20115,17 @@ this._deathWatch = (this._deathWatchStack || []).length
     return this.shuffleBackEligibleHandSlots(pi).length === 0;
   }
 
+  /**
+   * Distracting Crystal fuer JEDEN Aktivierungsweg: darf `pi` die Karte `script` (Fahne `shufflesFromHandOrDiscardIntoDeck`) gerade aktivieren?
+   * Die Server-Tore (`isShuffleIntoDeckBlockedByDistractingCrystal`) und die Ability-/Heldeneffekt-Listen pruefen nur den eigenen Spielweg; Leih- und
+   * Kopierwege (Charme, Skeleton Wizard, Dajan, Tuscan Mystic, Area-Effekte, Hand-Reaktionen …) lesen die Spielbedingung der Karte oder rufen diese
+   * Pruefung selbst auf. Nur der Kristall (harte Aktivierungssperre); Hatusbal schraenkt dagegen ein, WELCHE Karten gehen, und bleibt Sache der Karte.
+   */
+  zurueckmischAktivierungGesperrt(pi, script) {
+    if (!script?.shufflesFromHandOrDiscardIntoDeck) return false;
+    return require('./_crystals-shared').shuffleIntoDeckBlocked(this, pi);
+  }
+
   /** Deck-Besitzer der Handkarte auf Platz `idx` — die HERKUNFT des Platzes (eigene Karte = Halter). */
   _handSlotDeckOwner(pi, idx) {
     const o = this._handOriginAt(this.gs.players[pi], idx);
@@ -21058,7 +21096,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         this.log('hand_limit_' + pile, { player: ps.username, card: cardName });
         // Welle 12 (Q93, Al: „NUR Karteneffekte, nicht das Hand-Size-Limit."): der Regel-Abwurf (kein `deleteMode`) ist kein „by an effect" —
         // `_handLimitRegel` lässt Glass of Marbles stumm; das Pollution-Löschen (`deleteMode`) bleibt ein Karteneffekt.
-        await this.runHooks(hookName, { playerIdx, cardName, discardedCardName: cardName, _fromHand: true, _handLimitRegel: !deleteMode, _skipReactionCheck: true });
+        await this.runHooks(hookName, { playerIdx, cardName, discardedCardName: cardName, _fromHand: true, _handLimitRegel: !deleteMode, _skipReactionCheck: true, ...(deleteMode ? {} : { discardPileOwner: pileOwner }) });
         this.sync();
         return true;
       };
@@ -30323,8 +30361,9 @@ this._deathWatch = (this._deathWatchStack || []).length
    * Bedingungen dafuer stehen in `_debt-o-tron-shared.js`.
    *
    * Zwei Quellen, es gewinnt die groessere:
-   *   · HELDENVERTRAG `goldOverdraft(engine, playerIdx)` — Kent gibt 20,
-   *     aber nur solange das Gold noch >= 0 ist.
+   *   · HELDENVERTRAG `goldOverdraft(engine, playerIdx)` — Kent gibt 20
+   *     neue Schuld JE ZAHLUNG, auch wenn das Gold schon negativ ist
+   *     (Als Ruling 16.8.; Rahmen = Betrag − max(0, Gold vorher)).
    *   · KARTENVERTRAG `selfGoldOverdraft` auf der zahlenden Karte —
    *     „Debt-O-Tron Damage Fees" darf sich selbst immer bezahlen,
    *     auch aus dem Minus heraus (`Infinity`).
@@ -30770,7 +30809,8 @@ this._deathWatch = (this._deathWatchStack || []).length
    * NEGATIVES GOLD (v407): die Buchung klemmt nur noch dort, wo kein
    * Kreditrahmen greift. `opts.cardName` gibt der Rahmenrechnung die
    * zahlende Karte mit — „Debt-O-Tron Damage Fees" darf sich selbst
-   * immer bezahlen, Kent gibt 20 solange das Gold noch >= 0 ist.
+   * immer bezahlen, Kent gibt 20 neue Schuld je Zahlung — auch aus dem
+   * Minus heraus (Als Ruling 16.8.).
    *
    * @param {number} playerIdx
    * @param {number} cost   Betrag; <= 0 ist ein No-op
@@ -31709,6 +31749,9 @@ this._deathWatch = (this._deathWatchStack || []).length
 
     await this.runHooks(HOOKS.ON_CARD_TRANSFERRED_TO_OPP_HAND, {
       fromPi, toPi, cardName,
+      // `cardName` ueberschreibt `_createContext` mit der LAUSCHENDEN Karte — die verschenkte steht deshalb (wie `discardedCardName`)
+      // zusaetzlich unter eigenem Namen (Mary Crestmas nennt sie in Abfrage und Log).
+      transferredCardName: cardName,
       originalOwner: inst.originalOwner ?? fromPi,
       fromHandIdx: handIdx, toHandIdx,
       // The just-transferred inst's id — listeners can compare
@@ -43170,6 +43213,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
       const script = loadCardEffect(cardName);
       if (!script?.isPostSummonHandReaction) continue;
+      if (this.zurueckmischAktivierungGesperrt(summoningPi, script)) continue;   // Distracting Crystal (Cosmic Manipulation mischt Handkarten zurueck)
 
       const cardData = allCards[cardName];
       const cost = cardData?.cost || 0;
@@ -53562,6 +53606,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         const exhausted = this.gs.hoptUsed?.[hoptKey] === this.gs.turn;
         // ★ W82 (Shipwrecked): „you cannot activate the effects of … Areas" — die Area bleibt sichtbar, ist aber ausgegraut.
         let canActivate = !exhausted && !this.spielerIstVonAreasAusgenommen(playerIdx);
+        if (canActivate && this.zurueckmischAktivierungGesperrt(playerIdx, script)) canActivate = false;   // Distracting Crystal (The Cosmic Depths)
         if (canActivate && typeof script.canActivateAreaEffect === 'function') {
           try {
             const ctx = this._createContext(inst, { _activator: playerIdx });
@@ -53594,6 +53639,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
     const script = loadCardEffect(areaName);
     if (!script?.areaEffect || typeof script.onAreaEffect !== 'function') return false;
+    if (this.zurueckmischAktivierungGesperrt(activatorPi, script)) return false;   // Distracting Crystal (The Cosmic Depths)
     const inst = this.cardInstances.find(c =>
       c.name === areaName && c.zone === 'area' && c.owner === areaOwnerPi
     );
