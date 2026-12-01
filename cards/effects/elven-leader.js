@@ -56,7 +56,7 @@ module.exports = {
   // laeuft ihr Effekt-Rumpf nie — die Engine spielt dann diese Bilder.
   // Im normalen Weg bleibt es bei den Broadcasts im Effekt selbst.
   spellVisual: {
-    projectile: { emoji: '⚔', duration: 520 },
+    projectile: { emoji: '🏹', duration: 520 },
     stagger: 110, flightMs: 330,
   },
 
@@ -99,7 +99,7 @@ module.exports = {
         description: remaining === 1
           ? `Deal ${DAMAGE} damage to any target. (Last hit)`
           : `Deal ${DAMAGE} damage to any target. (${remaining} hits remaining)`,
-        confirmLabel: `⚔ ${DAMAGE} Damage!`,
+        confirmLabel: `🏹 ${DAMAGE} Damage!`,
         confirmClass: 'btn-danger',
         cancellable: i === 0,   // Als Ruling (Al 26.10.): nur die erste Wahl ist abbrechbar, die Wiederholungen nicht
       });
@@ -111,22 +111,28 @@ module.exports = {
       const tgtZoneSlot = target.type === 'hero' ? undefined : target.slotIdx;
       const impactSlot  = target.type === 'hero' ? -1 : target.slotIdx;
 
-      // Blade-strike projectile from Leader's slot to the target
-      engine._broadcastEvent('play_projectile_animation', {
+      // Der Leader SCHIESST EINEN PFEIL (kein Dolch): dieselbe Pfeil-Animation wie Archer / Elven Archer (app-fx-52, `archerPfeil`) — ein Holzpfeil fliegt von der Zone des Leaders zum Ziel, der Einschlag
+      // ist Teil der Animation; der Schaden folgt nach dem Flug. Clients ohne Pfeil (Animationen aus, Retro) bekommen die Emoji-Flugbahn (🏹) als `ersatz`.
+      const alt = ['play_projectile_animation', {
         sourceOwner, sourceHeroIdx: heroIdx, sourceZoneSlot: ctx.card.zoneSlot,
         targetOwner: tgtOwner, targetHeroIdx: tgtHeroIdx,
         targetZoneSlot: tgtZoneSlot,
-        emoji: '⚔',
-        emojiStyle: { fontSize: 30 },
-        duration: 450,
-      });
-      await engine._delay(380);
-
-      // Impact flash
-      engine._broadcastEvent('play_zone_animation', {
-        type: 'strike', owner: tgtOwner, heroIdx: tgtHeroIdx, zoneSlot: impactSlot,
-      });
-      await engine._delay(180);
+        emoji: '🏹',
+        emojiStyle: { fontSize: 28 },
+        duration: 550,
+      }, 0];
+      const pfeilGespielt = await require('./_arrows-shared').archerPfeil(engine, ctx.card, {
+        type: target.type === 'hero' ? 'hero' : 'equip', owner: tgtOwner, heroIdx: tgtHeroIdx, slotIdx: target.slotIdx,
+      }, alt);
+      if (!pfeilGespielt) {
+        engine._broadcastEvent(alt[0], alt[1]);
+        await engine._delay(450);
+        // Einschlag-Blitz
+        engine._broadcastEvent('play_zone_animation', {
+          type: 'strike', owner: tgtOwner, heroIdx: tgtHeroIdx, zoneSlot: impactSlot,
+        });
+        await engine._delay(200);
+      }
 
       if (target.type === 'hero') {
         const tgtHero = gs.players[tgtOwner]?.heroes?.[tgtHeroIdx];
