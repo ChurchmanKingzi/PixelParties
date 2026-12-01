@@ -1,0 +1,31 @@
+{
+ "name": "eloise",
+ "sheet": "eloise.png",
+ "frameWidth": 22,
+ "frameHeight": 31,
+ "frames": 8,
+ "layout": "horizontal",
+ "axisX": 11.0,
+ "directions": [
+  "S",
+  "SE",
+  "E",
+  "NE",
+  "N",
+  "NW",
+  "W",
+  "SW"
+ ],
+ "directionNames": {
+  "S": "vorne",
+  "SE": "vorne-rechts",
+  "E": "rechts",
+  "NE": "hinten-rechts",
+  "N": "hinten",
+  "NW": "hinten-links",
+  "W": "links",
+  "SW": "vorne-links"
+ },
+ "degreesPerFrame": 45,
+ "note": "Richtung = wohin sie schaut; S = zur Kamera (Original-Frame eloise.png, 20x31, +2 leere Spalten rechts). Reihenfolge = Drehung im Kreis. Overworld-Sprite, Drehachse x=11."
+}
