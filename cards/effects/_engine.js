@@ -17505,6 +17505,19 @@ this._deathWatch = (this._deathWatchStack || []).length
     return this.actionMillCards(playerIdx, count, { ...opts, selfInflicted: true, centerReveal: true });
   }
 
+  /**
+   * ★ BEIDE DECKS ZUGLEICH (Guardian Beast Ma): die obersten `n` Karten des eigenen UND des gegnerischen Decks gehen im Mill-Prozedere (Cute Cat) in die jeweilige Ablage — Karte für Karte
+   * GLEICHZEITIG, die eigene über der UNTEREN, die gegnerische über der OBEREN Spielfeldhälfte aufgedeckt (`centerRevealSplit` → `geteilt` im Ereignis, Client: `onMillCenterReveal`).
+   * @returns {Promise<{ mine: string[], opp: string[] }>}
+   */
+  async actionMillBeide(playerIdx, oppIdx, count, opts = {}) {
+    const [mine, opp] = await Promise.all([
+      this.actionSelfMill(playerIdx, count, { ...opts, centerRevealSplit: true }),
+      this.actionMillCards(oppIdx, count, { ...opts, centerReveal: true, centerRevealSplit: true }),
+    ]);
+    return { mine, opp };
+  }
+
   // ─── SAFE SUPPORT ZONE PLACEMENT ─────────
 
   /**
@@ -17672,6 +17685,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           cardNames:  [cardName],
           deleteMode: !!opts.deleteMode,
           revealMs,
+          ...(opts.centerRevealSplit ? { geteilt: true } : {}),   // beide Decks zugleich (actionMillBeide): eigene Karte über der unteren, gegnerische über der oberen Feldhälfte
         });
         await this._delay(revealMs);
         lande(cardName, false);
