@@ -123,7 +123,7 @@ scene("umb_ruins_ask", {
 });
 
 scene("umb_ruins_night", {
-  background: "commons_beach",
+  background: "commons_shore",   // zehn Uhr hinter Bungalow 5
   steps: [
     { flag: "umb_ruins_night" },
     UNTIL(22, 0),
@@ -232,6 +232,7 @@ scene("umb_ruins_night", {
     { time: 30 },
     { text: "At the first gray he kicks earth over the fire, puts the pot back exactly where it was, and pushes the tube of tracings in behind the woodpile in the lean-to, beside something wrapped in oilcloth that he doesn't explain." },
     SAY("viktor", `"Go down by the beach path, not the Quad." A pause. "The big proctor walks the Quad with a lantern."`),
+    { bg: "commons_beach" },
     { text: "You get back to the row at twenty to six, as the sea goes from black to pewter. Nobody on the boardwalk sees you come in except a crab, which disapproves." },
     BACK(5, 40),
     { goto: "commons_room", travel: 0 },
@@ -381,12 +382,13 @@ scene("umb_sc_leave", {
 });
 
 scene("umb_scullery", {
-  background: "observatory_path",
+  background: "@view",   // beginnt dort, wo Rowan ist (Commons); goto old_observatory; das Außenbild (observatory_path) setzt der Schritt darunter
   steps: [
     { flag: "umb_sc_done" },
     W_(AT_C, { text: "You go up through the dark campus by the back paths, past the library's shut windows and up the long observatory steps, and nobody sees you but a cat." }),
     W_(AT_C, { time: 25 }),
     W_(AT_C, { goto: "old_observatory", travel: 0 }),
+    { bg: "observatory_path" },
     UNTIL(22, 30),
     { text: "Behind the Old Observatory the path goes on uphill into the pines, past a sign that has been asked to say the same thing so often it has nearly stopped saying it: KEEP OFF." },
     { show: "viktor" },
@@ -423,6 +425,7 @@ scene("umb_scullery", {
 
     // ── Innen ──
     { label: "inside" },
+    { bg: "umbra_house" },
     { flag: "umbra_entered" },
     LEARN("rowan_x_inside_umbra"), TELL("viktor", "rowan_x_inside_umbra"),
     { bg: "umbra_scullery" },
@@ -573,7 +576,7 @@ scene("umb_ed_two_ask", {
 });
 
 scene("umb_ed_two", {
-  background: "observatory_path",
+  background: "@view",   // beginnt dort, wo Rowan ist (Commons); goto old_observatory; das Außenbild (observatory_path) setzt der Schritt darunter
   steps: [
     { flag: "umb_ed_two_done" },
     W_(AT_C, { show: "ed" }),
@@ -581,6 +584,7 @@ scene("umb_ed_two", {
     W_(AT_C, SAY("ed", `"NOW!"`)),
     W_(AT_C, { time: 25 }),
     W_(AT_C, { goto: "old_observatory", travel: 0 }),
+    { bg: "observatory_path" },
     { text: "Behind the Old Observatory, the expedition assembles: Ed, with rope; Tomi, with a notebook and a pencil behind his ear; and Trixie, with a jam jar, in case." },
     W_(F("or_umbra_seen"), SAY("tomi", `"For the record, my friend, I'm here as a neutral party." He licks the pencil. "Book's still open from the tour. First of our lot through that fence: Ed, evens."`)),
     W_(NF("or_umbra_seen"), SAY("tomi", `"For the record, my friend, I'm here as a neutral party." He licks the pencil. "I'm also running a small book. Ed through the fence, evens."`)),
@@ -690,7 +694,7 @@ scene("umb_gw_invite", {
   steps: [
     { flag: "umb_gw_invited" },
     { show: "nathan" },
-    { text: "Nathan comes down the boardwalk at a run with a frying pan in one hand, which is never a good sign and always an interesting one." },
+    { text: "Nathan comes at you at a run with a frying pan in one hand, which is never a good sign and always an interesting one." },
     SAY("nathan", `"GHOST WATCH. Tonight. The Quad. Ten o'clock. Bring snacks. Bring a pan."`),
     { choice: [
       { text: "\"Why a pan?\"", steps: [ ME(`"Why a pan?"`), SAY("nathan", `"IN CASE."`) ] },
@@ -801,12 +805,13 @@ scene("umb_ghost_watch", {
 });
 
 scene("umb_ghost_inside", {
-  background: "observatory_path",
+  background: "@view",   // beginnt dort, wo Rowan ist (Commons); goto old_observatory; das Außenbild (observatory_path) setzt der Schritt darunter
   steps: [
     { flag: "umb_gw_done" }, { flag: "umb_ghost_was_us" },
     W_(AT_C, { text: "At half past nine Viktor goes past the steps of seven without stopping, and you get up and follow, ten paces behind, the way he likes it." }),
     W_(AT_C, { time: 20 }),
     W_(AT_C, { goto: "old_observatory", travel: 0 }),
+    { bg: "observatory_path" },
     UNTIL(21, 50),
     { show: "viktor" },
     { bg: "umbra_house" },
@@ -867,7 +872,7 @@ scene("umb_gw_tavita", {
 // ══════════════════════════════════════════════════════════════════════════════════════════════
 const STORM_V = AND(JOURNAL, NF("viktor_cut_off"));
 scene("umb_storm", {
-  background: "commons_kitchen",
+  background: "commons_beach",   // der Sturm über der Reihe; goto commons_kitchen wechselt in die Küche
   steps: [
     { flag: "umb_storm_done" },
     W_((s) => s.minutes < HM(19, 15), { text: "At a quarter to seven the sky over the cove goes the color of a bruise, every palm on the row leans the same way at once, and the squall arrives: not falling but coming sideways, like something thrown." }),

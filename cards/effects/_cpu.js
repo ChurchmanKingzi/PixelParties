@@ -1907,6 +1907,8 @@ async function activateHeroEffects(engine, helpers) {
         cpuLog(`      hero-effect "${hero.name}": Spielstart-Schutz — rein schaedlich, gesperrt`);
         available = false;
       }
+      // Boris beim Gegner sperrt Steal-/Kontroll-Heldeneffekte (Enigma, Molinda …) — wie `getActiveHeroEffects` / `doActivateHeroEffect`.
+      if (available && engine.isBorisBlocked(script, cpuIdx)) available = false;
       // Unter Flashbang in Main Phase 1: nur Effekte aufschieben, die
       // wirklich eine Aktion kosten — die würden den Zug hier sofort
       // beenden und die Action Phase mitsamt breiterem Kartenpool

@@ -108,6 +108,7 @@ const FREASK = (s)=>{
 };
 
 scene("freya_evening", {
+  background: "commons_beach",   // Veranda von Bungalow 2, an der Reihe
   steps: [
     { when: (s)=>!s.flags["met_freya"], jump: "stranger" },
     // nach ff_door_fail (55-first-friday.js): erst ein kühler Abend, bis Rowan sich ohne Ausreden entschuldigt hat (ff_mended)
@@ -278,6 +279,7 @@ scene("freya_visit2", {
     { say: "trixie", alias: FALIAS.trixie, text: "\"Are you nervous, or just walking? Your face does the same thing for both.\" A gap-toothed beam. \"Never mind. The bees say good luck.\"" },
     NOTE("trixie", "Asks blunt, kind questions, like whether you are nervous or just walking."),
     LEARN("trixie_8"),
+    { bg: "commons_shore" },   // hinter Bungalow 2: die Stufen zur Bucht
     { text: "Behind the bungalow, three wooden steps go down into the sand. The cove opens out in front of them, flat and silver, and far along the beach the Bonfire Pit is a small orange eye." },
     { text: "Freya sits on the bottom step with her boots off and her feet in the cold sand. Beside her: the bottle, one glass, and a jam jar with a candle in it." },
     { say: "freya", text: "\"I bet myself a glass that you would come back.\" She pours it, and drinks it, with great satisfaction. \"I always pay my debts.\"" },
@@ -451,6 +453,7 @@ scene("freya_visit3", {
     { say: "trixie", alias: FALIAS.trixie, text: "\"There's water by your bunk, Freya!\" she bellows at the bungalow, and off they go towards the Bonfire Pit, the sheet flapping between them like a flag of surrender." },
     NOTE("trixie", "Leaves a glass of water by Freya's bunk."),
     LEARN("trixie_x_minds_freya"),
+    { bg: "commons_shore" },
     { text: "Behind the bungalow the steps are where they were, and so is she. No candle tonight: only the cove, very still, with the moon laid down across it." },
     { text: "The bottle stands beside her, corked. There is one glass, half full, and it stays half full." },
     { say: "freya", text: "\"Rowan. Sit with me.\" She does not grin this time. She looks at you levelly, without a trace of it, which is somehow worse." },
@@ -496,6 +499,7 @@ scene("freya_visit3", {
     { when: (s)=>!s.flags["freya_slept"], time: 40 },
     { end: true },
     { label: "friends" },
+    { bg: "commons_shore" },
     { text: "Behind bungalow 2 the steps are where they were, and so is Freya, with the bottle and two glasses and the moon on the cove." },
     { text: "From somewhere along the beach comes Trixie's voice, telling a moth it is beautiful, and Hedda's, telling Trixie to keep her voice down for the moth." },
     LEARN("trixie_1"),
@@ -563,6 +567,7 @@ scene("freya_night", {
 
 // ───────────────────────── Der Morgen danach ─────────────────────────
 scene("freya_morning", {
+  background: "commons_room",   // in Bungalow 2 (die Bungalow-Zimmer teilen sich das Zimmerbild)
   steps: [
     { text: "Gray light. The small, tidy noise of the sea. A blanket that smells of wool and aniseed, on a bunk that was not built for anyone your height, let alone two." },
     { text: "Freya is already up, sitting on the end of the bunk in her shirt and tie, the braid redone. A steel flask is in her hand, and her face has gone cool and level again, giving nothing away." },
@@ -614,7 +619,7 @@ scene("freya_morning", {
         { text: "You find your shoes. Freya points the flask at the back door without looking round." },
         { say: "freya", text: "\"The back steps. The front ones creak, and Hedda has ears like a gull.\"" },
         { say: "freya", text: "Then, as you reach the door: \"Rowan. The step is yours any night. So is the bunk, if you want it. Standing offer; nothing has to be different.\"" },
-        { show: "hedda" },
+        { show: "hedda", bg: "commons_shore" },
         { text: "The back steps do not creak. Hedda, however, is standing at the bottom of them with her notebook." },
         { say: "hedda", alias: FALIAS.hedda, text: "\"— thirty-seven, thirty-eight —\" She sees you. A pause. \"— thirty-nine.\"" },
         TELL("hedda", "rowan_x_slept_with_freya"),
@@ -782,7 +787,7 @@ scene("freya_again", {
     { when: (s)=>FV(1)(s) && FTIER(s) < 3, text: "A new banner is drying on the porch rail of bungalow 2: SHARE THE BEACH WITH THE CRABS. Freya sits on the step below it, glass in hand, like its patron." },
     { when: FV(1), ...NOTE("hedda", "Paints protest banners and dries them on the porch rail of bungalow 2.") },
     { when: FV(1), ...LEARN("hedda_3") },
-    { when: (s)=>FV(2)(s) && FTIER(s) < 3, text: "Freya is on the back steps, boots off, feet in the sand. Somebody has left a white sheet pegged up along the beach behind her, glowing faintly in the dark." },
+    { when: (s)=>FV(2)(s) && FTIER(s) < 3, bg: "commons_shore", text: "Freya is on the back steps, boots off, feet in the sand. Somebody has left a white sheet pegged up along the beach behind her, glowing faintly in the dark." },
     { when: (s)=>FV(0)(s) && FTIER(s) < 3, text: "Freya is flat along the porch bench with a paperback over her face, although it is well after dark. A protest, you gather, against the heat." },
     { when: (s)=>FV(0)(s) && FTIER(s) < 3, ...NOTE("freya", "Sometimes lies under her paperback even after dark, as a protest against the heat.") },
     { when: (s)=>FV(0)(s) && FTIER(s) < 3, ...LEARN("freya_x_book_on_face", "freya_dislike_6") },
@@ -951,6 +956,7 @@ scene("freya_night_again", {
     { when: (s)=>FNIGHTS(s) % 3 === 1, text: "The door closes on the cove, and the rest of the night is nobody's business but yours." },
     // Morgen (eingehängt: Tag +1, halb sieben, Bungalow 2; am Ende zurück auf die Reihe)
     { run: (s)=>{ s.day += 1; s.minutes = 390; } },
+    { bg: "commons_room" },   // der Morgen in Bungalow 2
     { when: (s)=>FNIGHTS(s) % 3 === 2, text: "You wake first, for once. Freya is asleep diagonally, with all of the blanket and most of the bunk, one arm over her face like a paperback." },
     { when: (s)=>FNIGHTS(s) % 3 === 2, ...NOTE("freya", "Sleeps diagonally, with all of the blanket, and wants no clever talk before her coffee.") },
     { when: (s)=>FNIGHTS(s) % 3 === 2, say: "freya", text: "Without opening her eyes: \"Coffee is in the flask. Pour me one, and say nothing clever until I have drunk it.\"" },

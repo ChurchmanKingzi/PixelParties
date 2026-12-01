@@ -654,6 +654,7 @@ scene("placement_call", {
     { scene: "placement_duel" },
     { end: true },
     { label: "here" },
+    { bg: "trial_domes_plaza" },   // schon bei den Domes: auf dem Rasen davor
     { show: "zeynep" },
     { text: "The door of the second dome bangs open. A small, neat girl with a brass stamp on a reel at her hip leans out and rings a handbell, three brisk strokes." },
     { say: "zeynep", alias: "???", text: "\"First years, please! All thirty-eight! Round one. Pairings are posted on both doors.\" A glance at her slip. \"Dome two, feature table: Vance and Marika.\"" },
@@ -1397,13 +1398,13 @@ scene("welcome_supper", {
 });
 
 scene("first_night", {
-  background: "commons_room",
+  background: "commons_beach",   // erst die Reihe bei Nacht, dann Bungalow 7
   steps: [
     { music: "emotional" },
-    { goto: "commons_room", travel: 2 },
     {
       text: "The row at night is a string of yellow windows. The surf breathes. The geckos chirp under the eaves. Every paving stone rocks a different note under your feet."
     },
+    { goto: "commons_room", travel: 2 },   // erst nach dem Gang über die Reihe: Bild wechselt zu Bungalow 7
     {
       text: "Back in bungalow 7, the ceiling fan ticks on every fourth turn. Three beds. Three trunks. One bare bulb that is, at last, switched off."
     },

@@ -1535,6 +1535,7 @@ scene("chat_rafa", {
 
 /* ───────────────────────── ISLAND, DAY 1 AFTERNOON ───────────────────────── */
 scene("isle_sunny", {
+  background: "commons_shore",   // Wasserkante der Bucht
   steps: [
     { when: (s)=>!!s.flags["isle_sunny_done"], jump: "later" },
     { when: (s)=>!s.flags["met_sunny"], jump: "first" },
@@ -1606,6 +1607,7 @@ scene("isle_sunny", {
 });
 
 scene("isle_freddie", {
+  background: "commons_shore",   // im Flachwasser hinter der Reihe
   steps: [
     { when: (s)=>!!s.flags["isle_freddie_done"], jump: "later" },
     { text: "In the shallows behind the bungalow row somebody is floating face down in a swimsuit and diving goggles, a mop of red hair spread out on the water like weed." },
@@ -1681,6 +1683,7 @@ scene("isle_freddie", {
 });
 
 scene("isle_marit", {
+  background: "rare_hall_green",   // Vorplatz von Rare Hall
   steps: [
     { when: (s)=>!!s.flags["isle_marit_done"], jump: "later" },
     { text: "In the forecourt of Rare Hall, a trunk has been stood on its end in the middle of the path. A girl with two flame-shaped tufts of orange hair, an orange bow on each, is standing on it with her arms spread, addressing the façade." },
@@ -1756,6 +1759,7 @@ scene("isle_marit", {
 });
 
 scene("isle_rafa", {
+  background: "commons_kitchen",
   steps: [
     { when: (s)=>!!s.flags["isle_rafa_done"], jump: "later" },
     { show: "odalys" },

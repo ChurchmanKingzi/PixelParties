@@ -834,7 +834,7 @@ world({
     summit_shrine: { name: "The Summit Shrine", background: "summit_shrine" },
     theatre: { name: "The Little Theater", background: "theatre" },
     tide_pools: { name: "The Tide Pools", background: "tide_pools" },
-    trial_dome: { name: "The Trial Domes", background: "trial_dome", music: "duel" },
+    trial_dome: { name: "The Trial Domes", background: "trial_domes_plaza", music: "duel" },   // draußen der Vorplatz; drinnen (campus_west__1/2) zeigt roomBg das Dome-Innere
     umbra_house: { name: "Umbra House", background: "umbra_house" },
     umbra_room9: { name: "Umbra House — Room 9", background: "umbra_room9" },
     vault_antechamber: { name: "The Antechamber", background: "vault_antechamber" },

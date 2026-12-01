@@ -2202,6 +2202,7 @@ scene("chat_row_b2", {
 });
 
 scene("isle_rana", {
+  background: "commons_shore",   // Westende der Bucht, schwarze Felsen
   steps: [
     { when: (s)=>!!s.flags["isle_rana_done"], jump: "later" },
     { text: "At the far west end of the cove the sand gives out in a tumble of black rock. On the last flat one, as far from the bungalows as it is possible to sit without getting wet, a girl has her back to the whole row: two blonde braids with red bows, boots beside her, arms round her knees." },
@@ -2294,6 +2295,7 @@ scene("isle_rana", {
 });
 
 scene("isle_teobalt", {
+  background: "quad",
   steps: [
     { when: (s)=>!!s.flags["isle_teobalt_done"], jump: "later" },
     { text: "A boy in a long red coat is crossing the Quad in a dead straight line, counting under his breath, with a clipboard held level in front of him like a tray. Where the paths meet he stops, writes a number, and clicks the pen back behind his ear." },

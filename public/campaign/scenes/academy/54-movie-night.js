@@ -846,11 +846,11 @@ scene("mn_dark_alone", {
 // ───────────────────────── Heimwege ─────────────────────────
 scene("mn_walk_marit", {
   steps: [
-    { show: "marit" },
+    { bg: "workshops_green", show: "marit" },   // raus aus der Lounge, über den Workshop-Rasen
     { text: "Marit takes the stairs down two at a time, cushion under one arm, the empty one under the other." },
     WH((s) => !s.flags.mn_marit_toomuch, SAY("marit", "\"The heroine got the SHIP, Vance! Do you know how rare that is? I'm going to write her a sequel. With a storm. And a second storm.\"")),
     WH((s) => !!s.flags.mn_marit_toomuch, SAY("marit", "\"Well! That was a film!\" Bright and loud, a little too much of both, and she walks a little ahead of you all the way.")),
-    { text: "The Quad is dark and the fountain is talking to itself. At the steps of Rare Hall she stops, and for a second the stage voice goes away." },
+    { bg: "rare_hall_green", text: "The Quad is dark and the fountain is talking to itself. At the steps of Rare Hall she stops, and for a second the stage voice goes away." },
     WH((s) => !!s.flags.mn_marit_quiet, SAY("marit", (s) => "\"Thank you for sitting with me. People don't always. Sit with me, I mean.\" And then, the voice back on, sweeping up the steps: \"*Good night*, " + (s.flags.marit_cast_rowan ? "BROODING STRANGER" : "Vance") + "!\"")),
     WH((s) => !s.flags.mn_marit_quiet, SAY("marit", "\"Same time in two weeks! I'll save you a cushion.\" A tiny pause. \"A different cushion.\"")),
     { text: "The door of Rare Hall swallows her and her two cushions." },
@@ -860,12 +860,13 @@ scene("mn_walk_marit", {
 });
 scene("mn_walk_inya", {
   steps: [
-    { show: "inya" },
+    { bg: "workshops_green", show: "inya" },   // BG fehlt: der Weg vom Campus zu den Commons bei Nacht; Ersatz: workshops_green (vor der Lounge)
     { text: "Inya walks back to the Commons with you the whole way, deck box in both hands, at the pace of somebody who wants to get to a table." },
     WH((s) => !s.flags.mn_inya_teased, SAY("inya", "\"One whole film. Livvie can't say anything now.\" A pause on the dark path. \"It was all right. The sword fights were a disgrace.\"")),
     WH((s) => !!s.flags.mn_inya_overboard, SAY("inya", "\"What I said in there.\" She doesn't look at you. \"It stays in there.\"")),
     WH((s) => !!s.flags.mn_inya_overboard, ME("\"It stays in there.\"")),
     WH((s) => !!s.flags.mn_inya_overboard, { text: "She nods once, the way she would at a table when the other player concedes a point she was right about." }),
+    { bg: "commons_beach" },   // angekommen an der Bungalow-Reihe
     WH((s) => !!s.flags.mn_inya_teased, { text: "She walks the whole way without saying anything at all, and goes up the steps of bungalow 3 without a good night." }),
     WH((s) => !s.flags.mn_inya_teased, SAY("inya", "\"Ranked tomorrow. You're within twenty. Don't be nice about it.\" And she goes up the steps of bungalow 3 two at a time.")),
     { time: 10 },
@@ -874,7 +875,7 @@ scene("mn_walk_inya", {
 });
 scene("mn_walk_pippa", {
   steps: [
-    { show: "pippa" },
+    { bg: "quad", show: "pippa" },   // „as far as the Quad“
     { text: "Pippa walks with you as far as the Quad, camera held against her chest with both hands, as if it had something in it that might spill." },
     WH((s) => !!s.flags.mn_pippa_shot_by_rowan, SAY("pippa", "\"I'll develop yours first. I mean the one you took. I mean —\" She gives up. \"A week. I'll show you before anyone. That's my rule.\"")),
     WH((s) => !!s.flags.mn_pippa_shot_by_rowan, LEARN("pippa_x_show_first")),
@@ -888,11 +889,12 @@ scene("mn_walk_pippa", {
 });
 scene("mn_walk_tomi", {
   steps: [
-    { show: "tomi" },
+    { bg: "workshops_green", show: "tomi" },   // BG fehlt: der Weg vom Campus zu den Commons bei Nacht; Ersatz: workshops_green (vor der Lounge)
     { text: "Tomi walks back to the Commons with you, the empty box under one arm and the tin under the other, humming something that is probably the film's theme and probably out of tune." },
     WH((s) => !s.flags.mn_tomi_crook, SAY("tomi", "\"Thirty-one bags. Best Thursday yet.\" He weighs the tin in his hand like a melon. \"The Mess man gets a third. I get a third. The third third, I'll think about.\"")),
     WH((s) => !!s.flags.mn_tomi_gran, SAY("tomi", "\"What I said about Friday.\" Easy. \"That's not public. Public, I price. That, I don't.\"")),
     WH((s) => !!s.flags.mn_tomi_gran, LEARN("tomi_x_public_only")),
+    { bg: "commons_beach" },   // an Bungalow 5
     WH((s) => !!s.flags.mn_tomi_crook, { text: "He doesn't say much on the way back. At bungalow 5 he gives you a nod that is perfectly polite and costs nothing." }),
     WH((s) => !s.flags.mn_tomi_crook, SAY("tomi", "\"Night, Wildcard.\" From the step of bungalow 5. \"You hold a tin all right.\"")),
     { time: 10 },
@@ -901,9 +903,10 @@ scene("mn_walk_tomi", {
 });
 scene("mn_walk_bex", {
   steps: [
-    { show: "bex" },
+    { bg: "workshops_green", show: "bex" },
     { text: "You carry the projector case down the stairs for Bex, which she allows, and the reel, which she does not." },
     WH((s) => !s.flags.mn_bex_gossip, SAY("bex", "\"Top Deck tomorrow, seven o'clock. I might do a segment on the reel. Without your name.\" A sideways look. \"Unless you want your name.\"")),
+    { bg: "rare_hall_green" },   // an der Treppe von Rare Hall
     WH((s) => !!s.flags.mn_bex_story, SAY("bex", "\"And the other thing.\" At the Rare Hall steps, not looking at you. \"Off the record means off the record.\"")),
     WH((s) => !!s.flags.mn_bex_story, ME("\"It's off.\"")),
     WH((s) => !!s.flags.mn_bex_story, SAY("bex", "\"Good.\" And, quite seriously: \"I'll trade you one, some time. A good one. I keep my bargains.\"")),
@@ -916,6 +919,7 @@ scene("mn_walk_bex", {
 });
 scene("mn_walk_alone", {
   steps: [
+    { bg: "quad" },   // über den dunklen Quad
     { text: "You walk back on your own. The Quad is dark, the fountain talks to itself, and somewhere behind you people are still arguing about the parrot." },
     { think: "Two weeks till the next one. I'll pick a seat next time." },
     { time: 12 },

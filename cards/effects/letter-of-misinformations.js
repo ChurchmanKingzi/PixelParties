@@ -85,6 +85,14 @@ module.exports = {
       if (ps._oppHandInteractionLockedTurn === gs.turn) return;
       // Hand-locked controller can't add cards back.
       if (ps.handLocked) return;
+      // BORIS-SPERRE (Klausel 1, Autor 1.12.2026): steht beim Empfänger (dem Bestohlenen) ein wirksamer Boris, entfällt der ganze
+      // Effekt — kein Ansehen der Hand, kein Nehmen, kein Mischen, kein Einmal-Stempel. Der Trigger läuft als Hook, nicht über die
+      // Aktivierungsprüfung, die das Flag `stealsOpponentCards` sonst liest — deshalb hier ausdrücklich (wie Sid, Gather Intel).
+      if (engine.isBorisBlocked({ stealsOpponentCards: true }, pi)) {
+        engine.log('letter_of_misinformations_blocked', { player: ps.username, reason: 'boris' });
+        engine.sync();
+        return;
+      }
 
       // Build the eligible-index list — every slot in opp's hand
       // except other copies of Letter of Misinformations (per card

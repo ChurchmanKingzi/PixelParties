@@ -47392,6 +47392,14 @@
     }
    ]
   },
+  "branden_7": {
+   "who": "branden",
+   "cat": "trait",
+   "text": "He plays the Burning Inferno structure deck exactly as it came out of the box, not one card changed, and is proud of it: you don't fix a thing that's already perfect.",
+   "deep": false,
+   "how": "Ask him what he plays.",
+   "sources": []
+  },
   "branden_like_1": {
    "who": "branden",
    "cat": "like",
@@ -47817,7 +47825,7 @@
   "branden_deck": {
    "who": "branden",
    "cat": "deck",
-   "text": "Plays Hot Stuff (burn: Luna Pele, Tazune, Luna the Flame Fairy).",
+   "text": "Plays Hot Stuff (burn around Luna Pele: the Burning Inferno structure deck, exactly as it came out of the box).",
    "deep": false,
    "how": "Deck talk (flag deck_known_branden).",
    "sources": [
