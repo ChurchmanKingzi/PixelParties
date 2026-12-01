@@ -2079,6 +2079,7 @@ Wächter: `node scripts/check-no-splice.js` (Ratchet gegen
 | Deck-innere Umsortierung (keine Bewegung) | `engine.reorderDeck(pi, namesTopFirst)` |
 | Ziehen | `engine.actionDrawCards(pi, n, opts)` |
 | Mill | `engine.actionMillCards(pi, n, opts)` |
+| Self-Mill (eigenes Deck, Cute-Cat-Prozedere) | `engine.actionSelfMill(pi, n, { source })` — nacheinander Deck → Bildschirmmitte (Flip, Hold) → Ablage, je Karte ein Klang; selbstzugefügt. Cute Cat, Dead Guardian |
 | Zonenwechsel einer getrackten Instanz | `engine.actionMoveCard(inst, toZone, heroIdx, slot, opts)` |
 | Handkarte abwerfen | `engine.actionDiscardHandCard(pi, name, handIdx, opts)` |
 | Spell sofort gießen (Hand/Deck) | `engine._castSpellImmediately(pi, heroIdx, name, { fromZone, pool, poolIndex })` |

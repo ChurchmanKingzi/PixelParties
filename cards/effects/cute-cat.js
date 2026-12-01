@@ -63,16 +63,8 @@ function tryMarkUsed(engine, pi) {
 
 async function tryMillCuteCat(engine, pi) {
   if (!tryMarkUsed(engine, pi)) return;
-  await engine.actionMillCards(pi, MILL_AMOUNT, {
-    source: CARD_NAME,
-    selfInflicted: true,
-    // Als Ruling (Demo vs Cute Commando): die gemillten Karten fliegen
-    // NACHEINANDER Deck → Bildschirmmitte (Flip, kurzer Hold) →
-    // Discard — Chaos-Magic-Prozedere, nur schneller (Engine-Default
-    // MILL_CENTER_REVEAL_MS statt 2000 ms). Vorher gingen alle
-    // gleichzeitig direkt Deck → Discard.
-    centerReveal: true,
-  });
+  // Self-Mill-Prozedere der Engine (Vorbild für alle Self-Mills): nacheinander Deck → Bildschirmmitte → Ablage, je Karte ein Klang.
+  await engine.actionSelfMill(pi, MILL_AMOUNT, { source: CARD_NAME });
 }
 
 module.exports = {

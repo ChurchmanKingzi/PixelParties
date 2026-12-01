@@ -298,8 +298,6 @@ const BLEED_BASE_DAMAGE = 50;   // v712: Bleed-Schaden nach einer Handlung
 // Deck → Bildschirmmitte (Flip face-up, kurzer Hold) → Discard-Pile.
 // Gleiches Prozedere wie Chaos Magic (dort 2000 ms), nur schneller.
 const MILL_CENTER_REVEAL_MS = 1100;
-// Abstand zwischen den Karten eines Deck→Ablage-Mills (Start der Karte i = i · MILL_STAGGER_MS). EINE Zahl mit dem Client: `PP_MILL_VERSATZ` (public/app-board.jsx, `onDeckToDiscard`).
-const MILL_STAGGER_MS = 450;
 // Takt der Deck→Loeschstapel-Fluege. MUSS zum Client passen: der
 // `deck_to_deleted`-Handler in app-board.jsx staffelt die Fluege mit
 // `i * 150` und raeumt jede fliegende Karte nach 500 ms ab. Eine Karte
@@ -17496,6 +17494,17 @@ this._deathWatch = (this._deathWatchStack || []).length
     return true;
   }
 
+  /**
+   * ★ SELF-MILL-PROZEDERE (Vorbild Cute Cat, Ruling Demo vs Cute Commando): die obersten `count` Karten des EIGENEN Decks gehen NACHEINANDER Deck → Bildschirmmitte (Flip, kurzer Hold)
+   * → Ablage (Chaos-Magic-Prozedere, nur schneller: `MILL_CENTER_REVEAL_MS`), jede Karte mit eigenem Flug und eigenem Klang beim Landen auf dem Stapel. Selbstzugefügt: zählt nicht als
+   * gegnerischer Mill (`_oppHasMilledMe` bleibt aus). Dünne Hülle um `actionMillCards`; `opts` (source, deleteMode, centerRevealMs …) werden durchgereicht.
+   * Genutzt von Cute Cat und Dead Guardian — neue Self-Mills nehmen diesen Weg statt eigener Optionen.
+   * @returns {Promise<string[]>} Namen der gemillten Karten
+   */
+  async actionSelfMill(playerIdx, count, opts = {}) {
+    return this.actionMillCards(playerIdx, count, { ...opts, selfInflicted: true, centerReveal: true });
+  }
+
   // ─── SAFE SUPPORT ZONE PLACEMENT ─────────
 
   /**
@@ -17801,13 +17810,13 @@ this._deathWatch = (this._deathWatchStack || []).length
     //
     // landAtMs uses the standard 560 ms (80 % of the 700 ms travel)
     // since redirected cards always animate with no hold (split
-    // broadcast above). Per-card stagger (MILL_STAGGER_MS) walks the
+    // broadcast above). Per-card stagger (200 ms) walks the
     // redirected-cards-only ordering since their broadcast is
     // independent of the non-redirected one.
     if (redirectedToDeleted.length > 0 && !opts.deleteMode) {
       const schedule = redirectedToDeleted.map((name, idx) => ({
         name,
-        landAtMs: idx * MILL_STAGGER_MS + 560,
+        landAtMs: idx * 200 + 560,
       }));
       this._scheduleSelfDeleteTransit(playerIdx, schedule, {
         source: opts.source || 'self-delete (mill)',
@@ -17823,7 +17832,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       const travelMs = 700;
       const holdMs   = opts.holdDuration;
       const fadeMs   = 300;
-      await this._delay((nonRedirectedMilled.length - 1) * MILL_STAGGER_MS + travelMs + holdMs + fadeMs + 100);
+      await this._delay((nonRedirectedMilled.length - 1) * 200 + travelMs + holdMs + fadeMs + 100);
     }
 
     this.sync();
