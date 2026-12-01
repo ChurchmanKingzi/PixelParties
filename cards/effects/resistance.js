@@ -41,6 +41,12 @@ module.exports = {
   // own slot and aborts. Phase 3 punch list.
   disableLizbethMirror: true,
 
+  // ★ 1.12.2026 (Pool-Befund Branden): ein abgefangener Status hat NIE gegolten. Resistance laeuft deshalb im Status-Fenster ZUERST und
+  // bricht es nach dem Abfangen ab (`ctx.cancel()`): kein „when a target is Burned/Poisoned/Frozen"-Zuhoerer (Luna Pele, Flamebathed/
+  // Swampborne Waflav, Fiona, Colored Snow …) und kein Reaktionsfenster sieht ihn mehr. Vorher zog Luna Pele fuer einen Burn, den
+  // Resistance danach verschluckte (gleicher Hook, Luna lief zuerst).
+  hookPriority: { onStatusApplied: 100 },
+
   hooks: {
     onTurnStart: (ctx) => {
       if (!ctx.isMyTurn) return;
@@ -191,6 +197,7 @@ module.exports = {
       // effect firing in the same apply window.
       await engine.removeHeroStatus(pi, heroIdx, statusName, { bypassUnhealable: true });
       gs._resistanceBlocks[key] = used + 1;
+      ctx.cancel();   // der Status gilt nicht: die uebrigen Zuhoerer (und das Reaktionsfenster) dieses Statusauftrags entfallen
 
       engine.log('resistance_block', {
         player: gs.players[pi]?.username,

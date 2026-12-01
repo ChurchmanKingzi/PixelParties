@@ -287,10 +287,11 @@ module.exports = {
       const engine = ctx._engine;
       const myController = ctx.cardController ?? ctx.cardOwner;
       if (engine.spielerIstVonAreasAusgenommen(myController)) return;   // W82 (Shipwrecked): Area-Effekte aktivieren ist gesperrt
-      // Only react when the discard happened on the SAME side as
-      // this Bonegrinder. Cross-player discards (a future opp-
-      // induced discard) don't qualify.
-      if (ctx.playerIdx !== myController) return;
+      // „sent to YOUR discard pile": massgeblich ist die Ablage, in der die Karte landet — die ihres BESITZERS (`discardPileOwner`, von der
+      // Engine abgeleitet), nicht die des Abwerfenden. Ein eigenes Skelett, das der Gegner als gestohlene Karte abwirft, zaehlt also; ein
+      // gestohlenes fremdes Skelett, das ich abwerfe, geht in SEINE Ablage und zaehlt nicht (wie `onCardLeaveZone`, W16c).
+      const ablageVon = ctx.discardPileOwner ?? ctx.playerIdx;
+      if (ablageVon !== myController) return;
       // `ctx.cardName` ist im Listener-Kontext der Name der LAUSCHENDEN Karte (The Bonegrinder), nicht der der abgelegten -
       // `discardedCardName` zuerst (sonst war die Hand-Ablage-Klausel nie ein Skelett und griff nie).
       const cardName = ctx.discardedCardName || ctx.cardName;

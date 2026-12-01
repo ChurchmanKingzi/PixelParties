@@ -80,7 +80,7 @@ module.exports = {
       // W85c (Atta): „reveal them" ist EIN Aufdeck-Ereignis VOR dem Verschieben — eine von Atta gelöschte Karte kommt nie auf die Hand.
       const _ereignis = await engine.aufdeckEreignis(pi, chosen, {
         source: 'Divine Gift of Creation', zone: 'deck',
-        fenster: () => engine.revealSearchedCards(pi, chosen, 'Divine Gift of Creation', { _aufdeckGemeldet: true }),
+        fenster: () => engine.revealSearchedCards(pi, chosen, 'Divine Gift of Creation', { _aufdeckGemeldet: true, ohneFlug: true }),   // Flug + Log kommen vom Hinzufuegen
       });
       for (const name of chosen) {
         if (_ereignis.geloescht.includes(name)) continue;
@@ -93,7 +93,7 @@ module.exports = {
       }
 
       // Reveal chosen cards to opponent one by one (opponent confirms each)
-      if (!_ereignis.fensterGezeigt) await engine.revealSearchedCards(pi, chosen, 'Divine Gift of Creation');
+      if (!_ereignis.fensterGezeigt) await engine.revealSearchedCards(pi, chosen, 'Divine Gift of Creation', { ohneFlug: true });
 
       // If 2 cards chosen: lock those names for the rest of the turn
       if (chosen.length >= 2) {

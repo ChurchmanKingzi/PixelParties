@@ -15,6 +15,11 @@ module.exports = {
   shufflesFromHandOrDiscardIntoDeck: true,   // Herkunft: Hand
 
   isPotion: true,
+
+  // Distracting Crystal fuer JEDEN Weg (auch Leih-/Kopierwege wie Skeleton Wizard, Dajan, Tuscan Mystic, die nur diese Bedingung lesen).
+  canActivate(gs, pi, engine) {
+    return !(engine && require('./_crystals-shared').shuffleIntoDeckBlocked(engine, pi));
+  },
   // W64b: kein `deferBroadcast` mehr — der Auftritt kommt zentral (`commitAppearance()` unten).
 
   resolve: async (engine, pi) => {
@@ -91,15 +96,10 @@ module.exports = {
       // GEGNER-Deck gingen. `totalReturned` zaehlt beide Decks;
       // die frueher benutzte Auswahlmenge haette bei einem
       // fehlgeschlagenen Rueckweg zu viel gezogen.
+      // Der Potion-Anteil kommt ueber den normalen Ziehweg (Zieh-Sperre, Tuscan Mystic, Philosopher's Stone, onDraw); Tuscan Artist
+      // sieht die Gesamtzahl (`actionDrawMainAndPotion`).
       const mainToDraw = totalReturned - potionCount + 1;
-      await engine.actionDrawCards(pi, mainToDraw);
-      for (let i = 0; i < potionCount; i++) {
-        if ((ps.potionDeck || []).length === 0) break;
-        const potionCard = ps.potionDeck.shift();
-        engine.handZugangSync(ps, potionCard, { von: 'rueckgabe', ohneInstanz: true });
-        engine.sync();
-        await engine._delay(200);
-      }
+      await engine.actionDrawMainAndPotion(pi, mainToDraw, potionCount);
     } else {
       // 0 cards selected — just draw 1
       await engine.actionDrawCards(pi, 1);

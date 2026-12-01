@@ -12,11 +12,12 @@
 //   1. „Kent, the Indebted Apprentice" — „If you spend Gold on a card
 //      or effect while you have 0 or more Gold, you may spend up to 20
 //      Gold more than you own, going into negative Gold."
-//      → Kreditrahmen KENT_OVERDRAFT, aber NUR solange das Gold noch
-//        >= 0 ist. Wer schon im Minus steht, kann ueber Kent nicht
-//        weiter ins Minus (Als Bestaetigung 16.8.: der Rahmen gilt
-//        PRO ZAHLUNG, nicht pro Zug — dank der >= 0-Bedingung kommt
-//        man ohnehin nur einmal je Solvenz-Phase dazu).
+//      → Kreditrahmen KENT_OVERDRAFT JE ZAHLUNG, auch aus dem Minus
+//        heraus (Als Ruling 16.8.: der Rahmen begrenzt die NEUE Schuld
+//        einer einzelnen Zahlung, Betrag − max(0, Gold vorher); −10 mit
+//        Rahmen 20 → bis −30). Er ist kein Zustandsgatter — siehe
+//        `canAffordGold` / `_payCardCost` in `_engine.js` und den
+//        Kopfkommentar von `kent-the-indebted-apprentice.js`.
 //
 //   2. „Debt-O-Tron Damage Fees" — „You may play this Artifact while
 //      you don't have enough Gold to pay for it (even while your Gold

@@ -67,6 +67,27 @@ module.exports = {
     const oppPi = engine.opponentOf(ownerPi);
     const opp = gs.players[oppPi];
 
+    // ── Telekinesis / Sabrina / Cute Spider („as if a target … of your choice had met its activation condition") ──
+    // Es gibt keinen Ausloeser: „the attacker" haengt an der Aktivierungsbedingung, also waehlt der Spieler ein beliebiges Ziel
+    // (Telekinesis-Text). Zu negieren gibt es nichts. Vorher las die Karte `sourceInfo.owner/heroIdx`, die diese Wege nicht setzen —
+    // die Falle wurde verbraucht und fizzelte ohne Schaden. Muster wie Booby Trap.
+    let telekineseZiel = null;
+    if (sourceInfo?.telekinesis) {
+      telekineseZiel = await ctx.promptDamageTarget({
+        side: 'any',
+        types: ['hero', 'creature'],
+        damageType: 'decay_spell',
+        baseDamage: SPIKE_DAMAGE,
+        title: CARD_NAME,
+        description: `Deal ${SPIKE_DAMAGE} damage to any target.`,
+        confirmLabel: '💥 200 Damage!',
+        confirmClass: 'btn-danger',
+        cancellable: false,
+        noSpellCancel: true,
+      });
+      if (!telekineseZiel) return null;
+    }
+
     // Opp counter-window: discard 2 to negate Spike Trap. Only offered
     // when opp actually has 2 cards in hand — otherwise skip the
     // prompt entirely (no point asking for an impossible cost).
@@ -132,6 +153,24 @@ module.exports = {
       }
     }
 
+    const source = { name: CARD_NAME, owner: ownerPi, heroIdx: ctx.cardHeroIdx, heroOwner: ctx.cardHeroOwner };
+    if (telekineseZiel) {
+      const t = telekineseZiel;
+      engine._broadcastEvent('play_zone_animation', {
+        type: 'red_cut', owner: t.owner, heroIdx: t.heroIdx, zoneSlot: t.type === 'hero' ? -1 : t.slotIdx,
+      });
+      await engine._delay(400);
+      if (t.type === 'hero') {
+        const h = gs.players[t.owner]?.heroes?.[t.heroIdx];
+        if (h?.name && h.hp > 0) await engine.actionDealDamage(source, h, SPIKE_DAMAGE, 'decay_spell', { _skipReactionCheck: true });
+      } else if (t.cardInstance) {
+        await engine.actionDealCreatureDamage(source, t.cardInstance, SPIKE_DAMAGE, 'decay_spell', { sourceOwner: ownerPi, canBeNegated: true });
+      }
+      engine.log('spike_trap_fired', { player: gs.players[ownerPi]?.username, target: t.cardName || gs.players[t.owner]?.heroes?.[t.heroIdx]?.name, damage: SPIKE_DAMAGE, telekinesis: true });
+      engine.sync();
+      return null;   // kein Ausloeser, nichts zu negieren
+    }
+
     // Counter declined / not affordable: deal 200 to the attacker and
     // negate the triggering Attack/Spell.
     const attacker = gs.players[sourceInfo.owner]?.heroes?.[sourceInfo.heroIdx];
@@ -141,7 +180,6 @@ module.exports = {
         heroIdx: sourceInfo.heroIdx, zoneSlot: -1,
       });
       await engine._delay(400);
-      const source = { name: CARD_NAME, owner: ownerPi, heroIdx: ctx.cardHeroIdx, heroOwner: ctx.cardHeroOwner };
       await engine.actionDealDamage(source, attacker, SPIKE_DAMAGE, 'decay_spell', {   // W47a: Spell-Schaden (vorher 'other')
         _skipReactionCheck: true,
         festesZiel: true,   // Vergeltung trifft immer den Angreifer (Als Ruling 9.10.)

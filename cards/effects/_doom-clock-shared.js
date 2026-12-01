@@ -95,16 +95,12 @@ async function placeCounter(engine, clock, byPi, opts = {}) {
   });
   engine.sync();
 
-  // Zuhoerer (Archer of Teocuilatl, Swift Eagle Warrior) NACH dem
-  // Setzen, damit sie den neuen Stand sehen.
-  await engine.runHooks('onDoomCounterPlaced', {
-    clock, byPi, count: clock.counters.doom, sourceName: opts.sourceName || null,
-  });
-
-  // Der 20. Counter AUF DIESER UHR beendet das Spiel.
+  // Der 20. Counter AUF DIESER UHR beendet das Spiel — SOFORT, noch bevor Zuhoerer laufen („The player that places the 20th Doom Counter … loses
+  // the game"). Frueher liefen die Zuhoerer zuerst: ein Archer-Pfeil auf den 20. Counter konnte ein Ziel besiegen, der Gegner legte verschachtelt den
+  // 21. Counter, dessen Pruefung zuerst griff — der Gegner verlor statt des Legers; nach dem 20. fragte der Archer zudem noch einen Pfeil ab.
   if (clock.counters.doom >= DOOM_LIMIT) {
     // ★ Welle 9 (Al, 15.10.2026, A01-pollution-38): „Generell gewinnt zuerst ‚alle Gegner getötet', ehe man durch Doom Clock
-    // verliert." Sind im selben Ereignis (z. B. ein Archer-Schuss auf den 20. Counter) die letzten Helden aller Gegner gefallen,
+    // verliert." Sind im selben Ereignis (z. B. die Besiegung, die selbst den 20. Counter legen lässt) die letzten Helden aller Gegner gefallen,
     // entscheidet das Heldensterben: erst die Auswertung „alle Helden besiegt" (nachholen, falls ausstehend), danach — nur wenn das
     // Spiel noch läuft — die Niederlage durch die Uhr. Ein bereits entschiedenes Spiel (gs.result / _endGameLaeuft) bleibt unberührt.
     try { await engine.checkAllHeroesDead(); } catch (err) { console.error('[Doom Clock] checkAllHeroesDead:', err.message); }
@@ -121,6 +117,12 @@ async function placeCounter(engine, clock, byPi, opts = {}) {
     }
     return true;
   }
+
+  // Zuhoerer (Archer of Teocuilatl, Swift Eagle Warrior) NACH dem Setzen, damit sie den neuen Stand sehen — nur, solange das Spiel noch laeuft.
+  if (engine.gs.result || engine.gs._endGameLaeuft) return true;
+  await engine.runHooks('onDoomCounterPlaced', {
+    clock, byPi, count: clock.counters.doom, sourceName: opts.sourceName || null,
+  });
   return false;
 }
 

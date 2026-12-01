@@ -61,9 +61,11 @@ module.exports = {
   // KI: wie bisher "immer spielen" (frueher ueber das Flag), aber nicht unter der Sperre, wo der Nachzug entfaellt.
   cpuMeta: { alwaysCommit: (engine, pi) => !(engine.gs.players[pi]?.handLocked || engine.gs.players[pi]?.drawLocked) },
 
-  canActivate(gs, pi) {
+  canActivate(gs, pi, engine) {
     const ps = gs.players[pi];
     if (!ps) return false;
+    // Distracting Crystal fuer JEDEN Weg (auch Leih-/Kopierwege wie Skeleton Wizard, Dajan, Tuscan Mystic, die nur diese Bedingung lesen).
+    if (engine && require('./_crystals-shared').shuffleIntoDeckBlocked(engine, pi)) return false;
     return true;
   },
 
@@ -166,18 +168,9 @@ module.exports = {
     // fehlgeschlagenen Rueckweg zu viel gezogen.
     const mainToDraw = (totalReturned - potionCount) + bonusDraw;
 
-    if (mainToDraw > 0) {
-      await engine.actionDrawCards(pi, mainToDraw, { source: CARD_NAME });
-    }
-    // Replenish from the potion deck for each potion that was shuffled
-    // back. This mirrors Leadership's split — potions in / potions out.
-    for (let i = 0; i < potionCount; i++) {
-      if ((ps.potionDeck || []).length === 0) break;
-      const potionCard = ps.potionDeck.shift();
-      engine.handZugangSync(ps, potionCard, { von: 'rueckgabe', source: CARD_NAME, ohneInstanz: true });
-      engine.sync();
-      await engine._delay(200);
-    }
+    // Potions in / potions out (wie Leadership): der Potion-Anteil kommt ueber den normalen Ziehweg (Sperren, Mystic/Stone, onDraw),
+    // Tuscan Artist sieht die Gesamtzahl.
+    await engine.actionDrawMainAndPotion(pi, mainToDraw, potionCount, { source: CARD_NAME });
 
     // Locks land AFTER our own draws complete.
     // W16e (F03-18, Al Welle 3: "Staebe sperren nur das Ziehen"): reiner Zieh-Lock wie The Sacred Jewel (Suchen/Hinzufuegen bleibt erlaubt);

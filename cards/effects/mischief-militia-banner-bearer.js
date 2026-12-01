@@ -61,6 +61,11 @@ module.exports = {
   // unaffected by the new window.
   firesOnAnyDamageTarget: true,
 
+  // Telekinesis / Sabrina / Cute Spider: wie beim Ausloeser nur mit einer freien Support Zone fuer den Koerper des Bearers.
+  canTelekinesisActivate(engine, ownerIdx) {
+    return _ownerHasFreeSupportZone(engine.gs, ownerIdx);
+  },
+
   cpuMeta: {
     onDeathBenefit: 30,
   },
@@ -105,8 +110,31 @@ module.exports = {
   onSurpriseActivate: async (ctx, sourceInfo) => {
     const engine = ctx._engine;
     const ownerIdx = ctx.cardOwner;
-    const target = sourceInfo.damageTarget;
-    const incoming = sourceInfo.damageAmount || 0;
+    let target = sourceInfo?.damageTarget;
+    const incoming = sourceInfo?.damageAmount || 0;
+
+    // ── Telekinesis / Sabrina / Cute Spider: kein eingehender Schaden — „the target" haengt an der Aktivierungsbedingung, also waehlt der
+    // Spieler ein beliebiges Ziel (Telekinesis-Text) und friert es fuer 2 Zuege ein; danach legt die Engine den Bearer wie immer in eine
+    // freie Support Zone des Users. Es gibt keinen Schaden zu senken. Vorher las die Karte `sourceInfo.damageTarget`, das diese Wege nicht
+    // setzen — der Bearer landete ohne Einfrieren auf dem Brett.
+    const tk = !!sourceInfo?.telekinesis;
+    if (tk) {
+      const t = await ctx.promptDamageTarget({
+        side: 'any',
+        types: ['hero', 'creature'],
+        dealsDamage: false,
+        title: CARD_NAME,
+        description: `Choose any target and Freeze it for ${FREEZE_DURATION} turns.`,
+        confirmLabel: '❄️ Freeze!',
+        confirmClass: 'btn-info',
+        cancellable: false,
+        noSpellCancel: true,
+      });
+      target = t ? {
+        kind: t.type === 'hero' ? 'hero' : 'creature', owner: t.owner, heroIdx: t.heroIdx,
+        slotIdx: t.slotIdx, inst: t.cardInstance || null, cardName: t.cardName,
+      } : null;
+    }
 
     if (!target) return null;
 
@@ -128,7 +156,7 @@ module.exports = {
           appliedBy: ownerIdx,
           duration: FREEZE_DURATION,
           animationType: 'freeze',
-          festesZiel: true,   // „the target": das getroffene Ziel steht fest (Als Ruling 9.10.)
+          festesZiel: !tk,   // „the target": das getroffene Ziel steht fest (Als Ruling 9.10.); unter Telekinesis frei gewaehlt
         });
       }
     } else if (target.inst) {
@@ -145,10 +173,12 @@ module.exports = {
 
     engine.log('banner_bearer', {
       player: engine.gs.players[ownerIdx]?.username,
-      reduced: DAMAGE_REDUCTION,
+      reduced: tk ? 0 : DAMAGE_REDUCTION,
       target: target.cardName || (target.kind === 'hero' ? 'Hero' : 'Creature'),
       incoming,
+      ...(tk ? { telekinesis: true } : {}),
     });
+    if (tk) { engine.sync(); return { activated: true }; }   // nichts zu senken; die Platzierung uebernimmt die Engine
 
     // ── Return reduction directives to the engine ──
     // The window applies `damageReduced` to `entry.amount`; if amount
