@@ -606,7 +606,7 @@ async function runCpuTurn(engine, helpers) {
           const h0 = ps.heroes?.[0];
           if (h0?.name) {
             h0.statuses = h0.statuses || {};
-            h0.statuses.poisoned = { stacks: 2, appliedTurn: Math.max(1, gs.turn - 2) };
+            h0.statuses.poisoned = { stacks: 2, appliedTurn: Math.max(1, gs.turn - 2) };   // engine-direkt-ok: Debug-Szenario der CPU (Testaufbau, keine Kartenwirkung)
             cpuLog('[DEBUG] Szenario status: Held 0 → 2 alte Poison-Stacks');
           }
         }

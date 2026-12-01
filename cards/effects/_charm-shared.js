@@ -97,7 +97,7 @@ async function temporaereKontrolle(engine, {
   hero.charmedFromOwner = ownerPi;
   hero.charmedHeroIdx = heroIdx;
   if (!hero.statuses) hero.statuses = {};
-  hero.statuses.charmed = { controller: controllerPi, appliedTurn: gs.turn };
+  hero.statuses.charmed = { controller: controllerPi, appliedTurn: gs.turn };   // engine-direkt-ok: Kontroll-Zustand selbst (Tore ①–③ davor: Status-Fenster, Charme-Schutz, Effekt-Immunität)
   engine._heldenStatusVerursacher(hero.statuses.charmed, { appliedBy: controllerPi });   // v1399
   if (marker) hero.statuses.charmed[marker] = true;
   // Als Vorgabe 29.9.: Charme („It and its Support Zones are unaffected")

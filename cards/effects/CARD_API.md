@@ -18501,6 +18501,48 @@ effects" und das Kreaturen-Schutzfenster nicht. Wege (Abschnitt
   trägt in der Zeile oder darüber `// engine-direkt-ok: <Grund>`.
   Wächter: `test/engine-direkt-werte.test.js` (`npm test`).
 
+#### ★ Engine-direkt: Status und Buffs nie an der Engine vorbei (Spielgestalter 1.12.2026)
+
+„Karten, die an der Engine vorbei irgendwas ändern, müssen so angepasst
+werden, dass sie das nicht mehr tun … Pet Snake und Co sollen angeben,
+wessen Effekt sie sind."
+
+* **Schreiben nur über Primitive:** `addHeroStatus`/`actionAddStatus`,
+  `removeHeroStatus`/`actionRemoveStatus`, `cleanseHeroStatuses`,
+  `actionAddBuff`/`actionRemoveBuff`, Kreaturen `applyCreatureStatus`,
+  `cleanseCreatureStatusesGefragt`, `actionAddCreatureBuff`/
+  `actionRemoveCreatureBuff` (oder die `ctx`-Wege). Direktes
+  `statuses.X = …`, `delete …statuses.X`, `buffs.X = …`,
+  `Object.assign(…statuses…)` umgeht Golden Apple/Charme/Tree,
+  `_cardinalImmune`, Effekt-Immunität, Resistance, Gibbous Moon,
+  Status-Hooks und Logs.
+* **Quelle angeben:** jede Kartenwirkung nennt Seite (`appliedBy` bzw.
+  `sourceOwner` = Kontrolleur), Karte (`source`) und, wo vorhanden, die
+  Instanz (`_wInst: inst.id` — dann greift die Ausnahme „Karte in der
+  Spalte des Helden"). Ohne Seite fragen `removeHeroStatus`,
+  `actionRemoveStatus` und `actionRemoveBuff` das Kontroll-Tor nicht.
+* **Ende der eigenen Wirkung ist kein Effekt:** Ablauf, Aufräumen beim
+  Abgang, Ruhen einer quellgebundenen Negierung (Water Golem, Bishop of
+  Kings, Chilly-Wizard-Spiegel) laufen ungesperrt — mit Quelle nur
+  zusammen mit `natuerlichesEnde: true` (Status) bzw. `ablauf: true`
+  (Buff), sonst behielte ein inzwischen geschützter Held eine Wirkung
+  ohne Quelle.
+* **Neu in der Engine:** `actionRemoveBuff` prüft mit ausdrücklicher Seite
+  (`sourceOwner`/`_wSeite`, `ctx.removeBuff` reicht sie durch) den
+  Kontroll-Schutz (`buffEntfernenPralltAb`). `heldenWirkungPralltAb(owner,
+  heroIdx, { sourceOwner, source, status })` ist das synchrone Tor für
+  Wirkungen, deren Zustand die Karte selbst verwaltet (Kontroll-Schutz,
+  Effekt-Immunität, „other status effects cannot be removed"; Petrifying
+  Potion). Für ANLEGEN ohne Katalogstatus (`untargetable` von Butterfly
+  Cloud, Siren-Bindung, Divine Gift of Skill) fragt die Karte
+  `heroNonDamageEffectBlocked` (dazu Resistance) und schreibt erst danach.
+* **Erlaubte Direktzugriffe** (eigene Merker, Anzeige-Spiegel an der
+  eigenen Karte, Status-Spiegel eines Anhängsels, dessen Anlegen schon
+  geprüft ist, Kontroll-Zustand `charmed` selbst, Aufräumen, Ablauf,
+  eigener Heldeneffekt) tragen `// engine-direkt-ok: <Grund>` in der
+  Zeile oder höchstens drei Zeilen darüber; `test/engine-direkt-status.test.js`
+  schlägt sonst fehl.
+
 ### ★ Der Status-Riegel fehlte auf dem Hauptweg (v1196)
 
 Gefunden beim Bau von Golden Apple: die Charm-Immunität gegen negative

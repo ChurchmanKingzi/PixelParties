@@ -334,7 +334,7 @@ module.exports = {
       targetHero.charmedFromOwner = heroSeite;
       targetHero.charmedHeroIdx = sel.heroIdx;
       if (!targetHero.statuses) targetHero.statuses = {};
-      targetHero.statuses.charmed = { controller: pi, appliedTurn: gs.turn, _loveShot: true };
+      targetHero.statuses.charmed = { controller: pi, appliedTurn: gs.turn, _loveShot: true };   // engine-direkt-ok: Kontroll-Zustand für eine Handlung (Kontrollmechanik)
       // Nur die eine Attacke/der eine Zauber — kein Beschwoeren/Ausruesten (29.9.).
       targetHero._kontrollRechte = { beschwoeren: false, ausruesten: false, abilities: false };
       engine._heldenStatusVerursacher(targetHero.statuses.charmed, { appliedBy: pi, source: ctx.card });   // v1399
@@ -594,10 +594,11 @@ module.exports = {
         if (prev.kontrollRechte === undefined) delete targetHero._kontrollRechte;
         else targetHero._kontrollRechte = prev.kontrollRechte;
         if (prev.statusCharmed === undefined) {
+          // engine-direkt-ok: Kontrolle zurück — der vorige Kontroll-Zustand wird wiederhergestellt (Aufräumen)
           if (targetHero.statuses) delete targetHero.statuses.charmed;
         } else {
           if (!targetHero.statuses) targetHero.statuses = {};
-          targetHero.statuses.charmed = prev.statusCharmed;
+          targetHero.statuses.charmed = prev.statusCharmed;   // engine-direkt-ok: voriger Kontroll-Zustand zurück
         }
         engine.sync();
       }

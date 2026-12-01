@@ -128,6 +128,7 @@ module.exports = {
         if (!wirt.statuses) wirt.statuses = {};
         const altNeg = wirt.statuses.negated;   // W24a (N1-09): Eintrag-Hand-Over — fremde Negierung (oder die schon vom Eintritts-Hook darunter gelegte) bleibt erhalten
         const fremdeNegierung = altNeg ? (altNeg._fromAttachment ? altNeg._fremd : altNeg) : null;
+        // engine-direkt-ok: Status-Spiegel des Anhängsels — Anlegen geprüft (`attachToHero`/`placeAttachment`), Immunität über `_statusRuht`
         wirt.statuses.negated = {
           permanent: true,
           appliedTurn: gs.turn,

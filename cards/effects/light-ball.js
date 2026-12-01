@@ -113,7 +113,7 @@ async function heileAndereZiele(engine, pi, destSeite, destHero) {
     const ruhend = engine.heroHatRuhendesAnhaengsel(physOwner, hi);
     if (!ruhend && !cleansable.some(k => ally.statuses[k])) continue;
     const removed = engine.cleanseHeroStatuses(
-      ally, physOwner, hi, cleansable, CARD_NAME,
+      ally, physOwner, hi, cleansable, CARD_NAME, { sourceOwner: pi },   // Engine-direkt 1.12.2026: Quellen-Seite
     );
     if ((removed || []).length === 0 && !ruhend) continue;
     anyCleansed = true;

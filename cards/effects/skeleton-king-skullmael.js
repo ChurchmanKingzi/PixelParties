@@ -109,7 +109,7 @@ module.exports = {
       if (ctx._summonedByNecromancy) {
         if (entering.counters?.negated) delete entering.counters.negated;
         if (entering.counters?.buffs?.necromancy_negated) {
-          delete entering.counters.buffs.necromancy_negated;
+          delete entering.counters.buffs.necromancy_negated;   // engine-direkt-ok: Teil der Beschwörungsregel (Necromancy negiert hier nicht) am eben beschworenen eigenen Skelett
         }
       }
 

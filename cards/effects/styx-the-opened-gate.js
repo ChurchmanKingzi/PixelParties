@@ -248,6 +248,7 @@ module.exports = {
       // `abilitiesErlaubt` (Als Vorgabe 28.9.): anders als bei jeder
       // anderen temporaeren Kontrolle darf man diesem Helden Abilities
       // anlegen (server.js `doPlayAbility`, Feld `heroOwner`).
+      // engine-direkt-ok: Kontroll-Zustand selbst (Teil der Wiederbelebung über `actionReviveHero`), Kontrollmechanik
       hero.statuses.charmed = {
         controller: pi, appliedTurn: gs.turn,
         ohneSchutz: true, abilitiesErlaubt: true, quelle: CARD_NAME,

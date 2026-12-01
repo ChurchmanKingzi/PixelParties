@@ -47,7 +47,9 @@ async function syncBishopNegation(engine, ignoreInstId) {
           appliedBy: pi, source: { name: CARD_NAME, owner: pi }, _skipReactionCheck: true,
         });
       } else if (st?._bishopOfKings) {
-        await engine.removeHeroStatus(physOwner, heroIdx, 'negated', { bypassUnhealable: true });
+        // Engine-direkt (1.12.2026): Quelle angeben — aber als ENDE der eigenen Wirkung (`natuerlichesEnde`, ungesperrt): ein inzwischen
+        // geschützter Held (Golden Apple & Co.) behielte sonst eine Negierung ohne Quelle.
+        await engine.removeHeroStatus(physOwner, heroIdx, 'negated', { bypassUnhealable: true, natuerlichesEnde: true, sourceOwner: pi, source: CARD_NAME });
       }
     }
   }

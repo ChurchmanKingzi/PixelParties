@@ -62,7 +62,7 @@ module.exports = {
       // Mirror as a buff entry so BuffColumn renders the standard 🎯
       // taunt icon (no bespoke overlay needed).
       if (!inst.counters.buffs) inst.counters.buffs = {};
-      inst.counters.buffs.forcesTargeting = true;
+      inst.counters.buffs.forcesTargeting = true;   // engine-direkt-ok: Anzeige-Spiegel an der eigenen Kreatur
 
       engine._broadcastEvent('play_zone_animation', {
         type: 'pollution_place', owner: pi,

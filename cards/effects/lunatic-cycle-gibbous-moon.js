@@ -37,7 +37,7 @@ function grant(ctx) {
   engine.actionAddBuff(hero, pi, hi, BUFF, { source: CARD_NAME, sourceOwner: ctx.cardOwner, permanent: true });
   // Mirror Divine Gift of Coolness: clear any negatives already on it.
   try {
-    engine.cleanseHeroStatuses(hero, pi, hi, getNegativeStatuses(), CARD_NAME);
+    engine.cleanseHeroStatuses(hero, pi, hi, getNegativeStatuses(), CARD_NAME, { sourceOwner: ctx.cardOwner, _wInst: ctx.card?.id });   // Engine-direkt 1.12.2026: Quelle
   } catch { /* cleanse is best-effort */ }
 }
 
@@ -69,7 +69,7 @@ module.exports = {
       if (another) return;
       // Only strip the buff if WE were its source.
       if (hero.buffs?.[BUFF]?.source === CARD_NAME) {
-        delete hero.buffs[BUFF];
+        delete hero.buffs[BUFF];   // engine-direkt-ok: Aufräumen — der eigene Buff fällt mit der Ausrüstung (kein Effekt auf den Helden)
         engine.sync();
       }
     },

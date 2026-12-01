@@ -425,6 +425,7 @@ function setzeAnhaengselStatus(engine, owner, heroIdx, CARD_NAME, STATUS_NAME, e
   if (STATUS_NAME === 'negated' && engine.heroIgnoresHaltStatuses?.(owner, heroIdx)) return false;
   if (!wirt.statuses) wirt.statuses = {};
   const alt = wirt.statuses[STATUS_NAME];
+  // engine-direkt-ok: Status-Spiegel eines Anhängsels („counts as a negative status") — das Anlegen prüft `placeAttachment`/`canAttach…`, Immunität `statusFolgtImmunitaet`
   wirt.statuses[STATUS_NAME] = {
     permanent: true,
     appliedTurn: engine.gs.turn || 0,
@@ -485,7 +486,7 @@ function anhaengselStatusHooks(CARD_NAME, STATUS_NAME, optionen = {}) {
       // liefe `heilenWirftAb` gegen die Karte, die ohnehin schon geht.
       // W24a (N1-09): eine darunter liegende fremde Negierung (`_fremd`) laeuft weiter statt mitzuverschwinden.
       const fremd = wirt.statuses[STATUS_NAME]._fremd;
-      if (fremd) wirt.statuses[STATUS_NAME] = fremd; else delete wirt.statuses[STATUS_NAME];
+      if (fremd) wirt.statuses[STATUS_NAME] = fremd; else delete wirt.statuses[STATUS_NAME];   // engine-direkt-ok: Aufräumen beim Abgang des Anhängsels
       engine.log('status_remove', { target: wirt.name, status: STATUS_NAME, by: CARD_NAME });
       engine.sync();
     },
@@ -630,7 +631,7 @@ function _abgleichGruppe(engine, g) {
 
   if (traegt && blockiert) {
     const fremd = st._fremd;                       // darunter liegende fremde Negierung läuft weiter (Austritts-Hook-Form)
-    if (fremd) hero.statuses[status] = fremd; else delete hero.statuses[status];
+    if (fremd) hero.statuses[status] = fremd; else delete hero.statuses[status];   // engine-direkt-ok: Abgleich — Immunität begonnen, der Anhängsel-Status ruht
     for (const i of insts) { if (!i.counters) i.counters = {}; i.counters[RUHT] = true; }
     engine.log('status_remove', { target: hero.name, status, owner });   // Immunität begonnen: der Status ruht, die Karte bleibt liegen
     for (const i of insts) loadCardEffect(i.name).statusFolgtImmunitaet.ruhen?.(engine, i, hero, owner, heroIdx);

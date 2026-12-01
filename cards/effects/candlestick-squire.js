@@ -289,10 +289,10 @@ module.exports = {
     if (target.type === 'hero') {
       const hero = engine.gs.players[target.owner]?.heroes?.[target.heroIdx];
       if (hero) {
-        engine.cleanseHeroStatuses(hero, target.owner, target.heroIdx, ['burned'], CARD_NAME);
+        engine.cleanseHeroStatuses(hero, target.owner, target.heroIdx, ['burned'], CARD_NAME, { sourceOwner: pi, _wInst: ctx.card?.id });   // Engine-direkt 1.12.2026: Quelle
       }
     } else if (target.cardInstance) {
-      await engine.cleanseCreatureStatusesGefragt(target.cardInstance, ['burned'], CARD_NAME);
+      await engine.cleanseCreatureStatusesGefragt(target.cardInstance, ['burned'], CARD_NAME, { sourceOwner: pi });
     }
 
     // ── Step 4: redirect placement if host/slot differs from drop ──

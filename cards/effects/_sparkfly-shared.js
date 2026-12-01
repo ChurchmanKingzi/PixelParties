@@ -138,7 +138,7 @@ function grantInheritedAbility(queenInst, sourceName) {
   if (!giftKey) return;
 
   const reminder = GIFT_REMINDERS[giftKey];
-  buffs[reminder.buffKey] = true;
+  buffs[reminder.buffKey] = true;   // engine-direkt-ok: Erinnerungs-Abzeichen an der eigenen Königin (Opfergabe über Hive's Crown)
   // Avoid duplicating the entry if the same sacrifice path somehow runs
   // twice for the same gift on the same Queen — shouldn't happen via
   // Hive's Crown today, but defensive against future tutor paths.

@@ -161,7 +161,7 @@ module.exports = {
       const wirt = ps.heroes?.[col];
       const st = wirt?.statuses?.negated;
       if (!st || st._fromAttachment !== CARD_NAME) continue;
-      if (st._fremd) wirt.statuses.negated = st._fremd; else delete wirt.statuses.negated;
+      if (st._fremd) wirt.statuses.negated = st._fremd; else delete wirt.statuses.negated;   // engine-direkt-ok: Teleport-Abgleich des eigenen Anhängsel-Status (fremde Schicht bleibt)
     }
     for (const col of cols) {   // und dem Helden anlegen, der jetzt in der Spalte mit Stowaway steht
       const hier = engine.cardInstances.filter(c => c.name === CARD_NAME && c.zone === 'support' && !c.faceDown

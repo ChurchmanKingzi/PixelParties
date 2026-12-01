@@ -599,7 +599,7 @@ module.exports = {
 
       // Resistance blocks any status; budget = level (Lv3 = unlimited).
       if (!tryResistanceBlock(ctx)) return;
-      delete hero.statuses[statusName];
+      delete hero.statuses[statusName];   // engine-direkt-ok: Abfang im Anwende-Fenster (geliehene Resistance) — der Status hat nie gegolten (`ctx.cancel()`)
       ctx.cancel();   // der Status gilt nicht: die uebrigen Zuhoerer und das Reaktionsfenster entfallen
     },
 
