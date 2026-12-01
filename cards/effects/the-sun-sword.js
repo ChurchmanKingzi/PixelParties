@@ -42,7 +42,10 @@ function abgleichen(engine, ausserId) {
     for (let hi = 0; hi < heroes.length; hi++) {
       const hero = heroes[hi];
       if (!hero?.name) continue;
-      const soll = hero.hp > 0 && aktiv.has(engine.heroSideOf(p, hero));
+      // Ruling 1.12.2026: ein übernommener Held, den die Kontrolle „unaffected" macht (Golden Apple, Sixth Circle, Charme Lv3, Tree of Golden Apples), bekommt den
+      // Frost-Schutz des Kontrolleurs nicht — er ist eine Wirkung dessen anderer Karte.
+      const seite = engine.heroSideOf(p, hero);
+      const soll = hero.hp > 0 && aktiv.has(seite) && !engine.heroImmunGegenEigene?.(p, hi, seite) && !engine.kontrollSchutzGegenAlle?.(hero);
       if (soll) {
         if (!hero.statuses) hero.statuses = {};
         if (!hero.statuses.freeze_immune) hero.statuses.freeze_immune = { source: 'The Sun Sword' };
@@ -61,7 +64,8 @@ function abgleichen(engine, ausserId) {
     const cd = inst.counters?._cardDataOverride || cardDB[inst.name]; // token-override-aware (Biomancy Token — Als AoE-Report)
     if (!cd || !hasCardType(cd, 'Creature')) continue;
     if (!inst.counters) inst.counters = {};
-    const soll = aktiv.has(inst.controller ?? inst.owner);
+    // Ruling 1.12.2026: eine per Cute Conversion / Tree of Golden Apples übernommene Kreatur („unaffected by all cards and effects") bekommt ihn ebenso wenig.
+    const soll = aktiv.has(inst.controller ?? inst.owner) && !inst.counters._stealOmniImmune;
     const buff = inst.counters.buffs?.freeze_immune;
     if (soll) {
       if (buff?.source === 'The Sun Sword') continue;
@@ -184,6 +188,9 @@ module.exports = {
 
     /** W16e (F03-02): Kontrollwechsel (Diebstahl, Charme, dauerhafte Uebernahme) aendert den Kreis. */
     onTakeControl: (ctx) => { abgleichen(ctx._engine); },
+
+    /** Ruling 1.12.2026: das Ende einer temporären Kontrolle (Zugwechsel, Puzzle-Statusphase) ändert den Kreis ebenso — sonst behielt der zurückgegebene Held den Stempel. */
+    onControlReturned: (ctx) => { abgleichen(ctx._engine); },
 
     /** W16e (F03-02): wiederbelebter Held — der Tod hat die Status geleert, jetzt neu stempeln. */
     onHeroRevive: (ctx) => { abgleichen(ctx._engine); },

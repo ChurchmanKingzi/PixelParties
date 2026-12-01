@@ -18383,6 +18383,72 @@ auch gegen hilfreiche Wirkungen. Teocuilatl darf ihn nicht opfern.
   (`sourceOwner`/`appliedBy` bzw. Quelle mit `owner`) an die Primitive
   geben — ohne Seite fragt das Tor nicht (Direktschreiben an `hp`,
   `maxHp`, `actionPermAtk` mit bloßem Kartennamen sind ungeschützt).
+  **Ab der zweiten Runde (unten) fragen die Effekt-Tore die laufende
+  Wirkung, wenn keine Seite genannt ist.**
+
+#### Zweite Runde (Rulings 1.12.2026, Punkte 1–5) — gilt für Golden Apple, The Sixth Circle of Hell, Charme Lv3, Tree of Golden Apples, Cute Conversion
+
+1. **Wählbar bleibt er — außer beim Opfern.** „Unaffected heißt nicht
+   untargetable": Schaden, Status, Buffs, Heilung … dürfen den Helden
+   weiter wählen, die Wirkung verpufft; Ziellisten werden nicht
+   gefiltert. **Opfer sind die Ausnahme:** geschützte übernommene Helden
+   und Kreaturen sind in keinem Opfer-Wähler und zählen nie als
+   Opferkosten (Teocuilatl, Pharaoh, Pythia: `heroImmunGegenEigene`;
+   Kreaturen von Cute Conversion/Tree tragen `_cardinalImmune` und fallen
+   aus `getSacrificableCreatures`/`resolveSacrificeCost`).
+2. **Kein Anlegen.** Ausrüstung, Abilities, Spell-Anhängsel und andere
+   Attachments kommen an einen geschützten übernommenen Helden nicht
+   heran, weder von der Hand noch per Effekt noch durch Umhängen:
+   `temporaereKontrolle` stempelt bei `onlyFromController` und bei der
+   Charme-Grundform `KONTROLL_RECHTE.nurBeschwoeren` (Charme Lv3 mit
+   Zonensperre weiter `nichts`); `canEquipCardToHero` (auch
+   `actionTransferAttachment`), `canAttachAbilityToHero` (auch
+   `byEffect`) und `_attachment-shared.placeAttachment` lehnen ab.
+   **Kreaturen in seine Support Zones beschwören bleibt erlaubt**
+   (Kreaturen sind eigenständig, W31a; das ist keine Wirkung auf den
+   Helden) — außer bei Charme Lv3 („and its Support Zones").
+3. **Alle übrigen Wirkungen prallen ab.** `eigeneWirkungPralltAb(hero,
+   seite, quelle, { ambient })` kennt jetzt die laufende Wirkung
+   (`_laufendeWirkung`: Hook-Verteiler bzw. laufende Aktivierung) als
+   Quelle, wenn der Aufrufer keine Seite nennt; Kurzform
+   `wirkungPralltAbAmHelden(hero, opts)`. Tore: `actionAddBuff`,
+   `actionPermAtk(…, source, opts)`, `increaseMaxHp` (Held),
+   `cleanseHeroStatuses`, `actionReviveHero`, `heroNonDamageEffectBlocked`,
+   Heilung (alle mit laufender Wirkung); `decreaseMaxHp`,
+   `actionRemoveStatus(…, opts)`, `removeHeroStatus` (nur mit
+   ausdrücklicher Seite — der Status-ABLAUF `natuerlichesEnde` und
+   Aufräumwege bleiben unberührt); Status (`addHeroStatus`,
+   `actionAddStatus`) wie bisher. Die `ctx`-Wege (`addBuff`, `addStatus`,
+   `removeStatus`, `cleanseHeroStatuses`, `increaseMaxHp`,
+   `decreaseMaxHp`, `reviveHero`) reichen `_wSeite` (Kontrolleur der
+   Karte) und `_wInst` (Instanz-ID) selbst durch — neue Karten sind damit
+   automatisch abgedeckt. **Ausnahmen:** eigene Heldeneffekte (Quelle =
+   Heldenname), Karten in der Spalte des Helden (`_quelleAmHelden`:
+   seine Abilities, seine Ausrüstung; keine Kreaturen), eine Attack, die
+   er selbst führt (`_heldFuehrtAngriff`), Effekte des ursprünglichen
+   Besitzers (nur Golden Apple/Sixth Circle: „YOUR other cards"), die
+   Rückgabe am Zugende. **Charme-Grundform (Charme Lv3, Tree):** „all
+   other cards" — dort prallen auch die Wirkungen des Besitzers ab
+   (`kontrollSchutzGegenAlle`). **Ohne Schutz:** Styx, FTCD, Molinda,
+   Succubus/Lyta (nur Schaden/Besiegen), Love Shot, dauerhafte
+   Übernahme. `actionStealHero` (Molinda, Succubus) setzt dafür jetzt
+   `ohneSchutz` (vorher galt der Held als Charme-Grundform);
+   `_charmBlocksFrom` fragt `nurSchadenSchutz` vor `ohneSchutz`.
+4. **Schutz über den Tod hinaus.** `handleHeroDeathCleanup` und
+   `actionReviveHero` lassen den `charmed`-Status einer laufenden
+   geschützten Übernahme stehen; der Kontrolleur kann den Gefallenen in
+   diesem Zug nicht wiederbeleben (`actionReviveHero`-Tor) oder sonst
+   beeinflussen. `_temporaereKontrolleZurueck` räumt `charmedBy` und
+   `charmed` auch am toten Helden ab (Rückgabe geprüft).
+5. **Kontrollabhängige Stempel bei der Rückgabe.**
+   `_temporaereKontrolleZurueck` ist async und meldet am Ende den neuen
+   Hook **`onControlReturned`** (`{ helden, kreaturen }`, kein
+   Reaktionsfenster) — auch in der Puzzle-Statusphase. The Sun Sword
+   gleicht dort ab und stempelt geschützte übernommene Helden/Kreaturen
+   (`_stealOmniImmune`) gar nicht erst. Andere Zuhörer von
+   `onTakeControl` (Lizbeth, Mind Control, Johanna) gleichen ohnehin zu
+   Zugbeginn ab; wer einen neuen Kontroll-Stempel baut, hört auf
+   `onControlReturned`.
 
 ### ★ Der Status-Riegel fehlte auf dem Hauptweg (v1196)
 

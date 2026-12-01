@@ -241,6 +241,7 @@ const HOOKS = {
   ON_NAME_CHANGED: 'onNameChanged',  // Fires when a creature gains or loses an additional name (Shroomasaur; the engine drops it at the start of the next turn). Zustandsmeldung, kein Reaktionsfenster. Karten, die ihre Wirkung am Bestand einer Namensfamilie BUCHEN (Censpartan: Schirm, Cykyran: Base-ATK x2), buchen hier neu. Context: { inst, name (neuer Zusatzname oder null), oldName }
 
   // ── Control changes ──
+  ON_CONTROL_RETURNED: 'onControlReturned',  // Ruling 1.12.2026: temporary control ended (`_temporaereKontrolleZurueck`: turn change, puzzle status phase) — heroes and stolen creatures are back with their owner. State notification for control-dependent stamps (The Sun Sword), no reaction window. Context: { helden: [{ hero, physOwner, heroIdx, vonKontrolleur }], kreaturen: [inst] }
   ON_TAKE_CONTROL: 'onTakeControl',  // Fires when a player gains control of an opponent's target (Hero or Creature). Covers permanent transfers (Dark Gear, Diplomacy), temporary creature steals (Aligning Goals, Treacherous Crystal, Deepsea Succubus), Charme Lv3 hero steals, and Controlled Attack's hero-control mark. Context: { controllerPi, originalOwnerPi, targetType: 'hero'|'creature', targetName, targetInst?, targetHero?, heroIdx, kind: 'steal'|'transfer'|'charm'|'controlled' }
 
   // ── Archetype-specific (fired from cards/effects/_*-shared.js modules) ──
@@ -1027,7 +1028,9 @@ function heroCanBeEquipped(hero) {
  *
  *   Eigener Held / dauerhafte Uebernahme (Paraseed Control)  → alles
  *   Styx                                  → beschwoeren, ausruesten, abilities
- *   Golden Apple, FTCD, Molinda, Succubus → beschwoeren, ausruesten
+ *   FTCD, Molinda, Succubus               → beschwoeren, ausruesten
+ *   Golden Apple, Sixth Circle, Tree of Golden Apples → nur beschwoeren
+ *                                           (Ruling 1.12.2026: „unaffected" — nichts wird angelegt)
  *   Charme Lv3 („It and its Support Zones are unaffected") → nichts
  *   Love Shot / Controlled Attack (nur eine Handlung)      → nichts
  *
@@ -1070,6 +1073,8 @@ const KONTROLL_RECHTE = {
   alles:  { beschwoeren: true,  ausruesten: true,  abilities: true },
   brett:  { beschwoeren: true,  ausruesten: true,  abilities: false },
   nichts: { beschwoeren: false, ausruesten: false, abilities: false },
+  // Ruling 1.12.2026: Golden Apple, The Sixth Circle of Hell, Tree of Golden Apples — der übernommene Held ist „unaffected", nichts wird an ihn angelegt.
+  nurBeschwoeren: { beschwoeren: true, ausruesten: false, abilities: false },
 };
 
 /**
