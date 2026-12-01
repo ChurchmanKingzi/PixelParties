@@ -77,15 +77,17 @@ module.exports = {
       const ps = engine.gs.players[pi];
       if (!ps || ps.handLocked) return;
 
+      // `ctx.cardName` ist hier Mary selbst (Listener-Kontext) — die verschenkte Karte steht in `transferredCardName`.
+      const verschenkt = ctx.transferredCardName || 'A card';
       const confirmed = await ctx.promptConfirmEffect({
         title: CARD_NAME,
-        message: `${ctx.cardName} just left your hand for ${engine.gs.players[ctx.toPi]?.username || 'your opponent'}'s. Draw 1 card?`,
+        message: `${verschenkt} just left your hand for ${engine.gs.players[ctx.toPi]?.username || 'your opponent'}'s. Draw 1 card?`,
       });
       if (!confirmed) return;
 
       await engine.actionDrawCards(pi, 1);
       engine.log('mary_crestmas_draw', {
-        player: ps.username, transferred: ctx.cardName,
+        player: ps.username, transferred: verschenkt,
       });
       engine.sync();
     },

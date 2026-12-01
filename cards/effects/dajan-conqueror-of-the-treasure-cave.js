@@ -106,7 +106,7 @@ module.exports = {
       await engine._delay(400);
     }
     engine.shuffleDeck(pi);
-    await engine.revealSearchedCards(pi, chosen, CARD_NAME);
+    await engine.revealSearchedCards(pi, chosen, CARD_NAME, { ohneFlug: true });   // Flug + Log kamen schon vom Hinzufuegen
   },
 
   /**

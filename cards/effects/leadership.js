@@ -40,6 +40,9 @@ module.exports = {
     const pi = ctx.cardOwner;
     const ps = ctx.players[pi];
     if (!ps || (ps.hand || []).length === 0) return false;
+    // Distracting Crystal (bzw. Hatusbal ohne zuruecklegbare Karte) des AKTIVIERENDEN — auch fuer eine per Charme geliehene Leadership,
+    // deren Vorpruefung genau diese Bedingung liest.
+    if (ctx._engine?._handShuffleBackFullyBlocked?.(pi)) return false;
     return true;
   },
 
@@ -68,9 +71,8 @@ module.exports = {
 
     // ★ Spielgestalter-Entscheidung 17.11.2026 (Leadership x Tuscan Artist): Das Mischen von genau 2/3 Karten bleibt unter Tuscan Artist erlaubt (nur das Nachziehen
     // von genau 2/3 ist negiert), aber der Auswahldialog warnt (Warnungsprinzip, wie `_nutzlosHinweis`): sind genau so viele Karten gewaehlt, dass die Ziehmenge
-    // (zurueckgemischte Nicht-Traenke + Bonus) 2 oder 3 betraegt, fragt eine Bestaetigung mit Hinweis nach; "Back" fuehrt zur Auswahl zurueck. Die CPU waehlt solche
+    // (alle zurueckgemischten Karten + Bonus; Potions kommen aus dem Potion Deck nach) 2 oder 3 betraegt, fragt eine Bestaetigung mit Hinweis nach; "Back" fuehrt zur Auswahl zurueck. Die CPU waehlt solche
     // Mengen nicht (`_nutzlos`) und bricht dann ab. Kein Ausgrauen, kein Verbrauch beim Abbruch.
-    const cardDB = engine._getCardDB();
     let selectedCards;
     for (;;) {
       const result = await engine.promptGeneric(pi, {
@@ -87,8 +89,9 @@ module.exports = {
       if (!result || result.cancelled || !result.selectedCards || result.selectedCards.length === 0) return false;
 
       const gewaehlt = result.selectedCards;
-      const nichtTraenke = gewaehlt.filter(c => cardDB[c.cardName]?.cardType !== 'Potion').length;
-      const hinweis = tuscanArtistHinweis(engine, pi, nichtTraenke + bonusDraw);
+      // Ziehmenge = alle zurueckgemischten Karten (Potions kommen aus dem Potion Deck nach, auch das ist Ziehen) + Bonus — dieselbe Zahl,
+      // die Tuscan Artist beim Nachziehen bewertet (`actionDrawMainAndPotion`, `effektGesamt`).
+      const hinweis = tuscanArtistHinweis(engine, pi, gewaehlt.length + bonusDraw);
       if (!hinweis) { selectedCards = gewaehlt; break; }
       const frage = await engine.promptGeneric(pi, {
         type: 'confirm',
@@ -124,14 +127,7 @@ module.exports = {
     // die frueher benutzte Auswahlmenge haette bei einem
     // fehlgeschlagenen Rueckweg zu viel gezogen.
     const mainToDraw = totalReturned - potionCount + bonusDraw;
-    await engine.actionDrawCards(pi, mainToDraw);
-    for (let i = 0; i < potionCount; i++) {
-      if ((ps.potionDeck || []).length === 0) break;
-      const potionCard = ps.potionDeck.shift();
-      engine.handZugangSync(ps, potionCard, { von: 'rueckgabe', ohneInstanz: true });
-      engine.sync();
-      await engine._delay(200);
-    }
+    await engine.actionDrawMainAndPotion(pi, mainToDraw, potionCount);   // Potion-Anteil ueber den normalen Ziehweg (Sperren, Mystic/Stone, onDraw)
 
     engine.sync();
     return true;
