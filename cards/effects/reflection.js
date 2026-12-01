@@ -123,6 +123,9 @@ module.exports = {
   spellVisual: { impact: { type: 'reflection_mirror' }, impactMs: 420 },
 
   isSurprise: true,
+  // Telekinesis / Sabrina / Cute Spider (Vorgabe des Autors): ohne einen eingehenden Status gibt es nichts umzulenken — die Karte wird auf
+  // diesen Wegen nicht angeboten (weder wählbar noch verbraucht). Vorher bot Telekinesis sie an und sie fragte ein Ziel für einen Status ab, den es nicht gab.
+  canTelekinesisActivate: false,
   surpriseStatusTrigger: true,
 
   /** Der Nutzer (Held der Surprise Zone) würde einen negativen Status bekommen, und es gibt ein Gegnerziel, das ihn bekommen kann. */

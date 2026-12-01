@@ -25,6 +25,12 @@ const CARD_NAME = 'Bounce Trap';
 const SCHLEUDER_REST_MS = 600;   // 820 ms Flug − 250 ms Nachlauf von returnSupportCreatureToHand
 const STAUCH_MS = 300;       // 100 ms Anlauf des Clients + 200 ms Zusammendrücken: dann schnellt die Feder los (`bounce_spring` im Client) und die Karte startet
 
+/** Alle offenen Creatures, die ein Gegner von `ownerIdx` kontrolliert (Kontrolle statt Brettseite, Z1). */
+function gegnerKreaturen(engine, ownerIdx) {
+  return engine.opponentsOf(ownerIdx).flatMap(oi => engine.getCreatureTargets(oi))
+    .filter(t => t.cardInstance && t.cardInstance.zone === 'support' && !t.cardInstance.faceDown);
+}
+
 module.exports = {
   spellVisual: { impact: { type: 'bounce_spring' }, impactMs: 700 },
 
@@ -49,10 +55,32 @@ module.exports = {
     return { confirmed: true };
   },
 
+  /** Telekinesis / Sabrina / Cute Spider: nur, wenn der Gegner eine Creature kontrolliert (die frei gewählte „that Creature"). */
+  canTelekinesisActivate(engine, ownerIdx) {
+    return gegnerKreaturen(engine, ownerIdx).length > 0;
+  },
+
   async onSurpriseActivate(ctx, sourceInfo) {
     const engine = ctx._engine;
     const pi = ctx.cardOwner;
-    const inst = sourceInfo?.cardInstance && engine.cardInstances.find(c => c.id === sourceInfo.cardInstance.id);
+    let inst = sourceInfo?.cardInstance && engine.cardInstances.find(c => c.id === sourceInfo.cardInstance.id);
+    // ── Telekinesis / Sabrina / Cute Spider: keine platzierte Creature — „that Creature" haengt an der Aktivierungsbedingung, also waehlt der
+    // Spieler eine beliebige Creature, die der Gegner kontrolliert (Telekinesis-Text). Vorher las die Karte `sourceInfo.cardInstance`, das
+    // diese Wege nicht setzen — die Falle wurde verbraucht und tat nichts.
+    if (sourceInfo?.telekinesis) {
+      const t = await ctx.promptDamageTarget({
+        side: 'enemy',
+        types: ['creature'],
+        dealsDamage: false,
+        title: CARD_NAME,
+        description: 'Choose a Creature your opponent controls. It is returned to its owner\'s hand.',
+        confirmLabel: 'Bounce!',
+        confirmClass: 'btn-danger',
+        cancellable: false,
+        noSpellCancel: true,
+      });
+      inst = t?.cardInstance ? engine.cardInstances.find(c => c.id === t.cardInstance.id) : null;
+    }
     if (!inst || inst.zone !== 'support') return null;                   // inzwischen weg
     const seite = engine.physicalSide(inst);
     engine._broadcastEvent('play_zone_animation', { type: 'bounce_spring', owner: seite, heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot, duration: 700 });
@@ -62,7 +90,7 @@ module.exports = {
       sourceOwner: pi, toPlayer: engine.kartenBesitzerVon(inst), animationType: 'bounce_burst', flugStil: 'schleuder',
     });
     await engine._delay(SCHLEUDER_REST_MS);          // der Schleuderflug (820 ms im Client) läuft aus, bevor es weitergeht
-    engine.log('bounce_trap', { player: engine.gs.players[pi]?.username, creature: sourceInfo.cardName, returned: !!r?.returned });
+    engine.log('bounce_trap', { player: engine.gs.players[pi]?.username, creature: sourceInfo?.cardName || inst.name, returned: !!r?.returned });
     engine.sync();
     return r?.returned ? { bounced: true } : null;
   },

@@ -94,6 +94,12 @@ module.exports = {
     return true;
   },
 
+  /** Telekinesis / Sabrina / Cute Spider: nur, wenn der Gegner eine offene Creature kontrolliert. */
+  canTelekinesisActivate(engine, ownerIdx) {
+    return engine.opponentsOf(ownerIdx).some(oi => engine.getCreatureTargets(oi)
+      .some(t => t.cardInstance && t.cardInstance.zone === 'support' && !t.cardInstance.faceDown));
+  },
+
   cpuResponse(engine, kind, promptData) {
     if (kind !== 'generic') return undefined;
     // Aktivierungs-Confirm des Zielwahl-Fensters (title = Kartenname):
@@ -112,6 +118,35 @@ module.exports = {
   async onSurpriseActivate(ctx, sourceInfo) {
     const engine = ctx._engine;
     const pi = ctx.cardController ?? ctx.cardOwner;
+    // ── Telekinesis / Sabrina / Cute Spider: kein anvisierender Effekt — „that Creature" haengt an der Aktivierungsbedingung, also waehlt
+    // der Spieler eine beliebige Creature, die der Gegner kontrolliert, und besiegt sie (Telekinesis-Text). Zu negieren gibt es nichts.
+    // Vorher brach die Karte ohne `_redirectMode` ab — sie wurde verbraucht und tat nichts.
+    if (sourceInfo?.telekinesis) {
+      const t = await ctx.promptDamageTarget({
+        side: 'enemy',
+        types: ['creature'],
+        dealsDamage: false,
+        title: CARD_NAME,
+        description: 'Choose a Creature your opponent controls and defeat it.',
+        confirmLabel: '🪨 Crush!',
+        confirmClass: 'btn-danger',
+        cancellable: false,
+        noSpellCancel: true,
+      });
+      const inst = t?.cardInstance ? engine.cardInstances.find(c => c.id === t.cardInstance.id) : null;
+      if (!inst || inst.zone !== 'support') return null;
+      engine._broadcastEvent('play_zone_animation', {
+        type: 'rolling_boulder', owner: engine.physicalSide(inst),
+        heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot, duration: 2400,
+      });
+      await engine._delay(420);
+      if (inst.zone === 'support' && !inst._deathResolved) {
+        await engine.actionDestroyCard({ name: CARD_NAME, owner: pi }, inst);
+      }
+      engine.log('rolling_boulder', { player: engine.gs.players[pi]?.username, crushed: inst.name, telekinesis: true });
+      engine.sync();
+      return { activated: true };
+    }
     if (!sourceInfo?._redirectMode) return null;
 
     const sourceCard = sourceInfo.cardInstance;
