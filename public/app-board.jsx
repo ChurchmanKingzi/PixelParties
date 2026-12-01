@@ -56820,6 +56820,10 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         const p = playerByName(entry.player);
         return <span className="log-status">✨ {cName('Test Flight')} — {pName(p.name, p.color)}'s {entry.hero} takes off and dodges {cName(entry.negated)}!</span>;
       }
+      if (t === 'accidental_dodge') {
+        const p = playerByName(entry.player);
+        return <span className="log-status">🍀 {cName('Accidental Dodge')} — {pName(p.name, p.color)}'s {entry.hero} stumbles out of the way of {cName(entry.negated)}!</span>;
+      }
       if (t === 'cheat_chair') { const p = playerByName(entry.player); return <span className="log-heal">✨ {cName('Cheat Chair')} — {pName(p.name, p.color)}'s {entry.hero} rises again at <span className="log-amount">{entry.hp}</span> HP and takes no damage for the rest of the turn!</span>; }
       // v1336: Furious Anger
       if (t === 'furious_anger') { const p = playerByName(entry.player); return entry.spell
