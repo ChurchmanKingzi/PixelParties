@@ -62602,8 +62602,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                 <button className="btn btn-danger" style={{ padding: '10px 28px', fontSize: 13, width: 220 }} onClick={() => {
                   showTextBox(null);
                   setShowSurrender(false);
-                  if (gameState.isTutorial) window._tutorialGaveUp = true;
-                  onLeave();
+                  // Aufgeben = verloren: SOFORT die Niederlage-Zeremonie („PUZZLE FAILED“, Grund „You gave up.“) und erst deren Knopf führt zurück in die Liste. Vorher verließ dieser Knopf den Raum
+                  // (`onLeave`): die Puzzle-Liste poppte auf, und die Zeremonie lief erst danach über dem Menü los.
+                  socket.emit('surrender_game', { roomId: gameState.roomId });
                 }}>✕ Give Up</button>
                 <button className="btn" style={{ padding: '10px 28px', fontSize: 13, width: 220 }} onClick={() => setShowSurrender(false)}>Cancel</button>
               </>) : isBestOf ? (<>
