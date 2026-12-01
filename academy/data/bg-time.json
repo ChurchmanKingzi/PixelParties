@@ -1,0 +1,57 @@
+{
+ "_": "Erzeugt von tools/bg-time.py (Tabelle OVERRIDES, Option same): Stunden, in denen das Bild unver\u00e4ndert gilt.",
+ "same": {
+  "arcade": [
+   "dusk",
+   "night"
+  ],
+  "bar": [
+   "dusk",
+   "night"
+  ],
+  "broadcast_studio": [
+   "dusk",
+   "night"
+  ],
+  "card_archive": [
+   "dusk",
+   "night"
+  ],
+  "card_shop": [
+   "dusk",
+   "night"
+  ],
+  "gala_ballroom": [
+   "dusk",
+   "night"
+  ],
+  "hollow_field": [
+   "dusk",
+   "night"
+  ],
+  "maintenance_tunnels": [
+   "dusk",
+   "night"
+  ],
+  "mosaic_vault": [
+   "dusk",
+   "night"
+  ],
+  "night_market": [
+   "dusk",
+   "night"
+  ],
+  "pawn_shop": [
+   "dusk",
+   "night"
+  ],
+  "theatre": [
+   "dusk",
+   "night"
+  ],
+  "vault_antechamber": [
+   "dusk",
+   "night"
+  ]
+ }
+}

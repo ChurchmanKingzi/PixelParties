@@ -1762,6 +1762,7 @@ scene("chat_eloise", {
 
 /* ───────────────────────── ISLAND, day 1 afternoon ───────────────────────── */
 scene("isle_magnus", {
+  background: "trial_domes_plaza",   // Rasen vor den Trial Domes
   steps: [
     { when: (s)=>!!s.flags["isle_magnus_done"], jump: "again" },
     { text: "Two small white domes stand side by side at the end of the lawn. The white-and-gold collars are waiting for half past one in the one strip of shade, in a clump." },
@@ -1840,6 +1841,7 @@ scene("isle_magnus", {
 });
 
 scene("isle_noor", {
+  background: "quad",   // Bibliothekstreppe am Quad
   steps: [
     { when: (s)=>!!s.flags["isle_noor_done"], jump: "again" },
     { text: "The library closes the north end of the Quad like the last word of an argument: white steps, a deep arcade, and shade." },
@@ -1922,6 +1924,7 @@ scene("isle_noor", {
 });
 
 scene("isle_livvie", {
+  background: "commons_beach",   // Stufe von Bungalow 3
   steps: [
     { when: (s)=>!!s.flags["isle_livvie_done"], jump: "again" },
     { text: "Bungalow three has a number painted on its doorpost, a step, and on the step a very pale girl with a violet-black bob and two cyan hair clips, doing sums on a clipboard." },
@@ -2005,6 +2008,7 @@ scene("isle_livvie", {
 });
 
 scene("isle_junho", {
+  background: "quad",
   steps: [
     { when: (s)=>!!s.flags["isle_junho_done"], jump: "again" },
     { text: "The fountain on the Quad is a bronze figure flinging a spray of bronze cards, with the water jumping from card to card." },
@@ -2071,6 +2075,7 @@ scene("isle_junho", {
 });
 
 scene("isle_eloise", {
+  background: "quad",
   steps: [
     { when: (s)=>!!s.flags["isle_eloise_done"], jump: "again" },
     { text: "In the middle of the Quad, where everybody has to walk round her, a girl in a wine-red beret and a gold jacket is kneeling on the paving over a sketchbook the size of a door. There is paint in her hair and a brush in her hand. The air near her smells of turpentine, even out here." },

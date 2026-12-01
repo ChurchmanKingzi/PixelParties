@@ -1260,6 +1260,7 @@ scene("chat_eberhart", {
 });
 
 scene("isle_pippa", {
+  background: "quad",
   steps: [
     { when: (s)=>!!s.flags["isle_pippa_done"], jump: "later" },
     { text: "Somebody is lying flat on her stomach along the rim of the fountain, with a heavy old film camera held an inch above the water. Strawberry-orange hair, a yellow bow tie, a black jacket with a blue collar and pockets that bulge." },
@@ -1322,6 +1323,7 @@ scene("isle_pippa", {
 });
 
 scene("isle_mikoto", {
+  background: "rare_hall_green",   // Treppe von Rare Hall
   steps: [
     { when: (s)=>!!s.flags["isle_mikoto_done"], jump: "later" },
     { text: "On the steps of Rare Hall a thin boy in round glasses is standing beside the space where, evidently, a trunk used to be." },
@@ -1386,6 +1388,7 @@ scene("isle_mikoto", {
 });
 
 scene("isle_eberhart", {
+  background: "rare_hall_green",   // Kies vor Rare Hall
   steps: [
     { when: (s)=>!!s.flags["isle_eberhart_done"], jump: "later" },
     { text: "The trunks of Rare Hall stand in a row on the gravel before the door, and the row is getting shorter." },
@@ -1458,6 +1461,7 @@ scene("isle_eberhart", {
 });
 
 scene("isle_branden", {
+  background: "trial_domes_plaza",   // Rasen vor den Trial Domes
   steps: [
     { when: (s)=>!!s.flags["isle_branden_done"], jump: "later" },
     { text: "On the lawn before the Trial Domes the first-years with the white-and-gold collars are waiting to be called, and are doing it quietly, a careful distance apart. All but one." },

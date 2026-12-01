@@ -17861,6 +17861,10 @@ this._deathWatch = (this._deathWatchStack || []).length
   safePlaceInSupport(cardName, playerIdx, heroIdx, zoneSlot, opts = {}) {
     const ps = this.gs.players[playerIdx];
     if (!ps) return null;
+    // ★ 1.12.2026: ohne gueltigen Platz (undefined/null/keine Ganzzahl) die Engine waehlen lassen (-1). Frueher landete die Karte dann in
+    // `supportZones[h]["undefined"]` — ausserhalb jeder Zone, fuer Spieler und Regeln verloren (Ausruestung per `play_artifact` ohne `zoneSlot`).
+    if (typeof zoneSlot === 'string' && /^-?\d+$/.test(zoneSlot)) zoneSlot = Number(zoneSlot);
+    if (!Number.isInteger(zoneSlot)) zoneSlot = -1;
     if (!ps.supportZones[heroIdx]) ps.supportZones[heroIdx] = [[], [], []];
 
     // ── VERDECKTE KARTE UEBERBAUEN (v776, „Monster Nest") ────────────
@@ -19589,6 +19593,48 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (!frei && this.equipPflichtPlatz(playerIdx, hi, cardName) < 0) continue;   // Darion: der Equip-Stapel zaehlt als Platz
       }
       if (this.canEquipCardToHero(cardName, playerIdx, hi)) return true;
+    }
+    return false;
+  }
+
+  /**
+   * ★ 1.12.2026 (Auftrag „Equip ohne Zielzone darf nicht spielbar sein"): Hat die Equipment-Handkarte `cardName` von `pi` irgendeinen Helden,
+   * an den `doPlayArtifact` (server.js) sie JETZT anlegen wuerde? Dieselben Regeln wie dort, nur ohne Gold: eigene Helden (eine gebundene
+   * Ausruestung nicht an einen eigenen Helden, den gerade der Gegner kontrolliert), Gegenseite fuer Free-Side-Equips und Gegnerseiten-Equips
+   * (`placesOnOpponentBoard`), uebernommene Helden (Kontroll-Equip, `darfFremdAusruesten`); je Held `heroCanBeEquipped`, Karten-Gates
+   * `canPlayWithHero`/`canEquipToHero` und ein Platz: freie (nicht versiegelte) Basis-Zone oder der Equip-Stapel (Darion, `equipPflichtPlatz`).
+   * Ohne Ziel steht die Karte in `getUnactivatableArtifacts` und der Client graut sie aus.
+   */
+  handEquipHatZiel(pi, cardName) {
+    const gs = this.gs;
+    const cd = this._getCardDB()[cardName];
+    if (!gs?.players?.[pi] || !cd) return false;
+    let script = null;
+    try { script = loadCardEffect(cardName); } catch { script = null; }
+    const gegner = !!script?.placesOnOpponentBoard;
+    const freiSeitig = !gegner && typeof script?.canEquipToHero !== 'function' && script?.equipOwnSideOnly !== true;
+    const kandidaten = [];   // { seite, hi, kontroll }
+    const seiten = gs.players.length;
+    for (let seite = 0; seite < seiten; seite++) {
+      const heroes = gs.players[seite]?.heroes || [];
+      for (let hi = 0; hi < heroes.length; hi++) {
+        if (gegner) { if (seite === this.opponentOf(pi)) kandidaten.push({ seite, hi, kontroll: false }); continue; }
+        if (seite === pi) {
+          if (!freiSeitig && heroes[hi]?.name && this.heroSideOf(pi, heroes[hi]) !== pi) continue;
+          kandidaten.push({ seite, hi, kontroll: false });
+        } else if (this.darfFremdAusruesten(pi, seite, hi)) kandidaten.push({ seite, hi, kontroll: true });
+        else if (freiSeitig) kandidaten.push({ seite, hi, kontroll: false });
+      }
+    }
+    for (const { seite, hi, kontroll } of kandidaten) {
+      const hero = gs.players[seite].heroes[hi];
+      if (!heroCanBeEquipped(hero)) continue;
+      try {
+        if (script?.canPlayWithHero && !script.canPlayWithHero(gs, pi, hi, cd, this)) continue;
+        if (typeof script?.canEquipToHero === 'function' && !script.canEquipToHero(gs, kontroll ? seite : pi, hi, this)) continue;
+      } catch { continue; }
+      if (this.equipPflichtPlatz(seite, hi, cardName) >= 0) return true;
+      for (let z = 0; z < 3; z++) if (!this.supportSlotBelegt(seite, hi, z)) return true;
     }
     return false;
   }
@@ -28856,7 +28902,50 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Engine bis dahin nichts mehr getan hat (server.js, `AKTION_VERWORFEN_NACH_MS`).
     // Aufstieg & Co. halten den Sync bewusst zurueck (Anzeige-Verzoegerungen).
     this._aktivBis = Math.max(this._aktivBis || 0, Date.now() + ms + 400);
+    // ★ EINGABESPERRE SICHTBAR MACHEN (1.12.2026, Muscle Training): wartet eine laufende Aufloesung auf ihre Animation, ohne dass die Clients
+    // je einen Zustand MIT dieser Aufloesung bekommen haben, hielten sie das Brett fuer frei — ihre Sperre (`resolvingCard`,
+    // `_spellResolutionDepth`: Hand, Phasen, Brett-Effekte) griff nicht, und der Server verwarf jede Eingabe dieser Zeit. Muscle Training
+    // spielt 1,6 s Hantel-Animation vor dem ersten Sync. Jetzt geht vor jeder solchen Wartezeit einmal der Zustand hinaus.
+    if (ms >= 100 && !this._inMctsSim && !this._sperreGemeldet && this.aufloesungLaeuft()) this._eingabeSperreMelden();
     return new Promise(resolve => setTimeout(resolve, ms));
+  }
+
+  /**
+   * ★ 1.12.2026: Laeuft gerade eine Aufloesung (Karte aus der Hand, Zauber, Reaktionskette), waehrend der der Server Spieleraktionen
+   * nicht annimmt? Dieselben Marken, an denen die Clients ihre Eingabesperre festmachen (`resolvingCard`, `_spellResolutionDepth`,
+   * Kette) — siehe `eingabeGesperrt`.
+   */
+  aufloesungLaeuft() {
+    const gs = this.gs;
+    if (!gs) return false;
+    return (gs._spellResolutionDepth || 0) > 0 || !!gs._chainResolvingLock || (gs.players || []).some(p => p && p._resolvingCard);
+  }
+
+  /**
+   * ★ 1.12.2026: Ist die Eingabe GERADE gesperrt, weil die Engine eine Aufloesung abspielt (Animation, Pause) und auf niemanden wartet?
+   * Dann lehnt der Server Spieleraktionen sofort und hoerbar ab (server.js, `action_rejected` mit `grund: 'busy'`), statt sie still zu
+   * verwerfen. Wartet die Engine auf eine Eingabe (Abfrage, Zielwahl, Surprise, Mulligan …), gilt das NICHT — die Antwort kann ein
+   * Hand-/Brett-Ereignis sein (Hero Action, Hand-Abfragen). `_aktivBis` (gesetzt von `_delay` und jedem Broadcast) begrenzt die Sperre
+   * auf die Zeit, in der die Engine erkennbar arbeitet: eine haengengebliebene Marke legt das Spiel so nicht still.
+   */
+  eingabeGesperrt() {
+    const gs = this.gs;
+    if (!gs || gs.result || this._fastMode) return false;
+    if (!this.aufloesungLaeuft()) return false;
+    if ((this._aktivBis || 0) <= Date.now()) return false;
+    if (this._pendingPrompt || this._pendingGenericPrompt) return false;
+    if (gs.effectPrompt || gs.potionTargeting || gs.surprisePending || gs.heroEffectPending || gs.mulliganPending) return false;
+    return true;
+  }
+
+  /** Schickt allen Spielern und Zuschauern den aktuellen Zustand, damit ihre Eingabesperre greift (s. `_delay`). Kein `sync()`: keine Abgleiche mitten in der Wirkung. */
+  _eingabeSperreMelden() {
+    if (!this.room || this._aborted || this._fastMode) return;
+    this._sperreGemeldet = true;
+    try {
+      if (this.sendGameState) for (let i = 0; i < this.playerCount(); i++) this.sendGameState(this.room, i);
+      if (this.sendSpectatorGameState) this.sendSpectatorGameState(this.room);
+    } catch (err) { console.error('[Engine] Eingabesperre melden:', err.message); }
   }
 
   /**
@@ -30012,6 +30101,23 @@ this._deathWatch = (this._deathWatchStack || []).length
         } catch (err) { frei = false; }
         if (!frei) blocked.push(cardName);
       }
+      // ★ 1.12.2026: Ausruestung ohne einen Helden, an den der Server sie anlegen wuerde (`handEquipHatZiel`) — ausgegraut statt angeboten.
+      if (!blocked.includes(cardName) && (this._getCardDB()[cardName]?.subtype || '').toLowerCase() === 'equipment'
+          && this._getCardDB()[cardName]?.cardType === 'Artifact') {
+        let ziel = false;
+        try { ziel = this.handEquipHatZiel(playerIdx, cardName); } catch (err) { console.error(`[Engine] handEquipHatZiel "${cardName}" warf:`, err.message); }
+        if (!ziel) blocked.push(cardName);
+      }
+    }
+    // Dieselbe Ausruest-Frage fuer Crestinas Vorrat (der Client graut Vorratskarten ueber dieselbe Namensliste aus).
+    for (const cardName of (ps.creationZone || [])) {
+      if (seen.has(cardName)) continue;
+      seen.add(cardName);
+      const cd = this._getCardDB()[cardName];
+      if (cd?.cardType !== 'Artifact' || (cd.subtype || '').toLowerCase() !== 'equipment') continue;
+      let ziel = false;
+      try { ziel = this.handEquipHatZiel(playerIdx, cardName); } catch (err) { console.error(`[Engine] handEquipHatZiel "${cardName}" warf:`, err.message); }
+      if (!ziel) blocked.push(cardName);
     }
     return blocked;
   }
@@ -33051,6 +33157,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (fremd && !opts.auchGegner) continue;
       if (inst.zone !== 'support') continue;
       if (inst.faceDown) continue;
+      if (this.kreaturImAbgang(inst)) continue;   // schon geopfert/besiegt, nur noch nicht abgewickelt (s. `kreaturImAbgang`)
       // No summoning-sickness gate: sacrifice is intentional self-removal,
       // not a normal Action by the Creature, so a fresh summon is a valid
       // tribute. (Earlier versions filtered `inst.turnPlayed === turn` —
@@ -33815,6 +33922,16 @@ this._deathWatch = (this._deathWatchStack || []).length
         .filter(i => i && i.zone === 'support' && i.heroIdx >= 0 && i.zoneSlot >= 0)
         .map(i => ({ heroIdx: i.heroIdx, zoneSlot: i.zoneSlot })),
     };
+    // Die Tribute werden GLEICHZEITIG bezahlt: ab jetzt sind alle gewaehlten Brett-Opfer aus dem Spiel, auch wenn die Schleife
+    // unten sie nacheinander zerstoert. Ein Todes-Trigger des ersten (Icy Dragonegg: „choose any target … and Freeze it") darf
+    // den zweiten deshalb nicht mehr waehlen (`kreaturImAbgang`) — sonst fror er ihn ein und unterdrueckte so dessen eigenen
+    // Todes-Trigger (Flaming Dragonegg). Verschachtelte Zahlungen erben die Menge der aeusseren.
+    const _prevOpferIds = this._opferInZahlungIds;
+    this._opferInZahlungIds = new Set(_prevOpferIds || []);
+    for (const t of picked) {
+      const i = t.cardInstance;
+      if (i && t.type !== 'hand' && i.zone === 'support') this._opferInZahlungIds.add(i.id);
+    }
     // Rumpf bewusst NICHT neu eingerueckt — die Klammer ist nur da, um den
     // Merker oben im `finally` sicher zurueckzusetzen; so bleibt der Diff
     // auf die tatsaechliche Aenderung beschraenkt.
@@ -33975,6 +34092,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     return true;
     } finally {
       this._sacrificeInProgress = _prevSacInProgress;
+      this._opferInZahlungIds = _prevOpferIds;
     }
   }
 
@@ -34950,6 +35068,15 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!validTargets || validTargets.length === 0) return [];
     // ★ HELD ALS KREATUR (Hulijing): selbst gebaute Listen bieten die aufliegende Kreatur nicht an (sie kann nirgendwohin bewegt werden; die zentralen Sammler setzen sie bewusst selbst dazu).
     require('./_hero-creature-shared').entferneFremdeUeberlagerungen(validTargets);
+    if (validTargets.length === 0) return [];
+    // Creatures, die schon aus dem Spiel sind und nur noch auf ihre Abwicklung warten (mitgeopferte Tribute einer laufenden
+    // Kostenzahlung, im selben Durchgang besiegte Creatures), sind kein Ziel mehr (`kreaturImAbgang`) — entfernt, nicht ausgegraut.
+    for (let i = validTargets.length - 1; i >= 0; i--) {
+      const t = validTargets[i];
+      if (!t || t.type === 'hero' || t.type === 'hand') continue;
+      const inst = t.cardInstance || t._cardInstance;
+      if (inst && this.kreaturImAbgang(inst)) validTargets.splice(i, 1);
+    }
     if (validTargets.length === 0) return [];
 
     // Z1 (A03-26, A08-30, A01-34, H04-10 …): Ziel-IDs/`owner` der Support-Kreaturen auf die
@@ -41017,6 +41144,22 @@ this._deathWatch = (this._deathWatchStack || []).length
     const c = inst.counters;
     if (c?._dyingThisBatch && c._dyingThisBatch !== c._dyingStatusStapel) return true;   // Statusschaden-Stapel (Brand/Gift/Blutung) zählt nicht (Al 26.10.)
     return !!inst._deathResolved || (c?.currentHp != null && c.currentHp <= 0);   // HP schon auf 0: der Tod ist nur noch nicht abgewickelt (Flächenklammer)
+  }
+
+  /**
+   * Ist diese Creature schon AUS DEM SPIEL, steht aber noch auf ihrem Platz, weil ihr Abgang erst nacheinander abgewickelt wird?
+   *  • `_deathResolved`: ihr Tod steht fest (Schadens-Durchgang/Flaechenklammer, oder ihre eigenen Todes-Hooks laufen gerade);
+   *  • Tribut einer laufenden Opferzahlung (`_opferInZahlungIds`, `resolveSacrificeCost`): die Opfer einer Kostenzahlung werden
+   *    GLEICHZEITIG bezahlt — dass die Engine sie der Reihe nach zerstoert, ist nur Ablauf.
+   * Ein Todes-Trigger, der waehrenddessen ein Ziel waehlt (Icy Dragonegg: „choose any target on the board and Freeze it"), darf
+   * eine solche Creature nicht mehr waehlen — sie liegt regeltechnisch schon in der Ablage. `promptEffectTarget` nimmt sie
+   * deshalb aus jeder Zielliste. Enger als `istTodgeweiht`: dessen Vormerkungen (Flaechenschlag VOR dem Treffer, Wipes) gelten
+   * nur fuer Rettungs-/Ersatzeffekte, eine Zielwahl darf solche Ziele weiter sehen.
+   */
+  kreaturImAbgang(inst) {
+    if (!inst || inst.zone !== ZONES.SUPPORT) return false;
+    if (inst._deathResolved) return true;
+    return !!this._opferInZahlungIds && this._opferInZahlungIds.has(inst.id);
   }
 
   /**
@@ -52698,6 +52841,9 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (typeof script.onHeroEffect !== 'function') continue;
       // Blinded (Spielgestalter-Entscheidung 16.11.2026): der Held bleibt handlungsfaehig; nur ein Effekt, der NUR gegnerische Ziele waehlen kann, verschwindet aus dem Menue.
       if (this.blindedEffektGesperrt(playerIdx, hs, hi, quelle.name, { script })) continue;
+      // Boris beim GEGNER (Klauseln 1+2): Helden-Effekte mit `stealsOpponentCards` / `takesControlOfTargets` (Enigma, Molinda …) sind
+      // gesperrt wie die gleich markierten Hand- und Ability-Karten — dieser Sammler und `doActivateHeroEffect` fragten die Sperre bisher nicht.
+      if (this.isBorisBlocked(script, playerIdx)) continue;
 
       // Rein schaedliche Helden-Effekte sind unter dem Spielstart-Schutz
       // gesperrt (Als Ruling 8.8.) — gleiches Muster wie Blinded darueber:
@@ -52794,6 +52940,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (!equipScript?.heroEffect) continue;
         // Blinded (Spielgestalter-Entscheidung 16.11.2026): der Traeger-Held fuehrt den Effekt dieser angelegten Karte aus — gesperrt nur, wenn er nur gegnerische Ziele waehlen kann.
         if (this.blindedEffektGesperrt(playerIdx, playerIdx, hi, inst.name, { script: equipScript })) continue;
+        if (this.isBorisBlocked(equipScript, playerIdx)) continue;   // Boris beim Gegner (wie im Eigenzweig)
 
         const hoptKey = this.heroHoptKey(inst.name, playerIdx);
         if (this.gs.hoptUsed?.[hoptKey] === this.gs.turn) continue;
@@ -52848,6 +52995,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (!script?.heroEffect) continue;
         if (!_fremdPhaseOk(hero, hi, script)) continue;
         if (this.blindedEffektGesperrt(playerIdx, oi, hi, hero.name, { script })) continue;   // Blinded (Spielgestalter-Entscheidung 16.11.2026)
+        if (this.isBorisBlocked(script, playerIdx)) continue;   // Boris beim Gegner (wie im Eigenzweig)
         if (this.isHeroEffectBlockedByGraceShield(script, playerIdx)) continue;
 
         const hoptKey = this.heroHoptKey(hero.name, playerIdx);
@@ -52885,6 +53033,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (!script?.heroEffect) continue;
         if (!_fremdPhaseOk(hero, hi, script)) continue;
         if (this.blindedEffektGesperrt(playerIdx, oi, hi, hero.name, { script })) continue;   // Blinded (Spielgestalter-Entscheidung 16.11.2026)
+        if (this.isBorisBlocked(script, playerIdx)) continue;   // Boris beim Gegner (wie im Eigenzweig)
         if (this.isHeroEffectBlockedByGraceShield(script, playerIdx)) continue;
 
         const hoptKey = this.heroHoptKey(hero.name, playerIdx);
@@ -53155,6 +53304,9 @@ this._deathWatch = (this._deathWatchStack || []).length
           // the check working in that case (an empty slot can't carry
           // a `blinded` status anyway).
           if (this.blindedKreaturGesperrt(inst, playerIdx, effectName, script)) continue;   // Blinded (Spielgestalter-Entscheidung 16.11.2026): nur gesperrt, wenn der Effekt nur Gegner waehlen kann
+          // Boris beim GEGNER (Klauseln 1+2): Kreatur-Effekte mit `stealsOpponentCards` / `takesControlOfTargets` (Spirit of the Heart-Bow)
+          // sind gesperrt wie die gleich markierten Hand-/Ability-Karten — Brett-Aktivierungen laufen nicht durch `validateActionPlay`.
+          if (this.isBorisBlocked(script, playerIdx)) continue;
 
           // Phase gate: free creature effects are Main-Phase-only
           // action-cost creatures are Action Phase or Main Phase with

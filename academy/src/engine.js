@@ -17,7 +17,10 @@
 //   onRead     ({ kind, title, text }) => bool  return true to show the text yourself instead of the built-in box
 //   canAct     () => bool                       false while the host wants the map frozen (dialogue, menus)
 //   canEnter   (toMapId, fromMapId) => bool     false keeps a door (or the way out of a room) shut
-//   tint       (g, cam, VW, VH, area) => void   draws a time-of-day layer over the world, below spots and labels
+//   phase      0..4 time of day to start with (morning, midday, afternoon, evening, night); api.setTime(p) changes it:
+//              each phase has its own object sheet (shadows) and palette (day, dusk, night) — see the block above enter()
+//   roomLit    (mapId, phase) => bool   in the evening and at night: is the light on in this room? false shows the
+//              room dark (own sheets); default: always lit. Call api.relight() when the answer may have changed.
 // api
 //   setPeople(list)   list of { id, name, sprite (canvas 18x22), place (place id) | near: [map, tx, ty] (a free cell at or close to that cell) | map + x + y (pixels) | map alone (a free spot in that room) }
 //   goPlace(id), goTo(map, tx, ty), where() -> { map, x, y, place, inside }, say(title, text), pause(bool),
@@ -192,8 +195,38 @@
     let startMap = D.start[0];
     if (opt.start && D.maps[opt.start.map] && !hitIn(area(opt.start.map), opt.start.x, opt.start.y)) { startMap = opt.start.map; P.x = opt.start.x; P.y = opt.start.y; }
     let bannerT = 0;
+    // ── Tageszeit: je Phase ein eigenes Objektblatt (0 Morgen, 1 Mittag, 2 Nachmittag, 3 Abend/Dämmerung, 4 Nacht — die
+    //    Schatten sind je Phase neu gerechnet und wandern) und je Palette ein Bodenblatt (day, dusk, night). Dämmerung und
+    //    Nacht sind die Tagblätter Farbe für Farbe umgefärbt; Lichter behalten ihre Farbe, Fensterglas wird zu erleuchteten
+    //    Fenstern. Räume sind beleuchtet: drinnen immer die Nachmittagsblätter. objects.png / ground.png = Nachmittag / Tag.
+    //    Sprites, die der Wirt zur Laufzeit ergänzt (eigene Bilder, m[11]), stehen nur in D.ometa und bleiben, wie sie sind.
+    let OMp = null, gCur = ground, oCur = objects, phase = opt.phase == null ? 2 : opt.phase, shownPhase = 2, timeFx = null;
+    const OMf = i => (OMp && OMp[i]) || D.ometa[i];
+    const sheets = { 'objects.png': objects, 'ground.png': ground }, glowIdx = D.names.indexOf('lamp_glow');
+    const objFile = p => p === 2 ? 'objects.png' : 'objects_p' + p + '.png', gndFile = pal => pal === 'day' ? 'ground.png' : 'ground_' + pal + '.png';
+    const sheet = file => sheets[file] !== undefined ? sheets[file] : (sheets[file] = loadImg(base + file).then(i => (sheets[file] = i), () => (sheets[file] = null)));
+    const litRoom = () => A.inside && !(D.maps[A.id] && D.maps[A.id].ship);
+    function applySheets() {
+      if (!D.ometaP || !A) return;
+      // Räume: bei Tageslicht oder brennendem Licht die hellen Blätter; abends und nachts ohne Licht (opt.roomLit gibt
+      // false) eigene dunkle Blätter — Lampen aus, in den Fenstern der Himmel draußen (objects_in_*.png, ground_in_*.png).
+      const room = litRoom(), dark = room && phase >= 3 && !!opt.roomLit && !opt.roomLit(A.id, phase);
+      const lit = room && !dark, p = room ? 2 : phase, pal = lit ? 'day' : D.palOf[phase];
+      const so = sheet(dark ? 'objects_in_' + pal + '.png' : objFile(p)), sg = sheet(dark ? 'ground_in_' + pal + '.png' : gndFile(pal));
+      if (so && !(so instanceof Promise)) { oCur = so; OMp = D.ometaP[p]; shownPhase = p; }
+      if (sg && !(sg instanceof Promise)) gCur = sg;
+      if (so instanceof Promise || sg instanceof Promise) Promise.all([so, sg]).then(() => { if (alive) applySheets(); });
+    }
+    /** Tageszeit setzen (0…4). Draußen in harten Stufen abdunkeln, Blätter tauschen, aufhellen; instant = ohne Übergang. */
+    function setTime(p, instant) {
+      p = Math.max(0, Math.min(4, p | 0)); if (p === (timeFx ? timeFx.to : phase)) return;
+      if (!D.ometaP) { phase = p; return; }
+      sheet(objFile(p)); sheet(gndFile(D.palOf[p]));          // schon laden, bevor es dunkel wird
+      if (instant || !A || litRoom()) { phase = p; timeFx = null; applySheets(); return; }
+      timeFx = { t: 0, to: p, done: false };
+    }
     function enter(id, announce) {
-      A = area(id); here = undefined; trail = [];
+      A = area(id); here = undefined; trail = []; applySheets();
       if (announce !== false) { elArea.textContent = A.name; elArea.hidden = false; bannerT = 2.2; }
       if (opt.onArea) opt.onArea(A);
     }
@@ -326,7 +359,7 @@
       const r0 = Math.max(0, Math.floor(P.y / T) - 4), r1 = Math.min(A.h, Math.floor(P.y / T) + 6);
       for (let r = r0; r <= r1; r++) for (const o of A.rows[r]) {
         if (Math.abs(o[1] - P.x) > 70) continue;
-        const m = D.ometa[o[0]]; if (!lookText(o)) continue;
+        const m = OMf(o[0]); if (!lookText(o)) continue;
         out.push({ obj: o, x: o[1], y: o[2] - Math.min(m[3], 24) / 2, r: Math.max(10, m[2] / 2), top: o[2] - m[3] });
       }
       return out;
@@ -335,7 +368,7 @@
     function targetAt(wx, wy) {
       let best = null, bd = 1e9;
       for (const t of targets()) {
-        const m = t.obj ? D.ometa[t.obj[0]] : null;
+        const m = t.obj ? OMf(t.obj[0]) : null;
         const inBox = t.spot ? Math.abs(wx - t.x) < 12 && Math.abs(wy - t.y) < 12 : t.npc ? Math.abs(wx - t.x) < 10 && wy > t.npc.y - 22 && wy < t.npc.y + 2 : wx > t.obj[1] - m[8] && wx < t.obj[1] - m[8] + m[2] && wy > t.obj[2] - m[3] && wy < t.obj[2];
         if (!inBox) continue;
         const d = (t.x - wx) ** 2 + (t.y - wy) ** 2; if (d < bd) { bd = d; best = t; }
@@ -671,17 +704,17 @@
           if (t !== lo && t !== a && t !== b && t !== c && t !== d) continue;
           const m = (a >= t) | (b >= t) << 1 | (c >= t) << 2 | (d >= t) << 3;
           const rows = rowsOf[t], row = rows[frame % rows.length], col = m === 15 ? 16 + (x & 1) + 2 * (y & 1) : m;
-          g.drawImage(ground, col * T, row * T, T, T, px, py, T, T);
+          g.drawImage(gCur, col * T, row * T, T, T, px, py, T, T);
         }
       }
       for (let y = Math.max(0, y0); y <= Math.min(A.h - 1, y1); y++) for (let x = Math.max(0, x0); x <= Math.min(A.w - 1, x1); x++) {
         let k = A.deco[y * A.w + x]; if (!k) continue;
         if (D.anim[k]) k += frame % D.anim[k];
-        g.drawImage(ground, (k % COLS) * T, Math.floor(k / COLS) * T, T, T, x * T - cam.x, y * T - cam.y, T, T);
+        g.drawImage(gCur, (k % COLS) * T, Math.floor(k / COLS) * T, T, T, x * T - cam.x, y * T - cam.y, T, T);
       }
     }
-    const frontY = (o, px) => { const m = D.ometa[o[0]]; return m[9] == null ? o[2] : o[2] - Math.min(m[10], Math.abs(px - (o[1] + m[9]))); };
-    function drawObj(o) { const m = D.ometa[o[0]]; g.drawImage(m[11] || objects, m[0], m[1], m[2], m[3], o[1] - m[8] - cam.x, o[2] - m[3] - cam.y, m[2], m[3]); }   // m[11]: a sprite's own picture (things added at runtime)
+    const frontY = (o, px) => { const m = OMf(o[0]); return m[9] == null ? o[2] : o[2] - Math.min(m[10], Math.abs(px - (o[1] + m[9]))); };
+    function drawObj(o) { const m = OMf(o[0]); g.drawImage(m[11] || (OMp && !OMp[o[0]] ? objects : oCur), m[0], m[1], m[2], m[3], o[1] - m[8] - cam.x, o[2] - m[3] - cam.y, m[2], m[3]); }   // m[11]: a sprite's own picture (things added at runtime)
     function drawFigure(sheet, frame, wx, wy, face) {
       wx = Math.round(wx); wy = Math.round(wy);   // erst die Weltposition auf ganze Pixel, dann versetzen (Breite und Kamera sind ganzzahlig)
       const x = wx - 9 - cam.x, y = wy - 21 - cam.y;
@@ -697,7 +730,7 @@
       g.fillStyle = A.inside ? '#0e0c16' : '#1b2a5c'; g.fillRect(0, 0, VW, VH);
       drawGround(frame);
       const r0 = Math.max(0, Math.floor(cam.y / T) - 1), r1 = Math.min(A.h, Math.floor((cam.y + VH) / T) + 30), xa = cam.x - 330, xb = cam.x + VW + 330;
-      for (let r = r0; r <= r1; r++) for (const o of A.rows[r]) if (D.ometa[o[0]][6] && o[1] > xa && o[1] < xb) drawObj(o);
+      for (let r = r0; r <= r1; r++) for (const o of A.rows[r]) if (OMf(o[0])[6] && o[1] > xa && o[1] < xb && (o[0] !== glowIdx || (shownPhase >= 3 && !A.inside))) drawObj(o);   // Lichtkreise der Laternen nur abends und nachts
       // the figures (player and people) among the standing things. A figure is drawn after everything that stands behind it and
       // touches it on screen; whatever stands in front of it but had to be drawn earlier (the drawing order of the things follows
       // their lowest point, which is wrong beside a building whose front runs diagonally) is drawn again inside the figure's box.
@@ -712,13 +745,13 @@
       figs.sort((a, b) => a.y - b.y);
       const drawFig = f => f.cut ? drawFigure(f.sheet, f.p.moving ? Math.floor(f.p.step) % 2 : 0, f.p.x, f.p.y, f.p.face) : f.me ? drawFigure(hero, P.moving ? Math.floor(P.step) % 2 : 0, P.x, P.y, P.face) : drawFigure(f.p.sprite, f.walk ? (P.moving ? Math.floor(P.step + 1) % 2 : 0) : Math.floor(time / 600 + f.p.x) % 6 === 0 ? 1 : 0, f.p.x, f.p.y, f.p.face);
       const list = [];
-      for (let r = r0; r <= r1; r++) for (const o of A.rows[r]) if (!D.ometa[o[0]][6] && o[1] > xa && o[1] < xb) list.push(o);
+      for (let r = r0; r <= r1; r++) for (const o of A.rows[r]) if (!OMf(o[0])[6] && o[1] > xa && o[1] < xb) list.push(o);
       let floor = 0;
       for (const f of figs) {
         const sw = f.sheet && f.sheet.ppNative ? f.sheet.width : 18, sh = f.sheet && f.sheet.ppNative ? f.sheet.height : 22;
         f.bx = Math.round(f.x - sw / 2) - 1; f.by = Math.round(f.y - sh) - 1; f.bw = sw + 2; f.bh = sh + 5; f.at = floor; f.again = [];
         for (let i = 0; i < list.length; i++) {
-          const o = list[i], m = D.ometa[o[0]], ox = o[1] - m[8], oy = o[2] - m[3];
+          const o = list[i], m = OMf(o[0]), ox = o[1] - m[8], oy = o[2] - m[3];
           if (ox >= f.bx + f.bw || ox + m[2] <= f.bx || oy >= f.by + f.bh || oy + m[3] <= f.by) continue;   // does not touch the figure
           if (frontY(o, f.x) > f.y) f.again.push(i); else f.at = Math.max(f.at, i + 1);
         }
@@ -733,7 +766,6 @@
       for (let i = 0; i < list.length; i++) { while (fi < figs.length && figs[fi].at <= i) place(figs[fi++]); drawObj(list[i]); }
       while (fi < figs.length) place(figs[fi++]);
       for (const f of overFigs) drawFig(f);
-      if (opt.tint) opt.tint(g, cam, VW, VH, A);   // Tageszeit: gedithertes Abend-/Nachtlicht über der Welt (unter Stellen und Beschriftungen)
       // Anklickbare Stellen: ein kleines Pixel-Karo darüber, das im Sekundentakt hart blinkt (kein weiches Pulsieren)
       if (!noFigs && Math.floor(time / 500) % 2 === 0) for (const sp of spots) {
         if (sp.map !== A.id) continue;
@@ -746,7 +778,13 @@
       if (cut) { cutDrawSpeaker(time); cutDrawFade(); }
       const t = paused || !elSay.hidden || pending || (opt.canAct && !opt.canAct()) ? null : facing();
       if (t) { elTip.hidden = false; elTip.textContent = t.npc ? t.npc.name : t.spot ? t.spot.label : (de ? 'ansehen' : 'look'); elTip.style.left = (t.x - cam.x) * scale + 'px'; elTip.style.top = ((t.npc ? t.npc.y - 24 : t.top) - cam.y) * scale - 2 + 'px'; } else elTip.hidden = true;
-      const v = pending ? (fade <= 1 ? fade : 2 - fade) : 0;
+      let v = pending ? (fade <= 1 ? fade : 2 - fade) : 0;
+      if (timeFx) {                                        // das Licht wechselt: vier harte Stufen ab, tauschen, vier auf
+        timeFx.t += 0.04;
+        if (timeFx.t >= 1 && !timeFx.done) { timeFx.done = true; phase = timeFx.to; applySheets(); }
+        v = Math.max(v, (timeFx.t <= 1 ? timeFx.t : 2 - timeFx.t) * 0.75);
+        if (timeFx.t >= 2) timeFx = null;
+      }
       elFade.hidden = v <= 0; if (v > 0) elFade.style.opacity = String(Math.round(v * 4) / 4);
     }
 
@@ -862,7 +900,7 @@
     const api = {
       D, P, area, hitIn, goTo, goPlace, setPeople, say, shrink, root, picture,
       get A() { return A; }, get people() { return people; },
-      setHero(c) { hero = c; }, inner, route,
+      setHero(c) { hero = c; }, inner, route, setTime, get phase() { return phase; }, relight: () => applySheets(),
       // people who walk behind the player ({ id, name, sprite }); they follow his trail and block nothing
       // anklickbare Stellen: [{ id, label, map, tx, ty }] (Zelle); onSpot(spot) beim Ansprechen
       setSpots(list) { spots = (list || []).map(s => Object.assign({}, s, { x: s.tx * T + 8, y: s.ty * T + 12 })); },

@@ -1588,6 +1588,7 @@ scene("chat_cas", {
 
 /* ===================================================================== ISLAND, day 1 afternoon */
 scene("isle_jessica", {
+  background: "trial_domes_plaza",   // Rasen vor den Trial Domes
   steps: [
     { when: (s)=>!!s.flags["isle_jessica_done"], jump: "again" },
     { text: "The lawn by the Trial Domes is full of white-and-gold collars standing about in the heat, pretending not to listen to the loudspeaker on the nearest dome." },
@@ -1648,6 +1649,7 @@ scene("isle_jessica", {
 });
 
 scene("isle_ashton", {
+  background: "trial_domes_plaza",   // Rasen vor den Trial Domes
   steps: [
     { when: (s)=>!!s.flags["isle_ashton_done"], jump: "again" },
     { when: (s)=>!s.flags["met_ashton"], text: "On the lawn by the Trial Domes the Spectral first-years are waiting to be called. A tall boy with violet hair swept into a smooth dome is walking a short line up and down the grass as if it were a drawing room, a rose in his lapel, squaring a deck in his hands, and squaring it again." },
@@ -1704,6 +1706,7 @@ scene("isle_ashton", {
 });
 
 scene("isle_victoria", {
+  background: "quad",
   steps: [
     { when: (s)=>!!s.flags["isle_victoria_done"], jump: "again" },
     { when: (s)=>!!s.flags["met_victoria"], flag: "isle_victoria_knew" },
@@ -1764,6 +1767,7 @@ scene("isle_victoria", {
 });
 
 scene("isle_cas", {
+  background: "quad",
   steps: [
     { when: (s)=>!!s.flags["isle_cas_done"], jump: "again" },
     { text: "On the rim of the fountain in the middle of the Quad sits a boy in a long striped scarf, black jacket, blue collar, with a small microphone clipped to his lapel and one open hand offering the whole square to an invisible colleague." },

@@ -118,6 +118,7 @@ const TOD_PICK = {
 const TOD_F0 = (s)=>!TOD_FS(s) && !TOD_FN(s) && !TOD_FK(s) && !TOD_FV(s);       // kennt sie höchstens vom Tag
 
 scene("tod_invite", {
+  background: "commons_beach",   // Veranda von Bungalow 7
   steps: [
     { when: (s)=>!s.flags["met_fiona"], flag: "tod_fiona_new" },
     { when: (s)=>!s.flags["met_branden"], flag: "tod_branden_new" },
@@ -228,6 +229,7 @@ scene("tod_invite", {
 });
 
 scene("tod_night", {
+  background: "commons_beach",   // beginnt an der Bungalow-Reihe (Ereignis nur in den Commons; vom Bonfire aus geht es über die Reihe)
   steps: [
     { when: (s)=>!s.flags["tod_declined"], jump: "walk" },
     { text: "You had said no. But the row is very quiet tonight, and from the east end of the beach comes the glow of a fire and the sound of people laughing at something." },

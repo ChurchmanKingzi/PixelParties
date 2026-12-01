@@ -7413,7 +7413,7 @@ function GoldSparkleEffect({ x, y }) {
   }), []);
   return (
     <div style={{ position: 'fixed', left: x, top: y, pointerEvents: 'none', zIndex: 10100 }}>
-      {/* Kein Aufleucht-Kreis (`anim-gold-flash`) mehr: er lag als einfarbige Scheibe über der Goldanzeige/Zone und verdeckte die Zahl; die Funken tragen den Effekt allein. */}
+      <div className="anim-gold-flash" />
       {/* Funken OHNE Schein und eckig (Al, 30.11.2026): der Schein (`box-shadow 0 0 6px`) der gemeinsamen Partikelklasse wird vom
           Pixelierer zu harten Ringen — jeder Funke lag dann als deckende Scheibe mit Ringen auf der Goldanzeige. */}
       {sparkles.map((s, i) => (
@@ -41431,17 +41431,11 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         }
         // Once-per-game artifacts (Smug Coin, etc.)
         if ((me.oncePerGameUsed || []).includes(cardName)) return true;
-        // Gray out Equip artifacts if no hero has a free base support zone
-        const isEquip = (card.subtype || '').toLowerCase() === 'equipment';
-        if (isEquip) {
-          const hasTarget = [0,1,2].some(hi => {
-            const hero = me.heroes[hi];
-            if (!hero || !hero.name || hero.hp <= 0) return false;
-            if (hero.statuses?.frozen) return false; // Can't equip to frozen heroes
-            return equipHeldHatPlatz(me, hi);   // freie Basis-Zone ODER Equip-Stapel (Darion)
-          });
-          if (!hasTarget) return true;
-        }
+        // Ausruestung ohne gueltigen Ziel-Helden: ausgegraut ueber `unactivatableArtifacts` (unten). Der Server
+        // rechnet dort mit DENSELBEN Regeln wie beim Anlegen (`engine.handEquipHatZiel`: lebend/nicht Frozen/nicht
+        // bezaubert, Karten-Beschraenkung wie Crusader's, versiegelte Plaetze, Equip-Stapel, Free-Side- und
+        // Kontroll-Equip an Gegnerhelden). Die fruehere Rechnung hier kannte nur die eigenen Helden und ihre leeren
+        // Zonen — sie bot Ausruestung ohne Ziel an und graute Free-Side-Equips mit nur einem Gegnerziel aus.
         // Gray out targeting artifacts/potions with no valid targets
         if ((gameState.unactivatableArtifacts || []).includes(cardName)) return true;
       }

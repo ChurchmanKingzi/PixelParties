@@ -289,8 +289,10 @@ window.ppFxN = ppFxN;
 //                              (Als Wahl 26.9.) — jedes Paket traegt hier
 //                              seine Klassen ein.
 // ═══════════════════════════════════════════════════════════════════
-const PP_BAYER4 = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
-function ppBayer(x, y) { return (PP_BAYER4[y & 3][x & 3] + 0.5) / 16; }
+// Bayer-Raster 4×4. Die Matrix hängt PRIVAT an der Funktion (nicht als globaler Name): alle Bundles teilen einen globalen Raum (const → var), und ein gleichnamiges `const PP_BAYER4` in einer anderen
+// Datei (app-academy.jsx, 29.11.) hat das Raster überschrieben — `ppBayer` lieferte NaN, jedes gedithertes Pixel wurde deckend. Geprüft von test/globale-namen.test.js.
+function ppBayer(x, y) { return (ppBayer._m[y & 3][x & 3] + 0.5) / 16; }
+ppBayer._m = Object.freeze([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]].map(r => Object.freeze(r)));
 window.ppBayer = ppBayer;   // Pixelart-Animationen in app-board.jsx (ppSalve) dithern damit
 
 /** ★ W86z: laeuft die Pixelart-Bewegungs-Pipeline (public/pixel-anim.js)? Im Retro-Modus nicht — dort bleibt alles wie es war. */
@@ -4974,7 +4976,28 @@ const ZONE_ANIM_SFX = {
     { name: 'critical_strike', opts: { rate: 0.7, volume: 0.8, delay: 560, category: null, dedupe: 250 } },
   ],
   gewaltsame_erweckung:    { name: 'revive', opts: { rate: 0.9, volume: 0.9, category: null, dedupe: 250 } },
-  giant_dino_stomp:        { name: 'heavy_impact', opts: { rate: 0.45, volume: 1.0, delay: 800, category: null, dedupe: 250 } },
+  giant_dino_stomp: [
+    { name: 'elem_wind', opts: { rate: 0.45, volume: 0.5, delay: 120, category: null, dedupe: 250 } },
+    { name: 'heavy_impact', opts: { rate: 0.4, volume: 1.0, delay: 710, category: null, dedupe: 250 } },
+    { name: 'heavy_impact', opts: { rate: 0.3, volume: 0.8, delay: 790, category: null, dedupe: 60 } },
+  ],
+  spinor_crunch: [
+    { name: 'slash', opts: { rate: 0.6, volume: 0.8, delay: 250, category: null, dedupe: 40 } },
+    { name: 'heavy_impact', opts: { rate: 0.7, volume: 0.9, delay: 300, category: null, dedupe: 40 } },
+    { name: 'critical_strike', opts: { rate: 0.8, volume: 0.6, delay: 305, category: null, dedupe: 40 } },
+    { name: 'heavy_impact', opts: { rate: 0.75, volume: 0.8, delay: 500, category: null, dedupe: 40 } },
+    { name: 'heavy_impact', opts: { rate: 0.65, volume: 0.9, delay: 700, category: null, dedupe: 40 } },
+  ],
+  chimera_crunch: [
+    { name: 'elem_fire', opts: { rate: 0.7, volume: 0.7, delay: 40, category: null, dedupe: 250 } },
+    { name: 'slash', opts: { rate: 0.55, volume: 0.9, delay: 340, category: null, dedupe: 250 } },
+    { name: 'heavy_impact', opts: { rate: 0.55, volume: 1.0, delay: 400, category: null, dedupe: 250 } },
+    { name: 'elem_lightning', opts: { rate: 0.9, volume: 0.6, delay: 410, category: null, dedupe: 250 } },
+  ],
+  guldefaber_gold: [
+    { name: 'buff', opts: { rate: 1.3, volume: 0.6, delay: 0, category: null, dedupe: 250 } },
+    { name: 'gold_gain', opts: { rate: 1.15, volume: 0.6, delay: 520, category: null, dedupe: 250 } },
+  ],
   gift_shower:             { name: 'gold_gain', opts: { rate: 0.9, volume: 0.7, delay: 180, category: null, dedupe: 250 } },
   golden_banana_rain:      { name: 'gold_gain', opts: { rate: 1.2, volume: 0.7, delay: 280, category: null, dedupe: 250 } },
   golden_feathers: [
@@ -7792,6 +7815,7 @@ function spawnZoneLandFx(el, opts) {
       + ((wirt && ebene) ? '' : ' zone-land-summon-ohne-wirt');
     oben.style.cssText = mitte + masse;
     const teileS = [
+      '<i class="zone-land-glow"></i>',
       '<i class="zone-summon-shine"><b></b></i>',
       '<i class="zone-summon-beam"></i>',
     ];
@@ -7827,13 +7851,12 @@ function spawnZoneLandFx(el, opts) {
 
   // Schockringe + Aufleuchten (app-fx-49) laufen auf der Funken-Leinwand; ohne sie (Notbremse `__ppFxAlt`, Animationen aus, Modul fehlt) bleiben Ring und Schein als CSS-Knoten.
   const zusatz = (!!window.ppFx49Einschlag && !!window.ppFx44Funken && !window.__ppFxAlt) ? window.ppFx49Einschlag(r.width, r.height, farbe, window.ppFxZelle ? window.ppFxZelle(el) : 0) : null;
-  // Kein Aufleuchten (einfarbiges Oval über der Zone) mehr: weder als Leinwand-Dither noch als Verlaufs-Knoten (Spielgestalter-Entscheidung).
-  const teile = zusatz ? funkenHtml(n) : ['<i class="zone-land-ring"></i>', ...funkenHtml(n)];
+  const teile = zusatz ? funkenHtml(n) : ['<i class="zone-land-glow"></i>', '<i class="zone-land-ring"></i>', ...funkenHtml(n)];
   box.innerHTML = teile.join('');
   schicht().appendChild(box);
   if (funkenDaten.length) {
     const lauft = window.ppFx44Funken(box, funkenDaten, farbe, zusatz);
-    if (zusatz && !lauft && window._playAnimations !== false) box.insertAdjacentHTML('afterbegin', '<i class="zone-land-ring"></i>');
+    if (zusatz && !lauft && window._playAnimations !== false) box.insertAdjacentHTML('afterbegin', '<i class="zone-land-glow"></i><i class="zone-land-ring"></i>');
   }
   setTimeout(() => box.remove(), ZONE_FX_MS + 150);
 }

@@ -70,7 +70,7 @@ const BEFORE_HALE = (s) => SURNAME(s).localeCompare("Hale", "en", { sensitivity:
 const VIK = "[[viktor|the boy with the compass]]";
 
 // ═════════════════════ S04 · LORE AND HISTORY, DIE ERSTE STUNDE (Tag 3, Mittwoch) ═════════════════════
-const HALL_BG = "@campus_core__1";
+const HALL_BG = "lecture_hall";
 const IN_HALL = (s) => s.location === "lecture_hall";
 const NEAR_HALL = (s) => ["quad", "clock_tower", "library", "lecture_hall", "faculty_wing", "classroom"].indexOf(s.location) >= 0;
 // Von irgendwo in den Saal: vom Quad zwei Minuten, sonst acht
@@ -364,7 +364,7 @@ scene("umb_fence_teobalt", {
 // ═════════════════════ S07 · DAS JAHRBUCH UND DER COURIER (ab Tag 4, Bibliothek) ═════════════════════
 const SHIRIN_HERE = (s) => AMB("shirin", s) === "lib" || PLACE("shirin", s) === "library";
 scene("umb_yearbook", {
-  background: "@campus_core__0",
+  background: "library",
   steps: [
     { flag: "umb_yearbook_seen" },
     N("By the west window, below the local-history shelf, the yearbooks: eleven volumes in green cloth with the Academy crest in faded gold, one for every year the school has had. A card on the shelf edge says REFERENCE ONLY · DO NOT REMOVE."),
@@ -409,7 +409,7 @@ scene("umb_yearbook", {
   ]
 });
 scene("umb_courier", {
-  background: "@campus_core__0",
+  background: "library",
   steps: [
     { flag: "umb_courier_index" },
     N("The volume for the year of the yearbook is easy to find; it's the one that closes badly. Halfway through autumn the issues jump. Four of them are gone, sliced out at the fold with a blade so sharp the stubs look ironed."),
@@ -425,7 +425,7 @@ scene("umb_courier", {
 // ═════════════════════ S08 · „IN CONSERVATION“ (ab Tag 4 nachmittags, Bibliothek und Archivtür) ═════════════════════
 const TARIQ_HERE = (s) => PLACE("tariq", s) === "card_archive";
 scene("umb_conservation", {
-  background: "@campus_core__0",
+  background: "library",
   steps: [
     { flag: "umb_catalog_seen" },
     N("The card catalog is a wall of little oak drawers with brass handles, each with a label in a hand that changes every few decades. HAB to HAM. You pull it."),
@@ -439,7 +439,7 @@ scene("umb_conservation", {
   ]
 });
 scene("umb_tariq", {
-  background: "@campus_core__0",
+  background: "library",
   steps: [
     N("At the steel door of the Card Archive [[tariq|a young man in white cotton gloves]] is turning a ledger page with the very tip of one finger, the way you'd turn something that might wake up."),
     WH(UN("tariq"), SAY("tariq", "\"Tariq. Student archivist. Gloves on, pencils only.\" He looks at your empty hands. \"Or nothing. Nothing is also acceptable.\"")),
@@ -462,7 +462,7 @@ scene("umb_tariq", {
 });
 
 // ═════════════════════ S09 · CARD DESIGN BASICS (Tag 5, Freitag) UND „GOOD HOUSE. BAD ROOF.“ ═════════════════════
-const LAB_BG = "@campus_east__0";
+const LAB_BG = "design_lab";
 const NEAR_LAB = (s) => ["design_lab", "broadcast_studio", "classroom", "chuck_workshop", "greenhouse", "student_lounge"].indexOf(s.location) >= 0;
 const INTO_LAB = (min) => [
   { run: (s) => { s.minutes = Math.max(min || 0, s.minutes + (NEAR_LAB(s) ? 2 : 8)); s.location = "design_lab"; } },
@@ -559,7 +559,7 @@ scene("umb_chuck_roof", {
 });
 // Story Hour (ab Tag 15, montags 15:00–16:45, Chucks Werkstatt): dieselbe Frage
 scene("umb_chuck_roof_sh", {
-  background: "@campus_east__2",
+  background: "chuck_workshop",
   steps: [
     N("At the end of Story Hour the workshop empties slowly: tea mugs, crumbs, somebody's forgotten scarf. Mr. Kaboom is winding a ship's clock that has never once told the right time."),
     { scene: "umb_chuck_roof" }
@@ -570,7 +570,7 @@ scene("umb_chuck_roof_sh", {
 const BAR_V = (s) => DOW(s) === SAT && ((s.day === 6 && s.minutes >= HM("18:00") && s.minutes < HM("18:30"))
   || ((s.day === 13 || s.day === 20) && s.minutes >= HM("18:00") && s.minutes < HM("21:30")));
 const TRUST = F("viktor_trust");
-const BAR_BG = "@" + "harbour__1";   // Innenraum der Mulligan (Kartenkennung getrennt, damit us_spelling.py sie nicht für Text hält)
+const BAR_BG = "bar";   // Innenraum der Mulligan
 scene("umb_mulligan", {
   background: BAR_BG,
   steps: [
@@ -644,7 +644,7 @@ scene("umb_mulligan_again", {
 const PAWN_OPEN = (s) => s.day >= 6 && DOW(s) >= TUE && DOW(s) <= SAT && s.minutes >= HM("10:00") && s.minutes < HM("17:00");
 const TOMI_TOWN = (s) => PLACE("tomi", s) === "main_street";
 scene("umb_pawn", {
-  background: "@town_north__3",
+  background: "pawn_shop",
   steps: [
     { run: (s) => { s.location = "pawn_shop"; } },
     { when: F("umb_pawn_seen"), jump: "again" },

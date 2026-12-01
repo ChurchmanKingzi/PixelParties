@@ -2659,6 +2659,7 @@ scene("inya_rolls", {
 });
 
 scene("isle_gideon", {
+  background: "trial_domes_plaza",   // Rasen vor den Trial Domes
   steps: [
     { when: (s)=>!!s.flags["isle_gideon_done"], jump: "later" },
     { text: "Two small white domes stand side by side on the lawn, and the Spectral first-years stand in front of them in a loose knot of white-and-gold collars, pretending not to watch the doors." },
@@ -2723,6 +2724,7 @@ scene("isle_gideon", {
 });
 
 scene("isle_anni", {
+  background: "trial_domes_plaza",   // Rasen vor den Trial Domes
   steps: [
     { when: (s)=>!!s.flags["isle_anni_done"], jump: "later" },
     { text: "The door of the first dome has been propped open for the heat. Exactly in line with it, on the lawn, heels together, stands a girl in an immaculate black jacket and a red tie, with a small gray booklet open in one hand and a red pen in the other. The pen is not moving." },
@@ -2778,6 +2780,7 @@ scene("isle_anni", {
 });
 
 scene("isle_inya", {
+  background: "commons_room",   // in Bungalow 3
   steps: [
     { when: (s)=>!!s.flags["isle_inya_done"], jump: "later" },
     { text: "Bungalow 3 has bunny bunting over the door and three beds inside it. One is hidden behind a sheet hung from the rafters like a wall." },
@@ -2853,6 +2856,7 @@ scene("isle_inya", {
 });
 
 scene("isle_tomi", {
+  background: "commons_beach",   // Stufe von Bungalow 5
   steps: [
     { when: (s)=>!!s.flags["isle_tomi_done"], jump: "later" },
     { text: "Bungalow 5 has a hand-painted sign propped on its step: TRADES — ASK TOMI. Behind the sign, on the step itself, sits a small quick boy in a yellow bandana with a binder open on each knee and a pencil behind each ear." },
