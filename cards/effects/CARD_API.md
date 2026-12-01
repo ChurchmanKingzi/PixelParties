@@ -18536,6 +18536,43 @@ wessen Effekt sie sind."
   Potion). Für ANLEGEN ohne Katalogstatus (`untargetable` von Butterfly
   Cloud, Siren-Bindung, Divine Gift of Skill) fragt die Karte
   `heroNonDamageEffectBlocked` (dazu Resistance) und schreibt erst danach.
+  Dasselbe gilt für Felder IM Heldenstatus (`statuses.poisoned.deadly`,
+  `statuses.burned.permanent`, `statuses.frozen.duration`): erst das Tor,
+  dann schreiben (Deadly Poison, Luna Pele) bzw. `actionStatusVerlaengern`.
+
+#### ★ Engine-direkt: Kreatur-Zustände (1.12.2026)
+
+Status und Wirkungen an KREATUREN (`inst.counters.frozen`/`negated`/…,
+Begleitzähler `frozenDuration`/`…Unhealable`/`…AppliedBy`, Ziel-/Spott-
+und Schutzmarken `untargetable_*`, `softUntargetable_*`,
+`forcesTargeting*`, `*_immune`, `_…Immune`, `_monkeeShieldUntilTurn`,
+`sirenLinked`, `counters.buffs`) schreiben Skripte nicht selbst:
+
+* **Anlegen:** `applyCreatureStatus` / `actionNegateCreature` (eine
+  Namens-Quelle trägt ihre Seite in `sourceOwner`; ohne Angabe gilt der
+  laufende Effekt) / `actionAddCreatureBuff`.
+* **Entfernen:** `await engine.actionRemoveCreatureStatus(inst, status,
+  { sourceOwner, source })` — Tor `kreaturWertGesperrt` (art 'status'),
+  „unheilbar", Gift-Heilverbot, Begleitzähler, `onStatusRemoved`. Ende der
+  eigenen Wirkung (Water Golem ruht/geht): `natuerlichesEnde: true`.
+  Heilen mehrerer Status: `cleanseCreatureStatusesGefragt` (fragt jetzt
+  auch „unaffected by …", nicht nur das Schutzfenster).
+* **Verlängern:** `await engine.actionStatusVerlaengern(ziel, status, plus,
+  { sourceOwner, source })` (Held oder Kreatur; Yuki-Onna Stufe 4; Gon mit
+  `torGeprueft`, weil Teil des eben angelegten Frosts).
+* **Marken ohne Katalogstatus:** `await engine.actionKreaturWirkung(inst,
+  { feld: wert | undefined }, quelle, { sourceOwner, art, detail })`
+  (Thicket, Perfect Disguise, Resilient Monkee). Oder erst
+  `kreaturWertGesperrt(inst, quelle, { sourceOwner, art: 'link' … })`
+  fragen und danach mit Markierung schreiben (Deepsea Siren).
+* **Erlaubt mit `// engine-direkt-ok: <Grund>`:** Selbstwirkung der
+  eigenen Kreatur (Cardinal Beasts, Spott von Hardy Slime/Clown,
+  „cannot be Frozen"), laufende Aura der eigenen Karte an eigenen
+  Kreaturen (Censpartan, Sparkfly-Queen, Sun Sword), Begleitmarke NACH
+  einem Engine-Tor (Golden Wings, Petrifier, Cold Coffin, Guardian Beasts),
+  frische Instanz/Startwerte, Ablauf und Aufräumen. Eigene Zähler und
+  Merker (`_hopt…`, Bomb Counter, Stufen) sind Buchhaltung und brauchen
+  keine Markierung. Wächter: `test/engine-direkt-kreatur.test.js`.
 * **Erlaubte Direktzugriffe** (eigene Merker, Anzeige-Spiegel an der
   eigenen Karte, Status-Spiegel eines Anhängsels, dessen Anlegen schon
   geprüft ist, Kontroll-Zustand `charmed` selbst, Aufräumen, Ablauf,

@@ -220,7 +220,7 @@ module.exports = {
 
       // „Unaffected by all other cards and effects."
       inst.counters = inst.counters || {};
-      inst.counters._cardinalImmune = true;
+      inst.counters._cardinalImmune = true;   // engine-direkt-ok: Selbstwirkung — „unaffected by all other cards and effects" der eigenen Kreatur
 
       // Der Held dieser Zone wird negiert (echter, heilbarer Status) — es sei denn, er ist gerade status-immun (17.11.2026, JOH-01): dann liegt der Passagier wirkungslos da,
       // bis die Immunität endet (`statusAnhaengselAbgleichen`).

@@ -74,8 +74,12 @@ module.exports = {
           // re-trigger every onStatusApplied listener including a
           // mirrored Luna on the other side).
           if (target.statuses?.burned) {
-            if (!target.statuses.burned.permanent) {
-              target.statuses.burned.permanent = true;
+            // Engine-direkt (1.12.2026): das Aufwerten zu „for the rest of the game" ist eine Wirkung Lunas auf den Helden — Tor
+            // `heroNonDamageEffectBlocked` (Golden Apple & Co., Effekt-/Spell-Immunität, Resistance) vor dem Schreiben.
+            if (!target.statuses.burned.permanent
+                && !(await engine.heroNonDamageEffectBlocked(heroOwner, heroIdx, 'status_modify', { sourceOwner: pi, source: CARD_NAME }))
+                && target.statuses?.burned) {
+              target.statuses.burned.permanent = true;   // engine-direkt-ok: Marke am liegenden Burn NACH dem Tor `heroNonDamageEffectBlocked`
               engine.log('luna_pele_burn_upgrade', {
                 player: gs.players[pi]?.username,
                 target: target.name,

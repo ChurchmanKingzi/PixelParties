@@ -281,11 +281,13 @@ module.exports = {
       ) || target.cardInstance;
       if (!inst || inst.zone !== 'support') return false;
       // W71b (Al, 25.10.2026): Schutzfenster (Cool Rescuer Monia & Co.) VOR dem Schreiben; negiert = verbraucht, Kreatur unverändert.
-      if (!(await engine.kreaturBetroffen(inst, 'buff', 'Perfect Disguise', { sourceOwner: pi, detail: 'untargetable' }))) return true;
-      if (!inst.counters) inst.counters = {};
-      inst.counters.softUntargetable_by_opponent = 1;
-      inst.counters.softUntargetable_by_opponent_pi = oi;
-      inst.counters.softUntargetable_gegnerZug = true;   // W68a (s. oben)
+      // Engine-direkt (1.12.2026): über `actionKreaturWirkung` — davor auch „unaffected by all cards and effects" (Cardinal Beasts, Hot Skull Potato …).
+      const gewirkt = await engine.actionKreaturWirkung(inst, {
+        softUntargetable_by_opponent: 1,
+        softUntargetable_by_opponent_pi: oi,
+        softUntargetable_gegnerZug: true,   // W68a (s. oben)
+      }, { name: CARD_NAME, owner: pi }, { sourceOwner: pi, art: 'buff', detail: 'untargetable' });
+      if (!gewirkt) return true;
       engine.log('perfect_disguise', {
         player: ps.username, target: inst.name, type: 'creature',
       });

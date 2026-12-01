@@ -651,7 +651,7 @@ async function reviveCreature(engine, pi, chosen) {
   // Token-Zaehler VOR den Eintritts-Hooks setzen: der Loader entscheidet
   // ueber `_effectOverride`, welches Skript die Karte ueberhaupt hat.
   if (tokenState) {
-    Object.assign(newInst.counters, {
+    Object.assign(newInst.counters, {   // engine-direkt-ok: Token-Zustand der neu angelegten (wiederbelebten) Instanz
       ...tokenState,
       _cardDataOverride: tokenState._cardDataOverride
         ? { ...tokenState._cardDataOverride } : undefined,

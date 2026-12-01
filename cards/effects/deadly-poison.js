@@ -65,11 +65,13 @@ module.exports = {
       await engine._delay(ANIM_MS * 0.55);
 
       // Schutz: Effekt-Immunität / Anti Magic — die Marke ist ein Effekt auf den Helden.
-      if (engine.hasEffectImmunity?.(target.owner, target.heroIdx, CARD_NAME)) { engine.log('effect_immunity', { hero: hero.name, status: 'deadly_poison' }); return; }
       if (engine._isHeroSpellProtected?.(hero, CARD_NAME)) { engine.log('buff_blocked', { target: hero.name, buff: 'deadly_poison', reason: 'magic_immune', source: CARD_NAME }); return; }
+      // Engine-direkt (1.12.2026): das gemeinsame Tor für Nicht-Schaden-Wirkungen — Effekt-Immunität (wie bisher), dazu Golden Apple & Co. (Kontroll-Schutz),
+      // „unaffected by all Spells" und Resistance.
+      if (await engine.heroNonDamageEffectBlocked(target.owner, target.heroIdx, 'status_modify', { sourceOwner: pi, source: CARD_NAME })) return;
       if (!hero.statuses?.poisoned) return;                          // inzwischen geheilt (Kette)
 
-      hero.statuses.poisoned.deadly = { by: pi, appliedTurn: gs.turn };
+      hero.statuses.poisoned.deadly = { by: pi, appliedTurn: gs.turn };   // engine-direkt-ok: Marke am liegenden Gift NACH dem Tor `heroNonDamageEffectBlocked`
       engine.log('deadly_poison', { player: gs.players[pi]?.username, caster: wirker?.name, hero: hero.name });
       engine.sync();
     },

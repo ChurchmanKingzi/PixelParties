@@ -168,6 +168,7 @@ async function reagiereAufTod(ctx, opferName) {
 function setzeSchutzschirm(engine, inst) {
   if (!inst) return;
   const c = inst.counters || (inst.counters = {});
+  // engine-direkt-ok: Selbstwirkung — der Schirm der eigenen Kreatur
   c.forcesTargeting = true;
   c.forcesTargeting_creaturesOnly = true;
   c.buffs = c.buffs || {};

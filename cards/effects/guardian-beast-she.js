@@ -140,7 +140,7 @@ module.exports = {
           source: CARD_NAME,
         });
         if (applied) {
-          inst.counters.poisonPermanent = true;
+          inst.counters.poisonPermanent = true;   // engine-direkt-ok: Begleitmarke NACH dem Engine-Tor (`applyCreatureStatus`)
           engine.log('status_add', { target: inst.name, status: 'poisoned', owner: tgt.owner, by: CARD_NAME });
         }
       }

@@ -154,8 +154,11 @@ module.exports = {
         };
         await engine.runHooks('beforeCreatureAffected', hookCtx);
         if (hookCtx.cancelled) { engine.sync(); return true; }
+        const buffKey = 'skeleton_death_knight_negated';
+        const vorher = inst.counters?.buffs?.[buffKey];
         await engine.actionNegateCreature(inst, CARD_NAME, {
           gwSourceOwner: pi,   // W17b: eigene Kosten – Golden Wings schützt nur gegen den Gegner
+          sourceOwner: pi,     // Engine-direkt (1.12.2026): Seite der Quelle — Sparkfly Attendant, Board of Kings, Negations-Wächter
           expiresAtTurn: gs.turn + 2,
           expiresForPlayer: pi,
           cleansable: true,   // „This counts as a negative status effect."
@@ -167,10 +170,10 @@ module.exports = {
         // expires — extending the buff's `clearCountersOnExpire`
         // list with `_dkSilenced` makes the engine's expiry path
         // remove it automatically.
-        if (inst.counters) inst.counters._dkSilenced = 1;
-        const buffKey = 'skeleton_death_knight_negated';
+        // Engine-direkt (1.12.2026): nur, wenn die Negierung wirklich gehaftet hat (neuer Buff) — sonst trug eine geschützte Kreatur das Abzeichen ohne Wirkung.
         const buff = inst.counters?.buffs?.[buffKey];
-        if (buff) {
+        if (buff && buff !== vorher) {
+          inst.counters._dkSilenced = 1;
           buff.clearCountersOnExpire = [...(buff.clearCountersOnExpire || []), '_dkSilenced'];
         }
         engine.log('skeleton_death_knight_silence', {

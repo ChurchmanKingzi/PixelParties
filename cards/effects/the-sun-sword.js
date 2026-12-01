@@ -73,7 +73,7 @@ function abgleichen(engine, ausserId) {
       if (buff?.source === 'The Sun Sword') continue;
       // Eigene Immunitaet der Kreatur (SnowItAll …) merken: sie bleibt, wenn das Schwert geht.
       const nativ = !!inst.counters.freeze_immune && !buff;
-      inst.counters.freeze_immune = 1;
+      inst.counters.freeze_immune = 1;   // engine-direkt-ok: Stempel-Abgleich der Dauerwirkung (W16e), Cute-Conversion-Schutz in `soll`
       if (!inst.counters.buffs) inst.counters.buffs = {};
       if (!buff) inst.counters.buffs.freeze_immune = { source: 'The Sun Sword', nativ };   // engine-direkt-ok: Stempel-Abgleich (W16e), Cute-Conversion-Schutz in `soll`
     } else if (buff?.source === 'The Sun Sword') {   // engine-direkt-ok: Abgleich — nur der eigene Stempel fällt
@@ -106,11 +106,13 @@ async function thawAll(engine, pi, inst = null) {
   }
 
   // Creatures
-  for (const inst of engine.cardInstances) {
-    if ((inst.controller ?? inst.owner) !== pi || inst.zone !== 'support' || !inst.counters.frozen) continue;
-    delete inst.counters.frozen;
-    engine._broadcastEvent('play_zone_animation', { type: 'thaw', owner: pi, heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot });
-    engine.log('thaw', { target: inst.name, by: 'The Sun Sword' });
+  for (const k of [...engine.cardInstances]) {
+    if ((k.controller ?? k.owner) !== pi || k.zone !== 'support' || !k.counters?.frozen) continue;
+    // Engine-direkt (1.12.2026): Auftauen über die Engine — „unaffected by …", Schutzfenster (Monia), unheilbarer Frost (Cold Coffin), Begleitzähler
+    // (`frozenDuration` blieb sonst liegen) und `onStatusRemoved`-Zuhörer.
+    if (!(await engine.actionRemoveCreatureStatus(k, 'frozen', { sourceOwner: pi, source: { name: 'The Sun Sword', owner: pi } }))) continue;
+    engine._broadcastEvent('play_zone_animation', { type: 'thaw', owner: pi, heroIdx: k.heroIdx, zoneSlot: k.zoneSlot });
+    engine.log('thaw', { target: k.name, by: 'The Sun Sword' });
   }
 }
 

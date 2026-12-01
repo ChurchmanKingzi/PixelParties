@@ -230,7 +230,7 @@ module.exports = {
     }
     for (const inst of geliehen) {
       if (!inst.counters) inst.counters = {};
-      inst.counters._effectLockedTurn = engine.gs.turn;
+      inst.counters._effectLockedTurn = engine.gs.turn;   // engine-direkt-ok: Nutzungssperre aus der eigenen Regel („cannot be used another time"), Buchhaltung wie `hoptUsed`
       if (!engine.gs.hoptUsed) engine.gs.hoptUsed = {};
       engine.gs.hoptUsed[`creature-effect:${inst.id}`] = engine.gs.turn;
     }

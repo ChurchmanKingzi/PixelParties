@@ -224,10 +224,13 @@ module.exports = {
           }
         } else {
           const inst = tgt.cardInstance;
-          // W71b (Al, 25.10.2026): das Anhängen des umgeleiteten Status ist ein Effekt dieser Karte auf die Zielkreatur — Schutzfenster (Cool Rescuer Monia & Co.) VOR dem Schreiben.
-          if (inst && engine.canApplyCreatureStatus(inst, sName)
-              && await engine.kreaturBetroffen(inst, 'status', { name: 'Cactus Creature', owner: pi }, { sourceOwner: pi, statusName: sName })) {
-            inst.counters[sName] = 1;
+          // Engine-direkt (1.12.2026): das Anhängen des umgeleiteten Status läuft über `applyCreatureStatus` — Immunitäten, Schutzfenster (Cool Rescuer Monia & Co.),
+          // Verursacher, Gift-Stapel und `onStatusApplied`-Zuhörer (vorher nur die nackte Marke `counters[status] = 1`).
+          if (inst && (!inst.counters?.[sName] || sName === 'poisoned')) {
+            await engine.applyCreatureStatus(inst, sName, {
+              source: { name: 'Cactus Creature', owner: pi }, sourceOwner: pi,
+              addStacks: sName === 'poisoned', _fromSurpriseRedirect: true, _skipReactionCheck: true,
+            });
           }
         }
       }
