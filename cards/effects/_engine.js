@@ -31593,8 +31593,43 @@ this._deathWatch = (this._deathWatchStack || []).length
     return { ok: true, plan };
   }
 
+  /**
+   * ★ FREMDE ZIELWAHL („as if redirected", Shield of Wisdom unter Telekinesis/Sabrina, Vorgabe des Autors 1.12.2026) — Gegenstueck zum Leih-Weg
+   * (`reactivateCreatureEffect(…, { borrowed: true })`), der die Kontrolle uebergibt. Hier laeuft der aktive Effekt der Creature fuer ihren
+   * KONTROLLEUR: „du"/„Gegner", Deck, Hand, Gold, Schadensquelle bleiben seine (Dragolfin rechnet mit SEINEM Deck). NUR die Zielwahlen des Effekts
+   * trifft `waehlerIdx` — jede Zielabfrage, die der Effekt selbst an seinen Kontrolleur stellt (`ctx.promptDamageTarget`, `ctx.promptMultiTarget`,
+   * `engine.promptEffectTarget(ctx.cardOwner, …)`), geht an den Waehler (`_fremdeZielwahl`, Weiche in `promptEffectTarget`). Die Creature selbst ist
+   * dabei kein Ziel („except the attacking Creature itself"). Andere Abfragen (Ja/Nein, Optionen, Galerien) und Abfragen fremder Karten in Hooks
+   * bleiben, wo sie sind. Das Einmal-Limit gilt wie bei einer regulaeren Aktivierung: eine verbrauchte/gesperrte Creature ist nicht einsetzbar
+   * (`kreaturEffektFremdEinsetzbar`), nach dem Lauf ist die Rundensperre (`creature-effect:<id>`, sofern das Skript sie nicht selbst fuehrt) und die
+   * Partie-Grenze verbraucht. Keine Aktion, keine Kosten, kein Beschwoerungs-Schlaf (der Besitzer aktiviert nicht selbst). Unabbrechbar wie jede
+   * zugesagte Wiederholung.
+   * @returns {Promise<boolean>} ob der Effekt durchlief
+   */
+  async kreaturEffektMitFremderZielwahl(inst, waehlerIdx) {
+    if (!this.kreaturEffektFremdEinsetzbar(inst)) return false;
+    return this.reactivateCreatureEffect(inst, this.kontrolleurVon(inst), { fremdeZielwahl: waehlerIdx, stempeln: true, _kontrolleGeliehen: true });
+  }
+
+  /** Kann der aktive Effekt dieser Creature JETZT fuer ihren Kontrolleur laufen (fremde Zielwahl)? Dieselben Sperren wie `reactivateCreatureEffect` mit `stempeln`. */
+  kreaturEffektFremdEinsetzbar(inst) {
+    if (!inst || inst.zone !== ZONES.SUPPORT || inst.faceDown) return false;
+    const script = loadCardEffect(inst.name);
+    if (!script?.creatureEffect || typeof script.onCreatureEffect !== 'function') return false;
+    if ((inst.counters?.negated || inst.counters?.nulled) && !this._creatureNegationProof(inst)) return false;
+    if (this.isCreatureEffectSuppressed(inst) || this.isCreatureActiveEffectLocked(inst)) return false;
+    if (inst.counters?._effectLockedTurn === this.gs.turn) return false;
+    if (this.gs.hoptUsed?.[`creature-effect:${inst.id}`] === this.gs.turn) return false;
+    if (this.oncePerGameEffectUsed(this.kontrolleurVon(inst), script, inst.counters?._effectOverride || inst.name)) return false;
+    if (typeof script.canActivateCreatureEffect === 'function') {
+      try { if (!script.canActivateCreatureEffect(this._createContext(inst, {}))) return false; } catch { return false; }
+    }
+    return true;
+  }
+
   async reactivateCreatureEffect(inst, playerIdx, opts = {}) {
     if (!inst || inst.zone !== ZONES.SUPPORT) return false;
+    if (opts.stempeln && !this.kreaturEffektFremdEinsetzbar(inst)) return false;   // fremde Zielwahl: Einmal-Limit wird geprueft (s. o.)
     if (!opts._kontrolleGeliehen) {   // N3-04 (W24): geliehene Gegnerkreatur → Effekt fuer den Nutzer
       const undo = this._leiheKontrolle(inst, playerIdx);
       if (undo) { try { return await this.reactivateCreatureEffect(inst, playerIdx, { ...opts, _kontrolleGeliehen: true }); } finally { undo(); } }
@@ -31638,7 +31673,15 @@ this._deathWatch = (this._deathWatchStack || []).length
     // v749: vorgezogener Plan aus `prepareCreatureEffectFor`. Liegt er
     // an, ueberspringt das Skript seine Zielwahl und wirkt nur noch.
     if (opts.plan != null) ctx.plan = opts.plan;
-    if (opts.skipHopt !== false) ctx._skipCreatureEffectHopt = true;
+    // Fremde Zielwahl (`stempeln`): wie eine regulaere Aktivierung — nur das Skript selbst darf die Rundensperre auslassen (3-Headed Giant u. ae.).
+    if (!opts.stempeln && opts.skipHopt !== false) ctx._skipCreatureEffectHopt = true;
+
+    // Fremde Zielwahl: die Zielabfragen DIESES Effekts an seinen Kontrolleur gehen an den Waehler (Weiche in `promptEffectTarget`).
+    const _vorigeFremdeWahl = this._fremdeZielwahl;
+    const _negStand = this.negationsStand();
+    if (Number.isInteger(opts.fremdeZielwahl)) {
+      this._fremdeZielwahl = { instId: inst.id, cardName: inst.name, besitzer: playerIdx, waehler: opts.fremdeZielwahl };
+    }
 
     this._promptCardStack.push(inst.name);
     const prevSrc = this._currentEffectSource;
@@ -31677,6 +31720,15 @@ this._deathWatch = (this._deathWatchStack || []).length
       this._promptCardStack.pop();
       this._currentEffectSource = prevSrc;
       this._activeCreatureEffect = prevAktiv;
+      this._fremdeZielwahl = _vorigeFremdeWahl;
+    }
+    if (opts.stempeln && (resolved !== false || this.negiertSeit(_negStand))) {
+      // Einmal-Limit verbraucht wie bei der regulaeren Aktivierung (server.js `doActivateCreatureEffect`; auch bei Negation nach der Zielwahl).
+      if (!ctx._skipCreatureEffectHopt) {
+        if (!this.gs.hoptUsed) this.gs.hoptUsed = {};
+        this.gs.hoptUsed[`creature-effect:${inst.id}`] = this.gs.turn;
+      }
+      this.markOncePerGameEffect(playerIdx, script, inst.counters?._effectOverride || inst.name);
     }
     if (resolved !== false) {
       try { await this._processBleedAfterCreatureEffect(inst); }
@@ -35182,6 +35234,19 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Sofort mit "abgebrochen" zurueck, damit die alte Kette schnell
     // auslaeuft statt auf eine Antwort zu warten, die nie kommt.
     if (this._aborted) return null;
+    // ★ FREMDE ZIELWAHL (`kreaturEffektMitFremderZielwahl`, Shield of Wisdom unter Telekinesis/Sabrina): fragt der laufende aktive Effekt der Creature
+    // seinen Kontrolleur nach Zielen, waehlt stattdessen der Waehler — Kontrolle und „du/Gegner" des Effekts bleiben unberuehrt. Nur waehrend genau dieses
+    // Effekts (`_activeCreatureEffect` + `_currentEffectSource`; Hooks fremder Karten setzen ihre eigene Quelle) und nicht in Umleitungsfenstern.
+    // Die Creature selbst ist kein Ziel („except the attacking Creature itself").
+    {
+      const fz = this._fremdeZielwahl;
+      if (fz && playerIdx === fz.besitzer && !this._inRedirectWindow
+          && this._activeCreatureEffect?.instId === fz.instId
+          && this._currentEffectSource?.cardType === 'CreatureEffect' && this._currentEffectSource?.cardName === fz.cardName) {
+        playerIdx = fz.waehler;
+        if (Array.isArray(validTargets)) validTargets = validTargets.filter(t => !((t?.cardInstance || t?._cardInstance)?.id === fz.instId));
+      }
+    }
     if (!validTargets || validTargets.length === 0) return [];
     // ★ HELD ALS KREATUR (Hulijing): selbst gebaute Listen bieten die aufliegende Kreatur nicht an (sie kann nirgendwohin bewegt werden; die zentralen Sammler setzen sie bewusst selbst dazu).
     require('./_hero-creature-shared').entferneFremdeUeberlagerungen(validTargets);
