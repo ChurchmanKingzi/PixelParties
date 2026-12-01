@@ -131,7 +131,7 @@ function grantInheritedAbility(queenInst, sourceName) {
   else if (sourceName === 'Sparkfly Worker')    { gifts.worker    = true; giftKey = 'worker'; }
   else if (sourceName === 'Sparkfly Attendant') {
     gifts.attendant = true;
-    queenInst.counters._oppEffectImmune = 1;
+    queenInst.counters._oppEffectImmune = 1;   // engine-direkt-ok: Geschenk der eigenen Sparkfly-Karte an die eigene Queen (Teil ihres Kartentexts, kein Zugriff von außen)
     queenInst.counters._sparkflyAttendantGift = 1;
     giftKey = 'attendant';
   }
@@ -183,19 +183,20 @@ function refreshAttendantAura(engine, playerIdx, opts = {}) {
     if ((inst.controller ?? inst.owner) !== playerIdx) continue;
     if (!inst.counters) inst.counters = {};
 
+    // engine-direkt-ok: laufende Aura des eigenen Attendant an der eigenen Queen — Abgleich beim Lesen (setzen/fallen lassen), kein Effekt-Zugriff
     if (hasAttendant) {
       inst.counters._oppEffectImmune = 1;
       inst.counters._oppDamageImmune = 1;
       inst.counters._sparkflyAttendantAura = 1;
     } else if (inst.counters._sparkflyAttendantAura) {
       delete inst.counters._sparkflyAttendantAura;
-      delete inst.counters._oppDamageImmune;
+      delete inst.counters._oppDamageImmune;   // engine-direkt-ok: Aura-Abgleich (Attendant weg/negiert)
       // Strip non-damage opp immunity ONLY if the gift isn't keeping
       // it on. The gift sets both `_oppEffectImmune` and the
       // `_sparkflyAttendantGift` marker; if the marker is present,
       // the flag stays.
       if (!inst.counters._sparkflyAttendantGift) {
-        delete inst.counters._oppEffectImmune;
+        delete inst.counters._oppEffectImmune;   // engine-direkt-ok: Aura-Abgleich (Attendant weg/negiert)
       }
     }
   }

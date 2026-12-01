@@ -91,7 +91,7 @@ function _clearLinkFlags(engine, linked) {
   if (linked.type === 'creature') {
     const c = linked.inst.counters;
     if (c) {
-      delete c.sirenLinked;
+      delete c.sirenLinked;   // engine-direkt-ok: Aufräumen — die Bindung endet mit der Siren
       delete c._sirenLinkedToName;
     }
   } else if (linked.type === 'hero') {
@@ -147,10 +147,18 @@ module.exports = {
         engine.sync();
         return;
       }
+      // Engine-direkt (1.12.2026): dasselbe für eine gewählte KREATUR — „unaffected by …" (Cardinal Beasts, Golden Wings, Sparkfly, Rook/Board of Kings,
+      // Spell-Immunität) und das Schutzfenster (Cool Rescuer Monia & Co.); prallt es ab, entsteht keine Bindung (vorher band die Siren ganz ohne Tor).
+      if (target.type !== 'hero' && target.cardInstance
+          && await engine.kreaturWertGesperrt(target.cardInstance, { name: CARD_NAME, owner: ctx.cardOwner }, { sourceOwner: ctx.cardOwner, art: 'link', detail: 'siren_link' })) {
+        engine.log('deepsea_siren_link_blocked', { target: target.cardName });
+        engine.sync();
+        return;
+      }
 
       // Siren's own link flags — lets the Linked badge paint on this
       // Siren with the partner's name in the tooltip.
-      c.sirenLinked = 1;
+      c.sirenLinked = 1;   // engine-direkt-ok: Abzeichen an der eigenen Siren
       c._sirenLinkedToName = target.cardName;
 
       if (target.type === 'hero') {
@@ -167,7 +175,7 @@ module.exports = {
         c._sirenLinkType = 'creature';
         c._sirenLinkInstId = target.cardInstance.id;
         target.cardInstance.counters = target.cardInstance.counters || {};
-        target.cardInstance.counters.sirenLinked = 1;
+        target.cardInstance.counters.sirenLinked = 1;   // engine-direkt-ok: Abzeichen der Bindung, Tor `kreaturWertGesperrt` oben
         target.cardInstance.counters._sirenLinkedToName = CARD_NAME;
       }
 

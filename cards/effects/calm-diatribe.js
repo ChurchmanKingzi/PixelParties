@@ -112,7 +112,7 @@ function ensureCalmProviders(engine) {
       if (hat) return;
       const inst = engine._trackCard(CARD_NAME, pi, 'discard', hi, -1);
       inst.counters = inst.counters || {};
-      Object.assign(inst.counters, { _calmHero: hi, _grantSeite: pi, _calmTurn: -1, _calmLive: true });
+      Object.assign(inst.counters, { _calmHero: hi, _grantSeite: pi, _calmTurn: -1, _calmLive: true });   // engine-direkt-ok: eigene Merker der Karte
     });
   }
 }
@@ -176,7 +176,7 @@ module.exports = {
       // Die Instanz traegt die Zusage und lebt in der Ablage weiter.
       inst.heroIdx = ziel.heroIdx;
       inst.counters = inst.counters || {};
-      Object.assign(inst.counters, { _calmHero: ziel.heroIdx, _grantSeite: ziel.owner, _calmTurn: gs.turn, _calmLive: true, _calmGranted: false });
+      Object.assign(inst.counters, { _calmHero: ziel.heroIdx, _grantSeite: ziel.owner, _calmTurn: gs.turn, _calmLive: true, _calmGranted: false });   // engine-direkt-ok: eigene Merker der Karte
       gs._spellKeepInstance = true;
       engine.log('calm_diatribe', { hero: hero.name });
       engine.sync();

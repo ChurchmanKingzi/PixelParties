@@ -165,7 +165,7 @@ module.exports = {
         });
         // Kreaturen-Status sind blosse Praesenz-Flaggen — der Marker
         // kommt als Begleitzaehler daneben, wie bei Baihu.
-        if (applied) inst.counters._petrified = 1;
+        if (applied) inst.counters._petrified = 1;   // engine-direkt-ok: Begleitmarke NACH dem Engine-Tor (`applyCreatureStatus`), fällt mit dem Stun
       }
 
       engine.log('petrifier', {

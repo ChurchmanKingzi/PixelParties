@@ -222,14 +222,17 @@ module.exports = {
     if (!ctx._borrowedUse) markInvestHopt(engine.gs, ctx.card);   // W13 (Al, Rueckfrage 9)
     // v349: Auftritt erst nach bestaetigter Zielwahl (Muster Book of Doom).
     engine.announceActiveEffect();
-    if (!ziel.counters) ziel.counters = {};
     // Selbst ablaufender Marker: die Engine wertet ihn in der
     // Schadensstapel-Schleife aus und laesst ihn von allein verfallen.
     // Deshalb haelt der Schutz auch, wenn Resilient Monkee das Brett
     // verlaesst — und braucht keinen Aufraeum-Hook.
     // `gs.turn` zaehlt je HALBZUG hoch, der naechste eigene Zug ist
     // also turn + 2.
-    ziel.counters._monkeeShieldUntilTurn = engine.gs.turn + 2;
+    // Engine-direkt (1.12.2026): der Schild ist eine Wirkung auf die gewählte Kreatur — `actionKreaturWirkung` fragt „unaffected by …"
+    // und das Schutzfenster (Cool Rescuer Monia & Co.); prallt er ab, ist der Effekt verbraucht (Kosten bezahlt), die Kreatur unverändert.
+    const gewirkt = await engine.actionKreaturWirkung(ziel, { _monkeeShieldUntilTurn: engine.gs.turn + 2 },
+      ctx.card || { name: CARD_NAME, owner: pi }, { sourceOwner: pi, art: 'buff', detail: 'damage_shield' });
+    if (!gewirkt) { engine.sync(); return true; }
     // v347: Schild-Animation am Ziel. Der KLANG haengt am Log-Ereignis
     // `resilient_monkee_shield` (zentrale Zuordnung in app-shared.jsx),
     // nicht hier — so klingt es auch beim Zuschauer und im Wiederholer.

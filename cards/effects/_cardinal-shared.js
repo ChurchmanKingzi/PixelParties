@@ -47,7 +47,7 @@ function cardinalNameImmun(engine, inst) {
 function _setCardinalImmune(ctx) {
   const inst = ctx.card;
   if (inst && CARDINAL_NAMES.includes(inst.name)) {
-    inst.counters._cardinalImmune = true;
+    inst.counters._cardinalImmune = true;   // engine-direkt-ok: Selbstwirkung — „unaffected by all cards and effects" der eigenen Kreatur
   }
 }
 

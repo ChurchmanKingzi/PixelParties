@@ -174,7 +174,7 @@ module.exports = {
     // lockstep with the buff. `negated_placement` parallels the flag
     // `actionPlaceCreature` would set under `negateEffects: true`,
     // keeping placement-style negate state consistent.
-    res.inst.counters.negated_placement = 1;
+    res.inst.counters.negated_placement = 1;   // engine-direkt-ok: Teil der eigenen Beschwörungsregel („negate its effects") an der eben beschworenen Kreatur
     await engine.actionAddCreatureBuff(res.inst, NEGATED_BUFF, {
       // `gs.turn` zaehlt pro Spielerwechsel: naechste eigene Runde = +2.
       expiresAtTurn: engine.gs.activePlayer === pi ? engine.gs.turn + 2 : engine.gs.turn + 1,

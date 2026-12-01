@@ -55,6 +55,7 @@ function inEigenerZone(engine, inst, holder) {
 }
 
 /** Den Immunschild für die eigene Wirkung ablegen / wieder aufsetzen. */
+// engine-direkt-ok: Selbstwirkung — der eigene „unaffected"-Schild der Kreatur, nur für ihre eigene Wirkung kurz abgelegt
 const schildAb = (inst) => { if (inst?.counters) delete inst.counters._cardinalImmune; };
 const schildAuf = (inst) => { if (inst?.counters) inst.counters._cardinalImmune = 1; };
 

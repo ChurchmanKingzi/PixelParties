@@ -63,21 +63,14 @@ function istGefroren(engine, ziel) {
   return !!(ziel.inst && ziel.inst.zone === 'support' && ziel.inst.counters?.frozen);
 }
 
-function frostVerlaengern(engine, ziel, plus) {
-  if (ziel.type === 'hero') {
-    const fr = engine.gs.players[ziel.owner]?.heroes?.[ziel.heroIdx]?.statuses?.frozen;
-    if (!fr) return false;
-    if (typeof fr === 'object') fr.duration = (fr.duration || 1) + plus;
-    else {
-      const neu = engine.gs.players[ziel.owner].heroes[ziel.heroIdx].statuses.frozen = { duration: 1 + plus };   // engine-direkt-ok: Form-Normalisierung eines liegenden Frosts (Altform `true`) beim Verlängern
-      engine._heldenStatusVerursacher(neu, {});   // v1399: laufende Effektquelle
-    }
-    return true;
-  }
-  const c = ziel.inst?.counters;
-  if (!c?.frozen) return false;
-  c.frozenDuration = (c.frozenDuration || 1) + plus;
-  return true;
+/**
+ * „Frozen for N additional turns" — Engine-direkt (1.12.2026): das Verlängern ist eine eigene Wirkung auf das Ziel und läuft über
+ * `engine.actionStatusVerlaengern` (Tor mit Quelle: Golden Apple & Co., Resistance, Effekt-/Spell-Immunität am Helden; „unaffected by …" und
+ * Schutzfenster an der Kreatur). `{ sourceOwner, source }` nennen die wirkende Seite und Karte.
+ * @returns {Promise<boolean>}
+ */
+async function frostVerlaengern(engine, ziel, plus, { sourceOwner, source } = {}) {
+  return engine.actionStatusVerlaengern(ziel, 'frozen', plus, { sourceOwner, source });
 }
 
 /**

@@ -44,7 +44,7 @@ function abgangsBetrag(engine, abgehend, schluessel) {
   }
   const betrag = oberste.counters?.[schluessel] || 0;
   if (oberste !== abgehend) {
-    oberste.counters[schluessel] = abgehend.counters?.[schluessel] || 0;
+    oberste.counters[schluessel] = abgehend.counters?.[schluessel] || 0;   // engine-direkt-ok: Stufenbonus-Buchhaltung des eigenen Stapels
   }
   return betrag;
 }
