@@ -7532,6 +7532,8 @@ function sendGameState(room, playerIdx, extra) {
   }
   state.stateSeq = (room._stateSeq = (room._stateSeq || 0) + 1);
   if (sig !== null) _zustandsCache.set(p, { socketId: p.socketId, sig });
+  // Merker fuer `engine._delay`: zeigt der zuletzt verschickte Zustand eine laufende Aufloesung (Eingabesperre des Clients aktiv)?
+  if (room.engine) room.engine._sperreGemeldet = !!room.engine.aufloesungLaeuft?.();
   io.to(p.socketId).emit('game_state', state);
 }
 
@@ -9149,6 +9151,16 @@ async function doPlayArtifact(room, pi, { cardName, handIndex, heroIdx, zoneSlot
 
   const cardData = getCardDB()[cardName];
   if (!cardData || cardData.cardType !== 'Artifact') return false;
+  // ★ ZIELZONE IST PFLICHT (1.12.2026, Auftrag „Equip ohne Zielzone darf nicht spielbar sein"): Ausruestung und Artifact Creatures
+  // brauchen einen Ziel-Helden (Ganzzahl ≥ 0) und eine Zielzone (0–2, oder -1 = „Engine waehlt den ersten freien Platz", das schicken
+  // Drag auf den Helden und die CPU). Fehlte `zoneSlot`, lief der Wurf bis zum Bezahlen durch und die Karte landete in
+  // `supportZones[h]["undefined"]` — Gold weg, Ausruestung verloren. Abgelehnt wird hier, VOR Gold, Handentnahme und Kette.
+  {
+    const _subZ = (cardData.subtype || '').toLowerCase();
+    const _legtAb = _subZ === 'equipment' || _subZ.split('/').some(t => t.trim() === 'creature');
+    if (_legtAb && !(Number.isInteger(heroIdx) && heroIdx >= 0
+        && Number.isInteger(zoneSlot) && zoneSlot >= -1 && zoneSlot < 3)) return false;
+  }
   // Z6 (M01-10, S01-19): Namenssperre (Inventing Lv3, Divine Gift of Creation …) auch fuer Ausruestung.
   if (ps._creationLockedNames?.has(baseCardName(cardName))) return false;
 
@@ -10935,6 +10947,8 @@ async function doActivateCreatureEffect(room, pi, { heroIdx, zoneSlot, charmedOw
   // B1/S3: Blinded auch serverseitig — dieselbe Prüfung wie in `getActivatableCreatures` (Spielgestalter-Entscheidung 16.11.2026: Kreatur ODER ihr Wirtsheld geblendet UND der Effekt kann NUR
   // gegnerische Ziele wählen — `blindedKreaturGesperrt`). Vorher sperrte nur die Angebotsliste: ein direkter Aufruf (veralteter Client, Skript) aktivierte den Effekt trotz Blendung. (`anyPlayer`: wie die Liste ohne Blendungsprüfung.)
   if (!anyPlayer && room.engine.blindedKreaturGesperrt(inst, pi, effectName, script)) return false;
+  // Boris beim Gegner (Klauseln 1+2): Steal-/Kontroll-Kreatur-Effekte (Spirit of the Heart-Bow) auch auf dem Socket-Weg — Gegenstueck zu `getActivatableCreatures`.
+  if (room.engine.isBorisBlocked(script, pi)) return false;
   // ★ EINMAL PRO SPIEL FUER DEN EFFEKT (v1030, Als Auftrag 12.9.).
   // Eigener Schluessel (`effect:…`), damit „1 Beschwoerung je Partie"
   // und „1 Aktivierung je Partie" nebeneinander stehen koennen.
@@ -12882,6 +12896,8 @@ async function doActivateHeroEffect(room, pi, { heroIdx, charmedOwner, chosenEff
   for (let i = availableEffects.length - 1; i >= 0; i--) {
     const e = availableEffects[i];
     if (!e.trueFormRevert && room.engine.blindedEffektGesperrt(pi, heroOwner, heroIdx, e.name, { script: e.script })) availableEffects.splice(i, 1);
+    // Boris beim Gegner (Klauseln 1+2): Steal-/Kontroll-Heldeneffekte (Enigma, Molinda …) auch auf dem Socket-Weg gesperrt — Gegenstueck zu `getActiveHeroEffects`.
+    else if (!e.trueFormRevert && room.engine.isBorisBlocked(e.script, pi)) availableEffects.splice(i, 1);
   }
   if (availableEffects.length === 0) return false;
 
@@ -16683,6 +16699,7 @@ io.on('connection', (socket) => {
     if (!room?.gameState) return;
     const pi = room.gameState.players.findIndex(ps => ps.userId === currentUser.userId);
     if (pi < 0) return;
+    if (room.engine?.eingabeGesperrt?.()) return;   // lehnt die Eingabesperre unten sofort ab (eigene Rueckmeldung)
     const zaehler0 = room._stateSeq || 0;
     const start = Date.now();
     const pruefen = () => {
@@ -16706,6 +16723,22 @@ io.on('connection', (socket) => {
       sendGameStateErzwungen(room, pi);
     };
     setTimeout(pruefen, AKTION_VERWORFEN_NACH_MS);
+  });
+  // ★ EINGABESPERRE WAEHREND EINER AUFLOESUNG (1.12.2026, Muscle Training): spielt die Engine gerade eine Aufloesung ab (Animation,
+  // Pause) und wartet auf niemanden (`engine.eingabeGesperrt`), haetten die Handler die Aktion ohnehin abgewiesen (Wiedereintritts-
+  // Riegel `_resolvingCard`, Kettensperre, Phasensperre) — STILL: die Rueckmeldung oben griff nicht, weil die Aufloesung selbst danach
+  // einen neuen Zustand schickt. Belegt: ein Quick Attack 0,4 s nach Muscle Training (1,6 s Hantel-Animation) verschwand spurlos.
+  // Jetzt wird die Aktion hier gar nicht erst ausgefuehrt (kein Handler laeuft parallel zur Aufloesung) und SOFORT abgelehnt:
+  // `action_rejected` mit `grund: 'busy'` plus erzwungener Zustand — der Client zeigt die Ablehnung und hat den Serverstand.
+  // Bewusst nicht gepuffert: ein Doppelklick waehrend der Animation darf nicht nachtraeglich zur zweiten Aktion werden.
+  socket.use(([ereignis, nutzlast], next) => {
+    if (!currentUser || !AKTIONS_EREIGNISSE.has(ereignis)) return next();
+    const room = rooms.get(nutzlast && nutzlast.roomId);
+    if (!room?.gameState || !room.engine?.eingabeGesperrt?.()) return next();
+    const pi = room.gameState.players.findIndex(ps => ps.userId === currentUser.userId);
+    if (pi < 0) return next();
+    socket.emit('action_rejected', { action: ereignis, grund: 'busy' });
+    sendGameStateErzwungen(room, pi);
   });
   // Skill Test: vor jedem Spielereignis die zur Aktion passende Phase einstellen
   // (Main für freie Effekte, Action für die Haupt-Aktion) — siehe skilltest/rounds.js.

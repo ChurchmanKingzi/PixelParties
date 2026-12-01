@@ -90,6 +90,10 @@ module.exports = {
     }
 
     // ── 2. Optional Creature bounce ──
+    // BORIS-SPERRE (Klausel 1, Autor 1.12.2026): steht beim Gegner ein wirksamer Boris, sind Creatures, die URSPRÜNGLICH dem Gegner
+    // gehören (`kartenBesitzerVon`, egal wer sie gerade kontrolliert; auch Tokens), keine Ziele — nur der Bounce-Teil, das Gold bleibt.
+    // Eigene Creatures (auch auf der Gegnerseite) bleiben wählbar. Ohne gültiges Ziel entfällt die Wahl.
+    const borisGegner = engine.borisHidesOpponentSide?.(pi) === true ? engine.opponentOf(pi) : -1;
     const targets = [];
     for (let p = 0; p < engine.playerCount(); p++) {
       for (const t of engine.getCreatureTargets(p)) {
@@ -97,6 +101,7 @@ module.exports = {
         if (!inst) continue;
         if (inst.faceDown) continue;
         if (inst.counters?.immovable) continue;
+        if (borisGegner >= 0 && engine.kartenBesitzerVon(inst) === borisGegner) continue;
         targets.push(t);
       }
     }

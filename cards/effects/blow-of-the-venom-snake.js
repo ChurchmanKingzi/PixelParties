@@ -4,7 +4,7 @@
 //  Deals damage equal to the user's BASE ATK.
 //  If the target is NOT already Poisoned,
 //  inflict Poison (1 stack, 2 if 2nd Attack,
-//  3 if 3rd Attack this turn).
+//  3 if exactly the 3rd Attack this turn; 4th+ → 1).
 //
 //  Animation (Pixelart, public/app-fx-61.jsx): Der Held DASHT mit der Ramm-Figur BIS ZUM Ziel (`play_ram_animation`, `durch: false`,
 //  `trailType: 'poison'` = giftgrüne Nachbilder nur auf dem Hinweg); im Moment des Kontakts (Bild 0 der Zonen-Animation) stoßen zwei
@@ -41,7 +41,9 @@ module.exports = {
 
       const baseAtk = hero.baseAtk || 0;
       const attackNumber = (ps.attacksPlayedThisTurn || 0) + 1;
-      const poisonStacks = attackNumber >= 3 ? 3 : attackNumber >= 2 ? 2 : 1;
+      // GENAU die 2. bzw. 3. Attack des Zuges (Autor 1.12.2026, wie Ferocious Tiger Kick / Strong Ox Headbutt mit demselben Zähler):
+      // ab der 4. Attack gilt wieder der Grundwert 1 — vorher gab `>= 3` jeder weiteren Attack 3 Stacks.
+      const poisonStacks = attackNumber === 3 ? 3 : attackNumber === 2 ? 2 : 1;
 
       let desc = `Deal ${baseAtk} base ATK damage. Poison target (${poisonStacks} stack${poisonStacks > 1 ? 's' : ''} = ${poisonStacks * 30} dmg/turn).`;
 
