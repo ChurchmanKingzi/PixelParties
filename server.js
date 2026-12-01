@@ -21982,9 +21982,15 @@ io.on('connection', (socket) => {
   });
 
   // ── Retry puzzle/tutorial: clean up current game and immediately restart ──
-  socket.on('retry_puzzle', () => {
+  socket.on('retry_puzzle', ({ roomId } = {}) => {
     if (!currentUser) return;
-    const activeRoomId = activeGames.get(currentUser.userId);
+    // Der Raum kommt aus der Aktiv-Liste ODER (Rückfall) aus der Raumkennung des Clients, sofern er dem Spieler gehört: ein Puzzle, das per `leave_game` aufgegeben wurde, hat den
+    // Aktiv-Eintrag schon verloren — der Retry-Knopf der Niederlage-Zeremonie tat dann gar nichts.
+    let activeRoomId = activeGames.get(currentUser.userId);
+    if (!activeRoomId && typeof roomId === 'string') {
+      const r = rooms.get(roomId);
+      if (r && r.type === 'puzzle' && r.hostId === currentUser.userId) activeRoomId = roomId;
+    }
     if (!activeRoomId) return;
     const room = rooms.get(activeRoomId);
     if (!room?.gameState || room.type !== 'puzzle') return;
