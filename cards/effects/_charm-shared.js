@@ -103,7 +103,11 @@ async function temporaereKontrolle(engine, {
   // Als Vorgabe 29.9.: Charme („It and its Support Zones are unaffected")
   // gibt dem Kontrolleur nichts; ohne Sperre im Kartentext (Golden Apple)
   // darf er beschwoeren und ausruesten.
-  hero._kontrollRechte = { ...(supportZonesLocked ? KONTROLL_RECHTE.nichts : KONTROLL_RECHTE.brett) };
+  // ★ Ruling 1.12.2026: ein Held, den die Kontrolle „unaffected" macht (Golden Apple / The Sixth Circle: `onlyFromController`; Charme-Grundform ohne Marke:
+  // Tree of Golden Apples), bekommt vom Kontrolleur KEINE Ausrüstung, Ability oder Anhängsel — das Anlegen wäre eine Wirkung seiner anderen Karten auf ihn
+  // (W31a: kein Wirt). Kreaturen in seine Support Zones beschwören bleibt (Kreaturen sind eigenständig, W31a; Charme Lv3 sperrt die Zonen über `supportZonesLocked`).
+  const geschuetzt = marker === 'onlyFromController' || marker == null;
+  hero._kontrollRechte = { ...(supportZonesLocked ? KONTROLL_RECHTE.nichts : (geschuetzt ? KONTROLL_RECHTE.nurBeschwoeren : KONTROLL_RECHTE.brett)) };
 
   // ⑤ Support-Zonen nur auf Ansage
   if (supportZonesLocked) {

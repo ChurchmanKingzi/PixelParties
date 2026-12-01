@@ -315,6 +315,12 @@ async function placeAttachment(ctx, CARD_NAME, host, opts = {}) {
     engine.log('attach_blocked', { card: CARD_NAME, target: hero.name, reason: 'charme' });
     return null;
   }
+  // Ruling 1.12.2026: Golden Apple / Sixth Circle / Tree of Golden Apples — der übernommene Held ist „unaffected"; kein Anhängsel legt sich an ihn (auch nicht
+  // auf Wegen, die Resistance überspringen).
+  if (engine.eigeneWirkungPralltAb?.(hero, pi, CARD_NAME)) {
+    engine.log('attach_blocked', { card: CARD_NAME, target: hero.name, reason: 'charmed' });
+    return null;
+  }
   if (!opts.skipMagicImmune && engine._isHeroSpellProtected(hero, CARD_NAME)) {
     engine.log('attach_blocked', { card: CARD_NAME, target: hero.name, reason: 'magic_immune' });
     engine._playAntiMagicBlockedAnim(hero);
