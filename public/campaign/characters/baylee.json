@@ -1,0 +1,31 @@
+{
+ "name": "baylee",
+ "sheet": "baylee.png",
+ "frameWidth": 30,
+ "frameHeight": 31,
+ "frames": 8,
+ "layout": "horizontal",
+ "axisX": 15.0,
+ "directions": [
+  "S",
+  "SE",
+  "E",
+  "NE",
+  "N",
+  "NW",
+  "W",
+  "SW"
+ ],
+ "directionNames": {
+  "S": "vorne",
+  "SE": "vorne-rechts",
+  "E": "rechts",
+  "NE": "hinten-rechts",
+  "N": "hinten",
+  "NW": "hinten-links",
+  "W": "links",
+  "SW": "vorne-links"
+ },
+ "degreesPerFrame": 45,
+ "note": "Richtung = wohin er schaut; S = zur Kamera (Original-Frame baylee.png, 26x31, links 4 leere Spalten). Reihenfolge = Drehung im Kreis. Overworld-Sprite, Drehachse x=15."
+}
