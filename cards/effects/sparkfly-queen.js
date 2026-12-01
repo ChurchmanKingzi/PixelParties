@@ -107,7 +107,17 @@ function countSparkflies(engine, pi) {
   return n;
 }
 
-/** Die noch freien Modi dieses Zuges (nur ungenutzte; Architect nicht unter Zieh-/Hand-Sperre). */
+/**
+ * BORIS-SPERRE (Klausel 1, Autor 1.12.2026): steht beim Gegner ein wirksamer Boris, sind die Modi gesperrt, die Karten des Gegners auf
+ * die eigene Hand holen — MAIN (Typ erklären, der Gegner gibt Karten aus SEINEM Deck) und das Worker-Geschenk (der Gegner gibt eine
+ * Karte von SEINER Brettseite; wie Sparkfly Workers eigener Effekt, der unter Boris die Gegnerseite ausblendet). Architect bleibt.
+ * Ohne freien Modus ist die Queen nicht aktivierbar. Gleiche Prüfung wie Handkarten/Abilities (`engine.isBorisBlocked`).
+ */
+function borisSperrtKlau(engine, pi) {
+  return !!engine?.isBorisBlocked?.({ stealsOpponentCards: true }, pi);
+}
+
+/** Die noch freien Modi dieses Zuges (nur ungenutzte; Architect nicht unter Zieh-/Hand-Sperre; Main/Worker nicht unter Boris). */
 function modusOptionen(ctx) {
   const engine = ctx._engine;
   const turn   = engine.gs.turn || 0;
@@ -115,13 +125,14 @@ function modusOptionen(ctx) {
   const inst   = ctx.card;
   const gifts  = inst?.counters?._sparkflyGifts || {};
   const modeOptions = [];
-  if ((ctx._borrowedUse || !isModeUsed(inst, 'main', turn))) {
+  const boris  = borisSperrtKlau(engine, pi);
+  if (!boris && (ctx._borrowedUse || !isModeUsed(inst, 'main', turn))) {
     modeOptions.push({ id: 'main', label: '👑  Declare a card type' });
   }
   if (gifts.architect && (ctx._borrowedUse || !isModeUsed(inst, 'architect', turn)) && !drawBlockedFor(engine, pi)) {
     modeOptions.push({ id: 'architect', label: '✏️  Architect gift: draw to opponent\'s hand size' });
   }
-  if (gifts.worker && (ctx._borrowedUse || !isModeUsed(inst, 'worker', turn))) {
+  if (gifts.worker && !boris && (ctx._borrowedUse || !isModeUsed(inst, 'worker', turn))) {
     modeOptions.push({ id: 'worker', label: '🪲  Worker gift: opponent picks a non-Hero card → your hand' });
   }
   return modeOptions;
@@ -281,10 +292,11 @@ module.exports = {
     const gifts = inst?.counters?._sparkflyGifts || {};
     // MAIN mode is always available (subject to per-mode HOPT). Gifts
     // require their respective tags. Any unused mode → activatable.
-    if ((ctx._borrowedUse || !isModeUsed(inst, 'main', turn))) return true;
+    const boris = borisSperrtKlau(ctx._engine, ctx.cardOwner);
+    if (!boris && (ctx._borrowedUse || !isModeUsed(inst, 'main', turn))) return true;
     // D1 (Regel von Al): der Architect-Modus ist ein reiner Zug - unter Hand-/Zieh-Sperre kein Grund zur Aktivierung.
     if (gifts.architect && (ctx._borrowedUse || !isModeUsed(inst, 'architect', turn)) && !drawBlockedFor(ctx._engine, ctx.cardOwner)) return true;
-    if (gifts.worker    && (ctx._borrowedUse || !isModeUsed(inst, 'worker',    turn))) return true;
+    if (gifts.worker && !boris && (ctx._borrowedUse || !isModeUsed(inst, 'worker',    turn))) return true;
     return false;
   },
 

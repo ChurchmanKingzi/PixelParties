@@ -52841,6 +52841,9 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (typeof script.onHeroEffect !== 'function') continue;
       // Blinded (Spielgestalter-Entscheidung 16.11.2026): der Held bleibt handlungsfaehig; nur ein Effekt, der NUR gegnerische Ziele waehlen kann, verschwindet aus dem Menue.
       if (this.blindedEffektGesperrt(playerIdx, hs, hi, quelle.name, { script })) continue;
+      // Boris beim GEGNER (Klauseln 1+2): Helden-Effekte mit `stealsOpponentCards` / `takesControlOfTargets` (Enigma, Molinda …) sind
+      // gesperrt wie die gleich markierten Hand- und Ability-Karten — dieser Sammler und `doActivateHeroEffect` fragten die Sperre bisher nicht.
+      if (this.isBorisBlocked(script, playerIdx)) continue;
 
       // Rein schaedliche Helden-Effekte sind unter dem Spielstart-Schutz
       // gesperrt (Als Ruling 8.8.) — gleiches Muster wie Blinded darueber:
@@ -52937,6 +52940,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (!equipScript?.heroEffect) continue;
         // Blinded (Spielgestalter-Entscheidung 16.11.2026): der Traeger-Held fuehrt den Effekt dieser angelegten Karte aus — gesperrt nur, wenn er nur gegnerische Ziele waehlen kann.
         if (this.blindedEffektGesperrt(playerIdx, playerIdx, hi, inst.name, { script: equipScript })) continue;
+        if (this.isBorisBlocked(equipScript, playerIdx)) continue;   // Boris beim Gegner (wie im Eigenzweig)
 
         const hoptKey = this.heroHoptKey(inst.name, playerIdx);
         if (this.gs.hoptUsed?.[hoptKey] === this.gs.turn) continue;
@@ -52991,6 +52995,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (!script?.heroEffect) continue;
         if (!_fremdPhaseOk(hero, hi, script)) continue;
         if (this.blindedEffektGesperrt(playerIdx, oi, hi, hero.name, { script })) continue;   // Blinded (Spielgestalter-Entscheidung 16.11.2026)
+        if (this.isBorisBlocked(script, playerIdx)) continue;   // Boris beim Gegner (wie im Eigenzweig)
         if (this.isHeroEffectBlockedByGraceShield(script, playerIdx)) continue;
 
         const hoptKey = this.heroHoptKey(hero.name, playerIdx);
@@ -53028,6 +53033,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (!script?.heroEffect) continue;
         if (!_fremdPhaseOk(hero, hi, script)) continue;
         if (this.blindedEffektGesperrt(playerIdx, oi, hi, hero.name, { script })) continue;   // Blinded (Spielgestalter-Entscheidung 16.11.2026)
+        if (this.isBorisBlocked(script, playerIdx)) continue;   // Boris beim Gegner (wie im Eigenzweig)
         if (this.isHeroEffectBlockedByGraceShield(script, playerIdx)) continue;
 
         const hoptKey = this.heroHoptKey(hero.name, playerIdx);
@@ -53298,6 +53304,9 @@ this._deathWatch = (this._deathWatchStack || []).length
           // the check working in that case (an empty slot can't carry
           // a `blinded` status anyway).
           if (this.blindedKreaturGesperrt(inst, playerIdx, effectName, script)) continue;   // Blinded (Spielgestalter-Entscheidung 16.11.2026): nur gesperrt, wenn der Effekt nur Gegner waehlen kann
+          // Boris beim GEGNER (Klauseln 1+2): Kreatur-Effekte mit `stealsOpponentCards` / `takesControlOfTargets` (Spirit of the Heart-Bow)
+          // sind gesperrt wie die gleich markierten Hand-/Ability-Karten — Brett-Aktivierungen laufen nicht durch `validateActionPlay`.
+          if (this.isBorisBlocked(script, playerIdx)) continue;
 
           // Phase gate: free creature effects are Main-Phase-only
           // action-cost creatures are Action Phase or Main Phase with
