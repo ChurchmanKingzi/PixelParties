@@ -23964,7 +23964,18 @@ this._deathWatch = (this._deathWatchStack || []).length
     // und Geloescht-Stapel haben keine solche Verdeckung, und ein
     // Abgleich je gezogener Karte wuerde Such- und Mahl-Schleifen ohne
     // Gegenwert vervielfachen.
-    if (pile === 'hand') this.sync();
+    // ★ Abwurf-Flug (1.12.2026, Befund „Bottled Lightning: die Karte
+    // erscheint einfach im Discard"): der Abgleich kommt NICHT mehr
+    // synchron, sondern nach dem laufenden synchronen Block (Microtask).
+    // Fast jeder Aufrufer legt die Karte direkt danach selbst ab
+    // (`discardPile.push`, Bottled Flame/Lightning, Learning, Rubin …);
+    // ein Abgleich DAZWISCHEN zeigte dem Client erst „Hand kleiner", dann
+    // „Ablage groesser" — zwei Schritte, die der Hand→Ablage-Detektor
+    // nicht mehr zusammenbringt: kein Flug, auf BEIDEN Seiten. Derselbe
+    // Vertrag wie im Reaktionsfenster (Hand-Abgang und Ablage-Routing in
+    // EINEM Abgleich). Der Abgleich kommt trotzdem vor jedem `await`
+    // eines Timers/einer Frage — v1222 bleibt erfuellt.
+    if (pile === 'hand') this._handAbgangAbgleich();
     if (pile === 'deck' && idx === 0 && ps.deckTopVisible && ps.deckTopVisible.length > 0) ps.deckTopVisible.shift();
     if (pile === 'discard' || pile === 'deleted') {
       const orphan = this.cardInstances.find(c => c.owner === pi && c.zone === pile && c.name === name);
@@ -23979,6 +23990,18 @@ this._deathWatch = (this._deathWatchStack || []).length
     // (`noteHandZugangAusStapel`) verrechnet: meldet ein Primitiv dieselbe Karte, zählt sie nur einmal; `returnToPile` nimmt die Vormerkung zurück.
     if (opts.toHand && !opts.ohneZugangsFenster && HAND_ZUGANG_STAPEL.has(pile)) this._merkeHandZugangUnterwegs(pi, name, pile, opts.source || null);
     return { name, idx };
+  }
+
+  /**
+   * Abgleich nach einem Hand-Abgang (`_takeFromPileCore`), gesammelt auf das Ende des laufenden synchronen Blocks: Entnahme und Ablage des Aufrufers
+   * erreichen den Client in EINEM Zustand (Hand→Ablage-Flug). Mehrere Entnahmen im selben Block = ein Abgleich. Sims (Fast Mode) gleichen sofort ab
+   * (kein Versand, nur die Nachrechnungen — Verhalten wie bisher).
+   */
+  _handAbgangAbgleich() {
+    if (this._fastMode) { this.sync(); return; }
+    if (this._handAbgangAbgleichOffen) return;
+    this._handAbgangAbgleichOffen = true;
+    queueMicrotask(() => { this._handAbgangAbgleichOffen = false; this.sync(); });
   }
 
   /**
