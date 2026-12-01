@@ -17539,6 +17539,30 @@ this._deathWatch = (this._deathWatchStack || []).length
     return true;
   }
 
+  /**
+   * ★ SELF-MILL-PROZEDERE (Vorbild Cute Cat, Ruling Demo vs Cute Commando): die obersten `count` Karten des EIGENEN Decks gehen NACHEINANDER Deck → Bildschirmmitte (Flip, kurzer Hold)
+   * → Ablage (Chaos-Magic-Prozedere, nur schneller: `MILL_CENTER_REVEAL_MS`), jede Karte mit eigenem Flug und eigenem Klang beim Landen auf dem Stapel. Selbstzugefügt: zählt nicht als
+   * gegnerischer Mill (`_oppHasMilledMe` bleibt aus). Dünne Hülle um `actionMillCards`; `opts` (source, deleteMode, centerRevealMs …) werden durchgereicht.
+   * Genutzt von Cute Cat und Dead Guardian — neue Self-Mills nehmen diesen Weg statt eigener Optionen.
+   * @returns {Promise<string[]>} Namen der gemillten Karten
+   */
+  async actionSelfMill(playerIdx, count, opts = {}) {
+    return this.actionMillCards(playerIdx, count, { ...opts, selfInflicted: true, centerReveal: true });
+  }
+
+  /**
+   * ★ BEIDE DECKS ZUGLEICH (Guardian Beast Ma): die obersten `n` Karten des eigenen UND des gegnerischen Decks gehen im Mill-Prozedere (Cute Cat) in die jeweilige Ablage — Karte für Karte
+   * GLEICHZEITIG, die eigene über der UNTEREN, die gegnerische über der OBEREN Spielfeldhälfte aufgedeckt (`centerRevealSplit` → `geteilt` im Ereignis, Client: `onMillCenterReveal`).
+   * @returns {Promise<{ mine: string[], opp: string[] }>}
+   */
+  async actionMillBeide(playerIdx, oppIdx, count, opts = {}) {
+    const [mine, opp] = await Promise.all([
+      this.actionSelfMill(playerIdx, count, { ...opts, centerRevealSplit: true }),
+      this.actionMillCards(oppIdx, count, { ...opts, centerReveal: true, centerRevealSplit: true }),
+    ]);
+    return { mine, opp };
+  }
+
   // ─── SAFE SUPPORT ZONE PLACEMENT ─────────
 
   /**
@@ -17551,7 +17575,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    * @param {object}  [opts]
    * @param {string}  [opts.source]  - Name of the effect causing the mill (for logging).
    * @param {boolean} [opts.deleteMode] - If true, send to deletedPile instead of discardPile.
-   * @param {boolean} [opts.centerReveal] - If true, each milled card is revealed
+   * @param {boolean} [opts.centerReveal] - Default: true for opponent mills (not `selfInflicted`), false for self-mills (use `actionSelfMill`). If true, each milled card is revealed
    *                  SEQUENTIALLY at screen centre (Chaos-Magic-style flip)
    *                  before flying to its pile, instead of the direct
    *                  deck→pile flight. Paced by `opts.centerRevealMs`
@@ -17577,7 +17601,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       const frames = String(new Error().stack || '').split('\n').slice(2, 6)
         .map(l => l.trim().replace(/^at /, '')).join(' ← ');
       console.log(`[mill-trace] p${playerIdx} count=${count} source=${opts.source || '-'} `
-        + `reveal=${!!opts.centerReveal} delete=${!!opts.deleteMode} target=${opts.targetCardName || (opts.targetCardNames || []).join('|') || '-'} `
+        + `reveal=${opts.centerReveal !== undefined ? !!opts.centerReveal : !opts.selfInflicted} delete=${!!opts.deleteMode} target=${opts.targetCardName || (opts.targetCardNames || []).join('|') || '-'} `
         + `deck=${ps.mainDeck.length} turn=${this.gs.turn} phase=${this.gs.currentPhase} | ${frames}`);
     }
 
@@ -17596,6 +17620,10 @@ this._deathWatch = (this._deathWatchStack || []).length
     // visually (matches "The First Circle of Hell" mass-delete style).
     const redirectedToDeleted = [];
     const pileKey    = opts.deleteMode ? 'deletedPile' : 'discardPile';
+    // ★ MILL-PROZEDERE (Vorbild Cute Cat): jede gemillte Karte fliegt NACHEINANDER Deck → Bildschirmmitte (Flip, Hold) → Ablage, mit eigenem Flug und Klang. Voreinstellung: JEDER Mill des
+    // GEGNERISCHEN Decks (Pillage, Gravedigger, Magic Emerald, Guardian Beast Ma …) — die Self-Mills (`selfInflicted`) opten über `actionSelfMill` / `centerReveal: true` ein (Cute Cat, Dead Guardian,
+    // Guardian Beast Ma …), die übrigen eigenen Mills behalten ihre Bilder. `centerReveal: false` schaltet es aus. Gilt auch für Ziel-Mills (`targetCardName(s)`, z. B. Jean/Pillage).
+    const zentral = opts.centerReveal !== undefined ? !!opts.centerReveal : !opts.selfInflicted;
 
     // Helper that wraps the actual pile push with the delete-rescue
     // gate when destination is the deletedPile. For normal mills the
@@ -17646,7 +17674,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       return true;
     };
 
-    if (opts.targetCardName) {
+    if (opts.targetCardName && !zentral) {
       // Targeted mill: remove a specific named card from anywhere in the deck
       const idx = ps.mainDeck.indexOf(opts.targetCardName);
       if (idx >= 0) {
@@ -17655,7 +17683,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           milledCards.push(opts.targetCardName);
         }
       }
-    } else if (Array.isArray(opts.targetCardNames) && opts.targetCardNames.length > 0) {
+    } else if (Array.isArray(opts.targetCardNames) && opts.targetCardNames.length > 0 && !zentral) {
       // Batch targeted mill: remove each named card from the deck in order
       // and fire a single deck→discard animation event with all of them, so
       // multi-card targeted mills (Deepsea Skeleton) animate in one staggered
@@ -17668,7 +17696,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           milledCards.push(targetName);
         }
       }
-    } else if (opts.centerReveal) {
+    } else if (zentral) {
       // ── Mitten-Auftritt, Karte fuer Karte (v611) ─────────────────
       // Reihenfolge je Karte: vom Deck nehmen → Rettungsfenster →
       // Auftritt (Deck → Mitte → Stapel) → NACH dem Flug auf den
@@ -17678,10 +17706,21 @@ this._deathWatch = (this._deathWatchStack || []).length
       // Umgeleitete (Self-Delete-)Karten bekommen ihren eigenen Flug
       // unten wie bisher.
       const revealMs = opts.centerRevealMs || MILL_CENTER_REVEAL_MS;
-      for (let i = 0; i < toMill; i++) {
-        const cardName = ps.mainDeck.shift();
-        if (!cardName) break;
-        if (ps.deckTopVisible && ps.deckTopVisible.length > 0) ps.deckTopVisible.shift();
+      // Ziel-Mills (Name/Namen) nehmen die benannten Karten von beliebiger Stelle des Decks (Reihenfolge der Liste), Top-Mills die obersten.
+      const liste = opts.targetCardName ? [opts.targetCardName]
+        : (Array.isArray(opts.targetCardNames) && opts.targetCardNames.length > 0 ? opts.targetCardNames.slice() : null);
+      const anzahl = liste ? liste.length : toMill;
+      for (let i = 0; i < anzahl; i++) {
+        let cardName;
+        if (liste) {
+          const idx = ps.mainDeck.indexOf(liste[i]);
+          if (idx < 0) continue;
+          cardName = ps.mainDeck.splice(idx, 1)[0];
+        } else {
+          cardName = ps.mainDeck.shift();
+          if (!cardName) break;
+          if (ps.deckTopVisible && ps.deckTopVisible.length > 0) ps.deckTopVisible.shift();
+        }
         const k = await klassifiziere(cardName);
         if (k.rescued) continue;
         milledCards.push(cardName);
@@ -17691,6 +17730,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           cardNames:  [cardName],
           deleteMode: !!opts.deleteMode,
           revealMs,
+          ...(opts.centerRevealSplit ? { geteilt: true } : {}),   // beide Decks zugleich (actionMillBeide): eigene Karte über der unteren, gegnerische über der oberen Feldhälfte
         });
         await this._delay(revealMs);
         lande(cardName, false);
@@ -17787,10 +17827,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     // v611: beim Top-Mill mit Mitten-Auftritt ist jede Karte schon in
     // der Schleife oben geflogen und gelandet; nur Ziel-Mills
     // (targetCardName/s) nutzen noch den gesammelten Auftritt hier.
-    const _topMillRevealedPerCard = !!opts.centerReveal
-      && !opts.targetCardName && !(Array.isArray(opts.targetCardNames) && opts.targetCardNames.length > 0);
+    const _topMillRevealedPerCard = zentral;   // jede Karte ist schon in der Schleife oben geflogen und gelandet (Top- UND Ziel-Mills)
     if (nonRedirectedMilled.length > 0 && !_topMillRevealedPerCard) {
-      if (opts.centerReveal) {
+      if (zentral) {
         // Sequential centre reveal (opt-in via `opts.centerReveal` —
         // Cute Cat's self-mill). ONE broadcast carries all cards; the
         // client staggers one Kassaran-style flip per card (deck →

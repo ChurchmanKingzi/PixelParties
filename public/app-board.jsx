@@ -52063,7 +52063,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       }
       return { ex, ey, es, esy, er };
     };
-    const onMillCenterReveal = ({ owner, cardNames, revealMs, deleteMode, dest, startDelayMs, destHeroIdx, destSlotIdx, destSide, destHandIdx, from, hold, holdKey }) => {
+    const onMillCenterReveal = ({ owner, cardNames, revealMs, deleteMode, dest, startDelayMs, destHeroIdx, destSlotIdx, destSide, destHandIdx, from, hold, holdKey, geteilt }) => {
       if (!Array.isArray(cardNames) || cardNames.length === 0) return;
       const isMe    = owner === myIdx;
       const perCard = revealMs || 1100;
@@ -52116,7 +52116,10 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       const sx = dr.left;
       const sy = dr.top;
       const cx = window.innerWidth / 2 - 32;
-      const cy = window.innerHeight / 2 - 45;
+      // `geteilt` (Guardian Beast Ma: beide Decks zugleich): die Karte des eigenen Decks wird über der UNTEREN, die des gegnerischen über der OBEREN Feldhälfte aufgedeckt
+      // (Zuschauer: Sitz 0 unten). Sonst Bildmitte.
+      const _unten = isSpectator ? owner === 0 : isMe;
+      const cy = geteilt ? window.innerHeight * (_unten ? 0.7 : 0.3) - 45 : window.innerHeight / 2 - 45;
       const cardbackUrl = isMe ? me.cardback : opp.cardback;
       cardNames.forEach((cardName, i) => {
         // Endpunkt JE KARTE: bei der Hand hat jede ihren eigenen künftigen Platz (`destHandIdx` + i).
@@ -56816,6 +56819,10 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       if (t === 'test_flight') {
         const p = playerByName(entry.player);
         return <span className="log-status">✨ {cName('Test Flight')} — {pName(p.name, p.color)}'s {entry.hero} takes off and dodges {cName(entry.negated)}!</span>;
+      }
+      if (t === 'accidental_dodge') {
+        const p = playerByName(entry.player);
+        return <span className="log-status">🍀 {cName('Accidental Dodge')} — {pName(p.name, p.color)}'s {entry.hero} stumbles out of the way of {cName(entry.negated)}!</span>;
       }
       if (t === 'cheat_chair') { const p = playerByName(entry.player); return <span className="log-heal">✨ {cName('Cheat Chair')} — {pName(p.name, p.color)}'s {entry.hero} rises again at <span className="log-amount">{entry.hp}</span> HP and takes no damage for the rest of the turn!</span>; }
       // v1336: Furious Anger
