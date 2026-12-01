@@ -299,7 +299,7 @@ const BLEED_BASE_DAMAGE = 50;   // v712: Bleed-Schaden nach einer Handlung
 // Gleiches Prozedere wie Chaos Magic (dort 2000 ms), nur schneller.
 const MILL_CENTER_REVEAL_MS = 1100;
 // Abstand zwischen den Karten eines Deck→Ablage-Mills (Start der Karte i = i · MILL_STAGGER_MS). EINE Zahl mit dem Client: `PP_MILL_VERSATZ` (public/app-board.jsx, `onDeckToDiscard`).
-const MILL_STAGGER_MS = 600;
+const MILL_STAGGER_MS = 450;
 // Takt der Deck→Loeschstapel-Fluege. MUSS zum Client passen: der
 // `deck_to_deleted`-Handler in app-board.jsx staffelt die Fluege mit
 // `i * 150` und raeumt jede fliegende Karte nach 500 ms ab. Eine Karte

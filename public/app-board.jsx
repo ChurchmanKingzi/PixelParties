@@ -3990,7 +3990,7 @@ function HeroStatusPartikel({ effekte, kern, s, mitteX, fw, fh, saat }) {
 // landet die Karte trotzdem auf dem Helden — vorher war das Ziel einmal beim Start gemessen und die Karte flog auf der Handy-Ansicht daneben.
 // `w0` = Weltanker beim Start (`ppFxWeltAnker`); liegt die Karte in der Welt-Huelle, wird der Scrollversatz jedes Bild neu eingerechnet.
 // Abstand zwischen den Karten eines Deck→Ablage-Mills (ms) — gleiche Zahl wie `MILL_STAGGER_MS` in cards/effects/_engine.js (Start der Karte i = i · Abstand).
-const PP_MILL_VERSATZ = 600;
+const PP_MILL_VERSATZ = 450;
 function ppFlugVerfolgen(fly, sourceEl, destEl, w0, ms, opEnd, farbe) {
   const sr = sourceEl.getBoundingClientRect();
   const sx = sr.left + sr.width / 2, sy = sr.top + sr.height / 2;
@@ -53067,10 +53067,19 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         // dann darf er erst nach Halt und Ausblenden wachsen.
         const _hold = holdDuration || 0;
         const _gesamt = _hold > 0 ? (700 + _hold + 300) : 560;
+        // ★ EIN Klang je gemillter Karte, im Moment ihrer LANDUNG (Start i · PP_MILL_VERSATZ + Reisezeit; mit Haltephase: nach Halt und Ausblenden). Vorher klang der Mill einmal beim Log
+        // (`mill` in app-shared) und das Stapelwachstum noch einmal je Karte im Abstand von 80 ms zum Zustand — beides ohne Bezug zum Flug. Das Wachstum wird hier für diese Karten
+        // vorgemerkt (`pileSoundSuppressRef`, derselbe Handschlag wie bei `deck_to_deleted`), der Log-Klang entfällt (`mill` in app-shared).
+        const _sk = deleteMode ? 'deleted' : 'discard';
+        const _klangAb = _hold > 0 ? _gesamt : 560;
+        pileSoundSuppressRef.current[_sk] = (pileSoundSuppressRef.current[_sk] || 0) + cardNames.length;
         cardNames.forEach((_n, i) => {
           setHidden(prev => prev + 1);
           setTimeout(() => setHidden(prev => Math.max(0, prev - 1)),
             i * PP_MILL_VERSATZ + _gesamt);
+          setTimeout(() => { if (window.playSFX) window.playSFX('discard', { dedupe: 0 }); }, i * PP_MILL_VERSATZ + _klangAb);
+          // Vormerkung verfällt, falls das Stapelwachstum sie nie abholt (z. B. Zustand blieb aus)
+          setTimeout(() => { pileSoundSuppressRef.current[_sk] = Math.max(0, (pileSoundSuppressRef.current[_sk] || 1) - 1); }, i * PP_MILL_VERSATZ + _gesamt + 1500);
         });
       }
       const srcEl = document.querySelector(deckSel);

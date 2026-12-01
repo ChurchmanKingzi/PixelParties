@@ -2645,9 +2645,11 @@ function playSFXForLog(entry) {
     case 'nomu_draw':
       playSFX('draw', { dedupe: 40 });
       return;
+    // `mill` klingt NICHT hier: der Log kommt einmal vor der Animation und passt zu keiner der Karten — jede gemillte Karte bekommt ihren Klang bei der Landung (`onDeckToDiscard`, app-board.jsx).
+    case 'mill':
+      return;
     case 'discard':
     case 'forced_discard':
-    case 'mill':
     case 'card_recycled':
       // card_recycled fires once per card returned to the deck (Deepsea
       // Stein, Spontaneous Reappearance, etc.). Treated as a discard-style
