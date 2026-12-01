@@ -329,7 +329,7 @@ async function swapPuppetTokens(engine, pi, heroIdx, toHeroName) {
       // Persistente Counter mitnehmen (Preserve/Luck ueberleben den Tausch).
       if (inst) {
         for (const k of PERSISTENT_COUNTERS) {
-          if (old.counters?.[k]) inst.counters[k] = old.counters[k];
+          if (old.counters?.[k]) inst.counters[k] = old.counters[k];   // engine-direkt-ok: eigene Zähler (Preserve/Luck) auf die Nachfolge-Instanz übertragen
         }
       }
       engine.log('puppet_token_swapped', {

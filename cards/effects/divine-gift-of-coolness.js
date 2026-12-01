@@ -66,7 +66,7 @@ module.exports = {
       const targetHeroIdx = host.heroIdx, targetSlot = host.slotIdx;
       const seite = host.owner;   // Brettseite (Als Vorgabe 29.9.: auch ein uebernommener Held)
       const hero = gs.players[seite].heroes[targetHeroIdx];
-      inst.counters.immovable = true;
+      inst.counters.immovable = true;   // engine-direkt-ok: Regel der eigenen angehängten Karte („cannot be removed … in any way")
       engine.sync();
 
       // ── Play sunglasses animation AFTER card is visible (on the Hero, not the zone) ──

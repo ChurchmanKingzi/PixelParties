@@ -157,10 +157,11 @@ function activateDeepseaSpores(engine) {
  */
 function clearSwapInheritedStatus(inst) {
   if (!inst?.counters) return;
+  // engine-direkt-ok: frische Instanz nach dem Tausch — Altlasten der vorigen Amtszeit (kein Effekt auf eine bestehende Kreatur)
   delete inst.counters.negated;
   delete inst.counters.frozen;
   delete inst.counters.stunned;
-  delete inst.counters.nulled;
+  delete inst.counters.nulled;   // engine-direkt-ok: (Fortsetzung) frische Instanz nach dem Tausch
   delete inst.counters.bound;
   delete inst.counters.burned;
   // Buffs whose `clearCountersOnExpire` listed these counters are now

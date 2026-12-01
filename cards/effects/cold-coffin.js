@@ -137,7 +137,7 @@ module.exports = {
             // The engine's cleanseCreatureStatuses() checks for key+'Unhealable'
             // and skips removal — this is the canonical way to make a status stick
             // (`applyCreatureStatus` setzt sie über `opts.unhealable`).
-            inst.counters.frozenUnhealable = true;
+            inst.counters.frozenUnhealable = true;   // engine-direkt-ok: Begleitmarke NACH dem Engine-Tor (`applyCreatureStatus`, das sie über `unhealable` schon setzt)
             engine.log('freeze_applied', {
               target: inst.name, by: 'Cold Coffin', unhealable: true,
             });

@@ -102,6 +102,16 @@ module.exports = {
     const held = wirtsheld(engine, inst);
     if (!held?.name || held.hp <= 0) return false;
 
+    // Engine-direkt (1.12.2026): „take control of this Hero" ist eine Wirkung der Karte auf den Helden (kein laufender „while equipped"-Zustand) — dasselbe
+    // Tor wie jede Übernahme (`actionTakeHeroPermanently`, Charme: Resistance, Effekt-Immunität/Affected-Fenster, Spell-Immunität, Kontroll-Schutz; die
+    // Ausnahme „Karte in der Spalte des Helden" gilt über `source: inst`). Prallt sie ab, ist die Aktivierung verbraucht, der Held bleibt, wo er ist.
+    if (await engine.heroNonDamageEffectBlocked(oi, inst.heroIdx, 'control', { sourceOwner: pi, source: inst })) {
+      engine.log('ft_control_device_blocked', { player: gs.players[pi]?.username, hero: held.name });
+      engine.sync();
+      return true;
+    }
+    if (!held?.name || held.hp <= 0 || engine.heroSideOf(oi, held) === pi) return true;   // im Fenster gefallen / schon übernommen
+
     held.charmedBy = pi;
     held.charmedFromOwner = oi;
     held.charmedHeroIdx = inst.heroIdx;

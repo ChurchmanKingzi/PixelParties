@@ -13144,22 +13144,152 @@ class GameEngine {
    * danach das Schutzfenster `kreaturBetroffen` (Cool Rescuer Monia & Co.). Selbstwirkung (Quelle ist die Kreatur selbst) fragt nicht.
    * @param {CardInstance} inst
    * @param {object|string} quelle  { name, owner } oder Karteninstanz
-   * @param {object} [opts] { sourceOwner, detail, isSacrifice, ohneFenster }
+   * Seit 1.12.2026 (Engine-direkt, Kreatur-Zustände) auch das Tor für Status entfernen/verlängern und Wirkungsmarken (`opts.art`: 'status', 'buff', 'link' …;
+   * Standard 'stats') — `actionRemoveCreatureStatus`, `actionStatusVerlaengern`, `actionKreaturWirkung`, `cleanseCreatureStatusesGefragt`.
+   * Ohne ausdrückliche Seite gilt der Besitzer des laufenden Effekts (wie `kreaturBetroffen`).
+   * @param {object} [opts] { sourceOwner, detail, isSacrifice, ohneFenster, art, statusName }
    * @returns {Promise<boolean>} true = die Wirkung prallt ab
    */
   async kreaturWertGesperrt(inst, quelle, opts = {}) {
     if (!inst) return true;
     if (inst.faceDown) return true;
     if (quelle && typeof quelle === 'object' && (quelle === inst || (quelle.id != null && quelle.id === inst.id))) return false;
+    const art = opts.art || 'stats';
     const q0 = (quelle && typeof quelle === 'object') ? quelle : { name: quelle || this._effectSourceName() || null };
-    const so = typeof opts.sourceOwner === 'number' ? opts.sourceOwner : (q0.controller ?? q0.owner);
+    const lauf = this._currentEffectSource?.owner ?? this._activationSource?.owner;
+    const so = typeof opts.sourceOwner === 'number' ? opts.sourceOwner
+      : typeof (q0.controller ?? q0.owner) === 'number' ? (q0.controller ?? q0.owner)
+      : (typeof lauf === 'number' ? lauf : undefined);
     const q = (typeof so === 'number' && q0.owner == null) ? { ...q0, owner: so } : q0;
     if (this.isOmniImmune(inst, q, { source: q, sourceOwner: so }) || this.isOppEffectImmuneFrom(inst, q)) {
-      this.log('creature_effect_blocked', { creature: inst.name, effect: 'stats', source: q.name || null, detail: opts.detail || null, reason: 'unaffected' });
+      this.log('creature_effect_blocked', { creature: inst.name, effect: art, source: q.name || null, detail: opts.detail || null, reason: 'unaffected' });
       return true;
     }
     if (opts.ohneFenster) return false;
-    return !(await this.kreaturBetroffen(inst, 'stats', q, { sourceOwner: so, ...(opts.detail ? { detail: opts.detail } : {}), ...(opts.isSacrifice ? { isSacrifice: true } : {}) }));
+    return !(await this.kreaturBetroffen(inst, art, q, { sourceOwner: so, ...(opts.detail ? { detail: opts.detail } : {}), ...(opts.statusName ? { statusName: opts.statusName } : {}), ...(opts.isSacrifice ? { isSacrifice: true } : {}) }));
+  }
+
+  /**
+   * Status-Zähler einer Kreatur samt Begleitzählern löschen (reine Buchhaltung, KEIN Tor, kein Hook) — der gemeinsame Kern von
+   * `cleanseCreatureStatuses` und `actionRemoveCreatureStatus`.
+   */
+  _kreaturStatusLoeschen(inst, key) {
+    const c = inst?.counters;
+    if (!c) return;
+    delete c[key];
+    delete c[key + 'Stacks'];
+    if (key === 'poisoned') delete c.poisonStacks;   // B2/E2: die echte Gift-Zählung heißt `poisonStacks` (nicht `poisonedStacks`) — sonst addierte ein neues Gift auf den Rest
+    delete c[key + 'AppliedBy'];
+    delete c[key + 'AppliedTurn'];
+    delete c[key + 'Duration'];
+    delete c[key + 'Cleansable'];
+    delete c[key + 'SourceBound'];
+    delete c[key + 'UntilDamaged'];
+    // Petrifier (S03-08): der Versteinerungs-Marker haengt AM Stun und faellt mit ihm
+    // (wie beim Dauerablauf in der Zugende-Raeumung); Baihus eigener Stun (`_baihuStunned`) behaelt ihn.
+    if (key === 'stunned' && !c._baihuStunned) delete c._petrified;
+  }
+
+  /**
+   * ★ Engine-direkt (1.12.2026): Status einer KREATUR entfernen — Gegenstück zu `removeHeroStatus`. Kartenskripte löschen `counters.frozen`/`negated`/… nicht
+   * selbst: so greifen „unaffected by all cards and effects" (`isOmniImmune`: Cardinal Beasts, Cute Conversion/Tree, Golden Wings, Spell-Immunität, Cosmic Malfunction),
+   * gegnerische Effekt-Immunität (`isOppEffectImmuneFrom`: Sparkfly, Rook/Castling, Board of Kings), das Schutzfenster (`kreaturBetroffen`: Cool Rescuer Monia & Co.),
+   * „unheilbar" (`<status>Unhealable`, Cold Coffin), das Gift-Heilverbot (Stinky Stables) und die Zuhörer `onStatusRemoved`.
+   * Ende der EIGENEN Wirkung (Ablauf, quellgebundene Negierung ruht/endet: Water Golem) ist kein Effekt: `natuerlichesEnde: true` (ungesperrt, auch unheilbar).
+   * @param {CardInstance} inst
+   * @param {string} statusName
+   * @param {object} [opts] { sourceOwner, source (Name/Objekt), _wInst, natuerlichesEnde, bypassUnhealable, torGeprueft }
+   * @returns {Promise<boolean>} true = entfernt
+   */
+  async actionRemoveCreatureStatus(inst, statusName, opts = {}) {
+    if (!inst?.counters?.[statusName]) return false;
+    const c = inst.counters;
+    const quelle = (opts.source && typeof opts.source === 'object') ? opts.source
+      : { name: opts.source || this._effectSourceName() || null, ...(typeof opts.sourceOwner === 'number' ? { owner: opts.sourceOwner } : {}), ...(opts._wInst != null ? { id: opts._wInst } : {}) };
+    const quellName = typeof opts.source === 'string' ? opts.source : (quelle.name || 'effect');
+    if (!opts.natuerlichesEnde) {
+      if (STATUS_EFFECTS[statusName]?.unremovable) return false;
+      if (!opts.bypassUnhealable) {
+        if (c[statusName + 'Unhealable']) { this.log('status_remove_blocked', { target: inst.name, status: statusName, reason: 'unhealable' }); return false; }
+        if (statusName === 'poisoned' && this._isPoisonHealLocked() && !this._isDiverHelmetProtectedTarget(inst)) {
+          this.log('poison_remove_blocked', { target: inst.name, reason: this._poisonHealLockedBy?.() || 'area' });
+          return false;
+        }
+      }
+      if (!opts.torGeprueft && await this.kreaturWertGesperrt(inst, quelle, {
+        sourceOwner: opts.sourceOwner, art: 'status', statusName, detail: 'remove:' + statusName,
+      })) return false;
+      if (!c[statusName]) return false;   // im Schutzfenster inzwischen entfernt
+    }
+    this._kreaturStatusLoeschen(inst, statusName);
+    this.log('status_remove', { target: inst.name, status: statusName, by: quellName });
+    if (!this._inMctsSim && !this._fastMode) {
+      try {
+        await this.runHooks(HOOKS.ON_STATUS_REMOVED, { target: inst, statusName, status: statusName, _onCreature: true, _skipReactionCheck: true });
+      } catch (err) {
+        console.error('[actionRemoveCreatureStatus hook fire]', err.message);
+      }
+    }
+    return true;
+  }
+
+  /**
+   * ★ Engine-direkt (1.12.2026): einen liegenden Status um `plus` Züge VERLÄNGERN („Frozen for 2 additional turns": Cold-Hearted Yuki-Onna Stufe 4; Gon, the Frostbringer).
+   * Das Verlängern ist eine eigene Wirkung auf das Ziel: Held → `heldWertGesperrt` (Golden Apple & Co., Effekt-/Spell-Immunität, Resistance), Kreatur →
+   * `kreaturWertGesperrt` (art 'status'). `torGeprueft: true`, wenn die Verlängerung Teil des eben angelegten (geprüften) Status ist (Gon).
+   * @param {{type:'hero'|'creature', owner?:number, heroIdx?:number, inst?:CardInstance}} ziel
+   * @param {string} statusName
+   * @param {number} plus
+   * @param {object} [opts] { sourceOwner, source, torGeprueft }
+   * @returns {Promise<boolean>} true = verlängert
+   */
+  async actionStatusVerlaengern(ziel, statusName, plus, opts = {}) {
+    if (!ziel || !(plus > 0)) return false;
+    if (ziel.type === 'hero') {
+      const hero = this.gs.players[ziel.owner]?.heroes?.[ziel.heroIdx];
+      if (!hero?.name || !hero.statuses?.[statusName]) return false;
+      if (!opts.torGeprueft && await this.heldWertGesperrt(hero, { sourceOwner: opts.sourceOwner, source: opts.source, effectType: 'status_extend' })) return false;
+      const st = hero.statuses[statusName];
+      if (!st) return false;
+      if (typeof st === 'object') st.duration = (st.duration || 1) + plus;
+      else {
+        const neu = hero.statuses[statusName] = { duration: 1 + plus };   // Altform `true` beim Verlängern normalisieren
+        this._heldenStatusVerursacher(neu, opts);
+      }
+      return true;
+    }
+    const inst = ziel.inst || ziel.cardInstance;
+    if (!inst?.counters?.[statusName]) return false;
+    if (!opts.torGeprueft && await this.kreaturWertGesperrt(inst, opts.source ?? null, {
+      sourceOwner: opts.sourceOwner, art: 'status', statusName, detail: 'extend:' + statusName,
+    })) return false;
+    const c = inst.counters;
+    if (!c[statusName]) return false;
+    c[statusName + 'Duration'] = (c[statusName + 'Duration'] || 1) + plus;
+    return true;
+  }
+
+  /**
+   * ★ Engine-direkt (1.12.2026): Wirkungsmarken an einer KREATUR setzen/löschen, die kein Katalogstatus und kein Buff sind (Zielschutz `untargetable_all`,
+   * `softUntargetable_by_opponent`, Schadensschild `_monkeeShieldUntilTurn`, Bindung `sirenLinked` …). Tor `kreaturWertGesperrt` (Standard-Art 'buff'),
+   * danach schreibt die Engine die Felder (`undefined` = löschen). Ende der eigenen Wirkung (`opts.ende`) und Selbstwirkung (Quelle = die Kreatur) fragen nicht.
+   * @param {CardInstance} inst
+   * @param {object} felder  { feld: wert | undefined }
+   * @param {object|string} quelle  { name, owner, id } oder Karteninstanz
+   * @param {object} [opts] { sourceOwner, art, detail, ende, torGeprueft }
+   * @returns {Promise<boolean>} true = geschrieben
+   */
+  async actionKreaturWirkung(inst, felder, quelle = null, opts = {}) {
+    if (!inst || !felder) return false;
+    if (!opts.ende && !opts.torGeprueft && await this.kreaturWertGesperrt(inst, quelle, {
+      sourceOwner: opts.sourceOwner, art: opts.art || 'buff', ...(opts.detail ? { detail: opts.detail } : {}),
+    })) return false;
+    if (!inst.counters) inst.counters = {};
+    for (const [k, v] of Object.entries(felder)) {
+      if (v === undefined) delete inst.counters[k];
+      else inst.counters[k] = v;
+    }
+    return true;
   }
 
   /**
@@ -21790,7 +21920,8 @@ this._deathWatch = (this._deathWatchStack || []).length
   async cleanseCreatureStatusesGefragt(inst, statusKeys, source, opts = {}) {
     if (!inst || !Array.isArray(statusKeys) || statusKeys.length === 0) return [];
     const hatEtwas = statusKeys.some(k => inst.counters?.[k]);
-    if (hatEtwas && !(await this.kreaturBetroffen(inst, 'status', source, { sourceOwner: opts.sourceOwner, detail: 'cleanse' }))) return [];
+    // Engine-direkt (1.12.2026): vor dem Schutzfenster auch „unaffected by …" (`isOmniImmune`, `isOppEffectImmuneFrom`) — dasselbe Tor wie jede andere Wirkung auf die Kreatur.
+    if (hatEtwas && await this.kreaturWertGesperrt(inst, source, { sourceOwner: opts.sourceOwner, art: 'status', detail: 'cleanse' })) return [];
     return this.cleanseCreatureStatuses(inst, statusKeys, typeof source === 'string' ? source : (source?.name || 'effect'));
   }
 
@@ -21821,16 +21952,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (!this._creatureStatusCleansable(inst, key)) continue;
       // Stinky Stables: poison stays while the Area is up.
       if (key === 'poisoned' && poisonLocked) continue;
-      delete inst.counters[key];
-      delete inst.counters[key + 'Stacks'];
-      if (key === 'poisoned') delete inst.counters.poisonStacks;   // B2/E2: die echte Gift-Zählung heißt `poisonStacks` (nicht `poisonedStacks`) — sonst addierte ein neues Gift auf den Rest
-      delete inst.counters[key + 'AppliedBy'];
-      delete inst.counters[key + 'AppliedTurn'];
-      delete inst.counters[key + 'Duration'];
-      delete inst.counters[key + 'Cleansable'];
-      // Petrifier (S03-08): der Versteinerungs-Marker haengt AM Stun und faellt mit ihm
-      // (wie beim Dauerablauf in der Zugende-Raeumung); Baihus eigener Stun (`_baihuStunned`) behaelt ihn.
-      if (key === 'stunned' && !inst.counters._baihuStunned) delete inst.counters._petrified;
+      this._kreaturStatusLoeschen(inst, key);   // samt Begleitzählern (Stacks, Verursacher, Dauer, Petrifier-Marke …)
       this.log('status_remove', { target: inst.name, status: key, by: source });
       removed.push(key);
     }
@@ -22735,11 +22857,19 @@ this._deathWatch = (this._deathWatchStack || []).length
     // bestehende Kreatur. Die „unaffected"-Immunitaet eines Cardinal Beast ist ein Effekt der Kreatur und damit selbst Teil dessen, was negiert wird; sie sperrt die eigene
     // Platzierungs-Negation deshalb nicht (sonst stand die Illusion eines Cardinal Beast wirksam auf dem Brett).
     if (inst.counters?._cardinalImmune && !opts.alsPlatzierung) return;
-    if (this.kreaturGegnerEffektImmun(inst, source, opts)) return;   // W17b: Golden Wings – nur gegnerische Negation
+    // Engine-direkt (1.12.2026): eine Namens-Quelle (String) trägt ihren Besitzer in `opts.sourceOwner` — die quellenbewussten Schutzformen (Sparkfly Attendant,
+    // Board of Kings, Negations-Wächter) lesen ihn sonst nicht (Water Golem negierte so durch Sparkflys „unaffected by your opponent's cards").
+    // Ohne Angabe gilt `gwSourceOwner` bzw. der Besitzer des laufenden Effekts (wie `kreaturBetroffen`).
+    const _laufNeg = this._currentEffectSource?.owner ?? this._activationSource?.owner;
+    const _soNeg = typeof opts.sourceOwner === 'number' ? opts.sourceOwner
+      : typeof opts.gwSourceOwner === 'number' ? opts.gwSourceOwner
+      : (typeof _laufNeg === 'number' ? _laufNeg : undefined);
+    const _qNeg = (typeof source === 'string' && typeof _soNeg === 'number') ? { name: source, owner: _soNeg } : source;
+    if (this.kreaturGegnerEffektImmun(inst, _qNeg, opts)) return;   // W17b: Golden Wings – nur gegnerische Negation
     // Sparkfly Attendant gift: opp-applied negations only — own-side
     // self-negations (test scaffolding, future "negate your own
     // creature" cards) still work.
-    if (this.isOppEffectImmuneFrom(inst, source)) return;
+    if (this.isOppEffectImmuneFrom(inst, _qNeg)) return;
     const { CARDINAL_NAMES } = require('./_cardinal-shared');
     if (CARDINAL_NAMES.includes(inst.name) && !opts.alsPlatzierung) return;
     // ATT-04: Negationen mit „This counts as a negative status effect" (`opts.cleansable`: Anti Magic Zone, Pink Sky, Forbidden Zone, Locke, Null …) sind negative Status —
@@ -22753,7 +22883,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Waechter steht, wird `negated`/`nulled` durch den Gegner gar nicht
     // erst angelegt. Eigene Negationen (Platzierungen) bleiben moeglich.
     if (!hart) {
-      const negOwner = source?.owner ?? source?.controller;
+      const negOwner = _qNeg?.owner ?? _qNeg?.controller;
       if (negOwner !== (inst.controller ?? inst.owner) && this._creatureNegationProof(inst)) {
         this.log('negation_blocked', { creature: inst.name, source: source?.name || 'effect', reason: 'negation_proof' });
         return;

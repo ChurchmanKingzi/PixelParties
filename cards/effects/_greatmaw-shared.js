@@ -140,7 +140,7 @@ async function negateFreshTributes(engine, pi, picked) {
       // Defensive fallback — the tribute is about to be destroyed
       // anyway; a direct counter write still suppresses its hooks.
       inst.counters = inst.counters || {};
-      inst.counters.negated = 1;
+      inst.counters.negated = 1;   // engine-direkt-ok: Notfall-Rückfall, wenn `actionNegateCreature` (eigene Kosten) wirft — das Opfer wird gleich zerstört
       console.error('[Greatmaw Siren] negateFreshTributes failed:', err.message);
     }
   }

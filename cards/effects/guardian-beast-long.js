@@ -145,7 +145,7 @@ module.exports = {
           source: CARD_NAME,
         });
         if (applied) {
-          inst.counters.burnPermanent = true;
+          inst.counters.burnPermanent = true;   // engine-direkt-ok: Begleitmarke NACH dem Engine-Tor (`applyCreatureStatus`)
           engine.log('status_add', { target: inst.name, status: 'burned', owner: tgt.owner, by: CARD_NAME });
           appliedCount++;
         }

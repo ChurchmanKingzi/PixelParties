@@ -76,6 +76,7 @@ module.exports = {
       // turn order or simultaneous-turn edge cases shift the counter.
       const inst = ctx.card;
       inst.counters = inst.counters || {};
+      // engine-direkt-ok: Selbstwirkung — der Spott der eben beschworenen eigenen Kreatur
       inst.counters.forcesTargeting = true;
       inst.counters.forcesTargeting_pi = oppIdx;
       inst.counters.forcesTargeting_untilTurn = (gs.turn || 0) + 1;

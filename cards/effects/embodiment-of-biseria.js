@@ -101,7 +101,7 @@ module.exports = {
       if (!inst || ctx.playedCard?.id !== inst.id) return;
       if (inst.zone !== 'support') return;
       // „This Creature cannot be Frozen."
-      inst.counters.freeze_immune = 1;
+      inst.counters.freeze_immune = 1;   // engine-direkt-ok: Selbstwirkung — eigene Dauereigenschaft der Kreatur
     },
   },
 
