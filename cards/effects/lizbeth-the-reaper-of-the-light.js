@@ -518,6 +518,10 @@ module.exports = {
   // Smugbeth's host borrows in ACTIVE mode only (see its own script).
   borrowsAbilities: 'passive+active',
 
+  // 1.12.2026: die geliehene Resistance faengt Status im Status-Fenster ZUERST ab und bricht es dann ab (wie `resistance.js`) — ein
+  // abgefangener Status loest keine „when a target is Burned …"-Zuhoerer (Luna Pele & Co.) mehr aus.
+  hookPriority: { onStatusApplied: 100 },
+
   hooks: {
     onTurnStart: (ctx) => {
       // Reset Lizbeth's borrowed-Resistance block budget on her own
@@ -594,6 +598,7 @@ module.exports = {
       // Resistance blocks any status; budget = level (Lv3 = unlimited).
       if (!tryResistanceBlock(ctx)) return;
       delete hero.statuses[statusName];
+      ctx.cancel();   // der Status gilt nicht: die uebrigen Zuhoerer und das Reaktionsfenster entfallen
     },
 
     beforeHeroEffect: (ctx) => {

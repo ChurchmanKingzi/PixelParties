@@ -4131,8 +4131,10 @@ class GameEngine {
     // Ausnahme `onCreatureSummoned` (Ruling 3.10.): eine NEUE Beschwoerung
     // mitten in einer laufenden Kette oeffnet trotzdem ihr eigenes
     // On-Summon-Fenster.
+    // 1.12.2026: ein abgefangener Status (Resistance bricht `onStatusApplied` per `ctx.cancel()` ab) hat nie gegolten — kein „when … is Burned"-Fenster.
     if ((!this._inReactionCheck || hookName === 'onCreatureSummoned' || hookName === 'onHandAddFromPile' || hookCtx._verschachtelt)
-        && !hookCtx._skipReactionCheck && !hookCtx._isReaction) {
+        && !hookCtx._skipReactionCheck && !hookCtx._isReaction
+        && !(hookName === HOOKS.ON_STATUS_APPLIED && hookCtx.cancelled)) {
       await this._checkReactionCards(hookName, hookCtx);
     }
 
@@ -37282,7 +37284,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
       // Gegenreaktions-Fenster („when your opponent plays a Reaction": Cute Camera, Front Soldier, Reverse Trap). Negiert: keine Umleitung, die Karte liegt in der Ablage, Kosten bleiben bezahlt.
       // Ein anderer Umleiter auf der Hand darf danach noch angeboten werden (wie im Post-Target-Hub).
-      if (await this._reaktionGespielt(targetOwnerIdx, cardName, _cardData?.cardType, { sourceOwner: this._rxQuellBesitzer(sourceCard) })) { this.sync(); continue; }
+      if (await this._reaktionGespielt(targetOwnerIdx, cardName, _cardData?.cardType, { casterIdx: plan.casterIdx, casterSeite: plan.casterSeite, sourceOwner: this._rxQuellBesitzer(sourceCard) })) { this.sync(); continue; }
       if (_nurNegation) { this.log('redirect_blocked', { source: sourceCard?.name, reason: 'cannotBeRedirected', card: cardName }); this.sync(); continue; }   // nutzlose Aktivierung: bezahlt, keine Umleitung
 
       // ③ Die Umleitung wirkt (Wahl des Gegners, Bilder, Log).
@@ -40570,7 +40572,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // (card_reveal lief bereits VOR dem Konterfenster — v693.)
       this.log('pre_damage_reaction', { card: cardName, player: ps.username });
       // N5-04: „when your opponent plays a Reaction" (Cute Camera, Front Soldier) gilt auch in diesem Fenster (löst inline auf, nicht über `_rxHandkarteEinsetzen`)
-      if (await this._reaktionGespielt(targetOwner, cardName, cardData?.cardType, { sourceOwner: this._rxQuellBesitzer(source) })) { this.sync(); return NULL_RESULT; }
+      if (await this._reaktionGespielt(targetOwner, cardName, cardData?.cardType, { casterIdx: rxCast.casterIdx, casterSeite: rxCast.casterSeite, sourceOwner: this._rxQuellBesitzer(source) })) { this.sync(); return NULL_RESULT; }
 
       let negated = false;
       let amountOverride;
@@ -40754,7 +40756,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
       this.log('opp_pre_damage_reaction', { card: cardName, player: ps.username });
       // N5-04: „when your opponent plays a Reaction" (Cute Camera, Front Soldier) gilt auch in diesem Fenster (löst inline auf, nicht über `_rxHandkarteEinsetzen`)
-      if (await this._reaktionGespielt(pi, cardName, cardData?.cardType, { sourceOwner: this._rxQuellBesitzer(source) })) { this.sync(); return NULL_RESULT; }
+      if (await this._reaktionGespielt(pi, cardName, cardData?.cardType, { casterIdx: rxCast.casterIdx, casterSeite: rxCast.casterSeite, sourceOwner: this._rxQuellBesitzer(source) })) { this.sync(); return NULL_RESULT; }
 
       let negated = false;
       let amountOverride;
@@ -40923,7 +40925,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       await this._delay(300);
       this.log('creature_pre_damage_reaction', { card: cardName, player: ps.username, target: creatureInst.name });
       // N5-04: „when your opponent plays a Reaction" (Cute Camera, Front Soldier) gilt auch in diesem Fenster (löst inline auf, nicht über `_rxHandkarteEinsetzen`)
-      if (await this._reaktionGespielt(ownerIdx, cardName, cardData?.cardType, { sourceOwner: this._rxQuellBesitzer(source) })) { this.sync(); return NULL_RESULT; }
+      if (await this._reaktionGespielt(ownerIdx, cardName, cardData?.cardType, { casterIdx: rxCast.casterIdx, casterSeite: rxCast.casterSeite, sourceOwner: this._rxQuellBesitzer(source) })) { this.sync(); return NULL_RESULT; }
 
       let negated = false;
       let amountOverride = undefined;
@@ -41079,7 +41081,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       await this._delay(300);
       this.log('opp_creature_pre_damage_reaction', { card: cardName, player: ps.username, target: creatureInst.name });
       // N5-04: „when your opponent plays a Reaction" (Cute Camera, Front Soldier) gilt auch in diesem Fenster (löst inline auf, nicht über `_rxHandkarteEinsetzen`)
-      if (await this._reaktionGespielt(pi, cardName, cardData?.cardType, { sourceOwner: this._rxQuellBesitzer(source) })) { this.sync(); return NULL_RESULT; }
+      if (await this._reaktionGespielt(pi, cardName, cardData?.cardType, { casterIdx: rxCast.casterIdx, casterSeite: rxCast.casterSeite, sourceOwner: this._rxQuellBesitzer(source) })) { this.sync(); return NULL_RESULT; }
 
       let negated = false;
       let amountOverride = undefined;
@@ -41256,7 +41258,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
       // ★ 16.11.2026: auch dieses Hand-Fenster meldet die Reaction als gespielt (Gegenreaktions-Fenster: Cute Camera, Front Soldier, Reverse Trap, zentrales Kettenfenster). Negiert: die Kreatur ist nicht gerettet,
       // die Karte liegt in der Ablage (die Engine routet sie: `ort: 'limbo'`), Kosten bezahlt.
-      if (await this._reaktionGespielt(ownerIdx, cardName, cardData?.cardType, { sourceOwner: this._rxQuellBesitzer(source), ort: 'limbo', _q, goldCost: cost })) { this.sync(); return false; }
+      if (await this._reaktionGespielt(ownerIdx, cardName, cardData?.cardType, { casterIdx: rxCast.casterIdx, casterSeite: rxCast.casterSeite, sourceOwner: this._rxQuellBesitzer(source), ort: 'limbo', _q, goldCost: cost })) { this.sync(); return false; }
 
       let saved = false;
       this._inCreaturePreDefeatReaction = true;
@@ -42047,9 +42049,15 @@ this._deathWatch = (this._deathWatchStack || []).length
   async _zentralesKettenfenster(ownerIdx, cardName, cardType, extra = {}) {
     if (this._inMctsSim) return null;
     const cd = this._getCardDB()[cardName];
+    // Wirker der Reaction (Hand-Fenster: `rxCast.casterIdx`/`casterSeite`, Martyry: `plan.casterIdx`): Gegenreaktionen, die den BENUTZER des Zaubers brauchen
+    // (Shamanic Curse / Celia „too high for its user", Stealthy Pursuit …), lesen ihn am Glied. Ohne Wirker (Artifact, Potion, Creature) bleibt -1.
+    // `casterCheck: false` bleibt: das Glied löst nichts auf, der Wirker-Fizzel-Test der Kette gilt ihm nicht (die Wirkung läuft beim Aufrufer).
+    const wirkerIdx = Number.isInteger(extra.casterIdx) && extra.casterIdx >= 0 ? extra.casterIdx : -1;
+    const wirkerSeite = wirkerIdx >= 0 && Number.isInteger(extra.casterSeite) && extra.casterSeite >= 0 ? extra.casterSeite : ownerIdx;
     const link = {
       id: uuidv4().substring(0, 12),
-      cardName, owner: ownerIdx, heroIdx: -1, casterHeroIdx: -1, casterOwner: ownerIdx, casterCheck: false,
+      cardName, owner: ownerIdx, heroIdx: wirkerIdx, casterHeroIdx: wirkerIdx, casterOwner: wirkerSeite, casterCheck: false,
+      ...(wirkerSeite !== ownerIdx ? { heroOwner: wirkerSeite } : {}),
       cardType: cardType || cd?.cardType || 'Unknown',
       fromBoard: false, isPlacement: false, isInherentAction: false, zaehltAlsArt: null,
       goldCost: Number.isFinite(extra.goldCost) ? extra.goldCost : (cd?.cost || 0), wisdomCost: 0,
@@ -42234,7 +42242,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // `_reaktionGespielt` fragt die Hand-Zuhörer des Gegners. Negiert: der Aufrufer sieht `false` und überspringt die Wirkung, die Karte
     // liegt in der Ablage, die Kosten sind bezahlt (wie bei jeder negierten Karte).
     // N5-04: `extra.ohneReaktion` = „your opponent cannot react to this card's activation" (Cute Camera mit +3 Gold).
-    if (!extra.ohneReaktion && await this._reaktionGespielt(ownerIdx, cardName, cardData?.cardType, { sourceOwner: extra.sourceOwner, goldCost: cost + (extra.zusatzKosten || 0) })) { this.sync(); return false; }
+    if (!extra.ohneReaktion && await this._reaktionGespielt(ownerIdx, cardName, cardData?.cardType, { casterIdx: rxCast?.casterIdx, casterSeite: rxCast?.casterSeite, sourceOwner: extra.sourceOwner, goldCost: cost + (extra.zusatzKosten || 0) })) { this.sync(); return false; }
     return true;
   }
 
@@ -42814,7 +42822,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
         this.log('after_damage_reaction', { card: cardName, player: ps.username });
         // N5-04: „when your opponent plays a Reaction" (Cute Camera, Front Soldier) gilt auch in diesem Fenster (löst inline auf, nicht über `_rxHandkarteEinsetzen`)
-        if (await this._reaktionGespielt(reactorIdx, cardName, cardData?.cardType, { sourceOwner: this._rxQuellBesitzer(source) })) { this.sync(); break; }
+        if (await this._reaktionGespielt(reactorIdx, cardName, cardData?.cardType, { casterIdx: rxCast.casterIdx, casterSeite: rxCast.casterSeite, sourceOwner: this._rxQuellBesitzer(source) })) { this.sync(); break; }
 
         this._inAfterDamageReaction = true;
         try {
@@ -43025,7 +43033,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           card: cardName, player: ps.username, target: creatureInst.name,
         });
         // N5-04: „when your opponent plays a Reaction" (Cute Camera, Front Soldier) gilt auch in diesem Fenster (löst inline auf, nicht über `_rxHandkarteEinsetzen`)
-        if (await this._reaktionGespielt(ownerIdx, cardName, cardData?.cardType, { sourceOwner: this._rxQuellBesitzer(source) })) { this.sync(); break; }
+        if (await this._reaktionGespielt(ownerIdx, cardName, cardData?.cardType, { casterIdx: rxCast?.casterIdx, casterSeite: rxCast?.casterSeite, sourceOwner: this._rxQuellBesitzer(source) })) { this.sync(); break; }
 
         this._inAfterCreatureDamageReaction = true;
         try {
@@ -43207,7 +43215,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       this.log('resource_phase_reaction', { card: cardName, player: ps.username });
 
       // ★ 16.11.2026: Gegenreaktions-Fenster (siehe `_reaktionGespielt`); negiert: keine Wirkung, die Karte liegt in der Ablage. Eine Reaction pro Phase gilt auch für die negierte.
-      if (await this._reaktionGespielt(playerIdx, cardName, cardData?.cardType, { goldCost: cost })) { this.sync(); return; }
+      if (await this._reaktionGespielt(playerIdx, cardName, cardData?.cardType, { casterIdx: rxCast.casterIdx, casterSeite: rxCast.casterSeite, goldCost: cost })) { this.sync(); return; }
 
       this._inResourcePhaseReaction = true;
       try {
@@ -43297,7 +43305,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         this.log('potion_draw_reaction', { card: cardName, player: ps.username });
 
         // ★ 16.11.2026: Gegenreaktions-Fenster (siehe `_reaktionGespielt`); negiert: der Zug wird NICHT ersetzt (er läuft regulär), eine weitere Kopie darf noch gefragt werden.
-        if (await this._reaktionGespielt(playerIdx, cardName, cardData?.cardType, { goldCost: cost })) { this.sync(); gespielt = true; continue; }
+        if (await this._reaktionGespielt(playerIdx, cardName, cardData?.cardType, { casterIdx: rxCast.casterIdx, casterSeite: rxCast.casterSeite, goldCost: cost })) { this.sync(); gespielt = true; continue; }
 
         this._inPotionDrawReaction = true;
         try {
@@ -43416,7 +43424,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       }
 
       // ★ 16.11.2026: Gegenreaktions-Fenster (siehe `_reaktionGespielt`, `ort: 'limbo'`: die Engine legt eine negierte Karte selbst ab). Der Wisdom-Abwurf ist bezahlt (Kosten bleiben bei Negation bezahlt); negiert: keine Wirkung.
-      if (await this._reaktionGespielt(summoningPi, cardName, cardData?.cardType, { ort: 'limbo', _q, goldCost: cost })) { this.sync(); return; }
+      if (await this._reaktionGespielt(summoningPi, cardName, cardData?.cardType, { casterIdx: castingHeroIdx, casterSeite: castingSeite, ort: 'limbo', _q, goldCost: cost })) { this.sync(); return; }
 
       this._inPostSummonReaction = true;
       try {
@@ -43811,7 +43819,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       }
 
       // ★ 16.11.2026: Gegenreaktions-Fenster (siehe `_reaktionGespielt`, `ort: 'limbo'`). Wisdom ist bezahlt; negiert: der Effekt entfernt die Kreatur wie vorgesehen (kein Abbruch), die Karte liegt in der Ablage/Löschstapel.
-      if (await this._reaktionGespielt(victimOwner, cardName, cardData?.cardType, { sourceOwner: this._rxQuellBesitzer(source), ort: 'limbo', _q, goldCost: cost })) { this.sync(); return false; }
+      if (await this._reaktionGespielt(victimOwner, cardName, cardData?.cardType, { casterIdx: castingHeroIdx, casterSeite: castingSeite, sourceOwner: this._rxQuellBesitzer(source), ort: 'limbo', _q, goldCost: cost })) { this.sync(); return false; }
 
       this._inCdMovementReaction = true;
       let cancelOp = false;
@@ -43942,7 +43950,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       }
 
       // ★ 16.11.2026: Gegenreaktions-Fenster (siehe `_reaktionGespielt`, `ort: 'limbo'`); Wisdom ist bezahlt; negiert: keine Wirkung, die Karte liegt in der Ablage. Eine Reaction pro Fenster gilt auch für die negierte.
-      if (await this._reaktionGespielt(reactorIdx, cardName, cardData?.cardType, { ort: 'limbo', _q, goldCost: cost })) { this.sync(); return; }
+      if (await this._reaktionGespielt(reactorIdx, cardName, cardData?.cardType, { casterIdx: castingHeroIdx, casterSeite: castingSeite, ort: 'limbo', _q, goldCost: cost })) { this.sync(); return; }
 
       this._inOppActionPhaseReaction = true;
       try {
@@ -45470,7 +45478,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
         // N5-04: „when your opponent plays a Reaction" (Cute Camera, Front Soldier) gilt auch in diesem Fenster (löst inline auf, nicht über `_rxHandkarteEinsetzen`)
         // `postTarget`: Kontext für `stempelBeiAktivierung` (Future Tech Escape Device stempelt „1 je Held pro Zug" für den geschützten Helden schon mit der Aktivierung).
-        if (await this._reaktionGespielt(pi, cardName, cardData?.cardType, { sourceOwner: this._rxQuellBesitzer(sourceCard), postTarget: { targetedHeroes, sourceCard } })) { this.sync(); continue; }
+        if (await this._reaktionGespielt(pi, cardName, cardData?.cardType, { casterIdx: castingHeroIdx, casterSeite: castingSeite, sourceOwner: this._rxQuellBesitzer(sourceCard), postTarget: { targetedHeroes, sourceCard } })) { this.sync(); continue; }
 
         this._inPostTargetReaction = true;
         let resolveResult = null;
@@ -48986,7 +48994,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         // firing through their normal play path. Artifacts and cards
         // without a valid casting hero are skipped.
         let _kettenBuddy = null;   // W67a: Inyas Fantasy Buddy für dieses Kettenglied
-        if (!link.isInitialCard && (link.cardType === 'Spell' || link.cardType === 'Attack') && link.casterHeroIdx >= 0) {   // v1154
+        if (!link.isInitialCard && !link._zentral && (link.cardType === 'Spell' || link.cardType === 'Attack') && link.casterHeroIdx >= 0) {   // v1154; `_zentral`: die Hand-Reaction meldet ihre Aufloesung beim Aufrufer (`_rxAufgeloest`)
           const linkCardData = this._getCardDB()[link.cardName];
           if (linkCardData) {
             try {
@@ -49020,7 +49028,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         }
         // v1157: Handlung des Wirkers („performs an Action") — auch fuer
         // Reaktionen aus der Kette.
-        if (!link.isInitialCard && link.casterHeroIdx >= 0 && this.gs.players[link.owner]) {
+        if (!link.isInitialCard && !link._zentral && link.casterHeroIdx >= 0 && this.gs.players[link.owner]) {
           await this._rxAufgeloest(this.gs.players[link.owner], link.cardName, link.casterHeroIdx, { spellHook: false, heroOwner: link.heroOwner });
         }
 
