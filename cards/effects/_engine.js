@@ -33051,6 +33051,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (fremd && !opts.auchGegner) continue;
       if (inst.zone !== 'support') continue;
       if (inst.faceDown) continue;
+      if (this.kreaturImAbgang(inst)) continue;   // schon geopfert/besiegt, nur noch nicht abgewickelt (s. `kreaturImAbgang`)
       // No summoning-sickness gate: sacrifice is intentional self-removal,
       // not a normal Action by the Creature, so a fresh summon is a valid
       // tribute. (Earlier versions filtered `inst.turnPlayed === turn` —
@@ -33815,6 +33816,16 @@ this._deathWatch = (this._deathWatchStack || []).length
         .filter(i => i && i.zone === 'support' && i.heroIdx >= 0 && i.zoneSlot >= 0)
         .map(i => ({ heroIdx: i.heroIdx, zoneSlot: i.zoneSlot })),
     };
+    // Die Tribute werden GLEICHZEITIG bezahlt: ab jetzt sind alle gewaehlten Brett-Opfer aus dem Spiel, auch wenn die Schleife
+    // unten sie nacheinander zerstoert. Ein Todes-Trigger des ersten (Icy Dragonegg: „choose any target … and Freeze it") darf
+    // den zweiten deshalb nicht mehr waehlen (`kreaturImAbgang`) — sonst fror er ihn ein und unterdrueckte so dessen eigenen
+    // Todes-Trigger (Flaming Dragonegg). Verschachtelte Zahlungen erben die Menge der aeusseren.
+    const _prevOpferIds = this._opferInZahlungIds;
+    this._opferInZahlungIds = new Set(_prevOpferIds || []);
+    for (const t of picked) {
+      const i = t.cardInstance;
+      if (i && t.type !== 'hand' && i.zone === 'support') this._opferInZahlungIds.add(i.id);
+    }
     // Rumpf bewusst NICHT neu eingerueckt — die Klammer ist nur da, um den
     // Merker oben im `finally` sicher zurueckzusetzen; so bleibt der Diff
     // auf die tatsaechliche Aenderung beschraenkt.
@@ -33975,6 +33986,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     return true;
     } finally {
       this._sacrificeInProgress = _prevSacInProgress;
+      this._opferInZahlungIds = _prevOpferIds;
     }
   }
 
@@ -34950,6 +34962,15 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!validTargets || validTargets.length === 0) return [];
     // ★ HELD ALS KREATUR (Hulijing): selbst gebaute Listen bieten die aufliegende Kreatur nicht an (sie kann nirgendwohin bewegt werden; die zentralen Sammler setzen sie bewusst selbst dazu).
     require('./_hero-creature-shared').entferneFremdeUeberlagerungen(validTargets);
+    if (validTargets.length === 0) return [];
+    // Creatures, die schon aus dem Spiel sind und nur noch auf ihre Abwicklung warten (mitgeopferte Tribute einer laufenden
+    // Kostenzahlung, im selben Durchgang besiegte Creatures), sind kein Ziel mehr (`kreaturImAbgang`) — entfernt, nicht ausgegraut.
+    for (let i = validTargets.length - 1; i >= 0; i--) {
+      const t = validTargets[i];
+      if (!t || t.type === 'hero' || t.type === 'hand') continue;
+      const inst = t.cardInstance || t._cardInstance;
+      if (inst && this.kreaturImAbgang(inst)) validTargets.splice(i, 1);
+    }
     if (validTargets.length === 0) return [];
 
     // Z1 (A03-26, A08-30, A01-34, H04-10 …): Ziel-IDs/`owner` der Support-Kreaturen auf die
@@ -41017,6 +41038,22 @@ this._deathWatch = (this._deathWatchStack || []).length
     const c = inst.counters;
     if (c?._dyingThisBatch && c._dyingThisBatch !== c._dyingStatusStapel) return true;   // Statusschaden-Stapel (Brand/Gift/Blutung) zählt nicht (Al 26.10.)
     return !!inst._deathResolved || (c?.currentHp != null && c.currentHp <= 0);   // HP schon auf 0: der Tod ist nur noch nicht abgewickelt (Flächenklammer)
+  }
+
+  /**
+   * Ist diese Creature schon AUS DEM SPIEL, steht aber noch auf ihrem Platz, weil ihr Abgang erst nacheinander abgewickelt wird?
+   *  • `_deathResolved`: ihr Tod steht fest (Schadens-Durchgang/Flaechenklammer, oder ihre eigenen Todes-Hooks laufen gerade);
+   *  • Tribut einer laufenden Opferzahlung (`_opferInZahlungIds`, `resolveSacrificeCost`): die Opfer einer Kostenzahlung werden
+   *    GLEICHZEITIG bezahlt — dass die Engine sie der Reihe nach zerstoert, ist nur Ablauf.
+   * Ein Todes-Trigger, der waehrenddessen ein Ziel waehlt (Icy Dragonegg: „choose any target on the board and Freeze it"), darf
+   * eine solche Creature nicht mehr waehlen — sie liegt regeltechnisch schon in der Ablage. `promptEffectTarget` nimmt sie
+   * deshalb aus jeder Zielliste. Enger als `istTodgeweiht`: dessen Vormerkungen (Flaechenschlag VOR dem Treffer, Wipes) gelten
+   * nur fuer Rettungs-/Ersatzeffekte, eine Zielwahl darf solche Ziele weiter sehen.
+   */
+  kreaturImAbgang(inst) {
+    if (!inst || inst.zone !== ZONES.SUPPORT) return false;
+    if (inst._deathResolved) return true;
+    return !!this._opferInZahlungIds && this._opferInZahlungIds.has(inst.id);
   }
 
   /**
