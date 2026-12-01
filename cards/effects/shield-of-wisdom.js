@@ -62,6 +62,7 @@ const { hasCardType } = require('./_hooks');
 // v701: Pruefung „gegnerischer Creature-Effekt" ist ins geteilte Modul
 // gewandert — Rolling Boulder nutzt dieselbe Auslegung.
 const { isOppCreatureEffect } = require('./_targeting-shared');
+const { loadCardEffect, nameToFile } = require('./_loader');
 
 const CARD_NAME = 'Shield of Wisdom';
 
@@ -116,11 +117,71 @@ function legalPool(pool, validTargets) {
   return pool.filter(t => ids.has(t.id) && !belegt.has(t.id));
 }
 
+// ── Telekinesis / Sabrina / Cute Spider ──────────────────────────────
+// Vorgabe des Autors: ohne anvisierenden Effekt waehlt der Shield-Spieler zuerst eine beliebige gegnerische Creature und setzt dann
+// deren Effekt ein, als waere er umgeleitet worden — ER waehlt die Ziele des Creature-Effekts (wie beim normalen Umlenken). Umgeleitet
+// werden nur Effekte, die ein Ziel WAEHLEN (sonst oeffnet sich das Fenster gar nicht); unter Telekinesis zaehlen deshalb die AKTIVEN
+// Effekte (`creatureEffect` + `onCreatureEffect`) mit Zielwahl. Der Einsatz laeuft ueber den Leih-Weg der Engine
+// (`reactivateCreatureEffect(…, { borrowed: true })`, wie Spirit of the Forbidden Grimoire): fuer die Dauer des Effekts gilt die Creature
+// als vom Shield-Spieler kontrolliert (Zielwahl, „du"/„Gegner"), ihr eigenes Einmal-Limit wird nicht verbraucht und steht nicht im Weg;
+// gesperrte/negierte/stumme Creatures und unerfuellte Voraussetzungen (`canActivateCreatureEffect`) fallen heraus.
+
+// „Chooses a target": `requiresTarget` fehlt bei etlichen Skripten — dieselbe Pruefung wie Dark Deal (Kennzeichen oder Zielwahl-Aufruf im Quelltext).
+const ZIELWAHL = /prompt(Damage|Effect|Multi)?Target\s*\(|promptTarget\s*\(|promptZonePick|zonePick/;
+const _zielCache = new Map();
+function waehltZiel(name, script) {
+  if (script?.requiresTarget) return true;
+  if (_zielCache.has(name)) return _zielCache.get(name);
+  let ja = false;
+  try {
+    const fs = require('fs');
+    const path = require('path');
+    const file = nameToFile(name);
+    const pfad = path.isAbsolute(file) ? file : path.join(__dirname, file.endsWith('.js') ? file : file + '.js');
+    ja = ZIELWAHL.test(fs.readFileSync(pfad, 'utf8'));
+  } catch { ja = false; }
+  _zielCache.set(name, ja);
+  return ja;
+}
+
+/** Gegnerische Creatures (nach Kontrolle), deren aktiven Effekt mit Zielwahl der Shield-Spieler `pi` jetzt einsetzen koennte. */
+function telekineseKreaturen(engine, pi) {
+  const out = [];
+  for (const oi of engine.opponentsOf(pi)) {
+    for (const t of engine.getCreatureTargets(oi)) {
+      const inst = t.cardInstance;
+      if (!inst || inst.zone !== 'support' || inst.faceDown) continue;
+      const sc = loadCardEffect(inst.name);
+      if (!sc?.creatureEffect || typeof sc.onCreatureEffect !== 'function') continue;
+      if (!waehltZiel(inst.name, sc)) continue;
+      // Dieselben Sperren wie `reactivateCreatureEffect` — sonst waere die Creature waehlbar und der Effekt liefe nicht.
+      if ((inst.counters?.negated || inst.counters?.nulled) && !engine._creatureNegationProof(inst)) continue;
+      if (engine.isCreatureEffectSuppressed(inst) || engine.isCreatureActiveEffectLocked(inst)) continue;
+      if (inst.counters?._effectLockedTurn === engine.gs.turn) continue;
+      if (typeof sc.canActivateCreatureEffect === 'function') {
+        // Voraussetzung aus Sicht des Shield-Spielers (Effekt „als ob er sie kontrolliert", wie beim Grimoire).
+        const undo = engine._leiheKontrolle(inst, pi);
+        let ok = false;
+        try { ok = !!sc.canActivateCreatureEffect(engine._createContext(inst, { _borrowedUse: true })); } catch { ok = false; }
+        finally { if (undo) undo(); }
+        if (!ok) continue;
+      }
+      out.push(t);
+    }
+  }
+  return out;
+}
+
 module.exports = {
   isSurprise: true,
   // Routes through `_checkTargetRedirect`'s surprise scan, NOT the
   // generic hero-target Surprise window (see header).
   isSurpriseRedirect: true,
+
+  /** Telekinesis / Sabrina / Cute Spider: nur mit einer gegnerischen Creature, deren Effekt mit Zielwahl sich jetzt einsetzen laesst. */
+  canTelekinesisActivate(engine, ownerIdx) {
+    return telekineseKreaturen(engine, ownerIdx).length > 0;
+  },
 
   /**
    * Activation gate — see header. `hostHeroIdx` is the Hero whose
@@ -155,6 +216,36 @@ module.exports = {
   onSurpriseActivate: async (ctx, sourceInfo) => {
     const engine = ctx._engine;
     const pi = ctx.cardController ?? ctx.cardOwner;          // Shield's controller
+
+    // ── Telekinesis / Sabrina / Cute Spider (siehe oben): gegnerische Creature waehlen, ihren Effekt als umgeleitet einsetzen ──
+    // Vorher brach die Karte ohne `_redirectMode` ab — sie wurde verbraucht und tat nichts.
+    if (sourceInfo?.telekinesis) {
+      const pool = telekineseKreaturen(engine, pi);
+      if (pool.length === 0) return null;
+      const picked = await engine.promptEffectTarget(pi, pool, {
+        title: CARD_NAME,
+        description: 'Choose a Creature your opponent controls. Use its effect as if it had been redirected: you choose its targets.',
+        confirmLabel: '🛡️ Redirect!',
+        confirmClass: 'btn-info',
+        cancellable: false,
+        maxTotal: 1,
+        minRequired: 1,
+        greenSelect: true,
+      });
+      const id = Array.isArray(picked) ? picked[0] : null;
+      const ziel = pool.find(t => t.id === id) || pool[0];
+      const inst = ziel?.cardInstance;
+      if (!inst || inst.zone !== 'support') return null;
+      engine._broadcastEvent('play_zone_animation', {
+        type: 'anger_mark', owner: ziel.owner, heroIdx: ziel.heroIdx, zoneSlot: ziel.slotIdx ?? -1,
+      });
+      await engine._delay(600);
+      engine.log('shield_of_wisdom', { player: engine.gs.players[pi]?.username, creature: inst.name, telekinesis: true });
+      const lief = await engine.reactivateCreatureEffect(inst, pi, { borrowed: true });
+      engine.sync();
+      return lief ? { activated: true } : null;
+    }
+
     if (!sourceInfo?._redirectMode) return null;
 
     const sourceCard = sourceInfo.cardInstance;
