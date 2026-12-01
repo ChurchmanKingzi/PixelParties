@@ -3761,22 +3761,26 @@
    "deck": {
     "name": "Hot Stuff",
     "heroes": [
+     "Alex, Trainer of Heroes",
      "Luna Pele, the Flame Dancer",
-     "Tazune, the Angry Hot-Blood",
-     "Luna, the Flame Fairy"
+     "Barker, the Monster Tamer"
     ],
     "key": [
      [
       "Luna Pele, the Flame Dancer",
-      "The main hero: whenever anything is Poisoned it is Burned for the rest of the game, and every time a target is Burned (up to four times a turn) Branden draws a card."
-     ],
-     [
-      "Fireball",
-      "Two targets, 150 damage each: the simple, loud answer to everything."
+      "The center of the deck. Every time something is set on fire she draws him a card, up to four a turn; anything poisoned burns for the rest of the game as well."
      ],
      [
       "Heat Wave",
-      "Burns every target on the board except the caster for the rest of the game."
+      "Sets every target on the board except its caster on fire for the rest of the game; anything already burning takes 150 damage instead. Usually cast twice: once to light the table, once to hit it."
+     ],
+     [
+      "Heart of the Mountain",
+      "Artifact: draws a card for every burning target on the board, up to four, once a turn."
+     ],
+     [
+      "Luna Kiai",
+      "The cover card of the box. Revealed from his hand it sets one of his own heroes on fire; once all his heroes burn it comes down for free, and while it stands their maximum health grows by 60 every time their burn ticks."
      ]
     ]
    },

@@ -1,11 +1,11 @@
 === PIXEL PARTIES DECK ===
 Name: Hot Stuff
-Cover: Luna Pele, the Flame Dancer
+Cover: Luna Kiai
 
 == HEROES ==
+Alex, Trainer of Heroes
 Luna Pele, the Flame Dancer
-Tazune, the Angry Hot-Blood
-Luna, the Flame Fairy
+Barker, the Monster Tamer
 
 == MAIN DECK ==
 3x Angry Cheese

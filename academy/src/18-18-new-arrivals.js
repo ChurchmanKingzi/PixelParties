@@ -198,7 +198,11 @@ scene("deck_branden", {
     { say: "rowan", text: "\"What do you play, Branden?\"" },
     {
       say: "branden",
-      text: "\"BURN! Luna Pele! The Flame Dancer! She turns every burning thing into a card! Fireball! Fireball! Heat Wave! You're welcome!\""
+      text: "\"BURN! Hot Stuff! Luna Pele! The Flame Dancer! She turns every burning thing into a card! Heat Wave! Heart of the Mountain! You're welcome!\""
+    },
+    {
+      say: "branden",
+      text: "\"It's the Burning Inferno structure deck. Straight out of the box. I haven't changed *one card*. You don't fix a thing that's already perfect.\""
     },
     {
       say: "branden",
@@ -219,13 +223,13 @@ scene("deck_branden", {
     { text: "Rowan has put his head on one side. His voice comes out low and quick." },
     {
       say: "rowan",
-      text: "\"…Luna Pele. Poison burns for the rest of the game. Every burn, a card, up to four a turn. Tazune to shrug off the first two hits of his own fire every turn. Fire Bolts. Fireball on two. Heat Wave lights the whole board, then Heart of the Mountain draws one per burning target. Flame Avalanche to finish.\" A pause. \"All spells. No board. When the burn runs out there's nothing.\""
+      text: "\"…Luna Pele in the middle. Every burn, a card, up to four a turn. Barker puts a creature down before his first turn's even started. Every Ability on Alex fetches another for the other two. Harpyformers burn whatever he points at. Heat Wave lights the whole board; Heart of the Mountain and the Candlestick Squires draw one per burning target. Luna Kiai sets his own heroes on fire on purpose.\" A pause. \"And most of his board is thirty, fifty health. One sweep and he's three burning heroes and a big hand.\""
     },
     { say: "branden", text: "\"There's *always* something!\"" },
     { text: "Offended, but a little too quick." },
-    { say: "branden", text: "\"There's — Fiery Slime! There's an egg!\"" },
-    { say: "rowan", text: "\"There's an egg.\"" },
-    { say: "branden", text: "\"…It's a *very* good egg.\"" },
+    { say: "branden", text: "\"There's — Goff! Goff's got Gon underneath! Two hundred and fifty health!\"" },
+    { say: "rowan", text: "\"There's one Goff.\"" },
+    { say: "branden", text: "\"…It's a *very* good Goff.\"" },
     {
       run: (s,io)=>{ if (io && io.popup && !s.flags["deck_known_branden"]) io.popup({ type: 'deck', id: "branden" }); }
     },
@@ -248,9 +252,9 @@ scene("post_branden", {
     },
     {
       say: "branden",
-      text: "\"You Heat-Waved. I mean, *I* Heat-Waved. You — you put out the Heart of the Mountain. Nobody does that.\""
+      text: "\"You swept my Squires. *All* my Squires. On your *own* turn. Nobody sweeps the Squires.\""
     },
-    { say: "rowan", text: "\"You'd burned the whole board. It was the only card that could draw you anything.\"" },
+    { say: "rowan", text: "\"They were thirty health and drawing you four cards a turn. They had to go.\"" },
     { say: "branden", text: "\"…\"" },
     { text: "He looks at you for a long, searching moment." },
     { say: "branden", text: "\"That's *rude*. And clever. Do it again tomorrow. When I'm ready.\"" },
@@ -259,7 +263,7 @@ scene("post_branden", {
     {
       text: "Branden has climbed onto the bench and is standing on it, arms up, in the posture of a small and tremendous emperor."
     },
-    { say: "branden", text: "\"FIREBALL! Did you SEE the Fireball? Two heroes! In ONE TURN!\"" },
+    { say: "branden", text: "\"HEAT WAVE! Did you SEE the Heat Wave? EVERYTHING on fire! And then I drew FOUR!\"" },
     { say: "rowan", text: "\"I saw it. I didn't have an answer.\"" },
     { say: "branden", text: "\"Nobody does! That's the *point!* National champion!\"" },
     { text: "He climbs down, suddenly almost shy." },
