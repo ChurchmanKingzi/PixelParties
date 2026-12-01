@@ -7532,6 +7532,8 @@ function sendGameState(room, playerIdx, extra) {
   }
   state.stateSeq = (room._stateSeq = (room._stateSeq || 0) + 1);
   if (sig !== null) _zustandsCache.set(p, { socketId: p.socketId, sig });
+  // Merker fuer `engine._delay`: zeigt der zuletzt verschickte Zustand eine laufende Aufloesung (Eingabesperre des Clients aktiv)?
+  if (room.engine) room.engine._sperreGemeldet = !!room.engine.aufloesungLaeuft?.();
   io.to(p.socketId).emit('game_state', state);
 }
 
@@ -9149,6 +9151,16 @@ async function doPlayArtifact(room, pi, { cardName, handIndex, heroIdx, zoneSlot
 
   const cardData = getCardDB()[cardName];
   if (!cardData || cardData.cardType !== 'Artifact') return false;
+  // ★ ZIELZONE IST PFLICHT (1.12.2026, Auftrag „Equip ohne Zielzone darf nicht spielbar sein"): Ausruestung und Artifact Creatures
+  // brauchen einen Ziel-Helden (Ganzzahl ≥ 0) und eine Zielzone (0–2, oder -1 = „Engine waehlt den ersten freien Platz", das schicken
+  // Drag auf den Helden und die CPU). Fehlte `zoneSlot`, lief der Wurf bis zum Bezahlen durch und die Karte landete in
+  // `supportZones[h]["undefined"]` — Gold weg, Ausruestung verloren. Abgelehnt wird hier, VOR Gold, Handentnahme und Kette.
+  {
+    const _subZ = (cardData.subtype || '').toLowerCase();
+    const _legtAb = _subZ === 'equipment' || _subZ.split('/').some(t => t.trim() === 'creature');
+    if (_legtAb && !(Number.isInteger(heroIdx) && heroIdx >= 0
+        && Number.isInteger(zoneSlot) && zoneSlot >= -1 && zoneSlot < 3)) return false;
+  }
   // Z6 (M01-10, S01-19): Namenssperre (Inventing Lv3, Divine Gift of Creation …) auch fuer Ausruestung.
   if (ps._creationLockedNames?.has(baseCardName(cardName))) return false;
 
@@ -16683,6 +16695,7 @@ io.on('connection', (socket) => {
     if (!room?.gameState) return;
     const pi = room.gameState.players.findIndex(ps => ps.userId === currentUser.userId);
     if (pi < 0) return;
+    if (room.engine?.eingabeGesperrt?.()) return;   // lehnt die Eingabesperre unten sofort ab (eigene Rueckmeldung)
     const zaehler0 = room._stateSeq || 0;
     const start = Date.now();
     const pruefen = () => {
@@ -16706,6 +16719,22 @@ io.on('connection', (socket) => {
       sendGameStateErzwungen(room, pi);
     };
     setTimeout(pruefen, AKTION_VERWORFEN_NACH_MS);
+  });
+  // ★ EINGABESPERRE WAEHREND EINER AUFLOESUNG (1.12.2026, Muscle Training): spielt die Engine gerade eine Aufloesung ab (Animation,
+  // Pause) und wartet auf niemanden (`engine.eingabeGesperrt`), haetten die Handler die Aktion ohnehin abgewiesen (Wiedereintritts-
+  // Riegel `_resolvingCard`, Kettensperre, Phasensperre) — STILL: die Rueckmeldung oben griff nicht, weil die Aufloesung selbst danach
+  // einen neuen Zustand schickt. Belegt: ein Quick Attack 0,4 s nach Muscle Training (1,6 s Hantel-Animation) verschwand spurlos.
+  // Jetzt wird die Aktion hier gar nicht erst ausgefuehrt (kein Handler laeuft parallel zur Aufloesung) und SOFORT abgelehnt:
+  // `action_rejected` mit `grund: 'busy'` plus erzwungener Zustand — der Client zeigt die Ablehnung und hat den Serverstand.
+  // Bewusst nicht gepuffert: ein Doppelklick waehrend der Animation darf nicht nachtraeglich zur zweiten Aktion werden.
+  socket.use(([ereignis, nutzlast], next) => {
+    if (!currentUser || !AKTIONS_EREIGNISSE.has(ereignis)) return next();
+    const room = rooms.get(nutzlast && nutzlast.roomId);
+    if (!room?.gameState || !room.engine?.eingabeGesperrt?.()) return next();
+    const pi = room.gameState.players.findIndex(ps => ps.userId === currentUser.userId);
+    if (pi < 0) return next();
+    socket.emit('action_rejected', { action: ereignis, grund: 'busy' });
+    sendGameStateErzwungen(room, pi);
   });
   // Skill Test: vor jedem Spielereignis die zur Aktion passende Phase einstellen
   // (Main für freie Effekte, Action für die Haupt-Aktion) — siehe skilltest/rounds.js.

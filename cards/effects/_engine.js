@@ -17861,6 +17861,10 @@ this._deathWatch = (this._deathWatchStack || []).length
   safePlaceInSupport(cardName, playerIdx, heroIdx, zoneSlot, opts = {}) {
     const ps = this.gs.players[playerIdx];
     if (!ps) return null;
+    // ★ 1.12.2026: ohne gueltigen Platz (undefined/null/keine Ganzzahl) die Engine waehlen lassen (-1). Frueher landete die Karte dann in
+    // `supportZones[h]["undefined"]` — ausserhalb jeder Zone, fuer Spieler und Regeln verloren (Ausruestung per `play_artifact` ohne `zoneSlot`).
+    if (typeof zoneSlot === 'string' && /^-?\d+$/.test(zoneSlot)) zoneSlot = Number(zoneSlot);
+    if (!Number.isInteger(zoneSlot)) zoneSlot = -1;
     if (!ps.supportZones[heroIdx]) ps.supportZones[heroIdx] = [[], [], []];
 
     // ── VERDECKTE KARTE UEBERBAUEN (v776, „Monster Nest") ────────────
@@ -19589,6 +19593,48 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (!frei && this.equipPflichtPlatz(playerIdx, hi, cardName) < 0) continue;   // Darion: der Equip-Stapel zaehlt als Platz
       }
       if (this.canEquipCardToHero(cardName, playerIdx, hi)) return true;
+    }
+    return false;
+  }
+
+  /**
+   * ★ 1.12.2026 (Auftrag „Equip ohne Zielzone darf nicht spielbar sein"): Hat die Equipment-Handkarte `cardName` von `pi` irgendeinen Helden,
+   * an den `doPlayArtifact` (server.js) sie JETZT anlegen wuerde? Dieselben Regeln wie dort, nur ohne Gold: eigene Helden (eine gebundene
+   * Ausruestung nicht an einen eigenen Helden, den gerade der Gegner kontrolliert), Gegenseite fuer Free-Side-Equips und Gegnerseiten-Equips
+   * (`placesOnOpponentBoard`), uebernommene Helden (Kontroll-Equip, `darfFremdAusruesten`); je Held `heroCanBeEquipped`, Karten-Gates
+   * `canPlayWithHero`/`canEquipToHero` und ein Platz: freie (nicht versiegelte) Basis-Zone oder der Equip-Stapel (Darion, `equipPflichtPlatz`).
+   * Ohne Ziel steht die Karte in `getUnactivatableArtifacts` und der Client graut sie aus.
+   */
+  handEquipHatZiel(pi, cardName) {
+    const gs = this.gs;
+    const cd = this._getCardDB()[cardName];
+    if (!gs?.players?.[pi] || !cd) return false;
+    let script = null;
+    try { script = loadCardEffect(cardName); } catch { script = null; }
+    const gegner = !!script?.placesOnOpponentBoard;
+    const freiSeitig = !gegner && typeof script?.canEquipToHero !== 'function' && script?.equipOwnSideOnly !== true;
+    const kandidaten = [];   // { seite, hi, kontroll }
+    const seiten = gs.players.length;
+    for (let seite = 0; seite < seiten; seite++) {
+      const heroes = gs.players[seite]?.heroes || [];
+      for (let hi = 0; hi < heroes.length; hi++) {
+        if (gegner) { if (seite === this.opponentOf(pi)) kandidaten.push({ seite, hi, kontroll: false }); continue; }
+        if (seite === pi) {
+          if (!freiSeitig && heroes[hi]?.name && this.heroSideOf(pi, heroes[hi]) !== pi) continue;
+          kandidaten.push({ seite, hi, kontroll: false });
+        } else if (this.darfFremdAusruesten(pi, seite, hi)) kandidaten.push({ seite, hi, kontroll: true });
+        else if (freiSeitig) kandidaten.push({ seite, hi, kontroll: false });
+      }
+    }
+    for (const { seite, hi, kontroll } of kandidaten) {
+      const hero = gs.players[seite].heroes[hi];
+      if (!heroCanBeEquipped(hero)) continue;
+      try {
+        if (script?.canPlayWithHero && !script.canPlayWithHero(gs, pi, hi, cd, this)) continue;
+        if (typeof script?.canEquipToHero === 'function' && !script.canEquipToHero(gs, kontroll ? seite : pi, hi, this)) continue;
+      } catch { continue; }
+      if (this.equipPflichtPlatz(seite, hi, cardName) >= 0) return true;
+      for (let z = 0; z < 3; z++) if (!this.supportSlotBelegt(seite, hi, z)) return true;
     }
     return false;
   }
@@ -28856,7 +28902,50 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Engine bis dahin nichts mehr getan hat (server.js, `AKTION_VERWORFEN_NACH_MS`).
     // Aufstieg & Co. halten den Sync bewusst zurueck (Anzeige-Verzoegerungen).
     this._aktivBis = Math.max(this._aktivBis || 0, Date.now() + ms + 400);
+    // ★ EINGABESPERRE SICHTBAR MACHEN (1.12.2026, Muscle Training): wartet eine laufende Aufloesung auf ihre Animation, ohne dass die Clients
+    // je einen Zustand MIT dieser Aufloesung bekommen haben, hielten sie das Brett fuer frei — ihre Sperre (`resolvingCard`,
+    // `_spellResolutionDepth`: Hand, Phasen, Brett-Effekte) griff nicht, und der Server verwarf jede Eingabe dieser Zeit. Muscle Training
+    // spielt 1,6 s Hantel-Animation vor dem ersten Sync. Jetzt geht vor jeder solchen Wartezeit einmal der Zustand hinaus.
+    if (ms >= 100 && !this._inMctsSim && !this._sperreGemeldet && this.aufloesungLaeuft()) this._eingabeSperreMelden();
     return new Promise(resolve => setTimeout(resolve, ms));
+  }
+
+  /**
+   * ★ 1.12.2026: Laeuft gerade eine Aufloesung (Karte aus der Hand, Zauber, Reaktionskette), waehrend der der Server Spieleraktionen
+   * nicht annimmt? Dieselben Marken, an denen die Clients ihre Eingabesperre festmachen (`resolvingCard`, `_spellResolutionDepth`,
+   * Kette) — siehe `eingabeGesperrt`.
+   */
+  aufloesungLaeuft() {
+    const gs = this.gs;
+    if (!gs) return false;
+    return (gs._spellResolutionDepth || 0) > 0 || !!gs._chainResolvingLock || (gs.players || []).some(p => p && p._resolvingCard);
+  }
+
+  /**
+   * ★ 1.12.2026: Ist die Eingabe GERADE gesperrt, weil die Engine eine Aufloesung abspielt (Animation, Pause) und auf niemanden wartet?
+   * Dann lehnt der Server Spieleraktionen sofort und hoerbar ab (server.js, `action_rejected` mit `grund: 'busy'`), statt sie still zu
+   * verwerfen. Wartet die Engine auf eine Eingabe (Abfrage, Zielwahl, Surprise, Mulligan …), gilt das NICHT — die Antwort kann ein
+   * Hand-/Brett-Ereignis sein (Hero Action, Hand-Abfragen). `_aktivBis` (gesetzt von `_delay` und jedem Broadcast) begrenzt die Sperre
+   * auf die Zeit, in der die Engine erkennbar arbeitet: eine haengengebliebene Marke legt das Spiel so nicht still.
+   */
+  eingabeGesperrt() {
+    const gs = this.gs;
+    if (!gs || gs.result || this._fastMode) return false;
+    if (!this.aufloesungLaeuft()) return false;
+    if ((this._aktivBis || 0) <= Date.now()) return false;
+    if (this._pendingPrompt || this._pendingGenericPrompt) return false;
+    if (gs.effectPrompt || gs.potionTargeting || gs.surprisePending || gs.heroEffectPending || gs.mulliganPending) return false;
+    return true;
+  }
+
+  /** Schickt allen Spielern und Zuschauern den aktuellen Zustand, damit ihre Eingabesperre greift (s. `_delay`). Kein `sync()`: keine Abgleiche mitten in der Wirkung. */
+  _eingabeSperreMelden() {
+    if (!this.room || this._aborted || this._fastMode) return;
+    this._sperreGemeldet = true;
+    try {
+      if (this.sendGameState) for (let i = 0; i < this.playerCount(); i++) this.sendGameState(this.room, i);
+      if (this.sendSpectatorGameState) this.sendSpectatorGameState(this.room);
+    } catch (err) { console.error('[Engine] Eingabesperre melden:', err.message); }
   }
 
   /**
@@ -30012,6 +30101,23 @@ this._deathWatch = (this._deathWatchStack || []).length
         } catch (err) { frei = false; }
         if (!frei) blocked.push(cardName);
       }
+      // ★ 1.12.2026: Ausruestung ohne einen Helden, an den der Server sie anlegen wuerde (`handEquipHatZiel`) — ausgegraut statt angeboten.
+      if (!blocked.includes(cardName) && (this._getCardDB()[cardName]?.subtype || '').toLowerCase() === 'equipment'
+          && this._getCardDB()[cardName]?.cardType === 'Artifact') {
+        let ziel = false;
+        try { ziel = this.handEquipHatZiel(playerIdx, cardName); } catch (err) { console.error(`[Engine] handEquipHatZiel "${cardName}" warf:`, err.message); }
+        if (!ziel) blocked.push(cardName);
+      }
+    }
+    // Dieselbe Ausruest-Frage fuer Crestinas Vorrat (der Client graut Vorratskarten ueber dieselbe Namensliste aus).
+    for (const cardName of (ps.creationZone || [])) {
+      if (seen.has(cardName)) continue;
+      seen.add(cardName);
+      const cd = this._getCardDB()[cardName];
+      if (cd?.cardType !== 'Artifact' || (cd.subtype || '').toLowerCase() !== 'equipment') continue;
+      let ziel = false;
+      try { ziel = this.handEquipHatZiel(playerIdx, cardName); } catch (err) { console.error(`[Engine] handEquipHatZiel "${cardName}" warf:`, err.message); }
+      if (!ziel) blocked.push(cardName);
     }
     return blocked;
   }
