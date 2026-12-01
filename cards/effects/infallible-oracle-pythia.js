@@ -197,7 +197,7 @@ module.exports = {
       const maxHp = maxHpVon(engine, inst);
       if (maxHp > 0) {
         await engine.actionHealCreature({ name: CARD_NAME, owner: pi, controller: pi }, inst, maxHp);
-        if ((inst.counters.currentHp ?? maxHp) < maxHp) inst.counters.currentHp = maxHp;
+        if ((inst.counters.currentHp ?? maxHp) < maxHp) inst.counters.currentHp = maxHp;   // engine-direkt-ok: Selbstwirkung der Kreatur („fully heal its HP instead"); das Opfer ist das Tor
       }
       delete inst.counters._dyingThisBatch;
       zeigeFlammen(engine, { kind: 'creature', inst }, 'save', 1000);

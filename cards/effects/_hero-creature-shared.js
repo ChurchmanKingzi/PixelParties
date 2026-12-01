@@ -59,8 +59,8 @@ function spiegeln(engine, inst) {
   const m = inst?.counters?._heldKreatur;
   const hero = m ? engine.gs.players[m.seite]?.heroes?.[m.heroIdx] : null;
   if (!hero) return;
-  inst.counters.maxHp = hero.maxHp || hero.hp;
-  inst.counters.currentHp = hero.hp;
+  inst.counters.maxHp = hero.maxHp || hero.hp;   // engine-direkt-ok: HP-Spiegel der Überlagerung (Quelle der Wahrheit ist der Held)
+  inst.counters.currentHp = hero.hp;   // engine-direkt-ok: HP-Spiegel der Überlagerung
 }
 
 /** Die Überlagerungs-Instanz auf Held `heroIdx` der Brettseite `seite` (oder null). */
@@ -209,12 +209,12 @@ function erzeugen(engine, pi, seite, heroIdx, name, turn) {
     const vorher = hero.maxHp || hero.hp;
     hero.heldKreatur.maxHpDelta = kreaturMax - vorher;
     hero.heldKreatur.hpBeiAnlage = hero.hp;
-    hero.maxHp = kreaturMax;
+    hero.maxHp = kreaturMax;   // engine-direkt-ok: Hulijings eigener Heldeneffekt („becomes that Creature"), Max-HP der aufgelegten Kreatur
     engine.log('hero_creature_max_hp', { hero: hero.name, creature: name, from: vorher, to: kreaturMax });
   }
   // HP-Anzeige für Leser, die `counters.currentHp` lesen: Spiegel der Heldenwerte (Schaden wird ohnehin auf den Helden gebucht).
-  inst.counters.maxHp = hero.maxHp || hero.hp;
-  inst.counters.currentHp = hero.hp;
+  inst.counters.maxHp = hero.maxHp || hero.hp;   // engine-direkt-ok: HP-Spiegel der Überlagerung
+  inst.counters.currentHp = hero.hp;   // engine-direkt-ok: HP-Spiegel der Überlagerung
   return inst;
 }
 
@@ -228,10 +228,10 @@ function maxHpZurueck(engine, hero) {
   if (!hk || hk.maxHpDelta === undefined) return;
   const jetzt = hero.maxHp || hero.hp;
   const neu = Math.max(1, jetzt - hk.maxHpDelta);
-  hero.maxHp = neu;
+  hero.maxHp = neu;   // engine-direkt-ok: Rücknahme des vorübergehenden Maximums beim Abgang der Kreatur
   if (hero.hp > 0) {
     const grenze = Math.max(neu, hk.hpBeiAnlage || 0);
-    if (hero.hp > grenze) hero.hp = grenze;
+    if (hero.hp > grenze) hero.hp = grenze;   // engine-direkt-ok: Rücknahme: aktuelle HP auf den Stand vor dem Auflegen begrenzt
   }
   delete hk.maxHpDelta;
   engine.log('hero_creature_max_hp', { hero: hero.name, creature: hk.name, from: jetzt, to: neu, zurueck: true });

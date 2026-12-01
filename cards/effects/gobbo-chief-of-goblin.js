@@ -115,7 +115,7 @@ module.exports = {
       const hpVorher = hero.hp;
       engine.decreaseMaxHp(hero, verlust);          // Boden: Max HP 1
       const zielHp = hpVorher - verlust;            // darf rechnerisch <= 0 sein
-      hero.hp = Math.max(1, Math.min(zielHp, hero.maxHp));
+      engine.actionHeroHpKosten(hero, { hp: Math.max(1, Math.min(zielHp, hero.maxHp)) }, { zahler: besitzer, quelle: CARD_NAME });   // eigener Heldeneffekt: das Tor lässt ihn durch
 
       engine.log('gobbo_hp_cost', {
         player: engine.gs.players[besitzer]?.username,

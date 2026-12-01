@@ -143,7 +143,7 @@ function zustand(engine, pi) {
     z.hl = lebend(ps);            // eigene lebende Helden
     z.ho = lebend(os);            // gegnerische lebende Helden
     z.hd = z.hl - z.ho;           // Differenz — Als bevorzugter Standing-Begriff
-    z.hp = hpSumme(ps);
+    z.hp = hpSumme(ps);   // engine-direkt-ok: Protokollzeile (z.hp = HP-Summe), kein Spielwert
     z.op = hpSumme(os);
     if (ps) {
       if (Array.isArray(ps.hand)) z.hh = ps.hand.length;

@@ -73,7 +73,7 @@ module.exports = {
     // 1. volle Heilung (auf das Maximum VOR dem Wachstum)
     const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];
     const max = inst.counters.maxHp ?? cd?.hp ?? 0;
-    inst.counters.currentHp = Math.max(1, max);
+    inst.counters.currentHp = Math.max(1, max);   // engine-direkt-ok: Selbstwirkung der Kreatur („it is fully healed instead")
     // 2. Level +1, 3. Max-HP und aktuelle HP +50
     await engine.actionChangeLevel(inst, 1);
     engine.increaseMaxHp(inst, WACHS_HP, { source: inst });

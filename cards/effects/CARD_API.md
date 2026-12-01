@@ -18450,6 +18450,57 @@ auch gegen hilfreiche Wirkungen. Teocuilatl darf ihn nicht opfern.
    Zugbeginn ab; wer einen neuen Kontroll-Stempel baut, hört auf
    `onControlReturned`.
 
+### ★ Engine-Tore für Direktwerte: HP, Max-HP, ATK (1.12.2026)
+
+Spielgestalter: „Karten, die an der Engine vorbei irgendwas ändern,
+müssen unbedingt so angepasst werden, dass sie das nicht mehr tun."
+Kartenskripte (`cards/effects/*.js`, auch die Bausteine `_*.js`)
+schreiben `hero.hp`/`maxHp`/`atk`/`baseAtk` und
+`counters.currentHp`/`counters.maxHp` einer Kreatur **nicht** selbst und
+rufen `_applyHeroAtkDelta` nicht direkt — sonst greifen Golden Apple &
+Co., Spell-/Effekt-Immunität, Resistance, „unaffected by all cards and
+effects" und das Kreaturen-Schutzfenster nicht. Wege (Abschnitt
+„ENGINE-TORE FÜR DIREKTWERTE" in `_engine.js`, hinter `decreaseMaxHp`):
+
+* **`await engine.actionSetHeroHp(hero, { hp?, maxHp? }, opts)`** — HP
+  setzen als Nicht-Schaden-Wirkung („HP become X", „reduce to 1",
+  Halbieren, Tausch, „drop to 1 instead"). Tor
+  **`await engine.heldWertGesperrt(hero, { sourceOwner, source,
+  effectType })`**: lebender Held → `heroNonDamageEffectBlocked`
+  (Golden Apple & Co., Spell-Immunität, Effekt-Immunität/Affected-Fenster,
+  `beforeHeroEffect` = Resistance); gefallener Held → nur der
+  Kontroll-Schutz. Resistance zählt jede Frage als Block: wer das Tor vor
+  einer Animation fragt, schreibt danach mit `{ torGeprueft: true }`.
+  Rückgabe `false` = abgeprallt (nichts geschrieben, Karte entscheidet die
+  Folge: Phoenix ohne Rückstoß, Emergency Spell Armor/Paraseed Zombie
+  ohne Ersetzung, Divine Gift of Equality ohne Wiederbelebung).
+* **`engine.actionHeroHpKosten(hero, { hp?, maxHp? }, { zahler, quelle })`**
+  und **`engine.heldHpKostenGesperrt(hero, zahler, quelle)`** — HP als
+  KOSTEN (Foresta, Inheritance Ceremony, Gobbo, Rha'Bi). Kein
+  Resistance-/Immunitäts-Tor (Kosten hält nichts auf), aber der
+  Kontroll-Schutz: am geschützten übernommenen Helden ist die Zahlung
+  nichtig wie ein Opfer — die Karte bietet sie dort gar nicht an
+  (Foresta: `canPlayWithHero`). Eigene Heldeneffekte zahlen weiter.
+* **`await engine.actionSetCreatureHp(inst, { hp?, maxHp? }, quelle, opts)`**
+  mit Tor **`await engine.kreaturWertGesperrt(inst, quelle, { sourceOwner,
+  detail, isSacrifice, ohneFenster })`**: verdeckt, `isOmniImmune`
+  (Cardinal Beasts, Cute Conversion/Tree, Golden Wings, Spell-Immunität,
+  Cosmic Malfunction), `isOppEffectImmuneFrom` (Sparkfly, Rook/Castling,
+  Board of Kings), danach `kreaturBetroffen` (Monia & Co.).
+  Selbstwirkung (Quelle = die Kreatur) fragt nicht.
+* **`engine.actionAtkAura(hero, seite, heroIdx, delta, quelle, opts)`** —
+  laufende/befristete ATK-Zuschläge (Cykyran, Taio, Toras,
+  Lizbeth-Fighting, Fighting) über den Trichter. Ein Zuschlag prallt am
+  geschützten Helden ab (`atkAuraGesperrt`, dasselbe Tor wie
+  `actionPermAtk`; eigene Heldeneffekte und Karten in seiner Spalte gehen
+  durch), Rücknahmen laufen immer. **Rückgabe = gebuchtes Delta**: die
+  Karte führt genau diesen Wert in ihrer Buchführung.
+* **Buchhaltung bleibt direkt** (Startwerte einer frisch platzierten
+  Kreatur, Heldenplatz leeren, Spiegel/Rücknahmen, CPU-Probe/-Simulation,
+  Schreiben NACH einem Engine-Tor, Selbstwirkung einer Kreatur) und
+  trägt in der Zeile oder darüber `// engine-direkt-ok: <Grund>`.
+  Wächter: `test/engine-direkt-werte.test.js` (`npm test`).
+
 ### ★ Der Status-Riegel fehlte auf dem Hauptweg (v1196)
 
 Gefunden beim Bau von Golden Apple: die Charm-Immunität gegen negative

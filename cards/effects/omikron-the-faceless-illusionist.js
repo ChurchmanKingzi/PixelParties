@@ -140,8 +140,8 @@ module.exports = {
     inst.counters._illusionSummon = true;
 
     // Force HP to 1 (regardless of base stats)
-    inst.counters.maxHp     = 1;
-    inst.counters.currentHp = 1;
+    inst.counters.maxHp     = 1;   // engine-direkt-ok: Startwerte der frisch platzierten Kopie („its current and max HP become 1")
+    inst.counters.currentHp = 1;   // engine-direkt-ok: wie oben
 
     // Negate until the start of Omikron owner's NEXT turn.
     // `gs.turn` zaehlt pro Spielerwechsel: die naechste eigene Runde ist

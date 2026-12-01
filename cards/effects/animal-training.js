@@ -190,7 +190,7 @@ module.exports = {
       // Nur heilen, wenn wirklich HP fehlen: eine unversehrte Creature bekäme sonst eine grüne „+0" (Al 28.10.); der Zustand „voll" ist dann schon erreicht.
       if ((inst.counters.currentHp ?? 0) < maxHp) {
         await engine.actionHealCreature({ name: CARD_NAME, owner: pi, controller: pi }, inst, maxHp);
-        if ((inst.counters.currentHp ?? 0) < maxHp) inst.counters.currentHp = maxHp;   // „instead": sie ist danach voll geheilt, auch wenn der Heilweg gesperrt war
+        if ((inst.counters.currentHp ?? 0) < maxHp) inst.counters.currentHp = maxHp;   // engine-direkt-ok: Ersetzung „fully heal instead" der eigenen Attack — sie ist danach voll geheilt, auch wenn der Heilweg gesperrt war; Tor war die Übernahme (`actionTransferCreature`)
       }
     }
 

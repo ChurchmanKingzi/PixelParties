@@ -92,17 +92,15 @@ function atkBasis(engine, hero) {
   return Math.max(0, (hero.atk || 0) - (hero._atkAuraGrant || 0));
 }
 
-/** Schreibt HP-Paar `(hp, maxHp)` in das Ziel (Heldendeckel `maxHpCapped`, Held bleibt lebend). */
-function setzeHp(engine, w, maxHp, hp) {
+/** Schreibt HP-Paar `(hp, maxHp)` in das Ziel (Heldendeckel `maxHpCapped`, Held bleibt lebend). Über die Engine; das Tor hat `onPlay` für BEIDE Ziele vorher gefragt. */
+async function setzeHp(engine, w, maxHp, hp) {
   if (w.kind === 'hero') {
     const hero = w.hero;
     let neuMax = Math.max(1, maxHp), neuHp = hp;
     if (hero.maxHpCapped != null && neuMax > hero.maxHpCapped) { neuMax = Math.max(1, hero.maxHpCapped); neuHp = Math.min(neuHp, neuMax); }
-    hero.maxHp = neuMax;
-    hero.hp = Math.max(1, neuHp);
+    await engine.actionSetHeroHp(hero, { maxHp: neuMax, hp: Math.max(1, neuHp) }, { torGeprueft: true });
   } else {
-    w.inst.counters.maxHp = Math.max(1, maxHp);
-    w.inst.counters.currentHp = Math.max(1, hp);
+    await engine.actionSetCreatureHp(w.inst, { maxHp: Math.max(1, maxHp), hp: Math.max(1, hp) }, null, { torGeprueft: true });
   }
 }
 
@@ -191,12 +189,12 @@ module.exports = {
       let blockiert = false;
       for (const w of [wa, wb]) {
         if (blockiert) break;
+        // Engine-Tore (1.12.2026): Held `heldWertGesperrt` (Golden Apple & Co., Spell-/Effekt-Immunität, Resistance); Kreatur `kreaturWertGesperrt` („unaffected by all
+        // cards and effects", Spell- und gegnerische Effekt-Immunität, danach W71b das Schutzfenster Cool Rescuer Monia & Co.) — ein negierter Teil lässt den ganzen Tausch verpuffen.
         if (w.kind === 'hero') {
-          if (await engine.heroNonDamageEffectBlocked(w.seite, w.heroIdx, 'max_hp', { sourceOwner: pi, source: CARD_NAME })) blockiert = true;
-        } else if (engine.isOmniImmune(w.inst, quelle, { source: quelle, sourceOwner: pi })) {
+          if (await engine.heldWertGesperrt(w.hero, { sourceOwner: pi, source: CARD_NAME, effectType: 'max_hp' })) blockiert = true;
+        } else if (await engine.kreaturWertGesperrt(w.inst, quelle, { sourceOwner: pi, detail: 'swap_hp' })) {
           blockiert = true;
-        } else if (!(await engine.kreaturBetroffen(w.inst, 'stats', quelle, { sourceOwner: pi, detail: 'swap_hp' }))) {
-          blockiert = true;   // W71b (Al, 25.10.2026): Schutzfenster (Cool Rescuer Monia & Co.) — ein negierter Teil lässt den ganzen Tausch verpuffen
         }
       }
       if (blockiert) {
@@ -210,15 +208,16 @@ module.exports = {
 
       // ── Der Tausch: HP-Paare, dann (nur Held ↔ Held) der Attack stat ──
       const vor = { a: { hp: wa.hp, max: wa.maxHp }, b: { hp: wb.hp, max: wb.maxHp } };
-      setzeHp(engine, wa, vor.b.max, vor.b.hp);
-      setzeHp(engine, wb, vor.a.max, vor.a.hp);
+      await setzeHp(engine, wa, vor.b.max, vor.b.hp);
+      await setzeHp(engine, wb, vor.a.max, vor.a.hp);
       let atkVor = null;
       if (wa.kind === 'hero' && wb.kind === 'hero') {
         const basisA = atkBasis(engine, wa.hero), basisB = atkBasis(engine, wb.hero);
         atkVor = { a: basisA, b: basisB };
         if (basisA !== basisB) {
+          // engine-direkt-ok: ATK-Tausch über den Trichter, NACH dem Tor für beide Helden (`heldWertGesperrt` oben); als Tausch ein Paar gegenläufiger Deltas, keine Aura
           engine._applyHeroAtkDelta(wa.hero, wa.seite, wa.heroIdx, basisB - basisA);
-          engine._applyHeroAtkDelta(wb.hero, wb.seite, wb.heroIdx, basisA - basisB);
+          engine._applyHeroAtkDelta(wb.hero, wb.seite, wb.heroIdx, basisA - basisB);   // engine-direkt-ok: wie oben
         }
       }
       const nameA = wa.kind === 'hero' ? wa.hero.name : wa.inst.name;

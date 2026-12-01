@@ -656,9 +656,9 @@ async function reviveCreature(engine, pi, chosen) {
       _cardDataOverride: tokenState._cardDataOverride
         ? { ...tokenState._cardDataOverride } : undefined,
     });
-    newInst.counters.maxHp = maxHp;
+    newInst.counters.maxHp = maxHp;   // engine-direkt-ok: Startwerte der neu angelegten (wiederbelebten) Instanz
   }
-  newInst.counters.currentHp = reviveHp;
+  newInst.counters.currentHp = reviveHp;   // engine-direkt-ok: Startwerte der neu angelegten Instanz
   newInst.counters.isPlacement = 1;
   const ablageExtras = ab ? engine.ablageLandung(newInst, ab, 'place') : {};
 

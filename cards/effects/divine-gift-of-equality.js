@@ -195,13 +195,10 @@ module.exports = {
         // would catch it. Fire the hook explicitly; on cancel, no
         // leftover → no revive (the cost is still consumed, matching
         // every other "Resistance absorbed your effect" outcome).
-        const halveCtx = {
-          playerIdx: secondT.owner, heroIdx: secondT.heroIdx, hero: tgtHero,
-          effectType: 'halve', cancelled: false, _skipReactionCheck: true,
-        };
-        await engine.runHooks('beforeHeroEffect', halveCtx);
-        if (halveCtx.cancelled) {
-          engine.log('divine_gift_equality_blocked', { target: tgtHero.name, reason: 'resistance' });
+        // Engine-Tor (1.12.2026): `heldWertGesperrt` fragt denselben Hook und dazu Golden Apple & Co. („unaffected by your other cards") und die
+        // Spell-Immunität (Black-Thorn Dragon) — EINE Frage (Resistance zählt jeden Block), geschrieben wird unten mit `torGeprueft`.
+        if (await engine.heldWertGesperrt(tgtHero, { sourceOwner: pi, source: ctx.card, effectType: 'halve' })) {
+          engine.log('divine_gift_equality_blocked', { target: tgtHero.name, reason: 'blocked' });
           engine.sync();
           return;
         }
@@ -210,7 +207,7 @@ module.exports = {
           type: 'gold_sparkle', owner: secondT.owner, heroIdx: secondT.heroIdx, zoneSlot: -1,
         });
         await engine._delay(500);
-        tgtHero.hp = leftover;
+        await engine.actionSetHeroHp(tgtHero, { hp: leftover }, { torGeprueft: true });   // Tor oben gefragt (vor der Animation)
       } else {
         const inst = secondT.cardInstance || engine.cardInstances.find(c =>
           c.owner === secondT.owner && c.zone === 'support' &&
@@ -228,8 +225,8 @@ module.exports = {
         await engine._delay(500);
         // W71b (Al, 25.10.2026): das Halbieren ist ein Effekt auf die Kreatur — Schutzfenster (Cool Rescuer Monia & Co.) VOR dem Schreiben. Negiert: die Kreatur behält ihre HP, die
         // „HP, die das Ziel übrig hat" sind dann ihre aktuellen HP; die Wiederbelebung des Helden (kein Effekt auf eine Kreatur) läuft weiter.
-        if (await engine.kreaturBetroffen(inst, 'stats', { name: 'Divine Gift of Equality', owner: pi }, { sourceOwner: pi, detail: 'halve_hp' })) inst.counters.currentHp = leftover;
-        else leftover = currentHp;
+        // Engine-Tor (1.12.2026): zusätzlich „unaffected by all cards and effects" (Cardinal Beasts, Cute Conversion), Spell- und gegnerische Effekt-Immunität.
+        if (!(await engine.actionSetCreatureHp(inst, { hp: leftover }, { name: 'Divine Gift of Equality', owner: pi }, { sourceOwner: pi, detail: 'halve_hp' }))) leftover = currentHp;
       }
 
       engine.log('divine_gift_equality_halve', {

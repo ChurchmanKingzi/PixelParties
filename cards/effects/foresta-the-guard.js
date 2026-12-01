@@ -28,10 +28,11 @@ const { isSeat } = require('./_opp');   // N-Spieler: gültiger Sitzindex
 //    · keine Schadens-Hooks (`beforeDamage` / `afterDamage`),
 //    · kein Surprise-Fenster, kein Fireshield, keine Reaktion,
 //    · nichts kann sie verhindern oder verringern.
-//  Der HP-Wert wird direkt gesetzt. Vorbild für eine solche
-//  Nicht-Schaden-Mutation ist `divine-gift-of-equality.js` — dort mit
-//  Schutzabfrage, weil es FREMDE Helden trifft; hier ohne, weil es die
-//  selbst gewählte Kosten des eigenen Zuges sind.
+//  Der HP-Wert wird über `engine.actionHeroHpKosten` gesetzt (keine
+//  Schutzabfrage gegen Resistance/Immunität — es sind die selbst gewählten
+//  Kosten des eigenen Zuges). Einzige Sperre (1.12.2026): ein übernommener
+//  Held, den die Kontrolle gegen die Karten seines Kontrolleurs schützt
+//  (Golden Apple & Co.), kann diese Kosten nicht zahlen — wie beim Opfern.
 //
 //  EINZIGE Ausnahme: bringt die Halbierung den Helden rechnerisch auf
 //  0 (nur bei genau 1 HP möglich, `Math.floor(1 / 2) === 0`), läuft der
@@ -108,6 +109,15 @@ function makeSacrificeSpec(engine, pi, heroIdx, heroOwner = pi) {
   };
 }
 
+/**
+ * Engine-Tor (1.12.2026): kann `pi` die HP-Halbierung an diesem Helden NICHT zahlen? Ja an einem übernommenen Helden, den die Kontrolle gegen die Karten
+ * seines Kontrolleurs schützt (Golden Apple & Co., `engine.heldHpKostenGesperrt`) — wie ein Opfer, das verpufft, wäre die Kostenzahlung nichtig.
+ */
+function hpKostenGesperrt(engine, pi, heroIdx, heroOwner = pi) {
+  const hero = engine.gs.players[heroOwner]?.heroes?.[heroIdx];
+  return !!hero?.name && typeof engine.heldHpKostenGesperrt === 'function' && engine.heldHpKostenGesperrt(hero, pi, { name: CARD_NAME, owner: pi });
+}
+
 /** Kann dieser Held Foresta überhaupt beschwören (lebt, Stufe reicht)? */
 // Styx 28.9.: geliehene Helden der Gegenspalte — `heroOwner` = physische
 // Seite des Helden (fehlt → pi); nur Helden, die `pi` kontrolliert.
@@ -115,6 +125,7 @@ function heroCanSummonHere(engine, pi, heroIdx, heroOwner = pi) {
   const hero = engine.gs.players[heroOwner]?.heroes?.[heroIdx];
   if (!hero?.name || hero.hp <= 0) return false;
   if (engine.heroSideOf(heroOwner, hero) !== pi) return false;
+  if (hpKostenGesperrt(engine, pi, heroIdx, heroOwner)) return false;
   const cd = engine._getCardDB()[CARD_NAME];
   if (heroOwner === pi) return engine.heroMeetsLevelReq(pi, heroIdx, cd);
   return engine.heroMeetsLevelReq(heroOwner, heroIdx, cd, { levelSourcePi: pi });
@@ -202,8 +213,9 @@ async function zahleHpKosten(engine, pi, heroIdx, heroOwner = pi) {
       // (`isSacrifice` bleibt fuer „kein Reaktionsfenster, kein Schadenstod" - Kosten des eigenen Zuges).
       { reason: CARD_NAME, isSacrifice: true, hpKosten: true, respectFirstTurnProtection: false },
     );
-  } else {
-    hero.hp = nachher;
+  } else if (!engine.actionHeroHpKosten(hero, { hp: nachher }, { zahler: pi, quelle: { name: CARD_NAME, owner: pi } })) {
+    // Engine-Tor (1.12.2026): `zahleKosten` prüft vorher (`hpKostenGesperrt`); hier nur das Sicherheitsnetz — nichts gezahlt.
+    return 0;
   }
 
   engine.log('foresta_hp_cost', {
@@ -237,6 +249,12 @@ async function zahleKosten(ctx, allFullDrop, req = null) {
       }
     : base;
 
+  // Engine-Tor (1.12.2026, Ruling „unaffected by your other cards" gilt auch für Kosten): an einem übernommenen Helden, den die Kontrolle gegen die
+  // Karten seines Kontrolleurs schützt (Golden Apple & Co.), ist die HP-Halbierung nicht zahlbar — die Beschwörung unterbleibt, nichts wird geopfert.
+  if (hpKostenGesperrt(engine, pi, heroIdx, heroOwner)) {
+    engine.log('foresta_hp_cost_blocked', { player: gs.players[pi]?.username, hero: gs.players[heroOwner]?.heroes?.[heroIdx]?.name || null });
+    return false;
+  }
   const ok = await engine.resolveSacrificeCost(ctx, spec);
   if (!ok) return false;
 
@@ -251,11 +269,21 @@ module.exports = {
 
   // Handkarten-Gate der Engine (getSummonBlocked) und Fremdbeschwörungen
   // (engine.isCreatureSummonable) fragen hier nach. Die HP-Halbierung ist
-  // BEWUSST kein Teil dieser Prüfung: sie ist immer zahlbar, solange der
-  // Held lebt — und ein toter Held kann ohnehin nicht beschwören.
+  // BEWUSST kein Teil dieser Prüfung: sie ist zahlbar, solange der Held
+  // lebt (ein toter Held kann ohnehin nicht beschwören) — außer am
+  // geschützten übernommenen Helden (`canPlayWithHero` unten).
   canSummon(ctx) {
     const engine = ctx._engine;
     return engine.canSatisfySacrifice(ctx.cardOwner, makeSacrificeSpec(engine, ctx.cardOwner));
+  },
+
+  // Engine-Tor (1.12.2026): an einem geschützten übernommenen Helden (Golden Apple & Co.) ist die HP-Halbierung nicht zahlbar — dort keine Beschwörung.
+  // Brettseite des Helden: `gs._wirkerSeite` (geliehener Held der Gegenspalte, `engine._mitWirker`), sonst die eigene.
+  canPlayWithHero(gs, pi, heroIdx, cardData, engine) {
+    if (!engine) return true;
+    const w = gs?._wirkerSeite;
+    const heroOwner = (w && w.pi === pi && w.heroIdx === heroIdx && w.heroOwner != null) ? w.heroOwner : pi;
+    return !hpKostenGesperrt(engine, pi, heroIdx, heroOwner);
   },
 
   // Volle Zonen: die beiden Opfer machen ja gerade Platz.

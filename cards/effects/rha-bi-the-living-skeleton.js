@@ -265,7 +265,7 @@ module.exports = {
     // Helden kommt vom HP-Delta-Waechter des Clients von selbst.
     const hpZiel = Math.max(1, (lebend.hp || 0) - KOSTEN);
     engine.decreaseMaxHp(lebend, KOSTEN);
-    lebend.hp = Math.max(1, Math.min(lebend.hp, hpZiel));
+    engine.actionHeroHpKosten(lebend, { hp: Math.max(1, Math.min(lebend.hp, hpZiel)) }, { zahler: pi, quelle: CARD_NAME });   // eigener Heldeneffekt: das Tor lässt ihn durch
     engine.log('rhabi_cost', { hero: CARD_NAME, hp: lebend.hp, maxHp: lebend.maxHp });
 
     // Die Instanz: Zonenspiegel gehoert der GEGNERSEITE, Stapel-Routing

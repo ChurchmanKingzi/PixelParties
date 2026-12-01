@@ -277,10 +277,10 @@ module.exports = {
 
     // ── Clear the dead Hero's slot (orphan it) ──
     deadHero.name = '';
-    deadHero.hp = 0;
-    deadHero.maxHp = 0;
-    deadHero.atk = 0;
-    deadHero.baseAtk = 0;
+    deadHero.hp = 0;   // engine-direkt-ok: Heldenplatz des gefallenen Helden leeren (er wird zur Ausrüstung), kein Wert eines Helden im Spiel
+    deadHero.maxHp = 0;   // engine-direkt-ok: wie oben
+    deadHero.atk = 0;   // engine-direkt-ok: wie oben
+    deadHero.baseAtk = 0;   // engine-direkt-ok: wie oben
     deadHero.statuses = {};
     deadHero.buffs = {};
 

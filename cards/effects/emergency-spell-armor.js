@@ -75,9 +75,10 @@ module.exports = {
   async preDamageResolve(engine, ownerIdx, target, heroIdx /*, source, amount, type */) {
     const ps = engine.gs.players[ownerIdx];
     // „Your Hero's current and max HP drop to 1 instead" — Ersetzung.
-    target.hp = 1;
-    target.maxHp = 1;
-    engine._broadcastEvent('play_zone_animation', {
+    // Engine-Tor (1.12.2026): prallt die Wirkung am Helden ab (Golden Apple & Co.: „unaffected by your other cards", Resistance, Spell-/Effekt-Immunität),
+    // gibt es keine Ersetzung — der Treffer geht durch; „you may draw 2 cards" trifft den Spieler und bleibt.
+    const ersetzt = await engine.actionSetHeroHp(target, { hp: 1, maxHp: 1 }, { sourceOwner: ownerIdx, source: CARD_NAME, effectType: 'set_hp' });
+    if (ersetzt) engine._broadcastEvent('play_zone_animation', {
       type: 'emergency_spell_armor', owner: engine._findHeroOwner(target), heroIdx, zoneSlot: -1,   // W20c: Brettseite des Helden
     });
     engine.log('emergency_spell_armor', {
@@ -104,7 +105,7 @@ module.exports = {
       });
       engine.sync();
     }
-    return { negated: true };
+    return { negated: ersetzt };
   },
 
   /**

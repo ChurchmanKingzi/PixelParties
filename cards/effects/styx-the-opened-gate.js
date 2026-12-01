@@ -153,7 +153,7 @@ module.exports = {
       const hero = engine.gs.players[t.owner]?.heroes?.[t.heroIdx];
       if (!hero) continue;
       const alt = { hp: hero.hp, charmedBy: hero.charmedBy };
-      hero.hp = REVIVE_HP;
+      hero.hp = REVIVE_HP;   // engine-direkt-ok: CPU-Probe am Zustand, im finally zurückgesetzt
       if (t._fremd) hero.charmedBy = pi;
       let nuetzlich = false;
       try {
@@ -163,7 +163,7 @@ module.exports = {
         const spielbar = engine.getHeroPlayableCards?.(pi);
         if (!nuetzlich && t.owner === pi && spielbar?.own?.[t.heroIdx]?.length > 0) nuetzlich = true;
       } catch { /* Probe darf nie werfen */ } finally {
-        hero.hp = alt.hp;
+        hero.hp = alt.hp;   // engine-direkt-ok: CPU-Probe: Rücksetzen
         if (alt.charmedBy === undefined) delete hero.charmedBy; else hero.charmedBy = alt.charmedBy;
       }
       if (nuetzlich) return true;

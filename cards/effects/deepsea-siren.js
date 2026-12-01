@@ -211,7 +211,7 @@ module.exports = {
           // appended entry's damage math doesn't NaN.
           if (!linked.inst.counters.currentHp) {
             const cd = engine._getCardDB()[linked.inst.name];
-            linked.inst.counters.currentHp = linked.inst.counters.maxHp ?? cd?.hp ?? 0;
+            linked.inst.counters.currentHp = linked.inst.counters.maxHp ?? cd?.hp ?? 0;   // engine-direkt-ok: nur Initialisierung des ungesetzten currentHp auf das Maximum (kein Wertwechsel) für die Schadensrechnung
           }
           const linkedHp = linked.inst.counters.currentHp ?? 1;
           // If the hit kills Siren AND was from an opponent, escalate the

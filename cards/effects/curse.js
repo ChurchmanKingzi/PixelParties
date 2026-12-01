@@ -166,7 +166,7 @@ async function fluchAnlegen(engine, appliedBy, owner, heroIdx) {
   // Zwischenspeicher. Der Broadcast bleibt deshalb hier; die
   // ATK-Auren erfahren es ueber den Hook unten am Trichter, wenn
   // der Fluch faellt.
-  targetHero.atk = 0;
+  targetHero.atk = 0;   // engine-direkt-ok: Fluch-Buchhaltung (ATK in den Zwischenspeicher), das Tor ist `addHeroStatus` unten — abgewehrt, kommt die ATK zurück
   if (dropAmount > 0) {
     engine._broadcastEvent('fighting_atk_change', { owner, heroIdx, amount: -dropAmount });
   }
@@ -177,7 +177,7 @@ async function fluchAnlegen(engine, appliedBy, owner, heroIdx) {
     // Der Status wurde doch abgewehrt (z. B. Effekt-Immunität): die gesicherte ATK zurückgeben (ohne `cursed` bucht der Trichter sichtbar).
     const zurueck = targetHero._cursedAtkSuppressed;
     delete targetHero._cursedAtkSuppressed;
-    engine._applyHeroAtkDelta(targetHero, owner, heroIdx, zurueck);
+    engine._applyHeroAtkDelta(targetHero, owner, heroIdx, zurueck);   // engine-direkt-ok: Rückgabe der gesicherten ATK (Status abgewehrt)
     return false;
   }
   // Marke „dieser Status gehoert dieser Karte" (wie Polymorph/Shrink): ohne sie findet `engine.anhaengselFuerStatus` die Karte nicht (Tea: Status übertragen).
@@ -194,7 +194,7 @@ function atkSperreEinsetzen(engine, targetHero, owner, heroIdx) {   // `targetHe
   if (targetHero._cursedAtkSuppressed !== undefined) return;
   const alt = targetHero.atk || 0;
   targetHero._cursedAtkSuppressed = alt;
-  targetHero.atk = 0;
+  targetHero.atk = 0;   // engine-direkt-ok: Fluch-Buchhaltung (Abgleich setzt den Status selbst)
   if (alt > 0) engine._broadcastEvent('fighting_atk_change', { owner, heroIdx, amount: -alt });
 }
 
@@ -203,7 +203,7 @@ function atkSperreLoesen(engine, hero, owner, heroIdx) {
   if (hero._cursedAtkSuppressed === undefined || engine._isHeroAtkSuppressed(hero)) return;
   const restored = hero._cursedAtkSuppressed || 0;
   delete hero._cursedAtkSuppressed;
-  if (restored > 0) engine._applyHeroAtkDelta(hero, owner, heroIdx, restored);
+  if (restored > 0) engine._applyHeroAtkDelta(hero, owner, heroIdx, restored);   // engine-direkt-ok: Rückgabe der gesicherten ATK (Fluch weg)
 }
 
 module.exports = {
@@ -489,7 +489,7 @@ module.exports = {
           // („Rioting Village") die Rueckgabe sehen. `cursed` ist eine
           // Zeile darueber geloescht, also bucht der Trichter sichtbar
           // — gleiches Ergebnis wie das fruehere `hero.atk = restored`.
-          engine._applyHeroAtkDelta(hero, hostOwner, hostHeroIdx, restored);
+          engine._applyHeroAtkDelta(hero, hostOwner, hostHeroIdx, restored);   // engine-direkt-ok: Rückgabe der gesicherten ATK (Fluch weg)
         }
         if (statusNochDa) {
           await engine.runHooks('onStatusRemoved', {

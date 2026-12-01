@@ -142,8 +142,8 @@ module.exports = {
     const inst = engine._trackCard(chosenName, pi, 'support', destHeroIdx, destSlot);
     inst.turnPlayed = gs.turn; // Summoning sickness
     // Set HP to 1
-    inst.counters.currentHp = 1;
-    inst.counters.maxHp = 1;
+    inst.counters.currentHp = 1;   // engine-direkt-ok: Startwerte der frisch platzierten Kreatur („its current and max HP become 1")
+    inst.counters.maxHp = 1;   // engine-direkt-ok: wie oben
     inst.counters._xuanwuRevived = true; // Visual indicator (blue tint)
     const ablageExtras = engine.ablageLandung(inst, ab, 'place');   // Lethe, SC, Signal
 
@@ -165,8 +165,8 @@ module.exports = {
     // W16d (A07-06): „its current and max HP become 1" ist der LETZTE Schritt – Eintritts-Hooks, die HP addieren
     // (Pangaia +200 auf Lv3+) dürfen die Setzung nicht überlagern.
     if (inst.zone === 'support' && inst.counters) {
-      inst.counters.currentHp = 1;
-      inst.counters.maxHp = 1;
+      inst.counters.currentHp = 1;   // engine-direkt-ok: Startwerte nach den Eintritts-Hooks (W16d)
+      inst.counters.maxHp = 1;   // engine-direkt-ok: wie oben
     }
 
     engine.sync();
