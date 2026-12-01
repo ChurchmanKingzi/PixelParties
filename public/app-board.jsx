@@ -3989,6 +3989,8 @@ function HeroStatusPartikel({ effekte, kern, s, mitteX, fw, fh, saat }) {
 // Flug einer Karte zu einer Zone, die ihr Ziel in JEDEM Bild neu misst: bewegt sich das Brett waehrend der 0,6 s (Kamerafahrt, Tutorial-Kamera, Layout-Nachruecken),
 // landet die Karte trotzdem auf dem Helden — vorher war das Ziel einmal beim Start gemessen und die Karte flog auf der Handy-Ansicht daneben.
 // `w0` = Weltanker beim Start (`ppFxWeltAnker`); liegt die Karte in der Welt-Huelle, wird der Scrollversatz jedes Bild neu eingerechnet.
+// Abstand zwischen den Karten eines Deck→Ablage-Mills (ms) — gleiche Zahl wie `MILL_STAGGER_MS` in cards/effects/_engine.js (Start der Karte i = i · Abstand).
+const PP_MILL_VERSATZ = 300;
 function ppFlugVerfolgen(fly, sourceEl, destEl, w0, ms, opEnd, farbe) {
   const sr = sourceEl.getBoundingClientRect();
   const sx = sr.left + sr.width / 2, sy = sr.top + sr.height / 2;
@@ -53068,7 +53070,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         cardNames.forEach((_n, i) => {
           setHidden(prev => prev + 1);
           setTimeout(() => setHidden(prev => Math.max(0, prev - 1)),
-            i * 200 + _gesamt);
+            i * PP_MILL_VERSATZ + _gesamt);
         });
       }
       const srcEl = document.querySelector(deckSel);
@@ -53076,11 +53078,11 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       if (!srcEl || !tgtEl || !cardNames || cardNames.length === 0) return;
 
       // ★ app-fx-65 (Trailer-Look): Karte hebt verdeckt vom Deck ab, dreht sich im Flug um, Pixel-Schatten am Boden, Abhebe-Funken, Schweif, Schockringe bei der Landung.
-      // Zeitvertrag mit der Engine unveraendert (Start der Karte i = i · 200 ms, Landung 560 ms bzw. 700 ms bei Haltephase, Stapel waechst ueber die Zaehler oben).
+      // Zeitvertrag mit der Engine unveraendert (Start der Karte i = i · PP_MILL_VERSATZ, Landung 560 ms bzw. 700 ms bei Haltephase, Stapel waechst ueber die Zaehler oben).
       // Gibt `kartenFlug` null zurueck (Retro, reduzierte Bewegung, Animationen aus, Notbremse `__ppFx65Aus`), laeuft die alte CSS-Fassung unten.
       if (window.PpFx65 && window.PpFx65.kartenFlug({
         von: srcEl, nach: tgtEl, owner, karten: cardNames.map((n, i) => ({ name: n, rarity: rarities && rarities[i] })),
-        versatz: 200, reise: (holdDuration || 0) > 0 ? 700 : 560, halten: holdDuration || 0, akzent: deleteMode ? 'rot' : 'violett', masse: flugMass('stapel'),
+        versatz: PP_MILL_VERSATZ, reise: (holdDuration || 0) > 0 ? 700 : 560, halten: holdDuration || 0, akzent: deleteMode ? 'rot' : 'violett', masse: flugMass('stapel'),
       })) return;
 
       const sr  = srcEl.getBoundingClientRect();
@@ -53110,7 +53112,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         const card    = document.createElement('div');
         card.className = 'card-flight'; // exempt from no-animations kill rule
         const imgUrl  = window.cardImageUrl ? window.cardImageUrl(cardNames[i]) : null;
-        const delay   = i * 200;
+        const delay   = i * PP_MILL_VERSATZ;
         const holdMs  = holdDuration || 0;
         const travelMs = 700;
         const totalMs  = travelMs + holdMs + (holdMs > 0 ? 300 : 0); // travel + hold + fade-out
