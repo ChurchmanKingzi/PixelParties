@@ -168,7 +168,7 @@ module.exports = {
           for (const key of statuses) {
             // `attach:<instId>`: ruhendes Status-Anhaengsel (Stowaway, Decisive Defeat, Aged, Mind Control) — hat keinen Status am Helden, geht aber ueber `cleanseHeroStatuses` in die Ablage
             if (hero.statuses[key] || String(key).startsWith('attach:')) {
-              engine.cleanseHeroStatuses(hero, target.owner, target.heroIdx, [key], 'Beer');
+              engine.cleanseHeroStatuses(hero, target.owner, target.heroIdx, [key], 'Beer', { sourceOwner: pi });   // Engine-direkt 1.12.2026: Quellen-Seite
             }
           }
         }

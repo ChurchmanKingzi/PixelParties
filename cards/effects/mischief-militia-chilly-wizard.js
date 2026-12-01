@@ -120,7 +120,8 @@ async function _spiegelAbgleichen(engine, inst, weg = false) {
         if (!eintrag || typeof eintrag !== 'object' || eintrag._chillyWizardId !== inst.id) continue;
         const traegtNoch = !weg && inst.zone === 'support' && !!inst.counters?.[key];
         if (!traegtNoch) {
-          await engine.removeHeroStatus(pi, hi, key, { bypassUnhealable: true });
+          // Engine-direkt (1.12.2026): Quelle angeben, als ENDE der eigenen Wirkung (an den Wizard gebunden — `natuerlichesEnde`, ungesperrt).
+          await engine.removeHeroStatus(pi, hi, key, { bypassUnhealable: true, natuerlichesEnde: true, sourceOwner: inst.controller ?? inst.owner, source: CARD_NAME, _wInst: inst.id });
           engine.log('chilly_wizard_mirror_end', { target: heroes[hi].name, status: key });
         }
       }

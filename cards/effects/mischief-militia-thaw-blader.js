@@ -143,7 +143,7 @@ module.exports = {
       if (tgtHero && tgtHero.hp > 0) {
         await ctx.dealDamage(tgtHero, DAMAGE, 'creature');
         if (tgtHero.hp > 0 && tgtHero.statuses?.frozen) {
-          engine.cleanseHeroStatuses(tgtHero, target.owner, target.heroIdx, ['frozen'], CARD_NAME);
+          engine.cleanseHeroStatuses(tgtHero, target.owner, target.heroIdx, ['frozen'], CARD_NAME, { sourceOwner: pi, _wInst: ctx.card?.id });   // Engine-direkt 1.12.2026: Quelle
         }
       }
     } else if (target.cardInstance) {

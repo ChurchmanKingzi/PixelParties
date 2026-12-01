@@ -4823,7 +4823,7 @@ class GameEngine {
       },
       /** Remove a buff from a hero. */
       async removeBuff(hero, playerIdx, heroIdx, buffName, opts) {
-        return engine.actionRemoveBuff(hero, playerIdx, heroIdx, buffName, opts);
+        return engine.actionRemoveBuff(hero, playerIdx, heroIdx, buffName, { _wSeite: effectiveController, _wInst: cardInstance?.id, ...(opts || {}) });   // Engine-direkt 1.12.2026: Quellen-Seite
       },
       /** Remove a buff from a creature (card instance). */
       async removeCreatureBuff(inst, buffName, opts) {
@@ -22281,6 +22281,9 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   async actionRemoveBuff(hero, playerIdx, heroIdx, buffName, opts = {}) {
     if (!hero?.buffs?.[buffName]) return;
+    // ★ Engine-direkt (1.12.2026): Buff entfernen DURCH eine Karte (ausdrückliche Seite `opts.sourceOwner`/`_wSeite`) prallt am geschützten übernommenen Helden ab
+    // (Golden Apple & Co., wie `removeHeroStatus`). Ablauf (`opts.ablauf`) und Wege ohne Seite (Aufräumen) bleiben unberührt.
+    if (!opts.ablauf && this.buffEntfernenPralltAb(hero, buffName, opts)) return;
     // Spielgestalter-Entscheidung 16.11.2026: Effekt-Immunität dieser Auflösung (Future Tech Escape Device …) negiert auch das Entfernen von Buffs. Das Auslaufen am Ende der Dauer (`opts.ablauf`)
     // ist kein Effekt einer Karte und bleibt unberührt.
     if (!opts.ablauf) await this.heroAffectWindow(playerIdx, heroIdx);   // „Affected"-Fenster (17.11.2026)
@@ -51896,6 +51899,49 @@ this._deathWatch = (this._deathWatchStack || []).length
   _wQuelleAus(opts = {}) {
     if (opts._wInst == null) return null;
     return this.cardInstances.find(c => c.id === opts._wInst) || null;
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+  // ★ Engine-direkt (Spielgestalter 1.12.2026: „Karten, die an der Engine vorbei irgendwas ändern, müssen so angepasst werden,
+  //   dass sie das nicht mehr tun"): Status/Buffs schreiben Skripte nur noch über die Primitive (`addHeroStatus`, `removeHeroStatus`,
+  //   `actionAddStatus`/`actionRemoveStatus`, `cleanseHeroStatuses`, `actionAddBuff`/`actionRemoveBuff`, Kreatur-Gegenstücke) und
+  //   nennen dabei ihre Quelle (`sourceOwner`/`appliedBy` = Kontrolleur, `source` = Karte, `_wInst` = Instanz). Verbleibende
+  //   Direktzugriffe (eigene Merker, Anzeige-Spiegel, Aufräumen) tragen `// engine-direkt-ok: <Grund>` (test/engine-direkt-status.test.js).
+  // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+
+  /** Tor von `actionRemoveBuff`: Entfernen durch eine Karte mit ausdrücklicher Seite prallt am Kontroll-Schutz ab (Golden Apple, Charme Lv3, Tree …). */
+  buffEntfernenPralltAb(hero, buffName, opts = {}) {
+    const seite = opts.sourceOwner ?? opts._wSeite;
+    if (typeof seite !== 'number' || !this.eigeneWirkungPralltAb(hero, seite, this._wQuelleAus(opts) ?? opts.source ?? null)) return false;
+    this.log('buff_remove_blocked', { target: hero.name, buff: buffName, reason: 'charmed' });
+    return true;
+  }
+
+  /**
+   * Tor für Kartenwirkungen auf einen Helden, deren Zustand die Karte selbst verwaltet und die deshalb kein Primitiv schreiben kann
+   * (Petrifying Potion: Klick-Heilung der eigenen Versteinerung, darunter ein fremder Stun). Synchron, ohne Fenster und Hooks — dieselben
+   * Schutz-Tore wie `removeHeroStatus` (Kontroll-Schutz mit Quellen-Seite, Effekt-Immunität der Auflösung, „other status effects cannot be
+   * removed" bei `opts.status`). Für ANLEGEN ohne Katalogstatus (Siren-Bindung, Butterfly Cloud) gilt `heroNonDamageEffectBlocked`.
+   * @returns {boolean} true = die Wirkung verpufft
+   */
+  heldenWirkungPralltAb(heroOwner, heroIdx, opts = {}) {
+    const hero = this.gs.players[heroOwner]?.heroes?.[heroIdx];
+    if (!hero?.name) return false;
+    const quelle = this._wQuelleAus(opts) ?? opts.source ?? null;
+    const qName = typeof quelle === 'string' ? quelle : (quelle?.name || null);
+    if (typeof opts.sourceOwner === 'number' && this.eigeneWirkungPralltAb(hero, opts.sourceOwner, quelle)) {
+      this.log('hero_effect_blocked', { hero: this._heroLabel(hero), source: qName, reason: 'charmed' });
+      return true;
+    }
+    if (this.hasEffectImmunity(heroOwner, heroIdx, quelle)) {
+      this.log('hero_effect_blocked', { hero: this._heroLabel(hero), source: qName, reason: 'effect_immunity' });
+      return true;
+    }
+    if (opts.status && this._heroStatusRemovalBlocked(heroOwner, heroIdx, opts.status)) {
+      this.log('status_remove_blocked', { target: hero.name, status: opts.status, reason: 'curse_of_aging' });
+      return true;
+    }
+    return false;
   }
 
   /**

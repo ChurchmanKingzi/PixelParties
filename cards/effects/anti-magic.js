@@ -278,6 +278,7 @@ module.exports = {
       } else if (hero.buffs?.magic_immune) {
         await engine.actionRemoveBuff(hero, hostOwner, hostHeroIdx, 'magic_immune', {
           _skipReactionCheck: true,
+          ablauf: true,   // Engine-direkt 1.12.2026: Aufräumen (der Schutz fällt mit der letzten Karte) — kein Effekt auf den Helden, ungesperrt
         });
       }
     },

@@ -192,7 +192,7 @@ module.exports = {
           const hero = gs.players[target.owner]?.heroes?.[target.heroIdx];
           if (!hero?.statuses) continue;
           const removed = engine.cleanseHeroStatuses(
-            hero, target.owner, target.heroIdx, statuses, CARD_NAME);
+            hero, target.owner, target.heroIdx, statuses, CARD_NAME, { sourceOwner: pi, _wInst: ctx.card?.id });   // Engine-direkt 1.12.2026: Quelle
           // 18.11.2026: ein gewaehltes RUHENDES Status-Anhaengsel (`attach:`-Schluessel) zaehlt als ein entfernter Effekt (wie bei Cure); `removed` fuehrt nur echte Status.
           totalRemoved += (removed || []).length + statuses.filter(k => String(k).startsWith('attach:')).length;
           engine._broadcastEvent('play_zone_animation', {

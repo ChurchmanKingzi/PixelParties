@@ -124,7 +124,9 @@ module.exports = {
 
       // Spielgestalter-Entscheidung 16.11.2026: Effekt-Immunität dieser Auflösung (Future Tech Escape Device: „Negate all effects … on that Hero") — der Held bekommt weder die
       // Zusatz-Abilities noch die Aktionssperre noch den Buff (ein unteilbarer Effekt); der Einmal-Slot `divineGift` bleibt verbraucht.
-      if (engine.hasEffectImmunity(pi, t.heroIdx, ctx.card)) {
+      // Engine-direkt (1.12.2026): dieselbe Frage über das Engine-Tor für Nicht-Schaden-Effekte — dazu Kontroll-Schutz (Golden Apple & Co.:
+      // „unaffected by your other cards"), Spell-Immunität und Resistance („any card or effect … except damage").
+      if (await engine.heroNonDamageEffectBlocked(pi, t.heroIdx, 'buff_add', { sourceOwner: pi, source: ctx.card })) {
         engine.log('effect_immunity', { hero: hero.name, source: 'Divine Gift of Skill' });
         engine.sync();
         return;
@@ -148,7 +150,7 @@ module.exports = {
       // server.js doPlayAbility must keep these fields in sync as
       // bonus slots are consumed and as Magic Arts level changes.
       hero.buffs = hero.buffs || {};
-      hero.buffs.blessed_skill = {
+      hero.buffs.blessed_skill = {   // engine-direkt-ok: Anzeige (Zähler live aus `_bonusAbilityAttachments`), Tor `heroNonDamageEffectBlocked` oben
         remaining: ps._bonusAbilityAttachments[t.heroIdx],
         locked: engine.isHeroSkillLocked(pi, t.heroIdx),
         source: 'Divine Gift of Skill',

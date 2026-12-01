@@ -37,6 +37,9 @@ function giftHeilbar(engine, pi, hi, hero) {
   if (hero.statuses.poisoned.unhealable) return false;
   if (engine && engine._isPoisonHealLocked?.() && !engine._isDiverHelmetProtectedTarget?.(hero)) return false;
   if (engine && engine._heroStatusRemovalBlocked?.(pi, hi, 'poisoned')) return false;
+  // Engine-direkt (1.12.2026): die Heilung ist eine Wirkung von Pet Snake (Seite `pi`). Prallt sie am Kontroll-Schutz ab (Charme Lv3 / Tree:
+  // „unaffected by all other cards"), ist die Zusatzbeschwörung nicht bezahlbar (wie ein Opfer, das verpufft).
+  if (engine && engine.eigeneWirkungPralltAb?.(hero, pi, 'Pet Snake')) return false;
   return true;
 }
 
@@ -182,7 +185,8 @@ module.exports = {
       });
       await engine._delay(400);
 
-      await engine.removeHeroStatus(pi, chosen.heroIdx, 'poisoned');
+      // Engine-direkt (1.12.2026): Quelle angeben — Seite, Karte, Instanz (Tor in `removeHeroStatus` gegen den Kontroll-Schutz).
+      await engine.removeHeroStatus(pi, chosen.heroIdx, 'poisoned', { sourceOwner: pi, source: 'Pet Snake', _wInst: ctx.card?.id });
       // W16d (A09-16): nur wenn die Heilung wirklich gelang, sind die Kosten bezahlt (sonst kein Einmal-pro-Zug-Stempel).
       if (ps.heroes?.[chosen.heroIdx]?.statuses?.poisoned) { engine.sync(); return; }
       engine.claimHOPT('pet-snake-alt', pi);

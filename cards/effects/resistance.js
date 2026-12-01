@@ -154,10 +154,11 @@ module.exports = {
       // deshalb zählt für die Frage nur der Zustand OHNE den eingehenden Status.
       {
         const eingehend = hero.statuses[statusName];
+        // engine-direkt-ok: reine Abfrage — der eingehende Status wird für die Ruhe-Prüfung kurz ausgeblendet und im `finally` zurückgelegt
         delete hero.statuses[statusName];
         let ruht = false;
         try { ruht = engine._isHeroAbilityPassiveSilenced(pi, heroIdx); }
-        finally { hero.statuses[statusName] = eingehend; }
+        finally { hero.statuses[statusName] = eingehend; }   // engine-direkt-ok: zurückgelegt (siehe oben)
         if (ruht) return;
       }
 

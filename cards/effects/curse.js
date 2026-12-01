@@ -480,7 +480,7 @@ module.exports = {
       // Status ist dann schon weg, der Zwischenspeicher (`_cursedAtkSuppressed`) aber noch da. Auch dann die ATK zurueckgeben.
       const statusNochDa = !!hero.statuses?.cursed;
       if (statusNochDa || hero._cursedAtkSuppressed !== undefined) {
-        if (statusNochDa) delete hero.statuses.cursed;
+        if (statusNochDa) delete hero.statuses.cursed;   // engine-direkt-ok: Aufräumen — der Anhängsel-Status fällt mit der letzten Karte
         // Doomed Pirate hält die ATK weiter fest: Zwischenspeicher bleibt, die Rückgabe übernimmt die Kreatur beim Abgang.
         const restored = engine._isHeroAtkSuppressed(hero) ? 0 : (hero._cursedAtkSuppressed || 0);
         if (!engine._isHeroAtkSuppressed(hero)) delete hero._cursedAtkSuppressed;

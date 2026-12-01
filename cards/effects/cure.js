@@ -96,7 +96,7 @@ async function doCure(engine, pi, target, casterHeroIdx, casterSeite = pi) {
     const eintraege = engine.cleansableHeroEntries(target.owner, target.heroIdx);
     const anhaengsel = eintraege.filter(e => String(e.key).startsWith('attach:')).map(e => e.key);
     const removedKeys = engine.cleanseHeroStatuses(
-      hero, target.owner, target.heroIdx, [...negKeys, ...anhaengsel], 'Cure');
+      hero, target.owner, target.heroIdx, [...negKeys, ...anhaengsel], 'Cure', { sourceOwner: pi });   // Engine-direkt 1.12.2026: Quellen-Seite
     removed = removedKeys.length + anhaengsel.length;
 
     // Heal 100 × removed

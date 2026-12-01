@@ -181,7 +181,7 @@ module.exports = {
       if (!target || target.hp === undefined || target.hp > 0) return;
       const b = target.buffs?.cloudy;
       if (!b || b.source !== CARD_NAME) return;
-      delete target.buffs.cloudy;
+      delete target.buffs.cloudy;   // engine-direkt-ok: Aufräumen — der eigene Buff an einem Gefallenen (Welle 14, Q10)
       ctx._engine.log('cloud_bottle_still_lethal', { target: ctx._engine._heroLabel(target) });
     },
 

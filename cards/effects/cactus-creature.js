@@ -209,7 +209,7 @@ module.exports = {
         // Remove from source (respects unhealable)
         if (src.isHero) {
           const hero = gs.players[src.owner]?.heroes?.[src.heroIdx];
-          const removed = engine.cleanseHeroStatuses(hero, src.owner, src.heroIdx, [sName], 'Cactus Creature');
+          const removed = engine.cleanseHeroStatuses(hero, src.owner, src.heroIdx, [sName], 'Cactus Creature', { sourceOwner: pi, _wInst: ctx.card?.id });   // Engine-direkt 1.12.2026: Quelle
           if (removed.length === 0) continue; // Unhealable — skip this status
         } else {
           const inst = src.cardInstance;
@@ -220,7 +220,7 @@ module.exports = {
         if (tgt.type === 'hero') {
           const hero = gs.players[tgt.owner]?.heroes?.[tgt.heroIdx];
           if (hero && (!hero.statuses?.[sName] || sName === 'poisoned')) {
-            await engine.addHeroStatus(tgt.owner, tgt.heroIdx, sName, { _skipReactionCheck: true });
+            await engine.addHeroStatus(tgt.owner, tgt.heroIdx, sName, { _skipReactionCheck: true, appliedBy: pi, source: 'Cactus Creature', _wInst: ctx.card?.id });   // Engine-direkt 1.12.2026: Quelle
           }
         } else {
           const inst = tgt.cardInstance;

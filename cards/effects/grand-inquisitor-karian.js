@@ -102,7 +102,7 @@ function _applyImmunities(hero) {
     if (!def?.immuneKey) continue;
     if (def.paralysisLike) continue;     // Bucket 2 — should still apply.
     if (def.dealsTickDamage) continue;   // Bucket 1 — should still apply (heal-redirect).
-    hero.statuses[def.immuneKey] = 1;
+    hero.statuses[def.immuneKey] = 1;   // engine-direkt-ok: eigener Heldeneffekt (Immunitäts-Stempel, Quelle = der Held selbst)
   }
 }
 
@@ -123,7 +123,7 @@ function _suspendParalysis(hero, nurImmer = false) {
     const cur = hero.statuses[name];
     if (cur == null) continue;
     stash[name] = cur;
-    delete hero.statuses[name];
+    delete hero.statuses[name];   // engine-direkt-ok: eigener Heldeneffekt — Status wird stillgelegt (Stash), nicht entfernt
     touched = true;
   }
   if (touched) hero[SUSPENDED_KEY] = stash;
@@ -143,7 +143,7 @@ function _restoreParalysis(hero, nurVorlaeufige = false) {
   for (const [name, val] of Object.entries(stash)) {
     // W12 (Q114): Frost/Betaeubung bleiben ueber das Phasenende hinaus still — sie kommen nur im Ablauf-Fenster (END ihrer Seite) zurueck.
     if (nurVorlaeufige && IMMER_AUSGESETZT.has(name)) continue;
-    if (hero.statuses[name] == null) hero.statuses[name] = val;
+    if (hero.statuses[name] == null) hero.statuses[name] = val;   // engine-direkt-ok: stillgelegter Status kehrt zurück (kein neuer Effekt)
     delete stash[name];
   }
   if (Object.keys(stash).length === 0) delete hero[SUSPENDED_KEY];
@@ -204,7 +204,7 @@ module.exports = {
       _restoreParalysis(hero);
       for (const name of getNegativeStatuses()) {
         const key = STATUS_EFFECTS[name]?.immuneKey;
-        if (key && hero.statuses?.[key] === 1) delete hero.statuses[key];
+        if (key && hero.statuses?.[key] === 1) delete hero.statuses[key];   // engine-direkt-ok: Aufräumen — Gestalt verloren, eigene Stempel fallen
       }
     },
 

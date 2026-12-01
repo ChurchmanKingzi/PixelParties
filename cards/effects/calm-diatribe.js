@@ -64,6 +64,7 @@ function entferneCalm(engine, inst) {
   const anderer = engine.cardInstances.some(o => o.id !== inst.id && o.counters?._calmLive
     && o.counters._calmHero === hi && (o.counters._grantSeite ?? o.owner) === seite);
   if (anderer) return;
+  // engine-direkt-ok: Aufräumen — die Zusage endet (Ablauf/Abgang), der eigene Buff fällt
   delete hero.buffs[BUFF];
   delete hero.buffs[BUFF_READY];
   engine.log('calm_faded', { hero: hero.name });
@@ -79,6 +80,7 @@ function richteZusageEin(engine, inst) {
   c._calmGranted = true;
   // Das Abzeichen wechselt von „angekuendigt" (`calm`) zu „bereit" (`calm_ready`).
   if (hero.buffs?.[BUFF]) {
+    // engine-direkt-ok: Anzeige-Wechsel des eigenen Buffs (angelegt über `actionAddBuff` mit Quelle), keine neue Wirkung
     hero.buffs[BUFF_READY] = { ...hero.buffs[BUFF], activatedTurn: engine.gs.turn };
     delete hero.buffs[BUFF];
   }
