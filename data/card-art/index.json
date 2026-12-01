@@ -1067,6 +1067,10 @@
 "id": "Dark_Ocean",
 "kind": "a"
 },
+"Dead Guardian": {
+"id": "Dead_Guardian",
+"kind": "a"
+},
 "Debt-O-Tron Damage Fees": {
 "id": "Debt_O_Tron_Damage_Fees",
 "kind": "a"
