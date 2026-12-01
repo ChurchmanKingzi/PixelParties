@@ -20,6 +20,10 @@
 //     (gerade entliehenen) Helden wirkt, kommt durch. Umgesetzt ueber
 //     die Marke `onlyFromController` am `charmed`-Status; beide Tore
 //     (Schaden, negativer Status) fragen `engine._charmBlocksFrom`.
+//     ★ Ruling 1.12.2026: der Schutz gilt gegen ALLE anderen Karten und
+//     Effekte des Kontrolleurs — auch gegen Opfern/Besiegen (Teocuilatl,
+//     Pharaoh, Pythia …), Heilung, positive Status/Buffs und andere
+//     Nicht-Schaden-Effekte (`engine.eigeneWirkungPralltAb`).
 //  ② Charme sperrt auch die SUPPORT ZONES des Helden („It and its
 //     Support Zones are unaffected\"). Golden Apples Text nennt nur den
 //     Helden — also keine Zonensperre.

@@ -40,7 +40,11 @@
 //    respectFirstTurnProtection: false })` — der Weg von Divine Gift of
 //    Sacrifice. `isSacrifice` markiert die Niederlage als freiwilliges
 //    Opfer (Temple of Sacrifice liest das), und eine freiwillige
-//    Selbst-Niederlage darf an keinem Schutz scheitern.
+//    Selbst-Niederlage darf an keinem Schutz scheitern — AUSSER am
+//    Kontroll-Schutz (Ruling 1.12.2026): ein per Golden Apple / Charme Lv3 /
+//    The Sixth Circle uebernommener Held ist „unaffected by your other
+//    cards and effects", auch gegen das Opfern; er steht nicht im Waehler,
+//    und `actionDefeatHero` laesst ein solches Opfer verpuffen.
 //
 //  • „immediately end your turn" ueber die Terror-Mechanik
 //    (`gs._terrorForceEndTurn` + `_terrorForceEndSource`): der Server
@@ -72,8 +76,10 @@ function heldenZiele(engine, pi, selbst) {
   // Kontrolle statt Seite (Styx 28.9.): „a Hero you control" — alle
   // kontrollierten Helden beider Spalten, physisch adressiert. „Except
   // this one" ueber das Heldenobjekt (uebernommen liegt es beim Gegner).
+  // ★ Spielgestalter-Ruling 1.12.2026: ein per Golden Apple / Charme Lv3 / The Sixth Circle of Hell uebernommener Held ist „unaffected by your other cards
+  // and effects" — auch dagegen, geopfert zu werden (`heroImmunGegenEigene`); er steht nicht im Waehler.
   const helden = engine.heroesControlledBy(pi)
-    .filter(({ hero }) => hero?.name && hero.hp > 0 && hero !== selbst)
+    .filter(({ physOwner, heroIdx, hero }) => hero?.name && hero.hp > 0 && hero !== selbst && !engine.heroImmunGegenEigene(physOwner, heroIdx, pi))
     .map(({ physOwner, heroIdx, hero }) => ({
       id: `hero-${physOwner}-${heroIdx}`, type: 'hero', owner: physOwner, heroIdx, cardName: hero.name,
     }));
@@ -182,6 +188,9 @@ module.exports = {
         // Spielgestalter-Entscheidung 16.11.2026 (Vor-Niederlage-Fenster bei Helden-Opfern): ersetzt/negiert eine Hand-Reaktion die Niederlage des Opfers (`opferErsetzt`),
         // ist das Opfer nicht bezahlt — kein Gold, kein erzwungenes Zugende; der Effekt ist aber benutzt (Heldenopfer-Marke und Einmal je Zug bleiben verbraucht).
         if (_opferErg?.opferErsetzt) { engine.sync(); return true; }
+        // Ruling 1.12.2026: prallt das Opfer am Kontroll-Schutz ab (`reason: 'charmed'`), ist nichts bezahlt — kein Gold, kein Zugende, die Einmal-je-Partie-Marke
+        // bleibt frei (der Waehler bietet einen solchen Helden ohnehin nicht an; das ist die Absicherung fuer fremde Wege dorthin).
+        if (_opferErg?.reason === 'charmed') { delete ps._teocuilatlHeroSacrificed; engine.sync(); return true; }
       }
 
       await ctx.gainGold(GOLD_HERO);

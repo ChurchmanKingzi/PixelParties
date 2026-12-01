@@ -18358,6 +18358,32 @@ Ebenso: Charme nennt „It **and its Support Zones**", Golden Apple nur
 den Helden — deshalb `supportZonesLocked` als Schalter statt als
 Automatik.
 
+### ★ Ruling 1.12.2026: „unaffected by YOUR other cards" gilt für ALLES — auch Opfern
+
+Spielgestalter: ein per Golden Apple / Charme Lv3 / The Sixth Circle of
+Hell übernommener Held ist gegen **alle** anderen Karten und Effekte
+seines Kontrolleurs immun, **auch dagegen, geopfert zu werden**, und
+auch gegen hilfreiche Wirkungen. Teocuilatl darf ihn nicht opfern.
+
+* **Engine:** `engine.eigeneWirkungPralltAb(hero, quellenSeite, quelle)`
+  (= `heroImmunGegenEigene` mit Quellen-Seite; Ausnahme: Quelle trägt den
+  Namen des Helden → eigener Heldeneffekt, Hel/Pharaoh/Puppets). Tore:
+  `actionDefeatHero` (Besiegen UND Opfer, Rückgabe `{ defeated: false,
+  blocked: true, reason: 'charmed' }`; `eigenerAbgang` und `unaufhaltsam`
+  gehen durch), `actionHealHero`, positive Status (`addHeroStatus`,
+  `actionAddStatus`), `actionAddBuff` (nur mit `opts.sourceOwner`/
+  `appliedBy`) und `heroNonDamageEffectBlocked` (Max-HP, Entfernen,
+  Abwurf, Kontrolle, Ability anlegen … — nur mit `opts.sourceOwner`).
+  Schaden/negative Status fragen wie bisher `_charmBlocksFrom`.
+* **Opfer-Ziellisten** filtern mit `heroImmunGegenEigene` (Teocuilatl,
+  Pharaoh, Pythia) — ein Opfer, das verpufft, wäre nicht bezahlt. Andere
+  „Hero you control"-Ziellisten bleiben (W31a Regel 1: Ziel gültig,
+  Wirkung verpufft).
+* **Neue Karten:** Wirkung auf einen Helden immer mit Quellen-Seite
+  (`sourceOwner`/`appliedBy` bzw. Quelle mit `owner`) an die Primitive
+  geben — ohne Seite fragt das Tor nicht (Direktschreiben an `hp`,
+  `maxHp`, `actionPermAtk` mit bloßem Kartennamen sind ungeschützt).
+
 ### ★ Der Status-Riegel fehlte auf dem Hauptweg (v1196)
 
 Gefunden beim Bau von Golden Apple: die Charm-Immunität gegen negative
@@ -22396,7 +22422,7 @@ Vier Antworten von Al auf die offenen Fragen aus W28a. Neue Repros: `docs/niche-
 ### 2 · „One of your Heroes" gilt nach aktueller Kontrolle (Sacrifice to Divinity, Training & Ähnliche)
 **Al:** „Ja, auch temporäre Heroes zählen, außer, sie sind durch die Kontrolle explizit immun gegen eigene Karten/Effekte."
 * **Regel:** „one of your Heroes" / „your (other) Heroes" / „each of your Heroes" zählt, wen der Spieler GERADE KONTROLLIERT (`heroesControlledBy`): ein abgegebener eigener Held (dauerhaft/temporär) zählt nicht; ein übernommener Gegnerheld (dauerhaft UND temporär) zählt, die Wirkung läuft auf seiner **Brettseite** (`target.owner`), angelegte Karten gehören dem Spieler (`originalOwner = pi`). **Ausnahme für Wirte/Ziele:** ein temporär übernommener Held, der durch die Kontrolle ausdrücklich gegen die EIGENEN Karten/Effekte des Kontrolleurs immun ist, zählt nicht: Charme Lv3 („unaffected by other cards and effects") und Golden Apple / The Sixth Circle of Hell („unaffected by YOUR other cards", `charmed.onlyFromController`). Nicht immun: Styx, Future Tech Control Device, Molinda, Succubus (`charmed.ohneSchutz`), Love Shot (nur eine Handlung), dauerhafte Übernahme (Paraseed Control, Mind Control, Dark-Gear-Helden). Die Frage ist dieselbe wie am Schutz-Tor (`_charmBlocksFrom`, Quelle = Kontrolleur).
-* **Engine:** `engine.heroImmunGegenEigene(physOwner, heroIdx, pi)` (neu) beantwortet die Ausnahme; `engine.getControlledHeroTargets(pi, { defeated, ausserImmun: true })` liefert die Heldenliste für die Form „one of your Heroes" (ohne die Option bleibt es die Form „a Hero you control": Wirkung verpufft, Ziel bleibt gültig, Abschnitt 1); `_attachment-shared.candidateHosts` kennt `opts.ausserImmun` (Siege), `_equip-shared.ausruestTraegerMitSeite(engine, pi, name, { ausserImmun })`/`waehleAusruestPlatz(…, { ausserImmun })` (Weapon Collecting Wight). Modnir/Swellpnir filtern `fremdAusruestHelden` mit `heroImmunGegenEigene`.
+* **Engine:** `engine.heroImmunGegenEigene(physOwner, heroIdx, pi)` (neu) beantwortet die Ausnahme; `engine.getControlledHeroTargets(pi, { defeated, ausserImmun: true })` liefert die Heldenliste für die Form „one of your Heroes" (ohne die Option bleibt es die Form „a Hero you control": Wirkung verpufft, Ziel bleibt gültig, Abschnitt 1; **Ausnahme Opfer, Ruling 1.12.2026:** Opfer-Ziellisten lassen den immunen Helden weg, `actionDefeatHero` lässt das Opfer verpuffen — siehe „Ruling 1.12.2026" unter `_charmBlocksFrom`); `_attachment-shared.candidateHosts` kennt `opts.ausserImmun` (Siege), `_equip-shared.ausruestTraegerMitSeite(engine, pi, name, { ausserImmun })`/`waehleAusruestPlatz(…, { ausserImmun })` (Weapon Collecting Wight). Modnir/Swellpnir filtern `fremdAusruestHelden` mit `heroImmunGegenEigene`.
 * **Umgestellt (Host-Form „one of your Heroes"):** **Sacrifice to Divinity** (Wirte nach Kontrolle; mit übernommenem Wirt Brett-Klick wie Very Special Prisoner, sonst die Anlege-Maske `abilityAttachTarget`; Divinity liegt in den Ability Zones der Brettseite, `originalOwner = pi`, Resistance gegen die Brettseite), **Resuscitation Potion** („one of your defeated Heroes": `getControlledHeroTargets({ defeated, ausserImmun })`, Wiederbelebung auf der Brettseite), **Alex, Trainer of Heroes** („one of your other Heroes": Wirte nach Kontrolle, Brett-Klick bei übernommenem Wirt, Ability auf der Brettseite), **Siege**, **Weapon Collecting Wight**, **Modnir** und **Swellpnir** (Immunitäts-Ausnahme; die Kontroll-Logik stand schon), **Ellie, the Class President** („Double Spell … with one of your Heroes": Helden nach Kontrolle, `performImmediateAction(…, { heroOwner })` für übernommene Helden, Levelzuschlag an der Brettseite des Helden), **Slippery Whoolmoth** („each of your Heroes": Zählung nach Kontrolle, Zonen der Brettseite), **Quetzahuitl** (s. u.).
 * **Quetzahuitl** („When the last Hero you control is defeated during your opponent's turn …, delete all your Heroes and all cards in their Support and Ability Zones to place this card into one of your Hero Zones"): „letzter Held" = letzter KONTROLLIERTER lebender Held (`heroesControlledBy`; ein abgegebener eigener Held zählt nicht, ein übernommener Gegnerheld schon). „All your Heroes" = alle kontrollierten Helden: abgegebene eigene Helden bleiben samt Zonen unberührt; übernommene Gegnerhelden werden mit ihren Zonen gelöscht (Karten in den Gelöscht-Stapel ihres Besitzers, Heldenkarte in den des Spalteninhabers, Platz bleibt leer). Quetzahuitl zieht in die Zone des gefallenen Helden, steht der in der Gegnerspalte, in die erste Hero Zone der eigenen Spalte, die `pi` kontrolliert (oder leer ist; keine → keine Ankunft).
 * **Training** meint „this Hero" (Träger der Ability, Styx-Weg über `feld`/`doHandAttachFremd`) — keine Wirtswahl, keine Änderung. **Durchgesehen, bereits nach Kontrolle:** Cykyran War Counselor, Guardian Beast Niu, Magic Topaz, Stealthy Pursuit, Tempeste, Alleria, Cute Spider, Cleansing of the Land, Soul Shard Khet, Slave Trader, Sarcophagus, Intrude, Difficulty Lever, The Stormblade, Future Tech Gear, Infected Greatmaw (Quelle/Wert, nicht Ziel — die Immunitäts-Ausnahme gilt nur für Wirte/Ziele). **Spielstart-Effekte** (Bill, Pinta, Chaos-Diamond, Cuberto, Kerthwack, Gabby): vor jeder Übernahme, keine Änderung.

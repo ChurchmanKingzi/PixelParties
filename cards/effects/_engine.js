@@ -11916,6 +11916,16 @@ class GameEngine {
       return { defeated: false, blocked: true };
     }
 
+    // ★ Spielgestalter-Ruling 1.12.2026 (Golden Apple: „unaffected by your other cards and effects" — „auch dagegen, geopfert zu werden"): ein Held, der durch die
+    // Kontrolle gegen die EIGENEN Karten/Effekte seines Kontrolleurs immun ist (Charme Lv3, Golden Apple, The Sixth Circle of Hell; `heroImmunGegenEigene`), wird von
+    // keiner Karte und keinem Effekt dieses Kontrolleurs besiegt oder geopfert (Teocuilatl, Pharaoh, Pythia, Last Resort …) — die Wirkung verpufft, ein Opfer gilt als
+    // NICHT bezahlt (`defeated: false`). Eigene Heldeneffekte des Helden (Hel, Puppets, Pharaoh an sich selbst) und `eigenerAbgang` bleiben; `unaufhaltsam` (Midnight
+    // Assault: „ignores any effect that would … prevent the target from being defeated") schlägt den Schutz wie jede andere Immunität.
+    if (!opts.eigenerAbgang && !_u && this.eigeneWirkungPralltAb(target, opts.sourceOwner ?? source?.controller ?? source?.owner, source)) {
+      this.log('defeat_negated', { hero: this._heroLabel(target), source: source?.name || opts.reason || 'defeat', reason: 'charmed' });
+      return { defeated: false, blocked: true, reason: 'charmed' };
+    }
+
     // The game-start grace shield blocks EVERYTHING — defeat included —
     // for offensive insta-kills. A voluntary self-sacrifice opts out
     // (`respectFirstTurnProtection:false`): the controller deliberately
@@ -12239,6 +12249,13 @@ class GameEngine {
     // onHeroKO hook chain; a handler in that chain calling heal/damage
     // on the same hero would slip through before the gate was set.
     if (target.hp <= 0) return;
+
+    // ★ Ruling 1.12.2026 (Golden Apple „unaffected by your other cards and effects" — auch hilfreiche): eine Heilung aus einer Karte/einem Effekt des
+    // Kontrolleurs verpufft an einem Helden, den die Kontrolle gegen dessen eigene Karten schützt (Charme Lv3, Golden Apple, The Sixth Circle).
+    if (source && typeof source === 'object' && this.eigeneWirkungPralltAb(target, source.controller ?? source.owner, source)) {
+      this.log('heal_blocked', { target: this._heroLabel(target), amount, source: source.name || null, reason: 'charmed' });
+      return;
+    }
 
     // Anti Magic Enchantment shield — spell-sourced heals on a shielded
     // hero are skipped along with all other spell effects.
@@ -12901,6 +12918,12 @@ class GameEngine {
   async heroNonDamageEffectBlocked(heroOwner, heroIdx, effectType, opts = {}) {
     const hero = this.gs.players[heroOwner]?.heroes?.[heroIdx];
     if (!hero?.name || hero.hp <= 0) return false;
+    // ★ Ruling 1.12.2026 (Golden Apple „unaffected by your other cards and effects"): jeder Nicht-Schaden-Effekt des Kontrolleurs (Max-HP, Entfernen, Abwurf,
+    // Kontrolle, Ability anlegen …) verpufft an einem Helden, den die Kontrolle gegen dessen eigene Karten schützt (`eigeneWirkungPralltAb`).
+    if (!opts.piercing && this.eigeneWirkungPralltAb(hero, opts.sourceOwner, opts.source)) {
+      this.log('hero_effect_blocked', { hero: this._heroLabel(hero), effectType, source: opts.source?.name || opts.source || null, reason: 'charmed' });
+      return true;
+    }
     // 23.10.: „unaffected by all Spells" (Black-Thorn Dragon) — auch die Wege ohne Status/Heilung/Buff (Max-HP, Entfernen, Abwurf, Kontrolle …).
     if (!opts.piercing && this.heroHasSpellImmunity(heroOwner, heroIdx) && this.quelleIstSpell(opts.source ?? null, opts)) {
       this.log('hero_effect_blocked', { hero: this._heroLabel(hero), effectType, source: opts.source?.name || opts.source || this._currentResolvingSpellName(), reason: 'spell_immunity' });
@@ -21281,6 +21304,14 @@ this._deathWatch = (this._deathWatchStack || []).length
       }
     };
 
+    // ★ Ruling 1.12.2026 (Golden Apple „unaffected by your other cards and effects"): POSITIVE Status des Kontrolleurs prallen am Kontroll-Schutz ab
+    // (Charme Lv3 / Golden Apple / The Sixth Circle — `eigeneWirkungPralltAb`); negative laufen unten über `_charmBlocksFrom`.
+    if (!isNegative && !schutzAus && target?.hp !== undefined
+        && this.eigeneWirkungPralltAb(target, opts.appliedBy ?? opts.sourceOwner, opts.source)) {
+      this.log('status_blocked', { target: this._heroLabel(target), status: statusName, reason: 'charmed' });
+      return false;
+    }
+
     if (isNegative) {
       // First-turn protection: block ALL negative statuses on protected player's heroes
       if (this.gs.firstTurnProtectedPlayer != null) {
@@ -22097,6 +22128,12 @@ this._deathWatch = (this._deathWatchStack || []).length
   async actionAddBuff(hero, playerIdx, heroIdx, buffName, opts = {}) {
     if (!hero?.name || hero.hp <= 0) return false;
     if (!hero.buffs) hero.buffs = {};
+    // ★ Ruling 1.12.2026 (Golden Apple „unaffected by your other cards and effects"): ein Buff/Debuff des Kontrolleurs verpufft an einem Helden, den die Kontrolle gegen
+    // dessen eigene Karten schützt (`eigeneWirkungPralltAb`). Braucht die Quellen-Seite (`opts.sourceOwner`/`appliedBy`); ohne Angabe fragt das Tor nicht.
+    if (this.eigeneWirkungPralltAb(hero, opts.sourceOwner ?? opts.appliedBy, opts.source)) {
+      this.log('buff_blocked', { target: hero.name, buff: buffName, reason: 'charmed', source: typeof opts.source === 'string' ? opts.source : (opts.source?.name || null) });
+      return false;
+    }
     // Anti Magic Enchantment shield — spell-sourced buffs on a shielded
     // hero are skipped (the card text is generic "negate the effects of a
     // Spell that hits this Artifact's equipped Hero"; debuffs wrapped as
@@ -28404,51 +28441,11 @@ this._deathWatch = (this._deathWatchStack || []).length
     delete this.gs._pendingActionBurn;
     delete this.gs._spreadingRumorFumbled;   // gleicher Reiter-Vertrag (nur doPlaySpell loest ihn ein)
 
-    // ── Revert charmed heroes (Charme Lv3) ──
-    for (const ps of this.gs.players) {
-      if (!ps) continue;
-      for (const hero of (ps.heroes || [])) {
-        // DAUERHAFTE UEBERNAHME (v718, Paraseed Control) laeuft NICHT
-        // zurueck. Sie benutzt dieselbe Marke `charmedBy` wie Charme —
-        // daran haengen Client, Server und saemtliche Ziel-/Aktions-
-        // sammler — und wird hier am Stempel `permaControlBy` erkannt
-        // und neu gesetzt statt geloescht. Der Charme-Status selbst
-        // wird bei ihr bewusst NICHT gefuehrt: ein dauerhaft
-        // uebernommener Held zaehlt wie ein eigener (Als Ruling 4.9.)
-        // und muss deshalb ausruestbar bleiben (heroCanBeEquipped).
-        if (hero?.permaControlBy != null) {
-          hero.charmedBy = hero.permaControlBy;
-          hero.charmedFromOwner = hero.permaControlFrom;
-          hero.charmedHeroIdx = hero.permaControlHeroIdx;
-          if (hero.statuses?.charmed) delete hero.statuses.charmed;
-        } else if (hero?.charmedBy != null) {
-          delete hero.charmedBy;
-          delete hero.charmedFromOwner;
-          delete hero.charmedHeroIdx;
-          if (hero.statuses?.charmed) delete hero.statuses.charmed;
-          this.log('charme_revert', { hero: hero.name });
-        }
-        // Styx' Kontrolle „bis zum Tod" endet spaetestens hier mit dem Zug.
-        if (hero?._kontrolleBisZumTod) delete hero._kontrolleBisZumTod;
-        // Revert Controlled Attack
-        if (hero?.controlledBy != null) {
-          delete hero.controlledBy;
-        }
-        // Rechte der temporaeren Uebernahme (Als Vorgabe 29.9.) enden mit ihr.
-        if (hero?._kontrollRechte) delete hero._kontrollRechte;
-      }
-    }
-    delete this.gs._charmedSupportLocked;
-    // Support-Zonen-Sperre der dauerhaft uebernommenen Helden neu
-    // aufbauen — die Liste oben ist eine Zug-Liste, der Besitzwechsel
-    // ist es nicht.
-    this._rebuildPermanentSupportLocks();
-
-    // ── Revert temporarily-stolen creatures (Deepsea Succubus, generic) ──
-    // Mirrors the Charme Lv3 revert: creatures whose controller was flipped
-    // get their original controller restored.
-    try { this._revertStolenCreatures(); }
-    catch (err) { console.error('[stolenCreatureRevert]', err.message); }
+    // ── Temporaere Uebernahmen enden (Charme Lv3, Golden Apple, Styx,
+    // Controlled Attack, gestohlene Kreaturen) — VOR den Status-Ticks.
+    // Eigene Methode, weil die Puzzle-Statusphase (switchTurn) denselben
+    // Schritt vor ihren Burn-/Poison-Ticks braucht.
+    this._temporaereKontrolleZurueck();
 
     // ── Clear per-turn archetype override (Deepsea Spores) ──
     // Spores flags ONLY the turn it was cast; the predicate in
@@ -28687,21 +28684,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // ── Einmal-Schadensschilde verfallen (v697): „until the start of
     // your next turn" — zu Beginn des Zuges ihres BESITZERS, VOR den
     // Status-Ticks (die Ticks des neuen Zuges sind nicht mehr gedeckt).
-    {
-      const _ap = this.gs.activePlayer;
-      const _sweep = (list) => {
-        if (!Array.isArray(list) || list.length === 0) return;
-        for (let i = list.length - 1; i >= 0; i--) {
-          if (list[i].ownerIdx === _ap) list.splice(i, 1);
-        }
-      };
-      for (const _p of this.gs.players) {
-        for (const _h of (_p?.heroes || [])) _sweep(_h?._oneShotDmgShields);
-      }
-      for (const _c of this.cardInstances) {
-        if (_c.zone === ZONES.SUPPORT) _sweep(_c.counters?._oneShotDmgShields);
-      }
-    }
+    this._einmalSchildeVerfallen();
 
     // ★ ALLERERSTER SCHRITT DES ZUGES (v867) ─────────────────────────
     // Vor Statusablauf und vor Burn/Poison. Gedacht fuer Effekte, die
@@ -29760,6 +29743,19 @@ this._deathWatch = (this._deathWatchStack || []).length
         // every non-damage Start Phase effect back.
         this.gs.activePlayer = this._cpuPlayerIdx;
         this.gs.turn++;
+        // Was `startTurn` einer echten Partie VOR den Ticks erledigt und
+        // fuer den Statusschaden zaehlt, laeuft auch hier (ohne Hooks):
+        //  * temporaere Kontrolle endet (Golden Apple, Charme Lv3, Styx,
+        //    gestohlene Kreaturen) — der Besitzer hat seinen Helden
+        //    zurueck, bevor er brennt, samt seiner Effekte (Kents Kredit);
+        //  * Einmal-Schadensschilde des Gegners verfallen;
+        //  * Status/Buffs, die zu seinem Zugbeginn VOR dem Statusschaden
+        //    enden (shielded, Ghuanjuns Immortal, Divine Gift of the
+        //    Guardian).
+        this._temporaereKontrolleZurueck();
+        this._einmalSchildeVerfallen();
+        await this.processStatusExpiry('START');
+        await this._processBuffExpiry({ beforeStatusDamage: true });
         await this.processBurnDamage();
         if (this.gs.result) return; // Burn killed all heroes → puzzle success
         await this.processPoisonDamage();
@@ -32574,8 +32570,88 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   /**
+   * Einmal-Schadensschilde (v697, „until the start of your next turn") des
+   * aktiven Spielers verfallen — zu Beginn seines Zuges, VOR den Status-
+   * Ticks. Aufrufer: `startTurn` und die Puzzle-Statusphase in `switchTurn`.
+   */
+  _einmalSchildeVerfallen() {
+    const _ap = this.gs.activePlayer;
+    const _sweep = (list) => {
+      if (!Array.isArray(list) || list.length === 0) return;
+      for (let i = list.length - 1; i >= 0; i--) {
+        if (list[i].ownerIdx === _ap) list.splice(i, 1);
+      }
+    };
+    for (const _p of this.gs.players) {
+      for (const _h of (_p?.heroes || [])) _sweep(_h?._oneShotDmgShields);
+    }
+    for (const _c of this.cardInstances) {
+      if (_c.zone === ZONES.SUPPORT) _sweep(_c.counters?._oneShotDmgShields);
+    }
+  }
+
+  /**
+   * Zugbeginn: temporaere Kontrolle endet. Uebernommene Helden (Charme
+   * Lv3, Golden Apple, The Sixth Circle of Hell, Styx …) und gestohlene
+   * Kreaturen gehen an ihren Besitzer zurueck; dauerhafte Uebernahmen
+   * (Paraseed Control) werden neu gestempelt.
+   * Aufrufer: `startTurn` (vor den Status-Ticks) und die Puzzle-
+   * Statusphase in `switchTurn` — dort brannte ein im Puzzle-Zug
+   * uebernommener Held sonst noch unter dem Kontrolleur, und sein
+   * Besitzer konnte keine kontrolleurabhaengigen Effekte nutzen (Kents
+   * Kredit fuer Bamboo Shield), anders als in einer echten Partie.
+   */
+  _temporaereKontrolleZurueck() {
+    // ── Revert charmed heroes (Charme Lv3) ──
+    for (const ps of this.gs.players) {
+      if (!ps) continue;
+      for (const hero of (ps.heroes || [])) {
+        // DAUERHAFTE UEBERNAHME (v718, Paraseed Control) laeuft NICHT
+        // zurueck. Sie benutzt dieselbe Marke `charmedBy` wie Charme —
+        // daran haengen Client, Server und saemtliche Ziel-/Aktions-
+        // sammler — und wird hier am Stempel `permaControlBy` erkannt
+        // und neu gesetzt statt geloescht. Der Charme-Status selbst
+        // wird bei ihr bewusst NICHT gefuehrt: ein dauerhaft
+        // uebernommener Held zaehlt wie ein eigener (Als Ruling 4.9.)
+        // und muss deshalb ausruestbar bleiben (heroCanBeEquipped).
+        if (hero?.permaControlBy != null) {
+          hero.charmedBy = hero.permaControlBy;
+          hero.charmedFromOwner = hero.permaControlFrom;
+          hero.charmedHeroIdx = hero.permaControlHeroIdx;
+          if (hero.statuses?.charmed) delete hero.statuses.charmed;
+        } else if (hero?.charmedBy != null) {
+          delete hero.charmedBy;
+          delete hero.charmedFromOwner;
+          delete hero.charmedHeroIdx;
+          if (hero.statuses?.charmed) delete hero.statuses.charmed;
+          this.log('charme_revert', { hero: hero.name });
+        }
+        // Styx' Kontrolle „bis zum Tod" endet spaetestens hier mit dem Zug.
+        if (hero?._kontrolleBisZumTod) delete hero._kontrolleBisZumTod;
+        // Revert Controlled Attack
+        if (hero?.controlledBy != null) {
+          delete hero.controlledBy;
+        }
+        // Rechte der temporaeren Uebernahme (Als Vorgabe 29.9.) enden mit ihr.
+        if (hero?._kontrollRechte) delete hero._kontrollRechte;
+      }
+    }
+    delete this.gs._charmedSupportLocked;
+    // Support-Zonen-Sperre der dauerhaft uebernommenen Helden neu
+    // aufbauen — die Liste oben ist eine Zug-Liste, der Besitzwechsel
+    // ist es nicht.
+    this._rebuildPermanentSupportLocks();
+
+    // ── Revert temporarily-stolen creatures (Deepsea Succubus, generic) ──
+    // Mirrors the Charme Lv3 revert: creatures whose controller was flipped
+    // get their original controller restored.
+    try { this._revertStolenCreatures(); }
+    catch (err) { console.error('[stolenCreatureRevert]', err.message); }
+  }
+
+  /**
    * Revert all temporarily-stolen creatures at turn start. Called from
-   * the engine's `startTurn` cleanup block alongside charmed-hero revert.
+   * `_temporaereKontrolleZurueck` alongside charmed-hero revert.
    */
   _revertStolenCreatures() {
     for (const inst of this.cardInstances) {
@@ -51660,6 +51736,28 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   /**
+   * ★ Spielgestalter-Ruling 1.12.2026 (Golden Apple: „unaffected by your other cards and effects" gilt für ALLE eigenen Karten/Effekte des Kontrolleurs — auch
+   * das Opfern, auch positive Wirkungen): Prallt eine Wirkung der Quellen-Seite `quellenSeite` an `hero` ab? Ja genau dann, wenn `quellenSeite` den Helden gerade
+   * übernommen hat und die Kontrolle ihn gegen dessen eigene Karten schützt (`heroImmunGegenEigene`: Charme Lv3, Golden Apple, The Sixth Circle of Hell — nicht
+   * Styx/FTCD/Molinda/Succubus, Love Shot, dauerhafte Übernahme). Ausgenommen sind die EIGENEN Heldeneffekte des Helden (Quelle trägt den Namen des Helden: Hel,
+   * Puppets, Pharaoh, Kents Überziehen …) — der Held handelt, er wird nicht von einer „other card" beeinflusst. Unbekannte Quellen-Seite → nie.
+   * Tore: `actionDefeatHero` (Besiegen/Opfern), Heilung, positive Status, Buffs, `increaseMaxHp`, dauerhafte ATK (`actionPermAtk`); Schaden und negative Status
+   * fragen weiter `_charmBlocksFrom` direkt. Ziellisten für Opfer filtern mit `heroImmunGegenEigene`.
+   * @param {object} hero          Heldenobjekt
+   * @param {number} quellenSeite  Spielerindex der Quelle (Kontrolleur der Quelle)
+   * @param {object|string} [quelle] Quelle (für die Ausnahme „eigener Heldeneffekt")
+   */
+  eigeneWirkungPralltAb(hero, quellenSeite, quelle = null) {
+    if (!hero?.name || quellenSeite == null || !(quellenSeite >= 0)) return false;
+    if (!hero.statuses?.charmed) return false;
+    const qName = typeof quelle === 'string' ? quelle : quelle?.name;
+    if (qName && qName === hero.name) return false;
+    const physOwner = this._findHeroOwner(hero);
+    if (physOwner < 0) return false;
+    return this.heroImmunGegenEigene(physOwner, this.gs.players[physOwner].heroes.indexOf(hero), quellenSeite);
+  }
+
+  /**
    * ★ ATT-14: Charme Lv3 („It and its Support Zones are unaffected by other cards and effects"): Held UND Support Zones (Karten darin) der Spalte (`physOwner`, `heroIdx`) sind fuer jede
    * andere Karte tabu — Anhaengsel werden dort weder angelegt noch entfernt. Die Marke `zonenGeschuetzt` setzt `temporaereKontrolle` nur bei `supportZonesLocked` (nur Charme Lv3 nennt
    * die Zonen im Kartentext; Golden Apple & Co. nicht) und sie endet mit dem `charmed`-Status am Zugende.
@@ -57296,8 +57394,11 @@ this._deathWatch = (this._deathWatchStack || []).length
     // betrifft „Charme" Lv3 genauso. Die Quelle kommt aus
     // `opts.appliedBy` — dieselbe Angabe, die der Statuseintrag
     // ohnehin als `sourceOwner` mitfuehrt.
-    if (!schutzAus && STATUS_EFFECTS[statusName]?.negative
-        && this._charmBlocksFrom(hero, opts.appliedBy ?? opts.sourceOwner)) {
+    // ★ Ruling 1.12.2026 (Golden Apple „unaffected by your other cards and effects"): auch POSITIVE Status des Kontrolleurs prallen am Kontroll-Schutz ab
+    // (`eigeneWirkungPralltAb`; negative fragt weiter `_charmBlocksFrom`, das zusätzlich die Grundform Charme Lv3 gegen jede Quelle kennt).
+    if (!schutzAus && (STATUS_EFFECTS[statusName]?.negative
+        ? this._charmBlocksFrom(hero, opts.appliedBy ?? opts.sourceOwner)
+        : this.eigeneWirkungPralltAb(hero, opts.appliedBy ?? opts.sourceOwner, opts.source))) {
       this.log('status_blocked', {
         target: this._heroLabel(hero), status: statusName, reason: 'charmed',
       });
