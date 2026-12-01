@@ -3990,7 +3990,7 @@ function HeroStatusPartikel({ effekte, kern, s, mitteX, fw, fh, saat }) {
 // landet die Karte trotzdem auf dem Helden — vorher war das Ziel einmal beim Start gemessen und die Karte flog auf der Handy-Ansicht daneben.
 // `w0` = Weltanker beim Start (`ppFxWeltAnker`); liegt die Karte in der Welt-Huelle, wird der Scrollversatz jedes Bild neu eingerechnet.
 // Abstand zwischen den Karten eines Deck→Ablage-Mills (ms) — gleiche Zahl wie `MILL_STAGGER_MS` in cards/effects/_engine.js (Start der Karte i = i · Abstand).
-const PP_MILL_VERSATZ = 300;
+const PP_MILL_VERSATZ = 600;
 function ppFlugVerfolgen(fly, sourceEl, destEl, w0, ms, opEnd, farbe) {
   const sr = sourceEl.getBoundingClientRect();
   const sx = sr.left + sr.width / 2, sy = sr.top + sr.height / 2;
