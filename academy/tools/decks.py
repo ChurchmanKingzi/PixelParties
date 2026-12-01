@@ -1,7 +1,9 @@
 # Schreibt die Gegnerdecks der Academy als Deckdateien des Spiels: python3 tools/decks.py <bibel.json> <spiel-repo>
 # Quelle: decks.DECKS der Bibel (heroes, main, potions). Vorrang haben fertige Decklisten des Autors unter data/decks/<id>.txt
-# (Chuck, Victoria, Eloise, Maisie, Helical). Figuren in OHNE_DECK spielen nicht (Tomi handelt nur). Freddie und Branden haben dort keine volle Liste; ihre Decks
-# entstehen vorläufig aus Struktur-Decks des Spiels mit ihren Helden (siehe EXTRA). Jede Karte wird gegen data/cards.json geprüft.
+# (Chuck, Victoria, Eloise, Maisie, Helical). Figuren in OHNE_DECK spielen nicht (Tomi handelt nur). Freddie hat dort keine volle Liste; ihr Deck
+# entsteht vorläufig aus einem Struktur-Deck des Spiels mit ihren Helden (siehe EXTRA). Branden spielt „Structure Deck Burning Inferno“ unverändert
+# (Helden, Main Deck und Potions stehen als decks.DECKS.branden in der Bibel; optional „cover“ = Titelkarte, sonst der erste Held).
+# Jede Karte wird gegen data/cards.json geprüft.
 import json, os, sys, re
 bibel, repo = sys.argv[1], sys.argv[2]
 D = json.load(open(bibel, encoding='utf-8'))['decks']['DECKS']
@@ -18,8 +20,6 @@ def sample(name):
         if m and sec == '== POTION DECK ==': pot.append([int(m.group(1)), m.group(2)])
     return main, pot
 EXTRA = {}
-m, p = sample('Structure Deck Burning Inferno')
-EXTRA['branden'] = {'name': 'Hot Stuff', 'heroes': ['Luna Pele, the Flame Dancer', 'Tazune, the Angry Hot-Blood', 'Luna, the Flame Fairy'], 'main': m, 'potions': p}
 m, p = sample('Structure Deck Shifting Sandlands')
 m = [[k, c] for k, c in m if c not in ('Pure Advantage Camel', 'Rain of Arrows')] + [[4, 'Water Golem'], [3, 'Aquatic Arrows'], [1, 'Rain of Arrows']]
 EXTRA['freddie'] = {'name': 'Aquatic', 'heroes': ['Silent Water Mizune', 'Kit, the Shark Researcher', 'Madaga, the Forsaken Seafarer'], 'main': m, 'potions': p}
@@ -39,7 +39,7 @@ for k, v in list(D.items()) + list(EXTRA.items()):
     main = sum(a for a, _ in v['main'])
     miss = [c for c in heroes + [c for _, c in v['main']] + [c for _, c in v.get('potions', [])] if c not in NAMES]
     if len(heroes) != 3 or main != 60 or miss: skipped.append((k, len(heroes), main, miss)); continue
-    lines = ['=== PIXEL PARTIES DECK ===', 'Name: ' + v.get('name', k), 'Cover: ' + heroes[0], '', '== HEROES ==', *heroes, '', '== MAIN DECK ==']
+    lines = ['=== PIXEL PARTIES DECK ===', 'Name: ' + v.get('name', k), 'Cover: ' + (v.get('cover') or heroes[0]), '', '== HEROES ==', *heroes, '', '== MAIN DECK ==']
     lines += ['%dx %s' % (a, c) for a, c in sorted(v['main'], key=lambda x: x[1])]
     lines += ['', '== POTION DECK ==']
     lines += ['%dx %s' % (a, c) for a, c in sorted(v.get('potions', []), key=lambda x: x[1])]
