@@ -461,7 +461,7 @@ scene("umb_lamp", {
       { text: "Do the front properly. The back can wait.", steps: [
         N("You do the front until it shines, and give the back a lick and a promise. From the window, nobody could tell.")] }
     ] },
-    { bg: "lighthouse" },   // BG fehlt: Wärterhäuschen am Leuchtturm (innen); Ersatz: lighthouse (das Häuschen steht im Bild)
+    { bg: "keeper_cottage" },
     N("In the keeper's cottage the kettle has boiled, and the tea he pours is so strong the spoon stands up in it on its own."),
     SAY("silas", "\"All of it?\""),
     { when: F("umb_lamp_honest"), jump: "honest" },
@@ -713,7 +713,7 @@ scene("umb_second_walk", {
     { bg: "cliff_path" },
     { time: 40 },
     N("Along under Spectral Tower, onto the cliff path, and then down by iron rungs to where the tide has gone out and left the reef standing in the moonlight like a floor somebody forgot to finish."),
-    { bg: "tide_pools" },   // BG fehlt: Riff unter dem Cliff Path bei Ebbe; Ersatz: tide_pools
+    { bg: "reef" },
     N("He doesn't talk. You walk the reef behind him, stepping where he steps. The pools hold the stars and small things that move when your shadow goes over them."),
     N("Once he stops, takes the folded official map out of his jacket, holds it to the moon, and puts his finger on the line of the reef. Then he points along the real one. They do not agree by about a hundred meters."),
     SAY("viktor", "\"They drew it from the boat.\" He folds the map away. \"You can't draw a reef from a boat.\""),
