@@ -8829,6 +8829,22 @@ function mulliganMischAnzeigen(room, pi) {
 // "is this really your turn / your hand index" checks. The caller is trusted to
 // pass a valid playerIdx. Returns true on success, false on early-return.
 
+// ★ 1.12.2026 (Pippa, „Room for Seven"): Effektgrenze am Ende JEDES Anlegens einer Ability aus der Hand, wie in allen anderen Spielwegen
+// (Spell, Kreatur, Effekte, Traenke). Ohne sie blieben Reaktionen liegen, die bis zur naechsten Effektgrenze warten: Stellans/Stellins
+// Platzierung (`_deferredReactionSummons`; Performance fuegt dem Helden beim Anlegen 50 Schaden zu), Zieh-Surprises (`_pendingSurpriseDraws`)
+// und aufgeschobene Surprises. Sie oeffneten sich erst beim naechsten Phasenwechsel oder gar in der End Phase — im Client sah es aus, als
+// loese Stellan gar nicht aus. `executeCardWithChain` flusht fuer Abilities nicht selbst (kein `resolve`), also auch im Negiert-Zweig.
+async function abilityAnlegenAbschluss(room) {
+  const engine = room.engine;
+  if (!engine || room.gameState?.result) return;
+  try {
+    await engine._flushSurpriseDrawChecks();
+    await engine._executeDeferredSurprises();
+  } catch (err) {
+    console.error('[Engine] Ability-Anlegen, Effektgrenze:', err.message);
+  }
+}
+
 /**
  * ★ ABILITY IN EINE SUPPORT ZONE LEGEN (Xal, Xalibur; 24.10.2026): derselbe Ablauf wie für eine echte Ability Zone — Karte aus der Hand, Instanz,
  * Flug, Reaktionsfenster (die Ability kann negiert werden), danach die Anlege-Hooks (`onPlay`, `onCardEnterZone`). Früher legte dieser Weg den
@@ -8867,6 +8883,7 @@ async function abilityInSupportAnlegen(room, pi, { cardName, handIndex, heroIdx,
       // Der Platz bleibt verbraucht (s. o.); nur die Sperrmarke des Blessed-Buffs wird neu gelesen (die Ability liegt nicht mehr in der Zone, Magic-Arts-Stufe kann gefallen sein).
       if (hero.buffs?.blessed_skill) hero.buffs.blessed_skill.locked = engine.isHeroSkillLocked(pi, heroIdx);
       engine.log('ability_negated', { card: cardName, player: ps.username });
+      await abilityAnlegenAbschluss(room);   // auch die negierende Reaktionskette kann gezogen/Schaden gemacht haben
       for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i); sendSpectatorGameState(room);
       return true;
     }
@@ -8874,6 +8891,7 @@ async function abilityInSupportAnlegen(room, pi, { cardName, handIndex, heroIdx,
   } catch (err) {
     console.error('[Engine] abilityInSupportAnlegen hooks error:', err.message, err.stack);
   }
+  await abilityAnlegenAbschluss(room);
   engine.sync();
   for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i); sendSpectatorGameState(room);
   return true;
@@ -9031,6 +9049,7 @@ async function doPlayAbility(room, pi, { cardName, handIndex, heroIdx, zoneSlot,
         hero.buffs.blessed_skill.locked = room.engine.isHeroSkillLocked(pi, heroIdx);
       }
       room.engine.log('ability_negated', { card: cardName, player: ps.username });
+      await abilityAnlegenAbschluss(room);   // auch die negierende Reaktionskette kann gezogen/Schaden gemacht haben
       for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i); sendSpectatorGameState(room);
       return true;
     }
@@ -9040,6 +9059,7 @@ async function doPlayAbility(room, pi, { cardName, handIndex, heroIdx, zoneSlot,
   } catch (err) {
     console.error('[Engine] doPlayAbility hooks error:', err.message, err.stack);
   }
+  await abilityAnlegenAbschluss(room);
   for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i); sendSpectatorGameState(room);
   return true;
 }
@@ -9109,6 +9129,7 @@ async function doPlayAbilityFremd(room, pi, { cardName, handIndex, heroIdx, zone
       await engine.routeNegatedInitialCard(negatedAbilityOwner, cardName, chainResult, -1,
         { fromZone: zonenArt, fromHeroIdx: heroIdx, fromSlotIdx: ziel });
       engine.log('ability_negated', { card: cardName, player: ps.username });
+      await abilityAnlegenAbschluss(room);   // auch die negierende Reaktionskette kann gezogen/Schaden gemacht haben
       for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i); sendSpectatorGameState(room);
       return true;
     }
@@ -9119,6 +9140,7 @@ async function doPlayAbilityFremd(room, pi, { cardName, handIndex, heroIdx, zone
   } catch (err) {
     console.error('[Engine] doPlayAbilityFremd hooks error:', err.message, err.stack);
   }
+  await abilityAnlegenAbschluss(room);
   for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i); sendSpectatorGameState(room);
   return true;
 }
@@ -9747,7 +9769,10 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
   const heroIdxPub = heroless ? -1 : heroIdx;
 
   const v = room.engine.validateActionPlay(pi, cardName, handIndex, heroIdx, ['Spell', 'Attack'], { charmedOwner, fromCreation });
-  if (!v) return _bail('validateActionPlay: nein (Level/Schule, Sperre, Handindex oder spellPlayCondition)');
+  if (!v) {
+    if (room.engine._validateGrund === 'level') aktionAblehnen(room, pi, 'play_spell', 'level');   // 1.12.2026: wie beim Kreaturweg (Trixie)
+    return _bail('validateActionPlay: nein (Level/Schule, Sperre, Handindex oder spellPlayCondition)');
+  }
   const { ps, cardData, hero, script, isActionPhase, isMainPhase, wasBerserkGranted } = v;
 
   // ★ EINMAL PRO SPIEL — DAS TOR FEHLTE HIER (v1030, Als Auftrag 12.9.).
@@ -11510,7 +11535,8 @@ async function doActivateFreeAbility(room, pi, { heroIdx, zoneIdx, zoneKind, cha
   // Blinded (Spielgestalter-Entscheidung 16.11.2026): auch auf dem Socket-Weg; wirkender Held = der Leiher (Lizbeth) bzw. der Held der Zone.
   if (room.engine.blindedEffektGesperrt(pi, borrowedFromOwner != null ? borrowerOwner : heroOwner, borrowedFromOwner != null ? borrowerHeroIdx : heroIdx, abilityName, { script, level })) return false;
   if (room.engine.heroAbilityLevelsBlanked?.(heroOwner, heroIdx)) return false;   // S1 (C05-10): Stowaway, auch bei Charme/Leihe; W4a: auch harte Standardform
-  if (isActionPhase && !script.actionPhaseEligible) return false;
+  // 1.12.2026 (Leona, Infiltration): freie Abilities ohne `actionPhaseEligible` gehen nur in den Main Phases — hoerbar ablehnen statt still verwerfen.
+  if (isActionPhase && !script.actionPhaseEligible) return aktionAblehnen(room, pi, 'activate_free_ability', 'phase');
   if (isShuffleIntoDeckBlockedByDistractingCrystal(gs, pi, abilityName, room.engine)) return false;
   // Boris beim Gegner sperrt Steal-/Kontroll-Effekte. Abilities laufen
   // NICHT ueber validateActionPlay — Charme (Lv2 stiehlt eine Handkarte)
@@ -11768,7 +11794,10 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
   // erlaubt kein Beschwoeren ueber den uebernommenen Helden.
   if (charmedOwner != null && !room.engine.kontrollRechte(charmedOwner, heroIdx).beschwoeren) return false;
   const v = room.engine.validateActionPlay(pi, cardName, handIndex, heroIdx, ['Creature'], { zoneSlot, fromCreation, charmedOwner });
-  if (!v) return _no('validate-nein');
+  if (!v) {
+    if (room.engine._validateGrund === 'level') aktionAblehnen(room, pi, 'play_creature', 'level');   // 1.12.2026 (Trixie): ueber dem Summoning-Magic-Level des Helden
+    return _no('validate-nein', room.engine._validateGrund || null);
+  }
   const { ps, cardData, hero, script, isActionPhase, isMainPhase, isInherentAction } = v;
 
   // ★ EINMAL PRO SPIEL — AUCH FUER BESCHWOERUNGEN (v1030, Als Auftrag
@@ -16621,6 +16650,95 @@ const AKTION_VERWORFEN_NACH_MS = 2000;
 // Laeuft die Engine nach der Frist noch, wird nachgesehen — hoechstens so lange.
 const AKTION_PRUEFUNG_MAX_MS = 30000;
 
+// ★ AKTIONS-TOR (1.12.2026, Runde 2): Grund, aus dem ein Aktions-Ereignis dieses Spielers JETZT abgelehnt wird, oder `null`.
+// Die Regeln stehen in `engine.eingabeBelegtFuer` (eigene offene Abfrage, eigene laufende Aktion, Wartezeit im eigenen Zug, Aufloesungssperre).
+function aktionsTorGrund(user, ereignis, nutzlast) {
+  if (!user || !AKTIONS_EREIGNISSE.has(ereignis)) return null;
+  const room = rooms.get(nutzlast && nutzlast.roomId);
+  if (!room?.gameState || !room.engine) return null;
+  const pi = room.gameState.players.findIndex(ps => ps.userId === user.userId);
+  if (pi < 0) return null;
+  const eng = room.engine;
+  const warum = typeof eng.eingabeBelegtFuer === 'function' ? eng.eingabeBelegtFuer(pi, ereignis) : (eng.eingabeGesperrt?.() ? 'busy' : null);
+  return warum ? { room, pi, warum } : null;
+}
+
+// ★ 1.12.2026: eine Aktion, die ein Spielweg aus einem BENANNTEN Grund verwirft, sofort und mit Grund melden (`action_rejected {action, grund}`
+// plus erzwungener Zustand), statt still `false` zu liefern (Level zu niedrig, freie Ability in der Action Phase …). Nur an menschliche Spieler
+// mit Socket; die CPU und Simulationen bekommen nichts. Gibt `false` zurueck, damit der Spielweg `return aktionAblehnen(…)` schreiben kann.
+function aktionAblehnen(room, pi, aktion, grund) {
+  try {
+    const eng = room?.engine;
+    if (!room?.gameState || !eng || eng._fastMode || eng._inMctsSim || eng.isCpuPlayer?.(pi)) return false;
+    const sid = room.players?.[pi]?.socketId;
+    if (!sid) return false;
+    io.to(sid).emit('action_rejected', { action: aktion, grund });
+    sendGameStateErzwungen(room, pi);
+  } catch (err) { console.error('[aktionAblehnen]', err.message); }
+  return false;
+}
+
+// ★ LAUFENDE AKTION JE SPIELER (1.12.2026, Runde 2): jeder Spielweg (`do…`) zaehlt fuer seinen Spieler mit, solange er laeuft — samt aller
+// Abfragen, Ketten und Animationen darin. Daran erkennt das Aktions-Tor „ein Effekt von ihm laeuft noch", auch wenn gerade KEINE Abfrage
+// offen ist (Jun-ho: Jiggles zwischen Garius' Galeriewahl und der Platzierung). Die Socket-Handler starten die Spielwege ohne zu warten;
+// nur hier ist ihr Ende sichtbar. Die CPU ruft dieselben Funktionen (Zaehler schadet ihr nicht, das Tor fragt nur Socket-Absender).
+// Am Ende des aeussersten Spielwegs zusaetzlich die Effektgrenze, falls noch Aufgeschobenes wartet (siehe `effektgrenzeNachAktion`).
+function mitAktionsMarke(fn) {
+  return async function aktionMitMarke(room, pi, ...rest) {
+    const engine = room?.engine;
+    if (!engine || typeof pi !== 'number' || engine._fastMode || engine._inMctsSim) return fn(room, pi, ...rest);
+    const z = engine._laufendeAktionen || (engine._laufendeAktionen = {});
+    z[pi] = (z[pi] || 0) + 1;
+    engine._aktionsTiefe = (engine._aktionsTiefe || 0) + 1;
+    try {
+      const ergebnis = await fn(room, pi, ...rest);
+      if (engine._aktionsTiefe === 1) await effektgrenzeNachAktion(room);
+      return ergebnis;
+    } finally {
+      engine._aktionsTiefe--;
+      if (--z[pi] <= 0) delete z[pi];
+    }
+  };
+}
+
+// ★ 1.12.2026: Effektgrenze am Ende eines Spielwegs, der selbst keine zieht (Area-, Permanent-, Ablage-, Artefakt-Effekte, Surprise setzen,
+// Treacherous Crystal …): aufgeschobene Platzierungen (Stellan/Stellin, `_deferredReactionSummons`), Zieh-Surprises und aufgeschobene Surprises
+// warteten dort sonst bis zur naechsten Grenze irgendeines spaeteren Spielwegs. Nur wenn etwas wartet und keine andere Aufloesung mehr laeuft.
+async function effektgrenzeNachAktion(room) {
+  const engine = room.engine, gs = room.gameState;
+  if (!engine || !gs || gs.result) return;
+  const wartet = engine._pendingSurpriseDraws || (engine._deferredReactionSummons || []).length > 0 || (gs._deferredSurprises || []).length > 0;
+  if (!wartet) return;
+  if (engine._inReactionCheck || engine._inSurpriseResolution || gs._chainResolvingLock || (gs._spellResolutionDepth || 0) > 0) return;
+  try {
+    await engine._flushSurpriseDrawChecks();
+    await engine._executeDeferredSurprises();
+  } catch (err) {
+    console.error('[Engine] Effektgrenze nach Aktion:', err.message);
+  }
+  for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i);
+  sendSpectatorGameState(room);
+}
+/* eslint-disable no-func-assign */
+doPlayAbility = mitAktionsMarke(doPlayAbility);
+doPlaySurprise = mitAktionsMarke(doPlaySurprise);
+doActivateAbility = mitAktionsMarke(doActivateAbility);
+doActivateFreeAbility = mitAktionsMarke(doActivateFreeAbility);
+doActivateHeroEffect = mitAktionsMarke(doActivateHeroEffect);
+doActivateAreaEffect = mitAktionsMarke(doActivateAreaEffect);
+doActivateCreatureEffect = mitAktionsMarke(doActivateCreatureEffect);
+doTriggerTreacherousCrystal = mitAktionsMarke(doTriggerTreacherousCrystal);
+doActivateDiscardEffect = mitAktionsMarke(doActivateDiscardEffect);
+doActivateEquipEffect = mitAktionsMarke(doActivateEquipEffect);
+doActivatePermanent = mitAktionsMarke(doActivatePermanent);
+doPlayCreature = mitAktionsMarke(doPlayCreature);
+doPlaySpell = mitAktionsMarke(doPlaySpell);
+doPlayArtifact = mitAktionsMarke(doPlayArtifact);
+doUsePotion = mitAktionsMarke(doUsePotion);
+doUseArtifactEffect = mitAktionsMarke(doUseArtifactEffect);
+doConfirmPotion = mitAktionsMarke(doConfirmPotion);
+/* eslint-enable no-func-assign */
+
 // ───────────────────────────────────────────────────────────────
 //  VERBINDUNGS-/EREIGNIS-LIMITS (Sicherheitsaudit 25.11.)
 //  Gemessen: 3000 Sockets einer IP = +623 MB RSS und 1,4 s Loop-Stillstand; 5000 `get_rooms` = 1,9 s CPU; ein Client erzeugte 500
@@ -16699,7 +16817,7 @@ io.on('connection', (socket) => {
     if (!room?.gameState) return;
     const pi = room.gameState.players.findIndex(ps => ps.userId === currentUser.userId);
     if (pi < 0) return;
-    if (room.engine?.eingabeGesperrt?.()) return;   // lehnt die Eingabesperre unten sofort ab (eigene Rueckmeldung)
+    if (aktionsTorGrund(currentUser, event, params)) return;   // lehnt das Aktions-Tor unten sofort ab (eigene Rueckmeldung)
     const zaehler0 = room._stateSeq || 0;
     const start = Date.now();
     const pruefen = () => {
@@ -16731,14 +16849,17 @@ io.on('connection', (socket) => {
   // Jetzt wird die Aktion hier gar nicht erst ausgefuehrt (kein Handler laeuft parallel zur Aufloesung) und SOFORT abgelehnt:
   // `action_rejected` mit `grund: 'busy'` plus erzwungener Zustand — der Client zeigt die Ablehnung und hat den Serverstand.
   // Bewusst nicht gepuffert: ein Doppelklick waehrend der Animation darf nicht nachtraeglich zur zweiten Aktion werden.
+  // ★ 1.12.2026 (Runde 2): dasselbe Tor auch, solange der Spieler eine OFFENE ABFRAGE hat oder eine eigene Aktion/ein eigener Effekt noch
+  // laeuft (`engine.eingabeBelegtFuer`) — vorher nahm der Server waehrend Stellans Galerie, Leadership-/Diplomacy-Wahl, Rha'Bis Zielwahl,
+  // Trainings `abilityAttach` und Garius' Heldeneffekt neue Aktionen an, die parallel in die offene Aufloesung liefen. Erlaubt bleiben die
+  // Antwort (`effect_prompt_response`, `confirm_potion` auf die eigene Zielwahl), das Abbrechen und alles ausser `AKTIONS_EREIGNISSE`
+  // (Chat, Ping, Emotes, Handsortierung …). Der Gegner antwortet in seinen Fenstern ueber dieselben Antwort-Ereignisse; die CPU handelt
+  // serverseitig und kommt hier nie vorbei.
   socket.use(([ereignis, nutzlast], next) => {
-    if (!currentUser || !AKTIONS_EREIGNISSE.has(ereignis)) return next();
-    const room = rooms.get(nutzlast && nutzlast.roomId);
-    if (!room?.gameState || !room.engine?.eingabeGesperrt?.()) return next();
-    const pi = room.gameState.players.findIndex(ps => ps.userId === currentUser.userId);
-    if (pi < 0) return next();
-    socket.emit('action_rejected', { action: ereignis, grund: 'busy' });
-    sendGameStateErzwungen(room, pi);
+    const grund = aktionsTorGrund(currentUser, ereignis, nutzlast);
+    if (!grund) return next();
+    socket.emit('action_rejected', { action: ereignis, grund: 'busy', warum: grund.warum });
+    sendGameStateErzwungen(grund.room, grund.pi);
   });
   // Skill Test: vor jedem Spielereignis die zur Aktion passende Phase einstellen
   // (Main für freie Effekte, Action für die Haupt-Aktion) — siehe skilltest/rounds.js.

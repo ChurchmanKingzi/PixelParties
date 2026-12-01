@@ -110,7 +110,10 @@ module.exports = {
         gerrymanderEligible: true, // 5 cards vs 30 gold are distinct mechanical effects.
       });
 
-      const picked = choice.id || 'draw';
+      // ★ 1.12.2026 (Jessica-Puzzle): KEINE Antwort (Client weg, Abbruch-Antwort auf die Pflichtfrage) heisst nicht „5 Karten ziehen" — das zog
+      // verlassene Partien in den deck_out. Dann gilt die harmlose Option: 30 Gold, falls frei; sonst wie bisher „draw" (der einzige freie bzw.
+      // kein freier Weg — der laeuft ins Leere).
+      const picked = choice.id || ((choice.frei || []).some(p => p.id === 'gold') ? 'gold' : 'draw');
 
       // Leprechaun animation on Willy's hero zone (plays BEFORE effect resolves)
       engine._broadcastEvent('willy_leprechaun', { owner: ctx.cardHeroOwner ?? pi, heroIdx });   // Brettseite

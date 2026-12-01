@@ -56529,6 +56529,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       }
       if (t === 'card_negated') { return <span className="log-info">{cName(entry.card)} was {styledStatus('negated')}!</span>; }
       if (t === 'effect_fizzled') { return <span className="log-info">{cName(entry.card)} fizzled!</span>; }
+      if (t === 'immediate_action_none') { return <span className="log-info">{entry.hero} has nothing to use the additional Action{entry.by ? <> from {cName(entry.by)}</> : null} on.</span>; }
       if (t === 'effect_negated') { return <span className="log-info">{cName(entry.card)} was {styledStatus('negated')}!</span>; }
       if (t === 'creature_negated') { return <span className="log-info">{cName(entry.creature)}'s effects were {styledStatus('negated')}!</span>; }
       if (t === 'hero_revived') { return <span className="log-heal">{entry.hero} was revived with {entry.hp} HP!</span>; }

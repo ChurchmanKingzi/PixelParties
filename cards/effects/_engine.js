@@ -37,6 +37,7 @@ const ZugFristen = require('./_zug-fristen');   // W68a: „nur echte Züge zäh
 // Aufladen vor dem Dash (public/app-fx-68.jsx): 8 Bilder (30 Hz) Vorlauf, den der Client im Ramm-Ereignis (`lade`) bekommt; Folgedashes derselben Figur binnen RAMM_FOLGE_MS laden nicht neu.
 const RAMM_LADEN_MS = process.env.PP_RAMM_LADEN_MS != null && process.env.PP_RAMM_LADEN_MS !== '' ? Math.max(0, Math.min(600, Number(process.env.PP_RAMM_LADEN_MS) || 0)) : 267;   // `PP_RAMM_LADEN_MS=0` schaltet das Aufladen server-seitig ab (Messung vorher/nachher, Notbremse)
 const RAMM_FOLGE_MS = 1800;
+const EINGABE_RUHEFRIST_MS = 3000;   // `eingabeBelegtFuer`: eine laufende eigene Aktion sperrt ohne offene Abfrage nur, solange die Engine vor hoechstens so langer Zeit noch arbeitete (`_aktivBis`)
 const AUFTRITT_HALTE_MAX_MS = 4000;   // Fail-safe: so lange hält eine Vormerkung den Zustand höchstens zurück, wenn der Besitzer keine Frage offen hat (siehe `_auftrittWaechterStellen`)
 const AUFTRITT_HALTE_EREIGNISSE = new Set(['action_log', 'hand_to_board_fly', 'ability_activated', 'potion_resolved']);   // `potion_resolved`: der Server sendet es beim START der Auflösung — also VOR den abbrechbaren Fragen der Karte
 
@@ -26114,6 +26115,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // ★ W85c: ein VERZÖGERTER Zauber (Ghostly Warning, Atta) wirkt am Ende eines Zuges, in dem sein Wirker NICHT am Zug ist (Atta: Ende des GEGNERZUGES) und in der End-Phase. Ein Sofort-Guss
     // innerhalb davon (Chaos Magic prüft den gefundenen Spell mit `kannSofortWirken`) darf daran nicht scheitern: `gs._verzoegertWirkt` = Sitz des Wirkers, nur während des Gusses gesetzt.
     const _verzWirkt = !!opts.sofortGuss && gs._verzoegertWirkt === pi;
+    this._validateGrund = null;   // Ablehnungsgrund dieser Pruefung (nur einzelne Gruende werden benannt, s. Level-Pruefung)
     if (pi < 0 || (pi !== gs.activePlayer && !_verzWirkt)) return null;
 
     // Waehrend einer erzwungenen Abwurf-Stapelabfrage ist die Hand
@@ -26446,7 +26448,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     // (Rabatt, Wisdom-Kosten) — `levelSourcePi` liest Hand und Ermäßigungen von SEINER Seite, nicht von der des Helden-Besitzers.
     const _kopieIdx = (!opts.fromCreation && !opts.sofortGuss) ? handIndex : undefined;
     const _lvOpts = { ...(_kopieIdx !== undefined ? { handIdx: _kopieIdx } : {}), ...(heroOwner !== pi ? { levelSourcePi: pi } : {}) };
-    if (!opts.sofortGuss && !_bypassesCasterReq && !this.heroMeetsLevelReq(heroOwner, heroIdx, cardData, _lvOpts)) return null;
+    // ★ 1.12.2026 (Trixie): Grund merken — der Socket-Weg meldet „Held hat das Level nicht" dem Spieler (`action_rejected {grund:'level'}`), statt still zu verwerfen.
+    if (!opts.sofortGuss && !_bypassesCasterReq && !this.heroMeetsLevelReq(heroOwner, heroIdx, cardData, _lvOpts)) { this._validateGrund = 'level'; return null; }
     // ★ W7b (M02-25, Al 14.10.: der Server prueft nach): Wisdom-Abwurf braucht Material. Dieselbe Pruefung wie die
     // Spielbarkeitslisten (`getHeroPlayableCards`, v1279/v1288) – hier als autoritatives Tor, damit ein Zauber ueber
     // der eigenen Stufe nicht gratis wirkt, wenn ein veraenderter Client/die CPU an der UI-Liste vorbeispielt.
@@ -26889,7 +26892,11 @@ this._deathWatch = (this._deathWatchStack || []).length
     });
 
     if (eligible.length === 0 && activatableAbilities.length === 0
-        && activatableHeroEffects.length === 0) return { played: false };
+        && activatableHeroEffects.length === 0) {
+      // ★ 1.12.2026 (Branden, Coffee): die Zusatzaktion verfiel bisher STILL, wenn der Held nichts damit anfangen kann — jetzt mit Logzeile.
+      if (_repromptGuard === 1 && !this._inMctsSim && !this._fastMode) this.log('immediate_action_none', { player: ps.username, hero: hero.name, by: config.title || null });
+      return { played: false };
+    }
 
     // Show hero-action prompt
     const actionResult = await this.promptSpellAuswahl(playerIdx, {   // W48a: Zeitfenster der Spell-Auswahl (keine Surprise aktivierbar)
@@ -28936,6 +28943,50 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (this._pendingPrompt || this._pendingGenericPrompt) return false;
     if (gs.effectPrompt || gs.potionTargeting || gs.surprisePending || gs.heroEffectPending || gs.mulliganPending) return false;
     return true;
+  }
+
+  /**
+   * ★ 1.12.2026 (Runde 2, Puzzle-Pool: Pippa/Stellan, Teobalt/Leadership+Diplomacy, Mikoto/Rha'Bi, Eloise/Charme→Training, Jun-ho/Garius):
+   * Darf Spieler `pi` JETZT eine neue Spielaktion (`ereignis`, ein Socket-Ereignis aus `AKTIONS_EREIGNISSE` in server.js) beginnen?
+   * `null` = ja, sonst der Grund, mit dem server.js sie sofort ablehnt (`action_rejected {grund:'busy', warum}` + erzwungener Zustand).
+   *
+   * Vorher griff nur `eingabeGesperrt` (Aufloesung laeuft und die Engine wartet auf NIEMANDEN). Wartete sie auf eine Abfrage DESSELBEN
+   * Spielers (Galerie, Zielwahl, Zonenwahl, Handwahl, abilityAttach …), lief jede andere Aktion parallel in die offene Aufloesung hinein:
+   * Rain of Arrows mit offener Stellan-Galerie, Phasenwechsel mit offener Rha'Bi-Zielwahl (danach hing das Zugende), Jiggles waehrend
+   * Garius' Heldeneffekt (die Zielwahl ging verloren, die Einmal-Sperre kam zurueck). Jetzt gilt:
+   *   1. eigene offene Abfrage → nur ihre Antwort (`effect_prompt_response`, bei Zielwahlen `confirm_potion`) und das Abbrechen
+   *      (`cancel_potion`, Abbruch-Antwort) — beide sind keine Aktions-Ereignisse und laufen hier nie vorbei;
+   *   2. eine eigene Aktion/ein eigener Effekt laeuft noch (`_laufendeAktionen`, gefuehrt von server.js um jeden `do…`-Spielweg,
+   *      Heldeneffekt-Riegel, `_resolvingCard`) → abgelehnt;
+   *   3. im EIGENEN Zug wartet die Engine auf eine Abfrage des ANDEREN Spielers (Reaktionsfenster, Gegner waehlt Ziele …) → abgelehnt —
+   *      das ist immer ein Teil der laufenden Aufloesung;
+   *   4. sonst die bisherige Aufloesungssperre (`eingabeGesperrt`).
+   * Der Gegner bleibt frei, in SEINEN Fenstern zu antworten (Antworten sind keine Aktions-Ereignisse). Die CPU handelt serverseitig
+   * ueber die `do…`-Funktionen direkt, nie ueber Sockets — dieses Tor sieht sie nicht. Sicherheitsventil fuer Punkt 2: ohne offene
+   * Abfrage zaehlt eine laufende Marke nur, solange die Engine erkennbar arbeitet (`_aktivBis`, plus Ruhefrist) — eine haengengebliebene
+   * Marke legt das Spiel so nie still.
+   */
+  eingabeBelegtFuer(pi, ereignis) {
+    const gs = this.gs;
+    if (!gs || gs.result || this._fastMode || this._inMctsSim || pi == null || pi < 0) return null;
+    const ep = gs.effectPrompt, pt = gs.potionTargeting;
+    if (ep && ep.ownerIdx === pi) return 'prompt';
+    if (pt && pt.ownerIdx === pi) return ereignis === 'confirm_potion' ? null : 'prompt';
+    const wartet = !!(this._pendingPrompt || this._pendingGenericPrompt);
+    if (this.eigenerEffektLaeuft(pi) && (wartet || (this._aktivBis || 0) > Date.now() - EINGABE_RUHEFRIST_MS)) return 'effect';
+    if (wartet && pi === gs.activePlayer) return 'effect';
+    if (this.eingabeGesperrt()) return 'busy';
+    return null;
+  }
+
+  /** Laeuft gerade eine Aktion oder ein Effekt von Spieler `pi` (Spielweg aus server.js, Heldeneffekt, Karte in Aufloesung)? Siehe `eingabeBelegtFuer`. */
+  eigenerEffektLaeuft(pi) {
+    const gs = this.gs;
+    if ((this._laufendeAktionen?.[pi] || 0) > 0) return true;
+    if (gs?.players?.[pi]?._resolvingCard) return true;
+    const he = gs?._heroEffectInProgress;
+    if (he) for (const k in he) if (he[k] && k.split(':')[0] === String(pi)) return true;
+    return false;
   }
 
   /** Schickt allen Spielern und Zuschauern den aktuellen Zustand, damit ihre Eingabesperre greift (s. `_delay`). Kein `sync()`: keine Abgleiche mitten in der Wirkung. */
