@@ -11916,6 +11916,16 @@ class GameEngine {
       return { defeated: false, blocked: true };
     }
 
+    // ★ Spielgestalter-Ruling 1.12.2026 (Golden Apple: „unaffected by your other cards and effects" — „auch dagegen, geopfert zu werden"): ein Held, der durch die
+    // Kontrolle gegen die EIGENEN Karten/Effekte seines Kontrolleurs immun ist (Charme Lv3, Golden Apple, The Sixth Circle of Hell; `heroImmunGegenEigene`), wird von
+    // keiner Karte und keinem Effekt dieses Kontrolleurs besiegt oder geopfert (Teocuilatl, Pharaoh, Pythia, Last Resort …) — die Wirkung verpufft, ein Opfer gilt als
+    // NICHT bezahlt (`defeated: false`). Eigene Heldeneffekte des Helden (Hel, Puppets, Pharaoh an sich selbst) und `eigenerAbgang` bleiben; `unaufhaltsam` (Midnight
+    // Assault: „ignores any effect that would … prevent the target from being defeated") schlägt den Schutz wie jede andere Immunität.
+    if (!opts.eigenerAbgang && !_u && this.eigeneWirkungPralltAb(target, opts.sourceOwner ?? source?.controller ?? source?.owner, source)) {
+      this.log('defeat_negated', { hero: this._heroLabel(target), source: source?.name || opts.reason || 'defeat', reason: 'charmed' });
+      return { defeated: false, blocked: true, reason: 'charmed' };
+    }
+
     // The game-start grace shield blocks EVERYTHING — defeat included —
     // for offensive insta-kills. A voluntary self-sacrifice opts out
     // (`respectFirstTurnProtection:false`): the controller deliberately
@@ -12239,6 +12249,13 @@ class GameEngine {
     // onHeroKO hook chain; a handler in that chain calling heal/damage
     // on the same hero would slip through before the gate was set.
     if (target.hp <= 0) return;
+
+    // ★ Ruling 1.12.2026 (Golden Apple „unaffected by your other cards and effects" — auch hilfreiche): eine Heilung aus einer Karte/einem Effekt des
+    // Kontrolleurs verpufft an einem Helden, den die Kontrolle gegen dessen eigene Karten schützt (Charme Lv3, Golden Apple, The Sixth Circle).
+    if (source && typeof source === 'object' && this.eigeneWirkungPralltAb(target, source.controller ?? source.owner, source)) {
+      this.log('heal_blocked', { target: this._heroLabel(target), amount, source: source.name || null, reason: 'charmed' });
+      return;
+    }
 
     // Anti Magic Enchantment shield — spell-sourced heals on a shielded
     // hero are skipped along with all other spell effects.
@@ -12901,6 +12918,12 @@ class GameEngine {
   async heroNonDamageEffectBlocked(heroOwner, heroIdx, effectType, opts = {}) {
     const hero = this.gs.players[heroOwner]?.heroes?.[heroIdx];
     if (!hero?.name || hero.hp <= 0) return false;
+    // ★ Ruling 1.12.2026 (Golden Apple „unaffected by your other cards and effects"): jeder Nicht-Schaden-Effekt des Kontrolleurs (Max-HP, Entfernen, Abwurf,
+    // Kontrolle, Ability anlegen …) verpufft an einem Helden, den die Kontrolle gegen dessen eigene Karten schützt (`eigeneWirkungPralltAb`).
+    if (!opts.piercing && this.eigeneWirkungPralltAb(hero, opts.sourceOwner, opts.source)) {
+      this.log('hero_effect_blocked', { hero: this._heroLabel(hero), effectType, source: opts.source?.name || opts.source || null, reason: 'charmed' });
+      return true;
+    }
     // 23.10.: „unaffected by all Spells" (Black-Thorn Dragon) — auch die Wege ohne Status/Heilung/Buff (Max-HP, Entfernen, Abwurf, Kontrolle …).
     if (!opts.piercing && this.heroHasSpellImmunity(heroOwner, heroIdx) && this.quelleIstSpell(opts.source ?? null, opts)) {
       this.log('hero_effect_blocked', { hero: this._heroLabel(hero), effectType, source: opts.source?.name || opts.source || this._currentResolvingSpellName(), reason: 'spell_immunity' });
@@ -21242,6 +21265,14 @@ this._deathWatch = (this._deathWatchStack || []).length
       }
     };
 
+    // ★ Ruling 1.12.2026 (Golden Apple „unaffected by your other cards and effects"): POSITIVE Status des Kontrolleurs prallen am Kontroll-Schutz ab
+    // (Charme Lv3 / Golden Apple / The Sixth Circle — `eigeneWirkungPralltAb`); negative laufen unten über `_charmBlocksFrom`.
+    if (!isNegative && !schutzAus && target?.hp !== undefined
+        && this.eigeneWirkungPralltAb(target, opts.appliedBy ?? opts.sourceOwner, opts.source)) {
+      this.log('status_blocked', { target: this._heroLabel(target), status: statusName, reason: 'charmed' });
+      return false;
+    }
+
     if (isNegative) {
       // First-turn protection: block ALL negative statuses on protected player's heroes
       if (this.gs.firstTurnProtectedPlayer != null) {
@@ -22058,6 +22089,12 @@ this._deathWatch = (this._deathWatchStack || []).length
   async actionAddBuff(hero, playerIdx, heroIdx, buffName, opts = {}) {
     if (!hero?.name || hero.hp <= 0) return false;
     if (!hero.buffs) hero.buffs = {};
+    // ★ Ruling 1.12.2026 (Golden Apple „unaffected by your other cards and effects"): ein Buff/Debuff des Kontrolleurs verpufft an einem Helden, den die Kontrolle gegen
+    // dessen eigene Karten schützt (`eigeneWirkungPralltAb`). Braucht die Quellen-Seite (`opts.sourceOwner`/`appliedBy`); ohne Angabe fragt das Tor nicht.
+    if (this.eigeneWirkungPralltAb(hero, opts.sourceOwner ?? opts.appliedBy, opts.source)) {
+      this.log('buff_blocked', { target: hero.name, buff: buffName, reason: 'charmed', source: typeof opts.source === 'string' ? opts.source : (opts.source?.name || null) });
+      return false;
+    }
     // Anti Magic Enchantment shield — spell-sourced buffs on a shielded
     // hero are skipped (the card text is generic "negate the effects of a
     // Spell that hits this Artifact's equipped Hero"; debuffs wrapped as
@@ -51621,6 +51658,28 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   /**
+   * ★ Spielgestalter-Ruling 1.12.2026 (Golden Apple: „unaffected by your other cards and effects" gilt für ALLE eigenen Karten/Effekte des Kontrolleurs — auch
+   * das Opfern, auch positive Wirkungen): Prallt eine Wirkung der Quellen-Seite `quellenSeite` an `hero` ab? Ja genau dann, wenn `quellenSeite` den Helden gerade
+   * übernommen hat und die Kontrolle ihn gegen dessen eigene Karten schützt (`heroImmunGegenEigene`: Charme Lv3, Golden Apple, The Sixth Circle of Hell — nicht
+   * Styx/FTCD/Molinda/Succubus, Love Shot, dauerhafte Übernahme). Ausgenommen sind die EIGENEN Heldeneffekte des Helden (Quelle trägt den Namen des Helden: Hel,
+   * Puppets, Pharaoh, Kents Überziehen …) — der Held handelt, er wird nicht von einer „other card" beeinflusst. Unbekannte Quellen-Seite → nie.
+   * Tore: `actionDefeatHero` (Besiegen/Opfern), Heilung, positive Status, Buffs, `increaseMaxHp`, dauerhafte ATK (`actionPermAtk`); Schaden und negative Status
+   * fragen weiter `_charmBlocksFrom` direkt. Ziellisten für Opfer filtern mit `heroImmunGegenEigene`.
+   * @param {object} hero          Heldenobjekt
+   * @param {number} quellenSeite  Spielerindex der Quelle (Kontrolleur der Quelle)
+   * @param {object|string} [quelle] Quelle (für die Ausnahme „eigener Heldeneffekt")
+   */
+  eigeneWirkungPralltAb(hero, quellenSeite, quelle = null) {
+    if (!hero?.name || quellenSeite == null || !(quellenSeite >= 0)) return false;
+    if (!hero.statuses?.charmed) return false;
+    const qName = typeof quelle === 'string' ? quelle : quelle?.name;
+    if (qName && qName === hero.name) return false;
+    const physOwner = this._findHeroOwner(hero);
+    if (physOwner < 0) return false;
+    return this.heroImmunGegenEigene(physOwner, this.gs.players[physOwner].heroes.indexOf(hero), quellenSeite);
+  }
+
+  /**
    * ★ ATT-14: Charme Lv3 („It and its Support Zones are unaffected by other cards and effects"): Held UND Support Zones (Karten darin) der Spalte (`physOwner`, `heroIdx`) sind fuer jede
    * andere Karte tabu — Anhaengsel werden dort weder angelegt noch entfernt. Die Marke `zonenGeschuetzt` setzt `temporaereKontrolle` nur bei `supportZonesLocked` (nur Charme Lv3 nennt
    * die Zonen im Kartentext; Golden Apple & Co. nicht) und sie endet mit dem `charmed`-Status am Zugende.
@@ -57257,8 +57316,11 @@ this._deathWatch = (this._deathWatchStack || []).length
     // betrifft „Charme" Lv3 genauso. Die Quelle kommt aus
     // `opts.appliedBy` — dieselbe Angabe, die der Statuseintrag
     // ohnehin als `sourceOwner` mitfuehrt.
-    if (!schutzAus && STATUS_EFFECTS[statusName]?.negative
-        && this._charmBlocksFrom(hero, opts.appliedBy ?? opts.sourceOwner)) {
+    // ★ Ruling 1.12.2026 (Golden Apple „unaffected by your other cards and effects"): auch POSITIVE Status des Kontrolleurs prallen am Kontroll-Schutz ab
+    // (`eigeneWirkungPralltAb`; negative fragt weiter `_charmBlocksFrom`, das zusätzlich die Grundform Charme Lv3 gegen jede Quelle kennt).
+    if (!schutzAus && (STATUS_EFFECTS[statusName]?.negative
+        ? this._charmBlocksFrom(hero, opts.appliedBy ?? opts.sourceOwner)
+        : this.eigeneWirkungPralltAb(hero, opts.appliedBy ?? opts.sourceOwner, opts.source))) {
       this.log('status_blocked', {
         target: this._heroLabel(hero), status: statusName, reason: 'charmed',
       });

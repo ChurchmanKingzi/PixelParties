@@ -191,6 +191,9 @@ module.exports = {
           if (t.type === 'hero') {
             const h = eng.gs.players[t.owner]?.heroes?.[t.heroIdx];
             if (eng.heroSideOf(t.owner, h) !== pi) return false;
+            // Ruling 1.12.2026: ein per Golden Apple/Charme/Sixth Circle uebernommener Held ist „unaffected by your other cards and effects" — kein Opfer
+            // (ausser Pharaoh selbst: sein eigener Effekt).
+            if (h !== hero && eng.heroImmunGegenEigene(t.owner, t.heroIdx, pi)) return false;
             return !!(h && h.name && h.hp > 0);
           }
           // Creature targets come back as type 'equip' with a

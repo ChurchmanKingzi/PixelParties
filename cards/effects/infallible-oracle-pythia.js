@@ -77,6 +77,7 @@ function opferZiele(engine, pi, selbst) {
   for (const { physOwner, heroIdx, hero } of engine.heroesControlledBy(pi)) {
     if (!hero?.name || !(hero.hp > 0)) continue;
     if (engine.istHeldTodgeweiht(hero)) continue;   // fällt im selben Flächenschlag ohnehin (todgeweiht): kein Opfer (Al 26.10.)
+    if (engine.heroImmunGegenEigene(physOwner, heroIdx, pi)) continue;   // Ruling 1.12.2026: per Golden Apple/Charme/Sixth Circle übernommen — „unaffected by your other cards", auch kein Opfer
     out.push({ id: `hero-${physOwner}-${heroIdx}`, type: 'hero', owner: physOwner, heroIdx, cardName: hero.name });
   }
   return out;
