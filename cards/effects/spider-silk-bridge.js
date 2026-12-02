@@ -69,8 +69,8 @@ async function discardFaceUp(engine, inst, reason) {
     from: 'surprise', to: 'discard',
     fromHeroIdx: inst.heroIdx,
   });
-  zone.splice(idx, 1);
-  ablage.discardPile.push(inst.name);
+  engine.zoneEntnehmen(ps, inst.heroIdx, null, inst.name, { art: 'surprise', index: idx });
+  engine.legeInStapel(ablage, 'discard', inst.name);
   engine._untrackCard(inst.id);
   engine.log('spider_silk_bridge_consumed', {
     player: engine.gs.players[kontrolleur(engine, inst)]?.username ?? ps.username, reason,

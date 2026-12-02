@@ -96,15 +96,10 @@ async function detachCrimsonWeb(engine, inst, reason) {
     });
 
     // Splice the card name out of the locked hero's Support Zone.
-    const lockedSz = lockedPs?.supportZones?.[lockedHeroIdx];
-    if (lockedSz) {
-      const slot = lockedSz[inst.zoneSlot] || [];
-      const idx = slot.indexOf(CARD_NAME);
-      if (idx >= 0) slot.splice(idx, 1);
-    }
+    if (lockedPs) engine.zoneEntnehmen(lockedPs, lockedHeroIdx, inst.zoneSlot, CARD_NAME);
 
     // Route to original owner's discard pile.
-    engine.gs.players[sourceOwner].discardPile.push(CARD_NAME);
+    engine.legeInStapel(sourceOwner, 'discard', CARD_NAME);
     engine._untrackCard(inst.id);
 
     engine.log('crimson_web_detached', {
@@ -207,12 +202,8 @@ module.exports = {
         bleibt: false, duration: 2100,
       });
       await engine._delay(1100);
-      const sz0 = ownerPs0?.surpriseZones?.[ownerHi];
-      if (sz0) {
-        const idx0 = sz0.indexOf(CARD_NAME);
-        if (idx0 >= 0) sz0.splice(idx0, 1);
-      }
-      gs.players[ctx.cardOriginalOwner ?? zonenSeite]?.discardPile?.push(CARD_NAME);
+      if (ownerPs0) engine.zoneEntnehmen(ownerPs0, ownerHi, null, CARD_NAME, { art: 'surprise' });
+      engine.legeInStapel(ctx.cardOriginalOwner ?? zonenSeite, 'discard', CARD_NAME);
       if (inst0) engine._untrackCard(inst0.id);
       engine.log('crimson_web_no_attach', { reason: 'attacker_is_creature', player: ownerPs0?.username });
       engine.sync();
@@ -237,12 +228,8 @@ module.exports = {
       // the owner's Surprise Zone and discard (mirrors the engine's
       // default cleanup, which `staysFaceUpOnActivation: true`
       // suppresses).
-      const sz = ownerPs?.surpriseZones?.[ownerHi];
-      if (sz) {
-        const idx = sz.indexOf(CARD_NAME);
-        if (idx >= 0) sz.splice(idx, 1);
-      }
-      gs.players[ctx.cardOriginalOwner ?? zonenSeite]?.discardPile?.push(CARD_NAME);
+      if (ownerPs) engine.zoneEntnehmen(ownerPs, ownerHi, null, CARD_NAME, { art: 'surprise' });
+      engine.legeInStapel(ctx.cardOriginalOwner ?? zonenSeite, 'discard', CARD_NAME);
       if (inst) engine._untrackCard(inst.id);
       engine.log('crimson_web_fizzle', {
         reason: 'no_free_slot_on_attacker',
@@ -267,14 +254,9 @@ module.exports = {
 
     // ── Move the Surprise inst from Surprise Zone → attacker's Support Zone ──
     // Splice the card name from the owner's Surprise Zone.
-    const sz = ownerPs.surpriseZones?.[ownerHi];
-    if (sz) {
-      const idx = sz.indexOf(CARD_NAME);
-      if (idx >= 0) sz.splice(idx, 1);
-    }
+    engine.zoneEntnehmen(ownerPs, ownerHi, null, CARD_NAME, { art: 'surprise' });
     // Push the card name into the attacker's free Support Zone slot.
-    if (!attackerPs.supportZones[attackerHi]) attackerPs.supportZones[attackerHi] = [[], [], []];
-    attackerPs.supportZones[attackerHi][freeSlot] = [CARD_NAME];
+    engine.zoneEinsetzen(attackerPs, attackerHi, freeSlot, CARD_NAME, { ersetzen: true });
 
     // Re-anchor the same inst — controller flips to the attacker
     // (so the card renders on their side); owner stays the original

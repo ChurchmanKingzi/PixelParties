@@ -183,8 +183,8 @@ module.exports = {
         title: CARD_NAME, publicFlights: true,
         description: `Drag the ${gestapelt.length} cards into the order you want them on top of your deck. Position 1 (left) is drawn next.`,
       });
-      for (let k = 0; k < geordnet.length; k++) ps.mainDeck[k] = geordnet[k];
       const darunter = (ps.deckTopVisible || []).slice(picksTaken);
+      engine.reorderDeck(pi, geordnet, { source: CARD_NAME });   // Engine-direkt: deck-innere Umsortierung (die obersten Karten SIND `gestapelt`)
       ps.deckTopVisible = geordnet.concat(darunter);
     }
 

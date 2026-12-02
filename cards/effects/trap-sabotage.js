@@ -218,7 +218,7 @@ module.exports = {
           if (await engine.takeFromPile(ops, 'deck', i, { source: CARD_NAME, sourceOwner: pi })) treffer.push(nm);
         }
         if (treffer.length > 0) {
-          for (const n of treffer) ops.discardPile.push(n);
+          engine.legeInStapel(ops, 'discard', treffer);
           engine._broadcastEvent('deck_to_discard_animation', { owner: kontrolleur, cardNames: treffer.slice(), source: CARD_NAME });
           ausDeck = treffer.length;
         }

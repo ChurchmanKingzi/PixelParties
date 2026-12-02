@@ -73,11 +73,7 @@ module.exports = {
     engine._broadcastEvent('creature_zone_move', { owner: heroOwner, heroIdx, zoneSlot: slotIdx });
     await engine._delay(500);
 
-    const supSlot = ps.supportZones?.[heroIdx]?.[slotIdx];
-    if (supSlot) {
-      const idx = supSlot.indexOf(cardName);
-      if (idx >= 0) supSlot.splice(idx, 1);
-    }
+    engine.zoneEntnehmen(ps, heroIdx, slotIdx, cardName);
 
     await engine.runHooks('onCardLeaveZone', {
       card: inst, leavingCard: inst,
@@ -85,8 +81,7 @@ module.exports = {
       _skipReactionCheck: true,
     });
 
-    if (!ps.surpriseZones[heroIdx]) ps.surpriseZones[heroIdx] = [];
-    ps.surpriseZones[heroIdx] = [cardName];
+    engine.zoneEinsetzen(ps, heroIdx, null, cardName, { art: 'surprise', ersetzen: true });
 
     inst.zone = ZONES.SURPRISE;
     inst.heroIdx = heroIdx;

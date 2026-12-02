@@ -213,15 +213,9 @@ module.exports = {
         });
 
         if (t.zoneType === 'surprise') {
-          const sz = gs.players[tSeite]?.surpriseZones?.[t.heroIdx] || [];
-          const idx = sz.indexOf(t.cardName);
-          if (idx >= 0) sz.splice(idx, 1);
+          engine.zoneEntnehmen(tSeite, t.heroIdx, null, t.cardName, { art: 'surprise' });
         } else {
-          const supSlot = ops.supportZones?.[t.heroIdx]?.[t.zoneSlot];
-          if (supSlot) {
-            const idx = supSlot.indexOf(t.cardName);
-            if (idx >= 0) supSlot.splice(idx, 1);
-          }
+          engine.zoneEntnehmen(ops, t.heroIdx, t.zoneSlot, t.cardName);
         }
 
         if (t.cardInstance) {
@@ -256,7 +250,7 @@ module.exports = {
         }
 
         const discardPs = gs.players[t.cardInstance?.originalOwner ?? oppIdx];
-        if (discardPs) discardPs.discardPile.push(t.cardName);
+        if (discardPs) engine.legeInStapel(discardPs, 'discard', t.cardName);
         if (t.cardInstance) engine._untrackCard(t.cardInstance.id);
 
         removedCount++;

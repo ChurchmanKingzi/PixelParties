@@ -257,7 +257,7 @@ module.exports = {
         inst.heroIdx = -1;
         inst.zoneSlot = -1;
       }
-      engine._rxAblagePs(ps, CARD_NAME, q).discardPile.push(CARD_NAME);   // W63c: Ablage des permanenten Besitzers
+      engine.legeInStapel(engine._rxAblagePs(ps, CARD_NAME, q), 'discard', CARD_NAME);   // W63c: Ablage des permanenten Besitzers
 
       if (chainResult.negated) {
         engine.log('unwanted_audience_negated', { player: ps.username });

@@ -126,9 +126,9 @@ module.exports = {
     // Zustand wird VORHER umgebucht, der Client zeigt nur den Weg.
     const namen = aufgedeckt.map(k => k.name);
     for (let i = 0; i < namen.length; i++) {
-      const n = ps.potionDeck.shift();
-      if (!ps.discardPile) ps.discardPile = [];
-      ps.discardPile.push(n);
+      const n = engine.takeFromPileSync(ps, 'potionDeck', 0, { source: CARD_NAME })?.name;   // Engine-direkt: Stapel-Schicht statt shift/push
+      if (!n) break;
+      engine.legeInStapel(ps, 'discard', n);
       engine._trackCard(n, pi, 'discard');
       engine.log('hand_card_revealed', { player: ps.username, card: n, by: CARD_NAME });
     }

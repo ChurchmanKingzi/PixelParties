@@ -347,8 +347,7 @@ async function placeAttachment(ctx, CARD_NAME, host, opts = {}) {
     if (free.length === 0) return null;
     slot = free[0];
   }
-  if (!hps.supportZones[host.heroIdx][slot]) hps.supportZones[host.heroIdx][slot] = [];
-  hps.supportZones[host.heroIdx][slot].push(CARD_NAME);
+  engine.zoneEinsetzen(hps, host.heroIdx, slot, CARD_NAME);
   const oldInst = engine.cardInstances.find(c => c.owner === pi && c.zone === 'hand' && c.name === CARD_NAME);
   if (oldInst) engine._untrackCard(oldInst.id);
   // W63c: die Spell-Instanz einer GESTOHLENEN Karte (Herkunft fremd) darf nicht als Geister-Handkarte zurueckbleiben - eine spaetere eigene Kopie

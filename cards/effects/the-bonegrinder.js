@@ -129,8 +129,7 @@ module.exports = {
       const consumeSkeleton = async (chosenName) => {
         const _taken_idx = await engine.takeFromPile(ps, 'discard', chosenName, { source: CARD_NAME });   // v820: Stapel-Schicht
         if (!_taken_idx) return;
-        if (!ps.deletedPile) ps.deletedPile = [];
-        ps.deletedPile.push(chosenName);
+        engine.legeInStapel(ps, 'deleted', chosenName, { still: true });
         engine._broadcastEvent('play_pile_transfer', {
           owner: pi, cardName: chosenName, from: 'discard', to: 'deleted',
         });
@@ -345,8 +344,7 @@ module.exports = {
       const _taken_finalIdx = await engine.takeFromPile(ps, 'discard', cardName, { source: CARD_NAME, last: true });   // v820: Stapel-Schicht
       if (!_taken_finalIdx) return;
       const finalIdx = _taken_finalIdx.idx;
-      if (!ps.deletedPile) ps.deletedPile = [];
-      ps.deletedPile.push(cardName);
+      engine.legeInStapel(ps, 'deleted', cardName, { still: true });
       engine._broadcastEvent('play_pile_transfer', {
         owner: myController, cardName, from: 'discard', to: 'deleted',
       });
@@ -415,8 +413,7 @@ module.exports = {
 
         const _taken_finalIdx = await engine.takeFromPile(ps, 'discard', cardName, { source: CARD_NAME, last: true });   // v820: Stapel-Schicht
         if (!_taken_finalIdx) continue;
-        if (!ps.deletedPile) ps.deletedPile = [];
-        ps.deletedPile.push(cardName);
+        engine.legeInStapel(ps, 'deleted', cardName, { still: true });
         engine._broadcastEvent('play_pile_transfer', {
           owner: myController, cardName, from: 'discard', to: 'deleted',
         });

@@ -72,7 +72,7 @@ function umziehbar(engine, pi, hi, z) {
 function zoneVerschieben(engine, pi, hi, von, nach) {
   const sup = engine.gs.players[pi].supportZones[hi];
   const insts = instanzenIn(engine, pi, hi, von);
-  sup[nach] = sup[von];
+  sup[nach] = sup[von];   // engine-direkt-ok: Zonen-Welt baut die ZONENSTRUKTUR um (Siegel-Platzhalter, Inselzonen, Umzug ganzer Zonen samt Instanzen) — keine Kartenbewegung
   sup[von] = [];
   for (const c of insts) c.zoneSlot = nach;
   engine.log('zonen_welt_umzug', { hero: engine.gs.players[pi].heroes?.[hi]?.name, von, nach });
@@ -97,7 +97,7 @@ function gigaZoneAnlegen(engine, pi, hi) {
   const ps = engine.gs.players[pi];
   if (!ps.islandZoneCount) ps.islandZoneCount = [0, 0, 0];
   const sup = ps.supportZones[hi];
-  sup.splice(BASIS, 0, []);
+  sup.splice(BASIS, 0, []);   // engine-direkt-ok: Zonen-Welt baut die ZONENSTRUKTUR um (Siegel-Platzhalter, Inselzonen, Umzug ganzer Zonen samt Instanzen) — keine Kartenbewegung
   ps.islandZoneCount[hi] = (ps.islandZoneCount[hi] || 0) + 1;
   indizesVerschieben(engine, pi, hi, BASIS, +1);   // die bisherige Zone 3 und alles dahinter rückt um eins nach rechts
   engine.log('zonen_welt_giga_zone', { hero: ps.heroes?.[hi]?.name, zonen: sup.length });
@@ -157,7 +157,7 @@ async function gigaZoneSchliessen(engine, pi, hi) {
   const sup = ps.supportZones[hi];
   if (sup.length > z && (sup[z] || []).length > 0) return false;
   if (sup.length > z) {
-    sup.splice(z, 1);
+    sup.splice(z, 1);   // engine-direkt-ok: Zonen-Welt baut die ZONENSTRUKTUR um (Siegel-Platzhalter, Inselzonen, Umzug ganzer Zonen samt Instanzen) — keine Kartenbewegung
     indizesVerschieben(engine, pi, hi, z + 1, -1);
     ps.islandZoneCount[hi] = Math.max(0, (ps.islandZoneCount[hi] || 0) - 1);
   }
@@ -181,7 +181,7 @@ async function siegelSetzen(engine, pi, hi) {
     if (kand.length === 0) return null;
     const leer = kand.find(z => (sup[z] || []).length === 0);
     if (leer != null) {
-      sup[leer] = [SIEGEL];
+      sup[leer] = [SIEGEL];   // engine-direkt-ok: Zonen-Welt baut die ZONENSTRUKTUR um (Siegel-Platzhalter, Inselzonen, Umzug ganzer Zonen samt Instanzen) — keine Kartenbewegung
       engine.log('zonen_welt_siegel', { hero: ps.heroes?.[hi]?.name, zone: leer, insel: leer >= BASIS });
       return leer;
     }
@@ -192,7 +192,7 @@ async function siegelSetzen(engine, pi, hi) {
       const quelle = kand.find(z => umziehbar(engine, pi, hi, z));
       if (quelle != null) {
         zoneVerschieben(engine, pi, hi, quelle, frei);
-        sup[quelle] = [SIEGEL];
+        sup[quelle] = [SIEGEL];   // engine-direkt-ok: Zonen-Welt baut die ZONENSTRUKTUR um (Siegel-Platzhalter, Inselzonen, Umzug ganzer Zonen samt Instanzen) — keine Kartenbewegung
         engine.log('zonen_welt_siegel', { hero: ps.heroes?.[hi]?.name, zone: quelle, insel: false });
         engine.sync();
         return quelle;
@@ -222,7 +222,7 @@ async function heldAbgleichen(engine, pi, hi, G, B) {
   // 1. Siegel lösen, die nicht mehr gebraucht werden
   while (st.siegel.length > wunschSiegel) {
     const z = st.siegel.pop();
-    ps.supportZones[hi][z] = [];
+    ps.supportZones[hi][z] = [];   // engine-direkt-ok: Zonen-Welt baut die ZONENSTRUKTUR um (Siegel-Platzhalter, Inselzonen, Umzug ganzer Zonen samt Instanzen) — keine Kartenbewegung
     engine.log('zonen_welt_siegel_auf', { hero: hero.name, zone: z });
   }
   // 2. Gigalopolis-Zonen

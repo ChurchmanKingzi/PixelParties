@@ -112,12 +112,9 @@ function abilityPool(engine) {
 async function anlegen(engine, hs, heroIdx, name, ziel) {
   const ps = engine.gs.players[hs];
   if (ziel.kind === 'ability') {
-    if (!ps.abilityZones) ps.abilityZones = [];
-    const zonen = ps.abilityZones[heroIdx] || [[], [], []];
-    ps.abilityZones[heroIdx] = zonen;
-    while (zonen.length < 3) zonen.push([]);
-    if (!zonen[ziel.slot]) zonen[ziel.slot] = [];
-    zonen[ziel.slot].push(name);
+    const zonen = ps.abilityZones?.[heroIdx];
+    if (Array.isArray(zonen)) while (zonen.length < 3) zonen.push([]);   // engine-direkt-ok: leere Zonen der Reihe anlegen (keine Karte)
+    engine.zoneEinsetzen(hs, heroIdx, ziel.slot, name, { art: 'ability' });
     const inst = engine._trackCard(name, hs, 'ability', heroIdx, ziel.slot);
     engine.sync();
     await engine.runHooks('onPlay', {
@@ -128,8 +125,7 @@ async function anlegen(engine, hs, heroIdx, name, ziel) {
       enteringCard: inst, toZone: 'ability', toHeroIdx: heroIdx, _skipReactionCheck: true,
     });
   } else {
-    if (!ps.supportZones[heroIdx][ziel.slot]) ps.supportZones[heroIdx][ziel.slot] = [];
-    ps.supportZones[heroIdx][ziel.slot].push(name);
+    engine.zoneEinsetzen(hs, heroIdx, ziel.slot, name);
     const inst = engine._trackCard(name, hs, 'support', heroIdx, ziel.slot);
     engine.sync();
     // 24.10.: auch hier die Anlege-Hooks (Fighting-ATK …) — wie für eine echte Ability Zone.

@@ -97,7 +97,7 @@ module.exports = {
       const _taken_deckIdx = await engine.takeFromPile(ps, 'deck', chosenName, { source: CARD_NAME });   // v820: Stapel-Schicht
       if (!_taken_deckIdx) return;
 
-      hps.surpriseZones[heroIdx] = [chosenName];
+      engine.zoneEinsetzen(hps, heroIdx, null, chosenName, { art: 'surprise', ersetzen: true });
       const surpriseInst = engine._trackCard(chosenName, feld, 'surprise', heroIdx, 0);
       surpriseInst.faceDown = true;
       // Karte aus As Deck: Ablage/Rueckkehr zu ihm.

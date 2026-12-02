@@ -176,7 +176,7 @@ async function performSpell(engine, pi, heroIdx, cardName, feld = pi, ausVorrat 
   if (chainResult.negated || chainResult.fizzled) {
     const i = findInHand();
     if (i >= 0) engine.takeFromPileSync(ps, 'hand', i);
-    engine.handKartenBesitzerPs(ps, cardName).discardPile.push(cardName);   // W3/W5a: Stapel des permanenten Besitzers
+    engine.legeInStapel(engine.handKartenBesitzerPs(ps, cardName), 'discard', cardName);   // W3/W5a: Stapel des permanenten Besitzers
     if (handInst) engine._untrackCard(handInst.id);
     // v1323: negierte Aktivierung → keine Wisdom-Kosten.
     if (chainResult.negated) engine.log('rubin_spell_negated', { player: ps.username, spell: cardName });
@@ -249,7 +249,7 @@ async function performSpell(engine, pi, heroIdx, cardName, feld = pi, ausVorrat 
   const i = findInHand();
   if (i >= 0) engine.takeFromPileSync(ps, 'hand', i);
   if (!placedOnBoard) {
-    engine.handKartenBesitzerPs(ps, cardName).discardPile.push(cardName);   // W3/W5a: Stapel des permanenten Besitzers
+    engine.legeInStapel(engine.handKartenBesitzerPs(ps, cardName), 'discard', cardName);   // W3/W5a: Stapel des permanenten Besitzers
     if (handInst) engine._untrackCard(handInst.id);
   }
   await payWisdom();

@@ -332,8 +332,7 @@ module.exports = {
       });
       if (!ort) {
         // Race: the target zone filled between canAttach check and now.
-        ps.mainDeck.push(chosenAbility);
-        engine.shuffleDeck(pi, 'main');
+        engine.legeInStapel(ps, 'deck', chosenAbility, { mischen: true, still: true });
         zurueck();
         return;
       }

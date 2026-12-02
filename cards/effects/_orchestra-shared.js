@@ -99,9 +99,7 @@ async function equipArtifactToHero(engine, pi, cardName, ownerOfHero, heroIdx, s
   if (from === 'discard' && !(await engine._discardOutAllowed(pi, opts))) return null;
   if (vorratQ) engine._rxAbgang(ps, vorratQ); else pool.splice(idx, 1);
   if (from === 'deck') engine._broadcastEvent('deck_search_add', { cardName, playerIdx: pi });
-  if (!hps.supportZones[heroIdx]) hps.supportZones[heroIdx] = [[], [], []];
-  if (!hps.supportZones[heroIdx][slotIdx]) hps.supportZones[heroIdx][slotIdx] = [];
-  hps.supportZones[heroIdx][slotIdx].push(cardName);
+  engine.zoneEinsetzen(hps, heroIdx, slotIdx, cardName);
   // Als Vorgabe 29.9.: an einen UEBERNOMMENEN Helden wie beim Handweg —
   // Instanz auf der Brettseite, Karte gehoert `pi` (dient dem Kontrolleur).
   // Sonst (Orchester an einen echten Gegnerhelden) das alte Modell.

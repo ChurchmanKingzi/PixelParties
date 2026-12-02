@@ -139,7 +139,7 @@ module.exports = {
       if ((ownerPs.discardPile || []).includes(CARD_NAME)
           && !(ownerPs.deletedPile || []).includes(CARD_NAME)) {
         const _taken = await engine.takeFromPile(ownerPs, 'discard', CARD_NAME, { source: CARD_NAME, last: true });
-        if (_taken) ownerPs.deletedPile.push(CARD_NAME);
+        if (_taken) engine.legeInStapel(ownerPs, 'deleted', CARD_NAME);
       }
 
       engine.log('hell_fox_deleted', {

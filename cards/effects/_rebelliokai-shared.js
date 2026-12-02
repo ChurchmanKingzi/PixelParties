@@ -108,7 +108,7 @@ function deleteFromDiscardByName(engine, playerIdx, cardName, opts = {}) {
   const _taken_idx = engine.takeFromPileSync(ps, 'discard', cardName, { source: '_rebelliokai-shared' });   // v820: Stapel-Schicht
   if (!_taken_idx) return false;
   const idx = _taken_idx.idx;
-  ps.deletedPile.push(cardName);
+  engine.legeInStapel(ps, 'deleted', cardName, { still: true });
 
   // Untrack any instance parked in the discard zone for this card
   // (rare — only when a card has an `activeIn: ['discard']` listener
@@ -181,7 +181,7 @@ async function payRebelliokaiCost(engine, playerIdx, cardName, opts = {}) {
   await engine._delay(560);
 
   // Phase 3 — push to deleted pile.
-  ps.deletedPile.push(cardName);
+  engine.legeInStapel(ps, 'deleted', cardName);
   engine.sync();
 
   if (!opts.silent) {

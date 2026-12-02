@@ -257,8 +257,8 @@ module.exports = {
 
       engine._untrackCard(bonusInst.id);
       const _bonusPs = engine.handKartenBesitzerPs(ps, bonusName);   // W63c: Ablage des permanenten Besitzers
-      if (kettenGeloescht) { if (!_bonusPs.deletedPile) _bonusPs.deletedPile = []; _bonusPs.deletedPile.push(bonusName); }   // in der Kette negiert + „delete it" (Lunar Eclipse)
-      else _bonusPs.discardPile.push(bonusName);
+      if (kettenGeloescht) engine.legeInStapel(_bonusPs, 'deleted', bonusName);   // in der Kette negiert + „delete it" (Lunar Eclipse)
+      else engine.legeInStapel(_bonusPs, 'discard', bonusName);
 
       engine.log('nieht_blitz_extra_attack', {
         player: ps.username, hero: hero.name,

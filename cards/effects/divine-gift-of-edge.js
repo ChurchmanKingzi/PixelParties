@@ -86,9 +86,7 @@ async function doSideDeckPick(engine, pi, { cancellable }) {
   }
 
   // Pop the chosen name from the side deck (one copy).
-  const idx = sideDeck.indexOf(chosen);
-  if (idx < 0) return false;
-  sideDeck.splice(idx, 1);
+  if (!engine.takeFromPileSync(ps, 'sideDeck', chosen, { source: 'Divine Gift of Edge' })) return false;   // Engine-direkt: Stapel-Schicht
 
   // Broadcast BEFORE the sync so both clients pre-suppress their
   // hand-grew auto-flight watchers. The handler also queues the

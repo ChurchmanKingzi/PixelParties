@@ -101,9 +101,8 @@ module.exports = {
       const _geloescht = _ereignis.geloescht.includes(chosenName);
       if (!_geloescht) {
         // Remove from potion deck
-        const idx = ps.potionDeck.indexOf(chosenName);
-        if (idx < 0) return;
-        ps.potionDeck.splice(idx, 1);
+        // Engine-direkt: Entnahme über die Stapel-Schicht (Log, Herkunft) statt `splice`.
+        if (!engine.takeFromPileSync(ps, 'potionDeck', chosenName, { source: 'Alchemic Journal' })) return;
         engine.handZugangSync(ps, chosenName, { ohneInstanz: true });
         // W72b (Al): das Potion Deck zählt als „their deck" — die SUCHE (+5 Gold) löst Control Monitors aus; das bloße Ziehen (Modus „draw") ist ein Draw und nicht.
         engine.noteHandZugangAusStapel(pi, chosenName, { pile: 'potionDeck', source: 'Alchemic Journal' });

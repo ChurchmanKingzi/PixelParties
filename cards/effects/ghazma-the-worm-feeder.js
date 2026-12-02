@@ -63,8 +63,7 @@ module.exports = {
 
       await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi });
       for (const n of zurueck) {
-        ps.mainDeck.push(n);
-        engine._pileFlight(pi, n, 'deleted', 'deck');
+        engine.legeInStapel(pi, 'deck', n, { flug: { von: 'deleted' } });
       }
       engine.shuffleDeck(pi, 'main');
       engine.log('ghazma_shuffle_back', { player: ps.username, cards: zurueck });

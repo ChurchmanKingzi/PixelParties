@@ -130,6 +130,8 @@ async function moveSlipperyCreature(engine, pi, inst, destHeroIdx, destSlot, opt
   const srcIdx = srcArr.indexOf(inst.name);
   if (srcIdx < 0) return false;
   if (((ps.supportZones?.[destHeroIdx] || [])[destSlot] || []).length > 0 && !teilbarZiel(engine, inst, destHeroIdx, destSlot)) return false;   // W63a: belegt nur ok, wenn geteilt (Alice)
+  // Engine-direkt (2.12.2026): dieselben Sperren wie `actionMoveCard` (immovable, „cannot be moved to a different Support Zone", gesperrte Zielspalte, „unaffected by all Spells").
+  if (engine.kreaturVersetzenGesperrt(inst, seite, destHeroIdx, destSlot, { source: { name: opts.fremd ? (opts.fremdName || 'Slippery Pengu') : inst.name, owner: pi }, sourceOwner: pi })) return false;
   // W71b (Al, 25.10.2026): das Versetzen einer ANDEREN Kreatur (Pengus Zusatz, `opts.fremd`) ist ein Effekt auf sie — Schutzfenster (Cool Rescuer Monia & Co.); das eigene Gleiten
   // einer Slippery-Kreatur am Zugbeginn ist ihr eigener Text (kein Fenster).
   if (opts.fremd && !(await engine.kreaturBetroffen(inst, 'move', { name: opts.fremdName || 'Slippery Pengu', owner: pi }, { sourceOwner: pi, detail: 'slide' }))) return false;
@@ -140,7 +142,7 @@ async function moveSlipperyCreature(engine, pi, inst, destHeroIdx, destSlot, opt
     owner: seite, heroIdx: srcHeroIdx, zoneSlot: srcSlot,
   });
 
-  srcArr.splice(srcIdx, 1);
+  engine.zoneEntnehmen(ps, srcHeroIdx, srcSlot, inst.name, { index: srcIdx });
 
   engine._broadcastEvent('play_card_transfer', {
     sourceOwner: seite,
@@ -156,9 +158,7 @@ async function moveSlipperyCreature(engine, pi, inst, destHeroIdx, destSlot, opt
   engine.sync();
   await engine._delay(420);
 
-  if (!ps.supportZones[destHeroIdx]) ps.supportZones[destHeroIdx] = [[], [], []];
-  if (!ps.supportZones[destHeroIdx][destSlot]) ps.supportZones[destHeroIdx][destSlot] = [];
-  ps.supportZones[destHeroIdx][destSlot].push(inst.name);
+  engine.zoneEinsetzen(ps, destHeroIdx, destSlot, inst.name);
   inst.heroIdx = destHeroIdx;
   inst.zoneSlot = destSlot;
 

@@ -164,7 +164,7 @@ async function chooseAndEquip(engine, pi, entries, opts = {}) {
   }
   if (!inst) {
     // Discard-out-Sperre abgelehnt o.ae. — Gold zurueck.
-    if (cost > 0) { ps.gold = (ps.gold || 0) + cost; engine._broadcastEvent('gold_change', { owner: pi, amount: cost }); }
+    if (cost > 0) engine.goldErstatten(pi, cost, { quelle: opts.title || 'Lolek', grund: 'equip_failed' });   // Engine-direkt: Rückerstattung zählt nicht als „gain Gold"
     return false;
   }
   engine.log('lolek_equip', {

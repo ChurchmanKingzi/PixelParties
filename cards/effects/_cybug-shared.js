@@ -44,13 +44,9 @@ async function deleteCybugFuel(engine, pi, fuelCardName) {
   // Try hand first.
   const handIdx = (ps.hand || []).indexOf(fuelCardName);
   if (handIdx >= 0) {
-    engine._broadcastEvent('play_pile_transfer', {
-      owner: pi, cardName: fuelCardName,
-      from: 'hand', to: 'deleted',
-      fromHandIdx: handIdx,
-    });
-    engine.takeFromPileSync(ps, 'hand', handIdx);
-    const _loeschPs = engine.handKartenBesitzerPs(ps, fuelCardName);   // W63c: Loeschstapel des permanenten Besitzers (gestohlene Handkarte)
+    // Engine-direkt (2.12.2026): `deleteFromPile` — Flug ab dem Handplatz, Löschstapel des permanenten Besitzers (W63c) UND das
+    // Rettungsfenster „deleted from anywhere" (Cute Hydra, Ash Worms), das der Eigenbau übersprang.
+    if (!(await engine.deleteFromPile(pi, 'hand', fuelCardName, { handIdx, source: 'Cybug' }))) return false;
     // Untrack the hand inst so its tracked id doesn't leak into a
     // future state read. Find any matching hand inst for `pi` —
     // engine guarantees one inst per hand slot, so the first match
@@ -60,8 +56,6 @@ async function deleteCybugFuel(engine, pi, fuelCardName) {
       c.owner === pi && c.zone === ZONES.HAND && c.name === fuelCardName
     );
     if (inst) engine._untrackCard(inst.id);
-    if (!_loeschPs.deletedPile) _loeschPs.deletedPile = [];
-    _loeschPs.deletedPile.push(fuelCardName);
     engine.log('cybug_fuel_delete', {
       player: ps.username, card: fuelCardName, from: 'hand',
     });
@@ -71,14 +65,8 @@ async function deleteCybugFuel(engine, pi, fuelCardName) {
   }
 
   // Fall back to deck.
-  const _taken_deckIdx = await engine.takeFromPile(ps, 'deck', fuelCardName, { source: '_cybug-shared' });   // v820: Stapel-Schicht
-  if (_taken_deckIdx) {
-    engine._broadcastEvent('play_pile_transfer', {
-      owner: pi, cardName: fuelCardName,
-      from: 'deck', to: 'deleted',
-    });
-    if (!ps.deletedPile) ps.deletedPile = [];
-    ps.deletedPile.push(fuelCardName);
+  // Engine-direkt: `deleteFromPile` (Entnahme-Sperren, Rettungsfenster, Flug Deck → Gelöscht, Log).
+  if (await engine.deleteFromPile(pi, 'deck', fuelCardName, { source: '_cybug-shared' })) {
     engine.log('cybug_fuel_delete', {
       player: ps.username, card: fuelCardName, from: 'deck',
     });

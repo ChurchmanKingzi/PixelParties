@@ -135,10 +135,9 @@ module.exports = {
       // Controller = Gegner, Besitzer bleibt.
       const fromPs = gs.players[pi];
       const fromSlot = fromPs.supportZones?.[inst.heroIdx]?.[inst.zoneSlot];
-      if (fromSlot) { const i = fromSlot.indexOf(CARD_NAME); if (i >= 0) fromSlot.splice(i, 1); }
+      if (fromSlot) engine.zoneEntnehmen(fromPs, inst.heroIdx, inst.zoneSlot, CARD_NAME);
       const toPs = gs.players[oppIdx];
-      if (!toPs.supportZones[dest.heroIdx]) toPs.supportZones[dest.heroIdx] = [[], [], []];
-      toPs.supportZones[dest.heroIdx][dest.slotIdx] = [CARD_NAME];
+      engine.zoneEinsetzen(toPs, dest.heroIdx, dest.slotIdx, CARD_NAME, { ersetzen: true });
       inst.heroIdx = dest.heroIdx;
       inst.zoneSlot = dest.slotIdx;
       inst.controller = oppIdx;

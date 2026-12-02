@@ -128,18 +128,14 @@ module.exports = {
     }
 
     // Remove from support zone
-    const supSlot = tPs.supportZones[tHeroIdx]?.[tSlot];
-    if (supSlot) {
-      const idx = supSlot.indexOf(tCardName);
-      if (idx >= 0) supSlot.splice(idx, 1);
-    }
+    engine.zoneEntnehmen(tPs, tHeroIdx, tSlot, tCardName);
 
     // Send to discard (original owner's pile) – Tokens kommen nie in die Ablage, sondern in den Geloescht-Stapel (A08-11)
     const discardPs = gs.players[tInst?.originalOwner ?? tOwner];
     if (discardPs) {
       // W5a (Al 14.10.2026): ein Token verschwindet vollstaendig (nur eine echte Karte darunter wird gelöscht).
       if (tInst ? engine.isTokenCard(tInst) : hasCardType(cardDB[tCardName], 'Token')) { if (tInst) engine.tokenAbgang(tInst); }
-      else discardPs.discardPile.push(tCardName);
+      else engine.legeInStapel(discardPs, 'discard', tCardName);
     }
 
     // Untrack instance

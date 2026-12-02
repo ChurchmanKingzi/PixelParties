@@ -211,11 +211,7 @@ async function _bounceCreatureToHand(engine, inst, trapperIdx) {
   });
 
   // Splice from the support zone array
-  const supSlot = engine.gs.players[fromOwner]?.supportZones?.[fromHeroIdx]?.[fromSlot];
-  if (supSlot) {
-    const idx = supSlot.indexOf(cardName);
-    if (idx >= 0) supSlot.splice(idx, 1);
-  }
+  engine.zoneEntnehmen(fromOwner, fromHeroIdx, fromSlot, cardName);
 
   // Ankhota: „Delete all Creatures that are moved from the board to anywhere else" — dieser Sonderweg umgeht den zentralen Move; vor dem Enttracken auswerten (Ankhota selbst zählt mit).
   const ankhotaVorab = engine.ankhotaLoeschtVomBrett(inst);

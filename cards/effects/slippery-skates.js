@@ -283,6 +283,7 @@ module.exports = {
     if (((ps.supportZones[destHeroIdx] || [])[destSlot] || []).length > 0
         && !require('./_alice-shared').canShareInto(engine, kontrolleur, destHeroIdx, destSlot, inst, pi)) return false;
     if (engine.isSupportZoneLocked?.(pi, destHeroIdx, { source: CARD_NAME, cardName: inst.name, via: 'move', instId: inst.id })) return false;   // Zonensperre der Zielspalte (s. `_getAdjacentFreeZones`)
+    if (engine.kreaturVersetzenGesperrt(inst, pi, destHeroIdx, destSlot, { source: { name: CARD_NAME, owner: pi }, sourceOwner: pi })) return false;   // Engine-direkt: Sperren wie `actionMoveCard`
 
     // Fire the card reveal now
     if (savedReveal) {
@@ -297,9 +298,7 @@ module.exports = {
     engine._broadcastEvent('creature_zone_move', { owner: pi, heroIdx, zoneSlot: srcSlot });
 
     // Remove from source
-    const srcSlotArr = (ps.supportZones[heroIdx] || [])[srcSlot] || [];
-    const srcIdx = srcSlotArr.indexOf(inst.name);
-    if (srcIdx >= 0) srcSlotArr.splice(srcIdx, 1);
+    engine.zoneEntnehmen(ps, heroIdx, srcSlot, inst.name);
 
     // Animate slide (reuse Slippery Fridge's play_card_transfer)
     engine._broadcastEvent('play_card_transfer', {
@@ -317,9 +316,7 @@ module.exports = {
     await engine._delay(500);
 
     // Place into destination
-    if (!ps.supportZones[destHeroIdx]) ps.supportZones[destHeroIdx] = [[], [], []];
-    if (!ps.supportZones[destHeroIdx][destSlot]) ps.supportZones[destHeroIdx][destSlot] = [];
-    ps.supportZones[destHeroIdx][destSlot].push(inst.name);
+    engine.zoneEinsetzen(ps, destHeroIdx, destSlot, inst.name);
 
     // Update card instance
     inst.heroIdx = destHeroIdx;
@@ -392,6 +389,11 @@ function _getCreaturesOnHero(ps, heroIdx, engine, kontrolleur = null) {
     // canActivateEquipEffect (gray-out / gate), the activation prompt's
     // creature list, and the CPU's cpuCanActivateEquip check.
     if (inst._slipperySkatesMovedTurn === engine.gs.turn) continue;
+    // Engine-direkt (2.12.2026): Kreaturen, die die Engine gar nicht versetzen ließe (immovable, „cannot be moved to a different Support Zone",
+    // angehängte Fee, Spell-Immunität), sind nicht wählbar; die Zonensperre einer Zielspalte prüft `_getAdjacentFreeZones`/der Zug selbst.
+    const _nachbar = heroIdx > 0 ? heroIdx - 1 : heroIdx + 1;
+    const _sperre = engine.kreaturVersetzenGesperrt(inst, seite, _nachbar, 0, { source: { name: CARD_NAME, owner: kontrolleur ?? seite }, sourceOwner: kontrolleur ?? seite, still: true });
+    if (_sperre && _sperre !== 'support_zones_locked') continue;
     result.push({ name, zoneSlot: zi, inst });
   }
   return result;

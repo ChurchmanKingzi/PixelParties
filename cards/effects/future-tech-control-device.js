@@ -174,8 +174,7 @@ module.exports = {
             owner: pi, cardName: CARD_NAME, from: 'discard', to: 'deleted',
           });
           await engine._delay(420);
-          if (!ps.deletedPile) ps.deletedPile = [];
-          ps.deletedPile.push(CARD_NAME);
+          engine.legeInStapel(ps, 'deleted', CARD_NAME);
           // ★ Klang zum Loeschen (Als Hinweis 21.8.): der Flug allein
           //   war stumm. Der Loeschklang haengt am LOG-Eintrag
           //   `card_deleted`, nicht an einem `sfx`-Feld des Fluges —

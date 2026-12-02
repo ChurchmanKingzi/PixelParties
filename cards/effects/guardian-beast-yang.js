@@ -113,7 +113,7 @@ module.exports = {
       const name = ops.deletedPile[idx];
       if (name == null) continue;
       if (!(await engine.takeFromPile(ops, 'deleted', idx, { source: CARD_NAME }))) continue;   // v820: Stapel-Schicht
-      ops.discardPile.push(name);
+      engine.legeInStapel(ops, 'discard', name);
       returned.push(name);
     }
 

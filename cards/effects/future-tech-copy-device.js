@@ -343,7 +343,7 @@ async function legeAlsAusruestungAn(engine, pi, name, sk) {
   // Darion: Zielplatz ist der Equip-Stapel — die Copy-Device-Karte trägt noch ihren eigenen Namen (keine Ausrüstung nach Namen), also legt sie sich selbst oben auf den Stapel.
   let platziert;
   if (engine.equipPflichtPlatz(ziel.owner, ziel.heroIdx, name) === ziel.slotIdx) {
-    gs.players[ziel.owner].supportZones[ziel.heroIdx][ziel.slotIdx].push(CARD_NAME);
+    engine.zoneEinsetzen(ziel.owner, ziel.heroIdx, ziel.slotIdx, CARD_NAME);
     platziert = { inst: engine._trackCard(CARD_NAME, ziel.owner, 'support', ziel.heroIdx, ziel.slotIdx), actualSlot: ziel.slotIdx };
   } else {
     platziert = engine.safePlaceInSupport(CARD_NAME, ziel.owner, ziel.heroIdx, ziel.slotIdx);
@@ -468,8 +468,7 @@ module.exports = {
     });
     await engine._delay(FLUG_MS);
     if (!(await engine.takeFromPile(ps, 'discard', idx, { source: 'Copy Device' }))) return;   // v820: Stapel-Schicht
-    ps.mainDeck.push(gewaehlt);
-    engine.shuffleDeck(pi, 'main');               // schickt die Misch-Animation mit
+    engine.legeInStapel(ps, 'deck', gewaehlt, { mischen: true });   // schickt die Misch-Animation mit
 
     // ── 2) Copy Devices eigenes Bild ──
     // Der Server hält den Auftritt dieser Karte bis nach der Auflösung

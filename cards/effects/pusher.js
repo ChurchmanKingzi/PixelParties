@@ -159,7 +159,7 @@ module.exports = {
         if (await engine.takeFromPile(oppPs, 'deck', i, { source: CARD_NAME, sourceOwner: pi })) deckHits.push(name);   // v820: Stapel-Schicht
       }
       if (deckHits.length > 0) {
-        for (const n of deckHits) oppPs.discardPile.push(n);
+        engine.legeInStapel(oppPs, 'discard', deckHits);
         engine._broadcastEvent('deck_to_discard_animation', {
           owner: oppIdx, cardNames: deckHits.slice(), source: CARD_NAME,
         });

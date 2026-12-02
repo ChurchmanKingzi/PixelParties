@@ -222,9 +222,7 @@ async function _bounceToDeck(engine, inst, position /* 'top' | 'bottom' */, sour
       fromZone: 'coolnessStack', fromOwner: inst.owner, toOwner: owner, toZone: 'deck',
       _skipReactionCheck: true,
     });
-    if (!ownerPs.mainDeck) ownerPs.mainDeck = [];
-    if (position === 'top') ownerPs.mainDeck.unshift(popped.cardName);
-    else ownerPs.mainDeck.push(popped.cardName);
+    engine.legeInStapel(ownerPs, 'deck', popped.cardName, { oben: position === 'top', still: true });   // Logzeile folgt
     engine.log('tengu_windstorm_bounce', { player: ownerPs.username, card: popped.cardName, from: 'coolnessStack', position, by: sourceName });
     engine.sync();
     return true;
@@ -317,12 +315,7 @@ async function _bounceToDeck(engine, inst, position /* 'top' | 'bottom' */, sour
     // eine echte Karte darunter (Biomancy-/Boulder-Token) wird gelöscht.
     engine.tokenAbgang(inst);
   } else if (!engine.ankhotaLoeschtSonderweg(inst, owner, { source: sourceName, vorab: ankhotaVorab })) {   // Ankhota: gelöscht statt oben/unten ins Deck
-    if (!ownerPs.mainDeck) ownerPs.mainDeck = [];
-    if (position === 'top') {
-      ownerPs.mainDeck.unshift(inst.name);
-    } else {
-      ownerPs.mainDeck.push(inst.name);
-    }
+    engine.legeInStapel(ownerPs, 'deck', inst.name, { oben: position === 'top', still: true });
   }
 
   engine.log('tengu_windstorm_bounce', {
