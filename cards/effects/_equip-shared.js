@@ -208,9 +208,7 @@ async function ruesteAusStapelAus(engine, pi, stapel, cardName, heroIdx, slot, o
   if (!genommen) return null;
   if (handInstVor) engine._untrackCard(handInstVor.id);
 
-  if (!zps.supportZones[heroIdx]) zps.supportZones[heroIdx] = [[], [], []];
-  if (_stapelPlatz >= 0) zps.supportZones[heroIdx][slot].push(cardName);   // Darion: oben auf den Equip-Stapel
-  else zps.supportZones[heroIdx][slot] = [cardName];
+  engine.zoneEinsetzen(zps, heroIdx, slot, cardName, { ersetzen: !(_stapelPlatz >= 0) });   // Darion: oben auf den Equip-Stapel, sonst frisch belegen
   const inst = engine._trackCard(cardName, seite, 'support', heroIdx, slot);
   if (vonHand) { if (herkunft != null && herkunft !== seite) inst.originalOwner = herkunft; }
   else if (stapelBesitzer !== seite) inst.originalOwner = stapelBesitzer;
@@ -410,9 +408,7 @@ async function fuehreUmhaengenAus(engine, plan, opts = {}) {
   for (const m of plan) {
     const { inst, owner: equipOwner, destHeroIdx, destSlot } = m;
     const ps = gs.players[equipOwner];
-    if (!ps.supportZones[destHeroIdx]) ps.supportZones[destHeroIdx] = [[], [], []];
-    if (!ps.supportZones[destHeroIdx][destSlot]) ps.supportZones[destHeroIdx][destSlot] = [];
-    ps.supportZones[destHeroIdx][destSlot].push(inst.name);
+    engine.zoneEinsetzen(ps, destHeroIdx, destSlot, inst.name);
     engine._stempleStapelNr(inst);   // Darion: oben auf dem Stapel
     inst.zone = 'support';
     inst.heroIdx = destHeroIdx;

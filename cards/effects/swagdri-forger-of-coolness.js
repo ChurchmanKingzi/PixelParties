@@ -270,7 +270,7 @@ module.exports = {
     // Route the artifact to deletedPile (per Swagdri's text). The
     // synthetic flow never put it in hand, so there's no hand splice
     // to do — just place it in deleted.
-    ps.deletedPile.push(top);
+    engine.legeInStapel(ps, 'deleted', top);
     engine.log('swagdri_free_play', { player: ps.username, card: top });
     engine.sync();
   },

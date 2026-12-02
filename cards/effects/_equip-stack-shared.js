@@ -228,7 +228,7 @@ async function zusammenfuehren(engine, seite, heroIdx) {
         cardName: inst.name, duration: 600,
       });
       await engine._delay(700);
-      ps.supportZones[heroIdx][ziel].push(inst.name);
+      engine.zoneEinsetzen(ps, heroIdx, ziel, inst.name);
       inst.zoneSlot = ziel;
       engine._stempleStapelNr(inst);   // oben auf den Stapel
       engine.sync();

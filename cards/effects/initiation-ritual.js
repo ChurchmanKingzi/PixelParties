@@ -203,7 +203,8 @@ module.exports = {
     for (let zi = 0; zi < abZones.length; zi++) {
       const slot = abZones[zi] || [];
       while (slot.length > 0) {
-        const cardName = slot.pop();
+        const cardName = slot[slot.length - 1];
+        engine.zoneEntnehmen(ps, deadHeroIdx, zi, cardName, { art: 'ability', letzte: true });
         // Untrack instance
         const inst = engine.cardInstances.find(c =>
           c.owner === pi && c.zone === 'ability' && c.heroIdx === deadHeroIdx && c.zoneSlot === zi && c.name === cardName
@@ -211,8 +212,7 @@ module.exports = {
         // W16e (F02-17): Text "DELETING all cards in its Ability Zones" - in den Geloescht-Stapel des Kartenbesitzers, nicht in die Ablage.
         const irDiscardPs = gs.players[inst?.originalOwner ?? pi];
         if (irDiscardPs) {
-          if (!irDiscardPs.deletedPile) irDiscardPs.deletedPile = [];
-          irDiscardPs.deletedPile.push(cardName);
+          engine.legeInStapel(irDiscardPs, 'deleted', cardName);
         }
         if (inst) {
           await engine.runHooks('onCardLeaveZone', { _onlyCard: inst, card: inst, fromZone: 'ability', fromHeroIdx: deadHeroIdx, _skipReactionCheck: true });
@@ -221,7 +221,7 @@ module.exports = {
         engine.log('card_deleted', { card: cardName, by: 'Initiation Ritual', from: 'ability', reason: 'zone_orphaned' });
       }
     }
-    ps.abilityZones[deadHeroIdx] = [[], [], []];
+    engine.zoneLeeren(ps, deadHeroIdx, null, { art: 'ability' });
 
     // Support Zones — only Ability-type cards
     const supZones = ps.supportZones[deadHeroIdx] || [];
@@ -231,7 +231,7 @@ module.exports = {
         const cardName = slot[ci];
         const cd = cardDB[cardName];
         if (!cd || !hasCardType(cd, 'Ability')) continue;
-        slot.splice(ci, 1);
+        engine.zoneEntnehmen(ps, deadHeroIdx, zi, cardName, { index: ci });
         const inst = engine.cardInstances.find(c =>
           c.owner === pi && c.zone === 'support' && c.heroIdx === deadHeroIdx && c.zoneSlot === zi && c.name === cardName
         );
@@ -239,8 +239,7 @@ module.exports = {
         // in den Gelöscht-Stapel des Kartenbesitzers, nicht in die Ablage.
         const irSupDeletePs = gs.players[inst?.originalOwner ?? pi];
         if (irSupDeletePs) {
-          if (!irSupDeletePs.deletedPile) irSupDeletePs.deletedPile = [];
-          irSupDeletePs.deletedPile.push(cardName);
+          engine.legeInStapel(irSupDeletePs, 'deleted', cardName);
         }
         if (inst) {
           await engine.runHooks('onCardLeaveZone', { _onlyCard: inst, card: inst, fromZone: 'support', fromHeroIdx: deadHeroIdx, _skipReactionCheck: true });
@@ -257,9 +256,7 @@ module.exports = {
     if (deadHeroInst) engine._untrackCard(deadHeroInst.id);
 
     // ── Place the dead Hero card in the living Hero's Support Zone ──
-    if (!ps.supportZones[livingHeroIdx]) ps.supportZones[livingHeroIdx] = [[], [], []];
-    if (!ps.supportZones[livingHeroIdx][targetSlot]) ps.supportZones[livingHeroIdx][targetSlot] = [];
-    ps.supportZones[livingHeroIdx][targetSlot].push(deadHeroName);
+    engine.zoneEinsetzen(ps, livingHeroIdx, targetSlot, deadHeroName);
 
     // Track as support card with livingHeroIdx
     const equippedInst = engine._trackCard(deadHeroName, pi, 'support', livingHeroIdx, targetSlot);

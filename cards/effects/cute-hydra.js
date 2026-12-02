@@ -468,7 +468,7 @@ module.exports = {
         engine.log('delete_rescued', { card: CARD_NAME, from: 'discard', source: CARD_NAME });
         return;
       }
-      ownerPs.deletedPile.push(CARD_NAME);
+      engine.legeInStapel(ownerPs, 'deleted', CARD_NAME, { still: true });
 
       engine.log('cute_hydra_self_delete', {
         player: ownerPs.username,

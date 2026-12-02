@@ -68,8 +68,8 @@ async function abilityZonenLoeschen(engine, hs, heroIdx, pi) {
         && c.heroIdx === heroIdx && c.zoneSlot === slot && c.name === oben);
       if (!inst) {
         // Ohne Instanz (sollte nicht vorkommen): Namensweg.
-        stapel.pop();
-        gs.players[hs].deletedPile.push(oben);
+        engine.zoneEntnehmen(hs, heroIdx, slot, oben, { art: 'ability', letzte: true });
+        engine.legeInStapel(hs, 'deleted', oben);
         geloescht++;
         continue;
       }

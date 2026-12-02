@@ -304,7 +304,7 @@ async function entfernen(engine, seite, heroIdx, opts = {}) {
   engine._broadcastEvent('play_zone_animation', { type: 'hero_creature_off', owner: seite, heroIdx, zoneSlot: -1, duration: 900 });
   const bps = gs.players[besitzer];
   if (bps) {
-    (bps.deletedPile = bps.deletedPile || []).push(name);
+    engine.legeInStapel(bps, 'deleted', name);
     engine._pileFlight(besitzer, name, 'hero', 'deleted', { fromHeroIdx: heroIdx, ...(seite !== besitzer ? { fromOwner: seite } : {}) });
   }
   engine.log('hero_creature_deleted', { hero: hero.name, creature: name, reason: opts.grund || 'turn_end' });
@@ -325,7 +325,7 @@ async function zugendeAufraeumen(engine) {
     } catch (err) { console.error('[HeldKreatur] Waise:', err && err.message); }
     engine._untrackCard(inst.id);
     const besitzer = gs.players[inst.originalOwner ?? inst.owner];
-    if (besitzer) (besitzer.deletedPile = besitzer.deletedPile || []).push(inst.name);
+    if (besitzer) engine.legeInStapel(besitzer, 'deleted', inst.name);
     engine.log('hero_creature_deleted', { hero: wirt?.name || '?', creature: inst.name, reason: 'orphan' });
   }
   for (let seite = 0; seite < (gs.players || []).length; seite++) {

@@ -153,7 +153,8 @@ async function castSpellAsArchibald(engine, ctx, hero, cardName, evalResult) {
       if (_pk.negatedToDeleted) {
         const _ablage = gs.players[ctx.cardOwner]?.discardPile || [];
         const _i = _ablage.lastIndexOf(cardName);
-        if (_i >= 0) { _ablage.splice(_i, 1); (gs.players[ctx.cardOwner].deletedPile || (gs.players[ctx.cardOwner].deletedPile = [])).push(cardName); }
+        // Engine-direkt: Umleitung „negiert → gelöscht" über die Stapel-Schicht (Regelfolge der Negation, keine Entnahme durch einen Effekt → Sperren umgangen wie bisher).
+        if (_i >= 0 && engine.takeFromPileSync(ctx.cardOwner, 'discard', _i, { _bypassPileLock: true, _bypassDiscardLock: true, source: 'Archibald' })) engine.legeInStapel(ctx.cardOwner, 'deleted', cardName);
       }
     }
     // Befund 30.11.: der Nachguss liegt während seiner Auflösung als gespielte Karte Archibalds im Auflösungsstapel (wie `_castSpellImmediately`) — sonst sah Cheering Rabbit

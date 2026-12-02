@@ -290,7 +290,7 @@ module.exports = {
         fromHandIdx: idx,
       });
       vorrat.splice(idx, 1);
-      ps.deletedPile.push(name);
+      engine.legeInStapel(ps, 'deleted', name, { still: true });
       const weg = engine.cardInstances.find(c =>
         c.owner === pi && c.zone === 'creationZone' && c.name === name);
       if (weg) engine._untrackCard(weg.id);

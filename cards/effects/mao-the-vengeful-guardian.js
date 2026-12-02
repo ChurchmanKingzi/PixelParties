@@ -72,10 +72,10 @@ function bestieNachZahlungAktivierbar(engine, inst, entfernen) {
       spieler.forEach((p, i) => {
         if (!p) return;
         const weg = new Set(rm.filter(r => r.owner === i).map(r => r.idx));
-        p.discardPile = (alt[i] || []).filter((_, k) => !weg.has(k));
+        p.discardPile = (alt[i] || []).filter((_, k) => !weg.has(k));   // engine-direkt-ok: reine Probe (Ablage ohne die entfernten Karten), im finally zurückgesetzt
       });
       return engine.creatureEffectScriptAllows(inst);
-    } finally { spieler.forEach((p, i) => { if (p) p.discardPile = alt[i]; }); }
+    } finally { spieler.forEach((p, i) => { if (p) p.discardPile = alt[i]; }); }   // engine-direkt-ok: Rücksetzen der Probe
   };
   if (entfernen) return mitEntfernt(entfernen);
   // je Ablage die Entfernungs-Reihenfolge: Nicht-Guardian-Beast-Karten zuerst

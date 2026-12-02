@@ -122,7 +122,7 @@ module.exports = {
       // Beide Karten VERLASSEN das Potion Deck, bevor irgendetwas
       // aufloest — sonst koennte der Effekt der gewaehlten Potion sie
       // selbst noch einmal ziehen.
-      deck.splice(0, AUFDECKEN);
+      for (let k = 0; k < AUFDECKEN; k++) engine.takeFromPileSync(ps, 'potionDeck', 0, { source: CARD_NAME });   // Engine-direkt: Stapel-Schicht
       engine.sync();
 
       let hatGewirkt = false;
@@ -146,7 +146,7 @@ module.exports = {
         engine._broadcastEvent('play_pile_transfer', {
           owner: pi, cardName: name, from: 'potionDeck', to: 'deleted',
         });
-        ps.deletedPile.push(name);
+        engine.legeInStapel(ps, 'deleted', name, { still: true });
       }
 
       engine.log('tuscan_mystic_reveal', {

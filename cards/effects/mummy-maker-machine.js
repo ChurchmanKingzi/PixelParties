@@ -146,9 +146,7 @@ module.exports = {
     await engine._delay(500);
 
     // Place the Mummy Token
-    if (!actPs.supportZones[targetHeroIdx]) actPs.supportZones[targetHeroIdx] = [[], [], []];
-    if (!actPs.supportZones[targetHeroIdx][freeSlot]) actPs.supportZones[targetHeroIdx][freeSlot] = [];
-    actPs.supportZones[targetHeroIdx][freeSlot].push('Mummy Token');
+    engine.zoneEinsetzen(actPs, targetHeroIdx, freeSlot, 'Mummy Token');
 
     const inst = engine._trackCard('Mummy Token', actIdx, 'support', targetHeroIdx, freeSlot);
 

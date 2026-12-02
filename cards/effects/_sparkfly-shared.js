@@ -431,33 +431,21 @@ async function stealBoardCardToHand(engine, pi, targetInst, sourceName) {
       const arr = ownerPs.supportZones[heroIdx][zoneSlot];
       // Ein Ability-Stapel verliert seine OBERSTE Kopie (letzter gleichnamiger Eintrag, die Stufe sinkt um 1).
       const idx = Array.isArray(arr) && _supAbility ? arr.lastIndexOf(cardName) : -1;
-      if (idx >= 0 && arr.length > 1) arr.splice(idx, 1);
+      if (idx >= 0 && arr.length > 1) engine.zoneEntnehmen(ownerPs, heroIdx, zoneSlot, cardName, { index: idx });
       else if (Array.isArray(arr) && !_supAbility && arr.length > 1 && arr.includes(cardName)) engine.entferneNameAmPlatz(arr, targetInst);   // Darion: nur die Karte, nicht den ganzen Platz
-      else ownerPs.supportZones[heroIdx][zoneSlot] = [];
+      else engine.zoneLeeren(ownerPs, heroIdx, zoneSlot);
     }
   } else if (zone === 'ability') {
-    const slot = ownerPs.abilityZones?.[heroIdx]?.[zoneSlot];
-    if (Array.isArray(slot)) {
-      const idx = slot.lastIndexOf(cardName);
-      if (idx >= 0) slot.splice(idx, 1);
-    }
+    engine.zoneEntnehmen(ownerPs, heroIdx, zoneSlot, cardName, { art: 'ability', letzte: true });
   } else if (zone === 'permanent') {
     if (Array.isArray(ownerPs.permanents)) {
       const idx = ownerPs.permanents.indexOf(cardName);
       if (idx >= 0) ownerPs.permanents.splice(idx, 1);
     }
   } else if (zone === 'area') {
-    const arr = gs.areaZones?.[owner];
-    if (Array.isArray(arr)) {
-      const idx = arr.lastIndexOf(cardName);
-      if (idx >= 0) arr.splice(idx, 1);
-    }
+    engine.zoneEntnehmen(owner, null, null, cardName, { art: 'area', letzte: true });
   } else if (zone === 'surprise') {
-    const sz = ownerPs.surpriseZones?.[heroIdx];
-    if (Array.isArray(sz)) {
-      const idx = sz.indexOf(cardName);
-      if (idx >= 0) sz.splice(idx, 1);
-    }
+    engine.zoneEntnehmen(ownerPs, heroIdx, null, cardName, { art: 'surprise' });
   } else {
     return false;
   }

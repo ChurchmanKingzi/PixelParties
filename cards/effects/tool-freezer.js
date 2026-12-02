@@ -100,9 +100,8 @@ module.exports = {
     if (artifactCost > 0 && !target.link.isInitialCard) {
       const oppPs = engine.gs.players[target.link.owner];
       if (oppPs) {
-        oppPs.gold = (oppPs.gold || 0) + artifactCost;
-        engine.log('gold_refund', { player: oppPs.username, amount: artifactCost, reason: 'Tool Freezer negation' });
-        engine._broadcastEvent('gold_change', { owner: target.link.owner, amount: artifactCost });
+        // Engine-direkt: Rückerstattung über die Engine (Ruling 16.8.: zählt nicht als „gain Gold" — keine Gewinn-Hooks).
+        engine.goldErstatten(target.link.owner, artifactCost, { quelle: 'Tool Freezer', grund: 'Tool Freezer negation' });
       }
     }
 

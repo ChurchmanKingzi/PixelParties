@@ -376,8 +376,8 @@ async function _castAsAdditionalAction(engine, pi, heroIdx, picked, feld = pi) {
   }
   if (!selbstPlatziert) {
     const _zielPs = fromDeck ? ps : engine.handKartenBesitzerPs(ps, cardName);   // W63c: Ablage des permanenten Besitzers (gestohlene Handkarte)
-    if (kettenGeloescht) { if (!_zielPs.deletedPile) _zielPs.deletedPile = []; _zielPs.deletedPile.push(cardName); }   // in der Kette negiert + „delete it" (Ghostly Warning/Lunar Eclipse)
-    else _zielPs.discardPile.push(cardName);
+    if (kettenGeloescht) engine.legeInStapel(_zielPs, 'deleted', cardName);   // in der Kette negiert + „delete it" (Ghostly Warning/Lunar Eclipse)
+    else engine.legeInStapel(_zielPs, 'discard', cardName);
   }
   // ★ v1323 (Tester-Befund 23.9.): Wisdom NACH dem Guss — der Zauber
   // liegt dann schon in der Ablage (kein Selbst-Abwurf), und ein Abbruch

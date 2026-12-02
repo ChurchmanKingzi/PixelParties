@@ -107,7 +107,7 @@ async function verbrauchePotion(engine, pi, name, opts = {}) {
   const halten = opts.holdMs != null ? opts.holdMs : 480;
   if (halten > 0) await engine._delay(halten);
 
-  ps.deletedPile.push(name);
+  engine.legeInStapel(ps, 'deleted', name);
   engine.sync();
   return true;
 }

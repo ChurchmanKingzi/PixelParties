@@ -181,8 +181,7 @@ function surface(engine, nestInst, opts = {}) {
     engine.cardInstances = engine.cardInstances.filter(c => c.id !== nestInst.id);
     const zielPs = engine.gs.players[nestInst.originalOwner ?? nestInst.owner];
     if (zielPs) {
-      if (!zielPs.discardPile) zielPs.discardPile = [];
-      zielPs.discardPile.push(nestInst.name);
+      engine.legeInStapel(zielPs, 'discard', nestInst.name);
     }
     engine.log('nest_surface_failed', {
       card: nestInst.name, player: ps.username, hero: hi,
@@ -191,7 +190,7 @@ function surface(engine, nestInst, opts = {}) {
     return false;
   }
 
-  zonen[ziel] = [nestInst.name];
+  engine.zoneEinsetzen(ps, hi, ziel, nestInst.name, { ersetzen: true });
   nestInst.zone = ZONES.SUPPORT;
   nestInst.zoneSlot = ziel;
 
@@ -295,8 +294,7 @@ async function deleteWithoutDefeat(engine, inst, opts = {}) {
   if (!gerettet) {
     const zielPs = gs.players[inst.originalOwner ?? inst.owner];
     if (zielPs) {
-      if (!zielPs.deletedPile) zielPs.deletedPile = [];
-      zielPs.deletedPile.push(name);
+      engine.legeInStapel(zielPs, 'deleted', name);
     }
   }
 

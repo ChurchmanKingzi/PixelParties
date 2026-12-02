@@ -238,7 +238,7 @@ async function doJumpCascade(engine, pi) {
     });
 
     // Card always goes to discard (whether negated or not)
-    engine._rxAblagePs(ps, 'Jump in the River', q).discardPile.push('Jump in the River');   // W63c
+    engine.legeInStapel(engine._rxAblagePs(ps, 'Jump in the River', q), 'discard', 'Jump in the River');   // W63c
 
     if (chainResult.negated) {
       engine.log('jump_negated', { player: ps.username, hero: hero.name });

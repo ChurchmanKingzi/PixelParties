@@ -285,7 +285,7 @@ async function _playEquip(engine, pi, cardName, cd, cost) {
       }
       const result = engine.safePlaceInSupport(cardName, destSeite, destHeroIdx, destSlot);
       if (!result) {
-        ps.discardPile.push(cardName);
+        engine.legeInStapel(ps, 'discard', cardName);
         engine.log('dajan_equip_fizzle', { card: cardName, reason: 'zone_occupied' });
         return true;
       }
@@ -311,7 +311,7 @@ async function _playEquip(engine, pi, cardName, cd, cost) {
     // restored). Mirrors doPlayArtifact's negation handling.
     // Immer ablegen: die Kette legt sie nicht selbst ab, und eine gleichnamige Karte, die schon in der Ablage liegt, ist eine ANDERE Kopie
     // (frueher `includes`-Pruefung: die negierte Karte ging dann verloren).
-    ps.discardPile.push(cardName);
+    engine.legeInStapel(ps, 'discard', cardName);
   }
   return true;
 }
@@ -371,10 +371,10 @@ async function _runArtifactResolve(engine, pi, cardName, cost, resolveFn) {
 
   if (chainResult.negated) {
     // Negated artifacts go to discard regardless (matching doConfirmPotion).
-    ps.discardPile.push(cardName);
+    engine.legeInStapel(ps, 'discard', cardName);
   } else {
-    if (script?.deleteOnUse) ps.deletedPile.push(cardName);
-    else ps.discardPile.push(cardName);
+    if (script?.deleteOnUse) engine.legeInStapel(ps, 'deleted', cardName);
+    else engine.legeInStapel(ps, 'discard', cardName);
     // Gespielt ist gespielt: Beobachter wie Luck, Liquid Luck und Koperniko haengen an `afterArtifactUsed` (wie beim Handspiel).
     try {
       await engine.runHooks('afterArtifactUsed', { artifactName: cardName, playerIdx: pi, _skipReactionCheck: true });
@@ -524,13 +524,11 @@ module.exports = {
         async () => script.resolve(engine, pi, selectedIds, validTargets));
       if (result === null) {
         // Aborted — return to deck and bail.
-        ps.mainDeck.push(chosenName);
-        engine.shuffleDeck(pi, 'main');
+        engine.legeInStapel(ps, 'deck', chosenName, { mischen: true });
         return false;
       }
       if (result?.cancelled) {
-        ps.mainDeck.push(chosenName);
-        engine.shuffleDeck(pi, 'main');
+        engine.legeInStapel(ps, 'deck', chosenName, { mischen: true });
         return false;
       }
       success = true;
@@ -545,8 +543,7 @@ module.exports = {
       const result = await _runArtifactResolve(engine, pi, chosenName, cost,
         async () => script.resolve(engine, pi, [], []));
       if (result === null || result?.cancelled) {
-        ps.mainDeck.push(chosenName);
-        engine.shuffleDeck(pi, 'main');
+        engine.legeInStapel(ps, 'deck', chosenName, { mischen: true });
         return false;
       }
       success = true;

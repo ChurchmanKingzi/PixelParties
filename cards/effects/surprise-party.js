@@ -191,8 +191,7 @@ module.exports = {
       /** Rest zurueck ins Deck und mischen (Schritt 4). */
       const zurueckMischen = () => {
         if (zurueck.length === 0) return;
-        for (const n of zurueck) ps.mainDeck.push(n);
-        engine.shuffleDeck(pi, 'main');
+        engine.legeInStapel(ps, 'deck', zurueck, { mischen: true, still: true });   // Logzeile `shuffle_back` folgt
         engine.log('shuffle_back', {
           player: ps.username, count: zurueck.length, source: CARD_NAME,
         });

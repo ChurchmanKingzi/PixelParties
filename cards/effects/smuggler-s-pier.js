@@ -311,7 +311,7 @@ module.exports.cpuResponse = function cpuResponse(engine, kind, promptData) {
     // `pi` gibt es in diesem Bereich gar nicht (ReferenceError), und
     // `engine` haette waehrend jedes Rollouts die ECHTE Partie belastet.
     await eng._payCardCost(cpuIdx, cost);
-    for (let i = 0; i < cards; i++) ps.hand.push(deck.shift());
+    for (let i = 0; i < cards; i++) ps.hand.push(deck.shift());   // engine-direkt-ok: CPU-Rollout auf der SIMULIERTEN Engine (Ziehen nachgebildet, wie `_cpu.js`)
     ps.drawLocked = true;   // Z6 (A09-07)
     return true;
   };

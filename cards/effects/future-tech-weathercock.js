@@ -152,8 +152,7 @@ module.exports = {
     await engine._delay(FLUG_MS);
 
     if (!(await engine.takeFromPile(ps, 'discard', idx, { source: CARD_NAME }))) return;   // v820: Stapel-Schicht
-    ps.mainDeck.push(CARD_NAME);
-    engine.shuffleDeck(pi, 'main');       // sendet auch die Misch-Animation
+    engine.legeInStapel(ps, 'deck', CARD_NAME, { mischen: true });   // sendet auch die Misch-Animation
 
     engine._broadcastEvent('play_zone_animation', {
       type: 'shield_bubble', owner: seite, heroIdx, zoneSlot: -1,

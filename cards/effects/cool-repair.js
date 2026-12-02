@@ -208,9 +208,7 @@ module.exports = {
     if (!_taken_discardIdx) return { cancelled: true };
 
     // ── Step 6: Place equip in support zone ──
-    if (!dps.supportZones[destHeroIdx]) dps.supportZones[destHeroIdx] = [[], [], []];
-    if (!dps.supportZones[destHeroIdx][destSlot]) dps.supportZones[destHeroIdx][destSlot] = [];
-    dps.supportZones[destHeroIdx][destSlot].push(equipName);
+    engine.zoneEinsetzen(dps, destHeroIdx, destSlot, equipName);
 
     // Track as card instance (W28a: auf der Brettseite des Traegers; die Karte gehoert weiter `pi`, Regel 29.9.)
     const inst = engine._trackCard(equipName, destSeite, 'support', destHeroIdx, destSlot);

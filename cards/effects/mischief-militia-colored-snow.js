@@ -62,8 +62,8 @@ async function _resolveTopPotion(engine, pi) {
   if (!cd || cd.cardType !== 'Potion' || !script?.isPotion) {
     // Defensive — Potion Deck should only contain Potions, but if a
     // foreign card slipped in, just delete-fizzle it (no animation).
-    ps.potionDeck.shift();
-    ps.deletedPile.push(cardName);
+    engine.takeFromPileSync(ps, 'potionDeck', 0, { source: 'Colored Snow' });   // Engine-direkt: Stapel-Schicht
+    engine.legeInStapel(ps, 'deleted', cardName);
     return 'fizzle';
   }
 
@@ -75,7 +75,7 @@ async function _resolveTopPotion(engine, pi) {
 
   // Pop the Potion from the deck NOW — the card is mid-flight client-
   // side, the server commits the pile change to match.
-  ps.potionDeck.shift();
+  engine.takeFromPileSync(ps, 'potionDeck', 0, { source: 'Colored Snow' });   // Engine-direkt: Stapel-Schicht
   engine.sync();
 
   // Snapshot pre-resolve pile counts of THIS card name so the post-
@@ -103,14 +103,14 @@ async function _resolveTopPotion(engine, pi) {
   let outcome = 'success';
 
   if (script.canActivate && !script.canActivate(engine.gs, pi, engine)) {
-    ps.deletedPile.push(cardName);
+    engine.legeInStapel(ps, 'deleted', cardName);
     engine.log('colored_snow_fizzle', { potion: cardName, reason: 'canActivate' });
     outcome = 'fizzle';
   } else if (script.getValidTargets && script.targetingConfig) {
     // Targeted Potion path.
     const validTargets = script.getValidTargets(engine.gs, pi, engine) || [];
     if (validTargets.length === 0) {
-      ps.deletedPile.push(cardName);
+      engine.legeInStapel(ps, 'deleted', cardName);
       engine.log('colored_snow_fizzle', { potion: cardName, reason: 'no_targets' });
       outcome = 'fizzle';
     } else {
@@ -124,7 +124,7 @@ async function _resolveTopPotion(engine, pi) {
         cancellable: cfg?.cancellable !== false,
       });
       if (!picked || picked.length === 0) {
-        ps.deletedPile.push(cardName);
+        engine.legeInStapel(ps, 'deleted', cardName);
         engine.log('colored_snow_fizzle', { potion: cardName, reason: 'cancelled' });
         outcome = 'fizzle';
       } else {
@@ -133,7 +133,7 @@ async function _resolveTopPotion(engine, pi) {
             ? await script.resolve(engine, pi, picked, validTargets)
             : null;
           if (result?.aborted) {
-            ps.deletedPile.push(cardName);
+            engine.legeInStapel(ps, 'deleted', cardName);
             engine.log('colored_snow_fizzle', { potion: cardName, reason: 'aborted' });
             outcome = 'fizzle';
           } else {
@@ -141,7 +141,7 @@ async function _resolveTopPotion(engine, pi) {
           }
         } catch (err) {
           console.error('[Colored Snow] potion resolve threw:', err.message);
-          ps.deletedPile.push(cardName);
+          engine.legeInStapel(ps, 'deleted', cardName);
           outcome = 'fizzle';
         }
       }
@@ -153,7 +153,7 @@ async function _resolveTopPotion(engine, pi) {
       await _runAfterPotionUsedRouting(engine, pi, cardName, ergebnis);
     } catch (err) {
       console.error('[Colored Snow] potion resolve threw:', err.message);
-      ps.deletedPile.push(cardName);
+      engine.legeInStapel(ps, 'deleted', cardName);
       outcome = 'fizzle';
     }
   }
@@ -247,7 +247,7 @@ async function _runAfterPotionUsedRouting(engine, pi, cardName, ergebnis = null)
     console.error('[Colored Snow] afterPotionUsed threw:', err.message);
   }
   if (!hookCtx.placed) {
-    ps.deletedPile.push(cardName);
+    engine.legeInStapel(ps, 'deleted', cardName);
   }
 }
 

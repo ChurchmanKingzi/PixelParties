@@ -191,14 +191,10 @@ module.exports = {
             toZone: 'deck', sourceOwner: pi,
           });
           const zoneArr = gs.players[seite]?.supportZones?.[behalten.heroIdx];
-          if (zoneArr?.[behalten.zoneSlot]) {
-            const i = zoneArr[behalten.zoneSlot].indexOf(behalten.name);
-            if (i >= 0) zoneArr[behalten.zoneSlot].splice(i, 1);
-          }
+          if (zoneArr?.[behalten.zoneSlot]) engine.zoneEntnehmen(seite, behalten.heroIdx, behalten.zoneSlot, behalten.name);
           // Ankhota: „Delete all Creatures that are moved from the board to anywhere else" — dieser Sonderweg umgeht den zentralen Move: gelöscht statt gemischt (kein Deck, kein „shuffled back").
           if (!engine.ankhotaLoeschtSonderweg(behalten, besitzer, { source: CARD_NAME })) {
-            gs.players[besitzer].mainDeck.push(behalten.name);
-            engine.shuffleDeck(besitzer);                     // `deck_shuffle`: Rütteln + Klang auf dem Stapel des Besitzers
+            engine.legeInStapel(besitzer, 'deck', behalten.name, { mischen: true });   // `deck_shuffle`: Rütteln + Klang auf dem Stapel des Besitzers
             engine.sync();
             await engine._delay(MISCH_MS);
             await engine.noteShuffledBack(besitzer, 1, CARD_NAME);

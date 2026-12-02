@@ -74,16 +74,10 @@ module.exports = {
     // Remove from zone
     const ps = gs.players[heroOwner];
     if (target.zoneType === 'surprise') {
-      const sz = ps.surpriseZones?.[heroIdx] || [];
-      const idx = sz.indexOf(cardName);
-      if (idx >= 0) sz.splice(idx, 1);
+      engine.zoneEntnehmen(ps, heroIdx, null, cardName, { art: 'surprise' });
     } else {
       // Support zone
-      const supSlot = ps.supportZones?.[heroIdx]?.[target.zoneSlot];
-      if (supSlot) {
-        const idx = supSlot.indexOf(cardName);
-        if (idx >= 0) supSlot.splice(idx, 1);
-      }
+      engine.zoneEntnehmen(ps, heroIdx, target.zoneSlot, cardName);
       // Suppress damage numbers
       engine._broadcastEvent('creature_zone_move', { owner: heroOwner, heroIdx, zoneSlot: target.zoneSlot });
     }
@@ -120,7 +114,7 @@ module.exports = {
 
     // Send to discard
     const discardPs = gs.players[inst?.originalOwner ?? heroOwner];
-    if (discardPs) discardPs.discardPile.push(cardName);
+    if (discardPs) engine.legeInStapel(discardPs, 'discard', cardName);
     if (inst) engine._untrackCard(inst.id);
 
     // ── FLUG AN DER RICHTIGEN ZONE VERANKERN (1.8., Als Report) ─────

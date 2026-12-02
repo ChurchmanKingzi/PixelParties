@@ -68,7 +68,7 @@ function moeglicheWirker(engine, pi, name) {
   const ps = engine.gs.players[pi];
   if (!ps) return [];
   const alteLaenge = ps.hand.length;
-  ps.hand[alteLaenge] = name;
+  ps.hand[alteLaenge] = name;   // engine-direkt-ok: reine Probe (Wirkerliste), im finally sofort zurückgesetzt, kein Versand
   const out = [];
   try {
     for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
@@ -79,7 +79,7 @@ function moeglicheWirker(engine, pi, name) {
       }
     }
   } finally {
-    ps.hand.length = alteLaenge;
+    ps.hand.length = alteLaenge;   // engine-direkt-ok: Rücksetzen der Probe
   }
   return out;
 }
@@ -96,8 +96,7 @@ function inGeloeschtZurueck(engine, pi, name) {
   const ps = engine.gs.players[pi];
   engine._geloeschtStumm = (engine._geloeschtStumm || 0) + 1;
   try {
-    engine._geloeschtVerfolgen(pi);
-    ps.deletedPile.push(name);
+    engine.legeInStapel(pi, 'deleted', name, { still: true });   // stumm (`_geloeschtStumm`): die Karte war nie weg
   } finally { engine._geloeschtStumm--; }
   engine.sync();
 }

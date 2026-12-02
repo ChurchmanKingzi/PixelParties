@@ -98,7 +98,7 @@ module.exports = {
       // (`ctx.pileOwner` kommt aus `doConfirmPotion`/`doUsePotion`); andere Aufrufer behalten den alten Kraftstrom-Weg.
       let imStapel = false;   // lokal gemerkt: der Hook-Kontext (`ctx`) liefert selbst gesetzte Felder nicht zurück — der Server liest sie über `setFlag`
       if (ctx.pileOwner != null && gs.players[ctx.pileOwner]) {
-        (gs.players[ctx.pileOwner].deletedPile || (gs.players[ctx.pileOwner].deletedPile = [])).push(ctx.potionName);
+        engine.legeInStapel(ctx.pileOwner, 'deleted', ctx.potionName);
         ctx.setFlag('imStapel', true);
         imStapel = true;
         engine.sync();

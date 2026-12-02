@@ -121,8 +121,7 @@ module.exports = {
         // Move the revealed card from the deck to the deleted pile.
         // v1397: Entnahme über die Stapel-Schicht (Deckkopf-Sicht inklusive).
         engine.takeFromPileSync(ps, 'deck', 0, { source: 'Chaos Magic' });
-        if (!ps.deletedPile) ps.deletedPile = [];
-        ps.deletedPile.push(name);
+        engine.legeInStapel(ps, 'deleted', name);
         revealedCount++;
         engine.log('chaos_magic_reveal', { player: ps.username, card: name, n: revealedCount, qualifies });
         engine.sync();

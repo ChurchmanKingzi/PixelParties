@@ -77,8 +77,7 @@ async function loescheAusHand(engine, pi, name) {
   const inst = engine.cardInstances.find(c => c.owner === pi && c.zone === 'hand' && c.name === name);
   if (inst) engine._untrackCard(inst.id);
   await engine._delay(650);
-  if (!ps.deletedPile) ps.deletedPile = [];
-  engine.handKartenBesitzerPs(ps, name).deletedPile.push(name);   // W3/W5a: Stapel des permanenten Besitzers
+  engine.legeInStapel(engine.handKartenBesitzerPs(ps, name), 'deleted', name);   // W3/W5a: Stapel des permanenten Besitzers
   engine.sync();
   return true;
 }
@@ -94,8 +93,7 @@ function loescheAusHandSync(engine, pi, name) {
   engine.takeFromPileSync(ps, 'hand', idx);
   const inst = engine.cardInstances.find(c => c.owner === pi && c.zone === 'hand' && c.name === name);
   if (inst) engine._untrackCard(inst.id);
-  if (!ps.deletedPile) ps.deletedPile = [];
-  engine.handKartenBesitzerPs(ps, name).deletedPile.push(name);   // W3/W5a: Stapel des permanenten Besitzers
+  engine.legeInStapel(engine.handKartenBesitzerPs(ps, name), 'deleted', name);   // W3/W5a: Stapel des permanenten Besitzers
   engine.sync();
   return true;
 }

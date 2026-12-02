@@ -121,8 +121,7 @@ module.exports = {
       engine.sync();
       await engine.actionDrawCards(pi, 2, { source: CARD_NAME });
     } else if (await engine.takeFromPile(pi, 'deck', 0, { source: CARD_NAME })) {
-      if (!ps.deletedPile) ps.deletedPile = [];
-      ps.deletedPile.push(oben);
+      engine.legeInStapel(ps, 'deleted', oben, { still: true });
       engine._trackCard(oben, pi, 'deleted');
       engine.log('card_deleted', { player: ps.username, card: oben, from: 'deck', by: CARD_NAME });
       // W16e (F02-09): „deleted from your DECK" ist ein Mill in den Geloescht-Stapel — `onMill` melden (Mystery Box zieht 2; Jean & Co.),

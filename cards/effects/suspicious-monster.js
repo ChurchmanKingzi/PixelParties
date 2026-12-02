@@ -130,8 +130,7 @@ async function landeNachTausch(engine, pi, data) {
     if (frei == null) return false;
     slotIdx = frei;
   }
-  if (!fps.supportZones[heroIdx]) fps.supportZones[heroIdx] = [[], [], []];
-  fps.supportZones[heroIdx][slotIdx] = [CARD_NAME];
+  engine.zoneEinsetzen(fps, heroIdx, slotIdx, CARD_NAME, { ersetzen: true });
   const newInst = engine._trackCard(CARD_NAME, heroOwner, 'support', heroIdx, slotIdx);
   newInst.counters = newInst.counters || {};
   if (heroOwner !== pi) engine.markiereSeitenfremd(newInst, pi);   // wie `safePlaceInSupport(…, { controller: pi })`
@@ -254,13 +253,8 @@ async function sacrificeSwapAtomar(ctx) {
 
   // (2) Atomic swap: remove the occupant's name, place Suspicious
   //     Monster's name + a fresh instance into the SAME slot.
-  const slotArr = fps.supportZones?.[heroIdx]?.[slotIdx];
-  if (Array.isArray(slotArr)) {
-    const idx = slotArr.indexOf(occName);
-    if (idx >= 0) slotArr.splice(idx, 1);
-  }
-  if (!fps.supportZones[heroIdx]) fps.supportZones[heroIdx] = [[], [], []];
-  fps.supportZones[heroIdx][slotIdx] = [CARD_NAME];
+  engine.zoneEntnehmen(fps, heroIdx, slotIdx, occName);
+  engine.zoneEinsetzen(fps, heroIdx, slotIdx, CARD_NAME, { ersetzen: true });
   const newInst = engine._trackCard(CARD_NAME, heroOwner, 'support', heroIdx, slotIdx);
   newInst.counters = newInst.counters || {};
   if (heroOwner !== pi) engine.markiereSeitenfremd(newInst, pi);   // wie `safePlaceInSupport(…, { controller: pi })`
@@ -309,7 +303,7 @@ async function sacrificeSwapAtomar(ctx) {
   const _occPs = gs.players[engine.kartenBesitzerVon(occ)] || fps;   // W63c: Ablage des permanenten Besitzers des Geopferten
   if (!_occPs.discardPile) _occPs.discardPile = [];
   // Ankhota: „Delete all Creatures that are moved from the board to anywhere else" — der Opfer-Tausch umgeht den zentralen Move: gelöscht statt abgelegt.
-  if (!engine.ankhotaLoeschtSonderweg(occ, gs.players[engine.kartenBesitzerVon(occ)] ? engine.kartenBesitzerVon(occ) : heroOwner, { source: CARD_NAME, vorab: _ankhotaVorab })) _occPs.discardPile.push(occName);
+  if (!engine.ankhotaLoeschtSonderweg(occ, gs.players[engine.kartenBesitzerVon(occ)] ? engine.kartenBesitzerVon(occ) : heroOwner, { source: CARD_NAME, vorab: _ankhotaVorab })) engine.legeInStapel(_occPs, 'discard', occName);
   await engine.runHooks('onCardLeaveZone', {
     card: occ, leavingCard: occ, fromZone: 'support',
     fromOwner: heroOwner, fromHeroIdx: heroIdx, fromZoneSlot: slotIdx,
@@ -425,17 +419,13 @@ module.exports = {
       source: { name: CARD_NAME, owner: pi, heroIdx },
       _skipReactionCheck: true,
     });
-    const slotArr = fps.supportZones?.[heroIdx]?.[slotIdx];
-    if (Array.isArray(slotArr)) {
-      const idx = slotArr.indexOf(occName);
-      if (idx >= 0) slotArr.splice(idx, 1);
-    }
+    engine.zoneEntnehmen(fps, heroIdx, slotIdx, occName);
     const _ankhotaVorab = engine.ankhotaLoeschtVomBrett(occ);   // Ankhota: vor dem Zonenwechsel auswerten (Ankhota selbst zählt mit)
     occ.zone = 'discard'; occ.heroIdx = -1; occ.zoneSlot = -1;
     const _occPs = gs.players[engine.kartenBesitzerVon(occ)] || fps;   // W63c: Ablage des permanenten Besitzers des Geopferten
     if (!_occPs.discardPile) _occPs.discardPile = [];
     // Ankhota: „Delete all Creatures that are moved from the board to anywhere else" — der Opfer-Tausch umgeht den zentralen Move: gelöscht statt abgelegt.
-    if (!engine.ankhotaLoeschtSonderweg(occ, gs.players[engine.kartenBesitzerVon(occ)] ? engine.kartenBesitzerVon(occ) : heroOwner, { source: CARD_NAME, vorab: _ankhotaVorab })) _occPs.discardPile.push(occName);
+    if (!engine.ankhotaLoeschtSonderweg(occ, gs.players[engine.kartenBesitzerVon(occ)] ? engine.kartenBesitzerVon(occ) : heroOwner, { source: CARD_NAME, vorab: _ankhotaVorab })) engine.legeInStapel(_occPs, 'discard', occName);
     engine.sync();
     await engine.runHooks('onCardLeaveZone', {
       card: occ, leavingCard: occ, fromZone: 'support',

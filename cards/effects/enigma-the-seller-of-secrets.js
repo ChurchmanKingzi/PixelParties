@@ -179,7 +179,7 @@ module.exports = {
 
     // Single card left → no rearrangement choice, place on top.
     if (stripped.length === 1) {
-      ops.mainDeck.unshift(stripped[0]);
+      engine.legeInStapel(ops, 'deck', stripped[0], { oben: true });
       // Both players have seen this card during the picks gallery and
       // its trivial placement here, so it inherits the publicly-known
       // top trait until drawn / removed / shuffled.
@@ -201,9 +201,7 @@ module.exports = {
     // Place ordered cards on top of opp's deck — orderedTopFirst[0]
     // becomes mainDeck[0] (drawn next). unshift in reverse so the
     // resulting prefix matches orderedTopFirst exactly.
-    for (let i = orderedTopFirst.length - 1; i >= 0; i--) {
-      ops.mainDeck.unshift(orderedTopFirst[i]);
-    }
+    engine.legeInStapel(ops, 'deck', orderedTopFirst, { oben: true });   // orderedTopFirst[0] liegt danach ganz oben
     // Both players have seen these cards during the picks gallery and
     // the rearrange prompts, so they inherit the publicly-known top
     // trait until drawn / removed / shuffled. Concatenate with any

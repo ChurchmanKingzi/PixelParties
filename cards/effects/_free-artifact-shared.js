@@ -178,7 +178,7 @@ async function spieleNormal(engine, pi, name, key, source) {
   if (!(await engine.takeFromPile(pi, 'deck', 0, { source }))) return false;
   engine.log('free_artifact_played', { player: ps.username, card: name, as: 'artifact', by: source });
   engine._trackTerrorResolvedEffect?.(pi, name);
-  const zurueck = () => { ps.mainDeck.unshift(name); engine.sync(); };
+  const zurueck = () => { engine.returnToPile(pi, 'deck', name, 0); engine.sync(); };   // unverrichtet zurück oben aufs Deck
 
   // ③ Kettenfenster + Wirkung (Gratis-Scope erst für die Wirkung selbst: die Reaktionen des Spielers sind nicht gratis)
   let kette;
@@ -204,15 +204,14 @@ async function spieleNormal(engine, pi, name, key, source) {
   // ④ Wohin die Karte danach kommt
   const aufAblage = async (dest) => {
     await gibFrei(engine, pi, key, name, { dest });
-    (dest === 'deleted' ? ps.deletedPile : ps.discardPile).push(name);
+    engine.legeInStapel(pi, dest === 'deleted' ? 'deleted' : 'discard', name);
     engine.sync();
   };
   if (kette.negated) {
     const dieb = kette.negatedToHandOf;
     if (kette.negatedToDeck) {
       await gibFrei(engine, pi, key, name, { dest: 'deck' });
-      ps.mainDeck.push(name);
-      engine.shuffleDeck(pi);
+      engine.legeInStapel(pi, 'deck', name, { mischen: true });
     } else if (Number.isInteger(dieb) && gs.players[dieb]) {
       await gibFrei(engine, pi, key, name, { dest: 'center' });
       engine.handZugangSync(dieb, name, { source });

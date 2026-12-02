@@ -323,8 +323,7 @@ module.exports = {
 
     // ── Step 5: delete the other 2 (state bookkeeping; the flight IS
     //    the visual) ──
-    if (!ps.deletedPile) ps.deletedPile = [];
-    for (const name of others) ps.deletedPile.push(name);
+    engine.legeInStapel(ps, 'deleted', others);
     // Menü-Kanal (Als Auftrag): volles Angebot + Gegnerwahl in EINEM
     // Event — der Trainings-Recorder baut daraus menus[]-Einträge
     // (Offered/Cast-Listen im Report + menuOfferRules-Lernkanal).
@@ -447,8 +446,8 @@ module.exports = {
     // Normal performed Spell (resolved, not a board fixture) — or one
     // that couldn't be performed — goes to discard. Only the OTHER
     // Spells are deleted per the card text. (Ghostly Warning/Lunar Eclipse: der in der Kette negierte Spell wird gelöscht.)
-    if (_negiertGeloescht) { if (!ps.deletedPile) ps.deletedPile = []; ps.deletedPile.push(oppChoice); }
-    else ps.discardPile.push(oppChoice);
+    if (_negiertGeloescht) engine.legeInStapel(ps, 'deleted', oppChoice);
+    else engine.legeInStapel(ps, 'discard', oppChoice);
     engine.sync();
     return true;
   },

@@ -216,14 +216,9 @@ module.exports = {
 
       // Splice old slot (wherever the engine initially placed us — the
       // chosen summoner's first free Support Zone on their side).
-      const fromSlot = fromPs.supportZones?.[inst.heroIdx];
-      if (fromSlot) {
-        const idx = (fromSlot[inst.zoneSlot] || []).indexOf(CARD_NAME);
-        if (idx >= 0) fromSlot[inst.zoneSlot].splice(idx, 1);
-      }
+      engine.zoneEntnehmen(fromPs, inst.heroIdx, inst.zoneSlot, CARD_NAME);
       // Insert into the chosen destination slot
-      if (!toPs.supportZones[hint.heroIdx]) toPs.supportZones[hint.heroIdx] = [[], [], []];
-      toPs.supportZones[hint.heroIdx][hint.slotIdx] = [CARD_NAME];
+      engine.zoneEinsetzen(toPs, hint.heroIdx, hint.slotIdx, CARD_NAME, { ersetzen: true });
 
       // Update instance bookkeeping. Per the engine's owner/controller
       // model:
