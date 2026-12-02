@@ -2582,6 +2582,47 @@ function _ppZielwahlLage(el, st, phone) {
   return { x: xMin <= xMax ? Math.max(xMin, Math.min(xMax, x0)) : (scr.left + scr.right) / 2, y, luecke: 8 };
 }
 
+/** Karte, die LINKS NEBEN einem Fenster (`.deck-viewer-modal` im selben Overlay) steht, so hoch wie das Fenster, und ihm folgt — auch beim Verschieben (das Fenster wird dann `position: fixed`).
+ *  Gemessen wird das Fenster im 30-Hz-Takt, gesetzt wird per Stil direkt am Element (kein State). Das Fenster liegt vor der Messung unsichtbar. */
+function SeitenKarteFolgt({ cardName, gap = 14 }) {
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    const raf = window.ppTaktRaf || window.requestAnimationFrame;
+    const cancel = window.cancelAnimationFrame;
+    let id = 0, tot = false, last = '';
+    const tick = () => {
+      if (tot) return;
+      const el = ref.current;
+      const fenster = el && el.parentElement && el.parentElement.querySelector('.deck-viewer-modal');
+      if (el && fenster) {
+        const r = fenster.getBoundingClientRect();
+        const h = Math.round(r.height), w = Math.round(h * 5 / 7);
+        const key = Math.round(r.left) + ',' + Math.round(r.top) + ',' + h;
+        if (key !== last && h > 0) {
+          last = key;
+          el.style.left = Math.round(r.left - gap - w) + 'px';
+          el.style.top = Math.round(r.top) + 'px';
+          el.style.height = h + 'px';
+          el.style.width = w + 'px';
+          el.style.visibility = 'visible';
+        }
+      }
+      id = raf(tick);
+    };
+    tick();
+    return () => { tot = true; if (id) cancel(id); };
+  }, [cardName, gap]);
+  const data = CARDS_BY_NAME[cardName];
+  return (
+    <div ref={ref} style={{ position: 'fixed', left: 0, top: 0, width: 0, height: 0, visibility: 'hidden', borderRadius: 4, overflow: 'hidden', boxShadow: '0 0 0 3px var(--bg4)', zIndex: 2 }}
+      onClick={e => e.stopPropagation()}
+      onMouseEnter={() => { _boardTooltipLocked = true; setBoardTooltip(data); }}
+      onMouseLeave={() => { _boardTooltipLocked = false; setBoardTooltip(null); }}>
+      <img src={cardImageUrl(cardName)} alt={cardName} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} draggable={false} />
+    </div>
+  );
+}
+
 function DraggablePanel({ children, className, style, zielwahl }) {
   const [pos, setPos] = useState({ x: 0, y: 0 });
   const [dragging, setDragging] = useState(false);
@@ -63058,15 +63099,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         return (
           <div className="modal-overlay" onClick={ep.cancellable !== false ? () => respondToPrompt({ cancelled: true }) : undefined}>
             {/* `showCardLeft`: die Karte, um die es im Text geht (z. B. der Held, zu dem die Kreatur kommt — Begin the Race!), steht LINKS NEBEN dem Fenster und ist so hoch wie dieses. */}
-            <div style={{ position: 'relative', display: 'flex', maxWidth: '98%' }}>
-            {ep.showCardLeft && CARDS_BY_NAME[ep.showCardLeft] && (
-              <div style={{ position: 'absolute', right: '100%', marginRight: 14, top: 0, bottom: 0, aspectRatio: '5 / 7', borderRadius: 4, overflow: 'hidden', boxShadow: '0 0 0 3px var(--bg4)', zIndex: 2 }}
-                onClick={e => e.stopPropagation()}
-                onMouseEnter={() => { _boardTooltipLocked = true; setBoardTooltip(CARDS_BY_NAME[ep.showCardLeft]); }}
-                onMouseLeave={() => { _boardTooltipLocked = false; setBoardTooltip(null); }}>
-                <img src={cardImageUrl(ep.showCardLeft)} alt={ep.showCardLeft} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} draggable={false} />
-              </div>
-            )}
+            {ep.showCardLeft && CARDS_BY_NAME[ep.showCardLeft] && <SeitenKarteFolgt cardName={ep.showCardLeft} />}
             <DraggablePanel className="modal animate-in deck-viewer-modal" style={{ maxWidth: 600 }}>
               {/* v693: Worauf reagiere ich? Kartenbild der Ursprungskarte. */}
               {ep.showCard && CARDS_BY_NAME[ep.showCard] && (
@@ -63231,7 +63264,6 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                 </div>
               )}
             </DraggablePanel>
-            </div>
           </div>
         );
       })()}
