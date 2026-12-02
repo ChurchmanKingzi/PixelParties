@@ -38,6 +38,10 @@ const MUSTER = [
   new RegExp(`\\bdelete\\s+[^;]*?\\bcounters(?:\\?\\.)?\\[${DYN}\\]`),                // delete counters[name]
   /\bObject\.assign\(\s*[\w$.?]*\bcounters\s*,/,                                     // Object.assign(inst.counters, …)
   new RegExp(`\\bstatuses(?:\\?\\.|\\.)[A-Za-z_$][\\w$]*(?:\\?\\.|\\.)[A-Za-z_$][\\w$]*${SCHREIB}`),   // statuses.frozen.duration = … (Feld im Heldenstatus)
+  // Nachtrag 2.12.2026: die UNGESPERRTEN Engine-Kerne — Kartenwirkungen nehmen `cleanseCreatureStatusesGefragt` / `actionRemoveCreatureStatus`
+  // (Tor „unaffected by …", Schutzfenster); nur Selbstwirkung/Buchhaltung bleibt mit Markierung beim synchronen Kern.
+  /\bcleanseCreatureStatuses\s*\(/,
+  /\b_kreaturStatusLoeschen\s*\(/,
 ];
 // Leere Tasche anlegen (`counters.buffs = counters.buffs || {}`) ist kein Schreiben einer Wirkung.
 const TASCHE = /\bbuffs\s*=\s*(?:\{\s*\}|[\w$.?]*\bbuffs\s*\|\|\s*\{\s*\})\s*;?/g;
@@ -116,6 +120,9 @@ test('Wächter-Selbsttest: Status-/Wirkungsfelder werden erkannt, Buchhaltung, L
     '// engine-direkt-ok: Block',                                   // 21
     'delete inst.counters.stunned;',                                // 22
     '// inst.counters.frozen = 1 (nur Kommentar)',                  // 23
+    'x();', 'x();',                                                 // 24–25 (Abstand zur Markierung)
+    'engine.cleanseCreatureStatuses(inst, ["frozen"], "X");',       // 26 ungesperrter Kern
+    'await engine.cleanseCreatureStatusesGefragt(inst, ["frozen"], "X", { sourceOwner: pi });', // 27 gesperrt
   ].join('\n');
-  assert.deepEqual(fundeIn(probe).map(f => f.zeile), [1, 2, 3, 4, 5, 6, 7, 9, 10, 16]);
+  assert.deepEqual(fundeIn(probe).map(f => f.zeile), [1, 2, 3, 4, 5, 6, 7, 9, 10, 16, 26]);
 });

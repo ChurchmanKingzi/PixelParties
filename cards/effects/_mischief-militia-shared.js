@@ -220,18 +220,6 @@ async function applyFreezeToTarget(engine, target, duration, appliedBy) {
 }
 
 /**
- * Heal-from-Freeze on a creature: clear `counters.frozen` (and the
- * paired duration counter) and emit a status-removal broadcast. Used
- * by Thaw Blader.
- */
-function cleanseFreezeFromCreature(engine, inst, sourceName) {
-  if (!engine || !inst) return false;
-  if (!inst.counters?.frozen) return false;
-  engine.cleanseCreatureStatuses(inst, ['frozen'], sourceName || 'Thaw');
-  return true;
-}
-
-/**
  * Count Creatures (any subtype) the player controls on the board.
  * Subtype-Creatures (Pollution Spewer etc.) are counted via `hasCardType`.
  */
@@ -343,7 +331,6 @@ module.exports = {
   enumerateFrozenTargets,
   enumerateFreezableNonFrozenTargets,
   applyFreezeToTarget,
-  cleanseFreezeFromCreature,
   countOwnCreatures,
   countOwnLv0Creatures,
   recomputeBearRiderHandLevel,

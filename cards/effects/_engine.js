@@ -21915,7 +21915,8 @@ this._deathWatch = (this._deathWatchStack || []).length
   /**
    * ★ W71b (Al, 25.10.2026): Status von einer Kreatur ENTFERNEN (Beer, Juice, Cure, Tea, Elixir of Recovery, Divine Zeal, The Melting …) ist ein Effekt auf die Kreatur — Schutzfenster
    * (`beforeCreatureAffected`, Cool Rescuer Monia & Co.) vor `cleanseCreatureStatuses`. Der Weg für alle Karten, die FREMDE Kreaturen heilen/auftauen; Selbst-Bereinigung einer Kreatur
-   * (Lunatic Golem, Cactus Creature) bleibt beim synchronen `cleanseCreatureStatuses`. Negiert: nichts wird entfernt (`[]`).
+   * (Lunatic Golem) bleibt beim synchronen `cleanseCreatureStatuses`; Cactus Creature (Telekinesis: Status von einer EIGENEN anderen Kreatur abnehmen) fragt seit 2.12.2026 hier.
+   * Negiert: nichts wird entfernt (`[]`).
    */
   async cleanseCreatureStatusesGefragt(inst, statusKeys, source, opts = {}) {
     if (!inst || !Array.isArray(statusKeys) || statusKeys.length === 0) return [];
@@ -52217,6 +52218,35 @@ this._deathWatch = (this._deathWatchStack || []).length
       this.log('status_remove_blocked', { target: hero.name, status: opts.status, reason: 'curse_of_aging' });
       return true;
     }
+    return false;
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+  // ★ Engine-direkt, Nachtrag 2.12.2026: Zahlungs-PROBE für Wirkungen auf Helden (Pet Snake „heal a Poisoned Hero … to summon").
+  //   Eine Wirkung, die als Kosten angeboten wird, darf an einem Ziel, an dem sie abprallen würde, gar nicht erst angeboten werden
+  //   (sonst wäre die Beschwörung „bezahlt", ohne dass etwas geschah). Die Probe ist synchron und ohne Nebenwirkung (kein Log, kein
+  //   Fenster, KEIN Verbrauch eines Resistance-Blocks) — sie läuft auch in `inherentAction` bei jedem Sync.
+  // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+
+  /**
+   * Würde eine Nicht-Schaden-Wirkung der Seite `opts.sourceOwner` (Karte `opts.source`, Instanz `opts._wInst`) an diesem Helden abprallen?
+   * Kontroll-Schutz (`eigeneWirkungPralltAb`: Golden Apple, Charme Lv3, Tree of Golden Apples), Effekt-Immunität der laufenden Auflösung,
+   * Spell-Immunität bei einer Spell-Quelle, Resistance mit freiem Budget (`Resistance.abfangBereit`, ohne Verbrauch) und mit `opts.status`
+   * „other status effects cannot be removed" (Curse of Aging). Tote/leere Plätze → true.
+   * `opts.resistance: false` lässt Resistance aus — für laufende Zustände mit `noAbsorb` (Paraseed-Gift, Bishop of Kings [B]: Ruling 4.9.,
+   * Resistance verbrennt dort nichts), die einen schon liegenden Status übernehmen (Tor vor dem Schreiben ins Statusfeld).
+   */
+  heldWirkungWuerdeAbprallen(heroOwner, heroIdx, opts = {}) {
+    const hero = this.gs.players[heroOwner]?.heroes?.[heroIdx];
+    if (!hero?.name || hero.hp <= 0) return true;
+    const quelle = this._wQuelleAus(opts) ?? opts.source ?? null;
+    if (typeof opts.sourceOwner === 'number' && this.eigeneWirkungPralltAb(hero, opts.sourceOwner, quelle)) return true;
+    if (this.hasEffectImmunity(heroOwner, heroIdx, quelle)) return true;
+    if (quelle && this.heroHasSpellImmunity(heroOwner, heroIdx) && this.quelleIstSpell(quelle, opts)) return true;
+    if (opts.status && this._heroStatusRemovalBlocked(heroOwner, heroIdx, opts.status)) return true;
+    if (opts.resistance === false) return false;
+    const res = loadCardEffect('Resistance');
+    if (typeof res?.abfangBereit === 'function' && res.abfangBereit(this, heroOwner, heroIdx)) return true;
     return false;
   }
 

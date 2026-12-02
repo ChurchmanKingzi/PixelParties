@@ -18539,6 +18539,25 @@ wessen Effekt sie sind."
   Dasselbe gilt für Felder IM Heldenstatus (`statuses.poisoned.deadly`,
   `statuses.burned.permanent`, `statuses.frozen.duration`): erst das Tor,
   dann schreiben (Deadly Poison, Luna Pele) bzw. `actionStatusVerlaengern`.
+* **Wirkung als ZAHLUNG (Nachtrag 2.12.2026):** wird eine Wirkung auf einen
+  Helden als Kosten angeboten (Pet Snake: „heal a Poisoned Hero … to summon"
+  — Ruling: JEDER vergiftete Held, auch ein gegnerischer), bietet die Karte
+  nur Ziele an, an denen sie nicht abprallt:
+  `engine.heldWirkungWuerdeAbprallen(seite, heroIdx, { sourceOwner, source,
+  _wInst, status })` — synchron, ohne Log/Fenster, **ohne** einen
+  Resistance-Block zu verbrauchen (Kontroll-Schutz, Effekt-/Spell-Immunität,
+  Resistance mit freiem Budget über `Resistance.abfangBereit`, Curse of
+  Aging). `resistance: false` für laufende Zustände mit `noAbsorb`
+  (Paraseed-Gift, Bishop of Kings [B]), die einen schon liegenden Status
+  übernehmen — Tor vor dem Schreiben ins Statusfeld.
+* **Wächter (Nachtrag 2.12.2026)** erkennen auch Alias-Taschen
+  (`const st = hero.statuses; st.x = …`, `delete st.x`, Destructuring
+  `{ statuses: st }`, Helfer, die die Tasche zurückgeben), Alias eines
+  Statuseintrags (`const gift = hero.statuses.poisoned; gift.unhealable = …`),
+  das Ersetzen der ganzen Tasche (`hero.statuses = {…}`; leere Tasche anlegen
+  bleibt frei), bei HP/ATK `x['hp'] =`, `Object.assign(hero, { hp })` und
+  Tausch per Destructuring, bei Kreaturen den ungesperrten Kern
+  `cleanseCreatureStatuses(` (Kartenwirkungen: `cleanseCreatureStatusesGefragt`).
 
 #### ★ Engine-direkt: Kreatur-Zustände (1.12.2026)
 
