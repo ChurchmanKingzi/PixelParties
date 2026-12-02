@@ -5365,18 +5365,44 @@ everything behaves exactly as before.**
 
 | Contract | Lives on | Shape | What it does |
 |---|---|---|---|
-| `goldOverdraft(engine, pi)` | a **Hero** | → number | How much *new debt* a single payment may take on. Kent returns 20, regardless of the current balance. |
+| `goldOverdraft(engine, pi, bezugsGold)` | a **Hero** | → number | How much *new debt* a single payment may take on. `bezugsGold` = Gold at the **start** of the payment. Kent returns 20 **only if `bezugsGold >= 0`**, else 0 (ruling 2.12.2026, replaces the "Korrektur 16.8."). |
 | `selfGoldOverdraft` | any **card** | `true` / number / fn | Credit that applies **only when that card is the one being paid for**. `Debt-O-Tron Damage Fees` uses `true` (unlimited). Never bleeds onto other payments. |
 | `blocksActions(engine, pi)` | a **Hero** | → bool | Player-wide Action lock, as a *standing* condition. Synchronous, like `goldStateRule`. |
 
-The engine asks via `goldOverdraftLimit(pi, cardName)`,
-`canAffordGold(pi, cost, cardName)` and `areActionsBlocked(pi)`.
+The engine asks via `goldOverdraftLimit(pi, cardName, bezugsGold)`,
+`canAffordGold(pi, cost, cardName, { bezugsGold })`, `goldBudget`,
+`_payCardCost` and `areActionsBlocked(pi)`. The server sends the
+card-independent limit to the client as `goldOverdraft` (0 while Gold
+is negative); `goldKannZahlen` in `app-board.jsx` mirrors
+`canAffordGold`.
 
-**The measure is always "new debt", never an absolute floor.** A
-payment may be at most `max(0, gold) + limit`, so from −10 with a limit
-of 20 you may still pay 20 and land at −30. The same formula drives the
-"for every 10 Gold you spent in excess of your current Gold" cards:
-`amount − max(0, goldBefore)`.
+**Kent's credit only exists at Gold >= 0** (designer ruling 2.12.2026:
+"If you spend Gold … while you have 0 or more Gold"; it **replaces** the
+old "Korrektur 16.8.", under which a payment from −10 could still go to
+−30). A payment may drive Gold down to the floor
+`min(0, bezugsGold) − limit` (`_goldBoden`): with 5 Gold and Kent up to
+25 (→ −20); at −4 nothing with Cost > 0 is payable any more (Cost 0 —
+the Debt-O-Tron Models — stays playable; `Debt-O-Tron Damage Fees`
+still pays itself via `selfGoldOverdraft`). The "for every 10 Gold you
+spent in excess of your current Gold" cards still measure
+`amount − max(0, goldBefore)` per booking.
+
+**One payment, two bookings — the payment anchor.** Cards that book a
+surcharge separately from their base Cost must not lose Kent's credit
+on the second booking just because the first one went negative:
+- Surcharge **before** the base Cost (Cool Cheese "double the Cost", The
+  Eye of Ren +6; the server books the base after resolve): pay it with
+  `_payCardCost(pi, extra, { cardName, teilzahlung: true })`. That opens
+  the anchor; the base booking of the same card computes against the
+  Gold before the surcharge and closes it. The server additionally calls
+  `goldAnkerSchliessen(pi)` after every artifact play path (negation,
+  cancel).
+- Surcharge **after** the Cost (Cute Camera +3 in the chain window):
+  `const bezugsGold = engine.goldBezugLetzterZahlung(pi, name)`, then
+  `canAffordGold(pi, extra, name, { bezugsGold })` and
+  `_payCardCost(pi, extra, { cardName: name, bezugsGold })`.
+- Better still: pay base + surcharge as ONE booking (Cute Camera in the
+  hand reaction windows: `zusatzKosten`).
 
 **`areActionsBlocked` is checked wherever `hero._actionLockedTurn` is**,
 which gives it the right scope for free: normal *and* additional

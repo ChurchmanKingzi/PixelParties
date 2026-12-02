@@ -13566,7 +13566,11 @@ async function doConfirmPotion(room, pi, { selectedIds }) {
   // ★ W4b (Al, Welle 4): Opfer-/Abwurf-Kosten („… to play this card") VOR dem Reaktionsfenster bezahlen
   // (`payArtifactCost` des Skripts, Engine `_payArtifactCost`); wird das Artefakt danach komplett negiert, bleiben sie
   // bezahlt. `false` = nichts bezahlt → wie `{ cancelled: true }`: Karte bleibt auf der Hand.
+  // Kent-Ruling 2.12.2026 (Kredit nur bei Gold >= 0 zu Beginn der Zahlung): der Grundpreis wird erst NACH der Aufloesung gebucht —
+  // der Zahlungsanker haelt den Kontostand von JETZT als Bezug fest (Zwischenzahlungen wie Deepsea Idol, Aufpreise wie Cool Cheese).
+  if (cardType === 'Artifact') room.engine.goldAnkerOeffnen(pi, potionName, { neu: true });
   if (!(await room.engine._payArtifactCost(potionName, pi, selectedIds, validTargets)).ok) {
+    room.engine.goldAnkerSchliessen(pi, potionName);
     room.engine.itemLockVerwerfen();   // Welle 12 (Q92): Abbruch kostet nichts
     ps._resolvingCard = null;
     delete gs._pendingCardReveal;
@@ -13615,10 +13619,13 @@ async function doConfirmPotion(room, pi, { selectedIds }) {
   }
   room.engine._verwerfeArtefaktKosten();   // W4b: bei Negation bleibt nur der bezahlte Preis, der Merker entfällt
 
+  let _grundpreisGezahlt = 0;
   if (cardType === 'Artifact' && goldCost > 0 && !script.manualGoldCost && !chainResult.negated) {
-    // `cardName` mit — siehe oben (selfGoldOverdraft).
-    await room.engine._payCardCost(pi, goldCost, { cardName: potionName });
+    // `cardName` mit — siehe oben (selfGoldOverdraft). Ein offener Zahlungsanker dieser Karte (Aufpreis schon gebucht: Cool Cheese,
+    // The Eye of Ren) liefert den Bezug fuer Kents Kredit (Ruling 2.12.2026: nur bei Gold >= 0 zu Beginn der Zahlung).
+    _grundpreisGezahlt = await room.engine._payCardCost(pi, goldCost, { cardName: potionName });
   }
+  room.engine.goldAnkerSchliessen(pi, potionName);   // Kent-Ruling 2.12.2026: auch bei Negation/Abbruch keinen offenen Zahlungsanker stehen lassen
 
   // v1313: gerettetes Opfer → das Artefakt fizzelt, ist aber GESPIELT.
   if (room.engine.nimmOpferFizzle() && chainResult.resolveResult) {
@@ -13636,7 +13643,7 @@ async function doConfirmPotion(room, pi, { selectedIds }) {
     // (Der `cancelled`-Zweig unten machte es von jeher richtig; nur
     // dieser hier fehlte.)
     if (cardType === 'Artifact' && goldCost > 0 && !script.manualGoldCost && !chainResult.negated) {
-      ps.gold += goldCost;
+      ps.gold += _grundpreisGezahlt;   // genau das Gebuchte zurueck (die Buchung kann geklemmt haben)
     }
     ps._resolvingCard = null;
     // Drop any stashed pending reveal/log so they don't leak into the
@@ -13679,7 +13686,7 @@ async function doConfirmPotion(room, pi, { selectedIds }) {
 
   if (chainResult.resolveResult?.cancelled) {
     if (cardType === 'Artifact' && goldCost > 0 && !script.manualGoldCost && !chainResult.negated) {
-      ps.gold += goldCost;
+      ps.gold += _grundpreisGezahlt;   // genau das Gebuchte zurueck (die Buchung kann geklemmt haben)
     }
     ps._resolvingCard = null;
     // Same pending-state cleanup as the aborted branch.
@@ -14560,7 +14567,10 @@ async function doUseArtifactEffect(room, pi, { cardName, handIndex, fromCreation
     // ★ W4b (Al, Welle 4): Opfer-/Abwurf-Kosten („… to play this card") VOR dem Reaktionsfenster bezahlen
     // (`payArtifactCost`, Engine `_payArtifactCost`); wird das Artefakt danach komplett negiert, bleiben sie bezahlt.
     // `false` = nichts bezahlt → wie `{ cancelled: true }` unten: Karte bleibt auf der Hand.
+    // Kent-Ruling 2.12.2026: Grundpreis erst nach der Aufloesung — Zahlungsanker mit dem Kontostand von JETZT (siehe doConfirmPotion).
+    room.engine.goldAnkerOeffnen(pi, cardName, { neu: true });
     if (!(await room.engine._payArtifactCost(cardName, pi, [], [])).ok) {
+      room.engine.goldAnkerSchliessen(pi, cardName);
       room.engine.itemLockVerwerfen();   // Welle 12 (Q92): Abbruch kostet nichts
       delete gs._pendingCardReveal;
       delete gs._pendingPlayLog;
@@ -14595,6 +14605,7 @@ async function doUseArtifactEffect(room, pi, { cardName, handIndex, fromCreation
     else await room.engine.itemLockFordern(pi);
 
     if (chainResult.resolveResult?.cancelled) {
+      room.engine.goldAnkerSchliessen(pi, cardName);   // Kent-Ruling 2.12.2026: Zahlungsanker nicht stehen lassen
       delete gs._pendingCardReveal;
       delete gs._pendingPlayLog;
       ps._resolvingCard = null;
@@ -14613,6 +14624,7 @@ async function doUseArtifactEffect(room, pi, { cardName, handIndex, fromCreation
     }
     if (!chainResult.negated && !script.manualGoldCost) room.engine.consumeFreeArtifact(pi, cardName);
     if (cost > 0 && !script.manualGoldCost && !chainResult.negated) await room.engine._payCardCost(pi, cost, { cardName });
+    room.engine.goldAnkerSchliessen(pi, cardName);   // Kent-Ruling 2.12.2026: Zahlungsanker auch bei Negation schliessen
     if (!chainResult.negated && costReduction > 0) {
       delete ps._nextArtifactCostReduction;
       delete ps._nextArtifactCostReductionTurn;

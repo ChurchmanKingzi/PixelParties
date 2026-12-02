@@ -913,13 +913,19 @@ function goldSelfFinanced(ps, cardName) {
   return !!cardName && (ps?.goldSelfOverdraftCards || []).includes(cardName);
 }
 /** G1 (A09-11): Kann der Spieler `preis` Gold zahlen? Goldsperre (`goldLocked`, Golden Arrow: "cannot spend Gold"): Kosten > 0 nie,
- *  Kosten 0 immer - sonst wie bisher (Kontostand + Kreditrahmen, Selbstfinanzierer). Spiegelt `engine.canAffordGold`. */
+ *  Kosten 0 immer - sonst wie bisher (Kontostand + Kreditrahmen, Selbstfinanzierer). Spiegelt `engine.canAffordGold`.
+ *  Kent-Ruling 2.12.2026: Kents Kredit gibt es nur bei Gold >= 0 — der Server schickt `goldOverdraft` im Minus deshalb als 0
+ *  (`goldOverdraftLimit`); hier zusaetzlich abgesichert, damit im Minus nichts mit Kosten > 0 hell bleibt (ausser
+ *  Selbstfinanzierern wie „Debt-O-Tron Damage Fees"). Kosten-0-Karten (Debt-O-Tron-Modelle) bleiben spielbar. */
 function goldKannZahlen(ps, cardName, preis) {
   const p = Math.max(0, Number(preis) || 0);
   if (p <= 0) return true;
   if (ps?.goldLocked) return false;
   if (goldSelfFinanced(ps, cardName)) return true;
-  return (Math.max(0, ps?.gold || 0) + (ps?.goldOverdraft || 0)) >= p;
+  const gold = ps?.gold || 0;
+  if (gold >= p) return true;
+  if (gold < 0) return false;
+  return (gold + (ps?.goldOverdraft || 0)) >= p;
 }
 function formatGold(v) {
   const n = Number(v) || 0;
@@ -41551,8 +41557,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     // pruefung muss also hier stehen. Fuer normale Creatures bleibt sie
     // dort, wo sie war.
     if (countsAsSummon && card.cardType !== 'Creature') {
-      // Aktionssperre: alles, was eine Aktion kostet, ist unbenutzbar.
-      if (me.actionLocked) return true;
+      // KEINE Aktionssperre hier: eine Artifact Creature wird in der Main Phase ohne Aktion gespielt („Placing Creatures still works"), und der Server
+      // (`doPlayArtifact`) laesst sie unter der Sperre zu. Die Zeile `if (me.actionLocked) return true;` graute z. B. die Debt-O-Tron-Modelle bei negativem
+      // Gold aus — genau dann, wenn sie ueberhaupt erst spielbar sind (Puzzle „Overdraft Protection").
       if (me.summonLocked) return true;
       if ((gameState.summonBlocked || []).includes(cardName)) return true;
     }
@@ -43032,9 +43039,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           || (card.subtype || '').toLowerCase().split('/').some(t => t.trim() === 'creature'))
       // Bezahlbarkeit MIT Kreditrahmen. Beides kommt vom Server:
       //  · `goldOverdraft` — kartenunabhaengiger Rahmen (Kent: 20 je
-      //    Zahlung, 0 ohne den Archetyp). Basis ist `max(0, gold)`, nicht
-      //    `gold` — der Rahmen begrenzt NEUE Schuld, ist also auch aus
-      //    dem Minus heraus voll verfuegbar (Als Korrektur 16.8.).
+      //    Zahlung, 0 ohne den Archetyp). Nur bei Gold >= 0 (Kent-Ruling
+      //    2.12.2026, ersetzt die „Korrektur 16.8."): im Minus ist er 0,
+      //    alles mit Kosten > 0 ist dann grau (`goldKannZahlen`).
       //  · `goldSelfOverdraftCards` — Karten, die sich SELBST finanzieren
       //    („Debt-O-Tron Damage Fees"). Der Client kennt keine
       //    Kartenskripte, deshalb schickt der Server die Namen.
