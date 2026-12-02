@@ -136,7 +136,10 @@ module.exports = {
         gerrymanderEligible: true, // True "you may" — pay extra to skip lock.
       });
       if (confirmed && !confirmed.cancelled) {
-        await engine._payCardCost(pi, extraKosten);
+        // Kent-Ruling 2.12.2026 (Kredit nur bei Gold >= 0 zu Beginn der Zahlung): Aufpreis und der spaeter gebuchte Grundpreis sind EINE
+        // Zahlung — `teilzahlung` oeffnet den Zahlungsanker, damit der Grundpreis gegen denselben Bezug rechnet (sonst stuende er nach
+        // dem Aufpreis schon im Minus, bekaeme keinen Kredit und wuerde still auf 0 geklemmt).
+        await engine._payCardCost(pi, extraKosten, { cardName: 'Cool Cheese', teilzahlung: offeneGrundkosten > 0 });
         paidExtra = true;
         engine.log('cool_cheese_pay', { player: ps.username, card: result.cardName, amount: extraKosten });
       }

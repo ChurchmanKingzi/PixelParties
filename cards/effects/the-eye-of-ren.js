@@ -126,7 +126,8 @@ async function waehleKarteUndZahlung(engine, pi) {
   engine.commitAppearance();
   let bezahlt = gratis;
   if (zahlen && !gratis) {
-    const gezahlt = await engine._payCardCost(pi, EXTRA_COST, { cardName: CARD_NAME });
+    // Kent-Ruling 2.12.2026: Aufpreis + spaeter gebuchter Grundpreis = EINE Zahlung (`teilzahlung` → Zahlungsanker der Engine).
+    const gezahlt = await engine._payCardCost(pi, EXTRA_COST, { cardName: CARD_NAME, teilzahlung: offenerGrundpreis(engine, pi) > 0 });
     bezahlt = gezahlt >= EXTRA_COST;
     engine.log('eye_of_ren_pay', { player: ps.username, amount: gezahlt });
   }

@@ -6,9 +6,11 @@
 //   pay for it (even while your Gold is negative). You can only play
 //   1 'Debt-O-Tron Damage Fees' per turn."
 //
-//  Der zweite Weg ins Minus. Kents Kreditrahmen gilt nach Als Ruling
-//  16.8. auch aus dem Minus heraus, ist aber auf 20 neue Schuld je
-//  Zahlung gedeckelt; diese Karte kennt keine Obergrenze. Sie
+//  Der zweite Weg ins Minus. Kents Kreditrahmen gilt nur bei Gold >= 0
+//  (Ruling 2.12.2026, ersetzt die „Korrektur 16.8.") und ist auf 20
+//  gedeckelt; diese Karte kennt keine Obergrenze und zahlt sich nach
+//  eigenem Text auch aus dem Minus — sie ist damit der einzige Weg,
+//  im Minus noch Gold auszugeben. Sie
 //  finanziert dabei ausschliesslich SICH SELBST:
 //  der Vertrag `selfGoldOverdraft` geht nur in den Kreditrahmen ein,
 //  wenn genau diese Karte bezahlt wird.

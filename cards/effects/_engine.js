@@ -31175,20 +31175,29 @@ this._deathWatch = (this._deathWatchStack || []).length
    * Bedingungen dafuer stehen in `_debt-o-tron-shared.js`.
    *
    * Zwei Quellen, es gewinnt die groessere:
-   *   · HELDENVERTRAG `goldOverdraft(engine, playerIdx)` — Kent gibt 20
-   *     neue Schuld JE ZAHLUNG, auch wenn das Gold schon negativ ist
-   *     (Als Ruling 16.8.; Rahmen = Betrag − max(0, Gold vorher)).
+   *   · HELDENVERTRAG `goldOverdraft(engine, playerIdx, bezugsGold)` —
+   *     Kent gibt 20 neue Schuld, aber NUR, wenn das Gold zu Beginn der
+   *     Zahlung >= 0 ist („while you have 0 or more Gold"; Ruling des
+   *     Spielgestalters 2.12.2026, ersetzt die „Korrektur 16.8.", nach
+   *     der Kent je Zahlung auch aus dem Minus 20 gab). Im Minus ist der
+   *     Rahmen 0: Kosten > 0 sind dann unbezahlbar, Kosten 0 bleiben.
+   *     `bezugsGold` ist der Kontostand VOR der Zahlung — bzw. vor ihrer
+   *     ersten Teilbuchung (`_goldBezug`, Zahlungsanker unten).
    *   · KARTENVERTRAG `selfGoldOverdraft` auf der zahlenden Karte —
    *     „Debt-O-Tron Damage Fees" darf sich selbst immer bezahlen,
-   *     auch aus dem Minus heraus (`Infinity`).
+   *     auch aus dem Minus heraus (`Infinity`, eigener Kartentext).
    *
    * @param {number} playerIdx
    * @param {string} [cardName] die Karte, die gerade bezahlt wird
+   * @param {number} [bezugsGold] Gold zu Beginn der Zahlung (Standard:
+   *   `_goldBezug(playerIdx, cardName)`, also der aktuelle Kontostand
+   *   bzw. der des offenen Zahlungsankers dieser Karte)
    * @returns {number} zusaetzlich verfuegbarer Betrag (>= 0)
    */
-  goldOverdraftLimit(playerIdx, cardName) {
+  goldOverdraftLimit(playerIdx, cardName, bezugsGold) {
     const ps = this.gs?.players?.[playerIdx];
     if (!ps) return 0;
+    const bezug = Number.isFinite(bezugsGold) ? bezugsGold : this._goldBezug(playerIdx, cardName);
     let limit = 0;
     // ★ W16b (A03-futuretech-25): „If YOU spend Gold …" — der Held zählt für seinen KONTROLLEUR (übernommene Helden: der Übernehmer, nicht der
     // Besitzer; CARD_API „Übernommene Helden gelten als Helden des Kontrolleurs"). Vorher: Helden der physischen Seite.
@@ -31198,7 +31207,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       try { script = this.heroScript(hero); } catch { continue; }
       if (typeof script?.goldOverdraft !== 'function') continue;
       if (this.isHeroPassiveDormant(physOwner, hi)) continue;   // W8 (Kent): der Kredit ruht bei Frost/Betäubung/Negation
-      try { limit = Math.max(limit, script.goldOverdraft(this, playerIdx) || 0); }
+      try { limit = Math.max(limit, script.goldOverdraft(this, playerIdx, bezug) || 0); }
       catch { /* eine kaputte Karte darf keinen Kredit erzwingen */ }
     }
     if (cardName) {
@@ -31212,6 +31221,92 @@ this._deathWatch = (this._deathWatchStack || []).length
       }
     }
     return limit;
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  //  ZAHLUNGSANKER: EINE Zahlung in mehreren Buchungen (Kent-Ruling 2.12.2026)
+  //
+  //  Kents Kredit haengt am Kontostand ZU BEGINN der Zahlung („If you
+  //  spend Gold … while you have 0 or more Gold"). Die Engine bucht den
+  //  Preis aber nicht immer in einem Stueck zu diesem Zeitpunkt:
+  //   · Normal-Artefakte (MOE Bomb …) zahlt der Server erst NACH der
+  //     Aufloesung — dazwischen kann der Spieler schon andere Karten
+  //     bezahlt haben (Deepsea Idol auf die eigene Bombe).
+  //   · Cool Cheese („double this Artifact's Cost") und The Eye of Ren
+  //     (+6) buchen den Aufpreis VOR diesem Grundpreis.
+  //   · Cute Camera zahlt im Kettenfenster erst den Preis, danach die +3.
+  //  Ohne Anker stuende die spaetere Buchung schon im Minus und bekaeme
+  //  keinen Kredit mehr — der Grundpreis wuerde still auf 0 geklemmt
+  //  (die Karte waere gratis) bzw. die +3 waeren unbezahlbar.
+  //
+  //  · `goldAnkerOeffnen(pi, karte)` merkt sich den Kontostand, bevor die
+  //    Karte etwas kostet (Server: Artefakt-Spielwege vor dem Kettenfenster;
+  //    `_payCardCost(…, { teilzahlung: true })` oeffnet ihn ebenfalls).
+  //    Solange er offen ist, rechnen alle Buchungen DIESER Karte gegen
+  //    diesen Bezug (Kredit ja/nein, Boden `min(0, Bezug) − Rahmen`).
+  //    Je Spieler und Kartenname ein Anker — fremde Zahlungen dazwischen
+  //    (Idol) rechnen mit ihrem eigenen Bezug und lassen ihn stehen.
+  //  · Die naechste regulaere Buchung dieser Karte (der Grundpreis)
+  //    schliesst ihn; der Server schliesst ihn ausserdem nach jedem
+  //    Artefakt-Spielweg (`goldAnkerSchliessen`, auch bei Negation/Abbruch).
+  //  · Jede Buchung mit Kartennamen merkt sich ihren Bezug zusaetzlich als
+  //    „letzte Zahlung" — `goldBezugLetzterZahlung` liest ihn fuer einen
+  //    Aufpreis, der NACH dem Preis faellig wird (Cute Camera).
+  //  Ein Anker gilt nur im Zug, in dem er geoeffnet wurde.
+  // ═══════════════════════════════════════════════════════════════
+
+  _goldAnkerKey(playerIdx, cardName) { return playerIdx + '|' + cardName; }
+
+  /** Offener Anker dieser Karte im laufenden Zug (oder null). */
+  _goldAnker(playerIdx, cardName) {
+    if (!cardName || !this._goldAnkerMap) return null;
+    const a = this._goldAnkerMap.get(this._goldAnkerKey(playerIdx, cardName));
+    return a && a.turn === (this.gs?.turn ?? null) ? a : null;
+  }
+
+  /**
+   * Zahlungsanker oeffnen. Ein schon offener Anker derselben Karte bleibt (die erste Teilbuchung zaehlt) — ausser mit
+   * `{ neu: true }`: der Server beginnt damit jeden Artefakt-Spielweg frisch (kein Rest aus einem abgebrochenen Lauf/Rollout).
+   */
+  goldAnkerOeffnen(playerIdx, cardName, { neu = false } = {}) {
+    const ps = this.gs?.players?.[playerIdx];
+    if (!ps || !cardName || (!neu && this._goldAnker(playerIdx, cardName))) return;
+    if (!this._goldAnkerMap) this._goldAnkerMap = new Map();
+    this._goldAnkerMap.set(this._goldAnkerKey(playerIdx, cardName), { bezugsGold: ps.gold || 0, turn: this.gs?.turn ?? null });
+  }
+
+  /** Zahlungsanker schliessen — einer Karte, oder ohne `cardName` alle des Spielers (Server nach jedem Artefakt-Spielweg). */
+  goldAnkerSchliessen(playerIdx, cardName) {
+    if (!this._goldAnkerMap) return;
+    if (cardName) { this._goldAnkerMap.delete(this._goldAnkerKey(playerIdx, cardName)); return; }
+    for (const k of [...this._goldAnkerMap.keys()]) if (k.startsWith(playerIdx + '|')) this._goldAnkerMap.delete(k);
+  }
+
+  /** Bezugsgold einer Zahlung: der offene Anker dieser Karte, sonst der aktuelle Kontostand. */
+  _goldBezug(playerIdx, cardName) {
+    const a = this._goldAnker(playerIdx, cardName);
+    return a ? a.bezugsGold : (this.gs?.players?.[playerIdx]?.gold || 0);
+  }
+
+  /**
+   * Bezugsgold der LETZTEN Buchung dieser Karte — fuer Aufpreise, die NACH dem Preis derselben Karte faellig werden
+   * (Cute Camera im Kettenfenster). Ohne passende Buchung (anderer Spieler/Karte/Zug) der aktuelle Kontostand.
+   */
+  goldBezugLetzterZahlung(playerIdx, cardName) {
+    const z = this._letzteGoldZahlung;
+    if (z && cardName && z.pi === playerIdx && z.cardName === cardName && z.turn === (this.gs?.turn ?? null)) return z.bezugsGold;
+    return this.gs?.players?.[playerIdx]?.gold || 0;
+  }
+
+  /**
+   * Tiefster Kontostand, den eine Zahlung erreichen darf: `min(0, Bezug) − Rahmen`. Ohne Kredit 0 bzw. (im Minus) der
+   * Bezug selbst, mit Kent ab >= 0 −20, mit Damage Fees −Infinity.
+   */
+  _goldBoden(playerIdx, cardName, bezugsGold) {
+    const bezug = Number.isFinite(bezugsGold) ? bezugsGold : this._goldBezug(playerIdx, cardName);
+    const limit = this.goldOverdraftLimit(playerIdx, cardName, bezug);
+    if (limit === Infinity) return -Infinity;
+    return Math.min(0, bezug) - limit;
   }
 
   /**
@@ -31387,7 +31482,13 @@ this._deathWatch = (this._deathWatchStack || []).length
     return !!this.gs?.players?.[playerIdx]?.goldLocked;
   }
 
-  canAffordGold(playerIdx, cost, cardName) {
+  /**
+   * @param {number} playerIdx
+   * @param {number} cost
+   * @param {string} [cardName] die zahlende Karte (Kreditrahmen, Zahlungsanker)
+   * @param {object} [opts] { bezugsGold } Kontostand zu Beginn der Zahlung, falls sie schon teilweise gebucht ist
+   */
+  canAffordGold(playerIdx, cost, cardName, opts = {}) {
     const ps = this.gs?.players?.[playerIdx];
     if (!ps) return false;
     const betrag = Number(cost) || 0;
@@ -31398,13 +31499,10 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (this.goldSpendBlocked(playerIdx)) return false;
     const gold = ps.gold || 0;
     if (gold >= betrag) return true;
-    // BASIS ist `max(0, gold)`, nicht `gold` (Als Korrektur 16.8.).
-    // Der Rahmen ist ein Betrag an NEUER Schuld, den eine einzelne
-    // Zahlung aufnehmen darf — nicht eine absolute Untergrenze. Wer
-    // schon bei −10 steht, darf mit Kent trotzdem noch 20 aufnehmen und
-    // landet bei −30. Es ist damit exakt dasselbe Mass wie in
-    // `_debt-o-tron-shared.excessSpent`: Betrag − max(0, GoldVorher).
-    return (Math.max(0, gold) + this.goldOverdraftLimit(playerIdx, cardName)) >= betrag;
+    // Kreditrahmen (Kent-Ruling 2.12.2026, ersetzt die „Korrektur 16.8."): der Rahmen gilt nur, wenn das Gold zu Beginn der
+    // Zahlung >= 0 ist — dann darf sie bis −Rahmen fuehren (5 Gold, Kent: bis 25 zahlbar → −20). Im Minus ist Kents Rahmen 0:
+    // Kosten > 0 sind unbezahlbar (Damage Fees finanziert sich selbst). Boden: `_goldBoden`.
+    return gold - betrag >= this._goldBoden(playerIdx, cardName, opts?.bezugsGold);
   }
 
   /**
@@ -31435,9 +31533,11 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!ps) return 0;
     if (this._kostenlosScope && this._kostenlosScope.pi === playerIdx) return Infinity;   // Gratis-Scope (kostenlosSpielen)
     if (this.goldSpendBlocked(playerIdx)) return 0;   // G1 (A09-11): Goldsperre - nichts ausgebbar
-    const limit = this.goldOverdraftLimit(playerIdx, cardName);
-    if (limit === Infinity) return Infinity;
-    return Math.max(0, ps.gold || 0) + limit;
+    // Derselbe Boden wie in `canAffordGold` (Kent nur ab Gold >= 0, Ruling 2.12.2026): bei >= 0 Gold + Rahmen, im Minus 0.
+    const gold = ps.gold || 0;
+    const boden = this._goldBoden(playerIdx, cardName);
+    if (boden === -Infinity) return Infinity;
+    return Math.max(0, gold, gold - boden);
   }
 
   /**
@@ -31623,33 +31723,54 @@ this._deathWatch = (this._deathWatchStack || []).length
    * NEGATIVES GOLD (v407): die Buchung klemmt nur noch dort, wo kein
    * Kreditrahmen greift. `opts.cardName` gibt der Rahmenrechnung die
    * zahlende Karte mit — „Debt-O-Tron Damage Fees" darf sich selbst
-   * immer bezahlen, Kent gibt 20 neue Schuld je Zahlung — auch aus dem
-   * Minus heraus (Als Ruling 16.8.).
+   * immer bezahlen (auch aus dem Minus), Kent gibt 20 neue Schuld, aber
+   * nur bei Gold >= 0 zu Beginn der Zahlung (Ruling 2.12.2026; die
+   * „Korrektur 16.8." — Kredit auch aus dem Minus — ist ersetzt).
    *
    * @param {number} playerIdx
    * @param {number} cost   Betrag; <= 0 ist ein No-op
-   * @param {object} [opts] { cardName } fuer den Kreditrahmen
+   * @param {object} [opts] { cardName } fuer den Kreditrahmen;
+   *   `teilzahlung: true` = erster Teil einer Zahlung, deren Rest
+   *   (derselbe Kartenname) spaeter gebucht wird (Zahlungsanker);
+   *   `bezugsGold` = Kontostand zu Beginn der Zahlung (ueberschreibt
+   *   den Anker)
    * @returns {Promise<number>} was wirklich abgezogen wurde
    */
   async _payCardCost(playerIdx, cost, opts = {}) {
     const ps = this.gs?.players?.[playerIdx];
     if (!ps) return 0;
     const betrag = Number(cost) || 0;
-    if (betrag <= 0) return 0;
-    if (this._kostenlosScope && this._kostenlosScope.pi === playerIdx) return 0;   // Gratis-Scope (kostenlosSpielen): nichts abbuchen
+    if (betrag <= 0 || (this._kostenlosScope && this._kostenlosScope.pi === playerIdx)) {   // nichts zu buchen (Gratis-Scope: kostenlosSpielen)
+      // Auch eine Nullbuchung ist eine Zahlung dieser Karte: sie schliesst einen offenen Anker bzw. hinterlaesst einen frischen
+      // geschlossenen (kein veralteter Bezug fuer einen nachgelagerten Aufpreis). Eine Teilzahlung von 0 oeffnet nichts.
+      if (opts.cardName && !opts.teilzahlung) {
+        this._letzteGoldZahlung = { pi: playerIdx, cardName: opts.cardName, bezugsGold: this._goldBezug(playerIdx, opts.cardName), turn: this.gs?.turn ?? null };
+        this.goldAnkerSchliessen(playerIdx, opts.cardName);
+      }
+      return 0;
+    }
     const vorher = ps.gold || 0;
     // Klemme nur so weit, wie KEIN Kreditrahmen greift (Debt-O-Tron).
-    // Ohne den Archetyp ist `limit` 0 und `boden` 0 — exakt das alte
-    // `Math.max(0, …)`. Mit Kredit darf die Buchung unter 0 gehen, aber
-    // hoechstens bis an den Rahmen.
-    const limit = this.goldOverdraftLimit(playerIdx, opts.cardName);
-    // Der Boden folgt derselben Rechnung wie `canAffordGold`: eine
-    // Zahlung darf hoechstens `max(0, gold) + limit` gross sein, das
-    // Ergebnis also nicht unter `min(0, gold) − limit` fallen. Bei
-    // Start >= 0 ist das schlicht −limit; aus dem Minus heraus wandert
-    // der Boden mit (−10 mit Rahmen 20 → Boden −30).
-    const boden = limit === Infinity ? -Infinity : (Math.min(0, vorher) - limit);
-    ps.gold = Math.max(boden, vorher - betrag);
+    // Ohne den Archetyp ist der Boden 0 — exakt das alte `Math.max(0, …)`.
+    // Mit Kredit darf die Buchung unter 0 gehen, aber hoechstens bis an
+    // den Rahmen. Der Boden ist derselbe wie in `canAffordGold`
+    // (`_goldBoden`): `min(0, Bezug) − Rahmen`. Kent-Ruling 2.12.2026
+    // (ersetzt die „Korrektur 16.8."): Kents Rahmen gibt es nur bei
+    // Bezug >= 0 — aus dem Minus heraus ist der Boden der Kontostand
+    // selbst, gebucht wird dann nichts (Damage Fees: −Infinity).
+    // Bezug = Kontostand vor der Zahlung bzw. vor ihrer ersten
+    // Teilbuchung (Zahlungsanker, siehe `_goldBezug`).
+    const karte = opts.cardName || null;
+    if (karte && opts.teilzahlung) this.goldAnkerOeffnen(playerIdx, karte);   // erster Teil einer Zahlung: Bezug festhalten
+    const bezug = Number.isFinite(opts.bezugsGold) ? opts.bezugsGold : this._goldBezug(playerIdx, karte);
+    const boden = this._goldBoden(playerIdx, karte, bezug);
+    ps.gold = Math.min(vorher, Math.max(boden, vorher - betrag));
+    // Zahlungsanker: eine Teilzahlung haelt ihn offen (der Rest derselben Karte rechnet gegen denselben Bezug), die regulaere
+    // Buchung (Grundpreis) schliesst ihn. Jede Buchung mit Kartennamen merkt sich ihren Bezug (`goldBezugLetzterZahlung`).
+    if (karte) {
+      this._letzteGoldZahlung = { pi: playerIdx, cardName: karte, bezugsGold: bezug, turn: this.gs?.turn ?? null };
+      if (!opts.teilzahlung) this.goldAnkerSchliessen(playerIdx, karte);
+    }
     const gezahlt = vorher - ps.gold;
     if (gezahlt <= 0) return 0;
     // ERST synchronisieren, DANN der Nach-Buchungs-Hook — gleiche
