@@ -41351,8 +41351,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     // pruefung muss also hier stehen. Fuer normale Creatures bleibt sie
     // dort, wo sie war.
     if (countsAsSummon && card.cardType !== 'Creature') {
-      // Aktionssperre: alles, was eine Aktion kostet, ist unbenutzbar.
-      if (me.actionLocked) return true;
+      // KEINE Aktionssperre hier: eine Artifact Creature wird in der Main Phase ohne Aktion gespielt („Placing Creatures still works"), und der Server
+      // (`doPlayArtifact`) laesst sie unter der Sperre zu. Die Zeile `if (me.actionLocked) return true;` graute z. B. die Debt-O-Tron-Modelle bei negativem
+      // Gold aus — genau dann, wenn sie ueberhaupt erst spielbar sind (Puzzle „Overdraft Protection").
       if (me.summonLocked) return true;
       if ((gameState.summonBlocked || []).includes(cardName)) return true;
     }
