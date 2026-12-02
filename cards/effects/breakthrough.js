@@ -14,7 +14,7 @@
 //    • verdeckte (oder durch „See through the Ruse" aufgedeckte) Karten in einer Surprise Zone — Instanzen mit `zone === 'surprise'`;
 //    • verdeckte Surprise-Creatures in den Support Zones eines Bakhm (`faceDown`);
 //    • OFFENE Surprises: Karten mit dem Untertyp „Surprise" in einer Support Zone (Surprise-Creatures, die nach ihrer Aktivierung auf dem Brett stehen).
-//  Eine Karte der Zone „surprise" gilt immer als Surprise, in einer Support Zone entscheidet der (wirksame) Untertyp. Unbewegliche Karten (`immovable`) und
+//  Es entscheidet der Untertyp „Surprise" (Ruling 2.12.2026: eine per Create Secret Room oder Ushabti verdeckt gelegte Nicht-Surprise ist kein Ziel; verdeckt in einer Support Zone nur eine Bakhm-Slot-Surprise, keine Rha'Bi-Karte). Unbewegliche Karten (`immovable`) und
 //  Cardinal Beasts sind keine Ziele. Verdeckte Karten werden dem Wähler nicht verraten (Name leer); nach dem Ablegen liegt sie offen in der Ablage.
 //
 //  ── ABLEGEN ─────────────────────────────────────────────────────────────
@@ -35,13 +35,16 @@ const SHATTER_MS = 560;      // die Scheibe birst bei ~460 ms der Animation (+10
 const DAUER_MS = 1100;       // Länge der Animation (deckt sich mit `breakthrough_shatter` im Client)
 const NACH_MS = 360;
 
+// ★ Ruling 2.12.2026 (Skeleton Archer: „Ja, Archer soll sie ausschließen"; Rha'Bi: „Nein, das ist nicht richtig"): nur echte Surprises —
+//   • Surprise Zone: Untertyp „Surprise" (eine per Create Secret Room verdeckt gelegte Nicht-Surprise ist keine; sie wird nicht gezeigt, Vorgabe 11.10.);
+//   • verdeckt in einer Support Zone: nur eine Bakhm-Slot-Surprise (`engine.istBakhmSlotSurprise`) — eine von Rha'Bi verdeckt gelegte Karte ist keine Surprise.
 function istSurpriseKarte(engine, inst) {
-  if (inst.zone === 'surprise') return true;
+  if (inst.zone === 'surprise') return String(engine._getCardDB()[inst.name]?.subtype || '').toLowerCase() === 'surprise';
   if (inst.zone !== 'support') return false;
+  if (inst.faceDown) return engine.istBakhmSlotSurprise(inst);
   const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];
   if (!cd) return false;
-  if (String(cd.subtype || '').toLowerCase() === 'surprise') return true;
-  return !!inst.faceDown && !!inst.loadScript?.()?.isSurprise;   // verdeckte Bakhm-Karte
+  return String(cd.subtype || '').toLowerCase() === 'surprise';
 }
 
 /** Alle Surprises auf der Seite eines Gegners von `pi`, als Zielobjekte der Zielwahl. */

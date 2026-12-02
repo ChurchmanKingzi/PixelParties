@@ -20,6 +20,14 @@
 //     ("as if placed in theirs"). Brain Spider's own presence /
 //     status is the gate, so the card script itself carries no
 //     special hook — the engine query owns the logic.
+//   • ★ Ruling 2.12.2026 (Spielgestalter: „Bakhms Support Zones gelten
+//     komplett als Surprise Zones, wenn Surprises face-down darin sind"):
+//     auch verdeckte Surprises in den Support Zones eines anderen Bakhm
+//     des Kontrolleurs sind Kandidaten. Sie werden über den normalen
+//     Bakhm-Slot-Weg aktiviert (`isBakhmSlot`: die Creature dreht sich an
+//     ihrem Platz um); die Stufe/Schule prüft der GEWÄHLTE Held. Die
+//     Vorprüfung der Schadenswege (`engine.surpriseFensterMoeglich`) öffnet
+//     das Fenster jetzt auch, wenn nur ein anderer Held eine Surprise hat.
 //   • While Brain Spider is Frozen / Stunned / Negated / Nulled the
 //     engine helper returns false, naturally silencing the cross-host
 //     clause (the `_controllerHasBrainSpider` guard checks `inst.counters`).

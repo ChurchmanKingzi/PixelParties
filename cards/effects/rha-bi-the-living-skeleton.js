@@ -34,6 +34,17 @@
 //  mit ihr, ueberlebt jeden Zonenwechsel und traegt den Leger, damit
 //  zwei Rha'Bi (beide Seiten) sich nicht in die Quere kommen.
 //
+//  ★ Ruling 2.12.2026 (Spielgestalter: „Nein, das ist nicht richtig"): eine so
+//  gelegte Karte ist KEINE Surprise — auch nicht in der Support Zone eines
+//  Bakhm und auch nicht, wenn sie eine Surprise-Creature ist. Sie ist eine
+//  bloße verdeckte Karte: belegt den Platz, hat keinen Effekt, ist nicht
+//  aktivierbar, zählt nirgends als Surprise (Detection, Breakthrough, Skeleton
+//  Archer, Trap Sabotage, Mizune, Kosten-Spinnen, Water Golem …). Die Engine
+//  erkennt das an der Marke (`engine.istBakhmSlotSurprise` → false bei
+//  `_rhabiPlaced`); deshalb wird die Marke erst NACH dem Verlassen der
+//  Support Zone entfernt. Rha'Bi legt nur in Zonen von Gegnerhelden; die
+//  Regel gilt aber unabhaengig von der Seite.
+//
 //  Die Instanz gehoert der GEGNERSEITE (`owner`, sonst landet sie im
 //  falschen Zonenspiegel), bleibt aber dem Leger als `originalOwner`
 //  zugeordnet — so gehen Ablage und Loeschung auf SEINE Stapel, und die
@@ -345,7 +356,6 @@ module.exports = {
 
         const zielOwner = inst.owner;
         const zielHeroIdx = inst.heroIdx;
-        delete inst.counters[MARKE];
 
         // ── ① Flug ───────────────────────────────────────────────────
         engine._broadcastEvent('play_pile_transfer', {
@@ -370,6 +380,7 @@ module.exports = {
         inst.zoneSlot = -1;
         inst.faceDown = false;
         engine._addCardToState(inst);
+        delete inst.counters[MARKE];   // erst jetzt (Ruling 2.12.2026): solange sie in der Support Zone lag, war sie keine Surprise
         engine.sync();
 
         // ── ③ Der zugehoerige Held nimmt seine 100 ───────────────────
@@ -424,12 +435,12 @@ module.exports = {
       if (liegend.length === 0) return;
 
       for (const inst of liegend) {
-        delete inst.counters[MARKE];
         // Loeschung geht auf den Stapel des LEGERS (`originalOwner`),
         // das macht `_addCardToState` von selbst.
         await engine.actionMoveCard(inst, 'deleted', -1, -1, {
           source: CARD_NAME, sourceOwner: pi,
         });
+        delete inst.counters[MARKE];   // erst nach dem Verlassen der Zone (Ruling 2.12.2026, s. Kopf)
       }
       engine.log('rhabi_wither', {
         player: engine.gs.players[pi]?.username, cards: liegend.length,

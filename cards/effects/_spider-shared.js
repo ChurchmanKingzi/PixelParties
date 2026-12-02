@@ -76,10 +76,11 @@ function listOwnFaceDownSurprises(engine, playerIdx, opts = {}) {
   // auch am geliehenen Helden (`seite` = Brettseite der Zone).
   // ★ Ruling 2.12.2026 (Spielgestalter: „Eine Surprise in einer Bakhm-Zone gilt als Surprise"): `engine.surprisesAufBrett` liefert zusätzlich die verdeckten
   // Surprises in den Support Zones eines Bakhm (auch bei eingefrorenem/betäubtem/negiertem Bakhm) — `zoneSlot` ≥ 0, `zoneType: 'support'`.
-  // Wie bisher zählt jede Karte einer Surprise Zone (die Zone hält nur Surprises — Create Secret Room ist hier nicht unterschieden worden).
+  // ★ Ruling 2.12.2026 (Skeleton Archer: „Ja, Archer soll sie ausschließen"): nur echte Surprises (Untertyp „Surprise") — eine per Create Secret Room verdeckt gelegte
+  // Nicht-Surprise ist keine „Surprise you control" (zählt nicht, nicht wählbar); eine von Rha'Bi gelegte Karte auch nicht (`istBakhmSlotSurprise`).
   // Welle 10 (Al, Q36: „ja, generell jede offene Surprise zählt“): für die Kosten „send N Surprises“ zählt auch eine OFFEN liegende
   // Surprise (Spider Silk Bridge bleibt aufgedeckt in der Surprise Zone). Ohne `includeFaceUp` bleibt es bei den verdeckten.
-  for (const e of engine.surprisesAufBrett({ kontrolleur: playerIdx, nurVerdeckt: !opts.includeFaceUp, nurSurprises: false })) {
+  for (const e of engine.surprisesAufBrett({ kontrolleur: playerIdx, nurVerdeckt: !opts.includeFaceUp })) {
     if (!e.inst) continue;   // the live instance is sent to discard later
     out.push({ inst: e.inst, heroIdx: e.heroIdx, cardName: e.cardName, seite: e.seite, zoneSlot: e.zoneSlot, isBakhmSlot: e.isBakhmSlot });
   }

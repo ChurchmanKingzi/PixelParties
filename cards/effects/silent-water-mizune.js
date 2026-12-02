@@ -213,6 +213,9 @@ function _getSurpriseTargets(engine, playerIdx) {
     const seite = e.seite ?? playerIdx;
     const hi = e.heroIdx;
     const cardName = e.cardName;
+    // ★ Ruling 2.12.2026 (Skeleton Archer: „Ja, Archer soll sie ausschließen"): nur echte Surprises — eine per Create Secret Room (oder Ushabti) verdeckt
+    // gelegte Nicht-Surprise ist keine „Surprise you control".
+    if (String(cardDB[cardName]?.subtype || '').toLowerCase() !== 'surprise') continue;
     const inst = engine.cardInstances.find(c =>
       c.owner === seite && c.zone === ZONES.SURPRISE && c.heroIdx === hi && c.name === cardName
     );
@@ -241,6 +244,8 @@ function _getSurpriseTargets(engine, playerIdx) {
       const inst = engine.cardInstances.find(c =>
         c.owner === playerIdx && c.zone === 'support' && c.heroIdx === hi && c.zoneSlot === si && c.name === cardName
       );
+      // ★ Ruling 2.12.2026 („Nein, das ist nicht richtig"): verdeckt zählt nur eine Bakhm-Slot-Surprise — eine von Rha'Bi verdeckt gelegte Karte ist keine Surprise.
+      if (inst?.faceDown && !engine.istBakhmSlotSurprise(inst)) continue;
       targets.push({
         id: `equip-${playerIdx}-${hi}-${si}`,
         type: 'equip',

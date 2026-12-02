@@ -119,6 +119,8 @@ function _getOppSurprises(engine, oppIdx) {
         c.owner === oppIdx && c.zone === 'support'
         && c.heroIdx === hi && c.zoneSlot === si && c.name === cardName
       );
+      // ★ Ruling 2.12.2026 („Nein, das ist nicht richtig"): verdeckt zählt nur eine Bakhm-Slot-Surprise — eine von Rha'Bi verdeckt gelegte Karte ist keine Surprise.
+      if (inst?.faceDown && !engine.istBakhmSlotSurprise(inst)) continue;
       targets.push({
         cardName,
         cardInstance: inst,
