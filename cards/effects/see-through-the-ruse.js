@@ -33,6 +33,7 @@ const DAUER_MS = 1100;       // Länge der Animation `ruse_peek` im Client (deck
 /** Ist `inst` eine verdeckte Surprise, die noch nicht bekannt ist? (Surprise Zone oder verdeckte Surprise-Creature in einer Support Zone) */
 function verdeckteUnbekannte(engine, inst) {
   if (!inst || inst._deathResolved || !inst.faceDown || inst.knownToOpponent) return false;
+  // Jede VERDECKTE Karte der Surprise Zone — Ruling 2.12.2026: auch eine Create-Secret-Room-/Ushabti-Karte gilt, solange verdeckt, als Surprise (`engine.zaehltAlsSurprise`).
   if (inst.zone === 'surprise') return true;
   if (inst.zone !== 'support') return false;
   // ★ Ruling 2.12.2026 („Nein, das ist nicht richtig"): verdeckt in einer Support Zone ist nur eine Bakhm-Slot-Surprise eine Surprise — keine von Rha'Bi gelegte Karte.

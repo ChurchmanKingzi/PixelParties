@@ -172,6 +172,8 @@ function _getEligibleTelekinesisTargets(engine, playerIdx) {
   for (const { seite, heroIdx: hi, cardName } of _regulaereZonen(engine, playerIdx)) {
     const script = loadCardEffect(cardName);
     if (!script?.isSurprise) continue;
+    // Ruling 2.12.2026: eine Create-Secret-Room-/Ushabti-Karte zählt als Surprise, ist aber nur mit eigenem Untertyp „Surprise" aktivierbar — sonst nicht anbieten.
+    if (!engine.alsSurpriseAktivierbar(cardName)) continue;
     if (script.canTelekinesisActivate === false) continue;
     if (typeof script.canTelekinesisActivate === 'function' && !script.canTelekinesisActivate(engine, playerIdx)) continue;
 
