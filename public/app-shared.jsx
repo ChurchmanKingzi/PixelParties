@@ -3938,6 +3938,15 @@ const ZONE_ANIM_SFX = {
     { name: 'elem_ice',     opts: { rate: 0.9,  volume: 1.3, delay: 1150, category: null, dedupe: 0 } },
     { name: 'heavy_impact', opts: { rate: 1.3,  volume: 0.8, delay: 1180, category: null, dedupe: 0 } },
   ],
+  // Forbidden Zone (2.12.2026) — die Kugel zischt los, die dunkle Zone schwillt dröhnend über die Gegnerseite, beim Schaden (~1150 ms) der Einschlag, dann Zerfall.
+  forbidden_zone: [
+    { name: 'elem_dark',    opts: { rate: 1.3,  volume: 0.8 } },
+    { name: 'elem_dark',    opts: { rate: 0.6,  volume: 1.2, delay: 380,  category: null, dedupe: 0 } },
+    { name: 'negate',       opts: { rate: 0.7,  volume: 0.7, delay: 700,  category: null, dedupe: 0 } },
+    { name: 'heavy_impact', opts: { rate: 0.6,  volume: 1.0, delay: 1150, category: null, dedupe: 0 } },
+    { name: 'elem_dark',    opts: { rate: 0.85, volume: 0.9, delay: 1170, category: null, dedupe: 0 } },
+    { name: 'status_remove', opts: { rate: 0.7, volume: 0.6, delay: 1680, category: null, dedupe: 0 } },
+  ],
   // Potion Juggler (10.10.) — jonglierte Traenke: Mischen und Klirren der Flaschen, ein heller Biomancy-Ton, wenn die Karten fliegen (~900 ms).
   potion_juggle: [
     { name: 'shuffle',        opts: { rate: 1.3, volume: 0.8 } },
