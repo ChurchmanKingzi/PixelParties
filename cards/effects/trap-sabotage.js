@@ -7,9 +7,9 @@
 //   their discard pile. If the user has at least Destruction Magic 1, this counts as an additional Action."
 //
 //  ── ZIELE: VERDECKTE SURPRISES, DIE DER GEGNER KONTROLLIERT ──────────────
-//  • Karten in einer Surprise Zone, die verdeckt liegen (`faceDown`) und den Untertyp „Surprise" tragen — nach KONTROLLE (`engine._getAllSurpriseEntries`: auch die Zone eines
+//  • Karten in einer Surprise Zone, die verdeckt liegen (`faceDown`) und den Untertyp „Surprise" tragen — nach KONTROLLE (`engine.surprisesAufBrett`: auch die Zone eines
 //    Helden, den der Gegner gerade geliehen hat);
-//  • verdeckte Surprise-Creatures in den Support Zones eines Bakhm („face-down Surprise" auch dort).
+//  • verdeckte Surprise-Creatures in den Support Zones eines Bakhm („face-down Surprise" auch dort; Ruling 2.12.2026: auch bei eingefrorenem/betäubtem/negiertem Bakhm).
 //  NICHT wählbar: offene Karten (Spider Silk Bridge, Glass Wall und andere, die nach der Aktivierung offen liegen bleiben — der Text sagt „face-down"), festgesetzte
 //  (`immovable`) Karten und Cardinal Beasts. Eine verdeckte Nicht-Surprise (Create Secret Room) ist keine Surprise: wie bei Detection (Al, Q163) wird sie dem Wirker einmal gezeigt
 //  (er bestätigt wie bei einer Suche), bleibt verdeckt liegen und ist kein Ziel. Die Namen verdeckter Ziele sieht der Wähler nicht (Name leer); erst in der Ablage liegt die Karte offen.
@@ -48,36 +48,30 @@ const BRAND_MS = 1130;       // die Karte ist verkohlt (Animation ~1030 ms + 100
 const DAUER_MS = 1800;       // Länge der Animation (deckt sich mit `trap_burn` im Client)
 const NACH_MS = 560;         // Asche noch ein Stück aufsteigen lassen, bevor der Zauber endet
 
-/** Hat die Karte den Untertyp „Surprise"? (Create Secret Room legt auch Nicht-Surprises verdeckt in die Zone.) */
-function istSurpriseName(engine, name) {
-  return String(engine._getCardDB()[name]?.subtype || '').toLowerCase() === 'surprise';
-}
-
-/** Alle wählbaren verdeckten Surprises, die ein Gegner von `pi` kontrolliert, als Zielobjekte der Zielwahl. */
+/**
+ * Alle wählbaren verdeckten Surprises, die ein Gegner von `pi` kontrolliert, als Zielobjekte der Zielwahl.
+ * ★ Ruling 2.12.2026 („Eine Surprise in einer Bakhm-Zone gilt als Surprise"): `engine.surprisesAufBrett` — die Bakhm-Slots OHNE die Statussperre des Aktivierens
+ * (`_getAllSurpriseEntries` ließ sie bei eingefrorenem/betäubtem/negiertem Bakhm weg, dann war die Karte kein Ziel).
+ */
 function surpriseZiele(engine, pi) {
   const out = [];
-  for (const oi of engine.opponentsOf(pi)) {
-    for (const e of engine._getAllSurpriseEntries(oi)) {
-      const seite = e.seite ?? oi;
-      const inst = e.isBakhmSlot
-        ? engine.cardInstances.find(c => c.owner === seite && c.zone === 'support' && c.heroIdx === e.heroIdx && c.zoneSlot === e.zoneSlot && c.name === e.cardName)
-        : engine.cardInstances.find(c => c.owner === seite && c.zone === 'surprise' && c.heroIdx === e.heroIdx && c.name === e.cardName);
-      if (!inst || !inst.faceDown) continue;                                // „face-down": offen liegende Karten sind kein Ziel
-      if (inst.counters?.immovable || inst.counters?._cardinalImmune) continue;
-      if (!e.isBakhmSlot && !istSurpriseName(engine, inst.name)) continue;  // verdeckte Nicht-Surprise (Create Secret Room)
-      if (e.isBakhmSlot) {
-        out.push({
-          id: `equip-${seite}-${inst.heroIdx}-${inst.zoneSlot}`, type: 'equip', zoneType: 'support',
-          owner: seite, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot, cardName: '',
-          cardInstance: inst, _cardInstance: inst, controller: oi,
-        });
-      } else {
-        out.push({
-          id: `surprise-${seite}-${inst.heroIdx}`, type: 'surprise', zoneType: 'surprise',
-          owner: seite, heroIdx: inst.heroIdx, cardName: '',
-          cardInstance: inst, _cardInstance: inst, controller: oi,
-        });
-      }
+  for (const e of engine.surprisesAufBrett({ kontrolleur: engine.opponentsOf(pi) })) {   // nur verdeckte Karten mit Untertyp „Surprise" (Create Secret Room: siehe unten)
+    const inst = e.inst;
+    if (!inst || !inst.faceDown) continue;                                // „face-down": offen liegende Karten sind kein Ziel
+    if (inst.counters?.immovable || inst.counters?._cardinalImmune) continue;
+    const seite = e.seite;
+    if (e.isBakhmSlot) {
+      out.push({
+        id: e.zielId, type: 'equip', zoneType: 'support',
+        owner: seite, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot, cardName: '',
+        cardInstance: inst, _cardInstance: inst, controller: e.kontrolleur,
+      });
+    } else {
+      out.push({
+        id: e.zielId, type: 'surprise', zoneType: 'surprise',
+        owner: seite, heroIdx: inst.heroIdx, cardName: '',
+        cardInstance: inst, _cardInstance: inst, controller: e.kontrolleur,
+      });
     }
   }
   return out;
@@ -86,14 +80,9 @@ function surpriseZiele(engine, pi) {
 /** Verdeckte Nicht-Surprises in den Surprise Zones der Gegner (Create Secret Room): werden dem Wirker einmal gezeigt, sind aber kein Ziel. */
 function versteckteNichtSurprises(engine, pi) {
   const out = [];
-  for (const oi of engine.opponentsOf(pi)) {
-    for (const e of engine._getAllSurpriseEntries(oi)) {
-      if (e.isBakhmSlot) continue;
-      const seite = e.seite ?? oi;
-      const inst = engine.cardInstances.find(c => c.owner === seite && c.zone === 'surprise' && c.heroIdx === e.heroIdx && c.name === e.cardName);
-      if (!inst || !inst.faceDown) continue;
-      if (!istSurpriseName(engine, inst.name)) out.push({ cardName: inst.name, seite, heroIdx: e.heroIdx, oi });
-    }
+  for (const e of engine.surprisesAufBrett({ kontrolleur: engine.opponentsOf(pi), nurSurprises: false, mitBakhm: false })) {
+    if (e.istSurprise || !e.inst) continue;
+    out.push({ cardName: e.inst.name, seite: e.seite, heroIdx: e.heroIdx, oi: e.kontrolleur });
   }
   return out;
 }

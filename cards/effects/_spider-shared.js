@@ -74,21 +74,14 @@ function listOwnFaceDownSurprises(engine, playerIdx, opts = {}) {
   if (!engine.gs.players[playerIdx]) return out;
   // Als Vorgabe 29.9.: „Surprises you control" — Zonen nach Kontrolle,
   // auch am geliehenen Helden (`seite` = Brettseite der Zone).
-  for (const e of engine._getAllSurpriseEntries(playerIdx)) {
-    if (e.isBakhmSlot) continue;
-    const seite = e.seite ?? playerIdx;
-    const hi = e.heroIdx;
-    const cardName = e.cardName;
-    // Find the live instance to send to discard later.
-    const inst = engine.cardInstances.find(c =>
-      c.owner === seite
-      && c.zone === 'surprise' && c.heroIdx === hi && c.name === cardName
-    );
-    if (!inst) continue;
-    // Welle 10 (Al, Q36: „ja, generell jede offene Surprise zählt“): für die Kosten „send N Surprises“ zählt auch eine OFFEN liegende
-    // Surprise (Spider Silk Bridge bleibt aufgedeckt in der Surprise Zone). Ohne `includeFaceUp` bleibt es bei den verdeckten.
-    if (!inst.faceDown && !opts.includeFaceUp) continue;
-    out.push({ inst, heroIdx: hi, cardName, seite });
+  // ★ Ruling 2.12.2026 (Spielgestalter: „Eine Surprise in einer Bakhm-Zone gilt als Surprise"): `engine.surprisesAufBrett` liefert zusätzlich die verdeckten
+  // Surprises in den Support Zones eines Bakhm (auch bei eingefrorenem/betäubtem/negiertem Bakhm) — `zoneSlot` ≥ 0, `zoneType: 'support'`.
+  // Wie bisher zählt jede Karte einer Surprise Zone (die Zone hält nur Surprises — Create Secret Room ist hier nicht unterschieden worden).
+  // Welle 10 (Al, Q36: „ja, generell jede offene Surprise zählt“): für die Kosten „send N Surprises“ zählt auch eine OFFEN liegende
+  // Surprise (Spider Silk Bridge bleibt aufgedeckt in der Surprise Zone). Ohne `includeFaceUp` bleibt es bei den verdeckten.
+  for (const e of engine.surprisesAufBrett({ kontrolleur: playerIdx, nurVerdeckt: !opts.includeFaceUp, nurSurprises: false })) {
+    if (!e.inst) continue;   // the live instance is sent to discard later
+    out.push({ inst: e.inst, heroIdx: e.heroIdx, cardName: e.cardName, seite: e.seite, zoneSlot: e.zoneSlot, isBakhmSlot: e.isBakhmSlot });
   }
   return out;
 }
@@ -124,6 +117,7 @@ async function paySurpriseCostToSummon(engine, playerIdx, count, sourceCardName,
       owner: s.seite ?? playerIdx,   // 29.9.: Brettseite der Zone
       heroIdx: s.heroIdx,
       instId: s.inst.id,
+      ...(s.isBakhmSlot ? { zoneSlot: s.zoneSlot } : {}),   // Ruling 2.12.2026: verdeckte Surprise in Bakhms Support Zone — der Client markiert den Support-Slot
     })),
     selectCount: count,
     minSelect: count,
@@ -154,16 +148,25 @@ async function paySurpriseCostToSummon(engine, playerIdx, count, sourceCardName,
     const inst = pick.instId != null
       ? engine.cardInstances.find(c => c.id === pick.instId)
       : null;
-    if (!inst || inst.zone !== 'surprise') continue;
-    // KEIN eigener play_pile_transfer: `actionDestroyCard` sendet den
-    // zonenverankerten Flug selbst, und zwar erst nach allen
-    // Abbruchpfaden. Der Broadcast hier lief davor — Doppelflug im
-    // Normalfall, Geisterflug bei abgewehrter Zerstörung.
-    await engine.actionDestroyCard(
-      { name: sourceCardName, owner: playerIdx },
-      inst,
-      { toPile: 'discard' },
-    );
+    if (!inst) continue;
+    // Nur, was noch als Surprise angeboten wurde (Surprise Zone oder verdeckt im Bakhm-Slot) — und dem Zahlenden gehört.
+    if (!available.some(a => a.inst.id === inst.id)) continue;
+    if (inst.zone === 'surprise') {
+      // KEIN eigener play_pile_transfer: `actionDestroyCard` sendet den
+      // zonenverankerten Flug selbst, und zwar erst nach allen
+      // Abbruchpfaden. Der Broadcast hier lief davor — Doppelflug im
+      // Normalfall, Geisterflug bei abgewehrter Zerstörung.
+      await engine.actionDestroyCard(
+        { name: sourceCardName, owner: playerIdx },
+        inst,
+        { toPile: 'discard' },
+      );
+    } else if (inst.zone === 'support' && inst.faceDown) {
+      // Ruling 2.12.2026: verdeckte Surprise aus Bakhms Support Zone — abgelegt (nicht „besiegt"), Flug aus dem Support-Slot.
+      await engine.sendBoardCardToDiscard(inst, { source: { name: sourceCardName, owner: playerIdx, controller: playerIdx }, sourceName: sourceCardName, sourceOwner: playerIdx });
+    } else {
+      continue;
+    }
     if (i < picks.length - 1) await engine._delay(STAGGER_MS);
   }
   } finally { engine.endDestroyScope(); }

@@ -16815,16 +16815,17 @@ class GameEngine {
     }
   }
 
-  async _fireBoardSentToDiscard({ cardName, ownerIdx, fromZone, fromHeroIdx, zoneSlot, source, sourceOwner }) {
+  async _fireBoardSentToDiscard({ cardName, ownerIdx, fromZone, fromHeroIdx, zoneSlot, source, sourceOwner, alsSurprise }) {
     if (this._aborted) return;
     // v730: Ging eine SURPRISE per Effekt ab, oeffnet das zusaetzlich
     // das Fenster fuer Karten, die auf genau das reagieren (Water
     // Golem). Laeuft VOR dem Eigen-Hook der abgelegten Karte und
     // unabhaengig davon, ob diese ueberhaupt einen hat.
-    if (fromZone === ZONES.SURPRISE) {
+    // Ruling 2.12.2026: auch eine verdeckte Surprise aus Bakhms Support Zone (`alsSurprise`, vom Aufrufer VOR dem Zonenwechsel bestimmt).
+    if (fromZone === ZONES.SURPRISE || alsSurprise) {
       try {
         await this._checkSurpriseOnSurpriseDiscarded({
-          zoneOwner: ownerIdx, fromHeroIdx, zoneSlot,
+          zoneOwner: ownerIdx, fromHeroIdx, zoneSlot, fromZone,
           cardName, source: source || null,
           sourceOwner: (typeof sourceOwner === 'number') ? sourceOwner : null,
         });
@@ -17275,6 +17276,8 @@ class GameEngine {
       && opts.toPlayer !== (cardInstance.controller ?? cardInstance.owner)) ? opts.toPlayer : null;
     const _herkunftVorWechsel = cardInstance.originalOwner ?? cardInstance.owner;
     const _brettSeiteVorher = fromZone === ZONES.SUPPORT ? this.physicalSide(cardInstance) : (cardInstance.controller ?? cardInstance.owner);   // W74c (Wendy): Brettseite VOR dem Zonenwechsel
+    const _warBakhmSurprise = fromZone === ZONES.SUPPORT && this.istBakhmSlotSurprise(cardInstance);   // Ruling 2.12.2026: verdeckte Surprise in Bakhms Support Zone ist eine Surprise (Water Golem)
+    const _bakhmVonSlot = cardInstance.zoneSlot;
     // W64c (Al 23.10.2026: „Bounce geht an den aktuellen Kontrolleur"): Brett → HAND geht in die Hand des KONTROLLEURS (auch gestohlen/uebernommen);
     // die Herkunft bleibt (Platzmarke unten), spaeteres Abwerfen/Loeschen/Spielen/Mischen geht in die Stapel des Besitzers. Brett → Ablage/Loeschstapel/Deck
     // einer gestohlenen/uebernommenen Karte geht dagegen zum BESITZER (W63c, Al: „IMMER in die Stapel des permanenten Besitzers").
@@ -17646,8 +17649,9 @@ this._deathWatch = (this._deathWatchStack || []).length
       await this._fireBoardSentToDiscard({
         cardName: cardInstance.name,
         ownerIdx: cardInstance.controller ?? cardInstance.owner,
-        fromZone, fromHeroIdx, zoneSlot: cardInstance.zoneSlot,
+        fromZone, fromHeroIdx, zoneSlot: _warBakhmSurprise ? _bakhmVonSlot : cardInstance.zoneSlot,   // Bakhm-Slot: Platz VOR dem Zonenwechsel
         source: _src, sourceOwner: _srcOwner,
+        alsSurprise: _warBakhmSurprise,
       });
     }
 
@@ -40231,6 +40235,10 @@ this._deathWatch = (this._deathWatchStack || []).length
    * erst die eigene Spalte, dann geliehene Gegnerhelden. `seite` =
    * Brettseite der Zone. Bakhm-Slots bleiben auf der eigenen Spalte
    * (Kreaturen gehen nicht mit dem Helden mit).
+   *
+   * NUR FUERS AKTIVIEREN: Bakhm-Slots fehlen bei totem, eingefrorenem, betaeubtem/umsponnenem oder negiertem Bakhm (er kann sie dann
+   * nicht ausloesen). Ob eine Karte als Surprise EXISTIERT, zaehlt, waehlbar ist, abgelegt/aufgedeckt werden kann, sagt
+   * `surprisesAufBrett` (Ruling 2.12.2026: „Eine Surprise in einer Bakhm-Zone gilt als Surprise").
    */
   _getAllSurpriseEntries(playerIdx) {
     const ps = this.gs.players[playerIdx];
@@ -40285,6 +40293,98 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
 
     return entries;
+  }
+
+  /**
+   * ★ Ruling 2.12.2026 (Spielgestalter): „Bakhm-Support-Zone-Surprises sollen global generell als Surprises gelten! Eine Surprise in einer Bakhm-Zone gilt als Surprise."
+   * Ist `inst` eine verdeckte Surprise in der Support Zone eines Bakhm (`isBakhmHero`)? Untertyp „Surprise" (Datenbank), verdeckt, Wirt ist ein Bakhm — UNABHÄNGIG von dessen
+   * Zustand (eingefroren, betäubt, negiert, besiegt): die Karte liegt weiter verdeckt als Surprise da. Nur das AKTIVIEREN hängt am Zustand (`_getAllSurpriseEntries`).
+   */
+  istBakhmSlotSurprise(inst) {
+    if (!inst || inst.zone !== ZONES.SUPPORT || !inst.faceDown) return false;
+    if (String(this._getCardDB()[inst.name]?.subtype || '').toLowerCase() !== 'surprise') return false;
+    const seite = this.physicalSide(inst);
+    const hero = this.gs.players[seite]?.heroes?.[inst.heroIdx];
+    if (!hero?.name) return false;
+    return !!this.heroScript(hero)?.isBakhmHero;
+  }
+
+  /**
+   * ★ Ruling 2.12.2026 (siehe `istBakhmSlotSurprise`): ALLE Surprises auf dem Brett — für Effekte, die Surprises zählen, wählen, ablegen, aufdecken, zurücknehmen, ansehen …
+   * NICHT für das Aktivieren (dafür bleibt `_getAllSurpriseEntries` mit seiner Statussperre der Bakhm-Slots).
+   *   • reguläre Surprise Zones nach KONTROLLE (`surpriseKontrolleur`, wie `_getAllSurpriseEntries`; `seite` = Brettseite der Zone);
+   *   • verdeckte Surprises in Bakhm-Support-Zones (`istBakhmSlotSurprise`), Kontrolleur = Kontrolleur der Karte (Kreaturen gehen nicht mit dem Helden mit).
+   * opts:
+   *   kontrolleur  — Spielerindex (oder Liste); ohne Angabe: alle Spieler.
+   *   nurVerdeckt  — Vorgabe true: offen liegende Karten der Surprise Zones (Spider Silk Bridge, Glass Wall nach der Aktivierung) weglassen.
+   *   nurSurprises — Vorgabe true: verdeckte Nicht-Surprises der Surprise Zones (Create Secret Room, Untertyp ≠ Surprise) weglassen; mit false bleiben sie mit `istSurprise: false` dabei.
+   *   mitBakhm     — Vorgabe true.
+   * Eintrag: { inst, cardName, seite, heroIdx, zoneSlot (-1 in der Surprise Zone), zoneType: 'surprise'|'support', isBakhmSlot, kontrolleur, faceDown, istSurprise,
+   *            zielId / zielTyp — die Ziel-ID, die der Client anklickt (`surprise-<seite>-<hi>` bzw. `equip-<seite>-<hi>-<slot>`, Typ 'surprise' bzw. 'equip') }.
+   */
+  surprisesAufBrett(opts = {}) {
+    const nurVerdeckt = opts.nurVerdeckt !== false;
+    const nurSurprises = opts.nurSurprises !== false;
+    const mitBakhm = opts.mitBakhm !== false;
+    const k = opts.kontrolleur;
+    const kontrolleurOk = (x) => k == null || (Array.isArray(k) ? k.includes(x) : k === x);
+    const db = this._getCardDB();
+    const istSurpriseName = (n) => String(db[n]?.subtype || '').toLowerCase() === 'surprise';
+    const out = [];
+    const n = this.playerCount();
+    // Reguläre Surprise Zones (nach Kontrolle des Helden)
+    for (let seite = 0; seite < n; seite++) {
+      const sps = this.gs.players[seite];
+      if (!sps) continue;
+      for (let hi = 0; hi < (sps.heroes || []).length; hi++) {
+        const zone = sps.surpriseZones?.[hi] || [];
+        if (zone.length === 0) continue;
+        const kontrolleur = this.surpriseKontrolleur(seite, hi);
+        if (!kontrolleurOk(kontrolleur)) continue;
+        const cardName = zone[0];
+        const inst = this.cardInstances.find(c => c.owner === seite && c.zone === ZONES.SURPRISE && c.heroIdx === hi && c.name === cardName) || null;
+        const faceDown = inst ? !!inst.faceDown : true;
+        if (nurVerdeckt && !faceDown) continue;
+        const istSurprise = istSurpriseName(cardName);
+        if (nurSurprises && !istSurprise) continue;
+        out.push({
+          inst, cardName, seite, heroIdx: hi, zoneSlot: -1, zoneType: 'surprise', isBakhmSlot: false,
+          kontrolleur, faceDown, istSurprise, zielId: `surprise-${seite}-${hi}`, zielTyp: 'surprise',
+        });
+      }
+    }
+    // Verdeckte Surprises in Bakhm-Support-Zones (ohne Statussperre)
+    if (mitBakhm) {
+      for (const inst of this.cardInstances) {
+        if (!this.istBakhmSlotSurprise(inst)) continue;
+        const kontrolleur = this.kontrolleurVon(inst);
+        if (!kontrolleurOk(kontrolleur)) continue;
+        const seite = this.physicalSide(inst);
+        out.push({
+          inst, cardName: inst.name, seite, heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot, zoneType: 'support', isBakhmSlot: true,
+          kontrolleur, faceDown: true, istSurprise: true, zielId: `equip-${seite}-${inst.heroIdx}-${inst.zoneSlot}`, zielTyp: 'equip',
+        });
+      }
+    }
+    return out;
+  }
+
+  /**
+   * Eine Surprise vom Brett in die Ablage (Eintrag aus `surprisesAufBrett` oder Instanz): Surprise Zone über `actionDestroyCard` (Fenster „von deiner Seite abgelegt",
+   * `onSurpriseDiscarded`, Aquatic-Reiter), Bakhm-Slot über `sendBoardCardToDiscard` (abgelegt, nicht „besiegt"; Flug aus dem Support-Slot). Liefert true, wenn die Karte die Zone verließ.
+   */
+  async surpriseInAblage(eintragOderInst, quelle, opts = {}) {
+    const inst = eintragOderInst?.inst !== undefined && eintragOderInst?.zoneType ? eintragOderInst.inst : eintragOderInst;
+    if (!inst) return false;
+    const vorher = inst.zone;
+    if (vorher === ZONES.SURPRISE) {
+      await this.actionDestroyCard(quelle, inst, { sourceName: opts.sourceName ?? quelle?.name, ...(opts.destroyOpts || {}) });
+    } else if (vorher === ZONES.SUPPORT) {
+      await this.sendBoardCardToDiscard(inst, { source: quelle, sourceName: opts.sourceName ?? quelle?.name, sourceOwner: opts.sourceOwner ?? quelle?.controller ?? quelle?.owner });
+    } else {
+      return false;
+    }
+    return inst.zone !== vorher;
   }
 
   /**
@@ -40814,10 +40914,11 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!Number.isInteger(ownerIdx) || ownerIdx < 0) return null;
     const heldName = this.gs.players[ownerIdx]?.heroes?.[info.fromHeroIdx]?.name || 'a Hero';
     // Als Vorgabe 29.9.: die Zone gehoerte dem Kontrolleur ihres Helden.
-    const reaktor = info.fromHeroIdx >= 0 ? this.surpriseKontrolleur(ownerIdx, info.fromHeroIdx) : ownerIdx;
+    // Ruling 2.12.2026: eine Surprise aus Bakhms Support Zone gehoert dem Kontrolleur der KARTE (`ownerIdx`; Kreaturen gehen nicht mit dem Helden mit).
+    const reaktor = info.fromZone === ZONES.SUPPORT ? ownerIdx : (info.fromHeroIdx >= 0 ? this.surpriseKontrolleur(ownerIdx, info.fromHeroIdx) : ownerIdx);
     info = { ...info, zoneController: reaktor };
     return this._scanSurpriseEntriesForPlayer(reaktor, 'surpriseSurpriseDiscardedTrigger', info, {
-      message: () => `${info.cardName} was sent from ${heldName}'s Surprise Zone to the discard pile!`,
+      message: () => `${info.cardName} was sent from ${heldName}'s ${info.fromZone === ZONES.SUPPORT ? 'Support' : 'Surprise'} Zone to the discard pile!`,
       showCard: info.cardName,
     });
   }
@@ -47268,7 +47369,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     // ★ W20c: ein übernommener Held (`reaktor` ≠ Brettseite) wirkt mit SEINEN Schulen/Stufen, aber die Hand/Rabatte des Kontrolleurs gelten (W16a Frage 6).
     const _lvQuelle = reaktor !== playerIdx ? { levelSourcePi: reaktor } : undefined;
     // 24.10. (Reverse Trap): eine verdeckt gelegte Surprise mit Stufe-0-Marke („its level becomes 0 … on the board") braucht keine Stufe.
-    const _stufeNullBrett = !opts.spellInHand && this.cardInstances.some(c => c.name === cardName && c.zone === ZONES.SURPRISE && c.heroIdx === heroIdx && this.physicalSide(c) === playerIdx && c.counters?._rtLevel0);
+    // Ruling 2.12.2026: auch eine verdeckte Surprise in Bakhms Support Zone liegt „on the board" (`opts.isBakhmSlot`).
+    const _stufeNullBrett = !opts.spellInHand && this.cardInstances.some(c => c.name === cardName && (c.zone === ZONES.SURPRISE || (opts.isBakhmSlot && c.zone === ZONES.SUPPORT && c.faceDown)) && c.heroIdx === heroIdx && this.physicalSide(c) === playerIdx && c.counters?._rtLevel0);
     // Als Ruling (Al 26.10., Spider Hive „nur die auf dem Board"): die Stufe einer VERDECKT LIEGENDEN Surprise wird mit `surpriseAufBrett` ausgewertet —
     // nur dann senkt Spider Hive sie (nie die Handkopie). Hand-Reaktionsfenster (`spellInHand`) sind keine Brett-Surprises.
     const _lvEval = !opts.spellInHand ? { surpriseAufBrett: true } : undefined;
@@ -47797,7 +47899,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         _surpriseKette = await this.executeCardWithChain({
           cardName, owner: steuerer, cardType: 'Surprise', goldCost: 0, heroIdx,
           casterOwner: playerIdx, casterCheck: false, resolve: null, fromBoard: true,
-          isSurpriseActivation: true, surpriseHost: { owner: playerIdx, heroIdx: hostHeroIdx },
+          isSurpriseActivation: true, surpriseHost: { owner: playerIdx, heroIdx: hostHeroIdx, ...(isBakhmSlot ? { zoneSlot: bakhmZoneSlot } : {}) },   // Bakhm-Slot: `zoneSlot` = Support-Slot (Bilder der Antworten)
         });
       } finally {
         this._inReactionCheck = _aeussereS;
