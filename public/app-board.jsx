@@ -2546,16 +2546,18 @@ const ZW_RAND = 10;
 function _ppZielwahlLage(el, st, phone) {
   const sc = document.querySelector('.board-center');
   if (!sc) return null;
-  let l = Infinity, t = Infinity, rr = -Infinity, b = -Infinity, nurHelden = true;
+  let l = Infinity, t = Infinity, rr = -Infinity, b = -Infinity, mitHelden = false;
   sc.querySelectorAll(ZW_ZIEL_SEL).forEach((z) => {
     if (el.contains(z)) return;
     const q = _ppUnskaliertesRechteck(z);
     if (!q.height || !q.width) return;
-    if (!z.hasAttribute('data-hero-zone')) nurHelden = false;
+    if (z.hasAttribute('data-hero-zone')) mitHelden = true;
     l = Math.min(l, q.left); t = Math.min(t, q.top); rr = Math.max(rr, q.right); b = Math.max(b, q.bottom);
   });
   if (!isFinite(l)) return null;
-  if (!phone && nurHelden) return null;
+  // Desktop: steht unter den Zielen auch nur EIN Held, bleibt das Fenster zwischen den mittleren Helden (Al, 2.12.2026, Mr. Jiggles: „Helden UND Kreaturen" —
+  // das Rechteck aller Ziele reichte bis zur oberen Kreaturenreihe, das Fenster sass viel zu weit oben). Nur reine Nicht-Helden-Zielwahlen setzen sich an die Ziele.
+  if (!phone && mitHelden) return null;
   const pr = el.getBoundingClientRect();
   const ph = pr.height;
   const bandT = (phone ? _ppCamVarPx('--mob-opphand-h') : 0) + ZW_RAND, bandB = window.innerHeight - (phone ? _ppCamVarPx('--mob-mehand-h') : 0) - ZW_RAND;
@@ -2630,7 +2632,11 @@ function DraggablePanel({ children, className, style, zielwahl }) {
       const el = panelRef.current;
       if (el) {
         const phone = !!(window.ppIsPhone && window.ppIsPhone());
-        const p = _ppZielwahlLage(el, kst, phone);
+        let p = _ppZielwahlLage(el, kst, phone);
+        // KLEBRIG (Al, 2.12.2026, Mr. Jiggles: „springt erst an seine Position, wenn man zwei Ziele ausgewählt hat"): ist die Auswahl voll, verschwinden die
+        // Ziel-Markierungen und die Lage fiele auf die Mitte zwischen den Helden zurück — das Fenster sprang. Einmal an den Zielen bestimmt, bleibt es dort.
+        if (p) kst.letzteLage = p;
+        else if (kst.letzteLage && !document.querySelector(ZW_ZIEL_SEL.split(',').map(x => '.board-center ' + x.trim()).join(','))) p = kst.letzteLage;
         if (p) {
           if (phone) kst.genutzt = true;
           const rand = 8, bw = el.getBoundingClientRect().width;
