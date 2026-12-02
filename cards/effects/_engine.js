@@ -48861,6 +48861,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       }
     } else {
       ps.spellsPlayedThisTurn = (ps.spellsPlayedThisTurn || 0) + 1;
+      if (karte) ps.spellsPlayedThisGame = (ps.spellsPlayedThisGame || 0) + 1;   // ganzes Spiel (Begin the Race!: „first Spell you played this game“): nur gespielte Spell-KARTEN, keine als Spell zählenden Effekte
       if (!karte && !surprise && ps._spellLockTurn === gs.turn && ps._silenceBonusSpell === gs.turn) ps._silenceBonusSpell = -1;   // W48a (Al, 22.10.2026, Punkt 3a): eine aktivierte Spell-SURPRISE (`surprise: true`) verbraucht den Silence-Bonus-Spell NICHT   // der Silence-Bonus-Spell ist verbraucht (`doPlaySpell`); Karten: schon bei der Pruefung (doPlaySpell) bzw. am Anfang des Sofort-Gusses
       // Log-Eintrag für Leser des Aktionsprotokolls (Fire Bolts: „first Destruction Magic Spell you use this turn"); `school` aus der Deklaration `treatedAsSpell`.
       if (!this._inMctsSim && !karte) this.log('effect_counted_as_spell', { player: ps.username, card: name || null, school: schule || loadCardEffect(name)?.treatedAsSpell?.school || null });

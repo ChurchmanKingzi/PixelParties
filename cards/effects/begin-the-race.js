@@ -7,6 +7,8 @@
 //   1 per Hero."
 //
 //  ── Auslegung ─────────────────────────────────────────────────
+//  · „If this is the first Spell you played this game, this counts as an additional Action“ (`inherentAction` als Funktion, Zähler `spellsPlayedThisGame`: ganzes Spiel,
+//    nicht nur der Zug; nur gespielte Spell-Karten).
 //  · Spielbedingung (`spellPlayCondition`, graut die Karte auch aus): mindestens ein lebender Held (HP > 0) unter eigener Kontrolle,
 //    und JEDER dieser Helden traegt ein Race Boat — keine zwei Helden dasselbe (`heldenMitVerschiedenenBooten`, _race-boat-shared.js).
 //    Besiegte Helden zaehlen nicht („undefeated"). Geliehene Helden (Kontrolle statt Besitz) zaehlen wie eigene.
@@ -51,6 +53,14 @@ function kandidaten(engine, pi, h) {
 }
 
 module.exports = {
+  /**
+   * „If this is the first Spell you played this game, this counts as an additional Action.“ — Zähler `ps.spellsPlayedThisGame` (Engine, `zaehleAlsArt`: nur Spell-KARTEN,
+   * gezählt NACH der Auflösung). Die Entscheidung fällt beim Spielen; während der eigenen Auflösung steht der Zähler noch auf 0.
+   */
+  inherentAction(gs, pi) {
+    return !((gs?.players?.[pi]?.spellsPlayedThisGame || 0) > 0);
+  },
+
   /** Spielbedingung: alle lebenden eigenen Helden tragen verschiedene Race Boats. */
   spellPlayCondition(gs, pi, engine) {
     const eng = engine || gs?._engineRef;
@@ -88,6 +98,7 @@ module.exports = {
           cards: galerie,
           title: CARD_NAME,
           description: `Choose up to 1 level 0 Creature from your deck for ${h.hero.name} (${h.boot}).`,
+          showCardLeft: h.hero.name,   // die Karte des Helden links neben dem Text
           confirmLabel: '✨ Begin the Race!',
           confirmClass: 'btn-success',
           cancellable: true,
@@ -107,7 +118,7 @@ module.exports = {
         if (zonen.length > 1) {
           const zonenWahl = await ctx.promptZonePick(
             zonen.map(z => ({ heroIdx: z.heroIdx, slotIdx: z.slotIdx, ownerIdx: h.physOwner, owner: h.physOwner, ...(z.shared ? { shared: true, stackDepth: z.stackDepth, label: z.label } : {}) })),
-            { title: CARD_NAME, description: `Choose a free Support Zone of ${h.hero.name} for ${name}.`, cancellable: false, previewCardName: name },
+            { title: CARD_NAME, description: `Choose a free Support Zone of ${h.hero.name} for ${name}.`, cancellable: false, previewCardName: name, showCardLeft: h.hero.name },
           );
           const treffer = zonenWahl && typeof zonenWahl.heroIdx === 'number' && typeof zonenWahl.slotIdx === 'number'
             ? zonen.find(z => z.heroIdx === zonenWahl.heroIdx && z.slotIdx === zonenWahl.slotIdx) : null;
