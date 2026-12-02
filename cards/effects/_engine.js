@@ -3670,6 +3670,12 @@ class GameEngine {
     hookCtx._hookName = hookName;
     hookCtx.cancelled = hookCtx.cancelled || false;
     hookCtx.gameState = this.gs;
+    // ★ Ruling 2.12.2026 (1): höchstens EIN Resistance-Block je Karte/Effekt und Held — die laufende Auflösung VOR der Zuhörer-Runde festhalten
+    // (währenddessen ist `_currentEffectSource` der Zuhörer selbst) und weitere Teile einer schon abgefangenen Auflösung hier abprallen lassen.
+    if ((hookName === HOOKS.BEFORE_HERO_EFFECT || hookName === HOOKS.ON_STATUS_APPLIED) && hookCtx._abfangAufl === undefined) {
+      hookCtx._abfangAufl = this._abfangAufloesung();
+      if (await this._resistanceFolgeteil(hookName, hookCtx)) return;
+    }
 
     // ── Pile-listener safety net ──
     // Some cards listen for events WHILE sitting in their discard or
@@ -12928,6 +12934,11 @@ class GameEngine {
   async heroNonDamageEffectBlocked(heroOwner, heroIdx, effectType, opts = {}) {
     const hero = this.gs.players[heroOwner]?.heroes?.[heroIdx];
     if (!hero?.name || hero.hp <= 0) return false;
+    // ★ Ruling 2.12.2026 (1): hat Resistance diesen Helden in dieser Auflösung schon abgefangen, prallt auch dieser Teil ab (ohne Fenster, ohne Block).
+    if (!opts.piercing && this.resistanceAbfangGemerkt(heroOwner, heroIdx)) {
+      this.log('resistance_block', { hero: hero.name, effectType, folgeteil: true });
+      return true;
+    }
     // ★ Ruling 1.12.2026 (Golden Apple „unaffected by your other cards and effects"): jeder Nicht-Schaden-Effekt des Kontrolleurs (Max-HP, Entfernen, Abwurf,
     // Kontrolle, Ability anlegen …) verpufft an einem Helden, den die Kontrolle gegen dessen eigene Karten schützt (`eigeneWirkungPralltAb`).
     if (!opts.piercing && this.wirkungPralltAbAmHelden(hero, opts)) {
@@ -12949,6 +12960,7 @@ class GameEngine {
     }
     const ctx = {
       playerIdx: heroOwner, heroIdx, hero, effectType, cancelled: false, _skipReactionCheck: true,
+      ...(opts.piercing ? { piercing: true } : {}),   // Ruling 2.12.2026 (2): „cannot be negated" — Resistance fängt nicht ab
       ...(opts.sourceOwner != null ? { sourceOwner: opts.sourceOwner } : {}),
       ...(opts.source ? { source: opts.source } : {}),
       ...(opts.amount != null ? { amount: opts.amount } : {}),
@@ -12972,6 +12984,8 @@ class GameEngine {
   async heldStatusEntfernenAbgefangen(heroOwner, heroIdx, opts = {}) {
     const hero = this.gs.players[heroOwner]?.heroes?.[heroIdx];
     if (!hero?.name || hero.hp <= 0) return false;
+    // ★ Ruling 2.12.2026 (2): „cannot be prevented or negated" (Exorcism mit Decay Magic 2, `piercing`) — Resistance fängt nicht ab.
+    if (opts.piercing) return false;
     const quelle = this._wQuelleAus(opts) ?? opts.source ?? null;
     const ctx = {
       playerIdx: heroOwner, heroIdx, hero, effectType: 'status_remove', cancelled: false, _skipReactionCheck: true,
@@ -12984,6 +12998,75 @@ class GameEngine {
       this.log('status_remove_blocked', { target: hero.name, statuses: ctx.statuses, source: typeof quelle === 'string' ? quelle : (quelle?.name || null), reason: 'resistance' });
     }
     return !!ctx.cancelled;
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+  // ★ Ruling 2.12.2026 (1, Spielgestalter): HÖCHSTENS EIN Resistance-Block je Karte/Effekt und Held. Eine Karte, die denselben Helden auf
+  //   mehrere Arten betrifft (heilen + Status entfernen, mehrere Status, Status + Buff, Status entfernen + Anhängsel verwerfen …), verbraucht
+  //   höchstens EINEN Block — und hat Resistance den ersten Teil abgefangen, prallt die GANZE Wirkung dieser Karte an diesem Helden ab, ohne
+  //   weiteren Block. Andere Ziele derselben Karte bleiben unberührt; Schaden bleibt ohnehin unberührt.
+  //   Die Auflösung ist die laufende Wirkung der Engine (`_currentEffectSource`: die Karte, deren Hook/Kettenglied gerade auflöst). Der Merker
+  //   hängt am Auflösungs-Objekt (WeakMap, endet mit ihm). Verschachtelt: eine Reaktion/ein Zuhörer läuft mit eigenem Objekt = neue Karte,
+  //   eigener Block. `runHooks` hält die Auflösung VOR der Zuhörer-Runde fest (`hookCtx._abfangAufl`; während eines Zuhörers ist
+  //   `_currentEffectSource` der Zuhörer selbst) und lässt Folge-Teile dort zentral abprallen (`_resistanceFolgeteil`). Resistance (auch
+  //   Lizbeths geliehene) merkt den Block mit `resistanceAbfangMerken(seite, heroIdx, ctx._abfangAufl)`. „cannot be negated" (`piercing`) geht durch.
+  // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+
+  /** Die laufende Karten-/Effekt-Auflösung (Objekt) oder null (normaler Spielablauf: Zugwechsel, Ablauf …). */
+  _abfangAufloesung() {
+    const cur = this._currentEffectSource;
+    return (cur && typeof cur === 'object' && cur.cardName) ? cur : null;
+  }
+
+  /** Hat Resistance den Helden (Brettseite `seite`, `heroIdx`) in der Auflösung `aufl` (Standard: die laufende) schon abgefangen? */
+  resistanceAbfangGemerkt(seite, heroIdx, aufl = undefined) {
+    const a = aufl === undefined ? this._abfangAufloesung() : aufl;
+    if (!a || !this._resistanceAbfaenge) return false;
+    return !!this._resistanceAbfaenge.get(a)?.has(`${seite}:${heroIdx}`);
+  }
+
+  /** Resistance hat den Helden in der Auflösung `aufl` abgefangen — weitere Teile derselben Auflösung prallen ohne Block ab. */
+  resistanceAbfangMerken(seite, heroIdx, aufl = undefined) {
+    const a = aufl === undefined ? this._abfangAufloesung() : aufl;
+    if (!a || !Number.isInteger(seite) || !Number.isInteger(heroIdx)) return;
+    if (!this._resistanceAbfaenge) this._resistanceAbfaenge = new WeakMap();
+    let set = this._resistanceAbfaenge.get(a);
+    if (!set) { set = new Set(); this._resistanceAbfaenge.set(a, set); }
+    set.add(`${seite}:${heroIdx}`);
+  }
+
+  /**
+   * Zentral aus `runHooks` (BEFORE_HERO_EFFECT / ON_STATUS_APPLIED): ist das ein weiterer Teil einer Auflösung, die Resistance an diesem Helden schon
+   * abgefangen hat? Dann prallt er ab (Status wird wie beim Abfangen wieder abgenommen) und die Zuhörer-Runde entfällt. Rückgabe true = erledigt.
+   */
+  async _resistanceFolgeteil(hookName, hookCtx) {
+    const aufl = hookCtx._abfangAufl;
+    if (!aufl || hookCtx.piercing || hookCtx.cannotBeNegated) return false;
+    if (hookName === HOOKS.BEFORE_HERO_EFFECT) {
+      const seite = hookCtx.playerIdx, hi = hookCtx.heroIdx;
+      if (!Number.isInteger(seite) || !Number.isInteger(hi) || !this.resistanceAbfangGemerkt(seite, hi, aufl)) return false;
+      hookCtx.cancelled = true;
+      this.log('resistance_block', { hero: this.gs.players[seite]?.heroes?.[hi]?.name || null, effectType: hookCtx.effectType || null, folgeteil: true });
+      return true;
+    }
+    // ON_STATUS_APPLIED: nur Helden; dieselben Ausnahmen wie das Abfangen selbst (Regel-Gaben `shielded`/`immune`, `noAbsorb`, aufgehobener Schutz)
+    const hero = hookCtx.target;
+    const statusName = hookCtx.statusName || hookCtx.status;
+    if (!hero || hero.hp === undefined || !statusName || hookCtx.schutzAufgehoben) return false;
+    if (statusName === 'shielded' || statusName === 'immune') return false;
+    let seite = hookCtx.heroOwner, hi = hookCtx.heroIdx;
+    if (!Number.isInteger(seite) || !Number.isInteger(hi)) {
+      seite = this._findHeroOwner(hero);
+      hi = seite >= 0 ? (this.gs.players[seite].heroes || []).indexOf(hero) : -1;
+    }
+    if (seite < 0 || hi < 0 || this.gs.players[seite]?.heroes?.[hi] !== hero) return false;
+    if (!hero.statuses?.[statusName] || hero.statuses[statusName].noAbsorb) return false;
+    if (!this.resistanceAbfangGemerkt(seite, hi, aufl)) return false;
+    await this.removeHeroStatus(seite, hi, statusName, { bypassUnhealable: true });
+    hookCtx.cancelled = true;
+    this.log('resistance_block', { hero: hero.name, status: statusName, folgeteil: true });
+    this.sync();
+    return true;
   }
 
   /**
@@ -22615,10 +22698,12 @@ this._deathWatch = (this._deathWatchStack || []).length
       this.log('effect_immunity', { hero: hero.name, buffRemove: buffName });
       return;
     }
-    // Allow Resistance to cancel debuff removal too (e.g. an enemy stripping a hero's buff)
-    const buffCtx = { playerIdx, heroIdx, hero, effectType: 'buff_remove', buffName, cancelled: false, _skipReactionCheck: true };
-    await this.runHooks(HOOKS.BEFORE_HERO_EFFECT, buffCtx);
-    if (buffCtx.cancelled) return;
+    // Allow Resistance to cancel debuff removal too (e.g. an enemy stripping a hero's buff). Ruling 2.12.2026: das Auslaufen (`opts.ablauf`) ist keine Wirkung — kein Abfang.
+    if (!opts.ablauf) {
+      const buffCtx = { playerIdx, heroIdx, hero, effectType: 'buff_remove', buffName, cancelled: false, _skipReactionCheck: true };
+      await this.runHooks(HOOKS.BEFORE_HERO_EFFECT, buffCtx);
+      if (buffCtx.cancelled) return;
+    }
     const buffData = hero.buffs[buffName];
     delete hero.buffs[buffName];
     this.log('buff_remove', { hero: hero.name, buff: buffName });
@@ -52522,6 +52607,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (quelle && this.heroHasSpellImmunity(heroOwner, heroIdx) && this.quelleIstSpell(quelle, opts)) return true;
     if (opts.status && this._heroStatusRemovalBlocked(heroOwner, heroIdx, opts.status)) return true;
     if (opts.resistance === false) return false;
+    if (this.resistanceAbfangGemerkt(heroOwner, heroIdx)) return true;   // Ruling 2.12.2026 (1): in dieser Auflösung schon abgefangen
     const res = loadCardEffect('Resistance');
     if (typeof res?.abfangBereit === 'function' && res.abfangBereit(this, heroOwner, heroIdx)) return true;
     return false;

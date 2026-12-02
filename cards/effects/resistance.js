@@ -18,6 +18,12 @@
 //  Schaden bleibt unberührt. Welle 7 gilt weiter: Resistance
 //  ruht bei Frost/Betäubung/„Abilities negiert".
 //
+//  ★ Rulings 2.12.2026: höchstens EIN Block je Karte/Effekt und Held —
+//  hat Resistance einen Teil abgefangen, prallt die ganze Wirkung dieser
+//  Auflösung am Helden ab (Merker `engine.resistanceAbfangMerken`, Folge-
+//  Teile fängt die Engine ohne Block ab). „cannot be negated" (`piercing`)
+//  geht durch. Anhängsel/Ausrüstung abräumen fragt 'unequip'.
+//
 //  Block counter tracked on gs._resistanceBlocks
 //  (keyed by "playerIdx:heroIdx") and reset each
 //  turn via onTurnStart. Multiple Resistance
@@ -89,6 +95,8 @@ module.exports = {
 
       // Only react to effects targeting THIS hero
       if (ctx.playerIdx !== pi || ctx.heroIdx !== heroIdx) return;
+      // ★ Ruling 2.12.2026 (2): „cannot be prevented or negated" (Exorcism mit Decay Magic 2 …, `piercing`) — kein Abfang, kein Block.
+      if (ctx.piercing) return;
 
       // Held lebt, Resistance wach, Budget frei (gemeinsamer Kern mit der Zahlungs-Probe der Engine)
       const bereit = abfangBereit(engine, pi, heroIdx);
@@ -100,6 +108,8 @@ module.exports = {
       // Cancel the effect
       ctx.cancel();
       gs._resistanceBlocks[key] = used + 1;
+      // ★ Ruling 2.12.2026 (1): EIN Block je Karte — weitere Teile dieser Auflösung am selben Helden prallen ohne Block ab (Engine `_resistanceFolgeteil`).
+      engine.resistanceAbfangMerken(pi, heroIdx, ctx._abfangAufl);
 
       engine.log('resistance_block', {
         player: gs.players[pi]?.username,
@@ -209,6 +219,7 @@ module.exports = {
       // effect firing in the same apply window.
       await engine.removeHeroStatus(pi, heroIdx, statusName, { bypassUnhealable: true });
       gs._resistanceBlocks[key] = used + 1;
+      engine.resistanceAbfangMerken(pi, heroIdx, ctx._abfangAufl);   // Ruling 2.12.2026 (1): EIN Block je Karte und Held
       ctx.cancel();   // der Status gilt nicht: die uebrigen Zuhoerer (und das Reaktionsfenster) dieses Statusauftrags entfallen
 
       engine.log('resistance_block', {

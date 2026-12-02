@@ -132,6 +132,13 @@ module.exports = {
         for (let i = betroffen.length - 1; i >= 0; i--) {
           if (engine.hasEffectImmunity(betroffen[i].pi, betroffen[i].heroIdx, ctx.card) || engine.heroHasSpellImmunity(betroffen[i].pi, betroffen[i].heroIdx)) betroffen.splice(i, 1);
         }
+        // ★ Ruling 2.12.2026 (Spielgestalter): Ausrüstung eines Helden abräumen ist ein Nicht-Schaden-Effekt auf IHN — Resistance fängt es ab (ein Block je Held,
+        // wie Exorcism/Disarm/Pressure Projectile). Abgefangen: die Ausrüstung bleibt, und da nichts „by this effect" fiel, gibt es auch keinen Schaden.
+        for (let i = betroffen.length - 1; i >= 0; i--) {
+          const e = betroffen[i];
+          if (!(gs.players[e.pi]?.heroes?.[e.heroIdx]?.hp > 0)) continue;
+          if (await engine.heroNonDamageEffectBlocked(e.pi, e.heroIdx, 'unequip', { sourceOwner: pi, source: ctx.card })) betroffen.splice(i, 1);
+        }
         if (betroffen.length === 0) return;
       }
 
