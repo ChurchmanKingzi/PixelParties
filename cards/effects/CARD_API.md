@@ -18610,6 +18610,22 @@ wessen Effekt sie sind."
   `heroNonDamageEffectBlocked` derselben Auflösung prallen ohne Block ab.
   Eine Reaktion/ein Zuhörer ist eine neue Auflösung mit eigenem Block.
   Buff-Ablauf (`actionRemoveBuff(…, { ablauf: true })`) fragt Resistance nicht.
+  * **Ausnahme: Mehrfachtreffer EINER Karte kosten je Instanz einen Block.**
+    Wiederholt der Kartentext den Treffer („Repeat this effect X times",
+    „deal 50 damage to it 3 times", „Trigger this effect as many times …",
+    „Do this N times", nacheinander gewählte Ziele, bei denen derselbe Held
+    wieder getroffen werden kann), ist jeder Treffer eine eigene Instanz:
+    das Skript ruft VOR jeder Wiederholung (ab der zweiten)
+    `engine.neueTrefferInstanz()` bzw. `ctx.neueTrefferInstanz()`. Das leert
+    den Abfang-Merker der laufenden Auflösung; die nächste Instanz fragt
+    Resistance neu (Block, solange Budget da ist, sonst wirkt sie). Die Teile
+    EINER Instanz (Schaden + Freeze-Beigabe, heilen + reinigen) bleiben bei
+    einem Block; äußere Karten und Reaktionen sind nicht betroffen. Gesetzt in
+    Kirin Firebreath, Future Tech Barrage und zentral in `_kettenblitz-shared`
+    (Chain Lightning, Bottled Lightning, Cardinal Beast Qinglong). Reine
+    Schadens-Wiederholer (Future Tech Mech, Elven Leader, Infernous Demon,
+    Deep-Drowned Waflav) brauchen es erst, wenn ein Treffer einen
+    Nicht-Schaden-Teil bekommt (Schaden fragt Resistance nie).
 * **Resistance fängt das Verwerfen von Anhängseln/Ausrüstung ab** (Exorcism,
   Disarm, Pressure Projectile, Mine Mine Mine, Blind Destruction:
   `heroNonDamageEffectBlocked(…, 'unequip')`, einmal je Held). Ausnahme

@@ -4799,6 +4799,8 @@ class GameEngine {
       async removeStatus(target, statusName, opts) {
         return engine.actionRemoveStatus(target, statusName, { _wSeite: effectiveController, _wInst: cardInstance?.id, ...(opts || {}) });
       },
+      /** ★ Ruling 2.12.2026: nächste Treffer-Instanz dieser Auflösung (Wiederholung „Repeat …/N times") — kostet an Resistance einen eigenen Block. Siehe engine.neueTrefferInstanz. */
+      neueTrefferInstanz() { engine.neueTrefferInstanz(); },
       /** Remove multiple statuses from a hero (centralized cleanse). Skips unhealable. */
       cleanseHeroStatuses(hero, playerIdx, heroIdx, statusKeys, source, opts) {
         return engine.cleanseHeroStatuses(hero, playerIdx, heroIdx, statusKeys, source, { _wSeite: effectiveController, _wInst: cardInstance?.id, ...(opts || {}) });
@@ -13033,6 +13035,20 @@ class GameEngine {
     let set = this._resistanceAbfaenge.get(a);
     if (!set) { set = new Set(); this._resistanceAbfaenge.set(a, set); }
     set.add(`${seite}:${heroIdx}`);
+  }
+
+  /**
+   * ★ Ruling 2.12.2026 (Ausnahme zu „ein Block je Karte"): Karten, die MEHRMALS treffen, aber nur eine Karte sind („Repeat this effect …",
+   * „deal 50 damage to it 3 times", „Trigger this effect as many times …", nacheinander gewählte Ziele …), kosten je Treffer-Instanz einen
+   * eigenen Resistance-Block. Das Skript ruft das VOR jeder Wiederholung (ab der zweiten): der Merker der laufenden Auflösung (`aufl`, Standard:
+   * `_currentEffectSource`) wird geleert, die nächste Instanz fragt Resistance neu (Block, wenn noch Budget; sonst wirkt sie). Die Teile EINER
+   * Instanz (Schaden + Freeze-Beigabe, heilen + reinigen …) bleiben bei einem Block. Andere Auflösungen (äußere Karte, Reaktionen) unberührt.
+   * Im Skript auch als `ctx.neueTrefferInstanz()`. Zentral gesetzt in `_kettenblitz-shared` (je Glied).
+   */
+  neueTrefferInstanz(aufl = undefined) {
+    const a = aufl === undefined ? this._abfangAufloesung() : aufl;
+    if (!a || !this._resistanceAbfaenge) return;
+    this._resistanceAbfaenge.delete(a);
   }
 
   /**

@@ -57,6 +57,8 @@ async function kettenblitz(engine, cfg) {
   try {
     let vorher = cfg.start || null;
     for (let step = 0; step < ziele.length; step++) {
+      // ★ Ruling 2.12.2026: jedes Glied ist eine eigene Treffer-Instanz (Resistance: eigener Block je Treffer; Engine `neueTrefferInstanz`).
+      if (step > 0) engine.neueTrefferInstanz?.();
       // 1) Unterbrochen?
       if (step > 0 && (gs._spellNegatedByEffect || engine._isEffectSourceNegated?.(quelle))) {
         engine.log('chain_lightning_interrupted', { player: gs.players[pi]?.username, afterStep: step, source: quelle.name });

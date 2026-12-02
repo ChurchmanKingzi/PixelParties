@@ -124,6 +124,9 @@ module.exports = {
       engine.claimHOPT('future-tech-barrage', pi);   // ★ Z7: Zusage steht
 
       for (let i = 0; i < treffer; i++) {
+        // ★ Ruling 2.12.2026: jede Auslösung ist eine eigene Treffer-Instanz — an einem Resistance-Helden kostet jede Nicht-Schaden-Beigabe
+        // (z. B. Elixir of Cold) einen eigenen Block, statt dass nach dem ersten Abfangen alle weiteren Treffer mit abprallen.
+        if (i > 0) engine.neueTrefferInstanz();
         // Ziel schon tot? Dann verpuffen die restlichen Treffer.
         if (ziel.type === 'hero') {
           const h = gs.players[ziel.owner]?.heroes?.[ziel.heroIdx];
