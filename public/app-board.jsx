@@ -2582,41 +2582,24 @@ function _ppZielwahlLage(el, st, phone) {
   return { x: xMin <= xMax ? Math.max(xMin, Math.min(xMax, x0)) : (scr.left + scr.right) / 2, y, luecke: 8 };
 }
 
-/** Karte, die LINKS NEBEN einem Fenster (`.deck-viewer-modal` im selben Overlay) steht, so hoch wie das Fenster, und ihm folgt — auch beim Verschieben (das Fenster wird dann `position: fixed`).
- *  Gemessen wird das Fenster im 30-Hz-Takt, gesetzt wird per Stil direkt am Element (kein State). Das Fenster liegt vor der Messung unsichtbar. */
-function SeitenKarteFolgt({ cardName, gap = 14 }) {
+/** Karte LINKS NEBEN dem Fenster derselben Hülle (`.deck-viewer-modal` als nächstes Geschwister), so hoch wie dieses: die Breite folgt der Fensterhöhe im Kartenformat 5:7.
+ *  Gemessen wird nur bei Größenänderung (ResizeObserver) — Karte und Fenster liegen in EINER verschiebbaren Hülle, beim Ziehen gibt es also keinen Versatz. */
+function SeitenKarte({ cardName }) {
   const ref = useRef(null);
   useLayoutEffect(() => {
-    const raf = window.ppTaktRaf || window.requestAnimationFrame;
-    const cancel = window.cancelAnimationFrame;
-    let id = 0, tot = false, last = '';
-    const tick = () => {
-      if (tot) return;
-      const el = ref.current;
-      const fenster = el && el.parentElement && el.parentElement.querySelector('.deck-viewer-modal');
-      if (el && fenster) {
-        const r = fenster.getBoundingClientRect();
-        const h = Math.round(r.height), w = Math.round(h * 5 / 7);
-        const key = Math.round(r.left) + ',' + Math.round(r.top) + ',' + h;
-        if (key !== last && h > 0) {
-          last = key;
-          el.style.left = Math.round(r.left - gap - w) + 'px';
-          el.style.top = Math.round(r.top) + 'px';
-          el.style.height = h + 'px';
-          el.style.width = w + 'px';
-          el.style.visibility = 'visible';
-        }
-      }
-      id = raf(tick);
-    };
-    tick();
-    return () => { tot = true; if (id) cancel(id); };
-  }, [cardName, gap]);
-  const data = CARDS_BY_NAME[cardName];
+    const el = ref.current;
+    const fenster = el && el.nextElementSibling;
+    if (!fenster) return;
+    const messen = () => { const h = fenster.offsetHeight; if (h > 0) el.style.width = Math.round(h * 5 / 7) + 'px'; };
+    messen();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(messen);
+    ro.observe(fenster);
+    return () => ro.disconnect();
+  }, [cardName]);
   return (
-    <div ref={ref} style={{ position: 'fixed', left: 0, top: 0, width: 0, height: 0, visibility: 'hidden', borderRadius: 4, overflow: 'hidden', boxShadow: '0 0 0 3px var(--bg4)', zIndex: 2 }}
-      onClick={e => e.stopPropagation()}
-      onMouseEnter={() => { _boardTooltipLocked = true; setBoardTooltip(data); }}
+    <div ref={ref} style={{ position: 'relative', flexShrink: 0, alignSelf: 'stretch', width: 0, maxWidth: 'calc(28 * var(--vw))', borderRadius: 4, overflow: 'hidden', boxShadow: '0 0 0 3px var(--bg4)' }}
+      onMouseEnter={() => { _boardTooltipLocked = true; setBoardTooltip(CARDS_BY_NAME[cardName]); }}
       onMouseLeave={() => { _boardTooltipLocked = false; setBoardTooltip(null); }}>
       <img src={cardImageUrl(cardName)} alt={cardName} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} draggable={false} />
     </div>
@@ -63099,8 +63082,16 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         return (
           <div className="modal-overlay" onClick={ep.cancellable !== false ? () => respondToPrompt({ cancelled: true }) : undefined}>
             {/* `showCardLeft`: die Karte, um die es im Text geht (z. B. der Held, zu dem die Kreatur kommt — Begin the Race!), steht LINKS NEBEN dem Fenster und ist so hoch wie dieses. */}
-            {ep.showCardLeft && CARDS_BY_NAME[ep.showCardLeft] && <SeitenKarteFolgt cardName={ep.showCardLeft} />}
-            <DraggablePanel className="modal animate-in deck-viewer-modal" style={{ maxWidth: 600 }}>
+            {/* `showCardLeft`: die Karte, um die es im Text geht (z. B. der Held, zu dem die Kreatur kommt — Begin the Race!), steht LINKS NEBEN dem Fenster und ist so hoch wie dieses.
+                Karte und Fenster bilden EINE verschiebbare Hülle (kein Nachziehen, kein Versatz beim Ziehen); ohne Karte bleibt das Fenster selbst die Hülle. */}
+            <DraggablePanel className={(ep.showCardLeft && CARDS_BY_NAME[ep.showCardLeft]) ? 'galerie-huelle' : 'modal animate-in deck-viewer-modal'}
+              style={(ep.showCardLeft && CARDS_BY_NAME[ep.showCardLeft]) ? { display: 'flex', alignItems: 'stretch', gap: 14, maxWidth: '98%' } : { maxWidth: 600 }}>
+            {(() => {
+              const mitKarte = !!(ep.showCardLeft && CARDS_BY_NAME[ep.showCardLeft]);
+              return (
+            <>
+            {mitKarte && <SeitenKarte cardName={ep.showCardLeft} />}
+            <div className={mitKarte ? 'modal animate-in deck-viewer-modal' : undefined} style={mitKarte ? { maxWidth: 600, minWidth: 0 } : undefined}>
               {/* v693: Worauf reagiere ich? Kartenbild der Ursprungskarte. */}
               {ep.showCard && CARDS_BY_NAME[ep.showCard] && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12, padding: 8, borderRadius: 8, background: 'rgba(255,255,255,.04)', border: '1px solid rgba(255,255,255,.08)' }}>
@@ -63263,6 +63254,10 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                   {ep.footer}
                 </div>
               )}
+            </div>
+            </>
+              );
+            })()}
             </DraggablePanel>
           </div>
         );
