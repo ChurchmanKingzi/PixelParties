@@ -50259,6 +50259,15 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
 
       // Explosion at ~2.6s
       setTimeout(() => {
+        // ★ Klang der Explosion (Al, 2.12.2026: „fehlen Sounds, wenn das Herz explodiert") — geschichtet, darum `category: null` (CARD_API ⑤):
+        // Knall + Feuerstoß beim Platzen, das Herz zerspringt, dann Glitzer und Konfetti.
+        if (window.playSFX) {
+          window.playSFX('heavy_impact', { rate: 0.6, volume: 1.2, category: null, dedupe: 0 });
+          window.playSFX('elem_fire',    { rate: 0.8, volume: 0.9, category: null, dedupe: 0 });
+          window.playSFX('pull_shatter', { rate: 1.2, volume: 0.7, delay: 40,  category: null, dedupe: 0 });
+          window.playSFX('pull_sparkle', { rate: 1.0, volume: 0.8, delay: 220, category: null, dedupe: 0 });
+          window.playSFX('buff',         { rate: 1.3, volume: 0.5, delay: 420, category: null, dedupe: 0 });
+        }
         // White flash
         const flash = document.createElement('div');
         flash.style.cssText = `
