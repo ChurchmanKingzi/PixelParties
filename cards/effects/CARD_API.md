@@ -885,6 +885,15 @@ Vorbilder: Cute Meanie Melissa (Zieh-Trigger, nach dem Ja), Monami (nach
 der Galerie-Wahl), Hunting (nach dem Confirm), Key (Reaktion mit
 `replace`), Lifeforce Howitzer und Royal Treasury (`source`).
 
+**Boris blockt = Boris triggert (Spielgestalter 2.12.2026):** entfällt ein
+Effekt (oder ein Teil) erst IM MOMENT DER AUFLÖSUNG wegen Boris (Klausel 1
+Hand, Klausel 2 Kontrolle), ruft das Skript dort
+`await engine.borisGreiftEin(pi, { art: 'hand'|'control', quelle: CARD_NAME })`
+— Glanz am Boris-Helden, sein Auftritt, Logzeile `boris_blocked`. Klausel 3
+(Abwurf ignorieren) zeigt sich zentral in `offerDiscardSkip`. NICHT bei
+Sperren vorab (ausgegraut, Modus/Ziel nicht wählbar, solange noch etwas
+wählbar bleibt).
+
 ## ★ JEDE AREA DEFINIERT EINEN HINTERGRUND, SOLANGE SIE LIEGT (Als Regel 7.9. — MANDATORY)
 
 Eine Area verändert das Spielfeld sichtbar — nicht nur im Area-Slot.

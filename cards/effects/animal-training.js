@@ -63,7 +63,7 @@ function maxHpVon(engine, inst) {
  * Kann `pi` die Creature `inst` übernehmen? (Gegnerische, offene Creature, deren Kontrolle sich ändern darf; Zonen separat.)
  * Dieselben Sperren wie Betrayal/Capture: Cardinal Beasts, „Control of this Creature cannot change", `control_immune`, „You can only control 1 X" — dazu Boris.
  */
-function uebernehmbar(engine, pi, inst) {
+function uebernehmbar(engine, pi, inst, { ohneBoris = false } = {}) {
   if (!inst || inst.zone !== 'support' || inst.faceDown || inst.counters?._heldKreatur) return false;   // Held als Kreatur (Hulijing) wechselt nie die Kontrolle
   const ktrl = engine.kontrolleurVon(inst);
   if (ktrl === pi || !engine.opponentsOf(pi).includes(ktrl)) return false;       // nur Creatures eines GEGNERS
@@ -71,7 +71,7 @@ function uebernehmbar(engine, pi, inst) {
   if (!cd || !hasCardType(cd, 'Creature')) return false;
   if (engine.isOmniImmune(inst, pi) || engine.controlIsLocked(inst) || engine.isCreatureImmune(inst, 'control_immune')) return false;
   if (engine.uebernahmeUnzulaessig(inst, pi) === 'only_control_1') return false;
-  if (engine.borisHidesOpponentSide(pi)) return false;                              // Boris: „cannot activate effects that would take control of any targets you control"
+  if (!ohneBoris && engine.borisHidesOpponentSide(pi)) return false;                // Boris: „cannot activate effects that would take control of any targets you control"
   return true;
 }
 
@@ -128,11 +128,13 @@ module.exports = {
     const heroIdx = (source._klonQuelle && source._klonSpalte >= 0) ? source._klonSpalte : source.heroIdx;
     const ps = gs.players[pi];
     const hero = gs.players[hs]?.heroes?.[heroIdx];
-    if (!ps || !hero?.name || !uebernehmbar(engine, pi, inst)) return false;
+    if (!ps || !hero?.name || !uebernehmbar(engine, pi, inst, { ohneBoris: true })) return false;
 
     // ── Platz: eine freie Zone des Angreifers; keine → keine Wahl (die Creature wird normal besiegt) ──
     const frei = freieZonen(engine, pi, hs, heroIdx, inst);
     if (frei.length === 0) return false;
+    // Boris sperrt die Übernahme erst hier, mitten in der Attack — er zeigt sich dabei (2.12.2026); die Creature wird normal besiegt.
+    if (engine.borisHidesOpponentSide(pi)) { await engine.borisGreiftEin(pi, { art: 'control', quelle: CARD_NAME }); return false; }
 
     // ── „you may" ──
     const antwort = await engine.promptGeneric(pi, {

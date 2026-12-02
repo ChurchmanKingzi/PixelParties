@@ -129,6 +129,8 @@ module.exports = {
           player: ps.username, hero: held.name,
           creature: tot.name, level: stufe, reason: 'takeover_blocked',
         });
+        // Boris zeigt sich (2.12.2026): Stufe 1 holt die Creature auf die Hand (Klausel 1), ab Stufe 2 übernimmt sie (Klausel 2).
+        await engine.borisGreiftEin(pi, { art: stufe === 1 ? 'hand' : 'control', quelle: CARD_NAME });
         return;
       }
 

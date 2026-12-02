@@ -229,6 +229,8 @@ module.exports = {
       const ursprung = Math.max(0, (ops.hand || []).length - gegeben);                 // Plätze 0 … ursprung−1 gehören dem Gegner von vornherein
       const nehmbar = Array.from({ length: ursprung }, (_, i) => i);
       const obergrenze = Math.min(Math.max(0, gegeben - (zusatz ? UEBERSCHUSS : 0)), ursprung);
+      // Boris zeigt sich (2.12.2026): das Nehmen entfällt erst jetzt, mitten in der Auflösung.
+      if (obergrenze > 0 && boris && !ps.handLocked) await engine.borisGreiftEin(pi, { art: 'hand', quelle: CARD_NAME });
       if (obergrenze > 0 && !boris && !ps.handLocked) {
         const wahl = await mitOffenerGegnerhand(engine, ops, () => engine.promptGeneric(pi, {
           type: 'blindHandPick',

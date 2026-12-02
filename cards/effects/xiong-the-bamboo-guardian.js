@@ -90,8 +90,12 @@ async function tryTutor(ctx) {
   // (eigene Ablage unter der Stab-Sperre des Staff of the Teleporter / Knight of Kings [B]), taucht sie nicht auf — es bleibt die andere. Früher stand die Karte der gesperrten Ablage in der
   // Galerie und die Wahl lief ins Leere.
   const offeneBesitzer = [];
+  let borisVerbirgt = false;   // hätte die Ablage des Gegners ohne Boris etwas geboten?
   for (let owner = 0; owner < gs.players.length; owner++) {
-    if (nurEigene && owner !== pi) continue;
+    if (nurEigene && owner !== pi) {
+      if (!ablageAusgangGesperrt(engine, owner, { sourceOwner: pi }) && (gs.players[owner]?.discardPile || []).length > 0) borisVerbirgt = true;
+      continue;
+    }
     if (ablageAusgangGesperrt(engine, owner, { sourceOwner: pi })) continue;
     offeneBesitzer.push(owner);
     const dp = gs.players[owner]?.discardPile || [];
@@ -100,7 +104,11 @@ async function tryTutor(ctx) {
       counts.set(name, (counts.get(name) || 0) + 1);
     }
   }
-  if (counts.size === 0) return;
+  if (counts.size === 0) {
+    // Boris zeigt sich (2.12.2026), wenn ER den Effekt ganz verpuffen lässt (nur seine Ablage hätte Karten geboten).
+    if (borisVerbirgt) await engine.borisGreiftEin(pi, { art: 'hand', quelle: CARD_NAME });
+    return;
+  }
 
   const galleryCards = [...counts.entries()]
     .sort(([a], [b]) => a.localeCompare(b))

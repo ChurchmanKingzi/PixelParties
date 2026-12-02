@@ -184,6 +184,8 @@ module.exports = {
         // BEIDE offen sind. „give" ist gesperrt bei Boris und Hand-Sperre des Spielers; „draw 2" bei Hand-/Zieh-Sperre des Spielers (Staff of the Teleporter, Sacred Jewel …) und unter
         // Tuscan Artist des Gegners (negiert genau 2/3 Karten: der Gegner könnte sonst „draw" wählen und die ganze Karte verpuffen lassen).
         const boris = engine.isBorisBlocked({ stealsOpponentCards: true }, pi);
+        // Boris zeigt sich (2.12.2026): er sperrt den Weg „give" erst jetzt, mitten in der Auflösung.
+        if (boris && !ps.handLocked) await engine.borisGreiftEin(pi, { art: 'hand', quelle: CARD_NAME });
         const wahl4 = await waehlePfad(engine, oi, [
           { id: 'give', label: `Add ${name} to their hand`, offen: !boris && !ps.handLocked },
           { id: 'draw', label: 'They draw 2 cards', offen: !ziehenGesperrt(engine, pi, 2) },

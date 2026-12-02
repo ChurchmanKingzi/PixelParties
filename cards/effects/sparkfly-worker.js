@@ -65,10 +65,14 @@ module.exports = {
       // bleibt waehlbar. Bleibt nichts uebrig, greift der
       // "keine Ziele"-Ausstieg direkt darunter.
       const nurEigene = engine.borisHidesOpponentSide?.(pi) === true;
-      const filteredTargets = targets
-        .filter(t => t._cardInstance?.id !== ctx.card?.id)
+      const ohneSelbst = targets.filter(t => t._cardInstance?.id !== ctx.card?.id);
+      const filteredTargets = ohneSelbst
         .filter(t => !nurEigene || (t.owner ?? t._cardInstance?.owner) === pi);
-      if (filteredTargets.length === 0) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4: wirkt nicht → Blob stumm
+      if (filteredTargets.length === 0) {
+        // Boris zeigt sich (2.12.2026), wenn ER den Effekt ganz verpuffen lässt (Ziele gäbe es nur auf seiner Seite).
+        if (ohneSelbst.length > 0) await engine.borisGreiftEin(pi, { art: 'hand', quelle: CARD_NAME });
+        return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4: wirkt nicht → Blob stumm
+      }
 
       const picked = await engine.promptEffectTarget(pi, filteredTargets, {
         maxTotal: 1,   // Einfachauswahl: ein Klick TAUSCHT das Ziel

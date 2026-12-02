@@ -39534,6 +39534,22 @@ this._deathWatch = (this._deathWatchStack || []).length
     return !!boris?.borisActive && boris.borisActive(this, oppIdx);
   }
 
+  /**
+   * ★ Boris greift SICHTBAR ein (Spielgestalter 2.12.2026): ein Effekt von `blockiertPi` wird im Moment der AUFLÖSUNG von einem
+   * wirksamen Boris seines Gegners geblockt (Klausel 1: Karten des Boris-Spielers auf die Hand, Klausel 2: Kontrollübernahme).
+   * Boris zeigt sich dann wie jeder getriggerte passive Effekt (Glanz am Helden, Kartenauftritt an beide, Klang, Logzeile `boris_blocked`).
+   * NUR an Stellen, an denen der Effekt (oder ein Teil davon) schon läuft und wegen Boris entfällt — nicht bei Sperren, die die Aktivierung
+   * vorher verhindern (ausgegraut / nicht wählbar). Klausel 3 (Abwurf ignorieren) zeigt sich zentral in `offerDiscardSkip`.
+   * @param {number} blockiertPi  Spieler, dessen Effekt geblockt wird
+   * @param {object} opts  art: 'hand' | 'control'; quelle: Name der geblockten Karte
+   */
+  async borisGreiftEin(blockiertPi, opts = {}) {
+    const boris = loadCardEffect('Boris, the Guardian of Blackport');
+    if (!boris?.zeigeEingriff) return;
+    try { await boris.zeigeEingriff(this, this.opponentOf(blockiertPi), opts); }
+    catch (err) { console.error('[borisGreiftEin]', err.message); }
+  }
+
   getBorisBlocked(playerIdx) {
     const ps = this.gs.players[playerIdx];
     if (!ps) return { cards: [], heroIdx: -1, owner: -1 };
