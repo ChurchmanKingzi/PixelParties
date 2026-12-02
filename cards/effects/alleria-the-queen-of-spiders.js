@@ -229,8 +229,10 @@ module.exports = {
      */
     onSurpriseActivated: async (ctx) => {
       // „this Hero's Surprise Zone": Brettseite + Index (Styx 28.9.).
-      if (ctx.surpriseOwner !== (ctx.cardHeroOwner ?? ctx.cardOriginalOwner)) return;
-      if (ctx.heroIdx !== ctx.cardHeroIdx) return;
+      // ★ Ruling 2.12.2026: maßgeblich ist die ZONE, in der die Surprise lag, nicht wer sie aktiviert — leiht ein anderer Held (Brain Spider) eine Surprise aus Allerias
+      // Zone, zieht sie; leiht Alleria selbst die Surprise eines anderen Helden, zieht sie nicht (`zoneOwner`/`zoneHeroIdx` = echte Zone, sonst Anwender).
+      if ((ctx.zoneOwner ?? ctx.surpriseOwner) !== (ctx.cardHeroOwner ?? ctx.cardOriginalOwner)) return;
+      if ((ctx.zoneHeroIdx ?? ctx.heroIdx) !== ctx.cardHeroIdx) return;
       // W24d (N4-04): eine aus der Ablage aktivierte Surprise (Cute Spider) lag nie in einer Surprise Zone.
       if (ctx._fromDiscard) return;
       // W26a (Al, Welle 26): ebenso eine aus dem Deck gesuchte und sofort aktivierte Surprise (Sabrina) – sie lag nie in einer Surprise Zone.
