@@ -337,6 +337,89 @@ const ppFx72GoldMalen = (g, t, sz, te) => {
 };
 const PpFx72Gold = ppR1Leinwand(ppFx72GoldMalen, 1700, ppFx72GoldMass, { z: 10100, vorbereiten: ppFx72GoldTeile });
 
+// ───────────────────────── Ausweichen (escape_dodge: Escape, Accidental Dodge) ─────────────────────────
+//  Der Held weicht mit seiner animierten FIGUR sichtbar zur Seite aus: kurzes Ducken, Sprung zur Seite (gestreckt, Staubwolke), Halt mit Federung, zurück an den Platz.
+//  Technik wie das Rammen (app-fx-27): die Figur steht in der Sprite-Ebene (`zone._ppFigurPlatz`), verschoben wird sie mit der Einzeleigenschaft `translate`, gestreckt das Canvas
+//  mit `scale`; ganze Pixel im 30-Hz-Takt. Die Karte bleibt stehen. Hat die Zone keine fahrbereite Figur (kein Sheet, versteinert, eingefroren, tot …), wackelt wie früher die Karte.
+//  Gesamtdauer 720 ms (Server wartet in Accidental Dodge/Escape ~400 ms bis zum Schutz: da steht die Figur am Zielpunkt).
+const PP_FX72_AW_MS = 720, PP_FX72_AW_BILD = 1000 / 30;
+const PP_FX72_AW_LADEN = [1.16, 0.88], PP_FX72_AW_FAHRT = [1.5, 0.78], PP_FX72_AW_FEDER = [[1.25, 0.8], [0.92, 1.12], [1.03, 0.97], [1, 1]];
+/** Weg-Anteil p (0 = Platz, 1 = ausgewichen) und Phase zur Zeit t (ms). */
+function ppFx72AwSpur(t) {
+  if (t < 100) return { p: 0, laden: true };
+  if (t < 230) { const u = (t - 100) / 130; return { p: 1 - Math.pow(1 - u, 3) }; }
+  if (t < 480) return { p: 1 };
+  if (t < 650) { const u = (t - 480) / 170; return { p: 1 - (u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2) }; }
+  return { p: 0 };
+}
+function PpFx72Ausweichen({ x, y, zoneEl, heroIdx }) {
+  useEffect(() => {
+    let zone = zoneEl && zoneEl.isConnected ? zoneEl : null;
+    if (!zone) {
+      let bestDist = Infinity;
+      document.querySelectorAll('[data-hero-zone]').forEach(el => { const r = el.getBoundingClientRect(); const d = Math.abs(r.left + r.width / 2 - x) + Math.abs(r.top + r.height / 2 - y); if (d < bestDist) { bestDist = d; zone = el; } });
+      if (bestDist >= 120) zone = null;
+    }
+    if (!zone) return undefined;
+    const HA = window.HeroIdleAnims;
+    // Rückfall: keine fahrbereite Figur → die Karte wackelt wie bisher (CSS-Klasse `escape-dodging`)
+    if (!HA || typeof ppFx27KannFigur !== 'function' || !ppFx27KannFigur(zone) || !HA.lageInEbene(zone)) {
+      zone.classList.add('escape-dodging');
+      const t = setTimeout(() => zone.classList.remove('escape-dodging'), PP_FX72_AW_MS);
+      return () => { clearTimeout(t); zone.classList.remove('escape-dodging'); };
+    }
+    const a = HA.lageInEbene(zone);
+    // Richtung: zur Seite mit mehr Platz (linke Brettseite → nach links, rechte → nach rechts, Mitte je nach Heldenplatz)
+    const r0 = zone.getBoundingClientRect(), mitte = r0.left + r0.width / 2, fenster = window.innerWidth / 2;
+    const dir = Math.abs(mitte - fenster) < r0.width * 0.4 ? (((heroIdx | 0) % 2) ? 1 : -1) : (mitte < fenster ? -1 : 1);
+    const weg = Math.round(a.w * 0.75) * dir;
+    const heroPx = (() => { try { const cv = zone._ppFigurPlatz && zone._ppFigurPlatz.querySelector('canvas'); const bs = parseFloat(document.documentElement.style.getPropertyValue('--board-scale')) || 1, q = cv && cv.width > 0 && cv.offsetWidth > 0 ? cv.offsetWidth / cv.width / bs : 0; return q > 1 && q < 8 ? q : 0; } catch (e) { return 0; } })();
+    const stauben = [PP_FX27_FARBE.creme, PP_FX27_FARBE.grau, PP_FX27_FARBE.creme, PP_FX27_FARBE.blau];
+    const raf = window.ppTaktRaf || window.requestAnimationFrame, t0 = performance.now();
+    zone._ppRammt = (zone._ppRammt || 0) + 1;   // die Figur bleibt ausgefahren (kein Einklappen beim Hover)
+    HA.markiere();
+    let aus = false, bindung = null, letzt = -1, vorher = 0, ruhe = 99, wasFahrt = false;
+    const loesen = (b) => { try { if (b) { b.platz.style.translate = ''; if (b.canvas) b.canvas.style.scale = ''; } } catch (e) { /* weg */ } };
+    const ende = () => {
+      if (aus) return;
+      aus = true;
+      loesen(bindung); bindung = null;
+      zone._ppRammt = Math.max(0, (zone._ppRammt || 1) - 1);
+      HA.markiere();
+    };
+    const tick = () => {
+      if (aus) return;
+      const t = performance.now() - t0, bild = Math.floor(t / PP_FX72_AW_BILD);
+      if (bild !== letzt) {
+        letzt = bild;
+        if (t >= PP_FX72_AW_MS || !zone.isConnected) { ende(); return; }
+        const platz = zone._ppFigurPlatz;
+        if (platz && platz.isConnected) {
+          if (!bindung || bindung.platz !== platz) { loesen(bindung); bindung = { platz, canvas: platz.querySelector('canvas.hero-idle-canvas') }; }
+          const sp = ppFx72AwSpur(t), px = Math.round(weg * sp.p), fahrt = Math.abs(px - vorher) >= Math.max(2, a.w * 0.045);
+          vorher = px;
+          let sx = 1, sy = 1;
+          if (fahrt) { sx = PP_FX72_AW_FAHRT[0]; sy = PP_FX72_AW_FAHRT[1]; ruhe = -1; }
+          else { ruhe++; if (ruhe >= 0 && ruhe < PP_FX72_AW_FEDER.length) { sx = PP_FX72_AW_FEDER[ruhe][0]; sy = PP_FX72_AW_FEDER[ruhe][1]; } else if (sp.laden) { sx = PP_FX72_AW_LADEN[0]; sy = PP_FX72_AW_LADEN[1]; } }
+          // Staub beim Absprung und bei jedem Halt (Pixelwolke der Sprite-Ebene, wie beim Rammen)
+          if (typeof ppFx27Wolke === 'function') {
+            const fuss = { x: a.x + a.w / 2 + px, y: a.y + a.h / 2 };
+            if (fahrt && !wasFahrt) ppFx27Wolke(HA.ebene(), fuss.x - dir * a.w * 0.1, fuss.y, 6, stauben, { streu: 22, breit: 18, tief: 6, dauer: 330, pixel: heroPx });
+            if (!fahrt && wasFahrt) ppFx27Wolke(HA.ebene(), fuss.x, fuss.y, 8, stauben, { streu: 28, breit: 20, tief: 6, dauer: 380, pixel: heroPx });
+          }
+          wasFahrt = fahrt;
+          platz.style.translate = px + 'px 0px';
+          if (bindung.canvas) bindung.canvas.style.scale = sx + ' ' + sy;
+        }
+      }
+      raf(tick);
+    };
+    raf(tick);
+    return ende;
+  }, []);
+  return null;
+}
+
 // ───────────────────────── Anmeldung ─────────────────────────
 if (!window.__ppFx72Aus) {
   ppFxUeberschreiben('giant_dino_stomp', PpFx72Stomp);
@@ -344,4 +427,5 @@ if (!window.__ppFx72Aus) {
   ANIM_REGISTRY.spinor_crunch = window.__ppFxAlt ? ANIM_REGISTRY.dino_bite : PpFx72Spinor;
   ANIM_REGISTRY.chimera_crunch = window.__ppFxAlt ? ANIM_REGISTRY.dino_bite : PpFx72Chimera;
   ANIM_REGISTRY.guldefaber_gold = window.__ppFxAlt ? ANIM_REGISTRY.gold_sparkle : PpFx72Gold;
+  ppFxUeberschreiben('escape_dodge', PpFx72Ausweichen);
 }
