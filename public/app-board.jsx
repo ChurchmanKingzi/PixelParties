@@ -63068,13 +63068,14 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
               </div>
               {/* `showCardLeft`: die Karte, um die es in der Beschreibung geht (z. B. der Held, zu dem die Kreatur kommt — Begin the Race!), LINKS neben dem Text. */}
               {ep.showCardLeft && CARDS_BY_NAME[ep.showCardLeft] ? (
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-                  <div className="board-card" style={{ width: 64, height: 90, borderRadius: 4, overflow: 'hidden', flexShrink: 0, boxShadow: '0 0 0 2px var(--bg4)' }}
+                <div style={{ display: 'flex', alignItems: 'stretch', gap: 12, marginBottom: 10, height: 112 }}>
+                  {/* Die Karte steht LINKS neben dem Textkasten und ist genau so hoch wie dieser (Seitenverhaeltnis der Karte 5:7). */}
+                  <div className="board-card" style={{ height: '100%', aspectRatio: '5 / 7', borderRadius: 4, overflow: 'hidden', flexShrink: 0, boxShadow: '0 0 0 2px var(--bg4)' }}
                     onMouseEnter={() => { _boardTooltipLocked = true; setBoardTooltip(CARDS_BY_NAME[ep.showCardLeft]); }}
                     onMouseLeave={() => { _boardTooltipLocked = false; setBoardTooltip(null); }}>
-                    <img src={cardImageUrl(ep.showCardLeft)} alt={ep.showCardLeft} style={{ width: '100%', height: '100%', objectFit: 'cover' }} draggable={false} />
+                    <img src={cardImageUrl(ep.showCardLeft)} alt={ep.showCardLeft} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} draggable={false} />
                   </div>
-                  <div style={{ flex: 1, fontSize: 12, color: 'var(--text2)' }}>{ep.description}</div>
+                  <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', padding: '0 14px', overflow: 'auto', background: 'var(--bg2)', boxShadow: '0 0 0 2px var(--bg4)', fontSize: 12, color: 'var(--text2)' }}>{ep.description}</div>
                 </div>
               ) : (
               <div style={{ fontSize: 12, color: 'var(--text2)', marginBottom: 8 }}>{ep.description}</div>
