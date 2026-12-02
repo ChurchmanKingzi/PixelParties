@@ -28,12 +28,35 @@
 
 const CARD_NAME = 'Resistance';
 
+/**
+ * Würde Resistance am Helden (Brettseite `pi`, `heroIdx`) die nächste Nicht-Schaden-Wirkung abfangen? Ohne Nebenwirkung (kein Verbrauch, kein Log).
+ * Gemeinsamer Kern für das Abfangen selbst (`beforeHeroEffect`) und die Zahlungs-Probe der Engine (`heldWirkungWuerdeAbprallen`, Pet Snake).
+ * @returns {null|{ hero, level, used, zoneSlot, zoneKind }}
+ */
+function abfangBereit(engine, pi, heroIdx) {
+  const gs = engine.gs;
+  const hero = gs.players[pi]?.heroes?.[heroIdx];
+  if (!hero?.name || hero.hp <= 0) return null;
+  // ★ W7a (Al 14.10.2026): ein laufender Ability-Schutz — ruht bei Frost/Betäubung/„Abilities negiert" des Helden.
+  if (engine._isHeroAbilityPassiveSilenced(pi, heroIdx)) return null;
+  // Compute level + slot — 24.10.: echte Ability Zonen UND Support-Stapel (Xal)
+  const eintrag = engine.abilityStapelEintrag(pi, heroIdx, CARD_NAME);
+  const level = eintrag ? eintrag.namen.length : 0;
+  if (level === 0) return null;
+  // Check block budget
+  const used = gs._resistanceBlocks?.[`${pi}:${heroIdx}`] || 0;
+  const maxBlocks = level >= 3 ? Infinity : level;
+  if (used >= maxBlocks) return null;
+  return { hero, level, used, zoneSlot: eintrag ? eintrag.slot : -1, zoneKind: eintrag ? eintrag.art : 'ability' };
+}
+
 /** Der Status, wie er gerade auf dem Helden liegt (oder undefined). */
 function hero0Status(gs, pi, heroIdx, statusName) {
   return gs.players[pi]?.heroes?.[heroIdx]?.statuses?.[statusName];
 }
 
 module.exports = {
+  abfangBereit,
   activeIn: ['ability'],
   bypassStatusFilter: true, // Must fire even after the status is set on the hero
   // Lizbeth/Smugbeth: same `ps.abilityZones[heroIdx]` re-walk pattern
@@ -67,24 +90,12 @@ module.exports = {
       // Only react to effects targeting THIS hero
       if (ctx.playerIdx !== pi || ctx.heroIdx !== heroIdx) return;
 
-      const hero = gs.players[pi]?.heroes?.[heroIdx];
-      if (!hero?.name || hero.hp <= 0) return;
-      // ★ W7a (Al 14.10.2026): ein laufender Ability-Schutz — ruht bei Frost/Betäubung/„Abilities negiert" des Helden.
-      if (engine._isHeroAbilityPassiveSilenced(pi, heroIdx)) return;
-
-      // Compute level + slot — 24.10.: echte Ability Zonen UND Support-Stapel (Xal)
-      const eintrag = engine.abilityStapelEintrag(pi, heroIdx, CARD_NAME);
-      const level = eintrag ? eintrag.namen.length : 0;
-      const zoneSlot = eintrag ? eintrag.slot : -1;
-      const zoneKind = eintrag ? eintrag.art : 'ability';
-      if (level === 0) return;
-
-      // Check block budget
+      // Held lebt, Resistance wach, Budget frei (gemeinsamer Kern mit der Zahlungs-Probe der Engine)
+      const bereit = abfangBereit(engine, pi, heroIdx);
+      if (!bereit) return;
+      const { hero, level, used, zoneSlot, zoneKind } = bereit;
       if (!gs._resistanceBlocks) gs._resistanceBlocks = {};
       const key = `${pi}:${heroIdx}`;
-      const used = gs._resistanceBlocks[key] || 0;
-      const maxBlocks = level >= 3 ? Infinity : level;
-      if (used >= maxBlocks) return;
 
       // Cancel the effect
       ctx.cancel();

@@ -35,6 +35,8 @@
 //        actionSetGold
 //    · Gold vom Gegner nehmen:
 //        actionStealGold
+//    · Rueckerstattung einer schon bezahlten Zahlung (zaehlt nicht als
+//      „gain Gold", Ruling 16.8.): goldErstatten (Tool Freezer, Lolek)
 //  Ist der Zugriff wirklich eine Ausnahme (reines Lesen in einer
 //  Rechnung, ein Test-Cheat), gehoert die Datei in ALLOWLIST — mit
 //  Begruendung.
@@ -68,19 +70,8 @@ const ALLOWLIST = {
     + 'wuerden) und setzt danach exakt den Ausgangswert zurueck. Vorher '
     + 'und nachher steht dasselbe Gold da; es gibt nichts zu melden.',
 
-  'tool-freezer.js':
-    'RUECKERSTATTUNG, keine Zahlung und kein Gewinn. Kartentext: „Your '
-    + 'opponent does not have to pay the negated Artifact\'s costs." Der '
-    + 'Gegner hat also nie gezahlt — die Buchung macht eine Zahlung '
-    + 'rueckgaengig. Ein Gewinn-Ausloeser (Monkee: „when you gain 4 or '
-    + 'more Gold through an effect") darf darauf NICHT anspringen. '
-    + 'Zustandsregeln koennen ebenfalls nicht betroffen sein: eine '
-    + 'Erstattung ERHOEHT das Gold, und die einzige Zustandsregel im '
-    + 'Spiel (Logan) greift bei 0. Sollte je eine Regel auf einen oberen '
-    + 'Schwellenwert schauen, gehoert diese Stelle neu bewertet. '
-    + 'ALS RULING (16.8., bindend): „Die Rueckerstattung zaehlt nicht als '
-    + 'gaining Gold. Regeltechnisch wird das Gold einfach nie bezahlt." '
-    + 'Der Eintrag ist damit endgueltig, keine offene Frage mehr.',
+  // tool-freezer.js stand hier bis 2.12.2026 (Rueckerstattung); sie laeuft jetzt ueber `engine.goldErstatten`
+  // (Ruling 16.8.: zaehlt nicht als gaining Gold — keine Gewinn-Hooks, nur Log + Anzeige).
 };
 
 /** Alle Kartenskripte (ohne die `_`-Module, die keine Karten sind). */

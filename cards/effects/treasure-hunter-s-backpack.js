@@ -188,9 +188,7 @@ module.exports = {
     }
     const _taken_stillIdx = await engine.takeFromPile(ps, 'deck', equipName, { source: CARD_NAME });   // v820: Stapel-Schicht
     if (!_taken_stillIdx) return { aborted: true };
-    if (!zps.supportZones[destHeroIdx]) zps.supportZones[destHeroIdx] = [[], [], []];
-    if (!zps.supportZones[destHeroIdx][destSlot]) zps.supportZones[destHeroIdx][destSlot] = [];
-    zps.supportZones[destHeroIdx][destSlot].push(equipName);
+    engine.zoneEinsetzen(zps, destHeroIdx, destSlot, equipName);
 
     const inst = engine._trackCard(equipName, seite, 'support', destHeroIdx, destSlot);
     if (seite !== pi) inst.originalOwner = pi;

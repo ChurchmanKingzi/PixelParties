@@ -304,9 +304,10 @@ module.exports = {
       if (!aPs.abilityZones[a.heroIdx]) aPs.abilityZones[a.heroIdx] = [[], [], []];
       if (!bPs.abilityZones[b.heroIdx]) bPs.abilityZones[b.heroIdx] = [[], [], []];
 
+      // engine-direkt-ok: atomarer Tausch zweier kompletter Ability-Reihen (keine Karte verlässt das Brett); die Instanzen werden direkt danach umgehängt
       const tmp = aPs.abilityZones[a.heroIdx];
-      aPs.abilityZones[a.heroIdx] = bPs.abilityZones[b.heroIdx];
-      bPs.abilityZones[b.heroIdx] = tmp;
+      aPs.abilityZones[a.heroIdx] = bPs.abilityZones[b.heroIdx];   // engine-direkt-ok: s. o.
+      bPs.abilityZones[b.heroIdx] = tmp;   // engine-direkt-ok: s. o.
 
       // ── Step 5: re-point any tracked ability card instances ──
       // Each instance currently attached to A flips to B (and vice

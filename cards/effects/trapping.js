@@ -163,12 +163,10 @@ module.exports = {
     // Place the card
     let inst;
     if (placementZone === 'support') {
-      if (!ps.supportZones[heroIdx]) ps.supportZones[heroIdx] = [[], [], []];
-      ps.supportZones[heroIdx][placementSlot] = [chosenName];
+      engine.zoneEinsetzen(ps, heroIdx, placementSlot, chosenName, { ersetzen: true });
       inst = engine._trackCard(chosenName, pi, 'support', heroIdx, placementSlot);
     } else {
-      if (!ps.surpriseZones[heroIdx]) ps.surpriseZones[heroIdx] = [];
-      ps.surpriseZones[heroIdx] = [chosenName];
+      engine.zoneEinsetzen(ps, heroIdx, null, chosenName, { art: 'surprise', ersetzen: true });
       inst = engine._trackCard(chosenName, pi, 'surprise', heroIdx, 0);
     }
 

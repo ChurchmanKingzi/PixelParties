@@ -203,13 +203,8 @@ module.exports = {
         const fromPs = engine.gs.players[fromOwner];
         const toPi = hint.ownerIdx;
         const toPs = engine.gs.players[toPi];
-        const fromSlot = fromPs.supportZones?.[inst.heroIdx];
-        if (fromSlot) {
-          const idx = (fromSlot[inst.zoneSlot] || []).indexOf(CARD_NAME);
-          if (idx >= 0) fromSlot[inst.zoneSlot].splice(idx, 1);
-        }
-        if (!toPs.supportZones[hint.heroIdx]) toPs.supportZones[hint.heroIdx] = [[], [], []];
-        toPs.supportZones[hint.heroIdx][hint.slotIdx] = [CARD_NAME];
+        engine.zoneEntnehmen(fromPs, inst.heroIdx, inst.zoneSlot, CARD_NAME);
+        engine.zoneEinsetzen(toPs, hint.heroIdx, hint.slotIdx, CARD_NAME, { ersetzen: true });
         inst.heroIdx = hint.heroIdx;
         inst.zoneSlot = hint.slotIdx;
         inst.controller = toPi;

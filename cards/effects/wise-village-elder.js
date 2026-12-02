@@ -125,7 +125,7 @@ async function ausDemDeck(engine, pi, feld, heroIdx, heroName, cardName, ortCtx)
   const entnommen = await engine.takeFromPile(ps, 'deck', cardName, { source: 'wise-village-elder' });
   if (!entnommen) return 'abbruch';
   const ort = engine.abilityZielOrt(feld, heroIdx, cardName);
-  if (!ort) { ps.mainDeck.push(cardName); return 'abbruch'; }       // kein Platz: die Karte geht zurück (sollte nach `canAttachAbilityToHero` nicht vorkommen)
+  if (!ort) { engine.legeInStapel(ps, 'deck', cardName, { still: true }); return 'abbruch'; }       // kein Platz: die Karte geht zurück (sollte nach `canAttachAbilityToHero` nicht vorkommen)
   const inst = engine.abilityOrtBelegen(feld, heroIdx, cardName, ort);
   if (feld !== pi) inst.originalOwner = pi;                          // Karte aus meinem Deck
   engine._broadcastEvent('deck_search_add', { cardName, playerIdx: pi });

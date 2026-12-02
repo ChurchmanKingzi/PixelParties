@@ -43,7 +43,7 @@ async function restOhneFlugLoeschen(engine, pi, karten) {
       engine.log('delete_rescued', { player: ps.username, card: name, source: CARD_NAME });
       continue;
     }
-    ps.deletedPile.push(name);
+    engine.legeInStapel(ps, 'deleted', name, { still: true });
     gelandet.push(name);
   }
   engine.sync();
@@ -101,7 +101,7 @@ module.exports = {
       engine.sync();
       await engine._delay(aufdeckMs);
       if (offen) gezeigt.push(name);
-      else { ps.deletedPile.push(name); geloeschtAnz++; geloeschtNamen.push(name); engine.sync(); }
+      else { engine.legeInStapel(ps, 'deleted', name, { still: true }); geloeschtAnz++; geloeschtNamen.push(name); engine.sync(); }
     }
     if (genommenAnz === 0) return;
     await engine._delay(150);

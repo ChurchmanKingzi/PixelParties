@@ -202,7 +202,7 @@ module.exports = {
           await engine._delay(180);
           const genommen = await engine.takeFromPile(pi, 'discard', name, { source: CARD_NAME, ...(stabSperre(engine, pi) ? { _bypassDiscardLock: true } : {}) });
           if (!genommen) break;
-          ps.mainDeck.push(genommen.name);
+          engine.legeInStapel(ps, 'deck', genommen.name, { still: true });   // gemischt wird danach
           zurueck++;
         }
         if (zurueck > 0) {
@@ -223,7 +223,7 @@ module.exports = {
         ...(handIdx >= 0 ? { fromHandIdx: handIdx } : {}),
       });
       gs._spellPlacedOnBoard = true;
-      engine.handKartenBesitzerPs(ps, CARD_NAME).deletedPile.push(CARD_NAME);
+      engine.legeInStapel(engine.handKartenBesitzerPs(ps, CARD_NAME), 'deleted', CARD_NAME);
       if (ctx.card?.id) engine._untrackCard(ctx.card.id);
       engine.sync();
     },

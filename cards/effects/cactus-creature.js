@@ -213,7 +213,9 @@ module.exports = {
           if (removed.length === 0) continue; // Unhealable — skip this status
         } else {
           const inst = src.cardInstance;
-          const removed = engine.cleanseCreatureStatuses(inst, [sName], 'Cactus Creature');
+          // Engine-direkt (2.12.2026): das Abnehmen ist eine Wirkung von Cactus Creature auf die eigene Kreatur — gesperrte Variante wie beim Anhängen unten
+          // („unaffected by …", Cool Rescuer Monia: „Creatures either player controls"); vorher das ungesperrte `cleanseCreatureStatuses`.
+          const removed = await engine.cleanseCreatureStatusesGefragt(inst, [sName], 'Cactus Creature', { sourceOwner: pi });
           if (removed.length === 0) continue;
         }
         // Apply to target (if eligible)

@@ -21915,7 +21915,8 @@ this._deathWatch = (this._deathWatchStack || []).length
   /**
    * ★ W71b (Al, 25.10.2026): Status von einer Kreatur ENTFERNEN (Beer, Juice, Cure, Tea, Elixir of Recovery, Divine Zeal, The Melting …) ist ein Effekt auf die Kreatur — Schutzfenster
    * (`beforeCreatureAffected`, Cool Rescuer Monia & Co.) vor `cleanseCreatureStatuses`. Der Weg für alle Karten, die FREMDE Kreaturen heilen/auftauen; Selbst-Bereinigung einer Kreatur
-   * (Lunatic Golem, Cactus Creature) bleibt beim synchronen `cleanseCreatureStatuses`. Negiert: nichts wird entfernt (`[]`).
+   * (Lunatic Golem) bleibt beim synchronen `cleanseCreatureStatuses`; Cactus Creature (Telekinesis: Status von einer EIGENEN anderen Kreatur abnehmen) fragt seit 2.12.2026 hier.
+   * Negiert: nichts wird entfernt (`[]`).
    */
   async cleanseCreatureStatusesGefragt(inst, statusKeys, source, opts = {}) {
     if (!inst || !Array.isArray(statusKeys) || statusKeys.length === 0) return [];
@@ -24904,6 +24905,201 @@ this._deathWatch = (this._deathWatchStack || []).length
       }
     }
     return { top, bottom };
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  //  ENGINE-DIREKT: STAPEL, HAND, ZONEN, GOLD (Spielgestalter 1.12.2026:
+  //  „Karten, die an der Engine vorbei irgendwas ändern, müssen unbedingt
+  //  so angepasst werden, dass sie das nicht mehr tun, das ist eine echte
+  //  Lücke im System!")
+  //
+  //  Kartenskripte und Bausteine bewegen Karten nicht mehr selbst durch
+  //  `mainDeck`/`discardPile`/`deletedPile`/`potionDeck`/`sideDeck`/`hand`/
+  //  Zonen und schreiben `gold` nicht selbst. Die Ausgänge der Stapel sind
+  //  `takeFromPile(Sync)` & Komposita (oben), die Eingänge diese Gegenstücke:
+  //    • `legeInStapel`   — Karte(n) in Deck/Ablage/Gelöscht/Potion/Side Deck
+  //                         legen (oben/unten/Index/mischen, Flug, Log)
+  //    • `zoneEinsetzen` / `zoneEntnehmen` / `zoneLeeren` — Namen in einer
+  //                         Support-/Surprise-/Ability-/Area-Zone
+  //    • `goldErstatten`  — Rückerstattung (zählt nicht als „gain Gold")
+  //  Deck → Ablage/Gelöscht ist ein Mill (`actionMillCards` mit
+  //  `targetCardNames`/`deleteMode`, ON_MILL: Mystery Box); Löschen aus
+  //  Hand/Deck/Ablage `deleteFromPile` (Rettungsfenster). Wächter:
+  //  `test/engine-direkt-stapel.test.js`, Doku CARD_API.md
+  //  „Engine-direkt: Stapel, Hand, Zonen, Gold".
+  // ═══════════════════════════════════════════════════════════════
+
+  /**
+   * Karte(n) in einen Stapel LEGEN — das Gegenstück zu `takeFromPile`.
+   * Der Stapel ist der von `pi` (Index oder Spielerzustand); WESSEN Stapel
+   * es sein muss, entscheidet der Aufrufer mit den Besitzer-Helfern
+   * (`handKartenBesitzerPs`, `kartenBesitzerVon`, `_rxAblagePs`).
+   * Ablage und Gelöscht-Stapel laufen über ihre Überlagerungen
+   * (`_ablageUmleitungVerfolgen`: Root of all Evil, Forsaken, „sent to the
+   * discard pile"-Meldung; `_geloeschtVerfolgen`: Zugstempel, Meldung).
+   *
+   * @param {number|object} pi
+   * @param {'deck'|'discard'|'deleted'|'potionDeck'|'sideDeck'} pile
+   * @param {string|string[]} namen  mehrere: in dieser Reihenfolge (oben: namen[0] liegt danach ganz oben)
+   * @param {object} [opts]
+   * @param {boolean} [opts.oben]    Deck/Potion Deck: oben auflegen (Index 0); sonst unten bzw. oben auf Ablage/Gelöscht
+   * @param {number}  [opts.index]   genau an diese Stelle (Rückgabe an den alten Platz)
+   * @param {boolean} [opts.mischen] Deck/Potion Deck danach mischen (`shuffleDeck`)
+   * @param {object}  [opts.flug]    `{ von, ...extra }` → `play_pile_transfer` je Karte (von → Stapel)
+   * @param {string}  [opts.quelle]  Verursacher fürs Log
+   * @param {boolean} [opts.geheim]  Kartennamen nicht ins Log (Deck-Einlagen sind sonst verdeckt: nur die Zahl)
+   * @param {boolean} [opts.still]   kein Log (Rücklage im selben Zug, Buchhaltung der Engine-Komposita)
+   * @returns {number} Zahl der gelegten Karten
+   */
+  legeInStapel(pi, pile, namen, opts = {}) {
+    const { ps, pi: idx } = this._spielerUndIndex(pi);
+    pi = idx;
+    if (!ps) return 0;
+    const liste = (Array.isArray(namen) ? namen : [namen]).filter(n => typeof n === 'string' && n);
+    if (!liste.length) return 0;
+    if (pi >= 0 && pile === 'discard') this._ablageUmleitungVerfolgen(pi);
+    else if (pi >= 0 && pile === 'deleted') this._geloeschtVerfolgen(pi);
+    const arr = this._pileArray(ps, pile);
+    if (!arr || pile === 'hand') return 0;   // Hand: `handZugang(Sync)` / `returnToPile(pi, 'hand', …)`
+    if (Number.isInteger(opts.index) && opts.index >= 0 && opts.index <= arr.length) arr.splice(opts.index, 0, ...liste);
+    else if (opts.oben && (pile === 'deck' || pile === 'potionDeck' || pile === 'sideDeck')) arr.unshift(...liste);
+    else arr.push(...liste);
+    if (pi < 0) return liste.length;   // fremder Spielerzustand (Probe/Schnappschuss): nur buchen, wie zuvor das rohe `push`
+    if (opts.mischen && (pile === 'deck' || pile === 'potionDeck')) this.shuffleDeck(pi, pile === 'potionDeck' ? 'potion' : 'main');
+    if (opts.flug && opts.flug.von) {
+      const { von, ...extra } = opts.flug;
+      for (const n of liste) this._pileFlight(pi, n, von, pile, extra);
+    }
+    if (!opts.still) {
+      const verdeckt = opts.geheim || pile === 'deck' || pile === 'potionDeck' || pile === 'sideDeck';
+      this.log('pile_put', { player: ps.username, pile, count: liste.length, ...(verdeckt ? {} : { cards: liste }), ...(opts.oben ? { top: true } : {}), by: opts.quelle || null });
+    }
+    return liste.length;
+  }
+
+  /** Index oder Spielerzustand → `{ ps, pi }`. Ein Zustand, der nicht in `gs.players` steht (Probe, Schnappschuss), bleibt nutzbar (`pi` = -1). */
+  _spielerUndIndex(p) {
+    if (p && typeof p === 'object') { const i = (this.gs?.players || []).indexOf(p); return { ps: p, pi: i }; }
+    return { ps: this.gs?.players?.[p] || null, pi: typeof p === 'number' ? p : -1 };
+  }
+
+  /** Das Namens-Array einer Zone (legt fehlende Behälter an). `art`: 'support' (Standard) | 'surprise' | 'ability' | 'area'. */
+  _zonenArray(seite, heroIdx, slot, art = 'support') {
+    const { ps, pi } = this._spielerUndIndex(seite);   // Index oder Spielerzustand
+    seite = pi;
+    if (art === 'area') {
+      if (!(seite >= 0)) return null;
+      if (!this.gs.areaZones) this.gs.areaZones = [];
+      if (!this.gs.areaZones[seite]) this.gs.areaZones[seite] = [];
+      return this.gs.areaZones[seite];
+    }
+    if (!ps || !Number.isInteger(heroIdx) || heroIdx < 0) return null;
+    if (art === 'surprise') {
+      if (!ps.surpriseZones) ps.surpriseZones = [];
+      if (!Array.isArray(ps.surpriseZones[heroIdx])) ps.surpriseZones[heroIdx] = [];
+      return ps.surpriseZones[heroIdx];
+    }
+    const feld = art === 'ability' ? 'abilityZones' : 'supportZones';
+    if (!ps[feld]) ps[feld] = [];
+    if (!Array.isArray(ps[feld][heroIdx])) ps[feld][heroIdx] = [[], [], []];
+    if (!Number.isInteger(slot) || slot < 0) return null;
+    if (!Array.isArray(ps[feld][heroIdx][slot])) ps[feld][heroIdx][slot] = [];
+    return ps[feld][heroIdx][slot];
+  }
+
+  /**
+   * Namen in eine Zone EINSETZEN — die Buchung der Zone, nachdem die Karte über einen Engine-Weg
+   * (Tor/Schutzfenster, eigene Instanzführung der Karte) dorthin bewegt wurde. `opts.ersetzen`: die Zone
+   * besteht danach genau aus `namen` (Platz frisch belegen); sonst oben auflegen (Equip-Stapel, Alice-Zone).
+   * `art` wie `_zonenArray`. Gibt das Zonen-Array zurück (oder null).
+   */
+  zoneEinsetzen(seite, heroIdx, slot, namen, opts = {}) {
+    const arr = this._zonenArray(seite, heroIdx, slot, opts.art || 'support');
+    if (!arr) return null;
+    const liste = (Array.isArray(namen) ? namen : [namen]).filter(n => typeof n === 'string' && n);
+    if (opts.ersetzen) arr.length = 0;
+    if (Number.isInteger(opts.index) && opts.index >= 0 && opts.index <= arr.length) arr.splice(opts.index, 0, ...liste);
+    else arr.push(...liste);
+    return arr;
+  }
+
+  /**
+   * EINE Kopie von `name` aus einer Zone NEHMEN (`opts.letzte`: die oberste/letzte Kopie; `opts.index`: genau
+   * diesen Platz, wenn dort `name` liegt). Gegenstück zu `zoneEinsetzen`. @returns {boolean}
+   */
+  zoneEntnehmen(seite, heroIdx, slot, name, opts = {}) {
+    const { ps, pi } = this._spielerUndIndex(seite);
+    seite = pi;
+    const art = opts.art || 'support';
+    const arr = art === 'area' ? this.gs?.areaZones?.[seite]
+      : art === 'surprise' ? ps?.surpriseZones?.[heroIdx]
+        : ps?.[art === 'ability' ? 'abilityZones' : 'supportZones']?.[heroIdx]?.[slot];
+    if (!Array.isArray(arr)) return false;
+    const idx = (Number.isInteger(opts.index) && arr[opts.index] === name) ? opts.index
+      : (opts.letzte ? arr.lastIndexOf(name) : arr.indexOf(name));
+    if (idx < 0) return false;
+    arr.splice(idx, 1);
+    return true;
+  }
+
+  /** Eine Zone LEEREN; gibt die entfernten Namen zurück. Für Ability-Zonen ohne `slot`: alle Zonen des Helden. */
+  zoneLeeren(seite, heroIdx, slot, opts = {}) {
+    const { ps, pi } = this._spielerUndIndex(seite);
+    seite = pi;
+    const art = opts.art || 'support';
+    if (art === 'area') { const a = this.gs?.areaZones?.[seite]; return Array.isArray(a) ? a.splice(0, a.length) : []; }
+    if (art === 'surprise') { const a = ps?.surpriseZones?.[heroIdx]; return Array.isArray(a) ? a.splice(0, a.length) : []; }
+    const reihe = ps?.[art === 'ability' ? 'abilityZones' : 'supportZones']?.[heroIdx];
+    if (!Array.isArray(reihe)) return [];
+    if (!Number.isInteger(slot)) {
+      const weg = [];
+      for (let z = 0; z < reihe.length; z++) if (Array.isArray(reihe[z])) weg.push(...reihe[z].splice(0, reihe[z].length));
+      return weg;
+    }
+    const a = reihe[slot];
+    return Array.isArray(a) ? a.splice(0, a.length) : [];
+  }
+
+  /**
+   * TOR FÜR EIGENBAU-VERSETZER (Guard Change, Slippery Ice/Skates/Pengu …): darf `inst` (Kreatur in einer Support Zone) auf den Platz
+   * (`zielSeite`, `zielHeld`, `zielSlot`) versetzt werden? Dieselben Sperren wie `actionMoveCard` für Support → Support, die diese Karten
+   * bisher übersprangen: `immovable`, „cannot be moved to a different Support Zone" (`cannotChangeSupportZone`, Puppets/Bonded Companion,
+   * ruht bei Frost/Betäubung/Negation), die angehängte Fee (`_keinEquip`), gesperrte Support Zones der Zielspalte (`isSupportZoneLocked`)
+   * und „unaffected by all Spells" (`kreaturSpellImmun`, 23.10.: Verschieben ist ein Zugriff). Das Schutzfenster (`kreaturBetroffen`) fragt
+   * die Karte weiter selbst — es ist ein Fenster, kein Tor. Rückgabe: Grund (String) = gesperrt, `false` = frei.
+   * @param {object} [opts] `{ source, sourceOwner, still }` — `source` wie bei `actionMoveCard` (Name oder `{ name, owner }`)
+   */
+  kreaturVersetzenGesperrt(inst, zielSeite, zielHeld, zielSlot, opts = {}) {
+    if (!inst || inst.zone !== ZONES.SUPPORT) return false;
+    const seite = this.physicalSide(inst);
+    const ziel = Number.isInteger(zielSeite) ? zielSeite : seite;
+    const andereSpalte = zielHeld !== inst.heroIdx || ziel !== seite;
+    if (!andereSpalte && zielSlot === inst.zoneSlot) return false;
+    let grund = false;
+    if (inst.counters?.immovable) grund = 'immovable';
+    else if (loadCardEffect(inst.name)?.cannotChangeSupportZone && !this.isCardPassiveDormant(inst)) grund = 'cannot_change_support_zone';
+    else if (inst.counters?._keinEquip) grund = 'attached_fairy';
+    else if (andereSpalte && this.isSupportZoneLocked(ziel, zielHeld, { source: opts.source, cardName: inst.name, via: 'move', instId: inst.id })) grund = 'support_zones_locked';
+    else if (this.kreaturSpellImmun(inst, opts.source, opts)) grund = 'spell_immunity';
+    if (grund && !opts.still) this.log('move_blocked', { card: inst.name, reason: grund, by: (typeof opts.source === 'string' ? opts.source : opts.source?.name) || null });
+    return grund;
+  }
+
+  /**
+   * GOLD ZURÜCKERSTATTEN: eine schon bezahlte Zahlung rückgängig machen (Lolek: Ausrüsten geplatzt; Tool Freezer: „does not have
+   * to pay the negated Artifact's costs"). Als Ruling 16.8. (bindend): „Die Rückerstattung zählt nicht als gaining Gold.
+   * Regeltechnisch wird das Gold einfach nie bezahlt." — darum ohne ON_RESOURCE_GAIN/Gold Trap/Goldsperre, aber mit Log und
+   * Anzeige (`gold_change`) an EINER Stelle. @returns {number} erstatteter Betrag
+   */
+  goldErstatten(pi, betrag, opts = {}) {
+    pi = this._resolvePi(pi);
+    const ps = this.gs?.players?.[pi];
+    const n = Math.floor(Number(betrag) || 0);
+    if (!ps || n <= 0) return 0;
+    ps.gold = (ps.gold || 0) + n;
+    this.log('gold_refund', { player: ps.username, amount: n, reason: opts.grund || opts.quelle || null });
+    this._broadcastEvent('gold_change', { owner: pi, amount: n });
+    return n;
   }
 
   /**
@@ -52217,6 +52413,35 @@ this._deathWatch = (this._deathWatchStack || []).length
       this.log('status_remove_blocked', { target: hero.name, status: opts.status, reason: 'curse_of_aging' });
       return true;
     }
+    return false;
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+  // ★ Engine-direkt, Nachtrag 2.12.2026: Zahlungs-PROBE für Wirkungen auf Helden (Pet Snake „heal a Poisoned Hero … to summon").
+  //   Eine Wirkung, die als Kosten angeboten wird, darf an einem Ziel, an dem sie abprallen würde, gar nicht erst angeboten werden
+  //   (sonst wäre die Beschwörung „bezahlt", ohne dass etwas geschah). Die Probe ist synchron und ohne Nebenwirkung (kein Log, kein
+  //   Fenster, KEIN Verbrauch eines Resistance-Blocks) — sie läuft auch in `inherentAction` bei jedem Sync.
+  // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+
+  /**
+   * Würde eine Nicht-Schaden-Wirkung der Seite `opts.sourceOwner` (Karte `opts.source`, Instanz `opts._wInst`) an diesem Helden abprallen?
+   * Kontroll-Schutz (`eigeneWirkungPralltAb`: Golden Apple, Charme Lv3, Tree of Golden Apples), Effekt-Immunität der laufenden Auflösung,
+   * Spell-Immunität bei einer Spell-Quelle, Resistance mit freiem Budget (`Resistance.abfangBereit`, ohne Verbrauch) und mit `opts.status`
+   * „other status effects cannot be removed" (Curse of Aging). Tote/leere Plätze → true.
+   * `opts.resistance: false` lässt Resistance aus — für laufende Zustände mit `noAbsorb` (Paraseed-Gift, Bishop of Kings [B]: Ruling 4.9.,
+   * Resistance verbrennt dort nichts), die einen schon liegenden Status übernehmen (Tor vor dem Schreiben ins Statusfeld).
+   */
+  heldWirkungWuerdeAbprallen(heroOwner, heroIdx, opts = {}) {
+    const hero = this.gs.players[heroOwner]?.heroes?.[heroIdx];
+    if (!hero?.name || hero.hp <= 0) return true;
+    const quelle = this._wQuelleAus(opts) ?? opts.source ?? null;
+    if (typeof opts.sourceOwner === 'number' && this.eigeneWirkungPralltAb(hero, opts.sourceOwner, quelle)) return true;
+    if (this.hasEffectImmunity(heroOwner, heroIdx, quelle)) return true;
+    if (quelle && this.heroHasSpellImmunity(heroOwner, heroIdx) && this.quelleIstSpell(quelle, opts)) return true;
+    if (opts.status && this._heroStatusRemovalBlocked(heroOwner, heroIdx, opts.status)) return true;
+    if (opts.resistance === false) return false;
+    const res = loadCardEffect('Resistance');
+    if (typeof res?.abfangBereit === 'function' && res.abfangBereit(this, heroOwner, heroIdx)) return true;
     return false;
   }
 

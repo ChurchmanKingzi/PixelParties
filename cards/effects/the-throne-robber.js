@@ -308,8 +308,7 @@ module.exports = {
         const hi = ps.hand.lastIndexOf(zielName);
         if (hi >= 0) {
           engine.takeFromPileSync(ps, 'hand', hi);
-          ps.mainDeck.push(zielName);
-          if (typeof engine.shuffleDeck === 'function') engine.shuffleDeck(pi);
+          engine.legeInStapel(ps, 'deck', zielName, { mischen: true });
         }
       }
       return false;

@@ -293,10 +293,10 @@ module.exports = {
       });
       if (ausVorrat) {
         engine.rxNimm(ps, { liste: ps.creationZone, ausVorrat: true, idx: finalIdx });
-        ps.discardPile.push(spellName);
+        engine.legeInStapel(ps, 'discard', spellName);
       } else {
         engine.takeFromPileSync(ps, 'hand', finalIdx);
-        engine.handKartenBesitzerPs(ps, spellName).discardPile.push(spellName);   // W3/W5a: Stapel des permanenten Besitzers
+        engine.legeInStapel(engine.handKartenBesitzerPs(ps, spellName), 'discard', spellName);   // W3/W5a: Stapel des permanenten Besitzers
       }
     }
 

@@ -311,8 +311,7 @@ module.exports = {
           // Platz wider Erwarten nicht frei — Karte zurueck ins Deck.
           // KEIN Abbruch mehr: die alte Ausruestung ist bereits abgelegt,
           // der Guss hat stattgefunden.
-          ps.mainDeck.push(neuName);
-          engine.shuffleDeck(pi, 'main');
+          engine.legeInStapel(ps, 'deck', neuName, { mischen: true });
           engine.sync();
           return true;
         }

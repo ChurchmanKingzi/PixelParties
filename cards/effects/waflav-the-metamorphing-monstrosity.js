@@ -146,8 +146,7 @@ async function doDeckAttach(engine, pi, heroIdx, hs = pi, vorgewaehlt = null) {
     // No legal slot — put it back rather than eating the card.
     const hi = ps.hand.indexOf(picked);
     if (hi >= 0) engine.takeFromPileSync(ps, 'hand', hi);
-    ps.mainDeck.push(picked);
-    engine.shuffleDeck?.(pi);
+    engine.legeInStapel(ps, 'deck', picked, { mischen: true });
     return false;
   }
   engine.log('waflav_deck_attach', {

@@ -176,9 +176,7 @@ async function placePollutionTokens(engine, playerIdx, count, sourceName, opts =
     // NOT summoned Creatures, and must not touch summon bookkeeping.
     const hi = chosenZone.heroIdx;
     const si = chosenZone.slotIdx;
-    if (!ps.supportZones[hi]) ps.supportZones[hi] = [[], [], []];
-    if (!ps.supportZones[hi][si]) ps.supportZones[hi][si] = [];
-    ps.supportZones[hi][si] = [POLLUTION_TOKEN];
+    engine.zoneEinsetzen(ps, hi, si, POLLUTION_TOKEN, { ersetzen: true });
 
     const inst = engine._trackCard(POLLUTION_TOKEN, playerIdx, 'support', hi, si);
 
@@ -380,11 +378,7 @@ async function _removeTokenInstance(engine, inst, sourceName) {
   });
 
   // Pull from the board-state array
-  const slotArr = ps.supportZones?.[heroIdx]?.[zoneSlot];
-  if (Array.isArray(slotArr)) {
-    const nameIdx = slotArr.indexOf(POLLUTION_TOKEN);
-    if (nameIdx >= 0) slotArr.splice(nameIdx, 1);
-  }
+  engine.zoneEntnehmen(ps, heroIdx, zoneSlot, POLLUTION_TOKEN);
 
   // Pollution Tokens are removed from the game entirely — they do NOT go
   // to the Deleted pile, the discard pile, or anywhere else. Untrack the

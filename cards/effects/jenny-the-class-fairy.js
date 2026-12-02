@@ -169,11 +169,7 @@ async function recallAbilityCopy(engine, pi, heroIdx, slotIdx, physOwner = pi) {
   }
 
   // Re-read the slot: a hook may have touched it in the meantime.
-  const live = slotPs.abilityZones?.[heroIdx]?.[slotIdx];
-  if (Array.isArray(live)) {
-    const idx = live.lastIndexOf(name);
-    if (idx >= 0) live.splice(idx, 1);
-  }
+  engine.zoneEntnehmen(slotPs, heroIdx, slotIdx, name, { art: 'ability', letzte: true });
   if (inst) engine._untrackCard(inst.id);
   // Karte des Vorbesitzers: bei Abwurf/Spiel zurück in dessen Ablage (Konvention „gestohlene Karten gehen zu ihrem Besitzer").
   engine.handZugangSync(ps, name, { von: 'brett', source: CARD_NAME, ...(physOwner !== pi ? { originalOwner: physOwner } : {}) });

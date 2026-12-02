@@ -100,7 +100,7 @@ async function place(engine, o) {
   // Stapel-Schicht (Stapelsperren wie Knight [B], Tracking) — mit `geheim`: die Logzeile `pile_take` trägt keinen Kartennamen.
   if (!(await engine.takeFromPile(pi, 'deck', cardName, { source, geheim: true }))) return null;
 
-  zonePs.surpriseZones[heroIdx] = [cardName];
+  engine.zoneEinsetzen(zonePs, heroIdx, null, cardName, { art: 'surprise', ersetzen: true });
   const inst = engine._trackCard(cardName, seite, ZONES.SURPRISE, heroIdx, 0);
   inst.faceDown = true;
   delete inst.knownToOpponent;            // niemand ausser dem Einsetzenden kennt die Karte
@@ -144,7 +144,7 @@ async function aufDieHand(engine, inst, placer) {
   });
   await engine._delay(FLUG_MS * 0.6);
   const z = zonePs.surpriseZones?.[heroIdx];
-  if (Array.isArray(z)) { const i = z.indexOf(name); if (i >= 0) z.splice(i, 1); }
+  if (Array.isArray(z)) engine.zoneEntnehmen(zonePs, heroIdx, null, name, { art: 'surprise' });
   const herkunft = inst.originalOwner;
   delete inst.counters[MARKE];
   engine._untrackCard(inst.id);

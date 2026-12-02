@@ -321,7 +321,7 @@ async function swapPuppetTokens(engine, pi, heroIdx, toHeroName) {
       const zone = ps.supportZones?.[heroIdx]?.[slot];
       if (Array.isArray(zone)) {
         const at = zone.indexOf(old.name);
-        if (at >= 0) zone[at] = neu; else zone[0] = neu;
+        if (at >= 0) zone[at] = neu; else zone[0] = neu;   // engine-direkt-ok: Puppet-Tausch am Platz — Name der eigenen, eben ersetzten Instanz (Engine-Bewegung gibt es dafür nicht; `cannotChangeSupportZone`)
       }
       engine._untrackCard(old.id);
       const inst = engine._trackCard(neu, pi, ZONES.SUPPORT, heroIdx, slot);

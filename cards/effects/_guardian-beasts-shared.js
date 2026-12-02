@@ -227,9 +227,10 @@ async function deleteSelectedDiscardCards(engine, picks, sourceName) {
         source: sourceName || ARCHETYPE,
       });
       if (rescued) continue; // rescue claimed it — leave the discard alone
-      dp.splice(p.idx, 1);
-      ps.deletedPile = ps.deletedPile || [];
-      ps.deletedPile.push(cardName);
+      // Engine-direkt: Entnahme über die Stapel-Schicht (v1398: die Kosten sind bezahlt → `_bypassPileLock`; die Stab-/Eye-of-Ren-Sperre prüfte der
+      // rohe Splice nie — `_bypassDiscardLock` hält das Verhalten, sonst würden Kosten halb bezahlt), Ablage in den Gelöscht-Stapel über `legeInStapel`.
+      if (!engine.takeFromPileSync(ps, 'discard', p.idx, { source: sourceName || ARCHETYPE, _bypassPileLock: true, _bypassDiscardLock: true })) continue;
+      engine.legeInStapel(ps, 'deleted', cardName, { still: true });
       engine.log('card_deleted', {
         card: cardName, player: ps.username, source: sourceName || ARCHETYPE,
       });
@@ -489,8 +490,7 @@ async function deleteTopOfOwnDiscard(engine, pi, count, sourceName) {
       continue;
     }
     if (!engine.takeFromPileSync(ps, 'discard', 0, { source: sourceName || ARCHETYPE, _bypassPileLock: true })) break;   // v1398
-    ps.deletedPile = ps.deletedPile || [];
-    ps.deletedPile.push(cardName);
+    engine.legeInStapel(ps, 'deleted', cardName, { still: true });
     engine.log('card_deleted', {
       card: cardName, player: ps.username, source: sourceName || ARCHETYPE,
     });

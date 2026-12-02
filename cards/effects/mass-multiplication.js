@@ -222,7 +222,7 @@ module.exports = {
       if (selfIdx >= 0) {
         engine.takeFromPileSync(ps, 'hand', selfIdx);
         engine.notePlayedFromHand(pi);
-        engine.handKartenBesitzerPs(ps, ctx.cardName).discardPile.push(ctx.cardName);   // W3/W5a: Stapel des permanenten Besitzers
+        engine.legeInStapel(engine.handKartenBesitzerPs(ps, ctx.cardName), 'discard', ctx.cardName);   // W3/W5a: Stapel des permanenten Besitzers
         engine._untrackCard(ctx.card.id);
       }
       ps._resolvingCard = null;
@@ -250,8 +250,7 @@ module.exports = {
         const idx = ps.hand.indexOf(chosenName);
         if (idx >= 0) { engine.takeFromPileSync(ps, 'hand', idx); delPs = engine.handKartenBesitzerPs(ps, chosenName); }   // W3/W5a: Stapel des permanenten Besitzers (gestohlene Handkarte)
       }
-      if (!delPs.deletedPile) delPs.deletedPile = [];
-      delPs.deletedPile.push(chosenName);
+      engine.legeInStapel(delPs, 'deleted', chosenName);
 
       engine.log('mass_multiplication_delete', {
         player: ps.username, card: chosenName, from: actualSource,
@@ -277,7 +276,7 @@ module.exports = {
         const copyIdx = deck.lastIndexOf(chosenName);
         if (copyIdx < 0) break;
 
-        deck.splice(copyIdx, 1);
+        if (!engine.takeFromPileSync(ps, 'deck', copyIdx, { source: 'Mass Multiplication', sourceOwner: pi })) break;   // Engine-direkt: Stapel-Schicht
         engine.handZugangSync(ps, chosenName, { ohneInstanz: true });
         engine.noteHandZugangAusStapel(pi, chosenName, { pile: 'deck', source: 'Mass Multiplication' });   // W72a: Control Monitors
         added++;

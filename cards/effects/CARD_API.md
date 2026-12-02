@@ -62,7 +62,7 @@ die „your discard pile / your deck" sagen: gemeint ist der Stapel des Besitzer
 **Helfer (benutzen, nicht nachbauen).**
 | Situation | Helfer |
 |---|---|
-| Handkarte per Skript entnommen (`takeFromPileSync(…,'hand',…)`) und abgelegt/gelöscht/ins Deck gelegt | `engine.handKartenBesitzerPs(ps, name)` → `.discardPile/.deletedPile/.mainDeck.push(name)` (verbraucht die Herkunft; Aufruf NACH dem Splice) |
+| Handkarte per Skript entnommen (`takeFromPileSync(…,'hand',…)`) und abgelegt/gelöscht/ins Deck gelegt | `engine.legeInStapel(engine.handKartenBesitzerPs(ps, name), 'discard' \| 'deleted' \| 'deck', name)` (verbraucht die Herkunft; Aufruf NACH der Entnahme) |
 | Handkarte unverrichtet zurück auf die Hand | `engine.handZugangRueckgabe(ps, name, opts)` (statt `handZugangSync`) |
 | Flug (`play_pile_transfer`) einer Handkarte VOR dem Splice | `engine._pileOwnerFlug(ps, name, handIdx)` (`fromOwner/toOwner`) |
 | Brettkarte (Kreatur, Ausrüstung, Anhängsel, Ability, Surprise, Area) in einen Stapel | `engine.gs.players[engine.kartenBesitzerVon(inst)]` (`originalOwner ?? owner`), nie `inst.owner`/`controller`/`ps` des Wirkers; Tokens: `engine.tokenAbgang(inst)` (kein Stapel) |
@@ -2110,7 +2110,30 @@ Migrationsformen, damit neue Karten dieselbe Sprache sprechen:
 - `takeFromPile` untrackt die verwaiste Ablage-/Gelöscht-Instanz selbst;
   wer die Karte danach neu zont, legt mit `_trackCard` eine frische an.
 
-## ★ „OF KINGS" — SCHACH-ARCHETYP (v818) UND DIE ENGINE-VERTRÄGE, DIE ER GEBRACHT HAT
+## ★★ ENGINE-DIREKT: STAPEL, HAND, ZONEN, GOLD — KEIN SCHREIBZUGRIFF AN DER ENGINE VORBEI (Spielgestalter 1.12.2026 — MANDATORY, Wächter in `npm test`)
+
+> „Karten, die an der Engine vorbei irgendwas ändern, müssen unbedingt so angepasst werden, dass sie das nicht mehr tun, das ist eine echte Lücke im System!"
+
+Kartenskripte und Bausteine (`cards/effects/*.js`, auch `_…`) ändern `mainDeck`, `discardPile`, `deletedPile`, `potionDeck`, `sideDeck`, `hand`,
+`supportZones`, `surpriseZones`, `abilityZones`, `areaZones` und `gold` NIE selbst (`push`/`splice`/`shift`/`unshift`/`pop`/`sort`/`reverse`/Zuweisung,
+auch nicht über einen Alias wie `const slot = ps.supportZones[h][s]`). Die Wege:
+
+| Wirkung | Engine-Weg |
+|---|---|
+| Karte(n) aus einem Stapel nehmen | `takeFromPile(Sync)` & Komposita (Abschnitt oben) |
+| Karte(n) in Deck/Ablage/Gelöscht/Potion Deck/Side Deck legen | `engine.legeInStapel(pi \| ps, pile, name \| namen, { oben, index, mischen, flug: { von, … }, quelle, geheim, still })` — Ablage/Gelöscht laufen über ihre Überlagerungen (Root of all Evil, Forsaken, Zugstempel, „sent to the discard pile"-Meldung); `still` = ohne Logzeile |
+| Deck → Ablage/Gelöscht als Spielwirkung | `actionMillCards` (`targetCardNames`, `deleteMode`; ON_MILL — Mystery Box); Löschen aus Hand/Deck/Ablage mit Rettungsfenster: `deleteFromPile` bzw. vorher `_tryBeforeDelete` (Cute Hydra, Ash Worms) |
+| Namen in eine Zone buchen / aus ihr nehmen | `engine.zoneEinsetzen(seite, heroIdx, slot, namen, { art, ersetzen, index })`, `engine.zoneEntnehmen(seite, heroIdx, slot, name, { art, letzte, index })`, `engine.zoneLeeren(seite, heroIdx, slot?, { art })` — `art`: `'support'` (Standard), `'surprise'`, `'ability'`, `'area'` |
+| Kreatur selbst versetzen (Eigenbau statt `actionMoveCard`) | VORHER `engine.kreaturVersetzenGesperrt(inst, zielSeite, zielHeld, zielSlot, { source, sourceOwner, still })` — dieselben Sperren wie `actionMoveCard` (immovable, „cannot be moved to a different Support Zone", angehängte Fee, gesperrte Zielspalte, Spell-Immunität); auch beim Anbieten der Ziele filtern |
+| Surprise aus dem Deck setzen | `actionSetSurpriseFromDeck` bzw. Eigenbau mit `surprisesLockedFor(pi)` (Arcane Eyes) + `onCardEnterZone` |
+| Gold | `_payCardCost`, `actionGainGold`, `actionSpendGold`, `actionSetGold`, `actionStealGold`; Rückerstattung einer bezahlten Zahlung (kein „gain", Ruling 16.8.): `engine.goldErstatten(pi, betrag, { quelle, grund })` |
+
+Echte Buchhaltung (keine Spielwirkung) — Probe mit Rücksetzen im `finally`, CPU-Simulation/Was-wäre-wenn, Anzeige-Schnappschuss, leere Behälter anlegen,
+eine eigene Stapel-Überlagerung abbauen — bekommt in der Zeile (oder bis zu drei Zeilen darüber) die Marke `// engine-direkt-ok: <Grund>`.
+Das bloße Anlegen leerer Behälter (`if (!ps.supportZones[h]) ps.supportZones[h] = [[], [], []]`, `X = X || []`) braucht keine Marke.
+Wächter: `test/engine-direkt-stapel.test.js` (mit Alias-Erkennung und Selbsttest) — jede neue Fundstelle lässt `npm test` scheitern.
+
+ (v818) UND DIE ENGINE-VERTRÄGE, DIE ER GEBRACHT HAT
 
 Geteiltes Modul `_of-kings-shared.js` (Familie, Namensauflösung,
 Adjazenz, Deckung, Level-Reduktion, Hand-oder-Deck-Wahl). Die 16 Karten
@@ -18539,6 +18562,25 @@ wessen Effekt sie sind."
   Dasselbe gilt für Felder IM Heldenstatus (`statuses.poisoned.deadly`,
   `statuses.burned.permanent`, `statuses.frozen.duration`): erst das Tor,
   dann schreiben (Deadly Poison, Luna Pele) bzw. `actionStatusVerlaengern`.
+* **Wirkung als ZAHLUNG (Nachtrag 2.12.2026):** wird eine Wirkung auf einen
+  Helden als Kosten angeboten (Pet Snake: „heal a Poisoned Hero … to summon"
+  — Ruling: JEDER vergiftete Held, auch ein gegnerischer), bietet die Karte
+  nur Ziele an, an denen sie nicht abprallt:
+  `engine.heldWirkungWuerdeAbprallen(seite, heroIdx, { sourceOwner, source,
+  _wInst, status })` — synchron, ohne Log/Fenster, **ohne** einen
+  Resistance-Block zu verbrauchen (Kontroll-Schutz, Effekt-/Spell-Immunität,
+  Resistance mit freiem Budget über `Resistance.abfangBereit`, Curse of
+  Aging). `resistance: false` für laufende Zustände mit `noAbsorb`
+  (Paraseed-Gift, Bishop of Kings [B]), die einen schon liegenden Status
+  übernehmen — Tor vor dem Schreiben ins Statusfeld.
+* **Wächter (Nachtrag 2.12.2026)** erkennen auch Alias-Taschen
+  (`const st = hero.statuses; st.x = …`, `delete st.x`, Destructuring
+  `{ statuses: st }`, Helfer, die die Tasche zurückgeben), Alias eines
+  Statuseintrags (`const gift = hero.statuses.poisoned; gift.unhealable = …`),
+  das Ersetzen der ganzen Tasche (`hero.statuses = {…}`; leere Tasche anlegen
+  bleibt frei), bei HP/ATK `x['hp'] =`, `Object.assign(hero, { hp })` und
+  Tausch per Destructuring, bei Kreaturen den ungesperrten Kern
+  `cleanseCreatureStatuses(` (Kartenwirkungen: `cleanseCreatureStatusesGefragt`).
 
 #### ★ Engine-direkt: Kreatur-Zustände (1.12.2026)
 

@@ -206,8 +206,7 @@ module.exports = {
     // trusting the cached index.
     const _taken_finalIdx = await engine.takeFromPile(ps, 'discard', spellName, { source: CARD_NAME });   // v820: Stapel-Schicht
     if (_taken_finalIdx) {
-      if (!ps.deletedPile) ps.deletedPile = [];
-      ps.deletedPile.push(spellName);
+      engine.legeInStapel(ps, 'deleted', spellName, { still: true });
       engine._broadcastEvent('play_pile_transfer', {
         owner: pi, cardName: spellName, from: 'discard', to: 'deleted',
         // Gleiche Lücke wie bei Demon's Gate (Als Verdachtsfall): der

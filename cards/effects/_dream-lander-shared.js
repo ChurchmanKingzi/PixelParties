@@ -83,8 +83,7 @@ function heldFolgtAbgang(ctx) {
   const engine = ctx._engine;
   const ps = engine.gs.players[inst.counters.attachedHeroOwner] || engine.gs.players[inst.originalOwner ?? inst.owner];   // W64c: Besitzer der Helden-Karte
   if (!ps) return;
-  if (!ps.discardPile) ps.discardPile = [];
-  ps.discardPile.push(held);
+  engine.legeInStapel(ps, 'discard', held);
   delete inst.counters.attachedHero;
   engine.log('attached_hero_discarded', { hero: held, creature: inst.name, player: ps.username });
 }

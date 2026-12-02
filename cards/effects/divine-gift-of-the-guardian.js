@@ -120,7 +120,7 @@ module.exports = {
         // nach dem Flug wieder auf (Als Befund 18.9. zu „Dive Down").
         engine.sync();
         engine.notePlayedFromHand(pi);
-        engine._rxAblagePs(ps, 'Divine Gift of the Guardian', q).discardPile.push('Divine Gift of the Guardian');   // W3/W5a: Stapel des permanenten Besitzers
+        engine.legeInStapel(engine._rxAblagePs(ps, 'Divine Gift of the Guardian', q), 'discard', 'Divine Gift of the Guardian');   // W3/W5a: Stapel des permanenten Besitzers
       }
       await engine._rxPayWisdom(ps, wirkerPlan);   // W21a: Wisdom-Abwurf des Wirkers (Karte ist schon aus der Hand)
 

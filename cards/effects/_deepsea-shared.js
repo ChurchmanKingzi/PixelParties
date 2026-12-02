@@ -374,11 +374,7 @@ async function returnSupportCreatureToHand(engine, inst, sourceName, opts = {}) 
   });
 
   // Remove name from support slot.
-  const slotArr = bps.supportZones?.[heroIdx]?.[slotIdx];
-  if (Array.isArray(slotArr)) {
-    const idx = slotArr.indexOf(cardName);
-    if (idx >= 0) slotArr.splice(idx, 1);
-  }
+  engine.zoneEntnehmen(bps, heroIdx, slotIdx, cardName);   // Engine-direkt: Zonenbuchung über die Engine
 
   // Add to hand.
   if (!ps.hand) ps.hand = [];
@@ -649,18 +645,13 @@ async function tryBouncePlace(ctx) {
   // ════════════════════════════════════════════
 
   // (A) Remove bounced Creature's name from the support slot.
-  const slotArr = fps.supportZones?.[bouncedHeroIdx]?.[bouncedSlotIdx];
-  if (Array.isArray(slotArr)) {
-    const idx = slotArr.indexOf(bouncedName);
-    if (idx >= 0) slotArr.splice(idx, 1);
-  }
+  engine.zoneEntnehmen(fps, bouncedHeroIdx, bouncedSlotIdx, bouncedName);   // Engine-direkt: Zonenbuchung über die Engine
 
   // (B) Place the new Creature's NAME into the same slot AND track a
   //     fresh CardInstance for it so engine.sync() ships both changes
   //     in one broadcast. Directly mutate state (rather than calling
   //     placeCreature) so we control ordering vs. hand updates.
-  if (!fps.supportZones[bouncedHeroIdx]) fps.supportZones[bouncedHeroIdx] = [[], [], []];
-  fps.supportZones[bouncedHeroIdx][bouncedSlotIdx] = [cardName];
+  engine.zoneEinsetzen(fps, bouncedHeroIdx, bouncedSlotIdx, cardName, { ersetzen: true });
   const newInst = engine._trackCard(cardName, seite, 'support', bouncedHeroIdx, bouncedSlotIdx);
   newInst.counters = newInst.counters || {};
   // Styx 28.9.: geliehene Helden der Gegenspalte — die Kreatur steht
@@ -901,11 +892,7 @@ async function payBouncePlace(ctx) {
   engine.haltePlatzFuerTausch(seite, heroIdx, slotIdx);
 
   // (A) Bewohner aus dem Platz, (D) seinen Namen auf die Hand.
-  const slotArr = fps.supportZones?.[heroIdx]?.[slotIdx];
-  if (Array.isArray(slotArr)) {
-    const idx = slotArr.indexOf(bouncedName);
-    if (idx >= 0) slotArr.splice(idx, 1);
-  }
+  engine.zoneEntnehmen(fps, heroIdx, slotIdx, bouncedName);   // Engine-direkt: Zonenbuchung über die Engine
   if (!ps.hand) ps.hand = [];
   const toHandIdx = ps.hand.length;
   if (!engine.tokenAbgang(bouncedInst)) engine.handZugangSync(ps, bouncedName, { von: 'brett', ohneInstanz: true, vonInst: bouncedInst, ...(engine.kartenBesitzerVon(bouncedInst) !== pi ? { originalOwner: engine.kartenBesitzerVon(bouncedInst) } : {}) });   // W64c: Hand des Kontrolleurs, Herkunft (Besitzer) bleibt   // W5a: Token verschwindet (echte Karte darunter wird gelöscht), kommt nie auf die Hand
@@ -961,8 +948,7 @@ async function landeNachBounce(ctx, data) {
   }
 
   // (B) neue Kreatur in den Platz, frische Instanz.
-  if (!fps.supportZones[heroIdx]) fps.supportZones[heroIdx] = [[], [], []];
-  fps.supportZones[heroIdx][slotIdx] = [cardName];
+  engine.zoneEinsetzen(fps, heroIdx, slotIdx, cardName, { ersetzen: true });
   const newInst = engine._trackCard(cardName, seite, 'support', heroIdx, slotIdx);
   newInst.counters = newInst.counters || {};
   if (seite !== pi) engine.markiereSeitenfremd(newInst, pi);
@@ -1325,15 +1311,10 @@ async function atomicSwap(engine, pi, bouncedInst, newCardName, sourceName) {
   }
 
   // (A) Remove bounced creature name from its support slot.
-  const slotArr = fps.supportZones?.[bouncedHeroIdx]?.[bouncedSlotIdx];
-  if (Array.isArray(slotArr)) {
-    const idx = slotArr.indexOf(bouncedName);
-    if (idx >= 0) slotArr.splice(idx, 1);
-  }
+  engine.zoneEntnehmen(fps, bouncedHeroIdx, bouncedSlotIdx, bouncedName);   // Engine-direkt: Zonenbuchung über die Engine
 
   // (B) Place new creature name + track a fresh instance.
-  if (!fps.supportZones[bouncedHeroIdx]) fps.supportZones[bouncedHeroIdx] = [[], [], []];
-  fps.supportZones[bouncedHeroIdx][bouncedSlotIdx] = [newCardName];
+  engine.zoneEinsetzen(fps, bouncedHeroIdx, bouncedSlotIdx, newCardName, { ersetzen: true });
   const newInst = engine._trackCard(newCardName, seite, 'support', bouncedHeroIdx, bouncedSlotIdx);
   newInst.counters = newInst.counters || {};
   if (seite !== pi) engine.markiereSeitenfremd(newInst, pi);   // Styx 28.9.: steht beim Gegner, gehoert `pi`

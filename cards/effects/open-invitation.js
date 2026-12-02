@@ -345,8 +345,7 @@ module.exports = {
     // Ein zweiter Riegel hier hiesse, dass ein Rueckbau der Regel
     // unbemerkt bliebe.
 
-    ps.mainDeck.push(platziert);
-    engine.shuffleDeck(pi, 'main');   // sendet auch die Misch-Animation
+    engine.legeInStapel(ps, 'deck', platziert, { mischen: true });   // sendet auch die Misch-Animation
 
     engine.log('open_invitation_return', {
       player: ps.username, card: platziert, hero: hero.name,

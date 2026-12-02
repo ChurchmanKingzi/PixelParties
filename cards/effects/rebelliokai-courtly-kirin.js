@@ -205,7 +205,7 @@ module.exports = {
     // Defensive cleanup helper — if anything below fails, push Kirin
     // to discard so the cardName isn't permanently lost from any pile.
     const fallbackDiscard = () => {
-      engine.handKartenBesitzerPs(ps, CARD_NAME).discardPile.push(CARD_NAME);   // W64c: Ablage des permanenten Besitzers (gestohlene Handkarte)
+      engine.legeInStapel(engine.handKartenBesitzerPs(ps, CARD_NAME), 'discard', CARD_NAME);   // W64c: Ablage des permanenten Besitzers (gestohlene Handkarte)
     };
 
     const eligible = _eligibleCostCards(engine, pi);

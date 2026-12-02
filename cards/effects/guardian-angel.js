@@ -123,12 +123,12 @@ module.exports = {
       if (!(supportZones[gaSlot] || []).includes('Guardian Angel')) return;
 
       // ── Delete Guardian Angel FIRST (prevents infinite loop with Overheal Shock) ──
-      supportZones[gaSlot] = supportZones[gaSlot].filter(c => c !== 'Guardian Angel');
+      while (engine.zoneEntnehmen(heroPi, heroHi, gaSlot, 'Guardian Angel')) { /* alle Einträge des Engels */ }
       if (gaInst) {
         // W52a: der Engel loest sich selbst auf (ohne `onCardLeaveZone`) — der Anhaengsel-Verlust wird trotzdem gemeldet (`onEquipLost`).
         await engine.fireEquipLost(gaInst, { reason: 'deleted', toZone: 'deleted', fromOwner: heroPi, fromHeroIdx: heroHi, fromZoneSlot: gaSlot, source: 'Guardian Angel', bypassDeadHeroFilter: true });
         // Spielgestalter-Entscheidung 16.11.2026 (Magic Mirror): die Kopie eines gespiegelten Guardian Angel ist keine Karte — sie verschwindet (kein Gelöscht-Stapel).
-        if (!engine.tokenAbgang(gaInst)) gs.players[gaInst.originalOwner].deletedPile.push('Guardian Angel');
+        if (!engine.tokenAbgang(gaInst)) engine.legeInStapel(gaInst.originalOwner, 'deleted', 'Guardian Angel');
         engine._untrackCard(gaInst.id);
       }
 

@@ -201,7 +201,7 @@ async function resolveKyli(ctx) {
     );
     if (!platziert) continue;
 
-    pile.splice(at, 1);
+    engine.takeFromPileSync(ps, 'deleted', at, { source: CARD_NAME });   // Engine-direkt: Stapel-Schicht (die Potion IST der Token)
     gelegt++;
   }
 

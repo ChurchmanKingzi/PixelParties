@@ -289,14 +289,14 @@ module.exports = {
       } else if (chosenMode === 'B') {
         _stampHopt(gs, pi, HOPT_B);
         await _runModeB(engine, pi, oppPi, ctx.cardHeroIdx, ctx.cardHeroOwner ?? pi);
-        ps.discardPile.push(revealedName);
+        engine.legeInStapel(ps, 'discard', revealedName);
         engine.log('kit_creature_discarded', {
           player: ps.username, card: revealedName,
         });
       } else if (chosenMode === 'C') {
         _stampHopt(gs, pi, HOPT_C);
         await _runModeC(engine, pi, oppPi);
-        ps.discardPile.push(revealedName);
+        engine.legeInStapel(ps, 'discard', revealedName);
         engine.log('kit_creature_discarded', {
           player: ps.username, card: revealedName,
         });
@@ -305,7 +305,7 @@ module.exports = {
         // We've already spliced it out (Step 2 pulled it from the
         // deck array). Push it back; the shuffle below randomises
         // its position so its location stays unknown to opp.
-        ps.mainDeck.push(revealedName);
+        engine.legeInStapel(ps, 'deck', revealedName, { still: true });   // gemischt wird unten
         engine.log('kit_cancelled_returned', {
           player: ps.username, card: revealedName,
         });

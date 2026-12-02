@@ -68,13 +68,13 @@ function couldUseWithoutDivinity(engine, pi, heroIdx, cardData) {
   // counts as Divinity for coverage, so drop the whole slot).
   const stripped = origSlots.map(slot =>
     (Array.isArray(slot) && slot[0] === DIVINITY) ? [] : slot);
-  ps.abilityZones[heroIdx] = stripped;
+  ps.abilityZones[heroIdx] = stripped;   // engine-direkt-ok: reine Probe der Stufen-Bedingung, im finally zurückgesetzt
   try {
     return !!engine.heroMeetsLevelReq(pi, heroIdx, cardData);
   } catch {
     return true; // Be conservative — never spuriously add a counter.
   } finally {
-    ps.abilityZones[heroIdx] = origSlots;
+    ps.abilityZones[heroIdx] = origSlots;   // engine-direkt-ok: Rücksetzen der Probe
   }
 }
 

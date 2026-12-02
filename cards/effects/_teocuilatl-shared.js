@@ -150,13 +150,8 @@ async function sacrificeSummonIntoSlot(engine, pi, req, CARD_NAME_ARG) {
   //     a fresh instance into the SAME slot before the post-destroy hooks
   //     fire, so a resummon-into-the-freed-slot reaction (Corpse Cannibal)
   //     finds the slot taken and skips it.
-  const slotArr = fps.supportZones?.[heroIdx]?.[slotIdx];
-  if (Array.isArray(slotArr)) {
-    const idx = slotArr.indexOf(occName);
-    if (idx >= 0) slotArr.splice(idx, 1);
-  }
-  if (!fps.supportZones[heroIdx]) fps.supportZones[heroIdx] = [[], [], []];
-  fps.supportZones[heroIdx][slotIdx] = [CARD_NAME_ARG];
+  engine.zoneEntnehmen(fps, heroIdx, slotIdx, occName);
+  engine.zoneEinsetzen(fps, heroIdx, slotIdx, CARD_NAME_ARG, { ersetzen: true });
   const newInst = engine._trackCard(CARD_NAME_ARG, heroOwner, 'support', heroIdx, slotIdx);
   newInst.counters = newInst.counters || {};
   if (heroOwner !== pi) engine.markiereSeitenfremd(newInst, pi);   // wie `safePlaceInSupport(…, { controller: pi })`
@@ -192,7 +187,7 @@ async function sacrificeSummonIntoSlot(engine, pi, req, CARD_NAME_ARG) {
   // W3/W5a (Al 14.10.2026): in die Ablage des PERMANENTEN Besitzers (nicht der Brettseite/des Kontrolleurs); ein Token verschwindet.
   // Ankhota: „Delete all Creatures that are moved from the board to anywhere else" — der Opfer-Tausch umgeht den zentralen Move: gelöscht statt abgelegt.
   { const opfPs = gs.players[engine.kartenBesitzerVon(occ)] || fps;
-    if (!engine.tokenAbgang(occ) && !engine.ankhotaLoeschtSonderweg(occ, gs.players[engine.kartenBesitzerVon(occ)] ? engine.kartenBesitzerVon(occ) : heroOwner, { source: CARD_NAME_ARG, vorab: _ankhotaVorab })) { if (!opfPs.discardPile) opfPs.discardPile = []; opfPs.discardPile.push(occName); } }
+    if (!engine.tokenAbgang(occ) && !engine.ankhotaLoeschtSonderweg(occ, gs.players[engine.kartenBesitzerVon(occ)] ? engine.kartenBesitzerVon(occ) : heroOwner, { source: CARD_NAME_ARG, vorab: _ankhotaVorab })) engine.legeInStapel(opfPs, 'discard', occName); }
   await engine.runHooks('onCardLeaveZone', {
     card: occ, leavingCard: occ, fromZone: 'support',
     fromOwner: heroOwner, fromHeroIdx: heroIdx, fromZoneSlot: slotIdx,
@@ -259,17 +254,13 @@ async function paySacrificeSwap(engine, pi, req, CARD_NAME_ARG) {
   });
 
   // (2) Bewohner aus dem Platz in die Ablage, Todes-Signale.
-  const slotArr = fps.supportZones?.[heroIdx]?.[slotIdx];
-  if (Array.isArray(slotArr)) {
-    const idx = slotArr.indexOf(occName);
-    if (idx >= 0) slotArr.splice(idx, 1);
-  }
+  engine.zoneEntnehmen(fps, heroIdx, slotIdx, occName);
   const _ankhotaVorab = engine.ankhotaLoeschtVomBrett(occ);   // Ankhota: vor dem Zonenwechsel auswerten (Ankhota selbst zählt mit)
   occ.zone = 'discard'; occ.heroIdx = -1; occ.zoneSlot = -1;
   // W3/W5a (Al 14.10.2026): in die Ablage des PERMANENTEN Besitzers (nicht der Brettseite/des Kontrolleurs); ein Token verschwindet.
   // Ankhota: „Delete all Creatures that are moved from the board to anywhere else" — der Opfer-Tausch umgeht den zentralen Move: gelöscht statt abgelegt.
   { const opfPs = gs.players[engine.kartenBesitzerVon(occ)] || fps;
-    if (!engine.tokenAbgang(occ) && !engine.ankhotaLoeschtSonderweg(occ, gs.players[engine.kartenBesitzerVon(occ)] ? engine.kartenBesitzerVon(occ) : heroOwner, { source: CARD_NAME_ARG, vorab: _ankhotaVorab })) { if (!opfPs.discardPile) opfPs.discardPile = []; opfPs.discardPile.push(occName); } }
+    if (!engine.tokenAbgang(occ) && !engine.ankhotaLoeschtSonderweg(occ, gs.players[engine.kartenBesitzerVon(occ)] ? engine.kartenBesitzerVon(occ) : heroOwner, { source: CARD_NAME_ARG, vorab: _ankhotaVorab })) engine.legeInStapel(opfPs, 'discard', occName); }
   engine.sync();
   await engine.runHooks('onCardLeaveZone', {
     card: occ, leavingCard: occ, fromZone: 'support',
@@ -313,8 +304,7 @@ async function placeAfterSacrificeSwap(engine, pi, data, CARD_NAME_ARG) {
     ...(heroOwner !== pi ? { destOwner: heroOwner } : {}),
   });
 
-  if (!fps.supportZones[heroIdx]) fps.supportZones[heroIdx] = [[], [], []];
-  fps.supportZones[heroIdx][slotIdx] = [CARD_NAME_ARG];
+  engine.zoneEinsetzen(fps, heroIdx, slotIdx, CARD_NAME_ARG, { ersetzen: true });
   const newInst = engine._trackCard(CARD_NAME_ARG, heroOwner, 'support', heroIdx, slotIdx);
   newInst.counters = newInst.counters || {};
   if (heroOwner !== pi) engine.markiereSeitenfremd(newInst, pi);   // wie `safePlaceInSupport(…, { controller: pi })`
@@ -410,7 +400,7 @@ async function sacrificeSelf(engine, inst, pi) {
       from: 'hand', to: 'discard', fromHandIdx: hi >= 0 ? hi : 0,
     });
     if (hi >= 0) engine.takeFromPileSync(ps, 'hand', hi);
-    (engine.gs.players[engine.kartenBesitzerVon(inst)] || ps).discardPile.push(inst.name);   // W3/W5a: Ablage des permanenten Besitzers
+    engine.legeInStapel(engine.gs.players[engine.kartenBesitzerVon(inst)] || ps, 'discard', inst.name);   // W3/W5a: Ablage des permanenten Besitzers
     inst.zone = 'discard'; inst.heroIdx = -1; inst.zoneSlot = -1;
     engine._untrackCard(inst.id);
     // ★★ v1222: Abgleich SOFORT nach dem Hand-Abgang. Der Client verdeckt den

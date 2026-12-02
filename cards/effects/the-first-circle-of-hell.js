@@ -60,8 +60,7 @@ async function massDeleteDiscardPile(engine, pi) {
     });
     if (rescued) continue;
     if (!(await engine.takeFromPile(ps, 'discard', idx, { source: CARD_NAME }))) break;   // v820: Stapel-Schicht
-    ps.deletedPile = ps.deletedPile || [];
-    ps.deletedPile.push(name);
+    engine.legeInStapel(ps, 'deleted', name, { still: true });   // Logzeile `card_deleted` folgt
     engine.log('card_deleted', {
       card: name, player: ps.username, source: CARD_NAME,
     });
@@ -95,9 +94,14 @@ async function massDeleteDiscardPile(engine, pi) {
 function massReturnDeletedPile(engine, pi) {
   const ps = engine.gs.players[pi];
   if (!ps?.deletedPile?.length) return [];
-  const returned = ps.deletedPile.slice();
-  ps.deletedPile.length = 0;
-  ps.discardPile = ps.discardPile || [];
+  // Engine-direkt (2.12.2026): jede Karte über die Stapel-Schicht (Lethe-Stempel, verwahrte Abilities der Madame Guillotine bleiben liegen,
+  // verwaiste Instanzen) — von oben, damit die Plätze darunter stimmen; `returned` in der alten Reihenfolge.
+  const returned = [];
+  for (let i = ps.deletedPile.length - 1; i >= 0; i--) {
+    const t = engine.takeFromPileSync(ps, 'deleted', i, { source: CARD_NAME });
+    if (t) returned.unshift(t.name);
+  }
+  if (!returned.length) return [];
 
   const redirected = [];
   for (const name of returned) {
@@ -111,7 +115,7 @@ function massReturnDeletedPile(engine, pi) {
       // animation has even reached the pile rect.
       redirected.push(name);
     } else {
-      ps.discardPile.push(name);
+      engine.legeInStapel(ps, 'discard', name, { still: true });
     }
   }
 

@@ -75,7 +75,7 @@ async function attachIdejCardToHero(engine, pi, heroIdx, cardName, opts = {}) {
   const slots = freeSupportSlots(ps, heroIdx);
   if (slots.length === 0) return null;
   const slot = slots[0];
-  ps.supportZones[heroIdx][slot] = [cardName];
+  engine.zoneEinsetzen(pi, heroIdx, slot, cardName, { ersetzen: true });
   const inst = engine._trackCard(cardName, pi, 'support', heroIdx, slot);
   // Flight: the card visibly travels from its source pile into the slot.
   // Hoerbar wie jedes andere Anlegen (Als Befund 26.9.: zu Spielbeginn
@@ -115,9 +115,7 @@ async function discardAttachedIdejCard(engine, inst) {
   const slot = inst.zoneSlot;
   const name = inst.name;
 
-  const zoneArr = ((ownerPs?.supportZones || [])[heroIdx] || [])[slot] || [];
-  const zi = zoneArr.indexOf(name);
-  if (zi >= 0) zoneArr.splice(zi, 1);
+  if (ownerPs) engine.zoneEntnehmen(ownerPs, heroIdx, slot, name);
 
   engine._broadcastEvent('play_pile_transfer', {
     owner: inst.owner, cardName: name,
@@ -132,8 +130,7 @@ async function discardAttachedIdejCard(engine, inst) {
   engine.cardInstances = engine.cardInstances.filter(c => c.id !== inst.id);
   const discPs = gs.players[inst.originalOwner ?? inst.owner];
   if (discPs) {
-    if (!discPs.discardPile) discPs.discardPile = [];
-    discPs.discardPile.push(name);
+    engine.legeInStapel(discPs, 'discard', name);
   }
 }
 
@@ -236,7 +233,7 @@ async function idejLordStartOfGame(ctx, caps) {
       if (!_taken_di) continue;
       const inst = await attachIdejCardToHero(engine, pi, heroIdx, name, { fromPile: 'deck' });
       if (inst) attached.push(name);
-      else ps.mainDeck.push(name);
+      else engine.legeInStapel(ps, 'deck', name, { still: true });   // nicht angelegt: zurück unter das Deck (wie bisher)
       if (i < picked.length - 1) await engine._delay(750);
     }
 

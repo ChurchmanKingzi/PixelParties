@@ -161,7 +161,8 @@ module.exports = {
     // Pop the top copy off the stack — same convention as Fire Bomb /
     // Magic Amethyst: "send an Ability to discard" removes one copy,
     // not the whole stack.
-    const removedName = zone.pop();
+    const removedName = zone[zone.length - 1];
+    engine.zoneEntnehmen(target.owner, target.heroIdx, target.slotIdx, removedName, { art: 'ability', letzte: true });
 
     // Locate the instance to fire onCardLeaveZone and route the discard
     // to the ability's ORIGINAL owner (handles stolen / borrowed
@@ -194,10 +195,9 @@ module.exports = {
       });
       engine.cardInstances = engine.cardInstances.filter(c => c.id !== inst.id);
       const discardPs = engine.gs.players[inst.originalOwner];
-      if (discardPs) discardPs.discardPile.push(removedName);
-      else zonePs.discardPile.push(removedName);
+      engine.legeInStapel(discardPs || zonePs, 'discard', removedName);
     } else {
-      zonePs.discardPile.push(removedName);
+      engine.legeInStapel(zonePs, 'discard', removedName);
     }
 
     engine.log('weird_doll', {

@@ -53,6 +53,8 @@ async function offerAquaticReplacement(engine, pi, heroIdx, sourceName) {
   if (!hero?.name) return false;
   const zone = ps.surpriseZones?.[heroIdx];
   if (!zone || zone.length > 0) return false; // Zone belegt → kein Nachschub
+  // Engine-direkt (2.12.2026): dieselbe Sperre wie `actionSetSurpriseFromDeck` — Arcane Eyes (der Gegner kontrolliert wirksame Augen) verbietet das Setzen.
+  if (engine.surprisesLockedFor(pi)) return false;
 
   const cardDB = engine._getCardDB();
   const kandidaten = [];
@@ -102,7 +104,7 @@ async function offerAquaticReplacement(engine, pi, heroIdx, sourceName) {
   });
   engine.shuffleDeck(pi);
   await engine._delay(700);   // Transitzeit des Pile-Flugs (Client: 700 ms)
-  zone.push(gewaehlt);
+  engine.zoneEinsetzen(pi, heroIdx, null, gewaehlt, { art: 'surprise' });
   const inst = engine._trackCard(gewaehlt, pi, 'surprise', heroIdx, -1);
   inst.faceDown = true;
 
@@ -110,6 +112,8 @@ async function offerAquaticReplacement(engine, pi, heroIdx, sourceName) {
     player: ps.username, card: gewaehlt, hero: hero?.name, via: sourceName,
   });
   engine.sync();
+  // Engine-direkt: wie `actionSetSurpriseFromDeck` — die gesetzte Surprise betritt ihre Zone (Zonen-Hooks).
+  await engine.runHooks('onCardEnterZone', { enteringCard: inst, toZone: 'surprise', toHeroIdx: heroIdx, _skipReactionCheck: true });
   return true;
 }
 

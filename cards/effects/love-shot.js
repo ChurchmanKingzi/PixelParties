@@ -570,8 +570,8 @@ module.exports = {
             // und `_spellPlacedOnBoard` gestempelt — dann nicht zusätzlich in die Ablage (Dublette), nur die Instanz austragen.
             if (!_nachgussSelbstEntsorgt) {
               const _besitzerPs = engine.handKartenBesitzerPs(ps, chosenName);   // W63c: Ablage des permanenten Besitzers
-              if (kettenGeloescht) { if (!_besitzerPs.deletedPile) _besitzerPs.deletedPile = []; _besitzerPs.deletedPile.push(chosenName); }   // in der Kette negiert + „delete it" (Ghostly Warning)
-              else _besitzerPs.discardPile.push(chosenName);
+              if (kettenGeloescht) engine.legeInStapel(_besitzerPs, 'deleted', chosenName);   // in der Kette negiert + „delete it" (Ghostly Warning)
+              else engine.legeInStapel(_besitzerPs, 'discard', chosenName);
             }
             engine._untrackCard(inst.id);
           }

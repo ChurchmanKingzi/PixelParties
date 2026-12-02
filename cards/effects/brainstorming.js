@@ -154,7 +154,7 @@ module.exports = {
         await engine._delay(180);
         const genommen = await engine.takeFromPile(pi, 'discard', name, { source: CARD_NAME });
         if (!genommen) break;
-        ps.mainDeck.push(name);
+        engine.legeInStapel(pi, 'deck', name, { still: true });   // Flug oben, Mischen danach
       }
       await engine._delay(220);
       engine.shuffleDeck(pi, 'main');

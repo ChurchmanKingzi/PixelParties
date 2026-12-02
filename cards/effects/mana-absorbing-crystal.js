@@ -129,7 +129,7 @@ module.exports = {
         const inst = engine._findHandInstanceAt(pi, vi, true);
         engine._broadcastEvent('play_pile_transfer', { owner: pi, cardName: CARD_NAME, from: 'creation', to: 'deleted', fromHandIdx: vi });
         vorrat.splice(vi, 1);
-        ps.deletedPile.push(CARD_NAME);
+        engine.legeInStapel(ps, 'deleted', CARD_NAME);
         if (inst) engine._untrackCard(inst.id);
       }
       engine.log('mana_absorbing_crystal_delete', { player: ps.username, hero: hero.name, damage: SELF_DAMAGE });
@@ -140,7 +140,7 @@ module.exports = {
     if (ps.hand[idx] !== CARD_NAME) idx = ps.hand.indexOf(CARD_NAME);
     if (idx >= 0) {
       engine.takeFromPileSync(ps, 'hand', idx);
-      engine.handKartenBesitzerPs(ps, CARD_NAME).deletedPile.push(CARD_NAME);   // W3/W5a: Stapel des permanenten Besitzers
+      engine.legeInStapel(engine.handKartenBesitzerPs(ps, CARD_NAME), 'deleted', CARD_NAME);   // W3/W5a: Stapel des permanenten Besitzers
       // Untrack the hand inst so the engine state stays clean.
       const inst = engine.cardInstances.find(c =>
         c.owner === pi && c.zone === 'hand' && c.name === CARD_NAME,

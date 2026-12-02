@@ -55,6 +55,7 @@ function reevalImmunity(engine, inst) {
       // Stinky-Stables-locked Poison can't be stripped here, but the
       // engine's negative_status_immune guards still negate their
       // EFFECT (no tick damage; stays activatable despite CC).
+      // engine-direkt-ok: Selbstwirkung — der Golem reinigt nur sich selbst (Quelle = die Kreatur, `kreaturWertGesperrt` fragte nicht); synchroner Stufen-Abgleich
       engine.cleanseCreatureStatuses(inst, getNegativeStatuses(), CARD_NAME);
     }
   } else if (cur && cur._lunaticGolem) {

@@ -691,7 +691,7 @@ async function removeElixir(engine, pi, perm) {
     ...(pilePs !== ps ? { toOwner: besitzerIdx } : {}),
   });
   if (idx >= 0) ps.permanents.splice(idx, 1);
-  pilePs.deletedPile.push('Elixir of Immortality');
+  engine.legeInStapel(pilePs, 'deleted', 'Elixir of Immortality');
   if (inst) engine.cardInstances = engine.cardInstances.filter(c => c.id !== inst.id);
   engine.log('permanent_removed', { card: 'Elixir of Immortality', player: ps.username });
   engine.sync();

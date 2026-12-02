@@ -220,6 +220,7 @@ module.exports = {
           [idxMap[i], idxMap[j]] = [idxMap[j], idxMap[i]];
         }
         const alt = arr.slice();
+        // engine-direkt-ok: Hand in place mischen (Inhalt unverändert) samt Umschlüsselung der handindizierten Marken wie `reorder_hand`
         for (let neu = 0; neu < arr.length; neu++) arr[neu] = alt[idxMap[neu]];
         for (const [fieldName] of (engine._handIndexedFields || [])) {
           const oldMap = ops[fieldName];

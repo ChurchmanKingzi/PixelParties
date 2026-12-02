@@ -25,6 +25,11 @@ const FELD = '(?:hp|maxHp|currentHp|atk|baseAtk)';
 const SCHREIBEN = new RegExp(
   `\\.${FELD}\\s*(?:[-+*/]?=(?!=)|\\+\\+|--)`       // x.hp = …, x.maxHp -= …, x.atk++ …
   + `|(?:\\+\\+|--)\\s*[\\w$.\\]\\[]*\\.${FELD}\\b`  // ++x.hp
+  // Nachtrag 2.12.2026 — Formen, die nicht `.hp =` heißen (ein Alias des Objekts, `const h = hero; h.hp = …`, fängt schon die erste Zeile):
+  + `|\\[\\s*['"\`]${FELD}['"\`]\\s*\\]\\s*(?:[-+*/]?=(?!=)|\\+\\+|--)`                       // x['hp'] = …
+  + `|\\bObject\\.assign\\(\\s*(?!\\{)[^,()]+,\\s*\\{[^}]*\\b${FELD}\\s*:`                            // Object.assign(hero, { hp: … })
+  + `|\\[[^\\]=]*\\.${FELD}\\b[^\\]=]*\\]\\s*=(?![=>])`                                        // [a.hp, b.hp] = [b.hp, a.hp] (Tausch per Destructuring)
+  + `|\\(\\s*\\{[^}]*:\\s*[\\w$.?\\]\\[]+\\.${FELD}\\b[^}]*\\}\\s*=(?![=>])`                    // ({ hp: hero.hp } = quelle)
   + '|\\b_applyHeroAtkDelta\\s*\\(');                 // ATK-Trichter ohne Tor (`actionAtkAura`/`actionPermAtk` statt dessen)
 
 /** Fundstellen ohne Marke in einem Quelltext: [{ zeile, text }]. */
@@ -66,6 +71,14 @@ test('Wächter-Selbsttest: Direktschreiber werden gemeldet, markierte und Lesezu
     'h.hp = 0;',
     '// hero.hp = 5; (nur Kommentar)',
     'await engine.actionSetHeroHp(hero, { hp: 1 }, { sourceOwner: pi });',
+    'const h2 = hero; h2.hp = 5;',                          // 13 Alias des Helden
+    'hero["maxHp"] = 10;',                                  // 14
+    'Object.assign(hero, { hp: 1, atk: 0 });',              // 15
+    '[a.hp, b.hp] = [b.hp, a.hp];',                         // 16 Tausch
+    '({ hp: inst.counters.currentHp } = neu);',             // 17
+    'const { hp, maxHp } = hero;',                          // 18 Lesen per Destructuring
+    'const werte = [a.hp, b.hp];',                          // 19 Lesen
+    'const k = Object.assign({}, { hp: 1 });',              // 20 frisches Objekt
   ].join('\n');
-  assert.deepEqual(pruefeQuelle(src).map(f => f.zeile), [1, 2, 3, 6, 7]);
+  assert.deepEqual(pruefeQuelle(src).map(f => f.zeile), [1, 2, 3, 6, 7, 13, 14, 15, 16, 17]);
 });
