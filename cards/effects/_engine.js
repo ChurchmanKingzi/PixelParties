@@ -48074,6 +48074,10 @@ this._deathWatch = (this._deathWatchStack || []).length
     const surpriseHookCtx = {
       surpriseCardName: cardName, surpriseOwner: playerIdx, heroIdx,
       surpriseController: steuerer,
+      // ★ Ruling 2.12.2026 (Alleria: „Die Bedingung ist ‚in ihrer Zone', nicht, dass sie sie aktiviert"): ECHTE Zone der Karte — bei einer per Brain Spider geliehenen Surprise
+      // der Wirt (`hostHeroIdx` bzw. Bakhm-Slot `bakhmWirt`), nicht der Anwender `heroIdx`. „When a Surprise in this Hero's Surprise Zone activates" prüft diese Felder.
+      zoneOwner: bakhmWirt ? bakhmWirt.seite : playerIdx,
+      zoneHeroIdx: bakhmWirt ? bakhmWirt.heroIdx : hostHeroIdx,
       // W24d (N4-04): Herkunft der Karte – aus Ablage/Deck lag sie in KEINER Surprise Zone (Alleria: „in this Hero's Surprise Zone").
       _fromDiscard: fromDiscard, _fromDeck: fromDeck,
       sourceInfo, _skipReactionCheck: true,
