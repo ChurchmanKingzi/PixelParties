@@ -150,7 +150,7 @@ module.exports = {
         if (engine.heroImmunGegenEigene && engine.heroImmunGegenEigene(e.physOwner, e.heroIdx, pi)) continue;   // „unaffected by your other cards": nicht opferbar
         let opfer = { defeated: held.hp <= 0 };      // ein schon besiegter Held (hier nicht möglich — Bedingung) gälte ohne neues Opfer
         if (held.hp > 0) {
-          opfer = await engine.actionDefeatHero(quelle, held, { reason: CARD_NAME, respectFirstTurnProtection: false, isSacrifice: true });
+          opfer = await engine.actionDefeatHero(quelle, held, { reason: CARD_NAME, respectFirstTurnProtection: false, isSacrifice: true, wirdGeloescht: true });
         }
         if (!opfer?.defeated || opfer.opferErsetzt || opfer.blocked) continue;   // abgeprallt/ersetzt: nicht geopfert
         if (gs.result) return;
