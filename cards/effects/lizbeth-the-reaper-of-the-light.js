@@ -286,6 +286,8 @@ function tryResistanceBlock(ctx) {
   if (used >= max) return false;
   hero[RESISTANCE_BLOCKS_KEY] = used + 1;
   const engine = ctx._engine;
+  // ★ Ruling 2.12.2026 (1): EIN Block je Karte und Held — weitere Teile dieser Auflösung prallen ohne Block ab (Engine `_resistanceFolgeteil`).
+  engine.resistanceAbfangMerken(ctx.cardHeroOwner ?? ctx.cardOwner, ctx.cardHeroIdx, ctx._abfangAufl);
   engine._broadcastEvent('play_zone_animation', {
     // Kontrolle statt Seite (Styx 28.9.): physische Seite des Helden
     type: 'gold_sparkle', owner: ctx.cardHeroOwner ?? ctx.cardOwner, heroIdx: ctx.cardHeroIdx, zoneSlot: -1,
@@ -609,6 +611,7 @@ module.exports = {
       // Kontrolle statt Seite (Styx 28.9.): `playerIdx` = Spalte des Ziels.
       if (ctx.playerIdx !== (ctx.cardHeroOwner ?? ctx.cardOwner)) return;
       if (ctx.heroIdx !== ctx.cardHeroIdx) return;
+      if (ctx.piercing) return;   // Ruling 2.12.2026 (2): „cannot be negated" — kein Abfang
       if (!tryResistanceBlock(ctx)) return;
       ctx.cancel();
     },
