@@ -40507,6 +40507,17 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   /**
+   * Schlüssel der Selbst-Rekursionssperre `_activeSurpriseHeroes` für EINE Surprise Zone: die Surprise Zone des Helden `seite-heroIdx`, eine Support Zone eines Bakhm
+   * `seite-heroIdx-b<slot>`. ★ Ruling 2.12.2026 („Eine Surprise in einer Bakhm-Zone gilt als Surprise", Bakhms Support Zones gelten als Surprise Zones): Bakhm hat bis
+   * zu vier Surprise Zones. Früher teilten sie sich den Helden-Schlüssel — löste eine Surprise bei Bakhm gerade auf (Cybug SCARAB in seiner Surprise Zone), war jede
+   * weitere Surprise in seinen Zonen für die ganze Kette darin gesperrt (Cybug RHINOCEROS bot sich auf den Banner Bearer nicht an, in Allerias Surprise Zone schon).
+   * Gesperrt bleibt nur die Zone, deren Surprise gerade auflöst (die Karte liegt bis zum Ende von `_activateSurprise` noch in ihr).
+   */
+  surpriseSperrSchluessel(seite, heroIdx, bakhmSlot = null) {
+    return Number.isInteger(bakhmSlot) && bakhmSlot >= 0 ? `${seite}-${heroIdx}-b${bakhmSlot}` : `${seite}-${heroIdx}`;
+  }
+
+  /**
    * ★ W48a (Al, 22.10.2026, Punkt 3b: „In diesem Timeframe von ‚Choose a Spell to activate' sollte überhaupt keine Surprise aktivierbar sein!"):
    * ZEITFENSTER DER SPELL-AUSWAHL. Solange ein Spieler einen Sofort-/Zusatz-Spell wählt (Silence-Bonus-Spell, Victory Phoenix Cannon, `performImmediateAction(AnyHero)`,
    * Yukana, Friedhelm, Call for Help, Chaos Diamond, Difficulty Lever, Aurora Borealis, Circles of Hell, Learning …), ist die Aktivierung JEDER Surprise gesperrt:
@@ -40550,8 +40561,8 @@ this._deathWatch = (this._deathWatchStack || []).length
       // Als Vorgabe 29.9.: `playerIdx` = Ausloeser (Kontrolleur), `seite` =
       // Brettseite der Zone. Ausloeser bekommen die Seite als 6. Argument.
       const seite = entry.seite ?? playerIdx;
-      // Ein Held, dessen Surprise gerade aufloest, oeffnet kein zweites Fenster.
-      if (this._activeSurpriseHeroes?.has(`${seite}-${entry.heroIdx}`)) continue;
+      // Eine Zone, deren Surprise gerade aufloest, oeffnet kein zweites Fenster (Bakhm: je Support Zone, `surpriseSperrSchluessel`).
+      if (this._activeSurpriseHeroes?.has(this.surpriseSperrSchluessel(seite, entry.heroIdx, entry.isBakhmSlot ? entry.zoneSlot : null))) continue;
 
       if (script.surpriseTrigger && !script.surpriseTrigger(this.gs, playerIdx, entry.heroIdx, triggerInfo, this, seite)) continue;
       // Typed trigger filter: when `script[triggerFlag]` is a function
@@ -45140,7 +45151,9 @@ this._deathWatch = (this._deathWatchStack || []).length
       // (the card is face-up but still physically in the zone until
       // discard at the end of _activateSurprise).
       const heroKey = `${tOwner}-${tHeroIdx}`;
-      if (this._activeSurpriseHeroes?.has(heroKey)) continue;
+      // Ruling 2.12.2026: die Sperre gilt der Surprise ZONE (`surpriseSperrSchluessel`) — loest gerade die Surprise Zone des Ziels auf, bleiben die Support Zones
+      // eines Bakhm (eigene Surprise Zones) offen und umgekehrt (unten je Kandidat).
+      const _szGesperrt = !!this._activeSurpriseHeroes?.has(heroKey);
       if (zustand.aktiviert.has(heroKey + (viaCreature ? 'c' : ''))) continue;   // W25b (N2-12): hoechstens eine Aktivierung je Ziel
 
       // Als Vorgabe 29.9.: ausloesen darf nur, wer den anvisierten Helden
@@ -45160,10 +45173,10 @@ this._deathWatch = (this._deathWatchStack || []).length
       const verdeckt = (seite, hi, name) => !this.cardInstances.some(c => c.owner === seite && c.zone === ZONES.SURPRISE && c.heroIdx === hi && c.name === name && c.faceDown === false);
       const candidates = [];
       const ownZone = ps.surpriseZones?.[tHeroIdx] || [];
-      if (ownZone.length > 0 && verdeckt(tOwner, tHeroIdx, ownZone[0])) {
+      if (!_szGesperrt && ownZone.length > 0 && verdeckt(tOwner, tHeroIdx, ownZone[0])) {
         candidates.push({ hostHeroIdx: tHeroIdx, cardName: ownZone[0] });
       }
-      if (this._controllerHasBrainSpider && this._controllerHasBrainSpider(reaktor)) {
+      if (!_szGesperrt && this._controllerHasBrainSpider && this._controllerHasBrainSpider(reaktor)) {
         for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
           if (hi === tHeroIdx) continue;
           const sz = ps.surpriseZones?.[hi] || [];
@@ -45184,6 +45197,8 @@ this._deathWatch = (this._deathWatchStack || []).length
           if (!e.isBakhmSlot) continue;
           const eigen = e.seite === tOwner && e.heroIdx === tHeroIdx;
           if (!eigen && !_brain) continue;
+          if (!eigen && _szGesperrt) continue;   // Brain Spider: loest der gewaehlte Held gerade seine Surprise Zone auf, keine fremden Zonen (wie oben)
+          if (this._activeSurpriseHeroes?.has(this.surpriseSperrSchluessel(e.seite, e.heroIdx, e.zoneSlot))) continue;   // Sperre je Zone
           bakhmKandidaten.push({ hostHeroIdx: e.heroIdx, hostSeite: e.seite, cardName: e.cardName, bakhmZoneSlot: e.zoneSlot });
         }
       }
@@ -45413,8 +45428,8 @@ this._deathWatch = (this._deathWatchStack || []).length
       // Status-Ticks (v697): ebenfalls nur ausdrueckliche Opt-ins.
       if (dmgInfo.statusTick && script.firesOnStatusTickDamage !== true) continue;
 
-      // Per-hero re-entry guard — same shape as `_checkSurpriseWindow`.
-      const heroKey = `${seite}-${hi}`;
+      // Per-zone re-entry guard — same shape as `_checkSurpriseWindow` (Bakhm: je Support Zone, `surpriseSperrSchluessel`).
+      const heroKey = this.surpriseSperrSchluessel(seite, hi, entry.isBakhmSlot ? entry.zoneSlot : null);
       if (this._activeSurpriseHeroes?.has(heroKey)) continue;
 
       const sourceCard = dmgInfo.source;
@@ -45435,6 +45450,8 @@ this._deathWatch = (this._deathWatchStack || []).length
         damageTarget: targetInfo,
         damageAmount: dmgInfo.amount,
         targetController: reaktor,   // 29.9.
+        // Ruling 2.12.2026: Support-Slot der Surprise in Bakhms Support Zone (die Kreatur liegt schon dort und braucht keine freie Zone mehr); sonst null.
+        bakhmSlot: entry.isBakhmSlot ? entry.zoneSlot : null,
       };
 
       if (script.surpriseTrigger
@@ -47813,7 +47830,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     // nested damage back on the SAME slot can't re-fire the same surprise.
     // Other heroes remain free to open their own windows.
     if (!this._activeSurpriseHeroes) this._activeSurpriseHeroes = new Set();
-    const heroKey = `${playerIdx}-${heroIdx}`;
+    // Ruling 2.12.2026: jede Support Zone eines Bakhm ist eine eigene Surprise Zone — die Sperre gilt nur DIESEM Slot (`surpriseSperrSchluessel`).
+    const heroKey = this.surpriseSperrSchluessel(playerIdx, heroIdx, opts.isBakhmSlot ? opts.bakhmZoneSlot : null);
     this._activeSurpriseHeroes.add(heroKey);
     // Resolving-Spell stack push for Surprise-subtype Spells (Crimson
     // Web, Jumpscare, Booby Trap, Frost Rune, etc.) so their non-damage
