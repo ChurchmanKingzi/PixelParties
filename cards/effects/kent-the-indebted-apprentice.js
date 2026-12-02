@@ -15,12 +15,22 @@
 //  im ganzen Spiel 0 und alles verhaelt sich wie vor v407.
 //
 //  ── DREI TEILE ────────────────────────────────────────────────
-//   1. KREDITRAHMEN — Vertrag `goldOverdraft(engine, pi)`. Die Engine
-//      fragt ihn in `goldOverdraftLimit()`, und zwar bei JEDER
-//      Bezahlbarkeitspruefung und jeder Buchung. 20 Gold JE
-//      BEZAHL-INSTANZ, unabhaengig vom Kontostand — auch aus dem Minus
-//      heraus (Als Korrektur 16.8.). Der Rahmen begrenzt die NEUE
-//      Schuld einer einzelnen Zahlung, er ist kein Zustandsgatter.
+//   1. KREDITRAHMEN — Vertrag `goldOverdraft(engine, pi, bezugsGold)`.
+//      Die Engine fragt ihn in `goldOverdraftLimit()`, und zwar bei
+//      JEDER Bezahlbarkeitspruefung und jeder Buchung (`canAffordGold`,
+//      `goldBudget`, `_payCardCost`, `actionSpendGold`; der Client
+//      bekommt den Rahmen als `goldOverdraft`). 20 Gold, aber NUR, wenn
+//      das Gold zu Beginn der Zahlung >= 0 ist („while you have 0 or
+//      more Gold") — Ruling des Spielgestalters 2.12.2026: „Ich darf Gold
+//      ausgeben, während ich schon bei -X bin, das sollte eigentlich nur
+//      bei >= 0 gehen!" Im Minus ist der Rahmen 0: Kosten > 0 sind dann
+//      unbezahlbar, Kosten 0 (Debt-O-Tron-Modelle) bleiben spielbar.
+//      Beispiel: 5 Gold → eine Zahlung darf bis 25 kosten (→ −20).
+//      ERSETZT die „Korrektur 16.8." (20 Kredit je Zahlung auch aus dem
+//      Minus heraus) — die gilt nicht mehr.
+//      `bezugsGold` ist der Kontostand VOR der Zahlung bzw. vor ihrer
+//      ersten Teilbuchung (Zahlungsanker in `_engine.js`: Cool Cheese,
+//      The Eye of Ren, Cute Camera buchen EINE Zahlung in zwei Teilen).
 //
 //   2. KEIN PROMPT — Entscheidung, die Al abnicken oder umdrehen kann.
 //      „You may spend up to 20 Gold more than you own" waere als
@@ -68,26 +78,33 @@ module.exports = {
   activeIn: ['hero'],
 
   /**
-   * Kreditrahmen: 20 je BEZAHL-INSTANZ — unabhaengig vom Kontostand.
+   * Kreditrahmen: 20 je Zahlung — NUR bei Gold >= 0 zu Beginn der Zahlung.
    *
-   * Als Korrektur 16.8.: „Kent sollte PRO BEZAHL-INSTANZ bis zu 20 Gold
-   * Schulden erlauben, auch während man schon in den Miesen ist, NICHT
-   * NUR bei >= 0." Meine erste Fassung hatte die Klausel „while you
-   * have 0 or more Gold" als Sperre gelesen und den Rahmen im Minus auf
-   * 0 gesetzt — falsch. Der Rahmen ist ein Betrag an NEUER Schuld je
-   * Zahlung, kein Zustandsgatter.
+   * Ruling des Spielgestalters 2.12.2026 (verbindlich): „Kent ist offenbar
+   * auch buggy. Ich darf Gold ausgeben, während ich schon bei -X bin, das
+   * sollte eigentlich nur bei >= 0 gehen!" Die Klausel „while you have 0
+   * or more Gold" IST ein Zustandsgatter: im Minus gibt Kent keinen
+   * Kredit, Kosten > 0 sind dann unbezahlbar.
    *
-   * Praktisch: bei −10 darf eine Zahlung bis zu 20 Gold aufnehmen (also
-   * hoechstens 20 kosten) und landet bei −30. Genau das Mass, das auch
-   * die Modell-Karten als „spent in excess of your current Gold"
-   * auswerten.
+   * ERSETZT die „Korrektur 16.8." („Kent sollte PRO BEZAHL-INSTANZ bis zu
+   * 20 Gold Schulden erlauben, auch während man schon in den Miesen ist"),
+   * nach der eine Zahlung bei −10 noch bis −30 fuehren durfte.
+   *
+   * Praktisch: bei 5 Gold darf eine Zahlung bis 25 kosten (→ −20); bei 0
+   * bis 20 (→ −20); bei −4 nichts mehr (ausser Kosten 0 und „Debt-O-Tron
+   * Damage Fees", die sich nach eigenem Text selbst finanziert).
+   *
+   * @param {number} [bezugsGold] Gold zu Beginn der Zahlung (die Engine
+   *   reicht es durch; ohne Angabe der aktuelle Kontostand)
    *
    * Ein toter Kent gibt keinen Kredit (die Engine filtert lebende
    * Helden bereits, das hier ist die Zweitsicherung fuer direkte
    * Aufrufe).
    */
-  goldOverdraft(engine, playerIdx) {
-    return kentAlive(engine, playerIdx) ? KENT_OVERDRAFT : 0;
+  goldOverdraft(engine, playerIdx, bezugsGold) {
+    if (!kentAlive(engine, playerIdx)) return 0;
+    const bezug = Number.isFinite(bezugsGold) ? bezugsGold : (engine?.gs?.players?.[playerIdx]?.gold || 0);
+    return bezug >= 0 ? KENT_OVERDRAFT : 0;
   },
 
   /** Spielerweite Aktionssperre — siehe Kopfkommentar (3). */
