@@ -46,6 +46,20 @@
 
 const CARD_NAME = 'Crimson Web';
 
+/**
+ * ★ Ruling 2.12.2026 (Spielgestalter): unter „Forbidden Curse of Aging" („its other status effects cannot be removed") bleibt das Netz liegen —
+ * das Entwirren (Karte in die Ablage, `webbed` weg) ist ein Entfernen des Status und deshalb gesperrt, solange Aging am Wirt wirkt. Es wird dann
+ * gar nicht angeboten und kostet nichts. Verlässt die Netz-Karte das Brett auf anderem Weg (zerstört, gestohlen …), endet `webbed` mit ihr
+ * (`natuerlichesEnde`: Aufräumen beim Abgang der Quelle, kein Effekt) — sonst bliebe der Held ohne Karte für immer gefesselt.
+ */
+function entwirrenGesperrt(engine, inst) {
+  const o = inst?.counters?._crimsonWebLockedOwner;
+  const h = inst?.counters?._crimsonWebLockedHeroIdx;
+  if (o == null || h == null) return false;
+  if (!engine.gs.players[o]?.heroes?.[h]?.statuses?.webbed) return false;
+  return engine._heroStatusRemovalBlocked(o, h, 'webbed');
+}
+
 /** Find a free Support Zone slot index on the given Hero, or -1. */
 function findFreeSupportSlot(ps, heroIdx) {
   const zones = ps.supportZones?.[heroIdx] || [[], [], []];
@@ -80,7 +94,9 @@ async function detachCrimsonWeb(engine, inst, reason) {
     // short-circuits that.
     const lockedPs = engine.gs.players[lockedOwner];
     if (lockedPs?.heroes?.[lockedHeroIdx]?.statuses?.webbed) {
-      await engine.removeHeroStatus(lockedOwner, lockedHeroIdx, 'webbed');
+      // Die Karte nimmt ihren EIGENEN Status mit (Ende der eigenen Wirkung); ob das Entwirren unter Aging überhaupt erlaubt ist, hat der Aufrufer geprüft.
+      await engine.removeHeroStatus(lockedOwner, lockedHeroIdx, 'webbed', { natuerlichesEnde: true });
+      if (lockedPs.heroes[lockedHeroIdx]?.statuses?.webbed) { delete inst.counters._crimsonWebDetaching; return; }   // Status blieb (unentfernbar): Karte bleibt auch
     }
 
     // Send the card to its ORIGINAL OWNER's discard pile. The owner
@@ -326,6 +342,11 @@ module.exports = {
    * (the inst.controller); `bypassHostStatusFilter: true` ensures
    * the Hero's own Webbed silence doesn't block this click.
    */
+  // Ruling 2.12.2026: unter Curse of Aging bleibt das Netz liegen — Entwirren nicht angeboten.
+  canActivateEquipEffect(ctx) {
+    return !entwirrenGesperrt(ctx._engine, ctx.card);
+  },
+
   async onEquipEffect(ctx) {
     const engine = ctx._engine;
     const gs = engine.gs;
@@ -345,6 +366,7 @@ module.exports = {
       cancellable: true,
     });
     if (!confirmed) return false;
+    if (entwirrenGesperrt(engine, inst)) return false;   // Ruling 2.12.2026: unter Curse of Aging bleibt das Netz liegen (keine Kosten)
 
     // Pay the discard cost. If the activator's hand is empty,
     // they can't pay — return false (HOPT not consumed).
@@ -414,7 +436,8 @@ module.exports = {
       if (ps?.heroes?.[lockedHeroIdx]?.statuses?.webbed) {
         inst.counters._crimsonWebDetaching = true;
         try {
-          await engine.removeHeroStatus(lockedOwner, lockedHeroIdx, 'webbed');
+          // Ruling 2.12.2026: Aufräumen beim Abgang der Netz-Karte — der Status endet mit ihr, auch unter Curse of Aging (`natuerlichesEnde`).
+          await engine.removeHeroStatus(lockedOwner, lockedHeroIdx, 'webbed', { natuerlichesEnde: true });
         } finally {
           delete inst.counters._crimsonWebDetaching;
         }

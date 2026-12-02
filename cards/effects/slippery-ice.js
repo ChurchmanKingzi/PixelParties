@@ -96,6 +96,7 @@ function destinationsFor(engine, pi, inst) {
   }
   // Engine-direkt (2.12.2026): nur Plätze, auf die die Engine das Versetzen zulässt (immovable, „cannot be moved to a different Support Zone",
   // angehängte Fee, gesperrte Zielspalte, Spell-Immunität) — dieselben Sperren wie `actionMoveCard`.
+  // Ruling des Spielgestalters (2.12.2026, bestätigt): eine Kreatur, die „unaffected by all Spells" ist, lässt sich mit diesem Spell nicht versetzen.
   const frei = out.filter(z => !engine.kreaturVersetzenGesperrt(inst, pi, z.heroIdx, z.slotIdx, { source: { name: CARD_NAME, owner: pi }, sourceOwner: pi, still: true }));
   return frei.some(z => z.shared) ? [...frei.filter(z => z.shared), ...frei.filter(z => !z.shared)] : frei;   // Al: erst die geteilte Zone, DANN die erste leere
 }

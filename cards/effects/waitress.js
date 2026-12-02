@@ -117,7 +117,7 @@ async function cleanseTargetWithBeerBubbles(engine, target, statusKeys, sourceNa
   if (target.type === 'hero') {
     const hero = engine.gs.players[target.owner]?.heroes?.[target.heroIdx];
     if (hero) {
-      engine.cleanseHeroStatuses(hero, target.owner, target.heroIdx, statusKeys, sourceName, quelle);
+      await engine.cleanseHeroStatuses(hero, target.owner, target.heroIdx, statusKeys, sourceName, quelle);
     }
   } else if (target.cardInstance) {
     await engine.cleanseCreatureStatusesGefragt(target.cardInstance, statusKeys, sourceName, quelle);

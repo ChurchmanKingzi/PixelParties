@@ -118,7 +118,7 @@ module.exports = {
     let aufgetaut = 0;
     for (const z of alleGefrorenen(engine)) {                       // erneut: wer jetzt noch gefroren ist
       const weg = z.type === 'hero'
-        ? engine.cleanseHeroStatuses(z.obj, z.owner, z.heroIdx, [STATUS], CARD_NAME, { sourceOwner: pi })   // Engine-direkt 1.12.2026: Quellen-Seite
+        ? await engine.cleanseHeroStatuses(z.obj, z.owner, z.heroIdx, [STATUS], CARD_NAME, { sourceOwner: pi })   // Engine-direkt 1.12.2026: Quellen-Seite
         : await engine.cleanseCreatureStatusesGefragt(z.obj, [STATUS], CARD_NAME, { sourceOwner: pi });
       if (weg.includes(STATUS)) aufgetaut++;
     }

@@ -136,7 +136,7 @@ async function _cleanseAllies(engine, ctrlIdx, johannaHero) {
     const has = cleansable.some(k => ally.statuses[k]);
     if (!has) continue;
 
-    const removed = engine.cleanseHeroStatuses(ally, physOwner, hi, cleansable, CARD_NAME, { sourceOwner: ctrlIdx });   // Engine-direkt 1.12.2026: Quellen-Seite (Golden-Apple-Held prallt ab)
+    const removed = await engine.cleanseHeroStatuses(ally, physOwner, hi, cleansable, CARD_NAME, { sourceOwner: ctrlIdx });   // Engine-direkt 1.12.2026: Quellen-Seite (Golden-Apple-Held prallt ab)
     if ((removed || []).length === 0) continue;
 
     anyCleansed = true;

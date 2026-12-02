@@ -24,7 +24,7 @@ const CARD_NAME = 'Lunatic Cycle - Gibbous Moon';
 const PREREQ = 'Lunatic Cycle - Half Moon';
 const BUFF = 'negative_status_immune';
 
-function grant(ctx) {
+async function grant(ctx) {
   const engine = ctx._engine;
   // Styx 28.9.: Held auf der Brettseite; Quelle ist der Kontrolleur.
   const pi = ctx.cardHeroOwner ?? ctx.cardOwner;
@@ -34,10 +34,10 @@ function grant(ctx) {
   if (hero.buffs?.[BUFF]) return; // already immune (any source)
   // v1067: Quelle ist Pflicht (siehe _affected-shared). Hier der eigene
   // Held — die Klausel loest damit korrekt KEINEN Gegner-Trigger aus.
-  engine.actionAddBuff(hero, pi, hi, BUFF, { source: CARD_NAME, sourceOwner: ctx.cardOwner, permanent: true });
+  await engine.actionAddBuff(hero, pi, hi, BUFF, { source: CARD_NAME, sourceOwner: ctx.cardOwner, permanent: true });
   // Mirror Divine Gift of Coolness: clear any negatives already on it.
   try {
-    engine.cleanseHeroStatuses(hero, pi, hi, getNegativeStatuses(), CARD_NAME, { sourceOwner: ctx.cardOwner, _wInst: ctx.card?.id });   // Engine-direkt 1.12.2026: Quelle
+    await engine.cleanseHeroStatuses(hero, pi, hi, getNegativeStatuses(), CARD_NAME, { sourceOwner: ctx.cardOwner, _wInst: ctx.card?.id });   // Engine-direkt 1.12.2026: Quelle
   } catch { /* cleanse is best-effort */ }
 }
 

@@ -116,6 +116,7 @@ function destsFor(engine, pi, inst) {
     .map(z => ({ owner: z.owner, heroIdx: z.heroIdx, slotIdx: z.slotIdx, shared: true }));
   // Engine-direkt (2.12.2026): nur Plätze, auf die die Engine das Versetzen zulässt (immovable, „cannot be moved to a different Support Zone",
   // gesperrte Zielspalte, „unaffected by all Spells") — dieselben Sperren wie `actionMoveCard`.
+  // Ruling des Spielgestalters (2.12.2026, bestätigt): eine Kreatur, die „unaffected by all Spells" ist, lässt sich mit diesem Spell nicht versetzen.
   return (geteilt.length ? [...geteilt, ...out] : out)
     .filter(d => !engine.kreaturVersetzenGesperrt(inst, d.owner, d.heroIdx, d.slotIdx, { source: { name: 'Guard Change', owner: pi }, sourceOwner: pi, still: true }));
 }

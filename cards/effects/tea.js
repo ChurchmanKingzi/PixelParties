@@ -243,7 +243,7 @@ module.exports = {
     if (firstTarget.type === 'hero') {
       const hero = engine.gs.players[firstTarget.owner]?.heroes?.[firstTarget.heroIdx];
       if (hero?.statuses) {
-        actuallyRemoved = engine.cleanseHeroStatuses(hero, firstTarget.owner, firstTarget.heroIdx, removedStatuses, 'Tea', { sourceOwner: pi }) || [];   // Engine-direkt 1.12.2026: Quellen-Seite
+        actuallyRemoved = await engine.cleanseHeroStatuses(hero, firstTarget.owner, firstTarget.heroIdx, removedStatuses, 'Tea', { sourceOwner: pi }) || [];   // Engine-direkt 1.12.2026: Quellen-Seite
       }
     } else if (firstTarget.type === 'equip') {
       const inst = engine.cardInstances.find(c =>

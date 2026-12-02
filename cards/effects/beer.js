@@ -165,12 +165,10 @@ module.exports = {
       if (target.type === 'hero') {
         const hero = engine.gs.players[target.owner]?.heroes?.[target.heroIdx];
         if (hero?.statuses) {
-          for (const key of statuses) {
-            // `attach:<instId>`: ruhendes Status-Anhaengsel (Stowaway, Decisive Defeat, Aged, Mind Control) — hat keinen Status am Helden, geht aber ueber `cleanseHeroStatuses` in die Ablage
-            if (hero.statuses[key] || String(key).startsWith('attach:')) {
-              engine.cleanseHeroStatuses(hero, target.owner, target.heroIdx, [key], 'Beer', { sourceOwner: pi });   // Engine-direkt 1.12.2026: Quellen-Seite
-            }
-          }
+          // `attach:<instId>`: ruhendes Status-Anhaengsel (Stowaway, Decisive Defeat, Aged, Mind Control) — hat keinen Status am Helden, geht aber ueber `cleanseHeroStatuses` in die Ablage
+          const keys = statuses.filter(key => hero.statuses[key] || String(key).startsWith('attach:'));
+          // Ruling 2.12.2026: EIN Aufruf je Held — die Auswahl ist ein Effekt (Resistance fängt ihn einmal ab, nicht Status für Status).
+          if (keys.length) await engine.cleanseHeroStatuses(hero, target.owner, target.heroIdx, keys, 'Beer', { sourceOwner: pi });   // Engine-direkt 1.12.2026: Quellen-Seite
         }
         // Play beer bubbles on the hero
         const ownerLabel = target.owner === 0 ? 'me' : 'opp';

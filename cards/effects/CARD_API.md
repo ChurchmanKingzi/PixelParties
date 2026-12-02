@@ -18582,6 +18582,42 @@ wessen Effekt sie sind."
   Tausch per Destructuring, bei Kreaturen den ungesperrten Kern
   `cleanseCreatureStatuses(` (Kartenwirkungen: `cleanseCreatureStatusesGefragt`).
 
+#### ★ Rulings des Spielgestalters (2.12.2026)
+
+* **Resistance fängt auch das ENTFERNEN von Status ab** (Cure, Beer, Coffee,
+  Tea, Juice, Elixir of Recovery, Pet Snake, The Sun Sword …): Block
+  verbraucht, das Entfernen (und eine daran hängende Heilung) verpufft.
+  Zentral: `engine.heldStatusEntfernenAbgefangen(seite, heroIdx, opts)`
+  (Hook `beforeHeroEffect`, Effekttyp `status_remove`; auch Lizbeths
+  geliehene Resistance). Es fragen `removeHeroStatus`/`actionRemoveStatus`
+  mit ausdrücklicher Seite und `cleanseHeroStatuses` — **jetzt async**
+  (`await`!), EINMAL je Aufruf und Held und nur, wenn wirklich etwas
+  ginge; mehrere Status eines Effekts gehören in EINEN Aufruf. Ein
+  abgeprallter Cleanse liefert `[]` mit `abgeprallt: true` (Cure/Divine
+  Zeal zählen dann auch keine `attach:`-Einträge). Nicht gefragt:
+  `natuerlichesEnde`, `bypassUnhealable` (Abfang), `torGeprueft` (schon
+  gefragt). Resistance ruht bei Frost/Betäubung — Auftauen prallt nie ab.
+  Nur Helden; Kreaturen haben keine Resistance.
+* **Curse of Aging hält das Netz:** Crimson Webs Entwirren ist unter Aging
+  gesperrt (nicht angeboten, keine Kosten). Verlässt die Netz-Karte das
+  Brett anders, endet `webbed` mit ihr (`natuerlichesEnde`). Regel für
+  selbstverwaltete Status: Ende der eigenen Wirkung mit
+  `natuerlichesEnde`, ein vom Spieler gewähltes Entfernen fragt vorher
+  `_heroStatusRemovalBlocked`.
+* **Guard Change / Slippery Ice:** Kreaturen mit „unaffected by all
+  Spells" lassen sich nicht versetzen (bestätigt, seit PR 932).
+* **Mystery Box: jedes Löschen aus dem eigenen Deck** zählt.
+  `engine.meldeDeckGeloescht(pi, namen, { source })` meldet es als
+  `onMill` mit `deleteMode: true` — automatisch in
+  `deleteFromPile(pi, 'deck', …)` und `actionDeleteFromDeckAnimated`;
+  wer selbst aus dem Deck löscht (Chaos Magic, Heart of Cards, Third
+  Circle), ruft es. Zuhörer, die „sent to the discard pile" meinen
+  (Jean, Bonegrinder, Cute Cat, Divine Gift of Time), lassen `deleteMode`
+  aus. Ablage und Hand zählen nicht.
+* **Deck → Ablage ist ein Mill:** Pusher, Trap Sabotage und Kit (Modi B/C)
+  schicken über `actionMillCards` (`targetCardName(s)`), damit `onMill`-
+  Reaktionen, Rebelliokai-Umleitung und Erstzug-Schutz greifen.
+
 #### ★ Engine-direkt: Kreatur-Zustände (1.12.2026)
 
 Status und Wirkungen an KREATUREN (`inst.counters.frozen`/`negated`/…,

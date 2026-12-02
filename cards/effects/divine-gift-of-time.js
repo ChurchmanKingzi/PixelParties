@@ -284,6 +284,7 @@ module.exports = {
      */
     onMill: async (ctx) => {
       if (ctx.playerIdx !== ctx.cardOwner) return;
+      if (ctx.deleteMode) return;   // aus dem Deck GELÖSCHT: nichts kam in die Ablage („sent to your discard pile")
       const names = ctx.milledCards || [];
       if (names.length === 0) return;
       queueTimeRescue(ctx._engine, ctx.players[ctx.cardOwner], ctx.cardOwner, names);
