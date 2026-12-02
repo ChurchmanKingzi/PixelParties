@@ -376,7 +376,7 @@ function ppFx72AwStart(zone, halten, heroIdx) {
   const raf = window.ppTaktRaf || window.requestAnimationFrame, t0 = performance.now();
   zone._ppRammt = (zone._ppRammt || 0) + 1;   // die Figur bleibt ausgefahren (kein Einklappen beim Hover)
   HA.markiere();
-  let tFrei = halten ? 4500 : 480, aus = false, bindung = null, letzt = -1, vorher = 0, ruhe = 99, wasFahrt = false;
+  let tFrei = halten ? 4500 : 480, rueckKlang = false, aus = false, bindung = null, letzt = -1, vorher = 0, ruhe = 99, wasFahrt = false;
   const C = {};
   const loesen = (b) => { try { if (b) { b.platz.style.translate = ''; if (b.canvas) b.canvas.style.scale = ''; } } catch (e) { /* weg */ } };
   C.ende = () => {
@@ -395,6 +395,7 @@ function ppFx72AwStart(zone, halten, heroIdx) {
     if (bild !== letzt) {
       letzt = bild;
       if (t >= tFrei + 240 || !zone.isConnected) { C.ende(); return; }
+      if (!rueckKlang && t >= tFrei) { rueckKlang = true; try { if (window.playSFXForZoneAnim) window.playSFXForZoneAnim('escape_dodge_rueck', {}); } catch (e) { /* Klang optional */ } }   // Rückkehr: eigener Klang zu BEGINN der Bewegung
       const platz = zone._ppFigurPlatz;
       if (platz && platz.isConnected) {
         if (!bindung || bindung.platz !== platz) { loesen(bindung); bindung = { platz, canvas: platz.querySelector('canvas.hero-idle-canvas') }; }
