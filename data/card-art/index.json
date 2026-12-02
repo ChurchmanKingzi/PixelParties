@@ -299,6 +299,10 @@
 "id": "Beer",
 "kind": "a"
 },
+"Begin the Race!": {
+"id": "Begin_the_Race",
+"kind": "a"
+},
 "Berserk": {
 "id": "Berserk",
 "kind": "a"

@@ -115,7 +115,38 @@ function inFlaechenschlag(engine) {
   return (engine._multiHitScope?.total || 0) >= 2;
 }
 
+/** Name des Race Boats, das der Held (`seite`, `heroIdx`) traegt; `null` ohne Boot (verdeckte Karten zaehlen nicht). */
+function bootAmHeld(engine, seite, heroIdx) {
+  for (const inst of engine.cardInstances) {
+    if (inst.zone !== 'support' || inst.heroIdx !== heroIdx || inst.faceDown) continue;
+    if (!istRaceBoat(inst.name)) continue;
+    if (engine.physicalSide(inst) !== seite) continue;
+    return inst.name;
+  }
+  return null;
+}
+
+/**
+ * Begin the Race!: „all undefeated Heroes you control are equipped with different Race Boat Artifacts".
+ * Liefert die Helden (eigene Spalte zuerst, dann geliehene) mit ihrem Boot [{ physOwner, heroIdx, hero, boot }] — oder `null`, wenn die Bedingung nicht
+ * erfuellt ist (kein lebender Held, ein Held ohne Boot, zwei Helden mit demselben Boot). Besiegte Helden (HP <= 0) zaehlen nicht.
+ */
+function heldenMitVerschiedenenBooten(engine, pi) {
+  const helden = engine.heroesControlledBy(pi).filter(e => e.hero?.name && e.hero.hp > 0)
+    .sort((a, b) => (a.physOwner === pi ? 0 : 1) - (b.physOwner === pi ? 0 : 1) || a.physOwner - b.physOwner || a.heroIdx - b.heroIdx);
+  if (helden.length === 0) return null;
+  const namen = new Set();
+  const out = [];
+  for (const e of helden) {
+    const boot = bootAmHeld(engine, e.physOwner, e.heroIdx);
+    if (!boot || namen.has(boot)) return null;
+    namen.add(boot);
+    out.push({ ...e, boot });
+  }
+  return out;
+}
+
 module.exports = {
-  istRaceBoat, heroHasRaceBoat, canEquipToHero, kreaturenAmHeld, traeger,
+  istRaceBoat, bootAmHeld, heldenMitVerschiedenenBooten, heroHasRaceBoat, canEquipToHero, kreaturenAmHeld, traeger,
   schadenKommtVomTraeger, inFlaechenschlag,
 };

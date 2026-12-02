@@ -1520,7 +1520,7 @@
     "hp": null,
     "atk": null,
     "cost": null,
-    "effect": "You can only play this card while all Heroes you control are equipped with different \"Race Boat\" Artifacts. Choose up to 1 lv 0 Creature per Hero equipped from your deck and place them into the free Support Zones of those Heroes, 1 per Hero.",
+    "effect": "You can only play this card while all undefeated Heroes you control are equipped with different \"Race Boat\" Artifacts. Choose up to 1 lv 0 Creature per Hero equipped from your deck and place them into the free Support Zones of those Heroes, 1 per Hero.",
     "archetype": "Race Boats",
     "setID": "PP MSIN",
     "banned": "",
