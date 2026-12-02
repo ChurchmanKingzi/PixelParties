@@ -9767,6 +9767,8 @@ class GameEngine {
     // Nach-Ziel-Fenster, das die Liste leert. `opts.ueberFenster` übersteht diese Leerung (nicht das Ende der Auflösung, `endeEffektImmunitaeten`);
     // `opts.nurQuelle` bindet die Immunität an die Quelle (Instanz-ID oder Name), damit sie nicht fremde Effekte auf denselben Helden schluckt.
     if (opts.ueberFenster) eintrag.ueberFenster = true;
+    // `opts.ausweichen` (Accidental Dodge): der Held steht für die Dauer der Auflösung sichtbar zur Seite; `endeEffektImmunitaeten` meldet `escape_dodge_end`, sobald die Quelle durch ist.
+    if (opts.ausweichen) eintrag.ausweichen = true;
     if (opts.nurQuelle) {
       const inst = sourceObj.cardInstance || sourceObj.inst || (sourceObj.zone ? sourceObj : null);
       eintrag.quelle = { instId: inst?.id ?? sourceObj.instId ?? null, name: sourceObj.cardName || sourceObj.name || inst?.name || null };
@@ -9834,7 +9836,14 @@ class GameEngine {
    * bleiben als Sicherung.
    */
   endeEffektImmunitaeten() {
-    if (this.gs?._effectImmunities?.length) this.gs._effectImmunities.length = 0;
+    if (this.gs?._effectImmunities?.length) {
+      // Ausgewichene Helden (Accidental Dodge) dürfen zurückkehren: die Angriffsanimation ist auf der leeren Zone durchgelaufen.
+      for (const e of this.gs._effectImmunities) {
+        if (!e.ausweichen) continue;
+        try { this._broadcastEvent('play_zone_animation', { type: 'escape_dodge_end', owner: e.owner, heroIdx: e.heroIdx, zoneSlot: -1 }); } catch (err) { /* reine Optik */ }
+      }
+      this.gs._effectImmunities.length = 0;
+    }
     // W16f (H01-08): Monias Schild („negate any effects that card or effect has") gilt nur für DIESE Auflösung — er endet mit ihr,
     // auch wenn Monia selbst nie wieder am Zug ist (tot/gefroren: ihr `onTurnStart` räumt dann nicht mehr).
     if (this.gs && (this.gs._moniaShieldActive != null || this.gs._moniaAngebote)) { delete this.gs._moniaShieldActive; delete this.gs._moniaShieldSource; delete this.gs._moniaAngebote; }   // W58a: auch die Angebote der Aufloesung
