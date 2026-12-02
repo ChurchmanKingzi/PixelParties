@@ -1250,6 +1250,19 @@ function PuzzleCreator() {
     const onGameState = (state) => {
       if (window.ppZustandVeraltet?.(state)) return;
       if (!state.isPuzzle || puzzleIgnoreRef.current) return;
+      // Gescheiterter Testlauf (Zugende ohne Sieg, alle Helden gefallen, Aufgeben): KEIN „PUZZLE FAILED“-Schirm, sondern
+      // sofort zurück in den Editor (Al, 2.12.2026: stört beim Testen). Der Ergebnis-Zustand wird gar nicht erst angezeigt —
+      // derselbe Rückweg wie `onPuzzleLeave`. Nur der Erfolg zeigt weiter seinen Schirm (er schaltet den Export frei).
+      if (state.result && state.result.puzzleResult !== 'success') {
+        puzzleIgnoreRef.current = true;
+        puzzleRoomRef.current = null;
+        if (window.stopSFX) window.stopSFX('defeat');
+        if (state.roomId) socket.emit('leave_game', { roomId: state.roomId });
+        setPuzzleGameState(null);
+        setValidated(false);
+        // Bewusst OHNE Hinweis-Toast: er lag oben rechts genau über „TEST PUZZLE“ und schluckte den Klick zum sofortigen Neuversuch.
+        return;
+      }
       puzzleRoomRef.current = state.roomId;
       setPuzzleGameState(state);
       // Musik steuert der Effekt oben aus `puzzleGameState`.
