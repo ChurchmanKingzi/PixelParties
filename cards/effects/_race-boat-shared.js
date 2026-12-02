@@ -129,10 +129,11 @@ function bootAmHeld(engine, seite, heroIdx) {
 /**
  * Begin the Race!: „all undefeated Heroes you control are equipped with different Race Boat Artifacts".
  * Liefert die Helden (eigene Spalte zuerst, dann geliehene) mit ihrem Boot [{ physOwner, heroIdx, hero, boot }] — oder `null`, wenn die Bedingung nicht
- * erfuellt ist (kein lebender Held, ein Held ohne Boot, zwei Helden mit demselben Boot). Besiegte Helden (HP <= 0) zaehlen nicht.
+ * erfuellt ist (kein lebender Held, ein Held ohne Boot, zwei Helden mit demselben Boot). Besiegte Helden (HP <= 0) zaehlen nicht — ausser mit `opts.auchBesiegte`
+ * (Declare the Winner: „all Heroes you control"; ein besiegter Held traegt kein Boot mehr, die Bedingung scheitert dann).
  */
-function heldenMitVerschiedenenBooten(engine, pi) {
-  const helden = engine.heroesControlledBy(pi).filter(e => e.hero?.name && e.hero.hp > 0)
+function heldenMitVerschiedenenBooten(engine, pi, opts = {}) {
+  const helden = engine.heroesControlledBy(pi).filter(e => e.hero?.name && (opts.auchBesiegte || e.hero.hp > 0))
     .sort((a, b) => (a.physOwner === pi ? 0 : 1) - (b.physOwner === pi ? 0 : 1) || a.physOwner - b.physOwner || a.heroIdx - b.heroIdx);
   if (helden.length === 0) return null;
   const namen = new Set();
