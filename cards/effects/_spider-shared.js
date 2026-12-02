@@ -76,10 +76,12 @@ function listOwnFaceDownSurprises(engine, playerIdx, opts = {}) {
   // auch am geliehenen Helden (`seite` = Brettseite der Zone).
   // ★ Ruling 2.12.2026 (Spielgestalter: „Eine Surprise in einer Bakhm-Zone gilt als Surprise"): `engine.surprisesAufBrett` liefert zusätzlich die verdeckten
   // Surprises in den Support Zones eines Bakhm (auch bei eingefrorenem/betäubtem/negiertem Bakhm) — `zoneSlot` ≥ 0, `zoneType: 'support'`.
-  // Wie bisher zählt jede Karte einer Surprise Zone (die Zone hält nur Surprises — Create Secret Room ist hier nicht unterschieden worden).
+  // ★ Ruling 2.12.2026 (Spielgestalter: „Spinnen sollen sie als Opfer akzeptieren"): eine per Create Secret Room oder Ushabti VERDECKT gelegte Karte ist eine „Surprise you
+  // control" (`engine.zaehltAlsSurprise` in `surprisesAufBrett`) — sie zählt und kann die Kosten bezahlen. Eine von Rha'Bi gelegte Karte nicht (`istBakhmSlotSurprise`).
+  // Aktiviert (Baby Spider, `forceActivateSurprise`) wird dagegen nur, was selbst den Untertyp „Surprise" trägt (`engine.alsSurpriseAktivierbar`).
   // Welle 10 (Al, Q36: „ja, generell jede offene Surprise zählt“): für die Kosten „send N Surprises“ zählt auch eine OFFEN liegende
   // Surprise (Spider Silk Bridge bleibt aufgedeckt in der Surprise Zone). Ohne `includeFaceUp` bleibt es bei den verdeckten.
-  for (const e of engine.surprisesAufBrett({ kontrolleur: playerIdx, nurVerdeckt: !opts.includeFaceUp, nurSurprises: false })) {
+  for (const e of engine.surprisesAufBrett({ kontrolleur: playerIdx, nurVerdeckt: !opts.includeFaceUp })) {
     if (!e.inst) continue;   // the live instance is sent to discard later
     out.push({ inst: e.inst, heroIdx: e.heroIdx, cardName: e.cardName, seite: e.seite, zoneSlot: e.zoneSlot, isBakhmSlot: e.isBakhmSlot });
   }
@@ -209,6 +211,8 @@ async function forceActivateSurprise(engine, playerIdx, heroIdx, surpriseCardNam
   const { loadCardEffect } = require('./_loader');
   const script = loadCardEffect(surpriseCardName);
   if (!script?.isSurprise || !script.onSurpriseActivate) return null;
+  // Ruling 2.12.2026: keine Zwangsaktivierung einer Karte, die nicht selbst eine Surprise ist (Create Secret Room, Ushabti).
+  if (typeof engine.alsSurpriseAktivierbar === 'function' && !engine.alsSurpriseAktivierbar(surpriseCardName)) return null;
 
   // Als Vorgabe 29.9.: `opts.seite` = Brettseite der Zone (geliehener
   // Held); ausloesen darf nur der Kontrolleur `playerIdx`.

@@ -15,7 +15,8 @@
 //      andere Ziele bleiben betroffen.
 //  „Would be hit" = Post-Target-Fenster (`isPostTargetReaction`): einmal je Quelle nach der Zielwahl, für Einzelziel UND Fläche; nur echte
 //  Attack-/Spell-Karten (bzw. als solche zählende Effekte, `quellStufe`), eigene wie fremde.
-//  Bild/Klang: `escape_dodge` (der Held weicht seitlich aus, Wind), wie Escape.
+//  Bild/Klang: `escape_dodge` (der Held weicht mit seiner Figur seitlich aus, Wind), wie Escape — aber mit `halten`: er bleibt draußen, bis die Quelle fertig aufgelöst ist
+//  (Engine meldet `escape_dodge_end`), die Angriffsanimation trifft also die LEERE Zone, danach kehrt er zurück.
 // ═══════════════════════════════════════════
 
 const CARD_NAME = 'Accidental Dodge';
@@ -84,6 +85,7 @@ module.exports = {
 
     engine._broadcastEvent('play_zone_animation', {
       type: 'escape_dodge', owner: seite, heroIdx: hi, zoneSlot: -1,
+      halten: true,   // der Held bleibt draußen, bis die Quelle durch ist (`escape_dodge_end` aus `endeEffektImmunitaeten`): die Angriffsanimation trifft die leere Zone
     });
     await engine._delay(AUSWEICH_MS * 0.55);   // der Treffer geht erst vorbei, wenn der Held zur Seite gewichen ist
 
@@ -92,7 +94,7 @@ module.exports = {
       negated: sourceCard?.name || 'an Attack or Spell',
     });
     // Spielgestalter-Entscheidung 17.11.2026: die Immunität gilt für die GANZE Auflösung dieser einen Karte/dieses Effekts (auch über spätere Zielfenster derselben Karte, Ricochet/Duel/Divine Gift of Equality …) und endet mit ihr (`ueberFenster` → `endeEffektImmunitaeten`).
-    engine.grantEffectImmunity(seite, hi, sourceCard, { ueberFenster: true });
+    engine.grantEffectImmunity(seite, hi, sourceCard, { ueberFenster: true, ausweichen: true });
     engine.sync();
     return {};
   },

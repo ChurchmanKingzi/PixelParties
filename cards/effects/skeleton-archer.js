@@ -76,9 +76,12 @@ function collectArcherTargets(engine) {
   }
 
   // Face-down Surprises (both sides) — `engine.surprisesAufBrett` (Ruling 2.12.2026: auch die verdeckten Surprises in Bakhms Support Zones, unabhängig vom Zustand des Bakhm).
-  // Surprise Zone: wie bisher JEDE verdeckte Karte (auch eine per Create Secret Room versteckte Nicht-Surprise — der Schütze sieht nicht, was darunter liegt; offene Regelfrage).
+  // ★ Ruling 2.12.2026 (Spielgestalter: „Eine per Create Secret Room gesetzte Karte wird, solange sie face-down ist, behandelt wie eine Surprise"; ebenso Ushabti-Kreaturen):
+  // was als Surprise zählt, sagt `engine.zaehltAlsSurprise` (in `surprisesAufBrett`) — eine verdeckte Create-Secret-Room-/Ushabti-Karte ist ein Ziel wie jede verdeckte Surprise.
+  // Ihr Name bleibt im Zielwähler verborgen (`zielAnzeigeFuer`); erst in der Ablage liegt sie offen.
+  // Eine von Rha'Bi verdeckt gelegte Karte ist ebenfalls keine Surprise (`istBakhmSlotSurprise`).
   // Bakhm-Slot: Ziel-ID `equip-<seite>-<hi>-<slot>` (Typ 'equip', `zoneType: 'support'`) — kollidiert nicht mit dem Schadensziel, weil verdeckte Support-Karten oben übersprungen werden.
-  for (const e of engine.surprisesAufBrett({ nurSurprises: false })) {
+  for (const e of engine.surprisesAufBrett()) {
     const inst = e.inst;
     if (!inst || !inst.faceDown) continue;
     if (inst.counters?.immovable) continue;

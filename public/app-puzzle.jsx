@@ -1198,6 +1198,25 @@ function PuzzleCreator() {
     };
   }, [dragCardName, dragHandSource, dragHandIdx, ziehRiegelLoesen, riegelSpaeter]);
 
+  // ★ Als Befund 1.12.: „Ziehe ich eine Karte von der Hand oder vom Brett zu weit nach rechts, verkleinert sich der Hand-Container;
+  // zurück nach links normalisiert er sich." Ursache: der eingebaute Drag-Autoscroll des Browsers. Bei einem HTML5-Zug scrollt er
+  // den Scroll-Kasten der QUELLE (`.pz-board-wrap`, darin Brett UND beide Handleisten), sobald der Zeiger in dessen Randstreifen
+  // kommt — das Brett samt Leisten rutschte seitlich weg (aus der Galerie nicht, die ist ein eigener Scroll-Kasten). Während
+  // eines Zuges bleibt der Scrollstand des Bretts deshalb fest: jeder Bildlauf wird sofort auf den Stand vom Zugbeginn
+  // zurückgesetzt. Der Zug selbst (Ziehbild, Ablageziele) ist davon unberührt.
+  useEffect(() => {
+    if (dragCardName == null) return undefined;
+    const wrap = boardWrapRef.current;
+    if (!wrap) return undefined;
+    const sl = wrap.scrollLeft, st = wrap.scrollTop;
+    const halten = () => {
+      if (wrap.scrollLeft !== sl) wrap.scrollLeft = sl;
+      if (wrap.scrollTop !== st) wrap.scrollTop = st;
+    };
+    wrap.addEventListener('scroll', halten, { passive: true });
+    return () => wrap.removeEventListener('scroll', halten);
+  }, [dragCardName]);
+
   // ── Auto-save state to localStorage on every change ──
   useEffect(() => {
     try { localStorage.setItem('pz-creator-state', JSON.stringify({ players, areaZones, doomCounters, hand, oppHand, handLv, oppHandLv, puzzleName, meDebuffs, oppDebuffs })); } catch (_) {}

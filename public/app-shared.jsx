@@ -5212,6 +5212,7 @@ const ZONE_ANIM_SFX = {
   bomblebee_cluster:       { name: 'summon', opts: { rate: 1.3, volume: 0.7 } },
   wind:                    { name: 'elem_wind' },
   escape_dodge:            { name: 'elem_wind', opts: { rate: 1.5, volume: 0.6 } },
+  escape_dodge_rueck:      { name: 'elem_wind', opts: { rate: 1.2, volume: 0.5 } },   // Rückkehr des Helden auf seinen Platz (app-fx-72: Ausweichen), etwas tiefer als der Absprung
   monkee_shield:           { name: 'buff', opts: { rate: 0.7 } },
   club_bash:               { name: 'heavy_impact', opts: { rate: 1.1, delay: 100 } },
   // Dekoration — bewusst leise

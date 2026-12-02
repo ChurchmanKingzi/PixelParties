@@ -170,7 +170,9 @@ module.exports = {
     // die Surprise jetzt nicht auslösen (dieselben Zustände wie `_canHeroActivateSurprise`): kein Bonus.
     const _st = hero?.statuses || {};
     const _traegerKannAusloesen = !!hero && hero.hp > 0 && !(_st.frozen || _st.stunned || _st.webbed);   // W13 (Al, A2): wie `_canHeroActivateSurprise` — `negated` sperrt nicht mehr
-    if (hero && cardData && _traegerKannAusloesen) {
+    // ★ Ruling 2.12.2026: eine Create-Secret-Room-/Ushabti-Karte ohne eigenen Untertyp „Surprise" zählt zwar als Surprise, hat aber keinen Surprise-Effekt —
+    // kein Held „could activate it" (`engine.alsSurpriseAktivierbar`), also kein Bonus.
+    if (hero && cardData && _traegerKannAusloesen && engine.alsSurpriseAktivierbar(cardName)) {
       const level = cardData.level || 0;
       if (level === 0 && !cardData.spellSchool1) {
         // No requirement — always qualifies
@@ -214,8 +216,11 @@ function _getSurpriseTargets(engine, playerIdx) {
     const hi = e.heroIdx;
     const cardName = e.cardName;
     const inst = engine.cardInstances.find(c =>
-      c.owner === seite && c.zone === ZONES.SURPRISE && c.heroIdx === hi && c.name === cardName
+      (c.ushabtiPlaced ? (c.ushabtiSide ?? c.owner) : c.owner) === seite && c.zone === ZONES.SURPRISE && c.heroIdx === hi && c.name === cardName
     );
+    // ★ Ruling 2.12.2026 (Spielgestalter): eine per Create Secret Room oder Ushabti VERDECKT gelegte Karte ist eine „Surprise you control" (`engine.zaehltAlsSurprise`);
+    // aufgedeckt zählt nur der Untertyp „Surprise".
+    if (inst ? !engine.zaehltAlsSurprise(inst) : String(cardDB[cardName]?.subtype || '').toLowerCase() !== 'surprise') continue;
     targets.push({
       id: `surprise-${seite}-${hi}`,
       type: 'surprise',
@@ -241,6 +246,8 @@ function _getSurpriseTargets(engine, playerIdx) {
       const inst = engine.cardInstances.find(c =>
         c.owner === playerIdx && c.zone === 'support' && c.heroIdx === hi && c.zoneSlot === si && c.name === cardName
       );
+      // ★ Ruling 2.12.2026 („Nein, das ist nicht richtig"): verdeckt zählt nur eine Bakhm-Slot-Surprise — eine von Rha'Bi verdeckt gelegte Karte ist keine Surprise.
+      if (inst?.faceDown && !engine.istBakhmSlotSurprise(inst)) continue;
       targets.push({
         id: `equip-${playerIdx}-${hi}-${si}`,
         type: 'equip',

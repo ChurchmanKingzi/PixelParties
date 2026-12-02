@@ -9767,6 +9767,8 @@ class GameEngine {
     // Nach-Ziel-Fenster, das die Liste leert. `opts.ueberFenster` übersteht diese Leerung (nicht das Ende der Auflösung, `endeEffektImmunitaeten`);
     // `opts.nurQuelle` bindet die Immunität an die Quelle (Instanz-ID oder Name), damit sie nicht fremde Effekte auf denselben Helden schluckt.
     if (opts.ueberFenster) eintrag.ueberFenster = true;
+    // `opts.ausweichen` (Accidental Dodge): der Held steht für die Dauer der Auflösung sichtbar zur Seite; `endeEffektImmunitaeten` meldet `escape_dodge_end`, sobald die Quelle durch ist.
+    if (opts.ausweichen) eintrag.ausweichen = true;
     if (opts.nurQuelle) {
       const inst = sourceObj.cardInstance || sourceObj.inst || (sourceObj.zone ? sourceObj : null);
       eintrag.quelle = { instId: inst?.id ?? sourceObj.instId ?? null, name: sourceObj.cardName || sourceObj.name || inst?.name || null };
@@ -9834,7 +9836,14 @@ class GameEngine {
    * bleiben als Sicherung.
    */
   endeEffektImmunitaeten() {
-    if (this.gs?._effectImmunities?.length) this.gs._effectImmunities.length = 0;
+    if (this.gs?._effectImmunities?.length) {
+      // Ausgewichene Helden (Accidental Dodge) dürfen zurückkehren: die Angriffsanimation ist auf der leeren Zone durchgelaufen.
+      for (const e of this.gs._effectImmunities) {
+        if (!e.ausweichen) continue;
+        try { this._broadcastEvent('play_zone_animation', { type: 'escape_dodge_end', owner: e.owner, heroIdx: e.heroIdx, zoneSlot: -1 }); } catch (err) { /* reine Optik */ }
+      }
+      this.gs._effectImmunities.length = 0;
+    }
     // W16f (H01-08): Monias Schild („negate any effects that card or effect has") gilt nur für DIESE Auflösung — er endet mit ihr,
     // auch wenn Monia selbst nie wieder am Zug ist (tot/gefroren: ihr `onTurnStart` räumt dann nicht mehr).
     if (this.gs && (this.gs._moniaShieldActive != null || this.gs._moniaAngebote)) { delete this.gs._moniaShieldActive; delete this.gs._moniaShieldSource; delete this.gs._moniaAngebote; }   // W58a: auch die Angebote der Aufloesung
@@ -10216,7 +10225,7 @@ class GameEngine {
           // dem Reaktionspfad — das ist eine andere Funktion).
           return { dealt: 0, cancelled: true, effectImmune: true };
         }
-        if (tgtHeroIdx >= 0 && (tgtPs.surpriseZones?.[tgtHeroIdx] || []).length > 0) {
+        if (tgtHeroIdx >= 0 && this.surpriseFensterMoeglich(tgtOwner, tgtHeroIdx)) {   // Ruling 2.12.2026: auch Bakhm-Slots / Brain Spider
           // Skip if this hero was already surprise-checked by promptDamageTarget
           const heroKey = `${tgtOwner}-${tgtHeroIdx}`;
           if (this.gs._surpriseCheckedHeroes?.has(heroKey)) {
@@ -17571,6 +17580,8 @@ this._deathWatch = (this._deathWatchStack || []).length
       delete cardInstance.counters.crossSideControlled;
     }
     cardInstance.zone = toZone;
+    // Ruling 2.12.2026 (Create Secret Room): die Geheimraum-Marke gilt nur in der Surprise Zone — wer sie verlässt, ist keine Geheimraum-Karte mehr (`zaehltAlsSurprise`).
+    if (fromZone === ZONES.SURPRISE && toZone !== ZONES.SURPRISE && cardInstance.counters?.secretRoom) delete cardInstance.counters.secretRoom;
     cardInstance.heroIdx = toHeroIdx !== undefined ? toHeroIdx : -1;
     cardInstance.zoneSlot = toSlot !== undefined ? toSlot : -1;
     cardInstance.faceDown = toZone === ZONES.SURPRISE;
@@ -40280,6 +40291,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           c.owner === playerIdx && c.zone === 'support' && c.heroIdx === heroIdx && c.zoneSlot === si && c.name === cardName
         );
         if (!inst?.faceDown) continue;
+        if (!this.istBakhmSlotSurprise(inst)) continue;   // Ruling 2.12.2026 (Rha'Bi): eine fremd verdeckt gelegte Karte ist keine Surprise
         const cardScript = loadCardEffect(cardName);
         if (!cardScript?.isSurprise) continue;
         entries.push({
@@ -40299,14 +40311,95 @@ this._deathWatch = (this._deathWatchStack || []).length
    * ★ Ruling 2.12.2026 (Spielgestalter): „Bakhm-Support-Zone-Surprises sollen global generell als Surprises gelten! Eine Surprise in einer Bakhm-Zone gilt als Surprise."
    * Ist `inst` eine verdeckte Surprise in der Support Zone eines Bakhm (`isBakhmHero`)? Untertyp „Surprise" (Datenbank), verdeckt, Wirt ist ein Bakhm — UNABHÄNGIG von dessen
    * Zustand (eingefroren, betäubt, negiert, besiegt): die Karte liegt weiter verdeckt als Surprise da. Nur das AKTIVIEREN hängt am Zustand (`_getAllSurpriseEntries`).
+   * ★ Ruling 2.12.2026 („Nein, das ist nicht richtig", Rha'Bi): eine FREMD verdeckt gelegte Karte ist keine Surprise, auch wenn sie den Untertyp trägt —
+   * Rha'Bi legt die oberste Deckkarte verdeckt in eine Support Zone (Marke `_rhabiPlaced`, liegt nur dort und verschwindet beim Zurückholen/Löschen);
+   * Bakhm macht nur seine Support Zones zu Surprise Zones, in die „you" (sein Kontrolleur) Surprise-Creatures setzt. Sie ist eine bloße verdeckte Karte.
    */
   istBakhmSlotSurprise(inst) {
     if (!inst || inst.zone !== ZONES.SUPPORT || !inst.faceDown) return false;
+    if (inst.counters?._rhabiPlaced) return false;
     if (String(this._getCardDB()[inst.name]?.subtype || '').toLowerCase() !== 'surprise') return false;
     const seite = this.physicalSide(inst);
     const hero = this.gs.players[seite]?.heroes?.[inst.heroIdx];
     if (!hero?.name) return false;
     return !!this.heroScript(hero)?.isBakhmHero;
+  }
+
+  /**
+   * ★ Ruling 2.12.2026 (Spielgestalter, ersetzt Q163): „Eine per Create Secret Room gesetzte Karte wird, solange sie face-down ist, behandelt wie eine Surprise, darf also von allem
+   * entfernt/affected werden, was Surprises entfernt/affected." Nachtrag: „Alleria und co sollen Secret-Room-Karten ebenfalls akzeptieren, Spinnen sollen sie als Opfer akzeptieren usw."
+   * Erkennungsmerkmal: die Geheimraum-Marke `inst.counters.secretRoom` (`_secret-room-shared.js`, `place`; nicht bei Masterpiece, das `ohneMarke` legt) an einer VERDECKTEN Karte
+   * der Surprise Zone. Die Marke fällt beim Verlassen der Zone (`actionMoveCard`, `aufDieHand`), beim Aktivieren über „Activate now" und beim Neusetzen einer Creature
+   * (`_resetCreatureForSurpriseZone`); aufgedeckt (`faceDown` false) zählt die Karte nicht mehr. „Gesehen" (See through the Ruse, `knownToOpponent`) bleibt sie verdeckt.
+   * NUR fürs Zählen/Wählen/Entfernen/Aufdecken/Opfern … — sie hat KEINEN Surprise-Effekt und wird nie als Surprise aktiviert, auch nicht erzwungen (Telekinesis, Baby Spider,
+   * Brain Spider, Sabrina …: „Eine Secret-Room-Karte, die nicht inhärent eine Surprise ist, darf nicht zwangsaktiviert werden" — `alsSurpriseAktivierbar`).
+   * Rha'Bi-Karten (`_rhabiPlaced`) sind davon NICHT betroffen (keine Surprises).
+   */
+  istGeheimraumVerdeckt(inst) {
+    return !!inst && inst.zone === ZONES.SURPRISE && !!inst.faceDown && !!inst.counters?.secretRoom;
+  }
+
+  /**
+   * ★ Ruling 2.12.2026 (Spielgestalter, Nachtrag): „Ushabti-Kreaturen gelten ebenfalls als Surprise" — wie die Geheimraum-Karten: eine per Ushabti of the Great Pharaoh VERDECKT in die
+   * Surprise Zone gelegte Kreatur (`inst.ushabtiPlaced`, gesetzt von `ushabti-of-the-great-pharaoh.js`, entfernt beim Beschwören/Aktivieren/Neusetzen) zählt, ist wählbar, entfernbar
+   * und opferbar wie eine Surprise. Aktivierbar als Surprise ist sie nur, wenn sie selbst den Untertyp „Surprise" trägt (Jumper Spider …; `alsSurpriseAktivierbar`).
+   */
+  istUshabtiVerdeckt(inst) {
+    return !!inst && inst.zone === ZONES.SURPRISE && !!inst.faceDown && !!inst.ushabtiPlaced;
+  }
+
+  /**
+   * Ist `cardName` als SURPRISE aktivierbar (Untertyp „Surprise" UND Skript mit `isSurprise` + `onSurpriseActivate`)? Die eine Vorprüfung aller Wege, die eine liegende Karte als
+   * Surprise aktivieren — auch erzwungen (Telekinesis, Baby Spider/`forceActivateSurprise`, Brain Spider, Create Secret Room „Activate now", die Fenster). Eine Geheimraum- oder
+   * Ushabti-Karte ohne eigenen Untertyp „Surprise" zählt als Surprise (`zaehltAlsSurprise`), hat aber keinen Surprise-Effekt: nie anbieten, nie aktivieren.
+   * Die Zustands-/Stufen-/Schulprüfung bleibt `_canHeroActivateSurprise` (das auch Hand-Reaktionen ohne Untertyp prüft und daher hier nicht filtert).
+   */
+  alsSurpriseAktivierbar(cardName) {
+    if (String(this._getCardDB()[cardName]?.subtype || '').toLowerCase() !== 'surprise') return false;
+    const script = loadCardEffect(cardName);
+    return !!(script && script.isSurprise && typeof script.onSurpriseActivate === 'function');
+  }
+
+  /**
+   * Zählt die Brettkarte `inst` als Surprise? Die EINE Prüfung für Effekte, die Surprises zählen, wählen, ablegen, aufdecken, opfern …:
+   *   • Surprise Zone: Untertyp „Surprise" (auch offen liegend, Spider Silk Bridge) ODER eine verdeckte Geheimraum-/Ushabti-Karte (`istGeheimraumVerdeckt`, `istUshabtiVerdeckt`);
+   *   • Support Zone verdeckt: nur eine Bakhm-Slot-Surprise (`istBakhmSlotSurprise`, keine Rha'Bi-Karte);
+   *   • Support Zone offen: Untertyp „Surprise" (Surprise-Creatures nach der Aktivierung).
+   * Nicht fürs Aktivieren (`_getAllSurpriseEntries`, `_canHeroActivateSurprise`).
+   */
+  zaehltAlsSurprise(inst) {
+    if (!inst) return false;
+    const istSurpriseTyp = (cd) => String(cd?.subtype || '').toLowerCase() === 'surprise';
+    if (inst.zone === ZONES.SURPRISE) return this.istGeheimraumVerdeckt(inst) || this.istUshabtiVerdeckt(inst) || istSurpriseTyp(this._getCardDB()[inst.name]);
+    if (inst.zone === ZONES.SUPPORT) {
+      if (inst.faceDown) return this.istBakhmSlotSurprise(inst);
+      return istSurpriseTyp((this.getEffectiveCardData && this.getEffectiveCardData(inst)) || this._getCardDB()[inst.name]);
+    }
+    return false;
+  }
+
+  /**
+   * ★ Ruling 2.12.2026 („Ja, sollte gelten", Alleria / Box Spider): die verdeckten Surprises in den Support Zones des Helden (Brettseite `seite`, Platz `heroIdx`),
+   * wenn er ein Bakhm ist — sie liegen „in seiner Surprise Zone". Für Texte wie „has a Surprise in its Surprise Zone" / „has no Surprise in its Surprise Zone":
+   * `(surpriseZones[heroIdx]).length > 0 || engine.bakhmSlotSurprisesVon(seite, heroIdx).length > 0`. Unabhängig vom Zustand des Bakhm (wie `surprisesAufBrett`).
+   * Eine LEERE Bakhm-Support-Zone ist dagegen keine freie Surprise Zone („place … into a Surprise Zone" bleibt die echte Surprise Zone).
+   */
+  bakhmSlotSurprisesVon(seite, heroIdx) {
+    return this.cardInstances.filter(c => c && c.heroIdx === heroIdx && this.istBakhmSlotSurprise(c) && this.physicalSide(c) === seite);
+  }
+
+  /**
+   * Kann ein auf den Helden (`seite`, `heroIdx`) zielender Effekt ein Surprise-Fenster („chosen by / hit by", `_checkSurpriseWindow`) öffnen? Vorprüfung der Aufrufer, damit das Fenster nicht
+   * für jeden Helden ohne Surprise anläuft: eigene Surprise Zone belegt, ODER (Ruling 2.12.2026) aktivierbare verdeckte Surprises in seinen Bakhm-Support-Zones, ODER der Kontrolleur hat
+   * Brain Spider und irgendeine aktivierbare Surprise an einem anderen Helden. Großzügig — das Fenster selbst entscheidet, was angeboten wird.
+   */
+  surpriseFensterMoeglich(seite, heroIdx) {
+    if ((this.gs.players[seite]?.surpriseZones?.[heroIdx] || []).length > 0) return true;
+    const reaktor = this.surpriseKontrolleur ? this.surpriseKontrolleur(seite, heroIdx) : seite;
+    let eintraege;
+    try { eintraege = this._getAllSurpriseEntries(reaktor); } catch { return false; }
+    if (eintraege.some(e => e.isBakhmSlot && e.seite === seite && e.heroIdx === heroIdx)) return true;
+    return eintraege.length > 0 && !!this._controllerHasBrainSpider?.(reaktor);
   }
 
   /**
@@ -40317,7 +40410,10 @@ this._deathWatch = (this._deathWatchStack || []).length
    * opts:
    *   kontrolleur  — Spielerindex (oder Liste); ohne Angabe: alle Spieler.
    *   nurVerdeckt  — Vorgabe true: offen liegende Karten der Surprise Zones (Spider Silk Bridge, Glass Wall nach der Aktivierung) weglassen.
-   *   nurSurprises — Vorgabe true: verdeckte Nicht-Surprises der Surprise Zones (Create Secret Room, Untertyp ≠ Surprise) weglassen; mit false bleiben sie mit `istSurprise: false` dabei.
+   *   nurSurprises — Vorgabe true: Karten der Surprise Zones, die nicht als Surprise zählen (`zaehltAlsSurprise`: Untertyp ≠ Surprise und keine verdeckte Geheimraum-Karte —
+   *                  z. B. aufgedeckte Geheimraum-Karten), weglassen; mit false bleiben sie mit `istSurprise: false` dabei.
+   *                  Ruling 2.12.2026: eine VERDECKTE Create-Secret-Room- oder Ushabti-Karte ist `istSurprise: true` (wählbar, zählbar, ablegbar — aber nur mit eigenem
+   *                  Untertyp „Surprise" aktivierbar, `alsSurpriseAktivierbar`).
    *   mitBakhm     — Vorgabe true.
    * Eintrag: { inst, cardName, seite, heroIdx, zoneSlot (-1 in der Surprise Zone), zoneType: 'surprise'|'support', isBakhmSlot, kontrolleur, faceDown, istSurprise,
    *            zielId / zielTyp — die Ziel-ID, die der Client anklickt (`surprise-<seite>-<hi>` bzw. `equip-<seite>-<hi>-<slot>`, Typ 'surprise' bzw. 'equip') }.
@@ -40342,10 +40438,11 @@ this._deathWatch = (this._deathWatchStack || []).length
         const kontrolleur = this.surpriseKontrolleur(seite, hi);
         if (!kontrolleurOk(kontrolleur)) continue;
         const cardName = zone[0];
-        const inst = this.cardInstances.find(c => c.owner === seite && c.zone === ZONES.SURPRISE && c.heroIdx === hi && c.name === cardName) || null;
+        // Ushabti (W16d): eine seitenfremd beschworene Kreatur liegt in der Zone der Seite `ushabtiSide`, nicht ihres Besitzers.
+        const inst = this.cardInstances.find(c => (c.ushabtiPlaced ? (c.ushabtiSide ?? c.owner) : c.owner) === seite && c.zone === ZONES.SURPRISE && c.heroIdx === hi && c.name === cardName) || null;
         const faceDown = inst ? !!inst.faceDown : true;
         if (nurVerdeckt && !faceDown) continue;
-        const istSurprise = istSurpriseName(cardName);
+        const istSurprise = inst ? this.zaehltAlsSurprise(inst) : istSurpriseName(cardName);   // Ruling 2.12.2026: verdeckte Geheimraum-Karte zählt
         if (nurSurprises && !istSurprise) continue;
         out.push({
           inst, cardName, seite, heroIdx: hi, zoneSlot: -1, zoneType: 'surprise', isBakhmSlot: false,
@@ -40460,6 +40557,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     for (const entry of entries) {
       const script = loadCardEffect(entry.cardName);
       if (!script?.isSurprise || !script[triggerFlag]) continue;
+      if (!this.alsSurpriseAktivierbar(entry.cardName)) continue;   // Ruling 2.12.2026 (Create Secret Room / Ushabti): nur echte Surprises aktivieren
       // Als Vorgabe 29.9.: `playerIdx` = Ausloeser (Kontrolleur), `seite` =
       // Brettseite der Zone. Ausloeser bekommen die Seite als 6. Argument.
       const seite = entry.seite ?? playerIdx;
@@ -45078,13 +45176,6 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (!_szGesperrt && ownZone.length > 0 && verdeckt(tOwner, tHeroIdx, ownZone[0])) {
         candidates.push({ hostHeroIdx: tHeroIdx, cardName: ownZone[0] });
       }
-      // ★ Ruling 2.12.2026 („Eine Surprise in einer Bakhm-Zone gilt als Surprise"): Bakhms Support Zones sind Surprise Zones des Helden — eine verdeckte
-      // Surprise-Kreatur dort ist Kandidat, wenn Bakhm gewaehlt wird (Jumper Spider, Man-Eater Birds; Statussperre wie beim Aktivieren in `_getAllSurpriseEntries`).
-      for (const e of this._getAllSurpriseEntries(reaktor)) {
-        if (!e.isBakhmSlot || e.seite !== tOwner || e.heroIdx !== tHeroIdx) continue;
-        if (this._activeSurpriseHeroes?.has(this.surpriseSperrSchluessel(tOwner, tHeroIdx, e.zoneSlot))) continue;
-        candidates.push({ hostHeroIdx: tHeroIdx, cardName: e.cardName, isBakhmSlot: true, bakhmZoneSlot: e.zoneSlot });
-      }
       if (!_szGesperrt && this._controllerHasBrainSpider && this._controllerHasBrainSpider(reaktor)) {
         for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
           if (hi === tHeroIdx) continue;
@@ -45095,12 +45186,28 @@ this._deathWatch = (this._deathWatchStack || []).length
           candidates.push({ hostHeroIdx: hi, cardName: sz[0] });
         }
       }
-      if (phase === 'treffer') {   // W25b: schon behandelte Geheimraum-Kandidaten nicht noch einmal
-        for (let ci = candidates.length - 1; ci >= 0; ci--) {
-          if (!candidates[ci].isBakhmSlot && zustand.sr.has(`${tOwner}-${candidates[ci].hostHeroIdx}-${candidates[ci].cardName}`)) candidates.splice(ci, 1);
+      // ★ Ruling 2.12.2026 (Spielgestalter: „Bakhms Support Zones gelten komplett als Surprise Zones, wenn Surprises face-down darin sind"): verdeckte Surprises in Bakhms
+      // Support Zones — die des gewählten Bakhm selbst und, mit Brain Spider („Surprises in any of your other Heroes' Surprise Zones"), die der anderen Bakhm-Helden des Reaktors.
+      // Quelle ist der Aktivierungs-Sammler (`_getAllSurpriseEntries`: Statussperre des Bakhm, keine fremd gelegten Karten), aktiviert wird über den Bakhm-Slot-Weg (`isBakhmSlot`:
+      // die Creature dreht sich an ihrem Platz um). Bakhm-Kandidaten laufen hinter den Geheimraum-Kandidaten (Create Secret Room liegt nur in echten Surprise Zones).
+      const bakhmKandidaten = [];
+      {
+        const _brain = this._controllerHasBrainSpider ? this._controllerHasBrainSpider(reaktor) : false;
+        for (const e of this._getAllSurpriseEntries(reaktor)) {
+          if (!e.isBakhmSlot) continue;
+          const eigen = e.seite === tOwner && e.heroIdx === tHeroIdx;
+          if (!eigen && !_brain) continue;
+          if (!eigen && _szGesperrt) continue;   // Brain Spider: loest der gewaehlte Held gerade seine Surprise Zone auf, keine fremden Zonen (wie oben)
+          if (this._activeSurpriseHeroes?.has(this.surpriseSperrSchluessel(e.seite, e.heroIdx, e.zoneSlot))) continue;   // Sperre je Zone
+          bakhmKandidaten.push({ hostHeroIdx: e.heroIdx, hostSeite: e.seite, cardName: e.cardName, bakhmZoneSlot: e.zoneSlot });
         }
       }
-      if (candidates.length === 0) continue;
+      if (phase === 'treffer') {   // W25b: schon behandelte Geheimraum-Kandidaten nicht noch einmal
+        for (let ci = candidates.length - 1; ci >= 0; ci--) {
+          if (zustand.sr.has(`${tOwner}-${candidates[ci].hostHeroIdx}-${candidates[ci].cardName}`)) candidates.splice(ci, 1);
+        }
+      }
+      if (candidates.length === 0 && bakhmKandidaten.length === 0) continue;
 
       // ★ 11.10. (Create Secret Room): eine als „Geheimraum" abgelegte Karte reagiert auf „chosen by an opponent's card or effect" mit „add to hand" oder
       // „activate now" — vor den gewoehnlichen Surprise-Ausloesern. Ein behandelter Kandidat wird nicht noch einmal gewoehnlich angeboten.
@@ -45108,7 +45215,6 @@ this._deathWatch = (this._deathWatchStack || []).length
         const srSource = this._surpriseSourceInfo(sourceCard, opts, viaCreature, target);
         const SR = require('./_secret-room-shared');
         for (let ci = candidates.length - 1; ci >= 0; ci--) {
-          if (candidates[ci].isBakhmSlot) continue;   // ein Geheimraum liegt nur in der Surprise Zone, nie in Bakhms Support Zone
           const r = await SR.onHeroChosen(this, {
             tOwner, tHeroIdx, hostHeroIdx: candidates[ci].hostHeroIdx, sourceInfo: srSource, sourceCard, viaCreature,
           });
@@ -45117,15 +45223,26 @@ this._deathWatch = (this._deathWatchStack || []).length
           candidates.splice(ci, 1);
           if (r.effectNegated) return { effectNegated: true };
         }
-        if (candidates.length === 0) continue;
+        if (candidates.length === 0 && bakhmKandidaten.length === 0) continue;
       }
 
-      for (const cand of candidates) {
+      for (const cand of [...candidates, ...bakhmKandidaten]) {
         const surpriseCardName = cand.cardName;
         const hostHeroIdx = cand.hostHeroIdx;
+        const istBakhmKand = cand.bakhmZoneSlot != null;   // Ruling 2.12.2026: verdeckte Surprise in einer Bakhm-Support-Zone
+        const hostSeite = istBakhmKand ? cand.hostSeite : tOwner;
+        let bakhmInst = null;
+        if (istBakhmKand) {
+          // Liegt sie noch verdeckt an ihrem Platz? (Das Geheimraum-Fenster davor kann das Brett bewegt haben.)
+          bakhmInst = this.cardInstances.find(c => c.zone === ZONES.SUPPORT && c.heroIdx === hostHeroIdx && c.zoneSlot === cand.bakhmZoneSlot
+            && c.name === surpriseCardName && this.physicalSide(c) === hostSeite) || null;
+          if (!this.istBakhmSlotSurprise(bakhmInst)) continue;
+        }
+        const quer = hostSeite !== tOwner || hostHeroIdx !== tHeroIdx;   // Brain Spider: Surprise liegt bei einem anderen Helden
         const script = loadCardEffect(surpriseCardName);
         if (!script?.isSurprise) continue;
         if (!script.onSurpriseActivate) continue;
+        if (!this.alsSurpriseAktivierbar(surpriseCardName)) continue;   // Ruling 2.12.2026: Create-Secret-Room-/Ushabti-Karte ohne eigenen Untertyp „Surprise" nie aktivieren
         if (viaCreature && !script.surpriseFiresOnSupportCreature) continue;
         if (phase && (phase === 'treffer') !== this._surpriseIstTrefferReaktion(surpriseCardName)) continue;   // W25b (N2-12)
         // Skip surprises that have their own dedicated trigger systems
@@ -45184,7 +45301,9 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (script.surpriseTrigger && !script.surpriseTrigger(this.gs, reaktor, tHeroIdx, sourceInfo, this, tOwner)) continue;
 
         // Check if hero can activate (alive, not frozen/stunned, meets ability requirements)
-        if (!this._canHeroActivateSurprise(tOwner, tHeroIdx, surpriseCardName, cand.isBakhmSlot ? { isBakhmSlot: true } : { reaktor })) continue;
+        // Bakhm-Slot (Ruling 2.12.2026): die Creature liegt schon in einer Support Zone (kein freier Platz nötig, `isBakhmSlot`); eine Stufe-0-Marke (Reverse Trap) liegt an der Karte.
+        const _canOpts = istBakhmKand ? { reaktor, isBakhmSlot: true, ...(bakhmInst?.counters?._rtLevel0 ? { stufeNull: true } : {}) } : { reaktor };
+        if (!this._canHeroActivateSurprise(tOwner, tHeroIdx, surpriseCardName, _canOpts)) continue;
 
         // Prompt the owner to activate
         const heroName = ps.heroes[tHeroIdx]?.name || 'Hero';
@@ -45205,9 +45324,9 @@ this._deathWatch = (this._deathWatchStack || []).length
         } else {
           promptMsg = `${srcCardName} is targeting ${targetLabel}!`;
         }
-        if (hostHeroIdx !== tHeroIdx) {
-          const hostName = ps.heroes[hostHeroIdx]?.name || `Hero ${hostHeroIdx + 1}`;
-          promptMsg += ` (Activate via Brain Spider — Surprise is set on ${hostName}.)`;
+        if (quer) {
+          const hostName = this.gs.players[hostSeite]?.heroes?.[hostHeroIdx]?.name || `Hero ${hostHeroIdx + 1}`;
+          promptMsg += ` (Activate via Brain Spider — Surprise is set on ${hostName}${istBakhmKand ? "'s Support Zone" : ''}.)`;
         }
 
         const confirmed = await this.promptGeneric(reaktor, {
@@ -45226,10 +45345,13 @@ this._deathWatch = (this._deathWatchStack || []).length
         // Activate the surprise. `opts.hostHeroIdx` is the physical
         // zone (defaults to the activator unless Brain Spider's cross-
         // host clause routed us to a sibling).
-        const result = await this._activateSurprise(
-          tOwner, tHeroIdx, surpriseCardName, sourceInfo, script,
-          cand.isBakhmSlot ? { isBakhmSlot: true, bakhmZoneSlot: cand.bakhmZoneSlot } : (hostHeroIdx !== tHeroIdx ? { hostHeroIdx } : {})
-        );
+        // Bakhm-Slot (Ruling 2.12.2026): über den normalen Bakhm-Slot-Weg an IHREM Platz (Brettseite/Held/Slot der Karte) — sie dreht sich dort um und bleibt stehen.
+        const result = istBakhmKand
+          ? await this._activateSurprise(hostSeite, hostHeroIdx, surpriseCardName, sourceInfo, script, { isBakhmSlot: true, bakhmZoneSlot: cand.bakhmZoneSlot })
+          : await this._activateSurprise(
+            tOwner, tHeroIdx, surpriseCardName, sourceInfo, script,
+            hostHeroIdx !== tHeroIdx ? { hostHeroIdx } : {}
+          );
         zustand.aktiviert.add(heroKey + (viaCreature ? 'c' : ''));   // W25b (N2-12)
         if (result?.effectNegated) {
           return { effectNegated: true };
@@ -45288,8 +45410,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
     // Scan every hero the reacting player controls; each may hold a face-down
     // surprise whose script opts in to creature/hero damage triggers.
-    // Ruling 2.12.2026: auch verdeckte Surprise-Kreaturen in Bakhms Support Zones (`isBakhmSlot`, Statussperre in `_getAllSurpriseEntries`) — vorher übersprungen,
-    // ein Banner Bearer in Bakhms Support Zone löste nie aus.
+    // Ruling 2.12.2026 („Bakhms Support Zones gelten komplett als Surprise Zones, wenn Surprises face-down darin sind"): auch die Bakhm-Slots (Banner Bearer), über den Bakhm-Slot-Weg.
     for (const entry of this._getAllSurpriseEntries(reaktor)) {
       const seite = entry.seite;
       const hi = entry.heroIdx;
@@ -45299,6 +45420,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       const surpriseCardName = entry.cardName;
       const script = loadCardEffect(surpriseCardName);
       if (!script?.isSurprise) continue;
+      if (!this.alsSurpriseAktivierbar(surpriseCardName)) continue;   // Ruling 2.12.2026 (Create Secret Room / Ushabti)
       if (script.firesOnAnyDamageTarget !== true) continue;
       if (!script.onSurpriseActivate) continue;
       // Eigenquelliger Schaden (v697): nur ausdrueckliche Opt-ins.
@@ -45334,7 +45456,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
       if (script.surpriseTrigger
           && !script.surpriseTrigger(this.gs, reaktor, hi, sourceInfo, this, seite)) continue;
-      if (!this._canHeroActivateSurprise(seite, hi, surpriseCardName, entry.isBakhmSlot ? { isBakhmSlot: true } : { reaktor })) continue;
+      if (!this._canHeroActivateSurprise(seite, hi, surpriseCardName, entry.isBakhmSlot ? { reaktor, isBakhmSlot: true } : { reaktor })) continue;
 
       // Owner confirms activation. Build a target-aware label so the
       // prompt reads naturally for both hero and creature targets.
@@ -45360,8 +45482,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       });
       if (!this._confirmSaidYes(confirmed)) continue;
 
-      const result = await this._activateSurprise(seite, hi, surpriseCardName, sourceInfo, script,
-        entry.isBakhmSlot ? { isBakhmSlot: true, bakhmZoneSlot: entry.zoneSlot } : {});
+      const result = await this._activateSurprise(seite, hi, surpriseCardName, sourceInfo, script, entry.isBakhmSlot ? { isBakhmSlot: true, bakhmZoneSlot: entry.zoneSlot } : {});
       if (result?.damageReduced) totalReduced += result.damageReduced;
       if (result?.effectNegated) {
         negated = true;
@@ -45970,7 +46091,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     for (const t of heroes) {
       const hero = gs.players[t.owner]?.heroes?.[t.heroIdx];
       if (!hero?.name || hero.hp <= 0 || hero.statuses?.shielded) continue;
-      if ((gs.players[t.owner]?.surpriseZones?.[t.heroIdx] || []).length === 0) continue;   // wie der Einzeltreffer
+      if (!this.surpriseFensterMoeglich(t.owner, t.heroIdx)) continue;   // wie der Einzeltreffer (Ruling 2.12.2026: auch Bakhm-Slots / Brain Spider)
       if (this.hasEffectImmunity(t.owner, t.heroIdx, source)) continue;
       const heroKey = `${t.owner}-${t.heroIdx}`;
       if (gs._surpriseCheckedHeroes.has(heroKey)) continue;
@@ -47545,6 +47666,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     delete inst.ushabtiPlaced;
     delete inst.ushabtiTurn;
     delete inst.ushabtiSide;
+    // Ruling 2.12.2026 (Create Secret Room): auch die Geheimraum-Marke gehört nicht zur frisch gesetzten Surprise (sonst bot das „chosen"-Fenster sie wieder als Geheimraum-Karte an).
+    if (inst.counters) delete inst.counters.secretRoom;
     // ★ R-6 (Als Ruling Al 26.10., „keine Counter" wörtlich): die Kreatur kommt als frische Karte zurück — auch OHNE die Buchführung ihrer Zeit auf dem Brett:
     //   • Schadens-/Treffer-Historie (`_jeGetroffen` „has taken damage yet", `_damageTaken*`, `_damagedOnTurn`),
     //   • die Herkunftsstempel der Status (`*AppliedBy…`, `*AppliedTurn`, `poisonAppliedBy`/`burnAppliedBy`) und Status-Begleiter (`poisonPermanent`, `burnPermanent`,
@@ -48140,6 +48263,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     // 12.10. (Glass Wall, „You may leave this activated Surprise face-up"): auch eine Entscheidung ZUR LAUFZEIT — `onSurpriseActivate` liefert `{ stayFaceUp: true }`.
     if (!surpriseNegated && (script?.staysFaceUpOnActivation || result?.stayFaceUp) && inst) {
       inst.faceDown = false;
+      // ★ Ruling 2.12.2026 (Brain Spider: „Visuell sollen geliehene Surprises immer in ihrer echten Zone aktiviert werden, der Effekt gilt aber für den Hero, der sie einsetzt"):
+      // die Karte bleibt in der Surprise Zone ihres WIRTS liegen (dort steht sie im Zonen-Array) — die Instanz zeigt nach der Auflösung wieder dorthin, nicht auf den Anwender.
+      if (!isBakhmSlot && !fromDiscard && !fromDeck && hostHeroIdx !== heroIdx) inst.heroIdx = hostHeroIdx;
       inst.counters = inst.counters || {};
       inst.counters._staysFaceUp = true;
       this.sync();

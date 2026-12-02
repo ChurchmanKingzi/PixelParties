@@ -32,7 +32,9 @@ function umleitungsZiele(gs, ownerIdx, selected, engine, validTargets = null, al
     if (selected.type === 'hero' && selected.owner === physOwner && selected.heroIdx === hi) continue;
     if (!hero?.name || hero.hp <= 0) continue;
     const surprises = (gs.players[physOwner]?.surpriseZones || [])[hi] || [];
-    if (surprises.length === 0) continue;
+    // ★ Ruling 2.12.2026 („Ja, sollte gelten"): eine verdeckte Surprise in einer Support Zone eines Bakhm ist eine Surprise in SEINER Surprise Zone.
+    // ★ Ruling 2.12.2026 („Alleria und co sollen Secret-Room-Karten ebenfalls akzeptieren"): jede Karte der Surprise Zone zählt — auch eine verdeckte Create-Secret-Room- oder Ushabti-Karte.
+    if (surprises.length === 0 && !(engine?.bakhmSlotSurprisesVon?.(physOwner, hi)?.length > 0)) continue;
     const id = `hero-${physOwner}-${hi}`;
     if (belegt.has(id)) continue;
     // W24d (N4-13): wird eine KREATUR umgeleitet, muss der Effekt den Helden auch waehlen koennen
