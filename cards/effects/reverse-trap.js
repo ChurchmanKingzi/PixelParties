@@ -79,7 +79,7 @@ module.exports = {
     if (!ziel || ziel.negated) return;
     if (ziel.isSurpriseActivation && ziel.surpriseHost) {
       engine._broadcastEvent('play_zone_animation', {
-        type: 'reverse_trap_ton', zoneType: 'surprise', owner: ziel.surpriseHost.owner, heroIdx: ziel.surpriseHost.heroIdx, zoneSlot: -1, duration: ANIM_MS,
+        type: 'reverse_trap_ton', ...(ziel.surpriseHost.zoneSlot >= 0 ? { zoneSlot: ziel.surpriseHost.zoneSlot } : { zoneType: 'surprise', zoneSlot: -1 }), owner: ziel.surpriseHost.owner, heroIdx: ziel.surpriseHost.heroIdx, duration: ANIM_MS,   // Bakhm-Slot: Support-Slot
       });
     } else {
       const h = reagierenderHeld(engine, ziel, ziel.owner);

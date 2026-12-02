@@ -55943,7 +55943,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
   if (isMyEffectPrompt && ep.type === 'pickSurprise') {
     for (const s of (ep.surprises || [])) {
       const owner = s.owner ?? myIdx;
-      const key = `${owner}-${s.heroIdx}`;
+      // Ruling 2.12.2026: eine verdeckte Surprise in Bakhms Support Zone kommt mit `zoneSlot` — Schlüssel des Support-Slots.
+      const key = s.zoneSlot != null ? `${owner}-${s.heroIdx}-s${s.zoneSlot}` : `${owner}-${s.heroIdx}`;
       surprisePickSet.add(key);
       if (s.instId != null) surprisePickInstByKey.set(key, s.instId);
     }
@@ -55956,7 +55957,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     // server reissues a fresh prompt for each summon attempt; selection
     // state must not leak across them.
   }, [ep?.type, ep?.title, ep?.surprises?.length]);
-  const surprisePickSelectedKeys = new Set(surprisePickSelected.map(p => `${p.owner}-${p.heroIdx}`));
+  const surprisePickSelectedKeys = new Set(surprisePickSelected.map(p => p.zoneSlot != null ? `${p.owner}-${p.heroIdx}-s${p.zoneSlot}` : `${p.owner}-${p.heroIdx}`));
   // ── Slippery Skates two-step move ──
   const [skatesSelected, setSkatesSelected] = useState(null); // selected creature zoneSlot or null
   const skatesCreatureSet = new Set();
@@ -58279,7 +58280,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                       const owner = pi;
                       const cap = ep.selectCount ?? ep.maxSelect ?? 1;
                       const prev = surprisePickSelected;
-                      const alreadyIdx = prev.findIndex(p => p.owner === owner && p.heroIdx === i);
+                      const alreadyIdx = prev.findIndex(p => p.owner === owner && p.heroIdx === i && p.zoneSlot == null);
                       let next;
                       if (alreadyIdx >= 0) {
                         next = prev.slice();
@@ -58746,6 +58747,10 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
               // `!isOpp` guard makes opp-side zone picks (e.g. Analyzer's
               // Token spawn) clickable on opp's row.
               const isZonePickTarget = zonePickSet.has(`${pi}-${i}-${z}`);
+              // pickSurprise (Spinnen-Kosten): verdeckte Surprise in Bakhms Support Zone (Ruling 2.12.2026) — Schlüssel `${owner}-${heroIdx}-s${slot}`.
+              const surpPickSupKey = `${pi}-${i}-s${z}`;
+              const isSurprisePickSupport = surprisePickSet.has(surpPickSupKey);
+              const isSurprisePickSupportSel = isSurprisePickSupport && surprisePickSelectedKeys.has(surpPickSupKey);
               // v768: Ability-Ziehen auf eine Support Zone (Xal).
               const isAbilitySupportTarget = !!abilityDrag && (isOpp ? !!abilityDrag.targetOpp : !abilityDrag.targetOpp)
                 && abilityDrag.targetHero === i && abilityDrag.targetSupportZone === z;
@@ -59167,10 +59172,25 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                 || brackleSourceHidden.has(`${pi}-${i}-${z}`)
                 || pusherFlungHidden.has(`${pi}-${i}-${z}`);
               return (
-                <div key={z} className={'board-zone board-zone-support' + (cards.length > 0 ? ' zone-has-card' : '') + ((gameState.creatureCounters || {})[`${pi}-${i}-${z}`]?._zoneAura === 'necro_flicker' ? ' board-zone-aura' : '') + (isIsland ? ' board-zone-island' : '') + ((isPlayTarget || isAutoTarget) ? ' board-zone-play-target' : '') + (isValidEquipTarget ? ' potion-target-valid' : '') + (isValidEquipTarget && equipTargetIds.some(id => accentGreenTargetIds.has(id)) ? ' potion-target-accent-green' : '') + (isValidEquipTarget && pt?.config?.autoConfirm ? ' borrow-pick-target' : '') + (isIneligibleEquipTarget ? ' potion-target-ineligible' : '') + (isRedMarkedEquipTarget ? ' potion-target-marked-red' : '') + (isSelectedEquipTarget ? ' potion-target-selected' : '') + (isEquipExploding ? ' zone-exploding' : '') + (isSummonGlow ? ' zone-summon-glow' : '') + (equipTargetIds.some(id => oppTargetHighlight.includes(id)) ? ' opp-target-highlight' : '') + (isZonePickTarget ? ' zone-pick-target' : '') + ((isAbilitySupportTarget || attachPickSupportValid) ? ' board-zone-play-target' : '') + (supportAbilityEntry && !supportAbilityFrei ? ' zone-ability-activatable' : '') + (supportAbilityEntry && supportAbilityFrei ? ' zone-ability-free-activatable' : '') + (isBorisBlockedSupportAbility ? ' zone-ability-boris-blocked' : '') + (abilityFlash && abilityFlash.zoneKind === 'support' && abilityFlash.owner === (isOpp ? oppIdx : myIdx) && abilityFlash.heroIdx === i && abilityFlash.zoneIdx === z ? ' zone-ability-activated' : '') + (abilityBlockFlash && abilityBlockFlash.zoneKind === 'support' && abilityBlockFlash.owner === (isOpp ? oppIdx : myIdx) && abilityBlockFlash.heroIdx === i && abilityBlockFlash.zoneIdx === z ? ' zone-ability-blocked' : '') + (istSupportAbility && (isDead || isFrozenOrStunnedSup) ? ' board-zone-dead' : '') + ((isDragValidZoneAny || isCsppEmptySlot || isSummonPickZone) ? ' zone-drag-valid' : '') + (isDragInvalidZone ? (cards.length > 0 ? ' board-zone-dead' : ' zone-drag-invalid') : '') + ((isBouncePlaceTarget || isPendingBounceTarget) ? ' zone-bounce-place-target' : '') + (isProviderZone ? ' zone-provider-highlight' : '') + (isProviderSelectionActive && !isProviderZone ? ' zone-provider-dimmed' : '') + ((isHeroActionZoneDimmed && !isCsppEmptySlot) ? ' zone-drag-invalid' : '') + (isCreatureActivatable ? ' zone-creature-activatable' : '') + (isCreatureActivatable && istArtefaktKreatur ? ' zone-artifact-creature' : '') + (equipStapelAnzeige ? ' board-zone-equipstack' : '') + (isEquipActivatable ? ' zone-equip-activatable' : '') + (isEquipActivatable && equipEffectEntry?.crossSide ? ' zone-equip-crossside' : '') + (isBakhmSurpriseActive ? ' surprise-drop-active' : isBakhmSurpriseTarget ? ' surprise-drop-eligible' : '') + (isSkatesCreature ? ' zone-skates-creature' : '') + (isSkatesCreatureSelected ? ' zone-skates-selected' : '') + (isSkatesDest ? ' zone-skates-dest' : '') + (isSlipperyCreature ? ' zone-slippery-creature' : '') + (isSlipperyCreatureSelected ? ' zone-slippery-selected' : '') + (isSlipperyDest ? ' zone-slippery-dest' : '') + (isSlipperySwap ? ' zone-slippery-dest' : '') + (isChainPickCreatureValid ? ' chain-pick-valid' : '') + (isChainPickCreatureSelected ? ' chain-pick-selected' : '') + chainPickRolle(creatureChainId, cards.length > 0) + (isStolen ? ' hero-charmed' : '') + stCreatureCls(pi, i, z)}
+                <div key={z} className={'board-zone board-zone-support' + (cards.length > 0 ? ' zone-has-card' : '') + ((gameState.creatureCounters || {})[`${pi}-${i}-${z}`]?._zoneAura === 'necro_flicker' ? ' board-zone-aura' : '') + (isIsland ? ' board-zone-island' : '') + ((isPlayTarget || isAutoTarget) ? ' board-zone-play-target' : '') + (isValidEquipTarget ? ' potion-target-valid' : '') + (isValidEquipTarget && equipTargetIds.some(id => accentGreenTargetIds.has(id)) ? ' potion-target-accent-green' : '') + (isValidEquipTarget && pt?.config?.autoConfirm ? ' borrow-pick-target' : '') + (isIneligibleEquipTarget ? ' potion-target-ineligible' : '') + (isRedMarkedEquipTarget ? ' potion-target-marked-red' : '') + (isSelectedEquipTarget ? ' potion-target-selected' : '') + (isEquipExploding ? ' zone-exploding' : '') + (isSummonGlow ? ' zone-summon-glow' : '') + (equipTargetIds.some(id => oppTargetHighlight.includes(id)) ? ' opp-target-highlight' : '') + (isZonePickTarget ? ' zone-pick-target' : '') + (isSurprisePickSupport ? (isSurprisePickSupportSel ? ' potion-target-selected' : ' potion-target-valid') : '') + ((isAbilitySupportTarget || attachPickSupportValid) ? ' board-zone-play-target' : '') + (supportAbilityEntry && !supportAbilityFrei ? ' zone-ability-activatable' : '') + (supportAbilityEntry && supportAbilityFrei ? ' zone-ability-free-activatable' : '') + (isBorisBlockedSupportAbility ? ' zone-ability-boris-blocked' : '') + (abilityFlash && abilityFlash.zoneKind === 'support' && abilityFlash.owner === (isOpp ? oppIdx : myIdx) && abilityFlash.heroIdx === i && abilityFlash.zoneIdx === z ? ' zone-ability-activated' : '') + (abilityBlockFlash && abilityBlockFlash.zoneKind === 'support' && abilityBlockFlash.owner === (isOpp ? oppIdx : myIdx) && abilityBlockFlash.heroIdx === i && abilityBlockFlash.zoneIdx === z ? ' zone-ability-blocked' : '') + (istSupportAbility && (isDead || isFrozenOrStunnedSup) ? ' board-zone-dead' : '') + ((isDragValidZoneAny || isCsppEmptySlot || isSummonPickZone) ? ' zone-drag-valid' : '') + (isDragInvalidZone ? (cards.length > 0 ? ' board-zone-dead' : ' zone-drag-invalid') : '') + ((isBouncePlaceTarget || isPendingBounceTarget) ? ' zone-bounce-place-target' : '') + (isProviderZone ? ' zone-provider-highlight' : '') + (isProviderSelectionActive && !isProviderZone ? ' zone-provider-dimmed' : '') + ((isHeroActionZoneDimmed && !isCsppEmptySlot) ? ' zone-drag-invalid' : '') + (isCreatureActivatable ? ' zone-creature-activatable' : '') + (isCreatureActivatable && istArtefaktKreatur ? ' zone-artifact-creature' : '') + (equipStapelAnzeige ? ' board-zone-equipstack' : '') + (isEquipActivatable ? ' zone-equip-activatable' : '') + (isEquipActivatable && equipEffectEntry?.crossSide ? ' zone-equip-crossside' : '') + (isBakhmSurpriseActive ? ' surprise-drop-active' : isBakhmSurpriseTarget ? ' surprise-drop-eligible' : '') + (isSkatesCreature ? ' zone-skates-creature' : '') + (isSkatesCreatureSelected ? ' zone-skates-selected' : '') + (isSkatesDest ? ' zone-skates-dest' : '') + (isSlipperyCreature ? ' zone-slippery-creature' : '') + (isSlipperyCreatureSelected ? ' zone-slippery-selected' : '') + (isSlipperyDest ? ' zone-slippery-dest' : '') + (isSlipperySwap ? ' zone-slippery-dest' : '') + (isChainPickCreatureValid ? ' chain-pick-valid' : '') + (isChainPickCreatureSelected ? ' chain-pick-selected' : '') + chainPickRolle(creatureChainId, cards.length > 0) + (isStolen ? ' hero-charmed' : '') + stCreatureCls(pi, i, z)}
                   data-support-zone="1" data-support-hero={i} data-support-slot={z} data-support-owner={ownerLabel} data-support-island={isIsland ? 'true' : 'false'} data-card-name={cards[0] || ''}
                   data-versiegelt={ppVerwahrung(gameState.players?.[pi], i, 'support', z).versiegelt ? '1' : undefined}
-                  onClick={attachPickSupportValid ? () => {
+                  onClick={isSurprisePickSupport ? () => {
+                    // pickSurprise: Auswahl umschalten (wie in der Surprise Zone; das Panel bestätigt)
+                    const instId = surprisePickInstByKey.get(surpPickSupKey);
+                    const cap = ep.selectCount ?? ep.maxSelect ?? 1;
+                    const prev = surprisePickSelected;
+                    const alreadyIdx = prev.findIndex(p => p.owner === pi && p.heroIdx === i && p.zoneSlot === z);
+                    let next;
+                    if (alreadyIdx >= 0) {
+                      next = prev.slice();
+                      next.splice(alreadyIdx, 1);
+                    } else {
+                      if (prev.length >= cap) return; // cap full — ignore click
+                      next = [...prev, { owner: pi, heroIdx: i, zoneSlot: z, instId }];
+                    }
+                    setSurprisePickSelected(next);
+                  } : attachPickSupportValid ? () => {
                     const pick = abilityAttachPick;
                     if (window.playSFX) window.playSFX('ui_click');
                     if (pick.source === 'effectPrompt') {

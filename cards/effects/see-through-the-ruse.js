@@ -65,7 +65,7 @@ module.exports = {
     if (ziel.surpriseHost) {
       engine._broadcastEvent('play_zone_animation', {
         type: 'ruse_peek', zoneType: 'board', owner: ziel.surpriseHost.owner, heroIdx: -1, zoneSlot: -1, duration: DAUER_MS,
-        targets: [{ owner: ziel.surpriseHost.owner, heroIdx: ziel.surpriseHost.heroIdx, zoneType: 'surprise' }],
+        targets: [{ owner: ziel.surpriseHost.owner, heroIdx: ziel.surpriseHost.heroIdx, ...(ziel.surpriseHost.zoneSlot >= 0 ? { zoneSlot: ziel.surpriseHost.zoneSlot } : { zoneType: 'surprise' }) }],   // Bakhm-Slot: Support-Slot
         originOwner: chain[myIndex].heroOwner ?? chain[myIndex].casterOwner ?? pi, originHeroIdx: chain[myIndex].casterHeroIdx ?? chain[myIndex].heroIdx ?? 0, originZoneSlot: -1,
       });
       await engine._delay(700);
