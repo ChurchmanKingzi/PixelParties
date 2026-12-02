@@ -5471,7 +5471,7 @@
     "hp": null,
     "atk": null,
     "cost": null,
-    "effect": "You can only play this card while you control at least 2 Heroes, and they are all equipped with different \"Race Boat\" Artifacts. Sacrifice all Heroes you control, except the user, and delete them and all cards in their Ability Zones. The user gains additional HP equal to the combined max HP of the Heroes you sacrificed, and 2 additional Support Zones per Hero sacrificed. You can't revive Heroes in any way for the rest of the game. If you have not equipped Artifacts to Heroes this turn, this counts as an additional Action.",
+    "effect": "You can only play this card while you control at least 2 Heroes, and they are all equipped with different \"Race Boat\" Artifacts. Sacrifice all Heroes you control, except the user, and delete them and all cards in their Ability Zones. The user gains additional HP equal to the combined max HP of the Heroes you sacrificed, and 2 additional Support Zones per Hero sacrificed. You may then move any number of Creatures from the deleted Heroes' Support Zones to the user's free Support Zones. This counts as an additional Action.",
     "archetype": "Race Boats",
     "setID": "PP MSIN",
     "banned": "",

@@ -1115,6 +1115,10 @@
 "id": "Decisive_Defeat",
 "kind": "a"
 },
+"Declare the Winner": {
+"id": "Declare_the_Winner",
+"kind": "a"
+},
 "Deep-Drowned Waflav": {
 "id": "Deep_Drowned_Waflav",
 "kind": "a"
