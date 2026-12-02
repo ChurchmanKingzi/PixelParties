@@ -10760,7 +10760,6 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * {
   color: #fff;
   text-shadow: 0 0 4px #000, 0 0 2px #000;
   font-family: var(--font-display), sans-serif;
-  opacity: 0.5;
 }
 .board-card.flipped .board-card-label {
   transform: rotate(180deg);
@@ -10802,7 +10801,7 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * {
 .board-zone-potion .board-card-label,
 .board-zone-discard .board-card-label,
 .board-zone-deleted .board-card-label { font-size: calc(20px * var(--board-scale)); min-width: calc(30px * var(--board-scale)); }
-.deck-empty-label { opacity: .6; }
+/* Leere Stapel: die „0“ steht voll deckend wie jede andere Zahl (Al, 2.12.2026). Vorher abgeschwächt (opacity .5/.6) — der Pixelierer machte daraus ein Dither-Raster, die Zahl wirkte halbtransparent. */
 .board-stack {
   position: relative;
   width: calc(64px * var(--board-scale)); height: calc(90px * var(--board-scale));
