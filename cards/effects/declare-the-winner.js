@@ -16,6 +16,7 @@
 //    „when a Hero is sacrificed"-Lauscher, Extra Life wie bei Divine Gift of Sacrifice — der Held gilt als geopfert und wird danach trotzdem gelöscht) und DANN gelöscht
 //    (`deleteHero`: Held in den Deleted Pile, Karten der Ability Zones gelöscht; Ausrüstung/Anhängsel in die Ablage, Kreaturen bleiben im Spiel stehen).
 //    Prallt das Opfer ab (Kontroll-Schutz, ersetzt durch eine Hand-Reaktion), ist dieser Held nicht geopfert: er bleibt, zählt nicht für HP und Zonen.
+//  · Schon BESIEGTE Helden (Spielgestalter 2.12.) werden nicht noch einmal geopfert, sondern nur gelöscht: sie bringen WEDER Max-HP NOCH Zonen; ihre Kreaturen dürfen trotzdem umziehen.
 //  · „Additional HP equal to the combined max HP": Max-HP UND aktuelle HP des Nutzers steigen um die Summe der Max-HP der tatsächlich geopferten Helden (gelesen VOR dem Opfer;
 //    `increaseMaxHp`, Deckel `maxHpCapped` gilt).
 //  · „2 additional Support Zones per Hero sacrificed": je 2 Zonen mehr beim Nutzer (`addIslandZones`, dieselbe Engine-Mechanik wie Flying Island in the Sky: Zonen rechts/links
@@ -141,7 +142,7 @@ module.exports = {
       if (!liste || !nutzer || !(nutzer.hero.hp > 0)) { gs._spellCancelled = true; return; }
 
       // ── Zielflagge über jedem Opfer (app-fx-73 `declare_winner_loss`, ~800 ms), dann das eigentliche Opfer ──
-      const opferListe = liste.filter(e => e !== nutzer && gs.players[e.physOwner]?.heroes?.[e.heroIdx]?.name
+      const opferListe = liste.filter(e => e !== nutzer && gs.players[e.physOwner]?.heroes?.[e.heroIdx]?.hp > 0
         && !(engine.heroImmunGegenEigene && engine.heroImmunGegenEigene(e.physOwner, e.heroIdx, pi)));
       if (opferListe.length > 0) {
         for (const e of opferListe) engine._broadcastEvent('play_zone_animation', { type: 'declare_winner_loss', owner: e.physOwner, heroIdx: e.heroIdx, zoneSlot: -1, duration: 1300 });
@@ -157,16 +158,17 @@ module.exports = {
         const held = gs.players[e.physOwner]?.heroes?.[e.heroIdx];
         if (!held?.name) continue;
         const maxHp = held.maxHp || held.hp || 0;
+        const warLebend = held.hp > 0;   // VOR dem Opfer lesen. Schon besiegte Helden werden nur gelöscht: weder HP noch Zonen, ihre Kreaturen dürfen trotzdem umziehen (Spielgestalter 2.12.)
         if (engine.heroImmunGegenEigene && engine.heroImmunGegenEigene(e.physOwner, e.heroIdx, pi)) continue;   // „unaffected by your other cards": nicht opferbar
-        let opfer = { defeated: held.hp <= 0 };      // ein schon besiegter Held (hier nicht möglich — Bedingung) gälte ohne neues Opfer
+        let opfer = { defeated: !warLebend };      // ein schon besiegter Held wird nicht erneut geopfert, nur gelöscht
         if (held.hp > 0) {
           opfer = await engine.actionDefeatHero(quelle, held, { reason: CARD_NAME, respectFirstTurnProtection: false, isSacrifice: true, wirdGeloescht: true });
         }
         if (!opfer?.defeated || opfer.opferErsetzt || opfer.blocked) continue;   // abgeprallt/ersetzt: nicht geopfert
         if (gs.result) return;
         if (await engine.deleteHero(e.physOwner, e.heroIdx, CARD_NAME, { skipAllDeadCheck: true })) {
-          geloescht.push({ seite: e.physOwner, heroIdx: e.heroIdx });
-          summeMaxHp += maxHp;
+          geloescht.push({ seite: e.physOwner, heroIdx: e.heroIdx, lebend: warLebend });
+          if (warLebend) summeMaxHp += maxHp;
         }
       }
       if (geloescht.length === 0) { engine.sync(); return; }
@@ -174,12 +176,16 @@ module.exports = {
       // ── Gewinn für den Nutzer ─────────────────────────────────
       const user = gs.players[hs]?.heroes?.[heroIdx];
       if (!user?.name) { engine.sync(); return; }
-      const gewonnen = engine.increaseMaxHp(user, summeMaxHp, { sourceOwner: pi, source: CARD_NAME });
-      engine.addIslandZones(hs, heroIdx, ZONEN_JE_HELD * geloescht.length);
-      engine._broadcastEvent('play_zone_animation', { type: 'declare_winner_win', owner: hs, heroIdx, zoneSlot: -1, duration: 2600 });
-      engine.log('declare_the_winner', { player: gs.players[pi]?.username, hero: user.name, sacrificed: geloescht.length, hp: gewonnen, zones: ZONEN_JE_HELD * geloescht.length });
+      const geopfert = geloescht.filter(g => g.lebend).length;     // nur LEBENDE Geopferte zählen für HP und Zonen
+      let gewonnen = 0;
+      if (geopfert > 0) {
+        gewonnen = engine.increaseMaxHp(user, summeMaxHp, { sourceOwner: pi, source: CARD_NAME });
+        engine.addIslandZones(hs, heroIdx, ZONEN_JE_HELD * geopfert);
+        engine._broadcastEvent('play_zone_animation', { type: 'declare_winner_win', owner: hs, heroIdx, zoneSlot: -1, duration: 2600 });
+      }
+      engine.log('declare_the_winner', { player: gs.players[pi]?.username, hero: user.name, sacrificed: geopfert, deleted: geloescht.length, hp: gewonnen, zones: ZONEN_JE_HELD * geopfert });
       engine.sync();
-      await engine._delay(PAUSE_SIEG_MS);
+      if (geopfert > 0) await engine._delay(PAUSE_SIEG_MS);
 
       // ── „You may then move any number of Creatures" ───────────
       for (let runde = 0; runde < 64; runde++) {

@@ -25830,7 +25830,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (fremd && !this.kontrollRechte(hs, heroIdx).beschwoeren) continue;
         const supZones = hps.supportZones[heroIdx] || [];
         let hasFree = false;
-        for (let z = 0; z < 3; z++) { if ((supZones[z] || []).length === 0) { hasFree = true; break; } }
+        for (let z = 0; z < Math.max(3, supZones.length); z++) { if ((supZones[z] || []).length === 0) { hasFree = true; break; } }
         if (!hasFree) continue;
         if (ps.summonLocked) continue;
         // Card-specific canSummon gate. Guardian Beasts require an
@@ -26368,7 +26368,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           if (ps.summonLocked) continue;
           const supZones = ps.supportZones[hi] || [];
           let hasFree = false;
-          for (let z = 0; z < 3; z++) { if ((supZones[z] || []).length === 0) { hasFree = true; break; } }
+          for (let z = 0; z < Math.max(3, supZones.length); z++) { if ((supZones[z] || []).length === 0) { hasFree = true; break; } }
           // ★ 18.8.: mit „Alice, the Transfer Student" zaehlt auch ein
           // BESETZTER Platz als Ziel, sofern dort schon eine Kreatur
           // GLEICHEN Namens liegt. Ohne diese Zeile waere die Karte bei
@@ -26576,7 +26576,7 @@ this._deathWatch = (this._deathWatchStack || []).length
             if (!this.kontrollRechte(oppIdx, hi).beschwoeren) continue;
             const supZones = oppPs.supportZones[hi] || [];
             let hasFree = false;
-            for (let z = 0; z < 3; z++) { if ((supZones[z] || []).length === 0) { hasFree = true; break; } }
+            for (let z = 0; z < Math.max(3, supZones.length); z++) { if ((supZones[z] || []).length === 0) { hasFree = true; break; } }
             if (!hasFree) {
               // Styx 28.9.: Wurf auf einen BELEGTEN Platz des geliehenen
               // Helden (Opfer/Rueckhand macht Platz: Blue-Ice, Deepsea,
@@ -27586,7 +27586,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (db[name] && hasCardType(db[name], 'Creature')) {
       const zonen = ps.supportZones?.[_wahlHeld] || [];
       let frei = -1;
-      for (let z = 0; z < 3; z++) { if ((zonen[z] || []).length === 0) { frei = z; break; } }
+      for (let z = 0; z < Math.max(3, zonen.length); z++) { if ((zonen[z] || []).length === 0) { frei = z; break; } }
       if (frei < 0) return { cancelled: true };
       antwort.zoneSlot = frei;
     }
