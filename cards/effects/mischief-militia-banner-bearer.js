@@ -96,8 +96,9 @@ module.exports = {
     const dmgType = sourceInfo.damageType;
     if (dmgType === 'burn' || dmgType === 'poison' || dmgType === 'status') return false;
 
-    // Banner Bearer's body needs somewhere to land.
-    if (!_ownerHasFreeSupportZone(gs, seite)) return false;
+    // Banner Bearer's body needs somewhere to land — außer er liegt verdeckt in Bakhms Support Zone (Ruling 2.12.2026, `sourceInfo.bakhmSlot`):
+    // dann deckt er sich dort nur auf und braucht keine weitere freie Zone.
+    if (!Number.isInteger(sourceInfo.bakhmSlot) && !_ownerHasFreeSupportZone(gs, seite)) return false;
 
     return true;
   },
