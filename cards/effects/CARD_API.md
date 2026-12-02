@@ -18598,6 +18598,28 @@ wessen Effekt sie sind."
   `natuerlichesEnde`, `bypassUnhealable` (Abfang), `torGeprueft` (schon
   gefragt). Resistance ruht bei Frost/Betäubung — Auftauen prallt nie ab.
   Nur Helden; Kreaturen haben keine Resistance.
+* **Resistance: höchstens EIN Block je Karte/Effekt und Held.** Betrifft eine
+  Auflösung denselben Helden mehrfach (heilen + reinigen, mehrere Status,
+  Status + Buff, reinigen + Anhängsel verwerfen …), verbraucht sie höchstens
+  einen Block; ist ein Teil abgefangen, prallt die GANZE Wirkung dieser Karte
+  an diesem Helden ab (Schaden bleibt unberührt, andere Ziele auch). Zentral:
+  `runHooks` merkt sich die laufende Auflösung (`_currentEffectSource`) vor
+  der Zuhörer-Runde (`hookCtx._abfangAufl`); Resistance/Lizbeth merken den
+  Block (`engine.resistanceAbfangMerken(seite, heroIdx, ctx._abfangAufl)`),
+  weitere `beforeHeroEffect`-/`onStatusApplied`-Teile und
+  `heroNonDamageEffectBlocked` derselben Auflösung prallen ohne Block ab.
+  Eine Reaktion/ein Zuhörer ist eine neue Auflösung mit eigenem Block.
+  Buff-Ablauf (`actionRemoveBuff(…, { ablauf: true })`) fragt Resistance nicht.
+* **Resistance fängt das Verwerfen von Anhängseln/Ausrüstung ab** (Exorcism,
+  Disarm, Pressure Projectile, Mine Mine Mine, Blind Destruction:
+  `heroNonDamageEffectBlocked(…, 'unequip')`, einmal je Held). Ausnahme
+  „cannot be prevented/negated": `opts.piercing` (Exorcism mit Decay
+  Magic 2) — `heroNonDamageEffectBlocked` gibt `ctx.piercing` weiter,
+  `heldStatusEntfernenAbgefangen` fragt dann gar nicht. Tea wirft ein
+  Status-Anhängsel nur ab, wenn sein Status wirklich ging. Karten, die das
+  Anhängsel/die Ability SELBST wählen (Overheat, Fire Bomb, Strong Ox …),
+  fragen weiter nicht (Entscheidung 16./17.11.2026: gewählt wird die Karte,
+  nicht der Held).
 * **Curse of Aging hält das Netz:** Crimson Webs Entwirren ist unter Aging
   gesperrt (nicht angeboten, keine Kosten). Verlässt die Netz-Karte das
   Brett anders, endet `webbed` mit ihr (`natuerlichesEnde`). Regel für
