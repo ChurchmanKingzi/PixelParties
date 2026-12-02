@@ -35,8 +35,8 @@ function verdeckteUnbekannte(engine, inst) {
   if (!inst || inst._deathResolved || !inst.faceDown || inst.knownToOpponent) return false;
   if (inst.zone === 'surprise') return true;
   if (inst.zone !== 'support') return false;
-  const s = typeof inst.loadScript === 'function' ? inst.loadScript() : null;
-  return !!s?.isSurprise;
+  // ★ Ruling 2.12.2026 („Nein, das ist nicht richtig"): verdeckt in einer Support Zone ist nur eine Bakhm-Slot-Surprise eine Surprise — keine von Rha'Bi gelegte Karte.
+  return engine.istBakhmSlotSurprise(inst);
 }
 
 /** Alle verdeckten, unbekannten Surprises auf der Brettseite des Gegners `oi`. */

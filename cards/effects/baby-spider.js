@@ -21,7 +21,10 @@
 //     Baby Spider summons this turn cost an Action (normal Lv0
 //     summon, which always succeeds).
 //   • Active effect (`creatureEffect`) = sacrifice Baby Spider →
-//     force-activate a Surprise on any of the controller's Heroes,
+//     force-activate a Surprise on any of the controller's Heroes
+//     (Ruling 2.12.2026: auch eine verdeckte Surprise in Bakhms Support
+//     Zone — „Bakhms Support Zones gelten komplett als Surprise Zones,
+//     wenn Surprises face-down darin sind"; Bakhm-Slot-Aktivierungsweg),
 //     bypassing the surprise's natural trigger condition. Follows
 //     the SAME pattern as Telekinesis (canonical "force-trigger a
 //     Surprise" reference): builds the eligible Surprise list via
@@ -65,9 +68,10 @@ function inherentUsedThisTurn(gs, pi) {
  * Hero, not Frozen/Stunned/Webbed, surprise opts in via
  * `canTelekinesisActivate !== false`, and the host Hero
  * legitimately meets the surprise's school/level via
- * `_canHeroActivateSurprise`. Bakhm-support-zone face-down
- * surprises are NOT included — Baby Spider's text reads "in one of
- * your Heroes' Surprise Zones", scoping to the actual Surprise Zone.
+ * `_canHeroActivateSurprise`.
+ * ★ Ruling 2.12.2026 (Spielgestalter: „Bakhms Support Zones gelten komplett als Surprise Zones, wenn Surprises face-down darin sind"): auch die verdeckten
+ * Surprises in den Support Zones eines Bakhm (Einträge `isBakhmSlot` des Aktivierungs-Sammlers — mit seiner Statussperre, ohne fremd gelegte Karten wie Rha'Bis).
+ * Ziel-ID `equip-<seite>-<hi>-<slot>`; aktiviert wird über den Bakhm-Slot-Weg (`isBakhmSlot`, die Creature dreht sich an ihrem Platz um).
  */
 function getEligibleTargets(engine, pi) {
   const gs = engine.gs;
@@ -77,7 +81,6 @@ function getEligibleTargets(engine, pi) {
   // Als Vorgabe 29.9.: „one of your Heroes" = nach Kontrolle, auch die
   // Zone eines geliehenen Helden; `owner` = Brettseite der Zone.
   for (const e of engine._getAllSurpriseEntries(pi)) {
-    if (e.isBakhmSlot) continue;
     const seite = e.seite ?? pi;
     const hi = e.heroIdx;
     const hero = gs.players[seite]?.heroes?.[hi];
@@ -91,6 +94,20 @@ function getEligibleTargets(engine, pi) {
     if (script.canTelekinesisActivate === false) continue;
     if (typeof script.canTelekinesisActivate === 'function'
         && !script.canTelekinesisActivate(engine, pi)) continue;
+    if (e.isBakhmSlot) {
+      if (!engine._canHeroActivateSurprise(seite, hi, cardName, { isBakhmSlot: true })) continue;
+      targets.push({
+        id: `equip-${seite}-${hi}-${e.zoneSlot}`,
+        type: 'equip',
+        owner: seite,
+        heroIdx: hi,
+        slotIdx: e.zoneSlot,
+        cardName,
+        isBakhmSlot: true,
+        bakhmZoneSlot: e.zoneSlot,
+      });
+      continue;
+    }
     if (!engine._canHeroActivateSurprise(seite, hi, cardName, { reaktor: pi })) continue;
     targets.push({
       id: `surprise-${seite}-${hi}`,
@@ -201,7 +218,8 @@ module.exports = {
     // Angehaengt an die Surprise Zone, die Baby Spider kommt als `von`.
     engine._broadcastEvent('play_zone_animation', {
       type: 'baby_spider_opfer', owner: surpriseSeite, heroIdx: surpriseHeroIdx,
-      zoneSlot: -1, zoneType: 'surprise', duration: 1900,
+      ...(target.isBakhmSlot ? { zoneSlot: target.bakhmZoneSlot } : { zoneSlot: -1, zoneType: 'surprise' }),   // Bakhm-Slot: auf den Support-Slot
+      duration: 1900,
       von: { owner: engine.physicalSide(babyInst), heroIdx: babyInst.heroIdx, zoneSlot: babyInst.zoneSlot },
     });
     await engine._delay(620);
@@ -237,7 +255,7 @@ module.exports = {
         telekinesis: true,
         forcedByCard: CARD_NAME,
         activatorIdx: engine.opponentOf(pi),
-      }, script);
+      }, script, target.isBakhmSlot ? { isBakhmSlot: true, bakhmZoneSlot: target.bakhmZoneSlot } : {});
     } finally {
       if (prevCasterCreature === undefined) delete engine.gs._spellCasterCreature;
       else engine.gs._spellCasterCreature = prevCasterCreature;
