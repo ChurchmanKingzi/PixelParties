@@ -63,12 +63,13 @@ module.exports = {
       if (gs.result || gs._endGameLaeuft) return;
       const pi = gs.activePlayer;
       if (pi == null || !gs.players[pi]) return;
-      if (borisBlockt(engine, pi)) return;                         // Boris: der Effekt läuft ins Leere
       if (engine.spielerIstVonAreasAusgenommen(pi)) return;        // W82 (Shipwrecked): Area-Effekte aktivieren ist gesperrt
 
       // Ziele des Gegners, die von Areas ausgenommen sind (Diver Helmet, Shipwrecked), sind kein Ziel.
       const liste = ziele(engine, pi).filter(t => (t.type === 'hero' ? !engine.heldIstVonAreasAusgenommen(t.owner, t.heroIdx) : !engine.karteIstVonAreasAusgenommen(t.cardInstance)));
       if (liste.length === 0) return;
+      // Boris: der Effekt läuft ins Leere — und Boris zeigt sich dabei (2.12.2026), aber nur, wenn es sonst ein Ziel gegeben hätte.
+      if (borisBlockt(engine, pi)) { await engine.borisGreiftEin(pi, { art: 'control', quelle: CARD_NAME }); return; }
 
       await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi, source: `${CARD_NAME}#${ctx.card.id}@${gs.turn}`, sfx: 'ability_activate' });
       const wahl = await engine.promptEffectTarget(pi, liste, {

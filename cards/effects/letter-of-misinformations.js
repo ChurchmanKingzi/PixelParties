@@ -90,6 +90,8 @@ module.exports = {
       // Aktivierungsprüfung, die das Flag `stealsOpponentCards` sonst liest — deshalb hier ausdrücklich (wie Sid, Gather Intel).
       if (engine.isBorisBlocked({ stealsOpponentCards: true }, pi)) {
         engine.log('letter_of_misinformations_blocked', { player: ps.username, reason: 'boris' });
+        // Boris zeigt sich (2.12.2026) — nur wenn es in der Gegnerhand etwas zu nehmen gäbe.
+        if ((ops.hand || []).some(n => n !== CARD_NAME)) await engine.borisGreiftEin(pi, { art: 'hand', quelle: CARD_NAME });
         engine.sync();
         return;
       }

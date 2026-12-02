@@ -93,12 +93,13 @@ module.exports = {
         if (liste.length) ausloeser = new Set(liste.filter(Boolean).map(i => i.id));
       }
     } catch { ausloeser = null; }
+    let borisVerbirgt = false;
     for (const inst of engine.cardInstances) {
       if (inst.zone !== 'support') continue;
       if (inst.faceDown) continue;
       if (!inst.counters?.frozen) continue;
       if (ausloeser && !ausloeser.has(inst.id)) continue;
-      if (nurEigene && inst.owner !== pi) continue;
+      if (nurEigene && inst.owner !== pi) { borisVerbirgt = true; continue; }
       candidates.push({
         id: `equip-${inst.owner}-${inst.heroIdx}-${inst.zoneSlot}`,
         type: 'equip',
@@ -109,7 +110,11 @@ module.exports = {
         cardInstance: inst,
       });
     }
-    if (candidates.length === 0) return false;
+    if (candidates.length === 0) {
+      // Boris zeigt sich (2.12.2026), wenn ER die Reaktion ganz verpuffen lässt (nur seine Creatures wären wählbar gewesen).
+      if (borisVerbirgt) await engine.borisGreiftEin(pi, { art: 'hand', quelle: CARD_NAME });
+      return false;
+    }
 
     // Auto-target when there's only one candidate — skip the picker.
     let target;

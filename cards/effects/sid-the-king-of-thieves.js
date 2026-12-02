@@ -131,6 +131,8 @@ module.exports = {
       // die ebenfalls erst aufdecken und dann nehmen. Ein bloßes Hineinschauen wäre ein Gratis-Teil, den kein Kartentext hergibt.
       if (engine.isBorisBlocked(module.exports, pi)) {
         engine.log('sid_steal_blocked', { player: ps.username, reason: 'boris' });
+        // Boris zeigt sich (2.12.2026) — nur wenn es überhaupt etwas zu nehmen gäbe (leeres Deck: kein Leerlauf anzeigen).
+        if ((ops.mainDeck || []).length > 0) await engine.borisGreiftEin(pi, { art: 'hand', quelle: CARD_NAME });
         engine.sync();
         return;
       }
