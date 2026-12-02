@@ -16727,7 +16727,9 @@ class GameEngine {
       if (kontrollPass && !script.heroDefeatedFuerKontrolleur) continue;
       this._noteRxWindow(ps, cardName, 'seen');
       if (script.heroDefeatedCondition && !script.heroDefeatedCondition(this.gs, pi, this, info)) continue;
-      const rxCast = this._rxCastPlan(ps, cardName, script, { fensterInfo: info });
+      // Fans in High Positions („the user is defeated"): der Gefallene SELBST ist der Wirker (`casterIsTarget`), obwohl er schon am Boden liegt.
+      const wirkerOpts = { fensterInfo: info, ...(script.casterIsTarget ? { targetHeroIdx: heroIdx, targetSeite: phys, zielTot: true } : {}) };
+      const rxCast = this._rxCastPlan(ps, cardName, script, wirkerOpts);
       if (!rxCast) { this._noteRxWindow(ps, cardName, 'hero'); continue; }
       const cost = allCards[cardName]?.cost || 0;
       if (cost > 0 && !this._rxCanAfford(ps, cost, cardName)) { this._noteRxWindow(ps, cardName, 'gold'); continue; }
@@ -16743,7 +16745,7 @@ class GameEngine {
         cancellable: true,
       });
       if (!this._confirmSaidYes(confirmed)) continue;
-      if (!(await this._rxCastWirkerWaehlen(ps, cardName, script, rxCast, { fensterInfo: info }))) continue;
+      if (!(await this._rxCastWirkerWaehlen(ps, cardName, script, rxCast, wirkerOpts))) continue;
       if (!(await this._rxHandkarteEinsetzen(pi, cardName, script, rxCast, { sourceOwner }))) continue;   // W26a: Quelle für Cute Camera
       this.log('hero_defeated_reaction', { card: cardName, player: ps.username, target: target.name });
       let lebt = false;
@@ -47292,7 +47294,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         : heroes.map((_, hi) => hi);
     const out = [];
     for (const hi of candidates) {
-      if (!this._canHeroActivateSurprise(pi, hi, cardName, { spellInHand: true })) continue;
+      if (!this._canHeroActivateSurprise(pi, hi, cardName, { spellInHand: true, ...(opts.zielTot ? { zielTot: true } : {}) })) continue;
       // ★ v1336: `reactionCasterAllowed` gilt auch in den Hand-Fenstern
       // (Furious Anger: nur ein Wirker, der danach einen passenden Spell
       // wirken kann). `opts.fensterInfo` = was das Fenster ausgeloest hat.
@@ -47588,7 +47590,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!opts.spellInHand && this.isDarkOceanActive() && this.darkOceanBlocksReaction(reaktor, null)) return false;
     const ps = this.gs.players[playerIdx];
     const hero = ps?.heroes?.[heroIdx];
-    if (!hero?.name || hero.hp <= 0) return false;
+    if (!hero?.name || (hero.hp <= 0 && !opts.zielTot)) return false;   // `zielTot`: der Gefallene selbst wirkt (Fans in High Positions)
     // Styx 28.9.: ein Held, den gerade der GEGNER kontrolliert, castet fuer
     // seinen Besitzer keine Reaktion und loest keine Surprise aus.
     // Als Vorgabe 29.9.: mit `reaktor` loest der Kontrolleur aus.
