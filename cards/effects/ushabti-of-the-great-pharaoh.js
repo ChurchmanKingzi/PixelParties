@@ -3,6 +3,10 @@
 //  Artifact — Move a Creature to its Hero's
 //  Surprise Zone face-down. Owner may summon
 //  it as an additional action on future turns.
+//
+//  ★ Ruling 2.12.2026 (Spielgestalter): „Ushabti-Kreaturen gelten ebenfalls als Surprise" — solange die eingelagerte Kreatur verdeckt liegt
+//  (`ushabtiPlaced`), zählen/wählen/entfernen/opfern Surprise-Effekte sie (`engine.zaehltAlsSurprise`, `engine.istUshabtiVerdeckt`). Als Surprise
+//  aktiviert wird sie nur, wenn sie selbst eine Surprise ist (`engine.alsSurpriseAktivierbar`); ihr Beschwören über diese Karte bleibt unberührt.
 // ═══════════════════════════════════════════
 
 const { hasCardType, ZONES } = require('./_hooks');

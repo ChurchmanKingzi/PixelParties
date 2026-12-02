@@ -7,12 +7,13 @@
 //   their discard pile. If the user has at least Destruction Magic 1, this counts as an additional Action."
 //
 //  ── ZIELE: VERDECKTE SURPRISES, DIE DER GEGNER KONTROLLIERT ──────────────
-//  • Karten in einer Surprise Zone, die verdeckt liegen (`faceDown`) und den Untertyp „Surprise" tragen — nach KONTROLLE (`engine.surprisesAufBrett`: auch die Zone eines
-//    Helden, den der Gegner gerade geliehen hat);
+//  • Karten in einer Surprise Zone, die verdeckt liegen (`faceDown`) und als Surprise zählen (`engine.zaehltAlsSurprise`: Untertyp „Surprise" ODER — Ruling 2.12.2026 —
+//    eine verdeckte Create-Secret-Room- oder Ushabti-Karte) — nach KONTROLLE (`engine.surprisesAufBrett`: auch die Zone eines Helden, den der Gegner gerade geliehen hat);
 //  • verdeckte Surprise-Creatures in den Support Zones eines Bakhm („face-down Surprise" auch dort; Ruling 2.12.2026: auch bei eingefrorenem/betäubtem/negiertem Bakhm).
 //  NICHT wählbar: offene Karten (Spider Silk Bridge, Glass Wall und andere, die nach der Aktivierung offen liegen bleiben — der Text sagt „face-down"), festgesetzte
-//  (`immovable`) Karten und Cardinal Beasts. Eine verdeckte Nicht-Surprise (Create Secret Room) ist keine Surprise: wie bei Detection (Al, Q163) wird sie dem Wirker einmal gezeigt
-//  (er bestätigt wie bei einer Suche), bleibt verdeckt liegen und ist kein Ziel. Die Namen verdeckter Ziele sieht der Wähler nicht (Name leer); erst in der Ablage liegt die Karte offen.
+//  (`immovable`) Karten und Cardinal Beasts. ★ Ruling 2.12.2026 (ersetzt Q163): eine per Create Secret Room (oder Ushabti) verdeckt gelegte Karte ist, solange sie verdeckt liegt,
+//  eine Surprise — ein ganz normales Ziel (kein „Zeigen" mehr); „all copies of that Surprise" sind dann die Kopien dieser Karte. Die Namen verdeckter Ziele sieht der Wähler nicht
+//  (Name leer); erst in der Ablage liegt die Karte offen.
 //
 //  ── ABLAUF ──────────────────────────────────────────────────────────────
 //  1. Zielwahl (`promptEffectTarget`, abbrechbar — dann bleibt die Karte auf der Hand). Schutz vor Auswahl und die Fenster der Zielwahl macht der Zielwähler selbst. Helden und Karten in den
@@ -55,7 +56,7 @@ const NACH_MS = 560;         // Asche noch ein Stück aufsteigen lassen, bevor d
  */
 function surpriseZiele(engine, pi) {
   const out = [];
-  for (const e of engine.surprisesAufBrett({ kontrolleur: engine.opponentsOf(pi) })) {   // nur verdeckte Karten mit Untertyp „Surprise" (Create Secret Room: siehe unten)
+  for (const e of engine.surprisesAufBrett({ kontrolleur: engine.opponentsOf(pi) })) {   // was als Surprise zählt (Ruling 2.12.2026: auch verdeckte Create-Secret-Room-/Ushabti-Karten)
     const inst = e.inst;
     if (!inst || !inst.faceDown) continue;                                // „face-down": offen liegende Karten sind kein Ziel
     if (inst.counters?.immovable || inst.counters?._cardinalImmune) continue;
@@ -73,16 +74,6 @@ function surpriseZiele(engine, pi) {
         cardInstance: inst, _cardInstance: inst, controller: e.kontrolleur,
       });
     }
-  }
-  return out;
-}
-
-/** Verdeckte Nicht-Surprises in den Surprise Zones der Gegner (Create Secret Room): werden dem Wirker einmal gezeigt, sind aber kein Ziel. */
-function versteckteNichtSurprises(engine, pi) {
-  const out = [];
-  for (const e of engine.surprisesAufBrett({ kontrolleur: engine.opponentsOf(pi), nurSurprises: false, mitBakhm: false })) {
-    if (e.istSurprise || !e.inst) continue;
-    out.push({ cardName: e.inst.name, seite: e.seite, heroIdx: e.heroIdx, oi: e.kontrolleur });
   }
   return out;
 }
@@ -121,18 +112,6 @@ module.exports = {
 
       let ziele = surpriseZiele(engine, pi);
       if (ziele.length === 0) { gs._spellCancelled = true; return; }
-
-      // Verdeckte Nicht-Surprises (Create Secret Room) einmal zeigen — wie bei Detection (Q163): der Wirker bestätigt, die Karte bleibt verdeckt und ist kein Ziel.
-      for (const v of versteckteNichtSurprises(engine, pi)) {
-        engine.log('trap_sabotage_peek', { player: ps.username, hero: gs.players[v.seite]?.heroes?.[v.heroIdx]?.name });
-        await engine.promptGeneric(pi, {
-          type: 'deckSearchReveal',
-          cardName: v.cardName,
-          searcherName: gs.players[v.oi]?.username || 'Opponent',
-          title: CARD_NAME,
-          cancellable: false,
-        });
-      }
 
       // ── 1. Zielwahl ──
       const gewaehlt = await engine.promptEffectTarget(pi, [...ziele, ...ausgegrauteRestkarten(engine, ziele)], {
@@ -218,7 +197,6 @@ module.exports = {
 
   /** CPU: mangels Wissen über verdeckte Karten eine zufällige wählbare Surprise; ohne Ziel abbrechen. */
   cpuResponse(engine, kind, promptData) {
-    if (kind === 'generic' && promptData?.type === 'deckSearchReveal' && promptData?.title === CARD_NAME) return { confirmed: true };
     if (kind !== 'effectTarget') return undefined;
     const { validTargets, config } = promptData || {};
     if (config?.title !== CARD_NAME || !Array.isArray(validTargets)) return undefined;
