@@ -5003,6 +5003,19 @@ const ZONE_ANIM_SFX = {
     { name: 'heavy_impact', opts: { rate: 0.55, volume: 1.0, delay: 400, category: null, dedupe: 250 } },
     { name: 'elem_lightning', opts: { rate: 0.9, volume: 0.6, delay: 410, category: null, dedupe: 250 } },
   ],
+  // Declare the Winner (app-fx-73) — die Zielflagge stürzt (Rauschen), bohrt sich ein (dumpfer Schlag ~330 ms), der goldene Schein der Opfergabe schimmert (ab ~420 ms).
+  declare_winner_loss: [
+    { name: 'elem_wind',    opts: { rate: 1.35, volume: 0.55, delay: 0, category: null, dedupe: 250 } },
+    { name: 'heavy_impact', opts: { rate: 1.05, volume: 0.6, delay: 310, category: null, dedupe: 250 } },
+    { name: 'elem_holy',    opts: { rate: 1.15, volume: 0.45, delay: 420, category: null, dedupe: 250 } },
+  ],
+  // Declare the Winner (app-fx-73) — Siegerehrung: Aufstieg (Ring/Säule), Krone sinkt (~650 ms), Konfetti glitzert, dazu der Heilton für die zusätzlichen HP.
+  declare_winner_win: [
+    { name: 'ascension',      opts: { rate: 1.0, volume: 0.7, delay: 0, category: null, dedupe: 250 } },
+    { name: 'buff',           opts: { rate: 1.25, volume: 0.55, delay: 380, category: null, dedupe: 250 } },
+    { name: 'gold_gain',      opts: { rate: 1.1, volume: 0.6, delay: 700, category: null, dedupe: 250 } },
+    { name: 'booster_glitter', opts: { rate: 1.0, volume: 0.5, delay: 900, category: null, dedupe: 250 } },
+  ],
   guldefaber_gold: [
     { name: 'buff', opts: { rate: 1.3, volume: 0.6, delay: 0, category: null, dedupe: 250 } },
     { name: 'gold_gain', opts: { rate: 1.15, volume: 0.6, delay: 520, category: null, dedupe: 250 } },

@@ -31,6 +31,8 @@ const boot = require('./_race-boat-shared');
 
 const CARD_NAME = 'Declare the Winner';
 const ZONEN_JE_HELD = 2;
+const PAUSE_FLAGGE_MS = 800;       // Flaggensturz (declare_winner_loss), bis das Opfer beginnt
+const PAUSE_SIEG_MS = 1100;        // Siegerehrung am Nutzer (declare_winner_win), bevor es ans Versetzen geht
 
 /** Die Helden, die die Bedingung erfüllen ([{ physOwner, heroIdx, hero, boot }]), oder `null` (weniger als 2, ein Held ohne Boot, zwei gleiche Boote). */
 function bedingung(engine, pi) {
@@ -138,6 +140,14 @@ module.exports = {
       const nutzer = liste && liste.find(e => e.physOwner === hs && e.heroIdx === heroIdx);
       if (!liste || !nutzer || !(nutzer.hero.hp > 0)) { gs._spellCancelled = true; return; }
 
+      // ── Zielflagge über jedem Opfer (app-fx-73 `declare_winner_loss`, ~800 ms), dann das eigentliche Opfer ──
+      const opferListe = liste.filter(e => e !== nutzer && gs.players[e.physOwner]?.heroes?.[e.heroIdx]?.name
+        && !(engine.heroImmunGegenEigene && engine.heroImmunGegenEigene(e.physOwner, e.heroIdx, pi)));
+      if (opferListe.length > 0) {
+        for (const e of opferListe) engine._broadcastEvent('play_zone_animation', { type: 'declare_winner_loss', owner: e.physOwner, heroIdx: e.heroIdx, zoneSlot: -1, duration: 1300 });
+        await engine._delay(PAUSE_FLAGGE_MS);
+      }
+
       // ── Opfern und Löschen ────────────────────────────────────
       const quelle = { name: CARD_NAME, owner: pi, controller: pi, heroIdx, heroOwner: hs };
       const geloescht = [];       // [{ seite, heroIdx }]
@@ -166,9 +176,10 @@ module.exports = {
       if (!user?.name) { engine.sync(); return; }
       const gewonnen = engine.increaseMaxHp(user, summeMaxHp, { sourceOwner: pi, source: CARD_NAME });
       engine.addIslandZones(hs, heroIdx, ZONEN_JE_HELD * geloescht.length);
+      engine._broadcastEvent('play_zone_animation', { type: 'declare_winner_win', owner: hs, heroIdx, zoneSlot: -1, duration: 2600 });
       engine.log('declare_the_winner', { player: gs.players[pi]?.username, hero: user.name, sacrificed: geloescht.length, hp: gewonnen, zones: ZONEN_JE_HELD * geloescht.length });
       engine.sync();
-      await engine._delay(300);
+      await engine._delay(PAUSE_SIEG_MS);
 
       // ── „You may then move any number of Creatures" ───────────
       for (let runde = 0; runde < 64; runde++) {
