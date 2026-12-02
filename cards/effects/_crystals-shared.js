@@ -235,6 +235,8 @@ function shuffleIntoDeckBlocked(engine, pi) {
  */
 function applyRustingCrystalCostMultiplier(gs, pi, cardName, baseCost, engine, opts) {
   if (!cardName) return baseCost;
+  // Race Boat Captain (Race Boats): „The Cost of "Race Boat" Artifacts in your hand … becomes 4" — der Preis wird ZUERST festgesetzt, Rusting Crystal doppelt danach.
+  baseCost = require('./_race-boat-shared').kapitaenPreis(engine || { gs }, pi, cardName, baseCost);
   const ps = gs?.players?.[pi];
   if (!ps) return baseCost;
   // Welle 11 (Q58, Al: „2 Kopien machen einander teurer"): ein Rusting Crystal ist fuer

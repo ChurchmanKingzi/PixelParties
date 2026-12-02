@@ -397,6 +397,8 @@ function equipStapelVersatz(n) {
 
 function applyCrystalCostMods(me, cardName, baseCost) {
   if (!me) return baseCost;
+  // Race Boat Captain (Spiegel von `kapitaenPreis`, _race-boat-shared.js): ein Captain auf meinem Brett setzt den Preis jedes Race Boats auf 4 — VOR Rusting Crystal.
+  if (/\bRace Boat$/.test(cardName || '') && baseCost != null && (me.supportZones || []).some(z => Array.isArray(z) && z.some(sl => Array.isArray(sl) && sl.includes('Race Boat Captain')))) baseCost = 4;
   // Welle 11 (Q58): zwei Rusting Crystals auf der Hand verteuern einander (je Kopie zaehlt die andere als „anderes Artefakt").
   if ((me.hand || []).filter(n => n === 'Rusting Crystal').length < (cardName === 'Rusting Crystal' ? 2 : 1)) return baseCost;
   if (_meControlsBigGwenGuard(me)) return baseCost;

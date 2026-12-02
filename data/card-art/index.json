@@ -3471,6 +3471,10 @@
 "id": "Quick_Attack",
 "kind": "a"
 },
+"Race Boat Captain": {
+"id": "Race_Boat_Captain",
+"kind": "a"
+},
 "Racket Arrow": {
 "id": "Racket_Arrow",
 "kind": "a"

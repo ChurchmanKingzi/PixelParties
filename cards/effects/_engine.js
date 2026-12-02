@@ -52521,6 +52521,18 @@ this._deathWatch = (this._deathWatchStack || []).length
   getEffectiveCardData(inst) {
     if (inst?.counters?._cardDataOverride) return inst.counters._cardDataOverride;
     const base = this._getCardDB()[inst?.name] || null;
+    // Race Boat Captain: ein Race Boat auf dem Brett einer Seite mit wirksamem Captain kostet 4 (`_race-boat-shared`).
+    if (base && inst.zone === 'support' && base.cost != null && base.cost !== 4 && /\bRace Boat$/.test(inst.name)) {
+      let seite = inst.owner;
+      try { seite = this.physicalSide(inst); } catch { /* Besitzer */ }
+      if (require('./_race-boat-shared').kapitaenAktiv(this, seite)) {
+        const c = inst._kapitaenCdCache;
+        if (c && c.base === base) return c.merged;
+        const merged = { ...base, cost: 4 };
+        inst._kapitaenCdCache = { base, merged };
+        return merged;
+      }
+    }
     // ★ W73c (Shroomasaur): mit dem Namen einer anderen Karte „gehört" die Kreatur auch deren ARCHETYP (alle Archetyp-Prüfungen lesen die wirksamen Kartendaten) — Werte, Typ und Wirkung bleiben die eigenen.
     const z = inst?.counters?._zusatzName;
     if (z && base) {
