@@ -8599,6 +8599,9 @@ function ppZickzackFlug(card, { dx, dy, dauer, start }) {
 
 // Bounce Trap (25.10.): Flugstil `schleuder` (Support Zone → Hand) — die Feder wirft die Karte mit viel Schwung zurück.
 const SCHLEUDER_FLUG_MS = 820;
+// Ruling 2.12.2026 (Brain Spider): Flug einer geliehenen Surprise-Creature von ihrer echten Zone zur Support Zone des Anwenders (`flightStyle: 'surpriseLeihe'`,
+// Pixelart-Kartenflug app-fx-65). Gleiche Zahl wie `SURPRISE_LEIH_FLUG_MS` in cards/effects/_engine.js (die Engine wartet bis zur Landung).
+const SURPRISE_LEIH_FLUG_MS = 560;
 /**
  * Schleuder-Flug einer Karte (Bounce Trap, `flightStyle: 'schleuder'`) — PIXELART: die Karte (fester Ringrahmen, keine Drehung, keine Skalierung) bewegt sich in ganzen 3-Pixel-Schritten im Bildtakt
  * (~30 Bilder/s): erst holt sie kurz aus (ein Stück gegen die Flugrichtung, wie eine zusammengedrückte Feder), dann schießt sie mit voller Wucht los (ease-out), federt am Ziel einmal nach.
@@ -50949,7 +50952,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       // hand while new flies to support at the same time.
       if (to === 'support' && toHeroIdx != null && toSlotIdx != null) {
         const hideKey = `${tgtOwner}-${toHeroIdx}-${toSlotIdx}`;
-        const landeMs = flightStyle === 'zickzack' ? ZICKZACK_FLUG_MS : flightStyle === 'schleuder' ? SCHLEUDER_FLUG_MS : 720;   // YOU'RE ALIVE?!: der lange Zickzack-Flug verbirgt den Zielplatz bis zur Landung
+        const landeMs = flightStyle === 'zickzack' ? ZICKZACK_FLUG_MS : flightStyle === 'schleuder' ? SCHLEUDER_FLUG_MS : flightStyle === 'surpriseLeihe' ? SURPRISE_LEIH_FLUG_MS : 720;   // YOU'RE ALIVE?!: der lange Zickzack-Flug verbirgt den Zielplatz bis zur Landung; Brain Spider: die Creature erscheint mit der Landung
         // ★ W62a: liegt dort schon mindestens eine Karte GLEICHEN Namens (geteilte Zone, Alice) und ist der Flug kein Umzug
         // innerhalb derselben Zone, bleiben die vorhandenen Karten sichtbar — nur die neue Kopie wird bis zur Landung verborgen.
         // Der Zustand kommt VOR dem Eintreffen des Flugs an (Engine: Flug, dann Zustand) oder knapp danach; gilt `vorhanden`
@@ -51468,6 +51471,17 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       if (from === 'deleted' && to === 'support' && flightStyle === 'biomancy' && cardName && !faceDown && !laneDelay && !window.__ppFx70FlugAus && window.PpFx65 && window.PpFx65.kartenFlug) {
         const kf = window.PpFx65.kartenFlug({
           von: srcEl, nach: tgtEl, owner: tgtOwner, karten: [{ name: cardName, rarity }], versatz: 0, reise: 700, akzent: 'gruen', umdrehen: false,
+          start: { b: mQuelle.b, h: mQuelle.h }, masse: { b: mZiel.b, h: mZiel.h },
+        });
+        if (kf) return;
+      }
+      // ★ Ruling 2.12.2026 (Brain Spider, Spielgestalter: „Die Surprise Creature landet bei dem Hero, der sie aktiviert … Sie muss natürlich visuell von ihrer originalen
+      // Face-Down-Position dann zur Support Zone des Leihers fliegen"): die GELIEHENE Surprise-Creature hat sich an ihrem echten Platz umgedreht (Surprise Zone eines anderen Helden
+      // oder Bakhms Support Zone) und fliegt von dort als Pixelart-Kartenflug (app-fx-65: Bogen, Pixel-Schatten, Schweif, Landeringe in Gold, ganze Zellen im 30-Hz-Takt) zur Support Zone
+      // des Anwenders; die Zielzone ist bis zur Landung verborgen (`landeMs` oben). Rückfall (Retro, reduzierte Bewegung): der CSS-Flug darunter.
+      if (flightStyle === 'surpriseLeihe' && to === 'support' && cardName && !faceDown && !window.__ppFx70FlugAus && window.PpFx65 && window.PpFx65.kartenFlug) {
+        const kf = window.PpFx65.kartenFlug({
+          von: srcEl, nach: tgtEl, owner: tgtOwner, karten: [{ name: cardName, rarity }], versatz: 0, reise: SURPRISE_LEIH_FLUG_MS, akzent: 'gold', umdrehen: false,
           start: { b: mQuelle.b, h: mQuelle.h }, masse: { b: mZiel.b, h: mZiel.h },
         });
         if (kf) return;

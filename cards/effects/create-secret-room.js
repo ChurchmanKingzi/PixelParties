@@ -31,6 +31,8 @@
 //  ── AUSLÖSER ────────────────────────────────────────────────────────────
 //  `_secret-room-shared.js` → `onHeroChosen`: „Whenever the user is chosen by an opponent's card or effect" (das gewöhnliche Surprise-Fenster `_checkSurpriseWindow`),
 //  dann „add to hand" oder — bei einer Surprise, die der Held nutzen kann — „activate now". Details dort.
+//  ★ Ruling 2.12.2026 (Spielgestalter: „Brain Spider soll NICHT erlauben, dass andere Heroes den Secret Room auslösen"): nur „the user" — der Held, in dessen Surprise Zone
+//  die Karte liegt. Wird per Brain Spider ein Geschwisterheld gewählt, öffnet das Fenster nicht (eine echte Surprise darin bleibt nach ihrem eigenen Auslöser leihbar).
 //
 //  ── TRAPPING 1 ──────────────────────────────────────────────────────────
 //  „If the user has at least Trapping 1, this Spell's level is treated as 0 and it counts as an additional Action":
