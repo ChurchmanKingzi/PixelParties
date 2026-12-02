@@ -50931,8 +50931,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         // Ein ausdruecklicher Flug heisst: die Engine hat geloggt, der
         // Klang lief schon. Der Zaehler ist das Klang-Gegenstueck zum
         // Animations-Eimer darueber.
-        if (srcIsMe) {
-          const _sk = to;
+        // Gegnerkarte mit Abflug-Klang (`sfx`) in den Löschstapel: der Zuwachs-Erkenner des gegnerischen Löschstapels klänge beim Landen noch einmal.
+        if (srcIsMe || (sfx && to === 'deleted')) {
+          const _sk = srcIsMe ? to : 'oppDeleted';
           pileSoundSuppressRef.current[_sk] = (pileSoundSuppressRef.current[_sk] || 0) + 1;
           setTimeout(() => {
             pileSoundSuppressRef.current[_sk] = Math.max(0, (pileSoundSuppressRef.current[_sk] || 1) - 1);

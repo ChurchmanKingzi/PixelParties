@@ -50782,6 +50782,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       const vonZone = opts.fromZone || 'hand';
       this._broadcastEvent('play_pile_transfer', {
         owner: ownerIdx, cardName, from: vonZone, to: 'deleted',
+        sfx: 'discard',   // Klang beim Abflug (sonst stumm: der Stapel-Zuwachs beim Landen wird für Flüge der eigenen Karte unterdrückt)
         ...(vonZone === 'hand' ? { fromHandIdx: _fhi } : {}),
         ...(opts.fromHeroIdx != null ? { fromHeroIdx: opts.fromHeroIdx } : {}),
         ...(opts.fromSlotIdx != null ? { fromSlotIdx: opts.fromSlotIdx } : {}),
