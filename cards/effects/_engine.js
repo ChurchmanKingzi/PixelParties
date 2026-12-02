@@ -60081,6 +60081,13 @@ this._deathWatch = (this._deathWatchStack || []).length
         await this._delay(animDelay);
       }
     }
+    // `opts.vorTreffer({ heroes, creatures })` (2.12.2026, Forbidden Zone): EIN Rueckruf NACH allen Reaktionsfenstern und Umleitungen und
+    // UNMITTELBAR vor dem Schaden — fuer brettweite Animationen, die nur laufen sollen, wenn der Effekt wirklich trifft (nicht negiert).
+    // Bekommt die endgueltigen Ziele (Helden-Eintraege `{ hero, owner, heroIdx }`, Kreatur-Instanzen) und darf warten.
+    if (typeof opts.vorTreffer === 'function' && (allHeroes.length > 0 || creatureEntries.length > 0)) {
+      try { await opts.vorTreffer({ heroes: allHeroes, creatures: creatureEntries.map(e => e.inst) }); }
+      catch (err) { console.error('[dealDamageToTargets] vorTreffer:', err.message); }
+    }
 
     const hatSchaden = hitHeroes.some(h => h.amount > 0) || creatureEntries.some(e => e.amount > 0);
     if (!hatSchaden && typeof opts.wirkung === 'function') {
