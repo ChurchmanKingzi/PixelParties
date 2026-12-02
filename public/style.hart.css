@@ -1,4 +1,4 @@
-/* PP-HART-GEBACKEN ad476c14ad0418c0 — ERZEUGT von scripts/hart/build-css.js aus style.css (pixel-hart.js vorab angewandt) — nicht von Hand ändern. */
+/* PP-HART-GEBACKEN dc51de36d1d79f6e — ERZEUGT von scripts/hart/build-css.js aus style.css (pixel-hart.js vorab angewandt) — nicht von Hand ändern. */
 .pp-hart-gebacken { --pp-hart: 1; }
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&display=swap');
 
@@ -169,6 +169,24 @@ body {
 }
 
 #root { height: 100dvh; position: relative; }
+
+/* ★ Als Vorgabe 2.12.: „In Menüs/dem Login-Screen kann man versehentlich durch Klicken Elemente markieren — das Markieren von
+   Objekten soll nicht funktionieren." Die Anwendung ist eine Spielfläche, kein Dokument: bisher galt `user-select: none` nur auf
+   dem Spielfeld (`.game-layout`) und an einzelnen Karten, in Menüs, Login, Shop, Profil … ließ jeder Doppelklick oder Zug Text
+   und Bilder blau aufleuchten. Jetzt für die ganze Seite. Ausgenommen, was man wirklich markieren/kopieren will: Eingabefelder,
+   Chat-Verläufe (Duell-Log/Chat, Freundes-Chat) und `.pp-select-ok`. Elemente mit eigenem `user-select` (z. B. der `!link`-Code
+   mit `all`) behalten ihn. */
+body {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+input, textarea, [contenteditable="true"],
+.chat-log-column, .social-chat-log, .pp-select-ok {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
 
 /* Vorgabe der Fenstermasse: ausserhalb skalierter Bereiche sind sie
    schlicht sie selbst. Ueberschrieben wird das unten in den
