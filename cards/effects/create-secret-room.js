@@ -24,6 +24,10 @@
 //  Trapping), kein `knownToOpponent` an der Karte, Flüge für ihn verdeckt, Logzeilen ohne Kartennamen, die Galerie ist eine private Abfrage (`_privat: true`). Alles
 //  Nähere: `_secret-room-shared.js`. Danach wird das Deck gemischt.
 //
+//  ── ALS SURPRISE (Ruling 2.12.2026, ersetzt Q163) ─────────────────────────
+//  „Eine per Create Secret Room gesetzte Karte wird, solange sie face-down ist, behandelt wie eine Surprise, darf also von allem entfernt/affected werden, was Surprises
+//  entfernt/affected." Zählen/Wählen/Entfernen/Opfern über `engine.zaehltAlsSurprise`; nie als Surprise aktivierbar, außer sie ist selbst eine (`engine.alsSurpriseAktivierbar`).
+//
 //  ── AUSLÖSER ────────────────────────────────────────────────────────────
 //  `_secret-room-shared.js` → `onHeroChosen`: „Whenever the user is chosen by an opponent's card or effect" (das gewöhnliche Surprise-Fenster `_checkSurpriseWindow`),
 //  dann „add to hand" oder — bei einer Surprise, die der Held nutzen kann — „activate now". Details dort.

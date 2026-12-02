@@ -8,7 +8,14 @@
 //
 //  Die Engine kennt dafür EINE Marke: `inst.counters.secretRoom = { placer, turn, by }` auf der Instanz in der Surprise Zone. Alles andere (Zone, Verdecktheit,
 //  Anzeige, Zerstörung durch Breakthrough & Co.) ist die gewöhnliche Surprise Zone — nur dass die Karte JEDE Art Karte sein darf (auch eine, die nie eine
-//  Surprise war) und eine eigene Auslösung hat:
+//  Surprise war) und eine eigene Auslösung hat.
+//
+//  ★ Ruling 2.12.2026 (Spielgestalter, ERSETZT Q163): „Eine per Create Secret Room gesetzte Karte wird, solange sie face-down ist, behandelt wie eine Surprise, darf also
+//  von allem entfernt/affected werden, was Surprises entfernt/affected." — `engine.zaehltAlsSurprise(inst)` / `engine.istGeheimraumVerdeckt(inst)` (Marke + verdeckt):
+//  Trap Sabotage, Detection, Skeleton Archer, Breakthrough, Mizune, Kosten-Spinnen, Alleria, Box Spider, See through the Ruse … zählen, wählen, entfernen, opfern sie.
+//  Sie hat aber KEINEN Surprise-Effekt: als Surprise aktiviert (auch erzwungen: Telekinesis, Baby Spider, Brain Spider, Sabrina) wird nur eine Karte mit eigenem Untertyp
+//  „Surprise" (`engine.alsSurpriseAktivierbar`). Die Marke fällt beim Verlassen der Surprise Zone (`actionMoveCard`, `aufDieHand`) und bei „Activate now".
+//  Die Bausteine:
 //
 //    place(engine, o)       → legt die gewählte Deckkarte verdeckt in die Surprise Zone des Helden (Karte aus dem Deck des Einsetzenden, Zone auf der
 //                             Brettseite des Helden — auch ein geliehener Held), stempelt sie, fliegt Deck → Zone. Gibt die Instanz zurück (oder null).
@@ -63,6 +70,7 @@ function zonenInstanz(engine, seite, heroIdx) {
 
 /** Ist die Karte eine Surprise (Untertyp), die sich überhaupt aktivieren lässt? */
 function istAktivierbareSurprise(engine, name) {
+  if (typeof engine.alsSurpriseAktivierbar === 'function') return engine.alsSurpriseAktivierbar(name);
   const cd = engine._getCardDB()[name];
   if (!cd || String(cd.subtype || '').toLowerCase() !== 'surprise') return false;
   const s = loadCardEffect(name);
