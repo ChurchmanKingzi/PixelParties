@@ -68,7 +68,7 @@ const { spyHat } = require('./cards/effects/_spy-shared');   // Spy in the Enemy
 // ★ v1186: „This Hero gains the effects of X" — dieselbe Aufloesung wie
 // in der Engine, ohne Engine-Referenz (siehe _gained-effects-shared).
 const { heroScriptOf, eigenesHeldenSkript } = require('./cards/effects/_gained-effects-shared');   // v1286
-const { BUFF_EFFECTS, heroCanBeEquipped, hasSpellSchool, baseCardName } = require('./cards/effects/_hooks');
+const { BUFF_EFFECTS, heroCanBeEquipped, hasSpellSchool, baseCardName, hasCardType } = require('./cards/effects/_hooks');
 const { biomancyTokenCounters } = require('./cards/effects/_biomancy-shared');
 const { containsProfanity, MESSAGE_MAX_LEN } = require('./public/profanity.js');
 // Potion-Deck-Klauseln der Helden (Chaos-Diamond, Pinta, …) — dieselbe Tabelle liest der Deckbau im Client.
@@ -181,6 +181,19 @@ function decryptPuzzle(encryptedStr) {
   let decrypted = decipher.update(data, 'base64', 'utf8');
   decrypted += decipher.final('utf8');
   return JSON.parse(decrypted);
+}
+
+// ★ 2.12.2026: Ein Stapel je Ability und Held — gleichnamige Kopien in getrennten Zonen (alte Editor-Staende, z. B. zwei Creativity bei
+// Elana) werden beim Laden und beim Export zusammengelegt, nach derselben Regel wie im Spiel (`puzzle-stapel.js`).
+const { abilityStapelZusammenlegen } = require('./puzzle-stapel');
+function puzzleAbilityStapelPruefen(puzzleData, wo) {
+  const db = getCardDB();
+  const aenderungen = abilityStapelZusammenlegen(puzzleData, { istAbility: (n) => hasCardType(db[n], 'Ability') });
+  for (const a of aenderungen) {
+    console.warn(`[Puzzle] ${wo}: ${a.ability} bei Spieler ${a.seite}/Held ${a.heldIdx} (${a.held || '-'}) aus ${a.von} auf den Stapel in ${a.nach} gelegt`
+      + (a.ueberschuss ? ` — ${a.ueberschuss} Kopie(n) ueber Level 3 bleiben liegen` : ''));
+  }
+  return aenderungen;
 }
 
 // ===== DEBUG FLAGS =====
@@ -18919,6 +18932,8 @@ io.on('connection', (socket) => {
   // Shared function: create and start a puzzle game from puzzle data
   async function createPuzzleGame(puzzleData, opts = {}) {
     if (soloGrenzeErreicht(currentUser.userId)) { socket.emit('puzzle_error', 'The server is very busy right now — please try again in a minute.'); return; }
+    // Gleichnamige Ability-Stapel eines Helden zusammenlegen (Editor-Test, Bibliothek, Tutorial, Neuversuch ueber `_puzzleRawData`).
+    puzzleAbilityStapelPruefen(puzzleData, 'Laden');
     const roomId = 'pz-' + uuidv4().substring(0, 8);
     const cardsByName = getCardDB();
     const usr = await db.get('SELECT color, avatar, cardback, board FROM users WHERE id = ?', [currentUser.userId]);
@@ -19898,6 +19913,7 @@ io.on('connection', (socket) => {
     if (!currentUser) return;
     try {
       await stripUnownedPuzzleSkins(currentUser.userId, puzzleData);
+      puzzleAbilityStapelPruefen(puzzleData, 'Export');   // nie zwei Stapel derselben Ability an einem Helden speichern
       const encrypted = encryptPuzzle(puzzleData);
       socket.emit('puzzle_exported', { data: encrypted });
     } catch (err) {

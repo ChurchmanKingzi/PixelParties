@@ -1019,7 +1019,7 @@ function PuzzleCreator() {
       if (td.sourceZone) clearZone(td.sourceZone.zt, td.sourceZone.si, td.sourceZone.hi, td.sourceZone.slot);
       // Place
       if (zt === 'hero') placeHero(td.cardName, siN, hiN);
-      else if (zt === 'ability') placeAbility(td.cardName, siN, hiN, slotN);
+      else if (zt === 'ability') placeAbility(td.cardName, siN, hiN, slotN, td.sourceZone || null);
       else if (zt === 'support') placeSupport(td.cardName, siN, hiN, slotN);
       else if (zt === 'surprise') placeSurprise(td.cardName, siN, hiN);
       else if (zt === 'area') placeArea(td.cardName, siN);
@@ -1884,16 +1884,33 @@ function PuzzleCreator() {
     });
   }, [getCard, updatePlayer, ascensionMap]);
 
-  const placeAbility = useCallback((cardName, si, hi, slot) => {
+  // ★ 2.12.2026 — EIN STAPEL JE ABILITY UND HELD (wie im Spiel, `engine.abilityZielZone`): Fuehrt der Held die Ability schon in einer
+  // ANDEREN Zone, kommt die Kopie auf diesen Stapel — nie in eine eigene Zone (sonst zaehlte sie im Spiel als Level 1 und belegte eine
+  // Zone mehr; so entstanden Puzzles mit zwei Creativity nebeneinander). Ist die Zielzone leer, wandert der ganze Stapel dorthin
+  // (Stapel verschieben); liegt dort eine andere Ability, bleibt sie liegen und der Stapel an seinem Platz.
+  // `quelle` = Herkunftszone eines Zonenwechsels ({zt, si, hi, slot}): ihre oberste Kopie ist schon unterwegs (`clearZone`) und zaehlt
+  // beim Stapel nicht mehr mit — der Server legt beim Laden/Export ohnehin zusammen (`puzzle-stapel.js`).
+  const placeAbility = useCallback((cardName, si, hi, slot, quelle = null) => {
     const c = getCard(cardName); if (!c || c.cardType !== 'Ability') return;
     if (!players[si].heroes[hi]) { notify('Place a Hero first!', 'error'); return; }
-    if (window.playSFX) window.playSFX('placement');
-    const zone = players[si].abilityZones[hi][slot];
+    const zonen = players[si].abilityZones[hi];
+    const zone = zonen[slot];
+    const stapelRest = (z) => (zonen[z] || []).length
+      - (quelle && quelle.zt === 'ability' && quelle.si === si && quelle.hi === hi && quelle.slot === z ? 1 : 0);
+    const andere = zonen.findIndex((z, i) => i !== slot && (z || []).length > 0 && z[0] === cardName && stapelRest(i) > 0);
+    if (andere >= 0 && stapelRest(andere) >= 3) { notify('Max level!', 'error'); return; }
     if (zone.length > 0 && zone[0] === cardName && zone.length >= 3) { notify('Max level!', 'error'); return; }
-    if (zone.length > 0 && zone[0] !== cardName) setHand(prev => [...prev, ...zone]);
+    if (window.playSFX) window.playSFX('placement');
+    if (andere < 0 && zone.length > 0 && zone[0] !== cardName) setHand(prev => [...prev, ...zone]);
     updatePlayer(si, (p) => {
-      if (p.abilityZones[hi][slot].length > 0 && p.abilityZones[hi][slot][0] === cardName) p.abilityZones[hi][slot].push(cardName);
-      else p.abilityZones[hi][slot] = [cardName];
+      const az = p.abilityZones[hi];
+      if (andere >= 0) {
+        const stapel = [...(az[andere] || []), cardName];
+        if ((az[slot] || []).length === 0) { az[slot] = stapel; az[andere] = []; }
+        else az[andere] = stapel;
+      }
+      else if (az[slot].length > 0 && az[slot][0] === cardName) az[slot].push(cardName);
+      else az[slot] = [cardName];
       // Biomancy sync: when Biomancy is placed/stacked on a hero, every
       // Biomancy Token already sitting on that hero snaps to the new level.
       if (cardName === 'Biomancy') {
@@ -2148,7 +2165,9 @@ function PuzzleCreator() {
       // Eine Zone auf Stufe 3 nimmt keine vierte Kopie mehr an: `placeAbility` wuerde sie abweisen, nachdem die Quelle schon geleert ist
       // (eine gezogene Kopie ginge verloren).
       const ziel = p.abilityZones[hi]?.[slot] || [];
-      return c.cardType === 'Ability' && !!p.heroes[hi] && !(ziel.length >= 3 && ziel[0] === cardName);
+      // Ein Stapel je Ability und Held (s. `placeAbility`): ein voller gleichnamiger Stapel in einer ANDEREN Zone nimmt ebenfalls nichts mehr an.
+      const vollAnderswo = (p.abilityZones[hi] || []).some((z, i) => i !== slot && (z || []).length >= 3 && z[0] === cardName);
+      return c.cardType === 'Ability' && !!p.heroes[hi] && !(ziel.length >= 3 && ziel[0] === cardName) && !vollAnderswo;
     }
     if (zt === 'support') {
       const islandCount = (p.islandZoneCount || [0,0,0])[hi] || 0;
@@ -2440,7 +2459,7 @@ function PuzzleCreator() {
     entferneAusHandquelle(dragHandSource, dragHandIdx);
     // Place in target
     if (zt === 'hero') placeHero(dragCardName, si, hi);
-    else if (zt === 'ability') placeAbility(dragCardName, si, hi, slot);
+    else if (zt === 'ability') placeAbility(dragCardName, si, hi, slot, dragSource || null);
     else if (zt === 'support') placeSupport(dragCardName, si, hi, slot);
     else if (zt === 'surprise') placeSurprise(dragCardName, si, hi);
     else if (zt === 'area') placeArea(dragCardName, si);
