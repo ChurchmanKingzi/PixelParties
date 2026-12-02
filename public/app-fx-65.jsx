@@ -20,7 +20,7 @@
 //  (`ppFx30Maler`), feste Palettenfarben, kein Alpha/Blur. Die Karten selbst bleiben DOM (`.card-flight`, echtes Kartenbild, Rarity-Rahmen wie bisher), ihre Lage nur in ganzen Zellen im Bildtakt.
 //
 //  API (wiederverwendbar, z. B. für Ablage → Gelöscht, Gelöscht → Ablage, Ablage → Deck):
-//    `window.PpFx65.kartenFlug({ von, nach, karten:[{ name, rarity }], owner, versatz = 200, reise = 560, halten = 0, akzent = 'violett'|'rot'|'gruen', umdrehen = true, rueckseite = url,
+//    `window.PpFx65.kartenFlug({ von, nach, karten:[{ name, rarity }], owner, versatz = 200, reise = 560, halten = 0, akzent = 'violett'|'rot'|'gruen'|'gold', umdrehen = true, rueckseite = url,
 //                                 start:{ b, h }, masse:{ b, h }, bilder: (name) => url, z })` → Handle { stopp() } oder `null` (Rückfall: Aufrufer spielt die alte CSS-Fassung).
 //      `von`/`nach` = Element (Mitte, Bildschirmkoordinaten) oder { x, y }. `umdrehen` zeigt zuerst `rueckseite` (Standard: das Bild im Quellstapel); ohne Rückseite fliegt die Karte offen.
 //    Rückfall (`null`): Animationen aus (`_playAnimations === false`), Retro (`PP_RETRO`), reduzierte Bewegung, `__ppFxAlt`, Notbremse `window.__ppFx65Aus`, fehlende Palette/Malerbausteine, zu große Leinwand.
@@ -50,6 +50,8 @@
     rot: { ring: '#fe6794', funken: ['#fe6794', '#fffbd2', '#ae264c', '#fe6794'], schweif: '#fe6794' },
     // zurück ins Deck: grün (bisher grüner Schein)
     gruen: { ring: '#66ffa2', funken: ['#66ffa2', '#fffbd2', '#4bcd7c', '#66ffa2'], schweif: '#66ffa2' },
+    // Surprise-Creature, per Brain Spider geliehen (echte Zone → Support Zone des Anwenders): Gold wie die Beschwörungs-Funken (`gold_sparkle`) am Ziel
+    gold: { ring: '#fad54a', funken: ['#fad54a', '#fffbd2', '#f29a3e', '#fad54a'], schweif: '#fad54a' },
   };
   const creme = () => pal('#fffbd2'), grau = () => pal('#9aa3b6'), dunkel = () => pal('#08060c');
 

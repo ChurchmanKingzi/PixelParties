@@ -58,6 +58,9 @@ const MAX_PENDING_TRIGGERS = 200;
 // Flugzeit einer Surprise-Kreatur von ihrer Surprise Zone in die
 // Support Zone (Als Vorgabe 19.8.).
 const SURPRISE_FLUG_MS = 260;
+// Ruling 2.12.2026 (Brain Spider): Flug einer GELIEHENEN Surprise-Creature von ihrer echten Zone zur Support Zone des Anwenders — Reisezeit des Pixelart-Kartenflugs
+// (`PpFx65.kartenFlug`, `flightStyle: 'surpriseLeihe'` in app-board.jsx: dort dieselbe Zahl); die Engine wartet bis zur Landung.
+const SURPRISE_LEIH_FLUG_MS = 560;
 // Landezeitpunkt eines Coolness-Stack-Fluges: die `pileTransfer`-
 // Keyframes zeigen die Karte bei 80 % voll am Ziel, die letzten 20 %
 // sind das Ausblenden. Bei 700 ms Flug also 560 ms. Erst dann wird die
@@ -45182,6 +45185,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           const sz = ps.surpriseZones?.[hi] || [];
           if (sz.length === 0) continue;
           if (this.surpriseKontrolleur(tOwner, hi) !== reaktor) continue;   // 29.9.
+          if (this._activeSurpriseHeroes?.has(this.surpriseSperrSchluessel(tOwner, hi))) continue;   // ihre Zone löst gerade auf (auch geliehen, s. `_activateSurprise`)
           if (!verdeckt(tOwner, hi, sz[0])) continue;
           candidates.push({ hostHeroIdx: hi, cardName: sz[0] });
         }
@@ -45215,6 +45219,10 @@ this._deathWatch = (this._deathWatchStack || []).length
         const srSource = this._surpriseSourceInfo(sourceCard, opts, viaCreature, target);
         const SR = require('./_secret-room-shared');
         for (let ci = candidates.length - 1; ci >= 0; ci--) {
+          // ★ Ruling 2.12.2026 (Spielgestalter: „Brain Spider soll NICHT erlauben, dass andere Heroes den Secret Room auslösen"): das Geheimraum-Fenster („Whenever the user is
+          // chosen …") öffnet nur für die Karte in der Surprise Zone des GEWÄHLTEN Helden. Eine Geheimraum-Karte eines Geschwisterhelden bleibt ein gewöhnlicher Brain-Spider-Kandidat
+          // (nur als echte Surprise nach ihrem eigenen Auslöser, `alsSurpriseAktivierbar`).
+          if (candidates[ci].hostHeroIdx !== tHeroIdx) continue;
           const r = await SR.onHeroChosen(this, {
             tOwner, tHeroIdx, hostHeroIdx: candidates[ci].hostHeroIdx, sourceInfo: srSource, sourceCard, viaCreature,
           });
@@ -45302,7 +45310,12 @@ this._deathWatch = (this._deathWatchStack || []).length
 
         // Check if hero can activate (alive, not frozen/stunned, meets ability requirements)
         // Bakhm-Slot (Ruling 2.12.2026): die Creature liegt schon in einer Support Zone (kein freier Platz nötig, `isBakhmSlot`); eine Stufe-0-Marke (Reverse Trap) liegt an der Karte.
-        const _canOpts = istBakhmKand ? { reaktor, isBakhmSlot: true, ...(bakhmInst?.counters?._rtLevel0 ? { stufeNull: true } : {}) } : { reaktor };
+        // ★ Ruling 2.12.2026 (Brain Spider, Spielgestalter: „Der Hero, der die Surprise actually benutzt, gilt immer als Anwender, auch wenn die Surprise aus einer Bakhm-Support-Zone
+        // kommt" / „Die Surprise Creature landet bei dem Hero, der sie aktiviert"): eine GELIEHENE Surprise (`quer`, auch aus einem Bakhm-Slot) prüft der Anwender wie eine Surprise in seiner
+        // eigenen Surprise Zone — Stufe/Schule, Beschwörungsrecht und eine freie Support Zone für eine Creature (`isBakhmSlot` nur, wenn Bakhm sie selbst aktiviert). Die Stufe-0-Marke
+        // (Reverse Trap) liegt an der Karte in der echten Zone.
+        const _hostInst = istBakhmKand ? bakhmInst : (quer ? this.cardInstances.find(c => c.owner === hostSeite && c.zone === ZONES.SURPRISE && c.heroIdx === hostHeroIdx && c.name === surpriseCardName) : null);
+        const _canOpts = { reaktor, ...(istBakhmKand && !quer ? { isBakhmSlot: true } : {}), ...(_hostInst?.counters?._rtLevel0 ? { stufeNull: true } : {}) };
         if (!this._canHeroActivateSurprise(tOwner, tHeroIdx, surpriseCardName, _canOpts)) continue;
 
         // Prompt the owner to activate
@@ -45345,9 +45358,12 @@ this._deathWatch = (this._deathWatchStack || []).length
         // Activate the surprise. `opts.hostHeroIdx` is the physical
         // zone (defaults to the activator unless Brain Spider's cross-
         // host clause routed us to a sibling).
-        // Bakhm-Slot (Ruling 2.12.2026): über den normalen Bakhm-Slot-Weg an IHREM Platz (Brettseite/Held/Slot der Karte) — sie dreht sich dort um und bleibt stehen.
-        const result = istBakhmKand
+        // Bakhm-Slot (Ruling 2.12.2026): aktiviert Bakhm sie selbst, über den normalen Bakhm-Slot-Weg an IHREM Platz (sie dreht sich dort um und bleibt stehen). Per Brain Spider
+        // GELIEHEN (`quer`): Anwender ist der gewählte Held — die Karte dreht sich an ihrem echten Platz um und die Creature zieht danach in seine Support Zone (`bakhmWirt`).
+        const result = (istBakhmKand && !quer)
           ? await this._activateSurprise(hostSeite, hostHeroIdx, surpriseCardName, sourceInfo, script, { isBakhmSlot: true, bakhmZoneSlot: cand.bakhmZoneSlot })
+          : istBakhmKand
+          ? await this._activateSurprise(tOwner, tHeroIdx, surpriseCardName, sourceInfo, script, { bakhmWirt: { seite: hostSeite, heroIdx: hostHeroIdx, zoneSlot: cand.bakhmZoneSlot } })
           : await this._activateSurprise(
             tOwner, tHeroIdx, surpriseCardName, sourceInfo, script,
             hostHeroIdx !== tHeroIdx ? { hostHeroIdx } : {}
@@ -47833,6 +47849,14 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Ruling 2.12.2026: jede Support Zone eines Bakhm ist eine eigene Surprise Zone — die Sperre gilt nur DIESEM Slot (`surpriseSperrSchluessel`).
     const heroKey = this.surpriseSperrSchluessel(playerIdx, heroIdx, opts.isBakhmSlot ? opts.bakhmZoneSlot : null);
     this._activeSurpriseHeroes.add(heroKey);
+    // ★ Ruling 2.12.2026 (Brain Spider): eine GELIEHENE Surprise sperrt zusätzlich ihre ECHTE Zone — aus einem Bakhm-Slot (`opts.bakhmWirt` = { seite, heroIdx, zoneSlot },
+    // Anwender = `heroIdx`) bzw. aus der Surprise Zone eines anderen Helden (`opts.hostHeroIdx`). Sonst bot sich dieselbe, noch offen in ihrer Zone liegende Karte während ihrer
+    // eigenen Auflösung ein zweites Mal an (ihre Instanz zeigt dann auf den Anwender) und ging doppelt in die Ablage.
+    const _leihBakhm = (opts.bakhmWirt && !opts.isBakhmSlot && !opts.fromDiscard && !opts.fromDeck && Number.isInteger(opts.bakhmWirt.zoneSlot)) ? opts.bakhmWirt : null;
+    const wirtKey = _leihBakhm ? this.surpriseSperrSchluessel(_leihBakhm.seite, _leihBakhm.heroIdx, _leihBakhm.zoneSlot)
+      : (!opts.isBakhmSlot && !opts.fromDiscard && !opts.fromDeck && opts.hostHeroIdx != null && opts.hostHeroIdx !== heroIdx)
+        ? this.surpriseSperrSchluessel(playerIdx, opts.hostHeroIdx, null) : null;
+    if (wirtKey) this._activeSurpriseHeroes.add(wirtKey);
     // Resolving-Spell stack push for Surprise-subtype Spells (Crimson
     // Web, Jumpscare, Booby Trap, Frost Rune, etc.) so their non-damage
     // effects auto-honor Anti Magic via the engine's helper gates.
@@ -47884,6 +47908,13 @@ this._deathWatch = (this._deathWatchStack || []).length
     // activator — preserving the long-standing single-hero behaviour.
     const hostHeroIdx = (opts.hostHeroIdx != null) ? opts.hostHeroIdx : heroIdx;
 
+    // ★ Ruling 2.12.2026 (Brain Spider + Bakhm; Spielgestalter: „Der Hero, der die Surprise actually benutzt, gilt immer als Anwender, auch wenn die Surprise aus einer
+    // Bakhm-Support-Zone kommt", „Visuell sollen von Brain Spider geliehene Surprises immer in ihrer echten Zone aktiviert werden" und „Die Surprise Creature landet bei dem Hero,
+    // der sie aktiviert … von ihrer originalen Face-Down-Position zur Support Zone des Leihers"): `opts.bakhmWirt` = echte Zone (Brettseite, Bakhm, Support-Slot). `playerIdx`/`heroIdx`
+    // sind der ANWENDER (Stufe, Hooks, „the user", Platzierung); die Karte dreht sich an ihrem Platz in Bakhms Support Zone um, bleibt dort sichtbar liegen, bis sie aufgelöst hat, und
+    // zieht dann als Creature in eine freie Support Zone des Anwenders (Flug von dort). Ihr Effekt sieht sie wie eine Surprise in der Surprise Zone des Anwenders (`_leihSicht`).
+    const bakhmWirt = _leihBakhm;
+
     // ★ Als Vorgabe 29.9.: „Surprises soll der aktuelle Kontrolleur
     // auslösen können." `playerIdx` bleibt die BRETTSEITE (Zone, Instanz,
     // Kreaturplatz); `steuerer` ist der Ausloeser (Kontrolleur des
@@ -47927,6 +47958,10 @@ this._deathWatch = (this._deathWatchStack || []).length
       inst = this.cardInstances.find(c =>
         c.owner === playerIdx && c.zone === 'support' && c.heroIdx === heroIdx && c.zoneSlot === bakhmZoneSlot && c.name === cardName
       );
+    } else if (bakhmWirt) {
+      inst = this.cardInstances.find(c =>
+        c.zone === ZONES.SUPPORT && c.heroIdx === bakhmWirt.heroIdx && c.zoneSlot === bakhmWirt.zoneSlot && c.name === cardName && this.physicalSide(c) === bakhmWirt.seite
+      ) || null;
     } else {
       // Inst sits in the HOST hero's Surprise Zone — which may differ
       // from the activator's idx when Brain Spider's cross-host clause
@@ -47946,7 +47981,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // also benefits from the rebind so the surprise's ctx
       // (`ctx.cardHeroIdx`) reads the activator we picked, not the
       // stale heroIdx the inst had before its discard.
-      if (!isBakhmSlot && (hostHeroIdx !== heroIdx || fromDiscard)) {
+      if (!isBakhmSlot && !bakhmWirt && (hostHeroIdx !== heroIdx || fromDiscard)) {
         inst.heroIdx = heroIdx;
       }
       // 29.9.: aus der Ablage ueber einen geliehenen Helden — `heroIdx`
@@ -47975,7 +48010,12 @@ this._deathWatch = (this._deathWatchStack || []).length
       // ★ 26.9.: `opts.ohneFlip` — die aufrufende Karte hat das Aufdecken
       // schon selbst gezeigt (Telekinesis: die Karte schwebt hoch, dreht
       // sich in der Luft um und landet offen).
-      if (!opts.ohneFlip) this._broadcastEvent('surprise_flip', { owner: playerIdx, heroIdx: hostHeroIdx, cardName, isBakhmSlot, bakhmZoneSlot, isCreature: !!hasCardType(this._getCardDB()[cardName], 'Creature') });   // Creature-Surprises bekommen eine eigene Aufdeck-Animation
+      if (!opts.ohneFlip) this._broadcastEvent('surprise_flip', {
+        ...(bakhmWirt   // Brain Spider aus einem Bakhm-Slot: Aufdecken am echten Platz
+          ? { owner: bakhmWirt.seite, heroIdx: bakhmWirt.heroIdx, isBakhmSlot: true, bakhmZoneSlot: bakhmWirt.zoneSlot }
+          : { owner: playerIdx, heroIdx: hostHeroIdx, isBakhmSlot, bakhmZoneSlot }),
+        cardName, isCreature: !!hasCardType(this._getCardDB()[cardName], 'Creature'),   // Creature-Surprises bekommen eine eigene Aufdeck-Animation
+      });
     }
 
     // Reveal card to opponent and spectators
@@ -48048,7 +48088,9 @@ this._deathWatch = (this._deathWatchStack || []).length
         _surpriseKette = await this.executeCardWithChain({
           cardName, owner: steuerer, cardType: 'Surprise', goldCost: 0, heroIdx,
           casterOwner: playerIdx, casterCheck: false, resolve: null, fromBoard: true,
-          isSurpriseActivation: true, surpriseHost: { owner: playerIdx, heroIdx: hostHeroIdx, ...(isBakhmSlot ? { zoneSlot: bakhmZoneSlot } : {}) },   // Bakhm-Slot: `zoneSlot` = Support-Slot (Bilder der Antworten)
+          isSurpriseActivation: true,
+          surpriseHost: bakhmWirt ? { owner: bakhmWirt.seite, heroIdx: bakhmWirt.heroIdx, zoneSlot: bakhmWirt.zoneSlot }   // Brain Spider aus einem Bakhm-Slot: echte Zone
+            : { owner: playerIdx, heroIdx: hostHeroIdx, ...(isBakhmSlot ? { zoneSlot: bakhmZoneSlot } : {}) },   // Bakhm-Slot: `zoneSlot` = Support-Slot (Bilder der Antworten)
         });
       } finally {
         this._inReactionCheck = _aeussereS;
@@ -48102,10 +48144,12 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Execute the surprise's effect (unless negated)
     let result = null;
     if (!surpriseNegated && script.onSurpriseActivate && inst) {
-      const ctx = this._createContext(inst, { sourceInfo });
+      // Brain Spider aus einem Bakhm-Slot: der Effekt sieht die Karte beim Anwender (`_leihSicht`), die Instanz bleibt an ihrem echten Platz.
+      const _sicht = bakhmWirt ? this._leihSicht(inst, playerIdx, heroIdx) : inst;
+      const ctx = this._createContext(_sicht, { sourceInfo });
       // W43a: die aufloesende Surprise ist die Quelle ihrer eigenen Zielwahlen (Taunt von Hardy Slime/Horror Clown: die Surprise zählt nach ihrem cardType als Attack/Spell/Creature effect — `_tauntQuelleFuer`).
       const _spVorher = this._surpriseLauf;
-      this._surpriseLauf = { inst, steuerer, cur: this._currentEffectSource, act: this._activationSource };
+      this._surpriseLauf = { inst: _sicht, steuerer, cur: this._currentEffectSource, act: this._activationSource };
       try { result = await script.onSurpriseActivate(ctx, sourceInfo); } finally { this._surpriseLauf = _spVorher; }
       this._merkeGanzeNegation(script, result);   // Z7b
     }
@@ -48265,7 +48309,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       inst.faceDown = false;
       // ★ Ruling 2.12.2026 (Brain Spider: „Visuell sollen geliehene Surprises immer in ihrer echten Zone aktiviert werden, der Effekt gilt aber für den Hero, der sie einsetzt"):
       // die Karte bleibt in der Surprise Zone ihres WIRTS liegen (dort steht sie im Zonen-Array) — die Instanz zeigt nach der Auflösung wieder dorthin, nicht auf den Anwender.
-      if (!isBakhmSlot && !fromDiscard && !fromDeck && hostHeroIdx !== heroIdx) inst.heroIdx = hostHeroIdx;
+      if (!isBakhmSlot && !bakhmWirt && !fromDiscard && !fromDeck && hostHeroIdx !== heroIdx) inst.heroIdx = hostHeroIdx;
       inst.counters = inst.counters || {};
       inst.counters._staysFaceUp = true;
       this.sync();
@@ -48296,29 +48340,51 @@ this._deathWatch = (this._deathWatchStack || []).length
     // host clause is in play). `fromDeck` activations never had a
     // surprise-zone entry to begin with — skip the splice. Eine negierte
     // Beschwoerung leert die Zone erst im Abflug (`_negatedPlacementRoute`).
-    if (!fromDeck && !_beschwoerungNegiert) {
+    if (!fromDeck && !bakhmWirt && !_beschwoerungNegiert) {
       const surpriseZone = ps.surpriseZones[hostHeroIdx];
       const szIdx = surpriseZone.indexOf(cardName);
       if (szIdx >= 0) surpriseZone.splice(szIdx, 1);
     }
+    // Abflugort fuer Flug-Ereignisse: die echte Zone der Karte (Brain Spider aus einem Bakhm-Slot: dessen Support-Slot; die Karte liegt dort, bis sie abfliegt).
+    const _abflug = bakhmWirt
+      ? { from: 'support', fromOwner: bakhmWirt.seite, fromHeroIdx: bakhmWirt.heroIdx, fromSlotIdx: bakhmWirt.zoneSlot }
+      : { from: 'surprise', fromOwner: playerIdx, fromHeroIdx: hostHeroIdx };
+    // Brain Spider aus einem Bakhm-Slot: hat die Karte ihren Platz waehrend der Aufloesung verlassen (zerstoert, bewegt), ist nichts mehr zu platzieren oder abzulegen.
+    const _leihKarteWeg = !!bakhmWirt && !(inst && this._leihKarteAmPlatz(inst, bakhmWirt));
+    // ★ Ruling 2.12.2026 (Brain Spider): eine GELIEHENE Surprise-Creature fliegt von ihrem echten Platz zur Support Zone des Anwenders (Pixelart-Kartenflug, `flightStyle: 'surpriseLeihe'`).
+    const _leihFlug = !!bakhmWirt || (!isBakhmSlot && !fromDiscard && !fromDeck && hostHeroIdx !== heroIdx);
 
     // After resolution: place creature or discard. A negated Surprise
     // is consumed without resolving — its Creature is never placed; it
     // falls through to the discard branch below.
-    if (_beschwoerungNegiert) {
+    if (_leihKarteWeg && !_beschwoerungNegiert) {
+      // nichts zu tun: die Karte hat Bakhms Support Zone schon auf anderem Weg verlassen (ihr Abgang hat sie bewegt bzw. abgelegt)
+    } else if (_beschwoerungNegiert) {
       // Wie eine negierte Karte: Off Duty → Deck, Lunar Eclipse → Loeschstapel,
       // sonst Ablage des KARTENBESITZERS. Die Karte lag bis jetzt OFFEN in
       // der Surprise Zone und fliegt VON DORT ab (Als Befund 3.10.).
       const _besitzer = (isSeat(this, inst?.originalOwner)) ? inst.originalOwner : playerIdx;
+      if (bakhmWirt) {   // Brain Spider aus einem Bakhm-Slot: Abflug von ihrem echten Platz
+        await this._negatedPlacementRoute(cardName, _besitzer, inst && this._leihKarteAmPlatz(inst, bakhmWirt) ? 'support' : 'none', {
+          zoneOwner: bakhmWirt.seite, hostHeroIdx: bakhmWirt.heroIdx, slotIdx: bakhmWirt.zoneSlot, instId: inst?.id,
+        }, _beschwoerungNegiert);
+      } else {
       await this._negatedPlacementRoute(cardName, _besitzer, fromDeck ? 'none' : 'surprise', {
         zoneOwner: playerIdx, hostHeroIdx, instId: inst?.id,
       }, _beschwoerungNegiert);
+      }
     } else if (!surpriseNegated && !inst?._besiegtVorPlatzierung && hasCardType(cardData, 'Creature')) {   // W46a: Rolling Boulder hat die Creature-Surprise vor der Platzierung besiegt → Ablage-Zweig unten
       // Place face-up as permanent creature in first free support zone
       const placed = this.safePlaceInSupport(cardName, playerIdx, heroIdx, -1);
       if (placed && inst) {
         // safePlaceInSupport created a new instance — remove it, reuse original
         this._untrackCard(placed.inst.id);
+        if (bakhmWirt) {
+          // Brain Spider aus einem Bakhm-Slot: die Creature verlaesst Bakhms Support Zone (sie lag dort als Surprise, nicht als beschworene Creature — kein Verlassen-Haken)
+          // und steht ab jetzt beim Anwender (Brettseite `playerIdx`).
+          this._leihPlatzRaeumen(bakhmWirt, cardName);
+          if (inst.owner !== playerIdx) { if (inst.originalOwner == null) inst.originalOwner = inst.owner; inst.owner = playerIdx; }
+        }
         inst.zone = ZONES.SUPPORT;
         inst.heroIdx = heroIdx;
         inst.zoneSlot = placed.actualSlot;
@@ -48355,12 +48421,12 @@ this._deathWatch = (this._deathWatchStack || []).length
           // Surprise Zone damit trotzdem am START des Fluges (Als Befund 19.8.).
           this._broadcastEvent('play_pile_transfer', {
             owner: playerIdx, cardName,
-            from: 'surprise', to: 'support',
-            fromHeroIdx: hostHeroIdx,
+            ..._abflug, to: 'support', toOwner: playerIdx,
             toHeroIdx: heroIdx, toSlotIdx: placed.actualSlot,
+            ...(_leihFlug ? { flightStyle: 'surpriseLeihe' } : {}),
           });
           this.sync();
-          await this._delay(SURPRISE_FLUG_MS);
+          await this._delay(_leihFlug ? SURPRISE_LEIH_FLUG_MS : SURPRISE_FLUG_MS);   // geliehen: bis zur Landung (die Beschwoerungs-Funken folgen am Ziel)
         }
         this._broadcastEvent('summon_effect', { owner: playerIdx, heroIdx, zoneSlot: placed.actualSlot, cardName });
         // Klang der Beschwoerung (Als Befund 3.10.: Surprise-Creatures waren stumm) —
@@ -48398,11 +48464,10 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (!fromDeck) {
           this._broadcastEvent('play_pile_transfer', {
             owner: playerIdx, cardName,
-            fromOwner: playerIdx, toOwner: _ablage,
-            from: 'surprise', to: 'discard',
-            fromHeroIdx: hostHeroIdx,
+            ..._abflug, toOwner: _ablage, to: 'discard',
           });
         }
+        if (bakhmWirt) this._leihPlatzRaeumen(bakhmWirt, cardName);
         this.gs.players[_ablage].discardPile.push(cardName);
         if (inst) this._untrackCard(inst.id);
       }
@@ -48419,7 +48484,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         const dieb = surpriseHookCtx._surpriseStolenTo, diebPs = this.gs.players[dieb];
         const zielIdx = diebPs.hand.length;
         this._broadcastEvent('play_pile_transfer', {
-          cardName, from: 'surprise', to: 'hand', fromOwner: playerIdx, toOwner: dieb, fromHeroIdx: hostHeroIdx,
+          cardName, ..._abflug, to: 'hand', toOwner: dieb,
           toHandIdx: zielIdx, finalHandSize: zielIdx + 1,
         });
         diebPs.hand.push(cardName);
@@ -48432,13 +48497,12 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (!fromDeck) {
           this._broadcastEvent('play_pile_transfer', {
             owner: playerIdx, cardName,
-            fromOwner: playerIdx, toOwner: _ablage,
-            from: 'surprise', to: 'discard',
-            fromHeroIdx: hostHeroIdx,
+            ..._abflug, toOwner: _ablage, to: 'discard',
           });
         }
         this.gs.players[_ablage].discardPile.push(cardName);
       }
+      if (bakhmWirt) this._leihPlatzRaeumen(bakhmWirt, cardName);
       if (inst) this._untrackCard(inst.id);
     }
     } // end if/else isBakhmSlot
@@ -48449,6 +48513,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       this._surpriseResolutionDepth = Math.max(0, (this._surpriseResolutionDepth || 1) - 1);
       if (this._surpriseResolutionDepth === 0) this._inSurpriseResolution = false;
       this._activeSurpriseHeroes?.delete(heroKey);
+      if (wirtKey) this._activeSurpriseHeroes?.delete(wirtKey);
       if (_surpriseIsSpell) { this._popResolvingSpell(); this._popResolvingPlay(); }
       // 29.9.: liegt die Instanz noch in der Surprise Zone (staysFaceUp),
       // bestimmt wieder `effektiveSeiten` den Kontrolleur.
@@ -50287,6 +50352,39 @@ this._deathWatch = (this._deathWatchStack || []).length
     await this.runHooks(HOOKS.ON_NEGATION_DEALT, {
       negatorOwner: negator, negatedOwner, negatedCardName: cardName, kind, negatedByCard, _skipReactionCheck: true,
     });
+  }
+
+  /**
+   * ★ Ruling 2.12.2026 (Brain Spider aus einem Bakhm-Slot, `_activateSurprise` mit `opts.bakhmWirt`): die SICHT des Surprise-Effekts auf seine Karte. Die Instanz bleibt an
+   * ihrem echten Platz in Bakhms Support Zone (dort ist sie aufgedeckt zu sehen, bis sie aufgelöst hat); der Effekt sieht sie wie eine Surprise in der Surprise Zone des ANWENDERS
+   * (`heroIdx`/Brettseite `seite`) — „the user", `ctx.cardHeroIdx`/`attachedHero`, Quelle seiner Zielwahlen —, genau wie eine aus einer gewöhnlichen Surprise Zone geliehene Surprise.
+   * Schreibzugriffe gehen an die Instanz selbst.
+   */
+  _leihSicht(inst, seite, heroIdx) {
+    const fremdeSeite = this.physicalSide(inst) !== seite;
+    return new Proxy(inst, {
+      get: (ziel, k) => {
+        if (k === 'heroIdx') return heroIdx;
+        if (k === 'zone') return ZONES.SURPRISE;
+        if (k === 'zoneSlot') return 0;
+        if (k === 'heroOwner') return seite;
+        if (k === 'owner' && fremdeSeite) return seite;
+        return Reflect.get(ziel, k, ziel);
+      },
+    });
+  }
+
+  /** Brain Spider aus einem Bakhm-Slot: liegt die Karte noch an ihrem echten Platz (`wirt` = { seite, heroIdx, zoneSlot })? */
+  _leihKarteAmPlatz(inst, wirt) {
+    return !!inst && this.cardInstances.includes(inst) && inst.zone === ZONES.SUPPORT && inst.heroIdx === wirt.heroIdx
+      && inst.zoneSlot === wirt.zoneSlot && this.physicalSide(inst) === wirt.seite;
+  }
+
+  /** Brain Spider aus einem Bakhm-Slot: die Karte verlässt ihren echten Platz (Eintrag im Zonen-Array; die Instanz bewegt der Aufrufer). */
+  _leihPlatzRaeumen(wirt, cardName) {
+    const platz = this.gs.players[wirt.seite]?.supportZones?.[wirt.heroIdx]?.[wirt.zoneSlot];
+    const i = platz ? platz.indexOf(cardName) : -1;
+    if (i >= 0) platz.splice(i, 1);
   }
 
   /**

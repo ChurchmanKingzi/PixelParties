@@ -168,6 +168,9 @@ async function aufDieHand(engine, inst, placer) {
  */
 async function onHeroChosen(engine, o) {
   const { tOwner, tHeroIdx, hostHeroIdx, sourceInfo, sourceCard, viaCreature } = o;
+  // ★ Ruling 2.12.2026 (Spielgestalter: „Brain Spider soll NICHT erlauben, dass andere Heroes den Secret Room auslösen"): „Whenever the USER is chosen" — nur der Held, in dessen
+  // Surprise Zone die Karte liegt. Brain Spider leiht Geschwisterhelden nur gewöhnliche Surprises (nach ihrem eigenen Auslöser), nicht dieses Fenster.
+  if (hostHeroIdx !== tHeroIdx) return { handled: false };
   const inst = zonenInstanz(engine, tOwner, hostHeroIdx);
   if (!istGeheimraumKarte(inst)) return { handled: false };
   if (viaCreature) return { handled: false };                 // nur der HELD selbst
