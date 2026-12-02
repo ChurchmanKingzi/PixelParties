@@ -129,10 +129,11 @@ function bootAmHeld(engine, seite, heroIdx) {
 /**
  * Begin the Race!: „all undefeated Heroes you control are equipped with different Race Boat Artifacts".
  * Liefert die Helden (eigene Spalte zuerst, dann geliehene) mit ihrem Boot [{ physOwner, heroIdx, hero, boot }] — oder `null`, wenn die Bedingung nicht
- * erfuellt ist (kein lebender Held, ein Held ohne Boot, zwei Helden mit demselben Boot). Besiegte Helden (HP <= 0) zaehlen nicht.
+ * erfuellt ist (kein lebender Held, ein Held ohne Boot, zwei Helden mit demselben Boot). Besiegte Helden (HP <= 0) zaehlen nicht — ausser mit `opts.auchBesiegte`
+ * (Declare the Winner: „all Heroes you control"; ein besiegter Held traegt kein Boot mehr, die Bedingung scheitert dann).
  */
-function heldenMitVerschiedenenBooten(engine, pi) {
-  const helden = engine.heroesControlledBy(pi).filter(e => e.hero?.name && e.hero.hp > 0)
+function heldenMitVerschiedenenBooten(engine, pi, opts = {}) {
+  const helden = engine.heroesControlledBy(pi).filter(e => e.hero?.name && (opts.auchBesiegte || e.hero.hp > 0))
     .sort((a, b) => (a.physOwner === pi ? 0 : 1) - (b.physOwner === pi ? 0 : 1) || a.physOwner - b.physOwner || a.heroIdx - b.heroIdx);
   if (helden.length === 0) return null;
   const namen = new Set();
@@ -146,7 +147,41 @@ function heldenMitVerschiedenenBooten(engine, pi) {
   return out;
 }
 
+// ═══════════════════════════════════════════
+//  „RACE BOAT CAPTAIN": „The Cost of "Race Boat" Artifacts in your hand and on your side of the board becomes 4."
+//  · Eine Creature auf MEINER Brettseite (physischer Ort, wie „your side of the board"), in einer Support Zone, nicht negiert/genullt, setzt den Preis jedes
+//    Race Boats — in meiner Hand UND bei mir auf dem Brett — auf 4 (festgesetzt, nicht „minus": ein billigeres Boot würde teurer; alle Boote kosten 12).
+//  · Hand: einzige Stelle ist `applyRustingCrystalCostMultiplier` (_crystals-shared) — dort wird zuerst der Preis auf 4 gesetzt, DANN doppelt Rusting Crystal
+//    (aus 4 werden 8) und danach greifen die Rabatte. Brett: `engine.getEffectiveCardData` liefert für ein Boot mit aktivem Captain `cost: 4` (alle Leser der
+//    wirksamen Kartendaten sehen den Preis). Mehrere Captains ändern nichts (Preis bleibt 4).
+//  · Ohne Engine (alte Aufrufer) zählen die Namen in den Support Zonen der Seite.
+// ═══════════════════════════════════════════
+const KAPITAEN = 'Race Boat Captain';
+const KAPITAEN_PREIS = 4;
+
+/** Steht auf der Brettseite `seite` ein wirksamer „Race Boat Captain"? */
+function kapitaenAktiv(engine, seite) {
+  if (engine && Array.isArray(engine.cardInstances)) {
+    for (const inst of engine.cardInstances) {
+      if (inst.name !== KAPITAEN || inst.zone !== 'support') continue;
+      if (inst.counters?.negated || inst.counters?.nulled) continue;
+      let side = seite;
+      try { side = engine.physicalSide(inst); } catch { side = inst.owner; }
+      if (side === seite) return true;
+    }
+    return false;
+  }
+  const zonen = engine?.gs?.players?.[seite]?.supportZones || [];
+  return zonen.some(z => (Array.isArray(z) ? z : []).some(slot => (Array.isArray(slot) ? slot : [slot]).includes(KAPITAEN)));
+}
+
+/** Preis einer Karte (Hand oder Brett) auf Seite `seite` unter dem Captain: Race Boat → 4, sonst unverändert. */
+function kapitaenPreis(engine, seite, cardName, basis) {
+  if (!istRaceBoat(cardName) || !(basis != null)) return basis;
+  return kapitaenAktiv(engine, seite) ? KAPITAEN_PREIS : basis;
+}
+
 module.exports = {
   istRaceBoat, bootAmHeld, heldenMitVerschiedenenBooten, heroHasRaceBoat, canEquipToHero, kreaturenAmHeld, traeger,
-  schadenKommtVomTraeger, inFlaechenschlag,
+  schadenKommtVomTraeger, inFlaechenschlag, kapitaenAktiv, kapitaenPreis, KAPITAEN_PREIS,
 };

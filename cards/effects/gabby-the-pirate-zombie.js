@@ -144,6 +144,8 @@ module.exports = {
       const gefallen = ctx.hero;
       if (!gefallen?.name || gefallen.name !== BASIS) return;
       if (gefallen.hp > 0) return;                    // schon gerettet (Guardian Angel, zweite Kopie …)
+      // Wird die Gabby im Zuge des Opfers sofort GELÖSCHT (Declare the Winner), gibt es nichts zu verwandeln: kein Angebot.
+      if (ctx.wirdGeloescht) return;
 
       // „\"Gabby, the Boarding Broad\" you control" — nach Kontrolle.
       let hs = -1, heroIdx = -1;

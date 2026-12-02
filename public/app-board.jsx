@@ -397,6 +397,8 @@ function equipStapelVersatz(n) {
 
 function applyCrystalCostMods(me, cardName, baseCost) {
   if (!me) return baseCost;
+  // Race Boat Captain (Spiegel von `kapitaenPreis`, _race-boat-shared.js): ein Captain auf meinem Brett setzt den Preis jedes Race Boats auf 4 — VOR Rusting Crystal.
+  if (/\bRace Boat$/.test(cardName || '') && baseCost != null && (me.supportZones || []).some(z => Array.isArray(z) && z.some(sl => Array.isArray(sl) && sl.includes('Race Boat Captain')))) baseCost = 4;
   // Welle 11 (Q58): zwei Rusting Crystals auf der Hand verteuern einander (je Kopie zaehlt die andere als „anderes Artefakt").
   if ((me.hand || []).filter(n => n === 'Rusting Crystal').length < (cardName === 'Rusting Crystal' ? 2 : 1)) return baseCost;
   if (_meControlsBigGwenGuard(me)) return baseCost;
@@ -2546,16 +2548,18 @@ const ZW_RAND = 10;
 function _ppZielwahlLage(el, st, phone) {
   const sc = document.querySelector('.board-center');
   if (!sc) return null;
-  let l = Infinity, t = Infinity, rr = -Infinity, b = -Infinity, nurHelden = true;
+  let l = Infinity, t = Infinity, rr = -Infinity, b = -Infinity, mitHelden = false;
   sc.querySelectorAll(ZW_ZIEL_SEL).forEach((z) => {
     if (el.contains(z)) return;
     const q = _ppUnskaliertesRechteck(z);
     if (!q.height || !q.width) return;
-    if (!z.hasAttribute('data-hero-zone')) nurHelden = false;
+    if (z.hasAttribute('data-hero-zone')) mitHelden = true;
     l = Math.min(l, q.left); t = Math.min(t, q.top); rr = Math.max(rr, q.right); b = Math.max(b, q.bottom);
   });
   if (!isFinite(l)) return null;
-  if (!phone && nurHelden) return null;
+  // Desktop: steht unter den Zielen auch nur EIN Held, bleibt das Fenster zwischen den mittleren Helden (Al, 2.12.2026, Mr. Jiggles: „Helden UND Kreaturen" —
+  // das Rechteck aller Ziele reichte bis zur oberen Kreaturenreihe, das Fenster sass viel zu weit oben). Nur reine Nicht-Helden-Zielwahlen setzen sich an die Ziele.
+  if (!phone && mitHelden) return null;
   const pr = el.getBoundingClientRect();
   const ph = pr.height;
   const bandT = (phone ? _ppCamVarPx('--mob-opphand-h') : 0) + ZW_RAND, bandB = window.innerHeight - (phone ? _ppCamVarPx('--mob-mehand-h') : 0) - ZW_RAND;
@@ -2582,6 +2586,30 @@ function _ppZielwahlLage(el, st, phone) {
   return { x: xMin <= xMax ? Math.max(xMin, Math.min(xMax, x0)) : (scr.left + scr.right) / 2, y, luecke: 8 };
 }
 
+/** Karte LINKS NEBEN dem Fenster derselben Hülle (`.deck-viewer-modal` als nächstes Geschwister), so hoch wie dieses: die Breite folgt der Fensterhöhe im Kartenformat 5:7.
+ *  Gemessen wird nur bei Größenänderung (ResizeObserver) — Karte und Fenster liegen in EINER verschiebbaren Hülle, beim Ziehen gibt es also keinen Versatz. */
+function SeitenKarte({ cardName }) {
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    const fenster = el && el.nextElementSibling;
+    if (!fenster) return;
+    const messen = () => { const h = fenster.offsetHeight; if (h > 0) el.style.width = Math.round(h * 5 / 7) + 'px'; };
+    messen();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(messen);
+    ro.observe(fenster);
+    return () => ro.disconnect();
+  }, [cardName]);
+  return (
+    <div ref={ref} style={{ position: 'relative', flexShrink: 0, alignSelf: 'stretch', width: 0, maxWidth: 'calc(28 * var(--vw))', borderRadius: 4, overflow: 'hidden', boxShadow: '0 0 0 3px var(--bg4)' }}
+      onMouseEnter={() => { _boardTooltipLocked = true; setBoardTooltip(CARDS_BY_NAME[cardName]); }}
+      onMouseLeave={() => { _boardTooltipLocked = false; setBoardTooltip(null); }}>
+      <img src={cardImageUrl(cardName)} alt={cardName} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} draggable={false} />
+    </div>
+  );
+}
+
 function DraggablePanel({ children, className, style, zielwahl }) {
   const [pos, setPos] = useState({ x: 0, y: 0 });
   const [dragging, setDragging] = useState(false);
@@ -2606,7 +2634,11 @@ function DraggablePanel({ children, className, style, zielwahl }) {
       const el = panelRef.current;
       if (el) {
         const phone = !!(window.ppIsPhone && window.ppIsPhone());
-        const p = _ppZielwahlLage(el, kst, phone);
+        let p = _ppZielwahlLage(el, kst, phone);
+        // KLEBRIG (Al, 2.12.2026, Mr. Jiggles: „springt erst an seine Position, wenn man zwei Ziele ausgewählt hat"): ist die Auswahl voll, verschwinden die
+        // Ziel-Markierungen und die Lage fiele auf die Mitte zwischen den Helden zurück — das Fenster sprang. Einmal an den Zielen bestimmt, bleibt es dort.
+        if (p) kst.letzteLage = p;
+        else if (kst.letzteLage && !document.querySelector(ZW_ZIEL_SEL.split(',').map(x => '.board-center ' + x.trim()).join(','))) p = kst.letzteLage;
         if (p) {
           if (phone) kst.genutzt = true;
           const rand = 8, bw = el.getBoundingClientRect().width;
@@ -30519,6 +30551,174 @@ const ANIM_REGISTRY = {
     return ppSalve(malen, ENDE + 40, vorbereiten);
   })(),
   // ═══════════════════════════════════════════════════════════════════
+  //  Verbotene Zone (Forbidden Zone) — PIXELART, eine Zone aus dunkler Energie VERSCHLINGT die gegnerische Brettseite (Al, 2.12.2026:
+  //  „eine große Zone aus dunkler Energie, die die gegnerische Spielfeldseite einverleibt"; ersetzt den roten Vollbild-Schleier).
+  //
+  //  Brett-Animation (`zoneType: 'board'`, `regionOwner` = Gegnerseite, `originOwner/-HeroIdx` = Wirker, `targets` = alle getroffenen
+  //  Helden und Kreaturen; Huelle `ppSalve`, Rasterzelle = Hero-Pixel). Ablauf:
+  //   ① 0–380 ms: eine dunkle Energiekugel (heller Kern, violetter Saum, Schweif) fliegt vom Wirker in die Mitte der Gegnerseite.
+  //   ② 380–1100 ms: dort bricht die Zone auf und frisst sich ellipsenfoermig ueber die GANZE Seite — eine schwarzviolette Masse mit
+  //      zackiger, knisternder Front (hell → violett), die Zacken wandern; keine Rechteck-Kanten, die Zone darf etwas ueberquellen.
+  //   ③ 1100–1650 ms: die Seite ist verschlungen: dunkler Rauch wabert (zwei vorab gerechnete, nahtlose Rauschfelder ziehen in ganzen
+  //      Zellen gegeneinander, vier Schwarz-/Violetttoene), violette Adern an den Hoehenlinien des Rauchs pulsieren, es knistert. Um jedes Ziel zieht sich ein Ring zusammen; bei 1150 ms (forbidden-zone.js: ANIM_TREFFER_MS — dann landet der
+  //      Schaden) platzt dort ein Splitterstoss auf.
+  //   ④ 1650–2300 ms: die Zone zerfaellt Zelle fuer Zelle (Rauschschwelle, kein Alpha), violette Funken steigen auf.
+  //  Deckung < 1 = Bayer-Dithering; feste Palettenfarben; ~30 Bilder/s. Kosten: Ellipsenabstand, Winkelfach und Zufall je Zelle EINMAL
+  //  in `vorbereiten`, je Bild nur Nachschlagen (keine Winkelfunktion je Zelle). Ohne Flaeche (Seite fehlt im DOM): die Ziele samt Rand.
+  // ═══════════════════════════════════════════════════════════════════
+  forbidden_zone: (() => {
+    const SCHWARZ = ppHex('#08060c'), D1 = ppHex('#19062d'), D2 = ppHex('#2b0b47'), D3 = ppHex('#47117e');
+    const V1 = ppHex('#6e00cc'), V2 = ppHex('#a040ff'), V3 = ppHex('#c98aff'), HELL = ppHex('#f1e5fa'), MAG = ppHex('#c80480');
+    const ENDE = 2300, FLUG = 380, VOLL = 1100, TREFFER = 1150, ZERFALL = 1650, FAECHER = 96, R_END = 1.08;
+    const glatt = (u) => { const x = Math.min(1, Math.max(0, u)); return x * x * (3 - 2 * x); };
+    const klemme = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    /** Periodisches Wertrauschen (Gitterweite `L` Zellen), Feld w×h, in beide Richtungen nahtlos — wird pro Bild nur um ganze Zellen verschoben. */
+    const rauschFeld = (w, h, L) => {
+      const nx = Math.max(1, Math.ceil(w / L)), ny = Math.max(1, Math.ceil(h / L)), W = nx * L, H = ny * L;
+      const gitter = new Float32Array(nx * ny);
+      for (let i = 0; i < gitter.length; i++) gitter[i] = Math.random();
+      const f = new Float32Array(W * H);
+      for (let y = 0; y < H; y++) {
+        const gy = Math.floor(y / L), fy = glatt((y % L) / L), gy1 = (gy + 1) % ny;
+        for (let x = 0; x < W; x++) {
+          const gx = Math.floor(x / L), fx = glatt((x % L) / L), gx1 = (gx + 1) % nx;
+          const a = gitter[gy * nx + gx] + (gitter[gy * nx + gx1] - gitter[gy * nx + gx]) * fx;
+          const b = gitter[gy1 * nx + gx] + (gitter[gy1 * nx + gx1] - gitter[gy1 * nx + gx]) * fx;
+          f[y * W + x] = a + (b - a) * fy;
+        }
+      }
+      return { f, W, H };
+    };
+    const vorbereiten = (sz) => {
+      let reg = sz.region;
+      if (!reg) {
+        const xs = sz.ziele.map(z => z.x), ys = sz.ziele.map(z => z.y);
+        const x0 = Math.min(...xs) - 40, y0 = Math.min(...ys) - 40;
+        reg = { x0, y0, w: Math.max(...xs) + 40 - x0, h: Math.max(...ys) + 40 - y0 };
+      }
+      // Waagrecht endet die fertige Zone (samt Zacken) an den Kanten der Brettseite — sie quoll sonst in die Seitenleiste; senkrecht darf sie etwas ueberquellen.
+      const cx = reg.x0 + reg.w / 2, cy = reg.y0 + reg.h / 2, hw = (reg.w / 2) / (R_END + 0.07), hh = reg.h / 2;
+      // Feld = Ellipse samt Zacken-Spielraum (die Zone darf ein Stueck ueber die Seite hinausquellen), auf die Leinwand begrenzt.
+      const bx = Math.max(0, Math.floor(cx - hw * 1.25)), ex = Math.min(sz.gw - 1, Math.ceil(cx + hw * 1.25));
+      const by = Math.max(0, Math.floor(cy - hh * 1.25)), ey = Math.min(sz.gh - 1, Math.ceil(cy + hh * 1.25));
+      const bw = ex - bx + 1, bh = ey - by + 1, n = Math.max(1, bw * bh);
+      // Je Zelle EINMAL: Ellipsenabstand, Winkelfach, Zufallswert (Zerfall, Knistern).
+      const dist = new Float32Array(n), fach = new Uint8Array(n), zufall = new Float32Array(n);
+      for (let j = 0; j < bh; j++) for (let i = 0; i < bw; i++) {
+        const k = j * bw + i, nx = (bx + i - cx) / hw, ny = (by + j - cy) / hh;
+        dist[k] = Math.hypot(nx, ny);
+        fach[k] = Math.min(FAECHER - 1, Math.floor(((Math.atan2(ny, nx) + Math.PI) / (Math.PI * 2)) * FAECHER));
+        zufall[k] = Math.random();
+      }
+      const grob = rauschFeld(bw + 24, bh + 24, Math.max(6, Math.round(Math.min(bw, bh) / 7)));
+      const fein = rauschFeld(bw + 24, bh + 24, Math.max(3, Math.round(Math.min(bw, bh) / 16)));
+      const zacken = Array.from({ length: 6 }, () => ({ f: 3 + Math.floor(Math.random() * 7), p: Math.random() * Math.PI * 2, v: (Math.random() - 0.5) * 0.008, a: 0.025 + Math.random() * 0.05 }));
+      const funken = Array.from({ length: ppFxN(Math.min(220, Math.round(reg.w * reg.h / 160))) }, () => {
+        const w = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * 0.95;
+        return { x: cx + Math.cos(w) * r * hw, y: cy + Math.sin(w) * r * hh, v: 14 + Math.random() * 34, ab: VOLL - 100 + Math.random() * 900,
+          farbe: Math.random() < 0.5 ? V2 : Math.random() < 0.6 ? V3 : MAG, wackel: Math.random() * Math.PI * 2 };
+      });
+      const ziele = sz.ziele.map(() => ({
+        phase: Math.random() * Math.PI * 2,
+        splitter: Array.from({ length: 10 }, (_, k) => ({ w: (k / 10) * Math.PI * 2 + Math.random() * 0.4, laenge: 6 + Math.random() * 7 })),
+      }));
+      return { reg, cx, cy, bx, by, bw, bh, dist, fach, zufall, grob, fein, zacken, funken, ziele, zackFach: new Float32Array(FAECHER) };
+    };
+    const malen = (g, t, sz, T) => {
+      const { cx, cy, bx, by, bw, bh, dist, fach, zufall, grob, fein, zacken, zackFach } = T;
+      // ① Energiekugel: Wirker → Mitte der Gegnerseite
+      if (t < FLUG + 40) {
+        const u = klemme(t / FLUG, 0, 1), e = u * u;
+        const px = sz.O.x + (cx - sz.O.x) * e, py = sz.O.y + (cy - sz.O.y) * e;
+        const lx = cx - sz.O.x, ly = cy - sz.O.y, len = Math.hypot(lx, ly) || 1;
+        for (let k = 1; k <= 14; k++) {
+          const s = k * 1.6;
+          g.disc(px - (lx / len) * s, py - (ly / len) * s, Math.max(0.6, 2.4 - k * 0.15), k < 5 ? V1 : D3, 1 - k / 15);
+        }
+        g.disc(px, py, 3.2, D2); g.disc(px, py, 2.4, V1); g.disc(px, py, 1.4, V3); g.put(px, py, HELL);
+      }
+      // ② – ④ die Zone
+      const wachs = t < FLUG ? 0 : t < VOLL ? glatt((t - FLUG) / (VOLL - FLUG)) : 1;
+      const zerfall = t < ZERFALL ? 0 : glatt((t - ZERFALL) / (ENDE - ZERFALL - 60));
+      if (wachs > 0 && zerfall < 1) {
+        const rr = wachs * R_END;
+        for (let f = 0; f < FAECHER; f++) {                     // Zacken der Front je Winkelfach
+          const w = (f / FAECHER) * Math.PI * 2 - Math.PI;
+          let z = 0;
+          for (const q of zacken) z += q.a * Math.sin(w * q.f + q.p + t * q.v);
+          zackFach[f] = z * (0.6 + 1.2 * (1 - wachs));
+        }
+        // Rauch: zwei Rauschfelder ziehen in GANZEN Zellen gegeneinander (grob nach rechts unten, fein nach links oben)
+        const bild = Math.floor(t / 33);
+        const gox = Math.floor(t * 0.012) % grob.W, goy = Math.floor(t * 0.005) % grob.H;
+        const fox = (fein.W - (Math.floor(t * 0.02) % fein.W)) % fein.W, foy = (fein.H - (Math.floor(t * 0.009) % fein.H)) % fein.H;
+        const puls = 0.5 + 0.5 * Math.sin(t * 0.012), knister = (bild * 0.6180339) % 1;
+        for (let j = 0; j < bh; j++) {
+          const Y = by + j, gzeile = ((j + goy) % grob.H) * grob.W, fzeile = ((j + foy) % fein.H) * fein.W;
+          for (let i = 0; i < bw; i++) {
+            const k = j * bw + i, d = dist[k];
+            const grenze = rr + zackFach[fach[k]];
+            if (d > grenze) continue;
+            const zz = zufall[k];
+            if (zz < zerfall * 1.04) continue;                    // ④ Zerfall Zelle fuer Zelle
+            const X = bx + i, tiefe = grenze - d;
+            let farbe, a = 1;
+            if (wachs < 1 && tiefe < 0.035) farbe = zz < 0.3 ? HELL : zz < 0.7 ? V3 : V2;          // knisternde Front
+            else if (wachs < 1 && tiefe < 0.09) { farbe = zz < 0.5 ? V1 : V2; a = 0.9; }
+            else {
+              const v = 0.62 * grob.f[gzeile + ((i + gox) % grob.W)] + 0.38 * fein.f[fzeile + ((i + fox) % fein.W)];
+              if (Math.abs(v - 0.6) < 0.01) farbe = puls > 0.5 ? V2 : V1;                            // Adern an den Hoehenlinien des Rauchs
+              else if ((zz + knister) % 1 < 0.0035) farbe = zz < 0.5 ? V3 : HELL;                    // Knistern
+              else farbe = v < 0.38 ? SCHWARZ : v < 0.52 ? D1 : v < 0.67 ? D2 : v < 0.8 ? D3 : V1;           // dunkel: Violett nur in den Spitzen
+              // Rand der fertigen Zone: ausduennen, violetter Saum
+              if (tiefe < 0.06) { a = 0.55 + tiefe * 6; if (tiefe < 0.02) farbe = V1; } else a = 0.9;
+            }
+            g.put(X, Y, farbe, a);
+          }
+        }
+      }
+      // ③ Ring um jedes Ziel, dann der Splitterstoss beim Schaden
+      sz.ziele.forEach((z, i) => {
+        const e = T.ziele[i];
+        if (t >= VOLL - 200 && t < TREFFER) {
+          const u = klemme((t - (VOLL - 200)) / (TREFFER - (VOLL - 200)), 0, 1);
+          const r = Math.max(z.w, z.h) * 0.75 * (1 - u) + 1.5;
+          const n = 26;
+          for (let k = 0; k < n; k++) {
+            const w = e.phase + u * 3.2 + (k / n) * Math.PI * 2;
+            g.put(z.x + Math.cos(w) * r, z.y + Math.sin(w) * r * 0.8, k % 2 ? V3 : HELL);
+            g.put(z.x + Math.cos(w + 0.12) * r * 1.1, z.y + Math.sin(w + 0.12) * r * 0.88, V1, 0.8);
+          }
+        }
+        if (t >= TREFFER && t < TREFFER + 460) {
+          const k = (t - TREFFER) / 460, a = 1 - k;
+          if (k < 0.2) g.disc(z.x, z.y, 2 + k * 14, k < 0.1 ? HELL : V3, 1 - k * 4);
+          for (const s of e.splitter) {
+            const L = s.laenge * glatt(k * 2.2), r0 = 2 + k * 10;
+            for (let q = 0; q < L; q++) {
+              const px = z.x + Math.cos(s.w) * (r0 + q), py = z.y + Math.sin(s.w) * (r0 + q) * 0.85;
+              g.put(px, py, q < 2 ? HELL : q < 5 ? V3 : V1, a);
+            }
+          }
+        }
+      });
+      // ④ aufsteigende Funken (ab dem Verschlingen, bis zum Ende)
+      if (t >= VOLL - 100) {
+        const aus = 1 - glatt((t - (ENDE - 350)) / 350);
+        for (const f of T.funken) {
+          const alter = t - f.ab;
+          if (alter < 0) continue;
+          const py = f.y - (alter / 1000) * f.v, px = f.x + Math.sin(f.wackel + alter * 0.006) * 1.5;
+          const a = aus * glatt(alter / 160);
+          if (a <= 0.04) continue;
+          g.put(px, py, f.farbe, a);
+          g.put(px, py + 1, D3, a * 0.6);
+        }
+      }
+    };
+    return ppSalve(malen, ENDE + 40, vorbereiten);
+  })(),
+  // ═══════════════════════════════════════════════════════════════════
   //  Jonglierte Tränke (Potion Juggler, Effekt „oberste 2 Karten löschen, 1 ziehen") — PIXELART (Als Vorgabe 10.10.: „Alle Animationen
   //  sollen Pixelart sein!")
   //
@@ -48676,60 +48876,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       if (window.playSFX) window.playSFX('ability_activate', { dedupe: 200, category: 'effect' });
     };
     socket.on('body_swap_souls', onBodySwapSouls);
-    // ── Forbidden Zone: battlefield-wide eerie red light ──
-    // Brief overlay that bathes the entire viewport in a pulsing red
-    // glow while the spell resolves. Fades in fast, holds at full,
-    // fades out over the back half. Pure visual — the per-target
-    // damage flashes inside still play normally underneath.
-    const onForbiddenZoneOverlay = ({ durationMs } = {}) => {
-      const dur = durationMs || 2200;
-      if (window.playSFX) window.playSFX('elem_dark', { dedupe: 200, category: 'effect' });
-      if (!document.getElementById('forbidden-zone-overlay-kf')) {
-        const style = document.createElement('style');
-        style.id = 'forbidden-zone-overlay-kf';
-        style.textContent = `
-          @keyframes forbiddenZoneFade {
-            0%   { opacity: 0; }
-            12%  { opacity: 1; }
-            70%  { opacity: 0.85; }
-            100% { opacity: 0; }
-          }
-          @keyframes forbiddenZonePulse {
-            0%, 100% { filter: hue-rotate(-6deg) saturate(1.15) brightness(0.95); } /* pp-ok: drehung */
-            50%      { filter: hue-rotate(8deg)  saturate(1.4)  brightness(1.05); } /* pp-ok: drehung */
-          }
-        `;
-        document.head.appendChild(style);
-      }
-      const overlay = document.createElement('div');
-      overlay.style.cssText = [
-        'position:fixed', 'left:0', 'top:0',
-        'width:100vw', 'height:100vh',
-        'background:radial-gradient(ellipse at 50% 50%, rgba(143,0,0,0.55) 0%, rgba(82,10,12,0.45) 55%, rgba(39,13,12,0.55) 100%)',
-        'mix-blend-mode:multiply',
-        'pointer-events:none', 'z-index:9998',
-        'opacity:0',
-        `animation:forbiddenZoneFade ${dur}ms ease-out forwards, forbiddenZonePulse 900ms ease-in-out infinite`,
-      ].join(';');
-      document.body.appendChild(overlay);
-      // Concentric ring pulse to sell the "forbidden seal" vibe.
-      const ring = document.createElement('div');
-      ring.style.cssText = [
-        'position:fixed',
-        'left:50%', 'top:50%',
-        'width:60px', 'height:60px',
-        'transform:translate(-50%, -50%)',
-        'border:6px solid rgba(255,26,26,0.9)',
-        'border-radius:50%',
-        'box-shadow:0 0 60px rgba(255,26,26,0.7), inset 0 0 30px rgba(255,26,26,0.5)',
-        'pointer-events:none', 'z-index:9999',
-        'opacity:0',
-        `animation:forbiddenZoneFade ${dur}ms ease-out forwards`,
-      ].join(';');
-      document.body.appendChild(ring);
-      setTimeout(() => { overlay.remove(); ring.remove(); }, dur + 60);
-    };
-    socket.on('forbidden_zone_overlay', onForbiddenZoneOverlay);
+    // Forbidden Zone: der frühere rote Vollbild-Schleier (`forbidden_zone_overlay`) ist ersetzt durch die Brett-Animation `forbidden_zone` (Pixelart, 2.12.2026).
     // ── Prophecy of Tempeste: permanent rain while attached ──
     // Lifecycle is owned by the server: `tempeste_rain_start` adds an
     // entry keyed by instance id, `tempeste_rain_stop` removes it. The
@@ -50115,6 +50262,15 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
 
       // Explosion at ~2.6s
       setTimeout(() => {
+        // ★ Klang der Explosion (Al, 2.12.2026: „fehlen Sounds, wenn das Herz explodiert") — geschichtet, darum `category: null` (CARD_API ⑤):
+        // Knall + Feuerstoß beim Platzen, das Herz zerspringt, dann Glitzer und Konfetti.
+        if (window.playSFX) {
+          window.playSFX('heavy_impact', { rate: 0.6, volume: 1.2, category: null, dedupe: 0 });
+          window.playSFX('elem_fire',    { rate: 0.8, volume: 0.9, category: null, dedupe: 0 });
+          window.playSFX('pull_shatter', { rate: 1.2, volume: 0.7, delay: 40,  category: null, dedupe: 0 });
+          window.playSFX('pull_sparkle', { rate: 1.0, volume: 0.8, delay: 220, category: null, dedupe: 0 });
+          window.playSFX('buff',         { rate: 1.3, volume: 0.5, delay: 420, category: null, dedupe: 0 });
+        }
         // White flash
         const flash = document.createElement('div');
         flash.style.cssText = `
@@ -54205,7 +54361,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('flashbang_screen', onFlashbangScreen);
       socket.off('gathering_storm_strike', onGatheringStormStrike);
       socket.off('body_swap_souls', onBodySwapSouls);
-      socket.off('forbidden_zone_overlay', onForbiddenZoneOverlay);
+     
       socket.off('tempeste_rain_start', onTempesteRainStart);
       socket.off('tempeste_rain_stop', onTempesteRainStop);
       socket.off('tempeste_redirect_strike', onTempesteRedirectStrike);
@@ -63059,16 +63215,16 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         return (
           <div className="modal-overlay" onClick={ep.cancellable !== false ? () => respondToPrompt({ cancelled: true }) : undefined}>
             {/* `showCardLeft`: die Karte, um die es im Text geht (z. B. der Held, zu dem die Kreatur kommt — Begin the Race!), steht LINKS NEBEN dem Fenster und ist so hoch wie dieses. */}
-            <div style={{ position: 'relative', display: 'flex', maxWidth: '98%' }}>
-            {ep.showCardLeft && CARDS_BY_NAME[ep.showCardLeft] && (
-              <div style={{ position: 'absolute', right: '100%', marginRight: 14, top: 0, bottom: 0, aspectRatio: '5 / 7', borderRadius: 4, overflow: 'hidden', boxShadow: '0 0 0 3px var(--bg4)', zIndex: 2 }}
-                onClick={e => e.stopPropagation()}
-                onMouseEnter={() => { _boardTooltipLocked = true; setBoardTooltip(CARDS_BY_NAME[ep.showCardLeft]); }}
-                onMouseLeave={() => { _boardTooltipLocked = false; setBoardTooltip(null); }}>
-                <img src={cardImageUrl(ep.showCardLeft)} alt={ep.showCardLeft} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} draggable={false} />
-              </div>
-            )}
-            <DraggablePanel className="modal animate-in deck-viewer-modal" style={{ maxWidth: 600 }}>
+            {/* `showCardLeft`: die Karte, um die es im Text geht (z. B. der Held, zu dem die Kreatur kommt — Begin the Race!), steht LINKS NEBEN dem Fenster und ist so hoch wie dieses.
+                Karte und Fenster bilden EINE verschiebbare Hülle (kein Nachziehen, kein Versatz beim Ziehen); ohne Karte bleibt das Fenster selbst die Hülle. */}
+            <DraggablePanel className={(ep.showCardLeft && CARDS_BY_NAME[ep.showCardLeft]) ? 'galerie-huelle' : 'modal animate-in deck-viewer-modal'}
+              style={(ep.showCardLeft && CARDS_BY_NAME[ep.showCardLeft]) ? { display: 'flex', alignItems: 'stretch', gap: 14, maxWidth: '98%' } : { maxWidth: 600 }}>
+            {(() => {
+              const mitKarte = !!(ep.showCardLeft && CARDS_BY_NAME[ep.showCardLeft]);
+              return (
+            <>
+            {mitKarte && <SeitenKarte cardName={ep.showCardLeft} />}
+            <div className={mitKarte ? 'modal animate-in deck-viewer-modal' : undefined} style={mitKarte ? { maxWidth: 600, minWidth: 0 } : undefined}>
               {/* v693: Worauf reagiere ich? Kartenbild der Ursprungskarte. */}
               {ep.showCard && CARDS_BY_NAME[ep.showCard] && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12, padding: 8, borderRadius: 8, background: 'rgba(255,255,255,.04)', border: '1px solid rgba(255,255,255,.08)' }}>
@@ -63231,8 +63387,11 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                   {ep.footer}
                 </div>
               )}
-            </DraggablePanel>
             </div>
+            </>
+              );
+            })()}
+            </DraggablePanel>
           </div>
         );
       })()}

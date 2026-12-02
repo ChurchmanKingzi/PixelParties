@@ -3938,6 +3938,15 @@ const ZONE_ANIM_SFX = {
     { name: 'elem_ice',     opts: { rate: 0.9,  volume: 1.3, delay: 1150, category: null, dedupe: 0 } },
     { name: 'heavy_impact', opts: { rate: 1.3,  volume: 0.8, delay: 1180, category: null, dedupe: 0 } },
   ],
+  // Forbidden Zone (2.12.2026) — die Kugel zischt los, die dunkle Zone schwillt dröhnend über die Gegnerseite, beim Schaden (~1150 ms) der Einschlag, dann Zerfall.
+  forbidden_zone: [
+    { name: 'elem_dark',    opts: { rate: 1.3,  volume: 0.8 } },
+    { name: 'elem_dark',    opts: { rate: 0.6,  volume: 1.2, delay: 380,  category: null, dedupe: 0 } },
+    { name: 'negate',       opts: { rate: 0.7,  volume: 0.7, delay: 700,  category: null, dedupe: 0 } },
+    { name: 'heavy_impact', opts: { rate: 0.6,  volume: 1.0, delay: 1150, category: null, dedupe: 0 } },
+    { name: 'elem_dark',    opts: { rate: 0.85, volume: 0.9, delay: 1170, category: null, dedupe: 0 } },
+    { name: 'status_remove', opts: { rate: 0.7, volume: 0.6, delay: 1680, category: null, dedupe: 0 } },
+  ],
   // Potion Juggler (10.10.) — jonglierte Traenke: Mischen und Klirren der Flaschen, ein heller Biomancy-Ton, wenn die Karten fliegen (~900 ms).
   potion_juggle: [
     { name: 'shuffle',        opts: { rate: 1.3, volume: 0.8 } },
@@ -4993,6 +5002,19 @@ const ZONE_ANIM_SFX = {
     { name: 'slash', opts: { rate: 0.55, volume: 0.9, delay: 340, category: null, dedupe: 250 } },
     { name: 'heavy_impact', opts: { rate: 0.55, volume: 1.0, delay: 400, category: null, dedupe: 250 } },
     { name: 'elem_lightning', opts: { rate: 0.9, volume: 0.6, delay: 410, category: null, dedupe: 250 } },
+  ],
+  // Declare the Winner (app-fx-73) — die Zielflagge stürzt (Rauschen), bohrt sich ein (dumpfer Schlag ~330 ms), der goldene Schein der Opfergabe schimmert (ab ~420 ms).
+  declare_winner_loss: [
+    { name: 'elem_wind',    opts: { rate: 1.35, volume: 0.55, delay: 0, category: null, dedupe: 250 } },
+    { name: 'heavy_impact', opts: { rate: 1.05, volume: 0.6, delay: 310, category: null, dedupe: 250 } },
+    { name: 'elem_holy',    opts: { rate: 1.15, volume: 0.45, delay: 420, category: null, dedupe: 250 } },
+  ],
+  // Declare the Winner (app-fx-73) — Siegerehrung: Aufstieg (Ring/Säule), Krone sinkt (~650 ms), Konfetti glitzert, dazu der Heilton für die zusätzlichen HP.
+  declare_winner_win: [
+    { name: 'ascension',      opts: { rate: 1.0, volume: 0.7, delay: 0, category: null, dedupe: 250 } },
+    { name: 'buff',           opts: { rate: 1.25, volume: 0.55, delay: 380, category: null, dedupe: 250 } },
+    { name: 'gold_gain',      opts: { rate: 1.1, volume: 0.6, delay: 700, category: null, dedupe: 250 } },
+    { name: 'booster_glitter', opts: { rate: 1.0, volume: 0.5, delay: 900, category: null, dedupe: 250 } },
   ],
   guldefaber_gold: [
     { name: 'buff', opts: { rate: 1.3, volume: 0.6, delay: 0, category: null, dedupe: 250 } },

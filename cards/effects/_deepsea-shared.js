@@ -375,6 +375,7 @@ async function returnSupportCreatureToHand(engine, inst, sourceName, opts = {}) 
 
   // Remove name from support slot.
   engine.zoneEntnehmen(bps, heroIdx, slotIdx, cardName);   // Engine-direkt: Zonenbuchung über die Engine
+  if (typeof engine._zaehleTribut === 'function') engine._zaehleTribut();   // Drowned Remains: Rückgabe als Beschwörungskosten
 
   // Add to hand.
   if (!ps.hand) ps.hand = [];

@@ -1,4 +1,4 @@
-/* PP-HART-GEBACKEN dc51de36d1d79f6e — ERZEUGT von scripts/hart/build-css.js aus style.css (pixel-hart.js vorab angewandt) — nicht von Hand ändern. */
+/* PP-HART-GEBACKEN 0ae901132ad54c43 — ERZEUGT von scripts/hart/build-css.js aus style.css (pixel-hart.js vorab angewandt) — nicht von Hand ändern. */
 .pp-hart-gebacken { --pp-hart: 1; }
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&display=swap');
 
@@ -10654,7 +10654,6 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * {
   color: #fff;
   text-shadow: rgb(0, 0, 0) -1px 0px 0px, rgb(0, 0, 0) 1px 0px 0px, rgb(0, 0, 0) 0px -1px 0px, rgb(0, 0, 0) 0px 1px 0px, rgb(0, 0, 0) -1px -1px 0px, rgb(0, 0, 0) 1px -1px 0px, rgb(0, 0, 0) -1px 1px 0px, rgb(0, 0, 0) 1px 1px 0px;
   font-family: var(--font-display), sans-serif;
-  opacity: 1; mask-image: var(--pp-dither-8); mask-size: 8px 8px; mask-repeat: repeat;
 }
 .board-card.flipped .board-card-label {
   transform: rotate(180deg);
@@ -10696,7 +10695,7 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * {
 .board-zone-potion .board-card-label,
 .board-zone-discard .board-card-label,
 .board-zone-deleted .board-card-label { font-size: calc(20px * var(--board-scale)); min-width: calc(30px * var(--board-scale)); }
-.deck-empty-label { opacity: 1; mask-image: var(--pp-dither-10); mask-size: 8px 8px; mask-repeat: repeat; }
+/* Leere Stapel: die „0“ steht voll deckend wie jede andere Zahl (Al, 2.12.2026). Vorher abgeschwächt (opacity .5/.6) — der Pixelierer machte daraus ein Dither-Raster, die Zahl wirkte halbtransparent. */
 .board-stack {
   position: relative;
   width: calc(64px * var(--board-scale)); height: calc(90px * var(--board-scale));

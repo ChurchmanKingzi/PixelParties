@@ -12088,7 +12088,7 @@ class GameEngine {
       hero: target, source, heroOwner: targetOwner,
       killerOwner: source?.owner ?? source?.controller ?? -1,
     };
-    await this.runHooks(HOOKS.ON_HERO_KO, { hero: target, source, isSacrifice: !!opts.isSacrifice, hpKosten: !!opts.hpKosten, ...(opts.type !== undefined ? { type: opts.type } : {}), _bypassDeadHeroFilter: true });   // W39a: `type: 'attack'` = „besiegt mit einer Attack" (Kohta; Future Tech Bazooka liest es)
+    await this.runHooks(HOOKS.ON_HERO_KO, { hero: target, source, isSacrifice: !!opts.isSacrifice, hpKosten: !!opts.hpKosten, ...(opts.wirdGeloescht ? { wirdGeloescht: true } : {}), ...(opts.type !== undefined ? { type: opts.type } : {}), _bypassDeadHeroFilter: true });   // W39a: `type: 'attack'` = „besiegt mit einer Attack" (Kohta; Future Tech Bazooka liest es)
     delete this.gs._heroKOContext;
 
     // Ein Hook (Guardian Angel) hat den Tod verhindert — dann gilt der
@@ -15714,6 +15714,7 @@ class GameEngine {
           this.log('destroy_blocked', { card: targetCard.name, reason: 'creature protection' });
           return;
         }
+        if (opts.isSacrifice) this._zaehleTribut();   // Drowned Remains
       }
     }
     // ★ v1313 — „WOULD BE DEFEATED" AUCH OHNE SCHADEN (Barrier of Undying,
@@ -19234,6 +19235,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     const _alt = this._summonKostenBezahlt;
     if (_alt && _alt.cardName === cardName && _alt.playerIdx === playerIdx) this._verwerfeSummonKosten();   // Rest derselben Karte
     this._beschwoerungsOpferTiefe = (this._beschwoerungsOpferTiefe || 0) + 1;
+    // Drowned Remains: Buch über die Creatures, die diese Kostenzahlung opfert oder auf die Hand zurückgibt (`_zaehleTribut`).
+    const _prevTributLog = this._tributLog;
+    this._tributLog = { n: 0 };
     try {
       const _prevReservation = this._reservedSummonSlot;
       const heldSeite = (hookExtras && (isSeat(this, hookExtras.heldSeite))) ? hookExtras.heldSeite : playerIdx;
@@ -19251,7 +19255,7 @@ this._deathWatch = (this._deathWatchStack || []).length
               && this._pendingTributeSummon.playerIdx === playerIdx) delete this._pendingTributeSummon;
           return false;
         }
-        this._summonKostenBezahlt = { cardName, playerIdx, turn: this.gs?.turn, data: (res && typeof res === 'object') ? res : {} };
+        this._summonKostenBezahlt = { cardName, playerIdx, turn: this.gs?.turn, data: (res && typeof res === 'object') ? res : {}, tribut: this._tributLog?.n || 0 };
         return true;
       } catch (err) {
         console.error(`[paySummonCost] ${cardName} threw:`, err.message);
@@ -19262,9 +19266,13 @@ this._deathWatch = (this._deathWatchStack || []).length
         this._beforeSummonInFlight = _prevBeforeSummon;
       }
     } finally {
+      this._tributLog = _prevTributLog;
       this._beschwoerungsOpferTiefe = Math.max(0, (this._beschwoerungsOpferTiefe || 1) - 1);
     }
   }
+
+  /** Drowned Remains: eine Creature wurde als Beschwörungskosten geopfert oder auf die Hand zurückgegeben (nur während `_payCreatureSummonCost`). */
+  _zaehleTribut() { if (this._tributLog) this._tributLog.n++; }
 
   /**
    * ★ W4b (Al, Welle 4): Opfer-/Abwurf-Kosten eines ARTEFAKTS („Sacrifice … to play this card": Hive's Crown, Ladder to
@@ -25830,7 +25838,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (fremd && !this.kontrollRechte(hs, heroIdx).beschwoeren) continue;
         const supZones = hps.supportZones[heroIdx] || [];
         let hasFree = false;
-        for (let z = 0; z < 3; z++) { if ((supZones[z] || []).length === 0) { hasFree = true; break; } }
+        for (let z = 0; z < Math.max(3, supZones.length); z++) { if ((supZones[z] || []).length === 0) { hasFree = true; break; } }
         if (!hasFree) continue;
         if (ps.summonLocked) continue;
         // Card-specific canSummon gate. Guardian Beasts require an
@@ -26368,7 +26376,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           if (ps.summonLocked) continue;
           const supZones = ps.supportZones[hi] || [];
           let hasFree = false;
-          for (let z = 0; z < 3; z++) { if ((supZones[z] || []).length === 0) { hasFree = true; break; } }
+          for (let z = 0; z < Math.max(3, supZones.length); z++) { if ((supZones[z] || []).length === 0) { hasFree = true; break; } }
           // ★ 18.8.: mit „Alice, the Transfer Student" zaehlt auch ein
           // BESETZTER Platz als Ziel, sofern dort schon eine Kreatur
           // GLEICHEN Namens liegt. Ohne diese Zeile waere die Karte bei
@@ -26576,7 +26584,7 @@ this._deathWatch = (this._deathWatchStack || []).length
             if (!this.kontrollRechte(oppIdx, hi).beschwoeren) continue;
             const supZones = oppPs.supportZones[hi] || [];
             let hasFree = false;
-            for (let z = 0; z < 3; z++) { if ((supZones[z] || []).length === 0) { hasFree = true; break; } }
+            for (let z = 0; z < Math.max(3, supZones.length); z++) { if ((supZones[z] || []).length === 0) { hasFree = true; break; } }
             if (!hasFree) {
               // Styx 28.9.: Wurf auf einen BELEGTEN Platz des geliehenen
               // Helden (Opfer/Rueckhand macht Platz: Blue-Ice, Deepsea,
@@ -27586,7 +27594,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (db[name] && hasCardType(db[name], 'Creature')) {
       const zonen = ps.supportZones?.[_wahlHeld] || [];
       let frei = -1;
-      for (let z = 0; z < 3; z++) { if ((zonen[z] || []).length === 0) { frei = z; break; } }
+      for (let z = 0; z < Math.max(3, zonen.length); z++) { if ((zonen[z] || []).length === 0) { frei = z; break; } }
       if (frei < 0) return { cancelled: true };
       antwort.zoneSlot = frei;
     }
@@ -52521,6 +52529,18 @@ this._deathWatch = (this._deathWatchStack || []).length
   getEffectiveCardData(inst) {
     if (inst?.counters?._cardDataOverride) return inst.counters._cardDataOverride;
     const base = this._getCardDB()[inst?.name] || null;
+    // Race Boat Captain: ein Race Boat auf dem Brett einer Seite mit wirksamem Captain kostet 4 (`_race-boat-shared`).
+    if (base && inst.zone === 'support' && base.cost != null && base.cost !== 4 && /\bRace Boat$/.test(inst.name)) {
+      let seite = inst.owner;
+      try { seite = this.physicalSide(inst); } catch { /* Besitzer */ }
+      if (require('./_race-boat-shared').kapitaenAktiv(this, seite)) {
+        const c = inst._kapitaenCdCache;
+        if (c && c.base === base) return c.merged;
+        const merged = { ...base, cost: 4 };
+        inst._kapitaenCdCache = { base, merged };
+        return merged;
+      }
+    }
     // ★ W73c (Shroomasaur): mit dem Namen einer anderen Karte „gehört" die Kreatur auch deren ARCHETYP (alle Archetyp-Prüfungen lesen die wirksamen Kartendaten) — Werte, Typ und Wirkung bleiben die eigenen.
     const z = inst?.counters?._zusatzName;
     if (z && base) {
@@ -60080,6 +60100,13 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (allHeroes.length > 0 || creatureEntries.length > 0) {
         await this._delay(animDelay);
       }
+    }
+    // `opts.vorTreffer({ heroes, creatures })` (2.12.2026, Forbidden Zone): EIN Rueckruf NACH allen Reaktionsfenstern und Umleitungen und
+    // UNMITTELBAR vor dem Schaden — fuer brettweite Animationen, die nur laufen sollen, wenn der Effekt wirklich trifft (nicht negiert).
+    // Bekommt die endgueltigen Ziele (Helden-Eintraege `{ hero, owner, heroIdx }`, Kreatur-Instanzen) und darf warten.
+    if (typeof opts.vorTreffer === 'function' && (allHeroes.length > 0 || creatureEntries.length > 0)) {
+      try { await opts.vorTreffer({ heroes: allHeroes, creatures: creatureEntries.map(e => e.inst) }); }
+      catch (err) { console.error('[dealDamageToTargets] vorTreffer:', err.message); }
     }
 
     const hatSchaden = hitHeroes.some(h => h.amount > 0) || creatureEntries.some(e => e.amount > 0);
