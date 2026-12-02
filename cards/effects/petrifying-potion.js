@@ -147,6 +147,9 @@ module.exports = {
     // Stun (`_ppFremd`), deshalb schreibt die Karte selbst — die Schutz-Tore fragt die Engine (`heldenWirkungPralltAb`: Kontroll-Schutz
     // Golden Apple & Co., Effekt-Immunität, „other status effects cannot be removed").
     if (engine.heldenWirkungPralltAb(heroOwner, heroIdx, { sourceOwner: pi, source: CARD_NAME, status: 'stunned' })) { engine.sync(); return false; }
+    // Ruling 2.12.2026: das Heilen ist ein Status-Entfernen durch eine Karte — Resistance fragt mit (sie ruht zwar, solange der Held betäubt ist; der Weg bleibt einheitlich).
+    if (await engine.heldStatusEntfernenAbgefangen(heroOwner, heroIdx, { sourceOwner: pi, source: CARD_NAME, statuses: ['stunned'] })) { engine.sync(); return false; }
+    if (!hero.statuses?.stunned) return false;
 
     const fremd = st2._ppFremd;
     delete hero.statuses.stunned;   // engine-direkt-ok: Tor `heldenWirkungPralltAb` direkt davor; der eigene Versteinerungs-Eintrag

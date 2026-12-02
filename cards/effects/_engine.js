@@ -12961,6 +12961,32 @@ class GameEngine {
   }
 
   /**
+   * ★ Ruling 2.12.2026 (Spielgestalter): Status ENTFERNEN durch eine Karte oder einen Effekt (Cure, Beer, Coffee, Tea, Juice, Elixir of Recovery, Pet Snake,
+   * The Sun Sword …) ist „the first card or effect that would affect this Hero, except damage" — Resistance (auch Lizbeths geliehene) fängt es ab, verbraucht
+   * den Block, und das Entfernen verpufft. Fragt NUR den Hook `beforeHeroEffect` (Effekttyp `status_remove`), ohne „Affected"-Fenster; die übrigen Tore
+   * (Kontroll-Schutz, Effekt-Immunität, Curse of Aging …) prüfen die Entfernungswege selbst. Aufrufer fragen erst, wenn wirklich etwas entfernt würde, und
+   * je Effekt und Held EINMAL (ein Cleanse mit mehreren Status = eine Frage). Natürlicher Ablauf (`natuerlichesEnde`), Aufräumen beim Abgang der Quelle
+   * und Abfang-Effekte (`bypassUnhealable`) fragen nicht. Resistance ruht bei Frost/Betäubung/„Abilities negiert" — ein Auftauen fängt sie also nie ab.
+   * @returns {Promise<boolean>} true = abgefangen, nichts entfernen
+   */
+  async heldStatusEntfernenAbgefangen(heroOwner, heroIdx, opts = {}) {
+    const hero = this.gs.players[heroOwner]?.heroes?.[heroIdx];
+    if (!hero?.name || hero.hp <= 0) return false;
+    const quelle = this._wQuelleAus(opts) ?? opts.source ?? null;
+    const ctx = {
+      playerIdx: heroOwner, heroIdx, hero, effectType: 'status_remove', cancelled: false, _skipReactionCheck: true,
+      statuses: Array.isArray(opts.statuses) ? opts.statuses : [],
+      ...(typeof (opts.sourceOwner ?? opts._wSeite) === 'number' ? { sourceOwner: opts.sourceOwner ?? opts._wSeite } : {}),
+      ...(quelle ? { source: quelle } : {}),
+    };
+    await this.runHooks(HOOKS.BEFORE_HERO_EFFECT, ctx);
+    if (ctx.cancelled) {
+      this.log('status_remove_blocked', { target: hero.name, statuses: ctx.statuses, source: typeof quelle === 'string' ? quelle : (quelle?.name || null), reason: 'resistance' });
+    }
+    return !!ctx.cancelled;
+  }
+
+  /**
    * ★ Welle 14 (Al, Q5): fängt Resistance ein Anlegen einer Ability PER EFFEKT (nicht die normale Ability per turn) auf dem Helden `feld`/`heroIdx` ab?
    * Dünne Hülle um `heroNonDamageEffectBlocked` (Effekttyp `ability_attach`) für Effekte, die die Karte zuerst aus Deck/Ablage holen: erst fragen, dann bewegen.
    */
@@ -21731,6 +21757,13 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
     // Unhealable statuses cannot be removed by any effect
     if (this._statusUnentfernbar(statusName, target.statuses[statusName])) return false;
+    // ★ Ruling 2.12.2026: am HELDEN fragt ein Entfernen durch eine Karte (Seite angegeben, kein Ablauf) Resistance.
+    if (target.hp !== undefined && typeof _rSeite === 'number' && !opts.natuerlichesEnde && !opts.bypassUnhealable && !opts.torGeprueft) {
+      const seite = this._findHeroOwner(target);
+      const hi = seite >= 0 ? (this.gs.players[seite].heroes || []).indexOf(target) : -1;
+      if (hi >= 0 && await this.heldStatusEntfernenAbgefangen(seite, hi, { ...opts, statuses: [statusName] })) return false;
+      if (!target.statuses?.[statusName]) return false;
+    }
     delete target.statuses[statusName];
     this.log('status_remove', { target: target.name || this._heroLabel(target), status: statusName });
     await this.runHooks(HOOKS.ON_STATUS_REMOVED, { target, status: statusName });
@@ -21745,9 +21778,13 @@ this._deathWatch = (this._deathWatchStack || []).length
    * @param {number} heroIdx - Hero index
    * @param {string[]} statusKeys - Array of status keys to remove
    * @param {string} source - Card name for logging (e.g. 'Beer', 'Cure')
-   * @returns {string[]} Array of actually removed status keys
+   * @returns {Promise<string[]>} Array of actually removed status keys. Prallt die ganze Reinigung ab (Kontroll-Schutz, Effekt-Immunität, Resistance),
+   *   trägt das (leere) Ergebnis `abgeprallt: true` — Karten, die zusätzlich `attach:`-Einträge zählen (Cure), zählen dann nichts.
+   * ★ Ruling 2.12.2026: async — eine Reinigung durch eine Karte fragt Resistance (`heldStatusEntfernenAbgefangen`) EINMAL je Aufruf und Held, und nur,
+   *   wenn wirklich etwas entfernt würde. Mehrere Status desselben Effekts gehören in EINEN Aufruf (Beer, Exorcism).
    */
-  cleanseHeroStatuses(hero, playerIdx, heroIdx, statusKeys, source, opts = {}) {
+  async cleanseHeroStatuses(hero, playerIdx, heroIdx, statusKeys, source, opts = {}) {
+    const abgeprallt = () => Object.assign([], { abgeprallt: true });
     // ★ v1473 (Als Vorgabe 28.9.: „Effekte, die Status entfernen (Beer,
     // Tea …) dürfen den Gift-of-Skill-Debuff nie entfernen können!").
     // Die Sperre von Divine Gift of Skill ist KEIN Status: sie liegt in
@@ -21758,13 +21795,13 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Wirkung) entfernt am geschützten übernommenen Helden nichts.
     if (!opts.piercing && this.wirkungPralltAbAmHelden(hero, opts, this._wQuelleAus(opts) ?? source ?? null)) {
       this.log('status_remove_blocked', { target: hero.name, source: typeof source === 'string' ? source : (source?.name || null), reason: 'charmed' });
-      return [];
+      return abgeprallt();
     }
     // Spielgestalter-Entscheidung 16.11.2026: Effekt-Immunität dieser Auflösung (Future Tech Escape Device: „Negate all effects … on that Hero") — auch eine heilende Wirkung
     // (Cure, Divine Zeal …) entfernt dann nichts. `opts.piercing` (Exorcism mit Decay Magic 2: „cannot be prevented or negated") geht durch.
     if (!opts.piercing && this.hasEffectImmunity(playerIdx, heroIdx, source)) {
       this.log('effect_immunity', { hero: this._heroLabel(hero), source: typeof source === 'string' ? source : (source?.name || null), effect: 'cleanse' });
-      return [];
+      return abgeprallt();
     }
     const removed = [];
     const poisonLocked = this._isPoisonHealLocked()
@@ -21784,11 +21821,11 @@ this._deathWatch = (this._deathWatchStack || []).length
       const sc = loadCardEffect(inst.name);
       if (sc?.countsAsNegativeStatus && this._heroStatusRemovalBlocked(playerIdx, heroIdx, sc.attachmentStatus)) anhGesperrt.add(inst.id);
     }
-    for (const key of statusKeys) {
-      if (!hero.statuses[key]) continue;
-      if (this._statusUnentfernbar(key, hero.statuses[key])) continue;
+    const entfernbar = (key) => {
+      if (!hero.statuses[key]) return false;
+      if (this._statusUnentfernbar(key, hero.statuses[key])) return false;
       // v1096: dieselbe Sperre wie bei der Einzelentfernung.
-      if (sperrtZuBeginn.get(key)) continue;
+      if (sperrtZuBeginn.get(key)) return false;
       // Hard engine-level block on non-cleansable statuses (negated,
       // nulled). Cards that try to include these in their cleanse
       // list will silently no-op rather than sneak past the rule.
@@ -21806,9 +21843,27 @@ this._deathWatch = (this._deathWatchStack || []).length
       const kartenFluch = key === 'negated'
         && (hero.statuses.negated?._byWeakeningCrystal === true
             || !!hero.statuses.negated?._fromAttachment);
-      if (STATUS_EFFECTS[key]?.cleansable === false && !kartenFluch) continue;
+      if (STATUS_EFFECTS[key]?.cleansable === false && !kartenFluch) return false;
       // Stinky Stables: poison stays while the Area is up.
-      if (key === 'poisoned' && poisonLocked) continue;
+      if (key === 'poisoned' && poisonLocked) return false;
+      return true;
+    };
+    // ★ Ruling 2.12.2026: würde die Reinigung den Helden betreffen (ein Status oder ein Status-Anhängsel ginge), fragt sie Resistance EINMAL.
+    // Abgefangen → nichts wird entfernt, auch keine Anhängsel; der Block ist verbraucht.
+    if (!opts.natuerlichesEnde && !opts.torGeprueft) {
+      const gewaehltAnh = (statusKeys || []).filter(k => String(k).startsWith('attach:'));
+      const vollAnh = getCleansableStatuses().every(k => statusKeys.includes(k));
+      const anhGinge = gewaehltAnh.some(k => this.cardInstances.some(c => String(c.id) === String(k).slice(7) && c.zone === ZONES.SUPPORT && !anhGesperrt.has(c.id)))
+        || (vollAnh && this.cardInstances.some(c => c.zone === ZONES.SUPPORT && c.heroIdx === heroIdx && c.owner === playerIdx && !c.faceDown
+          && !anhGesperrt.has(c.id) && loadCardEffect(c.name)?.countsAsNegativeStatus));
+      const statusGinge = statusKeys.filter(k => !String(k).startsWith('attach:') && entfernbar(k));
+      if ((statusGinge.length > 0 || anhGinge)
+          && await this.heldStatusEntfernenAbgefangen(playerIdx, heroIdx, { ...opts, source: opts.source ?? source, statuses: statusGinge })) {
+        return abgeprallt();
+      }
+    }
+    for (const key of statusKeys) {
+      if (!entfernbar(key)) continue;
       delete hero.statuses[key];
       this.log('status_remove', { target: hero.name, status: key, by: source });
       removed.push(key);
@@ -24806,6 +24861,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       ? { fromHandIdx: handIdx, ...(_loeschIdx >= 0 && _loeschIdx !== pi ? { fromOwner: pi, toOwner: _loeschIdx } : {}) } : {});
     this.log('card_deleted', { player: ps.username, card: taken.name, from: pile, by: opts.source || null });
     this.sync();
+    if (pile === 'deck') await this.meldeDeckGeloescht(pi, [taken.name], { source: opts.source || null });   // Ruling 2.12.2026: „deleted from your deck" (Mystery Box)
     return true;
   }
 
@@ -31516,6 +31572,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   async actionDeleteFromDeckAnimated(playerIdx, cards, opts = {}) {
     const ps = this.gs.players[playerIdx];
     if (!ps || !Array.isArray(cards) || cards.length === 0) return;
+    const gelandet = [];
     // „deleted from anywhere"-Rettung vorab (Ash Worms, Cute Hydra): gerettete Karten
     // fliegen nicht zum Geloescht-Stapel.
     {
@@ -31536,9 +31593,34 @@ this._deathWatch = (this._deathWatchStack || []).length
       // Erste Karte: volle Flugzeit. Jede weitere: der Staffelabstand.
       await this._delay(i === 0 ? DECK_TO_DELETED_FLIGHT_MS : DECK_TO_DELETED_PACE_MS);
       ps.deletedPile.push(cards[i]);
+      gelandet.push(cards[i]);
       this.sync();
     }
+    await this.meldeDeckGeloescht(playerIdx, gelandet, { source: opts.source || null });   // Ruling 2.12.2026: Mystery Box & Co.
     if (opts.settle) await this._delay(opts.settle);
+  }
+
+  /**
+   * ★ Ruling 2.12.2026 (Spielgestalter, Mystery Box: „deleted from your deck"): JEDES Löschen von Karten aus dem Deck ihres Besitzers meldet sich wie
+   * ein Mill in den Gelöscht-Stapel — `onMill` mit `deleteMode: true` (dieselbe Form wie `actionMillCards({ deleteMode })`). Zentral aufgerufen von
+   * `deleteFromPile(pi, 'deck', …)` und `actionDeleteFromDeckAnimated`; Karten, die selbst aus dem Deck löschen (Chaos Magic, Heart of Cards,
+   * The Third Circle of Hell), rufen sie nach dem Ablegen. Karten mit `onMill`-Hook bekommen (wie beim Mill) eine verfolgte Instanz im Gelöscht-Stapel.
+   * Zuhörer, die nur „sent to the discard pile" meinen (Jean, The Bonegrinder, Cute Cat, Divine Gift of Time), lassen `deleteMode` aus.
+   * @param {number} pi      Besitzer des Decks
+   * @param {string[]} namen gelöschte Karten (schon im Gelöscht-Stapel)
+   * @param {object} [opts]  { source }
+   */
+  async meldeDeckGeloescht(pi, namen, opts = {}) {
+    const liste = (Array.isArray(namen) ? namen : [namen]).filter(n => typeof n === 'string' && n);
+    if (!liste.length || !this.gs.players[pi]) return;
+    for (const n of liste) {
+      const da = this.cardInstances.find(c => c.owner === pi && c.name === n && c.zone === ZONES.DELETED);
+      if (!da && loadCardEffect(n)?.hooks?.onMill) this._trackCard(n, pi, ZONES.DELETED);
+    }
+    await this.runHooks(HOOKS.ON_MILL, {
+      playerIdx: pi, milledCards: liste, count: liste.length, source: opts.source || null,
+      deleteMode: true, ausDeckGeloescht: true, _skipReactionCheck: true,
+    });
   }
 
   // ─── GENERIC EFFECT PRIMITIVES ──────────────
@@ -45772,7 +45854,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    * Zauber ohne Zielfenster (Healing Melody), Anhängsel-Spells auf eigene Helden, Divine Gift of Coolness … „Wählt/target"-Reaktionen (Surprises, Invisibility Cloak, Cool Tech Jetpack …) und
    * „hit"-Reaktionen bleiben unverändert.
    *
-   * ZENTRAL, an den Wegen, auf denen ein Effekt einen Helden verändert (Heilung, Buff setzen/entfernen, Status, Nicht-Schadens-Effekt über `heroNonDamageEffectBlocked` — z. B. Anhänge, Max-HP; die synchrone Status-Reinigung `cleanseHeroStatuses` bleibt ohne Fenster): JE betroffenem
+   * ZENTRAL, an den Wegen, auf denen ein Effekt einen Helden verändert (Heilung, Buff setzen/entfernen, Status, Nicht-Schadens-Effekt über `heroNonDamageEffectBlocked` — z. B. Anhänge, Max-HP; die Status-Reinigung `cleanseHeroStatuses` bleibt ohne Fenster (fragt seit 2.12.2026 nur Resistance)): JE betroffenem
    * lebendem Helden EIN Fenster, VOR dem Effekt (der Aufrufer prüft danach `hasEffectImmunity` wie bisher — eine Zusage gibt dem Helden die Effekt-Immunität dieser Auflösung). Wie bei den
    * Zielwahl-Fenstern entscheidet der Spieler je Held (Mehrfach-Betroffene: je Held ein eigenes Fenster, wie dort eine Reaktion je Held).
    *
@@ -58397,6 +58479,13 @@ this._deathWatch = (this._deathWatchStack || []).length
         return;
       }
     }
+    // ★ Ruling 2.12.2026: Entfernen DURCH eine Karte/einen Effekt (ausdrückliche Seite) fragt Resistance — erst hier, wenn es wirklich wirken würde.
+    // Ablauf (`natuerlichesEnde`), Abfang (`bypassUnhealable`) und ein schon gefragter Effekt (`torGeprueft`) fragen nicht.
+    if (!opts.natuerlichesEnde && !opts.bypassUnhealable && !opts.torGeprueft && typeof (opts.sourceOwner ?? opts._wSeite) === 'number'
+        && await this.heldStatusEntfernenAbgefangen(playerIdx, heroIdx, { ...opts, statuses: [statusName] })) {
+      return;
+    }
+    if (!hero.statuses?.[statusName]) return;   // während der Frage anderweitig gegangen
     delete hero.statuses[statusName];
     this.log('status_remove', { target: hero.name, status: statusName, owner: playerIdx });
     // Canonical field name is `status`. The two other callers

@@ -175,6 +175,7 @@ module.exports = {
     onMill: async (ctx) => {
       if (!Array.isArray(ctx.milledCards) || !ctx.milledCards.includes(CARD_NAME)) return;
       if (ctx.playerIdx == null) return;
+      if (ctx.deleteMode) return;   // aus dem Deck GELÖSCHT (Heart of Cards, Chaos Magic, Third Circle, `deleteFromPile` …): nicht „sent to the discard pile"
       if (ctx._engine._wurzelAktiv?.()) return;   // R-15: The Root of all Evil löscht die gemillte Katze statt sie abzulegen — nicht „sent to the discard pile"
       await tryMillCuteCat(ctx._engine, ctx.playerIdx);
     },

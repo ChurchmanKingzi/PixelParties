@@ -210,17 +210,12 @@ module.exports = {
           if (!ok) break;
           ausHand++;
         }
-        // Deck: alle Kopien, gesammelte Animation (Deck-Karten sind keine verfolgten Instanzen — Muster Pusher).
-        const treffer = [];
-        for (let i = (ops.mainDeck || []).length - 1; i >= 0; i--) {
-          if (!gleich(ops.mainDeck[i])) continue;
-          const nm = ops.mainDeck[i];
-          if (await engine.takeFromPile(ops, 'deck', i, { source: CARD_NAME, sourceOwner: pi })) treffer.push(nm);
-        }
+        // Deck: alle Kopien. ★ Ruling 2.12.2026 (Spielgestalter): das ist ein Mill — über `actionMillCards` (Ziel-Mill), damit `onMill`-Reaktionen
+        // (Mystery Box, Cute Cat, Jean, The Bonegrinder …), Rebelliokai-Umleitung, Stapel-Sperren und Erstzug-Schutz greifen.
+        const treffer = (ops.mainDeck || []).filter(gleich);
         if (treffer.length > 0) {
-          engine.legeInStapel(ops, 'discard', treffer);
-          engine._broadcastEvent('deck_to_discard_animation', { owner: kontrolleur, cardNames: treffer.slice(), source: CARD_NAME });
-          ausDeck = treffer.length;
+          const gemillt = await engine.actionMillCards(kontrolleur, treffer.length, { targetCardNames: treffer, source: CARD_NAME, sourceOwner: pi, selfInflicted: kontrolleur === pi });
+          ausDeck = gemillt.length;
         }
       }
 

@@ -84,7 +84,7 @@ module.exports = {
 
       // ── Cleanse all existing negative statuses ──
       const negKeys = getNegativeStatuses();
-      engine.cleanseHeroStatuses(hero, seite, targetHeroIdx, negKeys, 'Divine Gift of Coolness', { sourceOwner: pi, _wInst: inst?.id });   // Engine-direkt 1.12.2026: Quelle
+      await engine.cleanseHeroStatuses(hero, seite, targetHeroIdx, negKeys, 'Divine Gift of Coolness', { sourceOwner: pi, _wInst: inst?.id });   // Engine-direkt 1.12.2026: Quelle
 
       // Fire zone enter hook
       await engine.runHooks('onCardEnterZone', {

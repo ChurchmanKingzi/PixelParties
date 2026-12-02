@@ -147,7 +147,7 @@ module.exports = {
       if (target.type === 'hero') {
         const hero = engine.gs.players[target.owner]?.heroes?.[target.heroIdx];
         if (hero?.statuses) {
-          const entfernt = engine.cleanseHeroStatuses(hero, target.owner, target.heroIdx, selectedStatuses, 'Elixir of Recovery', { sourceOwner: pi });   // Engine-direkt 1.12.2026: Quellen-Seite
+          const entfernt = await engine.cleanseHeroStatuses(hero, target.owner, target.heroIdx, selectedStatuses, 'Elixir of Recovery', { sourceOwner: pi });   // Engine-direkt 1.12.2026: Quellen-Seite
           // „draw a card for each effect removed": nur was WIRKLICH entfernt wurde zählt (Stinky Stables hält Gift fest, unentfernbare Status …).
           // 18.11.2026: ein gewaehltes RUHENDES Status-Anhaengsel (`attach:`-Schluessel) zaehlt als ein entfernter Effekt (wie bei Cure); `entfernt` fuehrt nur echte Status.
           const nAnhaengsel = selectedStatuses.filter(k => String(k).startsWith('attach:')).length;
