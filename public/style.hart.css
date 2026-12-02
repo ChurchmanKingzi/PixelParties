@@ -1,4 +1,4 @@
-/* PP-HART-GEBACKEN d5df0d3a7034c9d9 — ERZEUGT von scripts/hart/build-css.js aus style.css (pixel-hart.js vorab angewandt) — nicht von Hand ändern. */
+/* PP-HART-GEBACKEN ad476c14ad0418c0 — ERZEUGT von scripts/hart/build-css.js aus style.css (pixel-hart.js vorab angewandt) — nicht von Hand ändern. */
 .pp-hart-gebacken { --pp-hart: 1; }
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&display=swap');
 
@@ -15075,9 +15075,18 @@ html:not([data-phase-bereit]) .phase-column { visibility: hidden; }
     calc(var(--hand-max-lift, 0) * var(--hand-card-h) - var(--hand-frei-oben)));
   overflow-x: auto;
   overflow-y: hidden;   /* ★ v1243, Begründung bei `.game-hand-cards` */
-  scrollbar-width: thin;
+  /* ★ Als Befund 2.12.: „Ziehe ich eine Karte aus einer sehr vollen Hand nach oben über den Hand-Container, ändert sich dessen
+     Höhe je nachdem, wohin ich sie auf der x-Achse ziehe." Eine volle Reihe ist breiter als ihr Platz und bekam eine (dünne)
+     Bildlaufleiste — die macht die Reihe und damit die Leiste um ihre Stärke höher. Beim Ziehen fällt die gezogene Karte aus der
+     Reihe, und die Zieh-Lücke (eine volle Kartenbreite) erscheint nur, solange der Zeiger über einer hochgefächerten Karte steht:
+     die Leiste schaltete im Takt der x-Position zwischen „Balken" und „kein Balken" hin und her. Gesehen hat man den Balken nie —
+     er sitzt am Unterrand des Polsters, bei der eigenen Hand unterhalb des Fensterrands. Deshalb ohne Balken: die Höhe hängt
+     nicht mehr am Überlauf, Scrollen per Mausrad/Trackpad geht weiterhin. */
+  scrollbar-width: none;
   justify-content: safe center;
 }
+.pz-hand-cards[data-pz-hand="hand"]::-webkit-scrollbar,
+.pz-hand-cards[data-pz-hand="oppHand"]::-webkit-scrollbar { display: none; }
 .pz-hand-cards[data-pz-hand="hand"] {
   translate: 0 calc(var(--hand-ueberstand) / 3);
   padding: calc(var(--hand-card-h) * 0.8 + 20px) var(--fan-pad-x) var(--fan-pad-unten);
