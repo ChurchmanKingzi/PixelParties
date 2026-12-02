@@ -126,11 +126,18 @@ module.exports = {
     //
     // Der verankerte Broadcast nennt Zone und Held und unterdrückt
     // zugleich den Diff-Detektor (er meldet den Abgang vor).
+    // Quelle ist der TATSÄCHLICHE Platz der Karte (2.12., Befund Bakhm):
+    // eine Surprise in einer Support Zone (verdeckt bei Bakhm/Troop
+    // Annihilation oder als offene Surprise-Creature) fliegt von ihrem
+    // Slot los, nicht von der Surprise Zone des Helden — sonst startete
+    // der Flug sichtbar an der falschen Zone (Muster: Detection).
     const _discardOwner = inst?.originalOwner ?? heroOwner;
+    const _ausSupport = target.zoneType === 'support';
     engine._broadcastEvent('play_pile_transfer', {
       owner: heroOwner, cardName,
-      from: 'surprise', to: 'discard',
+      from: _ausSupport ? 'support' : 'surprise', to: 'discard',
       fromHeroIdx: heroIdx,
+      ...(_ausSupport ? { fromSlotIdx: target.zoneSlot } : {}),
       ...(_discardOwner !== heroOwner
         ? { fromOwner: heroOwner, toOwner: _discardOwner } : {}),
     });
