@@ -15714,6 +15714,7 @@ class GameEngine {
           this.log('destroy_blocked', { card: targetCard.name, reason: 'creature protection' });
           return;
         }
+        if (opts.isSacrifice) this._zaehleTribut();   // Drowned Remains
       }
     }
     // ★ v1313 — „WOULD BE DEFEATED" AUCH OHNE SCHADEN (Barrier of Undying,
@@ -19234,6 +19235,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     const _alt = this._summonKostenBezahlt;
     if (_alt && _alt.cardName === cardName && _alt.playerIdx === playerIdx) this._verwerfeSummonKosten();   // Rest derselben Karte
     this._beschwoerungsOpferTiefe = (this._beschwoerungsOpferTiefe || 0) + 1;
+    // Drowned Remains: Buch über die Creatures, die diese Kostenzahlung opfert oder auf die Hand zurückgibt (`_zaehleTribut`).
+    const _prevTributLog = this._tributLog;
+    this._tributLog = { n: 0 };
     try {
       const _prevReservation = this._reservedSummonSlot;
       const heldSeite = (hookExtras && (isSeat(this, hookExtras.heldSeite))) ? hookExtras.heldSeite : playerIdx;
@@ -19251,7 +19255,7 @@ this._deathWatch = (this._deathWatchStack || []).length
               && this._pendingTributeSummon.playerIdx === playerIdx) delete this._pendingTributeSummon;
           return false;
         }
-        this._summonKostenBezahlt = { cardName, playerIdx, turn: this.gs?.turn, data: (res && typeof res === 'object') ? res : {} };
+        this._summonKostenBezahlt = { cardName, playerIdx, turn: this.gs?.turn, data: (res && typeof res === 'object') ? res : {}, tribut: this._tributLog?.n || 0 };
         return true;
       } catch (err) {
         console.error(`[paySummonCost] ${cardName} threw:`, err.message);
@@ -19262,9 +19266,13 @@ this._deathWatch = (this._deathWatchStack || []).length
         this._beforeSummonInFlight = _prevBeforeSummon;
       }
     } finally {
+      this._tributLog = _prevTributLog;
       this._beschwoerungsOpferTiefe = Math.max(0, (this._beschwoerungsOpferTiefe || 1) - 1);
     }
   }
+
+  /** Drowned Remains: eine Creature wurde als Beschwörungskosten geopfert oder auf die Hand zurückgegeben (nur während `_payCreatureSummonCost`). */
+  _zaehleTribut() { if (this._tributLog) this._tributLog.n++; }
 
   /**
    * ★ W4b (Al, Welle 4): Opfer-/Abwurf-Kosten eines ARTEFAKTS („Sacrifice … to play this card": Hive's Crown, Ladder to

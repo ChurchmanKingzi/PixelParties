@@ -1419,6 +1419,10 @@
 "id": "Drill_Sergeant",
 "kind": "b"
 },
+"Drowned Remains": {
+"id": "Drowned_Remains",
+"kind": "a"
+},
 "Duel": {
 "id": "Duel",
 "kind": "a"
