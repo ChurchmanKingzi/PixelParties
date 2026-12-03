@@ -45,7 +45,7 @@
   "magnus_x_hand_tell": {
    "who": "magnus",
    "cat": "tic",
-   "text": "When he is holding an answer, he stops looking at his own hand.",
+   "text": "When he is holding an answer online, he stops thinking on his own turns and plays them in two seconds flat.",
    "deep": false
   },
   "magnus_x_reads_prize_terms": {

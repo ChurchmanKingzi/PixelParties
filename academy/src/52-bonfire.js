@@ -350,7 +350,7 @@ scene("bf_shell", {
     { text: "Nine o'clock. Mama Odalys stands at the head of the fire with a big shell in both hands, pink inside like the lip of a cup, and the whole cove goes quiet without being asked." },
     SAY("odalys", "\"The shell. Whoever holds it tells one true thing, and nobody interrupts. Nobody. Not if it is long, not if it is sad, not if it is about a goat. When you are finished, you pass it on.\""),
     { when: F("talk_eberhart_nine"), show: "eberhart" },
-    { when: F("talk_eberhart_nine"), text: "At the very edge of the light, at nine exactly, [[eberhart|a tall boy with a scar]] arrives and stands at something like parade rest. He checks his watch once, and does not sing." },
+    { when: F("talk_eberhart_nine"), text: "At the very edge of the light, at nine exactly, [[eberhart|a thickset boy with a scar]] arrives and stands at something like parade rest. He checks his watch once, and does not sing." },
     { text: "The shell goes to Baylee first, because he is nearest. He looks at it for a long time." },
     SAY("baylee", "\"Calf.\" A pause. \"Came out backwards. Snowstorm. Dad and me turned her round.\" A very long pause. \"She's fine. Big now.\""),
     { text: "That is the whole story. Beside him, Nathan is crying like a faucet." },

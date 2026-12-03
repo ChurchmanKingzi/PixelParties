@@ -53,9 +53,9 @@ const GE = L("georgie"), JE = L("jessica"), AN = L("anni"), AS = L("ashton"), GI
   ZE = L("zeynep"), WI = L("willas"), BE = L("bex");
 const ME = (t) => ({ say: "rowan", text: t });
 // Erzählzeilen nennen die Figur erst beim Namen, wenn Rowan sie kennt (sonst eine Beschreibung)
-const DESC = { georgie: "a small girl with a violet feather in her hair", jessica: "a girl with dark-chestnut curls and a jewel at her throat",
+const DESC = { georgie: "a small girl with a violet feather in her hair", jessica: "a girl with golden curls and a small gold coronet",
   anni: "a girl with a tight auburn bun and a red pen", ashton: "a tall boy with a rose in his lapel", gideon: "a boy in white gloves",
-  magnus: "a wiry boy with a tablet", branden: "a flame-haired kid", zeynep: "a girl with a ledger and a brass stamp",
+  magnus: "a broad blond boy with a tablet", branden: "a flame-haired kid", zeynep: "a girl with a ledger and a brass stamp",
   willas: "a red-haired fourth-year with rolled sleeves", bex: "a girl in a cat-eared headset" };
 const NAMES = [["Jessica Montclair", "jessica"], ["Gideon Pryce", "gideon"], ["Branden Sunflower", "branden"], ["Bex Calloway", "bex"], ["Willas Tann", "willas"],
   ["Georgie", "georgie"], ["Jessica", "jessica"], ["Anni", "anni"], ["Ashton", "ashton"], ["Gideon", "gideon"], ["Magnus", "magnus"], ["Branden", "branden"],

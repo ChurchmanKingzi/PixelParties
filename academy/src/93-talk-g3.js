@@ -166,7 +166,7 @@ MEETS.eberhart = [
   TELL("eberhart", "rowan_x_wildcard"),
   MET("eberhart", FULL.eberhart)
 ];
-DESC.eberhart = "A tall boy with cropped ash-blond hair and a scar across his left cheek, his red jacket buttoned to the throat, is standing at something like parade rest.";
+DESC.eberhart = "A thickset boy with cropped dark hair and a scar through his left eyebrow, the sleeves of his red jacket shoved up over his arms, is standing at something like parade rest.";
 POOL.eberhart = [
   { w: HASE("eberhart"), t: (s) => { const e = NEXTE(s, "eberhart"); return "\"" + CAP(e.what) + ", " + e.when + ", " + e.where + ".\" He says it like a weather report. \"I mention it. What you do with it is yours.\""; } },
   { w: AND(MORN, WKD), t: "\"Good morning. I have been up since five. That is not a reproach, Vance. It is only the time.\"" },
@@ -181,7 +181,7 @@ POOL.eberhart = [
 scene("talk_eberhart_post_placement", {
   steps: [
     ...OPEN("eberhart", "post_placement", [
-      { text: (s) => MT("eberhart")(s) ? "On the path outside the gym, whose door still says OPENS TOMORROW, Eberhart is shuffling a deck against his palm: ten riffles, a cut, ten riffles." : "On the path outside the gym, whose door still says OPENS TOMORROW, a tall boy with a scar on his cheek is shuffling a deck against his palm: ten riffles, a cut, ten riffles." }]),
+      { text: (s) => MT("eberhart")(s) ? "On the path outside the gym, whose door still says OPENS TOMORROW, Eberhart is shuffling a deck against his palm: ten riffles, a cut, ten riffles." : "On the path outside the gym, whose door still says OPENS TOMORROW, a thickset boy with a scar through his eyebrow is shuffling a deck against his palm: ten riffles, a cut, ten riffles." }]),
     { when: NF("pla3_eberhart-sunny"), say: "eberhart", text: "\"Three bouts. Three won.\" Not a boast; an entry in a log. \"The third was against Aldane, who plays as if it were a race, and very nearly reached the wall first.\"" },
     { when: F("pla3_eberhart-sunny"), say: "eberhart", text: "\"Three bouts. Three won. You heard Aldane: she wants a rematch.\" A pause. \"She will have one. Properly asked, it is a pleasure to give.\"" },
     LEARN("eberhart_x_placement", "sunny_x_placement"),
@@ -227,7 +227,7 @@ scene("talk_eberhart_post_placement", {
 scene("talk_eberhart_evening1", {
   steps: [
     ...OPEN("eberhart", "evening1", [
-      { text: (s) => MT("eberhart")(s) ? "In the dusk Eberhart stands beneath the main gate with one hand flat on the iron, as though taking its pulse." : "In the dusk a tall boy with a scar on his cheek stands beneath the main gate with one hand flat on the iron, as though taking its pulse." }]),
+      { text: (s) => MT("eberhart")(s) ? "In the dusk Eberhart stands beneath the main gate with one hand flat on the iron, as though taking its pulse." : "In the dusk a thickset boy with a scar through his eyebrow stands beneath the main gate with one hand flat on the iron, as though taking its pulse." }]),
     { say: "eberhart", text: "\"The gate is shut at ten, the porter says. I asked whether anybody checks it. He said, 'Who?'\" A pause. \"So. I do.\"" },
     LEARN("eberhart_x_checks_gate"),
     { say: "eberhart", text: "\"Rare Hall dined at half past six. There is a carpet in the dining room and a portrait of the Founder that is not like him. Yamaguchi talked through the soup. I did not mind the soup.\"" },
@@ -255,7 +255,7 @@ scene("talk_eberhart_evening1", {
 scene("talk_eberhart_day2", {
   steps: [
     ...OPEN("eberhart", "day2", [
-      { when: BOARD, text: (s) => MT("eberhart")(s) ? "Eberhart stands at the back of the crowd before the board with his arms folded, reading it from a distance at which most people would squint." : "A tall boy with a scar on his cheek stands at the back of the crowd before the board with his arms folded, reading it from a distance at which most people would squint." }]),
+      { when: BOARD, text: (s) => MT("eberhart")(s) ? "Eberhart stands at the back of the crowd before the board with his arms folded, reading it from a distance at which most people would squint." : "A thickset boy with a scar through his eyebrow stands at the back of the crowd before the board with his arms folded, reading it from a distance at which most people would squint." }]),
     { say: "eberhart", text: "\"The board has put me where the afternoon put me. Near the top of the bottom.\" He considers this. \"It is a fair description.\"" },
     { say: "eberhart", text: "\"Ranked play counts from today. Twenty places either way. People will challenge in the first hour as though the board were a train leaving.\"" },
     { when: NOT(KN("eberhart_x_scouts_first")), say: "eberhart", text: "\"I will challenge nobody today. I will watch three games and write down what I see. Tomorrow I will know whom to ask.\"" },
@@ -296,7 +296,7 @@ scene("talk_eberhart_classes", {
 scene("talk_eberhart_club_fair", {
   steps: [
     ...OPEN("eberhart", "club_fair", [
-      { when: FAIR, text: (s) => MT("eberhart")(s) ? "At the edge of the Club Fair Eberhart stands with four leaflets in his hand that he did not ask for, declining a fifth." : "At the edge of the Club Fair a tall boy with a scar on his cheek stands with four leaflets in his hand that he did not ask for, declining a fifth." }]),
+      { when: FAIR, text: (s) => MT("eberhart")(s) ? "At the edge of the Club Fair Eberhart stands with four leaflets in his hand that he did not ask for, declining a fifth." : "At the edge of the Club Fair a thickset boy with a scar through his eyebrow stands with four leaflets in his hand that he did not ask for, declining a fifth." }]),
     { when: FAIR, say: "eberhart", text: "\"There is no fencing club. I asked. I was offered the outdoor club, the swim squad and the theater. The theater said I had presence.\" Flatly: \"I declined presence.\"" },
     { when: NOT(FAIR), say: "eberhart", text: "\"The fair. There is no fencing club; I asked. I was offered the outdoor club, the swim squad and the theater. The theater said I had presence. I declined presence. Aldane has since offered the swim squad twice more.\"" },
     LEARN("eberhart_x_fences", "eberhart_3"),

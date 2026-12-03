@@ -366,7 +366,7 @@ scene("ferry_mikoto", {
   steps: [
     { when: (s)=>!!s.flags["met_mikoto"], jump: "again" },
     { text: "A thin boy in round glasses is addressing a gull." },
-    { text: "The gull has his sandwich. It sits on the rail, delicately lifting a corner of bread, while the boy holds out both hands as if to calm a small child. The sleeves of his red jacket hang down past his knuckles." },
+    { text: "The gull has his sandwich. It sits on the rail, delicately lifting a corner of bread, while the boy holds out both hands as if to calm a small child. The sleeves of his gold jacket hang down past his knuckles." },
     { say: "mikoto", alias: "Apologetic boy", text: "\"I'm sorry. I'm so sorry. It's just — that was my lunch. That was — I'm not angry. I just — sorry.\"" },
     LEARN("mikoto_x_apologizes"),
     { text: "The gull eats the sandwich." },
@@ -585,7 +585,7 @@ scene("chat_mikoto", {
         { flag: "chat_mikoto_r" },
         { flag: "mikoto_said_ebi" },
         REL("mikoto", "eberhart"),
-        NOTE("mikoto", "Shares Rare Hall 101 with Eberhart von Düsterwald, the tall boy who carried his trunk. Has already called him 'Ebi' by accident."),
+        NOTE("mikoto", "Shares Rare Hall 101 with Eberhart von Düsterwald, the thickset boy who carried his trunk. Has already called him 'Ebi' by accident."),
         { time: 2 }
       ] },
       { text: "\"You checked where we're allowed to stand. Do you check everything?\"", when: (s)=>!s.flags["chat_mikoto_1"] && FMET("mikoto")(s), steps: [
@@ -1297,7 +1297,7 @@ scene("ferry_eberhart", {
   steps: [
     { when: (s)=>!!s.flags["met_eberhart"], jump: "again" },
     { text: "The first-years' trunks are lashed in a stack against the forward bulkhead, under a tarpaulin that has come loose at one corner. Somebody is putting this right." },
-    { text: "He is tall and heavy in the shoulder, with cropped ash-blond hair and his red jacket buttoned to the throat, the blue collar squared. An old, straight scar runs across his left cheek." },
+    { text: "He is not tall, but he is nearly as wide as he is high: cropped dark hair, a heavy brow, red sleeves shoved up over thick arms, a gold medal on his shirt. An old, straight scar runs down through his left eyebrow." },
     { text: "He has a steamer trunk in both arms, a trunk with somebody else's initials on it, and he is waiting for the ship to finish rolling before he sets it down." },
     LEARN("eberhart_5"),
     { text: "The ship finishes. The trunk goes down without a sound. He moves it a finger's width with the side of his shoe, until its edge agrees with the one beneath." },
@@ -1638,7 +1638,7 @@ scene("isle_mikoto", {
     { when: (s)=>!!s.flags["isle_mikoto_done"], jump: "later" },
     { text: "On the steps of Rare Hall a thin boy in round glasses is standing beside the space where, evidently, a trunk used to be." },
     { show: "eberhart" },
-    { text: "He has a notebook open and a pencil on a string, and he is looking at the gap. A few steps off, a tall boy with a scar on his cheek is going in through the door with a trunk on his shoulder." },
+    { text: "He has a notebook open and a pencil on a string, and he is looking at the gap. A few steps off, a thickset boy with a scar through his eyebrow is going in through the door with a trunk on his shoulder." },
     LEARN("eberhart_5"),
     { when: (s)=>!s.flags["met_mikoto"], say: "mikoto", alias: "Apologetic boy", text: "\"Sorry — was that yours? No. No, it was mine. He's taken mine. Sorry. You're Rowan Vance, they read it out, I wrote it down.\"" },
     { when: (s)=>!s.flags["met_mikoto"], ...TELL("mikoto", "rowan_x_wildcard") },
@@ -1676,7 +1676,7 @@ scene("isle_mikoto", {
         LEARN("eberhart_6")
       ] }
     ] },
-    { text: "The tall boy comes out again, empty-handed, passes within a yard of you both, and picks up somebody else's trunk without breaking step." },
+    { text: "The thickset boy comes out again, empty-handed, passes within a yard of you both, and picks up somebody else's trunk without breaking step." },
     { say: "mikoto", text: "\"And there are placement duels this afternoon. On a real table, in a dome, with people. That's number one on my list of things that could go wrong. I asked when we're called and they said 'half past one, all of you at once', which is a time, which is worse.\"" },
     LEARN("mikoto_x_fears_real_table"),
     { when: (s)=>!!s.flags["placement_done"], say: "mikoto", text: "\"You've had yours. You're still walking about. That helps, actually. I'm going to look at you and think: he's still walking about.\"" },
@@ -1702,7 +1702,7 @@ scene("isle_eberhart", {
   steps: [
     { when: (s)=>!!s.flags["isle_eberhart_done"], jump: "later" },
     { text: "The trunks of Rare Hall stand in a row on the gravel before the door, and the row is getting shorter." },
-    { text: "A tall boy with cropped ash-blond hair, a scar across his left cheek and his red jacket buttoned to the throat comes down the steps empty-handed, takes the next one by both handles and lifts it as though it had asked him to." },
+    { text: "A thickset boy with cropped dark hair, a scar through his left eyebrow and the sleeves of his red jacket shoved up over his arms comes down the steps empty-handed, takes the next one by both handles and lifts it as though it had asked him to." },
     LEARN("eberhart_5"),
     { text: "A gray cat is asleep on the third step. He goes round it, each time, by exactly the same margin." },
     { when: (s)=>!s.flags["met_eberhart"], say: "eberhart", alias: "Boy with a scar", text: "\"Vance. You were read out on the Quad. The Wildcard.\"" },
