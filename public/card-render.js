@@ -40,7 +40,10 @@
   let GL = Object.create(null);          // Zeichen -> { d, a, path }
   const SPACE_U = 1000;
   // '*' ist in den Karten ein Aufzaehlungszeichen: im Template ein Symbol-Zeichen ohne Bild, belegt keine Breite.
+  // Am Zeilenanfang („* Text“) wird daraus ein Listenpunkt (siehe `paragraphs`/`drawBlock`): kleines Quadrat, haengender Einzug.
   const ZERO_WIDTH = '*';
+  const BUL_U = 1200;                         // Einzug des Listentexts (6 Schrift-Pixel); der Punkt ist 3×3 Schrift-Pixel gross
+  const BUL_SQ = [0, 200, 600, 600];          // Listenpunkt (x, y ab Grundlinie, Breite, Hoehe) in Font-Einheiten, mittig zur x-Hoehe
   // Geschuetzter Zwischenraum: so breit wie ein Leerzeichen, aber kein Umbruchpunkt (`wordsOf` trennt nur an ' ') und ohne Zeichen.
   // Er klebt Wendungen zusammen, die nicht ueber zwei Zeilen reissen sollen (card-render.json `glue`, siehe `glueText`).
   const NBSP = '\u00A0';
@@ -407,9 +410,15 @@
   // (der Text wurde dort nur zur Lesbarkeit umgebrochen), alle anderen sind echte Absaetze.
   function paragraphs(text, soft) {
     let t = String(text == null ? '' : text);
-    if (soft || OPT.nl === 'soft') t = t.replace(/ *\n */g, ' ');
-    else t = t.replace(/ +\n/g, ' ');
-    return t.split('\n').map(p => p.trim()).filter(Boolean).map(wordsOf);
+    if (soft || OPT.nl === 'soft') t = t.replace(/ *\n(?! *\* )/g, ' ');
+    else t = t.replace(/ +\n(?! *\* )/g, ' ');
+    // Zeilen, die mit „* “ beginnen, sind Listenpunkte: Marke abziehen, Absatz als `bullet` merken (haengender Einzug, Punkt vorn)
+    return t.split('\n').map(p => p.trim()).filter(Boolean).map(p => {
+      const b = /^\*\s+(?=\S)/.exec(p);
+      const w = wordsOf(b ? p.slice(b[0].length) : p);
+      if (b) w.bullet = true;
+      return w;
+    });
   }
   // Absatz -> Woerter { s, u, st }; `st` (Stil je Zeichen, Statusbegriffe) nur an Woertern mit Treffer
   function wordsOf(p) {
@@ -432,7 +441,7 @@
     const fits = pt => {
       const em = pt * PT, limitU = o.width * UPM / em;
       let n = 0;
-      for (const p of paras) n += wrapPara(p, limitU, space).length;
+      for (const p of paras) n += wrapPara(p, limitU - (p.bullet ? BUL_U : 0), space).length;
       const full = em * LINE_U / UPM;
       return (n - 1) * full * o.lineHeight + full <= o.height + 1e-6;   // die letzte Zeile zaehlt mit voller Hoehe
     };
@@ -457,8 +466,9 @@
     root.CardRender.last.pt = pt;
     const lines = [];
     for (const p of paras) {
-      const ls = wrapPara(p, limitU, spaceU);
-      ls.forEach((l, i) => { l.last = i === ls.length - 1; lines.push(l); });
+      const ind = p.bullet ? BUL_U : 0;
+      const ls = wrapPara(p, limitU - ind, spaceU);
+      ls.forEach((l, i) => { l.last = i === ls.length - 1; l.ind = ind; l.bul = !!ind && i === 0; lines.push(l); });
     }
     const pitch = em * LINE_U / UPM * (o.lineHeight || 1);
     const total = (lines.length - 1) * pitch + em * LINE_U / UPM;
@@ -478,9 +488,14 @@
       const gaps = l.words.length - 1;
       let gapU = spaceU;
       let lineU = l.u;
-      if (o.align === 'justify' && !l.last && gaps > 0) { gapU = (limitU - (l.u - gaps * spaceU)) / gaps; lineU = limitU; }
-      let x = x0;
-      if (o.align === 'center') x = x0 + (innerW - lineU * em / UPM) / 2;
+      const ind = l.ind || 0;
+      if (o.align === 'justify' && !l.last && gaps > 0) { gapU = (limitU - ind - (l.u - gaps * spaceU)) / gaps; lineU = limitU - ind; }
+      let x = x0 + ind * k;
+      if (o.align === 'center') x = x0 + ind * k + (innerW - ind * k - lineU * em / UPM) / 2;
+      if (l.bul) {   // Listenpunkt: harte Pixel-Raute (Quadrat) in der Textfarbe, an Rand der Box
+        ctx.setTransform(k, 0, 0, -k, x0 + OPT.dx, y);
+        ctx.fillRect(BUL_SQ[0], BUL_SQ[1], BUL_SQ[2], BUL_SQ[3]);
+      }
       for (let wi = 0; wi < l.words.length; wi++) {
         const word = l.words[wi];
         let ci = 0;

@@ -14020,6 +14020,8 @@ body:has(.modal-overlay) { --pz-tooltip-z: 10086; }
 .phase-end-check input { width: calc(12px * var(--board-scale)); height: calc(12px * var(--board-scale)); accent-color: var(--accent); cursor: pointer; }
 /* Beim Brettaufbau unsichtbar, bis die Lage der Leiste feststeht (app-board.jsx, `bereitMelden`): kein Hineingleiten */
 html:not([data-phase-bereit]) .phase-column { visibility: hidden; }
+/* Die Unterlagen (Platten) hinter der Leiste ebenso: sonst stehen zu Beginn leere Kaesten da, in die erst spaeter Phasen und Knoepfe einblenden */
+html:not([data-phase-bereit]) .phase-plate-a, html:not([data-phase-bereit]) .phase-plate-b { visibility: hidden; }
 .phase-column {
   /* ── EIGENER MASSSTAB (v805, Als Vorgabe 5.9.) ─────────────────────
      „Die Elemente fuer die Phase-Buttons (inklusive ihres neuen
@@ -25717,6 +25719,7 @@ body.pp-dialog-offen .skin-holo:not(.modal-overlay .skin-holo):not(.card-tooltip
 .tt-callout-titel { font-size: 12px; font-weight: 700; letter-spacing: .5px; margin-bottom: 4px; text-shadow: 1px 1px 0 #000; }
 .tt-textbox { padding: 9px 11px 10px; }
 /* Nummernmarke der Faehigkeitsstufen */
+.tt-punkt-marke { flex: none; width: 6px; height: 6px; margin-left: 2px; background: currentColor; align-self: center; }
 .tt-nummer {
   flex-shrink: 0; min-width: 22px; padding: 0 4px; text-align: center;
   font-size: 12px; font-weight: 700; color: var(--text); line-height: 1.5;

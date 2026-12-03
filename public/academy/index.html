@@ -64618,7 +64618,7 @@ function layout(n){ if (n <= 1) return [50]; if (n === 2) return [30, 70]; retur
 // Grundhöhe 82 % der früheren (damit Große hineinpassen); Faktoren je Figur: Baylee ist einen Kopf größer als alle, Inya und Georgie sind klein.
 const HEIGHT = { inya: .86, tomi: .92 };   // nur für die alten Porträts; die Pixel-Sprites haben ihre Größe selbst
 function actorHeight(n){ return n <= 2 ? 90 : n === 3 ? 82 : 72; }
-const PXH = 38, PXW = 32;   // höchster und breitester Sprite der Reihe (Rox 38 hoch, Victoria 32 breit), bestimmt die gemeinsame Pixelgröße
+const PXH = 39, PXW = 32;   // höchster und breitester Sprite der Reihe (Rafa 39 hoch, Victoria 32 breit), bestimmt die gemeinsame Pixelgröße
 function pxScale(n){ const st = $('cactors'), H = st.clientHeight || 400, Wd = st.clientWidth || 976; const frac = n <= 2 ? 0.9 : 0.84; return Math.max(2, Math.min(Math.floor(H * frac / PXH), Math.floor(Wd / Math.max(2, n) / PXW))); }
 function addActor(id){
   if (!id || id === 'rowan') return;

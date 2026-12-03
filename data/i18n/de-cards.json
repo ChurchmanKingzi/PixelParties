@@ -1497,7 +1497,7 @@
 },
 "Logan, the Investment Monkee": {
 "name": "Logan, der Investment-Monkee",
-"effect": "Du darfst einmal pro Zug eine beliebige Menge Gold ausgeben, um ebenso viele Investitionsmarker auf diesen Helden zu legen. Hast du irgendwann 0 Gold, entferne alle Investitionsmarker von diesem Helden. Am Ende deines Zuges darfst du einen dieser Effekte aktivieren:\n- Erhalte Gold in Höhe der Anzahl der Investitionsmarker auf diesem Helden.\n- Füge einem beliebigen Ziel auf dem Spielfeld Schaden in Höhe des Fünffachen der Anzahl der Investitionsmarker auf diesem Helden zu."
+"effect": "Du darfst einmal pro Zug eine beliebige Menge Gold ausgeben, um ebenso viele Investitionsmarker auf diesen Helden zu legen. Hast du irgendwann 0 Gold, entferne alle Investitionsmarker von diesem Helden. Am Ende deines Zuges darfst du einen dieser Effekte aktivieren:\n* Erhalte Gold in Höhe der Anzahl der Investitionsmarker auf diesem Helden.\n* Füge einem beliebigen Ziel auf dem Spielfeld Schaden in Höhe des Fünffachen der Anzahl der Investitionsmarker auf diesem Helden zu."
 },
 "Nimble Monkee": {
 "name": "Flinker Monkee",
@@ -2185,7 +2185,7 @@
 },
 "Waflav, the Metamorphing Monstrosity": {
 "name": "Waflav, die gestaltwandelnde Monstrosität",
-"effect": "Immer wenn dieser Held ein Ziel besiegt, lege 1 Evolutionsmarker auf ihn. Du darfst während deines Zuges 1 Evolutionsmarker von diesem Helden entfernen, um einen der folgenden Effekte zu aktivieren, aber jeder Effekt kann nur einmal pro Zug aktiviert werden:\n- Ziehe 3 Karten.\n- Lege eine zusätzliche Fähigkeit aus deinem Deck an diesen Helden an.\n- Lege bis zu 3 Fähigkeiten aus deiner Hand als zusätzliche Anlagen an diesen Helden an."
+"effect": "Immer wenn dieser Held ein Ziel besiegt, lege 1 Evolutionsmarker auf ihn. Du darfst während deines Zuges 1 Evolutionsmarker von diesem Helden entfernen, um einen der folgenden Effekte zu aktivieren, aber jeder Effekt kann nur einmal pro Zug aktiviert werden:\n* Ziehe 3 Karten.\n* Lege eine zusätzliche Fähigkeit aus deinem Deck an diesen Helden an.\n* Lege bis zu 3 Fähigkeiten aus deiner Hand als zusätzliche Anlagen an diesen Helden an."
 },
 "Censpartan War Counselor": {
 "name": "Censpartanischer Kriegsberater",
@@ -2964,7 +2964,7 @@
 },
 "Cyclson": {
 "name": "Cyclson",
-"effect": "Wenn diese Kreatur durch einen Kreatureneffekt besiegt wird, füge allen Zielen auf dem Spielfeld 100 Schaden zu. Zu Beginn jedes seiner Züge muss dein Gegner einen der folgenden Effekte wählen:\n- Wähle ein Ziel, das du kontrollierst, und füge ihm 150 Schaden zu.\n- Diese Kreatur wird besiegt."
+"effect": "Wenn diese Kreatur durch einen Kreatureneffekt besiegt wird, füge allen Zielen auf dem Spielfeld 100 Schaden zu. Zu Beginn jedes seiner Züge muss dein Gegner einen der folgenden Effekte wählen:\n* Wähle ein Ziel, das du kontrollierst, und füge ihm 150 Schaden zu.\n* Diese Kreatur wird besiegt."
 },
 "Dajan, Conqueror of the Treasure Cave": {
 "name": "Dajan, Eroberer der Schatzhöhle",
@@ -3966,7 +3966,7 @@
 },
 "Kit, the Shark Researcher": {
 "name": "Kit, der Haiforscher",
-"effect": "Immer wenn eine Fähigkeit an diesen Helden angelegt wird, darfst du eine Kreatur aus deinem Deck aufdecken und einen dieser Effekte wählen:\n- Füge die Kreatur deiner Hand hinzu.\n- Dein Gegner muss 2 Ziele wählen, die er kontrolliert, und ihnen 50 Schaden zufügen.\n- Dein Gegner muss eine zufällige Karte aus seiner Hand abwerfen.\nDu kannst jeden Effekt nur einmal pro Zug wählen. Wird die gewählte Kreatur nicht deiner Hand hinzugefügt, lege sie auf deinen Ablagestapel."
+"effect": "Immer wenn eine Fähigkeit an diesen Helden angelegt wird, darfst du eine Kreatur aus deinem Deck aufdecken und einen dieser Effekte wählen:\n* Füge die Kreatur deiner Hand hinzu.\n* Dein Gegner muss 2 Ziele wählen, die er kontrolliert, und ihnen 50 Schaden zufügen.\n* Dein Gegner muss eine zufällige Karte aus seiner Hand abwerfen.\nDu kannst jeden Effekt nur einmal pro Zug wählen. Wird die gewählte Kreatur nicht deiner Hand hinzugefügt, lege sie auf deinen Ablagestapel."
 },
 "Klaus' Mom": {
 "name": "Klaus' Mama",
@@ -4066,7 +4066,7 @@
 },
 "Liberation": {
 "name": "Befreiung",
-"effect": "Wähle einen der folgenden Effekte:\n- Wähle bis zu 3 Kreaturen aus deinem Ablagestapel ODER bis zu 3 deiner gelöschten Kreaturen und füge sie offen deiner Hand hinzu. Lösche diese Karte.\n- Übernimm dauerhaft die Kontrolle über alle Kreaturen, die dein Gegner kontrolliert und die ursprünglich dir gehörten."
+"effect": "Wähle einen der folgenden Effekte:\n* Wähle bis zu 3 Kreaturen aus deinem Ablagestapel ODER bis zu 3 deiner gelöschten Kreaturen und füge sie offen deiner Hand hinzu. Lösche diese Karte.\n* Übernimm dauerhaft die Kontrolle über alle Kreaturen, die dein Gegner kontrolliert und die ursprünglich dir gehörten."
 },
 "Life Serum": {
 "name": "Lebensserum",
@@ -5580,7 +5580,7 @@
 },
 "Tushu, the Knowledge Keeper": {
 "name": "Tushu, der Wissenshüter",
-"effect": "Du darfst einmal pro Zug 1 der folgenden Effekte aktivieren:\n- Wenn du in diesem Zug das nächste Mal einen Normalen Zauber spielst, darfst du ihn nach seiner Abwicklung als Schriftrollen-Token in die freie Unterstützungszone dieses Helden platzieren. Schriftrollen-Token zählen nicht als Kreaturen.\n- Du darfst einen Schriftrollen-Token löschen, und wenn du das tust, verwendet dieser Held diesen gelöschten Zauber sofort als zusätzliche Aktion, als hättest du ihn aus deiner Hand gespielt, falls möglich."
+"effect": "Du darfst einmal pro Zug 1 der folgenden Effekte aktivieren:\n* Wenn du in diesem Zug das nächste Mal einen Normalen Zauber spielst, darfst du ihn nach seiner Abwicklung als Schriftrollen-Token in die freie Unterstützungszone dieses Helden platzieren. Schriftrollen-Token zählen nicht als Kreaturen.\n* Du darfst einen Schriftrollen-Token löschen, und wenn du das tust, verwendet dieser Held diesen gelöschten Zauber sofort als zusätzliche Aktion, als hättest du ihn aus deiner Hand gespielt, falls möglich."
 },
 "Ultimate Destroyer Punch": {
 "name": "Ultimativer Zerstörerschlag",
@@ -5632,7 +5632,7 @@
 },
 "Vena, the Bounty Huntress": {
 "name": "Vena, die Kopfgeldjägerin",
-"effect": "Zu Beginn des Spiels, bevor beide Spieler ihre Starthände ziehen, wähle einen Helden, den dein Gegner kontrolliert. Du darfst einmal pro Zug 5 Gold ausgeben, um einen der folgenden Effekte zu aktivieren:\n- Füge diesem Helden 150 Schaden zu. Besiegt dieser Schaden das Ziel, wähle einen neuen Helden für die Effekte dieses Helden.\n- Wähle eine Karte in der Unterstützungszone dieses Helden und lege sie auf den Ablagestapel.\n- Betäube diesen Helden für 1 Zug."
+"effect": "Zu Beginn des Spiels, bevor beide Spieler ihre Starthände ziehen, wähle einen Helden, den dein Gegner kontrolliert. Du darfst einmal pro Zug 5 Gold ausgeben, um einen der folgenden Effekte zu aktivieren:\n* Füge diesem Helden 150 Schaden zu. Besiegt dieser Schaden das Ziel, wähle einen neuen Helden für die Effekte dieses Helden.\n* Wähle eine Karte in der Unterstützungszone dieses Helden und lege sie auf den Ablagestapel.\n* Betäube diesen Helden für 1 Zug."
 },
 "Vengeful Attack": {
 "name": "Rachsüchtiger Angriff",
@@ -5664,7 +5664,7 @@
 },
 "Von Pixmarck, the Iron Chancellor": {
 "name": "Von Pixmarck, der Eiserne Kanzler",
-"effect": "Haben beide Spieler am Ende deines Zuges mindestens 1 Kreatur unter ihrer Kontrolle, wählt jeder 1 seiner Kreaturen, und die Spieler tauschen die Kontrolle darüber und vertauschen dabei deren Unterstützungszonen."
+"effect": "Hat ein Spieler am Ende seines Zuges keinen Schaden an Zielen verursacht, die sein Gegner kontrolliert, darf er einen dieser Effekte wählen:\n* Wähle bis zu 2 Kreaturen, die dein Gegner kontrolliert, und übernimm dauerhaft die Kontrolle über sie.\n* Füge einem Ziel Schaden in Höhe von 50 mal der Anzahl der Kreaturen zu, die du kontrollierst. Dies zählt als Angriff."
 },
 "Voodoo Curse": {
 "name": "Voodoo-Fluch",
@@ -5796,7 +5796,7 @@
 },
 "Zwei, the Lucky Thief": {
 "name": "Zwei, der glückliche Dieb",
-"effect": "Du darfst einmal pro Zug eine Fähigkeit eines Helden wählen, den dein Gegner kontrolliert. Platziere sie auf eine Fähigkeit eines deiner Helden. Sie gilt als Kopie dieser Fähigkeit. Dies zählt als Anlegen einer Fähigkeit an diesen Helden. Am Ende des nächsten Zuges deines Gegners gib die Fähigkeit dem Helden deines Gegners zurück. Wird der Held deines Gegners besiegt oder ist seine Fähigkeit bereits auf Level 3, gib sie stattdessen in die Hand deines Gegners zurück."
+"effect": "Du darfst einmal pro Zug eine Fähigkeit eines Helden wählen, den dein Gegner kontrolliert. Platziere sie auf eine Fähigkeit eines deiner Helden. Sie gilt als Kopie dieser Fähigkeit. Dies zählt als Anlegen einer Fähigkeit an diesen Helden. Am Ende des nächsten Zuges deines Gegners gib die Fähigkeit dem Helden deines Gegners zurück. Wird der Held deines Gegners besiegt oder ist seine Fähigkeit bereits auf Level 3, lösche sie stattdessen."
 },
 "_archetypes": {
 "Aquatic": "Aquatisch",

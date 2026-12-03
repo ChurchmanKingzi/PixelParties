@@ -2645,6 +2645,9 @@ function DraggablePanel({ children, className, style, zielwahl }) {
       if (el) {
         const phone = !!(window.ppIsPhone && window.ppIsPhone());
         let p = _ppZielwahlLage(el, kst, phone);
+        // FEST (Al, 3.12.2026, Von Pixmarck: „hat man 2 Creatures ausgewaehlt, verschiebt sich der Dialog"): steht die Lage (drei Bilder ruhig), folgt das Fenster am Desktop NICHT mehr
+        // dem Rechteck der Ziel-Markierungen — es schrumpft mit jeder Abwahl/vollen Auswahl (die uebrigen Markierungen verschwinden) und das Fenster rutschte. Neu gemessen wird nur nach einer Fenstergroessen-Aenderung.
+        if (kst.fest && !phone && kst.letzteLage) p = kst.letzteLage;
         // KLEBRIG (Al, 2.12.2026, Mr. Jiggles: „springt erst an seine Position, wenn man zwei Ziele ausgewählt hat"): ist die Auswahl voll, verschwinden die
         // Ziel-Markierungen und die Lage fiele auf die Mitte zwischen den Helden zurück — das Fenster sprang. Einmal an den Zielen bestimmt, bleibt es dort.
         if (p) kst.letzteLage = p;
@@ -2714,7 +2717,7 @@ function DraggablePanel({ children, className, style, zielwahl }) {
     const phone = !!(window.ppIsPhone && window.ppIsPhone());
     let eingefroren = false;
     const plane = () => { if (phone && eingefroren) return; if (!raf) raf = requestAnimationFrame(setze); };
-    const planeNeu = () => { eingefroren = false; plane(); };
+    const planeNeu = () => { eingefroren = false; kst.fest = false; plane(); setTimeout(() => { kst.fest = true; }, 400); };
     setze();
     // ★ Als Befund 29.9. (Strongman-Zielwahl „blendet von links ein"): die
     // Box aendert ihre Breite noch NACH der ersten Messung (Schrift/Inhalt
@@ -2739,7 +2742,7 @@ function DraggablePanel({ children, className, style, zielwahl }) {
       if (sc0) { if (Math.abs(sc0.scrollTop - scrollZuletzt) < 0.5) scrollRuhe++; else { scrollRuhe = 0; scrollZuletzt = sc0.scrollTop; } }
       bilder++;
       const ruhig = !sc0 || scrollRuhe >= 20;
-      if ((stabil >= 3 || bilder > 30) && !bereitGemeldet) { bereitGemeldet = true; setBereit(true); }
+      if ((stabil >= 3 || bilder > 30) && !bereitGemeldet) { bereitGemeldet = true; kst.fest = true; setBereit(true); }
       if (hasCustomPosRef.current || (bereitGemeldet && ruhig) || bilder > (sc0 ? 150 : 30)) { fertig = true; eingefroren = true; setBereit(true); return; }
       stabilRaf = requestAnimationFrame(pruefeStabil);
     };
@@ -39080,8 +39083,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     const bereitMelden = (col, midY) => {
       if (wurzel.hasAttribute('data-phase-bereit')) return;
       const q = col.getBoundingClientRect();
-      const sig = Math.round(midY) + '|' + Math.round(q.left) + '|' + Math.round(q.top) + '|' + Math.round(q.width);
-      if (sig === bereitSig && q.width > 0) wurzel.setAttribute('data-phase-bereit', '1');
+      // Toleranz 1 px: ein Rundungsrest beim Brettaufbau (378 → 379) setzte die Wartezeit sonst von vorn.
+      const sig = [midY, q.left, q.top, q.width];
+      if (bereitSig && q.width > 0 && sig.every((v, i) => Math.abs(v - bereitSig[i]) <= 1)) wurzel.setAttribute('data-phase-bereit', '1');
       bereitSig = sig;
     };
     const bereitNetz = setTimeout(() => wurzel.setAttribute('data-phase-bereit', '1'), 1500);
@@ -39215,6 +39219,15 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     // Naht, ohne die beobachtete Box zu resizen — dieselbe Blindstelle,
     // die der Board-Scaler mit seinem scaleKick umgeht.
     const poll = setInterval(apply, 400);
+    // Beim Brettaufbau jedes Bild messen (hoechstens 1,6 s, endet sofort mit `data-phase-bereit`): die Leiste samt Platten erscheint schon im zweiten Bild, sobald ihre Lage zweimal gleich gemessen wurde.
+    let schnellRaf = 0;
+    const schnellEnde = Date.now() + 1600;
+    const schnellLauf = () => {
+      schnellRaf = 0;
+      apply();
+      if (!wurzel.hasAttribute('data-phase-bereit') && Date.now() < schnellEnde) schnellRaf = requestAnimationFrame(schnellLauf);
+    };
+    schnellRaf = requestAnimationFrame(schnellLauf);
     // Waagerechtes Scrollen (Flying-Island-Bretter) verschiebt den Clip
     // unter der stehenden Spalte weg — ohne diesen Lauscher liefe die
     // Platte davon.
@@ -39238,7 +39251,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       window.removeEventListener('resize', apply);
       if (center) center.removeEventListener('scroll', onScroll);
       if (scrollRaf) cancelAnimationFrame(scrollRaf);
-      clearInterval(poll);
+      clearInterval(poll); cancelAnimationFrame(schnellRaf);
       const st = document.documentElement.style;
       st.removeProperty('--phase-mid-y');
       st.removeProperty('--phase-fuge');
@@ -45830,6 +45843,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           ? `[data-${lbl === 'me' ? 'my' : 'opp'}-${/^(deleted|discard|deck|potion-deck)$/.test(v.pile) ? v.pile : 'discard'}]`
           : v.zoneType === 'surprise'
           ? `[data-surprise-zone][data-surprise-owner="${lbl}"][data-surprise-hero="${v.heroIdx}"]`
+          : (v.zoneType === 'ability' && v.zoneSlot != null && v.zoneSlot >= 0)   // eine ABILITY ZONE als Quelle (Zwei, the Lucky Thief)
+          ? `[data-ability-zone][data-ability-owner="${lbl}"][data-ability-hero="${v.heroIdx}"][data-ability-slot="${v.zoneSlot}"]`
           : (v.zoneSlot != null && v.zoneSlot >= 0)
             ? `[data-support-zone][data-support-owner="${lbl}"][data-support-hero="${v.heroIdx}"][data-support-slot="${v.zoneSlot}"]`
             : `[data-hero-zone][data-hero-owner="${lbl}"][data-hero-idx="${v.heroIdx}"]`;
@@ -45862,7 +45877,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           if (!q2.width) return null;
           return { ablageDx: (q2.left + q2.width / 2) - (q1.left + q1.width / 2), ablageDy: (q2.top + q2.height / 2) - (q1.top + q1.height / 2), ablageW: q2.width, ablageH: q2.height };
         })();
-        playAnimation(type, sel, { duration: ZONEN_ANIM_DAUER[type] || 1000, ...rest, ...(vonDaten || {}), ...(ablageDaten || {}), ankerSel: sel, eigeneSeite: owner === myIdx });
+        playAnimation(type, sel, { duration: ZONEN_ANIM_DAUER[type] || 1000, ...rest, ...(vonDaten || {}), ...(ablageDaten || {}), ...(rest.besitzer != null ? { cardbackUrl: (rest.besitzer === myIdx ? me : opp)?.cardback || '/cardback.png' } : null), ankerSel: sel, eigeneSeite: owner === myIdx });   // `besitzer`: Besitzer der fliegenden Karte → ihre Sleeve als Rückseite (Zwei, app-fx-77)
       }, window.ZONE_ANIM_MOUNT_DELAY_MS ?? 100);
     };
     // Applause Counter gestiegen: Klang + Abzeichen leuchtet kurz auf.
