@@ -274,6 +274,10 @@
     // Deckel 239–288 ab y = 137, die gestreiften Seitenrahmen 229–298 ab y = 141; Zeilen 9–10 bleiben ohnehin gesperrt.
     for (let x = 15; x <= 17; x++) { B[8 * F.w + x] = 0; TR[8 * F.w + x] = plank; }
     F.rects = (F.rects || []).concat([[239, 137, 50, 39], [229, 141, 70, 35]]);
+    // Dasselbe bei der breiten Luke am Bug (vier Schlitze): Bild x 221–307, y 489–531, gesperrt waren aber Zeile 30 ab y = 480
+    // (Spalten 14–18) und links daneben die ganze Kachel (13, 31). Beides freigeben, die Luke samt Streifenrahmen pixelgenau sperren.
+    for (const [x, y] of [[14, 30], [15, 30], [16, 30], [17, 30], [18, 30], [13, 31]]) { B[y * F.w + x] = 0; TR[y * F.w + x] = plank; }
+    F.rects = F.rects.concat([[221, 489, 87, 43]]);
     F.block = B; F.terr = TR;
     F.doors = (F.doors || []).concat([[13, 22, 'ferry__1', 0, -1]]);
     F.places = (F.places || []).filter(p => p.id !== 'ferry_bridge');
