@@ -45843,6 +45843,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           ? `[data-${lbl === 'me' ? 'my' : 'opp'}-${/^(deleted|discard|deck|potion-deck)$/.test(v.pile) ? v.pile : 'discard'}]`
           : v.zoneType === 'surprise'
           ? `[data-surprise-zone][data-surprise-owner="${lbl}"][data-surprise-hero="${v.heroIdx}"]`
+          : (v.zoneType === 'ability' && v.zoneSlot != null && v.zoneSlot >= 0)   // eine ABILITY ZONE als Quelle (Zwei, the Lucky Thief)
+          ? `[data-ability-zone][data-ability-owner="${lbl}"][data-ability-hero="${v.heroIdx}"][data-ability-slot="${v.zoneSlot}"]`
           : (v.zoneSlot != null && v.zoneSlot >= 0)
             ? `[data-support-zone][data-support-owner="${lbl}"][data-support-hero="${v.heroIdx}"][data-support-slot="${v.zoneSlot}"]`
             : `[data-hero-zone][data-hero-owner="${lbl}"][data-hero-idx="${v.heroIdx}"]`;

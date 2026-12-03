@@ -16941,7 +16941,12 @@ class GameEngine {
   }
 
   async actionMoveCard(cardInstance, toZone, toHeroIdx, toSlot, opts = {}) {
+    // ★ Zwei, the Lucky Thief: ein TRÄGER (geborgte Ability, `counters.zweiLeihe`), der das Brett vor der Rückgabe verlässt — die ECHTE Karte geht an ihren Besitzer (`_zwei-shared.js`).
+    const zweiE = cardInstance?.counters?.zweiLeihe, zweiVon = cardInstance?.zone;
     const r = await this._actionMoveCardKern(cardInstance, toZone, toHeroIdx, toSlot, opts);
+    if (zweiE && toZone !== zweiVon && (!this.cardInstances.includes(cardInstance) || cardInstance.zone !== zweiVon)) {
+      try { require('./_zwei-shared').traegerAbgang(this, cardInstance, toZone, zweiE); } catch (err) { console.error('[Zwei] Träger-Abgang:', err.message); }
+    }
     await this._nachAbgangAbarbeiten();   // v1365
     return r;
   }
@@ -30347,6 +30352,12 @@ this._deathWatch = (this._deathWatchStack || []).length
       } catch (err) {
         console.error('[Engine] ⚠️  Verzögerte Zauber abgebrochen — Zugübergabe läuft trotzdem weiter:', err.message);
         this.log('delayed_spells_aborted', { turn: this.gs.turn, reason: String(err.message || '').slice(0, 240) });
+      }
+      // ★ Zwei, the Lucky Thief: „At the end of your opponent's next turn, return the Ability to your opponent's Hero" — Datensätze in `gs._zweiLeihen` (`_zwei-shared.js`), eigenes Fangnetz.
+      try {
+        if (!_uebersprungen) await require('./_zwei-shared').faelligAbarbeiten(this);   // ein übersprungener Zug ist kein „next turn"
+      } catch (err) {
+        console.error('[Engine] ⚠️  Rückgabe geborgter Abilities abgebrochen — Zugübergabe läuft trotzdem weiter:', err.message);
       }
       try {
         await this._runPostChainActions();

@@ -24991,7 +24991,7 @@
     "hp": 400,
     "atk": 80,
     "cost": null,
-    "effect": "You may once per turn choose an Ability from a Hero your opponent controls. Place it on top of an Ability of one of your Heroes. It is treated as a copy of that Ability. This counts as attaching an Ability to that Hero. At the end of your opponent's next turn, return the Ability to your opponent's Hero. If the opponent's Hero is defeated or its Ability is already at level 3, return it to your opponent's hand instead.",
+    "effect": "You may once per turn choose an Ability from a Hero your opponent controls. Place it on top of an Ability of one of your Heroes. It is treated as a copy of that Ability. This counts as attaching an Ability to that Hero. At the end of your opponent's next turn, return the Ability to your opponent's Hero. If the opponent's Hero is defeated or its Ability is already at level 3, delete it instead.",
     "archetype": "",
     "setID": "PP MBS1",
     "banned": "",

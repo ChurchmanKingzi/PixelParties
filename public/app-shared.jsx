@@ -5051,6 +5051,14 @@ const ZONE_ANIM_SFX = {
     { name: 'booster_glitter',  opts: { rate: 1.15, volume: 0.45, delay: 380, category: null, dedupe: 250 } },
   ],
   // Von Pixmarck, the Iron Chancellor (app-fx-76): Kugel stürzt herab, Einschlag mit Stoßringen und Stahlspitzen.
+  // Zwei, the Lucky Thief (app-fx-77): Griff ab 0, Flug 200–720 ms, Landung 720 ms
+  zwei_klau: [
+    { name: 'ability_activate', opts: { rate: 1.4, volume: 0.45, delay: 0, category: null, dedupe: 250 } },
+    { name: 'projectile',       opts: { rate: 1.9, volume: 0.45, delay: 190, category: null, dedupe: 250 } },
+    { name: 'booster_glitter',  opts: { rate: 1.1, volume: 0.45, delay: 330, category: null, dedupe: 250 } },
+    { name: 'placement',        opts: { rate: 1.1, volume: 0.8, delay: 715, category: null, dedupe: 250 } },
+    { name: 'elem_holy',        opts: { rate: 1.6, volume: 0.35, delay: 740, category: null, dedupe: 250 } },
+  ],
   pixmarck_hieb: [
     { name: 'heavy_impact',     opts: { rate: 1.1, volume: 0.55, delay: 0, category: null, dedupe: 250 } },
     { name: 'projectile',       opts: { rate: 0.7, volume: 0.6, delay: 40, category: null, dedupe: 250 } },

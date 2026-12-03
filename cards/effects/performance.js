@@ -91,7 +91,8 @@ module.exports = {
       // v1352 (Als Ruling): kehrt Performance aus der Verwahrung zurueck
       // (Madame Guillotine), ist das KEIN Anlegen — kein Schaden. Die
       // Kopie-Wirkung darunter (Fighting-ATK usw.) laeuft trotzdem.
-      const hero = ctx._verwahrungRueckkehr ? null : ctx.attachedHero;
+      // Zwei, the Lucky Thief: ein geborgter Träger (`counters.zweiLeihe`) ist eine Kopie OHNE Anlegeschaden.
+      const hero = (ctx._verwahrungRueckkehr || ctx.card?.counters?.zweiLeihe) ? null : ctx.attachedHero;
       if (hero) {
         await ctx.dealDamage(hero, 50, undefined, { festesZiel: true });   // „the Hero you attach this Ability to": Preis des Anlegens (Als Ruling 9.10.)
       }
