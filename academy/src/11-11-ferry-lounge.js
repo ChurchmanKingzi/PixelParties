@@ -1905,7 +1905,7 @@ scene("ferry_livvie", {
       text: "At the galley end of the saloon, a very pale, thin girl with a glossy violet-black bob and two bright cyan hair clips is adding a column on a clipboard."
     },
     {
-      text: "Her red jacket has been mended at both elbows in slightly different wool. The galley hatch is six feet away, selling cinnamon rolls. She has not bought one."
+      text: "Her gold jacket has been mended at both elbows in slightly different wool. The galley hatch is six feet away, selling cinnamon rolls. She has not bought one."
     },
     {
       text: "She has not looked up. Her pencil moves down the clipboard in short, exact strokes, and every so often it stops and makes a very small tick."

@@ -585,7 +585,7 @@ const PL_OPP = {
     win: ["\"Well. That settles it.\" She agrees with it, and that is the end of the subject."],
     lose: ["\"That card was yours a minute ago.\" She hands it back across the table. \"I'd apologize, but you'd only think I meant it.\""] },
   dmitri: { full: "Dmitri Volkov",
-    look: "A hollow-eyed boy with a blanket over his red jacket sits down opposite and blinks at the dome lights as if they owed him money.",
+    look: "A hollow-eyed boy with a blanket over his gold jacket sits down opposite and blinks at the dome lights as if they owed him money.",
     lookMet: "Dmitri sits down opposite, blanket and all, and blinks at the dome lights as if they owed him money.",
     pre: ["\"My deck waits for the full moon.\" Slowly, as if each word were being paid for. \"It is broad daylight. We will see.\"", LEARN("dmitri_4", "dmitri_deck")],
     win: ["\"The moon was not up.\" He pulls the blanket closer. \"That is my excuse, and it is astronomy.\""],

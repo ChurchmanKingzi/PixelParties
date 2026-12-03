@@ -366,7 +366,7 @@ scene("ferry_mikoto", {
   steps: [
     { when: (s)=>!!s.flags["met_mikoto"], jump: "again" },
     { text: "A thin boy in round glasses is addressing a gull." },
-    { text: "The gull has his sandwich. It sits on the rail, delicately lifting a corner of bread, while the boy holds out both hands as if to calm a small child. The sleeves of his red jacket hang down past his knuckles." },
+    { text: "The gull has his sandwich. It sits on the rail, delicately lifting a corner of bread, while the boy holds out both hands as if to calm a small child. The sleeves of his gold jacket hang down past his knuckles." },
     { say: "mikoto", alias: "Apologetic boy", text: "\"I'm sorry. I'm so sorry. It's just — that was my lunch. That was — I'm not angry. I just — sorry.\"" },
     LEARN("mikoto_x_apologizes"),
     { text: "The gull eats the sandwich." },

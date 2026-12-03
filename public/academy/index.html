@@ -4438,7 +4438,7 @@ const PL_OPP = {
     win: ["\"Well. That settles it.\" She agrees with it, and that is the end of the subject."],
     lose: ["\"That card was yours a minute ago.\" She hands it back across the table. \"I'd apologize, but you'd only think I meant it.\""] },
   dmitri: { full: "Dmitri Volkov",
-    look: "A hollow-eyed boy with a blanket over his red jacket sits down opposite and blinks at the dome lights as if they owed him money.",
+    look: "A hollow-eyed boy with a blanket over his gold jacket sits down opposite and blinks at the dome lights as if they owed him money.",
     lookMet: "Dmitri sits down opposite, blanket and all, and blinks at the dome lights as if they owed him money.",
     pre: ["\"My deck waits for the full moon.\" Slowly, as if each word were being paid for. \"It is broad daylight. We will see.\"", LEARN("dmitri_4", "dmitri_deck")],
     win: ["\"The moon was not up.\" He pulls the blanket closer. \"That is my excuse, and it is astronomy.\""],
@@ -7277,7 +7277,7 @@ scene("ferry_mikoto", {
   steps: [
     { when: (s)=>!!s.flags["met_mikoto"], jump: "again" },
     { text: "A thin boy in round glasses is addressing a gull." },
-    { text: "The gull has his sandwich. It sits on the rail, delicately lifting a corner of bread, while the boy holds out both hands as if to calm a small child. The sleeves of his red jacket hang down past his knuckles." },
+    { text: "The gull has his sandwich. It sits on the rail, delicately lifting a corner of bread, while the boy holds out both hands as if to calm a small child. The sleeves of his gold jacket hang down past his knuckles." },
     { say: "mikoto", alias: "Apologetic boy", text: "\"I'm sorry. I'm so sorry. It's just — that was my lunch. That was — I'm not angry. I just — sorry.\"" },
     LEARN("mikoto_x_apologizes"),
     { text: "The gull eats the sandwich." },
