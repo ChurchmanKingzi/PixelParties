@@ -205,12 +205,13 @@ async function effektSchaden(ctx, engine, chooser, human, k) {
   await engine.alsAttackKette({ name: CARD_NAME, pi: chooser, heroIdx: k.hi, heroOwner: k.feld, ziele, resolve: async () => {
     schaden = DAMAGE_PER_CREATURE * zaehleKreaturen(engine, chooser);        // Stand nach den Attack-Fenstern
     const finalDmg = await engine._fireAttackDeclare(quelle, ziel, schaden);
-    // Animation `pixmarck_hieb` (app-fx-76): Groesse und Wucht wachsen mit der Zahl der Creatures (= Schaden / 50). Der Treffer sitzt beim Einschlag (~260 ms).
+    // Animation `pixmarck_hieb` (app-fx-76): Groesse und Wucht wachsen mit der Zahl der Creatures (= Schaden / 50). Der Treffer sitzt beim Einschlag (~420 ms).
     engine._broadcastEvent('play_zone_animation', {
       type: 'pixmarck_hieb', owner: ziel.owner, heroIdx: ziel.heroIdx, zoneSlot: ziel.type === 'hero' ? -1 : ziel.slotIdx,
-      staerke: Math.max(1, zaehleKreaturen(engine, chooser)), duration: 1000,
+      von: { owner: k.feld, heroIdx: k.hi },   // die Kugel fliegt vom schlagenden Helden zum Ziel (~420 ms)
+      staerke: Math.max(1, zaehleKreaturen(engine, chooser)), duration: 1200,
     });
-    await engine._delay(300);
+    await engine._delay(450);
     if (ziel.type === 'hero') {
       const th = gs.players[ziel.owner]?.heroes?.[ziel.heroIdx];
       if (th?.name && th.hp > 0) await engine.actionDealDamage(quelle, th, finalDmg, 'attack');

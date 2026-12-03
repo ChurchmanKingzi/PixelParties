@@ -5052,12 +5052,14 @@ const ZONE_ANIM_SFX = {
   ],
   // Von Pixmarck, the Iron Chancellor (app-fx-76): Kugel stürzt herab, Einschlag mit Stoßringen und Stahlspitzen.
   pixmarck_hieb: [
-    { name: 'projectile',       opts: { rate: 0.7, volume: 0.55, delay: 0, category: null, dedupe: 250 } },
-    { name: 'heavy_impact',     opts: { rate: 0.6, volume: 0.9, delay: 250, category: null, dedupe: 250 } },
-    { name: 'critical_strike',  opts: { rate: 0.8, volume: 0.6, delay: 262, category: null, dedupe: 250 } },
-    { name: 'slash',            opts: { rate: 0.55, volume: 0.5, delay: 275, category: null, dedupe: 250 } },
-    { name: 'elem_fire',        opts: { rate: 1.1, volume: 0.35, delay: 330, category: null, dedupe: 250 } },
+    { name: 'heavy_impact',     opts: { rate: 1.1, volume: 0.55, delay: 0, category: null, dedupe: 250 } },
+    { name: 'projectile',       opts: { rate: 0.7, volume: 0.6, delay: 40, category: null, dedupe: 250 } },
+    { name: 'heavy_impact',     opts: { rate: 0.6, volume: 0.9, delay: 410, category: null, dedupe: 0 } },
+    { name: 'critical_strike',  opts: { rate: 0.8, volume: 0.6, delay: 422, category: null, dedupe: 250 } },
+    { name: 'slash',            opts: { rate: 0.55, volume: 0.5, delay: 435, category: null, dedupe: 250 } },
+    { name: 'elem_fire',        opts: { rate: 1.1, volume: 0.35, delay: 490, category: null, dedupe: 250 } },
   ],
+
   guldefaber_gold: [
     { name: 'buff', opts: { rate: 1.3, volume: 0.6, delay: 0, category: null, dedupe: 250 } },
     { name: 'gold_gain', opts: { rate: 1.15, volume: 0.6, delay: 520, category: null, dedupe: 250 } },

@@ -1,11 +1,12 @@
 // app-fx-76: Von Pixmarck, the Iron Chancellor — „Der eiserne Schlag" (Pixelart-Leinwand, Rasterzelle = Hero-Pixel, 30 Bilder/s, feste Palette, Dither statt Alpha, kein Weichzeichner)
 //
 // ═════════════════════════════════════════════════════════════════
-//  pixmarck_hieb  (am Ziel; Dauer 1000 ms; `staerke` = Zahl der Creatures des Wählenden = Schaden / 50, 1..8 — die Größe und Wucht wachsen damit)
-//    0–260 ms     Eine eiserne Kanonenkugel (Radius 2 + 0,9 × Stärke Zellen) stürzt von schräg oben herab, Nachbilder (Dither) hinter ihr.
-//    260–360 ms   Einschlag: weißer Blitz (Größe ∝ Stärke), Stoßringe (zwei, ab Stärke 4 ein dritter, dicker), ein Kranz Stahlspitzen schießt radial heraus
+//  pixmarck_hieb  (am Ziel; Dauer 1200 ms; `staerke` = Zahl der Creatures des Wählenden = Schaden / 50, 1..8 — die Größe und Wucht wachsen damit)
+//    0–420 ms     Der schlagende Held (`von`, Von Pixmarck bzw. der Held des Wählenden) feuert: Mündungsblitz und Rauchkringel am Helden, die eiserne Kanonenkugel
+//                 (Radius 2 + 0,9 × Stärke Zellen) fliegt in flachem Bogen von ihm zum Ziel, Nachbilder (Dither) hinter ihr. Ohne `von` stürzt sie von oben herab.
+//    420–520 ms   Einschlag: weißer Blitz (Größe ∝ Stärke), Stoßringe (zwei, ab Stärke 4 ein dritter, dicker), ein Kranz Stahlspitzen schießt radial heraus
 //                 (8 + 2 × Stärke Spitzen, Länge ∝ Stärke — die Spitze der Pickelhaube), Funken und Eisensplitter fliegen im Bogen (10 + 6 × Stärke Teilchen).
-//    300–1000 ms  Ein dunkler Dither-Krater bleibt kurz liegen, Rauchkringel steigen auf, alles verblasst in Dither-Stufen.
+//    460–1160 ms  Ein dunkler Dither-Krater bleibt kurz liegen, Rauchkringel steigen auf, alles verblasst in Dither-Stufen.
 //  RÜCKFALL (`window.__ppFxAlt`, Retro): `quick_slash`. Kill-Schalter: `window.__ppFx76Aus`.
 // ═════════════════════════════════════════════════════════════════
 const PP_FX76_C = {
@@ -25,8 +26,11 @@ const ppFx76Teile = (sz) => {
     w: ppFx76Zufall(0, 6.2832), v: ppFx76Zufall(14, 34) * (0.7 + s * 0.09), hoch: ppFx76Zufall(10, 26) * (0.7 + s * 0.08),
     c: [C.gelb, C.orange, C.stahlHell, C.glanz, C.eisen2, C.creme][i % 6], gross: i % 5 === 0,
   }));
-  const rauch = Array.from({ length: 3 + Math.round(s * 0.8) }, (_, i) => ({ x: ppFx76Zufall(-R * 0.35, R * 0.35), ab: 330 + i * 55, r: ppFx76Zufall(1.5, 2.6) + s * 0.25 }));
-  return { s, hw, hh, R, spitzen, splitter, rauch, rb: 2 + 0.9 * s };
+  // Quelle der Kugel (Zellen): der Held, sonst oberhalb des Ziels
+  const hatVon = typeof p.vonDx === 'number';
+  const vx = hatVon ? sz.cx + p.vonDx / sz.S : sz.cx - hw * 1.1, vy = hatVon ? sz.cy + p.vonDy / sz.S : 1;
+  const rauch = Array.from({ length: 3 + Math.round(s * 0.8) }, (_, i) => ({ x: ppFx76Zufall(-R * 0.35, R * 0.35), ab: 490 + i * 55, r: ppFx76Zufall(1.5, 2.6) + s * 0.25 }));
+  return { s, hw, hh, R, spitzen, splitter, rauch, rb: 2 + 0.9 * s, vx, vy, hatVon };
 };
 
 /** Kanonenkugel: Eisenscheibe mit Schattierung und Glanzpunkt. */
@@ -41,19 +45,29 @@ function ppFx76Kugel(g, C, x, y, r, a) {
 
 const ppFx76Malen = (g, t, sz, te) => {
   const C = PP_FX76_C, cx = Math.round(sz.cx), cy = Math.round(sz.cy), hw = te.hw, hh = te.hh, s = te.s, R = te.R;
-  const aus = ppFx76Aus(t, 800, 1000);
-  const ZEIT_EINSCHLAG = 260;
+  const ZEIT_EINSCHLAG = 420;
+  const aus = ppFx76Aus(t, ZEIT_EINSCHLAG + 540, ZEIT_EINSCHLAG + 740);
 
-  // ── Kugel im Sturz, mit Nachbildern ──
+  // ── Mündungsblitz + Rauch am Helden ──
+  if (te.hatVon && t < 260) {
+    const f = ppFx76U(t, 0, 30) * ppFx76Aus(t, 40, 160);
+    if (f > 0) g.glow(te.vx, te.vy, 3 + te.rb * 1.4, 2.5 + te.rb * 1.1, [C.gold, C.creme, C.weiss], f, 0.9);
+    const k = ppFx76U(t, 30, 260);
+    if (k > 0 && k < 1) { const rr = 1.5 + k * (3 + te.rb * 0.8); g.ring(te.vx, te.vy - k * 3, Math.max(0.5, rr - 1.2), rr, k < 0.5 ? C.eisen2 : C.stahl, (1 - k) * 0.7); }
+  }
+
+  // ── Kugel im Flug (flacher Bogen), mit Nachbildern ──
   if (t < ZEIT_EINSCHLAG + 20) {
-    const x0 = cx - hw * 1.1, y0 = 1, x1 = cx, y1 = cy + hh * 0.05;
-    const f = Math.min(1, t / ZEIT_EINSCHLAG), e = f * f;                      // beschleunigt
+    const x0 = te.vx, y0 = te.vy, x1 = cx, y1 = cy + hh * 0.05, bogen = te.hatVon ? Math.min(hh * 1.1, Math.hypot(x1 - x0, y1 - y0) * 0.22) : 0;
+    const pos = (f) => { const e = te.hatVon ? f : f * f; return [x0 + (x1 - x0) * e, y0 + (y1 - y0) * e - Math.sin(Math.PI * e) * bogen]; };
+    const f = Math.min(1, t / ZEIT_EINSCHLAG);
     for (let k = 3; k >= 1; k--) {
-      const fk = Math.max(0, f - k * 0.06), ek = fk * fk;
-      if (fk <= 0) continue;
-      ppFx76Kugel(g, C, x0 + (x1 - x0) * ek, y0 + (y1 - y0) * ek, te.rb * (1 - k * 0.1), 0.28 / k + 0.06);
+      const fk = Math.max(0, f - k * 0.05); if (fk <= 0) continue;
+      const [qx, qy] = pos(fk);
+      ppFx76Kugel(g, C, qx, qy, te.rb * (1 - k * 0.1), 0.28 / k + 0.06);
     }
-    ppFx76Kugel(g, C, x0 + (x1 - x0) * e, y0 + (y1 - y0) * e, te.rb, 1);
+    const [bx, by] = pos(f);
+    ppFx76Kugel(g, C, bx, by, te.rb, 1);
   }
   const u = t - ZEIT_EINSCHLAG;
   if (u < 0) return;
@@ -106,11 +120,14 @@ const ppFx76Malen = (g, t, sz, te) => {
   });
 };
 
-const PpFx76 = ppR1Leinwand(ppFx76Malen, 1000, (p) => {
+const PpFx76 = ppR1Leinwand(ppFx76Malen, 1200, (p) => {
   const w = p.w || 64, h = p.h || 90, s = Math.max(1, Math.min(8, Math.round(p.staerke || 1)));
   const R = (w / 2) * (1.3 + 0.3 * s) * 1.12;                       // Reichweite in Bildschirmpixeln (+ Luft)
-  const oben = Math.max(h * 3.2, R * 0.9);
-  return { breite: R * 2, hoehe: oben + Math.max(h * 0.9, R * 0.55), ankerX: R, ankerY: oben };
+  const hat = typeof p.vonDx === 'number', vdx = hat ? p.vonDx : -w * 0.55, vdy = hat ? p.vonDy : -Math.max(h * 3.2, R * 0.9);
+  const vw = p.vonW || 60, vh = p.vonH || 90, lu = 10 + s * 3;
+  const l = Math.min(-R, vdx - vw * 0.7 - lu), r = Math.max(R, vdx + vw * 0.7 + lu);
+  const o = Math.min(-Math.max(h * 1.2, R * 0.7), vdy - vh * 0.7 - lu), u = Math.max(h * 0.9, R * 0.55, vdy + vh * 0.7 + lu);
+  return { breite: r - l, hoehe: u - o, ankerX: -l, ankerY: -o };
 }, { z: 10150, vorbereiten: ppFx76Teile });
 
 // ───────────────────────── Anmeldung ─────────────────────────

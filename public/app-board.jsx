@@ -39219,9 +39219,15 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     // Naht, ohne die beobachtete Box zu resizen — dieselbe Blindstelle,
     // die der Board-Scaler mit seinem scaleKick umgeht.
     const poll = setInterval(apply, 400);
-    // Beim Brettaufbau dichter messen (alle 100 ms, hoechstens 1,6 s): die Leiste samt Platten soll sofort erscheinen, sobald ihre Lage steht — nicht erst nach zwei 400-ms-Takten.
-    const schnell = setInterval(apply, 100);
-    const schnellEnde = setTimeout(() => clearInterval(schnell), 1600);
+    // Beim Brettaufbau jedes Bild messen (hoechstens 1,6 s, endet sofort mit `data-phase-bereit`): die Leiste samt Platten erscheint schon im zweiten Bild, sobald ihre Lage zweimal gleich gemessen wurde.
+    let schnellRaf = 0;
+    const schnellEnde = Date.now() + 1600;
+    const schnellLauf = () => {
+      schnellRaf = 0;
+      apply();
+      if (!wurzel.hasAttribute('data-phase-bereit') && Date.now() < schnellEnde) schnellRaf = requestAnimationFrame(schnellLauf);
+    };
+    schnellRaf = requestAnimationFrame(schnellLauf);
     // Waagerechtes Scrollen (Flying-Island-Bretter) verschiebt den Clip
     // unter der stehenden Spalte weg — ohne diesen Lauscher liefe die
     // Platte davon.
@@ -39245,7 +39251,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       window.removeEventListener('resize', apply);
       if (center) center.removeEventListener('scroll', onScroll);
       if (scrollRaf) cancelAnimationFrame(scrollRaf);
-      clearInterval(poll); clearInterval(schnell); clearTimeout(schnellEnde);
+      clearInterval(poll); cancelAnimationFrame(schnellRaf);
       const st = document.documentElement.style;
       st.removeProperty('--phase-mid-y');
       st.removeProperty('--phase-fuge');
