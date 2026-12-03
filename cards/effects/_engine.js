@@ -64792,14 +64792,21 @@ this._deathWatch = (this._deathWatchStack || []).length
     for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
       const hero = ps.heroes[hi];
       if (!hero?.name || hero.hp <= 0) continue;
-      if (!this._heroHasAscensionSkip(playerIdx, hi)) continue;
+      // ★ Skript-Flag `ascensionConditionLive: true` (Fern, the Liberated Fairy): die Karte prüft ihre eigene Bedingung (`ascensionCondition`) live — der Client
+      // bekommt sie hier als aufsteigbar gemeldet, ohne dass ein Hook `hero.ascensionReady` pflegen muss.
+      const _live = this.getAscendedFormsFor(hero.name).filter(n => {
+        const sk = loadCardEffect(n);
+        if (!sk?.ascensionConditionLive || typeof sk.ascensionCondition !== 'function') return false;
+        try { return !!sk.ascensionCondition(this.gs, playerIdx, hi, this, playerIdx); } catch { return false; }
+      });
+      if (!this._heroHasAscensionSkip(playerIdx, hi)) { if (_live.length > 0) raus[hi] = _live; continue; }
       // Die Namensbindung bleibt: nur Formen, die DIESEN Helden als
       // Basis nennen. Und die sechs Karten mit gedrucktem Verbot
       // fallen auch hier heraus — sonst boete die Oberflaeche einen
       // Aufstieg an, den der Server gleich wieder ablehnt.
       const formen = this.getAscendedFormsFor(hero.name)
         .filter(n => !this.isAscensionConditionUnskippable(n));
-      if (formen.length > 0) raus[hi] = formen;
+      if (formen.length > 0) raus[hi] = [...new Set([...formen, ..._live])];
     }
 
     return raus;

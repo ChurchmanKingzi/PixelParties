@@ -53,6 +53,8 @@ module.exports = {
   // „on top of a 'Fern, the Ship Slave' you control" steckt in der Formlinie (`getAscendedFormsFor`);
   // hier: mindestens 3 zahlbare Ausrüstungen an den anderen Helden. Geprüft VOR dem Hand-Splice —
   // ein abgelehnter Aufstieg frisst die Karte also nicht.
+  // Die Bedingung hängt am Brett (Ausrüstungen anderer Helden), nicht an einem Zähler am Helden: die Engine meldet sie dem Client live (`getAscensionSkipTargets`).
+  ascensionConditionLive: true,
   ascensionCondition(gs, pi, heroIdx, engine, hs) {
     const seite = hs ?? pi;
     if (gs.players[seite]?.heroes?.[heroIdx]?.name !== BASIS_NAME) return false;
