@@ -24,43 +24,78 @@ const PP_FX75_C = {
   rot: ppHex('#e92f38'), rotDunkel: ppHex('#b62600'), rotHell: ppHex('#ff6666'),
   gruen1: ppHex('#2f4e1d'), gruen2: ppHex('#5b9438'), gruen3: ppHex('#87cc00'), gruen4: ppHex('#cbff66'), beere: ppHex('#e92f38'),
   cyan: ppHex('#6be9fa'), taubenSchatten: ppHex('#b3f9cf'),
+  mattweiss: ppHex('#d2d2db'), grauBlau: ppHex('#9aa3b6'), grauDunkel2: ppHex('#59606e'), sandHell: ppHex('#c5b7a0'), sand: ppHex('#a89370'),
 };
 const ppFx75U = (t, von, bis) => Math.max(0, Math.min(1, (t - von) / (bis - von)));
 const ppFx75Aus = (t, ab, bis) => (t <= ab ? 1 : t >= bis ? 0 : 1 - (t - ab) / (bis - ab));
 const ppFx75Zufall = (a, b) => a + Math.random() * (b - a);
 const ppFx75Weich = (k) => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
 
-// Taube, 11 × 7 Zellen, blickt nach rechts. W = Gefieder, G = Schatten, K = Auge, O = Schnabel. Vier Bilder: Flügel oben, Mitte, unten, Mitte.
+// Taube, 18 × 13 Zellen, blickt nach rechts, mit Schattierung und Dither-Flügelspitzen. W/M/G/D = Gefieder hell → dunkel, K = Auge, O/Y = Schnabel, F = Füße.
+// Vier Flügelstellungen: oben, halbhoch, Mitte, unten (Flügel als Umriss mit Federspitzen; Bauch und Flügelunterseite gedithert).
 const PP_FX75_TAUBE = [
   [
-    '..WW.......',
-    '.WWWW......',
-    'WWWWW..WW..',
-    '.WWWWWWWKW.',
-    '..WWWWWWWWO',
-    '...GWWWWG..',
-    '.....GG....',
+    '...WMW............',
+    '....WMW...........',
+    '....GWMM..........',
+    '.....MWMMM........',
+    '.....GMWWWM.WWWW..',
+    '......MWWWWMWWKWY.',
+    '......GWWWWMWWWWO.',
+    '.WWWWWWMWWWMMWMW..',
+    'GMWWWWWGWWWGWMM...',
+    'DGMWMWMWGGGWMWM...',
+    '.....MWMFMFMWM....',
+    '.......GFGFG......',
+    '..................',
   ],
   [
-    '...........',
-    '...........',
-    '.......WW..',
-    'WWWWWWWWKW.',
-    '.WWWWWWWWWO',
-    '..GWWWWWG..',
-    '....GGG....',
+    '..................',
+    '..................',
+    '..................',
+    '..................',
+    '.WMWMMMMMMM.WWWW..',
+    '.GWMWMWWWWWMWWKWY.',
+    '...GMWWWWWWMWWWWO.',
+    '.WWWGGWWWWWMMWMW..',
+    'GMWWWWGGWWWGWMM...',
+    'DGMWMWMWGGGWMWM...',
+    '.....MWMFMFMWM....',
+    '.......GFGFG......',
+    '..................',
   ],
   [
-    '...........',
-    '.......WW..',
-    '......WWKW.',
-    '..WWWWWWWWO',
-    '.WWWWWWWG..',
-    'WWWWGGG....',
-    'WWW........',
+    '..................',
+    '..................',
+    '..................',
+    '..................',
+    '........MMM.WWWW..',
+    '......MMWWWMWWKWY.',
+    '....MMWWWWWMWWWWO.',
+    '.WWMWMWWWWWMMWMW..',
+    'GWMWMWWWWWWGWMM...',
+    'DGWGGGGGGGGWMWM...',
+    '.....MWMFMFMWM....',
+    '.......GFGFG......',
+    '..................',
+  ],
+  [
+    '..................',
+    '..................',
+    '..................',
+    '..................',
+    '........MMM.WWWW..',
+    '.......MWWWMWWKWY.',
+    '......WMWWWMWWWWO.',
+    '.WWWWWMWWWWMMWMW..',
+    'GMWWWWMWWWWGWMM...',
+    'DGMWMMWWWWGWMWM...',
+    '.....MMWWGFMWM....',
+    '....WMWMGGFG......',
+    '....GWGG..........',
   ],
 ];
-const PP_FX75_FLAP = [0, 1, 2, 1];
+const PP_FX75_FLAP = [0, 1, 2, 3, 2, 1];
 const PP_FX75_SIEGEL_KRONE = ['X.X.X', 'XXXXX'];
 const PP_FX75_SIEGEL_KREUZ = ['.X.', 'XXX', '.X.'];
 
@@ -75,8 +110,9 @@ function ppFx75SprGross(g, zeilen, pal, cx, cy, k, a, spiegeln) {
 }
 
 function ppFx75TaubenPalette(C, koenig, hinten) {
-  if (hinten) return { W: koenig ? C.hellGold : C.taubenSchatten, G: C.grau, K: C.dunkel, O: C.gold };
-  return { W: koenig ? C.creme : C.weiss, G: koenig ? C.gelb : C.pergamentSchatten, K: C.dunkel, O: C.gold };
+  const k = { K: C.dunkel, O: C.gold, Y: C.gelb, F: C.gold };
+  if (hinten) return koenig ? { ...k, W: C.pergament, M: C.sandHell, G: C.sand, D: C.holzDunkel } : { ...k, W: C.mattweiss, M: C.grauBlau, G: C.grauDunkel2, D: C.grauDunkel };
+  return koenig ? { ...k, W: C.creme, M: C.pergament, G: C.sandHell, D: C.sand } : { ...k, W: C.weiss, M: C.mattweiss, G: C.grauBlau, D: C.grauDunkel2 };
 }
 
 /** Taubenflug: Quelle → Bogen → Ellipsen-Umlauf um (ox, oy) → Ausstieg nach oben. Gibt { x, y, tiefe, dir } oder null (noch nicht gestartet). */
@@ -117,10 +153,10 @@ function ppFx75TaubeMalen(g, d, t, cfg, C, koenig, a, hinten) {
   if (hinten !== undefined && (p.tiefe < 0) !== hinten) return;
   const p2 = ppFx75TaubePos(d, Math.max(d.t0, t - 60), cfg) || p;
   const dir = (p.x - p2.x) >= 0 ? 1 : -1;
-  const frame = PP_FX75_FLAP[Math.floor((t + d.flapV * 25) / 90) % 4];
+  const frame = PP_FX75_FLAP[Math.floor((t + d.flapV * 25) / 80) % PP_FX75_FLAP.length];
   const dim = Math.max(0, 1 - Math.max(0, (t - cfg.faden) / 260));
   if (dim <= 0) return;
-  ppFx75SprGross(g, PP_FX75_TAUBE[frame], ppFx75TaubenPalette(C, koenig, p.tiefe < 0), p.x, p.y, cfg.K * (p.tiefe < 0 ? 0.85 : 1), a * dim, dir < 0);
+  ppFx75SprGross(g, PP_FX75_TAUBE[frame], ppFx75TaubenPalette(C, koenig, p.tiefe < 0), p.x, p.y, cfg.K >= 3 ? 2 : 1, a * dim, dir < 0);
 }
 
 /** Lorbeerkranz: `n` Blattpaare auf der Ellipse (cx, cy, rx, ry), Blatt k erscheint bei von + k·(bis−von)/n; `zerfall` (0..1) lässt die Blätter nach unten fallen. */
@@ -194,7 +230,7 @@ const ppFx75Teile = (sz) => {
   const vy = (typeof p.vonDx === 'number') ? sz.cy + p.vonDy / S : sz.cy - hh * 3.2;
   const vw = (p.vonW || 60) / S, vh = (p.vonH || 90) / S, K = Math.max(1, Math.min(3, Math.round(hw / 8)));
   const cfg = {
-    K, n: 7, t0: 90, versatz: 55, flug: 620, rx: hw * 1.3, ry: hh * 0.55, ox: sz.cx, oy: sz.cy - hh * 0.1, cx: sz.cx, omega: 0.0046,
+    K, n: 7, t0: 90, versatz: 55, flug: 620, rx: hw * 1.55, ry: hh * 0.62, ox: sz.cx, oy: sz.cy - hh * 0.12, cx: sz.cx, omega: 0.0046,
     exitAb: 1800, exitDauer: 520, exitHoch: hh * 3.6, faden: 2150,
   };
   const tauben = ppFx75TaubenAnlegen(cfg, (i) => ({ x: vx + (i - 3) * (vw * 0.12), y: vy - vh * 0.25 + (i % 3) * 1.5 }));
@@ -307,7 +343,7 @@ const PpFx75 = ppR1Leinwand(ppFx75Malen, 2500, (p) => {
 const ppFx75AnkunftTeile = (sz) => {
   const S = sz.S, C = PP_FX75_C, hw = Math.max(8, sz.hw || 11), hh = Math.max(10, sz.hh || 15);
   const K = Math.max(1, Math.min(3, Math.round(hw / 8)));
-  const cfg = { K, n: 5, t0: 0, versatz: 50, flug: 380, rx: hw * 1.25, ry: hh * 0.5, ox: sz.cx, oy: sz.cy - hh * 0.12, cx: sz.cx, omega: 0.0058, exitAb: 700, exitDauer: 400, exitHoch: hh * 3.2, faden: 1000 };
+  const cfg = { K, n: 5, t0: 0, versatz: 50, flug: 380, rx: hw * 1.45, ry: hh * 0.58, ox: sz.cx, oy: sz.cy - hh * 0.12, cx: sz.cx, omega: 0.0058, exitAb: 700, exitDauer: 400, exitHoch: hh * 3.2, faden: 1000 };
   const tauben = ppFx75TaubenAnlegen(cfg, (i) => ({ x: sz.cx + (i - 2) * hw * 0.9, y: sz.cy - hh * 3.0 - (i % 2) * 3 }));
   const blaetter = Array.from({ length: 16 }, (_, i) => ({ w: (i / 16) * 6.28, ab: 520 + (i % 5) * 40, c: [C.gruen2, C.gruen3, C.gruen4, C.gruen1][i % 4], v: ppFx75Zufall(6, 14) }));
   const glitzer = Array.from({ length: 9 }, (_, i) => ({ w: (i / 9) * 6.28 + 0.4, r: ppFx75Zufall(0.9, 1.5), ab: 380 + i * 55 }));

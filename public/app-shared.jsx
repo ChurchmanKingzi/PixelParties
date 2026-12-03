@@ -5029,8 +5029,14 @@ const ZONE_ANIM_SFX = {
   // Diplomacy (app-fx-75) — Flügelschlag des Schwarms (0–900 ms), Heiligenschein beim Kranz (~900 ms), das Siegel schlägt bei 1560 ms ein (dumpf + Funkeln), Licht und Abflug ab 1700 ms.
   diplomacy: [
     { name: 'ability_activate', opts: { rate: 1.25, volume: 0.5, delay: 0, category: null, dedupe: 250 } },
-    { name: 'elem_wind',        opts: { rate: 1.7, volume: 0.45, delay: 80, category: null, dedupe: 250 } },
-    { name: 'elem_wind',        opts: { rate: 2.0, volume: 0.35, delay: 480, category: null, dedupe: 250 } },
+    // Abflug des Schwarms: Luftstoß + Schwingenschlag, dann gestaffelte Flügelschläge (sieben Tauben starten im Abstand von 55 ms; `dedupe: 0`, sonst verschluckt der Filter sie)
+    { name: 'projectile',       opts: { rate: 1.6, volume: 0.6, delay: 40, category: null, dedupe: 0 } },
+    { name: 'slash',            opts: { rate: 2.0, volume: 0.5, delay: 80, category: null, dedupe: 0 } },
+    { name: 'elem_wind',        opts: { rate: 1.9, volume: 0.65, delay: 110, category: null, dedupe: 0 } },
+    { name: 'elem_wind',        opts: { rate: 2.1, volume: 0.55, delay: 200, category: null, dedupe: 0 } },
+    { name: 'elem_wind',        opts: { rate: 1.8, volume: 0.55, delay: 290, category: null, dedupe: 0 } },
+    { name: 'elem_wind',        opts: { rate: 2.0, volume: 0.45, delay: 390, category: null, dedupe: 0 } },
+    { name: 'elem_wind',        opts: { rate: 2.0, volume: 0.35, delay: 560, category: null, dedupe: 0 } },
     { name: 'elem_holy',        opts: { rate: 1.3, volume: 0.45, delay: 850, category: null, dedupe: 250 } },
     { name: 'booster_glitter',  opts: { rate: 0.95, volume: 0.4, delay: 1200, category: null, dedupe: 250 } },
     { name: 'placement',        opts: { rate: 0.65, volume: 0.95, delay: 1540, category: null, dedupe: 250 } },
