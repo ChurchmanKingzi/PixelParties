@@ -5050,6 +5050,14 @@ const ZONE_ANIM_SFX = {
     { name: 'summon',           opts: { rate: 1.3, volume: 0.45, delay: 200, category: null, dedupe: 250 } },
     { name: 'booster_glitter',  opts: { rate: 1.15, volume: 0.45, delay: 380, category: null, dedupe: 250 } },
   ],
+  // Von Pixmarck, the Iron Chancellor (app-fx-76): Kugel stürzt herab, Einschlag mit Stoßringen und Stahlspitzen.
+  pixmarck_hieb: [
+    { name: 'projectile',       opts: { rate: 0.7, volume: 0.55, delay: 0, category: null, dedupe: 250 } },
+    { name: 'heavy_impact',     opts: { rate: 0.6, volume: 0.9, delay: 250, category: null, dedupe: 250 } },
+    { name: 'critical_strike',  opts: { rate: 0.8, volume: 0.6, delay: 262, category: null, dedupe: 250 } },
+    { name: 'slash',            opts: { rate: 0.55, volume: 0.5, delay: 275, category: null, dedupe: 250 } },
+    { name: 'elem_fire',        opts: { rate: 1.1, volume: 0.35, delay: 330, category: null, dedupe: 250 } },
+  ],
   guldefaber_gold: [
     { name: 'buff', opts: { rate: 1.3, volume: 0.6, delay: 0, category: null, dedupe: 250 } },
     { name: 'gold_gain', opts: { rate: 1.15, volume: 0.6, delay: 520, category: null, dedupe: 250 } },

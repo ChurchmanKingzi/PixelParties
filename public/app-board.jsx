@@ -2645,6 +2645,9 @@ function DraggablePanel({ children, className, style, zielwahl }) {
       if (el) {
         const phone = !!(window.ppIsPhone && window.ppIsPhone());
         let p = _ppZielwahlLage(el, kst, phone);
+        // FEST (Al, 3.12.2026, Von Pixmarck: „hat man 2 Creatures ausgewaehlt, verschiebt sich der Dialog"): steht die Lage (drei Bilder ruhig), folgt das Fenster am Desktop NICHT mehr
+        // dem Rechteck der Ziel-Markierungen — es schrumpft mit jeder Abwahl/vollen Auswahl (die uebrigen Markierungen verschwinden) und das Fenster rutschte. Neu gemessen wird nur nach einer Fenstergroessen-Aenderung.
+        if (kst.fest && !phone && kst.letzteLage) p = kst.letzteLage;
         // KLEBRIG (Al, 2.12.2026, Mr. Jiggles: „springt erst an seine Position, wenn man zwei Ziele ausgewählt hat"): ist die Auswahl voll, verschwinden die
         // Ziel-Markierungen und die Lage fiele auf die Mitte zwischen den Helden zurück — das Fenster sprang. Einmal an den Zielen bestimmt, bleibt es dort.
         if (p) kst.letzteLage = p;
@@ -2714,7 +2717,7 @@ function DraggablePanel({ children, className, style, zielwahl }) {
     const phone = !!(window.ppIsPhone && window.ppIsPhone());
     let eingefroren = false;
     const plane = () => { if (phone && eingefroren) return; if (!raf) raf = requestAnimationFrame(setze); };
-    const planeNeu = () => { eingefroren = false; plane(); };
+    const planeNeu = () => { eingefroren = false; kst.fest = false; plane(); setTimeout(() => { kst.fest = true; }, 400); };
     setze();
     // ★ Als Befund 29.9. (Strongman-Zielwahl „blendet von links ein"): die
     // Box aendert ihre Breite noch NACH der ersten Messung (Schrift/Inhalt
@@ -2739,7 +2742,7 @@ function DraggablePanel({ children, className, style, zielwahl }) {
       if (sc0) { if (Math.abs(sc0.scrollTop - scrollZuletzt) < 0.5) scrollRuhe++; else { scrollRuhe = 0; scrollZuletzt = sc0.scrollTop; } }
       bilder++;
       const ruhig = !sc0 || scrollRuhe >= 20;
-      if ((stabil >= 3 || bilder > 30) && !bereitGemeldet) { bereitGemeldet = true; setBereit(true); }
+      if ((stabil >= 3 || bilder > 30) && !bereitGemeldet) { bereitGemeldet = true; kst.fest = true; setBereit(true); }
       if (hasCustomPosRef.current || (bereitGemeldet && ruhig) || bilder > (sc0 ? 150 : 30)) { fertig = true; eingefroren = true; setBereit(true); return; }
       stabilRaf = requestAnimationFrame(pruefeStabil);
     };

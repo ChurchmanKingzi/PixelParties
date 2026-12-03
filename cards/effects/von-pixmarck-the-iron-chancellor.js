@@ -16,6 +16,8 @@
 //  Effekten sind aus Sicht dieses Waehlenden gemeint. Das Heldenskript gehoert dem
 //  Kontrolleur Pixmarcks (er ist der Hook-Besitzer), gefragt wird aber der Waehlende.
 //  Ruht Pixmarck (tot, gefroren, betaeubt, negiert), passiert nichts.
+//  Ist nur EIN Effekt moeglich (Gegner ohne stehlbare Creature → Schaden; Waehlender ohne eigene Creature → Kontrolle), laeuft er ohne Auswahlmenue direkt
+//  (abbrechbar in der Zielwahl); ist keiner moeglich, wird der Effekt uebersprungen.
 //
 //  ── Bedingung („has not dealt any damage to targets their opponent controls") ──
 //  Engine-Flag `ps.dealtDamageToOpponent` (Spider Silk Bridge, Last Resort): gesetzt, sobald
@@ -171,7 +173,7 @@ async function effektKontrolle(ctx, engine, chooser, human) {
     let zone = zonen[0];
     if (zonen.length > 1) {
       const pick = await engine.promptGeneric(chooser, {
-        type: 'zonePick', zones: zonen, title: CARD_NAME, previewCardName: CARD_NAME,
+        type: 'zonePick', zones: zonen, title: CARD_NAME, previewCardName: inst.name,   // das Bild zeigt die Creature, die gerade verschoben wird
         description: `Place ${inst.name} into a Support Zone.`, cancellable: false, heroShortcut: true,
       });
       zone = zonen.find(z => z.heroIdx === pick?.heroIdx && z.slotIdx === pick?.slotIdx) || zonen[0];
@@ -203,10 +205,12 @@ async function effektSchaden(ctx, engine, chooser, human, k) {
   await engine.alsAttackKette({ name: CARD_NAME, pi: chooser, heroIdx: k.hi, heroOwner: k.feld, ziele, resolve: async () => {
     schaden = DAMAGE_PER_CREATURE * zaehleKreaturen(engine, chooser);        // Stand nach den Attack-Fenstern
     const finalDmg = await engine._fireAttackDeclare(quelle, ziel, schaden);
+    // Animation `pixmarck_hieb` (app-fx-76): Groesse und Wucht wachsen mit der Zahl der Creatures (= Schaden / 50). Der Treffer sitzt beim Einschlag (~260 ms).
     engine._broadcastEvent('play_zone_animation', {
-      type: 'quick_slash', owner: ziel.owner, heroIdx: ziel.heroIdx, zoneSlot: ziel.type === 'hero' ? -1 : ziel.slotIdx,
+      type: 'pixmarck_hieb', owner: ziel.owner, heroIdx: ziel.heroIdx, zoneSlot: ziel.type === 'hero' ? -1 : ziel.slotIdx,
+      staerke: Math.max(1, zaehleKreaturen(engine, chooser)), duration: 1000,
     });
-    await engine._delay(260);
+    await engine._delay(300);
     if (ziel.type === 'hero') {
       const th = gs.players[ziel.owner]?.heroes?.[ziel.heroIdx];
       if (th?.name && th.hp > 0) await engine.actionDealDamage(quelle, th, finalDmg, 'attack');
@@ -256,6 +260,14 @@ module.exports = {
       if (!kontrolleOffen && !schadenOffen) return;
 
       await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi, source: `pixmarck:${gs.turn}:${hi}` });
+
+      // Nur EIN Effekt moeglich → kein Auswahlmenue, er laeuft direkt (der Mensch kann ihn in der Zielwahl abbrechen). Keiner moeglich → oben schon uebersprungen.
+      if (kontrolleOffen !== schadenOffen) {
+        if (kontrolleOffen) await effektKontrolle(ctx, engine, chooser, human);
+        else await effektSchaden(ctx, engine, chooser, human, angreifer);
+        engine.sync();
+        return;
+      }
 
       const options = [];
       if (kontrolleOffen) options.push({
