@@ -989,6 +989,15 @@ function askName(){
       + '<p style="margin:18px 0 0">' + esc(L.closing) + '</p>'
       + '<p style="margin:6px 0 0;font-size:21px"><b>' + esc(L.signature[0]) + '</b><br><span style="font-size:17px">' + esc(L.signature[1]) + '</span></p>'
       + '<p style="text-align:center;margin:20px -32px 0;padding:14px 0 18px;position:sticky;bottom:0;background:#f1e6c3;border-top:2px solid #c8a85a"><button id="pnOk" style="font:inherit;font-size:28px;padding:12px 56px">Start</button></p></div>';
+    // Der Brief blendet sich ein statt aufzuploppen: dasselbe 4×4-Bayer-Raster wie beim Ortswechsel (bgDissolve), nur
+    // rückwärts — Rasterzelle = Pixelgröße der Figuren, je Stufe zwei Bilder im 30-Hz-Takt (~1 s), harte Kanten, kein Alpha.
+    // Los geht es erst über askName.fadeIn(), wenn der Start den Kartenaufbau hinter sich hat (initMap blockiert sonst den
+    // Hauptfaden und verschluckt Raster-Stufen).
+    { const card = o.firstChild, s = Math.max(2, Math.round(pxScale(1))), sz = (4 * s) + 'px ' + (4 * s) + 'px';
+      const setM = (k) => { const u = 'url(' + dissolveMask(s, k) + ')'; card.style.webkitMaskImage = card.style.maskImage = u; card.style.webkitMaskSize = card.style.maskSize = sz; };
+      let k = 16; setM(k);
+      const step = () => { if (!card.isConnected) return; k -= 1; if (k <= 0) { card.style.webkitMaskImage = card.style.maskImage = ''; return; } setM(k); setTimeout(step, 66); };
+      let go = false; askName.fadeIn = () => { if (go) return; go = true; setTimeout(step, 66); }; setTimeout(askName.fadeIn, 4000); }
     const clean = (v, d) => (v || '').replace(/[<>&]/g, '').trim().slice(0, 14) || d;
     const go = () => { S.vars = S.vars || {}; S.vars.pn = clean($('pnIn').value, 'Rowan'); S.vars.pl = clean($('plIn').value, 'Vance'); S.flags.pn_set = true; save(); renderTop(); unlockAudio(); sfx('reveal', .5); o.hidden = true; o.innerHTML = ''; o.style.background = ''; res(); };
     $('pnOk').onclick = go; for (const id of ['pnIn', 'plIn']) $(id).addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
@@ -1012,6 +1021,7 @@ function askName(){
   } finally {
     // Laufender Spielstand: die schwarze Ladeblende weg, sobald die Szene steht (auch wenn der Aufbau scheitert).
     const o = $('overlay'); if (!nameP && o && !o.firstChild) { o.hidden = true; o.style.background = ''; }
+    if (nameP && askName.fadeIn) askName.fadeIn();   // Kartenaufbau fertig: jetzt den Brief einblenden
   }
   if (nameP) await nameP;
   await conversation(async () => { const sc = arriveScene(); if (sc) await playScene(sc, true); }, []);
