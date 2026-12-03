@@ -5016,6 +5016,16 @@ const ZONE_ANIM_SFX = {
     { name: 'gold_gain',      opts: { rate: 1.1, volume: 0.6, delay: 700, category: null, dedupe: 250 } },
     { name: 'booster_glitter', opts: { rate: 1.0, volume: 0.5, delay: 900, category: null, dedupe: 250 } },
   ],
+  // Fans in High Positions (app-fx-74) — Jubel der Fans (Glitzer), zwei dumpfe Herzschläge (~760/930 ms), der Knall bei 1100 ms (Wiederbelebung, Aufstieg, Heilton), Glitzer danach.
+  fans_revive: [
+    { name: 'booster_glitter', opts: { rate: 0.9, volume: 0.45, delay: 120, category: null, dedupe: 250 } },
+    { name: 'heavy_impact',    opts: { rate: 0.45, volume: 0.55, delay: 760, category: null, dedupe: 250 } },
+    { name: 'heavy_impact',    opts: { rate: 0.4, volume: 0.7, delay: 930, category: null, dedupe: 250 } },
+    { name: 'revive',          opts: { rate: 1.0, volume: 0.9, delay: 1100, category: null, dedupe: 250 } },
+    { name: 'ascension',       opts: { rate: 1.1, volume: 0.6, delay: 1120, category: null, dedupe: 250 } },
+    { name: 'heal',            opts: { rate: 1.3, volume: 0.6, delay: 1300, category: null, dedupe: 250 } },
+    { name: 'booster_glitter', opts: { rate: 1.2, volume: 0.5, delay: 1500, category: null, dedupe: 250 } },
+  ],
   guldefaber_gold: [
     { name: 'buff', opts: { rate: 1.3, volume: 0.6, delay: 0, category: null, dedupe: 250 } },
     { name: 'gold_gain', opts: { rate: 1.15, volume: 0.6, delay: 520, category: null, dedupe: 250 } },

@@ -19,6 +19,7 @@
 //  • Das Fenster öffnet sich NACH Aufräumen, Extra Life und Surprise-Rettung (der Held WURDE
 //    besiegt, Ausrüstung/Anhängsel liegen in den Ablagen) und vor der Spielende-Prüfung: ist
 //    es der letzte Held, verhindert die Wiederbelebung die Niederlage.
+//  • Animation `fans_revive` (app-fx-74): Der Held bleibt bis zum Knall (1100 ms, `lebenNachMs`) sichtbar tot — Herzmonitor-Nulllinie, Fans, riesiges Herz —, dann kehrt er zurück.
 //  • „heal its HP completely": volle Max-HP; ein nicht heilbarer Held (Heilsperre) oder ohne
 //    max HP bekommt die Karte gar nicht erst angeboten (`canReviveHero`).
 // ═══════════════════════════════════════════
@@ -38,7 +39,7 @@ module.exports = {
   casterIsTarget: true,
   oncePerGame: true,
 
-  spellVisual: { impact: { type: 'love_burst' }, impactMs: 260 },
+  spellVisual: { impact: { type: 'fans_revive' }, impactMs: 260 },
 
   // Der Wirker liegt schon am Boden: die Engine lässt einen toten Helden sonst nie eine Attack wirken (`heroMeetsLevelReq`). Stufe der Karte ist 0 (Fighting) —
   // die einzige Voraussetzung ist Charme 3. Gilt nur im Besiegt-Fenster: die Karte ist nie proaktiv spielbar (`neverPlayable`).
@@ -61,7 +62,7 @@ module.exports = {
     if (!held?.name || held !== info.hero || held.hp > 0) return false;
 
     const ok = await engine.actionReviveHero(pi, info.heroIdx, held.maxHp || 400, {
-      source: CARD_NAME, animationType: 'love_burst', animDuration: 1500, heilt: true,
+      source: CARD_NAME, animationType: 'fans_revive', animDuration: 2700, lebenNachMs: 1100, animDelay: 1900, heilt: true,
     });
     if (!ok || held.hp <= 0) return false;
     engine.log('fans_in_high_positions', { player: gs.players[pi]?.username, hero: held.name, hp: held.hp });
