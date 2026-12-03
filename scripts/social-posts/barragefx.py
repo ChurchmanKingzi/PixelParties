@@ -546,7 +546,7 @@ class BarrageShow(CaptionMixin):
         if self.T_ARM + 1.5 <= t < self.T_ARM + 3.7 and int(t * 10) % 3:
             self.draw_text(canvas, 'UNHARMED!', 8, (540, 1010), color=(255, 244, 170), outline=(200, 30, 20), shadow=None)
         if t >= self.T_ARM + 2.6:
-            self.draw_text(canvas, 'WHICH HERO NEXT?', 5, (540, 1090), color=(255, 255, 255), outline=(20, 10, 30), shadow=None)
+            self.draw_text(canvas, "WHO'S NEXT?!", 7, (540, 1090), color=(255, 255, 255), outline=(20, 10, 30), shadow=None)
 
     def draw_front(self, canvas, f):
         t = f / float(self.fps)
