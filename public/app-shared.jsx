@@ -10159,6 +10159,14 @@ function TTText({ text, aktiv }) {
       {paras.map((p, i) => {
         const m = /^(\d+)\)\s*([\s\S]*)$/.exec(p);
         const abstand = i ? 8 : 0;
+        // „* Text“ = Listenpunkt: Pixel-Quadrat vorn, haengender Einzug (wie auf der Karte)
+        const pu = !m && /^\*\s+(\S[\s\S]*)$/.exec(p);
+        if (pu) return (
+          <div key={i} className="tt-punkt" style={{ marginTop: i ? 4 : 0, display: 'flex', gap: 8, alignItems: 'baseline' }}>
+            <span className="tt-punkt-marke" aria-hidden="true" />
+            <span>{ttQuoted(pu[1])}</span>
+          </div>
+        );
         if (!m) return <div key={i} style={{ marginTop: abstand }}>{ttQuoted(p)}</div>;
         // Ability auf dem Brett (`aktiv` = aktuelle Stufe): die Zeile der Stufe ist hervorgehoben, die anderen sind grau.
         const stufenKlasse = aktiv ? (parseInt(m[1], 10) === aktiv ? ' tt-stufe-aktiv' : ' tt-stufe-aus') : '';

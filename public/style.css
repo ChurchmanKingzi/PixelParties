@@ -25717,6 +25717,7 @@ body.pp-dialog-offen .skin-holo:not(.modal-overlay .skin-holo):not(.card-tooltip
 .tt-callout-titel { font-size: 12px; font-weight: 700; letter-spacing: .5px; margin-bottom: 4px; text-shadow: 1px 1px 0 #000; }
 .tt-textbox { padding: 9px 11px 10px; }
 /* Nummernmarke der Faehigkeitsstufen */
+.tt-punkt-marke { flex: none; width: 6px; height: 6px; margin-left: 2px; background: currentColor; align-self: center; }
 .tt-nummer {
   flex-shrink: 0; min-width: 22px; padding: 0 4px; text-align: center;
   font-size: 12px; font-weight: 700; color: var(--text); line-height: 1.5;

@@ -27425,3 +27425,9 @@ Legt sich ein LEBENDER Held selbst als Ausrüstung an einen anderen Helden (`_fe
 * **`ctx.attachedHero`** (`_wirtsHeld`): für Support-Karten eines solchen Platzes ist das das lebende ABBILD (`snap`), nicht der leere Platz — „Host must be alive"-Prüfungen der Anhängsel gehen deshalb durch. Beim Zurücklegen wird das Abbild unverändert zurückgespielt.
 * **„Would be sent to the discard pile"**: `_actionMoveCardKern` (Ziel `discard`) und `handleHeroDeathCleanup` (Wirt besiegt) rufen `zurueck()` der Karte zuerst auf (Marke `counters._fernAusgeruestet`); ist der Heimplatz belegt, läuft die Ablage wie gewohnt.
 * Wer „Heldenzone" meint, fragt weiter `hero.name`; ein leerer Platz mit `_fernVakant` zählt wie jeder verwaiste Platz als „kein Held da".
+
+### Kartentext: Listenpunkte `* ` (Von Pixmarck, Waflav, …)
+Eine Zeile, die im Effekttext mit `* ` beginnt, ist ein Listenpunkt: auf der Karte (`card-render.js`, `paragraphs`/`drawBlock`) ein 3×3-Pixel-Quadrat mit hängendem Einzug, im Tooltip (`TTText`, `.tt-punkt-marke`) ein Pixel-Quadrat. Früher stand `- ` am Zeilenanfang; neue Texte immer mit `* ` (Zeilenumbruch `\n` davor, kein Leerzeichen vor dem `*`).
+
+### Von Pixmarck, the Iron Chancellor — „either player's turn"
+`onTurnEnd` feuert für den Kontrolleur Pixmarcks; GEFRAGT wird der Spieler, dessen Zug endet (`gs.activePlayer`, auch Pixmarcks Gegner). Bedingung = Engine-Flag `ps.dealtDamageToOpponent` (einmal je Zugende eingefroren, `gs._pixmarckStand`). Als-Attack-Schlag: Quelle ist ein Held des Waehlenden (Pixmarck selbst, wenn der Waehlende ihn kontrolliert), `promptMultiTarget({ chooser })` + `alsAttackKette`.
