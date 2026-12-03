@@ -85,6 +85,16 @@ module.exports = {
       if (ps._oppHandInteractionLockedTurn === gs.turn) return;
       // Hand-locked controller can't add cards back.
       if (ps.handLocked) return;
+      // BORIS-SPERRE (Klausel 1, Autor 1.12.2026): steht beim Empfänger (dem Bestohlenen) ein wirksamer Boris, entfällt der ganze
+      // Effekt — kein Ansehen der Hand, kein Nehmen, kein Mischen, kein Einmal-Stempel. Der Trigger läuft als Hook, nicht über die
+      // Aktivierungsprüfung, die das Flag `stealsOpponentCards` sonst liest — deshalb hier ausdrücklich (wie Sid, Gather Intel).
+      if (engine.isBorisBlocked({ stealsOpponentCards: true }, pi)) {
+        engine.log('letter_of_misinformations_blocked', { player: ps.username, reason: 'boris' });
+        // Boris zeigt sich (2.12.2026) — nur wenn es in der Gegnerhand etwas zu nehmen gäbe.
+        if ((ops.hand || []).some(n => n !== CARD_NAME)) await engine.borisGreiftEin(pi, { art: 'hand', quelle: CARD_NAME });
+        engine.sync();
+        return;
+      }
 
       // Build the eligible-index list — every slot in opp's hand
       // except other copies of Letter of Misinformations (per card
@@ -212,6 +222,7 @@ module.exports = {
           [idxMap[i], idxMap[j]] = [idxMap[j], idxMap[i]];
         }
         const alt = arr.slice();
+        // engine-direkt-ok: Hand in place mischen (Inhalt unverändert) samt Umschlüsselung der handindizierten Marken wie `reorder_hand`
         for (let neu = 0; neu < arr.length; neu++) arr[neu] = alt[idxMap[neu]];
         for (const [fieldName] of (engine._handIndexedFields || [])) {
           const oldMap = ops[fieldName];

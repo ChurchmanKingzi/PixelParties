@@ -347,9 +347,7 @@ module.exports = {
         const freeSlot = slotIdx;
 
         // Place equipment
-        if (!ps.supportZones[heroIdx]) ps.supportZones[heroIdx] = [[], [], []];
-        if (_stapelPlatz >= 0) ps.supportZones[heroIdx][freeSlot].push(equipName);
-        else ps.supportZones[heroIdx][freeSlot] = [equipName];
+        engine.zoneEinsetzen(ps, heroIdx, freeSlot, equipName, { ersetzen: !(_stapelPlatz >= 0) });   // Pflicht-Stapelplatz: oben auflegen
 
         // Track card instance
         const inst = engine._trackCard(equipName, pi, 'support', heroIdx, freeSlot);

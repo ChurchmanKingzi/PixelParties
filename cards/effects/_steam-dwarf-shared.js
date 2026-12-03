@@ -150,10 +150,11 @@ function decreaseCreatureMaxHp(engine, inst, amount) {
   if (effective <= 0) return 0;
 
   const newMax = baseMax - effective;
+  // engine-direkt-ok: Baustein für die HP-KOSTEN der eigenen Kreatur (Steam Dwarf Diver, Selbstwirkung) und für Brewer NACH dessen Tor (`kreaturWertGesperrt`)
   inst.counters.maxHp = newMax;
 
   const curHp = inst.counters.currentHp ?? baseMax;
-  if (curHp > newMax) inst.counters.currentHp = newMax;
+  if (curHp > newMax) inst.counters.currentHp = newMax;   // engine-direkt-ok: wie oben (Klemmen auf das neue Maximum)
 
   engine.log('creature_max_hp_decrease', {
     card: inst.name,
@@ -181,10 +182,10 @@ function setCreatureHp(engine, inst, newHp) {
   } else if (delta < 0) {
     decreaseCreatureMaxHp(engine, inst, -delta);
     // Brewer sets *current* HP equal to target's new max too:
-    inst.counters.currentHp = newHp;
+    inst.counters.currentHp = newHp;   // engine-direkt-ok: Brewer fragt das Tor (`kreaturWertGesperrt`) vor diesem Aufruf
   } else {
     // Same max — at least top off current HP to match.
-    inst.counters.currentHp = newHp;
+    inst.counters.currentHp = newHp;   // engine-direkt-ok: Brewer fragt das Tor (`kreaturWertGesperrt`) vor diesem Aufruf
   }
   return delta;
 }

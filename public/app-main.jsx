@@ -1443,8 +1443,6 @@ function PlayScreen() {
       const mode = bgmSlug ? 'battle:' + bgmSlug : 'battle';
       if (window.__ppBgmLast !== mode) {
         window.__ppBgmLast = mode;
-        console.log('[bgm] Zustand: isCpuBattle =', gameState.isCpuBattle,
-          '| cpuBgm =', JSON.stringify(gameState.cpuBgm), '→ Modus', mode);
       }
       setBgmMode(mode);
     }
@@ -2929,10 +2927,6 @@ function MusicManager({ bgmMode }) {
     // weiter unten der Fallback auf das generische Kampfthema.
     const fadeIn = _bgmResolveTrack(target);
     if (!fadeIn) return;
-    if (String(target).startsWith('battle')) {
-      console.log('[bgm] switchTrack', JSON.stringify(currentTrack.current), '→',
-        JSON.stringify(target), '| src =', fadeIn.src || '(keine)');
-    }
     // While a fanfare is ducking the BGM (victory / defeat), don't
     // start ANY background music — the fanfare must play uninterrupted
     // by definition. Buffer the requested target on a global slot;
@@ -3704,6 +3698,8 @@ function App() {
         '.card-tooltip-info',
         '.board-tooltip',
         '.tooltip.card-tooltip',
+        // Kampagnen-Deck-Editor (Story-Modus und Pixel Academy): die feste Vorschauspalte scrollt selbst.
+        '.cmp-deck-side',
       ];
       for (const sel of selectors) {
         const els = document.querySelectorAll(sel);
@@ -3742,7 +3738,7 @@ function App() {
       // Die Kampagne faengt Escape selbst ab (Menue / Untermenues
       // schliessen). Ohne diese Ausnahme wuerde ein Escape mitten in
       // einer Szene den ganzen Story-Modus verlassen.
-      if (e.key === 'Escape' && !e.defaultPrevented && user && screen !== 'menu' && screen !== 'play' && screen !== 'deckbuilder' && screen !== 'campaign') {
+      if (e.key === 'Escape' && !e.defaultPrevented && user && screen !== 'menu' && screen !== 'play' && screen !== 'deckbuilder' && screen !== 'campaign' && screen !== 'academy') {
         setScreen('menu');
       }
     };
@@ -3811,6 +3807,7 @@ function App() {
           screen === 'rules' ? <RulesScreen /> :
           screen === 'puzzle-create' ? <PuzzleCreator /> :
           screen === 'campaign' ? <CampaignScreen /> :
+          screen === 'academy' ? <AcademyScreen /> :
           <MainMenu />}
       </GameErrorBoundary>
     </AppContext.Provider>

@@ -3,6 +3,13 @@
 //  BoardCard, BoardZone, animations, effects,
 //  prompts, and the main GameBoard component
 // ═══════════════════════════════════════════
+
+// Attribut-/HTML-Escaping für Bild-URLs, die per innerHTML in Animations-Elemente gesetzt werden.
+// Hülle/Sleeve-Werte kommen vom Gegner (Profil) — ein `"` darin würde sonst aus dem src-Attribut
+// ausbrechen (Stored XSS, Sicherheitsaudit 25.11.). Der Server prüft die Werte ebenfalls.
+function ppAttrEsc(v) {
+  return String(v == null ? '' : v).replace(/[&<>"'`]/g, c => '&#' + c.charCodeAt(0) + ';');
+}
 const { useState, useEffect, useRef, useCallback, useMemo, useContext, useLayoutEffect } = React;
 const { api, emitSocket, socket, AppContext, CardMini, CardFoil, FoilBrettContext,
         cardImageUrl, skinImageUrl, typeColor, typeClass, CARDS_BY_NAME, SKINS_DB,
@@ -148,7 +155,7 @@ let _isDraggingCard = false;
 // Tooltips. Hier wird der zuletzt gesetzte Stand gemerkt, damit die
 // Abzeichen genau denselben wieder aufrufen koennen.
 // v881 (Als Befund): Die Status-Abzeichen liegen AUF der Karte. Beim
-// Wechsel Karte ↔ Abzeichen feuern `mouseLeave` und `mouseEnter` in
+// Wechsel Karte / Abzeichen feuern `mouseLeave` und `mouseEnter` in
 // wechselnder Reihenfolge; kam das Leave der Karte NACH dem Enter des
 // Abzeichens, loeschte es den gerade neu gesetzten Tooltip und nichts
 // holte ihn zurueck. Statt die Reihenfolge zu erraten, sperren die
@@ -328,7 +335,11 @@ function besterEquipHeldRabatt(me, handIdx) {
  *  (`canEquipToHero` im Skript: Crusader's, Race Boats, Lunatic Cycle …) die erlaubten eigenen Helden in
  *  `equipEligibleHeroes`; fuer alles andere (und fuer fremde Seiten) gibt es keine Einschraenkung. */
 function equipHeldErlaubt(gameState, myIdx, cardName, ownerIdx, heroIdx) {
-  if (ownerIdx !== myIdx) return true;
+  if (ownerIdx !== myIdx) {
+    // Freiseitige Ausruestung mit eigener Regel (Race Boats, Crusader's …): erlaubte Helden der Gegnerseite (`equipEligibleOppHeroes`).
+    const erlaubtOpp = ((gameState && gameState.equipEligibleOppHeroes) || {})[cardName];
+    return !Array.isArray(erlaubtOpp) || erlaubtOpp.includes(heroIdx);
+  }
   const erlaubt = ((gameState && gameState.equipEligibleHeroes) || {})[cardName];
   return !Array.isArray(erlaubt) || erlaubt.includes(heroIdx);
 }
@@ -390,6 +401,8 @@ function equipStapelVersatz(n) {
 
 function applyCrystalCostMods(me, cardName, baseCost) {
   if (!me) return baseCost;
+  // Race Boat Captain (Spiegel von `kapitaenPreis`, _race-boat-shared.js): ein Captain auf meinem Brett setzt den Preis jedes Race Boats auf 4 — VOR Rusting Crystal.
+  if (/\bRace Boat$/.test(cardName || '') && baseCost != null && (me.supportZones || []).some(z => Array.isArray(z) && z.some(sl => Array.isArray(sl) && sl.includes('Race Boat Captain')))) baseCost = 4;
   // Welle 11 (Q58): zwei Rusting Crystals auf der Hand verteuern einander (je Kopie zaehlt die andere als „anderes Artefakt").
   if ((me.hand || []).filter(n => n === 'Rusting Crystal').length < (cardName === 'Rusting Crystal' ? 2 : 1)) return baseCost;
   if (_meControlsBigGwenGuard(me)) return baseCost;
@@ -416,7 +429,7 @@ function ZaehlZahl({ wert }) {
 }
 window.ZaehlZahl = ZaehlZahl;
 
-function BoardCard({ cardName, faceDown, flipped, label, hp, maxHp, atk, hpPosition, style, noTooltip, skins, tooltipCardOverride, tooltipDarunter, tooltipDarunterTitel, inheritedEffects, copiedHeroes, revealTooltipWhenFaceDown, abilities, orbs, effectiveLevel, stampBonus, showLevelBadge, handLevel, handCost, handNotes, abilityLevel, rarity: rarityProp, children }) {
+function BoardCard({ cardName, faceDown, flipped, label, hp, maxHp, atk, hpPosition, style, noTooltip, skins, tooltipCardOverride, tooltipDarunter, tooltipDarunterTitel, inheritedEffects, copiedHeroes, revealTooltipWhenFaceDown, abilities, orbs, effectiveLevel, stampBonus, showLevelBadge, handLevel, handCost, handNotes, abilityLevel, liveCounters, rarity: rarityProp, children }) {
   const card = faceDown ? null : CARDS_BY_NAME[cardName];
   // Rarity der Karteninstanz (Prop vor card.rarity; Test-Schalter ?rarity=… vor beidem). Auf dem Brett und in der Hand nur als Standbild (CardFoil, FoilBrettContext).
   const rar = faceDown ? 'common' : ppRarityOf(card, rarityProp);
@@ -467,12 +480,14 @@ function BoardCard({ cardName, faceDown, flipped, label, hp, maxHp, atk, hpPosit
     if (!tooltipBase) return null;
     const hasLiveAbilities = Array.isArray(abilities) && abilities.length > 0;
     const hasLiveOrbs = Array.isArray(orbs) && orbs.length > 0;
-    if (hp == null && maxHp == null && atk == null && effectiveLevel == null && (!inheritedEffects || inheritedEffects.length === 0) && (!copiedHeroes || copiedHeroes.length === 0) && !hasLiveAbilities && !hasLiveOrbs && !(handNotes && handNotes.length) && abilityLevel == null) return tooltipBase;
+    if (hp == null && maxHp == null && atk == null && effectiveLevel == null && (!inheritedEffects || inheritedEffects.length === 0) && (!copiedHeroes || copiedHeroes.length === 0) && !hasLiveAbilities && !hasLiveOrbs && !(handNotes && handNotes.length) && abilityLevel == null && !(liveCounters && liveCounters.length)) return tooltipBase;
     return {
       ...tooltipBase,
       _liveHp:    hp    != null ? hp    : tooltipBase._liveHp,
       _liveMaxHp: maxHp != null ? maxHp : tooltipBase._liveMaxHp,
       _liveAtk:   atk   != null ? atk   : tooltipBase._liveAtk,
+      // Zähler der Karte auf dem Brett (Bunny Bombs: Bomb Counters …): `[{ key, label, value }]` aus `ppZaehlerListe(counters)` — stehen im Tooltip neben HP und Stufe.
+      _liveCounters: (liveCounters && liveCounters.length) ? liveCounters : tooltipBase._liveCounters,
       // Lethe pile-stamp aware level — feeds CardTooltipContent's
       // stats line so the hover preview shows the effective Lv (with
       // a "(+N)" suffix when the bonus is non-zero).
@@ -902,13 +917,19 @@ function goldSelfFinanced(ps, cardName) {
   return !!cardName && (ps?.goldSelfOverdraftCards || []).includes(cardName);
 }
 /** G1 (A09-11): Kann der Spieler `preis` Gold zahlen? Goldsperre (`goldLocked`, Golden Arrow: "cannot spend Gold"): Kosten > 0 nie,
- *  Kosten 0 immer - sonst wie bisher (Kontostand + Kreditrahmen, Selbstfinanzierer). Spiegelt `engine.canAffordGold`. */
+ *  Kosten 0 immer - sonst wie bisher (Kontostand + Kreditrahmen, Selbstfinanzierer). Spiegelt `engine.canAffordGold`.
+ *  Kent-Ruling 2.12.2026: Kents Kredit gibt es nur bei Gold >= 0 — der Server schickt `goldOverdraft` im Minus deshalb als 0
+ *  (`goldOverdraftLimit`); hier zusaetzlich abgesichert, damit im Minus nichts mit Kosten > 0 hell bleibt (ausser
+ *  Selbstfinanzierern wie „Debt-O-Tron Damage Fees"). Kosten-0-Karten (Debt-O-Tron-Modelle) bleiben spielbar. */
 function goldKannZahlen(ps, cardName, preis) {
   const p = Math.max(0, Number(preis) || 0);
   if (p <= 0) return true;
   if (ps?.goldLocked) return false;
   if (goldSelfFinanced(ps, cardName)) return true;
-  return (Math.max(0, ps?.gold || 0) + (ps?.goldOverdraft || 0)) >= p;
+  const gold = ps?.gold || 0;
+  if (gold >= p) return true;
+  if (gold < 0) return false;
+  return (gold + (ps?.goldOverdraft || 0)) >= p;
 }
 function formatGold(v) {
   const n = Number(v) || 0;
@@ -1558,7 +1579,6 @@ function OppDrawAnimCard({ id, startX, startY, endX, endY, cardName, cardbackUrl
     if (window.PP_ZONE_WATCH) an.push('PP_ZONE_WATCH (Zonen-Renderstelle)');
     if (window.PP_FLIGHT_WATCH) an.push('PP_FLIGHT_WATCH (Flug-Neustarts)');
     if (an.length) console.log('%c[Diagnose] AKTIV: ' + an.join(', '), 'color:#c7855b;font-weight:bold');
-    else console.log('[Diagnose] keine Browser-Sonde aktiv — ?watch=alle an die Adresse haengen.');
   } catch (e) { /* egal */ }
 })();
 
@@ -2538,16 +2558,18 @@ const ZW_RAND = 10;
 function _ppZielwahlLage(el, st, phone) {
   const sc = document.querySelector('.board-center');
   if (!sc) return null;
-  let l = Infinity, t = Infinity, rr = -Infinity, b = -Infinity, nurHelden = true;
+  let l = Infinity, t = Infinity, rr = -Infinity, b = -Infinity, mitHelden = false;
   sc.querySelectorAll(ZW_ZIEL_SEL).forEach((z) => {
     if (el.contains(z)) return;
     const q = _ppUnskaliertesRechteck(z);
     if (!q.height || !q.width) return;
-    if (!z.hasAttribute('data-hero-zone')) nurHelden = false;
+    if (z.hasAttribute('data-hero-zone')) mitHelden = true;
     l = Math.min(l, q.left); t = Math.min(t, q.top); rr = Math.max(rr, q.right); b = Math.max(b, q.bottom);
   });
   if (!isFinite(l)) return null;
-  if (!phone && nurHelden) return null;
+  // Desktop: steht unter den Zielen auch nur EIN Held, bleibt das Fenster zwischen den mittleren Helden (Al, 2.12.2026, Mr. Jiggles: „Helden UND Kreaturen" —
+  // das Rechteck aller Ziele reichte bis zur oberen Kreaturenreihe, das Fenster sass viel zu weit oben). Nur reine Nicht-Helden-Zielwahlen setzen sich an die Ziele.
+  if (!phone && mitHelden) return null;
   const pr = el.getBoundingClientRect();
   const ph = pr.height;
   const bandT = (phone ? _ppCamVarPx('--mob-opphand-h') : 0) + ZW_RAND, bandB = window.innerHeight - (phone ? _ppCamVarPx('--mob-mehand-h') : 0) - ZW_RAND;
@@ -2574,6 +2596,30 @@ function _ppZielwahlLage(el, st, phone) {
   return { x: xMin <= xMax ? Math.max(xMin, Math.min(xMax, x0)) : (scr.left + scr.right) / 2, y, luecke: 8 };
 }
 
+/** Karte LINKS NEBEN dem Fenster derselben Hülle (`.deck-viewer-modal` als nächstes Geschwister), so hoch wie dieses: die Breite folgt der Fensterhöhe im Kartenformat 5:7.
+ *  Gemessen wird nur bei Größenänderung (ResizeObserver) — Karte und Fenster liegen in EINER verschiebbaren Hülle, beim Ziehen gibt es also keinen Versatz. */
+function SeitenKarte({ cardName }) {
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    const fenster = el && el.nextElementSibling;
+    if (!fenster) return;
+    const messen = () => { const h = fenster.offsetHeight; if (h > 0) el.style.width = Math.round(h * 5 / 7) + 'px'; };
+    messen();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(messen);
+    ro.observe(fenster);
+    return () => ro.disconnect();
+  }, [cardName]);
+  return (
+    <div ref={ref} style={{ position: 'relative', flexShrink: 0, alignSelf: 'stretch', width: 0, maxWidth: 'calc(28 * var(--vw))', borderRadius: 4, overflow: 'hidden', boxShadow: '0 0 0 3px var(--bg4)' }}
+      onMouseEnter={() => { _boardTooltipLocked = true; setBoardTooltip(CARDS_BY_NAME[cardName]); }}
+      onMouseLeave={() => { _boardTooltipLocked = false; setBoardTooltip(null); }}>
+      <img src={cardImageUrl(cardName)} alt={cardName} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} draggable={false} />
+    </div>
+  );
+}
+
 function DraggablePanel({ children, className, style, zielwahl }) {
   const [pos, setPos] = useState({ x: 0, y: 0 });
   const [dragging, setDragging] = useState(false);
@@ -2598,7 +2644,11 @@ function DraggablePanel({ children, className, style, zielwahl }) {
       const el = panelRef.current;
       if (el) {
         const phone = !!(window.ppIsPhone && window.ppIsPhone());
-        const p = _ppZielwahlLage(el, kst, phone);
+        let p = _ppZielwahlLage(el, kst, phone);
+        // KLEBRIG (Al, 2.12.2026, Mr. Jiggles: „springt erst an seine Position, wenn man zwei Ziele ausgewählt hat"): ist die Auswahl voll, verschwinden die
+        // Ziel-Markierungen und die Lage fiele auf die Mitte zwischen den Helden zurück — das Fenster sprang. Einmal an den Zielen bestimmt, bleibt es dort.
+        if (p) kst.letzteLage = p;
+        else if (kst.letzteLage && !document.querySelector(ZW_ZIEL_SEL.split(',').map(x => '.board-center ' + x.trim()).join(','))) p = kst.letzteLage;
         if (p) {
           if (phone) kst.genutzt = true;
           const rand = 8, bw = el.getBoundingClientRect().width;
@@ -3239,12 +3289,12 @@ const HeroIdleAnims = (() => {
     try { ebeneAbgleichen(); } catch {}
     for (const s of schritte) { try { s(now, true); } catch {} }
   }
-  // Höchstens ~60 Sofort-Abgleiche je Sekunde: die Messschleife des Bretts lässt `--center-offset`/`--board-scale` dauernd um Bruchteile eines Pixels
-  // pendeln (gemessen: ~20 echte Änderungen/s im Leerlauf); das darf nicht jedes Mal einen vollen Abgleich auslösen. Ein größerer Sprung nach einer Ruhepause
-  // (neue Ability-Zone, Hover, Fenstergröße) wird dagegen sofort nachgezogen, alles Übrige beim nächsten 20-ms-Takt wie bisher.
+  // Kein Mindestabstand zwischen zwei Sofort-Abgleichen: die Messschleife des Bretts läuft beim Ein-/Ausklappen von Log & Chat in mehreren Durchgängen im
+  // Abstand von nur ~10 ms (jedesmal anderer Scroll-/Fix-Modus der Hülle); ein Mindestabstand ließ den letzten Durchgang bis zum nächsten 20-ms-Takt unbeantwortet — ein Bild lang
+  // standen alle Figuren um bis zu ~350 px daneben. Das Pendeln um Bruchteile eines Pixels im Leerlauf meldet der Beobachter dafür nur noch leise (`nurKleinesPendeln`).
   function markiere() {
     pruefSchmutz = true;
-    if (!sofortGeplant && schritte.size && performance.now() - pruefZuletzt >= 16) { sofortGeplant = true; if (typeof queueMicrotask === 'function') queueMicrotask(sofortAbgleichen); else Promise.resolve().then(sofortAbgleichen); }
+    if (!sofortGeplant && schritte.size) { sofortGeplant = true; if (typeof queueMicrotask === 'function') queueMicrotask(sofortAbgleichen); else Promise.resolve().then(sofortAbgleichen); }
   }
   function naechsterTakt() { if (!takt && schritte.size) takt = setTimeout(tick, TAKT_MS); }
   function tick() {
@@ -3740,13 +3790,18 @@ function HeroEiskruste({ quelleRef, breite, hoehe, rand, stil, schmilzt }) {
   const ref = useRef(null);
   useEffect(() => {
     let versuche = 0, raf = 0, aus = false;
+    // Die Quell-Leinwand (Figur) wird bis zu 30-mal gelesen, solange die Figur noch unsichtbar ist — direkt von ihr per getImageData lieferte Chrome die Meldung
+    // „Multiple readback operations … willReadFrequently". Darum je Versuch in eine kleine Software-Leinwand kopieren und dort lesen.
+    const kopie = document.createElement('canvas'); kopie.width = breite; kopie.height = hoehe;
+    const kg = kopie.getContext('2d', { willReadFrequently: true });
     const male = () => {
       raf = 0;
       if (aus) return;
       const cv = ref.current, quelle = quelleRef.current;
       if (!cv || !quelle) return;
       try {
-        const q = quelle.getContext('2d').getImageData(0, 0, breite, hoehe);
+        kg.clearRect(0, 0, breite, hoehe); kg.drawImage(quelle, 0, 0);
+        const q = kg.getImageData(0, 0, breite, hoehe);
         let sichtbar = false;
         for (let i = 3; i < q.data.length; i += 16) if (q.data[i] > 60) { sichtbar = true; break; }
         if (!sichtbar && versuche++ < 30) { raf = requestAnimationFrame(male); return; }
@@ -4020,7 +4075,7 @@ function ppFlugVerfolgen(fly, sourceEl, destEl, w0, ms, opEnd, farbe) {
  * erst nach 300–500 ms; Verschiebt sich das Brett dazwischen (Handy: Kamerafahrt), lag der naechste Treffer ploetzlich ueber einem anderen Helden.
  */
 // Einschlag-Animationen, die ihre Zielzone selbst quetschen (bzw. deren Silhouette/Karte sie beschichten: acid_splash): bekommen das Zonen-Element direkt (`zoneEl`)
-const PP_SQUASH_ANIMS = new Set(['stranglehold_squeeze', 'magic_hammer', 'heavy_hit_smash', 'hammer_skeleton_smash', 'hammer_throw', 'shattering_strike', 'spiked_club_smash', 'giant_dino_stomp', 'mammoth_stomp', 'ankylo_tail_smash', 'acid_splash', 'venom_strike', 'ox_headbutt', 'tiger_kick', 'tiger_blood']);
+const PP_SQUASH_ANIMS = new Set(['stranglehold_squeeze', 'magic_hammer', 'heavy_hit_smash', 'hammer_skeleton_smash', 'hammer_throw', 'shattering_strike', 'spiked_club_smash', 'giant_dino_stomp', 'mammoth_stomp', 'ankylo_tail_smash', 'acid_splash', 'venom_strike', 'ox_headbutt', 'tiger_kick', 'tiger_blood', 'escape_dodge', 'escape_dodge_end']);
 // Mindestlebensdauer (ms) je Animationstyp: `options.duration` (Engine `animDuration`) ist oft kuerzer als die Animation selbst — die Hammer-Animationen (app-fx-57) laufen 1,2–1,8 s.
 const PP_ANIM_MINDAUER = { magic_hammer: 2000, heavy_hit_smash: 1700, hammer_skeleton_smash: 1450, hammer_throw: 1500, flame_avalanche: 2000, venom_strike: 1800, ox_headbutt: 2100, tiger_kick: 1500, tiger_blood: 1200 };   // ox_headbutt (app-fx-62): 40 Bilder + 19 Bilder Anlauf = 1967 ms + Vorlauf + Reserve; hammer_throw (app-fx-59): 32 Bilder = 1070 ms + Vorlauf + Reserve; tiger_kick (app-fx-63): 34 Bilder = 1130 ms + Vorlauf + Reserve; tiger_blood (app-fx-63, Blut bei der Heilung): 26 Bilder = 870 ms + Vorlauf + Reserve; venom_strike (app-fx-61): 37 Bilder = 1230 ms + Vorlauf + Reserve
 function ppZonenFrost() {
@@ -7252,12 +7307,18 @@ function portraetHeld(spieler) {
   const helden = spieler?.heroes || [];
   return helden[1]?.name || helden.find(h => h?.name)?.name || null;
 }
+// Pixel Academy: Figuren sind schmale Ganzkörper-Sprites (z. B. 18 × 33). Mittig ins Quadrat geschnitten zeigte der Rahmen
+// die Brust statt des Gesichts (Befund des Autors). Hochkant-Pixelbilder (klein, deutlich höher als breit) werden darum
+// oben ausgerichtet und scharf skaliert: Kopf und Schultern statt Oberkörper.
+const ppIstGanzkoerperSprite = (img) => !!img && img.naturalWidth > 0 && img.naturalWidth <= 64 && img.naturalHeight >= img.naturalWidth * 1.3;
 function HandPortraet({ src, bildKey, heroName, zustand, extraKlasse }) {
   const [kaputt, setKaputt] = useState(false);
-  useEffect(() => { setKaputt(false); }, [src]);
+  const [sprite, setSprite] = useState(() => typeof src === 'string' && src.indexOf('/academy/assets/sprites/') >= 0);
+  useEffect(() => { setKaputt(false); setSprite(typeof src === 'string' && src.indexOf('/academy/assets/sprites/') >= 0); }, [src]);
   if (src && !kaputt) {
     return <img key={bildKey || 'avatar'} src={src} onError={() => setKaputt(true)}
-      className={'game-hand-avatar game-hand-avatar-big' + (extraKlasse || '') + zustand} />;
+      onLoad={(e) => { if (ppIstGanzkoerperSprite(e.currentTarget)) setSprite(true); }}
+      className={'game-hand-avatar game-hand-avatar-big' + (sprite ? ' game-hand-avatar-figur' : '') + (extraKlasse || '') + zustand} />;
   }
   if (heroName && HeroArtCrop) {
     return (
@@ -7386,7 +7447,7 @@ function GoldSparkleEffect({ x, y }) {
     const speed = 12 + Math.random() * 25;
     return {
       dx: Math.cos(angle) * speed, dy: Math.sin(angle) * speed,
-      size: 3 + Math.random() * 5,
+      size: 3 + Math.random() * 3,
       color: ['#fad54a','#fad54a','#f7f7ad','#ffffff','#f29a3e'][Math.floor(Math.random() * 5)],
       delay: Math.random() * 150,
       dur: 400 + Math.random() * 400,
@@ -7395,10 +7456,13 @@ function GoldSparkleEffect({ x, y }) {
   return (
     <div style={{ position: 'fixed', left: x, top: y, pointerEvents: 'none', zIndex: 10100 }}>
       <div className="anim-gold-flash" />
+      {/* Funken OHNE Schein und eckig (Al, 30.11.2026): der Schein (`box-shadow 0 0 6px`) der gemeinsamen Partikelklasse wird vom
+          Pixelierer zu harten Ringen — jeder Funke lag dann als deckende Scheibe mit Ringen auf der Goldanzeige. */}
       {sparkles.map((s, i) => (
         <div key={'gs'+i} className="anim-explosion-particle" style={{
           '--dx': s.dx + 'px', '--dy': s.dy + 'px', '--size': s.size + 'px',
           '--color': s.color, animationDelay: s.delay + 'ms', animationDuration: s.dur + 'ms',
+          boxShadow: 'none', borderRadius: 0,
         }} />
       ))}
     </div>
@@ -8577,6 +8641,9 @@ function ppZickzackFlug(card, { dx, dy, dauer, start }) {
 
 // Bounce Trap (25.10.): Flugstil `schleuder` (Support Zone → Hand) — die Feder wirft die Karte mit viel Schwung zurück.
 const SCHLEUDER_FLUG_MS = 820;
+// Ruling 2.12.2026 (Brain Spider): Flug einer geliehenen Surprise-Creature von ihrer echten Zone zur Support Zone des Anwenders (`flightStyle: 'surpriseLeihe'`,
+// Pixelart-Kartenflug app-fx-65). Gleiche Zahl wie `SURPRISE_LEIH_FLUG_MS` in cards/effects/_engine.js (die Engine wartet bis zur Landung).
+const SURPRISE_LEIH_FLUG_MS = 560;
 /**
  * Schleuder-Flug einer Karte (Bounce Trap, `flightStyle: 'schleuder'`) — PIXELART: die Karte (fester Ringrahmen, keine Drehung, keine Skalierung) bewegt sich in ganzen 3-Pixel-Schritten im Bildtakt
  * (~30 Bilder/s): erst holt sie kurz aus (ein Stück gegen die Flugrichtung, wie eine zusammengedrückte Feder), dann schießt sie mit voller Wucht los (ease-out), federt am Ziel einmal nach.
@@ -30494,6 +30561,174 @@ const ANIM_REGISTRY = {
     return ppSalve(malen, ENDE + 40, vorbereiten);
   })(),
   // ═══════════════════════════════════════════════════════════════════
+  //  Verbotene Zone (Forbidden Zone) — PIXELART, eine Zone aus dunkler Energie VERSCHLINGT die gegnerische Brettseite (Al, 2.12.2026:
+  //  „eine große Zone aus dunkler Energie, die die gegnerische Spielfeldseite einverleibt"; ersetzt den roten Vollbild-Schleier).
+  //
+  //  Brett-Animation (`zoneType: 'board'`, `regionOwner` = Gegnerseite, `originOwner/-HeroIdx` = Wirker, `targets` = alle getroffenen
+  //  Helden und Kreaturen; Huelle `ppSalve`, Rasterzelle = Hero-Pixel). Ablauf:
+  //   ① 0–380 ms: eine dunkle Energiekugel (heller Kern, violetter Saum, Schweif) fliegt vom Wirker in die Mitte der Gegnerseite.
+  //   ② 380–1100 ms: dort bricht die Zone auf und frisst sich ellipsenfoermig ueber die GANZE Seite — eine schwarzviolette Masse mit
+  //      zackiger, knisternder Front (hell → violett), die Zacken wandern; keine Rechteck-Kanten, die Zone darf etwas ueberquellen.
+  //   ③ 1100–1650 ms: die Seite ist verschlungen: dunkler Rauch wabert (zwei vorab gerechnete, nahtlose Rauschfelder ziehen in ganzen
+  //      Zellen gegeneinander, vier Schwarz-/Violetttoene), violette Adern an den Hoehenlinien des Rauchs pulsieren, es knistert. Um jedes Ziel zieht sich ein Ring zusammen; bei 1150 ms (forbidden-zone.js: ANIM_TREFFER_MS — dann landet der
+  //      Schaden) platzt dort ein Splitterstoss auf.
+  //   ④ 1650–2300 ms: die Zone zerfaellt Zelle fuer Zelle (Rauschschwelle, kein Alpha), violette Funken steigen auf.
+  //  Deckung < 1 = Bayer-Dithering; feste Palettenfarben; ~30 Bilder/s. Kosten: Ellipsenabstand, Winkelfach und Zufall je Zelle EINMAL
+  //  in `vorbereiten`, je Bild nur Nachschlagen (keine Winkelfunktion je Zelle). Ohne Flaeche (Seite fehlt im DOM): die Ziele samt Rand.
+  // ═══════════════════════════════════════════════════════════════════
+  forbidden_zone: (() => {
+    const SCHWARZ = ppHex('#08060c'), D1 = ppHex('#19062d'), D2 = ppHex('#2b0b47'), D3 = ppHex('#47117e');
+    const V1 = ppHex('#6e00cc'), V2 = ppHex('#a040ff'), V3 = ppHex('#c98aff'), HELL = ppHex('#f1e5fa'), MAG = ppHex('#c80480');
+    const ENDE = 2300, FLUG = 380, VOLL = 1100, TREFFER = 1150, ZERFALL = 1650, FAECHER = 96, R_END = 1.08;
+    const glatt = (u) => { const x = Math.min(1, Math.max(0, u)); return x * x * (3 - 2 * x); };
+    const klemme = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    /** Periodisches Wertrauschen (Gitterweite `L` Zellen), Feld w×h, in beide Richtungen nahtlos — wird pro Bild nur um ganze Zellen verschoben. */
+    const rauschFeld = (w, h, L) => {
+      const nx = Math.max(1, Math.ceil(w / L)), ny = Math.max(1, Math.ceil(h / L)), W = nx * L, H = ny * L;
+      const gitter = new Float32Array(nx * ny);
+      for (let i = 0; i < gitter.length; i++) gitter[i] = Math.random();
+      const f = new Float32Array(W * H);
+      for (let y = 0; y < H; y++) {
+        const gy = Math.floor(y / L), fy = glatt((y % L) / L), gy1 = (gy + 1) % ny;
+        for (let x = 0; x < W; x++) {
+          const gx = Math.floor(x / L), fx = glatt((x % L) / L), gx1 = (gx + 1) % nx;
+          const a = gitter[gy * nx + gx] + (gitter[gy * nx + gx1] - gitter[gy * nx + gx]) * fx;
+          const b = gitter[gy1 * nx + gx] + (gitter[gy1 * nx + gx1] - gitter[gy1 * nx + gx]) * fx;
+          f[y * W + x] = a + (b - a) * fy;
+        }
+      }
+      return { f, W, H };
+    };
+    const vorbereiten = (sz) => {
+      let reg = sz.region;
+      if (!reg) {
+        const xs = sz.ziele.map(z => z.x), ys = sz.ziele.map(z => z.y);
+        const x0 = Math.min(...xs) - 40, y0 = Math.min(...ys) - 40;
+        reg = { x0, y0, w: Math.max(...xs) + 40 - x0, h: Math.max(...ys) + 40 - y0 };
+      }
+      // Waagrecht endet die fertige Zone (samt Zacken) an den Kanten der Brettseite — sie quoll sonst in die Seitenleiste; senkrecht darf sie etwas ueberquellen.
+      const cx = reg.x0 + reg.w / 2, cy = reg.y0 + reg.h / 2, hw = (reg.w / 2) / (R_END + 0.07), hh = reg.h / 2;
+      // Feld = Ellipse samt Zacken-Spielraum (die Zone darf ein Stueck ueber die Seite hinausquellen), auf die Leinwand begrenzt.
+      const bx = Math.max(0, Math.floor(cx - hw * 1.25)), ex = Math.min(sz.gw - 1, Math.ceil(cx + hw * 1.25));
+      const by = Math.max(0, Math.floor(cy - hh * 1.25)), ey = Math.min(sz.gh - 1, Math.ceil(cy + hh * 1.25));
+      const bw = ex - bx + 1, bh = ey - by + 1, n = Math.max(1, bw * bh);
+      // Je Zelle EINMAL: Ellipsenabstand, Winkelfach, Zufallswert (Zerfall, Knistern).
+      const dist = new Float32Array(n), fach = new Uint8Array(n), zufall = new Float32Array(n);
+      for (let j = 0; j < bh; j++) for (let i = 0; i < bw; i++) {
+        const k = j * bw + i, nx = (bx + i - cx) / hw, ny = (by + j - cy) / hh;
+        dist[k] = Math.hypot(nx, ny);
+        fach[k] = Math.min(FAECHER - 1, Math.floor(((Math.atan2(ny, nx) + Math.PI) / (Math.PI * 2)) * FAECHER));
+        zufall[k] = Math.random();
+      }
+      const grob = rauschFeld(bw + 24, bh + 24, Math.max(6, Math.round(Math.min(bw, bh) / 7)));
+      const fein = rauschFeld(bw + 24, bh + 24, Math.max(3, Math.round(Math.min(bw, bh) / 16)));
+      const zacken = Array.from({ length: 6 }, () => ({ f: 3 + Math.floor(Math.random() * 7), p: Math.random() * Math.PI * 2, v: (Math.random() - 0.5) * 0.008, a: 0.025 + Math.random() * 0.05 }));
+      const funken = Array.from({ length: ppFxN(Math.min(220, Math.round(reg.w * reg.h / 160))) }, () => {
+        const w = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * 0.95;
+        return { x: cx + Math.cos(w) * r * hw, y: cy + Math.sin(w) * r * hh, v: 14 + Math.random() * 34, ab: VOLL - 100 + Math.random() * 900,
+          farbe: Math.random() < 0.5 ? V2 : Math.random() < 0.6 ? V3 : MAG, wackel: Math.random() * Math.PI * 2 };
+      });
+      const ziele = sz.ziele.map(() => ({
+        phase: Math.random() * Math.PI * 2,
+        splitter: Array.from({ length: 10 }, (_, k) => ({ w: (k / 10) * Math.PI * 2 + Math.random() * 0.4, laenge: 6 + Math.random() * 7 })),
+      }));
+      return { reg, cx, cy, bx, by, bw, bh, dist, fach, zufall, grob, fein, zacken, funken, ziele, zackFach: new Float32Array(FAECHER) };
+    };
+    const malen = (g, t, sz, T) => {
+      const { cx, cy, bx, by, bw, bh, dist, fach, zufall, grob, fein, zacken, zackFach } = T;
+      // ① Energiekugel: Wirker → Mitte der Gegnerseite
+      if (t < FLUG + 40) {
+        const u = klemme(t / FLUG, 0, 1), e = u * u;
+        const px = sz.O.x + (cx - sz.O.x) * e, py = sz.O.y + (cy - sz.O.y) * e;
+        const lx = cx - sz.O.x, ly = cy - sz.O.y, len = Math.hypot(lx, ly) || 1;
+        for (let k = 1; k <= 14; k++) {
+          const s = k * 1.6;
+          g.disc(px - (lx / len) * s, py - (ly / len) * s, Math.max(0.6, 2.4 - k * 0.15), k < 5 ? V1 : D3, 1 - k / 15);
+        }
+        g.disc(px, py, 3.2, D2); g.disc(px, py, 2.4, V1); g.disc(px, py, 1.4, V3); g.put(px, py, HELL);
+      }
+      // ② – ④ die Zone
+      const wachs = t < FLUG ? 0 : t < VOLL ? glatt((t - FLUG) / (VOLL - FLUG)) : 1;
+      const zerfall = t < ZERFALL ? 0 : glatt((t - ZERFALL) / (ENDE - ZERFALL - 60));
+      if (wachs > 0 && zerfall < 1) {
+        const rr = wachs * R_END;
+        for (let f = 0; f < FAECHER; f++) {                     // Zacken der Front je Winkelfach
+          const w = (f / FAECHER) * Math.PI * 2 - Math.PI;
+          let z = 0;
+          for (const q of zacken) z += q.a * Math.sin(w * q.f + q.p + t * q.v);
+          zackFach[f] = z * (0.6 + 1.2 * (1 - wachs));
+        }
+        // Rauch: zwei Rauschfelder ziehen in GANZEN Zellen gegeneinander (grob nach rechts unten, fein nach links oben)
+        const bild = Math.floor(t / 33);
+        const gox = Math.floor(t * 0.012) % grob.W, goy = Math.floor(t * 0.005) % grob.H;
+        const fox = (fein.W - (Math.floor(t * 0.02) % fein.W)) % fein.W, foy = (fein.H - (Math.floor(t * 0.009) % fein.H)) % fein.H;
+        const puls = 0.5 + 0.5 * Math.sin(t * 0.012), knister = (bild * 0.6180339) % 1;
+        for (let j = 0; j < bh; j++) {
+          const Y = by + j, gzeile = ((j + goy) % grob.H) * grob.W, fzeile = ((j + foy) % fein.H) * fein.W;
+          for (let i = 0; i < bw; i++) {
+            const k = j * bw + i, d = dist[k];
+            const grenze = rr + zackFach[fach[k]];
+            if (d > grenze) continue;
+            const zz = zufall[k];
+            if (zz < zerfall * 1.04) continue;                    // ④ Zerfall Zelle fuer Zelle
+            const X = bx + i, tiefe = grenze - d;
+            let farbe, a = 1;
+            if (wachs < 1 && tiefe < 0.035) farbe = zz < 0.3 ? HELL : zz < 0.7 ? V3 : V2;          // knisternde Front
+            else if (wachs < 1 && tiefe < 0.09) { farbe = zz < 0.5 ? V1 : V2; a = 0.9; }
+            else {
+              const v = 0.62 * grob.f[gzeile + ((i + gox) % grob.W)] + 0.38 * fein.f[fzeile + ((i + fox) % fein.W)];
+              if (Math.abs(v - 0.6) < 0.01) farbe = puls > 0.5 ? V2 : V1;                            // Adern an den Hoehenlinien des Rauchs
+              else if ((zz + knister) % 1 < 0.0035) farbe = zz < 0.5 ? V3 : HELL;                    // Knistern
+              else farbe = v < 0.38 ? SCHWARZ : v < 0.52 ? D1 : v < 0.67 ? D2 : v < 0.8 ? D3 : V1;           // dunkel: Violett nur in den Spitzen
+              // Rand der fertigen Zone: ausduennen, violetter Saum
+              if (tiefe < 0.06) { a = 0.55 + tiefe * 6; if (tiefe < 0.02) farbe = V1; } else a = 0.9;
+            }
+            g.put(X, Y, farbe, a);
+          }
+        }
+      }
+      // ③ Ring um jedes Ziel, dann der Splitterstoss beim Schaden
+      sz.ziele.forEach((z, i) => {
+        const e = T.ziele[i];
+        if (t >= VOLL - 200 && t < TREFFER) {
+          const u = klemme((t - (VOLL - 200)) / (TREFFER - (VOLL - 200)), 0, 1);
+          const r = Math.max(z.w, z.h) * 0.75 * (1 - u) + 1.5;
+          const n = 26;
+          for (let k = 0; k < n; k++) {
+            const w = e.phase + u * 3.2 + (k / n) * Math.PI * 2;
+            g.put(z.x + Math.cos(w) * r, z.y + Math.sin(w) * r * 0.8, k % 2 ? V3 : HELL);
+            g.put(z.x + Math.cos(w + 0.12) * r * 1.1, z.y + Math.sin(w + 0.12) * r * 0.88, V1, 0.8);
+          }
+        }
+        if (t >= TREFFER && t < TREFFER + 460) {
+          const k = (t - TREFFER) / 460, a = 1 - k;
+          if (k < 0.2) g.disc(z.x, z.y, 2 + k * 14, k < 0.1 ? HELL : V3, 1 - k * 4);
+          for (const s of e.splitter) {
+            const L = s.laenge * glatt(k * 2.2), r0 = 2 + k * 10;
+            for (let q = 0; q < L; q++) {
+              const px = z.x + Math.cos(s.w) * (r0 + q), py = z.y + Math.sin(s.w) * (r0 + q) * 0.85;
+              g.put(px, py, q < 2 ? HELL : q < 5 ? V3 : V1, a);
+            }
+          }
+        }
+      });
+      // ④ aufsteigende Funken (ab dem Verschlingen, bis zum Ende)
+      if (t >= VOLL - 100) {
+        const aus = 1 - glatt((t - (ENDE - 350)) / 350);
+        for (const f of T.funken) {
+          const alter = t - f.ab;
+          if (alter < 0) continue;
+          const py = f.y - (alter / 1000) * f.v, px = f.x + Math.sin(f.wackel + alter * 0.006) * 1.5;
+          const a = aus * glatt(alter / 160);
+          if (a <= 0.04) continue;
+          g.put(px, py, f.farbe, a);
+          g.put(px, py + 1, D3, a * 0.6);
+        }
+      }
+    };
+    return ppSalve(malen, ENDE + 40, vorbereiten);
+  })(),
+  // ═══════════════════════════════════════════════════════════════════
   //  Jonglierte Tränke (Potion Juggler, Effekt „oberste 2 Karten löschen, 1 ziehen") — PIXELART (Als Vorgabe 10.10.: „Alle Animationen
   //  sollen Pixelart sein!")
   //
@@ -38505,6 +38740,15 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     return () => { clearTimeout(t); socket.off('connect', melden); };
   }, [playAnimations, gameState?.roomId]);
 
+  // Keine Markierung auf dem Spielfeld: `user-select: none` (style.css) deckt Brett, Hände und Zonen ab; dieser Riegel fängt, was darüber hinaus (Ebenen außerhalb von
+  // `.game-layout`: Effekt-Schichten, Tooltips, Strg+A, Ziehen über Spalten hinweg) markiert würde. Eingabefelder sowie Log & Chat bleiben ausgenommen.
+  useEffect(() => {
+    const frei = (n) => { const e = n && (n.nodeType === 1 ? n : n.parentElement); return !!(e && e.closest && e.closest('input, textarea, [contenteditable="true"], .chat-log-column, .pp-select-ok')); };
+    const onSelectStart = (ev) => { if (!document.querySelector('.game-layout')) return; if (!frei(ev.target)) ev.preventDefault(); };
+    document.addEventListener('selectstart', onSelectStart, true);
+    return () => document.removeEventListener('selectstart', onSelectStart, true);
+  }, []);
+
   useEffect(() => {
     window._playAnimations = playAnimations;
     if (playAnimations) {
@@ -41317,8 +41561,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     // pruefung muss also hier stehen. Fuer normale Creatures bleibt sie
     // dort, wo sie war.
     if (countsAsSummon && card.cardType !== 'Creature') {
-      // Aktionssperre: alles, was eine Aktion kostet, ist unbenutzbar.
-      if (me.actionLocked) return true;
+      // KEINE Aktionssperre hier: eine Artifact Creature wird in der Main Phase ohne Aktion gespielt („Placing Creatures still works"), und der Server
+      // (`doPlayArtifact`) laesst sie unter der Sperre zu. Die Zeile `if (me.actionLocked) return true;` graute z. B. die Debt-O-Tron-Modelle bei negativem
+      // Gold aus — genau dann, wenn sie ueberhaupt erst spielbar sind (Puzzle „Overdraft Protection").
       if (me.summonLocked) return true;
       if ((gameState.summonBlocked || []).includes(cardName)) return true;
     }
@@ -41400,17 +41645,11 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         }
         // Once-per-game artifacts (Smug Coin, etc.)
         if ((me.oncePerGameUsed || []).includes(cardName)) return true;
-        // Gray out Equip artifacts if no hero has a free base support zone
-        const isEquip = (card.subtype || '').toLowerCase() === 'equipment';
-        if (isEquip) {
-          const hasTarget = [0,1,2].some(hi => {
-            const hero = me.heroes[hi];
-            if (!hero || !hero.name || hero.hp <= 0) return false;
-            if (hero.statuses?.frozen) return false; // Can't equip to frozen heroes
-            return equipHeldHatPlatz(me, hi);   // freie Basis-Zone ODER Equip-Stapel (Darion)
-          });
-          if (!hasTarget) return true;
-        }
+        // Ausruestung ohne gueltigen Ziel-Helden: ausgegraut ueber `unactivatableArtifacts` (unten). Der Server
+        // rechnet dort mit DENSELBEN Regeln wie beim Anlegen (`engine.handEquipHatZiel`: lebend/nicht Frozen/nicht
+        // bezaubert, Karten-Beschraenkung wie Crusader's, versiegelte Plaetze, Equip-Stapel, Free-Side- und
+        // Kontroll-Equip an Gegnerhelden). Die fruehere Rechnung hier kannte nur die eigenen Helden und ihre leeren
+        // Zonen — sie bot Ausruestung ohne Ziel an und graute Free-Side-Equips mit nur einem Gegnerziel aus.
         // Gray out targeting artifacts/potions with no valid targets
         if ((gameState.unactivatableArtifacts || []).includes(cardName)) return true;
       }
@@ -42804,9 +43043,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           || (card.subtype || '').toLowerCase().split('/').some(t => t.trim() === 'creature'))
       // Bezahlbarkeit MIT Kreditrahmen. Beides kommt vom Server:
       //  · `goldOverdraft` — kartenunabhaengiger Rahmen (Kent: 20 je
-      //    Zahlung, 0 ohne den Archetyp). Basis ist `max(0, gold)`, nicht
-      //    `gold` — der Rahmen begrenzt NEUE Schuld, ist also auch aus
-      //    dem Minus heraus voll verfuegbar (Als Korrektur 16.8.).
+      //    Zahlung, 0 ohne den Archetyp). Nur bei Gold >= 0 (Kent-Ruling
+      //    2.12.2026, ersetzt die „Korrektur 16.8."): im Minus ist er 0,
+      //    alles mit Kosten > 0 ist dann grau (`goldKannZahlen`).
       //  · `goldSelfOverdraftCards` — Karten, die sich SELBST finanzieren
       //    („Debt-O-Tron Damage Fees"). Der Client kennt keine
       //    Kartenskripte, deshalb schickt der Server die Namen.
@@ -45657,14 +45896,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       setTimeout(() => playAnimation('gold_sparkle', abSel, { duration: 1400 }), 50);
       setTimeout(() => playAnimation('gold_sparkle', abSel, { duration: 1200 }), 250);
       setTimeout(() => playAnimation('gold_sparkle', abSel, { duration: 1000 }), 450);
-      // Sparkle on the gold counter after a short delay
-      setTimeout(() => {
-        const goldEl = document.querySelector(`[data-gold-player="${owner}"]`);
-        if (goldEl) {
-          playAnimation('gold_sparkle', goldEl, { duration: 1000 });
-          setTimeout(() => playAnimation('gold_sparkle', goldEl, { duration: 800 }), 200);
-        }
-      }, 400);
+      // Kein Effekt mehr auf der Goldanzeige (Al, 30.11.2026): Aktivieren/Anlegen einer Ability ändert kein Gold —
+      // dort zeigt sich nur, wenn sich das Gold wirklich ändert (Goldgewinn, Diebstahl, Geschenk, `play_gold_coins`).
     };
     // `bolt: true` macht aus dem geraden Strahl einen BLITZ (Als Vorgabe
     // 21.8. fuer Future Tech Barrage: „eine Salve von Blitzen, die vom
@@ -45945,8 +46178,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       const imgUrl = !faceDown && cardName ? cardImageUrl(cardName) : null;
       const cardback = ownerIsMe ? (me.cardback || '/cardback.png') : (opp.cardback || '/cardback.png');
       fly.innerHTML = imgUrl
-        ? `<img src="${imgUrl}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit" draggable="false" />`
-        : `<img src="${cardback}" style="width:100%;height:100%;object-fit:cover" draggable="false" />`;
+        ? `<img src="${ppAttrEsc(imgUrl)}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit" draggable="false" />`
+        : `<img src="${ppAttrEsc(cardback)}" style="width:100%;height:100%;object-fit:cover" draggable="false" />`;
       const dx = (dr.left + dr.width / 2) - (sr.left + sr.width / 2);
       const dy = (dr.top + dr.height / 2) - (sr.top + sr.height / 2);
       // ★ v1258 — Weltverankerung: liegt ein Ende im Feld, startet der
@@ -45987,7 +46220,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       const back = ownerIsMe ? (me.cardback || '/cardback.png') : (opp.cardback || '/cardback.png');
       const el = document.createElement('div');
       el.className = 'hand-present-fly';
-      el.innerHTML = `<img src="${ownerIsMe ? face : back}" draggable="false" /><span class="hand-present-eye">👁</span>`;
+      el.innerHTML = `<img src="${ppAttrEsc(ownerIsMe ? face : back)}" draggable="false" /><span class="hand-present-eye">👁</span>`;
       el.style.cssText = `left:${sx}px;top:${sy}px;width:${w}px;height:${h}px;`;
       document.body.appendChild(el);
       const img = el.querySelector('img');
@@ -46069,7 +46302,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       fly.className = 'board-card hand-to-board-fly';
       const imgUrl = cardName ? cardImageUrl(cardName) : null;
       fly.innerHTML = imgUrl
-        ? `<img src="${imgUrl}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit" draggable="false" />`
+        ? `<img src="${ppAttrEsc(imgUrl)}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit" draggable="false" />`
         : `<img src="/cardback.png" style="width:100%;height:100%;object-fit:cover" draggable="false" />`;
       const dx = (dr.left + dr.width / 2) - (sr.left + sr.width / 2);
       const dy = (dr.top + dr.height / 2) - (sr.top + sr.height / 2);
@@ -46296,7 +46529,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                    transform 780ms cubic-bezier(.25,.7,.35,1), opacity 220ms linear;
       `;
       el.innerHTML = bild
-        ? `<img src="${bild}" style="width:100%;height:100%;object-fit:cover" draggable="false" />`
+        ? `<img src="${ppAttrEsc(bild)}" style="width:100%;height:100%;object-fit:cover" draggable="false" />`
         : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:var(--bg3);color:var(--text1);font-size:13px;text-align:center;padding:6px">${karte.name}</div>`;
       document.body.appendChild(el);
       if (window.playSFX) window.playSFX('reveal', { category: 'effect', dedupe: 150 });
@@ -48653,60 +48886,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       if (window.playSFX) window.playSFX('ability_activate', { dedupe: 200, category: 'effect' });
     };
     socket.on('body_swap_souls', onBodySwapSouls);
-    // ── Forbidden Zone: battlefield-wide eerie red light ──
-    // Brief overlay that bathes the entire viewport in a pulsing red
-    // glow while the spell resolves. Fades in fast, holds at full,
-    // fades out over the back half. Pure visual — the per-target
-    // damage flashes inside still play normally underneath.
-    const onForbiddenZoneOverlay = ({ durationMs } = {}) => {
-      const dur = durationMs || 2200;
-      if (window.playSFX) window.playSFX('elem_dark', { dedupe: 200, category: 'effect' });
-      if (!document.getElementById('forbidden-zone-overlay-kf')) {
-        const style = document.createElement('style');
-        style.id = 'forbidden-zone-overlay-kf';
-        style.textContent = `
-          @keyframes forbiddenZoneFade {
-            0%   { opacity: 0; }
-            12%  { opacity: 1; }
-            70%  { opacity: 0.85; }
-            100% { opacity: 0; }
-          }
-          @keyframes forbiddenZonePulse {
-            0%, 100% { filter: hue-rotate(-6deg) saturate(1.15) brightness(0.95); } /* pp-ok: drehung */
-            50%      { filter: hue-rotate(8deg)  saturate(1.4)  brightness(1.05); } /* pp-ok: drehung */
-          }
-        `;
-        document.head.appendChild(style);
-      }
-      const overlay = document.createElement('div');
-      overlay.style.cssText = [
-        'position:fixed', 'left:0', 'top:0',
-        'width:100vw', 'height:100vh',
-        'background:radial-gradient(ellipse at 50% 50%, rgba(143,0,0,0.55) 0%, rgba(82,10,12,0.45) 55%, rgba(39,13,12,0.55) 100%)',
-        'mix-blend-mode:multiply',
-        'pointer-events:none', 'z-index:9998',
-        'opacity:0',
-        `animation:forbiddenZoneFade ${dur}ms ease-out forwards, forbiddenZonePulse 900ms ease-in-out infinite`,
-      ].join(';');
-      document.body.appendChild(overlay);
-      // Concentric ring pulse to sell the "forbidden seal" vibe.
-      const ring = document.createElement('div');
-      ring.style.cssText = [
-        'position:fixed',
-        'left:50%', 'top:50%',
-        'width:60px', 'height:60px',
-        'transform:translate(-50%, -50%)',
-        'border:6px solid rgba(255,26,26,0.9)',
-        'border-radius:50%',
-        'box-shadow:0 0 60px rgba(255,26,26,0.7), inset 0 0 30px rgba(255,26,26,0.5)',
-        'pointer-events:none', 'z-index:9999',
-        'opacity:0',
-        `animation:forbiddenZoneFade ${dur}ms ease-out forwards`,
-      ].join(';');
-      document.body.appendChild(ring);
-      setTimeout(() => { overlay.remove(); ring.remove(); }, dur + 60);
-    };
-    socket.on('forbidden_zone_overlay', onForbiddenZoneOverlay);
+    // Forbidden Zone: der frühere rote Vollbild-Schleier (`forbidden_zone_overlay`) ist ersetzt durch die Brett-Animation `forbidden_zone` (Pixelart, 2.12.2026).
     // ── Prophecy of Tempeste: permanent rain while attached ──
     // Lifecycle is owned by the server: `tempeste_rain_start` adds an
     // entry keyed by instance id, `tempeste_rain_stop` removes it. The
@@ -50092,6 +50272,15 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
 
       // Explosion at ~2.6s
       setTimeout(() => {
+        // ★ Klang der Explosion (Al, 2.12.2026: „fehlen Sounds, wenn das Herz explodiert") — geschichtet, darum `category: null` (CARD_API ⑤):
+        // Knall + Feuerstoß beim Platzen, das Herz zerspringt, dann Glitzer und Konfetti.
+        if (window.playSFX) {
+          window.playSFX('heavy_impact', { rate: 0.6, volume: 1.2, category: null, dedupe: 0 });
+          window.playSFX('elem_fire',    { rate: 0.8, volume: 0.9, category: null, dedupe: 0 });
+          window.playSFX('pull_shatter', { rate: 1.2, volume: 0.7, delay: 40,  category: null, dedupe: 0 });
+          window.playSFX('pull_sparkle', { rate: 1.0, volume: 0.8, delay: 220, category: null, dedupe: 0 });
+          window.playSFX('buff',         { rate: 1.3, volume: 0.5, delay: 420, category: null, dedupe: 0 });
+        }
         // White flash
         const flash = document.createElement('div');
         flash.style.cssText = `
@@ -50746,8 +50935,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         // Ein ausdruecklicher Flug heisst: die Engine hat geloggt, der
         // Klang lief schon. Der Zaehler ist das Klang-Gegenstueck zum
         // Animations-Eimer darueber.
-        if (srcIsMe) {
-          const _sk = to;
+        // Gegnerkarte mit Abflug-Klang (`sfx`) in den Löschstapel: der Zuwachs-Erkenner des gegnerischen Löschstapels klänge beim Landen noch einmal.
+        if (srcIsMe || (sfx && to === 'deleted')) {
+          const _sk = srcIsMe ? to : 'oppDeleted';
           pileSoundSuppressRef.current[_sk] = (pileSoundSuppressRef.current[_sk] || 0) + 1;
           setTimeout(() => {
             pileSoundSuppressRef.current[_sk] = Math.max(0, (pileSoundSuppressRef.current[_sk] || 1) - 1);
@@ -50930,7 +51120,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       // hand while new flies to support at the same time.
       if (to === 'support' && toHeroIdx != null && toSlotIdx != null) {
         const hideKey = `${tgtOwner}-${toHeroIdx}-${toSlotIdx}`;
-        const landeMs = flightStyle === 'zickzack' ? ZICKZACK_FLUG_MS : flightStyle === 'schleuder' ? SCHLEUDER_FLUG_MS : 720;   // YOU'RE ALIVE?!: der lange Zickzack-Flug verbirgt den Zielplatz bis zur Landung
+        const landeMs = flightStyle === 'zickzack' ? ZICKZACK_FLUG_MS : flightStyle === 'schleuder' ? SCHLEUDER_FLUG_MS : flightStyle === 'surpriseLeihe' ? SURPRISE_LEIH_FLUG_MS : 720;   // YOU'RE ALIVE?!: der lange Zickzack-Flug verbirgt den Zielplatz bis zur Landung; Brain Spider: die Creature erscheint mit der Landung
         // ★ W62a: liegt dort schon mindestens eine Karte GLEICHEN Namens (geteilte Zone, Alice) und ist der Flug kein Umzug
         // innerhalb derselben Zone, bleiben die vorhandenen Karten sichtbar — nur die neue Kopie wird bis zur Landung verborgen.
         // Der Zustand kommt VOR dem Eintreffen des Flugs an (Engine: Flug, dann Zustand) oder knapp danach; gilt `vorhanden`
@@ -51449,6 +51639,17 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       if (from === 'deleted' && to === 'support' && flightStyle === 'biomancy' && cardName && !faceDown && !laneDelay && !window.__ppFx70FlugAus && window.PpFx65 && window.PpFx65.kartenFlug) {
         const kf = window.PpFx65.kartenFlug({
           von: srcEl, nach: tgtEl, owner: tgtOwner, karten: [{ name: cardName, rarity }], versatz: 0, reise: 700, akzent: 'gruen', umdrehen: false,
+          start: { b: mQuelle.b, h: mQuelle.h }, masse: { b: mZiel.b, h: mZiel.h },
+        });
+        if (kf) return;
+      }
+      // ★ Ruling 2.12.2026 (Brain Spider, Spielgestalter: „Die Surprise Creature landet bei dem Hero, der sie aktiviert … Sie muss natürlich visuell von ihrer originalen
+      // Face-Down-Position dann zur Support Zone des Leihers fliegen"): die GELIEHENE Surprise-Creature hat sich an ihrem echten Platz umgedreht (Surprise Zone eines anderen Helden
+      // oder Bakhms Support Zone) und fliegt von dort als Pixelart-Kartenflug (app-fx-65: Bogen, Pixel-Schatten, Schweif, Landeringe in Gold, ganze Zellen im 30-Hz-Takt) zur Support Zone
+      // des Anwenders; die Zielzone ist bis zur Landung verborgen (`landeMs` oben). Rückfall (Retro, reduzierte Bewegung): der CSS-Flug darunter.
+      if (flightStyle === 'surpriseLeihe' && to === 'support' && cardName && !faceDown && !window.__ppFx70FlugAus && window.PpFx65 && window.PpFx65.kartenFlug) {
+        const kf = window.PpFx65.kartenFlug({
+          von: srcEl, nach: tgtEl, owner: tgtOwner, karten: [{ name: cardName, rarity }], versatz: 0, reise: SURPRISE_LEIH_FLUG_MS, akzent: 'gold', umdrehen: false,
           start: { b: mQuelle.b, h: mQuelle.h }, masse: { b: mZiel.b, h: mZiel.h },
         });
         if (kf) return;
@@ -52044,7 +52245,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       }
       return { ex, ey, es, esy, er };
     };
-    const onMillCenterReveal = ({ owner, cardNames, revealMs, deleteMode, dest, startDelayMs, destHeroIdx, destSlotIdx, destSide, destHandIdx, from, hold, holdKey }) => {
+    const onMillCenterReveal = ({ owner, cardNames, revealMs, deleteMode, dest, startDelayMs, destHeroIdx, destSlotIdx, destSide, destHandIdx, from, hold, holdKey, geteilt }) => {
       if (!Array.isArray(cardNames) || cardNames.length === 0) return;
       const isMe    = owner === myIdx;
       const perCard = revealMs || 1100;
@@ -52097,7 +52298,10 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       const sx = dr.left;
       const sy = dr.top;
       const cx = window.innerWidth / 2 - 32;
-      const cy = window.innerHeight / 2 - 45;
+      // `geteilt` (Guardian Beast Ma: beide Decks zugleich): die Karte des eigenen Decks wird über der UNTEREN, die des gegnerischen über der OBEREN Feldhälfte aufgedeckt
+      // (Zuschauer: Sitz 0 unten). Sonst Bildmitte.
+      const _unten = isSpectator ? owner === 0 : isMe;
+      const cy = geteilt ? window.innerHeight * (_unten ? 0.7 : 0.3) - 45 : window.innerHeight / 2 - 45;
       const cardbackUrl = isMe ? me.cardback : opp.cardback;
       cardNames.forEach((cardName, i) => {
         // Endpunkt JE KARTE: bei der Hand hat jede ihren eigenen künftigen Platz (`destHandIdx` + i).
@@ -52449,7 +52653,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           + `margin:${-ch / 2}px 0 0 ${-cw / 2}px;z-index:10095;pointer-events:none;will-change:transform;`;
         const bild = window.cardImageUrl ? window.cardImageUrl(d.cardName) : null;
         el.innerHTML = (bild
-          ? `<img src="${bild}" draggable="false" style="width:100%;height:100%;object-fit:cover;border-radius:6px;display:block" />`
+          ? `<img src="${ppAttrEsc(bild)}" draggable="false" style="width:100%;height:100%;object-fit:cover;border-radius:6px;display:block" />`
           : `<div style="width:100%;height:100%;border-radius:6px;background:#3a2412"></div>`)
           + '<span class="chaorc-wurf-russ"></span>';
         (wA.welt && window.ppFxWeltSchicht ? window.ppFxWeltSchicht() : document.body).appendChild(el);
@@ -54168,7 +54372,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('flashbang_screen', onFlashbangScreen);
       socket.off('gathering_storm_strike', onGatheringStormStrike);
       socket.off('body_swap_souls', onBodySwapSouls);
-      socket.off('forbidden_zone_overlay', onForbiddenZoneOverlay);
+     
       socket.off('tempeste_rain_start', onTempesteRainStart);
       socket.off('tempeste_rain_stop', onTempesteRainStop);
       socket.off('tempeste_redirect_strike', onTempesteRedirectStrike);
@@ -54908,15 +55112,6 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       // etc.). If only the first fires but nothing after, `gameState` was
       // unexpectedly null. If "emitting" fires but no server log shows up,
       // the socket is disconnected or the handler wasn't bound.
-      console.log('[handleRematch] click', {
-        hasGameState: !!gameState,
-        isCpuBattle: gameState?.isCpuBattle,
-        roomId: gameState?.roomId,
-        resultReason: gameState?.result?.reason,
-        resultIsCpuBattle: gameState?.result?.isCpuBattle,
-        socketConnected: socket?.connected,
-        socketId: socket?.id,
-      });
       if (window.stopSFX) { window.stopSFX('victory'); window.stopSFX('defeat'); }
       if (!gameState) {
         console.error('[handleRematch] aborting — gameState is null');
@@ -54936,11 +55131,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         // `change_deck` (already synced via the dropdown). CPU deck is
         // omitted — the server defaults to the previous match's CPU deck,
         // so "Rematch" means "same opponent, your chosen deck".
-        console.log('[handleRematch] emitting rematch_cpu_battle', { roomId: gameState.roomId });
         socket.emit('rematch_cpu_battle', { roomId: gameState.roomId });
         return;
       }
-      console.log('[handleRematch] emitting request_rematch (PvP)', { roomId: gameState.roomId });
       socket.emit('request_rematch', { roomId: gameState.roomId });
     } catch (err) {
       console.error('[handleRematch] threw:', err);
@@ -55932,7 +56125,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
   if (isMyEffectPrompt && ep.type === 'pickSurprise') {
     for (const s of (ep.surprises || [])) {
       const owner = s.owner ?? myIdx;
-      const key = `${owner}-${s.heroIdx}`;
+      // Ruling 2.12.2026: eine verdeckte Surprise in Bakhms Support Zone kommt mit `zoneSlot` — Schlüssel des Support-Slots.
+      const key = s.zoneSlot != null ? `${owner}-${s.heroIdx}-s${s.zoneSlot}` : `${owner}-${s.heroIdx}`;
       surprisePickSet.add(key);
       if (s.instId != null) surprisePickInstByKey.set(key, s.instId);
     }
@@ -55945,7 +56139,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     // server reissues a fresh prompt for each summon attempt; selection
     // state must not leak across them.
   }, [ep?.type, ep?.title, ep?.surprises?.length]);
-  const surprisePickSelectedKeys = new Set(surprisePickSelected.map(p => `${p.owner}-${p.heroIdx}`));
+  const surprisePickSelectedKeys = new Set(surprisePickSelected.map(p => p.zoneSlot != null ? `${p.owner}-${p.heroIdx}-s${p.zoneSlot}` : `${p.owner}-${p.heroIdx}`));
   // ── Slippery Skates two-step move ──
   const [skatesSelected, setSkatesSelected] = useState(null); // selected creature zoneSlot or null
   const skatesCreatureSet = new Set();
@@ -56363,6 +56557,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       if (t === 'controlled_attack') { const p = playerByName(entry.player); return <span>🔮 {pName(p.name, p.color)} took control of {entry.target}'s abilities!</span>; }
       if (t === 'jumpscare_stun') { const p = playerByName(entry.player); return <span>😱 {pName(p.name, p.color)}'s Jumpscare stunned {entry.target}!</span>; }
       if (t === 'slippery_skates_move') { const p = playerByName(entry.player); return <span>⛸️ {pName(p.name, p.color)} slid {cName(entry.card)} from {entry.fromHero} to {entry.toHero}!</span>; }
+      // Boris, the Guardian of Blackport greift ein (2.12.2026): zeigt sich am Helden (Glanz + Auftritt), hier die Logzeile dazu.
+      if (t === 'boris_discard_skipped') { const p = playerByName(entry.player); return <span className="log-status">🛡️ {pName(p.name, p.color)}'s {cName('Boris, the Guardian of Blackport')} ignores the forced discard{entry.source ? <> from {cName(entry.source)}</> : null}.</span>; }
+      if (t === 'boris_blocked') { const p = playerByName(entry.player); return <span className="log-status">🛡️ {pName(p.name, p.color)}'s {cName('Boris, the Guardian of Blackport')} blocks {entry.source ? cName(entry.source) : 'the effect'}{entry.art === 'control' ? ': it cannot take control of their targets.' : ': their cards cannot be added to the opponent\'s hand.'}</span>; }
       if (t === 'anti_magic_shield') { const p = playerByName(entry.player); return <span>🛡️ {pName(p.name, p.color)}'s Anti Magic Shield negated {cName(entry.negated)}!</span>; }
       if (t === 'fireshield_recoil') { const p = playerByName(entry.player); return <span>🔥 {pName(p.name, p.color)}'s {entry.hero} reflected {entry.recoil} damage{entry.fullDamage ? ' (full!)' : ''} back to {entry.attacker}!</span>; }
       if (t === 'creation_lock') { const p = playerByName(entry.player); return <span>✨ {pName(p.name, p.color)} locked {entry.cards.map(c => cName(c)).reduce((a, b, i) => i === 0 ? [b] : [...a, ', ', b], [])} for the turn.</span>; }
@@ -56521,6 +56718,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       }
       if (t === 'card_negated') { return <span className="log-info">{cName(entry.card)} was {styledStatus('negated')}!</span>; }
       if (t === 'effect_fizzled') { return <span className="log-info">{cName(entry.card)} fizzled!</span>; }
+      if (t === 'immediate_action_none') { return <span className="log-info">{entry.hero} has nothing to use the additional Action{entry.by ? <> from {cName(entry.by)}</> : null} on.</span>; }
       if (t === 'effect_negated') { return <span className="log-info">{cName(entry.card)} was {styledStatus('negated')}!</span>; }
       if (t === 'creature_negated') { return <span className="log-info">{cName(entry.creature)}'s effects were {styledStatus('negated')}!</span>; }
       if (t === 'hero_revived') { return <span className="log-heal">{entry.hero} was revived with {entry.hp} HP!</span>; }
@@ -56807,6 +57005,10 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       if (t === 'test_flight') {
         const p = playerByName(entry.player);
         return <span className="log-status">✨ {cName('Test Flight')} — {pName(p.name, p.color)}'s {entry.hero} takes off and dodges {cName(entry.negated)}!</span>;
+      }
+      if (t === 'accidental_dodge') {
+        const p = playerByName(entry.player);
+        return <span className="log-status">🍀 {cName('Accidental Dodge')} — {pName(p.name, p.color)}'s {entry.hero} stumbles out of the way of {cName(entry.negated)}!</span>;
       }
       if (t === 'cheat_chair') { const p = playerByName(entry.player); return <span className="log-heal">✨ {cName('Cheat Chair')} — {pName(p.name, p.color)}'s {entry.hero} rises again at <span className="log-amount">{entry.hp}</span> HP and takes no damage for the rest of the turn!</span>; }
       // v1336: Furious Anger
@@ -57273,8 +57475,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
             // Der Server veroeffentlicht sie je Handkarte, weil der Client
             // die Kartenskripte nicht kennt. Nur Karten MIT Beschraenkung
             // stehen in der Liste — fuer alle anderen aendert sich nichts.
-            if (!isOpp) {
-              const erlaubt = (gameState.equipEligibleHeroes || {})[equipPickSrc.cardName];
+            {
+              const erlaubt = ((isOpp ? gameState.equipEligibleOppHeroes : gameState.equipEligibleHeroes) || {})[equipPickSrc.cardName];
               if (Array.isArray(erlaubt) && !erlaubt.includes(i)) return true;
             }
             return !equipHeldHatPlatz(p, i);   // weder freie Basis-Zone noch Equip-Stapel (Darion)
@@ -58260,7 +58462,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                       const owner = pi;
                       const cap = ep.selectCount ?? ep.maxSelect ?? 1;
                       const prev = surprisePickSelected;
-                      const alreadyIdx = prev.findIndex(p => p.owner === owner && p.heroIdx === i);
+                      const alreadyIdx = prev.findIndex(p => p.owner === owner && p.heroIdx === i && p.zoneSlot == null);
                       let next;
                       if (alreadyIdx >= 0) {
                         next = prev.slice();
@@ -58727,6 +58929,10 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
               // `!isOpp` guard makes opp-side zone picks (e.g. Analyzer's
               // Token spawn) clickable on opp's row.
               const isZonePickTarget = zonePickSet.has(`${pi}-${i}-${z}`);
+              // pickSurprise (Spinnen-Kosten): verdeckte Surprise in Bakhms Support Zone (Ruling 2.12.2026) — Schlüssel `${owner}-${heroIdx}-s${slot}`.
+              const surpPickSupKey = `${pi}-${i}-s${z}`;
+              const isSurprisePickSupport = surprisePickSet.has(surpPickSupKey);
+              const isSurprisePickSupportSel = isSurprisePickSupport && surprisePickSelectedKeys.has(surpPickSupKey);
               // v768: Ability-Ziehen auf eine Support Zone (Xal).
               const isAbilitySupportTarget = !!abilityDrag && (isOpp ? !!abilityDrag.targetOpp : !abilityDrag.targetOpp)
                 && abilityDrag.targetHero === i && abilityDrag.targetSupportZone === z;
@@ -59009,7 +59215,11 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
               // Pfade, und Cross-Side-Equip (Powder Keg) darf laut
               // Kartentext ausdruecklich auf tote/eingefrorene Wirte.
               const _equipPickSrc = playDrag?.isEquip ? playDrag : (crossSidePlayPick?.isEquip ? crossSidePlayPick : null);
-              const isEquipZoneDim = !isOpp && !!_equipPickSrc && (() => {
+              const isEquipZoneDim = !!_equipPickSrc && (() => {
+                if (isOpp) {   // Gegnerseite: nur die kartenseitige Regel (Race Boat schon am Helden, Crusader's nur Cecilia …); Wirtsregeln gelten dort über eigene Pfade
+                  const erlaubtOpp = (gameState.equipEligibleOppHeroes || {})[_equipPickSrc.cardName];
+                  return Array.isArray(erlaubtOpp) && !erlaubtOpp.includes(i);
+                }
                 if (!canHeroHostEquip((p.heroes || [])[i])) return true;
                 const erlaubt = (gameState.equipEligibleHeroes || {})[_equipPickSrc.cardName];
                 return Array.isArray(erlaubt) && !erlaubt.includes(i);
@@ -59148,10 +59358,25 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                 || brackleSourceHidden.has(`${pi}-${i}-${z}`)
                 || pusherFlungHidden.has(`${pi}-${i}-${z}`);
               return (
-                <div key={z} className={'board-zone board-zone-support' + (cards.length > 0 ? ' zone-has-card' : '') + ((gameState.creatureCounters || {})[`${pi}-${i}-${z}`]?._zoneAura === 'necro_flicker' ? ' board-zone-aura' : '') + (isIsland ? ' board-zone-island' : '') + ((isPlayTarget || isAutoTarget) ? ' board-zone-play-target' : '') + (isValidEquipTarget ? ' potion-target-valid' : '') + (isValidEquipTarget && equipTargetIds.some(id => accentGreenTargetIds.has(id)) ? ' potion-target-accent-green' : '') + (isValidEquipTarget && pt?.config?.autoConfirm ? ' borrow-pick-target' : '') + (isIneligibleEquipTarget ? ' potion-target-ineligible' : '') + (isRedMarkedEquipTarget ? ' potion-target-marked-red' : '') + (isSelectedEquipTarget ? ' potion-target-selected' : '') + (isEquipExploding ? ' zone-exploding' : '') + (isSummonGlow ? ' zone-summon-glow' : '') + (equipTargetIds.some(id => oppTargetHighlight.includes(id)) ? ' opp-target-highlight' : '') + (isZonePickTarget ? ' zone-pick-target' : '') + ((isAbilitySupportTarget || attachPickSupportValid) ? ' board-zone-play-target' : '') + (supportAbilityEntry && !supportAbilityFrei ? ' zone-ability-activatable' : '') + (supportAbilityEntry && supportAbilityFrei ? ' zone-ability-free-activatable' : '') + (isBorisBlockedSupportAbility ? ' zone-ability-boris-blocked' : '') + (abilityFlash && abilityFlash.zoneKind === 'support' && abilityFlash.owner === (isOpp ? oppIdx : myIdx) && abilityFlash.heroIdx === i && abilityFlash.zoneIdx === z ? ' zone-ability-activated' : '') + (abilityBlockFlash && abilityBlockFlash.zoneKind === 'support' && abilityBlockFlash.owner === (isOpp ? oppIdx : myIdx) && abilityBlockFlash.heroIdx === i && abilityBlockFlash.zoneIdx === z ? ' zone-ability-blocked' : '') + (istSupportAbility && (isDead || isFrozenOrStunnedSup) ? ' board-zone-dead' : '') + ((isDragValidZoneAny || isCsppEmptySlot || isSummonPickZone) ? ' zone-drag-valid' : '') + (isDragInvalidZone ? (cards.length > 0 ? ' board-zone-dead' : ' zone-drag-invalid') : '') + ((isBouncePlaceTarget || isPendingBounceTarget) ? ' zone-bounce-place-target' : '') + (isProviderZone ? ' zone-provider-highlight' : '') + (isProviderSelectionActive && !isProviderZone ? ' zone-provider-dimmed' : '') + ((isHeroActionZoneDimmed && !isCsppEmptySlot) ? ' zone-drag-invalid' : '') + (isCreatureActivatable ? ' zone-creature-activatable' : '') + (isCreatureActivatable && istArtefaktKreatur ? ' zone-artifact-creature' : '') + (equipStapelAnzeige ? ' board-zone-equipstack' : '') + (isEquipActivatable ? ' zone-equip-activatable' : '') + (isEquipActivatable && equipEffectEntry?.crossSide ? ' zone-equip-crossside' : '') + (isBakhmSurpriseActive ? ' surprise-drop-active' : isBakhmSurpriseTarget ? ' surprise-drop-eligible' : '') + (isSkatesCreature ? ' zone-skates-creature' : '') + (isSkatesCreatureSelected ? ' zone-skates-selected' : '') + (isSkatesDest ? ' zone-skates-dest' : '') + (isSlipperyCreature ? ' zone-slippery-creature' : '') + (isSlipperyCreatureSelected ? ' zone-slippery-selected' : '') + (isSlipperyDest ? ' zone-slippery-dest' : '') + (isSlipperySwap ? ' zone-slippery-dest' : '') + (isChainPickCreatureValid ? ' chain-pick-valid' : '') + (isChainPickCreatureSelected ? ' chain-pick-selected' : '') + chainPickRolle(creatureChainId, cards.length > 0) + (isStolen ? ' hero-charmed' : '') + stCreatureCls(pi, i, z)}
+                <div key={z} className={'board-zone board-zone-support' + (cards.length > 0 ? ' zone-has-card' : '') + ((gameState.creatureCounters || {})[`${pi}-${i}-${z}`]?._zoneAura === 'necro_flicker' ? ' board-zone-aura' : '') + (isIsland ? ' board-zone-island' : '') + ((isPlayTarget || isAutoTarget) ? ' board-zone-play-target' : '') + (isValidEquipTarget ? ' potion-target-valid' : '') + (isValidEquipTarget && equipTargetIds.some(id => accentGreenTargetIds.has(id)) ? ' potion-target-accent-green' : '') + (isValidEquipTarget && pt?.config?.autoConfirm ? ' borrow-pick-target' : '') + (isIneligibleEquipTarget ? ' potion-target-ineligible' : '') + (isRedMarkedEquipTarget ? ' potion-target-marked-red' : '') + (isSelectedEquipTarget ? ' potion-target-selected' : '') + (isEquipExploding ? ' zone-exploding' : '') + (isSummonGlow ? ' zone-summon-glow' : '') + (equipTargetIds.some(id => oppTargetHighlight.includes(id)) ? ' opp-target-highlight' : '') + (isZonePickTarget ? ' zone-pick-target' : '') + (isSurprisePickSupport ? (isSurprisePickSupportSel ? ' potion-target-selected' : ' potion-target-valid') : '') + ((isAbilitySupportTarget || attachPickSupportValid) ? ' board-zone-play-target' : '') + (supportAbilityEntry && !supportAbilityFrei ? ' zone-ability-activatable' : '') + (supportAbilityEntry && supportAbilityFrei ? ' zone-ability-free-activatable' : '') + (isBorisBlockedSupportAbility ? ' zone-ability-boris-blocked' : '') + (abilityFlash && abilityFlash.zoneKind === 'support' && abilityFlash.owner === (isOpp ? oppIdx : myIdx) && abilityFlash.heroIdx === i && abilityFlash.zoneIdx === z ? ' zone-ability-activated' : '') + (abilityBlockFlash && abilityBlockFlash.zoneKind === 'support' && abilityBlockFlash.owner === (isOpp ? oppIdx : myIdx) && abilityBlockFlash.heroIdx === i && abilityBlockFlash.zoneIdx === z ? ' zone-ability-blocked' : '') + (istSupportAbility && (isDead || isFrozenOrStunnedSup) ? ' board-zone-dead' : '') + ((isDragValidZoneAny || isCsppEmptySlot || isSummonPickZone) ? ' zone-drag-valid' : '') + (isDragInvalidZone ? (cards.length > 0 ? ' board-zone-dead' : ' zone-drag-invalid') : '') + ((isBouncePlaceTarget || isPendingBounceTarget) ? ' zone-bounce-place-target' : '') + (isProviderZone ? ' zone-provider-highlight' : '') + (isProviderSelectionActive && !isProviderZone ? ' zone-provider-dimmed' : '') + ((isHeroActionZoneDimmed && !isCsppEmptySlot) ? ' zone-drag-invalid' : '') + (isCreatureActivatable ? ' zone-creature-activatable' : '') + (isCreatureActivatable && istArtefaktKreatur ? ' zone-artifact-creature' : '') + (equipStapelAnzeige ? ' board-zone-equipstack' : '') + (isEquipActivatable ? ' zone-equip-activatable' : '') + (isEquipActivatable && equipEffectEntry?.crossSide ? ' zone-equip-crossside' : '') + (isBakhmSurpriseActive ? ' surprise-drop-active' : isBakhmSurpriseTarget ? ' surprise-drop-eligible' : '') + (isSkatesCreature ? ' zone-skates-creature' : '') + (isSkatesCreatureSelected ? ' zone-skates-selected' : '') + (isSkatesDest ? ' zone-skates-dest' : '') + (isSlipperyCreature ? ' zone-slippery-creature' : '') + (isSlipperyCreatureSelected ? ' zone-slippery-selected' : '') + (isSlipperyDest ? ' zone-slippery-dest' : '') + (isSlipperySwap ? ' zone-slippery-dest' : '') + (isChainPickCreatureValid ? ' chain-pick-valid' : '') + (isChainPickCreatureSelected ? ' chain-pick-selected' : '') + chainPickRolle(creatureChainId, cards.length > 0) + (isStolen ? ' hero-charmed' : '') + stCreatureCls(pi, i, z)}
                   data-support-zone="1" data-support-hero={i} data-support-slot={z} data-support-owner={ownerLabel} data-support-island={isIsland ? 'true' : 'false'} data-card-name={cards[0] || ''}
                   data-versiegelt={ppVerwahrung(gameState.players?.[pi], i, 'support', z).versiegelt ? '1' : undefined}
-                  onClick={attachPickSupportValid ? () => {
+                  onClick={isSurprisePickSupport ? () => {
+                    // pickSurprise: Auswahl umschalten (wie in der Surprise Zone; das Panel bestätigt)
+                    const instId = surprisePickInstByKey.get(surpPickSupKey);
+                    const cap = ep.selectCount ?? ep.maxSelect ?? 1;
+                    const prev = surprisePickSelected;
+                    const alreadyIdx = prev.findIndex(p => p.owner === pi && p.heroIdx === i && p.zoneSlot === z);
+                    let next;
+                    if (alreadyIdx >= 0) {
+                      next = prev.slice();
+                      next.splice(alreadyIdx, 1);
+                    } else {
+                      if (prev.length >= cap) return; // cap full — ignore click
+                      next = [...prev, { owner: pi, heroIdx: i, zoneSlot: z, instId }];
+                    }
+                    setSurprisePickSelected(next);
+                  } : attachPickSupportValid ? () => {
                     const pick = abilityAttachPick;
                     if (window.playSFX) window.playSFX('ui_click');
                     if (pick.source === 'effectPrompt') {
@@ -59722,14 +59947,14 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                             ].filter(Boolean).join(' ')} />;
                         })();
                         return <>
-                          <BoardCard cardName={cards[0]} rarity={rarCards[0] || undefined} hp={curHp} maxHp={mHp} hpPosition="creature" skins={gameSkins} style={_fremdRing ? { ...(creatureStyle || {}), ..._fremdRing } : creatureStyle} tooltipCardOverride={tooltipOverride} inheritedEffects={cc?._inheritedEffects}
+                          <BoardCard cardName={cards[0]} rarity={rarCards[0] || undefined} hp={curHp} maxHp={mHp} hpPosition="creature" skins={gameSkins} style={_fremdRing ? { ...(creatureStyle || {}), ..._fremdRing } : creatureStyle} tooltipCardOverride={tooltipOverride} inheritedEffects={cc?._inheritedEffects} liveCounters={window.ppZaehlerListe ? window.ppZaehlerListe(cc) : undefined}
                             effectiveLevel={_effLvl} stampBonus={_letheBonus} />
                           {_figur}
                         </>;
                       })()
                     ) : (
                       <div className="board-stack">
-                        {(() => { const curHp = cc?.currentHp ?? cc?.maxHp ?? cc?._cardDataOverride?.hp ?? CARDS_BY_NAME[cards[cards.length-1]]?.hp; const mHp = cc?.maxHp ?? cc?._cardDataOverride?.hp ?? CARDS_BY_NAME[cards[cards.length-1]]?.hp; return <BoardCard cardName={cards[cards.length-1]} rarity={rarCards[cards.length-1] || undefined} hp={curHp} maxHp={mHp} hpPosition="creature" label={cards.length+''} skins={gameSkins} />; })()}
+                        {(() => { const curHp = cc?.currentHp ?? cc?.maxHp ?? cc?._cardDataOverride?.hp ?? CARDS_BY_NAME[cards[cards.length-1]]?.hp; const mHp = cc?.maxHp ?? cc?._cardDataOverride?.hp ?? CARDS_BY_NAME[cards[cards.length-1]]?.hp; return <BoardCard cardName={cards[cards.length-1]} rarity={rarCards[cards.length-1] || undefined} hp={curHp} maxHp={mHp} hpPosition="creature" label={cards.length+''} skins={gameSkins} liveCounters={window.ppZaehlerListe ? window.ppZaehlerListe(cc) : undefined} />; })()}
                       </div>
                     )}
                     {/* ── Geteilte Zone: Stueckzahl + Nachschlagen ──
@@ -62593,8 +62818,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                 <button className="btn btn-danger" style={{ padding: '10px 28px', fontSize: 13, width: 220 }} onClick={() => {
                   showTextBox(null);
                   setShowSurrender(false);
-                  if (gameState.isTutorial) window._tutorialGaveUp = true;
-                  onLeave();
+                  // Aufgeben = verloren: SOFORT die Niederlage-Zeremonie („PUZZLE FAILED“, Grund „You gave up.“) und erst deren Knopf führt zurück in die Liste. Vorher verließ dieser Knopf den Raum
+                  // (`onLeave`): die Puzzle-Liste poppte auf, und die Zeremonie lief erst danach über dem Menü los.
+                  socket.emit('surrender_game', { roomId: gameState.roomId });
                 }}>✕ Give Up</button>
                 <button className="btn" style={{ padding: '10px 28px', fontSize: 13, width: 220 }} onClick={() => setShowSurrender(false)}>Cancel</button>
               </>) : isBestOf ? (<>
@@ -62774,8 +63000,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                     const tg = !isMe && tutorialGegner ? tutorialGegner : null;
                     const bild = tg ? tg.avatar : p.avatar;
                     const held = portraetHeld(p);
-                    if (bild) return (isMe || tg || !window.PlayerAvatar)
-                      ? <img src={bild} alt="" style={{ width: 32, height: 32, borderRadius: '50%', objectFit: 'cover' }} />
+                    const figur = typeof bild === 'string' && bild.indexOf('/academy/assets/sprites/') >= 0;   // Pixel Academy: Kopf statt Brust
+                    if (bild) return (isMe || tg || !window.PlayerAvatar || figur)
+                      ? <img src={bild} alt="" style={figur ? { width: 32, height: 32, borderRadius: '50%', objectFit: 'cover', objectPosition: '50% 0', imageRendering: 'pixelated' } : { width: 32, height: 32, borderRadius: '50%', objectFit: 'cover' }} />
                       : <window.PlayerAvatar name={p.username} src={bild} rank={p.avatarRank || 0} alt="" style={{ width: 32, height: 32, borderRadius: p.avatarRank ? 0 : '50%', objectFit: 'cover' }} />;
                     if (held && HeroArtCrop) return <HeroArtCrop heroName={held} width={56} />;
                     return null;
@@ -63002,7 +63229,17 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         };
         return (
           <div className="modal-overlay" onClick={ep.cancellable !== false ? () => respondToPrompt({ cancelled: true }) : undefined}>
-            <DraggablePanel className="modal animate-in deck-viewer-modal" style={{ maxWidth: 600 }}>
+            {/* `showCardLeft`: die Karte, um die es im Text geht (z. B. der Held, zu dem die Kreatur kommt — Begin the Race!), steht LINKS NEBEN dem Fenster und ist so hoch wie dieses. */}
+            {/* `showCardLeft`: die Karte, um die es im Text geht (z. B. der Held, zu dem die Kreatur kommt — Begin the Race!), steht LINKS NEBEN dem Fenster und ist so hoch wie dieses.
+                Karte und Fenster bilden EINE verschiebbare Hülle (kein Nachziehen, kein Versatz beim Ziehen); ohne Karte bleibt das Fenster selbst die Hülle. */}
+            <DraggablePanel className={(ep.showCardLeft && CARDS_BY_NAME[ep.showCardLeft]) ? 'galerie-huelle' : 'modal animate-in deck-viewer-modal'}
+              style={(ep.showCardLeft && CARDS_BY_NAME[ep.showCardLeft]) ? { display: 'flex', alignItems: 'stretch', gap: 14, maxWidth: '98%' } : { maxWidth: 600 }}>
+            {(() => {
+              const mitKarte = !!(ep.showCardLeft && CARDS_BY_NAME[ep.showCardLeft]);
+              return (
+            <>
+            {mitKarte && <SeitenKarte cardName={ep.showCardLeft} />}
+            <div className={mitKarte ? 'modal animate-in deck-viewer-modal' : undefined} style={mitKarte ? { maxWidth: 600, minWidth: 0 } : undefined}>
               {/* v693: Worauf reagiere ich? Kartenbild der Ursprungskarte. */}
               {ep.showCard && CARDS_BY_NAME[ep.showCard] && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12, padding: 8, borderRadius: 8, background: 'rgba(255,255,255,.04)', border: '1px solid rgba(255,255,255,.08)' }}>
@@ -63165,6 +63402,10 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                   {ep.footer}
                 </div>
               )}
+            </div>
+            </>
+              );
+            })()}
             </DraggablePanel>
           </div>
         );

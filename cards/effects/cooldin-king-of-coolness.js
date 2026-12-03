@@ -126,7 +126,7 @@ async function playCooldinArea(engine, pi, heroIdx, cardName, fromDeck) {
   // derselbe Ausgang wie eine Negation; die Logzeile schreibt die Engine.
   if (chainResult.negated || chainResult.fizzled) {
     areaNehmen();
-    (vorratQ ? ps : engine.handKartenBesitzerPs(ps, cardName)).discardPile.push(cardName);   // W3/W5a: Stapel des permanenten Besitzers
+    engine.legeInStapel(vorratQ ? ps : engine.handKartenBesitzerPs(ps, cardName), 'discard', cardName);   // W3/W5a: Stapel des permanenten Besitzers
     if (chainResult.negated) engine.log('cooldin_area_negated', { player: ps.username, card: cardName });
     return true;
   }
@@ -186,7 +186,7 @@ async function playCooldinArea(engine, pi, heroIdx, cardName, fromDeck) {
     || inst.zone === 'area'
     || (gs.areaZones?.[pi] || []).includes(cardName);
   if (!placedOnBoard) {
-    (engine.gs.players[engine.kartenBesitzerVon(inst)] || ps).discardPile.push(cardName);   // W63c: Ablage des permanenten Besitzers
+    engine.legeInStapel(engine.gs.players[engine.kartenBesitzerVon(inst)] || ps, 'discard', cardName);   // W63c: Ablage des permanenten Besitzers
     engine._untrackCard(inst.id);
     engine.log('cooldin_area_fizzle', { player: ps.username, card: cardName });
   }

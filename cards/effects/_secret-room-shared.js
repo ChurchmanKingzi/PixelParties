@@ -8,7 +8,14 @@
 //
 //  Die Engine kennt dafür EINE Marke: `inst.counters.secretRoom = { placer, turn, by }` auf der Instanz in der Surprise Zone. Alles andere (Zone, Verdecktheit,
 //  Anzeige, Zerstörung durch Breakthrough & Co.) ist die gewöhnliche Surprise Zone — nur dass die Karte JEDE Art Karte sein darf (auch eine, die nie eine
-//  Surprise war) und eine eigene Auslösung hat:
+//  Surprise war) und eine eigene Auslösung hat.
+//
+//  ★ Ruling 2.12.2026 (Spielgestalter, ERSETZT Q163): „Eine per Create Secret Room gesetzte Karte wird, solange sie face-down ist, behandelt wie eine Surprise, darf also
+//  von allem entfernt/affected werden, was Surprises entfernt/affected." — `engine.zaehltAlsSurprise(inst)` / `engine.istGeheimraumVerdeckt(inst)` (Marke + verdeckt):
+//  Trap Sabotage, Detection, Skeleton Archer, Breakthrough, Mizune, Kosten-Spinnen, Alleria, Box Spider, See through the Ruse … zählen, wählen, entfernen, opfern sie.
+//  Sie hat aber KEINEN Surprise-Effekt: als Surprise aktiviert (auch erzwungen: Telekinesis, Baby Spider, Brain Spider, Sabrina) wird nur eine Karte mit eigenem Untertyp
+//  „Surprise" (`engine.alsSurpriseAktivierbar`). Die Marke fällt beim Verlassen der Surprise Zone (`actionMoveCard`, `aufDieHand`) und bei „Activate now".
+//  Die Bausteine:
 //
 //    place(engine, o)       → legt die gewählte Deckkarte verdeckt in die Surprise Zone des Helden (Karte aus dem Deck des Einsetzenden, Zone auf der
 //                             Brettseite des Helden — auch ein geliehener Held), stempelt sie, fliegt Deck → Zone. Gibt die Instanz zurück (oder null).
@@ -63,6 +70,7 @@ function zonenInstanz(engine, seite, heroIdx) {
 
 /** Ist die Karte eine Surprise (Untertyp), die sich überhaupt aktivieren lässt? */
 function istAktivierbareSurprise(engine, name) {
+  if (typeof engine.alsSurpriseAktivierbar === 'function') return engine.alsSurpriseAktivierbar(name);
   const cd = engine._getCardDB()[name];
   if (!cd || String(cd.subtype || '').toLowerCase() !== 'surprise') return false;
   const s = loadCardEffect(name);
@@ -100,7 +108,7 @@ async function place(engine, o) {
   // Stapel-Schicht (Stapelsperren wie Knight [B], Tracking) — mit `geheim`: die Logzeile `pile_take` trägt keinen Kartennamen.
   if (!(await engine.takeFromPile(pi, 'deck', cardName, { source, geheim: true }))) return null;
 
-  zonePs.surpriseZones[heroIdx] = [cardName];
+  engine.zoneEinsetzen(zonePs, heroIdx, null, cardName, { art: 'surprise', ersetzen: true });
   const inst = engine._trackCard(cardName, seite, ZONES.SURPRISE, heroIdx, 0);
   inst.faceDown = true;
   delete inst.knownToOpponent;            // niemand ausser dem Einsetzenden kennt die Karte
@@ -144,7 +152,7 @@ async function aufDieHand(engine, inst, placer) {
   });
   await engine._delay(FLUG_MS * 0.6);
   const z = zonePs.surpriseZones?.[heroIdx];
-  if (Array.isArray(z)) { const i = z.indexOf(name); if (i >= 0) z.splice(i, 1); }
+  if (Array.isArray(z)) engine.zoneEntnehmen(zonePs, heroIdx, null, name, { art: 'surprise' });
   const herkunft = inst.originalOwner;
   delete inst.counters[MARKE];
   engine._untrackCard(inst.id);
@@ -160,6 +168,9 @@ async function aufDieHand(engine, inst, placer) {
  */
 async function onHeroChosen(engine, o) {
   const { tOwner, tHeroIdx, hostHeroIdx, sourceInfo, sourceCard, viaCreature } = o;
+  // ★ Ruling 2.12.2026 (Spielgestalter: „Brain Spider soll NICHT erlauben, dass andere Heroes den Secret Room auslösen"): „Whenever the USER is chosen" — nur der Held, in dessen
+  // Surprise Zone die Karte liegt. Brain Spider leiht Geschwisterhelden nur gewöhnliche Surprises (nach ihrem eigenen Auslöser), nicht dieses Fenster.
+  if (hostHeroIdx !== tHeroIdx) return { handled: false };
   const inst = zonenInstanz(engine, tOwner, hostHeroIdx);
   if (!istGeheimraumKarte(inst)) return { handled: false };
   if (viaCreature) return { handled: false };                 // nur der HELD selbst

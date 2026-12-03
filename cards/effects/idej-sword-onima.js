@@ -32,6 +32,8 @@ const { canEquipToIdejHero, heroHasIdejSword } = require('./_idej-shared');
 const CARD_NAME = 'Idej Sword - Onima';
 
 module.exports = {
+  // Ausdrückliche Seitenbindung des Kartentexts („… a Hero you control“): CARD_API `equipOwnSideOnly`. `canEquipToHero` allein bindet nicht mehr an die eigene Seite.
+  equipOwnSideOnly: true,
   activeIn: ['support'],
 
   canEquipToHero(gs, pi, heroIdx, engine) {
@@ -134,7 +136,7 @@ module.exports = {
             continue;
           }
         }
-        slot.splice(ci, 1);
+        engine.zoneEntnehmen(oppPs, tHeroIdx, t.slotIdx, t.cardName, { art: 'ability', index: ci });
         const inst = engine.cardInstances.find(c =>
           c.zone === 'ability' && c.owner === oppIdx
           && c.heroIdx === tHeroIdx && c.zoneSlot === t.slotIdx && c.name === t.cardName);

@@ -135,6 +135,7 @@ async function applyBuff(engine, pi, inst, promptCtxShim, vorab) {
   });
   // W71b: negiert ein Schutzfenster (Cool Rescuer Monia & Co.) den Buff, fallen auch die Immunitäts-Marken weg (ein Effekt, eine Negation).
   if (gewirkt === false) { engine.log('golden_wings_negated', { player: ps.username, creature: inst.name }); engine.sync(); return; }
+  // engine-direkt-ok: Begleitmarken NACH dem Engine-Tor (`actionAddCreatureBuff` oben), fallen mit dem Buff (`clearCountersOnExpire`)
   inst.counters._gwImmune = true;   // W17b: quellenbewusst (nur Gegner), nicht `_cardinalImmune`
   inst.counters.untargetable_by_opponent = 1;
   inst.counters.untargetable_by_opponent_pi = engine.opponentOf(pi);

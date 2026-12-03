@@ -116,17 +116,12 @@ async function insDeck(engine, inst, maxLevel, pi, ankhotaVorab = null) {
     fromHeroIdx: heroIdx, fromSlotIdx: slotIdx,
   });
 
-  const slotArr = kps.supportZones?.[heroIdx]?.[slotIdx];
-  if (Array.isArray(slotArr)) {
-    const idx = slotArr.indexOf(cardName);
-    if (idx >= 0) slotArr.splice(idx, 1);
-  }
+  engine.zoneEntnehmen(kps, heroIdx, slotIdx, cardName);
   // Ankhota: „Delete all Creatures that are moved from the board to anywhere else" — dieser Sonderweg umgeht den zentralen Move: die Kreatur kommt in den Gelöscht-Stapel ihres Besitzers
   // statt ins Deck. Annahme: eine so gelöschte Kreatur gilt NICHT als „shuffled back" (kein Nachziehen dafür, kein Mischen).
   const geloescht = engine.ankhotaLoeschtSonderweg(inst, heim, { source: CARD_NAME, vorab: ankhotaVorab });
   if (!geloescht) {
-    if (!hps.mainDeck) hps.mainDeck = [];
-    hps.mainDeck.push(cardName);
+    engine.legeInStapel(hps, 'deck', cardName, { still: true });   // gemischt wird am Ende je Deck
   }
 
   await engine.runHooks('onCardLeaveZone', {

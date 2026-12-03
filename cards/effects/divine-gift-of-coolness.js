@@ -66,7 +66,7 @@ module.exports = {
       const targetHeroIdx = host.heroIdx, targetSlot = host.slotIdx;
       const seite = host.owner;   // Brettseite (Als Vorgabe 29.9.: auch ein uebernommener Held)
       const hero = gs.players[seite].heroes[targetHeroIdx];
-      inst.counters.immovable = true;
+      inst.counters.immovable = true;   // engine-direkt-ok: Regel der eigenen angehängten Karte („cannot be removed … in any way")
       engine.sync();
 
       // ── Play sunglasses animation AFTER card is visible (on the Hero, not the zone) ──
@@ -84,7 +84,7 @@ module.exports = {
 
       // ── Cleanse all existing negative statuses ──
       const negKeys = getNegativeStatuses();
-      engine.cleanseHeroStatuses(hero, seite, targetHeroIdx, negKeys, 'Divine Gift of Coolness');
+      await engine.cleanseHeroStatuses(hero, seite, targetHeroIdx, negKeys, 'Divine Gift of Coolness', { sourceOwner: pi, _wInst: inst?.id });   // Engine-direkt 1.12.2026: Quelle
 
       // Fire zone enter hook
       await engine.runHooks('onCardEnterZone', {

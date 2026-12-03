@@ -120,7 +120,8 @@ async function _spiegelAbgleichen(engine, inst, weg = false) {
         if (!eintrag || typeof eintrag !== 'object' || eintrag._chillyWizardId !== inst.id) continue;
         const traegtNoch = !weg && inst.zone === 'support' && !!inst.counters?.[key];
         if (!traegtNoch) {
-          await engine.removeHeroStatus(pi, hi, key, { bypassUnhealable: true });
+          // Engine-direkt (1.12.2026): Quelle angeben, als ENDE der eigenen Wirkung (an den Wizard gebunden — `natuerlichesEnde`, ungesperrt).
+          await engine.removeHeroStatus(pi, hi, key, { bypassUnhealable: true, natuerlichesEnde: true, sourceOwner: inst.controller ?? inst.owner, source: CARD_NAME, _wInst: inst.id });
           engine.log('chilly_wizard_mirror_end', { target: heroes[hi].name, status: key });
         }
       }
@@ -215,14 +216,9 @@ module.exports = {
 
       // Splice old slot (wherever the engine initially placed us — the
       // chosen summoner's first free Support Zone on their side).
-      const fromSlot = fromPs.supportZones?.[inst.heroIdx];
-      if (fromSlot) {
-        const idx = (fromSlot[inst.zoneSlot] || []).indexOf(CARD_NAME);
-        if (idx >= 0) fromSlot[inst.zoneSlot].splice(idx, 1);
-      }
+      engine.zoneEntnehmen(fromPs, inst.heroIdx, inst.zoneSlot, CARD_NAME);
       // Insert into the chosen destination slot
-      if (!toPs.supportZones[hint.heroIdx]) toPs.supportZones[hint.heroIdx] = [[], [], []];
-      toPs.supportZones[hint.heroIdx][hint.slotIdx] = [CARD_NAME];
+      engine.zoneEinsetzen(toPs, hint.heroIdx, hint.slotIdx, CARD_NAME, { ersetzen: true });
 
       // Update instance bookkeeping. Per the engine's owner/controller
       // model:

@@ -329,10 +329,11 @@ module.exports = {
         if (ziel.type === 'hero') {
           const h = gs.players[ziel.owner]?.heroes?.[ziel.heroIdx];
           if (h?.name && h.hp > 0) {
-            for (const k of entfernen) {
-              if (!h.statuses?.[k] && !String(k).startsWith('attach:')) continue;   // mit einem Anhängsel schon gegangen (`attach:`-Schlüssel: ruhendes Status-Anhängsel, kein Status am Helden)
-              geheilt.push(...engine.cleanseHeroStatuses(h, ziel.owner, ziel.heroIdx, [k], CARD_NAME, { piercing: hart }));   // Decay Magic 2: nicht negierbar, auch nicht durch eine Effekt-Immunität (Escape Device)
-            }
+            // mit einem Anhängsel schon gegangen (`attach:`-Schlüssel: ruhendes Status-Anhängsel, kein Status am Helden)
+            const noch = entfernen.filter(k => h.statuses?.[k] || String(k).startsWith('attach:'));
+            // Ruling 2.12.2026: EIN Aufruf für alle gewählten Status — ein Effekt, eine Resistance-Frage je Held.
+            // Decay Magic 2 (`piercing`): nicht negierbar, auch nicht durch eine Effekt-Immunität (Escape Device)
+            if (noch.length) geheilt.push(...await engine.cleanseHeroStatuses(h, ziel.owner, ziel.heroIdx, noch, CARD_NAME, { piercing: hart, sourceOwner: pi, _wInst: ctx.card?.id }));
           }
         } else if (tInst.zone === 'support') {
           geheilt.push(...await engine.cleanseCreatureStatusesGefragt(tInst, entfernen, CARD_NAME));

@@ -187,7 +187,7 @@ module.exports = {
       // (`_spellKeepInstance`, v808).
       gs._spellKeepInstance = true;
       hero.buffs = hero.buffs || {};
-      hero.buffs.second_action_grant = { appliedTurn: gs.turn };   // Badge-Schluessel aus _second-action-shared
+      hero.buffs.second_action_grant = { appliedTurn: gs.turn };   // Badge-Schluessel aus _second-action-shared — engine-direkt-ok: Abzeichen (Anzeige), der Grant läuft über `registerAdditionalActionType`
       // KEIN `_preventPhaseAdvance` hier (S03-25): als ERSTE Karte der Action Phase ist das Spielen gratis — der Server
       // nimmt den Zaehler nur OHNE dieses Flag zurueck (sonst verbraeuchte die Karte die regulaere Aktion).
       engine._broadcastEvent('play_zone_animation', {
@@ -221,7 +221,7 @@ module.exports = {
       if (Number.isInteger(pinned) && inst.heroIdx !== pinned) inst.heroIdx = pinned;
       if (Number.isInteger(pinned) && inst.counters?.additionalActionAvail > 0) {
         const hero = engine.gs.players[inst.counters?._grantSeite ?? inst.owner]?.heroes?.[pinned];
-        if (hero?.name) { hero.buffs = hero.buffs || {}; hero.buffs.second_action_grant = hero.buffs.second_action_grant || { appliedTurn: engine.gs.turn }; }
+        if (hero?.name) { hero.buffs = hero.buffs || {}; hero.buffs.second_action_grant = hero.buffs.second_action_grant || { appliedTurn: engine.gs.turn }; }   // engine-direkt-ok: Abzeichen (Anzeige) nachziehen
       }
     },
   },

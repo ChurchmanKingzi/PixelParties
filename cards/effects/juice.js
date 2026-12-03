@@ -203,7 +203,7 @@ module.exports = {
     if (target.type === 'hero') {
       const hero = engine.gs.players[target.owner]?.heroes?.[target.heroIdx];
       if (hero?.statuses) {
-        engine.cleanseHeroStatuses(hero, target.owner, target.heroIdx, selectedStatuses, 'Juice');
+        await engine.cleanseHeroStatuses(hero, target.owner, target.heroIdx, selectedStatuses, 'Juice', { sourceOwner: pi });   // Engine-direkt 1.12.2026: Quellen-Seite
       }
       engine._broadcastEvent('play_zone_animation', { type: 'juice_bubbles', owner: target.owner, heroIdx: target.heroIdx, zoneSlot: -1 });
     } else if (target.type === 'equip') {

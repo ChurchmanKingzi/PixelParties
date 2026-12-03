@@ -55,6 +55,7 @@ function inEigenerZone(engine, inst, holder) {
 }
 
 /** Den Immunschild für die eigene Wirkung ablegen / wieder aufsetzen. */
+// engine-direkt-ok: Selbstwirkung — der eigene „unaffected"-Schild der Kreatur, nur für ihre eigene Wirkung kurz abgelegt
 const schildAb = (inst) => { if (inst?.counters) delete inst.counters._cardinalImmune; };
 const schildAuf = (inst) => { if (inst?.counters) inst.counters._cardinalImmune = 1; };
 
@@ -66,7 +67,7 @@ async function weiterreichen(engine, inst, holder, ziel) {
   const altSeite = engine.physicalSide(inst);
   const alt = gs.players[altSeite];
   const altSlot = alt?.supportZones?.[inst.heroIdx]?.[inst.zoneSlot];
-  if (altSlot) { const i = altSlot.indexOf(CARD_NAME); if (i >= 0) altSlot.splice(i, 1); }
+  if (altSlot) engine.zoneEntnehmen(altSeite, inst.heroIdx, inst.zoneSlot, CARD_NAME);
   const altHeld = inst.heroIdx, altSlot2 = inst.zoneSlot;   // für das Fenster „Kreatur wurde bewegt" (Explosion Toss)
   const to = gs.players[oppIdx];
   // Sprung (Pixelart `hot_potato_throw` + Klang): die KARTE selbst hüpft von der alten zur neuen Zone; währenddessen liegt sie in keiner, erst bei der Landung steht sie in der neuen.
@@ -78,8 +79,7 @@ async function weiterreichen(engine, inst, holder, ziel) {
   await engine._delay(MONTAGE_MS);
   engine.sync();
   await engine._delay(FLUG_MS - MONTAGE_MS);
-  if (!to.supportZones[ziel.heroIdx]) to.supportZones[ziel.heroIdx] = [[], [], []];
-  to.supportZones[ziel.heroIdx][ziel.slotIdx] = [CARD_NAME];
+  engine.zoneEinsetzen(to, ziel.heroIdx, ziel.slotIdx, CARD_NAME, { ersetzen: true });
   inst.heroIdx = ziel.heroIdx;
   inst.zoneSlot = ziel.slotIdx;
   inst.controller = oppIdx;
@@ -188,10 +188,9 @@ module.exports = {
       }
       const fromPs = gs.players[pi];
       const fromSlot = fromPs.supportZones?.[inst.heroIdx]?.[inst.zoneSlot];
-      if (fromSlot) { const i = fromSlot.indexOf(CARD_NAME); if (i >= 0) fromSlot.splice(i, 1); }
+      if (fromSlot) engine.zoneEntnehmen(fromPs, inst.heroIdx, inst.zoneSlot, CARD_NAME);
       const toPs = gs.players[oppIdx];
-      if (!toPs.supportZones[dest.heroIdx]) toPs.supportZones[dest.heroIdx] = [[], [], []];
-      toPs.supportZones[dest.heroIdx][dest.slotIdx] = [CARD_NAME];
+      engine.zoneEinsetzen(toPs, dest.heroIdx, dest.slotIdx, CARD_NAME, { ersetzen: true });
       inst.heroIdx = dest.heroIdx;
       inst.zoneSlot = dest.slotIdx;
       inst.controller = oppIdx;

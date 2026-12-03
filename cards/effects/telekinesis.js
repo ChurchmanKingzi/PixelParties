@@ -69,7 +69,7 @@ module.exports = {
             const inst = engine.cardInstances.find(c =>
               c.owner === playerIdx && c.zone === 'support' && c.heroIdx === hi && c.zoneSlot === si && c.faceDown
             );
-            if (!inst) continue;
+            if (!inst || !engine.istBakhmSlotSurprise(inst)) continue;   // Ruling 2.12.2026 (Rha'Bi): eine fremd verdeckt gelegte Karte ist keine Surprise
             const cScript = loadCardEffect(inst.name);
             if (cScript?.isSurprise && cScript.canTelekinesisActivate !== false) {
               if (typeof cScript.canTelekinesisActivate !== 'function' || cScript.canTelekinesisActivate(engine, playerIdx)) return true;
@@ -172,6 +172,8 @@ function _getEligibleTelekinesisTargets(engine, playerIdx) {
   for (const { seite, heroIdx: hi, cardName } of _regulaereZonen(engine, playerIdx)) {
     const script = loadCardEffect(cardName);
     if (!script?.isSurprise) continue;
+    // Ruling 2.12.2026: eine Create-Secret-Room-/Ushabti-Karte zählt als Surprise, ist aber nur mit eigenem Untertyp „Surprise" aktivierbar — sonst nicht anbieten.
+    if (!engine.alsSurpriseAktivierbar(cardName)) continue;
     if (script.canTelekinesisActivate === false) continue;
     if (typeof script.canTelekinesisActivate === 'function' && !script.canTelekinesisActivate(engine, playerIdx)) continue;
 
@@ -204,6 +206,7 @@ function _getEligibleTelekinesisTargets(engine, playerIdx) {
         c.owner === playerIdx && c.zone === 'support' && c.heroIdx === hi && c.zoneSlot === si && c.name === cardName
       );
       if (!inst?.faceDown) continue;
+      if (!engine.istBakhmSlotSurprise(inst)) continue;   // Ruling 2.12.2026 (Rha'Bi): eine fremd verdeckt gelegte Karte ist keine Surprise
 
       const script = loadCardEffect(cardName);
       if (!script?.isSurprise) continue;

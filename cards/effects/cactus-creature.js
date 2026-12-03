@@ -209,25 +209,30 @@ module.exports = {
         // Remove from source (respects unhealable)
         if (src.isHero) {
           const hero = gs.players[src.owner]?.heroes?.[src.heroIdx];
-          const removed = engine.cleanseHeroStatuses(hero, src.owner, src.heroIdx, [sName], 'Cactus Creature');
+          const removed = await engine.cleanseHeroStatuses(hero, src.owner, src.heroIdx, [sName], 'Cactus Creature', { sourceOwner: pi, _wInst: ctx.card?.id });   // Engine-direkt 1.12.2026: Quelle
           if (removed.length === 0) continue; // Unhealable — skip this status
         } else {
           const inst = src.cardInstance;
-          const removed = engine.cleanseCreatureStatuses(inst, [sName], 'Cactus Creature');
+          // Engine-direkt (2.12.2026): das Abnehmen ist eine Wirkung von Cactus Creature auf die eigene Kreatur — gesperrte Variante wie beim Anhängen unten
+          // („unaffected by …", Cool Rescuer Monia: „Creatures either player controls"); vorher das ungesperrte `cleanseCreatureStatuses`.
+          const removed = await engine.cleanseCreatureStatusesGefragt(inst, [sName], 'Cactus Creature', { sourceOwner: pi });
           if (removed.length === 0) continue;
         }
         // Apply to target (if eligible)
         if (tgt.type === 'hero') {
           const hero = gs.players[tgt.owner]?.heroes?.[tgt.heroIdx];
           if (hero && (!hero.statuses?.[sName] || sName === 'poisoned')) {
-            await engine.addHeroStatus(tgt.owner, tgt.heroIdx, sName, { _skipReactionCheck: true });
+            await engine.addHeroStatus(tgt.owner, tgt.heroIdx, sName, { _skipReactionCheck: true, appliedBy: pi, source: 'Cactus Creature', _wInst: ctx.card?.id });   // Engine-direkt 1.12.2026: Quelle
           }
         } else {
           const inst = tgt.cardInstance;
-          // W71b (Al, 25.10.2026): das Anhängen des umgeleiteten Status ist ein Effekt dieser Karte auf die Zielkreatur — Schutzfenster (Cool Rescuer Monia & Co.) VOR dem Schreiben.
-          if (inst && engine.canApplyCreatureStatus(inst, sName)
-              && await engine.kreaturBetroffen(inst, 'status', { name: 'Cactus Creature', owner: pi }, { sourceOwner: pi, statusName: sName })) {
-            inst.counters[sName] = 1;
+          // Engine-direkt (1.12.2026): das Anhängen des umgeleiteten Status läuft über `applyCreatureStatus` — Immunitäten, Schutzfenster (Cool Rescuer Monia & Co.),
+          // Verursacher, Gift-Stapel und `onStatusApplied`-Zuhörer (vorher nur die nackte Marke `counters[status] = 1`).
+          if (inst && (!inst.counters?.[sName] || sName === 'poisoned')) {
+            await engine.applyCreatureStatus(inst, sName, {
+              source: { name: 'Cactus Creature', owner: pi }, sourceOwner: pi,
+              addStacks: sName === 'poisoned', _fromSurpriseRedirect: true, _skipReactionCheck: true,
+            });
           }
         }
       }

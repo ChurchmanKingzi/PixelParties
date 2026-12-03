@@ -153,15 +153,23 @@ async function castSpellAsArchibald(engine, ctx, hero, cardName, evalResult) {
       if (_pk.negatedToDeleted) {
         const _ablage = gs.players[ctx.cardOwner]?.discardPile || [];
         const _i = _ablage.lastIndexOf(cardName);
-        if (_i >= 0) { _ablage.splice(_i, 1); (gs.players[ctx.cardOwner].deletedPile || (gs.players[ctx.cardOwner].deletedPile = [])).push(cardName); }
+        // Engine-direkt: Umleitung „negiert → gelöscht" über die Stapel-Schicht (Regelfolge der Negation, keine Entnahme durch einen Effekt → Sperren umgangen wie bisher).
+        if (_i >= 0 && engine.takeFromPileSync(ctx.cardOwner, 'discard', _i, { _bypassPileLock: true, _bypassDiscardLock: true, source: 'Archibald' })) engine.legeInStapel(ctx.cardOwner, 'deleted', cardName);
       }
     }
-    if (!kettenNegiert) await engine.runHooks('onPlay', {
-      _onlyCard: synthInst, playedCard: synthInst,
-      cardName, zone: 'hand',
-      heroIdx: ctx.cardHeroIdx,
-      _skipReactionCheck: true,
-    });
+    // Befund 30.11.: der Nachguss liegt während seiner Auflösung als gespielte Karte Archibalds im Auflösungsstapel (wie `_castSpellImmediately`) — sonst sah Cheering Rabbit
+    // („first Attack or Spell") ihn nie als Spell dieses Helden (+50 fehlten bzw. hingen am zufällig gleichnamigen äußeren Zauber, `engine.laufenderWurf`).
+    if (!kettenNegiert) {
+      engine._pushResolvingPlay(cardName, { seite: feld, heroIdx: ctx.cardHeroIdx });
+      try {
+        await engine.runHooks('onPlay', {
+          _onlyCard: synthInst, playedCard: synthInst,
+          cardName, zone: 'hand',
+          heroIdx: ctx.cardHeroIdx,
+          _skipReactionCheck: true,
+        });
+      } finally { engine._popResolvingPlay(); }
+    }
 
     abgebrochen = !!gs._spellCancelled && !gs._spellNegatedByEffect;
     if (!gs._spellNegatedByEffect && !abgebrochen) {

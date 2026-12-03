@@ -94,14 +94,14 @@ module.exports = {
       const pi = gs.activePlayer;
       const a = aktiv(engine, ctx, pi);
       if (!a) return;                                                  // nur eigene Züge, solange kontrolliert und unbesiegt
-      if (borisBlockt(engine, pi)) return;
-
       const gemerkt = a.hero._lytaZiel || null;
       const liste = [
         ...(gemerkt ? ziele(engine, pi, { helden: true, kreaturen: false, nurHeld: gemerkt }) : []),
         ...ziele(engine, pi, { helden: false, kreaturen: true }),
       ];
       if (liste.length === 0) return;
+      // Boris: der Effekt läuft ins Leere — und Boris zeigt sich dabei (2.12.2026), aber nur, wenn es sonst ein Ziel gegeben hätte.
+      if (borisBlockt(engine, pi)) { await engine.borisGreiftEin(pi, { art: 'control', quelle: CARD_NAME }); return; }
 
       await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi, source: `${CARD_NAME}#${a.hero.name}@${gs.turn}`, sfx: 'ability_activate' });
       const wahl = await engine.promptEffectTarget(pi, liste, {

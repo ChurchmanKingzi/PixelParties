@@ -64,6 +64,7 @@ function entferneCalm(engine, inst) {
   const anderer = engine.cardInstances.some(o => o.id !== inst.id && o.counters?._calmLive
     && o.counters._calmHero === hi && (o.counters._grantSeite ?? o.owner) === seite);
   if (anderer) return;
+  // engine-direkt-ok: Aufräumen — die Zusage endet (Ablauf/Abgang), der eigene Buff fällt
   delete hero.buffs[BUFF];
   delete hero.buffs[BUFF_READY];
   engine.log('calm_faded', { hero: hero.name });
@@ -79,6 +80,7 @@ function richteZusageEin(engine, inst) {
   c._calmGranted = true;
   // Das Abzeichen wechselt von „angekuendigt" (`calm`) zu „bereit" (`calm_ready`).
   if (hero.buffs?.[BUFF]) {
+    // engine-direkt-ok: Anzeige-Wechsel des eigenen Buffs (angelegt über `actionAddBuff` mit Quelle), keine neue Wirkung
     hero.buffs[BUFF_READY] = { ...hero.buffs[BUFF], activatedTurn: engine.gs.turn };
     delete hero.buffs[BUFF];
   }
@@ -110,7 +112,7 @@ function ensureCalmProviders(engine) {
       if (hat) return;
       const inst = engine._trackCard(CARD_NAME, pi, 'discard', hi, -1);
       inst.counters = inst.counters || {};
-      Object.assign(inst.counters, { _calmHero: hi, _grantSeite: pi, _calmTurn: -1, _calmLive: true });
+      Object.assign(inst.counters, { _calmHero: hi, _grantSeite: pi, _calmTurn: -1, _calmLive: true });   // engine-direkt-ok: eigene Merker der Karte
     });
   }
 }
@@ -174,7 +176,7 @@ module.exports = {
       // Die Instanz traegt die Zusage und lebt in der Ablage weiter.
       inst.heroIdx = ziel.heroIdx;
       inst.counters = inst.counters || {};
-      Object.assign(inst.counters, { _calmHero: ziel.heroIdx, _grantSeite: ziel.owner, _calmTurn: gs.turn, _calmLive: true, _calmGranted: false });
+      Object.assign(inst.counters, { _calmHero: ziel.heroIdx, _grantSeite: ziel.owner, _calmTurn: gs.turn, _calmLive: true, _calmGranted: false });   // engine-direkt-ok: eigene Merker der Karte
       gs._spellKeepInstance = true;
       engine.log('calm_diatribe', { hero: hero.name });
       engine.sync();

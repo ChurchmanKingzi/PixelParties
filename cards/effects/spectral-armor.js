@@ -217,12 +217,12 @@ module.exports = {
       if (!t || !ps) return false;
       if (opt.id === 'confirm') {
         const dealt = Math.min(t.hp, halved);
-        t.hp -= dealt;
+        t.hp -= dealt;   // engine-direkt-ok: MCTS-Simulation (Rollout-Engine), kein echtes Spiel
         const hIdx = (ps.hand || []).indexOf(CARD_NAME);
         if (hIdx >= 0) eng.takeFromPileSync(ps, 'hand', hIdx);   // Rollout: SIMULIERTE Engine
       } else {
         const dealt = Math.min(t.hp, amount);
-        t.hp -= dealt;
+        t.hp -= dealt;   // engine-direkt-ok: MCTS-Simulation
       }
       return true;
     };

@@ -230,11 +230,8 @@ module.exports = {
         // Splice from ability zone, push name to mainDeck, untrack —
         // immediately, so the slot empties as the flight begins.
         const slotArr = (inst.zone === 'support' ? gs.players[inst.owner]?.supportZones : gs.players[inst.owner]?.abilityZones)?.[inst.heroIdx]?.[inst.zoneSlot];
-        if (Array.isArray(slotArr)) {
-          const idx = slotArr.indexOf(inst.name);
-          if (idx >= 0) slotArr.splice(idx, 1);
-        }
-        (engine.gs.players[engine.kartenBesitzerVon(inst)] || oppPs).mainDeck.push(inst.name);   // W3 (Al 14.10.2026): Deck des permanenten Besitzers
+        if (Array.isArray(slotArr)) engine.zoneEntnehmen(inst.owner, inst.heroIdx, inst.zoneSlot, inst.name, { art: inst.zone === 'support' ? 'support' : 'ability' });
+        engine.legeInStapel(engine.gs.players[engine.kartenBesitzerVon(inst)] || oppPs, 'deck', inst.name, { still: true });   // W3 (Al 14.10.2026): Deck des permanenten Besitzers
         engine._untrackCard(inst.id);
         engine.log('ability_returned_to_deck', {
           player: oppPs.username, ability: inst.name,

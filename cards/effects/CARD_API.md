@@ -62,7 +62,7 @@ die „your discard pile / your deck" sagen: gemeint ist der Stapel des Besitzer
 **Helfer (benutzen, nicht nachbauen).**
 | Situation | Helfer |
 |---|---|
-| Handkarte per Skript entnommen (`takeFromPileSync(…,'hand',…)`) und abgelegt/gelöscht/ins Deck gelegt | `engine.handKartenBesitzerPs(ps, name)` → `.discardPile/.deletedPile/.mainDeck.push(name)` (verbraucht die Herkunft; Aufruf NACH dem Splice) |
+| Handkarte per Skript entnommen (`takeFromPileSync(…,'hand',…)`) und abgelegt/gelöscht/ins Deck gelegt | `engine.legeInStapel(engine.handKartenBesitzerPs(ps, name), 'discard' \| 'deleted' \| 'deck', name)` (verbraucht die Herkunft; Aufruf NACH der Entnahme) |
 | Handkarte unverrichtet zurück auf die Hand | `engine.handZugangRueckgabe(ps, name, opts)` (statt `handZugangSync`) |
 | Flug (`play_pile_transfer`) einer Handkarte VOR dem Splice | `engine._pileOwnerFlug(ps, name, handIdx)` (`fromOwner/toOwner`) |
 | Brettkarte (Kreatur, Ausrüstung, Anhängsel, Ability, Surprise, Area) in einen Stapel | `engine.gs.players[engine.kartenBesitzerVon(inst)]` (`originalOwner ?? owner`), nie `inst.owner`/`controller`/`ps` des Wirkers; Tokens: `engine.tokenAbgang(inst)` (kein Stapel) |
@@ -884,6 +884,15 @@ KEIN Reveal beim Nein, EIN Reveal bei mehreren Treffern aus einer Quelle.
 Vorbilder: Cute Meanie Melissa (Zieh-Trigger, nach dem Ja), Monami (nach
 der Galerie-Wahl), Hunting (nach dem Confirm), Key (Reaktion mit
 `replace`), Lifeforce Howitzer und Royal Treasury (`source`).
+
+**Boris blockt = Boris triggert (Spielgestalter 2.12.2026):** entfällt ein
+Effekt (oder ein Teil) erst IM MOMENT DER AUFLÖSUNG wegen Boris (Klausel 1
+Hand, Klausel 2 Kontrolle), ruft das Skript dort
+`await engine.borisGreiftEin(pi, { art: 'hand'|'control', quelle: CARD_NAME })`
+— Glanz am Boris-Helden, sein Auftritt, Logzeile `boris_blocked`. Klausel 3
+(Abwurf ignorieren) zeigt sich zentral in `offerDiscardSkip`. NICHT bei
+Sperren vorab (ausgegraut, Modus/Ziel nicht wählbar, solange noch etwas
+wählbar bleibt).
 
 ## ★ JEDE AREA DEFINIERT EINEN HINTERGRUND, SOLANGE SIE LIEGT (Als Regel 7.9. — MANDATORY)
 
@@ -2079,6 +2088,7 @@ Wächter: `node scripts/check-no-splice.js` (Ratchet gegen
 | Deck-innere Umsortierung (keine Bewegung) | `engine.reorderDeck(pi, namesTopFirst)` |
 | Ziehen | `engine.actionDrawCards(pi, n, opts)` |
 | Mill | `engine.actionMillCards(pi, n, opts)` |
+| Self-Mill (eigenes Deck, Cute-Cat-Prozedere) | `engine.actionSelfMill(pi, n, { source })` — nacheinander Deck → Bildschirmmitte (Flip, Hold) → Ablage, je Karte ein Klang; selbstzugefügt. Cute Cat, Dead Guardian, Guardian Beast Ma/Guardian's Appearance. **Gegner-Mills** (`actionMillCards` auf das fremde Deck, auch Ziel-Mills wie Jean/Pillage) nutzen dieses Prozedere VON SELBST (`centerReveal` ist dort Voreinstellung, `centerReveal: false` schaltet es ab); eigene Mills ohne `actionSelfMill` behalten ihre Bilder. |
 | Zonenwechsel einer getrackten Instanz | `engine.actionMoveCard(inst, toZone, heroIdx, slot, opts)` |
 | Handkarte abwerfen | `engine.actionDiscardHandCard(pi, name, handIdx, opts)` |
 | Spell sofort gießen (Hand/Deck) | `engine._castSpellImmediately(pi, heroIdx, name, { fromZone, pool, poolIndex })` |
@@ -2109,7 +2119,30 @@ Migrationsformen, damit neue Karten dieselbe Sprache sprechen:
 - `takeFromPile` untrackt die verwaiste Ablage-/Gelöscht-Instanz selbst;
   wer die Karte danach neu zont, legt mit `_trackCard` eine frische an.
 
-## ★ „OF KINGS" — SCHACH-ARCHETYP (v818) UND DIE ENGINE-VERTRÄGE, DIE ER GEBRACHT HAT
+## ★★ ENGINE-DIREKT: STAPEL, HAND, ZONEN, GOLD — KEIN SCHREIBZUGRIFF AN DER ENGINE VORBEI (Spielgestalter 1.12.2026 — MANDATORY, Wächter in `npm test`)
+
+> „Karten, die an der Engine vorbei irgendwas ändern, müssen unbedingt so angepasst werden, dass sie das nicht mehr tun, das ist eine echte Lücke im System!"
+
+Kartenskripte und Bausteine (`cards/effects/*.js`, auch `_…`) ändern `mainDeck`, `discardPile`, `deletedPile`, `potionDeck`, `sideDeck`, `hand`,
+`supportZones`, `surpriseZones`, `abilityZones`, `areaZones` und `gold` NIE selbst (`push`/`splice`/`shift`/`unshift`/`pop`/`sort`/`reverse`/Zuweisung,
+auch nicht über einen Alias wie `const slot = ps.supportZones[h][s]`). Die Wege:
+
+| Wirkung | Engine-Weg |
+|---|---|
+| Karte(n) aus einem Stapel nehmen | `takeFromPile(Sync)` & Komposita (Abschnitt oben) |
+| Karte(n) in Deck/Ablage/Gelöscht/Potion Deck/Side Deck legen | `engine.legeInStapel(pi \| ps, pile, name \| namen, { oben, index, mischen, flug: { von, … }, quelle, geheim, still })` — Ablage/Gelöscht laufen über ihre Überlagerungen (Root of all Evil, Forsaken, Zugstempel, „sent to the discard pile"-Meldung); `still` = ohne Logzeile |
+| Deck → Ablage/Gelöscht als Spielwirkung | `actionMillCards` (`targetCardNames`, `deleteMode`; ON_MILL — Mystery Box); Löschen aus Hand/Deck/Ablage mit Rettungsfenster: `deleteFromPile` bzw. vorher `_tryBeforeDelete` (Cute Hydra, Ash Worms) |
+| Namen in eine Zone buchen / aus ihr nehmen | `engine.zoneEinsetzen(seite, heroIdx, slot, namen, { art, ersetzen, index })`, `engine.zoneEntnehmen(seite, heroIdx, slot, name, { art, letzte, index })`, `engine.zoneLeeren(seite, heroIdx, slot?, { art })` — `art`: `'support'` (Standard), `'surprise'`, `'ability'`, `'area'` |
+| Kreatur selbst versetzen (Eigenbau statt `actionMoveCard`) | VORHER `engine.kreaturVersetzenGesperrt(inst, zielSeite, zielHeld, zielSlot, { source, sourceOwner, still })` — dieselben Sperren wie `actionMoveCard` (immovable, „cannot be moved to a different Support Zone", angehängte Fee, gesperrte Zielspalte, Spell-Immunität); auch beim Anbieten der Ziele filtern |
+| Surprise aus dem Deck setzen | `actionSetSurpriseFromDeck` bzw. Eigenbau mit `surprisesLockedFor(pi)` (Arcane Eyes) + `onCardEnterZone` |
+| Gold | `_payCardCost`, `actionGainGold`, `actionSpendGold`, `actionSetGold`, `actionStealGold`; Rückerstattung einer bezahlten Zahlung (kein „gain", Ruling 16.8.): `engine.goldErstatten(pi, betrag, { quelle, grund })` |
+
+Echte Buchhaltung (keine Spielwirkung) — Probe mit Rücksetzen im `finally`, CPU-Simulation/Was-wäre-wenn, Anzeige-Schnappschuss, leere Behälter anlegen,
+eine eigene Stapel-Überlagerung abbauen — bekommt in der Zeile (oder bis zu drei Zeilen darüber) die Marke `// engine-direkt-ok: <Grund>`.
+Das bloße Anlegen leerer Behälter (`if (!ps.supportZones[h]) ps.supportZones[h] = [[], [], []]`, `X = X || []`) braucht keine Marke.
+Wächter: `test/engine-direkt-stapel.test.js` (mit Alias-Erkennung und Selbsttest) — jede neue Fundstelle lässt `npm test` scheitern.
+
+ (v818) UND DIE ENGINE-VERTRÄGE, DIE ER GEBRACHT HAT
 
 Geteiltes Modul `_of-kings-shared.js` (Familie, Namensauflösung,
 Adjazenz, Deckung, Level-Reduktion, Hand-oder-Deck-Wahl). Die 16 Karten
@@ -2628,6 +2661,7 @@ Default Ascension gates on the spell-school orb path (`hero.ascensionReady` + `h
 | --- | --- | --- |
 | `ascensionCondition` | `(gs, pi, heroIdx, engine) → bool` | Replaces the `ascensionReady` check. Evaluated BEFORE the hand splice, so a refusal never eats the card. |
 | `payAscensionCost` | `(engine, pi, heroIdx)` | Charged immediately after the splice; the condition guarantees affordability. |
+| `chooseAscensionCost` | `(engine, pi, heroIdx, hs)` → value or `null` | Optional. Runs right after the condition check, BEFORE the reaction window, the flight and the hand splice: the player picks the price (cancellable; use `geheimeWahl: true` in the target prompt so the opponent sees no highlights). `null` = cancelled, nothing happens. The value is passed as 5th argument to `payAscensionCost`. |
 | `blockEndPhaseOnAscend` | `bool` | "Ascending this Hero does not end your turn." |
 | `formsAscensionStack` | `bool` | Push the previous form onto `hero._formStack` so a later Descend pops exactly one level. |
 | `evolutionAnimation` | `bool` | Fire `play_evolution_animation` and wait out its duration before resolving on. |
@@ -2863,6 +2897,8 @@ Spielgestalter-Entscheidung 16.11.2026: **jede aus der Hand gespielte Reaction**
 Reihenfolge im Baustein: ① Handfallen mit Hook (`hooks.onReactionPlayed`: Cute Camera, Front Soldier) → ② Surprise-Fallen (`surpriseReactionPlayedTrigger`: Reverse Trap) → ③ **zentrales Kettenfenster** (`_zentralesKettenfenster`): die Reaction steht als Platzhalter-Glied (`_zentral`, kein Initialglied — sie ist selbst eine Reaction, `fromBoard: false`) vor dem normalen Reaktionsfenster; reine Kettenkarten (`isReaction` + `reactionCondition`: Silence nur gegen Spells, The Master's Plan gegen jede Handkarte, Misfire, Lunar Eclipse, Key …) kommen zum Zug und bilden mit ihr eine echte Kette (LIFO, Kette auf Kette, Once-per-Spiel/Turn-Marken und ihre Rückgabe bei Negation wie überall). Die Karten aus ① und ② werden am Platzhalter nicht noch einmal gefragt (kein Doppelangebot; tiefer in der Kette sind sie normale Kettenkarten). Auf die eigene Reaction antwortet nur der Gegner. Wird das Glied negiert, fällt die Wirkung aus; Silence gewährt den Zusatz-Spell und sperrt Spells, The Master's Plan gewährt nur nach einer verbrauchten AKTION eine Ersatzaktion (eine Reaction kostet keine). Ein Diebstahl (Key: Reaktions-Artefakt in die Hand, Preis zurück) oder eine Löschung (Lunar Eclipse) bewegt die Karte aus der Ablage. Silences Spell-Sperre (`_spellLockTurn`, auch Eraser Beam) gilt für Spell-Reaktionen aus der Hand (`_canHeroActivateSurprise` mit `spellInHand`); der Bonus-Spell-Token (`_silenceBonusSpell`) gilt nur dem Sofort-Zauber danach.
 
 `extra`: `sourceOwner` (Besitzer der Karte/des Effekts, auf den die Reaction antwortet — Cute Camera), `goldCost` (bezahlter Preis, Standard: Kartenwert), `ort` (wo die Karte beim Aufruf liegt: `'ablage'` = Standard, schon im Ablage-/Löschstapel; `'hand'` = noch in der Hand, Front Soldier; `'limbo'` = schon aus der Hand, aber erst nach der Auflösung abgelegt, dazu `_q` — die Engine legt eine NEGIERTE Karte dann selbst ab, der Aufrufer überspringt Wirkung und eigenes Routing), `ohneKette` (nur ohne ③: Reaction-Creatures mit `summonWindow` — ihr Fenster öffnet nach dem Landen), **`ohneReaktion`** (gar kein Fenster: Cute Camera mit +3 Gold, „your opponent cannot react to this card's activation" — `_rxHandkarteEinsetzen` ruft dann `_reaktionGespielt` nicht). **Ein neues Hand-Fenster ruft `_reaktionGespielt` nach Bezahlen/Aufdecken und überspringt bei `true` seine Wirkung.** Front Soldier gilt selbst als gespielte Reaction (`ort: 'hand'`, nach der Zonenwahl); eine Karte mit `onReactionPlayed`-Hook, die sich selbst spielt, muss sich während des Gegenfensters als „im Flug" markieren (`imFlug`), damit sie sich nicht als eigene Antwort anbietet.
+
+**Wirker am Platzhalter (1.12.2026):** jedes Hand-Fenster reicht seinen Wirker mit (`extra.casterIdx`/`casterSeite`: `rxCast` bzw. `castingHeroIdx`/`castingSeite`, Umleiter: `plan.casterIdx`/`casterSeite`). Das `_zentral`-Glied trägt ihn als `heroIdx`/`casterHeroIdx`/`casterOwner` (ohne Wirker -1: Artifact, Potion, Creature). Gegenreaktionen, die den BENUTZER eines Spells brauchen (Shamanic Curse, Celia, Ghostly Warning, Stealthy Pursuit), lesen ihn dort; `casterCheck: false` bleibt (kein Wirker-Fizzeln), und die Kette feuert für `_zentral` weder `afterSpellResolved` noch `_rxAufgeloest` (das macht der Aufrufer). Vorher stand dort -1 — Shamanic Curse gegen Martyry brach ab (`shamanic_curse_abort`) und war trotzdem verbraucht. **Ein neues Hand-Fenster gibt den Wirker mit.**
 
 ### Surprises
 
@@ -5330,18 +5366,44 @@ everything behaves exactly as before.**
 
 | Contract | Lives on | Shape | What it does |
 |---|---|---|---|
-| `goldOverdraft(engine, pi)` | a **Hero** | → number | How much *new debt* a single payment may take on. Kent returns 20, regardless of the current balance. |
+| `goldOverdraft(engine, pi, bezugsGold)` | a **Hero** | → number | How much *new debt* a single payment may take on. `bezugsGold` = Gold at the **start** of the payment. Kent returns 20 **only if `bezugsGold >= 0`**, else 0 (ruling 2.12.2026, replaces the "Korrektur 16.8."). |
 | `selfGoldOverdraft` | any **card** | `true` / number / fn | Credit that applies **only when that card is the one being paid for**. `Debt-O-Tron Damage Fees` uses `true` (unlimited). Never bleeds onto other payments. |
 | `blocksActions(engine, pi)` | a **Hero** | → bool | Player-wide Action lock, as a *standing* condition. Synchronous, like `goldStateRule`. |
 
-The engine asks via `goldOverdraftLimit(pi, cardName)`,
-`canAffordGold(pi, cost, cardName)` and `areActionsBlocked(pi)`.
+The engine asks via `goldOverdraftLimit(pi, cardName, bezugsGold)`,
+`canAffordGold(pi, cost, cardName, { bezugsGold })`, `goldBudget`,
+`_payCardCost` and `areActionsBlocked(pi)`. The server sends the
+card-independent limit to the client as `goldOverdraft` (0 while Gold
+is negative); `goldKannZahlen` in `app-board.jsx` mirrors
+`canAffordGold`.
 
-**The measure is always "new debt", never an absolute floor.** A
-payment may be at most `max(0, gold) + limit`, so from −10 with a limit
-of 20 you may still pay 20 and land at −30. The same formula drives the
-"for every 10 Gold you spent in excess of your current Gold" cards:
-`amount − max(0, goldBefore)`.
+**Kent's credit only exists at Gold >= 0** (designer ruling 2.12.2026:
+"If you spend Gold … while you have 0 or more Gold"; it **replaces** the
+old "Korrektur 16.8.", under which a payment from −10 could still go to
+−30). A payment may drive Gold down to the floor
+`min(0, bezugsGold) − limit` (`_goldBoden`): with 5 Gold and Kent up to
+25 (→ −20); at −4 nothing with Cost > 0 is payable any more (Cost 0 —
+the Debt-O-Tron Models — stays playable; `Debt-O-Tron Damage Fees`
+still pays itself via `selfGoldOverdraft`). The "for every 10 Gold you
+spent in excess of your current Gold" cards still measure
+`amount − max(0, goldBefore)` per booking.
+
+**One payment, two bookings — the payment anchor.** Cards that book a
+surcharge separately from their base Cost must not lose Kent's credit
+on the second booking just because the first one went negative:
+- Surcharge **before** the base Cost (Cool Cheese "double the Cost", The
+  Eye of Ren +6; the server books the base after resolve): pay it with
+  `_payCardCost(pi, extra, { cardName, teilzahlung: true })`. That opens
+  the anchor; the base booking of the same card computes against the
+  Gold before the surcharge and closes it. The server additionally calls
+  `goldAnkerSchliessen(pi)` after every artifact play path (negation,
+  cancel).
+- Surcharge **after** the Cost (Cute Camera +3 in the chain window):
+  `const bezugsGold = engine.goldBezugLetzterZahlung(pi, name)`, then
+  `canAffordGold(pi, extra, name, { bezugsGold })` and
+  `_payCardCost(pi, extra, { cardName: name, bezugsGold })`.
+- Better still: pay base + surcharge as ONE booking (Cute Camera in the
+  hand reaction windows: `zusatzKosten`).
 
 **`areActionsBlocked` is checked wherever `hero._actionLockedTurn` is**,
 which gives it the right scope for free: normal *and* additional
@@ -6941,6 +7003,30 @@ Wiederholung, kein zweiter Einsatz. Das Skript sieht `ctx._isRetrigger`.
 Rueckgabe: `true`, wenn der Effekt durchlief; `false`, wenn das Skript
 selbst ausgestiegen ist. Wer eine Sperre daran haengt, prueft das.
 
+### Fremde Zielwahl — „as if redirected" (1.12.2026)
+
+`await engine.kreaturEffektMitFremderZielwahl(inst, waehlerIdx)` laesst
+den aktiven Effekt einer Creature fuer ihren KONTROLLEUR laufen (Kontrolle,
+„du"/„Gegner", Deck, Gold und Schadensquelle bleiben seine), aber jede
+Zielabfrage, die der Effekt an ihn stellt (`ctx.promptDamageTarget`,
+`ctx.promptMultiTarget`, `engine.promptEffectTarget(ctx.cardOwner, …)`),
+beantwortet `waehlerIdx` — Weiche `_fremdeZielwahl` in
+`promptEffectTarget`, nur waehrend genau dieses Effekts, nicht in
+Umleitungsfenstern, nicht fuer Hooks anderer Karten. Die Creature selbst
+ist dabei kein Ziel („except the attacking Creature itself"). Ja/Nein-,
+Options- und Galerie-Abfragen bleiben beim Kontrolleur; Zonenwahlen
+(`promptZonePick`) laufen nicht ueber die Weiche. Das Einmal-Limit gilt
+wie bei einer regulaeren Aktivierung: `engine.kreaturEffektFremdEinsetzbar(inst)`
+(Rundensperre `creature-effect:<id>`, `_effectLockedTurn`, Partie-Grenze,
+stumm/gesperrt/negiert, `canActivateCreatureEffect` aus Sicht des
+Kontrolleurs) ist die Eignung fuer Angebotslisten, und nach dem Lauf sind
+Rundensperre (ausser das Skript setzt `ctx._skipCreatureEffectHopt`) und
+Partie-Grenze verbraucht — auch bei Negation nach der Zielwahl. Keine
+Aktion, keine Kosten, kein Beschwoerungs-Schlaf, unabbrechbar.
+Unterschied zum Leih-Weg (`reactivateCreatureEffect(…, { borrowed: true })`,
+Grimoire/Kohta): dort wechselt die KONTROLLE (der Nutzer ist „du"), hier
+nur die Zielwahl. Nutzer: Shield of Wisdom unter Telekinesis/Sabrina.
+
 ### Erzwungene Aufloesung — `_forceNonCancellable` (v741)
 
 Waehrend der Wiederholung setzt die Engine einen Zaehler, den
@@ -7819,6 +7905,8 @@ seitengebunden (15 davon schon vorher ueber ein `canEquipToHero`, 24
 per Fahne ergaenzt, 10 haben dafuer eine eigene, sonst leere
 Skriptdatei bekommen). Karten OHNE die Klausel wurden nicht angefasst.
 
+**Seit 3.12.2026: `canEquipToHero` bindet NICHT mehr an die eigene Seite.** Die Seitenbindung kommt allein aus dem Kartentext („Equip this card to a Hero you control“, „… to an "Idej" Hero you control“) und wird mit `equipOwnSideOnly: true` erklärt. Jede andere Ausrüstung — auch mit `canEquipToHero` (Race Boats, Crusader's, Storm Piano …) — ist freiseitig: `getFreeSideEquipArtifacts`, `handEquipHatZiel` und `doPlayArtifact` fragen `canEquipToHero(gs, Brettseite des Zielhelden, heroIdx, engine)`. Der Server veröffentlicht die erlaubten Gegner-Helden je Handkarte als `equipEligibleOppHeroes` (Gegenstück zu `equipEligibleHeroes`); der Client graut damit Helden/Zonen aus. Neue Ausrüstung mit der „you control“-Klausel braucht also IMMER `equipOwnSideOnly`.
+
 **Nicht gebunden — drei Grenzfaelle.** „Communication Device", „Rain
 Viola" und „Thunder Trumpet" nennen „a Hero you control" nur in einer
 WIRKUNGS-Bedingung („When this Artifact equipped to a Hero you control
@@ -8661,6 +8749,9 @@ nichts zu suchen. Deshalb `_trackCard` + `_addCardToState` statt
 `inst.counters._rhabiPlaced = { by, turn }`. Sie verschwindet mit der
 Karte, überlebt jeden Zonenwechsel und trägt den Leger — so kommen sich
 zwei Rha'Bi (beide Seiten) nicht in die Quere.
+Ruling 2.12.2026: eine so gelegte Karte ist KEINE Surprise, auch als
+Surprise-Creature in einer Bakhm-Support-Zone (`engine.istBakhmSlotSurprise`
+prüft die Marke). Die Marke fällt deshalb erst NACH dem Verlassen der Zone.
 
 **Kostengrenze (Als Ruling 12.9.):** der Effekt ist schlicht nicht
 aktivierbar, solange einer der beiden HP-Werte unter 101 liegt. Grund:
@@ -18331,6 +18422,321 @@ Ebenso: Charme nennt „It **and its Support Zones**", Golden Apple nur
 den Helden — deshalb `supportZonesLocked` als Schalter statt als
 Automatik.
 
+### ★ Ruling 1.12.2026: „unaffected by YOUR other cards" gilt für ALLES — auch Opfern
+
+Spielgestalter: ein per Golden Apple / Charme Lv3 / The Sixth Circle of
+Hell übernommener Held ist gegen **alle** anderen Karten und Effekte
+seines Kontrolleurs immun, **auch dagegen, geopfert zu werden**, und
+auch gegen hilfreiche Wirkungen. Teocuilatl darf ihn nicht opfern.
+
+* **Engine:** `engine.eigeneWirkungPralltAb(hero, quellenSeite, quelle)`
+  (= `heroImmunGegenEigene` mit Quellen-Seite; Ausnahme: Quelle trägt den
+  Namen des Helden → eigener Heldeneffekt, Hel/Pharaoh/Puppets). Tore:
+  `actionDefeatHero` (Besiegen UND Opfer, Rückgabe `{ defeated: false,
+  blocked: true, reason: 'charmed' }`; `eigenerAbgang` und `unaufhaltsam`
+  gehen durch), `actionHealHero`, positive Status (`addHeroStatus`,
+  `actionAddStatus`), `actionAddBuff` (nur mit `opts.sourceOwner`/
+  `appliedBy`) und `heroNonDamageEffectBlocked` (Max-HP, Entfernen,
+  Abwurf, Kontrolle, Ability anlegen … — nur mit `opts.sourceOwner`).
+  Schaden/negative Status fragen wie bisher `_charmBlocksFrom`.
+* **Opfer-Ziellisten** filtern mit `heroImmunGegenEigene` (Teocuilatl,
+  Pharaoh, Pythia) — ein Opfer, das verpufft, wäre nicht bezahlt. Andere
+  „Hero you control"-Ziellisten bleiben (W31a Regel 1: Ziel gültig,
+  Wirkung verpufft).
+* **Neue Karten:** Wirkung auf einen Helden immer mit Quellen-Seite
+  (`sourceOwner`/`appliedBy` bzw. Quelle mit `owner`) an die Primitive
+  geben — ohne Seite fragt das Tor nicht (Direktschreiben an `hp`,
+  `maxHp`, `actionPermAtk` mit bloßem Kartennamen sind ungeschützt).
+  **Ab der zweiten Runde (unten) fragen die Effekt-Tore die laufende
+  Wirkung, wenn keine Seite genannt ist.**
+
+#### Zweite Runde (Rulings 1.12.2026, Punkte 1–5) — gilt für Golden Apple, The Sixth Circle of Hell, Charme Lv3, Tree of Golden Apples, Cute Conversion
+
+1. **Wählbar bleibt er — außer beim Opfern.** „Unaffected heißt nicht
+   untargetable": Schaden, Status, Buffs, Heilung … dürfen den Helden
+   weiter wählen, die Wirkung verpufft; Ziellisten werden nicht
+   gefiltert. **Opfer sind die Ausnahme:** geschützte übernommene Helden
+   und Kreaturen sind in keinem Opfer-Wähler und zählen nie als
+   Opferkosten (Teocuilatl, Pharaoh, Pythia: `heroImmunGegenEigene`;
+   Kreaturen von Cute Conversion/Tree tragen `_cardinalImmune` und fallen
+   aus `getSacrificableCreatures`/`resolveSacrificeCost`).
+2. **Kein Anlegen.** Ausrüstung, Abilities, Spell-Anhängsel und andere
+   Attachments kommen an einen geschützten übernommenen Helden nicht
+   heran, weder von der Hand noch per Effekt noch durch Umhängen:
+   `temporaereKontrolle` stempelt bei `onlyFromController` und bei der
+   Charme-Grundform `KONTROLL_RECHTE.nurBeschwoeren` (Charme Lv3 mit
+   Zonensperre weiter `nichts`); `canEquipCardToHero` (auch
+   `actionTransferAttachment`), `canAttachAbilityToHero` (auch
+   `byEffect`) und `_attachment-shared.placeAttachment` lehnen ab.
+   **Kreaturen in seine Support Zones beschwören bleibt erlaubt**
+   (Kreaturen sind eigenständig, W31a; das ist keine Wirkung auf den
+   Helden) — außer bei Charme Lv3 („and its Support Zones").
+3. **Alle übrigen Wirkungen prallen ab.** `eigeneWirkungPralltAb(hero,
+   seite, quelle, { ambient })` kennt jetzt die laufende Wirkung
+   (`_laufendeWirkung`: Hook-Verteiler bzw. laufende Aktivierung) als
+   Quelle, wenn der Aufrufer keine Seite nennt; Kurzform
+   `wirkungPralltAbAmHelden(hero, opts)`. Tore: `actionAddBuff`,
+   `actionPermAtk(…, source, opts)`, `increaseMaxHp` (Held),
+   `cleanseHeroStatuses`, `actionReviveHero`, `heroNonDamageEffectBlocked`,
+   Heilung (alle mit laufender Wirkung); `decreaseMaxHp`,
+   `actionRemoveStatus(…, opts)`, `removeHeroStatus` (nur mit
+   ausdrücklicher Seite — der Status-ABLAUF `natuerlichesEnde` und
+   Aufräumwege bleiben unberührt); Status (`addHeroStatus`,
+   `actionAddStatus`) wie bisher. Die `ctx`-Wege (`addBuff`, `addStatus`,
+   `removeStatus`, `cleanseHeroStatuses`, `increaseMaxHp`,
+   `decreaseMaxHp`, `reviveHero`) reichen `_wSeite` (Kontrolleur der
+   Karte) und `_wInst` (Instanz-ID) selbst durch — neue Karten sind damit
+   automatisch abgedeckt. **Ausnahmen:** eigene Heldeneffekte (Quelle =
+   Heldenname), Karten in der Spalte des Helden (`_quelleAmHelden`:
+   seine Abilities, seine Ausrüstung; keine Kreaturen), eine Attack, die
+   er selbst führt (`_heldFuehrtAngriff`), Effekte des ursprünglichen
+   Besitzers (nur Golden Apple/Sixth Circle: „YOUR other cards"), die
+   Rückgabe am Zugende. **Charme-Grundform (Charme Lv3, Tree):** „all
+   other cards" — dort prallen auch die Wirkungen des Besitzers ab
+   (`kontrollSchutzGegenAlle`). **Ohne Schutz:** Styx, FTCD, Molinda,
+   Succubus/Lyta (nur Schaden/Besiegen), Love Shot, dauerhafte
+   Übernahme. `actionStealHero` (Molinda, Succubus) setzt dafür jetzt
+   `ohneSchutz` (vorher galt der Held als Charme-Grundform);
+   `_charmBlocksFrom` fragt `nurSchadenSchutz` vor `ohneSchutz`.
+4. **Schutz über den Tod hinaus.** `handleHeroDeathCleanup` und
+   `actionReviveHero` lassen den `charmed`-Status einer laufenden
+   geschützten Übernahme stehen; der Kontrolleur kann den Gefallenen in
+   diesem Zug nicht wiederbeleben (`actionReviveHero`-Tor) oder sonst
+   beeinflussen. `_temporaereKontrolleZurueck` räumt `charmedBy` und
+   `charmed` auch am toten Helden ab (Rückgabe geprüft).
+5. **Kontrollabhängige Stempel bei der Rückgabe.**
+   `_temporaereKontrolleZurueck` ist async und meldet am Ende den neuen
+   Hook **`onControlReturned`** (`{ helden, kreaturen }`, kein
+   Reaktionsfenster) — auch in der Puzzle-Statusphase. The Sun Sword
+   gleicht dort ab und stempelt geschützte übernommene Helden/Kreaturen
+   (`_stealOmniImmune`) gar nicht erst. Andere Zuhörer von
+   `onTakeControl` (Lizbeth, Mind Control, Johanna) gleichen ohnehin zu
+   Zugbeginn ab; wer einen neuen Kontroll-Stempel baut, hört auf
+   `onControlReturned`.
+
+### ★ Engine-Tore für Direktwerte: HP, Max-HP, ATK (1.12.2026)
+
+Spielgestalter: „Karten, die an der Engine vorbei irgendwas ändern,
+müssen unbedingt so angepasst werden, dass sie das nicht mehr tun."
+Kartenskripte (`cards/effects/*.js`, auch die Bausteine `_*.js`)
+schreiben `hero.hp`/`maxHp`/`atk`/`baseAtk` und
+`counters.currentHp`/`counters.maxHp` einer Kreatur **nicht** selbst und
+rufen `_applyHeroAtkDelta` nicht direkt — sonst greifen Golden Apple &
+Co., Spell-/Effekt-Immunität, Resistance, „unaffected by all cards and
+effects" und das Kreaturen-Schutzfenster nicht. Wege (Abschnitt
+„ENGINE-TORE FÜR DIREKTWERTE" in `_engine.js`, hinter `decreaseMaxHp`):
+
+* **`await engine.actionSetHeroHp(hero, { hp?, maxHp? }, opts)`** — HP
+  setzen als Nicht-Schaden-Wirkung („HP become X", „reduce to 1",
+  Halbieren, Tausch, „drop to 1 instead"). Tor
+  **`await engine.heldWertGesperrt(hero, { sourceOwner, source,
+  effectType })`**: lebender Held → `heroNonDamageEffectBlocked`
+  (Golden Apple & Co., Spell-Immunität, Effekt-Immunität/Affected-Fenster,
+  `beforeHeroEffect` = Resistance); gefallener Held → nur der
+  Kontroll-Schutz. Resistance zählt jede Frage als Block: wer das Tor vor
+  einer Animation fragt, schreibt danach mit `{ torGeprueft: true }`.
+  Rückgabe `false` = abgeprallt (nichts geschrieben, Karte entscheidet die
+  Folge: Phoenix ohne Rückstoß, Emergency Spell Armor/Paraseed Zombie
+  ohne Ersetzung, Divine Gift of Equality ohne Wiederbelebung).
+* **`engine.actionHeroHpKosten(hero, { hp?, maxHp? }, { zahler, quelle })`**
+  und **`engine.heldHpKostenGesperrt(hero, zahler, quelle)`** — HP als
+  KOSTEN (Foresta, Inheritance Ceremony, Gobbo, Rha'Bi). Kein
+  Resistance-/Immunitäts-Tor (Kosten hält nichts auf), aber der
+  Kontroll-Schutz: am geschützten übernommenen Helden ist die Zahlung
+  nichtig wie ein Opfer — die Karte bietet sie dort gar nicht an
+  (Foresta: `canPlayWithHero`). Eigene Heldeneffekte zahlen weiter.
+* **`await engine.actionSetCreatureHp(inst, { hp?, maxHp? }, quelle, opts)`**
+  mit Tor **`await engine.kreaturWertGesperrt(inst, quelle, { sourceOwner,
+  detail, isSacrifice, ohneFenster })`**: verdeckt, `isOmniImmune`
+  (Cardinal Beasts, Cute Conversion/Tree, Golden Wings, Spell-Immunität,
+  Cosmic Malfunction), `isOppEffectImmuneFrom` (Sparkfly, Rook/Castling,
+  Board of Kings), danach `kreaturBetroffen` (Monia & Co.).
+  Selbstwirkung (Quelle = die Kreatur) fragt nicht.
+* **`engine.actionAtkAura(hero, seite, heroIdx, delta, quelle, opts)`** —
+  laufende/befristete ATK-Zuschläge (Cykyran, Taio, Toras,
+  Lizbeth-Fighting, Fighting) über den Trichter. Ein Zuschlag prallt am
+  geschützten Helden ab (`atkAuraGesperrt`, dasselbe Tor wie
+  `actionPermAtk`; eigene Heldeneffekte und Karten in seiner Spalte gehen
+  durch), Rücknahmen laufen immer. **Rückgabe = gebuchtes Delta**: die
+  Karte führt genau diesen Wert in ihrer Buchführung.
+* **Buchhaltung bleibt direkt** (Startwerte einer frisch platzierten
+  Kreatur, Heldenplatz leeren, Spiegel/Rücknahmen, CPU-Probe/-Simulation,
+  Schreiben NACH einem Engine-Tor, Selbstwirkung einer Kreatur) und
+  trägt in der Zeile oder darüber `// engine-direkt-ok: <Grund>`.
+  Wächter: `test/engine-direkt-werte.test.js` (`npm test`).
+
+#### ★ Engine-direkt: Status und Buffs nie an der Engine vorbei (Spielgestalter 1.12.2026)
+
+„Karten, die an der Engine vorbei irgendwas ändern, müssen so angepasst
+werden, dass sie das nicht mehr tun … Pet Snake und Co sollen angeben,
+wessen Effekt sie sind."
+
+* **Schreiben nur über Primitive:** `addHeroStatus`/`actionAddStatus`,
+  `removeHeroStatus`/`actionRemoveStatus`, `cleanseHeroStatuses`,
+  `actionAddBuff`/`actionRemoveBuff`, Kreaturen `applyCreatureStatus`,
+  `cleanseCreatureStatusesGefragt`, `actionAddCreatureBuff`/
+  `actionRemoveCreatureBuff` (oder die `ctx`-Wege). Direktes
+  `statuses.X = …`, `delete …statuses.X`, `buffs.X = …`,
+  `Object.assign(…statuses…)` umgeht Golden Apple/Charme/Tree,
+  `_cardinalImmune`, Effekt-Immunität, Resistance, Gibbous Moon,
+  Status-Hooks und Logs.
+* **Quelle angeben:** jede Kartenwirkung nennt Seite (`appliedBy` bzw.
+  `sourceOwner` = Kontrolleur), Karte (`source`) und, wo vorhanden, die
+  Instanz (`_wInst: inst.id` — dann greift die Ausnahme „Karte in der
+  Spalte des Helden"). Ohne Seite fragen `removeHeroStatus`,
+  `actionRemoveStatus` und `actionRemoveBuff` das Kontroll-Tor nicht.
+* **Ende der eigenen Wirkung ist kein Effekt:** Ablauf, Aufräumen beim
+  Abgang, Ruhen einer quellgebundenen Negierung (Water Golem, Bishop of
+  Kings, Chilly-Wizard-Spiegel) laufen ungesperrt — mit Quelle nur
+  zusammen mit `natuerlichesEnde: true` (Status) bzw. `ablauf: true`
+  (Buff), sonst behielte ein inzwischen geschützter Held eine Wirkung
+  ohne Quelle.
+* **Neu in der Engine:** `actionRemoveBuff` prüft mit ausdrücklicher Seite
+  (`sourceOwner`/`_wSeite`, `ctx.removeBuff` reicht sie durch) den
+  Kontroll-Schutz (`buffEntfernenPralltAb`). `heldenWirkungPralltAb(owner,
+  heroIdx, { sourceOwner, source, status })` ist das synchrone Tor für
+  Wirkungen, deren Zustand die Karte selbst verwaltet (Kontroll-Schutz,
+  Effekt-Immunität, „other status effects cannot be removed"; Petrifying
+  Potion). Für ANLEGEN ohne Katalogstatus (`untargetable` von Butterfly
+  Cloud, Siren-Bindung, Divine Gift of Skill) fragt die Karte
+  `heroNonDamageEffectBlocked` (dazu Resistance) und schreibt erst danach.
+  Dasselbe gilt für Felder IM Heldenstatus (`statuses.poisoned.deadly`,
+  `statuses.burned.permanent`, `statuses.frozen.duration`): erst das Tor,
+  dann schreiben (Deadly Poison, Luna Pele) bzw. `actionStatusVerlaengern`.
+* **Wirkung als ZAHLUNG (Nachtrag 2.12.2026):** wird eine Wirkung auf einen
+  Helden als Kosten angeboten (Pet Snake: „heal a Poisoned Hero … to summon"
+  — Ruling: JEDER vergiftete Held, auch ein gegnerischer), bietet die Karte
+  nur Ziele an, an denen sie nicht abprallt:
+  `engine.heldWirkungWuerdeAbprallen(seite, heroIdx, { sourceOwner, source,
+  _wInst, status })` — synchron, ohne Log/Fenster, **ohne** einen
+  Resistance-Block zu verbrauchen (Kontroll-Schutz, Effekt-/Spell-Immunität,
+  Resistance mit freiem Budget über `Resistance.abfangBereit`, Curse of
+  Aging). `resistance: false` für laufende Zustände mit `noAbsorb`
+  (Paraseed-Gift, Bishop of Kings [B]), die einen schon liegenden Status
+  übernehmen — Tor vor dem Schreiben ins Statusfeld.
+* **Wächter (Nachtrag 2.12.2026)** erkennen auch Alias-Taschen
+  (`const st = hero.statuses; st.x = …`, `delete st.x`, Destructuring
+  `{ statuses: st }`, Helfer, die die Tasche zurückgeben), Alias eines
+  Statuseintrags (`const gift = hero.statuses.poisoned; gift.unhealable = …`),
+  das Ersetzen der ganzen Tasche (`hero.statuses = {…}`; leere Tasche anlegen
+  bleibt frei), bei HP/ATK `x['hp'] =`, `Object.assign(hero, { hp })` und
+  Tausch per Destructuring, bei Kreaturen den ungesperrten Kern
+  `cleanseCreatureStatuses(` (Kartenwirkungen: `cleanseCreatureStatusesGefragt`).
+
+#### ★ Rulings des Spielgestalters (2.12.2026)
+
+* **Resistance fängt auch das ENTFERNEN von Status ab** (Cure, Beer, Coffee,
+  Tea, Juice, Elixir of Recovery, Pet Snake, The Sun Sword …): Block
+  verbraucht, das Entfernen (und eine daran hängende Heilung) verpufft.
+  Zentral: `engine.heldStatusEntfernenAbgefangen(seite, heroIdx, opts)`
+  (Hook `beforeHeroEffect`, Effekttyp `status_remove`; auch Lizbeths
+  geliehene Resistance). Es fragen `removeHeroStatus`/`actionRemoveStatus`
+  mit ausdrücklicher Seite und `cleanseHeroStatuses` — **jetzt async**
+  (`await`!), EINMAL je Aufruf und Held und nur, wenn wirklich etwas
+  ginge; mehrere Status eines Effekts gehören in EINEN Aufruf. Ein
+  abgeprallter Cleanse liefert `[]` mit `abgeprallt: true` (Cure/Divine
+  Zeal zählen dann auch keine `attach:`-Einträge). Nicht gefragt:
+  `natuerlichesEnde`, `bypassUnhealable` (Abfang), `torGeprueft` (schon
+  gefragt). Resistance ruht bei Frost/Betäubung — Auftauen prallt nie ab.
+  Nur Helden; Kreaturen haben keine Resistance.
+* **Resistance: höchstens EIN Block je Karte/Effekt und Held.** Betrifft eine
+  Auflösung denselben Helden mehrfach (heilen + reinigen, mehrere Status,
+  Status + Buff, reinigen + Anhängsel verwerfen …), verbraucht sie höchstens
+  einen Block; ist ein Teil abgefangen, prallt die GANZE Wirkung dieser Karte
+  an diesem Helden ab (Schaden bleibt unberührt, andere Ziele auch). Zentral:
+  `runHooks` merkt sich die laufende Auflösung (`_currentEffectSource`) vor
+  der Zuhörer-Runde (`hookCtx._abfangAufl`); Resistance/Lizbeth merken den
+  Block (`engine.resistanceAbfangMerken(seite, heroIdx, ctx._abfangAufl)`),
+  weitere `beforeHeroEffect`-/`onStatusApplied`-Teile und
+  `heroNonDamageEffectBlocked` derselben Auflösung prallen ohne Block ab.
+  Eine Reaktion/ein Zuhörer ist eine neue Auflösung mit eigenem Block.
+  Buff-Ablauf (`actionRemoveBuff(…, { ablauf: true })`) fragt Resistance nicht.
+  * **Ausnahme: Mehrfachtreffer EINER Karte kosten je Instanz einen Block.**
+    Wiederholt der Kartentext den Treffer („Repeat this effect X times",
+    „deal 50 damage to it 3 times", „Trigger this effect as many times …",
+    „Do this N times", nacheinander gewählte Ziele, bei denen derselbe Held
+    wieder getroffen werden kann), ist jeder Treffer eine eigene Instanz:
+    das Skript ruft VOR jeder Wiederholung (ab der zweiten)
+    `engine.neueTrefferInstanz()` bzw. `ctx.neueTrefferInstanz()`. Das leert
+    den Abfang-Merker der laufenden Auflösung; die nächste Instanz fragt
+    Resistance neu (Block, solange Budget da ist, sonst wirkt sie). Die Teile
+    EINER Instanz (Schaden + Freeze-Beigabe, heilen + reinigen) bleiben bei
+    einem Block; äußere Karten und Reaktionen sind nicht betroffen. Gesetzt in
+    Kirin Firebreath, Future Tech Barrage und zentral in `_kettenblitz-shared`
+    (Chain Lightning, Bottled Lightning, Cardinal Beast Qinglong). Reine
+    Schadens-Wiederholer (Future Tech Mech, Elven Leader, Infernous Demon,
+    Deep-Drowned Waflav) brauchen es erst, wenn ein Treffer einen
+    Nicht-Schaden-Teil bekommt (Schaden fragt Resistance nie).
+* **Resistance fängt das Verwerfen von Anhängseln/Ausrüstung ab** (Exorcism,
+  Disarm, Pressure Projectile, Mine Mine Mine, Blind Destruction:
+  `heroNonDamageEffectBlocked(…, 'unequip')`, einmal je Held). Ausnahme
+  „cannot be prevented/negated": `opts.piercing` (Exorcism mit Decay
+  Magic 2) — `heroNonDamageEffectBlocked` gibt `ctx.piercing` weiter,
+  `heldStatusEntfernenAbgefangen` fragt dann gar nicht. Tea wirft ein
+  Status-Anhängsel nur ab, wenn sein Status wirklich ging. Karten, die das
+  Anhängsel/die Ability SELBST wählen (Overheat, Fire Bomb, Strong Ox …),
+  fragen weiter nicht (Entscheidung 16./17.11.2026: gewählt wird die Karte,
+  nicht der Held).
+* **Curse of Aging hält das Netz:** Crimson Webs Entwirren ist unter Aging
+  gesperrt (nicht angeboten, keine Kosten). Verlässt die Netz-Karte das
+  Brett anders, endet `webbed` mit ihr (`natuerlichesEnde`). Regel für
+  selbstverwaltete Status: Ende der eigenen Wirkung mit
+  `natuerlichesEnde`, ein vom Spieler gewähltes Entfernen fragt vorher
+  `_heroStatusRemovalBlocked`.
+* **Guard Change / Slippery Ice:** Kreaturen mit „unaffected by all
+  Spells" lassen sich nicht versetzen (bestätigt, seit PR 932).
+* **Mystery Box: jedes Löschen aus dem eigenen Deck** zählt.
+  `engine.meldeDeckGeloescht(pi, namen, { source })` meldet es als
+  `onMill` mit `deleteMode: true` — automatisch in
+  `deleteFromPile(pi, 'deck', …)` und `actionDeleteFromDeckAnimated`;
+  wer selbst aus dem Deck löscht (Chaos Magic, Heart of Cards, Third
+  Circle), ruft es. Zuhörer, die „sent to the discard pile" meinen
+  (Jean, Bonegrinder, Cute Cat, Divine Gift of Time), lassen `deleteMode`
+  aus. Ablage und Hand zählen nicht.
+* **Deck → Ablage ist ein Mill:** Pusher, Trap Sabotage und Kit (Modi B/C)
+  schicken über `actionMillCards` (`targetCardName(s)`), damit `onMill`-
+  Reaktionen, Rebelliokai-Umleitung und Erstzug-Schutz greifen.
+
+#### ★ Engine-direkt: Kreatur-Zustände (1.12.2026)
+
+Status und Wirkungen an KREATUREN (`inst.counters.frozen`/`negated`/…,
+Begleitzähler `frozenDuration`/`…Unhealable`/`…AppliedBy`, Ziel-/Spott-
+und Schutzmarken `untargetable_*`, `softUntargetable_*`,
+`forcesTargeting*`, `*_immune`, `_…Immune`, `_monkeeShieldUntilTurn`,
+`sirenLinked`, `counters.buffs`) schreiben Skripte nicht selbst:
+
+* **Anlegen:** `applyCreatureStatus` / `actionNegateCreature` (eine
+  Namens-Quelle trägt ihre Seite in `sourceOwner`; ohne Angabe gilt der
+  laufende Effekt) / `actionAddCreatureBuff`.
+* **Entfernen:** `await engine.actionRemoveCreatureStatus(inst, status,
+  { sourceOwner, source })` — Tor `kreaturWertGesperrt` (art 'status'),
+  „unheilbar", Gift-Heilverbot, Begleitzähler, `onStatusRemoved`. Ende der
+  eigenen Wirkung (Water Golem ruht/geht): `natuerlichesEnde: true`.
+  Heilen mehrerer Status: `cleanseCreatureStatusesGefragt` (fragt jetzt
+  auch „unaffected by …", nicht nur das Schutzfenster).
+* **Verlängern:** `await engine.actionStatusVerlaengern(ziel, status, plus,
+  { sourceOwner, source })` (Held oder Kreatur; Yuki-Onna Stufe 4; Gon mit
+  `torGeprueft`, weil Teil des eben angelegten Frosts).
+* **Marken ohne Katalogstatus:** `await engine.actionKreaturWirkung(inst,
+  { feld: wert | undefined }, quelle, { sourceOwner, art, detail })`
+  (Thicket, Perfect Disguise, Resilient Monkee). Oder erst
+  `kreaturWertGesperrt(inst, quelle, { sourceOwner, art: 'link' … })`
+  fragen und danach mit Markierung schreiben (Deepsea Siren).
+* **Erlaubt mit `// engine-direkt-ok: <Grund>`:** Selbstwirkung der
+  eigenen Kreatur (Cardinal Beasts, Spott von Hardy Slime/Clown,
+  „cannot be Frozen"), laufende Aura der eigenen Karte an eigenen
+  Kreaturen (Censpartan, Sparkfly-Queen, Sun Sword), Begleitmarke NACH
+  einem Engine-Tor (Golden Wings, Petrifier, Cold Coffin, Guardian Beasts),
+  frische Instanz/Startwerte, Ablauf und Aufräumen. Eigene Zähler und
+  Merker (`_hopt…`, Bomb Counter, Stufen) sind Buchhaltung und brauchen
+  keine Markierung. Wächter: `test/engine-direkt-kreatur.test.js`.
+* **Erlaubte Direktzugriffe** (eigene Merker, Anzeige-Spiegel an der
+  eigenen Karte, Status-Spiegel eines Anhängsels, dessen Anlegen schon
+  geprüft ist, Kontroll-Zustand `charmed` selbst, Aufräumen, Ablauf,
+  eigener Heldeneffekt) tragen `// engine-direkt-ok: <Grund>` in der
+  Zeile oder höchstens drei Zeilen darüber; `test/engine-direkt-status.test.js`
+  schlägt sonst fehl.
+
 ### ★ Der Status-Riegel fehlte auf dem Hauptweg (v1196)
 
 Gefunden beim Bau von Golden Apple: die Charm-Immunität gegen negative
@@ -19050,6 +19456,13 @@ angekommen ist.
 - **`hookPriority`** (Kartenvertrag, `{ [hookName]: Zahl }`): hoehere Zahl
   laeuft in `runHooks` ZUERST, noch vor „Spieler am Zug zuerst". Ohne
   Angabe 0 — fuer alle anderen Karten bleibt die Reihenfolge gleich.
+  - **Status-Abfaenger (1.12.2026):** wer einen eben gesetzten Status in
+    `onStatusApplied` wieder wegfaengt (Resistance, Lizbeths geliehene
+    Resistance), traegt `hookPriority: { onStatusApplied: 100 }` und ruft nach
+    dem Abfangen `ctx.cancel()`: die uebrigen Zuhoerer („when a target is
+    Burned/Poisoned/Frozen": Luna Pele, Waflavs, Fiona, Colored Snow …) und
+    das Reaktionsfenster (`runHooks` ueberspringt es bei abgebrochenem
+    `onStatusApplied`) sehen den Status dann nicht.
 - **`beforeHeroRevive`** (`HOOKS.BEFORE_HERO_REVIVE`): feuert in
   `actionReviveHero` unmittelbar vor der Wiederbelebung, der Held ist
   noch tot. ALLE echten Wiederbelebungen laufen ueber diese Funktion;
@@ -19891,7 +20304,15 @@ Damit laufen unter Übernahme: Throne Robber (Formbesitz in `counters._identityF
 
 **Surprises am übernommenen Helden (Als Vorgabe 29.9.):** „Surprises soll der aktuelle Kontrolleur auslösen können.“ Die Surprise Zone hängt am Helden und geht mit ihm mit. Während der Übernahme löst NUR der Kontrolleur aus, nicht der Besitzer. ~~★ W19b: der Besitzer darf zusätzlich auslösen~~ — **überholt durch Welle 20 / W20a: nur der Kontrolleur (und er sieht die Surprises seit W19b, das bleibt)** — s. Abschnitt „Welle 20 / W20a“ am Ende.
 - Kontrolleur einer Zone: `engine.surpriseKontrolleur(seite, heroIdx)`, Reihenfolge `charmedBy` → `permaControlBy` → `controlledBy` (FTCD, Controlled Attack) → Brettseite.
-- Sammler `_getAllSurpriseEntries(pi)`: Zonen aller Helden, die `pi` kontrolliert, zuerst die eigene Spalte. Jeder Eintrag trägt `seite` (Brettseite der Zone). Bakhm-Slots bleiben auf der eigenen Spalte, weil Kreaturen nicht mitgehen.
+- Sammler `_getAllSurpriseEntries(pi)`: Zonen aller Helden, die `pi` kontrolliert, zuerst die eigene Spalte. Jeder Eintrag trägt `seite` (Brettseite der Zone). Bakhm-Slots bleiben auf der eigenen Spalte, weil Kreaturen nicht mitgehen. **Nur fürs Aktivieren** (Bakhm-Slots fehlen bei totem/eingefrorenem/betäubtem/negiertem Bakhm).
+- **Ruling 2.12.2026 („Eine Surprise in einer Bakhm-Zone gilt als Surprise"):** wer Surprises zählt, wählt, ablegt, aufdeckt, zurücknimmt …, nimmt `engine.surprisesAufBrett({ kontrolleur?, nurVerdeckt = true, nurSurprises = true, mitBakhm = true })` — reguläre Surprise Zones nach Kontrolle PLUS verdeckte Surprises in Bakhm-Support-Zones (`engine.istBakhmSlotSurprise(inst)`, ohne Statussperre). Einträge tragen `inst`, `seite`, `heroIdx`, `zoneSlot`, `zoneType` ('surprise'|'support'), `isBakhmSlot`, `kontrolleur`, `istSurprise` (Create Secret Room) und die Client-Ziel-ID `zielId`/`zielTyp` (`surprise-…` bzw. `equip-<seite>-<hi>-<slot>`). Ablegen: Surprise Zone `actionDestroyCard`, Bakhm-Slot `sendBoardCardToDiscard` (Helfer `engine.surpriseInAblage(eintrag, quelle)`). Ausnahme nur, wo der Text ausdrücklich die Surprise ZONE meint (hineinlegen, „empty Surprise Zone"). Ein per Effekt abgelegter Bakhm-Slot öffnet auch das Water-Golem-Fenster (`_fireBoardSentToDiscard` mit `alsSurprise`). `pickSurprise`-Prompts nehmen Einträge mit `zoneSlot` (Support-Slot) an.
+- **Rulings 2.12.2026 (Nachtrag):** (1) „Bakhms Support Zones gelten komplett als Surprise Zones, wenn Surprises face-down darin sind": die Ziel-/Treffer-Fenster (`_checkSurpriseWindow`) bieten die Bakhm-Slot-Surprises des gewählten Bakhm an, mit Brain Spider auch die anderer Bakhm-Helden des Reaktors; das Vor-Schaden-Fenster (`_checkDamageSurpriseWindow`, Banner Bearer) ebenso; Aktivierung immer über den Bakhm-Slot-Weg (`_activateSurprise(…, { isBakhmSlot, bakhmZoneSlot })`). Vorprüfung „lohnt das Fenster?" der Aufrufer: `engine.surpriseFensterMoeglich(seite, hi)` statt `surpriseZones[hi].length > 0`. Baby Spider wählt auch Bakhm-Slots. (2) „has a / no Surprise in its Surprise Zone" (Alleria, Box Spider): `surpriseZones[hi].length > 0 || engine.bakhmSlotSurprisesVon(seite, hi).length > 0`. Eine LEERE Bakhm-Support-Zone ist keine freie Surprise Zone (Masterpiece, Trapping, Ushabti, Create Secret Room, Troop Annihilation, Box Spider legen nur in die echte Surprise Zone). (3) ~~Wähler/Zähler von „Surprises" nehmen nur Karten mit Untertyp „Surprise"~~ — **ersetzt durch das Ruling zu Create Secret Room/Ushabti unten** (verdeckt gelten sie als Surprise). (4) Rha'Bi: eine von ihm verdeckt gelegte Karte (`counters._rhabiPlaced`) ist nie eine Surprise — `istBakhmSlotSurprise` liefert false, damit auch `surprisesAufBrett`, `_getAllSurpriseEntries`, Water Golem; wer verdeckte Support-Karten selbst als Surprise erkennt, fragt `istBakhmSlotSurprise`.
+- **Ruling 2.12.2026 (Create Secret Room, ERSETZT Q163; Nachträge: Ushabti, keine Zwangsaktivierung, Brain Spider):** „Eine per Create Secret Room gesetzte Karte wird, solange sie face-down ist, behandelt wie eine Surprise, darf also von allem entfernt/affected werden, was Surprises entfernt/affected." — „Alleria und co sollen Secret-Room-Karten ebenfalls akzeptieren, Spinnen sollen sie als Opfer akzeptieren usw." — „Ushabti-Kreaturen gelten ebenfalls als Surprise." — „Eine Secret-Room-Karte, die nicht inhärent eine Surprise ist, darf nicht von Sabrina, Telekinesis und co ‚zwangsaktiviert' werden können!"
+  - **Zählen/Wählen/Entfernen/Opfern/Aufdecken:** `engine.zaehltAlsSurprise(inst)` ist DIE Prüfung: Surprise Zone = Untertyp „Surprise" ODER verdeckte Geheimraum-Karte (`istGeheimraumVerdeckt`: Marke `counters.secretRoom` + `faceDown`) ODER verdeckte Ushabti-Kreatur (`istUshabtiVerdeckt`: `ushabtiPlaced` + `faceDown`); Support Zone verdeckt = `istBakhmSlotSurprise` (Rha'Bi-Karten nie); Support Zone offen = Untertyp. `surprisesAufBrett` setzt damit `istSurprise` (Standard `nurSurprises: true` liefert sie also mit). Keine Karte darf mehr eine eigene „Untertyp === Surprise"-Ausnahme für solche Karten haben. Trap Sabotage und Detection zeigen nichts mehr (`deckSearchReveal` entfällt), sie wählen/entfernen die Karte wie jede Surprise (Detection zieht 2 Karten dafür; Trap Sabotage legt Kopien des Namens aus Hand/Deck ab).
+  - **Nicht aktivierbar:** solche Karten haben keinen Surprise-Effekt. `engine.alsSurpriseAktivierbar(name)` (Untertyp „Surprise" + `isSurprise` + `onSurpriseActivate`) ist die Vorprüfung jedes Wegs, der eine liegende Karte als Surprise aktiviert — die Fenster (`_checkSurpriseWindow`, `_checkDamageSurpriseWindow`, `_scanSurpriseEntriesForPlayer`), Telekinesis, `forceActivateSurprise` (Baby Spider), Create Secret Room „Activate now". `_canHeroActivateSurprise` filtert den Untertyp bewusst NICHT (es prüft auch Hand-Reaktionen ohne Untertyp). Eine Karte, die selbst eine Surprise ist (per Geheimraum gelegte Booby Trap, eingelagerte Jumper Spider), bleibt aktivierbar. Sabrina sucht ohnehin nur Untertyp „Surprise" im Deck. Mizunes „Hero that could activate it"-Bonus gibt es für solche Karten nicht.
+  - **Lebensdauer der Marke:** `actionMoveCard` löscht `counters.secretRoom`, sobald die Karte die Surprise Zone verlässt; ebenso `_resetCreatureForSurpriseZone` (Neusetzen) und `_secret-room-shared` (`aufDieHand`, „Activate now"). Aufgedeckt (`faceDown` false) zählt die Karte nicht mehr; „gesehen" (`knownToOpponent`, See through the Ruse) bleibt sie verdeckt.
+  - **Brain Spider:** „Visuell sollen von Brain Spider geliehene Surprises immer in ihrer echten Zone aktiviert werden, der Effekt gilt aber für den Hero, der sie einsetzt." `_activateSurprise(seite, anwender, …, { hostHeroIdx })`: Flip, Kettenglied (`surpriseHost`) und Ablageflug an der Wirt-Zone, Stufe/Schule und Effekt (`ctx.cardHeroIdx`) beim Anwender; bleibt die Karte offen liegen (Spider Silk Bridge, Glass Wall), zeigt die Instanz danach wieder auf die Wirt-Zone. Offen: Bakhm-Slot-Surprises über Brain Spider laufen weiter mit Bakhm als Anwender, Surprise-Creatures aus fremder Zone landen beim Anwender (keine Entscheidung).
+- **Sperre je Surprise Zone (Ruling 2.12.2026, Cybug RHINOCEROS):** die Selbst-Rekursionssperre `_activeSurpriseHeroes` gilt je ZONE — Schlüssel `engine.surpriseSperrSchluessel(seite, heroIdx, bakhmSlot?)` (`seite-hi` für die Surprise Zone, `seite-hi-b<slot>` für einen Bakhm-Slot). Löst eine Surprise bei Bakhm auf (SCARAB in seiner Surprise Zone), bleiben seine Support Zones für Fenster in ihrer Kette offen (RHINOCEROS, Banner Bearer, Jumper Spider) und umgekehrt; über Brain Spider geliehene Zonen bleiben zu, solange die Surprise Zone des Gewählten auflöst. Das Vor-Schaden-Fenster setzt `sourceInfo.bakhmSlot` (Slot, sonst null): ein Banner Bearer dort braucht keine weitere freie Support Zone.
 - Fenster: Der Reagierende ist der Kontrolleur des betroffenen Helden bzw. Ziels, nicht die Brettseite. Das gilt für Ziel, Schaden (vor und nach), Niederlage, Status, Surprise-Abwurf, Defending the Gate und die Umleit-Surprises. Die übrigen Fenster (Beschwörung, Zugende, Draw, Equip, Ability, Heldeneffekt, Gold, Suche) scannen ohnehin den Spieler.
 - `_canHeroActivateSurprise(seite, hi, name, { reaktor })`:
   - `reaktor` muss den Helden kontrollieren.
@@ -20291,7 +20712,7 @@ Creature (Summoning Magic, **Level 0** — in `cards.json` von 1 auf 0 gesetzt, 
 
 Vier Equipment-Artifacts (Archetyp „Race Boats", Kosten 12, `PP MSIN`; Kunst nativ 76×51 im Atlas). Gemeinsame erste Zeile: „A Hero can only have 1 "Race Boat" Artifact equipped to it." — und alle rechnen mit der Zahl der **Creatures in den Support Zones des ausgerüsteten Helden**. Das steht EINMAL in `cards/effects/_race-boat-shared.js`:
 
-- `canEquipToHero(gs, pi, heroIdx, engine)` — höchstens ein Race Boat je Held (Boot = Artifact mit dem Namensende „Race Boat"; „Race Boat Captain" ist eine Creature und zählt nicht). Weil die Funktion existiert, gelten die Boote als seitengebunden (eigene Helden), wie bei allen Ausrüstungen mit Heldenbeschränkung.
+- `canEquipToHero(gs, pi, heroIdx, engine)` — höchstens ein Race Boat je Held (Boot = Artifact mit dem Namensende „Race Boat"; „Race Boat Captain" ist eine Creature und zählt nicht). Die Boote sind freiseitig (der Text bindet sie nicht an eigene Helden): sie dürfen auch an Helden des Gegners, die Regel wird dann gegen DESSEN Brettseite gefragt (3.12.2026).
 - `kreaturenAmHeld(engine, seite, heroIdx)` — **ALLE** Creatures in den Support Zones, auch in den Bonus-Zonen von „Flying Island in the Sky" (Slots 3+). Nach dem PHYSISCHEN Ort gezählt (eine Gegner-Creature in meiner Zone zählt); nicht Ausrüstungen, nicht verdeckte Surprises, nicht `treatAsEquip`; geteilte Zonen (Alice) zählen je Creature, eine Mehrzonen-Kreatur einmal.
 - `traeger(ctx)` — das Boot als `{ inst, seite, heroIdx, hero, kontrolleur }`; `schadenKommtVomTraeger(...)` — „deals … in any way" (Attack, Spell, Effekt; nicht Status-Ticks, nicht Creature-Schaden); `inFlaechenschlag(engine)` — läuft gerade ein Schlag auf 2+ Ziele (dann kein Einzelziel).
 
@@ -20742,7 +21163,7 @@ Gemeinsam: Kartenbilder aus den Bildern 35–39 (nativ **96×65**, bei Amazing F
 
 „Send a Surprise from your opponent's side of the board to the discard pile. This counts as an additional Action."
 
-- **Ziele:** JEDE Surprise auf der Seite eines Gegners — verdeckte Karten in der Surprise Zone (`zone === 'surprise'`), verdeckte Surprise-Creatures in Bakhm-Support-Zonen und OFFENE Surprises (Untertyp „Surprise" in einer Support Zone, Surprise-Creatures). Verdeckte Karten werden dem Wähler nicht verraten. Surprise Zone: `actionDestroyCard`; Support Zone: `sendBoardCardToDiscard` (abgelegt, nicht „besiegt"). `inherentAction: true`.
+- **Ziele:** JEDE Surprise auf der Seite eines Gegners — verdeckte Karten in der Surprise Zone (`zone === 'surprise'`), verdeckte Surprise-Creatures in Bakhm-Support-Zonen und OFFENE Surprises (Untertyp „Surprise" in einer Support Zone, Surprise-Creatures). Ruling 2.12.2026: `engine.zaehltAlsSurprise` (auch verdeckte Create-Secret-Room-/Ushabti-Karten; keine Rha'Bi-Karte). Verdeckte Karten werden dem Wähler nicht verraten. Surprise Zone: `actionDestroyCard`; Support Zone: `sendBoardCardToDiscard` (abgelegt, nicht „besiegt"). `inherentAction: true`.
 - **Bild und Klang:** `breakthrough_shatter` (Risse laufen, rote Scheibe birst, Scherben). Log `breakthrough`.
 
 ### Amazing Finding — Attack (Fighting Lv0, Normal)
@@ -20758,6 +21179,7 @@ Gemeinsam: Kartenbilder aus den Bildern 35–39 (nativ **96×65**, bei Amazing F
 „Choose a card from your deck and place it into the user's Surprise Zone face-down. Whenever the user is chosen by an opponent's card or effect, you may add the card you placed to your hand. If the card is a Surprise and the user can use it, you may flip it face-up and activate it instead as if its activation condition was fulfilled. If the user has at least Trapping 1, this Spell's level is treated as 0 and it counts as an additional Action."
 
 - **Platz:** nur mit FREIER, echter Surprise Zone des Nutzers (`canPlayWithHero`/`spellPlayCondition`) — AUCH BEI BAKHM zählt nur sie, nicht seine Support Zones. Gewählt wird JEDE Karte des Hauptdecks (Galerie, abbrechbar), danach wird das Deck gemischt. **Die Karte wird an keiner Stelle revealed** (Vorgabe 11.10.): kein `card_reveal`, kein `deckSearchReveal`, kein `knownToOpponent` (der Zustandsversand zeigt dem Gegner „?"); Deck → Zone und Zone → Hand laufen über `flugVerdeckt` (echte Karte nur für den Einsetzenden, alle anderen `cardName: '?'`, `faceDown`); die Logzeilen `secret_room_set`/`secret_room_hand` tragen keinen Kartennamen, `takeFromPile` und `handZugangSync` laufen mit der neuen Option **`geheim: true`** (ihre Logzeilen `pile_take`/`card_added_to_hand` tragen dann keinen Kartennamen — sie gehen an beide Spieler). Die Kartenwahl und das Auslöse-Angebot sind **private Abfragen**: neue Abfrage-Marke `_privat: true` — `effectPromptFuer` (server.js) schickt Galerie, gezeigte Karte und Beschriftungen nur dem Besitzer, Gegner und Zuschauer sehen eine leere Hülle. Einzige Ausnahme ist das AKTIVIEREN einer Surprise (das gewöhnliche Aufdecken).
+- **Ruling 2.12.2026:** verdeckt gilt die Karte als Surprise (`engine.zaehltAlsSurprise`), wird aber nur mit eigenem Untertyp „Surprise" aktiviert (`engine.alsSurpriseAktivierbar`).
 - **Geheimraum-Marke:** `inst.counters.secretRoom = { placer, turn, by }` (Modul `_secret-room-shared.js`). Die Karte liegt als gewöhnliche Karte der Surprise Zone (zerstörbar, sichtbar), nur mit eigener Auslösung.
 - **Auslöser:** `engine._checkSurpriseWindow` ruft vor den gewöhnlichen Surprise-Auslösern `onHeroChosen`: Held von einer Karte/einem Effekt des GEGNERS gewählt (kein Flächenschlag, nicht eine Kreatur des Helden, nur wenn der Einsetzende den Helden kontrolliert und der Held reagieren darf) → Angebot **Add to hand** / (nur bei einer Surprise, die `_canHeroActivateSurprise` besteht) **Activate now** / **Leave it**. „Activate now" geht über den normalen Weg `_activateSurprise` mit der echten Quelle, ohne die `surpriseTrigger`-Prüfung. Das Fenster behandelt die Karte damit abschließend (kein zweites, gewöhnliches Angebot). Neue Engine-Hilfe `_surpriseSourceInfo`.
 - **Trapping 1:** `reduceCardLevel` (Stufe 0 für die Handkopie, `effectiveSchoolLevelForCaster('Trapping', …)`) + `inherentAction` als Funktion je Held. Ein Held mit Trapping 1 und ohne Magic Arts kann sie wirken.
@@ -21033,7 +21455,7 @@ Alle Antworten sind wörtlich von Al; Repros unter `docs/niche-tests/repro/W9/a-
 * **Guardian of Teocuilatl schützt JEDE Area** (A01-pollution-10, „Gut, für alle umsetzen"): Der Text sagt „When **an** Area would be affected …", nicht „your Area". Das Fenster `onAreaWouldBeAffected` (`tryAreaProtection`) bietet den Guardian für Areas beider Seiten an; es entscheidet der Besitzer/Kontrolleur des Guardians (Hand oder Brett). Die CPU opfert ihn nur für die EIGENE Area (Prompt-Feld `cpuEigeneArea`). Repro `a-02`.
 * **Magic Mirror: Kopie zahlt und verbraucht das eigene Limit** (A01-pollution-16): (a) Die Kopie zahlt die „… to use this Spell"-Kosten des gespiegelten Zaubers (`payActivationCost`, nach `spellPlayCondition` der Kostenzahler; reicht der Platz nach den Mirror-Tokens nicht, gibt es keine Kopie — das Original bleibt negiert). (b) Spiegelt die Kopie einen „once per game"-Zauber, verbraucht sie das Limit des **Spiegel-Besitzers** (`_oncePerGameUsed`), nie das des Originalbesitzers (dessen Stempel bleibt seit der Spielgestalter-Entscheidung 16.11.2026 trotz Ganz-Negierung verbraucht; ~~Z7b: gab sie zurück, `_surpriseStempel` schützte den Spiegel-Stempel davor~~ — überholt). Ist das eigene Limit schon verbraucht, wird der Spiegel gar nicht angeboten (`surpriseTrigger` false). Repro `a-03`.
 * **Goldify nur bei tatsächlich besiegter Kreatur** (A01-pollution-26, „Nein!"): Gold und Zusatzaktion (Lv ≤ 1) fließen nur, wenn die Instanz den Support verlassen hat; überlebt sie (Golden Wings, Warrior of Teocuilatl, Cardinal-Immunität), gibt es weder Gold noch Zusatzaktion — Token bezahlt, Karte verbraucht. Repro `a-04`.
-* **Doom Clock: „alle Gegner getötet" geht vor** (A01-pollution-38): Sind im selben Ereignis die letzten Helden aller Gegner besiegt UND würde ein Spieler durch die Uhr (20. Counter) verlieren, gewinnt zuerst der Spieler, der alle Gegner getötet hat; die Uhr-Niederlage entfällt dann. Reihenfolge in `_doom-clock-shared.js` `placeCounter`: Hooks (Archer, Eagle) → `engine.checkAllHeroesDead()` → ist das Spiel entschieden (`gs.result` / `_endGameLaeuft`), kein `doom_clock`-Ende. Die allgemeine Auflösung in `checkAllHeroesDead` (beide ausgelöscht = `draw_resolved`) blieb unverändert. Repro `a-05`; `A01-pollution/38` auf die neue Regel umgestellt.
+* **Doom Clock: „alle Gegner getötet" geht vor** (A01-pollution-38): Sind im selben Ereignis die letzten Helden aller Gegner besiegt UND würde ein Spieler durch die Uhr (20. Counter) verlieren, gewinnt zuerst der Spieler, der alle Gegner getötet hat; die Uhr-Niederlage entfällt dann. Reihenfolge in `_doom-clock-shared.js` `placeCounter` beim 20. Counter: `engine.checkAllHeroesDead()` → ist das Spiel entschieden (`gs.result` / `_endGameLaeuft`), kein `doom_clock`-Ende, sonst verliert der Leger SOFORT; die Zuhörer `onDoomCounterPlaced` (Archer, Eagle) laufen nur bei einem Counter unter 20 (1.12.2026: vorher liefen sie zuerst — ein Archer-Pfeil auf den 20. konnte den Gegner verschachtelt den 21. legen und verlieren lassen). Die allgemeine Auflösung in `checkAllHeroesDead` (beide ausgelöscht = `draw_resolved`) blieb unverändert. Repro `a-05`; `A01-pollution/38` auf die neue Regel umgestellt.
 * **Arrival: Ist-Stand ist gewollt** (A02-deepsea-03, „Das funktioniert wie gewollt."): Die von Arrival auf die Gegenseite gelegte Kreatur gehört (Platz, Kontrolle, Ablage, Zähleffekte) dem Gegner. Keine Codeänderung; `A02-deepsea/03` prüft jetzt diesen Stand.
 * **Cosmic Manipulation und „place"** (A02-deepsea-10, „Doch, place ist auch eine Subform von Beschwörung (summon)!"): **„place" (Kreatur auf einen Platz legen) ist eine Unterform von „summon" für Trigger und Reaktionen, die auf Beschwörungen reagieren** — das Fenster öffnet schon beim Platzieren der 1. Hälfte von Arrival, das Verhalten bleibt. **Die Level-Voraussetzung (Summoning Magic) gilt weiterhin nur dort, wo der Text „summon" sagt.** Nimmt man das 1. Fenster an und zieht CM dabei die Aufwertungs-Kreatur (oberste Karte), fizzelt Arrival ehrlich mit `no_upgrade` (Folge der Spielerwahl). Repro `a-10`.
 * **Dark Deepsea God: einmal pro Zug, nicht pro Spiel** (A02-deepsea-15): Der Satz „You can only resolve this effect of "Dark Deepsea God" once per game." ist aus `data/cards.json` gestrichen (ausdrücklich von Al freigegeben, einzige Änderung dort); das Skript hat nur die Pro-Zug-Sperre (`claimHOPT('ddg_aoe', pi)`). Repro `a-11`; `A02-deepsea/15` auf Pro-Zug umgestellt.
@@ -21094,7 +21516,7 @@ Alle Antworten sind von Al; Repros unter `docs/niche-tests/repro/W10/b-*.js` (Ex
 | Q40 (A06-rebelliokai-17) Tanuki Escape | „Ausschließung bleibt, ist gewollt. Formuliere gerne den Kartentext präziser" | Verhalten unverändert (zurückgemischte Namen sind nicht suchbar). `data/cards.json` (einzige Änderung dort, von Al freigegeben): „… search your deck for up to that many cards with different names **from each other and from the cards shuffled back this way**, reveal them …". Kopfkommentar `tanuki-escape.js` angepasst; sonst spiegelt keine Datei den Text. Repro `b-q40`; `A06-rebelliokai/17` umgestellt. |
 | Q47 (A07-07) „Erste Kreatur, die du beschwörst" | „Alles sollte zählen, inklusive Xuanwu" | **„place" ist eine Subform von „summon" auch für den Zähler `ps._creaturesSummonedThisTurn`.** Eine Stelle: `engine.zaehleBeschwoerung(playerIdx)` (neben `actionPlaceCreature`). `_placeCard` (jede normale/Effekt-Beschwörung) und `actionPlaceCreature` zählen immer; `opts.countAsSummon` wird nicht mehr gelesen (Vullary, Stellin, Stellan, Klaus, The Master's Key zählen jetzt; `countAsSummon: true` zählt weiter genau einmal). Wege ohne diese Primitive rufen den Helfer: Xuanwu, Monster in a Bottle, Cloudy/Shadowy Slime, Suspicious Monster, die Teocuilatl-Kreaturen (Opfer-Tausch) und die Deepsea-Bounce-/Swap-Landungen (`_deepsea-shared`: Bounce-Place, Post-Chain-Landung, `atomicSwap`). Folge für Selbst-Platzierungen (`_placementConsumedByCard`: Blue Ice Dragon, Foresta, Waitress, DDG …): sie zählen jetzt einmal (vorher gar nicht). Leser: Harpyformer, Aggressive Town Guard, Pawn/Rook of Kings (`=== 0`), Chaorc Pyre Grill Master (Opfer > beschworen). **Neue Wege, die eine Kreatur aufs Feld bringen, müssen `zaehleBeschwoerung` aufrufen (oder `actionPlaceCreature`/`summonCreatureWithHooks` benutzen).** Nicht gezählt (bewusst): verdeckte Platzierungen (Rha-Bi, Trapping), Pollution-Token, Puppen-Tausch, Elixir-of-Immortality-Wiederbelebung, Ausrüstungs-Anlegen. Repro `b-q47`; `A07-guardianbeasts/07` umgestellt. |
 | Q49 (A07-17) Zwei Clausss | „Erlaubt und bringt nichts ist fine; ist Clausss nicht sowieso 'you can only control 1'?" | Keine Änderung. Das Skript erzwingt **keine** Kontrollgrenze (der Kartentext hat auch keine): zwei Clausss können gleichzeitig liegen, das zweite Opfer ist erlaubt und lässt die Zusatzaktion bei 1. Repro `b-q49`; `A07-guardianbeasts/17` umgestellt. |
-| Q54 (A08-10) Distracting Crystal | „Ja, die können nicht feuern" | Distracting Crystal auf der Hand unterdrückt auch Einsatz-Effekte und Auslöser, die Hand/Ablage ins Deck mischen: `black-marketeer.js` und `deepsea-stein.js` (`hooks.onPlay`, nach den Buchführungs-Zeilen), `the-stormblade.js` (`sturmzyklus`, nur Anlass „action"; der erzwungene Treffer-Zyklus „hit" ist keine Aktivierung des Kristall-Halters), `lunatic-cycle-crescent-moon.js` (Auslöser). Prüfung `require('./_crystals-shared').shuffleIntoDeckBlocked(engine, pi)`; nicht angeboten, kein Auftritt, Einmal-Stempel nicht verbraucht. Neue Karten mit `shufflesFromHandOrDiscardIntoDeck` und einem Einsatz-/Auslöser-Weg müssen dieselbe Prüfung selbst setzen (die Server-Tore decken nur Aktivierungen). Repro `b-q54`; `A08-pacman/10` prüft die Regel. |
+| Q54 (A08-10) Distracting Crystal | „Ja, die können nicht feuern" | Distracting Crystal auf der Hand unterdrückt auch Einsatz-Effekte und Auslöser, die Hand/Ablage ins Deck mischen: `black-marketeer.js` und `deepsea-stein.js` (`hooks.onPlay`, nach den Buchführungs-Zeilen), `the-stormblade.js` (`sturmzyklus`, nur Anlass „action"; der erzwungene Treffer-Zyklus „hit" ist keine Aktivierung des Kristall-Halters), `lunatic-cycle-crescent-moon.js` (Auslöser). Prüfung `require('./_crystals-shared').shuffleIntoDeckBlocked(engine, pi)`; nicht angeboten, kein Auftritt, Einmal-Stempel nicht verbraucht. Neue Karten mit `shufflesFromHandOrDiscardIntoDeck` und einem Einsatz-/Auslöser-Weg müssen dieselbe Prüfung selbst setzen (die Server-Tore decken nur Aktivierungen). **Leih-/Kopierwege (Dezember):** Charme filtert geliehene Abilities mit der Fahne (`_handShuffleBackFullyBlocked` des Ausleihers); Area-Effekte und Hand-Reaktionen nach Beschwörung prüfen zentral `engine.zurueckmischAktivierungGesperrt(pi, script)`; Spells/Artefakte/Tränke mit der Fahne tragen die Prüfung in ihrer Spielbedingung (`spellPlayCondition`/`canActivate`/`canFreeActivate`/`canActivateHeroEffect`), weil Skeleton Wizard, Dajan, Tuscan Mystic & Co. nur diese lesen. Neue Fahnen-Karten: dort ebenso. Repro `b-q54`; `A08-pacman/10` prüft die Regel. |
 | Q55 (A08-19) Waflav-Formen | „1: Nur Heroes und Creatures, inklusive Artifact Creatures. 2: Bei Gift zählt in beiden Fällen das Hinzufügen eines neuen Stacks, bei Burn nur das initiale Hinzufügen des Burned-Status" | (1) `_waflav-shared.collectBoardTargets` bietet nur Helden und Instanzen mit Creature-Typ an (`hasCardType`, Artifact Creatures und Tokens mit Untertyp Creature zählen; Ausrüstung, Pollution-/Puppen-Tokens nicht) — gilt für alle Waflav-Wahlen (Burn/Poison/Stun, Deep-Drowned-Surge). (2) Hook-Kontext von `ON_STATUS_APPLIED` trägt neu `wasAlreadyActive` (Helden-Pfad `addHeroStatus`, `applyCreatureStatus`, generischer Pfad); Flamebathed zählt nur bei `!wasAlreadyActive`, Swampborne zählt jeden neuen Stapel. Dazu: die Aufstiegs-Vergiftung „apply 1 Stack of Poison" fügt jetzt einen Stapel HINZU (`applyStatusOnAscension` mit `addStacks`; vorher setzte der Helden-Pfad den Stapel auf 1 zurück, der Kreaturen-Pfad lehnte ein schon vergiftetes Ziel ab). Repro `b-q55`; `A08-pacman/19` umgestellt (Harness: ein neuer Gift-Stapel läuft immer mit `addStacks`). |
 
 Repros: `docs/niche-tests/repro/W10/b-q26`, `b-q28`, `b-q29a`, `b-q29b`, `b-q31`, `b-q32`, `b-q33`, `b-q40`, `b-q47`, `b-q49`, `b-q54`, `b-q55` (Exit 0 = korrekt).
@@ -21308,7 +21730,7 @@ Alle Antworten sind wörtlich von Al; Repros unter `docs/niche-tests/repro/W14/b
 | Q159 (S01-08) Aurora Borealis | „Ja, das Deleten soll erst passieren, nachdem der gewählte Spell komplett committed wurde; wird er abgebrochen, verbleiben die Karten auf der Hand." | Die zwei anderen Zauber werden am **Zusagepunkt** des gewählten Zaubers gelöscht (`_zusageAuftrittVormerken(commit)`: erste bestätigte Antwort seiner Auflösung, spätestens sein Ende — dieselbe Allgemeinregel wie Taio, Punkt 5 in „Zielende Karten sind immer abbrechbar"); Abbruch (`_castSpellImmediately` → `cancelled`) verwirft den Eintrag, alle drei Karten bleiben auf der Hand. Feuert der Zusagepunkt vorzeitig (CPU: sofort beim Beginn des Gusses) und der Guss bricht doch ab, kommen die gelöschten Zauber zurück auf die Hand. Das Löschen am Zusagepunkt ist synchron (`loescheAusHandSync`, Flug-Ereignis ohne Warten). |
 | Q161 (S01-14) Chaos Magic als Divine Gift | „Chaos Magic verbraucht die Action, die für es aufgewandt wurde, immer, egal, ob der Ziel-Spell additional ist. Und Spells mit bereits verbrauchtem Once-per-Turn/-Game-Stempel werden von ihm zwar gewählt, fizzeln dann aber einfach (also z.B. Divine Gifts, nachdem man schon eines benutzt hat)." | **Ist-Zustand bestätigt (keine Codeänderung):** Chaos Magic verbraucht seine eigene Aktion immer; „This counts as an additional Action" des Ziel-Spells gibt nichts zusätzlich. Ein gefundener Normal-Spell Lv ≤ 3 mit verbrauchtem Einmal-pro-Zug-/-Spiel-Stempel (Divine Gift nach einem benutzten Gift, Big Oopsie nach einem Big Oopsie) wird gewählt (aufgedeckt, gelöscht, als „gewirkt" gezählt) und fizzelt sichtbar (`kannSofortWirken` → `zeigeFizzle`), ohne Effekt und ohne Stempel. Wirkt Chaos Magic wirklich einen „once per game"-Zauber, setzt es den Stempel (Z7). Altes Repro `S01-spells/14-…` Teil (b) prüft jetzt „Fireball NICHT spielbar". **[Welle 15, C1: ein fizzelnder Spell zählt NICHT als „resolved", siehe W15b]** |
 | Q162 (S01-16) Create Illusion | „Ja, soll er ablehnen können" | `_illusionenZurueck` (Eintrag mit `oppDrawCount`; nur Create Illusion setzt ihn) fragt den **Gegner** per Ja/Nein („Draw N cards?", Titel = Quellkarte). Nein → keine Karte, die Illusion kehrt trotzdem ins Deck zurück (Log `illusion_opp_draw_declined`). CPU (Skript-`cpuResponse` von Create Illusion über `promptData.illusionDraw = { count, deckSize }`): annehmen, außer es droht ein Deck-Out (weniger Karten im Deck als zu ziehen). Altes Repro `S01-spells/16-…` antwortet „Nein" (und misst `engine.over.called`). |
-| Q163 (S01-18) Detection, Create Secret Room | „Nur Karten mit Subtype Surprise. Aber eine verdeckte Nicht-Surprise sollte vorübergehend aufgedeckt werden, der Gegner soll sie, wie eine Suche, bestätigen müssen, und dann wird sie wieder verdeckt." | Detection erfasst nur Karten mit **Untertyp „Surprise"** (`_istSurprise`); eine per Create Secret Room verdeckt in die Surprise Zone gelegte Nicht-Surprise zählt nicht (nicht entfernt, nichts gezogen, allein macht sie Detection unspielbar). Beim Wirken wird jede solche Karte dem **Detection-Nutzer** gezeigt: `deckSearchReveal`-Bestätigung (wie bei einer Suche, Titel Detection), danach liegt sie unverändert verdeckt da (Geheimraum-Marke bleibt). |
+| Q163 (S01-18) Detection, Create Secret Room — **ERSETZT durch Ruling 2.12.2026 (verdeckte Geheimraum-Karten gelten als Surprise, siehe dort)** | „Nur Karten mit Subtype Surprise. Aber eine verdeckte Nicht-Surprise sollte vorübergehend aufgedeckt werden, der Gegner soll sie, wie eine Suche, bestätigen müssen, und dann wird sie wieder verdeckt." | Detection erfasst nur Karten mit **Untertyp „Surprise"** (`_istSurprise`); eine per Create Secret Room verdeckt in die Surprise Zone gelegte Nicht-Surprise zählt nicht (nicht entfernt, nichts gezogen, allein macht sie Detection unspielbar). Beim Wirken wird jede solche Karte dem **Detection-Nutzer** gezeigt: `deckSearchReveal`-Bestätigung (wie bei einer Suche, Titel Detection), danach liegt sie unverändert verdeckt da (Geheimraum-Marke bleibt). |
 
 Repros: `docs/niche-tests/repro/W14/b-q150-…`, `b-q151-…`, `b-q152-…`, `b-q153-…`, `b-q156-…`, `b-q159-…`, `b-q161-…`, `b-q162-…`, `b-q163-…` (Exit 0 = korrekt).
 ## ★ Welle 14 / W14c — Entscheidungen von Al zu Q165, Q168, Q169, Q170, Q171, Q173, Q174, Q176, Q179 (16.10.2026, Entscheidung Welle 14)
@@ -22362,7 +22784,7 @@ Vier Antworten von Al auf die offenen Fragen aus W28a. Neue Repros: `docs/niche-
 ### 2 · „One of your Heroes" gilt nach aktueller Kontrolle (Sacrifice to Divinity, Training & Ähnliche)
 **Al:** „Ja, auch temporäre Heroes zählen, außer, sie sind durch die Kontrolle explizit immun gegen eigene Karten/Effekte."
 * **Regel:** „one of your Heroes" / „your (other) Heroes" / „each of your Heroes" zählt, wen der Spieler GERADE KONTROLLIERT (`heroesControlledBy`): ein abgegebener eigener Held (dauerhaft/temporär) zählt nicht; ein übernommener Gegnerheld (dauerhaft UND temporär) zählt, die Wirkung läuft auf seiner **Brettseite** (`target.owner`), angelegte Karten gehören dem Spieler (`originalOwner = pi`). **Ausnahme für Wirte/Ziele:** ein temporär übernommener Held, der durch die Kontrolle ausdrücklich gegen die EIGENEN Karten/Effekte des Kontrolleurs immun ist, zählt nicht: Charme Lv3 („unaffected by other cards and effects") und Golden Apple / The Sixth Circle of Hell („unaffected by YOUR other cards", `charmed.onlyFromController`). Nicht immun: Styx, Future Tech Control Device, Molinda, Succubus (`charmed.ohneSchutz`), Love Shot (nur eine Handlung), dauerhafte Übernahme (Paraseed Control, Mind Control, Dark-Gear-Helden). Die Frage ist dieselbe wie am Schutz-Tor (`_charmBlocksFrom`, Quelle = Kontrolleur).
-* **Engine:** `engine.heroImmunGegenEigene(physOwner, heroIdx, pi)` (neu) beantwortet die Ausnahme; `engine.getControlledHeroTargets(pi, { defeated, ausserImmun: true })` liefert die Heldenliste für die Form „one of your Heroes" (ohne die Option bleibt es die Form „a Hero you control": Wirkung verpufft, Ziel bleibt gültig, Abschnitt 1); `_attachment-shared.candidateHosts` kennt `opts.ausserImmun` (Siege), `_equip-shared.ausruestTraegerMitSeite(engine, pi, name, { ausserImmun })`/`waehleAusruestPlatz(…, { ausserImmun })` (Weapon Collecting Wight). Modnir/Swellpnir filtern `fremdAusruestHelden` mit `heroImmunGegenEigene`.
+* **Engine:** `engine.heroImmunGegenEigene(physOwner, heroIdx, pi)` (neu) beantwortet die Ausnahme; `engine.getControlledHeroTargets(pi, { defeated, ausserImmun: true })` liefert die Heldenliste für die Form „one of your Heroes" (ohne die Option bleibt es die Form „a Hero you control": Wirkung verpufft, Ziel bleibt gültig, Abschnitt 1; **Ausnahme Opfer, Ruling 1.12.2026:** Opfer-Ziellisten lassen den immunen Helden weg, `actionDefeatHero` lässt das Opfer verpuffen — siehe „Ruling 1.12.2026" unter `_charmBlocksFrom`); `_attachment-shared.candidateHosts` kennt `opts.ausserImmun` (Siege), `_equip-shared.ausruestTraegerMitSeite(engine, pi, name, { ausserImmun })`/`waehleAusruestPlatz(…, { ausserImmun })` (Weapon Collecting Wight). Modnir/Swellpnir filtern `fremdAusruestHelden` mit `heroImmunGegenEigene`.
 * **Umgestellt (Host-Form „one of your Heroes"):** **Sacrifice to Divinity** (Wirte nach Kontrolle; mit übernommenem Wirt Brett-Klick wie Very Special Prisoner, sonst die Anlege-Maske `abilityAttachTarget`; Divinity liegt in den Ability Zones der Brettseite, `originalOwner = pi`, Resistance gegen die Brettseite), **Resuscitation Potion** („one of your defeated Heroes": `getControlledHeroTargets({ defeated, ausserImmun })`, Wiederbelebung auf der Brettseite), **Alex, Trainer of Heroes** („one of your other Heroes": Wirte nach Kontrolle, Brett-Klick bei übernommenem Wirt, Ability auf der Brettseite), **Siege**, **Weapon Collecting Wight**, **Modnir** und **Swellpnir** (Immunitäts-Ausnahme; die Kontroll-Logik stand schon), **Ellie, the Class President** („Double Spell … with one of your Heroes": Helden nach Kontrolle, `performImmediateAction(…, { heroOwner })` für übernommene Helden, Levelzuschlag an der Brettseite des Helden), **Slippery Whoolmoth** („each of your Heroes": Zählung nach Kontrolle, Zonen der Brettseite), **Quetzahuitl** (s. u.).
 * **Quetzahuitl** („When the last Hero you control is defeated during your opponent's turn …, delete all your Heroes and all cards in their Support and Ability Zones to place this card into one of your Hero Zones"): „letzter Held" = letzter KONTROLLIERTER lebender Held (`heroesControlledBy`; ein abgegebener eigener Held zählt nicht, ein übernommener Gegnerheld schon). „All your Heroes" = alle kontrollierten Helden: abgegebene eigene Helden bleiben samt Zonen unberührt; übernommene Gegnerhelden werden mit ihren Zonen gelöscht (Karten in den Gelöscht-Stapel ihres Besitzers, Heldenkarte in den des Spalteninhabers, Platz bleibt leer). Quetzahuitl zieht in die Zone des gefallenen Helden, steht der in der Gegnerspalte, in die erste Hero Zone der eigenen Spalte, die `pi` kontrolliert (oder leer ist; keine → keine Ankunft).
 * **Training** meint „this Hero" (Träger der Ability, Styx-Weg über `feld`/`doHandAttachFremd`) — keine Wirtswahl, keine Änderung. **Durchgesehen, bereits nach Kontrolle:** Cykyran War Counselor, Guardian Beast Niu, Magic Topaz, Stealthy Pursuit, Tempeste, Alleria, Cute Spider, Cleansing of the Land, Soul Shard Khet, Slave Trader, Sarcophagus, Intrude, Difficulty Lever, The Stormblade, Future Tech Gear, Infected Greatmaw (Quelle/Wert, nicht Ziel — die Immunitäts-Ausnahme gilt nur für Wirte/Ziele). **Spielstart-Effekte** (Bill, Pinta, Chaos-Diamond, Cuberto, Kerthwack, Gabby): vor jeder Übernahme, keine Änderung.
@@ -22631,6 +23053,7 @@ Vier Antworten von Al auf die W34a-Rückfragen. Neue Repros: `docs/niche-tests/r
 * **Attack-Zähler:** nie selbst `attacksPlayedThisTurn` & Co. erhöhen — `engine.zaehleAlsArt('attack', { pi, heroIdx, heroOwner, name, karte })` ist die EINE Stelle; eigene Hook-Zähler (Mirjam-Typ) hören `onEffectCountedAsArt` (`ctx.karte` unterscheidet Karte/Effekt), nicht `onActionUsed`.
 * **Zusatzaktions-Wege für übernommene Helden** (Hu-Muster): `getActivatableAbilities`/`getActiveHeroEffects` mit `heroSide`; Einträge tragen `charmedOwner`; Antworten `heroOwner`; die Annahme prüft den Prompt-Vertrag.
 * **Negierung im Zielfenster bei Heldeneffekten, die als Spell/Attack zählen:** `null` aus `promptDamageTarget` MIT `gs._spellNegatedByEffect` ist „negiert“, nicht „abgebrochen“ (Muster Alice, Javelin Throw).
+* **Laufender Wurf (Befund 30.11., Cheering Rabbit „first Attack or Spell it uses"):** `engine.laufenderWurf(seite, heroIdx)` nennt den innersten Attack/Spell in Auflösung — gespielte Karte (`_pushResolvingPlay(name, { seite, heroIdx })`, NACH der Auflösung gezählt) oder Effekt, der als Attack/Spell zählt (`alsAttackKette`/`alsSpellKette`, sonst `engine.mitAlsArtWurf(q, fn)` wie Arthor; VOR der Auflösung gezählt) — und wie viele andere Würfe desselben Helden darunter noch laufen. Eigene Guss-Wege (Nachguss, Bonus-Attack: Archibald, Nieht) legen die Karte mit Wirker auf den Auflösungsstapel, sonst sehen Leser sie nicht als Wurf des Helden. Weiß der Aufrufer selbst, ob ein Treffer der erste Wurf des Helden ist (Duel: jeder Schlag eine eigene Attack, nur der erste Schlag jedes Duellanten), gibt er `mitAlsArtWurf({ …, erster })` mit; `laufenderWurf` reicht `erster` durch. Love Shot legt den performten Wurf mit dem geliehenen Helden als Wirker ab.
 ## ★ SURPRISE WIEDER VERDECKT SETZEN KLINGT (Als Befund 20.10.)
 
 > „Eine Surprise-Creature (zB Pure Advantage Camel) mit dem eigenen Effekt wieder verdeckt zu setzen, spielt noch keinen Sound ab!"
@@ -25675,7 +26098,7 @@ Text: „Choose any card from your discard pile and add it to your opponent's ha
 
 ### Trap Sabotage (Spell, Destruction Magic Lv0)
 Text: „Choose a face-down Surprise your opponent controls and send it to the discard pile. Your opponent must send all copies of that Surprise from their hand and deck to their discard pile. If the user has at least Destruction Magic 1, this counts as an additional Action.“
-* **Ziele**: verdeckte echte Surprises (`engine._getAllSurpriseEntries`, nach Kontrolle) und verdeckte Surprise-Creatures in Bakhm-Support-Zonen; offene, festgesetzte und Cardinal-Beast-Karten nicht. Verdeckte Nicht-Surprises (Create Secret Room) werden dem Wirker einmal gezeigt (`deckSearchReveal`), bleiben verdeckt und sind kein Ziel. Namen verdeckter Ziele sieht der Wähler nicht.
+* **Ziele**: verdeckte echte Surprises (`engine._getAllSurpriseEntries`, nach Kontrolle) und verdeckte Surprise-Creatures in Bakhm-Support-Zonen; offene, festgesetzte und Cardinal-Beast-Karten nicht. Ruling 2.12.2026: verdeckte Create-Secret-Room-/Ushabti-Karten sind gewöhnliche Ziele (`engine.zaehltAlsSurprise`; das frühere Zeigen entfällt). Namen verdeckter Ziele sieht der Wähler nicht.
 * **Ablegen**: Surprise Zone `actionDestroyCard`, Bakhm-Slot `sendBoardCardToDiscard`; Besitzer der Ablage = ursprünglicher Besitzer. **Kopien**: gleicher BASISNAME aus Hand (`actionDiscardHandCard`, ein Fenster „Hand-Interaktion / discard“, Boris darf verzichten) und Deck (`takeFromPile`, eine gesammelte Animation). Der Satz hängt nicht am Erfolg des Ablegens.
 * `inherentAction` als Funktion (`effectiveSchoolLevelForCaster` ≥ 1): die Karte ist Stufe 0, ein Held ohne Destruction Magic kann sie wirken, bekommt aber keine Zusatzaktion. Bild `trap_burn` (Pixelart: Feuerball, Flammen, Verkohlen von unten nach oben, Asche; `ANIM_REGISTRY` in `app-board.jsx`, Klänge in `ZONE_ANIM_SFX`). CPU wählt zufällig.
 
@@ -26079,7 +26502,7 @@ Fehlerbericht Al: „Die Puzzle-CPU aktiviert, trotz eines Heroes, der das könn
 
 Antworten von Al auf die offenen Fragen aus W72a: (1) **Potion Deck und Side Deck zählen als „their deck"** („Doch, das betrifft etwa Philosopher's Stone"); (2) Karten aus Deck/Ablage des **Gegners** zählen weiterhin **nicht**; (3) Zwischenzonen (Teleportal, Create Secret Room, Rha'Bi) zählen **nicht**; (4) Divine Gift of Time löst aus (tut es schon, Hauptdeck-Ablage → Hand); (5) das Fenster öffnet am **Ende der Wirkung**. Tests `docs/niche-tests/repro/W72/b-01`, Wächter `a-13`, `a-18`, `a-19` angepasst.
 
-* **Engine:** `noteHandZugangAusStapel(pi, name, { pile, source })` nimmt jetzt `pile: 'deck' | 'discard' | 'potionDeck' | 'sideDeck'` (Konstante `HAND_ZUGANG_STAPEL`); der Hook `onHandAddFromPile` liefert die Stapel in `piles[]`. `takeFromPile(pi, 'potionDeck', …, { toHand: true })` merkt die Entnahme vor wie bei Deck/Ablage, `addFromPileToHand(pi, 'potionDeck', …)` meldet selbst. Das Draw-Primitiv `actionDrawFromPotionDeck` bleibt unberührt: **Ziehen aus dem Potion Deck löst nie aus** (Potion of Greed, Alchemic Journal „draw", Mulligan-Ersatz bei Leadership/Horn in a Bottle/Staff of the Teleporter/Elana/The Stormblade/Lunatic Cycle - Crescent Moon: `handZugangSync(…, { von: 'rueckgabe' })` aus `potionDeck.shift()` = Draw). Gelöscht-Stapel und Brett bleiben ohne Auslöser (`pile: 'deleted'`/`'board'` wird ignoriert).
+* **Engine:** `noteHandZugangAusStapel(pi, name, { pile, source })` nimmt jetzt `pile: 'deck' | 'discard' | 'potionDeck' | 'sideDeck'` (Konstante `HAND_ZUGANG_STAPEL`); der Hook `onHandAddFromPile` liefert die Stapel in `piles[]`. `takeFromPile(pi, 'potionDeck', …, { toHand: true })` merkt die Entnahme vor wie bei Deck/Ablage, `addFromPileToHand(pi, 'potionDeck', …)` meldet selbst. Das Draw-Primitiv `actionDrawFromPotionDeck` bleibt unberührt: **Ziehen aus dem Potion Deck löst nie aus** (Potion of Greed, Alchemic Journal „draw", Mulligan-Ersatz bei Leadership/Horn in a Bottle/Staff of the Teleporter/Elana/Lunatic Cycle - Crescent Moon über `engine.actionDrawMainAndPotion(pi, haupt, trank)`, The Stormblade noch per `handZugangSync(…, { von: 'rueckgabe' })` aus `potionDeck.shift()` = Draw). Gelöscht-Stapel und Brett bleiben ohne Auslöser (`pile: 'deleted'`/`'board'` wird ignoriert).
 * **Neue Quellen (melden `pile: 'potionDeck'` / `'sideDeck'`):** Philosopher's Stone (Suche im Potion Deck statt Zug; `takeFromPile(toHand)` + ausdrückliche Meldung), Alchemic Journal (nur Modus „choose" = Suche für 5 Gold; Modus „draw" nicht), Divine Gift of Edge (Side Deck, proaktiv und als Reaktion). Weitere Karten/Heldenfähigkeiten, die per Suche/Wahl aus Potion Deck oder Side Deck auf die Hand legen, gibt es nicht (Inventur: Textsuche „Potion Deck"/„Side Deck" in `data/cards.json`, `potionDeck`/`sideDeck` in allen Skripten; Sparkfly Queen nimmt aus dem Potion Deck des GEGNERS und legt auf die Hand des Spielers = fremder Stapel, zählt nicht; Chaos-Diamond, Pinta, Future Tech Potion Launcher, Mischief Militia, Tuscan Mystic *spielen* Karten, legen sie nicht auf die Hand).
 * **Ausnahmeliste (a-19 `ERLAUBT`)** ohne Philosopher's Stone, Alchemic Journal, Divine Gift of Edge. Neu: `ERLAUBT_ZIEHEN` (die sechs Mulligan-Ersatz-Skripte oben) und ein Wächter, der jedes Skript meldet, das `potionDeck`/`sideDeck` auf die Hand legt, ohne `noteHandZugangAusStapel(…, { pile: 'potionDeck' | 'sideDeck' })` bzw. `addFromPileToHand('potionDeck')`.
 * **Vertrag für neue Tutor-Karten (Ergänzung):** Karten aus dem eigenen Potion Deck oder Side Deck, die per Suche/Wahl auf die Hand kommen, rufen `engine.noteHandZugangAusStapel(pi, name, { pile: 'potionDeck' | 'sideDeck', source })` (oder `addFromPileToHand(pi, 'potionDeck', …)` / `takeFromPile(…, { toHand: true })`). Ein Zug („draw") bleibt ohne Meldung.
@@ -26989,3 +27412,12 @@ Zwei reine Optik-Bausteine aus dem Trailer (`public/app-fx-68.jsx`, Kill-Switch 
 * **Aufladen vor dem Dash (`lade`):** `_engine._broadcastEvent` hängt JEDEM `play_ram_animation` eines HELDEN (`_rammLadenAnmelden`) `lade: 267` (ms, 8 Bilder) an. Der Client hält die Figur so lange in der Hocke (2 Bodenringe in Heldenfarbe/Creme, Silhouetten-Flackern), DANN beginnt der Dash — der Kontakt liegt `lade` ms nach dem Ereignis. **Engine-Vertrag:** die nächste Wartezeit desselben Atemzugs (`engine._delay(…)`, also auch `rammeBisKontakt`) wächst automatisch um `lade` (`_rammLadeSchuld`, gilt nur bis zum nächsten echten Warten). Alle Skripte nach der Bauform `_broadcastEvent('play_ram_animation', …); await engine._delay(x); …` brauchen deshalb keine Änderung: Zonen-Animationen und Schaden kommen weiter relativ zum Kontakt (Quick Attack, Thieving Strike, Critical Strike, Golem Smash, Phoenix Tackle, Pusher, Last Resort, Whirlwind Strike, Capture, Forceful Revival, Alluring Light, Crusader's Hookshot, Infected Greatmaw, Sword in a Bottle, Coolness Overcharge, The Yeeting, Wall Breaker General Ralzish, Heragas, Johanna, Martyry, Ultimate Destroyer Punch). **Wer nach dem Ramm-Ereignis im selben Atemzug noch Zonen-Animationen sendet** (Venom Strike, Ferocious Tiger Kick: „EIN Zonen-Ereignis SOFORT nach dem Ramm-Ereignis, Bild 0 = Kontakt"), ruft vorher einmal `await engine._delay(0)` — es löst die Ladezeit ein, das Zonen-Ereignis kommt zum Dash-Start. Ihre eigenen Zeiten (`SCHADEN_MS`, `STUN_MS`, `ENDE_MS`, relativ zum Zonen-Ereignis) bleiben unverändert. Strong Ox Headbutt hat keinen Ramm-Anlauf (eigene Zonen-Animation mit 19 Bildern Anlauf): die Hocke bekommt dieselben Bodenringe (`ppFx68Laden({ nurRinge })` aus `onZoneAnim`), ohne zusätzliche Zeit.
 * **Kein Aufladen:** Rückwärtsrammen (Tail Slap), Jetpack (`trailType: 'fire'`), `fire_stars` (Cool Rescuer Monia, Warrior of Teocuilatl), Rammer aus einer Support Zone (`sourceZoneSlot`: Kreaturen), ausdrücklich `lade: 0` im Ereignis, und ein Folgedash derselben Figur binnen 1,8 s (`RAMM_FOLGE_MS`: Whirlwind Strike & Co. laden einmal, dann in Serie). Abschalten: `PP_RAMM_LADEN_MS=0` (Umgebungsvariable des Servers; Messung/Notbremse), client-seitig `window.__ppFx68Aus` (Ringe/Flackern fallen weg, die Wartezeit `lade` bleibt, damit der Dash zur Engine passt). Der Kartenpfad (Held ohne Figur) wartet `lade` ms und fährt dann; Retro/reduzierte Bewegung: nur die Wartezeit, keine Ringe.
 * **Neue Rammer:** Ereignis wie bisher senden, danach `await engine._delay(x)` (oder `rammeBisKontakt`). Soll KEIN Aufladen laufen (z. B. ein Rammer, der schon eigene Anlauf-Zeit hat), `lade: 0` ins Ereignis schreiben.
+
+## Held als Ausrüstung mit leerem Heimplatz — „Fern, the Liberated Fairy"
+
+Legt sich ein LEBENDER Held selbst als Ausrüstung an einen anderen Helden (`_fern-liberated-shared.js`), wird sein Heldenplatz **geleert** (`name ''`, `hp 0`, Abbild in `hero._fernVakant.snap`), seine Abilities/Ausrüstungen bleiben liegen. Folgen für Skripte und Engine:
+
+* **Ruhend** (Tor in `runHooks`): Abilities und Ausrüstungen eines leeren Platzes feuern nicht. **Weiter aktiv**: Kreaturen/Token (wie immer) und Spell-Anhängsel (`_istSpellAnhaengsel`, z. B. Gathering Storm) — Marke `_fernVakant`.
+* **`ctx.attachedHero`** (`_wirtsHeld`): für Support-Karten eines solchen Platzes ist das das lebende ABBILD (`snap`), nicht der leere Platz — „Host must be alive"-Prüfungen der Anhängsel gehen deshalb durch. Beim Zurücklegen wird das Abbild unverändert zurückgespielt.
+* **„Would be sent to the discard pile"**: `_actionMoveCardKern` (Ziel `discard`) und `handleHeroDeathCleanup` (Wirt besiegt) rufen `zurueck()` der Karte zuerst auf (Marke `counters._fernAusgeruestet`); ist der Heimplatz belegt, läuft die Ablage wie gewohnt.
+* Wer „Heldenzone" meint, fragt weiter `hero.name`; ein leerer Platz mit `_fernVakant` zählt wie jeder verwaiste Platz als „kein Held da".

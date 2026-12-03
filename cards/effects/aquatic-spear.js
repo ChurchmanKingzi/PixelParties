@@ -104,6 +104,11 @@ module.exports = {
   // (`claimHOPT`) hinter Wisdom/Kette/Negation. Der Abgang-Rider (`onBoardSentToDiscard`) ist KEINE Aktivierung und bleibt unberuehrt.
   surpriseHartOPT: CARD_NAME,
 
+  // Telekinesis / Sabrina / Cute Spider: ein beliebiges Ziel auf dem Brett muss es geben (die Einmal-Grenze prueft die Engine).
+  canTelekinesisActivate(engine) {
+    return allBoardTargets(engine).length > 0;
+  },
+
   // ── TRIGGER: der Besitzer hat Schaden ausgeteilt ──────────────────
   // (gs, ownerIdx, hostHeroIdx, info, engine) — das Fenster hat
   // Verursacher-Seite, Betrag > 0 und Nicht-Status-Typ schon geprueft.
@@ -134,6 +139,31 @@ module.exports = {
   async onSurpriseActivate(ctx, sourceInfo) {
     const engine = ctx._engine;
     const pi = ctx.cardOwner;
+
+    // ── Telekinesis / Sabrina / Cute Spider: es gibt keinen ausgeteilten Schaden — „that target" haengt an der Aktivierungsbedingung,
+    // also waehlt der Spieler ein beliebiges Ziel auf dem Brett (Telekinesis-Text). Die Einmal-pro-Zug-Grenze der Aktivierung bleibt
+    // (Engine, `surpriseHartOPT`). Vorher las die Karte `sourceInfo.target*`, die diese Wege nicht setzen — sie wurde verbraucht und tat nichts.
+    if (sourceInfo?.telekinesis) {
+      const t = await ctx.promptDamageTarget({
+        side: 'any',
+        types: ['hero', 'creature'],
+        damageType: 'destruction_spell',
+        baseDamage: DAMAGE,
+        title: CARD_NAME,
+        description: `Deal ${DAMAGE} damage to any target on the board.`,
+        confirmLabel: '🔱 Pierce!',
+        confirmClass: 'btn-danger',
+        cancellable: false,
+        noSpellCancel: true,
+      });
+      if (!t) return null;
+      const ziel = { kind: t.type === 'hero' ? 'hero' : 'creature', owner: t.owner, heroIdx: t.heroIdx, slotIdx: t.slotIdx, inst: t.cardInstance };
+      const ok = await strike(engine, pi, ctx.cardHeroIdx ?? -1, ziel, ctx.cardHeroOwner ?? pi);
+      engine.log('aquatic_spear_followup', { player: engine.gs.players[pi]?.username, target: t.cardName, hit: ok, telekinesis: true });
+      engine.sync();
+      return { activated: true };
+    }
+
     const tgt = {
       kind: sourceInfo?.targetKind,
       owner: sourceInfo?.targetOwner,

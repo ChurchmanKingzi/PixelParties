@@ -90,16 +90,25 @@ module.exports = {
     }
 
     // ── 2. Optional Creature bounce ──
+    // BORIS-SPERRE (Klausel 1, Autor 1.12.2026): steht beim Gegner ein wirksamer Boris, sind Creatures, die URSPRÜNGLICH dem Gegner
+    // gehören (`kartenBesitzerVon`, egal wer sie gerade kontrolliert; auch Tokens), keine Ziele — nur der Bounce-Teil, das Gold bleibt.
+    // Eigene Creatures (auch auf der Gegnerseite) bleiben wählbar. Ohne gültiges Ziel entfällt die Wahl.
+    const borisGegner = engine.borisHidesOpponentSide?.(pi) === true ? engine.opponentOf(pi) : -1;
     const targets = [];
+    let borisGeschuetzt = 0;
     for (let p = 0; p < engine.playerCount(); p++) {
       for (const t of engine.getCreatureTargets(p)) {
         const inst = t.cardInstance;
         if (!inst) continue;
         if (inst.faceDown) continue;
         if (inst.counters?.immovable) continue;
+        if (borisGegner >= 0 && engine.kartenBesitzerVon(inst) === borisGegner) { borisGeschuetzt++; continue; }
         targets.push(t);
       }
     }
+    // Boris zeigt sich (2.12.2026), wenn ER den Bounce-Teil ganz entfallen lässt (es gäbe Ziele, aber alle gehören ihm). Bleiben eigene
+    // Ziele, ist seine Seite nur nicht wählbar — dann keine Anzeige.
+    if (targets.length === 0 && borisGeschuetzt > 0) await engine.borisGreiftEin(pi, { art: 'hand', quelle: CARD_NAME });
 
     if (targets.length > 0) {
       const picked = await engine.promptEffectTarget(pi, targets, {
@@ -206,11 +215,7 @@ async function _bounceCreatureToHand(engine, inst, trapperIdx) {
   });
 
   // Splice from the support zone array
-  const supSlot = engine.gs.players[fromOwner]?.supportZones?.[fromHeroIdx]?.[fromSlot];
-  if (supSlot) {
-    const idx = supSlot.indexOf(cardName);
-    if (idx >= 0) supSlot.splice(idx, 1);
-  }
+  engine.zoneEntnehmen(fromOwner, fromHeroIdx, fromSlot, cardName);
 
   // Ankhota: „Delete all Creatures that are moved from the board to anywhere else" — dieser Sonderweg umgeht den zentralen Move; vor dem Enttracken auswerten (Ankhota selbst zählt mit).
   const ankhotaVorab = engine.ankhotaLoeschtVomBrett(inst);

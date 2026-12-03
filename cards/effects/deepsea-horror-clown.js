@@ -76,6 +76,7 @@ module.exports = {
       // turn order or simultaneous-turn edge cases shift the counter.
       const inst = ctx.card;
       inst.counters = inst.counters || {};
+      // engine-direkt-ok: Selbstwirkung — der Spott der eben beschworenen eigenen Kreatur
       inst.counters.forcesTargeting = true;
       inst.counters.forcesTargeting_pi = oppIdx;
       inst.counters.forcesTargeting_untilTurn = (gs.turn || 0) + 1;
@@ -83,7 +84,7 @@ module.exports = {
       // (no bespoke overlay). Same key lives in BUFF_ICONS and the engine
       // filter reads from counters.forcesTargeting directly.
       if (!inst.counters.buffs) inst.counters.buffs = {};
-      inst.counters.buffs.forcesTargeting = true;
+      inst.counters.buffs.forcesTargeting = true;   // engine-direkt-ok: Anzeige-Spiegel an der eigenen Kreatur
 
       engine._broadcastEvent('play_zone_animation', {
         type: 'pollution_place', owner: pi,

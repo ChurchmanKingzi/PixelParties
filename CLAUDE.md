@@ -36,6 +36,10 @@ Bugfix-Note: _alice-shared | Summons no longer stay on the board after their own
   * **Eine zu Unrecht geschriebene `Bugfix-Note` lässt sich nicht mehr durch einen späteren Skip zurücknehmen.** Das Ziel erscheint dann im Bugfix-Kanal (der Bot zeigt eine Karte mit Note auch ohne erkannte Skript-Änderung) — im Zweifel die Meldung dort löschen; vor dem Merge lässt sich der Commit-Text noch korrigieren.
     Einen Skip also nur in dem Commit schreiben, der selbst kein Bugfix ist — nie in dem Commit, der den echten Fehler behebt.
 
+## Kampagne „Pixel Academy“ (`academy/`): amerikanische Schreibweise
+
+Alle Kampagnentexte stehen in amerikanischer Schreibweise (color, apologize, center, gray …), außer in der Rede von Figuren mit ausdrücklich britischem Akzent (derzeit nur Maisie). Prüfen/nachziehen: `python3 academy/tools/us_spelling.py --dry`.
+
 ## Grafik-Regel: Jede Animation und jedes Highlight ist Pixelart
 
 Alles, was neu gezeichnet oder animiert wird (Karten-Flüge, Effekte, Zielmarkierungen, Highlights, Symbole), muss **Pixelart** sein – kein weicher Look:

@@ -84,7 +84,8 @@ module.exports = {
    * Storm's onTurnStart writes into the prompt config below.
    */
   cpuResponse(engine, kind, promptData) {
-    if (kind !== 'target') return undefined;
+    // Die Engine ruft `cpuResponse` für Zielwahlen mit `kind: 'effectTarget'` (`_getCpuTargetResponse`, CPU-Wrapper); `'target'` bleibt für ältere Aufrufer.
+    if (kind !== 'target' && kind !== 'effectTarget') return undefined;
     const validTargets = promptData?.validTargets || [];
     const config       = promptData?.config || {};
     if (validTargets.length === 0) return [];

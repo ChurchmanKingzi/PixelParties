@@ -1,0 +1,639 @@
+{
+ "facts": {
+  "lilia_x_board_gap": {
+   "who": "lilia",
+   "cat": "habit",
+   "deep": false,
+   "text": "On the ladder board her name stands alone at number one, with a gap one row deep under it before line two."
+  },
+  "nathan_x_asked_lilia": {
+   "who": "nathan",
+   "cat": "event",
+   "deep": false,
+   "text": "When Prof. Santángel opened Season 1 on the Quad, Nathan asked him, loudly, whether Lilia Mann actually exists. ('She exists, Mr. Whisper. She is training.')"
+  },
+  "santangel_x_season_rules": {
+   "who": "santangel",
+   "cat": "plan",
+   "deep": false,
+   "text": "He opened Season 1 from the clock-tower steps: ranked challenges within twenty places, the winner takes the loser's line, results count only once stamped by the registrar, the board runs every morning at 07:45, a printed sheet on Mondays, the top eight at each snapshot qualify (the first on day 31), deck lists change at the council desk in the afternoons."
+  },
+  "rowan_x_asked_santangel": {
+   "who": "rowan",
+   "cat": "event",
+   "deep": false,
+   "text": "On the opening morning he asked Prof. Santángel a real question about the twenty-place rule, in front of the whole Quad."
+  },
+  "magnus_x_first_ranked": {
+   "who": "magnus",
+   "cat": "event",
+   "deep": false,
+   "text": "He challenged Rowan to the first ranked game of Season 1 on the opening morning and played it on the Terraces, under Zeynep's stamp."
+  },
+  "vicar_x_welcome": {
+   "who": "vicar",
+   "cat": "event",
+   "deep": false,
+   "text": "Her Orientation welcome took nine minutes: four years, three majors, one Ladder; the Academy expects attendance and honesty at the table; nobody here is owed a place."
+  },
+  "vicar_x_umbra_closed": {
+   "who": "vicar",
+   "cat": "plan",
+   "deep": false,
+   "text": "She told the first-years that Umbra House on the north ridge is closed and they are to keep off, and that the wild interior is for daylight only and never alone; she did not look at the map while she said it."
+  },
+  "vicar_x_read_charter": {
+   "who": "vicar",
+   "cat": "event",
+   "deep": false,
+   "text": "At Orientation she read all nine articles of the Charter aloud, word for word, before the first-years signed it."
+  },
+  "fiona_x_timed_chancellor": {
+   "who": "fiona",
+   "cat": "event",
+   "deep": false,
+   "text": "She timed the Chancellor's welcome and the council president's speech with a silver pocket watch: nine minutes each, and neither mentioned death."
+  },
+  "branden_x_asked_chancellor": {
+   "who": "branden",
+   "cat": "event",
+   "deep": false,
+   "text": "At Orientation he asked the Chancellor in front of everyone whether there is an age limit for the Battle Team. 'No. There is a standard. Sit down, Mr. Sunflower.'"
+  },
+  "noor_x_signed_last": {
+   "who": "noor",
+   "cat": "event",
+   "deep": false,
+   "text": "At Orientation she read the whole Charter booklet, every page, while the hall waited, and signed last."
+  },
+  "hana_x_corrected_herself": {
+   "who": "hana",
+   "cat": "habit",
+   "deep": false,
+   "text": "Introducing herself at Orientation she corrected a term in her own sentence: 'chief judge', not 'head judge'."
+  },
+  "ashdown_x_reading_list_talk": {
+   "who": "ashdown",
+   "cat": "event",
+   "deep": false,
+   "text": "She spent three of her four Orientation minutes reading out a reading list far too fast for anyone to write down."
+  },
+  "rox_x_stand_up": {
+   "who": "rox",
+   "cat": "event",
+   "deep": false,
+   "text": "At Orientation she made the whole hall stand up and sit down again, told everyone their legs were weak, and was done in forty seconds."
+  },
+  "rowan_x_dozed_orientation": {
+   "who": "rowan",
+   "cat": "event",
+   "deep": false,
+   "text": "He nodded off at Orientation and stood up last when Coach Delgado had the hall stand, so the whole hall had to do it again."
+  },
+  "vivienne_x_welcome_back": {
+   "who": "vivienne",
+   "cat": "event",
+   "deep": false,
+   "text": "At Orientation she said 'Welcome back' in her broadcast voice, and thirty people turned round in their seats to see who had come back."
+  },
+  "vivienne_x_composure": {
+   "who": "vivienne",
+   "cat": "opinion",
+   "deep": false,
+   "text": "She tells first-years that composure on camera is a profession, not a temperament: it can be learned, and most of them will have to."
+  },
+  "helical_x_lights_on": {
+   "who": "helical",
+   "cat": "event",
+   "deep": false,
+   "text": "The Chancellor introduced him at Orientation as 'the man who keeps the lights on'; the hologram table flickered, and he apologized to it."
+  },
+  "silas_x_three_sentences": {
+   "who": "silas",
+   "cat": "event",
+   "deep": false,
+   "text": "His whole Orientation speech, from the back doors: the north cliffs are rotten, the tide at Mulligan Point comes in faster than you walk, ring the infirmary bell and not the lighthouse."
+  },
+  "santangel_x_forgives": {
+   "who": "santangel",
+   "cat": "opinion",
+   "deep": false,
+   "text": "He tells first-years that the Ladder forgives everything except not playing."
+  },
+  "lilia_x_empty_chair": {
+   "who": "lilia",
+   "cat": "event",
+   "deep": false,
+   "text": "At Orientation the captain's chair stood empty beside Prof. Santángel with a folded card on it, L. MANN: 'The captain apologizes. She is abroad this week, playing a tournament.'"
+  },
+  "dom_x_read_lilia_card": {
+   "who": "dom",
+   "cat": "event",
+   "deep": false,
+   "text": "At Orientation he read the captain's three sentences off an index card, word for word and without inflection, and the hall applauded a chair."
+  },
+  "wren_x_stand_in": {
+   "who": "wren",
+   "cat": "event",
+   "deep": false,
+   "text": "At Orientation she presented Game Design in place of the absent Founder, ink to the knuckles, humming before she spoke."
+  },
+  "imara_x_credits_talk": {
+   "who": "imara",
+   "cat": "event",
+   "deep": false,
+   "text": "At Orientation she explained credits: Smug Coins are the island's money, the starting purse is not a wage, the job board pays the same day against a receipt, fines are hers, and second-year tuition is due without a scholarship."
+  },
+  "blum_x_grades": {
+   "who": "blum",
+   "cat": "plan",
+   "deep": false,
+   "text": "Grades: every course is graded A to F each term, forty points for attendance, forty for study and twenty for exams; a skipped class counts at once; two F's in a term means probation."
+  },
+  "blum_x_lost_notes": {
+   "who": "blum",
+   "cat": "event",
+   "deep": false,
+   "text": "At Orientation he lost his notes after the second slide, in the dark, and by general agreement gave a better talk without them."
+  },
+  "camille_x_infirmary_word": {
+   "who": "camille",
+   "cat": "event",
+   "deep": false,
+   "text": "She missed most of Orientation over a sprained thumb, came in late, stood up, said 'Infirmary', and sat down again."
+  },
+  "junho_x_ladder_minutes": {
+   "who": "junho",
+   "cat": "event",
+   "deep": false,
+   "text": "He timed the Ladder explanations on Orientation morning: twenty-six minutes in three pieces. The board explains it in one look, if you already understand it."
+  },
+  "hana_x_charter_duels": {
+   "who": "hana",
+   "cat": "plan",
+   "deep": false,
+   "text": "Charter Duels: a challenge made aloud, by name, before a witness, with a stated ante cannot be refused, only deferred once for up to three days; the result binds both and the ante is paid at once. An ordinary game binds nobody."
+  },
+  "hana_x_house_rules": {
+   "who": "hana",
+   "cat": "plan",
+   "deep": false,
+   "text": "House rules: uniform in class; every door has its hours; guests sign in at Rare Hall; the Spectral Tower is by invitation; staff rooms and the tunnels are off limits; tell somebody before going into the wild."
+  },
+  "wren_x_scalpel_wave": {
+   "who": "wren",
+   "cat": "event",
+   "deep": false,
+   "text": "When Chuck waved at her from the front at Orientation she waved back with a scalpel, and the people beside her moved a seat away."
+  },
+  "pilar_x_tour_groups": {
+   "who": "pilar",
+   "cat": "plan",
+   "deep": false,
+   "text": "On Orientation day the tours went by dorm from the fountain at eleven: the Commons with Tavita Leota, Rare Hall with Pilar herself, the Spectral Tower with Sebastian Thorne."
+  },
+  "rowan_x_left_orientation": {
+   "who": "rowan",
+   "cat": "event",
+   "deep": false,
+   "text": "He walked out of Orientation early, through the back doors."
+  },
+  "lilia_x_abroad_orientation": {
+   "who": "lilia",
+   "cat": "event",
+   "text": "In the first week of term she was abroad, playing a tournament; she missed Orientation and sent the hall three sentences on an index card.",
+   "deep": false
+  }
+ },
+ "sources": [
+  {
+   "key": "lilia_x_board_gap",
+   "scene": "or_board",
+   "file": "50-orientation.js",
+   "day": 2,
+   "from": "07:45",
+   "to": "08:05",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Board-Lauf (auch nachträglich)",
+   "note": "k41: Orientation-Morgen"
+  },
+  {
+   "key": "nathan_x_asked_lilia",
+   "scene": "or_season",
+   "file": "50-orientation.js",
+   "day": 2,
+   "from": "08:05",
+   "to": "08:20",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Santángels Eröffnung",
+   "note": "k41: Orientation-Morgen"
+  },
+  {
+   "key": "santangel_x_season_rules",
+   "scene": "or_season",
+   "file": "50-orientation.js",
+   "day": 2,
+   "from": "08:05",
+   "to": "08:20",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Santángels Eröffnung; im Saal wiederholt (Beat 3)",
+   "note": "k41: Orientation-Morgen"
+  },
+  {
+   "key": "rowan_x_asked_santangel",
+   "scene": "or_season",
+   "file": "50-orientation.js",
+   "day": 2,
+   "from": "08:05",
+   "to": "08:20",
+   "how": "seen",
+   "learner": "santangel",
+   "cond": "Option „When does 'within twenty' count…“ (auch Zeynep, Magnus)",
+   "note": "k41: Orientation-Morgen"
+  },
+  {
+   "key": "magnus_x_first_ranked",
+   "scene": "or_magnus",
+   "file": "50-orientation.js",
+   "day": 2,
+   "from": "08:10",
+   "to": "08:45",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Ranked-Duell gegen Magnus gespielt (auch Magnus, Zeynep)",
+   "note": "k41: Orientation-Morgen"
+  },
+  {
+   "key": "vicar_x_welcome",
+   "scene": "or_hall",
+   "file": "50-orientation.js",
+   "day": 2,
+   "from": "09:00",
+   "to": "09:09",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Beat 1",
+   "note": "k41: Orientation-Morgen"
+  },
+  {
+   "key": "vicar_x_umbra_closed",
+   "scene": "or_hall",
+   "file": "50-orientation.js",
+   "day": 2,
+   "from": "09:00",
+   "to": "09:09",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Beat 1",
+   "note": "k41: Orientation-Morgen"
+  },
+  {
+   "key": "vicar_x_read_charter",
+   "scene": "or_hall",
+   "file": "50-orientation.js",
+   "day": 2,
+   "from": "09:00",
+   "to": "09:09",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Beat 1",
+   "note": "k41: Orientation-Morgen"
+  },
+  {
+   "key": "fiona_x_timed_chancellor",
+   "scene": "or_hall",
+   "file": "50-orientation.js",
+   "day": 2,
+   "from": "09:09",
+   "to": "10:47",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Sitz am Gang (or_seat aisle)",
+   "note": "k41: Orientation-Morgen"
+  },
+  {
+   "key": "branden_x_asked_chancellor",
+   "scene": "or_hall",
+   "file": "50-orientation.js",
+   "day": 2,
+   "from": "09:09",
+   "to": "09:16",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Beat 1",
+   "note": "k41: Orientation-Morgen"
+  },
+  {
+   "key": "noor_x_signed_last",
+   "scene": "or_hall",
+   "file": "50-orientation.js",
+   "day": 2,
+   "from": "09:09",
+   "to": "09:16",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Unterschrift der Charter",
+   "note": "k41: Orientation-Morgen"
+  },
+  {
+   "key": "hana_x_corrected_herself",
+   "scene": "or_hall",
+   "file": "50-orientation.js",
+   "day": 2,
+   "from": "09:16",
+   "to": "09:46",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Beat 2",
+   "note": "k41: Orientation-Morgen"
+  },
+  {
+   "key": "ashdown_x_reading_list_talk",
+   "scene": "or_hall",
+   "file": "50-orientation.js",
+   "day": 2,
+   "from": "09:16",
+   "to": "09:46",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Beat 2, nur wach (nicht or_dozed)",
+   "note": "k41: Orientation-Morgen"
+  },
+  {
+   "key": "rox_x_stand_up",
+   "scene": "or_hall",
+   "file": "50-orientation.js",
+   "day": 2,
+   "from": "09:16",
+   "to": "09:46",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Beat 2",
+   "note": "k41: Orientation-Morgen"
+  },
+  {
+   "key": "rowan_x_dozed_orientation",
+   "scene": "or_hall",
+   "file": "50-orientation.js",
+   "day": 2,
+   "from": "09:16",
+   "to": "09:46",
+   "how": "seen",
+   "learner": "rox",
+   "cond": "Option „Rest your eyes“ (auch Gideon)",
+   "note": "k41: Orientation-Morgen"
+  },
+  {
+   "key": "vivienne_x_welcome_back",
+   "scene": "or_hall",
+   "file": "50-orientation.js",
+   "day": 2,
+   "from": "09:16",
+   "to": "09:46",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Beat 2",
+   "note": "k41: Orientation-Morgen"
+  },
+  {
+   "key": "vivienne_x_composure",
+   "scene": "or_hall",
+   "file": "50-orientation.js",
+   "day": 2,
+   "from": "09:16",
+   "to": "09:46",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Beat 2",
+   "note": "k41: Orientation-Morgen"
+  },
+  {
+   "key": "helical_x_lights_on",
+   "scene": "or_hall",
+   "file": "50-orientation.js",
+   "day": 2,
+   "from": "09:16",
+   "to": "09:46",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Beat 2",
+   "note": "k41: Orientation-Morgen"
+  },
+  {
+   "key": "silas_x_three_sentences",
+   "scene": "or_hall",
+   "file": "50-orientation.js",
+   "day": 2,
+   "from": "09:16",
+   "to": "09:46",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Beat 2",
+   "note": "k41: Orientation-Morgen"
+  },
+  {
+   "key": "santangel_x_forgives",
+   "scene": "or_hall",
+   "file": "50-orientation.js",
+   "day": 2,
+   "from": "09:46",
+   "to": "10:28",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Beat 3",
+   "note": "k41: Orientation-Morgen"
+  },
+  {
+   "key": "lilia_x_empty_chair",
+   "scene": "or_hall",
+   "file": "50-orientation.js",
+   "day": 2,
+   "from": "09:46",
+   "to": "10:28",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Beat 3 (auch für Spätkommer)",
+   "note": "k41: Orientation-Morgen"
+  },
+  {
+   "key": "dom_x_read_lilia_card",
+   "scene": "or_hall",
+   "file": "50-orientation.js",
+   "day": 2,
+   "from": "09:46",
+   "to": "10:28",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Beat 3",
+   "note": "k41: Orientation-Morgen"
+  },
+  {
+   "key": "wren_x_stand_in",
+   "scene": "or_hall",
+   "file": "50-orientation.js",
+   "day": 2,
+   "from": "09:46",
+   "to": "10:28",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Beat 3",
+   "note": "k41: Orientation-Morgen"
+  },
+  {
+   "key": "imara_x_credits_talk",
+   "scene": "or_hall",
+   "file": "50-orientation.js",
+   "day": 2,
+   "from": "09:46",
+   "to": "10:28",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Beat 3",
+   "note": "k41: Orientation-Morgen"
+  },
+  {
+   "key": "blum_x_grades",
+   "scene": "or_hall",
+   "file": "50-orientation.js",
+   "day": 2,
+   "from": "09:46",
+   "to": "10:28",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Beat 3",
+   "note": "k41: Orientation-Morgen"
+  },
+  {
+   "key": "blum_x_lost_notes",
+   "scene": "or_hall",
+   "file": "50-orientation.js",
+   "day": 2,
+   "from": "09:46",
+   "to": "10:28",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Beat 3",
+   "note": "k41: Orientation-Morgen"
+  },
+  {
+   "key": "camille_x_infirmary_word",
+   "scene": "or_hall",
+   "file": "50-orientation.js",
+   "day": 2,
+   "from": "10:20",
+   "to": "10:28",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Beat 3, 10:20",
+   "note": "k41: Orientation-Morgen"
+  },
+  {
+   "key": "junho_x_ladder_minutes",
+   "scene": "or_hall",
+   "file": "50-orientation.js",
+   "day": 2,
+   "from": "10:20",
+   "to": "10:28",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Sitz vorn (or_seat front)",
+   "note": "k41: Orientation-Morgen"
+  },
+  {
+   "key": "hana_x_charter_duels",
+   "scene": "or_hall",
+   "file": "50-orientation.js",
+   "day": 2,
+   "from": "10:28",
+   "to": "10:47",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Beat 4",
+   "note": "k41: Orientation-Morgen"
+  },
+  {
+   "key": "hana_x_house_rules",
+   "scene": "or_hall",
+   "file": "50-orientation.js",
+   "day": 2,
+   "from": "10:28",
+   "to": "10:47",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Beat 4",
+   "note": "k41: Orientation-Morgen"
+  },
+  {
+   "key": "wren_x_scalpel_wave",
+   "scene": "or_hall",
+   "file": "50-orientation.js",
+   "day": 2,
+   "from": "10:47",
+   "to": "10:54",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Beat 5",
+   "note": "k41: Orientation-Morgen"
+  },
+  {
+   "key": "pilar_x_tour_groups",
+   "scene": "or_hall",
+   "file": "50-orientation.js",
+   "day": 2,
+   "from": "10:47",
+   "to": "10:54",
+   "how": "announced",
+   "learner": "rowan",
+   "cond": "Beat 5",
+   "note": "k41: Orientation-Morgen"
+  },
+  {
+   "key": "rowan_x_left_orientation",
+   "scene": "or_hall",
+   "file": "50-orientation.js",
+   "day": 2,
+   "from": "09:16",
+   "to": "10:47",
+   "how": "seen",
+   "learner": "tavita",
+   "cond": "Option „Slip out the back.“ (auch Mr. Grieve)",
+   "note": "k41: Orientation-Morgen"
+  },
+  {
+   "key": "lilia_x_abroad_orientation",
+   "scene": "or_hall",
+   "file": "50-orientation.js",
+   "day": 2,
+   "from": "09:46",
+   "to": "10:28",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Beat 3"
+  },
+  {
+   "key": "lilia_x_abroad_orientation",
+   "scene": "or_s_arena",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "11:45",
+   "to": "11:58",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Station Great Arena"
+  }
+ ],
+ "rel": [
+  {
+   "a": "vicar",
+   "b": "hedda",
+   "n": -1,
+   "why": "Asked about Umbra House in front of the hall",
+   "scene": "or_hall",
+   "file": "50-orientation.js",
+   "day": 2
+  }
+ ]
+}

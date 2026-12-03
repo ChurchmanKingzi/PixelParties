@@ -334,7 +334,7 @@ module.exports = {
       targetHero.charmedFromOwner = heroSeite;
       targetHero.charmedHeroIdx = sel.heroIdx;
       if (!targetHero.statuses) targetHero.statuses = {};
-      targetHero.statuses.charmed = { controller: pi, appliedTurn: gs.turn, _loveShot: true };
+      targetHero.statuses.charmed = { controller: pi, appliedTurn: gs.turn, _loveShot: true };   // engine-direkt-ok: Kontroll-Zustand für eine Handlung (Kontrollmechanik)
       // Nur die eine Attacke/der eine Zauber — kein Beschwoeren/Ausruesten (29.9.).
       targetHero._kontrollRechte = { beschwoeren: false, ausruesten: false, abilities: false };
       engine._heldenStatusVerursacher(targetHero.statuses.charmed, { appliedBy: pi, source: ctx.card });   // v1399
@@ -482,11 +482,18 @@ module.exports = {
           const _pfeileVorher = (targetHero._armedArrows || []).length;
           const _pk = await engine.performKettenfenster({ cardName: chosenName, pi, heroIdx: sel.heroIdx, heroOwner: heroSeite, ausHand: true });
           if (_pk.negated) { kettenNegiert = true; kettenGeloescht = !!_pk.negatedToDeleted; gs._spellNegatedByEffect = true; }
-          if (!kettenNegiert) await engine.runHooks('onPlay', {
-            _onlyCard: inst, playedCard: inst,
-            cardName: chosenName, zone: 'hand',
-            heroIdx: sel.heroIdx, _skipReactionCheck: true,
-          });
+          // ★ Befund 30.11.: der performte Spell/die performte Attack liegt während der Auflösung als Wurf des GELIEHENEN Helden im Auflösungsstapel (wie `_castSpellImmediately`) —
+          // sonst sah Cheering Rabbit („first Attack or Spell it uses") beim Kaninchen dieses Helden nur Love Shot und gab nie den Bonus (`engine.laufenderWurf`).
+          if (!kettenNegiert) {
+            engine._pushResolvingPlay(chosenName, { seite: heroSeite, heroIdx: sel.heroIdx });
+            try {
+              await engine.runHooks('onPlay', {
+                _onlyCard: inst, playedCard: inst,
+                cardName: chosenName, zone: 'hand',
+                heroIdx: sel.heroIdx, _skipReactionCheck: true,
+              });
+            } finally { engine._popResolvingPlay(); }
+          }
           if (chosenCd.cardType === 'Attack' && _pfeileVorher === 0 && (targetHero._armedArrows || []).length > 0) await require('./_arrows-shared').clearArmedArrows(engine, pi);   // Pfeile aus diesem Kettenfenster gelten nur für diese Attack
           delete gs._immediateActionContext;
 
@@ -563,8 +570,8 @@ module.exports = {
             // und `_spellPlacedOnBoard` gestempelt — dann nicht zusätzlich in die Ablage (Dublette), nur die Instanz austragen.
             if (!_nachgussSelbstEntsorgt) {
               const _besitzerPs = engine.handKartenBesitzerPs(ps, chosenName);   // W63c: Ablage des permanenten Besitzers
-              if (kettenGeloescht) { if (!_besitzerPs.deletedPile) _besitzerPs.deletedPile = []; _besitzerPs.deletedPile.push(chosenName); }   // in der Kette negiert + „delete it" (Ghostly Warning)
-              else _besitzerPs.discardPile.push(chosenName);
+              if (kettenGeloescht) engine.legeInStapel(_besitzerPs, 'deleted', chosenName);   // in der Kette negiert + „delete it" (Ghostly Warning)
+              else engine.legeInStapel(_besitzerPs, 'discard', chosenName);
             }
             engine._untrackCard(inst.id);
           }
@@ -587,10 +594,11 @@ module.exports = {
         if (prev.kontrollRechte === undefined) delete targetHero._kontrollRechte;
         else targetHero._kontrollRechte = prev.kontrollRechte;
         if (prev.statusCharmed === undefined) {
+          // engine-direkt-ok: Kontrolle zurück — der vorige Kontroll-Zustand wird wiederhergestellt (Aufräumen)
           if (targetHero.statuses) delete targetHero.statuses.charmed;
         } else {
           if (!targetHero.statuses) targetHero.statuses = {};
-          targetHero.statuses.charmed = prev.statusCharmed;
+          targetHero.statuses.charmed = prev.statusCharmed;   // engine-direkt-ok: voriger Kontroll-Zustand zurück
         }
         engine.sync();
       }

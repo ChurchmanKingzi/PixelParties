@@ -1,0 +1,446 @@
+{
+  "anni": {
+    "greeting": "Shuffle visibly, please. I shall be watching the pack, and the pack will be watching you.",
+    "victory": "The pack wins. Paragraph one: never underestimate five small dogs. I am not smiling.",
+    "defeat": "A correct result. I shall note it in red, and I shall not sulk. Visibly.",
+    "heroKilled": "That was a foul on a very good dog. Not technically. Morally."
+  },
+  "ashdown": {
+    "greeting": "Field Collection. Every relic here is cataloged. Shall we begin?",
+    "victory": "Dajan finds the right tool. That much, at least, is in the published literature.",
+    "defeat": "Well played. Your method was sound. Mine was, I'm afraid, outside the syllabus.",
+    "heroKilled": "A regrettable loss to the collection. Note it, and carry on."
+  },
+  "ashton": {
+    "greeting": "Spell Industrialization, darling. Everything's a little poisoned. Do try to enjoy it.",
+    "victory": "Naturally. The pollution's on me, old thing. It always is.",
+    "defeat": "Well. That was... rather good, actually. Don't tell anyone I said so.",
+    "heroKilled": "Ah. I'd grown fond of that one. Briefly. As one does."
+  },
+  "baraka": {
+    "greeting": "Breathe out first. Good. The sharks are hungry, and they are very patient.",
+    "victory": "Rakah ate well tonight. You did fine. Drink some water, sit a minute.",
+    "defeat": "Good game. Sharks keep moving or they sink. Tonight I sank. Nicely, though.",
+    "heroKilled": "Mm. That one is going to need more than tape."
+  },
+  "baylee": {
+    "greeting": "Big ones take a while. Gives a fella time to think. ...Yup. Ready.",
+    "victory": "Told you. Big ones come down slow. Good game.",
+    "defeat": "Huh. Didn't feel that one coming. Good game. Sorry.",
+    "heroKilled": "Oh. Sorry, little fella."
+  },
+  "bex": {
+    "greeting": "Live from the Top Deck, chat! Snow Day is in session. Wrap up warm, babe.",
+    "victory": "BREAKING: Calloway wins, opponent frozen solid. Back after the break, chat!",
+    "defeat": "Headline's yours tonight, babe. I'll write it nice. Mostly nice.",
+    "heroKilled": "Ooh, chat, that's gonna leave a mark. Rewind that one for the highlights."
+  },
+  "blum": {
+    "greeting": "Ah, a game! Suppose the top card is kind to me. Now, where was I? Never mind. Begin!",
+    "victory": "Expected value, you see. The angel shuffling the deck was lazy, but in my favor.",
+    "defeat": "Splendid! Luck is just the math I hadn't met yet. Now I have. Lovely to meet it.",
+    "heroKilled": "Oh dear. I had that at nine per cent. Nine per cent does happen."
+  },
+  "branden": {
+    "greeting": "Branden Sunflower! National champion, under tens! Prepare to get toasted!",
+    "victory": "TOASTED! Remember the name! Branden Sunflower! You can write it down!",
+    "defeat": "That doesn't count. That was a trial run. ...Okay, fine. Good game.",
+    "heroKilled": "HEY! I was still using that one!"
+  },
+  "brant": {
+    "greeting": "Hope you brought spare cards. You'll want some left after. Relax, it's a joke.",
+    "victory": "Into the fire. Call it tuition. You're welcome.",
+    "defeat": "Whatever. Lucky draw. ...Don't go telling people about this.",
+    "heroKilled": "Oi! That one was mine to burn, not yours."
+  },
+  "cas": {
+    "greeting": "And the boats are in the water! Abernathy looks nervous. Abernathy is nervous.",
+    "victory": "Declare the winner! It's Abernathy, by a boat length! Somebody fetch the little cup!",
+    "defeat": "And Abernathy capsizes. A clean finish from his opponent. He'll want to see that again.",
+    "heroKilled": "Man overboard! Abernathy, visibly upset. Sorry. Sorry, that was a good one."
+  },
+  "cati": {
+    "greeting": "Parcel for you! Signed for, slightly poisoned, no returns. Sign here, love.",
+    "victory": "Delivered. Everything on your side of the table, signed for. Lovely doing business.",
+    "defeat": "Return to sender, then. Fine. Less to carry.",
+    "heroKilled": "Oi! Nobody opens my post. That's the whole rule."
+  },
+  "dex": {
+    "greeting": "Steam Dwarf Mines. Old shop favorite. Let's see what you've got, kid.",
+    "victory": "Condition's everything. Your board's been through a wash. I'll give you four for it.",
+    "defeat": "Fair's fair. Good game. Come by the shop, I'll do you a decent price on sleeves.",
+    "heroKilled": "Hm. Wouldn't have sold that one for four, either."
+  },
+  "dmitri": {
+    "greeting": "My deck waits for the full moon. It is not night yet. I am good at waiting.",
+    "victory": "Full moon, at twenty-three minutes past. You may go to sleep now. I will not.",
+    "defeat": "The moon set early tonight. Good game. Tea? It is still hot.",
+    "heroKilled": "Mm. A link in the chain breaks. The night continues."
+  },
+  "dom": {
+    "greeting": "Endgame Study. I have considered your opening. You may make it anyway.",
+    "victory": "Objectively, your position was lost several turns ago. Fix your mulligans.",
+    "defeat": "I was wrong. I dislike it. Note the date.",
+    "heroKilled": "A calculated sacrifice. I calculated it badly."
+  },
+  "eberhart": {
+    "greeting": "Iron Parade. Let us begin the bout.",
+    "victory": "The weapons were honest. You were brave. That is enough for today.",
+    "defeat": "Your play was honest. Mine was not enough. Thank you for the bout.",
+    "heroKilled": "A clean strike. I acknowledge it."
+  },
+  "ed": {
+    "greeting": "Monkee Rodeo, partner! Is this gonna be dangerous? Please say yes!",
+    "victory": "YEEHAW! Logan cashed out! Grab the shiny thing, figure the rest out on the way down!",
+    "defeat": "Aw, that was a great ride! Again? Is it more dangerous the second time?",
+    "heroKilled": "Whoa, he's down! Nah, it's a scratch. ...Is it a scratch?"
+  },
+  "felix": {
+    "greeting": "Tell me what you dreamed last night. Not what it meant. What color was the floor?",
+    "victory": "And now you wake up. I'll draw this one later. Mostly purple, I think.",
+    "defeat": "Beautiful. Your game was a stranger dream than mine. What color was it for you?",
+    "heroKilled": "Ah. That one faded, the way a dream does when you open your eyes."
+  },
+  "fiona": {
+    "greeting": "Welcome to the Wheel. Everything that is thrown away comes back. Everything.",
+    "victory": "All things end. Yours simply ended first. That was a compliment.",
+    "defeat": "Defeated. Rather like a funeral, only with fewer flowers. I'll be back. Things are.",
+    "heroKilled": "Don't worry. Things that are thrown away come back."
+  },
+  "freddie": {
+    "greeting": "Aquatic deck! Every card's something from the sea. Come on in, the water's lovely!",
+    "victory": "Swept out to sea! Five brothers, and I learned to win off every one of them.",
+    "defeat": "Fair catch! I'm drawing this game in my notebook. You get to be the ray.",
+    "heroKilled": "Back to the deep with you. I'll draw you again, promise."
+  },
+  "freya": {
+    "greeting": "Glacier. Sit down, get comfortable. You'll be here a while, frozen.",
+    "victory": "A toast! To the snowball fight, which I have still never lost in my life!",
+    "defeat": "Ha! Well thawed. A toast to you, then. You're buying the cocoa.",
+    "heroKilled": "Mm. That one melted. Pity."
+  },
+  "gani": {
+    "greeting": "Standing by on lights. Standing by on sound. Standing by on the Elephant.",
+    "victory": "That's the curtain. Big hand for the crew, please. Not me. The crew.",
+    "defeat": "No applause tonight. Fair enough. That one's on me, not the crew.",
+    "heroKilled": "One act down. Somebody clap for the Strongman, quick."
+  },
+  "georgie": {
+    "greeting": "Hello. Um. Good luck. ...Eggs first. Then dragons.",
+    "victory": "In response, I hatch. That's your last Hero. ...Good game. Sorry.",
+    "defeat": "Oh. You saw it. Good game. I'll be thinking about that one tonight.",
+    "heroKilled": "Oh. That was my misplay. It won't happen twice."
+  },
+  "gideon": {
+    "greeting": "Do sit. I've cleared my discard pile especially. One does prepare for guests.",
+    "victory": "How resourceful of you to last that long. Do take care on the walk down the hill.",
+    "defeat": "How... resourceful. I'll remember this. I remember everything.",
+    "heroKilled": "Careful. That card was an asset."
+  },
+  "hana": {
+    "greeting": "Rules Check. State your plays clearly. There is no 'I guess' step in the turn.",
+    "victory": "The game has told you the truth about your plays. Review them. Good game.",
+    "defeat": "Well played. Precise, and correct. ...Don't let it go to your head.",
+    "heroKilled": "Correctly resolved. I have no complaint."
+  },
+  "hedda": {
+    "greeting": "Elves defend the forest! I won't apologize for it! Has anyone seen my megaphone?",
+    "victory": "The forest STANDS! Elves: one. Everyone who doubted them: nil. Write that down!",
+    "defeat": "Fine. FINE. You won. That doesn't mean you're right about the forest.",
+    "heroKilled": "That's an OUTRAGE! Do you know how long it takes a forest to grow back?"
+  },
+  "imara": {
+    "greeting": "Double Entry. Every card I draw, I already had a line for. Shall we begin the audit?",
+    "victory": "Balanced. Debit your heroes, credit my side. Sign there, and there.",
+    "defeat": "That adds up, unfortunately. I checked it twice. Well played.",
+    "heroKilled": "That's a loss on the books. Show me the receipt for that hit."
+  },
+  "inya": {
+    "greeting": "Hop & Pop. Don't let me win. If you let me win, I'll know.",
+    "victory": "They were all the decoy. That's the deck. Alice counted every last bunny.",
+    "defeat": "Rude. Accurate, but rude. ...Rematch?",
+    "heroKilled": "Rude. The bunnies will remember that."
+  },
+  "isolde": {
+    "greeting": "North Crown. I have read your games. Let us see if they read true.",
+    "victory": "Bones rise. Opponents do not. My word was given, and it was kept.",
+    "defeat": "Acceptable. ...You may tell people I said 'very good'. I shall deny it.",
+    "heroKilled": "They do not stay dead. Neither shall I."
+  },
+  "jessica": {
+    "greeting": "Shall we? I do hope you've brought enough gold. One so rarely has enough.",
+    "victory": "How lovely. Do keep your gold. I suspect you'll need it more than I do.",
+    "defeat": "How lovely. No, truly. Nobody has managed that in years.",
+    "heroKilled": "Oh. How lovely. And by 'lovely', I mean rather unkind."
+  },
+  "josie": {
+    "greeting": "What'll it be, uphill kid? House Special's on. Everything comes out of a bottle.",
+    "victory": "Last orders. Tab's settled. Off you go, uphill kid, and drink some water.",
+    "defeat": "Well poured. That one's on the house. Don't make a habit of it.",
+    "heroKilled": "Cut off. Somebody mop that up."
+  },
+  "junho": {
+    "greeting": "Patch Notes, version eleven. I'd welcome any notes after the game.",
+    "victory": "Good game. One small suggestion: watch the Gnome. Placeholders don't stay placeholders.",
+    "defeat": "Good game. I've identified the problem. It was me. Patch notes to follow.",
+    "heroKilled": "That hero's down. Noted. I'm adjusting the line for next turn."
+  },
+  "kenji": {
+    "greeting": "Queue's open. Future Tech v9. Let's go, I've got four more after this.",
+    "victory": "GG. Your turn five was minus nine percent. Just saying.",
+    "defeat": "GG. Huh. Nobody's tried that line. You tried that line. Run it back?",
+    "heroKilled": "Ugh. Variance. ...Or a misplay. Probably a misplay."
+  },
+  "keoni": {
+    "greeting": "Lost and Found deck, gang. Everything in here's been broken twice. Plays better.",
+    "victory": "Can fix. Your board, I mean. Not today, but can fix.",
+    "defeat": "Ha, good game. Don't call my deck junk. Call it parts. Junk hears you.",
+    "heroKilled": "Ah, that one's broken. Can fix. Probably."
+  },
+  "leona": {
+    "greeting": "Hello. I don't think we've met. You'll forget anyway. Most people do.",
+    "victory": "Those were your cards a minute ago. I'd apologize, but you'd think I meant it.",
+    "defeat": "Good game. You'll remember this one. I doubt I'll come into it.",
+    "heroKilled": "Oh. I didn't think you'd notice that one."
+  },
+  "lilia": {
+    "greeting": "Play your best. I'd like not to know the ending.",
+    "victory": "I knew the end of that one. Next time, don't let me.",
+    "defeat": "Good. ...Do that again.",
+    "heroKilled": "Good. You saw it."
+  },
+  "livvie": {
+    "greeting": "Quick thing: I've brought you presents. You'll hate them. They're free. Mostly.",
+    "victory": "Gifts delivered, all paid for by you. That's my sort of trade.",
+    "defeat": "Fair. Lost the game, kept the deck. Still net positive. I've done the sums.",
+    "heroKilled": "That one was worth fourteen. I'm writing it off."
+  },
+  "lucas": {
+    "greeting": "No rush. Take your time, and ask if a ruling's unclear. I'm on your side.",
+    "victory": "Good game. Xiong bends but doesn't break, mostly. Shall we walk through it together?",
+    "defeat": "Well played. Really. You didn't need my help at all.",
+    "heroKilled": "That's fair. Bamboo bends, mostly. Not that time."
+  },
+  "magnus": {
+    "greeting": "This week's deck: One-Two-Punch. Win rate fifty-eight point four. Go on, lower it.",
+    "victory": "Fifty-eight point five, then. I'll have the replay broken down by breakfast.",
+    "defeat": "Congratulations. No, really. Enjoy it. I'm dropping this deck tomorrow anyway.",
+    "heroKilled": "Statistically irrelevant. ...Noted, anyway."
+  },
+  "marit": {
+    "greeting": "Behold! The curtain rises on a petting zoo of doom! Places, everyone!",
+    "victory": "And from the ashes, she RISES! (I genuinely did not think that would work.)",
+    "defeat": "Alas! The tragic heroine falls! (Fair play, honestly. That was good.)",
+    "heroKilled": "Alas, poor hero! Fear not, they'll be back for the encore."
+  },
+  "mika": {
+    "greeting": "Mm. Morning. It's afternoon? Still morning for me. Let's see what's in your deck.",
+    "victory": "Thanks for shopping. Your deck had nice stock. Come back Tuesday.",
+    "defeat": "Huh. Good game. I'll put that one aside for you. You look like you'll be back.",
+    "heroKilled": "Sold. ...Not to me, though."
+  },
+  "mikoto": {
+    "greeting": "Hello, Shufflebean! That's you now, sorry. The little bones say hello!",
+    "victory": "I won? I won! Sorry, I'm laughing, it isn't funny. It's a bit funny. Sorry!",
+    "defeat": "Oh no, it's fine, it's fine. They get up again, you see. Nothing's ever properly finished.",
+    "heroKilled": "Eep! Sorry, that's a frightened laugh, I'm not laughing at them, honestly!"
+  },
+  "nathan": {
+    "greeting": "WAR ROOM! Six old guys who argue until somebody wins! Spoiler: it's me!",
+    "victory": "TOLD YOU! The Counselors have spoken! You played okay, though. No offense.",
+    "defeat": "WHAT?! Okay, fair, you were good. Like, weirdly good. No offense.",
+    "heroKilled": "HEY! That was the reasonable one! Well, the second loudest."
+  },
+  "noor": {
+    "greeting": "Countdown. My deck tells you when it will win. It seems only fair to give notice.",
+    "victory": "To be precise, the clock reached twenty. Notice was given.",
+    "defeat": "A clean win, correctly earned. I have no appeal to make.",
+    "heroKilled": "Noted. The count continues."
+  },
+  "octavia": {
+    "greeting": "Nine Circles. Each one worse than the last, and you choose them yourself.",
+    "victory": "Noted. Your performance will be reviewed. Briefly.",
+    "defeat": "Well played. That will be noted. And, for once, actioned.",
+    "heroKilled": "An acceptable loss. It has been budgeted for."
+  },
+  "ophelia": {
+    "greeting": "Nothing will happen for six turns. Then you lose. Let's get on with it.",
+    "victory": "Told you. Six turns of nothing, then that. I don't see what's funny.",
+    "defeat": "You won. That's a fact. I don't have to like it. Good game.",
+    "heroKilled": "Who taught you that? Give me a name and a room number."
+  },
+  "pilar": {
+    "greeting": "Welcome, welcome! Everyone gets on the stage! Trust me, it will be beautiful!",
+    "victory": "And the grand finale! Full house, standing ovation! Wasn't it beautiful?",
+    "defeat": "Well. That was not on the running order. Lovely game. I need a coffee.",
+    "heroKilled": "No, no, that act wasn't finished! I never cut anybody!"
+  },
+  "pippa": {
+    "greeting": "Hang on, don't move... okay, got it. Sorry! Ready when you are. Slimes first!",
+    "victory": "Got the shot! You, surrounded by slimes. That one's a keeper.",
+    "defeat": "Oof. Good game! I relate to the slimes a lot right now.",
+    "heroKilled": "Oh no! Hang on, one last picture of that one. For the album."
+  },
+  "priya": {
+    "greeting": "Pew-Pew. One arrow at a time. Breathe, aim, release.",
+    "victory": "Clean shot. You rushed your turn. Not the release. The turn.",
+    "defeat": "Fair. Well aimed. I'll practice that one.",
+    "heroKilled": "I left that open. My fault. Again."
+  },
+  "rafa": {
+    "greeting": "You eaten? No? We'll fix that after. First, Secret Recipe. Pull up a chair.",
+    "victory": "Dinner's served. Too much pepper and you can't taste the pot. Now sit and eat.",
+    "defeat": "Ah, you out-cooked me. Fair. I'm still making you a plate.",
+    "heroKilled": "Oh, that one burnt. Never mind, there's more in the pot."
+  },
+  "rana": {
+    "greeting": "No. Why are you sitting here. ...Fine. Debug Mode. Don't touch anything.",
+    "victory": "Bug found. Bug fixed. The bug was you. Whatever.",
+    "defeat": "My hand just stopped. Again. Don't look at me like that.",
+    "heroKilled": "Seriously? ...Whatever."
+  },
+  "rex": {
+    "greeting": "Lightning Caller, baby. I count to lethal, you count to sad. Ez.",
+    "victory": "Ez. Told you. Chain Lightning never misses a three-hero deck.",
+    "defeat": "Ez. ...Okay, not ez. Respect. Run it back?",
+    "heroKilled": "Oi! That one had my name on it! Fine. Still ez."
+  },
+  "rox": {
+    "greeting": "Leg Day, rookie! Warm-up's over. Let's see some form.",
+    "victory": "Good. Again. Next time do it tired. Three laps, then a rematch.",
+    "defeat": "Good! That's what I want to see. Now do it again, on purpose.",
+    "heroKilled": "Walk it off. ...Quietly. Walk it off."
+  },
+  "sammy": {
+    "greeting": "I've been expecting you. ...Did that sound ominous? I practiced it.",
+    "victory": "All denied. Every last one. Sorry. I mean: as foretold.",
+    "defeat": "Oh, well played, honestly. Ah, I mean: this changes nothing. Did that land?",
+    "heroKilled": "Ah! Sorry. I mean: a sacrifice I foresaw. I did not foresee it."
+  },
+  "santangel": {
+    "greeting": "Tempo is the only resource you cannot draw. Spend it wisely. Begin.",
+    "victory": "You were careful. Careful is slow. Study the tempo, then come back.",
+    "defeat": "Adequate. ...Do not smile. Adequate is where it starts.",
+    "heroKilled": "An honest trade. I would have made it myself."
+  },
+  "saoirse": {
+    "greeting": "Have you an answer for a monster from the bottom of the sea, pet? We'll see.",
+    "victory": "No answer? That's a pity for you. Tide's out, pet.",
+    "defeat": "Well now. You brought your own weather. Fair play to you.",
+    "heroKilled": "Ah, back in the water with you. Plenty more where that came from."
+  },
+  "sebastian": {
+    "greeting": "Let's keep this calm. My deck doesn't fight. It simply makes you an offer.",
+    "victory": "Your creatures signed with me. All quite orderly, I promise. Good game.",
+    "defeat": "Well played. Not this term, I'd have said, but here we are. Congratulations.",
+    "heroKilled": "Let's keep this calm. It's only a hero. The paperwork will sort it out."
+  },
+  "shirin": {
+    "greeting": "Pop Quiz! Okay, so what do we know? Not what you feel. What do we know?",
+    "victory": "Wrong answer, and it hurt. That's pedagogy. Revise and come back, okay?",
+    "defeat": "Top marks! Everyone I tutor passes. I just didn't expect it in my own game.",
+    "heroKilled": "Ow. Wrong answer. Okay, so what do we know now?"
+  },
+  "sunny": {
+    "greeting": "Slip 'n Slide! Nothing stays where you put it. Hope you can swim!",
+    "victory": "Splash! No dramas, you'll dry off. Good game, I liked that!",
+    "defeat": "Ha! You got me! No dramas. Race you to a rematch?",
+    "heroKilled": "Whoa, wipeout! No dramas, I'll fish them out."
+  },
+  "tariq": {
+    "greeting": "Grand Rebellion, filed under 'trouble'. Do try not to breathe on my discard pile.",
+    "victory": "Archived. Shelf mark: lost, one opponent. I'll keep it somewhere safe.",
+    "defeat": "Well, well. Somebody's moved my win. I'm not angry. I'm fascinated.",
+    "heroKilled": "Missing, presumed filed. Into the discard pile with the rebels."
+  },
+  "tavita": {
+    "greeting": "Night Watch, bro. Walls, mostly. Hit it all night. I'll still be standing here.",
+    "victory": "Morning already. Kettle's on. No slip tonight. Good game.",
+    "defeat": "You got through the wall. Fair. First one's free. Good game, bro.",
+    "heroKilled": "Ah. Crack in the wall. Can't have that."
+  },
+  "teobalt": {
+    "greeting": "Three things. One: no shuffling back. Two: no Potions. Three: good luck.",
+    "victory": "Minutes of the meeting: the Order of Tusca carried the motion. Thank you all.",
+    "defeat": "Three things. One: well played. Two: I'll review this. Three: rematch?",
+    "heroKilled": "Point of order! That hero was still on the agenda."
+  },
+  "thandi": {
+    "greeting": "Five Signatures. Five trials, then the last one. Write it down.",
+    "victory": "That's the last signature. Done. Write it down.",
+    "defeat": "Well played. I am not a gracious loser. I am, however, trying.",
+    "heroKilled": "One signature short. The others hold."
+  },
+  "tobias": {
+    "greeting": "Smash and Grab. Andras hits, Sid takes. Nothing personal. Plain economics.",
+    "victory": "Nice deck. The best bits aren't yours any more. Honest work.",
+    "defeat": "Fair. You kept hold of your stuff. Not many do.",
+    "heroKilled": "Hm. Worth more standing. Shame."
+  },
+  "trixie": {
+    "greeting": "Hello! Bzzz-BOOM is ready! Don't swat any of them, they're ever so friendly. Mostly.",
+    "victory": "Buzz, buzz, bang! The hive says that's game! Thanks for playing, my lovely!",
+    "defeat": "Aw! Good game! The bees say well done, and bees don't fib.",
+    "heroKilled": "Oh no! Off you go, my lovely. Fly safe."
+  },
+  "viktor": {
+    "greeting": "Shifting Sandlands. Watch where you step. Most of it's buried.",
+    "victory": "You walked into it. Most people do. The ground was never level.",
+    "defeat": "Mm. Good path. That one wasn't on my map.",
+    "heroKilled": "Mm. Sand moves."
+  },
+  "vivienne": {
+    "greeting": "Welcome to the show, darling. For the next few turns, your job is to make me care.",
+    "victory": "And the crowd goes wild! For me, darling. Lovely performance from your cards, though.",
+    "defeat": "Well played, darling. 'She bowed out at the top.' It's a good line, isn't it?",
+    "heroKilled": "Oh, darling, not in the middle of the act."
+  },
+  "willas": {
+    "greeting": "Right! Hot-Blood Overdrive! Three turns of fire and no plan B. Let's go!",
+    "victory": "GET IN! ...Sorry. Good game. You all right? I'm making tea.",
+    "defeat": "Oh, you absolute teaspoon. ...Sorry. That was good. Well played.",
+    "heroKilled": "OI! ...Right. Fair hit. I'm fine. I'm FINE."
+  },
+  "wren": {
+    "greeting": "Hold this. By the edges. ...Oh, we're playing. Prototype Puppets. Mm-hm.",
+    "victory": "You felt the strings and danced anyway. That's good design. Hm. Good game.",
+    "defeat": "Hmm. Oh, that was clever. Can I write that down? Don't move, I'll lose it.",
+    "heroKilled": "Hm. String snapped. I'll need to redesign that one."
+  },
+  "zeynep": {
+    "greeting": "Letter of the Law. Three lords, a hundred health each. Nothing touches them.",
+    "victory": "For the record: the result stands. Winner signs first. That's me. Thank you.",
+    "defeat": "For the record, you won. Sign first. No, the other line. Thank you.",
+    "heroKilled": "Until something does. It resolves. I don't have to like it."
+  },
+  "chuck": {
+    "greeting": "Cute Biseria! No, it doesn't make sense. Sit. It will. Trust an old man.",
+    "victory": "See? Nobody believes the pile works until it does. Same as the good old days.",
+    "defeat": "Ha! Beaten fair and square. That's the best kind. Write that one down.",
+    "heroKilled": "Ah. Down they go. Reminds me of the time Tarleinn and I... never mind. Carry on."
+  },
+  "victoria": {
+    "greeting": "A lady does not talk during a game. Neither, I think, shall you.",
+    "victory": "Everything has gone very quiet. I find that rather lovely.",
+    "defeat": "You were louder than my deck. That is permitted. Good game.",
+    "heroKilled": "Oh. That one has gone silent too. It suits it."
+  },
+  "maisie": {
+    "greeting": "Overdraft Mk. III! Runs on credit. Stand back a bit, love, it's meant to hum.",
+    "victory": "Brilliant! The bill's not come yet, so that counts. Shred the loan!",
+    "defeat": "Ah, the bill arrived. Always does. Same as my dad's van. Good game.",
+    "heroKilled": "Oi! Hold that a sec... no, that bit's on fire. Blast."
+  },
+  "eloise": {
+    "greeting": "Look at the Shards. Every one a different color. I'd like to see them all together.",
+    "victory": "There. All the colors in one picture. Isn't it lovely? ...Oh, and I won.",
+    "defeat": "Oh. The picture wasn't finished. It was mostly... blue? Good game.",
+    "heroKilled": "That one was such a lovely shade. Ochre, I think. Gone now."
+  },
+  "helical": {
+    "greeting": "Thank you for the game. Future Tech, all prototypes. Do stand back from the Organnon.",
+    "victory": "Forgive me. The Organnon worked as designed. That is rarer than you would think.",
+    "defeat": "Well played, and thank you. The prototype has failed. I shall take notes.",
+    "heroKilled": "Forgive me, a design flaw. Mine, not the hero's."
+  }
+}

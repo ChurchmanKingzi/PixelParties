@@ -111,7 +111,7 @@ module.exports = {
         const applied = await engine.applyCreatureStatus(picked.cardInstance, 'stunned', {
           duration: 3, sourceOwner: pi, source: 'Cardinal Beast Baihu',
         });
-        if (applied) picked.cardInstance.counters._petrified = 1;
+        if (applied) picked.cardInstance.counters._petrified = 1;   // engine-direkt-ok: Begleitmarke NACH dem Engine-Tor (`applyCreatureStatus`), fällt mit dem Stun
       }
     }
 

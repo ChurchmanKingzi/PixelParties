@@ -289,8 +289,10 @@ window.ppFxN = ppFxN;
 //                              (Als Wahl 26.9.) — jedes Paket traegt hier
 //                              seine Klassen ein.
 // ═══════════════════════════════════════════════════════════════════
-const PP_BAYER4 = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
-function ppBayer(x, y) { return (PP_BAYER4[y & 3][x & 3] + 0.5) / 16; }
+// Bayer-Raster 4×4. Die Matrix hängt PRIVAT an der Funktion (nicht als globaler Name): alle Bundles teilen einen globalen Raum (const → var), und ein gleichnamiges `const PP_BAYER4` in einer anderen
+// Datei (app-academy.jsx, 29.11.) hat das Raster überschrieben — `ppBayer` lieferte NaN, jedes gedithertes Pixel wurde deckend. Geprüft von test/globale-namen.test.js.
+function ppBayer(x, y) { return (ppBayer._m[y & 3][x & 3] + 0.5) / 16; }
+ppBayer._m = Object.freeze([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]].map(r => Object.freeze(r)));
 window.ppBayer = ppBayer;   // Pixelart-Animationen in app-board.jsx (ppSalve) dithern damit
 
 /** ★ W86z: laeuft die Pixelart-Bewegungs-Pipeline (public/pixel-anim.js)? Im Retro-Modus nicht — dort bleibt alles wie es war. */
@@ -3936,6 +3938,15 @@ const ZONE_ANIM_SFX = {
     { name: 'elem_ice',     opts: { rate: 0.9,  volume: 1.3, delay: 1150, category: null, dedupe: 0 } },
     { name: 'heavy_impact', opts: { rate: 1.3,  volume: 0.8, delay: 1180, category: null, dedupe: 0 } },
   ],
+  // Forbidden Zone (2.12.2026) — die Kugel zischt los, die dunkle Zone schwillt dröhnend über die Gegnerseite, beim Schaden (~1150 ms) der Einschlag, dann Zerfall.
+  forbidden_zone: [
+    { name: 'elem_dark',    opts: { rate: 1.3,  volume: 0.8 } },
+    { name: 'elem_dark',    opts: { rate: 0.6,  volume: 1.2, delay: 380,  category: null, dedupe: 0 } },
+    { name: 'negate',       opts: { rate: 0.7,  volume: 0.7, delay: 700,  category: null, dedupe: 0 } },
+    { name: 'heavy_impact', opts: { rate: 0.6,  volume: 1.0, delay: 1150, category: null, dedupe: 0 } },
+    { name: 'elem_dark',    opts: { rate: 0.85, volume: 0.9, delay: 1170, category: null, dedupe: 0 } },
+    { name: 'status_remove', opts: { rate: 0.7, volume: 0.6, delay: 1680, category: null, dedupe: 0 } },
+  ],
   // Potion Juggler (10.10.) — jonglierte Traenke: Mischen und Klirren der Flaschen, ein heller Biomancy-Ton, wenn die Karten fliegen (~900 ms).
   potion_juggle: [
     { name: 'shuffle',        opts: { rate: 1.3, volume: 0.8 } },
@@ -4974,7 +4985,51 @@ const ZONE_ANIM_SFX = {
     { name: 'critical_strike', opts: { rate: 0.7, volume: 0.8, delay: 560, category: null, dedupe: 250 } },
   ],
   gewaltsame_erweckung:    { name: 'revive', opts: { rate: 0.9, volume: 0.9, category: null, dedupe: 250 } },
-  giant_dino_stomp:        { name: 'heavy_impact', opts: { rate: 0.45, volume: 1.0, delay: 800, category: null, dedupe: 250 } },
+  giant_dino_stomp: [
+    { name: 'elem_wind', opts: { rate: 0.45, volume: 0.5, delay: 120, category: null, dedupe: 250 } },
+    { name: 'heavy_impact', opts: { rate: 0.4, volume: 1.0, delay: 710, category: null, dedupe: 250 } },
+    { name: 'heavy_impact', opts: { rate: 0.3, volume: 0.8, delay: 790, category: null, dedupe: 60 } },
+  ],
+  spinor_crunch: [
+    { name: 'slash', opts: { rate: 0.6, volume: 0.8, delay: 250, category: null, dedupe: 40 } },
+    { name: 'heavy_impact', opts: { rate: 0.7, volume: 0.9, delay: 300, category: null, dedupe: 40 } },
+    { name: 'critical_strike', opts: { rate: 0.8, volume: 0.6, delay: 305, category: null, dedupe: 40 } },
+    { name: 'heavy_impact', opts: { rate: 0.75, volume: 0.8, delay: 500, category: null, dedupe: 40 } },
+    { name: 'heavy_impact', opts: { rate: 0.65, volume: 0.9, delay: 700, category: null, dedupe: 40 } },
+  ],
+  chimera_crunch: [
+    { name: 'elem_fire', opts: { rate: 0.7, volume: 0.7, delay: 40, category: null, dedupe: 250 } },
+    { name: 'slash', opts: { rate: 0.55, volume: 0.9, delay: 340, category: null, dedupe: 250 } },
+    { name: 'heavy_impact', opts: { rate: 0.55, volume: 1.0, delay: 400, category: null, dedupe: 250 } },
+    { name: 'elem_lightning', opts: { rate: 0.9, volume: 0.6, delay: 410, category: null, dedupe: 250 } },
+  ],
+  // Declare the Winner (app-fx-73) — die Zielflagge stürzt (Rauschen), bohrt sich ein (dumpfer Schlag ~330 ms), der goldene Schein der Opfergabe schimmert (ab ~420 ms).
+  declare_winner_loss: [
+    { name: 'elem_wind',    opts: { rate: 1.35, volume: 0.55, delay: 0, category: null, dedupe: 250 } },
+    { name: 'heavy_impact', opts: { rate: 1.05, volume: 0.6, delay: 310, category: null, dedupe: 250 } },
+    { name: 'elem_holy',    opts: { rate: 1.15, volume: 0.45, delay: 420, category: null, dedupe: 250 } },
+  ],
+  // Declare the Winner (app-fx-73) — Siegerehrung: Aufstieg (Ring/Säule), Krone sinkt (~650 ms), Konfetti glitzert, dazu der Heilton für die zusätzlichen HP.
+  declare_winner_win: [
+    { name: 'ascension',      opts: { rate: 1.0, volume: 0.7, delay: 0, category: null, dedupe: 250 } },
+    { name: 'buff',           opts: { rate: 1.25, volume: 0.55, delay: 380, category: null, dedupe: 250 } },
+    { name: 'gold_gain',      opts: { rate: 1.1, volume: 0.6, delay: 700, category: null, dedupe: 250 } },
+    { name: 'booster_glitter', opts: { rate: 1.0, volume: 0.5, delay: 900, category: null, dedupe: 250 } },
+  ],
+  // Fans in High Positions (app-fx-74) — Jubel der Fans (Glitzer), zwei dumpfe Herzschläge (~760/930 ms), der Knall bei 1100 ms (Wiederbelebung, Aufstieg, Heilton), Glitzer danach.
+  fans_revive: [
+    { name: 'booster_glitter', opts: { rate: 0.9, volume: 0.45, delay: 120, category: null, dedupe: 250 } },
+    { name: 'heavy_impact',    opts: { rate: 0.45, volume: 0.55, delay: 760, category: null, dedupe: 250 } },
+    { name: 'heavy_impact',    opts: { rate: 0.4, volume: 0.7, delay: 930, category: null, dedupe: 250 } },
+    { name: 'revive',          opts: { rate: 1.0, volume: 0.9, delay: 1100, category: null, dedupe: 250 } },
+    { name: 'ascension',       opts: { rate: 1.1, volume: 0.6, delay: 1120, category: null, dedupe: 250 } },
+    { name: 'heal',            opts: { rate: 1.3, volume: 0.6, delay: 1300, category: null, dedupe: 250 } },
+    { name: 'booster_glitter', opts: { rate: 1.2, volume: 0.5, delay: 1500, category: null, dedupe: 250 } },
+  ],
+  guldefaber_gold: [
+    { name: 'buff', opts: { rate: 1.3, volume: 0.6, delay: 0, category: null, dedupe: 250 } },
+    { name: 'gold_gain', opts: { rate: 1.15, volume: 0.6, delay: 520, category: null, dedupe: 250 } },
+  ],
   gift_shower:             { name: 'gold_gain', opts: { rate: 0.9, volume: 0.7, delay: 180, category: null, dedupe: 250 } },
   golden_banana_rain:      { name: 'gold_gain', opts: { rate: 1.2, volume: 0.7, delay: 280, category: null, dedupe: 250 } },
   golden_feathers: [
@@ -5189,6 +5244,7 @@ const ZONE_ANIM_SFX = {
   bomblebee_cluster:       { name: 'summon', opts: { rate: 1.3, volume: 0.7 } },
   wind:                    { name: 'elem_wind' },
   escape_dodge:            { name: 'elem_wind', opts: { rate: 1.5, volume: 0.6 } },
+  escape_dodge_rueck:      { name: 'elem_wind', opts: { rate: 1.2, volume: 0.5 } },   // Rückkehr des Helden auf seinen Platz (app-fx-72: Ausweichen), etwas tiefer als der Absprung
   monkee_shield:           { name: 'buff', opts: { rate: 0.7 } },
   club_bash:               { name: 'heavy_impact', opts: { rate: 1.1, delay: 100 } },
   // Dekoration — bewusst leise
@@ -5449,7 +5505,7 @@ if (typeof document !== 'undefined') {
     const el = e.target;
     if (!el || !el.matches || !el.matches('input, textarea, [contenteditable="true"]')) return;
     if (el.type === 'range' || el.type === 'checkbox' || el.type === 'radio') return;
-    const tippt = e.key === 'Backspace' || (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey);
+    const tippt = e.key === 'Backspace' || (typeof e.key === 'string' && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey);   // Autofill-keydown hat kein key
     if (!tippt) return;
     playSFX('ui_click', { dedupe: 35, volume: 0.22 });
   }, { capture: true });
@@ -6189,6 +6245,12 @@ function isDeckLegal(deck, opts) {
     if ((deck.potionDeck || []).some(n => !PDC.accepts([], window.CARDS_BY_NAME[n], erlaubnisse))) reasons.push('Potion Deck may only contain Potions');
     reasons.push(...PDC.permissionProblems([], erlaubnisse, deck.potionDeck || [], n => window.CARDS_BY_NAME[n], copyFamilyKey));
   }
+  // Helden mit Team-Bedingung fuers Main Deck (Gabby, the Pirate Zombie).
+  for (const n of new Set(deck.mainDeck || [])) {
+    if (!mainDeckHeroRequirementMet(deck, n)) {
+      reasons.push('"' + n + '" may only be in the Main Deck if "' + mainDeckHeroRequirement(n) + '" is one of your Starting Heroes');
+    }
+  }
   // Potions im Main Deck brauchen Nicolas ODER einen Gewuerz-Platz
   // („Secret Spice"-Artefakte, siehe spiceMainDeckAllowance).
   const mainPotions = (deck.mainDeck || []).filter(n => window.CARDS_BY_NAME[n]?.cardType === 'Potion');
@@ -6463,6 +6525,21 @@ function isNonStartingHero(cardName) {
   return !!card && card.cardType === 'Hero' && NON_STARTING_HERO_RE.test(String(card.effectEn || card.effect || ''));
 }
 
+// „You may play this card in your main deck if "X" is one of your
+// starting Heroes." (Gabby, the Pirate Zombie): ein Held im Main Deck nur
+// mit X im Team. Aus dem Kartentext gelesen, wie NON_STARTING_HERO_RE.
+const MAIN_DECK_HERO_REQ_RE = /you may play this card in your main deck if "([^"]+)" is one of your starting heroes/i;
+function mainDeckHeroRequirement(cardName) {
+  const card = window.CARDS_BY_NAME?.[cardName];
+  if (!card || card.cardType !== 'Hero') return null;
+  const m = MAIN_DECK_HERO_REQ_RE.exec(String(card.effectEn || card.effect || ''));
+  return m ? m[1] : null;
+}
+function mainDeckHeroRequirementMet(deck, cardName) {
+  const req = mainDeckHeroRequirement(cardName);
+  return !req || (deck?.heroes || []).some(h => h?.hero === req);
+}
+
 function heroFirstName(cardName) {
   return String(cardName || '').split(',')[0].trim();
 }
@@ -6544,6 +6621,7 @@ function canAddCard(deck, cardName, section, opts) {
     // slot still caps at 1 of each Hero (handled in the 'hero'
     // branch below), so global cap stays at 5 (1 team + 4 main).
     if (ct === 'Hero') {
+      if (!mainDeckHeroRequirementMet(deck, cardName)) return false;   // Gabby, the Pirate Zombie
       if ((deck.mainDeck || []).length >= mainDeckMax(deck)) return false;
       const inMain = (deck.mainDeck || []).filter(n => sameCopyFamily(n, cardName)).length;
       if (!noCopyLimit && inMain >= 4) return false;
@@ -8750,6 +8828,7 @@ window.countInDeck = countInDeck;
 window.hasNicolasHero = hasNicolasHero;
 window.canAddCard = canAddCard;
 window.isNonStartingHero = isNonStartingHero;
+window.mainDeckHeroRequirement = mainDeckHeroRequirement;
 window.MULTI_TEAM_HEROES = MULTI_TEAM_HEROES;
 window.getCardMax = getCardMax;
 window.trimOverLimitCopies = trimOverLimitCopies;
@@ -9869,16 +9948,32 @@ function TTStat({ kind, label, color, children }) {
 }
 
 /** Wertekacheln; `hpMax` (Live-Wert) erscheint klein hinter der aktuellen HP. Ohne Werte: nichts. */
-function TTStats({ hp, hpMax, atk, cost }) {
-  if (hp == null && atk == null && cost == null) return null;
+function TTStats({ hp, hpMax, atk, cost, counters }) {
+  const zaehler = Array.isArray(counters) ? counters : [];
+  if (hp == null && atk == null && cost == null && !zaehler.length) return null;
   return (
-    <div style={{ display: 'flex', gap: 10 }}>
+    <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
       {hp != null && <TTStat kind="hp" label="HP" color={TT_HP_COLOR}>{hp}{hpMax != null && <span style={{ fontSize: 12, opacity: .75 }}> / {hpMax}</span>}</TTStat>}
       {atk != null && <TTStat kind="atk" label="ATK" color={TT_ATK_COLOR}>{atk}</TTStat>}
       {cost != null && <TTStat kind="cost" label="Cost" color={TT_COST_COLOR}>{cost}</TTStat>}
+      {zaehler.map(z => <TTStat key={z.key} kind="zaehler" label={z.label} color={TT_COST_COLOR}>×{z.value}</TTStat>)}
     </div>
   );
 }
+
+/** Zähler einer Kreatur auf dem Brett (`creatureCounters[...]`) für den Karten-Tooltip: `[{ key, label, value }]`, nur Werte > 0 (Reihenfolge wie die Abzeichen auf der Karte). */
+const PP_ZAEHLER_ANZEIGE = [
+  ['bunnyBombCounter', 'Bomb Counters'], ['bombCounters', 'Bomb Counters'], ['skullCounter', 'Skull Counters'], ['pythiaCounters', 'Pythia Counters'],
+  ['headCounter', 'Head Counters'], ['demonCounter', 'Demon Counters'], ['changeCounter', 'Change Counters'], ['balance', 'Balance Counters'],
+  ['applause', 'Applause Counters'], ['luck', 'Luck Counters'], ['preserve', 'Preserve Counters'],
+];
+function ppZaehlerListe(cc) {
+  if (!cc || typeof cc !== 'object') return [];
+  const l = [];
+  for (const [key, label] of PP_ZAEHLER_ANZEIGE) { const v = cc[key]; if (typeof v === 'number' && v > 0) l.push({ key, label, value: v }); }
+  return l;
+}
+window.ppZaehlerListe = ppZaehlerListe;
 
 /** Hinweisfeld im Pixel-Rahmen (Ascension Bonus, Orbs, geerbte Effekte, Handhinweise); `title` optional. */
 function TTCallout({ color, title, children }) {
@@ -10224,7 +10319,8 @@ function CardTooltipContent({ card, children, imageUrl }) {
             hp={card._liveHp != null ? card._liveHp : card.hp}
             hpMax={card._liveMaxHp != null ? card._liveMaxHp : null}
             atk={card._liveAtk != null ? card._liveAtk : card.atk}
-            cost={cardCostText(card)} />
+            cost={cardCostText(card)}
+            counters={card._liveCounters} />
           {/* Heroes zeigen KEINE Abilities im Tooltip (Als Vorgabe 12.10.): sie liegen sichtbar in den Ability-Zonen, und bei
               Ascended Heroes beschreiben die startingAbility-Felder den Ascension Bonus — der steht hier als ganzer Satz. */}
           {bonus && <TTCallout color={TT_ASCENDED_COLOR}>{bonus}</TTCallout>}

@@ -1,0 +1,271 @@
+{
+ "facts": {
+  "tavita_x_counts_once": {
+   "who": "tavita",
+   "cat": "habit",
+   "deep": false,
+   "text": "On Orientation Day he counted the Commons once, at the fountain at eleven, waited ten minutes for stragglers and then walked; he takes nobody on halfway."
+  },
+  "cati_x_mail_deadline": {
+   "who": "cati",
+   "cat": "habit",
+   "deep": false,
+   "text": "Letters for the next ferry have to be in her box by the evening before; after supper they wait for the boat after."
+  },
+  "imara_x_pay_table": {
+   "who": "imara",
+   "cat": "habit",
+   "deep": false,
+   "text": "Pay for job-board work is counted out at her table, and only against a signed slip."
+  },
+  "bex_x_wildcard_card": {
+   "who": "bex",
+   "cat": "event",
+   "deep": false,
+   "text": "When the Commons tour passed the studio she held up a card to the glass for Rowan: THE WILDCARD!, underlined twice."
+  },
+  "teobalt_x_rarity_houses": {
+   "who": "teobalt",
+   "cat": "opinion",
+   "deep": false,
+   "text": "He noticed that the houses are named up the rarity table, Commons, Rare, Spectral, Umbra, and that the top one is closed."
+  },
+  "noor_x_undated_line": {
+   "who": "noor",
+   "cat": "event",
+   "deep": false,
+   "text": "She noticed that Umbra House is struck through on the map in the Charter notes, and that it is the only change in the booklet without a date."
+  },
+  "baylee_x_roof_straight": {
+   "who": "baylee",
+   "cat": "event",
+   "deep": false,
+   "text": "He looked at Umbra House from the Quad and said the roof was straight: \"Damage sags.\""
+  },
+  "nathan_x_haunted_theory": {
+   "who": "nathan",
+   "cat": "opinion",
+   "deep": false,
+   "text": "He believes Umbra House is haunted and that a whole class vanished there; Tomi told him at breakfast."
+  },
+  "inya_x_green_door": {
+   "who": "inya",
+   "cat": "event",
+   "deep": false,
+   "text": "On the tour she said Umbra House's door used to be green, then said she had seen it in the brochure."
+  },
+  "tomi_x_umbra_book": {
+   "who": "tomi",
+   "cat": "event",
+   "deep": false,
+   "text": "He opened a book on which first-year would be first through the Umbra House fence: Ed at evens."
+  },
+  "rowan_x_watched_umbra": {
+   "who": "rowan",
+   "cat": "event",
+   "deep": false,
+   "text": "On the tour he stood and studied Umbra House while the others talked."
+  },
+  "viktor_x_saw_from_light": {
+   "who": "viktor",
+   "cat": "event",
+   "deep": false,
+   "text": "He had seen Umbra House from the lighthouse before the tour reached it."
+  },
+  "viktor_x_keeper_schedule": {
+   "who": "viktor",
+   "cat": "habit",
+   "deep": false,
+   "text": "He knows the keeper's day to the hour: on the Quad till ten, at the light from four."
+  },
+  "viktor_x_asked_ridge_path": {
+   "who": "viktor",
+   "cat": "event",
+   "deep": false,
+   "text": "On the tour he asked where the ridge path goes; past the observatory it is keep-off."
+  }
+ },
+ "sources": [
+  {
+   "key": "tavita_x_counts_once",
+   "scene": "or_s_fountain",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "11:00",
+   "to": "11:15",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Tourstart am Brunnen (Kopfzählung, Regeln des Rundgangs)",
+   "note": "k46: Orientation-Tour als Zwischenszene"
+  },
+  {
+   "key": "cati_x_mail_deadline",
+   "scene": "or_s_arcade",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "11:15",
+   "to": "11:29",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Station Campus Store",
+   "note": "k46: Orientation-Tour als Zwischenszene"
+  },
+  {
+   "key": "imara_x_pay_table",
+   "scene": "or_s_arcade",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "11:15",
+   "to": "11:29",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Station Job Board",
+   "note": "k46: Orientation-Tour als Zwischenszene"
+  },
+  {
+   "key": "bex_x_wildcard_card",
+   "scene": "or_s_studio",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "13:35",
+   "to": "13:48",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Option: zurückwinken",
+   "note": "k46: Orientation-Tour als Zwischenszene"
+  },
+  {
+   "key": "dmitri_5",
+   "scene": "or_t2_start",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "13:15",
+   "to": "13:22",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Tavita sammelt in der Mess ein; Dmitri teilt seinen Tee",
+   "note": "k46: Orientation-Tour als Zwischenszene"
+  },
+  {
+   "key": "teobalt_x_rarity_houses",
+   "scene": "or_umbra",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "11:06",
+   "to": "11:12",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Beat N6, nur wenn Rare Hall noch am Becken steht (ort_rh_wait)",
+   "note": "k46: Orientation-Tour, Teaser nach arc1_umbra.md Abschnitt 3"
+  },
+  {
+   "key": "noor_x_undated_line",
+   "scene": "or_umbra",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "11:06",
+   "to": "11:12",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Beat N15, nur mit ort_rh_wait",
+   "note": "k46: Orientation-Tour, Teaser nach arc1_umbra.md Abschnitt 3"
+  },
+  {
+   "key": "baylee_x_roof_straight",
+   "scene": "or_umbra",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "11:06",
+   "to": "11:12",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Beat N14",
+   "note": "k46: Orientation-Tour, Teaser nach arc1_umbra.md Abschnitt 3"
+  },
+  {
+   "key": "nathan_x_haunted_theory",
+   "scene": "or_umbra",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "11:06",
+   "to": "11:12",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Beat N9",
+   "note": "k46: Orientation-Tour, Teaser nach arc1_umbra.md Abschnitt 3"
+  },
+  {
+   "key": "inya_x_green_door",
+   "scene": "or_umbra",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "11:06",
+   "to": "11:12",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Beat N20",
+   "note": "k46: Orientation-Tour, Teaser nach arc1_umbra.md Abschnitt 3"
+  },
+  {
+   "key": "tomi_x_umbra_book",
+   "scene": "or_umbra",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "11:06",
+   "to": "11:12",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Beat N26",
+   "note": "k46: Orientation-Tour, Teaser nach arc1_umbra.md Abschnitt 3"
+  },
+  {
+   "key": "rowan_x_watched_umbra",
+   "scene": "or_umbra",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "11:06",
+   "to": "11:12",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Beat N27, Option still zusehen",
+   "note": "k46: Orientation-Tour, Teaser nach arc1_umbra.md Abschnitt 3"
+  },
+  {
+   "key": "viktor_x_saw_from_light",
+   "scene": "or_s_arena",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "11:45",
+   "to": "11:58",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Beat A2",
+   "note": "k46: Orientation-Tour, Teaser nach arc1_umbra.md Abschnitt 3"
+  },
+  {
+   "key": "viktor_x_keeper_schedule",
+   "scene": "or_s_arena",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "11:45",
+   "to": "11:58",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Beat A, Option: das Timing bemerken",
+   "note": "k46: Orientation-Tour, Teaser nach arc1_umbra.md Abschnitt 3"
+  },
+  {
+   "key": "viktor_x_asked_ridge_path",
+   "scene": "or_s_gate",
+   "file": "51-orientation-tours.js",
+   "day": 2,
+   "from": "14:46",
+   "to": "14:58",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Beat G1",
+   "note": "k46: Orientation-Tour, Teaser nach arc1_umbra.md Abschnitt 3"
+  }
+ ],
+ "rel": []
+}

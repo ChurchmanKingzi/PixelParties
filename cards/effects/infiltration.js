@@ -146,7 +146,7 @@ async function _activateLv2or3(engine, gs, pi, oi, ps, ops, level) {
     title: CARD_NAME,
     description: `Drag the remaining ${uebrig.length} cards into the order you want to place them at the BOTTOM of ${ops.username}'s deck. Position 1 sits closest to the rest of their deck.`,
   });
-  for (const name of unten) ops.mainDeck.push(name);
+  engine.legeInStapel(ops, 'deck', unten, { still: true });   // unten anlegen, in der gewählten Reihenfolge
 
   // Add the picked card to our hand.
   await engine.handZugang(ps, pickedName, { von: 'fremdesDeck', source: CARD_NAME });   // v1396: aus dem GEGNERISCHEN Deck — keine Suche, nicht „from your deck“ (Als Ruling 25.9.)

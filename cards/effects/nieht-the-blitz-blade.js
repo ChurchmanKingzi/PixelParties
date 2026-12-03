@@ -211,11 +211,18 @@ module.exports = {
         // HAND: auch Master's Plan/Lunar Eclipse; Hand-Reaktionen auf Attacks wie Pfeile). Negiert: der Rumpf läuft nie, sie zählt als gespielte Zusatzaktion und geht in die Ablage (Lunar Eclipse: Löschstapel).
         const _pk = await engine.performKettenfenster({ cardName: bonusName, pi, heroIdx, heroOwner: feld, ausHand: true });
         if (_pk.negated) { kettenNegiert = true; kettenGeloescht = !!_pk.negatedToDeleted; }
-        if (!kettenNegiert) await engine.runHooks('onPlay', {
-          _onlyCard: bonusInst, playedCard: bonusInst,
-          cardName: bonusName, zone: 'hand', heroIdx,
-          _skipReactionCheck: true,
-        });
+        // Befund 30.11.: die Bonus-Attack liegt während ihrer Auflösung als eigene gespielte Karte dieses Helden im Auflösungsstapel (wie `_castSpellImmediately`) — sonst hielt
+        // Cheering Rabbit („first Attack") eine gleichnamige Bonus-Attack (Attack → Attack) für die noch ungezählte erste und gab ihr die +50 noch einmal (`engine.laufenderWurf`).
+        if (!kettenNegiert) {
+          engine._pushResolvingPlay(bonusName, { seite: feld, heroIdx });
+          try {
+            await engine.runHooks('onPlay', {
+              _onlyCard: bonusInst, playedCard: bonusInst,
+              cardName: bonusName, zone: 'hand', heroIdx,
+              _skipReactionCheck: true,
+            });
+          } finally { engine._popResolvingPlay(); }
+        }
         await require('./_arrows-shared').clearArmedArrows(engine, pi);   // Pfeile aus diesem Kettenfenster gelten nur für die Bonus-Attack
 
         const bonusCardData = engine._getCardDB()[bonusName];
@@ -250,8 +257,8 @@ module.exports = {
 
       engine._untrackCard(bonusInst.id);
       const _bonusPs = engine.handKartenBesitzerPs(ps, bonusName);   // W63c: Ablage des permanenten Besitzers
-      if (kettenGeloescht) { if (!_bonusPs.deletedPile) _bonusPs.deletedPile = []; _bonusPs.deletedPile.push(bonusName); }   // in der Kette negiert + „delete it" (Lunar Eclipse)
-      else _bonusPs.discardPile.push(bonusName);
+      if (kettenGeloescht) engine.legeInStapel(_bonusPs, 'deleted', bonusName);   // in der Kette negiert + „delete it" (Lunar Eclipse)
+      else engine.legeInStapel(_bonusPs, 'discard', bonusName);
 
       engine.log('nieht_blitz_extra_attack', {
         player: ps.username, hero: hero.name,

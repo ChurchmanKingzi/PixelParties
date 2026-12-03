@@ -74,16 +74,10 @@ module.exports = {
     // Remove from zone
     const ps = gs.players[heroOwner];
     if (target.zoneType === 'surprise') {
-      const sz = ps.surpriseZones?.[heroIdx] || [];
-      const idx = sz.indexOf(cardName);
-      if (idx >= 0) sz.splice(idx, 1);
+      engine.zoneEntnehmen(ps, heroIdx, null, cardName, { art: 'surprise' });
     } else {
       // Support zone
-      const supSlot = ps.supportZones?.[heroIdx]?.[target.zoneSlot];
-      if (supSlot) {
-        const idx = supSlot.indexOf(cardName);
-        if (idx >= 0) supSlot.splice(idx, 1);
-      }
+      engine.zoneEntnehmen(ps, heroIdx, target.zoneSlot, cardName);
       // Suppress damage numbers
       engine._broadcastEvent('creature_zone_move', { owner: heroOwner, heroIdx, zoneSlot: target.zoneSlot });
     }
@@ -120,7 +114,7 @@ module.exports = {
 
     // Send to discard
     const discardPs = gs.players[inst?.originalOwner ?? heroOwner];
-    if (discardPs) discardPs.discardPile.push(cardName);
+    if (discardPs) engine.legeInStapel(discardPs, 'discard', cardName);
     if (inst) engine._untrackCard(inst.id);
 
     // ── FLUG AN DER RICHTIGEN ZONE VERANKERN (1.8., Als Report) ─────
@@ -132,11 +126,18 @@ module.exports = {
     //
     // Der verankerte Broadcast nennt Zone und Held und unterdrückt
     // zugleich den Diff-Detektor (er meldet den Abgang vor).
+    // Quelle ist der TATSÄCHLICHE Platz der Karte (2.12., Befund Bakhm):
+    // eine Surprise in einer Support Zone (verdeckt bei Bakhm/Troop
+    // Annihilation oder als offene Surprise-Creature) fliegt von ihrem
+    // Slot los, nicht von der Surprise Zone des Helden — sonst startete
+    // der Flug sichtbar an der falschen Zone (Muster: Detection).
     const _discardOwner = inst?.originalOwner ?? heroOwner;
+    const _ausSupport = target.zoneType === 'support';
     engine._broadcastEvent('play_pile_transfer', {
       owner: heroOwner, cardName,
-      from: 'surprise', to: 'discard',
+      from: _ausSupport ? 'support' : 'surprise', to: 'discard',
       fromHeroIdx: heroIdx,
+      ...(_ausSupport ? { fromSlotIdx: target.zoneSlot } : {}),
       ...(_discardOwner !== heroOwner
         ? { fromOwner: heroOwner, toOwner: _discardOwner } : {}),
     });
@@ -169,7 +170,9 @@ module.exports = {
     // die Surprise jetzt nicht auslösen (dieselben Zustände wie `_canHeroActivateSurprise`): kein Bonus.
     const _st = hero?.statuses || {};
     const _traegerKannAusloesen = !!hero && hero.hp > 0 && !(_st.frozen || _st.stunned || _st.webbed);   // W13 (Al, A2): wie `_canHeroActivateSurprise` — `negated` sperrt nicht mehr
-    if (hero && cardData && _traegerKannAusloesen) {
+    // ★ Ruling 2.12.2026: eine Create-Secret-Room-/Ushabti-Karte ohne eigenen Untertyp „Surprise" zählt zwar als Surprise, hat aber keinen Surprise-Effekt —
+    // kein Held „could activate it" (`engine.alsSurpriseAktivierbar`), also kein Bonus.
+    if (hero && cardData && _traegerKannAusloesen && engine.alsSurpriseAktivierbar(cardName)) {
       const level = cardData.level || 0;
       if (level === 0 && !cardData.spellSchool1) {
         // No requirement — always qualifies
@@ -213,8 +216,11 @@ function _getSurpriseTargets(engine, playerIdx) {
     const hi = e.heroIdx;
     const cardName = e.cardName;
     const inst = engine.cardInstances.find(c =>
-      c.owner === seite && c.zone === ZONES.SURPRISE && c.heroIdx === hi && c.name === cardName
+      (c.ushabtiPlaced ? (c.ushabtiSide ?? c.owner) : c.owner) === seite && c.zone === ZONES.SURPRISE && c.heroIdx === hi && c.name === cardName
     );
+    // ★ Ruling 2.12.2026 (Spielgestalter): eine per Create Secret Room oder Ushabti VERDECKT gelegte Karte ist eine „Surprise you control" (`engine.zaehltAlsSurprise`);
+    // aufgedeckt zählt nur der Untertyp „Surprise".
+    if (inst ? !engine.zaehltAlsSurprise(inst) : String(cardDB[cardName]?.subtype || '').toLowerCase() !== 'surprise') continue;
     targets.push({
       id: `surprise-${seite}-${hi}`,
       type: 'surprise',
@@ -240,6 +246,8 @@ function _getSurpriseTargets(engine, playerIdx) {
       const inst = engine.cardInstances.find(c =>
         c.owner === playerIdx && c.zone === 'support' && c.heroIdx === hi && c.zoneSlot === si && c.name === cardName
       );
+      // ★ Ruling 2.12.2026 („Nein, das ist nicht richtig"): verdeckt zählt nur eine Bakhm-Slot-Surprise — eine von Rha'Bi verdeckt gelegte Karte ist keine Surprise.
+      if (inst?.faceDown && !engine.istBakhmSlotSurprise(inst)) continue;
       targets.push({
         id: `equip-${playerIdx}-${hi}-${si}`,
         type: 'equip',

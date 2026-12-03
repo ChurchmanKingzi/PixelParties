@@ -1,0 +1,69 @@
+// Menüpunkt „Calendar“: die Termine, die Rowan kennt, nach Tagen (heute hervorgehoben, Vergangenes gedämpft).
+// Läuft nach _tail.html (nutzt S, W, $, esc, cmpFmtTime, unlockAudio, sfx, showPanel, met).
+// Neue Termine: einen Eintrag in DATES ergänzen. day und at dürfen Funktionen des Spielstands sein; known(s) entscheidet,
+// ob Rowan davon weiß (ohne known: immer bekannt).
+(function () {
+  'use strict';
+  const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  const placeName = (id) => (W.locations[id] && W.locations[id].name) || id;
+  const DATES = [
+    { day: 1, at: '10:40', title: 'The ferry ties up at Caldera Key', short: 'Docking', place: 'ferry_dock', note: 'From the admission letter.' },
+    { day: 1, at: '13:30', short: 'Placements', title: 'Placement Duels: all thirty-eight first-years at once, three Swiss rounds, to set a starting rank', place: 'trial_dome', known: (s) => s.minutes >= 640 || !!s.flags.ferry_arrived || s.day > 1 },
+    { day: 1, at: '18:00', title: 'Welcome supper for the Commons', short: 'Supper', place: 'commons_kitchen', known: (s) => s.location.indexOf('commons') === 0 || s.day > 1 || s.minutes >= 900 },
+    { day: 3, at: '14:30', title: 'Club Fair: stalls round the fountain', short: 'Club Fair', place: 'quad', known: (s) => s.day >= 2 },
+    { day: 2, at: '07:45', short: 'Ladder board', title: 'Ladder Season 1 opens: the first-years go up on the board', place: 'quad', known: (s) => !!s.flags.placement_done || s.day > 1 },
+    { day: 8, at: '07:45', short: 'Ladder sheet', title: 'The first weekly ladder sheet is printed', place: 'quad', note: 'A fresh sheet every Monday.', known: (s) => !!s.flags.placement_done || s.day > 1 },
+    { day: 10, at: '14:00', short: 'Ladder register', title: 'Ladder register: countersign your list by the Evening bell', place: 'council_room', note: 'Late: ten ranks.', known: (s) => s.day >= 8 },
+    { day: (s) => (s.vars && s.vars.tod_day) || null, at: '21:45', title: "Fiona's Truth or Dare", short: 'Truth or Dare', place: 'bonfire_pit', known: (s) => !!s.flags.tod_invited },
+    { day: 2, at: '09:00', title: 'Orientation Day: the Chancellor, the staff, the majors, the ladder and the Charter', short: 'Orientation', place: 'lecture_hall', known: (s) => !!s.flags.heard_day2_plan || s.day > 1 },
+    { day: 2, at: '11:00', title: 'Orientation tours by dorm, from the fountain', short: 'Campus tours', place: 'quad', known: (s) => !!s.flags.heard_day2_plan || s.day > 1 },
+    { day: 2, at: '15:00', title: 'Battle Team: first practice of term (weekdays 3 to 6)', short: 'Battle Team practice', place: 'great_arena', known: (s) => s.day >= 2 },
+    { day: 3, at: '08:40', title: 'Classes begin: timetables on the Quad at the first bell', short: 'Classes begin', place: 'quad', known: (s) => s.day >= 2 },
+    { day: 5, at: '18:00', title: 'Commons Bonfire Mixer: wood at six, fire at a quarter to seven', short: 'Bonfire', place: 'bonfire_pit', known: (s) => s.day >= 4 },
+    { day: 6, at: '09:00', title: 'First Town Saturday: carts every hour from the Main Gate, last one back at 21:30', short: 'Town Saturday', place: 'main_gate', known: (s) => s.day >= 5 },
+    { day: 6, at: '18:00', title: 'Night Market in Port Mulligan', short: 'Night Market', place: 'night_market', known: (s) => s.day >= 5 },
+    { day: 7, at: '14:00', title: 'Beach Day at Driftwood Cove (volleyball at half past two)', short: 'Beach Day', place: 'beach_cove', known: (s) => s.day >= 6 },
+    // 54-movie-night.js / 55-first-friday.js: Aushang in der Lounge bzw. Karte unter der Tür (oder von Freya, Saoirse, Tipps gehört)
+    { day: 11, at: '19:30', title: 'Movie Night: an old pirate picture (seats from half past seven, film at eight; bring a cushion)', short: 'Movie Night', place: 'student_lounge', note: 'Every other Thursday.', known: (s) => s.day >= 6 && (!!s.flags.mn_flyer || s.day >= 10) },
+    { day: 12, at: '20:30', title: "Beach party at Driftwood Cove after the fire, night swim about a quarter past nine ('Bring a cup.' F. Nordlicht, Bungalow 2)", short: 'First Friday', place: 'beach_cove', known: (s) => !!s.flags.ff_card || !!(s.know && s.know.r && s.know.r.freya_x_cove_party != null) },
+    // 59-arc1-door.js: Sternwarte (Bibel stargazing, visibleFrom 17; Dmitri am Morgen) und Mr. Grieves Verabredung (umb_sunday)
+    { day: 24, at: '22:00', title: 'Stargazing Night: the astronomy club opens the old observatory (turns at the telescope until about 23:20; bring a jacket)', short: 'Stargazing', place: 'old_observatory', known: (s) => s.day >= 17 || !!s.flags.umb_star_heard },
+    { day: 28, at: '09:30', title: "Mr. Grieve, at the light, after he has wound the clock ('Ask me then. Ask me straight.')", short: 'Mr. Grieve', place: 'lighthouse', known: (s) => !!s.flags.umb_sunday },
+  ];
+  const val = (v, s) => (typeof v === 'function' ? v(s) : v);
+  const mins = (t) => { const m = /^(\d+):(\d+)$/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : 0; };
+
+  // Nächster bekannter Termin (für die Kopfleiste): heute oder morgen, noch nicht vorbei
+  window.ppNextDate = function () {
+    if (!S) return null;
+    const now = S.day * 1440 + S.minutes;
+    const list = DATES.map(d => ({ d, day: val(d.day, S), at: val(d.at, S) })).filter(x => x.day && (!x.d.known || x.d.known(S)) && x.day * 1440 + mins(x.at) > now && x.day <= S.day + 1)
+      .sort((a, b) => (a.day * 1440 + mins(a.at)) - (b.day * 1440 + mins(b.at)));
+    const x = list[0]; if (!x) return null;
+    return { when: (x.day === S.day ? '' : 'tomorrow ') + x.at, what: x.d.short || x.d.title, where: placeName(x.d.place) };
+  };
+  function openCalendar() {
+    if (!S) return;
+    try { unlockAudio(); } catch (e) {}
+    sfx('ui_prompt_open', .35);
+    const list = DATES.map(d => ({ d, day: val(d.day, S), at: val(d.at, S) })).filter(x => x.day && (!x.d.known || x.d.known(S)))
+      .sort((a, b) => a.day - b.day || mins(a.at) - mins(b.at));
+    let h = '<div class="note">What you know is coming. New dates appear when someone tells you about them.</div>';
+    let cur = null;
+    for (const x of list) {
+      if (x.day !== cur) {
+        cur = x.day;
+        const today = x.day === S.day;
+        h += '<div class="hh"' + (today ? ' style="color:var(--cyan)"' : '') + '>DAY ' + x.day + ' · ' + DAYS[(x.day - 1) % 7].toUpperCase() + (today ? ' · TODAY' : '') + '</div>';
+      }
+      const past = x.day < S.day || (x.day === S.day && mins(x.at) + 60 < S.minutes);
+      h += '<div style="display:flex;gap:10px;' + (past ? 'color:var(--dim)' : '') + '"><b style="font-weight:400;min-width:3.2em;color:' + (past ? 'var(--dim)' : 'var(--gold)') + '">' + esc(x.at) + '</b><span>' + esc(x.d.title) + '<br><span class="note">' + esc(placeName(x.d.place)) + (x.d.note ? ' · ' + esc(x.d.note) : '') + '</span></span></div>';
+    }
+    if (!list.length) h += '<div class="note">Nothing yet.</div>';
+    showPanel('Calendar', h);
+  }
+  const btn = document.createElement('button'); btn.className = 'sm'; btn.id = 'bCal'; btn.textContent = 'Calendar'; btn.title = 'Dates you know about';
+  btn.onclick = openCalendar;
+  const mapBtn = $('bMap'); if (mapBtn && mapBtn.parentNode) mapBtn.parentNode.insertBefore(btn, mapBtn.nextSibling);
+  window.openCalendar = openCalendar;
+})();

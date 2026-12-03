@@ -40,14 +40,23 @@ async function syncBishopNegation(engine, ignoreInstId) {
       const st = hero.statuses?.negated;
       if (active) {
         if (st?._bishopOfKings) continue;
-        if (st) { st._bishopOfKings = true; st.sourceBound = true; st.noAbsorb = true; engine.sync(); continue; }
+        if (st) {
+          // Engine-direkt (2.12.2026): die Übernahme der liegenden Negierung ist eine Wirkung des Bishops auf den Helden — erst das Tor wie
+          // beim frischen Anlegen (Kontroll-Schutz, Effekt-Immunität; Resistance nicht: `noAbsorb`), sonst bleibt die fremde Negierung unberührt.
+          if (engine.heldWirkungWuerdeAbprallen?.(physOwner, heroIdx, { sourceOwner: pi, source: CARD_NAME, resistance: false })) continue;
+          // engine-direkt-ok: Übernahme der liegenden Negierung NACH dem Tor `heldWirkungWuerdeAbprallen` (Stempel, quellgebunden, `noAbsorb`)
+          st._bishopOfKings = true; st.sourceBound = true; st.noAbsorb = true;
+          engine.sync(); continue;
+        }
         await engine.addHeroStatus(physOwner, heroIdx, 'negated', {
           _bishopOfKings: true, sourceBound: true, noAbsorb: true, permanent: true,
           effectOnly: true,   // W4a (Al): Text sagt nur "effects ... negated" -> leichte Form, Abilities laufen weiter
           appliedBy: pi, source: { name: CARD_NAME, owner: pi }, _skipReactionCheck: true,
         });
       } else if (st?._bishopOfKings) {
-        await engine.removeHeroStatus(physOwner, heroIdx, 'negated', { bypassUnhealable: true });
+        // Engine-direkt (1.12.2026): Quelle angeben — aber als ENDE der eigenen Wirkung (`natuerlichesEnde`, ungesperrt): ein inzwischen
+        // geschützter Held (Golden Apple & Co.) behielte sonst eine Negierung ohne Quelle.
+        await engine.removeHeroStatus(physOwner, heroIdx, 'negated', { bypassUnhealable: true, natuerlichesEnde: true, sourceOwner: pi, source: CARD_NAME });
       }
     }
   }

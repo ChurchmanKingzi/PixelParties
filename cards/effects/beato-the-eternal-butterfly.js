@@ -124,7 +124,7 @@ module.exports = {
     engine.shuffleDeck(pi);
 
     // Reveal chosen cards to opponent one by one (opponent confirms each)
-    await engine.revealSearchedCards(pi, chosen, 'Eternal Butterfly Ascension');
+    await engine.revealSearchedCards(pi, chosen, 'Eternal Butterfly Ascension', { ohneFlug: true });   // Flug + Log kamen schon vom Hinzufuegen
   },
 
   hooks: {

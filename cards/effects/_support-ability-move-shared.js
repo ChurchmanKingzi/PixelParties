@@ -93,18 +93,11 @@ function planeVerlagerung(engine, A, B) {
 function fuehreVerlagerungAus(engine, plan) {
   const gs = engine.gs;
   for (const m of plan.moves) {
-    const arr = gs.players[m.mover.seite]?.supportZones?.[m.mover.col]?.[m.mover.slot];
-    if (!arr) continue;
-    for (const name of m.mover.namen) {
-      const i = arr.indexOf(name);
-      if (i >= 0) arr.splice(i, 1);
-    }
+    if (!gs.players[m.mover.seite]?.supportZones?.[m.mover.col]?.[m.mover.slot]) continue;
+    for (const name of m.mover.namen) engine.zoneEntnehmen(m.mover.seite, m.mover.col, m.mover.slot, name);
   }
   for (const m of plan.moves) {
-    const pd = gs.players[m.nach.seite];
-    if (!pd.supportZones[m.nach.col]) pd.supportZones[m.nach.col] = [[], [], []];
-    if (!pd.supportZones[m.nach.col][m.nach.slot]) pd.supportZones[m.nach.col][m.nach.slot] = [];
-    pd.supportZones[m.nach.col][m.nach.slot].push(...m.mover.namen);
+    engine.zoneEinsetzen(m.nach.seite, m.nach.col, m.nach.slot, m.mover.namen);
     for (const inst of m.mover.insts) {
       inst.heroIdx = m.nach.col;
       inst.zoneSlot = m.nach.slot;

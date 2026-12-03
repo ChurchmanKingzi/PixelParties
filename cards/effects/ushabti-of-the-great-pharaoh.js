@@ -3,6 +3,10 @@
 //  Artifact — Move a Creature to its Hero's
 //  Surprise Zone face-down. Owner may summon
 //  it as an additional action on future turns.
+//
+//  ★ Ruling 2.12.2026 (Spielgestalter): „Ushabti-Kreaturen gelten ebenfalls als Surprise" — solange die eingelagerte Kreatur verdeckt liegt
+//  (`ushabtiPlaced`), zählen/wählen/entfernen/opfern Surprise-Effekte sie (`engine.zaehltAlsSurprise`, `engine.istUshabtiVerdeckt`). Als Surprise
+//  aktiviert wird sie nur, wenn sie selbst eine Surprise ist (`engine.alsSurpriseAktivierbar`); ihr Beschwören über diese Karte bleibt unberührt.
 // ═══════════════════════════════════════════
 
 const { hasCardType, ZONES } = require('./_hooks');
@@ -73,11 +77,7 @@ module.exports = {
     engine._broadcastEvent('creature_zone_move', { owner: heroOwner, heroIdx, zoneSlot: slotIdx });
     await engine._delay(500);
 
-    const supSlot = ps.supportZones?.[heroIdx]?.[slotIdx];
-    if (supSlot) {
-      const idx = supSlot.indexOf(cardName);
-      if (idx >= 0) supSlot.splice(idx, 1);
-    }
+    engine.zoneEntnehmen(ps, heroIdx, slotIdx, cardName);
 
     await engine.runHooks('onCardLeaveZone', {
       card: inst, leavingCard: inst,
@@ -85,8 +85,7 @@ module.exports = {
       _skipReactionCheck: true,
     });
 
-    if (!ps.surpriseZones[heroIdx]) ps.surpriseZones[heroIdx] = [];
-    ps.surpriseZones[heroIdx] = [cardName];
+    engine.zoneEinsetzen(ps, heroIdx, null, cardName, { art: 'surprise', ersetzen: true });
 
     inst.zone = ZONES.SURPRISE;
     inst.heroIdx = heroIdx;

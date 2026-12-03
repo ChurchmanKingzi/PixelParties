@@ -107,9 +107,9 @@ module.exports = {
       // it. Other revivers via Necromancy DO have the negation buff
       // by the time this hook runs; Skullmael cleans it.)
       if (ctx._summonedByNecromancy) {
-        if (entering.counters?.negated) delete entering.counters.negated;
+        if (entering.counters?.negated) delete entering.counters.negated;   // engine-direkt-ok: Teil der Beschwörungsregel (Necromancy negiert hier nicht) am eben beschworenen eigenen Skelett
         if (entering.counters?.buffs?.necromancy_negated) {
-          delete entering.counters.buffs.necromancy_negated;
+          delete entering.counters.buffs.necromancy_negated;   // engine-direkt-ok: Teil der Beschwörungsregel (Necromancy negiert hier nicht) am eben beschworenen eigenen Skelett
         }
       }
 

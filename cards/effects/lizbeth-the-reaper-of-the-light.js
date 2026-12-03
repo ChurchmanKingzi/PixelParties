@@ -169,8 +169,10 @@ function recomputeFighting(ctx) {
   const diff = desiredDelta - prevDelta;
   // Canonical ATK delta helper — routes through the Curse
   // suppression accumulator when the host is cursed.
-  engine._applyHeroAtkDelta(hero, feld, heroIdx, diff);
-  hero[FIGHTING_DELTA_KEY] = desiredDelta;
+  // Engine-Tor (1.12.2026): `actionAtkAura` — Lizbeths eigener Heldeneffekt geht durch, gebucht wird nur, was die Engine bucht (Rücknahmen immer).
+  const gebucht = engine.actionAtkAura(hero, feld, heroIdx, diff, ctx.card || CARD_NAME);
+  if (!gebucht) return;
+  hero[FIGHTING_DELTA_KEY] = prevDelta + gebucht;
   engine.log('lizbeth_fighting_borrow', {
     delta: desiredDelta, prev: prevDelta, atk: hero.atk,
   });
@@ -284,6 +286,8 @@ function tryResistanceBlock(ctx) {
   if (used >= max) return false;
   hero[RESISTANCE_BLOCKS_KEY] = used + 1;
   const engine = ctx._engine;
+  // ★ Ruling 2.12.2026 (1): EIN Block je Karte und Held — weitere Teile dieser Auflösung prallen ohne Block ab (Engine `_resistanceFolgeteil`).
+  engine.resistanceAbfangMerken(ctx.cardHeroOwner ?? ctx.cardOwner, ctx.cardHeroIdx, ctx._abfangAufl);
   engine._broadcastEvent('play_zone_animation', {
     // Kontrolle statt Seite (Styx 28.9.): physische Seite des Helden
     type: 'gold_sparkle', owner: ctx.cardHeroOwner ?? ctx.cardOwner, heroIdx: ctx.cardHeroIdx, zoneSlot: -1,
@@ -478,8 +482,8 @@ async function handleBiomancyMirror(ctx) {
     effect: `Once per turn: Deal ${stats} damage to any target on the board.`,
   };
   inst.counters._effectOverride = 'Biomancy Token';
-  inst.counters.currentHp = stats;
-  inst.counters.maxHp = stats;
+  inst.counters.currentHp = stats;   // engine-direkt-ok: Startwerte des frisch platzierten Biomancy-Tokens
+  inst.counters.maxHp = stats;   // engine-direkt-ok: wie oben
   inst.counters.biomancyDamage = stats;
   inst.counters.biomancyLevel = level;
 
@@ -517,6 +521,10 @@ module.exports = {
   //     Hero, sharing HOPT with own copies.
   // Smugbeth's host borrows in ACTIVE mode only (see its own script).
   borrowsAbilities: 'passive+active',
+
+  // 1.12.2026: die geliehene Resistance faengt Status im Status-Fenster ZUERST ab und bricht es dann ab (wie `resistance.js`) — ein
+  // abgefangener Status loest keine „when a target is Burned …"-Zuhoerer (Luna Pele & Co.) mehr aus.
+  hookPriority: { onStatusApplied: 100 },
 
   hooks: {
     onTurnStart: (ctx) => {
@@ -593,7 +601,8 @@ module.exports = {
 
       // Resistance blocks any status; budget = level (Lv3 = unlimited).
       if (!tryResistanceBlock(ctx)) return;
-      delete hero.statuses[statusName];
+      delete hero.statuses[statusName];   // engine-direkt-ok: Abfang im Anwende-Fenster (geliehene Resistance) — der Status hat nie gegolten (`ctx.cancel()`)
+      ctx.cancel();   // der Status gilt nicht: die uebrigen Zuhoerer und das Reaktionsfenster entfallen
     },
 
     beforeHeroEffect: (ctx) => {
@@ -602,6 +611,7 @@ module.exports = {
       // Kontrolle statt Seite (Styx 28.9.): `playerIdx` = Spalte des Ziels.
       if (ctx.playerIdx !== (ctx.cardHeroOwner ?? ctx.cardOwner)) return;
       if (ctx.heroIdx !== ctx.cardHeroIdx) return;
+      if (ctx.piercing) return;   // Ruling 2.12.2026 (2): „cannot be negated" — kein Abfang
       if (!tryResistanceBlock(ctx)) return;
       ctx.cancel();
     },

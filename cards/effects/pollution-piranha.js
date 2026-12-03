@@ -349,8 +349,7 @@ module.exports = {
       if (deletedIdx >= 0 && deletedName) {
         engine.takeFromPileSync(ps, 'hand', deletedIdx);
         const _loeschPs = engine.handKartenBesitzerPs(ps, deletedName);   // W63c: Loeschstapel des permanenten Besitzers
-        if (!_loeschPs.deletedPile) _loeschPs.deletedPile = [];
-        _loeschPs.deletedPile.push(deletedName);
+        engine.legeInStapel(_loeschPs, 'deleted', deletedName);
         engine.log('pollution_piranha_delete', {
           player: ps.username, card: deletedName,
         });

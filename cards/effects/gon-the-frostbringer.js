@@ -71,23 +71,28 @@ module.exports = {
       const target = ctx.target;
       if (!target) return;
 
+      // Engine-direkt (1.12.2026): über `actionStatusVerlaengern` — die Verlängerung ist Teil des eben angelegten Frosts (dessen Tore hat
+      // `addHeroStatus`/`applyCreatureStatus` schon gefragt), darum `torGeprueft`.
       // ── Hero target ──
       if (target.statuses?.frozen) {
-        const cur = target.statuses.frozen.duration ?? 1;
-        target.statuses.frozen.duration = cur + 1;
-        engine.log('gon_freeze_extend', {
-          target: target.name, newDuration: target.statuses.frozen.duration,
-        });
+        const seite = ctx.heroOwner ?? engine._findHeroOwner(target);
+        const hi = ctx.heroIdx ?? engine.gs.players[seite]?.heroes?.indexOf(target);
+        if (seite == null || seite < 0 || hi == null || hi < 0) return;
+        if (await engine.actionStatusVerlaengern({ type: 'hero', owner: seite, heroIdx: hi }, 'frozen', 1, { torGeprueft: true, sourceOwner: wirker })) {
+          engine.log('gon_freeze_extend', {
+            target: target.name, newDuration: target.statuses.frozen?.duration,
+          });
+        }
         return;
       }
 
       // ── Creature target ──
       if (target.counters?.frozen) {
-        const cur = target.counters.frozenDuration || 1;
-        target.counters.frozenDuration = cur + 1;
-        engine.log('gon_freeze_extend', {
-          target: target.name, newDuration: target.counters.frozenDuration,
-        });
+        if (await engine.actionStatusVerlaengern({ type: 'creature', inst: target }, 'frozen', 1, { torGeprueft: true, sourceOwner: wirker })) {
+          engine.log('gon_freeze_extend', {
+            target: target.name, newDuration: target.counters.frozenDuration,
+          });
+        }
       }
     },
   },

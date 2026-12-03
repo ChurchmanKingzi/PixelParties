@@ -131,14 +131,14 @@ function grantInheritedAbility(queenInst, sourceName) {
   else if (sourceName === 'Sparkfly Worker')    { gifts.worker    = true; giftKey = 'worker'; }
   else if (sourceName === 'Sparkfly Attendant') {
     gifts.attendant = true;
-    queenInst.counters._oppEffectImmune = 1;
+    queenInst.counters._oppEffectImmune = 1;   // engine-direkt-ok: Geschenk der eigenen Sparkfly-Karte an die eigene Queen (Teil ihres Kartentexts, kein Zugriff von außen)
     queenInst.counters._sparkflyAttendantGift = 1;
     giftKey = 'attendant';
   }
   if (!giftKey) return;
 
   const reminder = GIFT_REMINDERS[giftKey];
-  buffs[reminder.buffKey] = true;
+  buffs[reminder.buffKey] = true;   // engine-direkt-ok: Erinnerungs-Abzeichen an der eigenen Königin (Opfergabe über Hive's Crown)
   // Avoid duplicating the entry if the same sacrifice path somehow runs
   // twice for the same gift on the same Queen — shouldn't happen via
   // Hive's Crown today, but defensive against future tutor paths.
@@ -183,19 +183,20 @@ function refreshAttendantAura(engine, playerIdx, opts = {}) {
     if ((inst.controller ?? inst.owner) !== playerIdx) continue;
     if (!inst.counters) inst.counters = {};
 
+    // engine-direkt-ok: laufende Aura des eigenen Attendant an der eigenen Queen — Abgleich beim Lesen (setzen/fallen lassen), kein Effekt-Zugriff
     if (hasAttendant) {
       inst.counters._oppEffectImmune = 1;
       inst.counters._oppDamageImmune = 1;
       inst.counters._sparkflyAttendantAura = 1;
     } else if (inst.counters._sparkflyAttendantAura) {
       delete inst.counters._sparkflyAttendantAura;
-      delete inst.counters._oppDamageImmune;
+      delete inst.counters._oppDamageImmune;   // engine-direkt-ok: Aura-Abgleich (Attendant weg/negiert)
       // Strip non-damage opp immunity ONLY if the gift isn't keeping
       // it on. The gift sets both `_oppEffectImmune` and the
       // `_sparkflyAttendantGift` marker; if the marker is present,
       // the flag stays.
       if (!inst.counters._sparkflyAttendantGift) {
-        delete inst.counters._oppEffectImmune;
+        delete inst.counters._oppEffectImmune;   // engine-direkt-ok: Aura-Abgleich (Attendant weg/negiert)
       }
     }
   }
@@ -430,33 +431,21 @@ async function stealBoardCardToHand(engine, pi, targetInst, sourceName) {
       const arr = ownerPs.supportZones[heroIdx][zoneSlot];
       // Ein Ability-Stapel verliert seine OBERSTE Kopie (letzter gleichnamiger Eintrag, die Stufe sinkt um 1).
       const idx = Array.isArray(arr) && _supAbility ? arr.lastIndexOf(cardName) : -1;
-      if (idx >= 0 && arr.length > 1) arr.splice(idx, 1);
+      if (idx >= 0 && arr.length > 1) engine.zoneEntnehmen(ownerPs, heroIdx, zoneSlot, cardName, { index: idx });
       else if (Array.isArray(arr) && !_supAbility && arr.length > 1 && arr.includes(cardName)) engine.entferneNameAmPlatz(arr, targetInst);   // Darion: nur die Karte, nicht den ganzen Platz
-      else ownerPs.supportZones[heroIdx][zoneSlot] = [];
+      else engine.zoneLeeren(ownerPs, heroIdx, zoneSlot);
     }
   } else if (zone === 'ability') {
-    const slot = ownerPs.abilityZones?.[heroIdx]?.[zoneSlot];
-    if (Array.isArray(slot)) {
-      const idx = slot.lastIndexOf(cardName);
-      if (idx >= 0) slot.splice(idx, 1);
-    }
+    engine.zoneEntnehmen(ownerPs, heroIdx, zoneSlot, cardName, { art: 'ability', letzte: true });
   } else if (zone === 'permanent') {
     if (Array.isArray(ownerPs.permanents)) {
       const idx = ownerPs.permanents.indexOf(cardName);
       if (idx >= 0) ownerPs.permanents.splice(idx, 1);
     }
   } else if (zone === 'area') {
-    const arr = gs.areaZones?.[owner];
-    if (Array.isArray(arr)) {
-      const idx = arr.lastIndexOf(cardName);
-      if (idx >= 0) arr.splice(idx, 1);
-    }
+    engine.zoneEntnehmen(owner, null, null, cardName, { art: 'area', letzte: true });
   } else if (zone === 'surprise') {
-    const sz = ownerPs.surpriseZones?.[heroIdx];
-    if (Array.isArray(sz)) {
-      const idx = sz.indexOf(cardName);
-      if (idx >= 0) sz.splice(idx, 1);
-    }
+    engine.zoneEntnehmen(ownerPs, heroIdx, null, cardName, { art: 'surprise' });
   } else {
     return false;
   }

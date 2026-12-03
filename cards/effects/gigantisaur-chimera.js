@@ -302,7 +302,7 @@ module.exports = {
       types: ['hero', 'creature'],
       title: CARD_NAME,
       description: `Deal ${damage} damage (${count} different Gigantisaurs × ${DMG_PER_NAME}) to a target.`,
-      confirmLabel: `🦖 Blast! (${damage})`,
+      confirmLabel: `🦖 Crunch! (${damage})`,
       confirmClass: 'btn-danger',
       cancellable: true,
     });
@@ -319,10 +319,11 @@ module.exports = {
     // crimson, darker jaws, denser splatter, blood drips, DEVOUR! roar).
     // `damage` is forwarded as-is so the jaw size still scales with the
     // blast magnitude on top of the gore bump.
+    // Optik (app-fx-72.jsx, `chimera_crunch`): ein großer Biss von oben und unten (Flammen am Oberkiefer, Gift am Unterkiefer, Blitz zwischen den Zähnen), Biss bei 400 ms.
     engine._broadcastEvent('play_zone_animation', {
-      type: 'dino_bite', owner: target.owner,
+      type: 'chimera_crunch', owner: target.owner,
       heroIdx: target.heroIdx, zoneSlot: tgtZoneSlot,
-      damage, gore: true,
+      damage, duration: 1100,
     });
     // Spinor's bite waits ~420ms for jaws to drop and snap before the
     // damage number pops — match that beat so the visual lands with

@@ -33,10 +33,11 @@ const DAUER_MS = 1100;       // Länge der Animation `ruse_peek` im Client (deck
 /** Ist `inst` eine verdeckte Surprise, die noch nicht bekannt ist? (Surprise Zone oder verdeckte Surprise-Creature in einer Support Zone) */
 function verdeckteUnbekannte(engine, inst) {
   if (!inst || inst._deathResolved || !inst.faceDown || inst.knownToOpponent) return false;
+  // Jede VERDECKTE Karte der Surprise Zone — Ruling 2.12.2026: auch eine Create-Secret-Room-/Ushabti-Karte gilt, solange verdeckt, als Surprise (`engine.zaehltAlsSurprise`).
   if (inst.zone === 'surprise') return true;
   if (inst.zone !== 'support') return false;
-  const s = typeof inst.loadScript === 'function' ? inst.loadScript() : null;
-  return !!s?.isSurprise;
+  // ★ Ruling 2.12.2026 („Nein, das ist nicht richtig"): verdeckt in einer Support Zone ist nur eine Bakhm-Slot-Surprise eine Surprise — keine von Rha'Bi gelegte Karte.
+  return engine.istBakhmSlotSurprise(inst);
 }
 
 /** Alle verdeckten, unbekannten Surprises auf der Brettseite des Gegners `oi`. */
@@ -65,7 +66,7 @@ module.exports = {
     if (ziel.surpriseHost) {
       engine._broadcastEvent('play_zone_animation', {
         type: 'ruse_peek', zoneType: 'board', owner: ziel.surpriseHost.owner, heroIdx: -1, zoneSlot: -1, duration: DAUER_MS,
-        targets: [{ owner: ziel.surpriseHost.owner, heroIdx: ziel.surpriseHost.heroIdx, zoneType: 'surprise' }],
+        targets: [{ owner: ziel.surpriseHost.owner, heroIdx: ziel.surpriseHost.heroIdx, ...(ziel.surpriseHost.zoneSlot >= 0 ? { zoneSlot: ziel.surpriseHost.zoneSlot } : { zoneType: 'surprise' }) }],   // Bakhm-Slot: Support-Slot
         originOwner: chain[myIndex].heroOwner ?? chain[myIndex].casterOwner ?? pi, originHeroIdx: chain[myIndex].casterHeroIdx ?? chain[myIndex].heroIdx ?? 0, originZoneSlot: -1,
       });
       await engine._delay(700);

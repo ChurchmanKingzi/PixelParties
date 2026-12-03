@@ -1643,6 +1643,13 @@ function MainMenu() {
         setScreen('campaign');
         return;
       }
+      // ── Pixel Academy (Story-Kampagne, Testfassung): dreimal die 2 ──
+      if (cheatBufRef.current.slice(-3) === '222') {
+        cheatBufRef.current = '';
+        if (window.playSFX) window.playSFX('ui_click');
+        setScreen('academy');
+        return;
+      }
       if (cheatBufRef.current !== '12345') return;
       cheatBufRef.current = '';
       try {
@@ -2747,12 +2754,13 @@ function ProfileScreen() {
   const [emailStage, setEmailStage] = useState('idle'); // 'idle' | 'code'
   const [emailBusy, setEmailBusy] = useState(false);
   const [emailEditing, setEmailEditing] = useState(false);
+  const [emailPw, setEmailPw] = useState('');   // aktuelles Passwort: nötig, um eine bestehende E-Mail zu ersetzen
 
   const requestEmailCode = async () => {
     if (!emailInput.trim()) { notify('Enter an email address', 'error'); return; }
     setEmailBusy(true);
     try {
-      const data = await api('/profile/email/request', { method: 'POST', body: JSON.stringify({ email: emailInput.trim() }) });
+      const data = await api('/profile/email/request', { method: 'POST', body: JSON.stringify({ email: emailInput.trim(), currentPassword: emailPw }) });
       setEmailInput(data.email); setEmailStage('code'); setEmailCode('');
       notify('Verification code sent — check your inbox.', 'success');
     } catch (e) { notify(e.message, 'error'); }
@@ -2764,7 +2772,7 @@ function ProfileScreen() {
     try {
       const data = await api('/profile/email/confirm', { method: 'POST', body: JSON.stringify({ email: emailInput.trim(), code: emailCode.trim() }) });
       setUser(data.user);
-      setEmailStage('idle'); setEmailEditing(false); setEmailCode(''); setEmailInput('');
+      setEmailStage('idle'); setEmailEditing(false); setEmailCode(''); setEmailInput(''); setEmailPw('');
       notify('Email verified!', 'success');
     } catch (e) { notify(e.message, 'error'); }
     setEmailBusy(false);
@@ -3077,7 +3085,7 @@ function ProfileScreen() {
   const changePassword = async () => {
     if (!oldPw || !newPw) { notify('Fill in all password fields', 'error'); return; }
     if (newPw !== confirmPw) { notify('New passwords do not match', 'error'); return; }
-    if (newPw.length < 3) { notify('New password must be 3+ characters', 'error'); return; }
+    if (newPw.length < 8) { notify('New password must be 8+ characters', 'error'); return; }
     setPwSaving(true);
     try {
       await api('/profile/password', { method: 'POST', body: JSON.stringify({ oldPassword: oldPw, newPassword: newPw }) });
@@ -3707,6 +3715,11 @@ function ProfileScreen() {
                     <input className="input" type="email" placeholder="your@email.com" value={emailInput}
                       onChange={e => setEmailInput(e.target.value)} style={{ flex: 1 }}
                       onKeyDown={e => e.key === 'Enter' && requestEmailCode()} />
+                    {user.email && emailEditing && (
+                      <input className="input" type="password" placeholder="current password" value={emailPw}
+                        onChange={e => setEmailPw(e.target.value)} style={{ flex: 1 }} autoComplete="current-password"
+                        onKeyDown={e => e.key === 'Enter' && requestEmailCode()} />
+                    )}
                     <button className="btn" style={{ padding: '8px 18px', fontSize: 11, whiteSpace: 'nowrap' }}
                       onClick={requestEmailCode} disabled={emailBusy}>{emailBusy ? '...' : 'SEND CODE'}</button>
                     {user.email && emailEditing && (
@@ -5907,16 +5920,20 @@ function VsCpuKachel({ farbe, zufall, disabled, onClick, bild, name, fuss, klass
       style={{ '--kachel-farbe': farbe }}
       onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
       {zusatz}
-      <div className="vscpu-bild" style={{ '--glanz-verzug': verzug }}>
+      {/* ★ KLICK-BUG (Random Opponent): Innen wird staendig umgebaut — das Zufalls-Portraet (`key={idx}`) alle 120 ms beim Hover, der Wuerfel (`key={wurf.n}`)
+          alle 400 ms. Ein Klick besteht aus Maus-runter und Maus-hoch; ist das Element unter dem Zeiger dazwischen ersetzt worden, kommt am Button kein
+          `click` an (mitunter zig Versuche noetig). Darum faengt der Button selbst alle Mausereignisse: der Inhalt ist rein Anzeige (`pointer-events: none`,
+          wird vererbt). Hover (`onMouseEnter/Leave`) bleibt am Button. */}
+      <div className="vscpu-bild" style={{ '--glanz-verzug': verzug, pointerEvents: 'none' }}>
         {bild(hover && !disabled)}
         <span className="vscpu-bild-vignette" aria-hidden="true" />
         <GlanzBand klasse="vscpu-glanz" />
         {stempel && <span className="vscpu-stempel">{stempel}</span>}
       </div>
-      <div className="vscpu-name-band">
+      <div className="vscpu-name-band" style={{ pointerEvents: 'none' }}>
         <div className="vscpu-name orbit-font">{name}</div>
       </div>
-      <div className="vscpu-fuss">{fuss}</div>
+      <div className="vscpu-fuss" style={{ pointerEvents: 'none' }}>{fuss}</div>
     </button>
   );
 }
@@ -6226,12 +6243,6 @@ function SingleplayerScreen() {
   // CPU battle socket listeners
   useEffect(() => {
     const onGameState = (state) => {
-      console.log('[SP game_state recv]', {
-        roomId: state?.roomId,
-        isCpuBattle: state?.isCpuBattle,
-        turn: state?.turn,
-        hasResult: !!state?.result,
-      });
       if (state.isCpuBattle) {
         cpuBattleRoom.current = state.roomId;
         setCpuBattleState(state);
@@ -6273,8 +6284,6 @@ function SingleplayerScreen() {
       const mode = cpuBattleState.cpuBgm ? 'battle:' + cpuBattleState.cpuBgm : 'battle';
       if (window.__ppBgmLast !== mode) {
         window.__ppBgmLast = mode;
-        console.log('[bgm] SP-Zustand: cpuBgm =',
-          JSON.stringify(cpuBattleState.cpuBgm), '→ Modus', mode);
       }
       setBgmMode(mode);
     }

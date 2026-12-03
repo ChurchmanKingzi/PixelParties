@@ -1,0 +1,187 @@
+{
+ "facts": {
+  "ashdown_x_hale_pause": {
+   "who": "ashdown",
+   "cat": "event",
+   "deep": false,
+   "text": "At the first Lore roll call she stopped at the name Hale and read the next name too fast."
+  },
+  "viktor_x_watches_ashdown": {
+   "who": "viktor",
+   "cat": "habit",
+   "deep": false,
+   "text": "He came to the first Lore class only, sat at the back, and watched the professor, not the slides."
+  },
+  "rowan_x_umbra_fence": {
+   "who": "rowan",
+   "cat": "event",
+   "deep": false,
+   "text": "He has walked up to the Umbra House fence."
+  },
+  "teobalt_x_measured_umbra": {
+   "who": "teobalt",
+   "cat": "event",
+   "deep": false,
+   "text": "He measured Umbra House's roofline with a pencil at arm's length, three ways: level."
+  },
+  "rowan_x_yearbook_cut": {
+   "who": "rowan",
+   "cat": "event",
+   "deep": false,
+   "text": "In volume three of the yearbook he found the Umbra House page with four students cut out, and a housemaster cut from the staff page: '—nder Hale, Archaeology, Housemaster'."
+  },
+  "rowan_x_courier_index": {
+   "who": "rowan",
+   "cat": "event",
+   "deep": false,
+   "text": "In the bound Caldera Courier from nine years ago four issues are cut out, but the index still lists them, among them 'Umbra expedition delayed by weather'."
+  },
+  "tariq_x_conservation": {
+   "who": "tariq",
+   "cat": "event",
+   "deep": false,
+   "text": "He says A. Hale's survey report has been \"in conservation\" for nine years."
+  },
+  "chuck_x_umbra_roof": {
+   "who": "chuck",
+   "cat": "opinion",
+   "deep": false,
+   "text": "Asked about Umbra House: \"Good house. Bad roof.\" Then he changed the subject."
+  },
+  "josie_x_doubles_viktor": {
+   "who": "josie",
+   "cat": "habit",
+   "deep": false,
+   "text": "She pours Viktor Hale's drinks on the house and tears up his tabs."
+  },
+  "pawnbroker_x_four_on_the_boat": {
+   "who": "pawnbroker",
+   "cat": "event",
+   "deep": false,
+   "text": "Nine years ago four students took the Saturday ferry in a hurry; one pawned an old card for the fare."
+  }
+ },
+ "sources": [
+  {
+   "key": "ashdown_x_hale_pause",
+   "scene": "umb_rollcall",
+   "file": "56-arc1-closed.js",
+   "day": 3,
+   "from": "09:00",
+   "to": "10:30",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Wahl 'Watch Professor Ashdown' (pünktlich); zu spät: Ed erzählt es auf den Stufen",
+   "note": "k47: Arc 1 'Closed' (S04–S11)"
+  },
+  {
+   "key": "viktor_x_watches_ashdown",
+   "scene": "umb_rollcall",
+   "file": "56-arc1-closed.js",
+   "day": 3,
+   "from": "09:00",
+   "to": "10:30",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Wahl 'Watch the boy at the back'",
+   "note": "k47: Arc 1 'Closed' (S04–S11)"
+  },
+  {
+   "key": "rowan_x_umbra_fence",
+   "scene": "umb_fence",
+   "file": "56-arc1-closed.js",
+   "day": 4,
+   "from": "08:00",
+   "to": "18:00",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "erster Besuch am Zaun (Stelle 'The gate in the fence' oder über Teobalt)",
+   "note": "k47: Arc 1 'Closed' (S04–S11)"
+  },
+  {
+   "key": "teobalt_x_measured_umbra",
+   "scene": "umb_teobalt_roof",
+   "file": "56-arc1-closed.js",
+   "day": 4,
+   "from": "14:00",
+   "to": "17:00",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Teobalt am Tor, Tag 4–7 nachmittags",
+   "note": "k47: Arc 1 'Closed' (S04–S11)"
+  },
+  {
+   "key": "rowan_x_yearbook_cut",
+   "scene": "umb_yearbook",
+   "file": "56-arc1-closed.js",
+   "day": 4,
+   "from": "08:00",
+   "to": "22:00",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Bibliothek, Stelle 'The yearbooks, west window'",
+   "note": "k47: Arc 1 'Closed' (S04–S11)"
+  },
+  {
+   "key": "rowan_x_courier_index",
+   "scene": "umb_courier",
+   "file": "56-arc1-closed.js",
+   "day": 4,
+   "from": "08:00",
+   "to": "22:00",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "im Anschluss ans Jahrbuch oder Stelle 'Bound volumes of the Courier'",
+   "note": "k47: Arc 1 'Closed' (S04–S11)"
+  },
+  {
+   "key": "tariq_x_conservation",
+   "scene": "umb_tariq",
+   "file": "56-arc1-closed.js",
+   "day": 4,
+   "from": "14:00",
+   "to": "18:00",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "nach dem Katalog, wenn Tariq an der Archivtür steht",
+   "note": "k47: Arc 1 'Closed' (S04–S11)"
+  },
+  {
+   "key": "chuck_x_umbra_roof",
+   "scene": "umb_chuck_roof",
+   "file": "56-arc1-closed.js",
+   "day": 5,
+   "from": "10:30",
+   "to": "10:45",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Ende von Card Design Basics (Tag 5) oder Story Hour ab Tag 15; nur mit Wissen um Umbra House",
+   "note": "k47: Arc 1 'Closed' (S04–S11)"
+  },
+  {
+   "key": "josie_x_doubles_viktor",
+   "scene": "umb_mulligan",
+   "file": "56-arc1-closed.js",
+   "day": 6,
+   "from": "18:00",
+   "to": "21:30",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Wahl 'Why does he drink free?' (Samstag Tag 6/13/20)",
+   "note": "k47: Arc 1 'Closed' (S04–S11)"
+  },
+  {
+   "key": "pawnbroker_x_four_on_the_boat",
+   "scene": "umb_pawn",
+   "file": "56-arc1-closed.js",
+   "day": 6,
+   "from": "10:00",
+   "to": "17:00",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Nachfragen 'Whose was it?' und 'They?'",
+   "note": "k47: Arc 1 'Closed' (S04–S11)"
+  }
+ ],
+ "rel": []
+}

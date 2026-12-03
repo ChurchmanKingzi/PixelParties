@@ -1,0 +1,206 @@
+// ═══════════════════════════════════════════
+//  CARD EFFECT: „Fern, the Liberated Fairy"
+//  Ascended Hero — 600 HP, 60→100 ATK, PP MBS1 — BANNED
+//  Startfähigkeiten: Charme 3, Friendship 3
+//
+//  AUFSTIEG: „You must play this Hero from your hand on top of a 'Fern, the Ship Slave'
+//   you control by sending 3 Artifacts equipped to your other Heroes to the discard pile."
+//   Ablauf: alle 3 Ausrüstungen in EINER abbrechbaren Wahl (`chooseAscensionCost`, VOR Reaktionsfenster/Flug —
+//   der Gegner sieht bis zur Bestätigung nichts, auch keine Markierungen: `geheimeWahl`), dann gehen sie
+//   gleichzeitig in die Ablage (`payAscensionCost`).
+//  Ascension Bonus: Charme ODER Friendship wählen, bis zu 3 Kopien aus den eigenen Karten anlegen
+//   (`performAscensionBonus`, wie Arthor).
+//
+//  EFFEKT (frei, einmal pro Zug — gemeinsamer Schlüssel für Anlegen UND Lösen):
+//   „You may once per turn equip this Hero to another Hero you control as an Artifact OR unequip
+//    it and place it back into its original Hero Zone. While this Hero is equipped to another
+//    Hero, that Hero is immune to negative status effects and takes half damage from Attacks and
+//    Spells. When this equipped Artifact would be sent to the discard pile, place this Hero back
+//    into its original Hero Zone."
+//
+//  BAUFORM — alles Mechanische steht in `_fern-liberated-shared.js` (Anlegen/Zurücklegen, verwaister
+//  Heimatplatz). Hier:
+//  • Heldeneffekt in der Heldenzone = ANLEGEN (Wirt wählen); als angelegte Karte = LÖSEN. Beide
+//    Fälle über denselben Skript-Haken: `ctx.cardZone` sagt, wo Fern gerade liegt. Die Engine
+//    zeigt den Effekt des angelegten Helden als Option am Wirt (Vorbild Initiation Ritual).
+//  • „immune to negative status effects": Skript-Flag `immuneToNegativeStatuses` — die Engine
+//    liest es NUR bei Support-Zonen-Instanzen, also genau solange Fern angelegt ist.
+//  • „takes half damage from Attacks and Spells": `beforeDamage`, aufgerundet, nur wenn Fern
+//    in einer Support Zone liegt und der Wirt das Ziel ist; Schadenstyp 'attack' bzw. '…spell'.
+//  • „Abilities disabled, Equips disabled (fallen nicht ab), Attachments + Creatures laufen weiter":
+//    leerer Heimatplatz — siehe `runHooks`-Tor in `_engine.js` und den Kopf des Shared-Moduls.
+// ═══════════════════════════════════════════
+
+const { targetsFor, permanentHeroes } = require('./_ability-cost-shared');
+const shared = require('./_fern-liberated-shared');
+
+const CARD_NAME = shared.CARD_NAME;
+const BASIS_NAME = 'Fern, the Ship Slave';
+const ANZAHL = 3;
+
+/** Die „anderen Helden", deren Ausrüstungen den Preis zahlen können: dauerhaft kontrolliert, ohne den Aufsteiger selbst. */
+function andereHelden(engine, pi, heroIdx, hs) {
+  return () => permanentHeroes(engine, pi)
+    .filter(h => !(h.physOwner === hs && h.heroIdx === heroIdx))
+    .map(h => ({ physOwner: h.physOwner, heroIdx: h.heroIdx }));
+}
+
+/** Zahlbare Ausrüstungen („Artifacts equipped to your other Heroes"). */
+function zahlbar(engine, pi, heroIdx, hs) {
+  return targetsFor(engine, pi, heroIdx, ['equip'], andereHelden(engine, pi, heroIdx, hs))
+    .filter(t => !t.cardInstance?.counters?._fernAusgeruestet);
+}
+
+module.exports = {
+  // ── AUFSTIEG ────────────────────────────────────────────────────
+  // „on top of a 'Fern, the Ship Slave' you control" steckt in der Formlinie (`getAscendedFormsFor`);
+  // hier: mindestens 3 zahlbare Ausrüstungen an den anderen Helden. Geprüft VOR dem Hand-Splice —
+  // ein abgelehnter Aufstieg frisst die Karte also nicht.
+  // Die Bedingung hängt am Brett (Ausrüstungen anderer Helden), nicht an einem Zähler am Helden: die Engine meldet sie dem Client live (`getAscensionSkipTargets`).
+  ascensionConditionLive: true,
+  ascensionCondition(gs, pi, heroIdx, engine, hs) {
+    const seite = hs ?? pi;
+    if (gs.players[seite]?.heroes?.[heroIdx]?.name !== BASIS_NAME) return false;
+    return zahlbar(engine, pi, heroIdx, seite).length >= ANZAHL;
+  },
+
+  /**
+   * Der Preis, Teil 1 — die Wahl: alle 3 Ausrüstungen auf EINMAL in einer Zielwahl, abbrechbar. Läuft vor allem, was der Gegner sehen kann
+   * (`chooseAscensionCost` in `performAscension`); die Zielwahl ist für ihn eine leere Hülle, die markierten Ziele werden ihm nicht gezeigt (`geheimeWahl`).
+   * Rückgabe: die gewählten Ausrüstungs-Instanzen — oder null (Abbruch: Karte bleibt auf der Hand, nichts ist geschehen).
+   */
+  async chooseAscensionCost(engine, pi, heroIdx, hs) {
+    const seite = hs ?? pi;
+    const ziele = zahlbar(engine, pi, heroIdx, seite);
+    if (ziele.length < ANZAHL) return null;
+    const gewaehlt = await engine.promptEffectTarget(pi, ziele, {
+      title: CARD_NAME,
+      description: `Choose ${ANZAHL} Artifacts equipped to your other Heroes to send to the discard pile.`,
+      confirmLabel: '📤 Send',
+      confirmClass: 'btn-danger',
+      cancellable: true,
+      cancelLabel: '✕ Cancel',
+      maxTotal: ANZAHL,
+      minRequired: ANZAHL,
+      exclusiveTypes: false,
+      redSelect: true,
+      previewCardName: CARD_NAME,
+      geheimeWahl: true,
+      source: CARD_NAME,
+      _fernKosten: true,
+    });
+    if (!Array.isArray(gewaehlt) || gewaehlt.length < ANZAHL) return null;
+    const insts = gewaehlt.map(id => ziele.find(t => t.id === id)?.cardInstance).filter(Boolean);
+    return insts.length === ANZAHL ? insts : null;
+  },
+
+  /** Der Preis, Teil 2: die drei gewählten Ausrüstungen gehen GLEICHZEITIG in die Ablage. */
+  async payAscensionCost(engine, pi, heroIdx, hs, gewaehlt) {
+    const insts = (Array.isArray(gewaehlt) ? gewaehlt : []).filter(i => i && i.zone === 'support');   // eine Reaktion kann eine Ausrüstung inzwischen weggenommen haben
+    await Promise.all(insts.map(inst => engine.sendBoardCardToDiscard(inst, { source: CARD_NAME, sourceOwner: pi })));
+    engine.sync();
+    await engine._delay(350);
+  },
+
+  // Ascension Bonus: „Charme ODER Friendship, bis zu 3 Kopien aus den eigenen Karten anlegen".
+  async onAscensionBonus(engine, pi, heroIdx, hs) {
+    await engine.performAscensionBonus(pi, heroIdx, ['Charme', 'Friendship'], hs);
+  },
+
+  // ── LAUFENDER EFFEKT ────────────────────────────────────────────
+  // `activeIn: ['hero']`: auch als angelegte Karte (`treatAsEquip`) laufen die Haken aus der Support Zone.
+  activeIn: ['hero'],
+  heroEffect: true,
+
+  // „While equipped … that Hero is immune to negative status effects" — gelesen von `heroHasStatusImmunityAttachment`.
+  immuneToNegativeStatuses: true,
+
+  canActivateHeroEffect(ctx) {
+    const engine = ctx._engine;
+    const pi = ctx.cardOwner;
+    // Angelegt: lösen — geht immer, solange der Heimatplatz leer wartet (sonst fällt `zurueck` auf die Ablage zurück).
+    if (ctx.cardZone === 'support') return shared.istAusgeruestet(ctx.card);
+    // In der Heldenzone: anlegen — nur in der eigenen Spalte, mit einem Wirt.
+    const feld = ctx.cardHeroOwner ?? pi;
+    if (feld !== pi) return false;
+    const hero = ctx.attachedHero ?? engine.gs.players[feld]?.heroes?.[ctx.cardHeroIdx];
+    if (!hero?.name || hero.hp <= 0) return false;
+    return shared.moeglicheWirte(engine, pi, ctx.cardHeroIdx).length > 0;
+  },
+
+  async onHeroEffect(ctx) {
+    const engine = ctx._engine;
+    const gs = engine.gs;
+    const pi = ctx.cardOwner;
+
+    // ── Lösen: Fern liegt als Ausrüstung am Wirt ──
+    if (ctx.cardZone === 'support') {
+      const inst = ctx.card;
+      if (!inst) return false;
+      return await shared.zurueck(engine, inst, { grund: 'unequipped' });
+    }
+
+    // ── Anlegen: Wirt wählen ──
+    const heimIdx = ctx.cardHeroIdx;
+    const hero = gs.players[pi]?.heroes?.[heimIdx];
+    if (!hero?.name || hero.hp <= 0) return false;
+    const wirte = shared.moeglicheWirte(engine, pi, heimIdx);
+    if (wirte.length === 0) return false;
+
+    let wirt = wirte[0];
+    if (wirte.length > 1) {
+      const ziele = wirte.map(w => ({
+        id: `hero-${pi}-${w.heroIdx}`, type: 'hero', owner: pi, heroIdx: w.heroIdx, cardName: w.heroName,
+      }));
+      const gewaehlt = await engine.promptEffectTarget(pi, ziele, {
+        maxTotal: 1,
+        title: CARD_NAME,
+        description: 'Choose another Hero you control to equip this Hero to.',
+        confirmLabel: '🧚 Equip!',
+        confirmClass: 'btn-info',
+        cancellable: true,
+        exclusiveTypes: false,
+        maxPerType: { hero: 1 },
+        greenSelect: true,
+        previewCardName: CARD_NAME,
+      });
+      if (!gewaehlt || gewaehlt.length === 0) return false;
+      const z = ziele.find(t => t.id === gewaehlt[0]);
+      wirt = wirte.find(w => w.heroIdx === z?.heroIdx);
+      if (!wirt) return false;
+    }
+
+    // Resistance & Co. fangen das Anlegen auf den Wirt ab (wie Initiation Ritual); der Einsatz ist dann verbraucht.
+    if (await engine.heroNonDamageEffectBlocked(pi, wirt.heroIdx, 'equip', { sourceOwner: pi, source: CARD_NAME })) {
+      engine.sync();
+      return true;
+    }
+    const inst = await shared.ausruesten(engine, pi, heimIdx, wirt.heroIdx, wirt.slot);
+    return !!inst;
+  },
+
+  // ── Halber Schaden für den Wirt ──
+  hooks: {
+    beforeDamage: (ctx) => {
+      if (ctx.cardZone !== 'support') return;                        // nur angelegt
+      const host = ctx.attachedHero;
+      if (!host || ctx.target !== host) return;
+      const typ = String(ctx.type || '');
+      if (!(typ === 'attack' || typ.includes('spell'))) return;       // „Attacks and Spells"
+      if (!(ctx.amount > 0)) return;
+      ctx.setAmount(Math.ceil(ctx.amount / 2), { kette: { mul: 0.5 } });   // Halbieren = Senkung (Ricochet-Kettenbetrag)
+    },
+  },
+
+  // ── CPU ──
+  // Aufstiegs-Preis: die CPU nimmt die ersten drei zahlbaren Ausrüstungen (die Wahl ist abbrechbar, würde sie sonst ablehnen).
+  cpuResponse(engine, kind, promptData) {
+    if (kind !== 'effectTarget' || !promptData?.config?._fernKosten) return undefined;
+    return (promptData.validTargets || []).filter(t => !t.ineligible).slice(0, ANZAHL).map(t => t.id);
+  },
+  // Die CPU legt Fern an, sobald sie angeschlagen ist (unter 60 % der Leben) — der Wirt bekommt den halben Schaden.
+  cpuShouldUseHeroEffect(engine, pi, hi) {
+    const h = engine.gs.players[pi]?.heroes?.[hi];
+    return !!h?.name && h.maxHp > 0 && h.hp / h.maxHp < 0.6;
+  },
+};

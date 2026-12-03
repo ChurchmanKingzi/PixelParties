@@ -264,7 +264,7 @@ async function _zahleTribut(ctx) {
     if (da) {
       // W19a: ein Alice-Stapel (mehrere Karten in EINER Zone) ist EIN Ziel (der Client klickt Zonen): Anklicken gibt alle seine Kreaturen zurück.
       da._insts.push(c.inst);
-      da._meta.level += c.level || 0; da._meta.maxHp += c.maxHp || 0;
+      da._meta.level += c.level || 0; da._meta.maxHp += c.maxHp || 0;   // engine-direkt-ok: Zielliste: Summe für die Anzeige (_meta), kein Spielwert
       continue;
     }
     targets.push({

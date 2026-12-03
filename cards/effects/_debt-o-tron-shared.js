@@ -12,25 +12,34 @@
 //   1. „Kent, the Indebted Apprentice" — „If you spend Gold on a card
 //      or effect while you have 0 or more Gold, you may spend up to 20
 //      Gold more than you own, going into negative Gold."
-//      → Kreditrahmen KENT_OVERDRAFT, aber NUR solange das Gold noch
-//        >= 0 ist. Wer schon im Minus steht, kann ueber Kent nicht
-//        weiter ins Minus (Als Bestaetigung 16.8.: der Rahmen gilt
-//        PRO ZAHLUNG, nicht pro Zug — dank der >= 0-Bedingung kommt
-//        man ohnehin nur einmal je Solvenz-Phase dazu).
+//      → Kreditrahmen KENT_OVERDRAFT je Zahlung, aber NUR, wenn das
+//        Gold zu Beginn der Zahlung >= 0 ist (Ruling des Spielgestalters
+//        2.12.2026; 5 Gold → bis 25 zahlbar, −20). Im Minus gibt Kent
+//        keinen Kredit: Kosten > 0 sind unbezahlbar, Kosten 0 (die
+//        Modelle unten) bleiben spielbar. ERSETZT die „Korrektur 16.8."
+//        (Kredit je Zahlung auch aus dem Minus, −10 → bis −30) — siehe
+//        `goldOverdraftLimit` / `_goldBoden` / `canAffordGold` /
+//        `_payCardCost` in `_engine.js` und den Kopfkommentar von
+//        `kent-the-indebted-apprentice.js`.
 //
 //   2. „Debt-O-Tron Damage Fees" — „You may play this Artifact while
 //      you don't have enough Gold to pay for it (even while your Gold
 //      is negative)."
 //      → gilt NUR fuer diese eine Karte, dafuer ohne Obergrenze und
-//        auch aus dem Minus heraus. Vertrag: `selfGoldOverdraft`.
+//        auch aus dem Minus heraus (eigener Kartentext, vom Kent-Ruling
+//        2.12.2026 unberuehrt). Vertrag: `selfGoldOverdraft`. Sie ist
+//        damit der EINZIGE Weg, im Minus noch Gold auszugeben.
 //
 //  ── DER MESSWERT „spent in excess of your current Gold" ───────
 //  Drei Modelle skalieren daran. Als Ruling 16.8. (bestaetigt):
 //      Ueberziehung = Betrag − max(0, Gold VOR der Zahlung)
 //  Also der Teil der Zahlung, den vorhandenes Gold nicht gedeckt hat.
 //    · 5 Gold, 25 bezahlt  → 20  (zwei Zehnerschritte)
-//    · −5 Gold, 10 bezahlt → 10  (ein Zehnerschritt)
-//  Bei Start >= 0 ist das genau der resultierende Minusbetrag.
+//    · −5 Gold, 10 bezahlt → 10  (ein Zehnerschritt; seit dem Kent-
+//      Ruling 2.12.2026 nur noch ueber Damage Fees moeglich)
+//  Bei Start >= 0 ist das genau der resultierende Minusbetrag. Da Kent
+//  nur ab >= 0 Kredit gibt, ist die Ueberziehung einer Kent-Zahlung
+//  hoechstens 20 (zwei Schritte).
 //
 //  ── WAS NEGATIVES GOLD SONST BERUEHRT ─────────────────────────
 //  · `actionGainGold` addiert ohne Klemme — Rundeneinkommen tilgt
@@ -51,7 +60,7 @@ const { usesLeft, spendUse, charges } = require('./_charges');
 // Schluessel des gemeinsamen Rundenzaehlers fuer alle Debt-O-Tron-Modelle.
 const DEBT_USE_KEY = 'debtTrig';
 
-/** Kents Kreditrahmen je Zahlung. */
+/** Kents Kreditrahmen je Zahlung — nur bei Gold >= 0 zu Beginn der Zahlung (Ruling 2.12.2026). */
 const KENT_OVERDRAFT = 20;
 const KENT = 'Kent, the Indebted Apprentice';
 const ARCHETYPE = 'Debt-O-Tron';

@@ -18,7 +18,7 @@ const CARD_NAME = 'Broghan, the Frozen Guardian of the North';
 function applyFreezeImmunity(hero) {
   if (!hero) return;
   if (!hero.statuses) hero.statuses = {};
-  hero.statuses.freeze_immune = { source: CARD_NAME, innate: true };
+  hero.statuses.freeze_immune = { source: CARD_NAME, innate: true };   // engine-direkt-ok: eigener Heldeneffekt (angeborener Stempel, W8-Abgleich)
 }
 
 /**
@@ -34,7 +34,7 @@ function abgleichen(ctx) {
   const hero = engine?.gs?.players?.[pi]?.heroes?.[hi];
   if (!hero?.name || hero.hp <= 0) return;
   if (engine._isHeroEffectSilenced(pi, hi)) {
-    if (hero.statuses?.freeze_immune?.source === CARD_NAME) { delete hero.statuses.freeze_immune; engine.sync?.(); }
+    if (hero.statuses?.freeze_immune?.source === CARD_NAME) { delete hero.statuses.freeze_immune; engine.sync?.(); }   // engine-direkt-ok: eigener Stempel ruht (W8)
   } else if (!hero.statuses?.freeze_immune) {
     applyFreezeImmunity(hero);
   }
@@ -170,7 +170,7 @@ module.exports = {
     // Unfreezable-Marke ab (H01-heroes-02).
     onIdentityLost: (ctx) => {
       const hero = ctx.gameState.players[ctx.cardOriginalOwner]?.heroes?.[ctx.cardHeroIdx];
-      if (hero?.statuses?.freeze_immune?.source === CARD_NAME) delete hero.statuses.freeze_immune;
+      if (hero?.statuses?.freeze_immune?.source === CARD_NAME) delete hero.statuses.freeze_immune;   // engine-direkt-ok: Aufräumen — Gestalt verloren
     },
   },
 };

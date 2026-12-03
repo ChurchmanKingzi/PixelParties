@@ -651,14 +651,14 @@ async function reviveCreature(engine, pi, chosen) {
   // Token-Zaehler VOR den Eintritts-Hooks setzen: der Loader entscheidet
   // ueber `_effectOverride`, welches Skript die Karte ueberhaupt hat.
   if (tokenState) {
-    Object.assign(newInst.counters, {
+    Object.assign(newInst.counters, {   // engine-direkt-ok: Token-Zustand der neu angelegten (wiederbelebten) Instanz
       ...tokenState,
       _cardDataOverride: tokenState._cardDataOverride
         ? { ...tokenState._cardDataOverride } : undefined,
     });
-    newInst.counters.maxHp = maxHp;
+    newInst.counters.maxHp = maxHp;   // engine-direkt-ok: Startwerte der neu angelegten (wiederbelebten) Instanz
   }
-  newInst.counters.currentHp = reviveHp;
+  newInst.counters.currentHp = reviveHp;   // engine-direkt-ok: Startwerte der neu angelegten Instanz
   newInst.counters.isPlacement = 1;
   const ablageExtras = ab ? engine.ablageLandung(newInst, ab, 'place') : {};
 
@@ -691,7 +691,7 @@ async function removeElixir(engine, pi, perm) {
     ...(pilePs !== ps ? { toOwner: besitzerIdx } : {}),
   });
   if (idx >= 0) ps.permanents.splice(idx, 1);
-  pilePs.deletedPile.push('Elixir of Immortality');
+  engine.legeInStapel(pilePs, 'deleted', 'Elixir of Immortality');
   if (inst) engine.cardInstances = engine.cardInstances.filter(c => c.id !== inst.id);
   engine.log('permanent_removed', { card: 'Elixir of Immortality', player: ps.username });
   engine.sync();

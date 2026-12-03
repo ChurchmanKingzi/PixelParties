@@ -240,8 +240,7 @@ module.exports = {
           // `routeNegatedInitialCard`).
           engine.sync();
           await engine._delay(650);
-          if (!pilePs.deletedPile) pilePs.deletedPile = [];
-          pilePs.deletedPile.push(FIREBALL);
+          engine.legeInStapel(pilePs, 'deleted', FIREBALL, { still: true });
           engine.log('card_deleted', {
             player: ps.username, card: FIREBALL, source: CARD_NAME,
           });

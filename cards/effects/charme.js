@@ -207,6 +207,12 @@ module.exports = {
 //  LEVEL 1: Copy-activate opponent's ability
 // ═══════════════════════════════════════════
 
+// Geliehene Abilities unterliegen den Aktivierungssperren des AUSLEIHERS (er aktiviert sie): Distracting Crystal in seiner Hand bzw.
+// Hatusbal ohne zuruecklegbare Karte — dieselbe Pruefung wie an den Toren der eigenen Abilities.
+function zurueckmischGesperrt(engine, pi, script) {
+  return !!(script?.shufflesFromHandOrDiscardIntoDeck && engine?._handShuffleBackFullyBlocked?.(pi));
+}
+
 function _getOpponentActivatableAbilities(gs, pi, engine, host = null) {
   const oi = opponentOfGs(gs, pi);
   const ops = gs.players[oi];
@@ -222,6 +228,7 @@ function _getOpponentActivatableAbilities(gs, pi, engine, host = null) {
     if (!h?.name || h.hp <= 0) continue;
     const script = loadCardEffect(st.cardName);
     if (!script?.onEquipEffect) continue;
+    if (zurueckmischGesperrt(engine, pi, script)) continue;
     // HARTE Sperre pro NAME UND SPIELER (Als Reminder 5.8.): eine
     // Nutzung graut ALLE Kopien aus. Beide Seiten pruefen, wie bei den
     // uebrigen geborgten Abilities.
@@ -251,6 +258,9 @@ function _getOpponentActivatableAbilities(gs, pi, engine, host = null) {
       if (!script?.onActivate && !script?.onFreeActivate) continue;
       // Cannot copy another Charme
       if (abName === 'Charme') continue;
+      // Distracting Crystal / Hatusbal-Vollsperre beim AUSLEIHER: dieselbe Sperre wie fuer die eigene Ability (`getActivatableAbilities`,
+      // `getFreeActivatableAbilities`) — sonst lief eine geliehene Leadership trotz Kristall und mischte ihn sogar mit ins Deck.
+      if (zurueckmischGesperrt(engine, pi, script)) continue;
       // HOPT gate — applies to BOTH the original owner AND the borrower.
       // The engine's per-(name, player) keys are normally one-shot per
       // turn. Charme's borrow has to honour the lock from BOTH sides:

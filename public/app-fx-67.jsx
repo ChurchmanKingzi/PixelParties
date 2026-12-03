@@ -16,7 +16,7 @@
 //  ② STAPEL  (React-Baustein `PpStapelKanten`, siehe unten)
 //  ③ WACKELN + BLITZ  (`window.ppFx67Wackeln({ amp, dur })`, `window.ppFx67Blitz()`, `window.ppFx67Treffer(betrag)`, `window.ppFx67Landung(el, variante)`)
 //     Trailer `shakeAt`: je Stoß a = amp · (1 − dt/dur), x += round([1, −1, 0,7, −0,8][f % 4] · a), y += round([−0,6, 0,8, −1, 0,5][f % 4] · a), mehrere Stöße addieren sich. Hier: ganzzahliger `translate`
-//     auf `.board-center` (Brett) und den Welt-Schichten (Zahlen, HP-Balken, Effekte), nichts gedreht/skaliert, Klickziele bleiben (nur Optik, am Ende exakt zurück: `ppFxHalte/ppFxLoese`).
+//     auf den Kindern von `.board-center` (Brettebene, Effekte, Figuren-Hülle; NICHT auf dem Kasten selbst: er würde zum Bezugsblock der fixierten Figuren-Hülle) und den Welt-Schichten (Zahlen, HP-Balken, Effekte), nichts gedreht/skaliert, Klickziele bleiben (nur Optik, am Ende exakt zurück: `ppFxHalte/ppFxLoese`).
 //     Blitz `drawOverlay`: Vollbild-Aufhellung, 3 Bilder [1; 0,55; 0,25] Creme, Bayer-8×8-Dither (Zelle = Hero-Pixel), eine Kachel als Hintergrund — keine Leinwand je Bild.
 //     Auslöser (dosiert): schwere Treffer (Schaden ab 150, gestaffelt; Blitz ab 300), Kreaturen-Landung (Summon 10/0,4 s) und andere Kartenlandungen (6/0,22 s), Feuerball-Einschlag (16/0,5 s + Blitz),
 //     `play_screen_shake` der Engine (mittel 10/0,45 s, schwer 20/0,7 s) statt der weichen CSS-Fassung.
@@ -193,7 +193,11 @@
   root.ppFx67Wackeln = wackeln;
   function wackelZiele() {
     const l = [];
-    const b = document.querySelector('.board-center'); if (b) l.push(b);
+    // ★ Nicht `.board-center` selbst, sondern seine Kinder (Brettebene, Effekte unter den Figuren, Figuren-Hülle): Ein `translate` am Kasten macht ihn zum Bezugsblock der
+    // `position: fixed`-Figuren-Hülle (`.hero-sprite-huelle`, Fenster-Koordinaten) — während jedes Stoßes standen die Hero-Idle-Sprites um die Lage des Bretts
+    // im Fenster daneben (Befund: „beim Anlegen einer neuen Ability wackelt der Screen, und die Figuren sind versetzt"). So wackeln alle Teile mit demselben Wert,
+    // und die Hülle behält ihre Fenster-Lage samt Zuschnitt.
+    const b = document.querySelector('.board-center'); if (b) for (const k of b.children) l.push(k);
     const w = document.getElementById('pp-fx-welt-layer'); if (w) l.push(w);
     const z = document.getElementById('pp-fx67-schicht'); if (z) l.push(z);
     return l;

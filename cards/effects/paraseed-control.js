@@ -86,8 +86,8 @@ module.exports = {
       animationType: 'poison_splash',
     });
     if (!ok) return;
-    hero.maxHp = REVIVE_HP;
-    hero.hp = Math.min(hero.hp, REVIVE_HP);
+    hero.maxHp = REVIVE_HP;   // engine-direkt-ok: Teil der Wiederbelebung NACH dem Tor (`actionReviveHero`)
+    hero.hp = Math.min(hero.hp, REVIVE_HP);   // engine-direkt-ok: wie oben
 
     // 2. Dauerhafte Uebernahme.
     await engine.actionTakeHeroPermanently(pi, owner, heroIdx, {

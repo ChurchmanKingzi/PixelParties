@@ -102,11 +102,21 @@ module.exports = {
     const held = wirtsheld(engine, inst);
     if (!held?.name || held.hp <= 0) return false;
 
+    // Engine-direkt (1.12.2026): „take control of this Hero" ist eine Wirkung der Karte auf den Helden (kein laufender „while equipped"-Zustand) — dasselbe
+    // Tor wie jede Übernahme (`actionTakeHeroPermanently`, Charme: Resistance, Effekt-Immunität/Affected-Fenster, Spell-Immunität, Kontroll-Schutz; die
+    // Ausnahme „Karte in der Spalte des Helden" gilt über `source: inst`). Prallt sie ab, ist die Aktivierung verbraucht, der Held bleibt, wo er ist.
+    if (await engine.heroNonDamageEffectBlocked(oi, inst.heroIdx, 'control', { sourceOwner: pi, source: inst })) {
+      engine.log('ft_control_device_blocked', { player: gs.players[pi]?.username, hero: held.name });
+      engine.sync();
+      return true;
+    }
+    if (!held?.name || held.hp <= 0 || engine.heroSideOf(oi, held) === pi) return true;   // im Fenster gefallen / schon übernommen
+
     held.charmedBy = pi;
     held.charmedFromOwner = oi;
     held.charmedHeroIdx = inst.heroIdx;
     if (!held.statuses) held.statuses = {};
-    held.statuses.charmed = { controller: pi, appliedTurn: gs.turn, ohneSchutz: true, quelle: CARD_NAME };
+    held.statuses.charmed = { controller: pi, appliedTurn: gs.turn, ohneSchutz: true, quelle: CARD_NAME };   // engine-direkt-ok: Kontroll-Zustand selbst (Kontrollmechanik, kein Katalogstatus)
     engine._heldenStatusVerursacher?.(held.statuses.charmed, { appliedBy: pi });
     // Als Vorgabe 29.9.: keine Support-Zonen-Sperre im Kartentext → der
     // Kontrolleur darf beschwoeren und ausruesten (keine Abilities).
@@ -164,8 +174,7 @@ module.exports = {
             owner: pi, cardName: CARD_NAME, from: 'discard', to: 'deleted',
           });
           await engine._delay(420);
-          if (!ps.deletedPile) ps.deletedPile = [];
-          ps.deletedPile.push(CARD_NAME);
+          engine.legeInStapel(ps, 'deleted', CARD_NAME);
           // ★ Klang zum Loeschen (Als Hinweis 21.8.): der Flug allein
           //   war stumm. Der Loeschklang haengt am LOG-Eintrag
           //   `card_deleted`, nicht an einem `sfx`-Feld des Fluges —
@@ -187,7 +196,7 @@ module.exports = {
       engine.log('ft_control_device_upkeep', { player: ps.username, paid: false });
       if (held && held.charmedBy === pi && held.permaControlBy == null) {
         delete held.charmedBy; delete held.charmedFromOwner; delete held.charmedHeroIdx;
-        if (held.statuses?.charmed?.quelle === CARD_NAME) delete held.statuses.charmed;
+        if (held.statuses?.charmed?.quelle === CARD_NAME) delete held.statuses.charmed;   // engine-direkt-ok: Kontrolle endet (Aufräumen)
         delete held._kontrollRechte;
       }
       await engine.actionDestroyCard(

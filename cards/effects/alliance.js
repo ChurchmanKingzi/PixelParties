@@ -271,7 +271,7 @@ module.exports = {
       inst.counters.allyHeroIdx = wahl.heroIdx;
       // Anzeige-Spiegel (Abzeichen + Hover-Hervorhebung, siehe Kopf).
       inst.counters.buffs = inst.counters.buffs || {};
-      inst.counters.buffs.alliance = { with: wahl.cardName };
+      inst.counters.buffs.alliance = { with: wahl.cardName };   // engine-direkt-ok: Anzeige-Spiegel an der eigenen Karte
 
       engine.log('alliance_formed', {
         player: gs.players[pi]?.username,

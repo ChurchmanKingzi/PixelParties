@@ -229,8 +229,11 @@ module.exports = {
       }
     }
     const anhaengselFreigeben = async (umgezogen) => {
-      for (const { inst } of anhaengsel) {
+      const traeger = firstTarget.type === 'hero' ? engine.gs.players[firstTarget.owner]?.heroes?.[firstTarget.heroIdx] : null;
+      for (const { key, inst } of anhaengsel) {
         delete inst.counters._anhaengselZiehtUm;
+        // ★ Ruling 2.12.2026: ist der Status gar nicht gegangen (Resistance hat die Reinigung abgefangen, unheilbar …), bleibt auch sein Anhängsel liegen.
+        if (traeger?.statuses?.[key]) continue;
         // Kein Umzug → die Regel fuer geheilte Anhaengsel-Status greift:
         // Ablage des urspruenglichen Besitzers, mit Flug.
         if (!umgezogen && inst.zone === 'support') {
@@ -243,7 +246,7 @@ module.exports = {
     if (firstTarget.type === 'hero') {
       const hero = engine.gs.players[firstTarget.owner]?.heroes?.[firstTarget.heroIdx];
       if (hero?.statuses) {
-        actuallyRemoved = engine.cleanseHeroStatuses(hero, firstTarget.owner, firstTarget.heroIdx, removedStatuses, 'Tea') || [];
+        actuallyRemoved = await engine.cleanseHeroStatuses(hero, firstTarget.owner, firstTarget.heroIdx, removedStatuses, 'Tea', { sourceOwner: pi }) || [];   // Engine-direkt 1.12.2026: Quellen-Seite
       }
     } else if (firstTarget.type === 'equip') {
       const inst = engine.cardInstances.find(c =>

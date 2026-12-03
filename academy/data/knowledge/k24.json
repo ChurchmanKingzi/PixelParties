@@ -1,0 +1,235 @@
+{
+ "facts": {
+  "inya_x_bubbles_best": {
+   "who": "inya",
+   "cat": "opinion",
+   "text": "She thinks Bubbles, the Bouncy Bunny is the best hero ever printed, and will argue it.",
+   "deep": false
+  },
+  "fiona_x_wheel_dead": {
+   "who": "fiona",
+   "cat": "opinion",
+   "text": "She calls her deck the wheel because nothing on it stays dead.",
+   "deep": false
+  }
+ },
+ "sources": [
+  {
+   "key": "baylee_like_5",
+   "scene": "cgift_baylee",
+   "file": "49-card-gifts.js",
+   "day": 1,
+   "from": "18:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Erste Gabe einer Schlüssel-/Lieblingskarte oder eines Helden ihres Decks (Option „Give … a card.“)",
+   "note": "Kartengeschenk"
+  },
+  {
+   "key": "inya_x_bubbles_best",
+   "scene": "cgift_inya",
+   "file": "49-card-gifts.js",
+   "day": 1,
+   "from": "18:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Erste Gabe der Karte Bubbles, the Bouncy Bunny (Option „Give … a card.“)",
+   "note": "Kartengeschenk"
+  },
+  {
+   "key": "inya_x_rabbit_things",
+   "scene": "cgift_inya",
+   "file": "49-card-gifts.js",
+   "day": 1,
+   "from": "18:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Erste Gabe der Karte Cute Bunny (Option „Give … a card.“)",
+   "note": "Kartengeschenk"
+  },
+  {
+   "key": "rana_x_locust",
+   "scene": "cgift_rana",
+   "file": "49-card-gifts.js",
+   "day": 1,
+   "from": "18:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Erste Gabe der Karte Cybug LOCUST (Option „Give … a card.“)",
+   "note": "Kartengeschenk"
+  },
+  {
+   "key": "fiona_x_wheel_dead",
+   "scene": "cgift_fiona",
+   "file": "49-card-gifts.js",
+   "day": 1,
+   "from": "18:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Erste Gabe der Karte Serpentous Demon (Option „Give … a card.“)",
+   "note": "Kartengeschenk"
+  },
+  {
+   "key": "dmitri_like_6",
+   "scene": "cgift_dmitri",
+   "file": "49-card-gifts.js",
+   "day": 1,
+   "from": "18:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Erste Gabe einer Schlüssel-/Lieblingskarte oder eines Helden ihres Decks (Option „Give … a card.“)",
+   "note": "Kartengeschenk"
+  },
+  {
+   "key": "viktor_x_deck_under_rope",
+   "scene": "cgift_viktor",
+   "file": "49-card-gifts.js",
+   "day": 1,
+   "from": "18:00",
+   "to": "23:59",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Erste Kartengabe an die Figur (Option „Give … a card.“ in der Gesprächsstufen-Hülle)",
+   "note": "Kartengeschenk"
+  },
+  {
+   "key": "cas_like_3",
+   "scene": "cgift_cas",
+   "file": "49-card-gifts.js",
+   "day": 1,
+   "from": "18:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Erste Gabe einer Schlüssel-/Lieblingskarte oder eines Helden ihres Decks (Option „Give … a card.“)",
+   "note": "Kartengeschenk"
+  },
+  {
+   "key": "eloise_like_3",
+   "scene": "cgift_eloise",
+   "file": "49-card-gifts.js",
+   "day": 1,
+   "from": "18:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Erste Kartengabe an die Figur (Option „Give … a card.“ in der Gesprächsstufen-Hülle)",
+   "note": "Kartengeschenk"
+  },
+  {
+   "key": "pippa_x_cute_camera",
+   "scene": "cgift_pippa",
+   "file": "49-card-gifts.js",
+   "day": 1,
+   "from": "18:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Erste Gabe der Karte Cute Camera (Option „Give … a card.“)",
+   "note": "Kartengeschenk"
+  },
+  {
+   "key": "victoria_like_3",
+   "scene": "cgift_victoria",
+   "file": "49-card-gifts.js",
+   "day": 1,
+   "from": "18:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Erste Kartengabe an die Figur (Option „Give … a card.“ in der Gesprächsstufen-Hülle)",
+   "note": "Kartengeschenk"
+  },
+  {
+   "key": "georgie_8",
+   "scene": "cgift_georgie",
+   "file": "49-card-gifts.js",
+   "day": 1,
+   "from": "18:00",
+   "to": "23:59",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Erste Kartengabe an die Figur (Option „Give … a card.“ in der Gesprächsstufen-Hülle)",
+   "note": "Kartengeschenk"
+  },
+  {
+   "key": "georgie_x_dad_says",
+   "scene": "cgift_georgie",
+   "file": "49-card-gifts.js",
+   "day": 1,
+   "from": "18:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Erste Gabe der Karte Asriel, the Sapling Sacrificer (Option „Give … a card.“)",
+   "note": "Kartengeschenk"
+  },
+  {
+   "key": "georgie_like_7",
+   "scene": "cgift_georgie",
+   "file": "49-card-gifts.js",
+   "day": 1,
+   "from": "18:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Erste Gabe der Karte Icy Dragonegg (Option „Give … a card.“)",
+   "note": "Kartengeschenk"
+  },
+  {
+   "key": "anni_like_5",
+   "scene": "cgift_anni",
+   "file": "49-card-gifts.js",
+   "day": 1,
+   "from": "18:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Erste Gabe einer Schlüssel-/Lieblingskarte oder eines Helden ihres Decks (Option „Give … a card.“)",
+   "note": "Kartengeschenk"
+  },
+  {
+   "key": "freddie_x_mizune",
+   "scene": "cgift_freddie",
+   "file": "49-card-gifts.js",
+   "day": 1,
+   "from": "18:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Erste Gabe der Karte Silent Water Mizune (Option „Give … a card.“)",
+   "note": "Kartengeschenk"
+  },
+  {
+   "key": "freddie_x_aquatics_for_looks",
+   "scene": "cgift_freddie",
+   "file": "49-card-gifts.js",
+   "day": 1,
+   "from": "18:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Erste Gabe der Karte Aquatic Arrows (Option „Give … a card.“)",
+   "note": "Kartengeschenk"
+  },
+  {
+   "key": "branden_like_1",
+   "scene": "cgift_branden",
+   "file": "49-card-gifts.js",
+   "day": 1,
+   "from": "18:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Erste Gabe einer Schlüssel-/Lieblingskarte oder eines Helden ihres Decks (Option „Give … a card.“)",
+   "note": "Kartengeschenk"
+  }
+ ],
+ "rel": []
+}

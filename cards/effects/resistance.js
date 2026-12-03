@@ -18,6 +18,12 @@
 //  Schaden bleibt unberührt. Welle 7 gilt weiter: Resistance
 //  ruht bei Frost/Betäubung/„Abilities negiert".
 //
+//  ★ Rulings 2.12.2026: höchstens EIN Block je Karte/Effekt und Held —
+//  hat Resistance einen Teil abgefangen, prallt die ganze Wirkung dieser
+//  Auflösung am Helden ab (Merker `engine.resistanceAbfangMerken`, Folge-
+//  Teile fängt die Engine ohne Block ab). „cannot be negated" (`piercing`)
+//  geht durch. Anhängsel/Ausrüstung abräumen fragt 'unequip'.
+//
 //  Block counter tracked on gs._resistanceBlocks
 //  (keyed by "playerIdx:heroIdx") and reset each
 //  turn via onTurnStart. Multiple Resistance
@@ -28,18 +34,47 @@
 
 const CARD_NAME = 'Resistance';
 
+/**
+ * Würde Resistance am Helden (Brettseite `pi`, `heroIdx`) die nächste Nicht-Schaden-Wirkung abfangen? Ohne Nebenwirkung (kein Verbrauch, kein Log).
+ * Gemeinsamer Kern für das Abfangen selbst (`beforeHeroEffect`) und die Zahlungs-Probe der Engine (`heldWirkungWuerdeAbprallen`, Pet Snake).
+ * @returns {null|{ hero, level, used, zoneSlot, zoneKind }}
+ */
+function abfangBereit(engine, pi, heroIdx) {
+  const gs = engine.gs;
+  const hero = gs.players[pi]?.heroes?.[heroIdx];
+  if (!hero?.name || hero.hp <= 0) return null;
+  // ★ W7a (Al 14.10.2026): ein laufender Ability-Schutz — ruht bei Frost/Betäubung/„Abilities negiert" des Helden.
+  if (engine._isHeroAbilityPassiveSilenced(pi, heroIdx)) return null;
+  // Compute level + slot — 24.10.: echte Ability Zonen UND Support-Stapel (Xal)
+  const eintrag = engine.abilityStapelEintrag(pi, heroIdx, CARD_NAME);
+  const level = eintrag ? eintrag.namen.length : 0;
+  if (level === 0) return null;
+  // Check block budget
+  const used = gs._resistanceBlocks?.[`${pi}:${heroIdx}`] || 0;
+  const maxBlocks = level >= 3 ? Infinity : level;
+  if (used >= maxBlocks) return null;
+  return { hero, level, used, zoneSlot: eintrag ? eintrag.slot : -1, zoneKind: eintrag ? eintrag.art : 'ability' };
+}
+
 /** Der Status, wie er gerade auf dem Helden liegt (oder undefined). */
 function hero0Status(gs, pi, heroIdx, statusName) {
   return gs.players[pi]?.heroes?.[heroIdx]?.statuses?.[statusName];
 }
 
 module.exports = {
+  abfangBereit,
   activeIn: ['ability'],
   bypassStatusFilter: true, // Must fire even after the status is set on the hero
   // Lizbeth/Smugbeth: same `ps.abilityZones[heroIdx]` re-walk pattern
   // as Smugness — auto-mirror finds no Resistance on the borrower's
   // own slot and aborts. Phase 3 punch list.
   disableLizbethMirror: true,
+
+  // ★ 1.12.2026 (Pool-Befund Branden): ein abgefangener Status hat NIE gegolten. Resistance laeuft deshalb im Status-Fenster ZUERST und
+  // bricht es nach dem Abfangen ab (`ctx.cancel()`): kein „when a target is Burned/Poisoned/Frozen"-Zuhoerer (Luna Pele, Flamebathed/
+  // Swampborne Waflav, Fiona, Colored Snow …) und kein Reaktionsfenster sieht ihn mehr. Vorher zog Luna Pele fuer einen Burn, den
+  // Resistance danach verschluckte (gleicher Hook, Luna lief zuerst).
+  hookPriority: { onStatusApplied: 100 },
 
   hooks: {
     onTurnStart: (ctx) => {
@@ -60,29 +95,21 @@ module.exports = {
 
       // Only react to effects targeting THIS hero
       if (ctx.playerIdx !== pi || ctx.heroIdx !== heroIdx) return;
+      // ★ Ruling 2.12.2026 (2): „cannot be prevented or negated" (Exorcism mit Decay Magic 2 …, `piercing`) — kein Abfang, kein Block.
+      if (ctx.piercing) return;
 
-      const hero = gs.players[pi]?.heroes?.[heroIdx];
-      if (!hero?.name || hero.hp <= 0) return;
-      // ★ W7a (Al 14.10.2026): ein laufender Ability-Schutz — ruht bei Frost/Betäubung/„Abilities negiert" des Helden.
-      if (engine._isHeroAbilityPassiveSilenced(pi, heroIdx)) return;
-
-      // Compute level + slot — 24.10.: echte Ability Zonen UND Support-Stapel (Xal)
-      const eintrag = engine.abilityStapelEintrag(pi, heroIdx, CARD_NAME);
-      const level = eintrag ? eintrag.namen.length : 0;
-      const zoneSlot = eintrag ? eintrag.slot : -1;
-      const zoneKind = eintrag ? eintrag.art : 'ability';
-      if (level === 0) return;
-
-      // Check block budget
+      // Held lebt, Resistance wach, Budget frei (gemeinsamer Kern mit der Zahlungs-Probe der Engine)
+      const bereit = abfangBereit(engine, pi, heroIdx);
+      if (!bereit) return;
+      const { hero, level, used, zoneSlot, zoneKind } = bereit;
       if (!gs._resistanceBlocks) gs._resistanceBlocks = {};
       const key = `${pi}:${heroIdx}`;
-      const used = gs._resistanceBlocks[key] || 0;
-      const maxBlocks = level >= 3 ? Infinity : level;
-      if (used >= maxBlocks) return;
 
       // Cancel the effect
       ctx.cancel();
       gs._resistanceBlocks[key] = used + 1;
+      // ★ Ruling 2.12.2026 (1): EIN Block je Karte — weitere Teile dieser Auflösung am selben Helden prallen ohne Block ab (Engine `_resistanceFolgeteil`).
+      engine.resistanceAbfangMerken(pi, heroIdx, ctx._abfangAufl);
 
       engine.log('resistance_block', {
         player: gs.players[pi]?.username,
@@ -148,10 +175,11 @@ module.exports = {
       // deshalb zählt für die Frage nur der Zustand OHNE den eingehenden Status.
       {
         const eingehend = hero.statuses[statusName];
+        // engine-direkt-ok: reine Abfrage — der eingehende Status wird für die Ruhe-Prüfung kurz ausgeblendet und im `finally` zurückgelegt
         delete hero.statuses[statusName];
         let ruht = false;
         try { ruht = engine._isHeroAbilityPassiveSilenced(pi, heroIdx); }
-        finally { hero.statuses[statusName] = eingehend; }
+        finally { hero.statuses[statusName] = eingehend; }   // engine-direkt-ok: zurückgelegt (siehe oben)
         if (ruht) return;
       }
 
@@ -191,6 +219,8 @@ module.exports = {
       // effect firing in the same apply window.
       await engine.removeHeroStatus(pi, heroIdx, statusName, { bypassUnhealable: true });
       gs._resistanceBlocks[key] = used + 1;
+      engine.resistanceAbfangMerken(pi, heroIdx, ctx._abfangAufl);   // Ruling 2.12.2026 (1): EIN Block je Karte und Held
+      ctx.cancel();   // der Status gilt nicht: die uebrigen Zuhoerer (und das Reaktionsfenster) dieses Statusauftrags entfallen
 
       engine.log('resistance_block', {
         player: gs.players[pi]?.username,

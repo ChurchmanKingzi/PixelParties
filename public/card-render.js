@@ -31,7 +31,7 @@
   const OVER_GREEN = 'rgb(76,235,112)', OVER_RED = 'rgb(255,72,72)', OVER_OUTLINE = 'rgb(8,6,12)';   // aktuelle Werte: verringert / erhoeht, Kontur
   let TEXT_MASK = false;                      // waehrend `textLayer` gesetzt: aller Text weiss (Maske), siehe `draw(…, textOnly)`
   const INK_TRAIL_U = 200;                    // Vorschub minus Tintenbreite: 1 Schrift-Pixel Abstand hinter jedem Zeichen
-  const OPT = { nameOutline: !/[?&]namenkontur=0/.test(typeof location !== 'undefined' ? location.search : ''), boldU: 50, statusOutline: 0.5, dy: 0, dx: 0, slack: 0, trail: false, step: 0.05, hextra: 0, forcePt: 0, bsteps: 7, silverRim: true, nl: 'space', symDx: 0, symDy: 0, symMode: 'rule', hardOutlines: true };
+  const OPT = { nameOutline: !/[?&]namenkontur=0/.test(typeof location !== 'undefined' ? location.search : ''), boldU: 50, statusOutline: 0.5, dy: 0, dx: 0, slack: 0, trail: false, step: 0.05, hextra: 0, forcePt: 0, bsteps: 7, silverRim: true, nl: 'space', symDx: 0, symDy: 0, symMode: 'rule', hardOutlines: true, boxMemo: true };
 
   // ── Schrift: Umrisse und Vorschubbreiten aus cardgen/glyphs.json ──
   // Pixel Intv besteht nur aus Rechtecken, hat kein Kerning und Breiten in Vielfachen von 200 Einheiten.
@@ -160,12 +160,35 @@
   const STATUS_DISTINCT = 2.2, STATUS_DISTINCT_AUFGEHELLT = 2.6, STATUS_DUNKEL_TRAEGT = 1.6, STATUS_EDGE = 3;   // Mindestabstand des hellen Tons zum Untergrund; des aufgehellten Tons auf gleichfarbigem Untergrund; ab diesem Kontrast traegt der tiefe Ton das Wort selbst; Mindestkontrast der Kontur zum Untergrund
   const OUT_DARK = 'rgb(8,6,12)', OUT_LIGHT = 'rgb(255,248,232)', OUT_DARK_RGB = [8, 6, 12], OUT_LIGHT_RGB = [255, 248, 232];
   /** Mittlere Farbe der Textbox, BEVOR Text darauf kommt (Fuellung des Rahmens); null, wenn nicht lesbar (Textmaske, kein Rahmen). */
+  // Wie bei der Namenskontur (`nameOutlineColor`): Solange die Kunst die Textbox nicht ueberdeckt, haengt die Farbe nur vom Rahmen (Typ) und der Lage der Box ab —
+  // einmal messen und merken (`frameKey` setzt draw(); null bei Fullart). Spart je Karte mit Statusbegriffen eine Rueckleseoperation
+  // (Chrome: „Multiple readback operations using getImageData … willReadFrequently“).
+  let frameKey = null;
+  const _boxMemo = new Map(), _gemesseneTypen = new Set();
   function boxHintergrund(ctx, o) {
     if (TEXT_MASK) return null;
+    const key = OPT.boxMemo && frameKey != null ? frameKey + '|' + [o.left, o.top, o.width, o.height].join(',') : null;
+    if (key != null && _boxMemo.has(key)) return _boxMemo.get(key);
+    const erg = boxHintergrundMessen(ctx, o);
+    if (key != null && _boxMemo.size < 400) _boxMemo.set(key, erg);
+    return erg;
+  }
+  // Messung ueber eine kleine Software-Leinwand: egal, mit welchen Optionen die Karten-Leinwand angelegt wurde (eine uebergebene `target`-Leinwand behaelt ihre),
+  // loest das Lesen dort keine Chrome-Meldung „Multiple readback operations … willReadFrequently“ aus.
+  let _leseCv = null, _leseG = null;
+  function leseBereich(ctx, x, y, w, h) {
+    if (!_leseCv) { _leseCv = document.createElement('canvas'); _leseG = _leseCv.getContext('2d', { willReadFrequently: true }); }
+    if (_leseCv.width !== w || _leseCv.height !== h) { _leseCv.width = w; _leseCv.height = h; } else _leseG.clearRect(0, 0, w, h);
+    // Nur den Teil kopieren, der innerhalb der Leinwand liegt, UNSKALIERT (drawImage staucht sonst eine ueberstehende Quellflaeche; getImageData liefert dort Transparent).
+    const x0 = Math.max(0, x), y0 = Math.max(0, y), x1 = Math.min(ctx.canvas.width, x + w), y1 = Math.min(ctx.canvas.height, y + h);
+    if (x1 > x0 && y1 > y0) _leseG.drawImage(ctx.canvas, x0, y0, x1 - x0, y1 - y0, x0 - x, y0 - y, x1 - x0, y1 - y0);
+    return _leseG.getImageData(0, 0, w, h);
+  }
+  function boxHintergrundMessen(ctx, o) {
     try {
       const x = Math.round(o.left + o.width * 0.1), y = Math.round(o.top + o.height * 0.1);
       const w = Math.max(1, Math.round(o.width * 0.8)), h = Math.max(1, Math.round(o.height * 0.8));
-      const d = ctx.getImageData(x, y, w, h).data;
+      const d = leseBereich(ctx, x, y, w, h).data;
       let r = 0, g = 0, b = 0, n = 0;
       for (let i = 0; i < d.length; i += 4 * 5) { if (d[i + 3] < 200) continue; r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; }
       return n > 40 ? [r / n, g / n, b / n] : null;
@@ -552,14 +575,22 @@
   /** TEST (Al, 23.10.): Kontur der Kartennamen in einem dunkleren Ton der jeweiligen Karte — aus der Namensplatte des Rahmens abgetastet
    *  (mittlerer Farbwert eines Streifens am Rand der Platte, wo selten Schrift steht), auf 60 % Helligkeit abgedunkelt. Schalter: `OPT.nameOutline`
    *  (Standard an; `?namenkontur=0` in der Adresse schaltet aus). */
-  function nameOutlineColor(ctx, sup) {
+  // Das Ergebnis haengt nur vom Rahmen (Typ) ab, solange die Kunst die Namensplatte nicht ueberdeckt — dann einmal je Typ merken (`key`), statt bei JEDER Karte
+  // fuenfmal zu lesen (Chrome: „Multiple readback operations using getImageData … willReadFrequently", 237 Meldungen beim Laden). Wo die Kunst die Platte
+  // ueberdeckt (Fullart), bleibt es bei einer Messung je Karte — aber als EIN Streifen statt fuenf Einzelpixel.
+  const _outlineMemo = new Map();
+  function nameOutlineColor(ctx, sup, key) {
+    if (key != null && _outlineMemo.has(key)) return _outlineMemo.get(key);
     try {
-      const x0 = sup ? 56 : 108, ys = [62, 70, 78, 86, 94];
-      const px = ys.map(y => Array.from(ctx.getImageData(x0, y, 1, 1).data));
+      const x0 = sup ? 56 : 108, ys = [62, 70, 78, 86, 94], y0 = ys[0];
+      const strip = ctx.getImageData(x0, y0, 1, ys[ys.length - 1] - y0 + 1).data;   // 1 Pixel breit, 33 hoch: eine einzige Rueckleseoperation
+      const px = ys.map(y => { const o = (y - y0) * 4; return [strip[o], strip[o + 1], strip[o + 2], strip[o + 3]]; });
       const hell = c => c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11;
       px.sort((a, b) => hell(a) - hell(b));
       const m = px[Math.floor(px.length / 2)];
-      return 'rgb(' + [0, 1, 2].map(i => Math.round(m[i] * 0.6)).join(',') + ')';
+      const farbe = 'rgb(' + [0, 1, 2].map(i => Math.round(m[i] * 0.6)).join(',') + ')';
+      if (key != null) _outlineMemo.set(key, farbe);
+      return farbe;
     } catch (e) { return null; }
   }
   function nameColor(s) {
@@ -719,9 +750,15 @@
   function draw(spec, art, target, textOnly) {
     if (!sprites) throw new Error('CardRender.init() fehlt');
     const t = spec.type;
+    frameKey = isFullart(t) ? null : t;   // siehe boxHintergrund / nameOutlineColor
     const cv = target || document.createElement('canvas');
     cv.width = W; cv.height = H;
-    const ctx = cv.getContext('2d');
+    // Fullart-Karten messen Namensplatte und Textboxen je Karte aus dem fertigen Bild (die Kunst liegt darunter, nichts laesst sich merken) — mehrere
+    // Rueckleseoperationen je Canvas: dort die Software-Leinwand waehlen (`willReadFrequently`), das beendet die Chrome-Warnung.
+    // Das erste Mal je Kartentyp wird ebenfalls gemessen (danach aus dem Merker) — auch dort die Software-Leinwand.
+    const messen = frameKey == null || !_gemesseneTypen.has(frameKey);
+    if (frameKey != null) _gemesseneTypen.add(frameKey);
+    const ctx = cv.getContext('2d', messen ? { willReadFrequently: true } : undefined);
     ctx.clearRect(0, 0, W, H);
     ctx.imageSmoothingEnabled = false;
 
@@ -751,7 +788,7 @@
     const fillFor = (top, height) => spec.nameGold ? goldFill(ctx, top, height) : supGold ? muenzGoldFill(ctx, top, height) : nameColor(spec);
     // Artifacts: dunkle Schrift auf heller Platte — dort keine Kontur; nur die goldene Schrift der Super-Rare-Artifacts (Orange auf Hellgelb) bekommt eine deutliche, dunkle Kontur
     const supArtiGold = spec.rarity === 'super rare' && isArti2(t);
-    const nameOut = OPT.nameOutline && !textOnly ? (supArtiGold ? 'rgb(112,28,0)' : isArti2(t) ? null : supGold ? 'rgb(182,38,0)' : nameOutlineColor(ctx, sup)) : null;
+    const nameOut = OPT.nameOutline && !textOnly ? (supArtiGold ? 'rgb(112,28,0)' : isArti2(t) ? null : supGold ? 'rgb(182,38,0)' : nameOutlineColor(ctx, sup, isFullart(t) ? null : t)) : null;
     const nameOutF = supArtiGold ? 0.7 : 0.5;
     if (!textOnly && !spec.noName) drawLine(ctx, spec.name, {
       left: sup ? 48 : 103, top: 48, width: sup ? 654 : 544, height: 55, size: 50, min: 48,

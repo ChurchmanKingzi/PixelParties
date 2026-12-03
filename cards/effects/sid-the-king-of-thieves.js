@@ -122,6 +122,20 @@ module.exports = {
       const ops = gs.players[oi];
       if (!ps || !ops) return;
       if (ps.handLocked) return; // defensive
+      // BORIS-SPERRE (Klausel 1: „Your opponent cannot add any cards originally owned by you to their hand"): Sids Start-Effekt
+      // läuft als Hook und NICHT über die Aktivierungsprüfung (`validateActionPlay` / `getActiveHeroEffects`), die das Flag
+      // `stealsOpponentCards` sonst abfragt — deshalb hier ausdrücklich dieselbe Prüfung. Gilt auch in Puzzles.
+      // ★ Entscheidung (Autor 1.12.2026: „Boris SOLLTE ihn stoppen"): Sid schaut dann auch NICHT ins Deck. Der Text ist EIN Effekt
+      // („look …, choose …, and openly add them"), dessen einziger Zweck das Hinzufügen ist; Boris' Klauseln sperren nach Als
+      // Ruling 5.8. die AKTIVIERUNG solcher Effekte (Karte ausgegraut, kein Teil-Effekt) — wie bei Enigma und Spice Mortar,
+      // die ebenfalls erst aufdecken und dann nehmen. Ein bloßes Hineinschauen wäre ein Gratis-Teil, den kein Kartentext hergibt.
+      if (engine.isBorisBlocked(module.exports, pi)) {
+        engine.log('sid_steal_blocked', { player: ps.username, reason: 'boris' });
+        // Boris zeigt sich (2.12.2026) — nur wenn es überhaupt etwas zu nehmen gäbe (leeres Deck: kein Leerlauf anzeigen).
+        if ((ops.mainDeck || []).length > 0) await engine.borisGreiftEin(pi, { art: 'hand', quelle: CARD_NAME });
+        engine.sync();
+        return;
+      }
       if ((ops.mainDeck || []).length === 0) return;
 
       // Build a deduplicated gallery of opp's deck contents — the

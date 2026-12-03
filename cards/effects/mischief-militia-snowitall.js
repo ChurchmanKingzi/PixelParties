@@ -141,7 +141,7 @@ module.exports = {
     const inst = ctx.card;
     if (!inst || inst.zone !== 'support') return;
     if (!inst.counters) inst.counters = {};
-    inst.counters.freeze_immune = 1;
+    inst.counters.freeze_immune = 1;   // engine-direkt-ok: Selbstwirkung — eigene Dauereigenschaft der Kreatur
     inst.counters._hasHaste = true;
   },
 
@@ -151,7 +151,7 @@ module.exports = {
       if (!inst || ctx.playedCard?.id !== inst.id) return;
       if (inst.zone !== 'support') return;
       // Permanent freeze immunity.
-      inst.counters.freeze_immune = 1;
+      inst.counters.freeze_immune = 1;   // engine-direkt-ok: Selbstwirkung — eigene Dauereigenschaft der Kreatur
       // Always-on haste flag. The Frozen-target check inside
       // `canActivateCreatureEffect` enforces the actual summon-turn
       // gate; the engine just needs the flag set for its sickness

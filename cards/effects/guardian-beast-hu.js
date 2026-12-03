@@ -96,9 +96,9 @@ module.exports = {
     if (engine.canPerformImmediateActionAnyHero(pi, aktion)) return true;
     const eigene = ps.discardPile || [];
     if (eigene.length > 0 && eigene.length <= DELETE_COST) {
-      ps.discardPile = [];
+      ps.discardPile = [];   // engine-direkt-ok: reine Probe (Kosten bezahlt gedacht), im finally sofort zurückgesetzt
       try { return engine.canPerformImmediateActionAnyHero(pi, aktion); }
-      finally { ps.discardPile = eigene; }
+      finally { ps.discardPile = eigene; }   // engine-direkt-ok: Rücksetzen der Probe
     }
     return false;
   },

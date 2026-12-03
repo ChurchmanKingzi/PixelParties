@@ -708,7 +708,7 @@ async function discardFromHand(engine, pi, cardName, handIndex, source, opts = {
     const inst = engine._findHandInstanceAt(pi, vi, true);
     engine._broadcastEvent('play_pile_transfer', { owner: pi, cardName, from: 'creation', to: 'discard', fromHandIdx: vi });
     vorrat.splice(vi, 1);
-    ps.discardPile.push(cardName);
+    engine.legeInStapel(ps, 'discard', cardName);
     if (inst) inst.zone = 'discard';
     engine.sync();
     return true;

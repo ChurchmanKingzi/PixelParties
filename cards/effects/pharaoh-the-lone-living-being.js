@@ -68,13 +68,13 @@ function couldUseWithoutDivinity(engine, pi, heroIdx, cardData) {
   // counts as Divinity for coverage, so drop the whole slot).
   const stripped = origSlots.map(slot =>
     (Array.isArray(slot) && slot[0] === DIVINITY) ? [] : slot);
-  ps.abilityZones[heroIdx] = stripped;
+  ps.abilityZones[heroIdx] = stripped;   // engine-direkt-ok: reine Probe der Stufen-Bedingung, im finally zurückgesetzt
   try {
     return !!engine.heroMeetsLevelReq(pi, heroIdx, cardData);
   } catch {
     return true; // Be conservative — never spuriously add a counter.
   } finally {
-    ps.abilityZones[heroIdx] = origSlots;
+    ps.abilityZones[heroIdx] = origSlots;   // engine-direkt-ok: Rücksetzen der Probe
   }
 }
 
@@ -191,6 +191,9 @@ module.exports = {
           if (t.type === 'hero') {
             const h = eng.gs.players[t.owner]?.heroes?.[t.heroIdx];
             if (eng.heroSideOf(t.owner, h) !== pi) return false;
+            // Ruling 1.12.2026: ein per Golden Apple/Charme/Sixth Circle uebernommener Held ist „unaffected by your other cards and effects" — kein Opfer
+            // (ausser Pharaoh selbst: sein eigener Effekt).
+            if (h !== hero && eng.heroImmunGegenEigene(t.owner, t.heroIdx, pi)) return false;
             return !!(h && h.name && h.hp > 0);
           }
           // Creature targets come back as type 'equip' with a

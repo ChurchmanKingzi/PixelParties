@@ -177,11 +177,9 @@ async function uebernimm(engine, pi, inst, ergebnis) {
     // Als Fix (Al 27.10.): auch keine Dublette — „up to 3 DIFFERENT Areas" (Spatial Crevice): liegt dieselbe Area schon in meiner Zone, bleibt die fremde liegen (`canPlaceAnotherArea` = Platz UND keine Dublette).
     if (engine.canPlaceAnotherArea(pi, name)) {
       const von = inst.owner;
-      const arr = engine.gs.areaZones?.[von] || [];
-      const i = arr.indexOf(name);
-      if (i >= 0) arr.splice(i, 1);
+      engine.zoneEntnehmen(von, null, null, name, { art: 'area' });
       inst.owner = pi; inst.controller = pi;
-      engine.gs.areaZones[pi].push(name);
+      engine.zoneEinsetzen(pi, null, null, name, { art: 'area' });
       engine.log('area_taken', { player: engine.gs.players[pi]?.username, area: name, from: engine.gs.players[von]?.username, by: CARD_NAME });
       ergebnis.uebernommen.push(name);
       engine.sync();

@@ -289,14 +289,14 @@ module.exports = {
       } else if (chosenMode === 'B') {
         _stampHopt(gs, pi, HOPT_B);
         await _runModeB(engine, pi, oppPi, ctx.cardHeroIdx, ctx.cardHeroOwner ?? pi);
-        ps.discardPile.push(revealedName);
+        await aufgedeckteKreaturMillen(engine, pi, revealedName);   // Ruling 2.12.2026: Deck → Ablage ist ein Mill
         engine.log('kit_creature_discarded', {
           player: ps.username, card: revealedName,
         });
       } else if (chosenMode === 'C') {
         _stampHopt(gs, pi, HOPT_C);
         await _runModeC(engine, pi, oppPi);
-        ps.discardPile.push(revealedName);
+        await aufgedeckteKreaturMillen(engine, pi, revealedName);   // Ruling 2.12.2026: Deck → Ablage ist ein Mill
         engine.log('kit_creature_discarded', {
           player: ps.username, card: revealedName,
         });
@@ -305,7 +305,7 @@ module.exports = {
         // We've already spliced it out (Step 2 pulled it from the
         // deck array). Push it back; the shuffle below randomises
         // its position so its location stays unknown to opp.
-        ps.mainDeck.push(revealedName);
+        engine.legeInStapel(ps, 'deck', revealedName, { still: true });   // gemischt wird unten
         engine.log('kit_cancelled_returned', {
           player: ps.username, card: revealedName,
         });
@@ -324,6 +324,18 @@ module.exports = {
     },
   },
 };
+
+/**
+ * ★ Ruling 2.12.2026 (Spielgestalter): „If the selected Creature is not added to your hand, send it to your discard pile" schickt eine Karte
+ * aus dem DECK in die Ablage — das ist ein Mill. Die aufgedeckte Kreatur liegt seit dem Aufdecken außerhalb des Decks; sie kommt kurz oben
+ * zurück und geht per Ziel-Mill (`actionMillCards`) in die Ablage: `onMill`-Reaktionen (Cute Cat …), Rebelliokai-Umleitung („sent from anywhere
+ * except your hand or the board to the discard pile, delete it"), Flug und Log kommen von dort.
+ */
+async function aufgedeckteKreaturMillen(engine, pi, name) {
+  engine.legeInStapel(pi, 'deck', name, { still: true, oben: true });
+  const gemillt = await engine.actionMillCards(pi, 1, { targetCardName: name, selfInflicted: true, centerReveal: false, source: CARD_NAME });
+  return gemillt.length > 0;
+}
 
 /**
  * Mode B — Opponent picks {N} of their own targets; each takes 50

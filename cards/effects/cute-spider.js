@@ -118,6 +118,14 @@ module.exports = {
       // ★ W75b (Al: „Die Karte soll für diese Effekte dann kein legales Ziel sein, statt dass die Effekte sie zwar wählen können, dann aber fizzeln"): eine in diesem Zug
       // gesperrte Surprise (Aquatic Spear, `surpriseHartOPT`) löst Cute Spider nicht aus — keine Frage, kein verbrauchtes Once-per-turn der Spinne.
       if (!engine.surpriseAktivierbarJetzt(owner, discardedCardName)) return;
+      // Dasselbe Tor wie Telekinesis, Sabrina und Baby Spider: Surprises, die unter einem frei gewählten Auslöser nicht auflösen können
+      // (`canTelekinesisActivate: false` bzw. Funktion = kein gültiges Ziel, z. B. Reflection, Frost Rune, Magic Mirror), bietet die Spinne nicht an —
+      // vorher wurden sie aktiviert, verpufften und wurden danach gelöscht.
+      {
+        const sc = loadCardEffect(discardedCardName);
+        if (sc?.canTelekinesisActivate === false) return;
+        if (typeof sc?.canTelekinesisActivate === 'function' && !sc.canTelekinesisActivate(engine, owner)) return;
+      }
 
       // Soft HOPT per Cute Spider instance.
       if (!gs.hoptUsed) gs.hoptUsed = {};

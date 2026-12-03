@@ -106,7 +106,7 @@ function buildOwnStatusedTargets(engine, pi) {
   return targets;
 }
 
-async function cleanseTargetWithBeerBubbles(engine, target, statusKeys, sourceName) {
+async function cleanseTargetWithBeerBubbles(engine, target, statusKeys, sourceName, quelle = {}) {   // quelle: { sourceOwner, _wInst } (Engine-direkt 1.12.2026)
   const slot = target.type === 'hero' ? -1 : target.slotIdx;
   engine._broadcastEvent('play_zone_animation', {
     type: 'beer_bubbles',
@@ -117,10 +117,10 @@ async function cleanseTargetWithBeerBubbles(engine, target, statusKeys, sourceNa
   if (target.type === 'hero') {
     const hero = engine.gs.players[target.owner]?.heroes?.[target.heroIdx];
     if (hero) {
-      engine.cleanseHeroStatuses(hero, target.owner, target.heroIdx, statusKeys, sourceName);
+      await engine.cleanseHeroStatuses(hero, target.owner, target.heroIdx, statusKeys, sourceName, quelle);
     }
   } else if (target.cardInstance) {
-    await engine.cleanseCreatureStatusesGefragt(target.cardInstance, statusKeys, sourceName);
+    await engine.cleanseCreatureStatusesGefragt(target.cardInstance, statusKeys, sourceName, quelle);
   }
 }
 
@@ -295,7 +295,7 @@ module.exports = {
 
     // ── Step 3: cleanse + animate ───────────────────────────────
     const allKeys = getCleansableStatuses();
-    await cleanseTargetWithBeerBubbles(engine, cleanseTarget, allKeys, CARD_NAME);
+    await cleanseTargetWithBeerBubbles(engine, cleanseTarget, allKeys, CARD_NAME, { sourceOwner: pi, _wInst: ctx.card?.id });
 
     // ── Step 4: redirect placement if host/slot differs from drop ──
     // The engine's default placement uses ctx.cardHeroIdx +
@@ -377,7 +377,7 @@ module.exports = {
       return false; // player picked target then cancelled / chose 0 — no HOPT consumed
     }
 
-    await cleanseTargetWithBeerBubbles(engine, target, result.selectedStatuses, CARD_NAME);
+    await cleanseTargetWithBeerBubbles(engine, target, result.selectedStatuses, CARD_NAME, { sourceOwner: pi, _wInst: ctx.card?.id });
 
     engine.log('waitress_hopt_cleanse', {
       player: engine.gs.players[pi]?.username,

@@ -32,7 +32,9 @@ function umleitungsZiele(gs, ownerIdx, selected, engine, validTargets = null, al
     if (selected.type === 'hero' && selected.owner === physOwner && selected.heroIdx === hi) continue;
     if (!hero?.name || hero.hp <= 0) continue;
     const surprises = (gs.players[physOwner]?.surpriseZones || [])[hi] || [];
-    if (surprises.length === 0) continue;
+    // ★ Ruling 2.12.2026 („Ja, sollte gelten"): eine verdeckte Surprise in einer Support Zone eines Bakhm ist eine Surprise in SEINER Surprise Zone.
+    // ★ Ruling 2.12.2026 („Alleria und co sollen Secret-Room-Karten ebenfalls akzeptieren"): jede Karte der Surprise Zone zählt — auch eine verdeckte Create-Secret-Room- oder Ushabti-Karte.
+    if (surprises.length === 0 && !(engine?.bakhmSlotSurprisesVon?.(physOwner, hi)?.length > 0)) continue;
     const id = `hero-${physOwner}-${hi}`;
     if (belegt.has(id)) continue;
     // W24d (N4-13): wird eine KREATUR umgeleitet, muss der Effekt den Helden auch waehlen koennen
@@ -227,8 +229,10 @@ module.exports = {
      */
     onSurpriseActivated: async (ctx) => {
       // „this Hero's Surprise Zone": Brettseite + Index (Styx 28.9.).
-      if (ctx.surpriseOwner !== (ctx.cardHeroOwner ?? ctx.cardOriginalOwner)) return;
-      if (ctx.heroIdx !== ctx.cardHeroIdx) return;
+      // ★ Ruling 2.12.2026: maßgeblich ist die ZONE, in der die Surprise lag, nicht wer sie aktiviert — leiht ein anderer Held (Brain Spider) eine Surprise aus Allerias
+      // Zone, zieht sie; leiht Alleria selbst die Surprise eines anderen Helden, zieht sie nicht (`zoneOwner`/`zoneHeroIdx` = echte Zone, sonst Anwender).
+      if ((ctx.zoneOwner ?? ctx.surpriseOwner) !== (ctx.cardHeroOwner ?? ctx.cardOriginalOwner)) return;
+      if ((ctx.zoneHeroIdx ?? ctx.heroIdx) !== ctx.cardHeroIdx) return;
       // W24d (N4-04): eine aus der Ablage aktivierte Surprise (Cute Spider) lag nie in einer Surprise Zone.
       if (ctx._fromDiscard) return;
       // W26a (Al, Welle 26): ebenso eine aus dem Deck gesuchte und sofort aktivierte Surprise (Sabrina) – sie lag nie in einer Surprise Zone.

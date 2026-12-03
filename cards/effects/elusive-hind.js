@@ -131,10 +131,9 @@ module.exports = {
       // Verlegen: raus aus der eigenen Zone, rein in die gegnerische; Controller = Gegner, Besitzer bleibt.
       const fromPs = gs.players[pi];
       const fromSlot = fromPs.supportZones?.[inst.heroIdx]?.[inst.zoneSlot];
-      if (fromSlot) { const i = fromSlot.indexOf(CARD_NAME); if (i >= 0) fromSlot.splice(i, 1); }
+      if (fromSlot) engine.zoneEntnehmen(fromPs, inst.heroIdx, inst.zoneSlot, CARD_NAME);
       const toPs = gs.players[oppIdx];
-      if (!toPs.supportZones[dest.heroIdx]) toPs.supportZones[dest.heroIdx] = [[], [], []];
-      toPs.supportZones[dest.heroIdx][dest.slotIdx] = [CARD_NAME];
+      engine.zoneEinsetzen(toPs, dest.heroIdx, dest.slotIdx, CARD_NAME, { ersetzen: true });
       inst.heroIdx = dest.heroIdx;
       inst.zoneSlot = dest.slotIdx;
       inst.controller = oppIdx;
@@ -223,7 +222,7 @@ module.exports = {
       // W85c (Atta, Al 29.10.): „reveal them" ist EIN Aufdeck-Ereignis VOR dem Verschieben; eine von Atta gelöschte Karte kommt nie auf die Hand.
       const _ereignis = await engine.aufdeckEreignis(pi, gewaehlt, {
         source: CARD_NAME, zone: 'deck',
-        fenster: () => engine.revealSearchedCards(pi, gewaehlt, CARD_NAME, { _aufdeckGemeldet: true }),
+        fenster: () => engine.revealSearchedCards(pi, gewaehlt, CARD_NAME, { _aufdeckGemeldet: true, ohneFlug: true }),   // Flug + Log kommen vom Hinzufuegen
       });
       const geholt = [];
       for (const n of gewaehlt) {
@@ -233,7 +232,7 @@ module.exports = {
         });
         if (ok) geholt.push(n);
       }
-      if (geholt.length > 0 && !_ereignis.fensterGezeigt) await engine.revealSearchedCards(pi, geholt, CARD_NAME);
+      if (geholt.length > 0 && !_ereignis.fensterGezeigt) await engine.revealSearchedCards(pi, geholt, CARD_NAME, { ohneFlug: true });
       engine.shuffleDeck(pi);
       engine.log('elusive_hind_search', { player: ps.username, cards: geholt });
       engine.sync();

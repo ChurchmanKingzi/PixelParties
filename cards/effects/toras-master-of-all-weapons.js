@@ -84,8 +84,10 @@ function applyAtkBonus(ctx, excludeId) {
 
   // Engine ATK helper routes through Curse's suppression accumulator
   // when Toras is cursed.
-  engine._applyHeroAtkDelta(hero, pi, heroIdx, delta);
-  ctx.card.counters.torasAtkBonus = newBonus;
+  // Engine-Tor (1.12.2026): `actionAtkAura` — Toras' eigener Heldeneffekt geht durch, gebucht wird nur, was die Engine bucht (Rücknahmen immer).
+  const gebucht = engine.actionAtkAura(hero, pi, heroIdx, delta, ctx.card);
+  if (!gebucht) return;
+  ctx.card.counters.torasAtkBonus = oldBonus + gebucht;
 
   engine.log('toras_atk_update', {
     hero: hero.name, artifacts: count, bonus: newBonus, delta,

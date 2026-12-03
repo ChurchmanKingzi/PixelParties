@@ -23,9 +23,9 @@ module.exports = {
   // Surprise count (face-down Creatures in surprise zones + bakhm slots).
   supportYield(ctx) {
     const { engine, pi } = ctx;
-    const ps = engine.gs.players[pi];
-    let surprises = 0;
-    for (const zone of (ps?.surpriseZones || [])) surprises += (zone || []).length;
+    // Ruling 2.12.2026: die verdeckten Surprises in Bakhms Support Zones zählen mit (`surprisesAufBrett`; vorher nur die Surprise Zones, entgegen dem Kommentar oben).
+    if (typeof engine?.surprisesAufBrett !== 'function') return { damagePerTurn: 0 };
+    const surprises = engine.surprisesAufBrett({ kontrolleur: pi, nurVerdeckt: false, nurSurprises: false }).length;
     return { damagePerTurn: 50 * surprises };
   },
 

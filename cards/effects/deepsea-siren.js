@@ -91,12 +91,12 @@ function _clearLinkFlags(engine, linked) {
   if (linked.type === 'creature') {
     const c = linked.inst.counters;
     if (c) {
-      delete c.sirenLinked;
+      delete c.sirenLinked;   // engine-direkt-ok: Aufräumen — die Bindung endet mit der Siren
       delete c._sirenLinkedToName;
     }
   } else if (linked.type === 'hero') {
     if (linked.hero.statuses) {
-      delete linked.hero.statuses.sirenLinked;
+      delete linked.hero.statuses.sirenLinked;   // engine-direkt-ok: Aufräumen — die Bindung endet mit der Siren
     }
   }
 }
@@ -139,9 +139,26 @@ module.exports = {
       const selfInst = ctx.card;
       const c = selfInst.counters;
 
+      // Engine-direkt (1.12.2026): die Bindung ist eine Wirkung auf den gewählten Helden (`sirenLinked` ist kein Katalogstatus). Die Schutz-Tore
+      // fragt `heroNonDamageEffectBlocked` (Kontroll-Schutz Golden Apple & Co., Effekt-/Spell-Immunität, Resistance) — prallt sie ab, entsteht
+      // keine Bindung (vorher blieb sie bei Effekt-Immunität ohne Abzeichen bestehen).
+      if (target.type === 'hero' && await engine.heroNonDamageEffectBlocked(target.owner, target.heroIdx, 'siren_link', { sourceOwner: ctx.cardOwner, source: selfInst })) {
+        engine.log('deepsea_siren_link_blocked', { target: target.cardName });
+        engine.sync();
+        return;
+      }
+      // Engine-direkt (1.12.2026): dasselbe für eine gewählte KREATUR — „unaffected by …" (Cardinal Beasts, Golden Wings, Sparkfly, Rook/Board of Kings,
+      // Spell-Immunität) und das Schutzfenster (Cool Rescuer Monia & Co.); prallt es ab, entsteht keine Bindung (vorher band die Siren ganz ohne Tor).
+      if (target.type !== 'hero' && target.cardInstance
+          && await engine.kreaturWertGesperrt(target.cardInstance, { name: CARD_NAME, owner: ctx.cardOwner }, { sourceOwner: ctx.cardOwner, art: 'link', detail: 'siren_link' })) {
+        engine.log('deepsea_siren_link_blocked', { target: target.cardName });
+        engine.sync();
+        return;
+      }
+
       // Siren's own link flags — lets the Linked badge paint on this
       // Siren with the partner's name in the tooltip.
-      c.sirenLinked = 1;
+      c.sirenLinked = 1;   // engine-direkt-ok: Abzeichen an der eigenen Siren
       c._sirenLinkedToName = target.cardName;
 
       if (target.type === 'hero') {
@@ -149,17 +166,16 @@ module.exports = {
         c._sirenLinkOwner = target.owner;
         c._sirenLinkHeroIdx = target.heroIdx;
         const heroObj = engine.gs.players[target.owner]?.heroes?.[target.heroIdx];
-        // ★ Effekt-Immunitaet respektieren (Als Vorgabe 21.8.) —
-        // `sirenLinked` ist kein Katalogstatus, der Riegel steht hier.
-        if (heroObj && !engine.hasEffectImmunity?.(target.owner, target.heroIdx, null)) {
+        // ★ Effekt-Immunitaet respektieren (Als Vorgabe 21.8.) — seit 1.12.2026 oben über `heroNonDamageEffectBlocked`.
+        if (heroObj) {
           heroObj.statuses = heroObj.statuses || {};
-          heroObj.statuses.sirenLinked = { partnerName: CARD_NAME };
+          heroObj.statuses.sirenLinked = { partnerName: CARD_NAME };   // engine-direkt-ok: Abzeichen der Bindung, Tor `heroNonDamageEffectBlocked` oben
         }
       } else if (target.cardInstance) {
         c._sirenLinkType = 'creature';
         c._sirenLinkInstId = target.cardInstance.id;
         target.cardInstance.counters = target.cardInstance.counters || {};
-        target.cardInstance.counters.sirenLinked = 1;
+        target.cardInstance.counters.sirenLinked = 1;   // engine-direkt-ok: Abzeichen der Bindung, Tor `kreaturWertGesperrt` oben
         target.cardInstance.counters._sirenLinkedToName = CARD_NAME;
       }
 
@@ -211,7 +227,7 @@ module.exports = {
           // appended entry's damage math doesn't NaN.
           if (!linked.inst.counters.currentHp) {
             const cd = engine._getCardDB()[linked.inst.name];
-            linked.inst.counters.currentHp = linked.inst.counters.maxHp ?? cd?.hp ?? 0;
+            linked.inst.counters.currentHp = linked.inst.counters.maxHp ?? cd?.hp ?? 0;   // engine-direkt-ok: nur Initialisierung des ungesetzten currentHp auf das Maximum (kein Wertwechsel) für die Schadensrechnung
           }
           const linkedHp = linked.inst.counters.currentHp ?? 1;
           // If the hit kills Siren AND was from an opponent, escalate the

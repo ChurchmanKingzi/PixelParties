@@ -19,6 +19,10 @@
 "id": "the_Throne_Robber",
 "kind": "a"
 },
+"Accidental Dodge": {
+"id": "Accidental_Dodge",
+"kind": "a"
+},
 "Accusation": {
 "id": "Accusation",
 "kind": "a"
@@ -293,6 +297,10 @@
 },
 "Beer": {
 "id": "Beer",
+"kind": "a"
+},
+"Begin the Race!": {
+"id": "Begin_the_Race",
 "kind": "a"
 },
 "Berserk": {
@@ -1067,6 +1075,10 @@
 "id": "Dark_Ocean",
 "kind": "a"
 },
+"Dead Guardian": {
+"id": "Dead_Guardian",
+"kind": "a"
+},
 "Debt-O-Tron Damage Fees": {
 "id": "Debt_O_Tron_Damage_Fees",
 "kind": "a"
@@ -1101,6 +1113,10 @@
 },
 "Decisive Defeat": {
 "id": "Decisive_Defeat",
+"kind": "a"
+},
+"Declare the Winner": {
+"id": "Declare_the_Winner",
 "kind": "a"
 },
 "Deep-Drowned Waflav": {
@@ -1403,12 +1419,20 @@
 "id": "Drill_Sergeant",
 "kind": "b"
 },
+"Drowned Remains": {
+"id": "Drowned_Remains",
+"kind": "a"
+},
 "Duel": {
 "id": "Duel",
 "kind": "a"
 },
 "Duigno, the Flaming Phoenix": {
 "id": "Duigno_the_Flaming_Phoenix",
+"kind": "a"
+},
+"Eager Oarsman": {
+"id": "Eager_Oarsman",
 "kind": "a"
 },
 "Earth-Shattering Hammer, Relic of Deri": {
@@ -1545,6 +1569,18 @@
 },
 "Fairy Queen Crestina, the Creation Fairy": {
 "id": "Fairy_Queen_Crestina_the_Creation_Fairy",
+"kind": "a"
+},
+"Fans in High Positions": {
+"id": "Fans_in_High_Positions",
+"kind": "a"
+},
+"Fern, the Liberated Fairy": {
+"id": "Fern_the_Liberated_Fairy",
+"kind": "a"
+},
+"Fern, the Ship Slave": {
+"id": "Fern_the_Ship_Slave",
 "kind": "a"
 },
 "Ferocious Jaguar Warrior": {
@@ -3449,6 +3485,10 @@
 },
 "Quick Attack": {
 "id": "Quick_Attack",
+"kind": "a"
+},
+"Race Boat Captain": {
+"id": "Race_Boat_Captain",
 "kind": "a"
 },
 "Racket Arrow": {
@@ -5697,6 +5737,14 @@
 },
 "Shipwrecked": {
 "id": "Shipwrecked",
+"kind": "a"
+},
+"Gabby, the Boarding Broad": {
+"id": "Gabby_the_Boarding_Broad",
+"kind": "a"
+},
+"Gabby, the Pirate Zombie": {
+"id": "Gabby_the_Pirate_Zombie",
 "kind": "a"
 }
 }

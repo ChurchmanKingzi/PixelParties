@@ -107,6 +107,13 @@ async function syncParaseedPoison(engine, physOwner, heroIdx, ignoreInstId) {
     if (gift) {
       // Fremdes Gift liegt bereits — es wird unheilbar und uebernimmt
       // den Stempel, damit es beim Abgang der Paraseed wieder faellt.
+      // Engine-direkt (2.12.2026): das ist eine Wirkung der Paraseed auf den Helden — erst das Tor wie beim frischen Anlegen
+      // (Kontroll-Schutz Charme Lv3/Tree/Golden Apple, Effekt-Immunität; Resistance nicht: `noAbsorb`, Ruling 4.9.), dann schreiben.
+      // Prallt sie ab, bleibt das fremde Gift, wie es ist (heilbar, ohne Stempel); der naechste Abgleich fragt erneut.
+      if (engine.heldWirkungWuerdeAbprallen?.(physOwner, heroIdx, {
+        sourceOwner: (liegende[0]?.controller ?? liegende[0]?.owner ?? physOwner), source: PARASEED_TOKEN, _wInst: liegende[0]?.id, resistance: false,
+      })) return;
+      // engine-direkt-ok: Übernahme des liegenden Gifts NACH dem Tor `heldWirkungWuerdeAbprallen` (Stempel, unheilbar, `noAbsorb`)
       gift.unhealable = true;
       gift._paraseed = true;
       gift.noAbsorb = true;

@@ -46,6 +46,20 @@
 
 const CARD_NAME = 'Crimson Web';
 
+/**
+ * ★ Ruling 2.12.2026 (Spielgestalter): unter „Forbidden Curse of Aging" („its other status effects cannot be removed") bleibt das Netz liegen —
+ * das Entwirren (Karte in die Ablage, `webbed` weg) ist ein Entfernen des Status und deshalb gesperrt, solange Aging am Wirt wirkt. Es wird dann
+ * gar nicht angeboten und kostet nichts. Verlässt die Netz-Karte das Brett auf anderem Weg (zerstört, gestohlen …), endet `webbed` mit ihr
+ * (`natuerlichesEnde`: Aufräumen beim Abgang der Quelle, kein Effekt) — sonst bliebe der Held ohne Karte für immer gefesselt.
+ */
+function entwirrenGesperrt(engine, inst) {
+  const o = inst?.counters?._crimsonWebLockedOwner;
+  const h = inst?.counters?._crimsonWebLockedHeroIdx;
+  if (o == null || h == null) return false;
+  if (!engine.gs.players[o]?.heroes?.[h]?.statuses?.webbed) return false;
+  return engine._heroStatusRemovalBlocked(o, h, 'webbed');
+}
+
 /** Find a free Support Zone slot index on the given Hero, or -1. */
 function findFreeSupportSlot(ps, heroIdx) {
   const zones = ps.supportZones?.[heroIdx] || [[], [], []];
@@ -80,7 +94,9 @@ async function detachCrimsonWeb(engine, inst, reason) {
     // short-circuits that.
     const lockedPs = engine.gs.players[lockedOwner];
     if (lockedPs?.heroes?.[lockedHeroIdx]?.statuses?.webbed) {
-      await engine.removeHeroStatus(lockedOwner, lockedHeroIdx, 'webbed');
+      // Die Karte nimmt ihren EIGENEN Status mit (Ende der eigenen Wirkung); ob das Entwirren unter Aging überhaupt erlaubt ist, hat der Aufrufer geprüft.
+      await engine.removeHeroStatus(lockedOwner, lockedHeroIdx, 'webbed', { natuerlichesEnde: true });
+      if (lockedPs.heroes[lockedHeroIdx]?.statuses?.webbed) { delete inst.counters._crimsonWebDetaching; return; }   // Status blieb (unentfernbar): Karte bleibt auch
     }
 
     // Send the card to its ORIGINAL OWNER's discard pile. The owner
@@ -96,15 +112,10 @@ async function detachCrimsonWeb(engine, inst, reason) {
     });
 
     // Splice the card name out of the locked hero's Support Zone.
-    const lockedSz = lockedPs?.supportZones?.[lockedHeroIdx];
-    if (lockedSz) {
-      const slot = lockedSz[inst.zoneSlot] || [];
-      const idx = slot.indexOf(CARD_NAME);
-      if (idx >= 0) slot.splice(idx, 1);
-    }
+    if (lockedPs) engine.zoneEntnehmen(lockedPs, lockedHeroIdx, inst.zoneSlot, CARD_NAME);
 
     // Route to original owner's discard pile.
-    engine.gs.players[sourceOwner].discardPile.push(CARD_NAME);
+    engine.legeInStapel(sourceOwner, 'discard', CARD_NAME);
     engine._untrackCard(inst.id);
 
     engine.log('crimson_web_detached', {
@@ -207,12 +218,8 @@ module.exports = {
         bleibt: false, duration: 2100,
       });
       await engine._delay(1100);
-      const sz0 = ownerPs0?.surpriseZones?.[ownerHi];
-      if (sz0) {
-        const idx0 = sz0.indexOf(CARD_NAME);
-        if (idx0 >= 0) sz0.splice(idx0, 1);
-      }
-      gs.players[ctx.cardOriginalOwner ?? zonenSeite]?.discardPile?.push(CARD_NAME);
+      if (ownerPs0) engine.zoneEntnehmen(ownerPs0, ownerHi, null, CARD_NAME, { art: 'surprise' });
+      engine.legeInStapel(ctx.cardOriginalOwner ?? zonenSeite, 'discard', CARD_NAME);
       if (inst0) engine._untrackCard(inst0.id);
       engine.log('crimson_web_no_attach', { reason: 'attacker_is_creature', player: ownerPs0?.username });
       engine.sync();
@@ -237,12 +244,8 @@ module.exports = {
       // the owner's Surprise Zone and discard (mirrors the engine's
       // default cleanup, which `staysFaceUpOnActivation: true`
       // suppresses).
-      const sz = ownerPs?.surpriseZones?.[ownerHi];
-      if (sz) {
-        const idx = sz.indexOf(CARD_NAME);
-        if (idx >= 0) sz.splice(idx, 1);
-      }
-      gs.players[ctx.cardOriginalOwner ?? zonenSeite]?.discardPile?.push(CARD_NAME);
+      if (ownerPs) engine.zoneEntnehmen(ownerPs, ownerHi, null, CARD_NAME, { art: 'surprise' });
+      engine.legeInStapel(ctx.cardOriginalOwner ?? zonenSeite, 'discard', CARD_NAME);
       if (inst) engine._untrackCard(inst.id);
       engine.log('crimson_web_fizzle', {
         reason: 'no_free_slot_on_attacker',
@@ -267,14 +270,9 @@ module.exports = {
 
     // ── Move the Surprise inst from Surprise Zone → attacker's Support Zone ──
     // Splice the card name from the owner's Surprise Zone.
-    const sz = ownerPs.surpriseZones?.[ownerHi];
-    if (sz) {
-      const idx = sz.indexOf(CARD_NAME);
-      if (idx >= 0) sz.splice(idx, 1);
-    }
+    engine.zoneEntnehmen(ownerPs, ownerHi, null, CARD_NAME, { art: 'surprise' });
     // Push the card name into the attacker's free Support Zone slot.
-    if (!attackerPs.supportZones[attackerHi]) attackerPs.supportZones[attackerHi] = [[], [], []];
-    attackerPs.supportZones[attackerHi][freeSlot] = [CARD_NAME];
+    engine.zoneEinsetzen(attackerPs, attackerHi, freeSlot, CARD_NAME, { ersetzen: true });
 
     // Re-anchor the same inst — controller flips to the attacker
     // (so the card renders on their side); owner stays the original
@@ -344,6 +342,11 @@ module.exports = {
    * (the inst.controller); `bypassHostStatusFilter: true` ensures
    * the Hero's own Webbed silence doesn't block this click.
    */
+  // Ruling 2.12.2026: unter Curse of Aging bleibt das Netz liegen — Entwirren nicht angeboten.
+  canActivateEquipEffect(ctx) {
+    return !entwirrenGesperrt(ctx._engine, ctx.card);
+  },
+
   async onEquipEffect(ctx) {
     const engine = ctx._engine;
     const gs = engine.gs;
@@ -363,6 +366,7 @@ module.exports = {
       cancellable: true,
     });
     if (!confirmed) return false;
+    if (entwirrenGesperrt(engine, inst)) return false;   // Ruling 2.12.2026: unter Curse of Aging bleibt das Netz liegen (keine Kosten)
 
     // Pay the discard cost. If the activator's hand is empty,
     // they can't pay — return false (HOPT not consumed).
@@ -432,7 +436,8 @@ module.exports = {
       if (ps?.heroes?.[lockedHeroIdx]?.statuses?.webbed) {
         inst.counters._crimsonWebDetaching = true;
         try {
-          await engine.removeHeroStatus(lockedOwner, lockedHeroIdx, 'webbed');
+          // Ruling 2.12.2026: Aufräumen beim Abgang der Netz-Karte — der Status endet mit ihr, auch unter Curse of Aging (`natuerlichesEnde`).
+          await engine.removeHeroStatus(lockedOwner, lockedHeroIdx, 'webbed', { natuerlichesEnde: true });
         } finally {
           delete inst.counters._crimsonWebDetaching;
         }

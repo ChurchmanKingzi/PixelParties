@@ -142,8 +142,11 @@ module.exports = {
     const ps = engine.gs.players[pi];
     if (!ps) return;
 
-    // Check if player can afford the 3G chain-close cost
-    if ((ps.gold || 0) >= 3 && !engine.goldSpendBlocked(pi)) {   // G1 (A09-11): Goldsperre
+    // Check if player can afford the 3G chain-close cost. „increase this Artifact's Cost by 3": der Preis ist hier schon gebucht, die +3
+    // gehoeren zu DERSELBEN Zahlung — Kent-Ruling 2.12.2026 (Kredit nur bei Gold >= 0 zu Beginn der Zahlung): Bezug ist der Kontostand
+    // VOR dem Preis (`goldBezugLetzterZahlung`), nicht der danach. Vorher stand hier roh `gold >= 3` (ohne Kreditrahmen).
+    const bezugsGold = engine.goldBezugLetzterZahlung(pi, CARD_NAME);
+    if (engine.canAffordGold(pi, EXTRA, CARD_NAME, { bezugsGold }) && !engine.goldSpendBlocked(pi)) {   // G1 (A09-11): Goldsperre
       const confirmed = await engine.promptGeneric(pi, {
         type: 'confirm',
         title: 'Cute Camera',
@@ -155,7 +158,7 @@ module.exports = {
       });
 
       if (confirmed) {
-        await engine._payCardCost(pi, 3);
+        await engine._payCardCost(pi, EXTRA, { cardName: CARD_NAME, bezugsGold });
         myLink.chainClosed = true;
         engine.log('chain_closed', { card: 'Cute Camera', player: ps.username, extraCost: 3 });
         engine.sync();

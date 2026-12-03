@@ -140,7 +140,7 @@ function claimZones(ctx, logTyp, benoetigt = BELEGT_STANDARD) {
   let belegt = 1;                                  // der eigene Platz zaehlt mit
   for (let z = 0; z < sup.length && belegt < benoetigt; z++) {
     if (z === eigenerPlatz) continue;
-    if ((sup[z] || []).length === 0) { sup[z] = [ZONE_BLOCKED]; gesetzt++; belegt++; }
+    if ((sup[z] || []).length === 0) { sup[z] = [ZONE_BLOCKED]; gesetzt++; belegt++; }   // engine-direkt-ok: Sperrmarke der eigenen Mehrzonen-Kreatur (keine Karte, kein Zoneneintritt)
   }
   // Nichts zu tun (schon belegt, oder ein Nachzuegler-Durchlauf) — dann
   // auch keine Logzeile und kein Versand. Sonst schriebe der
@@ -174,7 +174,7 @@ function releaseZones(ctx, cardName) {
     if (!sup) return;
     for (let z = 0; z < sup.length; z++) {
       const slot = sup[z] || [];
-      if (slot.length === 1 && slot[0] === ZONE_BLOCKED) sup[z] = [];
+      if (slot.length === 1 && slot[0] === ZONE_BLOCKED) sup[z] = [];   // engine-direkt-ok: eigene Sperrmarke räumen
     }
   };
 
@@ -247,7 +247,7 @@ async function handleIslandRemoval(engine, pi, heroIdx, abIdx) {
     if (!eigene.some(z => z >= abIdx)) continue;
 
     // Eigene Zonen freigeben, damit sie bei der Suche als frei gelten.
-    for (const z of eigene) sup[z] = [];
+    for (const z of eigene) sup[z] = [];   // engine-direkt-ok: eigene Sperrmarken/Platz der Mehrzonen-Kreatur freigeben (Neuplatzierung folgt)
 
     const frei = [];
     for (let z = 0; z < Math.min(abIdx, sup.length); z++) {
@@ -267,9 +267,7 @@ async function handleIslandRemoval(engine, pi, heroIdx, abIdx) {
       engine.cardInstances = engine.cardInstances.filter(c => c.id !== inst.id);
       const zielPs = engine.gs.players[inst.originalOwner ?? inst.owner];
       if (zielPs) {
-        if (!zielPs.discardPile) zielPs.discardPile = [];
-        if (inst._swagdriRouteToDelete) zielPs.deletedPile.push(inst.name);   // W18a (Swagdri, A04-30): von Swagdri ausgespielt → gelöscht statt Ablage
-        else zielPs.discardPile.push(inst.name);
+        engine.legeInStapel(zielPs, inst._swagdriRouteToDelete ? 'deleted' : 'discard', inst.name);   // W18a (Swagdri, A04-30): von Swagdri ausgespielt → gelöscht statt Ablage
       }
       engine.log('multizone_no_room', {
         player: ps.username, card: inst.name, hero: ps.heroes?.[heroIdx]?.name,
@@ -331,7 +329,7 @@ function besetzePlatzhalter(ps, heroIdx, ankerSlot, anzahl) {
   let gesetzt = 0;
   for (let z = 0; z < sup.length && gesetzt < anzahl; z++) {
     if (z === ankerSlot) continue;
-    if ((sup[z] || []).length === 0) { sup[z] = [ZONE_BLOCKED]; gesetzt++; }
+    if ((sup[z] || []).length === 0) { sup[z] = [ZONE_BLOCKED]; gesetzt++; }   // engine-direkt-ok: Sperrmarke der eigenen Mehrzonen-Kreatur
   }
   return gesetzt;
 }
@@ -346,7 +344,7 @@ function raeumePlatzhalter(ps, heroIdx, anzahl) {
   let weg = 0;
   for (let z = 0; z < sup.length && weg < anzahl; z++) {
     const slot = sup[z] || [];
-    if (slot.length === 1 && slot[0] === ZONE_BLOCKED) { sup[z] = []; weg++; }
+    if (slot.length === 1 && slot[0] === ZONE_BLOCKED) { sup[z] = []; weg++; }   // engine-direkt-ok: eigene Sperrmarke räumen
   }
   return weg;
 }

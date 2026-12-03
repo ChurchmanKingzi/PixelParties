@@ -7,12 +7,13 @@
 //   their discard pile. If the user has at least Destruction Magic 1, this counts as an additional Action."
 //
 //  ── ZIELE: VERDECKTE SURPRISES, DIE DER GEGNER KONTROLLIERT ──────────────
-//  • Karten in einer Surprise Zone, die verdeckt liegen (`faceDown`) und den Untertyp „Surprise" tragen — nach KONTROLLE (`engine._getAllSurpriseEntries`: auch die Zone eines
-//    Helden, den der Gegner gerade geliehen hat);
-//  • verdeckte Surprise-Creatures in den Support Zones eines Bakhm („face-down Surprise" auch dort).
+//  • Karten in einer Surprise Zone, die verdeckt liegen (`faceDown`) und als Surprise zählen (`engine.zaehltAlsSurprise`: Untertyp „Surprise" ODER — Ruling 2.12.2026 —
+//    eine verdeckte Create-Secret-Room- oder Ushabti-Karte) — nach KONTROLLE (`engine.surprisesAufBrett`: auch die Zone eines Helden, den der Gegner gerade geliehen hat);
+//  • verdeckte Surprise-Creatures in den Support Zones eines Bakhm („face-down Surprise" auch dort; Ruling 2.12.2026: auch bei eingefrorenem/betäubtem/negiertem Bakhm).
 //  NICHT wählbar: offene Karten (Spider Silk Bridge, Glass Wall und andere, die nach der Aktivierung offen liegen bleiben — der Text sagt „face-down"), festgesetzte
-//  (`immovable`) Karten und Cardinal Beasts. Eine verdeckte Nicht-Surprise (Create Secret Room) ist keine Surprise: wie bei Detection (Al, Q163) wird sie dem Wirker einmal gezeigt
-//  (er bestätigt wie bei einer Suche), bleibt verdeckt liegen und ist kein Ziel. Die Namen verdeckter Ziele sieht der Wähler nicht (Name leer); erst in der Ablage liegt die Karte offen.
+//  (`immovable`) Karten und Cardinal Beasts. ★ Ruling 2.12.2026 (ersetzt Q163): eine per Create Secret Room (oder Ushabti) verdeckt gelegte Karte ist, solange sie verdeckt liegt,
+//  eine Surprise — ein ganz normales Ziel (kein „Zeigen" mehr); „all copies of that Surprise" sind dann die Kopien dieser Karte. Die Namen verdeckter Ziele sieht der Wähler nicht
+//  (Name leer); erst in der Ablage liegt die Karte offen.
 //
 //  ── ABLAUF ──────────────────────────────────────────────────────────────
 //  1. Zielwahl (`promptEffectTarget`, abbrechbar — dann bleibt die Karte auf der Hand). Schutz vor Auswahl und die Fenster der Zielwahl macht der Zielwähler selbst. Helden und Karten in den
@@ -48,51 +49,30 @@ const BRAND_MS = 1130;       // die Karte ist verkohlt (Animation ~1030 ms + 100
 const DAUER_MS = 1800;       // Länge der Animation (deckt sich mit `trap_burn` im Client)
 const NACH_MS = 560;         // Asche noch ein Stück aufsteigen lassen, bevor der Zauber endet
 
-/** Hat die Karte den Untertyp „Surprise"? (Create Secret Room legt auch Nicht-Surprises verdeckt in die Zone.) */
-function istSurpriseName(engine, name) {
-  return String(engine._getCardDB()[name]?.subtype || '').toLowerCase() === 'surprise';
-}
-
-/** Alle wählbaren verdeckten Surprises, die ein Gegner von `pi` kontrolliert, als Zielobjekte der Zielwahl. */
+/**
+ * Alle wählbaren verdeckten Surprises, die ein Gegner von `pi` kontrolliert, als Zielobjekte der Zielwahl.
+ * ★ Ruling 2.12.2026 („Eine Surprise in einer Bakhm-Zone gilt als Surprise"): `engine.surprisesAufBrett` — die Bakhm-Slots OHNE die Statussperre des Aktivierens
+ * (`_getAllSurpriseEntries` ließ sie bei eingefrorenem/betäubtem/negiertem Bakhm weg, dann war die Karte kein Ziel).
+ */
 function surpriseZiele(engine, pi) {
   const out = [];
-  for (const oi of engine.opponentsOf(pi)) {
-    for (const e of engine._getAllSurpriseEntries(oi)) {
-      const seite = e.seite ?? oi;
-      const inst = e.isBakhmSlot
-        ? engine.cardInstances.find(c => c.owner === seite && c.zone === 'support' && c.heroIdx === e.heroIdx && c.zoneSlot === e.zoneSlot && c.name === e.cardName)
-        : engine.cardInstances.find(c => c.owner === seite && c.zone === 'surprise' && c.heroIdx === e.heroIdx && c.name === e.cardName);
-      if (!inst || !inst.faceDown) continue;                                // „face-down": offen liegende Karten sind kein Ziel
-      if (inst.counters?.immovable || inst.counters?._cardinalImmune) continue;
-      if (!e.isBakhmSlot && !istSurpriseName(engine, inst.name)) continue;  // verdeckte Nicht-Surprise (Create Secret Room)
-      if (e.isBakhmSlot) {
-        out.push({
-          id: `equip-${seite}-${inst.heroIdx}-${inst.zoneSlot}`, type: 'equip', zoneType: 'support',
-          owner: seite, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot, cardName: '',
-          cardInstance: inst, _cardInstance: inst, controller: oi,
-        });
-      } else {
-        out.push({
-          id: `surprise-${seite}-${inst.heroIdx}`, type: 'surprise', zoneType: 'surprise',
-          owner: seite, heroIdx: inst.heroIdx, cardName: '',
-          cardInstance: inst, _cardInstance: inst, controller: oi,
-        });
-      }
-    }
-  }
-  return out;
-}
-
-/** Verdeckte Nicht-Surprises in den Surprise Zones der Gegner (Create Secret Room): werden dem Wirker einmal gezeigt, sind aber kein Ziel. */
-function versteckteNichtSurprises(engine, pi) {
-  const out = [];
-  for (const oi of engine.opponentsOf(pi)) {
-    for (const e of engine._getAllSurpriseEntries(oi)) {
-      if (e.isBakhmSlot) continue;
-      const seite = e.seite ?? oi;
-      const inst = engine.cardInstances.find(c => c.owner === seite && c.zone === 'surprise' && c.heroIdx === e.heroIdx && c.name === e.cardName);
-      if (!inst || !inst.faceDown) continue;
-      if (!istSurpriseName(engine, inst.name)) out.push({ cardName: inst.name, seite, heroIdx: e.heroIdx, oi });
+  for (const e of engine.surprisesAufBrett({ kontrolleur: engine.opponentsOf(pi) })) {   // was als Surprise zählt (Ruling 2.12.2026: auch verdeckte Create-Secret-Room-/Ushabti-Karten)
+    const inst = e.inst;
+    if (!inst || !inst.faceDown) continue;                                // „face-down": offen liegende Karten sind kein Ziel
+    if (inst.counters?.immovable || inst.counters?._cardinalImmune) continue;
+    const seite = e.seite;
+    if (e.isBakhmSlot) {
+      out.push({
+        id: e.zielId, type: 'equip', zoneType: 'support',
+        owner: seite, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot, cardName: '',
+        cardInstance: inst, _cardInstance: inst, controller: e.kontrolleur,
+      });
+    } else {
+      out.push({
+        id: e.zielId, type: 'surprise', zoneType: 'surprise',
+        owner: seite, heroIdx: inst.heroIdx, cardName: '',
+        cardInstance: inst, _cardInstance: inst, controller: e.kontrolleur,
+      });
     }
   }
   return out;
@@ -132,18 +112,6 @@ module.exports = {
 
       let ziele = surpriseZiele(engine, pi);
       if (ziele.length === 0) { gs._spellCancelled = true; return; }
-
-      // Verdeckte Nicht-Surprises (Create Secret Room) einmal zeigen — wie bei Detection (Q163): der Wirker bestätigt, die Karte bleibt verdeckt und ist kein Ziel.
-      for (const v of versteckteNichtSurprises(engine, pi)) {
-        engine.log('trap_sabotage_peek', { player: ps.username, hero: gs.players[v.seite]?.heroes?.[v.heroIdx]?.name });
-        await engine.promptGeneric(pi, {
-          type: 'deckSearchReveal',
-          cardName: v.cardName,
-          searcherName: gs.players[v.oi]?.username || 'Opponent',
-          title: CARD_NAME,
-          cancellable: false,
-        });
-      }
 
       // ── 1. Zielwahl ──
       const gewaehlt = await engine.promptEffectTarget(pi, [...ziele, ...ausgegrauteRestkarten(engine, ziele)], {
@@ -210,17 +178,12 @@ module.exports = {
           if (!ok) break;
           ausHand++;
         }
-        // Deck: alle Kopien, gesammelte Animation (Deck-Karten sind keine verfolgten Instanzen — Muster Pusher).
-        const treffer = [];
-        for (let i = (ops.mainDeck || []).length - 1; i >= 0; i--) {
-          if (!gleich(ops.mainDeck[i])) continue;
-          const nm = ops.mainDeck[i];
-          if (await engine.takeFromPile(ops, 'deck', i, { source: CARD_NAME, sourceOwner: pi })) treffer.push(nm);
-        }
+        // Deck: alle Kopien. ★ Ruling 2.12.2026 (Spielgestalter): das ist ein Mill — über `actionMillCards` (Ziel-Mill), damit `onMill`-Reaktionen
+        // (Mystery Box, Cute Cat, Jean, The Bonegrinder …), Rebelliokai-Umleitung, Stapel-Sperren und Erstzug-Schutz greifen.
+        const treffer = (ops.mainDeck || []).filter(gleich);
         if (treffer.length > 0) {
-          for (const n of treffer) ops.discardPile.push(n);
-          engine._broadcastEvent('deck_to_discard_animation', { owner: kontrolleur, cardNames: treffer.slice(), source: CARD_NAME });
-          ausDeck = treffer.length;
+          const gemillt = await engine.actionMillCards(kontrolleur, treffer.length, { targetCardNames: treffer, source: CARD_NAME, sourceOwner: pi, selfInflicted: kontrolleur === pi });
+          ausDeck = gemillt.length;
         }
       }
 
@@ -234,7 +197,6 @@ module.exports = {
 
   /** CPU: mangels Wissen über verdeckte Karten eine zufällige wählbare Surprise; ohne Ziel abbrechen. */
   cpuResponse(engine, kind, promptData) {
-    if (kind === 'generic' && promptData?.type === 'deckSearchReveal' && promptData?.title === CARD_NAME) return { confirmed: true };
     if (kind !== 'effectTarget') return undefined;
     const { validTargets, config } = promptData || {};
     if (config?.title !== CARD_NAME || !Array.isArray(validTargets)) return undefined;

@@ -125,7 +125,8 @@ module.exports = {
     await syncParaseedPoison(engine, seite, heroIdx);
 
     // „that Hero's HP drop to 1 instead\" — Ersetzung, kein Deckel.
-    target.hp = 1;
+    // Engine-Tor (1.12.2026): prallt die Ersetzung am Helden ab (Golden Apple & Co., Resistance, Spell-/Effekt-Immunität), geht der Treffer durch.
+    if (!(await engine.actionSetHeroHp(target, { hp: 1 }, { sourceOwner: ownerIdx, source: CARD_NAME, effectType: 'set_hp' }))) { engine.sync(); return null; }
     engine.sync();
     await engine._delay(300);
 

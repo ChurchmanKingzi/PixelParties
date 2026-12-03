@@ -1,0 +1,143 @@
+{
+ "facts": {},
+ "sources": [
+  {
+   "key": "baraka_like_3",
+   "scene": "talk_baraka_post_placement",
+   "file": "93-talk-g6.js",
+   "day": 1,
+   "from": "16:10",
+   "to": "18:00",
+   "how": "told",
+   "learner": "rowan",
+   "note": "Neufassung 2026-11 (Tag 1 ausgebaut, ab Tag 2 Situationsmodus)"
+  },
+  {
+   "key": "keoni_x_bungalow_nine",
+   "scene": "talk_keoni_evening1",
+   "file": "93-talk-g6.js",
+   "day": 1,
+   "from": "18:00",
+   "to": "23:30",
+   "how": "told",
+   "learner": "rowan",
+   "note": "Neufassung 2026-11 (Tag 1 ausgebaut, ab Tag 2 Situationsmodus)"
+  },
+  {
+   "key": "rowan_x_placement_record",
+   "scene": "talk_tavita_evening1",
+   "file": "93-talk-g6.js",
+   "day": 1,
+   "from": "18:00",
+   "to": "23:30",
+   "how": "inferred",
+   "learner": "tavita",
+   "note": "Neufassung 2026-11 (Tag 1 ausgebaut, ab Tag 2 Situationsmodus)"
+  },
+  {
+   "key": "rowan_x_owns_nerves",
+   "scene": "talk_camille_evening1",
+   "file": "93-talk-g7.js",
+   "day": 1,
+   "from": "18:00",
+   "to": "23:30",
+   "how": "inferred",
+   "learner": "camille",
+   "note": "Neufassung 2026-11 (Tag 1 ausgebaut, ab Tag 2 Situationsmodus)"
+  },
+  {
+   "key": "odalys_4",
+   "scene": "talk_odalys_post_placement",
+   "file": "93-talk-g7.js",
+   "day": 1,
+   "from": "16:10",
+   "to": "18:00",
+   "how": "told",
+   "learner": "rowan",
+   "note": "Neufassung 2026-11 (Tag 1 ausgebaut, ab Tag 2 Situationsmodus)"
+  },
+  {
+   "key": "oru_1",
+   "scene": "talk_oru_week2",
+   "file": "93-talk-g7.js",
+   "day": 8,
+   "how": "told",
+   "learner": "rowan",
+   "note": "Neufassung 2026-11 (Tag 1 ausgebaut, ab Tag 2 Situationsmodus)"
+  },
+  {
+   "key": "oru_habit",
+   "scene": "talk_oru_week2",
+   "file": "93-talk-g7.js",
+   "day": 8,
+   "how": "told",
+   "learner": "rowan",
+   "note": "Neufassung 2026-11 (Tag 1 ausgebaut, ab Tag 2 Situationsmodus)"
+  },
+  {
+   "key": "rowan_x_bungalow7",
+   "scene": "talk_oru_week2",
+   "file": "93-talk-g7.js",
+   "day": 8,
+   "how": "inferred",
+   "learner": "oru",
+   "note": "Neufassung 2026-11 (Tag 1 ausgebaut, ab Tag 2 Situationsmodus)"
+  },
+  {
+   "key": "santangel_x_ledger",
+   "scene": "talk_santangel_post_placement",
+   "file": "93-talk-g7.js",
+   "day": 1,
+   "from": "16:10",
+   "to": "18:00",
+   "how": "told",
+   "learner": "rowan",
+   "note": "Neufassung 2026-11 (Tag 1 ausgebaut, ab Tag 2 Situationsmodus)"
+  },
+  {
+   "key": "selene_habit",
+   "scene": "talk_selene_post_placement",
+   "file": "93-talk-g7.js",
+   "day": 1,
+   "from": "16:10",
+   "to": "18:00",
+   "how": "told",
+   "learner": "rowan",
+   "note": "Neufassung 2026-11 (Tag 1 ausgebaut, ab Tag 2 Situationsmodus)"
+  },
+  {
+   "key": "silas_like_3",
+   "scene": "talk_silas_post_placement",
+   "file": "93-talk-g7.js",
+   "day": 1,
+   "from": "16:10",
+   "to": "18:00",
+   "how": "told",
+   "learner": "rowan",
+   "note": "Neufassung 2026-11 (Tag 1 ausgebaut, ab Tag 2 Situationsmodus)"
+  },
+  {
+   "key": "bex_1",
+   "scene": "talk_vivienne_post_placement",
+   "file": "93-talk-g7.js",
+   "day": 1,
+   "from": "16:10",
+   "to": "18:00",
+   "how": "told",
+   "learner": "rowan",
+   "note": "Neufassung 2026-11 (Tag 1 ausgebaut, ab Tag 2 Situationsmodus)"
+  },
+  {
+   "key": "bex_x_premiere",
+   "scene": "talk_vivienne_post_placement",
+   "file": "93-talk-g7.js",
+   "day": 1,
+   "from": "16:10",
+   "to": "18:00",
+   "how": "told",
+   "learner": "rowan",
+   "note": "Neufassung 2026-11 (Tag 1 ausgebaut, ab Tag 2 Situationsmodus)"
+  }
+ ],
+ "rel": []
+}

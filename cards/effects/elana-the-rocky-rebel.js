@@ -37,6 +37,7 @@ module.exports = {
   canActivateHeroEffect(ctx) {
     const pi = ctx.cardOwner;
     const ps = ctx.players[pi];
+    if (ctx._engine?._handShuffleBackFullyBlocked?.(pi)) return false;   // Distracting Crystal fuer jeden Aktivierungsweg
     return (ps.hand || []).length >= 1;
   },
 
@@ -106,14 +107,7 @@ module.exports = {
     // und Staff of the Teleporter machen es seit jeher so; Elana war die
     // einzige Ausnahme. Der +1-Bonus kommt wie dort aus dem Hauptdeck.
     const mainToDraw = tatsaechlichGezogen - potionCount;
-    await engine.actionDrawCards(pi, mainToDraw);
-    for (let i = 0; i < potionCount; i++) {
-      if ((ps.potionDeck || []).length === 0) break;
-      const potionCard = ps.potionDeck.shift();
-      engine.handZugangSync(ps, potionCard, { von: 'rueckgabe', ohneInstanz: true });
-      engine.sync();
-      await engine._delay(200);
-    }
+    await engine.actionDrawMainAndPotion(pi, mainToDraw, potionCount);   // Potion-Anteil ueber den normalen Ziehweg (Sperren, Mystic/Stone, onDraw)
 
     engine.sync();
     return true;

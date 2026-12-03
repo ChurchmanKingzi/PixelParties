@@ -125,8 +125,7 @@ async function offerAttach(ctx) {
     const ort = engine.abilityZielOrt(feld, heroIdx, chosenAbility);
     if (!ort) {
       // Race: zone filled between the gate check and now. Restore.
-      ps.mainDeck.push(chosenAbility);
-      engine.shuffleDeck(pi, 'main');
+      engine.legeInStapel(ps, 'deck', chosenAbility, { mischen: true });
       return;
     }
     const inst = engine.abilityOrtBelegen(feld, heroIdx, chosenAbility, ort);

@@ -162,7 +162,7 @@ module.exports = {
     const hero = engine.gs.players[toOwner]?.heroes?.[toHeroIdx];
     if (!hero?.name) return;
     if (!hero.statuses) hero.statuses = {};
-    hero.statuses.invisible = true;
+    hero.statuses.invisible = true;   // engine-direkt-ok: Spiegel des Anhängsels am neuen Wirt (Umhängen prüft `canAttach…`)
     engine._broadcastEvent('play_zone_animation', { type: 'gold_sparkle', owner: toOwner, heroIdx: toHeroIdx, zoneSlot: -1 });
     engine.sync();
   },
@@ -196,7 +196,7 @@ module.exports = {
       const destSeite = res.host.owner;   // Brettseite (Als Vorgabe 29.9.: auch ein uebernommener Held)
       const destHeroObj = gs.players[destSeite]?.heroes?.[destHero];
       if (!destHeroObj.statuses) destHeroObj.statuses = {};
-      destHeroObj.statuses.invisible = true;
+      destHeroObj.statuses.invisible = true;   // engine-direkt-ok: Spiegel des Anhängsels — Anlegen über `attachToHero` (Tore: Anti Magic, Kontroll-Schutz)
 
       engine._broadcastEvent('play_zone_animation', {
         type: 'gold_sparkle', owner: destSeite, heroIdx: destHero, zoneSlot: -1,
@@ -355,7 +355,7 @@ module.exports = {
       );
       if (otherInvisibilities) return;
 
-      delete hero.statuses.invisible;
+      delete hero.statuses.invisible;   // engine-direkt-ok: Aufräumen — die letzte Kopie verlässt den Wirt
       engine.log('invisibility_cleared', {
         target: hero.name,
       });

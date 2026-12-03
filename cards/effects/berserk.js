@@ -293,7 +293,7 @@ module.exports = {
       // cards in the future) observe the change. `_viaCleanse` is
       // explicitly false — this is a self-clean, not a cleanse.
       if (hero.statuses?.berserked) {
-        delete hero.statuses.berserked;
+        delete hero.statuses.berserked;   // engine-direkt-ok: Aufräumen — der Anhängsel-Status fällt mit der letzten Karte (Hook unten)
         await engine.runHooks('onStatusRemoved', {
           target: hero, status: STATUS_NAME,
           heroOwner: hostOwner, heroIdx: hostHeroIdx,

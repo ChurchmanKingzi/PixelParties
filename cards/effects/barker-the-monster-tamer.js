@@ -125,8 +125,7 @@ module.exports = {
         } else {
           await eng.deckEntnahme(psp,  opt.name, { source: 'barker-the-monster-tamer' });   // v820: Stapel-Schicht
         }
-        if (!psp.supportZones[heroIdx]) psp.supportZones[heroIdx] = [[], [], []];
-        psp.supportZones[heroIdx][slot] = [opt.name];
+        eng.zoneEinsetzen(psp, heroIdx, slot, opt.name, { ersetzen: true });
         const inst = eng._trackCard(opt.name, cpuIdx, 'support', heroIdx, slot);
         inst.counters.isPlacement = 1;
         psp._creaturesSummonedThisTurn = (psp._creaturesSummonedThisTurn || 0) + 1;
@@ -300,8 +299,7 @@ module.exports = {
         }
 
         // Place into support zone
-        if (!ps.supportZones[heroIdx]) ps.supportZones[heroIdx] = [[], [], []];
-        ps.supportZones[heroIdx][zielZone.slotIdx] = [cardName];
+        engine.zoneEinsetzen(ps, heroIdx, zielZone.slotIdx, cardName, { ersetzen: true });
 
         // Track card instance in engine with placement flag
         const inst = engine._trackCard(cardName, pi, 'support', heroIdx, zielZone.slotIdx);

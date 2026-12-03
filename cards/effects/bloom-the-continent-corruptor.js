@@ -78,8 +78,8 @@ module.exports = {
     // Wiederbelebung (Styx, the Opened Gate). Die Todesmarken stehen
     // hier noch — `performAscension` hat die HP schon auf >= 1 gehoben.
     const ausDemTod = !!hero._koProcessed || hero.diedOnTurn != null;
-    hero.maxHp = ASCEND_HP;
-    hero.hp = ASCEND_HP;
+    hero.maxHp = ASCEND_HP;   // engine-direkt-ok: eigene Aufstiegsform („its current and max HP become 500"), Formwechsel des Helden selbst
+    hero.hp = ASCEND_HP;   // engine-direkt-ok: wie oben
     if (ausDemTod) engine.zaehleHeldenWiederbelebung(hero, CARD_NAME);
     delete hero.maxHpCapped;
     delete hero.diedOnTurn;

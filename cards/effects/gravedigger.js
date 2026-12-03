@@ -61,22 +61,27 @@ async function loescheAusAblage(engine, pi, namen, quelle) {
   const ps = engine.gs.players[pi];
   if (!ps || namen.length === 0) return 0;
   let raus = 0;
+  const genommen = [];   // genau die entnommenen Karten (vorher `namen.slice(0, raus)` — falsch, wenn eine übersprungen wurde)
   for (const name of namen) {
+    if ((ps.discardPile || []).indexOf(name) < 0) continue;
+    // Engine-direkt (2.12.2026): „deleted from anywhere"-Rettung (Cute Hydra, Ash Worms) VOR der Entnahme — wie `deleteFromPile`/Guardian Beasts.
+    if (await engine._tryBeforeDelete(name, pi, { fromZone: 'discard', fromInstance: null, source: quelle })) { engine.log('delete_rescued', { player: ps.username, card: name, source: quelle }); continue; }
     const idx = (ps.discardPile || []).indexOf(name);
     if (idx < 0) continue;
     const orphan = engine.cardInstances.find(c =>
       c.owner === pi && c.zone === 'discard' && c.name === name);
     if (orphan) engine._untrackCard(orphan.id);
     if (!engine.takeFromPileSync(ps, 'discard', idx, { source: quelle })) continue;
+    genommen.push(name);
     raus++;
   }
   if (raus === 0) return 0;
   engine.sync();
   engine._broadcastEvent('discard_to_deleted_animation', {
-    owner: pi, cardNames: namen.slice(0, raus), source: quelle,
+    owner: pi, cardNames: genommen, source: quelle,
   });
   await engine._delay(560);
-  for (const name of namen.slice(0, raus)) ps.deletedPile.push(name);
+  engine.legeInStapel(ps, 'deleted', genommen);
   engine.sync();
   return raus;
 }

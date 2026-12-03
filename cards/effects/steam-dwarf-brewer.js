@@ -90,7 +90,8 @@ module.exports = attachSteamEngine({
     await engine._delay(300);
 
     // W71b (Al, 25.10.2026): das Setzen der HP einer ANDEREN Kreatur ist ein Effekt auf sie — Schutzfenster (Cool Rescuer Monia & Co.) VOR dem Schreiben; negiert = Kreatur unverändert.
-    if (!(await engine.kreaturBetroffen(target.cardInstance, 'stats', { name: CARD_NAME, owner: pi }, { sourceOwner: pi, detail: 'set_hp' }))) {
+    // Engine-Tor (1.12.2026): zusätzlich „unaffected by all cards and effects" (Cardinal Beasts, Cute Conversion), Spell- und gegnerische Effekt-Immunität.
+    if (await engine.kreaturWertGesperrt(target.cardInstance, { name: CARD_NAME, owner: pi }, { sourceOwner: pi, detail: 'set_hp' })) {
       engine.sync();
       return true;
     }

@@ -24,6 +24,8 @@ const { checkArthorAscension } = require('./_arthor-shared');
 const CARD_NAME = 'Summoning Circle';
 
 module.exports = {
+  // Ausdrückliche Seitenbindung des Kartentexts („… a Hero you control“): CARD_API `equipOwnSideOnly`. `canEquipToHero` allein bindet nicht mehr an die eigene Seite.
+  equipOwnSideOnly: true,
   activeIn: ['support'],
 
   /** Only 1 Summoning Circle per hero. */

@@ -964,7 +964,8 @@ function PuzzleCreator() {
       const ghost = document.createElement('div');
       ghost.className = 'pz-touch-drag-ghost';
       const img = cardImageUrl(td.cardName);
-      ghost.innerHTML = img ? `<img src="${img}" style="width:100%;height:100%;object-fit:cover;border-radius:3px;" />` : `<span style="font-size:8px;color:#fff;">${td.cardName}</span>`;
+      const _esc = (v) => String(v == null ? '' : v).replace(/[&<>"'`]/g, c => '&#' + c.charCodeAt(0) + ';');
+      ghost.innerHTML = img ? `<img src="${_esc(img)}" style="width:100%;height:100%;object-fit:cover;border-radius:3px;" />` : `<span style="font-size:8px;color:#fff;">${_esc(td.cardName)}</span>`;
       document.body.appendChild(ghost);
       td.ghost = ghost;
       setDragCardName(td.cardName);
@@ -1018,7 +1019,7 @@ function PuzzleCreator() {
       if (td.sourceZone) clearZone(td.sourceZone.zt, td.sourceZone.si, td.sourceZone.hi, td.sourceZone.slot);
       // Place
       if (zt === 'hero') placeHero(td.cardName, siN, hiN);
-      else if (zt === 'ability') placeAbility(td.cardName, siN, hiN, slotN);
+      else if (zt === 'ability') placeAbility(td.cardName, siN, hiN, slotN, td.sourceZone || null);
       else if (zt === 'support') placeSupport(td.cardName, siN, hiN, slotN);
       else if (zt === 'surprise') placeSurprise(td.cardName, siN, hiN);
       else if (zt === 'area') placeArea(td.cardName, siN);
@@ -1197,6 +1198,25 @@ function PuzzleCreator() {
     };
   }, [dragCardName, dragHandSource, dragHandIdx, ziehRiegelLoesen, riegelSpaeter]);
 
+  // ★ Als Befund 1.12.: „Ziehe ich eine Karte von der Hand oder vom Brett zu weit nach rechts, verkleinert sich der Hand-Container;
+  // zurück nach links normalisiert er sich." Ursache: der eingebaute Drag-Autoscroll des Browsers. Bei einem HTML5-Zug scrollt er
+  // den Scroll-Kasten der QUELLE (`.pz-board-wrap`, darin Brett UND beide Handleisten), sobald der Zeiger in dessen Randstreifen
+  // kommt — das Brett samt Leisten rutschte seitlich weg (aus der Galerie nicht, die ist ein eigener Scroll-Kasten). Während
+  // eines Zuges bleibt der Scrollstand des Bretts deshalb fest: jeder Bildlauf wird sofort auf den Stand vom Zugbeginn
+  // zurückgesetzt. Der Zug selbst (Ziehbild, Ablageziele) ist davon unberührt.
+  useEffect(() => {
+    if (dragCardName == null) return undefined;
+    const wrap = boardWrapRef.current;
+    if (!wrap) return undefined;
+    const sl = wrap.scrollLeft, st = wrap.scrollTop;
+    const halten = () => {
+      if (wrap.scrollLeft !== sl) wrap.scrollLeft = sl;
+      if (wrap.scrollTop !== st) wrap.scrollTop = st;
+    };
+    wrap.addEventListener('scroll', halten, { passive: true });
+    return () => wrap.removeEventListener('scroll', halten);
+  }, [dragCardName]);
+
   // ── Auto-save state to localStorage on every change ──
   useEffect(() => {
     try { localStorage.setItem('pz-creator-state', JSON.stringify({ players, areaZones, doomCounters, hand, oppHand, handLv, oppHandLv, puzzleName, meDebuffs, oppDebuffs })); } catch (_) {}
@@ -1230,6 +1250,19 @@ function PuzzleCreator() {
     const onGameState = (state) => {
       if (window.ppZustandVeraltet?.(state)) return;
       if (!state.isPuzzle || puzzleIgnoreRef.current) return;
+      // Gescheiterter Testlauf (Zugende ohne Sieg, alle Helden gefallen, Aufgeben): KEIN „PUZZLE FAILED“-Schirm, sondern
+      // sofort zurück in den Editor (Al, 2.12.2026: stört beim Testen). Der Ergebnis-Zustand wird gar nicht erst angezeigt —
+      // derselbe Rückweg wie `onPuzzleLeave`. Nur der Erfolg zeigt weiter seinen Schirm (er schaltet den Export frei).
+      if (state.result && state.result.puzzleResult !== 'success') {
+        puzzleIgnoreRef.current = true;
+        puzzleRoomRef.current = null;
+        if (window.stopSFX) window.stopSFX('defeat');
+        if (state.roomId) socket.emit('leave_game', { roomId: state.roomId });
+        setPuzzleGameState(null);
+        setValidated(false);
+        // Bewusst OHNE Hinweis-Toast: er lag oben rechts genau über „TEST PUZZLE“ und schluckte den Klick zum sofortigen Neuversuch.
+        return;
+      }
       puzzleRoomRef.current = state.roomId;
       setPuzzleGameState(state);
       // Musik steuert der Effekt oben aus `puzzleGameState`.
@@ -1883,16 +1916,33 @@ function PuzzleCreator() {
     });
   }, [getCard, updatePlayer, ascensionMap]);
 
-  const placeAbility = useCallback((cardName, si, hi, slot) => {
+  // ★ 2.12.2026 — EIN STAPEL JE ABILITY UND HELD (wie im Spiel, `engine.abilityZielZone`): Fuehrt der Held die Ability schon in einer
+  // ANDEREN Zone, kommt die Kopie auf diesen Stapel — nie in eine eigene Zone (sonst zaehlte sie im Spiel als Level 1 und belegte eine
+  // Zone mehr; so entstanden Puzzles mit zwei Creativity nebeneinander). Ist die Zielzone leer, wandert der ganze Stapel dorthin
+  // (Stapel verschieben); liegt dort eine andere Ability, bleibt sie liegen und der Stapel an seinem Platz.
+  // `quelle` = Herkunftszone eines Zonenwechsels ({zt, si, hi, slot}): ihre oberste Kopie ist schon unterwegs (`clearZone`) und zaehlt
+  // beim Stapel nicht mehr mit — der Server legt beim Laden/Export ohnehin zusammen (`puzzle-stapel.js`).
+  const placeAbility = useCallback((cardName, si, hi, slot, quelle = null) => {
     const c = getCard(cardName); if (!c || c.cardType !== 'Ability') return;
     if (!players[si].heroes[hi]) { notify('Place a Hero first!', 'error'); return; }
-    if (window.playSFX) window.playSFX('placement');
-    const zone = players[si].abilityZones[hi][slot];
+    const zonen = players[si].abilityZones[hi];
+    const zone = zonen[slot];
+    const stapelRest = (z) => (zonen[z] || []).length
+      - (quelle && quelle.zt === 'ability' && quelle.si === si && quelle.hi === hi && quelle.slot === z ? 1 : 0);
+    const andere = zonen.findIndex((z, i) => i !== slot && (z || []).length > 0 && z[0] === cardName && stapelRest(i) > 0);
+    if (andere >= 0 && stapelRest(andere) >= 3) { notify('Max level!', 'error'); return; }
     if (zone.length > 0 && zone[0] === cardName && zone.length >= 3) { notify('Max level!', 'error'); return; }
-    if (zone.length > 0 && zone[0] !== cardName) setHand(prev => [...prev, ...zone]);
+    if (window.playSFX) window.playSFX('placement');
+    if (andere < 0 && zone.length > 0 && zone[0] !== cardName) setHand(prev => [...prev, ...zone]);
     updatePlayer(si, (p) => {
-      if (p.abilityZones[hi][slot].length > 0 && p.abilityZones[hi][slot][0] === cardName) p.abilityZones[hi][slot].push(cardName);
-      else p.abilityZones[hi][slot] = [cardName];
+      const az = p.abilityZones[hi];
+      if (andere >= 0) {
+        const stapel = [...(az[andere] || []), cardName];
+        if ((az[slot] || []).length === 0) { az[slot] = stapel; az[andere] = []; }
+        else az[andere] = stapel;
+      }
+      else if (az[slot].length > 0 && az[slot][0] === cardName) az[slot].push(cardName);
+      else az[slot] = [cardName];
       // Biomancy sync: when Biomancy is placed/stacked on a hero, every
       // Biomancy Token already sitting on that hero snaps to the new level.
       if (cardName === 'Biomancy') {
@@ -2147,7 +2197,9 @@ function PuzzleCreator() {
       // Eine Zone auf Stufe 3 nimmt keine vierte Kopie mehr an: `placeAbility` wuerde sie abweisen, nachdem die Quelle schon geleert ist
       // (eine gezogene Kopie ginge verloren).
       const ziel = p.abilityZones[hi]?.[slot] || [];
-      return c.cardType === 'Ability' && !!p.heroes[hi] && !(ziel.length >= 3 && ziel[0] === cardName);
+      // Ein Stapel je Ability und Held (s. `placeAbility`): ein voller gleichnamiger Stapel in einer ANDEREN Zone nimmt ebenfalls nichts mehr an.
+      const vollAnderswo = (p.abilityZones[hi] || []).some((z, i) => i !== slot && (z || []).length >= 3 && z[0] === cardName);
+      return c.cardType === 'Ability' && !!p.heroes[hi] && !(ziel.length >= 3 && ziel[0] === cardName) && !vollAnderswo;
     }
     if (zt === 'support') {
       const islandCount = (p.islandZoneCount || [0,0,0])[hi] || 0;
@@ -2439,7 +2491,7 @@ function PuzzleCreator() {
     entferneAusHandquelle(dragHandSource, dragHandIdx);
     // Place in target
     if (zt === 'hero') placeHero(dragCardName, si, hi);
-    else if (zt === 'ability') placeAbility(dragCardName, si, hi, slot);
+    else if (zt === 'ability') placeAbility(dragCardName, si, hi, slot, dragSource || null);
     else if (zt === 'support') placeSupport(dragCardName, si, hi, slot);
     else if (zt === 'surprise') placeSurprise(dragCardName, si, hi);
     else if (zt === 'area') placeArea(dragCardName, si);

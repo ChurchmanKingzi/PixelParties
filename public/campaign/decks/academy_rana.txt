@@ -1,0 +1,31 @@
+=== PIXEL PARTIES DECK ===
+Name: Debug Mode
+Cover: Bakhm, the Desert Digger
+
+== HEROES ==
+Bakhm, the Desert Digger
+Alleria, the Queen of Spiders
+Silent Water Mizune
+
+== MAIN DECK ==
+4x Cybug ANTS
+3x Cybug BEE
+3x Cybug CENTIPEDE
+4x Cybug LADYBUG
+4x Cybug LOCUST
+4x Cybug RHINOCEROS
+2x Cybug SCARAB
+4x Excavator Bucket
+4x Future Tech Gun
+3x Golden Ankh
+4x Magic Amethyst
+4x Magnetic Glove
+3x Summoning Magic
+3x Trapping
+4x Treasure Hunter's Backpack
+3x Troop Annihilation
+4x Wheels
+
+== POTION DECK ==
+
+== SIDE DECK ==

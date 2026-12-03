@@ -126,12 +126,13 @@ module.exports = {
     if (!inst || inst.zone !== 'support') return false;
     if (!darfInsDickicht(engine, inst, pi)) return false;
     // W71b (Al, 25.10.2026): die Sperre ist ein Effekt auf die Kreatur — Schutzfenster (Cool Rescuer Monia & Co.) VOR dem Schreiben; negiert = verbraucht, Kreatur unverändert.
-    if (!(await engine.kreaturBetroffen(inst, 'buff', 'Thicket', { sourceOwner: pi, detail: 'untargetable' }))) return true;
-
-    if (!inst.counters) inst.counters = {};
-    inst.counters.untargetable_all = 1;
-    inst.counters.untargetable_all_pi = pi;      // wessen Zugbeginn raeumt auf
-    inst.counters.thicketTurn = engine.gs.turn;  // Sperre fuer den Folgezug
+    // Engine-direkt (1.12.2026): über `actionKreaturWirkung` — davor auch „unaffected by all cards and effects" (Cardinal Beasts, Hot Skull Potato …).
+    const gewirkt = await engine.actionKreaturWirkung(inst, {
+      untargetable_all: 1,
+      untargetable_all_pi: pi,            // wessen Zugbeginn raeumt auf
+      thicketTurn: engine.gs.turn,        // Sperre fuer den Folgezug
+    }, { name: 'Thicket', owner: pi }, { sourceOwner: pi, art: 'buff', detail: 'untargetable' });
+    if (!gewirkt) return true;
 
     // Auftritt: 34 Blaetter und Halme schlagen von aussen ueber der
     // Zone zusammen (`thicket_cover`, v724 — eigene Animation, Klang
