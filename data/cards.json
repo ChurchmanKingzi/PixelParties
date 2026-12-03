@@ -7757,7 +7757,7 @@
     "hp": 600,
     "atk": 100,
     "cost": null,
-    "effect": "You must play this Hero from your hand on top of a \"Fern, the Ship Slave\" you control by sending 3 Artifacts equipped to your other Heroes to the discard pile. You may once per turn equip this Hero to another Hero you control as an Artifact OR unequip it and place it back into its original Hero Zone. While this Hero is equipped to another Hero, that Hero is immune to negative status effects, takes half damage from Attacks and Spells and may perform an additional Action once per turn. When this equipped Artifact would be sent to the discard pile, place this Hero back into its original Hero Zone.",
+    "effect": "You must play this Hero from your hand on top of a \"Fern, the Ship Slave\" you control by sending 3 Artifacts equipped to your other Heroes to the discard pile. You may once per turn equip this Hero to another Hero you control as an Artifact OR unequip it and place it back into its original Hero Zone. While this Hero is equipped to another Hero, that Hero is immune to negative status effects, takes half damage from Attacks and Spells. When this equipped Artifact would be sent to the discard pile, place this Hero back into its original Hero Zone.",
     "archetype": "",
     "setID": "PP MBS1",
     "banned": "Banned",

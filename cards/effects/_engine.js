@@ -3746,7 +3746,10 @@ class GameEngine {
       if (!_isSupportCreatureOrToken
           && (c.zone === 'hero' || c.zone === 'ability' || c.zone === 'support') && c.heroIdx >= 0) {
         const hero = this.gs.players[c.controller ?? c.owner]?.heroes?.[c.heroIdx];
-        if (!hero || !hero.name) return false; // Empty hero slot
+        // ★ „Fern, the Liberated Fairy" (angelegt): ihr Heimplatz ist leer (`_fernVakant`), Abilities und Ausrüstungen ruhen — Spell-ANHÄNGSEL
+        // (Gathering Storm …) liegen aber weiter und wirken weiter.
+        const _fernAnhaengsel = !!(hero && !hero.name && hero._fernVakant && c.zone === 'support' && this._istSpellAnhaengsel(c));
+        if (!hero || (!hero.name && !_fernAnhaengsel)) return false; // Empty hero slot
         // Dead-hero filter — script-level `bypassDeadHeroFilter` is an
         // opt-in for source-attributed effects ("I attacked and killed
         // even though I died in the retaliation"). Xiong's on-kill
@@ -3763,6 +3766,7 @@ class GameEngine {
         // des Schlags. Nur fuer die Berechnungs-Hooks; Nachwirkungen
         // (afterDamage …) eines toten Helden bleiben aus.
         if (hero.hp <= 0
+            && !_fernAnhaengsel
             && !hookCtx._bypassDeadHeroFilter
             && !(SCHADENSBERECHNUNGS_HOOKS.has(hookName) && this.heldTodAufgeschoben(hero))
             && !loadCardEffect(c.name)?.bypassDeadHeroFilter) return false;
@@ -4447,6 +4451,16 @@ class GameEngine {
     return { owner: effectiveOwner, controller: effectiveController, heroOwner: effectiveHeroOwner };
   }
 
+  /**
+   * Der WIRT einer Support-Karte für ihr Skript (`ctx.attachedHero`). Normalfall: der Held auf dem Platz. ★ „Fern, the Liberated Fairy" (angelegt): ihr Heimplatz
+   * ist leer (`_fernVakant`), die liegen gebliebenen Anhängsel/Kreaturen sehen weiter ihren Wirt — das lebende ABBILD Ferns (`snap`; beim Zurücklegen wird es
+   * zurückgespielt, Änderungen während der Zeit als Ausrüstung bleiben also erhalten). Ohne diese Sicht ginge „Host must be alive" in Gathering Storm & Co. ins Leere.
+   */
+  _wirtsHeld(held, inst) {
+    if (held && !held.name && held._fernVakant && inst?.zone === ZONES.SUPPORT) return held._fernVakant.snap || held;
+    return held || null;
+  }
+
   _createContext(cardInstance, hookCtx) {
     const engine = this;
     const gs = this.gs;
@@ -4478,7 +4492,7 @@ class GameEngine {
       cardHeroIdx: cardInstance.heroIdx,
       cardHeroOwner: effectiveHeroOwner,
       attachedHero: cardInstance.heroIdx >= 0
-        ? gs.players[effectiveHeroOwner]?.heroes?.[cardInstance.heroIdx] || null
+        ? this._wirtsHeld(gs.players[effectiveHeroOwner]?.heroes?.[cardInstance.heroIdx], cardInstance)
         : null,
 
       // Game state reads
@@ -16933,6 +16947,10 @@ class GameEngine {
     // ★ HELD ALS KREATUR (Hulijing, 24.10.): die aufgelegte Kreatur verlässt ihren Helden nie über eine Zonenbewegung — Zerstören/Ablegen/Löschen besiegt den HELDEN
     // (die Karte bleibt bis zum Zugende), jedes andere Ziel läuft ins Leere.
     if (cardInstance?.counters?._heldKreatur) return await require('./_hero-creature-shared').bewegungAbfangen(this, cardInstance, toZone, opts);
+    // ★ „Fern, the Liberated Fairy": „When this equipped Artifact would be sent to the discard pile, place this Hero back into its original Hero Zone."
+    // Gilt für jeden Weg in die Ablage (Zerstören, Ablegen, Kosten …); ist der Heimplatz nicht mehr frei, läuft die Ablage wie gewohnt.
+    if (cardInstance?.counters?._fernAusgeruestet && cardInstance.zone === ZONES.SUPPORT && toZone === ZONES.DISCARD
+        && await require('./_fern-liberated-shared').zurueck(this, cardInstance, { grund: 'discard' })) return;
     // v1375: Ability Zone eines temporaer gesteuerten Helden — unberuehrbar.
     if (!opts._ignoreCharmSchutz && this.abilityZoneGeschuetzt(cardInstance)) {
       this.log('ability_protected_by_control', { card: cardInstance.name, by: opts.source?.name || opts.sourceName || null });
@@ -62264,6 +62282,9 @@ this._deathWatch = (this._deathWatchStack || []).length
       });
 
       for (const inst of destroyableInstances) {
+        // ★ „Fern, the Liberated Fairy": stirbt der Wirt, wird die angelegte Fern nicht abgelegt, sondern kehrt in ihre Heldenzone zurück.
+        if (inst.counters?._fernAusgeruestet
+            && await require('./_fern-liberated-shared').zurueck(this, inst, { grund: 'hostDefeated' })) continue;
         // Fire onCardLeaveZone (triggers Sun Sword cleanup, Flying Island, etc.)
         // _bypassDeadHeroFilter: hero is already dead, but we still need cleanup hooks to fire
         // ★ v1330: dieselben Felder wie im normalen Austritt
