@@ -269,6 +269,11 @@
     // Zeile 11 liegt hinter der Dachreling (Bildzeile RAIL): früher verdeckte das stehende Deckshaus den Gang, seit das Dach flach
     // gebacken ist, liefe man über das Dach. Spalten 11–21 (die Dachbreite) sperren; die Seitengänge (9–10, 22–23) bleiben offen.
     for (let x = 11; x <= 21; x++) B[11 * F.w + x] = 1;
+    // Die Ladeluke vor dem Steuerhaus (Spalten 15–17) beginnt im Bild erst bei y = 137, gesperrt war aber schon ab der Kachelgrenze
+    // y = 128: man blieb sichtbar vor ihrer Oberkante stehen. Zeile 8 dort freigeben und die Luke pixelgenau sperren (engine.js rects):
+    // Deckel 239–288 ab y = 137, die gestreiften Seitenrahmen 229–298 ab y = 141; Zeilen 9–10 bleiben ohnehin gesperrt.
+    for (let x = 15; x <= 17; x++) { B[8 * F.w + x] = 0; TR[8 * F.w + x] = plank; }
+    F.rects = (F.rects || []).concat([[239, 137, 50, 39], [229, 141, 70, 35]]);
     F.block = B; F.terr = TR;
     F.doors = (F.doors || []).concat([[13, 22, 'ferry__1', 0, -1]]);
     F.places = (F.places || []).filter(p => p.id !== 'ferry_bridge');
