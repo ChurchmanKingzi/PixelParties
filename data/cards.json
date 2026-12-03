@@ -11250,7 +11250,7 @@
     "hp": null,
     "atk": null,
     "cost": null,
-    "effect": "Pick a random card from your opponent's hand and discard it. If it was an Attack or Spell, choose a target and deal damage equal to the user's Attack stat to it. If it was an Artifact or Potion, add it to your hand. If it was an Ability, you may attach it to the user. If your opponent has 6 or more cards in their hand when you use this Attack, this counts as an additional Action.",
+    "effect": "Pick a random card from your opponent's hand and discard it. If it was an Attack, Spell or Creature, choose a target and deal damage equal to the user's Attack stat to it. If it was an Artifact or Potion, add it to your hand. If it was an Ability, you may attach it to the user as an additional attachment. If your opponent has 6 or more cards in their hand when you use this Attack, this counts as an additional Action.",
     "archetype": "",
     "setID": "PP MSGB",
     "banned": "",

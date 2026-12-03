@@ -3806,7 +3806,7 @@
 },
 "I Found You!": {
 "name": "Ich hab dich gefunden!",
-"effect": "Wähle eine zufällige Karte aus der Hand deines Gegners und wirf sie ab. War sie ein Angriff oder Zauber, wähle ein Ziel und füge ihm Schaden in Höhe des Angriffswerts des Anwenders zu. War sie ein Artefakt oder Trank, füge sie deiner Hand hinzu. War sie eine Fähigkeit, darfst du sie an den Anwender anlegen. Hat dein Gegner 6 oder mehr Karten auf der Hand, wenn du diesen Angriff verwendest, zählt dies als zusätzliche Aktion."
+"effect": "Wähle eine zufällige Karte aus der Hand deines Gegners und wirf sie ab. War sie ein Angriff, Zauber oder eine Kreatur, wähle ein Ziel und füge ihm Schaden in Höhe des Angriffswerts des Anwenders zu. War sie ein Artefakt oder Trank, füge sie deiner Hand hinzu. War sie eine Fähigkeit, darfst du sie als zusätzliche Anlage an den Anwender anlegen. Hat dein Gegner 6 oder mehr Karten auf der Hand, wenn du diesen Angriff verwendest, zählt dies als zusätzliche Aktion."
 },
 "Iceage": {
 "name": "Eiszeit",
