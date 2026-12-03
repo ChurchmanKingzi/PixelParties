@@ -31453,9 +31453,32 @@ this._deathWatch = (this._deathWatchStack || []).length
         heroEquipReduction = hs.equipCostReduction(gs, playerIdx, opts.heroIdx, cardData, this) || 0;
       }
     }
+    // ★ Fern, the Ship Slave: „Artifacts you equip to your Heroes (including this one) have their Costs halved (rounded up)."
+    // Gilt für AUSRÜSTUNGEN, die an einen EIGENEN Helden gehen, und rechnet auf den Preis NACH allen anderen Rabatten (Rusting-Crystal-Verdopplung,
+    // Shu'Chaku, Play Money, Tsu'Ki …): die Hälfte (aufgerundet) von dem, was sonst zu zahlen wäre. Der Betrag steckt im `heroEquipReduction` —
+    // dasselbe Feld, das der Server als `handEquipHeroReductions` veröffentlicht, damit der Client Ausgrauen und Ziehen genauso rechnet.
+    if (opts.heroIdx != null && (opts.heroOwner ?? playerIdx) === playerIdx
+        && (cardData.subtype || '').toLowerCase() === 'equipment' && !sk?.manualGoldCost
+        && this._equipCostHalvedFor(playerIdx)) {
+      const vorher = Math.max(0, rawCost - (playerReduction + handReduction + heroEquipReduction));
+      heroEquipReduction += vorher - Math.ceil(vorher / 2);
+    }
     const costReduction = playerReduction + handReduction + heroEquipReduction;
     const cost = Math.max(0, rawCost - costReduction);
     return { rawCost, playerReduction, handReduction, heroEquipReduction, costReduction, cost };
+  }
+
+  /** Trägt `playerIdx` einen lebenden, nicht stillgelegten Helden mit `isEquipCostHalver` (Fern, the Ship Slave)? */
+  _equipCostHalvedFor(playerIdx) {
+    const heroes = this.gs?.players?.[playerIdx]?.heroes || [];
+    for (let hi = 0; hi < heroes.length; hi++) {
+      const h = heroes[hi];
+      if (!h?.name || !(h.hp > 0)) continue;
+      let hs = null;
+      try { hs = loadCardEffect(h.name); } catch { hs = null; }
+      if (hs?.isEquipCostHalver === true && !this._isHeroEffectSilenced(playerIdx, hi)) return true;
+    }
+    return false;
   }
 
   /**
