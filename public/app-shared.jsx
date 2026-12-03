@@ -5026,6 +5026,24 @@ const ZONE_ANIM_SFX = {
     { name: 'heal',            opts: { rate: 1.3, volume: 0.6, delay: 1300, category: null, dedupe: 250 } },
     { name: 'booster_glitter', opts: { rate: 1.2, volume: 0.5, delay: 1500, category: null, dedupe: 250 } },
   ],
+  // Diplomacy (app-fx-75) — Flügelschlag des Schwarms (0–900 ms), Heiligenschein beim Kranz (~900 ms), das Siegel schlägt bei 1560 ms ein (dumpf + Funkeln), Licht und Abflug ab 1700 ms.
+  diplomacy: [
+    { name: 'ability_activate', opts: { rate: 1.25, volume: 0.5, delay: 0, category: null, dedupe: 250 } },
+    { name: 'elem_wind',        opts: { rate: 1.7, volume: 0.45, delay: 80, category: null, dedupe: 250 } },
+    { name: 'elem_wind',        opts: { rate: 2.0, volume: 0.35, delay: 480, category: null, dedupe: 250 } },
+    { name: 'elem_holy',        opts: { rate: 1.3, volume: 0.45, delay: 850, category: null, dedupe: 250 } },
+    { name: 'booster_glitter',  opts: { rate: 0.95, volume: 0.4, delay: 1200, category: null, dedupe: 250 } },
+    { name: 'placement',        opts: { rate: 0.65, volume: 0.95, delay: 1540, category: null, dedupe: 250 } },
+    { name: 'heavy_impact',     opts: { rate: 0.85, volume: 0.4, delay: 1560, category: null, dedupe: 250 } },
+    { name: 'buff',             opts: { rate: 1.25, volume: 0.6, delay: 1640, category: null, dedupe: 250 } },
+    { name: 'elem_wind',        opts: { rate: 1.45, volume: 0.45, delay: 1850, category: null, dedupe: 250 } },
+  ],
+  // Diplomacy, Ankunft am neuen Platz (app-fx-75): Tauben stoßen herab, Kranz blitzt, Glitzer.
+  diplomacy_ankunft: [
+    { name: 'elem_wind',        opts: { rate: 1.8, volume: 0.4, delay: 0, category: null, dedupe: 250 } },
+    { name: 'summon',           opts: { rate: 1.3, volume: 0.45, delay: 200, category: null, dedupe: 250 } },
+    { name: 'booster_glitter',  opts: { rate: 1.15, volume: 0.45, delay: 380, category: null, dedupe: 250 } },
+  ],
   guldefaber_gold: [
     { name: 'buff', opts: { rate: 1.3, volume: 0.6, delay: 0, category: null, dedupe: 250 } },
     { name: 'gold_gain', opts: { rate: 1.15, volume: 0.6, delay: 520, category: null, dedupe: 250 } },

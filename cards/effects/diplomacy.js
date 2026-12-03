@@ -27,6 +27,7 @@
 //  bei Frost/Betaeubung/Negation) darf liefern
 //    { kostenHalbiert: true }  → Kosten halbiert, aufgerundet (20/10/5 → 10/5/3)
 //    { keineNegation:  true }  → uebernommene Creature wird NICHT negiert
+//    { koenig:         true }  → nur Optik: goldene Tauben, goldenes Siegel mit Krone
 //  Das gilt nur fuer die Diplomacy DIESES Helden (bei Leihe/Charme der
 //  Held, an dessen Zone die Ability aktiviert wird).
 // ═══════════════════════════════════════════
@@ -244,26 +245,20 @@ module.exports = {
       zoneKind: engine.abilityStapelArt(ctx.card) === 'support' ? 'support' : 'ability',   // W73a: in einer Support Zone (Xal) leuchtet diese, nicht die gleichnummerierte Ability Zone
     });
 
-    // Play dove projectiles from Diplomacy hero to target creature (staggered)
-    for (let i = 0; i < 3; i++) {
-      engine._broadcastEvent('play_projectile_animation', {
-        sourceOwner: ctx.cardHeroOwner,
-        sourceHeroIdx: heroIdx,
-        targetOwner: target.owner,
-        targetHeroIdx: target.heroIdx,
-        targetZoneSlot: target.slotIdx,
-        emoji: '🕊️',
-        duration: 600,
-        emojiStyle: { fontSize: '22px', filter: 'drop-shadow(0 0 6px rgba(255,255,255,.8))' },
-      });
-      await engine._delay(200);
-    }
-    await engine._delay(500);
+    // ★ Animation `diplomacy` (app-fx-75): der Schwarm fliegt vom Helden zur Creature, Lorbeerkranz, Vertragsrolle, das Siegel schlaegt bei ~1560 ms ein — genau dann wird
+    // das Gold gebucht. Danach hebt die Creature ab (Kartenflug ab ~1850 ms, waehrend die Lichtsaeule noch steht).
+    engine._broadcastEvent('play_zone_animation', {
+      type: 'diplomacy', owner: target.owner, heroIdx: target.heroIdx, zoneSlot: target.slotIdx,
+      von: { owner: ctx.cardHeroOwner ?? ctx.cardOwner, heroIdx },
+      koenig: !!mods?.koenig, duration: 2500,
+    });
+    await engine._delay(1560);
 
     // Pay gold
     await engine._payCardCost(pi, cost);
     engine.log('gold_spent', { player: ps.username, amount: cost, reason: 'Diplomacy' });
     engine._broadcastEvent('gold_change', { owner: pi, amount: -cost });
+    await engine._delay(290);
 
     // ── Move creature (centralized transfer) ──
     const inst = target.cardInstance || engine.cardInstances.find(c =>
@@ -277,8 +272,12 @@ module.exports = {
 
     // Transfer creature to player's control (handles zone move, animation, hooks, guardian sync)
     const transferResult = await engine.actionTransferCreature(inst, pi, destHi, destSi,
-      { sourceName: 'Diplomacy', sourceOwner: pi });
+      { sourceName: 'Diplomacy', sourceOwner: pi, animDuration: 700 });
     if (!transferResult.success) return false;
+    // Ankunft am neuen Platz: Tauben stossen herab, Kranz blitzt (app-fx-75); nicht abgewartet — die Negation/Buchfuehrung unten laeuft dabei weiter.
+    engine._broadcastEvent('play_zone_animation', {
+      type: 'diplomacy_ankunft', owner: pi, heroIdx: destHi, zoneSlot: destSi, koenig: !!mods?.koenig, duration: 1100,
+    });
 
     // Apply negation until end of turn (same as Dark Gear) — George (`keineNegation`): die Creature behaelt ihre Effekte
     if (!mods?.keineNegation) {

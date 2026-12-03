@@ -34,7 +34,7 @@ module.exports = {
   activeIn: ['hero'],
 
   // Vertrag fuer diplomacy.js (s. Kopf).
-  diplomacyModifiers: { kostenHalbiert: true, keineNegation: true },
+  diplomacyModifiers: { kostenHalbiert: true, keineNegation: true, koenig: true },   // koenig: nur Optik (goldene Tauben/Siegel mit Krone, app-fx-75)
 
   hooks: {
     onTurnEnd: async (ctx) => {
