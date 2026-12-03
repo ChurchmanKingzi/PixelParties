@@ -36662,6 +36662,8 @@ this._deathWatch = (this._deathWatchStack || []).length
           greenSelect: config.greenSelect === true,
           redSelect: config.redSelect === true,
           goldSelect: config.goldSelect === true,
+          // Geheime Wahl (Fern, the Liberated Fairy: Aufstiegspreis): der Server gibt die gewählten Ziele NICHT an den Gegner weiter (`targeting_update`).
+          geheimeWahl: config.geheimeWahl === true,
         },
       };
       this.sync();
@@ -64207,6 +64209,17 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (!hero.ascensionReady) return { success: false };
     }
 
+    // ── PREIS WÄHLEN, BEVOR DER GEGNER ETWAS SIEHT ───────────────────
+    // Skript-Haken `chooseAscensionCost(engine, pi, heroIdx, hs)` (Fern, the Liberated Fairy: „sending 3 Artifacts equipped to your other Heroes"):
+    // die Wahl des Preises läuft VOR dem Reaktionsfenster, dem Flug und dem Hand-Splice — bis der Spieler bestätigt, sieht der Gegner nichts vom Aufstieg
+    // (die Zielwahl selbst ist für ihn eine leere Hülle), und ein Abbruch lässt Hand und Brett unberührt. Rückgabe `null`/`false` = abgebrochen.
+    // Das Ergebnis geht als 5. Argument an `payAscensionCost`; bezahlt wird erst dort (nach einer etwaigen Negation bleibt der Preis ungezahlt).
+    let _kostenWahl;
+    if (!opts.cheat && !_ascGrant && typeof ascendedScript?.chooseAscensionCost === 'function') {
+      _kostenWahl = await ascendedScript.chooseAscensionCost(this, pi, heroIdx, hs);
+      if (_kostenWahl == null || _kostenWahl === false) return { success: false };
+    }
+
     // ── REAKTIONSFENSTER (Als Befund 5.8.) ───────────────────────────
     // Aufstiege waren bisher GAR NICHT reagierbar: performAscension
     // hatte weder executeCardWithChain noch ein Fenster. Lunar Eclipse
@@ -64313,7 +64326,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // Aufstieg daran vorbei und die Loeschung landete irgendwann
       // mitten im naechsten Schritt. Synchrone Preise (Waflav & Co.)
       // merken davon nichts.
-      await ascendedScript.payAscensionCost(this, pi, heroIdx, hs);   // Als Vorgabe 29.9.: pi = Kontrolleur, hs = Brettseite
+      await ascendedScript.payAscensionCost(this, pi, heroIdx, hs, _kostenWahl);   // Als Vorgabe 29.9.: pi = Kontrolleur, hs = Brettseite; 5. Argument = Ergebnis von `chooseAscensionCost`
     }
 
     // ── State transfer ──

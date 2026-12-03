@@ -5,6 +5,9 @@
 //
 //  AUFSTIEG: „You must play this Hero from your hand on top of a 'Fern, the Ship Slave'
 //   you control by sending 3 Artifacts equipped to your other Heroes to the discard pile."
+//   Ablauf: alle 3 Ausrüstungen in EINER abbrechbaren Wahl (`chooseAscensionCost`, VOR Reaktionsfenster/Flug —
+//   der Gegner sieht bis zur Bestätigung nichts, auch keine Markierungen: `geheimeWahl`), dann gehen sie
+//   gleichzeitig in die Ablage (`payAscensionCost`).
 //  Ascension Bonus: Charme ODER Friendship wählen, bis zu 3 Kopien aus den eigenen Karten anlegen
 //   (`performAscensionBonus`, wie Arthor).
 //
@@ -28,7 +31,7 @@
 //    leerer Heimatplatz — siehe `runHooks`-Tor in `_engine.js` und den Kopf des Shared-Moduls.
 // ═══════════════════════════════════════════
 
-const { targetsFor, sendCardsLoop, cpuSendFallback, permanentHeroes } = require('./_ability-cost-shared');
+const { targetsFor, permanentHeroes } = require('./_ability-cost-shared');
 const shared = require('./_fern-liberated-shared');
 
 const CARD_NAME = shared.CARD_NAME;
@@ -61,15 +64,42 @@ module.exports = {
     return zahlbar(engine, pi, heroIdx, seite).length >= ANZAHL;
   },
 
-  /** Der Preis: der Spieler wählt 3 Ausrüstungen; sie gehen in die Ablage. Kein Abbruch mehr — die Karte hat die Hand schon verlassen. */
-  async payAscensionCost(engine, pi, heroIdx, hs) {
+  /**
+   * Der Preis, Teil 1 — die Wahl: alle 3 Ausrüstungen auf EINMAL in einer Zielwahl, abbrechbar. Läuft vor allem, was der Gegner sehen kann
+   * (`chooseAscensionCost` in `performAscension`); die Zielwahl ist für ihn eine leere Hülle, die markierten Ziele werden ihm nicht gezeigt (`geheimeWahl`).
+   * Rückgabe: die gewählten Ausrüstungs-Instanzen — oder null (Abbruch: Karte bleibt auf der Hand, nichts ist geschehen).
+   */
+  async chooseAscensionCost(engine, pi, heroIdx, hs) {
     const seite = hs ?? pi;
-    await sendCardsLoop(engine, pi, heroIdx, {
-      cardName: CARD_NAME, kinds: ['equip'], min: ANZAHL, max: ANZAHL, amount: 0,
-      heroes: andereHelden(engine, pi, heroIdx, seite),
+    const ziele = zahlbar(engine, pi, heroIdx, seite);
+    if (ziele.length < ANZAHL) return null;
+    const gewaehlt = await engine.promptEffectTarget(pi, ziele, {
+      title: CARD_NAME,
+      description: `Choose ${ANZAHL} Artifacts equipped to your other Heroes to send to the discard pile.`,
       confirmLabel: '📤 Send',
-      describe: (sent) => `Click an Artifact equipped to one of your other Heroes to send it to the discard pile (${sent}/${ANZAHL}).`,
+      confirmClass: 'btn-danger',
+      cancellable: true,
+      cancelLabel: '✕ Cancel',
+      maxTotal: ANZAHL,
+      minRequired: ANZAHL,
+      exclusiveTypes: false,
+      redSelect: true,
+      previewCardName: CARD_NAME,
+      geheimeWahl: true,
+      source: CARD_NAME,
+      _fernKosten: true,
     });
+    if (!Array.isArray(gewaehlt) || gewaehlt.length < ANZAHL) return null;
+    const insts = gewaehlt.map(id => ziele.find(t => t.id === id)?.cardInstance).filter(Boolean);
+    return insts.length === ANZAHL ? insts : null;
+  },
+
+  /** Der Preis, Teil 2: die drei gewählten Ausrüstungen gehen GLEICHZEITIG in die Ablage. */
+  async payAscensionCost(engine, pi, heroIdx, hs, gewaehlt) {
+    const insts = (Array.isArray(gewaehlt) ? gewaehlt : []).filter(i => i && i.zone === 'support');   // eine Reaktion kann eine Ausrüstung inzwischen weggenommen haben
+    await Promise.all(insts.map(inst => engine.sendBoardCardToDiscard(inst, { source: CARD_NAME, sourceOwner: pi })));
+    engine.sync();
+    await engine._delay(350);
   },
 
   // Ascension Bonus: „Charme ODER Friendship, bis zu 3 Kopien aus den eigenen Karten anlegen".
@@ -163,10 +193,10 @@ module.exports = {
   },
 
   // ── CPU ──
-  // Aufstiegs-Preis: irgendeine Ausrüstung der Reihe nach.
+  // Aufstiegs-Preis: die CPU nimmt die ersten drei zahlbaren Ausrüstungen (die Wahl ist abbrechbar, würde sie sonst ablehnen).
   cpuResponse(engine, kind, promptData) {
-    if (kind !== 'effectTarget') return undefined;
-    return cpuSendFallback(engine, promptData, { wantMore: () => false });
+    if (kind !== 'effectTarget' || !promptData?.config?._fernKosten) return undefined;
+    return (promptData.validTargets || []).filter(t => !t.ineligible).slice(0, ANZAHL).map(t => t.id);
   },
   // Die CPU legt Fern an, sobald sie angeschlagen ist (unter 60 % der Leben) — der Wirt bekommt den halben Schaden.
   cpuShouldUseHeroEffect(engine, pi, hi) {

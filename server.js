@@ -18320,6 +18320,8 @@ io.on('connection', (socket) => {
     if (!room?.gameState) return;
     const pi = room.gameState.players.findIndex(ps => ps.userId === currentUser.userId);
     if (pi < 0) return;
+    // Geheime Wahl (Aufstiegspreis von Fern, the Liberated Fairy): bis zur Bestätigung erfährt der Gegner nichts — auch nicht, welche Karten gerade markiert sind.
+    if (room.gameState.potionTargeting?.config?.geheimeWahl) return;
     const oi = opponentOfGs(room.gameState, pi);
     emitToOpponentsGs(room.gameState, io, pi, 'opponent_targeting', { selectedIds });
     sendToSpectators(room, 'opponent_targeting', { selectedIds });

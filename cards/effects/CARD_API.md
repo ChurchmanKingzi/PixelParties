@@ -2661,6 +2661,7 @@ Default Ascension gates on the spell-school orb path (`hero.ascensionReady` + `h
 | --- | --- | --- |
 | `ascensionCondition` | `(gs, pi, heroIdx, engine) → bool` | Replaces the `ascensionReady` check. Evaluated BEFORE the hand splice, so a refusal never eats the card. |
 | `payAscensionCost` | `(engine, pi, heroIdx)` | Charged immediately after the splice; the condition guarantees affordability. |
+| `chooseAscensionCost` | `(engine, pi, heroIdx, hs)` → value or `null` | Optional. Runs right after the condition check, BEFORE the reaction window, the flight and the hand splice: the player picks the price (cancellable; use `geheimeWahl: true` in the target prompt so the opponent sees no highlights). `null` = cancelled, nothing happens. The value is passed as 5th argument to `payAscensionCost`. |
 | `blockEndPhaseOnAscend` | `bool` | "Ascending this Hero does not end your turn." |
 | `formsAscensionStack` | `bool` | Push the previous form onto `hero._formStack` so a later Descend pops exactly one level. |
 | `evolutionAnimation` | `bool` | Fire `play_evolution_animation` and wait out its duration before resolving on. |
