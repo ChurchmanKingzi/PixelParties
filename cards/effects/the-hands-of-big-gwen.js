@@ -105,17 +105,17 @@ async function bieteRueckholungAn(ctx, quelle) {
   if (idx < 0) return;
   if (!(await engine.takeFromPile(ps, 'discard', idx, { source: CARD_NAME, toHand: true }))) return;
 
+  // Die Hand rückt schon WÄHREND des Flugs auf (wie beim Ziehen aus dem Deck): Zustand sofort ändern, erst danach die Flugzeit abwarten.
   engine._broadcastEvent('play_pile_transfer', {
     owner: pi, cardName: wahl.cardName, from: 'discard', to: 'hand',
-    toHandIdx: ps.hand.length,
+    toHandIdx: ps.hand.length, finalHandSize: ps.hand.length + 1,
   });
-  await engine._delay(560);
-
   await engine.handZugang(ps, wahl.cardName, { von: 'ablage', source: CARD_NAME });
   engine.log('gwen_hands_recover', {
     player: ps.username, card: wahl.cardName,
   });
   engine.sync();
+  await engine._delay(560);
 }
 
 module.exports = {

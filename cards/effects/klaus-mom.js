@@ -88,15 +88,18 @@ module.exports = {
     // ── Ablage → Hand ──
     if (ps.handLocked || !engine.pileOutAllowed(pi, 'discard', { sourceOwner: pi })) return false;
     if (!(ps.discardPile || []).includes(name)) return false;
-    const genommen = await engine.takeFromPile(ps, 'discard', name, { source: CARD_NAME, toHand: true });
-    if (!genommen) { engine.sync(); return false; }
+    // Reihenfolge wie beim Deck-Weg (die Hand rückt schon WÄHREND des Flugs auf): Flug ansagen, solange der Client den Zauber noch oben auf der Ablage sieht,
+    // dann den Zustand ändern (Ablage kürzer, Hand länger — der Client hält den Landeplatz bis zur Ankunft frei) und erst danach die Flugzeit abwarten.
+    const toHandIdx = ps.hand.length;
     engine._broadcastEvent('play_pile_transfer', {
       owner: pi, cardName: name, from: 'discard', to: 'hand',
-      toHandIdx: ps.hand.length, finalHandSize: ps.hand.length + 1,
+      toHandIdx, finalHandSize: toHandIdx + 1,
     });
+    const genommen = await engine.takeFromPile(ps, 'discard', name, { source: CARD_NAME, toHand: true });
+    if (!genommen) { engine.sync(); return false; }
+    await engine.handZugang(ps, name, { von: 'ablage', source: CARD_NAME });
     engine.sync();
     await engine._delay(650);
-    await engine.handZugang(ps, name, { von: 'ablage', source: CARD_NAME });
     engine.log('klaus_mom_tutor', { player: ps.username, card: name, from: 'discard' });
     engine.sync();
     return true;
