@@ -2677,6 +2677,10 @@ Default Ascension gates on the spell-school orb path (`hero.ascensionReady` + `h
 
 **Teaching the CPU which form to pick.** Route the choice through a `cardGallery` prompt with a STABLE `title` / `source`. That is all the wiring needed: `_logGalleryPick` records every live gallery resolution as `{src, picked, t}`, the trainer turns those into `tutorPickRules['<src>→<card>']` with Advantage labels and recency weighting, and the gallery scorer adds the learned value back when ranking. Renaming the source string silently invalidates every trained profile.
 
+## Hero contract: `diplomacyModifiers` (George)
+
+A Hero script may export `diplomacyModifiers` (object, or `(ctx) → object`) to alter THIS Hero's Diplomacy (read by `diplomacy.js` via `heroScriptOf`, so gained/copied effects count; dormant while the Hero is Frozen/Stunned/Negated). Keys: `kostenHalbiert: true` → Gold cost halved, rounded up (20/10/5 → 10/5/3); `keineNegation: true` → the taken Creature is not negated for the rest of the turn.
+
 ## CPU Prompt Overrides (`cpuResponse`)
 
 A card can answer its own prompts for the CPU instead of letting the generic brain decide:
