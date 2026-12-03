@@ -39083,8 +39083,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     const bereitMelden = (col, midY) => {
       if (wurzel.hasAttribute('data-phase-bereit')) return;
       const q = col.getBoundingClientRect();
-      const sig = Math.round(midY) + '|' + Math.round(q.left) + '|' + Math.round(q.top) + '|' + Math.round(q.width);
-      if (sig === bereitSig && q.width > 0) wurzel.setAttribute('data-phase-bereit', '1');
+      // Toleranz 1 px: ein Rundungsrest beim Brettaufbau (378 → 379) setzte die Wartezeit sonst von vorn.
+      const sig = [midY, q.left, q.top, q.width];
+      if (bereitSig && q.width > 0 && sig.every((v, i) => Math.abs(v - bereitSig[i]) <= 1)) wurzel.setAttribute('data-phase-bereit', '1');
       bereitSig = sig;
     };
     const bereitNetz = setTimeout(() => wurzel.setAttribute('data-phase-bereit', '1'), 1500);
@@ -39218,6 +39219,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     // Naht, ohne die beobachtete Box zu resizen — dieselbe Blindstelle,
     // die der Board-Scaler mit seinem scaleKick umgeht.
     const poll = setInterval(apply, 400);
+    // Beim Brettaufbau dichter messen (alle 100 ms, hoechstens 1,6 s): die Leiste samt Platten soll sofort erscheinen, sobald ihre Lage steht — nicht erst nach zwei 400-ms-Takten.
+    const schnell = setInterval(apply, 100);
+    const schnellEnde = setTimeout(() => clearInterval(schnell), 1600);
     // Waagerechtes Scrollen (Flying-Island-Bretter) verschiebt den Clip
     // unter der stehenden Spalte weg — ohne diesen Lauscher liefe die
     // Platte davon.
@@ -39241,7 +39245,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       window.removeEventListener('resize', apply);
       if (center) center.removeEventListener('scroll', onScroll);
       if (scrollRaf) cancelAnimationFrame(scrollRaf);
-      clearInterval(poll);
+      clearInterval(poll); clearInterval(schnell); clearTimeout(schnellEnde);
       const st = document.documentElement.style;
       st.removeProperty('--phase-mid-y');
       st.removeProperty('--phase-fuge');
