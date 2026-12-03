@@ -860,7 +860,7 @@ scene("mn_walk_marit", {
 });
 scene("mn_walk_inya", {
   steps: [
-    { bg: "workshops_green", show: "inya" },   // BG fehlt: der Weg vom Campus zu den Commons bei Nacht; Ersatz: workshops_green (vor der Lounge)
+    { bg: "night_path", show: "inya" },
     { text: "Inya walks back to the Commons with you the whole way, deck box in both hands, at the pace of somebody who wants to get to a table." },
     WH((s) => !s.flags.mn_inya_teased, SAY("inya", "\"One whole film. Livvie can't say anything now.\" A pause on the dark path. \"It was all right. The sword fights were a disgrace.\"")),
     WH((s) => !!s.flags.mn_inya_overboard, SAY("inya", "\"What I said in there.\" She doesn't look at you. \"It stays in there.\"")),
@@ -889,7 +889,7 @@ scene("mn_walk_pippa", {
 });
 scene("mn_walk_tomi", {
   steps: [
-    { bg: "workshops_green", show: "tomi" },   // BG fehlt: der Weg vom Campus zu den Commons bei Nacht; Ersatz: workshops_green (vor der Lounge)
+    { bg: "night_path", show: "tomi" },
     { text: "Tomi walks back to the Commons with you, the empty box under one arm and the tin under the other, humming something that is probably the film's theme and probably out of tune." },
     WH((s) => !s.flags.mn_tomi_crook, SAY("tomi", "\"Thirty-one bags. Best Thursday yet.\" He weighs the tin in his hand like a melon. \"The Mess man gets a third. I get a third. The third third, I'll think about.\"")),
     WH((s) => !!s.flags.mn_tomi_gran, SAY("tomi", "\"What I said about Friday.\" Easy. \"That's not public. Public, I price. That, I don't.\"")),
