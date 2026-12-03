@@ -5796,7 +5796,7 @@
 },
 "Zwei, the Lucky Thief": {
 "name": "Zwei, der glückliche Dieb",
-"effect": "Du darfst einmal pro Zug eine Fähigkeit eines Helden wählen, den dein Gegner kontrolliert. Platziere sie auf eine Fähigkeit eines deiner Helden. Sie gilt als Kopie dieser Fähigkeit. Dies zählt als Anlegen einer Fähigkeit an diesen Helden. Am Ende des nächsten Zuges deines Gegners gib die Fähigkeit dem Helden deines Gegners zurück. Wird der Held deines Gegners besiegt oder ist seine Fähigkeit bereits auf Level 3, gib sie stattdessen in die Hand deines Gegners zurück."
+"effect": "Du darfst einmal pro Zug eine Fähigkeit eines Helden wählen, den dein Gegner kontrolliert. Platziere sie auf eine Fähigkeit eines deiner Helden. Sie gilt als Kopie dieser Fähigkeit. Dies zählt als Anlegen einer Fähigkeit an diesen Helden. Am Ende des nächsten Zuges deines Gegners gib die Fähigkeit dem Helden deines Gegners zurück. Wird der Held deines Gegners besiegt oder ist seine Fähigkeit bereits auf Level 3, lösche sie stattdessen."
 },
 "_archetypes": {
 "Aquatic": "Aquatisch",
