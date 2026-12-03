@@ -749,8 +749,19 @@ def main():
             wind = armsfx.ArmsShow(W, H, U, float(fps), loop, ag, loop * WIND_LOOPS / float(fps))
         elif barrageshow_on:
             import barragefx
+            _hb = {}
+            def hero_barrage_fn(idx_):
+                ck_ = idx_ % spr.n
+                if ck_ not in _hb:
+                    od_, ol_, sp_, pad_ = spr.layers(ck_, stick_col, INK)
+                    im_ = Image.new('RGBA', od_.size, (0, 0, 0, 0))
+                    for l_ in (od_, ol_, sp_):
+                        im_.alpha_composite(l_)
+                    _hb[ck_] = (im_, pad_)
+                return _hb[ck_]
             bg_ = dict(logo_rect=wgeom['logo_rect'], logo_img=logo, badge_rect=badge_rect, badge_img=badge_img, plate_rect=(plate_x, plate_y, plate.width, plate.height),
-                       grid=(sx, sy, spr.px), draw_text=draw_text, assets_dir=str(HERE / 'assets' / 'barrage'), cardback_path=str(ROOT / 'public' / 'cardback.png'), sprite_origin=(sx, sy))
+                       grid=(sx, sy, spr.px), draw_text=draw_text, assets_dir=str(HERE / 'assets' / 'barrage'), cardback_path=str(ROOT / 'public' / 'cardback.png'), sprite_origin=(sx, sy),
+                       hero_fn=hero_barrage_fn, sprite_h=spr.fh)
             wind = barragefx.BarrageShow(W, H, U, float(fps), loop, bg_, loop * WIND_LOOPS / float(fps))
         elif polshow_on:
             import polfx
@@ -1730,7 +1741,7 @@ def main():
     if first_on:
         for f in range(loop * first_loops):
             render(f, intro_on, punch_on, opener_on).save(fdir / f'i{f:03d}.png')
-    cover = Image.open(fdir / ('i%03d.png' % int((17.4 if show_on else 17.3 if iceshow_on else 14.6 if rootshow_on else 15.0 if rockshow_on else 11.0 if hopshow_on else 14.6 if webshow_on else 16.2 if armsshow_on else 16.6 if coolshow_on else 18.5 if ghostshow_on else 17.0 if voidshow_on else 8.6 if stormshow_on else 2.3 if bootshow_on else 2.3 if thiefshow_on else 2.3 if timeshow_on else 1.25 if journeyshow_on else 2.3 if flowshow_on else 2.3 if wallshow_on else 2.3 if planshow_on else 2.3 if fireshow_on else 2.3 if creashow_on else 2.3 if deepshow_on else 2.3 if projshow_on else 2.3 if polshow_on else 4.55 if barrageshow_on else 17.6 if cosmosshow_on else 16.8) * float(fps)))) if (show_on or windshow_on) else Image.open(fdir / ('f%03d.png' % (min(loop - 1, per * 3))) if reel else fdir / 'f000.png')
+    cover = Image.open(fdir / ('i%03d.png' % int((17.4 if show_on else 17.3 if iceshow_on else 14.6 if rootshow_on else 15.0 if rockshow_on else 11.0 if hopshow_on else 14.6 if webshow_on else 16.2 if armsshow_on else 16.6 if coolshow_on else 18.5 if ghostshow_on else 17.0 if voidshow_on else 8.6 if stormshow_on else 2.3 if bootshow_on else 2.3 if thiefshow_on else 2.3 if timeshow_on else 1.25 if journeyshow_on else 2.3 if flowshow_on else 2.3 if wallshow_on else 2.3 if planshow_on else 2.3 if fireshow_on else 2.3 if creashow_on else 2.3 if deepshow_on else 2.3 if projshow_on else 2.3 if polshow_on else 3.6 if barrageshow_on else 17.6 if cosmosshow_on else 16.8) * float(fps)))) if (show_on or windshow_on) else Image.open(fdir / ('f%03d.png' % (min(loop - 1, per * 3))) if reel else fdir / 'f000.png')
     cover_path = out / ('reel-cover.png' if reel else 'post.png')
     cover.save(cover_path)
     print('Standbild', cover_path)
