@@ -998,10 +998,22 @@ function askName(){
 (async () => {
   // Spielfassung (?game=1): erst den Stand am Account abgleichen (academy/src/game-bridge.js gibt das Startsignal), höchstens 6 s.
   if (new URLSearchParams(location.search).has('game')) await new Promise(res => { window.ppAcademyBootGo = res; setTimeout(res, 6000); });
-  S = load() || newState(); renderTop(); $('bSnd').textContent = audioOn ? '♪ On' : '♪ Off';
-  setBg((W.locations[S.location] || {}).background); setView('conv'); await initMap();
-  setMusic((W.locations[S.location] || {}).music || 'ship');
-  if (!S.flags.pn_set && !(new URLSearchParams(location.search).has('nopn'))) await askName();
+  S = load() || newState();
+  // Neues Spiel: der Brief ist das Erste, was man sieht. Er geht auf, bevor Deck und Karte gebaut werden (das Overlay ist seit
+  // dem Laden schwarz, _head.html); sonst blitzte während initMap() kurz das Schiffsdeck auf.
+  const nameP = (!S.flags.pn_set && !(new URLSearchParams(location.search).has('nopn'))) ? askName() : null;
+  renderTop(); $('bSnd').textContent = audioOn ? '♪ On' : '♪ Off';
+  // Die Abblende steht schon, wenn Brief/Ladeblende weggehen: conversation() blendet dann nur noch auf, statt erst das
+  // fertige Schiffsdeck zu zeigen und davon abzublenden.
+  { const f = $('fade'); f.style.transition = 'none'; f.classList.add('on'); void f.offsetWidth; f.style.transition = ''; }
+  try {
+    setBg((W.locations[S.location] || {}).background); setView('conv'); await initMap();
+    setMusic((W.locations[S.location] || {}).music || 'ship');
+  } finally {
+    // Laufender Spielstand: die schwarze Ladeblende weg, sobald die Szene steht (auch wenn der Aufbau scheitert).
+    const o = $('overlay'); if (!nameP && o && !o.firstChild) { o.hidden = true; o.style.background = ''; }
+  }
+  if (nameP) await nameP;
   await conversation(async () => { const sc = arriveScene(); if (sc) await playScene(sc, true); }, []);
 })();
 </script>
