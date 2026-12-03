@@ -62,6 +62,8 @@ const LOOP_CAP = 30; // safety only — the chain ends when an Attack stops
                      // defeating exactly 1 Creature (opponent runs dry).
 
 module.exports = {
+  // Ausdrückliche Seitenbindung des Kartentexts („… a Hero you control“): CARD_API `equipOwnSideOnly`. `canEquipToHero` allein bindet nicht mehr an die eigene Seite.
+  equipOwnSideOnly: true,
   activeIn: ['support'],
 
   canEquipToHero(gs, pi, heroIdx, engine) {

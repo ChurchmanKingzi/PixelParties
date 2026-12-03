@@ -272,6 +272,8 @@ function canEquipToIdejHero(gs, pi, heroIdx, engine) {
 function makeIdejBlade(school) {
   return {
     activeIn: ['support'],
+    // Ausdrückliche Seitenbindung des Kartentexts („… an Idej Hero you control“): CARD_API `equipOwnSideOnly`.
+    equipOwnSideOnly: true,
     canEquipToHero(gs, pi, heroIdx, engine) {
       return canEquipToIdejHero(gs, pi, heroIdx, engine);
     },

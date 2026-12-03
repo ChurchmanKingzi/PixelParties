@@ -42,6 +42,8 @@ const CARD_NAME = 'Cloak of Edge';
 const ATK_GAIN = 20;
 
 module.exports = {
+  // Ausdrückliche Seitenbindung des Kartentexts („… a Hero you control“): CARD_API `equipOwnSideOnly`. `canEquipToHero` allein bindet nicht mehr an die eigene Seite.
+  equipOwnSideOnly: true,
   isEquip: true,
 
   /**

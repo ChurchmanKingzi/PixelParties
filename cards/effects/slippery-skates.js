@@ -48,6 +48,8 @@ function _isSummonerHero(engine, pi, hi) {
 }
 
 module.exports = {
+  // Ausdrückliche Seitenbindung des Kartentexts („… a Hero you control“): CARD_API `equipOwnSideOnly`. `canEquipToHero` allein bindet nicht mehr an die eigene Seite.
+  equipOwnSideOnly: true,
   equipEffect: true,
 
   // The activation produces no immediate evaluator-visible value

@@ -335,7 +335,11 @@ function besterEquipHeldRabatt(me, handIdx) {
  *  (`canEquipToHero` im Skript: Crusader's, Race Boats, Lunatic Cycle …) die erlaubten eigenen Helden in
  *  `equipEligibleHeroes`; fuer alles andere (und fuer fremde Seiten) gibt es keine Einschraenkung. */
 function equipHeldErlaubt(gameState, myIdx, cardName, ownerIdx, heroIdx) {
-  if (ownerIdx !== myIdx) return true;
+  if (ownerIdx !== myIdx) {
+    // Freiseitige Ausruestung mit eigener Regel (Race Boats, Crusader's …): erlaubte Helden der Gegnerseite (`equipEligibleOppHeroes`).
+    const erlaubtOpp = ((gameState && gameState.equipEligibleOppHeroes) || {})[cardName];
+    return !Array.isArray(erlaubtOpp) || erlaubtOpp.includes(heroIdx);
+  }
   const erlaubt = ((gameState && gameState.equipEligibleHeroes) || {})[cardName];
   return !Array.isArray(erlaubt) || erlaubt.includes(heroIdx);
 }
@@ -57471,8 +57475,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
             // Der Server veroeffentlicht sie je Handkarte, weil der Client
             // die Kartenskripte nicht kennt. Nur Karten MIT Beschraenkung
             // stehen in der Liste — fuer alle anderen aendert sich nichts.
-            if (!isOpp) {
-              const erlaubt = (gameState.equipEligibleHeroes || {})[equipPickSrc.cardName];
+            {
+              const erlaubt = ((isOpp ? gameState.equipEligibleOppHeroes : gameState.equipEligibleHeroes) || {})[equipPickSrc.cardName];
               if (Array.isArray(erlaubt) && !erlaubt.includes(i)) return true;
             }
             return !equipHeldHatPlatz(p, i);   // weder freie Basis-Zone noch Equip-Stapel (Darion)
@@ -59211,7 +59215,11 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
               // Pfade, und Cross-Side-Equip (Powder Keg) darf laut
               // Kartentext ausdruecklich auf tote/eingefrorene Wirte.
               const _equipPickSrc = playDrag?.isEquip ? playDrag : (crossSidePlayPick?.isEquip ? crossSidePlayPick : null);
-              const isEquipZoneDim = !isOpp && !!_equipPickSrc && (() => {
+              const isEquipZoneDim = !!_equipPickSrc && (() => {
+                if (isOpp) {   // Gegnerseite: nur die kartenseitige Regel (Race Boat schon am Helden, Crusader's nur Cecilia …); Wirtsregeln gelten dort über eigene Pfade
+                  const erlaubtOpp = (gameState.equipEligibleOppHeroes || {})[_equipPickSrc.cardName];
+                  return Array.isArray(erlaubtOpp) && !erlaubtOpp.includes(i);
+                }
                 if (!canHeroHostEquip((p.heroes || [])[i])) return true;
                 const erlaubt = (gameState.equipEligibleHeroes || {})[_equipPickSrc.cardName];
                 return Array.isArray(erlaubt) && !erlaubt.includes(i);

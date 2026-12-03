@@ -20158,7 +20158,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     let script = null;
     try { script = loadCardEffect(cardName); } catch { script = null; }
     const gegner = !!script?.placesOnOpponentBoard;
-    const freiSeitig = !gegner && typeof script?.canEquipToHero !== 'function' && script?.equipOwnSideOnly !== true;
+    const freiSeitig = !gegner && script?.equipOwnSideOnly !== true;   // 3.12.2026: `canEquipToHero` allein bindet nicht an die eigene Seite (nur die Klausel „a Hero you control“ = `equipOwnSideOnly`)
     const kandidaten = [];   // { seite, hi, kontroll }
     const seiten = gs.players.length;
     for (let seite = 0; seite < seiten; seite++) {
@@ -20177,7 +20177,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (!heroCanBeEquipped(hero)) continue;
       try {
         if (script?.canPlayWithHero && !script.canPlayWithHero(gs, pi, hi, cd, this)) continue;
-        if (typeof script?.canEquipToHero === 'function' && !script.canEquipToHero(gs, kontroll ? seite : pi, hi, this)) continue;
+        if (typeof script?.canEquipToHero === 'function' && !script.canEquipToHero(gs, seite, hi, this)) continue;   // Brettseite des Helden
       } catch { continue; }
       if (this.equipPflichtPlatz(seite, hi, cardName) >= 0) return true;
       for (let z = 0; z < 3; z++) if (!this.supportSlotBelegt(seite, hi, z)) return true;
@@ -26875,6 +26875,36 @@ this._deathWatch = (this._deathWatchStack || []).length
     return out;
   }
 
+  /**
+   * ★ 3.12.2026 („Wenn ein Equip nicht ausdrücklich sagt, dass man es nur an einen eigenen Hero anlegen darf, sollte es auch an Gegner-Heroes anlegbar sein“):
+   * Gegenstück zu `getEquipEligibleHeroes` für die GEGNERSEITE. Je freiseitiger Handkarte mit eigener Ausrüstregel (`canEquipToHero`, ohne
+   * `equipOwnSideOnly`) die Helden des Gegners, die sie annehmen dürfen: `{ [kartenname]: [heroIdx, …] }`. Die Regel wird mit der Brettseite des
+   * Helden gefragt (Race Boats: höchstens ein Boot je Held, Crusader's: nur Cecilia …) — genau so rechnet `doPlayArtifact`. Veröffentlicht als
+   * `equipEligibleOppHeroes`; der Client graut damit Gegner-Helden/-Zonen aus.
+   */
+  getEquipEligibleOppHeroes(playerIdx) {
+    const ps = this.gs.players[playerIdx];
+    if (!ps) return {};
+    const cardDB = this._getCardDB();
+    const oppIdx = this.opponentOf(playerIdx);
+    const opp = this.gs.players[oppIdx];
+    const out = {};
+    for (const cardName of new Set(ps.hand || [])) {
+      const cd = cardDB[cardName];
+      if (!cd || cd.cardType !== 'Artifact' || (cd.subtype || '').toLowerCase() !== 'equipment') continue;
+      const script = loadCardEffect(cardName);
+      if (typeof script?.canEquipToHero !== 'function') continue;
+      if (script.equipOwnSideOnly === true || script.placesOnOpponentBoard === true || script.isTargetingArtifact === true) continue;
+      const erlaubt = [];
+      for (let hi = 0; hi < (opp?.heroes || []).length; hi++) {
+        if (!opp.heroes[hi]?.name) continue;
+        try { if (script.canEquipToHero(this.gs, oppIdx, hi, this)) erlaubt.push(hi); } catch { /* kaputte Karte kippt die Oberfläche nicht */ }
+      }
+      out[cardName] = erlaubt;
+    }
+    return out;
+  }
+
   getFreeSideEquipArtifacts(playerIdx) {
     const ps = this.gs.players[playerIdx];
     if (!ps) return [];
@@ -26906,7 +26936,6 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (!cd || cd.cardType !== 'Artifact') continue;
       if ((cd.subtype || '').toLowerCase() !== 'equipment') continue; // pure Equipment only
       const script = loadCardEffect(cardName);
-      if (typeof script?.canEquipToHero === 'function') continue;     // restricted → own-side only
       // v796 (Als Befund 5.9.): ausdrueckliche Seitenbindung. „Equip
       // this card to a Hero YOU CONTROL" liess sich bisher nur ueber
       // ein `canEquipToHero` erzwingen — also ueber einen Vertrag, der
@@ -30885,6 +30914,9 @@ this._deathWatch = (this._deathWatchStack || []).length
         }
         // Als Vorgabe 29.9.: auch ein uebernommener Held mit Recht `ausruesten`.
         if (!anyHero && (this.getKontrollAusruestZiele(playerIdx)[cardName] || []).length > 0) anyHero = true;
+        // 3.12.2026: freiseitige Ausrüstung (kein `equipOwnSideOnly`) darf auch an einen Helden des Gegners — Regel gegen DESSEN Brettseite.
+        if (!anyHero && script.equipOwnSideOnly !== true && script.placesOnOpponentBoard !== true && script.isTargetingArtifact !== true
+            && (this.getEquipEligibleOppHeroes(playerIdx)[cardName] || []).length > 0) anyHero = true;
         if (!anyHero) { blocked.push(cardName); continue; }
       }
     }

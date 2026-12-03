@@ -7904,6 +7904,8 @@ seitengebunden (15 davon schon vorher ueber ein `canEquipToHero`, 24
 per Fahne ergaenzt, 10 haben dafuer eine eigene, sonst leere
 Skriptdatei bekommen). Karten OHNE die Klausel wurden nicht angefasst.
 
+**Seit 3.12.2026: `canEquipToHero` bindet NICHT mehr an die eigene Seite.** Die Seitenbindung kommt allein aus dem Kartentext („Equip this card to a Hero you control“, „… to an "Idej" Hero you control“) und wird mit `equipOwnSideOnly: true` erklärt. Jede andere Ausrüstung — auch mit `canEquipToHero` (Race Boats, Crusader's, Storm Piano …) — ist freiseitig: `getFreeSideEquipArtifacts`, `handEquipHatZiel` und `doPlayArtifact` fragen `canEquipToHero(gs, Brettseite des Zielhelden, heroIdx, engine)`. Der Server veröffentlicht die erlaubten Gegner-Helden je Handkarte als `equipEligibleOppHeroes` (Gegenstück zu `equipEligibleHeroes`); der Client graut damit Helden/Zonen aus. Neue Ausrüstung mit der „you control“-Klausel braucht also IMMER `equipOwnSideOnly`.
+
 **Nicht gebunden — drei Grenzfaelle.** „Communication Device", „Rain
 Viola" und „Thunder Trumpet" nennen „a Hero you control" nur in einer
 WIRKUNGS-Bedingung („When this Artifact equipped to a Hero you control
@@ -20709,7 +20711,7 @@ Creature (Summoning Magic, **Level 0** — in `cards.json` von 1 auf 0 gesetzt, 
 
 Vier Equipment-Artifacts (Archetyp „Race Boats", Kosten 12, `PP MSIN`; Kunst nativ 76×51 im Atlas). Gemeinsame erste Zeile: „A Hero can only have 1 "Race Boat" Artifact equipped to it." — und alle rechnen mit der Zahl der **Creatures in den Support Zones des ausgerüsteten Helden**. Das steht EINMAL in `cards/effects/_race-boat-shared.js`:
 
-- `canEquipToHero(gs, pi, heroIdx, engine)` — höchstens ein Race Boat je Held (Boot = Artifact mit dem Namensende „Race Boat"; „Race Boat Captain" ist eine Creature und zählt nicht). Weil die Funktion existiert, gelten die Boote als seitengebunden (eigene Helden), wie bei allen Ausrüstungen mit Heldenbeschränkung.
+- `canEquipToHero(gs, pi, heroIdx, engine)` — höchstens ein Race Boat je Held (Boot = Artifact mit dem Namensende „Race Boat"; „Race Boat Captain" ist eine Creature und zählt nicht). Die Boote sind freiseitig (der Text bindet sie nicht an eigene Helden): sie dürfen auch an Helden des Gegners, die Regel wird dann gegen DESSEN Brettseite gefragt (3.12.2026).
 - `kreaturenAmHeld(engine, seite, heroIdx)` — **ALLE** Creatures in den Support Zones, auch in den Bonus-Zonen von „Flying Island in the Sky" (Slots 3+). Nach dem PHYSISCHEN Ort gezählt (eine Gegner-Creature in meiner Zone zählt); nicht Ausrüstungen, nicht verdeckte Surprises, nicht `treatAsEquip`; geteilte Zonen (Alice) zählen je Creature, eine Mehrzonen-Kreatur einmal.
 - `traeger(ctx)` — das Boot als `{ inst, seite, heroIdx, hero, kontrolleur }`; `schadenKommtVomTraeger(...)` — „deals … in any way" (Attack, Spell, Effekt; nicht Status-Ticks, nicht Creature-Schaden); `inFlaechenschlag(engine)` — läuft gerade ein Schlag auf 2+ Ziele (dann kein Einzelziel).
 

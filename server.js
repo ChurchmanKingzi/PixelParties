@@ -7430,6 +7430,7 @@ function sendGameState(room, playerIdx, extra) {
     // Beschraenkung (Crusader's: nur Cecilia). Der Client graut damit
     // Heldenkacheln und Support-Zonen beim Drag korrekt aus.
     equipEligibleHeroes: room.engine ? room.engine.getEquipEligibleHeroes(playerIdx) : {},
+    equipEligibleOppHeroes: room.engine ? room.engine.getEquipEligibleOppHeroes(playerIdx) : {},
     freeSideEquipArtifacts: room.engine ? room.engine.getFreeSideEquipArtifacts(playerIdx) : [],
     // Als Vorgabe 29.9.: Kartenname → [{ owner, heroIdx }] uebernommener
     // Helden, an die die Ausruestung darf (Styx, Golden Apple, FTCD …).
@@ -7923,6 +7924,7 @@ function sendSpectatorGameState(room) {
     crossSidePlayableArtifacts: [],
     ownSideSummonArtifacts: [],
     equipEligibleHeroes: {},
+    equipEligibleOppHeroes: {},
     freeSideEquipArtifacts: [],
     kontrollAusruestZiele: {},
     bouncePlacementTargets: {},
@@ -9302,8 +9304,7 @@ async function doPlayArtifact(room, pi, { cardName, handIndex, heroIdx, zoneSlot
   // was der Client anbietet; dieser Riegel ist der, der zaehlt.
   const _isFreeSideEquip = _subLowerEarly === 'equipment'
     && !_isCrossSideArtifact
-    && typeof _script?.canEquipToHero !== 'function'
-    && _script?.equipOwnSideOnly !== true
+    && _script?.equipOwnSideOnly !== true   // 3.12.2026: `canEquipToHero` allein bindet nicht an die eigene Seite
     && (isSeat(gs, targetOwner));
   // ★ KONTROLL-EQUIP (Als Vorgabe 29.9.): an einen UEBERNOMMENEN Helden
   // der Gegenseite darf JEDE Ausruestung (auch mit `canEquipToHero` oder
@@ -9343,7 +9344,7 @@ async function doPlayArtifact(room, pi, { cardName, handIndex, heroIdx, zoneSlot
 
     const equipScript = loadCardEffect(cardName);
     // Kontroll-Equip: die Beschraenkung gegen die Brettseite des Helden fragen.
-    if (equipScript?.canEquipToHero && !equipScript.canEquipToHero(gs, _isKontrollEquip ? placementOwner : pi, heroIdx, room.engine)) return false;
+    if (equipScript?.canEquipToHero && !equipScript.canEquipToHero(gs, (_isKontrollEquip || _isFreeSideEquip) ? placementOwner : pi, heroIdx, room.engine)) return false;
     if (equipScript?.oncePerGame) {
       const opgKey = equipScript.oncePerGameKey || cardName;
       if (ps._oncePerGameUsed?.has(opgKey)) return false;
