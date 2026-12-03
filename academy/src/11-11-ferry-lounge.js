@@ -550,7 +550,7 @@ scene("ferry_gideon", {
     { label: "end_1" },
     { when: (s)=>!(!!!s.flags["met_gideon"]), jump: "next_4" },
     {
-      text: "Up close, he is smaller than you expected. Pale, black hair slicked flat, a thin smile that does not reach gray eyes. His jacket is spotless, his collar starched, white and gold."
+      text: "Up close, he is smaller than you expected. Pale, blue-black hair combed flat to his eyebrows, a thin smile that does not reach gray eyes. His jacket is spotless, his collar starched, white and gold."
     },
     { text: "He does not look up. He squares his deck." },
     { say: "gideon", alias: "Boy in white gloves", text: "\"Vance.\"" },
@@ -1503,7 +1503,7 @@ scene("ferry_magnus", {
   steps: [
     { when: (s)=>!(!!!s.flags["met_magnus"]), jump: "next_2" },
     {
-      text: "Two benches back from the table, a wiry boy with slicked ginger hair has a tablet balanced on his knee and a stylus in his teeth. His sneakers are designer and still creased from the box."
+      text: "Two benches back from the table, a broad-shouldered blond boy, sprawled across the bench as if he had booked it, has a tablet balanced on his knee and a stylus in his teeth. His sneakers are designer and still creased from the box."
     },
     {
       text: "He has logged every game at the table. You can tell from the way his thumb hovers at the end of each round, and the way his lips move on the scores."

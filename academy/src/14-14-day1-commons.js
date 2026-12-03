@@ -427,7 +427,7 @@ scene("row_b6", {
     { label: "next_2" },
     { label: "end_1" },
     {
-      text: "On the porch of bungalow 6 a boy in a long black coat is standing at the edge of the shade, brooding at the horizon with the stiffness of someone who has practiced it in a mirror. A broad boy with a broken nose is sitting on the step with a gray hoodie under his red jacket and his hands in his pockets. A hollow-eyed boy in a gray beanie is lying in a hammock under a blanket, one eye open."
+      text: "On the porch of bungalow 6 a boy in a long black coat is standing at the edge of the shade, brooding at the horizon with the stiffness of someone who has practiced it in a mirror. A black-haired boy with a broken nose is sitting on the step with a gray hoodie under his red jacket and his hands in his pockets. A hollow-eyed boy in a gray beanie is lying in a hammock under a blanket, one eye open."
     },
     { say: "sammy", alias: "???", text: "\"I am — \"" },
     {
@@ -537,7 +537,7 @@ const PL_OPP = {
     win: ["\"Hm.\" A long, level look at your hands. \"They shake while you are thinking, and not while you are winning. Interesting.\"", TELL("freya", "rowan_x_hands_shake")],
     lose: ["\"Snow wins in the end. It always does, where I come from.\" She stands. \"Good game, Vance. Really.\""] },
   tobias: { full: "Tobias Crowe",
-    look: "A broad boy with a broken nose and a hoodie under his jacket sits down opposite and looks at your shoes, your watch and your deck box, in that order.",
+    look: "A black-haired boy with a broken nose and a hoodie under his jacket sits down opposite and looks at your shoes, your watch and your deck box, in that order.",
     lookMet: "Tobias sits down opposite, hood up under his jacket, and gives your deck box the look of a man pricing it.",
     pre: ["\"No offense.\" Low and unhurried. \"Sid'll have your best card off you. Only for the length of the game, mind.\"", LEARN("tobias_1", "tobias_3", "tobias_deck")],
     win: ["\"Fair's fair.\" He stands and gives you one short nod, the kind you give a man who has paid for his round."],
@@ -585,7 +585,7 @@ const PL_OPP = {
     win: ["\"Well. That settles it.\" She agrees with it, and that is the end of the subject."],
     lose: ["\"That card was yours a minute ago.\" She hands it back across the table. \"I'd apologize, but you'd only think I meant it.\""] },
   dmitri: { full: "Dmitri Volkov",
-    look: "A hollow-eyed boy with a blanket over his gold jacket sits down opposite and blinks at the dome lights as if they owed him money.",
+    look: "A hollow-eyed boy with a blanket over his red jacket sits down opposite and blinks at the dome lights as if they owed him money.",
     lookMet: "Dmitri sits down opposite, blanket and all, and blinks at the dome lights as if they owed him money.",
     pre: ["\"My deck waits for the full moon.\" Slowly, as if each word were being paid for. \"It is broad daylight. We will see.\"", LEARN("dmitri_4", "dmitri_deck")],
     win: ["\"The moon was not up.\" He pulls the blanket closer. \"That is my excuse, and it is astronomy.\""],
@@ -717,7 +717,7 @@ scene("placement_duel", {
     LEARN("santangel_3"),
     { enter: "rox" },
     {
-      text: "Beside the door, a compact woman with cropped dark hair and a whistle round her neck is looking at your hands. She has a stopwatch in her fist. She does not click it."
+      text: "Beside the door, a tall, muscular woman with cropped dark hair, a red sweatband and a whistle round her neck is looking at your hands. She has a stopwatch in her fist. She does not click it."
     },
     {
       think: "Professor Santángel, from the prospectus. And Coach Delgado — 'Coach Rox', the same page called her. They're watching. Of course they're watching."
