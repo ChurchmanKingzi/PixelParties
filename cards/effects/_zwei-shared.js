@@ -125,7 +125,7 @@ async function ausleihen(engine, pi, quelle, ziel) {
     type: 'zwei_klau', owner: ziel.owner, heroIdx: ziel.heroIdx, zoneSlot: ziel.slotIdx,
     ...(art === 'ability' ? { zoneType: 'ability' } : {}),
     von: { owner: opp, heroIdx: quelle.heroIdx, zoneSlot: quelle.slotIdx, ...(zoneKind === 'ability' ? { zoneType: 'ability' } : {}) },
-    karte: name, duration: 1100,
+    karte: name, besitzer: stapelBesitzer, duration: 1100,
   });
   await engine._delay(380);
 
@@ -182,7 +182,7 @@ async function zurueckgeben(engine, e) {
         type: 'zwei_klau', phase: 'return', owner: e.seite, heroIdx: e.heroIdx, zoneSlot: ort.slot,
         ...(ort.art === 'ability' ? { zoneType: 'ability' } : {}),
         von: { owner: tSeite, heroIdx: traeger.heroIdx, zoneSlot: traeger.zoneSlot, ...(tArt === 'ability' ? { zoneType: 'ability' } : {}) },
-        karte: e.name, duration: 1100,
+        karte: e.name, besitzer: e.stapelBesitzer, duration: 1100,
       });
       await engine._delay(380);
     }

@@ -3,7 +3,7 @@
 // ═════════════════════════════════════════════════════════════════
 //  zwei_klau  (am Zielplatz der Karte, `von` = der Platz, aus dem sie kommt; Dauer 1100 ms; `phase: 'return'` = die Rückgabe an den Gegner)
 //    0–220 ms     Am Quellplatz blitzt ein vierblättriges Kleeblatt auf, goldene Glitzer stieben; die Karte hebt sich (Schatten als Dither-Ellipse darunter).
-//    200–720 ms   Die Karte fliegt in einem Bogen zum Ziel und „kippt" dabei in ganzen Pixelstufen (Breite 100 → 25 → 100 %, ein Münzwurf ohne Drehung);
+//    200–720 ms   Die Karte fliegt in einem Bogen zum Ziel und „kippt" dabei in ganzen Pixelstufen (zwei volle Drehungen ohne Rotation, Breite 100 → 25 → 100 %); zwischendurch zeigt sie ihre RÜCKSEITE = die Sleeve ihres Besitzers (`cardbackUrl`);
 //                 hinter ihr Nachbilder (Dither) und fallende Glitzer.
 //    720–820 ms   Landung: weißer Blitz, Stoßring (Ellipse), vier Kleeblätter schlagen aus und welken zu goldenen Funken; bei der Rückgabe grün-weiß statt golden.
 //    820–1100 ms  Glitzerkreuze funkeln um den Platz und verlöschen in Dither-Stufen.
@@ -30,8 +30,24 @@ const ppFx77Teile = (sz) => {
     c: rueck ? [C77().creme, C77().gruen4, C77().glanz, C77().gruen3][i % 4] : [C77().gelb, C77().creme, C77().gold, C77().weiss][i % 4],
     fuer: i < 9 ? 'start' : 'ziel',
   }));
+  // Rückseite = die Sleeve des BESITZERS der Karte (`cardbackUrl`), auf Kartengröße in Zellen verkleinert und auf die Palette gerastet; bis sie geladen ist (oder ohne Sleeve) das Standardmuster.
+  const rueck_bild = { px: null };
+  if (p.cardbackUrl && typeof Image !== 'undefined') {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const c = document.createElement('canvas'); c.width = kw; c.height = kh;
+        const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+        x.drawImage(img, 0, 0, kw, kh);
+        const d = x.getImageData(0, 0, kw, kh).data, px = new Array(kw * kh);
+        for (let i = 0; i < kw * kh; i++) px[i] = window.ppSnapRgb ? window.ppSnapRgb(d[i * 4], d[i * 4 + 1], d[i * 4 + 2]) : [d[i * 4], d[i * 4 + 1], d[i * 4 + 2]];
+        rueck_bild.px = px;
+      } catch (e) { /* Standardmuster bleibt */ }
+    };
+    img.src = p.cardbackUrl;
+  }
   const kreuze = Array.from({ length: 7 }, () => ({ x: ppFx77Zufall(-0.7, 0.7), y: ppFx77Zufall(-0.8, 0.5), ab: ppFx77Zufall(780, 930), r: ppFx77Zufall(1.5, 3) }));
-  return { vx, vy, kw, kh, rueck, glitzer, kreuze, hatVon };
+  return { vx, vy, kw, kh, rueck, glitzer, kreuze, hatVon, rueck_bild };
 };
 function C77() { return PP_FX77_C; }
 
@@ -48,9 +64,22 @@ function ppFx77Klee(g, C, x, y, r, a, hell) {
 }
 
 /** Die Karte: Rahmen, Verlauf, Kleeblatt-Wappen; `breite` 0..1 = Kippstufe (Münzwurf). */
-function ppFx77Karte(g, C, x, y, kw, kh, breite, a, rueck) {
+function ppFx77Karte(g, C, x, y, kw, kh, breite, a, rueck, hinten, bild) {
   const w = Math.max(2, Math.round(kw * breite)), h = kh, x0 = Math.round(x - w / 2), y0 = Math.round(y - h / 2);
   g.block(x0 - 1, y0 - 1, w + 2, h + 2, C.dunkel, a);
+  if (hinten) {   // Rückseite: Sleeve des Besitzers (Spalten gestaucht), sonst ein Muster aus Eisen und Gold
+    if (bild && bild.px) {
+      for (let i = 0; i < w; i++) {
+        const sx = Math.min(kw - 1, Math.floor((i + 0.5) / w * kw));
+        for (let j = 0; j < h; j++) g.put(x0 + i, y0 + j, bild.px[j * kw + sx], a);
+      }
+    } else {
+      g.block(x0, y0, w, h, C.eisen, a);
+      for (let j = 1; j < h - 1; j++) for (let i = 1; i < w - 1; i++) if ((i + j) % 4 === 0) g.put(x0 + i, y0 + j, C.dunkelGold, a);
+      if (w > 3) { g.block(x0, y0, w, 1, C.gold, a); g.block(x0, y0 + h - 1, w, 1, C.gold, a); }
+    }
+    return;
+  }
   g.block(x0, y0, w, h, rueck ? C.eisen2 : C.eisen, a);
   if (w > 3) {
     g.block(x0 + 1, y0 + 1, w - 2, h - 2, rueck ? C.stahl : C.stahlHell, a);
@@ -83,14 +112,15 @@ const ppFx77Malen = (g, t, sz, te) => {
     const e = f * f * (3 - 2 * f);
     const dist = Math.hypot(cx - vx, cy - vy), bogen = Math.min(kh * 1.3, dist * 0.28) + 3;
     const pos = (q) => { const eq = q * q * (3 - 2 * q); return [vx + (cx - vx) * eq, vy + (cy - vy) * eq - Math.sin(Math.PI * eq) * bogen - (t < T0 ? 0 : 0)]; };
-    const kipp = (q) => { const s = Math.abs(Math.cos(q * Math.PI * 3)); return Math.max(0.25, Math.round(s * 4) / 4); };   // Münzwurf in 25-%-Stufen
+    const kipp = (q) => { const s = Math.abs(Math.cos(q * Math.PI * 4)); return Math.max(0.25, Math.round(s * 4) / 4); };   // Münzwurf in 25-%-Stufen: zwei volle Drehungen, Start und Landung zeigen die Vorderseite
+    const hinten = (q) => Math.floor(q * 4 + 0.5) % 2 === 1;
     for (let k = 3; k >= 1; k--) {
       const fq = f - k * 0.07; if (fq <= 0) continue;
       const [qx, qy] = pos(fq);
-      ppFx77Karte(g, C, qx, qy, kw, kh, kipp(fq), 0.22 / k + 0.05, rueck);
+      ppFx77Karte(g, C, qx, qy, kw, kh, kipp(fq), 0.22 / k + 0.05, rueck, hinten(fq), te.rueck_bild);
     }
     const [bx, by] = pos(f);
-    ppFx77Karte(g, C, bx, by, kw, kh, kipp(f), 1, rueck);
+    ppFx77Karte(g, C, bx, by, kw, kh, kipp(f), 1, rueck, hinten(f), te.rueck_bild);
     // fallende Glitzer entlang des Wegs
     for (let i = 0; i < 6; i++) {
       const fq = f - i * 0.06; if (fq <= 0) continue;

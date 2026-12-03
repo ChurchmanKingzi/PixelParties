@@ -45877,7 +45877,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           if (!q2.width) return null;
           return { ablageDx: (q2.left + q2.width / 2) - (q1.left + q1.width / 2), ablageDy: (q2.top + q2.height / 2) - (q1.top + q1.height / 2), ablageW: q2.width, ablageH: q2.height };
         })();
-        playAnimation(type, sel, { duration: ZONEN_ANIM_DAUER[type] || 1000, ...rest, ...(vonDaten || {}), ...(ablageDaten || {}), ankerSel: sel, eigeneSeite: owner === myIdx });
+        playAnimation(type, sel, { duration: ZONEN_ANIM_DAUER[type] || 1000, ...rest, ...(vonDaten || {}), ...(ablageDaten || {}), ...(rest.besitzer != null ? { cardbackUrl: (rest.besitzer === myIdx ? me : opp)?.cardback || '/cardback.png' } : null), ankerSel: sel, eigeneSeite: owner === myIdx });   // `besitzer`: Besitzer der fliegenden Karte → ihre Sleeve als Rückseite (Zwei, app-fx-77)
       }, window.ZONE_ANIM_MOUNT_DELAY_MS ?? 100);
     };
     // Applause Counter gestiegen: Klang + Abzeichen leuchtet kurz auf.
