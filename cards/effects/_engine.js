@@ -3126,7 +3126,10 @@ class GameEngine {
   async meldeAktivEffekt(info = {}) {
     if (!info || this._aborted) return;
     try {
-      await this.runHooks(HOOKS.ON_ACTIVE_EFFECT_USED, { ...info, _skipReactionCheck: true });
+      // `_aktivId`: laufende Nummer dieser Meldung — Karten, die mehrfach auf DIESELBE Nutzung antworten (mehrere Secret Lab Entrances am selben Helden), erkennen so,
+      // dass sie zur selben Aktivierung gehoeren (z. B. „Abbruch bietet keine weiteren an").
+      this._aktivZaehler = (this._aktivZaehler || 0) + 1;
+      await this.runHooks(HOOKS.ON_ACTIVE_EFFECT_USED, { ...info, _aktivId: this._aktivZaehler, _skipReactionCheck: true });
     } catch (err) {
       console.error('[Engine] onActiveEffectUsed:', err.message);
     }

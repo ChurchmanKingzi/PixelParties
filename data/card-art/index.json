@@ -3775,6 +3775,10 @@
 "id": "Secret_Green_Spice",
 "kind": "a"
 },
+"Secret Lab Entrance": {
+"id": "Secret_Lab_Entrance",
+"kind": "a"
+},
 "Secret Red Spice": {
 "id": "Secret_Red_Spice",
 "kind": "a"
