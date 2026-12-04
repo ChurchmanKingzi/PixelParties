@@ -8700,7 +8700,7 @@ function CardMini({ card, onClick, onRightClick, count, maxCount, dimmed, style,
         onTouchStart={handleTouchStart}
         onContextMenu={handleContextMenu}
         onMouseEnter={show} onMouseLeave={hide}
-        data-card-mini={card.name} data-in-gallery={inGallery ? '1' : undefined}>
+        data-card-mini={card.name} data-in-gallery={inGallery ? '1' : undefined} data-rarity={rar && rar !== 'common' ? rar : undefined}>
         <CardFoil card={card} rarity={rar} skin={skinOfUrl(imgUrl)} />
         {imgUrl ? (
           <img src={imgUrl} alt={card.name} loading="lazy" decoding="async"

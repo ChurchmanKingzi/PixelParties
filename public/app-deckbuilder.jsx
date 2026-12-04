@@ -23,6 +23,8 @@ let _persistedSectionHist = {};
 //  `finite` (Pixel Academy, Kampagnen-Modus unten): die Sammlung zaehlt auch Commons (`coll[Karte].common = n`); jede Kopie
 //  belegt eine besessene Kopie IRGENDEINER Rarity (erst die gewuenschte und darunter, dann darueber). Nur die Starting
 //  Abilities der Helden sind als Common frei (sie gehoeren zum Helden).
+//  `prefs` ({ Karte: rarity }, Rarity-Wahl der Galerie): neue Kopien (autoFill) bekommen die bevorzugte Rarity, solange davon
+//  eine frei ist, sonst die hoechste freie. Ohne Wahl ebenfalls die hoechste freie.
 // ═══════════════════════════════════════════
 const RAR_FALLBACK = ['common', 'uncommon', 'rare', 'prismatic', 'super', 'storm', 'spectral', 'stained', 'umbra'];
 const RAR_FALLBACK_LABEL = { common: 'Common', uncommon: 'Uncommon', rare: 'Rare', prismatic: 'Prismatic', super: 'Super Rare', storm: 'Storm Rare', spectral: 'Spectral', umbra: 'Umbra', stained: 'Stained Rare' };
@@ -35,7 +37,7 @@ const rarOwnedCount = (coll, name, r) => {
   return (e && Number(e[r])) || 0;
 };
 
-function normalizeDeckRarities(deck, coll, autoFill, finite) {
+function normalizeDeckRarities(deck, coll, autoFill, finite, prefs) {
   if (!deck) return deck;
   const ORDER = rarOrder();
   const cube = isCubeDeck(deck);
@@ -67,11 +69,21 @@ function normalizeDeckRarities(deck, coll, autoFill, finite) {
     }
     return 'common';
   };
+  // Ist (noch) eine Kopie dieser Rarity frei? (gleiche Zaehlung wie `claim`)
+  const isFree = (name, r, abil) => {
+    const u = used[name] || {};
+    if (finite && !cube && !temp) return (abil && r === 'common') || (u[r] || 0) < ((coll && coll[name] && Number(coll[name][r])) || 0);
+    return r === 'common' || (u[r] || 0) < rarOwnedCount(coll, name, r);
+  };
+  const autoWant = (name, abil) => {
+    const p = prefs && prefs[name];
+    return (p && ORDER.indexOf(p) >= 0 && isFree(name, p, abil)) ? p : ORDER[ORDER.length - 1];
+  };
   const slot = (arr, idx, name, want, abil) => {
     if (!name) { arr[idx] = 'common'; return; }
     const v = valid(want);
     if (v) arr[idx] = claim(name, v, abil);
-    else if (autoFill && !temp) { arr[idx] = null; pending.push(() => { arr[idx] = claim(name, ORDER[ORDER.length - 1], abil); }); }
+    else if (autoFill && !temp) { arr[idx] = null; pending.push(() => { arr[idx] = claim(name, autoWant(name, abil), abil); }); }
     else arr[idx] = 'common';
   };
   for (let i = 0; i < nHeroes; i++) {
@@ -243,7 +255,7 @@ function TipBtn({ tip, children, ...props }) {
 
 // ═══════════════════════════════════════════
 //  PIXEL ACADEMY — Kampagnen-Modus des Deck-Editors
-//  <DeckBuilder campaign={{ decks, owned, onChange, onClose, onCollection }} /> (public/app-academy.jsx):
+//  <DeckBuilder campaign={{ decks, owned, rarPref, onChange, onRarPref, onClose }} /> (public/app-academy.jsx):
 //  • Decks: NUR die Decks der Kampagne (Spielstand der Academy), nie /api/decks des Kontos. Jeder Deck-Aufruf des Editors
 //    geht an ppAcadDeckApi (Liste im Speicher); jede gespeicherte Aenderung meldet campaign.onChange(alle Decks).
 //    „Default“ ist das Deck, mit dem Rowan spielt (S.deck der Academy).
@@ -253,6 +265,7 @@ function TipBtn({ tip, children, ...props }) {
 //  • Regeln der Academy zusaetzlich zu isDeckLegal (academy/src/cards-ui.js `problems`, server.js academyDeckFromClient):
 //    kein Side Deck, Helden nur auf Heldenplaetzen, im Potion Deck nur Potions.
 //  • Kein Konto-Zubehoer: keine Beispiel-/Struktur-Decks, keine Cubes, keine Skins, kein Import.
+//  • Rarity-Wahl der Galerie: getrennt vom Konto im Spielstand der Academy (campaign.rarPref, Aenderungen an onRarPref).
 // ═══════════════════════════════════════════
 const ppAcadClone = (x) => JSON.parse(JSON.stringify(x));
 function ppAcadOwnedTotal(owned, name) {
@@ -302,7 +315,13 @@ function ppAcadDeckApi(k) {
   return async (pfad, opts) => {
     const m = (opts && opts.method) || 'GET';
     const body = (opts && opts.body) ? JSON.parse(opts.body) : {};
-    if (pfad === '/collection') return { rarities: ppAcadClone(k.owned || {}) };
+    if (pfad === '/collection') return { rarities: ppAcadClone(k.owned || {}), galleryPref: ppAcadClone(k.rarPref || {}) };
+    if (pfad === '/collection/gallery-pref' && m === 'PUT') {
+      const pref = k.rarPref = Object.assign({}, k.rarPref || {});
+      if (body.card && body.rarity) pref[body.card] = body.rarity; else if (body.card) delete pref[body.card];
+      try { if (k.onRarPref) k.onRarPref(ppAcadClone(pref)); } catch (e) { console.warn('[academy] Rarity-Wahl melden:', e); }
+      return { ok: true, galleryPref: ppAcadClone(pref) };
+    }
     if (pfad === '/sample-decks/owned') return { decks: [] };
     if (pfad === '/shop/owned') return { owned: { skin: [] }, dupes: { skin: {} } };
     if (pfad === '/decks') {
@@ -350,7 +369,7 @@ function DeckBuilder({ campaign } = {}) {
   const kampagne = campaign || null;
   const kampRef = useRef(kampagne); kampRef.current = kampagne;
   const setScreen = kampagne
-    ? (ziel) => { const k = kampRef.current; if (ziel === 'collection' && k.onCollection) k.onCollection(); else k.onClose(); }
+    ? () => { kampRef.current.onClose(); }
     : appCtx.setScreen;
   const api = useMemo(() => (kampagne ? ppAcadDeckApi(kampagne) : window.api), []);
   const kampOwned = kampagne ? (kampagne.owned || {}) : null;
@@ -379,8 +398,12 @@ function DeckBuilder({ campaign } = {}) {
   const [decks, setDecks] = useState([]);
   // Sammlung (GET /api/collection): { Kartenname: { uncommon: n, rare: n, … } } — nur Besitz > 0, Common ist implizit unbegrenzt.
   const [collection, setCollection] = useState(null);
-  // Rarity-Fenster (Linksklick auf eine Deckkarte): { name, sec, idx, field, items }
+  // Rarity-Fenster (Linksklick auf eine Deckkarte): { name, sec, idx, field, items }; aus der Galerie: { name, gallery: true, items }
   const [rarPick, setRarPick] = useState(null);
+  // Rarity-Wahl der Galerie ({ Karte: rarity }, dauerhaft: im Spiel am Konto, in der Academy im Spielstand). Neue Kopien bekommen sie,
+  // solange eine frei ist, sonst die hoechste freie (normalizeDeckRarities `prefs`). Ref, damit Hinzufuege-Callbacks den neuesten Stand lesen.
+  const [galPref, setGalPref] = useState({});
+  const galPrefRef = useRef(galPref); galPrefRef.current = galPref;
   // Rang-Rahmen der Skin-Karten (Duplikate aus dem Gacha): ohne sie fehlt der Rahmen an Skins im Deck-Editor
   const [skinDupes, setSkinDupes] = useState(null);
   useEffect(() => { let lebt = true; api('/shop/owned').then(d => { if (lebt) setSkinDupes((d && d.dupes && d.dupes.skin) || {}); }).catch(() => {}); return () => { lebt = false; }; }, []);
@@ -450,7 +473,7 @@ function DeckBuilder({ campaign } = {}) {
       // bevor das Kartengitter erscheint). Ausgewertet wird weiter erst nach den eigenen Decks.
       const sampleReq = api('/sample-decks/owned').catch(() => null);
       // Die Sammlung gehoert zum Deck-Zustand: erst mit ihr wird ein Deck besitzkonsistent angezeigt (Common-Rueckfall, falls der Abruf scheitert).
-      const collReq = api('/collection').then(d => (d && d.rarities) || {}).catch(() => ({}));
+      const collReq = api('/collection').then(d => { if (d && d.galleryPref && typeof d.galleryPref === 'object') setGalPref(d.galleryPref); return (d && d.rarities) || {}; }).catch(() => ({}));
       try {
         const data = await api('/decks');
         if (data.decks && data.decks.length > 0) {
@@ -545,7 +568,7 @@ function DeckBuilder({ campaign } = {}) {
       else if (sec === 'heroes') nextDeck.rarities.heroes = alignHeroRars(cd.heroes, oldR.heroes, nm);
       else nextDeck.rarities[sec] = alignRarList(cd[SEC_NAMES[sec]], oldR[sec], nm);
     }
-    const norm = normalizeDeckRarities(nextDeck, collection || {}, true, !!kampagne);
+    const norm = normalizeDeckRarities(nextDeck, collection || {}, true, !!kampagne, galPrefRef.current);
     const nr = norm.rarities;
     const rarOverlay = {};
     for (const sec of ['main', 'potion', 'side', 'heroes']) {
@@ -1069,6 +1092,29 @@ function DeckBuilder({ campaign } = {}) {
     }
     if (window.playSFX) window.playSFX('draw');
   };
+  // Galerie: angezeigte Rarity einer Karte = die gewaehlte (galPref), solange davon eine Kopie frei ist, sonst die hoechste freie
+  // (Common ist im Spiel immer frei). Genau diese Rarity bekommt die naechste hinzugefuegte Kopie (normalizeDeckRarities `prefs`).
+  // Ist keine Kopie mehr frei (Academy), bleibt die gewaehlte bzw. hoechste besessene stehen.
+  const galUsed = useMemo(() => currentDeck ? rarUsedCounts(currentDeck, !!kampagne) : {}, [currentDeck]);
+  const galleryRarity = (name) => {
+    if (currentDeck && (isCubeDeck(currentDeck) || currentDeck.mode === 'drafted')) return 'common';
+    const opts = ownedRarities(name);
+    if (!opts.length) return 'common';
+    const u = galUsed[name] || {};
+    const frei = (r) => ownCount(name, r) - (u[r] || 0) > 0;
+    const p = galPref[name];
+    if (p && opts.includes(p) && frei(p)) return p;
+    for (let i = opts.length - 1; i >= 0; i--) if (frei(opts[i])) return opts[i];
+    return (p && opts.includes(p)) ? p : opts[opts.length - 1];
+  };
+  // Rarity-Wahl in der Galerie: dauerhaft merken (Spiel: am Konto; Academy: im Spielstand, ueber ppAcadDeckApi).
+  const chooseGalleryRarity = (name, rarity) => {
+    const next = { ...galPrefRef.current, [name]: rarity };
+    galPrefRef.current = next;
+    setGalPref(next);
+    if (window.playSFX) window.playSFX('ui_click');
+    Promise.resolve().then(() => api('/collection/gallery-pref', { method: 'PUT', body: JSON.stringify({ card: name, rarity }) })).catch(() => {});
+  };
   const showCoverMenu = useCallback((cardName, e, section, origIdx) => {
     if (!currentDeck) return;
     const isCover = currentDeck.coverCard === cardName;
@@ -1130,8 +1176,14 @@ function DeckBuilder({ campaign } = {}) {
       }
     }
     if (!kampagne) items.push({ label: 'Add to Side Deck', icon: '📦', color: '#7f7f7f', disabled: !canAddCard(currentDeck, cardName, 'side'), action: () => addCardTo(cardName, 'side') });
+    // Mehrere besessene Rarities: dasselbe Fenster wie bei einer Deckkarte (alle Rarities samt Common, frei/besessen), die
+    // Hinzufuege-Aktionen darunter. Die Wahl gilt dauerhaft fuer neue Kopien dieser Karte.
+    if (ownedRarities(cardName).length > 1) {
+      setRarPick({ name: cardName, gallery: true, items });
+      return;
+    }
     setCtxMenu({ x: e.clientX, y: e.clientY, items });
-  }, [currentDeck, addCardTo]);
+  }, [currentDeck, addCardTo, collection]);
 
   // Cross-section drop
   const handleDrop = useCallback((targetSection, dragData, mouseX, mouseY) => {
@@ -1852,10 +1904,6 @@ function DeckBuilder({ campaign } = {}) {
           </div>
         )}
         <div style={{ flex: 1 }} />
-        {/* Academy: zur Sammlungsansicht der Kampagne (Seltenheiten, Booster), mit derselben Rueckfrage bei Ungespeichertem */}
-        {kampagne && kampagne.onCollection && (
-          <button className="btn" onClick={() => hasUnsaved ? setShowLeaveConfirm('collection') : setScreen('collection')}>COLLECTION</button>
-        )}
         <VolumeControl />
       </div>
 
@@ -2287,8 +2335,10 @@ function DeckBuilder({ campaign } = {}) {
                 const canPotion = canAddCard(currentDeck || {}, card.name, 'potion');
                 const canSide = canAddCard(currentDeck || {}, card.name, 'side');
                 const canAny = canMain || canHero || canPotion || canSide;
+                // Gezeigt wird die Rarity, die die naechste Kopie bekaeme (gewaehlte, sonst hoechste freie).
+                const shown = cardWithRarity(card.name, galleryRarity(card.name)) || card;
                 const mini = (
-                  <CardMini key={card.name + '-' + i} card={card} dimmed={!canAny}
+                  <CardMini key={card.name + '-' + i} card={shown} dimmed={!canAny}
                     skins={viewSkins}
                     onClick={(e) => showAddMenu(card.name, e)}
                     onRightClick={() => autoAdd(card.name)}
@@ -2343,11 +2393,11 @@ function DeckBuilder({ campaign } = {}) {
             </div>
             <div style={{ display: 'flex', gap: 12, justifyContent: 'center' }}>
               <button className="btn btn-success" style={{ padding: '8px 24px', fontSize: 12 }}
-                onClick={async () => { const ziel = showLeaveConfirm === 'collection' ? 'collection' : 'menu'; await saveCurrent(); setShowLeaveConfirm(false); setScreen(ziel); }}>
+                onClick={async () => { await saveCurrent(); setShowLeaveConfirm(false); setScreen('menu'); }}>
                 💾 Save
               </button>
               <button className="btn btn-danger" style={{ padding: '8px 24px', fontSize: 12 }}
-                onClick={() => { const ziel = showLeaveConfirm === 'collection' ? 'collection' : 'menu'; setShowLeaveConfirm(false); setScreen(ziel); }}>
+                onClick={() => { setShowLeaveConfirm(false); setScreen('menu'); }}>
                 Leave
               </button>
             </div>
@@ -2356,15 +2406,16 @@ function DeckBuilder({ campaign } = {}) {
       )}
 
       {rarPick && currentDeck && (() => {
-        const pickAbil = rarPick.sec === 'hero' && !!rarPick.field && rarPick.field !== 'hero';
+        const gal = !!rarPick.gallery;
+        const pickAbil = !gal && rarPick.sec === 'hero' && !!rarPick.field && rarPick.field !== 'hero';
         const opts = ownedRarities(rarPick.name, pickAbil);
-        const cur = copyRarity(rarPick);
+        const cur = gal ? galleryRarity(rarPick.name) : copyRarity(rarPick);
         const used = rarUsedCounts(currentDeck, !!kampagne)[rarPick.name] || {};
         return (
           <div className="modal-overlay" data-rarity-dialog style={{ background: 'rgba(0,0,0,.7)', zIndex: 10000 }} onClick={() => setRarPick(null)}>
             <div className="skin-gallery-panel animate-in" onClick={e => e.stopPropagation()} style={{ maxWidth: 560 }}>
               <div className="orbit-font" style={{ fontSize: 14, color: 'var(--accent)', marginBottom: 4 }}>{rarPick.name}</div>
-              <div style={{ fontSize: 10, color: 'var(--text2)', marginBottom: 10 }}>Choose the rarity of this copy · free / owned</div>
+              <div style={{ fontSize: 10, color: 'var(--text2)', marginBottom: 10 }}>{gal ? 'Choose the rarity for new copies · free / owned' : 'Choose the rarity of this copy · free / owned'}</div>
               <div className="skin-gallery-grid">
                 {opts.map(r => {
                   const owned = ownCount(rarPick.name, r, pickAbil);
@@ -2372,14 +2423,14 @@ function DeckBuilder({ campaign } = {}) {
                   return <RarityOptionCard key={r} name={rarPick.name} rarity={r} skins={viewSkins}
                     selected={r === cur} disabled={r !== cur && owned !== Infinity && free <= 0}
                     countText={owned === Infinity ? '∞' : free + '/' + owned}
-                    onPick={(rr) => { setCopyRarity(rarPick, rr); setRarPick(null); }} />;
+                    onPick={(rr) => { if (gal) chooseGalleryRarity(rarPick.name, rr); else { setCopyRarity(rarPick, rr); setRarPick(null); } }} />;
                 })}
               </div>
               {(rarPick.items || []).length > 0 && (
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, justifyContent: 'center', marginTop: 12 }}>
                   {rarPick.items.map((it, i) => (
-                    <button key={i} className="btn" style={{ padding: '4px 10px', fontSize: 10, color: it.color }}
-                      onClick={() => { setRarPick(null); it.action(); }}>{it.icon} {it.label}</button>
+                    <button key={i} className="btn" disabled={!!it.disabled} style={{ padding: '4px 10px', fontSize: 10, color: it.color }}
+                      onClick={() => { if (it.disabled) return; setRarPick(null); it.action(); }}>{it.icon} {it.label}</button>
                   ))}
                 </div>
               )}

@@ -210,7 +210,7 @@
 
   // ── Darstellung ──
   const CSS = `
-.ppc-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}.ppc-tabs button.on{border-color:var(--gold);color:var(--gold)}
+
 .ppc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
 .ppc-card{display:flex;flex-direction:column;align-items:center;gap:2px;padding:3px;font-size:14px;line-height:1.05;text-align:center;box-shadow:none;min-height:96px}
 .ppc-card .art{width:76px;height:51px;image-rendering:pixelated;background:#0a0810 no-repeat;border:2px solid #000}
@@ -248,17 +248,18 @@
   }
   function showDetail(box, n) { box.innerHTML = ''; box.append(artDiv(n)); const t = document.createElement('div'); t.innerHTML = detailHtml(n); box.append(t); box.hidden = false; }
 
-  // ── Fenster: Deck, Sammlung, Laden ──
-  async function open(tab) {
+  // ── Fenster: Deck, Laden ──
+  // Eine eigene Sammlungsansicht gibt es nicht: im Spiel zeigt die Galerie des Deck-Editors alle Karten samt Rarities, hier die
+  // Liste „Not in the deck“; ungeöffnete Booster öffnet das Fenster „Pockets“ (trinkets-ui.js).
+  async function open() {
     unlockAudio(); sfx('ui_prompt_open', .35); ensure(); await load();
     const o = $('overlay'); o.hidden = false;
-    const draw = (t) => {
-      o.innerHTML = '<div><h2>' + ({ deck: 'Your deck', coll: 'Your collection' }[t]) + '</h2><div class="ppc-tabs"><button data-t="deck">Deck</button><button data-t="coll">Collection</button></div><div id="pbody"></div><p><button id="ovok">Close</button></p></div>';
-      o.querySelectorAll('[data-t]').forEach(b => { if (b.dataset.t === t) b.classList.add('on'); b.onclick = () => draw(b.dataset.t); });
+    const draw = () => {
+      o.innerHTML = '<div><h2>Your deck</h2><div id="pbody"></div><p><button id="ovok">Close</button></p></div>';
       $('ovok').onclick = () => { o.hidden = true; o.innerHTML = ''; };
-      if (t === 'deck') deckView($('pbody'), () => draw('deck')); else collView($('pbody'), () => draw('coll'));
+      deckView($('pbody'), draw);
     };
-    draw(tab || 'deck');
+    draw();
   }
   function deckView(body, redraw) {
     const d = S.deck, probs = problems(), main = sum(d.main), pot = sum(d.potions);
@@ -306,22 +307,6 @@
       P.append(r);
     }
   }
-  function collView(body, redraw) {
-    const packs = packKeys();
-    body.innerHTML = '<div class="note">Everything you own, by rarity. <span class="ppc-coin">' + S.coins + ' SC</span></div>'
-      + (packs.length ? '<div class="hh">UNOPENED BOOSTERS</div><div class="ppc-packs">' + packs.map(([k, n]) => '<button data-open="' + esc(k) + '" title="' + (k === BOOSTER ? 'An older pack: which set it is, you see when you open it.' : 'Open one') + '">Open: ' + esc(k) + (n > 1 ? ' ×' + n : '') + '</button>').join('') + '</div>' : '')
-      + '<input class="ppc-search" id="ppcQ" placeholder="Search your cards" autocomplete="off"><div class="ppc-detail" id="ppcDet" hidden></div><div class="ppc-grid" id="ppcG"></div>';
-    body.querySelectorAll('[data-open]').forEach(b => { b.onclick = () => openBooster(redraw, b.dataset.open); });
-    const det = $('ppcDet'), G = $('ppcG');
-    const fill = () => {
-      const q = $('ppcQ').value.trim().toLowerCase(); G.innerHTML = '';
-      for (const n of Object.keys(S.owned).sort()) {
-        if (q && !n.toLowerCase().includes(q)) continue;
-        const o = S.owned[n]; for (const r of ORDER) if (o[r] > 0) G.append(cardTile(n, '×' + o[r] + ' · ' + LABEL[r], r, (x) => showDetail(det, x)));
-      }
-    };
-    $('ppcQ').oninput = fill; fill();
-  }
   // openBooster(after, key): einen ungeöffneten Booster öffnen (key = Gegenstand, sonst der erste vorhandene). Inhalt aus dem
   // Pool genau dieses Pack-Typs; ein älteres 'Booster Pack' wird erst hier zu einem (gewichtet zufälligen) Typ.
   let opening = false;
@@ -342,7 +327,7 @@
     if (window.ppAcademyBooster) { window.ppAcademyBooster(pack, after, pk.id); return; }   // im Spiel: Öffnung wie im Shop (game-bridge.js)
     sfx('reveal', .5);
     const o = $('overlay'); o.hidden = false;
-    o.innerHTML = '<div><h2>' + esc(packItem(pk)) + '</h2><div class="note">Click a card to turn it over.</div><div class="ppc-grid ppc-pack" id="ppcP"></div><div class="ppc-detail" id="ppcDet" hidden></div><p><button id="ppcAll">Turn them all</button> <button id="ovok">Back to the collection</button></p></div>';
+    o.innerHTML = '<div><h2>' + esc(packItem(pk)) + '</h2><div class="note">Click a card to turn it over.</div><div class="ppc-grid ppc-pack" id="ppcP"></div><div class="ppc-detail" id="ppcDet" hidden></div><p><button id="ppcAll">Turn them all</button> <button id="ovok">Back</button></p></div>';
     const P = $('ppcP'), det = $('ppcDet');
     pack.forEach((c) => {
       const b = document.createElement('button'); b.className = 'ppc-card'; b.innerHTML = '<div class="art none"></div><div>?</div>';
@@ -350,7 +335,7 @@
       P.append(b);
     });
     $('ppcAll').onclick = () => P.querySelectorAll('button.ppc-card:not([data-up])').forEach(b => { if (!b.classList.contains('ppc-r-common') && b.textContent === '?') b.click(); });
-    $('ovok').onclick = () => open('coll').then(() => { if (after) {} });
+    $('ovok').onclick = () => { o.innerHTML = ''; if (after) after(); else o.hidden = true; };
   }
 
   // ── Läden ──
@@ -403,7 +388,7 @@
   }
 
   // ── Anbindung an den Host ──
-  window.deckPanel = (coll) => { open(coll ? 'coll' : 'deck'); };
+  window.deckPanel = () => { open(); };
   $('bDeck').onclick = () => open('deck');
   // Kartenbild in der Einblendung: im Spiel das echte Kartenbild (cardImageUrl des Hauptspiels); fehlt es oder lädt es nicht,
   // das Motiv aus dem Atlas, ganzzahlig doppelt groß auf einer Leinwand (ohne Glättung), sonst ein Kartenrücken-Muster.
