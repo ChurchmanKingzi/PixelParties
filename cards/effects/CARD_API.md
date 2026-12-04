@@ -7982,6 +7982,12 @@ entfallen und feuert es stattdessen nach den Todes-Zuhörern der gefallenen Crea
 Creature selbst auf dem Brett zählt (Splashy Slime), findet sie beim Tod nicht mehr — gewollt. **Neue Creature, deren `onPlay` nur eine Dauerwirkung aufbaut** (Immunität, Handgröße, Zugstempel): `moatIgnoriert: true`
 im Skript. Ein Einsatz-Effekt gehört an `onPlay`, ein Todes-Effekt der Creature an `onCreatureDeath` (nicht an `onCardLeaveZone`/Ablage-Zuhörer), sonst sehen die beiden Karten ihn nicht.
 
+## Anti Intruder System — Zwangsspiel beim Ziehen und „delete, ignoring …“ (4.12.2026)
+
+Muster für Karten, die beim Ziehen sofort wirken müssen: `neverPlayable` + `activeIn: ['hand']` + `hooks.onDraw` (nur die eigene gerade gezogene Kopie: `ctx.drawnCard.id === ctx.card.id`) und `startingHand.resolve` (Starthand zählt als gezogen).
+„If possible" prüft das Skript selbst (Ziel vorhanden, `_rxCanAfford`, `_handPlayLockedFor`); sonst aufdecken + `play_pile_transfer` hand→deck + `shuffleDeck`. Ausspielen wie jede Hand-Reaktion (`_rxAbgang`, `_rxPay`, `_reaktionGespielt`).
+**LÖSCHEN statt Besiegen, unaufhaltsam:** `actionDestroyCard(quelle, inst, { unaufhaltsam: true, loeschend: true })` — `loeschend` setzt die Umleitung in den Deleted Pile, lässt Extra Life aus und überspringt die „beforeDelete“-Rettung (Cute Hydra); `unaufhaltsam` überspringt Schutz und Immunitäten. Zielwahl dazu mit `ignoreUntargetable`, `ignoreBlinded`, `_skipPostTargetReactions`, `_skipSurpriseCheck`.
+
 ## Brettkarte per Effekt in die Ablage — `sendBoardCardToDiscard` (v800)
 
 „Send it to the discard pile" von einer **Support- oder Ability-Zone**

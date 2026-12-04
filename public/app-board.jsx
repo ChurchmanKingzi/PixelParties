@@ -34770,6 +34770,86 @@ const ANIM_REGISTRY = {
     return ppSalve(malen, ENDE + 40, vorbereiten, { extra: 90 });
   })(),
   // ═════════════════════════════════════════════════════════════════
+  //  Anti Intruder System — PIXELART, Brett-Animation: kleine goldene Pfeile durchlöchern die Creature aus verschiedenen Richtungen (`targets: [{ owner, heroIdx, zoneSlot }]`,
+  //  Ursprung = dieselbe Zone; Server: anti-intruder-system.js, danach verlässt die Karte das Brett)
+  //
+  //  Neun Pfeile in drei Salven (je 3 im Abstand von 45 ms, Salven bei 0 / 230 / 460 ms) aus rundum verteilten Richtungen: jeder fliegt beschleunigend von außerhalb der Karte
+  //  durch einen Zielpunkt auf ihr und auf der anderen Seite wieder hinaus (300 ms). Pfeil: weißer Kopf → Glanz → Gold, Schaft in Hellgold/Orange, Fiederung dunkelorange/Kontur,
+  //  Schweif als Dither-Spur. Beim Durchschlag blitzt ein kleines Kreuz aus Funken auf und ein Loch (dunkler Kern, Kontur-Rand) bleibt auf der Karte stehen; ab ~1130 ms lösen
+  //  sich die Löcher gedithert auf. Rasterzelle = Hero-Pixel (ppSalve). ENDE 1340 (Server-Dauer 1350). Töne in ZONE_ANIM_SFX.
+  // ═════════════════════════════════════════════════════════════════
+  anti_intruder_arrows: (() => {
+    const GOLD = { hell: '#fad54a', orange: '#f29a3e', dunkel: '#ee6428', kontur: '#b62600', glanz: '#f7f7ad', weiss: '#ffffff' };
+    const C = {}; for (const k in GOLD) C[k] = ppHex(GOLD[k]);
+    const KERN = ppHex('#27180c');
+    const ENDE = 1340, FLUG = 300, LOCH_AUS = 1130, L = 12, SCHWEIF = 6;
+    const SALVEN = [0, 230, 460], VERSATZ = 45;
+    const WINKEL = [[20, 140, 260], [80, 200, 320], [50, 170, 290]];     // Grad je Salve: die Pfeile jeder Salve kommen aus drei verschiedenen Richtungen
+    const LOCH = ['.rr.', 'rddr', 'rddr', '.rr.'];
+    const klemme = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const vorbereiten = (sz) => {
+      const z = sz.ziele[0];
+      const hd = z ? Math.hypot(z.w, z.h) / 2 : 20;
+      const pfeile = [];
+      SALVEN.forEach((t0, v) => WINKEL[v].forEach((grad, k) => {
+        const w = (grad + (Math.random() - 0.5) * 24) * Math.PI / 180;
+        const R0 = hd + 12, R1 = hd + 8;
+        pfeile.push({
+          start: t0 + k * VERSATZ, dx: Math.cos(w), dy: Math.sin(w), R0, R1,
+          ax: z ? z.x + (Math.random() - 0.5) * z.w * 0.5 : 0, ay: z ? z.y + (Math.random() - 0.5) * z.h * 0.5 : 0,
+          kTreffer: Math.pow(R0 / (R0 + R1), 1 / 1.7),
+        });
+      }));
+      return { pfeile };
+    };
+    const pfeil = (g, tx, ty, dx, dy, a) => {
+      const px = -dy, py = dx;                                                     // senkrecht zur Flugrichtung
+      const at = (j, o, c, al) => g.put(tx - dx * j + px * o, ty - dy * j + py * o, c, al * a);
+      at(0, 0, C.weiss, 1);                                                        // Spitze
+      at(1, 0, C.glanz, 1); at(1, -1, C.hell, 1); at(1, 1, C.hell, 1);
+      at(2, 0, C.hell, 1); at(2, -1, C.orange, 1); at(2, 1, C.orange, 1);          // Kopf verbreitert sich
+      for (let j = 3; j < L - 2; j++) at(j, 0, (j % 3 === 0) ? C.orange : C.hell, 1);   // Schaft
+      at(L - 3, -1, C.orange, 1); at(L - 3, 1, C.orange, 1);                       // Fiederung
+      at(L - 2, 0, C.dunkel, 1); at(L - 2, -1, C.dunkel, 1); at(L - 2, 1, C.dunkel, 1);
+      at(L - 1, -2, C.kontur, 1); at(L - 1, 2, C.kontur, 1); at(L - 1, 0, C.dunkel, 1);
+      for (let j = L; j < L + SCHWEIF; j++) at(j, 0, C.glanz, 0.75 * (1 - (j - L + 1) / (SCHWEIF + 1)));   // Dither-Spur
+    };
+    const malen = (g, t, sz, teile) => {
+      const z = sz.ziele[0];
+      if (!z) return;
+      for (const p of teile.pfeile) {
+        const k = (t - p.start) / FLUG;
+        const tI = p.start + p.kTreffer * FLUG;
+        // Pfeil im Flug
+        if (k >= 0 && k < 1) {
+          const u = -p.R0 + (p.R0 + p.R1) * Math.pow(k, 1.7);
+          const aus = k > 0.88 ? (1 - k) / 0.12 : 1;
+          pfeil(g, p.ax + p.dx * u, p.ay + p.dy * u, p.dx, p.dy, aus);
+        }
+        if (t < tI) continue;
+        // Funkenkreuz beim Durchschlag
+        const f = (t - tI) / 170;
+        if (f >= 0 && f < 1) {
+          const r = 1 + Math.round(f * 4), al = 1 - f;
+          for (const [ox, oy] of [[r, 0], [-r, 0], [0, r], [0, -r]]) g.put(p.ax + ox, p.ay + oy, f < 0.5 ? C.weiss : C.glanz, al);
+          const r2 = Math.max(1, Math.round(r * 0.7));
+          for (const [ox, oy] of [[r2, r2], [-r2, r2], [r2, -r2], [-r2, -r2]]) g.put(p.ax + ox, p.ay + oy, C.orange, al * 0.85);
+          if (f < 0.35) g.block(p.ax - 1, p.ay - 1, 2, 2, C.weiss, 1);
+        }
+        // Loch: dunkler Kern mit Kontur-Rand, bleibt stehen und blendet gedithert aus
+        const lochA = t < LOCH_AUS ? 1 : klemme(1 - (t - LOCH_AUS) / (ENDE - LOCH_AUS), 0, 1);
+        if (lochA > 0) {
+          for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) {
+            const c = LOCH[j][i];
+            if (c === 'r') g.put(p.ax - 2 + i, p.ay - 2 + j, C.kontur, lochA);
+            else if (c === 'd') g.put(p.ax - 2 + i, p.ay - 2 + j, KERN, lochA);
+          }
+        }
+      }
+    };
+    return ppSalve(malen, ENDE, vorbereiten, { extra: 90 });
+  })(),
+  // ═════════════════════════════════════════════════════════════════
   //  Gather Intel (12.10.) — PIXELART, Brett-Animation: eine Lupe gleitet vom Wirker über die HAND des Gegners (`targets: [{ owner, hand: true }]`, Ursprung = der wirkende Held)
   //
   //  Die Lupe (Messingring mit blauem, gedithertem Glas, Griff, weisser Glanzpunkt) fliegt auf einem Bogen zum linken Rand der Kartenreihe, tastet sie dann in einer

@@ -15772,7 +15772,7 @@ class GameEngine {
     // ist bezahlt, der Effekt der Karte läuft weiter: die Wiederbelebung wird bei einem Opfer erst NACH dem Effekt aufgelöst (`nachEffekt`,
     // `_loeseOpferWiederbelebungen` an den Haltepunkten) — „place it into the same Support Zone" (Garius, Rottweiler …) braucht den Platz noch — und
     // weicht dann bei besetztem Platz auf eine andere freie Zone aus (`ausweichen`).
-    if (isCreatureTarget && targetCard.counters?._extraLife && !targetCard._reviveAfterDeath) {
+    if (isCreatureTarget && !opts.loeschend && targetCard.counters?._extraLife && !targetCard._reviveAfterDeath) {   // `loeschend` (Anti Intruder System): LÖSCHEN ist kein Besiegen — Extra Life greift nicht
       const _opferTod = !!opts.isSacrifice || targetCard.counters?._sacrificedTurn === this.gs.turn;
       const lifeMark = this._popExtraLife(targetCard.counters);
       targetCard._reviveAfterDeath = {
@@ -15870,7 +15870,7 @@ class GameEngine {
       const _selbstLoeschend = !!loadCardEffect(targetCard.name)?.deletesSelfOnDeath && !this.isCardPassiveDormant(targetCard);   // W8: das Selbstlöschen ruht bei Frost/Betäubung/Negation (Hell Fox, Cute Hydra)
       // Ghazma: besiegte Kreaturen werden geloescht (Umleitung ueber `_redirectToDeleted`).
       // D2: in einer Zerstoerungsschleife (`beginDestroyScope`) einmal VOR der ersten Zerstoerung ausgewertet — die Ersatz-Karte (Ankhota, Root …) darf mitfallen, ohne die Rest-Reihenfolge zu aendern.
-      if (isCreatureTarget && !_selbstLoeschend && (typeof this._destroyScope?.geloeschtVorab === 'boolean' ? this._destroyScope.geloeschtVorab : this._gefalleneKreaturenGeloescht())) {
+      if (isCreatureTarget && !_selbstLoeschend && (opts.loeschend || (typeof this._destroyScope?.geloeschtVorab === 'boolean' ? this._destroyScope.geloeschtVorab : this._gefalleneKreaturenGeloescht()))) {
         targetCard._redirectToDeleted = true;
         if (this._wurzelAktiv() && isBoardZone && fromZone === ZONES.SUPPORT) this._wurzelNebel(targetCard.owner, targetCard.heroIdx, targetCard.zoneSlot);
       }
@@ -15923,6 +15923,7 @@ class GameEngine {
       _equipGrund: 'destroyed',   // W52a: Grund fuer `onEquipLost`
       deathHeldQuelle: opts.heldQuelle || null,   // Welle 12 (Q101): „zählt als: der Held besiegt das Ziel" (Super-Killing Knife)
       unaufhaltsam: _u,   // v1293
+      loeschend: !!opts.loeschend,   // Anti Intruder System: Löschen — mit `unaufhaltsam` auch gegen Rettungen vor dem Löschen (Cute Hydra)
       // B2/E3: Verursacher fuer das Area-Schutztor (Wowhalla, Pawn of Kings B) — nur dieses Tor liest den Schluessel.
       _quellBesitzer: (typeof opts.sourceOwner === 'number' && opts.sourceOwner >= 0) ? opts.sourceOwner : undefined,
       // Das CD-Bewegungsfenster hat actionDestroyCard oben bereits
@@ -17270,7 +17271,7 @@ class GameEngine {
         // Hydra, Guardian Beast Zhu) get a chance to suppress the
         // whole redirect. Identical contract to the deleted-pile-
         // bound branch below.
-        const rescued = await this._tryBeforeDelete(cardInstance.name, originalOwner, {
+        const rescued = !(opts.unaufhaltsam && opts.loeschend) && await this._tryBeforeDelete(cardInstance.name, originalOwner, {
           fromZone, fromInstance: cardInstance, source: moveSource,
         });
         if (rescued) {
@@ -17417,7 +17418,7 @@ class GameEngine {
     // entirely — no death hook, no zone update, no _addCardToState
     // push, no enter-zone hook.
     if (toZone === ZONES.DELETED) {
-      const rescued = await this._tryBeforeDelete(cardInstance.name, cardInstance.originalOwner ?? cardInstance.owner, {
+      const rescued = !(opts.unaufhaltsam && opts.loeschend) && await this._tryBeforeDelete(cardInstance.name, cardInstance.originalOwner ?? cardInstance.owner, {   // Anti Intruder System: „ignoring any effects that would prevent it from being deleted"
         fromZone, fromInstance: cardInstance, source: opts.deathSource?.name || opts.source || 'move-to-deleted',
       });
       if (rescued) {

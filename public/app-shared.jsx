@@ -3826,6 +3826,18 @@ const ZONE_ANIM_SFX = {
     { name: 'heavy_impact',  opts: { rate: 1.3, volume: 0.25, delay: 940, category: null, dedupe: 0 } },
     { name: 'reveal',        opts: { rate: 1.6, volume: 0.4,  delay: 1120, category: null, dedupe: 0 } },
   ],
+  // Anti Intruder System — drei Salven goldener Pfeile (Abschuss 'projectile' hoch bei 0 / 230 / 460 ms, je ein Durchschlag 'slash' ~150 ms spaeter und ein dumpfer Einschlag), zum
+  // Schluss das Aufloesen der Loecher (Aufdeck-Ton hoch, ~1130 ms). Nur der erste Teil uebernimmt die Sammelkategorie 'effect'.
+  anti_intruder_arrows: [
+    { name: 'projectile',    opts: { rate: 1.9, volume: 0.35 } },
+    { name: 'slash',         opts: { rate: 2.3, volume: 0.3,  delay: 150, category: null, dedupe: 0 } },
+    { name: 'projectile',    opts: { rate: 2.1, volume: 0.35, delay: 230, category: null, dedupe: 0 } },
+    { name: 'slash',         opts: { rate: 2.5, volume: 0.3,  delay: 380, category: null, dedupe: 0 } },
+    { name: 'projectile',    opts: { rate: 1.7, volume: 0.35, delay: 460, category: null, dedupe: 0 } },
+    { name: 'slash',         opts: { rate: 2.1, volume: 0.3,  delay: 610, category: null, dedupe: 0 } },
+    { name: 'heavy_impact',  opts: { rate: 1.8, volume: 0.3,  delay: 640, category: null, dedupe: 0 } },
+    { name: 'reveal',        opts: { rate: 1.8, volume: 0.3,  delay: 1130, category: null, dedupe: 0 } },
+  ],
   // Gather Intel (12.10.) — die Lupe huscht los (Zieh-Ton, 0 ms), tastet die Hand ab (leise Pings im Takt der Funkelkreuze, ~460 / ~620 / ~780 ms), der Blick sitzt (Aufdeck-Ton,
   // ~1000 ms). Nur der erste Teil uebernimmt die Sammelkategorie 'effect'.
   intel_peek: [
