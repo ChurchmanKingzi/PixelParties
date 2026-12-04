@@ -1,4 +1,4 @@
-/* PP-HART-GEBACKEN 1a2baa1a23db5baa — ERZEUGT von scripts/hart/build-css.js aus style.css (pixel-hart.js vorab angewandt) — nicht von Hand ändern. */
+/* PP-HART-GEBACKEN dec174383e990f27 — ERZEUGT von scripts/hart/build-css.js aus style.css (pixel-hart.js vorab angewandt) — nicht von Hand ändern. */
 .pp-hart-gebacken { --pp-hart: 1; }
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&display=swap');
 
@@ -10462,6 +10462,8 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * {
 }
 /* Zonen (Ability/Support) beim Anlegen einer Ability: ausgegraute Zone braucht den Bezugspunkt für die Abdunklung. */
 .board-zone.attach-pick-dim { position: relative; }
+/* Das Bereit-Zeichen (Raute) einer aktivierbaren Ability passt nicht zu einer ausgegrauten Zone. */
+.board-zone.attach-pick-dim::after { display: none; }
 
 /* Panel glow so the instruction card pulls the eye at the same rhythm as
    the board targets. */

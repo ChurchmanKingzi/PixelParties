@@ -10568,6 +10568,8 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * {
 }
 /* Zonen (Ability/Support) beim Anlegen einer Ability: ausgegraute Zone braucht den Bezugspunkt für die Abdunklung. */
 .board-zone.attach-pick-dim { position: relative; }
+/* Das Bereit-Zeichen (Raute) einer aktivierbaren Ability passt nicht zu einer ausgegrauten Zone. */
+.board-zone.attach-pick-dim::after { display: none; }
 
 /* Panel glow so the instruction card pulls the eye at the same rhythm as
    the board targets. */
