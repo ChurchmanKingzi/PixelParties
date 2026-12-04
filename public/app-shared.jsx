@@ -9967,7 +9967,7 @@ function TTChip({ color, children }) {
 }
 
 /** Kopf: Name in Kartenfarbe auf einem in Stufen getoenten Band, darunter die Plaketten. */
-function TTHeader({ card, name, level, levelBonus }) {
+function TTHeader({ card, name, level, levelBonus, basis }) {
   const color = tooltipTypeColor(card.cardType);
   const schools = card.cardType !== 'Creature' ? [card.spellSchool1, card.spellSchool2].filter(Boolean) : [];
   return (
@@ -9977,7 +9977,7 @@ function TTHeader({ card, name, level, levelBonus }) {
         <TTChip color={color}>{window.ppT(card.cardType)}</TTChip>
         {card.subtype && <TTChip>{window.ppT(card.subtype)}</TTChip>}
         {card.archetype && <TTChip>{window.ppT(card.archetype)}</TTChip>}
-        {level != null && <TTChip color={levelBonus > 0 ? '#d6b3f9' : undefined}>Lv {level}{levelBonus > 0 ? ` (+${levelBonus})` : ''}</TTChip>}
+        {level != null && <TTChip color={levelBonus > 0 ? '#d6b3f9' : undefined}>{basis ? 'Base Lv ' : 'Lv '}{level}{levelBonus > 0 ? ` (+${levelBonus})` : ''}</TTChip>}
         {schools.map(sc => <TTChip key={sc} color={TT_SCHOOL_COLORS[sc]}>{window.ppT(sc)}</TTChip>)}
       </div>
     </div>
@@ -10315,15 +10315,15 @@ function TooltipCardImage(props) {
   // Hervorhebung und erst nach einer eigenen Zeichnung die richtige Stufe (Als Befund 23.10.). Eigene Komponente je Fall, damit die Hooks
   // der HP-Fassung nie bedingt aufgerufen werden.
   const { src, hp, stufe, style } = props;
-  if (stufe != null && hp == null && typeof src === 'string' && src) {
+  if (stufe != null && hp == null && props.lv == null && typeof src === 'string' && src) {
     return <img src={src + (src.includes('?') ? '&' : '?') + 'stufe=' + stufe} style={style} />;
   }
   return <TooltipCardImageHp {...props} />;
 }
-function TooltipCardImageHp({ card, src, hp, stufe, style, rarity }) {
+function TooltipCardImageHp({ card, src, hp, stufe, lv, style, rarity }) {
   const skin = skinOfUrl(src);
   // `hp`: aktuelle max. HP; `stufe`: aktuelle Stufe einer Ability auf dem Brett (ihre Box ist hervorgehoben, die anderen grau)
-  const key = (hp != null || stufe != null) ? `${card.name}|${skin || ''}|${hp ?? ''}|${stufe ?? ''}|${rarity || ''}` : null;
+  const key = (hp != null || stufe != null || lv != null) ? `${card.name}|${skin || ''}|${hp ?? ''}|${stufe ?? ''}|${rarity || ''}|${lv ?? ''}` : null;   // `lv`: aktuelle Stufe einer Kreatur (gruen erhoeht, rot verringert)
   const [alt, setAlt] = useState(() => (key && _ttHpKarten.get(key)) || null);
   useEffect(() => {
     if (key == null) { setAlt(null); return; }
@@ -10337,7 +10337,7 @@ function TooltipCardImageHp({ card, src, hp, stufe, style, rarity }) {
       try {
         // Kanonische Kartendaten wie beim normalen Bild — nur die HP weicht ab.
         const basis = window.CARDS_BY_NAME?.[card.name] || card;
-        const cv = await CR.renderCard(basis, { skin: skin || undefined, hp: hp != null ? hp : undefined, stufe: stufe != null ? stufe : undefined, rarity: skin ? undefined : rarity });
+        const cv = await CR.renderCard(basis, { skin: skin || undefined, hp: hp != null ? hp : undefined, stufe: stufe != null ? stufe : undefined, lv: lv != null ? lv : undefined, lvHoch: lv != null ? true : undefined, rarity: skin ? undefined : rarity });
         if (!cv || tot) return;
         const blob = await new Promise(res => cv.toBlob(res, 'image/png'));
         if (!blob || tot) return;
@@ -10381,6 +10381,8 @@ function CardTooltipContent({ card, children, imageUrl }) {
   // gedruckten abweicht (Als Vorgabe 12.10.). `_liveMaxHp` setzt BoardCard.
   const liveMaxHp = Number.isFinite(card._liveMaxHp) ? card._liveMaxHp : null;
   const bildHp = liveMaxHp != null && liveMaxHp !== card.hp ? liveMaxHp : null;
+  // Kreatur mit geaenderter Stufe: das Kartenbild zeigt die AKTUELLE Stufe (gruen erhoeht, rot verringert); die Kopfzeile nennt darunter die Basisstufe.
+  const bildLv = card.cardType === 'Creature' && card.level != null && Number.isFinite(card._liveLevel) && card._liveLevel !== card.level ? Math.max(0, card._liveLevel) : null;
   const bonus = ascensionBonusText(card);
   const effectText = ttEffectText(card.effect, bonus);
   // Ability auf dem Brett: aktuelle Stufe (1 = oberes, 2 = mittleres, 3 = unteres Feld) — im Bild und im Text hervorgehoben
@@ -10390,15 +10392,15 @@ function CardTooltipContent({ card, children, imageUrl }) {
     <>
       {imgUrl && (
         <div style={{ position: 'relative', width: 'round(down, 100%, var(--pp-k75, 75px))', marginInline: 'auto', flexShrink: 0 }}>
-          <TooltipCardImage card={card} src={imgUrl} hp={bildHp} stufe={stufe} rarity={rar} style={{
+          <TooltipCardImage card={card} src={imgUrl} hp={bildHp} stufe={stufe} lv={bildLv} rarity={rar} style={{
             width: '100%', aspectRatio: '750/1050', objectFit: 'cover', display: 'block',
           }} />
-          <CardFoil card={card} rarity={rar} animated skin={skinOfUrl(imgUrl)} werte={bildHp != null ? { hp: bildHp } : null} />
+          <CardFoil card={card} rarity={rar} animated skin={skinOfUrl(imgUrl)} werte={(bildHp != null || bildLv != null) ? { hp: bildHp != null ? bildHp : undefined, lv: bildLv != null ? bildLv : undefined, lvHoch: bildLv != null ? true : undefined } : null} />
         </div>
       )}
       <div>
         <TTHeader card={card} name={displayName}
-          level={card._liveLevel != null ? card._liveLevel : card.level} levelBonus={card._stampBonus || 0} />
+          level={bildLv != null ? card.level : (card._liveLevel != null ? card._liveLevel : card.level)} levelBonus={bildLv != null ? 0 : (card._stampBonus || 0)} basis={bildLv != null} />
         <div className="tt-body">
           {/* Werte: live (`_liveHp` / `_liveMaxHp` / `_liveAtk`, von BoardCard auf dem Brett gesetzt) vor den Kartenwerten. */}
           <TTStats
