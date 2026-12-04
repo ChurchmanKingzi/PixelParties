@@ -34,7 +34,10 @@
 //  mit einem „×N“-Abzeichen (Hover-Text wie bei den Countern); ein
 //  Klick auf die Karte oeffnet die Liste aller Kopien, aus der man
 //  die Kopie fuer ihren Effekt waehlt (`public/app-board.jsx`,
-//  „Geteilte Zone“).
+//  „Geteilte Zone“). In einer Zielwahl mit mehreren Zielen (Book of
+//  Doom …) ist jede Kopie ein eigenes Ziel; der Klick auf den Platz
+//  oeffnet eine Liste zum An-/Abwaehlen der Kopien
+//  (`_alice-shared.kopienZieleAnbieten`, Client `stapelZielWahl`).
 // ═══════════════════════════════════════════
 
 const { armSharing } = require('./_alice-shared');

@@ -36677,7 +36677,8 @@ function EquipStackGallery({ instances, onPick, canActivateFor, onActivate }) {
   );
 }
 
-function SharedZoneInstanceList({ instances, onPick, canActivateFor, onActivate }) {
+// `markiertFor(inst)`: Kopie ist in der laufenden Zielwahl gewaehlt (Rahmen + „✓ Target"); `gesperrtFor(inst)`: Kopie ist hier nicht waehlbar (kein Klick).
+function SharedZoneInstanceList({ instances, onPick, canActivateFor, onActivate, markiertFor, gesperrtFor }) {
   const list = instances || [];
   // ★ Darion: ein Equip-Stapel zeigt KARTENBILDER statt HP-Zeilen (Ausruestungen haben keine HP).
   if (list.length > 0 && list.every(inst => inst.isEquip)) {
@@ -36692,20 +36693,25 @@ function SharedZoneInstanceList({ instances, onPick, canActivateFor, onActivate 
         // Rot, sobald es knapp wird — dieselbe Ampel wie auf dem Brett.
         const barColor = pct <= 25 ? '#e94e53' : pct <= 60 ? '#d1a148' : '#4bcd7c';
         const activatable = typeof canActivateFor === 'function' && canActivateFor(inst);
-        const clickable = !!onPick || activatable;
+        const markiert = typeof markiertFor === 'function' && markiertFor(inst);
+        const gesperrt = typeof gesperrtFor === 'function' && gesperrtFor(inst);
+        const clickable = (!!onPick && !gesperrt) || activatable;
         const handleClick = () => {
           if (window.playSFX) window.playSFX('ui_click');
           if (onPick) return onPick(inst);
           if (activatable && onActivate) return onActivate(inst);
         };
+        const hervor = activatable || markiert;
         return (
           <div key={inst.instId || i}
+            data-stapel-kopie={inst.instId}
+            data-stapel-gewaehlt={markiert ? '1' : undefined}
             onClick={clickable ? handleClick : undefined}
             style={{
               display: 'flex', alignItems: 'center', gap: 10,
               padding: '8px 10px', borderRadius: 6,
-              border: '1px solid ' + (activatable ? 'var(--accent, #ffd066)' : 'var(--border, rgba(255,255,255,.18))'),
-              background: activatable ? 'rgba(255,208,102,.10)' : 'rgba(255,255,255,.04)',
+              border: (markiert ? '2px solid ' : '1px solid ') + (hervor ? 'var(--accent, #ffd066)' : 'var(--border, rgba(255,255,255,.18))'),
+              background: hervor ? 'rgba(255,208,102,.10)' : 'rgba(255,255,255,.04)',
               cursor: clickable ? 'pointer' : 'default',
             }}>
             <div style={{
@@ -36755,6 +36761,20 @@ function SharedZoneInstanceList({ instances, onPick, canActivateFor, onActivate 
                     background: 'rgba(255,208,102,.22)',
                     border: '1px solid var(--accent, #ffd066)',
                   }}>⚡ Click to use effect</span>
+                )}
+                {markiert && (
+                  <span style={{
+                    fontSize: 10, padding: '1px 6px', borderRadius: 8, fontWeight: 700,
+                    background: 'rgba(255,208,102,.22)',
+                    border: '1px solid var(--accent, #ffd066)',
+                  }}>✓ Target</span>
+                )}
+                {gesperrt && !markiert && (
+                  <span style={{
+                    fontSize: 10, padding: '1px 6px', borderRadius: 8,
+                    background: 'rgba(255,255,255,.10)',
+                    border: '1px solid rgba(255,255,255,.28)',
+                  }}>Not selectable</span>
                 )}
               </div>
             </div>
@@ -41984,6 +42004,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
   // Stapels; `null` = geschlossen. Reines Ansehen — die Auswahl bei
   // einem Effekt laeuft ueber die `instancePick`-Abfrage der Engine.
   const [stackInspect, setStackInspect] = useState(null); // { title, instances }
+  const [stapelZielWahl, setStapelZielWahl] = useState(null); // Alice-Stapel in einer Mehrfach-Zielwahl: { owner, heroIdx, slotIdx, title } — Kopien an-/abwaehlen
 
   // Ability drag state (Main Phases — dragging ability to hero/zone)
   const [abilityDrag, setAbilityDrag] = useState(null); // { idx, cardName, card, mouseX, mouseY, targetHero, targetZone }
@@ -55384,7 +55405,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
 
   // Listen for opponent's target selections
   useEffect(() => {
-    const onOppTargets = ({ selectedIds }) => setOppTargetHighlight(selectedIds || []);
+    // Alice-Stapel: eine gewaehlte Kopie (`<Platz>~<Instanz>`) markiert auch den Platz selbst.
+    const onOppTargets = ({ selectedIds }) => setOppTargetHighlight((selectedIds || []).flatMap(id => typeof id === 'string' && id.includes('~') ? [id, id.slice(0, id.indexOf('~'))] : [id]));
     socket.on('opponent_targeting', onOppTargets);
     return () => socket.off('opponent_targeting', onOppTargets);
   }, []);
@@ -55580,6 +55602,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     if (!gameState.potionTargeting) {
       setPotionSelection([]);
       setOppTargetHighlight([]);
+      setStapelZielWahl(null);
     }
   }, [gameState.potionTargeting]);
 
@@ -59023,7 +59046,12 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
               const isAutoTarget = _equipDragSideMatch && playDrag.targetHero === i && playDrag.targetSlot === -1 && z === autoSlot;
               const pi = isOpp ? oppIdx : myIdx;
               // Check all possible equip target IDs for this zone
-              const equipTargetIds = (pt?.validTargets || []).filter(t => t.type === 'equip' && t.owner === pi && t.heroIdx === i && t.slotIdx === z).map(t => t.id);
+              const _zonenZiele = (pt?.validTargets || []).filter(t => t.type === 'equip' && t.owner === pi && t.heroIdx === i && t.slotIdx === z);
+              // ★ Alices Kreaturen-Stapel (4.12.2026): bei Mehrfach-Zielwahl schickt der Server je Kopie ein eigenes Ziel (`_stapelKopie`, ID `<Platz>~<Instanz>`,
+              // cards/effects/_alice-shared.js `kopienZieleAnbieten`). Der Klick auf den Platz schaltet dann nicht das Platz-Ziel um, sondern oeffnet die
+              // Kopienliste (`stapelZielWahl`); Leuchten/Auswahl des Platzes gelten, sobald eine Kopie waehlbar bzw. gewaehlt ist.
+              const _kopienZiele = _zonenZiele.filter(t => t._stapelKopie);
+              const equipTargetIds = (_kopienZiele.length > 0 ? _kopienZiele : _zonenZiele).map(t => t.id);
               const isValidEquipTarget = isTargeting && equipTargetIds.some(id => validTargetIds.has(id));
               const isIneligibleEquipTarget = isTargeting && !isValidEquipTarget && equipTargetIds.some(id => ineligibleTargetIds.has(id));
               // Brackle: das designierte Opfer bleibt gesperrt ROT markiert (`t.markRed`, gesetzt von `markUnmetRed`).
@@ -59586,6 +59614,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                     if (slipperySelected == null) return;
                     respondToPrompt({ instId: slipperySelected, destHeroIdx: i, destSlot: z, destOwner: pi });
                     setSlipperySelected(null);
+                  } : (isTargeting && _kopienZiele.length > 0 && (isValidEquipTarget || isSelectedEquipTarget)) ? () => {
+                    if (window.playSFX) window.playSFX('ui_click');
+                    setStapelZielWahl({ owner: pi, heroIdx: i, slotIdx: z, title: _kopienZiele[0]?.cardName || 'Shared Zone' });
                   } : isValidEquipTarget ? () => {
                     // ★ Darion: laeuft eine Zielwahl und DIESER Platz (auch ein Equip-Stapel) ist ein gueltiges Ziel, schaltet der Klick das Ziel um — die
                     // Galerie oeffnet sich erst danach (`instancePick`) bzw. beim Anklicken ausserhalb einer Zielwahl.
@@ -63220,6 +63251,40 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       {/* ── Nachschlagen: was liegt in dieser geteilten Zone? ──
           Reines Ansehen, jederzeit schliessbar. Geoeffnet vom
           Stueckzahl-Abzeichen auf der Brettkarte. */}
+      {stapelZielWahl && isTargeting && (() => {
+        // ★ Alices Kreaturen-Stapel in einer Mehrfach-Zielwahl (4.12.2026): jede Kopie ist ein eigenes Ziel (`_stapelKopie`); hier wird sie an-/abgewaehlt —
+        // dieselbe Umschaltung wie ein Klick aufs Brett (`togglePotionTarget`, mit allen Auswahlregeln). Bestaetigt wird wie immer im Zielwahl-Feld.
+        const sz = stapelZielWahl;
+        const kopien = (pt.validTargets || []).filter(t => t._stapelKopie && t.owner === sz.owner && t.heroIdx === sz.heroIdx && t.slotIdx === sz.slotIdx);
+        const stapel = (gameState.supportStacks || {})[`${sz.owner}-${sz.heroIdx}-${sz.slotIdx}`] || [];
+        const zielVon = (inst) => kopien.find(t => t.id.slice(t.id.lastIndexOf('~') + 1) === inst.instId);
+        const liste = stapel.filter(inst => zielVon(inst));
+        const anzahl = liste.filter(inst => selectedSet.has(zielVon(inst).id)).length;
+        const schliessen = () => setStapelZielWahl(null);
+        return (
+        <div className="modal-overlay" onClick={schliessen}>
+          <DraggablePanel className="modal animate-in" style={{ maxWidth: 420 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+              <span className="orbit-font" style={{ fontSize: 13, color: 'var(--accent)' }}>{sz.title}</span>
+              <button className="btn" style={{ padding: '4px 12px', fontSize: 10 }} onClick={schliessen}>✕ CLOSE</button>
+            </div>
+            <div style={{ fontSize: 12, color: 'var(--text2)', marginBottom: 12 }}>
+              {`${stapel.length} Creatures share this Support Zone. Click copies to target or untarget them (${anzahl} selected).`}
+            </div>
+            <SharedZoneInstanceList
+              instances={liste}
+              onPick={(inst) => { const t = zielVon(inst); if (t) togglePotionTarget(t.id); }}
+              markiertFor={(inst) => selectedSet.has(zielVon(inst)?.id)}
+              gesperrtFor={(inst) => !validTargetIds.has(zielVon(inst)?.id)}
+            />
+            <div style={{ marginTop: 12, textAlign: 'center' }}>
+              <button className="btn btn-primary" onClick={schliessen}>✓ Done</button>
+            </div>
+          </DraggablePanel>
+        </div>
+        );
+      })()}
+
       {stackInspect && (() => {
         // ★ Darion: ein Equip-Stapel — Kartenbilder, breiteres Fenster, Aktivierung je Instanz (`instId`).
         const istEquip = (stackInspect.instances || []).length > 0 && stackInspect.instances.every(i => i.isEquip);
