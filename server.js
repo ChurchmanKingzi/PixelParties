@@ -13480,6 +13480,8 @@ async function doConfirmPotion(room, pi, { selectedIds }) {
   }
 
   gs.potionTargeting = null;
+  // Alice: in der Zielwahl gewaehlte Stapel-Kopien → Platz-Ziel + weitere Kopien als eigene Ziele (`_alice-shared.kopienZieleAufloesen`).
+  selectedIds = require('./cards/effects/_alice-shared').kopienZieleAufloesen(room.engine, validTargets, selectedIds);
   // ★ v671: UMLEITUNGSFENSTER AUCH FUER DIE ZIELSITZUNG (Als Befund:
   //   die CPU konnte Monia Bot gegen Book of Doom nicht einsetzen).
   //   Ziel-Artefakte/-Traenke waehlen ueber `potionTargeting` am
@@ -13673,6 +13675,7 @@ async function doConfirmPotion(room, pi, { selectedIds }) {
         ? (budget === Infinity ? 99 : Math.floor(budget / goldCost))
         : 99;
     }
+    if (Array.isArray(freshTargets)) require('./cards/effects/_alice-shared').kopienZieleAnbieten(room.engine, freshTargets, pi, config);   // Alice-Stapel: Kopien wieder als eigene Ziele
     // ★ W42a (Al, 22.10.2026, Punkt 5 — Hardy Slime): die neu aufgebaute Liste der erneut geöffneten Zielwahl läuft sonst am Taunt vorbei (`normalizeValidTargets` wurde hier nie gerufen).
     if (Array.isArray(freshTargets) && !config?._truthSeeingEye && typeof room.engine.applyForcedTargetingFilter === 'function') room.engine.applyForcedTargetingFilter(freshTargets, pi, { name: potionName, owner: pi, controller: pi, heroIdx: -1, zone: 'hand' });   // W43a: Quelle = die Karte der Zielwahl (Taunt nur für Attack/Spell/Creature effect)
     if (Array.isArray(freshTargets) && typeof room.engine.ersterZugHinweisSetzen === 'function') room.engine.ersterZugHinweisSetzen(freshTargets, pi, config);   // Spielgestalter-Entscheidung 17.11.2026: Warntext am Ziel
@@ -14057,6 +14060,9 @@ function normalizeValidTargets(validTargets, casterPi, engine, config, cardName)
     t.owner = physSide;
     t.id = `equip-${physSide}-${t.heroIdx}-${t.slotIdx}`;
   }
+  // ★ Alices Kreaturen-Stapel (4.12.2026): je Kopie ein eigenes Ziel (Book of Doom & Co. waehlen Kopien schon in der Zielwahl) — VOR dem Aussortieren
+  // unten, damit jede Kopie ihren eigenen Schutz bekommt. `doConfirmPotion` fuehrt die Wahl zurueck (`kopienZieleAufloesen`).
+  if (engine && typeof casterPi === 'number') require('./cards/effects/_alice-shared').kopienZieleAnbieten(engine, validTargets, casterPi, config || {});
   // ★ Z3 (F03-04, A06-05): Kreatur-Zielschutz am selben Tor wie die Filter darunter. Ziel-Artefakte/-Traenke
   // bauen ihre Liste selbst und laufen nicht durch die Engine-Picker – „cannot be chosen by cards and
   // effects" (Thicket, `untargetable_all`, fuer jeden Waehler), „… by your opponent" (Censpartan, Golden
