@@ -2116,17 +2116,32 @@ scene("lounge_first", {
     {
       say: "gideon",
       alias: "Boy in white gloves",
-      text: "\"Then let us make it simple. There is, aboard, exactly one first-year who does not wear a collar at all. The Academy could not decide what to make of him. One name in ink at the bottom of a typed list: the Wildcard.\""
+      text: "\"Then let us make it simple. There is, aboard, exactly one first-year who does not wear a collar at all. The Academy could not decide what to make of him. One name in ink at the bottom of a typed list: 'Vance, R. — Wildcard.'\""
     },
     WITNESS(["gideon", "inya", "tomi", "anni", "magnus", "junho", "eloise", "noor", "livvie"], "rowan_x_wildcard", "rowan_x_no_jacket"),
     { text: "Every head turns the same way. Yours is not an exception." },
+    // Hat Rowan seinen Nachnamen noch niemandem genannt („Just Rowan“ bei Nathan), liest Gideon ihn hier von der Liste ab:
+    // ab dieser Zeile kennt ihn der Saal (ship_knows_wildcard am Ende der Szene).
+    { when: (s)=>!s.flags["ship_knows_wildcard"] && !s.flags["told_wildcard"], think: "Vance, R. Nobody in this room has heard me say it. He did not need me to: a typed list, one line of ink, and the only stranger on the stairs without a jacket. The sum came out on its own." },
     { when: (s)=>!(!!s.flags["follow_nathan"]), jump: "next_2" },
+    // Nathan weiß es nur, wenn Rowan es ihm gesagt hat (volle Vorstellung) oder er es an der Liste erraten hat.
+    { when: (s)=>!s.flags["ship_knows_wildcard"] && !HEARD(s, "nathan", "rowan_x_wildcard"), jump: "nathan_new" },
     { say: "nathan", text: "\"THAT'S HIM,\"", mood: "happy" },
     { text: "says a whisper that carries to the galley." },
     { say: "nathan", text: "\"That's Rowan! I TOLD them! I told everybody!\"", mood: "happy" },
     WITNESS(["rowan", "gideon", "inya", "tomi", "anni"], "nathan_1"),
     { when: (s)=>!(!!s.flags["follow_baylee"]), jump: "next_4" },
     { say: "baylee", text: "\"He did.\"" },
+    { jump: "next_4" },
+    { label: "nathan_new" },
+    { say: "nathan", text: "\"Wait. WAIT. Vance, R.? That's YOU?\"", mood: "happy" },
+    { text: "It is meant as a whisper. It reaches the galley." },
+    { say: "nathan", text: "\"You only said Rowan! I was standing NEXT to the mystery! I was giving the mystery a TOUR!\"", mood: "laughing" },
+    WITNESS(["nathan", "baylee"], "rowan_x_wildcard"),
+    WITNESS(["rowan", "gideon", "inya", "tomi", "anni"], "nathan_1"),
+    { flag: "nathan_lounge_learned" },
+    { when: (s)=>!(!!s.flags["follow_baylee"]), jump: "next_4" },
+    { say: "baylee", text: "\"You were.\"" },
     { label: "next_4" },
     { label: "end_3" },
     { label: "next_2" },

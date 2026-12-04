@@ -5552,7 +5552,8 @@ scene("ferry_nathan", {
     { jump: "menu" },
 
     { label: "heard" },
-    { when: (s)=>!s.flags["nathan_inked"], say: "nathan", text: "\"ROWAN! You're Vance, R.! The INK guy on the passenger list! It's all over the ship! You were standing NEXT to me the whole time, and I never — okay. Okay. I'm fine.\"" },
+    { when: (s)=>!s.flags["nathan_inked"] && !!s.flags["nathan_lounge_learned"], say: "nathan", text: "\"ROWAN! I'm still not over the lounge! Vance, R.! The INK guy! The glove guy read you off a LIST, and I'd been standing next to you the whole time. Okay. Okay. I'm fine.\"" },
+    { when: (s)=>!s.flags["nathan_inked"] && !s.flags["nathan_lounge_learned"], say: "nathan", text: "\"ROWAN! You're Vance, R.! The INK guy on the passenger list! It's all over the ship! You were standing NEXT to me the whole time, and I never — okay. Okay. I'm fine.\"" },
     { when: (s)=>!s.flags["nathan_inked"], ...TELL("nathan", "rowan_x_wildcard") },
     { when: (s)=>!!s.flags["nathan_inked"], say: "nathan", text: "\"It got out! It wasn't me! I held it, Rowan, I never told a soul, ask Baylee! Somebody else worked it out, and now everybody's saying it.\"" },
     { when: (s)=>!!s.flags["nathan_inked"], say: "baylee", text: "\"He held it. It was hard to watch.\"" },
@@ -5567,7 +5568,8 @@ scene("ferry_nathan", {
       ] },
       { text: "\"How did it get out? Do you know?\"", steps: [
         { say: "rowan", text: "\"How did it get out? Do you know?\"" },
-        { say: "nathan", text: "\"No idea! Somebody put the list next to the one guy with no jacket, I guess. That's just detective work. I should've done it! I had the list AND the guy!\"" },
+        { when: (s)=>!s.flags["nathan_lounge_learned"], say: "nathan", text: "\"No idea! Somebody put the list next to the one guy with no jacket, I guess. That's just detective work. I should've done it! I had the list AND the guy!\"" },
+        { when: (s)=>!!s.flags["nathan_lounge_learned"], say: "nathan", text: "\"The glove guy! He put the list next to the one guy with no jacket, in front of EVERYBODY. That's just detective work. I should've done it! I had the list AND the guy!\"" },
         TELL("nathan", "rowan_x_no_jacket"),
         { think: "He is not sorry it is out. He is sorry he was not the one who solved it. It is hard to hold that against him." },
         AFF("nathan", 1, "Asked him straight")
@@ -10860,17 +10862,32 @@ scene("lounge_first", {
     {
       say: "gideon",
       alias: "Boy in white gloves",
-      text: "\"Then let us make it simple. There is, aboard, exactly one first-year who does not wear a collar at all. The Academy could not decide what to make of him. One name in ink at the bottom of a typed list: the Wildcard.\""
+      text: "\"Then let us make it simple. There is, aboard, exactly one first-year who does not wear a collar at all. The Academy could not decide what to make of him. One name in ink at the bottom of a typed list: 'Vance, R. — Wildcard.'\""
     },
     WITNESS(["gideon", "inya", "tomi", "anni", "magnus", "junho", "eloise", "noor", "livvie"], "rowan_x_wildcard", "rowan_x_no_jacket"),
     { text: "Every head turns the same way. Yours is not an exception." },
+    // Hat Rowan seinen Nachnamen noch niemandem genannt („Just Rowan“ bei Nathan), liest Gideon ihn hier von der Liste ab:
+    // ab dieser Zeile kennt ihn der Saal (ship_knows_wildcard am Ende der Szene).
+    { when: (s)=>!s.flags["ship_knows_wildcard"] && !s.flags["told_wildcard"], think: "Vance, R. Nobody in this room has heard me say it. He did not need me to: a typed list, one line of ink, and the only stranger on the stairs without a jacket. The sum came out on its own." },
     { when: (s)=>!(!!s.flags["follow_nathan"]), jump: "next_2" },
+    // Nathan weiß es nur, wenn Rowan es ihm gesagt hat (volle Vorstellung) oder er es an der Liste erraten hat.
+    { when: (s)=>!s.flags["ship_knows_wildcard"] && !HEARD(s, "nathan", "rowan_x_wildcard"), jump: "nathan_new" },
     { say: "nathan", text: "\"THAT'S HIM,\"", mood: "happy" },
     { text: "says a whisper that carries to the galley." },
     { say: "nathan", text: "\"That's Rowan! I TOLD them! I told everybody!\"", mood: "happy" },
     WITNESS(["rowan", "gideon", "inya", "tomi", "anni"], "nathan_1"),
     { when: (s)=>!(!!s.flags["follow_baylee"]), jump: "next_4" },
     { say: "baylee", text: "\"He did.\"" },
+    { jump: "next_4" },
+    { label: "nathan_new" },
+    { say: "nathan", text: "\"Wait. WAIT. Vance, R.? That's YOU?\"", mood: "happy" },
+    { text: "It is meant as a whisper. It reaches the galley." },
+    { say: "nathan", text: "\"You only said Rowan! I was standing NEXT to the mystery! I was giving the mystery a TOUR!\"", mood: "laughing" },
+    WITNESS(["nathan", "baylee"], "rowan_x_wildcard"),
+    WITNESS(["rowan", "gideon", "inya", "tomi", "anni"], "nathan_1"),
+    { flag: "nathan_lounge_learned" },
+    { when: (s)=>!(!!s.flags["follow_baylee"]), jump: "next_4" },
+    { say: "baylee", text: "\"You were.\"" },
     { label: "next_4" },
     { label: "end_3" },
     { label: "next_2" },
