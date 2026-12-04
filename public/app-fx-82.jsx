@@ -106,7 +106,6 @@ function ppFx82Schwung(o) {
     // ── Zeichner ──
     const block = (x, y, c, w = 1, h = 1) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w * S, h * S); };
     const dither = (x, y, lv) => lv >= 1 || PP_FX82_BAYER[((y / S) | 0) & 3][((x / S) | 0) & 3] < lv * 16;
-    const hoheHaken = (e) => Math.max(cr.height * 2.0 * e.nach.s, 110);
     /** Seil von der Hand (x, y) zum Haken (kx, ky); `ausl` 0..1 = wie weit das Seil geworfen ist, `blass` 0..1 = Dither-Auslöschen. */
     const seil = (hx, hy, kx, ky, ausl, blass) => {
       const ex = hx + (kx - hx) * ausl, ey = hy + (ky - hy) * ausl;
@@ -178,7 +177,7 @@ function ppFx82Schwung(o) {
       if (e) {
         const ausl = ppFx82K(u / 0.12, 0, 1), blass = u > 0.9 ? ppFx82K(1 - (u - 0.9) / 0.1, 0, 1) : 1;
         const hx = pos.x, hy = pos.y - cr.height * 0.5 * sk * 0.78;
-        const kx = e.nach.x, ky = Math.max(S * 3, e.nach.y - hoheHaken(e));   // Haken über dem Ziel, nie über den Bildrand hinaus
+        const kx = e.nach.x, ky = -S * 4;   // Aufhängung knapp ÜBER dem oberen Bildrand (das Seilende ist nie zu sehen)
         seil(hx, hy, kx, ky, ausl, blass);
       }
 
