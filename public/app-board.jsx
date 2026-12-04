@@ -60681,6 +60681,27 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
               <span className="pp-portraet-zier" aria-hidden="true" />
             </span>
             <div className="game-hand-namensspalte">
+              {/* ★ Al, 4.12.2026: der Aufgabe-/Exit-Knopf steht ÜBER dem Gegnernamen, so groß wie Sort/Shuffle der eigenen Zeile —
+                  rechts unter dem Lautstärkeregler war er eingequetscht (stiess fast an die Unterkante der Zeile). */}
+              {isSpectator ? (
+                <button className="btn btn-danger game-hand-quit" onClick={handleLeave}>
+                  👁 ✕ LEAVE
+                </button>
+              ) : cubeMatchInfo && !result ? (
+                // Cube tournament match — surrender ends the WHOLE match (Bo-set
+                // included), not just the current game. Player keeps parent-room
+                // membership and becomes a spectator like other eliminated players.
+                // Beschriftung kurz (26.9.): der Knopf muss in die Gold-Zone
+                // passen; dass es das ganze Match ist, sagen Tooltip und Box.
+                <button className="btn btn-danger game-hand-quit"
+                  onClick={() => setShowSurrender(true)} title="Forfeit this match — you stay in the cube as a spectator">
+                  🏳 SURRENDER
+                </button>
+              ) : (
+                <button className="btn btn-danger game-hand-quit" onClick={() => (result || (gameState.skillTest && (gameState.skillTest.eliminated || []).includes(myIdx))) ? handleLeave() : setShowSurrender(true)}>
+                  {(result || (gameState.skillTest && (gameState.skillTest.eliminated || []).includes(myIdx))) ? '✕ LEAVE' : gameState.isPuzzle ? '✕ EXIT' : '⚑ SURRENDER'}
+                </button>
+              )}
               <span className="orbit-font game-hand-name" style={{ fontSize: 18, fontWeight: 800, color: opp.color }}>{
                 // CPU opponents are labelled "CPU" server-side; show their
                 // middle Hero instead so they read as a character. Als
@@ -60887,28 +60908,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
               Shuffle neben dem eigenen Gold (`.hand-rechts`). Neben dem
               Avatar machte ein langes „SURRENDER" den Cluster zu breit. */}
           <div className="game-hand-topright">
-            {/* Linke Spalte: Lautstärke ÜBER dem Aufgabe-/Exit-Knopf; rechts daneben das Gold, mittig in der Zeile (wie auf der eigenen Seite) */}
+            {/* Linke Spalte: Lautstärke; rechts daneben das Gold, mittig in der Zeile. (Der Aufgabe-/Exit-Knopf steht seit 4.12.2026 über dem Gegnernamen.) */}
             <div className="game-hand-topright-spalte">
             <VolumeControl />
-            {isSpectator ? (
-              <button className="btn btn-danger game-hand-quit" onClick={handleLeave}>
-                👁 ✕ LEAVE
-              </button>
-            ) : cubeMatchInfo && !result ? (
-              // Cube tournament match — surrender ends the WHOLE match (Bo-set
-              // included), not just the current game. Player keeps parent-room
-              // membership and becomes a spectator like other eliminated players.
-              // Beschriftung kurz (26.9.): der Knopf muss in die Gold-Zone
-              // passen; dass es das ganze Match ist, sagen Tooltip und Box.
-              <button className="btn btn-danger game-hand-quit"
-                onClick={() => setShowSurrender(true)} title="Forfeit this match — you stay in the cube as a spectator">
-                🏳 SURRENDER
-              </button>
-            ) : (
-              <button className="btn btn-danger game-hand-quit" onClick={() => (result || (gameState.skillTest && (gameState.skillTest.eliminated || []).includes(myIdx))) ? handleLeave() : setShowSurrender(true)}>
-                {(result || (gameState.skillTest && (gameState.skillTest.eliminated || []).includes(myIdx))) ? '✕ LEAVE' : gameState.isPuzzle ? '✕ EXIT' : '⚑ SURRENDER'}
-              </button>
-            )}
             </div>
               <div className="game-gold-display">
                 <span className="game-gold-icon"></span>

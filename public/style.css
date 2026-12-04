@@ -3036,10 +3036,19 @@ body:has(.pz-layout) .pp-bg-particles { display: none; }
   font-size: max(13px, calc(16px * var(--board-scale)));
   white-space: nowrap;
 }
-/* ★ Als Vorgabe 26.9.: die rechte Gruppe ist jetzt das Gegenstueck zu
-   `.hand-rechts` der eigenen Zeile — links der Aufgabe-/Exit-Knopf
-   (wie Sort/Shuffle), rechts daneben Lautstaerke ueber Gold
-   (`.game-hand-topright-spalte`), mittig in der Zeile. */
+/* ★ Al, 4.12.2026: der Knopf steht UEBER dem Gegnernamen (`.game-hand-namensspalte`) und ist so gross wie Sort/Shuffle der eigenen
+   Zeile (`.hand-action-btn`) — rechts unter dem Lautstaerkeregler war er eingequetscht. Hoehere Spezifitaet als die Grundregel oben und
+   die Telefon-Regel (`.game-hand-quit` in battle-lite): die Masse skalieren mit dem Brett, wie Sort/Shuffle. */
+.game-hand-namensspalte .game-hand-quit {
+  /* seitlich 10 statt 16 (Sort/Shuffle): „⚑ SURRENDER" ist laenger als „SHUFFLE" und muss vor dem Trennstrich (`--hand-strich`) enden */
+  padding: calc(6px * var(--board-scale)) calc(10px * var(--board-scale));
+  font-size: calc(12px * var(--board-scale));
+  line-height: 1;
+}
+/* ★ Als Vorgabe 26.9.: die rechte Gruppe ist das Gegenstueck zu
+   `.hand-rechts` der eigenen Zeile — Lautstaerke (`.game-hand-topright-spalte`),
+   rechts daneben das Gold, mittig in der Zeile. (Der Aufgabe-/Exit-Knopf
+   steht seit 4.12.2026 ueber dem Gegnernamen, s. o.) */
 .game-hand-topright {
   position: absolute;
   right: calc(16px * var(--board-scale));
