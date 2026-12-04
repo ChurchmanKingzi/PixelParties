@@ -5786,5 +5786,9 @@
 "Unlikely Encounter": {
 "id": "Unlikely_Encounter",
 "kind": "a"
+},
+"Rescue Mission": {
+"id": "Rescue_Mission",
+"kind": "a"
 }
 }

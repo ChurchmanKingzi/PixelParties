@@ -5072,6 +5072,12 @@ const ZONE_ANIM_SFX = {
     { name: 'buff',             opts: { rate: 1.1, volume: 0.5, delay: 0, category: null, dedupe: 250 } },
     { name: 'booster_glitter',  opts: { rate: 1.3, volume: 0.35, delay: 460, category: null, dedupe: 250 } },
   ],
+  // Rescue Mission (app-fx-81): Ketten spannen sich 0-280 ms, Schloss springt bei 280 ms auf, Lichtsäulen ab 300 ms
+  rescue_chains: [
+    { name: 'slash',            opts: { rate: 0.8, volume: 0.4, delay: 200, category: null, dedupe: 250 } },
+    { name: 'heavy_impact',     opts: { rate: 1.6, volume: 0.45, delay: 280, category: null, dedupe: 250 } },
+    { name: 'booster_glitter',  opts: { rate: 1.2, volume: 0.4, delay: 330, category: null, dedupe: 250 } },
+  ],
   // Sparrow, the Bumbling Buffoon (app-fx-79): Platsch ab 0, Blasen 60–600 ms, Sternchen ab 470 ms
   sparrow_blasen: [
     { name: 'elem_water',       opts: { rate: 1.3, volume: 0.45, delay: 0, category: null, dedupe: 250 } },
