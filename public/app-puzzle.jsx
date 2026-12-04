@@ -470,9 +470,9 @@ function CounterBadges({ source, defs, unten }) {
   const shown = defs.filter(d => (source[d.key] || 0) > 0);
   if (shown.length === 0) return null;
   return (
-    <div style={unten ? {
+    <div className={unten ? 'pz-zaehler-unten' : undefined} style={unten ? {
       // HELDEN (wie im Spiel, `.badge-zaehler-unten`): eine Reihe UNTEN mittig, zwischen Figur und HP/ATK — oben rechts verdeckt sie die Figur.
-      position: 'absolute', left: 2, right: 2, bottom: 'calc(13px * var(--board-scale))', zIndex: 8,
+      position: 'absolute', left: 2, right: 2, bottom: 'calc(19px * var(--board-scale))', zIndex: 8,
       display: 'flex', flexFlow: 'row wrap-reverse', alignItems: 'flex-end', justifyContent: 'center', gap: 2,
       pointerEvents: 'none',
     } : {
@@ -4162,7 +4162,7 @@ function PuzzleCreator() {
                 data-hero-zone="1" data-hero-idx={hi} data-hero-owner={isOpp ? 'opp' : 'me'}
                 {...zh('hero', si, hi, 0)}>
                 {hero ? <>
-                  <BoardCard cardName={(hero.heldKreatur?.name && CARDS_BY_NAME[hero.heldKreatur.name]) ? hero.heldKreatur.name : hero.name} hp={hero.hp} maxHp={hero.maxHp} atk={hero.atk} hpPosition="hero" skins={hero.skin ? { [hero.name]: hero.skin } : undefined}
+                  <BoardCard cardName={(hero.heldKreatur?.name && CARDS_BY_NAME[hero.heldKreatur.name]) ? hero.heldKreatur.name : hero.name} hp={hero.hp} maxHp={hero.maxHp} atk={hero.atk} hpPosition="hero" liveCounters={window.ppHeldZaehlerListe ? window.ppHeldZaehlerListe(hero) : undefined} skins={hero.skin ? { [hero.name]: hero.skin } : undefined}
                     {...((hero.heldKreatur?.name && CARDS_BY_NAME[hero.heldKreatur.name] && CARDS_BY_NAME[hero.name]) ? { tooltipDarunter: { ...CARDS_BY_NAME[hero.name], _liveHp: hero.hp, _liveMaxHp: hero.maxHp, _liveAtk: hero.atk }, tooltipDarunterTitel: 'Also treated as a Hero' } : null)} />
                   {hero.heldKreatur?.name && CARDS_BY_NAME[hero.heldKreatur.name] && (
                     <div className="attached-hero-badge" data-pz-held-badge="1"

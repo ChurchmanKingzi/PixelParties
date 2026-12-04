@@ -12614,6 +12614,9 @@ body:has(.modal-overlay) { --pz-tooltip-z: 10086; }
   pointer-events: auto;
 }
 .badge-spalte-rechts .buff-column { display: contents; }
+/* Puzzle-Editor: Zähler eines Helden — größer als am Brett (die Editor-Karte ist klein) und ohne Zeigerfang: der Hero-Tooltip (mit den Zählern neben ATK) bleibt beim Überfahren stehen. */
+.pz-zaehler-unten > .head-counter-badge { font-size: calc(11px * var(--board-scale)); padding: 1px 4px; pointer-events: none; }
+.pz-zaehler-unten > .head-counter-badge .head-counter-icon { font-size: calc(13px * var(--board-scale)); }
 .badge-zaehler { order: -1; }
 /* ★ ZÄHLER UNTEN (Als Vorgabe 4.12.): die Zähler eines Helden (Serket, Logan, Siphem, Carris …) stehen in einer Reihe UNTEN auf der Karte, zwischen der
    animierten Figur und der HP/ATK-Zeile — oben rechts verdeckte sie die Figur. Mehr Zähler als nebeneinander passen brechen nach OBEN um. */
