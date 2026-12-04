@@ -9207,6 +9207,10 @@ function poisonTooltipText(stacks, perStack, isUnhealable, deadly) {
   return `${isUnhealable ? 'Unhealable ' : ''}Poisoned: Takes ${perStack * stacks} damage at the start of each of its owner's turns.${isUnhealable ? ' Cannot be removed.' : ''}`;
 }
 window.poisonTooltipText = poisonTooltipText;
+// Texte der Brand-/Blutungs-Abzeichen — eine Quelle für die Abzeichenreihe (`StatusBadges`) und die Statussymbole neben der animierten Figur (`HeroStatusSymbole`).
+const PP_BURN_TIP = 'Burned: Takes 60 damage at the start of each of its owner\'s turns.';
+const PP_BLEED_TIP = 'Bleeding: takes 50 damage after each of its own actions or active effects. Permanent until cleansed.';
+window.PP_BURN_TIP = PP_BURN_TIP; window.PP_BLEED_TIP = PP_BLEED_TIP;
 
 /**
  * Dauer-Anzeige von Brand, Gift und Blutung: Pixel-Symbole (app-fx-52, `PpFx52.iconUrl`) statt Emoji im Abzeichen. Ein statisches Bild je Abzeichen (keine Dauer-Animation),
@@ -9343,8 +9347,8 @@ function StatusBadges({ statuses, counters, buffs, isHero, player, cardName, isO
   if (isHero && b.blessed_skill?.locked) badges.push({ key: 'skill_locked', icon: '🚫',
     tooltip: 'Action-locked (Divine Gift of Skill): This Hero cannot perform any more Actions this turn, including additional Actions — unless the Hero that cast Divine Gift of Skill (\"the user\") has at least Magic Arts 1.' });
   if (c._baihuStunned) badges.push({ key: 'petrified', icon: '🪨', tooltip: `Petrified: Stunned and immune to all damage. Lasts for ${c._baihuStunned.duration || 1} of its owner's turns.` });
-  if (s.burned || c.burned) badges.push({ key: 'burned', icon: '🔥', px: 'burn', tooltip: 'Burned: Takes 60 damage at the start of each of its owner\'s turns.' });
-  if (s.bleeding || c.bleeding) badges.push({ key: 'bleeding', icon: '🩸', px: 'bleed', tooltip: 'Bleeding: takes 50 damage after each of its own actions or active effects. Permanent until cleansed.' });
+  if (s.burned || c.burned) badges.push({ key: 'burned', icon: '🔥', px: 'burn', tooltip: PP_BURN_TIP });
+  if (s.bleeding || c.bleeding) badges.push({ key: 'bleeding', icon: '🩸', px: 'bleed', tooltip: PP_BLEED_TIP });
   if (s.poisoned || c.poisoned) {
     const stacks = s.poisoned?.stacks || c.poisonStacks || c.poisoned || 1;
     const perStack = player?.poisonDamagePerStack || 30;

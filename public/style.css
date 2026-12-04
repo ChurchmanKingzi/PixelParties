@@ -12084,7 +12084,7 @@ body:has(.modal-overlay) { --pz-tooltip-z: 10086; }
   line-height: 1;
   color: #e5f5fa;
   text-shadow: 0 0 3px rgba(104,198,253,.9), 1px 1px 0 #000, -1px 1px 0 #000, 1px -1px 0 #000, -1px -1px 0 #000;
-  pointer-events: none;
+  pointer-events: auto;   /* die Zahl neben dem Abzeichen gehört zum Abzeichen: gleicher Hover-Text (sie steht außerhalb seiner Fläche) */
 }
 
 /* Bonus action counter (Ghuanjun combo, etc.) */

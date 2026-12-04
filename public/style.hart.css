@@ -1,4 +1,4 @@
-/* PP-HART-GEBACKEN 4a2c851519787f23 — ERZEUGT von scripts/hart/build-css.js aus style.css (pixel-hart.js vorab angewandt) — nicht von Hand ändern. */
+/* PP-HART-GEBACKEN dd1e33faa425f1a1 — ERZEUGT von scripts/hart/build-css.js aus style.css (pixel-hart.js vorab angewandt) — nicht von Hand ändern. */
 .pp-hart-gebacken { --pp-hart: 1; }
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&display=swap');
 
@@ -11950,7 +11950,7 @@ body:has(.modal-overlay) { --pz-tooltip-z: 10086; }
   line-height: 1;
   color: #e5f5fa;
   text-shadow: rgb(45, 67, 98) -1px 0px 0px, rgb(45, 67, 98) 1px 0px 0px, rgb(45, 67, 98) 0px -1px 0px, rgb(45, 67, 98) 0px 1px 0px, rgb(45, 67, 98) -1px -1px 0px, rgb(45, 67, 98) 1px -1px 0px, rgb(45, 67, 98) -1px 1px 0px, rgb(45, 67, 98) 1px 1px 0px, rgb(0, 0, 0) 1px 1px 0px, rgb(0, 0, 0) -1px 1px 0px, rgb(0, 0, 0) 1px -1px 0px, rgb(0, 0, 0) -1px -1px 0px;
-  pointer-events: none;
+  pointer-events: auto;   /* die Zahl neben dem Abzeichen gehört zum Abzeichen: gleicher Hover-Text (sie steht außerhalb seiner Fläche) */
 }
 
 /* Bonus action counter (Ghuanjun combo, etc.) */

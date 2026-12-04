@@ -4150,6 +4150,13 @@ function HeroAufstiegLicht() {
 function HeroStatusSymbole({ st, links, oben, k }) {
   const P = window.PpFx52;
   if (!st || !P || !P.iconUrl || window.__ppFx52SymbolAlt) return null;
+  // Hover-Text je Symbol (`st.hinweis[art]`, dieselben Texte wie die Abzeichen) — und der Karten-Tooltip des Helden bleibt dabei oben (`ppStatusHover`).
+  const hover = (a) => {
+    const text = st.hinweis && st.hinweis[a];
+    if (!text) return {};
+    const { showBoardTip, hideBoardTip } = window.ppStatusHover ? window.ppStatusHover(st.karte) : { showBoardTip() {}, hideBoardTip() {} };
+    return { onMouseEnter: e => { showGameTooltip(e, text); showBoardTip(); }, onMouseLeave: () => { hideGameTooltip(); hideBoardTip(); } };
+  };
   const arten = [];
   if (st.burn) arten.push('burn');
   if (st.poison) arten.push('poison');
@@ -4158,7 +4165,7 @@ function HeroStatusSymbole({ st, links, oben, k }) {
   return (
     <div className="hero-idle-statussymbole" data-pp-px="aus" style={{ position: 'absolute', left: links, top: oben, display: 'flex', flexDirection: 'column', gap: 1, pointerEvents: 'none', zIndex: 3 }}>
       {arten.map(a => (
-        <div key={a} style={{ display: 'flex', alignItems: 'center', gap: 1, whiteSpace: 'nowrap' }}>
+        <div key={a} {...hover(a)} style={{ display: 'flex', alignItems: 'center', gap: 1, whiteSpace: 'nowrap', pointerEvents: st.hinweis && st.hinweis[a] ? 'auto' : 'none' }}>
           <PpStatusSpr kind={a} k={k} />
           {a === 'poison' && st.poison > 0 && (
             <span style={{ fontFamily: 'var(--font-body), sans-serif', fontWeight: 800, fontSize: `${(6 + 3 * k)}px`, lineHeight: 1, color: '#e5f5fa', textShadow: '1px 1px 0 #000, -1px 1px 0 #000, 1px -1px 0 #000, -1px -1px 0 #000' }}>{'x' + st.poison}</span>
@@ -58061,7 +58068,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                       isCursed ? 'cursed' : '',
                       hero.statuses?.charmed ? 'charmed' : '',
                     ].filter(Boolean).join(' ')}
-                    statusIcons={{ burn: !!isBurned, poison: isPoisoned ? (hero.statuses?.poisoned?.stacks || 1) : 0, bleed: !!isBleeding }}
+                    statusIcons={{ burn: !!isBurned, poison: isPoisoned ? (hero.statuses?.poisoned?.stacks || 1) : 0, bleed: !!isBleeding, karte: hero.name,
+                      hinweis: { burn: window.PP_BURN_TIP, bleed: window.PP_BLEED_TIP, poison: (isPoisoned && window.poisonTooltipText) ? window.poisonTooltipText(isPoisoned.stacks || 1, p?.poisonDamagePerStack || 30, isPoisoned.unhealable, !!isPoisoned.deadly) : null } }}
                     versteinert={!!(isStunned?._petrified || isStunned?._baihuPetrify || hatSteinhaut)}
                     unsichtbar={!!isInvisible}
                     // Ausgegraut wie die Heldenzone selbst (Zone traegt `board-zone-dead` bzw. wird bei der Klick-Wahl abgedunkelt):
