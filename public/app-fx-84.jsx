@@ -5,11 +5,11 @@
 //  erreicht („Hidden from Creatures" / „Hidden from All"). Die Zonenanimation bekommt das Zonen-Element (`zoneEl`, PP_SQUASH_ANIMS), daraus die Figur (`_ppFigurPlatz`).
 //  PIXELGRÖSSE: Rasterzelle S = Hero-Pixel (`ppFxZelleFuer`, via `ppR1Leinwand`). Die Leinwand deckt die Figur samt Rand ab; je Zelle wird der darunterliegende Sprite-Pixel der LAUFENDEN Figur gelesen
 //  (aus dem Sheet, Frame `_ppFrame`; Rückfall: Zonenmitte), damit der Nebel genau seiner Silhouette folgt und das Gesicht frei bleibt.
-//  Ablauf (2200 ms): 0–900 ms der Nebel zieht von außen nach innen zu und verdichtet sich (treibende Schwaden, Deckung als Bayer-Dither, nie Alpha), 900–1500 ms die Figur ist ganz
-//  verhüllt — nur die hellen Gesichtspixel (Augen, Grinsen) stehen frei, ringsum ein dunkler Saum —, 1500–2200 ms der Nebel löst sich im Dither auf.
+//  Ablauf (2200 ms): 0–800 ms wabernde Schwaden ziehen von außen heran (waagerechte Wolkenbänder mit Lücken, Deckung höchstens ~3/4 als Bayer-Dither, nie Alpha), 800–1500 ms Jack ist eingehüllt, schimmert aber durch;
+//  Augen und Grinsen (helle Gesichtspixel) werden in Weiß ÜBER den Nebel gezeichnet, 1500–2200 ms der Nebel löst sich im Dither auf.
 //  Klang: `ZONE_ANIM_SFX.jack_fog` (app-shared.jsx): Wind tief beim Aufziehen, dunkles Raunen beim Verdichten.
 // ═════════════════════════════════════════════════════════════════
-const PP_FX84_FARBEN = { dunkel: ppHex('#59606e'), mittel: ppHex('#9aa3b6'), hell: ppHex('#e5edfa'), saum: ppHex('#282834') };
+const PP_FX84_FARBEN = { dunkel: ppHex('#59606e'), mittel: ppHex('#9aa3b6'), hell: ppHex('#e5edfa') };
 const PP_FX84_DAUER = 2200, PP_FX84_RAND = 9;           // Rand in Sprite-Pixeln um die Figur
 const PP_FX84_GESICHT = { x: 30.5, y: 16.5, rx: 6.0, ry: 5.8 };   // Maske (Frame-Pixel), Rückfall, wenn das Sheet kein faceX/faceY nennt
 const ppFx84Lerp = (a, b, u) => a + (b - a) * u;
@@ -68,39 +68,40 @@ const ppFx84Bild = ppR1Leinwand((g, t, sz, geo) => {
       for (let i = 0; i < fw * fh; i++) { alpha[i] = d[i * 4 + 3] > 0 ? 1 : 0; hell[i] = (d[i * 4] + d[i * 4 + 1] + d[i * 4 + 2]) > 300 ? 1 : 0; }
     } catch (e) { alpha = null; hell = null; }
   }
-  const sil = (ix, iy) => {                                 // deckender Pixel in Reichweite 1 (verbreiterte Silhouette)
-    if (!alpha) return false;
-    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
-      const X = ix + i, Y = iy + j;
-      if (X >= 0 && Y >= 0 && X < fw && Y < fh && alpha[Y * fw + X]) return true;
-    }
-    return false;
-  };
-  const bau = ppR1Weich(ppR1Klemme(t / 900)), aus = 1 - ppR1Weich(ppR1Klemme((t - 1500) / 700));
-  const mx = M + geo.figB / 2, my = M + geo.figH / 2, rx = geo.figB * 0.56, ry = geo.figH * 0.56;
-  const front = 1.4 - 1.8 * bau;                            // Nebelfront von außen (≈1,4) nach innen (<0)
+  const bau = ppR1Weich(ppR1Klemme(t / 800)), aus = 1 - ppR1Weich(ppR1Klemme((t - 1500) / 700));
+  const mx = M + geo.figB / 2, my = M + geo.figH / 2, rx = geo.figB * 0.62, ry = geo.figH * 0.6;
+  const front = 1.5 - 1.7 * bau;                            // Nebelfront von außen nach innen
   const fx = geo.gx, fy = geo.gy, G = PP_FX84_GESICHT;
+  const anwesend = bau * aus;                               // wie stark der Nebel gerade steht (0..1)
+  // Wabernde Schwaden: breite, waagerecht gezogene Wolkenbänder; jede Zeile schwingt eigenständig, Bänder treiben und steigen langsam
   for (let gy = 0; gy < gh; gy++) {
     for (let gx = 0; gx < gw; gx++) {
       const X = (gx + 0.5) * S, Y = (gy + 0.5) * S, dx = X - mx, dy = Y - my;
       const e = (dx * dx) / (rx * rx) + (dy * dy) / (ry * ry), rN = Math.sqrt(e);
-      const sx = (X - M) / px, sy = (Y - M) / px, ix = Math.floor(sx), iy = Math.floor(sy);
-      // Schwaden: zwei Rauschlagen, gegeneinander treibend, leicht verwirbelt (kein Strudel) — niedrige Frequenz = große Wolken
-      const u = X / (px * 4.5), w = Y / (px * 4.5);
-      const warp = ppFx84Rausch(u * 0.8 + 3.1 + t * 0.00025, w * 0.8 - t * 0.00018);
-      const n1 = 0.62 * ppFx84Rausch(u + warp * 1.6 + t * 0.00032, w - warp * 1.2 - t * 0.0002) + 0.38 * ppFx84Rausch(u * 2.3 - t * 0.0005 + 9, w * 2.3 + warp * 2);
-      const innen = sil(ix, iy);
-      const dichte = Math.max(innen ? 1.7 : 0, (1.1 - e + (n1 - 0.5) * 1.1) * 1.3);
-      if (dichte <= 0) continue;
-      const kommt = ppR1Klemme((rN - front) * 4, 0, 1);
-      const v = dichte * kommt * aus;
-      if (v <= 0.02) continue;
-      // Gesicht: helle Pixel (Augen, Grinsen) bleiben frei, der Rest der Maske liegt im dunklen Saum
-      const ex = (sx - fx) / G.rx, ey = (sy - fy) / G.ry, imGesicht = ex * ex + ey * ey <= 1;
-      if (imGesicht && alpha && ix >= 0 && iy >= 0 && ix < fw && iy < fh && hell[iy * fw + ix]) continue;
-      const n2 = ppFx84Rausch(u * 1.7 + 31 + warp, w * 1.7 - t * 0.0006);
-      const farbe = imGesicht ? C.saum : (n2 < 0.38 ? C.dunkel : n2 < 0.72 ? C.mittel : C.hell);
-      g.put(gx, gy, farbe, Math.min(1, v));
+      const wob = Math.sin(Y / (px * 3.4) + t * 0.0042) * px * 1.1 + Math.sin(Y / (px * 7.5) - t * 0.0027) * px * 2.4;
+      const u = (X + wob + t * 0.011 * px) / (px * 9), w = (Y + t * 0.004 * px) / (px * 4.4);
+      const warp = ppFx84Rausch(u * 0.7 + 3.1, w * 0.7 - t * 0.0003);
+      const n1 = 0.6 * ppFx84Rausch(u + warp * 1.4, w + warp * 0.9 - t * 0.0006) + 0.4 * ppFx84Rausch(u * 2.1 - t * 0.0004 + 9, w * 2.2 + warp * 1.5);
+      const huelle = ppR1Klemme(1.4 - rN * 1.1 + (n1 - 0.5) * 0.5, 0, 1);       // Schwaden bleiben um die Figur, franst am Rand aus
+      const bandl = ppR1Klemme((n1 - 0.46) * 7, 0, 1);                           // Lücken zwischen den Bändern
+      const kommt = ppR1Klemme((rN - front) * 3.2, 0, 1);
+      const v = ppR1Klemme((huelle * bandl - 0.12) * 3.2, 0, 1) * kommt * aus;   // fast Alles-oder-nichts: feste Schwaden, nur der Rand im Dither (kein Rauschteppich)
+      if (v <= 0.04) continue;
+      const n2 = ppFx84Rausch(u * 1.6 + 31 + warp, w * 1.8 - t * 0.0005);
+      g.put(gx, gy, n2 < 0.36 ? C.dunkel : n2 < 0.7 ? C.mittel : C.hell, Math.min(1, v));
+    }
+  }
+  // Augen und Grinsen: die hellen Gesichtspixel in Weiß ÜBER dem Nebel (blenden im Dither mit dem Nebel ein und aus)
+  if (alpha && anwesend > 0.12) {
+    const x0 = Math.floor((M + (fx - G.rx - 1) * px) / S), x1 = Math.ceil((M + (fx + G.rx + 1) * px) / S);
+    const y0 = Math.floor((M + (fy - G.ry - 1) * px) / S), y1 = Math.ceil((M + (fy + G.ry + 1) * px) / S);
+    for (let gy = Math.max(0, y0); gy <= Math.min(gh - 1, y1); gy++) {
+      for (let gx = Math.max(0, x0); gx <= Math.min(gw - 1, x1); gx++) {
+        const sx = ((gx + 0.5) * S - M) / px, sy = ((gy + 0.5) * S - M) / px, ix = Math.floor(sx), iy = Math.floor(sy);
+        const ex = (sx - fx) / G.rx, ey = (sy - fy) / G.ry;
+        if (ex * ex + ey * ey > 1 || ix < 0 || iy < 0 || ix >= fw || iy >= fh || !hell[iy * fw + ix]) continue;
+        g.put(gx, gy, C.hell, Math.min(1, anwesend * 1.6));
+      }
     }
   }
 }, PP_FX84_DAUER, (props) => { const q = ppFx84Geom(props); return { breite: q.breite, hoehe: q.hoehe, ankerX: q.ax, ankerY: q.ay }; }, {
