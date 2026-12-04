@@ -6918,6 +6918,7 @@ function sendGameState(room, playerIdx, extra) {
     // Revanche aus und zeigt stattdessen "Weiter" (der Ausgang gehört
     // der Story, nicht dem Spieler).
     isCampaign: gs.isCampaign || false,
+    campaignArena: gs.campaignArena || null,   // Kampffeld des Kampagnen-Duells (app-fx-55 `PP_BF_KAMPAGNE`), von der Academy aus dem Szenenbild gewählt
     campaignRetry: gs.campaignRetry !== false,
     campaignAnte: gs.isAnte || false,
     isCpuBattle: room.type === 'singleplayer',
@@ -7796,6 +7797,7 @@ function sendSpectatorGameState(room) {
     // Revanche aus und zeigt stattdessen "Weiter" (der Ausgang gehört
     // der Story, nicht dem Spieler).
     isCampaign: gs.isCampaign || false,
+    campaignArena: gs.campaignArena || null,   // Kampffeld des Kampagnen-Duells (app-fx-55 `PP_BF_KAMPAGNE`), von der Academy aus dem Szenenbild gewählt
     campaignRetry: gs.campaignRetry !== false,
     campaignAnte: gs.isAnte || false,
     isCpuBattle: room.type === 'singleplayer',
@@ -20174,6 +20176,7 @@ io.on('connection', (socket) => {
       room.gameState.isCampaign = true;
       room.gameState.campaignRetry = campaign.retry !== false;
       room.gameState._campaignDuelId = campaign.duelId || null;
+      room.gameState.campaignArena = campaign.arena || null;   // Kampffeld des Duells (Client: app-fx-55)
       room.gameState.isAnte = !!campaign.ante;
       // Testschalter (siehe CAMPAIGN_TEST_ENEMY_HP): greift NACH
       // setupGameState und VOR startGameEngine, damit die Engine die
@@ -20417,7 +20420,7 @@ io.on('connection', (socket) => {
   // createCpuBattle auch ausgewertet, fiel aber genau hier unter den
   // Tisch. Ergebnis: das Kampffeld fiel weiter auf den Zuschnitt des
   // mittleren Helden zurück.
-  socket.on('start_campaign_duel', ({ duelId, opponent, opponentName, opponentAvatar, ante, academy, deck, playerName, playerAvatar, opponentUp } = {}) => {
+  socket.on('start_campaign_duel', ({ duelId, opponent, opponentName, opponentAvatar, ante, academy, deck, playerName, playerAvatar, opponentUp, arena } = {}) => {
     if (!currentUser) return;
     // opponentUp (nur Academy): { Karte: [Seltenheit, …] } — vom Spieler geschenkte seltenere Kopien im Gegnerdeck.
     const campaign = academy
@@ -20425,6 +20428,8 @@ io.on('connection', (socket) => {
           ante: false, retry: false, academy: true, academyDeck: deck, playerName, playerAvatar,
           academyUp: (opponentUp && typeof opponentUp === 'object' && !Array.isArray(opponentUp)) ? opponentUp : null }
       : { duelId, opponent, opponentName, opponentAvatar, ante: !!ante };
+    // Kampffeld (app-fx-55 `PP_BF_KAMPAGNE`): nur eine schlichte Kennung; unbekannte Werte nimmt der Client als Duell-Tisch.
+    campaign.arena = (typeof arena === 'string' && /^[a-z]{2,24}$/.test(arena)) ? arena : null;
     createCpuBattle({ campaign })
       .catch(err => {
         console.error('[Campaign] Duell-Start fehlgeschlagen:', err.message, err.stack);

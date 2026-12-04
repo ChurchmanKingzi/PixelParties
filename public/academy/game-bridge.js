@@ -149,6 +149,23 @@
   const shownName = (id, step) => met(id) ? ((S.names && S.names[id]) || step.opponentName || id) : (aliasName(id) || step.opponentName || 'Opponent');
   const avatarOf = (id) => (DATA.px || []).indexOf(id) >= 0 ? '/academy/assets/sprites/' + id + '.png' : '/academy/assets/portraits/' + id + '.png';
 
+  // Kampffeld im Duell (Spiel: public/app-fx-55.jsx `PP_BF_KAMPAGNE`): folgt dem Bild der Szene, in der das Duell beginnt; ein Duell-Schritt
+  // kann es mit `arena: "<id>"` selbst festlegen. Nicht aufgeführte Bilder (Lounges, Cafés, Klassenräume …) → Duell-Tisch (Standard des Spiels).
+  const ARENA_FUER_BG = {
+    schiffsdeck: ['ferry_deck', 'ferry_stern', 'ferry_bridge', 'ferry_dock', 'harbor', 'boathouse', 'fish_market', 'lighthouse'],
+    stranddecke: ['commons_beach', 'commons_shore', 'beach_cove', 'north_shore', 'tide_pools', 'islet', 'reef', 'bonfire_pit', 'campsite', 'sea_cave'],
+    holoarena: ['great_arena', 'trial_dome', 'trial_domes_plaza', 'duel_terraces', 'broadcast_studio', 'arcade', 'gym', 'design_lab'],
+    bettdecke: ['umbra_room9', 'rare_room', 'spectral_suite', 'infirmary_ward'],
+    rasen: ['quad', 'orchard', 'workshops_green', 'rare_hall_green', 'campus_south_walk', 'festival_grounds', 'hollow_field', 'ruins_field',
+      'jungle_trail', 'waterfall', 'cliff_path', 'headland', 'main_gate', 'night_path', 'observatory_path', 'rooftop_garden', 'greenhouse'],
+  };
+  const arenaFuer = (step) => {
+    if (step && step.arena) return step.arena;
+    let bg = null; try { bg = (typeof curBg !== 'undefined' && curBg) || (W.locations[S.location] || {}).background || null; } catch (e) {}
+    for (const id of Object.keys(ARENA_FUER_BG)) if (ARENA_FUER_BG[id].indexOf(bg) >= 0) return id;
+    return 'dueltisch';
+  };
+
   io.duel = async (step) => {
     const id = step.opponent || step.duel;
     if (window.PPCards) { try { await window.PPCards.load(); window.PPCards.ensure(); } catch (e) {} }
@@ -170,7 +187,7 @@
       // opponentUp: Karten, die Rowan der Figur in höherer Seltenheit geschenkt hat (S.npcDeckUp, 49-card-gifts.js); der Server ersetzt
       // damit im Gegnerdeck je eine niedrigere Kopie (server.js, academyOpponentRarities).
       const up = (S.npcDeckUp && S.npcDeckUp[id]) || null;
-      send({ type: 'duel', duelId: step.duel, opponent: id, opponentName: shownName(id, step), avatar: avatarOf(id), deck: deckForServer(), playerName: pv + ' ' + pl, playerAvatar: me, opponentUp: up ? JSON.parse(JSON.stringify(up)) : null });
+      send({ type: 'duel', duelId: step.duel, opponent: id, opponentName: shownName(id, step), avatar: avatarOf(id), deck: deckForServer(), playerName: pv + ' ' + pl, playerAvatar: me, opponentUp: up ? JSON.parse(JSON.stringify(up)) : null, arena: arenaFuer(step) });
     });
     duelEndedAt = Date.now();
     resendMusic();
