@@ -10,9 +10,11 @@
 //    Witch).
 //  ② „Hit by a Spell" — Spielgestalter-Vorgabe 4.12.2026: zaehlt JEDER Spell-Effekt, der den Helden SELBST trifft (Schaden, Heilung, Status,
 //    Buff/Stat-Aenderung, Anhaengsel usw.), auch EIGENE Spells; nicht seine Abilities, Kreaturen in seinen Support Zonen oder Effekte, die keine
-//    Spells sind. Technisch das Brett-Post-Target-Fenster (`isPostTargetBoardReaction`): es laeuft VOR dem Effekt und deckt Zielwahl, Flaechen-
-//    und Schadenswege ab; mit `affectFenster: true` auch die Wirkungen OHNE Zielwahl (`heroAffectWindow`: Heilung, Buff, Status, Anhaenge).
+//    Spells sind. Technisch das Nach-Fenster `isPostTargetBoardNachReaktion` (Engine `_checkPostTargetBoardNach`): es laeuft am ENDE des Post-Target-Fensters, also
+//    NACH allen Reaktionen und VOR dem Effekt, und deckt Zielwahl-, Flaechen- und Schadenswege ab; mit `affectFenster: true` auch die Wirkungen OHNE Zielwahl (`heroAffectWindow`: Heilung, Buff, Status, Anhaenge).
 //    Als Spell zaehlt, was `_spellLevelAlsQuelle` als Spell erkennt (Spell-Karte oder `treatedAsSpell`, z. B. Alice).
+//    NEGIERTE Treffer zaehlen nicht (Spielgestalter 4.12.2026): Accidental Dodge, Test Flight, Escape Device (Effekt-Immunitaet dieser Aufloesung), eine ganz
+//    negierte Quelle (Anti Magic Shield …), eine Umlenkung auf ein anderes Ziel und Helden, die gegen die Quelle unberuehrbar sind (Anti Magic, „unaffected by Spells") — der Held steht dann nicht in `targets`.
 //  ③ EINE Heilung je Spell-Aufloesung und Held (ein Spell mit Schaden UND Status trifft den Helden einmal). Geheilt wird ueber `actionHealHero`
 //    (Heilsperren, Effekt-Immunitaet dieser Aufloesung und Max-HP gelten wie bei jeder Heilung); bei vollen HP geschieht nichts.
 //  ④ Aenderung 4.12.2026 (Balancing): ersetzt die fruehere Klausel „unaffected by the effects of all Mana Spells".
@@ -46,11 +48,11 @@ module.exports = {
   equipOwnSideOnly: true,
   activeIn: ['support'],
 
-  // ── Brett-Post-Target-Reaktion: Held wird von einem Spell getroffen ──
-  isPostTargetBoardReaction: true,
+  // ── Brett-Reaktion AM ENDE des Post-Target-Fensters: Held wird WIRKLICH von einem Spell getroffen (nicht negiert/umgelenkt) ──
+  isPostTargetBoardNachReaktion: true,
   affectFenster: true,   // auch Spell-Wirkungen ohne Zielwahl (Heilung, Buff, Status, Anhaenge)
 
-  postTargetBoardCondition(gs, pi, engine, targets, source, inst, info) {
+  postTargetBoardNachCondition(gs, pi, engine, targets, source, inst, info) {
     const t = traeger(engine, inst);
     if (!t) return false;
     if (!istSpell(engine, source, info)) return false;
@@ -61,7 +63,7 @@ module.exports = {
     return !(set && set.has(key + ':' + t.pi + '-' + t.heroIdx));
   },
 
-  async postTargetBoardResolve(engine, pi, targets, source, inst, info) {
+  async postTargetBoardNachResolve(engine, pi, targets, source, inst, info) {
     const t = traeger(engine, inst);
     if (!t) return;
     const { scope, key } = schluessel(engine, source, inst);

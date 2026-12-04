@@ -29,7 +29,7 @@ test('Skript und Kartentext', () => {
   assert.equal(k.cardType, 'Artifact'); assert.equal(k.subtype, 'Equipment'); assert.equal(k.cost, 10);
   assert.match(k.effect, /whenever the equipped Hero is hit by a Spell, it heals for 100 HP \(before the Spell resolves\)\.$/);
   const s = require('../cards/effects/mana-consuming-blade');
-  assert.equal(s.isEquip, true); assert.equal(s.isPostTargetBoardReaction, true); assert.equal(s.affectFenster, true);
+  assert.equal(s.isEquip, true); assert.equal(s.isPostTargetBoardNachReaktion, true); assert.equal(s.affectFenster, true);
 });
 
 test('Spell trifft den Träger (Schadens-Fenster): 100 HP Heilung VOR dem Effekt', async () => {
@@ -91,4 +91,34 @@ test('gefallener Träger: keine Heilung', async () => {
   const t = neu({ hp: 0 });
   await t.e.preDamageMultiTargetWindow(quelle('Fireball'), [heldZiel()]);
   assert.equal(t.gs.players[0].heroes[0].hp, 0);
+});
+
+test('NEGIERTER Treffer zählt nicht: Effekt-Immunität dieser Auflösung (Accidental Dodge, Test Flight, Escape Device) → keine Heilung', async () => {
+  const t = neu();
+  const q = quelle('Fireball');
+  t.e.grantEffectImmunity(0, 0, q, { ueberFenster: true });   // wie die Reaktion es im Fenster tut
+  await t.e.preDamageMultiTargetWindow(q, [heldZiel()]);
+  assert.equal(t.gs.players[0].heroes[0].hp, 300, 'ausgewichen: nicht getroffen');
+});
+
+test('NEGIERTE Quelle zählt nicht', async () => {
+  const t = neu();
+  const q = quelle('Fireball'); q._attackNegated = true;
+  await t.e.preDamageMultiTargetWindow(q, [heldZiel()]);
+  assert.equal(t.gs.players[0].heroes[0].hp, 300);
+});
+
+test('Anti Magic am Träger (Spell unterhalb der Schranke): unberührbar, also nicht getroffen', async () => {
+  const t = neu();
+  t.gs.players[0].heroes[0].buffs = { magic_immune: { level: 3 } };
+  await t.e.preDamageMultiTargetWindow(quelle('Fireball'), [heldZiel()]);
+  assert.equal(t.gs.players[0].heroes[0].hp, 300);
+});
+
+test('Umlenkung: nur der Held in der Zielliste NACH den Reaktionen zählt (hier: Ziel ist nur Held 1, nicht der Träger)', async () => {
+  const t = neu();
+  await t.e._checkPostTargetBoardNach([{ type: 'hero', owner: 0, heroIdx: 1, cardName: 'x' }], quelle('Fireball'), {});
+  assert.equal(t.gs.players[0].heroes[0].hp, 300);
+  await t.e._checkPostTargetBoardNach([{ type: 'hero', owner: 0, heroIdx: 0, cardName: 'x' }], quelle('Fireball'), {});
+  assert.equal(t.gs.players[0].heroes[0].hp, 400);
 });

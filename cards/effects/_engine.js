@@ -47171,7 +47171,57 @@ this._deathWatch = (this._deathWatchStack || []).length
         }
       }
     }
+    // ★ Nach ALLEN Reaktionen (4.12.2026, Mana-Consuming Blade): Brettkarten, die erst reagieren, wenn der Held WIRKLICH getroffen wird (`isPostTargetBoardNachReaktion`).
+    await this._checkPostTargetBoardNach(targetedHeroesAlle, sourceCard, opts);
     return _gesammelt.length > 0 ? { newTargets: _gesammelt } : null;   // v1368
+  }
+
+  /**
+   * ★ „Wirklich getroffen" (Spielgestalter-Vorgabe 4.12.2026, Mana-Consuming Blade: „hit by a Spell"): Brettkarten mit `isPostTargetBoardNachReaktion` laufen am ENDE des
+   * Post-Target-Fensters — nachdem alle Hand-/Ausrüstungs-/Brettreaktionen durch sind und noch BEVOR der Effekt wirkt. Ein Held, dessen Treffer eine Reaktion negiert
+   * (Accidental Dodge, Test Flight, Escape Device: Effekt-Immunität dieser Auflösung), dessen Treffer umgelenkt wurde (die Liste trägt dann das neue Ziel) oder der gegen die Quelle
+   * ohnehin unberührbar ist (Anti Magic, „unaffected by Spells", Anti Magic Enchantment), zählt NICHT als getroffen und steht nicht in `targets`. Eine ganz negierende Reaktion
+   * (`effectNegated`) verlässt das Fenster vorher — dann läuft dieser Schritt gar nicht. Vertrag am Skript: `isPostTargetBoardNachReaktion: true`,
+   * `postTargetBoardNachCondition(gs, pi, engine, targets, source, inst, info)`, `postTargetBoardNachResolve(engine, pi, targets, source, inst, info)`, optional `affectFenster`.
+   */
+  async _checkPostTargetBoardNach(targets, sourceCard, opts = {}) {
+    if (!Array.isArray(targets) || targets.length === 0) return;
+    if (sourceCard && this._isEffectSourceNegated(sourceCard)) return;
+    const quelleName = sourceCard?.name;
+    const getroffen = targets.filter(t => {
+      if (!t) return false;
+      if (t.type !== 'hero') return true;
+      const h = this.gs.players[t.owner]?.heroes?.[t.heroIdx];
+      if (!h?.name || !(h.hp > 0)) return false;
+      if (this.hasEffectImmunity(t.owner, t.heroIdx, sourceCard)) return false;
+      if (quelleName && (this._isHeroSpellProtected(h, quelleName) || this._isAmeShieldedHeroObj?.(h))) return false;
+      if (quelleName && this._spellLevelAlsQuelle(quelleName, opts.damageType, sourceCard) != null && this.heroHasSpellImmunity(t.owner, t.heroIdx)) return false;
+      return true;
+    });
+    if (getroffen.length === 0) return;
+    const sourceOwner = sourceCard?.controller ?? sourceCard?.owner ?? -1;
+    const info = { ...opts, sourceOwner };
+    const owners = [...new Set(getroffen.map(t => t.owner))];
+    const order = [...owners, ...this.gs.players.map((_, i) => i).filter(i => !owners.includes(i))];
+    for (const pi of order) {
+      if (this._reaktionGesperrt(pi)) continue;
+      for (const inst of [...this.cardInstances]) {
+        if (inst.zone !== 'support' && inst.zone !== 'area') continue;
+        if ((this.effektiveSeiten(inst).controller ?? inst.owner) !== pi) continue;
+        if (inst.faceDown) continue;
+        const script = loadCardEffect(inst.name);
+        if (!script?.isPostTargetBoardNachReaktion) continue;
+        if (opts.affect && !script.affectFenster) continue;
+        if (typeof inst.isActiveIn === 'function' && !inst.isActiveIn()) continue;
+        if (inst.zone === 'support' && this.isCreatureEffectSuppressed(inst)) continue;
+        let ok = false;
+        try { ok = !!script.postTargetBoardNachCondition(this.gs, pi, this, getroffen, sourceCard, inst, info); }
+        catch (err) { console.error(`[postTargetBoardNachCondition] ${inst.name}:`, err.message); }
+        if (!ok) continue;
+        try { await script.postTargetBoardNachResolve(this, pi, getroffen, sourceCard, inst, info); }
+        catch (err) { console.error(`[postTargetBoardNachResolve] ${inst.name}:`, err.message); }
+      }
+    }
   }
 
   /**
