@@ -115,7 +115,7 @@ scene("ferry_branden", {
     { say: "branden", text: "\"A GAME! Finally somebody brave!\"" },
     { text: "He abandons the bucket without a backward glance." },
     {
-      duel: "ferry_branden",
+      duel: "ferry_branden", arena: "schiffsdeck",
       opponent: "branden",
       opponentName: "Branden Sunflower",
       mustWin: false,
@@ -537,7 +537,7 @@ scene("ferry_freddie", {
     { say: "rowan", text: "\"Fancy a game, Freddie?\"" },
     { say: "freddie", text: "\"A game! Brilliant. I get to show off Mizune.\"" },
     {
-      duel: "ferry_freddie",
+      duel: "ferry_freddie", arena: "schiffsdeck",
       opponent: "freddie",
       opponentName: "Freddie Camara",
       mustWin: false,

@@ -609,7 +609,7 @@ scene("ferry_ashton", {
         { say: "ashton", text: "\"For no stake. Lazily. Is she watching?\"" },
         { text: "He glances down the deck at the lady, who is not." },
         { say: "ashton", text: "\"She is. Very well.\"" },
-        { duel: "ferry_ashton", opponent: "ashton", opponentName: "Ashton Beaumont-Lyle", mustWin: false,
+        { duel: "ferry_ashton", arena: "schiffsdeck", opponent: "ashton", opponentName: "Ashton Beaumont-Lyle", mustWin: false,
           onWin: [
             { say: "ashton", text: "\"Poisoned the field and still lost. How instructive. Naturally.\" A beat. \"…What was the question?\"" },
             { flag: "beat_ashton" },

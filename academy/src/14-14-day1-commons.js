@@ -628,7 +628,7 @@ const PL_ROUND = (r, id) => {
       return "\"" + (c.call || c.full) + ". " + (w && l ? "One win, one loss." : w ? (w === 1 ? "One win." : "Two wins.") : (l === 1 ? "No wins." : "Two losses.")) + "\""; } },
     MET(id, c.full),
     ...c.pre.map(one),
-    { duel: "placement_r" + r, opponent: id, opponentName: c.full, mustWin: false,
+    { duel: "placement_r" + r, arena: "holoarena", opponent: id, opponentName: c.full, mustWin: false,
       onWin: [...c.win.map(one), AFF(id, 1, "A proper game"), NOTE(id, "Lost to you in round " + PL_ORD[r] + " of the placements.")],
       onLose: [...c.lose.map(one), AFF(id, 1, "A proper game"), NOTE(id, "Beat you in round " + PL_ORD[r] + " of the placements.")] },
     WITNESS([id], "rowan_deck", "rowan_x_fast_deck", "rowan_x_prize_deck"),
@@ -804,7 +804,7 @@ scene("placement_duel", {
     { flag: "hana_checked_print" },
     { say: "hana", text: "\"Begin.\"" },
     {
-      duel: "placement_rana",
+      duel: "placement_rana", arena: "holoarena",
       opponent: "rana",
       opponentName: "Rana Marika",
       mustWin: false,

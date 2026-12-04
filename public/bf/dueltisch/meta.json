@@ -1,0 +1,1 @@
+{"dim": {"rand": 0.2}, "ew": 30, "tile": 192, "kampagne": true, "anim": [{"t": "flameE", "x": 9, "y": 10, "small": true}, {"t": "dust", "n": 10, "phone": 0, "y0": 4, "y1": 96, "speed": 0.4, "dir": 1, "cols": ["#a89370", "#c5b7a0"]}, {"t": "glintAt", "pts": [[96, 14], [60, 50], [132, 50], [96, 86], [96, 50]], "cols": ["#fff196", "#d1a148"]}], "lum": 24.2}

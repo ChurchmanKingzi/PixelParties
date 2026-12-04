@@ -6,7 +6,7 @@
 //  gibt es nicht; Dekoration nur als Bodenmuster und als Rand-/Eckobjekte (Feuerschalen, Kisten, Fässer, Säulenbasen …) AM sichtbaren Brettrand.
 //
 //  AUSWAHL: `ppFx55Wahl(roomId, tutorial)` = FNV-1a(roomId) mod 6 — beide Spieler und Zuschauer haben dieselbe roomId, also dasselbe Feld, ohne Server. Tutorial (`isTutorial`)
-//  immer „dojo“; das Dojo kommt in der normalen Rotation nie vor. Rätsel (`isPuzzle` ohne Tutorial) nehmen den Hash wie normale Partien. Test: `?bf=<id>` oder
+//  immer „dojo“; das Dojo kommt in der normalen Rotation nie vor. Kampagnen-Duelle: eigenes Feld (`PP_BF_KAMPAGNE`, siehe dort). Rätsel (`isPuzzle` ohne Tutorial) nehmen den Hash wie normale Partien. Test: `?bf=<id>` oder
 //  `window.__ppBfForce = '<id>'` (`aus` = kein Feld). Eine Area-Karte (AreaBackgrounds, deckend) ersetzt das Feld komplett: dann wird nichts gebacken (`verdeckt`).
 //
 //  PERSPEKTIVE („Mode 7“): die Plane ist per CSS geneigt (rotateX, Zoom, Perspektive auf `.board-plane-clip`). Ein Bild als Kind der Plane würde der Compositor bilinear
@@ -27,6 +27,11 @@
 //  Messung (nur Tests): `window.__ppBfBack` = Backzeiten (ms), `window.__ppBfZeit` = Zeichenzeit je Bildwechsel (ms).
 // ═════════════════════════════════════════════════════════════════
 const PP_BF_FELDER = ['stein', 'sand', 'tempel', 'hof', 'kristall', 'mosaik'];       // Rotation; 'dojo' nur im Tutorial
+// ★ Kampagnen-Felder (4.12.2026): Kampagnen-Duelle (`isCampaign`) stehen nie auf den neutralen Feldern, sondern auf einem Ort der Geschichte.
+// Die Academy schickt beim Duellstart `arena` (aus dem Szenenbild, academy/src/game-bridge.js `ARENA_FUER_BG`, oder ausdrücklich am Duell-Schritt);
+// der Server reicht es als `campaignArena` durch. Ohne (oder mit unbekanntem) Wert: der Duell-Tisch. Gebacken von scripts/kampffelder/kampagne.py.
+const PP_BF_KAMPAGNE = ['schiffsdeck', 'dueltisch', 'stranddecke', 'holoarena', 'bettdecke', 'rasen', 'lagerfeuer'];
+const PP_BF_KAMPAGNE_STANDARD = 'dueltisch';
 const PP_BF_TW = 192, PP_BF_TH = 100, PP_BF_EW = 30;
 const PP_BF_F = 2;                                                                    // Leinwandauflösung = Bildschirm / F
 const PP_BF_DIM = 0xFF0C0608;                                                         // #08060c als ABGR
@@ -34,13 +39,14 @@ const PP_BF_BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5
 const ppBfBayer = (x, y) => (PP_BF_BAYER[y & 3][x & 3] + 0.5) / 16;
 const ppBfHash = (a, b) => { let h = (a * 374761393 + b * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177 | 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 
-/** Feld zur Raum-ID: FNV-1a mod 6 (deterministisch, bei allen Spielern gleich); Tutorial → 'dojo'; Test-Schalter siehe Kopf. */
-function ppFx55Wahl(roomId, tutorial) {
+/** Feld zur Raum-ID: FNV-1a mod 6 (deterministisch, bei allen Spielern gleich); Tutorial → 'dojo'; Kampagne → ihr Feld (`kampagne`: Feld-ID oder `true`); Test-Schalter siehe Kopf. */
+function ppFx55Wahl(roomId, tutorial, kampagne) {
   let f = null;
   try { f = window.__ppBfForce || new URLSearchParams(window.location.search).get('bf'); } catch (e) { /* ohne */ }
   if (f === 'aus') return null;
-  if (f && (PP_BF_FELDER.includes(f) || f === 'dojo')) return f;
+  if (f && (PP_BF_FELDER.includes(f) || PP_BF_KAMPAGNE.includes(f) || f === 'dojo')) return f;
   if (tutorial) return 'dojo';
+  if (kampagne) return PP_BF_KAMPAGNE.includes(kampagne) ? kampagne : PP_BF_KAMPAGNE_STANDARD;
   let h = 0x811c9dc5; const s = String(roomId || '');
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
   return PP_BF_FELDER[h % PP_BF_FELDER.length];
@@ -79,7 +85,7 @@ function ppBfLaden(id) {
 }
 /** Früh vorladen (Raumbeitritt / erster Spielzustand): nur das Feld dieser Partie. */
 let ppBfZuletzt = '';
-window.ppBfVorladen = (roomId, tutorial) => { if (window.PP_RETRO) return; const k = roomId + '|' + !!tutorial; if (k === ppBfZuletzt) return; ppBfZuletzt = k; const id = ppFx55Wahl(roomId, tutorial); if (id) ppBfLaden(id); };
+window.ppBfVorladen = (roomId, tutorial, kampagne) => { if (window.PP_RETRO) return; const k = roomId + '|' + !!tutorial + '|' + (kampagne || ''); if (k === ppBfZuletzt) return; ppBfZuletzt = k; const id = ppFx55Wahl(roomId, tutorial, kampagne); if (id) ppBfLaden(id); };
 
 // ── Projektion ───────────────────────────────────────────────────────────────────────────────────────────────────────
 function ppBfLoeseH(src, dst) {           // Homographie aus 4 Punkten (3×3 zeilenweise, h22 = 1)
@@ -327,10 +333,10 @@ function ppFx55Start(root, id, opt) {
 /** Deckt gerade eine Area-Szene (AreaBackgrounds: Schicht mit `isolation: isolate` direkt im Clip) das Feld? Maßgeblich ist, was AreaBackgrounds WIRKLICH zeigt (nur die Areas der beiden
  *  sichtbaren Seiten) — im Skill Test (5–8 Sitze) liegen Areas anderer Sitze in `areaZones`, ohne dass eine Szene erscheint; die Prop `verdeckt` des Aufrufers (jede Area irgendwo) wäre dort falsch. */
 const ppFx55Abgedeckt = (clip) => !!(clip && clip.querySelector(':scope > div[style*="isolation: isolate"]'));
-function PpFx55Feld({ roomId, tutorial }) {
+function PpFx55Feld({ roomId, tutorial, kampagne }) {
   const ref = React.useRef(null);
   const [verdeckt, setVerdeckt] = React.useState(false);
-  const id = React.useMemo(() => (window.PP_RETRO ? null : ppFx55Wahl(roomId, tutorial)), [roomId, tutorial]);
+  const id = React.useMemo(() => (window.PP_RETRO ? null : ppFx55Wahl(roomId, tutorial, kampagne)), [roomId, tutorial, kampagne]);
   React.useLayoutEffect(() => {
     const root = ref.current, clip = root && root.parentElement;
     if (!root || !clip) return undefined;

@@ -273,7 +273,7 @@ scene("bf_duels", {
         SAY("nathan", "\"RE-REMATCH-MATCH!\" He has lost twice already tonight, on the big plank, and has decided this means he is due. \"Tomi! Put me down! On ME!\""),
         SAY("tomi", "\"Whisper's at three to one, Wildcard's at evens. If you take him, the pot pays you ten. If he takes you, he gets your skewer.\""),
         SAY("nathan", "\"I don't WANT his skewer. I want GLORY.\""),
-        { duel: "bf_nathan", opponent: "nathan", opponentName: "Nathan Whisper", mustWin: false,
+        { duel: "bf_nathan", arena: "lagerfeuer", opponent: "nathan", opponentName: "Nathan Whisper", mustWin: false,
           onWin: [
             { text: "Nathan announces his hand twice before he plays it, and you win in the end on a card he told you about three turns early." },
             SAY("nathan", "\"I TOLD you about that one! Why did I tell you about that one?\""),
@@ -298,7 +298,7 @@ scene("bf_duels", {
             SAY("sunny", "\"Coward. I like you anyway.\" She looks at Tomi. \"Put eight in the pot for the winner. I'll owe you.\""),
             SAY("tomi", "\"Everybody owes me. I'll allow it.\"")] }
         ] },
-        { duel: "bf_sunny", opponent: "sunny", opponentName: "Sunny Aldane", mustWin: false,
+        { duel: "bf_sunny", arena: "lagerfeuer", opponent: "sunny", opponentName: "Sunny Aldane", mustWin: false,
           onWin: [
             { text: "Her creatures shove everything on the board out of position, yours and hers, and in the chaos one of yours gets through." },
             SAY("sunny", "\"HA! Good! Brilliant!\" She is already pulling off her boots. \"Count for me, somebody!\""),

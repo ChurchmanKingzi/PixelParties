@@ -965,7 +965,7 @@ scene("ferry_ed", {
     { say: "rowan", text: "\"Sure, let's play. On a bench, with both feet on the ground.\"" },
     { say: "ed", text: "\"Fine, fine! Both feet! Mostly!\"" },
     {
-      duel: "ferry_ed",
+      duel: "ferry_ed", arena: "schiffsdeck",
       opponent: "ed",
       opponentName: "Ed Venture",
       mustWin: false,
@@ -1185,7 +1185,7 @@ scene("ferry_georgie", {
     { label: "opt_25" },
     { say: "georgie", text: "\"Thank you for the game.\"" },
     {
-      duel: "ferry_georgie",
+      duel: "ferry_georgie", arena: "schiffsdeck",
       opponent: "georgie",
       opponentName: "Georgie Santa",
       mustWin: false,
