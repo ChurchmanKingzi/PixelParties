@@ -16,7 +16,7 @@
 //    Der Auftrag ist ein reiner Datensatz in `gs._expeditionen` (überlebt Snapshot/Restore, hängt an keiner Karteninstanz) und wird von der Engine am Zugende
 //    in `faelligAbarbeiten` abgearbeitet (eigenes Fangnetz, wie Hand of Death / Zwei).
 //  • BILD (Ansturm): am Ende rast jede zurückgeschickte Creature als Karte aus dem DECK ihres Besitzers (der Auftrag merkt Name + Deck, die Karte liegt dort längst nicht mehr oben) in schneller Folge
-//    (45 ms Takt, Salve) ins Ziel, jede mit eigenem Pixelart-Aufprall (`udp_land`); dann erst erscheint der Schaden. Client: `play_ram_animation` mit `sourceDeck`, Klasse `.ram-deck` (style.css).
+//    (250 ms Takt, Salve) ins Ziel, jede mit eigenem Pixelart-Aufprall (`udp_impact`); dann erst erscheint der Schaden. Client: `play_ram_animation` mit `sourceDeck`, Klasse `.ram-deck` (style.css).
 //  • Ist der Wirker-Held beim Fälligwerden besiegt oder handlungsunfähig (Frozen/Stunned/Webbed), kann die Attack nicht ausgeführt werden: sie verfällt samt Ziehen.
 // ═══════════════════════════════════════════
 
@@ -62,7 +62,7 @@ async function faelligAbarbeiten(engine) {
 
 /**
  * ANSTURM: jede zurückgeschickte Creature rast — als Karte aus dem DECK ihres Besitzers (auch wenn sie dort längst nicht mehr oben liegt) — in kurzer Folge (110 ms Abstand) ins Ziel;
- * jede mit eigenem Pixelart-Aufprall (`udp_land`). Der Client kennt `play_ram_animation` mit `sourceDeck`; der Sprite kommt nach ≈ 330 ms an (Karten-Rückfall: 25 % von RAMM_MS), der Impact wird passend versetzt geschickt
+ * jede mit eigenem Pixelart-Aufprall (`udp_impact`). Der Client kennt `play_ram_animation` mit `sourceDeck`; der Sprite kommt nach ≈ 330 ms an (Karten-Rückfall: 25 % von RAMM_MS), der Impact wird passend versetzt geschickt
  * (Brett-Animationen stehen ~100 ms nach dem Ereignis).
  */
 const RAMM_MS = 1000;           // nur für den Karten-Rückfall (`.ram-deck`, Aufprall bei 25 %); der Sprite hat seine eigene Zeitlinie (app-fx-27.jsx, Ankunft ≈ 330 ms)
@@ -77,7 +77,8 @@ async function ansturm(engine, e, target) {
       ...(zoneSlot >= 0 ? { targetZoneSlot: zoneSlot } : {}), cardName: k.name, duration: RAMM_MS,
     });
     await engine._delay(IMPACT_VERSATZ_MS);   // der Sprite braucht ~330 ms bis ins Ziel, Brett-Animationen stehen ~100 ms nach dem Ereignis
-    engine._broadcastEvent('play_zone_animation', { type: 'udp_land', owner: target.owner, heroIdx: target.heroIdx, zoneSlot, duration: 600 });
+    engine._broadcastEvent('play_zone_animation', { type: 'udp_impact', owner: target.owner, heroIdx: target.heroIdx, zoneSlot, duration: 900 });   // kräftiger Pixelart-Einschlag (Blitz, Stern, Ringe, Risse, Splitter) je Creature
+    engine._broadcastEvent('play_screen_shake', { intensity: 'medium' });
     await engine._delay(TAKT_MS - IMPACT_VERSATZ_MS);
   }
   await engine._delay(300);   // die letzte Figur kommt an und löst sich auf, bevor der Schaden erscheint
