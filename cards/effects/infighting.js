@@ -18,12 +18,18 @@
 //  ── WELCHE CREATURES SIND GEEIGNET? ("with an active effect that can choose another Creature") ──
 //  Der aktive Effekt (Skript mit `creatureEffect` + `onCreatureEffect`, JETZT einsetzbar: Einmal-Limit, Sperren, Negation, Voraussetzung — `kreaturEffektFremdEinsetzbar`) muss EXAKT EINE ANDERE
 //  Creature desselben Spielers (des Kontrolleurs der Creature) wählen können. Das entscheidet die Tabelle `WIRKUNGEN` unten (gedruckter Text + Skript je Karte):
-//   • Aufgenommen: Effekte mit EINER Zielwahl, in der eine Creature wählbar ist — „choose a target" (Held ODER Creature), „choose a Creature", „choose a target you control", „choose another …"
-//     (Skeleton Bard, Steam Dwarf Brewer, Skeleton Healer). Zusätzlich muss es eine passende ANDERE Creature des Kontrolleurs geben (`kandidaten`): wählbar (nicht unwählbar/omni-immun) und, wo der
-//     Text es verlangt, mit Status (Burned/Frozen/Poisoned/Schaden diesen Zug/heilbarer Status).
-//   • Nicht aufgenommen: Effekte, die nur EINEN GEGNER des Kontrolleurs („a target your opponent controls" — das wäre der Infighting-Spieler selbst), nur Helden, Karten/Zonen/Handkarten wählen;
-//     Effekte mit MEHREREN Zielen („up to 3 targets", „as many as", Wiederholungen wie Elven Leader/Future Tech Mech, Land Sharks, Assault Eagle, Mr. Jiggles, Cute Hydra, Guardian Beasts mit Mehrfachwahl,
-//     Spirit of the Forbidden Grimoire) und Effekte, die ZWEI Creatures verlangen (Opfer + Ziel: Infected Greatmaw, Green Dragoneer, Greatmaw Shark …); Cardinal Beasts (unaffected) fallen von selbst heraus.
+//   • Aufgenommen: Effekte mit einer Zielwahl, in der eine Creature wählbar ist — „choose a target" (Held ODER Creature), „choose a Creature", „choose a target you control", „choose another …".
+//     Zusätzlich muss es eine passende ANDERE Creature des Kontrolleurs geben (`kandidaten`): wählbar (nicht unwählbar/omni-immun) und, wo der Text es verlangt, mit Status.
+//   • Effekte, die eigentlich nur GEGNERISCHE Ziele wählen („a target your opponent controls": Nosferapple, Burning Skeleton, Ankylos, Death Knight, Reaper …), sind aufgenommen, sofern sie Creatures
+//     treffen können: die Seitenbeschränkung ist unter Infighting ausgesetzt (`engine._infightingAktiv`, in `promptDamageTarget`/`promptMultiTarget`); der Infighting-Nutzer wählt eine andere
+//     Creature des Kontrolleurs. Mehrfachwahlen („up to 2/3 targets", Mr. Jiggles, Assault Eagle, Land Sharks, Cute Hydra) nehmen dabei genau EIN Ziel.
+//   • Wiederholer (Elven Leader, Future Tech Mech, Skeleton Reaper) sind erlaubt: die erste gewählte Creature wird gemerkt (`festesZiel`), alle weiteren Wahlen gehen automatisch gegen sie.
+//   • Skeleton Bard: wählt der Infighting-Nutzer das Skelett; dessen kopierter Effekt läuft ebenfalls unter seiner Zielwahl, das Skelett selbst ist kein Ziel (`engine.fremdeZielwahlGast`).
+//   • Lovely Teddy: der Infighting-Nutzer leiht sich eine andere Creature (mit aktivem Effekt) des Teddy-Kontrolleurs. Analyzer: nur der Counter-Transfer — Ziel UND Anzahl bestimmt der
+//     Infighting-Nutzer. Guardian Beast Shu: der Infighting-Nutzer wählt die Creature, sucht Kopien in SEINEM Deck/seiner Ablage, zahlt die Löschkosten und bekommt sie auf die Hand;
+//     ohne passende Karten in Deck + Ablage ist Shu nicht einsetzbar.
+//   • Nicht aufgenommen: Effekte, die nur Helden, Karten/Zonen/Handkarten wählen; Opfer-/Sacrifice-Effekte und Effekte, die ZWEI Creatures verlangen (Infected Greatmaw, Green Dragoneer,
+//     Greatmaw Shark …); Spirit of the Forbidden Grimoire, Spirit of the Heart Bow (offen), die übrigen Guardian Beasts; Cardinal Beasts (unaffected) fallen von selbst heraus.
 //   Neue Creatures mit aktivem Zielwahl-Effekt hier eintragen (Name → Prädikat für die wählbare andere Creature; `ALLE` = jede).
 //
 //  ── Sonstiges ────────────────────────────────────────────────────────────
@@ -45,7 +51,7 @@ const hatStatus = (k, engine) => { try { return engine.getCleansableCreatureStat
 const hatSchaden = (k, engine) => { try { return engine.damageTakenThisTurn(k.counters) > 0; } catch { return false; } };
 
 /**
- * Name der Effekt-Creature → Prädikat `(kandidat, engine, wirkerInst) → boolean`: darf `kandidat` (eine ANDERE Creature desselben Kontrolleurs) vom aktiven Effekt gewählt werden?
+ * Name der Effekt-Creature → Prädikat `(kandidat, engine, wirkerInst, infightingSpieler) → boolean`: darf `kandidat` (eine ANDERE Creature desselben Kontrolleurs) vom aktiven Effekt gewählt werden?
  * Einträge ohne Bedingung: `ALLE`.
  */
 const WIRKUNGEN = {
@@ -60,6 +66,19 @@ const WIRKUNGEN = {
   'Sarcophagus of Sealed Magic': ALLE, 'Skeleton Archer': ALLE, 'Steam Dwarf Exterminator': ALLE, 'Suspicious Monster': ALLE, 'Zira Racer': ALLE,
   // ── „choose a different target / a target you control / another Creature you control" ──
   'Skeleton Healer': ALLE, 'Ballad Harpyformer': ALLE, 'Steam Dwarf Brewer': ALLE,
+  // ── eigentlich nur gegnerische Ziele: Seitenbeschränkung ausgesetzt (s. Kopf) ──
+  'Fruit Bat, Nosferapple': ALLE, 'Gigantisaur Ankylos': ALLE, 'Skeleton Reaper': ALLE,
+  'Burning Skeleton': (k, engine) => !k.counters?.burned && engine.canTargetForStatus(k, 'burned'),
+  'Skeleton Death Knight': (k, engine) => !k.counters?.negated && !k.counters?.cc_immune && engine.canTargetForStatus(k, 'negated'),
+  // ── Mehrfachwahlen (genau EIN Ziel) und Wiederholer (alle Wiederholungen gegen die eine Creature) ──
+  'Mr. Jiggles': ALLE, 'Assault Eagle': ALLE, 'Land Sharks': ALLE, 'Cute Hydra': ALLE, 'Elven Leader': ALLE, 'Future Tech Mech': ALLE,
+  // ── Sonderfälle ──
+  'Analyzer from the Cosmic Depths': ALLE,             // nur der Counter-Transfer (Ziel + Anzahl wählt der Infighting-Nutzer)
+  'Lovely Teddy': (k) => !k.faceDown && k.stolenBy == null && !!loadCardEffect(k.counters?._effectOverride || k.name)?.creatureEffect,   // leihen: nur Creatures mit aktivem Effekt
+  'Guardian Beast Shu': (k, engine, wirker, sucher) => {   // Kopien der Creature in Deck + Ablage des Infighting-Nutzers
+    const zaehle = loadCardEffect('Guardian Beast Shu')?.kopienZaehlen;
+    return typeof zaehle === 'function' && zaehle(engine, sucher, k.name).summe > 0;
+  },
   // ── mit Statusbedingung am Ziel ──
   'Glasowt': brennt,                                   // „a Burned target"
   'Mischief Militia - Bear Rider': gefroren,           // „a Frozen target"
@@ -95,7 +114,7 @@ const PFADE = {
 };
 
 /** Die ANDEREN Creatures, die der Kontrolleur von `inst` kontrolliert und die dessen Effekt wählen dürfte (Prädikat der Tabelle; unwählbar/omni-immun fällt heraus). */
-function kandidaten(engine, inst) {
+function kandidaten(engine, inst, pi) {
   const pred = WIRKUNGEN[inst.counters?._effectOverride || inst.name] || WIRKUNGEN[inst.name];
   if (!pred) return [];
   const besitzer = engine.kontrolleurVon(inst);
@@ -105,7 +124,7 @@ function kandidaten(engine, inst) {
     if (!k || k.id === inst.id || k.zone !== 'support' || k.faceDown) continue;
     try { if (engine.isOmniImmune(k, besitzer)) continue; } catch { /* ignore */ }
     let ok = false;
-    try { ok = !!pred(k, engine, inst); } catch { ok = false; }
+    try { ok = !!pred(k, engine, inst, pi); } catch { ok = false; }
     if (ok) out.push(t);
   }
   return out;
@@ -119,10 +138,10 @@ function geeignet(engine, pi, inst) {
   if (ktrl === pi || !engine.opponentsOf(pi).includes(ktrl)) return false;
   const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];
   if (!cd || !hasCardType(cd, 'Creature') || !engine.isChoosableAsCreature(inst, cd)) return false;
-  if (!engine.kreaturEffektFremdEinsetzbar(inst)) return false;      // aktiver Effekt, jetzt einsetzbar
+  if (!engine.kreaturEffektFremdEinsetzbar(inst, { infighting: pi })) return false;      // aktiver Effekt, jetzt einsetzbar (Infighting-Sicht: `ctx._infighting`)
   const pf = PFADE[inst.counters?._effectOverride || inst.name];
   if (pf && !pf.offen(engine, inst)) return false;                    // der Pfad MIT Zielwahl ist gesperrt/nicht zahlbar → bliebe nur ein Effekt ohne Zielwahl
-  return kandidaten(engine, inst).length > 0;
+  return kandidaten(engine, inst, pi).length > 0;
 }
 
 function geeigneteKreaturen(engine, pi) {

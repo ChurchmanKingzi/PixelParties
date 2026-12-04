@@ -45,10 +45,13 @@ test('spellPlayCondition: braucht eine gegnerische Creature, deren Effekt EINE a
   assert.equal(S.spellPlayCondition(allein.gs, 0, allein.e), false);
   const passt = neu(['Cannon Tower', 'Cavalry']);       // „choose a target and deal 150 damage" — Cavalry ist wählbar
   assert.equal(S.spellPlayCondition(passt.gs, 0, passt.e), true);
-  const nurGegner = neu(['Burning Skeleton', 'Cavalry']); // „choose a target YOUR OPPONENT controls" → das wäre der Infighting-Spieler: nicht aufgenommen
-  assert.equal(S.spellPlayCondition(nurGegner.gs, 0, nurGegner.e), false);
-  const mehrfach = neu(['Mr. Jiggles', 'Cavalry']);      // „up to 2 targets" → nicht EXAKT eine
-  assert.equal(S.spellPlayCondition(mehrfach.gs, 0, mehrfach.e), false);
+  const nurGegner = neu(['Burning Skeleton', 'Cavalry']); // „choose a target YOUR OPPONENT controls": Seitenbeschränkung ausgesetzt → eine andere Creature des Besitzers reicht
+  assert.equal(S.spellPlayCondition(nurGegner.gs, 0, nurGegner.e), true);
+  const mehrfach = neu(['Mr. Jiggles', 'Cavalry']);      // „up to 2 targets": unter Infighting genau EIN Ziel
+  assert.equal(S.spellPlayCondition(mehrfach.gs, 0, mehrfach.e), true);
+  const brennt = neu(['Burning Skeleton', 'Cavalry']);   // Statusbedingung: schon brennende Creature ist kein Ziel
+  brennt.inst[1].counters.burned = true;
+  assert.equal(S.spellPlayCondition(brennt.gs, 0, brennt.e), false);
   const ohneEffekt = neu(['Treasure Skeleton', 'Cavalry']); // aktiver Effekt ohne Zielwahl
   assert.equal(S.spellPlayCondition(ohneEffekt.gs, 0, ohneEffekt.e), false);
 });
@@ -148,4 +151,101 @@ test('Pfad mit Zielwahl gesperrt/nicht zahlbar → Creature nicht geeignet (Harp
   assert.equal(S.spellPlayCondition(b.gs, 0, b.e), true);
   b.gs.players[1].damageLocked = true;
   assert.equal(S.spellPlayCondition(b.gs, 0, b.e), false);
+});
+
+// ── Erweiterte Abdeckung: Seitenbeschränkung ausgesetzt, Mehrfachwahl = 1 Ziel, Wiederholer, Bard, Teddy, Analyzer, Shu ──
+
+test('Seitenbeschränkung ausgesetzt: Burning Skeleton („target your opponent controls") brennt eine ANDERE Creature des Besitzers', async () => {
+  const t = neu(['Burning Skeleton', 'Cavalry']);
+  const [skel, kav] = t.inst;
+  let angeboten = null, gefragt = null;
+  t.e._getCpuTargetResponse = async (ziele, cfg, p) => { angeboten = ziele.map(z => z.id); gefragt = p; return [ziele[0].id]; };
+  await S.hooks.onPlay(ctxFuer(t.e, t.gs, () => eintrag(skel)));
+  assert.equal(gefragt, 0, 'der Infighting-Spieler wählt');
+  assert.deepEqual(angeboten, [eintrag(kav).id], 'nur die andere Creature des Besitzers — keine Helden, nicht der Skeleton selbst');
+  assert.ok(kav.counters.burned, 'die gewählte Creature brennt');
+});
+
+test('Mehrfachwahl (Mr. Jiggles „up to 2 targets") nimmt unter Infighting genau EIN Ziel', async () => {
+  const t = neu(['Mr. Jiggles', 'Cavalry', 'Cavalry']);
+  let cfgGesehen = null;
+  t.e._getCpuTargetResponse = async (ziele, cfg) => { cfgGesehen = cfg; return ziele.map(z => z.id); };
+  await S.hooks.onPlay(ctxFuer(t.e, t.gs, () => eintrag(t.inst[0])));
+  assert.equal(cfgGesehen.maxTotal, 1, 'höchstens ein Ziel');
+});
+
+test('Wiederholer: die erste Wahl wird gemerkt, alle weiteren Treffer gehen automatisch gegen dieselbe Creature (Skeleton Reaper)', async () => {
+  const t = neu(['Skeleton Reaper', 'Cavalry', 'Cavalry']);
+  let fragen = 0;
+  t.e._getCpuTargetResponse = async (ziele) => { fragen++; return [ziele[0].id]; };
+  const andere = t.inst[2];
+  await S.hooks.onPlay(ctxFuer(t.e, t.gs, () => eintrag(t.inst[0])));
+  assert.equal(fragen, 1, 'nur EINE Zielwahl, die Wiederholung nutzt die gewählte Creature');
+  assert.ok(t.e.cardInstances.includes(andere), 'die zweite Cavalry bleibt unberührt');
+});
+
+test('Skeleton Bard: der kopierte Skeleton-Effekt läuft unter der Zielwahl des Infighting-Nutzers; das kopierte Skelett ist kein Ziel', async () => {
+  const t = neu(['Skeleton Bard', 'Burning Skeleton', 'Cavalry']);
+  const [bard, skel, kav] = t.inst;
+  const angeboten = [], gefragt = [];
+  t.e._getCpuTargetResponse = async (ziele, cfg, p) => { angeboten.push(ziele.map(z => z.id)); gefragt.push(p); return [ziele[0].id]; };
+  assert.equal(S.spellPlayCondition(t.gs, 0, t.e), true);
+  await S.hooks.onPlay(ctxFuer(t.e, t.gs, () => eintrag(bard)));
+  assert.deepEqual(gefragt, [0, 0], 'beide Wahlen trifft der Infighting-Spieler');
+  assert.deepEqual(angeboten[0], [eintrag(skel).id], 'Bard: das Skelett');
+  assert.deepEqual(angeboten[1], [eintrag(kav).id], 'kopierter Effekt: nur die andere Creature (weder Bard noch das Skelett selbst)');
+  assert.ok(kav.counters.burned);
+});
+
+test('Lovely Teddy: der Infighting-Spieler leiht sich eine andere Creature (mit aktivem Effekt) des Teddy-Kontrolleurs', async () => {
+  const t = neu(['Lovely Teddy', 'Cannon Tower', 'Archer']);
+  const [teddy, turm, kav] = t.inst;
+  let angeboten = null, gefragt = null;
+  t.e._getCpuTargetResponse = async (ziele, cfg, p) => { angeboten = ziele.map(z => z.id); gefragt = p; return [ziele[0].id]; };
+  assert.equal(S.spellPlayCondition(t.gs, 0, t.e), true);
+  await S.hooks.onPlay(ctxFuer(t.e, t.gs, () => eintrag(teddy)));
+  assert.equal(gefragt, 0);
+  assert.deepEqual(angeboten, [eintrag(turm).id], 'nur eine andere Creature mit aktivem Effekt');
+  assert.equal(turm.counters._teddyLeihe?.by, 0, 'der Infighting-Spieler ist der Leihende');
+  assert.equal(kav.counters._teddyLeihe, undefined);
+  const nurTeddy = neu(['Lovely Teddy', 'Archer']);
+  assert.equal(S.spellPlayCondition(nurTeddy.gs, 0, nurTeddy.e), false, 'keine andere Creature mit aktivem Effekt');
+});
+
+test('Analyzer: nur der Counter-Transfer — der Infighting-Spieler wählt die Ziel-Creature UND die Anzahl', async () => {
+  const { addChangeCounters } = require('../cards/effects/_cosmic-shared');
+  const t = neu(['Analyzer from the Cosmic Depths', 'Cavalry']);
+  const [an, kav] = t.inst;
+  assert.equal(S.spellPlayCondition(t.gs, 0, t.e), false, 'ohne Counter nicht einsetzbar');
+  addChangeCounters(t.e, an, 3);
+  assert.equal(S.spellPlayCondition(t.gs, 0, t.e), true);
+  let zaehlerGefragt = null, zielGefragt = null;
+  t.e.promptGeneric = async (p, cfg) => { zaehlerGefragt = p; return { optionId: '2' }; };
+  t.e._getCpuTargetResponse = async (ziele, cfg, p) => { zielGefragt = p; return [ziele[0].id]; };
+  await S.hooks.onPlay(ctxFuer(t.e, t.gs, () => eintrag(an)));
+  assert.equal(zaehlerGefragt, 0, 'die Anzahl bestimmt der Infighting-Spieler');
+  assert.equal(zielGefragt, 0);
+  assert.equal(kav.counters.changeCounter, 2);
+  assert.equal(an.counters.changeCounter, 1);
+});
+
+test('Guardian Beast Shu: sucht Kopien in Deck/Ablage des INFIGHTING-Spielers, der die Löschkosten zahlt; ohne passende Karten nicht einsetzbar', async () => {
+  const t = neu(['Guardian Beast Shu', 'Cavalry']);
+  const [shu, kav] = t.inst;
+  t.gs.players[1].discardPile = ['X1', 'X2', 'X3', 'X4'];
+  t.gs.players[1].mainDeck = ['Cavalry'];          // Kopie beim BESITZER zählt nicht
+  assert.equal(S.spellPlayCondition(t.gs, 0, t.e), false, 'keine Kopie beim Infighting-Spieler');
+  t.gs.players[0].mainDeck = ['Cavalry', 'Y'];
+  assert.equal(S.spellPlayCondition(t.gs, 0, t.e), true);
+  let wahlVon = null;
+  t.e.promptGeneric = async (p, cfg) => {
+    if (cfg.type === 'cardGalleryMulti') { wahlVon = p; return { selectedIndices: [0, 1, 2, 3] }; }
+    return { confirmed: true };
+  };
+  t.e._getCpuTargetResponse = async (ziele) => [ziele[0].id];
+  await S.hooks.onPlay(ctxFuer(t.e, t.gs, () => eintrag(shu)));
+  assert.equal(wahlVon, 0, 'der Infighting-Spieler wählt die zu löschenden Karten');
+  assert.ok(t.gs.players[0].hand.includes('Cavalry'), 'die Kopie kommt auf die Hand des Infighting-Spielers');
+  assert.equal(t.gs.players[1].hand.includes('Cavalry'), false);
+  assert.equal(t.gs.players[1].mainDeck.includes('Cavalry'), true, 'das Deck des Besitzers bleibt unberührt');
 });

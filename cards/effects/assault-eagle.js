@@ -169,7 +169,8 @@ module.exports = {
 
     // ② „Then, your opponent may choose up to the same number of targets": der Gegner waehlt — auch das Eagle
     // selbst ist ein erlaubtes Ziel.
-    const answer = await ctx.promptMultiTarget({
+    // ★ INFIGHTING (fremde Zielwahl): der Infighting-Spieler hat die EINE Creature schon gewählt — die freie „Antwort" des Gegners (beliebige Ziele) entfällt.
+    const answer = engine._infightingAktiv(pi) ? [] : await ctx.promptMultiTarget({
       chooser: oppPi,
       types: ['hero', 'creature'],
       side: 'any',

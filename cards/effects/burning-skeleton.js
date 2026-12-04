@@ -25,6 +25,7 @@ module.exports = {
   requiresTarget: true,
 
   canActivateCreatureEffect(ctx) {
+    if (ctx._infighting) return true;   // Infighting: die Ziele (andere Creatures des Besitzers, nicht brennend) prüft die Karte „Infighting" selbst
     const oi = ctx._engine.opponentOf(ctx.cardOwner);
     const engine = ctx._engine;
     const oppPs = engine.gs.players[oi];

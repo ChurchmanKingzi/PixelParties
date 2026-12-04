@@ -315,7 +315,7 @@ function ruecklegenGeloeschteAblagekarten(engine, geloescht) {
  */
 async function promptAndDeleteFromBothDiscards(ctx, opts = {}) {
   const engine = ctx?._engine;
-  const pi = ctx?.cardOwner;
+  const pi = opts.waehler ?? ctx?.cardOwner;   // `opts.waehler`: Infighting (Guardian Beast Shu) — der Infighting-Spieler waehlt und bezahlt die Loeschkosten
   if (engine == null || pi == null) return null;
 
   const totalAvailable = (engine.gs.players[0]?.discardPile?.length || 0)
