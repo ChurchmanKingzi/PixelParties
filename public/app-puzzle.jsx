@@ -3781,6 +3781,7 @@ function PuzzleCreator() {
     };
     if (st.scope === 'hero') return ziel.zt === 'hero';
     if (st.scope === 'oppHero') return ziel.zt === 'hero' && ziel.si === 1;
+    if (st.scope === 'jackHero') return ziel.zt === 'hero' && p?.heroes?.[ziel.hi]?.name === 'Jack, the Crooked Killer';
     if (st.scope === 'equipSummoningInstructions') return karteInZone() === 'Summoning Instructions';
     if (st.scope === 'creature') {
       const n = karteInZone();
@@ -3859,6 +3860,11 @@ function PuzzleCreator() {
       tooltip: 'Heal Reversed: any healing this target would receive deals damage instead.' },
     { key: 'untargetable', label: '👻 Untargetable', color: '#9ba3ca', scope: 'creature',
       tooltip: 'Untargetable: cannot be chosen as a target by Attacks, Spells, or Creature effects.' },
+    // Jack, the Crooked Killer: sein Kill-Schutz (beides gegenseitig ausschliessend; der Server macht daraus den `_targetBlockers`-Eintrag). „Alle" trumpft „nur Creature".
+    { key: 'jack_schutz_creature', label: '🐾 Hidden from Creatures', color: '#9ba3ca', scope: 'jackHero', schliesstAus: ['jack_schutz_alle'],
+      tooltip: 'Jack\'s protection (after defeating a non-Hero target): cannot be chosen by the opponent\'s Creature effects until the beginning of its controller\'s next turn. Excludes the other Jack protection.' },
+    { key: 'jack_schutz_alle', label: '🥷 Hidden from All', color: '#ac87de', scope: 'jackHero', schliesstAus: ['jack_schutz_creature'],
+      tooltip: 'Jack\'s protection (after defeating a Hero): cannot be chosen by ANY cards or effects until the beginning of its controller\'s next turn. Excludes the other Jack protection.' },
     // v723: kein echter Status, sondern eine Herkunftsangabe — die
     // Kreatur gehoert urspruenglich der Gegenseite (`originalOwner`),
     // so wie nach einem Dark Gear. Bewusst OHNE Badge, im Spiel ist
@@ -5785,6 +5791,7 @@ function PuzzleCreator() {
                         if (st.stacks) { next[st.key] = active ? undefined : { stacks: st.stackMin || 1 }; }
                         else { next[st.key] = active ? undefined : true; }
                         if (!next[st.key]) delete next[st.key];
+                        if (next[st.key] && st.schliesstAus) for (const k of st.schliesstAus) delete next[k];   // gegenseitig ausschliessend (Jack)
                         return next;
                       })}>
                         {st.label}

@@ -9167,6 +9167,17 @@ function doppelFilterAnwenden(karten, wert) {
 // ★★ v1192: Abzeichen fuer `hero._targetBlockers` (Engine v1191) —
 // Zielregeln von Karten, die nicht mehr auf dem Brett liegen. Je Karte
 // ein Eintrag; fehlt einer, wird still kein Abzeichen gezeigt.
+// Jack, the Crooked Killer (Kill-Schutz, bis zum Beginn des naechsten eigenen Zuges). Zwei Arten der Unwaehlbarkeit; `omni` = gilt fuer ALLE Karten und Effekte.
+const JACK_BADGE_CREATURE = {
+  icon: '🐾', omni: false,
+  tooltip: 'Hidden from Creatures: Cannot be chosen by the opponent\'s Creature effects until the beginning of its controller\'s next turn. '
+    + 'Can still be hit by effects that do not choose.',
+};
+const JACK_BADGE_ALLE = {
+  icon: '🥷', omni: true,
+  tooltip: 'Hidden from All: Cannot be chosen by any cards or effects — not even by its own controller — until the beginning of its controller\'s next turn, '
+    + 'even if it is the only legal target. Can still be hit by effects that do not choose.',
+};
 const TARGET_BLOCKER_BADGES = {
   'Dive Down': {
     icon: '🫧',
@@ -9180,6 +9191,11 @@ const TARGET_BLOCKER_BADGES = {
     tooltip: 'Stealthy Pursuit: Cannot be chosen by the opponent\'s cards or effects '
       + 'while its controller has another Hero that can be chosen by them. Can still be hit '
       + 'by effects that do not choose. Until the end of its controller\'s next turn.',
+  },
+  // Jack, the Crooked Killer: ZWEI Betriebsarten im selben Eintrag (`alle`). „Alle" (Held besiegt) trumpft „nur Creature-Effekte": gilt eines von beiden, steht genau EIN Abzeichen,
+  // und das Creature-Abzeichen erscheint gar nicht erst, solange ein Allschutz anliegt (`TARGET_BLOCKER_BADGES_ALLE`).
+  'Jack, the Crooked Killer': {
+    variante: (e) => (e && e.alle ? JACK_BADGE_ALLE : JACK_BADGE_CREATURE),
   },
   // Perfect Disguise (Hero): Zielschutz als Eintrag am Helden (Regel im Skript, `blocksTargeting`)
   'Perfect Disguise': {
@@ -9680,15 +9696,21 @@ function StatusBadges({ statuses, counters, buffs, isHero, player, cardName, isO
   // Eintrag nennt nur den Kartennamen; Symbol und Text stehen hier, an
   // EINER Stelle fuer alle kuenftigen Karten dieser Bauart.
   if (Array.isArray(s._targetBlockers)) {
+    const _bb = (e) => { const b = TARGET_BLOCKER_BADGES[e?.card]; return b && b.variante ? b.variante(e) : b; };
+    const _hatOmni = s._targetBlockers.some(e => _bb(e)?.omni);   // Omni-Unwaehlbarkeit trumpft die reine Creature-Unwaehlbarkeit
     for (const eintrag of s._targetBlockers) {
-      const beschreibung = TARGET_BLOCKER_BADGES[eintrag?.card];
+      const beschreibung = _bb(eintrag);
       if (!beschreibung) continue;
+      if (beschreibung.omni === false && _hatOmni) continue;
       badges.push({
         key: 'blocker-' + eintrag.card, icon: beschreibung.icon,
         tooltip: beschreibung.tooltip,
       });
     }
   }
+  // Jack (Puzzle-Editor): die Pseudo-Status zeigen vor dem Start dasselbe Abzeichen wie der spaetere `_targetBlockers`-Eintrag; „alle" trumpft „Creature".
+  if (s.jack_schutz_alle) badges.push({ key: 'blocker-jack', icon: JACK_BADGE_ALLE.icon, tooltip: JACK_BADGE_ALLE.tooltip });
+  else if (s.jack_schutz_creature) badges.push({ key: 'blocker-jack', icon: JACK_BADGE_CREATURE.icon, tooltip: JACK_BADGE_CREATURE.tooltip });
   // v724 (Thicket): harte Unwaehlbarkeit fuer BEIDE Seiten — im
   // Gegensatz zum weichen `untargetable` darueber gibt es hier kein
   // „ausser es ist das einzige Ziel"-Ventil.
