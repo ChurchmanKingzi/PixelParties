@@ -298,12 +298,12 @@ TALK("georgie", "classes", {
     IF((s) => s.day === 3 && s.minutes < 870, GE(`"The Club Fair is this afternoon, on the Quad. Half past two." It is written on the back of her hand, very small. "Thandi says I may go if I stay where she can see the fountain."`)),
     IF((s) => s.day === 5 && s.minutes < 1140, GE(`"Your Commons has a bonfire tonight. Branden's allowed till half past eight." A careful pause. "I'm doing my verbs. It's fine. I'd only have said sorry to the fire."`)),
     { choice: [
-      OPT(`"Next time, put your hand up halfway. Halfway counts."`, [
-        GE(`"Halfway." She tries it, a few inches above her knee. "…That's not a rule." Then, very quietly: "I might."`),
-        AFF("georgie", 1, "Gave her a halfway")]),
       OPT(`"Just shout it out next time. Nobody bites."`, [
         GE(`"It isn't biting." Very quietly, more to Ember than to you. "It's everybody turning round at once."`),
         AFF("georgie", -1, "Told me to just shout it out")]),
+      OPT(`"Next time, put your hand up halfway. Halfway counts."`, [
+        GE(`"Halfway." She tries it, a few inches above her knee. "…That's not a rule." Then, very quietly: "I might."`),
+        AFF("georgie", 1, "Gave her a halfway")]),
       OPT(`"What was the question?"`, [
         GE(`"Whether you may respond to a response. You may. It resolves last in, first out." It comes out crisp and exact, without a single um.`),
         N("She blinks, as if she had heard somebody else say it.")])
@@ -324,11 +324,11 @@ TALK("georgie", "club_fair", {
         GE(`"So they know it's me."`),
         AFF("georgie", 1, "Talked her into the comets"),
         NOTE("georgie", "Signed up for the Astronomy Club. Thandi will sign her out for it, and come too.")]),
+      OPT(`"Did anyone try to recruit you for cards?"`, [
+        GE(`"Four clubs. I said I already play cards." A pause. "One of them laughed. I don't think I said anything funny."`)]),
       OPT(`"Astronomy's a bit quiet, isn't it? Pick something with people in it."`, [
         GE(`"…Quiet is why." She does not look up from the sheet. "Everything else has people in it already."`),
-        AFF("georgie", -1, "Wanted me somewhere loud")]),
-      OPT(`"Did anyone try to recruit you for cards?"`, [
-        GE(`"Four clubs. I said I already play cards." A pause. "One of them laughed. I don't think I said anything funny."`)])
+        AFF("georgie", -1, "Wanted me somewhere loud")])
     ] }
   ],
   again: [GE(`"There's a comet in the spring. The sign said so. I'll be fifteen."`)]
@@ -363,14 +363,14 @@ TALK("georgie", "town", {
     LEARN("jessica_x_town_with_georgie", "jessica_8"),
     GE(`"Thandi wrote it in the book: 'Café, with J. Montclair.'" Quietly delighted. "I've never been in the book with somebody before."`),
     { choice: [
-      OPT(`"Have you been to the card shop yet?"`, [
-        GE(`"The Sleeve & Binder. Yes." Her eyes go bright. "They have sleeves with dragons on. Green ones. I bought two packets with my own money, and one is for Ember, even though he can't play."`),
-        LEARN("georgie_like_7"),
-        NOTE("georgie", "Bought green dragon sleeves at the Sleeve & Binder; one packet is for Ember.")]),
       OPT(`"Look at you, the famous one. Sign my napkin?"`, [
         N("You push a paper napkin across the table. Two people at the next table look round to see why."),
         GE(`"Please don't." Barely audible, and already pink. "Now they're looking."`),
         AFF("georgie", -1, "Made people look")], { when: (s) => s.day === 6 }),
+      OPT(`"Have you been to the card shop yet?"`, [
+        GE(`"The Sleeve & Binder. Yes." Her eyes go bright. "They have sleeves with dragons on. Green ones. I bought two packets with my own money, and one is for Ember, even though he can't play."`),
+        LEARN("georgie_like_7"),
+        NOTE("georgie", "Bought green dragon sleeves at the Sleeve & Binder; one packet is for Ember.")]),
       OPT(`"Want some company until she's back?"`, [
         N("You sit. For a while she says nothing, and neither do you; it is one of the more comfortable silences of the week."),
         GE(`"…That was nice. You didn't ask me anything about being good."`),
@@ -401,11 +401,11 @@ TALK("georgie", "beach", {
         GE(`"Nobody asks how. They only ask how old I am."`),
         LEARN("georgie_like_5", "georgie_dislike_1"),
         AFF("georgie", 2, "Asked her to explain a line of play")]),
+      OPT(`"Your nose is going pink."`, [
+        GE(`"Pippa put the cream on. Ember's fine; he's in the shade." She pulls the hat down a little further, solemn. "Dragons don't burn. It's a known fact."`)]),
       OPT(`"Go easy on them, small fry."`, [
         GE(`"I'm fourteen." Not cross; exact, the way she reports a ruling. "Small fry is for fish." She turns back to the table, sitting a little straighter than before.`),
-        AFF("georgie", -1, "Called me small fry")]),
-      OPT(`"Your nose is going pink."`, [
-        GE(`"Pippa put the cream on. Ember's fine; he's in the shade." She pulls the hat down a little further, solemn. "Dragons don't burn. It's a known fact."`)])
+        AFF("georgie", -1, "Called me small fry")])
     ] }
   ],
   again: [GE(`"Another one wants a game." She looks almost happy about it. "A lifeguard. She says I'm not allowed to beat her in her own cove."`)]
@@ -471,16 +471,16 @@ TALK("jessica", "evening1", {
     LEARN("jessica_x_placement", "jessica_x_respectable"),
     JE(`"Supper in the Tower is served at seven by a man named Aldous, who pours your water as if it were a confession." A slight lift of the brows. "And yours? I hear the Commons eat at one table, with shouting."`),
     { choice: [
+      OPT(`"Seven o'clock and a man who pours your water. Must be nice."`, [
+        JE(`"It is very nice." The temperature drops by perhaps a degree. "People generally say it in that tone just before they ask me to pay for something, Mr. Vance. I had hoped you would be the exception."`),
+        LEARN("jessica_dislike_3"),
+        AFF("jessica", -1, "Said 'must be nice'")]),
       OPT(`"Come down one evening and see for yourself."`, [
         // Die Regel (Tag, Uhrzeit, Plan) kennt Rowan schon von der Fähre (chat_jessica, isle_jessica: jessica_like_1)
         IF((s) => !KNOWS(s, "jessica_like_1"), JE(`"An invitation." She considers it the way she would consider a brooch. "Name a day and a time, Mr. Vance, and I shall consider it properly. Casual offers I only ever forget."`)),
         IF((s) => KNOWS(s, "jessica_like_1"), JE(`"An invitation." She considers it the way she would consider a brooch. "You know my terms, Mr. Vance. When you have a day and a time, bring them, and I shall consider it properly."`)),
         AFF("jessica", 1, "Very nearly invited me properly"),
         NOTE("jessica", "Likes to be invited properly: a day, a time, a plan."), LEARN("jessica_like_1")]),
-      OPT(`"Seven o'clock and a man who pours your water. Must be nice."`, [
-        JE(`"It is very nice." The temperature drops by perhaps a degree. "People generally say it in that tone just before they ask me to pay for something, Mr. Vance. I had hoped you would be the exception."`),
-        LEARN("jessica_dislike_3"),
-        AFF("jessica", -1, "Said 'must be nice'")]),
       OPT(`"That's a lovely brooch."`, [
         JE(`"This is Clémence." She touches the little enamel bird at her collar. "She has been to the opera nineteen times and fallen asleep at every one. Thank you for asking after her."`),
         AFF("jessica", 1, "Noticed Clémence"),
@@ -506,13 +506,13 @@ TALK("jessica", "day2", {
         JE(`"Ms. Laurent. She said composure on camera is a profession, not a temperament." She writes nothing down; she simply looks as if she has. "I had always been told it was a duty."`),
         NOTE("jessica", "Took Ms. Laurent's line to heart: composure on camera is a profession."), LEARN("jessica_x_composure"),
         JE(`"And Professor Santángel said the ladder forgives everything except not playing. I believed him. He did not look like a forgiving man."`)], { when: ORDONE }),
-      OPT(`"She can't hide behind you forever, you know."`, [
-        JE(`"No. Only until she chooses not to." Pleasantly, and one degree cooler. "That choice is hers, Mr. Vance. Not yours, and not the Quad's."`),
-        AFF("jessica", -1, "Presumed to know best about Georgie")], { when: MET_("georgie") }),
       OPT(`"You made a good wall."`, [
         JE(`"How lovely." It is, unmistakably, the amused one of its meanings. "No one has ever called me a wall. I shall have it engraved."`),
         LEARN("jessica_habit"),
-        AFF("jessica", 1, "Called me a good wall")])
+        AFF("jessica", 1, "Called me a good wall")]),
+      OPT(`"She can't hide behind you forever, you know."`, [
+        JE(`"No. Only until she chooses not to." Pleasantly, and one degree cooler. "That choice is hers, Mr. Vance. Not yours, and not the Quad's."`),
+        AFF("jessica", -1, "Presumed to know best about Georgie")], { when: MET_("georgie") })
     ] }
   ],
   again: [JE(`"Mr. Vance. You will forgive me; I am writing a letter, and the lady it is for reads every word for tone."`)]
@@ -547,12 +547,12 @@ TALK("jessica", "club_fair", {
     JE(`"Miss Calloway has offered me a segment. 'Five minutes of you being posh about the ladder' was the proposal. I declined." The faintest smile. "She is treating my refusal as an opening offer."`),
     LEARN("bex_x_wants_jessica"),
     { choice: [
-      OPT(`"Take it. You'd be good."`, [
-        JE(`"I should be very good." Simply. "That is the difficulty. One should never be very good at a thing one was only doing to be polite."`),
-        AFF("jessica", 1, "Took me seriously")]),
       OPT(`"'Posh about the ladder'? She's not wrong."`, [
         JE(`"How candid." She lets the silence sit exactly long enough for you to hear it. "Miss Calloway, at least, put it as a proposal."`),
         AFF("jessica", -1, "Agreed that I am posh")]),
+      OPT(`"Take it. You'd be good."`, [
+        JE(`"I should be very good." Simply. "That is the difficulty. One should never be very good at a thing one was only doing to be polite."`),
+        AFF("jessica", 1, "Took me seriously")]),
       OPT(`"Make her ask properly."`, [
         JE(`"Mr. Vance." Something warms at once. "You have been listening. A time, a place and a reason. If she comes with all three, I shall say yes."`),
         LEARN("jessica_like_1"),
@@ -573,15 +573,15 @@ TALK("jessica", "bonfire", {
         JE(`"…You will, too. I can tell." She turns the stick a little toward the fire. "Very well. If the shell comes my way, I shall not pass it on."`),
         AFF("jessica", 1, "Said he would listen"),
         NOTE("jessica", "At the Bonfire Mixer she decided to hold the talking shell, if it came her way.")]),
+      OPT("Show her how to toast it.", [
+        N("You turn her wrist an inch toward the embers. The marshmallow goes gold, then brown, and does not catch."),
+        JE(`"Oh." Real surprise. "It is quite good. I shall not tell my mother."`),
+        AFF("jessica", 1, "Taught me the marshmallow")]),
       OPT("Take the stick out of her hand and do it for her.", [
         N("You take the toasting stick from her fingers before she has quite decided to give it to you."),
         JE(`"Mr. Vance." Quite gently, and quite cool. "I had not yet asked." She lets you finish the marshmallow, and does not eat it.`),
         LEARN("jessica_dislike_1"),
-        AFF("jessica", -1, "Took it out of my hands")], { when: (s) => s.day === 5 }),
-      OPT("Show her how to toast it.", [
-        N("You turn her wrist an inch toward the embers. The marshmallow goes gold, then brown, and does not catch."),
-        JE(`"Oh." Real surprise. "It is quite good. I shall not tell my mother."`),
-        AFF("jessica", 1, "Taught me the marshmallow")])
+        AFF("jessica", -1, "Took it out of my hands")], { when: (s) => s.day === 5 })
     ] },
     { jump: "done" },
     { label: "after" },
@@ -634,12 +634,12 @@ TALK("jessica", "beach", {
     JE(`"The cove is having its beach day. I sent my regards by Georgie, in a very large hat."`),
     JE(`"Sand gets into the clasp of a bracelet and stays for a fortnight. I have lost an afternoon to sand before." A small shrug of one shoulder. "I am told I should lose one again sometime. On purpose."`),
     { choice: [
-      OPT(`"Next time I'll come and fetch you. With a time and a place."`, [
-        JE(`"And a towel." Dry. "And a chair. Then we shall see."`),
-        AFF("jessica", 1, "Offered to fetch me properly")]),
       OPT(`"It's only sand. Don't be so precious."`, [
         JE(`"Precious." She tries the word as if it were a stone in her shoe. "I shall add it to the list of things I have been called by people who have never lost a bracelet."`),
         AFF("jessica", -1, "Called me precious")]),
+      OPT(`"Next time I'll come and fetch you. With a time and a place."`, [
+        JE(`"And a towel." Dry. "And a chair. Then we shall see."`),
+        AFF("jessica", 1, "Offered to fetch me properly")]),
       OPT(`"Georgie's winning down there."`, [
         JE(`"Of course she is." Fondly, entirely without surprise. "Did anyone put cream on her nose?"`),
         N("You tell her Pippa did."),
@@ -661,15 +661,15 @@ TALK("jessica", "week2", {
     { choice: [
       OPT(`"Nine places. You should celebrate."`, [
         JE(`"With what, a parade?" Amused. "I shall have a cup of tea at precisely the correct temperature. It is the most dissolute thing I know how to do."`)]),
-      OPT(`"Must be hard, being watched all the time up there."`, [
-        JE(`"Is it?" Pleasantly, and a little cooler. "Pity keeps less well than tea, Mr. Vance. Please don't trouble yourself to bring me any."`),
-        LEARN("jessica_dislike_4"),
-        AFF("jessica", -1, "Pitied me")]),
       OPT(`"Why tell nobody?"`, [
         JE(`"Because it is nobody's business but the ladder's, and the ladder is very discreet." A pause. "And because if I am going to be watched, I should like it to be for something I chose."`),
         JE(`"Besides, Mr. Prospero will have told everyone by lunch. He has a graph."`),
         AFF("jessica", 1, "Asked why"),
-        NOTE("jessica", "Would rather be watched for something she chose than for what she was sent here to be."), LEARN("jessica_x_respectable")])
+        NOTE("jessica", "Would rather be watched for something she chose than for what she was sent here to be."), LEARN("jessica_x_respectable")]),
+      OPT(`"Must be hard, being watched all the time up there."`, [
+        JE(`"Is it?" Pleasantly, and a little cooler. "Pity keeps less well than tea, Mr. Vance. Please don't trouble yourself to bring me any."`),
+        LEARN("jessica_dislike_4"),
+        AFF("jessica", -1, "Pitied me")])
     ] }
   ],
   again: [JE(`"Mr. Vance. Still nine places. I have checked twice, which is once more than is dignified."`)]
@@ -759,14 +759,14 @@ TALK("anni", "evening1", {
     AN(`"Supper was at seven. I had eaten earlier." Quickly, the way a person says a thing she has said before.`),
     LEARN("anni_10"),
     { choice: [
+      OPT(`"Eaten earlier? You should still have something."`, [
+        AN(`"I said I had eaten." The flush, and then nothing at all. She smooths the tape flat with her thumb, twice. "Good night, Mr. Vance."`),
+        AFF("anni", -1, "Commented on my supper")]),
       OPT(`"Need a hand with the tape?"`, [
         N("You hold the corner. She smooths the tape down along all four edges, twice."),
         AN(`"Thank you." A pause. "Four people on this floor have already asked me whether I am a prefect. I am not. Nobody asked me to be. That is not the same as nobody needing one."`),
         AFF("anni", 1, "Held the corner"),
         NOTE("anni", "Has appointed herself monitor of the Spectral first-year floor, and walks the corridor at ten each night.")]),
-      OPT(`"Eaten earlier? You should still have something."`, [
-        AN(`"I said I had eaten." The flush, and then nothing at all. She smooths the tape flat with her thumb, twice. "Good night, Mr. Vance."`),
-        AFF("anni", -1, "Commented on my supper")]),
       OPT(`"Half past ten? On the first night?"`, [
         AN(`"Especially on the first night." Crisp. "On the first night people decide what kind of floor it is going to be. Somebody has to decide it on purpose."`)]),
       OPT(`"How is the Tower's first night going?"`, [
@@ -791,13 +791,13 @@ TALK("anni", "day2", {
         AFF("anni", 1, "Took the misprint seriously")], { when: ORDONE }),
       OPT(`"Does anyone read page nine?"`, [
         AN(`"Now two of us do." Not quite a joke. Very nearly.`)], { when: ORDONE }),
-      OPT(`"Informed the council? About one word? Bit of a snitch move."`, [
-        AN(`"It is not a snitch move. It is a correction." The pen clicks twice. "A snitch reports people. I reported a word. The word will not mind."`),
+      OPT(`"You brought your own copy?"`, [
+        AN(`"Somebody ought to check that what is read aloud is what is written down." The pen clicks once. "It usually is. I should like to know for certain."`)], { when: (s) => !ORDONE(s) }),
+      OPT(`"You told the council? Did whoever wrote it get in trouble?"`, [
+        AN(`"Nobody is in trouble. It is a correction." The pen clicks twice. "People always ask who got in trouble. As though that were the point of me."`),
         N("A flush climbs her neck, and she writes something down rather firmly."),
         LEARN("anni_dislike_2"),
-        AFF("anni", -2, "Called me a snitch")], { when: ORDONE }),
-      OPT(`"You brought your own copy?"`, [
-        AN(`"Somebody ought to check that what is read aloud is what is written down." The pen clicks once. "It usually is. I should like to know for certain."`)], { when: (s) => !ORDONE(s) })
+        AFF("anni", -1, "Asked who got in trouble")], { when: ORDONE })
     ] }
   ],
   again: [AN(`"The council has acknowledged receipt." She seems more pleased by this than by her rank.`, { when: ORDONE }), AN(`"Nine o'clock. I intend to be seated by a quarter to."`, { when: (s) => !ORDONE(s) })]
@@ -830,16 +830,15 @@ TALK("anni", "club_fair", {
     AN(`"Mondays, seven o'clock, Seminar Room 2B. 'Bring a ruling you got wrong.'" She reads the sign aloud like a summons. "I have several candidates. That is itself a finding."`),
     LEARN("anni_x_judge_circle"),
     { choice: [
-      OPT(`"Bring the one from the ferry."`, [
-        AN(`"Which one from the —" She stops. The flush climbs from the collar to the ears. "…I miscounted the collars. By one. It was you, without a jacket. I had not decided whether you counted."`),
-        AFF("anni", 1, "Remembered the ferry"),
-        NOTE("anni", "Miscounted the collars on the ferry by one: you, without a jacket."), LEARN("anni_x_collar_count"), TELL("anni", "rowan_x_no_jacket")],
-        { when: (s) => !!(s.scenesDone && s.scenesDone["ferry_anni"]) }),   // setzt voraus, dass Rowan Anni an Bord beim Zählen erlebt hat
+      // setzt voraus, dass Rowan Anni an Bord beim Zählen erlebt hat
       OPT(`"If I ever get a penalty, I'll just smile at you."`, [
         AN(`"Then you will receive the penalty and a note about the smile." The pen clicks once. "Charm is not a defense, Mr. Vance. It is usually the evidence."`),
         LEARN("anni_dislike_1"),
-        AFF("anni", -1, "Tried charm on me")]),
-      OPT(`"Joining anything else?"`, [
+        AFF("anni", -1, "Tried charm on me")]),   OPT(`"Bring the one from the ferry."`, [
+        AN(`"Which one from the —" She stops. The flush climbs from the collar to the ears. "…I miscounted the collars. By one. It was you, without a jacket. I had not decided whether you counted."`),
+        AFF("anni", 1, "Remembered the ferry"),
+        NOTE("anni", "Miscounted the collars on the ferry by one: you, without a jacket."), LEARN("anni_x_collar_count"), TELL("anni", "rowan_x_no_jacket")],
+        { when: (s) => !!(s.scenesDone && s.scenesDone["ferry_anni"]) }),   OPT(`"Joining anything else?"`, [
         AN(`"No." Then, more precisely: "The theater has asked for a prompter. Someone who knows every line and says nothing until it is needed." She looks at the theater stall, and then very firmly away. "I am considering it."`), LEARN("anni_x_prompter")])
     ] }
   ],
@@ -855,15 +854,15 @@ TALK("anni", "bonfire", {
     { choice: [
       OPT(`"Who were the two?"`, [
         AN(`"That is precisely the kind of question that turns a list into gossip." Calmly. "Ask me something else."`)]),
-      OPT(`"Careful. People will start calling you a snitch."`, [
-        AN(`"People already do." Very evenly. "I had hoped you would not be one of them."`),
-        LEARN("anni_dislike_2"),
-        AFF("anni", -2, "Used the word snitch")]),
       OPT(`"Why not report them?"`, [
         AN(`"Because they were seeing a first-year from the Commons home first, and that is not in any paragraph." The pen clicks once. "It ought to be. As an exception."`),
         LEARN("anni_2"),
         AFF("anni", 1, "Asked why, not who"),
-        NOTE("anni", "Some people she only tells, and does not write up.")])
+        NOTE("anni", "Some people she only tells, and does not write up.")]),
+      OPT(`"Careful. People will start calling you a snitch."`, [
+        AN(`"People already do." Very evenly. "I had hoped you would not be one of them."`),
+        LEARN("anni_dislike_2"),
+        AFF("anni", -2, "Used the word snitch")])
     ] }
   ],
   again: [AN(`"Two names. Still not reported. Still telling."`)]
@@ -903,15 +902,15 @@ TALK("anni", "beach", {
     AN(`"Miss Santa signed out for it with Miss Lund, two towels and a hat. I inspected the hat. It was adequate."`),
     LEARN("georgie_x_beach_with_pippa", "anni_6"),
     { choice: [
+      OPT(`"Have you had lunch? I could bring you something from the Mess."`, [
+        AN(`"I ate earlier." A little too quickly. She turns a page. "Thank you. There is no need."`),
+        N("The faint flush does not come; something cooler does instead."),
+        AFF("anni", -1, "Asked whether I had eaten")]),
       OPT(`"Do you ever take a day off?"`, [
         AN(`"Sunday is a day off." She looks down at the open register. "This is what I do on it." The flush, very faint. "It is restful, to know where everyone is."`),
         AN(`"Mr. Beaumont-Lyle has gone to the cove under a parasol. Mr. Pryce has not left the terrace. I believe that makes me the only one of us doing nothing."`),
         AFF("anni", 1, "Asked about her Sunday"),
         NOTE("anni", "Finds it restful to know where everyone is."), LEARN("anni_x_keeps_count")]),
-      OPT(`"The sign-out book on a Sunday? You need to get a life, Anni."`, [
-        AN(`"I have one." Very precise. "This is it. I did not ask you to approve of it."`),
-        N("She turns a page, and the faint flush does not come; something cooler does instead."),
-        AFF("anni", -1, "Told me to get a life")]),
       OPT(`"You could come down to the cove."`, [
         AN(`"I could." A pause with a paragraph number in it. "I won't. But I have noted that I could."`)])
     ] }
@@ -931,12 +930,12 @@ TALK("anni", "week2", {
       OPT(`"Four places. Well played."`, [
         AN(`"Well judged. I played adequately." Then, after a moment, perfectly seriously: "Thank you."`),
         AFF("anni", 1, "Said well played")]),
-      OPT(`"Four places? Georgie went up forty-three."`, [
-        AN(`"Miss Santa is not my standard." Crisp, and a shade too quick. "I am. Four is four more than last week."`),
-        AFF("anni", -1, "Measured me against Miss Santa")], { when: MET_("georgie") }),
       OPT(`"Do you ever get one wrong?"`, [
         AN(`"Yes." At once. "That is what the Circle is for. A judge who has never been wrong is only a judge who has never been checked."`),
-        NOTE("anni", "'A judge who has never been wrong is only a judge who has never been checked.'"), LEARN("anni_x_never_checked")])
+        NOTE("anni", "'A judge who has never been wrong is only a judge who has never been checked.'"), LEARN("anni_x_never_checked")]),
+      OPT(`"Four places? Georgie went up forty-three."`, [
+        AN(`"Miss Santa is not my standard." Crisp, and a shade too quick. "I am. Four is four more than last week."`),
+        AFF("anni", -1, "Measured me against Miss Santa")], { when: MET_("georgie") })
     ] }
   ],
   again: [AN(`"Four places up. I have mentioned it to nobody but you, the ledger and Ms. Kirishima. The ledger did not react."`)]
@@ -999,12 +998,12 @@ TALK("ashton", "day2", {
     NOTE("ashton", "On his second day he asked the Rare Hall lifeguard to dinner; she laughed at his rose."),
     LEARN("ashton_x_asked_sunny"),
     { choice: [
-      OPT(`"Forty lengths is a long time to think."`, [
-        AS(`"She thinks very fast. That's the alarming part."`)]),
       OPT(`"Asking the lifeguard out on day two? Bit slimy, Ashton."`, [
         AS(`"Slimy." Lightly; he has clearly heard it before. "It's a word people save up for me. I'd hoped you might be original."`),
         N("He turns back to the water. The rose stays down."),
         AFF("ashton", -2, "Called me slimy to my face")]),
+      OPT(`"Forty lengths is a long time to think."`, [
+        AS(`"She thinks very fast. That's the alarming part."`)]),
       OPT(`"Do you ever not have a rose?"`, [
         AS(`"Once, for an afternoon. I felt like an actor who's forgotten his only prop." A beat. "I spoke very plainly that afternoon. It was dreadful."`),
         AFF("ashton", 1, "Teased me properly")])
@@ -1029,13 +1028,12 @@ TALK("ashton", "classes", {
         AFF("ashton", 2, "Had watched my replays")]),
       OPT(`"That's a little creepy, Ashton."`, [
         AS(`"It's research, darling. Creepy is remembering the openers of people you haven't played yet." A pause. "…I do that too. Never mind."`)]),
-      OPT(`"Watching everyone's replays? That's a bit slimy, Ashton."`, [
-        AS(`"Slimy." He tastes the word, smiling, as if it were a wine he had been warned about. "I know. People are usually kind enough to say it behind me."`),
-        N("The smile stays exactly where it is. The rest of him goes somewhere else."),
-        LEARN("ashton_dislike_6"),
-        AFF("ashton", -2, "Called me slimy to my face")]),
       OPT(`"Has anyone challenged you yet?"`, [
-        AS(`"Three people. All from below, all very earnest. I beat two of them and the third one was Sunny's roommate, so I lost on purpose." He considers. "No. I lost. I'm told I have to say that properly now that there's a board."`)])
+        AS(`"Three people. All from below, all very earnest. I beat two of them and the third one was Sunny's roommate, so I lost on purpose." He considers. "No. I lost. I'm told I have to say that properly now that there's a board."`)]),
+      OPT(`"You've watched all of them? Is that how you decide who gets a rose?"`, [
+        AS(`"Darling." He smiles. "The roses aren't a strategy. I'm told they look like one."`),
+        N("The smile stays exactly where it is. The rest of him goes somewhere else."),
+        AFF("ashton", -1, "Thought the roses were a strategy")])
     ] }
   ],
   again: [AS(`"Turn three, Vance. I'm still thinking about turn three."`)]
@@ -1067,13 +1065,13 @@ TALK("ashton", "bonfire", {
     AS(`"Vance! I've been introduced to a marshmallow. It went badly for both of us." He gestures at the fire. "Somebody's grandmother's recipe on a stick, and I mean that as the highest praise."`),
     AS(`"The talking shell goes round at nine. Whoever holds it says one true thing." He considers his rose. "I've been passed it at parties like this before. I said something charming every time. I wonder whether that counts."`),
     { choice: [
+      OPT("Turn back to the fire while he is still talking.", [
+        N("You look away to the fire halfway through his sentence. Behind you the drawl stops; after a moment it starts again, a little louder, at somebody else."),
+        AFF("ashton", -1, "Walked off mid-line")]),
       OPT(`"Say something true this time."`, [
         AS(`"Dangerous advice, Vance." But he takes the rose from behind his ear and turns it over, as if looking for the thorns he removed. "…All right. If it comes round. Don't watch."`),
         AFF("ashton", 1, "Dared me to be honest"),
         NOTE("ashton", "At the Bonfire Mixer he meant to say one true thing with the talking shell.")]),
-      OPT("Turn back to the fire while he is still talking.", [
-        N("You look away to the fire halfway through his sentence. Behind you the drawl stops; after a moment it starts again, a little louder, at somebody else."),
-        AFF("ashton", -1, "Walked off mid-line")]),
       OPT(`"Where's your lifeguard?"`, [
         AS(`"Over there, being cheerful at somebody else." He watches for a second too long. "We're having a very modern week."`)])
     ] },
@@ -1101,15 +1099,15 @@ TALK("ashton", "town", {
         AS(`"Did I?" He looks at his own hand as if it belonged to an uncle. "Money I didn't earn behaves very strangely in my pockets, Vance. It keeps trying to leave."`),
         AFF("ashton", 1, "Teased me with wit"),
         NOTE("ashton", "Tips absurdly, with money he did not have to earn."), LEARN("ashton_5")]),
-      OPT(`"Must be nice, tipping like that."`, [
-        AS(`"It is, rather." Pleasantly. "Would you like the change? People usually do, after the speech."`),
-        AFF("ashton", -1, "Sneered at the tip")]),
       OPT(`"Going to the Night Market tonight?"`, [
         AS(`"Lanterns at six. I intend to be seen buying skewers for people who didn't ask for them." A beat. "Miss Montclair has a timetable on a card. I've asked to be put on it somewhere between the skewers and the fortune tent."`),
         AFF("ashton", 1, "Asked about my evening")]),
       OPT(`"Are you actually all right?"`, [
         AS(`"Vance." The drawl stops. "…Yes. Mostly. Five days is a very good length for a play." Then the smile comes back on like a light. "Matinees only."`),
-        AFF("ashton", 1, "Asked properly")])
+        AFF("ashton", 1, "Asked properly")]),
+      OPT(`"Must be nice, tipping like that."`, [
+        AS(`"It is, rather." Pleasantly. "Would you like the change? People usually do, after the speech."`),
+        AFF("ashton", -1, "Sneered at the tip")])
     ] },
     { jump: "done" },
     { label: "sun" },
@@ -1135,10 +1133,10 @@ TALK("ashton", "beach", {
         AS(`"And walk in it?" Genuine horror; then consideration. "…To the waterline and back. If anybody photographs it, I shall deny it in court."`),
         AFF("ashton", 1, "Got me barefoot"),
         NOTE("ashton", "Walked to the waterline barefoot on Beach Day, under protest.")]),
-      OPT(`"Take away the shoes and the rose, and what's left of you, Ashton?"`, [
-        AS(`"A great deal, I'm assured." Lightly; too lightly. "…Ask me again when I've found it."`),
+      OPT(`"You'd look just as good without the rose, you know."`, [
+        AS(`"Would I?" Lightly; too lightly. "I've never tried. I'm not certain I'd like to find out."`),
         N("He looks out at the water, and does not wave at the lifeguard again."),
-        AFF("ashton", -2, "Asked what's left without the rose")]),
+        AFF("ashton", -1, "Imagined me without the rose")]),
       OPT(`"Mind if I take the other chair?"`, [
         AS(`"It's a free chair. That's what's so unnerving about the Commons, Vance. All the chairs are free." He pats it anyway.`),
         AFF("ashton", 1, "Sat with me")])
@@ -1160,13 +1158,13 @@ TALK("ashton", "week2", {
     IF((s) => s.day === 8, AS(`"Bex has me on her 'ones to watch' for tomorrow's show. I suspect it's a list of people she'd like to watch fall over."`)),
     IF((s) => s.day > 8, AS(`"Bex put me on 'ones to watch' on the stream. Then she added 'for comedy'. I've sent her a rose."`)),
     { choice: [
+      OPT(`"Eleven places. What did that cost your family?"`, [
+        AS(`"…Ha." It arrives a second late. "Nothing, as it happens. That one was free." He looks at the sheet as if somebody might take it back. "Odd feeling. I'd rather not have it explained."`),
+        AFF("ashton", -2, "Gave my family the credit")]),
       OPT(`"Eleven places is real, Ashton."`, [
         AS(`"It is, isn't it?" Quietly. Then, recovering: "Don't tell anyone. I've a reputation for not trying, and it's taken years."`),
         AFF("ashton", 1, "Said it was real"),
         NOTE("ashton", "Is climbing the ladder by actually trying, and would rather nobody knew."), LEARN("ashton_x_secretly_trying")]),
-      OPT(`"Eleven places. What did that cost your family?"`, [
-        AS(`"…Ha." It arrives a second late. "Nothing, as it happens. That one was free." He looks at the sheet as if somebody might take it back. "Odd feeling. I'd rather not have it explained."`),
-        AFF("ashton", -2, "Gave my family the credit")]),
       OPT(`"Did Jessica notice?"`, [
         AS(`"Miss Montclair notices everything and mentions nothing. It's her most devastating quality." A pause. "…She said 'well played'. Two words. I've been living on them since breakfast."`), LEARN("ashton_x_jessica_well_played"), FEEL("ashton", "jessica", 1, "She told him 'well played'")])
     ] }
@@ -1232,14 +1230,14 @@ TALK("gideon", "post_placement", {
         NOTE("gideon", "Asks a great many questions about other students, and remembers every answer."), LEARN("gideon_4", "gideon_habit")]),
       OPT(`"Georgie beat you. Does that sting?"`, [
         GI(`"Being beaten by better play is instructive." Soft, clipped, exact. "Being apologized to is not. I am still deciding what it is."`), LEARN("gideon_like_4", "gideon_dislike_3")]),
-      OPT(`"Two and one, three and nothing. Who cares? It's day one."`, [
-        GI(`"I care. That is generally sufficient." He does not raise his voice; he lowers it. "Carelessness is very restful, I'm told. For the careless."`),
-        LEARN("gideon_dislike_2"),
-        AFF("gideon", -1, "Was careless about it")]),
       OPT(`"Who surprised you today?"`, [
         GI((s) => PL(s).rana === "won" ? `"Nobody surprised me." He looks up at the board. "Miss Marika lost to you in the first round, and from her face as she left the dome she will not forgive herself for it. That will make her dangerous by Friday. Write it down; I already have."`
           : `"Miss Marika." Without hesitation. "She beat the Wildcard in the first round and looked, afterwards, as though she had been caught stealing. I should like to know what she thinks she took."`),
-        GI(`"And the cove sat at one table and shouted at each other between rounds." A faint distaste. "Loudly. Fondly. I didn't care for it. I did write it down."`)])
+        GI(`"And the cove sat at one table and shouted at each other between rounds." A faint distaste. "Loudly. Fondly. I didn't care for it. I did write it down."`)]),
+      OPT(`"Two and one, three and nothing. Who cares? It's day one."`, [
+        GI(`"I care. That is generally sufficient." He does not raise his voice; he lowers it. "Carelessness is very restful, I'm told. For the careless."`),
+        LEARN("gideon_dislike_2"),
+        AFF("gideon", -1, "Was careless about it")])
     ] },
     GI(`"Good afternoon, Mr. Vance. Supper is at six for the cove, I'm told, and at seven for the rest of us. One of those is the correct hour."`)
   ],
@@ -1281,11 +1279,11 @@ TALK("gideon", "day2", {
     IF(ORDONE, GI(`"The Charter was read aloud this morning, all of it. People yawned at the parts that matter." He folds his gloves. "I watched who yawned."`)),
     IF((s) => !ORDONE(s), GI(`"Orientation at nine. The Charter is read aloud first, all of it." He folds his gloves. "I intend to watch who yawns."`)),
     { choice: [
-      OPT(`"So who yawned?"`, [
-        GI(`"Most of the cove. Half of Rare Hall. Nobody on the Council, and none of the judges." The thin smile. "Which tells you where the power on this island sits."`)], { when: ORDONE }),
       OPT(`"Watching who yawns? Get a hobby, Gideon."`, [
         GI(`"This is the hobby." Softly, with a small mark in the notebook that you are fairly sure is about you. "Some of us pay attention, Mr. Vance. It makes us very poor company, and very seldom wrong."`),
         AFF("gideon", -1, "Mocked how I pay attention")]),
+      OPT(`"So who yawned?"`, [
+        GI(`"Most of the cove. Half of Rare Hall. Nobody on the Council, and none of the judges." The thin smile. "Which tells you where the power on this island sits."`)], { when: ORDONE }),
       OPT(`"Do you ever just enjoy things?"`, [
         GI(`"I enjoy being right." A pause. "It happens often enough to count as a hobby."`), LEARN("gideon_x_enjoys_being_right"),
         IF(ORDONE, GI(`"And the board. It clattered twice this morning for Miss Santa's challengers. Both times downward."`))])
@@ -1342,12 +1340,12 @@ TALK("gideon", "bonfire", {
     GI(`"Who was there?" Lightly. "Only so that I know."`),
     LEARN("gideon_4"),
     { choice: [
+      OPT(`"You should come down to the Commons sometime. It's friendlier than you'd think."`, [
+        GI(`"Friendlier." He considers the word as if it had been handed to him without gloves. "I'm sure it is. I simply prefer to be where the view is better than the company."`),
+        N("He makes a small note, and you have the uncomfortable feeling that it is about you."),
+        AFF("gideon", -1, "Recommended the cove")]),
       OPT("Tell him: half the island.", [
         GI(`"Half the island is a number, not an answer." He writes it down anyway.`)]),
-      OPT(`"Sounds like you're scared of the Commons."`, [
-        GI(`"Scared." He considers the word as if it had been handed to him without gloves. "No. I simply prefer to be where the view is better than the company."`),
-        N("He makes a small note, and you have the uncomfortable feeling that it is about you."),
-        AFF("gideon", -1, "Called me scared")]),
       OPT(`"Come and see for yourself next Friday."`, [
         GI(`"How resourceful." Something almost like amusement. "Perhaps I'll send Mr. Beaumont-Lyle. He reports back in adjectives."`)])
     ] }
@@ -1371,13 +1369,13 @@ TALK("gideon", "town", {
         GI(`"You read the wall and said nothing." He looks at you properly, perhaps for the first time. "Discretion. How unexpected."`),
         LEARN("gideon_like_6"),
         AFF("gideon", 1, "Was discreet")]),
-      OPT(`"Pryce & Hallam. So how's the family business doing these days?"`, [
+      OPT(`"Who wins it?"`, [
+        GI(`"The man with the tin. Mr. Prospero will lose the final by a card he cannot name, and spend a week naming it." He does not lower his voice. "I'd put money on it, if money interested me today."`)]),
+      OPT(`"Pryce & Hallam? I use their sleeves! How's the business doing?"`, [
         GI(`"Splendidly." Instantly; much too smooth. "It always is. You'll find that's the only answer anyone in my family has ever given to that question."`),
         N("He puts the untouched deck away, and the conversation goes with it."),
         LEARN("gideon_dislike_1"),
-        AFF("gideon", -2, "Asked about the business")]),
-      OPT(`"Who wins it?"`, [
-        GI(`"The man with the tin. Mr. Prospero will lose the final by a card he cannot name, and spend a week naming it." He does not lower his voice. "I'd put money on it, if money interested me today."`)])
+        AFF("gideon", -2, "Asked about the business")])
     ] }
   ],
   again: [GI(`"Mr. Prospero lost the final. He has already written down why."`)]
@@ -1393,11 +1391,11 @@ TALK("gideon", "beach", {
         GI(`"My father." The voice stiffens into something very careful and very correct. "He is well. He likes to know how I'm placed. I tell him precisely."`),
         AFF("gideon", 1, "Asked kindly"),
         NOTE("gideon", "Writes to his father every Sunday with his rank, and speaks of him stiffly, carefully."), LEARN("gideon_7")]),
-      OPT(`"Writing home every week? That's a bit sad, isn't it?"`, [
-        GI(`"Is it?" Perfectly pleasant. "I'll be sure to mention you in the next one. My father likes to know who pities me."`),
+      OPT(`"Every week? That's nice. Is he all right?"`, [
+        GI(`"He is perfectly well." Pleasant, and very correct. "People do ask that. I can't think why."`),
         N("The letter is folded away before you can see a word of it."),
         LEARN("gideon_dislike_6"),
-        AFF("gideon", -2, "Pitied me")]),
+        AFF("gideon", -1, "Asked if my father was all right")]),
       OPT(`"Who's winning the volleyball?"`, [
         GI(`"The swim squad, I imagine. They play as if the sand owed them money." He turns a page he is not reading. "The cove will lose cheerfully. It is the cove's great talent."`)]),
       OPT(`"You should see the cove sometime."`, [
@@ -1414,15 +1412,15 @@ TALK("gideon", "week2", {
     GI(`"Nominations for representative have closed. Two names: mine, and the boy with the clipboard." The thin smile. "I did tell you he would realize."`),
     LEARN("gideon_x_runs_for_rep"),
     { choice: [
-      OPT(`"Good luck."`, [
-        GI(`"Luck is for people who haven't counted." But he inclines his head. "Thank you."`),
-        AFF("gideon", 1, "Wished me luck plainly")]),
       OPT(`"So how's the sleeve business doing these days?"`, [
         GI(`"Thriving." At once, and far too smoothly. "One does not ask that of a person, Mr. Vance. One asks his shareholders."`),
         N("He writes nothing down. Somehow that is worse."),
         LEARN("gideon_dislike_1"),
         TELL("gideon", "rowan_x_asked_pryce_business"),
         AFF("gideon", -2, "Asked about the family business")], { when: (s) => KNOWS(s, "gideon_6") }),
+      OPT(`"Good luck."`, [
+        GI(`"Luck is for people who haven't counted." But he inclines his head. "Thank you."`),
+        AFF("gideon", 1, "Wished me luck plainly")]),
       OPT(`"Why do you want it so badly?"`, [
         GI(`"Because the person who holds the file is never the one in it." Quietly, before he can stop it. Then, smoothly: "And the Council has very good stationery."`), LEARN("gideon_want")])
     ] }
@@ -1465,14 +1463,14 @@ TALK("magnus", "post_placement", {
         AFF("magnus", 1, "Told me to ask nicely")]),
       OPT(`"So, forty-two losses to me now?"`, [
         MA(`"Forty-one. We didn't play today." Very precise. "I'd have noticed if we had."`), LEARN("magnus_8")]),
-      OPT(`"Cheer up, Maggie."`, [
-        MA(`"Magnus." Instantly. "Two syllables. I've checked; nobody has ever been too tired for both."`),
-        LEARN("magnus_dislike_4"),
-        AFF("magnus", -2, "Called me Maggie")]),
       OPT(`"Who's the best first-year you've seen today?"`, [
         MA(`"Santa. Then a gap. Then everyone else." He turns the tablet toward you: thirty-eight dots, one of them a long way off on its own. "I'd say the gap was three turns wide. I'll know by Friday."`),
         MA((s) => W(3)(s) ? `"You're the nearest dot. Don't let that go to your head; dots move."` : `"You're in the cluster. Two years of data say you won't stay there." He seems to resent having said it.`),
-        AFF("magnus", 1, "Asked for the data")])
+        AFF("magnus", 1, "Asked for the data")]),
+      OPT(`"Cheer up, Maggie."`, [
+        MA(`"Magnus." Instantly. "Two syllables. I've checked; nobody has ever been too tired for both."`),
+        LEARN("magnus_dislike_4"),
+        AFF("magnus", -2, "Called me Maggie")])
     ] },
     MA(`"A quarter to eight tomorrow, the board. I'll be there at seven forty. I want to hear the first flap."`)
   ],
@@ -1512,13 +1510,13 @@ TALK("magnus", "day2", {
     IF(F("magnus_ranked_owed"), NOTE("magnus", "You owe him a ranked ladder game from the ferry. From Day 2 the ladder counts.")),
     MA(`"Ranked counts from today. Twenty places either way. We're in range." A quick glance at your line. "We'll be in range all term, if I have anything to do with it."`),
     { choice: [
-      OPT(`"When, then?"`, [
-        MA(`"When I've modeled it." He taps the tablet. "Soon. I'm nearly at the part where you surprise me."`),
-        AFF("magnus", 1, "Asked when")]),
       OPT(`"It's only a ladder, Magnus."`, [
         MA(`"Don't." Sharp. Then, with a tight, careful politeness: "Sorry. Please don't say that one. It's the thing everybody says to me."`),
         LEARN("magnus_dislike_2"),
-        AFF("magnus", -1, "Said it's only a ladder")])
+        AFF("magnus", -1, "Said it's only a ladder")]),
+      OPT(`"When, then?"`, [
+        MA(`"When I've modeled it." He taps the tablet. "Soon. I'm nearly at the part where you surprise me."`),
+        AFF("magnus", 1, "Asked when")])
     ] }
   ],
   again: [MA(`"Seven forty-five and eleven seconds. I'll be there tomorrow to see whether it's punctual."`)]
@@ -1536,11 +1534,11 @@ TALK("magnus", "classes", {
         NOTE("magnus", "Has never had a favorite card, and looked blank when asked."), LEARN("magnus_7")]),
       OPT(`"Who's top of the practice table?"`, [
         MA(`"Santa. Then me. Then a gap, then everybody." He turns the tablet: a bar chart with one bar much taller than the rest. "Coach Delgado looked at this over my shoulder and said 'put it away'. She didn't say it was wrong."`)]),
+      OPT(`"What's my win rate?"`, [
+        MA(`"Insufficient sample." Instantly. Then, unable to help himself: "Fifty-eight point three, extrapolated. Don't let it go to your head. It's mostly the storm."`)]),
       OPT(`"Can you do card tricks?"`, [
         MA(`"No." Much too fast. "I can count, which is legal, and shuffle, which is necessary." He looks at the tablet and not at you. "Ask somebody else for tricks."`),
-        AFF("magnus", -1, "Asked for card tricks")], { when: (s) => !KNOWS(s, "magnus_6") }),
-      OPT(`"What's my win rate?"`, [
-        MA(`"Insufficient sample." Instantly. Then, unable to help himself: "Fifty-eight point three, extrapolated. Don't let it go to your head. It's mostly the storm."`)])
+        AFF("magnus", -1, "Asked for card tricks")], { when: (s) => !KNOWS(s, "magnus_6") })
     ] }
   ],
   again: [MA(`"Forty-nine point two. Everybody's average. Nobody wants to be."`)]
@@ -1572,14 +1570,14 @@ TALK("magnus", "bonfire", {
     MA(`"Friday Night Draft at the Sleeve & Binder. Eight boosters, three rounds, expected value six percent lower than on the mainland." He is slightly hoarse. "I went two and one. Somebody had a fire at the Commons, I'm told. I was drafting."`),
     LEARN("magnus_x_friday_draft"),
     { choice: [
+      OPT(`"Don't worry about missing one Friday. It's only a ladder."`, [
+        MA(`"'Only a ladder.'" He puts the tablet down. "People who say that are usually below me on it."`),
+        LEARN("magnus_dislike_2"),
+        AFF("magnus", -1, "Said it's only a ladder")]),
       OPT(`"You could've come to the bonfire."`, [
         MA(`"And done what? There's no ladder at a bonfire." A beat. "…Is there? Somebody said firelight duels."`),
         N("You tell him they don't count."),
         MA(`"Then I was right to draft." He looks less certain than he sounds.`)]),
-      OPT(`"It's only a ladder, Magnus. You can miss one Friday."`, [
-        MA(`"'Only a ladder.'" He puts the tablet down. "People who say that are usually below me on it."`),
-        LEARN("magnus_dislike_2"),
-        AFF("magnus", -2, "Said it's only a ladder")]),
       OPT(`"Two and one. Same as the placements."`, [
         MA(`"Pattern." Satisfied. "I'm a two-and-one player, consistently. Now I need to be a three-and-nothing player inconsistently, and then consistently."`)])
     ] }
@@ -1603,16 +1601,16 @@ TALK("magnus", "town", {
       OPT(`"Prospero. Like the magician?"`, [
         MA(`"My father." Flat. "The Great Prospero. Saws people in half twice nightly. I was the one in the box until I was fourteen." He picks up the tablet again. "That's the last card trick you'll hear about from me."`),
         NOTE("magnus", "His father is the stage magician 'The Great Prospero'; Magnus was his assistant until he was fourteen."), LEARN("magnus_6", "magnus_dislike_5")]),
-      OPT(`"Want to see a card trick, Maggie?"`, [
-        MA(`"No." Very quick, very flat. "And it's Magnus."`),
-        N("The tablet comes up between you like a shield, and stays there."),
-        LEARN("magnus_dislike_4", "magnus_dislike_5"),
-        AFF("magnus", -2, "Card trick, and 'Maggie'")]),
       OPT(`"Who else is in it?"`, [
         MA(`"Two second-years from Rare Hall, a woman who runs the bait shop, Pryce on a stool not playing, and an old man with a deck in a tobacco tin." A swipe. "I have data on everyone except the old man. I find that unacceptable."`)], { when: (s) => s.day === 6 && s.minutes < 900 }),
       OPT(`"Good luck, Magnus."`, [
         MA(`"Luck is variance." But he nods, once, without checking anything. "Thank you."`),
-        AFF("magnus", 1, "Wished me luck")], { when: (s) => s.day === 6 && s.minutes < 900 })
+        AFF("magnus", 1, "Wished me luck")], { when: (s) => s.day === 6 && s.minutes < 900 }),
+      OPT(`"I know a card trick, actually. Want to see?"`, [
+        MA(`"No." Very quick, very flat. Then, a little less flat: "No, thank you. I've seen all of them."`),
+        N("The tablet comes up between you like a shield, and stays there."),
+        LEARN("magnus_dislike_5"),
+        AFF("magnus", -1, "Offered me a card trick")])
     ] }
   ],
   again: [MA(`"Nothing in any database. The harbor man says the card is 'from before'. Before what, he won't tell me."`)]
@@ -1626,11 +1624,11 @@ TALK("magnus", "beach", {
       OPT(`"Come next time. It's not a ranked game."`, [
         MA(`"That's exactly the problem." But he considers it. "…If Santa's there. She owes me a rematch. Sand would be a fair variable for both of us."`),
         AFF("magnus", 1, "Invited me")]),
-      OPT(`"You computed a beach? Come or don't, Magnus. Nobody cares either way."`, [
-        MA(`"Nobody cares either way." He repeats it as though logging it. "That's the most accurate thing anybody's said to me all week."`),
+      OPT(`"Come or don't, honestly. Nobody will mind either way."`, [
+        MA(`"Nobody will mind either way." He repeats it as though logging it. "Noted."`),
         N("He does not look up again."),
         LEARN("magnus_dislike_1"),
-        AFF("magnus", -1, "Said nobody cares")]),
+        AFF("magnus", -1, "Said nobody would mind")]),
       OPT(`"Who sent you a report?"`, [
         MA(`"Nobody sent it. I follow the Top Deck's chat. It's eighty percent noise and twenty percent the only accurate information on this island."`)])
     ] }
@@ -1645,13 +1643,13 @@ TALK("magnus", "week2", {
     NOTE("magnus", "Has charted all 144 ladder lines on one graph. Yours is the one in red."),
     LEARN("magnus_3", "gideon_5", "ashton_x_secretly_trying"),
     { choice: [
+      OPT(`"All hundred and forty-four? That's a bit obsessive, Magnus."`, [
+        MA(`"It's complete." Tight. "Obsessive is what people call complete when it's their line in it."`),
+        AFF("magnus", -1, "Called my graph obsessive")]),
       OPT(`"Why is mine red?"`, [
         MA(`"Because it's the one I'm going to be above." Fast, flat, certain. Then, with the careful politeness he keeps for losses: "Eventually. I'd like you to be watching."`),
         LEARN("magnus_want"),
         AFF("magnus", 1, "Asked about the red line")]),
-      OPT(`"All hundred and forty-four? That's a bit obsessive, Magnus."`, [
-        MA(`"It's complete." Tight. "Obsessive is what people call complete when it's their line in it."`),
-        AFF("magnus", -1, "Called my graph obsessive")]),
       OPT(`"Show me yours."`, [
         N("He hesitates, then taps: a line that climbs in small, precise steps, and never once goes down."),
         MA(`"Seven ranked wins this week, all within the model." He does not sound happy. "It's very boring, being right."`), LEARN("magnus_x_week1")])
@@ -1686,15 +1684,16 @@ TALK("branden", "evening1", {
         AFF("branden", 1, "Timed the pebble")]),
       OPT(`"She's said sorry ten times now?"`, [
         BR(`"TEN." Sudden, total despair. "And this one COUNTED. Next year they ALL count." Then he goes very small and very quick: "Don't write that down."`), LEARN("branden_4", "branden_5", "georgie_habit")],
-        { when: (s) => !!s.flags["branden_nemesis"] || KNOWS(s, "branden_4") }),   // setzt voraus, dass Rowan von den neun Freundschaftsspielen weiß
-      OPT(`"Turn six? Sounds like she drew badly."`, [
-        BR(`"It was NOT luck." Up on his toes at once. "It was a PLAN. I've had it since the ferry." Then, smaller: "You weren't even there."`),
-        LEARN("branden_dislike_1"),
-        AFF("branden", -1, "Said it was luck")]),
+        { when: (s) => !!s.flags["branden_nemesis"] || KNOWS(s, "branden_4") }),
       OPT(`"Burned her board by turn six? Show me."`, [
         N("He shows you, with three pebbles and the stopwatch for a deck, at tremendous speed. It is, in fact, a very good turn six."),
         BR(`"See? And then she said 'love' again, but SADDER." Enormously satisfied. "That's how you know."`),
-        AFF("branden", 1, "Asked to see the play")])
+        AFF("branden", 1, "Asked to see the play")]),
+      // setzt voraus, dass Rowan von den neun Freundschaftsspielen weiß
+      OPT(`"Turn six? Sounds like she drew badly."`, [
+        BR(`"It was NOT luck." Up on his toes at once. "It was a PLAN. I've had it since the ferry." Then, smaller: "You weren't even there."`),
+        LEARN("branden_dislike_1"),
+        AFF("branden", -1, "Said it was luck")])
     ] },
     N("Inside, behind the glass, a tall girl with a green book under her arm looks at her watch and then, meaningfully, at the steps."),
     BR(`"…That's Thandi. It's seven. I KNOW it's seven." He pockets the pebbles with enormous dignity. "Tomorrow. Quarter to eight. Listen for the loud one."`)
@@ -1729,13 +1728,13 @@ TALK("branden", "classes", {
     LEARN("branden_dislike_6", "branden_x_detention", "branden_like_2"),
     BR(`"Practicum was good, though. I burned a third-year's whole board on turn five. He said 'oh no' like a grandad."`),
     { choice: [
+      OPT(`"Maybe you're just a bit much, indoors."`, [
+        BR(`"Don't write that down." Small and very quick; then, at full volume, to the sky: "Practicum's OUTDOORS in spirit."`),
+        AFF("branden", -1, "Said I'm too much indoors")]),
       OPT(`"Turn five? Show me."`, [
         N("He shows you, with two salt shakers and a pencil, at tremendous speed. It is genuinely clever."),
         BR(`"See? SEE? Nobody ever asks to see."`),
         AFF("branden", 2, "Asked to see the play")]),
-      OPT(`"Maybe you're just a bit much, indoors."`, [
-        BR(`"Don't write that down." Small and very quick; then, at full volume, to the sky: "Practicum's OUTDOORS in spirit."`),
-        AFF("branden", -1, "Said I'm too much indoors")]),
       OPT(`"Professor Ashdown has a rule for everything."`, [
         BR(`"So I'm making up my own back. Rule one: no detentions on Fridays." Proudly. "That's a rule. It's MY rule."`), LEARN("branden_habit")])
     ] }
@@ -1799,16 +1798,16 @@ TALK("branden", "town", {
     BR(`"I bought sleeves with FLAMES on. Real flames. Well, drawings. But angry ones."`),
     LEARN("branden_like_1"),
     { choice: [
+      OPT(`"You're being a bit annoying, Branden."`, [
+        BR(`"I'm not ANNOYING. I'm ENTHUSIASTIC." A pause. "Thandi says." Quieter: "…She says it's different."`),
+        LEARN("branden_dislike_2"),
+        AFF("branden", -1, "Called me annoying")]),
       OPT(`"What's the best prank you've ever pulled?"`, [
         BR(`"Every shoe in my school gym. On the roof. Everybody went home in socks together." Fondly. "Nobody was cross for a whole hour. Then they were VERY cross."`),
         NOTE("branden", "Once put every shoe in his school gym on the roof, 'because then everybody went home in socks together'."), LEARN("branden_2")]),
       OPT(`"Has Jessica come out of the dress shop yet?"`, [
         BR(`"NO." With enormous feeling. "She said twenty minutes. That was AGES ago. Georgie's on her second hot chocolate. I'm on my third fisherman."`),
         BR(`"If you see her, tell her I'm in the café. Technically."`)]),
-      OPT(`"You're being a bit annoying, Branden."`, [
-        BR(`"I'm not ANNOYING. I'm ENTHUSIASTIC." A pause. "Thandi says." Quieter: "…She says it's different."`),
-        LEARN("branden_dislike_2"),
-        AFF("branden", -1, "Called me annoying")]),
       OPT("Take the second controller.", [
         N("You take the other side. He beats the fisherman, then you, then the fisherman again, and narrates all of it."),
         BR(`"Again! Best of eleven! I've decided it's best of eleven!"`),
@@ -1835,11 +1834,11 @@ TALK("branden", "beach", {
         BR(`"ERUPTION!" Then, a little shy: "You stayed. Most people say 'that's nice' and go."`),
         AFF("branden", 2, "Stayed and dug"),
         NOTE("branden", "Builds sand volcanoes, and loves it when somebody stays to find things out with him."), LEARN("branden_like_6")]),
+      OPT(`"Play her again. One day it'll count."`, [
+        BR(`"Next year they ALL count." Small and quick. "Every single one." Then, louder: "Which is GOOD. Because then I'll win one that counts."`), LEARN("branden_5")]),
       OPT(`"Bit small for the volleyball, aren't you?"`, [
         BR(`"I'm not SMALL. I'm EARLY." He digs harder. "Anyway, volleyball's for people who can't dig."`),
-        AFF("branden", -1, "Said I'm too small")]),
-      OPT(`"Play her again. One day it'll count."`, [
-        BR(`"Next year they ALL count." Small and quick. "Every single one." Then, louder: "Which is GOOD. Because then I'll win one that counts."`), LEARN("branden_5")])
+        AFF("branden", -1, "Said I'm too small")])
     ] }
   ],
   again: [BR(`"The sea ate the volcano. That's allowed. Volcanoes and seas are natural enemies. It's a rule."`)]
@@ -1886,15 +1885,15 @@ TALK("zeynep", "evening1", {
     LEARN("zeynep_1", "zeynep_3"),
     ZE((s) => `"Your line: ` + PL(s).rec + `, provisional ` + RANK(s) + `. Fourteen-year-old at the top, a hundred and seven. A boy from the Commons who signed on the wrong line twice." A pause before anything she is unsure of. "Not you. For the record."`),
     { choice: [
-      OPT(`"Did you check mine?"`, [
-        ZE(`"Four times." A pause. "For the record, that is not a compliment. It was a long day."`),
-        AFF("zeynep", 1, "Asked about the ledger, not the rank"),
-        NOTE("zeynep", "Entered your placement line in the ledger herself, and checked it four times."), LEARN("zeynep_10", "zeynep_habit")]),
       OPT("Turn the ledger round to check your line yourself.", [
         N("You turn the ledger toward you. Her hand comes down flat on the page before it has gone a quarter turn."),
         ZE(`"No." A pause. "Ask. Then I say no more politely."`),
         LEARN("zeynep_dislike_6"),
         AFF("zeynep", -2, "Opened the ledger without asking")]),
+      OPT(`"Did you check mine?"`, [
+        ZE(`"Four times." A pause. "For the record, that is not a compliment. It was a long day."`),
+        AFF("zeynep", 1, "Asked about the ledger, not the rank"),
+        NOTE("zeynep", "Entered your placement line in the ledger herself, and checked it four times."), LEARN("zeynep_10", "zeynep_habit")]),
       OPT(`"Need a hand?"`, [
         ZE(`"No." Immediately. Then, because it was too quick: "Thank you. Nobody touches the ledger. Not because of you. Because of the ledger."`), LEARN("zeynep_dislike_6")]),
       OPT(`"What happens tomorrow?"`, [
@@ -1961,14 +1960,14 @@ TALK("zeynep", "club_fair", {
     IF(MET_("anni"), ZE(`"Your floor monitor from the Tower signed first. In red ink." A pause. "Red is for corrections. Somebody should explain the difference to her. I may."`)),
     Object.assign(LEARN("anni_x_judge_circle", "anni_2"), { when: MET_("anni") }),
     { choice: [
-      OPT(`"Can I ask you a rules question?"`, [
-        ZE(`"Ask it precisely." You try. She listens all the way to the end, which almost nobody does. "Yes. It resolves." A beat. "You don't have to like it. I don't like it either."`),
-        LEARN("zeynep_like_1"),
-        AFF("zeynep", 1, "Asked a real question")]),
       OPT(`"Best rules answers on the Quad, everybody! Right here!"`, [
         N("Three people in the little line turn to look. Zeynep goes formal at once and looks at the ledger."),
         ZE(`"Thank you." To the page. "Please do not do that again with people waiting."`),
         AFF("zeynep", -1, "Complimented me in front of the queue")], { when: (s) => s.day === 3 && s.minutes >= 870 && s.minutes < 1020 }),
+      OPT(`"Can I ask you a rules question?"`, [
+        ZE(`"Ask it precisely." You try. She listens all the way to the end, which almost nobody does. "Yes. It resolves." A beat. "You don't have to like it. I don't like it either."`),
+        LEARN("zeynep_like_1"),
+        AFF("zeynep", 1, "Asked a real question")]),
       OPT(`"Do you ever do anything for fun?"`, [
         ZE(`"Tavla. Running. Coffee." She counts them on the ledger's brass corner. "In that order. On Saturdays, at the harbor. Loudly."`),
         NOTE("zeynep", "Plays tavla with the net-menders at the harbor on Saturdays, loudly, for fish."), LEARN("zeynep_4", "zeynep_like_4")]),
@@ -1988,10 +1987,10 @@ TALK("zeynep", "bonfire", {
       OPT(`"You could come and watch. Not stamp."`, [
         ZE(`"Watch." She tries the word, a little doubtfully. "…I would want to stamp them. That is the problem with watching."`),
         AFF("zeynep", 1, "Invited me without the ledger")]),
-      OPT(`"Can't you just stamp them anyway? It's one night."`, [
-        ZE(`"'Can't you just.'" She sets the stamp down very exactly. "No. That is the whole of the job: saying no to those three words."`),
+      OPT(`"Couldn't you just stamp them anyway? Save everyone the trouble?"`, [
+        ZE(`"'Couldn't you just.'" She sets the stamp down very exactly. "No. That is the whole of the job: saying no to those three words."`),
         LEARN("zeynep_dislike_1"),
-        AFF("zeynep", -1, "Said 'can't you just'")]),
+        AFF("zeynep", -1, "Said 'couldn't you just'")]),
       OPT("Leave her to the ledger.", [N("She has already turned the page.")])
     ] }
   ],
@@ -2031,14 +2030,14 @@ TALK("zeynep", "beach", {
     LEARN("zeynep_3"),
     ZE(`"I hear the cove has volleyball, and that the fourteen-year-old is beating the volleyball team at cards in between." The faintest approval. "Nothing at a towel table goes in the ledger. I asked."`),
     { choice: [
+      OPT(`"Oh, is that my name on there?"`, [
+        N("You lean in to see your own name. The ledger closes, gently and completely, before you can read a line."),
+        ZE(`"Ask." Quiet, and not at all gentle underneath. "Everyone asks. Then I say no, and it is all very polite."`),
+        LEARN("zeynep_dislike_6"),
+        AFF("zeynep", -1, "Leaned over the ledger")]),
       OPT(`"You asked?"`, [
         ZE(`"Somebody had to." Gravely. "Now it is settled. For the record."`),
         AFF("zeynep", 1, "Laughed at the right thing")]),
-      OPT("Lean over her shoulder and read the open page.", [
-        N("You lean in for a look. The ledger closes, gently and completely, before you can read a line."),
-        ZE(`"Ask." Quiet, and not at all gentle underneath. "Everyone asks. Then I say no, and it is all very polite."`),
-        LEARN("zeynep_dislike_6"),
-        AFF("zeynep", -2, "Read the ledger without asking")]),
       OPT("Leave her to her pages.", [N("\"Page forty,\" she says, to nobody, and turns it.")])
     ] }
   ],
@@ -2128,6 +2127,10 @@ TALK("willas", "evening1", {
     WI(`"First night. You should be asleep, you absolute —" He stops. "Sorry. You should be asleep. Big day tomorrow. The board."`),
     WI(`"The Mulligan's not open to first-years till tomorrow. Josie lets me sit out here. If anyone asks, I'm on tea. I'm always on tea in season." He taps the mug. "Coach knows. The captain knows. The captain knows everything about two days before it happens."`),
     { choice: [
+      // Weiß Rowan schon, wer die Kapitänin ist (Saoirse, Coach Delgado …), fragt er nach ihr statt nach dem Namen
+      OPT(`"So is Lilia seeing anyone?"`, [
+        WI(`"Don't." Flat, and nothing broad about it. "Not funny. Not about her." He drinks his tea. Ninety seconds pass, and no apology follows them.`),
+        AFF("willas", -2, "Joked about the captain")], { when: (s) => KNOWS(s, "lilia_x_captain") }),
       OPT(`"Tea with too much sugar?"`, [
         WI(`"Four. Don't look at me like that, it's medicinal." He pushes the sugar bowl over without being asked. "Have one. You've had a day."`),
         LEARN("willas_like_3"),
@@ -2135,10 +2138,6 @@ TALK("willas", "evening1", {
       OPT(`"What was your first night like?"`, [
         WI(`"Commons. Bungalow five. Bunk bed." He touches the scar through his eyebrow. "Fell out of it at two in the morning. Mama Odalys stitched it in her kitchen and gave me a biscuit."`),
         NOTE("willas", "Started in the Commons, bungalow five. The scar through his eyebrow is from a bunk bed on his first night."), LEARN("willas_1", "willas_x_eyebrow_scar")]),
-      // Weiß Rowan schon, wer die Kapitänin ist (Saoirse, Coach Delgado …), fragt er nach ihr statt nach dem Namen
-      OPT(`"So is Lilia seeing anyone?"`, [
-        WI(`"Don't." Flat, and nothing broad about it. "Not funny. Not about her." He drinks his tea. Ninety seconds pass, and no apology follows them.`),
-        AFF("willas", -2, "Joked about the captain")], { when: (s) => KNOWS(s, "lilia_x_captain") }),
       OPT(`"Who's the captain?"`, [
         WI(`"Lilia Mann. Number one on the ladder, two years running. Captain." He says it the way other people say a hymn. "You'll see her name forty times a day. Her face, maybe twice a term."`),
         WI(`"Don't go looking for her. Everybody does, the first week. She's not hiding. She's just always somewhere else, doing something harder than you."`),
@@ -2171,11 +2170,11 @@ TALK("willas", "day2", {
         IF(NOTEHAS("willas", /^Battle Team practice/), WI(`"Same rule as yesterday: no advice for Coach. I mean it. The stairs are worse than they look."`)),
         NOTE("willas", "Battle Team practice: Great Arena, weekdays 3–6 PM. The stands are open while they train."),
         AFF("willas", 1, "Wanted to see the team")]),
-      OPT(`"You weren't scary? Shame. I thought the Battle Team was meant to be tough."`, [
-        WI(`"We are tough. We're also not idiots." A short look. "Tough's the bit at the table. You'll see it, if you're ever across from one of us."`),
-        AFF("willas", -1, "Said the team wasn't tough")]),
       OPT(`"So where are the toilets?"`, [
-        WI(`"Behind the clock tower. Don't use the left one. Nobody knows why. Tradition."`)], { when: ORDONE })
+        WI(`"Behind the clock tower. Don't use the left one. Nobody knows why. Tradition."`)], { when: ORDONE }),
+      OPT(`"You're nicer than I expected. I thought the Battle Team would be scary."`, [
+        WI(`"Nice." He says it like a bad draw. "Don't let the threads hear you. They already think I'm the soft one."`),
+        AFF("willas", -1, "Called me nice")])
     ] }
   ],
   again: [WI(`"Trash-can lid. Compliment. I stand by it."`)]
@@ -2194,8 +2193,8 @@ TALK("willas", "classes", {
       OPT(`"Who's the hardest on the team to play?"`, [
         WI(`"Flynn. You think she's asleep, and then you've lost." He rubs the scar through his eyebrow. "After her, Kenji, because he's already played your deck a thousand times."`),
         WI(`"After Kenji, me, because I lose my temper and play faster." A wince. "That last bit's not advice. Forget I said it."`)]),
-      OPT(`"Actually, the practice decks are pretty easy. I'll be fine."`, [
-        WI(`"'Actually.'" He looks at you the way he would look at a cravat. "Everybody's fine. Right up until Coach sits down opposite."`),
+      OPT(`"Actually, could I try one of the practice decks sometime?"`, [
+        WI(`"'Actually.'" He looks at you the way he would look at a cravat, then shakes it off. "Sorry. Word of mine. Ask Coach, not me."`),
         LEARN("willas_dislike_2"),
         AFF("willas", -1, "Said 'actually'")]),
       OPT(`"Before dawn? Every single day?"`, [
@@ -2213,13 +2212,13 @@ TALK("willas", "club_fair", {
     LEARN("lilia_x_no_tryouts"),
     WI(`"And your Tower lad with the tablet's asked me for Dom's spreadsheet three times. I haven't GOT Dom's spreadsheet. Nobody's got Dom's spreadsheet. I'm not sure Dom's got it."`),
     { choice: [
+      OPT(`"Could you put in a word for me with the captain?"`, [
+        WI(`"No." Then, ninety seconds late and much quieter: "Sorry. No, though. Nobody manages her and nobody manages me. Get good where she can see it. That's the only word there is."`),
+        AFF("willas", -1, "Wanted me to handle the captain for him")]),
       OPT(`"So how does anyone get picked?"`, [
         WI(`"Make a noise she can hear from the mainland." He looks at the empty chair beside him, once. "She'll hear it. She always does."`),
         AFF("willas", 1, "Asked straight"),
         NOTE("lilia", "There are no tryouts for the Battle Team: the captain picks. 'Make a noise she can hear from the mainland.'")]),
-      OPT(`"Could you put in a word for me with the captain?"`, [
-        WI(`"No." Then, ninety seconds late and much quieter: "Sorry. No, though. Nobody manages her and nobody manages me. Get good where she can see it. That's the only word there is."`),
-        AFF("willas", -1, "Wanted me to handle the captain for him")]),
       OPT(`"Is the captain here?"`, [
         WI((s) => (s.day === 3 && s.minutes >= 870 && s.minutes < 1020 ? `"Not here. She doesn't do fairs."` : `"Not here. She doesn't do crowds."`) + ` Fast, proud, and a little lonely. "Somewhere with a deck and no people, probably. Weekends she's on the mainland, playing the pros. You'll see her name before you see her."`), LEARN("lilia_9")])
     ] }
@@ -2237,13 +2236,13 @@ TALK("willas", "bonfire", {
       OPT(`"Play me. Firelight rules."`, [
         WI(`"After the shell." He points the tongs at you. "I'll go easy on you. That's a lie. I can't go easy. I've tried."`),
         AFF("willas", 1, "Asked for a game")]),
-      OPT(`"Mama's got you well trained."`, [
-        WI(`"Trained." He flips the sausage harder than it needs. "She asks. I say yes. That's not training, that's manners."`),
-        LEARN("willas_dislike_4"),
-        AFF("willas", -1, "Said Mama has me trained")]),
       OPT(`"You're good at this."`, [
         WI(`"At sausages?" Startled, then oddly pleased. "Dad fixes buses. I fix sausages. Family trade."`),
-        NOTE("willas", "His father is a bus mechanic; Willas can fix nearly anything, sausages included."), LEARN("willas_5")])
+        NOTE("willas", "His father is a bus mechanic; Willas can fix nearly anything, sausages included."), LEARN("willas_5")]),
+      OPT(`"Look at you. Mama Odalys has you well trained."`, [
+        WI(`"Trained." He flips the sausage harder than it needs. "She asks. I say yes. That's not training, that's manners."`),
+        LEARN("willas_dislike_4"),
+        AFF("willas", -1, "Said Mama has me trained")])
     ] },
     { jump: "done" },
     { label: "after" },
@@ -2310,13 +2309,13 @@ TALK("willas", "beach", {
     LEARN("willas_1"),
     WI(`"Heard the cove's mad today. Beach day. Volleyball, a rope swing, Nathan Whisper landing on a playmat from a height." A grin. "Every year. There's always a Nathan."`),
     { choice: [
+      OPT(`"Shouldn't you be resting before practice? Let somebody else peel."`, [
+        WI(`"Rest." He does not stop peeling. "Everybody's always steering me toward a chair. In here I'm a pair of hands. Best job on the island."`),
+        LEARN("willas_dislike_4"),
+        AFF("willas", -1, "Tried to manage me")], { when: WI_KIT }),
       OPT("Take a knife and help peel.", [
         N("You take the second knife. He shows you the trick with the thumb without being asked, and then pretends he didn't."),
         AFF("willas", 1, "Helped peel")], { when: WI_KIT }),
-      OPT(`"A fourth-year peeling plantains? Bit of a step down."`, [
-        WI(`"Down from what?" He does not stop peeling. "Team jacket's for the Arena. In here I'm a pair of hands. Best job on the island."`),
-        N("Somewhere behind the stove, a pot lid goes down a little harder than it needs to."),
-        AFF("willas", -1, "Called peeling a step down")], { when: WI_KIT }),
       OPT(`"Does the captain ever come down to Mama's?"`, [
         WI(`"Once. Ate three plates and said it was the best food on the island." He looks at the plantain. "Mama's never forgiven her for only coming once."`)])
     ] }
@@ -2338,16 +2337,16 @@ TALK("willas", "week2", {
       OPT(`"Anything I should be doing this week?"`, [
         WI((s) => (s.day <= 10 ? `"Countersign your list at the clerk's desk by Wednesday, or it's ten places. Ten! For a pen! ` : `"Play people. Up the window, not down it. `) + `And get every result stamped. If Zeynep didn't stamp it, it didn't happen, and I don't care how good the game was."`),
         AFF("willas", 1, "Asked straight")]),
-      OPT(`"Is it true, though? That you're the weakest starter?"`, [
-        WI(`"Cheers. Ta. Very helpful." The vowels go flat as slate. He drinks the tea too fast.`),
-        N(`Ninety seconds later, almost to himself: "Sorry. Fair question. It's just the one I always get."`),
-        AFF("willas", -2, "Asked if the thread was right")]),
       OPT(`"Then don't read them."`, [
         WI(`"Can't help it. It's like a scab." Then, grudgingly: "…Thanks. That's a nice thing to say. Don't say it again, I'll go soft."`)]),
       OPT(`"You're on that team for a reason."`, [
         WI(`"Yeah? Name one." You do. He goes red to the ears.`),
         WI(`"…Right. Well. Don't spread it about."`),
-        AFF("willas", 1, "Named a reason")])
+        AFF("willas", 1, "Named a reason")]),
+      OPT(`"Is it true, though? That you're the weakest starter?"`, [
+        WI(`"Cheers. Ta. Very helpful." The vowels go flat as slate. He drinks the tea too fast.`),
+        N(`Ninety seconds later, almost to himself: "Sorry. Fair question. It's just the one I always get."`),
+        AFF("willas", -2, "Asked if the thread was right")])
     ] }
   ],
   again: [WI(`"Sheet, tea, Arena. Monday's a good day. Don't tell anyone."`)]
@@ -2412,15 +2411,15 @@ TALK("bex", "evening1", {
     NOTE("bex", "Will not put Georgie on air: 'She's fourteen. She gets to be a person first.'"),
     LEARN("bex_x_protects_georgie"),
     { choice: [
+      OPT(`"Georgie's the real story, though. You should run it."`, [
+        BE(`"No." The broadcast voice goes out like a light. "She's fourteen. Ask me that again and you're off my contacts, Storm, and I like you."`),
+        TELL("bex", "rowan_x_wanted_georgie_on_air"),
+        AFF("bex", -2, "Wanted Georgie on air")], { when: MET_("georgie") }),
       OPT(`"You look tired."`, [
         N("She blinks. Off-mic and tired, she is slower, and wryer."),
         BE(`"…Yeah. Thanks for noticing. Nobody notices the one holding the camera." A half-smile. "Sit. Don't touch the red button."`),
         LEARN("bex_like_6"),
         AFF("bex", 2, "Said I look tired")]),
-      OPT(`"Georgie's the real story, though. You should run it."`, [
-        BE(`"No." The broadcast voice goes out like a light. "She's fourteen. Ask me that again and you're off my contacts, Storm, and I like you."`),
-        TELL("bex", "rowan_x_wanted_georgie_on_air"),
-        AFF("bex", -2, "Wanted Georgie on air")], { when: MET_("georgie") }),
       OPT(`"Who gets the worst nickname?"`, [
         BE(`"Whoever asks for a good one." A grin. "Never ask. Fatal."`)]),
       OPT(`"Show me the package."`, [
@@ -2446,12 +2445,12 @@ TALK("bex", "day2", {
         N("You say something noncommittal."),
         BE(`"That's a yes. Chat'll love it."`),
         NOTE("bex", "The Top Deck's season premiere is on Day 9: doors at 18:30, on air at 19:00. She may pull you on air.")]),
+      OPT(`"Who's on your ones to watch?"`, [
+        BE(`"Can't tell you. It's the show." A beat. "Gideon Pryce. Ashton Beaumont-Lyle. And somebody with an online handle and a storm deck." She winks. "Joke. Mostly."`)]),
       OPT(`"Isn't it all just gossip with a microphone?"`, [
         BE(`"Gossip is what you lot do at breakfast." Bright and hard. "I've got a mic, a schedule, three sources a story and a very tired editor, who is me."`),
         LEARN("bex_dislike_2"),
-        AFF("bex", -1, "Called it gossip")]),
-      OPT(`"Who's on your ones to watch?"`, [
-        BE(`"Can't tell you. It's the show." A beat. "Gideon Pryce. Ashton Beaumont-Lyle. And somebody with an online handle and a storm deck." She winks. "Joke. Mostly."`)])
+        AFF("bex", -1, "Called it gossip")])
     ] }
   ],
   again: [BE(`"Rehearsal went great. My audience of one gave it a standing ovation. I was standing anyway."`)]
@@ -2487,6 +2486,10 @@ TALK("bex", "club_fair", {
     IF(MET_("jessica"), BE(`"Your Miss Montclair turned me down for a segment. Politely. Like a duchess returning a gift." Delighted. "I'm going to get her. I've never wanted a booking so much."`)),
     Object.assign(LEARN("bex_x_wants_jessica"), { when: MET_("jessica") }),
     { choice: [
+      OPT(`"I love that sort of thing. Who's dating who, all that?"`, [
+        BE(`"Gossip's what people do with it after." The megaphone lowers. "I do the news, Storm. If it sounds like gossip, it's because somebody handed it to me."`),
+        LEARN("bex_dislike_2"),
+        AFF("bex", -1, "Wanted the gossip")]),
       OPT(`"Sign me up anyway."`, [
         BE(`"For what, cables?" She considers you. "…Fine. Crew shifts start at the premiere. Bring tape. Everyone forgets tape."`),
         { flag: "bex_crew_signed" },
@@ -2497,10 +2500,6 @@ TALK("bex", "club_fair", {
         NOTE("bex", "Dated Ashton Beaumont-Lyle for two weeks on the summer circuit, and ended it live on air."),
         LEARN("bex_4"),
         REL("ashton", "bex")]),
-      OPT(`"So it's basically a gossip show."`, [
-        BE(`"Gossip's what people do with it after." The megaphone lowers. "I do the news, Storm. If it sounds like gossip, it's because somebody handed it to me."`),
-        LEARN("bex_dislike_2"),
-        AFF("bex", -1, "Called me a gossip")]),
       OPT(`"Which stall's winning?"`, [
         BE(`"Judge Circle for tidiness, theater for noise, swim squad for abs." She ticks them off. "And the Battle Team, who haven't got a stall, for most questions asked. Every red jacket on the Quad has asked me where they are."`),
         BE(`"Answer's the same every time: the Great Arena, weekdays three to six. Stands are open. Go and look at them looking at you."`)])
@@ -2518,15 +2517,15 @@ TALK("bex", "bonfire", {
         N("You give her the marshmallow that caught fire and the second-year who shrieked about it."),
         BE(`"Weak, but sourced. I'll take it."`),
         AFF("bex", 1, "Brought me something sourced")]),
+      OPT(`"Nothing's news tonight."`, [
+        BE(`"Ooh. Loyalty to sources." Approvingly. "That's a good look on you, Storm. Annoying. But good."`),
+        LEARN("bex_like_8"),
+        AFF("bex", 1, "Kept faith with his sources")]),
       OPT("Feed her something juicy. Make it up.", [
         N("You invent something about a second-year and a borrowed rowboat. She starts typing; then she stops, and looks at you over the top of the laptop."),
         BE(`"Is that true?" You leave it a beat too long. "Right." The cat ears tilt. "Don't do that to me, Storm. I put my face on what you tell me."`),
         TELL("bex", "rowan_x_fed_bex_fake"),
-        AFF("bex", -2, "Fed me something made up")]),
-      OPT(`"Nothing's news tonight."`, [
-        BE(`"Ooh. Loyalty to sources." Approvingly. "That's a good look on you, Storm. Annoying. But good."`),
-        LEARN("bex_like_8"),
-        AFF("bex", 1, "Kept faith with his sources")])
+        AFF("bex", -2, "Fed me something made up")])
     ] }
   ],
   again: [BE(`"Long lens, moody, done. The fire looks great. Nobody's face does. Perfect."`)]
@@ -2565,15 +2564,15 @@ TALK("bex", "beach", {
     BE(`"Not the kid at the towel table, though." The lens swings carefully away from a very large sun hat. "She's off-limits. Everyone in chat knows. Anyone who forgets gets reminded."`),
     LEARN("bex_x_protects_georgie"),
     { choice: [
+      OPT(`"Georgie's over at the towel table. She'd love to be on the stream."`, [
+        BE(`"No." The lens does not move an inch. Then, gentler: "Not her. Not ever. She'd say yes because she thinks she has to. That's rule one, Storm."`),
+        LEARN("bex_dislike_3"),
+        AFF("bex", -1, "Suggested filming Georgie")]),
       OPT(`"Want a hand with the tripod?"`, [
         BE(`"Hold that leg. It wobbles. I built this rig myself out of three dead ones." Proud, quick. "Everything in the studio's second-hand. Including me, on a Monday."`),
         BE(`"Premiere's Tuesday, Storm. This cannonball is my opening shot."`),
         AFF("bex", 1, "Held the tripod"),
         NOTE("bex", "Built the Top Deck's whole rig herself, from second-hand gear."), LEARN("bex_5")]),
-      OPT(`"Get a shot of the kid at the towel table. That'd do numbers."`, [
-        BE(`"No." The lens does not move an inch. "Rule one. Ask me again and you're off my crew, out of my chat and off my Christmas list."`),
-        LEARN("bex_dislike_3"),
-        AFF("bex", -2, "Wanted to film Georgie")]),
       OPT(`"You're careful with Georgie."`, [
         BE(`"Rule one." Flat. "Some things aren't content, Storm."`),
         LEARN("bex_x_protects_georgie"),
@@ -2595,11 +2594,11 @@ TALK("bex", "week2", {
       OPT(`"Storm's fine. I like it."`, [
         BE(`"Good, because it's done. My nicknames are like tattoos: permanent, and nobody asked."`),
         AFF("bex", 1, "Took the nickname well")]),
+      OPT(`"Can I pick my own nickname?"`, [
+        BE(`"Nobody picks their own. That's the rule. The second you pick one, it's a brand, and brands are boring." A beat. "Storm's good, though. You're welcome."`)]),
       OPT(`"Honestly, Storm's a bit of a stupid nickname."`, [
         BE(`"Wow. Okay." A beat. "It's on four hundred screens, but okay." She types something and deletes it. "You can't un-ring a bell, Storm. You can only sound sulky about it."`),
-        AFF("bex", -1, "Called the nickname stupid")]),
-      OPT(`"Can I pick my own nickname?"`, [
-        BE(`"Nobody picks their own. That's the rule. The second you pick one, it's a brand, and brands are boring." A beat. "Storm's good, though. You're welcome."`)])
+        AFF("bex", -1, "Called the nickname stupid")])
     ] }
   ],
   again: [BE(`"Storm! Stay interesting!"`)]

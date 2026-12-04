@@ -49,6 +49,16 @@ scene("isle_odalys", {
     { say: "odalys", text: "\"Six o'clock, mijo. Not before. If you are hungry now there is bread under the cloth, and if you are only lonely, sit down and peel.\"" },
     LEARN("odalys_habit", "odalys_2"),
     { choice: [
+      { text: "\"I'd love to help, but I thought I'd skip dinner tonight and go exploring.\"", when: (s)=>!s.flags["isle_odalys_rude"], steps: [
+        { say: "rowan", text: "\"I'd love to help, but I thought I'd skip dinner tonight and go exploring.\"" },
+        { text: "She opens her eyes, and looks at you over the spoon for a long, level moment." },
+        { say: "odalys", text: "\"Skip dinner.\" As if trying the words out in a language she does not much like. \"Nobody skips my dinner, mijo. Not on the first night.\"" },
+        { text: "She turns back to the pot. The bowl stays exactly where it is, at the far end of the table." },
+        LEARN("odalys_dislike_1"),
+        AFF("odalys", -1, "Wanted to skip dinner"),
+        { flag: "isle_odalys_rude" },
+        { time: 2 }
+      ] },
       { text: "Sit down and peel.", steps: [
         { text: "You peel. She hums along with the radio, a half-beat behind it, and once, without comment, moves the bowl two inches nearer your hand." },
         LEARN("odalys_4"),
@@ -60,15 +70,6 @@ scene("isle_odalys", {
       { text: "\"Six o'clock. I'll be there.\"", steps: [
         { say: "rowan", text: "\"Six o'clock. I'll be there.\"" },
         { say: "odalys", text: "\"I know you will. I have counted you.\"" },
-        { time: 2 }
-      ] },
-      { text: "\"I didn't come all this way to peel potatoes.\"", when: (s)=>!s.flags["isle_odalys_rude"], hint: "Rude", steps: [
-        { say: "rowan", text: "\"I didn't come all this way to peel potatoes.\"" },
-        { text: "She opens her eyes, and looks at you over the spoon for a long, level moment." },
-        { say: "odalys", text: "\"Nobody does, mijo. They get peeled anyway.\"" },
-        { text: "She turns back to the pot. The bowl stays exactly where it is, at the far end of the table." },
-        { add: { aff_odalys: -1 }, run: (s,io)=>{ if (io && io.popup) io.popup({ type: 'aff', id: "odalys", n: -1, why: "Wouldn't lend a hand" }); } },
-        { flag: "isle_odalys_rude" },
         { time: 2 }
       ] }
     ] }
