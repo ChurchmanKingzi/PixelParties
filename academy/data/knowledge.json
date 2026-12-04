@@ -27375,7 +27375,7 @@
   "eberhart_4": {
    "who": "eberhart",
    "cat": "trait",
-   "text": "The scar on his cheek is from academic fencing, and he considers it a mark of having stood still.",
+   "text": "The scar through his left eyebrow is from academic fencing, and he considers it a mark of having stood still.",
    "deep": false,
    "how": "Ask directly; he answers directly.",
    "sources": [
@@ -62067,7 +62067,7 @@
   "magnus_x_hand_tell": {
    "who": "magnus",
    "cat": "tic",
-   "text": "When he is holding an answer, he stops looking at his own hand.",
+   "text": "When he is holding an answer online, he stops thinking on his own turns and plays them in two seconds flat.",
    "deep": false,
    "how": "",
    "sources": [
@@ -81600,7 +81600,7 @@
   "lilia_x_looks": {
    "who": "lilia",
    "cat": "body",
-   "text": "In the team photo she stands half turned away from the camera: pale blond crop, red jacket, captain's armband.",
+   "text": "In the team photo she stands half turned away from the camera: long dark-blue hair under a gold circlet, red jacket, captain's armband.",
    "deep": false,
    "how": "",
    "sources": [

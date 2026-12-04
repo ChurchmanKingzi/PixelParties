@@ -269,6 +269,19 @@
     // Zeile 11 liegt hinter der Dachreling (Bildzeile RAIL): früher verdeckte das stehende Deckshaus den Gang, seit das Dach flach
     // gebacken ist, liefe man über das Dach. Spalten 11–21 (die Dachbreite) sperren; die Seitengänge (9–10, 22–23) bleiben offen.
     for (let x = 11; x <= 21; x++) B[11 * F.w + x] = 1;
+    // Die Ladeluke vor dem Steuerhaus (Spalten 15–17) beginnt im Bild erst bei y = 137, gesperrt war aber schon ab der Kachelgrenze
+    // y = 128: man blieb sichtbar vor ihrer Oberkante stehen. Zeile 8 dort freigeben und die Luke pixelgenau sperren (engine.js rects):
+    // Deckel 239–288 ab y = 137, die gestreiften Seitenrahmen 237–290 ab y = 141; Zeilen 9–10 bleiben ohnehin gesperrt.
+    // Links bleibt so der schmale Durchgang (Spalte 14) zwischen Luke und Kofferkarren offen.
+    for (let x = 15; x <= 17; x++) { B[8 * F.w + x] = 0; TR[8 * F.w + x] = plank; }
+    F.rects = (F.rects || []).concat([[239, 137, 50, 39], [237, 141, 54, 35]]);
+    // Dasselbe bei der breiten Luke am Bug (vier Schlitze): Bild x 221–307, y 489–531, gesperrt waren aber Zeile 30 ab y = 480
+    // (Spalten 14–18) und links daneben die ganze Kachel (13, 31). Beides freigeben, die Luke samt Streifenrahmen pixelgenau sperren.
+    for (const [x, y] of [[14, 30], [15, 30], [16, 30], [17, 30], [18, 30], [13, 31]]) { B[y * F.w + x] = 0; TR[y * F.w + x] = plank; }
+    F.rects = F.rects.concat([[221, 489, 87, 43]]);
+    // Die beiden Stangen des Sonnensegels am Heck (ship_awning, Bild x 303–368, y 91–144) waren ohne Sperre: Stangen x 304–307 und
+    // 364–367, y 126–144. Das Segel darüber und die Bank darunter bleiben, wie sie sind.
+    F.rects = F.rects.concat([[304, 126, 4, 19], [364, 126, 4, 19]]);
     F.block = B; F.terr = TR;
     F.doors = (F.doors || []).concat([[13, 22, 'ferry__1', 0, -1]]);
     F.places = (F.places || []).filter(p => p.id !== 'ferry_bridge');

@@ -3827,7 +3827,7 @@
   ],
   "main": [
    {
-    "n": 2,
+    "n": 1,
     "name": "Boiling Oil",
     "type": "Spell (Destruction Magic)",
     "effect": "Deal 80 damage to all targets your opponent controls."
@@ -3875,7 +3875,7 @@
     "effect": "Choose up to 3 Spells with different names from your discard pile and add them to your hand."
    },
    {
-    "n": 2,
+    "n": 1,
     "name": "Fire Bomb",
     "type": "Potion",
     "effect": "Choose any number of Artifacts on the board equipped to any Heroes and destroy them OR choose an Ability attached to a Hero and send it to the discard pile."
@@ -3905,7 +3905,7 @@
     "effect": "Play this card immediately when a Hero you control would take damage equal to or greater than its max HP or be defeated by an effect. Negate that damage or effect and any effects associated with it to that Hero."
    },
    {
-    "n": 2,
+    "n": 1,
     "name": "Horn in a Bottle",
     "type": "Potion",
     "effect": "Shuffle any number of cards from your hand back into your deck to draw the same number of cards +1."
@@ -3923,7 +3923,13 @@
     "effect": "Equip this card to a Hero you control. Once per turn, when that Hero's HP are healed, you may choose a target your opponent controls and deal damage equal to the number of HP healed to it. This damage cannot exceed 200. A Hero can only be equipped with 1 \"Lifeforce Howitzer\"."
    },
    {
-    "n": 4,
+    "n": 3,
+    "name": "Magic Arrows",
+    "type": "Spell (Destruction Magic)",
+    "effect": "Choose up to 3 targets and deal 50 damage to them."
+   },
+   {
+    "n": 2,
     "name": "Magnetic Glove",
     "type": "Artifact",
     "effect": "Choose a card from your deck, reveal it and add it to your hand. You can only play 1 \"Magnetic Glove\" per turn."
@@ -3936,6 +3942,12 @@
    },
    {
     "n": 2,
+    "name": "Rockfall",
+    "type": "Spell (Destruction Magic)",
+    "effect": "Choose a target and deal 200 damage to it. This damage cannot be reduced or negated."
+   },
+   {
+    "n": 1,
     "name": "Snow Cannon",
     "type": "Artifact",
     "effect": "Choose a target your opponent controls and Freeze it for 1 turn."
@@ -3947,7 +3959,7 @@
     "effect": "If the user is \"Tarleinn the Traveler\", using this Spell counts as an additional Action. Once per turn, when a target a player controls has its HP healed, that player may draw 1 card."
    },
    {
-    "n": 3,
+    "n": 2,
     "name": "Tea",
     "type": "Artifact",
     "effect": "Choose a target you control and heal it from any number of negative status effects. If you do, choose a different target and inflict those status effects to it."
@@ -3969,14 +3981,32 @@
     "name": "Treasure Hunter's Backpack",
     "type": "Artifact",
     "effect": "Choose an equippable Artifact with a Cost of 50 or less from your deck and play it immediately without paying its Cost. The Hero you equip the Artifact to cannot perform an Action this turn."
+   },
+   {
+    "n": 2,
+    "name": "Wheels",
+    "type": "Artifact",
+    "effect": "Draw 3 cards and discard 1 OR draw 4 cards and delete 2 cards from your hand. You can only play 1 \"Wheels\" per turn."
    }
   ],
   "potions": [
    {
-    "n": 2,
+    "n": 1,
+    "name": "Elixir of Mana",
+    "type": "Potion",
+    "effect": "Choose up to 3 Spells with different names from your discard pile and add them to your hand."
+   },
+   {
+    "n": 1,
     "name": "Elixir of Quickness",
     "type": "Potion",
     "effect": "Draw 3 cards."
+   },
+   {
+    "n": 1,
+    "name": "Horn in a Bottle",
+    "type": "Potion",
+    "effect": "Shuffle any number of cards from your hand back into your deck to draw the same number of cards +1."
    },
    {
     "n": 1,
@@ -3985,7 +4015,7 @@
     "effect": "Choose 3 different cards from your deck and reveal them. Your opponent chooses 1 of them. Add that card to your opponent's hand and the other 2 to your hand."
    },
    {
-    "n": 2,
+    "n": 1,
     "name": "Magnetic Potion",
     "type": "Potion",
     "effect": "Choose a card from your deck, reveal it and add it to your hand. You can only play 1 \"Magnetic Potion\" per turn."

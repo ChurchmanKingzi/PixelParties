@@ -1855,10 +1855,10 @@ scene("amb_arena_banners", {
 scene("amb_arena_cabinet", {
   steps: [
     { text: "A glass cabinet by the stairs: the Interschool Cup, three engraved plates on its base, and a row of medals on faded ribbons." },
-    { text: "Behind the cup, a framed photograph of the team on this stage under full lights. The captain stands in the middle, half turned away, as if something past the camera had just become more interesting: a pale blond crop, a red jacket, the armband." },
+    { text: "Behind the cup, a framed photograph of the team on this stage under full lights. The captain stands in the middle, half turned away, as if something past the camera had just become more interesting: long dark-blue hair under a gold circlet, a red jacket, the armband." },
     { think: "Everybody else in the picture is looking at the lens. She's looking at the next thing." },
     LEARN("lilia_x_looks"),
-    NOTE("lilia", "In the team photo in the arena's trophy cabinet she is half turned away from the camera: pale blond crop, red jacket, captain's armband."),
+    NOTE("lilia", "In the team photo in the arena's trophy cabinet she is half turned away from the camera: long dark-blue hair under a gold circlet, red jacket, captain's armband."),
     { time: 2 }
   ]
 });

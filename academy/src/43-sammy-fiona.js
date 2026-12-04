@@ -376,7 +376,7 @@ scene("sf_defend", {
     LEARN("sammy_x_looks_for_others"),
     { say: "fiona", text: "\"He looks for himself last. We are working on it.\"" },
     { when: (s)=>!s.flags["met_gideon"], show: "gideon" },
-    { text: "A boy in white gloves has drifted up beside you. Pale, slicked black hair, a starched white-and-gold collar, a thin smile. He stands where he can see everybody's hands.", when: (s)=>!s.flags["met_gideon"] },
+    { text: "A boy in white gloves has drifted up beside you. Pale, blue-black hair combed flat to the brows, a starched white-and-gold collar, a thin smile. He stands where he can see everybody's hands.", when: (s)=>!s.flags["met_gideon"] },
     { when: (s)=>!!s.flags["met_gideon"], show: "gideon" },
     { text: "Gideon Pryce has drifted up beside you, white gloves folded, collar starched, standing where he can see everybody's hands.", when: (s)=>!!s.flags["met_gideon"] },
     LEARN("gideon_1"),

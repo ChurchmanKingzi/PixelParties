@@ -100,7 +100,7 @@ scene("umb_star_tip", {
 });
 
 scene("umb_stargazing", {
-  background: "old_observatory",   // BG fehlt: Old Observatory außen (Kuppel, Pinienpfad, Mauer dahinter); Ersatz: old_observatory (innen)
+  background: "observatory_path",
   steps: [
     { run: (s) => { s.flags.umb_star_done = true; s.flags.umb_star_heard = true; if (s.minutes >= HM(22, 38)) s.flags.umb_star_late = true; } },
     { goto: "old_observatory", travel: 0 },
@@ -109,6 +109,7 @@ scene("umb_stargazing", {
     { when: NF("umb_star_late"), text: "The path comes up through wind-bent pines to a little copper-green dome. The slit in it stands open, a long blade of stars, and under it the brass refractor points at the sky like an old man pointing out a bird." },
     { when: F("umb_star_late"), text: "By the time you reach the top of the pine path the club night has been going for most of an hour. The slit in the copper dome stands open, a blade of stars, and the brass refractor inside has a short queue." },
     { text: "Two third-years from the club take turns at the eyepiece and argue in whispers about a double star. There is cocoa in a flask, passed from hand to hand, and nobody is in a hurry." },
+    { bg: "observatory_path" },
     { show: "pippa" },
     { when: MT("pippa"), text: "Out on the iron catwalk that runs round the dome, Pippa has her camera on a tripod, aimed north over the dark ridge, and is guarding it with her whole body." },
     { when: UN("pippa"), text: "Out on the iron catwalk that runs round the dome, [[pippa|a freckled girl with a yellow bow tie]] has an old camera on a tripod, aimed north over the dark ridge, and is guarding it with her whole body." },
@@ -339,7 +340,7 @@ scene("umb_plate", {
 // S30 · DIE TÜR (Tag 25, 22:30 bis 00:47) · HÖHEPUNKT
 // ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 scene("umb_door", {
-  background: "old_observatory",   // BG fehlt: Old Observatory außen (Kuppel, Pinienpfad, Mauer dahinter); Ersatz: old_observatory (innen)
+  background: "observatory_path",
   steps: [
     { run: (s) => { s.flags.umb_door_night = true; s.flags.umb_door_done = true; } },
     { goto: "old_observatory", travel: 0 },
@@ -360,10 +361,12 @@ scene("umb_door", {
     { bg: "umbra_house" },
     { goto: "umbra_house", travel: 0 },
     { text: "The ridge path, the jungle closing over it, the fence. Viktor unwinds the garden wire at the cut place like a man opening a parcel he has opened before, and winds it up again behind you." },
-    { bg: "umbra_house" },   // BG fehlt: Umbra House innen (Spülküche, Küche, Flur, Treppe); Ersatz: umbra_house
+    { bg: "umbra_scullery" },
     { text: "Round the back, the scullery shutter; over the sill; the kitchen, where nine years of dust have kept everything exactly where somebody left it on a Thursday." },
+    { bg: "umbra_hall" },
     { when: F("umb_took"), text: "In the hall, the coats on their hooks. You know which hook is empty. You don't look at it, and Viktor doesn't look at you not looking." },
     { when: NF("umb_took"), text: "In the hall, the coats on their hooks, the smoke-gray collars dark in the torchlight. Your own gray collar feels very thin." },
+    { bg: "umbra_stairs" },
     { text: "Then the stairs, with Viktor's torch on the treads, the half with no tape on it pointed at the floor." },
     { time: 10 },
     // 2. Der Flur
