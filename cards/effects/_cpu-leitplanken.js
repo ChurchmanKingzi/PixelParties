@@ -27,11 +27,25 @@
 //    vorrang(engine, pi, aktion) → Zahl „Jetzt unbedingt": > 0 zieht die Aktion
 //                                       vor das Ranking bzw. am Wert-Gate vorbei
 //                                       (wie `cpuMeta.forcePlay`, größer = früher).
+//    ziel(engine, pi, {validTargets, config}) → [ids] | undefined
+//                                       Zielwahl der CPU (`promptEffectTarget`, z. B. Schadens-
+//                                       ziele) — VOR dem `cpuResponse('effectTarget')` der Karte
+//                                       und vor dem MCTS-Plan.
 //    handwert(engine, pi, name) → Zahl  Wert der Handkarte `name` für Spieler `pi`
 //                                       im Evaluator (ersetzt die Schätzung des
 //                                       Gehirns, negativ = Last), `undefined` = keine
 //                                       Meinung. Gilt für JEDE Seite, deren Leitplanke
 //                                       aktiv ist — auch für die Hand des Gegners.
+//    abwurfWert(engine, pi, name, promptData) → Zahl
+//                                       Zuschlag auf den Abwurf-Preis der Handkarte `name` im
+//                                       Abwurf-Bewerter (`forceDiscard…`, auch Monia/Heinz-Kosten):
+//                                       negativ = zuerst abwerfen, positiv = behalten. Der gelernte
+//                                       Evaluator-Verlust bleibt Teil der Rechnung (kein Zwang).
+//    zielAnpassen(engine, pi, {validTargets, config}, picked) → [ids] | undefined
+//                                       Korrektur der FERTIGEN Zielwahl (nach Karte, Plan, Prior),
+//                                       z. B. eine erzwungene Wahl eigener Ziele (Gathering Storm).
+//    bewertung(engine, pi) → Zahl       Zuschlag auf die Stellung von `pi` im Evaluator (`evaluateState`;
+//                                       der Zuschlag des Gegners zählt gegen uns). Nur kleine, weiche Anreize.
 //
 //  `aktion` = { art, cardName, heroIdx?, inst? } mit `art`:
 //    'karte'          Spell/Attack/Creature aus der Hand (Action Phase und
@@ -39,6 +53,7 @@
 //    'artefakt'       Artefakt aus der Hand (Main Phase)
 //    'kreaturEffekt'  aktiver Effekt einer eigenen Kreatur (`inst`)
 //    'heldEffekt'     Helden-Effekt (`heroIdx`)
+//    'trank'          Trank aus der Hand (Main Phase)
 //
 //  Vetos und Vorränge wirken im echten Zug UND in den MCTS-Rollouts, damit
 //  die Simulation dieselbe Reihenfolge spielt wie der echte Zug. Prompt-
@@ -51,6 +66,7 @@
 const LEITPLANKEN = [
   require('./_leitplanke-guardian-beasts'),
   require('./_leitplanke-kristalle'),
+  require('./_leitplanke-cute-phoenix'),
 ];
 
 let _abschalter = null;
@@ -135,4 +151,54 @@ function handwert(engine, pi, cardName) {
   return undefined;
 }
 
-module.exports = { aktive, antwort, beansprucht, veto, vorrang, handwert, LEITPLANKEN };
+/** Zielwahl einer Leitplanke (Liste von Ziel-IDs), sonst `undefined`. */
+function ziel(engine, pi, payload) {
+  for (const lp of aktive(engine, pi)) {
+    if (typeof lp.ziel !== 'function') continue;
+    try {
+      const z = lp.ziel(engine, pi, payload);
+      if (Array.isArray(z)) return z;
+    } catch (err) { console.error(`[leitplanke ${lp.name}] ziel:`, err.message); }
+  }
+  return undefined;
+}
+
+/** Summe der Abwurf-Zuschläge aller aktiven Leitplanken (0 = keine Meinung). */
+function abwurfWert(engine, pi, cardName, promptData) {
+  let summe = 0;
+  for (const lp of aktive(engine, pi)) {
+    if (typeof lp.abwurfWert !== 'function') continue;
+    try {
+      const v = lp.abwurfWert(engine, pi, cardName, promptData);
+      if (Number.isFinite(v)) summe += v;
+    } catch { /* keine Meinung */ }
+  }
+  return summe;
+}
+
+/** Korrigierte Zielwahl einer Leitplanke, sonst `undefined` (Wahl bleibt). */
+function zielAnpassen(engine, pi, payload, picked) {
+  for (const lp of aktive(engine, pi)) {
+    if (typeof lp.zielAnpassen !== 'function') continue;
+    try {
+      const z = lp.zielAnpassen(engine, pi, payload, picked);
+      if (Array.isArray(z)) return z;
+    } catch (err) { console.error(`[leitplanke ${lp.name}] zielAnpassen:`, err.message); }
+  }
+  return undefined;
+}
+
+/** Summe der Stellungs-Zuschläge aller aktiven Leitplanken von `pi` (0 = keiner). */
+function bewertung(engine, pi) {
+  let summe = 0;
+  for (const lp of aktive(engine, pi)) {
+    if (typeof lp.bewertung !== 'function') continue;
+    try {
+      const v = lp.bewertung(engine, pi);
+      if (Number.isFinite(v)) summe += v;
+    } catch { /* keine Meinung */ }
+  }
+  return summe;
+}
+
+module.exports = { aktive, antwort, beansprucht, veto, vorrang, handwert, ziel, abwurfWert, zielAnpassen, bewertung, LEITPLANKEN };

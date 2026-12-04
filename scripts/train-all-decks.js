@@ -18,6 +18,11 @@
 //    node scripts/train-all-decks.js --only "Heal Burn,Bone Rush"
 //    node scripts/train-all-decks.js --skip "Suicide Bombers"
 //    node scripts/train-all-decks.js --list           → nur Decks auflisten
+//    node scripts/train-all-decks.js --campaign       → statt der Sample-Decks die Campaign-Decks
+//                                                       (public/campaign/decks/*.txt); --only/--skip treffen
+//                                                       Dateinamen ("academy_anni") und Decknamen ("Deep End").
+//                                                       Profil: data/cpu-profiles/campaign-<datei>.json, gilt NUR
+//                                                       für dieses Deck (nicht für andere Decks mit denselben Helden)
 //    node scripts/train-all-decks.js --fast 0         → volles MCTS-Budget
 //                                                       (Default: 1 = reduziert,
 //                                                       3-4× Durchsatz)
@@ -50,7 +55,8 @@ const { netFuer, beschreibung: netBeschreibung } = require('./train-net');
 const IO = require('./train-io');
 
 const ROOT = path.join(__dirname, '..');
-const DECK_DIR = path.join(ROOT, 'data', 'SampleDecks');
+const CAMPAIGN = process.argv.includes('--campaign');
+const DECK_DIR = CAMPAIGN ? path.join(ROOT, 'public', 'campaign', 'decks') : path.join(ROOT, 'data', 'SampleDecks');
 const OUT_ROOT = path.join(ROOT, 'data', 'training');
 const outDirFor = (netOn) => path.join(OUT_ROOT, netOn ? 'all-net' : 'all');   // Netz- und Evaluator-Daten werden nie in einer Datei gemischt
 const PROFILE_DIR = path.join(ROOT, 'data', 'cpu-profiles');
@@ -97,15 +103,31 @@ const skipSet = skip ? new Set(skip.split(',').map(norm)) : null;
 
 // ── Decks einsammeln ─────────────────────────────────────────────────
 if (!fs.existsSync(DECK_DIR)) {
-  console.error(`Kein SampleDecks-Ordner unter ${DECK_DIR}`);
+  console.error(`Kein Deck-Ordner unter ${DECK_DIR}`);
   process.exit(1);
 }
 let decks = fs.readdirSync(DECK_DIR)
   .filter(f => f.endsWith('.txt'))
   .map(f => f.replace(/\.txt$/, ''))
   .sort();
-if (onlySet) decks = decks.filter(d => matchesAny(d, onlySet));
-if (skipSet) decks = decks.filter(d => !matchesAny(d, skipSet));
+// Campaign-Decks heißen im Training `campaign:<datei>` (so findet server.js sie, und so heißt das Profil); gefiltert wird zusätzlich
+// über den Decknamen aus der Datei („Name: Deep End“), ebenso eine Datei ohne Kopfzeile eines Decks (Spieler-Startdeck o. Ä.) übersprungen.
+const anzeigeName = {};
+if (CAMPAIGN) {
+  decks = decks.filter(f => {
+    try {
+      const text = fs.readFileSync(path.join(DECK_DIR, f + '.txt'), { encoding: 'utf-8' });
+      if (!text.includes('PIXEL PARTIES DECK')) return false;
+      anzeigeName['campaign:' + f] = (text.match(/^Name:\s*(.+)$/m) || [])[1]?.trim() || f;
+      return true;
+    } catch { return false; }
+  }).map(f => 'campaign:' + f);
+}
+const trifft = (d, set) => CAMPAIGN
+  ? [d.slice('campaign:'.length), anzeigeName[d]].some(t => t && matchesAny(t, set))
+  : matchesAny(d, set);
+if (onlySet) decks = decks.filter(d => trifft(d, onlySet));
+if (skipSet) decks = decks.filter(d => !trifft(d, skipSet));
 
 // ── Ablage je Deck ───────────────────────────────────────────────────
 // Eine Datei `<deck>.jsonl`, solange die Sammlung in ein Segment passt; sonst ein Ordner `<deck>.seg/` mit `seg-0000.jsonl[.gz]` …
@@ -130,7 +152,7 @@ if (LIST_ONLY) {
     const net = netFuer(d, { flag: NET_FLAG });
     const hier = vorhanden(ablage(d, net.on)), andere = vorhanden(ablage(d, !net.on));
     const prof = fs.existsSync(path.join(PROFILE_DIR, `${d.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}.json`));
-    console.log(`${hier >= GAMES ? '✅' : hier > 0 ? '⏳' : '  '} ${d}  (${hier}/${GAMES} Spiele ${net.on ? 'mit Netz' : 'mit Evaluator'}${andere ? `, ${andere} im anderen System` : ''}${prof ? ', Profil vorhanden' : ''})`);
+    console.log(`${hier >= GAMES ? '✅' : hier > 0 ? '⏳' : '  '} ${d}${anzeigeName[d] ? ` „${anzeigeName[d]}“` : ''}  (${hier}/${GAMES} Spiele ${net.on ? 'mit Netz' : 'mit Evaluator'}${andere ? `, ${andere} im anderen System` : ''}${prof ? ', Profil vorhanden' : ''})`);
   }
   process.exit(0);
 }

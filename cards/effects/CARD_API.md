@@ -2741,6 +2741,10 @@ Paritäten über mehrere Karten), stehen als eigener Baustein `_leitplanke-<name
 | `veto(engine, pi, aktion)` | „Jetzt nicht“ (Artefakt, Kreatur-/Heldeneffekt, Karte als Zusatzaktion, Karte der Action Phase). Nicht als „versucht“ gemerkt — ändert sich die Lage, ist die Aktion wieder dran. |
 | `vorrang(engine, pi, aktion)` | „Jetzt unbedingt“ wie `cpuMeta.forcePlay` (Action Phase, Zusatzaktionen, Heldeneffekte; Kreatureffekte: Wert-Gate wird übersprungen). |
 | `handwert(engine, pi, name)` | Wert der Handkarte im Evaluator statt der Schätzung des Gehirns (negativ = Last); gilt für jede Seite mit aktiver Leitplanke. |
+| `ziel(engine, pi, {validTargets, config})` | Zielwahl (`promptEffectTarget`, z. B. Schadensziele) als Liste von Ziel-IDs — vor dem `cpuResponse('effectTarget')` der Karte und dem MCTS-Plan; `undefined` = keine. |
+| `zielAnpassen(engine, pi, {validTargets, config}, picked)` | Korrigiert die FERTIGE Zielwahl (nach Karte, Plan, Prior), z. B. eine erzwungene Wahl eigener Ziele; `undefined` = Wahl bleibt. |
+| `bewertung(engine, pi)` | Zuschlag auf die Stellung im Evaluator (`evaluateState`); der des Gegners zählt gegen uns. Nur kleine, weiche Anreize. |
+| `abwurfWert(engine, pi, name, promptData)` | Zuschlag auf den Abwurf-Preis einer Handkarte im Abwurf-Bewerter (`forceDiscard…`, auch Monia-Kosten): negativ = zuerst abwerfen, positiv = behalten. Summe aller aktiven Leitplanken; der gelernte Evaluator-Verlust zählt weiter mit. |
 
 `aktion.art` ist `'karte'` (mit `cardType`, `zusatz`), `'artefakt'`, `'kreaturEffekt'` (mit `inst`) oder `'heldEffekt'` (mit `heroIdx`).
 Antworten und Vetos gelten auch in den MCTS-Rollouts (die Simulation spielt dieselbe Reihenfolge), Vorränge nur im echten Zug.
@@ -2764,6 +2768,24 @@ nur noch tote Karte) und den Letter, solange sein Diebstahl in diesem Zug frei i
 geben, setzen im Prompt `giftToOpponent: true`** (`pickHandCard`, `handPick`, `cardGallery`); Zielwahl-Artefakte fragen
 `waehleGeschenke` im `cpuResponse('effectTarget')` (Vorbild Cool Presents). Neue Lastkarten kommen in `LASTKARTEN` mit einem
 Fall in `wirkung()`.
+
+**Cute Phoenix** (`_leitplanke-cute-phoenix.js`, jedes Deck mit Cute Bird UND Cute Phoenix; Vorgabe des Spielgestalters:
+„Phoenix beschwören, wenn möglich; sonst, ohne Phoenix draußen, den eigenen Bird töten — ist keiner da, ihn beschwören und dann
+töten"): Phoenix hat Vorrang vor allem, danach Cute Bird (nur ohne Phoenix/Bird draußen und mit 2 Karten Rest für seine Kosten).
+Eigene Schadens-Zielwahlen (`baseDamage`, Skull Necklace) treffen den eigenen Bird, wenn der Treffer ihn tötet und sein Tod wirklich
+einen Phoenix bringt (Phoenix im Deck, keiner kontrolliert, 2 Handkarten, Held der Spalte lebt); Field Cannon und Gravedigger Slap
+bekommen dafür Vorrang — außer derselbe Treffer würde einen gegnerischen Helden besiegen (dann entscheiden die gelernten Werte).
+Cute Annoyance Mini hat ab dem ersten Zug Vorrang vor den anderen Helden, sucht Bird (bzw. einen beschwörbaren Phoenix) und
+beschwört ihn sofort; Skull Necklace als Zusatz-Kosten trifft den gerade beschworenen Bird (Phoenix im ersten Zug), sonst werden
+Skull Necklace und Gravedigger Slap für den Bird aufgehoben. Abwurf-Reihenfolge: Karten mit Abwurf-Effekt und Kreaturen ohne Kopie in
+der Ablage zuerst; Cute Dog nie als Kosten des Birds, und Dog/Bunny beschwören sich nicht, solange der Phoenix die Zone braucht
+(`engine._phoenixPlatz`, gesetzt in `cute-bird.js`). Höchstens EIN Phoenix wird je Partie gezielt aus dem Deck geholt (Mini, Cute Dog,
+Magnetic Potion). Erzwungene Wahl eigener Ziele (Gathering Storm, Bottled Lightning): Bird hinein, Phoenix heraus; Monia rettet
+einen eigenen Phoenix gegen Effekte des Gegners immer. Deck nicht leerziehen: bei ≤ 25 Karten im Deck werfen Inventing, Frolake,
+Gigantisaur, Cute Dog und Heinz nur noch neue Kreaturen bzw. Karten mit Abwurf-Effekt ab; Elixir of Quickness (Veto-Art `trank`),
+Populated Island Turtle und Cute Cat ruhen. Bird wird proaktiv nur getötet, wenn danach 2 Handkarten bleiben. `bewertung`: gerade
+Handkartenzahl ≥ 2 als Futter. Phoenix-Wiederbelebung, außer die zwei billigsten Handkarten sind nach gelernten Werten zusammen
+mehr als 150 wert.
 
 ## Module Exports — Lifecycle Methods
 

@@ -102,12 +102,19 @@ module.exports = {
       if (!confirmed) return;
 
       // Pay the discard cost.
-      await engine.actionPromptForceDiscard(pi, DISCARD_COST, {
-      costFor: CARD_NAME,          // ★ v1041: Kosten-Abwurf-Lernkanal
-        title: `${CARD_NAME} — Discard ${DISCARD_COST}`,
-        source: CARD_NAME,
-        selfInflicted: true,
-      });
+      // CPU-Hinweis (`_leitplanke-cute-phoenix.js`): solange die Kosten laufen, braucht der Phoenix diese Zone — Abwurf-Beschwörungen
+      // (Cute Dog, Cute Bunny) der CPU sollen sie nicht belegen. Nur gelesen von der CPU, ändert keine Regel.
+      engine._phoenixPlatz = { pi, feld, heroIdx, zoneSlot };
+      try {
+        await engine.actionPromptForceDiscard(pi, DISCARD_COST, {
+        costFor: CARD_NAME,          // ★ v1041: Kosten-Abwurf-Lernkanal
+          title: `${CARD_NAME} — Discard ${DISCARD_COST}`,
+          source: CARD_NAME,
+          selfInflicted: true,
+        });
+      } finally {
+        delete engine._phoenixPlatz;
+      }
 
       // v1360: der Platz kann waehrend der Kosten belegt worden sein.
       if (engine.supportSlotBelegt(feld, heroIdx, zoneSlot)) {
