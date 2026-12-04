@@ -2175,7 +2175,7 @@ scene("table_rowan_vs_inya", {
     { label: "choiceend_3" },
     { flag: "gideon_scouts_rowan" },
     {
-      duel: "table_rowan_inya",
+      duel: "table_rowan_inya", arena: "dueltisch",
       opponent: "inya",
       opponentName: "Inya Bell",
       mustWin: false,
@@ -2290,7 +2290,7 @@ scene("table_challenge_gideon", {
     { think: "Don't attack first. Don't attack first. He's waiting for you to attack first." },
     { flag: "gideon_scouts_rowan" },
     {
-      duel: "table_gideon_rowan",
+      duel: "table_gideon_rowan", arena: "dueltisch",
       opponent: "gideon",
       opponentName: "Gideon Pryce",
       mustWin: false,
@@ -2728,7 +2728,7 @@ scene("inya_rematch", {
     { label: "next_6" },
     { label: "end_5" },
     {
-      duel: "ferry_inya",
+      duel: "ferry_inya", arena: "dueltisch",
       opponent: "inya",
       opponentName: "Inya Bell",
       mustWin: false,

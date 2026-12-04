@@ -496,7 +496,7 @@ scene("ferry_ashton", {
     { text: "He glances at Jessica, who is not." },
     { say: "ashton", text: "\"She is. Very well.\"" },
     {
-      duel: "ferry_ashton",
+      duel: "ferry_ashton", arena: "schiffsdeck",
       opponent: "ashton",
       opponentName: "Ashton Beaumont-Lyle",
       mustWin: false,
@@ -817,7 +817,7 @@ scene("ferry_sunny", {
     { label: "opt_18" },
     { say: "rowan", text: "\"You're on. Ten push-ups for the loser, on the planks.\"" },
     {
-      duel: "ferry_sunny",
+      duel: "ferry_sunny", arena: "schiffsdeck",
       opponent: "sunny",
       opponentName: "Sunny Aldane",
       mustWin: false,
@@ -1009,7 +1009,7 @@ scene("ferry_marit", {
       shake: true
     },
     {
-      duel: "ferry_marit",
+      duel: "ferry_marit", arena: "schiffsdeck",
       opponent: "marit",
       opponentName: "Marit Solberg",
       mustWin: false,

@@ -407,7 +407,7 @@ scene("or_magnus", {
     SAY("zeynep", "\"Ranked. Prospero against Vance.\" She writes both lines before either of you sits down. \"Winner signs first.\""),
     ...DP_ASK("magnus", "or_magnus", [], {}),
     { when: (s) => s.vars.dp_back === 1, jump: "back" },
-    { duel: "or_magnus_ranked", opponent: "magnus", opponentName: "Magnus Prospero", mustWin: false,
+    { duel: "or_magnus_ranked", arena: "holoarena", opponent: "magnus", opponentName: "Magnus Prospero", mustWin: false,
       onWin: [
         N("Magnus looks at the last board state for a long time. Then he signs second, small and neat, under your name."),
         SWAP(true),

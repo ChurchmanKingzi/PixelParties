@@ -165,7 +165,7 @@ scene("ferry_sunny", {
     { label: "game" },
     { unflag: "sunny_go_game" },
     { text: "She swings off the rail and sits down cross-legged on the dry planks under the awning, and deals with the towel still round her neck. Nobody is watching but a gull. Your hands are very nearly steady." },
-    { duel: "ferry_sunny", opponent: "sunny", opponentName: "Sunny Aldane", mustWin: false,
+    { duel: "ferry_sunny", arena: "schiffsdeck", opponent: "sunny", opponentName: "Sunny Aldane", mustWin: false,
       onWin: [
         { say: "sunny", text: "\"No dramas!\"" },
         LEARN("sunny_habit"),
@@ -625,7 +625,7 @@ scene("ferry_marit", {
     { when: (s)=>!!s.flags["marit_knows_stagefright"], text: "Marit glances at your hands, and then, without a word, shifts round so that she is between you and most of the crowd, and makes herself a good deal larger." },
     { say: "marit", text: "\"From the ashes of my frankly terrible opening hand — she **RETURNS!** *(I had no idea that would work.)*\"" },
     LEARN("marit_habit"),
-    { duel: "ferry_marit", opponent: "marit", opponentName: "Marit Solberg", mustWin: false,
+    { duel: "ferry_marit", arena: "schiffsdeck", opponent: "marit", opponentName: "Marit Solberg", mustWin: false,
       onWin: [
         { say: "marit", text: "\"**ALAS!** *DEFEAT!* And what a defeat, what a — no. No, it's a good one.\"" },
         { text: "She drops, for exactly one sentence, into an ordinary voice." },
@@ -1021,7 +1021,7 @@ scene("ferry_freddie", {
     { unflag: "freddie_go_game" },
     { say: "freddie", text: "\"A game! Brilliant. I get to show off Mizune.\"" },
     { text: "She sits down on the wet planks as if they were dry and deals out of a deck box that has, at some point, been in the sea." },
-    { duel: "ferry_freddie", opponent: "freddie", opponentName: "Freddie Camara", mustWin: false,
+    { duel: "ferry_freddie", arena: "schiffsdeck", opponent: "freddie", opponentName: "Freddie Camara", mustWin: false,
       onWin: [
         { say: "freddie", text: "\"Oh, you beat me! Good. That's fair, I never got to the Aquatics. Does that count as a loss?\"" },
         { text: "She does not seem to mind in the least." },
