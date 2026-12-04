@@ -3,26 +3,78 @@
 //  Artifact (Equipment)
 //
 //  „Equip this card to a Hero you control. The equipped Hero's Attack
-//   stat is increased by 10. Additionally, the equipped Hero is
-//   unaffected by the effects of all Mana Spells."
+//   stat is increased by 10. Additionally, whenever the equipped Hero
+//   is hit by a Spell, it heals for 100 HP (before the Spell resolves)."
 //
 //  ① +10 ATK ueber `grantAtk` / `revokeAtk` (Bauform Blade of the Swamp
-//    Witch). W16e (F02-01): das Skript trug bisher nur die Seitenbindung —
-//    der ATK-Bonus fehlte ganz.
-//  ② „Mana Spells" — Namensregel (Teilstring im Kartennamen, wie „Aquatic"):
-//    im Kartenpool ist das nur „Mana Beacon", und dessen Wirkung trifft
-//    keinen Helden (Karten abwerfen, Pollution Tokens entfernen, Zusatzaktion
-//    fuer den Zaubernden). Es gibt also nichts, wovon der Traeger
-//    auszunehmen waere; kommt ein Mana-Zauber mit Heldenwirkung hinzu,
-//    gehoert die Ausnahme in seine Heldenwirkung ueber diese Karte.
+//    Witch).
+//  ② „Hit by a Spell" — Spielgestalter-Vorgabe 4.12.2026: zaehlt JEDER Spell-Effekt, der den Helden SELBST trifft (Schaden, Heilung, Status,
+//    Buff/Stat-Aenderung, Anhaengsel usw.), auch EIGENE Spells; nicht seine Abilities, Kreaturen in seinen Support Zonen oder Effekte, die keine
+//    Spells sind. Technisch das Brett-Post-Target-Fenster (`isPostTargetBoardReaction`): es laeuft VOR dem Effekt und deckt Zielwahl, Flaechen-
+//    und Schadenswege ab; mit `affectFenster: true` auch die Wirkungen OHNE Zielwahl (`heroAffectWindow`: Heilung, Buff, Status, Anhaenge).
+//    Als Spell zaehlt, was `_spellLevelAlsQuelle` als Spell erkennt (Spell-Karte oder `treatedAsSpell`, z. B. Alice).
+//  ③ EINE Heilung je Spell-Aufloesung und Held (ein Spell mit Schaden UND Status trifft den Helden einmal). Geheilt wird ueber `actionHealHero`
+//    (Heilsperren, Effekt-Immunitaet dieser Aufloesung und Max-HP gelten wie bei jeder Heilung); bei vollen HP geschieht nichts.
+//  ④ Aenderung 4.12.2026 (Balancing): ersetzt die fruehere Klausel „unaffected by the effects of all Mana Spells".
 // ═══════════════════════════════════════════
 
+const CARD_NAME = 'Mana-Consuming Blade';
 const ATK_BONUS = 10;
+const HEAL = 100;
+
+/** Merkt je Spell-Aufloesung (Quellobjekt) und Held, dass die Klinge schon geheilt hat. */
+const geheilt = new WeakMap();
+
+/** Der ausgeruestete Held (lebend) — Brettseite `pi`. */
+function traeger(engine, inst) {
+  const pi = engine.physicalSide(inst);
+  const hero = engine.gs.players[pi]?.heroes?.[inst.heroIdx];
+  return hero?.name && hero.hp > 0 ? { pi, heroIdx: inst.heroIdx, hero } : null;
+}
+
+/** Zaehlt die Quelle als Spell? (Spell-Karte oder Effekt, der als Spell zaehlt.) */
+function istSpell(engine, source, info) {
+  return !!(source?.name && engine._spellLevelAlsQuelle(source.name, info?.damageType, source) != null);
+}
+
+function schluessel(engine, source, inst) {
+  return { scope: engine._currentEffectSource || source, key: `${inst.id}` };
+}
 
 module.exports = {
   isEquip: true,
   equipOwnSideOnly: true,
   activeIn: ['support'],
+
+  // ── Brett-Post-Target-Reaktion: Held wird von einem Spell getroffen ──
+  isPostTargetBoardReaction: true,
+  affectFenster: true,   // auch Spell-Wirkungen ohne Zielwahl (Heilung, Buff, Status, Anhaenge)
+
+  postTargetBoardCondition(gs, pi, engine, targets, source, inst, info) {
+    const t = traeger(engine, inst);
+    if (!t) return false;
+    if (!istSpell(engine, source, info)) return false;
+    if (!targets.some(x => x.type === 'hero' && x.owner === t.pi && x.heroIdx === t.heroIdx)) return false;
+    if (!(t.hero.hp < (t.hero.maxHp ?? t.hero.hp))) return false;   // volle HP: nichts zu heilen
+    const { scope, key } = schluessel(engine, source, inst);
+    const set = scope && typeof scope === 'object' ? geheilt.get(scope) : null;
+    return !(set && set.has(key + ':' + t.pi + '-' + t.heroIdx));
+  },
+
+  async postTargetBoardResolve(engine, pi, targets, source, inst, info) {
+    const t = traeger(engine, inst);
+    if (!t) return;
+    const { scope, key } = schluessel(engine, source, inst);
+    if (scope && typeof scope === 'object') {
+      let set = geheilt.get(scope);
+      if (!set) { set = new Set(); geheilt.set(scope, set); }
+      set.add(key + ':' + t.pi + '-' + t.heroIdx);
+    }
+    await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi, source });
+    await engine.actionHealHero({ name: CARD_NAME, owner: t.pi, controller: pi, heroIdx: t.heroIdx, cardInstance: inst }, t.hero, HEAL);
+    engine.log('mana_consuming_blade_heal', { player: engine.gs.players[pi]?.username, hero: t.hero.name, spell: source?.name || null });
+    engine.sync();
+  },
 
   hooks: {
     onPlay: (ctx) => {

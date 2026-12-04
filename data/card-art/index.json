@@ -2863,6 +2863,10 @@
 "id": "Magic_Arrows",
 "kind": "a"
 },
+"Mana-Consuming Blade": {
+"id": "Mana_Consuming_Blade",
+"kind": "a"
+},
 "Meditation": {
 "id": "Meditation",
 "kind": "a"

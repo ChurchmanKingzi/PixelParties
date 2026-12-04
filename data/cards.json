@@ -14203,7 +14203,7 @@
     "hp": null,
     "atk": null,
     "cost": 10,
-    "effect": "Equip this card to a Hero you control. The equipped Hero's Attack stat is increased by 10. Additionally, the equipped Hero is unaffected by the effects of all Mana Spells.",
+    "effect": "Equip this card to a Hero you control. The equipped Hero's Attack stat is increased by 10. Additionally, whenever the equipped Hero is hit by a Spell, it heals for 100 HP (before the Spell resolves).",
     "archetype": "",
     "setID": "PP MSGB",
     "banned": "",
