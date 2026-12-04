@@ -4,6 +4,7 @@
 //   Duelle:  io.duel schickt Rowans aktuelles Deck an das Spiel; der Server spielt eine echte Partie gegen
 //            public/campaign/decks/academy_<figur>.txt und meldet Sieg oder Niederlage zurück.
 //   Musik:   läuft über die Musiksteuerung des Spiels (gleiche Lautstärke wie überall), nicht über ein eigenes Audio-Element.
+//            Der Ton-Knopf schaltet die Stummschaltung des Spiels (sound/sound_state), keinen eigenen Schalter.
 //   Deckbau: „Cards“ öffnet den Deck-Builder des Spiels im Kampagnen-Modus (public/app-deckbuilder.jsx, ppAcadDeckApi):
 //            Karten nur aus Rowans Sammlung (S.owned, je Seltenheit), mehrere Decks, aber nur Kampagnen-Decks (S.decks,
 //            cards-ui.js); jede Speicherung kommt als deck_saved (keep) mit allen Decks zurück, das gespielte wird S.deck.
@@ -28,6 +29,20 @@
     send({ type: 'music', track: trackOf(key) });
   };
   const resendMusic = () => send({ type: 'music', track: trackOf(curMusic) });
+  // ── Ton-Knopf = Stummschaltung des Spiels ──
+  // Die Musik läuft über das Spiel; ein eigener Schalter hier wusste nichts davon: War sie im Hauptmenü stumm, zeigte der Knopf
+  // „On“ und konnte sie nie wieder einschalten. Jetzt fragt die Academy beim Start den Zustand des Spiels ab (sound_state) und
+  // schaltet über das Spiel um (public/app-academy.jsx, acadSetSound).
+  const showSound = () => { try { localStorage.setItem(KEY + '_snd', audioOn ? '1' : '0'); } catch (e) {} const b = $('bSnd'); if (b) b.textContent = audioOn ? '♪ On' : '♪ Off'; };
+  toggleSound = function () {   // eslint-disable-line no-global-assign
+    audioOn = !audioOn; showSound();
+    send({ type: 'sound', on: audioOn });
+  };
+  window.addEventListener('message', (e) => {
+    if (e.origin !== ORIGIN || !e.data || e.data.pp !== 'academy' || e.data.type !== 'sound_state') return;
+    audioOn = !!e.data.on; showSound();
+  });
+  send({ type: 'sound_request' });
   // Klänge über das Spiel (gleiche Lautstärke; Fanfaren dämpfen dort die Musik). Direkt nach einem Duell hat das Spielfeld
   // die Sieges-/Niederlagen-Fanfare schon gespielt: die Szene spielt sie dann nicht noch einmal.
   let duelEndedAt = 0;
