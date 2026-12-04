@@ -30407,6 +30407,12 @@ this._deathWatch = (this._deathWatchStack || []).length
       } catch (err) {
         console.error('[Engine] ⚠️  Rückgabe geborgter Abilities abgebrochen — Zugübergabe läuft trotzdem weiter:', err.message);
       }
+      // ★ Expedition: „At the end of your next turn, choose a target and deal damage … then draw" — Datensätze in `gs._expeditionen` (`expedition.js`), eigenes Fangnetz.
+      try {
+        if (!_uebersprungen) await loadCardEffect('Expedition')?.faelligAbarbeiten?.(this);   // ein übersprungener Zug ist kein „next turn"
+      } catch (err) {
+        console.error('[Engine] ⚠️  Expedition am Zugende abgebrochen — Zugübergabe läuft trotzdem weiter:', err.message);
+      }
       try {
         await this._runPostChainActions();
       } catch (err) {

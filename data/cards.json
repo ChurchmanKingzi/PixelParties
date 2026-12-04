@@ -7541,7 +7541,7 @@
     "hp": null,
     "atk": null,
     "cost": null,
-    "effect": "Choose any number of Creatures you control and shuffle them back into your deck. At the end of your next turn, choose a target and deal damage equal to 50 times the number of Creatures you returned to it.",
+    "effect": "Choose any number of Creatures you control and shuffle them back into your deck. At the end of your next turn, choose a target and deal damage equal to 50 times the number of Creatures you returned to it, then draw as many cards as you returned Creatures. This Attack can never hit more than 1 target.",
     "archetype": "",
     "setID": "PP MSAZ",
     "banned": "",

@@ -1547,6 +1547,10 @@
 "id": "Exorcism",
 "kind": "a"
 },
+"Expedition": {
+"id": "Expedition",
+"kind": "a"
+},
 "Experimental Potion": {
 "id": "Experimental_Potion",
 "kind": "a"
