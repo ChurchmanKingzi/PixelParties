@@ -60045,30 +60045,33 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                         {(() => { const curHp = cc?.currentHp ?? cc?.maxHp ?? cc?._cardDataOverride?.hp ?? CARDS_BY_NAME[cards[cards.length-1]]?.hp; const mHp = cc?.maxHp ?? cc?._cardDataOverride?.hp ?? CARDS_BY_NAME[cards[cards.length-1]]?.hp; return <BoardCard cardName={cards[cards.length-1]} rarity={rarCards[cards.length-1] || undefined} hp={curHp} maxHp={mHp} hpPosition="creature" label={cards.length+''} skins={gameSkins} liveCounters={window.ppZaehlerListe ? window.ppZaehlerListe(cc) : undefined} />; })()}
                       </div>
                     )}
-                    {/* ── Geteilte Zone: Stueckzahl + Nachschlagen ──
+                    {/* ── Geteilte Zone: Stueckzahl ──
                         Der Server schickt die Kopien einzeln in
                         `supportStacks` (nur bei mehr als einer). Das
                         Brett zeigt weiter EINE Karte; das Abzeichen
-                        nennt die Zahl und oeffnet per Klick die Liste
-                        mit HP, Countern und Status je Kopie.
-                        `stopPropagation`, damit der Klick nicht als
-                        Zielwahl oder Aktivierung durchschlaegt. */}
+                        nennt die Zahl, ein Klick auf die Karte (auch
+                        auf das Abzeichen) oeffnet die Liste mit HP,
+                        Countern und Status je Kopie. */}
                     {(() => {
                       const stackVoll = (gameState.supportStacks || {})[cKey];
                       // W62a: waehrend eine neue Kopie noch fliegt, zaehlt das Abzeichen nur die schon liegenden.
                       const stack = (stackVoll && cards.length < cardsVoll.length) ? stackVoll.slice(0, cards.length) : stackVoll;
                       if (!stack || stack.length < 2) return null;
                       if (stack[0]?.isEquip) return null;   // Equip-Stapel (Darion): die Stueckzahl steht im Pixel-Badge des `EquipStack`
+                      // Karten-Tooltip oben halten wie bei den Countern (`ppStatusHover`, vgl. Gift-Zahl in `PoisonedOverlay`).
+                      const kartenTip = window.ppStatusHover ? window.ppStatusHover(cards[cards.length - 1]) : null;
                       return (
                         <div className="head-counter-badge"
-                          onMouseEnter={e => showGameTooltip(e, `${stack.length} Creatures share this Support Zone. Click the card to see each copy with its own HP, counters and statuses — and to use its effect.`)}
-                          onMouseLeave={hideGameTooltip}
+                          onMouseEnter={e => { showGameTooltip(e, `${stack.length} Creatures share this Support Zone. Click the card to see each copy with its own HP, counters and statuses — and to use its effect.`); kartenTip?.showBoardTip(); }}
+                          onMouseLeave={() => { hideGameTooltip(); kartenTip?.hideBoardTip(); }}
                           style={{
-                            // Kein eigener Klick mehr: seit Als Test (18.8.)
-                            // oeffnet ein Klick IRGENDWO auf der Karte die
-                            // Liste. Das Abzeichen ist nur noch Anzeige, sonst
-                            // waere es ein zweiter, unnoetiger Trefferbereich.
-                            pointerEvents: 'none',
+                            // Kein eigener Klick: seit Als Test (18.8.) oeffnet ein Klick
+                            // IRGENDWO auf der Karte die Liste. Das Abzeichen nimmt aber
+                            // den Zeiger an (wie die uebrigen Counter), damit sein
+                            // Hover-Text erscheint; die Kartenvorschau bleibt stehen, weil
+                            // es in der Zone liegt, und ein Klick darauf steigt zur Zone
+                            // auf (keine `stopPropagation`). Zeiger wie auf der Karte.
+                            cursor: 'inherit',
                             background: 'linear-gradient(135deg, #7bbeea, #405f8c)',
                             borderColor: '#2d4362', color: '#00213f',
                           }}
