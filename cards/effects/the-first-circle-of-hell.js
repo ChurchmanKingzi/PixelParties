@@ -35,6 +35,8 @@
 // ═══════════════════════════════════════════
 
 const { loadCardEffect } = require('./_loader');
+const Leitplanken = require('./_cpu-leitplanken');
+const LeitplankeGB = require('./_leitplanke-guardian-beasts');
 
 const CARD_NAME = 'The First Circle of Hell';
 
@@ -156,12 +158,24 @@ module.exports = {
     // the whole pile at their next turn-start. The evaluator
     // penalises own odd-parity discards (own loss bigger than opp's
     // — opp can react during their own turn before the trigger).
+    //
+    // Guardian-Beast-Decks (CPU-Leitplanke `_leitplanke-guardian-beasts.js`)
+    // WOLLEN die Ablage zu Zugbeginn leer haben (Beschwörung nur mit leerer
+    // Ablage) — für sie zählt statt der Strafe, ob der Zug so endet, dass die
+    // Ablage zu Beginn des nächsten Zuges leer ist; ihre Löschung ist für den
+    // Gegner auch kein Gewinn.
     activeAreaPenalty(engine, ownPs, oppPs) {
+      const players = engine.gs?.players || [];
+      const gbGilt = (ps) => {
+        const pi = players.indexOf(ps);
+        return pi >= 0 && Leitplanken.aktive(engine, pi).some(lp => lp.name === LeitplankeGB.name);
+      };
       let score = 0;
       const ownDpLen = ownPs?.discardPile?.length || 0;
-      if (ownDpLen > 0 && (ownDpLen % 2) === 1) score -= 4 * ownDpLen;
+      if (gbGilt(ownPs)) score += LeitplankeGB.paritaetsWert(engine, players.indexOf(ownPs));
+      else if (ownDpLen > 0 && (ownDpLen % 2) === 1) score -= 4 * ownDpLen;
       const oppDpLen = oppPs?.discardPile?.length || 0;
-      if (oppDpLen > 0 && (oppDpLen % 2) === 1) score += 2 * oppDpLen;
+      if (!gbGilt(oppPs) && oppDpLen > 0 && (oppDpLen % 2) === 1) score += 2 * oppDpLen;
       return score;
     },
   },

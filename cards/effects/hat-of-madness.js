@@ -91,6 +91,7 @@ module.exports = {
 
       const wahl = await engine.promptGeneric(seite, {
         type: 'pickHandCard',
+        giftToOpponent: true,   // CPU-Leitplanke Crystals: Lastkarten zuerst verschenken
         title: CARD_NAME,
         description: `${CARD_NAME}: you must give a card from your hand to ${ops.username}.`,
         eligibleIndices,

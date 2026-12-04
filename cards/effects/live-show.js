@@ -185,6 +185,7 @@ module.exports = {
           type: 'handPick',
           title: CARD_NAME,
           _lsPhase: 'give',
+          giftToOpponent: true,   // CPU-Leitplanke Crystals: Lastkarten zuerst verschenken
           description: zusatz
             ? `Choose at least ${minSel} card${minSel === 1 ? '' : 's'} from your hand to add to ${ops.username}'s hand. You may then take up to that many minus ${UEBERSCHUSS} cards from theirs.`
             : `Choose any number of cards from your hand to add to ${ops.username}'s hand. You may then take up to that many cards from theirs.`,
