@@ -17390,7 +17390,7 @@ class GameEngine {
     // Remove from old zone in game state
     this._removeCardFromState(cardInstance);
     // ★ Sparrow: ab hier ist es wieder die Potion (Gelöscht-Stapel, Ereignisse, Bewegungs-Hooks sehen ihren Namen).
-    if (cardInstance._sparrowTrank && toZone !== ZONES.ABILITY && toZone !== ZONES.SUPPORT) {
+    if (cardInstance._sparrowTrank && !opts._verwahrung && toZone !== ZONES.ABILITY && toZone !== ZONES.SUPPORT) {
       cardInstance.name = cardInstance._sparrowTrank;
       delete cardInstance._sparrowTrank;
     }
@@ -58692,6 +58692,33 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!hero?.name || !loadCardEffect(hero.name)?.noAbilityLevelUpByCopies) return false;
     if (loadCardEffect(cardName)?.customPlacement) return true;   // Performance: kann nur aufleveln
     return !!this.abilityStapelOrtVon(playerIdx, heroIdx, cardName);
+  }
+
+  /**
+   * ★ Sparrow: die als Ability-Kopie liegende TRANK-Instanz (`_sparrowTrank`) in diesem Stapel — „oben auf" liegt sie immer zuoberst. Für Eigenbau-Wege, die „die oberste Kopie"
+   * einer Ability vom Brett nehmen (Fire Bomb, Weird Doll, Jenny …): Gibt es sie, löscht der Aufrufer sie über `sparrowKopieLoeschen` statt die Ability abzulegen/auf die Hand zu geben.
+   * @param {'ability'|'support'} [zone]
+   * @returns {object|null}
+   */
+  sparrowTrankInstanz(seite, heroIdx, slot, name, zone = 'ability') {
+    return this.cardInstances.filter(c => c._sparrowTrank && c.zone === zone && c.owner === seite
+      && c.heroIdx === heroIdx && c.zoneSlot === slot && c.name === name).pop() || null;
+  }
+
+  /** ★ Sparrow: eine Trank-Kopie verlässt das Brett über einen Eigenbau-Weg → gelöscht (Flug mit dem Tranknamen), über den zentralen Move (Leave-Hooks, Stufe sinkt). @returns {Promise<boolean>} */
+  async sparrowKopieLoeschen(inst, opts = {}) {
+    if (!inst?._sparrowTrank) return false;
+    const owner = inst.owner, besitzer = inst.originalOwner ?? owner;
+    this._broadcastEvent('play_pile_transfer', {
+      owner, cardName: inst._sparrowTrank, from: inst.zone === ZONES.SUPPORT ? 'support' : 'ability', to: 'deleted',
+      fromHeroIdx: inst.heroIdx, fromSlotIdx: inst.zoneSlot,
+      ...(besitzer !== owner ? { fromOwner: owner, toOwner: besitzer } : {}),
+    });
+    await this.actionMoveCard(inst, ZONES.DELETED, -1, -1, {
+      ignoreGateShield: true, source: opts.source, sourceName: opts.source, sourceOwner: opts.sourceOwner,
+    });
+    this.sync();
+    return inst.zone === ZONES.DELETED;
   }
 
   /**

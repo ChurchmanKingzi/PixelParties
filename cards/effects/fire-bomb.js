@@ -146,6 +146,9 @@ module.exports = {
             engine.log('destroy_blocked', { card: _kopf, by: 'Fire Bomb', reason: 'leafagami_snake' });
             continue;
           }
+          // Sparrow: die oberste Kopie ist ein Trank → er wird gelöscht (als Potion), nicht abgelegt.
+          const _sparrowTk = engine.sparrowTrankInstanz(t.owner, t.heroIdx, t.slotIdx, _kopf);
+          if (_sparrowTk) { await engine.sparrowKopieLoeschen(_sparrowTk, { source: 'Fire Bomb', sourceOwner: playerIdx }); engine.log('destroy', { card: _kopf, by: 'Fire Bomb' }); continue; }
           engine.zoneEntnehmen(ps, t.heroIdx, t.slotIdx, _kopf, { art: 'ability', letzte: true });   // Remove top copy
           const removed = _kopf;
           // Find and fire leave hook on the card instance

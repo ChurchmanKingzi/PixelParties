@@ -212,7 +212,7 @@ module.exports = {
         // W16e (F02-17): Text "DELETING all cards in its Ability Zones" - in den Geloescht-Stapel des Kartenbesitzers, nicht in die Ablage.
         const irDiscardPs = gs.players[inst?.originalOwner ?? pi];
         if (irDiscardPs) {
-          engine.legeInStapel(irDiscardPs, 'deleted', cardName);
+          engine.legeInStapel(irDiscardPs, 'deleted', inst?._sparrowTrank || cardName);   // Sparrow: die Trank-Kopie wird als Potion gelöscht
         }
         if (inst) {
           await engine.runHooks('onCardLeaveZone', { _onlyCard: inst, card: inst, fromZone: 'ability', fromHeroIdx: deadHeroIdx, _skipReactionCheck: true });
@@ -239,7 +239,7 @@ module.exports = {
         // in den Gelöscht-Stapel des Kartenbesitzers, nicht in die Ablage.
         const irSupDeletePs = gs.players[inst?.originalOwner ?? pi];
         if (irSupDeletePs) {
-          engine.legeInStapel(irSupDeletePs, 'deleted', cardName);
+          engine.legeInStapel(irSupDeletePs, 'deleted', inst?._sparrowTrank || cardName);
         }
         if (inst) {
           await engine.runHooks('onCardLeaveZone', { _onlyCard: inst, card: inst, fromZone: 'support', fromHeroIdx: deadHeroIdx, _skipReactionCheck: true });

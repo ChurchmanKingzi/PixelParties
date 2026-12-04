@@ -8536,6 +8536,11 @@ function ppVerwahrung(spieler, hi, kind, z) {
 function ppVerwahrterStapel(spieler, hi, name) {
   return (spieler?.verwahrteZonen || []).find(v => v.heroIdx === hi && v.name === name) || null;
 }
+// ★ Sparrow, the Bumbling Buffoon: Spiegel von `engine.abilityAufstufenGesperrt` — eine weitere Kopie einer Ability, die der Held schon hat (oder Performance, das nur aufstufen kann), ist KEIN Ziel.
+function ppAufstufenGesperrt(spieler, hi, name, custom) {
+  if (!(spieler?.keineKopienAufstufung || [])[hi]) return false;
+  return !!custom || !!ppStapelOrt(spieler, hi, name);
+}
 // ★ 24.10.: Eine Ability hat je Held hoechstens EINEN Stapel — ueber echte Ability Zonen UND Support Zonen (Xal, Xalibur) zusammen.
 // Spiegel von `engine.abilityStapelOrtVon`: ein Stapel in einer Support Zone zaehlt auch, wenn er gerade schlaeft.
 function ppStapelOrt(spieler, hi, name) {
@@ -8549,6 +8554,7 @@ function ppStapelOrt(spieler, hi, name) {
 
 // ★ 24.10.: Spiegel von `engine.abilityZielOrt` — wohin kaeme eine neue Kopie? { kind, slot } oder null. `supportOk`: der Held nimmt Abilities in Support Zonen.
 function ppAbilityZielOrt(spieler, hi, name, { custom = false, supportOk = false } = {}) {
+  if (ppAufstufenGesperrt(spieler, hi, name, custom)) return null;
   const ab = spieler?.abilityZones?.[hi] || [[], [], []];
   const sup = spieler?.supportZones?.[hi] || [];
   const supN = Math.max(3, sup.length);
@@ -8569,6 +8575,7 @@ function ppAbilityZielOrt(spieler, hi, name, { custom = false, supportOk = false
 }
 
 function ppAbilityZoneOk(spieler, hi, z, name, kind = 'ability') {
+  if (ppAufstufenGesperrt(spieler, hi, name, false)) return false;
   const zonen = kind === 'support' ? spieler?.supportZones : spieler?.abilityZones;
   const slot = (zonen?.[hi] || [])[z] || [];
   const v = ppVerwahrung(spieler, hi, kind, z);
@@ -42253,6 +42260,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
 
     const abZones = playerData.abilityZones[heroIdx] || [[], [], []];
     const isCustom = (gameState.customPlacementCards || []).includes(abilityName);
+    if (ppAufstufenGesperrt(playerData, heroIdx, abilityName, isCustom)) return false;   // Sparrow: keine Aufstufung durch Kopien
     // 25.10.: `opts.supportHeroes` = die Xal-/Xalibur-Helden DIESER Seite (Gegenseite: ein kontrollierter Xal nimmt Abilities ebenfalls in seine Support Zonen).
     const supportOk = (opts.supportHeroes || gameState.abilitySupportHeroes || []).includes(heroIdx);
 
@@ -43347,7 +43355,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
 
                   if (isCustom) {
                     // Custom placement: occupied zones with <3 cards
-                    if (abSlot.length > 0 && abSlot.length < 3) { targetHero = hi; targetZone = zi; targetOpp = fremd; }
+                    if (abSlot.length > 0 && abSlot.length < 3 && !ppAufstufenGesperrt(pd, hi, cardName, true)) { targetHero = hi; targetZone = zi; targetOpp = fremd; }
                   } else {
                     // Standard: only matching or empty zones
                     // v1349: dieselben Regeln wie der Server (verwahrte Abilities).

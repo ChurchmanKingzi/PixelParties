@@ -158,3 +158,30 @@ test('CPU: bestätigt immer, wählt den Stapel mit der höchsten Stufe', () => {
   assert.deepEqual(ids, ['b']);
   assert.equal(S.cpuResponse({}, 'generic', { type: 'confirm', title: 'Anderes' }), undefined);
 });
+
+test('Eigenbau-Wege: `sparrowKopieLoeschen` löscht die Trank-Kopie als Potion (Stufe sinkt)', async () => {
+  const { e, gs } = await mitTrank();
+  const tk = e.sparrowTrankInstanz(0, 0, 0, 'Alchemy');
+  assert.ok(tk);
+  assert.equal(await e.sparrowKopieLoeschen(tk, { source: 'Fire Bomb', sourceOwner: 1 }), true);
+  assert.deepEqual(gs.players[0].deletedPile, ['Healing Potion']);
+  assert.deepEqual(gs.players[0].discardPile, []);
+  assert.deepEqual(gs.players[0].abilityZones[0][0], ['Alchemy']);
+  assert.equal(e.sparrowTrankInstanz(0, 0, 0, 'Alchemy'), null);
+});
+
+test('Madame Guillotine: das zeitweise Entfernen lässt die Trank-Kopie eine Ability — sie kommt als Trank-Kopie zurück', async () => {
+  const V = require('../cards/effects/_ability-verwahrung-shared');
+  const { e, gs } = await mitTrank();
+  const ok = await V.verwahren(e, { owner: 0, heroIdx: 0, slotIdx: 0, zoneKind: 'ability', cardName: 'Alchemy' }, { quelle: 'Madame Guillotine', quelleBesitzer: 1 });
+  assert.equal(ok, true);
+  assert.deepEqual(gs.players[0].deletedPile, ['Alchemy'], 'verwahrt als Ability, nicht als Potion');
+  assert.deepEqual(gs.players[0].abilityZones[0][0], ['Alchemy']);
+  await V.alleZurueckgeben(e);
+  assert.deepEqual(gs.players[0].abilityZones[0][0], ['Alchemy', 'Alchemy']);
+  assert.deepEqual(gs.players[0].deletedPile, []);
+  const kopie = e.sparrowTrankInstanz(0, 0, 0, 'Alchemy');
+  assert.equal(kopie?._sparrowTrank, 'Healing Potion', 'bleibt ein Trank');
+  await e.sendBoardCardToDiscard(kopie);
+  assert.deepEqual(gs.players[0].deletedPile, ['Healing Potion']);
+});

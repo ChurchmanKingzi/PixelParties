@@ -203,6 +203,12 @@ async function runOpponentDeathPayload(engine, inst, opts = {}) {
     return;
   }
 
+  // Sparrow: eine Trank-Kopie (Ability Zone oder Support Zone) wird gelöscht (als Potion), nicht unters Deck gelegt.
+  if (fromZone === 'ability' || engine.istAbilityImSupport(targetInst)) {
+    const _sparrowTk = engine.sparrowTrankInstanz(targetInst.owner, fromHeroIdx, fromZoneSlot, cardName, fromZone === 'ability' ? 'ability' : 'support');
+    if (_sparrowTk) { await engine.sparrowKopieLoeschen(_sparrowTk, { source: CARD_NAME, sourceOwner: pi }); engine.sync(); return; }
+  }
+
   // Animation on the target zone — plays even on omni-immune targets
   // (the dive happens, the impact lands, but the actual displacement
   // fizzles below).
