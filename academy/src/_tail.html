@@ -883,7 +883,7 @@ function showPanel(title, html, cb){
 function openPanel(tab){
   unlockAudio(); sfx('ui_prompt_open', .35);
   const o = $('overlay'); o.hidden = false;
-  // Zwei getrennte Menüpunkte: People (dieses Fenster, ohne Reiter) und Deck/Collection (cards-ui.js, Reiter Deck | Collection).
+  // Zwei getrennte Menüpunkte: People (dieses Fenster, ohne Reiter) und Cards (cards-ui.js; im Spiel der Deck-Editor des Spiels).
   if (tab === 'deck' || tab === 'coll') {   // cards-ui.js ersetzt deckPanel durch sein eigenes Fenster; sonst die einfache Liste hier
     o.innerHTML = '<div><h2>' + (tab === 'coll' ? 'Your collection' : 'Your deck') + '</h2><div id="pbody"></div><p><button id="ovok">Close</button></p></div>';
     $('ovok').onclick = () => { o.hidden = true; o.innerHTML = ''; };
@@ -958,7 +958,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
   const o = $('overlay'), ok = $('ovok'); if (o.hidden || !ok) return;
   e.preventDefault(); e.stopImmediatePropagation();
-  if ($('ppcP')) { o.hidden = true; o.innerHTML = ''; return; }   // Booster: „Back“ führte zur Sammlung; Escape schließt ganz (die Karten sind schon gebucht)
+  if ($('ppcP')) { o.hidden = true; o.innerHTML = ''; return; }   // Booster: „Back“ führt zu Pockets zurück; Escape schließt ganz (die Karten sind schon gebucht)
   ok.click();
 }, true);
 document.addEventListener('pointerdown', unlockAudio, { once: true });

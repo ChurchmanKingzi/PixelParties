@@ -1198,6 +1198,8 @@ async function initDatabase() {
   try { await db.execute("ALTER TABLE users ADD COLUMN display_heroes INTEGER DEFAULT 1"); } catch {}
   try { await db.execute("ALTER TABLE users ADD COLUMN dynamic_heroes INTEGER DEFAULT 1"); } catch {}
   try { await db.execute("ALTER TABLE users ADD COLUMN display_creatures INTEGER DEFAULT 1"); } catch {}   // Creature-Figuren auf dem Brett (Unteroption von display_heroes)
+  // Deck-Editor: bevorzugte Rarity je Karte in der Galerie ({ Kartenname: rarity }); neue Kopien bekommen sie, solange eine frei ist.
+  try { await db.execute("ALTER TABLE users ADD COLUMN gallery_rarity TEXT DEFAULT '{}'"); } catch {}
   // Ranked-games counter — incremented when a ranked SET (Bo1/Bo3/Bo5)
   // finishes. Used to filter the leaderboard to "actually competed"
   // players so fresh accounts at the default 1000 ELO don't pollute the
@@ -5119,9 +5121,37 @@ function pendingBoosterView(row) {
 }
 
 // GET /api/collection — gesammelte Rarities { rarities: { "<Karte>": { uncommon: n, … } } } (Common implizit unbegrenzt)
+//  `galleryPref`: bevorzugte Rarity je Karte für die Galerie des Deck-Editors ({ "<Karte>": rarity }, auch 'common').
 app.get('/api/collection', authMiddleware, async (req, res) => {
-  try { res.json({ rarities: await ownedRarities(req.user.userId) }); }
+  try {
+    const u = await db.get('SELECT gallery_rarity FROM users WHERE id = ?', [req.user.userId]);
+    res.json({ rarities: await ownedRarities(req.user.userId), galleryPref: parseGalleryPref(u && u.gallery_rarity) });
+  }
   catch (err) { console.error('[collection]', err.message); res.status(500).json({ error: 'Failed to load collection' }); }
+});
+
+function parseGalleryPref(raw) {
+  let o = {};
+  try { o = JSON.parse(raw || '{}') || {}; } catch { o = {}; }
+  const out = {};
+  if (o && typeof o === 'object' && !Array.isArray(o)) for (const [k, v] of Object.entries(o)) if (RARITIES.isRarity(v)) out[k] = v;
+  return out;
+}
+// PUT /api/collection/gallery-pref { card, rarity } — Rarity-Wahl in der Galerie des Deck-Editors dauerhaft merken
+//  (rarity null/'' löscht die Wahl). Gilt nur für neue Kopien; ob eine Kopie frei ist, prüft der Editor (und beim Speichern der Server).
+app.put('/api/collection/gallery-pref', authMiddleware, async (req, res) => {
+  try {
+    const card = typeof req.body?.card === 'string' ? req.body.card : '';
+    const rarity = req.body?.rarity;
+    if (!card || !getCardDB()[card]) return res.status(400).json({ error: 'Unknown card' });
+    if (rarity && !RARITIES.isRarity(rarity)) return res.status(400).json({ error: 'Unknown rarity' });
+    const u = await db.get('SELECT gallery_rarity FROM users WHERE id = ?', [req.user.userId]);
+    const pref = parseGalleryPref(u && u.gallery_rarity);
+    if (rarity) pref[card] = rarity; else delete pref[card];
+    if (Object.keys(pref).length > 5000) return res.status(400).json({ error: 'Too many entries' });
+    await db.run('UPDATE users SET gallery_rarity = ? WHERE id = ?', [JSON.stringify(pref), req.user.userId]);
+    res.json({ ok: true, galleryPref: pref });
+  } catch (err) { console.error('[gallery-pref]', err.message); res.status(500).json({ error: 'Failed to save' }); }
 });
 
 // GET /api/boosters — Packs mit Cover-Varianten (Pack-Bild `base`, Schimmer-Streifen `shimmer`; relativ zu `dir`, dazu fertige URLs)

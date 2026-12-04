@@ -20,9 +20,10 @@
 //      nur der jeweils neueste Stand nachgeschickt); { type:'slot', n, entry }
 //      → PUT /api/academy/slot; { type:'reset' } → DELETE, dann 'reset_done'.
 //    • VERLASSEN: { type:'exit' } führt ins Hauptmenü.
-//    • DECKS: { type:'deck_edit', decks, activeId, owned } öffnet den Deck-Builder des Spiels im Kampagnen-Modus (nur Rowans
-//      Sammlung, nur Kampagnen-Decks); jede Speicherung → { type:'deck_saved', keep:true, decks, activeId, deck }, Schließen →
-//      { type:'deck_closed', then? }. Ohne decks/owned (ältere Academy): der schlichte CampaignDeckEditor.
+//    • DECKS: { type:'deck_edit', decks, activeId, owned, rarPref } öffnet den Deck-Builder des Spiels im Kampagnen-Modus (nur
+//      Rowans Sammlung, nur Kampagnen-Decks); jede Speicherung → { type:'deck_saved', keep:true, decks, activeId, deck }, jede
+//      Rarity-Wahl in der Galerie → { type:'rar_pref', prefs } (Spielstand der Academy, getrennt vom Konto), Schließen →
+//      { type:'deck_closed' }. Ohne decks/owned (ältere Academy): der schlichte CampaignDeckEditor.
 //    • BOOSTER: { type:'booster', packId, cards } zeigt die Öffnung des Shops mit genau diesem Pack → { type:'booster_done' }.
 //  Der iframe bleibt während des Duells eingehängt (nur verborgen), damit
 //  die laufende Szene auf das Ergebnis warten kann.
@@ -304,7 +305,8 @@ function AcademyScreen() {
         if (!decks.length) return;
         if (!decks.some(d => d.isDefault)) decks[0].isDefault = true;
         if (window.playSFX) window.playSFX('ui_prompt_open');
-        setDeckEdit({ builder: true, key: Date.now(), decks, owned: m.owned });
+        const rarPref = m.rarPref && typeof m.rarPref === 'object' && !Array.isArray(m.rarPref) ? m.rarPref : {};
+        setDeckEdit({ builder: true, key: Date.now(), decks, owned: m.owned, rarPref });
       } else if (m.type === 'deck_edit') {
         // Ältere Academy-Fassung (ein Deck, Sammlung als Stückzahlen): der schlichte Deck-Editor des Story-Modus.
         // Die Academy schickt Heldennamen; die Start-Fähigkeiten stehen in der Kartendatenbank.
@@ -432,12 +434,13 @@ function AcademyScreen() {
           <window.DeckBuilder key={deckEdit.key} campaign={{
             decks: deckEdit.decks,
             owned: deckEdit.owned,
+            rarPref: deckEdit.rarPref,
+            onRarPref: (prefs) => post({ type: 'rar_pref', prefs }),
             onChange: (list) => {
               const act = list.find(d => d.isDefault) || list[0];
               post({ type: 'deck_saved', keep: true, decks: list.map(ppAcadDeckFromGame), activeId: act ? act.id : null, deck: act ? ppAcadDeckFromGame(act) : null });
             },
             onClose: () => { if (window.playSFX) window.playSFX('ui_click'); setBgmMode(musicRef.current ? 'campaign:' + musicRef.current : 'menu'); setDeckEdit(null); post({ type: 'deck_closed' }); },
-            onCollection: () => { setBgmMode(musicRef.current ? 'campaign:' + musicRef.current : 'menu'); setDeckEdit(null); post({ type: 'deck_closed', then: 'collection' }); },
           }} />
         </div>
       )}
@@ -447,7 +450,6 @@ function AcademyScreen() {
           state={deckEdit}
           onClose={() => { if (window.playSFX) window.playSFX('ui_click'); setDeckEdit(null); post({ type: 'deck_closed' }); }}
           onSave={(deck) => { if (window.playSFX) window.playSFX('ui_click'); setDeckEdit(null); post({ type: 'deck_saved', deck }); }}
-          extra={{ label: 'Collection', onClick: () => { setDeckEdit(null); post({ type: 'deck_closed', then: 'collection' }); } }}
         />
         </div>
       )}

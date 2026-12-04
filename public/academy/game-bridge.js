@@ -8,7 +8,8 @@
 //   Deckbau: „Cards“ öffnet den Deck-Builder des Spiels im Kampagnen-Modus (public/app-deckbuilder.jsx, ppAcadDeckApi):
 //            Karten nur aus Rowans Sammlung (S.owned, je Seltenheit), mehrere Decks, aber nur Kampagnen-Decks (S.decks,
 //            cards-ui.js); jede Speicherung kommt als deck_saved (keep) mit allen Decks zurück, das gespielte wird S.deck.
-//            „Collection“ darin führt zur Sammlungsansicht der Academy (Seltenheiten, Booster, Verkauf).
+//            Eine eigene Sammlungsansicht gibt es nicht mehr: die Galerie des Editors zeigt alle Karten samt Rarities (die
+//            Rarity-Wahl der Galerie liegt als S.galleryRar im Spielstand, getrennt vom Konto), Booster öffnet „Pockets“.
 //   Spielstand: am Pixel-Parties-Account (Server-Tabelle academy_progress), laufendes Spiel und 6 Speicherplätze. Beim Start
 //            gewinnt der neuere Stand (Account oder Browser); danach wird gebündelt gespeichert (2,5 s nach der letzten
 //            Änderung, sofort vor Duellen und beim Verlassen). Zum Sparen verdichtet: Notizen werden zu Kennungen
@@ -100,6 +101,12 @@
     const m = e.data;
     if (asks[m.type]) { const r = asks[m.type]; delete asks[m.type]; r(m); return; }
     if (m.type === 'duel_result' && waiter) { const w = waiter; waiter = null; w(m); }
+    else if (m.type === 'rar_pref') {
+      // Rarity-Wahl der Galerie im Deck-Editor ({ Karte: rarity }): gehört zum Spielstand der Kampagne, nicht zum Konto.
+      const p = {};
+      if (m.prefs && typeof m.prefs === 'object') for (const [k, v] of Object.entries(m.prefs)) if (typeof v === 'string' && v.length < 20) p[k] = v;
+      mutate(st => { st.galleryRar = p; });
+    }
     else if (m.type === 'deck_saved' || m.type === 'deck_closed') {
       // Deck-Builder des Spiels (Kampagnen-Modus): jede Speicherung bringt alle Kampagnen-Decks und das gespielte (keep: der
       // Editor bleibt offen). Ohne decks: der schlichte Editor einer älteren Spielfassung (ein Deck, Listen von Namen).
@@ -113,7 +120,6 @@
       }
       if (m.type === 'deck_saved' && m.keep) return;
       const w = deckWaiter; deckWaiter = null;
-      if (m.then === 'collection' && window.PPCards) window.PPCards.open('coll');
       if (w) w();
     }
   });
@@ -130,18 +136,10 @@
     // decks/activeId/owned: Deck-Builder des Spiels (alle Kampagnen-Decks, Sammlung je Seltenheit); deck/collection: für eine
     // ältere Spielfassung mit dem schlichten Editor.
     const decks = window.PPCards && window.PPCards.decks ? window.PPCards.decks() : [];
-    await new Promise(res => { deckWaiter = res; send({ type: 'deck_edit', decks, activeId: d.id || null, owned: JSON.parse(JSON.stringify(S.owned || {})), deck: { name: d.name, heroes: d.heroes || [], mainDeck: list(d.main), potionDeck: list(d.potions) }, collection }); });
+    await new Promise(res => { deckWaiter = res; send({ type: 'deck_edit', decks, activeId: d.id || null, owned: JSON.parse(JSON.stringify(S.owned || {})), rarPref: JSON.parse(JSON.stringify(S.galleryRar || {})), deck: { name: d.name, heroes: d.heroes || [], mainDeck: list(d.main), potionDeck: list(d.potions) }, collection }); });
   }
   const deckBtn = $('bDeck'); if (deckBtn) deckBtn.onclick = () => { gameEditor(); };
-  window.deckPanel = (coll) => { if (coll && window.PPCards) window.PPCards.open('coll'); else gameEditor(); };
-  // Der Reiter „Deck“ in der Sammlungsansicht der Academy führt ebenfalls in den Editor des Spiels.
-  document.addEventListener('click', (e) => {
-    const t = e.target && e.target.closest && e.target.closest('.ppc-tabs button[data-t="deck"]');
-    if (!t) return;
-    e.preventDefault(); e.stopImmediatePropagation();
-    const o = $('overlay'); if (o) { o.hidden = true; o.innerHTML = ''; }
-    gameEditor();
-  }, true);
+  window.deckPanel = () => { gameEditor(); };
   const deckForServer = () => {
     const d = S.deck || {};
     return { name: d.name || 'Rowan', heroes: (d.heroes || []).slice(0, 3), main: Object.assign({}, d.main || {}), potions: Object.assign({}, d.potions || {}), rar: d.rar && typeof d.rar === 'object' ? JSON.parse(JSON.stringify(d.rar)) : null };
@@ -255,7 +253,8 @@
   window.ppAcademyBooster = (pack, after, packId) => {
     try { unlockAudio(); } catch (e) {}
     const o = $('overlay'); if (o) { o.hidden = true; o.innerHTML = ''; }
-    boosterWaiter = () => { if (window.PPCards) window.PPCards.open('coll'); if (typeof after === 'function') after(); };
+    // Danach zurück ins Fenster, aus dem geöffnet wurde (Pockets); die Karten stehen schon in der Sammlung.
+    boosterWaiter = () => { if (typeof after === 'function') { const ov = $('overlay'); if (ov) ov.hidden = false; after(); } };
     send({ type: 'booster', cards: pack, packId: packId || null });
   };
   window.addEventListener('message', (e) => {
