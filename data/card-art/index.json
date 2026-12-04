@@ -227,6 +227,10 @@
 "id": "Assault_Eagle",
 "kind": "a"
 },
+"Assault for Teocuilatl": {
+"id": "Assault_for_Teocuilatl",
+"kind": "a"
+},
 "Attack": {
 "id": "Attack",
 "kind": "a"
