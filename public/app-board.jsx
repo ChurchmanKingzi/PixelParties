@@ -4208,17 +4208,38 @@ function ppJackDurchsicht(hero, turn) {
   }
   return st;
 }
+/** Jack, the Crooked Killer: Durchsicht der Figur als Bayer-Maske (8×8, 64 Stufen = 1,6-%-Schritte; Zelle = ein Hero-Pixel), kein Alpha. `op` = Deckkraft in % (100 = keine Maske). */
+const _ppJackMasken = new Map();
+function ppJackMaske(cv, op) {
+  if (!cv) return;
+  const k = Math.max(0, Math.min(64, Math.round(op / 100 * 64)));
+  if (k >= 64) { cv.style.maskImage = ''; cv.style.webkitMaskImage = ''; cv._jackK = 64; return; }
+  if (cv._jackK === k && cv.style.maskImage) return;
+  cv._jackK = k;
+  let url = _ppJackMasken.get(k);
+  if (!url) {
+    let B = [[0, 2], [3, 1]];                                    // Bayer 8×8 (rekursiv aus 2×2)
+    for (let n = 2; n < 8; n *= 2) {
+      const N = []; for (let y = 0; y < 2 * n; y++) { N.push([]); for (let x = 0; x < 2 * n; x++) N[y].push(4 * B[y % n][x % n] + [[0, 2], [3, 1]][Math.floor(y / n)][Math.floor(x / n)]); }
+      B = N;
+    }
+    B = B.flat();
+    const c = document.createElement('canvas'); c.width = 8; c.height = 8;
+    const g = c.getContext('2d'), d = g.createImageData(8, 8);
+    for (let i = 0; i < 64; i++) { d.data[i * 4 + 3] = B[i] < k ? 255 : 0; }
+    g.putImageData(d, 0, 0);
+    url = 'url(' + c.toDataURL('image/png') + ')';
+    _ppJackMasken.set(k, url);
+  }
+  const lokal = cv.clientWidth > 0 && cv.width > 0 ? cv.clientWidth / cv.width : 3;   // Hero-Pixel in Brett-Einheiten (Maske liegt im Element-Raum)
+  const sz = (8 * lokal) + 'px ' + (8 * lokal) + 'px';
+  cv.style.maskImage = url; cv.style.webkitMaskImage = url;
+  cv.style.maskSize = sz; cv.style.webkitMaskSize = sz;
+  cv.style.maskRepeat = 'repeat'; cv.style.webkitMaskRepeat = 'repeat';
+  cv.style.imageRendering = 'pixelated';
+}
 function HeroIdleSprite({ cardName, kreatur, massstab, ohnePartikel, angehalten, versteinert, eingefroren, effekte, unsichtbar, durchscheinen, eingeklappt, abgeblendet, aufstieg, statusIcons }) {
   const key = kreatur ? HeroIdleAnims.kreaturKey(cardName) : HeroIdleAnims.slug(cardName);
-  // Jack: Deckkraft in Prozent, steigt die Durchsicht, blendet sie in 5-%-Stufen über ~1,4 s ein (parallel zum Nebel `jack_fog`) statt schlagartig; Absinken und erster Aufbau springen direkt.
-  const jackZiel = durchscheinen === 2 ? 50 : durchscheinen === 1 ? 75 : 100;
-  const [jackOp, setJackOp] = useState(jackZiel);
-  useEffect(() => {
-    if (jackZiel >= jackOp) { if (jackZiel !== jackOp) setJackOp(jackZiel); return undefined; }
-    const schritte = (jackOp - jackZiel) / 5, dt = Math.max(70, 1400 / (schritte + 1));
-    const t = setTimeout(() => setJackOp(o => Math.max(jackZiel, o - 5)), dt);
-    return () => clearTimeout(t);
-  }, [jackZiel, jackOp]);
   // Eisblock: 'da' solange Frozen, danach kurz 'schmilzt' (zerspringt),
   // dann 'weg'.
   const [eisPhase, setEisPhase] = useState(eingefroren ? 'da' : 'weg');
@@ -4249,6 +4270,25 @@ function HeroIdleSprite({ cardName, kreatur, massstab, ohnePartikel, angehalten,
   const ankerRef = useRef(null);
   const platzRef = useRef(null);
   const canvasRef = useRef(null);
+  // Jack: steigt die Durchsicht (Nebel `jack_fog`), geht die Deckkraft in ~1,4 s gleichmäßig von der alten auf die neue Stufe (100 → … → 75 / 50 %); Absinken der Durchsicht und erster Aufbau springen direkt.
+  const jackZiel = durchscheinen === 2 ? 50 : durchscheinen === 1 ? 75 : 100;
+  const jackAkt = useRef(null);
+  useEffect(() => {
+    const cv = canvasRef.current;
+    if (!cv) return undefined;
+    const von = jackAkt.current;
+    if (von == null || jackZiel >= von) { jackAkt.current = jackZiel; ppJackMaske(cv, jackZiel); return undefined; }
+    const t0 = performance.now(), takt = window.ppTaktRaf || window.requestAnimationFrame;
+    let raf = 0;
+    const schritt = () => {
+      const u = Math.min(1, (performance.now() - t0) / 1400);
+      const op = von + (jackZiel - von) * u;
+      jackAkt.current = op; ppJackMaske(cv, op);
+      if (u < 1) raf = takt(schritt);
+    };
+    raf = takt(schritt);
+    return () => cancelAnimationFrame(raf);
+  }, [jackZiel, eintrag]);
   const zustand = useRef({ angehalten, versteinert });
   zustand.current.angehalten = !!angehalten;
   zustand.current.versteinert = !!versteinert;
@@ -4591,7 +4631,7 @@ function HeroIdleSprite({ cardName, kreatur, massstab, ohnePartikel, angehalten,
       {anker}
       {ReactDOM.createPortal(
         <div ref={platzRef} data-held={cardName} data-kreatur={kreatur ? '1' : undefined}
-          className={'hero-idle-platz' + (kreatur ? ' hero-idle-kreatur' : '') + (aufstieg ? ' hero-idle-aufstieg hero-idle-aufstieg-' + aufstieg.rolle + (window.ppFx33Pose ? ' hero-idle-asc33' : '') : '') + (versteinert ? ' hero-idle-stein' : '') + (angehalten ? ' hero-idle-angehalten' : '') + (unsichtbar ? ' hero-idle-unsichtbar' : '') + (jackOp < 100 ? ' hero-idle-jt' + jackOp : '') + (abgeblendet ? ' hero-idle-abgeblendet' : '')}>
+          className={'hero-idle-platz' + (kreatur ? ' hero-idle-kreatur' : '') + (aufstieg ? ' hero-idle-aufstieg hero-idle-aufstieg-' + aufstieg.rolle + (window.ppFx33Pose ? ' hero-idle-asc33' : '') : '') + (versteinert ? ' hero-idle-stein' : '') + (angehalten ? ' hero-idle-angehalten' : '') + (unsichtbar ? ' hero-idle-unsichtbar' : '') + (abgeblendet ? ' hero-idle-abgeblendet' : '')}>
           <div className="hero-idle-steher" style={steherStil}>
             <div className="hero-idle-schatten" style={schattenStil} />
             <div className="hero-idle-holo" style={{ transformOrigin: drehpunkt }}>
