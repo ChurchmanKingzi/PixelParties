@@ -4604,6 +4604,11 @@ const ZONE_ANIM_SFX = {
     { name: 'debuff',           opts: { rate: 0.8, volume: 0.35, delay: 220, category: null, dedupe: 0 } },
     { name: 'ping',             opts: { rate: 1.6, volume: 0.25, delay: 320, category: null, dedupe: 0 } },
   ],
+  // Attack of a God (3.12.): Quetzahuitl stürzt von oben herab — tiefes Rauschen beim Anflug, zweites Flügelrauschen; der Einschlag selbst kommt als `udp_impact` (eigener Klang).
+  god_strike: [
+    { name: 'elem_wind', opts: { rate: 0.5, volume: 0.8, delay: 1, category: null, dedupe: 0 } },
+    { name: 'elem_wind', opts: { rate: 0.75, volume: 0.5, delay: 180, category: null, dedupe: 0 } },
+  ],
   udp_land: [
     { name: 'heavy_impact', opts: { rate: 0.6, volume: 0.8, delay: 1, category: null, dedupe: 0 } },
     { name: 'elem_wind',    opts: { rate: 0.9, volume: 0.3, delay: 60, category: null, dedupe: 0 } },

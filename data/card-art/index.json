@@ -231,6 +231,10 @@
 "id": "Attack",
 "kind": "a"
 },
+"Attack of a God": {
+"id": "Attack_of_a_God",
+"kind": "a"
+},
 "Audience with a hostile King": {
 "id": "Audience_with_a_hostile_King",
 "kind": "a"
