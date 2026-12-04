@@ -109,9 +109,13 @@ function ppFx82Schwung(o) {
     /** Seil von der Hand (x, y) zum Haken (kx, ky); `ausl` 0..1 = wie weit das Seil geworfen ist, `blass` 0..1 = Dither-Auslöschen. */
     const seil = (hx, hy, kx, ky, ausl, blass) => {
       const ex = hx + (kx - hx) * ausl, ey = hy + (ky - hy) * ausl;
-      ppFx82Kette(hx, hy, ex, ey, S, (k, x, y) => { if (dither(x, y, blass)) block(x, y, (k >> 1) % 2 ? C.seil2 : C.seil1); });
+      ppFx82Kette(hx, hy, ex, ey, S, (k, x, y) => {                              // Seil 3 Zellen dick: dunkler Schatten, Kern 2×2, helle Kante (Litzen wechseln alle 2 Glieder)
+        if (!dither(x, y, blass)) return;
+        const hell = (k >> 1) % 2;
+        block(x + S, y + S, C.seilDunkel, 2, 2); block(x, y, hell ? C.seil2 : C.seil1, 2, 2); block(x, y, hell ? C.creme : C.seil2);
+      });
       if (ausl >= 1 && blass > 0.4) {                                              // Haken: kleine Kralle aus drei Pixeln
-        block(kx - S, ky - S, C.eisenDunkel); block(kx + S, ky - S, C.eisenDunkel); block(kx, ky, C.eisen); block(kx, ky - S, C.eisenDunkel);
+        block(kx - 2 * S, ky - S, C.eisenDunkel, 2, 2); block(kx + 2 * S, ky - S, C.eisenDunkel, 2, 2); block(kx - S, ky + S, C.eisen, 4, 2); block(kx - S, ky - S, C.eisenDunkel, 4, 2);
       }
     };
     const staub = (x, y, alter, n) => {
