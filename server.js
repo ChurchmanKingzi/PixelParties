@@ -20261,6 +20261,9 @@ io.on('connection', (socket) => {
         ? endCampaignBattle(r, winnerIdx, reason)
         : endCpuBattle(r, winnerIdx, reason));
       engine._cpuPlayerIdx = 1;
+      // Campaign-Gegner: ein eigenes, deck-gebundenes CPU-Profil (`campaign:<slug>`, trainiert mit
+      // `node scripts/train-all-decks.js --campaign`) geht vor dem Profil gleicher Helden.
+      if (campaign) (engine._profileDeckBySide ||= [])[1] = 'campaign:' + String(campaign.opponent || '').replace(/[^A-Za-z0-9 _-]/g, '');
       installCpuBrain(engine);
       // Demo-Recorder (Als Pilot-Spiele): zeichnet menschlich gespielte
       // Singleplayer-Partien Play-by-Play auf — Aktivierung über
@@ -22705,6 +22708,10 @@ async function runHeadlessTrainingGame(pinnedDeck, oppDeck, pinnedIdx, gameOpts 
         // das Gegenteil dessen, was hier gemessen werden soll.
         engine._profileAllowedSide = null;
       }
+      // Campaign-Decks haben deck-gebundene Profile (`campaign:<slug>`, siehe _deck-profile.js) — die Seite muss ihr Deck nennen.
+      for (const [seite, deck] of [[pinnedIdx, pinnedDeck], [1 - pinnedIdx, oppDeck]]) {
+        if (String(deck?.name || '').startsWith('campaign:')) (engine._profileDeckBySide ||= [])[seite] = deck.name;
+      }
       installCpuBrain(engine);
       recorder = attachTrainingRecorder(engine, {
         pinnedIdx,
@@ -23003,7 +23010,20 @@ async function runTrainingBatch() {
     d && Array.isArray(d.heroes) && d.heroes.length > 0
     && Array.isArray(d.mainDeck) && d.mainDeck.length > 0);
   const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
-  const pinned = samples.find(d => norm(d.name).includes(norm(pinName)) || norm(pinName).includes(norm(d.name)));
+  // Campaign-Decks (public/campaign/decks/<slug>.txt): `PP_TRAIN_DECK="campaign:<slug>"`. Das Deck heißt im Training genau so — das
+  // Profil wird dadurch `data/cpu-profiles/campaign-<slug>.json` und gilt zur Laufzeit nur für dieses Deck (`_deck-profile.js`).
+  let pinned;
+  if (/^campaign:/i.test(pinName)) {
+    const slug = pinName.slice('campaign:'.length).replace(/[^A-Za-z0-9 _-]/g, '');
+    const deck = loadCampaignDeck(slug);
+    if (!deck) {
+      console.error(`[train] Campaign-Deck nicht gefunden: "${slug}" (public/campaign/decks/${slug}.txt)`);
+      process.exit(1);
+    }
+    pinned = { ...deck, name: 'campaign:' + slug, anzeigeName: deck.name };
+  } else {
+    pinned = samples.find(d => norm(d.name).includes(norm(pinName)) || norm(pinName).includes(norm(d.name)));
+  }
   if (!pinned) {
     console.error(`[train] pinned deck not found: "${pinName}" — available: ${samples.map(d => d.name).join(', ')}`);
     process.exit(1);

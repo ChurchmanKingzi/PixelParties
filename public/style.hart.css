@@ -1,4 +1,4 @@
-/* PP-HART-GEBACKEN 8f80dbdf4eb3612d — ERZEUGT von scripts/hart/build-css.js aus style.css (pixel-hart.js vorab angewandt) — nicht von Hand ändern. */
+/* PP-HART-GEBACKEN 290bfcc8d7c338d7 — ERZEUGT von scripts/hart/build-css.js aus style.css (pixel-hart.js vorab angewandt) — nicht von Hand ändern. */
 .pp-hart-gebacken { --pp-hart: 1; }
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&display=swap');
 
@@ -3028,10 +3028,11 @@ body:has(.pz-layout) .pp-bg-particles { display: none; }
   font-size: max(13px, calc(16px * var(--board-scale)));
   white-space: nowrap;
 }
-/* ★ Als Vorgabe 26.9.: die rechte Gruppe ist jetzt das Gegenstueck zu
-   `.hand-rechts` der eigenen Zeile — links der Aufgabe-/Exit-Knopf
-   (wie Sort/Shuffle), rechts daneben Lautstaerke ueber Gold
-   (`.game-hand-topright-spalte`), mittig in der Zeile. */
+/* ★ Als Vorgabe 26.9.: die rechte Gruppe ist das Gegenstueck zu
+   `.hand-rechts` der eigenen Zeile — Lautstaerke ueber dem Aufgabe-/Exit-Knopf
+   (`.game-hand-topright-spalte`, wie Sort/Shuffle), rechts daneben das Gold,
+   mittig in der Zeile. ★ 4.12.2026: der Knopf traegt `hand-action-btn` (Groesse
+   von Sort/Shuffle), die Spalte denselben Abstand wie `.hand-actions`. */
 .game-hand-topright {
   position: absolute;
   right: calc(16px * var(--board-scale));
@@ -3046,8 +3047,10 @@ body:has(.pz-layout) .pp-bg-particles { display: none; }
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: calc(10px * var(--board-scale));
+  gap: calc(6px * var(--board-scale));   /* wie `.hand-actions` (Sort/Shuffle) */
+  width: var(--knopfspalte);             /* so breit wie die Sort/Shuffle-Spalte (s. `.hand-rechts`) */
 }
+.game-hand-topright-spalte .game-hand-quit { min-width: 100%; box-sizing: border-box; }
 /* Dasselbe fuer die Goldanzeige: im Cluster steht sie in der Spalte,
    nicht mehr am rechten Rand der Zeile. */
 .game-hand-topright .game-gold-display {
@@ -6717,6 +6720,22 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * {
   right: auto;
   top: auto;
 }
+/* ★ Al, 4.12.2026: die Knopfspalten beider Zeilen (Sort/Shuffle hier, Lautstaerke/Aufgabe-Knopf in `.game-hand-topright`) sind GLEICH BREIT
+   (`--knopfspalte`) und stehen gleich weit vom Gold — so liegen die Mittelpunkte von Sort, Shuffle und Surrender auf der x-Achse uebereinander.
+   Sort/Shuffle fuellen die Spalte (Strecken), der Aufgabe-Knopf ebenso (`min-width: 100%`); ein laengerer Text waechst mittig ueber sie hinaus. */
+/* Auch das Gold ist in beiden Zeilen gleich breit (`--goldbreite`, Platz fuer eine dreistellige Zahl; Muenze links, die Zahl waechst darin nach rechts) —
+   sonst verschoebe ein unterschiedlicher Goldstand (5 gegen 120) die Spalten gegeneinander. */
+/* Masse (Desktop): Spalte 120 + Abstand 16 + Gold 122 (dreistellig) + Rand 16 = 274 × Massstab — vor dem Trennstrich bei 286 (`--hand-strich`).
+   Der Aufgabe-Knopf („⚑ SURRENDER") ist etwas breiter als die Spalte und waechst mittig darueber hinaus; sein Mittelpunkt bleibt der der Spalte. */
+.hand-rechts, .game-hand-topright {
+  --knopfspalte: calc(120px * var(--board-scale));
+  --goldbreite: calc(122px * var(--board-scale));
+  gap: calc(16px * var(--board-scale));
+}
+.hand-rechts > .hand-actions { width: var(--knopfspalte); }
+/* Wort am Desktop, Pixel-Symbol am Handy (s. u. „HANDY: Tippflaechen"); beide stehen im Knopf. */
+.hand-action-btn .knopf-symbol { display: none; }
+.hand-rechts > .game-gold-display, .game-hand-topright .game-gold-display { min-width: var(--goldbreite); box-sizing: border-box; }
 
 /* Hand action buttons (Sort / Shuffle) — fixed position, left of gold */
 .hand-actions {
@@ -25958,6 +25977,19 @@ input[type="checkbox"]:focus-visible, input[type="radio"]:focus-visible { outlin
   .top-bar .btn, .top-bar .volume-btn { min-height: calc(30px / var(--ui-scale, 1)); }
   .volume-btn { min-width: calc(30px / var(--ui-scale, 1)) !important; min-height: calc(30px / var(--ui-scale, 1)) !important; }
   .game-hand-quit, .hand-action-btn { min-height: 30px !important; }
+  /* Beide Handzeilen sind 58 px hoch: Sort ueber Shuffle bzw. Lautstaerke ueber dem Aufgabe-Knopf (4.12.2026) ragten mit 30 + Abstand + 30 oben und unten
+     je 2–3 px aus der Zeile (der Regler wurde am Bildrand angeschnitten). 28 + 2 + 28 fuellt die Zeile genau; die Knopfspalte ist 88 px breit
+     (passt fuer „⚑ SURRENDER" in 9 px, s. o. `--knopfspalte`). */
+  /* ★ Al, 4.12.2026 (Option 2): am Handy NUR Symbole auf Sort/Shuffle/Surrender (Exit/Leave: Kreuz) — so passen Knoepfe und Gold LINKS neben die
+     Stapelspalte des Bretts (`--sidebar-w`, sie reicht am Handy ueber die volle Hoehe); vorher lag das Gold auf den Decks. Spalte 36 + 4 + Gold 74
+     (dreistellig) = 114 px zwischen Trennstrich (180 px vom Rand) und Stapelspalte. Symbole: 9 Zeilen × 2 px (ganzzahlig, `crispEdges`). */
+  .hand-rechts, .game-hand-topright { --knopfspalte: 36px; --goldbreite: 74px; gap: 4px; right: calc(var(--sidebar-w) + 3px); }
+  .hand-action-btn .knopf-wort { display: none; }
+  .hand-action-btn .knopf-symbol { display: block; height: 18px; width: auto; margin: 0 auto; }
+  .hand-rechts .hand-action-btn, .game-hand-topright .hand-action-btn { padding: 0 4px !important; display: flex; align-items: center; justify-content: center; }
+  .game-hand-topright .game-hand-topright-spalte .volume-btn { padding: 0 2px; }
+  .hand-rechts .hand-action-btn, .game-hand-topright .hand-action-btn, .game-hand-topright-spalte .volume-btn { min-height: 28px !important; }
+  .hand-rechts > .hand-actions, .game-hand-topright .game-hand-topright-spalte { gap: 2px; }
   .menu-logout-btn { min-height: calc(30px / var(--ui-scale, 1)) !important; }
 }
 
