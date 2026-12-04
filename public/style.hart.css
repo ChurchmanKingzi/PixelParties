@@ -1,4 +1,4 @@
-/* PP-HART-GEBACKEN 59a49063ba5c1a39 — ERZEUGT von scripts/hart/build-css.js aus style.css (pixel-hart.js vorab angewandt) — nicht von Hand ändern. */
+/* PP-HART-GEBACKEN 8f80dbdf4eb3612d — ERZEUGT von scripts/hart/build-css.js aus style.css (pixel-hart.js vorab angewandt) — nicht von Hand ändern. */
 .pp-hart-gebacken { --pp-hart: 1; }
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&display=swap');
 
@@ -26912,21 +26912,22 @@ input[type="checkbox"]:focus-visible, input[type="radio"]:focus-visible { outlin
 .wh-tip-art img { max-width: 100%; max-height: 300px; width: auto; height: auto; object-fit: contain; }
 
 /* ─── Expedition: Creatures rasen aus ihrem Deck ins Ziel (`play_ram_animation` mit `sourceDeck`) ─────────────────────────────────
-   Pixelart-Takt: die Karte springt in groben Stufen (steps) zum Ziel, prallt bei 12 % auf (der Pixelart-Aufprall `udp_land` kommt vom Server zeitgleich), federt zwei Stufen zurück,
+   Pixelart-Takt: die Karte springt in groben Stufen (steps) zum Ziel, prallt bei 25 % auf (der Pixelart-Aufprall `udp_land` kommt vom Server passend versetzt), federt zwei Stufen zurück,
    fährt heim und verschwindet im Deck (harter Schnitt, kein Ausblenden). Keine Drehung, keine Skalierung, kein Leuchten: ein harter Ring aus gestapelten box-shadows. */
 .ram-anim-card.ram-deck { animation-name: ramDeckCharge; animation-timing-function: steps(1, end); filter: none; }
 .ram-anim-card.ram-deck .board-card { box-shadow: 0 0 0 2px #08060c, 0 0 0 4px #f7f7ad; }
 .ram-deck .ram-flame-trail { display: none; }
 @keyframes ramDeckCharge {
   0%   { transform: translate(0, 0); visibility: visible; }
-  3%   { transform: translate(calc(var(--ramDx) * 0.2), calc(var(--ramDy) * 0.2)); }
-  6%   { transform: translate(calc(var(--ramDx) * 0.5), calc(var(--ramDy) * 0.5)); }
-  9%   { transform: translate(calc(var(--ramDx) * 0.8), calc(var(--ramDy) * 0.8)); }
-  12%  { transform: translate(var(--ramDx), var(--ramDy)); }
-  16%  { transform: translate(calc(var(--ramDx) * 0.9), calc(var(--ramDy) * 0.9)); }
-  20%  { transform: translate(calc(var(--ramDx) * 0.6), calc(var(--ramDy) * 0.6)); }
-  25%  { transform: translate(calc(var(--ramDx) * 0.3), calc(var(--ramDy) * 0.3)); }
-  30%  { transform: translate(0, 0); }
-  34%  { transform: translate(0, 0); visibility: hidden; }
+  5%   { transform: translate(calc(var(--ramDx) * 0.1), calc(var(--ramDy) * 0.1)); }
+  10%  { transform: translate(calc(var(--ramDx) * 0.25), calc(var(--ramDy) * 0.25)); }
+  15%  { transform: translate(calc(var(--ramDx) * 0.45), calc(var(--ramDy) * 0.45)); }
+  20%  { transform: translate(calc(var(--ramDx) * 0.7), calc(var(--ramDy) * 0.7)); }
+  25%  { transform: translate(var(--ramDx), var(--ramDy)); }
+  32%  { transform: translate(calc(var(--ramDx) * 0.9), calc(var(--ramDy) * 0.9)); }
+  36%  { transform: translate(calc(var(--ramDx) * 0.6), calc(var(--ramDy) * 0.6)); }
+  40%  { transform: translate(calc(var(--ramDx) * 0.3), calc(var(--ramDy) * 0.3)); }
+  44%  { transform: translate(0, 0); }
+  46%  { transform: translate(0, 0); visibility: hidden; }
   100% { transform: translate(0, 0); visibility: hidden; }
 }

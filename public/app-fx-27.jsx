@@ -430,15 +430,16 @@ window.ppFx27KannFigur = ppFx27KannFigur;
 // ═════════════════════════════════════════════════════════════════
 //  Expedition: der animierte IDLE-SPRITE der Creature (Sheet aus `data/creature-animations`) fliegt aus dem Deck ins Ziel (`play_ram_animation` mit `sourceDeck`)
 //
-//  Nicht die Karte, sondern die Figur selbst: sie läuft mit ihrem Ruhe-Takt (`frameMs`) weiter, springt im 30-Hz-Takt in vier ganzen Schritten vom Deck zum Ziel (ganze Sprite-Pixel,
+//  Nicht die Karte, sondern die Figur selbst: sie läuft mit ihrem Ruhe-Takt (`frameMs`) weiter, springt im 30-Hz-Takt in acht ganzen Schritten vom Deck zum Ziel (ganze Sprite-Pixel,
 //  Körpermitte auf der Bahn) und zieht drei Nachbilder hinter sich her (cremefarbene Silhouetten im Schachbrett-Dither, wie beim Rammen der Helden); am Ziel prallt sie auf (Zittern um einen
 //  Sprite-Pixel) und löst sich im Schachbrett-Dither auf (kein Alpha). EINE Leinwand je Figur über die ganze Bahn, ein Leinwandpixel = ein Sprite-Pixel; Pixelgröße = Hero-Pixel des Ziels
 //  (`ppFxHeldPixel`) × Creature-Maßstab des Sheets (`meta.boardScale`), auf ganze Bildschirmpixel gerundet; `image-rendering: pixelated`, kein Leuchten, keine Drehung.
 //  Ohne Sheet (Token, Creature ohne Figur, „Display Creatures" aus, Handy) fährt wie bisher die Karte (`.ram-deck`, app-board.jsx).
-//  Zeiten (ms ab Start): Flug 0–133 (Schritte bei 0 / 33 / 66 / 100 / 133), Halten bis 200, Dither bis ~265. Der Server schickt den Impact ~30 ms nach der Figur (`ansturm`, expedition.js);
+//  Zeiten (ms ab Start): Flug 0–267 (acht Schritte à 33 ms, anlaufend), Aufprall-Zittern bis 333, Dither bis ~400. Der Server schickt den Impact ~165 ms nach der Figur (`ansturm`, expedition.js);
 //  Brett-Animationen stehen ~100 ms nach dem Ereignis, also trifft er etwa mit der Ankunft ein.
 // ═════════════════════════════════════════════════════════════════
-const PP_FX27_SPR_FLUG = [0, 0.2, 0.45, 0.75, 1];     // Weganteile je 33-ms-Takt
+const PP_FX27_SPR_FLUG = [0, 0.05, 0.12, 0.22, 0.35, 0.51, 0.69, 0.86, 1];     // Weganteile je 33-ms-Takt: gemächlich anlaufend, damit die Figur erkennbar bleibt (Ankunft nach 8 Schritten ≈ 267 ms)
+const PP_FX27_SPR_ANKUNFT = (PP_FX27_SPR_FLUG.length - 1) * 33;
 function PpFx27DeckSprite({ r }) {
   const cv = React.useRef(null);
   React.useEffect(() => {
@@ -485,17 +486,17 @@ function PpFx27DeckSprite({ r }) {
             ctx.drawImage(tmp, gx, gy);
           }
         }
-        const p = flug(i), wackel = t >= 133 && t < 200 ? (takt % 2 ? 1 : -1) : 0;                      // Aufprall: Zittern um einen Sprite-Pixel
+        const p = flug(i), wackel = t >= PP_FX27_SPR_ANKUNFT && t < PP_FX27_SPR_ANKUNFT + 67 ? (takt % 2 ? 1 : -1) : 0;                      // Aufprall: Zittern um einen Sprite-Pixel
         tg.globalCompositeOperation = 'source-over'; tg.clearRect(0, 0, fw, fh); zeichneFrame(tg, frameBei(t, frame0));
-        if (t >= 200) {                                                                                  // Auflösen: Schachbrett-Dither (zwei Stufen), kein Alpha
+        if (t >= PP_FX27_SPR_ANKUNFT + 67) {                                                                                  // Auflösen: Schachbrett-Dither (zwei Stufen), kein Alpha
           tg.globalCompositeOperation = 'destination-out'; tg.fillStyle = ppFx27Raster(tg, 0); tg.fillRect(0, 0, fw, fh);
-          if (t >= 232) { tg.fillStyle = ppFx27Raster(tg, 1); tg.fillRect(0, 0, fw, fh); }
+          if (t >= PP_FX27_SPR_ANKUNFT + 99) { tg.fillStyle = ppFx27Raster(tg, 1); tg.fillRect(0, 0, fw, fh); }
         }
         const [ex, ey] = ecke(p, wackel);
         ctx.drawImage(tmp, ex, ey);
         c.style.visibility = 'visible';
       }
-      if (t < 270) raf(schritt);
+      if (t < PP_FX27_SPR_ANKUNFT + 140) raf(schritt);
     };
     schritt();
     return () => { lebt = false; };
