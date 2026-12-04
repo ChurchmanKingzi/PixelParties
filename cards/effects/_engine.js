@@ -54399,6 +54399,10 @@ this._deathWatch = (this._deathWatchStack || []).length
     // falschen Zug (Als Demo vom 9.8.: Zug 3 ausgeloest, Zug 4 aufgeloest).
     await this._executeDeferredSurprises();
 
+    // Ein Heldeneffekt OHNE Aktionskosten feuert `onAnyActionResolved` nicht (s. unten) — damit endete seine Auflösung nie: Effekt-Immunitäten (Accidental Dodge, Glass Wall …)
+    // blieben bis zum Zugende offen und der ausgewichene Held kehrte erst dann zurück (`escape_dodge_end`). Die Auflösung ist hier zu Ende (nur oberste Ebene).
+    if (!isActionCost && !((this.gs._spellResolutionDepth || 0) > 0)) this.endeEffektImmunitaeten();
+
     if (charmedOwner != null) {
       chosen.inst.controller = origController;
       chosen.inst.owner = origOwner;

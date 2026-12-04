@@ -42,6 +42,19 @@ Wirker ist der geblendete Held (`blinded`/`blinded_hit`: Smoke Vial, Trunk Sand)
 * **Offene Grenzen:** Spielbarkeit ist eine Näherung (s. o.); `playsWithoutHero`-Karten (Backstab: der Wirker ist ein Gegnerheld) und Dark Deal (der Effekt der gestohlenen Kreatur wählt) bleiben ungefiltert; Hand-Artefakte/-Tränke ohne Held sind nicht betroffen.
 * **Ältere Abschnitte** („Blinded serverseitig (B1/S3)", „R-5": `requiresTarget` an Kreaturen als pauschale Sperre) beschreiben die frühere Regel; gültig ist dieses Kapitel.
 
+## ★★★ JEDER EFFEKT, DER ALS ATTACK ODER SPELL GILT, DEFINIERT EIN LEVEL (Spielgestalter 4.12.2026 — MANDATORY, Wächter in `npm test`)
+
+> „Jeder Effekt, der als Attack oder Spell gilt, muss immer auch ein Level definieren. Für Hero Effekte ist das das Level der zugehörigen Ability, sonst, wenn nichts anderes angegeben ist, ist es 0."
+
+Ein Effekt „gilt als Attack/Spell", wenn er selbst keine Attack-/Spell-KARTE ist, aber wie eine wirkt: Heldeneffekte (Broghan, Serket, Alice …), Gegenstands-/Trankeffekte (Javelin Throw, Bamboo Staff …), Kreaturentreffer eines Helden (Infected Greatmaw). Reaktionen mit Stufen-Bedingung (Glass Wall, Test Flight, Escape Device, **Accidental Dodge**, Anti Magic, Stealth, Jetpack …) lesen die Quelle nur über diese Deklaration — fehlt sie, **löst die Reaktion nicht aus** (so war es bei Serket).
+* **Deklaration im Skript (Pflicht):**
+  * **Heldeneffekt** (Hero / Ascended Hero): Level = Ability-Level DES Helden — `treatedAsAttack: { ability: 'Fighting' }` bzw. `treatedAsSpell: { school: '<Magieschule des Spells>' }` (Alice: `Destruction Magic`). **Keine feste Zahl.**
+  * **Sonstige Effekte** (Gegenstand, Trank, Kreatur): dieselbe Form (Level des handelnden Helden), oder — wenn der Kartentext nichts anderes sagt — ausdrücklich `{ level: 0 }`.
+  * Quellobjekte, die einen ANDEREN Namen tragen als der Effekt (Greatmaw-Treffer, Dagger, Alluring Light), stempeln `treatedAsAttack: engine.heldenAngriffStempel(seite, heroIdx)`.
+* **Ablauf:** Zielwahl `engine.heldenEffektZielwahl(ctx, { damageType: 'attack' | 'spell', … })`, Treffer in `engine.alsAttackKette`/`alsSpellKette`, Schaden mit Schadensart `attack`/`spell` (Vorlagen: Kohta, Von Pixmarck, Serket).
+* **Wächter:** `scripts/check-treated-as-level.js`, geprüft in `test/treated-as-level.test.js`: (1) jede Deklaration nennt ein Level (Heldenkarte: Ability — Attack Fighting, Spell Magieschule); (2) Skripte von Nicht-Attack-/Spell-Karten, die eine Attack-/Spell-Kette melden oder mit Schadensart `attack`/`spell` treffen, tragen die Deklaration (oder den Stempel). `npm test` schlägt sonst fehl.
+* **Heldeneffekte ohne Aktionskosten** beenden ihre Auflösung in `resolveHeroEffectActivation` (`endeEffektImmunitaeten`): Ausweichen (Accidental Dodge) und andere Effekt-Immunitäten enden mit dem Effekt, nicht erst am Zugende.
+
 ## ★★★ KARTEN GEHEN IMMER IN DIE STAPEL IHRES PERMANENTEN BESITZERS — OHNE AUSNAHMEN (Al, 23.10.2026 — MANDATORY, zentral + Wächter)
 
 > Al: „Karten gehen **IMMER** in die Stapel (Decks, Potion-Deck, Discard, Deleted-Pile) ihres **permanenten Besitzers**. IMMER. Da gibt es keine Ausnahmen."
