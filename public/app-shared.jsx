@@ -3203,6 +3203,12 @@ const ZONE_ANIM_SFX = {
   // hier den Einschlag nach dem Spell-Cast-Cue verschluckt hat.
   // Nebelschleier (Chasing the Legend, v618)
   mist_veil:               { name: 'elem_wind', opts: { rate: 0.6, volume: 0.6 } },
+  // Jack, the Crooked Killer (app-fx-84): Nebel zieht auf (tiefer Wind), verdichtet sich (dunkles Raunen), loest sich auf (Wind, leiser)
+  jack_fog: [
+    { name: 'elem_wind', opts: { rate: 0.55, volume: 0.75 } },
+    { name: 'elem_dark', opts: { rate: 0.8, volume: 0.5, delay: 600 } },
+    { name: 'elem_wind', opts: { rate: 0.7, volume: 0.4, delay: 1500 } },
+  ],
   // Blitzregen (Piercer of Heavens, v617): KEIN Eintrag — jeder der
   // acht Blitze spielt seinen eigenen `elem_lightning` aus der
   // Komponente heraus (Als Wunsch: je Einschlag ein Impact-Sound).

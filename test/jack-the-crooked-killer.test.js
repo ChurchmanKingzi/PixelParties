@@ -137,3 +137,29 @@ test('auch ein eigener Held / eine eigene Creature als Opfer zählt („a target
   await jack.hooks.onCreatureDeath(ctxFuer(t, { creature: { name: 'Cavalry', owner: 0, controller: 0 } }));
   assert.ok(eintrag(t));
 });
+
+test('Nebel-Animation (jack_fog) beim Erreichen eines Zustands — nicht bei bloßer Auffrischung', async () => {
+  const t = neu();
+  const events = [];
+  t.e._broadcastEvent = (typ, d) => events.push([typ, d]);
+  const fog = () => events.filter(([typ, d]) => typ === 'play_zone_animation' && d.type === 'jack_fog');
+  await jack.hooks.onCreatureDeath(ctxFuer(t, { creature: { name: 'Cavalry', owner: 1, controller: 1 } }));
+  assert.equal(fog().length, 1, 'erster Schutz: Nebel');
+  assert.deepEqual([fog()[0][1].owner, fog()[0][1].heroIdx, fog()[0][1].zoneSlot], [0, 0, -1]);
+  await jack.hooks.onCreatureDeath(ctxFuer(t, { creature: { name: 'Cavalry', owner: 1, controller: 1 } }));
+  assert.equal(fog().length, 1, 'gleicher Zustand nur aufgefrischt: kein neuer Nebel');
+  await jack.hooks.onHeroKO(ctxFuer(t, { hero: t.gs.players[1].heroes[1] }));
+  assert.equal(fog().length, 2, 'Anhebung auf „alle": neuer Nebel');
+  await jack.hooks.onHeroKO(ctxFuer(t, { hero: t.gs.players[1].heroes[1] }));
+  assert.equal(fog().length, 2, 'schon „alle": kein neuer Nebel');
+});
+
+test('Nebel-Animation: Klang vorhanden, Modul eingebunden', () => {
+  const fs = require('node:fs'), path = require('node:path');
+  const R = path.join(__dirname, '..');
+  assert.match(fs.readFileSync(path.join(R, 'public/app-shared.jsx'), 'utf8'), /jack_fog:\s*\[/);
+  assert.match(fs.readFileSync(path.join(R, 'public/index.html'), 'utf8'), /app-fx-84\.js/);
+  assert.match(fs.readFileSync(path.join(R, 'scripts/build.js'), 'utf8'), /'app-fx-84'/);
+  assert.match(fs.readFileSync(path.join(R, 'public/app-board.jsx'), 'utf8'), /'jack_fog'\]\);/);
+  for (const n of ['elem_wind', 'elem_dark']) assert.ok(fs.existsSync(path.join(R, 'public/sounds', n + '.ogg')), n);
+});

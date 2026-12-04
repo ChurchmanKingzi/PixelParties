@@ -29,6 +29,8 @@
 //  • „Creature effects" = Quelle ist eine Creature (Kartentyp Creature
 //    bzw. Token mit Creature-Charakter). Auch die Wahl einer Creature, die
 //    einen Spell „wirkt" (Demon's Gate), zaehlt als Creature-Effekt.
+//  • Beim Erreichen eines Zustands (erster Schutz oder Anhebung auf „alle") hüllt Nebel Jack ein,
+//    nur Augen und Grinsen bleiben sichtbar (`jack_fog`, Client app-fx-84, Klang in ZONE_ANIM_SFX).
 //  • Truth-Seeing Eye (`_truthSeeingEye` / `ignoreUntargetable`) hebt wie
 //    bei jedem Zielschutz auf; Chuck (`ignoresOppUntargetable`) ebenfalls
 //    — beides erledigt die Engine vor dem Aufruf des Vertrags.
@@ -41,6 +43,8 @@
 const { hasCardType, isCreatureSource } = require('./_hooks');
 
 const CARD_NAME = 'Jack, the Crooked Killer';
+const FOG_MS = 2200;          // Laufzeit der Nebel-Animation (Client, app-fx-84)
+const FOG_WARTEN_MS = 1300;   // so lange wartet die Engine (Nebel ist dicht, Abzeichen erscheint beim Verdichten)
 
 /** Ist die Todesquelle DIESER Held? (Vertrag wie Tryse, s. dort) */
 function istDieserHeld(ctx) {
@@ -79,9 +83,17 @@ async function schuetzen(ctx, opferName, alle) {
   if (Array.isArray(held._targetBlockers)) {
     held._targetBlockers = held._targetBlockers.filter(b => !(b.card === CARD_NAME && b.untilTurn != null && gs.turn > b.untilTurn));
   }
+  const vorher = aktiverEintrag(gs, held);
+  const warAlle = !!(vorher && vorher.alle);
   const eintrag = engine.addHeroTargetBlocker(seite, hi, CARD_NAME, { untilTurn: bisZug, appliedBy: kontrolleur, alle: !!alle });
   if (!eintrag) return;
   if (alle) eintrag.alle = true;   // „instead": ein spaeterer Heldenkill hebt die Betriebsart an
+
+  // Nebel huellt ihn ein (Client `jack_fog`, app-fx-84) — nur beim ERREICHEN eines Zustands: erster Schutz oder Anhebung auf „alle".
+  if (!vorher || (eintrag.alle && !warAlle)) {
+    engine._broadcastEvent('play_zone_animation', { type: 'jack_fog', owner: seite, heroIdx: hi, zoneSlot: -1, duration: FOG_MS });
+    await engine._delay(FOG_WARTEN_MS);
+  }
 
   await engine.showTriggeredEffect(CARD_NAME, { playerIdx: ctx.cardOwner, source: `jack:${gs.turn}:${opferName}` });
   engine.log('jack_the_crooked_killer', {
