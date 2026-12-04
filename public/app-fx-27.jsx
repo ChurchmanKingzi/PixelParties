@@ -438,7 +438,7 @@ window.ppFx27KannFigur = ppFx27KannFigur;
 //  Zeiten (ms ab Start): Flug 0–267 (acht Schritte à 33 ms, anlaufend), Aufprall-Zittern bis 333, Dither bis ~400. Der Server schickt den Impact ~165 ms nach der Figur (`ansturm`, expedition.js);
 //  Brett-Animationen stehen ~100 ms nach dem Ereignis, also trifft er etwa mit der Ankunft ein.
 // ═════════════════════════════════════════════════════════════════
-const PP_FX27_SPR_FLUG = [0, 0.05, 0.12, 0.22, 0.35, 0.51, 0.69, 0.86, 1];     // Weganteile je 33-ms-Takt: gemächlich anlaufend, damit die Figur erkennbar bleibt (Ankunft nach 8 Schritten ≈ 267 ms)
+const PP_FX27_SPR_FLUG = [0, 0.04, 0.1, 0.18, 0.29, 0.43, 0.59, 0.74, 0.87, 0.96, 1];     // Weganteile je 33-ms-Takt: gemächlich anlaufend, damit die Figur erkennbar bleibt (Ankunft nach 10 Schritten ≈ 330 ms)
 const PP_FX27_SPR_ANKUNFT = (PP_FX27_SPR_FLUG.length - 1) * 33;
 function PpFx27DeckSprite({ r }) {
   const cv = React.useRef(null);
