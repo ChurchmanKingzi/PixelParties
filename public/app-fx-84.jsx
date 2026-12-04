@@ -6,12 +6,12 @@
 //  PIXELGRÖSSE: Rasterzelle S = Hero-Pixel (`ppFxZelleFuer`, via `ppR1Leinwand`). Die Leinwand deckt die Figur samt Rand ab; je Zelle wird der darunterliegende Sprite-Pixel der LAUFENDEN Figur gelesen
 //  (aus dem Sheet, Frame `_ppFrame`; Rückfall: Zonenmitte), damit der Nebel genau seiner Silhouette folgt und das Gesicht frei bleibt.
 //  Ablauf (2200 ms): 0–800 ms wabernde Schwaden ziehen von außen heran (waagerechte Wolkenbänder mit Lücken, Deckung höchstens ~3/4 als Bayer-Dither, nie Alpha), 800–1500 ms Jack ist eingehüllt, schimmert aber durch;
-//  Augen und Grinsen (helle Gesichtspixel) werden in Weiß ÜBER den Nebel gezeichnet, 1500–2200 ms der Nebel löst sich im Dither auf.
+//  Augen und Grinsen (die weißen Pixel der Maske, Helligkeit > 200; die graue Nase bleibt außen vor) werden in Weiß ÜBER den Nebel gezeichnet, 1500–2200 ms der Nebel löst sich im Dither auf.
 //  Klang: `ZONE_ANIM_SFX.jack_fog` (app-shared.jsx): Wind tief beim Aufziehen, dunkles Raunen beim Verdichten.
 // ═════════════════════════════════════════════════════════════════
 const PP_FX84_FARBEN = { dunkel: ppHex('#59606e'), mittel: ppHex('#9aa3b6'), hell: ppHex('#e5edfa') };
 const PP_FX84_DAUER = 2200, PP_FX84_RAND = 9;           // Rand in Sprite-Pixeln um die Figur
-const PP_FX84_GESICHT = { x: 30.5, y: 16.5, rx: 6.0, ry: 5.8 };   // Maske (Frame-Pixel), Rückfall, wenn das Sheet kein faceX/faceY nennt
+const PP_FX84_GESICHT = { x: 30.5, y: 16.5, rx: 5.5, ry: 6.0 };   // Maske (Frame-Pixel), Rückfall, wenn das Sheet kein faceX/faceY nennt
 const ppFx84Lerp = (a, b, u) => a + (b - a) * u;
 const ppFx84Hash = (x, y) => { let n = (Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263)) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967295; };
 const ppFx84Rausch = (x, y) => {                          // weicher Wertrausch (bilinear, geglättet)
@@ -65,7 +65,7 @@ const ppFx84Bild = ppR1Leinwand((g, t, sz, geo) => {
       if (geo.vert) geo.leseG.drawImage(geo.img, 0, f * fh, fw, fh, 0, 0, fw, fh); else geo.leseG.drawImage(geo.img, f * fw, 0, fw, fh, 0, 0, fw, fh);
       const d = geo.leseG.getImageData(0, 0, fw, fh).data;
       alpha = new Uint8Array(fw * fh); hell = new Uint8Array(fw * fh);
-      for (let i = 0; i < fw * fh; i++) { alpha[i] = d[i * 4 + 3] > 0 ? 1 : 0; hell[i] = (d[i * 4] + d[i * 4 + 1] + d[i * 4 + 2]) > 300 ? 1 : 0; }
+      for (let i = 0; i < fw * fh; i++) { alpha[i] = d[i * 4 + 3] > 0 ? 1 : 0; hell[i] = (d[i * 4] + d[i * 4 + 1] + d[i * 4 + 2]) > 600 ? 1 : 0; }
     } catch (e) { alpha = null; hell = null; }
   }
   const bau = ppR1Weich(ppR1Klemme(t / 800)), aus = 1 - ppR1Weich(ppR1Klemme((t - 1500) / 700));
@@ -98,8 +98,7 @@ const ppFx84Bild = ppR1Leinwand((g, t, sz, geo) => {
     for (let gy = Math.max(0, y0); gy <= Math.min(gh - 1, y1); gy++) {
       for (let gx = Math.max(0, x0); gx <= Math.min(gw - 1, x1); gx++) {
         const sx = ((gx + 0.5) * S - M) / px, sy = ((gy + 0.5) * S - M) / px, ix = Math.floor(sx), iy = Math.floor(sy);
-        const ex = (sx - fx) / G.rx, ey = (sy - fy) / G.ry;
-        if (ex * ex + ey * ey > 1 || ix < 0 || iy < 0 || ix >= fw || iy >= fh || !hell[iy * fw + ix]) continue;
+        if (Math.abs(sx - fx) > G.rx || Math.abs(sy - fy) > G.ry || ix < 0 || iy < 0 || ix >= fw || iy >= fh || !hell[iy * fw + ix]) continue;
         g.put(gx, gy, C.hell, Math.min(1, anwesend * 1.6));
       }
     }
