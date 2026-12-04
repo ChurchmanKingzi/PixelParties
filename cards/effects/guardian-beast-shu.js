@@ -61,13 +61,19 @@ module.exports = {
   canSummon: canSummonGuardianBeast,
   inherentAction: (gs, pi) => inherentActionForFirstSummon(gs, pi),
 
+  kopienZaehlen,   // Infighting (`infighting.js`): Kopien eines Namens in Deck + Ablage eines Spielers
+
   canActivateCreatureEffect(ctx) {
-    // v1398 (Als Ruling 25.9.): Löschkosten aus der Ablage unter Knight-[B]-Lockdown → nicht aktivierbar.
-    if (!ablageLoeschKostenMoeglich(ctx)) return false;
     const engine = ctx._engine;
     const pi = ctx.cardOwner;
+    // ★ INFIGHTING (`ctx._infighting`): der Infighting-Spieler sucht in SEINEM Deck/seiner Ablage nach Kopien der gewaehlten Creature (des Kontrolleurs), zahlt die Loeschkosten, die Kopien
+    // kommen auf SEINE Hand; Shu selbst ist kein Ziel. Ohne passende Karten in Deck und Ablage des Infighting-Spielers ist Shu dann nicht einsetzbar.
+    const inf = ctx._infighting || null;
+    const sucher = inf ? inf.waehler : pi;
+    // v1398 (Als Ruling 25.9.): Löschkosten aus der Ablage unter Knight-[B]-Lockdown → nicht aktivierbar.
+    if (inf ? !engine.pileOutAllowed(sucher, 'discard', { sourceOwner: sucher }) : !ablageLoeschKostenMoeglich(ctx)) return false;
     // Z6 (A07-23): die Kopien kommen aus Deck/Ablage auf die Hand - sind beide Stapel gesperrt (Hand-/Such-Sperre), waeren nur die Kosten weg.
-    if (engine._isSearchBlocked(pi, {}, 'deck') && engine._isSearchBlocked(pi, {}, 'discard')) return false;
+    if (engine._isSearchBlocked(sucher, {}, 'deck') && engine._isSearchBlocked(sucher, {}, 'discard')) return false;
     const total = (engine.gs.players[0]?.discardPile?.length || 0)
       + (engine.gs.players[1]?.discardPile?.length || 0);
     if (total < 4) return false;
@@ -77,16 +83,19 @@ module.exports = {
     // isn't deck-listed), which is the desired behaviour.
     return engine.cardInstances.some(c =>
       c.controller === pi && c.zone === 'support' && !c.faceDown
-      && kopienZaehlen(engine, pi, c.name).summe > 0
+      && !(inf && c.id === ctx.card?.id)
+      && kopienZaehlen(engine, sucher, c.name).summe > 0
       && engine.isChoosableAsCreature(c, engine.getEffectiveCardData(c)));   // A07-08: nur Kreaturen
   },
 
   async onCreatureEffect(ctx) {
     const engine = ctx._engine;
-    const pi = ctx.cardOwner;
-    const ps = engine.gs.players[pi];
+    const pi = ctx.cardOwner;                              // Kontrolleur der Creature (deren Name gesucht wird)
+    const inf = ctx._infighting || null;                   // Infighting: der Infighting-Spieler ist der Sucher (Deck, Ablage, Hand, Loeschkosten)
+    const sucher = inf ? inf.waehler : pi;
+    const ps = engine.gs.players[sucher];
     if (!ps) return false;
-    if (engine._isSearchBlocked(pi, {}, 'deck') && engine._isSearchBlocked(pi, {}, 'discard')) return false;   // Z6 (A07-23)
+    if (engine._isSearchBlocked(sucher, {}, 'deck') && engine._isSearchBlocked(sucher, {}, 'discard')) return false;   // Z6 (A07-23)
     const total = (engine.gs.players[0]?.discardPile?.length || 0)
       + (engine.gs.players[1]?.discardPile?.length || 0);
     if (total < 4) return false;
@@ -98,11 +107,12 @@ module.exports = {
     // copies remain (also drives the per-target delete-cost cap below).
     const deckCounts = new Map();   // Kopien in Deck + eigener Ablage (A07-09)
     for (const c of engine.cardInstances) {
-      if (c.controller === pi && c.zone === 'support' && !deckCounts.has(c.name)) deckCounts.set(c.name, kopienZaehlen(engine, pi, c.name).summe);
+      if (c.controller === pi && c.zone === 'support' && !deckCounts.has(c.name)) deckCounts.set(c.name, kopienZaehlen(engine, sucher, c.name).summe);
     }
     // „Creature": Ausrüstung/Anhängsel in der Support-Zone zählen nicht (A07-08).
     const ownCreatures = engine.cardInstances.filter(c =>
       c.controller === pi && c.zone === 'support' && !c.faceDown
+      && !(inf && c.id === ctx.card?.id)
       && engine.isChoosableAsCreature(c, engine.getEffectiveCardData(c)));
     if (ownCreatures.length === 0) return false;
     // Need at least one Creature WITH deck copies — otherwise everything
@@ -140,10 +150,11 @@ module.exports = {
       description: `Pick a multiple of 4 cards (up to ${maxDelete}) from the discard piles to delete. You'll pull that many ÷ 4 copies of "${targetName}" from your deck and/or discard pile. (${copiesInDeck} cop${copiesInDeck === 1 ? 'y' : 'ies'} left in deck/discard pile.)`,
       sourceName: CARD_NAME,
       cancellable: true,
+      ...(inf ? { waehler: sucher } : {}),   // Infighting: der Infighting-Spieler waehlt und zahlt die Loeschkosten
     });
     if (!deleted || deleted.length === 0 || deleted.length % 4 !== 0) return false;
     // Die Kosten können Ablage-Kopien mitgelöscht haben: nach dem Löschen neu zählen.
-    const nachLoeschen = kopienZaehlen(engine, pi, targetName);
+    const nachLoeschen = kopienZaehlen(engine, sucher, targetName);
     const copies = Math.min(Math.floor(deleted.length / 4), nachLoeschen.summe);
 
     // Pull copies from deck only. Stops early if the deck runs out
@@ -161,9 +172,9 @@ module.exports = {
       const deckNoch = nachLoeschen.deck - ausDeck > 0;
       if (!deckNoch) {
         // Deck-Kopien aufgebraucht: die Rest-Kopien kommen aus der eigenen Ablage (A07-09).
-        if (!(await engine.addFromPileToHand(pi, 'discard', targetName, { source: CARD_NAME }))) break;
+        if (!(await engine.addFromPileToHand(sucher, 'discard', targetName, { source: CARD_NAME }))) break;
       } else if (pulled === 0) {
-        const ok = await engine.actionAddCardFromDeckToHand(pi, targetName, {
+        const ok = await engine.actionAddCardFromDeckToHand(sucher, targetName, {
           source: CARD_NAME,
           reveal: false, // explicit deckSearchReveal at the bottom
         });
@@ -177,7 +188,7 @@ module.exports = {
       }
       pulled++;
     }
-    if (ausDeck > 0) engine.shuffleDeck(pi, 'main');
+    if (ausDeck > 0) engine.shuffleDeck(sucher, 'main');
 
     engine.log('guardian_beast_shu_search', {
       player: ps.username, target: targetName, copies, pulled, deleted: deleted.length,
@@ -189,7 +200,7 @@ module.exports = {
     // of how many copies were pulled — they all share the same name.
     if (ausDeck > 0) {
       await engine._delay(500);
-      const oi = engine.opponentOf(pi);
+      const oi = engine.opponentOf(sucher);
       await engine.promptGeneric(oi, {
         type: 'deckSearchReveal',
         searchToHand: true, searchPile: 'deck',   // v1121

@@ -5529,6 +5529,7 @@ class GameEngine {
         if (side === 'both') side = 'any';
         // W40a (Al, 22.10.2026): Idej Sword - Kunagi — die Wiederholung der Attack geht „against a different target your opponent controls": nur Ziele des Gegners (`gs._kunagiWdh`).
         if (engine.gs._kunagiWdh && engine.gs._kunagiWdh.pi === pi) side = 'enemy';
+        if (engine._infightingAktiv(pi)) side = 'any';   // ★ INFIGHTING: die Seitenbeschraenkung des Effekts ist ausgesetzt — gewaehlt wird unter den ANDEREN Creatures seines Kontrolleurs (Filter in `promptEffectTarget`)
         const types = config.types || ['hero', 'creature'];
 
         // ── Truth-Seeing Eye ──
@@ -6228,6 +6229,8 @@ class GameEngine {
         if (side === 'both') side = 'any';
         // R-12 (Al 26.10.): Idej Sword - Kunagi — die Wiederholung einer Mehrfachwahl-Attack geht wie in `promptDamageTarget` „against a different target your opponent controls": nur Gegnerziele (`gs._kunagiWdh`).
         if (engine.gs._kunagiWdh && engine.gs._kunagiWdh.pi === pi) side = 'enemy';
+        const _infightingMehr = !!engine._infightingAktiv(pi);   // ★ INFIGHTING: Seite ausgesetzt, genau EIN Ziel (s. `promptDamageTarget`, Begrenzung unten)
+        if (_infightingMehr) side = 'any';
         const types = config.types || ['hero', 'creature'];
 
         // ── Truth-Seeing Eye ── (see promptDamageTarget for rationale)
@@ -6594,7 +6597,7 @@ class GameEngine {
         const forceSingleByToras = !!casterHeroFlag?.singleTargetAttack;
         // ★ W76a (Al, Bartas & Co.): der Zweitzielwurf trifft EIN weiteres Ziel („you may choose a second target … to hit") — kein „up to N" (Fireball, Explosion, Magic Arrows,
         // Pyroblast, Dance …). Und das schon getroffene Ziel ist ausgeschlossen (`gs._spellExcludeTargets`, siehe unten) — bisher ignorierte dieser Wähler die Liste.
-        const maxCap = (forceSingleByToras || forceSingleByIda || forceSingleAny || gs._zweitzielWurf)
+        const maxCap = (forceSingleByToras || forceSingleByIda || forceSingleAny || gs._zweitzielWurf || _infightingMehr)
           ? 1
           : (config.max || targets.length);
         const max = Math.min(maxCap, targets.length);
@@ -30404,6 +30407,12 @@ this._deathWatch = (this._deathWatchStack || []).length
       } catch (err) {
         console.error('[Engine] ⚠️  Rückgabe geborgter Abilities abgebrochen — Zugübergabe läuft trotzdem weiter:', err.message);
       }
+      // ★ Expedition: „At the end of your next turn, choose a target and deal damage … then draw" — Datensätze in `gs._expeditionen` (`expedition.js`), eigenes Fangnetz.
+      try {
+        if (!_uebersprungen) await loadCardEffect('Expedition')?.faelligAbarbeiten?.(this);   // ein übersprungener Zug ist kein „next turn"
+      } catch (err) {
+        console.error('[Engine] ⚠️  Expedition am Zugende abgebrochen — Zugübergabe läuft trotzdem weiter:', err.message);
+      }
       try {
         await this._runPostChainActions();
       } catch (err) {
@@ -32628,13 +32637,13 @@ this._deathWatch = (this._deathWatchStack || []).length
    * zugesagte Wiederholung.
    * @returns {Promise<boolean>} ob der Effekt durchlief
    */
-  async kreaturEffektMitFremderZielwahl(inst, waehlerIdx) {
-    if (!this.kreaturEffektFremdEinsetzbar(inst)) return false;
-    return this.reactivateCreatureEffect(inst, this.kontrolleurVon(inst), { fremdeZielwahl: waehlerIdx, stempeln: true, _kontrolleGeliehen: true });
+  async kreaturEffektMitFremderZielwahl(inst, waehlerIdx, opts = {}) {
+    if (!this.kreaturEffektFremdEinsetzbar(inst, opts.nurKreaturen ? { infighting: waehlerIdx } : {})) return false;
+    return this.reactivateCreatureEffect(inst, this.kontrolleurVon(inst), { fremdeZielwahl: waehlerIdx, stempeln: true, _kontrolleGeliehen: true, nurKreaturen: !!opts.nurKreaturen, zielwahlPfade: opts.zielwahlPfade });
   }
 
   /** Kann der aktive Effekt dieser Creature JETZT fuer ihren Kontrolleur laufen (fremde Zielwahl)? Dieselben Sperren wie `reactivateCreatureEffect` mit `stempeln`. */
-  kreaturEffektFremdEinsetzbar(inst) {
+  kreaturEffektFremdEinsetzbar(inst, opts = {}) {
     if (!inst || inst.zone !== ZONES.SUPPORT || inst.faceDown) return false;
     const script = loadCardEffect(inst.name);
     if (!script?.creatureEffect || typeof script.onCreatureEffect !== 'function') return false;
@@ -32644,14 +32653,45 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (this.gs.hoptUsed?.[`creature-effect:${inst.id}`] === this.gs.turn) return false;
     if (this.oncePerGameEffectUsed(this.kontrolleurVon(inst), script, inst.counters?._effectOverride || inst.name)) return false;
     if (typeof script.canActivateCreatureEffect === 'function') {
-      try { if (!script.canActivateCreatureEffect(this._createContext(inst, {}))) return false; } catch { return false; }
+      // Infighting (`opts.infighting` = Spieler-Index des Waehlers): die Karte prueft ihre Voraussetzung dann gegen die Ziele des Infighting-Nutzers (`ctx._infighting`)
+      try { if (!script.canActivateCreatureEffect(this._createContext(inst, Number.isInteger(opts.infighting) ? { _infighting: { waehler: opts.infighting } } : {}))) return false; } catch { return false; }
     }
     return true;
   }
 
+  /**
+   * ★ INFIGHTING: laeuft gerade der aktive Effekt einer Creature mit `kreaturEffektMitFremderZielwahl(…, { nurKreaturen: true })` und fragt `playerIdx` (= ihr Kontrolleur) nach Zielen?
+   * Liefert dann den Zustand der fremden Zielwahl (`{ waehler, besitzer, instId, festesZiel, ausgeschlossen, … }`), sonst `null`. In diesem Fenster ist die Seitenbeschraenkung des
+   * Effekts („a target your opponent controls") aufgehoben (er waehlt unter den ANDEREN Creatures seines Kontrolleurs), Mehrfachwahlen sind auf EIN Ziel begrenzt und Wiederholungen
+   * gehen automatisch gegen die einmal gewaehlte Creature (`festesZiel`).
+   */
+  _infightingAktiv(playerIdx) {
+    const fz = this._fremdeZielwahl;
+    if (!fz || !fz.nurKreaturen) return null;
+    if (playerIdx != null && playerIdx !== fz.besitzer) return null;
+    if (this._inRedirectWindow) return null;
+    if (this._activeCreatureEffect?.instId !== fz.instId) return null;
+    if (this._currentEffectSource?.cardType !== 'CreatureEffect' || this._currentEffectSource?.cardName !== fz.cardName) return null;
+    return fz;
+  }
+
+  /**
+   * ★ INFIGHTING + Skeleton Bard: die Wiederholung eines FREMDEN Effekts (Bard feuert den Effekt eines Skeletons) laeuft innerhalb des Bard-Effekts weiter unter der fremden Zielwahl —
+   * das aufgerufene Skelett ist dort kein Ziel („another Creature") und die Wahl des Bard (das Skelett) gilt nicht fuer dessen Effekt. Liefert die Funktion, die den alten Stand
+   * wiederherstellt (ohne Infighting: no-op).
+   */
+  fremdeZielwahlGast(inst) {
+    const fz = this._infightingAktiv(null);
+    if (!fz) return () => {};
+    const alt = { ausgeschlossen: fz.ausgeschlossen, festesZiel: fz.festesZiel };
+    fz.ausgeschlossen = [...(alt.ausgeschlossen || []), inst.id];
+    fz.festesZiel = null;
+    return () => { fz.ausgeschlossen = alt.ausgeschlossen; fz.festesZiel = alt.festesZiel; };
+  }
+
   async reactivateCreatureEffect(inst, playerIdx, opts = {}) {
     if (!inst || inst.zone !== ZONES.SUPPORT) return false;
-    if (opts.stempeln && !this.kreaturEffektFremdEinsetzbar(inst)) return false;   // fremde Zielwahl: Einmal-Limit wird geprueft (s. o.)
+    if (opts.stempeln && !this.kreaturEffektFremdEinsetzbar(inst, opts.nurKreaturen && Number.isInteger(opts.fremdeZielwahl) ? { infighting: opts.fremdeZielwahl } : {})) return false;   // fremde Zielwahl: Einmal-Limit wird geprueft (s. o.)
     if (!opts._kontrolleGeliehen) {   // N3-04 (W24): geliehene Gegnerkreatur → Effekt fuer den Nutzer
       const undo = this._leiheKontrolle(inst, playerIdx);
       if (undo) { try { return await this.reactivateCreatureEffect(inst, playerIdx, { ...opts, _kontrolleGeliehen: true }); } finally { undo(); } }
@@ -32682,7 +32722,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // in `canActivateCreatureEffect`/`onCreatureEffect`. Echte Voraussetzungen (Ziel da, Vorrat da) bleiben; Great Offensive setzt es NICHT.
     if (!opts.ignoreOwnCondition && typeof script.canActivateCreatureEffect === 'function') {
       try {
-        const pruefCtx = this._createContext(inst, opts.borrowed ? { _borrowedUse: true } : {});
+        const pruefCtx = this._createContext(inst, { ...(opts.borrowed ? { _borrowedUse: true } : {}), ...(opts.nurKreaturen && Number.isInteger(opts.fremdeZielwahl) ? { _infighting: { waehler: opts.fremdeZielwahl } } : {}) });
         if (!script.canActivateCreatureEffect(pruefCtx)) return false;
       } catch (err) {
         console.error('[canActivateCreatureEffect]', inst.name, err.message);
@@ -32690,7 +32730,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       }
     }
 
-    const ctx = this._createContext(inst, opts.borrowed ? { _borrowedUse: true } : {});
+    const ctx = this._createContext(inst, { ...(opts.borrowed ? { _borrowedUse: true } : {}), ...(opts.nurKreaturen && Number.isInteger(opts.fremdeZielwahl) ? { _infighting: { waehler: opts.fremdeZielwahl } } : {}) });
     ctx._isRetrigger = true;                 // Skripte koennen das lesen
     // v749: vorgezogener Plan aus `prepareCreatureEffectFor`. Liegt er
     // an, ueberspringt das Skript seine Zielwahl und wirkt nur noch.
@@ -32702,7 +32742,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const _vorigeFremdeWahl = this._fremdeZielwahl;
     const _negStand = this.negationsStand();
     if (Number.isInteger(opts.fremdeZielwahl)) {
-      this._fremdeZielwahl = { instId: inst.id, cardName: inst.name, besitzer: playerIdx, waehler: opts.fremdeZielwahl };
+      this._fremdeZielwahl = { instId: inst.id, cardName: inst.name, besitzer: playerIdx, waehler: opts.fremdeZielwahl, nurKreaturen: !!opts.nurKreaturen, zielwahlPfade: opts.zielwahlPfade };
     }
 
     this._promptCardStack.push(inst.name);
@@ -36341,6 +36381,18 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   async promptEffectTarget(playerIdx, validTargets, config = {}) {
+    // ★ INFIGHTING: die erste Wahl einer Creature im laufenden Effekt wird gemerkt (`festesZiel`) — Wiederholungen gehen automatisch gegen sie (Weiche im Kern).
+    const fz = this._infightingAktiv(playerIdx);
+    const ergebnis = await this._promptEffectTargetKern(playerIdx, validTargets, config);
+    if (fz && fz.festesZiel == null && !config._waehlbarProbe && !config._sondeListe && Array.isArray(ergebnis) && ergebnis.length === 1 && Array.isArray(validTargets)) {
+      const t = validTargets.find(x => x && x.id === ergebnis[0]);
+      const ci = t && t.type === 'equip' ? (t.cardInstance || t._cardInstance) : null;
+      if (ci && ci.zone === ZONES.SUPPORT && ci.id !== fz.instId) fz.festesZiel = ci.id;
+    }
+    return ergebnis;
+  }
+
+  async _promptEffectTargetKern(playerIdx, validTargets, config = {}) {
     // Trockenlauf (Future Tech Fists „exakt N legale Ziele", QA-Welle 1 Nr. 19): `config._waehlbarProbe = { ids: null }` — liefert die WAEHLBAREN Ids (nach allen Schutz-/Taunt-/Erstzug-
     // Markierungen unten) in `probe.ids` und fragt NICHTS. Alles bis dorthin laeuft ohne `await`, der Aufrufer kann `probe.ids` also gleich nach dem Aufruf synchron lesen.
     if (config._waehlbarProbe) config._waehlbarProbe.ids = [];
@@ -36353,13 +36405,31 @@ this._deathWatch = (this._deathWatchStack || []).length
     // seinen Kontrolleur nach Zielen, waehlt stattdessen der Waehler — Kontrolle und „du/Gegner" des Effekts bleiben unberuehrt. Nur waehrend genau dieses
     // Effekts (`_activeCreatureEffect` + `_currentEffectSource`; Hooks fremder Karten setzen ihre eigene Quelle) und nicht in Umleitungsfenstern.
     // Die Creature selbst ist kein Ziel („except the attacking Creature itself").
+    let _infFz = null;   // Infighting: gesetzt, wenn die Weiche unten gegriffen hat (fuer die Auto-Antwort nach der Normierung)
     {
       const fz = this._fremdeZielwahl;
       if (fz && playerIdx === fz.besitzer && !this._inRedirectWindow
           && this._activeCreatureEffect?.instId === fz.instId
           && this._currentEffectSource?.cardType === 'CreatureEffect' && this._currentEffectSource?.cardName === fz.cardName) {
-        playerIdx = fz.waehler;
-        if (Array.isArray(validTargets)) validTargets = validTargets.filter(t => !((t?.cardInstance || t?._cardInstance)?.id === fz.instId));
+        // `nurKreaturen` (Infighting): „choosing ANOTHER CREATURE your opponent controls of your choice" — jede Zielwahl, in der Creatures wählbar sind, geht an den Waehler und bietet NUR die anderen Creatures des Besitzers an
+        // (keine Helden, keine Creatures des Waehlers, nicht die Creature selbst). Wahlen OHNE Creature-Ziel (Handkarten-Kosten, Heldenwahl) bleiben beim Besitzer.
+        if (fz.nurKreaturen) {
+          const istKreatur = (t) => {
+            const ci = t && t.type === 'equip' ? (t.cardInstance || t._cardInstance) : null;
+            if (!ci || ci.zone !== ZONES.SUPPORT) return false;
+            const cd = this.getEffectiveCardData(ci) || this._getCardDB()[ci.name];
+            return !!(cd && hasCardType(cd, 'Creature'));
+          };
+          if (Array.isArray(validTargets) && validTargets.some(istKreatur)) {
+            playerIdx = fz.waehler;
+            validTargets = validTargets.filter(t => istKreatur(t) && (t.cardInstance || t._cardInstance).id !== fz.instId && !(fz.ausgeschlossen || []).includes((t.cardInstance || t._cardInstance).id)
+              && this.kontrolleurVon(t.cardInstance || t._cardInstance) === fz.besitzer);
+            _infFz = fz;
+          }
+        } else {
+          playerIdx = fz.waehler;
+          if (Array.isArray(validTargets)) validTargets = validTargets.filter(t => !((t?.cardInstance || t?._cardInstance)?.id === fz.instId));
+        }
       }
     }
     if (!validTargets || validTargets.length === 0) return [];
@@ -36390,6 +36460,11 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (physSide === t.owner) continue;
       t.owner = physSide;
       t.id = `equip-${physSide}-${t.heroIdx}-${t.slotIdx}`;
+    }
+    // ★ INFIGHTING: Wiederholungen (Elven Leader, Future Tech Mech, Skeleton Reaper …) gehen automatisch gegen die EINE gewaehlte Creature (`festesZiel`); ist sie nicht mehr wählbar, endet die Wiederholung.
+    if (_infFz && _infFz.festesZiel != null && !config._waehlbarProbe && !config._sondeListe) {
+      const t = validTargets.find(x => (x.cardInstance || x._cardInstance)?.id === _infFz.festesZiel && !x.ineligible);
+      return t ? [t.id] : [];
     }
     // ★ Alices Kreaturen-Stapel (4.12.2026): bei Mehrfach-Zielwahl je Kopie ein eigenes Ziel (`_alice-shared.kopienZieleAnbieten`; nur Mensch, nicht im Trockenlauf),
     // VOR den Sperr-Markierungen unten, damit jede Kopie ihren eigenen Schutz bekommt. `_zielwahlAbschliessen` fuehrt die Wahl zurueck (`kopienZieleAufloesen`).
@@ -64212,6 +64287,16 @@ this._deathWatch = (this._deathWatchStack || []).length
    * @param {object} opts      - { cheat: bool } — if true, skip eligibility (unless blocked)
    * @returns {object}         - { success, skipEndPhase }
    */
+  /** Unlikely Encounter (Aufstieg gesperrt): gilt bis zum Ende dieses Zuges fuer `pi` (`ps._aufstiegGesperrtZug`). Echte Aufstiege sind gesperrt, Helden-FORMEN (`plainHeroForm`, kein Aufstieg) nicht. */
+  aufstiegGesperrt(pi) {
+    const ps = this.gs?.players?.[this._resolvePi ? this._resolvePi(pi) : pi];
+    return !!ps && ps._aufstiegGesperrtZug === this.gs.turn;
+  }
+  sperreAufstieg(pi) {
+    const ps = this.gs?.players?.[this._resolvePi ? this._resolvePi(pi) : pi];
+    if (ps) ps._aufstiegGesperrtZug = this.gs.turn;
+  }
+
   async performAscension(pi, heroIdx, cardName, handIndex, opts = {}) {
     const gs = this.gs;
     const ps = gs.players[pi];
@@ -64273,6 +64358,8 @@ this._deathWatch = (this._deathWatchStack || []).length
       && !!(opts.plainHeroForm || loadCardEffect(cardName)?.plainHeroForm);
     if (plainForm) opts = { ...opts, plainHeroForm: true, notAnAscension: true };
     if (!newCardData || (newCardData.cardType !== 'Ascended Hero' && !plainForm)) return { success: false };
+    // Aufstieg gesperrt (Unlikely Encounter): jeder ECHTE Aufstieg (Hand, Deck, Effekt, Cheat) prallt ab; Formen ohne Aufstieg bleiben erlaubt.
+    if (!plainForm && !opts.notAnAscension && this.aufstiegGesperrt(pi)) return { success: false, gesperrt: true };
 
     // Load scripts
     const oldHeroScript = loadCardEffect(hero.name);
@@ -65040,6 +65127,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
   /** Trockenlauf der Aufstiegswege aus `performAscension` (ohne Cheat). */
   _aufstiegMoeglich(pi, hs, heroIdx, cardName, handIndex, plainForm = false) {
+    if (!plainForm && this.aufstiegGesperrt(pi)) return false;   // Unlikely Encounter
     const hero = this.gs.players[hs]?.heroes?.[heroIdx];
     if (!hero?.name || hero.name === cardName) return false;
     const script = loadCardEffect(cardName);

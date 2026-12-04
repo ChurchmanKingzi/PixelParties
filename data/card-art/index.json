@@ -1547,6 +1547,10 @@
 "id": "Exorcism",
 "kind": "a"
 },
+"Expedition": {
+"id": "Expedition",
+"kind": "a"
+},
 "Experimental Potion": {
 "id": "Experimental_Potion",
 "kind": "a"
@@ -5781,6 +5785,18 @@
 },
 "Unwarranted Burst of Courage": {
 "id": "Unwarranted_Burst_of_Courage",
+"kind": "a"
+},
+"Unlikely Encounter": {
+"id": "Unlikely_Encounter",
+"kind": "a"
+},
+"Rescue Mission": {
+"id": "Rescue_Mission",
+"kind": "a"
+},
+"Infighting": {
+"id": "Infighting",
 "kind": "a"
 }
 }

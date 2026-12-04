@@ -5608,7 +5608,7 @@
 },
 "Unlikely Encounter": {
 "name": "Unwahrscheinliche Begegnung",
-"effect": "Wähle aus deinem Deck einen Helden oder Aufgestiegenen Helden, dessen Name sich von allen Helden unterscheidet, die du kontrollierst, decke ihn auf und füge ihn deiner Hand hinzu. Du kannst für den Rest des Zuges keinen Helden aufsteigen lassen."
+"effect": "Wähle aus deinem Deck einen Helden oder Aufgestiegenen Helden, dessen Name sich von allen Helden unterscheidet, die du kontrollierst, decke ihn auf und füge ihn deiner Hand hinzu. Du kannst danach für den Rest des Zuges keine Helden aufsteigen lassen. Dies zählt als zusätzliche Aktion."
 },
 "Unreasonable Anger": {
 "name": "Unvernünftiger Zorn",
