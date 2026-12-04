@@ -175,7 +175,7 @@ module.exports = {
       for (const inst of insts) {
         if (inst.zone !== 'support') continue;
         const besitzer = inst.originalOwner != null ? inst.originalOwner : inst.owner;
-        const ok = await bounceToDeck(engine, inst, 'top', CARD_NAME, { flightStyle: null, delayMs: 350 });
+        const ok = await bounceToDeck(engine, inst, 'top', CARD_NAME, { flightStyle: null, delayMs: 350, flightSfx: 'draw', landSfx: 'placement' });
         if (ok && !engine.cardInstances.includes(inst)) { n++; decks.add(besitzer); karten.push({ name: inst.name, deck: besitzer }); }   // wirklich vom Brett (Instanz ausgetragen)
       }
       for (const d of decks) engine.shuffleDeck(d);

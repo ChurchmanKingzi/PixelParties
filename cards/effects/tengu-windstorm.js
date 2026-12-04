@@ -264,6 +264,7 @@ async function _bounceToDeck(engine, inst, position /* 'top' | 'bottom' */, sour
     cardName:    inst.name,
     from:        fromZone,
     to:          istToken ? 'deleted' : 'deck',
+    ...(opts.flightSfx ? { sfx: opts.flightSfx } : {}), ...(opts.landSfx ? { landSfx: opts.landSfx } : {}),   // Expedition: Abflug-/Landeklang je Creature
     ...((opts.flightStyle === undefined ? 'windstorm' : opts.flightStyle) ? { flightStyle: opts.flightStyle === undefined ? 'windstorm' : opts.flightStyle } : {}),
   };
   if (fromZone === 'support' || fromZone === 'ability') {

@@ -4865,7 +4865,11 @@ const ZONE_ANIM_SFX = {
   cloud_gather:            null,
   cloud_disperse:          null,
   sand_reset:              null,
-  anger_mark:              null,
+  // `anger_mark` ist sonst stumm (Deko bei Challenge, Anti-Magnet …); nur wer ein `klang` mitschickt (Infighting: die Creature wird zum Kampf gezwungen) bekommt einen Klang.
+  anger_mark:              (p) => p?.klang === 'infighting' ? [
+    { name: 'debuff', opts: { rate: 0.6, volume: 0.7, delay: 1, category: null, dedupe: 250 } },
+    { name: 'critical_strike', opts: { rate: 0.9, volume: 0.6, delay: 140, category: null, dedupe: 250 } },
+  ] : null,
   thought_bubbles:         null,
   juice_bubbles:           null,
   tea_steam:               null,

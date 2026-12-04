@@ -199,7 +199,7 @@ module.exports = {
         c.zone === 'support' && c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx && engine.physicalSide(c) === target.owner);
       if (!inst || !geeignet(engine, pi, inst)) { gs._spellCancelled = true; return; }
 
-      engine._broadcastEvent('play_zone_animation', { type: 'anger_mark', owner: engine.physicalSide(inst), heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot });
+      engine._broadcastEvent('play_zone_animation', { type: 'anger_mark', owner: engine.physicalSide(inst), heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot, klang: 'infighting' });
       await engine._delay(600);
       const lief = await engine.kreaturEffektMitFremderZielwahl(inst, pi, { nurKreaturen: true, zielwahlPfade: PFADE[inst.counters?._effectOverride || inst.name]?.ids });
       engine.log('infighting', { player: ps.username, creature: inst.name, success: !!lief });
