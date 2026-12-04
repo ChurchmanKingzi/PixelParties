@@ -239,6 +239,11 @@ scene("chat_magnus", {
             { say: "rowan", text: "\"Maybe there isn't a why. Sometimes I just got lucky.\"" },
             { say: "magnus", text: "\"Luck is a rate. I have yours. It is fifty point three, which is nothing.\"" },
             { say: "magnus", text: "\"You are not lucky, Vance. You are *annoying*. There ought to be a column for it.\"" }
+          ] },
+          { text: "\"Forty-one games on one person. That's a bit obsessive, Magnus.\"", steps: [
+            { say: "rowan", text: "\"Forty-one games on one person. That's a bit obsessive, Magnus.\"" },
+            { say: "magnus", text: "\"It is *thorough*.\" The folder closes with a snap. \"Obsessive is a word people use for thorough when they are the ones in the folder.\"" },
+            AFF("magnus", -1, "Called him obsessive")
           ] }
         ] },
         { flag: "chat_magnus_1" },
@@ -275,6 +280,11 @@ scene("chat_magnus", {
             { say: "magnus", text: "\"Ask me again at the end of term. I will have an answer. I will have a *ranked* answer.\"" },
             AFF("magnus", 2, "Asked something new"),
             NOTE("magnus", "Has never had a favorite card. Looked blank when asked.")
+          ] },
+          { text: "\"So you just copy whatever's winning. That's not playing, that's homework.\"", steps: [
+            { say: "rowan", text: "\"So you just copy whatever's winning. That's not playing, that's homework.\"" },
+            { say: "magnus", text: "\"Homework that has kept me sixth.\" Tight, careful, polite. \"I would be interested to see your homework. Oh, wait. It is in the file. It is one deck, for two years.\"" },
+            AFF("magnus", -1, "Called his decks copies")
           ] }
         ] },
         { flag: "chat_magnus_2" },
@@ -307,6 +317,11 @@ scene("chat_magnus", {
             { say: "magnus", text: "\"They are *excellent* shoes. Thank you. Nobody ever says anything about the shoes. They only look at the tablet.\"" },
             LEARN("magnus_like_5"),
             AFF("magnus", 1, "Noticed the shoes")
+          ] },
+          { text: "\"A new pair for every event? Must be nice to have money to burn.\"", steps: [
+            { say: "rowan", text: "\"A new pair for every event? Must be nice to have money to burn.\"" },
+            { say: "magnus", text: "\"I *won* the money.\" Quick, stung. \"Every pair. Off the ladder. Nobody burned anything.\"" },
+            AFF("magnus", -1, "Sneered at the shoes")
           ] }
         ] },
         { say: "magnus", text: "\"The first pair was the first thing I bought with ladder winnings. Season one. Sixty-fourth place, one pair. I chose them myself. That mattered, at the time.\"" },
@@ -341,6 +356,12 @@ scene("chat_magnus", {
             { say: "magnus", text: "\"…\" He looks up from the tablet. \"You noticed.\"" },
             { say: "magnus", text: "\"That is a more pleasant sentence than I had prepared for. I shall have to think about it.\"" },
             AFF("magnus", 2, "Had noticed him")
+          ] },
+          { text: "\"Honestly? I never noticed you were there.\"", steps: [
+            { say: "rowan", text: "\"Honestly? I never noticed you were there.\"" },
+            { text: "He takes it the way one takes a number one had already calculated. That is somehow worse than if he had flinched." },
+            { say: "magnus", text: "\"No. Of course not.\" The stylus moves. \"That goes in the WHY column, I suppose. It fits every cell.\"" },
+            AFF("magnus", -2, "Never noticed him")
           ] }
         ] },
         { flag: "chat_magnus_x" },
@@ -349,6 +370,15 @@ scene("chat_magnus", {
       ] },
       { text: "\"What are you on this week?\"", when: (s)=>!s.flags["deck_known_magnus"], steps: [
         { scene: "deck_magnus" }
+      ] },
+      { text: "\"A whole folder about me, and you're still sixth. Get a hobby, Magnus.\"", when: (s)=>!s.flags["chat_magnus_rude"], steps: [
+        { say: "rowan", text: "\"A whole folder about me, and you're still sixth. Get a hobby, Magnus.\"" },
+        { say: "magnus", text: "\"You are my hobby.\" Very flat. \"Until today I assumed that was regrettable for one of us. Now I know for which.\"" },
+        { text: "He turns the tablet face down on the bench and looks at the window until you go." },
+        AFF("magnus", -2, "Told him to get a hobby"),
+        { flag: "chat_magnus_rude" },
+        { time: 1 },
+        { end: true }
       ] },
       { text: "\"I should let you get back to your log.\"", steps: [
         { say: "rowan", text: "\"I should let you get back to your log.\"" },
@@ -379,14 +409,22 @@ scene("deck_magnus", {
     { choice: [
       { text: "\"Does it have to be?\"", steps: [
         { say: "rowan", text: "\"Does it have to be?\"" },
-        { say: "magnus", text: "\"No. That is rather the point of it.\" A very small pause. \"You asked as if it might.\"" }
+        { say: "magnus", text: "\"No. That is rather the point of it.\" A very small pause. \"You asked as if it might.\"" },
+        AFF("magnus", 1, "Spoke his language")
       ] },
       { text: "\"Then why not play one you do?\"", steps: [
         { say: "rowan", text: "\"Then why not play one you do?\"" },
-        { say: "magnus", text: "\"Because love has a win rate, Vance, and it is poor.\"" }
+        { say: "magnus", text: "\"Because love has a win rate, Vance, and it is poor.\"" },
+        AFF("magnus", 1, "Spoke his language")
+      ] },
+      { text: "\"A clean list nobody loves. Sounds about right for you.\"", steps: [
+        { say: "rowan", text: "\"A clean list nobody loves. Sounds about right for you.\"" },
+        { say: "magnus", text: "\"…\"" },
+        { text: "He looks at you for exactly as long as it takes to file something, and then back at the tablet." },
+        { say: "magnus", text: "\"Fifty-nine point four. It does not need to be loved. Neither do I.\"" },
+        AFF("magnus", -1, "Said nobody loves him")
       ] }
     ] },
-    AFF("magnus", 1, "Spoke his language"),
     DECK("magnus"),
     { time: 2 }
   ]
@@ -618,6 +656,11 @@ scene("chat_noor", {
             { say: "rowan", text: "\"Doesn't everyone end up hating the judge?\"" },
             { say: "noor", text: "\"They are afraid of the judge, which is worse and less useful. I should like to be the one nobody is afraid to call.\"" },
             LEARN("noor_like_2")
+          ] },
+          { text: "\"Sounds like you just want a reason to boss people around.\"", steps: [
+            { say: "rowan", text: "\"Sounds like you just want a reason to boss people around.\"" },
+            { say: "noor", text: "\"That is what my mother said, in very nearly those words.\" She closes the Charter on one finger. \"I did not agree with her either. It is less pleasant to hear it twice in one week.\"" },
+            AFF("noor", -1, "Said she wanted to boss people")
           ] }
         ] },
         { say: "noor", text: "\"And you? You were let in to win, I assume. Do you want to?\"" },
@@ -632,6 +675,11 @@ scene("chat_noor", {
             { say: "rowan", text: "\"Yes.\"" },
             { say: "noor", text: "\"Good. Then you will need somebody to call your time fairly. I expect to be available from the second week.\"" },
             AFF("noor", 1, "Said it plainly")
+          ] },
+          { text: "\"Why do you care? You're not judging me yet.\"", steps: [
+            { say: "rowan", text: "\"Why do you care? You're not judging me yet.\"" },
+            { say: "noor", text: "\"No. I was making conversation.\" A pause, precise to the second. \"I see that it was not wanted. That is also an answer.\"" },
+            AFF("noor", -1, "Snapped at a plain question")
           ] }
         ] },
         { flag: "chat_noor_1" },
@@ -662,6 +710,12 @@ scene("chat_noor", {
           { text: "\"Thirty-one unjust rules sounds like a bad rulebook.\"", steps: [
             { say: "rowan", text: "\"Thirty-one unjust rules sounds like a bad rulebook.\"" },
             { say: "noor", text: "\"It is a very good rulebook. A bad one would have three hundred, and nobody would have counted.\"" }
+          ] },
+          { text: "\"Thirty-one letters a night to a committee. I bet they love hearing from you.\"", steps: [
+            { say: "rowan", text: "\"Thirty-one letters a night to a committee. I bet they love hearing from you.\"" },
+            { say: "noor", text: "\"They do not. That is not what letters are for.\"" },
+            { text: "She turns back to the tab without looking for it, and you have the feeling you have been filed under it." },
+            AFF("noor", -1, "Mocked her letters")
           ] }
         ] },
         { flag: "chat_noor_2" },
@@ -693,6 +747,11 @@ scene("chat_noor", {
             { say: "noor", text: "\"It was orderly.\"" },
             { say: "noor", text: "\"Those are sometimes the same thing. I did not expect you to know that.\"" },
             AFF("noor", 2, "Saw past the order")
+          ] },
+          { text: "\"Three languages, and you still talk like a textbook.\"", steps: [
+            { say: "rowan", text: "\"Three languages, and you still talk like a textbook.\"" },
+            { say: "noor", text: "\"In two of them I was corrected until I did.\" Evenly. \"In the third I was laughed at until I did. I see the third is still the most popular method.\"" },
+            AFF("noor", -1, "Mocked how she talks")
           ] }
         ] },
         { flag: "chat_noor_3" },
@@ -721,6 +780,11 @@ scene("chat_noor", {
           { text: "\"You could try not quoting the notice.\"", steps: [
             { say: "rowan", text: "\"You could try not quoting the notice.\"" },
             { say: "noor", text: "\"I could. Then the bags would still be there, and somebody would fall over them, and I should have been pleasant.\"" }
+          ] },
+          { text: "\"Can't say I blame them for keeping their distance.\"", steps: [
+            { say: "rowan", text: "\"Can't say I blame them for keeping their distance.\"" },
+            { say: "noor", text: "\"No. Nobody does, as a rule.\" She moves her bag, very slightly, into the free space beside her." },
+            AFF("noor", -1, "Sided with the bag boys")
           ] }
         ] },
         { flag: "chat_noor_x" },
@@ -729,6 +793,14 @@ scene("chat_noor", {
       ] },
       { text: "\"Would you tell me what you play, Noor?\"", when: (s)=>!s.flags["deck_known_noor"], steps: [
         { scene: "deck_noor" }
+      ] },
+      { text: "\"Does anybody actually enjoy talking to you, or do they just do as they're told?\"", when: (s)=>!s.flags["chat_noor_rude"], steps: [
+        { say: "rowan", text: "\"Does anybody actually enjoy talking to you, or do they just do as they're told?\"" },
+        { say: "noor", text: "\"I have not yet established which.\" She opens the Charter again, at no tab in particular. \"I had begun to hope this conversation would count toward the first. Good day.\"" },
+        AFF("noor", -2, "Asked if anyone liked her"),
+        { flag: "chat_noor_rude" },
+        { time: 1 },
+        { end: true }
       ] },
       { text: "\"I'll leave you to article seven.\"", steps: [
         { say: "rowan", text: "\"I'll leave you to article seven.\"" },
@@ -762,14 +834,20 @@ scene("deck_noor", {
       { text: "\"Why tell them at all? You'd win more if you didn't.\"", steps: [
         { say: "rowan", text: "\"Why tell them at all? You'd win more if you didn't.\"" },
         { say: "noor", text: "\"Because nobody should lose to a thing they were not told about. They may lose to it afterwards as often as they like.\"" },
-        LEARN("noor_x_fair_notice")
+        LEARN("noor_x_fair_notice"),
+        AFF("noor", 2, "Knew her deck")
       ] },
       { text: "\"Has anybody ever stopped it, knowing?\"", steps: [
         { say: "rowan", text: "\"Has anybody ever stopped it, knowing?\"" },
-        { say: "noor", text: "\"Twice. I wrote to both of them to congratulate them. One replied.\"" }
+        { say: "noor", text: "\"Twice. I wrote to both of them to congratulate them. One replied.\"" },
+        AFF("noor", 2, "Knew her deck")
+      ] },
+      { text: "\"Telling people your plan is just showing off, though.\"", steps: [
+        { say: "rowan", text: "\"Telling people your plan is just showing off, though.\"" },
+        { say: "noor", text: "\"It is giving notice.\" The book closes on the pencil again. \"I see that you said it in the correct order and understood none of it. That is a rarer combination than the other.\"" },
+        AFF("noor", -1, "Called her fairness showing off")
       ] }
     ] },
-    AFF("noor", 2, "Knew her deck"),
     DECK("noor"),
     { time: 2 }
   ]
@@ -1010,6 +1088,11 @@ scene("chat_livvie", {
             { say: "rowan", text: "\"Why's it in the margin, and not in the middle of the page?\"" },
             { say: "livvie", text: "\"Because the middle's for things that pay. That one doesn't pay yet.\"" },
             AFF("livvie", 1, "Saw where it was")
+          ] },
+          { text: "\"Cute doodle. Shouldn't the sums be keeping you busy, though?\"", steps: [
+            { say: "rowan", text: "\"Cute doodle. Shouldn't the sums be keeping you busy, though?\"" },
+            { say: "livvie", text: "\"It's not a doodle.\" The clipboard goes back against her chest, figures outward. \"But yes. They should. Thanks for the reminder.\"" },
+            AFF("livvie", -1, "Called her card a doodle")
           ] }
         ] },
         { say: "livvie", text: "\"I do them on the backs of receipts, mostly. It's cheaper than paper. That's what I'm here for, properly. Game Design. The trading's only how I afford the designing.\"" },
@@ -1071,6 +1154,11 @@ scene("chat_livvie", {
             { say: "livvie", text: "\"Turned out you can make a deck out of things nobody wants. Don't spread it about. They'll start wanting them.\"" },
             LEARN("livvie_x_unwanted_deck"),
             AFF("livvie", 2, "Asked what she kept")
+          ] },
+          { text: "\"Working a till for a shelf of cards? Sounds like they were ripping you off.\"", steps: [
+            { say: "rowan", text: "\"Working a till for a shelf of cards? Sounds like they were ripping you off.\"" },
+            { say: "livvie", text: "\"I'd done the sum. It was a good rate.\" Clipped. \"People who've never had to take the deal always think the deal was bad.\"" },
+            AFF("livvie", -1, "Called her deal a rip-off")
           ] }
         ] },
         { flag: "chat_livvie_1" },
@@ -1111,6 +1199,12 @@ scene("chat_livvie", {
             { say: "rowan", text: "\"So a hundred and forty doesn't go far.\"" },
             { say: "livvie", text: "\"It goes far enough *if nothing goes wrong*. Things go wrong at about twenty a week. I've averaged it. You'll want something that pays before the fortnight's out.\"" },
             AFF("livvie", 1, "Did the sum with her")
+          ] },
+          { text: "\"Must be rough, being the poor kid on an island like this.\"", steps: [
+            { say: "rowan", text: "\"Must be rough, being the poor kid on an island like this.\"" },
+            { text: "The pencil stops. The gray eyes come up, very clear and very cold." },
+            { say: "livvie", text: "\"I told you. It's a sum, not a sad story.\" She looks back down at the column. \"You can go and feel sorry for somebody who's asked you to.\"" },
+            AFF("livvie", -2, "Pitied her")
           ] }
         ] },
         { flag: "chat_livvie_3" },
@@ -1136,6 +1230,11 @@ scene("chat_livvie", {
             { say: "rowan", text: "\"Hungry as in — ?\"" },
             { say: "livvie", text: "\"As in a figure of speech.\" A little too quickly. \"It's a design term. Ask anyone in a gold jacket.\"" }
           ] },
+          { text: "\"Hungry? Bit dramatic, for a card game.\"", steps: [
+            { say: "rowan", text: "\"Hungry? Bit dramatic, for a card game.\"" },
+            { say: "livvie", text: "\"It is a bit.\" Flat. \"Forget I said it. I'll put it down as a loss.\"" },
+            AFF("livvie", -1, "Called her dramatic")
+          ] },
           { text: "\"Then I'd like to see the next one before it goes on a receipt.\"", steps: [
             { say: "rowan", text: "\"Then I'd like to see the next one before it goes on a receipt.\"" },
             { say: "livvie", text: "\"It'll go on a receipt first. It always does.\" But she has written something small in the margin. \"I'll show you after. That's free. Don't get used to free.\"" },
@@ -1151,6 +1250,14 @@ scene("chat_livvie", {
       ] },
       { text: "\"What do you play, Livvie?\"", when: (s)=>!s.flags["deck_known_livvie"] && !FMET("livvie")(s), steps: [
         { scene: "deck_livvie" }
+      ] },
+      { text: "\"Do you ever stop counting? It's a bit sad, to be honest.\"", when: (s)=>!s.flags["chat_livvie_rude"], steps: [
+        { say: "rowan", text: "\"Do you ever stop counting? It's a bit sad, to be honest.\"" },
+        { say: "livvie", text: "\"Counting's what's kept me fed.\" She does not look up. \"You can have sad for free. Everything else, ask somebody else.\"" },
+        AFF("livvie", -2, "Called her counting sad"),
+        { flag: "chat_livvie_rude" },
+        { time: 1 },
+        { end: true }
       ] },
       { text: "\"I'll let you get back to your sums.\"", steps: [
         { say: "rowan", text: "\"I'll let you get back to your sums.\"" },
@@ -1173,7 +1280,6 @@ scene("deck_livvie", {
     { when: (s)=>!FMET("livvie")(s), say: "rowan", text: "\"What do you play, Livvie?\"" },
     { say: "livvie", text: "\"Crystal Gifts.\" Eyes down, and a small sideways look to see how it lands." },
     { say: "livvie", text: "\"Cooldin opens the Well on turn one. I give you a card a turn. It sits revealed in your hand, and it breaks something.\"" },
-    AFF("livvie", 1, "Asked about her deck"),
     { scene: "mutter_livvie" }
   ]
 });
@@ -1360,8 +1466,7 @@ scene("chat_junho", {
           { text: "\"And the clear ones?\"", steps: [
             { say: "rowan", text: "\"And the clear ones?\"" },
             { say: "junho", text: "\"Cards I have not classified.\"" },
-            { say: "junho", text: "\"It is the fullest box. I'm aware of what that suggests about the system.\"" },
-            AFF("junho", 1, "Asked about the fifth box")
+            { say: "junho", text: "\"It is the fullest box. I'm aware of what that suggests about the system.\"" }
           ] },
           { text: "\"What happens when a card does two things?\"", steps: [
             { say: "rowan", text: "\"What happens when a card does two things?\"" },
@@ -1374,6 +1479,11 @@ scene("chat_junho", {
             { say: "rowan", text: "\"That's the tidiest thing I've seen all day.\"" },
             { say: "junho", text: "\"Thank you. The first version had seven colors. It tested as a rainbow.\"" },
             AFF("junho", 1, "Liked the system")
+          ] },
+          { text: "\"Color-coded sleeves. That's a lot of work just to look organized.\"", steps: [
+            { say: "rowan", text: "\"Color-coded sleeves. That's a lot of work just to look organized.\"" },
+            { say: "junho", text: "\"It is not to look anything.\" He closes the boxes, left to right. \"It is to be organized. The looking is a side effect. Apparently not a good one.\"" },
+            AFF("junho", -1, "Called his system a show")
           ] }
         ] },
         { flag: "chat_junho_1" },
@@ -1411,6 +1521,12 @@ scene("chat_junho", {
             LEARN("junho_like_6"),
             { say: "rowan", text: "\"I'll say.\"" },
             AFF("junho", 1, "Promised to say")
+          ] },
+          { text: "\"Honestly? Nobody asked for your notes.\"", steps: [
+            { say: "rowan", text: "\"Honestly? Nobody asked for your notes.\"" },
+            { text: "He takes it in completely, the way he takes everything in. It goes a long way down." },
+            { say: "junho", text: "\"No. They do not, as a rule.\" The stylus is put away. \"Thank you. That was plain. I did say I do better with plainly.\"" },
+            AFF("junho", -2, "Told him nobody wants his notes")
           ] }
         ] },
         { flag: "chat_junho_2" },
@@ -1448,6 +1564,11 @@ scene("chat_junho", {
             { say: "junho", text: "\"Then that goes under Noise.\"" },
             { say: "junho", text: "\"…I see. You mean he may not want a document at all. I had not considered a version zero.\"" },
             AFF("junho", 1, "Thought of version zero")
+          ] },
+          { text: "\"Headings for a roommate you've never met? He's going to think you're a robot.\"", steps: [
+            { say: "rowan", text: "\"Headings for a roommate you've never met? He's going to think you're a robot.\"" },
+            { say: "junho", text: "\"That has been suggested before.\" He looks at the document for some time. \"I will delete the headings. I will keep a copy.\"" },
+            AFF("junho", -1, "Called him a robot")
           ] }
         ] },
         { flag: "chat_junho_3" },
@@ -1473,6 +1594,15 @@ scene("chat_junho", {
         { flag: "chat_junho_4" },
         NOTE("junho", "Looked at Eloise's painting for some time and had no notes. Put the lids back on her jars instead."),
         { time: 2 }
+      ] },
+      { text: "\"Do you ever say anything that isn't a correction?\"", when: (s)=>!s.flags["chat_junho_rude"], steps: [
+        { say: "rowan", text: "\"Do you ever say anything that isn't a correction?\"" },
+        { say: "junho", text: "\"Yes.\" A pause. \"I had just been about to. It is not important now.\"" },
+        { text: "He looks back down at his work, and the conversation has been closed like a box with a colored sleeve inside." },
+        AFF("junho", -2, "Called him nothing but corrections"),
+        { flag: "chat_junho_rude" },
+        { time: 1 },
+        { end: true }
       ] },
       { text: "\"I'll let you get back to the plate.\"", when: ABOARD, steps: [
         { say: "rowan", text: "\"I'll let you get back to the plate.\"" },
@@ -1603,6 +1733,12 @@ scene("chat_eloise", {
             { say: "eloise", text: "\"Things don't settle. They dry. That's different.\" She considers the page. \"Give it a week. Then I'll know what color it was.\"" },
             AFF("eloise", 1, "Waited for it with her")
           ] },
+          { text: "\"It's an island. It isn't doing anything. It's just sitting there.\"", steps: [
+            { say: "rowan", text: "\"It's an island. It isn't doing anything. It's just sitting there.\"" },
+            { say: "eloise", text: "\"Oh.\" The brush stops over the page. \"Yes. People see it like that. I forget.\"" },
+            { text: "She goes back to painting, a little smaller than before, and does not tell you what color anything is." },
+            AFF("eloise", -1, "Flattened her island")
+          ] },
           { text: "\"And what's it doing to you?\"", steps: [
             { say: "rowan", text: "\"And what's it doing to you?\"" },
             { say: "eloise", text: "\"…Oh. Nobody turns it round.\"" },
@@ -1680,8 +1816,12 @@ scene("chat_eloise", {
           ] },
           { text: "\"Do you miss it?\"", steps: [
             { say: "rowan", text: "\"Do you miss it?\"" },
-            { say: "eloise", text: "\"I keep meaning to. I get as far as the color of the house, and then I'm painting the color of the house.\"" },
-            AFF("eloise", 1, "Asked after home")
+            { say: "eloise", text: "\"I keep meaning to. I get as far as the color of the house, and then I'm painting the color of the house.\"" }
+          ] },
+          { text: "\"Shop signs and parade floats. So it's decorating, really.\"", steps: [
+            { say: "rowan", text: "\"Shop signs and parade floats. So it's decorating, really.\"" },
+            { say: "eloise", text: "\"My grandmother's signs are still up. People find the bakery by them.\" Very mildly, which is somehow worse. \"You can call that decorating. Lots of people do. They usually haven't been to the bakery.\"" },
+            AFF("eloise", -1, "Called her family's work decorating")
           ] }
         ] },
         { flag: "chat_eloise_2" },
@@ -1734,11 +1874,27 @@ scene("chat_eloise", {
             { say: "eloise", text: "\"Oh, I can't see my own. It's like trying to look at your own eye.\"" },
             { say: "eloise", text: "\"It felt gray this morning, coming up the gangway. Gray-green. That might be why I noticed you.\"" },
             AFF("eloise", 2, "Asked for her color")
+          ] },
+          { text: "\"Writing on your hand? What are you, seven?\"", steps: [
+            { say: "rowan", text: "\"Writing on your hand? What are you, seven?\"" },
+            { text: "She looks at her hand as if it had been caught at something, and closes it." },
+            { say: "eloise", text: "\"It works, though.\" Small. \"Things that work aren't any age.\"" },
+            AFF("eloise", -1, "Mocked the note on her hand")
           ] }
         ] },
         { flag: "chat_eloise_3" },
         NOTE("eloise", "Loses the ends of sentences and mornings; writes what matters on her hand. Her roommate is a Marit, \"an orange sort of word\"."),
         { time: 3 }
+      ] },
+      { text: "\"Do you ever actually finish a thought, or is it all just colors?\"", when: (s)=>!s.flags["chat_eloise_rude"], steps: [
+        { say: "rowan", text: "\"Do you ever actually finish a thought, or is it all just colors?\"" },
+        { say: "eloise", text: "\"I —\"" },
+        { text: "She stops. This time it is not because she has seen something over your shoulder." },
+        { say: "eloise", text: "\"Mostly colors. Sorry.\" She bends over the page until all you can see is the top of her head." },
+        AFF("eloise", -2, "Mocked how she talks"),
+        { flag: "chat_eloise_rude" },
+        { time: 1 },
+        { end: true }
       ] },
       { text: "\"I'll let you get back to the room.\"", when: ABOARD, steps: [
         { say: "rowan", text: "\"I'll let you get back to the room.\"" },
@@ -1806,6 +1962,11 @@ scene("isle_magnus", {
         { when: (s)=>!s.flags["placement_won"], say: "magnus", text: "\"I know. I logged the door. I did not log the result. I looked at it. I did not log it.\"" },
         TELL("magnus", "rowan_x_placement_record"),
         AFF("magnus", 1, "Told him himself")
+      ] },
+      { text: "\"Standing in the full sun logging doors. You look ridiculous, Magnus.\"", steps: [
+        { say: "rowan", text: "\"Standing in the full sun logging doors. You look ridiculous, Magnus.\"" },
+        { say: "magnus", text: "\"I look *informed*.\" The thumb comes down on the next door, a little harder than it needs to. \"You may stand in the shade with the others. They look ridiculous together.\"" },
+        AFF("magnus", -1, "Called him ridiculous")
       ] }
     ] },
     { flag: "isle_magnus_done" },
@@ -1885,6 +2046,11 @@ scene("isle_noor", {
       { text: "\"Will you tell her?\"", steps: [
         { say: "rowan", text: "\"Will you tell her?\"" },
         { say: "noor", text: "\"If she asks. I have a feeling that she is a person who asks.\"" }
+      ] },
+      { text: "\"Nobody's going to care about article seven, Noor. It's the first day.\"", steps: [
+        { say: "rowan", text: "\"Nobody's going to care about article seven, Noor. It's the first day.\"" },
+        { say: "noor", text: "\"Somebody will, on the day it is used against them.\" She marks the place with her pencil. \"I had hoped it would be someone who had read it. It seems I shall have to keep looking.\"" },
+        AFF("noor", -1, "Waved off the Charter")
       ] }
     ] },
     { say: "noor", text: (s) => { const d = s.minutes - 640, t = d < 45 ? "under an hour" : d < 90 ? "an hour" : d < 150 ? "two hours" : d < 210 ? "three hours" : d < 270 ? "four hours" : "half the day"; return "\"Rare Hall, since you have not asked, has twelve house rules framed in the entrance. Two of them contradict each other. I have been on this island for " + t + " and I already have a letter to write.\""; } },
@@ -1952,7 +2118,6 @@ scene("isle_livvie", {
         { when: (s)=>!KNOWS(s, "livvie_2"), say: "livvie", text: "\"I've one year here paid for, and the next one's on me. Twenty a week's the first number all day that's gone the right way.\"" },
         { when: (s)=>KNOWS(s, "livvie_2"), say: "livvie", text: "\"You know about next year. Twenty a week's the first number all day that's gone the right way.\"" },
         LEARN("livvie_2"),
-        AFF("livvie", 1, "Asked about the sum"),
         NOTE("livvie", "Here on a one-year scholarship. Next year's fees are hers to find.")
       ] },
       { text: "\"And the second plate? Did you eat it?\"", steps: [
@@ -1970,6 +2135,11 @@ scene("isle_livvie", {
         FEEL("livvie", "rana", 1, "Left her the bunk by the window"),
         AFF("livvie", 1, "Asked after her, not her prices"),
         { flag: "rel_livvie_inya" }
+      ] },
+      { text: "\"Free food, and you're still doing sums? Relax for once.\"", steps: [
+        { say: "rowan", text: "\"Free food, and you're still doing sums? Relax for once.\"" },
+        { say: "livvie", text: "\"Sums are how I relax.\" The pencil goes on down the column. \"People who say 'relax' have usually got the second year paid for.\"" },
+        AFF("livvie", -1, "Told her to stop counting")
       ] }
     ] },
     { when: (s)=>!s.flags["placement_done"], say: "livvie", text: "\"They call the whole year at half one, for the domes. I've no idea what I'm worth in there. It's the first thing all day I can't put a number on.\"" },
@@ -2050,6 +2220,12 @@ scene("isle_junho", {
         { text: "He looks at the boxes. He looks at the water. He moves the whole row a hand's width inland, in one piece, without disturbing the line." },
         { say: "junho", text: "\"Thank you. That was specific, and it was in time. Those are the two things a note needs.\"" },
         AFF("junho", 1, "Saved the boxes")
+      ] },
+      { text: "\"An index nobody asked for. You really can't leave anything alone, can you?\"", steps: [
+        { say: "rowan", text: "\"An index nobody asked for. You really can't leave anything alone, can you?\"" },
+        { say: "junho", text: "\"No.\" He considers it. \"That is accurate. It is not a note, though. A note has a fix in it.\"" },
+        { text: "He turns back to the tablet, and the row of boxes, and does not ask you anything else." },
+        AFF("junho", -1, "Mocked his index")
       ] }
     ] },
     { when: (s)=>!KNOWS(s, "junho_x_room_doc"), say: "junho", text: "\"I have met my roommate, a Teobalt Fullington. I had drafted a document for our room, headings only. He returned it within the hour, with eleven numbered comments.\"" },
@@ -2127,6 +2303,12 @@ scene("isle_eloise", {
         { say: "rowan", text: "\"You've left the clock face empty.\"" },
         { say: "eloise", text: "\"It's got too many times on it. I'll put one in when I know which one today was.\"" },
         AFF("eloise", 1, "Looked properly")
+      ] },
+      { text: "\"You know you're in everybody's way, kneeling in the middle of the Quad?\"", steps: [
+        { say: "rowan", text: "\"You know you're in everybody's way, kneeling in the middle of the Quad?\"" },
+        { say: "eloise", text: "\"They walk round. It's good for them. They look up while they're doing it.\"" },
+        { text: "She does not ask you to stand in front of the tower again." },
+        AFF("eloise", -1, "Told her she was in the way")
       ] }
     ] },
     { when: (s)=>!KNOWS(s, "eloise_x_roommate_marit"), say: "eloise", text: "\"My roommate's orange, by the way. I thought she would be, from the name. She opened the window before I'd asked, and then she shouted at a gull.\"" },

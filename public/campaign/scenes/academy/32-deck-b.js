@@ -301,13 +301,21 @@ scene("chat_mikoto", {
             { say: "mikoto", text: "\"One line. 'Tell Mikoto when the plan changes.' I'd put it on page one. I wouldn't mind what the plan was.\"" },
             LEARN("mikoto_dislike_5"),
             AFF("mikoto", 1, "Asked what he'd want")
+          ] },
+          { text: "\"Rules are for people who can't think for themselves.\"", steps: [
+            { say: "rowan", text: "\"Rules are for people who can't think for themselves.\"" },
+            { text: "The laugh gets out, high and helpless, and he claps a hand over it at once." },
+            { say: "mikoto", text: "\"Sorry. Sorry, that wasn't — I'm not laughing at you. It just comes out.\"" },
+            { text: "He writes something down, very small, and angles the notebook so that you cannot see it." },
+            { flag: "mikoto_rules_snub" },
+            AFF("mikoto", -1, "Sneered at rules")
           ] }
         ] },
-        { text: "He studies you for a moment through the big lenses, blinking." },
-        { say: "mikoto", text: "\"You're not a rules person, are you? You look like somebody who read them once and never needed to again.\"" },
-        { say: "rowan", text: "\"Something like that.\"" },
-        { say: "mikoto", text: "\"I thought so. That's the frightening kind.\" But he is smiling when he says it." },
-        AFF("mikoto", 2, "Asked how he manages"),
+        { when: (s)=>!s.flags["mikoto_rules_snub"], text: "He studies you for a moment through the big lenses, blinking." },
+        { when: (s)=>!s.flags["mikoto_rules_snub"], say: "mikoto", text: "\"You're not a rules person, are you? You look like somebody who read them once and never needed to again.\"" },
+        { when: (s)=>!s.flags["mikoto_rules_snub"], say: "rowan", text: "\"Something like that.\"" },
+        { when: (s)=>!s.flags["mikoto_rules_snub"], say: "mikoto", text: "\"I thought so. That's the frightening kind.\" But he is smiling when he says it." },
+        { when: (s)=>!s.flags["mikoto_rules_snub"], ...AFF("mikoto", 2, "Asked how he manages") },
         { flag: "chat_mikoto_1" },
         NOTE("mikoto", "His mother thought a place full of rules would suit him. The handbook turned out to be eleven pages."),
         { time: 2 }
@@ -345,9 +353,17 @@ scene("chat_mikoto", {
             { say: "mikoto", text: "\"Oh. Does it?\"" },
             { say: "mikoto", text: "\"…Nobody's said that either.\"" },
             AFF("mikoto", 1, "Liked his real name")
+          ] },
+          { text: "\"Please don't give me one. I can't stand nicknames.\"", steps: [
+            { say: "rowan", text: "\"Please don't give me one. I can't stand nicknames.\"" },
+            { say: "mikoto", text: "\"Oh. No. Of course. Sorry.\"" },
+            { text: "He finds a line in the notebook and crosses it out, carefully, the way you would cross out a wrong answer in an exam." },
+            { say: "mikoto", text: "\"Out loud, I won't. Inside I can't promise. I did say.\"" },
+            { flag: "mikoto_no_nickname" },
+            AFF("mikoto", -1, "Refused a nickname")
           ] }
         ] },
-        AFF("mikoto", 1, "Played along"),
+        { when: (s)=>!s.flags["mikoto_no_nickname"], ...AFF("mikoto", 1, "Played along") },
         { flag: "chat_mikoto_2" },
         NOTE("mikoto", "Nicknames everybody: the captain is Bowler, the gull is Mrs. Pemberton. A name he made himself is one he cannot get wrong."),
         { time: 2 }
@@ -381,7 +397,6 @@ scene("chat_mikoto", {
             { say: "mikoto", text: "\"In pen, though.\"" }
           ] }
         ] },
-        AFF("mikoto", 1, "Asked about the list"),
         { flag: "chat_mikoto_3" },
         NOTE("mikoto", "The list is in order of likelihood. His first duel on a real table is at the top."),
         { time: 2 }
@@ -404,19 +419,37 @@ scene("chat_mikoto", {
             { say: "rowan", text: "\"That's a good list.\"" },
             { say: "mikoto", text: "\"It's only three pages. The other one's got nineteen.\"" },
             { say: "rowan", text: "\"Three pages you'd want to read twice.\"" }
+          ] },
+          { text: "\"Hot milk tea? That's a bit childish for a list, isn't it?\"", steps: [
+            { say: "rowan", text: "\"Hot milk tea? That's a bit childish for a list, isn't it?\"" },
+            { say: "mikoto", text: "\"Is it? Sorry. I didn't — sorry.\"" },
+            { text: "He closes the notebook from the back, quickly, and turns it over so that the long list is on top again." },
+            { say: "mikoto", text: "\"It's allowed to be small things. That's what it's for. It doesn't matter.\"" },
+            { flag: "mikoto_nice_list_snub" },
+            AFF("mikoto", -2, "Called his nice list childish")
           ] }
         ] },
-        { when: (s)=>!!s.flags["mikoto_rowrow"], say: "mikoto", text: "\"…Row-Row.\"" },
-        { when: (s)=>!s.flags["mikoto_rowrow"], say: "mikoto", text: "\"…Rowan.\"" },
-        { text: "A very small, very surprised voice." },
-        { say: "mikoto", text: "\"Nobody's ever asked about the second one.\"" },
-        AFF("mikoto", 3, "Asked about the second list"),
+        { when: (s)=>!s.flags["mikoto_nice_list_snub"] && !!s.flags["mikoto_rowrow"], say: "mikoto", text: "\"…Row-Row.\"" },
+        { when: (s)=>!s.flags["mikoto_nice_list_snub"] && !s.flags["mikoto_rowrow"], say: "mikoto", text: "\"…Rowan.\"" },
+        { when: (s)=>!s.flags["mikoto_nice_list_snub"], text: "A very small, very surprised voice." },
+        { when: (s)=>!s.flags["mikoto_nice_list_snub"], say: "mikoto", text: "\"Nobody's ever asked about the second one.\"" },
+        { when: (s)=>!s.flags["mikoto_nice_list_snub"], ...AFF("mikoto", 3, "Asked about the second list") },
         { flag: "chat_mikoto_x" },
         NOTE("mikoto", "Keeps two lists: what could go wrong, and nice things. Nobody had asked about the second one."),
         { time: 2 }
       ] },
       { text: "Steer the talk to cards.", when: (s)=>!s.flags["deck_known_mikoto"], steps: [
         { scene: "deck_mikoto" }
+      ] },
+      { text: "\"Could you stop saying sorry? It's exhausting.\"", when: (s)=>!s.flags["chat_mikoto_rude"], steps: [
+        { say: "rowan", text: "\"Could you stop saying sorry? It's exhausting.\"" },
+        { say: "mikoto", text: "\"Sorr—\"" },
+        { text: "He hears it coming and shuts his mouth on it. Behind the big lenses his eyes go very wide, and then down, to the notebook." },
+        { say: "mikoto", text: "\"I'll write it down. It's — I know. Everyone says. I'll go and be exhausting somewhere else for a bit.\"" },
+        AFF("mikoto", -2, "Snapped about the apologies"),
+        { flag: "chat_mikoto_rude" },
+        { time: 1 },
+        { end: true }
       ] },
       { text: "\"I'll go and see more of the ship. Good talking to you, Mikoto.\"", when: ABOARD, steps: [
         { say: "rowan", text: "\"I'll go and see more of the ship. Good talking to you, Mikoto.\"" },
@@ -713,9 +746,17 @@ scene("chat_branden", {
             { say: "branden", text: "\"It's the WORST part! You can't be properly beaten by somebody who says sorry! You can't even be *cross*!\"" },
             LEARN("branden_dislike_4"),
             { say: "branden", text: "\"…I'm cross anyway. I've practiced.\"" }
+          ] },
+          { text: "\"Maybe she's just better than you.\"", steps: [
+            { say: "rowan", text: "\"Maybe she's just better than you.\"" },
+            { say: "branden", text: "\"She is NOT.\"" },
+            { text: "Very loud. Then, a good deal less loud, to his own shoes:" },
+            { say: "branden", text: "\"…Not *next* year. You'll see. Everybody will see.\"" },
+            { flag: "branden_champ_snub" },
+            AFF("branden", -1, "Said Georgie was better")
           ] }
         ] },
-        AFF("branden", 2, "Let him boast"),
+        { when: (s)=>!s.flags["branden_champ_snub"], ...AFF("branden", 2, "Let him boast") },
         { flag: "chat_branden_1" },
         { flag: "branden_said_u16" },
         NOTE("branden", "National champion, ten and under, two years running. Files the trophy letters in a drawer."),
@@ -739,10 +780,17 @@ scene("chat_branden", {
             { say: "rowan", text: "\"Did they ever find out it was you?\"" },
             { say: "branden", text: "\"They found out *straight away*. I was the only one with shoes on.\"" },
             { say: "branden", text: "\"That's the flaw. I've fixed the flaw. I'm not telling you how.\"" }
+          ] },
+          { text: "\"That's the kind of thing that gets people sent home, you know.\"", steps: [
+            { say: "rowan", text: "\"That's the kind of thing that gets people sent home, you know.\"" },
+            { say: "branden", text: "\"It was a *roof*. Not a *crime*.\"" },
+            { text: "He looks at you sideways, the way you would look at somebody who had just turned into a teacher in front of you." },
+            { flag: "branden_lectured" },
+            AFF("branden", -1, "Lectured him")
           ] }
         ] },
         { say: "branden", text: "\"Don't tell my mom I said 'roof'. She thinks it was a window.\"" },
-        AFF("branden", 2, "Asked about the pranks"),
+        { when: (s)=>!s.flags["branden_lectured"], ...AFF("branden", 2, "Asked about the pranks") },
         { flag: "chat_branden_2" },
         NOTE("branden", "Pranks: the bucket, the other bucket, and every shoe in the school gym on the roof."),
         { time: 2 }
@@ -779,7 +827,6 @@ scene("chat_branden", {
             { say: "branden", text: "\"…It's got a hat on. I'm going to tell it.\"" }
           ] }
         ] },
-        AFF("branden", 1, "Asked what he wants"),
         { flag: "chat_branden_3" },
         NOTE("branden", "Wants to find out whether you can toast a marshmallow on the volcano. At home nobody wanted to explore with him."),
         { time: 2 }
@@ -852,6 +899,17 @@ scene("chat_branden", {
       ] },
       { text: "Steer the talk to cards.", when: (s)=>!s.flags["deck_known_branden"], steps: [
         { scene: "deck_branden" }
+      ] },
+      { text: "\"Shouldn't you be with a grown-up somewhere?\"", when: (s)=>!s.flags["chat_branden_rude"], steps: [
+        { say: "rowan", text: "\"Shouldn't you be with a grown-up somewhere?\"" },
+        { say: "branden", text: "\"I'm ten and THREE QUARTERS.\"" },
+        { text: "It comes out at full volume. The next bit doesn't." },
+        { say: "branden", text: "\"…Everybody says that. You're all the same. I'm going to go and be somewhere you're not.\"" },
+        { text: "And he does, at a run, sleeves flapping." },
+        AFF("branden", -1, "Treated him like a baby"),
+        { flag: "chat_branden_rude" },
+        { time: 1 },
+        { end: true }
       ] },
       { text: "\"I'll leave you to your bucket.\"", when: (s)=>!!s.flags["branden_bucket_seen"] && ABOARD(s), steps: [
         { say: "rowan", text: "\"I'll leave you to your bucket.\"" },
@@ -1195,9 +1253,14 @@ scene("chat_eberhart", {
             { say: "eberhart", text: "\"Good. I will ask.\"" },
             AFF("eberhart", 1, "Named a time"),
             { flag: "eberhart_shuffle_owed" }
+          ] },
+          { text: "\"Forty minutes of shuffling? That's just showing off.\"", steps: [
+            { say: "rowan", text: "\"Forty minutes of shuffling? That's just showing off.\"" },
+            { say: "eberhart", text: "\"One cannot show off to nobody. At five in the morning, there is nobody.\"" },
+            { text: "He puts the deck away. Whatever he had been about to ask of you, he does not ask it." },
+            AFF("eberhart", -1, "Called his training showing off")
           ] }
         ] },
-        AFF("eberhart", 1, "Asked about the training"),
         { flag: "chat_eberhart_2" },
         NOTE("eberhart", "Trains at five every morning: running, strength, then forty minutes of shuffling. To him it is not a game."),
         { time: 2 }
@@ -1245,6 +1308,16 @@ scene("chat_eberhart", {
         REL("mikoto", "eberhart"),
         NOTE("eberhart", "Shares Rare Hall 101 with Mikoto, who has a nickname for him that he has asked not to hear. Would not let anyone mock Mikoto."),
         { time: 2 }
+      ] },
+      { text: "\"Do you ever actually relax, or is the toy-soldier act permanent?\"", when: (s)=>!s.flags["chat_eberhart_rude"], steps: [
+        { say: "rowan", text: "\"Do you ever actually relax, or is the toy-soldier act permanent?\"" },
+        { say: "eberhart", text: "\"It is not an act. This is how I stand.\"" },
+        { text: "A pause, of exactly the length he chooses. The scar does not move at all." },
+        { say: "eberhart", text: "\"You may stand however you like. Elsewhere.\"" },
+        AFF("eberhart", -2, "Mocked how he carries himself"),
+        { flag: "chat_eberhart_rude" },
+        { time: 1 },
+        { end: true }
       ] },
       { text: "\"That's all. Thank you.\"", steps: [
         { say: "rowan", text: "\"That's all. Thank you.\"" },
@@ -1303,6 +1376,13 @@ scene("isle_pippa", {
         { say: "rowan", text: "\"Not one day here and you're already soaked.\"" },
         { say: "pippa", text: "\"One sleeve! One sleeve is a working sleeve. Wait till I find the tide pools. I'll come back to supper in a bucket.\"" },
         LEARN("pippa_like_7")
+      ] },
+      { text: "\"Bit creepy, isn't it? Photographing people who don't know you're doing it.\"", steps: [
+        { say: "rowan", text: "\"Bit creepy, isn't it? Photographing people who don't know you're doing it.\"" },
+        { say: "pippa", text: "\"…It's not —\"" },
+        { text: "She stops, and looks down at the camera, as if it might back her up." },
+        { say: "pippa", text: "\"Everybody knew. It's a very loud camera. I *announce* myself.\" She puts the lens cap on anyway, and keeps her thumb on it." },
+        AFF("pippa", -1, "Called her photos creepy")
       ] }
     ] },
     { say: "pippa", text: "\"How's the row? I haven't been down. I hear there's a woman with a ladle and that nobody argues with her.\"" },
@@ -1366,6 +1446,13 @@ scene("isle_mikoto", {
         { say: "mikoto", text: "\"'Thank you, Ebi.' It got out again. He looked at me for the four seconds.\"" },
         { say: "mikoto", text: "\"But he didn't say 'no' this time. He only breathed. I think that's progress. I've written 'breathed'.\"" },
         LEARN("eberhart_6")
+      ] },
+      { text: "\"A secret line down a shared room? That's a bit strange, Mikoto.\"", steps: [
+        { say: "rowan", text: "\"A secret line down a shared room? That's a bit strange, Mikoto.\"" },
+        { text: "The laugh gets out, high and helpless, and stops as though it had hit a wall." },
+        { say: "mikoto", text: "\"Yes. Sorry. It is strange. I know it's strange.\"" },
+        { say: "mikoto", text: "\"I'll rub it out.\" He doesn't. He closes the notebook instead, and holds it shut with both hands." },
+        AFF("mikoto", -1, "Called his line strange")
       ] }
     ] },
     { text: "The thickset boy comes out again, empty-handed, passes within a yard of you both, and picks up somebody else's trunk without breaking step." },
@@ -1429,6 +1516,13 @@ scene("isle_eberhart", {
         { say: "rowan", text: "\"Nobody asked you to do this, did they?\"" },
         { say: "eberhart", text: "\"No.\"" },
         { say: "eberhart", text: "\"If one waits to be asked, the trunk is still on the gravel and one has also waited. I do not see the gain.\"" }
+      ] },
+      { text: "\"Not my trunks, not my problem.\"", steps: [
+        { say: "rowan", text: "\"Not my trunks, not my problem.\"" },
+        { say: "eberhart", text: "\"No. They are not.\"" },
+        { text: "He takes the next one by both handles and lifts it." },
+        { say: "eberhart", text: "\"Nor are they mine.\"" },
+        AFF("eberhart", -1, "Wouldn't lend a hand")
       ] }
     ] },
     { say: "eberhart", text: "\"The placement duels are this afternoon. I have walked to the domes and back. Six hundred and ten paces from this door. The tables are good. The chairs are too low.\"" },
@@ -1503,6 +1597,14 @@ scene("isle_branden", {
         { say: "rowan", text: "\"Everybody in one go. So if you win, you've beaten everybody.\"" },
         { say: "branden", text: "\"I KNOW. That's what I said to the one with the white gloves. He didn't even look round. He's going to be *so* embarrassed.\"" },
         AFF("branden", 1, "Saw it his way")
+      ] },
+      { text: "\"Maybe they won't play you because you're ten.\"", steps: [
+        { say: "rowan", text: "\"Maybe they won't play you because you're ten.\"" },
+        { say: "branden", text: "\"Ten and THREE QUARTERS.\"" },
+        { text: "Then, much more quietly:" },
+        { say: "branden", text: "\"…Yeah. Probably.\"" },
+        { text: "He steps back up onto the curb and starts counting again, from one." },
+        AFF("branden", -1, "Said he was too young")
       ] }
     ] },
     { when: (s)=>!!s.flags["placement_won"], say: "branden", text: "\"You won yours, I heard. Don't make a face about it. I'm going to win mine *louder*.\"" },

@@ -66,6 +66,15 @@ scene("isle_odalys", {
         { say: "rowan", text: "\"Six o'clock. I'll be there.\"" },
         { say: "odalys", text: "\"I know you will. I have counted you.\"" },
         { time: 2 }
+      ] },
+      { text: "\"I didn't come all this way to peel potatoes.\"", when: (s)=>!s.flags["isle_odalys_rude"], hint: "Rude", steps: [
+        { say: "rowan", text: "\"I didn't come all this way to peel potatoes.\"" },
+        { text: "She opens her eyes, and looks at you over the spoon for a long, level moment." },
+        { say: "odalys", text: "\"Nobody does, mijo. They get peeled anyway.\"" },
+        { text: "She turns back to the pot. The bowl stays exactly where it is, at the far end of the table." },
+        { add: { aff_odalys: -1 }, run: (s,io)=>{ if (io && io.popup) io.popup({ type: 'aff', id: "odalys", n: -1, why: "Wouldn't lend a hand" }); } },
+        { flag: "isle_odalys_rude" },
+        { time: 2 }
       ] }
     ] }
   ]

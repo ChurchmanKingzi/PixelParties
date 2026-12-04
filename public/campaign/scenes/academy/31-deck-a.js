@@ -188,7 +188,6 @@ scene("chat_nathan", {
             AFF("nathan", 1, "Got the chair")
           ] }
         ] },
-        AFF("nathan", 1, "Asked about home"),
         { flag: "chat_nathan_1" },
         NOTE("nathan", "From Brinehaven, a harbor town. Third of four brothers; grew up shouting to be heard at dinner."),
         { time: 3 }
@@ -218,6 +217,11 @@ scene("chat_nathan", {
             { say: "nathan", text: "\"Friendly. That's a real word. People put that on stuff.\"" },
             FEEL("nathan", "baylee", 1, "Baylee called him friendly, not annoying"),
             AFF("nathan", 3, "Gave him a better word")
+          ] },
+          { text: "\"You'll be fine. Everybody finds something.\"", steps: [
+            { say: "rowan", text: "\"You'll be fine. Everybody finds something.\"" },
+            { say: "nathan", text: "\"Yeah! Totally! Everybody!\"" },
+            { text: "He says it at full volume. It does not quite land anywhere, and he does not seem to expect it to." }
           ] }
         ] },
         { flag: "chat_nathan_2" },
@@ -242,6 +246,13 @@ scene("chat_nathan", {
             { say: "nathan", text: "\"I still do it! What's the other way? NOT say hi? Then nobody says hi! I've been on that bus, Rowan. It's a worse bus.\"" },
             { think: "He wanted to die for a month, and what he took away from it was that you should say hello more. You are not sure you have ever been that brave." },
             AFF("nathan", 1, "Saw the point of it")
+          ] },
+          { text: "\"So for a month you were the weird kid on the bus.\"", steps: [
+            { say: "rowan", text: "\"So for a month you were the weird kid on the bus.\"" },
+            { say: "nathan", text: "\"Weird's a strong — okay. Yes. For a month.\"" },
+            { say: "nathan", text: "\"Then I was the HI-MARCY kid, which is a promotion. You'd know that if you'd ever been on a bus.\"" },
+            { text: "He grins, but he has stopped looking at you while he does it." },
+            AFF("nathan", -1, "Called him the weird kid")
           ] }
         ] },
         { say: "nathan", text: "\"Your turn! Worst one! Go!\"" },
@@ -275,6 +286,12 @@ scene("chat_nathan", {
             { say: "rowan", text: "\"What color?\"" },
             { say: "nathan", text: "\"…Green.\" He writes it down at once. \"I just decided. It feels green.\"" },
             AFF("nathan", 2, "Listened to the evidence")
+          ] },
+          { text: "\"You know people are going to laugh at that notebook.\"", steps: [
+            { say: "rowan", text: "\"You know people are going to laugh at that notebook.\"" },
+            { say: "nathan", text: "\"People laugh at everything I do. At least this time I've got it in writing.\"" },
+            { text: "He puts the notebook back in his pocket, a good deal more carefully than he took it out." },
+            AFF("nathan", -1, "Said people would laugh")
           ] }
         ] },
         { say: "nathan", text: "\"The guy in the cowboy hat believes me. I showed him the sum and he said 'huh', like he MEANT it. There's a page on bigfoot as well, but that's not island-related. Yet.\"" },
@@ -286,6 +303,19 @@ scene("chat_nathan", {
       { text: "\"War Counselors. You said best deck in the format. Talk me through it.\"", when: (s)=>!s.flags["shop_nathan_done"], steps: [
         { say: "rowan", text: "\"War Counselors. You said best deck in the format. Talk me through it.\"" },
         { scene: "shop_nathan" }
+      ] },
+      { text: "\"Is your whole family this loud, or did they send you here to get some peace?\"", when: (s)=>!s.flags["chat_nathan_rude"], steps: [
+        { say: "rowan", text: "\"Is your whole family this loud, or did they send you here to get some peace?\"" },
+        { say: "nathan", text: "\"Ha! Yeah! Good one!\"" },
+        { text: "The laugh comes out at the usual size. It stops a lot sooner than usual." },
+        { say: "nathan", text: "\"Dom does that one too. Word for word, almost. You'd get on.\"" },
+        { say: "baylee", text: "\"…That wasn't kind.\"" },
+        { text: "Nathan is already looking past you, for somebody else to say hello to." },
+        AFF("nathan", -2, "Said his family wanted peace"),
+        AFF("baylee", -1, "Was unkind to Nathan"),
+        { flag: "chat_nathan_rude" },
+        { time: 1 },
+        { end: true }
       ] },
       { text: "\"I'd like to look around some more, Nathan. Thanks.\"", steps: [
         { say: "rowan", text: "\"I'd like to look around some more, Nathan. Thanks.\"" },
@@ -319,7 +349,8 @@ scene("shop_nathan", {
         { say: "rowan", text: "\"Mostly when they put all six down at once.\"" },
         { say: "nathan", text: "\"I ALWAYS put all six down! It looks so good! It looks like a class photo!\"" },
         { say: "rowan", text: "\"It does. That's when I sweep.\"" },
-        { say: "nathan", text: "\"…Okay, that hurt, and I'm writing it down.\" He is. He is delighted." }
+        { say: "nathan", text: "\"…Okay, that hurt, and I'm writing it down.\" He is. He is delighted." },
+        AFF("nathan", 2, "Took his deck seriously")
       ] },
       { text: "\"I read decklists the way other people count sheep.\"", steps: [
         { say: "rowan", text: "\"I read decklists the way other people count sheep.\"" },
@@ -327,10 +358,18 @@ scene("shop_nathan", {
         { say: "nathan", text: "\"That's the saddest thing I ever heard, and I respect it so much.\"" },
         { say: "baylee", text: "\"Does it work?\"" },
         { say: "rowan", text: "\"No. I just end up awake, with opinions.\"" },
-        { say: "nathan", text: "\"That's ME! That's me every night! Rowan, we're the SAME!\"" }
+        { say: "nathan", text: "\"That's ME! That's me every night! Rowan, we're the SAME!\"" },
+        AFF("nathan", 2, "Took his deck seriously")
+      ] },
+      { text: "\"It's not a hard deck to read, Nathan. It's the one everybody starts with.\"", steps: [
+        { say: "rowan", text: "\"It's not a hard deck to read, Nathan. It's the one everybody starts with.\"" },
+        { say: "nathan", text: "\"…Oh.\"" },
+        { text: "For a second he looks exactly like somebody who has just been told the cake was from a shop." },
+        { say: "nathan", text: "\"Right. Yeah. It's simple. That's — that's why I like it. Simple's good. Baylee, simple's good, right?\"" },
+        { say: "baylee", text: "\"Simple's good.\"" },
+        AFF("nathan", -1, "Called his deck a starter")
       ] }
     ] },
-    AFF("nathan", 2, "Took his deck seriously"),
     { flag: "shop_nathan_done" },
     { time: 3 }
   ]
@@ -536,6 +575,13 @@ scene("chat_baylee", {
             { text: "He gives this the same slow consideration he would give a gate that has been left open." },
             { say: "baylee", text: "\"That's a big one.\"" },
             AFF("baylee", 1, "Owned up to skimming")
+          ] },
+          { text: "\"A year in, and you still read with your finger? That'll cost you in a real game.\"", steps: [
+            { say: "rowan", text: "\"A year in, and you still read with your finger? That'll cost you in a real game.\"" },
+            { say: "baylee", text: "\"Yup.\"" },
+            { text: "Flat as a field. He folds the hand away out of sight." },
+            { say: "baylee", text: "\"Costs me right, though.\"" },
+            AFF("baylee", -1, "Picked at how he reads")
           ] }
         ] },
         { say: "rowan", text: "\"And the dinosaurs?\"" },
@@ -568,6 +614,11 @@ scene("chat_baylee", {
             { say: "baylee", text: "\"Send them.\"" },
             { text: "He says it the way other people say a thing is the law." },
             AFF("baylee", 2, "Understood the weight")
+          ] },
+          { text: "\"Huh. Well, good luck with it.\"", steps: [
+            { say: "rowan", text: "\"Huh. Well, good luck with it.\"" },
+            { say: "baylee", text: "\"Yup.\"" },
+            { text: "He nods, once, as if a gate had been shut. Nothing more seems to be coming through it." }
           ] }
         ] },
         { flag: "chat_baylee_2" },
@@ -596,9 +647,16 @@ scene("chat_baylee", {
             { say: "baylee", text: "\"Habit.\"" },
             { text: "He thinks about it. Then, with visible effort, like a man putting down two buckets, he lets the shoulders go. He is suddenly a good deal wider. The space round him seems to notice." },
             { say: "baylee", text: "\"There.\" Within four breaths the shoulders have started to creep back in. He catches them at it. \"…I'll work up to it.\"" }
+          ] },
+          { text: "\"Makes sense. You're built like a barn door.\"", steps: [
+            { say: "rowan", text: "\"Makes sense. You're built like a barn door.\"" },
+            { say: "baylee", text: "\"Yup.\"" },
+            { text: "He says it the way he says everything. But the shoulders come in another inch, and stay there." },
+            { flag: "baylee_barn_door" },
+            AFF("baylee", -1, "Called him a barn door")
           ] }
         ] },
-        AFF("baylee", 2, "Noticed how he stands"),
+        { when: (s)=>!s.flags["baylee_barn_door"], ...AFF("baylee", 2, "Noticed how he stands") },
         { flag: "chat_baylee_3" },
         NOTE("baylee", "Stands with his shoulders pulled in so that people can get past, and has forgotten he does it."),
         { time: 3 }
@@ -636,6 +694,17 @@ scene("chat_baylee", {
       { text: "Steer the talk to cards.", when: (s)=>!s.flags["deck_known_baylee"], steps: [
         { scene: "deck_baylee" }
       ] },
+      { text: "\"Do you ever say more than three words at a time, Baylee?\"", when: (s)=>!s.flags["chat_baylee_rude"], steps: [
+        { say: "rowan", text: "\"Do you ever say more than three words at a time, Baylee?\"" },
+        { say: "baylee", text: "\"Some.\"" },
+        { text: "He takes his time over the next part, the way he takes his time over everything. It is not a good sort of slow." },
+        { say: "baylee", text: "\"Folks hear slow. Think dim. Thought you were different.\"" },
+        { text: "He turns back to whatever he was looking at before. The shoulders come in another inch." },
+        AFF("baylee", -2, "Mocked how little he says"),
+        { flag: "chat_baylee_rude" },
+        { time: 1 },
+        { end: true }
+      ] },
       { text: "\"I'll leave you in peace, Baylee.\"", steps: [
         { say: "rowan", text: "\"I'll leave you in peace, Baylee.\"" },
         { say: "baylee", text: "\"Mind the step.\"" },
@@ -657,8 +726,16 @@ scene("deck_baylee", {
         { text: "He looks at his own hand for a moment." },
         { say: "baylee", text: "\"Not good. Fun, though.\"" },
         { flag: "baylee_said_deck" },
-        AFF("baylee", 1, "Asked about his deck"),
         { scene: "mutter_baylee" }
+      ] },
+      { text: "\"You said yourself it's not good. Why bring it to an academy?\"", when: (s)=>!!s.flags["baylee_said_deck"] && !s.flags["baylee_deck_snub"], steps: [
+        { say: "rowan", text: "\"You said yourself it's not good. Why bring it to an academy?\"" },
+        { say: "baylee", text: "\"Fun.\"" },
+        { text: "He waits to see whether you will say anything else. You do not, and he puts the box back in his pocket." },
+        { say: "baylee", text: "\"Some folks are allowed to have fun.\"" },
+        { flag: "baylee_deck_snub" },
+        AFF("baylee", -2, "Said his deck didn't belong"),
+        { end: true }
       ] },
       { text: "\"Big Stomp. You said it's not good. I don't think that's true.\"", when: (s)=>!!s.flags["baylee_said_deck"], steps: [
         { say: "rowan", text: "\"Big Stomp. You said it's not good. I don't think that's true.\"" },
@@ -946,7 +1023,6 @@ scene("chat_ed", {
         LEARN("ed_x_wants_to_know_everyone"),
         { say: "rowan", text: "\"It's ambitious.\"" },
         { say: "ed", text: "\"I'll start with you! Done! That's one!\"" },
-        AFF("ed", 1, "Asked about the ranch"),
         { flag: "chat_ed_1" },
         NOTE("ed", "Grew up on the Lazy V Ranch, where the only new thing in a week is the sky. His horse is called Pickles. Wants to know everyone on the ship."),
         { time: 3 }
@@ -976,6 +1052,13 @@ scene("chat_ed", {
             { say: "rowan", text: "\"That's a terrible sentence, Ed.\"" },
             { say: "ed", text: "\"Thanks!\"" },
             AFF("ed", 1, "Called it terrible, kindly")
+          ] },
+          { text: "\"You're going to get somebody hurt, Ed. And it won't always be you.\"", steps: [
+            { say: "rowan", text: "\"You're going to get somebody hurt, Ed. And it won't always be you.\"" },
+            { say: "ed", text: "\"…\"" },
+            { text: "For once he has nothing ready. He looks at the bandage on his hand as if it might have an answer written on it." },
+            { say: "ed", text: "\"It's usually me, though. I checked. I'm very careful about it being me.\"" },
+            AFF("ed", -1, "Told him off")
           ] }
         ] },
         { when: ABOARD, say: "ed", text: "\"There's a guy right up in the point of the bow with a rope on his belt. Real rope, not ship rope. I asked him if it was for climbing, and he looked at the island for about a minute and went 'Mm.' I think that was a yes.\"" },
@@ -1012,9 +1095,18 @@ scene("chat_ed", {
             LEARN("ed_x_would_chase_hat"),
             { text: "He says it with no grin at all. You had not known his face could do that. Then the grin comes back, as if somebody had opened a shutter." },
             { say: "ed", text: "\"It won't, though! It knows where it lives.\"" }
+          ] },
+          { text: "Reach for the brim. \"Go on. Just once.\"", steps: [
+            { say: "rowan", text: "\"Go on. Just once.\"" },
+            { text: "Your hand has not got halfway before he is out of reach, both hands clamped on the crown, the grin gone completely." },
+            { say: "ed", text: "\"Rule ONE.\"" },
+            { text: "A long second. Then the grin comes back, but only about two-thirds of it." },
+            { say: "ed", text: "\"Nobody. Not even the nice ones. I *said*.\"" },
+            { flag: "ed_hat_grab" },
+            AFF("ed", -2, "Reached for the hat")
           ] }
         ] },
-        AFF("ed", 2, "Respected the hat"),
+        { when: (s)=>!s.flags["ed_hat_grab"], ...AFF("ed", 2, "Respected the hat") },
         { flag: "chat_ed_3" },
         NOTE("ed", "The hat was his grandfather's. Nobody touches it. He would go after it anywhere."),
         { time: 3 }
@@ -1052,6 +1144,16 @@ scene("chat_ed", {
       { text: "Steer the talk to cards.", when: (s)=>!s.flags["deck_known_ed"], steps: [
         { scene: "deck_ed" }
       ] },
+      { text: "\"Are you always this much, Ed? It's a lot, this early.\"", when: (s)=>!s.flags["chat_ed_rude"], steps: [
+        { say: "rowan", text: "\"Are you always this much, Ed? It's a lot, this early.\"" },
+        { say: "ed", text: "\"Ha! Yeah! Dad says I come in two sizes, 'too much' and 'asleep'.\"" },
+        { text: "The grin stays up. But he takes a step back, which for Ed is a very long way." },
+        { say: "ed", text: "\"I'll go be too much at somebody else for a bit! Give you a rest!\"" },
+        AFF("ed", -2, "Called him too much"),
+        { flag: "chat_ed_rude" },
+        { time: 1 },
+        { end: true }
+      ] },
       { text: "\"I should go and look at the rest of the ship. See you, Ed.\"", when: ABOARD, steps: [
         { say: "rowan", text: "\"I should go and look at the rest of the ship. See you, Ed.\"" },
         { say: "ed", text: "\"See you on the sand! Bring rope!\"" },
@@ -1081,8 +1183,7 @@ scene("deck_ed", {
       { text: "\"What do you play, Ed?\"", steps: [
         { say: "rowan", text: "\"What do you play, Ed?\"" },
         { say: "ed", text: "\"Monkee Rodeo! Two e's! Every time I gain gold a Monkee wakes up and does something! Cheeky ones hit people, Nimble ones come out free, Non-Fungible ones pay twice!\"" },
-        { say: "ed", text: "\"I don't actually understand the Non-Fungible ones. Dad says it's financial.\"" },
-        AFF("ed", 1, "Asked about his deck")
+        { say: "ed", text: "\"I don't actually understand the Non-Fungible ones. Dad says it's financial.\"" }
       ] },
       { text: "Let the cards wait for now.", steps: [
         { flag: "deck_skipped_ed" },
@@ -1410,6 +1511,12 @@ scene("chat_viktor", {
             { say: "viktor", text: "\"Volcanic ground is young. Some of what is under that smoke will be younger than I am. I have never walked on anything so new.\"" },
             { think: "That was not an answer. It was a very interesting way of not giving one, and you find you do not mind." },
             AFF("viktor", 1, "Didn't push")
+          ] },
+          { text: "\"Carrying poles for people with degrees. So you were the help.\"", steps: [
+            { say: "rowan", text: "\"Carrying poles for people with degrees. So you were the help.\"" },
+            { say: "viktor", text: "\"Yes.\"" },
+            { text: "That is all. He does not seem offended, exactly. He simply stops offering anything, the way a tap stops." },
+            AFF("viktor", -1, "Called him the help")
           ] }
         ] },
         { flag: "chat_viktor_1" },
@@ -1440,6 +1547,12 @@ scene("chat_viktor", {
             { say: "rowan", text: "\"At a card academy, that second thing is most of the marks.\"" },
             { say: "viktor", text: "\"So I'm told.\"" },
             AFF("viktor", 1, "Said it straight")
+          ] },
+          { text: "\"So it's a pile of things you couldn't bear to throw away.\"", steps: [
+            { say: "rowan", text: "\"So it's a pile of things you couldn't bear to throw away.\"" },
+            { say: "viktor", text: "\"Some of it was junk. Now it's mine.\"" },
+            { text: "He puts the cards away and does not take them out a second time." },
+            AFF("viktor", -1, "Called his cards junk")
           ] }
         ] },
         { flag: "chat_viktor_2" },
@@ -1462,7 +1575,6 @@ scene("chat_viktor", {
         { when: (s)=>!s.flags["chat_georgie_1"], ...LEARN("viktor_x_picks_up_oddities") },
         { say: "rowan", text: "\"And if it had only been a feather?\"" },
         { say: "viktor", text: "\"Then I have a feather.\"" },
-        AFF("viktor", 1, "Noticed the feather"),
         { flag: "chat_viktor_3" },
         NOTE("viktor", "Picks up things that are where they should not be. The feather in his hat came off the quay."),
         { time: 2 }
@@ -1480,6 +1592,11 @@ scene("chat_viktor", {
           { text: "\"Is that a problem?\"", steps: [
             { say: "rowan", text: "\"Is that a problem?\"" },
             { say: "viktor", text: "\"It's a second water bottle.\"" }
+          ] },
+          { text: "\"Not your problem. He's old enough to look after himself.\"", steps: [
+            { say: "rowan", text: "\"Not your problem. He's old enough to look after himself.\"" },
+            { say: "viktor", text: "\"No.\"" },
+            { text: "You cannot tell which part he is disagreeing with. He does not say." }
           ] },
           { text: "\"He wants to walk down into the crater. He told me before he'd told me his name.\"", when: FMET("ed"), steps: [
             { say: "rowan", text: "\"He wants to walk down into the crater. He told me before he'd told me his name.\"" },
@@ -1502,6 +1619,15 @@ scene("chat_viktor", {
         REL("ed", "viktor"),
         NOTE("viktor", "Shares bungalow 5 with Ed, and expects to be followed."),
         { time: 2 }
+      ] },
+      { text: "\"The hat, the rope, the compass. Does any of it actually do anything, or is it a look?\"", when: (s)=>!s.flags["chat_viktor_rude"], steps: [
+        { say: "rowan", text: "\"The hat, the rope, the compass. Does any of it actually do anything, or is it a look?\"" },
+        { say: "viktor", text: "\"It does what it does.\"" },
+        { text: "He lifts the compass and takes a bearing on something you cannot see. It takes him a long time. When he is finished, it is plain that the conversation is too." },
+        AFF("viktor", -2, "Called it a costume"),
+        { flag: "chat_viktor_rude" },
+        { time: 1 },
+        { end: true }
       ] },
       { text: "\"I'll let you get back to your bearings.\"", steps: [
         { say: "rowan", text: "\"I'll let you get back to your bearings.\"" },
@@ -1551,6 +1677,12 @@ scene("isle_ed", {
         { say: "rowan", text: "\"I never said no.\"" },
         { say: "ed", text: "\"That's what I've got written down!\"" },
         AFF("ed", 2, "Remembered the map")
+      ] },
+      { text: "\"You're going to fall out of that and break something. Again.\"", steps: [
+        { say: "rowan", text: "\"You're going to fall out of that and break something. Again.\"" },
+        { say: "ed", text: "\"Probably! But not today. Today's a good-hold day.\"" },
+        { text: "The grin is there, but he climbs one hand higher, out of easy talking distance, as if to make a point of it." },
+        AFF("ed", -1, "Expected him to fall")
       ] }
     ] },
     { when: (s)=>!!s.flags["placement_won"], say: "ed", text: (s) => "\"Hey, I could see your table from mine! Every round! " + (PLACEMENT(s).wins === 3 ? "Three out of three" : "Two out of three") + ", in front of everybody! I forgot to keep score of mine. There was a bird in the dome.\"" },
@@ -1634,6 +1766,12 @@ scene("isle_viktor", {
         { text: "He looks at the mountain, and then at the angle of the sun, like a man doing a sum he already knows the answer to." },
         { say: "viktor", text: "\"I'll try.\"" },
         { think: "You would not put Smug Coins on it." }
+      ] },
+      { text: "\"The printed map's fine. Nobody's going to pace out a beach but you.\"", steps: [
+        { say: "rowan", text: "\"The printed map's fine. Nobody's going to pace out a beach but you.\"" },
+        { say: "viktor", text: "\"Nobody did. That's how it got printed wrong.\"" },
+        { text: "He turns back to the volcano. A wave runs over his boots and out again, and he lets it." },
+        AFF("viktor", -1, "Waved off his survey")
       ] }
     ] },
     { when: (s)=>!!s.flags["placement_done"], say: "viktor", text: "\"They called me to the domes at half past one, with the rest of the year. I went. It seemed polite. The light is better down here.\"" },
@@ -1656,6 +1794,14 @@ scene("isle_viktor", {
         { say: "viktor", text: "\"A hundred and twelve paces. You can move now. Or not. It's a good rock.\"" },
         { flag: "viktor_baseline" },
         AFF("viktor", 1, "Asked, then did it")
+      ] },
+      { text: "\"Find somebody else to stand on a rock. I've got better things to do.\"", steps: [
+        { say: "rowan", text: "\"Find somebody else to stand on a rock. I've got better things to do.\"" },
+        { say: "viktor", text: "\"Then do them.\"" },
+        { text: "He pulls a piece of driftwood out of the wrack line, walks to the rock and drives it into the sand. Then he sights along the compass at the stick instead, and writes down two numbers." },
+        { say: "viktor", text: "\"It holds still.\"" },
+        { flag: "viktor_baseline_stick" },
+        AFF("viktor", -1, "Wouldn't hold still for him")
       ] }
     ] },
     { say: "viktor", text: "\"Stay this side of that rock when the tide turns. Past it the sand goes soft.\"" },
@@ -1672,9 +1818,11 @@ scene("isle_viktor", {
     { end: true },
     { label: "later" },
     { text: "Viktor has moved twenty yards along the tide line. The map has a new triangle on it, drawn very fine, with the rock at one corner." },
-    { say: "viktor", text: "\"A hundred and twelve. I paced it back to be sure. You're in the triangle now, as a dot.\"" },
-    { say: "rowan", text: "\"Is it a good likeness?\"" },
-    { say: "viktor", text: "\"It's where you were. That's all a map can promise.\"" },
+    { when: (s)=>!s.flags["viktor_baseline_stick"], say: "viktor", text: "\"A hundred and twelve. I paced it back to be sure. You're in the triangle now, as a dot.\"" },
+    { when: (s)=>!s.flags["viktor_baseline_stick"], say: "rowan", text: "\"Is it a good likeness?\"" },
+    { when: (s)=>!s.flags["viktor_baseline_stick"], say: "viktor", text: "\"It's where you were. That's all a map can promise.\"" },
+    { when: (s)=>!!s.flags["viktor_baseline_stick"], say: "viktor", text: "\"A hundred and twelve. The stick is in the triangle now, as a dot. It hasn't moved once.\"" },
+    { when: (s)=>!!s.flags["viktor_baseline_stick"], think: "You get the feeling that this is a compliment to the stick, and not to you." },
     CHAL_ASK("viktor", "Leave him to the tide line."),
     { time: 3 }
   ]
@@ -1730,6 +1878,13 @@ scene("isle_georgie", {
         { say: "rowan", text: "\"What did she say?\"" },
         { say: "georgie", text: "\"She said, 'Is it a card?' And I said no. And she said then she had no opinion on it.\" A tiny, astonished smile. \"I think that was a yes.\"" },
         AFF("georgie", 1, "Asked after the dragon")
+      ] },
+      { text: "\"You're fourteen. Nobody's expecting anything from you in there anyway.\"", steps: [
+        { say: "rowan", text: "\"You're fourteen. Nobody's expecting anything from you in there anyway.\"" },
+        { say: "georgie", text: "\"…They are, though.\"" },
+        { text: "Very quietly, to the dragon rather than to you." },
+        { say: "georgie", text: "\"That's the whole problem. It isn't nothing. It's everything, and they're nice about it.\"" },
+        AFF("georgie", -1, "Talked down to her")
       ] }
     ] },
     { show: "branden" },
