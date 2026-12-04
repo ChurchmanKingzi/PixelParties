@@ -16,10 +16,11 @@
 //  Figur skaliert mit der Reihe (Breite der Hero-Zone der Zielreihe / der eigenen). Bewegung in ganzen Pixeln im 30-Hz-Takt (`ppTaktRaf`), keine Drehung, kein Alpha (Dither), feste Palette.
 //  Aufräumen: nach Ende (und bei jedem Abbruch) wird die Figur wieder eingeblendet und die Leinwand entfernt. Kill-Schalter: `window.__ppFx82Aus`.
 // ═════════════════════════════════════════════════════════════════
+const ppFx82Fb = (h) => { const a = ppHex(h); return `rgb(${a[0]},${a[1]},${a[2]})`; };   // `ppHex` liefert [r, g, b] — fillStyle braucht eine Zeichenkette
 const PP_FX82_C = {
-  seil1: ppHex('#886c44'), seil2: ppHex('#b29466'), seilDunkel: ppHex('#5a3c14'),
-  eisen: ppHex('#b9b9b9'), eisenDunkel: ppHex('#59606e'),
-  staub: ppHex('#e0c085'), creme: ppHex('#fffbd2'), gelb: ppHex('#fad54a'), weiss: ppHex('#ffffff'),
+  seil1: ppFx82Fb('#886c44'), seil2: ppFx82Fb('#b29466'), seilDunkel: ppFx82Fb('#5a3c14'),
+  eisen: ppFx82Fb('#b9b9b9'), eisenDunkel: ppFx82Fb('#59606e'),
+  staub: ppFx82Fb('#e0c085'), creme: ppFx82Fb('#fffbd2'), gelb: ppFx82Fb('#fad54a'), weiss: ppFx82Fb('#ffffff'),
 };
 const PP_FX82_FEDER = [[1.25, 0.8], [0.92, 1.12], [1.03, 0.97], [1, 1]];   // Landung (x/y-Streckung) in den ersten 4 Bildern
 const ppFx82K = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -109,10 +110,13 @@ function ppFx82Schwung(o) {
     /** Seil von der Hand (x, y) zum Haken (kx, ky); `ausl` 0..1 = wie weit das Seil geworfen ist, `blass` 0..1 = Dither-Auslöschen. */
     const seil = (hx, hy, kx, ky, ausl, blass) => {
       const ex = hx + (kx - hx) * ausl, ey = hy + (ky - hy) * ausl;
-      ppFx82Kette(hx, hy, ex, ey, S, (k, x, y) => {                              // Seil 3 Zellen dick: dunkler Schatten, Kern 2×2, helle Kante (Litzen wechseln alle 2 Glieder)
+      ppFx82Kette(hx, hy, ex, ey, S, (k, x, y) => {                              // Seil: gedrehte Litzen — Bänder aus hell/dunkel im Wechsel (je 2 Glieder), dunkle Kontur, heller Glanzpunkt
         if (!dither(x, y, blass)) return;
-        const hell = (k >> 1) % 2;
-        block(x + S, y + S, C.seilDunkel, 2, 2); block(x, y, hell ? C.seil2 : C.seil1, 2, 2); block(x, y, hell ? C.creme : C.seil2);
+        const band = (k >> 1) % 2;
+        block(x - S, y - S, C.seilDunkel, 3, 3);                                      // Kontur
+        block(x, y, band ? C.seil1 : C.seil2, 2, 2);                                  // Litze
+        block(x + S, y + S, band ? C.seilDunkel : C.seil1);                          // Schattenkante der Litze
+        if (!band) block(x, y, C.creme);                                              // Glanz auf der hellen Litze
       });
       if (ausl >= 1 && blass > 0.4) {                                              // Haken: kleine Kralle aus drei Pixeln
         block(kx - 2 * S, ky - S, C.eisenDunkel, 2, 2); block(kx + 2 * S, ky - S, C.eisenDunkel, 2, 2); block(kx - S, ky + S, C.eisen, 4, 2); block(kx - S, ky - S, C.eisenDunkel, 4, 2);
