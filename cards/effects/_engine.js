@@ -3420,6 +3420,11 @@ class GameEngine {
     // (deren Schaden ist ein eigener Effekt).
     if (hookName === 'onAnyActionResolved' && !((this.gs?._spellResolutionDepth || 0) > 0)) this.endeEffektImmunitaeten();
     const result = await this._runHooksImpl(hookName, hookCtx);
+    // ★ Jungle Moat: die gefallene Creature bekommt ihren Einsatz-Effekt jetzt (nach ihren Todes-Zuhörern; mit Jungle Wall gesperrt).
+    if (hookName === HOOKS.ON_CREATURE_DEATH && hookCtx.creature && !hookCtx._moatGefeuert) {
+      hookCtx._moatGefeuert = true;
+      await require('./_jungle-shared').moatTodEinsatz(this, hookCtx.creature);
+    }
     // B2/E8: Card of the Day! — eine während der Auflösung ABGEBROCHENE Karte (`gs._spellCancelled`, wie `doPlaySpell` es auswertet; ein gerettetes Opfer `_opferFizzle` und eine
     // Negation zählen als gespielt) gilt nicht als benutzt. Nur während einer laufenden Zauberauflösung auswerten: ein stehengebliebener Merker darf andere Karten nicht unterdrücken.
     if (hookName === 'onPlay' && this.gs._scTracking
@@ -3834,6 +3839,10 @@ class GameEngine {
         void chillyDogFreezeExemptC;
         if (this.isCreatureEffectSuppressed(c, { honorNegStatusImmune: false })) return false;
       }
+      // ★ Jungle Wall / Jungle Moat (`_jungle-shared.js`, Spielgestalter 4.12.2026): Wall sperrt den EIGENEN Todes-Effekt einer Creature, Moat verschiebt ihren Einsatz-Effekt
+      // (`onPlay` der Creature selbst) auf den Tod (Nachlauf in `runHooks`). Nur zwei Hooks, nur die Creature selbst — andere Zuhörer bleiben unberührt.
+      if (hookName === HOOKS.ON_CREATURE_DEATH && hookCtx.creature && require('./_jungle-shared').wallSperrtTod(this, c, hookCtx.creature)) return false;
+      if (hookName === 'onPlay' && hookCtx._onlyCard && hookCtx._onlyCard.id === c.id && require('./_jungle-shared').moatVerschiebtEinsatz(this, c, hookCtx)) return false;
       // Face-down surprise creatures (Bakhm slots) don't fire hooks
       // ★ v1363: Ausnahme per Kartenvertrag `hooksWhileFaceDown: [hookName…]`
       // — eine verdeckte Surprise, deren Text etwas tut, WAEHREND sie

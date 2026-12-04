@@ -2531,6 +2531,14 @@
 "id": "Jumpscare",
 "kind": "a"
 },
+"Jungle Moat": {
+"id": "Jungle_Moat",
+"kind": "a"
+},
+"Jungle Wall": {
+"id": "Jungle_Wall",
+"kind": "a"
+},
 "Junshi, the Tactical Genius": {
 "id": "Junshi_the_Tactical_Genius",
 "kind": "a"

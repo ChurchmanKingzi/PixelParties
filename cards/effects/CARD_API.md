@@ -7974,6 +7974,14 @@ des ausgeruesteten Helden (`instrumentDiscardTrigger`), nicht dem
 Besitzer der Karte; die Karte selbst geht in die Ablage ihres Besitzers.
 Sie bleiben frei-seitig, bis Al etwas anderes sagt.
 
+## Jungle Wall / Jungle Moat — Einsatz- und Todes-Effekte der Creatures (4.12.2026)
+
+Zwei passive Ausrüstungen (frei-seitig; wirksam für den KONTROLLEUR des Trägers), gelesen zentral über `_jungle-shared.js` — kein Creature-Skript muss etwas tun.
+**Wall** sperrt den eigenen `onCreatureDeath`-Zuhörer der gefallenen Creature (Selbsterkennung `death.instId === ctx.card.id`); **Moat** lässt das `onPlay` der Creature selbst beim Beschwören/Platzieren
+entfallen und feuert es stattdessen nach den Todes-Zuhörern der gefallenen Creature (auch für Creatures, die schon vor dem Moat kamen). Mit beiden feuert der Einsatz-Effekt nie. Ein Einsatz-Effekt, der die
+Creature selbst auf dem Brett zählt (Splashy Slime), findet sie beim Tod nicht mehr — gewollt. **Neue Creature, deren `onPlay` nur eine Dauerwirkung aufbaut** (Immunität, Handgröße, Zugstempel): `moatIgnoriert: true`
+im Skript. Ein Einsatz-Effekt gehört an `onPlay`, ein Todes-Effekt der Creature an `onCreatureDeath` (nicht an `onCardLeaveZone`/Ablage-Zuhörer), sonst sehen die beiden Karten ihn nicht.
+
 ## Brettkarte per Effekt in die Ablage — `sendBoardCardToDiscard` (v800)
 
 „Send it to the discard pile" von einer **Support- oder Ability-Zone**
