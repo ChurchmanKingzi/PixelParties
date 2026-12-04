@@ -26,15 +26,15 @@
 //    umsetzen (`zonePick`, abbrechbar = bleibt liegen) — Weg `actionTransferCreature` (Tor-Schutz, Flug, Hooks), wie bei Secret Spell Book. Scheitert die Übernahme (Defending the Gate, Monia …), passiert nichts.
 //
 //  ── Bild und Klang ──────────────────────────────────────────────────────
-//  `play_zone_animation` `rescue_chains` (Client: ANIM_REGISTRY, app-fx-81, Pixelart): Eisenketten spannen sich als X über das Ziel, ein Schloss springt auf, die Glieder fliegen davon, goldene Lichtsäulen
-//  steigen auf. Klang in ZONE_ANIM_SFX.
+//  `play_zone_animation` `rescue_swing` (Client: onZoneAnim → `ppFx82Schwung`, app-fx-82, Pixelart): der Wirker schwingt an einem Seil zum Ziel, greift es (die Ketten brechen auf: `rescue_chains`,
+//  app-fx-81), schwingt mit ihm in die neue Zone, setzt es dort ab und schwingt zurück in seine Hero-Zone. Zeiten `ZEITEN` (Engine wartet sie ab; die Kontrolle wechselt im Moment des Greifens).
+//  Ohne Wirker-Held oder ohne fahrbereite Figur spielt der Client nur das Aufbrechen der Ketten (gleiche Wartezeit). Klang in ZONE_ANIM_SFX.
 // ═══════════════════════════════════════════
 
 const { hasCardType } = require('./_hooks');
 
 const CARD_NAME = 'Rescue Mission';
-const ANIM_MS = 1000;
-const ANIM_FREI_MS = 300;   // ab hier ist das Schloss offen (die Kontrolle wechselt)
+const ANIM_MS = 1000;       // Dauer der Ketten-Animation (`rescue_chains`)
 
 /** Kontrolliert jemand anderes (ein Gegner) diesen Helden meiner Spalte? */
 function heldFremdKontrolliert(engine, pi, hero) {
@@ -103,25 +103,42 @@ function kontrolleInPlace(engine, pi, inst) {
   engine.markiereSeitenfremd(inst, pi);
 }
 
+/** Zeiten des Seilschwungs (ms; Client app-fx-82 liest dieselben Werte aus dem Ereignis): Hinschwung, Greifen, Schwung mit dem Ziel, Absetzen, Heimschwung. */
+const ZEITEN = { hin: 540, fang: 180, trag: 520, abs: 200, zurueck: 560 };
+const NACHSPIEL_MS = 160;   // Federung nach der Landung daheim
+
+/** Wirker (Held auf dem Brett) → { owner, heroIdx } für die Animation; null, wenn unbekannt. */
+function wirkerVon(engine, seite, heroIdx) {
+  const h = (typeof seite === 'number' && typeof heroIdx === 'number' && heroIdx >= 0) ? engine.gs.players[seite]?.heroes?.[heroIdx] : null;
+  return h?.name && h.hp > 0 ? { owner: seite, heroIdx } : null;
+}
+
 /**
  * Die Rettung selbst (gemeinsamer Weg von `onPlay` [proaktiv, Zielwahl über `promptDamageTarget`] und `resolve` [Kettenfenster, Zielwahl über `promptEffectTarget`]).
- * `target` = Eintrag wie `promptDamageTarget`/`promptEffectTarget` ihn liefern ({ type: 'hero'|'equip', owner, heroIdx, slotIdx, cardInstance }). Gibt `null` zurück, wenn das
- * Ziel nicht (mehr) zulässig ist (die Karte gilt dann als abgebrochen), sonst `true`.
+ * `target` = Eintrag wie `promptDamageTarget`/`promptEffectTarget` ihn liefern ({ type: 'hero'|'equip', owner, heroIdx, slotIdx, cardInstance }). `von` = { owner, heroIdx } des wirkenden
+ * Helden (Seilschwung; ohne ihn bricht nur die Kette am Ziel auf). Gibt `null` zurück, wenn das Ziel nicht (mehr) zulässig ist (die Karte gilt dann als abgebrochen), sonst `true`.
+ *
+ * ABLAUF: erst Zielwahl und (bei Kreaturen) Zonenwahl, dann EIN Ereignis `rescue_swing` — der Wirker schwingt zum Ziel (`hin`), greift es (`fang`), die Kontrolle wechselt in diesem Moment (Held:
+ * `actionReturnHeroControl`; Kreatur: Umsetzen mit Flug `trag` oder Kontrolle an Ort und Stelle), der Wirker schwingt (mit der Kreatur) in die neue Zone, setzt sie ab (`abs`) und schwingt heim (`zurueck`).
  */
-async function rette(engine, pi, target) {
+async function rette(engine, pi, target, von) {
   const gs = engine.gs;
   const ps = gs.players[pi];
+  const zeigeSchwung = (ort, ablage, zeiten) => {
+    if (von) engine._broadcastEvent('play_zone_animation', { type: 'rescue_swing', owner: ort.owner, heroIdx: ort.heroIdx, zoneSlot: ort.zoneSlot, von, ablage: ablage || null, zeiten, duration: ANIM_MS });
+    else engine._broadcastEvent('play_zone_animation', { type: 'rescue_chains', owner: ort.owner, heroIdx: ort.heroIdx, zoneSlot: ort.zoneSlot, duration: ANIM_MS });
+  };
   // ── Held ──
   if (target.type === 'hero') {
     const hero = gs.players[pi]?.heroes?.[target.heroIdx];
     if (target.owner !== pi || !heldFremdKontrolliert(engine, pi, hero)) { return null; }
-    engine._broadcastEvent('play_zone_animation', { type: 'rescue_chains', owner: pi, heroIdx: target.heroIdx, zoneSlot: -1, duration: ANIM_MS });
-    await engine._delay(ANIM_FREI_MS);
+    zeigeSchwung({ owner: pi, heroIdx: target.heroIdx, zoneSlot: -1 }, null, ZEITEN);
+    await engine._delay(ZEITEN.hin + ZEITEN.fang);
     const ok = await engine.actionReturnHeroControl(pi, target.heroIdx, { sourceName: CARD_NAME });
     engine.log('rescue_mission', { player: ps.username, target: hero?.name, kind: 'hero', success: !!ok });
-    await engine._delay(ANIM_MS - ANIM_FREI_MS);
+    await engine._delay(ZEITEN.zurueck + NACHSPIEL_MS);
     engine.sync();
-    return;
+    return true;
   }
 
   // ── Kreatur ──
@@ -129,9 +146,6 @@ async function rette(engine, pi, target) {
     c.zone === 'support' && c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx && engine.physicalSide(c) === target.owner);
   if (!inst || !istRettbareKreatur(engine, pi, inst)) { return null; }
   const name = inst.name;
-  engine._broadcastEvent('play_zone_animation', { type: 'rescue_chains', owner: engine.physicalSide(inst), heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot, duration: ANIM_MS });
-  await engine._delay(ANIM_FREI_MS);
-  if (!istRettbareKreatur(engine, pi, inst)) { engine.sync(); return; }   // während der Animation hat sich die Lage geändert (Kette)
 
   // Platzwahl (optional): in eine freie Zone eines eigenen Helden umsetzen — Abbruch = bleibt liegen, wird aber kontrolliert
   let umgesetzt = false, versucht = false;
@@ -147,13 +161,22 @@ async function rette(engine, pi, target) {
       wahl = zonen.find(z => z.heroIdx === res.heroIdx && z.slotIdx === res.slotIdx && (res.owner == null || z.owner === res.owner)) || null;
     }
   }
-  if (!istRettbareKreatur(engine, pi, inst)) { engine.sync(); return; }
-  if (wahl && (!engine.supportSlotBelegt(wahl.owner, wahl.heroIdx, wahl.slotIdx)
-      || (wahl.shared && require('./_alice-shared').canShareInto(engine, pi, wahl.heroIdx, wahl.slotIdx, name, wahl.owner)))) {
+  if (!istRettbareKreatur(engine, pi, inst)) { engine.sync(); return; }   // während der Wahl hat sich die Lage geändert (Kette)
+  if (wahl && engine.supportSlotBelegt(wahl.owner, wahl.heroIdx, wahl.slotIdx)
+      && !(wahl.shared && require('./_alice-shared').canShareInto(engine, pi, wahl.heroIdx, wahl.slotIdx, name, wahl.owner))) wahl = null;   // belegt und nicht mehr teilbar
+
+  const ort = { owner: engine.physicalSide(inst), heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot };
+  zeigeSchwung(ort, wahl ? { owner: wahl.owner, heroIdx: wahl.heroIdx, zoneSlot: wahl.slotIdx } : null, ZEITEN);
+  await engine._delay(ZEITEN.hin + ZEITEN.fang);
+  if (!istRettbareKreatur(engine, pi, inst)) { engine.sync(); return; }   // während der Animation hat sich die Lage geändert (Kette)
+
+  let rest = ZEITEN.zurueck + NACHSPIEL_MS;
+  if (wahl) {
     versucht = true;
-    const r = await engine.actionTransferCreature(inst, wahl.owner, wahl.heroIdx, wahl.slotIdx, { sourceName: CARD_NAME, sourceOwner: pi, controller: pi });
+    const r = await engine.actionTransferCreature(inst, wahl.owner, wahl.heroIdx, wahl.slotIdx, { sourceName: CARD_NAME, sourceOwner: pi, controller: pi, animDuration: ZEITEN.trag });
     umgesetzt = !!r?.success;
     if (umgesetzt && inst.stolenBy != null) { delete inst.stolenBy; delete inst.stolenFromOwner; }
+    rest = umgesetzt ? Math.max(0, ZEITEN.abs - 100) + ZEITEN.zurueck + NACHSPIEL_MS : 0;   // `actionTransferCreature` wartet selbst `trag + 100` ms
   }
   if (!umgesetzt) {
     // Ohne Umsetzen übernimmt `kontrolleInPlace`; scheitert der Kontrollwechsel an einer Sperre, fängt die Prüfung `istRettbareKreatur` das schon vorher ab.
@@ -162,7 +185,7 @@ async function rette(engine, pi, target) {
     engine.log('control_in_place', { player: ps.username, card: name, by: CARD_NAME });
   }
   engine.log('rescue_mission', { player: ps.username, target: name, kind: 'creature', placed: umgesetzt });
-  await engine._delay(ANIM_MS - ANIM_FREI_MS);
+  await engine._delay(rest);
   engine.sync();
 
   return true;
@@ -212,7 +235,7 @@ module.exports = {
    * Kettenfenster-Weg (Karte als Reaction aus der Hand gespielt, z. B. von der Puzzle-CPU beim Phasenwechsel): das Kettenglied ruft NUR `resolve` (nicht `onPlay`). Die Zielwahl ist hier
    * Pflicht (die Karte ist schon bezahlt/aufgedeckt, wie bei Cure) und läuft über `promptEffectTarget` mit denselben Zielen wie die proaktive Wahl. Die Puzzle-CPU nimmt das erste Ziel.
    */
-  resolve: async (engine, pi) => {
+  resolve: async (engine, pi, selectedIds, validTargets, chain, chainIdx) => {
     const gs = engine.gs;
     const ziele = [
       ...rettbareHelden(engine, pi).map(({ heroIdx, hero }) => ({ id: `hero-${pi}-${heroIdx}`, type: 'hero', owner: pi, heroIdx, cardName: hero.name })),
@@ -231,7 +254,8 @@ module.exports = {
     const id = Array.isArray(gewaehlt) ? gewaehlt[0] : gewaehlt;
     const ziel = ziele.find(t => t.id === id);
     if (!ziel) return false;
-    return (await rette(engine, pi, ziel)) !== null;
+    const link = chain?.[chainIdx];
+    return (await rette(engine, pi, ziel, wirkerVon(engine, link?.casterOwner ?? pi, link?.casterHeroIdx))) !== null;
   },
 
   hooks: {
@@ -263,7 +287,7 @@ module.exports = {
       });
       if (!target) { gs._spellCancelled = true; return; }
 
-      const ergebnis = await rette(engine, pi, target);
+      const ergebnis = await rette(engine, pi, target, wirkerVon(engine, ctx.cardHeroOwner, ctx.cardHeroIdx));
       if (ergebnis === null) gs._spellCancelled = true;
     },
   },

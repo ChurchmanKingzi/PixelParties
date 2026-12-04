@@ -5072,6 +5072,15 @@ const ZONE_ANIM_SFX = {
     { name: 'buff',             opts: { rate: 1.1, volume: 0.5, delay: 0, category: null, dedupe: 250 } },
     { name: 'booster_glitter',  opts: { rate: 1.3, volume: 0.35, delay: 460, category: null, dedupe: 250 } },
   ],
+  // Rescue Mission (app-fx-82): Seilschwung — Wurf/Abstoß bei 0, Landung beim Ziel bei 540 ms, Schwung mit dem Ziel ab 720 ms (Standardzeiten, ohne Absetzen), Landung 1240 ms, Heimschwung ab 1440 ms
+  rescue_swing: [
+    { name: 'elem_wind',        opts: { rate: 1.5, volume: 0.35, delay: 0, category: null, dedupe: 250 } },
+    { name: 'heavy_impact',     opts: { rate: 1.9, volume: 0.35, delay: 520, category: null, dedupe: 250 } },
+    { name: 'elem_wind',        opts: { rate: 1.3, volume: 0.35, delay: 730, category: null, dedupe: 250 } },
+    { name: 'heavy_impact',     opts: { rate: 1.7, volume: 0.4, delay: 1250, category: null, dedupe: 250 } },
+    { name: 'elem_wind',        opts: { rate: 1.4, volume: 0.3, delay: 1470, category: null, dedupe: 250 } },
+    { name: 'heavy_impact',     opts: { rate: 2.0, volume: 0.3, delay: 2030, category: null, dedupe: 250 } },
+  ],
   // Rescue Mission (app-fx-81): Ketten spannen sich 0-280 ms, Schloss springt bei 280 ms auf, Lichtsäulen ab 300 ms
   rescue_chains: [
     { name: 'slash',            opts: { rate: 0.8, volume: 0.4, delay: 200, category: null, dedupe: 250 } },

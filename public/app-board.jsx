@@ -45685,6 +45685,28 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           return;
         }
       }
+      // ★ Rescue Mission (app-fx-82): der Wirker schwingt an einem Seil zum Ziel, nimmt es mit, setzt es in der neuen Zone ab und schwingt heim. Der Client entscheidet über den Rückfall: hat die Quelle keine
+      // fahrbereite Figur (oder fehlt eine Zone), bricht nur die Kette (`rescue_chains`) am Ziel auf — zum selben Zeitpunkt wie sonst (Landung `zeiten.hin`), die Engine wartet in beiden Fällen gleich lang.
+      if (type === 'rescue_swing') {
+        const hz = (o, hi) => document.querySelector(`[data-hero-zone][data-hero-owner="${ownerLbl(o, myIdx)}"][data-hero-idx="${hi}"]`);
+        const sz = (o, hi, sl) => document.querySelector(`[data-support-zone][data-support-owner="${ownerLbl(o, myIdx)}"][data-support-hero="${hi}"][data-support-slot="${sl}"]`);
+        const Z = rest.zeiten || {};
+        let laeuft = false;
+        try {
+          if (window.playSFXForZoneAnim) window.playSFXForZoneAnim(type, rest);
+          const ablage = rest.ablage && typeof rest.ablage.zoneSlot === 'number' ? rest.ablage : null;
+          laeuft = !!(window.ppFx82Schwung && rest.von && window.ppFx82Schwung({
+            quelle: hz(rest.von.owner, rest.von.heroIdx),
+            ziel: zoneSlot >= 0 ? sz(owner, heroIdx, zoneSlot) : hz(owner, heroIdx),
+            zielReihe: hz(owner, heroIdx),
+            ablage: ablage ? sz(ablage.owner, ablage.heroIdx, ablage.zoneSlot) : null,
+            ablageReihe: ablage ? hz(ablage.owner, ablage.heroIdx) : null,
+            zeiten: Z,
+          }));
+        } catch (e) { laeuft = false; }
+        setTimeout(() => onZoneAnim({ type: 'rescue_chains', owner, heroIdx, zoneSlot, duration: 1000 }), Math.max(0, (Z.hin || 540) - 280));
+        return;
+      }
       if (window.playSFXForZoneAnim) window.playSFXForZoneAnim(type, rest);
       const ownerLabel = ownerLbl(owner, myIdx);
       // ── `zoneType: 'board'` — die ganze Kampfflaeche (v580) ─────────
