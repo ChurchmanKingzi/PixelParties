@@ -50980,6 +50980,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     const onPileTransfer = ({ owner, cardName, from, to, fromOwner, toOwner, fromHeroIdx, fromSlotIdx, fromHandIdx, fromPermId, toHandIdx, toHeroIdx, toSlotIdx, finalHandSize, zielLayout, flightStyle, faceDown, sfx, landSfx, chainLinkId, flugMs, halten, rarity }) => {
       // Einäscherung (app-fx-66): sich selbst zerstörende Karte vom Brett — brennt auf ihrem Platz, die Essenz fliegt zum Stapel (Rückfall: alter Flug)
       const _ea = flightStyle === 'einaescherung' && from === 'support' && (to === 'discard' || to === 'deleted') && typeof window.ppFx66Moeglich === 'function' && window.ppFx66Moeglich();
+      // Assault for Teocuilatl (app-fx-83): Krieger tragen die Karte (Creature vom Brett / Handkarte) zum Stapel; läuft kein Schwarm, spielt der normale Flug.
+      const _as = flightStyle === 'assault' && (from === 'support' || from === 'hand') && (to === 'discard' || to === 'deleted') && typeof window.ppFx83Moeglich === 'function' && window.ppFx83Moeglich();
       // ★ v1122 (Al 15.9.: „fuer die 4 Karten, die vom Discard ins Deck
       // fliegen, fehlt jeweils ein Woosh-Sound-Effect (wie beim Ziehen
       // von Karten)"). Ein Flug konnte bisher keinen Klang mitbringen —
@@ -51436,7 +51438,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
             next.delete(hideKey);
             return next;
           });
-        }, _ea ? (window.PP_FX66_LANDUNG_MS || 2033) + 600 : 720);   // Einäscherung: der Platz bleibt bis nach der Landung verborgen
+        }, _ea ? (window.PP_FX66_LANDUNG_MS || 2033) + 600 : _as ? (window.PP_FX83_TRAG_MS || 1900) + 600 : 720);   // Einäscherung / Assault: der Platz bleibt bis nach der Landung verborgen
       }
 
       // ★★ v1347: die eingesogene Kreatur hat ihre Zone verborgen
@@ -51609,7 +51611,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         ? takePileFlightLane(1)
         : boardDelay;
       // Einäscherung starten (misst Quelle/Ziel einmal, malt in eigene Leinwände); null → alter Flug unten
-      const _eaLauf = _ea ? window.ppFx66Starten({ srcEl, tgtEl, cardName, delayMs: laneDelay || 0 }) : null;
+      const _eaLauf = _ea ? window.ppFx66Starten({ srcEl, tgtEl, cardName, delayMs: laneDelay || 0 })
+        : (_as ? window.ppFx83Tragen({ srcEl, tgtEl, cardName, from, delayMs: laneDelay || 0 }) : null);   // Assault: Krieger tragen die Karte (null → normaler Flug)
 
       const card = document.createElement('div');
       // `card-flight` opts the element out of the no-animations CSS
@@ -52742,6 +52745,20 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       }, totalMs + 250);
     };
     socket.on('play_brackle_catapult', onBrackleCatapult);
+    // ── Assault for Teocuilatl (app-fx-83): der Schwarm der Krieger — Start (aus der Surprise Zone zur Creature), Hand (zur Hand des Gegners), Ende (lösen sich auf) ──
+    const onAssaultSwarm = ({ phase, from, target, handOwner }) => {
+      try {
+        if (phase === 'start') {
+          const srcEl = document.querySelector(`[data-surprise-zone][data-surprise-owner="${ownerLbl(from.owner, myIdx)}"][data-surprise-hero="${from.heroIdx}"]`);
+          const tgtEl = document.querySelector(`[data-support-zone][data-support-owner="${ownerLbl(target.owner, myIdx)}"][data-support-hero="${target.heroIdx}"][data-support-slot="${target.zoneSlot}"]`);
+          if (window.ppFx83Schwarm && srcEl && tgtEl) window.ppFx83Schwarm({ srcEl, tgtEl });
+        } else if (phase === 'hand') {
+          const handEl = document.querySelector(handOwner === myIdx ? '.game-hand-me' : '.game-hand-opp');
+          if (window.ppFx83ZurHand && handEl) window.ppFx83ZurHand({ handEl });
+        } else if (window.ppFx83Ende) window.ppFx83Ende();
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_assault_swarm', onAssaultSwarm);
 
     // ── Chaorc Interception: der Wurf (Als Vorgabe 26.9.) ──────────────
     // „Der geopferte Chaorc wird STATT DER GENERISCHEN SACRIFICE-ANIMATION
@@ -54561,6 +54578,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('zone_fade', onZoneFade);
       socket.off('play_hand_card_animation', onHandCardAnim);
       socket.off('play_brackle_catapult', onBrackleCatapult);
+      socket.off('play_assault_swarm', onAssaultSwarm);
       socket.off('play_chaorc_wurf', onChaorcWurf);
       socket.off('birthday_present_reveal_start', onBdayPresentStart);
       socket.off('birthday_present_pick_resolved', onBdayPresentResolved);

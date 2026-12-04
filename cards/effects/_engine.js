@@ -15877,6 +15877,7 @@ class GameEngine {
           to: _zielPile,
           fromHeroIdx: targetCard.heroIdx,
         };
+        if (opts.flightStyle) payload.flightStyle = opts.flightStyle;   // Karte mit eigenem Abgangs-Flug (Assault for Teocuilatl: `'assault'`, Client app-fx-83)
         if (fromZone === ZONES.PERMANENT) {
           payload.fromPermId = targetCard.id;
         } else if (fromZone !== ZONES.SURPRISE) {

@@ -18,7 +18,8 @@ function neu({ meine = ['Cavalry', 'Cannon Tower'], deren = ['Cavalry'], handB =
       abilityZones: [leer(), leer(), leer()], supportZones: [leer(), leer(), leer()], surpriseZones: [[], [], []], mainDeck: [], discardPile: [], deletedPile: [] } ] };
   const e = new GameEngine({ gameState: gs }, null, () => {});
   e.io = { to: () => ({ emit() {} }), emit() {} };
-  e.sync = () => {}; e._delay = async () => {}; e._broadcastEvent = () => {};
+  const events = [];
+  e.sync = () => {}; e._delay = async () => {}; e._broadcastEvent = (name, data) => { events.push({ name, ...data }); };
   e.isPuzzle = true;
   const surprise = e._trackCard(CARD, 0, 'surprise', 0, 0); surprise.faceDown = true;
   const m = meine.map((n, i) => { gs.players[0].supportZones[0][i] = [n]; return e._trackCard(n, 0, 'support', 0, i); });
@@ -33,7 +34,7 @@ function neu({ meine = ['Cavalry', 'Cannon Tower'], deren = ['Cavalry'], handB =
     if (data.type === 'forceDiscard') { const h = gs.players[pi].hand; return { cardName: h[0], handIndex: 0 }; }
     return null;
   };
-  return { e, gs, surprise, m, d, fragen, antwort };
+  return { e, gs, surprise, m, d, fragen, antwort, events };
 }
 
 /** Die Aktivierung der Creature `inst` von Spieler 1 — wie `doActivateCreatureEffect` (Kontext + Kette `CreatureEffect`). */
@@ -120,6 +121,30 @@ test('Kettenfenster: Wahl „Let Cavalry fall" → Effekt negiert, Creature besi
   assert.equal(t.gs.players[1].hand.length, HAND_B.length, 'nichts abgeworfen');
   assert.ok(!lebt(t, t.d[0]), 'die Creature ist besiegt');
   assert.ok(t.gs.players[1].discardPile.includes('Cavalry'), 'sie liegt in der Ablage ihres Besitzers');
+});
+
+test('Bild: Schwarm startet an der Surprise, Abwurf läuft zur Hand und trägt mit flightStyle „assault"', async () => {
+  const t = neu();
+  t.antwort.wahl = 'discard';
+  await aktiviere(t);
+  const sw = t.events.filter(x => x.name === 'play_assault_swarm');
+  assert.deepEqual(sw.map(x => x.phase), ['start', 'hand', 'end']);
+  assert.equal(sw[0].from.owner, 0);
+  assert.equal(sw[0].target.owner, 1);
+  assert.equal(sw[1].handOwner, 1);
+  const fluege = t.events.filter(x => x.name === 'play_pile_transfer' && x.from === 'hand');
+  assert.equal(fluege.length, 2, 'beide Abwürfe fliegen');
+  assert.ok(fluege.every(x => x.flightStyle === 'assault'));
+});
+
+test('Bild: fällt die Creature, trägt der Schwarm sie mit flightStyle „assault" (keine Hand-Phase)', async () => {
+  const t = neu();
+  t.antwort.wahl = 'fall';
+  await aktiviere(t);
+  const sw = t.events.filter(x => x.name === 'play_assault_swarm');
+  assert.deepEqual(sw.map(x => x.phase), ['start', 'end']);
+  const flug = t.events.find(x => x.name === 'play_pile_transfer' && x.from === 'support');
+  assert.ok(flug && flug.flightStyle === 'assault');
 });
 
 test('weniger als 2 Handkarten: keine Wahl, die Creature wird besiegt', async () => {

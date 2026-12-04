@@ -35,6 +35,10 @@ const CARD_NAME = 'Assault for Teocuilatl';
 const DISCARD_COUNT = 2;
 const OPT_DISCARD = 'discard';
 const OPT_FALL = 'fall';
+// ── Bild (Client app-fx-83, Pixelart): `play_assault_swarm` + Abgangs-Flüge mit `flightStyle: 'assault'` ──
+const SCHWARM_MS = 1300;   // Aufbruch aus der Surprise (6 × 90 ms versetzt, 600 ms Lauf) + ein Stück Umlauf, dann erscheint die Wahl des Gegners
+const HAND_MS = 1100;      // Lauf zur Hand (700 ms + 60 ms je Krieger) + Ankunft, bevor die Abwurf-Auswahl aufgeht
+const TRAG_MS = 1900;      // Aufnehmen 200 ms + Weg bis 1500 ms + Auflösen 200 ms
 
 /** Aufgedeckte Creatures auf dem Brett, die `pi` kontrolliert. */
 function countControlledCreatures(engine, pi) {
@@ -104,44 +108,18 @@ module.exports = {
     engine.negateChainLink(chain, idx);
     engine.sync();
 
-    // „Your opponent then has to discard 2 cards or the Creature is defeated."
-    const oppPs = gs.players[gegner];
-    const handGroesse = (oppPs?.hand || []).length;
-    let wahl = OPT_FALL;
-    if (handGroesse >= DISCARD_COUNT) {
-      const antwort = await engine.promptGeneric(gegner, {
-        type: 'optionPicker',
-        title: CARD_NAME,
-        triggerCardName: CARD_NAME,
-        showCard: creatureName,
-        description: `${CARD_NAME} negated the effect of ${creatureName}. Discard ${DISCARD_COUNT} cards, or ${creatureName} is defeated.`,
-        options: [
-          { id: OPT_DISCARD, label: `Discard ${DISCARD_COUNT} cards`, description: `Choose ${DISCARD_COUNT} cards from your hand to discard.`, color: '#e0b040' },
-          { id: OPT_FALL, label: `Let ${creatureName} fall`, description: `${creatureName} is defeated.`, color: '#e04040' },
-        ],
-        cancellable: false,
-        _cpuOptionId: cpuWahl(engine, gegner, ziel),
-      });
-      wahl = antwort?.optionId === OPT_DISCARD ? OPT_DISCARD : OPT_FALL;
-    }
-
-    if (wahl === OPT_DISCARD) {
-      const abgeworfen = await engine.actionPromptForceDiscard(gegner, DISCARD_COUNT, {
-        title: CARD_NAME, source: CARD_NAME, sourceOwner: pi,
-        description: `Discard ${DISCARD_COUNT} cards, or ${creatureName} is defeated.`,
-      });
-      engine.log('assault_teocuilatl', {
-        player: gs.players[pi]?.username, negated: creatureName, owner: gegner, choice: 'discard',
-        discarded: Array.isArray(abgeworfen) ? abgeworfen.length : 0,
-      });
-    } else {
-      if (ziel.zone === 'support' && !ziel._deathResolved) {
-        await engine.actionDestroyCard({ name: CARD_NAME, owner: pi }, ziel);
-      }
-      engine.log('assault_teocuilatl', {
-        player: gs.players[pi]?.username, negated: creatureName, owner: gegner,
-        choice: handGroesse >= DISCARD_COUNT ? 'fall' : 'forced_fall',
-      });
+    // Sechs Krieger brechen aus der Surprise Zone hervor und umschwärmen die Creature, solange der Gegner wählt.
+    const meinLink = chain[myIndex];
+    engine._broadcastEvent('play_assault_swarm', {
+      phase: 'start',
+      from: { owner: meinLink?.casterOwner ?? pi, heroIdx: meinLink?.casterHeroIdx ?? 0 },
+      target: { owner: engine.physicalSide(ziel), heroIdx: ziel.heroIdx, zoneSlot: ziel.zoneSlot },
+    });
+    try {
+      await engine._delay(SCHWARM_MS);
+      await entscheideUndFuehreAus(engine, pi, gegner, ziel, creatureName);
+    } finally {
+      engine._broadcastEvent('play_assault_swarm', { phase: 'end' });
     }
     engine.sync();
     return true;
@@ -155,3 +133,52 @@ module.exports = {
     return undefined;
   },
 };
+
+/** „Your opponent then has to discard 2 cards or the Creature is defeated." — Wahl und Ausführung samt Bild (Krieger verschleppen die Karten). */
+async function entscheideUndFuehreAus(engine, pi, gegner, ziel, creatureName) {
+  const gs = engine.gs;
+  const oppPs = gs.players[gegner];
+  const handGroesse = (oppPs?.hand || []).length;
+  let wahl = OPT_FALL;
+  if (handGroesse >= DISCARD_COUNT) {
+    const antwort = await engine.promptGeneric(gegner, {
+      type: 'optionPicker',
+      title: CARD_NAME,
+      triggerCardName: CARD_NAME,
+      showCard: creatureName,
+      description: `${CARD_NAME} negated the effect of ${creatureName}. Discard ${DISCARD_COUNT} cards, or ${creatureName} is defeated.`,
+      options: [
+        { id: OPT_DISCARD, label: `Discard ${DISCARD_COUNT} cards`, description: `Choose ${DISCARD_COUNT} cards from your hand to discard.`, color: '#e0b040' },
+        { id: OPT_FALL, label: `Let ${creatureName} fall`, description: `${creatureName} is defeated.`, color: '#e04040' },
+      ],
+      cancellable: false,
+      _cpuOptionId: cpuWahl(engine, gegner, ziel),
+    });
+    wahl = antwort?.optionId === OPT_DISCARD ? OPT_DISCARD : OPT_FALL;
+  }
+
+  if (wahl === OPT_DISCARD) {
+    // Die Krieger laufen zur Hand und warten dort; jede abgeworfene Karte tragen sie (je drei) zum Ablagestapel (`flightStyle: 'assault'`).
+    engine._broadcastEvent('play_assault_swarm', { phase: 'hand', handOwner: gegner });
+    await engine._delay(HAND_MS);
+    const abgeworfen = await engine.actionPromptForceDiscard(gegner, DISCARD_COUNT, {
+      title: CARD_NAME, source: CARD_NAME, sourceOwner: pi, flightStyle: 'assault',
+      description: `Discard ${DISCARD_COUNT} cards, or ${creatureName} is defeated.`,
+    });
+    const n = Array.isArray(abgeworfen) ? abgeworfen.length : 0;
+    if (n > 0) await engine._delay(TRAG_MS);   // die letzte Karte ist noch unterwegs
+    engine.log('assault_teocuilatl', {
+      player: gs.players[pi]?.username, negated: creatureName, owner: gegner, choice: 'discard', discarded: n,
+    });
+  } else {
+    // Die Krieger heben die Karte der Creature auf und tragen sie zum Ablage- bzw. Gelöscht-Stapel (Ziel bestimmt die Engine).
+    if (ziel.zone === 'support' && !ziel._deathResolved) {
+      await engine.actionDestroyCard({ name: CARD_NAME, owner: pi }, ziel, { flightStyle: 'assault' });
+      if (ziel.zone !== 'support') await engine._delay(TRAG_MS);
+    }
+    engine.log('assault_teocuilatl', {
+      player: gs.players[pi]?.username, negated: creatureName, owner: gegner,
+      choice: handGroesse >= DISCARD_COUNT ? 'fall' : 'forced_fall',
+    });
+  }
+}
