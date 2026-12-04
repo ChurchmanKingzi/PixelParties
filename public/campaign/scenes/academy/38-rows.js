@@ -1030,11 +1030,11 @@ scene("chat_sammy_ferry", {
       ] },
       { text: "\"Do you know the two on the benches behind us?\"", when: (s)=>!s.flags["chat_sammy_ferry_3"], steps: [
         { when: (s)=>!s.flags["met_tobias"] && !s.flags["met_dmitri"], show: ["tobias", "dmitri"] },
-        { when: (s)=>!s.flags["met_tobias"] && !s.flags["met_dmitri"], text: "On the middle bench a broad boy with a broken nose is sitting with his hands in his pockets. On the bench nearest the bow somebody long is laid out flat under a gray blanket." },
+        { when: (s)=>!s.flags["met_tobias"] && !s.flags["met_dmitri"], text: "On the middle bench a black-haired boy with a broken nose is sitting with his hands in his pockets. On the bench nearest the bow somebody long is laid out flat under a gray blanket." },
         { when: (s)=>!!s.flags["met_tobias"] && !s.flags["met_dmitri"], show: ["tobias", "dmitri"] },
         { when: (s)=>!!s.flags["met_tobias"] && !s.flags["met_dmitri"], text: "On the middle bench Tobias is sitting with his hands in his pockets. On the bench nearest the bow somebody long is laid out flat under a gray blanket." },
         { when: (s)=>!s.flags["met_tobias"] && !!s.flags["met_dmitri"], show: ["tobias", "dmitri"] },
-        { when: (s)=>!s.flags["met_tobias"] && !!s.flags["met_dmitri"], text: "On the middle bench a broad boy with a broken nose is sitting with his hands in his pockets. On the bench nearest the bow Dmitri is laid out flat under his gray blanket." },
+        { when: (s)=>!s.flags["met_tobias"] && !!s.flags["met_dmitri"], text: "On the middle bench a black-haired boy with a broken nose is sitting with his hands in his pockets. On the bench nearest the bow Dmitri is laid out flat under his gray blanket." },
         { when: (s)=>!!s.flags["met_tobias"] && !!s.flags["met_dmitri"], show: ["tobias", "dmitri"] },
         { when: (s)=>!!s.flags["met_tobias"] && !!s.flags["met_dmitri"], text: "On the middle bench Tobias is sitting with his hands in his pockets. On the bench nearest the bow Dmitri is laid out flat under his gray blanket." },
         { say: "rowan", text: "\"Do you know the two on the benches behind us?\"" },
@@ -1110,7 +1110,7 @@ scene("chat_sammy_ferry", {
 scene("ferry_tobias", {
   steps: [
     { when: (s)=>!!s.flags["met_tobias"], jump: "again" },
-    { text: "On the middle bench of the fore deck a broad boy with a broken nose is sitting with his boots crossed and his hands in his pockets, a gray hood hanging down over the plain collar of his red jacket." },
+    { text: "On the middle bench of the fore deck a black-haired boy with a broken nose is sitting with his boots crossed and his hands in his pockets, a gray hood hanging down over the plain collar of his red jacket." },
     { text: "A yard along the same bench lies a deck box: silver, engraved, the kind with a clasp. He is not looking at it so thoroughly that it amounts to a conversation." },
     { say: "tobias", alias: "Boy with a broken nose", text: "\"Not mine.\" He has not turned his head. \"Before you ask. Lad with a blue collar put it down to tie his shoe, twenty minutes back, and walked off with both laces done.\"" },
     { choice: [
@@ -1922,7 +1922,7 @@ scene("row_b6", {
     { jump: "tobias_done" },
     { label: "tobias_new" },
     { show: "tobias" },
-    { text: "A broad boy with a broken nose is sitting on the step with a gray hoodie under his red jacket and his hands in his pockets." },
+    { text: "A black-haired boy with a broken nose is sitting on the step with a gray hoodie under his red jacket and his hands in his pockets." },
     { say: "tobias", alias: "Boy with a broken nose", text: "\"Tobias.\"" },
     { text: "He does not take his hands out of his pockets. He gives you a once-over so smooth you would not know it was a once-over." },
     { say: "tobias", alias: "Boy with a broken nose", text: "\"Nice jacket. It's new. Standard issue. Thought so.\"" },

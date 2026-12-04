@@ -31,7 +31,7 @@ const MAGNUS_WAGER = WAGER("magnus", "ferry_magnus", {
 scene("ferry_magnus", {
   steps: [
     { when: (s)=>!!s.flags["met_magnus"], jump: "again" },
-    { text: "Two benches back from the card table, a wiry boy with slicked ginger hair has a tablet balanced on his knee and a stylus in his teeth. His sneakers are white, expensive, and still creased from the box." },
+    { text: "Two benches back from the card table, a broad-shouldered blond boy, sprawled across the bench as if he had booked it, has a tablet balanced on his knee and a stylus in his teeth. His sneakers are white, expensive, and still creased from the box." },
     { text: "He is keeping score of the table. At the end of every round his thumb comes down and his lips move on the numbers. Nobody asked him to. Nobody at the table knows he is there." },
     { text: "He has looked at you twice since you came down the stairs. Once, and then again, the way you check a figure." },
     { think: "I don't know him. I'm sure I don't know him." },
@@ -111,9 +111,9 @@ scene("ferry_magnus", {
       { text: "\"If I passed, I thought you were holding the answer. Were you?\"", steps: [
         { say: "rowan", text: "\"If I passed, I thought you were holding the answer. Were you?\"" },
         { say: "magnus", text: "\"I was.\" It comes out before he can stop it. \"You could not have known that.\"" },
-        { say: "rowan", text: "\"People who are holding one stop looking at their hand. I'd guess you hadn't looked at yours in a while.\"" },
-        { text: "He looks down at the tablet. Then, very slowly, as if it might be watching, at his own left hand." },
-        { say: "magnus", text: "\"Two years. And it was my *hand*.\"" },
+        { say: "rowan", text: "\"People who are holding one stop thinking on their own turns. You'd been playing yours in two seconds flat, every turn, for a while. You weren't deciding anything. You were waiting.\"" },
+        { text: "He looks down at the tablet, at the column of turn times beside every game, as if it might be watching him back." },
+        { say: "magnus", text: "\"Two years. And it was my *clock*.\"" },
         LEARN("magnus_x_hand_tell"),
         AFF("magnus", 2, "Answered the real question")
       ] },
@@ -250,7 +250,7 @@ scene("chat_magnus", {
         { say: "magnus", text: "\"Off the ladder. I take the three best lists of the week and look for what all three lose to.\" He does not look up. \"It is not creativity. It is arithmetic.\"" },
         { say: "magnus", text: "\"I dropped the last one yesterday. Its win rate fell under fifty-eight. I am not married to cardboard.\"" },
         LEARN("magnus_2"),
-        { say: "magnus", text: "\"And you?\" The pale eyes come up, quick. \"Do you pick by the numbers?\"" },
+        { say: "magnus", text: "\"And you?\" The green eyes come up, quick. \"Do you pick by the numbers?\"" },
         { choice: [
           { text: "\"No. Same deck for two years. I've never changed it.\"", steps: [
             { say: "rowan", text: "\"No. Same deck for two years. I've never changed it.\"" },
