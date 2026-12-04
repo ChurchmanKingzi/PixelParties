@@ -30,7 +30,7 @@ const PP_BF_FELDER = ['stein', 'sand', 'tempel', 'hof', 'kristall', 'mosaik'];  
 // ★ Kampagnen-Felder (4.12.2026): Kampagnen-Duelle (`isCampaign`) stehen nie auf den neutralen Feldern, sondern auf einem Ort der Geschichte.
 // Die Academy schickt beim Duellstart `arena` (aus dem Szenenbild, academy/src/game-bridge.js `ARENA_FUER_BG`, oder ausdrücklich am Duell-Schritt);
 // der Server reicht es als `campaignArena` durch. Ohne (oder mit unbekanntem) Wert: der Duell-Tisch. Gebacken von scripts/kampffelder/kampagne.py.
-const PP_BF_KAMPAGNE = ['schiffsdeck', 'dueltisch', 'stranddecke', 'holoarena', 'bettdecke', 'rasen'];
+const PP_BF_KAMPAGNE = ['schiffsdeck', 'dueltisch', 'stranddecke', 'holoarena', 'bettdecke', 'rasen', 'lagerfeuer'];
 const PP_BF_KAMPAGNE_STANDARD = 'dueltisch';
 const PP_BF_TW = 192, PP_BF_TH = 100, PP_BF_EW = 30;
 const PP_BF_F = 2;                                                                    // Leinwandauflösung = Bildschirm / F

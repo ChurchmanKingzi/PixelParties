@@ -1703,7 +1703,7 @@ scene("table_rowan_vs_inya", {
     { flag: "gideon_scouts_rowan" },
     WITNESS(["gideon", "inya", "tomi", "magnus"], "rowan_deck"),
     {
-      duel: "table_rowan_inya",
+      duel: "table_rowan_inya", arena: "dueltisch",
       opponent: "inya",
       opponentName: "Inya Bell",
       mustWin: false,
@@ -1833,7 +1833,7 @@ scene("table_challenge_gideon", {
     { flag: "gideon_scouts_rowan" },
     WITNESS(["gideon", "inya", "tomi", "magnus"], "rowan_deck"),
     {
-      duel: "table_gideon_rowan",
+      duel: "table_gideon_rowan", arena: "dueltisch",
       opponent: "gideon",
       opponentName: "Gideon Pryce",
       mustWin: false,

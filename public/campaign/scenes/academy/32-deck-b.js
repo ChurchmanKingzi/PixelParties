@@ -631,7 +631,7 @@ scene("ferry_branden", {
         { say: "rowan", text: "\"Do you want a game, Branden?\"" },
         { say: "branden", text: "\"A GAME! Finally somebody brave!\"" },
         { text: "He abandons the bucket without a backward glance." },
-        { duel: "ferry_branden", opponent: "branden", opponentName: "Branden Sunflower", mustWin: false,
+        { duel: "ferry_branden", arena: "schiffsdeck", opponent: "branden", opponentName: "Branden Sunflower", mustWin: false,
           onWin: [
             { say: "branden", text: "\"That doesn't count. That was a trial run. I'm the *national champion*, you got lucky, that's — hang on — what do you mean, *good game*?\"" },
             AFF("branden", 2, "Beat him fairly"),

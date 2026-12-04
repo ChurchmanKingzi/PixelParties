@@ -549,8 +549,95 @@ def rasen():
     return b, e, meta, {}
 
 
+# ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  7) LAGERFEUER — Bretter über Getränkekisten im Sand bei Nacht, Feuerschein; Rand: Feuerstelle, Treibholz, Kisten
+# ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+def lagerfeuer():
+    b = Bild(TW, TH)
+    sand, sand2, sand3 = '#5a4630', '#4a3826', '#7a5a38'
+    for y in range(TH):
+        for x in range(TW):
+            n = hsh(x, y, 71)
+            c = sand2 if n < bay(x, y) * 0.55 else sand
+            if n > 0.96:
+                c = sand3
+            b.set(x, y, c)
+    holz = ['#8a6b47', '#7d5f3e', '#96774f', '#6e5236']
+    dunkel, fuge, hell, glut = '#5b4128', '#2e1f14', '#b0915f', '#d98a3a'
+    X0, X1, BR = 32, 160, 16                              # acht Bretter längs, über die volle Höhe
+    for i in range((X1 - X0) // BR):
+        x0 = X0 + i * BR
+        basis = holz[int(hsh(i, 1, 72) * 4)]
+        for x in range(x0, x0 + BR):
+            for y in range(TH):
+                if x == x0 + BR - 1:
+                    c = fuge
+                else:
+                    c = basis
+                    n = hsh(x, y // 3, 73 + i)               # Maserung: kurze Läufe entlang y
+                    if n < 0.10:
+                        c = dunkel
+                    elif n > 0.93:
+                        c = hell
+                    if x == x0 and hsh(i, y, 74) > 0.4:
+                        c = hell                             # Lichtkante zum Feuer
+                b.set(x, y, c)
+        for ny in (18, 68):                                  # Nägel über den Kisten
+            b.set(x0 + 3, ny, fuge); b.set(x0 + BR - 5, ny, fuge)
+    for x in (X0 - 1, X1):                                   # Schattenkante im Sand
+        for y in range(TH):
+            b.set(x, y, '#2e1f14')
+    # Feuerschein: Bayer-Mischung warmer Töne auf den Brettern zur Mitte hin (kein Alpha)
+    for y in range(TH):
+        for x in range(X0, X1 - 1):
+            d = abs(x - 96) / 64.0
+            if bay(x, y) > 0.55 + d * 0.5 and b.get(x, y) not in ('#2e1f14',):
+                c = b.get(x, y)
+                b.set(x, y, '#b0915f' if c in ('#8a6b47', '#96774f') else ('#96774f' if c in ('#7d5f3e', '#6e5236') else c))
+    # Kerben und Brandflecken (Kartenspieler-Spuren)
+    for (x, y) in [(70, 30), (124, 78), (48, 84), (140, 22)]:
+        b.ellipse(x, y, 2.6, 1.8, '#3a2412'); b.set(x, y, '#5a3a1a')
+    for (x, y) in [(10, 20), (182, 64), (14, 80), (186, 12)]:   # Glutstücke im Sand
+        b.set(x, y, glut); b.set(x + 1, y, '#5a3a1a')
+
+    e = Bild(EW, TH, wrap=True)
+    for v in range(TH):
+        grenze = 12 + int(round(math.sin(v * 0.27) * 1.5 + hsh(2, v // 3, 75) * 2))
+        for u in range(0, grenze):
+            n = hsh(u, v, 76)
+            e.set(u, v, sand2 if n < bay(u, v) * 0.55 else sand)
+        e.set(grenze, v, '#2e1f14')
+    # Feuerstelle: Steinkreis mit Glut (Flamme kommt aus der Animation, flameE bei x 13, y 14)
+    for k in range(10):
+        w = k * math.pi / 5
+        sx, sy = 13 + math.cos(w) * 7, 17 + math.sin(w) * 5
+        e.ellipse(sx, sy, 2, 1.6, '#6e6e6e'); e.set(sx, sy - 1, '#9a9a9a')
+    e.ellipse(13, 17, 4.6, 3.2, '#3a2412'); e.ellipse(13, 17, 3.2, 2, '#d98a3a'); e.ellipse(13, 17, 1.6, 1, '#ffd61a')
+    for (u0, v0, u1, v1) in [(8, 18, 18, 14), (9, 14, 17, 19)]:   # Scheite
+        for t in range(11):
+            u, v = u0 + (u1 - u0) * t / 10, v0 + (v1 - v0) * t / 10
+            e.set(u, v, '#5a3a1a')
+    # Getränkekiste (blau, mit Flaschenhälsen)
+    e.rect(6, 40, 22, 52, '#2b4a7a'); e.rect(6, 40, 22, 41, '#4a6aa8'); e.rect(6, 51, 22, 52, '#1f2a3a')
+    for u in range(8, 21, 4):
+        e.rect(u, 37, u + 2, 40, '#3a6a3a'); e.set(u, 36, '#c5b7a0')
+    # Treibholz
+    for t in range(16):
+        e.set(5 + t, 66 + (t // 5), '#a89370'); e.set(5 + t, 67 + (t // 5), '#7a6a4a')
+    e.set(9, 65, '#c5b7a0'); e.set(16, 68, '#5b4a2c')
+    # Becher und Kartenschachtel
+    e.rect(8, 82, 13, 89, '#c8323a'); e.rect(8, 82, 13, 83, '#e8dcc8')
+    e.rect(15, 86, 22, 91, '#2b2b2b'); e.rect(16, 87, 21, 90, '#ffd61a')
+    meta = {"dim": {"rand": 0.2}, "ew": EW, "tile": TW, "kampagne": True,
+            "anim": [{"t": "flameE", "x": 13, "y": 14},
+                     {"t": "sparksE", "n": 4, "x": 13, "y": 12, "rise": 22},
+                     {"t": "dust", "n": 16, "phone": 0, "y0": 4, "y1": 96, "speed": 0.8, "dir": -1, "cols": ["#ffd61a", "#ee6428", "#d98a3a"]},
+                     {"t": "glintAt", "pts": [[10, 20], [182, 64], [14, 80], [186, 12]], "cols": ["#ffd61a", "#ee6428"]}]}
+    return b, e, meta, {}
+
+
 FELDER = {'schiffsdeck': schiffsdeck, 'dueltisch': dueltisch, 'stranddecke': stranddecke,
-          'holoarena': holoarena, 'bettdecke': bettdecke, 'rasen': rasen}
+          'holoarena': holoarena, 'bettdecke': bettdecke, 'rasen': rasen, 'lagerfeuer': lagerfeuer}
 
 
 def _lum(bild):

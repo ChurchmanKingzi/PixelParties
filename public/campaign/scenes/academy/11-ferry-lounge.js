@@ -447,7 +447,7 @@ scene("inya_rematch", {
     { label: "next_6" },
     { label: "end_5" },
     {
-      duel: "ferry_inya",
+      duel: "ferry_inya", arena: "dueltisch",
       opponent: "inya",
       opponentName: "Inya Bell",
       mustWin: false,

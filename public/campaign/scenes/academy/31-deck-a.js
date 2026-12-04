@@ -882,7 +882,7 @@ scene("ferry_ed", {
       { text: "\"Sure, let's play. On a bench, with both feet on the deck.\"", when: (s)=>!s.flags["flag_ed_game"], steps: [
         { say: "rowan", text: "\"Sure, let's play. On a bench, with both feet on the deck.\"" },
         { say: "ed", text: "\"Fine, fine! Both feet! Mostly!\"" },
-        { duel: "ferry_ed", opponent: "ed", opponentName: "Ed Venture", mustWin: false,
+        { duel: "ferry_ed", arena: "schiffsdeck", opponent: "ed", opponentName: "Ed Venture", mustWin: false,
           onWin: [
             { say: "ed", text: "\"Ha! Whoa! You did a thing with the lightning! I didn't see that thing coming. Do it again! Not now. Now I'm dead. But some time!\"" },
             AFF("ed", 2, "Loved the loss")

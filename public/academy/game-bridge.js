@@ -153,16 +153,18 @@
   // kann es mit `arena: "<id>"` selbst festlegen. Nicht aufgeführte Bilder (Lounges, Cafés, Klassenräume …) → Duell-Tisch (Standard des Spiels).
   const ARENA_FUER_BG = {
     schiffsdeck: ['ferry_deck', 'ferry_stern', 'ferry_bridge', 'ferry_dock', 'harbor', 'boathouse', 'fish_market', 'lighthouse'],
-    stranddecke: ['commons_beach', 'commons_shore', 'beach_cove', 'north_shore', 'tide_pools', 'islet', 'reef', 'bonfire_pit', 'campsite', 'sea_cave'],
+    stranddecke: ['commons_beach', 'commons_shore', 'beach_cove', 'north_shore', 'tide_pools', 'islet', 'reef', 'sea_cave'],
+    lagerfeuer: ['bonfire_pit', 'campsite'],
     holoarena: ['great_arena', 'trial_dome', 'trial_domes_plaza', 'duel_terraces', 'broadcast_studio', 'arcade', 'gym', 'design_lab'],
     bettdecke: ['umbra_room9', 'rare_room', 'spectral_suite', 'infirmary_ward'],
     rasen: ['quad', 'orchard', 'workshops_green', 'rare_hall_green', 'campus_south_walk', 'festival_grounds', 'hollow_field', 'ruins_field',
-      'jungle_trail', 'waterfall', 'cliff_path', 'headland', 'main_gate', 'night_path', 'observatory_path', 'rooftop_garden', 'greenhouse'],
+      'jungle_trail', 'rope_bridge', 'ruin_gate', 'waterfall', 'cliff_path', 'headland', 'main_gate', 'night_path', 'observatory_path', 'rooftop_garden', 'greenhouse'],
   };
   const arenaFuer = (step) => {
     if (step && step.arena) return step.arena;
-    let bg = null; try { bg = (typeof curBg !== 'undefined' && curBg) || (W.locations[S.location] || {}).background || null; } catch (e) {}
-    for (const id of Object.keys(ARENA_FUER_BG)) if (ARENA_FUER_BG[id].indexOf(bg) >= 0) return id;
+    // Erst das gezeigte Szenenbild, dann das Bild des Orts (ein Sonderbild wie „@…“ soll den Ort nicht verdecken)
+    let bilder = []; try { bilder = [typeof curBg !== 'undefined' ? curBg : null, (W.locations[S.location] || {}).background]; } catch (e) {}
+    for (const bg of bilder) if (bg) for (const id of Object.keys(ARENA_FUER_BG)) if (ARENA_FUER_BG[id].indexOf(bg) >= 0) return id;
     return 'dueltisch';
   };
 

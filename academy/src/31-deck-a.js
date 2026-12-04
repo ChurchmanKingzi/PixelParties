@@ -878,7 +878,7 @@ scene("ferry_ed", {
       { text: "\"Sure, let's play. On a bench, with both feet on the deck.\"", when: (s)=>!s.flags["flag_ed_game"], steps: [
         { say: "rowan", text: "\"Sure, let's play. On a bench, with both feet on the deck.\"" },
         { say: "ed", text: "\"Fine, fine! Both feet! Mostly!\"" },
-        { duel: "ferry_ed", opponent: "ed", opponentName: "Ed Venture", mustWin: false,
+        { duel: "ferry_ed", arena: "schiffsdeck", opponent: "ed", opponentName: "Ed Venture", mustWin: false,
           onWin: [
             { say: "ed", text: "\"Ha! Whoa! You did a thing with the lightning! I didn't see that thing coming. Do it again! Not now. Now I'm dead. But some time!\"" },
             AFF("ed", 2, "Loved the loss")
@@ -1304,7 +1304,7 @@ scene("ferry_georgie", {
       { text: "Play her.", steps: [
         { text: "The moment the first card is in her hand, the hunch goes out of her shoulders. She sets the plush dragon on the planks at her elbow, facing the board." },
         { say: "georgie", text: "\"Shuffle, please. Thoroughly. Then we begin.\"" },
-        { duel: "ferry_georgie", opponent: "georgie", opponentName: "Georgie Santa", mustWin: false,
+        { duel: "ferry_georgie", arena: "schiffsdeck", opponent: "georgie", opponentName: "Georgie Santa", mustWin: false,
           onWin: [
             { text: "Georgie stares at the board for a long time, completely still." },
             { say: "georgie", text: "\"…You didn't attack on turn three. I thought you'd attack on turn three.\" A pause. \"I was really scared you'd notice that I had nothing.\"" },

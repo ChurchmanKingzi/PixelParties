@@ -389,7 +389,7 @@ scene("georgie_game", {
         TELL("georgie", "rowan_x_prize_deck"),
         { flag: "rowan_commons_seen" },
         { flag: "deck_remark_georgie" },
-        { duel: "ferry_georgie", opponent: "georgie", opponentName: "Georgie Santa", mustWin: false,
+        { duel: "ferry_georgie", arena: "schiffsdeck", opponent: "georgie", opponentName: "Georgie Santa", mustWin: false,
           onWin: [
             { text: "Georgie stares at the board for a long time, completely still." },
             { say: "georgie", text: "\"…You didn't attack on turn three. I thought you'd attack on turn three.\" A pause. \"I was really scared you'd notice that I had nothing.\"" },
