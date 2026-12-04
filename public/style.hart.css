@@ -1,4 +1,4 @@
-/* PP-HART-GEBACKEN 07f85b5be23dbb39 — ERZEUGT von scripts/hart/build-css.js aus style.css (pixel-hart.js vorab angewandt) — nicht von Hand ändern. */
+/* PP-HART-GEBACKEN 4a2c851519787f23 — ERZEUGT von scripts/hart/build-css.js aus style.css (pixel-hart.js vorab angewandt) — nicht von Hand ändern. */
 .pp-hart-gebacken { --pp-hart: 1; }
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&display=swap');
 
@@ -12480,8 +12480,8 @@ body:has(.modal-overlay) { --pz-tooltip-z: 10086; }
   pointer-events: auto;
 }
 .badge-spalte-rechts .buff-column { display: contents; }
-/* Puzzle-Editor: Zähler eines Helden — größer als am Brett (die Editor-Karte ist klein) und ohne Zeigerfang: der Hero-Tooltip (mit den Zählern neben ATK) bleibt beim Überfahren stehen. */
-.pz-zaehler-unten > .head-counter-badge { font-size: calc(11px * var(--board-scale)); padding: 1px 4px; pointer-events: none; }
+/* Puzzle-Editor: Zähler eines Helden — größer als am Brett (die Editor-Karte ist klein) mit eigenem Text am Cursor; den Hero-Tooltip (Zähler neben ATK) löst der Container zusätzlich aus (app-puzzle.jsx). */
+.pz-zaehler-unten > .head-counter-badge { font-size: calc(11px * var(--board-scale)); padding: 1px 4px; pointer-events: auto; }
 .pz-zaehler-unten > .head-counter-badge .head-counter-icon { font-size: calc(13px * var(--board-scale)); }
 .badge-zaehler { order: -1; }
 /* ★ ZÄHLER UNTEN (Als Vorgabe 4.12.): die Zähler eines Helden (Serket, Logan, Siphem, Carris …) stehen in einer Reihe UNTEN auf der Karte, zwischen der

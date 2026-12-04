@@ -470,7 +470,11 @@ function CounterBadges({ source, defs, unten }) {
   const shown = defs.filter(d => (source[d.key] || 0) > 0);
   if (shown.length === 0) return null;
   return (
-    <div className={unten ? 'pz-zaehler-unten' : undefined} style={unten ? {
+    <div className={unten ? 'pz-zaehler-unten' : undefined}
+      // HELDEN: die Zähler nehmen den Zeiger an (eigener Text am Cursor, wie im Duell); den Tooltip der Heldenkarte löst der Container zusätzlich aus — beide stehen gleichzeitig da.
+      onMouseEnter={unten ? (e) => { const k = e.currentTarget.parentElement?.querySelector('.board-card'); if (k?._ppTip && window._boardTooltipSetter) window._boardTooltipSetter(k._ppTip); } : undefined}
+      onMouseLeave={unten ? () => { window._boardTooltipSetter?.(null); } : undefined}
+      style={unten ? {
       // HELDEN (wie im Spiel, `.badge-zaehler-unten`): eine Reihe UNTEN mittig, zwischen Figur und HP/ATK — oben rechts verdeckt sie die Figur.
       position: 'absolute', left: 2, right: 2, bottom: 'calc(19px * var(--board-scale))', zIndex: 8,
       display: 'flex', flexFlow: 'row wrap-reverse', alignItems: 'flex-end', justifyContent: 'center', gap: 2,
@@ -485,7 +489,9 @@ function CounterBadges({ source, defs, unten }) {
     }}>
       {shown.filter(d => !d.row).map(d => (
         <div key={d.key} className="head-counter-badge"
-          title={`${d.label}: ${source[d.key]}`}
+          title={unten ? undefined : `${d.label}: ${source[d.key]}`}
+          onMouseEnter={unten ? (e) => window.showGameTooltip?.(e, `${d.label}: ${source[d.key]}`) : undefined}
+          onMouseLeave={unten ? () => window.hideGameTooltip?.() : undefined}
           style={{ position: 'static' }}>
           <span className="head-counter-icon">{d.icon}</span>
           {!d.boolean && <span className="head-counter-num">{d.stufe ? 'Lv ' : '×'}{source[d.key]}</span>}
@@ -494,7 +500,9 @@ function CounterBadges({ source, defs, unten }) {
       {/* v708 (Puppets): Luck/Preserve nebeneinander in EINER Zeile. */}
       {shown.some(d => d.row === 'puppet') && (
         <div className="head-counter-badge" style={{ position: 'static', display: 'flex', gap: 4 }}
-          title={shown.filter(d => d.row === 'puppet').map(d => `${d.label}: ${source[d.key]}`).join(' · ')}>
+          title={unten ? undefined : shown.filter(d => d.row === 'puppet').map(d => `${d.label}: ${source[d.key]}`).join(' · ')}
+          onMouseEnter={unten ? (e) => window.showGameTooltip?.(e, shown.filter(d => d.row === 'puppet').map(d => `${d.label}: ${source[d.key]}`).join(' · ')) : undefined}
+          onMouseLeave={unten ? () => window.hideGameTooltip?.() : undefined}>
           {shown.filter(d => d.row === 'puppet').map(d => (
             <span key={d.key} style={{ display: 'inline-flex', alignItems: 'center' }}>
               <span className="head-counter-icon">{d.icon}</span>
