@@ -316,3 +316,20 @@ test('Assault Eagle: die Antwort (Retaliation) des Gegners bleibt — der Infigh
   assert.deepEqual(fragen[0], { p: 0, max: 1 });
   assert.equal(fragen[1].p, 0, 'die Antwort wählt der Infighting-Spieler (der Gegner des Adlerbesitzers)');
 });
+
+test('Future Tech Mech unter Infighting: gezählt werden die Kopien in der Ablage des KONTROLLEURS, nicht die des Infighting-Spielers', async () => {
+  const lauf = async (ablageBesitzer, ablageInfighter) => {
+    const t = neu(['Future Tech Mech', 'Archer']);
+    t.gs.players[1].discardPile = Array(ablageBesitzer).fill('Future Tech Mech');
+    t.gs.players[0].discardPile = Array(ablageInfighter).fill('Future Tech Mech');
+    let fragen = 0, treffer = 0;
+    t.e._getCpuTargetResponse = async (ziele) => { fragen++; return [ziele[0].id]; };
+    t.e.actionDealCreatureDamage = async () => { treffer++; return {}; };   // zählt die Schüsse, ohne dass die Creature stirbt
+    await S.hooks.onPlay(ctxFuer(t.e, t.gs, () => eintrag(t.inst[0])));
+    return { fragen, treffer };
+  };
+  const a = await lauf(2, 0);   // Besitzer: 2 Kopien → 3 Schüsse; Infighting-Spieler: 0
+  const b = await lauf(0, 5);   // Besitzer: 0; Infighting-Spieler: 5 → nur der Grundschuss
+  assert.deepEqual(a, { fragen: 1, treffer: 3 });
+  assert.deepEqual(b, { fragen: 1, treffer: 1 });
+});
