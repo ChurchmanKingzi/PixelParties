@@ -16,7 +16,7 @@
 //    Der Auftrag ist ein reiner Datensatz in `gs._expeditionen` (überlebt Snapshot/Restore, hängt an keiner Karteninstanz) und wird von der Engine am Zugende
 //    in `faelligAbarbeiten` abgearbeitet (eigenes Fangnetz, wie Hand of Death / Zwei).
 //  • BILD (Ansturm): am Ende rast jede zurückgeschickte Creature als Karte aus dem DECK ihres Besitzers (der Auftrag merkt Name + Deck, die Karte liegt dort längst nicht mehr oben) in schneller Folge
-//    (140 ms Takt) ins Ziel, jede mit eigenem Pixelart-Aufprall (`udp_land`); dann erst erscheint der Schaden. Client: `play_ram_animation` mit `sourceDeck`, Klasse `.ram-deck` (style.css).
+//    (45 ms Takt, Salve) ins Ziel, jede mit eigenem Pixelart-Aufprall (`udp_land`); dann erst erscheint der Schaden. Client: `play_ram_animation` mit `sourceDeck`, Klasse `.ram-deck` (style.css).
 //  • Ist der Wirker-Held beim Fälligwerden besiegt oder handlungsunfähig (Frozen/Stunned/Webbed), kann die Attack nicht ausgeführt werden: sie verfällt samt Ziehen.
 // ═══════════════════════════════════════════
 
@@ -63,10 +63,10 @@ async function faelligAbarbeiten(engine) {
 /**
  * ANSTURM: jede zurückgeschickte Creature rast — als Karte aus dem DECK ihres Besitzers (auch wenn sie dort längst nicht mehr oben liegt) — in schneller Folge ins Ziel;
  * jede mit eigenem Pixelart-Aufprall (`udp_land`). Der Client kennt `play_ram_animation` mit `sourceDeck`; die Karte prallt bei 12 % der Dauer auf, der Aufprall wird zeitgleich geschickt
- * (Brett-Animationen stehen ~100 ms nach dem Ereignis, der Aufprall der Karte bei 12 % von RAMM_MS ≈ 84 ms).
+ * (Brett-Animationen stehen ~100 ms nach dem Ereignis, der Aufprall der Karte bei 12 % von RAMM_MS ≈ 60 ms).
  */
-const RAMM_MS = 700;
-const TAKT_MS = 140;
+const RAMM_MS = 500;
+const TAKT_MS = 45;
 async function ansturm(engine, e, target) {
   const karten = Array.isArray(e.karten) && e.karten.length ? e.karten : Array.from({ length: e.n }, () => ({ name: 'Creature', deck: e.pi }));
   const zoneSlot = target.type === 'hero' ? -1 : target.slotIdx;
