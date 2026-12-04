@@ -17,7 +17,7 @@ scene("ferry_gideon", {
     { label: "seen" },
     { when: (s)=>!!s.flags["gideon_talked"], jump: "again" },
     { flag: "gideon_talked" },
-    { text: "Up close, he is smaller than you expected. Pale, black hair slicked flat, a thin smile that does not reach gray eyes. His jacket is spotless, his collar starched, white and gold." },
+    { text: "Up close, he is smaller than you expected. Pale, blue-black hair combed flat to his eyebrows, a thin smile that does not reach gray eyes. His jacket is spotless, his collar starched, white and gold." },
     { text: "The white gloves lie folded beside the deck, thumbs aligned. He does not look up. He squares the cards against the felt." },
     LEARN("gideon_1"),
     { when: (s)=>!!s.flags["met_gideon"], jump: "known" },

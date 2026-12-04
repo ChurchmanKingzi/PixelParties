@@ -8,32 +8,33 @@ Tarleinn the Traveler
 Treasure Huntress Semi
 
 == MAIN DECK ==
+1x Beer
 1x Boiling Oil
 1x Booby Trap
-3x Burning Finger
+4x Burning Finger
 2x Cataclysm
 2x Cloud in a Bottle
 2x Dark Gear
 9x Destruction Magic
 1x Elixir of Mana
 1x Fire Bomb
-2x Firewall
+1x Firewall
 2x Flashbang
-3x Gathering Storm
+2x Gathering Storm
 2x Homerun!
 1x Horn in a Bottle
 6x Leadership
 2x Lifeforce Howitzer
-3x Magic Arrows
+4x Magic Arrows
 2x Magnetic Glove
 1x Resuscitation Potion
-2x Rockfall
+3x Rockfall
 1x Snow Cannon
 2x Tarleinn's Floating Island
-2x Tea
+1x Tea
 1x The White Eye
 2x The Yeeting
-2x Treasure Hunter's Backpack
+1x Treasure Hunter's Backpack
 2x Wheels
 
 == POTION DECK ==
