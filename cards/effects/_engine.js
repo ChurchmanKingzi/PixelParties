@@ -23027,6 +23027,38 @@ this._deathWatch = (this._deathWatchStack || []).length
     this.sync();
   }
 
+  /**
+   * „Increase its level by N until the end of the turn" (Unwarranted Burst of Courage): wie `actionChangeLevel`, aber die ERHOEHUNG faellt am Zugende wieder ab.
+   * Der wirklich angewandte Betrag (Slime Rancher & Co. aendern `delta` im BEFORE-Hook) steht an der Instanz (`counters._levelBisZugende`) und wird in `switchTurn` zurueckgenommen
+   * (`_zugendeLevelZurueck`); mehrere Erhoehungen im selben Zug summieren sich. Liefert den angewandten Betrag (0 = verhindert).
+   */
+  async levelBisZugende(inst, delta, opts = {}) {
+    if (!inst || !(delta > 0)) return 0;
+    const vorher = inst.counters.level || 0;
+    await this.actionChangeLevel(inst, delta, opts);
+    const gewonnen = (inst.counters.level || 0) - vorher;
+    if (gewonnen > 0) inst.counters._levelBisZugende = (inst.counters._levelBisZugende || 0) + gewonnen;
+    return Math.max(0, gewonnen);
+  }
+
+  /** Zugende: alle befristeten Level-Erhoehungen (`levelBisZugende`) von den Instanzen nehmen. Kein Hook-Weg (BEFORE_LEVEL_CHANGE wuerde den Abzug verfaelschen) — direkte Ruecknahme mit Zahl-Popup. */
+  _zugendeLevelZurueck() {
+    let geaendert = false;
+    for (const inst of this.cardInstances) {
+      const b = inst.counters?._levelBisZugende;
+      if (!b) continue;
+      delete inst.counters._levelBisZugende;
+      inst.counters.level = (inst.counters.level || 0) - b;
+      if (inst.counters.level === 0) delete inst.counters.level;
+      geaendert = true;
+      if (inst.zone === 'support') {
+        this.log('level_change', { card: inst.name, owner: inst.owner, delta: -b, newLevel: inst.counters.level || 0 });
+        this._broadcastEvent('level_change', { cardName: inst.name, owner: inst.owner, heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot, delta: -b, newLevel: inst.counters.level || 0 });
+      }
+    }
+    if (geaendert) this.sync();
+  }
+
   // ─── CREATURE NEGATION ──────────────────
 
   /**
@@ -30437,6 +30469,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!_uebersprungen) {   // W68a: Zusatzaktionen/Zugende-Löschungen („At the end of its owner's next turn …") warten auf das Ende eines echten Zuges
       this._expireTurnEndAdditionalActions();
       await this._zugendeLoeschungenAusfuehren();   // v1307 (Crum)
+      this._zugendeLevelZurueck();                  // „until the end of the turn": befristete Level-Erhoehungen fallen ab (Unwarranted Burst of Courage)
     }
 
     // Geliehene Identitaeten fallen ab (Future Tech Copy Device).
@@ -57922,6 +57955,10 @@ this._deathWatch = (this._deathWatchStack || []).length
       const bonus = this._getLetheStampBonus(playerIdx, cardData.name, pileSide);
       if (bonus > 0) raw += bonus;
     }
+
+    // (4b) ★ Level-Aenderung der BRETT-Instanz (`inst.counters.level`: Rocky Slime, Unwarranted Burst of Courage …). Wer die Stufe einer Kreatur auf dem Brett mit der Instanz liest (Garius, Betrayal,
+    // Capture, Diplomacy, Explosion Toss …), sieht damit ihr AKTUELLES Level, nicht das gedruckte — wie `kreaturLevelJetzt`. Hand-/Stapelkarten (andere Zone) bleiben unberuehrt.
+    if (opts.inst && opts.inst.zone === 'support' && opts.inst.counters?.level) raw = Math.max(0, raw + opts.inst.counters.level);
 
     // (5) Generic per-instance reducer hooks. Forward `opts` so per-zone
     // reducers (e.g. "level in your hand" only) can skip pile evaluations.
