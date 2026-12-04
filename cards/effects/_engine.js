@@ -5717,7 +5717,10 @@ class GameEngine {
           }
           for (const [ownerStr, group] of Object.entries(byOwner)) {
             const owner = parseInt(ownerStr);
-            if (owner === pi) continue; // Own heroes — untargetable doesn't block self-targeting
+            if (owner === pi) {   // Own heroes — untargetable doesn't block self-targeting; nur harte Eigenwahl-Sperren (Jack, `heroBlocksOwnChoice`)
+              for (const t of group) if (!t.ineligible && engine.heroBlocksOwnChoice(t.owner, t.heroIdx, { sourceData: cardInstance?.name ? engine._getCardDB()[cardInstance.name] : null, cardName: cardInstance?.name || null, chooserIdx: pi, ignoreUntargetable: config.ignoreUntargetable })) untargetableIds.add(t.id);
+              continue;
+            }
             // Chuck (and any future Hero with `ignoresOppUntargetable: true`)
             // forces every Hero on its side to be a valid target for the
             // opponent, ignoring `untargetable` protections on its allies.
@@ -6374,7 +6377,10 @@ class GameEngine {
           }
           for (const [ownerStr, group] of Object.entries(byOwner)) {
             const owner = parseInt(ownerStr);
-            if (owner === pi) continue; // own side never filtered
+            if (owner === pi) {   // own side never filtered; nur harte Eigenwahl-Sperren (Jack, `heroBlocksOwnChoice`)
+              for (const t of group) if (!t.ineligible && engine.heroBlocksOwnChoice(t.owner, t.heroIdx, { sourceData: cardInstance?.name ? engine._getCardDB()[cardInstance.name] : null, cardName: cardInstance?.name || null, chooserIdx: pi, ignoreUntargetable: config.ignoreUntargetable })) untargetableIds.add(t.id);
+              continue;
+            }
             // Chuck (and any future Hero with `ignoresOppUntargetable: true`)
             // — same probe as the single-target path.
             let chuckActive = false;
@@ -9743,6 +9749,26 @@ class GameEngine {
       if (typeof script?.blocksTargetingAnywhere !== 'function') continue;
       try {
         if (script.blocksTargetingAnywhere(this.gs, this, { ...info, heroOwner, heroIdx }, inst)) return true;
+      } catch { /* eine defekte Karte darf das Zielen nicht sprengen */ }
+    }
+    return false;
+  }
+
+  /**
+   * ★ EIGENE WAHL (Jack, the Crooked Killer: „cannot be chosen by ANY cards or effects"): die Zielwaehler lassen die Seite des Waehlers sonst
+   * ungefiltert, `blocksTargeting` bindet sich ausserdem an den GEGNER des Kontrolleurs. Dieser Vertrag gilt nur fuer `_targetBlockers`-Eintraege
+   * und nur fuer Skripte mit `blocksOwnChoice(gs, engine, info)`; er kennt kein „anderes legales Ziel"-Ventil.
+   */
+  heroBlocksOwnChoice(heroOwner, heroIdx, info = {}) {
+    const hero = this.gs.players?.[heroOwner]?.heroes?.[heroIdx];
+    const liste = hero?._targetBlockers;
+    if (!Array.isArray(liste) || liste.length === 0) return false;
+    for (const eintrag of liste) {
+      if (!eintrag || (eintrag.untilTurn != null && this.gs.turn > eintrag.untilTurn)) continue;
+      const script = loadCardEffect(eintrag.card);
+      if (typeof script?.blocksOwnChoice !== 'function') continue;
+      try {
+        if (script.blocksOwnChoice(this.gs, this, { ...info, heroOwner, heroIdx, blocker: eintrag })) return true;
       } catch { /* eine defekte Karte darf das Zielen nicht sprengen */ }
     }
     return false;
@@ -36617,7 +36643,8 @@ this._deathWatch = (this._deathWatchStack || []).length
           damageType: config.damageType,
           source: config._quellObjekt,   // W30a: Stempel `treatedAsAttack` / Karteninstanz (Bamboo Staff: Fighting-Level des Traegers)
           allTargets: validTargets,
-        })) _geblockt.push(t);
+        })
+          || this.heroBlocksOwnChoice(t.owner, t.heroIdx, { sourceData: _srcData, cardName: _quelle, chooserIdx: playerIdx, damageType: config.damageType })) _geblockt.push(t);
       }
       for (const t of _geblockt) t.ineligible = true;
     }
