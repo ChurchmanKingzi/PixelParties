@@ -11,6 +11,8 @@
 //  2. Die Creature setzt ihren aktiven Effekt ein — für IHREN Kontrolleur („That Creature uses that effect": „du"/„Gegner", Deck, Gold und Schadensquelle bleiben seine, Einmal-Limit wird
 //     verbraucht) —, aber jede Zielwahl, in der Creatures wählbar sind, trifft der Spieler von Infighting, und zwar NUR unter den ANDEREN Creatures des Gegners (`engine.kreaturEffektMitFremderZielwahl`
 //     mit `nurKreaturen`; Weiche in `promptEffectTarget`). Wahlen ohne Creature-Ziel (Handkarten-Kosten, Heldenwahl, Ja/Nein, Modus) bleiben beim Besitzer.
+//     Hat der Effekt mehrere Pfade („X OR Y", `waehlePfad`; Tabelle `PFADE`): Pfade OHNE Zielwahl fallen weg, genau ein Pfad mit Zielwahl wird automatisch genommen, bei 2+ wählt der
+//     INFIGHTING-NUTZER den Effekt (nicht der Besitzer).
 //  3. „This counts as an additional Action": `inherentAction: true`.
 //
 //  ── WELCHE CREATURES SIND GEEIGNET? ("with an active effect that can choose another Creature") ──
@@ -82,6 +84,16 @@ const WIRKUNGEN = {
   },
 };
 
+/**
+ * Effekte mit mehreren PFADEN (`waehlePfad`, „X OR Y"): Name → { ids: Pfade MIT Zielwahl einer Creature, offen(engine, inst): ist mindestens einer davon jetzt frei }. Pfade ohne Zielwahl (Gold,
+ * „Freeze all Creatures" …) fallen unter Infighting weg; bleibt ein Pfad, wird er automatisch genommen, bleiben mehrere, wählt der INFIGHTING-NUTZER den Effekt (`_pfad-shared.waehlePfad`).
+ * Effekte, die hier fehlen und nur EINE Zielwahl haben, brauchen keinen Eintrag.
+ */
+const PFADE = {
+  'Embodiment of Biseria': { ids: ['damage'], offen: (engine, inst) => !engine.gs.players[engine.kontrolleurVon(inst)]?.damageLocked },                  // „300 damage OR Freeze all"
+  'Harpthenean War Counselor': { ids: ['damage'], offen: (engine, inst) => { const ps = engine.gs.players[engine.kontrolleurVon(inst)]; return !ps?.damageLocked && (ps?.gold || 0) > 0; } },   // „gain Gold OR damage"
+};
+
 /** Die ANDEREN Creatures, die der Kontrolleur von `inst` kontrolliert und die dessen Effekt wählen dürfte (Prädikat der Tabelle; unwählbar/omni-immun fällt heraus). */
 function kandidaten(engine, inst) {
   const pred = WIRKUNGEN[inst.counters?._effectOverride || inst.name] || WIRKUNGEN[inst.name];
@@ -108,6 +120,8 @@ function geeignet(engine, pi, inst) {
   const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];
   if (!cd || !hasCardType(cd, 'Creature') || !engine.isChoosableAsCreature(inst, cd)) return false;
   if (!engine.kreaturEffektFremdEinsetzbar(inst)) return false;      // aktiver Effekt, jetzt einsetzbar
+  const pf = PFADE[inst.counters?._effectOverride || inst.name];
+  if (pf && !pf.offen(engine, inst)) return false;                    // der Pfad MIT Zielwahl ist gesperrt/nicht zahlbar → bliebe nur ein Effekt ohne Zielwahl
   return kandidaten(engine, inst).length > 0;
 }
 
@@ -159,7 +173,7 @@ module.exports = {
 
       engine._broadcastEvent('play_zone_animation', { type: 'anger_mark', owner: engine.physicalSide(inst), heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot });
       await engine._delay(600);
-      const lief = await engine.kreaturEffektMitFremderZielwahl(inst, pi, { nurKreaturen: true });
+      const lief = await engine.kreaturEffektMitFremderZielwahl(inst, pi, { nurKreaturen: true, zielwahlPfade: PFADE[inst.counters?._effectOverride || inst.name]?.ids });
       engine.log('infighting', { player: ps.username, creature: inst.name, success: !!lief });
       engine.sync();
     },

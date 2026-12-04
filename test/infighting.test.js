@@ -111,3 +111,41 @@ test('Ausführung: die gewählte Creature nimmt den Schaden des Effekts (Cannon 
   assert.ok(hp <= 150 ? !noch : noch, `Cavalry (HP ${hp}) lebt: ${noch}\n${log.slice(-400)}`);
   assert.ok(vorher >= 2);
 });
+
+test('Mehrere Pfade (X OR Y): Pfade ohne Zielwahl fallen weg, genau einer wird automatisch genommen, bei 2+ wählt der Infighting-Nutzer', async () => {
+  const { waehlePfad } = require('../cards/effects/_pfad-shared');
+  const t = neu(['Embodiment of Biseria', 'Cavalry']);
+  const [bis] = t.inst;
+  // Embodiment: „300 damage OR Freeze all" — nur der Schadensweg hat eine Zielwahl → Infighting zwingt ihn (der Besitzer bekommt kein Menü)
+  let menues = 0;
+  t.e.promptGeneric = async () => { menues++; return { optionId: 'freeze' }; };
+  let angeboten = null;
+  t.e._getCpuTargetResponse = async (ziele) => { angeboten = ziele.map(z => z.id); return [ziele[0].id]; };
+  await S.hooks.onPlay(ctxFuer(t.e, t.gs, () => eintrag(bis)));
+  assert.equal(menues, 0, 'kein Pfadmenü: genau ein Pfad mit Zielwahl wird automatisch genommen');
+  assert.ok(angeboten && angeboten.every(id => id !== eintrag(bis).id), 'gewählt wurde (vom Infighting-Spieler) eine andere Creature');
+
+  // 2+ Pfade mit Zielwahl → der Infighting-Nutzer (waehler) entscheidet, die Pfade ohne Zielwahl fehlen im Menü
+  const u = neu(['Cannon Tower', 'Cavalry']);
+  const turm = u.inst[0];
+  u.e._fremdeZielwahl = { instId: turm.id, cardName: turm.name, besitzer: 1, waehler: 0, nurKreaturen: true, zielwahlPfade: ['a', 'b'] };
+  u.e._activeCreatureEffect = { instId: turm.id, cardName: turm.name, owner: 1 };
+  let gefragt = null, optionen = null;
+  u.e.promptGeneric = async (p, cfg) => { gefragt = p; optionen = cfg.options.map(o => o.id); return { optionId: 'b' }; };
+  const w = await waehlePfad(u.e, 1, [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }, { id: 'gold', label: 'Gold' }], { title: 'x' });
+  assert.equal(gefragt, 0, 'der Infighting-Nutzer entscheidet');
+  assert.deepEqual(optionen, ['a', 'b'], 'der Pfad ohne Zielwahl wird nicht angeboten');
+  assert.equal(w.id, 'b');
+});
+
+test('Pfad mit Zielwahl gesperrt/nicht zahlbar → Creature nicht geeignet (Harpthenean ohne Gold, Embodiment unter Schadenssperre)', () => {
+  const h = neu(['Harpthenean War Counselor', 'Cavalry']);
+  h.gs.players[1].gold = 0;
+  assert.equal(S.spellPlayCondition(h.gs, 0, h.e), false);
+  h.gs.players[1].gold = 40;
+  assert.equal(S.spellPlayCondition(h.gs, 0, h.e), true);
+  const b = neu(['Embodiment of Biseria', 'Cavalry']);
+  assert.equal(S.spellPlayCondition(b.gs, 0, b.e), true);
+  b.gs.players[1].damageLocked = true;
+  assert.equal(S.spellPlayCondition(b.gs, 0, b.e), false);
+});

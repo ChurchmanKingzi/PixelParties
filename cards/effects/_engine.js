@@ -32630,7 +32630,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   async kreaturEffektMitFremderZielwahl(inst, waehlerIdx, opts = {}) {
     if (!this.kreaturEffektFremdEinsetzbar(inst)) return false;
-    return this.reactivateCreatureEffect(inst, this.kontrolleurVon(inst), { fremdeZielwahl: waehlerIdx, stempeln: true, _kontrolleGeliehen: true, nurKreaturen: !!opts.nurKreaturen });
+    return this.reactivateCreatureEffect(inst, this.kontrolleurVon(inst), { fremdeZielwahl: waehlerIdx, stempeln: true, _kontrolleGeliehen: true, nurKreaturen: !!opts.nurKreaturen, zielwahlPfade: opts.zielwahlPfade });
   }
 
   /** Kann der aktive Effekt dieser Creature JETZT fuer ihren Kontrolleur laufen (fremde Zielwahl)? Dieselben Sperren wie `reactivateCreatureEffect` mit `stempeln`. */
@@ -32702,7 +32702,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const _vorigeFremdeWahl = this._fremdeZielwahl;
     const _negStand = this.negationsStand();
     if (Number.isInteger(opts.fremdeZielwahl)) {
-      this._fremdeZielwahl = { instId: inst.id, cardName: inst.name, besitzer: playerIdx, waehler: opts.fremdeZielwahl, nurKreaturen: !!opts.nurKreaturen };
+      this._fremdeZielwahl = { instId: inst.id, cardName: inst.name, besitzer: playerIdx, waehler: opts.fremdeZielwahl, nurKreaturen: !!opts.nurKreaturen, zielwahlPfade: opts.zielwahlPfade };
     }
 
     this._promptCardStack.push(inst.name);
