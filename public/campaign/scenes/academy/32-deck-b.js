@@ -280,16 +280,6 @@ scene("chat_mikoto", {
         NOTE("mikoto", "Shares Rare Hall 101 with Eberhart von Düsterwald, the thickset boy who carried his trunk. Has already called him 'Ebi' by accident."),
         { time: 2 }
       ] },
-      { text: "\"You don't have to apologize so much, you know. Just take a breath and calm down.\"", when: (s)=>!s.flags["chat_mikoto_rude"], steps: [
-        { say: "rowan", text: "\"You don't have to apologize so much, you know. Just take a breath and calm down.\"" },
-        { say: "mikoto", text: "\"Sorr—\"" },
-        { text: "He hears it coming and shuts his mouth on it. Behind the big lenses his eyes go very wide, and then down, to the notebook." },
-        { say: "mikoto", text: "\"Calm down. Yes. People say that. It isn't a switch, though. But thank you. You meant it nicely.\"" },
-        LEARN("mikoto_dislike_1"),
-        AFF("mikoto", -1, "Told him to calm down"),
-        { flag: "chat_mikoto_rude" },
-        { time: 1 }
-      ] },
       { text: "\"You checked where we're allowed to stand. Do you check everything?\"", when: (s)=>!s.flags["chat_mikoto_1"] && FMET("mikoto")(s), steps: [
         { say: "rowan", text: "\"You checked where we're allowed to stand. Do you check everything?\"" },
         { say: "mikoto", text: "\"Everything. Sorry. It's — if I know where the edge is, I can stand quite near it. If I don't, I stand in the middle and get in everybody's way.\"" },
@@ -298,12 +288,8 @@ scene("chat_mikoto", {
         { choice: [
           { text: "\"Don't worry about the handbook. Half of it will probably change by next week anyway.\"", steps: [
             { say: "rowan", text: "\"Don't worry about the handbook. Half of it will probably change by next week anyway.\"" },
-            { text: "The laugh gets out, high and helpless, and he claps a hand over it at once." },
-            { say: "mikoto", text: "\"Change? By next — sorry. Sorry. Is that true? Does it say when?\"" },
-            { text: "He writes something down, very small, and angles the notebook so that you cannot see it." },
-            LEARN("mikoto_dislike_5"),
-            { flag: "mikoto_rules_snub" },
-            AFF("mikoto", -1, "Said the rules would change")
+            { say: "mikoto", text: "\"Change? Then there'll be a new edition. Sorry — I'd quite like a new edition. More pages.\"" },
+            { flag: "mikoto_rules_snub" }
           ] },
           { text: "\"Eleven pages leaves a lot of room.\"", steps: [
             { say: "rowan", text: "\"Eleven pages leaves a lot of room.\"" },
@@ -740,11 +726,8 @@ scene("chat_branden", {
         { choice: [
           { text: "\"She sounds lovely, though. I bet she'd give you some tips if you asked.\"", steps: [
             { say: "rowan", text: "\"She sounds lovely, though. I bet she'd give you some tips if you asked.\"" },
-            { say: "branden", text: "\"TIPS?\"" },
-            { text: "Very loud. Then, a good deal less loud, to his own shoes:" },
-            { say: "branden", text: "\"I don't need *tips*. I need a *rematch*. …She'd say sorry while she gave them, as well.\"" },
-            { flag: "branden_champ_snub" },
-            AFF("branden", -1, "Said Georgie could give him tips")
+            { say: "branden", text: "\"TIPS? I need a *rematch*.\" He considers it. \"…She'd say sorry while she gave them, as well. Maybe I'd take one. A small one.\"" },
+            { flag: "branden_champ_snub" }
           ] },
           { text: "\"Then you've got a year to get ready.\"", steps: [
             { say: "rowan", text: "\"Then you've got a year to get ready.\"" },
@@ -785,12 +768,8 @@ scene("chat_branden", {
           ] },
           { text: "\"Your poor teachers. You must have driven them completely mad.\"", steps: [
             { say: "rowan", text: "\"Your poor teachers. You must have driven them completely mad.\"" },
-            { say: "branden", text: "\"…Yeah. Everybody says.\"" },
-            { text: "He looks at you sideways, the way you would look at somebody who had just turned into a teacher in front of you." },
-            { say: "branden", text: "\"'Annoying.' That's the word they use. You can say it. Everybody does.\"" },
-            LEARN("branden_dislike_2"),
-            { flag: "branden_lectured" },
-            AFF("branden", -1, "Said he drove them mad")
+            { say: "branden", text: "\"My last teacher took up gardening. She says it's *calmer*.\" Not a trace of guilt. \"Plants can't climb onto roofs.\"" },
+            { flag: "branden_lectured" }
           ] }
         ] },
         { say: "branden", text: "\"Don't tell my mom I said 'roof'. She thinks it was a window.\"" },
@@ -798,16 +777,6 @@ scene("chat_branden", {
         { flag: "chat_branden_2" },
         NOTE("branden", "Pranks: the bucket, the other bucket, and every shoe in the school gym on the roof."),
         { time: 2 }
-      ] },
-      { text: "\"Did your parents come over with you? To keep an eye on things?\"", when: (s)=>!s.flags["chat_branden_rude"], steps: [
-        { say: "rowan", text: "\"Did your parents come over with you? To keep an eye on things?\"" },
-        { say: "branden", text: "\"NO. I'm ten and THREE QUARTERS.\"" },
-        { text: "It comes out at full volume. The next bit doesn't." },
-        { say: "branden", text: "\"…They had a whole meeting about me. With a table. Nobody's keeping an eye. I'm *enrolled*.\"" },
-        LEARN("branden_x_meeting"),
-        AFF("branden", -1, "Asked if his parents came"),
-        { flag: "chat_branden_rude" },
-        { time: 1 }
       ] },
       { text: "\"A whole island of ancient people. What's in it for you?\"", when: (s)=>!s.flags["chat_branden_3"], steps: [
         { say: "rowan", text: "\"A whole island of ancient people. What's in it for you?\"" },
@@ -1260,25 +1229,13 @@ scene("chat_eberhart", {
           { text: "\"Forty minutes every morning? You must really love the game.\"", steps: [
             { say: "rowan", text: "\"Forty minutes every morning? You must really love the game.\"" },
             { say: "eberhart", text: "\"Love.\"" },
-            { text: "He considers the word as though checking it for a flaw, and finds one." },
-            { say: "eberhart", text: "\"It is not a matter of love. It is a matter of not being sloppy.\"" },
-            { text: "He puts the deck away. Whatever he had been about to ask of you, he does not ask it." },
-            AFF("eberhart", -1, "Called it a game")
+            { text: "He considers the word as though checking it for a flaw." },
+            { say: "eberhart", text: "\"Perhaps. I have not examined it. It is a matter of not being sloppy.\"" }
           ] }
         ] },
         { flag: "chat_eberhart_2" },
         NOTE("eberhart", "Trains at five every morning: running, strength, then forty minutes of shuffling. To him it is not a game."),
         { time: 2 }
-      ] },
-      { text: "\"A few of us are getting a game together later. Come along, it'll be fun.\"", when: (s)=>!s.flags["chat_eberhart_rude"], steps: [
-        { say: "rowan", text: "\"A few of us are getting a game together later. Come along, it'll be fun.\"" },
-        { say: "eberhart", text: "\"Fun.\"" },
-        { text: "He says it as if it were a word in a language he reads but does not speak. The scar does not move at all." },
-        { say: "eberhart", text: "\"Thank you. No. I do not go along.\" A pause, of exactly the length he chooses. \"It is not about you.\"" },
-        LEARN("eberhart_dislike_2"),
-        AFF("eberhart", -1, "Pressed him to come along"),
-        { flag: "chat_eberhart_rude" },
-        { time: 1 }
       ] },
       { text: "\"Mikoto, the boy with the gull. He says you carried his trunk up the gangway.\"", when: (s)=>!!s.flags["chat_mikoto_offered"] && !s.flags["chat_eberhart_3"], steps: [
         { say: "rowan", text: "\"Mikoto, the boy with the gull. He says you carried his trunk up the gangway.\"" },
@@ -1295,13 +1252,12 @@ scene("chat_eberhart", {
         { text: "The scar shifts very slightly. It is possible that the cheek under it has clenched." },
         { say: "eberhart", text: "\"I have asked him not to. I expect that he will continue.\"" },
         { choice: [
-          { text: "\"Ebi's quite sweet, though. He obviously likes you.\"", when: (s)=>!!s.flags["mikoto_said_ebi"], steps: [
-            { say: "rowan", text: "\"Ebi's quite sweet, though. He obviously likes you.\"" },
+          { text: "\"It rather suits you.\"", when: (s)=>!!s.flags["mikoto_said_ebi"], steps: [
+            { say: "rowan", text: "\"It rather suits you.\"" },
             { say: "eberhart", text: "\"No.\"" },
             { text: "He looks at you. You find that you are counting. Four seconds; Mikoto had it exactly right." },
-            { say: "eberhart", text: "\"Whether he likes me is not the question. It is not my name.\"" },
-            LEARN("eberhart_dislike_1"),
-            AFF("eberhart", -1, "Defended the nickname")
+            { say: "eberhart", text: "\"It does not.\"" },
+            AFF("eberhart", -1, "Liked the nickname")
           ] },
           { text: "\"He doesn't mean anything by it. Or by the laughing.\"", steps: [
             { say: "rowan", text: "\"He doesn't mean anything by it. Or by the laughing.\"" },
@@ -1366,10 +1322,7 @@ scene("isle_pippa", {
     { choice: [
       { text: "\"You should be in one too! Here, give it to me, I'll take one of you.\"", steps: [
         { say: "rowan", text: "\"You should be in one too! Here, give it to me, I'll take one of you.\"" },
-        { text: "She has pulled the strap tight before she has decided to." },
-        { say: "pippa", text: "\"…Not this roll.\" Lightly, and a little too quickly. \"This one's got things on it that matter. You'd cut my head off.\"" },
-        { text: "She puts the lens cap on anyway, and keeps her thumb on it." },
-        AFF("pippa", -1, "Reached for the camera")
+        { say: "pippa", text: "\"…Not this roll.\" Lightly. \"This one's got things on it that matter. You'd cut my head off. Another day, I promise.\"" }
       ] },
       { text: "\"What did we look like?\"", steps: [
         { say: "rowan", text: "\"What did we look like?\"" },
@@ -1441,10 +1394,7 @@ scene("isle_mikoto", {
       ] },
       { text: "\"Don't overthink it. It's only a room, you'll both settle in.\"", steps: [
         { say: "rowan", text: "\"Don't overthink it. It's only a room, you'll both settle in.\"" },
-        { text: "The laugh gets out, high and helpless, and stops as though it had hit a wall." },
-        { say: "mikoto", text: "\"Yes. Only a room. Sorry. People say that. 'Don't overthink it.'\"" },
-        { say: "mikoto", text: "\"I'll try.\" He doesn't. He closes the notebook instead, and holds it shut with both hands." },
-        AFF("mikoto", -1, "Told him not to overthink it")
+        { say: "mikoto", text: "\"Settle in. Yes. I'll put it on the list. Under the line, so it's on both sides.\"" }
       ] },
       { text: "\"He carried your trunk before you could ask. I'd say the room's going to be all right.\"", steps: [
         { say: "rowan", text: "\"He carried your trunk before you could ask. I'd say the room's going to be all right.\"" },
@@ -1504,10 +1454,7 @@ scene("isle_eberhart", {
     { choice: [
       { text: "\"You must be used to a big house. Somebody to carry things for you, at home?\"", steps: [
         { say: "rowan", text: "\"You must be used to a big house. Somebody to carry things for you, at home?\"" },
-        { say: "eberhart", text: "\"A house.\"" },
-        { text: "The subject closes like a lid. Nothing in his face has moved; it is simply no longer open." },
-        { say: "eberhart", text: "\"Large. I did not carry the trunks there.\" He takes the next one by both handles and lifts it. \"Here, I do.\"" },
-        AFF("eberhart", -1, "Asked about his family's house")
+        { say: "eberhart", text: "\"A house. Large. I did not carry the trunks there.\" He takes the next one by both handles and lifts it. \"Here, I do.\"" }
       ] },
       { text: "Take the other handle of the next one.", steps: [
         { text: "You take the other handle. It is the heaviest thing you have lifted since the mainland, and he has been doing it alone. He glances at your hands once." },

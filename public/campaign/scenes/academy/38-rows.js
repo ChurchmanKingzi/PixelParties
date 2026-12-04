@@ -130,14 +130,6 @@ scene("chat_maisie_ferry", {
     { end: true },
     { label: "menu" },
     { choice: [
-      { text: "\"Want a hand with that hinge? I'm not bad with a screwdriver.\"", when: (s)=>!s.flags["chat_maisie_ferry_rude"], steps: [
-        { say: "rowan", text: "\"Want a hand with that hinge? I'm not bad with a screwdriver.\"" },
-        { say: "maisie", text: "\"Ta, love, but I've got it.\"" },
-        { text: "Friendly enough. She shifts round on the bucket all the same, so that the hinge is on the side away from you." },
-        AFF("maisie", -1, "Offered to fix it for me"),
-        { flag: "chat_maisie_ferry_rude" },
-        { time: 1 }
-      ] },
       { text: "\"Those are welding goggles. Did you bring them just for the ferry?\"", when: (s)=>!s.flags["chat_maisie_ferry_1"], steps: [
         { say: "rowan", text: "\"Those are welding goggles. Did you bring them just for the ferry?\"" },
         { say: "maisie", text: "\"They go where I go. Had 'em since I was eleven. They were too big then. I grew into them, or me head did.\"" },
@@ -156,12 +148,6 @@ scene("chat_maisie_ferry", {
         { say: "maisie", text: "\"First thing I ever built was a projector. Car headlamp, biscuit tin, a lens out of some old feller's glasses. Threw a picture of our dog on the side of a van, big as a house.\"" },
         LEARN("maisie_5"),
         { choice: [
-          { text: "\"A scrapyard? That sounds dangerous for a kid.\"", steps: [
-            { say: "rowan", text: "\"A scrapyard? That sounds dangerous for a kid.\"" },
-            { say: "maisie", text: "\"Only if you're daft about it.\" The grin stays on, but it has gone a bit thin round the edges. \"Dad taught me the guards before he taught me me letters.\"" },
-            { flag: "maisie_scrap_sneer" },
-            AFF("maisie", -1, "Thought the yard was too risky for me")
-          ] },
           { text: "\"Did it work?\"", steps: [
             { say: "rowan", text: "\"Did it work?\"" },
             { say: "maisie", text: "\"For eleven seconds. Then the tin got hot and the dog went brown at the edges.\"" },
@@ -174,7 +160,7 @@ scene("chat_maisie_ferry", {
             LEARN("maisie_x_dad_watched")
           ] }
         ] },
-        Object.assign({ when: (s)=>!s.flags["maisie_scrap_sneer"] }, AFF("maisie", 2, "Asked about the goggles")),
+        AFF("maisie", 2, "Asked about the goggles"),
         NOTE("maisie", "Grew up in her father's scrapyard and built her first projector from a car headlamp at eleven."),
         { flag: "chat_maisie_ferry_1" },
         { time: 3 }
@@ -211,20 +197,12 @@ scene("chat_maisie_ferry", {
             { say: "rowan", text: "\"It's not daft. The way you say it, it's a when.\"" },
             { say: "maisie", text: "\"It IS a when. Ta. I'm having that.\"" }
           ] },
-          { text: "\"Wouldn't the big companies be working on that already? They must have whole teams.\"", steps: [
-            { say: "rowan", text: "\"Wouldn't the big companies be working on that already? They must have whole teams.\"" },
-            { say: "maisie", text: "\"Right.\"" },
-            { text: "Her hands start moving again: screwdriver, hinge, screwdriver. She does not look up." },
-            { say: "maisie", text: "\"That's what the teacher said an' all. Near enough word for word. Only he wanted his dinner.\"" },
-            { flag: "maisie_holo_scoffed" },
-            AFF("maisie", -1, "Said the big firms would beat me to it")
-          ] },
           { text: "\"It's a bit daft. I'd still queue to see it.\"", hint: "Honest", steps: [
             { say: "rowan", text: "\"It's a bit daft. I'd still queue to see it.\"" },
             { say: "maisie", text: "\"Honest. Good.\" She grins. \"I'll put you down for the first handshake, then, and you can take it back to its face.\"" }
           ] }
         ] },
-        Object.assign({ when: (s)=>!s.flags["maisie_holo_scoffed"] }, AFF("maisie", 2, "Took the idea seriously")),
+        AFF("maisie", 2, "Took the idea seriously"),
         NOTE("maisie", "Wants to build a hologram solid enough to shake hands with."),
         { flag: "maisie_ferry_holo" },
         { flag: "chat_maisie_ferry_2" },
@@ -430,13 +408,6 @@ scene("chat_fiona_ferry", {
             { say: "rowan", text: "\"Was it strange, growing up there?\"" },
             { say: "fiona", text: "\"It is strange growing up anywhere. We merely had fewer illusions and better cars.\"" },
             LEARN("fiona_habit")
-          ] },
-          { text: "\"I don't think I could do that. I'd have nightmares for weeks.\"", steps: [
-            { say: "rowan", text: "\"I don't think I could do that. I'd have nightmares for weeks.\"" },
-            { say: "fiona", text: "\"Most people say that.\"" },
-            { text: "Her thumb rests on the little silver coffin, quite still." },
-            { say: "fiona", text: "\"Usually at the funeral. Usually to my mother, while she is finding them a chair.\"" },
-            AFF("fiona", -1, "Was squeamish about the dead")
           ] }
         ] },
         { say: "fiona", text: "\"And your people, Rowan Vance? What do they do, that you have been sent to sea without a coat?\"" },
@@ -447,14 +418,6 @@ scene("chat_fiona_ferry", {
         NOTE("fiona", "Her mother owns a funeral home; the silver coffin pin was her gift."),
         { flag: "chat_fiona_ferry_1" },
         { time: 3 }
-      ] },
-      { text: "\"You'd look lovely with a bit of sun on you. The island will do you good.\"", when: (s)=>!s.flags["chat_fiona_ferry_rude"], steps: [
-        { say: "rowan", text: "\"You'd look lovely with a bit of sun on you. The island will do you good.\"" },
-        { say: "fiona", text: "\"I burn in moonlight.\"" },
-        { text: "The parasol tilts a few degrees, until it is between you and her. It is a very small parasol. It is remarkably effective." },
-        AFF("fiona", -1, "Wanted me tanned"),
-        { flag: "chat_fiona_ferry_rude" },
-        { time: 1 }
       ] },
       { text: "\"Somebody keeps walking past us.\"", when: (s)=>!s.flags["chat_fiona_ferry_2"], steps: [
         // Der Junge, der Fiona umkreist, ist Sammy (er bewundert sie; Sammys Fähren-Gespräch greift das auf: sammy_orbit_seen).
@@ -489,13 +452,6 @@ scene("chat_fiona_ferry", {
             { say: "fiona", text: "\"That is either very wise or very rude. I shall decide which on the island.\"" },
             AFF("fiona", 2, "Said the risky thing")
           ] },
-          { text: "\"You'd turn heads in anything, though. You don't need the lace.\"", steps: [
-            { say: "rowan", text: "\"You'd turn heads in anything, though. You don't need the lace.\"" },
-            { say: "fiona", text: "\"How kind.\"" },
-            { text: "She makes a small gesture over the rail, as of something being dropped into the sea." },
-            { say: "fiona", text: "\"I don't wear it to turn heads. People never quite believe that.\"" },
-            AFF("fiona", -1, "Talked about my looks")
-          ] },
           { text: "\"Keep the lace. Change the moths.\"", hint: "Dry", steps: [
             { say: "rowan", text: "\"Keep the lace. Change the moths.\"" },
             { say: "fiona", text: "\"Change the —\" She looks out to sea for some time. \"Yes. I shall put up a notice.\"" },
@@ -511,13 +467,6 @@ scene("chat_fiona_ferry", {
         { say: "fiona", text: "\"Bungalow four. With three strangers. I have packed a length of black lace for the window, and I am prepared to negotiate.\"" },
         LEARN("fiona_x_dorm"),
         { choice: [
-          { text: "\"Don't worry. Witches are very popular this year.\"", steps: [
-            { say: "rowan", text: "\"Don't worry. Witches are very popular this year.\"" },
-            { say: "fiona", text: "\"So I keep hearing.\"" },
-            { text: "It is said lightly. It does not land lightly." },
-            { flag: "fiona_dorm_sneer" },
-            AFF("fiona", -1, "Made a witch joke")
-          ] },
           { text: "\"What if they like sunlight?\"", steps: [
             { say: "rowan", text: "\"What if they like sunlight?\"" },
             { say: "fiona", text: "\"Then they may have it. Outside.\"" },
@@ -540,7 +489,7 @@ scene("chat_fiona_ferry", {
         { say: "rowan", text: "\"Seven.\"" },
         TELL("fiona", "rowan_x_bungalow7"),
         { say: "fiona", text: "\"Three doors along. Near enough to borrow a candle; far enough not to hear it.\"" },
-        Object.assign({ when: (s)=>!s.flags["fiona_dorm_sneer"] }, AFF("fiona", 1, "Asked where she'll live")),
+        AFF("fiona", 1, "Asked where she'll live"),
         NOTE("fiona", "Is in bungalow 4 and has brought black lace for the window, and shortbread for her roommates."),
         { flag: "chat_fiona_ferry_3" },
         { time: 3 }
@@ -560,12 +509,6 @@ scene("chat_fiona_ferry", {
             { say: "rowan", text: "\"The Vessel's a monster. Every Spell in the deck, three levels cheaper.\"" },
             { say: "fiona", text: "\"So I am told.\" The corner of her mouth goes, and is put firmly back. \"People have always liked her better than the princess. I try not to take it personally.\"" },
             AFF("fiona", 2, "Knew the card")
-          ] },
-          { text: "\"I think Princess is rather sweet, actually. It suits you.\"", steps: [
-            { say: "rowan", text: "\"I think Princess is rather sweet, actually. It suits you.\"" },
-            { say: "fiona", text: "\"Not twice.\"" },
-            { text: "She opens her book, finds her page without looking, and begins to read it with every appearance of great interest." },
-            AFF("fiona", -1, "Called me Princess")
           ] },
           { text: "\"Does anybody still call you Princess?\"", steps: [
             { say: "rowan", text: "\"Does anybody still call you Princess?\"" },
@@ -716,14 +659,6 @@ scene("chat_leona_ferry", {
     { end: true },
     { label: "menu" },
     { choice: [
-      { text: "\"Sorry, have you been standing there the whole time? I didn't even see you.\"", when: (s)=>!s.flags["chat_leona_ferry_rude"], steps: [
-        { say: "rowan", text: "\"Sorry, have you been standing there the whole time? I didn't even see you.\"" },
-        { say: "leona", text: "\"Yes. Most people don't.\"" },
-        { text: "It is said without any reproach at all, which is somehow the worst part. She pushes the watch back up her wrist and returns to the notice." },
-        AFF("leona", -1, "Didn't notice me"),
-        { flag: "chat_leona_ferry_rude" },
-        { time: 1 }
-      ] },
       { text: "\"That watch is a size too big for you.\"", when: (s)=>!s.flags["chat_leona_ferry_1"], steps: [
         { say: "rowan", text: "\"That watch is a size too big for you.\"" },
         { say: "leona", text: "\"Yes.\" She pushes it back up her wrist. It begins, at once, to come down again. \"It keeps good time. Five minutes fast.\"" },
@@ -752,12 +687,6 @@ scene("chat_leona_ferry", {
                 { say: "rowan", text: "\"All right. It suits you.\"" },
                 { say: "leona", text: "\"It doesn't. But thank you. It is kind to lie about a watch.\"" },
                 AFF("leona", 1, "Let it go")
-              ] },
-              { text: "\"Is it your dad's? It looks like a man's watch.\"", steps: [
-                { say: "rowan", text: "\"Is it your dad's? It looks like a man's watch.\"" },
-                { say: "leona", text: "\"It is mine.\"" },
-                { text: "The same three words as before, in the same mild voice. They are a good deal cooler the second time." },
-                AFF("leona", -1, "Guessed whose the watch was")
               ] }
             ] }
           ] }
@@ -1117,14 +1046,6 @@ scene("chat_sammy_ferry", {
         { flag: "chat_sammy_ferry_2" },
         { time: 3 }
       ] },
-      { text: "\"Aren't you roasting in that coat? You can take it off, you know. Nobody minds.\"", when: (s)=>!s.flags["chat_sammy_ferry_rude"], steps: [
-        { say: "rowan", text: "\"Aren't you roasting in that coat? You can take it off, you know. Nobody minds.\"" },
-        { say: "sammy", text: "\"I'm fine.\"" },
-        { text: "Very low. He turns his collar up, which in this heat is a declaration of war, and he will not look at you while he loses it." },
-        AFF("sammy", -1, "Said I looked hot"),
-        { flag: "chat_sammy_ferry_rude" },
-        { time: 1 }
-      ] },
       { text: "\"Do you know the two on the benches behind us?\"", when: (s)=>!s.flags["chat_sammy_ferry_3"], steps: [
         { when: (s)=>!s.flags["met_tobias"] && !s.flags["met_dmitri"], show: ["tobias", "dmitri"] },
         { when: (s)=>!s.flags["met_tobias"] && !s.flags["met_dmitri"], text: "On the middle bench a black-haired boy with a broken nose is sitting with his hands in his pockets. On the bench nearest the bow somebody long is laid out flat under a gray blanket." },
@@ -1171,12 +1092,6 @@ scene("chat_sammy_ferry", {
         { say: "sammy", text: "\"She's the real thing. Do you see? I've got a coat. She's got a whole —\" A helpless gesture at the entire port side. \"She's got a whole *way*.\"" },
         LEARN("sammy_x_admires_fiona"),
         { choice: [
-          { text: "\"Want me to introduce you? I could tell her you're nice.\"", steps: [
-            { say: "rowan", text: "\"Want me to introduce you? I could tell her you're nice.\"" },
-            { say: "sammy", text: "\"NO — I mean. No. Thank you.\"" },
-            { text: "The ordinary voice cracks clean in half. He goes scarlet, turns on his heel, and sets off on another circuit, rather faster than the first four." },
-            AFF("sammy", -1, "Nearly set me up")
-          ] },
           { text: "\"She counted, you know. You're on four.\"", when: (s)=>!!s.flags["chat_fiona_ferry_2"], steps: [
             { say: "rowan", text: "\"She counted, you know. You're on four.\"" },
             { say: "sammy", text: "\"She COUNTED?\" The ordinary voice, an octave up. Then the low one, with enormous effort: \"…That's very… ominous of her.\"" },
@@ -1324,14 +1239,6 @@ scene("chat_tobias_ferry", {
     { end: true },
     { label: "menu" },
     { choice: [
-      { text: "\"Those boots have done some miles. Where did you get them?\"", when: (s)=>!s.flags["chat_tobias_ferry_rude"], steps: [
-        { say: "rowan", text: "\"Those boots have done some miles. Where did you get them?\"" },
-        { say: "tobias", text: "\"Around.\"" },
-        { text: "He uncrosses them, looks at them, and crosses them the other way. It is plain that the subject has been put somewhere you are not invited." },
-        AFF("tobias", -1, "Asked where my boots came from"),
-        { flag: "chat_tobias_ferry_rude" },
-        { time: 1 }
-      ] },
       { text: "\"The nose. Do I ask?\"", when: (s)=>!s.flags["chat_tobias_ferry_1"], steps: [
         { say: "rowan", text: "\"The nose. Do I ask?\"" },
         { say: "tobias", text: "\"You just did.\"" },
@@ -1339,12 +1246,6 @@ scene("chat_tobias_ferry", {
         LEARN("tobias_x_nose_broken_twice", "tobias_x_church_boxing"),
         { say: "tobias", text: "\"Second one wasn't in a ring.\"" },
         { choice: [
-          { text: "\"The second time, at least you won, I hope?\"", steps: [
-            { say: "rowan", text: "\"The second time, at least you won, I hope?\"" },
-            { say: "tobias", text: "\"Nobody wins those, Vance.\"" },
-            { text: "He says it quite evenly, and then looks at the sea for long enough that you understand you will not be hearing about the second time at Christmas either." },
-            AFF("tobias", -1, "Asked if I won")
-          ] },
           { text: "\"Do you still box?\"", steps: [
             { say: "rowan", text: "\"Do you still box?\"" },
             { say: "tobias", text: "\"When there's a bag to hit. There a gym on this rock, d'you know?\"" },
@@ -1422,13 +1323,6 @@ scene("chat_tobias_ferry", {
         LEARN("tobias_x_respects_sammy"),
         FEEL("tobias", "sammy", 1, "Spent all he had on turning up as somebody"),
         { choice: [
-          { text: "\"Ha. He'll grow out of it. Everybody has a phase.\"", steps: [
-            { say: "rowan", text: "\"Ha. He'll grow out of it. Everybody has a phase.\"" },
-            { say: "tobias", text: "\"Maybe. Leave him his phase.\"" },
-            { text: "Flat. The friendliness has gone out of the bench, and it does not come back." },
-            { flag: "tobias_sammy_sneer" },
-            AFF("tobias", -1, "Laughed at the kid")
-          ] },
           { text: "\"You should tell him that.\"", steps: [
             { say: "rowan", text: "\"You should tell him that.\"" },
             { say: "tobias", text: "\"I should not. He'd write it down. Then he'd read it back to me.\"" }
@@ -1439,7 +1333,7 @@ scene("chat_tobias_ferry", {
           ] }
         ] },
         { say: "tobias", text: "\"Don't pass it on, Vance. Lad wants to be a mystery. Let him be one.\"" },
-        Object.assign({ when: (s)=>!s.flags["tobias_sammy_sneer"] }, AFF("tobias", 2, "Spoke up for the kid")),
+        AFF("tobias", 2, "Spoke up for the kid"),
         NOTE("tobias", "Thinks the boy in the black coat is the bravest person on the fore deck, and does not want him told."),
         { flag: "chat_tobias_ferry_3" },
         { time: 3 }
@@ -1591,11 +1485,6 @@ scene("chat_dmitri_ferry", {
             LEARN("dmitri_like_1"),
             { say: "dmitri", text: "\"You are the first today to ask what is in it and not why I am lying down. I have noted that.\"" },
             AFF("dmitri", 1, "Asked about the tea")
-          ] },
-          { text: "\"I'd pour that out and get something hot from the galley, if I were you.\"", steps: [
-            { say: "rowan", text: "\"I'd pour that out and get something hot from the galley, if I were you.\"" },
-            { say: "dmitri", text: "\"Yes.\" The lid goes back on, one slow turn at a time. \"Everybody has a better idea for my tea.\"" },
-            AFF("dmitri", -1, "Told me what to drink")
           ] }
         ] },
         NOTE("dmitri", "Carries a dented thermos of ferociously strong tea, and shares it."),
@@ -1639,14 +1528,6 @@ scene("chat_dmitri_ferry", {
         { flag: "chat_dmitri_ferry_2" },
         { time: 3 }
       ] },
-      { text: "\"Lie in while you can. I hear roll call here is at seven sharp.\"", when: (s)=>!s.flags["chat_dmitri_ferry_rude"], steps: [
-        { say: "rowan", text: "\"Lie in while you can. I hear roll call here is at seven sharp.\"" },
-        { text: "The open eye closes." },
-        { say: "dmitri", text: "\"Thank you. I had forgotten, for nearly a minute.\"" },
-        AFF("dmitri", -1, "Reminded me of roll call"),
-        { flag: "chat_dmitri_ferry_rude" },
-        { time: 1 }
-      ] },
       { text: "\"You saw everybody come aboard. What did you see?\"", when: (s)=>!s.flags["chat_dmitri_ferry_3"], steps: [
         { say: "rowan", text: "\"You saw everybody come aboard. What did you see?\"" },
         { say: "dmitri", text: "\"A great deal. I will tell you a tenth.\"" },
@@ -1662,11 +1543,6 @@ scene("chat_dmitri_ferry", {
         LEARN("leona_like_4"),
         TELL("dmitri", "leona_like_4", "leona_x_unnoticed"),
         { choice: [
-          { text: "\"You should write it all down. Imagine the stories you could tell at breakfast.\"", steps: [
-            { say: "rowan", text: "\"You should write it all down. Imagine the stories you could tell at breakfast.\"" },
-            { say: "dmitri", text: "\"I could.\" The open eye closes. \"That is why I do not.\"" },
-            AFF("dmitri", -1, "Wanted gossip")
-          ] },
           { text: "\"And the other nine tenths?\"", steps: [
             { say: "rowan", text: "\"And the other nine tenths?\"" },
             { say: "dmitri", text: "\"Theirs. I see; I do not sell. That is the whole system, and it has only the two parts.\"" },
@@ -1794,13 +1670,6 @@ scene("row_b4", {
         { flag: "maisie_holo_island" },
         AFF("maisie", 3, "Remembered the handshake")
       ] },
-      { text: "\"It's like a whole workshop out here. Do you want a hand tidying up?\"", steps: [
-        { say: "rowan", text: "\"It's like a whole workshop out here. Do you want a hand tidying up?\"" },
-        { say: "maisie", text: "\"It *is* tidy.\" The screwdriver stops. \"Everything's where I put it.\"" },
-        { say: "fiona", text: "\"She has a system. Nobody knows what it is. We have learned not to ask.\"" },
-        { text: "Leona says nothing at all, and moves her satchel out of range." },
-        AFF("maisie", -1, "Offered to tidy my bench")
-      ] },
       { text: "\"That is a very good pin, Fiona. Where did it come from?\"", when: (s)=>!s.flags["fiona_funeral_home"], hint: "Aesthetic", steps: [
         { say: "rowan", text: "\"That is a very good pin, Fiona. Where did it come from?\"" },
         { say: "fiona", text: "\"A gift. From my mother.\"" },
@@ -1851,13 +1720,6 @@ scene("chat_row_b4", {
         { show: "maisie" },
         { text: "You go round to the open side of the bench. Lenses, a lamp housing, a coil of wire, a mug with a paintbrush in it. Maisie does not look up, but she shifts a box of screws out of range of your elbow." },
         { choice: [
-          { text: "\"Careful, isn't that live? Shouldn't you switch it off at the wall first?\"", when: (s)=>!s.flags["chat_maisie_b4_rude"], steps: [
-            { say: "rowan", text: "\"Careful, isn't that live? Shouldn't you switch it off at the wall first?\"" },
-            { say: "maisie", text: "\"I know what's live, love.\"" },
-            { text: "Short, for her. She bends back over the bench, and does not explain the next bit as she does it." },
-            AFF("maisie", -1, "Told me how to wire it"),
-            { flag: "chat_maisie_b4_rude" }
-          ] },
           { text: "\"How does it work? The projector, I mean.\"", when: (s)=>!s.flags["chat_maisie_1"], steps: [
             { say: "rowan", text: "\"How does it work? The projector, I mean.\"" },
             { say: "maisie", text: "\"A lamp, some lenses and a lot of faith.\"" },
@@ -1879,16 +1741,9 @@ scene("chat_row_b4", {
                 { say: "rowan", text: "\"And if it never works?\"" },
                 { say: "maisie", text: "\"Then I'll know every single way it isn't. That's a map, that is. Somebody'll want it.\"" },
                 { say: "maisie", text: "\"It will, though. I'm only saying, to be polite.\"" }
-              ] },
-              { text: "\"Maybe somebody in a proper lab on campus could get it going for you.\"", steps: [
-                { say: "rowan", text: "\"Maybe somebody in a proper lab on campus could get it going for you.\"" },
-                { say: "maisie", text: "\"It works *not yet*. I'll get it going.\"" },
-                { text: "She bends back over the bench. You get the distinct impression of having been filed with the teachers who wanted their dinner." },
-                { flag: "maisie_holo_doubted" },
-                AFF("maisie", -1, "Thought somebody else should fix it")
               ] }
             ] },
-            Object.assign({ when: (s)=>!s.flags["maisie_holo_doubted"] }, AFF("maisie", 2, "Asked how it works")),
+            AFF("maisie", 2, "Asked how it works"),
             { flag: "chat_maisie_1" }
           ] },
           { text: "\"Can I hold something? I'm not much use, but I can hand you things.\"", when: (s)=>!s.flags["chat_maisie_2"], steps: [
@@ -1928,13 +1783,6 @@ scene("chat_row_b4", {
             { say: "rowan", text: "\"No lantern, and it's still alight. How long has it lasted?\"" },
             { scene: "row_b4_candle" }
           ] },
-          { text: "\"Do the poems help? When you're feeling low, I mean.\"", when: (s)=>!s.flags["chat_fiona_b4_rude"], steps: [
-            { say: "rowan", text: "\"Do the poems help? When you're feeling low, I mean.\"" },
-            { say: "fiona", text: "\"I'm not feeling low. I like rain.\"" },
-            { text: "She turns a page she has not finished. People, her face says, do keep assuming that." },
-            AFF("fiona", -1, "Assumed I was sad"),
-            { flag: "chat_fiona_b4_rude" }
-          ] },
           { text: "\"What are you reading?\"", when: (s)=>!s.flags["chat_fiona_2"], steps: [
             { say: "rowan", text: "\"What are you reading?\"" },
             { say: "fiona", text: "\"A book of very old, very upsetting poems. They are all about rain.\"" },
@@ -1958,16 +1806,9 @@ scene("chat_row_b4", {
               { text: "\"After dark, maybe. It seems wrong in sunshine.\"", steps: [
                 { say: "rowan", text: "\"After dark, maybe. It seems wrong in sunshine.\"" },
                 { say: "fiona", text: "\"Correct. That was a test, and you have passed it. You may come back after dark.\"" }
-              ] },
-              { text: "\"Could you read it in a spooky voice? Like a ghost story?\"", steps: [
-                { say: "rowan", text: "\"Could you read it in a spooky voice? Like a ghost story?\"" },
-                { say: "fiona", text: "\"I could. I won't.\"" },
-                { text: "The book closes over one finger, and stays closed." },
-                { flag: "fiona_poems_refused" },
-                AFF("fiona", -1, "Wanted a spooky voice")
               ] }
             ] },
-            Object.assign({ when: (s)=>!s.flags["fiona_poems_refused"] }, AFF("fiona", 3, "Answered honestly")),
+            AFF("fiona", 3, "Answered honestly"),
             { flag: "chat_fiona_2" }
           ] },
           { text: "Back to the porch.", steps: [] }
@@ -1978,14 +1819,6 @@ scene("chat_row_b4", {
         { show: "leona" },
         { text: "You sit on the step. From here you can see the whole row, end to end: eight porches, the path, the gap where the beach shows through. Leona has been looking at it for some time." },
         { choice: [
-          { text: "\"Helical, like the professor? Are you two related?\"", when: (s)=>!!s.flags["met_leona"] && !s.flags["chat_leona_b4_rude"], steps: [
-            { say: "rowan", text: "\"Helical, like the professor? Are you two related?\"" },
-            { say: "leona", text: "\"No.\"" },
-            { text: "That is all. She moves the satchel back onto the knee nearest you." },
-            LEARN("leona_dislike_7"),
-            AFF("leona", -1, "Asked about Professor Helical"),
-            { flag: "chat_leona_b4_rude" }
-          ] },
           { text: "\"You can see the whole row from here. What are you looking at?\"", when: (s)=>!s.flags["chat_leona_1"], steps: [
             { say: "rowan", text: "\"You can see the whole row from here. What are you looking at?\"" },
             { say: "leona", text: "\"How it works. Where the paths go. Who has the keys.\"" },
@@ -2011,12 +1844,6 @@ scene("chat_row_b4", {
                 { when: (s)=>!s.flags["leona_said_knox"], say: "leona", text: "\"Father Knox, who wrote the rules for a fair detective story, allowed one secret passage, at most. I have not found the Commons' yet.\"" },
                 LEARN("leona_13"),
                 NOTE("leona", "Loves country-house mysteries and checks the house plans printed in the front of them.")
-              ] },
-              { text: "\"That sounds a bit sad, though. Always checking how to get out.\"", steps: [
-                { say: "rowan", text: "\"That sounds a bit sad, though. Always checking how to get out.\"" },
-                { say: "leona", text: "\"No. It is sensible.\"" },
-                { text: "She goes back to looking at the row. You are no longer, it seems, part of what she is looking at." },
-                AFF("leona", -1, "Felt sorry for me")
               ] }
             ] },
             { flag: "chat_leona_1" }
@@ -2071,13 +1898,6 @@ scene("row_b4_candle", {
     { say: "fiona", text: "\"That was a joke. Do not tell the others I make them.\"" },
     LEARN("fiona_x_hides_jokes"),
     { choice: [
-      { text: "\"Isn't it a bit morbid, though? A candle like that?\"", steps: [
-        { say: "rowan", text: "\"Isn't it a bit morbid, though? A candle like that?\"" },
-        { say: "fiona", text: "\"It is a candle. It is exactly enough. That is rather the point of it.\"" },
-        { text: "She does not make another joke. You suspect she has put the rest of the ration away." },
-        { flag: "fiona_candle_scoffed" },
-        AFF("fiona", -1, "Called the candle morbid")
-      ] },
       { text: "\"Your secret's safe. It was a good one.\"", steps: [
         { say: "rowan", text: "\"Your secret's safe. It was a good one.\"" },
         { say: "fiona", text: "\"It was adequate. I have better. I am rationing them; it is a long year.\"" }
@@ -2091,7 +1911,7 @@ scene("row_b4_candle", {
         { say: "fiona", text: "\"You see what I live with. Since noon.\"" }
       ] }
     ] },
-    Object.assign({ when: (s)=>!s.flags["fiona_candle_scoffed"] }, AFF("fiona", 2, "Matched her deadpan")),
+    AFF("fiona", 2, "Matched her deadpan"),
     { flag: "chat_fiona_1" }
   ]
 });
@@ -2184,12 +2004,6 @@ scene("row_b6", {
         LEARN("sammy_like_2"),
         AFF("sammy", 3, "Remembered the talc")
       ] },
-      { text: "\"Best view on the row, this one. Must be the expensive end.\"", steps: [
-        { say: "rowan", text: "\"Best view on the row, this one. Must be the expensive end.\"" },
-        { say: "tobias", text: "\"Same price as all of them. Nowt, for some of us.\"" },
-        { text: "Sammy looks at Tobias, and then at his own coat. From the hammock comes a long, slow breath." },
-        AFF("tobias", -1, "Talked about money")
-      ] },
       { text: "\"Where are you from, Tobias? I can't place the accent.\"", when: (s)=>!s.flags["tobias_said_saltgate"], hint: "Plain", steps: [
         { say: "rowan", text: "\"Where are you from, Tobias? I can't place the accent.\"" },
         { say: "tobias", text: "\"Saltgate.\" A dry beat. \"It's a mill town. Nobody's heard of it.\"" },
@@ -2252,13 +2066,6 @@ scene("chat_row_b6", {
             LEARN("sammy_want"),
             { say: "sammy", text: "\"It's a bit more difficult than I planned.\"" },
             { choice: [
-              { text: "\"Honestly? You look a bit hot. Do you want some water?\"", steps: [
-                { say: "rowan", text: "\"Honestly? You look a bit hot. Do you want some water?\"" },
-                { say: "sammy", text: "\"…I'm fine.\"" },
-                { text: "The ordinary voice. He takes one step back, out of the edge of the shade and into the middle of it, where nobody would look at anybody." },
-                { flag: "sammy_faint_jibe" },
-                AFF("sammy", -1, "Said I looked hot")
-              ] },
               { text: "\"I'm looking at you.\"", steps: [
                 { say: "rowan", text: "\"I'm looking at you.\"" }
               ] },
@@ -2268,8 +2075,8 @@ scene("chat_row_b6", {
                 { say: "rowan", text: "\"I'm looking at you. I'm not wondering if you're lost.\"" }
               ] }
             ] },
-            { when: (s)=>!s.flags["sammy_faint_jibe"], say: "sammy", text: "\"…Yes.\" Normal voice, quite quiet. \"You are. That's — that was nice. Thank you.\"" },
-            Object.assign({ when: (s)=>!s.flags["sammy_faint_jibe"] }, AFF("sammy", 3, "Looked at him")),
+            { say: "sammy", text: "\"…Yes.\" Normal voice, quite quiet. \"You are. That's — that was nice. Thank you.\"" },
+            AFF("sammy", 3, "Looked at him"),
             { flag: "chat_sammy_2" }
           ] },
           { text: "Back to the porch.", steps: [] }
@@ -2297,20 +2104,13 @@ scene("chat_row_b6", {
                 LEARN("tobias_x_scarred_knuckles"),
                 { say: "tobias", text: "\"There. Now you're only new.\"" }
               ] },
-              { text: "\"Yours looks well worn in. Was it somebody's before you?\"", steps: [
-                { say: "rowan", text: "\"Yours looks well worn in. Was it somebody's before you?\"" },
-                { say: "tobias", text: "\"It's mine now.\"" },
-                { text: "He goes back to watching the path, and does not offer anything else." },
-                { flag: "tobias_jacket_snapped" },
-                AFF("tobias", -1, "Asked where my jacket came from")
-              ] },
               { text: "\"You don't seem worried about blending in.\"", steps: [
                 { say: "rowan", text: "\"You don't seem worried about blending in.\"" },
                 { say: "tobias", text: "\"I'm not here to blend. I'm here to be let through the door. After that they can look all they like.\"" },
                 { say: "tobias", text: "\"You blend, Vance. You've the face for it. I'll stand next to you and be the one they watch.\"" }
               ] }
             ] },
-            Object.assign({ when: (s)=>!s.flags["tobias_jacket_snapped"] }, AFF("tobias", 2, "Asked his opinion")),
+            AFF("tobias", 2, "Asked his opinion"),
             { flag: "chat_tobias_1" }
           ] },
           { text: "\"What do you make of the Academy so far?\"", when: (s)=>!s.flags["chat_tobias_2"], steps: [
@@ -2329,18 +2129,11 @@ scene("chat_row_b6", {
                 { say: "tobias", text: "\"Sixteen. Sharper than me, and she knows it.\"" },
                 LEARN("tobias_x_sister_sixteen"),
                 { say: "tobias", text: "\"She's the reason. The only one. I've not got a spare.\"" }
-              ] },
-              { text: "\"You should tell the Academy. They must have hardship grants for that sort of thing.\"", steps: [
-                { say: "rowan", text: "\"You should tell the Academy. They must have hardship grants for that sort of thing.\"" },
-                { text: "He looks at you for a long moment. Nothing on his face moves at all." },
-                { say: "tobias", text: "\"I don't want a grant. I want the place.\"" },
-                { flag: "tobias_sister_sneer" },
-                AFF("tobias", -2, "Brought up charity")
               ] }
             ] },
             { say: "tobias", text: "\"And that's the last you'll hear of it.\" A dry, level glance. \"Where I come from, you tell people your reasons, they know how to use them. So tell nobody yours. And mind your pockets.\"" },
             LEARN("tobias_x_keeps_reasons"),
-            Object.assign({ when: (s)=>!s.flags["tobias_sister_sneer"] }, AFF("tobias", 2, "Heard his reason")),
+            AFF("tobias", 2, "Heard his reason"),
             { flag: "chat_tobias_2" }
           ] },
           { text: "Back to the porch.", steps: [] }
@@ -2368,15 +2161,9 @@ scene("chat_row_b6", {
                 { say: "dmitri", text: "\"It has been offered. Never twice by the same person. Around two o'clock people discover they are fond of their beds.\"" },
                 LEARN("dmitri_like_7"),
                 { say: "dmitri", text: "\"You may be the first to manage a second night. I will not hold you to it.\"" }
-              ] },
-              { text: "\"Must be nice, getting to sleep all day.\"", steps: [
-                { say: "rowan", text: "\"Must be nice, getting to sleep all day.\"" },
-                { say: "dmitri", text: "\"It is a necessity.\" The open eye closes. \"You say 'nice' the way other people say 'lazy'. I have heard both.\"" },
-                { flag: "dmitri_nights_jibe" },
-                AFF("dmitri", -1, "Envied my sleeping")
               ] }
             ] },
-            Object.assign({ when: (s)=>!s.flags["dmitri_nights_jibe"] }, AFF("dmitri", 2, "Asked about his nights")),
+            AFF("dmitri", 2, "Asked about his nights"),
             { flag: "chat_dmitri_1" }
           ] },
           { text: "\"What kind of tea is in the thermos?\"", when: (s)=>!s.flags["chat_dmitri_2"] && !s.flags["chat_dmitri_ferry_1"], steps: [
