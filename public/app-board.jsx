@@ -57261,6 +57261,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       if (t === 'logan_payout_damage') { const p = playerByName(entry.player); return <span className="log-damage">{pName(p.name, p.color)}'s {cName(entry.hero)} cashed in <span className="log-amount">{entry.counters}</span> Invest Counter{entry.counters !== 1 ? 's' : ''} — <span className="log-amount">{entry.damage}</span> damage to {entry.target}!</span>; }
             if (t === 'kent_overdraft') { const p = playerByName(entry.player); return <span className="log-damage">{pName(p.name, p.color)}'s {cName(entry.hero)} went into debt — Gold is now <span className="log-amount">{entry.gold}</span>. No more Actions this turn.</span>; }
       if (t === 'debt_o_tron_fees') { const p = playerByName(entry.player); return <span className="log-info">{pName(p.name, p.color)} played {cName('Debt-O-Tron Damage Fees')} on credit — <span className="log-amount">{entry.cost}</span> Gold charged, leaving <span className="log-amount">{entry.gold}</span>.</span>; }
+            if (t === 'serket_prey') { const p = playerByName(entry.player); return <span className="log-status">{pName(p.name, p.color)}'s {cName(entry.hero)} gained <span className="log-amount">{entry.added}</span> Prey Counter{entry.added !== 1 ? 's' : ''} — now <span className="log-amount">{entry.counters}</span>.</span>; }
+            if (t === 'serket_sting') { const p = playerByName(entry.player); return <span className="log-damage">{pName(p.name, p.color)}'s {cName('Serket, Dread of the Desert')} stung {entry.target} for <span className="log-amount">{entry.damage}</span> damage ({entry.counters} Prey Counter{entry.counters !== 1 ? 's' : ''}).</span>; }
             if (t === 'logan_invest_wiped') { const p = playerByName(entry.player); return <span className="log-status">{pName(p.name, p.color)} dropped to 0 Gold — {cName(entry.hero)} lost <span className="log-amount">{entry.lost}</span> Invest Counter{entry.lost !== 1 ? 's' : ''}!</span>; }
             if (t === 'biomancy_token_created') { const p = playerByName(entry.player); return <span className="log-info">{pName(p.name, p.color)}'s {entry.hero} converted {cName(entry.potion)} into a Biomancy Token ({entry.hp} HP)!</span>; }
       if (t === 'biomancy_token_attack') { const p = playerByName(entry.player); return <span className="log-damage">Biomancy Token dealt <span className="log-amount">{entry.damage}</span> damage to {entry.target}!</span>; }
@@ -58357,6 +58359,24 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                     }}
                   >
                     <PxIcon z="🪙" />{hero._investCounters}
+                  </div>
+                )}
+                {/* ── Prey Counters (Serket, Dread of the Desert) ── */}
+                {hero?.name && hero._preyCounters > 0 && (
+                  <div className="badge-zaehler"
+                    onMouseEnter={e => showGameTooltip(e, `Prey Counters: ${hero._preyCounters}. Serket's once-per-turn sting deals ${hero._preyCounters * 20} damage (20 per counter). Sacrificing a target you control adds 1 counter, a Hero 3.`)}
+                    onMouseLeave={hideGameTooltip}
+                    style={{
+                      position: 'absolute', right: '6%', top: '6%',
+                      display: 'flex', alignItems: 'center', gap: 2,
+                      padding: '2px 5px', borderRadius: 8,
+                      background: 'rgba(49,20,2,0.85)',
+                      border: '1px solid #f29a3e', color: '#fffbd2',
+                      fontSize: '0.72em', fontWeight: 'bold',
+                      pointerEvents: 'auto', zIndex: 6,
+                    }}
+                  >
+                    <PxIcon z="🦂" />{hero._preyCounters}
                   </div>
                 )}
                 {/* ── Change Counters (Cosmic Depths) ── */}

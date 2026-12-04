@@ -19054,6 +19054,10 @@ io.on('connection', (socket) => {
         if (typeof h._investCounters === 'number' && h._investCounters > 0) {
           out._investCounters = h._investCounters;
         }
+        // Prey Counters (Serket, Dread of the Desert) — gleiche Bauart.
+        if (typeof h._preyCounters === 'number' && h._preyCounters > 0) {
+          out._preyCounters = h._preyCounters;
+        }
         // Cecilia „has been defeated at least once this game" — die
         // Aufstiegsbedingung ihrer Ascension, im Puzzle-Editor als
         // `h._ceciliaDefeatedOnce` gesetzt. Ohne diese Zeile faellt der

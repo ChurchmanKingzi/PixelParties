@@ -457,6 +457,8 @@ const PUZZLE_HERO_COUNTER_BADGES = [
   // muessen im Editor setzbar sein — ohne Eintrag hier gibt es weder
   // Abzeichen noch Eingabefeld.
   { key: '_investCounters',    icon: '🪙', label: 'Invest Counters' },
+  // Serket, Dread of the Desert: Beutemarker (20 Schaden je Marker beim Stich).
+  { key: '_preyCounters',      icon: '🦂', label: 'Prey Counters' },
   // Diamond, the Keeper of Peace: Selbstschaden bisher (Aufstieg ab 150).
   { key: '_diamondSelfLoss',   icon: '💎', label: 'Self Damage inflicted' },
   // Puppets (v707): Luck Counter auf dem Helden (Lucky Puppet Laki).
@@ -2974,6 +2976,8 @@ function PuzzleCreator() {
   // Form wie Evolution/Change Counters. Null fuer andere Helden, damit
   // der Abschnitt verborgen bleibt.
   const [editInvestCounter, setEditInvestCounter] = useState(null);
+  // Serket, Dread of the Desert: Prey Counters (`hero._preyCounters`), gleiche Form wie Invest Counters. Null fuer andere Helden.
+  const [editPreyCounter, setEditPreyCounter] = useState(null);
   // Cecilia, the Harrowing Crusader: „has been defeated at least once
   // this game" ist die Aufstiegsbedingung ihrer Ascension. Ohne
   // Setzmoeglichkeit liesse sich „Rescued Damsel Cecilia" im Puzzle
@@ -3113,6 +3117,7 @@ function PuzzleCreator() {
     setEditChangeCounter(null);
     setEditEvolutionCounter(null);
     setEditInvestCounter(null);
+    setEditPreyCounter(null);
     setEditCeciliaDefeated(null);
     setEditHeldKreatur(null);
     setEditDiamondLoss(null);
@@ -3157,6 +3162,9 @@ function PuzzleCreator() {
         : null);
       setEditInvestCounter(h.name === 'Logan, the Investment Monkee'
         ? (h._investCounters || 0)
+        : null);
+      setEditPreyCounter(h.name === 'Serket, Dread of the Desert'
+        ? (h._preyCounters || 0)
         : null);
       setEditLuckCounter(puppetsInPlay([p]) ? (h._luckCounter || 0) : null);
       setEditPreserveCounter(null);
@@ -3386,6 +3394,11 @@ function PuzzleCreator() {
         } else {
           delete p.heroes[hi]._investCounters;
         }
+        if (editPreyCounter != null && editPreyCounter > 0) {
+          p.heroes[hi]._preyCounters = editPreyCounter;
+        } else if (editPreyCounter != null) {
+          delete p.heroes[hi]._preyCounters;
+        }
         // Puppets (v707): Luck Counter auf dem Helden — der Loader reicht
         // `_luckCounter` durch, Laki liest es direkt vom Heldenobjekt.
         if (editLuckCounter != null && editLuckCounter > 0) p.heroes[hi]._luckCounter = editLuckCounter;
@@ -3543,7 +3556,7 @@ function PuzzleCreator() {
       return p;
     });
     setEditTarget(null);
-  }, [editTarget, editSkin, editHp, editMaxHp, editAtk, editStatuses, editBuffs, editBiomancyLevel, editAttachedHero, editHeadCounter, editLinkedHeroSlot, editChangeCounter, editEvolutionCounter, editInvestCounter, editCeciliaDefeated, editHeldKreatur, editDiamondLoss, editJeGetroffen, editBountyMark, editBalanceCounter, editApplause, editBunnyBombCounter, editDemonCounter, editSkullCounter, editPythiaCounter, editPythiaPlan, editStatueSlot, editSparkflyGifts, editAntiMagicLevel, editRegenerationLevel, updatePlayer, getCard, statusScopePasst]);
+  }, [editTarget, editSkin, editHp, editMaxHp, editAtk, editStatuses, editBuffs, editBiomancyLevel, editAttachedHero, editHeadCounter, editLinkedHeroSlot, editChangeCounter, editEvolutionCounter, editInvestCounter, editPreyCounter, editCeciliaDefeated, editHeldKreatur, editDiamondLoss, editJeGetroffen, editBountyMark, editBalanceCounter, editApplause, editBunnyBombCounter, editDemonCounter, editSkullCounter, editPythiaCounter, editPythiaPlan, editStatueSlot, editSparkflyGifts, editAntiMagicLevel, editRegenerationLevel, updatePlayer, getCard, statusScopePasst]);
 
   const toggleHeroDead = useCallback(() => {
     if (!editTarget || editTarget.zt !== 'hero') return;
@@ -5307,6 +5320,7 @@ function PuzzleCreator() {
         feld('change', '🌌', 'Change', editChangeCounter, setEditChangeCounter, '#c98aff', 'Change Counters: Cosmic Depths counters this card starts the puzzle with — spendable on turn 1.');
         feld('evolution', '🧬', 'Evolution', editEvolutionCounter, setEditEvolutionCounter, '#68fdc1', 'Evolution Counters (Waflav): the archetype’s whole resource. Ascension costs: Stormkissed 1 · Flamebathed / Swampborne / Thunderstruck 2 · Deep-Drowned 4.');
         feld('invest', '🪙', 'Invest', editInvestCounter, setEditInvestCounter, '#fbe181', `Invest Counters (Logan): cash in at end of turn for ${editInvestCounter || 0} Gold or ${(editInvestCounter || 0) * 5} damage. Lost entirely at 0 Gold.`);
+        feld('prey', '🦂', 'Prey', editPreyCounter, setEditPreyCounter, '#f29a3e', `Prey Counters (Serket): the once-per-turn sting deals ${(editPreyCounter || 0) * 20} damage (20 per counter). Sacrificing a target you control adds 1, a Hero 3.`);
         feld('luck', '🍀', 'Luck', editLuckCounter, setEditLuckCounter, '#75f091', 'Luck Counters: Lucky Puppet Laki may remove ALL Luck Counters to redirect an opponent’s card or effect chosen on a lucky target.');
         feld('preserve', '🔒', 'Preserve', editPreserveCounter, setEditPreserveCounter, '#7bbeea', 'Preserve Counters: Preserving Puppet Vinny may remove ALL Preserve Counters to negate an opponent’s card or effect on preserved Creatures.');
         feld('diamond', '💎', 'Self Dmg', editDiamondLoss, setEditDiamondLoss, '#6be9fa', 'Diamond, the Keeper of Peace: Self Damage inflicted so far — HP lost due to her own effect (150+ is the Ascension condition). The buttons change it by 30.', 30);

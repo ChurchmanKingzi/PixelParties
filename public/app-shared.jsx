@@ -5059,6 +5059,14 @@ const ZONE_ANIM_SFX = {
     { name: 'placement',        opts: { rate: 1.1, volume: 0.8, delay: 715, category: null, dedupe: 250 } },
     { name: 'elem_holy',        opts: { rate: 1.6, volume: 0.35, delay: 740, category: null, dedupe: 250 } },
   ],
+  // Serket, Dread of the Desert (app-fx-78): Aufziehen ab 0, Peitschen 150–440 ms, Einschlag 440 ms, Rückzug ab 540 ms
+  serket_stich: [
+    { name: 'elem_wind',        opts: { rate: 1.6, volume: 0.35, delay: 0, category: null, dedupe: 250 } },
+    { name: 'projectile',       opts: { rate: 1.5, volume: 0.5, delay: 230, category: null, dedupe: 250 } },
+    { name: 'slash',            opts: { rate: 1.9, volume: 0.5, delay: 400, category: null, dedupe: 250 } },
+    { name: 'critical_strike',  opts: { rate: 1.3, volume: 0.55, delay: 440, category: null, dedupe: 250 } },
+    { name: 'poison',           opts: { rate: 1.0, volume: 0.5, delay: 470, category: null, dedupe: 250 } },
+  ],
   pixmarck_hieb: [
     { name: 'heavy_impact',     opts: { rate: 1.1, volume: 0.55, delay: 0, category: null, dedupe: 250 } },
     { name: 'projectile',       opts: { rate: 0.7, volume: 0.6, delay: 40, category: null, dedupe: 250 } },

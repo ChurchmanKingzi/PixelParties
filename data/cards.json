@@ -18578,7 +18578,7 @@
     "cardType": "Hero",
     "subtype": "",
     "level": null,
-    "hp": 400,
+    "hp": 450,
     "atk": 100,
     "cost": null,
     "effect": "Whenever you sacrifice 1 or more targets you control, put that many Prey Counters onto this Hero. If you sacrifice a Hero, place 2 additional Prey Counters onto this Hero. You may once per turn choose a target and deal damage equal to 20 times the number of Prey Counters on this Hero to it.",
