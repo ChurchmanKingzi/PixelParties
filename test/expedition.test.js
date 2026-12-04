@@ -89,7 +89,8 @@ test('Teil 2: nicht im selben Zug fällig; im nächsten eigenen Zug 50 × n Scha
   const rammen = ereignisse.filter(([typ]) => typ === 'play_ram_animation').map(([, d]) => d);
   assert.deepEqual(rammen.map(d => [d.cardName, d.sourceDeck]), [['Cavalry', 0], ['Cavalry', 0], ['Cannon Tower', 1]], 'jede Creature rast aus ihrem Deck');
   assert.ok(rammen.every(d => d.targetOwner === 1 && d.sourceHeroIdx === -1));
-  assert.equal(ereignisse.filter(([typ, d]) => typ === 'play_zone_animation' && d.type === 'udp_land').length, 3, 'je Creature ein Aufprall');
+  assert.equal(ereignisse.filter(([typ, d]) => typ === 'play_zone_animation' && d.type === 'udp_impact').length, 3, 'je Creature ein Einschlag');
+  assert.equal(ereignisse.filter(([typ]) => typ === 'play_screen_shake').length, 3, 'je Creature ein Wackeln');
 });
 
 test('Teil 2: besiegter Wirker-Held → Auftrag verfällt (kein Schaden, kein Ziehen)', async () => {
