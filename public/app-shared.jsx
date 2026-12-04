@@ -4380,7 +4380,15 @@ const ZONE_ANIM_SFX = {
   night_howl_echo:         { name: 'elem_dark', opts: { rate: 0.8, volume: 1.0, delay: 420, dedupe: 0 } },
   massacre_second:         { name: 'slash', opts: { rate: 0.78, volume: 1.9, delay: 300, dedupe: 0 } },
   piranha_bite:            { name: 'slash' },
-  warlord_bite:            { name: 'slash' },
+  // The Warlord's Bite (4.12.2026): Zischen beim Aufgleiten des Mauls, Zuschnappen + Treffer bei 470 ms, Giftspritzer, Tropfen ab ~560 ms.
+  warlord_bite: [
+    { name: 'elem_wind',   opts: { rate: 1.9,  volume: 0.55 } },
+    { name: 'poison',      opts: { rate: 0.7,  volume: 0.5,  delay: 80,  category: null, dedupe: 0 } },
+    { name: 'slash',       opts: { rate: 0.75, volume: 1.1,  delay: 455, category: null, dedupe: 0 } },
+    { name: 'damage',      opts: { rate: 1.2,  volume: 0.8,  delay: 470, category: null, dedupe: 0 } },
+    { name: 'elem_acid',   opts: { rate: 1.1,  volume: 0.8,  delay: 490, category: null, dedupe: 0 } },
+    { name: 'elem_water',  opts: { rate: 1.6,  volume: 0.45, delay: 600, category: null, dedupe: 0 } },
+  ],
   snake_devour:            { name: 'slash' },
   cactus_burst:            { name: 'slash' },
   stranglehold_squeeze:    { name: 'slash' },

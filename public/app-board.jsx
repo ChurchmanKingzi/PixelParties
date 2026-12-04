@@ -25608,30 +25608,113 @@ const ANIM_REGISTRY = {
       );
     };
   })(),
-  // Warlord Bite — PIXELART (W86r2, Canvas-Szene `ppSzene`): vier Reisszaehne (je Kiefer zwei) schnappen nach 350 ms zu (250 ms), dann ein violetter Blitz. Dreiecke werden Pixel fuer Pixel gefuellt.
+  // ═══════════════════════════════════════════════════════════════════
+  //  The Warlord's Bite — PIXELART (Al, 4.12.2026: „spielt aktuell gar keine Animation ab" — die alte Fassung waren vier blasse
+  //  Zaehnchen, kleiner als ein Drittel der Karte, die in 250 ms zuschnappten: auf dem Brett nur ein Fleck).
+  //  Ein Schlangenmaul, breiter als die Zielkarte (`hw`/`hh` = Kartenmass in Rasterzellen):
+  //   ① 0–380 ms: Ober- und Unterkiefer gleiten von oben/unten auf (geschuppt, Umriss, rotes Zahnfleisch, zwei grosse Giftzaehne + kleine
+  //      Zaehne), kurz vor dem Biss zittern sie;   ② 380–470 ms: ZUSCHNAPPEN (ease-in), die Giftzaehne greifen ueber die Kartenmitte;
+  //   ③ 470 ms: Einschlag — Blitzkreuz, das Maul ruckt, ein Giftspritzer (violette Tropfen mit Schwerkraft) stiebt auseinander;
+  //   ④ 560–1000 ms: Gift tropft von den Zahnspitzen, das Maul loest sich ueber Bayer-Dithering auf.
+  //  Klang (ZONE_ANIM_SFX `warlord_bite`): Zischen beim Aufgleiten, Zuschnappen + Treffer bei 470 ms, Giftspritzer, Tropfen.
+  //  Danach (Server +600 ms) folgt `poison_ooze`, bei +1000 ms landet das Gift.
+  // ═══════════════════════════════════════════════════════════════════
   warlord_bite: (() => {
-    const ZAHN = ppHex('#e2d8cb'), RAND = ppHex('#59606e');
-    return ppSzene((g, t, sz) => {
-      const S = sz.S, cx = sz.cx, cy = sz.cy;
-      const f = t < 350 ? 0 : Math.min(1, (t - 350) / 250), e = f * f;               // 0 = offen, 1 = zu (ease-in)
-      const drehen = (px, py, ox, oy, deg) => { const a = deg * Math.PI / 180, dx = px - ox, dy = py - oy; return [ox + dx * Math.cos(a) - dy * Math.sin(a), oy + dx * Math.sin(a) + dy * Math.cos(a)]; };
-      // oben: Zahn von -20 (Wurzel) nach 2 (Spitze), offen um 48 px hoeher; unten gespiegelt: Wurzel 8, Spitze -14, offen 48 px tiefer. Drehung ±15° → ±5°.
-      [['oben', 1], ['unten', -1]].forEach(([art, dir]) => {
-        const dy = dir * -48 * (1 - e);
-        [-30, -6].forEach((bx, ix) => {
-          const base = art === 'oben' ? -20 : 8, spitze = art === 'oben' ? 2 : -14, ang = (ix === 0 ? -1 : 1) * dir * (15 - 10 * e);
-          const ox = bx + 8, oy = (base + spitze) / 2;
-          const P = [[bx, base], [bx + 16, base], [bx + 8, spitze]].map(([px, py]) => { const r = drehen(px, py, ox, oy, ang); return [cx + r[0] / S, cy + (r[1] + dy) / S]; });
-          g.poly(P.map(([px, py]) => [px, py + (art === 'oben' ? 1 : -1)]), RAND, 1);
-          g.poly(P, ZAHN, 1);
-        });
+    const UMRISS = ppHex('#0a1a04'), SCH1 = ppHex('#0f2412'), SCH2 = ppHex('#1a4128'), SCH3 = ppHex('#29663f'), GLANZ = ppHex('#3b9159');
+    const GAUMEN = ppHex('#8c0014'), GAUMEN2 = ppHex('#b21a29'), ZAHN = ppHex('#e2d8cb'), ZAHN2 = ppHex('#59606e');
+    const G1 = ppHex('#6e00cc'), G2 = ppHex('#a040ff'), G3 = ppHex('#c98aff'), WEISS = ppHex('#f1e5fa'), AUGE = ppHex('#fad54a'), AUGE2 = ppHex('#f7f7ad');
+    const AUF = 380, ZU = 470, ENDE = 1000;
+    const glatt = (u) => { const x = Math.min(1, Math.max(0, u)); return x * x * (3 - 2 * x); };
+    const vorbereiten = (sz) => {
+      const W = Math.max(14, sz.hw * 1.35), H = Math.max(7, sz.hh * 0.62);
+      const spritzer = Array.from({ length: ppFxN(18) }, () => {
+        const w = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.6, v = 0.09 + Math.random() * 0.12;
+        return { vx: Math.cos(w) * v * (0.6 + Math.random()), vy: Math.sin(w) * v, groesse: Math.random() < 0.35 ? 2 : 1, farbe: Math.random() < 0.5 ? G2 : Math.random() < 0.6 ? G3 : G1 };
       });
-      const v = (t - 350) / 500;
-      if (v >= 0 && v <= 1) {
-        const [o, sc] = ppKf(v, [[0, [1, .5]], [1, [0, 1.5]]]), r = 20 / S * sc;
-        g.radial(cx, cy, r, r, [[0, [186, 116, 255], .7], [.7, [186, 116, 255], 0], [1, [186, 116, 255], 0]], o);
+      const tropfen = Array.from({ length: 6 }, (_, k) => ({ zahn: k % 4, ab: 560 + k * 70 + Math.random() * 60, v: 0.03 + Math.random() * 0.02 }));
+      return { W, H, spritzer, tropfen };
+    };
+    // Ein Kiefer: Maullinie bei `my`, `dir` = -1 Oberkiefer (Koerper darueber, Zaehne nach unten), +1 Unterkiefer.
+    const kiefer = (g, cx, my, dir, T, a) => {
+      const { W, H } = T;
+      const kontur = [];
+      const n = 18;
+      for (let k = 0; k <= n; k++) { const u = k / n, x = -W + 2 * W * u; kontur.push([cx + x, my + dir * H * (0.35 + 0.65 * Math.sqrt(Math.max(0, 1 - (x / W) ** 2)))]); }
+      const pts = [[cx - W, my], ...kontur, [cx + W, my]];
+      g.poly(pts.map(([x, y]) => [x + (x < cx ? -1 : 1), y + dir]), UMRISS, a);                         // Umriss (1 Zelle)
+      g.poly(pts, SCH2, a);
+      // Schuppen: versetzte Bögen in zwei Toenen, Glanz an der Oberkante
+      for (let j = 1; j < H; j += 2) for (let i = -W + 1 + (j % 4 === 1 ? 1 : 0); i < W; i += 3) {
+        const y = my + dir * (j + 1), rand = Math.sqrt(Math.max(0, 1 - (i / W) ** 2)) * H * 0.65 + H * 0.35;
+        if (j + 1 > rand - 1) continue;
+        g.put(cx + i, y, SCH1, a); g.put(cx + i + 1, y, SCH1, a); g.put(cx + i, y + dir, SCH3, a);
       }
-    }, 900, null, { radius: 70, z: 10100 });
+      for (const [x, y] of kontur) if (Math.abs(x - cx) < W * 0.7) g.put(x, y - dir, GLANZ, a);
+      // Schlangenaugen auf dem Oberkiefer (gelb, senkrechte Schlitzpupille) — ohne sie las sich das Maul wie zwei Brötchenhälften
+      if (dir < 0) for (const sx of [-1, 1]) {
+        const ex = Math.round(cx + sx * W * 0.32), ey = Math.round(my - H * 0.62);
+        g.block(ex - 2, ey - 1, 5, 3, UMRISS, a); g.block(ex - 1, ey - 2, 3, 5, UMRISS, a);
+        g.block(ex - 1, ey - 1, 3, 3, AUGE, a); g.put(ex - 2, ey, AUGE, a); g.put(ex + 2, ey, AUGE, a);
+        g.block(ex, ey - 1, 1, 3, UMRISS, a); g.put(ex - 1, ey - 1, AUGE2, a);
+      }
+      // Zahnfleisch an der Maullinie
+      g.line(cx - W + 1, my + dir, cx + W - 1, my + dir, GAUMEN, a);
+      g.line(cx - W + 2, my, cx + W - 2, my, GAUMEN2, a);
+      // kleine Zaehne
+      for (let x = -W + 3; x <= W - 3; x += 3) {
+        if (Math.abs(Math.abs(x) - W * 0.45) < 3) continue;
+        g.poly([[cx + x - 1, my], [cx + x + 1.5, my], [cx + x + 0.25, my - dir * 3]], ZAHN, a);
+      }
+      // zwei grosse Giftzaehne (Oberkiefer laenger)
+      const lang = dir < 0 ? H * 1.15 : H * 0.7, breit = dir < 0 ? 3.2 : 2.4;
+      for (const sx of [-1, 1]) {
+        const fx = cx + sx * W * 0.45;
+        g.poly([[fx - breit - 1, my], [fx + breit + 1, my], [fx, my - dir * (lang + 1)]], ZAHN2, a);
+        g.poly([[fx - breit, my], [fx + breit, my], [fx, my - dir * lang]], ZAHN, a);
+        g.line(fx - breit * 0.4, my - dir, fx - 0.3, my - dir * (lang - 1), WEISS, a);                     // Glanzkante
+      }
+    };
+    return ppSzene((g, t, sz, T) => {
+      const { W, H } = T, cx = sz.cx, cy = sz.cy, hh = sz.hh;
+      // Kieferlage: offen = Maullinie weit ueber/unter der Karte, zu = an der Kartenmitte (Zaehne greifen ueber)
+      const offen = hh * 0.95 + H * 0.4, zu = H * 0.18;
+      let spalt;
+      if (t < AUF) spalt = offen + (1 - glatt(t / AUF)) * hh * 0.8;                                  // ① aufgleiten
+      else if (t < ZU) { const f = (t - AUF) / (ZU - AUF); spalt = offen + (zu - offen) * f * f; }      // ② zuschnappen
+      else spalt = zu;
+      const zittern = (t > AUF - 120 && t < AUF) ? ((Math.floor(t / 33) % 2) ? 1 : -1) : 0;
+      const ruck = (t >= ZU && t < ZU + 100) ? ((Math.floor((t - ZU) / 33) % 2) ? 1 : -1) : 0;
+      const a = t < 140 ? glatt(t / 140) : t > 640 ? 1 - glatt((t - 640) / (ENDE - 640 - 40)) : 1;
+      if (a > 0.03) {
+        kiefer(g, cx + zittern + ruck, cy + spalt + ruck, +1, T, a);       // Unterkiefer zuerst (der obere liegt darueber)
+        kiefer(g, cx + zittern - ruck, cy - spalt, -1, T, a);
+      }
+      // ③ Einschlag: Blitzkreuz + Giftspritzer
+      if (t >= ZU) {
+        const k = t - ZU;
+        if (k < 160) {
+          const r = 3 + k / 160 * Math.max(sz.hw, hh) * 1.1, fa = 1 - k / 160;
+          for (let j = -Math.ceil(r); j <= Math.ceil(r); j++) { g.put(cx + j, cy, Math.abs(j) < 2 ? WEISS : G3, fa); g.put(cx, cy + j * 0.8, Math.abs(j) < 2 ? WEISS : G3, fa); }
+          if (k < 70) g.disc(cx, cy, 2.5, WEISS);
+        }
+        for (const p of T.spritzer) {
+          if (k > 520) break;
+          const x = cx + p.vx * k, y = cy + p.vy * k + 0.00018 * k * k;                                 // Schwerkraft
+          const fa = 1 - glatt((k - 300) / 220);
+          if (p.groesse > 1) g.block(x - 1, y - 1, 2, 2, p.farbe, fa); else g.put(x, y, p.farbe, fa);
+          g.put(x - p.vx * 25, y - p.vy * 25, G1, fa * 0.6);
+        }
+      }
+      // ④ Gift tropft von den Zahnspitzen
+      for (const d of T.tropfen) {
+        const k = t - d.ab;
+        if (k < 0 || k > 420) continue;
+        const sx = d.zahn % 2 ? 1 : -1, oben = d.zahn < 2;
+        const fx = cx + sx * W * 0.45, fy = oben ? cy - zu + H * 1.15 : cy + zu - H * 0.7;
+        const y = fy + d.v * k + 0.00015 * k * k, fa = 1 - glatt((k - 260) / 160);
+        g.put(fx, y, G2, fa); g.put(fx, y - 1, G3, fa); g.put(fx, y + 1, G1, fa * 0.8);
+      }
+    }, ENDE + 40, vorbereiten, { radius: (p) => [Math.max(70, (p.w || 64) * 1.05), Math.max(80, (p.h || 90) * 0.95)], z: 10100 });
   })(),
   poison_ooze: (() => {
     return function PoisonOozeEffect({ x, y }) {
