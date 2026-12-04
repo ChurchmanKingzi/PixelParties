@@ -1,0 +1,166 @@
+'use strict';
+// ═══════════════════════════════════════════
+//  CARD EFFECT: "Sparrow, the Bumbling Buffoon"
+//  Hero — 400 HP / 60 ATK (Alchemy + Stealth)
+//
+//  „You cannot level up this Hero's Abilities by attaching copies of them to it. Up to 2 times per turn, when you play a Potion, you may place it on top of any of this Hero's
+//   Abilities as an additional attachment after it resolved. Potions placed this way become copies of the Ability they're placed on top of while they remain on the board.
+//   When a Potion attached by this effect leaves the board to anywhere, delete it."
+//
+//  ── SPERRE (Engine) ─────────────────────────────────────────────────────
+//  `noAbilityLevelUpByCopies`: `abilityAufstufenGesperrt` (_engine.js) sperrt in der zentralen Zonenwahl (`abilityZielOrt/-Orte/-Zone/abilitySupportZielZone`) jede weitere Kopie einer Ability,
+//  die der Held schon hat (auch Performance, das nur aufleveln kann). NEUE Abilities (Name noch nicht beim Helden) legt er normal an — nur das Aufleveln per Kopie ist weg.
+//
+//  ── AKTIV (passiv ausgelöst): TRANK ALS ABILITY-KOPIE ───────────────────
+//  `afterPotionUsed` (der Trank ist aufgelöst und liegt sichtbar im Gelöscht-Stapel, wie bei Biomancy): „you may" → Ja/Nein, dann die Ability (bei mehreren Stapeln), auf die er soll. Höchstens 2× je
+//  Zug und Sparrow; nur Stapel unter Stufe 3. Der Trank fliegt vom Gelöscht-Stapel auf den Stapel und liegt dort als Kopie der Ability (Name im Stapel = Abilityname, damit die Stufe zählt;
+//  Instanz mit `_sparrowTrank` = Tranksname). Verlässt die Kopie das Brett (Abwurf, Zerstörung, Rückkehr auf die Hand/ins Deck, Tod des Helden …), löscht die Engine sie unter dem Tranksnamen
+//  (`_actionMoveCardKern`/`_actionDestroyCardKern`).
+//  Verhält sich der Trank anders (Biomancy/Saint Nicolas übernehmen ihn schon: `ctx.placed`), greift Sparrow nicht. Bild: Blasen steigen aus der Zone auf (`sparrow_blasen`, app-fx-79).
+// ═══════════════════════════════════════════
+
+const { loadCardEffect } = require('./_loader');
+
+const CARD_NAME = 'Sparrow, the Bumbling Buffoon';
+const MAX_JE_ZUG = 2;
+const FLUG_MS = 700;
+const BLASEN_MS = 700;
+
+/** Der Sparrow, dem dieser Hook gehört (lebend, nicht ruhend) — sonst `null`. */
+function eigenerSparrow(ctx) {
+  const engine = ctx._engine, gs = engine?.gs;
+  const pi = ctx.cardController ?? ctx.cardOwner;
+  const feld = ctx.cardHeroOwner ?? ctx.cardOwner;
+  const heroIdx = ctx.cardHeroIdx;
+  const hero = ctx.attachedHero ?? gs?.players?.[feld]?.heroes?.[heroIdx];
+  if (!hero?.name || hero.name !== CARD_NAME || hero.hp <= 0) return null;
+  if (hero.statuses?.frozen || hero.statuses?.stunned || hero.statuses?.negated) return null;
+  if (engine.isHeroPassiveDormant?.(feld, heroIdx)) return null;
+  return { engine, gs, pi, feld, heroIdx, hero };
+}
+
+function zaehler(gs, feld, heroIdx) {
+  const reg = gs.sparrowEinsaetze || (gs.sparrowEinsaetze = {});
+  const k = `${feld}:${heroIdx}`;
+  if (!reg[k] || reg[k].turn !== gs.turn) reg[k] = { turn: gs.turn, n: 0 };
+  return reg[k];
+}
+
+/** Die Stapel, auf die ein Trank noch dürfte: echte Ability-Stapel dieses Helden unter Stufe 3. */
+function zielStapel(engine, feld, heroIdx) {
+  const ps = engine.gs.players[feld];
+  const out = [];
+  for (const t of engine.getAbilityTargets(feld, { heroIdx })) {
+    if (t.type === 'equip' && !t.istEchteAbility) continue;
+    const art = t.zoneKind === 'support' ? 'support' : 'ability';
+    const slot = ((art === 'support' ? ps.supportZones : ps.abilityZones)?.[heroIdx] || [])[t.slotIdx] || [];
+    if (slot.length === 0 || slot.length >= 3) continue;
+    const skript = loadCardEffect(slot[0]);
+    if (skript?.customPlacement && !skript.customPlacement.canPlace(slot)) continue;
+    out.push({ ...t, _art: art, _slot: t.slotIdx });
+  }
+  return out;
+}
+
+module.exports = {
+  activeIn: ['hero'],
+  noAbilityLevelUpByCopies: true,   // Engine: `abilityAufstufenGesperrt`
+
+  hooks: {
+    afterPotionUsed: async (ctx) => {
+      if (ctx.placed) return;
+      const s = eigenerSparrow(ctx);
+      if (!s) return;
+      const { engine, gs, pi, feld, heroIdx, hero } = s;
+      if (ctx.potionOwner !== pi) return;
+      if (zaehler(gs, feld, heroIdx).n >= MAX_JE_ZUG) return;
+
+      // Wo liegt die Trank-Karte? Hand-Weg: sichtbar im Gelöscht-Stapel von `pileOwner` (Biomancy-Muster); selbst-räumende Tränke (fromHandIndex −1) liegen schon dort und werden vom Server nach dem Hook genommen.
+      const selbstGelegt = ctx.fromHandIndex === -1;
+      const pileOwner = ctx.pileOwner ?? (selbstGelegt ? ctx.potionOwner : null);
+      if (pileOwner == null || !gs.players[pileOwner]) return;
+      const potionName = ctx.potionName;
+
+      const ziele = zielStapel(engine, feld, heroIdx);
+      if (ziele.length === 0) return;
+
+      let imStapel = !!ctx.imStapel || selbstGelegt, selbstGesetzt = false;
+      if (!imStapel) {
+        engine.legeInStapel(pileOwner, 'deleted', potionName);
+        ctx.setFlag('imStapel', true);
+        imStapel = true; selbstGesetzt = true;
+        engine.sync();
+      }
+      const gebe = () => { if (selbstGesetzt || ctx.imStapel) ctx.setFlag('imStapel', false); };
+      if (ctx.flugMs > 0) await engine._delay(ctx.flugMs);
+
+      const antwort = await engine.promptGeneric(pi, {
+        type: 'confirm',
+        title: CARD_NAME,
+        description: `Place ${potionName} on top of one of ${hero.name}'s Abilities as an additional attachment? It becomes a copy of that Ability while it stays on the board.`,
+        confirmLabel: '🧪 Place it!',
+        confirmClass: 'btn-success',
+        cancellable: true,
+        gerrymanderEligible: true,
+      });
+      if (!antwort || antwort.cancelled || antwort.confirmed === false) return;
+
+      let wahl = ziele[0];
+      if (ziele.length > 1) {
+        const w = await engine.promptEffectTarget(pi, ziele, {
+          title: CARD_NAME, source: CARD_NAME,
+          description: `Choose the Ability to place ${potionName} on.`,
+          confirmLabel: '🧪 Place here', confirmClass: 'btn-success',
+          cancellable: true, maxTotal: 1, minRequired: 1,
+        });
+        const id = Array.isArray(w) ? w[0] : w;
+        wahl = ziele.find(t => t.id === id) || null;
+        if (!wahl) return;
+      }
+      const ort = { art: wahl._art, slot: wahl._slot };
+      const stapel = (wahl._art === 'support' ? gs.players[feld].supportZones : gs.players[feld].abilityZones)[heroIdx]?.[wahl._slot] || [];
+      if (stapel.length === 0 || stapel.length >= 3) return;   // zwischenzeitlich verändert
+      const abilityName = stapel[0];
+
+      zaehler(gs, feld, heroIdx).n++;
+      engine._broadcastEvent('card_reveal', { cardName: CARD_NAME });
+      await engine._delay(300);
+
+      // Trank vom Gelöscht-Stapel nehmen (die EINE Potion IST die Kopie) und sichtbar hinüberfliegen lassen; erst bei der Landung liegt die Kopie im Stapel.
+      if (!selbstGelegt) {
+        engine.takeFromPileSync(pileOwner, 'deleted', potionName, { last: true, _verwahrungFreigabe: true, source: CARD_NAME });
+        gebe();
+      }
+      engine._broadcastEvent('play_pile_transfer', {
+        fromOwner: pileOwner, toOwner: feld, cardName: potionName, from: 'deleted', to: wahl._art === 'support' ? 'support' : 'ability',
+        toHeroIdx: heroIdx, toSlotIdx: wahl._slot,
+      });
+      engine.sync();
+      await engine._delay(FLUG_MS);
+
+      const inst = engine.abilityOrtBelegen(feld, heroIdx, abilityName, ort);
+      inst._sparrowTrank = potionName;
+      if (pileOwner !== feld) inst.originalOwner = pileOwner;
+      engine._broadcastEvent('play_zone_animation', { type: 'sparrow_blasen', zoneType: wahl._art === 'support' ? 'support' : 'ability', owner: feld, heroIdx, zoneSlot: wahl._slot, duration: BLASEN_MS });
+      engine.sync();
+      engine.log('sparrow_potion_attached', {
+        player: gs.players[pi]?.username, hero: hero.name, potion: potionName, ability: abilityName, level: stapel.length,
+      });
+      ctx.setFlag('placed', true);
+      await engine.abilityOrtHooks(inst, ort, { _skipReactionCheck: true });
+      engine.sync();
+    },
+  },
+
+  // CPU: „you may" immer Ja (ein Trank mehr Stufe ist reiner Gewinn); die Wahl des Stapels: der mit der höchsten Stufe (dem nächsten Level-Sprung), sonst der erste.
+  cpuResponse(engine, kind, payload) {
+    if (kind === 'generic' && payload?.type === 'confirm' && payload.title === CARD_NAME) return { confirmed: true };
+    if (kind === 'effectTarget' && (payload?.config?.title === CARD_NAME || payload?.config?.source === CARD_NAME)) {
+      const ziele = (payload.validTargets || []).filter(t => !t.ineligible);
+      if (!ziele.length) return undefined;
+      ziele.sort((a, b) => (b.level || 0) - (a.level || 0));
+      return [ziele[0].id];
+    }
+    return undefined;
+  },
+};
