@@ -3203,6 +3203,12 @@ const ZONE_ANIM_SFX = {
   // hier den Einschlag nach dem Spell-Cast-Cue verschluckt hat.
   // Nebelschleier (Chasing the Legend, v618)
   mist_veil:               { name: 'elem_wind', opts: { rate: 0.6, volume: 0.6 } },
+  // Jack, the Crooked Killer (app-fx-84): Nebel zieht auf (tiefer Wind), verdichtet sich (dunkles Raunen), loest sich auf (Wind, leiser)
+  jack_fog: [
+    { name: 'elem_wind', opts: { rate: 0.55, volume: 0.75 } },
+    { name: 'elem_dark', opts: { rate: 0.8, volume: 0.5, delay: 600 } },
+    { name: 'elem_wind', opts: { rate: 0.7, volume: 0.4, delay: 1500 } },
+  ],
   // Blitzregen (Piercer of Heavens, v617): KEIN Eintrag — jeder der
   // acht Blitze spielt seinen eigenen `elem_lightning` aus der
   // Komponente heraus (Als Wunsch: je Einschlag ein Impact-Sound).
@@ -3825,6 +3831,25 @@ const ZONE_ANIM_SFX = {
     { name: 'heavy_impact',  opts: { rate: 1.5, volume: 0.25, delay: 800, category: null, dedupe: 0 } },
     { name: 'heavy_impact',  opts: { rate: 1.3, volume: 0.25, delay: 940, category: null, dedupe: 0 } },
     { name: 'reveal',        opts: { rate: 1.6, volume: 0.4,  delay: 1120, category: null, dedupe: 0 } },
+  ],
+  // Area-Einschlag (`area_descend` landet; Blitz 0-700 ms, Ring 0-900 ms, Staub 0-700 ms) — dumpfer Aufprall im Moment des Einschlags (0 ms, tief), ein zweiter, hoeherer Stoss im Nachhall
+  // (~70 ms) und ein leiser Aufdeck-Ton, waehrend der Ring auslaeuft (~320 ms). Das Ablegen selbst vertont das Log `area_placed` (`placement`, beim Start des Falls).
+  area_impact: [
+    { name: 'heavy_impact',  opts: { rate: 0.62, volume: 0.7 } },
+    { name: 'placement',     opts: { rate: 0.5,  volume: 0.5,  delay: 70,  category: null, dedupe: 0 } },
+    { name: 'reveal',        opts: { rate: 0.8,  volume: 0.22, delay: 320, category: null, dedupe: 0 } },
+  ],
+  // Anti Intruder System — drei Salven goldener Pfeile (Abschuss 'projectile' hoch bei 0 / 230 / 460 ms, je ein Durchschlag 'slash' ~150 ms spaeter und ein dumpfer Einschlag), zum
+  // Schluss das Aufloesen der Loecher (Aufdeck-Ton hoch, ~1130 ms). Nur der erste Teil uebernimmt die Sammelkategorie 'effect'.
+  anti_intruder_arrows: [
+    { name: 'projectile',    opts: { rate: 1.9, volume: 0.35 } },
+    { name: 'slash',         opts: { rate: 2.3, volume: 0.3,  delay: 150, category: null, dedupe: 0 } },
+    { name: 'projectile',    opts: { rate: 2.1, volume: 0.35, delay: 230, category: null, dedupe: 0 } },
+    { name: 'slash',         opts: { rate: 2.5, volume: 0.3,  delay: 380, category: null, dedupe: 0 } },
+    { name: 'projectile',    opts: { rate: 1.7, volume: 0.35, delay: 460, category: null, dedupe: 0 } },
+    { name: 'slash',         opts: { rate: 2.1, volume: 0.3,  delay: 610, category: null, dedupe: 0 } },
+    { name: 'heavy_impact',  opts: { rate: 1.8, volume: 0.3,  delay: 640, category: null, dedupe: 0 } },
+    { name: 'reveal',        opts: { rate: 1.8, volume: 0.3,  delay: 1130, category: null, dedupe: 0 } },
   ],
   // Gather Intel (12.10.) — die Lupe huscht los (Zieh-Ton, 0 ms), tastet die Hand ab (leise Pings im Takt der Funkelkreuze, ~460 / ~620 / ~780 ms), der Blick sitzt (Aufdeck-Ton,
   // ~1000 ms). Nur der erste Teil uebernimmt die Sammelkategorie 'effect'.
@@ -4603,6 +4628,11 @@ const ZONE_ANIM_SFX = {
     { name: 'elem_wind',        opts: { rate: 0.6, volume: 0.4, delay: 90, category: null, dedupe: 0 } },
     { name: 'debuff',           opts: { rate: 0.8, volume: 0.35, delay: 220, category: null, dedupe: 0 } },
     { name: 'ping',             opts: { rate: 1.6, volume: 0.25, delay: 320, category: null, dedupe: 0 } },
+  ],
+  // Attack of a God (3.12.): Quetzahuitl stürzt von oben herab — tiefes Rauschen beim Anflug, zweites Flügelrauschen; der Einschlag selbst kommt als `udp_impact` (eigener Klang).
+  god_strike: [
+    { name: 'elem_wind', opts: { rate: 0.5, volume: 0.8, delay: 1, category: null, dedupe: 0 } },
+    { name: 'elem_wind', opts: { rate: 0.75, volume: 0.5, delay: 180, category: null, dedupe: 0 } },
   ],
   udp_land: [
     { name: 'heavy_impact', opts: { rate: 0.6, volume: 0.8, delay: 1, category: null, dedupe: 0 } },
@@ -9143,6 +9173,17 @@ function doppelFilterAnwenden(karten, wert) {
 // ★★ v1192: Abzeichen fuer `hero._targetBlockers` (Engine v1191) —
 // Zielregeln von Karten, die nicht mehr auf dem Brett liegen. Je Karte
 // ein Eintrag; fehlt einer, wird still kein Abzeichen gezeigt.
+// Jack, the Crooked Killer (Kill-Schutz, bis zum Beginn des naechsten eigenen Zuges). Zwei Arten der Unwaehlbarkeit; `omni` = gilt fuer ALLE Karten und Effekte.
+const JACK_BADGE_CREATURE = {
+  icon: '🐾', omni: false,
+  tooltip: 'Hidden from Creatures: Cannot be chosen by the opponent\'s Creature effects until the beginning of its controller\'s next turn. '
+    + 'Can still be hit by effects that do not choose.',
+};
+const JACK_BADGE_ALLE = {
+  icon: '🥷', omni: true,
+  tooltip: 'Hidden from All: Cannot be chosen by any cards or effects — not even by its own controller — until the beginning of its controller\'s next turn, '
+    + 'even if it is the only legal target. Can still be hit by effects that do not choose.',
+};
 const TARGET_BLOCKER_BADGES = {
   'Dive Down': {
     icon: '🫧',
@@ -9156,6 +9197,11 @@ const TARGET_BLOCKER_BADGES = {
     tooltip: 'Stealthy Pursuit: Cannot be chosen by the opponent\'s cards or effects '
       + 'while its controller has another Hero that can be chosen by them. Can still be hit '
       + 'by effects that do not choose. Until the end of its controller\'s next turn.',
+  },
+  // Jack, the Crooked Killer: ZWEI Betriebsarten im selben Eintrag (`alle`). „Alle" (Held besiegt) trumpft „nur Creature-Effekte": gilt eines von beiden, steht genau EIN Abzeichen,
+  // und das Creature-Abzeichen erscheint gar nicht erst, solange ein Allschutz anliegt (`TARGET_BLOCKER_BADGES_ALLE`).
+  'Jack, the Crooked Killer': {
+    variante: (e) => (e && e.alle ? JACK_BADGE_ALLE : JACK_BADGE_CREATURE),
   },
   // Perfect Disguise (Hero): Zielschutz als Eintrag am Helden (Regel im Skript, `blocksTargeting`)
   'Perfect Disguise': {
@@ -9656,15 +9702,21 @@ function StatusBadges({ statuses, counters, buffs, isHero, player, cardName, isO
   // Eintrag nennt nur den Kartennamen; Symbol und Text stehen hier, an
   // EINER Stelle fuer alle kuenftigen Karten dieser Bauart.
   if (Array.isArray(s._targetBlockers)) {
+    const _bb = (e) => { const b = TARGET_BLOCKER_BADGES[e?.card]; return b && b.variante ? b.variante(e) : b; };
+    const _hatOmni = s._targetBlockers.some(e => _bb(e)?.omni);   // Omni-Unwaehlbarkeit trumpft die reine Creature-Unwaehlbarkeit
     for (const eintrag of s._targetBlockers) {
-      const beschreibung = TARGET_BLOCKER_BADGES[eintrag?.card];
+      const beschreibung = _bb(eintrag);
       if (!beschreibung) continue;
+      if (beschreibung.omni === false && _hatOmni) continue;
       badges.push({
         key: 'blocker-' + eintrag.card, icon: beschreibung.icon,
         tooltip: beschreibung.tooltip,
       });
     }
   }
+  // Jack (Puzzle-Editor): die Pseudo-Status zeigen vor dem Start dasselbe Abzeichen wie der spaetere `_targetBlockers`-Eintrag; „alle" trumpft „Creature".
+  if (s.jack_schutz_alle) badges.push({ key: 'blocker-jack', icon: JACK_BADGE_ALLE.icon, tooltip: JACK_BADGE_ALLE.tooltip });
+  else if (s.jack_schutz_creature) badges.push({ key: 'blocker-jack', icon: JACK_BADGE_CREATURE.icon, tooltip: JACK_BADGE_CREATURE.tooltip });
   // v724 (Thicket): harte Unwaehlbarkeit fuer BEIDE Seiten — im
   // Gegensatz zum weichen `untargetable` darueber gibt es hier kein
   // „ausser es ist das einzige Ziel"-Ventil.

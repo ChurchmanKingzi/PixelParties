@@ -17,7 +17,8 @@
 //    in `faelligAbarbeiten` abgearbeitet (eigenes Fangnetz, wie Hand of Death / Zwei).
 //  • BILD (Ansturm): am Ende rast jede zurückgeschickte Creature als Karte aus dem DECK ihres Besitzers (der Auftrag merkt Name + Deck, die Karte liegt dort längst nicht mehr oben) in schneller Folge
 //    (250 ms Takt, Salve) ins Ziel, jede mit eigenem Pixelart-Aufprall (`udp_impact`); dann erst erscheint der Schaden. Client: `play_ram_animation` mit `sourceDeck`, Klasse `.ram-deck` (style.css).
-//  • Ist der Wirker-Held beim Fälligwerden besiegt oder handlungsunfähig (Frozen/Stunned/Webbed), kann die Attack nicht ausgeführt werden: sie verfällt samt Ziehen.
+//  • ★ Spielgestalter-Entscheidung: Ist die Expedition einmal ausgelöst und sind die Creatures im Deck, ist der Zustand des Wirkers EGAL — besiegt, Frozen/Stunned/Webbed, ersetzt: die Attacke läuft trotzdem
+//    (konzeptionell sind es die CREATURES, die vorbeikommen und den Schaden machen). Auch Blinded sperrt die Zielwahl nicht (`canPlayDespiteStatuses`, nur während der Auslösung). Verhindert wird sie nur durch Negation im Zielfenster (Schutz/Reaktion) oder ein beendetes Spiel.
 // ═══════════════════════════════════════════
 
 const { hasCardType } = require('./_hooks');
@@ -91,16 +92,18 @@ async function ausloesen(engine, e) {
   const seite = e.heroOwner ?? pi;
   const heroIdx = e.heroIdx;
   const hero = gs.players[seite]?.heroes?.[heroIdx];
-  if (!ps || !hero?.name || hero.hp <= 0) { engine.log('expedition_fizzle', { player: ps?.username, reason: 'user_defeated' }); return; }
-  if (hero.statuses?.frozen || hero.statuses?.stunned || hero.statuses?.webbed) { engine.log('expedition_fizzle', { player: ps.username, reason: 'user_incapacitated' }); return; }
+  if (!ps) return;   // Spieler ist weg; der Zustand des Wirker-HELDEN spielt keine Rolle (siehe Kopfkommentar)
 
   const tmp = engine._trackCard(CARD_NAME, pi, 'discard');
   tmp.heroIdx = heroIdx;
   if (seite !== pi) tmp.heroOwner = seite;
+  gs._expeditionAusloesung = true;   // nur WÄHREND der Auslösung: `canPlayDespiteStatuses` (unten) hebt dann Blinded & Co. auf
   try {
     const ctx = engine._createContext(tmp, { turn: gs.turn, activePlayer: gs.activePlayer });
     const damage = PRO_KREATUR * e.n;
-    const target = await ctx.promptDamageTarget({
+    // `heldenEffektZielwahl`: unterscheidet „im Zielfenster NEGIERT" (Invisibility Cloak, MOE Shield, Magic Mirror, Surprises …: `null` MIT Negations-Flag) von „keine Wahl möglich"
+    // und räumt die Negations-Flags danach auf (kein Rest für den nächsten Effekt).
+    const { target, negiert } = await engine.heldenEffektZielwahl(ctx, {
       side: 'any',
       types: ['hero', 'creature'],
       damageType: 'attack',
@@ -112,7 +115,8 @@ async function ausloesen(engine, e) {
       cancellable: false,
       condition: (t) => !(t.type === 'hero' && t.owner === seite && t.heroIdx === heroIdx),
     });
-    if (!target) { engine.log('expedition_fizzle', { player: ps.username, reason: 'no_target' }); return; }
+    // Negiert = der ganze Effekt ist verhindert: kein Schaden, kein Ziehen (der Auftrag ist verbraucht).
+    if (!target) { engine.log('expedition_fizzle', { player: ps.username, reason: negiert ? 'negated' : 'no_target' }); return; }
 
     await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi });   // der verzögerte Effekt feuert ohne Karte auf dem Brett
     const attackSource = { name: CARD_NAME, owner: pi, heroIdx, controller: pi, heroOwner: seite };
@@ -129,9 +133,10 @@ async function ausloesen(engine, e) {
 
     // „then draw as many cards as you returned Creatures"
     if (!gs.result && e.n > 0) await engine.actionDrawCards(pi, e.n);
-    engine.log('expedition_resolved', { player: ps.username, hero: hero.name, returned: e.n, target: target.cardName, damage: finalDmg });
+    engine.log('expedition_resolved', { player: ps.username, hero: hero?.name, returned: e.n, target: target.cardName, damage: finalDmg });
     engine.sync();
   } finally {
+    delete gs._expeditionAusloesung;
     engine._untrackCard(tmp.id);
   }
 }
@@ -139,6 +144,9 @@ async function ausloesen(engine, e) {
 module.exports = {
   faelligAbarbeiten,
   neverMultiTarget: true,   // „can never hit more than 1 target" (Text-Wächter `scripts/check-never-multi-target.js`)
+  // Blinded (und jeder andere Status) ist beim verzögerten Schaden EGAL — die Creatures treffen, nicht der Held (Spielgestalter-Entscheidung). Gilt NUR während der Auslösung,
+  // nicht für das Spielen der Karte von der Hand (dort sperren Frozen/Stunned/Blinded wie bei jeder Attack).
+  canPlayDespiteStatuses: (gs) => !!gs?._expeditionAusloesung,
   cpuSkipProactive: true,   // die CPU spielt die Karte nicht von sich aus (sie würde ihr Brett ohne Plan leerräumen)
 
   spellPlayCondition: (gs, pi, engine) => {

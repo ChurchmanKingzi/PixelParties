@@ -19247,6 +19247,21 @@ io.on('connection', (socket) => {
       });
     }
 
+    // ★ Jack, the Crooked Killer: die beiden Editor-Schalter (`jack_schutz_creature` / `jack_schutz_alle`, gegenseitig ausschliessend) werden zu dem Zielschutz-Eintrag,
+    // den sein Kill-Effekt sonst legt (`hero._targetBlockers`, Frist = Beginn des naechsten eigenen Zuges des Kontrolleurs); die Pseudo-Status verschwinden.
+    for (let pi = 0; pi < (gs.players || []).length; pi++) {
+      (gs.players[pi]?.heroes || []).forEach((hero, hi) => {
+        const st = hero?.statuses;
+        if (!st || !(st.jack_schutz_creature || st.jack_schutz_alle)) return;
+        const alle = !!st.jack_schutz_alle;
+        delete st.jack_schutz_creature; delete st.jack_schutz_alle;
+        if (hero.hp <= 0) return;
+        room.engine.addHeroTargetBlocker(pi, hi, 'Jack, the Crooked Killer', {
+          untilTurn: gs.activePlayer === pi ? gs.turn + 1 : gs.turn, appliedBy: pi, alle,
+        });
+      });
+    }
+
     // ── STUFEN JE HANDKOPIE (23.10., Al: Puzzle-Creator, Linksklick auf eine Handkarte) ──
     // `handLevels[i]` / `oppHandLevels[i]` = gewählte Stufe der Karte `hand[i]` (null = gedruckt). Gesetzt wird sie als absolute Setzung der
     // Handinstanz (`counters.levelSet`, dasselbe Mittel wie beim Inconspicuous Lawn Gnome): sie gilt für die Stufenprüfung UND die Anzeige, steigt oder fällt

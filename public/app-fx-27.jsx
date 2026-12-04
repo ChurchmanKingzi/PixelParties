@@ -504,3 +504,95 @@ function PpFx27DeckSprite({ r }) {
   return <canvas ref={cv} className="pp-fx27-deck-sprite" style={{ position: 'absolute', left: 0, top: 0, visibility: 'hidden', imageRendering: 'pixelated', pointerEvents: 'none' }} />;
 }
 window.PpFx27DeckSprite = PpFx27DeckSprite;
+
+// ═════════════════════════════════════════════════════════════════
+//  Attack of a God (`play_zone_animation`, Typ `god_strike`) — PIXELART: Quetzahuitl, Receiver of Sacrifices stürzt von oben ins Bild, rammt das Ziel und steigt wieder auf
+//
+//  Die Figur ist sein Held-Sheet (`data/hero-animations/quetzahuitl-receiver-of-sacrifices`, Flügelschlag-Schleife), gezeichnet mit EINER Zelle je Sprite-Pixel = Hero-Pixel (`zelleS`, ganzzahlig,
+//  `image-rendering: pixelated`, kein Drehen, kein Leuchten). Eine Leinwand über den ganzen Weg. Der Kopf (`faceX/faceY` des Sheets) trifft die Zielmitte.
+//  Zeiten (33-ms-Takt): Sturz 12 Schritte (~400 ms, anlaufend, mit drei Nachbildern im Schachbrett), Treffer 4 Schritte (Zittern um einen Sprite-Pixel), Aufstieg 10 Schritte (~330 ms, entlang des Sturzwegs).
+//  Der Server schickt den Einschlag (`udp_impact`) ~400 ms nach dem Ereignis (Brett-Animationen stehen ~100 ms später), also trifft er mit dem Kopf zusammen (attack-of-a-god.js).
+//  Kommt das Ziel nahe am linken Rand, stürzt er von rechts und wird gespiegelt. Ohne Sheet (Hero-Figuren aus) zeichnet die Komponente nichts; der Einschlag kommt trotzdem.
+// ═════════════════════════════════════════════════════════════════
+const PP_FX27_GOTT_SHEET = 'quetzahuitl-receiver-of-sacrifices';
+const PP_FX27_GOTT_STURZ = Array.from({ length: 13 }, (_, i) => Math.round(Math.pow(i / 12, 2) * 1000) / 1000);     // 0 … 1, anlaufend
+const PP_FX27_GOTT_TREFFER = 4, PP_FX27_GOTT_AUF = 10;
+function PpFx27GottFlug({ x, y, w, h, zelleS }) {
+  const cv = React.useRef(null);
+  React.useEffect(() => {
+    let lebt = true, raf = null;
+    const H = window.HeroIdleAnims;
+    const c = cv.current;
+    if (!H || !c) return undefined;
+    const start = (e) => {
+      const { meta, img } = e;
+      const fw = meta.frameWidth, fh = meta.frameHeight, frames = Math.max(1, meta.frames | 0), ms = Math.max(16, Number(meta.frameMs) || 90), vert = meta.layout === 'vertical';
+      const S = Math.max(2, Math.round(zelleS > 0 ? zelleS : 3));
+      const kopfX = Number.isFinite(meta.faceX) ? meta.faceX : fw * 0.65, kopfY = Number.isFinite(meta.faceY) ? meta.faceY : fh * 0.6;
+      const fo = window.ppFxScrollOffset ? window.ppFxScrollOffset() : { dx: 0, dy: 0 };
+      const vw = window.innerWidth || 1920;
+      // Start: über dem oberen Bildrand, seitlich versetzt (die Figur blickt nach rechts → Anflug von links; am linken Rand gespiegelt von rechts)
+      const off = Math.round(Math.min(vw * 0.2, 9 * fw));
+      const flip = (x - off) < (fo.dx + fw * S * 0.45);
+      const sx = Math.round(flip ? x + off : x - off), sy = Math.round(fo.dy - (fh - kopfY) * S - 2 * S);
+      const kx = flip ? fw - kopfX : kopfX;
+      const x0 = Math.floor(Math.min(sx, x) - fw * S), y0 = Math.floor(Math.min(sy, y) - fh * S);
+      const x1 = Math.ceil(Math.max(sx, x) + fw * S), y1 = Math.ceil(Math.max(sy, y) + fh * S);
+      const gw = Math.max(1, Math.ceil((x1 - x0) / S)), gh = Math.max(1, Math.ceil((y1 - y0) / S));
+      c.width = gw; c.height = gh;
+      c.style.left = x0 + 'px'; c.style.top = y0 + 'px'; c.style.width = (gw * S) + 'px'; c.style.height = (gh * S) + 'px';
+      const ctx = c.getContext('2d'), tmp = document.createElement('canvas');
+      tmp.width = fw; tmp.height = fh;
+      const tg = tmp.getContext('2d');
+      ctx.imageSmoothingEnabled = false; tg.imageSmoothingEnabled = false;
+      const N1 = PP_FX27_GOTT_STURZ.length - 1, N2 = N1 + PP_FX27_GOTT_TREFFER, N3 = N2 + PP_FX27_GOTT_AUF;     // Schrittgrenzen: Sturz | Treffer | Aufstieg
+      const weg = (i) => i <= N1 ? PP_FX27_GOTT_STURZ[Math.max(0, i)] : i <= N2 ? 1 : Math.max(0, 1 - Math.pow((i - N2) / PP_FX27_GOTT_AUF, 1.6));
+      const t0 = performance.now(), frame0 = Math.floor(Math.random() * frames);
+      const takt = window.ppTaktRaf || window.requestAnimationFrame;
+      const ecke = (p, wackel) => [Math.round((sx + (x - sx) * p - x0) / S - kx + (wackel || 0)), Math.round((sy + (y - sy) * p - y0) / S - kopfY)];
+      const zeichneFrame = (g, f) => {
+        if (flip) { g.save(); g.translate(fw, 0); g.scale(-1, 1); }
+        g.drawImage(img, vert ? 0 : f * fw, vert ? f * fh : 0, fw, fh, 0, 0, fw, fh);
+        if (flip) g.restore();
+      };
+      const frameBei = (t) => (frame0 + Math.floor(Math.max(0, t) / ms)) % frames;
+      let letzt = -1;
+      const schritt = () => {
+        if (!lebt) return;
+        const t = performance.now() - t0, i = Math.floor(t / 33);
+        if (i !== letzt) {
+          letzt = i;
+          ctx.clearRect(0, 0, gw, gh);
+          const p = weg(i);
+          if (i < N2 || i > N2) {   // Nachbilder in Fahrt (Sturz und Aufstieg): drei frühere Standorte, cremefarbene Silhouette im Schachbrett
+            for (let k = 3; k >= 1; k--) {
+              if (i - k < 0 || weg(i - k) === p) continue;
+              tg.globalCompositeOperation = 'source-over'; tg.clearRect(0, 0, fw, fh); zeichneFrame(tg, frameBei(t - k * 33));
+              tg.globalCompositeOperation = 'source-atop'; tg.fillStyle = k === 1 ? '#fffbd2' : '#b3d8f9'; tg.fillRect(0, 0, fw, fh);
+              tg.globalCompositeOperation = 'destination-out'; tg.fillStyle = ppFx27Raster(tg, k & 1); tg.fillRect(0, 0, fw, fh);
+              const [gx, gy] = ecke(weg(i - k));
+              ctx.drawImage(tmp, gx, gy);
+            }
+          }
+          const wackel = i > N1 && i <= N2 ? (i % 2 ? 1 : -1) : 0;                                                    // Treffer: Zittern um einen Sprite-Pixel
+          tg.globalCompositeOperation = 'source-over'; tg.clearRect(0, 0, fw, fh); zeichneFrame(tg, frameBei(t));
+          const [ex, ey] = ecke(p, wackel);
+          ctx.drawImage(tmp, ex, ey);
+          c.style.visibility = 'visible';
+        }
+        if (i < N3 + 1) raf = takt(schritt);
+        else ctx.clearRect(0, 0, gw, gh);
+      };
+      schritt();
+    };
+    const key = H.slug ? H.slug(PP_FX27_GOTT_SHEET) : PP_FX27_GOTT_SHEET;
+    Promise.resolve(H.schonDa(key) || H.hole(key)).then((e) => { if (lebt && e && e.meta && e.img) start(e); }).catch(() => { /* ohne Sheet: nur der Einschlag */ });
+    return () => { lebt = false; };
+  }, []);
+  return (
+    <div aria-hidden="true" data-pp-px="aus" style={{ position: 'fixed', left: 0, top: 0, pointerEvents: 'none', zIndex: 10100 }}>
+      <canvas ref={cv} className="pp-fx27-gott-flug" style={{ position: 'absolute', left: 0, top: 0, visibility: 'hidden', imageRendering: 'pixelated' }} />
+    </div>
+  );
+}
+window.PpFx27GottFlug = PpFx27GottFlug;

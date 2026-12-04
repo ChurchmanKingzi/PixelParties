@@ -64,6 +64,8 @@ function reevalImmunity(engine, inst) {
 }
 
 module.exports = {
+  // Jungle Moat (`_jungle-shared.js`): das `onPlay` dieser Creature stempelt nur eine DAUERWIRKUNG und ist kein Einsatz-Effekt — Moat verschiebt es nicht auf den Tod.
+  moatIgnoriert: true,
   activeIn: ['support'],
   creatureEffect: true, // tier 1+ activated (free; engine HOPT = once/turn)
   requiresTarget: true, // Zielwahl-Effekt: Blinded sperrt ihn (siehe _hooks.js / getActivatableCreatures)

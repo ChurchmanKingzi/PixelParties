@@ -2923,7 +2923,10 @@ function PuzzleCreator() {
     if (dragCardName == null) return;
     if (dragSource) clearZone(dragSource.zt, dragSource.si, dragSource.hi, dragSource.slot);
     entferneAusHandquelle(dragHandSource, dragHandIdx);
-    updatePlayer(si, pp => { pp[key].push(dragCardName); return pp; });
+    // Deck und Trank-Deck werden vom Index 0 aus gezogen (`shift`): eine neu hineingezogene Karte kommt OBEN drauf, wird also als naechste
+    // gezogen (Als Vorgabe 4.12.). Alle anderen Stapel haengen unten an (bei Ablage/Geloescht liegt die oberste Karte am Ende).
+    const obenAuf = key === 'mainDeck' || key === 'potionDeck';
+    updatePlayer(si, pp => { if (obenAuf) pp[key].unshift(dragCardName); else pp[key].push(dragCardName); return pp; });
     // Klangliche Rueckmeldung beim Ablegen (Als Vorgabe 16.8.): der
     // Editor war beim Ziehen komplett stumm. `placement` ist der
     // vorhandene „Karte liegt jetzt da"-Klang des Spiels; fuer die
@@ -2956,6 +2959,68 @@ function PuzzleCreator() {
       return pp;
     });
   }, [updatePlayer]);
+
+  // ★ Umsortieren in der Stapelansicht per ZEIGER statt HTML5-Drag (Als Befund 4.12.: in Opera liess sich keine Karte mehr greifen). Der Browser-eigene
+  // Zug haengt an Eigenheiten der Engine (Ziehquelle unter dem Druckpunkt, verschachtelte `draggable`-Elemente) und war hier nicht zuverlaessig; Zeigerereignisse
+  // gelten ueberall gleich. Ein Zug beginnt erst nach 5 px Bewegung (Klick und Rechtsklick bleiben frei), das Ziehbild ist eine Pixelkarte mit hartem Rahmen
+  // (kein Schatten), die Zielkarte bekommt einen harten Innenring (`outline`; ein aeusserer Ring wuerde von `content-visibility` abgeschnitten), am Rand scrollt die Liste mit.
+  const [pileZug, setPileZug] = useState(null);   // { von, ziel } — Stapelindizes
+  const pileZugStart = useCallback((e, si, key, idx) => {
+    if (e.button !== 0 || e.pointerType === 'touch' || e.pointerType === 'pen') return;
+    const quelle = e.currentTarget;
+    const liste = quelle.closest('.pz-pile-liste');
+    const r0 = quelle.getBoundingClientRect();
+    const x0 = e.clientX, y0 = e.clientY;
+    let x = x0, y = y0, aktiv = false, ghost = null, ziel = idx, takt = 0;
+    const zielAn = () => {
+      const el = document.elementFromPoint(x, y);
+      const k = el && el.closest ? el.closest('.pz-pile-card') : null;
+      const n = k && k.dataset.pileIdx != null ? parseInt(k.dataset.pileIdx, 10) : null;
+      if (n !== ziel) { ziel = n; setPileZug({ von: idx, ziel: n }); }
+    };
+    const setzeGhost = () => { if (ghost) ghost.style.transform = `translate(${Math.round(x - r0.width / 2)}px,${Math.round(y - r0.height / 2)}px)`; };
+    const start = () => {
+      aktiv = true;
+      ghost = document.createElement('div');
+      ghost.id = 'pz-drag-ghost';
+      ghost.style.cssText = `position:fixed;left:0;top:0;width:${Math.round(r0.width)}px;height:${Math.round(r0.height)}px;border:2px solid var(--accent,#66b6ff);background:var(--bg3,#222);overflow:hidden;pointer-events:none;z-index:100000;box-sizing:border-box;`;
+      const bild = quelle.querySelector('img');
+      if (bild) { const c = bild.cloneNode(); c.draggable = false; c.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;image-rendering:pixelated;'; ghost.appendChild(c); }
+      document.getElementById('pz-drag-ghost')?.remove();
+      document.body.appendChild(ghost);
+      setzeGhost();
+      setPileZug({ von: idx, ziel: idx });
+      // Rand-Bildlauf im Bildtakt, auch wenn der Zeiger still steht
+      takt = setInterval(() => {
+        if (!liste) return;
+        const lr = liste.getBoundingClientRect();
+        const d = y < lr.top + 36 ? -14 : (y > lr.bottom - 36 ? 14 : 0);
+        if (d) { liste.scrollTop += d; zielAn(); }
+      }, 33);
+    };
+    const bewegt = (ev) => {
+      x = ev.clientX; y = ev.clientY;
+      if (!aktiv) { if (Math.hypot(x - x0, y - y0) < 5) return; start(); }
+      setzeGhost(); zielAn();
+    };
+    const auf = (fertig) => {
+      document.removeEventListener('pointermove', bewegt, true);
+      document.removeEventListener('pointerup', ende, true);
+      document.removeEventListener('pointercancel', abbruch, true);
+      document.removeEventListener('keydown', esc, true);
+      clearInterval(takt);
+      try { ghost?.remove(); } catch {}
+      setPileZug(null);
+      if (aktiv && fertig && ziel != null && ziel !== idx) movePileCard(si, key, idx, ziel);
+    };
+    const ende = () => auf(true);
+    const abbruch = () => auf(false);
+    const esc = (ev) => { if (ev.key === 'Escape') { ev.stopPropagation(); auf(false); } };
+    document.addEventListener('pointermove', bewegt, true);
+    document.addEventListener('pointerup', ende, true);
+    document.addEventListener('pointercancel', abbruch, true);
+    document.addEventListener('keydown', esc, true);
+  }, [movePileCard]);
 
   // ── Stat editor ──
   const [editStatuses, setEditStatuses] = useState({});
@@ -3716,6 +3781,7 @@ function PuzzleCreator() {
     };
     if (st.scope === 'hero') return ziel.zt === 'hero';
     if (st.scope === 'oppHero') return ziel.zt === 'hero' && ziel.si === 1;
+    if (st.scope === 'jackHero') return ziel.zt === 'hero' && p?.heroes?.[ziel.hi]?.name === 'Jack, the Crooked Killer';
     if (st.scope === 'equipSummoningInstructions') return karteInZone() === 'Summoning Instructions';
     if (st.scope === 'creature') {
       const n = karteInZone();
@@ -3794,6 +3860,11 @@ function PuzzleCreator() {
       tooltip: 'Heal Reversed: any healing this target would receive deals damage instead.' },
     { key: 'untargetable', label: '👻 Untargetable', color: '#9ba3ca', scope: 'creature',
       tooltip: 'Untargetable: cannot be chosen as a target by Attacks, Spells, or Creature effects.' },
+    // Jack, the Crooked Killer: sein Kill-Schutz (beides gegenseitig ausschliessend; der Server macht daraus den `_targetBlockers`-Eintrag). „Alle" trumpft „nur Creature".
+    { key: 'jack_schutz_creature', label: '🐾 Hidden from Creatures', color: '#9ba3ca', scope: 'jackHero', schliesstAus: ['jack_schutz_alle'],
+      tooltip: 'Jack\'s protection (after defeating a non-Hero target): cannot be chosen by the opponent\'s Creature effects until the beginning of its controller\'s next turn. Excludes the other Jack protection.' },
+    { key: 'jack_schutz_alle', label: '🥷 Hidden from All', color: '#ac87de', scope: 'jackHero', schliesstAus: ['jack_schutz_creature'],
+      tooltip: 'Jack\'s protection (after defeating a Hero): cannot be chosen by ANY cards or effects until the beginning of its controller\'s next turn. Excludes the other Jack protection.' },
     // v723: kein echter Status, sondern eine Herkunftsangabe — die
     // Kreatur gehoert urspruenglich der Gegenseite (`originalOwner`),
     // so wie nach einem Dark Gear. Bewusst OHNE Badge, im Spiel ist
@@ -5259,7 +5330,7 @@ function PuzzleCreator() {
                   gemeinsamen Setter (`_boardTooltipSetter`), den der Editor
                   selbst stellt — wie bisher links. Ziehen zum Umsortieren und
                   Rechtsklick zum Entfernen bleiben an der Huelle. */}
-              <div style={{ flex: 1, overflowY: 'auto', minHeight: 0, padding: 4 }}>
+              <div className="pz-pile-liste" style={{ flex: 1, overflowY: 'auto', minHeight: 0, padding: 4 }}>
                 <PileGrid>
                   {pile
                     .map((cardName, idx) => ({ cardName, idx }))
@@ -5268,18 +5339,11 @@ function PuzzleCreator() {
                     .map(({ cardName, idx }) => {
                     const card = getCard(cardName);
                     return (
-                      <div key={idx} className="pz-pile-card" draggable
-                        style={{ position: 'relative', width: '100%', height: 120 }}
-                        onDragStart={(e) => {
-                          e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(idx));
-                          e.currentTarget.dataset.pileIdx = idx;
-                        }}
-                        onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; }}
-                        onDrop={(e) => {
-                          e.preventDefault(); e.stopPropagation();
-                          const fromIdx = parseInt(e.dataTransfer.getData('text/plain'));
-                          if (!isNaN(fromIdx) && fromIdx !== idx) movePileCard(viewPile.si, viewPile.key, fromIdx, idx);
-                        }}
+                      <div key={idx} className="pz-pile-card" data-pile-idx={idx}
+                        style={{ position: 'relative', width: '100%', height: 120, userSelect: 'none', touchAction: 'pan-y',
+                          ...(pileZug && pileZug.ziel === idx && pileZug.von !== idx ? { outline: '3px solid var(--accent)', outlineOffset: -3 } : null),
+                          ...(pileZug && pileZug.von === idx ? { outline: '2px dashed var(--accent)', outlineOffset: -2 } : null) }}
+                        onPointerDown={(e) => pileZugStart(e, viewPile.si, viewPile.key, idx)}
                         onContextMenu={(e) => { e.preventDefault(); removePileCard(viewPile.si, viewPile.key, idx); }}
                         >
                         {card ? (
@@ -5727,6 +5791,7 @@ function PuzzleCreator() {
                         if (st.stacks) { next[st.key] = active ? undefined : { stacks: st.stackMin || 1 }; }
                         else { next[st.key] = active ? undefined : true; }
                         if (!next[st.key]) delete next[st.key];
+                        if (next[st.key] && st.schliesstAus) for (const k of st.schliesstAus) delete next[k];   // gegenseitig ausschliessend (Jack)
                         return next;
                       })}>
                         {st.label}

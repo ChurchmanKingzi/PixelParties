@@ -1,0 +1,92 @@
+'use strict';
+// ═══════════════════════════════════════════
+//  GEMEINSAMER BAUSTEIN: „Jungle Wall" und „Jungle Moat" (Equipment, Kosten 2)
+//
+//  Wall: „Equip this card to a Hero. The effects of Creatures the controller of the equipped Hero controls that activate when they are defeated are negated."
+//  Moat: „Equip this card to a Hero. The effects of Creatures the controller of the equipped Hero controls that would activate when they are summoned activate when
+//         they are defeated instead."
+//
+//  ── „CONTROLLER OF THE EQUIPPED HERO" ───────────────────────────────────
+//  Der Text sagt nur „a Hero" (nicht „you control"): die Ausrüstung darf an Helden BEIDER Seiten (Hausvorgabe `equipOwnSideOnly` fehlt bewusst). Wirken tut sie für den
+//  KONTROLLEUR des ausgerüsteten Helden (`engine.heroSideOf`), nicht für den Besitzer der Karte — an einem gegnerischen Helden trifft sie dessen Creatures (wie Rain Viola).
+//  „Creatures … controls" = Kontrolle der Creature-Instanz (`controller ?? owner`), nicht ihr Platz.
+//
+//  ── WIE DIE ENGINE ES LIEST (zentral, keine Arbeit pro Creature-Skript) ───
+//  • Eine Creature trägt ihren Einsatz-Effekt am Hook `onPlay`, ihren eigenen Todes-Effekt am Hook `onCreatureDeath` (Selbsterkennung `death.instId === ctx.card.id`).
+//    `_engine.js` fragt hier an zwei Stellen nach (Zuhörer-Filter in `_runHooksImpl`, Nachlauf in `runHooks`):
+//      – Wall: der eigene `onCreatureDeath`-Zuhörer der gefallenen Creature entfällt (`wallSperrtTod`). Andere Karten, die auf „eine Creature fiel" lauschen, sind NICHT betroffen —
+//        es geht um die Effekte der gefallenen Creature selbst.
+//      – Moat: der `onPlay`-Zuhörer der Creature selbst entfällt beim Beschwören/Platzieren (`moatVerschiebtEinsatz`); stattdessen läuft er, wenn die Creature fällt
+//        (`moatTodEinsatz`, nach den Todes-Zuhörern) — auch für Creatures, die VOR dem Moat kamen und ihren Einsatz-Effekt schon hatten (Spielgestalter 4.12.2026: „bekommen
+//        diese trotzdem nochmal, wenn sie sterben").
+//  • Moat + Wall (beide am Kontrolleur): der Einsatz-Effekt wird zum Todes-Effekt, und den sperrt die Wall — er feuert nie (Lockdown gegen Slime-Decks u. ä.).
+//  • Wirksam, solange der Träger lebt (`hp > 0`, wie Great Wall of Deri) und die Karte aufgedeckt in seiner Support Zone liegt.
+// ═══════════════════════════════════════════
+
+const { loadCardEffect } = require('./_loader');
+
+const WALL = 'Jungle Wall';
+const MOAT = 'Jungle Moat';
+
+/** Gibt es eine wirksame Ausrüstung `name`, deren Träger-Kontrolleur `pi` ist? */
+function aktiv(engine, name, pi) {
+  if (!Number.isInteger(pi)) return false;
+  for (const c of engine.cardInstances) {
+    if (c.name !== name || c.zone !== 'support' || c.faceDown || !(c.heroIdx >= 0)) continue;
+    if (!engine.istEquipArtifact(c)) continue;
+    const seite = engine.physicalSide(c);
+    const held = engine.gs.players[seite]?.heroes?.[c.heroIdx];
+    if (!held?.name || !(held.hp > 0)) continue;
+    if (engine.heroSideOf(seite, held) === pi) return true;
+  }
+  return false;
+}
+
+const kontrolleur = (inst) => inst.controller ?? inst.owner;
+
+/**
+ * Skript-Flag `moatIgnoriert: true`: das `onPlay` der Creature ist KEIN Einsatz-Effekt, sondern stempelt eine Dauerwirkung (Duigno: zweite Aktion, Royal Corgi: Handgröße, Lunatic Golem /
+ * Cardinal Beasts: Immunität, War Counselors: Schild, Kings: Zugstempel, Embodiment of Biseria: Frost-Immunität). Moat lässt es beim Beschwören laufen und holt es beim Tod nicht nach.
+ * Neue Creatures, deren `onPlay` nur eine Dauerwirkung aufbaut, setzen die Fahne.
+ */
+function istDauerwirkung(c) {
+  try {
+    const ov = c.counters?._effectOverride;
+    const sc = ov ? loadCardEffect(ov) : c.loadScript();
+    return !!sc?.moatIgnoriert;
+  } catch { return false; }
+}
+
+/** Wall: Soll der EIGENE Todes-Zuhörer dieser Creature entfallen? (`tod` = `hookCtx.creature` des `onCreatureDeath`.) */
+function wallSperrtTod(engine, c, tod) {
+  if (!tod || tod.instId == null || tod.instId !== c.id) return false;
+  return aktiv(engine, WALL, tod.controller ?? kontrolleur(c));
+}
+
+/** Moat: Soll der `onPlay`-Zuhörer dieser Creature beim Einsatz entfallen (er läuft beim Tod)? */
+function moatVerschiebtEinsatz(engine, c, hookCtx) {
+  if (hookCtx._moatTod || hookCtx._isMove || hookCtx.zone !== 'support' || c.zone !== 'support') return false;
+  if (!engine._istKreaturenInstanz(c) || istDauerwirkung(c)) return false;
+  return aktiv(engine, MOAT, kontrolleur(c));
+}
+
+/** Moat: die gefallene Creature bekommt ihren Einsatz-Effekt jetzt (nach ihren Todes-Zuhörern); die Wall sperrt ihn. */
+async function moatTodEinsatz(engine, tod) {
+  if (!tod || tod.instId == null) return;
+  const pi = tod.controller;
+  if (!aktiv(engine, MOAT, pi)) return;
+  const inst = engine.cardInstances.find(c => c.id === tod.instId);
+  if (!inst || !engine._istKreaturenInstanz(inst) || typeof inst.getHook !== 'function' || !inst.getHook('onPlay') || istDauerwirkung(inst)) return;
+  if (aktiv(engine, WALL, pi)) {
+    engine.log('jungle_wall_negated', { card: inst.name, player: engine.gs.players[pi]?.username });
+    return;
+  }
+  engine.log('jungle_moat_fired', { card: inst.name, player: engine.gs.players[pi]?.username });
+  await engine.runHooks('onPlay', {
+    _onlyCard: inst, playedCard: inst, cardName: inst.name,
+    zone: 'support', heroIdx: tod.heroIdx, zoneSlot: tod.zoneSlot,
+    _skipReactionCheck: true, _bypassDeadHeroFilter: true, _moatTod: true,
+  });
+}
+
+module.exports = { WALL, MOAT, aktiv, wallSperrtTod, moatVerschiebtEinsatz, moatTodEinsatz };

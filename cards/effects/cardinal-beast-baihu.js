@@ -9,6 +9,8 @@
 const { _checkCardinalWin, _setCardinalImmune } = require('./_cardinal-shared');
 
 module.exports = {
+  // Jungle Moat (`_jungle-shared.js`): das `onPlay` dieser Creature stempelt nur eine DAUERWIRKUNG und ist kein Einsatz-Effekt — Moat verschiebt es nicht auf den Tod.
+  moatIgnoriert: true,
   // ── CPU: Ziel-Intercept (Shield-of-Life-Klasse) ──────────────────
   // Cancellable Utility-Ziel ohne baseDamage fällt sonst auf den
   // Engine-Decline durch. Politik: Stun auf das stärkste GEGNER-Ziel (Held bevorzugt)

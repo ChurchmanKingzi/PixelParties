@@ -7974,6 +7974,20 @@ des ausgeruesteten Helden (`instrumentDiscardTrigger`), nicht dem
 Besitzer der Karte; die Karte selbst geht in die Ablage ihres Besitzers.
 Sie bleiben frei-seitig, bis Al etwas anderes sagt.
 
+## Jungle Wall / Jungle Moat — Einsatz- und Todes-Effekte der Creatures (4.12.2026)
+
+Zwei passive Ausrüstungen (frei-seitig; wirksam für den KONTROLLEUR des Trägers), gelesen zentral über `_jungle-shared.js` — kein Creature-Skript muss etwas tun.
+**Wall** sperrt den eigenen `onCreatureDeath`-Zuhörer der gefallenen Creature (Selbsterkennung `death.instId === ctx.card.id`); **Moat** lässt das `onPlay` der Creature selbst beim Beschwören/Platzieren
+entfallen und feuert es stattdessen nach den Todes-Zuhörern der gefallenen Creature (auch für Creatures, die schon vor dem Moat kamen). Mit beiden feuert der Einsatz-Effekt nie. Ein Einsatz-Effekt, der die
+Creature selbst auf dem Brett zählt (Splashy Slime), findet sie beim Tod nicht mehr — gewollt. **Neue Creature, deren `onPlay` nur eine Dauerwirkung aufbaut** (Immunität, Handgröße, Zugstempel): `moatIgnoriert: true`
+im Skript. Ein Einsatz-Effekt gehört an `onPlay`, ein Todes-Effekt der Creature an `onCreatureDeath` (nicht an `onCardLeaveZone`/Ablage-Zuhörer), sonst sehen die beiden Karten ihn nicht.
+
+## Anti Intruder System — Zwangsspiel beim Ziehen und „delete, ignoring …“ (4.12.2026)
+
+Muster für Karten, die beim Ziehen sofort wirken müssen: `neverPlayable` + `activeIn: ['hand']` + `hooks.onDraw` (nur die eigene gerade gezogene Kopie: `ctx.drawnCard.id === ctx.card.id`) und `startingHand.resolve` (Starthand zählt als gezogen).
+„If possible" prüft das Skript selbst (Ziel vorhanden, `_rxCanAfford`, `_handPlayLockedFor`); sonst aufdecken + `play_pile_transfer` hand→deck + `shuffleDeck`. Ausspielen wie jede Hand-Reaktion (`_rxAbgang`, `_rxPay`, `_reaktionGespielt`).
+**LÖSCHEN statt Besiegen, unaufhaltsam:** `actionDestroyCard(quelle, inst, { unaufhaltsam: true, loeschend: true })` — `loeschend` setzt die Umleitung in den Deleted Pile, lässt Extra Life aus und überspringt die „beforeDelete“-Rettung (Cute Hydra); `unaufhaltsam` überspringt Schutz und Immunitäten. Zielwahl dazu mit `ignoreUntargetable`, `ignoreBlinded`, `_skipPostTargetReactions`, `_skipSurpriseCheck`.
+
 ## Brettkarte per Effekt in die Ablage — `sendBoardCardToDiscard` (v800)
 
 „Send it to the discard pile" von einer **Support- oder Ability-Zone**
@@ -27486,3 +27500,9 @@ Eine Zeile, die im Effekttext mit `* ` beginnt, ist ein Listenpunkt: auf der Kar
 ### Zwei, the Lucky Thief — geborgte Abilities (`_zwei-shared.js`)
 
 Heldeneffekt (einmal pro Zug): eine Ability eines lebenden gegnerischen Helden (oberste Kopie) wird still aus dessen Stapel genommen (Leave-Hooks laufen) und als **Träger** auf einen eigenen Stapel (Stufe 1–2, auch Divinity) gelegt: eine Instanz „Performance" mit `counters.zweiLeihe` (= Datensatz aus `gs._zweiLeihen`). Performance ist „eine Kopie der Ability darunter" (Stufe +1, Joker, Hook-Delegation); `performance.js` lässt für Träger den Anlegeschaden weg. Die Anlege-Hooks laufen normal („counts as attaching": Creativity zieht, Resistance fängt ab). Am Ende des nächsten Gegnerzuges (`gs.turn > armedOnTurn`, Aufruf in `_switchTurnInner`) wird der Träger entfernt und die Karte zurückgelegt (KEIN Anlegen: `_verwahrungRueckkehr`) — oder in den Geloescht-Stapel ihres Besitzers, wenn der Held besiegt ist oder `abilityZielOrt` keinen Platz mehr findet (Stufe 3). Verlässt der Träger früher das Brett, ersetzt `actionMoveCard` → `traegerAbgang` die Fehlbuchung „Performance" durch die echte Karte beim Besitzer. Animation: `zwei_klau` (`app-fx-77.jsx`, `von` kann jetzt auch `zoneType: 'ability'` sein).
+
+### Mana-Consuming Blade (4.12.2026, Balancing)
+Neuer Text: „…whenever the equipped Hero is hit by a Spell, it heals for 100 HP (before the Spell resolves)." (ersetzt „unaffected by Mana Spells"). Umsetzung als **Brett-Nach-Reaktion** (`isPostTargetBoardNachReaktion` + `affectFenster: true`, Engine `_checkPostTargetBoardNach`; Skriptvertrag `postTargetBoardNachCondition/-Resolve(…, targets, source, inst, info)`): läuft am ENDE des Post-Target-Fensters, nach allen Reaktionen und vor dem Spell-Effekt; `targets` enthält nur Helden, die WIRKLICH getroffen werden (nicht: Effekt-Immunität durch Accidental Dodge/Test Flight/Escape Device, negierte Quelle, umgelenkt, Anti-Magic-/Spell-unberührbar). Deckt Schadens-/Flächen-/Zielwahlwege und (über `heroAffectWindow`) auch Wirkungen ohne Zielwahl ab; „Spell" = `engine._spellLevelAlsQuelle(name, damageType, source) != null` (auch eigene Spells, Alice). Eine Heilung je Spell-Auflösung und Held (WeakMap am `_currentEffectSource`); Abilities/Kreaturen des Trägers zählen nicht. Kunst nativ 76×51 (`data/card-art/native/Mana_Consuming_Blade.png`, Index, `scripts/build-card-art.py`). Test: `test/mana-consuming-blade.test.js`.
+
+### Jack, the Crooked Killer (4.12.2026)
+Held-Hook (`onHeroKO`/`onCreatureDeath`, Tryse-Vertrag `istDieserHeld`): nach einem Kill hängt Jack einen `_targetBlockers`-Eintrag `{ card, untilTurn, alle }` an sich (Frist = Beginn des eigenen nächsten Zuges, `gs.activePlayer === Kontrolleur ? turn + 1 : turn`). `alle: false` (Creature besiegt) sperrt nur gegnerische Creature-Effekte (`blocksTargeting`), `alle: true` (Held besiegt) jede Karte und jeden Effekt — auch die eigenen. **Neuer Vertrag `blocksOwnChoice(gs, engine, info)`** (nur für `_targetBlockers`-Skripte, Engine `heroBlocksOwnChoice`): gilt auch für den EIGENEN Wähler, den die Zielwähler (`promptDamageTarget`, `promptMultiTarget`, `promptEffectTarget`) sonst ungefiltert lassen. Beide Verträge kennen KEIN „anderes legales Ziel"-Ventil (Stealth-Gegenstück); `info.hit` (Treffen, Boiling Oil) ist nie gesperrt. Kunst nativ 76×51. Test: `test/jack-the-crooked-killer.test.js`.

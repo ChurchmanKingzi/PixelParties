@@ -3420,6 +3420,11 @@ class GameEngine {
     // (deren Schaden ist ein eigener Effekt).
     if (hookName === 'onAnyActionResolved' && !((this.gs?._spellResolutionDepth || 0) > 0)) this.endeEffektImmunitaeten();
     const result = await this._runHooksImpl(hookName, hookCtx);
+    // ★ Jungle Moat: die gefallene Creature bekommt ihren Einsatz-Effekt jetzt (nach ihren Todes-Zuhörern; mit Jungle Wall gesperrt).
+    if (hookName === HOOKS.ON_CREATURE_DEATH && hookCtx.creature && !hookCtx._moatGefeuert) {
+      hookCtx._moatGefeuert = true;
+      await require('./_jungle-shared').moatTodEinsatz(this, hookCtx.creature);
+    }
     // B2/E8: Card of the Day! — eine während der Auflösung ABGEBROCHENE Karte (`gs._spellCancelled`, wie `doPlaySpell` es auswertet; ein gerettetes Opfer `_opferFizzle` und eine
     // Negation zählen als gespielt) gilt nicht als benutzt. Nur während einer laufenden Zauberauflösung auswerten: ein stehengebliebener Merker darf andere Karten nicht unterdrücken.
     if (hookName === 'onPlay' && this.gs._scTracking
@@ -3834,6 +3839,10 @@ class GameEngine {
         void chillyDogFreezeExemptC;
         if (this.isCreatureEffectSuppressed(c, { honorNegStatusImmune: false })) return false;
       }
+      // ★ Jungle Wall / Jungle Moat (`_jungle-shared.js`, Spielgestalter 4.12.2026): Wall sperrt den EIGENEN Todes-Effekt einer Creature, Moat verschiebt ihren Einsatz-Effekt
+      // (`onPlay` der Creature selbst) auf den Tod (Nachlauf in `runHooks`). Nur zwei Hooks, nur die Creature selbst — andere Zuhörer bleiben unberührt.
+      if (hookName === HOOKS.ON_CREATURE_DEATH && hookCtx.creature && require('./_jungle-shared').wallSperrtTod(this, c, hookCtx.creature)) return false;
+      if (hookName === 'onPlay' && hookCtx._onlyCard && hookCtx._onlyCard.id === c.id && require('./_jungle-shared').moatVerschiebtEinsatz(this, c, hookCtx)) return false;
       // Face-down surprise creatures (Bakhm slots) don't fire hooks
       // ★ v1363: Ausnahme per Kartenvertrag `hooksWhileFaceDown: [hookName…]`
       // — eine verdeckte Surprise, deren Text etwas tut, WAEHREND sie
@@ -5708,7 +5717,10 @@ class GameEngine {
           }
           for (const [ownerStr, group] of Object.entries(byOwner)) {
             const owner = parseInt(ownerStr);
-            if (owner === pi) continue; // Own heroes — untargetable doesn't block self-targeting
+            if (owner === pi) {   // Own heroes — untargetable doesn't block self-targeting; nur harte Eigenwahl-Sperren (Jack, `heroBlocksOwnChoice`)
+              for (const t of group) if (!t.ineligible && engine.heroBlocksOwnChoice(t.owner, t.heroIdx, { sourceData: cardInstance?.name ? engine._getCardDB()[cardInstance.name] : null, cardName: cardInstance?.name || null, chooserIdx: pi, ignoreUntargetable: config.ignoreUntargetable })) untargetableIds.add(t.id);
+              continue;
+            }
             // Chuck (and any future Hero with `ignoresOppUntargetable: true`)
             // forces every Hero on its side to be a valid target for the
             // opponent, ignoring `untargetable` protections on its allies.
@@ -6365,7 +6377,10 @@ class GameEngine {
           }
           for (const [ownerStr, group] of Object.entries(byOwner)) {
             const owner = parseInt(ownerStr);
-            if (owner === pi) continue; // own side never filtered
+            if (owner === pi) {   // own side never filtered; nur harte Eigenwahl-Sperren (Jack, `heroBlocksOwnChoice`)
+              for (const t of group) if (!t.ineligible && engine.heroBlocksOwnChoice(t.owner, t.heroIdx, { sourceData: cardInstance?.name ? engine._getCardDB()[cardInstance.name] : null, cardName: cardInstance?.name || null, chooserIdx: pi, ignoreUntargetable: config.ignoreUntargetable })) untargetableIds.add(t.id);
+              continue;
+            }
             // Chuck (and any future Hero with `ignoresOppUntargetable: true`)
             // — same probe as the single-target path.
             let chuckActive = false;
@@ -9734,6 +9749,26 @@ class GameEngine {
       if (typeof script?.blocksTargetingAnywhere !== 'function') continue;
       try {
         if (script.blocksTargetingAnywhere(this.gs, this, { ...info, heroOwner, heroIdx }, inst)) return true;
+      } catch { /* eine defekte Karte darf das Zielen nicht sprengen */ }
+    }
+    return false;
+  }
+
+  /**
+   * ★ EIGENE WAHL (Jack, the Crooked Killer: „cannot be chosen by ANY cards or effects"): die Zielwaehler lassen die Seite des Waehlers sonst
+   * ungefiltert, `blocksTargeting` bindet sich ausserdem an den GEGNER des Kontrolleurs. Dieser Vertrag gilt nur fuer `_targetBlockers`-Eintraege
+   * und nur fuer Skripte mit `blocksOwnChoice(gs, engine, info)`; er kennt kein „anderes legales Ziel"-Ventil.
+   */
+  heroBlocksOwnChoice(heroOwner, heroIdx, info = {}) {
+    const hero = this.gs.players?.[heroOwner]?.heroes?.[heroIdx];
+    const liste = hero?._targetBlockers;
+    if (!Array.isArray(liste) || liste.length === 0) return false;
+    for (const eintrag of liste) {
+      if (!eintrag || (eintrag.untilTurn != null && this.gs.turn > eintrag.untilTurn)) continue;
+      const script = loadCardEffect(eintrag.card);
+      if (typeof script?.blocksOwnChoice !== 'function') continue;
+      try {
+        if (script.blocksOwnChoice(this.gs, this, { ...info, heroOwner, heroIdx, blocker: eintrag })) return true;
       } catch { /* eine defekte Karte darf das Zielen nicht sprengen */ }
     }
     return false;
@@ -15763,7 +15798,7 @@ class GameEngine {
     // ist bezahlt, der Effekt der Karte läuft weiter: die Wiederbelebung wird bei einem Opfer erst NACH dem Effekt aufgelöst (`nachEffekt`,
     // `_loeseOpferWiederbelebungen` an den Haltepunkten) — „place it into the same Support Zone" (Garius, Rottweiler …) braucht den Platz noch — und
     // weicht dann bei besetztem Platz auf eine andere freie Zone aus (`ausweichen`).
-    if (isCreatureTarget && targetCard.counters?._extraLife && !targetCard._reviveAfterDeath) {
+    if (isCreatureTarget && !opts.loeschend && targetCard.counters?._extraLife && !targetCard._reviveAfterDeath) {   // `loeschend` (Anti Intruder System): LÖSCHEN ist kein Besiegen — Extra Life greift nicht
       const _opferTod = !!opts.isSacrifice || targetCard.counters?._sacrificedTurn === this.gs.turn;
       const lifeMark = this._popExtraLife(targetCard.counters);
       targetCard._reviveAfterDeath = {
@@ -15861,7 +15896,7 @@ class GameEngine {
       const _selbstLoeschend = !!loadCardEffect(targetCard.name)?.deletesSelfOnDeath && !this.isCardPassiveDormant(targetCard);   // W8: das Selbstlöschen ruht bei Frost/Betäubung/Negation (Hell Fox, Cute Hydra)
       // Ghazma: besiegte Kreaturen werden geloescht (Umleitung ueber `_redirectToDeleted`).
       // D2: in einer Zerstoerungsschleife (`beginDestroyScope`) einmal VOR der ersten Zerstoerung ausgewertet — die Ersatz-Karte (Ankhota, Root …) darf mitfallen, ohne die Rest-Reihenfolge zu aendern.
-      if (isCreatureTarget && !_selbstLoeschend && (typeof this._destroyScope?.geloeschtVorab === 'boolean' ? this._destroyScope.geloeschtVorab : this._gefalleneKreaturenGeloescht())) {
+      if (isCreatureTarget && !_selbstLoeschend && (opts.loeschend || (typeof this._destroyScope?.geloeschtVorab === 'boolean' ? this._destroyScope.geloeschtVorab : this._gefalleneKreaturenGeloescht()))) {
         targetCard._redirectToDeleted = true;
         if (this._wurzelAktiv() && isBoardZone && fromZone === ZONES.SUPPORT) this._wurzelNebel(targetCard.owner, targetCard.heroIdx, targetCard.zoneSlot);
       }
@@ -15877,6 +15912,7 @@ class GameEngine {
           to: _zielPile,
           fromHeroIdx: targetCard.heroIdx,
         };
+        if (opts.flightStyle) payload.flightStyle = opts.flightStyle;   // Karte mit eigenem Abgangs-Flug (Assault for Teocuilatl: `'assault'`, Client app-fx-83)
         if (fromZone === ZONES.PERMANENT) {
           payload.fromPermId = targetCard.id;
         } else if (fromZone !== ZONES.SURPRISE) {
@@ -15913,6 +15949,7 @@ class GameEngine {
       _equipGrund: 'destroyed',   // W52a: Grund fuer `onEquipLost`
       deathHeldQuelle: opts.heldQuelle || null,   // Welle 12 (Q101): „zählt als: der Held besiegt das Ziel" (Super-Killing Knife)
       unaufhaltsam: _u,   // v1293
+      loeschend: !!opts.loeschend,   // Anti Intruder System: Löschen — mit `unaufhaltsam` auch gegen Rettungen vor dem Löschen (Cute Hydra)
       // B2/E3: Verursacher fuer das Area-Schutztor (Wowhalla, Pawn of Kings B) — nur dieses Tor liest den Schluessel.
       _quellBesitzer: (typeof opts.sourceOwner === 'number' && opts.sourceOwner >= 0) ? opts.sourceOwner : undefined,
       // Das CD-Bewegungsfenster hat actionDestroyCard oben bereits
@@ -17260,7 +17297,7 @@ class GameEngine {
         // Hydra, Guardian Beast Zhu) get a chance to suppress the
         // whole redirect. Identical contract to the deleted-pile-
         // bound branch below.
-        const rescued = await this._tryBeforeDelete(cardInstance.name, originalOwner, {
+        const rescued = !(opts.unaufhaltsam && opts.loeschend) && await this._tryBeforeDelete(cardInstance.name, originalOwner, {
           fromZone, fromInstance: cardInstance, source: moveSource,
         });
         if (rescued) {
@@ -17407,7 +17444,7 @@ class GameEngine {
     // entirely — no death hook, no zone update, no _addCardToState
     // push, no enter-zone hook.
     if (toZone === ZONES.DELETED) {
-      const rescued = await this._tryBeforeDelete(cardInstance.name, cardInstance.originalOwner ?? cardInstance.owner, {
+      const rescued = !(opts.unaufhaltsam && opts.loeschend) && await this._tryBeforeDelete(cardInstance.name, cardInstance.originalOwner ?? cardInstance.owner, {   // Anti Intruder System: „ignoring any effects that would prevent it from being deleted"
         fromZone, fromInstance: cardInstance, source: opts.deathSource?.name || opts.source || 'move-to-deleted',
       });
       if (rescued) {
@@ -36606,7 +36643,8 @@ this._deathWatch = (this._deathWatchStack || []).length
           damageType: config.damageType,
           source: config._quellObjekt,   // W30a: Stempel `treatedAsAttack` / Karteninstanz (Bamboo Staff: Fighting-Level des Traegers)
           allTargets: validTargets,
-        })) _geblockt.push(t);
+        })
+          || this.heroBlocksOwnChoice(t.owner, t.heroIdx, { sourceData: _srcData, cardName: _quelle, chooserIdx: playerIdx, damageType: config.damageType })) _geblockt.push(t);
       }
       for (const t of _geblockt) t.ineligible = true;
     }
@@ -47160,7 +47198,57 @@ this._deathWatch = (this._deathWatchStack || []).length
         }
       }
     }
+    // ★ Nach ALLEN Reaktionen (4.12.2026, Mana-Consuming Blade): Brettkarten, die erst reagieren, wenn der Held WIRKLICH getroffen wird (`isPostTargetBoardNachReaktion`).
+    await this._checkPostTargetBoardNach(targetedHeroesAlle, sourceCard, opts);
     return _gesammelt.length > 0 ? { newTargets: _gesammelt } : null;   // v1368
+  }
+
+  /**
+   * ★ „Wirklich getroffen" (Spielgestalter-Vorgabe 4.12.2026, Mana-Consuming Blade: „hit by a Spell"): Brettkarten mit `isPostTargetBoardNachReaktion` laufen am ENDE des
+   * Post-Target-Fensters — nachdem alle Hand-/Ausrüstungs-/Brettreaktionen durch sind und noch BEVOR der Effekt wirkt. Ein Held, dessen Treffer eine Reaktion negiert
+   * (Accidental Dodge, Test Flight, Escape Device: Effekt-Immunität dieser Auflösung), dessen Treffer umgelenkt wurde (die Liste trägt dann das neue Ziel) oder der gegen die Quelle
+   * ohnehin unberührbar ist (Anti Magic, „unaffected by Spells", Anti Magic Enchantment), zählt NICHT als getroffen und steht nicht in `targets`. Eine ganz negierende Reaktion
+   * (`effectNegated`) verlässt das Fenster vorher — dann läuft dieser Schritt gar nicht. Vertrag am Skript: `isPostTargetBoardNachReaktion: true`,
+   * `postTargetBoardNachCondition(gs, pi, engine, targets, source, inst, info)`, `postTargetBoardNachResolve(engine, pi, targets, source, inst, info)`, optional `affectFenster`.
+   */
+  async _checkPostTargetBoardNach(targets, sourceCard, opts = {}) {
+    if (!Array.isArray(targets) || targets.length === 0) return;
+    if (sourceCard && this._isEffectSourceNegated(sourceCard)) return;
+    const quelleName = sourceCard?.name;
+    const getroffen = targets.filter(t => {
+      if (!t) return false;
+      if (t.type !== 'hero') return true;
+      const h = this.gs.players[t.owner]?.heroes?.[t.heroIdx];
+      if (!h?.name || !(h.hp > 0)) return false;
+      if (this.hasEffectImmunity(t.owner, t.heroIdx, sourceCard)) return false;
+      if (quelleName && (this._isHeroSpellProtected(h, quelleName) || this._isAmeShieldedHeroObj?.(h))) return false;
+      if (quelleName && this._spellLevelAlsQuelle(quelleName, opts.damageType, sourceCard) != null && this.heroHasSpellImmunity(t.owner, t.heroIdx)) return false;
+      return true;
+    });
+    if (getroffen.length === 0) return;
+    const sourceOwner = sourceCard?.controller ?? sourceCard?.owner ?? -1;
+    const info = { ...opts, sourceOwner };
+    const owners = [...new Set(getroffen.map(t => t.owner))];
+    const order = [...owners, ...this.gs.players.map((_, i) => i).filter(i => !owners.includes(i))];
+    for (const pi of order) {
+      if (this._reaktionGesperrt(pi)) continue;
+      for (const inst of [...this.cardInstances]) {
+        if (inst.zone !== 'support' && inst.zone !== 'area') continue;
+        if ((this.effektiveSeiten(inst).controller ?? inst.owner) !== pi) continue;
+        if (inst.faceDown) continue;
+        const script = loadCardEffect(inst.name);
+        if (!script?.isPostTargetBoardNachReaktion) continue;
+        if (opts.affect && !script.affectFenster) continue;
+        if (typeof inst.isActiveIn === 'function' && !inst.isActiveIn()) continue;
+        if (inst.zone === 'support' && this.isCreatureEffectSuppressed(inst)) continue;
+        let ok = false;
+        try { ok = !!script.postTargetBoardNachCondition(this.gs, pi, this, getroffen, sourceCard, inst, info); }
+        catch (err) { console.error(`[postTargetBoardNachCondition] ${inst.name}:`, err.message); }
+        if (!ok) continue;
+        try { await script.postTargetBoardNachResolve(this, pi, getroffen, sourceCard, inst, info); }
+        catch (err) { console.error(`[postTargetBoardNachResolve] ${inst.name}:`, err.message); }
+      }
+    }
   }
 
   /**

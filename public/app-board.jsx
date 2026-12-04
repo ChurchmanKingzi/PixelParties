@@ -4096,9 +4096,9 @@ function ppFlugVerfolgen(fly, sourceEl, destEl, w0, ms, opEnd, farbe) {
  * erst nach 300–500 ms; Verschiebt sich das Brett dazwischen (Handy: Kamerafahrt), lag der naechste Treffer ploetzlich ueber einem anderen Helden.
  */
 // Einschlag-Animationen, die ihre Zielzone selbst quetschen (bzw. deren Silhouette/Karte sie beschichten: acid_splash): bekommen das Zonen-Element direkt (`zoneEl`)
-const PP_SQUASH_ANIMS = new Set(['stranglehold_squeeze', 'magic_hammer', 'heavy_hit_smash', 'hammer_skeleton_smash', 'hammer_throw', 'shattering_strike', 'spiked_club_smash', 'giant_dino_stomp', 'mammoth_stomp', 'ankylo_tail_smash', 'acid_splash', 'venom_strike', 'ox_headbutt', 'tiger_kick', 'tiger_blood', 'escape_dodge', 'escape_dodge_end']);
+const PP_SQUASH_ANIMS = new Set(['stranglehold_squeeze', 'magic_hammer', 'heavy_hit_smash', 'hammer_skeleton_smash', 'hammer_throw', 'shattering_strike', 'spiked_club_smash', 'giant_dino_stomp', 'mammoth_stomp', 'ankylo_tail_smash', 'acid_splash', 'venom_strike', 'ox_headbutt', 'tiger_kick', 'tiger_blood', 'escape_dodge', 'escape_dodge_end', 'jack_fog']);
 // Mindestlebensdauer (ms) je Animationstyp: `options.duration` (Engine `animDuration`) ist oft kuerzer als die Animation selbst — die Hammer-Animationen (app-fx-57) laufen 1,2–1,8 s.
-const PP_ANIM_MINDAUER = { magic_hammer: 2000, heavy_hit_smash: 1700, hammer_skeleton_smash: 1450, hammer_throw: 1500, flame_avalanche: 2000, venom_strike: 1800, ox_headbutt: 2100, tiger_kick: 1500, tiger_blood: 1200 };   // ox_headbutt (app-fx-62): 40 Bilder + 19 Bilder Anlauf = 1967 ms + Vorlauf + Reserve; hammer_throw (app-fx-59): 32 Bilder = 1070 ms + Vorlauf + Reserve; tiger_kick (app-fx-63): 34 Bilder = 1130 ms + Vorlauf + Reserve; tiger_blood (app-fx-63, Blut bei der Heilung): 26 Bilder = 870 ms + Vorlauf + Reserve; venom_strike (app-fx-61): 37 Bilder = 1230 ms + Vorlauf + Reserve
+const PP_ANIM_MINDAUER = { god_strike: 1400, magic_hammer: 2000, heavy_hit_smash: 1700, hammer_skeleton_smash: 1450, hammer_throw: 1500, flame_avalanche: 2000, venom_strike: 1800, ox_headbutt: 2100, tiger_kick: 1500, tiger_blood: 1200, jack_fog: 2200 };   // ox_headbutt (app-fx-62): 40 Bilder + 19 Bilder Anlauf = 1967 ms + Vorlauf + Reserve; hammer_throw (app-fx-59): 32 Bilder = 1070 ms + Vorlauf + Reserve; tiger_kick (app-fx-63): 34 Bilder = 1130 ms + Vorlauf + Reserve; tiger_blood (app-fx-63, Blut bei der Heilung): 26 Bilder = 870 ms + Vorlauf + Reserve; venom_strike (app-fx-61): 37 Bilder = 1230 ms + Vorlauf + Reserve
 function ppZonenFrost() {
   const m = new Map();
   try { document.querySelectorAll('[data-hero-zone],[data-support-zone]').forEach(el => m.set(el, el.getBoundingClientRect())); } catch (e) { /* ohne Frost: live messen */ }
@@ -4196,7 +4196,19 @@ function HeroStatusSymbole({ st, links, oben, k }) {
 
 // `massstab`: Faktor auf den Maßstab (Clone: Heldenfigur im Creature-Maßstab). `kreatur`: `cardName` ist eine Creature (Sheet aus `data/creature-animations`, sonst identische Darstellung). `ohnePartikel`: nur Tönung/Eis/Stein an der Figur,
 // keine Status-Partikel und -Symbole (Creatures in Support-Zonen behalten die Status-Overlays ihrer Karte).
-function HeroIdleSprite({ cardName, kreatur, massstab, ohnePartikel, angehalten, versteinert, eingefroren, effekte, unsichtbar, eingeklappt, abgeblendet, aufstieg, statusIcons }) {
+/** Jack, the Crooked Killer: Figur scheint durch, solange sein Kill-Schutz liegt — 1 = nur gegen Creature-Effekte (~25 %), 2 = gegen alles (~50 %); sonst 0. */
+function ppJackDurchsicht(hero, turn) {
+  const l = hero && hero._targetBlockers;
+  if (!Array.isArray(l)) return 0;
+  let st = 0;
+  for (const e of l) {
+    if (!e || e.card !== 'Jack, the Crooked Killer') continue;
+    if (e.untilTurn != null && typeof turn === 'number' && turn > e.untilTurn) continue;
+    st = Math.max(st, e.alle ? 2 : 1);
+  }
+  return st;
+}
+function HeroIdleSprite({ cardName, kreatur, massstab, ohnePartikel, angehalten, versteinert, eingefroren, effekte, unsichtbar, durchscheinen, eingeklappt, abgeblendet, aufstieg, statusIcons }) {
   const key = kreatur ? HeroIdleAnims.kreaturKey(cardName) : HeroIdleAnims.slug(cardName);
   // Eisblock: 'da' solange Frozen, danach kurz 'schmilzt' (zerspringt),
   // dann 'weg'.
@@ -4570,7 +4582,7 @@ function HeroIdleSprite({ cardName, kreatur, massstab, ohnePartikel, angehalten,
       {anker}
       {ReactDOM.createPortal(
         <div ref={platzRef} data-held={cardName} data-kreatur={kreatur ? '1' : undefined}
-          className={'hero-idle-platz' + (kreatur ? ' hero-idle-kreatur' : '') + (aufstieg ? ' hero-idle-aufstieg hero-idle-aufstieg-' + aufstieg.rolle + (window.ppFx33Pose ? ' hero-idle-asc33' : '') : '') + (versteinert ? ' hero-idle-stein' : '') + (angehalten ? ' hero-idle-angehalten' : '') + (unsichtbar ? ' hero-idle-unsichtbar' : '') + (abgeblendet ? ' hero-idle-abgeblendet' : '')}>
+          className={'hero-idle-platz' + (kreatur ? ' hero-idle-kreatur' : '') + (aufstieg ? ' hero-idle-aufstieg hero-idle-aufstieg-' + aufstieg.rolle + (window.ppFx33Pose ? ' hero-idle-asc33' : '') : '') + (versteinert ? ' hero-idle-stein' : '') + (angehalten ? ' hero-idle-angehalten' : '') + (unsichtbar ? ' hero-idle-unsichtbar' : '') + (durchscheinen ? ' hero-idle-jack' + durchscheinen : '') + (abgeblendet ? ' hero-idle-abgeblendet' : '')}>
           <div className="hero-idle-steher" style={steherStil}>
             <div className="hero-idle-schatten" style={schattenStil} />
             <div className="hero-idle-holo" style={{ transformOrigin: drehpunkt }}>
@@ -21833,6 +21845,7 @@ const ANIM_REGISTRY = {
   tail_slap_hit: TailSlapHitEffect,
   udp_impact: UdpImpactGrossEffect,
   udp_land: UdpLandEffect,
+  god_strike: (p) => (window.PpFx27GottFlug ? <window.PpFx27GottFlug {...p} /> : null),   // Attack of a God: Quetzahuitl stürzt von oben aufs Ziel (app-fx-27.jsx)
   uncool_smoke: UncoolSmokeEffect,
   revenge_rage: RevengeRageEffect,
   bounce_spring: BounceSpringEffect,
@@ -34767,6 +34780,86 @@ const ANIM_REGISTRY = {
       }
     };
     return ppSalve(malen, ENDE + 40, vorbereiten, { extra: 90 });
+  })(),
+  // ═════════════════════════════════════════════════════════════════
+  //  Anti Intruder System — PIXELART, Brett-Animation: kleine goldene Pfeile durchlöchern die Creature aus verschiedenen Richtungen (`targets: [{ owner, heroIdx, zoneSlot }]`,
+  //  Ursprung = dieselbe Zone; Server: anti-intruder-system.js, danach verlässt die Karte das Brett)
+  //
+  //  Neun Pfeile in drei Salven (je 3 im Abstand von 45 ms, Salven bei 0 / 230 / 460 ms) aus rundum verteilten Richtungen: jeder fliegt beschleunigend von außerhalb der Karte
+  //  durch einen Zielpunkt auf ihr und auf der anderen Seite wieder hinaus (300 ms). Pfeil: weißer Kopf → Glanz → Gold, Schaft in Hellgold/Orange, Fiederung dunkelorange/Kontur,
+  //  Schweif als Dither-Spur. Beim Durchschlag blitzt ein kleines Kreuz aus Funken auf und ein Loch (dunkler Kern, Kontur-Rand) bleibt auf der Karte stehen; ab ~1130 ms lösen
+  //  sich die Löcher gedithert auf. Rasterzelle = Hero-Pixel (ppSalve). ENDE 1340 (Server-Dauer 1350). Töne in ZONE_ANIM_SFX.
+  // ═════════════════════════════════════════════════════════════════
+  anti_intruder_arrows: (() => {
+    const GOLD = { hell: '#fad54a', orange: '#f29a3e', dunkel: '#ee6428', kontur: '#b62600', glanz: '#f7f7ad', weiss: '#ffffff' };
+    const C = {}; for (const k in GOLD) C[k] = ppHex(GOLD[k]);
+    const KERN = ppHex('#27180c');
+    const ENDE = 1340, FLUG = 300, LOCH_AUS = 1130, L = 12, SCHWEIF = 6;
+    const SALVEN = [0, 230, 460], VERSATZ = 45;
+    const WINKEL = [[20, 140, 260], [80, 200, 320], [50, 170, 290]];     // Grad je Salve: die Pfeile jeder Salve kommen aus drei verschiedenen Richtungen
+    const LOCH = ['.rr.', 'rddr', 'rddr', '.rr.'];
+    const klemme = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const vorbereiten = (sz) => {
+      const z = sz.ziele[0];
+      const hd = z ? Math.hypot(z.w, z.h) / 2 : 20;
+      const pfeile = [];
+      SALVEN.forEach((t0, v) => WINKEL[v].forEach((grad, k) => {
+        const w = (grad + (Math.random() - 0.5) * 24) * Math.PI / 180;
+        const R0 = hd + 12, R1 = hd + 8;
+        pfeile.push({
+          start: t0 + k * VERSATZ, dx: Math.cos(w), dy: Math.sin(w), R0, R1,
+          ax: z ? z.x + (Math.random() - 0.5) * z.w * 0.5 : 0, ay: z ? z.y + (Math.random() - 0.5) * z.h * 0.5 : 0,
+          kTreffer: Math.pow(R0 / (R0 + R1), 1 / 1.7),
+        });
+      }));
+      return { pfeile };
+    };
+    const pfeil = (g, tx, ty, dx, dy, a) => {
+      const px = -dy, py = dx;                                                     // senkrecht zur Flugrichtung
+      const at = (j, o, c, al) => g.put(tx - dx * j + px * o, ty - dy * j + py * o, c, al * a);
+      at(0, 0, C.weiss, 1);                                                        // Spitze
+      at(1, 0, C.glanz, 1); at(1, -1, C.hell, 1); at(1, 1, C.hell, 1);
+      at(2, 0, C.hell, 1); at(2, -1, C.orange, 1); at(2, 1, C.orange, 1);          // Kopf verbreitert sich
+      for (let j = 3; j < L - 2; j++) at(j, 0, (j % 3 === 0) ? C.orange : C.hell, 1);   // Schaft
+      at(L - 3, -1, C.orange, 1); at(L - 3, 1, C.orange, 1);                       // Fiederung
+      at(L - 2, 0, C.dunkel, 1); at(L - 2, -1, C.dunkel, 1); at(L - 2, 1, C.dunkel, 1);
+      at(L - 1, -2, C.kontur, 1); at(L - 1, 2, C.kontur, 1); at(L - 1, 0, C.dunkel, 1);
+      for (let j = L; j < L + SCHWEIF; j++) at(j, 0, C.glanz, 0.75 * (1 - (j - L + 1) / (SCHWEIF + 1)));   // Dither-Spur
+    };
+    const malen = (g, t, sz, teile) => {
+      const z = sz.ziele[0];
+      if (!z) return;
+      for (const p of teile.pfeile) {
+        const k = (t - p.start) / FLUG;
+        const tI = p.start + p.kTreffer * FLUG;
+        // Pfeil im Flug
+        if (k >= 0 && k < 1) {
+          const u = -p.R0 + (p.R0 + p.R1) * Math.pow(k, 1.7);
+          const aus = k > 0.88 ? (1 - k) / 0.12 : 1;
+          pfeil(g, p.ax + p.dx * u, p.ay + p.dy * u, p.dx, p.dy, aus);
+        }
+        if (t < tI) continue;
+        // Funkenkreuz beim Durchschlag
+        const f = (t - tI) / 170;
+        if (f >= 0 && f < 1) {
+          const r = 1 + Math.round(f * 4), al = 1 - f;
+          for (const [ox, oy] of [[r, 0], [-r, 0], [0, r], [0, -r]]) g.put(p.ax + ox, p.ay + oy, f < 0.5 ? C.weiss : C.glanz, al);
+          const r2 = Math.max(1, Math.round(r * 0.7));
+          for (const [ox, oy] of [[r2, r2], [-r2, r2], [r2, -r2], [-r2, -r2]]) g.put(p.ax + ox, p.ay + oy, C.orange, al * 0.85);
+          if (f < 0.35) g.block(p.ax - 1, p.ay - 1, 2, 2, C.weiss, 1);
+        }
+        // Loch: dunkler Kern mit Kontur-Rand, bleibt stehen und blendet gedithert aus
+        const lochA = t < LOCH_AUS ? 1 : klemme(1 - (t - LOCH_AUS) / (ENDE - LOCH_AUS), 0, 1);
+        if (lochA > 0) {
+          for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) {
+            const c = LOCH[j][i];
+            if (c === 'r') g.put(p.ax - 2 + i, p.ay - 2 + j, C.kontur, lochA);
+            else if (c === 'd') g.put(p.ax - 2 + i, p.ay - 2 + j, KERN, lochA);
+          }
+        }
+      }
+    };
+    return ppSalve(malen, ENDE, vorbereiten, { extra: 90 });
   })(),
   // ═════════════════════════════════════════════════════════════════
   //  Gather Intel (12.10.) — PIXELART, Brett-Animation: eine Lupe gleitet vom Wirker über die HAND des Gegners (`targets: [{ owner, hand: true }]`, Ursprung = der wirkende Held)
@@ -50979,6 +51072,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     const onPileTransfer = ({ owner, cardName, from, to, fromOwner, toOwner, fromHeroIdx, fromSlotIdx, fromHandIdx, fromPermId, toHandIdx, toHeroIdx, toSlotIdx, finalHandSize, zielLayout, flightStyle, faceDown, sfx, landSfx, chainLinkId, flugMs, halten, rarity }) => {
       // Einäscherung (app-fx-66): sich selbst zerstörende Karte vom Brett — brennt auf ihrem Platz, die Essenz fliegt zum Stapel (Rückfall: alter Flug)
       const _ea = flightStyle === 'einaescherung' && from === 'support' && (to === 'discard' || to === 'deleted') && typeof window.ppFx66Moeglich === 'function' && window.ppFx66Moeglich();
+      // Assault for Teocuilatl (app-fx-83): Krieger tragen die Karte (Creature vom Brett / Handkarte) zum Stapel; läuft kein Schwarm, spielt der normale Flug.
+      const _as = flightStyle === 'assault' && (from === 'support' || from === 'hand') && (to === 'discard' || to === 'deleted') && typeof window.ppFx83Moeglich === 'function' && window.ppFx83Moeglich();
       // ★ v1122 (Al 15.9.: „fuer die 4 Karten, die vom Discard ins Deck
       // fliegen, fehlt jeweils ein Woosh-Sound-Effect (wie beim Ziehen
       // von Karten)"). Ein Flug konnte bisher keinen Klang mitbringen —
@@ -51435,7 +51530,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
             next.delete(hideKey);
             return next;
           });
-        }, _ea ? (window.PP_FX66_LANDUNG_MS || 2033) + 600 : 720);   // Einäscherung: der Platz bleibt bis nach der Landung verborgen
+        }, _ea ? (window.PP_FX66_LANDUNG_MS || 2033) + 600 : _as ? (window.PP_FX83_TRAG_MS || 1900) + 600 : 720);   // Einäscherung / Assault: der Platz bleibt bis nach der Landung verborgen
       }
 
       // ★★ v1347: die eingesogene Kreatur hat ihre Zone verborgen
@@ -51608,7 +51703,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         ? takePileFlightLane(1)
         : boardDelay;
       // Einäscherung starten (misst Quelle/Ziel einmal, malt in eigene Leinwände); null → alter Flug unten
-      const _eaLauf = _ea ? window.ppFx66Starten({ srcEl, tgtEl, cardName, delayMs: laneDelay || 0 }) : null;
+      const _eaLauf = _ea ? window.ppFx66Starten({ srcEl, tgtEl, cardName, delayMs: laneDelay || 0 })
+        : (_as ? window.ppFx83Tragen({ srcEl, tgtEl, cardName, from, delayMs: laneDelay || 0 }) : null);   // Assault: Krieger tragen die Karte (null → normaler Flug)
 
       const card = document.createElement('div');
       // `card-flight` opts the element out of the no-animations CSS
@@ -52741,6 +52837,20 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       }, totalMs + 250);
     };
     socket.on('play_brackle_catapult', onBrackleCatapult);
+    // ── Assault for Teocuilatl (app-fx-83): der Schwarm der Krieger — Start (aus der Surprise Zone zur Creature), Hand (zur Hand des Gegners), Ende (lösen sich auf) ──
+    const onAssaultSwarm = ({ phase, from, target, handOwner }) => {
+      try {
+        if (phase === 'start') {
+          const srcEl = document.querySelector(`[data-surprise-zone][data-surprise-owner="${ownerLbl(from.owner, myIdx)}"][data-surprise-hero="${from.heroIdx}"]`);
+          const tgtEl = document.querySelector(`[data-support-zone][data-support-owner="${ownerLbl(target.owner, myIdx)}"][data-support-hero="${target.heroIdx}"][data-support-slot="${target.zoneSlot}"]`);
+          if (window.ppFx83Schwarm && srcEl && tgtEl) window.ppFx83Schwarm({ srcEl, tgtEl });
+        } else if (phase === 'hand') {
+          const handEl = document.querySelector(handOwner === myIdx ? '.game-hand-me' : '.game-hand-opp');
+          if (window.ppFx83ZurHand && handEl) window.ppFx83ZurHand({ handEl });
+        } else if (window.ppFx83Ende) window.ppFx83Ende();
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_assault_swarm', onAssaultSwarm);
 
     // ── Chaorc Interception: der Wurf (Als Vorgabe 26.9.) ──────────────
     // „Der geopferte Chaorc wird STATT DER GENERISCHEN SACRIFICE-ANIMATION
@@ -54560,6 +54670,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('zone_fade', onZoneFade);
       socket.off('play_hand_card_animation', onHandCardAnim);
       socket.off('play_brackle_catapult', onBrackleCatapult);
+      socket.off('play_assault_swarm', onAssaultSwarm);
       socket.off('play_chaorc_wurf', onChaorcWurf);
       socket.off('birthday_present_reveal_start', onBdayPresentStart);
       socket.off('birthday_present_pick_resolved', onBdayPresentResolved);
@@ -58194,6 +58305,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                       hinweis: { burn: window.PP_BURN_TIP, bleed: window.PP_BLEED_TIP, poison: (isPoisoned && window.poisonTooltipText) ? window.poisonTooltipText(isPoisoned.stacks || 1, p?.poisonDamagePerStack || 30, isPoisoned.unhealable, !!isPoisoned.deadly) : null } }}
                     versteinert={!!(isStunned?._petrified || isStunned?._baihuPetrify || hatSteinhaut)}
                     unsichtbar={!!isInvisible}
+                    durchscheinen={ppJackDurchsicht(hero, gameState.turn)}
                     // Ausgegraut wie die Heldenzone selbst (Zone traegt `board-zone-dead` bzw. wird bei der Klick-Wahl abgedunkelt):
                     // die Figur lebt in einer eigenen Ebene und bekommt den Filter der Zone nicht mit.
                     abgeblendet={!!(abilityIneligible || equipIneligible || creatureIneligible || spellAttackIneligible || surpriseIneligible || ascensionIneligible || pickHeroDropIneligible || heroActionDimmed || additionalActionDimmed || attachPickHeroDim
