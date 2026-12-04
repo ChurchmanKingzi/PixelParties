@@ -35,7 +35,9 @@ const ctxFuer = (e, gs, wahl) => ({ _engine: e, cardOwner: 0, cardController: 0,
 
 test('Skript-Vertrag: Reaction ohne Auslöser → proaktiv, Zusatzaktion-frei; Kartentext', () => {
   assert.equal(S.proactivePlay, true);
-  assert.equal(S.isReaction, true);
+  // Kein `isReaction`: ohne `reactionCondition` hieße das „reagiert auf ALLES" — das Kettenfenster (`_engine`, `script.isReaction`) böte die Karte (und die CPU spielte sie) auch ohne Ziel an.
+  assert.ok(!S.isReaction);
+  assert.ok(!S.reactionCondition);
   assert.equal(S.takesControlOfTargets, true);
   const cd = require('../data/cards.json');
   const k = (cd.cards || cd).find(c => c.name === CARD);
@@ -98,4 +100,20 @@ test('Kreatur mit Umsetzen: fliegt in eine freie Zone eines eigenen Helden', asy
   assert.equal(kreatur.owner, 0);
   assert.deepEqual(gs.players[0].supportZones[0][0], ['Cavalry']);
   assert.deepEqual(gs.players[1].supportZones[0][0], []);
+});
+
+test('Regression: ohne gestohlenes Ziel weder spielbar noch im Kettenfenster anbietbar (CPU)', () => {
+  const { e, gs } = neu({ eigeneKreatur: true });
+  gs.players[0].abilityZones[0][0] = ['Fighting'];
+  e._trackCard('Fighting', 0, 'ability', 0, 0);
+  const { loadCardEffect } = require('../cards/effects/_engine');
+  const sc = (loadCardEffect || (() => null))(CARD) || S;
+  assert.ok(!sc.isReaction, 'das Kettenfenster fragt nur Karten mit isReaction');
+  assert.equal(e.validateActionPlay(0, CARD, 0, 0, ['Attack']), null, 'ohne Ziel lehnt das autoritative Tor die Karte ab');
+  // Mit Ziel: spielbar
+  const mit = neu({ gestohlenerHeld: true });
+  mit.gs.players[0].abilityZones[0][0] = ['Fighting'];
+  mit.e._trackCard('Fighting', 0, 'ability', 0, 0);
+  assert.equal(S.spellPlayCondition(mit.gs, 0, mit.e), true);
+  assert.ok(mit.e.validateActionPlay(0, CARD, 0, 0, ['Attack']), 'mit Ziel ist sie spielbar');
 });

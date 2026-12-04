@@ -105,7 +105,8 @@ function kontrolleInPlace(engine, pi, inst) {
 
 module.exports = {
   // „Reaction" ohne Ereignis-Trigger: IMMER auch proaktiv im eigenen Zug, ohne Aktionskosten (CARD_API „Reactions: proaktiv spielbar? (Q91)").
-  isReaction: true,
+  // BEWUSST OHNE `isReaction: true`: das Flag ohne `reactionCondition` hieße „reagiert auf ALLES" (CARD_API, Lehre v830) — die Karte würde in jedem Kettenfenster angeboten (die CPU
+  // spielte sie ohne Ziel). Sie hat keinen Auslöser und ist nur proaktiv spielbar; der Subtyp Reaction genügt dafür.
   proactivePlay: true,
   inherentAction: true,
 
