@@ -49432,14 +49432,18 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       }, 500);
     };
     socket.on('ability_zone_to_discard', onAbilityZoneToDiscard);
-    const onRamAnimation = ({ sourceOwner, sourceHeroIdx, sourceZoneSlot, targetOwner, targetHeroIdx, targetZoneSlot, targetZoneType, targetPermId, cardName, duration, trailType, rueckwaerts, durch, lade }) => {
+    const onRamAnimation = ({ sourceOwner, sourceHeroIdx, sourceZoneSlot, targetOwner, targetHeroIdx, targetZoneSlot, targetZoneType, targetPermId, cardName, duration, trailType, rueckwaerts, durch, lade, sourceDeck }) => {
       // `lade` (ms): Aufladen vor dem Dash (app-fx-68, Server `_rammLadenAnmelden`) — der Dash beginnt erst nach dieser Zeit, der Server wartet entsprechend länger. Der Ton gehört zum Dash-Start.
       const ladeMs = (lade > 0 && lade <= 600 && !rueckwaerts && trailType !== 'fire') ? lade : 0;   // (auch bei Kill-Switch/Retro/reduzierter Bewegung: die Wartezeit bleibt, nur Ringe und Flackern entfallen)
       if (window.playSFX) { if (ladeMs) setTimeout(() => window.playSFX('attack_ram', { category: 'effect' }), ladeMs); else window.playSFX('attack_ram', { category: 'effect' }); }
       const srcLabel = ownerLbl(sourceOwner, myIdx);
       const tgtLabel = ownerLbl(targetOwner, myIdx);
       // If sourceZoneSlot is provided, originate from that support zone; otherwise from the hero zone.
-      const srcEl = (sourceZoneSlot != null && sourceZoneSlot >= 0)
+      // `sourceDeck` (Expedition): die Karte rast aus dem DECK dieses Spielers (Besitzer-Index) ins Ziel — kein Held, keine Zone.
+      const vomDeck = sourceDeck != null && sourceDeck >= 0;
+      const srcEl = vomDeck
+        ? document.querySelector(ownerLbl(sourceDeck, myIdx) === 'me' ? '[data-my-deck]' : '[data-opp-deck]')
+        : (sourceZoneSlot != null && sourceZoneSlot >= 0)
         ? document.querySelector(`[data-support-zone][data-support-owner="${srcLabel}"][data-support-hero="${sourceHeroIdx}"][data-support-slot="${sourceZoneSlot}"]`)
         : document.querySelector(`[data-hero-zone][data-hero-owner="${srcLabel}"][data-hero-idx="${sourceHeroIdx}"]`);
       let tgtEl;
@@ -49483,7 +49487,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       const _fo = window.ppFxScrollOffset ? window.ppFxScrollOffset() : { dx: 0, dy: 0 };
       // ★ Trailer-Look (app-fx-27.jsx): rammt ein HELD mit animierter Figur, fährt die FIGUR (Streckung, Nachbilder, Federung), und die Karte bleibt stehen. Dieselbe Dauer und dieselben
       // Aufprallanteile wie die Keyframes (`rammeBisKontakt` im Server wartet darauf). Ohne fahrbereite Figur (Kreatur, Held ohne Sheet, versteinert/gelähmt/unsichtbar, tot) → alter Kartenpfad.
-      const heldDash = !(sourceZoneSlot != null && sourceZoneSlot >= 0);
+      const heldDash = !vomDeck && !(sourceZoneSlot != null && sourceZoneSlot >= 0);
       if (ladeMs && heldDash && window.ppFx68Laden) { try { window.ppFx68Laden({ srcEl, tgtEl, ms: ladeMs }); } catch (e) { /* ohne Aufladen */ } }
       if (heldDash && window.ppFx27RammFigur) {
         const fahrt = window.ppFx27RammFigur({ srcEl, tgtEl, dur, trailType, rueckwaerts: !!rueckwaerts, cardName, durch, lade: heldDash ? ladeMs : 0 });
@@ -49505,6 +49509,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       const _kartenFahrt = () => {
       // Rarity der rammenden Karte: die der Karte auf dem Quellplatz im jetzigen Zustand (Held: die des Helden), sonst aus dem Gedächtnis.
       const _ramRar = (() => {
+        if (vomDeck) return undefined;   // Karte aus dem Deck: keine Seltenheit der Quelle
         const pr = spielerLiveRef.current?.[sourceOwner]?.rarity;
         if (!pr) return undefined;
         if (sourceZoneSlot != null && sourceZoneSlot >= 0) return (pr.supportZones?.[sourceHeroIdx]?.[sourceZoneSlot] || [])[0] || undefined;
@@ -49514,7 +49519,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         id, cardName, rarity: _ramRar,
         srcX: sr.left + sr.width / 2 + _fo.dx, srcY: sr.top + sr.height / 2 + _fo.dy,
         tgtX: tr.left + tr.width / 2 + _fo.dx, tgtY: tr.top + tr.height / 2 + _fo.dy,
-        srcOwner: sourceOwner, srcHeroIdx: sourceHeroIdx,
+        srcOwner: sourceOwner, srcHeroIdx: vomDeck ? -1 : sourceHeroIdx, vomDeck,   // vom Deck: kein Held wird ausgeblendet
         // Preserve the source zone slot so the hero-hide check
         // (isRamming) can distinguish a hero-originated ram (slot < 0)
         // from a creature-originated ram (slot >= 0). Creature rams
@@ -62182,7 +62187,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           {/* v672: Der Schweif darf NICHT im Kartenelement liegen — dort
               flöge er mit und stünde nicht hinter ihr. Eigene Ebene. */}
           {r.trailType === 'fire' && <MoniaJetTrail r={r} />}
-          <div className={'ram-anim-card' + (r.trailType === 'fire_stars' ? ' ram-fire-stars' : '') + (r.trailType === 'fire' ? ' ram-jet' : '') + (r.rueckwaerts ? ' ram-back' : '')} style={{
+          <div className={'ram-anim-card' + (r.trailType === 'fire_stars' ? ' ram-fire-stars' : '') + (r.trailType === 'fire' ? ' ram-jet' : '') + (r.rueckwaerts ? ' ram-back' : '') + (r.vomDeck ? ' ram-deck' : '')} style={{
             // Mittig auf der Quellzone: die Karte ist `--zone-w` x `--zone-h` gross (68x96 nur beim Brettmassstab 1) — mit festen -34/-48 begann der Dash auf
             // dem Handy (Massstab < 1, z.B. Haressassin in Tutorial 2) um die Differenz nach links oben versetzt.
             left: `calc(${r.srcX}px - var(--zone-w) / 2)`, top: `calc(${r.srcY}px - var(--zone-h) / 2)`,

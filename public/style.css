@@ -27162,3 +27162,23 @@ input[type="checkbox"]:focus-visible, input[type="radio"]:focus-visible { outlin
 /* Tooltip-Bild (Skins als hohe Karte): feste Höhe, Bild passt hinein – kein Überlappen mit dem Text darunter */
 .wh-tip-art { height: auto; min-height: 160px; max-height: none; overflow: hidden; }
 .wh-tip-art img { max-width: 100%; max-height: 300px; width: auto; height: auto; object-fit: contain; }
+
+/* ─── Expedition: Creatures rasen aus ihrem Deck ins Ziel (`play_ram_animation` mit `sourceDeck`) ─────────────────────────────────
+   Pixelart-Takt: die Karte springt in groben Stufen (steps) zum Ziel, prallt bei 12 % auf (der Pixelart-Aufprall `udp_land` kommt vom Server zeitgleich), federt zwei Stufen zurück,
+   fährt heim und verschwindet im Deck (harter Schnitt, kein Ausblenden). Keine Drehung, keine Skalierung, kein Leuchten: ein harter Ring aus gestapelten box-shadows. */
+.ram-anim-card.ram-deck { animation-name: ramDeckCharge; animation-timing-function: steps(1, end); filter: none; }
+.ram-anim-card.ram-deck .board-card { box-shadow: 0 0 0 2px #08060c, 0 0 0 4px #f7f7ad; }
+.ram-deck .ram-flame-trail { display: none; }
+@keyframes ramDeckCharge {
+  0%   { transform: translate(0, 0); visibility: visible; }
+  3%   { transform: translate(calc(var(--ramDx) * 0.2), calc(var(--ramDy) * 0.2)); }
+  6%   { transform: translate(calc(var(--ramDx) * 0.5), calc(var(--ramDy) * 0.5)); }
+  9%   { transform: translate(calc(var(--ramDx) * 0.8), calc(var(--ramDy) * 0.8)); }
+  12%  { transform: translate(var(--ramDx), var(--ramDy)); }
+  16%  { transform: translate(calc(var(--ramDx) * 0.9), calc(var(--ramDy) * 0.9)); }
+  20%  { transform: translate(calc(var(--ramDx) * 0.6), calc(var(--ramDy) * 0.6)); }
+  25%  { transform: translate(calc(var(--ramDx) * 0.3), calc(var(--ramDy) * 0.3)); }
+  30%  { transform: translate(0, 0); }
+  34%  { transform: translate(0, 0); visibility: hidden; }
+  100% { transform: translate(0, 0); visibility: hidden; }
+}

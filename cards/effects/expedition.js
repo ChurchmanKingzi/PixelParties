@@ -15,6 +15,8 @@
 //    abbrechbar), die Attack macht 50 × n Schaden (Typ `attack`, `_fireAttackDeclare`, genau EIN Ziel → `neverMultiTarget`), DANACH zieht er n Karten.
 //    Der Auftrag ist ein reiner Datensatz in `gs._expeditionen` (überlebt Snapshot/Restore, hängt an keiner Karteninstanz) und wird von der Engine am Zugende
 //    in `faelligAbarbeiten` abgearbeitet (eigenes Fangnetz, wie Hand of Death / Zwei).
+//  • BILD (Ansturm): am Ende rast jede zurückgeschickte Creature als Karte aus dem DECK ihres Besitzers (der Auftrag merkt Name + Deck, die Karte liegt dort längst nicht mehr oben) in schneller Folge
+//    (140 ms Takt) ins Ziel, jede mit eigenem Pixelart-Aufprall (`udp_land`); dann erst erscheint der Schaden. Client: `play_ram_animation` mit `sourceDeck`, Klasse `.ram-deck` (style.css).
 //  • Ist der Wirker-Held beim Fälligwerden besiegt oder handlungsunfähig (Frozen/Stunned/Webbed), kann die Attack nicht ausgeführt werden: sie verfällt samt Ziehen.
 // ═══════════════════════════════════════════
 
@@ -58,6 +60,27 @@ async function faelligAbarbeiten(engine) {
   }
 }
 
+/**
+ * ANSTURM: jede zurückgeschickte Creature rast — als Karte aus dem DECK ihres Besitzers (auch wenn sie dort längst nicht mehr oben liegt) — in schneller Folge ins Ziel;
+ * jede mit eigenem Pixelart-Aufprall (`udp_land`). Der Client kennt `play_ram_animation` mit `sourceDeck`; die Karte prallt bei 12 % der Dauer auf, der Aufprall wird zeitgleich geschickt
+ * (Brett-Animationen stehen ~100 ms nach dem Ereignis, der Aufprall der Karte bei 12 % von RAMM_MS ≈ 84 ms).
+ */
+const RAMM_MS = 700;
+const TAKT_MS = 140;
+async function ansturm(engine, e, target) {
+  const karten = Array.isArray(e.karten) && e.karten.length ? e.karten : Array.from({ length: e.n }, () => ({ name: 'Creature', deck: e.pi }));
+  const zoneSlot = target.type === 'hero' ? -1 : target.slotIdx;
+  for (const k of karten) {
+    engine._broadcastEvent('play_ram_animation', {
+      sourceOwner: e.pi, sourceHeroIdx: -1, sourceDeck: k.deck, targetOwner: target.owner, targetHeroIdx: target.heroIdx,
+      ...(zoneSlot >= 0 ? { targetZoneSlot: zoneSlot } : {}), cardName: k.name, duration: RAMM_MS,
+    });
+    engine._broadcastEvent('play_zone_animation', { type: 'udp_land', owner: target.owner, heroIdx: target.heroIdx, zoneSlot, duration: 600 });
+    await engine._delay(TAKT_MS);
+  }
+  await engine._delay(Math.max(0, Math.round(RAMM_MS * 0.3) - TAKT_MS));   // die letzte Karte fährt heim, bevor der Schaden erscheint
+}
+
 async function ausloesen(engine, e) {
   const gs = engine.gs;
   const pi = e.pi;
@@ -92,10 +115,7 @@ async function ausloesen(engine, e) {
     const attackSource = { name: CARD_NAME, owner: pi, heroIdx, controller: pi, heroOwner: seite };
     const finalDmg = await engine._fireAttackDeclare(attackSource, target, damage);
 
-    await engine.rammeBisKontakt({
-      sourceOwner: seite, sourceHeroIdx: heroIdx, targetOwner: target.owner, targetHeroIdx: target.heroIdx,
-      targetZoneSlot: target.type === 'hero' ? undefined : target.slotIdx, cardName: hero.name, duration: 900,
-    });
+    await ansturm(engine, e, target);
     if (target.type === 'hero') {
       const th = gs.players[target.owner]?.heroes?.[target.heroIdx];
       if (th && th.hp > 0) await engine.actionDealDamage(attackSource, th, finalDmg, 'attack');
@@ -150,18 +170,19 @@ module.exports = {
       if (insts.length === 0) { gs._spellCancelled = true; return; }
 
       let n = 0;
+      const karten = [];
       const decks = new Set();
       for (const inst of insts) {
         if (inst.zone !== 'support') continue;
         const besitzer = inst.originalOwner != null ? inst.originalOwner : inst.owner;
         const ok = await bounceToDeck(engine, inst, 'top', CARD_NAME, { flightStyle: null, delayMs: 350 });
-        if (ok && !engine.cardInstances.includes(inst)) { n++; decks.add(besitzer); }   // wirklich vom Brett (Instanz ausgetragen)
+        if (ok && !engine.cardInstances.includes(inst)) { n++; decks.add(besitzer); karten.push({ name: inst.name, deck: besitzer }); }   // wirklich vom Brett (Instanz ausgetragen)
       }
       for (const d of decks) engine.shuffleDeck(d);
 
       if (n > 0) {
         if (!Array.isArray(gs[KEY])) gs[KEY] = [];
-        gs[KEY].push({ pi, armedOnTurn: gs.turn, heroIdx: ctx.cardHeroIdx, heroOwner: ctx.cardHeroOwner ?? pi, n });
+        gs[KEY].push({ pi, armedOnTurn: gs.turn, heroIdx: ctx.cardHeroIdx, heroOwner: ctx.cardHeroOwner ?? pi, n, karten });
       }
       engine.log('expedition_armed', { player: ps.username, returned: n, armedOnTurn: gs.turn });
       engine.sync();
