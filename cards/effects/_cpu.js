@@ -1869,7 +1869,13 @@ async function activateHeroEffects(engine, helpers) {
     pickCsEvoBefore = null;
     pickCsHeroIdx = -1;
     let pickHc = null;      // Held-als-Kreatur-Kanal (Form 9): die Entscheidung des gewaehlten Helden
-    for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
+    // Deck-Leitplanke: Helden mit Vorrang zuerst (Cute Annoyance Mini holt Cute Bird, bevor Heinz die Hand umbaut); sonst Sitzreihenfolge.
+    const heldReihe = (ps.heroes || []).map((_, i) => i);
+    if (!engine._inMctsSim) {
+      const vr = heldReihe.map(i => (ps.heroes[i]?.name ? Leitplanken.vorrang(engine, cpuIdx, { art: 'heldEffekt', cardName: ps.heroes[i].name, heroIdx: i }) : 0));
+      heldReihe.sort((a, b) => (vr[b] - vr[a]) || (a - b));
+    }
+    for (const hi of heldReihe) {
       const hero = ps.heroes[hi];
       if (!hero?.name || hero.hp <= 0) continue;
       if (hero.statuses?.frozen || hero.statuses?.stunned || hero.statuses?.negated) continue;
@@ -7185,6 +7191,11 @@ function installCpuBrain(engine) {
       }
       let picked = (cardPick !== undefined) ? cardPick
         : (scriptedPick || areaPick || priorPick || engine._getCpuTargetResponse(validTargets, config, playerIdx));
+      // Deck-Leitplanke: die fertige Wahl nachjustieren (erzwungene Wahl eigener Ziele: den eigenen Cute Bird hineinnehmen).
+      {
+        const _lpA = Leitplanken.zielAnpassen(engine, playerIdx, { validTargets, config }, picked);
+        if (_lpA !== undefined) picked = _lpA;
+      }
       // Dieselben Picker-Regeln wie für einen Klick im Client (`korrigiereZielAuswahl`: Ober- UND Untergrenzen `maxTotal`/`minRequired`, `maxPerType` …). Dieser Wrapper kehrt für die CPU
       // zurück, ohne `promptEffectTarget` der Engine (samt `_zielwahlAbschliessen`) je zu erreichen; Prior, MCTS-Plan und Bereichs-Wahl liefern aber oft EIN Ziel. Gathering Storm („the opponent
       // chooses 3 targets", `minRequired: 3`) traf deshalb nur das eine gelernte Ziel (Kit), solange die CPU der Wählende war.
@@ -8950,6 +8961,9 @@ function cpuGenericChoice(engine, promptData, promptedPlayerIdx) {
       else if (copiesLeft === 2) value += 25;
       // Ascended Hero cards are critical win-condition pieces
       if (cd?.cardType === 'Ascended Hero') value += 200;
+      // Deck-Leitplanke: Abwurf-Zuschlag (Karten mit Abwurf-Effekt zuerst, Skull Necklace für den eigenen Cute Bird aufheben …).
+      // Ein Zuschlag auf den statischen Teil — die Untergrenze `lb` bleibt gültig, der gelernte Evaluator-Verlust zählt weiter mit.
+      value += Leitplanken.abwurfWert(engine, cpuIdx, name, promptData);
       // ★ 25.10. (Explosion Toss): eine Hand-Reaktion, die genau auf den Effekt wartet, dessen KOSTE dieser Abwurf ist (Hot Skull Potato → Explosion Toss), nicht als Kosten verheizen.
       // `cpuMeta.keepOnDiscardFor`: Namen der Quellen, bei denen die Karte auf der Hand bleiben soll.
       let keep = 0;

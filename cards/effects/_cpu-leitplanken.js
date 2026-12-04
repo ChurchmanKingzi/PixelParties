@@ -36,6 +36,14 @@
 //                                       Gehirns, negativ = Last), `undefined` = keine
 //                                       Meinung. Gilt für JEDE Seite, deren Leitplanke
 //                                       aktiv ist — auch für die Hand des Gegners.
+//    abwurfWert(engine, pi, name, promptData) → Zahl
+//                                       Zuschlag auf den Abwurf-Preis der Handkarte `name` im
+//                                       Abwurf-Bewerter (`forceDiscard…`, auch Monia/Heinz-Kosten):
+//                                       negativ = zuerst abwerfen, positiv = behalten. Der gelernte
+//                                       Evaluator-Verlust bleibt Teil der Rechnung (kein Zwang).
+//    zielAnpassen(engine, pi, {validTargets, config}, picked) → [ids] | undefined
+//                                       Korrektur der FERTIGEN Zielwahl (nach Karte, Plan, Prior),
+//                                       z. B. eine erzwungene Wahl eigener Ziele (Gathering Storm).
 //
 //  `aktion` = { art, cardName, heroIdx?, inst? } mit `art`:
 //    'karte'          Spell/Attack/Creature aus der Hand (Action Phase und
@@ -152,4 +160,29 @@ function ziel(engine, pi, payload) {
   return undefined;
 }
 
-module.exports = { aktive, antwort, beansprucht, veto, vorrang, handwert, ziel, LEITPLANKEN };
+/** Summe der Abwurf-Zuschläge aller aktiven Leitplanken (0 = keine Meinung). */
+function abwurfWert(engine, pi, cardName, promptData) {
+  let summe = 0;
+  for (const lp of aktive(engine, pi)) {
+    if (typeof lp.abwurfWert !== 'function') continue;
+    try {
+      const v = lp.abwurfWert(engine, pi, cardName, promptData);
+      if (Number.isFinite(v)) summe += v;
+    } catch { /* keine Meinung */ }
+  }
+  return summe;
+}
+
+/** Korrigierte Zielwahl einer Leitplanke, sonst `undefined` (Wahl bleibt). */
+function zielAnpassen(engine, pi, payload, picked) {
+  for (const lp of aktive(engine, pi)) {
+    if (typeof lp.zielAnpassen !== 'function') continue;
+    try {
+      const z = lp.zielAnpassen(engine, pi, payload, picked);
+      if (Array.isArray(z)) return z;
+    } catch (err) { console.error(`[leitplanke ${lp.name}] zielAnpassen:`, err.message); }
+  }
+  return undefined;
+}
+
+module.exports = { aktive, antwort, beansprucht, veto, vorrang, handwert, ziel, abwurfWert, zielAnpassen, LEITPLANKEN };

@@ -12,7 +12,7 @@ let naechsteId = 1;
 function attrappe({ hand = ['Fighting', 'Summoning Magic', 'Frolake'], deck = [PHOENIX, PHOENIX, BIRD, 'Frolake'], ablage = [], phoenixStufe = false } = {}) {
   const players = [
     { username: 'CPU', heroes: [held('Visionary Genius Heinz'), held('Cute Annoyance Mini'), held('Cool Rescuer Monia')], hand: [...hand], mainDeck: [...deck], discardPile: [...ablage] },
-    { username: 'Gegner', heroes: [held('Gegner A')], hand: [], mainDeck: ['Leadership'], discardPile: [] },
+    { username: 'Gegner', heroes: [held('Gegner A', 400)], hand: [], mainDeck: ['Leadership'], discardPile: [] },
   ];
   const engine = {
     gs: { turn: 3, activePlayer: 0, currentPhase: 2, players, hoptUsed: {} },
@@ -22,6 +22,7 @@ function attrappe({ hand = ['Fighting', 'Summoning Magic', 'Frolake'], deck = [P
     heroMeetsLevelReq: (pi, hi, cd) => phoenixStufe || (cd?.level || 0) <= 1,
     nurEinerSchonKontrolliert(pi, name) { return this.cardInstances.some(c => c.zone === 'support' && c.name === name && (c.controller ?? c.owner) === pi); },
     physicalSide: (inst) => inst.owner,
+    _handIndizesOhneAufloesende: (ps) => ps.hand.map((_, i) => i),
   };
   return engine;
 }
@@ -114,4 +115,98 @@ test('Cute Annoyance Mini sucht Phoenix, wenn er beschworen werden kann, sonst B
   // Sofort beschwören (Zusatz)
   const zusatz = { type: 'confirm', title: 'Cute Annoyance Mini', showCard: PHOENIX, cancellable: true };
   assert.deepEqual(Leitplanken.antwort(mitStufe, 0, zusatz), { confirmed: true });
+});
+
+const LP = require('../cards/effects/_leitplanke-cute-phoenix');
+
+test('Mini hat ab dem ersten Zug Vorrang, solange sie Bird holen und sofort beschwören kann', () => {
+  const e = attrappe({ hand: ['Fighting', 'Frolake'] });
+  assert.equal(Leitplanken.vorrang(e, 0, { art: 'heldEffekt', cardName: 'Cute Annoyance Mini', heroIdx: 1 }), 3);
+  assert.equal(Leitplanken.vorrang(e, 0, { art: 'heldEffekt', cardName: 'Visionary Genius Heinz', heroIdx: 0 }), 0);
+  const eineKarte = attrappe({ hand: ['Fighting'] });
+  assert.equal(Leitplanken.vorrang(eineKarte, 0, { art: 'heldEffekt', cardName: 'Cute Annoyance Mini', heroIdx: 1 }), 0, 'Suche + Zusatz kosten 2 Karten');
+  kreatur(e, 0, BIRD);
+  assert.equal(Leitplanken.vorrang(e, 0, { art: 'heldEffekt', cardName: 'Cute Annoyance Mini', heroIdx: 1 }), 0, 'Bird schon draußen');
+});
+
+test('Skull Necklace: tötet den Bird (sofort oder als Zusatz-Kosten von Mini), sonst wird er für ihn aufgehoben', () => {
+  const e = attrappe({ hand: ['Skull Necklace', 'Frolake', 'Fighting', 'Summoning Magic'] });
+  assert.ok(Leitplanken.abwurfWert(e, 0, 'Skull Necklace', { type: 'forceDiscard' }) > 0, 'kein Bird draußen → aufheben');
+  // Minis Zusatz-Abwurf: der gesuchte Bird liegt zuletzt auf der Hand und ist nicht wählbar.
+  e.gs.players[0].hand.push(BIRD);
+  const zusatz = { type: 'forceDiscard', costFor: 'Cute Annoyance Mini', costKind: 'tutor', eligibleIndices: [0, 1, 2, 3] };
+  assert.ok(Leitplanken.abwurfWert(e, 0, 'Skull Necklace', zusatz) < -50, 'trifft den gerade beschworenen Bird');
+  const mitBird = attrappe({ hand: ['Skull Necklace', 'Frolake', 'Fighting'] });
+  kreatur(mitBird, 0, BIRD);
+  assert.ok(Leitplanken.abwurfWert(mitBird, 0, 'Skull Necklace', { type: 'forceDiscard' }) < -50);
+  // Karten mit Abwurf-Effekt und neue Kreaturen-Namen zuerst
+  assert.ok(Leitplanken.abwurfWert(mitBird, 0, 'Glass of Marbles', {}) < 0);
+  assert.ok(Leitplanken.abwurfWert(mitBird, 0, 'Frolake', {}) < 0, 'noch keine Frolake in der Ablage');
+  mitBird.gs.players[0].discardPile.push('Frolake');
+  assert.equal(Leitplanken.abwurfWert(mitBird, 0, 'Frolake', {}), 0);
+});
+
+test('Cute Dog nimmt dem Phoenix nicht die Zone des besiegten Birds', () => {
+  const e = attrappe({ hand: ['Cute Dog', 'Frolake', 'Fighting'] });
+  assert.ok(Leitplanken.abwurfWert(e, 0, 'Cute Dog', { type: 'forceDiscard', costFor: 'Cute Bird' }) >= 80);
+  e._phoenixPlatz = { pi: 0, feld: 0, heroIdx: 1, zoneSlot: 0 };
+  const dog = { type: 'confirm', title: 'Cute Dog', cancellable: true };
+  assert.deepEqual(Leitplanken.antwort(e, 0, dog), { confirmed: false });
+  assert.ok(Leitplanken.beansprucht(e, 0, dog));
+  delete e._phoenixPlatz;
+  assert.equal(Leitplanken.antwort(e, 0, dog), undefined);
+});
+
+test('Freiwilliger Eigenschaden: Bird nur, wenn derselbe Treffer keinen Gegnerhelden besiegt', () => {
+  const e = attrappe();
+  const bird = kreatur(e, 0, BIRD, 1, 0);
+  const wahl = zielwahl(e, bird, 300);
+  e.gs.players[1].heroes[0].hp = 250;
+  assert.equal(Leitplanken.ziel(e, 0, wahl), undefined, 'Heldenkill möglich → gelernte Werte entscheiden');
+  e.gs.players[1].heroes[0].hp = 400;
+  assert.deepEqual(Leitplanken.ziel(e, 0, wahl), ['equip-0-1-0']);
+});
+
+test('Erzwungene Wahl eigener Ziele: Bird hinein, Phoenix heraus', () => {
+  const e = attrappe();
+  const bird = kreatur(e, 0, BIRD, 1, 0);
+  const eigeneHelden = [0, 1, 2].map(hi => ({ id: `hero-0-${hi}`, type: 'hero', owner: 0, heroIdx: hi, cardName: e.gs.players[0].heroes[hi].name }));
+  const vogel = { id: 'equip-0-1-0', type: 'equip', owner: 0, heroIdx: 1, slotIdx: 0, cardName: BIRD, cardInstance: bird };
+  const config = { title: 'Gathering Storm', damage: 70, minRequired: 3, maxTotal: 3, cancellable: false };
+  const neu = Leitplanken.zielAnpassen(e, 0, { validTargets: [...eigeneHelden, vogel], config }, ['hero-0-0', 'hero-0-1', 'hero-0-2']);
+  assert.ok(neu.includes('equip-0-1-0') && neu.length === 3);
+  // Phoenix draußen: er kommt aus der Wahl heraus, wenn es andere Ziele gibt
+  const p = attrappe();
+  const ph = kreatur(p, 0, PHOENIX, 2, 0);
+  const phZiel = { id: 'equip-0-2-0', type: 'equip', owner: 0, heroIdx: 2, slotIdx: 0, cardName: PHOENIX, cardInstance: ph };
+  const ohne = Leitplanken.zielAnpassen(p, 0, { validTargets: [...eigeneHelden, phZiel], config: { ...config, minRequired: 1, maxTotal: 1 } }, ['equip-0-2-0']);
+  assert.ok(ohne && !ohne.includes('equip-0-2-0'));
+});
+
+test('Höchstens ein Phoenix wird gezielt aus dem Deck geholt', () => {
+  const e = attrappe({ phoenixStufe: true, deck: [PHOENIX, PHOENIX, PHOENIX, BIRD, 'Cute Dog'] });
+  const galerie = { type: 'cardGallery', title: 'Cute Annoyance Mini', cards: [{ name: BIRD, source: 'deck' }, { name: 'Cute Dog', source: 'deck' }, { name: PHOENIX, source: 'deck' }] };
+  assert.equal(Leitplanken.antwort(e, 0, galerie).cardName, PHOENIX);
+  e.gs.players[0].mainDeck.splice(0, 1);
+  assert.notEqual(Leitplanken.antwort(e, 0, galerie).cardName, PHOENIX, 'zweiter Griff gesperrt');
+  const hund = { type: 'cardGalleryMulti', title: 'Cute Dog', selectCount: 2, minSelect: 2, cards: [{ name: PHOENIX }, { name: 'Field Cannon' }, { name: 'Gigantisaur Triceras' }] };
+  assert.deepEqual(Leitplanken.antwort(e, 0, hund).selectedCards, ['Field Cannon', 'Gigantisaur Triceras']);
+});
+
+test('Monia rettet einen eigenen Phoenix immer', () => {
+  const e = attrappe({ hand: ['Frolake', 'Fighting', 'Summoning Magic'] });
+  e.gs.heroFlags = {};
+  kreatur(e, 0, PHOENIX, 0, 1);
+  const pd = { type: 'optionPicker', options: [{ id: 'save-all' }, { id: 'decline' }],
+    _moniaInfo: { pi: 0, quelleOwner: 1, bilanz: 5, posten: [{ name: PHOENIX, eigen: true, wert: 30, gewinn: 30 }] } };
+  assert.deepEqual(Leitplanken.antwort(e, 0, pd), { optionId: 'save-all' });
+  assert.equal(Leitplanken.antwort(e, 0, { ...pd, _moniaInfo: { ...pd._moniaInfo, quelleOwner: 0 } }), undefined, 'eigener Effekt');
+});
+
+test('Heinz wirft Skull Necklace nicht ab, solange er für den Bird aufgehoben wird', () => {
+  const e = attrappe({ hand: ['Skull Necklace', 'Skull Necklace', 'Frolake', 'Fighting'] });
+  const pd = { type: 'handPick', title: 'Visionary Genius Heinz', nameLockOnFirstSelect: true, eligibleIndices: [0, 1, 2, 3], maxSelect: 4 };
+  const r = Leitplanken.antwort(e, 0, pd);
+  assert.ok(r.selectedCards.length > 0 && r.selectedCards.every(c => c.cardName !== 'Skull Necklace'));
+  assert.ok(LP.phoenixSucheErlaubt(e, 0));
 });

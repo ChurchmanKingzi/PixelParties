@@ -2742,6 +2742,8 @@ Paritäten über mehrere Karten), stehen als eigener Baustein `_leitplanke-<name
 | `vorrang(engine, pi, aktion)` | „Jetzt unbedingt“ wie `cpuMeta.forcePlay` (Action Phase, Zusatzaktionen, Heldeneffekte; Kreatureffekte: Wert-Gate wird übersprungen). |
 | `handwert(engine, pi, name)` | Wert der Handkarte im Evaluator statt der Schätzung des Gehirns (negativ = Last); gilt für jede Seite mit aktiver Leitplanke. |
 | `ziel(engine, pi, {validTargets, config})` | Zielwahl (`promptEffectTarget`, z. B. Schadensziele) als Liste von Ziel-IDs — vor dem `cpuResponse('effectTarget')` der Karte und dem MCTS-Plan; `undefined` = keine. |
+| `zielAnpassen(engine, pi, {validTargets, config}, picked)` | Korrigiert die FERTIGE Zielwahl (nach Karte, Plan, Prior), z. B. eine erzwungene Wahl eigener Ziele; `undefined` = Wahl bleibt. |
+| `abwurfWert(engine, pi, name, promptData)` | Zuschlag auf den Abwurf-Preis einer Handkarte im Abwurf-Bewerter (`forceDiscard…`, auch Monia-Kosten): negativ = zuerst abwerfen, positiv = behalten. Summe aller aktiven Leitplanken; der gelernte Evaluator-Verlust zählt weiter mit. |
 
 `aktion.art` ist `'karte'` (mit `cardType`, `zusatz`), `'artefakt'`, `'kreaturEffekt'` (mit `inst`) oder `'heldEffekt'` (mit `heroIdx`).
 Antworten und Vetos gelten auch in den MCTS-Rollouts (die Simulation spielt dieselbe Reihenfolge), Vorränge nur im echten Zug.
@@ -2771,7 +2773,14 @@ Fall in `wirkung()`.
 töten"): Phoenix hat Vorrang vor allem, danach Cute Bird (nur ohne Phoenix/Bird draußen und mit 2 Karten Rest für seine Kosten).
 Eigene Schadens-Zielwahlen (`baseDamage`, Skull Necklace) treffen den eigenen Bird, wenn der Treffer ihn tötet und sein Tod wirklich
 einen Phoenix bringt (Phoenix im Deck, keiner kontrolliert, 2 Handkarten, Held der Spalte lebt); Field Cannon und Gravedigger Slap
-bekommen dafür Vorrang. Cute Annoyance Mini sucht Phoenix (wenn ein Held ihn beschwören kann) bzw. Bird und beschwört sofort.
+bekommen dafür Vorrang — außer derselbe Treffer würde einen gegnerischen Helden besiegen (dann entscheiden die gelernten Werte).
+Cute Annoyance Mini hat ab dem ersten Zug Vorrang vor den anderen Helden, sucht Bird (bzw. einen beschwörbaren Phoenix) und
+beschwört ihn sofort; Skull Necklace als Zusatz-Kosten trifft den gerade beschworenen Bird (Phoenix im ersten Zug), sonst werden
+Skull Necklace und Gravedigger Slap für den Bird aufgehoben. Abwurf-Reihenfolge: Karten mit Abwurf-Effekt und Kreaturen ohne Kopie in
+der Ablage zuerst; Cute Dog nie als Kosten des Birds, und Dog/Bunny beschwören sich nicht, solange der Phoenix die Zone braucht
+(`engine._phoenixPlatz`, gesetzt in `cute-bird.js`). Höchstens EIN Phoenix wird je Partie gezielt aus dem Deck geholt (Mini, Cute Dog,
+Magnetic Potion). Erzwungene Wahl eigener Ziele (Gathering Storm, Bottled Lightning): Bird hinein, Phoenix heraus; Monia rettet
+einen eigenen Phoenix gegen Effekte des Gegners immer.
 
 ## Module Exports — Lifecycle Methods
 

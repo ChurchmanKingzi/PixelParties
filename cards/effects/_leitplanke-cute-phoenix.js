@@ -10,6 +10,8 @@
 //    Nein: habe ich Cute Bird draußen?    → Ja: töte ihn, falls möglich!
 //    Nein: beschwöre ihn und töte ihn DANN, falls möglich!
 //
+//  Ziel: der erste Phoenix bequem im eigenen dritten Zug, mit guter Hand früher.
+//
 //  Cute Bird: „When this Creature is defeated, you may discard 2 cards from
 //  your hand to immediately place a "Cute Phoenix" from your deck into the
 //  same Support Zone." — sein Tod lohnt sich nur, wenn danach wirklich ein
@@ -17,15 +19,31 @@
 //  Kontrolle, 2 Handkarten für die Kosten, der Held seiner Spalte lebt.
 //
 //  Umsetzung:
+//    vorrang 'heldEffekt'    Cute Annoyance Mini (3), solange sie Bird (oder einen beschwörbaren
+//                            Phoenix) holen und sofort beschwören kann — schon im ersten Zug
 //    vorrang 'karte'         Cute Phoenix (3) vor allem; Cute Bird (2), wenn weder
 //                            Phoenix noch Bird draußen sind; Gravedigger Slap (2),
 //                            wenn er den eigenen Bird tötet und das sich lohnt
 //    vorrang 'kreaturEffekt' Field Cannon (2), solange ein Bird zu töten ist
-//    ziel                    eigene Schadens-Zielwahl (Field Cannon, Gravedigger Slap,
-//                            Skull Necklace, jede Wahl mit `baseDamage`): der eigene
-//                            Bird, wenn der Treffer ihn tötet und sich lohnt
-//    antwort                 Cute Annoyance Mini sucht Phoenix (beschwörbar) bzw.
-//                            Bird und beschwört ihn sofort mit
+//    ziel                    freiwilliger eigener Schaden (Field Cannon, Gravedigger Slap,
+//                            Skull Necklace, jede Wahl mit `baseDamage`): der eigene Bird,
+//                            wenn der Treffer ihn tötet und sich lohnt — außer der Treffer
+//                            würde stattdessen einen gegnerischen Helden besiegen (dann
+//                            entscheiden die gelernten Werte)
+//    zielAnpassen / antwort  erzwungene Wahl eigener Ziele (Gathering Storm, Bottled Lightning):
+//                            Bird hinein, solange kein Phoenix draußen ist; Phoenix heraus
+//    abwurfWert              Abwurf-Reihenfolge: Skull Necklace tötet den Bird (sofort bzw. als
+//                            Zusatz-Kosten von Mini) oder wird wie Gravedigger Slap für ihn aufgehoben; Karten mit
+//                            Abwurf-Effekt (Glass of Marbles, Cute Cat, Cute Dog) und Kreaturen
+//                            ohne Kopie in der Ablage zuerst; Cute Dog nie als Kosten des Birds
+//                            (er beschwört sich in die Zone, die der Phoenix braucht)
+//    antwort                 Mini sucht Phoenix (beschwörbar) bzw. Bird und beschwört ihn sofort;
+//                            höchstens EIN Phoenix wird je Partie gezielt aus dem Deck geholt
+//                            (Mini, Cute Dog, Magnetic Potion), damit der Bird Ziele behält;
+//                            Magnetic Potion holt Skull Necklace / Bird; Heinz wirft nichts ab,
+//                            was der Plan braucht; Monia rettet einen eigenen Phoenix IMMER;
+//                            Dog/Bunny beschwören sich nicht, solange der Bird-Phoenix seine
+//                            Zone braucht (`engine._phoenixPlatz`, gesetzt von cute-bird.js)
 // ═══════════════════════════════════════════
 
 'use strict';
@@ -35,14 +53,32 @@ const PHOENIX = 'Cute Phoenix';
 const MINI = 'Cute Annoyance Mini';
 const FIELD_CANNON = 'Field Cannon';
 const GRAVEDIGGER = 'Gravedigger Slap';
-const SKULL_NECKLACE = 'Skull Necklace';
+const SKULL = 'Skull Necklace';
+const GLASS = 'Glass of Marbles';
+const CAT = 'Cute Cat';
+const DOG = 'Cute Dog';
+const BUNNY = 'Cute Bunny';
+const HEINZ = 'Visionary Genius Heinz';
+const MAGNET = 'Magnetic Potion';
+const BOTTLED = 'Bottled Lightning';
 const GRAVEDIGGER_JE_KREATUR = 40;
-const SKULL_NECKLACE_SCHADEN = 50;
+const SKULL_SCHADEN = 50;
 const BIRD_KOSTEN = 2;
 
 const VORRANG_PHOENIX = 3;
 const VORRANG_BIRD = 2;
 const VORRANG_TOETEN = 2;
+const VORRANG_MINI = 3;
+
+/** Höchstens so viele Phoenix holt die CPU je Partie GEZIELT aus dem Deck (der Bird braucht dort Ziele). */
+const PHOENIX_SUCHE_MAX = 1;
+
+// Abwurf-Zuschläge (Einheiten des Abwurf-Bewerters: Seltenheit 25/100, Behalte-Hinweis 150).
+const ABWURF_BIRD_TOETEN = -80;   // Skull Necklace, der jetzt den eigenen Bird tötet
+const ABWURF_AUFHEBEN = 45;       // Skull Necklace / Bird / beschwörbarer Phoenix für den Plan behalten
+const ABWURF_EFFEKT = -15;        // Karte mit eigenem Abwurf-Effekt
+const ABWURF_NEUE_KREATUR = -10;  // Kreatur ohne Kopie in der Ablage (Phoenix-/Gravedigger-Schaden)
+const ABWURF_ZONE_BESETZT = 80;   // Cute Dog als Kosten des Birds: er nähme dem Phoenix die Zone
 
 const cardDB = (engine) => (typeof engine._getCardDB === 'function' ? engine._getCardDB() : {}) || {};
 const istKreatur = (cd) => !!cd && String(cd.cardType || '').split('/').includes('Creature');
@@ -113,12 +149,56 @@ function gravediggerSchaden(engine, pi) {
   return GRAVEDIGGER_JE_KREATUR * namen.size;
 }
 
+/** Bird-Weg offen: kein Phoenix unter eigener Kontrolle, aber noch einer im Deck. */
+function birdWegOffen(engine, pi) { return !phoenixDraussen(engine, pi) && phoenixImDeck(engine, pi); }
+function birdErreichbar(engine, pi) {
+  const ps = engine.gs.players[pi];
+  return eigene(engine, pi, BIRD).length > 0 || (ps?.hand || []).includes(BIRD) || (ps?.mainDeck || []).includes(BIRD);
+}
+const anzahl = (liste, name) => (liste || []).filter(n => n === name).length;
+
+/** Darf noch ein Phoenix GEZIELT aus dem Deck geholt werden? Einer je Partie, und mindestens einer bleibt für den Bird. */
+function phoenixSucheErlaubt(engine, pi) {
+  const ps = engine.gs.players[pi];
+  if (!ps) return false;
+  return (ps._lpPhoenixGesucht || 0) < PHOENIX_SUCHE_MAX && anzahl(ps.mainDeck, PHOENIX) >= 2;
+}
+function phoenixGesucht(engine, pi) {
+  const ps = engine.gs.players[pi];
+  if (ps && !engine._inMctsSim) ps._lpPhoenixGesucht = (ps._lpPhoenixGesucht || 0) + 1;
+}
+/** Ein Phoenix auf der Hand, der beschworen werden kann, ist die Siegbedingung — sonst totes Gewicht. */
+function phoenixSuchenLohnt(engine, pi) {
+  const hand = engine.gs.players[pi]?.hand || [];
+  return !phoenixDraussen(engine, pi) && !hand.includes(PHOENIX) && phoenixStufeErreichbar(engine, pi) && phoenixSucheErlaubt(engine, pi);
+}
+
+function miniIndex(engine, pi) {
+  const ps = engine.gs.players[pi];
+  return (ps?.heroes || []).findIndex(h => h?.name === MINI && h.hp > 0);
+}
+function heldKannBeschwoeren(engine, pi, hi, name) {
+  const cd = cardDB(engine)[name];
+  if (!cd || hi < 0) return false;
+  try { return !!engine.heroMeetsLevelReq?.(pi, hi, cd); } catch { return false; }
+}
+
 // ── Vorrang ───────────────────────────────────────────────────────
 function vorrang(engine, pi, aktion) {
   const name = aktion?.cardName;
+  if (aktion?.art === 'heldEffekt') {
+    // Mini: 1 Karte für die Suche, 1 für die sofortige Beschwörung — Bird schon im ersten Zug.
+    if (name !== MINI || phoenixDraussen(engine, pi) || handOhneAufloesende(engine, pi) < 2) return 0;
+    const ps = engine.gs.players[pi];
+    const hi = Number.isInteger(aktion.heroIdx) ? aktion.heroIdx : miniIndex(engine, pi);
+    if (phoenixSuchenLohnt(engine, pi) && (ps.mainDeck || []).includes(PHOENIX) && heldKannBeschwoeren(engine, pi, hi, PHOENIX)) return VORRANG_MINI;
+    if (birdWegOffen(engine, pi) && (ps.mainDeck || []).includes(BIRD) && !(ps.hand || []).includes(BIRD)
+        && eigene(engine, pi, BIRD).length === 0 && heldKannBeschwoeren(engine, pi, hi, BIRD)) return VORRANG_MINI;
+    return 0;
+  }
   if (aktion?.art === 'karte') {
     if (name === PHOENIX && !phoenixDraussen(engine, pi)) return VORRANG_PHOENIX;
-    if (name === BIRD && !phoenixDraussen(engine, pi) && phoenixImDeck(engine, pi)
+    if (name === BIRD && birdWegOffen(engine, pi)
         && eigene(engine, pi, BIRD).length === 0
         && handOhneAufloesende(engine, pi) - 1 >= BIRD_KOSTEN) return VORRANG_BIRD;   // Bird selbst verlässt die Hand
     if (name === GRAVEDIGGER) {
@@ -132,13 +212,34 @@ function vorrang(engine, pi, aktion) {
 }
 
 // ── Zielwahl ──────────────────────────────────────────────────────
-/** Schaden der Wahl: `baseDamage` (promptDamageTarget), Skull Necklace 50 (eigener Effekt). */
+/** Schaden der Wahl: `baseDamage` (promptDamageTarget), `damage` (Gathering Storm), Skull Necklace 50, Gravedigger Slap. */
 function schadenDerWahl(engine, pi, config) {
   if (Number.isFinite(config?.baseDamage) && config.baseDamage > 0) return config.baseDamage;
+  if (Number.isFinite(config?.damage) && config.damage > 0) return config.damage;
   const titel = config?.title || config?.source;
-  if (titel === SKULL_NECKLACE) return SKULL_NECKLACE_SCHADEN;
+  if (titel === SKULL) return SKULL_SCHADEN;
   if (titel === GRAVEDIGGER) return gravediggerSchaden(engine, pi);
   return 0;
+}
+function zielVon(validTargets, inst) {
+  return (validTargets || []).find(x => x && (x.cardInstance?.id === inst.id
+    || (x.cardName === inst.name && x.type !== 'hero' && x.heroIdx === inst.heroIdx && (x.slotIdx ?? x.zoneSlot) === inst.zoneSlot)));
+}
+function zielHp(engine, t) {
+  if (!t) return 0;
+  if (t.type === 'hero') return engine.gs.players[t.owner]?.heroes?.[t.heroIdx]?.hp || 0;
+  const inst = t.cardInstance || (engine.cardInstances || []).find(c => c.zone === 'support' && c.heroIdx === t.heroIdx
+    && c.zoneSlot === (t.slotIdx ?? t.zoneSlot) && engine.physicalSide?.(c) === t.owner);
+  return inst ? restHp(engine, inst) : (cardDB(engine)[t.cardName]?.hp ?? 0);
+}
+/** Würde der Treffer stattdessen einen gegnerischen Helden besiegen? Dann ist der Bird nicht selbstverständlich. */
+function gegnerHeldFaellt(engine, pi, validTargets, schaden) {
+  return (validTargets || []).some(t => t && t.type === 'hero' && t.owner !== pi && (() => { const hp = zielHp(engine, t); return hp > 0 && hp <= schaden; })());
+}
+function logZiel(engine, titel) {
+  if (!engine._inMctsSim && typeof engine.log === 'function') {
+    try { engine.log('cpu_leitplanke', { leitplanke: 'cute-phoenix', karte: titel || null, ziel: BIRD }); } catch { /* Log ist Beiwerk */ }
+  }
 }
 
 function ziel(engine, pi, { validTargets, config } = {}) {
@@ -151,45 +252,247 @@ function ziel(engine, pi, { validTargets, config } = {}) {
   // Die Karte, die gerade aufgelöst wird, liegt evtl. noch in der Hand (`_handIndizesOhneAufloesende` rechnet sie heraus).
   const bird = zuToetenderBird(engine, pi);
   if (!bird || schaden < restHp(engine, bird)) return undefined;
-  const t = validTargets.find(x => x && x.owner === pi && (x.cardInstance?.id === bird.id
-    || (x.cardName === BIRD && x.heroIdx === bird.heroIdx && (x.slotIdx ?? x.zoneSlot) === bird.zoneSlot)));
-  if (!t) return undefined;
-  if (!engine._inMctsSim && typeof engine.log === 'function') {
-    try { engine.log('cpu_leitplanke', { leitplanke: 'cute-phoenix', karte: titel || null, ziel: BIRD }); } catch { /* Log ist Beiwerk */ }
-  }
+  const t = zielVon(validTargets, bird);
+  if (!t || t.owner !== pi) return undefined;
+  // Großer Bonus, kein Zwang: besiegt derselbe Treffer einen gegnerischen Helden, entscheiden Karte, Plan und gelernte Werte.
+  if (gegnerHeldFaellt(engine, pi, validTargets, schaden)) return undefined;
+  logZiel(engine, titel);
   return [t.id];
 }
 
-// ── Prompts: Cute Annoyance Mini ──────────────────────────────────
-/** Was soll Mini suchen? Phoenix, wenn er beschworen werden kann; sonst Bird, wenn noch keiner da ist. */
+/** Erzwungene Wahl EIGENER Ziele (Gathering Storm u. ä.): Bird hinein, solange kein Phoenix draußen ist; Phoenix heraus. */
+function zielAnpassen(engine, pi, { validTargets, config } = {}, picked) {
+  if (!Array.isArray(picked) || picked.length === 0 || !Array.isArray(validTargets)) return undefined;
+  if (config?.isHealing || config?.cancellable) return undefined;
+  if (!validTargets.every(t => t && t.owner === pi)) return undefined;   // nur Wahlen unter eigenen Zielen
+  const schaden = schadenDerWahl(engine, pi, config);
+  if (schaden <= 0) return undefined;
+  const titel = config?.title || config?.source;
+  let wahl = picked.slice();
+  let geaendert = false;
+  const frei = () => validTargets.filter(t => !wahl.includes(t.id));
+  // Phoenix retten: nie in eine erzwungene Schadenswahl, solange es andere Ziele gibt.
+  for (const ph of eigene(engine, pi, PHOENIX)) {
+    const t = zielVon(validTargets, ph);
+    if (!t || !wahl.includes(t.id)) continue;
+    const ersatz = frei().filter(x => x.cardName !== PHOENIX).sort((a, b) => zielHp(engine, b) - zielHp(engine, a))[0];
+    if (!ersatz) continue;
+    wahl[wahl.indexOf(t.id)] = ersatz.id;
+    geaendert = true;
+  }
+  // Bird hinein (sein Tod bringt den Phoenix; sonst ist er das billigste Opfer).
+  if (!phoenixDraussen(engine, pi)) {
+    const birds = eigene(engine, pi, BIRD).filter(b => !(b.counters?.negated || b.counters?.nulled))
+      .sort((a, b) => (vogelTodLohnt(engine, pi, b) - vogelTodLohnt(engine, pi, a)) || (restHp(engine, a) - restHp(engine, b)));
+    const bird = birds[0];
+    const t = bird && zielVon(validTargets, bird);
+    if (t && !wahl.includes(t.id)) {
+      // Ersetzt wird zuerst ein Ziel, das der Treffer sonst töten würde, dann ein Held, sonst das letzte.
+      const idx = (() => {
+        const stirbt = wahl.findIndex(id => { const x = validTargets.find(v => v.id === id); return x && x.cardName !== BIRD && zielHp(engine, x) <= schaden; });
+        if (stirbt >= 0) return stirbt;
+        const held = wahl.map((id, i) => [validTargets.find(v => v.id === id), i]).filter(([x]) => x?.type === 'hero')
+          .sort((a, b) => zielHp(engine, a[0]) - zielHp(engine, b[0]));
+        return held.length ? held[0][1] : wahl.length - 1;
+      })();
+      wahl[idx] = t.id;
+      geaendert = true;
+      if (vogelTodLohnt(engine, pi, bird)) logZiel(engine, titel);
+    }
+  }
+  return geaendert ? wahl : undefined;
+}
+
+/** Bottled Lightning (`chainTargetPick`, Schäden absteigend): Bird nimmt den letzten, kleinsten Treffer; Phoenix keinen. */
+function kettenWahl(engine, pi, pd) {
+  if (pd?.type !== 'chainTargetPick' || pd.title !== BOTTLED || Array.isArray(pd.steps)) return undefined;
+  const ziele = pd.targets || [];
+  const schaeden = pd.damages || [];
+  if (ziele.length === 0 || schaeden.length === 0 || !ziele.every(t => t && t.owner === pi)) return undefined;
+  const n = Math.min(schaeden.length, ziele.length);
+  const vogel = phoenixDraussen(engine, pi) ? null
+    : eigene(engine, pi, BIRD).filter(b => !(b.counters?.negated || b.counters?.nulled)).map(b => zielVon(ziele, b)).find(Boolean);
+  const phoenixZiele = new Set(eigene(engine, pi, PHOENIX).map(p => zielVon(ziele, p)?.id).filter(Boolean));
+  if (!vogel && phoenixZiele.size === 0) return undefined;
+  const rest = ziele.filter(t => t !== vogel && !phoenixZiele.has(t.id));
+  const restN = Math.min(rest.length, vogel ? n - 1 : n);
+  let vorn = [];
+  if (restN > 0) {
+    const proto = Object.getPrototypeOf(engine);
+    const r = proto?._getCpuGenericResponse?.call(engine, { ...pd, targets: rest, damages: schaeden.slice(0, restN) }, pi);
+    vorn = (r?.selectedTargets || []).slice(0, restN);
+  }
+  const auswahl = vogel ? [...vorn, vogel] : vorn;
+  // Nicht genug andere Ziele: der Phoenix muss doch (ganz hinten, kleinster Treffer).
+  for (const t of ziele) { if (auswahl.length >= n) break; if (!auswahl.includes(t)) auswahl.push(t); }
+  if (vogel && vogelTodLohnt(engine, pi, vogel.cardInstance || eigene(engine, pi, BIRD)[0])) logZiel(engine, BOTTLED);
+  return { selectedTargets: auswahl };
+}
+
+// ── Abwurf-Reihenfolge ────────────────────────────────────────────
+/** Ist der Prompt der Zusatz-Abwurf von Mini, mit dem Cute Bird beschworen wird (die gesuchte Karte liegt zuletzt auf der Hand)? */
+function istMiniBirdZusatz(engine, pi, pd) {
+  if (pd?.costFor !== MINI || pd.costKind !== 'tutor') return false;
+  const hand = engine.gs.players[pi]?.hand || [];
+  const letzte = hand.length - 1;
+  return hand[letzte] === BIRD && Array.isArray(pd.eligibleIndices) && !pd.eligibleIndices.includes(letzte);
+}
+
+function abwurfWert(engine, pi, name, pd) {
+  const ps = engine.gs.players[pi];
+  if (!ps || !name) return 0;
+  const offen = birdWegOffen(engine, pi);
+  const birdKosten = pd?.costFor === BIRD;
+  const db = cardDB(engine);
+  const neueKreatur = istKreatur(db[name]) && !(ps.discardPile || []).includes(name) ? ABWURF_NEUE_KREATUR : 0;
+  if (name === SKULL) {
+    if (offen && !birdKosten) {
+      // Als Zusatz-Kosten von Mini trifft der Halsschmuck den gerade beschworenen Bird (der Abwurf-Effekt löst nach der Beschwörung aus).
+      if (istMiniBirdZusatz(engine, pi, pd) && handOhneAufloesende(engine, pi) - 2 >= BIRD_KOSTEN) return ABWURF_BIRD_TOETEN;
+      if (zuToetenderBird(engine, pi, { handAb: 1 })) return ABWURF_BIRD_TOETEN;
+      if (birdErreichbar(engine, pi)) return ABWURF_AUFHEBEN;
+    }
+    return ABWURF_EFFEKT;
+  }
+  if (name === BIRD) return offen && eigene(engine, pi, BIRD).length === 0 ? ABWURF_AUFHEBEN : neueKreatur;
+  // Gravedigger Slap ist (mit Fighting 2) der schnellste Bird-Killer — nicht als Kosten verheizen, solange der Bird-Weg offen ist.
+  if (name === GRAVEDIGGER) return offen && !birdKosten && birdErreichbar(engine, pi) ? ABWURF_AUFHEBEN : 0;
+  if (name === PHOENIX) return phoenixStufeErreichbar(engine, pi) && !phoenixDraussen(engine, pi) ? ABWURF_AUFHEBEN : neueKreatur;
+  if (name === DOG) {
+    if (birdKosten) return ABWURF_ZONE_BESETZT;
+    const genutzt = ps._cuteDogDiscardSummonTurn === engine.gs.turn && ps._cuteDogDiscardSummonUsed;
+    return genutzt ? neueKreatur : ABWURF_EFFEKT + neueKreatur;
+  }
+  if (name === GLASS || name === CAT) return ABWURF_EFFEKT + neueKreatur;
+  return neueKreatur;
+}
+
+// ── Prompts ───────────────────────────────────────────────────────
+/** Was soll Mini suchen? Phoenix, wenn er beschworen werden kann (einmal je Partie); sonst Bird, wenn noch keiner da ist. */
 function miniZiel(engine, pi, namen) {
   if (phoenixDraussen(engine, pi)) return null;
   const hand = engine.gs.players[pi]?.hand || [];
-  if (namen.includes(PHOENIX) && !hand.includes(PHOENIX) && phoenixStufeErreichbar(engine, pi)) return PHOENIX;
+  if (namen.includes(PHOENIX) && phoenixSuchenLohnt(engine, pi)) return PHOENIX;
   if (namen.includes(BIRD) && !hand.includes(BIRD) && eigene(engine, pi, BIRD).length === 0 && phoenixImDeck(engine, pi)) return BIRD;
+  // Phoenix gesperrt (Limit, keine Stufe 3 — auf der Hand wäre er totes Gewicht): die Suche darf ihn nicht nehmen.
+  if (namen.includes(PHOENIX)) return MINI_ERSATZ.find(n => namen.includes(n)) || namen.find(n => n !== PHOENIX) || null;
   return null;
 }
+const MINI_ERSATZ = [DOG, CAT, BUNNY, BIRD];
 function istMiniSuche(pd) { return pd?.type === 'cardGallery' && pd.title === MINI && Array.isArray(pd.cards); }
 function istMiniBeschwoerung(pd) { return pd?.type === 'confirm' && pd.title === MINI && (pd.showCard === PHOENIX || pd.showCard === BIRD); }
 
+/** Cute Dog (bis zu 2 Lv3+-Karten): höchstens ein erlaubter Phoenix, sonst Field Cannon (tötet den Bird) und die Zieh-Kreaturen. */
+const DOG_VORLIEBE = [FIELD_CANNON, 'Gigantisaur Triceras', 'Populated Island Turtle'];
+function dogWahl(engine, pi, pd) {
+  if (pd?.type !== 'cardGalleryMulti' || pd.title !== DOG || !Array.isArray(pd.cards)) return undefined;
+  const namen = pd.cards.map(c => c?.name).filter(Boolean);
+  if (!namen.includes(PHOENIX)) return undefined;
+  const n = Math.max(1, pd.selectCount || pd.minSelect || 1);
+  const hand = engine.gs.players[pi]?.hand || [];
+  const wahl = [];
+  if (phoenixSuchenLohnt(engine, pi)) wahl.push(PHOENIX);
+  const rest = [...new Set(namen.filter(x => x !== PHOENIX))]
+    .sort((a, b) => {
+      const ra = DOG_VORLIEBE.indexOf(a), rb = DOG_VORLIEBE.indexOf(b);
+      const ha = hand.includes(a) ? 1 : 0, hb = hand.includes(b) ? 1 : 0;
+      return (ha - hb) || ((ra < 0 ? 99 : ra) - (rb < 0 ? 99 : rb)) || a.localeCompare(b);
+    });
+  for (const x of rest) { if (wahl.length >= n) break; wahl.push(x); }
+  if (wahl.length < n && !wahl.includes(PHOENIX)) wahl.push(PHOENIX);   // keine andere Karte: dann doch
+  if (wahl.includes(PHOENIX)) phoenixGesucht(engine, pi);
+  return { selectedCards: wahl.slice(0, n) };
+}
+
+/** Magnetic Potion: Skull Necklace (tötet den Bird), sonst Bird, sonst ein erlaubter, beschwörbarer Phoenix. */
+function magnetWahl(engine, pi, pd) {
+  if (pd?.type !== 'cardGallery' || pd.title !== MAGNET || !Array.isArray(pd.cards)) return undefined;
+  if (!birdWegOffen(engine, pi)) return undefined;
+  const ps = engine.gs.players[pi];
+  const hand = ps.hand || [];
+  const da = (n) => pd.cards.find(c => c?.name === n);
+  const birdDa = eigene(engine, pi, BIRD).length > 0 || hand.includes(BIRD);
+  let wahl = null;
+  if (!hand.includes(SKULL) && da(SKULL) && (birdDa || da(BIRD))) wahl = SKULL;
+  else if (!birdDa && da(BIRD)) wahl = BIRD;
+  else if (da(PHOENIX) && phoenixSuchenLohnt(engine, pi)) { wahl = PHOENIX; phoenixGesucht(engine, pi); }
+  if (!wahl) return undefined;
+  const k = da(wahl);
+  return { cardName: k.name, source: k.source };
+}
+
+/** Heinz (alle Kopien EINES Namens abwerfen, ebenso viele ziehen): nie, was der Plan braucht; Skull Necklace, wenn er jetzt den Bird tötet. */
+function heinzWahl(engine, pi, pd) {
+  if (pd?.type !== 'handPick' || pd.title !== HEINZ || !pd.nameLockOnFirstSelect) return undefined;
+  const ps = engine.gs.players[pi];
+  const eligible = pd.eligibleIndices || [];
+  const proName = new Map();
+  for (const i of eligible) { const n = ps.hand?.[i]; if (n) proName.set(n, [...(proName.get(n) || []), i]); }
+  if (proName.size === 0) return undefined;
+  const maxN = pd.maxSelect || 4;
+  const kandidaten = [...proName.entries()].map(([name, idx]) => ({ name, idx, wert: abwurfWert(engine, pi, name, pd) }));
+  // Standard der Engine: der häufigste Name (erste Fundstelle). Nur eingreifen, wenn das eine Plankarte trifft oder Skull jetzt den Bird tötet.
+  const standard = kandidaten.slice().sort((a, b) => b.idx.length - a.idx.length)[0];
+  const toeten = kandidaten.find(k => k.wert <= ABWURF_BIRD_TOETEN);
+  let wahl = null;
+  if (toeten) wahl = toeten;
+  else if (standard.wert >= ABWURF_AUFHEBEN) {
+    wahl = kandidaten.filter(k => k.wert < ABWURF_AUFHEBEN).sort((a, b) => (b.idx.length - a.idx.length) || (a.wert - b.wert))[0] || null;
+    if (!wahl) return { selectedCards: [] };
+  } else return undefined;
+  const idx = wahl.idx.slice(0, maxN);
+  return { selectedCards: idx.map(i => ({ handIndex: i, cardName: ps.hand[i] })) };
+}
+
+/** Monia: einen eigenen Phoenix gegen den Effekt des Gegners IMMER retten (sofern die 2 Karten bezahlbar sind). */
+function moniaWahl(engine, pi, pd) {
+  const info = pd?._moniaInfo;
+  if (pd?.type !== 'optionPicker' || !info || info.pi !== pi) return undefined;
+  if (!(info.quelleOwner >= 0) || info.quelleOwner === pi) return undefined;
+  if (!(info.posten || []).some(p => p && p.name === PHOENIX && p.eigen && p.gewinn > 0)) return undefined;
+  if (!eigene(engine, pi, PHOENIX).length) return undefined;
+  let plaetze = [];
+  try { plaetze = require('./_monia-shared').kostenPlaetze(engine, pi) || []; } catch { return undefined; }
+  if (plaetze.length < 2 || !(pd.options || []).some(o => String(o?.id) === 'save-all')) return undefined;
+  return { optionId: 'save-all' };
+}
+
+/** Dog/Bunny: nicht in die Zone, die der Phoenix des gerade besiegten Birds braucht (`engine._phoenixPlatz`). */
+function platzReserviert(engine, pi) { const p = engine._phoenixPlatz; return !!p && p.pi === pi; }
+function istZonenDieb(pd) { return pd?.type === 'confirm' && (pd.title === DOG || pd.title === BUNNY); }
+
 function antwort(engine, pi, pd) {
+  if (istZonenDieb(pd) && platzReserviert(engine, pi)) return { confirmed: false };
   if (istMiniSuche(pd)) {
     const wahl = miniZiel(engine, pi, pd.cards.map(c => c.name));
     if (!wahl) return undefined;
+    if (wahl === PHOENIX) phoenixGesucht(engine, pi);
     const k = pd.cards.find(c => c.name === wahl);
     return { cardName: k.name, source: k.source };
   }
   if (istMiniBeschwoerung(pd)) {
     if (phoenixDraussen(engine, pi)) return undefined;
-    // Phoenix sofort; Bird nur, wenn danach noch die 2 Karten für seinen Tod bleiben (der Zusatz kostet selbst 1).
-    if (pd.showCard === PHOENIX) return { confirmed: true };
-    return handOhneAufloesende(engine, pi) - 2 >= BIRD_KOSTEN ? { confirmed: true } : undefined;
+    // Phoenix sofort; Bird ebenso (Gratis-Beschwörung — töten lässt er sich auch später).
+    return { confirmed: true };
   }
-  return undefined;
+  return dogWahl(engine, pi, pd) ?? magnetWahl(engine, pi, pd) ?? heinzWahl(engine, pi, pd)
+    ?? moniaWahl(engine, pi, pd) ?? kettenWahl(engine, pi, pd);
 }
 function beansprucht(engine, pi, pd) {
-  return (istMiniSuche(pd) && !!miniZiel(engine, pi, pd.cards.map(c => c.name)))
-    || (istMiniBeschwoerung(pd) && antwort(engine, pi, pd) !== undefined);
+  if (istZonenDieb(pd)) return platzReserviert(engine, pi);
+  if (istMiniSuche(pd)) return !!miniZiel(engine, pi, pd.cards.map(c => c.name));
+  if (istMiniBeschwoerung(pd)) return !phoenixDraussen(engine, pi);
+  if (pd?.type === 'cardGalleryMulti' && pd.title === DOG) return (pd.cards || []).some(c => c?.name === PHOENIX);
+  if (pd?.type === 'cardGallery' && pd.title === MAGNET) {
+    // Ohne Nebenwirkung prüfen (magnetWahl zählt einen Phoenix-Griff mit).
+    if (!birdWegOffen(engine, pi)) return false;
+    const hand = engine.gs.players[pi]?.hand || [];
+    const namen = (pd.cards || []).map(c => c?.name);
+    const birdDa = eigene(engine, pi, BIRD).length > 0 || hand.includes(BIRD);
+    return (!hand.includes(SKULL) && namen.includes(SKULL) && (birdDa || namen.includes(BIRD)))
+      || (!birdDa && namen.includes(BIRD)) || (namen.includes(PHOENIX) && phoenixSuchenLohnt(engine, pi));
+  }
+  return moniaWahl(engine, pi, pd) !== undefined;
 }
 
 module.exports = {
@@ -197,10 +500,13 @@ module.exports = {
   gilt,
   vorrang,
   ziel,
+  zielAnpassen,
+  abwurfWert,
   antwort,
   beansprucht,
   // Bausteine (Tests)
   vogelTodLohnt,
   zuToetenderBird,
   phoenixStufeErreichbar,
+  phoenixSucheErlaubt,
 };
