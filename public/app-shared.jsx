@@ -9967,7 +9967,7 @@ function TTChip({ color, children }) {
 }
 
 /** Kopf: Name in Kartenfarbe auf einem in Stufen getoenten Band, darunter die Plaketten. */
-function TTHeader({ card, name, level, levelBonus, basis }) {
+function TTHeader({ card, name, level, levelBonus, basis, baseChips }) {
   const color = tooltipTypeColor(card.cardType);
   const schools = card.cardType !== 'Creature' ? [card.spellSchool1, card.spellSchool2].filter(Boolean) : [];
   return (
@@ -9979,6 +9979,7 @@ function TTHeader({ card, name, level, levelBonus, basis }) {
         {card.archetype && <TTChip>{window.ppT(card.archetype)}</TTChip>}
         {level != null && <TTChip color={levelBonus > 0 ? '#d6b3f9' : undefined}>{basis ? 'Base Lv ' : 'Lv '}{level}{levelBonus > 0 ? ` (+${levelBonus})` : ''}</TTChip>}
         {schools.map(sc => <TTChip key={sc} color={TT_SCHOOL_COLORS[sc]}>{window.ppT(sc)}</TTChip>)}
+        {(baseChips || []).map(b => <TTChip key={b.label} color={b.color}>{b.label} {b.value}</TTChip>)}
       </div>
     </div>
   );
@@ -10013,17 +10014,15 @@ function TTStat({ kind, label, color, children }) {
 }
 
 /** Wertekacheln; `hpMax` (Live-Wert) erscheint klein hinter der aktuellen HP. Ohne Werte: nichts. */
-function TTStats({ hp, hpMax, atk, cost, counters, baseHp, baseAtk, baseCost }) {
+function TTStats({ hp, hpMax, atk, cost, counters }) {
   const zaehler = Array.isArray(counters) ? counters : [];
   if (hp == null && atk == null && cost == null && !zaehler.length) return null;
   return (
     <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
       {hp != null && <TTStat kind="hp" label="HP" color={TT_HP_COLOR}>{hp}{hpMax != null && <span style={{ fontSize: 12, opacity: .75 }}> / {hpMax}</span>}</TTStat>}
-      {baseHp != null && <TTStat kind="hp" label="Base HP" color={TT_HP_COLOR}>{baseHp}</TTStat>}
       {atk != null && <TTStat kind="atk" label="ATK" color={TT_ATK_COLOR}>{atk}</TTStat>}
-      {baseAtk != null && <TTStat kind="atk" label="Base ATK" color={TT_ATK_COLOR}>{baseAtk}</TTStat>}
       {cost != null && <TTStat kind="cost" label="Cost" color={TT_COST_COLOR}>{cost}</TTStat>}
-      {baseCost != null && <TTStat kind="cost" label="Base Cost" color={TT_COST_COLOR}>{baseCost}</TTStat>}
+
       {zaehler.map(z => <TTStat key={z.key} kind="zaehler" label={z.label} color={TT_COST_COLOR}>×{z.value}</TTStat>)}
     </div>
   );
@@ -10410,7 +10409,8 @@ function CardTooltipContent({ card, children, imageUrl }) {
       )}
       <div>
         <TTHeader card={card} name={displayName}
-          level={bildLv != null ? card.level : (card._liveLevel != null ? card._liveLevel : card.level)} levelBonus={bildLv != null ? 0 : (card._stampBonus || 0)} basis={bildLv != null} />
+          level={bildLv != null ? card.level : (card._liveLevel != null ? card._liveLevel : card.level)} levelBonus={bildLv != null ? 0 : (card._stampBonus || 0)} basis={bildLv != null}
+          baseChips={[baseHp != null && { label: 'Base HP', value: baseHp, color: TT_HP_COLOR }, baseAtk != null && { label: 'Base ATK', value: baseAtk, color: TT_ATK_COLOR }, baseCost != null && { label: 'Base Cost', value: baseCost, color: TT_COST_COLOR }].filter(Boolean)} />
         <div className="tt-body">
           {/* Werte: live (`_liveHp` / `_liveMaxHp` / `_liveAtk`, von BoardCard auf dem Brett gesetzt) vor den Kartenwerten. */}
           <TTStats
@@ -10418,7 +10418,6 @@ function CardTooltipContent({ card, children, imageUrl }) {
             hpMax={card._liveMaxHp != null ? card._liveMaxHp : null}
             atk={card._liveAtk != null ? card._liveAtk : card.atk}
             cost={bildKost != null ? (card.costLabel ? bildKost + String(card.costLabel).replace(/^\d+/, '') : String(bildKost)) : cardCostText(card)}
-            baseHp={baseHp} baseAtk={baseAtk} baseCost={baseCost}
             counters={card._liveCounters} />
           {/* Heroes zeigen KEINE Abilities im Tooltip (Als Vorgabe 12.10.): sie liegen sichtbar in den Ability-Zonen, und bei
               Ascended Heroes beschreiben die startingAbility-Felder den Ascension Bonus — der steht hier als ganzer Satz. */}
