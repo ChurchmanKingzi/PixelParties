@@ -3422,9 +3422,10 @@ const SmugglersPierOverlay = React.memo(function SmugglersPierOverlay() {
         .smp-moewe {
           display: block; width: calc(27 * var(--px)); height: calc(13 * var(--px));
           background: url(${SMP}gull-fly.png) 0 0 / 400% 100% no-repeat;
-          animation: smpFluegel .6s steps(4) infinite, ppBob 1.7s ease-in-out infinite alternate; --bob: calc(3 * var(--px));
+          animation: smpFluegel .6s steps(1) infinite, ppBob 1.7s ease-in-out infinite alternate; --bob: calc(3 * var(--px));
         }
-        @keyframes smpFluegel { from { background-position: 0 0; } to { background-position: calc(-108 * var(--px)) 0; } }
+        /* Prozentwerte statt Pixel: die vorgebackene Animation rundet Pixelwerte auf ganze Bildschirmpixel — bei manchen Skalen blitzte dadurch die Randspalte des Nachbarbilds (schwarze Fluegelspitzen) am Rand auf */
+        @keyframes smpFluegel { 0% { background-position: 0 0; } 25% { background-position: 33.3333% 0; } 50% { background-position: 66.6667% 0; } 75% { background-position: 100% 0; } }
         .smp-moewe-schatten {
           position: absolute; left: calc(6 * var(--px)); top: calc(34 * var(--px)); width: calc(16 * var(--px)); height: calc(5 * var(--px));
           background: url(${SMP}gull-shadow.png) 0 0 / 100% 100% no-repeat;
@@ -4146,9 +4147,9 @@ const FloatingIslandOverlay = React.memo(function FloatingIslandOverlay() {
         .fi-vogel {
           display: block; width: calc(11 * var(--px)); height: calc(7 * var(--px));
           background: url(${FI}bird.png) 0 0 / 400% 100% no-repeat;
-          animation: fiFluegel .5s steps(4) infinite, ppBob 2.3s steps(2) infinite alternate; --bob: var(--px);
+          animation: fiFluegel .5s steps(1) infinite, ppBob 2.3s steps(2) infinite alternate; --bob: var(--px);
         }
-        @keyframes fiFluegel { from { background-position: 0 0; } to { background-position: calc(-44 * var(--px)) 0; } }
+        @keyframes fiFluegel { 0% { background-position: 0 0; } 25% { background-position: 33.3333% 0; } 50% { background-position: 66.6667% 0; } 75% { background-position: 100% 0; } }   /* Prozentwerte: s. smpFluegel */
       `}</style>
     </PixelScene>
   );

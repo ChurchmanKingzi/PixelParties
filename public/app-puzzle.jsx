@@ -2923,7 +2923,10 @@ function PuzzleCreator() {
     if (dragCardName == null) return;
     if (dragSource) clearZone(dragSource.zt, dragSource.si, dragSource.hi, dragSource.slot);
     entferneAusHandquelle(dragHandSource, dragHandIdx);
-    updatePlayer(si, pp => { pp[key].push(dragCardName); return pp; });
+    // Deck und Trank-Deck werden vom Index 0 aus gezogen (`shift`): eine neu hineingezogene Karte kommt OBEN drauf, wird also als naechste
+    // gezogen (Als Vorgabe 4.12.). Alle anderen Stapel haengen unten an (bei Ablage/Geloescht liegt die oberste Karte am Ende).
+    const obenAuf = key === 'mainDeck' || key === 'potionDeck';
+    updatePlayer(si, pp => { if (obenAuf) pp[key].unshift(dragCardName); else pp[key].push(dragCardName); return pp; });
     // Klangliche Rueckmeldung beim Ablegen (Als Vorgabe 16.8.): der
     // Editor war beim Ziehen komplett stumm. `placement` ist der
     // vorhandene „Karte liegt jetzt da"-Klang des Spiels; fuer die
