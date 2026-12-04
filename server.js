@@ -7445,6 +7445,8 @@ function sendGameState(room, playerIdx, extra) {
     // Der Client verodert sie mit `hero.ascensionReady` — siehe
     // `getAscensionSkipTargets`.
     ascensionSkipTargets: room.engine ? room.engine.getAscensionSkipTargets(playerIdx) : {},
+    // Unlikely Encounter: kein Aufstieg bis zum Zugende — der Client bietet keinen mehr an (Spiegel von `performAscension`).
+    aufstiegGesperrt: room.engine ? room.engine.aufstiegGesperrt(playerIdx) : false,
     // v704 (Tri Ad): Helden-Formen — Hero-Karten, die wie Ascended Heroes
     // per Drag/Klick auf einen Helden gelegt werden (Skript `plainHeroForm`).
     plainHeroForms: room.engine ? room.engine.getPlainHeroFormNames() : [],
@@ -7932,6 +7934,7 @@ function sendSpectatorGameState(room) {
     bouncePlacementTargets: {},
     attachmentHostTargets: {},
     ascensionSkipTargets: {},
+    aufstiegGesperrt: false,
     ascensionGrantOffers: {},
     fremdAufstiegZiele: {},
     bakhmSurpriseSlots: [],

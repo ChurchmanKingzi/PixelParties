@@ -64208,6 +64208,16 @@ this._deathWatch = (this._deathWatchStack || []).length
    * @param {object} opts      - { cheat: bool } — if true, skip eligibility (unless blocked)
    * @returns {object}         - { success, skipEndPhase }
    */
+  /** Unlikely Encounter (Aufstieg gesperrt): gilt bis zum Ende dieses Zuges fuer `pi` (`ps._aufstiegGesperrtZug`). Echte Aufstiege sind gesperrt, Helden-FORMEN (`plainHeroForm`, kein Aufstieg) nicht. */
+  aufstiegGesperrt(pi) {
+    const ps = this.gs?.players?.[this._resolvePi ? this._resolvePi(pi) : pi];
+    return !!ps && ps._aufstiegGesperrtZug === this.gs.turn;
+  }
+  sperreAufstieg(pi) {
+    const ps = this.gs?.players?.[this._resolvePi ? this._resolvePi(pi) : pi];
+    if (ps) ps._aufstiegGesperrtZug = this.gs.turn;
+  }
+
   async performAscension(pi, heroIdx, cardName, handIndex, opts = {}) {
     const gs = this.gs;
     const ps = gs.players[pi];
@@ -64269,6 +64279,8 @@ this._deathWatch = (this._deathWatchStack || []).length
       && !!(opts.plainHeroForm || loadCardEffect(cardName)?.plainHeroForm);
     if (plainForm) opts = { ...opts, plainHeroForm: true, notAnAscension: true };
     if (!newCardData || (newCardData.cardType !== 'Ascended Hero' && !plainForm)) return { success: false };
+    // Aufstieg gesperrt (Unlikely Encounter): jeder ECHTE Aufstieg (Hand, Deck, Effekt, Cheat) prallt ab; Formen ohne Aufstieg bleiben erlaubt.
+    if (!plainForm && !opts.notAnAscension && this.aufstiegGesperrt(pi)) return { success: false, gesperrt: true };
 
     // Load scripts
     const oldHeroScript = loadCardEffect(hero.name);
@@ -65036,6 +65048,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
   /** Trockenlauf der Aufstiegswege aus `performAscension` (ohne Cheat). */
   _aufstiegMoeglich(pi, hs, heroIdx, cardName, handIndex, plainForm = false) {
+    if (!plainForm && this.aufstiegGesperrt(pi)) return false;   // Unlikely Encounter
     const hero = this.gs.players[hs]?.heroes?.[heroIdx];
     if (!hero?.name || hero.name === cardName) return false;
     const script = loadCardEffect(cardName);

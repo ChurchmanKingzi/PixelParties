@@ -42383,6 +42383,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
    */
   const heroCanAscendTo = (h, heroIdx, cardName, handIdx) => {
     if (!h?.name || h.hp <= 0) return false;
+    if (gameState.aufstiegGesperrt && !(gameState.plainHeroForms || []).includes(cardName)) return false;   // Unlikely Encounter: fuer den Rest des Zuges kein Aufstieg (Helden-Formen sind keiner)
     if (eigenerHeldAbgegeben(heroIdx)) return false;   // 29.9.: der Gegner kontrolliert ihn
     if (h.ascensionReady
         && (h.ascensionTarget === cardName || (h.ascensionTargets || []).includes(cardName))) return true;
@@ -42398,10 +42399,10 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
   // Als Vorgabe 29.9.: Aufstieg auf einen geliehenen Helden (Gegnerspalte).
   // Der Server rechnet die Wege vor (`fremdAufstiegZiele`).
   const kannFremdAufsteigen = (heroIdx, cardName) =>
-    ((gameState.fremdAufstiegZiele || {})[cardName] || []).includes(heroIdx);
+    (!gameState.aufstiegGesperrt || (gameState.plainHeroForms || []).includes(cardName)) && ((gameState.fremdAufstiegZiele || {})[cardName] || []).includes(heroIdx);
   const irgendeinAufstieg = (cardName, handIdx) =>
     (me.heroes || []).some((h, hi) => heroCanAscendTo(h, hi, cardName, handIdx))
-    || ((gameState.fremdAufstiegZiele || {})[cardName] || []).length > 0;
+    || (!gameState.aufstiegGesperrt && ((gameState.fremdAufstiegZiele || {})[cardName] || []).length > 0);
   // Alle Helden (eigene + geliehene der Gegnerspalte), auf die diese Karte jetzt aufsteigen kann. Ein EINZIGER Ort fuer Klick-Aufstieg und die Wahl „Discard / Ascend"
   // (Karten mit Abwurf-Handeffekt wie Stormkissed Waflav). Erlasse je Handkopie zaehlen Handindizes — fuer eine Vorratskarte (`fromCreation`) nie.
   const aufstiegsHelden = (cardName, handIdx, fromCreation) => {
