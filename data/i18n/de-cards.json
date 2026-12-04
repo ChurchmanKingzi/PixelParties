@@ -5620,7 +5620,7 @@
 },
 "Unwarranted Burst of Courage": {
 "name": "Ungerechtfertigter Mutausbruch",
-"effect": "Wähle eine Kreatur, die du kontrollierst, und erhöhe ihr Level bis zum Ende des Zuges um bis zu 1/2/3. Opferst du diese Kreatur, wirf 1 Karte ab."
+"effect": "Wähle eine Kreatur, die du kontrollierst, und erhöhe ihr Level bis zum Ende des Zuges um bis zu 1/2/3. Dies zählt als zusätzliche Aktion."
 },
 "Vampire on Fire": {
 "name": "Vampir in Flammen",
