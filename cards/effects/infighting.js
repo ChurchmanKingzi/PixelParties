@@ -27,9 +27,12 @@
 //   • Skeleton Bard: wählt der Infighting-Nutzer das Skelett; dessen kopierter Effekt läuft ebenfalls unter seiner Zielwahl, das Skelett selbst ist kein Ziel (`engine.fremdeZielwahlGast`).
 //   • Lovely Teddy: der Infighting-Nutzer leiht sich eine andere Creature (mit aktivem Effekt) des Teddy-Kontrolleurs. Analyzer: nur der Counter-Transfer — Ziel UND Anzahl bestimmt der
 //     Infighting-Nutzer. Guardian Beast Shu: der Infighting-Nutzer wählt die Creature, sucht Kopien in SEINEM Deck/seiner Ablage, zahlt die Löschkosten und bekommt sie auf die Hand;
-//     ohne passende Karten in Deck + Ablage ist Shu nicht einsetzbar.
+//     ohne passende Karten in Deck + Ablage ist Shu nicht einsetzbar. Die übrigen Guardian Beasts mit Zielwahl (Ji, Hou, Long, She, Gou) sind aufgenommen: der Infighting-Nutzer wählt und bezahlt die
+//     Löschkosten (`ctx._infighting` in `_guardian-beasts-shared`), das Ziel ist EINE andere Creature (Kosten entsprechend 1 Karte; Ji 3). Spirit of the Heart Bow: kein Kontrollwechsel, die Creature
+//     wird nur in eine freie Support Zone des Wirtshelden bewegt; Creatures, die schon dort stehen, sind kein Ziel, ohne Ziel oder freie Zone ist der Spirit nicht einsetzbar. Assault Eagle: die
+//     Antwort (Retaliation) des Gegners bleibt — der Infighting-Nutzer profitiert zusätzlich davon.
 //   • Nicht aufgenommen: Effekte, die nur Helden, Karten/Zonen/Handkarten wählen; Opfer-/Sacrifice-Effekte und Effekte, die ZWEI Creatures verlangen (Infected Greatmaw, Green Dragoneer,
-//     Greatmaw Shark …); Spirit of the Forbidden Grimoire, Spirit of the Heart Bow (offen), die übrigen Guardian Beasts; Cardinal Beasts (unaffected) fallen von selbst heraus.
+//     Greatmaw Shark …); Spirit of the Forbidden Grimoire; Guardian Beasts ohne Creature-Zielwahl (Hu, Ma, Niu, Tu, Yang, Zhu); Cardinal Beasts (unaffected) fallen von selbst heraus.
 //   Neue Creatures mit aktivem Zielwahl-Effekt hier eintragen (Name → Prädikat für die wählbare andere Creature; `ALLE` = jede).
 //
 //  ── Sonstiges ────────────────────────────────────────────────────────────
@@ -73,6 +76,12 @@ const WIRKUNGEN = {
   // ── Mehrfachwahlen (genau EIN Ziel) und Wiederholer (alle Wiederholungen gegen die eine Creature) ──
   'Mr. Jiggles': ALLE, 'Assault Eagle': ALLE, 'Land Sharks': ALLE, 'Cute Hydra': ALLE, 'Elven Leader': ALLE, 'Future Tech Mech': ALLE,
   // ── Sonderfälle ──
+  // Guardian Beasts mit Zielwahl (Löschkosten zahlt der Infighting-Nutzer, genau EIN Ziel)
+  'Guardian Beast Hou': ALLE,
+  'Guardian Beast She': (k, engine) => engine.canTargetForStatus(k, 'poisoned'),
+  'Guardian Beast Long': (k, engine) => !k.counters?.burned && engine.canTargetForStatus(k, 'burned'),
+  'Guardian Beast Gou': (k) => !anyName(k, (n) => n === 'Guardian Beast Gou'),          // „except Guardian Beast Gou Creatures"
+  'Spirit of the Heart Bow': (k, engine, wirker) => !!loadCardEffect('Spirit of the Heart Bow')?.infightingZiel?.(engine, wirker, k),   // nur bewegen: nicht schon im Wirtshelden, freie Zone nötig
   'Analyzer from the Cosmic Depths': ALLE,             // nur der Counter-Transfer (Ziel + Anzahl wählt der Infighting-Nutzer)
   'Lovely Teddy': (k) => !k.faceDown && k.stolenBy == null && !!loadCardEffect(k.counters?._effectOverride || k.name)?.creatureEffect,   // leihen: nur Creatures mit aktivem Effekt
   'Guardian Beast Shu': (k, engine, wirker, sucher) => {   // Kopien der Creature in Deck + Ablage des Infighting-Nutzers

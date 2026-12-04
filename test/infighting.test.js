@@ -249,3 +249,70 @@ test('Guardian Beast Shu: sucht Kopien in Deck/Ablage des INFIGHTING-Spielers, d
   assert.equal(t.gs.players[1].hand.includes('Cavalry'), false);
   assert.equal(t.gs.players[1].mainDeck.includes('Cavalry'), true, 'das Deck des Besitzers bleibt unberührt');
 });
+
+// ── Guardian Beasts, Spirit of the Heart Bow, Assault Eagle ──
+
+test('Guardian Beasts (Hou): der Infighting-Spieler zahlt die Löschkosten (1 Karte) und trifft genau EINE andere Creature des Besitzers', async () => {
+  const t = neu(['Guardian Beast Hou', 'Archer']);
+  const [hou, bog] = t.inst;
+  assert.equal(S.spellPlayCondition(t.gs, 0, t.e), false, 'ohne Karten in den Ablagen keine Kosten');
+  t.gs.players[0].discardPile = ['A', 'B']; t.gs.players[1].discardPile = ['C'];
+  assert.equal(S.spellPlayCondition(t.gs, 0, t.e), true);
+  let wahlVon = null, anzahl = null, angeboten = null, cfgT = null;
+  t.e.promptGeneric = async (p, cfg) => { if (cfg.type === 'cardGalleryMulti') { wahlVon = p; anzahl = cfg.validCounts; return { selectedIndices: [0] }; } return { confirmed: true }; };
+  t.e._getCpuTargetResponse = async (ziele, cfg) => { angeboten = ziele.map(z => z.id); cfgT = cfg; return [ziele[0].id]; };
+  const hp0 = bog.counters.currentHp ?? bog.counters.maxHp;
+  await S.hooks.onPlay(ctxFuer(t.e, t.gs, () => eintrag(hou)));
+  assert.equal(wahlVon, 0, 'der Infighting-Spieler wählt die zu löschenden Karten');
+  assert.deepEqual(anzahl, [1], 'Kosten: genau 1 Karte (ein Ziel)');
+  assert.deepEqual(angeboten, [eintrag(bog).id]);
+  assert.equal(t.gs.players[0].deletedPile.length + t.gs.players[1].deletedPile.length, 1, 'genau eine Karte gelöscht');
+  assert.ok(!t.e.cardInstances.includes(bog) || (bog.counters.currentHp ?? hp0) < hp0, 'die andere Creature hat 50 Schaden genommen');
+});
+
+test('Guardian Beast Long: brennt dauerhaft genau EINE andere Creature; Gou nimmt keine Gou-Creature; Hu (ohne Creature-Wahl) nicht', async () => {
+  const t = neu(['Guardian Beast Long', 'Archer']);
+  t.gs.players[0].discardPile = ['A']; t.gs.players[1].discardPile = [];
+  t.e.promptGeneric = async (p, cfg) => (cfg.type === 'cardGalleryMulti' ? { selectedIndices: [0] } : { confirmed: true });
+  t.e._getCpuTargetResponse = async (ziele) => [ziele[0].id];
+  await S.hooks.onPlay(ctxFuer(t.e, t.gs, () => eintrag(t.inst[0])));
+  assert.ok(t.inst[1].counters.burned, 'brennt');
+  const g = neu(['Guardian Beast Gou', 'Guardian Beast Gou']);
+  g.gs.players[0].discardPile = ['A'];
+  assert.equal(S.spellPlayCondition(g.gs, 0, g.e), false, 'eine Gou ist für Gou kein Ziel');
+  const g2 = neu(['Guardian Beast Gou', 'Archer']);
+  g2.gs.players[0].discardPile = ['A'];
+  assert.equal(S.spellPlayCondition(g2.gs, 0, g2.e), true);
+  const h = neu(['Guardian Beast Hu', 'Archer']);
+  h.gs.players[0].discardPile = ['A', 'B', 'C', 'D', 'E', 'F'];
+  assert.equal(S.spellPlayCondition(h.gs, 0, h.e), false, 'Hu wählt keine Creature');
+});
+
+test('Spirit of the Heart Bow: kein Kontrollwechsel — die gewählte Creature wandert nur in eine freie Zone des Wirtshelden; Creatures dort sind kein Ziel', async () => {
+  const t = neu(['Spirit of the Heart Bow', 'Archer']);              // beide im Helden 0 des Besitzers
+  assert.equal(S.spellPlayCondition(t.gs, 0, t.e), false, 'die andere Creature steht schon in den Zonen des Wirtshelden');
+  const u = neu(['Spirit of the Heart Bow']);
+  u.gs.players[1].heroes[1] = { name: 'Held2', hp: 300, maxHp: 300, statuses: {} };
+  u.gs.players[1].supportZones[1][0] = ['Archer'];
+  const bog = u.e._trackCard('Archer', 1, 'support', 1, 0);
+  assert.equal(S.spellPlayCondition(u.gs, 0, u.e), true);
+  u.e._getCpuTargetResponse = async (ziele) => [ziele[0].id];
+  await S.hooks.onPlay(ctxFuer(u.e, u.gs, () => eintrag(u.inst[0])));
+  assert.equal(bog.heroIdx, 0, 'in den Zonen des Helden des Spirits');
+  assert.equal(u.e.kontrolleurVon(bog), 1, 'Kontrolle bleibt beim Besitzer');
+  // voll belegt → kein legales Ziel
+  const v = neu(['Spirit of the Heart Bow', 'Archer', 'Archer']);
+  v.gs.players[1].heroes[1] = { name: 'Held2', hp: 300, maxHp: 300, statuses: {} };
+  v.gs.players[1].supportZones[1][0] = ['Archer']; v.e._trackCard('Archer', 1, 'support', 1, 0);
+  assert.equal(S.spellPlayCondition(v.gs, 0, v.e), false, 'Hero 0 hat keine freie Zone mehr');
+});
+
+test('Assault Eagle: die Antwort (Retaliation) des Gegners bleibt — der Infighting-Spieler profitiert zusätzlich', async () => {
+  const t = neu(['Assault Eagle', 'Archer']);
+  const fragen = [];
+  t.e._getCpuTargetResponse = async (ziele, cfg, p) => { fragen.push({ p, max: cfg.maxTotal }); return [ziele[0].id]; };
+  await S.hooks.onPlay(ctxFuer(t.e, t.gs, () => eintrag(t.inst[0])));
+  assert.equal(fragen.length, 2, 'erste Salve + Antwort');
+  assert.deepEqual(fragen[0], { p: 0, max: 1 });
+  assert.equal(fragen[1].p, 0, 'die Antwort wählt der Infighting-Spieler (der Gegner des Adlerbesitzers)');
+});
