@@ -3036,19 +3036,11 @@ body:has(.pz-layout) .pp-bg-particles { display: none; }
   font-size: max(13px, calc(16px * var(--board-scale)));
   white-space: nowrap;
 }
-/* ★ Al, 4.12.2026: der Knopf steht UEBER dem Gegnernamen (`.game-hand-namensspalte`) und ist so gross wie Sort/Shuffle der eigenen
-   Zeile (`.hand-action-btn`) — rechts unter dem Lautstaerkeregler war er eingequetscht. Hoehere Spezifitaet als die Grundregel oben und
-   die Telefon-Regel (`.game-hand-quit` in battle-lite): die Masse skalieren mit dem Brett, wie Sort/Shuffle. */
-.game-hand-namensspalte .game-hand-quit {
-  /* seitlich 10 statt 16 (Sort/Shuffle): „⚑ SURRENDER" ist laenger als „SHUFFLE" und muss vor dem Trennstrich (`--hand-strich`) enden */
-  padding: calc(6px * var(--board-scale)) calc(10px * var(--board-scale));
-  font-size: calc(12px * var(--board-scale));
-  line-height: 1;
-}
 /* ★ Als Vorgabe 26.9.: die rechte Gruppe ist das Gegenstueck zu
-   `.hand-rechts` der eigenen Zeile — Lautstaerke (`.game-hand-topright-spalte`),
-   rechts daneben das Gold, mittig in der Zeile. (Der Aufgabe-/Exit-Knopf
-   steht seit 4.12.2026 ueber dem Gegnernamen, s. o.) */
+   `.hand-rechts` der eigenen Zeile — Lautstaerke ueber dem Aufgabe-/Exit-Knopf
+   (`.game-hand-topright-spalte`, wie Sort/Shuffle), rechts daneben das Gold,
+   mittig in der Zeile. ★ 4.12.2026: der Knopf traegt `hand-action-btn` (Groesse
+   von Sort/Shuffle), die Spalte denselben Abstand wie `.hand-actions`. */
 .game-hand-topright {
   position: absolute;
   right: calc(16px * var(--board-scale));
@@ -3063,7 +3055,7 @@ body:has(.pz-layout) .pp-bg-particles { display: none; }
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: calc(10px * var(--board-scale));
+  gap: calc(6px * var(--board-scale));   /* wie `.hand-actions` (Sort/Shuffle) */
 }
 /* Dasselbe fuer die Goldanzeige: im Cluster steht sie in der Spalte,
    nicht mehr am rechten Rand der Zeile. */
@@ -26219,6 +26211,10 @@ input[type="checkbox"]:focus-visible, input[type="radio"]:focus-visible { outlin
   .top-bar .btn, .top-bar .volume-btn { min-height: calc(30px / var(--ui-scale, 1)); }
   .volume-btn { min-width: calc(30px / var(--ui-scale, 1)) !important; min-height: calc(30px / var(--ui-scale, 1)) !important; }
   .game-hand-quit, .hand-action-btn { min-height: 30px !important; }
+  /* Gegnerzeile (58 px): Lautstaerke UEBER dem Aufgabe-Knopf (Gegenstueck zu Sort/Shuffle, 4.12.2026) — 30 + Abstand + 30 ragte oben und unten je 2 px aus der
+     Zeile (der Regler wurde am Bildrand angeschnitten). Ohne Abstand und mit 28 px fuer das randlose Lautstaerke-Symbol fuellt die Spalte die Zeile genau. */
+  .game-hand-topright .game-hand-topright-spalte { gap: 0; }
+  .game-hand-topright-spalte .volume-btn { min-height: 28px !important; }
   .menu-logout-btn { min-height: calc(30px / var(--ui-scale, 1)) !important; }
 }
 
