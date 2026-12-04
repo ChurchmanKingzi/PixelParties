@@ -36391,6 +36391,9 @@ this._deathWatch = (this._deathWatchStack || []).length
       t.owner = physSide;
       t.id = `equip-${physSide}-${t.heroIdx}-${t.slotIdx}`;
     }
+    // ★ Alices Kreaturen-Stapel (4.12.2026): bei Mehrfach-Zielwahl je Kopie ein eigenes Ziel (`_alice-shared.kopienZieleAnbieten`; nur Mensch, nicht im Trockenlauf),
+    // VOR den Sperr-Markierungen unten, damit jede Kopie ihren eigenen Schutz bekommt. `_zielwahlAbschliessen` fuehrt die Wahl zurueck (`kopienZieleAufloesen`).
+    if (!config._sondeListe && !config._waehlbarProbe && !this.gs._klonWiedergabe) require('./_alice-shared').kopienZieleAnbieten(this, validTargets, playerIdx, config);
 
     // ★ v1375: Karten in den Ability Zones eines TEMPORAER gesteuerten
     // Helden sind von allen Effekten unberuehrt (Love-Shot-Errata, Charme 3
@@ -36870,6 +36873,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // abbrechbare Wahl als Abbruch). Gueltige Antworten bleiben unveraendert; Abbruch (`null`) und `[]` auch. Der Mensch-Weg
     // weist Verstoesse schon in `doConfirmPotion` ab (Abfrage bleibt offen).
     picked = this.korrigiereZielAuswahl(validTargets, config, picked);
+    picked = require('./_alice-shared').kopienZieleAufloesen(this, validTargets, picked);   // Alice: in der Zielwahl gewaehlte Stapel-Kopien → Platz-Ziel + weitere Kopien
     // ★ Clone (Aufnahme): die Zielwahlen des wirkenden Helden waehrend seines Attack-/Spell-Wurfs (`gs._klonAufnahme`, vom Server um `onPlay` gespannt) merken, damit eine Kopie
     // dieselben Ziele bekommt. Nur die Wahl des Wirkers, nur wirkliche Auswahlen, und nicht waehrend einer Wiedergabe (eine Kopie zeichnet nichts auf).
     {
@@ -37185,7 +37189,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     };
     for (const id of _ursprung) {
       const t = (validTargets || []).find(v => v && v.id === id);
-      if (!t || t.type !== 'equip' || t._eigeneStapelWahl) continue;   // W20b: Dark Deepsea God fragt den Stapel selbst (Teilauswahl)
+      if (!t || t.type !== 'equip' || t._eigeneStapelWahl || t._stapelFest || t._stapelKopie) continue;   // _stapelFest/_stapelKopie: Kopie schon in der Zielwahl gewaehlt (_alice-shared.kopienZieleAufloesen); W20b: Dark Deepsea God fragt den Stapel selbst (Teilauswahl)
       // Darion: ein PLATZ-Ziel (Zonenwahl fuer ein NEUES Equip: ohne Karte, `cardName: ''`) meint den Platz, nicht eine Karte des Stapels — keine Rueckfrage „welches Equip?".
       if (t._platzWahl || (!t.cardInstance && !t._cardInstance && !t.cardName)) continue;
       // Darion: ein ABILITY-Ziel, das in der Support Zone liegt (Cloak of Edge: Charme, Memory Wipe …), nennt die Karte schon beim Namen - keine Rueckfrage unter den Nachbar-Equips.
