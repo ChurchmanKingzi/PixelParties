@@ -284,8 +284,8 @@ test('Zugwechsel: der echte Zugwechsel löst den Auftrag am Ende des nächsten e
   assert.equal(t.gs._expeditionen.length, 0);
 });
 
-test('Teil 2 (echte Zielwahl, ohne Test-Ersatz): tot / Frozen / Stunned → Zielwahl, Schaden und Ziehen laufen durch', async () => {
-  for (const zustand of ['tot', 'frozen', 'stunned', 'webbed']) {
+test('Teil 2 (echte Zielwahl, ohne Test-Ersatz): tot / Frozen / Stunned / Webbed / Blinded → Zielwahl, Schaden und Ziehen laufen durch', async () => {
+  for (const zustand of ['tot', 'frozen', 'stunned', 'webbed', 'blinded', 'blinded_hit']) {
     const t = neu([]);
     const h = t.gs.players[0].heroes[0];
     if (zustand === 'tot') h.hp = 0; else h.statuses[zustand] = { appliedTurn: 4 };
@@ -296,4 +296,19 @@ test('Teil 2 (echte Zielwahl, ohne Test-Ersatz): tot / Frozen / Stunned → Ziel
     assert.equal(t.gs.players[1].heroes[0].hp, 500, zustand + ': 2 × 50 Schaden');
     assert.equal(t.gs.players[0].hand.length, hand + 2, zustand + ': 2 Karten gezogen');
   }
+});
+
+test('Blinded gilt nur für das SPIELEN von der Hand, nicht für die Auslösung (canPlayDespiteStatuses nur währenddessen aktiv)', () => {
+  const t = neu([]);
+  assert.equal(S.canPlayDespiteStatuses(t.gs), false, 'ohne laufende Auslösung: Spielen bleibt gesperrt (wie jede Attack)');
+  t.gs._expeditionAusloesung = true;
+  assert.equal(S.canPlayDespiteStatuses(t.gs), true);
+});
+
+test('Nach der Auslösung bleibt keine Ausnahme zurück (Flag weg, auch bei Fehler im Ablauf)', async () => {
+  const t = neu([]);
+  t.e._createContext = () => ({ promptDamageTarget: async () => { throw new Error('kaputt'); } });
+  faellig(t);
+  await S.faelligAbarbeiten(t.e);
+  assert.equal(t.gs._expeditionAusloesung, undefined);
 });
