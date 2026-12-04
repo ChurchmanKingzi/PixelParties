@@ -1,4 +1,4 @@
-/* PP-HART-GEBACKEN 4f2e1a2164910fbb — ERZEUGT von scripts/hart/build-css.js aus style.css (pixel-hart.js vorab angewandt) — nicht von Hand ändern. */
+/* PP-HART-GEBACKEN 1671fcf22fcde551 — ERZEUGT von scripts/hart/build-css.js aus style.css (pixel-hart.js vorab angewandt) — nicht von Hand ändern. */
 .pp-hart-gebacken { --pp-hart: 1; }
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&display=swap');
 
@@ -12500,7 +12500,8 @@ body:has(.modal-overlay) { --pz-tooltip-z: 10086; }
   top: auto !important; right: auto !important;
   left: auto !important; bottom: auto !important;
   margin: 0 !important;
-  pointer-events: auto;
+  /* Der Zeiger geht DURCH die Zähler zur Karte: ein Hover darüber zeigt den Tooltip des Helden (mit den Zählern in der Wertezeile) und unterbricht ihn nicht. */
+  pointer-events: none !important;
 }
 .badge-buff    { order: 0; }
 .badge-debuff  { order: 1; }

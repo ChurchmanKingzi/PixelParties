@@ -12634,7 +12634,8 @@ body:has(.modal-overlay) { --pz-tooltip-z: 10086; }
   top: auto !important; right: auto !important;
   left: auto !important; bottom: auto !important;
   margin: 0 !important;
-  pointer-events: auto;
+  /* Der Zeiger geht DURCH die Zähler zur Karte: ein Hover darüber zeigt den Tooltip des Helden (mit den Zählern in der Wertezeile) und unterbricht ihn nicht. */
+  pointer-events: none !important;
 }
 .badge-buff    { order: 0; }
 .badge-debuff  { order: 1; }
