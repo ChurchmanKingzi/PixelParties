@@ -465,12 +465,17 @@ const PUZZLE_HERO_COUNTER_BADGES = [
   { key: '_luckCounter',       icon: '🍀', label: 'Luck Counters', row: 'puppet' },
 ];
 
-function CounterBadges({ source, defs }) {
+function CounterBadges({ source, defs, unten }) {
   if (!source) return null;
   const shown = defs.filter(d => (source[d.key] || 0) > 0);
   if (shown.length === 0) return null;
   return (
-    <div style={{
+    <div style={unten ? {
+      // HELDEN (wie im Spiel, `.badge-zaehler-unten`): eine Reihe UNTEN mittig, zwischen Figur und HP/ATK — oben rechts verdeckt sie die Figur.
+      position: 'absolute', left: 2, right: 2, bottom: 'calc(13px * var(--board-scale))', zIndex: 8,
+      display: 'flex', flexFlow: 'row wrap-reverse', alignItems: 'flex-end', justifyContent: 'center', gap: 2,
+      pointerEvents: 'none',
+    } : {
       // OBEN statt unten: bei Kreaturen sitzt dort die HP-Leiste, die
       // Abzeichen haben sie verdeckt (Als Befund 8.8.). Rechts
       // ausgerichtet, weil die Statusreihe links mittig haengt.
@@ -4175,7 +4180,7 @@ function PuzzleCreator() {
                   {hero.statuses?.healReversed && <HealReversedOverlay />}
                   {hero.statuses?.shielded && <ImmuneIcon heroName={hero.name} statusType="shielded" />}
                   {hero.statuses?.immune && !hero.statuses?.shielded && <ImmuneIcon heroName={hero.name} statusType="immune" />}
-                  <CounterBadges source={hero} defs={PUZZLE_HERO_COUNTER_BADGES} />
+                  <CounterBadges source={hero} defs={PUZZLE_HERO_COUNTER_BADGES} unten />
                   {/* v1143: ohne Handliste — StatusBadges liefert selbst null */}
                   <StatusBadges statuses={{ ...(hero.statuses || {}), _extraLife: hero._extraLife }} isHero={true} />
                   <BuffColumn buffs={hero.buffs} statuses={hero.statuses} />
