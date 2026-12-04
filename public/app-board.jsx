@@ -49506,6 +49506,19 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           return;
         }
       }
+      // Expedition (`sourceDeck`): fliegt statt der Karte der animierte IDLE-SPRITE der Creature (app-fx-27.jsx `PpFx27DeckSprite`); ohne geladenes Sheet fährt die Karte (`.ram-deck`).
+      if (vomDeck && window.PpFx27DeckSprite) {
+        const eintrag = HeroIdleAnims.schonDa(HeroIdleAnims.kreaturKey(cardName));
+        if (eintrag && eintrag.meta && eintrag.img) {
+          let heroPx = 2.8125; try { heroPx = window.ppFxHeldPixel ? (window.ppFxHeldPixel(tgtEl, tr.width).px || heroPx) : heroPx; } catch (e) { /* Standard */ }
+          setRamAnims(prev => [...prev, {
+            id, sprite: true, eintrag, heroPx, cardName, srcX: sr.left + sr.width / 2 + _fo.dx, srcY: sr.top + sr.height / 2 + _fo.dy,
+            tgtX: tr.left + tr.width / 2 + _fo.dx, tgtY: tr.top + tr.height / 2 + _fo.dy, srcOwner: sourceOwner, srcHeroIdx: -1, srcZoneSlot: -1, dur, vomDeck: true,
+          }]);
+          setTimeout(() => setRamAnims(prev => prev.filter(a => a.id !== id)), 400);
+          return;
+        }
+      }
       const _kartenFahrt = () => {
       // Rarity der rammenden Karte: die der Karte auf dem Quellplatz im jetzigen Zustand (Held: die des Helden), sonst aus dem Gedächtnis.
       const _ramRar = (() => {
@@ -62179,6 +62192,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       {ramAnims.map(r => r.clash ? (
         /* Duel (12.10.): zwei Helden rammen einander — Bahn und Richtung kommen aus `onHeroClash` (`HeldenRammkarte`) */
         <HeldenRammkarte key={r.id} r={r} />
+      ) : r.sprite ? (
+        /* Expedition: der animierte Idle-Sprite der Creature fliegt aus dem Deck ins Ziel (app-fx-27.jsx) */
+        <window.PpFx27DeckSprite key={r.id} r={r} />
       ) : r.figur ? (
         /* Rammen mit der Figur (app-fx-27.jsx): die Figur fährt in der Sprite-Ebene, hier liegt nur der Jetpack-Schweif */
         r.trailType === 'fire' ? <MoniaJetTrail key={r.id} r={r} /> : null

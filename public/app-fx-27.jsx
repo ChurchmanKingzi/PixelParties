@@ -426,3 +426,62 @@ function ppFx27RammFigur(ev) {
 window.ppFx27RammFigur = ppFx27RammFigur;
 window.ppFx27Figur = ppFx27Figur;
 window.ppFx27KannFigur = ppFx27KannFigur;
+
+// ═════════════════════════════════════════════════════════════════
+//  Expedition: der animierte IDLE-SPRITE der Creature (Sheet aus `data/creature-animations`) fliegt aus dem Deck ins Ziel (`play_ram_animation` mit `sourceDeck`)
+//
+//  Nicht die Karte, sondern die Figur selbst: sie läuft mit ihrem Ruhe-Takt (`frameMs`) weiter, springt im 30-Hz-Takt in vier ganzen Schritten vom Deck zum Ziel (ganze Pixel,
+//  Fußpunkt-Mitte der Figur auf der Bahn), prallt dort auf (kurzes Zittern um einen Sprite-Pixel) und löst sich im Schachbrett-Dither auf (kein Alpha). Pixelgröße = Hero-Pixel
+//  des Ziels (`ppFxHeldPixel`) × Creature-Maßstab des Sheets (`meta.boardScale`), auf ganze Bildschirmpixel gerundet; `image-rendering: pixelated`, kein Leuchten, keine Drehung.
+//  Ohne Sheet (Token, Creature ohne Figur, „Display Creatures" aus, Handy) fährt wie bisher die Karte (`.ram-deck`, app-board.jsx).
+//  Zeiten (ms ab Start): Flug 0–99 (Schritte bei 0 / 33 / 66 / 99), Aufprall 99 (der Server schickt den Impact zeitgleich; Brett-Animationen stehen ~100 ms nach dem Ereignis),
+//  Halten bis 166, Dither bis ~230.
+// ═════════════════════════════════════════════════════════════════
+const PP_FX27_SPR_FLUG = [0, 0.3, 0.65, 1];     // Weganteile je 33-ms-Takt
+function PpFx27DeckSprite({ r }) {
+  const cv = React.useRef(null);
+  React.useEffect(() => {
+    const c = cv.current, e = r.eintrag;
+    if (!c || !e || !e.meta || !e.img) return undefined;
+    const { meta, img } = e;
+    const fw = meta.frameWidth, fh = meta.frameHeight, frames = Math.max(1, meta.frames | 0), ms = Math.max(16, Number(meta.frameMs) || 90), vert = meta.layout === 'vertical';
+    const S = Math.max(1, Math.round((r.heroPx > 0 ? r.heroPx : 2.8125) * (Number(meta.boardScale) > 0 ? Number(meta.boardScale) : 1)));
+    const fuss = Number.isFinite(meta.footY) ? meta.footY : fh - (meta.padBottom || 0), ax = Number.isFinite(meta.anchorX) ? meta.anchorX : fw / 2, koerper = Math.max(1, fuss - (meta.padTop || 0));
+    c.width = fw; c.height = fh;
+    c.style.width = (fw * S) + 'px'; c.style.height = (fh * S) + 'px';
+    const ctx = c.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    const start = performance.now(), frame0 = Math.floor(Math.random() * frames), dx = r.tgtX - r.srcX, dy = r.tgtY - r.srcY;
+    const raf = window.ppTaktRaf || window.requestAnimationFrame;
+    let lebt = true, letzt = -1;
+    const schritt = () => {
+      if (!lebt) return;
+      const t = performance.now() - start;
+      const takt = Math.floor(t / PP_FX27_BILD);
+      if (takt !== letzt) {
+        letzt = takt;
+        const p = PP_FX27_SPR_FLUG[Math.min(PP_FX27_SPR_FLUG.length - 1, Math.floor(t / 33))];
+        const wackel = t >= 99 && t < 166 ? (takt % 2 ? S : -S) : 0;                                     // Aufprall: Zittern um einen Sprite-Pixel
+        const x = Math.round(r.srcX + dx * p + wackel), y = Math.round(r.srcY + dy * p);
+        c.style.left = Math.round(x - ax * S) + 'px';
+        c.style.top = Math.round(y - (fuss - koerper / 2) * S) + 'px';
+        const f = (frame0 + Math.floor(t / ms)) % frames;
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.clearRect(0, 0, fw, fh);
+        ctx.drawImage(img, vert ? 0 : f * fw, vert ? f * fh : 0, fw, fh, 0, 0, fw, fh);
+        if (t >= 166) {                                                                                  // Auflösen: Schachbrett-Dither (zwei Stufen), kein Alpha
+          ctx.globalCompositeOperation = 'destination-out';
+          ctx.fillStyle = ppFx27Raster(ctx, 0);
+          ctx.fillRect(0, 0, fw, fh);
+          if (t >= 200) { ctx.fillStyle = ppFx27Raster(ctx, 1); ctx.fillRect(0, 0, fw, fh); }
+        }
+        c.style.visibility = t >= 232 ? 'hidden' : 'visible';
+      }
+      if (t < 240) raf(schritt);
+    };
+    schritt();
+    return () => { lebt = false; };
+  }, []);
+  return <canvas ref={cv} className="pp-fx27-deck-sprite" style={{ position: 'absolute', left: 0, top: 0, visibility: 'hidden', imageRendering: 'pixelated', pointerEvents: 'none' }} />;
+}
+window.PpFx27DeckSprite = PpFx27DeckSprite;
