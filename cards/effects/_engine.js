@@ -32628,9 +32628,9 @@ this._deathWatch = (this._deathWatchStack || []).length
    * zugesagte Wiederholung.
    * @returns {Promise<boolean>} ob der Effekt durchlief
    */
-  async kreaturEffektMitFremderZielwahl(inst, waehlerIdx) {
+  async kreaturEffektMitFremderZielwahl(inst, waehlerIdx, opts = {}) {
     if (!this.kreaturEffektFremdEinsetzbar(inst)) return false;
-    return this.reactivateCreatureEffect(inst, this.kontrolleurVon(inst), { fremdeZielwahl: waehlerIdx, stempeln: true, _kontrolleGeliehen: true });
+    return this.reactivateCreatureEffect(inst, this.kontrolleurVon(inst), { fremdeZielwahl: waehlerIdx, stempeln: true, _kontrolleGeliehen: true, nurKreaturen: !!opts.nurKreaturen });
   }
 
   /** Kann der aktive Effekt dieser Creature JETZT fuer ihren Kontrolleur laufen (fremde Zielwahl)? Dieselben Sperren wie `reactivateCreatureEffect` mit `stempeln`. */
@@ -32702,7 +32702,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const _vorigeFremdeWahl = this._fremdeZielwahl;
     const _negStand = this.negationsStand();
     if (Number.isInteger(opts.fremdeZielwahl)) {
-      this._fremdeZielwahl = { instId: inst.id, cardName: inst.name, besitzer: playerIdx, waehler: opts.fremdeZielwahl };
+      this._fremdeZielwahl = { instId: inst.id, cardName: inst.name, besitzer: playerIdx, waehler: opts.fremdeZielwahl, nurKreaturen: !!opts.nurKreaturen };
     }
 
     this._promptCardStack.push(inst.name);
@@ -36358,8 +36358,23 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (fz && playerIdx === fz.besitzer && !this._inRedirectWindow
           && this._activeCreatureEffect?.instId === fz.instId
           && this._currentEffectSource?.cardType === 'CreatureEffect' && this._currentEffectSource?.cardName === fz.cardName) {
-        playerIdx = fz.waehler;
-        if (Array.isArray(validTargets)) validTargets = validTargets.filter(t => !((t?.cardInstance || t?._cardInstance)?.id === fz.instId));
+        // `nurKreaturen` (Infighting): „choosing ANOTHER CREATURE your opponent controls of your choice" — jede Zielwahl, in der Creatures wählbar sind, geht an den Waehler und bietet NUR die anderen Creatures des Besitzers an
+        // (keine Helden, keine Creatures des Waehlers, nicht die Creature selbst). Wahlen OHNE Creature-Ziel (Handkarten-Kosten, Heldenwahl) bleiben beim Besitzer.
+        if (fz.nurKreaturen) {
+          const istKreatur = (t) => {
+            const ci = t && t.type === 'equip' ? (t.cardInstance || t._cardInstance) : null;
+            if (!ci || ci.zone !== ZONES.SUPPORT) return false;
+            const cd = this.getEffectiveCardData(ci) || this._getCardDB()[ci.name];
+            return !!(cd && hasCardType(cd, 'Creature'));
+          };
+          if (Array.isArray(validTargets) && validTargets.some(istKreatur)) {
+            playerIdx = fz.waehler;
+            validTargets = validTargets.filter(t => istKreatur(t) && (t.cardInstance || t._cardInstance).id !== fz.instId && this.kontrolleurVon(t.cardInstance || t._cardInstance) === fz.besitzer);
+          }
+        } else {
+          playerIdx = fz.waehler;
+          if (Array.isArray(validTargets)) validTargets = validTargets.filter(t => !((t?.cardInstance || t?._cardInstance)?.id === fz.instId));
+        }
       }
     }
     if (!validTargets || validTargets.length === 0) return [];
