@@ -647,7 +647,16 @@ scene("ferry_inya", {
     { when: (s)=>!!s.flags["table_resolved"], jump: "outcome" },
     { say: "inya", text: "\"Rowan.\"" },
     { choice: [
-      { text: "\"Do you want to play, the way he said? I'm ready if you are.\"", when: (s)=>!s.flags["inya_accepted_rowan"], steps: [
+      { text: "\"Earlier I said I wasn't ready. I think I am now, if you still want a game.\"", when: (s)=>!s.flags["inya_accepted_rowan"] && !!s.flags["inya_waits_nerves"], steps: [
+        { say: "rowan", text: "\"Earlier I said I wasn't ready. I think I am now, if you still want a game.\"" },
+        { say: "inya", text: "\"…You're sure?\" She is already holding the deck box out. \"Don't say yes to be nice.\"" },
+        { say: "rowan", text: "\"I'm sure. My hands will shake anyway. They might as well shake at a table.\"" },
+        { say: "inya", text: "\"Then now. Before you change your mind.\"" },
+        { flag: "inya_engaged" },
+        { flag: "inya_accepted_rowan" },
+        { scene: "table_rowan_vs_inya" }
+      ] },
+      { text: "\"Do you want to play, the way he said? I'm ready if you are.\"", when: (s)=>!s.flags["inya_accepted_rowan"] && !s.flags["inya_waits_nerves"], steps: [
         { say: "rowan", text: "\"Do you want to play, the way he said? I'm ready if you are.\"" },
         { say: "inya", text: "\"Yes. Now.\"" },
         { flag: "inya_engaged" },
@@ -2158,6 +2167,9 @@ scene("lounge_first", {
     { when: (s)=>!!s.flags["table_resolved"], flag: "lounge_seen" },
     { when: (s)=>!!s.flags["table_resolved"], text: "The saloon is long and full of sun. In the middle, on its square of green carpet, stands a card table with a brass rim, and the benches round it are emptying. Whatever happened in this room this morning has finished happening without you." },
     { when: (s)=>!!s.flags["table_resolved"], end: true },
+    // Hat Rowan Inya oben schon ehrlich abgesagt (inya_finds_rowan, „not ready … with an audience“), läuft der große Auftritt nicht mehr:
+    // Gideon hat niemanden mehr, den er vor dem Saal ausrufen könnte, und Inya fragt nicht ein zweites Mal. Nur Saal und Blicke.
+    { when: (s)=>!!s.flags["inya_waits_nerves"], jump: "after_nerves" },
     {
       text: "The iron steps give onto a long saloon so full of sun that you stop on the bottom stair. Along the far wall runs a row of spotless windows with nothing in them but sea. Rows of padded blue benches fill the room, and duffel bags are piled on every seat."
     },
@@ -2524,7 +2536,20 @@ scene("lounge_first", {
     { time: 3 },
     { end: true },
     { jump: "choiceend_5" },
-    { label: "choiceend_5" }
+    { label: "choiceend_5" },
+    { end: true },
+    { label: "after_nerves" },
+    {
+      text: "The iron steps give onto a long saloon so full of sun that you stop on the bottom stair. Rows of padded blue benches, a steel urn steaming at the galley hatch, and in the middle, on its square of green carpet, the only real card table on the ship."
+    },
+    { show: "gideon" },
+    { text: "The pale boy in the white-and-gold collar sits at it alone, squaring his deck against the felt. He does not look up. Nobody has been sent to fetch anybody for him, and he gives no sign of minding." },
+    { show: "inya" },
+    { text: "At the far end of the table the small girl with the mint-green tails is back where she started, deck box in both hands. Her eyes find you on the stairs and stay a moment." },
+    { text: "Then she gives you the smallest nod, the kind you give somebody who has kept a secret for you, and turns back to the table to go on waiting." },
+    { think: "She said she'd wait for something. It isn't going to be me, and she knows it. Somehow that makes it easier to stand here." },
+    { flag: "lounge_seen" },
+    { flag: "gideon_rule_stated" }
   ]
 });
 
@@ -2626,6 +2651,7 @@ scene("inya_finds_rowan", {
       run: (s,io)=>{ if (io && io.popup) io.popup({ type: 'aff', id: "inya", n: 2, why: "Was honest about his nerves" }); }
     },
     { flag: "told_inya_nerves" },
+    { flag: "inya_waits_nerves" },
     { jump: "choiceend_4" },
     { label: "choiceend_4" },
     { time: 5 }
