@@ -12925,7 +12925,7 @@ function ppFxZelleGedeckelt(props, mass, frei) {
 function ppR1Leinwand(malen, ende, mass, opt) {
   const o = opt || {}, TAKT = 1000 / 30;
   return function R1Effekt(props) {
-    const cvs = useRef(null);
+    const cvs = useRef(null), huelle = useRef(null);
     const S = useMemo(() => ppFxZelleGedeckelt(props, mass, o.ohneDeckel), []);   // Rasterzelle = Hero-Pixel (ppFxZelle), bei fensterfüllenden Leinwänden gedeckelt (ppFxZelleGedeckelt); vorher fest 3
     const m = useMemo(() => {
       const q = typeof mass === 'function' ? mass(props) : mass;
@@ -12953,7 +12953,7 @@ function ppR1Leinwand(malen, ende, mass, opt) {
         if (typeof jetzt !== 'number') jetzt = performance.now();
         const t = jetzt - t0;
         const fr = Math.floor(jetzt / TAKT);              // 30 Bilder/s auf dem GLOBALEN Raster (wie alle gebackenen CSS-Animationen und `ppTaktRaf`), nicht relativ zum Start — mehrere Animationen wechseln im Gleichschritt
-        if (fr !== letzte) { letzte = fr; img.data.fill(0); malen(g, Math.max(0, t), sz, teile); ctx.putImageData(img, 0, 0); }
+        if (fr !== letzte) { letzte = fr; img.data.fill(0); malen(g, Math.max(0, t), sz, teile, huelle.current); ctx.putImageData(img, 0, 0); }
         if (t < ende) raf = takt(schritt);
         else { img.data.fill(0); ctx.putImageData(img, 0, 0); }
       };
@@ -12961,7 +12961,7 @@ function ppR1Leinwand(malen, ende, mass, opt) {
       return () => cancelAnimationFrame(raf);
     }, []);
     return (
-      <div aria-hidden="true" data-pp-px="aus"
+      <div ref={huelle} aria-hidden="true" data-pp-px="aus"
         style={{ position: 'fixed', left: sz.lx, top: sz.ly, pointerEvents: 'none', zIndex: o.z || 10100 }}>
         <canvas ref={cvs} width={sz.gw} height={sz.gh}
           style={{ width: m.breite, height: m.hoehe, imageRendering: 'pixelated', display: 'block' }} />
