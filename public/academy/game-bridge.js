@@ -150,15 +150,28 @@
   const avatarOf = (id) => (DATA.px || []).indexOf(id) >= 0 ? '/academy/assets/sprites/' + id + '.png' : '/academy/assets/portraits/' + id + '.png';
 
   // Kampffeld im Duell (Spiel: public/app-fx-55.jsx `PP_BF_KAMPAGNE`): folgt dem Bild der Szene, in der das Duell beginnt; ein Duell-Schritt
-  // kann es mit `arena: "<id>"` selbst festlegen. Nicht aufgeführte Bilder (Lounges, Cafés, Klassenräume …) → Duell-Tisch (Standard des Spiels).
+  // kann es mit `arena: "<id>"` selbst festlegen. Nicht aufgeführte Bilder (Lounges, Cafés, Bar, Küchen, Laden …: dort wird am Tisch gespielt) → Duell-Tisch (Standard des Spiels).
   const ARENA_FUER_BG = {
     schiffsdeck: ['ferry_deck', 'ferry_stern', 'ferry_bridge', 'ferry_dock', 'harbor', 'boathouse', 'fish_market', 'lighthouse'],
     stranddecke: ['commons_beach', 'commons_shore', 'beach_cove', 'north_shore', 'tide_pools', 'islet', 'reef', 'sea_cave'],
     lagerfeuer: ['bonfire_pit', 'campsite'],
-    holoarena: ['great_arena', 'trial_dome', 'trial_domes_plaza', 'duel_terraces', 'broadcast_studio', 'arcade', 'gym', 'design_lab'],
-    bettdecke: ['umbra_room9', 'rare_room', 'spectral_suite', 'infirmary_ward'],
+    holoarena: ['great_arena', 'trial_dome', 'trial_domes_plaza', 'duel_terraces', 'broadcast_studio', 'arcade', 'design_lab'],
+    bettdecke: ['umbra_room9', 'rare_room', 'spectral_suite', 'infirmary_ward', 'infirmary'],
     rasen: ['quad', 'orchard', 'workshops_green', 'rare_hall_green', 'campus_south_walk', 'festival_grounds', 'hollow_field', 'ruins_field',
-      'jungle_trail', 'rope_bridge', 'ruin_gate', 'waterfall', 'cliff_path', 'headland', 'main_gate', 'night_path', 'observatory_path', 'rooftop_garden', 'greenhouse'],
+      'jungle_trail', 'rope_bridge', 'waterfall', 'cliff_path', 'headland', 'main_gate', 'night_path', 'observatory_path', 'rooftop_garden', 'greenhouse'],
+    heissequelle: ['hot_springs', 'spa'],
+    schwimmbad: ['pool', 'spectral_terrace'],
+    vulkan: ['volcano_rim', 'crater', 'lava_tubes'],
+    gewoelbe: ['mosaic_vault', 'vault_antechamber', 'summit_shrine', 'ruin_gate'],
+    schreibtisch: ['library', 'card_archive', 'card_shop', 'chancellor_office', 'council_room', 'old_observatory', 'pawn_shop'],
+    klassenzimmer: ['classroom', 'lecture_hall', 'faculty_wing', 'job_board'],
+    werkstatt: ['chuck_workshop', 'maintenance_tunnels', 'old_print_works', 'print_works_yard', 'radio_hut', 'radio_tower', 'store_shed',
+      'clock_tower', 'lighthouse_lamp_room'],
+    pflaster: ['main_street', 'night_market'],
+    buehne: ['theatre', 'gala_ballroom'],
+    teppich: ['commons_room', 'umbra_common_room', 'rare_common_room', 'student_lounge', 'inn', 'keeper_cottage', 'umbra_hall', 'umbra_stairs',
+      'umbra_house', 'rare_lobby', 'spectral_lobby', 'boutique', 'commons_laundry'],
+    dojo: ['gym'],
   };
   const arenaFuer = (step) => {
     if (step && step.arena) return step.arena;
