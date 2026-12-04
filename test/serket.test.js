@@ -58,20 +58,30 @@ test('Serket: toter oder ruhender Serket sammelt nichts', async () => {
   assert.equal(b.serket._preyCounters, undefined);
 });
 
-test('Serket: der Stich braucht Marker; Abbruch verbraucht nichts, Treffer = 20 × Marker', async () => {
+test('Serket: der Stich zählt als Attack (Stufe Fighting), braucht Marker; Abbruch verbraucht nichts, Treffer = 20 × Marker', async () => {
+  assert.deepEqual(S.treatedAsAttack, { ability: 'Fighting' });
   const leer = aufbau();
   assert.equal(S.canActivateHeroEffect(leer.ctx()), false);
   const { engine, ctx, serket } = aufbau({ marker: 4 });
   assert.equal(S.canActivateHeroEffect(ctx()), true);
-  let abfrage = null;
-  const abbruch = await S.onHeroEffect({ ...ctx(), promptDamageTarget: async (cfg) => { abfrage = cfg; return null; }, dealDamage: async () => {} });
-  assert.equal(abbruch, false);
-  assert.equal(abfrage.baseDamage, 80);
-  let getroffen = null;
   const ziel = { type: 'hero', owner: 1, heroIdx: 0, cardName: 'Gegner' };
-  const ok = await S.onHeroEffect({ ...ctx(), promptDamageTarget: async () => ziel, dealDamage: async (h, d, art) => { getroffen = [h.name, d, art]; } });
-  assert.equal(ok, true);
-  assert.deepEqual(getroffen, ['Gegner', 80, 'hero']);
+  let cfg = null, getroffen = null, gezaehlt = null;
+  engine.heldenEffektZielwahl = async (c, konfig) => { cfg = konfig; return { target: konfig._ziel, negiert: !!konfig._neg }; };
+  engine.alsAttackKette = async (o) => { await o.resolve(); };
+  engine._fireAttackDeclare = async (q, z, d) => d;
+  engine.actionDealDamage = async (q, h, d, art) => { getroffen = [h.name, d, art]; };
+  engine.zaehleAlsArt = async (art) => { gezaehlt = art; };
+  const lauf = (extra) => {
+    engine.heldenEffektZielwahl = async (c, konfig) => { cfg = konfig; return extra; };
+    return S.onHeroEffect(ctx());
+  };
+  assert.equal(await lauf({ target: null, negiert: false }), false);
+  assert.equal(cfg.damageType, 'attack');
+  assert.equal(cfg.baseDamage, 80);
+  assert.equal(getroffen, null);
+  assert.equal(await lauf({ target: null, negiert: true }), true);
+  assert.equal(gezaehlt, 'attack');
+  assert.equal(await lauf({ target: ziel, negiert: false }), true);
+  assert.deepEqual(getroffen, ['Gegner', 80, 'attack']);
   assert.equal(serket._preyCounters, 4, 'die Marker bleiben liegen');
-  void engine;
 });

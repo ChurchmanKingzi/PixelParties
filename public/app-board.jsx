@@ -58212,7 +58212,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                 {hero?.name && <BuffColumn buffs={hero.buffs} statuses={(p.spellImmuneHeroes?.[i] || hatSteinhaut || regenAnzahl || hatSchiffbruch) ? { ...(hero.statuses || {}), ...(p.spellImmuneHeroes?.[i] ? { _spellImmune: true } : null), ...(hatSteinhaut ? { _stoneskin: true } : null), ...(regenAnzahl ? { _regeneration: regenAnzahl } : null), ...(hatSchiffbruch ? { _shipwrecked: true } : null) } : hero.statuses} cardName={hero.name} />}
                 </div>{/* Ende .badge-spalte-rechts */}
                 {/* ★ ZÄHLER UNTEN (Als Vorgabe 4.12.): die Zähler eines Helden stehen in einer Reihe UNTEN auf der Karte, zwischen Figur und HP/ATK — oben rechts verdeckte sie die animierte Figur. */}
-                <div className="badge-zaehler-unten">
+                <div className="badge-zaehler-unten"
+                  onMouseEnter={e => { const k = e.currentTarget.parentElement?.querySelector('.board-card'); if (k?._ppTip) { k.classList.add('pp-hover-durch'); setBoardTooltip(k._ppTip); } }}
+                  onMouseLeave={e => { const k = e.currentTarget.parentElement?.querySelector('.board-card'); if (k) k.classList.remove('pp-hover-durch'); setBoardTooltip(null); }}>
                 {/* v704 (Puppets, Lucky Puppet Laki): Luck Counter auf dem Helden */}
                 {hero?.name && hero._luckCounter > 0 && (
                   <div className="status-immune-icon puppet-counter-badge badge-zaehler"

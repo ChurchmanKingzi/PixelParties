@@ -18,7 +18,7 @@
 //
 //  ── AKTIV: STICH ────────────────────────────────────────────────────────
 //  Heldeneffekt, einmal pro Zug (Engine-HOPT, `false` bei Abbruch → kein Verbrauch): Held ODER Kreatur, jede Seite („a target"), 20 × Marker Schaden, Schadensart
-//  „hero" (Heldeneffekt, Ruling Al: öffnet Reaktions-/Zielschutz-Fenster wie jeder Heldeneffekt). Ohne Marker nicht aktivierbar. Bild: der Schwanz peitscht von Serket
+//  „attack" (zählt als Attack des Helden, Stufe = Fighting-Level: `treatedAsAttack` + `alsAttackKette` wie Kohta/Von Pixmarck; Accidental Dodge, Glass Wall … erkennen die Quelle). Ohne Marker nicht aktivierbar. Bild: der Schwanz peitscht von Serket
 //  zum Ziel (`serket_stich`, app-fx-78).
 // ═══════════════════════════════════════════
 
@@ -55,6 +55,8 @@ function gutschreiben(s, n, ursache) {
 }
 
 module.exports = {
+  // Zählt als Attack: Quellstufe = Fighting-Level des stechenden Helden (Accidental Dodge, Glass Wall, Test Flight, Escape Device …) — Engine: `_heldenEffektStufe`.
+  treatedAsAttack: { ability: 'Fighting' },
   activeIn: ['hero'],
   heroEffect: true,
 
@@ -96,43 +98,54 @@ module.exports = {
     const hero = ctx.attachedHero ?? gs.players[feld]?.heroes?.[heroIdx];
     if (!hero?.name || hero.hp <= 0 || marker(hero) <= 0) return false;
 
-    const schaden = marker(hero) * SCHADEN_JE_MARKER;
-    const ziel = await ctx.promptDamageTarget({
+    // Zählt als Attack (Heldeneffekt-Schaden = Attack dieses Helden, Stufe = Fighting-Level): Schadensart 'attack', damit Accidental Dodge, Glass Wall, Test Flight,
+    // Escape Device & Co. die Quelle erkennen (`treatedAsAttack` unten), und die virtuelle Attack-Kette (Attack-Reaktionen, Zähler, Angriffsfenster).
+    const schaden0 = marker(hero) * SCHADEN_JE_MARKER;
+    const { target: ziel, negiert } = await engine.heldenEffektZielwahl(ctx, {
       side: 'any',
       types: ['hero', 'creature'],
-      damageType: 'hero',
-      baseDamage: schaden,
+      damageType: 'attack',
+      baseDamage: schaden0,
       title: CARD_NAME,
       source: CARD_NAME,
-      description: `Choose a target and deal ${schaden} damage to it (${marker(hero)} Prey Counter${marker(hero) === 1 ? '' : 's'} × ${SCHADEN_JE_MARKER}).`,
-      confirmLabel: `🦂 Sting! (${schaden})`,
+      description: `Choose a target and deal ${schaden0} damage to it (${marker(hero)} Prey Counter${marker(hero) === 1 ? '' : 's'} × ${SCHADEN_JE_MARKER}). This counts as an Attack.`,
+      confirmLabel: `🦂 Sting! (${schaden0})`,
       confirmClass: 'btn-danger',
       cancellable: true,
       maxTotal: 1,
+      minRequired: 1,
     });
+    if (negiert) {                                                    // im Zielfenster negiert: verbraucht und als gespielte Attack gezählt
+      await engine.zaehleAlsArt('attack', { pi, heroIdx, heroOwner: feld, name: CARD_NAME });
+      engine.sync();
+      return true;
+    }
     if (!ziel) return false;                                          // Abbruch: das Einmal-pro-Zug bleibt unverbraucht
 
-    // Die Zahl kann sich zwischen Anzeige und Wahl nicht ändern (keine Zwischenfenster), wird aber nach der Wahl frisch gelesen.
-    const dmg = marker(hero) * SCHADEN_JE_MARKER;
-    const zoneSlot = ziel.type === 'hero' ? -1 : (ziel.slotIdx ?? -1);
-    engine._broadcastEvent('play_zone_animation', {
-      type: 'serket_stich', owner: ziel.owner, heroIdx: ziel.heroIdx, zoneSlot, duration: STICH_MS,
-      von: { owner: feld, heroIdx, zoneSlot: -1, zoneType: 'hero' },
-    });
-    await engine._delay(TREFFER_MS);
-
-    const quelle = { name: CARD_NAME, owner: pi, controller: pi, heroIdx, heroOwner: feld, cardType: 'Hero' };
-    if (ziel.type === 'hero') {
-      const th = gs.players[ziel.owner]?.heroes?.[ziel.heroIdx];
-      if (th?.name && th.hp > 0) await ctx.dealDamage(th, dmg, 'hero');
-    } else {
-      const inst = ziel.cardInstance
-        || engine.findCards({ controller: ziel.owner, zone: 'support', heroIdx: ziel.heroIdx }).find(c => c.zoneSlot === ziel.slotIdx);
-      if (inst) await engine.actionDealCreatureDamage(quelle, inst, dmg, 'hero', { sourceOwner: pi, canBeNegated: true });
-    }
-    engine.log('serket_sting', { player: gs.players[pi]?.username, target: ziel.cardName, damage: dmg, counters: marker(hero) });
-    engine.sync();
-    await engine._delay(Math.max(0, STICH_MS - TREFFER_MS));
+    const quelle = { name: CARD_NAME, owner: pi, controller: pi, heroIdx, ...(feld !== pi ? { heroOwner: feld } : {}) };
+    await engine.alsAttackKette({ name: CARD_NAME, pi, heroIdx, heroOwner: feld, ziele: [ziel], resolve: async () => {
+      const dmg0 = marker(hero) * SCHADEN_JE_MARKER;                  // Stand nach den Attack-Fenstern
+      const dmg = await engine._fireAttackDeclare(quelle, ziel, dmg0);
+      if (!(dmg > 0)) { engine.log('serket_sting_negated', { player: gs.players[pi]?.username, target: ziel.cardName }); engine.sync(); return true; }
+      const zoneSlot = ziel.type === 'hero' ? -1 : (ziel.slotIdx ?? -1);
+      engine._broadcastEvent('play_zone_animation', {
+        type: 'serket_stich', owner: ziel.owner, heroIdx: ziel.heroIdx, zoneSlot, duration: STICH_MS,
+        von: { owner: feld, heroIdx, zoneSlot: -1, zoneType: 'hero' },
+      });
+      await engine._delay(TREFFER_MS);
+      if (ziel.type === 'hero') {
+        const th = gs.players[ziel.owner]?.heroes?.[ziel.heroIdx];
+        if (th?.name && th.hp > 0) await engine.actionDealDamage(quelle, th, dmg, 'attack');
+      } else {
+        const inst = ziel.cardInstance
+          || engine.findCards({ controller: ziel.owner, zone: 'support', heroIdx: ziel.heroIdx }).find(c => c.zoneSlot === ziel.slotIdx);
+        if (inst) await engine.actionDealCreatureDamage(quelle, inst, dmg, 'attack', { sourceOwner: pi, canBeNegated: true });
+      }
+      engine.log('serket_sting', { player: gs.players[pi]?.username, target: ziel.cardName, damage: dmg, counters: marker(hero) });
+      engine.sync();
+      await engine._delay(Math.max(0, STICH_MS - TREFFER_MS));
+      return true;
+    } });
     return true;
   },
 
