@@ -4096,7 +4096,7 @@ function ppFlugVerfolgen(fly, sourceEl, destEl, w0, ms, opEnd, farbe) {
  * erst nach 300–500 ms; Verschiebt sich das Brett dazwischen (Handy: Kamerafahrt), lag der naechste Treffer ploetzlich ueber einem anderen Helden.
  */
 // Einschlag-Animationen, die ihre Zielzone selbst quetschen (bzw. deren Silhouette/Karte sie beschichten: acid_splash): bekommen das Zonen-Element direkt (`zoneEl`)
-const PP_SQUASH_ANIMS = new Set(['stranglehold_squeeze', 'magic_hammer', 'heavy_hit_smash', 'hammer_skeleton_smash', 'hammer_throw', 'shattering_strike', 'spiked_club_smash', 'giant_dino_stomp', 'mammoth_stomp', 'ankylo_tail_smash', 'acid_splash', 'venom_strike', 'ox_headbutt', 'tiger_kick', 'tiger_blood', 'escape_dodge', 'escape_dodge_end', 'jack_fog']);
+const PP_SQUASH_ANIMS = new Set(['stranglehold_squeeze', 'magic_hammer', 'heavy_hit_smash', 'hammer_skeleton_smash', 'hammer_throw', 'shattering_strike', 'spiked_club_smash', 'giant_dino_stomp', 'mammoth_stomp', 'ankylo_tail_smash', 'acid_splash', 'venom_strike', 'ox_headbutt', 'tiger_kick', 'tiger_blood', 'escape_dodge', 'escape_dodge_end', 'warlord_bite', 'jack_fog']);
 // Mindestlebensdauer (ms) je Animationstyp: `options.duration` (Engine `animDuration`) ist oft kuerzer als die Animation selbst — die Hammer-Animationen (app-fx-57) laufen 1,2–1,8 s.
 const PP_ANIM_MINDAUER = { god_strike: 1400, magic_hammer: 2000, heavy_hit_smash: 1700, hammer_skeleton_smash: 1450, hammer_throw: 1500, flame_avalanche: 2000, venom_strike: 1800, ox_headbutt: 2100, tiger_kick: 1500, tiger_blood: 1200, jack_fog: 2200 };   // ox_headbutt (app-fx-62): 40 Bilder + 19 Bilder Anlauf = 1967 ms + Vorlauf + Reserve; hammer_throw (app-fx-59): 32 Bilder = 1070 ms + Vorlauf + Reserve; tiger_kick (app-fx-63): 34 Bilder = 1130 ms + Vorlauf + Reserve; tiger_blood (app-fx-63, Blut bei der Heilung): 26 Bilder = 870 ms + Vorlauf + Reserve; venom_strike (app-fx-61): 37 Bilder = 1230 ms + Vorlauf + Reserve
 function ppZonenFrost() {
@@ -25615,6 +25615,9 @@ const ANIM_REGISTRY = {
   //   ① 0–380 ms: Ober- und Unterkiefer gleiten von oben/unten auf (geschuppt, Umriss, rotes Zahnfleisch, zwei grosse Giftzaehne + kleine
   //      Zaehne), kurz vor dem Biss zittern sie;   ② 380–470 ms: ZUSCHNAPPEN (ease-in), die Giftzaehne greifen ueber die Kartenmitte;
   //   ③ 470 ms: Einschlag — Blitzkreuz, das Maul ruckt, ein Giftspritzer (violette Tropfen mit Schwerkraft) stiebt auseinander;
+  //      AUF DEM ZIEL (Al, 4.12.2026: „kein richtiger Impact"): die ganze Karte blitzt weiß → violett auf, vier Bisswunden (wo die Giftzähne
+  //      einschlagen), ein Giftfleck breitet sich von ihnen über die Karte aus, Giftblasen steigen auf und platzen; Karte UND Heldenfigur rucken
+  //      330 ms in ganzen Pixeln (CSS `.warlord-bite-ruck` / `.hero-idle-platz[data-ruck]`, nur Verschiebung — `zoneEl` über PP_SQUASH_ANIMS);
   //   ④ 560–1000 ms: Gift tropft von den Zahnspitzen, das Maul loest sich ueber Bayer-Dithering auf.
   //  Klang (ZONE_ANIM_SFX `warlord_bite`): Zischen beim Aufgleiten, Zuschnappen + Treffer bei 470 ms, Giftspritzer, Tropfen.
   //  Danach (Server +600 ms) folgt `poison_ooze`, bei +1000 ms landet das Gift.
@@ -25623,6 +25626,7 @@ const ANIM_REGISTRY = {
     const UMRISS = ppHex('#0a1a04'), SCH1 = ppHex('#0f2412'), SCH2 = ppHex('#1a4128'), SCH3 = ppHex('#29663f'), GLANZ = ppHex('#3b9159');
     const GAUMEN = ppHex('#8c0014'), GAUMEN2 = ppHex('#b21a29'), ZAHN = ppHex('#e2d8cb'), ZAHN2 = ppHex('#59606e');
     const G1 = ppHex('#6e00cc'), G2 = ppHex('#a040ff'), G3 = ppHex('#c98aff'), WEISS = ppHex('#f1e5fa'), AUGE = ppHex('#fad54a'), AUGE2 = ppHex('#f7f7ad');
+    const FLECK = ppHex('#47117e'), WUNDE = ppHex('#55011a');
     const AUF = 380, ZU = 470, ENDE = 1000;
     const glatt = (u) => { const x = Math.min(1, Math.max(0, u)); return x * x * (3 - 2 * x); };
     const vorbereiten = (sz) => {
@@ -25632,7 +25636,9 @@ const ANIM_REGISTRY = {
         return { vx: Math.cos(w) * v * (0.6 + Math.random()), vy: Math.sin(w) * v, groesse: Math.random() < 0.35 ? 2 : 1, farbe: Math.random() < 0.5 ? G2 : Math.random() < 0.6 ? G3 : G1 };
       });
       const tropfen = Array.from({ length: 6 }, (_, k) => ({ zahn: k % 4, ab: 560 + k * 70 + Math.random() * 60, v: 0.03 + Math.random() * 0.02 }));
-      return { W, H, spritzer, tropfen };
+      // Giftblasen steigen aus der getroffenen Karte (Startlage relativ zur Kartenmitte, in Rasterzellen)
+      const blasen = Array.from({ length: ppFxN(9) }, () => ({ fx: (Math.random() - 0.5) * 1.6, fy: 0.1 + Math.random() * 0.8, ab: ZU + 60 + Math.random() * 380, v: 0.018 + Math.random() * 0.016, r: Math.random() < 0.4 ? 2 : 1 }));
+      return { W, H, spritzer, tropfen, blasen };
     };
     // Ein Kiefer: Maullinie bei `my`, `dir` = -1 Oberkiefer (Koerper darueber, Zaehne nach unten), +1 Unterkiefer.
     const kiefer = (g, cx, my, dir, T, a) => {
@@ -25674,7 +25680,7 @@ const ANIM_REGISTRY = {
         g.line(fx - breit * 0.4, my - dir, fx - 0.3, my - dir * (lang - 1), WEISS, a);                     // Glanzkante
       }
     };
-    return ppSzene((g, t, sz, T) => {
+    const Szene = ppSzene((g, t, sz, T) => {
       const { W, H } = T, cx = sz.cx, cy = sz.cy, hh = sz.hh;
       // Kieferlage: offen = Maullinie weit ueber/unter der Karte, zu = an der Kartenmitte (Zaehne greifen ueber)
       const offen = hh * 0.95 + H * 0.4, zu = H * 0.18;
@@ -25684,6 +25690,37 @@ const ANIM_REGISTRY = {
       else spalt = zu;
       const zittern = (t > AUF - 120 && t < AUF) ? ((Math.floor(t / 33) % 2) ? 1 : -1) : 0;
       const ruck = (t >= ZU && t < ZU + 100) ? ((Math.floor((t - ZU) / 33) % 2) ? 1 : -1) : 0;
+      // ③a EINSCHLAG AUF DER ZIELKARTE (Al, 4.12.2026: „kein richtiger Impact"): Treffer-Blitz ueber die ganze Karte, vier Bisswunden dort, wo die
+      //     Giftzaehne einschlagen, ein Giftfleck breitet sich von ihnen ueber die Karte aus. Liegt UNTER den Kiefern. (Der Ruck von Karte und
+      //     Figur kommt per CSS, `WarlordBiteEffekt` unten.)
+      if (t >= ZU) {
+        const k = t - ZU, hw = sz.hw;
+        const x0 = Math.round(cx - hw), x1 = Math.round(cx + hw), y0 = Math.round(cy - hh), y1 = Math.round(cy + hh);
+        const wunden = [];
+        for (const sx of [-1, 1]) {
+          wunden.push([cx + sx * W * 0.45, cy - zu + H * 1.15 - 1]);   // obere Giftzaehne
+          wunden.push([cx + sx * W * 0.45, cy + zu - H * 0.7 + 1]);    // untere
+        }
+        const aus = 1 - glatt((t - 820) / (ENDE - 860));
+        // Giftfleck: waechst von den Wunden aus (0–350 ms nach dem Biss), dunkel-violett gedithert
+        const R = Math.max(hw, hh) * 1.25 * glatt(k / 350);
+        if (R > 0.5 && aus > 0.02) for (let Y = y0; Y <= y1; Y++) for (let X = x0; X <= x1; X++) {
+          let d = 1e9;
+          for (const [wx, wy] of wunden) { const dd = Math.hypot(X - wx, (Y - wy) * 0.8); if (dd < d) d = dd; }
+          if (d > R) continue;
+          const dichte = 0.5 * (1 - 0.65 * d / R) * aus;
+          g.put(X, Y, d < R * 0.35 ? G1 : FLECK, dichte);
+        }
+        // Treffer-Blitz ueber die ganze Karte: erst hell, dann violett
+        if (k < 70) g.rect(x0, y0, x1 - x0 + 1, y1 - y0 + 1, WEISS, 0.8);
+        else if (k < 160) g.rect(x0, y0, x1 - x0 + 1, y1 - y0 + 1, G3, 0.5 * (1 - (k - 70) / 90));
+        // Bisswunden: dunkelrot mit violettem Rand
+        for (const [wx, wy] of wunden) {
+          g.rect(wx - 1, wy - 2, 3, 4, G2, aus);
+          g.rect(wx, wy - 1, 1, 2, WUNDE, aus);
+          g.put(wx, wy + 2, G1, aus);
+        }
+      }
       const a = t < 140 ? glatt(t / 140) : t > 640 ? 1 - glatt((t - 640) / (ENDE - 640 - 40)) : 1;
       if (a > 0.03) {
         kiefer(g, cx + zittern + ruck, cy + spalt + ruck, +1, T, a);       // Unterkiefer zuerst (der obere liegt darueber)
@@ -25714,7 +25751,31 @@ const ANIM_REGISTRY = {
         const y = fy + d.v * k + 0.00015 * k * k, fa = 1 - glatt((k - 260) / 160);
         g.put(fx, y, G2, fa); g.put(fx, y - 1, G3, fa); g.put(fx, y + 1, G1, fa * 0.8);
       }
+      // Giftblasen steigen aus der Karte und platzen
+      for (const b of T.blasen) {
+        const k = t - b.ab;
+        if (k < 0 || k > 520) continue;
+        const bx = cx + b.fx * sz.hw, by = cy - hh + b.fy * hh * 2 - b.v * k;
+        if (k > 440) { const q = (k - 440) / 80; g.put(bx - 2, by, G3, 1 - q); g.put(bx + 2, by, G3, 1 - q); g.put(bx, by - 2, G3, 1 - q); continue; }   // platzt
+        if (b.r > 1) { g.ring(bx, by, 2, 2, G3); g.put(bx - 1, by - 1, WEISS); }
+        else { g.put(bx, by, G3); g.put(bx, by - 1, WEISS, 0.7); }
+      }
     }, ENDE + 40, vorbereiten, { radius: (p) => [Math.max(70, (p.w || 64) * 1.05), Math.max(80, (p.h || 90) * 0.95)], z: 10100 });
+    // Treffer-Ruck: beim Zuschnappen rucken Zielkarte und Heldenfigur in ganzen Pixeln (CSS `.warlord-bite-ruck` / `.hero-idle-platz[data-ruck]`, style.css).
+    return function WarlordBiteEffekt(props) {
+      useEffect(() => {
+        const t = setTimeout(() => {
+          const zone = props.zoneEl;
+          if (!zone || !zone.isConnected) return;
+          const platz = zone._ppFigurPlatz;
+          zone.classList.remove('warlord-bite-ruck'); void zone.offsetWidth; zone.classList.add('warlord-bite-ruck');
+          if (platz) platz.setAttribute('data-ruck', '1');
+          setTimeout(() => { zone.classList.remove('warlord-bite-ruck'); if (platz) platz.removeAttribute('data-ruck'); }, 360);
+        }, ZU);
+        return () => clearTimeout(t);
+      }, []);
+      return <Szene {...props} />;
+    };
   })(),
   poison_ooze: (() => {
     return function PoisonOozeEffect({ x, y }) {

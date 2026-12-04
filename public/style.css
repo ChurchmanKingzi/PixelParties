@@ -11026,6 +11026,25 @@ body:has(.modal-overlay) { --pz-tooltip-z: 10086; }
   100% { transform: scaleY(1)    scaleX(1); }
 }
 
+/* ===== THE WARLORD'S BITE — TREFFER-RUCK (Al, 4.12.2026: „kein richtiger Impact") =====
+   Beim Zuschnappen ruckt das Ziel: Karte (Zone) und Heldenfigur (`.hero-idle-platz[data-ruck]`) springen in GANZEN Pixeln hin und her
+   (`steps(1)`, nur Verschiebung — kein Skalieren der Kartenbilder). Gesetzt von `warlord_bite` (app-board.jsx), 330 ms. */
+.warlord-bite-ruck {
+  animation: ppBissRuck .33s steps(1) both !important;
+}
+.hero-idle-platz[data-ruck]:not(.hero-idle-weg) .hero-idle-holo {
+  animation: ppBissRuck .33s steps(1) both !important;
+}
+@keyframes ppBissRuck {
+  0%   { translate: 0 3px; }
+  15%  { translate: -3px 1px; }
+  30%  { translate: 3px -1px; }
+  45%  { translate: -2px 0; }
+  60%  { translate: 2px 1px; }
+  80%  { translate: -1px 0; }
+  100% { translate: 0 0; }
+}
+
 /* ===== 3-HEADED GIANT — SPIKED CLUB SMASH ===== */
 
 /* Grobe Holzkeule mit Stacheln, die von oben auf das Ziel kracht.
