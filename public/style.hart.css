@@ -1,4 +1,4 @@
-/* PP-HART-GEBACKEN 30bdbdd5eea9b515 — ERZEUGT von scripts/hart/build-css.js aus style.css (pixel-hart.js vorab angewandt) — nicht von Hand ändern. */
+/* PP-HART-GEBACKEN 290bfcc8d7c338d7 — ERZEUGT von scripts/hart/build-css.js aus style.css (pixel-hart.js vorab angewandt) — nicht von Hand ändern. */
 .pp-hart-gebacken { --pp-hart: 1; }
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&display=swap');
 
@@ -6733,6 +6733,8 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * {
   gap: calc(16px * var(--board-scale));
 }
 .hand-rechts > .hand-actions { width: var(--knopfspalte); }
+/* Wort am Desktop, Pixel-Symbol am Handy (s. u. „HANDY: Tippflaechen"); beide stehen im Knopf. */
+.hand-action-btn .knopf-symbol { display: none; }
 .hand-rechts > .game-gold-display, .game-hand-topright .game-gold-display { min-width: var(--goldbreite); box-sizing: border-box; }
 
 /* Hand action buttons (Sort / Shuffle) — fixed position, left of gold */
@@ -25978,7 +25980,14 @@ input[type="checkbox"]:focus-visible, input[type="radio"]:focus-visible { outlin
   /* Beide Handzeilen sind 58 px hoch: Sort ueber Shuffle bzw. Lautstaerke ueber dem Aufgabe-Knopf (4.12.2026) ragten mit 30 + Abstand + 30 oben und unten
      je 2–3 px aus der Zeile (der Regler wurde am Bildrand angeschnitten). 28 + 2 + 28 fuellt die Zeile genau; die Knopfspalte ist 88 px breit
      (passt fuer „⚑ SURRENDER" in 9 px, s. o. `--knopfspalte`). */
-  .hand-rechts, .game-hand-topright { --knopfspalte: 88px; --goldbreite: 74px; gap: 6px; }   /* 88 + 6 + 74 + Rand ≈ 177 px — vor dem Trennstrich (180 px) */
+  /* ★ Al, 4.12.2026 (Option 2): am Handy NUR Symbole auf Sort/Shuffle/Surrender (Exit/Leave: Kreuz) — so passen Knoepfe und Gold LINKS neben die
+     Stapelspalte des Bretts (`--sidebar-w`, sie reicht am Handy ueber die volle Hoehe); vorher lag das Gold auf den Decks. Spalte 36 + 4 + Gold 74
+     (dreistellig) = 114 px zwischen Trennstrich (180 px vom Rand) und Stapelspalte. Symbole: 9 Zeilen × 2 px (ganzzahlig, `crispEdges`). */
+  .hand-rechts, .game-hand-topright { --knopfspalte: 36px; --goldbreite: 74px; gap: 4px; right: calc(var(--sidebar-w) + 3px); }
+  .hand-action-btn .knopf-wort { display: none; }
+  .hand-action-btn .knopf-symbol { display: block; height: 18px; width: auto; margin: 0 auto; }
+  .hand-rechts .hand-action-btn, .game-hand-topright .hand-action-btn { padding: 0 4px !important; display: flex; align-items: center; justify-content: center; }
+  .game-hand-topright .game-hand-topright-spalte .volume-btn { padding: 0 2px; }
   .hand-rechts .hand-action-btn, .game-hand-topright .hand-action-btn, .game-hand-topright-spalte .volume-btn { min-height: 28px !important; }
   .hand-rechts > .hand-actions, .game-hand-topright .game-hand-topright-spalte { gap: 2px; }
   .menu-logout-btn { min-height: calc(30px / var(--ui-scale, 1)) !important; }
