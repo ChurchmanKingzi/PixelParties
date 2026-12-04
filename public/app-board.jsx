@@ -57960,6 +57960,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                     const heroRar = (rar.heroes || [])[i] || undefined;
                     const heroCardProps = {
                       hp: hero.hp, maxHp: hero.maxHp, atk: hero.atk, hpPosition: 'hero', rarity: heroRar,
+                      liveCounters: window.ppHeldZaehlerListe ? window.ppHeldZaehlerListe(hero) : undefined,   // Zähler des Helden: im Tooltip rechts neben ATK (wie bei Kreaturen neben der HP)
                       children: orbsEl || undefined,
                       orbs: hero.ascensionOrbs,
                       skins: p.deckSkins ? window.ppSkinMerge(gameSkins, p.deckSkins) : gameSkins, abilities: p.abilityZones?.[i],
@@ -58114,13 +58115,6 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                     die Einzelpositionen der Abzeichen hebt die Spalte auf.
                     Status-Abzeichen stehen in der LINKEN Spalte (StatusBadges). */}
                 <div className="badge-spalte-rechts">
-                {/* v704 (Puppets, Lucky Puppet Laki): Luck Counter auf dem Helden */}
-                {hero?.name && hero._luckCounter > 0 && (
-                  <div className="status-immune-icon puppet-counter-badge badge-buff"
-                    onMouseEnter={e => showGameTooltip(e, 'Luck Counter (Lucky Puppet Laki): when this target is chosen by an opponent\'s card or effect, Laki may remove all Luck Counters to redirect it to another target you control.')}
-                    onMouseLeave={hideGameTooltip}
-                  ><PxIcon z="🍀" />{hero._luckCounter > 1 ? <span className="puppet-counter-num">×{hero._luckCounter}</span> : null}</div>
-                )}
                 {/* v904 (Vena, the Bounty Huntress): Kopfgeld-Marke. Liegt als
                     `hero._bountyBy` auf dem MARKIERTEN Helden und traegt den
                     Spielerindex der Jaegerin — dadurch weiss das Abzeichen,
@@ -58216,6 +58210,16 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                   </div>
                 )}
                 {hero?.name && <BuffColumn buffs={hero.buffs} statuses={(p.spellImmuneHeroes?.[i] || hatSteinhaut || regenAnzahl || hatSchiffbruch) ? { ...(hero.statuses || {}), ...(p.spellImmuneHeroes?.[i] ? { _spellImmune: true } : null), ...(hatSteinhaut ? { _stoneskin: true } : null), ...(regenAnzahl ? { _regeneration: regenAnzahl } : null), ...(hatSchiffbruch ? { _shipwrecked: true } : null) } : hero.statuses} cardName={hero.name} />}
+                </div>{/* Ende .badge-spalte-rechts */}
+                {/* ★ ZÄHLER UNTEN (Als Vorgabe 4.12.): die Zähler eines Helden stehen in einer Reihe UNTEN auf der Karte, zwischen Figur und HP/ATK — oben rechts verdeckte sie die animierte Figur. */}
+                <div className="badge-zaehler-unten">
+                {/* v704 (Puppets, Lucky Puppet Laki): Luck Counter auf dem Helden */}
+                {hero?.name && hero._luckCounter > 0 && (
+                  <div className="status-immune-icon puppet-counter-badge badge-zaehler"
+                    onMouseEnter={e => showGameTooltip(e, 'Luck Counter (Lucky Puppet Laki): when this target is chosen by an opponent\'s card or effect, Laki may remove all Luck Counters to redirect it to another target you control.')}
+                    onMouseLeave={hideGameTooltip}
+                  ><PxIcon z="🍀" />{hero._luckCounter > 1 ? <span className="puppet-counter-num">×{hero._luckCounter}</span> : null}</div>
+                )}
                 {/* ── Deepsea Counter badge (Siphem) ── */}
                 {/* ★ v1472: hier und an den Nachbar-Abzeichen stand
                     `cursor: 'help'` — der native Pfeil mit Fragezeichen
@@ -58403,7 +58407,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                     <span style={{ fontWeight: 'bold' }}>×{hero._changeCounters}</span>
                   </div>
                 )}
-                </div>{/* Ende .badge-spalte-rechts */}
+                </div>{/* Ende .badge-zaehler-unten */}
                 {/* ── Revive-Zaehler (Styx, 28.9.) ── unten mittig auf dem
                     eigenen Basis-Styx, solange „Styx, the Opened Gate" in
                     Rotation ist. Der Server schickt ihn nur dem Besitzer. */}

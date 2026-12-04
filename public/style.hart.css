@@ -1,4 +1,4 @@
-/* PP-HART-GEBACKEN 9ce7b69c91ffe281 — ERZEUGT von scripts/hart/build-css.js aus style.css (pixel-hart.js vorab angewandt) — nicht von Hand ändern. */
+/* PP-HART-GEBACKEN 4f2e1a2164910fbb — ERZEUGT von scripts/hart/build-css.js aus style.css (pixel-hart.js vorab angewandt) — nicht von Hand ändern. */
 .pp-hart-gebacken { --pp-hart: 1; }
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&display=swap');
 
@@ -12481,6 +12481,27 @@ body:has(.modal-overlay) { --pz-tooltip-z: 10086; }
 }
 .badge-spalte-rechts .buff-column { display: contents; }
 .badge-zaehler { order: -1; }
+/* ★ ZÄHLER UNTEN (Als Vorgabe 4.12.): die Zähler eines Helden (Serket, Logan, Siphem, Carris …) stehen in einer Reihe UNTEN auf der Karte, zwischen der
+   animierten Figur und der HP/ATK-Zeile — oben rechts verdeckte sie die Figur. Mehr Zähler als nebeneinander passen brechen nach OBEN um. */
+.badge-zaehler-unten {
+  position: absolute;
+  left: 2px; right: 2px;
+  bottom: calc(13px * var(--board-scale));
+  display: flex;
+  flex-flow: row wrap-reverse;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  z-index: 8;
+  pointer-events: none;
+}
+.badge-zaehler-unten > * {
+  position: relative !important;
+  top: auto !important; right: auto !important;
+  left: auto !important; bottom: auto !important;
+  margin: 0 !important;
+  pointer-events: auto;
+}
 .badge-buff    { order: 0; }
 .badge-debuff  { order: 1; }
 .buff-icon.buff-icon-debuff {

@@ -12615,6 +12615,27 @@ body:has(.modal-overlay) { --pz-tooltip-z: 10086; }
 }
 .badge-spalte-rechts .buff-column { display: contents; }
 .badge-zaehler { order: -1; }
+/* ★ ZÄHLER UNTEN (Als Vorgabe 4.12.): die Zähler eines Helden (Serket, Logan, Siphem, Carris …) stehen in einer Reihe UNTEN auf der Karte, zwischen der
+   animierten Figur und der HP/ATK-Zeile — oben rechts verdeckte sie die Figur. Mehr Zähler als nebeneinander passen brechen nach OBEN um. */
+.badge-zaehler-unten {
+  position: absolute;
+  left: 2px; right: 2px;
+  bottom: calc(13px * var(--board-scale));
+  display: flex;
+  flex-flow: row wrap-reverse;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  z-index: 8;
+  pointer-events: none;
+}
+.badge-zaehler-unten > * {
+  position: relative !important;
+  top: auto !important; right: auto !important;
+  left: auto !important; bottom: auto !important;
+  margin: 0 !important;
+  pointer-events: auto;
+}
 .badge-buff    { order: 0; }
 .badge-debuff  { order: 1; }
 .buff-icon.buff-icon-debuff {

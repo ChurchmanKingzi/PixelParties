@@ -10024,6 +10024,19 @@ function ppZaehlerListe(cc) {
   return l;
 }
 window.ppZaehlerListe = ppZaehlerListe;
+/** Zähler eines HELDEN (Felder am Heldenobjekt) für den Karten-Tooltip: stehen in der Wertezeile rechts neben ATK. Reihenfolge wie die Abzeichen unten auf der Karte. */
+const PP_HELD_ZAEHLER_ANZEIGE = [
+  ['_luckCounter', 'Luck Counters'], ['deepseaCounters', 'Deepsea Counters'], ['_timeCounters', 'Time Counters'], ['_divinityCounters', 'Divinity Counters'],
+  ['_evolutionCounters', 'Evolution Counters'], ['_investCounters', 'Invest Counters'], ['_preyCounters', 'Prey Counters'], ['_changeCounters', 'Change Counters'],
+];
+function ppHeldZaehlerListe(hero) {
+  if (!hero || typeof hero !== 'object') return [];
+  const l = [];
+  for (const [key, label] of PP_HELD_ZAEHLER_ANZEIGE) { const v = hero[key]; if (typeof v === 'number' && v > 0) l.push({ key, label, value: v }); }
+  if (Array.isArray(hero._pseudoniaAbsorbiert) && hero._pseudoniaAbsorbiert.length) l.push({ key: '_pseudoniaAbsorbiert', label: 'Devoured Effects', value: hero._pseudoniaAbsorbiert.length });
+  return l;
+}
+window.ppHeldZaehlerListe = ppHeldZaehlerListe;
 
 /** Hinweisfeld im Pixel-Rahmen (Ascension Bonus, Orbs, geerbte Effekte, Handhinweise); `title` optional. */
 function TTCallout({ color, title, children }) {
