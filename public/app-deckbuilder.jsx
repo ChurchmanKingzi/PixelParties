@@ -144,7 +144,7 @@ function cardWithRarity(name, rarity) {
 }
 
 // Eine Auswahlkarte im Rarity-Fenster: Kartenbild + voll animierte Rarity-Ebene (PpRarityFx.attach, animated:true).
-function RarityOptionCard({ name, rarity, skins, selected, disabled, countText, onPick }) {
+function RarityOptionCard({ name, rarity, skins, selected, disabled, countText, onPick, width }) {
   const hostRef = useRef(null);
   useEffect(() => {
     const fx = window.PpRarityFx;
@@ -155,13 +155,13 @@ function RarityOptionCard({ name, rarity, skins, selected, disabled, countText, 
   }, [name, rarity]);
   return (
     <div className={'skin-gallery-item' + (selected ? ' skin-selected' : '')} data-rarity-option={rarity}
-      style={disabled ? { opacity: .5, cursor: 'default' } : undefined}
+      style={{ ...(width ? { width } : null), ...(disabled ? { opacity: .5, cursor: 'default' } : null) }}
       onClick={() => { if (!disabled) onPick(rarity); }}>
       <div ref={hostRef} style={{ position: 'relative' }}>
         <img src={window.ppRarityUrl ? window.ppRarityUrl(cardImageUrl(name, skins), rarity) : cardImageUrl(name, skins)} draggable={false} />
       </div>
       <div className="skin-gallery-label" style={{ color: selected ? 'var(--text)' : undefined }}>
-        {rarLabel(rarity)} <span data-rarity-count={rarity}>{countText}</span>
+        {rarLabel(rarity)}{width ? <br /> : ' '}<span data-rarity-count={rarity}>{countText}</span>
       </div>
     </div>
   );
@@ -404,6 +404,16 @@ function DeckBuilder({ campaign } = {}) {
   // solange eine frei ist, sonst die hoechste freie (normalizeDeckRarities `prefs`). Ref, damit Hinzufuege-Callbacks den neuesten Stand lesen.
   const [galPref, setGalPref] = useState({});
   const galPrefRef = useRef(galPref); galPrefRef.current = galPref;
+  // Das Rarity-Fenster einer Galeriekarte liegt ueber der Galerie (Portal in dieses Panel), nicht mittig ueber dem Deck.
+  const galPanelRef = useRef(null);
+  // Ein Klick ausserhalb der Galerie (Deck, Kopfleiste) schliesst das Galerie-Fenster wie der abgedunkelte Rand.
+  const galOffen = !!(rarPick && rarPick.gallery);
+  useEffect(() => {
+    if (!galOffen) return undefined;
+    const zu = (e) => { const el = galPanelRef.current; if (el && !el.contains(e.target)) setRarPick(null); };
+    document.addEventListener('pointerdown', zu, true);
+    return () => document.removeEventListener('pointerdown', zu, true);
+  }, [galOffen]);
   // Rang-Rahmen der Skin-Karten (Duplikate aus dem Gacha): ohne sie fehlt der Rahmen an Skins im Deck-Editor
   const [skinDupes, setSkinDupes] = useState(null);
   useEffect(() => { let lebt = true; api('/shop/owned').then(d => { if (lebt) setSkinDupes((d && d.dupes && d.dupes.skin) || {}); }).catch(() => {}); return () => { lebt = false; }; }, []);
@@ -1136,9 +1146,11 @@ function DeckBuilder({ campaign } = {}) {
     }
     // Linksklick auf eine Deckkarte: hat der Spieler mehrere Rarities davon, oeffnet das Auswahlfenster (mit denselben Aktionen darunter).
     if (section && section !== 'cube' && !isCubeDeck(currentDeck) && ownedRarities(cardName).length > 1) {
+      if (window.playSFX) window.playSFX('ui_prompt_open');
       setRarPick({ name: cardName, sec: section, idx: origIdx, field: 'hero', items });
       return;
     }
+    if (window.playSFX) window.playSFX('ui_click');
     setCtxMenu({ x: e.clientX, y: e.clientY, items });
   }, [currentDeck, setCoverCard, removeFrom, collection]);
 
@@ -1149,6 +1161,7 @@ function DeckBuilder({ campaign } = {}) {
     const items = [];
     if (isCubeDeck(currentDeck)) {
       items.push({ label: 'Add to Cube', icon: '🧊', color: '#b3d8f9', disabled: !canAddCard(currentDeck, cardName, 'main'), action: () => addCardTo(cardName, 'main') });
+      if (window.playSFX) window.playSFX('ui_click');
       setCtxMenu({ x: e.clientX, y: e.clientY, items });
       return;
     }
@@ -1179,9 +1192,11 @@ function DeckBuilder({ campaign } = {}) {
     // Mehrere besessene Rarities: dasselbe Fenster wie bei einer Deckkarte (alle Rarities samt Common, frei/besessen), die
     // Hinzufuege-Aktionen darunter. Die Wahl gilt dauerhaft fuer neue Kopien dieser Karte.
     if (ownedRarities(cardName).length > 1) {
+      if (window.playSFX) window.playSFX('ui_prompt_open');
       setRarPick({ name: cardName, gallery: true, items });
       return;
     }
+    if (window.playSFX) window.playSFX('ui_click');
     setCtxMenu({ x: e.clientX, y: e.clientY, items });
   }, [currentDeck, addCardTo, collection]);
 
@@ -2282,7 +2297,7 @@ function DeckBuilder({ campaign } = {}) {
         </div>
 
         {/* ── RIGHT: CARD DATABASE ── */}
-        <div className="db-panel-right" style={{ width: 400, background: 'var(--bg2)', borderLeft: '1px solid var(--bg4)', display: 'flex', flexDirection: 'column', flexShrink: 0 }}>
+        <div className="db-panel-right" ref={galPanelRef} style={{ width: 400, background: 'var(--bg2)', borderLeft: '1px solid var(--bg4)', display: 'flex', flexDirection: 'column', flexShrink: 0, position: 'relative' }}>
           <div className="orbit-font" style={{ padding: '8px 10px', fontSize: 11, color: 'var(--text2)', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}>
             <span style={{ flex: 1 }}>{kampagne ? 'YOUR COLLECTION' : 'CARD DATABASE'} ({filteredCards.length} / {vorrat.length})</span>
             <button className="btn" style={{ padding: '2px 8px', fontSize: 9 }} onClick={() => setFiltersCollapsed(c => !c)}
@@ -2411,16 +2426,24 @@ function DeckBuilder({ campaign } = {}) {
         const opts = ownedRarities(rarPick.name, pickAbil);
         const cur = gal ? galleryRarity(rarPick.name) : copyRarity(rarPick);
         const used = rarUsedCounts(currentDeck, !!kampagne)[rarPick.name] || {};
-        return (
-          <div className="modal-overlay" data-rarity-dialog style={{ background: 'rgba(0,0,0,.7)', zIndex: 10000 }} onClick={() => setRarPick(null)}>
-            <div className="skin-gallery-panel animate-in" onClick={e => e.stopPropagation()} style={{ maxWidth: 560 }}>
+        // Galerie: Einblendung genau ueber dem Galerie-Panel (Portal; im Handy-Layout scrollt das Panel selbst → sichtbarer Ausschnitt).
+        const galHost = gal ? galPanelRef.current : null;
+        const panelStyle = galHost
+          ? { position: 'relative', top: 'auto', left: 'auto', transform: 'none', maxWidth: '100%', maxHeight: '100%', padding: '12px 10px', margin: 'auto' }
+          : { maxWidth: 560 };
+        const overlayStyle = galHost
+          ? { position: 'absolute', left: 0, top: galHost.scrollTop, width: '100%', height: galHost.clientHeight, zIndex: 60, padding: 8, boxSizing: 'border-box' }
+          : { background: 'rgba(0,0,0,.7)', zIndex: 10000 };
+        const dialog = (
+          <div className="modal-overlay" data-rarity-dialog data-rarity-dialog-gallery={galHost ? '1' : undefined} style={overlayStyle} onClick={() => setRarPick(null)}>
+            <div className="skin-gallery-panel animate-in" onClick={e => e.stopPropagation()} style={panelStyle}>
               <div className="orbit-font" style={{ fontSize: 14, color: 'var(--accent)', marginBottom: 4 }}>{rarPick.name}</div>
               <div style={{ fontSize: 10, color: 'var(--text2)', marginBottom: 10 }}>{gal ? 'Choose the rarity for new copies · free / owned' : 'Choose the rarity of this copy · free / owned'}</div>
               <div className="skin-gallery-grid">
                 {opts.map(r => {
                   const owned = ownCount(rarPick.name, r, pickAbil);
                   const free = owned - (used[r] || 0);
-                  return <RarityOptionCard key={r} name={rarPick.name} rarity={r} skins={viewSkins}
+                  return <RarityOptionCard key={r} name={rarPick.name} rarity={r} skins={viewSkins} width={galHost ? 96 : undefined}
                     selected={r === cur} disabled={r !== cur && owned !== Infinity && free <= 0}
                     countText={owned === Infinity ? '∞' : free + '/' + owned}
                     onPick={(rr) => { if (gal) chooseGalleryRarity(rarPick.name, rr); else { setCopyRarity(rarPick, rr); setRarPick(null); } }} />;
@@ -2438,6 +2461,7 @@ function DeckBuilder({ campaign } = {}) {
             </div>
           </div>
         );
+        return galHost ? ReactDOM.createPortal(dialog, galHost) : dialog;
       })()}
 
       {skinGallery && (
