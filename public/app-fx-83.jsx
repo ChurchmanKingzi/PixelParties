@@ -22,6 +22,11 @@
   const glatt = (u) => { u = k01(u); return u * u * (3 - 2 * u); };
   const rd = Math.round;
   let SW = null;                                              // laufender Schwarm
+  /** Klang nach `ms` ms (ohne Sammelkategorie, jeder Aufruf spielt): Klänge der Animation hängen an ihren Bildzeitpunkten. */
+  function klang(name, opts, ms) {
+    const f = () => { try { if (root.playSFX) root.playSFX(name, { dedupe: 0, category: null, ...opts }); } catch (e) { /* stumm */ } };
+    if (ms > 0) setTimeout(f, ms); else f();
+  }
   const RASTER = {};
   function raster(g, phase) {
     if (!RASTER[phase]) {
@@ -86,6 +91,12 @@
           sw.krieger.push({ i, a0: (i / N) * Math.PI * 2, f0: Math.floor(Math.random() * frames), modus: 'raus', m0: sw.t0 + i * RAUS_VERSATZ, lx: sw.ursprung.x, ly: sw.ursprung.y, flip: !!(i & 1), job: null });
         }
         sw.bereit = true;
+        // Klang: dunkles Raunen aus der Surprise, die Krieger stürmen nacheinander los (Laufschritte + Speerklirren), dann umkreisen sie die Creature (Wind).
+        klang('elem_dark', { rate: 1.25, volume: 0.45 }, 0);
+        for (let i = 0; i < N; i++) klang('attack_ram', { rate: 1.7 + (i % 3) * 0.12, volume: 0.22 }, i * RAUS_VERSATZ);
+        klang('slash', { rate: 1.9, volume: 0.35 }, RAUS_MS * 0.8);
+        klang('elem_wind', { rate: 1.05, volume: 0.22 }, RAUS_MS + N * RAUS_VERSATZ * 0.5);
+        klang('elem_wind', { rate: 1.2, volume: 0.18 }, RAUS_MS + N * RAUS_VERSATZ * 0.5 + 900);
         sw.sicher = setTimeout(() => { sw.beendet = true; for (const w of sw.krieger) if (w.modus !== 'weg') { w.modus = 'weg'; w.m0 = performance.now(); w.job = null; } }, MAX_MS);
         const raf = root.ppTaktRaf || root.requestAnimationFrame;
         let nr = -1;
@@ -110,6 +121,9 @@
       if (!sw || !sw.bereit || !o || !o.handEl) return false;
       const hr = mitte(o.handEl), jetzt = performance.now();
       sw.hand = { x: hr.x, y: hr.t + hr.h * 0.35 };
+      for (let i = 0; i < N; i++) klang('attack_ram', { rate: 1.6 + (i % 3) * 0.1, volume: 0.2 }, i * HAND_VERSATZ);
+      klang('ping', { rate: 0.7, volume: 0.4 }, HAND_MS + (N - 1) * HAND_VERSATZ * 0.6);   // Ankunft an der Hand: sie ziehen die Speere
+
       sw.krieger.forEach((w, i) => {
         if (w.modus === 'weg' || w.job) return;
         w.modus = 'hand'; w.m0 = jetzt + i * HAND_VERSATZ; w.von = { x: w.lx, y: w.ly };
@@ -125,6 +139,7 @@
     if (!sw) return;
     sw.beendet = true;
     const jetzt = performance.now();
+    if (sw.krieger.some(w => !w.job && w.modus !== 'weg')) klang('status_remove', { rate: 1.3, volume: 0.45 }, 0);   // Auflösen
     sw.krieger.forEach((w, i) => { if (w.job || w.modus === 'weg') return; w.modus = 'weg'; w.m0 = jetzt + i * 50; });
   };
 
@@ -152,6 +167,14 @@
       if (img.complete && img.naturalWidth) job.bereit = true;
       traeger.forEach((w, k) => { w.job = job; w.modus = 'trage'; w.k = k; w.von = { x: w.lx, y: w.ly }; });
       sw.jobs.push(job);
+      // Klang: Aufheben (Karte), Schritte der Träger, Ablegen auf dem Stapel, Auflösen. Eine fallende Creature bekommt dazu ihren Untergangsklang.
+      const d0 = o.delayMs || 0, land = d0 + AUFNEHMEN_MS + dauer;
+      if (o.from === 'support') klang('creature_destroyed', { volume: 0.55 }, d0);
+      else klang('draw', { rate: 0.8, volume: 0.6 }, d0);
+      klang('slash', { rate: 1.6, volume: 0.3 }, d0 + 60);
+      for (let k = 0; k < 3; k++) klang('attack_ram', { rate: 1.9, volume: 0.16 }, d0 + AUFNEHMEN_MS + Math.round(dauer * (0.2 + 0.25 * k)));
+      klang('discard', { volume: 0.8 }, land);
+      klang('status_remove', { rate: 1.4, volume: 0.35 }, land + 60);
       return { landungMs: (o.delayMs || 0) + AUFNEHMEN_MS + dauer };
     } catch (err) { return null; }
   };
