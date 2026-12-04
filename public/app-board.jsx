@@ -507,6 +507,8 @@ function BoardCard({ cardName, faceDown, flipped, label, hp, maxHp, atk, hpPosit
       // stats line so the hover preview shows the effective Lv (with
       // a "(+N)" suffix when the bonus is non-zero).
       _liveLevel: effectiveLevel != null ? effectiveLevel : tooltipBase._liveLevel,
+      // Artifact in der Hand mit geaenderten Kosten: aktuelle Kosten fuer Tooltip-Bild und -Feld ("Base Cost" zeigt die gedruckten).
+      _liveCost: handCost != null ? handCost : tooltipBase._liveCost,
       _stampBonus: stampBonus != null ? stampBonus : tooltipBase._stampBonus,
       _inheritedEffects: (inheritedEffects && inheritedEffects.length > 0)
         ? inheritedEffects

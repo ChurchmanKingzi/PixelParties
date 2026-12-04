@@ -10013,14 +10013,17 @@ function TTStat({ kind, label, color, children }) {
 }
 
 /** Wertekacheln; `hpMax` (Live-Wert) erscheint klein hinter der aktuellen HP. Ohne Werte: nichts. */
-function TTStats({ hp, hpMax, atk, cost, counters }) {
+function TTStats({ hp, hpMax, atk, cost, counters, baseHp, baseAtk, baseCost }) {
   const zaehler = Array.isArray(counters) ? counters : [];
   if (hp == null && atk == null && cost == null && !zaehler.length) return null;
   return (
     <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
       {hp != null && <TTStat kind="hp" label="HP" color={TT_HP_COLOR}>{hp}{hpMax != null && <span style={{ fontSize: 12, opacity: .75 }}> / {hpMax}</span>}</TTStat>}
+      {baseHp != null && <TTStat kind="hp" label="Base HP" color={TT_HP_COLOR}>{baseHp}</TTStat>}
       {atk != null && <TTStat kind="atk" label="ATK" color={TT_ATK_COLOR}>{atk}</TTStat>}
+      {baseAtk != null && <TTStat kind="atk" label="Base ATK" color={TT_ATK_COLOR}>{baseAtk}</TTStat>}
       {cost != null && <TTStat kind="cost" label="Cost" color={TT_COST_COLOR}>{cost}</TTStat>}
+      {baseCost != null && <TTStat kind="cost" label="Base Cost" color={TT_COST_COLOR}>{baseCost}</TTStat>}
       {zaehler.map(z => <TTStat key={z.key} kind="zaehler" label={z.label} color={TT_COST_COLOR}>×{z.value}</TTStat>)}
     </div>
   );
@@ -10315,15 +10318,15 @@ function TooltipCardImage(props) {
   // Hervorhebung und erst nach einer eigenen Zeichnung die richtige Stufe (Als Befund 23.10.). Eigene Komponente je Fall, damit die Hooks
   // der HP-Fassung nie bedingt aufgerufen werden.
   const { src, hp, stufe, style } = props;
-  if (stufe != null && hp == null && props.lv == null && typeof src === 'string' && src) {
+  if (stufe != null && hp == null && props.lv == null && props.kost == null && typeof src === 'string' && src) {
     return <img src={src + (src.includes('?') ? '&' : '?') + 'stufe=' + stufe} style={style} />;
   }
   return <TooltipCardImageHp {...props} />;
 }
-function TooltipCardImageHp({ card, src, hp, stufe, lv, style, rarity }) {
+function TooltipCardImageHp({ card, src, hp, stufe, lv, kost, style, rarity }) {
   const skin = skinOfUrl(src);
   // `hp`: aktuelle max. HP; `stufe`: aktuelle Stufe einer Ability auf dem Brett (ihre Box ist hervorgehoben, die anderen grau)
-  const key = (hp != null || stufe != null || lv != null) ? `${card.name}|${skin || ''}|${hp ?? ''}|${stufe ?? ''}|${rarity || ''}|${lv ?? ''}` : null;   // `lv`: aktuelle Stufe einer Kreatur (gruen erhoeht, rot verringert)
+  const key = (hp != null || stufe != null || lv != null || kost != null) ? `${card.name}|${skin || ''}|${hp ?? ''}|${stufe ?? ''}|${rarity || ''}|${lv ?? ''}|${kost ?? ''}` : null;   // `lv`: aktuelle Stufe einer Kreatur (gruen erhoeht, rot verringert)
   const [alt, setAlt] = useState(() => (key && _ttHpKarten.get(key)) || null);
   useEffect(() => {
     if (key == null) { setAlt(null); return; }
@@ -10337,7 +10340,7 @@ function TooltipCardImageHp({ card, src, hp, stufe, lv, style, rarity }) {
       try {
         // Kanonische Kartendaten wie beim normalen Bild — nur die HP weicht ab.
         const basis = window.CARDS_BY_NAME?.[card.name] || card;
-        const cv = await CR.renderCard(basis, { skin: skin || undefined, hp: hp != null ? hp : undefined, stufe: stufe != null ? stufe : undefined, lv: lv != null ? lv : undefined, lvHoch: lv != null ? true : undefined, rarity: skin ? undefined : rarity });
+        const cv = await CR.renderCard(basis, { skin: skin || undefined, hp: hp != null ? hp : undefined, stufe: stufe != null ? stufe : undefined, lv: lv != null ? lv : undefined, lvHoch: lv != null ? true : undefined, kost: kost != null ? kost : undefined, rarity: skin ? undefined : rarity });
         if (!cv || tot) return;
         const blob = await new Promise(res => cv.toBlob(res, 'image/png'));
         if (!blob || tot) return;
@@ -10382,6 +10385,13 @@ function CardTooltipContent({ card, children, imageUrl }) {
   const liveMaxHp = Number.isFinite(card._liveMaxHp) ? card._liveMaxHp : null;
   const bildHp = liveMaxHp != null && liveMaxHp !== card.hp ? liveMaxHp : null;
   // Kreatur mit geaenderter Stufe: das Kartenbild zeigt die AKTUELLE Stufe (gruen erhoeht, rot verringert); die Kopfzeile nennt darunter die Basisstufe.
+  // Artifact in der Hand mit geaenderten Kosten (`_liveCost`, von BoardCard): das Bild zeigt die aktuellen Kosten, das Feld "Base Cost" die gedruckten.
+  const bildKost = card.cardType === 'Artifact' && card.cost != null && Number.isFinite(card._liveCost) && card._liveCost !== card.cost ? card._liveCost : null;
+  // "Base"-Werte: gedruckte HP (Held/Kreatur, wenn die aktuelle max. HP abweicht), gedruckte ATK (Helden) und gedruckte Kosten (Artifacts).
+  const baseHp = card.hp != null && bildHp != null ? card.hp : null;
+  const istHeld = card.cardType === 'Hero' || card.cardType === 'Ascended Hero';
+  const baseAtk = istHeld && card.atk != null && Number.isFinite(card._liveAtk) && card._liveAtk !== card.atk ? card.atk : null;
+  const baseCost = bildKost != null ? cardCostText(card) : null;
   const bildLv = card.cardType === 'Creature' && card.level != null && Number.isFinite(card._liveLevel) && card._liveLevel !== card.level ? Math.max(0, card._liveLevel) : null;
   const bonus = ascensionBonusText(card);
   const effectText = ttEffectText(card.effect, bonus);
@@ -10392,10 +10402,10 @@ function CardTooltipContent({ card, children, imageUrl }) {
     <>
       {imgUrl && (
         <div style={{ position: 'relative', width: 'round(down, 100%, var(--pp-k75, 75px))', marginInline: 'auto', flexShrink: 0 }}>
-          <TooltipCardImage card={card} src={imgUrl} hp={bildHp} stufe={stufe} lv={bildLv} rarity={rar} style={{
+          <TooltipCardImage card={card} src={imgUrl} hp={bildHp} stufe={stufe} lv={bildLv} kost={bildKost} rarity={rar} style={{
             width: '100%', aspectRatio: '750/1050', objectFit: 'cover', display: 'block',
           }} />
-          <CardFoil card={card} rarity={rar} animated skin={skinOfUrl(imgUrl)} werte={(bildHp != null || bildLv != null) ? { hp: bildHp != null ? bildHp : undefined, lv: bildLv != null ? bildLv : undefined, lvHoch: bildLv != null ? true : undefined } : null} />
+          <CardFoil card={card} rarity={rar} animated skin={skinOfUrl(imgUrl)} werte={(bildHp != null || bildLv != null || bildKost != null) ? { hp: bildHp != null ? bildHp : undefined, lv: bildLv != null ? bildLv : undefined, lvHoch: bildLv != null ? true : undefined, kost: bildKost != null ? bildKost : undefined } : null} />
         </div>
       )}
       <div>
@@ -10407,7 +10417,8 @@ function CardTooltipContent({ card, children, imageUrl }) {
             hp={card._liveHp != null ? card._liveHp : card.hp}
             hpMax={card._liveMaxHp != null ? card._liveMaxHp : null}
             atk={card._liveAtk != null ? card._liveAtk : card.atk}
-            cost={cardCostText(card)}
+            cost={bildKost != null ? (card.costLabel ? bildKost + String(card.costLabel).replace(/^\d+/, '') : String(bildKost)) : cardCostText(card)}
+            baseHp={baseHp} baseAtk={baseAtk} baseCost={baseCost}
             counters={card._liveCounters} />
           {/* Heroes zeigen KEINE Abilities im Tooltip (Als Vorgabe 12.10.): sie liegen sichtbar in den Ability-Zonen, und bei
               Ascended Heroes beschreiben die startingAbility-Felder den Ascension Bonus — der steht hier als ganzer Satz. */}
