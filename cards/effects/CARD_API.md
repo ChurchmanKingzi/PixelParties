@@ -2727,6 +2727,33 @@ Any prompt whose `title` carries a dash, colon or interpolation needs an explici
 
 **Keep the play-gate and the handler on the same logic.** If `cpuResponse` will only ever pick certain targets (e.g. opponent-owned ones), gate the play itself with `cpuShouldPlay(engine, pi) → bool` using the SAME predicate. Otherwise the CPU plays the card, declines its own prompt, and the resolve aborts — repeatedly, since `{ aborted: true }` re-opens the targeting session.
 
+## CPU-Leitplanken (Deck-Regeln, `_cpu-leitplanken.js`)
+
+Regeln, die am Spielplan eines ganzen Decks hängen statt an einer Karte (Reihenfolge im Zug, aus welchem Stapel bezahlt wird,
+Paritäten über mehrere Karten), stehen als eigener Baustein `_leitplanke-<name>.js` und werden in `LEITPLANKEN` von
+`_cpu-leitplanken.js` eingetragen. Das Gehirn fragt nur den Verteiler (keine Deck- oder Kartennamen in `_cpu.js`):
+
+| Funktion | Wirkung |
+| --- | --- |
+| `gilt(engine, pi)` | Spielt `pi` dieses Deck? Je Partie und Spieler gemerkt. |
+| `antwort(engine, pi, promptData)` | Antwort auf `promptGeneric` — VOR dem `cpuResponse` der Karte; `undefined` = keine. |
+| `beansprucht(engine, pi, promptData)` | Die Antwort steht fest: der MCTS-Plan überschreibt sie nicht und zeichnet den Prompt nicht auf. |
+| `veto(engine, pi, aktion)` | „Jetzt nicht“ (Artefakt, Kreatur-/Heldeneffekt, Karte als Zusatzaktion, Karte der Action Phase). Nicht als „versucht“ gemerkt — ändert sich die Lage, ist die Aktion wieder dran. |
+| `vorrang(engine, pi, aktion)` | „Jetzt unbedingt“ wie `cpuMeta.forcePlay` (Action Phase, Zusatzaktionen, Heldeneffekte; Kreatureffekte: Wert-Gate wird übersprungen). |
+
+`aktion.art` ist `'karte'` (mit `cardType`, `zusatz`), `'artefakt'`, `'kreaturEffekt'` (mit `inst`) oder `'heldEffekt'` (mit `heroIdx`).
+Antworten und Vetos gelten auch in den MCTS-Rollouts (die Simulation spielt dieselbe Reihenfolge), Vorränge nur im echten Zug.
+`PP_LEITPLANKEN_AUS=1` schaltet alle ab (A/B), `PP_LEITPLANKEN_AUS=guardian-beasts` einzelne.
+
+**Guardian Beasts** (`_leitplanke-guardian-beasts.js`, jedes Deck mit Mao oder einer Bestie; Plan B, Spielgestalter-Entscheidung
+4.12.2026: „die eigene Ablage soll zu Beginn des Zuges leer sein“): Bestien vor allem anderen beschwören, solange die eigene
+Ablage leer ist; vorher nichts in die eigene Ablage legen (Artefakte, Ma, Zauber als Zusatzaktion) und keine Löschkosten zahlen
+(außer Hu). Erst füllen (Ma), dann zahlen; Mao nach den Bestien, Cooldin (beendet den Zug) zuletzt. Löschkosten aus der eigenen
+Ablage zuerst; variable Mengen nach gegnerischen Zielen mit Reserve für die übrigen Zahler. Mit The First Circle of Hell richtet
+die Aufteilung jeder Zahlung und Mas Mill-Menge die Parität so, dass die Ablage zu Beginn des nächsten Zuges leer ist (am Zugende
+eigene Ablage ungerade, oder leer bei leerem/ungeradem Löschstapel); die Bewertung von First Circle (`activeAreaPenalty`) misst
+für diese Decks genau das statt „ungerade Ablage ist schlecht“.
+
 ## Module Exports — Lifecycle Methods
 
 ### Abilities (actionCost / freeActivation)

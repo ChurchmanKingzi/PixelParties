@@ -30,6 +30,8 @@ const GC_ERZWINGEN_AB_BYTES = (() => {
 })();
 const deckProfile = require('./_deck-profile');
 const KreaturenBilanz = require('./_kreaturen-bilanz');
+// Deck-/Archetyp-Leitplanken (harte Spielplan-Regeln ganzer Decks, z. B. Guardian Beasts) — siehe `_cpu-leitplanken.js`.
+const Leitplanken = require('./_cpu-leitplanken');
 
 // Small pauses between CPU actions / phase advances so a human spectator
 // can actually follow the sequence. Kept deliberately modest — longer
@@ -997,6 +999,7 @@ async function runActionPhase(engine, helpers) {
           catch { _veto = false; }
           if (_veto) continue;
         }
+        if (Leitplanken.veto(engine, cpuIdx, { art: 'karte', cardName, cardType: cd.cardType, heroIdx, zusatz: false })) continue;
       }
       // `casterAtk` is the casting hero's CURRENT atk stat — used by the
       // candidate-ranking tiebreak so Attack candidates that score
@@ -1871,6 +1874,8 @@ async function activateHeroEffects(engine, helpers) {
       if (!hero?.name || hero.hp <= 0) continue;
       if (hero.statuses?.frozen || hero.statuses?.stunned || hero.statuses?.negated) continue;
       if (tried.has(hi)) continue;
+      // Deck-Leitplanke: „jetzt nicht" (Mao erst nach dem Füllen, Cooldin beendet den Zug erst zuletzt). Nicht in `tried`.
+      if (Leitplanken.veto(engine, cpuIdx, { art: 'heldEffekt', cardName: hero.name, heroIdx: hi })) continue;
       // Mumie (Al, 28.10.): der Mummy-Token ersetzt den Effekt JEDES Helden — die CPU bewertet dann seinen Effekt statt des eigenen
       // (Gegenstueck zu `getActiveHeroEffects` / `doActivateHeroEffect`).
       const mumieInst = engine.cardInstances.find(c => c.owner === cpuIdx && c.zone === 'support' && c.heroIdx === hi && c.name === 'Mummy Token');
@@ -2534,7 +2539,11 @@ async function activateCreatureEffects(engine, helpers) {
           }
         }
 
-        pick = { heroIdx: hi, zoneSlot: zi, cardName, instId: inst.id, key };
+        // Deck-Leitplanke: „jetzt nicht" (z. B. erst füllen, dann zahlen). Bewusst NICHT in `tried` — sobald
+        // die Lage sich ändert (Ma hat gefüllt), ist der Effekt im nächsten Durchlauf dieser Schleife wieder dran.
+        if (Leitplanken.veto(engine, cpuIdx, { art: 'kreaturEffekt', cardName, heroIdx: hi, inst })) continue;
+
+        pick = { heroIdx: hi, zoneSlot: zi, cardName, instId: inst.id, key, inst };
         break;
       }
       if (pick) break;
@@ -2570,9 +2579,12 @@ async function activateCreatureEffects(engine, helpers) {
       ? (() => { try { return !!pickScript.cpuMeta.alwaysCommit(engine, cpuIdx, CPU_META_HELPERS); } catch { return false; } })()
       : !!pickScript?.cpuMeta?.alwaysCommit);
     const pickEvalThroughTurnEnd = !!pickScript?.cpuMeta?.evaluateThroughTurnEnd;
+    const pickLpVorrang = pick.inst
+      ? Leitplanken.vorrang(engine, cpuIdx, { art: 'kreaturEffekt', cardName: pick.cardName, heroIdx: pick.heroIdx, inst: pick.inst }) > 0
+      : false;
     const committed = await mctsGatedActivation(engine, helpers, `creature-effect ${pick.cardName}`,
       () => helpers.doActivateCreatureEffect(helpers.room, cpuIdx, { heroIdx: pick.heroIdx, zoneSlot: pick.zoneSlot, ...(pick.charmedOwner != null ? { charmedOwner: pick.charmedOwner, instId: pick.instId } : {}) }),
-      { alwaysCommit: pickAlwaysCommit, evaluateThroughTurnEnd: pickEvalThroughTurnEnd });
+      { alwaysCommit: pickAlwaysCommit || pickLpVorrang, evaluateThroughTurnEnd: pickEvalThroughTurnEnd });
     // Hat sie GEFEUERT? Das meldet der Server jetzt direkt, statt dass
     // wir es aus der Sperre ableiten. Karten mit mehreren Nutzungen pro
     // Runde lassen die Sperre bewusst offen — die alte Ableitung las
@@ -2822,6 +2834,7 @@ async function playArtifacts(engine, helpers) {
           const cd = cardDB[cardName];
           if (!cd || cd.cardType !== 'Artifact' || (cd.cost || 0) <= 0) continue;
           if (loadCardEffect(cardName)?.manualGoldCost) continue;
+          if (Leitplanken.veto(engine, cpuIdx, { art: 'artefakt', cardName })) continue;
           const plan = planArtifactPlay(engine, cpuIdx, cardName, handIdx, cd);
           if (plan && (!best || (cd.cost || 0) > best.cost)) best = { plan, cost: cd.cost || 0 };
         }
@@ -2846,6 +2859,8 @@ async function playArtifacts(engine, helpers) {
       if (tried.has(cardName)) continue;
       const cd = cardDB[cardName];
       if (!cd || cd.cardType !== 'Artifact') continue;
+      const _lpVeto = Leitplanken.veto(engine, cpuIdx, { art: 'artefakt', cardName });
+      if (_lpVeto) { if (!engine._inMctsSim) cpuLog(`      ⏸ artifact "${cardName}" — Leitplanke ${_lpVeto}: jetzt nicht`); continue; }
       const plan = planArtifactPlay(engine, cpuIdx, cardName, handIdx, cd);
       if (plan) { pick = plan; break; }
     }
@@ -4029,6 +4044,8 @@ async function fireAdditionalActions(engine, helpers) {
             catch { _veto = false; }
             if (_veto) { swapDiag(engine, `summon:karten-veto:${cardName}`); continue; }
           }
+          const _lpVeto = Leitplanken.veto(engine, cpuIdx, { art: 'karte', cardName, cardType: ct, heroIdx: hi, zusatz: true });
+          if (_lpVeto) { swapDiag(engine, `summon:leitplanke-veto:${_lpVeto}:${cardName}`); continue; }
         }
         heroIdx = hi;
         break;
@@ -6927,7 +6944,7 @@ function installCpuBrain(engine) {
     // Der Plan-Eintrag wurde oben bereits konsumiert und bleibt es auch
     // — sonst verschöbe sich die Zuordnung aller folgenden Einträge.
     // Nur der WERT wird verworfen, damit die Karten-Antwort greift.
-    if (scriptedValue != null && promptHasPinnedAnswer(promptData)) {
+    if (scriptedValue != null && (promptHasPinnedAnswer(promptData) || Leitplanken.beansprucht(engine, playerIdx, promptData))) {
       scriptedValue = null;
       swapDiag(engine, 'startpick:vorfahrt-vor-plan');
     }
@@ -6963,7 +6980,7 @@ function installCpuBrain(engine) {
       noteRepeat(engine, promptData.type, promptData.title,
         (promptData.cards || promptData.options || []).length, picked, playerIdx);
       if (Array.isArray(engine._mctsTargetRecord) && mctsIsBranchableGeneric(promptData)
-        && !promptHasPinnedAnswer(promptData)) {
+        && !promptHasPinnedAnswer(promptData) && !Leitplanken.beansprucht(engine, playerIdx, promptData)) {
         mctsRecordPush(engine, {
           kind: `generic:${promptData.type}`,
           title: promptData.title,
@@ -8051,6 +8068,13 @@ function cpuGenericChoice(engine, promptData, promptedPlayerIdx) {
   if (type === 'optionPicker' && promptData._cpuOptionId != null
       && (promptData.options || []).some(o => String(o.id) === String(promptData._cpuOptionId))) {
     return { optionId: String(promptData._cpuOptionId) };
+  }
+
+  // Deck-Leitplanken (`_cpu-leitplanken.js`) vor dem Karten-Override: die Regel des ganzen Decks (z. B. „Löschkosten
+  // aus der eigenen Ablage zuerst") steht über der Einzelkarte. Nicht bei Gerrymander (dann wählen wir FÜR den Gegner).
+  if (!promptData._gerryRewritten) {
+    const lp = Leitplanken.antwort(engine, cpuIdx, promptData);
+    if (lp !== undefined) return lp;
   }
 
   // Per-card override wins over the generic brain. Card authors export
@@ -9365,16 +9389,18 @@ async function cpuDryRun(engine, fn) {
 // (Self-Play) ist KEIN Rollout und spielt die Regeln mit.
 async function cpuForcePlay(engine, pi, cardName, heroIdx) {
   if (engine._inMctsSim || !cardName) return 0;
+  // Deck-Leitplanke (z. B. „Guardian Beasts immer beschwören, solange die Ablage leer ist") — wie eine Karten-Regel.
+  const lp = Leitplanken.vorrang(engine, pi, { art: 'karte', cardName, heroIdx });
   const fn = loadCardEffect(cardName)?.cpuMeta?.forcePlay;
-  if (typeof fn !== 'function') return 0;
+  if (typeof fn !== 'function') return lp;
   try {
     // `await`: eine Karte darf den Trockenlauf (`helpers.dryRun`) nutzen und ein Promise liefern.
     const v = await fn(engine, pi, heroIdx, CPU_META_HELPERS);
-    if (v === true) return 1;
-    return (Number.isFinite(v) && v > 0) ? v : 0;
+    if (v === true) return Math.max(1, lp);
+    return Math.max(lp, (Number.isFinite(v) && v > 0) ? v : 0);
   } catch (err) {
     console.error(`[cpu] cpuMeta.forcePlay ${cardName} threw:`, err.message);
-    return 0;
+    return lp;
   }
 }
 
@@ -9387,6 +9413,7 @@ async function cpuForcePlay(engine, pi, cardName, heroIdx) {
 async function cpuForcePlayHero(engine, pi, hero, heroIdx) {
   if (!hero?.name) return 0;
   let best = await cpuForcePlay(engine, pi, hero.name, heroIdx);
+  if (!engine._inMctsSim) best = Math.max(best, Leitplanken.vorrang(engine, pi, { art: 'heldEffekt', cardName: hero.name, heroIdx }));
   for (const n of (Array.isArray(hero.gainedEffectNames) ? hero.gainedEffectNames : [])) {
     best = Math.max(best, await cpuForcePlay(engine, pi, n, heroIdx));
   }
