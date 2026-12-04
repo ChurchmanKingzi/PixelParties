@@ -13603,7 +13603,7 @@ async function doConfirmPotion(room, pi, { selectedIds }) {
         // Support Zone liegt (Dark Gear & alle anderen zielenden Karten).
         await room.engine.gateVorZielen(pi, potionName, selectedIds, validTargets);
         // Darion: ein gewaehltes Equip-Ziel ist ein Platz mit mehreren Karten → nachfragen, welche gemeint ist (wie bei den Zaubern ueber `promptEffectTarget`).
-        await room.engine._disambiguateStackedTargets(pi, validTargets, selectedIds, script.targetingConfig || null);
+        await room.engine._disambiguateStackedTargets(pi, validTargets, selectedIds, _ptConfig || (typeof script.targetingConfig === 'object' ? script.targetingConfig : null));   // ausgewertet (Book of Doom: maxTotal aus dem Gold), nicht die Funktion
         // Als Ruling (Al 26.10., Winged Skeleton): auch die GEWÄHLTEN KREATUREN eines Ziel-Tranks/-Artefakts öffnen das Wahl-Fenster der Kreaturen-Reaktionen (negiert: die Karte ist gespielt, wirkt aber nicht).
         const _kreaturWahl = await room.engine.kreaturenWahlFenster(pi, selectedIds, validTargets, { name: potionName, owner: pi, controller: pi, heroIdx: -1, zone: 'hand' });
         if (_kreaturWahl?.effectNegated) return {};

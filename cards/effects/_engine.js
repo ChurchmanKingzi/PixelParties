@@ -37166,7 +37166,24 @@ this._deathWatch = (this._deathWatchStack || []).length
     const equipObergrenze = Math.min(config?.maxTotal ?? Infinity, config?.maxPerType?.equip ?? (config?.maxTotal != null ? Infinity : 1));
     let zusaetzlich = 0;
     const alice = require('./_alice-shared');
-    for (const id of pickedIds) {
+    // ★ Alices Kreaturen-Stapel (4.12.2026, Als Befund mit Book of Doom): „any number of targets" — der Client kennt nur Plaetze, ein geteilter Platz liess sich
+    // also nur EINMAL anklicken, und die Rueckfrage nahm genau eine Kopie. Erlaubt die Wahl noch weitere Ziele, waehlt der Spieler hier nacheinander mehrere
+    // Kopien (✓ Done); jede weitere wird ein EIGENES Ziel (ID `<Platz>~<Instanz>`, an `validTargets` und `pickedIds` angehaengt), damit jedes Skript sie zaehlt
+    // (Book of Doom: Preis je Ziel) und trifft, ohne `_zusatzInstanzen` kennen zu muessen. Die Schleife laeuft ueber die URSPRUENGLICHE Auswahl.
+    const _ursprung = Array.isArray(pickedIds) ? pickedIds.slice() : [];
+    const _typVon = (pid) => (validTargets || []).find(v => v && v.id === pid)?.type;
+    let _kopienZusatz = 0;
+    const _kopienZusatzTyp = {};
+    const _kopienPlatz = (t) => {
+      if (!config || this.isCpuPlayer?.(playerIdx)) return 1;   // CPU: plant je Platz, bleibt bei einer Kopie
+      // Regeln, die eine zweite Kopie desselben Platzes nicht sicher erlauben, lassen es bei EINER Kopie.
+      if (config.uniqueBy || config.sameBy || config.maxBudget != null || config.maxNonOwnSupport != null) return 1;
+      const gesamt = config.maxTotal != null ? config.maxTotal - _ursprung.length - zusaetzlich - _kopienZusatz : Infinity;
+      const typCap = config.maxPerType?.[t.type];
+      const typ = typCap != null ? typCap - _ursprung.filter(pid => _typVon(pid) === t.type).length - (_kopienZusatzTyp[t.type] || 0) : (config.maxTotal != null ? Infinity : 0);
+      return 1 + Math.max(0, Math.min(gesamt, typ));
+    };
+    for (const id of _ursprung) {
       const t = (validTargets || []).find(v => v && v.id === id);
       if (!t || t.type !== 'equip' || t._eigeneStapelWahl) continue;   // W20b: Dark Deepsea God fragt den Stapel selbst (Teilauswahl)
       // Darion: ein PLATZ-Ziel (Zonenwahl fuer ein NEUES Equip: ohne Karte, `cardName: ''`) meint den Platz, nicht eine Karte des Stapels — keine Rueckfrage „welches Equip?".
@@ -37218,6 +37235,30 @@ this._deathWatch = (this._deathWatchStack || []).length
         continue;
       }
 
+      const _wahlKopien = stack.filter(i => !i.counters?.untargetable_all);
+      const _platzK = Math.min(_kopienPlatz(t), _wahlKopien.length);
+      if (_platzK > 1) {
+        const gew = await require('./_equip-stack-shared').waehleMehrere(this, playerIdx, _wahlKopien, {
+          title: t.cardName || stack[0].name,
+          description: `This zone is shared — choose the copies you want to target (up to ${_platzK}), then press Done.`,
+          mindestens: 1, hoechstens: _platzK,
+          beschreibeFn: (eng, i) => alice.describeInstance(eng, i),
+        });
+        t.cardInstance = gew[0] || stack[stack.length - 1];
+        t._cardInstance = t.cardInstance;
+        t.cardName = t.cardInstance.name;
+        this._merkeStapelWahl(t);
+        for (const inst of gew.slice(1)) {
+          const kopie = { ...t, id: `${t.id}~${inst.id}`, cardInstance: inst, _cardInstance: inst, cardName: inst.name, _stapelKopie: true };
+          delete kopie._erlaubteInstanzen;
+          validTargets.push(kopie);
+          pickedIds.push(kopie.id);
+          this._merkeStapelWahl(kopie);
+          _kopienZusatz++;
+          _kopienZusatzTyp[t.type] = (_kopienZusatzTyp[t.type] || 0) + 1;
+        }
+        continue;
+      }
       const choice = await this.promptGeneric(playerIdx, {
         type: 'instancePick',
         title: t.cardName || stack[0].name,
