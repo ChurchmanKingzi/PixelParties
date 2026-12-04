@@ -7227,7 +7227,7 @@ function RarityLayer({ card, rarity, animated, werte, reduced }) {
   useEffect(() => {
     const el = ref.current, fx = window.PpRarityFx;
     if (!el || !card || !fx || !fx.available(rarity)) return undefined;
-    const variant = werte ? { hp: werte.hp, noHp: werte.noHp, noAtk: werte.noAtk, lv: werte.lv, kost: werte.kost } : undefined;
+    const variant = werte ? { hp: werte.hp, noHp: werte.noHp, noAtk: werte.noAtk, lv: werte.lv, lvHoch: werte.lvHoch, kost: werte.kost } : undefined;
     const inst = fx.attach(el, { card, rarity, animated: !!animated, reduced: !!reduced && !animated, variant });
     return () => inst.destroy();
   }, [name, rarity, !!animated, !!reduced, wk]);

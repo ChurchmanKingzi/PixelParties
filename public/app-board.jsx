@@ -429,7 +429,20 @@ function ZaehlZahl({ wert }) {
 }
 window.ZaehlZahl = ZaehlZahl;
 
-function BoardCard({ cardName, faceDown, flipped, label, hp, maxHp, atk, hpPosition, style, noTooltip, skins, tooltipCardOverride, tooltipDarunter, tooltipDarunterTitel, inheritedEffects, copiedHeroes, revealTooltipWhenFaceDown, abilities, orbs, effectiveLevel, stampBonus, showLevelBadge, handLevel, handCost, handNotes, abilityLevel, liveCounters, rarity: rarityProp, children }) {
+/**
+ * Aktuelle Stufe einer Kreatur auf dem Brett: gedrucktes Level (oder `_cardDataOverride.level` der Token) + `cc.level` (Aenderungen, Zugende-Erhoehungen) + Lethe-Stempel.
+ * `aufKarte`: das Kartenbild druckt die Stufe selbst (Kartendaten mit Level, kein Override) — dann steht die aktuelle Stufe AUF der Karte (`BoardCard boardLevel`: gruen = erhoeht,
+ * rot = verringert, sonst weiss) und das Abzeichen `.creature-level` entfaellt. Ohne gedruckte Stufe (Biomancy-Token & Co.) bleibt das Abzeichen.
+ */
+function ppKreaturStufe(cc, cardName) {
+  const delta = cc?.level || 0, lethe = cc?._letheLevelBonus || 0, ov = cc?._cardDataOverride?.level;
+  const gedruckt = CARDS_BY_NAME[cardName]?.level;
+  const basis = ov != null ? ov : (gedruckt || 0);
+  const gesamt = basis + delta + lethe;
+  const aufKarte = gedruckt != null && ov == null;
+  return { gesamt, lethe, delta, ov, aufKarte, boardLevel: aufKarte && Math.max(0, gesamt) !== gedruckt ? Math.max(0, gesamt) : undefined };
+}
+function BoardCard({ cardName, faceDown, flipped, label, hp, maxHp, atk, hpPosition, style, noTooltip, skins, tooltipCardOverride, tooltipDarunter, tooltipDarunterTitel, inheritedEffects, copiedHeroes, revealTooltipWhenFaceDown, abilities, orbs, effectiveLevel, stampBonus, showLevelBadge, boardLevel, handLevel, handCost, handNotes, abilityLevel, liveCounters, rarity: rarityProp, children }) {
   const card = faceDown ? null : CARDS_BY_NAME[cardName];
   // Rarity der Karteninstanz (Prop vor card.rarity; Test-Schalter ?rarity=… vor beidem). Auf dem Brett und in der Hand nur als Standbild (CardFoil, FoilBrettContext).
   const rar = faceDown ? 'common' : ppRarityOf(card, rarityProp);
@@ -445,6 +458,8 @@ function BoardCard({ cardName, faceDown, flipped, label, hp, maxHp, atk, hpPosit
   const bildParams = [];
   if (ohneGedruckt.length) bildParams.push('ohne=' + ohneGedruckt.join(','));
   if (handLevel != null) bildParams.push('lv=' + handLevel);
+  // Kreatur auf dem Brett: die AKTUELLE Stufe steht auf der Karte selbst (gruen = erhoeht, rot = verringert, sonst weiss) — kein eigenes Abzeichen mehr. `boardLevel` kommt nur bei Abweichung vom Druck.
+  else if (boardLevel != null) bildParams.push('lv=' + boardLevel, 'lvh=1');
   if (handCost != null) bildParams.push('kost=' + handCost);
   // Ability auf dem Brett (Als Vorgabe 13.10.): die Box der aktuellen Stufe (1–3) ist hervorgehoben, die anderen beiden sind grau.
   // Der Renderer wendet das nur auf Faehigkeitskarten mit drei Stufen an; bei allen anderen Karten bleibt es ohne Wirkung.
@@ -538,9 +553,10 @@ function BoardCard({ cardName, faceDown, flipped, label, hp, maxHp, atk, hpPosit
         }, window.LONG_PRESS_MS || 400);
       }}>
       <CardFoil card={card} rarity={rar} skin={window.skinOfUrl ? window.skinOfUrl(imgUrl) : null}
-        werte={(ohneGedruckt.length || handLevel != null || handCost != null) ? {
+        werte={(ohneGedruckt.length || handLevel != null || boardLevel != null || handCost != null) ? {
           noHp: ohneGedruckt.includes('hp') || undefined, noAtk: ohneGedruckt.includes('atk') || undefined,
-          lv: handLevel != null ? handLevel : undefined, kost: handCost != null ? handCost : undefined } : null} />
+          lv: handLevel != null ? handLevel : (boardLevel != null ? boardLevel : undefined), lvHoch: (handLevel == null && boardLevel != null) || undefined,
+          kost: handCost != null ? handCost : undefined } : null} />
       {faceDown ? (
         <img src="/cardback.png" style={{ width: '100%', height: '100%', objectFit: 'cover' }} draggable={false} />
       ) : imgUrl ? (
@@ -36417,6 +36433,7 @@ function AttachableCreatureCard({ creatureName, attachedHero, mimicCreature, sha
       style={{ position: 'relative', width: '100%', height: '100%' }}
       {...hoverProps}>
       <BoardCard {...boardCardProps} cardName={showName}
+        {...(hovered ? { boardLevel: undefined } : null)}
         {...(hovered && overlayRarity !== undefined ? { rarity: overlayRarity } : null)}
         {...(darunter ? { tooltipDarunter: darunter, tooltipDarunterTitel: 'Also treated as a Hero' } : null)} />
       {!hovered && overlay && (
@@ -59937,6 +59954,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                             creatureName={cards[0]}
                             attachedHero={cc.attachedHero}
                             rarity={rarCards[0] || undefined}
+                            boardLevel={ppKreaturStufe(cc, cards[0]).boardLevel}
                             hp={curHp} maxHp={mHp} hpPosition="creature"
                             skins={gameSkins} style={creatureStyle}
                             tooltipCardOverride={tooltipOverride}
@@ -59966,6 +59984,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                                 creatureName={cards[0]}
                                 nestedUnder={cc._nestedUnder}
                                 rarity={rarCards[0] || undefined}
+                                boardLevel={ppKreaturStufe(cc, cards[0]).boardLevel}
                                 hp={curHp} maxHp={mHp} hpPosition="creature"
                                 skins={gameSkins} style={creatureStyle}
                                 tooltipCardOverride={tooltipOverride}
@@ -59983,6 +60002,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                             creatureName={cards[0]}
                             mimicCreature={cc._effectOverride}
                             rarity={rarCards[0] || undefined}
+                            boardLevel={ppKreaturStufe(cc, cards[0]).boardLevel}
                             hp={curHp} maxHp={mHp} hpPosition="creature"
                             skins={gameSkins} style={creatureStyle}
                             tooltipCardOverride={tooltipOverride}
@@ -60036,7 +60056,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                         })();
                         return <>
                           <BoardCard cardName={cards[0]} rarity={rarCards[0] || undefined} hp={curHp} maxHp={mHp} hpPosition="creature" skins={gameSkins} style={_fremdRing ? { ...(creatureStyle || {}), ..._fremdRing } : creatureStyle} tooltipCardOverride={tooltipOverride} inheritedEffects={cc?._inheritedEffects} liveCounters={window.ppZaehlerListe ? window.ppZaehlerListe(cc) : undefined}
-                            effectiveLevel={_effLvl} stampBonus={_letheBonus} />
+                            effectiveLevel={_effLvl} stampBonus={_letheBonus} boardLevel={ppKreaturStufe(cc, cards[0]).boardLevel} />
                           {_figur}
                         </>;
                       })()
@@ -60097,6 +60117,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                       const letheBonus = cc?._letheLevelBonus || 0;
                       const overrideLvl = cc?._cardDataOverride?.level;
                       if (delta === 0 && letheBonus === 0 && overrideLvl == null) return null;
+                      // Das Kartenbild zeigt die aktuelle Stufe selbst (grün/rot/weiß, `ppKreaturStufe`) — nur Kreaturen ohne gedruckte Stufe (Token) behalten das Abzeichen.
+                      if ((cards.length === 1 || cc?._nestedUnder) && ppKreaturStufe(cc, cards[0]).aufKarte) return null;   // Einzelkreatur-Zweig (die Stapel-Karten zeigen nur das Abzeichen)
                       const topName = cards[cards.length - 1];
                       const baseLvl = overrideLvl != null
                         ? overrideLvl
