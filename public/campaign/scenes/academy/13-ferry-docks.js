@@ -902,6 +902,7 @@ scene("bungalow_seven_first", {
     },
     {
       duel: "bed_duel",
+      arena: "bettdecke",
       opponent: "nathan",
       opponentName: "Nathan Whisper",
       mustWin: false,
