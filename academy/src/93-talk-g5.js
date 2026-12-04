@@ -264,6 +264,11 @@ TALK("ophelia", "day2", {
         "\"Then read the Charter. It's eleven pages. I'll know if you didn't.\"",
         N("She won't. She looks as if she would."),
       ] },
+      { text: "\"Did you read your sister's line on the board as well, or only everyone else's?\"", steps: [
+        N("Her jaw sets. For a second she looks exactly like somebody who has been caught standing in a doorway."),
+        "\"I read the board. All of it. I said that.\" Flat. \"If you've something to say about Victoria, say it to Victoria.\"",
+        AFF("ophelia", -1, "You needled her about her sister."),
+      ] },
     ] },
   ],
   again: ["\"I'm not hovering. I'm standing. There's a difference and I'm on the right side of it.\""],
@@ -482,7 +487,6 @@ TALK("cati", "day2", {
       ] },
       { text: "\"Busy morning?\"", steps: [
         "\"Board mornings are the worst for post. Everybody comes to look, nobody comes to send.\" She stamps something with feeling. \"First outgoing sack goes down tomorrow on the boat. Eight sharp.\"",
-        AFF("cati", 1, "You asked about her morning."),
       ] },
       { text: "\"Who writes to you, then? Your mom?\"", steps: [
         "\"Some of them write.\" Quick, and then nothing at all. She turns to the next pigeonhole and sorts it twice. \"Next question, pet.\"",
@@ -548,6 +552,10 @@ TALK("cati", "club_fair", {
       { text: "\"Which club gets the most post?\"", steps: [
         "\"The Top Deck. Fan mail, complaints, and one parcel a week that ticks. Bex says it's a clock.\" A grin. \"I weigh it very carefully.\"",
       ] },
+      { text: "\"Cheating's still cheating, whatever you call it.\"", steps: [
+        "\"Ha. Spoken like somebody who's never sat four hours on a wet net.\" The grin thins. \"Don't come to net-whist, then. They'd eat you, and I'd have to watch.\"",
+        AFF("cati", -1, "You called her island's game plain cheating."),
+      ] },
     ] },
   ],
   again: ["\"Watch their thumbs. That's lesson one.\""],
@@ -596,6 +604,11 @@ TALK("cati", "town", {
       ] },
       { text: "\"Limpets?\"", steps: [
         "\"Your loss, landlubber. More for me.\"",
+      ] },
+      { text: "\"I'm not eating anything that clings to rocks.\"", steps: [
+        "\"Clings! It doesn't cling, it holds on. There's a difference, and you'd know it if you'd ever been on a boat in a gale.\"",
+        N("She eats the next one at you, pointedly, and turns back to the stall."),
+        AFF("cati", -1, "You turned your nose up at her favorite food."),
       ] },
     ] },
     { when: (s) => !HERE("cati", "market")(s), say: "cati", text: "\"Saturday post's in. Half of it's for Rare Hall, as ever. Off you go to town, Wildcard. The carts leave on the hour.\"" },
@@ -772,6 +785,11 @@ TALK("saoirse", "club_fair", {
         "\"Good catch. That's a point in your favor. I don't keep the points, mind.\"",
         AFF("saoirse", 1, "You asked for an apple instead of a team place."),
       ] },
+      { text: "\"Then put a word in for me with the captain.\"", steps: [
+        N("She takes a long bite of the apple and chews it all the way through before she answers."),
+        "\"No, pet. Nobody puts a word in. That's rather the point.\" Still friendly; a little less warm. \"Ask me for an apple, you'll get one. Ask me for a seat, you'll get this look.\"",
+        AFF("saoirse", -1, "You tried to use her to get onto the team."),
+      ] },
     ] },
   ],
   again: ["\"No sheet, pet. Nothing to sign. Go and enjoy the sun.\""],
@@ -940,6 +958,12 @@ TALK("priya", "day2", {
         LEARN("priya_like_4"),
         AFF("priya", 1, "You called it as you saw it."),
       ] },
+      { text: "\"Maybe Willas is just better than you.\"", steps: [
+        N("Nothing moves in her face. Her hand closes, very slowly, at her side."),
+        "\"Maybe.\" Level. \"Then he can show me across a table. Nobody has asked him to.\"",
+        "\"Training's at three. Watch from the stands; it's what they're for.\"",
+        AFF("priya", -2, "You told her Willas might simply be better."),
+      ] },
     ] },
   ],
   again: ["\"Vance.\" A nod. \"Training's at three. The stands are open.\""],
@@ -1000,6 +1024,12 @@ TALK("priya", "bonfire", {
         LEARN("priya_like_7"),
         AFF("priya", 1, "You offered her something for no reason at all."),
       ] },
+      { text: "\"You keep looking at Rana. Go and talk to her, then.\"", when: MET_("rana"), steps: [
+        N("Priya's eyes come back from the sea and settle on you. They are not warm."),
+        "\"I was looking at the fire.\" A breath. \"Good night.\"",
+        N("She leaves the edge of the light the way she does everything: straight-backed, on time, without hurry."),
+        AFF("priya", -1, "You pushed her about Rana."),
+      ] },
       { text: "\"Come and sit down.\"", steps: ["\"I'm fine where I am.\" She stays at the edge of the light, but she stays."] },
     ] },
     { when: (s) => !HERE("priya", "fire")(s), say: "priya", text: "\"I left the fire at nine. Bed at ten, range at six. A fire doesn't change the timetable.\"" },
@@ -1024,6 +1054,11 @@ TALK("priya", "town", {
         AFF("priya", 2, "You asked her along for no reason at all."),
       ] },
       { text: "\"Fair enough.\"", steps: ["\"Fair.\""] },
+      { text: "\"Do you ever do anything that isn't training?\"", steps: [
+        "\"Sleep.\" Not a joke. \"Eat. Both are training as well, if you do them properly.\"",
+        N("She looks at you as if you had asked whether she ever does anything that isn't breathing, and found the question slightly rude."),
+        AFF("priya", -1, "You made her timetable sound like a flaw."),
+      ] },
     ] },
   ],
   again: ["\"Breath. Anchor. Release.\" To the mirror, or the target, or to you."],
@@ -1098,6 +1133,12 @@ TALK("wren", "post_placement", {
       { text: "\"What are you working on?\"", steps: [
         "\"The puppet. Still.\" She points at a sketch: a little wooden figure with its strings drawn very faintly. \"It doesn't know yet. When it finds out, it should feel like you found out too.\"",
         LEARN("wren_x_puppet_design"),
+      ] },
+      { text: "\"Cutting out paper cards? Isn't that a bit childish?\"", steps: [
+        N("Wren's scissors stop. She looks at the three crooked rectangles, then at you, as if you were a card whose cost she had got wrong."),
+        "\"Childish is a feeling too.\" Quietly. \"A useful one. You don't have to have it.\"",
+        N("She turns back to the board and doesn't hum."),
+        AFF("wren", -1, "You called her cut-out cards childish."),
       ] },
       { text: "Leave her to the board.", steps: [N("She hums you out without looking round. The LOUD card stays pinned in the middle of everything.")] },
     ] },
@@ -1183,6 +1224,11 @@ TALK("wren", "bonfire", {
     { when: (s) => s.minutes < 1020, say: "wren", text: "\"Was there a fire last night? The window was orange. I drew it. It came out as a card that costs zero and burns your hand.\"" },
     { when: H(17, 24), choice: [
       { text: "\"Come down to it.\"", steps: ["\"Mm. Loud.\" She weighs it honestly. \"Next one. Bring me back a marshmallow and tell me how the fire felt. Not looked. Felt.\"", LEARN("wren_dislike_6")] },
+      { text: "\"It's a bonfire, not an eruption. You should get out of this lab more.\"", steps: [
+        "\"Mm.\" She keeps drawing. \"Everybody says that. Nobody says where to.\"",
+        N("The glow on her paper gets a little colder. She doesn't look up again."),
+        AFF("wren", -1, "You told her to get out of the lab more."),
+      ] },
       { text: "Leave her to it.", steps: [N("She doesn't notice you go. On the way out you see she has drawn the glow from the window three times, each one warmer.")] },
     ] },
   ],
@@ -1214,6 +1260,10 @@ TALK("wren", "week2", {
     { choice: [
       { text: "\"Which half is usually true?\"", steps: ["\"The half you'd least expect.\" She stops cutting. \"That's not a riddle. It's just how he is.\""] },
       { text: "\"Will you be there?\"", steps: ["\"I'm always there. I put the kettle on. Nobody else knows which kettle.\"", LEARN("wren_x_story_hour_kettle")] },
+      { text: "\"Half-true stories? Sounds like a waste of a Monday.\"", steps: [
+        "\"It's a waste of a Monday the way a kettle is a waste of water.\" She frowns at her own sentence, and lets it stand. \"Don't come, then. I'll still put the kettle on. It isn't for you.\"",
+        AFF("wren", -1, "You dismissed the Founder's Story Hour."),
+      ] },
     ] },
   ],
   again: ["\"Which half. Remember.\""],
@@ -1352,6 +1402,11 @@ TALK("shirin", "town", {
         AFF("shirin", 1, "You played pick-up basketball with her."),
       ] },
       { text: "\"Not today.\"", steps: ["\"Next Saturday, then. I'll still be terrible. That's a promise.\""] },
+      { text: "\"If you're terrible, why bother?\"", steps: [
+        "\"Because it's fun?\" She bounces the ball once, baffled. \"Okay — so what do we know? We know you'd rather be good than have fun. That's allowed. It's just a bit sad.\"",
+        N("She turns back to the court and calls for a fourth again, louder."),
+        AFF("shirin", -1, "You asked why she bothers if she's terrible."),
+      ] },
     ] },
     { when: AND((s) => !HERE("shirin", "hoops")(s), PLAN("shirin", "gym")), say: "shirin", text: "\"Weekend nights the gym is mine and the hoop's. We have an understanding. It lets me miss.\"" },
     { when: AND((s) => !HERE("shirin", "hoops")(s), PLAN("shirin", "gym")), ...LEARN("shirin_5") },
@@ -1381,7 +1436,6 @@ TALK("shirin", "week2", {
       ] },
       { text: "\"Who uses the desk most?\"", steps: [
         "\"First-years from the Commons, by a mile. Your row asks better questions than the Tower.\" A grin. \"Don't tell the Tower. They'd start asking, and they'd be insufferable about it.\"",
-        AFF("shirin", 1, "You asked about the desk."),
       ] },
       { text: "\"Must be rough, tutoring people who'll overtake you.\"", steps: [
         "\"Rough.\" She laughs; it doesn't quite land. \"Don't feel sorry for me, love. I have forty points of attendance to frighten people with.\"",
@@ -1477,6 +1531,11 @@ TALK("imara", "classes", {
         "\"Treasure Chest. Everybody plays it, nobody counts what it costs them in tempo. I have a spreadsheet.\" She pauses. \"Dom has a better one. Don't tell him I said so.\"",
       ] },
       { text: "\"Show me the ledger?\"", steps: ["\"No.\" Pleasantly, immediately. \"You may see your own line. Nobody sees anybody else's. That's the whole trick.\"", LEARN("imara_5")] },
+      { text: "\"Nobody cares what a card costs as long as it wins.\"", steps: [
+        "\"Everybody cares. They just call it 'losing'.\" She doesn't look up from the column. \"I'll put you down as a no.\"",
+        N("She draws a short, neat line under something. You have a feeling it is you."),
+        AFF("imara", -1, "You waved off her life's work."),
+      ] },
     ] },
   ],
   again: ["\"Better. Still wrong.\" She's talking to the column, not to you."],
@@ -1531,6 +1590,10 @@ TALK("imara", "week2", {
         AFF("imara", 1, "You tried to make her stop counting."),
       ] },
       { text: "\"I'll look at the slips.\"", steps: ["\"Look today. The good ones go by noon, and the bad ones are always Chuck.\""] },
+      { text: "\"A budgeted birthday cake. That's the saddest thing I've heard all week.\"", when: (s) => s.day <= 9 && !!s.flags["met_teobalt"], steps: [
+        "\"It's a very happy cake. It has a line of its own.\" The pen stops. \"The sad cake is the one nobody planned for. Somebody always pays for that one.\"",
+        AFF("imara", -1, "You laughed at her budgeted cake."),
+      ] },
     ] },
   ],
   again: ["\"Receipts!\""],
@@ -1691,6 +1754,11 @@ TALK("thandi", "town", {
         AFF("thandi", 1, "You came to choir as you said you would."),
       ] },
       { text: "Listen from the back.", steps: [N("You sit at the back. It's surprisingly good, and Thandi, who conducts with one hand and holds the book with the other, looks at you exactly once, approving.")] },
+      { text: "Slip out halfway through.", steps: [
+        { time: 20 },
+        N("You leave between run-throughs. The door is louder than you meant it to be, and Thandi's conducting hand stops for exactly one beat."),
+        AFF("thandi", -1, "You walked out of choir halfway through."),
+      ] },
     ] },
     { when: (s) => !HERE("thandi", "gate")(s) && !HERE("thandi", "choir")(s), say: "thandi", text: "\"Everyone back from town who said they'd be back. I've checked twice. It's a good feeling, and I'm allowed one a week.\"" },
   ],
@@ -1731,9 +1799,13 @@ TALK("thandi", "week2", {
       ] },
       { text: "\"Anything coming up I should know about?\"", steps: [
         (s) => s.day <= 9 ? "\"Judge Circle on Monday at seven, the Top Deck premiere on Tuesday. She'll want to watch the premiere; it runs past eight. I'll say no.\" The pen does not move. \"Write that down.\"" : "\"The Founder's Story Hour starts on the fifteenth, Monday afternoons in his workshop. She'll want to go. It ends before eight. I'll say yes.\"",
-        AFF("thandi", 1, "You asked her what was coming."),
       ] },
       { text: "\"It'll last.\"", steps: ["\"That's what everybody says in week two.\" The smile arrives late, as her jokes do. \"I'd like you to be right.\""] },
+      { text: "\"Must be dull, babysitting a whole tower.\"", steps: [
+        N("The pen stops."),
+        "\"It isn't babysitting. It's keeping a promise to a great many parents at once.\" The smile doesn't come this time, late or otherwise. \"Write that down, if you like. I'd rather you didn't say it again.\"",
+        AFF("thandi", -1, "You called her wardenship babysitting."),
+      ] },
     ] },
   ],
   again: ["\"Back by when?\""],
@@ -1805,6 +1877,11 @@ TALK("pilar", "day2", {
         "\"Thank you so much.\"",
       ] },
       { text: "\"Sounds like a lot of work.\"", steps: ["\"It is.\" Off the clipboard for half a second. \"Nobody says that. Thank you.\" Back on. \"Fair! Tomorrow!\"", LEARN("pilar_like_8")] },
+      { text: "\"Does anybody actually read the notices?\"", steps: [
+        "\"Everybody reads them!\" Bright, instantly. \"Most people. The first line. Trust me, it's beautiful.\"",
+        N("The smile holds; something behind it doesn't. You have the feeling you have just become a number she will think about at two in the morning."),
+        AFF("pilar", -1, "You asked whether anyone reads her notices."),
+      ] },
     ] },
   ],
   again: ["\"Tomorrow! Two-thirty! Bring friends!\""],
@@ -1833,6 +1910,11 @@ TALK("pilar", "club_fair", {
         AFF("pilar", 1, "You asked what she really thinks."),
       ] },
       { text: "\"Nice work.\"", steps: ["\"The work, or the smile?\" She waits. \"People always mean the smile.\"", LEARN("pilar_like_3")] },
+      { text: "\"You smile a lot. Is any of it real?\"", steps: [
+        "\"All of it.\" Without a flicker. \"Every single one. Next!\"",
+        N("She is already talking to somebody behind you. The clipboard does not come down again."),
+        AFF("pilar", -2, "You called her smile fake to her face."),
+      ] },
     ] },
   ],
   again: ["\"Beautiful! Next!\""],
@@ -1899,6 +1981,11 @@ TALK("pilar", "week2", {
       { text: "\"You and Bex don't get on?\"", when: (s) => s.day <= 9, steps: ["\"We started the stream together.\" Bright again, instantly. \"Now we compete for every story. It's very healthy. Trust me.\"", LEARN("pilar_5")] },
       { text: "\"Is the show worth going to?\"", steps: ["\"Doors at half past six, on air at seven, studio audience.\" Bright, instantly. \"I'll be at the back with a clipboard, pretending I'm not counting. Trust me, it's beautiful.\""] },
       { text: "\"I'll read the bulletin.\"", steps: ["\"Read the bottom line. That's the only one I'm proud of. Nobody ever gets that far.\""] },
+      { text: "\"I'll skip the bulletin. Bex's stream is funnier anyway.\"", when: (s) => s.day <= 9, steps: [
+        "\"Is it!\" Bright, instantly, and a little too loud. \"Wonderful. Healthy competition. I'll tell her you said so.\" A beat. \"I won't.\"",
+        N("She writes something on the clipboard and underlines it twice."),
+        AFF("pilar", -1, "You said Bex's stream was funnier."),
+      ] },
     ] },
   ],
   again: ["\"Read the bottom line!\""],
@@ -1976,7 +2063,6 @@ TALK("octavia", "day2", {
       ] },
       { text: "\"Who's running for first-year rep?\"", steps: [
         "\"Nominations open tomorrow at the fair; the ballot is in the second week.\" She turns a page. \"I expect a Mr. Pryce. I expect a great many forms in triplicate.\"",
-        AFF("octavia", 1, "You asked about the council's business."),
       ] },
     ] },
   ],
@@ -2007,6 +2093,11 @@ TALK("octavia", "club_fair", {
         "\"The council.\" A pause. \"That was a joke. I'm told one recognizes them by the pause.\"",
       ] },
       { text: "\"You don't like the captain?\"", steps: ["\"She is the one person on this island I've never needed to manage.\" She closes the folio. \"That's the highest thing I say about anybody.\"", LEARN("octavia_x_on_lilia")] },
+      { text: "\"Does the council actually do anything, or does it just stamp things?\"", steps: [
+        "\"It stamps things.\" No change in her voice at all. \"Everything you have eaten, slept in or played on this week was stamped first. Noted.\"",
+        N("She writes something in the folio. It is one word long."),
+        AFF("octavia", -1, "You called the council a rubber stamp."),
+      ] },
     ] },
   ],
   again: ["\"Noted.\""],
@@ -2117,6 +2208,10 @@ TALK("dom", "day2", {
         AFF("dom", 1, "You asked for the honest number and took it."),
       ] },
       { text: "\"I'll play whoever.\"", steps: ["\"That is a strategy.\" A pause, exactly long enough. \"It is not a good one.\""] },
+      { text: "\"Do you ever say anything that isn't a statistic?\"", steps: [
+        "\"Occasionally. It is usually less accurate.\" He doesn't look up from the tablet. \"You asked a question with no data in it. I have answered it with none.\"",
+        AFF("dom", -1, "You mocked his numbers."),
+      ] },
     ] },
   ],
   again: ["\"Bottom of the window. Not the top.\""],
@@ -2163,6 +2258,11 @@ TALK("dom", "club_fair", {
         NOTE("dom", "Disagrees with exactly one of the captain's decisions."),
         LEARN("dom_x_one_disagreement"),
       ] },
+      { text: "\"Invite-only. So it's a clique with a tablet.\"", steps: [
+        N("He adjusts his glasses. It takes slightly longer than usual."),
+        "\"It is a team with a captain. A clique doesn't publish its losses.\" A tap on the tablet. \"I'll file that remark under 'optimism' as well.\"",
+        AFF("dom", -1, "You called the Battle Team a clique."),
+      ] },
     ] },
   ],
   again: ["\"Filed.\""],
@@ -2180,6 +2280,11 @@ TALK("dom", "bonfire", {
         AFF("dom", 1, "You invited him down to the bonfire."),
       ] },
       { text: "Leave him to the problem.", steps: ["\"White to play and mate in three.\" Absently, to the tablet. \"I've had it for two days. Good night, Vance.\""] },
+      { text: "\"Nobody invited you, then.\"", steps: [
+        "\"Nobody needed to. It was all dorms. I said that.\"",
+        N("He goes back to the problem. The tablet's light makes his face look a very long way from the fire."),
+        AFF("dom", -1, "You rubbed it in that nobody asked him."),
+      ] },
     ] },
   ],
   again: ["\"Mate in three. Still.\""],
@@ -2334,6 +2439,11 @@ TALK("kenji", "bonfire", {
         AFF("kenji", 1, "You tried to drag him outside."),
       ] },
       { text: "\"Good luck with the scrim.\"", steps: ["\"Luck's for people who don't log.\" A beat. \"Thanks, though.\""] },
+      { text: "\"All night on a queue. Don't you have a life?\"", steps: [
+        "\"This is it.\" He doesn't take the headphones off. \"It's a good one. Ask me again when you've seen the top fifty.\"",
+        N("He queues. The conversation is over; the game has started."),
+        AFF("kenji", -1, "You asked him if he has a life."),
+      ] },
     ] },
   ],
   again: ["\"Ten minutes. Then I queue.\""],
@@ -2349,6 +2459,11 @@ TALK("kenji", "town", {
         N("He seems to wait for an answer. Then he queues again before you can give one."),
       ] },
       { text: "\"How's the streak?\"", steps: ["\"Eleven. Twelve.\" A click. \"Eleven.\""] },
+      { text: "\"A streak can't be that important.\"", steps: [
+        N("He takes one headphone off for the first time all conversation, only to look at you properly."),
+        "\"Eleven.\" He puts it back on. \"Twelve, if you go.\"",
+        AFF("kenji", -1, "You told him his streak didn't matter."),
+      ] },
     ] },
   ],
   again: ["\"Streak. Talk later.\""],
@@ -2368,6 +2483,10 @@ TALK("kenji", "week2", {
     { choice: [
       { text: "\"I'm watching her.\"", steps: ["\"Good. GG.\" From Kenji, that is practically a medal.", AFF("kenji", 1, "You treat Rana as a real player."), LEARN("kenji_like_5")] },
       { text: "\"Fifty-one from sixty-three is good.\"", steps: ["\"It's good for a person.\" He doesn't elaborate."] },
+      { text: "\"Rana? I'll worry about her when she's in the top twenty.\"", steps: [
+        "\"Then you'll worry late.\" He doesn't look up. \"Everybody will. GG in advance.\"",
+        AFF("kenji", -1, "You wrote Rana off."),
+      ] },
     ] },
   ],
   again: ["\"Watch Rana.\""],
