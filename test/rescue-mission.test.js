@@ -35,9 +35,9 @@ const ctxFuer = (e, gs, wahl) => ({ _engine: e, cardOwner: 0, cardController: 0,
 
 test('Skript-Vertrag: Reaction ohne Auslöser → proaktiv, Zusatzaktion-frei; Kartentext', () => {
   assert.equal(S.proactivePlay, true);
-  // Kein `isReaction`: ohne `reactionCondition` hieße das „reagiert auf ALLES" — das Kettenfenster (`_engine`, `script.isReaction`) böte die Karte (und die CPU spielte sie) auch ohne Ziel an.
-  assert.ok(!S.isReaction);
-  assert.ok(!S.reactionCondition);
+  // `isReaction` nur MIT `reactionCondition`: ohne sie hieße das „reagiert auf ALLES" — das Kettenfenster (`_engine`, `script.isReaction`) böte die Karte auch ohne Ziel an.
+  assert.equal(S.isReaction, true);
+  assert.equal(typeof S.reactionCondition, 'function');
   assert.equal(S.takesControlOfTargets, true);
   const cd = require('../data/cards.json');
   const k = (cd.cards || cd).find(c => c.name === CARD);
@@ -106,9 +106,6 @@ test('Regression: ohne gestohlenes Ziel weder spielbar noch im Kettenfenster anb
   const { e, gs } = neu({ eigeneKreatur: true });
   gs.players[0].abilityZones[0][0] = ['Fighting'];
   e._trackCard('Fighting', 0, 'ability', 0, 0);
-  const { loadCardEffect } = require('../cards/effects/_engine');
-  const sc = (loadCardEffect || (() => null))(CARD) || S;
-  assert.ok(!sc.isReaction, 'das Kettenfenster fragt nur Karten mit isReaction');
   assert.equal(e.validateActionPlay(0, CARD, 0, 0, ['Attack']), null, 'ohne Ziel lehnt das autoritative Tor die Karte ab');
   // Mit Ziel: spielbar
   const mit = neu({ gestohlenerHeld: true });
@@ -116,4 +113,50 @@ test('Regression: ohne gestohlenes Ziel weder spielbar noch im Kettenfenster anb
   mit.e._trackCard('Fighting', 0, 'ability', 0, 0);
   assert.equal(S.spellPlayCondition(mit.gs, 0, mit.e), true);
   assert.ok(mit.e.validateActionPlay(0, CARD, 0, 0, ['Attack']), 'mit Ziel ist sie spielbar');
+});
+
+// ── Kettenfenster: die (Puzzle-)CPU holt ein gestohlenes Ziel beim Phasenwechsel zurück, ohne Ziel bleibt die Karte still ──
+function cpuAufbau({ gestohlen }) {
+  const leer = () => [[], [], []];
+  const gs = { turn: 3, activePlayer: 0, currentPhase: 2, log: [], players: [
+    { username: 'Mensch', socketId: 's0', hand: [], heroes: [{ name: 'Held', hp: 400, maxHp: 400, statuses: {} }, { name: null, hp: 0 }, { name: null, hp: 0 }],
+      abilityZones: [leer(), leer(), leer()], supportZones: [leer(), leer(), leer()], surpriseZones: [[], [], []], mainDeck: [], discardPile: [], deletedPile: [] },
+    { username: 'CPU', socketId: null, hand: [CARD], heroes: [{ name: 'Cpuheld', hp: 400, maxHp: 400, statuses: {} }, { name: null, hp: 0 }, { name: null, hp: 0 }],
+      abilityZones: [[['Fighting'], [], []], leer(), leer()], supportZones: [leer(), leer(), leer()], surpriseZones: [[], [], []], mainDeck: [], discardPile: [], deletedPile: [] } ] };
+  const e = new GameEngine({ gameState: gs }, null, () => {});
+  e.io = { to: () => ({ emit() {} }), emit() {} };
+  e.sync = () => {}; e._delay = async () => {}; e._broadcastEvent = () => {};
+  e.isPuzzle = true; e._cpuPlayerIdx = 1;
+  e._trackCard('Fighting', 1, 'ability', 0, 0);
+  let kreatur = null;
+  if (gestohlen) {   // Die CPU hat 'Cavalry' beschworen; der Mensch hat sie (Dark Gear) gestohlen: sie liegt auf SEINER Seite
+    gs.players[0].supportZones[0][0] = ['Cavalry'];
+    kreatur = e._trackCard('Cavalry', 0, 'support', 0, 0);
+    kreatur.originalOwner = 1; kreatur.controller = 0;
+  }
+  return { e, gs, kreatur };
+}
+
+test('reactionCondition: nur mit Ziel, nur im Gegnerzug und nur beim Phasenwechsel', () => {
+  const mit = cpuAufbau({ gestohlen: true });
+  const ohne = cpuAufbau({ gestohlen: false });
+  const ph = { eventDesc: 'The phase has ended' };
+  assert.equal(S.reactionCondition(mit.gs, 1, mit.e, ph), true);
+  assert.equal(S.reactionCondition(ohne.gs, 1, ohne.e, ph), false, 'ohne Ziel nie');
+  assert.equal(S.reactionCondition(mit.gs, 1, mit.e, { eventDesc: 'Damage was just dealt' }), false, 'nicht bei jedem Ereignis');
+  mit.gs.activePlayer = 1;
+  assert.equal(S.reactionCondition(mit.gs, 1, mit.e, ph), false, 'im eigenen Zug spielt man sie proaktiv');
+});
+
+test('Puzzle-CPU: Kettenfenster beim Phasenwechsel holt die gestohlene Kreatur zurück', async () => {
+  const { e, gs, kreatur } = cpuAufbau({ gestohlen: true });
+  await e._runReactionWindow(null, 'The phase has ended', 'onPhaseEnd', {});
+  assert.equal(kreatur.controller, 1, 'die CPU kontrolliert die Kreatur wieder');
+  assert.ok(!gs.players[1].hand.includes(CARD), 'Karte gespielt');
+});
+
+test('Puzzle-CPU: ohne gestohlenes Ziel spielt sie Rescue Mission nie', async () => {
+  const { e, gs } = cpuAufbau({ gestohlen: false });
+  await e._runReactionWindow(null, 'The phase has ended', 'onPhaseEnd', {});
+  assert.ok(gs.players[1].hand.includes(CARD), 'Karte bleibt auf der Hand');
 });
