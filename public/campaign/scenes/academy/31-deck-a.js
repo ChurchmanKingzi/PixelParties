@@ -102,7 +102,8 @@ scene("ferry_nathan", {
     { jump: "menu" },
 
     { label: "heard" },
-    { when: (s)=>!s.flags["nathan_inked"], say: "nathan", text: "\"ROWAN! You're Vance, R.! The INK guy on the passenger list! It's all over the ship! You were standing NEXT to me the whole time, and I never — okay. Okay. I'm fine.\"" },
+    { when: (s)=>!s.flags["nathan_inked"] && !!s.flags["nathan_lounge_learned"], say: "nathan", text: "\"ROWAN! I'm still not over the lounge! Vance, R.! The INK guy! The glove guy read you off a LIST, and I'd been standing next to you the whole time. Okay. Okay. I'm fine.\"" },
+    { when: (s)=>!s.flags["nathan_inked"] && !s.flags["nathan_lounge_learned"], say: "nathan", text: "\"ROWAN! You're Vance, R.! The INK guy on the passenger list! It's all over the ship! You were standing NEXT to me the whole time, and I never — okay. Okay. I'm fine.\"" },
     { when: (s)=>!s.flags["nathan_inked"], ...TELL("nathan", "rowan_x_wildcard") },
     { when: (s)=>!!s.flags["nathan_inked"], say: "nathan", text: "\"It got out! It wasn't me! I held it, Rowan, I never told a soul, ask Baylee! Somebody else worked it out, and now everybody's saying it.\"" },
     { when: (s)=>!!s.flags["nathan_inked"], say: "baylee", text: "\"He held it. It was hard to watch.\"" },
@@ -117,7 +118,8 @@ scene("ferry_nathan", {
       ] },
       { text: "\"How did it get out? Do you know?\"", steps: [
         { say: "rowan", text: "\"How did it get out? Do you know?\"" },
-        { say: "nathan", text: "\"No idea! Somebody put the list next to the one guy with no jacket, I guess. That's just detective work. I should've done it! I had the list AND the guy!\"" },
+        { when: (s)=>!s.flags["nathan_lounge_learned"], say: "nathan", text: "\"No idea! Somebody put the list next to the one guy with no jacket, I guess. That's just detective work. I should've done it! I had the list AND the guy!\"" },
+        { when: (s)=>!!s.flags["nathan_lounge_learned"], say: "nathan", text: "\"The glove guy! He put the list next to the one guy with no jacket, in front of EVERYBODY. That's just detective work. I should've done it! I had the list AND the guy!\"" },
         TELL("nathan", "rowan_x_no_jacket"),
         { think: "He is not sorry it is out. He is sorry he was not the one who solved it. It is hard to hold that against him." },
         AFF("nathan", 1, "Asked him straight")
