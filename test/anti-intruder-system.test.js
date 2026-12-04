@@ -221,3 +221,16 @@ test('Erstrunden-Schonung: Creatures des geschützten Spielers sind legale Ziele
   assert.ok(t.events.some(ev => ev.name === 'play_zone_animation' && ev.type === 'anti_intruder_arrows'), 'Animation läuft');
   assert.ok(t.logs.includes('anti_intruder_bounced'));
 });
+
+test('Ziehflug zuerst: die Karte wird sichtbar auf die Hand gesynct und der Flug abgewartet, erst dann wird sie ausgespielt', async () => {
+  const t = neu();
+  const ablauf = [];
+  t.e.sync = () => { ablauf.push(t.gs.players[0].hand.includes(CARD) ? 'sync:in-hand' : 'sync'); };
+  t.e._delay = async (ms) => { ablauf.push('warte:' + ms); };
+  const bc0 = t.e._broadcastEvent;
+  t.e._broadcastEvent = (name, data) => { if (name === 'play_pile_transfer') ablauf.push('spielen'); return bc0(name, data); };
+  await ziehe(t);
+  const iSync = ablauf.indexOf('sync:in-hand'), iSpiel = ablauf.indexOf('spielen');
+  assert.ok(iSync >= 0 && iSpiel > iSync, 'erst Sync mit der Karte auf der Hand, dann Ausspielen: ' + ablauf.join(','));
+  assert.ok(ablauf.slice(iSync, iSpiel).some(x => /^warte:[1-9]\d{2,}$/.test(x)), 'Flug wird abgewartet: ' + ablauf.join(','));
+});

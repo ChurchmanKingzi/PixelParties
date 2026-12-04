@@ -38,6 +38,7 @@
 const CARD_NAME = 'Anti Intruder System';
 const ANIM_MS = 1350;              // Länge der Client-Animation (ENDE in app-board.jsx)
 const LOESCHEN_NACH_MS = 1050;     // so lange sind die Pfeile unterwegs, bevor die Creature das Brett verlässt (Löcher blenden danach aus)
+const ZIEHFLUG_MS = 500;               // Zieh-Animation Deck → Hand (CARD_FLOW_SETTLE_MS der Engine), bevor die Karte ausgespielt wird
 
 /** Gültige Ziele: jede aufgedeckte Creature in einer Support Zone — beide Seiten, ohne Rücksicht auf Unwählbarkeit. */
 function ziele(engine) {
@@ -205,6 +206,10 @@ module.exports = {
       if (!ctx.drawnCard || !ctx.card || ctx.drawnCard.id !== ctx.card.id) return;
       const pi = ctx.playerIdx;
       if (!Number.isInteger(pi) || pi !== ctx.cardOwner) return;
+      // Erst die Zieh-Animation (Deck → Hand) zeigen: die Engine synchronisiert normalerweise erst NACH den Ziehhaken — dann erschiene die Karte nie
+      // sichtbar auf der Hand und löste sofort aus. Sync + Wartezeit für den Flug (CARD_FLOW_SETTLE_MS der Engine), dann erst ausspielen.
+      engine.sync();
+      await engine._delay(ZIEHFLUG_MS);
       await beimZiehen(engine, pi, CARD_NAME);
     },
   },
