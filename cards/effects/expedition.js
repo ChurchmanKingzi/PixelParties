@@ -62,12 +62,12 @@ async function faelligAbarbeiten(engine) {
 
 /**
  * ANSTURM: jede zurückgeschickte Creature rast — als Karte aus dem DECK ihres Besitzers (auch wenn sie dort längst nicht mehr oben liegt) — in kurzer Folge (110 ms Abstand) ins Ziel;
- * jede mit eigenem Pixelart-Aufprall (`udp_land`). Der Client kennt `play_ram_animation` mit `sourceDeck`; der Sprite kommt nach ≈ 267 ms an (Karten-Rückfall: 25 % von RAMM_MS), der Impact wird passend versetzt geschickt
+ * jede mit eigenem Pixelart-Aufprall (`udp_land`). Der Client kennt `play_ram_animation` mit `sourceDeck`; der Sprite kommt nach ≈ 330 ms an (Karten-Rückfall: 25 % von RAMM_MS), der Impact wird passend versetzt geschickt
  * (Brett-Animationen stehen ~100 ms nach dem Ereignis).
  */
-const RAMM_MS = 1000;           // nur für den Karten-Rückfall (`.ram-deck`, Aufprall bei 25 %); der Sprite hat seine eigene Zeitlinie (app-fx-27.jsx, Ankunft ≈ 267 ms)
-const TAKT_MS = 110;            // Abstand zwischen den Creatures
-const IMPACT_VERSATZ_MS = 165;  // Impact nach dem Start der Figur: Ankunft 267 ms − ~100 ms Mount-Vorlauf der Brett-Animation
+const RAMM_MS = 1000;           // nur für den Karten-Rückfall (`.ram-deck`, Aufprall bei 25 %); der Sprite hat seine eigene Zeitlinie (app-fx-27.jsx, Ankunft ≈ 330 ms)
+const TAKT_MS = 250;            // Abstand zwischen den Creatures
+const IMPACT_VERSATZ_MS = 230;  // Impact nach dem Start der Figur: Ankunft 330 ms − ~100 ms Mount-Vorlauf der Brett-Animation
 async function ansturm(engine, e, target) {
   const karten = Array.isArray(e.karten) && e.karten.length ? e.karten : Array.from({ length: e.n }, () => ({ name: 'Creature', deck: e.pi }));
   const zoneSlot = target.type === 'hero' ? -1 : target.slotIdx;
@@ -76,11 +76,11 @@ async function ansturm(engine, e, target) {
       sourceOwner: e.pi, sourceHeroIdx: -1, sourceDeck: k.deck, targetOwner: target.owner, targetHeroIdx: target.heroIdx,
       ...(zoneSlot >= 0 ? { targetZoneSlot: zoneSlot } : {}), cardName: k.name, duration: RAMM_MS,
     });
-    await engine._delay(IMPACT_VERSATZ_MS);   // der Sprite braucht ~270 ms bis ins Ziel, Brett-Animationen stehen ~100 ms nach dem Ereignis
+    await engine._delay(IMPACT_VERSATZ_MS);   // der Sprite braucht ~330 ms bis ins Ziel, Brett-Animationen stehen ~100 ms nach dem Ereignis
     engine._broadcastEvent('play_zone_animation', { type: 'udp_land', owner: target.owner, heroIdx: target.heroIdx, zoneSlot, duration: 600 });
     await engine._delay(TAKT_MS - IMPACT_VERSATZ_MS);
   }
-  await engine._delay(Math.max(0, 450 - TAKT_MS));   // die letzte Figur kommt an und löst sich auf, bevor der Schaden erscheint
+  await engine._delay(300);   // die letzte Figur kommt an und löst sich auf, bevor der Schaden erscheint
 }
 
 async function ausloesen(engine, e) {

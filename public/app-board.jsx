@@ -49515,7 +49515,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
             id, sprite: true, eintrag, heroPx, cardName, srcX: sr.left + sr.width / 2 + _fo.dx, srcY: sr.top + sr.height / 2 + _fo.dy,
             tgtX: tr.left + tr.width / 2 + _fo.dx, tgtY: tr.top + tr.height / 2 + _fo.dy, srcOwner: sourceOwner, srcHeroIdx: -1, srcZoneSlot: -1, dur, vomDeck: true,
           }]);
-          setTimeout(() => setRamAnims(prev => prev.filter(a => a.id !== id)), 600);
+          setTimeout(() => setRamAnims(prev => prev.filter(a => a.id !== id)), 700);
           return;
         }
       }
