@@ -12,6 +12,8 @@
 //      { type:'duel_result', duelId, won } zurück an die Academy.
 //    • MUSIK: { type:'music', track } läuft über die Musiksteuerung des
 //      Spiels ('campaign:<track>' → /music/bgm_<track>.ogg).
+//    • TON: Der ♪-Knopf der Academy IST die Stummschaltung des Spiels (pp_muted/pp_volume wie der Lautstärkeregler):
+//      { type:'sound_request' } → { type:'sound_state', on }; { type:'sound', on } schaltet um und antwortet ebenso.
 //    • SPIELSTAND am Account: { type:'load_request' } → GET /api/academy/state
 //      → { type:'account_state', cur, at, slots }; { type:'save', state, at }
 //      → PUT /api/academy/state (gebündelt: läuft schon eine Anfrage, wird
@@ -197,6 +199,24 @@ function ppAcadDeckFromGame(g) {
   return out;
 }
 
+// Ton an = nicht stumm und Musik lauter als 0 (Hauptmenü: Rechtsklick auf den Lautsprecher oder Regler auf 0).
+const acadSoundOn = () => {
+  try { return localStorage.getItem('pp_muted') !== '1' && !(parseFloat(localStorage.getItem('pp_volume')) <= 0); } catch (e) { return true; }
+};
+// Einschalten hebt die Stummschaltung auf; stand der Musikregler auf 0, kommt er auf den Standard (0.2) zurück.
+// Während der Academy ist kein VolumeControl eingehängt: dessen Getter (_ppGetVolume/_ppGetSfxVolume) hielten sonst den
+// alten Stand fest. Beim nächsten Einhängen (Menü, Duell) liest der Regler pp_muted/pp_volume neu und übernimmt wieder.
+const acadSetSound = (on) => {
+  try {
+    localStorage.setItem('pp_muted', on ? '0' : '1');
+    if (on && !(parseFloat(localStorage.getItem('pp_volume')) > 0)) localStorage.setItem('pp_volume', '0.2');
+  } catch (e) { /* ohne Speicher: nur für diese Sitzung */ }
+  const vol = () => (window._ppPersistedVolume ? window._ppPersistedVolume() : (on ? 0.2 : 0));
+  window._ppGetVolume = vol;
+  window._ppGetSfxVolume = () => { try { return localStorage.getItem('pp_muted') === '1' ? 0 : window._ppSfxVolume; } catch (e) { return on ? window._ppSfxVolume : 0; } };
+  if (window._ppSetMusicVolume) window._ppSetMusicVolume(vol());
+};
+
 function AcademyScreen() {
   const { setScreen, notify, setBgmMode } = useContext(AppContext);
   const frameRef = useRef(null);
@@ -254,6 +274,11 @@ function AcademyScreen() {
         if (window.playSFX) window.playSFX('ui_click');
         setBgmMode('menu');
         setScreen('menu');
+      } else if (m.type === 'sound_request') {
+        post({ type: 'sound_state', on: acadSoundOn() });
+      } else if (m.type === 'sound') {
+        acadSetSound(!!m.on);
+        post({ type: 'sound_state', on: acadSoundOn() });
       } else if (m.type === 'music') {
         musicRef.current = m.track || null;
         if (!pendingRef.current) setBgmMode(m.track ? 'campaign:' + m.track : 'menu');
