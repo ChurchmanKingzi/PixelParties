@@ -204,6 +204,8 @@ module.exports = {
         }
         letzteGehalten = false;
         bewegt++;
+        // Sparrow: eine Trank-Kopie wird gelöscht (als Potion), nicht ins Deck gemischt.
+        if (inst._sparrowTrank) { await engine.sparrowKopieLoeschen(inst, { source: 'Divine Gift of Forgetting', sourceOwner: pi }); continue; }
         engine._broadcastEvent('play_pile_transfer', {
           owner: inst.owner,
           cardName: inst.name,

@@ -97,14 +97,14 @@ const FN = { nathan: "Nathan", baylee: "Baylee", ed: "Ed", inya: "Inya", rana: "
   pippa: "Pippa", victoria: "Victoria", georgie: "Georgie", jessica: "Jessica", anni: "Anni", ashton: "Ashton", gideon: "Gideon", magnus: "Magnus",
   freddie: "Freddie", branden: "Branden", zeynep: "Zeynep", hana: "Ms. Kirishima", rox: "Coach Delgado", santangel: "Prof. Santángel" };
 const DS = { nathan: "the spiky-haired boy", baylee: "the very tall boy in the straw hat", ed: "the boy in the battered hat", inya: "the girl with the bunny clip",
-  rana: "the scowling girl with the red bows", freya: "the tall girl with the pale braid", fiona: "the pale girl in black lace", tobias: "the broad boy with the broken nose",
+  rana: "the scowling girl with the red bows", freya: "the tall girl with the pale braid", fiona: "the pale girl in black lace", tobias: "the black-haired boy with the broken nose",
   livvie: "the girl with the clipboard", hedda: "the tiny girl with green hair", trixie: "the girl in the striped shirt", leona: "the girl with the satchel",
   dmitri: "the boy under a blanket", maisie: "the freckled girl in overalls", viktor: "the man with a compass", tomi: "the boy in the yellow bandana",
-  sammy: "the boy in the long black coat", eberhart: "the tall boy with the scar", mikoto: "the thin boy in round glasses", teobalt: "the boy in the long red coat",
+  sammy: "the boy in the long black coat", eberhart: "the thickset boy with the scar", mikoto: "the thin boy in round glasses", teobalt: "the boy in the long red coat",
   junho: "the neat boy with a stylus behind his ear", cas: "the boy with the radio voice", rafa: "the boy in the chef's bandana", marit: "the girl with orange bows",
   eloise: "the girl in the red beret", noor: "the quiet girl in the blue hijab", sunny: "the tall, sun-browned girl", pippa: "the freckled girl in the yellow bow tie",
   victoria: "the very still girl from Rare Hall", georgie: "the small girl with a feather in her hair", jessica: "the girl with the golden curls", anni: "the girl with the red pen",
-  ashton: "the boy with the rose", gideon: "the boy in white gloves", magnus: "the wiry boy with the tablet", freddie: "the swimmer from the Tower",
+  ashton: "the boy with the rose", gideon: "the boy in white gloves", magnus: "the broad blond boy with the tablet", freddie: "the swimmer from the Tower",
   branden: "the flame-haired kid", zeynep: "the girl with the stamp", hana: "the judge", rox: "the woman with the stopwatch", santangel: "the man in the black turtleneck" };
 const MT = (s, id) => !!(s.flags && s.flags["met_" + id]);
 const NM = (s, id) => MT(s, id) ? (FN[id] || id) : (DS[id] || "somebody");

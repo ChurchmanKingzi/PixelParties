@@ -429,7 +429,20 @@ function ZaehlZahl({ wert }) {
 }
 window.ZaehlZahl = ZaehlZahl;
 
-function BoardCard({ cardName, faceDown, flipped, label, hp, maxHp, atk, hpPosition, style, noTooltip, skins, tooltipCardOverride, tooltipDarunter, tooltipDarunterTitel, inheritedEffects, copiedHeroes, revealTooltipWhenFaceDown, abilities, orbs, effectiveLevel, stampBonus, showLevelBadge, handLevel, handCost, handNotes, abilityLevel, liveCounters, rarity: rarityProp, children }) {
+/**
+ * Aktuelle Stufe einer Kreatur auf dem Brett: gedrucktes Level (oder `_cardDataOverride.level` der Token) + `cc.level` (Aenderungen, Zugende-Erhoehungen) + Lethe-Stempel.
+ * `aufKarte`: das Kartenbild druckt die Stufe selbst (Kartendaten mit Level, kein Override) — dann steht die aktuelle Stufe AUF der Karte (`BoardCard boardLevel`: gruen = erhoeht,
+ * rot = verringert, sonst weiss) und das Abzeichen `.creature-level` entfaellt. Ohne gedruckte Stufe (Biomancy-Token & Co.) bleibt das Abzeichen.
+ */
+function ppKreaturStufe(cc, cardName) {
+  const delta = cc?.level || 0, lethe = cc?._letheLevelBonus || 0, ov = cc?._cardDataOverride?.level;
+  const gedruckt = CARDS_BY_NAME[cardName]?.level;
+  const basis = ov != null ? ov : (gedruckt || 0);
+  const gesamt = basis + delta + lethe;
+  const aufKarte = gedruckt != null && ov == null;
+  return { gesamt, lethe, delta, ov, aufKarte, boardLevel: aufKarte && Math.max(0, gesamt) !== gedruckt ? Math.max(0, gesamt) : undefined };
+}
+function BoardCard({ cardName, faceDown, flipped, label, hp, maxHp, atk, hpPosition, style, noTooltip, skins, tooltipCardOverride, tooltipDarunter, tooltipDarunterTitel, inheritedEffects, copiedHeroes, revealTooltipWhenFaceDown, abilities, orbs, effectiveLevel, stampBonus, showLevelBadge, boardLevel, handLevel, handCost, handNotes, abilityLevel, liveCounters, rarity: rarityProp, children }) {
   const card = faceDown ? null : CARDS_BY_NAME[cardName];
   // Rarity der Karteninstanz (Prop vor card.rarity; Test-Schalter ?rarity=… vor beidem). Auf dem Brett und in der Hand nur als Standbild (CardFoil, FoilBrettContext).
   const rar = faceDown ? 'common' : ppRarityOf(card, rarityProp);
@@ -445,6 +458,8 @@ function BoardCard({ cardName, faceDown, flipped, label, hp, maxHp, atk, hpPosit
   const bildParams = [];
   if (ohneGedruckt.length) bildParams.push('ohne=' + ohneGedruckt.join(','));
   if (handLevel != null) bildParams.push('lv=' + handLevel);
+  // Kreatur auf dem Brett: die AKTUELLE Stufe steht auf der Karte selbst (gruen = erhoeht, rot = verringert, sonst weiss) — kein eigenes Abzeichen mehr. `boardLevel` kommt nur bei Abweichung vom Druck.
+  else if (boardLevel != null) bildParams.push('lv=' + boardLevel, 'lvh=1');
   if (handCost != null) bildParams.push('kost=' + handCost);
   // Ability auf dem Brett (Als Vorgabe 13.10.): die Box der aktuellen Stufe (1–3) ist hervorgehoben, die anderen beiden sind grau.
   // Der Renderer wendet das nur auf Faehigkeitskarten mit drei Stufen an; bei allen anderen Karten bleibt es ohne Wirkung.
@@ -538,9 +553,10 @@ function BoardCard({ cardName, faceDown, flipped, label, hp, maxHp, atk, hpPosit
         }, window.LONG_PRESS_MS || 400);
       }}>
       <CardFoil card={card} rarity={rar} skin={window.skinOfUrl ? window.skinOfUrl(imgUrl) : null}
-        werte={(ohneGedruckt.length || handLevel != null || handCost != null) ? {
+        werte={(ohneGedruckt.length || handLevel != null || boardLevel != null || handCost != null) ? {
           noHp: ohneGedruckt.includes('hp') || undefined, noAtk: ohneGedruckt.includes('atk') || undefined,
-          lv: handLevel != null ? handLevel : undefined, kost: handCost != null ? handCost : undefined } : null} />
+          lv: handLevel != null ? handLevel : (boardLevel != null ? boardLevel : undefined), lvHoch: (handLevel == null && boardLevel != null) || undefined,
+          kost: handCost != null ? handCost : undefined } : null} />
       {faceDown ? (
         <img src="/cardback.png" style={{ width: '100%', height: '100%', objectFit: 'cover' }} draggable={false} />
       ) : imgUrl ? (
@@ -8536,6 +8552,11 @@ function ppVerwahrung(spieler, hi, kind, z) {
 function ppVerwahrterStapel(spieler, hi, name) {
   return (spieler?.verwahrteZonen || []).find(v => v.heroIdx === hi && v.name === name) || null;
 }
+// ★ Sparrow, the Bumbling Buffoon: Spiegel von `engine.abilityAufstufenGesperrt` — eine weitere Kopie einer Ability, die der Held schon hat (oder Performance, das nur aufstufen kann), ist KEIN Ziel.
+function ppAufstufenGesperrt(spieler, hi, name, custom) {
+  if (!(spieler?.keineKopienAufstufung || [])[hi]) return false;
+  return !!custom || !!ppStapelOrt(spieler, hi, name);
+}
 // ★ 24.10.: Eine Ability hat je Held hoechstens EINEN Stapel — ueber echte Ability Zonen UND Support Zonen (Xal, Xalibur) zusammen.
 // Spiegel von `engine.abilityStapelOrtVon`: ein Stapel in einer Support Zone zaehlt auch, wenn er gerade schlaeft.
 function ppStapelOrt(spieler, hi, name) {
@@ -8549,6 +8570,7 @@ function ppStapelOrt(spieler, hi, name) {
 
 // ★ 24.10.: Spiegel von `engine.abilityZielOrt` — wohin kaeme eine neue Kopie? { kind, slot } oder null. `supportOk`: der Held nimmt Abilities in Support Zonen.
 function ppAbilityZielOrt(spieler, hi, name, { custom = false, supportOk = false } = {}) {
+  if (ppAufstufenGesperrt(spieler, hi, name, custom)) return null;
   const ab = spieler?.abilityZones?.[hi] || [[], [], []];
   const sup = spieler?.supportZones?.[hi] || [];
   const supN = Math.max(3, sup.length);
@@ -8569,6 +8591,7 @@ function ppAbilityZielOrt(spieler, hi, name, { custom = false, supportOk = false
 }
 
 function ppAbilityZoneOk(spieler, hi, z, name, kind = 'ability') {
+  if (ppAufstufenGesperrt(spieler, hi, name, false)) return false;
   const zonen = kind === 'support' ? spieler?.supportZones : spieler?.abilityZones;
   const slot = (zonen?.[hi] || [])[z] || [];
   const v = ppVerwahrung(spieler, hi, kind, z);
@@ -36410,6 +36433,7 @@ function AttachableCreatureCard({ creatureName, attachedHero, mimicCreature, sha
       style={{ position: 'relative', width: '100%', height: '100%' }}
       {...hoverProps}>
       <BoardCard {...boardCardProps} cardName={showName}
+        {...(hovered ? { boardLevel: undefined } : null)}
         {...(hovered && overlayRarity !== undefined ? { rarity: overlayRarity } : null)}
         {...(darunter ? { tooltipDarunter: darunter, tooltipDarunterTitel: 'Also treated as a Hero' } : null)} />
       {!hovered && overlay && (
@@ -42253,6 +42277,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
 
     const abZones = playerData.abilityZones[heroIdx] || [[], [], []];
     const isCustom = (gameState.customPlacementCards || []).includes(abilityName);
+    if (ppAufstufenGesperrt(playerData, heroIdx, abilityName, isCustom)) return false;   // Sparrow: keine Aufstufung durch Kopien
     // 25.10.: `opts.supportHeroes` = die Xal-/Xalibur-Helden DIESER Seite (Gegenseite: ein kontrollierter Xal nimmt Abilities ebenfalls in seine Support Zonen).
     const supportOk = (opts.supportHeroes || gameState.abilitySupportHeroes || []).includes(heroIdx);
 
@@ -42305,6 +42330,37 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     const ch = h.statuses?.charmed;
     if (!ch?.abilitiesErlaubt || ch.abilityZug === gameState.turn) return false;
     return canHeroReceiveAbility(opp, heroIdx, abilityName, { skipAbilityGiven: true, supportHeroes: (gameState.abilitySupportHeroesBySeat || [])[oppIdx] || [] });
+  };
+
+  // ★ Ability angeklickt/gezogen (Hand → Held/Zone, Effekt-Prompt `abilityAttach`): wird DIESE eigene Ability-/Support-Zone ausgegraut, weil die Karte hier nicht landen darf?
+  // Dieselben Regeln wie die Zielmarkierung (`attachPickZoneValid`, Drag-Treffer): der Held muss die Ability annehmen dürfen; liegt der Stapel schon da, nimmt nur er die Kopie (Stufe < 3,
+  // Sparrow-Sperre, Verwahrung); sonst jede freie Zone; `customPlacement` (Performance) nur belegte Stapel unter Stufe 3. Gegnerseite bleibt unberührt (kein Ziel, nichts zu entscheiden).
+  const abilityZoneAusgegraut = (pd, hi, z, kind = 'ability') => {
+    const pick = abilityAttachPick, drag = abilityDrag;
+    const name = pick?.cardName ?? drag?.cardName;
+    if (!name || !pd) return false;
+    const hero = pd.heroes?.[hi];
+    if (!hero?.name || hero.hp <= 0) return true;
+    const prompt = gameState.effectPrompt;
+    const promptAttach = prompt?.type === 'abilityAttach' && prompt?.ownerIdx === myIdx;
+    if (Array.isArray(pick?.eligibleHeroIdxs) && !pick.eligibleHeroIdxs.includes(hi)) return true;
+    if (promptAttach && drag && hi !== prompt.heroIdx) return true;
+    if (!canHeroReceiveAbility(pd, hi, name, {
+      skipAbilityGiven: !!pick?.skipAbilityGiven || (promptAttach && !!drag),
+      allowRestricted: pick?.source === 'effectPrompt',
+    })) return true;
+    const zonen = kind === 'support' ? pd.supportZones : pd.abilityZones;
+    const slot = ((zonen || [])[hi] || [])[z] || [];
+    const supportOk = (gameState.abilitySupportHeroes || []).includes(hi);
+    if (kind === 'support' && !supportOk) return true;
+    if ((gameState.customPlacementCards || []).includes(name)) {
+      if (ppAufstufenGesperrt(pd, hi, name, true)) return true;
+      if (slot.length === 0 || slot.length >= 3) return true;
+      return kind === 'support' && CARDS_BY_NAME[slot[0]]?.cardType !== 'Ability';
+    }
+    const vorhanden = ppStapelOrt(pd, hi, name);
+    if (vorhanden) return !(vorhanden.kind === kind && vorhanden.slot === z && ppAbilityZoneOk(pd, hi, z, name, kind));
+    return !(slot.length === 0 && ppAbilityZoneOk(pd, hi, z, name, kind));
   };
 
   // Check if a hero can play a card (fully server-driven via heroPlayableCards).
@@ -43347,7 +43403,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
 
                   if (isCustom) {
                     // Custom placement: occupied zones with <3 cards
-                    if (abSlot.length > 0 && abSlot.length < 3) { targetHero = hi; targetZone = zi; targetOpp = fremd; }
+                    if (abSlot.length > 0 && abSlot.length < 3 && !ppAufstufenGesperrt(pd, hi, cardName, true)) { targetHero = hi; targetZone = zi; targetOpp = fremd; }
                   } else {
                     // Standard: only matching or empty zones
                     // v1349: dieselben Regeln wie der Server (verwahrte Abilities).
@@ -58809,7 +58865,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                     } : (isValidPotionTarget ? () => togglePotionTarget(abTargetId) : undefined);
                 return (
                   <div key={z}
-                    className={'board-zone board-zone-ability' + (cards.length > 0 ? ' zone-has-card' : '') + (heroIneligible || isDead || isFrozenOrStunned ? ' board-zone-dead' : '') + (isAbTarget || attachPickZoneValid ? ' board-zone-play-target' : '') + (attachPickZoneValid ? ' attach-pick-target' : '') + (isValidPotionTarget ? ' potion-target-valid' : '') + (isValidPotionTarget && pt?.config?.autoConfirm ? ' borrow-pick-target' : '') + (isSelectedPotionTarget ? ' potion-target-selected' : '') + (isExploding ? ' zone-exploding' : '') + (oppTargetHighlight.includes(abTargetId) ? ' opp-target-highlight' : '') + (canActivate && !isFreeActivatable ? ' zone-ability-activatable' : '') + (isFreeActivatable ? ' zone-ability-free-activatable' : '') + (isFriendshipBonus ? ' zone-friendship-bonus' : '') + (isFriendshipSpent ? ' zone-friendship-spent' : '') + (isFlashing ? ' zone-ability-activated' : '') + (isBlocking ? ' zone-ability-blocked' : '') + (isBorisBlockedAbility ? ' zone-ability-boris-blocked' : '') + (isPengueSrc && !isPengueDestActive ? ' zone-pengue-src' : '') + (isPengueSrcSelected ? ' zone-pengue-selected' : '') + (isPengueDestActive ? ' zone-pengue-dest' : '')}
+                    className={'board-zone board-zone-ability' + (cards.length > 0 ? ' zone-has-card' : '') + (heroIneligible || isDead || isFrozenOrStunned ? ' board-zone-dead' : '') + (!isOpp && !attachPickZoneValid && !isAbTarget && (heroIneligible || abilityZoneAusgegraut(p, i, z, 'ability')) ? ' attach-pick-dim' : '') + (isAbTarget || attachPickZoneValid ? ' board-zone-play-target' : '') + (attachPickZoneValid ? ' attach-pick-target' : '') + (isValidPotionTarget ? ' potion-target-valid' : '') + (isValidPotionTarget && pt?.config?.autoConfirm ? ' borrow-pick-target' : '') + (isSelectedPotionTarget ? ' potion-target-selected' : '') + (isExploding ? ' zone-exploding' : '') + (oppTargetHighlight.includes(abTargetId) ? ' opp-target-highlight' : '') + (canActivate && !isFreeActivatable ? ' zone-ability-activatable' : '') + (isFreeActivatable ? ' zone-ability-free-activatable' : '') + (isFriendshipBonus ? ' zone-friendship-bonus' : '') + (isFriendshipSpent ? ' zone-friendship-spent' : '') + (isFlashing ? ' zone-ability-activated' : '') + (isBlocking ? ' zone-ability-blocked' : '') + (isBorisBlockedAbility ? ' zone-ability-boris-blocked' : '') + (isPengueSrc && !isPengueDestActive ? ' zone-pengue-src' : '') + (isPengueSrcSelected ? ' zone-pengue-selected' : '') + (isPengueDestActive ? ' zone-pengue-dest' : '')}
                     data-ability-zone="1" data-ability-hero={i} data-ability-slot={z} data-ability-owner={ownerLabel} data-card-name={cards[0] || ''}
                     data-versiegelt={ppVerwahrung(gameState.players?.[pi], i, 'ability', z).versiegelt ? '1' : undefined}
                     data-bounce-hiding={bounceOutgoingHidden.has(`ab-${pi}-${i}-${z}`) ? 'true' : undefined}
@@ -59407,7 +59463,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                 || brackleSourceHidden.has(`${pi}-${i}-${z}`)
                 || pusherFlungHidden.has(`${pi}-${i}-${z}`);
               return (
-                <div key={z} className={'board-zone board-zone-support' + (cards.length > 0 ? ' zone-has-card' : '') + ((gameState.creatureCounters || {})[`${pi}-${i}-${z}`]?._zoneAura === 'necro_flicker' ? ' board-zone-aura' : '') + (isIsland ? ' board-zone-island' : '') + ((isPlayTarget || isAutoTarget) ? ' board-zone-play-target' : '') + (isValidEquipTarget ? ' potion-target-valid' : '') + (isValidEquipTarget && equipTargetIds.some(id => accentGreenTargetIds.has(id)) ? ' potion-target-accent-green' : '') + (isValidEquipTarget && pt?.config?.autoConfirm ? ' borrow-pick-target' : '') + (isIneligibleEquipTarget ? ' potion-target-ineligible' : '') + (isRedMarkedEquipTarget ? ' potion-target-marked-red' : '') + (isSelectedEquipTarget ? ' potion-target-selected' : '') + (isEquipExploding ? ' zone-exploding' : '') + (isSummonGlow ? ' zone-summon-glow' : '') + (equipTargetIds.some(id => oppTargetHighlight.includes(id)) ? ' opp-target-highlight' : '') + (isZonePickTarget ? ' zone-pick-target' : '') + (isSurprisePickSupport ? (isSurprisePickSupportSel ? ' potion-target-selected' : ' potion-target-valid') : '') + ((isAbilitySupportTarget || attachPickSupportValid) ? ' board-zone-play-target' : '') + (supportAbilityEntry && !supportAbilityFrei ? ' zone-ability-activatable' : '') + (supportAbilityEntry && supportAbilityFrei ? ' zone-ability-free-activatable' : '') + (isBorisBlockedSupportAbility ? ' zone-ability-boris-blocked' : '') + (abilityFlash && abilityFlash.zoneKind === 'support' && abilityFlash.owner === (isOpp ? oppIdx : myIdx) && abilityFlash.heroIdx === i && abilityFlash.zoneIdx === z ? ' zone-ability-activated' : '') + (abilityBlockFlash && abilityBlockFlash.zoneKind === 'support' && abilityBlockFlash.owner === (isOpp ? oppIdx : myIdx) && abilityBlockFlash.heroIdx === i && abilityBlockFlash.zoneIdx === z ? ' zone-ability-blocked' : '') + (istSupportAbility && (isDead || isFrozenOrStunnedSup) ? ' board-zone-dead' : '') + ((isDragValidZoneAny || isCsppEmptySlot || isSummonPickZone) ? ' zone-drag-valid' : '') + (isDragInvalidZone ? (cards.length > 0 ? ' board-zone-dead' : ' zone-drag-invalid') : '') + ((isBouncePlaceTarget || isPendingBounceTarget) ? ' zone-bounce-place-target' : '') + (isProviderZone ? ' zone-provider-highlight' : '') + (isProviderSelectionActive && !isProviderZone ? ' zone-provider-dimmed' : '') + ((isHeroActionZoneDimmed && !isCsppEmptySlot) ? ' zone-drag-invalid' : '') + (isCreatureActivatable ? ' zone-creature-activatable' : '') + (isCreatureActivatable && istArtefaktKreatur ? ' zone-artifact-creature' : '') + (equipStapelAnzeige ? ' board-zone-equipstack' : '') + (isEquipActivatable ? ' zone-equip-activatable' : '') + (isEquipActivatable && equipEffectEntry?.crossSide ? ' zone-equip-crossside' : '') + (isBakhmSurpriseActive ? ' surprise-drop-active' : isBakhmSurpriseTarget ? ' surprise-drop-eligible' : '') + (isSkatesCreature ? ' zone-skates-creature' : '') + (isSkatesCreatureSelected ? ' zone-skates-selected' : '') + (isSkatesDest ? ' zone-skates-dest' : '') + (isSlipperyCreature ? ' zone-slippery-creature' : '') + (isSlipperyCreatureSelected ? ' zone-slippery-selected' : '') + (isSlipperyDest ? ' zone-slippery-dest' : '') + (isSlipperySwap ? ' zone-slippery-dest' : '') + (isChainPickCreatureValid ? ' chain-pick-valid' : '') + (isChainPickCreatureSelected ? ' chain-pick-selected' : '') + chainPickRolle(creatureChainId, cards.length > 0) + (isStolen ? ' hero-charmed' : '') + stCreatureCls(pi, i, z)}
+                <div key={z} className={'board-zone board-zone-support' + (cards.length > 0 ? ' zone-has-card' : '') + (!isOpp && istSupportAbility && !(isPlayTarget || isAutoTarget) && abilityZoneAusgegraut(p, i, z, 'support') ? ' attach-pick-dim' : '') + ((gameState.creatureCounters || {})[`${pi}-${i}-${z}`]?._zoneAura === 'necro_flicker' ? ' board-zone-aura' : '') + (isIsland ? ' board-zone-island' : '') + ((isPlayTarget || isAutoTarget) ? ' board-zone-play-target' : '') + (isValidEquipTarget ? ' potion-target-valid' : '') + (isValidEquipTarget && equipTargetIds.some(id => accentGreenTargetIds.has(id)) ? ' potion-target-accent-green' : '') + (isValidEquipTarget && pt?.config?.autoConfirm ? ' borrow-pick-target' : '') + (isIneligibleEquipTarget ? ' potion-target-ineligible' : '') + (isRedMarkedEquipTarget ? ' potion-target-marked-red' : '') + (isSelectedEquipTarget ? ' potion-target-selected' : '') + (isEquipExploding ? ' zone-exploding' : '') + (isSummonGlow ? ' zone-summon-glow' : '') + (equipTargetIds.some(id => oppTargetHighlight.includes(id)) ? ' opp-target-highlight' : '') + (isZonePickTarget ? ' zone-pick-target' : '') + (isSurprisePickSupport ? (isSurprisePickSupportSel ? ' potion-target-selected' : ' potion-target-valid') : '') + ((isAbilitySupportTarget || attachPickSupportValid) ? ' board-zone-play-target' : '') + (supportAbilityEntry && !supportAbilityFrei ? ' zone-ability-activatable' : '') + (supportAbilityEntry && supportAbilityFrei ? ' zone-ability-free-activatable' : '') + (isBorisBlockedSupportAbility ? ' zone-ability-boris-blocked' : '') + (abilityFlash && abilityFlash.zoneKind === 'support' && abilityFlash.owner === (isOpp ? oppIdx : myIdx) && abilityFlash.heroIdx === i && abilityFlash.zoneIdx === z ? ' zone-ability-activated' : '') + (abilityBlockFlash && abilityBlockFlash.zoneKind === 'support' && abilityBlockFlash.owner === (isOpp ? oppIdx : myIdx) && abilityBlockFlash.heroIdx === i && abilityBlockFlash.zoneIdx === z ? ' zone-ability-blocked' : '') + (istSupportAbility && (isDead || isFrozenOrStunnedSup) ? ' board-zone-dead' : '') + ((isDragValidZoneAny || isCsppEmptySlot || isSummonPickZone) ? ' zone-drag-valid' : '') + (isDragInvalidZone ? (cards.length > 0 ? ' board-zone-dead' : ' zone-drag-invalid') : '') + ((isBouncePlaceTarget || isPendingBounceTarget) ? ' zone-bounce-place-target' : '') + (isProviderZone ? ' zone-provider-highlight' : '') + (isProviderSelectionActive && !isProviderZone ? ' zone-provider-dimmed' : '') + ((isHeroActionZoneDimmed && !isCsppEmptySlot) ? ' zone-drag-invalid' : '') + (isCreatureActivatable ? ' zone-creature-activatable' : '') + (isCreatureActivatable && istArtefaktKreatur ? ' zone-artifact-creature' : '') + (equipStapelAnzeige ? ' board-zone-equipstack' : '') + (isEquipActivatable ? ' zone-equip-activatable' : '') + (isEquipActivatable && equipEffectEntry?.crossSide ? ' zone-equip-crossside' : '') + (isBakhmSurpriseActive ? ' surprise-drop-active' : isBakhmSurpriseTarget ? ' surprise-drop-eligible' : '') + (isSkatesCreature ? ' zone-skates-creature' : '') + (isSkatesCreatureSelected ? ' zone-skates-selected' : '') + (isSkatesDest ? ' zone-skates-dest' : '') + (isSlipperyCreature ? ' zone-slippery-creature' : '') + (isSlipperyCreatureSelected ? ' zone-slippery-selected' : '') + (isSlipperyDest ? ' zone-slippery-dest' : '') + (isSlipperySwap ? ' zone-slippery-dest' : '') + (isChainPickCreatureValid ? ' chain-pick-valid' : '') + (isChainPickCreatureSelected ? ' chain-pick-selected' : '') + chainPickRolle(creatureChainId, cards.length > 0) + (isStolen ? ' hero-charmed' : '') + stCreatureCls(pi, i, z)}
                   data-support-zone="1" data-support-hero={i} data-support-slot={z} data-support-owner={ownerLabel} data-support-island={isIsland ? 'true' : 'false'} data-card-name={cards[0] || ''}
                   data-versiegelt={ppVerwahrung(gameState.players?.[pi], i, 'support', z).versiegelt ? '1' : undefined}
                   onClick={isSurprisePickSupport ? () => {
@@ -59898,6 +59954,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                             creatureName={cards[0]}
                             attachedHero={cc.attachedHero}
                             rarity={rarCards[0] || undefined}
+                            boardLevel={ppKreaturStufe(cc, cards[0]).boardLevel}
                             hp={curHp} maxHp={mHp} hpPosition="creature"
                             skins={gameSkins} style={creatureStyle}
                             tooltipCardOverride={tooltipOverride}
@@ -59927,6 +59984,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                                 creatureName={cards[0]}
                                 nestedUnder={cc._nestedUnder}
                                 rarity={rarCards[0] || undefined}
+                                boardLevel={ppKreaturStufe(cc, cards[0]).boardLevel}
                                 hp={curHp} maxHp={mHp} hpPosition="creature"
                                 skins={gameSkins} style={creatureStyle}
                                 tooltipCardOverride={tooltipOverride}
@@ -59944,6 +60002,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                             creatureName={cards[0]}
                             mimicCreature={cc._effectOverride}
                             rarity={rarCards[0] || undefined}
+                            boardLevel={ppKreaturStufe(cc, cards[0]).boardLevel}
                             hp={curHp} maxHp={mHp} hpPosition="creature"
                             skins={gameSkins} style={creatureStyle}
                             tooltipCardOverride={tooltipOverride}
@@ -59997,7 +60056,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                         })();
                         return <>
                           <BoardCard cardName={cards[0]} rarity={rarCards[0] || undefined} hp={curHp} maxHp={mHp} hpPosition="creature" skins={gameSkins} style={_fremdRing ? { ...(creatureStyle || {}), ..._fremdRing } : creatureStyle} tooltipCardOverride={tooltipOverride} inheritedEffects={cc?._inheritedEffects} liveCounters={window.ppZaehlerListe ? window.ppZaehlerListe(cc) : undefined}
-                            effectiveLevel={_effLvl} stampBonus={_letheBonus} />
+                            effectiveLevel={_effLvl} stampBonus={_letheBonus} boardLevel={ppKreaturStufe(cc, cards[0]).boardLevel} />
                           {_figur}
                         </>;
                       })()
@@ -60058,6 +60117,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                       const letheBonus = cc?._letheLevelBonus || 0;
                       const overrideLvl = cc?._cardDataOverride?.level;
                       if (delta === 0 && letheBonus === 0 && overrideLvl == null) return null;
+                      // Das Kartenbild zeigt die aktuelle Stufe selbst (grün/rot/weiß, `ppKreaturStufe`) — nur Kreaturen ohne gedruckte Stufe (Token) behalten das Abzeichen.
+                      if ((cards.length === 1 || cc?._nestedUnder) && ppKreaturStufe(cc, cards[0]).aufKarte) return null;   // Einzelkreatur-Zweig (die Stapel-Karten zeigen nur das Abzeichen)
                       const topName = cards[cards.length - 1];
                       const baseLvl = overrideLvl != null
                         ? overrideLvl

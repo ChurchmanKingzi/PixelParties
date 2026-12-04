@@ -52,6 +52,12 @@ copyDir(path.join(A, 'portraits'), portraitsDir, f => !px.has(f.replace(/\.png$/
 // aus public/style.css (gleiches Muster wie dort), damit Symbole in Academy-Texten Pixelart sind.
 const FD = path.join(dst, 'fonts'); fs.mkdirSync(FD, { recursive: true });
 if (fs.existsSync(path.join(root, 'files', 'fonts'))) for (const f of fs.readdirSync(path.join(root, 'files', 'fonts'))) fs.copyFileSync(path.join(root, 'files', 'fonts', f), path.join(FD, f));
+// Ziffer 5 von Pixelify Sans neu gepixelt (sonst kaum von S zu unterscheiden, „1555 SC“): tools/font-five.py, idempotent.
+// Wurde eben die Originalschrift kopiert, baut das Skript die 5 wieder um; ohne Python/fontTools bleibt die Datei, wie sie ist.
+{ const r = require('child_process').spawnSync('python3', [path.join(__dirname, 'font-five.py'), path.join(FD, 'pixelify-latin.woff2')], { encoding: 'utf8' });
+  if (r.status !== 0) console.warn('!! font-five.py nicht gelaufen (pip install fonttools brotli):', (r.stderr || r.error || '').toString().trim().split('\n').pop()); }
+// Cache-Schlüssel je Schriftdatei (Inhalts-Hash), damit eine geänderte Schrift nicht aus dem Browser-Cache kommt.
+const fv = (n) => { try { return n + '?v=' + require('crypto').createHash('sha1').update(fs.readFileSync(path.join(FD, n))).digest('hex').slice(0, 10); } catch (e) { return n; } };
 const st = fs.readFileSync(path.join(repo, 'public', 'style.css'), 'utf8');
 const em = /@font-face \{ font-family: 'PP Pixel Emoji'; src: url\('([^']+)'\) format\('woff2'\); unicode-range: ([^;]+);/.exec(st);
 if (!em) throw new Error('Pixel-Emoji-Schrift in public/style.css nicht gefunden');
@@ -59,10 +65,10 @@ const LAT = 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0
 const EXT = 'U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF';
 let css = '/* Erzeugt von tools/build-game.js. Pixelify Sans und VT323: SIL Open Font License 1.1, lokal statt von Google Fonts. */\n';
 for (const fam of ['VT323', 'Pixelify Sans']) css += "@font-face{font-family:'" + fam + "';src:url('" + em[1] + "') format('woff2');unicode-range:" + em[2] + ";font-display:block}\n";
-css += "@font-face{font-family:'Pixelify Sans';font-weight:400 700;font-display:swap;src:url(pixelify-latin-ext.woff2) format('woff2');unicode-range:" + EXT + "}\n";
-css += "@font-face{font-family:'Pixelify Sans';font-weight:400 700;font-display:swap;src:url(pixelify-latin.woff2) format('woff2');unicode-range:" + LAT + "}\n";
-css += "@font-face{font-family:'VT323';font-display:swap;src:url(vt323-latin-ext.woff2) format('woff2');unicode-range:" + EXT + "}\n";
-css += "@font-face{font-family:'VT323';font-display:swap;src:url(vt323-latin.woff2) format('woff2');unicode-range:" + LAT + "}\n";
+css += "@font-face{font-family:'Pixelify Sans';font-weight:400 700;font-display:swap;src:url(" + fv('pixelify-latin-ext.woff2') + ") format('woff2');unicode-range:" + EXT + "}\n";
+css += "@font-face{font-family:'Pixelify Sans';font-weight:400 700;font-display:swap;src:url(" + fv('pixelify-latin.woff2') + ") format('woff2');unicode-range:" + LAT + "}\n";
+css += "@font-face{font-family:'VT323';font-display:swap;src:url(" + fv('vt323-latin-ext.woff2') + ") format('woff2');unicode-range:" + EXT + "}\n";
+css += "@font-face{font-family:'VT323';font-display:swap;src:url(" + fv('vt323-latin.woff2') + ") format('woff2');unicode-range:" + LAT + "}\n";
 fs.writeFileSync(path.join(FD, 'fonts.css'), css, 'utf8');
 let bytes = 0; const walk = (d) => { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); const st = fs.statSync(p); if (st.isDirectory()) walk(p); else bytes += st.size; } }; walk(dst);
 console.log('public/academy:', (bytes / 1048576).toFixed(1), 'MB; Portraits:', fs.readdirSync(portraitsDir).length, '; Sprites:', fs.readdirSync(path.join(AD, 'sprites')).length);

@@ -329,6 +329,11 @@ async function stealBoardCardToHand(engine, pi, targetInst, sourceName) {
     engine.log('steal_to_hand_blocked', { card: targetInst.name, by: sourceName, reason: 'Leafagami Snake' });
     return false;
   }
+  // Sparrow: eine Trank-Kopie (Ability Zone oder Support Zone) wird gelöscht (als Potion), nicht auf die Hand genommen.
+  if (targetInst.zone === 'ability' || engine.istAbilityImSupport(targetInst)) {
+    const _sparrowTk = engine.sparrowTrankInstanz(targetInst.owner, targetInst.heroIdx, targetInst.zoneSlot, targetInst.name, targetInst.zone);
+    if (_sparrowTk) return engine.sparrowKopieLoeschen(_sparrowTk, { source: sourceName, sourceOwner: pi });
+  }
   const _supAbility = engine.istAbilityImSupport(targetInst);
 
   // W66d: Brettseite einer Support-Karte = wo ihre Zone liegt (`physicalSide`), nicht `inst.owner` — Plant Golem (Besitzer = Beschwoerer, liegt beim Gegner) und

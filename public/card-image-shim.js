@@ -100,7 +100,8 @@
     const qm = /(?:^|&)ohne=([a-z,]*)/.exec(query);
     const ohne = qm ? ['atk', 'hp'].filter(k => qm[1].split(',').includes(k)).join(',') : '';
     const zahl = name => { const m = new RegExp('(?:^|&)' + name + '=(\\d{1,3})(?:&|$)').exec(query); return m ? parseInt(m[1], 10) : null; };
-    const lv = zahl('lv'), kost = zahl('kost'), stufe = zahl('stufe'), rahmen = zahl('rahmen');   // rahmen = Rang-Rahmen (Duplikate), 1 … 8
+    const lv = zahl('lv'), kost = zahl('kost'), stufe = zahl('stufe'), rahmen = zahl('rahmen');
+    const lvh = lv != null && /(?:^|&)lvh=1(?:&|$)/.test(query);   // `&lvh=1`: Kreatur auf dem Brett — die Stufe ist gruen, wenn sie ueber dem Druck liegt, rot darunter (Hand: umgekehrt)   // rahmen = Rang-Rahmen (Duplikate), 1 … 8
     // `?rar=<Rarity-ID>`: Basiskarte der Seltenheit (Stempel, Rahmen, Namensfarbe; Common = Standard und ohne Parameter), siehe rarities.js / CardRender.rarityBase
     const rm = /(?:^|&)rar=([a-z]{3,12})(?:&|$)/.exec(query), rar = rm && RARITY_IDS.has(rm[1]) && rm[1] !== 'common' ? rm[1] : '';
     // `&stempel=1`: die Basiskarte behaelt ihren gedruckten Rarity-Stempel (nur fuer Bilder OHNE Rarity-Ebene, z. B. der Kartenwurf). Mit `?rar=` allein
@@ -112,17 +113,17 @@
     try { rel = decodeURIComponent(path.slice(7)); } catch (e) { return null; }
     if (!/\.(png|webp|jpe?g)$/i.test(rel)) return null;
     const stem = rel.replace(/\.[a-z]+$/i, '');
-    const sfx = variantKey({ ohne, lv, kost, stufe, rahmen, rar, stempel });
+    const sfx = variantKey({ ohne, lv, lvh, kost, stufe, rahmen, rar, stempel });
     if (stem.startsWith('skins/')) {
       const file = stem.replace(/^skins\/(?:unlockable\/)?/, '');
-      return { kind: 'skin', stem: file, ohne, lv, kost, stufe, rahmen, rar, stempel, id: 'skin:' + file + sfx };
+      return { kind: 'skin', stem: file, ohne, lv, lvh, kost, stufe, rahmen, rar, stempel, id: 'skin:' + file + sfx };
     }
     if (stem.includes('/')) return null;
-    return { kind: 'card', stem, ohne, lv, kost, stufe, rahmen, rar, stempel, id: 'card:' + stem + sfx };
+    return { kind: 'card', stem, ohne, lv, lvh, kost, stufe, rahmen, rar, stempel, id: 'card:' + stem + sfx };
   }
   /** Die Variante als Anhang der Karten-ID: `|o=hp,atk|l=2|k=3` (leer ohne Variante). */
   function variantKey(v) {
-    return (v.ohne ? '|o=' + v.ohne : '') + (v.lv != null ? '|l=' + v.lv : '') + (v.kost != null ? '|k=' + v.kost : '') + (v.stufe != null ? '|s=' + v.stufe : '') + (v.rahmen != null ? '|r=' + v.rahmen : '') + (v.rar ? '|q=' + v.rar : '') + (v.stempel ? '|t=1' : '');
+    return (v.ohne ? '|o=' + v.ohne : '') + (v.lv != null ? '|l=' + v.lv : '') + (v.lvh ? '|u=1' : '') + (v.kost != null ? '|k=' + v.kost : '') + (v.stufe != null ? '|s=' + v.stufe : '') + (v.rahmen != null ? '|r=' + v.rahmen : '') + (v.rar ? '|q=' + v.rar : '') + (v.stempel ? '|t=1' : '');
   }
   /** Karten-ID (`card:Stem` / `skin:Stem`, optional mit Variante) -> wie `parse`; fuer das Vorwaermen aus der gemerkten Liste. */
   function fromId(id) {
@@ -131,6 +132,7 @@
     for (const t of teile.slice(1)) {
       if (t.startsWith('o=')) m.ohne = t.slice(2);
       else if (t.startsWith('l=')) m.lv = parseInt(t.slice(2), 10);
+      else if (t === 'u=1') m.lvh = true;
       else if (t.startsWith('k=')) m.kost = parseInt(t.slice(2), 10);
       else if (t.startsWith('s=')) m.stufe = parseInt(t.slice(2), 10);
       else if (t.startsWith('r=')) m.rahmen = parseInt(t.slice(2), 10);
@@ -180,7 +182,7 @@
       const opts = {};
       if (r.skin) opts.skin = r.skin;
       if (m.ohne) { if (m.ohne.includes('hp')) opts.noHp = true; if (m.ohne.includes('atk')) opts.noAtk = true; }
-      if (m.lv != null) opts.lv = m.lv;
+      if (m.lv != null) { opts.lv = m.lv; if (m.lvh) opts.lvHoch = true; }
       if (m.kost != null) opts.kost = m.kost;
       if (m.stufe != null) opts.stufe = m.stufe;
       if (m.rar) { opts.rarity = m.rar; if (!m.stempel) opts.noStamp = true; }

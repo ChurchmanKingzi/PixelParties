@@ -151,6 +151,9 @@ async function recallAbilityCopy(engine, pi, heroIdx, slotIdx, physOwner = pi) {
     .filter(c => c.zone === 'ability' && c.owner === physOwner && c.name === name
                  && c.heroIdx === heroIdx && c.zoneSlot === slotIdx)
     .pop() || null;
+  // Sparrow: die oberste Kopie ist ein Trank → er wird gelöscht (als Potion), nicht auf die Hand gegeben.
+  const _sparrowTk = engine.sparrowTrankInstanz(physOwner, heroIdx, slotIdx, name);
+  if (_sparrowTk) return engine.sparrowKopieLoeschen(_sparrowTk, { source: CARD_NAME, sourceOwner: pi });
 
   engine._broadcastEvent('play_pile_transfer', {
     fromOwner: physOwner, toOwner: pi, cardName: name,

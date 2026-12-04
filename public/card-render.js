@@ -1051,7 +1051,7 @@
     if (o.noAtk) spec.noAtk = true;
     if (o.noNums) { spec.noHp = true; spec.noAtk = true; spec.noLv = true; spec.noName = true; }   // alle Zahlen und den Namen weglassen (statsLayer)
     // aktuelle Stufe / Kosten (Hand): gruen, wenn niedriger als gedruckt, rot, wenn hoeher; gleich -> unveraendert gedruckt
-    if (o.lv != null && card.level != null && o.lv !== card.level) { spec.lvOver = o.lv; spec.lvColor = o.lv < card.level ? OVER_GREEN : OVER_RED; }
+    if (o.lv != null && card.level != null && o.lv !== card.level) { spec.lvOver = o.lv; spec.lvColor = (o.lv < card.level) !== !!o.lvHoch ? OVER_GREEN : OVER_RED; }   // Hand: niedriger = gruen; Kreatur auf dem Brett (`lvHoch`): hoeher = gruen
     // Variable Kosten („4X"): das X bleibt dran (aus 4X wird 8X); ein reines „X" hat keine Zahl, die man ersetzen koennte.
     if (o.kost != null && card.cost != null && o.kost !== card.cost && (!card.costLabel || /^\d/.test(card.costLabel))) {
       spec.costOver = o.kost + (card.costLabel ? String(card.costLabel).replace(/^\d+/, '') : '');
@@ -1471,7 +1471,7 @@
     if (!o) return '';
     const t = [];
     if (o.hp != null && o.hp !== card.hp) t.push('h=' + o.hp);
-    if (o.lv != null && card.level != null && o.lv !== card.level) t.push('l=' + o.lv);
+    if (o.lv != null && card.level != null && o.lv !== card.level) t.push('l=' + o.lv + (o.lvHoch ? 'u' : ''));
     if (o.kost != null && card.cost != null && o.kost !== card.cost) t.push('k=' + o.kost);
     if (o.noHp) t.push('oh');
     if (o.noAtk) t.push('oa');

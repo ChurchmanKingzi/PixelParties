@@ -218,6 +218,7 @@ async function verwahren(engine, eintrag, { quelle, quelleBesitzer } = {}) {
   const quellZonen = zoneKind === 'support' ? ps.supportZones : ps.abilityZones;
   const basis = ((quellZonen?.[eintrag.heroIdx] || [])[eintrag.slotIdx] || [])[0] || name;
   const heroIdx = inst.heroIdx, slotIdx = inst.zoneSlot;
+  const sparrowTrank = inst._sparrowTrank || null;   // Sparrow: die Kopie war ein Trank — sie bleibt bei der Rückkehr eine Ability-Kopie des Tranks
 
   // Flug VOR der Bewegung (Client braucht die Startzone noch).
   engine._broadcastEvent('play_pile_transfer', {
@@ -227,13 +228,13 @@ async function verwahren(engine, eintrag, { quelle, quelleBesitzer } = {}) {
     ...(stapelBesitzer !== seite ? { fromOwner: seite, toOwner: stapelBesitzer } : {}),
   });
   await engine.actionMoveCard(inst, ZONES.DELETED, -1, -1, {
-    ignoreGateShield: true, source: quelle, sourceName: quelle, sourceOwner: quelleBesitzer,
+    ignoreGateShield: true, source: quelle, sourceName: quelle, sourceOwner: quelleBesitzer, _verwahrung: true,   // _verwahrung: eine Sparrow-Trank-Kopie bleibt dabei eine Ability (kein Tausch gegen den Tranknamen)
   });
   if (inst.zone !== ZONES.DELETED) return false;   // abgeprallt (unbeweglich o. ä.)
 
   liste(gs).push({
     id: `${gs.turn}:${Date.now().toString(36)}:${Math.random().toString(36).slice(2, 7)}`,
-    seite, heroIdx, zoneKind, slotIdx, name, basis, stapelBesitzer, quelle: quelle || null,
+    seite, heroIdx, zoneKind, slotIdx, name, basis, stapelBesitzer, quelle: quelle || null, ...(sparrowTrank ? { sparrowTrank } : {}),
   });
   engine.sync();
   return true;
@@ -344,6 +345,7 @@ async function _landung(engine, e, slotIdx) {
   const zoneTyp = e.zoneKind === 'support' ? ZONES.SUPPORT : ZONES.ABILITY;
   const inst = engine._trackCard(e.name, e.seite, zoneTyp, e.heroIdx, slotIdx);
   if (e.stapelBesitzer !== e.seite) inst.originalOwner = e.stapelBesitzer;
+  if (e.sparrowTrank) inst._sparrowTrank = e.sparrowTrank;
   engine.log('verwahrung_zurueck', { player: ps.username, card: e.name, hero: hero.name });
   engine.sync();
   if (e.zoneKind === 'support') {

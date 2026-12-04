@@ -5774,5 +5774,13 @@
 "Serket, Dread of the Desert": {
 "id": "Serket_Dread_of_the_Desert",
 "kind": "a"
+},
+"Sparrow, the Bumbling Buffoon": {
+"id": "Sparrow_the_Bumbling_Buffoon",
+"kind": "a"
+},
+"Unwarranted Burst of Courage": {
+"id": "Unwarranted_Burst_of_Courage",
+"kind": "a"
 }
 }

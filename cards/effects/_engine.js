@@ -15865,11 +15865,11 @@ class GameEngine {
       // M01-08: Tokens gehen beim Verlassen des Bretts in den Gelöscht-Stapel (s. `_actionMoveCardKern`).
       const _tokenCd = fromZone === ZONES.SUPPORT ? this.getEffectiveCardData(targetCard) : null;
       const _istToken = !!(_tokenCd && hasCardType(_tokenCd, 'Token'));
-      const _zielPile = ((targetCard._redirectToDeleted && !targetCard._reviveAfterDeath) || targetCard._swagdriRouteToDelete || _selbstLoeschend || (_istToken && this.tokenStapelZiel(targetCard) === 'deleted')) ? 'deleted' : 'discard';   // W64a: Fantasy Buddy → Ablage   // W16d: eine Wiederbelebung (Extra Life) geht vor der Löschumleitung
+      const _zielPile = ((targetCard._redirectToDeleted && !targetCard._reviveAfterDeath) || targetCard._swagdriRouteToDelete || targetCard._sparrowTrank || _selbstLoeschend || (_istToken && this.tokenStapelZiel(targetCard) === 'deleted')) ? 'deleted' : 'discard';   // W64a: Fantasy Buddy → Ablage   // W16d: eine Wiederbelebung (Extra Life) geht vor der Löschumleitung
       if (isBoardZone) {
         const payload = {
           owner: targetCard.owner,
-          cardName: targetCard.name,
+          cardName: targetCard._sparrowTrank || targetCard.name,
           from: fromZone,
           to: _zielPile,
           fromHeroIdx: targetCard.heroIdx,
@@ -17184,6 +17184,14 @@ class GameEngine {
     } else if (cardInstance._swagdriRouteToDelete && toZone !== ZONES.SUPPORT) {
       delete cardInstance._swagdriRouteToDelete;   // zurück auf die Hand/ins Deck: die Klausel endet (ein erneutes Ausspielen von der Hand ist normal)
     }
+    // ★ Sparrow, the Bumbling Buffoon: „When a Potion attached by this effect leaves the board to anywhere, delete it." Die als Ability-Kopie liegende Potion (`_sparrowTrank` = Tranksname) geht bei
+    // JEDEM Abgang vom Brett (außer Umzug auf eine andere Ability-/Support-Zone) in den Gelöscht-Stapel; der Name wird unten nach dem Entfernen vom Stapel getauscht.
+    if (cardInstance._sparrowTrank && (fromZone === ZONES.ABILITY || fromZone === ZONES.SUPPORT)
+        && toZone !== ZONES.ABILITY && toZone !== ZONES.SUPPORT && toZone !== ZONES.DELETED) {
+      toZone    = ZONES.DELETED;
+      toHeroIdx = -1;
+      toSlot    = -1;
+    }
     // ★ W73a (Ankhota, the Burier): „Delete all Creatures that are moved from the board to anywhere else." Die Marke setzt Ankhotas `onCardLeaveZone`;
     // JEDES Ziel außerhalb des Bretts (Hand, Deck, Ablage, …) wird zu Gelöscht — auch ein von `_returnToHand` umgeleiteter Weg (die Löschung kommt danach).
     if (cardInstance._ankhotaLoescht) {
@@ -17381,6 +17389,11 @@ class GameEngine {
 
     // Remove from old zone in game state
     this._removeCardFromState(cardInstance);
+    // ★ Sparrow: ab hier ist es wieder die Potion (Gelöscht-Stapel, Ereignisse, Bewegungs-Hooks sehen ihren Namen).
+    if (cardInstance._sparrowTrank && !opts._verwahrung && toZone !== ZONES.ABILITY && toZone !== ZONES.SUPPORT) {
+      cardInstance.name = cardInstance._sparrowTrank;
+      delete cardInstance._sparrowTrank;
+    }
 
     // ── Delete-rescue gate ──
     // If this move is heading to the deleted pile, give the card's
@@ -23012,6 +23025,38 @@ this._deathWatch = (this._deathWatchStack || []).length
 
     await this.runHooks(HOOKS.AFTER_LEVEL_CHANGE, { targetCard: card, delta: finalDelta, newLevel: card.counters.level });
     this.sync();
+  }
+
+  /**
+   * „Increase its level by N until the end of the turn" (Unwarranted Burst of Courage): wie `actionChangeLevel`, aber die ERHOEHUNG faellt am Zugende wieder ab.
+   * Der wirklich angewandte Betrag (Slime Rancher & Co. aendern `delta` im BEFORE-Hook) steht an der Instanz (`counters._levelBisZugende`) und wird in `switchTurn` zurueckgenommen
+   * (`_zugendeLevelZurueck`); mehrere Erhoehungen im selben Zug summieren sich. Liefert den angewandten Betrag (0 = verhindert).
+   */
+  async levelBisZugende(inst, delta, opts = {}) {
+    if (!inst || !(delta > 0)) return 0;
+    const vorher = inst.counters.level || 0;
+    await this.actionChangeLevel(inst, delta, opts);
+    const gewonnen = (inst.counters.level || 0) - vorher;
+    if (gewonnen > 0) inst.counters._levelBisZugende = (inst.counters._levelBisZugende || 0) + gewonnen;
+    return Math.max(0, gewonnen);
+  }
+
+  /** Zugende: alle befristeten Level-Erhoehungen (`levelBisZugende`) von den Instanzen nehmen. Kein Hook-Weg (BEFORE_LEVEL_CHANGE wuerde den Abzug verfaelschen) — direkte Ruecknahme mit Zahl-Popup. */
+  _zugendeLevelZurueck() {
+    let geaendert = false;
+    for (const inst of this.cardInstances) {
+      const b = inst.counters?._levelBisZugende;
+      if (!b) continue;
+      delete inst.counters._levelBisZugende;
+      inst.counters.level = (inst.counters.level || 0) - b;
+      if (inst.counters.level === 0) delete inst.counters.level;
+      geaendert = true;
+      if (inst.zone === 'support') {
+        this.log('level_change', { card: inst.name, owner: inst.owner, delta: -b, newLevel: inst.counters.level || 0 });
+        this._broadcastEvent('level_change', { cardName: inst.name, owner: inst.owner, heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot, delta: -b, newLevel: inst.counters.level || 0 });
+      }
+    }
+    if (geaendert) this.sync();
   }
 
   // ─── CREATURE NEGATION ──────────────────
@@ -30424,6 +30469,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!_uebersprungen) {   // W68a: Zusatzaktionen/Zugende-Löschungen („At the end of its owner's next turn …") warten auf das Ende eines echten Zuges
       this._expireTurnEndAdditionalActions();
       await this._zugendeLoeschungenAusfuehren();   // v1307 (Crum)
+      this._zugendeLevelZurueck();                  // „until the end of the turn": befristete Level-Erhoehungen fallen ab (Unwarranted Burst of Courage)
     }
 
     // Geliehene Identitaeten fallen ab (Future Tech Copy Device).
@@ -53420,14 +53466,14 @@ this._deathWatch = (this._deathWatchStack || []).length
       // Ablage der Seite, auf der die Karte lag.
       const zielIdx = inst.originalOwner ?? ownerIdx;
       this._broadcastEvent('play_pile_transfer', {
-        owner: ownerIdx, cardName: inst.name,
+        owner: ownerIdx, cardName: inst._sparrowTrank || inst.name,
         from: 'support', to: 'discard',
         fromHeroIdx: inst.heroIdx, fromSlotIdx: inst.zoneSlot,
         ...(zielIdx !== ownerIdx ? { fromOwner: ownerIdx, toOwner: zielIdx } : {}),
       });
     } else {
       this._broadcastEvent('ability_zone_to_discard', {
-        owner: ownerIdx, heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot, cardName: inst.name,
+        owner: ownerIdx, heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot, cardName: inst._sparrowTrank || inst.name,
       });
     }
     await this.actionMoveCard(inst, ZONES.DISCARD, -1, -1, {
@@ -53494,10 +53540,11 @@ this._deathWatch = (this._deathWatchStack || []).length
     const slot = (ps.abilityZones?.[eintrag.heroIdx] || [])[eintrag.slotIdx];
     if (!slot?.length) return false;
     const name = slot[slot.length - 1];
-    const inst = this.cardInstances.find(c =>
+    // Sparrow: die zuletzt aufgelegte Kopie (die Potion liegt „on top") ist die oberste — also die letzte passende Instanz.
+    const inst = this.cardInstances.filter(c =>
       c.zone === ZONES.ABILITY && c.owner === ownerIdx
       && c.heroIdx === eintrag.heroIdx && c.zoneSlot === eintrag.slotIdx && c.name === name
-      && !(this._laubGeschuetzt && this._laubGeschuetzt.has(c.id)));   // W73d: schon (geschützt) „abgeworfene" Kopien nicht noch einmal
+      && !(this._laubGeschuetzt && this._laubGeschuetzt.has(c.id))).pop();   // W73d: schon (geschützt) „abgeworfene" Kopien nicht noch einmal
     if (inst) return this.sendBoardCardToDiscard(inst, opts);
     // Ohne Instanz (sollte nicht vorkommen — jede Kopie wird beim
     // Anlegen getrackt): Namensweg wie frueher, damit der Effekt nicht
@@ -57909,6 +57956,10 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (bonus > 0) raw += bonus;
     }
 
+    // (4b) ★ Level-Aenderung der BRETT-Instanz (`inst.counters.level`: Rocky Slime, Unwarranted Burst of Courage …). Wer die Stufe einer Kreatur auf dem Brett mit der Instanz liest (Garius, Betrayal,
+    // Capture, Diplomacy, Explosion Toss …), sieht damit ihr AKTUELLES Level, nicht das gedruckte — wie `kreaturLevelJetzt`. Hand-/Stapelkarten (andere Zone) bleiben unberuehrt.
+    if (opts.inst && opts.inst.zone === 'support' && opts.inst.counters?.level) raw = Math.max(0, raw + opts.inst.counters.level);
+
     // (5) Generic per-instance reducer hooks. Forward `opts` so per-zone
     // reducers (e.g. "level in your hand" only) can skip pile evaluations.
     return this._applyCardLevelReductions(cardData, raw, playerIdx, heroIdx, opts);
@@ -58556,6 +58607,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   abilitySupportZielZone(playerIdx, heroIdx, cardName, wunsch = -1) {
     const ps = this.gs.players[playerIdx];
     if (!ps) return -1;
+    if (this.abilityAufstufenGesperrt(playerIdx, heroIdx, cardName)) return -1;   // Sparrow
     const zonen = ps.supportZones?.[heroIdx] || [];
     const anzahl = Math.max(3, zonen.length);
     const V = require('./_ability-verwahrung-shared');
@@ -58599,6 +58651,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   abilityZielOrt(playerIdx, heroIdx, cardName, opts = {}) {
     const ps = this.gs.players[playerIdx];
     if (!ps) return null;
+    if (this.abilityAufstufenGesperrt(playerIdx, heroIdx, cardName)) return null;   // Sparrow: keine Kopie auf eine vorhandene Ability
     const wz = Number.isInteger(opts.wunschZone) ? opts.wunschZone : -1;
     const ws = Number.isInteger(opts.wunschSupport) ? opts.wunschSupport : -1;
     const supportErlaubt = this.heroAcceptsAbilitiesInSupport(playerIdx, heroIdx);
@@ -58623,6 +58676,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   /** ALLE Orte, an die eine neue Kopie legal kaeme (fuer „ist die Wahl eindeutig?"): ein bestehender Stapel, sonst jede freie Zone. */
   abilityZielOrte(playerIdx, heroIdx, cardName) {
     const out = [];
+    if (this.abilityAufstufenGesperrt(playerIdx, heroIdx, cardName)) return out;   // Sparrow
     const probe = (art, slot) => { out.push({ art, slot }); };
     const stapel = this.abilityStapelOrtVon(playerIdx, heroIdx, cardName);
     const customPlacement = loadCardEffect(cardName)?.customPlacement;
@@ -58665,6 +58719,46 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   /**
+   * ★ Sparrow, the Bumbling Buffoon (Skript-Merkmal `noAbilityLevelUpByCopies`): „You cannot level up this Hero's Abilities by attaching copies of them to it." Gilt für JEDES Anlegen
+   * (Hand, Training, Pressed Skill …, auch Performance): hat der Held die Ability schon, kommt keine weitere Kopie dazu — NEUE Abilities legt er normal an. Aufleveln geht nur über Tränke
+   * (Sparrows eigener Effekt legt sie direkt über `abilityOrtBelegen`, nicht über diese Zielwahl).
+   * @returns {boolean} true = diese Kopie darf an diesen Helden nicht angelegt werden
+   */
+  abilityAufstufenGesperrt(playerIdx, heroIdx, cardName) {
+    const hero = this.gs.players[playerIdx]?.heroes?.[heroIdx];
+    if (!hero?.name || !loadCardEffect(hero.name)?.noAbilityLevelUpByCopies) return false;
+    if (loadCardEffect(cardName)?.customPlacement) return true;   // Performance: kann nur aufleveln
+    return !!this.abilityStapelOrtVon(playerIdx, heroIdx, cardName);
+  }
+
+  /**
+   * ★ Sparrow: die als Ability-Kopie liegende TRANK-Instanz (`_sparrowTrank`) in diesem Stapel — „oben auf" liegt sie immer zuoberst. Für Eigenbau-Wege, die „die oberste Kopie"
+   * einer Ability vom Brett nehmen (Fire Bomb, Weird Doll, Jenny …): Gibt es sie, löscht der Aufrufer sie über `sparrowKopieLoeschen` statt die Ability abzulegen/auf die Hand zu geben.
+   * @param {'ability'|'support'} [zone]
+   * @returns {object|null}
+   */
+  sparrowTrankInstanz(seite, heroIdx, slot, name, zone = 'ability') {
+    return this.cardInstances.filter(c => c._sparrowTrank && c.zone === zone && c.owner === seite
+      && c.heroIdx === heroIdx && c.zoneSlot === slot && c.name === name).pop() || null;
+  }
+
+  /** ★ Sparrow: eine Trank-Kopie verlässt das Brett über einen Eigenbau-Weg → gelöscht (Flug mit dem Tranknamen), über den zentralen Move (Leave-Hooks, Stufe sinkt). @returns {Promise<boolean>} */
+  async sparrowKopieLoeschen(inst, opts = {}) {
+    if (!inst?._sparrowTrank) return false;
+    const owner = inst.owner, besitzer = inst.originalOwner ?? owner;
+    this._broadcastEvent('play_pile_transfer', {
+      owner, cardName: inst._sparrowTrank, from: inst.zone === ZONES.SUPPORT ? 'support' : 'ability', to: 'deleted',
+      fromHeroIdx: inst.heroIdx, fromSlotIdx: inst.zoneSlot,
+      ...(besitzer !== owner ? { fromOwner: owner, toOwner: besitzer } : {}),
+    });
+    await this.actionMoveCard(inst, ZONES.DELETED, -1, -1, {
+      ignoreGateShield: true, source: opts.source, sourceName: opts.source, sourceOwner: opts.sourceOwner,
+    });
+    this.sync();
+    return inst.zone === ZONES.DELETED;
+  }
+
+  /**
    * ★★ v1349 — IN WELCHE ABILITY-ZONE GEHOERT EINE NEUE KOPIE?
    *
    * Vorher stand diese Suche an ELF Stellen einzeln ausgeschrieben
@@ -58691,6 +58785,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   abilityZielZone(playerIdx, heroIdx, cardName, opts = {}) {
     const ps = this.gs.players[playerIdx];
     if (!ps) return -1;
+    if (this.abilityAufstufenGesperrt(playerIdx, heroIdx, cardName)) return -1;   // Sparrow
     const V = require('./_ability-verwahrung-shared');
     const abZones = ps.abilityZones?.[heroIdx] || [[], [], []];
     const script = loadCardEffect(cardName);
