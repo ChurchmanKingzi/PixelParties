@@ -27,6 +27,10 @@
 //    vorrang(engine, pi, aktion) → Zahl „Jetzt unbedingt": > 0 zieht die Aktion
 //                                       vor das Ranking bzw. am Wert-Gate vorbei
 //                                       (wie `cpuMeta.forcePlay`, größer = früher).
+//    ziel(engine, pi, {validTargets, config}) → [ids] | undefined
+//                                       Zielwahl der CPU (`promptEffectTarget`, z. B. Schadens-
+//                                       ziele) — VOR dem `cpuResponse('effectTarget')` der Karte
+//                                       und vor dem MCTS-Plan.
 //    handwert(engine, pi, name) → Zahl  Wert der Handkarte `name` für Spieler `pi`
 //                                       im Evaluator (ersetzt die Schätzung des
 //                                       Gehirns, negativ = Last), `undefined` = keine
@@ -51,6 +55,7 @@
 const LEITPLANKEN = [
   require('./_leitplanke-guardian-beasts'),
   require('./_leitplanke-kristalle'),
+  require('./_leitplanke-cute-phoenix'),
 ];
 
 let _abschalter = null;
@@ -135,4 +140,16 @@ function handwert(engine, pi, cardName) {
   return undefined;
 }
 
-module.exports = { aktive, antwort, beansprucht, veto, vorrang, handwert, LEITPLANKEN };
+/** Zielwahl einer Leitplanke (Liste von Ziel-IDs), sonst `undefined`. */
+function ziel(engine, pi, payload) {
+  for (const lp of aktive(engine, pi)) {
+    if (typeof lp.ziel !== 'function') continue;
+    try {
+      const z = lp.ziel(engine, pi, payload);
+      if (Array.isArray(z)) return z;
+    } catch (err) { console.error(`[leitplanke ${lp.name}] ziel:`, err.message); }
+  }
+  return undefined;
+}
+
+module.exports = { aktive, antwort, beansprucht, veto, vorrang, handwert, ziel, LEITPLANKEN };

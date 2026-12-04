@@ -7113,6 +7113,11 @@ function installCpuBrain(engine) {
           console.error('[CPU brain] abilityCostPick threw:', err.message);
         }
       }
+      // Deck-Leitplanke (z. B. „eigenen Cute Bird töten, damit Cute Phoenix kommt") — vor der Karte und dem MCTS-Plan.
+      if (cardPick === undefined) {
+        const _lp = Leitplanken.ziel(engine, playerIdx, { validTargets, config });
+        if (_lp !== undefined) cardPick = _lp;
+      }
       if (cardPick === undefined && config.title) {
         const _sc = loadCardEffect(config.source || config.title);
         if (_sc?.cpuResponse) {

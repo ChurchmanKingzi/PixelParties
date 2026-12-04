@@ -2741,6 +2741,7 @@ Paritäten über mehrere Karten), stehen als eigener Baustein `_leitplanke-<name
 | `veto(engine, pi, aktion)` | „Jetzt nicht“ (Artefakt, Kreatur-/Heldeneffekt, Karte als Zusatzaktion, Karte der Action Phase). Nicht als „versucht“ gemerkt — ändert sich die Lage, ist die Aktion wieder dran. |
 | `vorrang(engine, pi, aktion)` | „Jetzt unbedingt“ wie `cpuMeta.forcePlay` (Action Phase, Zusatzaktionen, Heldeneffekte; Kreatureffekte: Wert-Gate wird übersprungen). |
 | `handwert(engine, pi, name)` | Wert der Handkarte im Evaluator statt der Schätzung des Gehirns (negativ = Last); gilt für jede Seite mit aktiver Leitplanke. |
+| `ziel(engine, pi, {validTargets, config})` | Zielwahl (`promptEffectTarget`, z. B. Schadensziele) als Liste von Ziel-IDs — vor dem `cpuResponse('effectTarget')` der Karte und dem MCTS-Plan; `undefined` = keine. |
 
 `aktion.art` ist `'karte'` (mit `cardType`, `zusatz`), `'artefakt'`, `'kreaturEffekt'` (mit `inst`) oder `'heldEffekt'` (mit `heroIdx`).
 Antworten und Vetos gelten auch in den MCTS-Rollouts (die Simulation spielt dieselbe Reihenfolge), Vorränge nur im echten Zug.
@@ -2764,6 +2765,13 @@ nur noch tote Karte) und den Letter, solange sein Diebstahl in diesem Zug frei i
 geben, setzen im Prompt `giftToOpponent: true`** (`pickHandCard`, `handPick`, `cardGallery`); Zielwahl-Artefakte fragen
 `waehleGeschenke` im `cpuResponse('effectTarget')` (Vorbild Cool Presents). Neue Lastkarten kommen in `LASTKARTEN` mit einem
 Fall in `wirkung()`.
+
+**Cute Phoenix** (`_leitplanke-cute-phoenix.js`, jedes Deck mit Cute Bird UND Cute Phoenix; Vorgabe des Spielgestalters:
+„Phoenix beschwören, wenn möglich; sonst, ohne Phoenix draußen, den eigenen Bird töten — ist keiner da, ihn beschwören und dann
+töten"): Phoenix hat Vorrang vor allem, danach Cute Bird (nur ohne Phoenix/Bird draußen und mit 2 Karten Rest für seine Kosten).
+Eigene Schadens-Zielwahlen (`baseDamage`, Skull Necklace) treffen den eigenen Bird, wenn der Treffer ihn tötet und sein Tod wirklich
+einen Phoenix bringt (Phoenix im Deck, keiner kontrolliert, 2 Handkarten, Held der Spalte lebt); Field Cannon und Gravedigger Slap
+bekommen dafür Vorrang. Cute Annoyance Mini sucht Phoenix (wenn ein Held ihn beschwören kann) bzw. Bird und beschwört sofort.
 
 ## Module Exports — Lifecycle Methods
 
