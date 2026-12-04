@@ -27,6 +27,11 @@
 //    vorrang(engine, pi, aktion) → Zahl „Jetzt unbedingt": > 0 zieht die Aktion
 //                                       vor das Ranking bzw. am Wert-Gate vorbei
 //                                       (wie `cpuMeta.forcePlay`, größer = früher).
+//    handwert(engine, pi, name) → Zahl  Wert der Handkarte `name` für Spieler `pi`
+//                                       im Evaluator (ersetzt die Schätzung des
+//                                       Gehirns, negativ = Last), `undefined` = keine
+//                                       Meinung. Gilt für JEDE Seite, deren Leitplanke
+//                                       aktiv ist — auch für die Hand des Gegners.
 //
 //  `aktion` = { art, cardName, heroIdx?, inst? } mit `art`:
 //    'karte'          Spell/Attack/Creature aus der Hand (Action Phase und
@@ -45,6 +50,7 @@
 
 const LEITPLANKEN = [
   require('./_leitplanke-guardian-beasts'),
+  require('./_leitplanke-kristalle'),
 ];
 
 let _abschalter = null;
@@ -117,4 +123,16 @@ function vorrang(engine, pi, aktion) {
   return best;
 }
 
-module.exports = { aktive, antwort, beansprucht, veto, vorrang, LEITPLANKEN };
+/** Handkartenwert einer Leitplanke für den Evaluator, sonst `undefined`. */
+function handwert(engine, pi, cardName) {
+  for (const lp of aktive(engine, pi)) {
+    if (typeof lp.handwert !== 'function') continue;
+    try {
+      const v = lp.handwert(engine, pi, cardName);
+      if (Number.isFinite(v)) return v;
+    } catch { /* keine Meinung */ }
+  }
+  return undefined;
+}
+
+module.exports = { aktive, antwort, beansprucht, veto, vorrang, handwert, LEITPLANKEN };

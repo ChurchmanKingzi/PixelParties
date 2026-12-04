@@ -11235,6 +11235,9 @@ function estimateHandCardValueForRoh(engine, pi, cardName, seenCount = 0) {
   const cardDB = engine._getCardDB();
   const cd = cardDB[cardName];
   if (!cd) return 15;
+  // Deck-Leitplanke kennt den Wert besser (z. B. Crystals: Last in der Hand, negativ).
+  const _lpWert = Leitplanken.handwert(engine, pi, cardName);
+  if (_lpWert !== undefined) return seenCount >= 1 ? _lpWert * 0.5 : _lpWert;
   const ps = engine.gs.players[pi];
   const gold = ps?.gold || 0;
   // Artefakte: Preis nach Rabatten (guenstigste Kopie in der Hand).

@@ -2740,6 +2740,7 @@ Paritäten über mehrere Karten), stehen als eigener Baustein `_leitplanke-<name
 | `beansprucht(engine, pi, promptData)` | Die Antwort steht fest: der MCTS-Plan überschreibt sie nicht und zeichnet den Prompt nicht auf. |
 | `veto(engine, pi, aktion)` | „Jetzt nicht“ (Artefakt, Kreatur-/Heldeneffekt, Karte als Zusatzaktion, Karte der Action Phase). Nicht als „versucht“ gemerkt — ändert sich die Lage, ist die Aktion wieder dran. |
 | `vorrang(engine, pi, aktion)` | „Jetzt unbedingt“ wie `cpuMeta.forcePlay` (Action Phase, Zusatzaktionen, Heldeneffekte; Kreatureffekte: Wert-Gate wird übersprungen). |
+| `handwert(engine, pi, name)` | Wert der Handkarte im Evaluator statt der Schätzung des Gehirns (negativ = Last); gilt für jede Seite mit aktiver Leitplanke. |
 
 `aktion.art` ist `'karte'` (mit `cardType`, `zusatz`), `'artefakt'`, `'kreaturEffekt'` (mit `inst`) oder `'heldEffekt'` (mit `heroIdx`).
 Antworten und Vetos gelten auch in den MCTS-Rollouts (die Simulation spielt dieselbe Reihenfolge), Vorränge nur im echten Zug.
@@ -2753,6 +2754,16 @@ Ablage zuerst; variable Mengen nach gegnerischen Zielen mit Reserve für die üb
 die Aufteilung jeder Zahlung und Mas Mill-Menge die Parität so, dass die Ablage zu Beginn des nächsten Zuges leer ist (am Zugende
 eigene Ablage ungerade, oder leer bei leerem/ungeradem Löschstapel); die Bewertung von First Circle (`activeAreaPenalty`) misst
 für diese Decks genau das statt „ungerade Ablage ist schlecht“.
+
+**Crystals** (`_leitplanke-kristalle.js`, jede Partie mit Lastkarten — selbst-aufdeckende Crystals, Grinning Cat, Letter of
+Misinformations — und dann für beide Seiten): Gibt die CPU dem Gegner Handkarten, gibt sie IMMER zuerst Lastkarten, unter ihnen
+die schädlichste in der aktuellen Lage (Weakening gegen wichtige Helden-Effekte, Treacherous gegen Kreaturen auf Brett/im Deck,
+Rusting gegen Artefakte, Mana Absorbing gegen Zauber, Distracting nur gegen Misch-Effekte; unter Big Gwen Guard des Empfängers
+nur noch tote Karte) und den Letter, solange sein Diebstahl in diesem Zug frei ist. Lastkarten zählen in der Hand negativ
+(`handwert`), Nehm-Effekte (Letter, Gather Intel, Live Show) holen nie eine zurück. **Neue Karten, die Handkarten an den Gegner
+geben, setzen im Prompt `giftToOpponent: true`** (`pickHandCard`, `handPick`, `cardGallery`); Zielwahl-Artefakte fragen
+`waehleGeschenke` im `cpuResponse('effectTarget')` (Vorbild Cool Presents). Neue Lastkarten kommen in `LASTKARTEN` mit einem
+Fall in `wirkung()`.
 
 ## Module Exports — Lifecycle Methods
 
