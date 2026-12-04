@@ -72,8 +72,8 @@ const ppFx84Bild = ppR1Leinwand((g, t, sz, geo) => {
       const u = (X + wob + t * 0.011 * px) / (px * 9), w = (Y + t * 0.004 * px) / (px * 4.4);
       const warp = ppFx84Rausch(u * 0.7 + 3.1, w * 0.7 - t * 0.0003);
       const n1 = 0.6 * ppFx84Rausch(u + warp * 1.4, w + warp * 0.9 - t * 0.0006) + 0.4 * ppFx84Rausch(u * 2.1 - t * 0.0004 + 9, w * 2.2 + warp * 1.5);
-      const huelle = ppR1Klemme(1.45 - rN * 1.05 + (n1 - 0.5) * 0.5, 0, 1);       // Schwaden bleiben um die Figur, franst am Rand aus
-      const bandl = ppR1Klemme((n1 - 0.42) * 7, 0, 1);                           // Lücken zwischen den Bändern
+      const huelle = ppR1Klemme(1.5 - rN * 1.05 + (n1 - 0.5) * 0.5, 0, 1);       // Schwaden bleiben um die Figur, franst am Rand aus
+      const bandl = ppR1Klemme((n1 - 0.40) * 7, 0, 1);                           // Lücken zwischen den Bändern
       const kommt = ppR1Klemme((rN - front) * 3.2, 0, 1);
       const v = ppR1Klemme((huelle * bandl - 0.12) * 3.2, 0, 1) * kommt * aus;   // fast Alles-oder-nichts: feste Schwaden, nur der Rand im Dither (kein Rauschteppich)
       if (v <= 0.04) continue;

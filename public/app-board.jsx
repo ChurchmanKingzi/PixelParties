@@ -4210,6 +4210,15 @@ function ppJackDurchsicht(hero, turn) {
 }
 function HeroIdleSprite({ cardName, kreatur, massstab, ohnePartikel, angehalten, versteinert, eingefroren, effekte, unsichtbar, durchscheinen, eingeklappt, abgeblendet, aufstieg, statusIcons }) {
   const key = kreatur ? HeroIdleAnims.kreaturKey(cardName) : HeroIdleAnims.slug(cardName);
+  // Jack: Deckkraft in Prozent, steigt die Durchsicht, blendet sie in 5-%-Stufen über ~1,4 s ein (parallel zum Nebel `jack_fog`) statt schlagartig; Absinken und erster Aufbau springen direkt.
+  const jackZiel = durchscheinen === 2 ? 50 : durchscheinen === 1 ? 75 : 100;
+  const [jackOp, setJackOp] = useState(jackZiel);
+  useEffect(() => {
+    if (jackZiel >= jackOp) { if (jackZiel !== jackOp) setJackOp(jackZiel); return undefined; }
+    const schritte = (jackOp - jackZiel) / 5, dt = Math.max(70, 1400 / (schritte + 1));
+    const t = setTimeout(() => setJackOp(o => Math.max(jackZiel, o - 5)), dt);
+    return () => clearTimeout(t);
+  }, [jackZiel, jackOp]);
   // Eisblock: 'da' solange Frozen, danach kurz 'schmilzt' (zerspringt),
   // dann 'weg'.
   const [eisPhase, setEisPhase] = useState(eingefroren ? 'da' : 'weg');
@@ -4582,7 +4591,7 @@ function HeroIdleSprite({ cardName, kreatur, massstab, ohnePartikel, angehalten,
       {anker}
       {ReactDOM.createPortal(
         <div ref={platzRef} data-held={cardName} data-kreatur={kreatur ? '1' : undefined}
-          className={'hero-idle-platz' + (kreatur ? ' hero-idle-kreatur' : '') + (aufstieg ? ' hero-idle-aufstieg hero-idle-aufstieg-' + aufstieg.rolle + (window.ppFx33Pose ? ' hero-idle-asc33' : '') : '') + (versteinert ? ' hero-idle-stein' : '') + (angehalten ? ' hero-idle-angehalten' : '') + (unsichtbar ? ' hero-idle-unsichtbar' : '') + (durchscheinen ? ' hero-idle-jack' + durchscheinen : '') + (abgeblendet ? ' hero-idle-abgeblendet' : '')}>
+          className={'hero-idle-platz' + (kreatur ? ' hero-idle-kreatur' : '') + (aufstieg ? ' hero-idle-aufstieg hero-idle-aufstieg-' + aufstieg.rolle + (window.ppFx33Pose ? ' hero-idle-asc33' : '') : '') + (versteinert ? ' hero-idle-stein' : '') + (angehalten ? ' hero-idle-angehalten' : '') + (unsichtbar ? ' hero-idle-unsichtbar' : '') + (jackOp < 100 ? ' hero-idle-jt' + jackOp : '') + (abgeblendet ? ' hero-idle-abgeblendet' : '')}>
           <div className="hero-idle-steher" style={steherStil}>
             <div className="hero-idle-schatten" style={schattenStil} />
             <div className="hero-idle-holo" style={{ transformOrigin: drehpunkt }}>

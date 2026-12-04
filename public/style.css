@@ -3767,9 +3767,17 @@ body:has(.pz-layout) .pp-bg-particles { display: none; }
 }
 /* Unsichtbare Helden: halbtransparent wie ihre Karte */
 .hero-idle-unsichtbar .hero-idle-steher { opacity: .4; }   /* der Schatten liegt im Steher und blendet mit */
-/* Jack, the Crooked Killer: Kill-Schutz — 1 = gegen Creature-Effekte (~25 % durchscheinend), 2 = gegen alles (~50 %); der Pixelierer macht daraus eine Bayer-Maske */
-.hero-idle-jack1 .hero-idle-steher { opacity: .75; }
-.hero-idle-jack2 .hero-idle-steher { opacity: .5; }
+/* Jack, the Crooked Killer: Kill-Schutz — Deckkraft der Figur in 5-%-Stufen (75 % = gegen Creature-Effekte, 50 % = gegen alles; dazwischen blendet HeroIdleSprite stufenweise ein); der Pixelierer macht daraus eine Bayer-Maske */
+.hero-idle-jt95 .hero-idle-steher { opacity: 0.95; }
+.hero-idle-jt90 .hero-idle-steher { opacity: 0.9; }
+.hero-idle-jt85 .hero-idle-steher { opacity: 0.85; }
+.hero-idle-jt80 .hero-idle-steher { opacity: 0.8; }
+.hero-idle-jt75 .hero-idle-steher { opacity: 0.75; }
+.hero-idle-jt70 .hero-idle-steher { opacity: 0.7; }
+.hero-idle-jt65 .hero-idle-steher { opacity: 0.65; }
+.hero-idle-jt60 .hero-idle-steher { opacity: 0.6; }
+.hero-idle-jt55 .hero-idle-steher { opacity: 0.55; }
+.hero-idle-jt50 .hero-idle-steher { opacity: 0.5; }
 /* (`heroIdleAuftritt` / `heroIdleSchatten`: kein CSS mehr, der Auftritt von Figur und Bodenschatten läuft als Skript, `ppHeldAuftritt` in app-fx-46.jsx) */
 /* Pixel-Bodenschatten unter den Füßen.
    ★ 11.10. (Als Befund, siehe `.hero-idle-steher`): liegt jetzt IM Steher, hinter der Figur (Lage `left`/`top` inline, `HeroIdleSprite`).

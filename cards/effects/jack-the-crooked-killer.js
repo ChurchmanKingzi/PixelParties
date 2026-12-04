@@ -44,7 +44,7 @@ const { hasCardType, isCreatureSource } = require('./_hooks');
 
 const CARD_NAME = 'Jack, the Crooked Killer';
 const FOG_MS = 2200;          // Laufzeit der Nebel-Animation (Client, app-fx-84)
-const FOG_WARTEN_MS = 1300;   // so lange wartet die Engine (Nebel ist dicht, Abzeichen erscheint beim Verdichten)
+const FOG_WARTEN_MS = 1300;   // so lange wartet die Engine (Nebel ist dicht); Zustand/Abzeichen stehen schon beim Start, Jacks Durchsicht blendet der Client parallel zum Nebel stufenweise ein
 
 /** Ist die Todesquelle DIESER Held? (Vertrag wie Tryse, s. dort) */
 function istDieserHeld(ctx) {
@@ -91,6 +91,7 @@ async function schuetzen(ctx, opferName, alle) {
 
   // Nebel huellt ihn ein (Client `jack_fog`, app-fx-84) — nur beim ERREICHEN eines Zustands: erster Schutz oder Anhebung auf „alle".
   if (!vorher || (eintrag.alle && !warAlle)) {
+    engine.sync();   // Zustand zuerst: der Client blendet Jacks Durchsicht ab jetzt stufenweise ein (parallel zum Nebel)
     engine._broadcastEvent('play_zone_animation', { type: 'jack_fog', owner: seite, heroIdx: hi, zoneSlot: -1, duration: FOG_MS });
     await engine._delay(FOG_WARTEN_MS);
   }
