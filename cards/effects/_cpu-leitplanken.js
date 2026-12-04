@@ -1,0 +1,138 @@
+// ═══════════════════════════════════════════
+//  PIXEL PARTIES — CPU-LEITPLANKEN (Deck-/Archetyp-Regeln)
+//
+//  Harte Spielregeln der CPU für komplizierte Decks, die NICHT an einer
+//  einzelnen Karte hängen (dafür gibt es `cpuMeta.forcePlay`,
+//  `cpuPlayVeto`, `cpuResponse` im Kartenskript), sondern am Spielplan
+//  eines ganzen Decks: Reihenfolge im Zug, Wahl aus welchem Stapel bezahlt
+//  wird, Paritäten über mehrere Karten hinweg.
+//
+//  Jede Leitplanke ist ein eigener Baustein `_leitplanke-<name>.js` und
+//  steht unten in LEITPLANKEN. Das Gehirn (`_cpu.js`) fragt nur diesen
+//  Verteiler; es kennt weder Deck- noch Kartennamen.
+//
+//  Vertrag einer Leitplanke (alle Funktionen außer `name`/`gilt` optional):
+//    name                               Kurzname (Log, Abschalter)
+//    gilt(engine, pi) → bool            Spielt Spieler `pi` dieses Deck? Wird
+//                                       je Partie und Spieler gemerkt — die
+//                                       Deck-Zusammensetzung ändert sich nicht.
+//    antwort(engine, pi, promptData)    Antwort auf einen generischen Prompt
+//                                       (`promptGeneric`), `undefined` = keine.
+//                                       Greift VOR dem `cpuResponse` der Karte.
+//    beansprucht(engine, pi, promptData) → bool
+//                                       Die Antwort steht fest: der MCTS-Plan
+//                                       darf den Prompt nicht beantworten (sonst
+//                                       wählt die Suche z. B. den Stapel neu).
+//    veto(engine, pi, aktion) → bool    „Jetzt nicht" für eine Aktion der CPU.
+//    vorrang(engine, pi, aktion) → Zahl „Jetzt unbedingt": > 0 zieht die Aktion
+//                                       vor das Ranking bzw. am Wert-Gate vorbei
+//                                       (wie `cpuMeta.forcePlay`, größer = früher).
+//    handwert(engine, pi, name) → Zahl  Wert der Handkarte `name` für Spieler `pi`
+//                                       im Evaluator (ersetzt die Schätzung des
+//                                       Gehirns, negativ = Last), `undefined` = keine
+//                                       Meinung. Gilt für JEDE Seite, deren Leitplanke
+//                                       aktiv ist — auch für die Hand des Gegners.
+//
+//  `aktion` = { art, cardName, heroIdx?, inst? } mit `art`:
+//    'karte'          Spell/Attack/Creature aus der Hand (Action Phase und
+//                     Zusatzaktionen), zusätzlich `cardType`, `zusatz` (bool)
+//    'artefakt'       Artefakt aus der Hand (Main Phase)
+//    'kreaturEffekt'  aktiver Effekt einer eigenen Kreatur (`inst`)
+//    'heldEffekt'     Helden-Effekt (`heroIdx`)
+//
+//  Vetos und Vorränge wirken im echten Zug UND in den MCTS-Rollouts, damit
+//  die Simulation dieselbe Reihenfolge spielt wie der echte Zug. Prompt-
+//  Antworten ebenso. `PP_LEITPLANKEN_AUS=1` schaltet alles ab (A/B-Messung),
+//  `PP_LEITPLANKEN_AUS=guardian-beasts,…` einzelne Leitplanken.
+// ═══════════════════════════════════════════
+
+'use strict';
+
+const LEITPLANKEN = [
+  require('./_leitplanke-guardian-beasts'),
+  require('./_leitplanke-kristalle'),
+];
+
+let _abschalter = null;
+function abgeschaltet(name) {
+  if (_abschalter === null) {
+    const roh = (process.env.PP_LEITPLANKEN_AUS || '').trim();
+    _abschalter = roh === '1' ? true : new Set(roh.split(',').map(s => s.trim()).filter(Boolean));
+  }
+  return _abschalter === true || _abschalter.has(name);
+}
+
+/** Die Leitplanken, die für Spieler `pi` gelten (je Partie gemerkt). */
+function aktive(engine, pi) {
+  if (!engine || pi == null || pi < 0) return [];
+  let merk = engine._leitplankenAktiv;
+  if (!merk) { merk = []; engine._leitplankenAktiv = merk; }
+  if (merk[pi]) return merk[pi];
+  const liste = [];
+  for (const lp of LEITPLANKEN) {
+    if (abgeschaltet(lp.name)) continue;
+    let ok = false;
+    try { ok = !!lp.gilt(engine, pi); } catch { ok = false; }
+    if (ok) liste.push(lp);
+  }
+  // Erst merken, wenn die Partie wirklich läuft (Decks verteilt) — eine
+  // Abfrage vor dem Aufbau sähe leere Stapel.
+  const ps = engine.gs?.players?.[pi];
+  if (ps && ((ps.mainDeck || []).length + (ps.hand || []).length) > 0) merk[pi] = liste;
+  return liste;
+}
+
+function antwort(engine, pi, promptData) {
+  for (const lp of aktive(engine, pi)) {
+    if (typeof lp.antwort !== 'function') continue;
+    try {
+      const a = lp.antwort(engine, pi, promptData);
+      if (a !== undefined) return a;
+    } catch (err) { console.error(`[leitplanke ${lp.name}] antwort:`, err.message); }
+  }
+  return undefined;
+}
+
+function beansprucht(engine, pi, promptData) {
+  for (const lp of aktive(engine, pi)) {
+    if (typeof lp.beansprucht !== 'function') continue;
+    try { if (lp.beansprucht(engine, pi, promptData)) return true; } catch { /* keine Beanspruchung */ }
+  }
+  return false;
+}
+
+/** Name der Leitplanke, die die Aktion verbietet, sonst `null`. */
+function veto(engine, pi, aktion) {
+  for (const lp of aktive(engine, pi)) {
+    if (typeof lp.veto !== 'function') continue;
+    try { if (lp.veto(engine, pi, aktion)) return lp.name; } catch { /* kein Veto */ }
+  }
+  return null;
+}
+
+function vorrang(engine, pi, aktion) {
+  let best = 0;
+  for (const lp of aktive(engine, pi)) {
+    if (typeof lp.vorrang !== 'function') continue;
+    try {
+      const v = lp.vorrang(engine, pi, aktion);
+      const n = v === true ? 1 : (Number.isFinite(v) && v > 0 ? v : 0);
+      if (n > best) best = n;
+    } catch { /* kein Vorrang */ }
+  }
+  return best;
+}
+
+/** Handkartenwert einer Leitplanke für den Evaluator, sonst `undefined`. */
+function handwert(engine, pi, cardName) {
+  for (const lp of aktive(engine, pi)) {
+    if (typeof lp.handwert !== 'function') continue;
+    try {
+      const v = lp.handwert(engine, pi, cardName);
+      if (Number.isFinite(v)) return v;
+    } catch { /* keine Meinung */ }
+  }
+  return undefined;
+}
+
+module.exports = { aktive, antwort, beansprucht, veto, vorrang, handwert, LEITPLANKEN };
