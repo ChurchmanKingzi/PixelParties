@@ -430,14 +430,15 @@ window.ppFx27KannFigur = ppFx27KannFigur;
 // ═════════════════════════════════════════════════════════════════
 //  Expedition: der animierte IDLE-SPRITE der Creature (Sheet aus `data/creature-animations`) fliegt aus dem Deck ins Ziel (`play_ram_animation` mit `sourceDeck`)
 //
-//  Nicht die Karte, sondern die Figur selbst: sie läuft mit ihrem Ruhe-Takt (`frameMs`) weiter, springt im 30-Hz-Takt in vier ganzen Schritten vom Deck zum Ziel (ganze Pixel,
-//  Fußpunkt-Mitte der Figur auf der Bahn), prallt dort auf (kurzes Zittern um einen Sprite-Pixel) und löst sich im Schachbrett-Dither auf (kein Alpha). Pixelgröße = Hero-Pixel
-//  des Ziels (`ppFxHeldPixel`) × Creature-Maßstab des Sheets (`meta.boardScale`), auf ganze Bildschirmpixel gerundet; `image-rendering: pixelated`, kein Leuchten, keine Drehung.
+//  Nicht die Karte, sondern die Figur selbst: sie läuft mit ihrem Ruhe-Takt (`frameMs`) weiter, springt im 30-Hz-Takt in vier ganzen Schritten vom Deck zum Ziel (ganze Sprite-Pixel,
+//  Körpermitte auf der Bahn) und zieht drei Nachbilder hinter sich her (cremefarbene Silhouetten im Schachbrett-Dither, wie beim Rammen der Helden); am Ziel prallt sie auf (Zittern um einen
+//  Sprite-Pixel) und löst sich im Schachbrett-Dither auf (kein Alpha). EINE Leinwand je Figur über die ganze Bahn, ein Leinwandpixel = ein Sprite-Pixel; Pixelgröße = Hero-Pixel des Ziels
+//  (`ppFxHeldPixel`) × Creature-Maßstab des Sheets (`meta.boardScale`), auf ganze Bildschirmpixel gerundet; `image-rendering: pixelated`, kein Leuchten, keine Drehung.
 //  Ohne Sheet (Token, Creature ohne Figur, „Display Creatures" aus, Handy) fährt wie bisher die Karte (`.ram-deck`, app-board.jsx).
-//  Zeiten (ms ab Start): Flug 0–99 (Schritte bei 0 / 33 / 66 / 99), Aufprall 99 (der Server schickt den Impact zeitgleich; Brett-Animationen stehen ~100 ms nach dem Ereignis),
-//  Halten bis 166, Dither bis ~230.
+//  Zeiten (ms ab Start): Flug 0–133 (Schritte bei 0 / 33 / 66 / 100 / 133), Halten bis 200, Dither bis ~265. Der Server schickt den Impact ~30 ms nach der Figur (`ansturm`, expedition.js);
+//  Brett-Animationen stehen ~100 ms nach dem Ereignis, also trifft er etwa mit der Ankunft ein.
 // ═════════════════════════════════════════════════════════════════
-const PP_FX27_SPR_FLUG = [0, 0.3, 0.65, 1];     // Weganteile je 33-ms-Takt
+const PP_FX27_SPR_FLUG = [0, 0.2, 0.45, 0.75, 1];     // Weganteile je 33-ms-Takt
 function PpFx27DeckSprite({ r }) {
   const cv = React.useRef(null);
   React.useEffect(() => {
@@ -447,37 +448,54 @@ function PpFx27DeckSprite({ r }) {
     const fw = meta.frameWidth, fh = meta.frameHeight, frames = Math.max(1, meta.frames | 0), ms = Math.max(16, Number(meta.frameMs) || 90), vert = meta.layout === 'vertical';
     const S = Math.max(1, Math.round((r.heroPx > 0 ? r.heroPx : 2.8125) * (Number(meta.boardScale) > 0 ? Number(meta.boardScale) : 1)));
     const fuss = Number.isFinite(meta.footY) ? meta.footY : fh - (meta.padBottom || 0), ax = Number.isFinite(meta.anchorX) ? meta.anchorX : fw / 2, koerper = Math.max(1, fuss - (meta.padTop || 0));
-    c.width = fw; c.height = fh;
-    c.style.width = (fw * S) + 'px'; c.style.height = (fh * S) + 'px';
-    const ctx = c.getContext('2d');
-    ctx.imageSmoothingEnabled = false;
-    const start = performance.now(), frame0 = Math.floor(Math.random() * frames), dx = r.tgtX - r.srcX, dy = r.tgtY - r.srcY;
+    // Leinwand = Rechteck um Start- und Zielpunkt (Körpermitte) plus Figurgröße und Rand; Koordinaten in Sprite-Pixeln (Leinwandpixel), Ursprung links oben
+    const mx = Math.round(r.srcX), my = Math.round(r.srcY), dxs = r.tgtX - r.srcX, dys = r.tgtY - r.srcY, rand = 3 * S;
+    const x0 = Math.floor(Math.min(r.srcX, r.tgtX) - fw * S - rand), y0 = Math.floor(Math.min(r.srcY, r.tgtY) - fh * S - rand);
+    const x1 = Math.ceil(Math.max(r.srcX, r.tgtX) + fw * S + rand), y1 = Math.ceil(Math.max(r.srcY, r.tgtY) + fh * S + rand);
+    const gw = Math.max(1, Math.ceil((x1 - x0) / S)), gh = Math.max(1, Math.ceil((y1 - y0) / S));
+    c.width = gw; c.height = gh;
+    c.style.left = x0 + 'px'; c.style.top = y0 + 'px'; c.style.width = (gw * S) + 'px'; c.style.height = (gh * S) + 'px';
+    const ctx = c.getContext('2d'), tmp = document.createElement('canvas');
+    tmp.width = fw; tmp.height = fh;
+    const tg = tmp.getContext('2d');
+    ctx.imageSmoothingEnabled = false; tg.imageSmoothingEnabled = false;
+    const start = performance.now(), frame0 = Math.floor(Math.random() * frames);
     const raf = window.ppTaktRaf || window.requestAnimationFrame;
+    // Körpermitte → obere linke Ecke des Frames in Leinwandpixeln
+    const ecke = (p, wackel) => [Math.round((r.srcX + dxs * p - x0) / S - ax + (wackel || 0)), Math.round((r.srcY + dys * p - y0) / S - (fuss - koerper / 2))];
+    const flug = (i) => PP_FX27_SPR_FLUG[Math.max(0, Math.min(PP_FX27_SPR_FLUG.length - 1, i))];
+    const frameBei = (t, f0) => (f0 + Math.floor(Math.max(0, t) / ms)) % frames;
+    const zeichneFrame = (g, f) => g.drawImage(img, vert ? 0 : f * fw, vert ? f * fh : 0, fw, fh, 0, 0, fw, fh);
     let lebt = true, letzt = -1;
     const schritt = () => {
       if (!lebt) return;
-      const t = performance.now() - start;
-      const takt = Math.floor(t / PP_FX27_BILD);
+      const t = performance.now() - start, takt = Math.floor(t / PP_FX27_BILD);
       if (takt !== letzt) {
         letzt = takt;
-        const p = PP_FX27_SPR_FLUG[Math.min(PP_FX27_SPR_FLUG.length - 1, Math.floor(t / 33))];
-        const wackel = t >= 99 && t < 166 ? (takt % 2 ? S : -S) : 0;                                     // Aufprall: Zittern um einen Sprite-Pixel
-        const x = Math.round(r.srcX + dx * p + wackel), y = Math.round(r.srcY + dy * p);
-        c.style.left = Math.round(x - ax * S) + 'px';
-        c.style.top = Math.round(y - (fuss - koerper / 2) * S) + 'px';
-        const f = (frame0 + Math.floor(t / ms)) % frames;
-        ctx.globalCompositeOperation = 'source-over';
-        ctx.clearRect(0, 0, fw, fh);
-        ctx.drawImage(img, vert ? 0 : f * fw, vert ? f * fh : 0, fw, fh, 0, 0, fw, fh);
-        if (t >= 166) {                                                                                  // Auflösen: Schachbrett-Dither (zwei Stufen), kein Alpha
-          ctx.globalCompositeOperation = 'destination-out';
-          ctx.fillStyle = ppFx27Raster(ctx, 0);
-          ctx.fillRect(0, 0, fw, fh);
-          if (t >= 200) { ctx.fillStyle = ppFx27Raster(ctx, 1); ctx.fillRect(0, 0, fw, fh); }
+        const i = Math.floor(t / 33);
+        ctx.clearRect(0, 0, gw, gh);
+        // Nachbilder (nur im Flug): drei frühere Standorte, cremefarbene Silhouette im Schachbrett
+        if (i < PP_FX27_SPR_FLUG.length + 1) {
+          for (let k = 3; k >= 1; k--) {
+            if (i - k < 0 || flug(i - k) === flug(i)) continue;
+            tg.globalCompositeOperation = 'source-over'; tg.clearRect(0, 0, fw, fh); zeichneFrame(tg, frameBei(t - k * 33, frame0));
+            tg.globalCompositeOperation = 'source-atop'; tg.fillStyle = k === 1 ? '#fffbd2' : '#b3d8f9'; tg.fillRect(0, 0, fw, fh);
+            tg.globalCompositeOperation = 'destination-out'; tg.fillStyle = ppFx27Raster(tg, k & 1); tg.fillRect(0, 0, fw, fh);
+            const [gx, gy] = ecke(flug(i - k));
+            ctx.drawImage(tmp, gx, gy);
+          }
         }
-        c.style.visibility = t >= 232 ? 'hidden' : 'visible';
+        const p = flug(i), wackel = t >= 133 && t < 200 ? (takt % 2 ? 1 : -1) : 0;                      // Aufprall: Zittern um einen Sprite-Pixel
+        tg.globalCompositeOperation = 'source-over'; tg.clearRect(0, 0, fw, fh); zeichneFrame(tg, frameBei(t, frame0));
+        if (t >= 200) {                                                                                  // Auflösen: Schachbrett-Dither (zwei Stufen), kein Alpha
+          tg.globalCompositeOperation = 'destination-out'; tg.fillStyle = ppFx27Raster(tg, 0); tg.fillRect(0, 0, fw, fh);
+          if (t >= 232) { tg.fillStyle = ppFx27Raster(tg, 1); tg.fillRect(0, 0, fw, fh); }
+        }
+        const [ex, ey] = ecke(p, wackel);
+        ctx.drawImage(tmp, ex, ey);
+        c.style.visibility = 'visible';
       }
-      if (t < 240) raf(schritt);
+      if (t < 270) raf(schritt);
     };
     schritt();
     return () => { lebt = false; };

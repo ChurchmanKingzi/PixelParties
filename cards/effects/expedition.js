@@ -67,6 +67,7 @@ async function faelligAbarbeiten(engine) {
  */
 const RAMM_MS = 500;
 const TAKT_MS = 45;
+const IMPACT_VERSATZ_MS = 30;
 async function ansturm(engine, e, target) {
   const karten = Array.isArray(e.karten) && e.karten.length ? e.karten : Array.from({ length: e.n }, () => ({ name: 'Creature', deck: e.pi }));
   const zoneSlot = target.type === 'hero' ? -1 : target.slotIdx;
@@ -75,8 +76,9 @@ async function ansturm(engine, e, target) {
       sourceOwner: e.pi, sourceHeroIdx: -1, sourceDeck: k.deck, targetOwner: target.owner, targetHeroIdx: target.heroIdx,
       ...(zoneSlot >= 0 ? { targetZoneSlot: zoneSlot } : {}), cardName: k.name, duration: RAMM_MS,
     });
+    await engine._delay(IMPACT_VERSATZ_MS);   // der Sprite braucht ~130 ms bis ins Ziel, Brett-Animationen stehen ~100 ms nach dem Ereignis
     engine._broadcastEvent('play_zone_animation', { type: 'udp_land', owner: target.owner, heroIdx: target.heroIdx, zoneSlot, duration: 600 });
-    await engine._delay(TAKT_MS);
+    await engine._delay(TAKT_MS - IMPACT_VERSATZ_MS);
   }
   await engine._delay(Math.max(0, Math.round(RAMM_MS * 0.3) - TAKT_MS));   // die letzte Karte fährt heim, bevor der Schaden erscheint
 }
