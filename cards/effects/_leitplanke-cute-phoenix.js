@@ -44,6 +44,14 @@
 //                            was der Plan braucht; Monia rettet einen eigenen Phoenix IMMER;
 //                            Dog/Bunny beschwören sich nicht, solange der Bird-Phoenix seine
 //                            Zone braucht (`engine._phoenixPlatz`, gesetzt von cute-bird.js)
+//    veto / antwort          Deck nicht leerziehen: bei ≤ 25 Karten im Deck werfen Inventing, Frolake,
+//                            Gigantisaur, Cute Dog und Heinz nur noch neue Kreaturen bzw. Karten mit
+//                            Abwurf-Effekt ab; Elixir of Quickness, Populated Island Turtle und Cute Cat
+//                            (mahlt 3) ruhen
+//    vogelTodLohnt           Bird wird proaktiv nur getötet, wenn danach 2 Handkarten für den Phoenix bleiben
+//    bewertung               gerade Handkartenzahl ≥ 2 (Futter für Phoenix/Bird) ist etwas wert
+//    antwort                 Phoenix-Wiederbelebung fast immer: nur nicht, wenn die zwei billigsten Handkarten
+//                            nach gelernten Werten zusammen mehr als PHOENIX_WIEDERBELEBUNG_WERT wert sind
 // ═══════════════════════════════════════════
 
 'use strict';
@@ -79,6 +87,20 @@ const ABWURF_AUFHEBEN = 45;       // Skull Necklace / Bird / beschwörbarer Phoe
 const ABWURF_EFFEKT = -15;        // Karte mit eigenem Abwurf-Effekt
 const ABWURF_NEUE_KREATUR = -10;  // Kreatur ohne Kopie in der Ablage (Phoenix-/Gravedigger-Schaden)
 const ABWURF_ZONE_BESETZT = 80;   // Cute Dog als Kosten des Birds: er nähme dem Phoenix die Zone
+
+// Deck-Ausdünnen (Spielgestalter-Vorgabe): Zieh-/Abwurf-Effekte nur, solange das eigene Deck ÜBER 25 Karten hat — oder
+// wenn die abgeworfenen Karten NEUE Kreaturen für Phoenix' Zählung sind bzw. einen eigenen Abwurf-Effekt haben.
+const DUENN_SCHWELLE = 25;
+const ABWURF_EFFEKT_KARTEN = new Set([SKULL, GLASS, CAT, DOG]);
+const TURTLE = 'Populated Island Turtle';
+const GIGANTISAUR = 'Gigantisaur Triceras';
+const ZIEH_TRAENKE = new Set(['Elixir of Quickness']);
+
+// Gerade Handkartenzahl ≥ 2 am Zugende als Phoenix-/Bird-Futter (je 2 Karten): weicher Anreiz im Evaluator.
+const HAND_GERADE_BONUS = 12;
+// Phoenix-Wiederbelebung (2 Handkarten): sehr hoher Wert — sie unterbleibt nur, wenn die zwei billigsten Handkarten
+// nach den GELERNTEN Kartenwerten (Deck-Profil) zusammen noch mehr wert sind.
+const PHOENIX_WIEDERBELEBUNG_WERT = 150;
 
 const cardDB = (engine) => (typeof engine._getCardDB === 'function' ? engine._getCardDB() : {}) || {};
 const istKreatur = (cd) => !!cd && String(cd.cardType || '').split('/').includes('Creature');
@@ -173,6 +195,19 @@ function phoenixSuchenLohnt(engine, pi) {
   return !phoenixDraussen(engine, pi) && !hand.includes(PHOENIX) && phoenixStufeErreichbar(engine, pi) && phoenixSucheErlaubt(engine, pi);
 }
 
+/** Eigenes Deck bei höchstens 25 Karten: ab hier dünnt die CPU es nur noch für Phoenix-Futter aus. */
+function deckDuenn(engine, pi) { return (engine.gs.players[pi]?.mainDeck || []).length <= DUENN_SCHWELLE; }
+/** Zählt der Abwurf dieser Karte für Phoenix (neuer Kreaturen-Name in der Ablage) oder hat sie einen eigenen Abwurf-Effekt? */
+function abwurfLohnt(engine, pi, name, schon = []) {
+  if (ABWURF_EFFEKT_KARTEN.has(name)) return true;
+  if (!istKreatur(cardDB(engine)[name])) return false;
+  return !(engine.gs.players[pi]?.discardPile || []).includes(name) && !schon.includes(name);
+}
+function handWert(engine, pi, name) {
+  try { const v = engine._cpuEstimateHandValue?.(pi, name); if (Number.isFinite(v)) return v; } catch { /* Standard */ }
+  return 15;
+}
+
 function miniIndex(engine, pi) {
   const ps = engine.gs.players[pi];
   return (ps?.heroes || []).findIndex(h => h?.name === MINI && h.hp > 0);
@@ -209,6 +244,28 @@ function vorrang(engine, pi, aktion) {
   }
   if (aktion?.art === 'kreaturEffekt' && name === FIELD_CANNON && zuToetenderBird(engine, pi)) return VORRANG_TOETEN;
   return 0;
+}
+
+// ── Veto: Deck nicht leerziehen ───────────────────────────────────
+function veto(engine, pi, aktion) {
+  if (!deckDuenn(engine, pi)) return false;
+  const name = aktion?.cardName;
+  const hand = engine.gs.players[pi]?.hand || [];
+  if (aktion?.art === 'trank') return ZIEH_TRAENKE.has(name);
+  if (aktion?.art === 'karte') return name === CAT;   // Cute Cat mahlt 3 Karten
+  if (aktion?.art === 'kreaturEffekt') {
+    if (name === TURTLE) return true;
+    if (name === GIGANTISAUR) return !hand.some(n => abwurfLohnt(engine, pi, n));
+    return false;
+  }
+  if (aktion?.art === 'heldEffekt' && name === HEINZ) return !hand.some(n => abwurfLohnt(engine, pi, n));
+  return false;
+}
+
+// ── Stellung: gerade Handkartenzahl ≥ 2 ───────────────────────────
+function bewertung(engine, pi) {
+  const n = (engine.gs.players[pi]?.hand || []).length;
+  return n >= 2 && n % 2 === 0 ? HAND_GERADE_BONUS : 0;
 }
 
 // ── Zielwahl ──────────────────────────────────────────────────────
@@ -375,7 +432,10 @@ function miniZiel(engine, pi, namen) {
   if (namen.includes(PHOENIX) && phoenixSuchenLohnt(engine, pi)) return PHOENIX;
   if (namen.includes(BIRD) && !hand.includes(BIRD) && eigene(engine, pi, BIRD).length === 0 && phoenixImDeck(engine, pi)) return BIRD;
   // Phoenix gesperrt (Limit, keine Stufe 3 — auf der Hand wäre er totes Gewicht): die Suche darf ihn nicht nehmen.
-  if (namen.includes(PHOENIX)) return MINI_ERSATZ.find(n => namen.includes(n)) || namen.find(n => n !== PHOENIX) || null;
+  if (namen.includes(PHOENIX)) {
+    const ersatz = MINI_ERSATZ.filter(n => !(n === CAT && deckDuenn(engine, pi)));   // Cute Cat mahlt 3 — nicht bei dünnem Deck
+    return ersatz.find(n => namen.includes(n)) || namen.find(n => n !== PHOENIX && !(n === CAT && deckDuenn(engine, pi))) || null;
+  }
   return null;
 }
 const MINI_ERSATZ = [DOG, CAT, BUNNY, BIRD];
@@ -430,7 +490,16 @@ function heinzWahl(engine, pi, pd) {
   for (const i of eligible) { const n = ps.hand?.[i]; if (n) proName.set(n, [...(proName.get(n) || []), i]); }
   if (proName.size === 0) return undefined;
   const maxN = pd.maxSelect || 4;
-  const kandidaten = [...proName.entries()].map(([name, idx]) => ({ name, idx, wert: abwurfWert(engine, pi, name, pd) }));
+  let kandidaten = [...proName.entries()].map(([name, idx]) => ({ name, idx, wert: abwurfWert(engine, pi, name, pd) }));
+  if (deckDuenn(engine, pi)) {
+    // Nur Phoenix-Futter: Karten mit Abwurf-Effekt (alle Kopien), neue Kreaturen (eine Kopie — die zweite zählt nicht mehr).
+    kandidaten = kandidaten.filter(k => abwurfLohnt(engine, pi, k.name) && k.wert < ABWURF_AUFHEBEN)
+      .map(k => (ABWURF_EFFEKT_KARTEN.has(k.name) ? k : { ...k, idx: k.idx.slice(0, 1) }));
+    if (kandidaten.length === 0) return { selectedCards: [] };
+    const w = kandidaten.find(k => k.wert <= ABWURF_BIRD_TOETEN)
+      || kandidaten.sort((a, b) => (b.idx.length - a.idx.length) || (a.wert - b.wert))[0];
+    return { selectedCards: w.idx.slice(0, maxN).map(i => ({ handIndex: i, cardName: ps.hand[i] })) };
+  }
   // Standard der Engine: der häufigste Name (erste Fundstelle). Nur eingreifen, wenn das eine Plankarte trifft oder Skull jetzt den Bird tötet.
   const standard = kandidaten.slice().sort((a, b) => b.idx.length - a.idx.length)[0];
   const toeten = kandidaten.find(k => k.wert <= ABWURF_BIRD_TOETEN);
@@ -457,12 +526,51 @@ function moniaWahl(engine, pi, pd) {
   return { optionId: 'save-all' };
 }
 
+/** Abwurf, für den nachgezogen wird (Inventing, Frolake, Gigantisaur, Cute Dog): bei dünnem Deck nur Phoenix-Futter / Abwurf-Effekte. */
+function istDuennAbwurf(pd) {
+  if (pd?.type !== 'forceDiscard' && pd?.type !== 'forceDiscardCancellable') return false;
+  const t = String(pd.title || '');
+  return pd.costFor === 'Inventing' || /^Inventing\b/.test(t) || t === 'Frolake' || pd.costFor === GIGANTISAUR || t === GIGANTISAUR || t === DOG;
+}
+function duennAbwurf(engine, pi, pd) {
+  if (!istDuennAbwurf(pd) || !deckDuenn(engine, pi)) return undefined;
+  const ps = engine.gs.players[pi];
+  const hand = ps?.hand || [];
+  let erlaubt = Array.isArray(pd.eligibleIndices) ? pd.eligibleIndices.slice() : hand.map((_, i) => i);
+  if (ps?._resolvingCard) {
+    const ri = hand.indexOf(ps._resolvingCard.name);
+    if (ri >= 0) erlaubt = erlaubt.filter(i => i !== ri);
+  }
+  const kand = erlaubt.filter(i => hand[i] != null && abwurfLohnt(engine, pi, hand[i]))
+    .map(i => ({ i, name: hand[i], w: abwurfWert(engine, pi, hand[i], pd) }))
+    .filter(k => k.w < ABWURF_AUFHEBEN)
+    .sort((a, b) => (a.w - b.w) || (handWert(engine, pi, a.name) - handWert(engine, pi, b.name)));
+  if (kand.length === 0) return pd.type === 'forceDiscardCancellable' ? null : undefined;   // „Fertig" — nicht weiter ausdünnen
+  return { cardName: kand[0].name, handIndex: kand[0].i };
+}
+
+/** Phoenix-Wiederbelebung: fast immer — außer die zwei billigsten Handkarten sind nach gelernten Werten mehr wert. */
+function istWiederbelebung(pd) { return pd?.type === 'confirm' && pd.title === PHOENIX && /Revive/i.test(String(pd.confirmLabel || '')); }
+function wiederbelebung(engine, pi) {
+  const ps = engine.gs.players[pi];
+  let idx = (ps?.hand || []).map((_, i) => i);
+  try { if (typeof engine._handIndizesOhneAufloesende === 'function') idx = engine._handIndizesOhneAufloesende(ps); } catch { /* alle */ }
+  if (idx.length < 2) return { confirmed: false };
+  const namen = idx.map(i => ps.hand[i]);
+  const werte = namen.map(n => handWert(engine, pi, n));
+  werte.sort((a, b) => a - b);
+  const preis = werte[0] + werte[1];
+  return { confirmed: preis < PHOENIX_WIEDERBELEBUNG_WERT };
+}
+
 /** Dog/Bunny: nicht in die Zone, die der Phoenix des gerade besiegten Birds braucht (`engine._phoenixPlatz`). */
 function platzReserviert(engine, pi) { const p = engine._phoenixPlatz; return !!p && p.pi === pi; }
 function istZonenDieb(pd) { return pd?.type === 'confirm' && (pd.title === DOG || pd.title === BUNNY); }
 
 function antwort(engine, pi, pd) {
   if (istZonenDieb(pd) && platzReserviert(engine, pi)) return { confirmed: false };
+  if (istWiederbelebung(pd)) return wiederbelebung(engine, pi);
+  { const d = duennAbwurf(engine, pi, pd); if (d !== undefined) return d; }
   if (istMiniSuche(pd)) {
     const wahl = miniZiel(engine, pi, pd.cards.map(c => c.name));
     if (!wahl) return undefined;
@@ -480,6 +588,8 @@ function antwort(engine, pi, pd) {
 }
 function beansprucht(engine, pi, pd) {
   if (istZonenDieb(pd)) return platzReserviert(engine, pi);
+  if (istWiederbelebung(pd)) return true;
+  if (istDuennAbwurf(pd) && deckDuenn(engine, pi)) return true;
   if (istMiniSuche(pd)) return !!miniZiel(engine, pi, pd.cards.map(c => c.name));
   if (istMiniBeschwoerung(pd)) return !phoenixDraussen(engine, pi);
   if (pd?.type === 'cardGalleryMulti' && pd.title === DOG) return (pd.cards || []).some(c => c?.name === PHOENIX);
@@ -502,6 +612,8 @@ module.exports = {
   ziel,
   zielAnpassen,
   abwurfWert,
+  veto,
+  bewertung,
   antwort,
   beansprucht,
   // Bausteine (Tests)
@@ -509,4 +621,5 @@ module.exports = {
   zuToetenderBird,
   phoenixStufeErreichbar,
   phoenixSucheErlaubt,
+  deckDuenn,
 };

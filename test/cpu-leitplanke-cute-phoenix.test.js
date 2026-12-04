@@ -210,3 +210,52 @@ test('Heinz wirft Skull Necklace nicht ab, solange er für den Bird aufgehoben w
   assert.ok(r.selectedCards.length > 0 && r.selectedCards.every(c => c.cardName !== 'Skull Necklace'));
   assert.ok(LP.phoenixSucheErlaubt(e, 0));
 });
+
+const duennesDeck = (n = 20) => [PHOENIX, PHOENIX, BIRD, ...Array(n - 3).fill('Fighting')];
+
+test('Deck ≤ 25: Zieh-Effekte ruhen, Ausdünn-Abwürfe nur für Phoenix-Futter', () => {
+  const e = attrappe({ hand: ['Fighting', 'Frolake', 'Summoning Magic'], deck: duennesDeck() });
+  assert.ok(LP.deckDuenn(e, 0));
+  assert.ok(Leitplanken.veto(e, 0, { art: 'trank', cardName: 'Elixir of Quickness' }));
+  assert.ok(Leitplanken.veto(e, 0, { art: 'kreaturEffekt', cardName: 'Populated Island Turtle' }));
+  assert.ok(Leitplanken.veto(e, 0, { art: 'karte', cardName: 'Cute Cat' }));
+  assert.ok(!Leitplanken.veto(e, 0, { art: 'kreaturEffekt', cardName: 'Gigantisaur Triceras' }), 'Frolake ist ein neuer Kreaturen-Name');
+  const inventing = { type: 'forceDiscardCancellable', costFor: 'Inventing', title: 'Inventing Lv2', cancellable: true };
+  assert.deepEqual(Leitplanken.antwort(e, 0, inventing), { cardName: 'Frolake', handIndex: 1 });
+  e.gs.players[0].discardPile.push('Frolake');
+  assert.equal(Leitplanken.antwort(e, 0, inventing), null, 'nichts mehr, was für Phoenix zählt → fertig');
+  assert.ok(Leitplanken.veto(e, 0, { art: 'kreaturEffekt', cardName: 'Gigantisaur Triceras' }));
+  assert.ok(Leitplanken.veto(e, 0, { art: 'heldEffekt', cardName: 'Visionary Genius Heinz', heroIdx: 0 }));
+  // Volles Deck: keine Einschränkung
+  const voll = attrappe({ hand: ['Fighting', 'Frolake'], deck: duennesDeck(40) });
+  assert.ok(!Leitplanken.veto(voll, 0, { art: 'trank', cardName: 'Elixir of Quickness' }));
+  assert.equal(Leitplanken.antwort(voll, 0, inventing), undefined);
+});
+
+test('Bird wird proaktiv nur getötet, wenn danach 2 Handkarten bleiben', () => {
+  const e = attrappe({ hand: ['Frolake', 'Fighting'] });
+  const bird = kreatur(e, 0, BIRD, 1, 0);
+  assert.deepEqual(Leitplanken.ziel(e, 0, zielwahl(e, bird, 300)), ['equip-0-1-0']);
+  e.gs.players[0].hand.pop();
+  assert.equal(Leitplanken.ziel(e, 0, zielwahl(e, bird, 300)), undefined);
+  assert.equal(Leitplanken.vorrang(e, 0, { art: 'kreaturEffekt', cardName: 'Field Cannon' }), 0);
+});
+
+test('Gerade Handkartenzahl ≥ 2 ist etwas wert', () => {
+  const e = attrappe({ hand: ['Frolake', 'Fighting'] });
+  assert.ok(LP.bewertung(e, 0) > 0);
+  e.gs.players[0].hand.push('Summoning Magic');
+  assert.equal(LP.bewertung(e, 0), 0);
+  e.gs.players[0].hand = ['Frolake'];
+  assert.equal(LP.bewertung(e, 0), 0);
+});
+
+test('Phoenix-Wiederbelebung fast immer — nur nicht, wenn die zwei billigsten Karten (gelernt) mehr wert sind', () => {
+  const e = attrappe({ hand: ['Frolake', 'Fighting', 'Summoning Magic'] });
+  const pd = { type: 'confirm', title: PHOENIX, confirmLabel: '🔥 Revive!', cancellable: true };
+  e._cpuEstimateHandValue = () => 40;
+  assert.deepEqual(Leitplanken.antwort(e, 0, pd), { confirmed: true });
+  assert.ok(Leitplanken.beansprucht(e, 0, pd));
+  e._cpuEstimateHandValue = (pi, n) => (n === 'Frolake' ? 120 : 90);
+  assert.deepEqual(Leitplanken.antwort(e, 0, pd), { confirmed: false });
+});

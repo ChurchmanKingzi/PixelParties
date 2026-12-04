@@ -3316,6 +3316,8 @@ async function playPotions(engine, helpers) {
       if (tried.has(cardName)) continue;
       const cd = cardDB[cardName];
       if (!cd || cd.cardType !== 'Potion') continue;
+      // Deck-Leitplanke: „jetzt nicht" (z. B. Zieh-Tränke, wenn das eigene Deck schon dünn ist). Nicht in `tried`.
+      if (Leitplanken.veto(engine, cpuIdx, { art: 'trank', cardName })) continue;
       if (isPotionPlayable(engine, cpuIdx, cardName)) {
         pick = { cardName, handIdx };
         break;
@@ -11987,6 +11989,10 @@ function evaluateStateRoh(engine, cpuIdx) {
     score -= deckProx(cpuIdx);
     score += deckProx(oppIdx);
   }
+
+  // ── Deck-Leitplanken: Zuschlag auf die Stellung (z. B. gerade Handkartenzahl ≥ 2 als Phoenix-Futter) ──
+  // Je Seite mit aktiver Leitplanke; der des Gegners zählt gegen uns (Nullsumme wie die übrigen Terme).
+  score += Leitplanken.bewertung(engine, cpuIdx) - Leitplanken.bewertung(engine, oppIdx);
 
   // ── Doomed-hero projection ──────────────────────────────────────────
   // Heroes flagged with `_forceKillAtTurnEnd === gs.turn` (Golden Ankh,

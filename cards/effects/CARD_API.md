@@ -2743,6 +2743,7 @@ Paritäten über mehrere Karten), stehen als eigener Baustein `_leitplanke-<name
 | `handwert(engine, pi, name)` | Wert der Handkarte im Evaluator statt der Schätzung des Gehirns (negativ = Last); gilt für jede Seite mit aktiver Leitplanke. |
 | `ziel(engine, pi, {validTargets, config})` | Zielwahl (`promptEffectTarget`, z. B. Schadensziele) als Liste von Ziel-IDs — vor dem `cpuResponse('effectTarget')` der Karte und dem MCTS-Plan; `undefined` = keine. |
 | `zielAnpassen(engine, pi, {validTargets, config}, picked)` | Korrigiert die FERTIGE Zielwahl (nach Karte, Plan, Prior), z. B. eine erzwungene Wahl eigener Ziele; `undefined` = Wahl bleibt. |
+| `bewertung(engine, pi)` | Zuschlag auf die Stellung im Evaluator (`evaluateState`); der des Gegners zählt gegen uns. Nur kleine, weiche Anreize. |
 | `abwurfWert(engine, pi, name, promptData)` | Zuschlag auf den Abwurf-Preis einer Handkarte im Abwurf-Bewerter (`forceDiscard…`, auch Monia-Kosten): negativ = zuerst abwerfen, positiv = behalten. Summe aller aktiven Leitplanken; der gelernte Evaluator-Verlust zählt weiter mit. |
 
 `aktion.art` ist `'karte'` (mit `cardType`, `zusatz`), `'artefakt'`, `'kreaturEffekt'` (mit `inst`) oder `'heldEffekt'` (mit `heroIdx`).
@@ -2780,7 +2781,11 @@ Skull Necklace und Gravedigger Slap für den Bird aufgehoben. Abwurf-Reihenfolge
 der Ablage zuerst; Cute Dog nie als Kosten des Birds, und Dog/Bunny beschwören sich nicht, solange der Phoenix die Zone braucht
 (`engine._phoenixPlatz`, gesetzt in `cute-bird.js`). Höchstens EIN Phoenix wird je Partie gezielt aus dem Deck geholt (Mini, Cute Dog,
 Magnetic Potion). Erzwungene Wahl eigener Ziele (Gathering Storm, Bottled Lightning): Bird hinein, Phoenix heraus; Monia rettet
-einen eigenen Phoenix gegen Effekte des Gegners immer.
+einen eigenen Phoenix gegen Effekte des Gegners immer. Deck nicht leerziehen: bei ≤ 25 Karten im Deck werfen Inventing, Frolake,
+Gigantisaur, Cute Dog und Heinz nur noch neue Kreaturen bzw. Karten mit Abwurf-Effekt ab; Elixir of Quickness (Veto-Art `trank`),
+Populated Island Turtle und Cute Cat ruhen. Bird wird proaktiv nur getötet, wenn danach 2 Handkarten bleiben. `bewertung`: gerade
+Handkartenzahl ≥ 2 als Futter. Phoenix-Wiederbelebung, außer die zwei billigsten Handkarten sind nach gelernten Werten zusammen
+mehr als 150 wert.
 
 ## Module Exports — Lifecycle Methods
 

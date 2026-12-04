@@ -44,6 +44,8 @@
 //    zielAnpassen(engine, pi, {validTargets, config}, picked) → [ids] | undefined
 //                                       Korrektur der FERTIGEN Zielwahl (nach Karte, Plan, Prior),
 //                                       z. B. eine erzwungene Wahl eigener Ziele (Gathering Storm).
+//    bewertung(engine, pi) → Zahl       Zuschlag auf die Stellung von `pi` im Evaluator (`evaluateState`;
+//                                       der Zuschlag des Gegners zählt gegen uns). Nur kleine, weiche Anreize.
 //
 //  `aktion` = { art, cardName, heroIdx?, inst? } mit `art`:
 //    'karte'          Spell/Attack/Creature aus der Hand (Action Phase und
@@ -51,6 +53,7 @@
 //    'artefakt'       Artefakt aus der Hand (Main Phase)
 //    'kreaturEffekt'  aktiver Effekt einer eigenen Kreatur (`inst`)
 //    'heldEffekt'     Helden-Effekt (`heroIdx`)
+//    'trank'          Trank aus der Hand (Main Phase)
 //
 //  Vetos und Vorränge wirken im echten Zug UND in den MCTS-Rollouts, damit
 //  die Simulation dieselbe Reihenfolge spielt wie der echte Zug. Prompt-
@@ -185,4 +188,17 @@ function zielAnpassen(engine, pi, payload, picked) {
   return undefined;
 }
 
-module.exports = { aktive, antwort, beansprucht, veto, vorrang, handwert, ziel, abwurfWert, zielAnpassen, LEITPLANKEN };
+/** Summe der Stellungs-Zuschläge aller aktiven Leitplanken von `pi` (0 = keiner). */
+function bewertung(engine, pi) {
+  let summe = 0;
+  for (const lp of aktive(engine, pi)) {
+    if (typeof lp.bewertung !== 'function') continue;
+    try {
+      const v = lp.bewertung(engine, pi);
+      if (Number.isFinite(v)) summe += v;
+    } catch { /* keine Meinung */ }
+  }
+  return summe;
+}
+
+module.exports = { aktive, antwort, beansprucht, veto, vorrang, handwert, ziel, abwurfWert, zielAnpassen, bewertung, LEITPLANKEN };
