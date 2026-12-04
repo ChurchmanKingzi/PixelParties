@@ -60893,8 +60893,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
             <div className="game-hand-topright-spalte">
             <VolumeControl />
             {isSpectator ? (
-              <button className="btn btn-danger game-hand-quit hand-action-btn" onClick={handleLeave}>
-                👁 ✕ LEAVE
+              <button className="btn btn-danger game-hand-quit hand-action-btn" onClick={handleLeave} title="Leave" aria-label="Leave">
+                <span className="knopf-wort">👁 ✕ LEAVE</span><PixelIcon name="kreuz" className="knopf-symbol" />
               </button>
             ) : cubeMatchInfo && !result ? (
               // Cube tournament match — surrender ends the WHOLE match (Bo-set
@@ -60903,13 +60903,21 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
               // Beschriftung kurz (26.9.): der Knopf muss in die Gold-Zone
               // passen; dass es das ganze Match ist, sagen Tooltip und Box.
               <button className="btn btn-danger game-hand-quit hand-action-btn"
-                onClick={() => setShowSurrender(true)} title="Forfeit this match — you stay in the cube as a spectator">
-                🏳 SURRENDER
+                onClick={() => setShowSurrender(true)} title="Forfeit this match — you stay in the cube as a spectator" aria-label="Surrender">
+                <span className="knopf-wort">🏳 SURRENDER</span><PixelIcon name="fahne" className="knopf-symbol" />
               </button>
             ) : (
-              <button className="btn btn-danger game-hand-quit hand-action-btn" onClick={() => (result || (gameState.skillTest && (gameState.skillTest.eliminated || []).includes(myIdx))) ? handleLeave() : setShowSurrender(true)}>
-                {(result || (gameState.skillTest && (gameState.skillTest.eliminated || []).includes(myIdx))) ? '✕ LEAVE' : gameState.isPuzzle ? '✕ EXIT' : '⚑ SURRENDER'}
-              </button>
+              (() => {
+                // Handy: nur das Symbol (`.knopf-symbol`, style.css) — Wort und Symbol stehen beide im Knopf, das Stylesheet zeigt je Gerät eines.
+                const raus = !!(result || (gameState.skillTest && (gameState.skillTest.eliminated || []).includes(myIdx)));
+                const wort = raus ? '✕ LEAVE' : gameState.isPuzzle ? '✕ EXIT' : '⚑ SURRENDER';
+                const titel = raus ? 'Leave' : gameState.isPuzzle ? 'Exit' : 'Surrender';
+                return (
+                  <button className="btn btn-danger game-hand-quit hand-action-btn" onClick={() => raus ? handleLeave() : setShowSurrender(true)} title={titel} aria-label={titel}>
+                    <span className="knopf-wort">{wort}</span><PixelIcon name={raus || gameState.isPuzzle ? 'kreuz' : 'fahne'} className="knopf-symbol" />
+                  </button>
+                );
+              })()
             )}
             </div>
               <div className="game-gold-display">
@@ -62120,8 +62128,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           <div className="hand-rechts">
             {!isSpectator && (
               <div className="hand-actions">
-                <button className="btn hand-action-btn" onClick={sortHand} title="Sort hand by type, then name">Sort</button>
-                <button className="btn hand-action-btn" onClick={shuffleHand} title="Shuffle hand randomly">Shuffle</button>
+                <button className="btn hand-action-btn" onClick={sortHand} title="Sort hand by type, then name" aria-label="Sort"><span className="knopf-wort">Sort</span><PixelIcon name="sortieren" className="knopf-symbol" /></button>
+                <button className="btn hand-action-btn" onClick={shuffleHand} title="Shuffle hand randomly" aria-label="Shuffle"><span className="knopf-wort">Shuffle</span><PixelIcon name="mischen" className="knopf-symbol" /></button>
               </div>
             )}
             <div className="game-gold-display">
