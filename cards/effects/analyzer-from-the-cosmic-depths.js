@@ -101,7 +101,8 @@ function verfuegbareModi(ctx) {
   const have = getChangeCounters(inst);
   const moveAvail = (ctx._borrowedUse || !hoptUsed(gs, HOPT_MOVE, inst.id)) && have > 0
     && allBoardTargets(engine).some(t => !(t.kind === 'creature' && t.ref?.id === inst.id));
-  const spawnAvail = (ctx._borrowedUse || !hoptUsed(gs, HOPT_SPAWN, inst.id))
+  // Infighting (`ctx._infighting`): nur das Verschieben der Counter wählt eine Creature als Ziel — „Invader Tokens" (freie Zonen) fällt weg
+  const spawnAvail = !ctx._infighting && (ctx._borrowedUse || !hoptUsed(gs, HOPT_SPAWN, inst.id))
     && have >= 2 && allFreeSupportSlotsBothSides(engine).length > 0;
   return { moveAvail, spawnAvail };
 }
@@ -150,7 +151,9 @@ async function runMove(engine, inst, ctx) {
   for (let n = 1; n <= have; n++) {
     countOptions.push({ id: String(n), label: `${n} counter${n === 1 ? '' : 's'}` });
   }
-  const countPick = await engine.promptGeneric(pi, {
+  // Infighting: der Infighting-Spieler waehlt das Ziel (Weiche in `promptEffectTarget`) UND bestimmt, wie viele Counter verschoben werden
+  const zaehlerWahl = ctx._infighting ? ctx._infighting.waehler : pi;
+  const countPick = await engine.promptGeneric(zaehlerWahl, {
     type: 'optionPicker',
     title: CARD_NAME,
     description: `Move how many Change Counters from ${CARD_NAME}? (You have ${have}.)`,

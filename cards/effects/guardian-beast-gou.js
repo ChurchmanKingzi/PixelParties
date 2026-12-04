@@ -174,7 +174,7 @@ module.exports = {
     const total = (gs.players[0]?.discardPile?.length || 0)
       + (gs.players[1]?.discardPile?.length || 0);
     const ownCap = countEligibleOwnTargets(engine, pi, selfId);
-    const cap = Math.min(total, ownCap);
+    const cap = Math.min(total, ownCap, ctx._infighting ? 1 : Infinity);   // Infighting: genau EIN Ziel
     if (cap <= 0) return false;
 
     const deleted = await promptAndDeleteFromBothDiscards(ctx, {

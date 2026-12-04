@@ -59,6 +59,8 @@ function gegnerKreaturen(engine, oi) {
 }
 
 module.exports = {
+  // Jungle Moat (`_jungle-shared.js`): das `onPlay` dieser Creature stempelt nur eine DAUERWIRKUNG und ist kein Einsatz-Effekt — Moat verschiebt es nicht auf den Tod.
+  moatIgnoriert: true,
   // „Freeze all Creatures your opponent controls" ist eine Flächenwirkung ohne Schaden → von Hand deklariert (check-aoe-text).
   hitsMultipleTargets: true,
   requiresTarget: true,

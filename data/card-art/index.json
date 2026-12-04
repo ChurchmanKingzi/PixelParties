@@ -123,6 +123,10 @@
 "id": "Angry_Cheese",
 "kind": "a"
 },
+"Anti Intruder System": {
+"id": "Anti_Intruder_System",
+"kind": "a"
+},
 "Anti Magic": {
 "id": "Anti_Magic",
 "kind": "a"
@@ -227,8 +231,16 @@
 "id": "Assault_Eagle",
 "kind": "a"
 },
+"Assault for Teocuilatl": {
+"id": "Assault_for_Teocuilatl",
+"kind": "a"
+},
 "Attack": {
 "id": "Attack",
+"kind": "a"
+},
+"Attack of a God": {
+"id": "Attack_of_a_God",
 "kind": "a"
 },
 "Audience with a hostile King": {
@@ -1547,6 +1559,10 @@
 "id": "Exorcism",
 "kind": "a"
 },
+"Expedition": {
+"id": "Expedition",
+"kind": "a"
+},
 "Experimental Potion": {
 "id": "Experimental_Potion",
 "kind": "a"
@@ -2519,6 +2535,14 @@
 "id": "Jumpscare",
 "kind": "a"
 },
+"Jungle Moat": {
+"id": "Jungle_Moat",
+"kind": "a"
+},
+"Jungle Wall": {
+"id": "Jungle_Wall",
+"kind": "a"
+},
 "Junshi, the Tactical Genius": {
 "id": "Junshi_the_Tactical_Genius",
 "kind": "a"
@@ -2837,6 +2861,10 @@
 },
 "Magic Arrows": {
 "id": "Magic_Arrows",
+"kind": "a"
+},
+"Mana-Consuming Blade": {
+"id": "Mana_Consuming_Blade",
 "kind": "a"
 },
 "Meditation": {
@@ -5781,6 +5809,22 @@
 },
 "Unwarranted Burst of Courage": {
 "id": "Unwarranted_Burst_of_Courage",
+"kind": "a"
+},
+"Unlikely Encounter": {
+"id": "Unlikely_Encounter",
+"kind": "a"
+},
+"Rescue Mission": {
+"id": "Rescue_Mission",
+"kind": "a"
+},
+"Infighting": {
+"id": "Infighting",
+"kind": "a"
+},
+"Jack, the Crooked Killer": {
+"id": "Jack_the_Crooked_Killer",
 "kind": "a"
 }
 }

@@ -37,11 +37,13 @@ const { LEIHE } = require('./_spy-shared');
 const CARD_NAME = 'Lovely Teddy';
 
 /** Offene gegnerische Kreaturen mit aktivem Effekt, noch nicht geliehen. */
-function ziele(engine, pi) {
-  const oppIdx = engine.opponentOf(pi);
+function ziele(engine, pi, inf = null, teddyId = null) {
+  // Infighting (`inf` = { waehler }): „Choose a Creature your opponent controls" → die ANDEREN Creatures des Teddy-Kontrolleurs; der Infighting-Spieler leiht sie sich.
+  const oppIdx = inf ? pi : engine.opponentOf(pi);
   return engine.getCreatureTargets(oppIdx).filter(t => {
     const inst = t.cardInstance;
     if (!inst || inst.faceDown) return false;
+    if (inf && inst.id === teddyId) return false;
     if (inst.stolenBy != null) return false;
     const script = loadCardEffect(inst.counters?._effectOverride || t.cardName);
     return !!script?.creatureEffect;
@@ -57,7 +59,7 @@ module.exports = {
   canActivateCreatureEffect(ctx) {
     const engine = ctx._engine;
     const pi = ctx.cardController ?? ctx.cardOwner;
-    return ziele(engine, pi).length > 0;
+    return ziele(engine, pi, ctx._infighting, ctx.card?.id).length > 0;
   },
 
   cpuMeta: { dealsDamage: false },
@@ -69,7 +71,9 @@ module.exports = {
     const ps = gs.players[pi];
     if (!ps) return false;
 
-    const targets = ziele(engine, pi);
+    const inf = ctx._infighting || null;                 // Infighting: der Infighting-Spieler waehlt und ist der Leihende
+    const nutzer = inf ? inf.waehler : pi;
+    const targets = ziele(engine, pi, inf, ctx.card?.id);
     if (targets.length === 0) return false;
 
     const ids = await engine.promptEffectTarget(pi, targets, {
@@ -93,13 +97,13 @@ module.exports = {
 
     // Vorpruefung wie bei einer Uebernahme (Immunitaet, Schutzfenster 'control' — W71b), aber OHNE Kontrollwechsel:
     // geliehen werden nur die aktiven Effekte (Entscheidung Al).
-    let moeglich = !inst.counters?._heldKreatur && inst.stolenBy == null && (inst.controller ?? inst.owner) !== pi
-      && !engine.isOmniImmune(inst, pi, { sourceName: CARD_NAME });
+    let moeglich = !inst.counters?._heldKreatur && inst.stolenBy == null && (inst.controller ?? inst.owner) !== nutzer
+      && !engine.isOmniImmune(inst, nutzer, { sourceName: CARD_NAME });
     if (moeglich) {
-      moeglich = await engine.kreaturBetroffen(inst, 'control', { name: CARD_NAME, owner: pi }, { sourceOwner: pi, detail: 'steal' });
+      moeglich = await engine.kreaturBetroffen(inst, 'control', { name: CARD_NAME, owner: nutzer }, { sourceOwner: nutzer, detail: 'steal' });
     }
     if (!moeglich) {
-      engine.log('lovely_teddy_fizzle', { player: ps.username, target: inst.name, reason: 'immune' });
+      engine.log('lovely_teddy_fizzle', { player: gs.players[nutzer]?.username, target: inst.name, reason: 'immune' });
       engine.sync();
       return true;   // der Effekt lief (die Wahl war getroffen), das Ziel ist immun
     }
@@ -109,7 +113,7 @@ module.exports = {
       if (c.counters?.[LEIHE] && c.counters[LEIHE].turn !== gs.turn) delete c.counters[LEIHE];
     }
     if (!inst.counters) inst.counters = {};
-    inst.counters[LEIHE] = { by: pi, turn: gs.turn };
+    inst.counters[LEIHE] = { by: nutzer, turn: gs.turn };
 
     // Ein HERZ auf dem Ziel, das sich ausdehnt und dabei durchsichtig wird.
     engine._broadcastEvent('play_zone_animation', {
@@ -118,7 +122,7 @@ module.exports = {
     await engine._delay(900);
 
     engine.log('lovely_teddy', {
-      player: ps.username, target: inst.name,
+      player: gs.players[nutzer]?.username, target: inst.name,
       opponent: gs.players[target.owner]?.username,
     });
     engine.sync();

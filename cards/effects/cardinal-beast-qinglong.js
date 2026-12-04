@@ -10,6 +10,8 @@ const { _checkCardinalWin, _setCardinalImmune } = require('./_cardinal-shared');
 const { hasCardType } = require('./_hooks');
 
 module.exports = {
+  // Jungle Moat (`_jungle-shared.js`): das `onPlay` dieser Creature stempelt nur eine DAUERWIRKUNG und ist kein Einsatz-Effekt — Moat verschiebt es nicht auf den Tod.
+  moatIgnoriert: true,
   creatureEffect: true,
 
   // Always commit the active. See cardinal-beast-zhuque.js for full

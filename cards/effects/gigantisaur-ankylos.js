@@ -36,6 +36,7 @@ module.exports = {
     const ps = engine.gs.players[ctx.cardOwner];
     if (!ps) return false;
     if ((ps.hand?.length || 0) < 1) return false;
+    if (ctx._infighting) return true;   // Infighting: die Ziele (andere Creatures des Besitzers) prüft die Karte „Infighting" selbst
     // Must have at least one opp-controlled target (Hero or Creature).
     const oi = engine.opponentOf(ctx.cardOwner);
     const ops = engine.gs.players[oi];

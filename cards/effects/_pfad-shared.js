@@ -50,6 +50,13 @@ function einzigerFreierPfad(pfade) {
  *   `keiner`: kein Pfad frei (kein Prompt gestellt); `automatisch`: genau ein Pfad frei (kein Prompt gestellt); `abgebrochen`: der Spieler hat das Menü abgebrochen.
  */
 async function waehlePfad(engine, pi, pfade, prompt = {}) {
+  // ★ INFIGHTING (`kreaturEffektMitFremderZielwahl` mit `zielwahlPfade`): setzt eine gegnerische Creature IHREN Effekt ein, wählt der Infighting-Nutzer („choosing another Creature … of your choice") —
+  // Pfade OHNE Zielwahl (Gold, „freeze all" …) fallen weg; bleibt genau einer, wird er automatisch genommen, bleiben mehrere, entscheidet der Infighting-Nutzer statt des Besitzers.
+  const fz = engine?._fremdeZielwahl;
+  if (fz?.nurKreaturen && Array.isArray(fz.zielwahlPfade) && pi === fz.besitzer && engine._activeCreatureEffect?.instId === fz.instId) {
+    pfade = (pfade || []).filter(p => fz.zielwahlPfade.includes(p.id));
+    pi = fz.waehler;
+  }
   const frei = freiePfade(pfade);
   if (frei.length === 0) return { id: null, keiner: true, frei };
   if (frei.length === 1) return { id: frei[0].id, automatisch: true, frei };

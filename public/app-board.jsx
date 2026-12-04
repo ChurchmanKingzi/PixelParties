@@ -4096,9 +4096,9 @@ function ppFlugVerfolgen(fly, sourceEl, destEl, w0, ms, opEnd, farbe) {
  * erst nach 300–500 ms; Verschiebt sich das Brett dazwischen (Handy: Kamerafahrt), lag der naechste Treffer ploetzlich ueber einem anderen Helden.
  */
 // Einschlag-Animationen, die ihre Zielzone selbst quetschen (bzw. deren Silhouette/Karte sie beschichten: acid_splash): bekommen das Zonen-Element direkt (`zoneEl`)
-const PP_SQUASH_ANIMS = new Set(['stranglehold_squeeze', 'magic_hammer', 'heavy_hit_smash', 'hammer_skeleton_smash', 'hammer_throw', 'shattering_strike', 'spiked_club_smash', 'giant_dino_stomp', 'mammoth_stomp', 'ankylo_tail_smash', 'acid_splash', 'venom_strike', 'ox_headbutt', 'tiger_kick', 'tiger_blood', 'escape_dodge', 'escape_dodge_end']);
+const PP_SQUASH_ANIMS = new Set(['stranglehold_squeeze', 'magic_hammer', 'heavy_hit_smash', 'hammer_skeleton_smash', 'hammer_throw', 'shattering_strike', 'spiked_club_smash', 'giant_dino_stomp', 'mammoth_stomp', 'ankylo_tail_smash', 'acid_splash', 'venom_strike', 'ox_headbutt', 'tiger_kick', 'tiger_blood', 'escape_dodge', 'escape_dodge_end', 'jack_fog']);
 // Mindestlebensdauer (ms) je Animationstyp: `options.duration` (Engine `animDuration`) ist oft kuerzer als die Animation selbst — die Hammer-Animationen (app-fx-57) laufen 1,2–1,8 s.
-const PP_ANIM_MINDAUER = { magic_hammer: 2000, heavy_hit_smash: 1700, hammer_skeleton_smash: 1450, hammer_throw: 1500, flame_avalanche: 2000, venom_strike: 1800, ox_headbutt: 2100, tiger_kick: 1500, tiger_blood: 1200 };   // ox_headbutt (app-fx-62): 40 Bilder + 19 Bilder Anlauf = 1967 ms + Vorlauf + Reserve; hammer_throw (app-fx-59): 32 Bilder = 1070 ms + Vorlauf + Reserve; tiger_kick (app-fx-63): 34 Bilder = 1130 ms + Vorlauf + Reserve; tiger_blood (app-fx-63, Blut bei der Heilung): 26 Bilder = 870 ms + Vorlauf + Reserve; venom_strike (app-fx-61): 37 Bilder = 1230 ms + Vorlauf + Reserve
+const PP_ANIM_MINDAUER = { god_strike: 1400, magic_hammer: 2000, heavy_hit_smash: 1700, hammer_skeleton_smash: 1450, hammer_throw: 1500, flame_avalanche: 2000, venom_strike: 1800, ox_headbutt: 2100, tiger_kick: 1500, tiger_blood: 1200, jack_fog: 2200 };   // ox_headbutt (app-fx-62): 40 Bilder + 19 Bilder Anlauf = 1967 ms + Vorlauf + Reserve; hammer_throw (app-fx-59): 32 Bilder = 1070 ms + Vorlauf + Reserve; tiger_kick (app-fx-63): 34 Bilder = 1130 ms + Vorlauf + Reserve; tiger_blood (app-fx-63, Blut bei der Heilung): 26 Bilder = 870 ms + Vorlauf + Reserve; venom_strike (app-fx-61): 37 Bilder = 1230 ms + Vorlauf + Reserve
 function ppZonenFrost() {
   const m = new Map();
   try { document.querySelectorAll('[data-hero-zone],[data-support-zone]').forEach(el => m.set(el, el.getBoundingClientRect())); } catch (e) { /* ohne Frost: live messen */ }
@@ -4196,7 +4196,49 @@ function HeroStatusSymbole({ st, links, oben, k }) {
 
 // `massstab`: Faktor auf den Maßstab (Clone: Heldenfigur im Creature-Maßstab). `kreatur`: `cardName` ist eine Creature (Sheet aus `data/creature-animations`, sonst identische Darstellung). `ohnePartikel`: nur Tönung/Eis/Stein an der Figur,
 // keine Status-Partikel und -Symbole (Creatures in Support-Zonen behalten die Status-Overlays ihrer Karte).
-function HeroIdleSprite({ cardName, kreatur, massstab, ohnePartikel, angehalten, versteinert, eingefroren, effekte, unsichtbar, eingeklappt, abgeblendet, aufstieg, statusIcons }) {
+/** Jack, the Crooked Killer: Figur scheint durch, solange sein Kill-Schutz liegt — 1 = nur gegen Creature-Effekte (~25 %), 2 = gegen alles (~50 %); sonst 0. */
+function ppJackDurchsicht(hero, turn) {
+  const l = hero && hero._targetBlockers;
+  if (!Array.isArray(l)) return 0;
+  let st = 0;
+  for (const e of l) {
+    if (!e || e.card !== 'Jack, the Crooked Killer') continue;
+    if (e.untilTurn != null && typeof turn === 'number' && turn > e.untilTurn) continue;
+    st = Math.max(st, e.alle ? 2 : 1);
+  }
+  return st;
+}
+/** Jack, the Crooked Killer: Durchsicht der Figur als Bayer-Maske (8×8, 64 Stufen = 1,6-%-Schritte; Zelle = ein Hero-Pixel), kein Alpha. `op` = Deckkraft in % (100 = keine Maske). */
+const _ppJackMasken = new Map();
+function ppJackMaske(cv, op) {
+  if (!cv) return;
+  const k = Math.max(0, Math.min(64, Math.round(op / 100 * 64)));
+  if (k >= 64) { cv.style.maskImage = ''; cv.style.webkitMaskImage = ''; cv._jackK = 64; return; }
+  if (cv._jackK === k && cv.style.maskImage) return;
+  cv._jackK = k;
+  let url = _ppJackMasken.get(k);
+  if (!url) {
+    let B = [[0, 2], [3, 1]];                                    // Bayer 8×8 (rekursiv aus 2×2)
+    for (let n = 2; n < 8; n *= 2) {
+      const N = []; for (let y = 0; y < 2 * n; y++) { N.push([]); for (let x = 0; x < 2 * n; x++) N[y].push(4 * B[y % n][x % n] + [[0, 2], [3, 1]][Math.floor(y / n)][Math.floor(x / n)]); }
+      B = N;
+    }
+    B = B.flat();
+    const c = document.createElement('canvas'); c.width = 8; c.height = 8;
+    const g = c.getContext('2d'), d = g.createImageData(8, 8);
+    for (let i = 0; i < 64; i++) { d.data[i * 4 + 3] = B[i] < k ? 255 : 0; }
+    g.putImageData(d, 0, 0);
+    url = 'url(' + c.toDataURL('image/png') + ')';
+    _ppJackMasken.set(k, url);
+  }
+  const lokal = cv.clientWidth > 0 && cv.width > 0 ? cv.clientWidth / cv.width : 3;   // Hero-Pixel in Brett-Einheiten (Maske liegt im Element-Raum)
+  const sz = (8 * lokal) + 'px ' + (8 * lokal) + 'px';
+  cv.style.maskImage = url; cv.style.webkitMaskImage = url;
+  cv.style.maskSize = sz; cv.style.webkitMaskSize = sz;
+  cv.style.maskRepeat = 'repeat'; cv.style.webkitMaskRepeat = 'repeat';
+  cv.style.imageRendering = 'pixelated';
+}
+function HeroIdleSprite({ cardName, kreatur, massstab, ohnePartikel, angehalten, versteinert, eingefroren, effekte, unsichtbar, durchscheinen, eingeklappt, abgeblendet, aufstieg, statusIcons }) {
   const key = kreatur ? HeroIdleAnims.kreaturKey(cardName) : HeroIdleAnims.slug(cardName);
   // Eisblock: 'da' solange Frozen, danach kurz 'schmilzt' (zerspringt),
   // dann 'weg'.
@@ -4228,6 +4270,25 @@ function HeroIdleSprite({ cardName, kreatur, massstab, ohnePartikel, angehalten,
   const ankerRef = useRef(null);
   const platzRef = useRef(null);
   const canvasRef = useRef(null);
+  // Jack: steigt die Durchsicht (Nebel `jack_fog`), geht die Deckkraft in ~1,4 s gleichmäßig von der alten auf die neue Stufe (100 → … → 75 / 50 %); Absinken der Durchsicht und erster Aufbau springen direkt.
+  const jackZiel = durchscheinen === 2 ? 50 : durchscheinen === 1 ? 75 : 100;
+  const jackAkt = useRef(null);
+  useEffect(() => {
+    const cv = canvasRef.current;
+    if (!cv) return undefined;
+    const von = jackAkt.current;
+    if (von == null || jackZiel >= von) { jackAkt.current = jackZiel; ppJackMaske(cv, jackZiel); return undefined; }
+    const t0 = performance.now(), takt = window.ppTaktRaf || window.requestAnimationFrame;
+    let raf = 0;
+    const schritt = () => {
+      const u = Math.min(1, (performance.now() - t0) / 1400);
+      const op = von + (jackZiel - von) * u;
+      jackAkt.current = op; ppJackMaske(cv, op);
+      if (u < 1) raf = takt(schritt);
+    };
+    raf = takt(schritt);
+    return () => cancelAnimationFrame(raf);
+  }, [jackZiel, eintrag]);
   const zustand = useRef({ angehalten, versteinert });
   zustand.current.angehalten = !!angehalten;
   zustand.current.versteinert = !!versteinert;
@@ -12864,7 +12925,7 @@ function ppFxZelleGedeckelt(props, mass, frei) {
 function ppR1Leinwand(malen, ende, mass, opt) {
   const o = opt || {}, TAKT = 1000 / 30;
   return function R1Effekt(props) {
-    const cvs = useRef(null);
+    const cvs = useRef(null), huelle = useRef(null);
     const S = useMemo(() => ppFxZelleGedeckelt(props, mass, o.ohneDeckel), []);   // Rasterzelle = Hero-Pixel (ppFxZelle), bei fensterfüllenden Leinwänden gedeckelt (ppFxZelleGedeckelt); vorher fest 3
     const m = useMemo(() => {
       const q = typeof mass === 'function' ? mass(props) : mass;
@@ -12892,7 +12953,7 @@ function ppR1Leinwand(malen, ende, mass, opt) {
         if (typeof jetzt !== 'number') jetzt = performance.now();
         const t = jetzt - t0;
         const fr = Math.floor(jetzt / TAKT);              // 30 Bilder/s auf dem GLOBALEN Raster (wie alle gebackenen CSS-Animationen und `ppTaktRaf`), nicht relativ zum Start — mehrere Animationen wechseln im Gleichschritt
-        if (fr !== letzte) { letzte = fr; img.data.fill(0); malen(g, Math.max(0, t), sz, teile); ctx.putImageData(img, 0, 0); }
+        if (fr !== letzte) { letzte = fr; img.data.fill(0); malen(g, Math.max(0, t), sz, teile, huelle.current); ctx.putImageData(img, 0, 0); }
         if (t < ende) raf = takt(schritt);
         else { img.data.fill(0); ctx.putImageData(img, 0, 0); }
       };
@@ -12900,7 +12961,7 @@ function ppR1Leinwand(malen, ende, mass, opt) {
       return () => cancelAnimationFrame(raf);
     }, []);
     return (
-      <div aria-hidden="true" data-pp-px="aus"
+      <div ref={huelle} aria-hidden="true" data-pp-px="aus"
         style={{ position: 'fixed', left: sz.lx, top: sz.ly, pointerEvents: 'none', zIndex: o.z || 10100 }}>
         <canvas ref={cvs} width={sz.gw} height={sz.gh}
           style={{ width: m.breite, height: m.hoehe, imageRendering: 'pixelated', display: 'block' }} />
@@ -21833,6 +21894,7 @@ const ANIM_REGISTRY = {
   tail_slap_hit: TailSlapHitEffect,
   udp_impact: UdpImpactGrossEffect,
   udp_land: UdpLandEffect,
+  god_strike: (p) => (window.PpFx27GottFlug ? <window.PpFx27GottFlug {...p} /> : null),   // Attack of a God: Quetzahuitl stürzt von oben aufs Ziel (app-fx-27.jsx)
   uncool_smoke: UncoolSmokeEffect,
   revenge_rage: RevengeRageEffect,
   bounce_spring: BounceSpringEffect,
@@ -25546,30 +25608,113 @@ const ANIM_REGISTRY = {
       );
     };
   })(),
-  // Warlord Bite — PIXELART (W86r2, Canvas-Szene `ppSzene`): vier Reisszaehne (je Kiefer zwei) schnappen nach 350 ms zu (250 ms), dann ein violetter Blitz. Dreiecke werden Pixel fuer Pixel gefuellt.
+  // ═══════════════════════════════════════════════════════════════════
+  //  The Warlord's Bite — PIXELART (Al, 4.12.2026: „spielt aktuell gar keine Animation ab" — die alte Fassung waren vier blasse
+  //  Zaehnchen, kleiner als ein Drittel der Karte, die in 250 ms zuschnappten: auf dem Brett nur ein Fleck).
+  //  Ein Schlangenmaul, breiter als die Zielkarte (`hw`/`hh` = Kartenmass in Rasterzellen):
+  //   ① 0–380 ms: Ober- und Unterkiefer gleiten von oben/unten auf (geschuppt, Umriss, rotes Zahnfleisch, zwei grosse Giftzaehne + kleine
+  //      Zaehne), kurz vor dem Biss zittern sie;   ② 380–470 ms: ZUSCHNAPPEN (ease-in), die Giftzaehne greifen ueber die Kartenmitte;
+  //   ③ 470 ms: Einschlag — Blitzkreuz, das Maul ruckt, ein Giftspritzer (violette Tropfen mit Schwerkraft) stiebt auseinander;
+  //   ④ 560–1000 ms: Gift tropft von den Zahnspitzen, das Maul loest sich ueber Bayer-Dithering auf.
+  //  Klang (ZONE_ANIM_SFX `warlord_bite`): Zischen beim Aufgleiten, Zuschnappen + Treffer bei 470 ms, Giftspritzer, Tropfen.
+  //  Danach (Server +600 ms) folgt `poison_ooze`, bei +1000 ms landet das Gift.
+  // ═══════════════════════════════════════════════════════════════════
   warlord_bite: (() => {
-    const ZAHN = ppHex('#e2d8cb'), RAND = ppHex('#59606e');
-    return ppSzene((g, t, sz) => {
-      const S = sz.S, cx = sz.cx, cy = sz.cy;
-      const f = t < 350 ? 0 : Math.min(1, (t - 350) / 250), e = f * f;               // 0 = offen, 1 = zu (ease-in)
-      const drehen = (px, py, ox, oy, deg) => { const a = deg * Math.PI / 180, dx = px - ox, dy = py - oy; return [ox + dx * Math.cos(a) - dy * Math.sin(a), oy + dx * Math.sin(a) + dy * Math.cos(a)]; };
-      // oben: Zahn von -20 (Wurzel) nach 2 (Spitze), offen um 48 px hoeher; unten gespiegelt: Wurzel 8, Spitze -14, offen 48 px tiefer. Drehung ±15° → ±5°.
-      [['oben', 1], ['unten', -1]].forEach(([art, dir]) => {
-        const dy = dir * -48 * (1 - e);
-        [-30, -6].forEach((bx, ix) => {
-          const base = art === 'oben' ? -20 : 8, spitze = art === 'oben' ? 2 : -14, ang = (ix === 0 ? -1 : 1) * dir * (15 - 10 * e);
-          const ox = bx + 8, oy = (base + spitze) / 2;
-          const P = [[bx, base], [bx + 16, base], [bx + 8, spitze]].map(([px, py]) => { const r = drehen(px, py, ox, oy, ang); return [cx + r[0] / S, cy + (r[1] + dy) / S]; });
-          g.poly(P.map(([px, py]) => [px, py + (art === 'oben' ? 1 : -1)]), RAND, 1);
-          g.poly(P, ZAHN, 1);
-        });
+    const UMRISS = ppHex('#0a1a04'), SCH1 = ppHex('#0f2412'), SCH2 = ppHex('#1a4128'), SCH3 = ppHex('#29663f'), GLANZ = ppHex('#3b9159');
+    const GAUMEN = ppHex('#8c0014'), GAUMEN2 = ppHex('#b21a29'), ZAHN = ppHex('#e2d8cb'), ZAHN2 = ppHex('#59606e');
+    const G1 = ppHex('#6e00cc'), G2 = ppHex('#a040ff'), G3 = ppHex('#c98aff'), WEISS = ppHex('#f1e5fa'), AUGE = ppHex('#fad54a'), AUGE2 = ppHex('#f7f7ad');
+    const AUF = 380, ZU = 470, ENDE = 1000;
+    const glatt = (u) => { const x = Math.min(1, Math.max(0, u)); return x * x * (3 - 2 * x); };
+    const vorbereiten = (sz) => {
+      const W = Math.max(14, sz.hw * 1.35), H = Math.max(7, sz.hh * 0.62);
+      const spritzer = Array.from({ length: ppFxN(18) }, () => {
+        const w = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.6, v = 0.09 + Math.random() * 0.12;
+        return { vx: Math.cos(w) * v * (0.6 + Math.random()), vy: Math.sin(w) * v, groesse: Math.random() < 0.35 ? 2 : 1, farbe: Math.random() < 0.5 ? G2 : Math.random() < 0.6 ? G3 : G1 };
       });
-      const v = (t - 350) / 500;
-      if (v >= 0 && v <= 1) {
-        const [o, sc] = ppKf(v, [[0, [1, .5]], [1, [0, 1.5]]]), r = 20 / S * sc;
-        g.radial(cx, cy, r, r, [[0, [186, 116, 255], .7], [.7, [186, 116, 255], 0], [1, [186, 116, 255], 0]], o);
+      const tropfen = Array.from({ length: 6 }, (_, k) => ({ zahn: k % 4, ab: 560 + k * 70 + Math.random() * 60, v: 0.03 + Math.random() * 0.02 }));
+      return { W, H, spritzer, tropfen };
+    };
+    // Ein Kiefer: Maullinie bei `my`, `dir` = -1 Oberkiefer (Koerper darueber, Zaehne nach unten), +1 Unterkiefer.
+    const kiefer = (g, cx, my, dir, T, a) => {
+      const { W, H } = T;
+      const kontur = [];
+      const n = 18;
+      for (let k = 0; k <= n; k++) { const u = k / n, x = -W + 2 * W * u; kontur.push([cx + x, my + dir * H * (0.35 + 0.65 * Math.sqrt(Math.max(0, 1 - (x / W) ** 2)))]); }
+      const pts = [[cx - W, my], ...kontur, [cx + W, my]];
+      g.poly(pts.map(([x, y]) => [x + (x < cx ? -1 : 1), y + dir]), UMRISS, a);                         // Umriss (1 Zelle)
+      g.poly(pts, SCH2, a);
+      // Schuppen: versetzte Bögen in zwei Toenen, Glanz an der Oberkante
+      for (let j = 1; j < H; j += 2) for (let i = -W + 1 + (j % 4 === 1 ? 1 : 0); i < W; i += 3) {
+        const y = my + dir * (j + 1), rand = Math.sqrt(Math.max(0, 1 - (i / W) ** 2)) * H * 0.65 + H * 0.35;
+        if (j + 1 > rand - 1) continue;
+        g.put(cx + i, y, SCH1, a); g.put(cx + i + 1, y, SCH1, a); g.put(cx + i, y + dir, SCH3, a);
       }
-    }, 900, null, { radius: 70, z: 10100 });
+      for (const [x, y] of kontur) if (Math.abs(x - cx) < W * 0.7) g.put(x, y - dir, GLANZ, a);
+      // Schlangenaugen auf dem Oberkiefer (gelb, senkrechte Schlitzpupille) — ohne sie las sich das Maul wie zwei Brötchenhälften
+      if (dir < 0) for (const sx of [-1, 1]) {
+        const ex = Math.round(cx + sx * W * 0.32), ey = Math.round(my - H * 0.62);
+        g.block(ex - 2, ey - 1, 5, 3, UMRISS, a); g.block(ex - 1, ey - 2, 3, 5, UMRISS, a);
+        g.block(ex - 1, ey - 1, 3, 3, AUGE, a); g.put(ex - 2, ey, AUGE, a); g.put(ex + 2, ey, AUGE, a);
+        g.block(ex, ey - 1, 1, 3, UMRISS, a); g.put(ex - 1, ey - 1, AUGE2, a);
+      }
+      // Zahnfleisch an der Maullinie
+      g.line(cx - W + 1, my + dir, cx + W - 1, my + dir, GAUMEN, a);
+      g.line(cx - W + 2, my, cx + W - 2, my, GAUMEN2, a);
+      // kleine Zaehne
+      for (let x = -W + 3; x <= W - 3; x += 3) {
+        if (Math.abs(Math.abs(x) - W * 0.45) < 3) continue;
+        g.poly([[cx + x - 1, my], [cx + x + 1.5, my], [cx + x + 0.25, my - dir * 3]], ZAHN, a);
+      }
+      // zwei grosse Giftzaehne (Oberkiefer laenger)
+      const lang = dir < 0 ? H * 1.15 : H * 0.7, breit = dir < 0 ? 3.2 : 2.4;
+      for (const sx of [-1, 1]) {
+        const fx = cx + sx * W * 0.45;
+        g.poly([[fx - breit - 1, my], [fx + breit + 1, my], [fx, my - dir * (lang + 1)]], ZAHN2, a);
+        g.poly([[fx - breit, my], [fx + breit, my], [fx, my - dir * lang]], ZAHN, a);
+        g.line(fx - breit * 0.4, my - dir, fx - 0.3, my - dir * (lang - 1), WEISS, a);                     // Glanzkante
+      }
+    };
+    return ppSzene((g, t, sz, T) => {
+      const { W, H } = T, cx = sz.cx, cy = sz.cy, hh = sz.hh;
+      // Kieferlage: offen = Maullinie weit ueber/unter der Karte, zu = an der Kartenmitte (Zaehne greifen ueber)
+      const offen = hh * 0.95 + H * 0.4, zu = H * 0.18;
+      let spalt;
+      if (t < AUF) spalt = offen + (1 - glatt(t / AUF)) * hh * 0.8;                                  // ① aufgleiten
+      else if (t < ZU) { const f = (t - AUF) / (ZU - AUF); spalt = offen + (zu - offen) * f * f; }      // ② zuschnappen
+      else spalt = zu;
+      const zittern = (t > AUF - 120 && t < AUF) ? ((Math.floor(t / 33) % 2) ? 1 : -1) : 0;
+      const ruck = (t >= ZU && t < ZU + 100) ? ((Math.floor((t - ZU) / 33) % 2) ? 1 : -1) : 0;
+      const a = t < 140 ? glatt(t / 140) : t > 640 ? 1 - glatt((t - 640) / (ENDE - 640 - 40)) : 1;
+      if (a > 0.03) {
+        kiefer(g, cx + zittern + ruck, cy + spalt + ruck, +1, T, a);       // Unterkiefer zuerst (der obere liegt darueber)
+        kiefer(g, cx + zittern - ruck, cy - spalt, -1, T, a);
+      }
+      // ③ Einschlag: Blitzkreuz + Giftspritzer
+      if (t >= ZU) {
+        const k = t - ZU;
+        if (k < 160) {
+          const r = 3 + k / 160 * Math.max(sz.hw, hh) * 1.1, fa = 1 - k / 160;
+          for (let j = -Math.ceil(r); j <= Math.ceil(r); j++) { g.put(cx + j, cy, Math.abs(j) < 2 ? WEISS : G3, fa); g.put(cx, cy + j * 0.8, Math.abs(j) < 2 ? WEISS : G3, fa); }
+          if (k < 70) g.disc(cx, cy, 2.5, WEISS);
+        }
+        for (const p of T.spritzer) {
+          if (k > 520) break;
+          const x = cx + p.vx * k, y = cy + p.vy * k + 0.00018 * k * k;                                 // Schwerkraft
+          const fa = 1 - glatt((k - 300) / 220);
+          if (p.groesse > 1) g.block(x - 1, y - 1, 2, 2, p.farbe, fa); else g.put(x, y, p.farbe, fa);
+          g.put(x - p.vx * 25, y - p.vy * 25, G1, fa * 0.6);
+        }
+      }
+      // ④ Gift tropft von den Zahnspitzen
+      for (const d of T.tropfen) {
+        const k = t - d.ab;
+        if (k < 0 || k > 420) continue;
+        const sx = d.zahn % 2 ? 1 : -1, oben = d.zahn < 2;
+        const fx = cx + sx * W * 0.45, fy = oben ? cy - zu + H * 1.15 : cy + zu - H * 0.7;
+        const y = fy + d.v * k + 0.00015 * k * k, fa = 1 - glatt((k - 260) / 160);
+        g.put(fx, y, G2, fa); g.put(fx, y - 1, G3, fa); g.put(fx, y + 1, G1, fa * 0.8);
+      }
+    }, ENDE + 40, vorbereiten, { radius: (p) => [Math.max(70, (p.w || 64) * 1.05), Math.max(80, (p.h || 90) * 0.95)], z: 10100 });
   })(),
   poison_ooze: (() => {
     return function PoisonOozeEffect({ x, y }) {
@@ -34769,6 +34914,86 @@ const ANIM_REGISTRY = {
     return ppSalve(malen, ENDE + 40, vorbereiten, { extra: 90 });
   })(),
   // ═════════════════════════════════════════════════════════════════
+  //  Anti Intruder System — PIXELART, Brett-Animation: kleine goldene Pfeile durchlöchern die Creature aus verschiedenen Richtungen (`targets: [{ owner, heroIdx, zoneSlot }]`,
+  //  Ursprung = dieselbe Zone; Server: anti-intruder-system.js, danach verlässt die Karte das Brett)
+  //
+  //  Neun Pfeile in drei Salven (je 3 im Abstand von 45 ms, Salven bei 0 / 230 / 460 ms) aus rundum verteilten Richtungen: jeder fliegt beschleunigend von außerhalb der Karte
+  //  durch einen Zielpunkt auf ihr und auf der anderen Seite wieder hinaus (300 ms). Pfeil: weißer Kopf → Glanz → Gold, Schaft in Hellgold/Orange, Fiederung dunkelorange/Kontur,
+  //  Schweif als Dither-Spur. Beim Durchschlag blitzt ein kleines Kreuz aus Funken auf und ein Loch (dunkler Kern, Kontur-Rand) bleibt auf der Karte stehen; ab ~1130 ms lösen
+  //  sich die Löcher gedithert auf. Rasterzelle = Hero-Pixel (ppSalve). ENDE 1340 (Server-Dauer 1350). Töne in ZONE_ANIM_SFX.
+  // ═════════════════════════════════════════════════════════════════
+  anti_intruder_arrows: (() => {
+    const GOLD = { hell: '#fad54a', orange: '#f29a3e', dunkel: '#ee6428', kontur: '#b62600', glanz: '#f7f7ad', weiss: '#ffffff' };
+    const C = {}; for (const k in GOLD) C[k] = ppHex(GOLD[k]);
+    const KERN = ppHex('#27180c');
+    const ENDE = 1340, FLUG = 300, LOCH_AUS = 1130, L = 12, SCHWEIF = 6;
+    const SALVEN = [0, 230, 460], VERSATZ = 45;
+    const WINKEL = [[20, 140, 260], [80, 200, 320], [50, 170, 290]];     // Grad je Salve: die Pfeile jeder Salve kommen aus drei verschiedenen Richtungen
+    const LOCH = ['.rr.', 'rddr', 'rddr', '.rr.'];
+    const klemme = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const vorbereiten = (sz) => {
+      const z = sz.ziele[0];
+      const hd = z ? Math.hypot(z.w, z.h) / 2 : 20;
+      const pfeile = [];
+      SALVEN.forEach((t0, v) => WINKEL[v].forEach((grad, k) => {
+        const w = (grad + (Math.random() - 0.5) * 24) * Math.PI / 180;
+        const R0 = hd + 12, R1 = hd + 8;
+        pfeile.push({
+          start: t0 + k * VERSATZ, dx: Math.cos(w), dy: Math.sin(w), R0, R1,
+          ax: z ? z.x + (Math.random() - 0.5) * z.w * 0.5 : 0, ay: z ? z.y + (Math.random() - 0.5) * z.h * 0.5 : 0,
+          kTreffer: Math.pow(R0 / (R0 + R1), 1 / 1.7),
+        });
+      }));
+      return { pfeile };
+    };
+    const pfeil = (g, tx, ty, dx, dy, a) => {
+      const px = -dy, py = dx;                                                     // senkrecht zur Flugrichtung
+      const at = (j, o, c, al) => g.put(tx - dx * j + px * o, ty - dy * j + py * o, c, al * a);
+      at(0, 0, C.weiss, 1);                                                        // Spitze
+      at(1, 0, C.glanz, 1); at(1, -1, C.hell, 1); at(1, 1, C.hell, 1);
+      at(2, 0, C.hell, 1); at(2, -1, C.orange, 1); at(2, 1, C.orange, 1);          // Kopf verbreitert sich
+      for (let j = 3; j < L - 2; j++) at(j, 0, (j % 3 === 0) ? C.orange : C.hell, 1);   // Schaft
+      at(L - 3, -1, C.orange, 1); at(L - 3, 1, C.orange, 1);                       // Fiederung
+      at(L - 2, 0, C.dunkel, 1); at(L - 2, -1, C.dunkel, 1); at(L - 2, 1, C.dunkel, 1);
+      at(L - 1, -2, C.kontur, 1); at(L - 1, 2, C.kontur, 1); at(L - 1, 0, C.dunkel, 1);
+      for (let j = L; j < L + SCHWEIF; j++) at(j, 0, C.glanz, 0.75 * (1 - (j - L + 1) / (SCHWEIF + 1)));   // Dither-Spur
+    };
+    const malen = (g, t, sz, teile) => {
+      const z = sz.ziele[0];
+      if (!z) return;
+      for (const p of teile.pfeile) {
+        const k = (t - p.start) / FLUG;
+        const tI = p.start + p.kTreffer * FLUG;
+        // Pfeil im Flug
+        if (k >= 0 && k < 1) {
+          const u = -p.R0 + (p.R0 + p.R1) * Math.pow(k, 1.7);
+          const aus = k > 0.88 ? (1 - k) / 0.12 : 1;
+          pfeil(g, p.ax + p.dx * u, p.ay + p.dy * u, p.dx, p.dy, aus);
+        }
+        if (t < tI) continue;
+        // Funkenkreuz beim Durchschlag
+        const f = (t - tI) / 170;
+        if (f >= 0 && f < 1) {
+          const r = 1 + Math.round(f * 4), al = 1 - f;
+          for (const [ox, oy] of [[r, 0], [-r, 0], [0, r], [0, -r]]) g.put(p.ax + ox, p.ay + oy, f < 0.5 ? C.weiss : C.glanz, al);
+          const r2 = Math.max(1, Math.round(r * 0.7));
+          for (const [ox, oy] of [[r2, r2], [-r2, r2], [r2, -r2], [-r2, -r2]]) g.put(p.ax + ox, p.ay + oy, C.orange, al * 0.85);
+          if (f < 0.35) g.block(p.ax - 1, p.ay - 1, 2, 2, C.weiss, 1);
+        }
+        // Loch: dunkler Kern mit Kontur-Rand, bleibt stehen und blendet gedithert aus
+        const lochA = t < LOCH_AUS ? 1 : klemme(1 - (t - LOCH_AUS) / (ENDE - LOCH_AUS), 0, 1);
+        if (lochA > 0) {
+          for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) {
+            const c = LOCH[j][i];
+            if (c === 'r') g.put(p.ax - 2 + i, p.ay - 2 + j, C.kontur, lochA);
+            else if (c === 'd') g.put(p.ax - 2 + i, p.ay - 2 + j, KERN, lochA);
+          }
+        }
+      }
+    };
+    return ppSalve(malen, ENDE, vorbereiten, { extra: 90 });
+  })(),
+  // ═════════════════════════════════════════════════════════════════
   //  Gather Intel (12.10.) — PIXELART, Brett-Animation: eine Lupe gleitet vom Wirker über die HAND des Gegners (`targets: [{ owner, hand: true }]`, Ursprung = der wirkende Held)
   //
   //  Die Lupe (Messingring mit blauem, gedithertem Glas, Griff, weisser Glanzpunkt) fliegt auf einem Bogen zum linken Rand der Kartenreihe, tastet sie dann in einer
@@ -36677,7 +36902,8 @@ function EquipStackGallery({ instances, onPick, canActivateFor, onActivate }) {
   );
 }
 
-function SharedZoneInstanceList({ instances, onPick, canActivateFor, onActivate }) {
+// `markiertFor(inst)`: Kopie ist in der laufenden Zielwahl gewaehlt (Rahmen + „✓ Target"); `gesperrtFor(inst)`: Kopie ist hier nicht waehlbar (kein Klick).
+function SharedZoneInstanceList({ instances, onPick, canActivateFor, onActivate, markiertFor, gesperrtFor }) {
   const list = instances || [];
   // ★ Darion: ein Equip-Stapel zeigt KARTENBILDER statt HP-Zeilen (Ausruestungen haben keine HP).
   if (list.length > 0 && list.every(inst => inst.isEquip)) {
@@ -36692,20 +36918,25 @@ function SharedZoneInstanceList({ instances, onPick, canActivateFor, onActivate 
         // Rot, sobald es knapp wird — dieselbe Ampel wie auf dem Brett.
         const barColor = pct <= 25 ? '#e94e53' : pct <= 60 ? '#d1a148' : '#4bcd7c';
         const activatable = typeof canActivateFor === 'function' && canActivateFor(inst);
-        const clickable = !!onPick || activatable;
+        const markiert = typeof markiertFor === 'function' && markiertFor(inst);
+        const gesperrt = typeof gesperrtFor === 'function' && gesperrtFor(inst);
+        const clickable = (!!onPick && !gesperrt) || activatable;
         const handleClick = () => {
           if (window.playSFX) window.playSFX('ui_click');
           if (onPick) return onPick(inst);
           if (activatable && onActivate) return onActivate(inst);
         };
+        const hervor = activatable || markiert;
         return (
           <div key={inst.instId || i}
+            data-stapel-kopie={inst.instId}
+            data-stapel-gewaehlt={markiert ? '1' : undefined}
             onClick={clickable ? handleClick : undefined}
             style={{
               display: 'flex', alignItems: 'center', gap: 10,
               padding: '8px 10px', borderRadius: 6,
-              border: '1px solid ' + (activatable ? 'var(--accent, #ffd066)' : 'var(--border, rgba(255,255,255,.18))'),
-              background: activatable ? 'rgba(255,208,102,.10)' : 'rgba(255,255,255,.04)',
+              border: (markiert ? '2px solid ' : '1px solid ') + (hervor ? 'var(--accent, #ffd066)' : 'var(--border, rgba(255,255,255,.18))'),
+              background: hervor ? 'rgba(255,208,102,.10)' : 'rgba(255,255,255,.04)',
               cursor: clickable ? 'pointer' : 'default',
             }}>
             <div style={{
@@ -36755,6 +36986,20 @@ function SharedZoneInstanceList({ instances, onPick, canActivateFor, onActivate 
                     background: 'rgba(255,208,102,.22)',
                     border: '1px solid var(--accent, #ffd066)',
                   }}>⚡ Click to use effect</span>
+                )}
+                {markiert && (
+                  <span style={{
+                    fontSize: 10, padding: '1px 6px', borderRadius: 8, fontWeight: 700,
+                    background: 'rgba(255,208,102,.22)',
+                    border: '1px solid var(--accent, #ffd066)',
+                  }}>✓ Target</span>
+                )}
+                {gesperrt && !markiert && (
+                  <span style={{
+                    fontSize: 10, padding: '1px 6px', borderRadius: 8,
+                    background: 'rgba(255,255,255,.10)',
+                    border: '1px solid rgba(255,255,255,.28)',
+                  }}>Not selectable</span>
                 )}
               </div>
             </div>
@@ -41984,6 +42229,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
   // Stapels; `null` = geschlossen. Reines Ansehen — die Auswahl bei
   // einem Effekt laeuft ueber die `instancePick`-Abfrage der Engine.
   const [stackInspect, setStackInspect] = useState(null); // { title, instances }
+  const [stapelZielWahl, setStapelZielWahl] = useState(null); // Alice-Stapel in einer Mehrfach-Zielwahl: { owner, heroIdx, slotIdx, title } — Kopien an-/abwaehlen
 
   // Ability drag state (Main Phases — dragging ability to hero/zone)
   const [abilityDrag, setAbilityDrag] = useState(null); // { idx, cardName, card, mouseX, mouseY, targetHero, targetZone }
@@ -42383,6 +42629,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
    */
   const heroCanAscendTo = (h, heroIdx, cardName, handIdx) => {
     if (!h?.name || h.hp <= 0) return false;
+    if (gameState.aufstiegGesperrt && !(gameState.plainHeroForms || []).includes(cardName)) return false;   // Unlikely Encounter: fuer den Rest des Zuges kein Aufstieg (Helden-Formen sind keiner)
     if (eigenerHeldAbgegeben(heroIdx)) return false;   // 29.9.: der Gegner kontrolliert ihn
     if (h.ascensionReady
         && (h.ascensionTarget === cardName || (h.ascensionTargets || []).includes(cardName))) return true;
@@ -42398,10 +42645,10 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
   // Als Vorgabe 29.9.: Aufstieg auf einen geliehenen Helden (Gegnerspalte).
   // Der Server rechnet die Wege vor (`fremdAufstiegZiele`).
   const kannFremdAufsteigen = (heroIdx, cardName) =>
-    ((gameState.fremdAufstiegZiele || {})[cardName] || []).includes(heroIdx);
+    (!gameState.aufstiegGesperrt || (gameState.plainHeroForms || []).includes(cardName)) && ((gameState.fremdAufstiegZiele || {})[cardName] || []).includes(heroIdx);
   const irgendeinAufstieg = (cardName, handIdx) =>
     (me.heroes || []).some((h, hi) => heroCanAscendTo(h, hi, cardName, handIdx))
-    || ((gameState.fremdAufstiegZiele || {})[cardName] || []).length > 0;
+    || (!gameState.aufstiegGesperrt && ((gameState.fremdAufstiegZiele || {})[cardName] || []).length > 0);
   // Alle Helden (eigene + geliehene der Gegnerspalte), auf die diese Karte jetzt aufsteigen kann. Ein EINZIGER Ort fuer Klick-Aufstieg und die Wahl „Discard / Ascend"
   // (Karten mit Abwurf-Handeffekt wie Stormkissed Waflav). Erlasse je Handkopie zaehlen Handindizes — fuer eine Vorratskarte (`fromCreation`) nie.
   const aufstiegsHelden = (cardName, handIdx, fromCreation) => {
@@ -45662,6 +45909,28 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           setTimeout(() => { onZoneAnim({ type: 'explosion', owner, heroIdx, zoneSlot }); onZoneAnim({ type: 'ox_impact', owner, heroIdx, zoneSlot }); }, 620);
           return;
         }
+      }
+      // ★ Rescue Mission (app-fx-82): der Wirker schwingt an einem Seil zum Ziel, nimmt es mit, setzt es in der neuen Zone ab und schwingt heim. Der Client entscheidet über den Rückfall: hat die Quelle keine
+      // fahrbereite Figur (oder fehlt eine Zone), bricht nur die Kette (`rescue_chains`) am Ziel auf — zum selben Zeitpunkt wie sonst (Landung `zeiten.hin`), die Engine wartet in beiden Fällen gleich lang.
+      if (type === 'rescue_swing') {
+        const hz = (o, hi) => document.querySelector(`[data-hero-zone][data-hero-owner="${ownerLbl(o, myIdx)}"][data-hero-idx="${hi}"]`);
+        const sz = (o, hi, sl) => document.querySelector(`[data-support-zone][data-support-owner="${ownerLbl(o, myIdx)}"][data-support-hero="${hi}"][data-support-slot="${sl}"]`);
+        const Z = rest.zeiten || {};
+        let laeuft = false;
+        try {
+          if (window.playSFXForZoneAnim) window.playSFXForZoneAnim(type, rest);
+          const ablage = rest.ablage && typeof rest.ablage.zoneSlot === 'number' ? rest.ablage : null;
+          laeuft = !!(window.ppFx82Schwung && rest.von && window.ppFx82Schwung({
+            quelle: hz(rest.von.owner, rest.von.heroIdx),
+            ziel: zoneSlot >= 0 ? sz(owner, heroIdx, zoneSlot) : hz(owner, heroIdx),
+            zielReihe: hz(owner, heroIdx),
+            ablage: ablage ? sz(ablage.owner, ablage.heroIdx, ablage.zoneSlot) : null,
+            ablageReihe: ablage ? hz(ablage.owner, ablage.heroIdx) : null,
+            zeiten: Z,
+          }));
+        } catch (e) { laeuft = false; }
+        setTimeout(() => onZoneAnim({ type: 'rescue_chains', owner, heroIdx, zoneSlot, duration: 1000 }), Math.max(0, (Z.hin || 540) - 280));
+        return;
       }
       if (window.playSFXForZoneAnim) window.playSFXForZoneAnim(type, rest);
       const ownerLabel = ownerLbl(owner, myIdx);
@@ -49388,14 +49657,18 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       }, 500);
     };
     socket.on('ability_zone_to_discard', onAbilityZoneToDiscard);
-    const onRamAnimation = ({ sourceOwner, sourceHeroIdx, sourceZoneSlot, targetOwner, targetHeroIdx, targetZoneSlot, targetZoneType, targetPermId, cardName, duration, trailType, rueckwaerts, durch, lade }) => {
+    const onRamAnimation = ({ sourceOwner, sourceHeroIdx, sourceZoneSlot, targetOwner, targetHeroIdx, targetZoneSlot, targetZoneType, targetPermId, cardName, duration, trailType, rueckwaerts, durch, lade, sourceDeck }) => {
       // `lade` (ms): Aufladen vor dem Dash (app-fx-68, Server `_rammLadenAnmelden`) — der Dash beginnt erst nach dieser Zeit, der Server wartet entsprechend länger. Der Ton gehört zum Dash-Start.
       const ladeMs = (lade > 0 && lade <= 600 && !rueckwaerts && trailType !== 'fire') ? lade : 0;   // (auch bei Kill-Switch/Retro/reduzierter Bewegung: die Wartezeit bleibt, nur Ringe und Flackern entfallen)
       if (window.playSFX) { if (ladeMs) setTimeout(() => window.playSFX('attack_ram', { category: 'effect' }), ladeMs); else window.playSFX('attack_ram', { category: 'effect' }); }
       const srcLabel = ownerLbl(sourceOwner, myIdx);
       const tgtLabel = ownerLbl(targetOwner, myIdx);
       // If sourceZoneSlot is provided, originate from that support zone; otherwise from the hero zone.
-      const srcEl = (sourceZoneSlot != null && sourceZoneSlot >= 0)
+      // `sourceDeck` (Expedition): die Karte rast aus dem DECK dieses Spielers (Besitzer-Index) ins Ziel — kein Held, keine Zone.
+      const vomDeck = sourceDeck != null && sourceDeck >= 0;
+      const srcEl = vomDeck
+        ? document.querySelector(ownerLbl(sourceDeck, myIdx) === 'me' ? '[data-my-deck]' : '[data-opp-deck]')
+        : (sourceZoneSlot != null && sourceZoneSlot >= 0)
         ? document.querySelector(`[data-support-zone][data-support-owner="${srcLabel}"][data-support-hero="${sourceHeroIdx}"][data-support-slot="${sourceZoneSlot}"]`)
         : document.querySelector(`[data-hero-zone][data-hero-owner="${srcLabel}"][data-hero-idx="${sourceHeroIdx}"]`);
       let tgtEl;
@@ -49439,7 +49712,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       const _fo = window.ppFxScrollOffset ? window.ppFxScrollOffset() : { dx: 0, dy: 0 };
       // ★ Trailer-Look (app-fx-27.jsx): rammt ein HELD mit animierter Figur, fährt die FIGUR (Streckung, Nachbilder, Federung), und die Karte bleibt stehen. Dieselbe Dauer und dieselben
       // Aufprallanteile wie die Keyframes (`rammeBisKontakt` im Server wartet darauf). Ohne fahrbereite Figur (Kreatur, Held ohne Sheet, versteinert/gelähmt/unsichtbar, tot) → alter Kartenpfad.
-      const heldDash = !(sourceZoneSlot != null && sourceZoneSlot >= 0);
+      const heldDash = !vomDeck && !(sourceZoneSlot != null && sourceZoneSlot >= 0);
       if (ladeMs && heldDash && window.ppFx68Laden) { try { window.ppFx68Laden({ srcEl, tgtEl, ms: ladeMs }); } catch (e) { /* ohne Aufladen */ } }
       if (heldDash && window.ppFx27RammFigur) {
         const fahrt = window.ppFx27RammFigur({ srcEl, tgtEl, dur, trailType, rueckwaerts: !!rueckwaerts, cardName, durch, lade: heldDash ? ladeMs : 0 });
@@ -49458,9 +49731,23 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           return;
         }
       }
+      // Expedition (`sourceDeck`): fliegt statt der Karte der animierte IDLE-SPRITE der Creature (app-fx-27.jsx `PpFx27DeckSprite`); ohne geladenes Sheet fährt die Karte (`.ram-deck`).
+      if (vomDeck && window.PpFx27DeckSprite) {
+        const eintrag = HeroIdleAnims.schonDa(HeroIdleAnims.kreaturKey(cardName));
+        if (eintrag && eintrag.meta && eintrag.img) {
+          let heroPx = 2.8125; try { heroPx = window.ppFxHeldPixel ? (window.ppFxHeldPixel(tgtEl, tr.width).px || heroPx) : heroPx; } catch (e) { /* Standard */ }
+          setRamAnims(prev => [...prev, {
+            id, sprite: true, eintrag, heroPx, cardName, srcX: sr.left + sr.width / 2 + _fo.dx, srcY: sr.top + sr.height / 2 + _fo.dy,
+            tgtX: tr.left + tr.width / 2 + _fo.dx, tgtY: tr.top + tr.height / 2 + _fo.dy, srcOwner: sourceOwner, srcHeroIdx: -1, srcZoneSlot: -1, dur, vomDeck: true,
+          }]);
+          setTimeout(() => setRamAnims(prev => prev.filter(a => a.id !== id)), 700);
+          return;
+        }
+      }
       const _kartenFahrt = () => {
       // Rarity der rammenden Karte: die der Karte auf dem Quellplatz im jetzigen Zustand (Held: die des Helden), sonst aus dem Gedächtnis.
       const _ramRar = (() => {
+        if (vomDeck) return undefined;   // Karte aus dem Deck: keine Seltenheit der Quelle
         const pr = spielerLiveRef.current?.[sourceOwner]?.rarity;
         if (!pr) return undefined;
         if (sourceZoneSlot != null && sourceZoneSlot >= 0) return (pr.supportZones?.[sourceHeroIdx]?.[sourceZoneSlot] || [])[0] || undefined;
@@ -49470,7 +49757,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         id, cardName, rarity: _ramRar,
         srcX: sr.left + sr.width / 2 + _fo.dx, srcY: sr.top + sr.height / 2 + _fo.dy,
         tgtX: tr.left + tr.width / 2 + _fo.dx, tgtY: tr.top + tr.height / 2 + _fo.dy,
-        srcOwner: sourceOwner, srcHeroIdx: sourceHeroIdx,
+        srcOwner: sourceOwner, srcHeroIdx: vomDeck ? -1 : sourceHeroIdx, vomDeck,   // vom Deck: kein Held wird ausgeblendet
         // Preserve the source zone slot so the hero-hide check
         // (isRamming) can distinguish a hero-originated ram (slot < 0)
         // from a creature-originated ram (slot >= 0). Creature rams
@@ -50917,6 +51204,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     const onPileTransfer = ({ owner, cardName, from, to, fromOwner, toOwner, fromHeroIdx, fromSlotIdx, fromHandIdx, fromPermId, toHandIdx, toHeroIdx, toSlotIdx, finalHandSize, zielLayout, flightStyle, faceDown, sfx, landSfx, chainLinkId, flugMs, halten, rarity }) => {
       // Einäscherung (app-fx-66): sich selbst zerstörende Karte vom Brett — brennt auf ihrem Platz, die Essenz fliegt zum Stapel (Rückfall: alter Flug)
       const _ea = flightStyle === 'einaescherung' && from === 'support' && (to === 'discard' || to === 'deleted') && typeof window.ppFx66Moeglich === 'function' && window.ppFx66Moeglich();
+      // Assault for Teocuilatl (app-fx-83): Krieger tragen die Karte (Creature vom Brett / Handkarte) zum Stapel; läuft kein Schwarm, spielt der normale Flug.
+      const _as = flightStyle === 'assault' && (from === 'support' || from === 'hand') && (to === 'discard' || to === 'deleted') && typeof window.ppFx83Moeglich === 'function' && window.ppFx83Moeglich();
       // ★ v1122 (Al 15.9.: „fuer die 4 Karten, die vom Discard ins Deck
       // fliegen, fehlt jeweils ein Woosh-Sound-Effect (wie beim Ziehen
       // von Karten)"). Ein Flug konnte bisher keinen Klang mitbringen —
@@ -51373,7 +51662,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
             next.delete(hideKey);
             return next;
           });
-        }, _ea ? (window.PP_FX66_LANDUNG_MS || 2033) + 600 : 720);   // Einäscherung: der Platz bleibt bis nach der Landung verborgen
+        }, _ea ? (window.PP_FX66_LANDUNG_MS || 2033) + 600 : _as ? (window.PP_FX83_TRAG_MS || 1900) + 600 : 720);   // Einäscherung / Assault: der Platz bleibt bis nach der Landung verborgen
       }
 
       // ★★ v1347: die eingesogene Kreatur hat ihre Zone verborgen
@@ -51546,7 +51835,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         ? takePileFlightLane(1)
         : boardDelay;
       // Einäscherung starten (misst Quelle/Ziel einmal, malt in eigene Leinwände); null → alter Flug unten
-      const _eaLauf = _ea ? window.ppFx66Starten({ srcEl, tgtEl, cardName, delayMs: laneDelay || 0 }) : null;
+      const _eaLauf = _ea ? window.ppFx66Starten({ srcEl, tgtEl, cardName, delayMs: laneDelay || 0 })
+        : (_as ? window.ppFx83Tragen({ srcEl, tgtEl, cardName, from, delayMs: laneDelay || 0 }) : null);   // Assault: Krieger tragen die Karte (null → normaler Flug)
 
       const card = document.createElement('div');
       // `card-flight` opts the element out of the no-animations CSS
@@ -52679,6 +52969,20 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       }, totalMs + 250);
     };
     socket.on('play_brackle_catapult', onBrackleCatapult);
+    // ── Assault for Teocuilatl (app-fx-83): der Schwarm der Krieger — Start (aus der Surprise Zone zur Creature), Hand (zur Hand des Gegners), Ende (lösen sich auf) ──
+    const onAssaultSwarm = ({ phase, from, target, handOwner }) => {
+      try {
+        if (phase === 'start') {
+          const srcEl = document.querySelector(`[data-surprise-zone][data-surprise-owner="${ownerLbl(from.owner, myIdx)}"][data-surprise-hero="${from.heroIdx}"]`);
+          const tgtEl = document.querySelector(`[data-support-zone][data-support-owner="${ownerLbl(target.owner, myIdx)}"][data-support-hero="${target.heroIdx}"][data-support-slot="${target.zoneSlot}"]`);
+          if (window.ppFx83Schwarm && srcEl && tgtEl) window.ppFx83Schwarm({ srcEl, tgtEl });
+        } else if (phase === 'hand') {
+          const handEl = document.querySelector(handOwner === myIdx ? '.game-hand-me' : '.game-hand-opp');
+          if (window.ppFx83ZurHand && handEl) window.ppFx83ZurHand({ handEl });
+        } else if (window.ppFx83Ende) window.ppFx83Ende();
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_assault_swarm', onAssaultSwarm);
 
     // ── Chaorc Interception: der Wurf (Als Vorgabe 26.9.) ──────────────
     // „Der geopferte Chaorc wird STATT DER GENERISCHEN SACRIFICE-ANIMATION
@@ -54498,6 +54802,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('zone_fade', onZoneFade);
       socket.off('play_hand_card_animation', onHandCardAnim);
       socket.off('play_brackle_catapult', onBrackleCatapult);
+      socket.off('play_assault_swarm', onAssaultSwarm);
       socket.off('play_chaorc_wurf', onChaorcWurf);
       socket.off('birthday_present_reveal_start', onBdayPresentStart);
       socket.off('birthday_present_pick_resolved', onBdayPresentResolved);
@@ -55384,7 +55689,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
 
   // Listen for opponent's target selections
   useEffect(() => {
-    const onOppTargets = ({ selectedIds }) => setOppTargetHighlight(selectedIds || []);
+    // Alice-Stapel: eine gewaehlte Kopie (`<Platz>~<Instanz>`) markiert auch den Platz selbst.
+    const onOppTargets = ({ selectedIds }) => setOppTargetHighlight((selectedIds || []).flatMap(id => typeof id === 'string' && id.includes('~') ? [id, id.slice(0, id.indexOf('~'))] : [id]));
     socket.on('opponent_targeting', onOppTargets);
     return () => socket.off('opponent_targeting', onOppTargets);
   }, []);
@@ -55580,6 +55886,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     if (!gameState.potionTargeting) {
       setPotionSelection([]);
       setOppTargetHighlight([]);
+      setStapelZielWahl(null);
     }
   }, [gameState.potionTargeting]);
 
@@ -58130,6 +58437,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                       hinweis: { burn: window.PP_BURN_TIP, bleed: window.PP_BLEED_TIP, poison: (isPoisoned && window.poisonTooltipText) ? window.poisonTooltipText(isPoisoned.stacks || 1, p?.poisonDamagePerStack || 30, isPoisoned.unhealable, !!isPoisoned.deadly) : null } }}
                     versteinert={!!(isStunned?._petrified || isStunned?._baihuPetrify || hatSteinhaut)}
                     unsichtbar={!!isInvisible}
+                    durchscheinen={ppJackDurchsicht(hero, gameState.turn)}
                     // Ausgegraut wie die Heldenzone selbst (Zone traegt `board-zone-dead` bzw. wird bei der Klick-Wahl abgedunkelt):
                     // die Figur lebt in einer eigenen Ebene und bekommt den Filter der Zone nicht mit.
                     abgeblendet={!!(abilityIneligible || equipIneligible || creatureIneligible || spellAttackIneligible || surpriseIneligible || ascensionIneligible || pickHeroDropIneligible || heroActionDimmed || additionalActionDimmed || attachPickHeroDim
@@ -59023,7 +59331,12 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
               const isAutoTarget = _equipDragSideMatch && playDrag.targetHero === i && playDrag.targetSlot === -1 && z === autoSlot;
               const pi = isOpp ? oppIdx : myIdx;
               // Check all possible equip target IDs for this zone
-              const equipTargetIds = (pt?.validTargets || []).filter(t => t.type === 'equip' && t.owner === pi && t.heroIdx === i && t.slotIdx === z).map(t => t.id);
+              const _zonenZiele = (pt?.validTargets || []).filter(t => t.type === 'equip' && t.owner === pi && t.heroIdx === i && t.slotIdx === z);
+              // ★ Alices Kreaturen-Stapel (4.12.2026): bei Mehrfach-Zielwahl schickt der Server je Kopie ein eigenes Ziel (`_stapelKopie`, ID `<Platz>~<Instanz>`,
+              // cards/effects/_alice-shared.js `kopienZieleAnbieten`). Der Klick auf den Platz schaltet dann nicht das Platz-Ziel um, sondern oeffnet die
+              // Kopienliste (`stapelZielWahl`); Leuchten/Auswahl des Platzes gelten, sobald eine Kopie waehlbar bzw. gewaehlt ist.
+              const _kopienZiele = _zonenZiele.filter(t => t._stapelKopie);
+              const equipTargetIds = (_kopienZiele.length > 0 ? _kopienZiele : _zonenZiele).map(t => t.id);
               const isValidEquipTarget = isTargeting && equipTargetIds.some(id => validTargetIds.has(id));
               const isIneligibleEquipTarget = isTargeting && !isValidEquipTarget && equipTargetIds.some(id => ineligibleTargetIds.has(id));
               // Brackle: das designierte Opfer bleibt gesperrt ROT markiert (`t.markRed`, gesetzt von `markUnmetRed`).
@@ -59586,6 +59899,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                     if (slipperySelected == null) return;
                     respondToPrompt({ instId: slipperySelected, destHeroIdx: i, destSlot: z, destOwner: pi });
                     setSlipperySelected(null);
+                  } : (isTargeting && _kopienZiele.length > 0 && (isValidEquipTarget || isSelectedEquipTarget)) ? () => {
+                    if (window.playSFX) window.playSFX('ui_click');
+                    setStapelZielWahl({ owner: pi, heroIdx: i, slotIdx: z, title: _kopienZiele[0]?.cardName || 'Shared Zone' });
                   } : isValidEquipTarget ? () => {
                     // ★ Darion: laeuft eine Zielwahl und DIESER Platz (auch ein Equip-Stapel) ist ein gueltiges Ziel, schaltet der Klick das Ziel um — die
                     // Galerie oeffnet sich erst danach (`instancePick`) bzw. beim Anklicken ausserhalb einer Zielwahl.
@@ -60571,11 +60887,13 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
               Shuffle neben dem eigenen Gold (`.hand-rechts`). Neben dem
               Avatar machte ein langes „SURRENDER" den Cluster zu breit. */}
           <div className="game-hand-topright">
-            {/* Linke Spalte: Lautstärke ÜBER dem Aufgabe-/Exit-Knopf; rechts daneben das Gold, mittig in der Zeile (wie auf der eigenen Seite) */}
+            {/* Linke Spalte: Lautstärke ÜBER dem Aufgabe-/Exit-Knopf, rechts daneben das Gold — das Gegenstück zu Sort/Shuffle + Gold der eigenen Zeile
+                (`.hand-rechts`). ★ Al, 4.12.2026: der Knopf trägt dieselbe Klasse wie Sort/Shuffle (`hand-action-btn`: Größe, Handy-/Touch-Regeln),
+                vorher war er doppelt so groß und quetschte die Spalte. */}
             <div className="game-hand-topright-spalte">
             <VolumeControl />
             {isSpectator ? (
-              <button className="btn btn-danger game-hand-quit" onClick={handleLeave}>
+              <button className="btn btn-danger game-hand-quit hand-action-btn" onClick={handleLeave}>
                 👁 ✕ LEAVE
               </button>
             ) : cubeMatchInfo && !result ? (
@@ -60584,12 +60902,12 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
               // membership and becomes a spectator like other eliminated players.
               // Beschriftung kurz (26.9.): der Knopf muss in die Gold-Zone
               // passen; dass es das ganze Match ist, sagen Tooltip und Box.
-              <button className="btn btn-danger game-hand-quit"
+              <button className="btn btn-danger game-hand-quit hand-action-btn"
                 onClick={() => setShowSurrender(true)} title="Forfeit this match — you stay in the cube as a spectator">
                 🏳 SURRENDER
               </button>
             ) : (
-              <button className="btn btn-danger game-hand-quit" onClick={() => (result || (gameState.skillTest && (gameState.skillTest.eliminated || []).includes(myIdx))) ? handleLeave() : setShowSurrender(true)}>
+              <button className="btn btn-danger game-hand-quit hand-action-btn" onClick={() => (result || (gameState.skillTest && (gameState.skillTest.eliminated || []).includes(myIdx))) ? handleLeave() : setShowSurrender(true)}>
                 {(result || (gameState.skillTest && (gameState.skillTest.eliminated || []).includes(myIdx))) ? '✕ LEAVE' : gameState.isPuzzle ? '✕ EXIT' : '⚑ SURRENDER'}
               </button>
             )}
@@ -60888,7 +61206,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
             {/* Skill Test: Heimbasen (app-fx-56, je Sitz eine Boden-Hälfte); sonst das Kampffeld (app-fx-55). */}
             {gameState.skillTest && window.PpFx56Basen
               ? <window.PpFx56Basen roomId={gameState.roomId} sitze={gameState.players.length} myIdx={myIdx} oppIdx={oppIdx} />
-              : (window.PpFx55Feld && <window.PpFx55Feld roomId={gameState.roomId} tutorial={!!gameState.isTutorial} />)}
+              : (window.PpFx55Feld && <window.PpFx55Feld roomId={gameState.roomId} tutorial={!!gameState.isTutorial} kampagne={gameState.isCampaign ? (gameState.campaignArena || true) : null} />)}
             <BoardAmbiance colorMe={me.color} colorOpp={opp.color} />
             <AreaBackgrounds areaZones={gameState.areaZones} myIdx={myIdx} oppIdx={oppIdx} spielstand={{ doomCounters: gameState.doomCounters }} halbiert={!!gameState.skillTest} />
             {(() => {
@@ -62120,6 +62438,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       {ramAnims.map(r => r.clash ? (
         /* Duel (12.10.): zwei Helden rammen einander — Bahn und Richtung kommen aus `onHeroClash` (`HeldenRammkarte`) */
         <HeldenRammkarte key={r.id} r={r} />
+      ) : r.sprite ? (
+        /* Expedition: der animierte Idle-Sprite der Creature fliegt aus dem Deck ins Ziel (app-fx-27.jsx) */
+        <window.PpFx27DeckSprite key={r.id} r={r} />
       ) : r.figur ? (
         /* Rammen mit der Figur (app-fx-27.jsx): die Figur fährt in der Sprite-Ebene, hier liegt nur der Jetpack-Schweif */
         r.trailType === 'fire' ? <MoniaJetTrail key={r.id} r={r} /> : null
@@ -62128,7 +62449,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           {/* v672: Der Schweif darf NICHT im Kartenelement liegen — dort
               flöge er mit und stünde nicht hinter ihr. Eigene Ebene. */}
           {r.trailType === 'fire' && <MoniaJetTrail r={r} />}
-          <div className={'ram-anim-card' + (r.trailType === 'fire_stars' ? ' ram-fire-stars' : '') + (r.trailType === 'fire' ? ' ram-jet' : '') + (r.rueckwaerts ? ' ram-back' : '')} style={{
+          <div className={'ram-anim-card' + (r.trailType === 'fire_stars' ? ' ram-fire-stars' : '') + (r.trailType === 'fire' ? ' ram-jet' : '') + (r.rueckwaerts ? ' ram-back' : '') + (r.vomDeck ? ' ram-deck' : '')} style={{
             // Mittig auf der Quellzone: die Karte ist `--zone-w` x `--zone-h` gross (68x96 nur beim Brettmassstab 1) — mit festen -34/-48 begann der Dash auf
             // dem Handy (Massstab < 1, z.B. Haressassin in Tutorial 2) um die Differenz nach links oben versetzt.
             left: `calc(${r.srcX}px - var(--zone-w) / 2)`, top: `calc(${r.srcY}px - var(--zone-h) / 2)`,
@@ -63220,6 +63541,40 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       {/* ── Nachschlagen: was liegt in dieser geteilten Zone? ──
           Reines Ansehen, jederzeit schliessbar. Geoeffnet vom
           Stueckzahl-Abzeichen auf der Brettkarte. */}
+      {stapelZielWahl && isTargeting && (() => {
+        // ★ Alices Kreaturen-Stapel in einer Mehrfach-Zielwahl (4.12.2026): jede Kopie ist ein eigenes Ziel (`_stapelKopie`); hier wird sie an-/abgewaehlt —
+        // dieselbe Umschaltung wie ein Klick aufs Brett (`togglePotionTarget`, mit allen Auswahlregeln). Bestaetigt wird wie immer im Zielwahl-Feld.
+        const sz = stapelZielWahl;
+        const kopien = (pt.validTargets || []).filter(t => t._stapelKopie && t.owner === sz.owner && t.heroIdx === sz.heroIdx && t.slotIdx === sz.slotIdx);
+        const stapel = (gameState.supportStacks || {})[`${sz.owner}-${sz.heroIdx}-${sz.slotIdx}`] || [];
+        const zielVon = (inst) => kopien.find(t => t.id.slice(t.id.lastIndexOf('~') + 1) === inst.instId);
+        const liste = stapel.filter(inst => zielVon(inst));
+        const anzahl = liste.filter(inst => selectedSet.has(zielVon(inst).id)).length;
+        const schliessen = () => setStapelZielWahl(null);
+        return (
+        <div className="modal-overlay" onClick={schliessen}>
+          <DraggablePanel className="modal animate-in" style={{ maxWidth: 420 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+              <span className="orbit-font" style={{ fontSize: 13, color: 'var(--accent)' }}>{sz.title}</span>
+              <button className="btn" style={{ padding: '4px 12px', fontSize: 10 }} onClick={schliessen}>✕ CLOSE</button>
+            </div>
+            <div style={{ fontSize: 12, color: 'var(--text2)', marginBottom: 12 }}>
+              {`${stapel.length} Creatures share this Support Zone. Click copies to target or untarget them (${anzahl} selected).`}
+            </div>
+            <SharedZoneInstanceList
+              instances={liste}
+              onPick={(inst) => { const t = zielVon(inst); if (t) togglePotionTarget(t.id); }}
+              markiertFor={(inst) => selectedSet.has(zielVon(inst)?.id)}
+              gesperrtFor={(inst) => !validTargetIds.has(zielVon(inst)?.id)}
+            />
+            <div style={{ marginTop: 12, textAlign: 'center' }}>
+              <button className="btn btn-primary" onClick={schliessen}>✓ Done</button>
+            </div>
+          </DraggablePanel>
+        </div>
+        );
+      })()}
+
       {stackInspect && (() => {
         // ★ Darion: ein Equip-Stapel — Kartenbilder, breiteres Fenster, Aktivierung je Instanz (`instId`).
         const istEquip = (stackInspect.instances || []).length > 0 && stackInspect.instances.every(i => i.isEquip);

@@ -149,6 +149,10 @@ const ENTRIES = [
   'app-fx-78',
   'app-fx-79',
   'app-fx-80',
+  'app-fx-81',
+  'app-fx-82',
+  'app-fx-83',
+  'app-fx-84',
   'app-campaign',
   'app-academy',          // Pixel Academy (Story-Kampagne im iframe, public/academy/)
   'app-skilltest',        // Modus „Skill Test" (Lobby, Vorbereitung, Kampfanzeige)

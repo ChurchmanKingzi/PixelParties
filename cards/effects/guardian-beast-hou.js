@@ -57,7 +57,7 @@ module.exports = {
     if (targets.length === 0) return false;
     const totalDiscards = (engine.gs.players[0]?.discardPile?.length || 0)
       + (engine.gs.players[1]?.discardPile?.length || 0);
-    const cap = Math.min(targets.length, totalDiscards);
+    const cap = Math.min(targets.length, totalDiscards, ctx._infighting ? 1 : Infinity);   // Infighting: genau EIN Ziel (Kosten: 1 Karte)
     if (cap <= 0) return false;
 
     const deleted = await promptAndDeleteFromBothDiscards(ctx, {

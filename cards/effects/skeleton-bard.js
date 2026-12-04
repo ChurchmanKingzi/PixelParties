@@ -142,12 +142,14 @@ module.exports = {
 
     const targetCtx = engine._createContext(targetInst, { event: 'bardEncore' });
     let resolved = false;
+    // Infighting (fremde Zielwahl): der kopierte Effekt laeuft weiter unter der Zielwahl des Infighting-Nutzers; das Skelett selbst ist dort kein Ziel (`fremdeZielwahlGast`).
+    const gastEnde = engine.fremdeZielwahlGast ? engine.fremdeZielwahlGast(targetInst) : () => {};
     try {
       const r = await script.onCreatureEffect(targetCtx);
       resolved = r !== false;
     } catch (err) {
       console.error(`[Skeleton Bard] re-fire of '${targetInst.name}' threw:`, err.message);
-    }
+    } finally { gastEnde(); }
 
     // If the chosen Creature's own onCreatureEffect bailed out
     // (cancelled an inner prompt, no valid target after recheck,

@@ -315,7 +315,7 @@ function ruecklegenGeloeschteAblagekarten(engine, geloescht) {
  */
 async function promptAndDeleteFromBothDiscards(ctx, opts = {}) {
   const engine = ctx?._engine;
-  const pi = ctx?.cardOwner;
+  const pi = opts.waehler ?? ctx?._infighting?.waehler ?? ctx?.cardOwner;   // Infighting (`ctx._infighting`, Guardian Beasts): der Infighting-Spieler waehlt und bezahlt die Loeschkosten
   if (engine == null || pi == null) return null;
 
   const totalAvailable = (engine.gs.players[0]?.discardPile?.length || 0)
@@ -457,7 +457,7 @@ function multiplesOfK(k, maxN) {
  */
 function ablageLoeschKostenMoeglich(ctx) {
   const engine = ctx?._engine;
-  const pi = ctx?.cardOwner;
+  const pi = ctx?._infighting?.waehler ?? ctx?.cardOwner;   // Infighting: der Infighting-Spieler zahlt die Loeschkosten
   if (!engine || pi == null) return true;
   return engine.pileOutAllowed(pi, 'discard', { sourceOwner: pi });
 }

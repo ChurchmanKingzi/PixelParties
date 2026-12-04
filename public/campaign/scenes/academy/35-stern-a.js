@@ -220,6 +220,13 @@ scene("chat_jessica", {
         { say: "jessica", text: "\"It was my grandmother's. Swallows come back, you see. Every spring. I thought it suitable for a crossing.\"" },
         LEARN("jessica_x_swallow_charm"),
         { choice: [
+          { text: "\"You should tell her it made the crossing, when you write home. She'd like that.\"", steps: [
+            { say: "rowan", text: "\"You should tell her it made the crossing, when you write home. She'd like that.\"" },
+            { text: "Her fingers stay on the charm a moment longer than they need to." },
+            { say: "jessica", text: "\"She would have liked it very much.\" Quite evenly. \"I shall have to tell her some other way. One does not get letters back from where she is.\"" },
+            { text: "She lets the swallow fall against her collar and folds her hands, and the conversation steps politely round the place where it was." },
+            AFF("jessica", -1, "Brought up my grandmother")
+          ] },
           { text: "\"Do you choose a different piece every day?\"", steps: [
             { say: "rowan", text: "\"Do you choose a different piece every day?\"" },
             { say: "jessica", text: "\"You have guessed the rule from a single example. Yes.\"" }
@@ -264,6 +271,12 @@ scene("chat_jessica", {
         { when: ASHORE, say: "jessica", text: "\"On board, the crew offered me the luggage cage. With a label.\" A small, cool look at the memory. \"A thing that goes into a cage with a label on it belongs, for the duration, to the label.\"" },
         LEARN("jessica_x_guards_caskets"),
         { choice: [
+          { text: "\"They look heavy. Let me take one for you.\"", steps: [
+            { say: "rowan", text: "\"They look heavy. Let me take one for you.\"" },
+            { text: "Her hand closes on the smallest casket before you have finished reaching. It is not a dramatic movement. It is a very practiced one." },
+            { say: "jessica", text: "\"Thank you, no.\" Pleasantly. \"Everybody offers. It is always kindly meant, and it always ends with the casket somewhere I cannot see it.\"" },
+            LEARN("jessica_dislike_1")
+          ] },
           { text: "\"What's it like, traveling with three of them?\"", steps: [
             { say: "rowan", text: "\"What's it like, traveling with three of them?\"" },
             { say: "jessica", text: "\"Ruinous. The leather is the very best, and the porters are not.\"" },
@@ -310,7 +323,6 @@ scene("chat_jessica", {
             TELL("jessica", "cas_1")
           ] }
         ] },
-        AFF("jessica", 2, "Asked about her reasons"),
         { flag: "chat_jessica_3" },
         NOTE("jessica", "Came here to do something that was not on the family list. Auxiliary track: commentary."),
         { time: 3 }
@@ -335,7 +347,7 @@ scene("chat_jessica", {
             { say: "jessica", text: "\"But I shall consider the guest list open.\" It is the candle smile again, briefly. \"I am very rarely asked, you understand. It is a great waste. I am extremely good at it.\"" },
             LEARN("jessica_x_rarely_invited", "jessica_like_1", "jessica_like_8"),
             AFF("jessica", 1, "Asked to be invited")
-          ] }
+          ] },
         ] },
         { say: "jessica", text: "\"There is a harbor wall on the map that came with my letter. I have not seen it, and I have decided to trust it. Harbor walls are reliable.\"" },
         AFF("jessica", 2, "Asked what she loves"),
@@ -405,8 +417,7 @@ scene("deck_jessica", {
       ] },
       { text: "\"What do you play, Jessica? I'd like to hear what a person with your taste builds.\"", steps: [
         { say: "rowan", text: "\"What do you play, Jessica? I'd like to hear what a person with your taste builds.\"" },
-        { say: "jessica", text: "\"Dowry. It is, I am told, an acquired taste: gold, artifacts, and a great deal of patience.\"" },
-        AFF("jessica", 1, "Asked about her deck")
+        { say: "jessica", text: "\"Dowry. It is, I am told, an acquired taste: gold, artifacts, and a great deal of patience.\"" }
       ] },
       { text: "Let the cards wait for now.", steps: [
         { flag: "deck_skipped_jessica" },
@@ -609,7 +620,7 @@ scene("ferry_ashton", {
         { say: "ashton", text: "\"For no stake. Lazily. Is she watching?\"" },
         { text: "He glances down the deck at the lady, who is not." },
         { say: "ashton", text: "\"She is. Very well.\"" },
-        { duel: "ferry_ashton", opponent: "ashton", opponentName: "Ashton Beaumont-Lyle", mustWin: false,
+        { duel: "ferry_ashton", arena: "schiffsdeck", opponent: "ashton", opponentName: "Ashton Beaumont-Lyle", mustWin: false,
           onWin: [
             { say: "ashton", text: "\"Poisoned the field and still lost. How instructive. Naturally.\" A beat. \"…What was the question?\"" },
             { flag: "beat_ashton" },
@@ -669,7 +680,6 @@ scene("chat_ashton", {
         { say: "rowan", text: "\"And the twelfth?\"" },
         { when: ABOARD, say: "ashton", text: "\"The twelfth is in my hand.\" He looks down the deck. \"Its intended has not yet done anything at all. It is the most promising reaction I have ever had.\"" },
         { when: ASHORE, say: "ashton", text: "\"The twelfth is in my hand.\" He looks along the terrace. \"Its intended has not yet done anything at all. It is the most promising reaction I have ever had.\"" },
-        AFF("ashton", 1, "Asked about the roses"),
         { flag: "chat_ashton_1" },
         NOTE("ashton", "Has handed out eleven roses since the harbor. Seven were accepted."),
         { time: 3 }
@@ -689,7 +699,7 @@ scene("chat_ashton", {
             { say: "rowan", text: "\"It wasn't insolence. I'd miscounted, and holding was all I had left.\"" },
             { say: "ashton", text: "\"Then never tell another soul.\" He is enchanted. \"It is the best lie in the whole bracket, and you told it by accident.\"" },
             AFF("ashton", 1, "Owned the mistake")
-          ] }
+          ] },
         ] },
         { say: "ashton", text: "\"One learns openers, hesitations, the way people hold a hand they dislike.\" He smiles. \"You hold a bad hand like a man waiting for a bus. Wholly serene. Rather unsettling.\"" },
         LEARN("ashton_4", "ashton_x_hides_card_sense"),
@@ -828,8 +838,7 @@ scene("deck_ashton", {
       ] },
       { text: "\"What do you play, Ashton? I assume it's flashy.\"", steps: [
         { say: "rowan", text: "\"What do you play, Ashton? I assume it's flashy.\"" },
-        { say: "ashton", text: "\"Spell Industrialization. Pollution. Naturally.\"" },
-        AFF("ashton", 1, "Asked about his deck")
+        { say: "ashton", text: "\"Spell Industrialization. Pollution. Naturally.\"" }
       ] },
       { text: "Let the cards wait for now.", steps: [
         { flag: "deck_skipped_ashton" },
@@ -1093,7 +1102,15 @@ scene("chat_victoria", {
             { say: "rowan", text: "\"…Huh.\"" },
             { say: "victoria", text: "\"Yes.\"" },
             AFF("victoria", 1, "Looked where she looked")
-          ] }
+          ] },
+          { text: "\"There! I think it just did. Did you see?\"", steps: [
+            { say: "rowan", text: "\"There! I think it just did. Did you see?\"" },
+            { text: "She looks, carefully, at exactly the place you pointed. Then back to her own place." },
+            { say: "victoria", text: "\"No. It did not.\" Quite gently. \"You said that so that I would be pleased. I would rather people did not do that. I can tell, and then I have to pretend that I cannot.\"" },
+            LEARN("victoria_dislike_7"),
+            AFF("victoria", -1, "Said it had decided"),
+            { flag: "chat_victoria_cold_1" }
+          ] },
         ] },
         { say: "victoria", text: "\"And you? What do you look at, when you look at something for a long time?\"" },
         { choice: [
@@ -1112,7 +1129,7 @@ scene("chat_victoria", {
         ] },
         { say: "victoria", text: "\"I have made four crossings by sea, counting this morning's. Three were only sea. Once there was something in the water that had no business there.\"" },
         { flag: "victoria_said_something" },
-        AFF("victoria", 2, "Asked about her view"),
+        { when: (s)=>!s.flags["chat_victoria_cold_1"], ...AFF("victoria", 2, "Asked about her view") },
         { flag: "chat_victoria_1" },
         NOTE("victoria", "Watches the place where one thing becomes the next: 'a decision, not a line.'"),
         { time: 3 }
@@ -1125,6 +1142,14 @@ scene("chat_victoria", {
           { text: "\"Has it decided yet?\"", steps: [
             { say: "rowan", text: "\"Has it decided yet?\"" },
             { say: "victoria", text: "\"Nearly. Each time, nearly.\" The smallest almost-smile. \"That is why I keep looking.\"" }
+          ] },
+          { text: "\"There, I think it just went. Did you see it?\"", steps: [
+            { say: "rowan", text: "\"There, I think it just went. Did you see it?\"" },
+            { text: "She looks, carefully, at exactly the place you pointed. Then back to her own place." },
+            { say: "victoria", text: "\"No. It did not.\" Quite gently. \"You said that so that I would be pleased. I would rather people did not do that. I can tell, and then I have to pretend that I cannot.\"" },
+            LEARN("victoria_dislike_7"),
+            AFF("victoria", -1, "Said it had decided"),
+            { flag: "chat_victoria_cold_1" }
           ] },
           { text: "\"I'm looking at it too. All I can see is foam.\"", steps: [
             { say: "rowan", text: "\"I'm looking at it too. All I can see is foam.\"" },
@@ -1153,7 +1178,7 @@ scene("chat_victoria", {
         ] },
         { say: "victoria", text: "\"I have made four crossings by sea, counting this one. Three were only sea. Once there was something in the water that had no business there.\"" },
         { flag: "victoria_said_something" },
-        AFF("victoria", 2, "Asked about her view"),
+        { when: (s)=>!s.flags["chat_victoria_cold_1"], ...AFF("victoria", 2, "Asked about her view") },
         { flag: "chat_victoria_1" },
         NOTE("victoria", "Watches the place where the wake becomes the sea: 'a decision, not a line.'"),
         { time: 3 }
@@ -1180,11 +1205,19 @@ scene("chat_victoria", {
             { say: "victoria", text: "\"It was the only one I had, and it stood. A lady ought not to be proud of such a thing, so I am proud of it quietly.\"" },
             LEARN("victoria_habit"),
             AFF("victoria", 1, "Asked whose idea it was")
-          ] }
+          ] },
+          { text: "\"It's good she's here, then. You won't have to manage on your own.\"", steps: [
+            { say: "rowan", text: "\"It's good she's here, then. You won't have to manage on your own.\"" },
+            { say: "victoria", text: "\"I am managing on my own.\"" },
+            { text: "She says it to her ribbons, and smooths one that did not need it." },
+            { say: "victoria", text: "\"It is only that she is nearby while I do it. People often mistake the one for the other.\"" },
+            AFF("victoria", -1, "Thought I could not manage"),
+            { flag: "chat_victoria_cold_2" }
+          ] },
         ] },
         { say: "victoria", text: "\"She will say 'Meaning what?' to you. Do not be alarmed. It is her way of being fond.\"" },
         LEARN("ophelia_habit"),
-        AFF("victoria", 2, "Asked about her sister"),
+        { when: (s)=>!s.flags["chat_victoria_cold_2"], ...AFF("victoria", 2, "Asked about her sister") },
         { flag: "chat_victoria_2" },
         NOTE("victoria", "Her sister Ophelia is a second-year and will be waiting on the pier."),
         { time: 3 }
@@ -1235,7 +1268,6 @@ scene("chat_victoria", {
             { say: "victoria", text: "\"The parasol goes where I go. It is the only roof I have that does.\"" }
           ] }
         ] },
-        AFF("victoria", 2, "Asked about the parasol"),
         { flag: "chat_victoria_4" },
         NOTE("victoria", "The parasol is for the sun, and in case anything tries anything."),
         { time: 3 }
@@ -1256,7 +1288,6 @@ scene("chat_victoria", {
             { say: "victoria", text: "\"The parasol goes where I go. It is the only roof I have that does.\"" }
           ] }
         ] },
-        AFF("victoria", 2, "Asked about the parasol"),
         { flag: "chat_victoria_4" },
         NOTE("victoria", "The parasol is for the sun, and in case the sea tries anything."),
         { time: 3 }
@@ -1319,8 +1350,7 @@ scene("deck_victoria", {
       ] },
       { text: "\"Which cards do you play, Victoria? I'd like to hear how you choose.\"", steps: [
         { say: "rowan", text: "\"Which cards do you play, Victoria? I'd like to hear how you choose.\"" },
-        { say: "victoria", text: "\"The lovely ones.\" A calm blink. \"The deck is called Pretty Things. I am told this is not a strategy. I consider it one.\"" },
-        AFF("victoria", 1, "Asked about her deck")
+        { say: "victoria", text: "\"The lovely ones.\" A calm blink. \"The deck is called Pretty Things. I am told this is not a strategy. I consider it one.\"" }
       ] },
       { text: "Let the cards wait for now.", steps: [
         { flag: "deck_skipped_victoria" },
@@ -1349,7 +1379,7 @@ scene("deck_victoria", {
         { say: "victoria", text: "\"One does not cut a picture.\" With great warmth. \"Each card is a small window. I cannot open it, but I may look in.\"" },
         { say: "victoria", text: "\"The Moonlight Butterfly is lovely. It does not do very much, which I find a comfort.\"" },
         AFF("victoria", 1, "Asked about the picture")
-      ] }
+      ] },
     ] },
     DECK("victoria"),
     LEARN("victoria_like_3"),
@@ -1503,6 +1533,14 @@ scene("chat_cas", {
             { say: "cas", text: "\"No. You don't seem to be.\" A breath, and the baritone slides back into place. \"And we're back.\"" },
             AFF("cas", 2, "Waited for the slow answer")
           ] },
+          { text: "\"You don't need the act with me, you know. You can just talk normally.\"", steps: [
+            { say: "rowan", text: "\"You don't need the act with me, you know. You can just talk normally.\"" },
+            { text: "He opens his mouth for the next line, and there isn't one ready." },
+            { say: "cas", text: "\"…Right. Normally.\" A breath. \"Normally's the hard one, is the thing. People always say it like it's the easy one.\"" },
+            { say: "cas", text: "\"And we're — back. Sorry. He's back.\"" },
+            LEARN("cas_dislike_5"),
+            AFF("cas", -1, "Asked me to switch off")
+          ] },
           { text: "\"It's working. You're good at it.\"", steps: [
             { say: "rowan", text: "\"It's working. You're good at it.\"" },
             { say: "cas", text: "\"He'll take that. He'll pretend he didn't need it, and he will absolutely take it.\"" },
@@ -1527,6 +1565,11 @@ scene("chat_cas", {
             { say: "cas", text: "\"And my dad, from the far gate, pretending he couldn't hear. He'd say 'bit wide, was she?' at tea. So I knew.\"" },
             LEARN("cas_x_dad_listened"),
             AFF("cas", 2, "Asked who listened")
+          ] },
+          { text: "\"Calling boats at a lock. That's a lot of passion for traffic.\"", steps: [
+            { say: "rowan", text: "\"Calling boats at a lock. That's a lot of passion for traffic.\"" },
+            { say: "cas", text: "\"It's a river, not a ring road.\" A little stiffly. \"But fair enough. Not everybody's a boat person. Their loss, and the ducks' gain.\"" },
+            AFF("cas", -1, "Called the boats traffic")
           ] },
           { text: "\"So this ferry is a busman's holiday.\"", when: ABOARD, steps: [
             { say: "rowan", text: "\"So this ferry is a busman's holiday.\"" },
@@ -1567,6 +1610,23 @@ scene("chat_cas", {
           ] }
         ] },
         { say: "cas", text: "\"I'd like him to be someone who doesn't mind noise. That's the whole of my requirements. I do know what I'd be like to live with.\"" },
+        { choice: [
+          { text: "\"He'll get used to it. People get used to anything after a week.\"", steps: [
+            { say: "rowan", text: "\"He'll get used to it. People get used to anything after a week.\"" },
+            { say: "cas", text: "\"Used to it. Yes.\" The baritone holds, very nearly. \"That's generally the best the box can hope for. Being got used to.\"" },
+            { text: "He picks up the dead lead, looks at the end of it, and lets it drop." },
+            AFF("cas", -1, "Said he'd get used to me")
+          ] },
+          { text: "\"Noise is easy. It's the quiet ones you can't read.\"", steps: [
+            { say: "rowan", text: "\"Noise is easy. It's the quiet ones you can't read.\"" },
+            { say: "cas", text: "\"That's a good line, that. Can I have it? I'll credit the guest.\"" }
+          ] },
+          { text: "\"Somebody with a running commentary? I'd call that a selling point.\"", steps: [
+            { say: "rowan", text: "\"Somebody with a running commentary? I'd call that a selling point.\"" },
+            { say: "cas", text: "\"…The box is going to need a moment.\" He grins at the deck planks. \"Put that on the poster.\"" },
+            AFF("cas", 1, "Called it a selling point")
+          ] }
+        ] },
         { flag: "chat_cas_3" },
         NOTE("cas", "Shares Rare Hall 103 with an R. Okonjo, and hopes he is somebody who does not mind noise."),
         { time: 3 }
@@ -1677,6 +1737,13 @@ scene("isle_ashton", {
         { say: "rowan", text: "\"Play it as if she weren't there.\"" },
         { say: "ashton", text: "\"My dear Vance, I have never done anything as if she weren't there. I should have to learn a whole new way of standing.\"" },
         LEARN("ashton_x_lines_at_jessica")
+      ] },
+      { text: "\"Don't worry. I'm sure she isn't even watching.\"", steps: [
+        { say: "rowan", text: "\"Don't worry. I'm sure she isn't even watching.\"" },
+        { say: "ashton", text: "\"No. I don't suppose she is.\"" },
+        { text: "He squares the deck once more, very precisely, and looks at it instead of at the lawn." },
+        { say: "ashton", text: "\"Thank you. That was meant as a comfort, and I shall take it as one presently.\"" },
+        AFF("ashton", -1, "Said she wasn't watching")
       ] },
       { text: "\"Did you ever finish that sentence? The one with no rose in it.\"", hint: "From the ferry", when: (s)=>!!s.flags["ashton_advised"], steps: [
         { say: "rowan", text: "\"Did you ever finish that sentence? The one with no rose in it.\"" },

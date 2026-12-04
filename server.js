@@ -6918,6 +6918,7 @@ function sendGameState(room, playerIdx, extra) {
     // Revanche aus und zeigt stattdessen "Weiter" (der Ausgang gehört
     // der Story, nicht dem Spieler).
     isCampaign: gs.isCampaign || false,
+    campaignArena: gs.campaignArena || null,   // Kampffeld des Kampagnen-Duells (app-fx-55 `PP_BF_KAMPAGNE`), von der Academy aus dem Szenenbild gewählt
     campaignRetry: gs.campaignRetry !== false,
     campaignAnte: gs.isAnte || false,
     isCpuBattle: room.type === 'singleplayer',
@@ -7445,6 +7446,8 @@ function sendGameState(room, playerIdx, extra) {
     // Der Client verodert sie mit `hero.ascensionReady` — siehe
     // `getAscensionSkipTargets`.
     ascensionSkipTargets: room.engine ? room.engine.getAscensionSkipTargets(playerIdx) : {},
+    // Unlikely Encounter: kein Aufstieg bis zum Zugende — der Client bietet keinen mehr an (Spiegel von `performAscension`).
+    aufstiegGesperrt: room.engine ? room.engine.aufstiegGesperrt(playerIdx) : false,
     // v704 (Tri Ad): Helden-Formen — Hero-Karten, die wie Ascended Heroes
     // per Drag/Klick auf einen Helden gelegt werden (Skript `plainHeroForm`).
     plainHeroForms: room.engine ? room.engine.getPlainHeroFormNames() : [],
@@ -7794,6 +7797,7 @@ function sendSpectatorGameState(room) {
     // Revanche aus und zeigt stattdessen "Weiter" (der Ausgang gehört
     // der Story, nicht dem Spieler).
     isCampaign: gs.isCampaign || false,
+    campaignArena: gs.campaignArena || null,   // Kampffeld des Kampagnen-Duells (app-fx-55 `PP_BF_KAMPAGNE`), von der Academy aus dem Szenenbild gewählt
     campaignRetry: gs.campaignRetry !== false,
     campaignAnte: gs.isAnte || false,
     isCpuBattle: room.type === 'singleplayer',
@@ -7932,6 +7936,7 @@ function sendSpectatorGameState(room) {
     bouncePlacementTargets: {},
     attachmentHostTargets: {},
     ascensionSkipTargets: {},
+    aufstiegGesperrt: false,
     ascensionGrantOffers: {},
     fremdAufstiegZiele: {},
     bakhmSurpriseSlots: [],
@@ -13480,6 +13485,8 @@ async function doConfirmPotion(room, pi, { selectedIds }) {
   }
 
   gs.potionTargeting = null;
+  // Alice: in der Zielwahl gewaehlte Stapel-Kopien → Platz-Ziel + weitere Kopien als eigene Ziele (`_alice-shared.kopienZieleAufloesen`).
+  selectedIds = require('./cards/effects/_alice-shared').kopienZieleAufloesen(room.engine, validTargets, selectedIds);
   // ★ v671: UMLEITUNGSFENSTER AUCH FUER DIE ZIELSITZUNG (Als Befund:
   //   die CPU konnte Monia Bot gegen Book of Doom nicht einsetzen).
   //   Ziel-Artefakte/-Traenke waehlen ueber `potionTargeting` am
@@ -13673,6 +13680,7 @@ async function doConfirmPotion(room, pi, { selectedIds }) {
         ? (budget === Infinity ? 99 : Math.floor(budget / goldCost))
         : 99;
     }
+    if (Array.isArray(freshTargets)) require('./cards/effects/_alice-shared').kopienZieleAnbieten(room.engine, freshTargets, pi, config);   // Alice-Stapel: Kopien wieder als eigene Ziele
     // ★ W42a (Al, 22.10.2026, Punkt 5 — Hardy Slime): die neu aufgebaute Liste der erneut geöffneten Zielwahl läuft sonst am Taunt vorbei (`normalizeValidTargets` wurde hier nie gerufen).
     if (Array.isArray(freshTargets) && !config?._truthSeeingEye && typeof room.engine.applyForcedTargetingFilter === 'function') room.engine.applyForcedTargetingFilter(freshTargets, pi, { name: potionName, owner: pi, controller: pi, heroIdx: -1, zone: 'hand' });   // W43a: Quelle = die Karte der Zielwahl (Taunt nur für Attack/Spell/Creature effect)
     if (Array.isArray(freshTargets) && typeof room.engine.ersterZugHinweisSetzen === 'function') room.engine.ersterZugHinweisSetzen(freshTargets, pi, config);   // Spielgestalter-Entscheidung 17.11.2026: Warntext am Ziel
@@ -14057,6 +14065,9 @@ function normalizeValidTargets(validTargets, casterPi, engine, config, cardName)
     t.owner = physSide;
     t.id = `equip-${physSide}-${t.heroIdx}-${t.slotIdx}`;
   }
+  // ★ Alices Kreaturen-Stapel (4.12.2026): je Kopie ein eigenes Ziel (Book of Doom & Co. waehlen Kopien schon in der Zielwahl) — VOR dem Aussortieren
+  // unten, damit jede Kopie ihren eigenen Schutz bekommt. `doConfirmPotion` fuehrt die Wahl zurueck (`kopienZieleAufloesen`).
+  if (engine && typeof casterPi === 'number') require('./cards/effects/_alice-shared').kopienZieleAnbieten(engine, validTargets, casterPi, config || {});
   // ★ Z3 (F03-04, A06-05): Kreatur-Zielschutz am selben Tor wie die Filter darunter. Ziel-Artefakte/-Traenke
   // bauen ihre Liste selbst und laufen nicht durch die Engine-Picker – „cannot be chosen by cards and
   // effects" (Thicket, `untargetable_all`, fuer jeden Waehler), „… by your opponent" (Censpartan, Golden
@@ -19236,6 +19247,21 @@ io.on('connection', (socket) => {
       });
     }
 
+    // ★ Jack, the Crooked Killer: die beiden Editor-Schalter (`jack_schutz_creature` / `jack_schutz_alle`, gegenseitig ausschliessend) werden zu dem Zielschutz-Eintrag,
+    // den sein Kill-Effekt sonst legt (`hero._targetBlockers`, Frist = Beginn des naechsten eigenen Zuges des Kontrolleurs); die Pseudo-Status verschwinden.
+    for (let pi = 0; pi < (gs.players || []).length; pi++) {
+      (gs.players[pi]?.heroes || []).forEach((hero, hi) => {
+        const st = hero?.statuses;
+        if (!st || !(st.jack_schutz_creature || st.jack_schutz_alle)) return;
+        const alle = !!st.jack_schutz_alle;
+        delete st.jack_schutz_creature; delete st.jack_schutz_alle;
+        if (hero.hp <= 0) return;
+        room.engine.addHeroTargetBlocker(pi, hi, 'Jack, the Crooked Killer', {
+          untilTurn: gs.activePlayer === pi ? gs.turn + 1 : gs.turn, appliedBy: pi, alle,
+        });
+      });
+    }
+
     // ── STUFEN JE HANDKOPIE (23.10., Al: Puzzle-Creator, Linksklick auf eine Handkarte) ──
     // `handLevels[i]` / `oppHandLevels[i]` = gewählte Stufe der Karte `hand[i]` (null = gedruckt). Gesetzt wird sie als absolute Setzung der
     // Handinstanz (`counters.levelSet`, dasselbe Mittel wie beim Inconspicuous Lawn Gnome): sie gilt für die Stufenprüfung UND die Anzeige, steigt oder fällt
@@ -20165,6 +20191,7 @@ io.on('connection', (socket) => {
       room.gameState.isCampaign = true;
       room.gameState.campaignRetry = campaign.retry !== false;
       room.gameState._campaignDuelId = campaign.duelId || null;
+      room.gameState.campaignArena = campaign.arena || null;   // Kampffeld des Duells (Client: app-fx-55)
       room.gameState.isAnte = !!campaign.ante;
       // Testschalter (siehe CAMPAIGN_TEST_ENEMY_HP): greift NACH
       // setupGameState und VOR startGameEngine, damit die Engine die
@@ -20411,7 +20438,7 @@ io.on('connection', (socket) => {
   // createCpuBattle auch ausgewertet, fiel aber genau hier unter den
   // Tisch. Ergebnis: das Kampffeld fiel weiter auf den Zuschnitt des
   // mittleren Helden zurück.
-  socket.on('start_campaign_duel', ({ duelId, opponent, opponentName, opponentAvatar, ante, academy, deck, playerName, playerAvatar, opponentUp } = {}) => {
+  socket.on('start_campaign_duel', ({ duelId, opponent, opponentName, opponentAvatar, ante, academy, deck, playerName, playerAvatar, opponentUp, arena } = {}) => {
     if (!currentUser) return;
     // opponentUp (nur Academy): { Karte: [Seltenheit, …] } — vom Spieler geschenkte seltenere Kopien im Gegnerdeck.
     const campaign = academy
@@ -20419,6 +20446,8 @@ io.on('connection', (socket) => {
           ante: false, retry: false, academy: true, academyDeck: deck, playerName, playerAvatar,
           academyUp: (opponentUp && typeof opponentUp === 'object' && !Array.isArray(opponentUp)) ? opponentUp : null }
       : { duelId, opponent, opponentName, opponentAvatar, ante: !!ante };
+    // Kampffeld (app-fx-55 `PP_BF_KAMPAGNE`): nur eine schlichte Kennung; unbekannte Werte nimmt der Client als Duell-Tisch.
+    campaign.arena = (typeof arena === 'string' && /^[a-z]{2,24}$/.test(arena)) ? arena : null;
     createCpuBattle({ campaign })
       .catch(err => {
         console.error('[Campaign] Duell-Start fehlgeschlagen:', err.message, err.stack);

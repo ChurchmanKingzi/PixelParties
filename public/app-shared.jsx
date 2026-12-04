@@ -3203,6 +3203,13 @@ const ZONE_ANIM_SFX = {
   // hier den Einschlag nach dem Spell-Cast-Cue verschluckt hat.
   // Nebelschleier (Chasing the Legend, v618)
   mist_veil:               { name: 'elem_wind', opts: { rate: 0.6, volume: 0.6 } },
+  // Jack, the Crooked Killer (app-fx-84): Nebel zieht auf (tiefer Wind), verdichtet sich (dunkles Raunen), loest sich auf (Wind, leiser)
+  jack_fog: [
+    { name: 'elem_wind', opts: { rate: 0.55, volume: 1, dedupe: 0, category: null } },
+    { name: 'elem_dark', opts: { rate: 0.7, volume: 0.9, delay: 500, dedupe: 0, category: null } },
+    { name: 'elem_wind', opts: { rate: 0.8, volume: 0.7, delay: 900, dedupe: 0, category: null } },
+    { name: 'elem_dark', opts: { rate: 0.5, volume: 0.8, delay: 1450, dedupe: 0, category: null } },
+  ],
   // Blitzregen (Piercer of Heavens, v617): KEIN Eintrag — jeder der
   // acht Blitze spielt seinen eigenen `elem_lightning` aus der
   // Komponente heraus (Als Wunsch: je Einschlag ein Impact-Sound).
@@ -3826,6 +3833,25 @@ const ZONE_ANIM_SFX = {
     { name: 'heavy_impact',  opts: { rate: 1.3, volume: 0.25, delay: 940, category: null, dedupe: 0 } },
     { name: 'reveal',        opts: { rate: 1.6, volume: 0.4,  delay: 1120, category: null, dedupe: 0 } },
   ],
+  // Area-Einschlag (`area_descend` landet; Blitz 0-700 ms, Ring 0-900 ms, Staub 0-700 ms) — dumpfer Aufprall im Moment des Einschlags (0 ms, tief), ein zweiter, hoeherer Stoss im Nachhall
+  // (~70 ms) und ein leiser Aufdeck-Ton, waehrend der Ring auslaeuft (~320 ms). Das Ablegen selbst vertont das Log `area_placed` (`placement`, beim Start des Falls).
+  area_impact: [
+    { name: 'heavy_impact',  opts: { rate: 0.62, volume: 0.7 } },
+    { name: 'placement',     opts: { rate: 0.5,  volume: 0.5,  delay: 70,  category: null, dedupe: 0 } },
+    { name: 'reveal',        opts: { rate: 0.8,  volume: 0.22, delay: 320, category: null, dedupe: 0 } },
+  ],
+  // Anti Intruder System — drei Salven goldener Pfeile (Abschuss 'projectile' hoch bei 0 / 230 / 460 ms, je ein Durchschlag 'slash' ~150 ms spaeter und ein dumpfer Einschlag), zum
+  // Schluss das Aufloesen der Loecher (Aufdeck-Ton hoch, ~1130 ms). Nur der erste Teil uebernimmt die Sammelkategorie 'effect'.
+  anti_intruder_arrows: [
+    { name: 'projectile',    opts: { rate: 1.9, volume: 0.35 } },
+    { name: 'slash',         opts: { rate: 2.3, volume: 0.3,  delay: 150, category: null, dedupe: 0 } },
+    { name: 'projectile',    opts: { rate: 2.1, volume: 0.35, delay: 230, category: null, dedupe: 0 } },
+    { name: 'slash',         opts: { rate: 2.5, volume: 0.3,  delay: 380, category: null, dedupe: 0 } },
+    { name: 'projectile',    opts: { rate: 1.7, volume: 0.35, delay: 460, category: null, dedupe: 0 } },
+    { name: 'slash',         opts: { rate: 2.1, volume: 0.3,  delay: 610, category: null, dedupe: 0 } },
+    { name: 'heavy_impact',  opts: { rate: 1.8, volume: 0.3,  delay: 640, category: null, dedupe: 0 } },
+    { name: 'reveal',        opts: { rate: 1.8, volume: 0.3,  delay: 1130, category: null, dedupe: 0 } },
+  ],
   // Gather Intel (12.10.) — die Lupe huscht los (Zieh-Ton, 0 ms), tastet die Hand ab (leise Pings im Takt der Funkelkreuze, ~460 / ~620 / ~780 ms), der Blick sitzt (Aufdeck-Ton,
   // ~1000 ms). Nur der erste Teil uebernimmt die Sammelkategorie 'effect'.
   intel_peek: [
@@ -4048,7 +4074,16 @@ const ZONE_ANIM_SFX = {
   ],
   flamethrower_douse:      { name: 'elem_fire' },
   firewall:                { name: 'elem_fire' },
-  cataclysm:               { name: 'elem_fire' },
+  // Cataclysm (Al, 4.12.2026: „noch keinen Impact-Sound"): der Meteor faellt 1300 ms (Feuer + Rauschen), beim Einschlag ein tiefer Knall mit Explosionsfeuer
+  // und Treffer, unter dem Druckring (bis ~2500 ms) ein Nachgrollen. Spaetere Lagen ohne Kategorie und mit eigenem Dedupe (CARD_API ⑤).
+  cataclysm: [
+    { name: 'elem_fire',    opts: {} },
+    { name: 'elem_wind',    opts: { rate: 0.55, volume: 0.8, category: null, dedupe: 0 } },
+    { name: 'heavy_impact', opts: { rate: 0.45, volume: 1.4, delay: 1300, category: null, dedupe: 0 } },
+    { name: 'elem_fire',    opts: { rate: 0.6,  volume: 1.2, delay: 1300, category: null, dedupe: 0 } },
+    { name: 'damage',       opts: { rate: 0.7,  volume: 0.9, delay: 1330, category: null, dedupe: 0 } },
+    { name: 'heavy_impact', opts: { rate: 0.35, volume: 0.8, delay: 1650, category: null, dedupe: 0 } },
+  ],
   // Hell Fox death — black-flame eruption. Fire SFX, slightly muted
   // since the eruption is a death tag rather than an attack landing.
   hell_fox_death:          { name: 'elem_fire', opts: { rate: 0.85 } },
@@ -4345,7 +4380,15 @@ const ZONE_ANIM_SFX = {
   night_howl_echo:         { name: 'elem_dark', opts: { rate: 0.8, volume: 1.0, delay: 420, dedupe: 0 } },
   massacre_second:         { name: 'slash', opts: { rate: 0.78, volume: 1.9, delay: 300, dedupe: 0 } },
   piranha_bite:            { name: 'slash' },
-  warlord_bite:            { name: 'slash' },
+  // The Warlord's Bite (4.12.2026): Zischen beim Aufgleiten des Mauls, Zuschnappen + Treffer bei 470 ms, Giftspritzer, Tropfen ab ~560 ms.
+  warlord_bite: [
+    { name: 'elem_wind',   opts: { rate: 1.9,  volume: 0.55 } },
+    { name: 'poison',      opts: { rate: 0.7,  volume: 0.5,  delay: 80,  category: null, dedupe: 0 } },
+    { name: 'slash',       opts: { rate: 0.75, volume: 1.1,  delay: 455, category: null, dedupe: 0 } },
+    { name: 'damage',      opts: { rate: 1.2,  volume: 0.8,  delay: 470, category: null, dedupe: 0 } },
+    { name: 'elem_acid',   opts: { rate: 1.1,  volume: 0.8,  delay: 490, category: null, dedupe: 0 } },
+    { name: 'elem_water',  opts: { rate: 1.6,  volume: 0.45, delay: 600, category: null, dedupe: 0 } },
+  ],
   snake_devour:            { name: 'slash' },
   cactus_burst:            { name: 'slash' },
   stranglehold_squeeze:    { name: 'slash' },
@@ -4603,6 +4646,11 @@ const ZONE_ANIM_SFX = {
     { name: 'elem_wind',        opts: { rate: 0.6, volume: 0.4, delay: 90, category: null, dedupe: 0 } },
     { name: 'debuff',           opts: { rate: 0.8, volume: 0.35, delay: 220, category: null, dedupe: 0 } },
     { name: 'ping',             opts: { rate: 1.6, volume: 0.25, delay: 320, category: null, dedupe: 0 } },
+  ],
+  // Attack of a God (3.12.): Quetzahuitl stürzt von oben herab — tiefes Rauschen beim Anflug, zweites Flügelrauschen; der Einschlag selbst kommt als `udp_impact` (eigener Klang).
+  god_strike: [
+    { name: 'elem_wind', opts: { rate: 0.5, volume: 0.8, delay: 1, category: null, dedupe: 0 } },
+    { name: 'elem_wind', opts: { rate: 0.75, volume: 0.5, delay: 180, category: null, dedupe: 0 } },
   ],
   udp_land: [
     { name: 'heavy_impact', opts: { rate: 0.6, volume: 0.8, delay: 1, category: null, dedupe: 0 } },
@@ -4865,7 +4913,11 @@ const ZONE_ANIM_SFX = {
   cloud_gather:            null,
   cloud_disperse:          null,
   sand_reset:              null,
-  anger_mark:              null,
+  // `anger_mark` ist sonst stumm (Deko bei Challenge, Anti-Magnet …); nur wer ein `klang` mitschickt (Infighting: die Creature wird zum Kampf gezwungen) bekommt einen Klang.
+  anger_mark:              (p) => p?.klang === 'infighting' ? [
+    { name: 'debuff', opts: { rate: 0.6, volume: 0.7, delay: 1, category: null, dedupe: 250 } },
+    { name: 'critical_strike', opts: { rate: 0.9, volume: 0.6, delay: 140, category: null, dedupe: 250 } },
+  ] : null,
   thought_bubbles:         null,
   juice_bubbles:           null,
   tea_steam:               null,
@@ -5071,6 +5123,21 @@ const ZONE_ANIM_SFX = {
   courage_burst: [
     { name: 'buff',             opts: { rate: 1.1, volume: 0.5, delay: 0, category: null, dedupe: 250 } },
     { name: 'booster_glitter',  opts: { rate: 1.3, volume: 0.35, delay: 460, category: null, dedupe: 250 } },
+  ],
+  // Rescue Mission (app-fx-82): Seilschwung — Wurf/Abstoß bei 0, Landung beim Ziel bei 540 ms, Schwung mit dem Ziel ab 720 ms (Standardzeiten, ohne Absetzen), Landung 1240 ms, Heimschwung ab 1440 ms
+  rescue_swing: [
+    { name: 'elem_wind',        opts: { rate: 1.5, volume: 0.35, delay: 0, category: null, dedupe: 250 } },
+    { name: 'heavy_impact',     opts: { rate: 1.9, volume: 0.35, delay: 520, category: null, dedupe: 250 } },
+    { name: 'elem_wind',        opts: { rate: 1.3, volume: 0.35, delay: 730, category: null, dedupe: 250 } },
+    { name: 'heavy_impact',     opts: { rate: 1.7, volume: 0.4, delay: 1250, category: null, dedupe: 250 } },
+    { name: 'elem_wind',        opts: { rate: 1.4, volume: 0.3, delay: 1470, category: null, dedupe: 250 } },
+    { name: 'heavy_impact',     opts: { rate: 2.0, volume: 0.3, delay: 2030, category: null, dedupe: 250 } },
+  ],
+  // Rescue Mission (app-fx-81): Ketten spannen sich 0-280 ms, Schloss springt bei 280 ms auf, Lichtsäulen ab 300 ms
+  rescue_chains: [
+    { name: 'slash',            opts: { rate: 0.8, volume: 0.4, delay: 200, category: null, dedupe: 250 } },
+    { name: 'heavy_impact',     opts: { rate: 1.6, volume: 0.45, delay: 280, category: null, dedupe: 250 } },
+    { name: 'booster_glitter',  opts: { rate: 1.2, volume: 0.4, delay: 330, category: null, dedupe: 250 } },
   ],
   // Sparrow, the Bumbling Buffoon (app-fx-79): Platsch ab 0, Blasen 60–600 ms, Sternchen ab 470 ms
   sparrow_blasen: [
@@ -9124,6 +9191,17 @@ function doppelFilterAnwenden(karten, wert) {
 // ★★ v1192: Abzeichen fuer `hero._targetBlockers` (Engine v1191) —
 // Zielregeln von Karten, die nicht mehr auf dem Brett liegen. Je Karte
 // ein Eintrag; fehlt einer, wird still kein Abzeichen gezeigt.
+// Jack, the Crooked Killer (Kill-Schutz, bis zum Beginn des naechsten eigenen Zuges). Zwei Arten der Unwaehlbarkeit; `omni` = gilt fuer ALLE Karten und Effekte.
+const JACK_BADGE_CREATURE = {
+  icon: '🐾', omni: false,
+  tooltip: 'Hidden from Creatures: Cannot be chosen by the opponent\'s Creature effects until the beginning of its controller\'s next turn. '
+    + 'Can still be hit by effects that do not choose.',
+};
+const JACK_BADGE_ALLE = {
+  icon: '🥷', omni: true,
+  tooltip: 'Hidden from All: Cannot be chosen by any cards or effects — not even by its own controller — until the beginning of its controller\'s next turn, '
+    + 'even if it is the only legal target. Can still be hit by effects that do not choose.',
+};
 const TARGET_BLOCKER_BADGES = {
   'Dive Down': {
     icon: '🫧',
@@ -9137,6 +9215,11 @@ const TARGET_BLOCKER_BADGES = {
     tooltip: 'Stealthy Pursuit: Cannot be chosen by the opponent\'s cards or effects '
       + 'while its controller has another Hero that can be chosen by them. Can still be hit '
       + 'by effects that do not choose. Until the end of its controller\'s next turn.',
+  },
+  // Jack, the Crooked Killer: ZWEI Betriebsarten im selben Eintrag (`alle`). „Alle" (Held besiegt) trumpft „nur Creature-Effekte": gilt eines von beiden, steht genau EIN Abzeichen,
+  // und das Creature-Abzeichen erscheint gar nicht erst, solange ein Allschutz anliegt (`TARGET_BLOCKER_BADGES_ALLE`).
+  'Jack, the Crooked Killer': {
+    variante: (e) => (e && e.alle ? JACK_BADGE_ALLE : JACK_BADGE_CREATURE),
   },
   // Perfect Disguise (Hero): Zielschutz als Eintrag am Helden (Regel im Skript, `blocksTargeting`)
   'Perfect Disguise': {
@@ -9637,15 +9720,21 @@ function StatusBadges({ statuses, counters, buffs, isHero, player, cardName, isO
   // Eintrag nennt nur den Kartennamen; Symbol und Text stehen hier, an
   // EINER Stelle fuer alle kuenftigen Karten dieser Bauart.
   if (Array.isArray(s._targetBlockers)) {
+    const _bb = (e) => { const b = TARGET_BLOCKER_BADGES[e?.card]; return b && b.variante ? b.variante(e) : b; };
+    const _hatOmni = s._targetBlockers.some(e => _bb(e)?.omni);   // Omni-Unwaehlbarkeit trumpft die reine Creature-Unwaehlbarkeit
     for (const eintrag of s._targetBlockers) {
-      const beschreibung = TARGET_BLOCKER_BADGES[eintrag?.card];
+      const beschreibung = _bb(eintrag);
       if (!beschreibung) continue;
+      if (beschreibung.omni === false && _hatOmni) continue;
       badges.push({
         key: 'blocker-' + eintrag.card, icon: beschreibung.icon,
         tooltip: beschreibung.tooltip,
       });
     }
   }
+  // Jack (Puzzle-Editor): die Pseudo-Status zeigen vor dem Start dasselbe Abzeichen wie der spaetere `_targetBlockers`-Eintrag; „alle" trumpft „Creature".
+  if (s.jack_schutz_alle) badges.push({ key: 'blocker-jack', icon: JACK_BADGE_ALLE.icon, tooltip: JACK_BADGE_ALLE.tooltip });
+  else if (s.jack_schutz_creature) badges.push({ key: 'blocker-jack', icon: JACK_BADGE_CREATURE.icon, tooltip: JACK_BADGE_CREATURE.tooltip });
   // v724 (Thicket): harte Unwaehlbarkeit fuer BEIDE Seiten — im
   // Gegensatz zum weichen `untargetable` darueber gibt es hier kein
   // „ausser es ist das einzige Ziel"-Ventil.
@@ -9967,7 +10056,7 @@ function TTChip({ color, children }) {
 }
 
 /** Kopf: Name in Kartenfarbe auf einem in Stufen getoenten Band, darunter die Plaketten. */
-function TTHeader({ card, name, level, levelBonus, basis }) {
+function TTHeader({ card, name, level, levelBonus, basis, baseChips }) {
   const color = tooltipTypeColor(card.cardType);
   const schools = card.cardType !== 'Creature' ? [card.spellSchool1, card.spellSchool2].filter(Boolean) : [];
   return (
@@ -9979,6 +10068,7 @@ function TTHeader({ card, name, level, levelBonus, basis }) {
         {card.archetype && <TTChip>{window.ppT(card.archetype)}</TTChip>}
         {level != null && <TTChip color={levelBonus > 0 ? '#d6b3f9' : undefined}>{basis ? 'Base Lv ' : 'Lv '}{level}{levelBonus > 0 ? ` (+${levelBonus})` : ''}</TTChip>}
         {schools.map(sc => <TTChip key={sc} color={TT_SCHOOL_COLORS[sc]}>{window.ppT(sc)}</TTChip>)}
+        {(baseChips || []).map(b => <TTChip key={b.label} color={b.color}>{b.label} {b.value}</TTChip>)}
       </div>
     </div>
   );
@@ -10013,17 +10103,15 @@ function TTStat({ kind, label, color, children }) {
 }
 
 /** Wertekacheln; `hpMax` (Live-Wert) erscheint klein hinter der aktuellen HP. Ohne Werte: nichts. */
-function TTStats({ hp, hpMax, atk, cost, counters, baseHp, baseAtk, baseCost }) {
+function TTStats({ hp, hpMax, atk, cost, counters }) {
   const zaehler = Array.isArray(counters) ? counters : [];
   if (hp == null && atk == null && cost == null && !zaehler.length) return null;
   return (
     <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
       {hp != null && <TTStat kind="hp" label="HP" color={TT_HP_COLOR}>{hp}{hpMax != null && <span style={{ fontSize: 12, opacity: .75 }}> / {hpMax}</span>}</TTStat>}
-      {baseHp != null && <TTStat kind="hp" label="Base HP" color={TT_HP_COLOR}>{baseHp}</TTStat>}
       {atk != null && <TTStat kind="atk" label="ATK" color={TT_ATK_COLOR}>{atk}</TTStat>}
-      {baseAtk != null && <TTStat kind="atk" label="Base ATK" color={TT_ATK_COLOR}>{baseAtk}</TTStat>}
       {cost != null && <TTStat kind="cost" label="Cost" color={TT_COST_COLOR}>{cost}</TTStat>}
-      {baseCost != null && <TTStat kind="cost" label="Base Cost" color={TT_COST_COLOR}>{baseCost}</TTStat>}
+
       {zaehler.map(z => <TTStat key={z.key} kind="zaehler" label={z.label} color={TT_COST_COLOR}>×{z.value}</TTStat>)}
     </div>
   );
@@ -10410,7 +10498,8 @@ function CardTooltipContent({ card, children, imageUrl }) {
       )}
       <div>
         <TTHeader card={card} name={displayName}
-          level={bildLv != null ? card.level : (card._liveLevel != null ? card._liveLevel : card.level)} levelBonus={bildLv != null ? 0 : (card._stampBonus || 0)} basis={bildLv != null} />
+          level={bildLv != null ? card.level : (card._liveLevel != null ? card._liveLevel : card.level)} levelBonus={bildLv != null ? 0 : (card._stampBonus || 0)} basis={bildLv != null}
+          baseChips={[baseHp != null && { label: 'Base HP', value: baseHp, color: TT_HP_COLOR }, baseAtk != null && { label: 'Base ATK', value: baseAtk, color: TT_ATK_COLOR }, baseCost != null && { label: 'Base Cost', value: baseCost, color: TT_COST_COLOR }].filter(Boolean)} />
         <div className="tt-body">
           {/* Werte: live (`_liveHp` / `_liveMaxHp` / `_liveAtk`, von BoardCard auf dem Brett gesetzt) vor den Kartenwerten. */}
           <TTStats
@@ -10418,7 +10507,6 @@ function CardTooltipContent({ card, children, imageUrl }) {
             hpMax={card._liveMaxHp != null ? card._liveMaxHp : null}
             atk={card._liveAtk != null ? card._liveAtk : card.atk}
             cost={bildKost != null ? (card.costLabel ? bildKost + String(card.costLabel).replace(/^\d+/, '') : String(bildKost)) : cardCostText(card)}
-            baseHp={baseHp} baseAtk={baseAtk} baseCost={baseCost}
             counters={card._liveCounters} />
           {/* Heroes zeigen KEINE Abilities im Tooltip (Als Vorgabe 12.10.): sie liegen sichtbar in den Ability-Zonen, und bei
               Ascended Heroes beschreiben die startingAbility-Felder den Ascension Bonus — der steht hier als ganzer Satz. */}

@@ -62,22 +62,37 @@ function freieZoneAmWirt(engine, inst, name = null) {
 }
 
 /** Alle Creatures, die der Gegner kontrolliert und die man holen kann. */
-function beute(engine, pi) {
-  const oppIdx = engine.opponentOf(pi);
+/**
+ * ★ INFIGHTING (`geist` = dieser Spirit, nur unter Infighting): kein Kontrollwechsel — der Effekt bewegt nur eine ANDERE Creature des eigenen Kontrolleurs in eine freie Support Zone des Wirtshelden
+ * (Spielgestalter-Entscheidung 4.12.2026). Creatures, die schon in den Zonen dieses Helden stehen, sind kein legales Ziel; ohne Ziel oder freie Zone ist der Spirit kein legales Ziel.
+ */
+function imWirtsheld(engine, geist, inst) {
+  return inst.heroIdx === geist.heroIdx && engine.physicalSide(inst) === engine.physicalSide(geist);
+}
+
+function beute(engine, pi, geist = null) {
+  const oppIdx = geist ? pi : engine.opponentOf(pi);
   const out = [];
   for (const inst of (engine.cardInstances || [])) {
     if (inst.zone !== 'support' || inst.faceDown) continue;
     if ((inst.controller ?? inst.owner) !== oppIdx) continue;
+    if (geist && (inst.id === geist.id || imWirtsheld(engine, geist, inst))) continue;
     const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];
     if (!cd || !hasCardType(cd, 'Creature')) continue;
     if (engine.isOmniImmune(inst, pi)) continue;      // Kardinalbestien (Golden Wings: nur gegen den Gegner, W17b)
-    if (engine.controlIsLocked(inst)) continue;       // Als Ruling (Al 26.10.): „Control of this Creature cannot change" (Creepy Villager) — nicht waehlbar
+    if (!geist && engine.controlIsLocked(inst)) continue;       // Als Ruling (Al 26.10.): „Control of this Creature cannot change" (Creepy Villager) — nicht waehlbar (Infighting: kein Kontrollwechsel)
     out.push(inst);
   }
   return out;
 }
 
+/** Infighting (`infighting.js`): darf `k` (andere Creature des Kontrolleurs) gewaehlt werden — nicht schon im Wirtshelden, und eine freie Zone fuer sie ist da. */
+function infightingZiel(engine, geist, k) {
+  return !imWirtsheld(engine, geist, k) && freieZoneAmWirt(engine, geist, k.name) >= 0;
+}
+
 module.exports = {
+  infightingZiel,
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
   // laeuft ihr Effekt-Rumpf nie — die Engine spielt dann diese Bilder.
   // Im normalen Weg bleibt es bei den Broadcasts im Effekt selbst.
@@ -104,14 +119,14 @@ module.exports = {
 
   canActivateCreatureEffect(ctx) {
     const engine = ctx._engine;
-    return beute(engine, ctx.cardOwner).some(t => freieZoneAmWirt(engine, ctx.card, t.name) >= 0);   // kein Platz → nicht aktivierbar (W63a: frei oder — Alice — geteilt, je Beute)
+    return beute(engine, ctx.cardOwner, ctx._infighting ? ctx.card : null).some(t => freieZoneAmWirt(engine, ctx.card, t.name) >= 0);   // kein Platz → nicht aktivierbar (W63a: frei oder — Alice — geteilt, je Beute)
   },
 
   /** ② Stufe 1: nur waehlen. */
   async prepareCreatureEffect(ctx) {
     const engine = ctx._engine;
     const pi = ctx.cardOwner;
-    const kandidaten = beute(engine, pi).filter(t => freieZoneAmWirt(engine, ctx.card, t.name) >= 0);   // W63a: nur Beute mit Platz (frei oder geteilt)
+    const kandidaten = beute(engine, pi, ctx._infighting ? ctx.card : null).filter(t => freieZoneAmWirt(engine, ctx.card, t.name) >= 0);   // W63a: nur Beute mit Platz (frei oder geteilt)
     if (kandidaten.length === 0) return null;
 
     const ziele = kandidaten.map(inst => ({
@@ -152,7 +167,7 @@ module.exports = {
       ziel = engine.cardInstances.find(c => c.id === plan.instId);
     }
     if (!ziel || ziel.zone !== 'support') return false;
-    if ((ziel.controller ?? ziel.owner) === pi) return false;   // schon meins
+    if (!ctx._infighting && (ziel.controller ?? ziel.owner) === pi) return false;   // schon meins (Infighting: gerade die eigene Creature wird bewegt)
 
     const slot = freieZoneAmWirt(engine, spirit, ziel.name);   // W63a: geteilte Zone (Alice) zuerst, dann die erste freie
     if (slot < 0) return false;

@@ -48,6 +48,7 @@ module.exports = {
   canActivateCreatureEffect(ctx) {
     const engine = ctx._engine;
     const pi = ctx.cardOwner;
+    if (ctx._infighting) return true;   // Infighting: die Ziele (andere Creatures des Besitzers) prüft die Karte „Infighting" selbst
     const oi = engine.opponentOf(pi);
     const oppPs = engine.gs.players[oi];
     if (!oppPs) return false;

@@ -4238,7 +4238,7 @@
 },
 "Mana-Consuming Blade": {
 "name": "Manaverzehrende Klinge",
-"effect": "Rüste diese Karte an einen Helden aus, den du kontrollierst. Der Angriffswert des ausgerüsteten Helden wird um 10 erhöht. Außerdem ist der ausgerüstete Held von den Effekten aller Mana-Zauber unberührt."
+"effect": "Rüste diese Karte an einen Helden aus, den du kontrollierst. Der Angriffswert des ausgerüsteten Helden wird um 10 erhöht. Außerdem heilt sich der ausgerüstete Held um 100 HP, wann immer er von einem Zauber getroffen wird (bevor der Zauber aufgelöst wird)."
 },
 "Marianne, the Cocky Caretaker": {
 "name": "Marianne, die freche Tierpflegerin",
@@ -5608,7 +5608,7 @@
 },
 "Unlikely Encounter": {
 "name": "Unwahrscheinliche Begegnung",
-"effect": "Wähle aus deinem Deck einen Helden oder Aufgestiegenen Helden, dessen Name sich von allen Helden unterscheidet, die du kontrollierst, decke ihn auf und füge ihn deiner Hand hinzu. Du kannst für den Rest des Zuges keinen Helden aufsteigen lassen."
+"effect": "Wähle aus deinem Deck einen Helden oder Aufgestiegenen Helden, dessen Name sich von allen Helden unterscheidet, die du kontrollierst, decke ihn auf und füge ihn deiner Hand hinzu. Du kannst danach für den Rest des Zuges keine Helden aufsteigen lassen. Dies zählt als zusätzliche Aktion."
 },
 "Unreasonable Anger": {
 "name": "Unvernünftiger Zorn",
