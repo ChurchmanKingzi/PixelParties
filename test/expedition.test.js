@@ -103,3 +103,180 @@ test('Teil 2: besiegter Wirker-Held → Auftrag verfällt (kein Schaden, kein Zi
   assert.equal(t.gs.players[0].hand.length, 1);
   assert.equal(t.gs._expeditionen.length, 0);
 });
+
+// ───── Sonderfälle ─────
+function faellig(t, extra = {}) {
+  t.gs._expeditionen = [{ pi: 0, armedOnTurn: 3, heroIdx: 0, heroOwner: 0, heroName: 'Held', n: 3, karten: [{ name: 'Cavalry', deck: 0 }, { name: 'Cavalry', deck: 0 }, { name: 'Cavalry', deck: 0 }], ...extra }];
+  t.gs.turn = 5; t.gs.activePlayer = 0;
+}
+const ziel = (owner = 1, heroIdx = 0) => async () => ({ type: 'hero', owner, heroIdx, cardName: 'Gegner' });
+
+test('Sonderfall: Treffer im Zielfenster NEGIERT → kein Schaden, kein Ziehen, Flags aufgeräumt, Auftrag verbraucht, kein Ansturm', async () => {
+  const t = neu([]);
+  const ereignisse = []; t.e._broadcastEvent = (typ, d) => ereignisse.push(typ);
+  t.e._createContext = () => ({ promptDamageTarget: async () => { t.gs._spellNegatedByEffect = true; t.gs._zielNegiertDurchSchutz = true; return null; } });
+  faellig(t);
+  await S.faelligAbarbeiten(t.e);
+  assert.equal(t.gs.players[1].heroes[0].hp, 600);
+  assert.equal(t.gs.players[0].hand.length, 1, 'nichts gezogen');
+  assert.equal(t.gs._expeditionen.length, 0, 'Auftrag verbraucht');
+  assert.equal(t.gs._spellNegatedByEffect, undefined, 'Negations-Flag aufgeräumt');
+  assert.equal(t.gs._zielNegiertDurchSchutz, undefined);
+  assert.ok(!ereignisse.includes('play_ram_animation'), 'kein Ansturm, wenn nichts trifft');
+});
+
+test('Sonderfall: Schaden wird NEGIERT (Damage Immune) → kein Schaden, aber die Karten werden trotzdem gezogen', async () => {
+  const t = neu([]);
+  const h = t.gs.players[1].heroes[0];
+  h.buffs = { damage_immune: { damageMultiplier: 0, appliedTurn: 1 } };
+  t.e._createContext = () => ({ promptDamageTarget: ziel() });
+  faellig(t);
+  const hand = t.gs.players[0].hand.length;
+  await S.faelligAbarbeiten(t.e);
+  assert.equal(h.hp, 600, 'immun: kein Schaden');
+  assert.equal(t.gs.players[0].hand.length, hand + 3, '„then draw" hängt nicht am Schaden');
+});
+
+test('Sonderfall: Wirker-Held handlungsunfähig (Frozen / Stunned / Webbed) → verfällt ohne Schaden und ohne Ziehen', async () => {
+  for (const status of ['frozen', 'stunned', 'webbed']) {
+    const t = neu([]);
+    t.gs.players[0].heroes[0].statuses[status] = { appliedTurn: 4 };
+    t.e._createContext = () => ({ promptDamageTarget: ziel() });
+    faellig(t);
+    await S.faelligAbarbeiten(t.e);
+    assert.equal(t.gs.players[1].heroes[0].hp, 600, status);
+    assert.equal(t.gs.players[0].hand.length, 1, status);
+    assert.equal(t.gs._expeditionen.length, 0, status);
+  }
+});
+
+test('Sonderfall: ein ANDERER Held in der Stelle des Wirkers (z. B. nach seinem Tod ersetzt) → verfällt', async () => {
+  const t = neu([]);
+  t.gs.players[0].heroes[0].name = 'Ersatzheld';
+  t.e._createContext = () => ({ promptDamageTarget: ziel() });
+  faellig(t);
+  await S.faelligAbarbeiten(t.e);
+  assert.equal(t.gs.players[1].heroes[0].hp, 600);
+  assert.equal(t.gs.players[0].hand.length, 1);
+});
+
+test('Sonderfall: Wirker stirbt zwischendurch durch echten Schaden → verfällt', async () => {
+  const t = neu([]);
+  const h = t.gs.players[0].heroes[0];
+  t.e._createContext = () => ({ promptDamageTarget: ziel() });
+  faellig(t, { n: 2 });
+  await t.e.actionDealDamage({ name: 'Test', owner: 1, heroIdx: 0, controller: 1 }, h, 9999, 'attack');
+  assert.ok(h.hp <= 0, 'Held ist besiegt');
+  t.gs.result = undefined;   // der Test hat nur EINEN Helden; wir prüfen den Auftrag, nicht das Spielende
+  await S.faelligAbarbeiten(t.e);
+  assert.equal(t.gs.players[1].heroes[0].hp, 600);
+  assert.equal(t.gs._expeditionen.length, 0);
+});
+
+test('Sonderfall: Spiel ist schon entschieden → nichts passiert, nichts bricht', async () => {
+  const t = neu([]);
+  t.gs.result = { winner: 1 };
+  faellig(t);
+  await S.faelligAbarbeiten(t.e);
+  assert.equal(t.gs.players[1].heroes[0].hp, 600);
+  assert.equal(t.gs._expeditionen.length, 1, 'Auftrag unberührt');
+});
+
+test('Sonderfall: zwei Expeditions im selben Zug fällig → beide lösen nacheinander aus (Schaden und Ziehen je Auftrag)', async () => {
+  const t = neu([]);
+  t.e._createContext = () => ({ promptDamageTarget: ziel() });
+  faellig(t, { n: 1, karten: [{ name: 'Cavalry', deck: 0 }] });
+  t.gs._expeditionen.push({ pi: 0, armedOnTurn: 3, heroIdx: 0, heroOwner: 0, heroName: 'Held', n: 2, karten: [{ name: 'Cavalry', deck: 0 }, { name: 'Cavalry', deck: 0 }] });
+  const hand = t.gs.players[0].hand.length;
+  await S.faelligAbarbeiten(t.e);
+  assert.equal(t.gs.players[1].heroes[0].hp, 600 - 50 - 100);
+  assert.equal(t.gs.players[0].hand.length, hand + 3);
+  assert.equal(t.gs._expeditionen.length, 0);
+});
+
+test('Sonderfall: Ziel ist eine Creature → sie nimmt den Schaden (stirbt bei Überschuss), danach wird gezogen', async () => {
+  const t = neu([], { gegner: ['Cavalry'] });
+  const inst = t.deren[0];
+  t.e._createContext = () => ({ promptDamageTarget: async () => ({ type: 'equip', owner: 1, heroIdx: 0, slotIdx: 0, cardName: 'Cavalry', cardInstance: inst }) });
+  faellig(t);
+  const hand = t.gs.players[0].hand.length;
+  await S.faelligAbarbeiten(t.e);
+  assert.ok(!t.e.cardInstances.includes(inst) || inst.zone !== 'support', 'die Creature (150 Schaden) ist besiegt');
+  assert.equal(t.gs.players[0].hand.length, hand + 3);
+});
+
+test('Sonderfall: der Wirker kann sich nicht selbst als Ziel wählen (Filter der Zielwahl)', async () => {
+  const t = neu([]);
+  let filter = null;
+  t.e._createContext = () => ({ promptDamageTarget: async (cfg) => { filter = cfg.condition; return { type: 'hero', owner: 1, heroIdx: 0, cardName: 'Gegner' }; } });
+  faellig(t);
+  await S.faelligAbarbeiten(t.e);
+  assert.equal(filter({ type: 'hero', owner: 0, heroIdx: 0 }), false, 'eigener Wirker-Held ausgeschlossen');
+  assert.equal(filter({ type: 'hero', owner: 1, heroIdx: 0 }), true);
+});
+
+test('Sonderfall: Auftrag, dessen Ziel gar nicht mehr existiert (keine legalen Ziele) → verfällt still, kein Absturz', async () => {
+  const t = neu([]);
+  t.e._createContext = () => ({ promptDamageTarget: async () => null });
+  faellig(t);
+  await S.faelligAbarbeiten(t.e);
+  assert.equal(t.gs.players[0].hand.length, 1);
+  assert.equal(t.gs._expeditionen.length, 0);
+});
+
+test('Teil 1: nur unbewegliche Creatures (immovable) → Karte nicht spielbar', () => {
+  const t = neu(['Cavalry']);
+  t.meine[0].counters = { immovable: 1 };
+  assert.equal(S.spellPlayCondition(t.gs, 0, t.e), false);
+});
+
+test('Teil 1: eine Creature, die ein anderer besitzt (gestohlen) → geht ins Deck ihres BESITZERS', async () => {
+  const t = neu([], { gegner: ['Cavalry'] });
+  const fremd = t.deren[0];
+  fremd.controller = 0;   // Spieler 0 kontrolliert sie, Spieler 1 besitzt sie
+  t.e._getCpuTargetResponse = async (ziele) => ziele.map(z => z.id);
+  await S.hooks.onPlay(ctxFuer(t.e, t.gs));
+  assert.equal(t.gs.players[1].mainDeck.filter(n => n === 'Cavalry').length, 1, 'Deck des Besitzers');
+  assert.equal(t.gs.players[0].mainDeck.filter(n => n === 'Cavalry').length, 0);
+  assert.deepEqual(t.gs._expeditionen[0].karten, [{ name: 'Cavalry', deck: 1 }]);
+});
+
+test('Sonderfall: Expedition wird beim Spielen im Kettenfenster NEGIERT → Creatures bleiben, Deck unverändert, kein Auftrag (echter Sofort-Guss)', async () => {
+  const t = neu(['Cavalry']);
+  t.gs.players[0].abilityZones[0][0] = ['Fighting'];
+  t.e._getCpuTargetResponse = async (ziele) => ziele.map(z => z.id);
+  const wirken = () => t.e._castSpellImmediately(0, 0, CARD, { fromZone: 'hand', pool: [CARD], poolIndex: 0, by: 'test', alsZusatzaktion: true, ohneWisdom: true });
+  t.e.performKettenfenster = async () => ({ negated: true });
+  await wirken();
+  assert.ok(t.e.cardInstances.includes(t.meine[0]), 'Creature steht noch');
+  assert.equal(t.gs.players[0].mainDeck.length, 4, 'Deck unverändert');
+  assert.equal(t.gs._expeditionen, undefined, 'kein Auftrag');
+  t.e.performKettenfenster = async () => ({ negated: false });   // Gegenprobe: ohne Negation wirkt sie
+  await wirken();
+  assert.ok(!t.e.cardInstances.includes(t.meine[0]));
+  assert.equal(t.gs._expeditionen.length, 1);
+});
+
+test('Zugwechsel: der echte Zugwechsel löst den Auftrag am Ende des nächsten eigenen Zuges aus — nicht am Ende des Zuges, in dem er entstand, und nicht in einem übersprungenen', async () => {
+  const t = neu([]);
+  t.gs.players[0].mainDeck = ['A', 'B', 'C', 'D', 'E'];
+  t.e._createContext = () => ({ promptDamageTarget: ziel() });
+  t.e._fireAttackDeclare = async (q, tg, d) => d;
+  t.gs._expeditionen = [{ pi: 0, armedOnTurn: 3, heroIdx: 0, heroOwner: 0, heroName: 'Held', n: 2, karten: [{ name: 'Cavalry', deck: 0 }, { name: 'Cavalry', deck: 0 }] }];
+  const hp = () => t.gs.players[1].heroes[0].hp;
+  t.gs.turn = 3; t.gs.activePlayer = 0;
+  await t.e._switchTurnInner();                 // Ende des Zuges, in dem sie entstand
+  assert.equal(hp(), 600, 'im selben Zug nicht fällig');
+  assert.equal(t.gs._expeditionen.length, 1);
+  t.gs.turn = 4; t.gs.activePlayer = 1;
+  await t.e._switchTurnInner();                 // Ende des Gegnerzuges
+  assert.equal(hp(), 600, 'Gegnerzug: nicht fällig');
+  t.gs.turn = 5; t.gs.activePlayer = 0;
+  await t.e._switchTurnInner({ uebersprungen: true });   // übersprungener eigener Zug
+  assert.equal(hp(), 600, 'übersprungener Zug zählt nicht');
+  assert.equal(t.gs._expeditionen.length, 1);
+  t.gs.turn = 7; t.gs.activePlayer = 0;          // der übersprungene Zug hat eine eigene Zugnummer (Zugende-Merker je Zugnummer)
+  await t.e._switchTurnInner();                 // der echte nächste eigene Zug
+  assert.equal(hp(), 500, '2 × 50 Schaden');
+  assert.equal(t.gs._expeditionen.length, 0);
+});

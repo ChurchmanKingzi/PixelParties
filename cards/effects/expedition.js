@@ -91,7 +91,10 @@ async function ausloesen(engine, e) {
   const seite = e.heroOwner ?? pi;
   const heroIdx = e.heroIdx;
   const hero = gs.players[seite]?.heroes?.[heroIdx];
-  if (!ps || !hero?.name || hero.hp <= 0) { engine.log('expedition_fizzle', { player: ps?.username, reason: 'user_defeated' }); return; }
+  // „derselbe Held": ein Aufstieg/Abstieg ändert nur den Namen der Heldenstelle; ein ANDERER Held in der Stelle (z. B. Quetzahuitl ersetzt den Gefallenen) ist nicht der Wirker (wie `_verzoegert-zauber-shared`)
+  const db = engine._getCardDB();
+  const gleicherHeld = !e.heroName || hero?.name === e.heroName || db[hero?.name]?.cardType === 'Ascended Hero' || db[e.heroName]?.cardType === 'Ascended Hero';
+  if (!ps || !hero?.name || hero.hp <= 0 || !gleicherHeld) { engine.log('expedition_fizzle', { player: ps?.username, reason: 'user_defeated' }); return; }
   if (hero.statuses?.frozen || hero.statuses?.stunned || hero.statuses?.webbed) { engine.log('expedition_fizzle', { player: ps.username, reason: 'user_incapacitated' }); return; }
 
   const tmp = engine._trackCard(CARD_NAME, pi, 'discard');
@@ -100,7 +103,9 @@ async function ausloesen(engine, e) {
   try {
     const ctx = engine._createContext(tmp, { turn: gs.turn, activePlayer: gs.activePlayer });
     const damage = PRO_KREATUR * e.n;
-    const target = await ctx.promptDamageTarget({
+    // `heldenEffektZielwahl`: unterscheidet „im Zielfenster NEGIERT" (Invisibility Cloak, MOE Shield, Magic Mirror, Surprises …: `null` MIT Negations-Flag) von „keine Wahl möglich"
+    // und räumt die Negations-Flags danach auf (kein Rest für den nächsten Effekt).
+    const { target, negiert } = await engine.heldenEffektZielwahl(ctx, {
       side: 'any',
       types: ['hero', 'creature'],
       damageType: 'attack',
@@ -112,7 +117,8 @@ async function ausloesen(engine, e) {
       cancellable: false,
       condition: (t) => !(t.type === 'hero' && t.owner === seite && t.heroIdx === heroIdx),
     });
-    if (!target) { engine.log('expedition_fizzle', { player: ps.username, reason: 'no_target' }); return; }
+    // Negiert = der ganze Effekt ist verhindert: kein Schaden, kein Ziehen (der Auftrag ist verbraucht).
+    if (!target) { engine.log('expedition_fizzle', { player: ps.username, reason: negiert ? 'negated' : 'no_target' }); return; }
 
     await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi });   // der verzögerte Effekt feuert ohne Karte auf dem Brett
     const attackSource = { name: CARD_NAME, owner: pi, heroIdx, controller: pi, heroOwner: seite };
@@ -185,7 +191,7 @@ module.exports = {
 
       if (n > 0) {
         if (!Array.isArray(gs[KEY])) gs[KEY] = [];
-        gs[KEY].push({ pi, armedOnTurn: gs.turn, heroIdx: ctx.cardHeroIdx, heroOwner: ctx.cardHeroOwner ?? pi, n, karten });
+        gs[KEY].push({ pi, armedOnTurn: gs.turn, heroIdx: ctx.cardHeroIdx, heroOwner: ctx.cardHeroOwner ?? pi, heroName: gs.players[ctx.cardHeroOwner ?? pi]?.heroes?.[ctx.cardHeroIdx]?.name || null, n, karten });
       }
       engine.log('expedition_armed', { player: ps.username, returned: n, armedOnTurn: gs.turn });
       engine.sync();
