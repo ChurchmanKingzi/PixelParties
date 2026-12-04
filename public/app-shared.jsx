@@ -4074,7 +4074,16 @@ const ZONE_ANIM_SFX = {
   ],
   flamethrower_douse:      { name: 'elem_fire' },
   firewall:                { name: 'elem_fire' },
-  cataclysm:               { name: 'elem_fire' },
+  // Cataclysm (Al, 4.12.2026: „noch keinen Impact-Sound"): der Meteor faellt 1300 ms (Feuer + Rauschen), beim Einschlag ein tiefer Knall mit Explosionsfeuer
+  // und Treffer, unter dem Druckring (bis ~2500 ms) ein Nachgrollen. Spaetere Lagen ohne Kategorie und mit eigenem Dedupe (CARD_API ⑤).
+  cataclysm: [
+    { name: 'elem_fire',    opts: {} },
+    { name: 'elem_wind',    opts: { rate: 0.55, volume: 0.8, category: null, dedupe: 0 } },
+    { name: 'heavy_impact', opts: { rate: 0.45, volume: 1.4, delay: 1300, category: null, dedupe: 0 } },
+    { name: 'elem_fire',    opts: { rate: 0.6,  volume: 1.2, delay: 1300, category: null, dedupe: 0 } },
+    { name: 'damage',       opts: { rate: 0.7,  volume: 0.9, delay: 1330, category: null, dedupe: 0 } },
+    { name: 'heavy_impact', opts: { rate: 0.35, volume: 0.8, delay: 1650, category: null, dedupe: 0 } },
+  ],
   // Hell Fox death — black-flame eruption. Fire SFX, slightly muted
   // since the eruption is a death tag rather than an attack landing.
   hell_fox_death:          { name: 'elem_fire', opts: { rate: 0.85 } },
