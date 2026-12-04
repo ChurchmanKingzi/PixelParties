@@ -208,3 +208,16 @@ test('CPU-Wahl: die wertvollste GEGNER-Creature; nur ohne Gegner-Ziel die wertlo
   const r2 = S.cpuResponse(nurEigene.e, 'effectTarget', { validTargets: l2, config: { title: CARD }, playerIdx: 0 });
   assert.equal(r2.length, 1);
 });
+
+test('Erstrunden-Schonung: Creatures des geschützten Spielers sind legale Ziele — die Pfeile fliegen, der Effekt prallt ab', async () => {
+  const t = neu();
+  t.gs.firstTurnProtectedPlayer = 1;
+  assert.equal(S.ziele(t.e).length, 1, 'bleibt wählbar');
+  await ziehe(t);
+  assert.ok(!tot(t, t.d[0]), 'Creature bleibt stehen');
+  assert.deepEqual(t.gs.players[1].deletedPile, []);
+  assert.deepEqual(t.gs.players[0].discardPile, [CARD], 'die Karte ist gespielt');
+  assert.equal(t.gs.players[0].gold, 3, 'Kosten bezahlt');
+  assert.ok(t.events.some(ev => ev.name === 'play_zone_animation' && ev.type === 'anti_intruder_arrows'), 'Animation läuft');
+  assert.ok(t.logs.includes('anti_intruder_bounced'));
+});

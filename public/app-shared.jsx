@@ -3826,6 +3826,13 @@ const ZONE_ANIM_SFX = {
     { name: 'heavy_impact',  opts: { rate: 1.3, volume: 0.25, delay: 940, category: null, dedupe: 0 } },
     { name: 'reveal',        opts: { rate: 1.6, volume: 0.4,  delay: 1120, category: null, dedupe: 0 } },
   ],
+  // Area-Einschlag (`area_descend` landet; Blitz 0-700 ms, Ring 0-900 ms, Staub 0-700 ms) — dumpfer Aufprall im Moment des Einschlags (0 ms, tief), ein zweiter, hoeherer Stoss im Nachhall
+  // (~70 ms) und ein leiser Aufdeck-Ton, waehrend der Ring auslaeuft (~320 ms). Das Ablegen selbst vertont das Log `area_placed` (`placement`, beim Start des Falls).
+  area_impact: [
+    { name: 'heavy_impact',  opts: { rate: 0.62, volume: 0.7 } },
+    { name: 'placement',     opts: { rate: 0.5,  volume: 0.5,  delay: 70,  category: null, dedupe: 0 } },
+    { name: 'reveal',        opts: { rate: 0.8,  volume: 0.22, delay: 320, category: null, dedupe: 0 } },
+  ],
   // Anti Intruder System — drei Salven goldener Pfeile (Abschuss 'projectile' hoch bei 0 / 230 / 460 ms, je ein Durchschlag 'slash' ~150 ms spaeter und ein dumpfer Einschlag), zum
   // Schluss das Aufloesen der Loecher (Aufdeck-Ton hoch, ~1130 ms). Nur der erste Teil uebernimmt die Sammelkategorie 'effect'.
   anti_intruder_arrows: [

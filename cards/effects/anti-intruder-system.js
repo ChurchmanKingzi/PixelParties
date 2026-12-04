@@ -25,7 +25,7 @@
 //  • Löschen: `actionDestroyCard` mit `unaufhaltsam` (überspringt Unzerstörbarkeit, Immunitäten, Wächter, Rettungsfenster) und `loeschend` (Engine, neu): ein LÖSCHEN ist kein
 //    Besiegen — Extra Life wird nicht ausgelöst, die „beforeDelete"-Rettung (Cute Hydra) greift nicht, die Karte geht in den Deleted Pile. Sie zählt trotzdem als vom Brett
 //    gegangen: ihre Abgangs-/Todeseffekte (`onCreatureDeath`) laufen wie bei jeder anderen Löschung im Engine-Weg. Bleibt: die Erstrunden-Schonung (Spielregel, kein Effekt) —
-//    Creatures des geschützten Spielers sind daher keine gültigen Ziele.
+//    Creatures des geschützten Spielers sind trotzdem gültige Ziele (Spielgestalter 4.12.2026): die Pfeile fliegen, der Effekt prallt ab, die Creature bleibt stehen.
 //
 //  ── CPU ─────────────────────────────────────────────────────────────────
 //  Die CPU wählt die wertvollste GEGNER-Creature (Stufe, HP, ATK); nur ohne Gegner-Ziel trifft es zwangsweise die wertloseste eigene.
@@ -42,11 +42,9 @@ const LOESCHEN_NACH_MS = 1050;     // so lange sind die Pfeile unterwegs, bevor 
 /** Gültige Ziele: jede aufgedeckte Creature in einer Support Zone — beide Seiten, ohne Rücksicht auf Unwählbarkeit. */
 function ziele(engine) {
   const out = [];
-  const geschuetzt = engine.gs.firstTurnProtectedPlayer;   // Erstrunden-Schonung: Spielregel, kein Effekt — dort wäre jede Löschung wirkungslos
   for (const inst of engine.cardInstances) {
     if (inst.zone !== 'support' || inst.faceDown || inst.counters?.treatAsEquip) continue;
     if (!engine._istKreaturenInstanz(inst)) continue;
-    if (geschuetzt != null && inst.owner === geschuetzt) continue;
     const seite = engine.physicalSide(inst);
     out.push({
       id: `equip-${seite}-${inst.heroIdx}-${inst.zoneSlot}`, type: 'equip', owner: seite,
@@ -149,7 +147,8 @@ async function wirkung(engine, pi) {
   await engine.actionDestroyCard({ name: CARD_NAME, owner: pi }, noch, {
     unaufhaltsam: true, loeschend: true, sourceOwner: pi, sourceName: CARD_NAME,
   });
-  engine.log('anti_intruder_system', { player: ps.username, deleted: name, owner: noch.owner });
+  const weg = !(engine.cardInstances.includes(noch) && noch.zone === 'support');
+  engine.log(weg ? 'anti_intruder_system' : 'anti_intruder_bounced', { player: ps.username, creature: name, owner: noch.owner });   // Erstrunden-Schonung: abgeprallt
   await engine._delay(ANIM_MS - LOESCHEN_NACH_MS);   // Rest der Löcher-Animation
   engine.sync();
 }
