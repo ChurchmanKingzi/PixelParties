@@ -17,7 +17,8 @@
 //    in `faelligAbarbeiten` abgearbeitet (eigenes Fangnetz, wie Hand of Death / Zwei).
 //  • BILD (Ansturm): am Ende rast jede zurückgeschickte Creature als Karte aus dem DECK ihres Besitzers (der Auftrag merkt Name + Deck, die Karte liegt dort längst nicht mehr oben) in schneller Folge
 //    (250 ms Takt, Salve) ins Ziel, jede mit eigenem Pixelart-Aufprall (`udp_impact`); dann erst erscheint der Schaden. Client: `play_ram_animation` mit `sourceDeck`, Klasse `.ram-deck` (style.css).
-//  • Ist der Wirker-Held beim Fälligwerden besiegt oder handlungsunfähig (Frozen/Stunned/Webbed), kann die Attack nicht ausgeführt werden: sie verfällt samt Ziehen.
+//  • ★ Spielgestalter-Entscheidung: Ist die Expedition einmal ausgelöst und sind die Creatures im Deck, ist der Zustand des Wirkers EGAL — besiegt, Frozen/Stunned/Webbed, ersetzt: die Attacke läuft trotzdem
+//    (konzeptionell sind es die CREATURES, die vorbeikommen und den Schaden machen). Verhindert wird sie nur durch Negation im Zielfenster (Schutz/Reaktion) oder ein beendetes Spiel.
 // ═══════════════════════════════════════════
 
 const { hasCardType } = require('./_hooks');
@@ -91,11 +92,7 @@ async function ausloesen(engine, e) {
   const seite = e.heroOwner ?? pi;
   const heroIdx = e.heroIdx;
   const hero = gs.players[seite]?.heroes?.[heroIdx];
-  // „derselbe Held": ein Aufstieg/Abstieg ändert nur den Namen der Heldenstelle; ein ANDERER Held in der Stelle (z. B. Quetzahuitl ersetzt den Gefallenen) ist nicht der Wirker (wie `_verzoegert-zauber-shared`)
-  const db = engine._getCardDB();
-  const gleicherHeld = !e.heroName || hero?.name === e.heroName || db[hero?.name]?.cardType === 'Ascended Hero' || db[e.heroName]?.cardType === 'Ascended Hero';
-  if (!ps || !hero?.name || hero.hp <= 0 || !gleicherHeld) { engine.log('expedition_fizzle', { player: ps?.username, reason: 'user_defeated' }); return; }
-  if (hero.statuses?.frozen || hero.statuses?.stunned || hero.statuses?.webbed) { engine.log('expedition_fizzle', { player: ps.username, reason: 'user_incapacitated' }); return; }
+  if (!ps) return;   // Spieler ist weg; der Zustand des Wirker-HELDEN spielt keine Rolle (siehe Kopfkommentar)
 
   const tmp = engine._trackCard(CARD_NAME, pi, 'discard');
   tmp.heroIdx = heroIdx;
@@ -135,7 +132,7 @@ async function ausloesen(engine, e) {
 
     // „then draw as many cards as you returned Creatures"
     if (!gs.result && e.n > 0) await engine.actionDrawCards(pi, e.n);
-    engine.log('expedition_resolved', { player: ps.username, hero: hero.name, returned: e.n, target: target.cardName, damage: finalDmg });
+    engine.log('expedition_resolved', { player: ps.username, hero: hero?.name, returned: e.n, target: target.cardName, damage: finalDmg });
     engine.sync();
   } finally {
     engine._untrackCard(tmp.id);
@@ -191,7 +188,7 @@ module.exports = {
 
       if (n > 0) {
         if (!Array.isArray(gs[KEY])) gs[KEY] = [];
-        gs[KEY].push({ pi, armedOnTurn: gs.turn, heroIdx: ctx.cardHeroIdx, heroOwner: ctx.cardHeroOwner ?? pi, heroName: gs.players[ctx.cardHeroOwner ?? pi]?.heroes?.[ctx.cardHeroIdx]?.name || null, n, karten });
+        gs[KEY].push({ pi, armedOnTurn: gs.turn, heroIdx: ctx.cardHeroIdx, heroOwner: ctx.cardHeroOwner ?? pi, n, karten });
       }
       engine.log('expedition_armed', { player: ps.username, returned: n, armedOnTurn: gs.turn });
       engine.sync();

@@ -93,20 +93,21 @@ test('Teil 2: nicht im selben Zug fällig; im nächsten eigenen Zug 50 × n Scha
   assert.equal(ereignisse.filter(([typ]) => typ === 'play_screen_shake').length, 3, 'je Creature ein Wackeln');
 });
 
-test('Teil 2: besiegter Wirker-Held → Auftrag verfällt (kein Schaden, kein Ziehen)', async () => {
+test('Teil 2: besiegter Wirker-Held → die Attacke läuft trotzdem (es sind die Creatures, die treffen)', async () => {
   const t = neu([]);
   t.gs.players[0].heroes[0].hp = 0;
+  t.e._createContext = () => ({ promptDamageTarget: async () => ({ type: 'hero', owner: 1, heroIdx: 0, cardName: 'Gegner' }) });
   t.gs._expeditionen = [{ pi: 0, armedOnTurn: 3, heroIdx: 0, heroOwner: 0, n: 2 }];
   t.gs.turn = 5;
   await S.faelligAbarbeiten(t.e);
-  assert.equal(t.gs.players[1].heroes[0].hp, 600);
-  assert.equal(t.gs.players[0].hand.length, 1);
+  assert.equal(t.gs.players[1].heroes[0].hp, 500);
+  assert.equal(t.gs.players[0].hand.length, 3, 'zwei Karten gezogen');
   assert.equal(t.gs._expeditionen.length, 0);
 });
 
 // ───── Sonderfälle ─────
 function faellig(t, extra = {}) {
-  t.gs._expeditionen = [{ pi: 0, armedOnTurn: 3, heroIdx: 0, heroOwner: 0, heroName: 'Held', n: 3, karten: [{ name: 'Cavalry', deck: 0 }, { name: 'Cavalry', deck: 0 }, { name: 'Cavalry', deck: 0 }], ...extra }];
+  t.gs._expeditionen = [{ pi: 0, armedOnTurn: 3, heroIdx: 0, heroOwner: 0, n: 3, karten: [{ name: 'Cavalry', deck: 0 }, { name: 'Cavalry', deck: 0 }, { name: 'Cavalry', deck: 0 }], ...extra }];
   t.gs.turn = 5; t.gs.activePlayer = 0;
 }
 const ziel = (owner = 1, heroIdx = 0) => async () => ({ type: 'hero', owner, heroIdx, cardName: 'Gegner' });
@@ -137,30 +138,30 @@ test('Sonderfall: Schaden wird NEGIERT (Damage Immune) → kein Schaden, aber di
   assert.equal(t.gs.players[0].hand.length, hand + 3, '„then draw" hängt nicht am Schaden');
 });
 
-test('Sonderfall: Wirker-Held handlungsunfähig (Frozen / Stunned / Webbed) → verfällt ohne Schaden und ohne Ziehen', async () => {
+test('Sonderfall: Wirker-Held handlungsunfähig (Frozen / Stunned / Webbed) → die Attacke läuft trotzdem, mit Schaden und Ziehen', async () => {
   for (const status of ['frozen', 'stunned', 'webbed']) {
     const t = neu([]);
     t.gs.players[0].heroes[0].statuses[status] = { appliedTurn: 4 };
     t.e._createContext = () => ({ promptDamageTarget: ziel() });
     faellig(t);
     await S.faelligAbarbeiten(t.e);
-    assert.equal(t.gs.players[1].heroes[0].hp, 600, status);
-    assert.equal(t.gs.players[0].hand.length, 1, status);
+    assert.equal(t.gs.players[1].heroes[0].hp, 450, status);
+    assert.equal(t.gs.players[0].hand.length, 4, status);
     assert.equal(t.gs._expeditionen.length, 0, status);
   }
 });
 
-test('Sonderfall: ein ANDERER Held in der Stelle des Wirkers (z. B. nach seinem Tod ersetzt) → verfällt', async () => {
+test('Sonderfall: ein ANDERER Held steht jetzt in der Stelle des Wirkers → die Attacke läuft trotzdem', async () => {
   const t = neu([]);
   t.gs.players[0].heroes[0].name = 'Ersatzheld';
   t.e._createContext = () => ({ promptDamageTarget: ziel() });
   faellig(t);
   await S.faelligAbarbeiten(t.e);
-  assert.equal(t.gs.players[1].heroes[0].hp, 600);
-  assert.equal(t.gs.players[0].hand.length, 1);
+  assert.equal(t.gs.players[1].heroes[0].hp, 450);
+  assert.equal(t.gs.players[0].hand.length, 4);
 });
 
-test('Sonderfall: Wirker stirbt zwischendurch durch echten Schaden → verfällt', async () => {
+test('Sonderfall: Wirker stirbt zwischendurch durch echten Schaden → die Attacke läuft trotzdem (Schaden + Ziehen)', async () => {
   const t = neu([]);
   const h = t.gs.players[0].heroes[0];
   t.e._createContext = () => ({ promptDamageTarget: ziel() });
@@ -168,8 +169,10 @@ test('Sonderfall: Wirker stirbt zwischendurch durch echten Schaden → verfällt
   await t.e.actionDealDamage({ name: 'Test', owner: 1, heroIdx: 0, controller: 1 }, h, 9999, 'attack');
   assert.ok(h.hp <= 0, 'Held ist besiegt');
   t.gs.result = undefined;   // der Test hat nur EINEN Helden; wir prüfen den Auftrag, nicht das Spielende
+  const hand = t.gs.players[0].hand.length;
   await S.faelligAbarbeiten(t.e);
-  assert.equal(t.gs.players[1].heroes[0].hp, 600);
+  assert.equal(t.gs.players[1].heroes[0].hp, 500, '2 × 50 Schaden trotz totem Wirker');
+  assert.equal(t.gs.players[0].hand.length, hand + 2);
   assert.equal(t.gs._expeditionen.length, 0);
 });
 
@@ -186,7 +189,7 @@ test('Sonderfall: zwei Expeditions im selben Zug fällig → beide lösen nachei
   const t = neu([]);
   t.e._createContext = () => ({ promptDamageTarget: ziel() });
   faellig(t, { n: 1, karten: [{ name: 'Cavalry', deck: 0 }] });
-  t.gs._expeditionen.push({ pi: 0, armedOnTurn: 3, heroIdx: 0, heroOwner: 0, heroName: 'Held', n: 2, karten: [{ name: 'Cavalry', deck: 0 }, { name: 'Cavalry', deck: 0 }] });
+  t.gs._expeditionen.push({ pi: 0, armedOnTurn: 3, heroIdx: 0, heroOwner: 0, n: 2, karten: [{ name: 'Cavalry', deck: 0 }, { name: 'Cavalry', deck: 0 }] });
   const hand = t.gs.players[0].hand.length;
   await S.faelligAbarbeiten(t.e);
   assert.equal(t.gs.players[1].heroes[0].hp, 600 - 50 - 100);
@@ -262,7 +265,7 @@ test('Zugwechsel: der echte Zugwechsel löst den Auftrag am Ende des nächsten e
   t.gs.players[0].mainDeck = ['A', 'B', 'C', 'D', 'E'];
   t.e._createContext = () => ({ promptDamageTarget: ziel() });
   t.e._fireAttackDeclare = async (q, tg, d) => d;
-  t.gs._expeditionen = [{ pi: 0, armedOnTurn: 3, heroIdx: 0, heroOwner: 0, heroName: 'Held', n: 2, karten: [{ name: 'Cavalry', deck: 0 }, { name: 'Cavalry', deck: 0 }] }];
+  t.gs._expeditionen = [{ pi: 0, armedOnTurn: 3, heroIdx: 0, heroOwner: 0, n: 2, karten: [{ name: 'Cavalry', deck: 0 }, { name: 'Cavalry', deck: 0 }] }];
   const hp = () => t.gs.players[1].heroes[0].hp;
   t.gs.turn = 3; t.gs.activePlayer = 0;
   await t.e._switchTurnInner();                 // Ende des Zuges, in dem sie entstand
@@ -279,4 +282,18 @@ test('Zugwechsel: der echte Zugwechsel löst den Auftrag am Ende des nächsten e
   await t.e._switchTurnInner();                 // der echte nächste eigene Zug
   assert.equal(hp(), 500, '2 × 50 Schaden');
   assert.equal(t.gs._expeditionen.length, 0);
+});
+
+test('Teil 2 (echte Zielwahl, ohne Test-Ersatz): tot / Frozen / Stunned → Zielwahl, Schaden und Ziehen laufen durch', async () => {
+  for (const zustand of ['tot', 'frozen', 'stunned', 'webbed']) {
+    const t = neu([]);
+    const h = t.gs.players[0].heroes[0];
+    if (zustand === 'tot') h.hp = 0; else h.statuses[zustand] = { appliedTurn: 4 };
+    t.e._getCpuTargetResponse = async (ziele) => { const z = ziele.find(x => x.type === 'hero' && x.owner === 1); return z ? [z.id] : []; };
+    faellig(t, { n: 2 });
+    const hand = t.gs.players[0].hand.length;
+    await S.faelligAbarbeiten(t.e);
+    assert.equal(t.gs.players[1].heroes[0].hp, 500, zustand + ': 2 × 50 Schaden');
+    assert.equal(t.gs.players[0].hand.length, hand + 2, zustand + ': 2 Karten gezogen');
+  }
 });
