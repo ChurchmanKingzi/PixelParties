@@ -17980,7 +17980,7 @@
   "okonkwo_deck": {
    "who": "vicar",
    "cat": "deck",
-   "text": "Plays An old Elven list (rarely plays; no deck profile).",
+   "text": "Plays Old Elven Order (her tidy old Elven list; rarely plays).",
    "deep": false,
    "how": "Deck talk (flag deck_known_okonkwo).",
    "sources": []
@@ -20830,7 +20830,7 @@
   "silas_deck": {
    "who": "silas",
    "cat": "deck",
-   "text": "Plays An old Steam Dwarf list, a gift from Chuck (rarely plays; no deck profile).",
+   "text": "Plays Chuck's Dwarfs (an old Steam Dwarf list, a gift from Chuck; rarely plays).",
    "deep": false,
    "how": "Deck talk (flag deck_known_silas).",
    "sources": []
@@ -21467,7 +21467,7 @@
   "odalys_deck": {
    "who": "odalys",
    "cat": "deck",
-   "text": "Plays Spices (Zamorin).",
+   "text": "Plays The Spoon (her late son Rafael's Spice deck around Zamorin).",
    "deep": false,
    "how": "Deck talk (flag deck_known_odalys).",
    "sources": []
@@ -23611,7 +23611,7 @@
   "marrow_deck": {
    "who": "marrow",
    "cat": "deck",
-   "text": "Plays A boardroom gift set (barely plays; no deck profile).",
+   "text": "Plays Mawstruck (a boardroom gift set: the unmodified Structure Deck; barely plays).",
    "deep": false,
    "how": "Deck talk (flag deck_known_marrow).",
    "sources": []
@@ -47939,6 +47939,3534 @@
      "note": "ab Tag 2: Lounge 14–18"
     }
    ]
+  },
+  "ines_1": {
+   "who": "ines",
+   "cat": "trait",
+   "text": "She runs Café Cantrip and names every drink after a Spell.",
+   "deep": false,
+   "how": "Read the chalkboard menu.",
+   "sources": []
+  },
+  "ines_2": {
+   "who": "ines",
+   "cat": "trait",
+   "text": "Whatever is said at her counter, she has heard first, and her rumors are almost always true.",
+   "deep": false,
+   "how": "Order a drink and listen.",
+   "sources": []
+  },
+  "ines_3": {
+   "who": "ines",
+   "cat": "trait",
+   "text": "Thirty years ago she was one of the best players in Europe and quit the day after a lost final.",
+   "deep": false,
+   "how": "Ask about the old trophy behind the grinder.",
+   "sources": []
+  },
+  "ines_4": {
+   "who": "ines",
+   "cat": "trait",
+   "text": "She plays only on Sundays after closing, one game, at the corner table.",
+   "deep": false,
+   "how": "Café Cantrip, Sunday evening.",
+   "sources": []
+  },
+  "ines_5": {
+   "who": "ines",
+   "cat": "trait",
+   "text": "She cannot stand anyone asking for the Wi-Fi password.",
+   "deep": false,
+   "how": "Ask for it once.",
+   "sources": []
+  },
+  "ines_like_1": {
+   "who": "ines",
+   "cat": "like",
+   "text": "Regulars who come on time",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "ines_like_2": {
+   "who": "ines",
+   "cat": "like",
+   "text": "People who explain their deck at the table",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "ines_like_3": {
+   "who": "ines",
+   "cat": "like",
+   "text": "Rain on the awning",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "ines_dislike_1": {
+   "who": "ines",
+   "cat": "dislike",
+   "text": "Being asked for the Wi-Fi password",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "ines_dislike_2": {
+   "who": "ines",
+   "cat": "dislike",
+   "text": "Tournament talk about 'the meta'",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "ines_dislike_3": {
+   "who": "ines",
+   "cat": "dislike",
+   "text": "Coffee left to go cold",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "ines_secret": {
+   "who": "ines",
+   "cat": "secret",
+   "text": "She lost that final on purpose: her opponent would have lost his scholarship otherwise. He teaches at the Academy today; who he is, the story will decide later. She has never told him that she knows he knows.",
+   "deep": true,
+   "how": "",
+   "sources": []
+  },
+  "ines_habit": {
+   "who": "ines",
+   "cat": "habit",
+   "text": "naming the Spell a customer's order reminds her of",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "ines_deck": {
+   "who": "ines",
+   "cat": "deck",
+   "text": "Plays To Attain Divinity (an old control deck that waits for one perfect turn).",
+   "deep": false,
+   "how": "Deck talk (flag deck_known_ines).",
+   "sources": []
+  },
+  "ravi_1": {
+   "who": "ravi",
+   "cat": "trait",
+   "text": "He works weekends at Café Cantrip to pay for cards.",
+   "deep": false,
+   "how": "Café Cantrip, Saturday or Sunday.",
+   "sources": []
+  },
+  "ravi_2": {
+   "who": "ravi",
+   "cat": "trait",
+   "text": "He sells tips for tips, and about half of his rumors are wrong.",
+   "deep": false,
+   "how": "Pay him and check.",
+   "sources": []
+  },
+  "ravi_3": {
+   "who": "ravi",
+   "cat": "trait",
+   "text": "He draws Heroes in the milk foam.",
+   "deep": false,
+   "how": "Order anything with milk.",
+   "sources": []
+  },
+  "ravi_4": {
+   "who": "ravi",
+   "cat": "trait",
+   "text": "Some evenings he hangs around the Broadcast Studio.",
+   "deep": false,
+   "how": "Look for him there after dark.",
+   "sources": []
+  },
+  "ravi_like_1": {
+   "who": "ravi",
+   "cat": "like",
+   "text": "Tips",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "ravi_like_2": {
+   "who": "ravi",
+   "cat": "like",
+   "text": "Drama",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "ravi_like_3": {
+   "who": "ravi",
+   "cat": "like",
+   "text": "Stage lights",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "ravi_dislike_1": {
+   "who": "ravi",
+   "cat": "dislike",
+   "text": "People who fact-check him",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "ravi_dislike_2": {
+   "who": "ravi",
+   "cat": "dislike",
+   "text": "Empty tip jars",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "ravi_dislike_3": {
+   "who": "ravi",
+   "cat": "dislike",
+   "text": "Being upstaged",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "ravi_secret": {
+   "who": "ravi",
+   "cat": "secret",
+   "text": "He anonymously writes 'The Undercard', the gossip column of the student paper. Whoever finds out can blackmail him or cover for him, and either choice has consequences.",
+   "deep": true,
+   "how": "",
+   "sources": []
+  },
+  "ravi_habit": {
+   "who": "ravi",
+   "cat": "habit",
+   "text": "denying he ever said anything",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "ravi_deck": {
+   "who": "ravi",
+   "cat": "deck",
+   "text": "Plays Morph and Kill! (flashy tempo: small Creatures and a shape-shifting Waflav).",
+   "deep": false,
+   "how": "Deck talk (flag deck_known_ravi).",
+   "sources": []
+  },
+  "aurele_1": {
+   "who": "aurele",
+   "cat": "trait",
+   "text": "He was the costume designer for the television broadcasts of the big tournaments.",
+   "deep": false,
+   "how": "Ask about the photos in the fitting room.",
+   "sources": []
+  },
+  "aurele_2": {
+   "who": "aurele",
+   "cat": "trait",
+   "text": "He makes hats, glasses, scarves and pins, and none of his clothes carry a logo.",
+   "deep": false,
+   "how": "Maison Topdeck.",
+   "sources": []
+  },
+  "aurele_3": {
+   "who": "aurele",
+   "cat": "trait",
+   "text": "He moved to the island because nobody here has sponsors.",
+   "deep": false,
+   "how": "Ask him why Port Mulligan.",
+   "sources": []
+  },
+  "aurele_4": {
+   "who": "aurele",
+   "cat": "trait",
+   "text": "He admires Ms. Laurent's posture and says so to anyone.",
+   "deep": false,
+   "how": "Mention the faculty.",
+   "sources": []
+  },
+  "aurele_like_1": {
+   "who": "aurele",
+   "cat": "like",
+   "text": "Good posture",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "aurele_like_2": {
+   "who": "aurele",
+   "cat": "like",
+   "text": "People who wear color",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "aurele_like_3": {
+   "who": "aurele",
+   "cat": "like",
+   "text": "Ms. Laurent",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "aurele_dislike_1": {
+   "who": "aurele",
+   "cat": "dislike",
+   "text": "Logos",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "aurele_dislike_2": {
+   "who": "aurele",
+   "cat": "dislike",
+   "text": "Sneakers at the gala",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "aurele_dislike_3": {
+   "who": "aurele",
+   "cat": "dislike",
+   "text": "Clothes bought in a hurry",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "aurele_secret": {
+   "who": "aurele",
+   "cat": "secret",
+   "text": "He still keeps the costume of a player who vanished in the middle of a final decades ago, and he never hangs it in the window.",
+   "deep": true,
+   "how": "",
+   "sources": []
+  },
+  "aurele_habit": {
+   "who": "aurele",
+   "cat": "habit",
+   "text": "a long pause before 'yes'",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "tinka_1": {
+   "who": "tinka",
+   "cat": "trait",
+   "text": "She came to the island as seasonal help and stayed because Aurèle would not let her go.",
+   "deep": false,
+   "how": "Ask her how she got here.",
+   "sources": []
+  },
+  "tinka_2": {
+   "who": "tinka",
+   "cat": "trait",
+   "text": "She sews all the hats at Maison Topdeck and takes custom color orders.",
+   "deep": false,
+   "how": "Maison Topdeck.",
+   "sources": []
+  },
+  "tinka_3": {
+   "who": "tinka",
+   "cat": "trait",
+   "text": "She plays at the arcade on Friday evenings.",
+   "deep": false,
+   "how": "Coin-Op Cove, Friday.",
+   "sources": []
+  },
+  "tinka_4": {
+   "who": "tinka",
+   "cat": "trait",
+   "text": "She cannot stand Victoria's comments about her clothes.",
+   "deep": false,
+   "how": "Mention Victoria.",
+   "sources": []
+  },
+  "tinka_like_1": {
+   "who": "tinka",
+   "cat": "like",
+   "text": "Punk music",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "tinka_like_2": {
+   "who": "tinka",
+   "cat": "like",
+   "text": "Ed, whom she finds hilarious",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "tinka_like_3": {
+   "who": "tinka",
+   "cat": "like",
+   "text": "Chewing gum",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "tinka_dislike_1": {
+   "who": "tinka",
+   "cat": "dislike",
+   "text": "Victoria's comments",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "tinka_dislike_2": {
+   "who": "tinka",
+   "cat": "dislike",
+   "text": "Beige",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "tinka_dislike_3": {
+   "who": "tinka",
+   "cat": "dislike",
+   "text": "Customers who say 'just make it normal'",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "tinka_secret": {
+   "who": "tinka",
+   "cat": "secret",
+   "text": "She secretly designs her own sleeve art and would love Dex to sell it.",
+   "deep": true,
+   "how": "",
+   "sources": []
+  },
+  "tinka_habit": {
+   "who": "tinka",
+   "cat": "habit",
+   "text": "chewing gum loudly at the worst moment",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "tinka_deck": {
+   "who": "tinka",
+   "cat": "deck",
+   "text": "Plays Safety Pins (home-made aggro with rough edges).",
+   "deep": false,
+   "how": "Deck talk (flag deck_known_tinka).",
+   "sources": []
+  },
+  "proprietor_1": {
+   "who": "proprietor",
+   "cat": "trait",
+   "text": "He has run Second Draw Pawn & Loan for more than forty years.",
+   "deep": false,
+   "how": "Ask anyone on Main Street.",
+   "sources": []
+  },
+  "proprietor_2": {
+   "who": "proprietor",
+   "cat": "trait",
+   "text": "He buys trinkets and sells curiosities and single commons for 25 credits, each card only once.",
+   "deep": false,
+   "how": "Browse the shop.",
+   "sources": []
+  },
+  "proprietor_3": {
+   "who": "proprietor",
+   "cat": "trait",
+   "text": "Nobody knows his name, and he will not say it.",
+   "deep": false,
+   "how": "Ask him.",
+   "sources": []
+  },
+  "proprietor_4": {
+   "who": "proprietor",
+   "cat": "trait",
+   "text": "Stolen things sometimes turn up in his shop.",
+   "deep": false,
+   "how": "Check the shelves after a theft.",
+   "sources": []
+  },
+  "proprietor_5": {
+   "who": "proprietor",
+   "cat": "trait",
+   "text": "He and the lighthouse keeper are old acquaintances.",
+   "deep": false,
+   "how": "Mention Silas Grieve.",
+   "sources": []
+  },
+  "proprietor_like_1": {
+   "who": "proprietor",
+   "cat": "like",
+   "text": "Patience",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "proprietor_like_2": {
+   "who": "proprietor",
+   "cat": "like",
+   "text": "People who can haggle",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "proprietor_like_3": {
+   "who": "proprietor",
+   "cat": "like",
+   "text": "Silas Grieve",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "proprietor_dislike_1": {
+   "who": "proprietor",
+   "cat": "dislike",
+   "text": "Hurry",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "proprietor_dislike_2": {
+   "who": "proprietor",
+   "cat": "dislike",
+   "text": "Questions about his name",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "proprietor_dislike_3": {
+   "who": "proprietor",
+   "cat": "dislike",
+   "text": "Fingerprints on the glass",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "proprietor_secret": {
+   "who": "proprietor",
+   "cat": "secret",
+   "text": "In the back stands a box of things nobody ever collected, dated thirty years ago. He sells nothing from it. (Hook for later acts; keep within Act 1 limits.)",
+   "deep": true,
+   "how": "",
+   "sources": []
+  },
+  "proprietor_habit": {
+   "who": "proprietor",
+   "cat": "habit",
+   "text": "quoting a price for something that is not for sale",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "hesper_1": {
+   "who": "hesper",
+   "cat": "trait",
+   "text": "Her shop is the stationery store Teobalt has 'heard about from three people'.",
+   "deep": false,
+   "how": "Main Street.",
+   "sources": []
+  },
+  "hesper_2": {
+   "who": "hesper",
+   "cat": "trait",
+   "text": "She prints the town's notices, including the Lost & Found board.",
+   "deep": false,
+   "how": "Read the fine print on any notice.",
+   "sources": []
+  },
+  "hesper_3": {
+   "who": "hesper",
+   "cat": "trait",
+   "text": "She sells an island map, the only proper one.",
+   "deep": false,
+   "how": "Ask for a map.",
+   "sources": []
+  },
+  "hesper_4": {
+   "who": "hesper",
+   "cat": "trait",
+   "text": "She plays a little, with a deck full of letters, books and paper.",
+   "deep": false,
+   "how": "Ask her to play.",
+   "sources": []
+  },
+  "hesper_like_1": {
+   "who": "hesper",
+   "cat": "like",
+   "text": "Handwriting",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "hesper_like_2": {
+   "who": "hesper",
+   "cat": "like",
+   "text": "Letters",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "hesper_like_3": {
+   "who": "hesper",
+   "cat": "like",
+   "text": "Teobalt, once she meets him",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "hesper_dislike_1": {
+   "who": "hesper",
+   "cat": "dislike",
+   "text": "Photocopies",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "hesper_dislike_2": {
+   "who": "hesper",
+   "cat": "dislike",
+   "text": "Disposable ballpoint pens",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "hesper_dislike_3": {
+   "who": "hesper",
+   "cat": "dislike",
+   "text": "Dog-eared corners",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "hesper_secret": {
+   "who": "hesper",
+   "cat": "secret",
+   "text": "'& Daughter': her daughter left the island ten years ago and does not write. Hesper has never changed the sign.",
+   "deep": true,
+   "how": "",
+   "sources": []
+  },
+  "hesper_habit": {
+   "who": "hesper",
+   "cat": "habit",
+   "text": "asking someone to feel a sheet of paper",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "hesper_deck": {
+   "who": "hesper",
+   "cat": "deck",
+   "text": "Plays Correspondence (letters, books and paper; chosen for the names).",
+   "deep": false,
+   "how": "Deck talk (flag deck_known_hesper).",
+   "sources": []
+  },
+  "sal_1": {
+   "who": "sal",
+   "cat": "trait",
+   "text": "He plays anyone waiting for a haircut at the table in his window.",
+   "deep": false,
+   "how": "Wait for a haircut.",
+   "sources": []
+  },
+  "sal_2": {
+   "who": "sal",
+   "cat": "trait",
+   "text": "If you beat him, the shave is free.",
+   "deep": false,
+   "how": "Sit down at the window table.",
+   "sources": []
+  },
+  "sal_3": {
+   "who": "sal",
+   "cat": "trait",
+   "text": "Half of Port Mulligan has lost to him.",
+   "deep": false,
+   "how": "Ask anyone in town.",
+   "sources": []
+  },
+  "sal_4": {
+   "who": "sal",
+   "cat": "trait",
+   "text": "He loves opera and plays it all day.",
+   "deep": false,
+   "how": "Listen at the door.",
+   "sources": []
+  },
+  "sal_like_1": {
+   "who": "sal",
+   "cat": "like",
+   "text": "Opera",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "sal_like_2": {
+   "who": "sal",
+   "cat": "like",
+   "text": "Courage",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "sal_like_3": {
+   "who": "sal",
+   "cat": "like",
+   "text": "People who ask for a rematch",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "sal_dislike_1": {
+   "who": "sal",
+   "cat": "dislike",
+   "text": "Unkempt beards",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "sal_dislike_2": {
+   "who": "sal",
+   "cat": "dislike",
+   "text": "Draws",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "sal_dislike_3": {
+   "who": "sal",
+   "cat": "dislike",
+   "text": "Customers who check their phones in the chair",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "sal_secret": {
+   "who": "sal",
+   "cat": "secret",
+   "text": "He keeps a book of every game he has lost in the window. In forty years it has nine entries.",
+   "deep": true,
+   "how": "",
+   "sources": []
+  },
+  "sal_habit": {
+   "who": "sal",
+   "cat": "habit",
+   "text": "a line of opera at full volume",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "sal_deck": {
+   "who": "sal",
+   "cat": "deck",
+   "text": "Plays Sacrificial Demons (old-fashioned Creature board: summon, sacrifice, summon bigger).",
+   "deep": false,
+   "how": "Deck talk (flag deck_known_sal).",
+   "sources": []
+  },
+  "bram_1": {
+   "who": "bram",
+   "cat": "trait",
+   "text": "Everything at De Wit's is fresh at five and gone by nine.",
+   "deep": false,
+   "how": "Come at five.",
+   "sources": []
+  },
+  "bram_2": {
+   "who": "bram",
+   "cat": "trait",
+   "text": "He likes silence in the morning.",
+   "deep": false,
+   "how": "Talk to him before six.",
+   "sources": []
+  },
+  "bram_3": {
+   "who": "bram",
+   "cat": "trait",
+   "text": "Hedda explains birds to him, and he listens.",
+   "deep": false,
+   "how": "Watch them at the bakery door.",
+   "sources": []
+  },
+  "bram_4": {
+   "who": "bram",
+   "cat": "trait",
+   "text": "He is looking for a baker's helper at 4:30 in the morning.",
+   "deep": false,
+   "how": "Job Board.",
+   "sources": []
+  },
+  "bram_like_1": {
+   "who": "bram",
+   "cat": "like",
+   "text": "Silence in the morning",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "bram_like_2": {
+   "who": "bram",
+   "cat": "like",
+   "text": "Hedda's bird facts",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "bram_like_3": {
+   "who": "bram",
+   "cat": "like",
+   "text": "Early risers",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "bram_dislike_1": {
+   "who": "bram",
+   "cat": "dislike",
+   "text": "People who ask for gluten-free",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "bram_dislike_2": {
+   "who": "bram",
+   "cat": "dislike",
+   "text": "Slamming doors",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "bram_dislike_3": {
+   "who": "bram",
+   "cat": "dislike",
+   "text": "Late customers who want what is gone",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "bram_secret": {
+   "who": "bram",
+   "cat": "secret",
+   "text": "Every morning he bakes one loaf too many and leaves it on a bench at the harbor. Nobody knows for whom. (It is for Old Tamsin.)",
+   "deep": true,
+   "how": "",
+   "sources": []
+  },
+  "bram_habit": {
+   "who": "bram",
+   "cat": "habit",
+   "text": "telling the time before anyone asked",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "yusuf_1": {
+   "who": "yusuf",
+   "cat": "trait",
+   "text": "He supplies the Academy infirmary.",
+   "deep": false,
+   "how": "Ask Nurse Moreau.",
+   "sources": []
+  },
+  "yusuf_2": {
+   "who": "yusuf",
+   "cat": "trait",
+   "text": "He and Nurse Moreau are friends and argue endlessly about chamomile.",
+   "deep": false,
+   "how": "Mention chamomile to either.",
+   "sources": []
+  },
+  "yusuf_3": {
+   "who": "yusuf",
+   "cat": "trait",
+   "text": "His barometer forecast is pinned to the door each morning.",
+   "deep": false,
+   "how": "Mulligan Chemist.",
+   "sources": []
+  },
+  "yusuf_4": {
+   "who": "yusuf",
+   "cat": "trait",
+   "text": "He plays backgammon and would rather play that than cards.",
+   "deep": false,
+   "how": "Ask for a game.",
+   "sources": []
+  },
+  "yusuf_5": {
+   "who": "yusuf",
+   "cat": "trait",
+   "text": "He has no patience for Madame Oru's readings.",
+   "deep": false,
+   "how": "Mention her.",
+   "sources": []
+  },
+  "yusuf_like_1": {
+   "who": "yusuf",
+   "cat": "like",
+   "text": "Backgammon",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "yusuf_like_2": {
+   "who": "yusuf",
+   "cat": "like",
+   "text": "Precise questions",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "yusuf_like_3": {
+   "who": "yusuf",
+   "cat": "like",
+   "text": "A rising barometer",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "yusuf_dislike_1": {
+   "who": "yusuf",
+   "cat": "dislike",
+   "text": "Hypochondriacs",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "yusuf_dislike_2": {
+   "who": "yusuf",
+   "cat": "dislike",
+   "text": "Esoterica (Madame Oru)",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "yusuf_dislike_3": {
+   "who": "yusuf",
+   "cat": "dislike",
+   "text": "Self-diagnosis from the internet",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "yusuf_secret": {
+   "who": "yusuf",
+   "cat": "secret",
+   "text": "He knows who at the Academy takes which medicine and keeps absolutely silent. Only once will he break that silence, when a life depends on it.",
+   "deep": true,
+   "how": "",
+   "sources": []
+  },
+  "yusuf_habit": {
+   "who": "yusuf",
+   "cat": "habit",
+   "text": "tapping the barometer before answering",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "yusuf_deck": {
+   "who": "yusuf",
+   "cat": "deck",
+   "text": "Plays Dispensary (Potions and cures around Nicolas).",
+   "deep": false,
+   "how": "Deck talk (flag deck_known_yusuf).",
+   "sources": []
+  },
+  "clementine_1": {
+   "who": "clementine",
+   "cat": "trait",
+   "text": "Every weekly card order comes through her post office on the ferry.",
+   "deep": false,
+   "how": "Order a card.",
+   "sources": []
+  },
+  "clementine_2": {
+   "who": "clementine",
+   "cat": "trait",
+   "text": "She sends Academy mail up the hill with Cati.",
+   "deep": false,
+   "how": "Watch on a ferry day.",
+   "sources": []
+  },
+  "clementine_3": {
+   "who": "clementine",
+   "cat": "trait",
+   "text": "She thinks Cati is the only reliable person under sixty.",
+   "deep": false,
+   "how": "Mention Cati.",
+   "sources": []
+  },
+  "clementine_4": {
+   "who": "clementine",
+   "cat": "trait",
+   "text": "She switches her hearing aid off when she does not like a conversation.",
+   "deep": false,
+   "how": "Annoy her.",
+   "sources": []
+  },
+  "clementine_like_1": {
+   "who": "clementine",
+   "cat": "like",
+   "text": "Stamps",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "clementine_like_2": {
+   "who": "clementine",
+   "cat": "like",
+   "text": "Order",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "clementine_like_3": {
+   "who": "clementine",
+   "cat": "like",
+   "text": "Cati",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "clementine_dislike_1": {
+   "who": "clementine",
+   "cat": "dislike",
+   "text": "Plastic parcel tape",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "clementine_dislike_2": {
+   "who": "clementine",
+   "cat": "dislike",
+   "text": "Illegible handwriting",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "clementine_dislike_3": {
+   "who": "clementine",
+   "cat": "dislike",
+   "text": "Parcels without a return address",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "clementine_secret": {
+   "who": "clementine",
+   "cat": "secret",
+   "text": "She reads every postcard that passes through her hands and knows things nobody should. She trades rumors for stamps.",
+   "deep": true,
+   "how": "",
+   "sources": []
+  },
+  "clementine_habit": {
+   "who": "clementine",
+   "cat": "habit",
+   "text": "switching off her hearing aid mid-conversation",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "dot_1": {
+   "who": "dot",
+   "cat": "trait",
+   "text": "She is the only police officer on the island.",
+   "deep": false,
+   "how": "Ask who to report a theft to.",
+   "sources": []
+  },
+  "dot_2": {
+   "who": "dot",
+   "cat": "trait",
+   "text": "She runs the Lost & Found at the station.",
+   "deep": false,
+   "how": "Police station.",
+   "sources": []
+  },
+  "dot_3": {
+   "who": "dot",
+   "cat": "trait",
+   "text": "Her bicycle is called Gladys.",
+   "deep": false,
+   "how": "Watch her park.",
+   "sources": []
+  },
+  "dot_4": {
+   "who": "dot",
+   "cat": "trait",
+   "text": "She dislikes Academy students who climb the fence at night.",
+   "deep": false,
+   "how": "Get caught.",
+   "sources": []
+  },
+  "dot_5": {
+   "who": "dot",
+   "cat": "trait",
+   "text": "She plays a straightforward deck of guards and arrests, mostly with the fishermen.",
+   "deep": false,
+   "how": "Ask her to play.",
+   "sources": []
+  },
+  "dot_like_1": {
+   "who": "dot",
+   "cat": "like",
+   "text": "Order",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "dot_like_2": {
+   "who": "dot",
+   "cat": "like",
+   "text": "Honest finders",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "dot_like_3": {
+   "who": "dot",
+   "cat": "like",
+   "text": "Her bicycle, Gladys",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "dot_dislike_1": {
+   "who": "dot",
+   "cat": "dislike",
+   "text": "Academy students climbing the fence at night",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "dot_dislike_2": {
+   "who": "dot",
+   "cat": "dislike",
+   "text": "Missing forms",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "dot_dislike_3": {
+   "who": "dot",
+   "cat": "dislike",
+   "text": "Enzo's stall",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "dot_secret": {
+   "who": "dot",
+   "cat": "secret",
+   "text": "She knows Nell is behind the thefts and lets her be as long as everything turns up again. One theft does not fit the pattern.",
+   "deep": true,
+   "how": "",
+   "sources": []
+  },
+  "dot_habit": {
+   "who": "dot",
+   "cat": "habit",
+   "text": "naming her bicycle, Gladys",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "dot_deck": {
+   "who": "dot",
+   "cat": "deck",
+   "text": "Plays Beat Cop (guards, nets and Capture: one arrest at a time).",
+   "deep": false,
+   "how": "Deck talk (flag deck_known_dot).",
+   "sources": []
+  },
+  "nell_1": {
+   "who": "nell",
+   "cat": "trait",
+   "text": "She lives with her grandmother above the net loft.",
+   "deep": false,
+   "how": "Harbor.",
+   "sources": []
+  },
+  "nell_2": {
+   "who": "nell",
+   "cat": "trait",
+   "text": "She 'finds' things that belong to others.",
+   "deep": false,
+   "how": "Check the Lost & Found board.",
+   "sources": []
+  },
+  "nell_3": {
+   "who": "nell",
+   "cat": "trait",
+   "text": "She is everywhere, mostly at the harbor and the night market.",
+   "deep": false,
+   "how": "Look around.",
+   "sources": []
+  },
+  "nell_4": {
+   "who": "nell",
+   "cat": "trait",
+   "text": "She loves anything shiny and anything sweet.",
+   "deep": false,
+   "how": "Offer her candy.",
+   "sources": []
+  },
+  "nell_like_1": {
+   "who": "nell",
+   "cat": "like",
+   "text": "Shiny things",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "nell_like_2": {
+   "who": "nell",
+   "cat": "like",
+   "text": "Candy",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "nell_like_3": {
+   "who": "nell",
+   "cat": "like",
+   "text": "People who don't snitch",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "nell_dislike_1": {
+   "who": "nell",
+   "cat": "dislike",
+   "text": "Dot Pryor (officially)",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "nell_dislike_2": {
+   "who": "nell",
+   "cat": "dislike",
+   "text": "School",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "nell_dislike_3": {
+   "who": "nell",
+   "cat": "dislike",
+   "text": "Being called a thief",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "nell_secret": {
+   "who": "nell",
+   "cat": "secret",
+   "text": "She is saving for the ferry to the mainland, to look for her mother.",
+   "deep": true,
+   "how": "",
+   "sources": []
+  },
+  "nell_habit": {
+   "who": "nell",
+   "cat": "habit",
+   "text": "producing something from a pocket that should not be there",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "nell_deck": {
+   "who": "nell",
+   "cat": "deck",
+   "text": "Plays Finders Keepers (pinched gold and borrowed Artifacts).",
+   "deep": false,
+   "how": "Deck talk (flag deck_known_nell).",
+   "sources": []
+  },
+  "leo_1": {
+   "who": "leo",
+   "cat": "trait",
+   "text": "He and his twin Luz finish each other's sentences.",
+   "deep": false,
+   "how": "Talk to them.",
+   "sources": []
+  },
+  "leo_2": {
+   "who": "leo",
+   "cat": "trait",
+   "text": "They trade rumors for sweets from the bakery.",
+   "deep": false,
+   "how": "Bring candy.",
+   "sources": []
+  },
+  "leo_3": {
+   "who": "leo",
+   "cat": "trait",
+   "text": "They run small errands and help with the scavenger hunt.",
+   "deep": false,
+   "how": "Ask for help.",
+   "sources": []
+  },
+  "leo_4": {
+   "who": "leo",
+   "cat": "trait",
+   "text": "They play in the Swap Cup with terrible, lovable decks.",
+   "deep": false,
+   "how": "The first town Saturday.",
+   "sources": []
+  },
+  "leo_like_1": {
+   "who": "leo",
+   "cat": "like",
+   "text": "Students with rare cards",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "leo_like_2": {
+   "who": "leo",
+   "cat": "like",
+   "text": "Nathan (as loud as they are)",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "leo_like_3": {
+   "who": "leo",
+   "cat": "like",
+   "text": "Monsters",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "leo_dislike_1": {
+   "who": "leo",
+   "cat": "dislike",
+   "text": "Bedtime",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "leo_dislike_2": {
+   "who": "leo",
+   "cat": "dislike",
+   "text": "Being told he is too little",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "leo_dislike_3": {
+   "who": "leo",
+   "cat": "dislike",
+   "text": "Losing",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "leo_secret": {
+   "who": "leo",
+   "cat": "secret",
+   "text": "Their father, who sweeps the harbor every morning, once went to the Academy and dropped out.",
+   "deep": true,
+   "how": "",
+   "sources": []
+  },
+  "leo_habit": {
+   "who": "leo",
+   "cat": "habit",
+   "text": "starting a sentence his sister finishes",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "leo_deck": {
+   "who": "leo",
+   "cat": "deck",
+   "text": "Plays Biggest Monsters Ever (huge Creatures he cannot summon yet).",
+   "deep": false,
+   "how": "Deck talk (flag deck_known_leo).",
+   "sources": []
+  },
+  "luz_1": {
+   "who": "luz",
+   "cat": "trait",
+   "text": "She and her twin Leo finish each other's sentences.",
+   "deep": false,
+   "how": "Talk to them.",
+   "sources": []
+  },
+  "luz_2": {
+   "who": "luz",
+   "cat": "trait",
+   "text": "They trade rumors for sweets from the bakery.",
+   "deep": false,
+   "how": "Bring candy.",
+   "sources": []
+  },
+  "luz_3": {
+   "who": "luz",
+   "cat": "trait",
+   "text": "They run small errands and help with the scavenger hunt.",
+   "deep": false,
+   "how": "Ask for help.",
+   "sources": []
+  },
+  "luz_4": {
+   "who": "luz",
+   "cat": "trait",
+   "text": "Her deck is chosen for shine and glitter.",
+   "deep": false,
+   "how": "Ask to see it.",
+   "sources": []
+  },
+  "luz_like_1": {
+   "who": "luz",
+   "cat": "like",
+   "text": "Students with rare cards",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "luz_like_2": {
+   "who": "luz",
+   "cat": "like",
+   "text": "Nathan (as loud as they are)",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "luz_like_3": {
+   "who": "luz",
+   "cat": "like",
+   "text": "Anything that sparkles",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "luz_dislike_1": {
+   "who": "luz",
+   "cat": "dislike",
+   "text": "Bedtime",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "luz_dislike_2": {
+   "who": "luz",
+   "cat": "dislike",
+   "text": "Leo going first",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "luz_dislike_3": {
+   "who": "luz",
+   "cat": "dislike",
+   "text": "Plain cards",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "luz_secret": {
+   "who": "luz",
+   "cat": "secret",
+   "text": "Their father, who sweeps the harbor every morning, once went to the Academy and dropped out.",
+   "deep": true,
+   "how": "",
+   "sources": []
+  },
+  "luz_habit": {
+   "who": "luz",
+   "cat": "habit",
+   "text": "finishing her brother's sentence",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "luz_deck": {
+   "who": "luz",
+   "cat": "deck",
+   "text": "Plays Shiny Things (golden Creatures and gems, chosen for the sparkle).",
+   "deep": false,
+   "how": "Deck talk (flag deck_known_luz).",
+   "sources": []
+  },
+  "augustin_1": {
+   "who": "augustin",
+   "cat": "trait",
+   "text": "He runs the town events: the Harbor Market, the Swap Cup on the first town Saturday, the festivals.",
+   "deep": false,
+   "how": "Any town event.",
+   "sources": []
+  },
+  "augustin_2": {
+   "who": "augustin",
+   "cat": "trait",
+   "text": "He hands out the prizes himself.",
+   "deep": false,
+   "how": "Win something in town.",
+   "sources": []
+  },
+  "augustin_3": {
+   "who": "augustin",
+   "cat": "trait",
+   "text": "He loves photographs with students.",
+   "deep": false,
+   "how": "Stand near him.",
+   "sources": []
+  },
+  "augustin_4": {
+   "who": "augustin",
+   "cat": "trait",
+   "text": "Mornings he is at the town hall; afternoons he is 'on duty' at the café or the barber.",
+   "deep": false,
+   "how": "Look for him.",
+   "sources": []
+  },
+  "augustin_like_1": {
+   "who": "augustin",
+   "cat": "like",
+   "text": "Photographs with students",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "augustin_like_2": {
+   "who": "augustin",
+   "cat": "like",
+   "text": "Speeches",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "augustin_like_3": {
+   "who": "augustin",
+   "cat": "like",
+   "text": "His chain of office",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "augustin_dislike_1": {
+   "who": "augustin",
+   "cat": "dislike",
+   "text": "Criticism of the breakwater",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "augustin_dislike_2": {
+   "who": "augustin",
+   "cat": "dislike",
+   "text": "Rain on a festival",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "augustin_dislike_3": {
+   "who": "augustin",
+   "cat": "dislike",
+   "text": "The Kalloway sisters' remarks",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "augustin_secret": {
+   "who": "augustin",
+   "cat": "secret",
+   "text": "He wants the Academy to pay for the new breakwater and is using the tournament to make it happen.",
+   "deep": true,
+   "how": "",
+   "sources": []
+  },
+  "augustin_habit": {
+   "who": "augustin",
+   "cat": "habit",
+   "text": "announcing a slogan",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "ezekiel_1": {
+   "who": "ezekiel",
+   "cat": "trait",
+   "text": "He rings the church bell at seven, noon and six.",
+   "deep": false,
+   "how": "Listen.",
+   "sources": []
+  },
+  "ezekiel_2": {
+   "who": "ezekiel",
+   "cat": "trait",
+   "text": "He keeps the churchyard, whose oldest stone says only 'a sailor' and a date.",
+   "deep": false,
+   "how": "Churchyard.",
+   "sources": []
+  },
+  "ezekiel_3": {
+   "who": "ezekiel",
+   "cat": "trait",
+   "text": "He knows the island's history better than anyone.",
+   "deep": false,
+   "how": "Ask about the old stones.",
+   "sources": []
+  },
+  "ezekiel_4": {
+   "who": "ezekiel",
+   "cat": "trait",
+   "text": "He collects gravestone rubbings and will trade for them.",
+   "deep": false,
+   "how": "Bring a rubbing.",
+   "sources": []
+  },
+  "ezekiel_5": {
+   "who": "ezekiel",
+   "cat": "trait",
+   "text": "He lets the fish auctioneer play the church piano at night.",
+   "deep": false,
+   "how": "Night, by the church.",
+   "sources": []
+  },
+  "ezekiel_like_1": {
+   "who": "ezekiel",
+   "cat": "like",
+   "text": "Fiona, at once",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "ezekiel_like_2": {
+   "who": "ezekiel",
+   "cat": "like",
+   "text": "Rain",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "ezekiel_like_3": {
+   "who": "ezekiel",
+   "cat": "like",
+   "text": "Silence",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "ezekiel_dislike_1": {
+   "who": "ezekiel",
+   "cat": "dislike",
+   "text": "Tourists taking selfies",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "ezekiel_dislike_2": {
+   "who": "ezekiel",
+   "cat": "dislike",
+   "text": "Loud bells rung by anyone else",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "ezekiel_dislike_3": {
+   "who": "ezekiel",
+   "cat": "dislike",
+   "text": "Fresh paint on old stones",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "ezekiel_secret": {
+   "who": "ezekiel",
+   "cat": "secret",
+   "text": "He knows the name on the 'a sailor' stone and will say it only to someone who brings him three rubbings.",
+   "deep": true,
+   "how": "",
+   "sources": []
+  },
+  "ezekiel_habit": {
+   "who": "ezekiel",
+   "cat": "habit",
+   "text": "naming a grave as if introducing someone",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "ezekiel_deck": {
+   "who": "ezekiel",
+   "cat": "deck",
+   "text": "Plays Churchyard (worms, gravediggers and the discard pile).",
+   "deep": false,
+   "how": "Deck talk (flag deck_known_ezekiel).",
+   "sources": []
+  },
+  "juno_1": {
+   "who": "juno",
+   "cat": "trait",
+   "text": "She runs Saturday Sanctioned and the Friday Night Draft at Sleeve & Binder.",
+   "deep": false,
+   "how": "Sleeve & Binder, Friday or Saturday.",
+   "sources": []
+  },
+  "juno_2": {
+   "who": "juno",
+   "cat": "trait",
+   "text": "She spins the wheel for each week's special rule.",
+   "deep": false,
+   "how": "Watch the start of a tournament.",
+   "sources": []
+  },
+  "juno_3": {
+   "who": "juno",
+   "cat": "trait",
+   "text": "She never plays in her own tournaments.",
+   "deep": false,
+   "how": "Ask her to enter.",
+   "sources": []
+  },
+  "juno_4": {
+   "who": "juno",
+   "cat": "trait",
+   "text": "She respects Anni for following the rules.",
+   "deep": false,
+   "how": "Mention Anni.",
+   "sources": []
+  },
+  "juno_5": {
+   "who": "juno",
+   "cat": "trait",
+   "text": "She drinks her coffee black.",
+   "deep": false,
+   "how": "Bring her coffee.",
+   "sources": []
+  },
+  "juno_like_1": {
+   "who": "juno",
+   "cat": "like",
+   "text": "Clean tournaments",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "juno_like_2": {
+   "who": "juno",
+   "cat": "like",
+   "text": "Anni's respect for rules",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "juno_like_3": {
+   "who": "juno",
+   "cat": "like",
+   "text": "Black coffee",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "juno_dislike_1": {
+   "who": "juno",
+   "cat": "dislike",
+   "text": "People who call 'Judge!' to bluff",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "juno_dislike_2": {
+   "who": "juno",
+   "cat": "dislike",
+   "text": "Late registration",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "juno_dislike_3": {
+   "who": "juno",
+   "cat": "dislike",
+   "text": "Sugar in coffee",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "juno_secret": {
+   "who": "juno",
+   "cat": "secret",
+   "text": "The special rules settle a private bet with Dex. Whoever wins gets the shop for a day.",
+   "deep": true,
+   "how": "",
+   "sources": []
+  },
+  "juno_habit": {
+   "who": "juno",
+   "cat": "habit",
+   "text": "starting the stopwatch for no reason",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "juno_deck": {
+   "who": "juno",
+   "cat": "deck",
+   "text": "Plays Spellbound Chaos (precise control with a wheel of one-off Spells).",
+   "deep": false,
+   "how": "Deck talk (flag deck_known_juno).",
+   "sources": []
+  },
+  "ola_1": {
+   "who": "ola",
+   "cat": "trait",
+   "text": "She busks on Main Street in the afternoon, under the café awning when it rains.",
+   "deep": false,
+   "how": "Main Street, 15:00 to 19:00.",
+   "sources": []
+  },
+  "ola_2": {
+   "who": "ola",
+   "cat": "trait",
+   "text": "She teaches guitar.",
+   "deep": false,
+   "how": "Ask about lessons.",
+   "sources": []
+  },
+  "ola_3": {
+   "who": "ola",
+   "cat": "trait",
+   "text": "She plays Freya's northern-lights songs.",
+   "deep": false,
+   "how": "Request one.",
+   "sources": []
+  },
+  "ola_4": {
+   "who": "ola",
+   "cat": "trait",
+   "text": "She cannot stand being filmed while she plays.",
+   "deep": false,
+   "how": "Raise a phone.",
+   "sources": []
+  },
+  "ola_like_1": {
+   "who": "ola",
+   "cat": "like",
+   "text": "Freya",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "ola_like_2": {
+   "who": "ola",
+   "cat": "like",
+   "text": "Mama Odalys",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "ola_like_3": {
+   "who": "ola",
+   "cat": "like",
+   "text": "Sunsets",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "ola_dislike_1": {
+   "who": "ola",
+   "cat": "dislike",
+   "text": "People filming her",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "ola_dislike_2": {
+   "who": "ola",
+   "cat": "dislike",
+   "text": "Requests for the same song twice in a row",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "ola_dislike_3": {
+   "who": "ola",
+   "cat": "dislike",
+   "text": "Rain on the strings",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "ola_secret": {
+   "who": "ola",
+   "cat": "secret",
+   "text": "Her scholarship is shaky; she pawned her second guitar. If Rowan buys it, it is HERS.",
+   "deep": true,
+   "how": "",
+   "sources": []
+  },
+  "ola_habit": {
+   "who": "ola",
+   "cat": "habit",
+   "text": "finishing a sentence as a line of a song",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "ola_deck": {
+   "who": "ola",
+   "cat": "deck",
+   "text": "Plays Setlist (song-named tempo: Harpyformers and instruments).",
+   "deep": false,
+   "how": "Deck talk (flag deck_known_ola).",
+   "sources": []
+  },
+  "tomasz_1": {
+   "who": "tomasz",
+   "cat": "trait",
+   "text": "He runs the fish auction from five until eleven.",
+   "deep": false,
+   "how": "Fish market, early.",
+   "sources": []
+  },
+  "tomasz_2": {
+   "who": "tomasz",
+   "cat": "trait",
+   "text": "He buys whatever you catch.",
+   "deep": false,
+   "how": "Bring fish.",
+   "sources": []
+  },
+  "tomasz_3": {
+   "who": "tomasz",
+   "cat": "trait",
+   "text": "His patter is understood only by locals.",
+   "deep": false,
+   "how": "Listen to an auction.",
+   "sources": []
+  },
+  "tomasz_4": {
+   "who": "tomasz",
+   "cat": "trait",
+   "text": "He hates gulls.",
+   "deep": false,
+   "how": "Watch a gull land on his stall.",
+   "sources": []
+  },
+  "tomasz_like_1": {
+   "who": "tomasz",
+   "cat": "like",
+   "text": "Early risers",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "tomasz_like_2": {
+   "who": "tomasz",
+   "cat": "like",
+   "text": "A good catch",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "tomasz_like_3": {
+   "who": "tomasz",
+   "cat": "like",
+   "text": "Arguing about fish",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "tomasz_dislike_1": {
+   "who": "tomasz",
+   "cat": "dislike",
+   "text": "Gulls",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "tomasz_dislike_2": {
+   "who": "tomasz",
+   "cat": "dislike",
+   "text": "Vegetarians at the stall",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "tomasz_dislike_3": {
+   "who": "tomasz",
+   "cat": "dislike",
+   "text": "Late sellers",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "tomasz_secret": {
+   "who": "tomasz",
+   "cat": "secret",
+   "text": "He secretly plays piano in the church at night; Ezekiel lets him.",
+   "deep": true,
+   "how": "",
+   "sources": []
+  },
+  "tomasz_habit": {
+   "who": "tomasz",
+   "cat": "habit",
+   "text": "selling something mid-sentence",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "tomasz_deck": {
+   "who": "tomasz",
+   "cat": "deck",
+   "text": "Plays Going Once (big Heroes, fish and headbutts at auction speed).",
+   "deep": false,
+   "how": "Deck talk (flag deck_known_tomasz).",
+   "sources": []
+  },
+  "hob_1": {
+   "who": "hob",
+   "cat": "trait",
+   "text": "He sells rods, bait, nets, lanterns and a metal detector.",
+   "deep": false,
+   "how": "Penhallow's Tackle & Hardware.",
+   "sources": []
+  },
+  "hob_2": {
+   "who": "hob",
+   "cat": "trait",
+   "text": "He teaches fishing.",
+   "deep": false,
+   "how": "Ask him.",
+   "sources": []
+  },
+  "hob_3": {
+   "who": "hob",
+   "cat": "trait",
+   "text": "His glass eye is called Nelson.",
+   "deep": false,
+   "how": "Ask about the eye.",
+   "sources": []
+  },
+  "hob_4": {
+   "who": "hob",
+   "cat": "trait",
+   "text": "About forty percent of his stories are true.",
+   "deep": false,
+   "how": "Listen to three and check.",
+   "sources": []
+  },
+  "hob_like_1": {
+   "who": "hob",
+   "cat": "like",
+   "text": "Patience",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "hob_like_2": {
+   "who": "hob",
+   "cat": "like",
+   "text": "People who believe his stories",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "hob_like_3": {
+   "who": "hob",
+   "cat": "like",
+   "text": "A cold pipe",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "hob_dislike_1": {
+   "who": "hob",
+   "cat": "dislike",
+   "text": "Hedda's view of angling",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "hob_dislike_2": {
+   "who": "hob",
+   "cat": "dislike",
+   "text": "Tangled lines",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "hob_dislike_3": {
+   "who": "hob",
+   "cat": "dislike",
+   "text": "Plastic bait",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "hob_secret": {
+   "who": "hob",
+   "cat": "secret",
+   "text": "He did not lose his eye to a shark; he fell from the lighthouse. Silas Grieve knows.",
+   "deep": true,
+   "how": "",
+   "sources": []
+  },
+  "hob_habit": {
+   "who": "hob",
+   "cat": "habit",
+   "text": "consulting Nelson, his glass eye",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "hob_deck": {
+   "who": "hob",
+   "cat": "deck",
+   "text": "Plays Tall Tales (sharks, pirates and nets, mostly a story).",
+   "deep": false,
+   "how": "Deck talk (flag deck_known_hob).",
+   "sources": []
+  },
+  "ada_1": {
+   "who": "ada",
+   "cat": "trait",
+   "text": "She and her sisters mend nets on the quay every day.",
+   "deep": false,
+   "how": "The quay, 9 to 16.",
+   "sources": []
+  },
+  "ada_2": {
+   "who": "ada",
+   "cat": "trait",
+   "text": "They know everyone's grandparents.",
+   "deep": false,
+   "how": "Ask about anyone's family.",
+   "sources": []
+  },
+  "ada_3": {
+   "who": "ada",
+   "cat": "trait",
+   "text": "They play backgammon with Zeynep on Saturdays, for fish.",
+   "deep": false,
+   "how": "Saturday at the quay.",
+   "sources": []
+  },
+  "ada_4": {
+   "who": "ada",
+   "cat": "trait",
+   "text": "They dislike the mayor.",
+   "deep": false,
+   "how": "Mention the mayor.",
+   "sources": []
+  },
+  "ada_like_1": {
+   "who": "ada",
+   "cat": "like",
+   "text": "Zeynep",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "ada_like_2": {
+   "who": "ada",
+   "cat": "like",
+   "text": "Fresh tea",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "ada_like_3": {
+   "who": "ada",
+   "cat": "like",
+   "text": "Gossip",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "ada_dislike_1": {
+   "who": "ada",
+   "cat": "dislike",
+   "text": "The mayor",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "ada_dislike_2": {
+   "who": "ada",
+   "cat": "dislike",
+   "text": "Being called the youngest",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "ada_dislike_3": {
+   "who": "ada",
+   "cat": "dislike",
+   "text": "Wet nets",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "ada_secret": {
+   "who": "ada",
+   "cat": "secret",
+   "text": "Her eldest sister Constance was the first woman to win the town's Academy tournament. Nobody wrote it down, and Ada still minds.",
+   "deep": true,
+   "how": "",
+   "sources": []
+  },
+  "ada_habit": {
+   "who": "ada",
+   "cat": "habit",
+   "text": "correcting a date",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "bess_1": {
+   "who": "bess",
+   "cat": "trait",
+   "text": "She and her sisters mend nets on the quay every day.",
+   "deep": false,
+   "how": "The quay, 9 to 16.",
+   "sources": []
+  },
+  "bess_2": {
+   "who": "bess",
+   "cat": "trait",
+   "text": "They know everyone's grandparents.",
+   "deep": false,
+   "how": "Ask about anyone's family.",
+   "sources": []
+  },
+  "bess_3": {
+   "who": "bess",
+   "cat": "trait",
+   "text": "She plays a deck of spiders and nets.",
+   "deep": false,
+   "how": "Ask her to play.",
+   "sources": []
+  },
+  "bess_4": {
+   "who": "bess",
+   "cat": "trait",
+   "text": "When it rains they sit under the fish market roof.",
+   "deep": false,
+   "how": "Rainy day.",
+   "sources": []
+  },
+  "bess_like_1": {
+   "who": "bess",
+   "cat": "like",
+   "text": "Zeynep",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "bess_like_2": {
+   "who": "bess",
+   "cat": "like",
+   "text": "Fresh tea",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "bess_like_3": {
+   "who": "bess",
+   "cat": "like",
+   "text": "Gossip",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "bess_dislike_1": {
+   "who": "bess",
+   "cat": "dislike",
+   "text": "The mayor",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "bess_dislike_2": {
+   "who": "bess",
+   "cat": "dislike",
+   "text": "Tangled nets",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "bess_dislike_3": {
+   "who": "bess",
+   "cat": "dislike",
+   "text": "Being interrupted (by anyone else)",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "bess_secret": {
+   "who": "bess",
+   "cat": "secret",
+   "text": "She taught Constance to play, sixty years ago, and has never beaten her since.",
+   "deep": true,
+   "how": "",
+   "sources": []
+  },
+  "bess_habit": {
+   "who": "bess",
+   "cat": "habit",
+   "text": "knotting while she talks",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "bess_deck": {
+   "who": "bess",
+   "cat": "deck",
+   "text": "Plays Network (spiders, nets and traps).",
+   "deep": false,
+   "how": "Deck talk (flag deck_known_bess).",
+   "sources": []
+  },
+  "constance_1": {
+   "who": "constance",
+   "cat": "trait",
+   "text": "She and her sisters mend nets on the quay every day.",
+   "deep": false,
+   "how": "The quay, 9 to 16.",
+   "sources": []
+  },
+  "constance_2": {
+   "who": "constance",
+   "cat": "trait",
+   "text": "They know everyone's grandparents.",
+   "deep": false,
+   "how": "Ask about anyone's family.",
+   "sources": []
+  },
+  "constance_3": {
+   "who": "constance",
+   "cat": "trait",
+   "text": "She still plays, rarely, and very well.",
+   "deep": false,
+   "how": "Ask her to play.",
+   "sources": []
+  },
+  "constance_4": {
+   "who": "constance",
+   "cat": "trait",
+   "text": "They play backgammon with Zeynep on Saturdays, for fish.",
+   "deep": false,
+   "how": "Saturday at the quay.",
+   "sources": []
+  },
+  "constance_like_1": {
+   "who": "constance",
+   "cat": "like",
+   "text": "Zeynep",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "constance_like_2": {
+   "who": "constance",
+   "cat": "like",
+   "text": "Fresh tea",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "constance_like_3": {
+   "who": "constance",
+   "cat": "like",
+   "text": "A worthy opponent",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "constance_dislike_1": {
+   "who": "constance",
+   "cat": "dislike",
+   "text": "The mayor",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "constance_dislike_2": {
+   "who": "constance",
+   "cat": "dislike",
+   "text": "Being underestimated",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "constance_dislike_3": {
+   "who": "constance",
+   "cat": "dislike",
+   "text": "Fuss",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "constance_secret": {
+   "who": "constance",
+   "cat": "secret",
+   "text": "In her youth she was the first woman to win the town's Academy tournament. Nobody wrote it down.",
+   "deep": true,
+   "how": "",
+   "sources": []
+  },
+  "constance_habit": {
+   "who": "constance",
+   "cat": "habit",
+   "text": "ending an argument with one word",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "constance_deck": {
+   "who": "constance",
+   "cat": "deck",
+   "text": "Plays Shadows over Blackport (kings, swords and sleeping beauties).",
+   "deep": false,
+   "how": "Deck talk (flag deck_known_constance).",
+   "sources": []
+  },
+  "imogen_1": {
+   "who": "imogen",
+   "cat": "trait",
+   "text": "She raises the weather flags on the harbor tower at six every morning.",
+   "deep": false,
+   "how": "Look at the tower.",
+   "sources": []
+  },
+  "imogen_2": {
+   "who": "imogen",
+   "cat": "trait",
+   "text": "She issues storm warnings.",
+   "deep": false,
+   "how": "Bad weather.",
+   "sources": []
+  },
+  "imogen_3": {
+   "who": "imogen",
+   "cat": "trait",
+   "text": "She will later rent boats out to Gull Rock.",
+   "deep": false,
+   "how": "Ask about boats.",
+   "sources": []
+  },
+  "imogen_4": {
+   "who": "imogen",
+   "cat": "trait",
+   "text": "She was engaged to Captain Stroud, long ago.",
+   "deep": false,
+   "how": "Ask anyone on the quay.",
+   "sources": []
+  },
+  "imogen_like_1": {
+   "who": "imogen",
+   "cat": "like",
+   "text": "Punctuality",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "imogen_like_2": {
+   "who": "imogen",
+   "cat": "like",
+   "text": "Captain Stroud (still)",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "imogen_like_3": {
+   "who": "imogen",
+   "cat": "like",
+   "text": "A clean horizon",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "imogen_dislike_1": {
+   "who": "imogen",
+   "cat": "dislike",
+   "text": "Rowing without a life jacket",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "imogen_dislike_2": {
+   "who": "imogen",
+   "cat": "dislike",
+   "text": "Lateness",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "imogen_dislike_3": {
+   "who": "imogen",
+   "cat": "dislike",
+   "text": "Weather apps",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "imogen_secret": {
+   "who": "imogen",
+   "cat": "secret",
+   "text": "She did not leave Stroud: he broke the engagement from the ferry, by megaphone. They each tell it differently.",
+   "deep": true,
+   "how": "",
+   "sources": []
+  },
+  "imogen_habit": {
+   "who": "imogen",
+   "cat": "habit",
+   "text": "giving the weather as an order",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "imogen_deck": {
+   "who": "imogen",
+   "cat": "deck",
+   "text": "Plays Flags at Six (weather, ice and shields, played by the clock).",
+   "deep": false,
+   "how": "Deck talk (flag deck_known_imogen).",
+   "sources": []
+  },
+  "fergus_1": {
+   "who": "fergus",
+   "cat": "trait",
+   "text": "The Drowned Anchor serves an evening meal to anyone, for credits.",
+   "deep": false,
+   "how": "Inn, 18:00 to 22:00.",
+   "sources": []
+  },
+  "fergus_2": {
+   "who": "fergus",
+   "cat": "trait",
+   "text": "He runs the dining room; Rosalind runs everything else.",
+   "deep": false,
+   "how": "Watch them for an evening.",
+   "sources": []
+  },
+  "fergus_3": {
+   "who": "fergus",
+   "cat": "trait",
+   "text": "He plays a friendly pub deck with the guests after supper.",
+   "deep": false,
+   "how": "Stay after pudding.",
+   "sources": []
+  },
+  "fergus_4": {
+   "who": "fergus",
+   "cat": "trait",
+   "text": "He needs a waiter now and then.",
+   "deep": false,
+   "how": "Job Board.",
+   "sources": []
+  },
+  "fergus_like_1": {
+   "who": "fergus",
+   "cat": "like",
+   "text": "Guests who stay",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "fergus_like_2": {
+   "who": "fergus",
+   "cat": "like",
+   "text": "Stories",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "fergus_like_3": {
+   "who": "fergus",
+   "cat": "like",
+   "text": "A full dining room",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "fergus_dislike_1": {
+   "who": "fergus",
+   "cat": "dislike",
+   "text": "Guests who ask for the Wi-Fi",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "fergus_dislike_2": {
+   "who": "fergus",
+   "cat": "dislike",
+   "text": "Empty chairs",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "fergus_dislike_3": {
+   "who": "fergus",
+   "cat": "dislike",
+   "text": "Cold stew",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "fergus_secret": {
+   "who": "fergus",
+   "cat": "secret",
+   "text": "Room 7 is always booked and never occupied. It is paid in cash, by post, every year.",
+   "deep": true,
+   "how": "",
+   "sources": []
+  },
+  "fergus_habit": {
+   "who": "fergus",
+   "cat": "habit",
+   "text": "toasting someone who did not ask",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "fergus_deck": {
+   "who": "fergus",
+   "cat": "deck",
+   "text": "Plays Last Orders (barkeepers, beer and feasts).",
+   "deep": false,
+   "how": "Deck talk (flag deck_known_fergus).",
+   "sources": []
+  },
+  "rosalind_1": {
+   "who": "rosalind",
+   "cat": "trait",
+   "text": "She runs the inn's books and rooms.",
+   "deep": false,
+   "how": "Ask for a room.",
+   "sources": []
+  },
+  "rosalind_2": {
+   "who": "rosalind",
+   "cat": "trait",
+   "text": "She hires waiters for the dining room.",
+   "deep": false,
+   "how": "Job Board.",
+   "sources": []
+  },
+  "rosalind_3": {
+   "who": "rosalind",
+   "cat": "trait",
+   "text": "Parents, sponsors and scouts stay at the inn.",
+   "deep": false,
+   "how": "Later events.",
+   "sources": []
+  },
+  "rosalind_4": {
+   "who": "rosalind",
+   "cat": "trait",
+   "text": "Room 7 is never available.",
+   "deep": false,
+   "how": "Ask for Room 7.",
+   "sources": []
+  },
+  "rosalind_like_1": {
+   "who": "rosalind",
+   "cat": "like",
+   "text": "Guests who stay",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "rosalind_like_2": {
+   "who": "rosalind",
+   "cat": "like",
+   "text": "Correct change",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "rosalind_like_3": {
+   "who": "rosalind",
+   "cat": "like",
+   "text": "Quiet after ten",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "rosalind_dislike_1": {
+   "who": "rosalind",
+   "cat": "dislike",
+   "text": "Guests who ask for the Wi-Fi",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "rosalind_dislike_2": {
+   "who": "rosalind",
+   "cat": "dislike",
+   "text": "Unpaid bills",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "rosalind_dislike_3": {
+   "who": "rosalind",
+   "cat": "dislike",
+   "text": "Questions about Room 7",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "rosalind_secret": {
+   "who": "rosalind",
+   "cat": "secret",
+   "text": "She opens the envelope for Room 7 every year and has never told Fergus what else is in it.",
+   "deep": true,
+   "how": "",
+   "sources": []
+  },
+  "rosalind_habit": {
+   "who": "rosalind",
+   "cat": "habit",
+   "text": "correcting Fergus",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "gus_1": {
+   "who": "gus",
+   "cat": "trait",
+   "text": "He was a beta tester for the first generation of Pixel Parties.",
+   "deep": false,
+   "how": "Ask about the tattoos.",
+   "sources": []
+  },
+  "gus_2": {
+   "who": "gus",
+   "cat": "trait",
+   "text": "He builds puzzle machines out of rescued holo-pods.",
+   "deep": false,
+   "how": "Coin-Op Cove.",
+   "sources": []
+  },
+  "gus_3": {
+   "who": "gus",
+   "cat": "trait",
+   "text": "A machine in the corner is always switched off.",
+   "deep": false,
+   "how": "Look in the corner.",
+   "sources": []
+  },
+  "gus_4": {
+   "who": "gus",
+   "cat": "trait",
+   "text": "He plays a retro deck made only of first-edition cards.",
+   "deep": false,
+   "how": "Ask him to play.",
+   "sources": []
+  },
+  "gus_5": {
+   "who": "gus",
+   "cat": "trait",
+   "text": "He gets along with the founder: tinkerers both.",
+   "deep": false,
+   "how": "Mention Chuck.",
+   "sources": []
+  },
+  "gus_like_1": {
+   "who": "gus",
+   "cat": "like",
+   "text": "Chuck (fellow tinkerer)",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "gus_like_2": {
+   "who": "gus",
+   "cat": "like",
+   "text": "Ed",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "gus_like_3": {
+   "who": "gus",
+   "cat": "like",
+   "text": "Connoisseurs",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "gus_dislike_1": {
+   "who": "gus",
+   "cat": "dislike",
+   "text": "People who kick the machines",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "gus_dislike_2": {
+   "who": "gus",
+   "cat": "dislike",
+   "text": "Calling the claw 'rigged'",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "gus_dislike_3": {
+   "who": "gus",
+   "cat": "dislike",
+   "text": "New cards that need three paragraphs",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "gus_secret": {
+   "who": "gus",
+   "cat": "secret",
+   "text": "The switched-off machine in the corner holds a puzzle by a now-famous pro that nobody has ever solved: the last puzzle of the series.",
+   "deep": true,
+   "how": "",
+   "sources": []
+  },
+  "gus_habit": {
+   "who": "gus",
+   "cat": "habit",
+   "text": "calling a machine 'she'",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "gus_deck": {
+   "who": "gus",
+   "cat": "deck",
+   "text": "Plays Day One (first-edition cards only: burn and Attacks).",
+   "deep": false,
+   "how": "Deck talk (flag deck_known_gus).",
+   "sources": []
+  },
+  "wynn_1": {
+   "who": "wynn",
+   "cat": "trait",
+   "text": "He works the prize counter at Coin-Op Cove.",
+   "deep": false,
+   "how": "Coin-Op Cove, Tuesday to Saturday.",
+   "sources": []
+  },
+  "wynn_2": {
+   "who": "wynn",
+   "cat": "trait",
+   "text": "He gives claw-machine tips that do not change the odds.",
+   "deep": false,
+   "how": "Ask for a tip.",
+   "sources": []
+  },
+  "wynn_3": {
+   "who": "wynn",
+   "cat": "trait",
+   "text": "He trades plush for trinkets.",
+   "deep": false,
+   "how": "Bring a trinket.",
+   "sources": []
+  },
+  "wynn_4": {
+   "who": "wynn",
+   "cat": "trait",
+   "text": "Inya is his arcade rival.",
+   "deep": false,
+   "how": "Watch them at the cabinets.",
+   "sources": []
+  },
+  "wynn_like_1": {
+   "who": "wynn",
+   "cat": "like",
+   "text": "Inya (arcade rival)",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "wynn_like_2": {
+   "who": "wynn",
+   "cat": "like",
+   "text": "Tomi (business partner)",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "wynn_like_3": {
+   "who": "wynn",
+   "cat": "like",
+   "text": "Clean data",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "wynn_dislike_1": {
+   "who": "wynn",
+   "cat": "dislike",
+   "text": "People who call the claw 'rigged'",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "wynn_dislike_2": {
+   "who": "wynn",
+   "cat": "dislike",
+   "text": "Sticky buttons",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "wynn_dislike_3": {
+   "who": "wynn",
+   "cat": "dislike",
+   "text": "Losing a plush to the gap",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "wynn_secret": {
+   "who": "wynn",
+   "cat": "secret",
+   "text": "Gus pays him to win plush now and then so the claw stays popular.",
+   "deep": true,
+   "how": "",
+   "sources": []
+  },
+  "wynn_habit": {
+   "who": "wynn",
+   "cat": "habit",
+   "text": "explaining the timer",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "wynn_deck": {
+   "who": "wynn",
+   "cat": "deck",
+   "text": "Plays Prize Counter (plush, dolls and dummies).",
+   "deep": false,
+   "how": "Deck talk (flag deck_known_wynn).",
+   "sources": []
+  },
+  "enzo_1": {
+   "who": "enzo",
+   "cat": "trait",
+   "text": "He buys cards at seventy-five percent of value.",
+   "deep": false,
+   "how": "Night market.",
+   "sources": []
+  },
+  "enzo_2": {
+   "who": "enzo",
+   "cat": "trait",
+   "text": "He has a large selection of singles, rare ones included.",
+   "deep": false,
+   "how": "Browse his stall.",
+   "sources": []
+  },
+  "enzo_3": {
+   "who": "enzo",
+   "cat": "trait",
+   "text": "He sells 'counterfeit sleeves' as a joke.",
+   "deep": false,
+   "how": "Ask about them.",
+   "sources": []
+  },
+  "enzo_4": {
+   "who": "enzo",
+   "cat": "trait",
+   "text": "He respects Mika as competition.",
+   "deep": false,
+   "how": "Mention Sleeve & Binder.",
+   "sources": []
+  },
+  "enzo_like_1": {
+   "who": "enzo",
+   "cat": "like",
+   "text": "Cash",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "enzo_like_2": {
+   "who": "enzo",
+   "cat": "like",
+   "text": "Mika (competition, respect)",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "enzo_like_3": {
+   "who": "enzo",
+   "cat": "like",
+   "text": "A quick deal",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "enzo_dislike_1": {
+   "who": "enzo",
+   "cat": "dislike",
+   "text": "Dot Pryor",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "enzo_dislike_2": {
+   "who": "enzo",
+   "cat": "dislike",
+   "text": "Questions about provenance",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "enzo_dislike_3": {
+   "who": "enzo",
+   "cat": "dislike",
+   "text": "Haggling over a credit",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "enzo_secret": {
+   "who": "enzo",
+   "cat": "secret",
+   "text": "Part of his stock comes from Nell. Whoever proves it can force him to return stolen cards.",
+   "deep": true,
+   "how": "",
+   "sources": []
+  },
+  "enzo_habit": {
+   "who": "enzo",
+   "cat": "habit",
+   "text": "lowering his sunglasses to look at a card",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "enzo_deck": {
+   "who": "enzo",
+   "cat": "deck",
+   "text": "Plays Poison Torture (dirty tempo: poison, stuns and stolen cards).",
+   "deep": false,
+   "how": "Deck talk (flag deck_known_enzo).",
+   "sources": []
+  },
+  "hamish_1": {
+   "who": "hamish",
+   "cat": "trait",
+   "text": "He works the bar at The Mulligan on Friday and Saturday nights.",
+   "deep": false,
+   "how": "The Mulligan, weekends.",
+   "sources": []
+  },
+  "hamish_2": {
+   "who": "hamish",
+   "cat": "trait",
+   "text": "He invents and sells the alcohol-free drinks with effects.",
+   "deep": false,
+   "how": "Order something.",
+   "sources": []
+  },
+  "hamish_3": {
+   "who": "hamish",
+   "cat": "trait",
+   "text": "Josie lets him 'experiment'.",
+   "deep": false,
+   "how": "Ask about the menu.",
+   "sources": []
+  },
+  "hamish_4": {
+   "who": "hamish",
+   "cat": "trait",
+   "text": "He plays darts with Kenji.",
+   "deep": false,
+   "how": "Bar, late.",
+   "sources": []
+  },
+  "hamish_like_1": {
+   "who": "hamish",
+   "cat": "like",
+   "text": "Josie (like an aunt)",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "hamish_like_2": {
+   "who": "hamish",
+   "cat": "like",
+   "text": "Kenji",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "hamish_like_3": {
+   "who": "hamish",
+   "cat": "like",
+   "text": "Darts",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "hamish_dislike_1": {
+   "who": "hamish",
+   "cat": "dislike",
+   "text": "People asking for 'real' drinks",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "hamish_dislike_2": {
+   "who": "hamish",
+   "cat": "dislike",
+   "text": "Warm ginger beer",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "hamish_dislike_3": {
+   "who": "hamish",
+   "cat": "dislike",
+   "text": "Spilled ice",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "hamish_secret": {
+   "who": "hamish",
+   "cat": "secret",
+   "text": "He got the recipe for 'Lucky Seven' from Madame Oru and does not know why it works.",
+   "deep": true,
+   "how": "",
+   "sources": []
+  },
+  "hamish_habit": {
+   "who": "hamish",
+   "cat": "habit",
+   "text": "a shaker flourish before the punchline",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "hamish_deck": {
+   "who": "hamish",
+   "cat": "deck",
+   "text": "Plays Gates to Hell (Potions and a demon gate, mixed like drinks).",
+   "deep": false,
+   "how": "Deck talk (flag deck_known_hamish).",
+   "sources": []
+  },
+  "laszlo_1": {
+   "who": "laszlo",
+   "cat": "trait",
+   "text": "He plays for stakes at the corner table in The Mulligan.",
+   "deep": false,
+   "how": "The Mulligan, evenings.",
+   "sources": []
+  },
+  "laszlo_2": {
+   "who": "laszlo",
+   "cat": "trait",
+   "text": "He almost always accepts 'Make that double!'.",
+   "deep": false,
+   "how": "Raise the stakes.",
+   "sources": []
+  },
+  "laszlo_3": {
+   "who": "laszlo",
+   "cat": "trait",
+   "text": "Josie only lets him near students she likes.",
+   "deep": false,
+   "how": "Ask Josie about him.",
+   "sources": []
+  },
+  "laszlo_4": {
+   "who": "laszlo",
+   "cat": "trait",
+   "text": "He loves Josie's coffee.",
+   "deep": false,
+   "how": "Watch him order.",
+   "sources": []
+  },
+  "laszlo_like_1": {
+   "who": "laszlo",
+   "cat": "like",
+   "text": "Risk",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "laszlo_like_2": {
+   "who": "laszlo",
+   "cat": "like",
+   "text": "Josie's coffee",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "laszlo_like_3": {
+   "who": "laszlo",
+   "cat": "like",
+   "text": "A raised stake",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "laszlo_dislike_1": {
+   "who": "laszlo",
+   "cat": "dislike",
+   "text": "People who stop in time",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "laszlo_dislike_2": {
+   "who": "laszlo",
+   "cat": "dislike",
+   "text": "Counting cards out loud",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "laszlo_dislike_3": {
+   "who": "laszlo",
+   "cat": "dislike",
+   "text": "Marisol's laugh",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "laszlo_secret": {
+   "who": "laszlo",
+   "cat": "secret",
+   "text": "He owes Josie a great deal of money and plays at the corner table to work it off. Josie only lets him near students she likes: protection and punishment at once.",
+   "deep": true,
+   "how": "",
+   "sources": []
+  },
+  "laszlo_habit": {
+   "who": "laszlo",
+   "cat": "habit",
+   "text": "shuffling one-handed while he talks",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "laszlo_deck": {
+   "who": "laszlo",
+   "cat": "deck",
+   "text": "Plays Dance of the Butterflies (a Leprechaun gamble: big draws and the next card).",
+   "deep": false,
+   "how": "Deck talk (flag deck_known_laszlo).",
+   "sources": []
+  },
+  "tamsin_1": {
+   "who": "tamsin",
+   "cat": "trait",
+   "text": "She sits on the harbor bench every day from seven to five.",
+   "deep": false,
+   "how": "Harbor.",
+   "sources": []
+  },
+  "tamsin_2": {
+   "who": "tamsin",
+   "cat": "trait",
+   "text": "Her gull is called the Admiral.",
+   "deep": false,
+   "how": "Look at her shoulder.",
+   "sources": []
+  },
+  "tamsin_3": {
+   "who": "tamsin",
+   "cat": "trait",
+   "text": "Her rumors are unreliable, but sometimes the only true ones.",
+   "deep": false,
+   "how": "Listen, then check.",
+   "sources": []
+  },
+  "tamsin_4": {
+   "who": "tamsin",
+   "cat": "trait",
+   "text": "She knows the island's history and its messages in bottles.",
+   "deep": false,
+   "how": "Ask about the sea.",
+   "sources": []
+  },
+  "tamsin_like_1": {
+   "who": "tamsin",
+   "cat": "like",
+   "text": "Bread",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "tamsin_like_2": {
+   "who": "tamsin",
+   "cat": "like",
+   "text": "Pipe tobacco",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "tamsin_like_3": {
+   "who": "tamsin",
+   "cat": "like",
+   "text": "People who listen",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "tamsin_dislike_1": {
+   "who": "tamsin",
+   "cat": "dislike",
+   "text": "The breakwater",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "tamsin_dislike_2": {
+   "who": "tamsin",
+   "cat": "dislike",
+   "text": "Being hurried",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "tamsin_dislike_3": {
+   "who": "tamsin",
+   "cat": "dislike",
+   "text": "People who feed the Admiral chips",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "tamsin_secret": {
+   "who": "tamsin",
+   "cat": "secret",
+   "text": "All her wildest stories are true. (Act 1: hints only.)",
+   "deep": true,
+   "how": "",
+   "sources": []
+  },
+  "tamsin_habit": {
+   "who": "tamsin",
+   "cat": "habit",
+   "text": "consulting the Admiral",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "greta_1": {
+   "who": "greta",
+   "cat": "trait",
+   "text": "She sells and develops film: two days, for credits.",
+   "deep": false,
+   "how": "Holm Photographic.",
+   "sources": []
+  },
+  "greta_2": {
+   "who": "greta",
+   "cat": "trait",
+   "text": "She has taken the Academy's class photos for forty years.",
+   "deep": false,
+   "how": "Ask to see the archive.",
+   "sources": []
+  },
+  "greta_3": {
+   "who": "greta",
+   "cat": "trait",
+   "text": "Pippa is her protégée and her rival.",
+   "deep": false,
+   "how": "Mention Pippa.",
+   "sources": []
+  },
+  "greta_4": {
+   "who": "greta",
+   "cat": "trait",
+   "text": "She dislikes phones and flash.",
+   "deep": false,
+   "how": "Use a flash.",
+   "sources": []
+  },
+  "greta_like_1": {
+   "who": "greta",
+   "cat": "like",
+   "text": "Film",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "greta_like_2": {
+   "who": "greta",
+   "cat": "like",
+   "text": "Shadows",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "greta_like_3": {
+   "who": "greta",
+   "cat": "like",
+   "text": "Pippa",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "greta_dislike_1": {
+   "who": "greta",
+   "cat": "dislike",
+   "text": "Phones",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "greta_dislike_2": {
+   "who": "greta",
+   "cat": "dislike",
+   "text": "Flash",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "greta_dislike_3": {
+   "who": "greta",
+   "cat": "dislike",
+   "text": "Fingerprints on negatives",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "greta_secret": {
+   "who": "greta",
+   "cat": "secret",
+   "text": "One year is missing from her archive. She says it 'burned'.",
+   "deep": true,
+   "how": "",
+   "sources": []
+  },
+  "greta_habit": {
+   "who": "greta",
+   "cat": "habit",
+   "text": "holding something up to the light before speaking",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "greta_deck": {
+   "who": "greta",
+   "cat": "deck",
+   "text": "Plays Darkroom (shadows, light and a camera that catches reactions).",
+   "deep": false,
+   "how": "Deck talk (flag deck_known_greta).",
+   "sources": []
+  },
+  "marisol_1": {
+   "who": "marisol",
+   "cat": "trait",
+   "text": "The Noodle Bar is open from six in the evening until one in the morning.",
+   "deep": false,
+   "how": "Noodle Bar, late.",
+   "sources": []
+  },
+  "marisol_2": {
+   "who": "marisol",
+   "cat": "trait",
+   "text": "She lets broke students run a tab.",
+   "deep": false,
+   "how": "Be broke.",
+   "sources": []
+  },
+  "marisol_3": {
+   "who": "marisol",
+   "cat": "trait",
+   "text": "She and Mama Odalys have been friends for decades.",
+   "deep": false,
+   "how": "Mention Mama.",
+   "sources": []
+  },
+  "marisol_4": {
+   "who": "marisol",
+   "cat": "trait",
+   "text": "She hears the rumors after midnight.",
+   "deep": false,
+   "how": "Eat late.",
+   "sources": []
+  },
+  "marisol_like_1": {
+   "who": "marisol",
+   "cat": "like",
+   "text": "Mama Odalys",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "marisol_like_2": {
+   "who": "marisol",
+   "cat": "like",
+   "text": "Tobias, who eats like someone counting meals",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "marisol_like_3": {
+   "who": "marisol",
+   "cat": "like",
+   "text": "Clean bowls",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "marisol_dislike_1": {
+   "who": "marisol",
+   "cat": "dislike",
+   "text": "People who leave food",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "marisol_dislike_2": {
+   "who": "marisol",
+   "cat": "dislike",
+   "text": "László at her counter",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "marisol_dislike_3": {
+   "who": "marisol",
+   "cat": "dislike",
+   "text": "Instant noodles",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "marisol_secret": {
+   "who": "marisol",
+   "cat": "secret",
+   "text": "As a young woman she was a card shark at the harbor and took László's first deck off him across a harbor table. She still plays it.",
+   "deep": true,
+   "how": "",
+   "sources": []
+  },
+  "marisol_habit": {
+   "who": "marisol",
+   "cat": "habit",
+   "text": "pointing with the ladle",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "marisol_deck": {
+   "who": "marisol",
+   "cat": "deck",
+   "text": "Plays Bloody King Zi (a ruthless old Spell deck under a blood-red Area).",
+   "deep": false,
+   "how": "Deck talk (flag deck_known_marisol).",
+   "sources": []
   },
   "rowan_x_wildcard": {
    "who": "rowan",
@@ -107932,6 +111460,202 @@
    "from": 0,
    "label": "rivals",
    "text": "His nemesis, he says. He has asked her for a game at every nationals and never won; next year he has to play in her category. She has not noticed any of this.",
+   "public": true
+  },
+  "ines>ravi": {
+   "v": 1,
+   "from": 0,
+   "label": "colleagues",
+   "text": "Her weekend help: good with milk foam, bad with the truth.",
+   "public": true
+  },
+  "ravi>ines": {
+   "v": 1,
+   "from": 0,
+   "label": "colleagues",
+   "text": "The boss. She knows which of his rumors are false and lets him sell them anyway.",
+   "public": true
+  },
+  "aurele>tinka": {
+   "v": 2,
+   "from": 0,
+   "label": "mentor",
+   "text": "His apprentice. He would never tell her she is the best hatmaker he has trained.",
+   "public": true
+  },
+  "tinka>aurele": {
+   "v": 2,
+   "from": 0,
+   "label": "protégé",
+   "text": "Her boss. He says no first, every time.",
+   "public": true
+  },
+  "proprietor>silas": {
+   "v": 2,
+   "from": 0,
+   "label": "friends",
+   "text": "Forty years of nodding to each other. Neither has ever asked the other a personal question.",
+   "public": true
+  },
+  "yusuf>camille": {
+   "v": 2,
+   "from": 0,
+   "label": "friends",
+   "text": "Friends, and at war about chamomile. He supplies her infirmary and checks her orders twice.",
+   "public": true
+  },
+  "clementine>cati": {
+   "v": 2,
+   "from": 0,
+   "label": "friends",
+   "text": "The only reliable person under sixty. Counts the parcels twice.",
+   "public": true
+  },
+  "leo>luz": {
+   "v": 4,
+   "from": 0,
+   "label": "family",
+   "text": "His twin. She finishes his sentences, mostly wrong.",
+   "public": true
+  },
+  "luz>leo": {
+   "v": 4,
+   "from": 0,
+   "label": "family",
+   "text": "Her twin. She is older by four minutes and reminds him.",
+   "public": true
+  },
+  "ola>odalys": {
+   "v": 2,
+   "from": 0,
+   "label": "friends",
+   "text": "Still eats at the Commons on Sundays when she can. Mama sets her a place.",
+   "public": true
+  },
+  "tomasz>ezekiel": {
+   "v": 2,
+   "from": 0,
+   "label": "friends",
+   "text": "The sexton leaves the church unlocked for him at night and never mentions it.",
+   "public": false
+  },
+  "hob>silas": {
+   "v": 2,
+   "from": 0,
+   "label": "friends",
+   "text": "Grieve knows the truth about the eye and has never told it.",
+   "public": false
+  },
+  "ada>bess": {
+   "v": 4,
+   "from": 0,
+   "label": "family",
+   "text": "Sister.",
+   "public": true
+  },
+  "ada>constance": {
+   "v": 4,
+   "from": 0,
+   "label": "family",
+   "text": "Eldest sister. Won something once; Ada keeps track.",
+   "public": true
+  },
+  "bess>ada": {
+   "v": 4,
+   "from": 0,
+   "label": "family",
+   "text": "Little sister.",
+   "public": true
+  },
+  "bess>constance": {
+   "v": 4,
+   "from": 0,
+   "label": "family",
+   "text": "Big sister. Taught her to play, lost every game since.",
+   "public": true
+  },
+  "constance>ada": {
+   "v": 4,
+   "from": 0,
+   "label": "family",
+   "text": "Youngest sister.",
+   "public": true
+  },
+  "constance>bess": {
+   "v": 4,
+   "from": 0,
+   "label": "family",
+   "text": "Middle sister. Taught her the game.",
+   "public": true
+  },
+  "imogen>abel": {
+   "v": -1,
+   "from": 0,
+   "label": "exes",
+   "text": "Engaged once. He ended it from the ferry, by megaphone. She tells it differently.",
+   "public": true
+  },
+  "fergus>rosalind": {
+   "v": 4,
+   "from": 0,
+   "label": "family",
+   "text": "His wife. The stair leans; she says it has character.",
+   "public": true
+  },
+  "rosalind>fergus": {
+   "v": 4,
+   "from": 0,
+   "label": "family",
+   "text": "Her husband. She lets him tell the stories and fixes the numbers.",
+   "public": true
+  },
+  "gus>wynn": {
+   "v": 1,
+   "from": 0,
+   "label": "colleagues",
+   "text": "His prize-counter kid. Pays him to win the odd plush; it keeps the claw popular.",
+   "public": false
+  },
+  "wynn>gus": {
+   "v": 1,
+   "from": 0,
+   "label": "colleagues",
+   "text": "The boss. Builds the machines; Wynn keeps them liked.",
+   "public": true
+  },
+  "enzo>mika": {
+   "v": -1,
+   "from": 0,
+   "label": "rivals",
+   "text": "The competition. She knows her prices; he respects that.",
+   "public": true
+  },
+  "hamish>josie": {
+   "v": 2,
+   "from": 0,
+   "label": "friends",
+   "text": "Like an aunt. She lets him experiment and fires him once a month, affectionately.",
+   "public": true
+  },
+  "laszlo>josie": {
+   "v": 1,
+   "from": 0,
+   "label": "owes",
+   "text": "He owes her more than he can count. She lets him play it off, at her table, on her terms.",
+   "public": true
+  },
+  "marisol>odalys": {
+   "v": 2,
+   "from": 0,
+   "label": "friends",
+   "text": "Friends for decades. Odalys feeds them at six, Marisol at eleven.",
+   "public": true
+  },
+  "marisol>laszlo": {
+   "v": -1,
+   "from": 0,
+   "label": "rivals",
+   "text": "She took his first deck off him. He has never asked for it back.",
    "public": true
   }
  },
