@@ -124,4 +124,6 @@ def frame(i, nur=None):
 
 
 if __name__ == '__main__':
-    K.abschluss(sz, frame, N, MS, 'Minocrete War Counselor', 'minocrete-war-counselor', K.vorschau_pfad())
+    # faceX = Mitte ZWISCHEN DEN AUGEN (Augen x 41 und x 45–46, Nase x 42–45 → 44,0 in Frame-Pixeln; in allen 48 Frames gleich), nicht die
+    # Frame-Mitte (29): die waagerecht vorgestreckte Axt ragt weit nach links und schob die Figur sonst nach rechts aus der Kartenmitte (Al, 5.12.2026).
+    K.abschluss(sz, frame, N, MS, 'Minocrete War Counselor', 'minocrete-war-counselor', K.vorschau_pfad(), extra={'faceX': 44.0})
