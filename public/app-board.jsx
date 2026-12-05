@@ -63371,7 +63371,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
             </div>
             <div style={{ display: 'flex', flexDirection: isPuzzleMode || isBestOf ? 'column' : 'row', gap: 10, alignItems: 'center', justifyContent: 'center' }}>
               {isPuzzleMode ? (<>
-                <button className="btn" style={{ padding: '10px 28px', fontSize: 13, width: 220, borderColor: 'var(--accent)', color: 'var(--accent)' }} onClick={handleRetry}>🔄 Retry</button>
+                {!gameState.academyPuzzle && <button className="btn" style={{ padding: '10px 28px', fontSize: 13, width: 220, borderColor: 'var(--accent)', color: 'var(--accent)' }} onClick={handleRetry}>🔄 Retry</button>}
                 <button className="btn btn-danger" style={{ padding: '10px 28px', fontSize: 13, width: 220 }} onClick={() => {
                   showTextBox(null);
                   setShowSurrender(false);
@@ -64943,17 +64943,18 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
             vorn={<>{finalTutorialCleared && <TutorialFinaleFeuerwerk />}{finaleSchwarz && <div className="finale-schwarz" />}</>}>
             {result.puzzleResult === 'success' ? (
               <button className="btn" style={{ padding: '12px 32px', fontSize: 14, borderColor: '#fad54a', color: '#fad54a' }} onClick={handleResultLeave}>
-                {finalTutorialCleared ? '→ CONTINUE' : result.isTutorial ? '← RETURN TO TUTORIAL' : '← RETURN TO PUZZLE'}
+                {finalTutorialCleared ? '→ CONTINUE' : result.isTutorial ? '← RETURN TO TUTORIAL' : gameState.academyPuzzle ? '← BACK TO THE ARCADE' : '← RETURN TO PUZZLE'}
               </button>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10, alignItems: 'center' }}>
-                <button className="btn" style={{ padding: '10px 28px', fontSize: 13, width: 220, borderColor: 'var(--accent)', color: 'var(--accent)' }}
+                {/* Academy-Automat (Coin-Op Cove): jeder Versuch kostet in der Academy eine Münze, darum kein Retry hier */}
+                {!gameState.academyPuzzle && <button className="btn" style={{ padding: '10px 28px', fontSize: 13, width: 220, borderColor: 'var(--accent)', color: 'var(--accent)' }}
                   onClick={() => { if (window.stopSFX) { window.stopSFX('victory'); window.stopSFX('defeat'); } if (result?.isTutorial) window._ppTutorialRetry = true; socket.emit('retry_puzzle', { roomId: gameState.roomId }); }}>
                   🔄 Retry
-                </button>
+                </button>}
                 <button className="btn btn-danger" style={{ padding: '10px 28px', fontSize: 13, width: 220 }}
                   onClick={() => { if (window.stopSFX) { window.stopSFX('victory'); window.stopSFX('defeat'); } if (result?.isTutorial) window._tutorialGaveUp = true; onLeave(); }}>
-                  ✕ Give Up
+                  {gameState.academyPuzzle ? '← Back to the arcade' : '✕ Give Up'}
                 </button>
               </div>
             )}

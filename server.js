@@ -6972,6 +6972,7 @@ function sendGameState(room, playerIdx, extra) {
     turn: gs.turn, activePlayer: gs.activePlayer, currentPhase: gs.currentPhase || 0,
     result: gs.result || null, rematchRequests: gs.rematchRequests || [],
     isPuzzle: gs.isPuzzle || false,
+    academyPuzzle: gs.academyPuzzle || null,
     skillTest: skillTest.publicState(gs, room.engine),   // Skill Test: Round, Reihenfolge, erschöpfte Akteure …
     isTutorial: gs.isTutorial || false,
     // Kampagnen-Duell: das Kampffeld blendet damit Deck-Auswahl und
@@ -7855,6 +7856,7 @@ function sendSpectatorGameState(room) {
     turn: gs.turn, activePlayer: gs.activePlayer, currentPhase: gs.currentPhase || 0,
     result: gs.result || null, rematchRequests: gs.rematchRequests || [],
     isPuzzle: gs.isPuzzle || false,
+    academyPuzzle: gs.academyPuzzle || null,
     skillTest: skillTest.publicState(gs, room.engine),   // Skill Test: Round, Reihenfolge, erschöpfte Akteure …
     isTutorial: gs.isTutorial || false,
     // Kampagnen-Duell: das Kampffeld blendet damit Deck-Auswahl und
@@ -19267,6 +19269,9 @@ io.on('connection', (socket) => {
       p1.cardback = liveShopRef(usr.cardback, 'sleeves');
     }
 
+    // Pixel Academy (Coin-Op Cove): der Spieler sitzt als seine Figur am Automaten
+    if (opts.academyName) p0.username = opts.academyName;
+    if (opts.academyAvatar) p0.avatar = opts.academyAvatar;
     const gs = {
       players: [p0, p1],
       areaZones: (puzzleData.areaZones || [[], []]).map(az => [...(az || [])]),
@@ -19277,6 +19282,7 @@ io.on('connection', (socket) => {
       isTutorial: opts.isTutorial || false,
       _puzzleAttemptId: opts.puzzleAttemptId || null,
       _puzzleDifficulty: opts.puzzleDifficulty || null,
+      academyPuzzle: opts.academyPuzzle || null,   // Pixel Academy, Coin-Op Cove: Kennung des Automaten (kein SC, kein Retry)
       _puzzleRawData: JSON.parse(JSON.stringify(puzzleData)),
       _gameStartTime: Date.now(),
       _playerIPs: [getSocketIP(socket), 'cpu'],
@@ -20112,6 +20118,28 @@ io.on('connection', (socket) => {
         });
       } catch (err) {
         console.error('[Puzzle] start_puzzle_attempt error:', err.message, err.stack);
+        socket.emit('puzzle_error', 'Failed to load puzzle: ' + err.message);
+      }
+    })();
+  });
+
+  // Pixel Academy, Coin-Op Cove (academy/src/arcade.js): Rätsel-Automat. Die Puzzles liegen verschlüsselt unter data/academy-puzzles/<id>.json
+  // (s<Set>_<Platz> oder corner); der Versuch kostet in der Academy 1 SC, die Auszahlung macht die Academy selbst — hier gibt es kein SC.
+  socket.on('start_academy_puzzle', ({ puzzleId, playerName, playerAvatar } = {}) => {
+    if (!currentUser) return;
+    if (activeGames.has(currentUser.userId)) { socket.emit('puzzle_error', 'Already in a game'); return; }
+    (async () => {
+      try {
+        if (typeof puzzleId !== 'string' || !/^(s[1-9][0-9]?_[1-9]|corner)$/.test(puzzleId)) { socket.emit('puzzle_error', 'Puzzle not found'); return; }
+        const filePath = path.join(__dirname, 'data', 'academy-puzzles', puzzleId + '.json');
+        if (!fs.existsSync(filePath)) { socket.emit('puzzle_error', 'Puzzle not found'); return; }
+        const raw = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
+        const nm = String(playerName || '').replace(/[<>&"]/g, '').trim().slice(0, 30);
+        const pa = String(playerAvatar || '');
+        await createPuzzleGame(decryptPuzzle(raw.data), { academyPuzzle: puzzleId, academyName: nm || null,
+          academyAvatar: /^data:image\/png;base64,[A-Za-z0-9+/=]{16,24000}$/.test(pa) ? pa : null });
+      } catch (err) {
+        console.error('[Puzzle] start_academy_puzzle error:', err.message);
         socket.emit('puzzle_error', 'Failed to load puzzle: ' + err.message);
       }
     })();
@@ -22156,6 +22184,7 @@ io.on('connection', (socket) => {
     if (!activeRoomId) return;
     const room = rooms.get(activeRoomId);
     if (!room?.gameState || room.type !== 'puzzle') return;
+    if (room.gameState.academyPuzzle) return;   // Academy-Automat: jeder Versuch kostet in der Academy eine Münze
 
     const gs = room.gameState;
     const puzzleData = gs._puzzleRawData;
