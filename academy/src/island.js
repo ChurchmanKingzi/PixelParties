@@ -223,7 +223,8 @@
   // Die Trial Domes innen (Autor: in den Placements spielen ALLE gleichzeitig, Schweizer System über alle Wohnheime): je Dome
   // zehn Duelltische in zwei Reihen zu fünf, Gänge dazwischen, Bildschirm (i_pairscreen; davor die Stelle „The screen“, 47) und Konsolen an der Rückwand, Scheinwerfer, Bänke an den
   // Seiten, der Stuhl der Schiedsrichterin vorn. Dome 2 hat in der Mitte der vorderen Reihe den Feature-Tisch auf einem Teppich.
-  // DOME_TABLES: linke Kachel x und Zeile y jedes Tisches (3 breit); Spieler stehen links (x-1, y) und rechts (x+3, y).
+  // DOME_TABLES: linke Kachel x und Zeile y jedes Tisches (i_duel: 2 Zellen, 46 px breit, mittig über x..x+1 gezeichnet); Spieler stehen
+  // links (x-1, y) und rechts (x+2, y) — beide gleich weit vom Tischrand (x+3 stand eine Kachel zu weit rechts).
   const DOME_TABLES = [3, 9, 15, 21, 27].flatMap(x => [[x, 7], [x, 13]]);
   function dome(D, feature, seed) {
     return room(D, 33, 21, 'white', 'f_stone', seed, R => {
