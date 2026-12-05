@@ -8431,6 +8431,19 @@ async function puzzleEndGame(room, winnerIdx, reason) {
 // Singleplayer CPU battle end — no Elo/ranked/hero stats writes, mirrors puzzleEndGame's
 // minimal pattern. The human earns a small SC reward on a non-surrender win, gated by
 // light anti-farm guards (min turns + min cards played).
+// Aufgabe/Verlassen in einer Solo-Partie (CPU-Duell, Kampagne, Training): ueber das Spielende
+// beenden, das der Raum selbst gesetzt hat (`engine.onGameOver` → endCpuBattle bzw. endCampaignBattle).
+// Nie `endGame`: das bucht Elo-/Helden-/Verlaufsstatistik fuer BEIDE Seiten, und fuer die CPU (kein
+// Konto, `cpu-sp-…`) scheiterte `hero_stats` am Fremdschluessel → kein Ergebnis beim Spieler (5.12.2026).
+// Liefert false, wenn der Raum keine Solo-Partie ist.
+function soloPartieBeenden(room, winnerIdx, reason) {
+  if (room?.type !== 'singleplayer') return false;
+  const ende = room.engine?.onGameOver;
+  if (typeof ende === 'function') ende(room, winnerIdx, reason);
+  else endCpuBattle(room, winnerIdx, reason);
+  return true;
+}
+
 function endCpuBattle(room, winnerIdx, reason) {
   const gs = room.gameState;
   if (!gs || gs.result) return;
@@ -17764,7 +17777,7 @@ io.on('connection', (socket) => {
           // sets gs.result and sends a final game_state; the room stays alive
           // until the user explicitly rematches (rematch_cpu_battle) or
           // leaves (post-result leave_game, handled below).
-          endCpuBattle(room, winnerIdx, 'surrender');
+          soloPartieBeenden(room, winnerIdx, 'surrender');   // Kampagne → endCampaignBattle
         }
         else await endGame(room, winnerIdx, 'surrender');
       }
@@ -18978,6 +18991,7 @@ io.on('connection', (socket) => {
     if (room.skillTest) { await skillTest.surrender(room, pi, skillTestHost); return; }   // Skill Test: nur dieser Sitz scheidet aus
     const winnerIdx = pi === 0 ? 1 : 0;
     if (room.type === 'puzzle') { puzzleEndGame(room, winnerIdx, 'surrender'); return; }
+    if (soloPartieBeenden(room, winnerIdx, 'surrender')) return;
     await endGame(room, winnerIdx, 'surrender');
   });
 
@@ -18989,6 +19003,8 @@ io.on('connection', (socket) => {
     if (pi < 0) return;
     if (room.skillTest) { await skillTest.surrender(room, pi, skillTestHost); return; }
     const winnerIdx = pi === 0 ? 1 : 0;
+    if (room.type === 'puzzle') { if (!room.gameState.result) puzzleEndGame(room, winnerIdx, 'surrender'); return; }
+    if (room.type === 'singleplayer') { if (!room.gameState.result) soloPartieBeenden(room, winnerIdx, 'surrender'); return; }
     // Satz beenden. Mitten im Spiel: das laufende Spiel zaehlt als Sieg des
     // Gegners und beendet den Satz; zwischen zwei Spielen: nur den Satz
     // beenden (siehe `endGame`). Der Satzstand wird nicht mehr vorab
