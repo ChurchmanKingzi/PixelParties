@@ -5826,5 +5826,9 @@
 "Jack, the Crooked Killer": {
 "id": "Jack_the_Crooked_Killer",
 "kind": "a"
+},
+"Loot the Princess": {
+"id": "Loot_the_Princess",
+"kind": "a"
 }
 }

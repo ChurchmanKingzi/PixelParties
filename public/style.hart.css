@@ -1,4 +1,4 @@
-/* PP-HART-GEBACKEN e9a6294d4b61719d — ERZEUGT von scripts/hart/build-css.js aus style.css (pixel-hart.js vorab angewandt) — nicht von Hand ändern. */
+/* PP-HART-GEBACKEN 366614e3f773edcb — ERZEUGT von scripts/hart/build-css.js aus style.css (pixel-hart.js vorab angewandt) — nicht von Hand ändern. */
 .pp-hart-gebacken { --pp-hart: 1; }
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&display=swap');
 
@@ -9792,7 +9792,7 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * {
 /* ── KAMPFFELD (app-fx-55): Zonenrahmen in Zonenfarben ─────────────────────────────────────────────────────────────
    Solange ein Feld den Boden stellt (`data-bf="<id>"` an `.game-board`, gesetzt von PpFx55Feld), tragen die Zonen ihren Rahmen deckend (2 px) in ihrer Zonenfarbe — die Farben der
    Regeln oben, auf den dunklen Feldern in helleren Palettentönen derselben Farbe (Kontrast zum Boden ≥ 3). Ohne Feld bleibt das Brett wie es war. Eine Variable je Zonenart;
-   Targeting-/Highlight-Zustände gewinnen weiter (`.board-zone-play-target` mit !important, Box-Shadows, `.attach-pick-target`). Das Dojo (hell, Tutorial) bekommt eine harte
+   Targeting-/Highlight-Zustände gewinnen weiter (`.board-zone-play-target` mit !important, Box-Shadows, `.attach-pick-target`). Das Dojo (hell, Tutorial) und der Gladiatoren-Sand (hell) bekommen eine harte
    1-px-Außenkontur in #08060c. Island-Zonen setzen ihren Rahmen selbst mit !important, deshalb dort ebenso. */
 .game-board[data-bf] {
   --zr-hero: #b278ed; --zr-ability: #6d9bf8; --zr-support: #e3ce36; --zr-surprise: #fe5154; --zr-island: #3ddc57;
@@ -9808,7 +9808,7 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * {
 .game-board[data-bf] .board-zone-deleted { border-color: var(--zr-deleted); }
 .game-board[data-bf] .board-zone-deck { border-color: var(--zr-deck); }
 .game-board[data-bf] .board-zone-potion { border-color: var(--zr-potion); }
-.game-board[data-bf="dojo"] .board-zone:not(.attach-pick-target) { outline: 1px solid #08060c; }
+.game-board[data-bf="dojo"] .board-zone:not(.attach-pick-target), .game-board[data-bf="sand"] .board-zone:not(.attach-pick-target) { outline: 1px solid #08060c; }
 
 /* ── STAPEL IM HANDMASS (v1235, Als Vorgabe 19.9.) ─────────────────
    Deck, Potion-Deck, Ablage und Gelöscht-Stapel tragen dieselbe
