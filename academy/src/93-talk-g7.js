@@ -1697,6 +1697,8 @@ scene("talk_vivienne_week2", {
     { text: "The ON AIR lamp is lit and the studio is packed for the Top Deck's season premiere. Ms. Laurent stands in the dark behind camera two, mouthing every line half a second before Bex says it." },
     { say: "vivienne", text: "\"Shh. She's good, isn't she? Better than I was at her age. Don't you ever tell her I said that, darling, or I'll have to retire again.\" Her eyes don't leave the desk. \"Watch her hands, not the camera. That's where the show is.\"" },
     LEARN("vivienne_x_rates_bex", "bex_1"),
+    { say: "vivienne", text: "\"She opens every show with the same line from some old cartoon. 'Present day. Present time.'\" A sigh. \"I asked her once what it meant, darling. She told me for forty minutes. I've never asked again.\"" },
+    LEARN("bex_x_present_day", "bex_x_anime_refs"),
     { label: "done" },
     TIPSTEP("vivienne", "c", TPL.vivienne, ["topdeck"]),
     ...ENDR("vivienne", "talk_vivienne_week2", [{ t: "\"Darling.\" A finger to her lips, and a wink.", n: true }])

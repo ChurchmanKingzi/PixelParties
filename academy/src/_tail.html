@@ -657,6 +657,15 @@ function zoneSteps(){
   const say = zoneOpenCount(S) ? "Not yet. Mama said we'd get the rest of the island a piece at a time." : "Mama said campus only until Orientation's done.";
   return { ok: (m) => !shut.has(baseMap(m)), say };
 }
+// Taschengeld (Wunsch des Autors): montags ab Woche 2 (Tag 8, 15, …) 150 Smug Coins; die 150 zum Start sind das erste.
+// Tavita auf der Tour: „New slips go up Monday mornings, after the stipend.“ Einmal je Montag (vars.stipend_day), beim ersten freien Blick auf die Karte.
+const STIPEND = 150;
+function stipendNews(){
+  if (!S || busy || view !== 'map' || S.day < 8 || (S.day - 1) % 7 !== 0) return;
+  if ((S.vars || {}).stipend_day === S.day) return;
+  mutate(s => { s.vars.stipend_day = s.day; s.coins = (s.coins || 0) + STIPEND; });
+  try { sfx('shop_purchase', .5); toast('coin', '+' + STIPEND + ' SC', 'Weekly stipend'); } catch (e) {}
+}
 // Neu geöffnete Gebiete einmal ansagen (beim nächsten freien Blick auf die Karte). Alte Spielstände ab Tag 3 übernehmen den Stand still.
 function zoneNews(){
   if (!S || busy || view !== 'map') return;
@@ -797,11 +806,12 @@ async function initMap(){
       // Licht in Räumen am Abend und in der Nacht: es brennt, wo jemand ist (Leute im Raum oder Begleiter); ein leerer Raum
       // ist dunkel. STORY.ambient.lit(id, phase) kann das je Raum festlegen (true/false; undefined = diese Regel).
       roomLit: (id, ph) => { const v = STORY.ambient && STORY.ambient.lit ? STORY.ambient.lit(id, ph) : undefined; if (v !== undefined) return !!v; return !!(CMAP && (CMAP.people.some(p => p.map === id) || (CMAP.followers && CMAP.followers.length))); },
+      overlay: (...a) => { if (window.ppWeatherOverlay) window.ppWeatherOverlay(...a); },
       canEnter: (to, from) => !zoneBlocked(to, from) && !(STORY.ambient && STORY.ambient.blocked && STORY.ambient.blocked(to, from)),
       onTalk: (npc) => { if (DATA.followers[npc.id]) { if (view === 'map') { sfx('ui_prompt_open', .4); talkFollower(npc.id); } return; } const all = Object.entries(W.locations).flatMap(([lid, l]) => (l.objects || []).map(o => Object.assign({}, o, { at: lid }))); const o = all.find(x => x.id === npc.id); if (o && view === 'map') { sfx('ui_prompt_open', .4); talkTo(o); } },
     });
     CMAP.pause(true);
-    setInterval(() => { if (CMAP && S && CMAP.setTime) CMAP.setTime(mapPhase(S.minutes), view !== 'map'); if (CMAP && CMAP.relight) CMAP.relight(); if (view === 'map') { alertFrame ^= 1; refreshMapPeople(); zoneNews(); } }, 500);
+    setInterval(() => { if (CMAP && S && CMAP.setTime) CMAP.setTime(mapPhase(S.minutes), view !== 'map'); if (CMAP && CMAP.relight) CMAP.relight(); if (view === 'map') { alertFrame ^= 1; refreshMapPeople(); zoneNews(); stipendNews(); } }, 500);
   } catch (e) { console.warn('map failed', e); }
 }
 
@@ -1108,3 +1118,12 @@ function askName(){
 <script src="topbar-ui.js"></script>
 <script src="trinkets-ui.js"></script>
 <script src="cardgift-ui.js"></script>
+<script src="weather.js"></script>
+<script src="sprites-pal.js"></script>
+<script src="sprites-items.js"></script>
+<script src="sprites-trinkets.js"></script>
+<script src="sprites-bugs.js"></script>
+<script src="sprites-birds.js"></script>
+<script src="sprites-gifts-1.js"></script>
+<script src="sprites-gifts-2.js"></script>
+<script src="sprites-gifts-3.js"></script>

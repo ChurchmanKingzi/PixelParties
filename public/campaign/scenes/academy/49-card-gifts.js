@@ -1133,7 +1133,7 @@ Object.assign(DWL, {
   willas: { yes: "\"You? Ha! Go on, then. Don't cry when it's over by turn six.\"", no: "\"Not today, kid. Got my own mess to sort.\"",
     win: "\"Burned myself out.\" A grunt. Ninety seconds later: \"...That was good. Well played. Don't make a thing of it.\"", lose: "\"Over by the crisis phase. Told you.\"" },
   bex: { yes: "\"Breaking news: first-year challenges Calloway! Sit down, I'm commentating.\"", no: "\"Can't, I'm on air soon. Watch the show!\"",
-    win: "\"Headline: Calloway falls! Sources say she's fine about it.\"", lose: "\"Calloway wins, and the crowd — that's you — goes wild. Good game!\"" },
+    win: "\"Headline: Calloway falls! Forgot to believe in the heart of the cards. Sources say she's fine about it.\"", lose: "\"Calloway wins, and the crowd — that's you — goes wild! Looks like the Wildcard's blasting off again!\" A beat. \"Team Rocket? No? Good game anyway.\"" },
   ophelia: { yes: "\"Yes. One game. Don't talk during it.\"", no: "\"No. I'm busy.\"",
     win: "\"You won.\" Flat. \"I went a turn early. That was my mistake.\"", lose: "\"Armageddon.\" She stacks her cards. \"That's how it ends.\"" },
   cati: { yes: "\"A first-year with nerve! Sit, sit. I've got presents for you.\"", no: "\"Not now, sweetheart, I've got somewhere to be. Ask me tomorrow?\"",

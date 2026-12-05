@@ -2390,18 +2390,29 @@ TALK("willas", "week2", {
 
 
 // ══════════════════════ BEX ══════════════════════
+// Wetter (weather.js; Schnee und Hagel sind übernatürlich): nur mit Schutz, falls STORY.weather fehlt oder den Typ (noch) nicht kennt.
+// Bex' Anime-Referenzen (Bibel bex_10/bex_11, Fakten bex_x_anime_refs, bex_x_chat_gets_it, bex_x_snow_day in data/knowledge/k61.json)
+const BX_WX = (t) => (s) => typeof STORY.weather === "object" && STORY.weather.is(s, t);
 SMALL.bex = [
   SM(D2_, BE((s) => `"The Top Deck goes out Tuesdays and Fridays, half past six, live from the studio." ` + (s.day < 9 ? `"Season premiere's on the ninth. Doors at half six, on air at seven. Be an audience."` : `"Studio audience welcome. Clap when the light goes red."`))),
   SM(EVN_, BE((s) => { const e = EVNEXT(s); return `"BREAKING: ` + e.txt + `, ` + e.when + `. ` + CAP(e.det) + `." Off-mic: "That one's free, Storm."`; })),
   SM(AT_("ashton"), BE((s) => `"Beaumont-Lyle sighting: ` + WHERE(s, "ashton") + `." She taps a cat ear. "Chat tracks him like a weather system."`)),
   SM(D2_, BE(`"Chat's favorite question: where's the captain? Answer: not here." A grin. "If you want the team, they're in the Arena on weekdays at three. If you want her, so does everybody."`)),
   SM(null, BE(`"I've got eleven rumors and two facts this morning. The facts are boring. I'm running the rumors past Pilar for legal."`)),
-  SM(D2_, BE(`"Chat's got a poll running about you, Storm." She holds up a hand. "Don't ask what it's about. …Fine. It's about your hair."`))
+  SM(D2_, BE(`"Chat's got a poll running about you, Storm." She holds up a hand. "Don't ask what it's about. …Fine. It's about your hair."`)),
+  SM(D2_, BE(`"Ms. Laurent asked who my broadcasting influences are. I said the Medicine Seller from Mononoke: turns up, says almost nothing, and everybody tells him everything." A shrug. "Not the Ghibli one. Nobody ever knows the other one. I got a reading list."`), LEARN("bex_x_anime_refs")),
+  SM(D2_, BE(`"The holo-tables in the Arena glitched again. Little black smudge in the corner of the feed, eating the picture." She narrows her eyes. "Very Dennou Coil. If a kid in big glasses turns up hunting it, let her through."`),
+    ME(`"A kid in what?"`), BE(`"Tough crowd." Unbothered; she pops her gum. "My regulars would be screaming."`), LEARN("bex_x_anime_refs", "bex_x_chat_gets_it")),
+  SM((s) => s.day >= 8 && s.day <= 10, BE(`"Countersign deadline's got half the Quad staring at the board like it owes them money." She pops her gum. "Very Paranoia Agent. Everybody waiting for a kid on golden skates to turn up and solve it for them with a bat."`), LEARN("bex_x_anime_refs")),
+  // Wetter: Schnee (ihr Deck heißt „Snow Day“) und Hagel
+  SM(BX_WX("snow"), BE(`"Snow. On a volcano. Out of nowhere." She turns to you slowly, deadly serious. "Oh no. I've seen this before. Next we all get swept up into the Digital World." A beat. "Dibs on the bird."`), LEARN("bex_x_anime_refs", "bex_x_snow_day")),
+  SM(BX_WX("snow"), BE(`"If the ferry's late tonight because of snow, somebody's going to sit in the waiting room at the pier till midnight with a lunch going cold." A happy, wrecked sigh. "I've seen 5 Centimeters per Second. I'm not okay. I'm also thrilled."`), LEARN("bex_x_anime_refs", "bex_x_snow_day")),
+  SM(BX_WX("hail"), BE(`"Hail. Proper hail, the size of dice." She ducks under the nearest awning, delighted. "All hail— no. Too easy. Chat would never forgive me." A pause. "…All hail Lelouch."`), LEARN("bex_x_anime_refs"))
 ];
 TALK("bex", "post_placement", {
   main: [
     N("Outside the Broadcast Studio, Bex Calloway talks into her cat-eared headset while walking a tight circle, the way some people pace and some people orbit."),
-    IF(W(3), BE(`"BREAKING: Wildcard goes three for three. Chat, he's not even pretending to be humble about it."`)),
+    IF(W(3), BE(`"BREAKING: Wildcard goes three for three. Chat says his power level's over nine thousand, and he's not even pretending to be humble about it."`)),
     Object.assign(LEARN("bex_habit"), { when: W(3) }),
     IF(W(2), BE(`"BREAKING: Wildcard goes two and one. Solid. Boring. Chat hates solid." To you, off the side of her mouth: "I love it."`)),
     IF(W(1), BE(`"BREAKING: Wildcard one and two. Chat's saying 'overrated'." Off the side of her mouth: "Chat says that about everyone on day one, Storm. It's a reflex."`)),
@@ -2437,6 +2448,10 @@ TALK("bex", "evening1", {
     N("On the steps of the Broadcast Studio, Bex sits with a laptop on her knees, her headset round her neck and a slice of cold pizza beside her, cutting today together: the ferry coming in, the Quad, the domes."),
     BE(`"Arrival-day package. Thirty-eight faces, three minutes, no reputations." She scrubs back and forth. "That's the fun bit. Next week they'll all have nicknames. Some of them will even be mine."`),
     LEARN("bex_2"),
+    BE(`"Thirty-eight strangers off a boat, and none of them knows what this place is yet." Fond. "Very Haibane Renmei. Somebody's getting a halo by Friday."`),
+    ME(`"Haibane what?"`),
+    BE(`"Never mind." Not remotely bothered. "Chat would've gotten that. Chat gets everything."`),
+    LEARN("bex_x_anime_refs", "bex_x_chat_gets_it"),
     BE(`"The kid from the Tower, three and nothing? Not going on air." Flat, final, not for discussion. "She's fourteen. She gets to be a person first. I've got rules too, Storm. I just don't print them."`),
     NOTE("bex", "Will not put Georgie on air: 'She's fourteen. She gets to be a person first.'"),
     LEARN("bex_x_protects_georgie"),
@@ -2489,6 +2504,10 @@ TALK("bex", "day2", {
 TALK("bex", "classes", {
   main: [
     BE(`"Ms. Laurent made me read the weather today. I made it sound like a scandal. 'Light winds from the west — and they're not alone.'"`),
+    IF(BX_WX("rain"), BE(`"And now it's raining, which wasn't in my script." She squints at the window. "Proper Totoro weather. If anything big and gray turns up at the cart stop, I'm lending it my umbrella and getting on the cat bus."`)),
+    IF(BX_WX("storm"), BE(`"And now there's thunder, which wasn't in my script." She points her pen at the black cloud piled over the point. "That's a Dragon's Nest, Storm. There's a floating castle in there. …No? Castle in the Sky? Chat would've gotten that."`)),
+    IF(BX_WX("fog"), BE(`"And now there's fog, which wasn't in my script." She peers into the white. "Very Mushishi. Any minute a man with one green eye walks out of it and explains that it's alive."`)),
+    Object.assign(LEARN("bex_x_anime_refs"), { when: (s) => BX_WX("rain")(s) || BX_WX("storm")(s) || BX_WX("fog")(s) }),
     BE(`"Casting's the only class where shouting is the homework." She taps a cat ear. "First-years keep asking if I'll commentate their ranked games. Babe, I commentate everything. That's the whole problem."`),
     { choice: [
       OPT(`"Do me a commentary, then."`, [
@@ -2521,6 +2540,8 @@ TALK("bex", "club_fair", {
     BE(`"Crew shifts! Camera, cables, running for coffee! Glamour, babe, pure glamour!" She hops down. "Storm! Come to sign up? No. You're talent, not crew. I can tell by the shoes."`),
     IF(MET_("jessica"), BE(`"Your Miss Montclair turned me down for a segment. Politely. Like a duchess returning a gift." Delighted. "I'm going to get her. I've never wanted a booking so much."`)),
     Object.assign(LEARN("bex_x_wants_jessica"), { when: MET_("jessica") }),
+    BE(`"Look at them all, picking the club that decides their whole rose-colored campus life." A happy sigh. "Very Tatami Galaxy. Pick wrong and you get to do the year again." Nobody near the stall reacts. "…Chat knows what I mean."`),
+    LEARN("bex_x_anime_refs"),
     { choice: [
       OPT(`"Sign me up anyway."`, [
         BE(`"For what, cables?" She considers you. "…Fine. Crew shifts start at the premiere. Bring tape. Everyone forgets tape."`),
@@ -2528,12 +2549,13 @@ TALK("bex", "club_fair", {
         AFF("bex", 1, "Signed up for crew"),
         NOTE("bex", "Signed you up for crew shifts on the Top Deck, from the premiere on."), TELL("bex", "rowan_x_top_deck_crew")]),
       OPT(`"What's the best thing you've ever streamed?"`, [
-        BE(`"Two weeks on the summer circuit with a boy in a cravat." Instantly. "I dumped him live on air. Highest-rated segment of the year. He sent me a rose afterwards. A rose, Storm."`),
+        BE(`"Two weeks on the summer circuit with a boy in a cravat." Instantly. "I dumped him live on air. Highest-rated segment of the year. He sent me a rose afterwards. A rose, Storm. Full Tuxedo Mask. I kept waiting for it to stick in the doorframe."`),
         NOTE("bex", "Dated Ashton Beaumont-Lyle for two weeks on the summer circuit, and ended it live on air."),
         LEARN("bex_4"),
         REL("ashton", "bex")]),
       OPT(`"Which stall's winning?"`, [
         BE(`"Judge Circle for tidiness, theater for noise, swim squad for abs." She ticks them off. "And the Battle Team, who haven't got a stall, for most questions asked. Every red jacket on the Quad has asked me where they are."`),
+        BE(`"Chat calls the swim squad the Free! stall, by the way. I keep not explaining. Chat knows."`),
         BE(`"Answer's the same every time: the Great Arena, weekdays three to six. Stands are open. Go and look at them looking at you."`),
         { choice: [
         OPT("\"I might.\"", [BE("\"Do. Wave at the camera. It's always on.\"")]),
@@ -2550,7 +2572,7 @@ TALK("bex", "bonfire", {
     { choice: [
       OPT("Give her something harmless.", [
         N("You give her the marshmallow that caught fire and the second-year who shrieked about it."),
-        BE(`"Weak, but sourced. I'll take it."`),
+        BE(`"A flaming marshmallow. Very Calcifer." She types it anyway. "Weak, but sourced. I'll take it."`),
         AFF("bex", 1, "Brought me something sourced")]),
       OPT(`"Nothing's news tonight."`, [
         BE(`"Ooh. Loyalty to sources." Approvingly. "That's a good look on you, Storm. Annoying. But good."`),
@@ -2580,7 +2602,7 @@ TALK("bex", "town", {
         BE(`"Lanterns at six. I'll be at the fortune tent, asking Madame Oru to read my rivals' decks instead of mine." A grin. "She won't. I ask every time."`),
         { choice: [
         OPT("\"Maybe she won't read your deck because your fate's in your own hands.\"", [BE("\"Babe.\" She pats your arm, kindly, the way you would pat a fortune cookie. \"That one's free. Don't give it away to anyone else.\""), AFF("bex", -1, "Got philosophical at her"), LEARN("bex_dislike_7")]),
-        OPT("\"What does she read for you instead?\"", [BE("\"My palm. Says I'll travel.\" A snort. \"I live on an island. Bold call.\"")])] }]),
+        OPT("\"What does she read for you instead?\"", [BE("\"My palm. Says I'll travel.\" A snort. \"I live on an island. Bold call.\" Then, darkly: \"Unless she means a bathhouse for spirits. Then I'm not eating anything on the way in. Pigs, Storm. Pigs.\""), LEARN("bex_x_anime_refs")])] }]),
       OPT(`"Do you ever stop working?"`, [
         BE(`"Gossip is what other people do. I'm infrastructure." Then, unexpectedly, off-mic: "…No. Not really. It's fine. Infrastructure doesn't get tired."`),
         AFF("bex", 1, "Asked about me")])
@@ -2624,6 +2646,11 @@ TALK("bex", "week2", {
     IF((s) => s.day === 8, BE(`"Premiere tomorrow! Ladder predictions, ones to watch, rules quiz. I've written eleven jokes and two of them are legal."`)),
     IF((s) => s.day > 8, BE(`"The premiere went out! Ratings were great. I'm told I said 'Storm' eleven times." Not remotely sorry. "It's stuck, babe. You're Storm now."`)),
     IF((s) => s.day === 8, BE(`"Chat's already calling you Storm, by the way. I may have started that."`)),
+    // Wetter (übernatürlich): Schnee elektrisiert sie (Deck „Snow Day“), Hagel nicht weniger
+    IF(BX_WX("snow"), BE(`"Also, it's snowing. On a volcano." She holds out a palm and watches a flake sit there and not melt. "My deck has waited its whole life for this, Storm. This is Snow Day's bankai."`)),
+    Object.assign(LEARN("bex_x_anime_refs", "bex_x_snow_day"), { when: BX_WX("snow") }),
+    IF(BX_WX("hail"), BE(`"Also, it's hailing. Out of a clear sky, on a tropical island." She ducks under the nearest awning and does not sound sorry. "Somebody prayed at the wrong shrine. I've seen Weathering With You. I know how this goes."`)),
+    Object.assign(LEARN("bex_x_anime_refs"), { when: BX_WX("hail") }),
     NOTE("bex", "Gave you your nickname: 'Storm'. It stuck."),
     LEARN("rowan_x_storm", "bex_2"),
     TELL("bex", "rowan_x_storm"),
@@ -2632,7 +2659,8 @@ TALK("bex", "week2", {
         BE(`"Good, because it's done. My nicknames are like tattoos: permanent, and nobody asked."`),
         AFF("bex", 1, "Took the nickname well")]),
       OPT(`"Can I pick my own nickname?"`, [
-        BE(`"Nobody picks their own. That's the rule. The second you pick one, it's a brand, and brands are boring." A beat. "Storm's good, though. You're welcome."`)]),
+        BE(`"Nobody picks their own. That's the rule. You're not Naruto; you don't get to shout your own title at the whole village till it sticks." A beat. "Storm's good, though. You're welcome."`),
+        LEARN("bex_x_anime_refs")]),
       OPT(`"Honestly, Storm's a bit of a stupid nickname."`, [
         BE(`"Wow. Okay." A beat. "It's on four hundred screens, but okay." She types something and deletes it. "You can't un-ring a bell, Storm. You can only sound sulky about it."`),
         AFF("bex", -1, "Called the nickname stupid")])

@@ -192,6 +192,7 @@
     $('spk').hidden = false; $('spk').textContent = 'DUEL'; $('txt').className = '';
     $('txt').innerHTML = 'Duel vs. <strong>' + esc(shownName(id, step)) + '</strong>…';
     $('choices').innerHTML = ''; $('more').hidden = true;
+    window.ppDuelOn = true;   // weather.js: kein Regenrauschen unter dem Duell
     const result = await new Promise(res => {
       waiter = res;
       flush();
@@ -202,7 +203,7 @@
       const up = (S.npcDeckUp && S.npcDeckUp[id]) || null;
       send({ type: 'duel', duelId: step.duel, opponent: id, opponentName: shownName(id, step), avatar: avatarOf(id), deck: deckForServer(), playerName: pv + ' ' + pl, playerAvatar: me, opponentUp: up ? JSON.parse(JSON.stringify(up)) : null, arena: arenaFuer(step) });
     });
-    duelEndedAt = Date.now();
+    duelEndedAt = Date.now(); window.ppDuelOn = false;
     resendMusic();
     if (result.error) await say({ text: 'The duel could not start: ' + result.error });
     return !!result.won;
