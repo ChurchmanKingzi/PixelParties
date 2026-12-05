@@ -6,7 +6,7 @@
 // Das Skript hängt sich nur über einen MutationObserver an #conv (style → gezeigte Bilddatei, hidden → Gespräch sichtbar);
 // _tail.html ruft nichts auf. Auf der Karte (conv versteckt) und bei Bildern ohne Eintrag in BG steht der Takt still.
 //
-// Grafik (CLAUDE.md): Pixelart im Raster des Bildes, Bewegung in ganzen Pixeln, ruhiger Takt (8 Bilder/s), kein Alpha —
+// Grafik (CLAUDE.md): Pixelart im Raster des Bildes, Bewegung in ganzen Pixeln, ruhiger Takt (15 Bilder/s), kein Alpha —
 // Rauch löst sich über das 4×4-Bayer-Raster auf. Farben: feste Rampen aus data/palette.json je Tageszeit (Tag / Abend /
 // Nacht, aus der Endung der Bilddatei) bzw. direkt aus dem gezeigten Bild gelesen (Kielwasser, Zifferblatt-Erkennung).
 // Die gemalten Zeiger sind aus den PNGs (alle Fassungen) entfernt; die Zeiger hier werden nur auf Pixel in den Farben des
@@ -29,7 +29,7 @@
 //   tod:    'n' | 'k'   Bild ist von Haus aus Nacht/Abend (keine Fassungen)
 (function () {
   'use strict';
-  const W = 640, H = 360, TICK = 125;
+  const W = 640, H = 360, TICK = 66, Q = 125 / TICK;   // 15 Bilder/s; alle Raten und Geschwindigkeiten sind je 125 ms angegeben und werden durch Q geteilt
   const B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
   // Farbrampen (jung → alt) je Art und Tageszeit d/k/n; alles Palettenfarben
   const RAMP = {
@@ -118,13 +118,13 @@
     // ── Brunnen, Wasserstrahl, Wasserfall ──
     spectral_lobby: { water: [{ t: 'fall', x: 297, y0: 181, y1: 209, w: 5 }, { t: 'fall', x: 338, y0: 181, y1: 209, w: 5 },
       { t: 'rings', x: 299, y: 212, rx: 9 }, { t: 'rings', x: 340, y: 212, rx: 9 }, { t: 'glit', box: [268, 206, 364, 224], n: 5 }] },
-    waterfall: { water: [{ t: 'sheet', box: [316, 10, 394, 214], foam: 196 }, { t: 'rings', x: 355, y: 216, rx: 46, every: 9 }, { t: 'glit', box: [290, 205, 420, 232], n: 6 }] },
+    waterfall: { water: [{ t: 'wfall', x0: 354.5, x1: 352, y0: 20, y1: 213, w0: 17, w1: 27 }, { t: 'rings', x: 352, y: 224, rx: 52, every: 9 }, { t: 'glit', box: [290, 214, 420, 236], n: 6 }] },
     // ── Heiße Quellen, Bad, Kratersee ──
     hot_springs: { em: [
-      { t: 'steam', x: 88, y: 262, w: 150, h: 14, rate: .14, life: 44, size: 4, rise: .5 },
-      { t: 'steam', x: 205, y: 236, w: 130, h: 10, rate: .12, life: 40, size: 3, rise: .42 },
-      { t: 'steam', x: 320, y: 211, w: 110, h: 7, rate: .1, life: 36, size: 2, rise: .34 },
-      { t: 'steam', x: 425, y: 192, w: 80, h: 5, rate: .08, life: 32, size: 1, rise: .26 }] },
+      { t: 'steam', x: 88, y: 262, w: 150, h: 14, rate: .26, life: 44, size: 4, rise: .5 },
+      { t: 'steam', x: 205, y: 236, w: 130, h: 10, rate: .22, life: 40, size: 3, rise: .42 },
+      { t: 'steam', x: 320, y: 211, w: 110, h: 7, rate: .18, life: 36, size: 2, rise: .34 },
+      { t: 'steam', x: 425, y: 192, w: 80, h: 5, rate: .14, life: 32, size: 1, rise: .26 }] },
     spa: { water: [{ t: 'fall', x: 155, y0: 164, y1: 200, w: 3 }, { t: 'rings', x: 156, y: 202, rx: 12, every: 7 }], em: [
       { t: 'steam', x: 150, y: 262, w: 200, h: 80, in: 1, rate: .2, life: 44, size: 4, rise: .45 },
       { t: 'steam', x: 506, y: 178, w: 30, h: 3, in: 1, rate: .06, life: 30 },
@@ -219,13 +219,13 @@
   function spawnWisp(e, k) {
     const sz = e.size != null ? e.size : k.size;
     cur.wisps.push({ e, k, x: Math.round(e.x + ((e.w || 0) ? (Math.random() - .5) * e.w : 0)), y: Math.round(e.y + ((e.h || 0) ? (Math.random() - .5) * e.h : 0)),
-      a: 0, life: Math.round((e.life || k.life) * (.8 + Math.random() * .4)), len: 5 + sz * 3 + Math.floor(Math.random() * (3 + sz * 2)),
+      a: 0, life: Math.round((e.life || k.life) * Q * (.8 + Math.random() * .4)), len: 5 + sz * 3 + Math.floor(Math.random() * (3 + sz * 2)),
       amp: .8 + sz * .5 + Math.random() * .8, ph: Math.random() * 6.28, fq: .22 + Math.random() * .12, s: .8 + Math.random() * .4 });
   }
   function spawn(e, k) {
     if (e.t === 'steam') { spawnWisp(e, k); return; }
     const p = { e, k, x: e.x + ((e.w || 0) ? (Math.random() - .5) * e.w : 0), y: e.y + ((e.h || 0) ? (Math.random() - .5) * e.h : 0),
-      a: 0, life: Math.round((e.life || k.life) * (.75 + Math.random() * .5)), ph: Math.random() * 6.28, s: .7 + Math.random() * .6,
+      a: 0, life: Math.round((e.life || k.life) * Q * (.75 + Math.random() * .5)), ph: Math.random() * 6.28, s: .7 + Math.random() * .6,
       top: Math.random() < .6 ? (e.size != null ? e.size : k.size) : Math.max(0, (e.size != null ? e.size : k.size) - 1) };
     if (k.R) { p.R = (e.R || k.R) * (.75 + Math.random() * .4); p.r0 = e.r0 != null ? e.r0 : k.r0; }
     cur.parts.push(p);
@@ -234,21 +234,21 @@
     const P = cur.parts, tod = cur.tod || 'd';
     for (const e of cur.def.em || []) {
       if (e.when && e.when.indexOf(tod) < 0) continue;
-      const k = KIND[e.t]; e._acc = (e._acc || 0) + (e.rate || k.rate) * (.6 + .8 * Math.random());
+      const k = KIND[e.t]; e._acc = (e._acc || 0) + (e.rate || k.rate) * (.6 + .8 * Math.random()) / Q;
       while (e._acc >= 1) { e._acc -= 1; spawn(e, k); }
-      if (e.sparks && Math.random() < .12 * e.sparks) cur.sparks.push({ x: e.x + (Math.random() - .5) * (e.w || 2), y: e.y + 2, vx: (Math.random() - .5) * .8 + .2, vy: -(1 + Math.random() * 1.2), a: 0, life: 6 + Math.floor(Math.random() * 8), c: e.clip });
+      if (e.sparks && Math.random() < .12 * e.sparks / Q) cur.sparks.push({ x: e.x + (Math.random() - .5) * (e.w || 2), y: e.y + 2, vx: (Math.random() - .5) * .8 + .2, vy: -(1 + Math.random() * 1.2), a: 0, life: Math.round((6 + Math.random() * 8) * Q), c: e.clip });
     }
     for (let i = P.length - 1; i >= 0; i--) {
       const p = P[i], e = p.e, k = p.k, f = p.a / p.life;
       p.a++; if (p.a >= p.life) { P.splice(i, 1); continue; }
       const rise = (e.rise != null ? e.rise : k.rise) * p.s, wind = e.wind != null ? e.wind : k.wind;
-      p.y -= rise * (1 - .45 * f);
-      p.x += wind * (.4 + 1.3 * f) + Math.sin(p.ph + p.a * .22) * k.sway * .35;
+      p.y -= rise * (1 - .45 * f) / Q;
+      p.x += (wind * (.4 + 1.3 * f) + Math.sin(p.ph + p.a * .22 / Q) * k.sway * .35) / Q;
     }
     const Wp = cur.wisps;
     for (let i = Wp.length - 1; i >= 0; i--) { if (++Wp[i].a >= Wp[i].life) Wp.splice(i, 1); }
-    const Q = cur.sparks;
-    for (let i = Q.length - 1; i >= 0; i--) { const q = Q[i]; q.a++; if (q.a >= q.life) { Q.splice(i, 1); continue; } q.x += q.vx; q.y += q.vy; q.vy *= .9; }
+    const SP = cur.sparks;
+    for (let i = SP.length - 1; i >= 0; i--) { const q = SP[i]; q.a++; if (q.a >= q.life) { SP.splice(i, 1); continue; } q.x += q.vx / Q; q.y += q.vy / Q; q.vy *= .947; }
   }
   // Schwade: Scheibe, die von r0 auf R anwächst, Licht von links oben (hell | Körper | Schatten); der Rand ist halb
   // durchlässig (Schachbrett), im letzten Drittel dünnt das Bayer-Raster die ganze Schwade aus.
@@ -298,16 +298,16 @@
     }
     for (const w of cur.wisps) {
       const e = w.e, k = w.k, f = w.a / w.life, ramp = RAMP[e.ramp || (e.in ? 'steamIn' : 'steam')][tod];
-      const rise = (e.rise != null ? e.rise : k.rise) * w.s, wind = e.wind != null ? e.wind : k.wind, off = w.a * rise;
-      const life = f < .15 ? f / .15 : 1 - (f - .15) / .85;            // erscheint rasch, vergeht langsam
+      const rise = (e.rise != null ? e.rise : k.rise) * w.s, wind = e.wind != null ? e.wind : k.wind, off = w.a * rise / Q;
+      const life = f < .28 ? f / .28 : 1 - (f - .28) / .72;            // dünnt weich ein und aus
       for (let i = 0; i < w.len; i++) {
         const hh = off + i, y = Math.round(w.y - hh); if (y < 0 || y >= H) continue;
         const v = Math.sin(Math.PI * (i + .5) / w.len) * life;         // Mitte des Fadens am dichtesten
-        const x = Math.round(w.x + wind * hh * 2 + w.amp * Math.sin(w.ph + hh * w.fq + w.a * .04) * Math.min(1, hh / 6));
-        const wide = v > .75 && w.len > 9 ? 2 : 1;
+        const x = Math.round(w.x + wind * hh * 2 + w.amp * Math.sin(w.ph + hh * w.fq + w.a * .04 / Q) * Math.min(1, hh / 6));
+        const wd = (e.size != null ? e.size : k.size) >= 4 ? 3 : (e.size != null ? e.size : k.size) >= 2 ? 2 : 1, wide = v > .5 ? wd : Math.max(1, wd - 1);
         for (let j = 0; j < wide; j++) {
           const xx = x + j; if (xx < 0 || xx >= W) continue;
-          if ((B4[(y & 3) * 4 + (xx & 3)] + .5) / 16 > v * 1.25) continue;
+          if ((B4[(i & 3) * 4 + ((j + w.len) & 3)] + .5) / 16 > v * 1.25) continue;   // Raster am Faden, nicht am Bildschirm: wandert mit, flimmert nicht
           g.fillStyle = v > .6 ? ramp[0] : ramp[1]; g.fillRect(xx, y, 1, 1);
         }
       }
@@ -365,7 +365,7 @@
     return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
   }
   function wakeInit(w) { w._q = Math.random() * 50; }
-  function wakeStep(w) { w._q += .1; }
+  function wakeStep(w) { w._q += .1 / Q; }
   function wakeDraw(w) {
     const C = RAMP.wake[cur.tod || 'd'], span = w.by - w.ay, flow = w._q;
     for (const row of WAKE_MASK) {
@@ -394,7 +394,9 @@
   // ───────── Brunnen, Strahlen, Wasserfall ─────────
   // arc:   Strahl entlang einer Stützpunktbahn; Striche laufen hinab und werden mit der Fallzeit schneller und länger
   // fall:  senkrechter Strahl (deckt den gemalten vollständig), helle Strähnen laufen hinab
-  // sheet: Wasserfall — alle hellen Pixel des Tagesbilds im Kasten werden mit strömenden Strähnen überzeichnet, unten Gischt
+  // wfall: Wasserfall, ganz gezeichnet (die gemalte Säule ist aus dem Bild entfernt): Ränder mit herablaufenden Ausbuchtungen,
+  //        schwankende Breite, lebende Oberkante, gelöste Strähnen, abspringende Tropfen, quellender Gischtnebel am Fuß
+  // sheet: alle hellen Pixel des Tagesbilds im Kasten mit strömenden Strähnen überzeichnen
   // rings: Ringe auf der Wasserfläche, glit: Glitzern auf Wasserpixeln im Kasten
   function waterInit(wt) {
     wt._t = Math.floor(Math.random() * 40); wt._r = [];
@@ -414,7 +416,7 @@
   function drawWater() {
     const C = RAMP.water[cur.tod || 'd'], d = cur.px;
     for (const wt of cur.def.water) {
-      const t = ++wt._t;
+      const t = (wt._t += 1 / Q), ti = Math.floor(t);
       if (wt.t === 'arc') {
         const P = wt._p, y0 = P[0][1];
         for (let i = 0; i < P.length; i++) {
@@ -424,7 +426,7 @@
         }
       } else if (wt.t === 'fall') {
         for (let y = wt.y0; y <= wt.y1; y++) for (let i = 0; i < wt.w; i++) {
-          const x = wt.x + i, edge = wt.w > 2 && (i === 0 || i === wt.w - 1); if (edge && ((y + t) & 1)) continue;
+          const x = wt.x + i, edge = wt.w > 2 && (i === 0 || i === wt.w - 1); if (edge && ((y + ti) & 1)) continue;
           const v = hsh(x, Math.floor((y - t * 3) / 5));
           g.fillStyle = v > .62 ? C[0] : v > .3 ? C[1] : C[2]; g.fillRect(x, y, 1, 1);
         }
@@ -438,10 +440,58 @@
           else v = .6 * vnoise(x * .8, (y - t * 4) * .09) + .4 * vnoise(x * .33 + 9, (y - t * 5.5) * .045);   // Strähnen stürzen
           g.fillStyle = v > .62 ? C[0] : v > .47 ? C[1] : v > .34 ? C[2] : C[3]; g.fillRect(x, y, 1, 1);
         }
+      } else if (wt.t === 'wfall') {
+        const C = RAMP.sheet[cur.tod || 'd'], H1 = wt.y1 - wt.y0, shade = (v) => v > .62 ? C[0] : v > .47 ? C[1] : v > .34 ? C[2] : C[3];
+        let exl = 0, exr = 0, ecx = 0;
+        for (let y = wt.y0 - 1; y <= wt.y1; y++) {
+          const k = (y - wt.y0) / H1, s = y - t * 4.2;                                  // s fällt mit dem Wasser
+          const cx = wt.x0 + (wt.x1 - wt.x0) * k + 1.5 * Math.sin(s * .045), hw = wt.w0 + (wt.w1 - wt.w0) * k + 1.3 * Math.sin(t * .11 + k * 3);
+          const xl = cx - hw - 6 * (vnoise(s * .07, 3.3) - .5) - 3 * (vnoise(s * .21, 7.1) - .5), xr = cx + hw + 6 * (vnoise(s * .07, 11.7) - .5) + 3 * (vnoise(s * .21, 15.2) - .5);
+          if (y === wt.y1 - 30) { exl = xl; exr = xr; ecx = cx; }
+          for (let x = Math.floor(xl) - 6; x <= Math.ceil(xr) + 6; x++) {
+            const din = Math.min(x - xl, xr - x);
+            if (y < wt.y0 + 4 * vnoise(x * .35, t * .12) - 1) continue;                  // Oberkante an der Felskante lebt
+            let v;
+            if (din >= 0) { v = .6 * vnoise(x * .8, s * .09) + .4 * vnoise(x * .33 + 9, (y - t * 5.5) * .045); if (din < 1.5) v -= .16; }
+            else { if (k < .06 || vnoise(x * .9 + 40, (y - t * 5) * .06) < .6 - din * .055) continue; v = .42; }   // gelöste Strähnen
+            g.fillStyle = shade(v); g.fillRect(x, y, 1, 1);
+          }
+        }
+        // Gischt am Fuß: brodelnder Schaumhügel
+        const fy = wt.y1 + 6, frx = wt.w1 + 17;
+        for (let y = fy - 9; y <= fy + 8; y++) for (let x = Math.round(wt.x1 - frx); x <= wt.x1 + frx; x++) {
+          const e2 = ((x - wt.x1) / frx) ** 2 + ((y - fy) / 8.5) ** 2; if (e2 > 1) continue;
+          const v = vnoise(x * .4 + t * .2, y * .55 - t * .3) * 1.3 - e2 * .35; if (v < .3) continue;
+          g.fillStyle = shade(v); g.fillRect(x, y, 1, 1);
+        }
+        // Tropfen: springen am Fuß auf Bögen ab und lösen sich seitlich aus der Säule
+        const D = wt._d || (wt._d = []), M = wt._mi || (wt._mi = []);
+        for (let n = 0; n < 3; n++) if (Math.random() < 1 / Q) {
+          const side = Math.random() < .5 ? -1 : 1;
+          if (Math.random() < .6) D.push({ x: wt.x1 + side * (wt.w1 - 4 + Math.random() * 10), y: wt.y1 - Math.random() * 6, vx: side * (.4 + Math.random() * 1.6), vy: -(1.2 + Math.random() * 2.6), a: 0, life: 9 + Math.random() * 9 });
+          else { const yy = wt.y0 + 15 + Math.random() * (H1 - 40), kk = (yy - wt.y0) / H1; D.push({ x: wt.x0 + (wt.x1 - wt.x0) * kk + side * (wt.w0 + (wt.w1 - wt.w0) * kk + 2), y: yy, vx: side * (.3 + Math.random() * .7), vy: 1.5 + Math.random() * 1.5, a: 0, life: 7 + Math.random() * 8 }); }
+        }
+        for (let i = D.length - 1; i >= 0; i--) {
+          const q = D[i]; q.a += 1 / Q; if (q.a >= q.life) { D.splice(i, 1); continue; }
+          q.vy += .32 / Q; q.x += q.vx / Q; q.y += q.vy / Q;
+          g.fillStyle = q.a / q.life > .7 ? C[2] : C[0]; g.fillRect(Math.round(q.x), Math.round(q.y), 1, Math.abs(q.vy) > 2 ? 2 : 1);
+        }
+        // Gischtnebel: Schwaden, die am Fuß quellen, aufsteigen und über Rasterstufen vergehen (Raster an der Schwade)
+        if (Math.random() < .3 / Q) M.push({ x: wt.x1 + (Math.random() - .5) * (wt.w1 * 2 + 40), y: wt.y1 + 2 - Math.random() * 14, r: 4 + Math.random() * 6, vx: (Math.random() - .5) * .25, vy: -(.1 + Math.random() * .22), a: 0, life: 45 + Math.random() * 40 });
+        for (let i = M.length - 1; i >= 0; i--) {
+          const q = M[i]; q.a += 1 / Q; if (q.a >= q.life) { M.splice(i, 1); continue; }
+          q.x += q.vx / Q; q.y += q.vy / Q;
+          const f = q.a / q.life, lv = Math.sin(Math.PI * f) * 7.5, r = q.r * (.55 + .6 * f), ri = Math.ceil(r), cx = Math.round(q.x), cy = Math.round(q.y);
+          for (let dy = -ri; dy <= ri; dy++) for (let dx = -ri; dx <= ri; dx++) {
+            const d2 = dx * dx + dy * dy; if (d2 > r * r) continue;
+            if (B4[(dy & 3) * 4 + (dx & 3)] >= lv * (1 - .5 * d2 / (r * r))) continue;
+            g.fillStyle = dx + dy < -r * .3 ? C[1] : C[2]; g.fillRect(cx + dx, cy + dy, 1, 1);
+          }
+        }
       } else if (wt.t === 'rings') {
-        if (t % (wt.every || 5) === 0) wt._r.push({ a: 0, o: (Math.random() - .5) * wt.rx * .3 });
+        wt._a = (wt._a || 0) + 1 / Q; if (wt._a >= (wt.every || 5)) wt._a = 0, wt._r.push({ a: 0, o: (Math.random() - .5) * wt.rx * .3 });
         for (let i = wt._r.length - 1; i >= 0; i--) {
-          const q = wt._r[i]; q.a += .45; if (q.a > wt.rx) { wt._r.splice(i, 1); continue; }
+          const q = wt._r[i]; q.a += .45 / Q; if (q.a > wt.rx) { wt._r.splice(i, 1); continue; }
           const rx = q.a, ry = Math.max(1, rx * .3), n = Math.ceil(rx * 5), old = q.a > wt.rx * .55;
           g.fillStyle = old ? C[2] : C[1];
           for (let k = 0; k < n; k++) {
@@ -453,7 +503,7 @@
         g.fillStyle = C[0]; for (let k = 0; k < 3; k++) g.fillRect(Math.round(wt.x + (Math.random() - .5) * 5), wt.y - 1 - Math.floor(Math.random() * 3), 1, 1);   // Spritzer
       } else if (wt.t === 'glit' && d) {
         const b = wt.box; g.fillStyle = C[0];
-        for (let k = 0; k < wt.n * 3; k++) {
+        for (let k = 0; k < Math.ceil(wt.n * 1.6); k++) {
           const x = b[0] + Math.floor(Math.random() * (b[2] - b[0] + 1)), y = b[1] + Math.floor(Math.random() * (b[3] - b[1] + 1)), v = d[y * W + x], r = v & 255, gg = (v >> 8) & 255, bb = (v >> 16) & 255;
           if (Math.max(gg, bb) > r + 28) g.fillRect(x, y, k & 1 ? 2 : 1, 1);
         }
@@ -497,7 +547,7 @@
       g.clearRect(0, 0, W, H);
       (def.em || []).forEach(e => { e._acc = 0; });
       (def.wake || []).forEach(wakeInit); (def.water || []).forEach(waterInit);
-      if (def.em) { const n = Math.min(900, Math.max(130, ...def.em.map(e => (e.life || KIND[e.t].life) * 1.25))); for (let i = 0; i < n; i++) stepParts(); }   // eingeschwungen beginnen, nicht mit leerem Himmel
+      if (def.em) { const n = Math.min(900, Math.max(130, ...def.em.map(e => (e.life || KIND[e.t].life) * 1.25))); for (let i = 0; i < n * Q; i++) stepParts(); }   // eingeschwungen beginnen, nicht mit leerem Himmel
       if (def.clocks || def.water) loadPixels(file, (d) => { if (cur === c && d) { c.px = d; c.key = ''; frame(); } });
       if ((def.em || []).some(e => e.far) || (def.water || []).some(w => w.t === 'sheet')) loadPixels(name, (d) => { if (cur === c && d) { c.day = d; c.far = farMask(d); frame(); } });
     }
@@ -510,6 +560,6 @@
     document.addEventListener('visibilitychange', sync);
     sync();
   }
-  window.ppBgAnim = { BG, sync, state: () => cur, running: () => !!timer, frame };   // für Prüfungen in der Konsole
+  window.ppBgAnim = { BG, sync, state: () => cur, running: () => !!timer, frame, hold: stop };   // für Prüfungen in der Konsole
   if (document.getElementById('conv')) init(); else document.addEventListener('DOMContentLoaded', init);
 })();

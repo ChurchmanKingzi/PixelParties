@@ -24,7 +24,7 @@
 (function () {
   'use strict';
   const B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-  const STEP = 125;                                   // Takt von Rauch und Wasser: 8 Bilder/s
+  const STEP = 125;                                   // ruhiger Takt (Blasen, Ringe): 8 Bilder/s; Rauch, Dampf und Wasser laufen mit 12 (83 ms)
   function hash(n) { n = Math.imul(n ^ (n >>> 16), 0x45d9f3b); n = Math.imul(n ^ (n >>> 16), 0x45d9f3b); return (n ^ (n >>> 16)) >>> 0; }
   const h01 = (n) => hash(n) / 4294967296;
   const mod = (a, n) => ((a % n) + n) % n;
@@ -45,22 +45,22 @@
     chimney: { ramp: 'smoke', n: 9, P: 6800, rise: 40, r0: 1, r1: 5, lean: 18, wob: 1.5, sx: 2, over: 1 },
     stack: { ramp: 'dark', n: 11, P: 8400, rise: 58, r0: 2, r1: 7, lean: 30, wob: 2, sx: 4, over: 1 },
     funnel: { ramp: 'dark', n: 8, P: 7200, rise: 40, r0: 2, r1: 6, lean: 20, wob: 2, sx: 12, over: 1 },
-    funnelTop: { ramp: 'dark', n: 11, P: 6400, rise: 78, r0: 3, r1: 9, lean: 10, wob: 5, sx: 8, sy: 6, over: 1 },   // Draufsicht: zieht nach achtern (oben)
+    funnelTop: { ramp: 'dark', n: 15, P: 9200, rise: 78, r0: 3, r1: 9, lean: 10, wob: 5, sx: 8, sy: 6, over: 1 },   // Draufsicht: zieht nach achtern (oben)
     pipe: { ramp: 'smoke', n: 4, P: 3800, rise: 13, r0: 0, r1: 2, lean: 0, wob: 1.5 },
     camp: { ramp: 'smoke', n: 8, P: 6000, rise: 38, r0: 1, r1: 4, lean: 14, wob: 2, sx: 2, ember: 5, er: 17, es: 7 },
     torch: { ramp: 'smoke', n: 2, P: 3000, rise: 11, r0: 0, r1: 1, lean: 5, wob: 1, ember: 2, er: 8, es: 2 },
     bowl: { ramp: 'smoke', n: 3, P: 3400, rise: 16, r0: 0, r1: 2, lean: 0, wob: 1.5, ember: 3, er: 12, es: 5 },
     hearth: { n: 0, ember: 4, er: 9, es: 9 },
-    steam: { ramp: 'steam', n: 6, P: 3200, rise: 14, r0: 1, r1: 3, lean: 6, wob: 2 },
-    bath: { ramp: 'steam', n: 3, P: 3300, rise: 10, r0: 0, r1: 2, lean: 0, wob: 1.5 },
+    steam: { ramp: 'steam', n: 9, P: 5600, rise: 20, r0: 0, r1: 4, lean: 7, wob: 1.5 },
+    bath: { ramp: 'steam', n: 6, P: 5200, rise: 13, r0: 0, r1: 3, lean: 0, wob: 1.2 },
     vent: { ramp: 'steam', n: 9, P: 5200, rise: 46, r0: 1, r1: 6, lean: 20, wob: 3, sx: 3, over: 1 },     // Dampfspalte: kräftige Fahne, klar größer als Schornsteinrauch
     // Kratersee eines Vulkans: breite, träge quellende Dampfsäulen (die größten Wolken der Karte), eine Hauptsäule in der Mitte
     crater: { ramp: 'steam', n: 9, P: 12000, rise: 76, r0: 3, r1: 12, lean: 34, wob: 4, sx: 26, sy: 12, over: 1 },
     craterMain: { ramp: 'steam', n: 20, P: 15000, rise: 130, r0: 5, r1: 17, lean: 48, wob: 5, sx: 32, sy: 16, over: 1 },
     fume: { ramp: 'dark', n: 4, P: 5600, rise: 22, r0: 0, r1: 3, lean: 10, wob: 2, sx: 8 },
     flask: { ramp: 'steam', n: 2, P: 2600, rise: 6, r0: 0, r1: 1, lean: 0, wob: 1 },
-    pool: { ramp: 'steam', n: 3, P: 3800, rise: 13, r0: 1, r1: 4, lean: 0, wob: 2, sx: 30, sy: 14, over: 1 },
-    spray: { ramp: 'steam', n: 5, P: 1900, rise: 9, r0: 1, r1: 3, lean: 0, wob: 2, sx: 14, sy: 5, over: 1 }      // Gischt am Fuß eines Wasserfalls
+    pool: { ramp: 'steam', n: 4, P: 5600, rise: 13, r0: 1, r1: 4, lean: 0, wob: 2, sx: 30, sy: 14, over: 1 },
+    spray: { ramp: 'steam', n: 6, P: 3000, rise: 12, r0: 0, r1: 4, lean: 0, wob: 2, sx: 14, sy: 5, over: 1 }      // Gischt am Fuß eines Wasserfalls
   };
 
   // ───────── Quellen je Sprite: Name → [[Art, dx, up, sx?, sy?], …] ─────────
@@ -107,7 +107,7 @@
     if (r < 2) v = 0;
     const key = ramp + tone + ':' + r + ':' + lvl + ':' + v; let c = puffs.get(key); if (c) return c;
     const col = RAMP[ramp][tone], R = r + 2 + Math.ceil(r * 0.3), d = 2 * R + 1; c = document.createElement('canvas'); c.width = c.height = d;
-    const x2 = c.getContext('2d'), lim = r * r + r * 0.8, thr = [0, 5, 9, 13][lvl], lx = Math.round(LOBE[v][0] * r * 1.1), ly = Math.round(LOBE[v][1] * r * 1.1), lr = r * 0.62, llim = lr * lr + lr * 0.8;
+    const x2 = c.getContext('2d'), lim = r * r + r * 0.8, thr = [0, 4, 7, 10, 13, 15][lvl], lx = Math.round(LOBE[v][0] * r * 1.1), ly = Math.round(LOBE[v][1] * r * 1.1), lr = r * 0.62, llim = lr * lr + lr * 0.8;
     const inside = (x, y) => x * x + y * y <= lim || (r >= 2 && (x - lx) * (x - lx) + (y - ly) * (y - ly) <= llim);
     for (let y = -R; y <= R; y++) for (let x = -R; x <= R; x++) {
       if (!inside(x, y)) continue;
@@ -125,7 +125,7 @@
 
   // eine Quelle zeichnen: Anker (x, y) in Leinwandpixeln, e = [Art, dx, up, sx, sy], seed fest je Quelle
   function emit(g, x, y, e, seed, t, tone, windy) {
-    const K = KIND[e[0]], f = Math.floor(t / STEP), tt = f * STEP, sx = e[3] != null ? e[3] : (K.sx || 0), sy = e[4] != null ? e[4] : (K.sy || 0);
+    const K = KIND[e[0]], f = Math.floor(t / 83), tt = f * 83, sx = e[3] != null ? e[3] : (K.sx || 0), sy = e[4] != null ? e[4] : (K.sy || 0);
     if (K.n) {
       const w = windy ? wind(tt) * K.lean : 0, jit = (seed % 977) / 977, list = [];
       for (let i = 0; i < K.n; i++) {
@@ -134,8 +134,9 @@
         const rise = K.rise * (0.85 + 0.3 * h1) * a * (1.2 - 0.2 * a);
         const px = Math.round((h3 - 0.5) * sx + w * a * a + Math.sin(a * 7 + h2 * 6.283) * K.wob * (0.3 + a));
         const py = Math.round((h4 - 0.5) * sy - rise);
-        const r = Math.round(K.r0 + (K.r1 - K.r0) * Math.sqrt(a) * (0.8 + 0.3 * h2));
-        list.push([a, px, py, r, a < 0.45 ? 0 : a < 0.63 ? 1 : a < 0.82 ? 2 : 3, h % 3]);
+        // wächst aus dem Nichts (erstes Zehntel), quillt stetig weiter und löst sich über fünf Rasterstufen auf — nie ein Sprung
+        const r = Math.round((K.r0 + (K.r1 - K.r0) * Math.sqrt(a) * (0.8 + 0.3 * h2)) * Math.min(1, a / 0.1));
+        list.push([a, px, py, r, a < 0.4 ? 0 : a < 0.52 ? 1 : a < 0.64 ? 2 : a < 0.76 ? 3 : a < 0.88 ? 4 : 5, h % 3]);
       }
       list.sort((p, q) => q[0] - p[0]);                 // alte (große, hohe) zuerst, junge davor
       for (const p of list) { const im = puff(K.ramp, tone, p[3], p[4], p[5]); g.drawImage(im, x + p[1] - im.ppR, y + p[2] - im.ppR); }
@@ -333,6 +334,55 @@
     }
   }
 
+  // ───────── Wasserfall (Säule aus bewegten Wasserkacheln; x, y, w, h in Leinwandpixeln) ─────────
+  // Die Kacheln selbst wechseln nur gemächlich drei Bilder und haben schnurgerade Ränder. Darüber, 12 Bilder/s:
+  // Strähnen, die in der Säule herabschießen; Ausbuchtungen, die an beiden Rändern herablaufen (die Kontur ist nie zweimal
+  // dieselbe); Spritzer, die seitlich abspringen (unten mehr); am Fuß ein kochender Schaumwall mit hochgeworfenen Tropfen
+  // und Ringen, die ins Becken hinauslaufen. Der Dunst darüber kommt als Quelle „spray“. Farben: FOAM je Tageszeit.
+  function drawFall(g, X, Y, W, H, t, tone, seed) {
+    const C = FOAM[tone], f = Math.floor(t / 83);
+    // Strähnen
+    for (let i = 0, n = Math.round(W / 3); i < n; i++) {
+      const h = hash(seed + i * 911), len = 5 + (h % 9), sp = 2 + ((h >>> 4) % 2), x = X + 2 + ((h >>> 8) % (W - 4)), yy = mod((h >>> 16) + f * sp, H + len) - len;
+      const a = Math.max(0, yy), b = Math.min(H, yy + len); if (b <= a) continue;
+      g.fillStyle = C[1]; g.fillRect(x, Y + a, 1, b - a); g.fillStyle = C[0]; g.fillRect(x, Y + Math.max(a, b - 3), 1, b - Math.max(a, b - 3));
+    }
+    // lebende Ränder
+    for (let sd = 0; sd < 2; sd++) for (let y = 0; y < H; y++) {
+      const n = vn((y - 2 * f) / 6 + sd * 37.3 + seed, 0.5) + 0.35 * vn((y - 3 * f) / 2.5 + sd * 11.1, 7.5), b = n > 1.02 ? 4 : n > 0.9 ? 3 : n > 0.75 ? 2 : n > 0.6 ? 1 : 0; if (!b) continue;
+      const x = sd ? X + W : X - b; g.fillStyle = C[3]; g.fillRect(x, Y + y, b, 1);
+      if (b > 1) { g.fillStyle = C[0]; g.fillRect(sd ? X + W + b - 1 : X - b, Y + y, 1, 1); g.fillStyle = C[4]; g.fillRect(sd ? X + W : X - 1, Y + y, 1, 1); }
+    }
+    // Spritzer von den Seiten
+    for (let i = 0; i < 22; i++) {
+      const P = 9 + (i % 5), ph = f + i * 4, a = mod(ph, P) / P, h = hash(seed * 5 + i * 331 + Math.floor(ph / P) * 6007), sd = i & 1 ? 1 : -1;
+      const y0 = H * (0.25 + 0.75 * Math.sqrt((h & 255) / 255)), reach = 4 + ((h >>> 8) % 10), up = 2 + ((h >>> 12) % 5);
+      const x = Math.round((sd > 0 ? X + W : X - 1) + sd * reach * a), y = Math.round(Y + y0 - up * 4 * a * (1 - a) + 7 * a * a);
+      if (y > Y + H + 4) continue;
+      g.fillStyle = a < 0.6 ? C[0] : C[1]; g.fillRect(x, y, 1, 1); if (a < 0.3 && h & 1) g.fillRect(x - sd, y, 1, 1);
+    }
+    // Schaumwall am Fuß
+    for (let x = -5; x < W + 5; x++) {
+      const edge = Math.min(1, Math.min(x + 6, W + 5 - x) / 6), hg = Math.round((3 + 6 * vn(x / 3.5 + seed, f / 4)) * edge), lo = 2 + Math.round(2 * vn(x / 5 + 9, f / 6 + 3) * edge);
+      if (hg < 1) continue;
+      g.fillStyle = C[0]; g.fillRect(X + x, Y + H - hg, 1, hg + lo);
+      g.fillStyle = C[1]; g.fillRect(X + x, Y + H - hg, 1, 1); if ((x + f) & 1) g.fillRect(X + x, Y + H + lo - 1, 1, 1);
+      g.fillStyle = C[2]; if (!((x + (f >> 1)) & 1)) g.fillRect(X + x, Y + H + lo, 1, 1);
+    }
+    // hochgeworfene Tropfen
+    for (let i = 0; i < 16; i++) {
+      const P = 8 + (i % 4), ph = f + i * 3, a = mod(ph, P) / P, h = hash(seed * 7 + i * 173 + Math.floor(ph / P) * 4733);
+      const x0 = -4 + (h % (W + 8)), vx = ((h >>> 8) % 13) - 6, up = 5 + ((h >>> 12) % 9);
+      g.fillStyle = a < 0.7 ? C[0] : C[1]; g.fillRect(Math.round(X + x0 + vx * a), Math.round(Y + H - 2 - up * 4 * a * (1 - a)), 1, 1);
+    }
+    // Ringe ins Becken
+    for (let j = 0; j < 3; j++) {
+      const a = mod(f + j * 12, 36) / 36, rx = W / 2 + 5 + a * 16, ry = 5 + a * 10, c = a < 0.4 ? C[1] : a < 0.7 ? C[2] : C[3], n = Math.round(rx * 3);
+      g.fillStyle = c;
+      for (let i = 1; i < n; i++) { if ((a > 0.35 && i % 2) || (a > 0.7 && i % 4)) continue; const an = i / n * Math.PI; g.fillRect(Math.round(X + W / 2 + rx * Math.cos(an)), Math.round(Y + H + 3 + ry * Math.sin(an)), 1, 1); }
+    }
+  }
+
   // ───────── Anbindung an die Engine ─────────
   // create({ D, T, minutes }) → { enter(A), obj(g, o, m, img, cam, time, tone, windy), flat(…), over(…) }
   function create(o) {
@@ -351,7 +401,7 @@
     }
     let cur = null;                                    // die Karte, auf der wir stehen: { over: [[x, y, Quelle, seed]], wake }
     function enter(A) {
-      cur = { id: A.id, over: [], wake: null };
+      cur = { id: A.id, over: [], wake: null, falls: [] };
       for (const ob of A.objs) {
         look(ob[0]); const ov = overOf[ob[0]];
         if (ov) for (const q of ov) if (!(COLD[A.id] && (q[0] === 'chimney' || q[0] === 'stack'))) cur.over.push([ob[1] + q[1], ob[2] - q[2], q, ob[1] * 31 + ob[2] * 17 + 3]);
@@ -378,7 +428,10 @@
       // Gischt am Fuß jedes Wasserfalls: unterste Kachel einer bewegten Wasserkachel-Säule im Freien
       if (!A.inside && D.anim) for (let y = 0; y < A.h; y++) for (let x = 0; x < A.w; x++) {
         const k = A.deco[y * A.w + x]; if (!k || k === S0 || !D.anim[k] || (y + 1 < A.h && A.deco[(y + 1) * A.w + x] === k)) continue;
-        cur.over.push([x * T + 8, y * T + 17, ['spray'], x * 57 + y * 113]);
+        cur.over.push([x * T + 8, y * T + 15, ['spray'], x * 57 + y * 113]);
+        let y0 = y; while (y0 > 0 && A.deco[(y0 - 1) * A.w + x] === k) y0--;
+        const L = cur.falls[cur.falls.length - 1];
+        if (L && L.y === y0 * T && L.b === (y + 1) * T && L.x + L.w === x * T) L.w += T; else cur.falls.push({ x: x * T, y: y0 * T, w: T, b: (y + 1) * T });
       }
       if (S0 != null && A.inside && /spa|bath|sauna|spring|onsen/i.test((A.name || '') + ' ' + A.id)) {
         for (let y = 0; y < A.h; y++) for (let x = 0; x < A.w; x++) { const k = A.deco[y * A.w + x]; if (k >= S0 && k <= S0 + 2 && ((x + y * 3) % 4 === 0)) cur.over.push([x * T + 8, y * T + 10, ['pool'], x * 131 + y * 71]); }
@@ -397,7 +450,9 @@
       },
       // nach den flachen Dingen, vor den Figuren: Kielwasser
       flat(g, VW, VH, cam, time, tone) {
-        if (cur && cur.wake) drawWake(g, cur.wake.ox - cam.x, cur.wake.oy - cam.y, VW, VH, time, tone);
+        if (!cur) return;
+        if (cur.wake) drawWake(g, cur.wake.ox - cam.x, cur.wake.oy - cam.y, VW, VH, time, tone);
+        for (const F of cur.falls) { const x = F.x - cam.x, y = F.y - cam.y; if (x < VW + 24 && x + F.w > -24 && y < VH && F.b - cam.y > -24) drawFall(g, x, y, F.w, F.b - F.y, time, tone, F.x + F.y); }
       },
       // über Figuren und Dächern, unter dem Wetter: Schornsteine, Schlote, Dampfspalten, Becken
       over(g, VW, VH, cam, time, tone, windy) {
@@ -410,5 +465,5 @@
       }
     };
   }
-  window.ppMapAnim = { create, KIND, EMIT, CLOCK };
+  window.ppMapAnim = { create, KIND, EMIT, CLOCK, emit };
 })();
