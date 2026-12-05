@@ -2858,7 +2858,7 @@ TALK("freddie", "day2", [
 
 TALK("freddie", "classes", [
   ...PREB(PRE3),
-  SAY("freddie", `"First design class! They gave us a blank frame and said 'a creature'. I drew a hermit crab. The girl with ink on her fingers said 'cost?' I said 'a shell'."`, { when: D(3) }),
+  SAY("freddie", `"First design class! They gave us a blank frame and said 'a Creature'. I drew a hermit crab. The girl with ink on her fingers said 'cost?' I said 'a shell'."`, { when: D(3) }),
   Object.assign(LEARN("freddie_x_crab_card"), { when: D(3) }),
   SAY("freddie", `"Card design with Chuck! He looked at my crab and said, 'Ah, a squatter.' That's EXACTLY it. Nobody else got that he's a squatter."`, { when: NOT(D(3)) }),
   Object.assign(LEARN("freddie_x_crab_card"), { when: NOT(D(3)) }),

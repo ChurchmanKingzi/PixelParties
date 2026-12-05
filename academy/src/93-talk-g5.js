@@ -1438,7 +1438,7 @@ TALK("shirin", "classes", {
     LEARN("shirin_x_ranked_silence"),
     { choice: [
       { text: "\"Good luck on Saturday.\"", steps: ["\"I said I didn't want to talk about it.\" A pause. \"Thank you.\""] },
-      { text: "\"For Saturday, you should cut a potion or two.\"", steps: [
+      { text: "\"For Saturday, you should cut a Potion or two.\"", steps: [
         "\"Did I ask?\" Bright, fast, and not warm. \"Homework, I said. My deck is my problem. Yours I'll take questions on.\"",
         LEARN("shirin_dislike_6"),
         AFF("shirin", -1, "You gave her unasked advice about her deck."),

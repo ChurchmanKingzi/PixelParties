@@ -899,7 +899,7 @@ scene("or_hall", {
     LEARN("wren_x_scalpel_wave"),
     SAY("chuck", "\"I'm meant to say something useful. Instead I'll tell you about the time I crossed the Sandlands with Tarleinn. We had one canteen between us, and Tarleinn said —\""),
     N("It takes ninety seconds. He was there; you can hear that he was there. The canteen, the dune that moved in the night, the floating island that wasn't on any map until Tarleinn looked up. The hall is silent the whole time and laughs in the right two places."),
-    TH("Tarleinn. My hero card. My name online. He talks about her as if he'd walked beside her and given her his last mouthful of water."),
+    TH("Tarleinn. My Hero card. My name online. He talks about her as if he'd walked beside her and given her his last mouthful of water."),
     { flag: "or_chuck_story" },
     LEARN("chuck_x_tarleinn", "chuck_1"),
     N("Through all of it the Chancellor studies the ceiling, with great attention, as though there were a crack in it that needed her."),

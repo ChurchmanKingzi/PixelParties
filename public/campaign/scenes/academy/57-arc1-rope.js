@@ -1026,7 +1026,7 @@ scene("umb_field", {
     N("String grids mark the trenches. One trench, at the end, stays under a green tarpaulin weighted with stones."),
     SAY("ashdown", "\"A pre-contact culture. We don't know what they called themselves; I call them the tile-makers, because I have to call them something.\" Crisp. \"Rubbings count toward your grade. Charcoal and paper. Nothing else touches the tiles.\""),
     N("She leads you to the first mosaic: half swallowed by roots, the size of a tabletop. A traveler in a wide hat, with a staff, walking a road of squares."),
-    { think: "That's the hero at the front of my deck. Near enough that I check my pocket without meaning to." },
+    { think: "That's the Hero at the front of my deck. Near enough that I check my pocket without meaning to." },
     SAY("ashdown", "\"Before anyone asks.\" She has clearly been asked. \"The Founder borrowed from the island's art. Everybody here does.\""),
     LEARN("ashdown_1"),
     SAY("pippa", "\"Hang on — don't move —\" The camera comes up. \"Okay. Sorry. The light's doing a thing on the tiles.\""),

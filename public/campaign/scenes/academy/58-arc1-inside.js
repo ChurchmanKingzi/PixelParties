@@ -489,7 +489,7 @@ scene("umb_scullery", {
       { text: "The duel room.", when: NF("umb_sc_d"), steps: [
         { flag: "umb_sc_d" },
         { text: "A long room with three stone tables, their playmats gone the color of dust. On the middle table, a game is still going." },
-        { text: "Two hands face down at either end. A board laid out between them: heroes in their rows, a potion half played, a counter left on six, everything under the same gray fur of years." },
+        { text: "Two hands face down at either end. A board laid out between them: Heroes in their rows, a Potion half played, a counter left on six, everything under the same gray fur of years." },
         W_(F("umb_courier_index"), { think: "'House cup: Umbra take the stone table.' The Courier's index. You're standing next to the stone table." }),
         { choice: [
           { text: "Read the board. Who was winning?", steps: [

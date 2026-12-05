@@ -461,7 +461,7 @@ const CHAT = {
   gani: [
     "\"Standing by.\" A beat. \"Sorry. Habit. Hello.\"",
     TIP("c", (x) => Q(x.t) + " Into the headset: \"Copy.\" To you: " + Q(x.p || "Early is on time.")),
-    "\"The arena rig runs every weekday afternoon for the Battle Team. Three-story heroes, and they stopped looking up at them years ago.\"",
+    "\"The arena rig runs every weekday afternoon for the Battle Team. Three-story Heroes, and they stopped looking up at them years ago.\"",
     "\"If your table flickers in ranked, it's the lens, not you. Tell Prof. Helical. He likes to know.\"",
     "\"Quiet day on the rig. Quiet is the goal. Loud is somebody else's fault. Usually mine.\"",
     { when: AT6("gani", "arcade"), t: "\"Still not playing.\"" },
@@ -875,7 +875,7 @@ TALK("felix", "week2", [
 // ══ GANI ══
 TALK("gani", "day2", [
   TXT("Gani is flat on his back under a holo-table in the first Trial Dome with a torch between his teeth, counting projector lenses under his breath.", AT6("gani", "domes")),
-  TXT("High on the rigging platform at the arena's edge, Gani is running a cue sheet into his headset while heroes three stories tall flicker on and off over the practice table.", AT6("gani", "arena")),
+  TXT("High on the rigging platform at the arena's edge, Gani is running a cue sheet into his headset while Heroes three stories tall flicker on and off over the practice table.", AT6("gani", "arena")),
   TXT("In the Little Theater's booth Gani sits in the dark with the dimmer board glowing in front of him like a small city.", AT6("gani", "booth")),
   SAY("gani", "\"Yesterday's placements: two domes, twenty tables, all live at once, and not one table dropped. Nobody noticed.\" He sounds deeply satisfied. \"Best show is the one where nobody knows I exist.\""),
   LEARN("gani_want"),

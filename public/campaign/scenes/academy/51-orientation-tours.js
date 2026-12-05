@@ -707,7 +707,7 @@ scene("or_s_arena", { steps: [
   ARRIVED(), ARRIVE(IX.arena),
   CAM([35, 26]),
   N("The Great Arena fills the sky: a pink bowl of a building, ringed with flags, four thousand seats under a ribbed glass roof. In the middle, a single raised duel stage, like an altar."),
-  T("tavita", `"Great Arena. Events, finals, and the Battle Team. When a match is on in there, the heroes stand up out of the table three stories tall. You'll see it. Everybody sees it the first time with their mouth open."`),
+  T("tavita", `"Great Arena. Events, finals, and the Battle Team. When a match is on in there, the Heroes stand up out of the table three stories tall. You'll see it. Everybody sees it the first time with their mouth open."`),
   CAM([35, 39]),
   N("Long banners hang down the front. The doors are chained. In the glass case by the doors: BATTLE TEAM PRACTICE · WEEKDAYS 3–6 PM · STANDS OPEN DURING PRACTICE · NO FLASH. Chalked underneath: FIRST PRACTICE OF TERM · TODAY."),
   T("tavita", `"Weekdays, three till six, the Team trains, and the stands are open. Sit quiet, clap after, not during. First practice of term is today. The stage and the lights are Mr. Villaluz's; the scorer's table in the afternoons is Zeynep's. You'll meet her in a minute."`),

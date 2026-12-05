@@ -223,7 +223,7 @@ scene("deck_branden", {
     { text: "Rowan has put his head on one side. His voice comes out low and quick." },
     {
       say: "rowan",
-      text: "\"…Luna Pele in the middle. Every burn, a card, up to four a turn. Barker puts a creature down before his first turn's even started. Every Ability on Alex fetches another for the other two. Harpyformers burn whatever he points at. Heat Wave lights the whole board; Heart of the Mountain and the Candlestick Squires draw one per burning target. Luna Kiai sets his own heroes on fire on purpose.\" A pause. \"And most of his board is thirty, fifty health. One sweep and he's three burning heroes and a big hand.\""
+      text: "\"…Luna Pele in the middle. Every burn, a card, up to four a turn. Barker puts a Creature down before his first turn's even started. Every Ability on Alex fetches another for the other two. Harpyformers burn whatever he points at. Heat Wave lights the whole board; Heart of the Mountain and the Candlestick Squires draw one per burning target. Luna Kiai sets his own Heroes on fire on purpose.\" A pause. \"And most of his board is thirty, fifty health. One sweep and he's three burning Heroes and a big hand.\""
     },
     { say: "branden", text: "\"There's *always* something!\"" },
     { text: "Offended, but a little too quick." },
@@ -617,7 +617,7 @@ scene("deck_freddie", {
     { text: "She slaps the rail so hard that a gull relocates." },
     {
       say: "freddie",
-      text: "\"He's *seen* me! Aquatic! Silent Water Mizune! He's the best-looking hero in the whole game, and everything else follows!\""
+      text: "\"He's *seen* me! Aquatic! Silent Water Mizune! He's the best-looking Hero in the whole game, and everything else follows!\""
     },
     {
       add: { aff_freddie: 3 }
@@ -644,7 +644,7 @@ scene("deck_freddie", {
     { text: "Rowan has stopped listening to her and started on the sea." },
     {
       say: "rowan",
-      text: "\"…Mizune sends a Surprise to the discard, draws a card. Water Golem for the Surprise. Frolake draws two. Land Sharks, Narwhal, Diver Helmet. Aquatic Shield. Aquatic Arrows. Aquatic Spear.\" He stops. \"Aquatic Arrows is Destruction Magic. Mizune hasn't got Destruction Magic. None of your heroes have.\""
+      text: "\"…Mizune sends a Surprise to the discard, draws a card. Water Golem for the Surprise. Frolake draws two. Land Sharks, Narwhal, Diver Helmet. Aquatic Shield. Aquatic Arrows. Aquatic Spear.\" He stops. \"Aquatic Arrows is Destruction Magic. Mizune hasn't got Destruction Magic. None of your Heroes have.\""
     },
     { say: "freddie", text: "\"…\"" },
     { text: "A very long, very serene pause." },
@@ -678,7 +678,7 @@ scene("post_freddie", {
       say: "freddie",
       text: "\"I couldn't cast a single Aquatic. Not *one*. Not even Aquatic Shield, and Mizune can cast that.\" She considers. \"That's a design flaw. Do you want to hear my solution?\""
     },
-    { say: "rowan", text: "\"Is it 'add a Destruction Magic hero'?\"" },
+    { say: "rowan", text: "\"Is it 'add a Destruction Magic Hero'?\"" },
     { say: "freddie", text: "\"…Ah. No. It's 'bigger crabs'.\"" },
     { jump: "end_3" },
     { label: "next_4" },
