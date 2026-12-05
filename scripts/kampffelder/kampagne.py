@@ -4,14 +4,17 @@
 Aufruf:  python3 scripts/kampffelder/kampagne.py [feld …]
 Schreibt je Feld nach public/bf/<id>/: bg.png (192×100, nahtlos in x und y), edge_l.png (30×100, Randstück am linken Brettrand,
 u = 0 ganz außen; rechts gespiegelt; durchsichtige Pixel zeigen die Kachel), meta.json (Ambient wie bei den neutralen Feldern) und
-bei Bedarf Puls-Masken (<src>-lit/-half.png). Format und Darstellung: public/app-fx-55.jsx (Kopfkommentar).
+edge_r.png (dasselbe für den rechten Rand, ebenfalls u = 0 außen: gleiche Anordnung, aber die Körper sind für das Licht von oben links
+des BILDES schattiert statt gespiegelt; `meta.edgeR`) und bei Bedarf Puls-Masken (<src>-lit/-half.png). Format und Darstellung: public/app-fx-55.jsx (Kopfkommentar).
 Alle Farben stammen aus der 256-Farben-Palette (data/palette.json); eine fremde Farbe bricht das Backen ab.
 
 WIE DIE FELDER GESEHEN WERDEN (im Spiel gemessen, `window.__ppBfMessen`):
   • Desktop (1600×900): die Plane ist geneigt (Homographie). Ferne Zeile (Kachel-y ≈ 0): 1 Kunstpixel ≈ 5,8 × 4,5 Bildschirmpixel, sichtbar x ≈ 6…186;
     nahe Zeile (y ≈ 96): ≈ 8,2 × 9,1 px, sichtbar x ≈ 33…159. Sichtbar ist y ≈ 0…96 — die Kachel erscheint also ziemlich genau EINMAL.
   • Handy (844×390): flach (keine Neigung), 1 Kunstpixel ≈ 4,2 px, sichtbar x ≈ 33…197, y ≈ 2…98.
-  • Das Randstück hängt am sichtbaren BILDSCHIRMRAND: auf dem Desktop liegt es fern über Kachel-x 6…36, nah über 33…63 (läuft also schräg über die Kachel).
+  • Das Randstück liegt AUF der Plane an fester lokaler x-Position und läuft mit dem Boden in die Flucht: Desktop Kachel-x ≈ 19,5…49,5 (rechts 142,5…172,5),
+    Handy 33…63 (rechts 167…197). Fern bleibt auf dem Desktop außen ein Keil bis zum Bildrand (bis ≈ 13,5 px): ihn füllt die ÄUSSERSTE SPALTE (u = 0) des
+    Randstücks, waagerecht fortgesetzt — sie muss darum ruhig sein (`aussen`). Nah läuft der Streifen aus dem Bild (unten sind nur u ≳ 13 sichtbar).
   • Zonen (Kachelkoordinaten): Spalten x 32–62, 80–111, 129–159; freie Gassen x 62–80 und 111–129; Mittelband y 45–53; Area-Zonen x 70–83 / 118–132, y 49–68.
 Darum: Dielen, Fugen, Bahnen laufen in y (auf den Fluchtpunkt zu); ferne Details (kleines y) sind kräftiger, nichts Feines in waagerechten 1-px-Mustern;
 das Emblem sitzt um (96, 50) und ragt in Gassen und Mittelband; ein Kreis in der Kachel erscheint als saubere Ellipse. Licht von oben links.
@@ -31,6 +34,7 @@ from PIL import Image
 WURZEL = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 TW, TH, EW = 192, 100, 30
 BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
+LX = 1          # Lichtrichtung in u: +1 = Licht von kleinen u (linkes Randstück, Kachel); −1 beim Backen des rechten Randstücks (dort liegt u = 0 rechts im Bild)
 
 with open(os.path.join(WURZEL, 'data', 'palette.json'), encoding='utf-8') as fh:
     PALETTE = set(c['hex'].lower() for c in json.load(fh)['farben'])
@@ -192,16 +196,20 @@ def schatten_rect(b, x0, y0, x1, y1, dv=0.3):
 def kiste(b, x0, y0, w, h, reihe, hoch=2, v=0.55, deckel=None):
     """Kasten von oben: Schlagschatten nach rechts unten, Lichtkante oben/links, Schattenkante unten/rechts."""
     if hoch:
-        schatten_rect(b, x0 + hoch, y0 + h, x0 + w + hoch, y0 + h + hoch)
-        schatten_rect(b, x0 + w, y0 + hoch, x0 + w + hoch, y0 + h)
+        schatten_rect(b, x0 + hoch * LX, y0 + h, x0 + w + hoch * LX, y0 + h + hoch)
+        if LX > 0:
+            schatten_rect(b, x0 + w, y0 + hoch, x0 + w + hoch, y0 + h)
+        else:
+            schatten_rect(b, x0 - hoch, y0 + hoch, x0, y0 + h)
     for y in range(y0, y0 + h):
         for x in range(x0, x0 + w):
             vv = v
-            if y == y0 or x == x0:
+            xl, xd = (x0, x0 + w - 1) if LX > 0 else (x0 + w - 1, x0)
+            if y == y0 or x == xl:
                 vv = v + 0.3
-            if y == y0 + h - 1 or x == x0 + w - 1:
+            if y == y0 + h - 1 or x == xd:
                 vv = v - 0.3
-            if (x, y) in ((x0 + w - 1, y0), (x0, y0 + h - 1)):
+            if (x, y) in ((xd, y0), (xl, y0 + h - 1)):
                 vv = v
             b.t(x, y, reihe, vv, 0)
     if deckel:
@@ -212,15 +220,15 @@ def rund(b, cx, cy, r, reihe, hoch=2, v=0.5, k=0.38, glanz=None, ry=None):
     """Runder Körper von oben (Kuppel/Topf): Licht von oben links, Schlagschatten nach rechts unten."""
     ry = ry or r
     if hoch:
-        schatten_ell(b, cx + hoch, cy + hoch, r, ry)
+        schatten_ell(b, cx + hoch * LX, cy + hoch, r, ry)
     for y in range(int(cy - ry - 1), int(cy + ry + 2)):
         for x in range(int(cx - r - 1), int(cx + r + 2)):
             d = in_ell(x, y, cx, cy, r, ry)
             if d <= 1:
-                n = -((x + 0.5 - cx) / r + (y + 0.5 - cy) / ry) / 1.414
+                n = -((x + 0.5 - cx) * LX / r + (y + 0.5 - cy) / ry) / 1.414
                 b.t(x, y, reihe, v + k * n - (0.12 if d > 0.72 and n < 0.2 else 0), 0.25)
     if glanz:
-        b.set(cx - r * 0.4, cy - ry * 0.4, glanz)
+        b.set(cx - r * 0.4 * LX, cy - ry * 0.4, glanz)
 
 
 def wulst(b, cx, cy, r_a, r_i, reihe, hoch=2, v=0.5, k=0.4, ry_f=1.0):
@@ -235,9 +243,9 @@ def wulst(b, cx, cy, r_a, r_i, reihe, hoch=2, v=0.5, k=0.4, ry_f=1.0):
                 pts.append((x, y, dx / d, dy / d, (d - rm) / hw))
     if hoch:
         for x, y, *_ in pts:
-            b.ab(x + hoch, y + hoch, 0.3)
+            b.ab(x + hoch * LX, y + hoch, 0.3)
     for x, y, nx, ny, tt in pts:
-        b.t(x, y, reihe, v - k * tt * (nx + ny) / 1.414 - 0.1 * abs(tt), 0.25)
+        b.t(x, y, reihe, v - k * tt * (nx * LX + ny) / 1.414 - 0.1 * abs(tt), 0.25)
     return pts
 
 
@@ -262,10 +270,11 @@ def stab(b, x0, y0, x1, y1, reihe, dick=2, hoch=1, v=0.55):
     if hoch:
         for x, y in pts:
             for j in range(dick):
-                b.ab(x + (j if steil else 0) + hoch, y + (0 if steil else j) + hoch, 0.3)
+                b.ab(x + (j if steil else 0) + hoch * LX, y + (0 if steil else j) + hoch, 0.3)
     for x, y in pts:
         for j in range(dick):
-            b.t(x + (j if steil else 0), y + (0 if steil else j), reihe, v + (0.25 if j == 0 else -0.2 if j == dick - 1 and dick > 1 else 0), 0)
+            jl = (dick - 1 - j) if (steil and LX < 0) else j
+            b.t(x + (j if steil else 0), y + (0 if steil else j), reihe, v + (0.25 if jl == 0 else -0.2 if jl == dick - 1 and dick > 1 else 0), 0)
 
 
 def ringband(b, cx, cy, r_a, r_i, f, ry_f=1.0):
@@ -317,9 +326,9 @@ def dielen(b, breite, reihe, seed, fuge, x0=0, x1=None, y0=0, y1=None, v0=0.5, s
             seg = (y + vers) // stoss
             v = grund + (hsh(p, seg, seed + 3) - 0.5) * streu
             v += (vn(x * 7.3 + p * 31, y, 3, 26, seed + p, 4096, wy) - 0.5) * maser
-            if lx == 1:
+            if lx == (1 if LX > 0 else breite - 1):
                 v += 0.1
-            if lx == breite - 1:
+            if lx == (breite - 1 if LX > 0 else 1):
                 v -= 0.1
             if (y + vers) % stoss == 0:
                 b.set(x, y, fuge)
@@ -348,6 +357,12 @@ def fleck(b, cx, cy, rx, ry, dv, seed, rand=0.35):
             d = math.sqrt(in_ell(x, y, cx, cy, rx, ry)) + (vn(x, y, 6, 5, seed) - 0.5) * rand
             if d < 1:
                 b.ab(x, y, dv * klemme((1 - d) * 3))
+
+
+def aussen(e, c):
+    """Äußerste Spalte des Randstücks (u = 0): der Renderer setzt sie nach außen fort (Keil bis zum Bildrand) — also ruhig: eine Farbe oder f(v)."""
+    for v in range(TH):
+        e.set(0, v, c(v) if callable(c) else c)
 
 
 def lum(bild):
@@ -473,6 +488,7 @@ def schiffsdeck():
     # Eimer mit Wasser
     rund(e, 21, 92, 4.6, EICHE, hoch=2, v=0.5)
     rund(e, 21, 92, 3.2, WASSER, hoch=0, v=0.45, k=0.2, glanz='#b4cff8')
+    aussen(e, WASSER[2])
     m = meta(0.16, [{'t': 'flameE', 'x': 9, 'y': 14, 'small': True}, {'t': 'sparksE', 'n': 2, 'x': 9, 'y': 12, 'rise': 10},
                     staub(12, ['#e5f5fa', '#b3d8f9'], 1.0, -1),
                     funkeln([(96, 49), (94, 48), (96, 22), (68, 50), (124, 50), (96, 78)], ['#ffffff', '#fbe181'])])
@@ -614,12 +630,12 @@ def sandboden(e, u0, u1, seed, nass=0):
 
 def ball(e, cx, cy, r, farben):
     """Wasserball: Farbkeile um den Pol, kugelig schattiert."""
-    schatten_ell(e, cx + 2, cy + 2, r, r)
+    schatten_ell(e, cx + 2 * LX, cy + 2, r, r)
     for x, y, d in kreis_px(cx, cy, r):
         if d <= r:
             w = math.atan2(y + 0.5 - cy + 0.8, x + 0.5 - cx + 0.8)
             reihe = farben[int((w + math.pi) / (2 * math.pi) * 6) % len(farben)]
-            n = -((x + 0.5 - cx) + (y + 0.5 - cy)) / r / 1.414
+            n = -((x + 0.5 - cx) * LX + (y + 0.5 - cy)) / r / 1.414
             e.t(x, y, reihe, 0.6 + 0.3 * n - (0.15 if d > r - 1.2 and n < 0.3 else 0), 0.2)
     e.set(cx - 1, cy - 1, '#ffffff')
 
@@ -703,6 +719,7 @@ def stranddecke():
                 e.t(x0 + x, y0 + y, TUERKIS, 0.35 if x == 3 or y == 9 else 0.62, 0)
         e.set(x0 + 1, y0 + 2, '#e73b41'); e.set(x0 + 2, y0 + 2, '#e73b41'); e.set(x0, y0 + 4, '#e73b41'); e.set(x0 + 3, y0 + 4, '#e73b41')
         e.set(x0 + 1, y0 + 3, '#e73b41'); e.set(x0 + 2, y0 + 3, '#9d342f')
+    aussen(e, MEER[1])
     m = meta(0.07, [staub(12, ['#fff8e8', '#f7e0b5'], 0.7, 1), funkeln([(95, 49), (93, 47), (96, 30), (76, 50), (116, 50), (96, 70)], ['#ffffff', '#fff196'])])
     return b, e, m, {}
 
@@ -806,6 +823,7 @@ def holoarena():
     kiste(e, 14, 58, 6, 9, STAHL, hoch=2, v=0.3)           # Kartenleser
     e.rect(15, 60, 19, 61, '#08d3ef')
     e.rect(15, 63, 19, 65, '#08060c')
+    aussen(e, lambda v: STAHL[0])
     m = meta(0.18, [{'t': 'pulse', 'src': 'ring', 'period': 3600},
                     funkeln([(96, 50), (72, 25), (120, 25), (72, 75), (120, 75), (96, 21), (96, 79), (48, 50), (144, 50)], ['#e5f5fa', '#08d3ef']),
                     staub(14, ['#1788bd', '#08d3ef', '#7e41ba'], 0.6, -1)])
@@ -1029,6 +1047,7 @@ def rasen():
     rund(e, 19, 84, 4.2, F('#1788bd', '#399edf', '#77c8ee', '#b4dff8'), hoch=2, v=0.5)
     rund(e, 19, 84, 2.6, WASSER, hoch=0, v=0.35, k=0.15)
     stab(e, 23, 82, 27, 79, F('#1788bd', '#399edf', '#77c8ee'), dick=2, hoch=1)
+    aussen(e, HECKE[1])
     m = meta(0.12, [staub(10, ['#fff8e8', '#f8f8bd', '#cbff66'], 0.5, 1), funkeln([(96, 50), (70, 34), (122, 66), (40, 20), (150, 80)], ['#ffffff', '#fff196'])])
     return b, e, m, {}
 
@@ -1042,8 +1061,8 @@ RINDE = F('#1f0f04', '#27180c', '#3a2412', '#5a341a', '#784437')
 def klotz(e, x0, y0, lang, dick, quer=True):
     """Holzscheit von oben (liegender Zylinder) mit Rinde und hellen Schnittflächen."""
     w, h = (lang, dick) if quer else (dick, lang)
-    schatten_rect(e, x0 + 1, y0 + h, x0 + w + 1, y0 + h + 1, 0.4)
-    schatten_rect(e, x0 + w, y0 + 1, x0 + w + 1, y0 + h, 0.4)
+    schatten_rect(e, x0 + LX, y0 + h, x0 + w + LX, y0 + h + 1, 0.4)
+    schatten_rect(e, (x0 + w) if LX > 0 else x0 - 1, y0 + 1, (x0 + w + 1) if LX > 0 else x0, y0 + h, 0.4)
     for y in range(h):
         for x in range(w):
             q = (y if quer else x) / max(1, dick - 1)
@@ -1110,6 +1129,7 @@ def lagerfeuer():
     klotz(e, 5, 72, 22, 8, quer=False)
     for y in (78, 85, 90):
         e.rt(6, y, 12, y + 1, RINDE, 0.1, 0)
+    aussen(e, ERDE[1])
     m = meta(0.2, [{'t': 'flameE', 'x': 12, 'y': 49}, {'t': 'flameE', 'x': 9, 'y': 52, 'small': True}, {'t': 'sparksE', 'n': 5, 'x': 12, 'y': 47, 'rise': 24},
                    staub(14, ['#ffd61a', '#ee6428', '#f29a3e'], 0.8, -1),
                    funkeln([(96, 44), (93, 53), (99, 55), (96, 23), (70, 50), (122, 50), (96, 77), (150, 70), (44, 24)], ['#ffd61a', '#ee6428'])])
@@ -1195,6 +1215,7 @@ def heissequelle():
     for x0 in (20, 24):
         kiste(e, x0, 89 + (x0 - 20) // 4, 3, 7, EICHE, hoch=1, v=0.6)
         e.set(x0 + 1, 91 + (x0 - 20) // 4, '#b5171c')
+    aussen(e, QUELLE[2])
     m = meta(0.1, [{'t': 'flameE', 'x': 23, 'y': 62, 'small': True}, staub(20, ['#e5f5fa', '#b2eeee', '#ffffff'], 0.5, 1),
                     funkeln([(34, 27), (143, 61), (107, 84), (66, 8), (96, 38), (96, 62)], ['#ffffff', '#e5f5fa'])])
     return b, e, m, {}
@@ -1383,6 +1404,7 @@ def vulkan():
     e.sprite(17, 62, ['w.w....', '.ww....', '..ww...', '...ww..', '....www', '....w.w'], {'w': '#e2d8cb'})
     e.ab(20, 67, 0.5); e.ab(22, 68, 0.5)
     e.sprite(22, 40, ['.www.', 'wwwww', 'wdwdw', '.www.', '.w.w.'], {'w': '#e2d8cb', 'd': '#141414'})
+    aussen(e, LAVA[3])
     m = meta(0.14, [{'t': 'pulse', 'src': 'lava', 'period': 2800}, {'t': 'flameE', 'x': 20, 'y': 29}, {'t': 'flameE', 'x': 22, 'y': 77, 'small': True},
                    {'t': 'sparksE', 'n': 5, 'x': 20, 'y': 27, 'rise': 26}, staub(20, ['#ffd61a', '#ee6428', '#b21a29'], 0.9, -1),
                    funkeln([(96, 50), (96, 22), (68, 50), (124, 50), (96, 78)], ['#fff196', '#ff9b3a'])])
@@ -1485,6 +1507,7 @@ def gewoelbe():
     # Münzen
     for (u, v) in ((12, 92), (15, 94), (17, 91), (13, 96)):
         rund(e, u, v, 1.7, GOLD, hoch=1, v=0.55)
+    aussen(e, lambda v: '#1a1a2e' if v % 20 == 0 else '#3e3e51')
     m = meta(0.2, [{'t': 'flameE', 'x': 12, 'y': 62}, {'t': 'sparksE', 'n': 3, 'x': 12, 'y': 60, 'rise': 16}, staub(12, ['#ccb799', '#e2d8cb'], 0.3, 1),
                    funkeln([(97, 51), (96, 22), (68, 50), (124, 50), (96, 78), (74, 26), (122, 74)], ['#fff196', '#ffe469'])])
     return b, e, m, {}
@@ -1714,11 +1737,11 @@ def zahnrad(e, cx, cy, r, zaehne, reihe, hoch=2, v=0.5):
         return (d <= r - 1.6 or (d <= r and math.cos(w * zaehne) > 0.1)) and d > r * 0.28
     pts = [(x, y) for y in range(int(cy - r - 1), int(cy + r + 2)) for x in range(int(cx - r - 1), int(cx + r + 2)) if drin(x, y)]
     for x, y in pts:
-        e.ab(x + hoch, y + hoch, 0.3)
+        e.ab(x + hoch * LX, y + hoch, 0.3)
     for x, y in pts:
-        n = -((x + 0.5 - cx) + (y + 0.5 - cy)) / r / 1.414
+        n = -((x + 0.5 - cx) * LX + (y + 0.5 - cy)) / r / 1.414
         d = math.hypot(x + 0.5 - cx, y + 0.5 - cy)
-        e.t(x, y, reihe, v + n * 0.25 + (0.15 if not drin(x - 1, y - 1) else 0) - (0.2 if not drin(x + 1, y + 1) else 0) - (0.12 if d < r * 0.55 else 0), 0)
+        e.t(x, y, reihe, v + n * 0.25 + (0.15 if not drin(x - LX, y - 1) else 0) - (0.2 if not drin(x + LX, y + 1) else 0) - (0.12 if d < r * 0.55 else 0), 0)
 
 
 # ═════════════════════════════════════════════════════════════════════════════════════════════════════════════════
@@ -1801,6 +1824,7 @@ def werkstatt():
     wulst(e, 17, 90, 7.2, 6.0, STAHL, hoch=0, v=0.6)
     wulst(e, 17, 90, 4.2, 3.4, STAHL, hoch=0, v=0.3, k=0.2)
     rund(e, 19.5, 87.5, 1.3, EISEN, hoch=0, v=0.3)
+    aussen(e, '#1a1a2e')
     m = meta(0.18, [{'t': 'sparksE', 'n': 4, 'x': 23, 'y': 44, 'rise': 14}, staub(10, ['#a5b0c0', '#d2d2db'], 0.5, -1),
                     funkeln([(96, 23), (69, 50), (123, 50), (96, 77), (28, 3), (67, 3), (124, 48), (76, 53)], ['#ffffff', '#f8ca21'])])
     return b, e, m, {}
@@ -1910,6 +1934,7 @@ def pflaster():
     # Mehlsack
     rund(e, 22, 93, 5, CREME, hoch=2, v=0.7, ry=4.2)
     e.rt(21, 88, 24, 90, CREME, 0.35, 0)
+    aussen(e, '#282834')
     m = meta(0.16, [{'t': 'flameE', 'x': 9, 'y': 10, 'small': True}, staub(10, ['#e37435', '#c79e05', '#e2d8cb'], 0.6, -1),
                     funkeln([(96, 50), (114, 74), (125, 77), (90, 43)], ['#ffffff', '#d2d2db'])])
     return b, e, m, {}
@@ -2009,6 +2034,7 @@ def buehne():
     for u in (18, 22):
         e.rt(u, 70, u + 1, 80, EICHE, 0.15, 0)
     e.rt(14, 74, 27, 76, EISEN, 0.5, 0)
+    aussen(e, ROT[1])
     m = meta(0.22, [{'t': 'pulse', 'src': 'spot', 'period': 4200}, staub(18, ['#fff196', '#e0c085', '#ffffff'], 0.3, 1, 14, 86),
                     funkeln([(96, 50), (66, 22), (126, 22), (66, 78), (126, 78), (152, 74)], ['#fffbd2', '#ffffff'])])
     return b, e, m, {'spot-lit': lit, 'spot-half': half}
@@ -2229,14 +2255,22 @@ FELDER = {'schiffsdeck': schiffsdeck, 'dueltisch': dueltisch, 'stranddecke': str
 
 
 def main(argv):
+    global LX
     wahl = [a for a in argv if not a.startswith('-')] or list(FELDER)
     aus = os.environ.get('PP_BF_ZIEL') or os.path.join(WURZEL, 'public', 'bf')    # PP_BF_ZIEL: Probebacken in einen anderen Ordner
     for fid in wahl:
         b, e, m, masken = FELDER[fid]()
+        LX = -1                                            # rechtes Randstück: gleiche Anordnung (u = 0 außen), Körper fürs Licht von links im Bild schattiert
+        try:
+            e_r = FELDER[fid]()[1]
+        finally:
+            LX = 1
         ziel = os.path.join(aus, fid)
         os.makedirs(ziel, exist_ok=True)
         b.speichern(os.path.join(ziel, 'bg.png'))
         e.speichern(os.path.join(ziel, 'edge_l.png'))
+        e_r.speichern(os.path.join(ziel, 'edge_r.png'))
+        m['edgeR'] = True
         for alt in os.listdir(ziel):                       # verwaiste Puls-Masken früherer Fassungen entfernen
             if alt.endswith(('-lit.png', '-half.png')) and alt[:-4] not in masken:
                 os.remove(os.path.join(ziel, alt))
