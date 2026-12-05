@@ -768,7 +768,7 @@
     "slot": "Evening",
     "place": "card_shop",
     "title": "Friday Night Draft",
-    "public": "Booster draft at the Sleeve & Binder. Entry 60 SC, keep what you pick. Sign-up 18:30, draft 19:00, three rounds from 20:05, done by 21:15.",
+    "public": "Booster draft at the Sleeve & Binder. Entry 150 SC (Dex says: save up for it, he will not hold a seat), keep what you pick. Sign-up 18:30, draft 19:00, three rounds from 20:05, done by 21:15.",
     "visibleFrom": 20,
     "who": [
      "dex",
@@ -3028,7 +3028,7 @@
     "slot": "Evening",
     "place": "card_shop",
     "title": "Friday Night Draft: Benefit for the Infirmary",
-    "public": "Tonight's entry fees and a raffle go to the Academy infirmary. Entry 60 SC; town and gown both welcome. Sign-up 18:00, a word from Dex 18:30, draft 18:45, raffle 20:30; students walk home with the proctors at 20:45.",
+    "public": "Tonight's entry fees and a raffle go to the Academy infirmary. Entry 150 SC; town and gown both welcome. Sign-up 18:00, a word from Dex 18:30, draft 18:45, raffle 20:30; students walk home with the proctors at 20:45.",
     "visibleFrom": 152,
     "who": [
      "dex",
@@ -3433,7 +3433,7 @@
     "slot": "Evening",
     "place": "card_shop",
     "title": "Last Friday Night Draft of the Year",
-    "public": "Final draft night of the school year at the Sleeve & Binder. Entry 60 SC; free pizza from 18:00, a few words from Dex 18:25, draft 18:35, prizes about 20:30.",
+    "public": "Final draft night of the school year at the Sleeve & Binder. Entry 150 SC; free pizza from 18:00, a few words from Dex 18:25, draft 18:35, prizes about 20:30.",
     "visibleFrom": 180,
     "who": [
      "dex",
@@ -5271,7 +5271,7 @@
      "dur": 30,
      "place": "card_shop",
      "title": "Friday Night Draft: sign-up and seating",
-     "gm": "The back tables of the Sleeve & Binder. Entry 60 SC at the counter (@credits -60 if Rowan plays), keep what you pick. Dex [dex] seats eight-player pods by drawing names from a dice bag; Mika [mika] judges with a sleepy smile and a mug. In Rowan's pod, if he enters: Nathan [nathan], Inya [inya], Tomi [tomi], Kenji [kenji] and three townspeople. If he does not, he can watch from the rail for nothing. @clock 10.",
+     "gm": "The back tables of the Sleeve & Binder. Entry 150 SC at the counter (@credits -150 if Rowan plays), keep what you pick. Dex [dex] seats eight-player pods by drawing names from a dice bag; Mika [mika] judges with a sleepy smile and a mug. In Rowan's pod, if he enters: Nathan [nathan], Inya [inya], Tomi [tomi], Kenji [kenji] and three townspeople. If he does not, he can watch from the rail for nothing. @clock 10.",
      "ev": "friday_draft_1"
     },
     {
@@ -5289,7 +5289,7 @@
      "dur": 70,
      "place": "card_shop",
      "title": "Three rounds in the pod",
-     "gm": "Three short rounds inside the pod with the decks just built: @duel <id> casual | draft pod, round <n> for the one that matters, the others summarized. Nathan loses to Inya and to a fisherman, wins one by accident and celebrates it as a title. Mika rules on two questions without getting up. Winner of the pod gets two boosters from Dex. Ends at a quarter past nine: @did Friday draft over. @clock 20–25 a round.",
+     "gm": "Three short rounds inside the pod with the decks just built: @duel <id> casual | draft pod, round <n> for the one that matters, the others summarized. Nathan loses to Inya and to a fisherman, wins one by accident and celebrates it as a title. Mika rules on two questions without getting up. Winner of the pod gets a stack of boosters from Dex (3–0: four packs and 50 SC). Ends at a quarter past nine: @did Friday draft over. @clock 20–25 a round.",
      "ev": "friday_draft_1"
     },
     {
@@ -10446,7 +10446,7 @@
      "place": "card_shop",
      "ev": "charity_draft",
      "title": "Benefit Draft: sign-up and raffle tickets",
-     "gm": "The Sleeve & Binder is fuller than on any Friday this year: town and gown both. 60 SC entry, raffle tickets 5 SC, all of it into a biscuit tin marked INFIRMARY on the counter. Students have signed out at the gate and walk home with the proctors at a quarter to nine. Dex [dex] seats the pods so that fishermen sit next to first-years. Mika [mika] keeps the list, and has quietly marked on it which regulars have stopped coming. Rowan pays in or just buys a ticket. @clock 30."
+     "gm": "The Sleeve & Binder is fuller than on any Friday this year: town and gown both. 150 SC entry, raffle tickets 5 SC, all of it into a biscuit tin marked INFIRMARY on the counter. Students have signed out at the gate and walk home with the proctors at a quarter to nine. Dex [dex] seats the pods so that fishermen sit next to first-years. Mika [mika] keeps the list, and has quietly marked on it which regulars have stopped coming. Rowan pays in or just buys a ticket. @clock 30."
     },
     {
      "id": "e159_cd_word",
@@ -11334,7 +11334,7 @@
      "place": "card_shop",
      "ev": "last_draft",
      "title": "Last Friday Night Draft: sign-up and free pizza",
-     "gm": "The Sleeve & Binder, the last Friday of the school year. 60 SC at the counter, pizza boxes stacked on the glass case, no charge. Mika [mika] takes the names and already knows who will not be back in September. Whoever of Rowan's friends is still on the island and drafts is here: Inya [inya]; Rana [rana] only if she stayed. Sign up, eat a slice (@did pizza eaten), find a pod. @clock 25."
+     "gm": "The Sleeve & Binder, the last Friday of the school year. 150 SC at the counter, pizza boxes stacked on the glass case, no charge. Mika [mika] takes the names and already knows who will not be back in September. Whoever of Rowan's friends is still on the island and drafts is here: Inya [inya]; Rana [rana] only if she stayed. Sign up, eat a slice (@did pizza eaten), find a pod. @clock 25."
     },
     {
      "id": "e187_ld_speech",
