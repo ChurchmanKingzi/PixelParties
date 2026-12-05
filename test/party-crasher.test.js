@@ -106,3 +106,65 @@ test('Mehrere gewählte eigene Helden des Gegners: der Reagierende wählt einen'
   assert.equal(t.gs.players[0].heroes[0].hp, 300);
   assert.equal(t.gs.players[0].heroes[1].hp, 230);
 });
+
+// ── ① Wahl beim Spielen: Tränke/Artefakte (Coffee), Ausrüstung, Attachments, Ability-Anlegen — Kettenfenster mit `chosenHero(es)` ──
+const kette = (t, extra = {}, cardName = 'Coffee', owner = 0) => [{ id: 'a', cardName, owner, heroIdx: -1, cardType: 'Artifact', isInitialCard: true, fromBoard: false, isPlacement: false, negated: false,
+  chosenHero: { owner: 0, heroIdx: 1 }, ...extra }];
+
+test('Kettenfenster: reactionCondition — Coffee des Gegners auf einen EIGENEN Helden löst aus, auf meinen nicht', () => {
+  const t = neu();
+  assert.equal(S.isReaction, true);
+  assert.equal(S.reactionCondition(t.gs, 1, t.e, { chain: kette(t) }), true);
+  assert.equal(S.reactionCondition(t.gs, 1, t.e, { chain: kette(t, { chosenHero: { owner: 1, heroIdx: 0 } }) }), false, 'wählt meinen Helden');
+  assert.equal(S.reactionCondition(t.gs, 1, t.e, { chain: kette(t, { fromBoard: true }) }), false, 'Brett-Aktivierung');
+  assert.equal(S.reactionCondition(t.gs, 1, t.e, { chain: kette(t, { isPlacement: true }) }), false, 'Platzierung');
+  assert.equal(S.reactionCondition(t.gs, 1, t.e, { chain: kette(t, {}, 'Coffee', 1) }), false, 'eigene Karte');
+  assert.equal(S.reactionCondition(t.gs, 1, t.e, { chain: kette(t, { chosenHero: null }) }), false, 'keine Heldenwahl');
+  assert.equal(S.reactionCondition(t.gs, 1, t.e, { chain: kette(t, { chosenHero: null, chosenHeroes: [{ owner: 0, heroIdx: 0 }, { owner: 0, heroIdx: 1 }] }) }), true, 'Mehrfachwahl');
+  assert.equal(S.reactionCondition(t.gs, 1, t.e, { chain: [] }), false);
+  assert.equal(S.reactionCondition(t.gs, 1, t.e), false, 'ohne Kette (Hand-Ausgrauen)');
+});
+
+test('Kettenfenster: resolve negiert das Glied, schadet dem gewählten Helden, keine Zusatzaktion für einen Trank/Artefakt', async () => {
+  const t = neu();
+  const chain = kette(t);
+  chain.push({ id: 'b', cardName: CARD, owner: 1, heroIdx: 0, casterHeroIdx: 0, casterOwner: 1, cardType: 'Attack', negated: false });
+  await S.resolve(t.e, 1, [], [], chain, 1);
+  assert.equal(chain[0].negated, true, 'Coffee negiert');
+  assert.equal(t.gs.players[0].heroes[1].hp, 230, '70 Schaden (ATK von H1)');
+  assert.equal(t.e._postChainActions.length, 0, 'Artefakt ist keine Aktion');
+});
+
+test('Kettenfenster: eine als Aktion gespielte Karte (Attachment-Spell) gibt dem Gegner die Zusatzaktion', async () => {
+  const t = neu();
+  const chain = kette(t, {}, 'Healing Melody');
+  chain[0].cardType = 'Spell';
+  chain.push({ id: 'b', cardName: CARD, owner: 1, heroIdx: 0, casterHeroIdx: 0, casterOwner: 1, cardType: 'Attack', negated: false });
+  await S.resolve(t.e, 1, [], [], chain, 1);
+  assert.equal(t.e._postChainActions.length, 1);
+  await t.e._postChainActions[0]();
+  assert.equal(t.nachAktion[0][0], 0);
+});
+
+test('Zielfenster ② fragt nicht noch einmal, wenn ① die Karte schon abgefangen hat', () => {
+  const t = neu();
+  t.e._currentEffectSource = { cardName: 'Healing Melody', owner: 0, chosenHeroHandled: true };
+  assert.equal(S.postTargetCondition(t.gs, 1, t.e, [wahl(t.gs, 0, 1)], quelle('Healing Melody')), false);
+});
+
+test('ECHTE Kette: Coffee des Gegners (Artefakt, wählt einen eigenen Helden) wird negiert, der Held bekommt Schaden', async () => {
+  const t = neu();
+  t.e.promptGeneric = async (pi, d) => {
+    if (d.type === 'confirm') return { confirmed: true };
+    if (d.type === 'optionPicker') return { optionId: d.options[0].id };   // Wirker: H1
+    return null;
+  };
+  let aufgeloest = false;
+  const r = await t.e.executeCardWithChain({ cardName: 'Coffee', owner: 0, cardType: 'Artifact', goldCost: 0,
+    chosenHero: { owner: 0, heroIdx: 1 }, chosenHeroes: [{ owner: 0, heroIdx: 1 }], resolve: async () => { aufgeloest = true; return {}; } });
+  assert.equal(r.negated, true);
+  assert.equal(aufgeloest, false, 'Coffee wirkt nicht');
+  assert.equal(t.gs.players[0].heroes[1].hp, 230);
+  assert.deepEqual(t.gs.players[1].hand, []);
+  assert.ok(t.gs.players[1].discardPile.includes(CARD));
+});

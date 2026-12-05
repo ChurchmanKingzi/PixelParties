@@ -49127,6 +49127,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       abilityZone: cardInfo.abilityZone || null,
       // ★ W74b (Flesh-Eating Swarm Trap): der Held, den die Karte BEIM SPIELEN waehlt (Ausruestung, Attachment, Ability-Anlegen, Trank): `{ owner (Brettseite), heroIdx }`.
       chosenHero: cardInfo.chosenHero || null,
+      chosenHeroes: cardInfo.chosenHeroes || null,   // Party Crasher: alle beim Spielen gewaehlten Helden (Trank/Artefakt mit Mehrfachwahl)
       // ★ W34a: virtuelle Kette eines Effekts, der als Attack/Spell ZÄHLT (`alsAttackKette` / `alsSpellKette`): `'attack' | 'spell'`. Leser, die ein echtes Kartenspiel
       // verlangen (Shamanic Curse: der Zauber müsste in den Ablagestapel gehen), schließen solche Glieder aus.
       zaehltAlsArt: cardInfo.zaehltAlsArt || null,

@@ -13664,6 +13664,13 @@ async function doConfirmPotion(room, pi, { selectedIds }) {
         const t = (validTargets || []).find(v => v && v.id === ids[0]);
         return (t && t.type === 'hero' && Number.isInteger(t.heroIdx)) ? { owner: t.owner, heroIdx: t.heroIdx } : null;
       })(),
+      // Party Crasher: ALLE gewaehlten Helden (ein Trank/Artefakt kann mehrere waehlen); `chosenHero` bleibt der Einzelfall.
+      chosenHeroes: (() => {
+        if (script.heroChoiceIsCost) return null;
+        const helden = (Array.isArray(selectedIds) ? selectedIds : []).map(id => (validTargets || []).find(v => v && v.id === id))
+          .filter(t => t && t.type === 'hero' && Number.isInteger(t.heroIdx)).map(t => ({ owner: t.owner, heroIdx: t.heroIdx }));
+        return helden.length > 0 ? helden : null;
+      })(),
       resolve: script.resolve ? async () => {
         _effektT0 = Date.now();   // Beginn der sichtbaren Wirkung: die Handkarte bleibt danach mindestens HAND_MIN_MS in der Hand (cards/effects/_potion-hand-flight.js)
         if (broadcastPotionAnim) broadcastPotionAnim();
