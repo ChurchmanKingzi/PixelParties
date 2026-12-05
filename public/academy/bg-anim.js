@@ -37,7 +37,9 @@
     steam: { d: ['#ffffff', '#e5f5fa', '#d2d2db'], k: ['#fff8e8', '#f7e0b5', '#ebdcc1'], n: ['#b4cff8', '#9ba3ca', '#7e7d9b'] },
     steamIn: { d: ['#fff8e8', '#ebdcc1', '#e2d8cb'], k: ['#fff8e8', '#f7e0b5', '#ebdcc1'], n: ['#ebdcc1', '#ccb799', '#a89370'] },
     hearth: { d: ['#886c44', '#6b4a2a', '#4a2a10'], k: ['#886c44', '#6b4a2a', '#4a2a10'], n: ['#886c44', '#6b4a2a', '#4a2a10'] },
-    plume: { d: ['#e5f5fa', '#b3d8f9', '#7bbeea'], k: ['#f0bfbc', '#c5b7a0', '#7e7d9b'], n: ['#405f8c', '#2b457e', '#223962'] },
+    plume: { d: ['#fff8e8', '#e6e6e6', '#b9b9b9', '#929292'], k: ['#f0bfbc', '#c5b7a0', '#7e7d9b', '#59606e'], n: ['#405f8c', '#2b457e', '#223962', '#1a1a2e'] },
+    sheet: { d: ['#ffffff', '#fff8e8', '#e5f5fa', '#d2d2db'], k: ['#fff8e8', '#f7e0b5', '#ebdcc1', '#c5b7a0'], n: ['#e5f5fa', '#b4cff8', '#9ba3ca', '#7e7d9b'] },
+    water: { d: ['#ffffff', '#e5f5fa', '#b3d8f9', '#7bbeea'], k: ['#fff8e8', '#f7e0b5', '#f0bfbc', '#c5b7a0'], n: ['#e5f5fa', '#b4cff8', '#89abdc', '#405f8c'] },
     fire: { d: ['#535353', '#7f7f7f', '#a8a8a8'], k: ['#886c44', '#535353', '#3e3e51'], n: ['#886c44', '#535353', '#3e3e51', '#282834'] },
     spark: ['#fbe181', '#f9ac20', '#ee6428'],
     glow: ['#886c44', '#6b4a2a', '#4a2a10'],                        // nachts: junge Schwaden über dem Krater, von der Glut beleuchtet
@@ -48,11 +50,21 @@
   const KIND = {
     smoke: { rate: .2, rise: .3, wind: .14, life: 90, size: 4, sway: .25, R: 5, r0: 1 },
     steam: { rate: .09, rise: .5, wind: .03, life: 40, size: 2, sway: .7 },
-    plume: { rate: .1, rise: .1, wind: .09, life: 230, size: 3, sway: .08, R: 8, r0: 1.5 },
+    plume: { rate: .1, rise: .1, wind: .18, life: 600, size: 3, sway: .06, R: 15, r0: 2.5 },
     fire: { rate: .3, rise: .55, wind: .1, life: 56, size: 4, sway: .3 }
   };
   const vol = (x, y, o) => Object.assign({ t: 'plume', x, y, far: 1, glow: 1 }, o || {});
-  const TOP = { rise: -.028, wind: .15, life: 300, rate: .09 };       // Krater am oberen Bildrand: Fahne zieht seitwärts und sinkt ins Bild
+  const TOP = { rise: -.02, wind: .3, life: 700 };       // Krater am oberen Bildrand: Fahne zieht seitwärts und sinkt ins Bild
+  // Brunnen im Hof (quad, festival_grounds): sechs Strahlen vom Kartenbogen ins Becken (Stützpunkte der früher gemalten Bögen)
+  const FOUNTAIN = [
+    { t: 'arc', pts: [[505, 48], [500, 54], [497, 60], [493, 72], [490, 84], [485, 102], [482, 120], [478, 138], [476, 156], [473, 174], [470, 200]] },
+    { t: 'arc', pts: [[512, 54], [510, 60], [507, 72], [506, 84], [504, 96], [503, 102], [501, 114], [500, 132], [499, 144], [498, 162], [496, 180], [494, 200]] },
+    { t: 'arc', pts: [[531, 36], [531, 66], [530, 72], [530, 90], [529, 96], [529, 120], [528, 126], [528, 162], [527, 168], [527, 200]] },
+    { t: 'arc', pts: [[553, 48], [554, 72], [556, 84], [557, 96], [558, 108], [558, 120], [559, 138], [560, 162], [562, 174], [562, 200]] },
+    { t: 'arc', pts: [[564, 48], [567, 54], [569, 60], [571, 66], [572, 72], [576, 84], [578, 96], [580, 108], [581, 114], [583, 132], [584, 138], [586, 162], [588, 174], [589, 186], [591, 200]] },
+    { t: 'arc', pts: [[571, 54], [574, 60], [578, 66], [581, 72], [583, 78], [585, 84], [587, 90], [591, 108], [594, 120], [596, 126], [598, 132], [599, 144], [602, 156], [603, 168], [604, 174], [605, 180], [607, 200]] },
+    { t: 'rings', x: 472, y: 203, rx: 7 }, { t: 'rings', x: 495, y: 204, rx: 7 }, { t: 'rings', x: 527, y: 205, rx: 7 }, { t: 'rings', x: 562, y: 204, rx: 7 }, { t: 'rings', x: 590, y: 202, rx: 6 },
+    { t: 'glit', box: [426, 194, 600, 213], n: 7 }];
   const BG = {
     // ── Uhren ──
     clock_tower: { clocks: [
@@ -66,32 +78,32 @@
       { x: 337, y: 157, m: 5, h: 3, col: ['#282834', '#12101f', '#12101f'] }] },
     classroom: { clocks: [{ x: 336, y: 67, m: 4, h: 2, hub: RED, col: ['#222222', '#141414', '#270d0c'] }] },
     festival_grounds: { clocks: [{ x: 301, y: 77, m: 13, h: 8, wh: 2, sec: 14, secCol: '#784437', col: ['#282834', '#222222', '#535353'] }],
-      em: [vol(472, 43, { R: 7 })] },
+      em: [vol(472, 43, { R: 13, rise: .05, wind: .2 })], water: FOUNTAIN },
     infirmary: { clocks: [{ x: 272, y: 68, m: 4, h: 2, hub: RED, col: ['#222222', '#141414', '#141414'] }] },
     infirmary_ward: { clocks: [{ x: 328, y: 92, m: 4, h: 2, hub: RED, col: ['#1a1a2e', '#12101f', '#1a1a2e'] }] },
     keeper_cottage: { clocks: [{ x: 392, y: 103, m: 7, h: 4, hub: RED, col: ['#12101f', '#222222', '#222222'] }],
       em: [{ t: 'steam', x: 410, y: 172, in: 1, rate: .1, size: 1 }] },
     quad: { clocks: [{ x: 301, y: 77, m: 13, h: 8, wh: 2, sec: 14, secCol: '#784437', col: ['#282834', '#282834', '#535353'] }],
-      em: [vol(472, 43, { R: 7 })] },
+      em: [vol(472, 43, { R: 13, rise: .05, wind: .2 })], water: FOUNTAIN },
     rare_common_room: { clocks: [{ x: 208, y: 96, m: 5, h: 3, hub: RED, col: ['#282834', '#222222', '#282834'] }] },
     rare_lobby: { clocks: [{ x: 388, y: 88, m: 5, h: 3, hub: RED, col: ['#222222', '#141414', '#222222'] }] },
     rare_room: { clocks: [{ x: 352, y: 105, m: 4, h: 2, col: ['#14285a', '#1a0a3a', '#4e77ca'] }] },
     rooftop_garden: { clocks: [{ x: 365, y: 96, m: 4, h: 2, col: ['#393123', '#222222', '#c5b7a0'] }] },
     pawn_shop: { clocks: [{ x: 236, y: 107, m: 3, h: 2, col: ['#141414'], occ: [[235, 100, 235, 114]] }] },
     // ── Fähre ──
-    ferry_dock: { em: [vol(518, 41), { t: 'smoke', x: 16, y: 16, w: 8, far: 1, wind: .5, rise: -.04, rate: .13, life: 640, R: 10, r0: 3, sway: .1 }] },
-    ferry_deck: { em: [vol(524, 85)] },
-    ferry_bridge: { em: [vol(522, 96, { R: 10, rise: .13 })] },
+    ferry_dock: { em: [vol(518, 41, { R: 13, rise: .05, wind: .2 }), { t: 'smoke', x: 16, y: 16, w: 8, far: 1, wind: .5, rise: -.04, rate: .13, life: 640, R: 10, r0: 3, sway: .1 }] },
+    ferry_deck: { em: [vol(524, 86, { R: 14, rise: .13, wind: .14 })] },
+    ferry_bridge: { em: [vol(522, 96, { R: 18, rise: .14, wind: .16 })] },
     ferry_lounge: { em: [{ t: 'steam', x: 490, y: 116, in: 1, rate: .08, life: 30, size: 1 }] },
     ferry_stern: { wake: [{ ax: 310.5, ay: 138, by: 175, hw: 58, aw: 5 }] },
     // ── Vulkan in der Ferne, Schornsteine ──
-    duel_terraces: { em: [vol(232, 17, TOP)] },
-    fish_market: { em: [vol(352, 60, { R: 6 })] },
-    harbor: { em: [vol(501, 24, TOP)] },
-    orchard: { em: [vol(88, 24, Object.assign({}, TOP, { rise: -.05, wind: .2, life: 380 }))] },
-    rare_hall_green: { em: [vol(193, 40, { R: 9, rise: .06, wind: .13 })] },
-    trial_domes_plaza: { em: [vol(126, 40, { R: 9 })] },
-    workshops_green: { em: [vol(471, 40), { t: 'smoke', x: 578, y: 47, w: 3, far: 1 }] },
+    duel_terraces: { em: [vol(232, 17, Object.assign({}, TOP, { R: 16 }))] },
+    fish_market: { em: [vol(352, 60, { R: 9, rise: .08, wind: .12, life: 400 })] },
+    harbor: { em: [vol(501, 24, { R: 14, rise: -.01, wind: .2 })] },
+    orchard: { em: [vol(88, 24, { R: 16, rise: -.035, wind: .42, life: 700 })] },
+    rare_hall_green: { em: [vol(193, 40, { R: 15, rise: .04, wind: .25 })] },
+    trial_domes_plaza: { em: [vol(126, 40, { R: 15, rise: .01, wind: .24 })] },
+    workshops_green: { em: [vol(471, 40, { R: 12, rise: .05, wind: .2 }), { t: 'smoke', x: 578, y: 47, w: 3, far: 1 }] },
     campus_south_walk: { em: [{ t: 'smoke', x: 117, y: 28, w: 2, rise: .05, wind: .22, life: 150, clip: [100, 0, 300, 60] }] },
     lighthouse: { em: [{ t: 'smoke', x: 507, y: 157, far: 1, rate: .12, rise: .2, wind: .12, life: 70, R: 3, r0: .5 }] },
     // ── Küchen, Kessel, Töpfe ──
@@ -103,13 +115,17 @@
     night_market: { tod: 'n', em: [{ t: 'fire', x: 411, y: 175, w: 3, rate: .2, rise: .4, wind: .08, life: 46, size: 2, sparks: 1, ramp: 'hearth' }] },
     bonfire_pit: { em: [{ t: 'fire', x: 345, y: 214, w: 8, when: 'n', rate: .4, rise: .6, wind: .14, life: 70, size: 5, sparks: 2 }] },
     campsite: { em: [{ t: 'fire', x: 265, y: 222, w: 4, when: 'n', rate: .26, rise: .45, wind: .12, life: 56, size: 3, sparks: 1 }] },
-    // ── Heiße Quellen, Bad, Kratersee, Wasserfall ──
+    // ── Brunnen, Wasserstrahl, Wasserfall ──
+    spectral_lobby: { water: [{ t: 'fall', x: 297, y0: 181, y1: 209, w: 5 }, { t: 'fall', x: 338, y0: 181, y1: 209, w: 5 },
+      { t: 'rings', x: 299, y: 212, rx: 9 }, { t: 'rings', x: 340, y: 212, rx: 9 }, { t: 'glit', box: [268, 206, 364, 224], n: 5 }] },
+    waterfall: { water: [{ t: 'sheet', box: [316, 10, 394, 214], foam: 196 }, { t: 'rings', x: 355, y: 216, rx: 46, every: 9 }, { t: 'glit', box: [290, 205, 420, 232], n: 6 }] },
+    // ── Heiße Quellen, Bad, Kratersee ──
     hot_springs: { em: [
       { t: 'steam', x: 88, y: 262, w: 150, h: 14, rate: .14, life: 44, size: 4, rise: .5 },
       { t: 'steam', x: 205, y: 236, w: 130, h: 10, rate: .12, life: 40, size: 3, rise: .42 },
       { t: 'steam', x: 320, y: 211, w: 110, h: 7, rate: .1, life: 36, size: 2, rise: .34 },
       { t: 'steam', x: 425, y: 192, w: 80, h: 5, rate: .08, life: 32, size: 1, rise: .26 }] },
-    spa: { em: [
+    spa: { water: [{ t: 'fall', x: 155, y0: 164, y1: 200, w: 3 }, { t: 'rings', x: 156, y: 202, rx: 12, every: 7 }], em: [
       { t: 'steam', x: 150, y: 262, w: 200, h: 80, in: 1, rate: .2, life: 44, size: 4, rise: .45 },
       { t: 'steam', x: 506, y: 178, w: 30, h: 3, in: 1, rate: .06, life: 30 },
       { t: 'steam', x: 560, y: 188, w: 40, h: 4, in: 1, rate: .07, life: 32 },
@@ -237,21 +253,21 @@
   // Schwade: Scheibe, die von r0 auf R anwächst, Licht von links oben (hell | Körper | Schatten); der Rand ist halb
   // durchlässig (Schachbrett), im letzten Drittel dünnt das Bayer-Raster die ganze Schwade aus.
   function drawPuff(p, f, ramp, far) {
-    const e = p.e, r = p.r0 + (p.R - p.r0) * Math.sqrt(Math.min(1, f * 1.8)), ri = Math.ceil(r), r2 = r * r + .5, in2 = r > 2.5 ? (r - 1.3) * (r - 1.3) : -1;
+    const e = p.e, r = p.r0 + (p.R - p.r0) * Math.pow(Math.min(1, f * 1.5), .7), ri = Math.ceil(r), r2 = r * r + .5, in2 = r > 2.5 ? (r - 1.3) * (r - 1.3) : -1;
     const cx = Math.round(p.x), cy = Math.round(p.y), cl = e.clip, thr = f < .6 ? 0 : Math.min(16, Math.floor((f - .6) / .4 * 17));
-    const rp = e.glow && cur.tod === 'n' && f < .16 ? RAMP.glow : ramp;
+    const rp = e.glow && cur.tod === 'n' && f < .07 ? RAMP.glow : ramp, three = rp.length === 3;
     for (let dy = -ri; dy <= ri; dy++) {
       const y = cy + dy; if (y < 0 || y >= H) continue;
-      for (let dx = -ri; dx <= ri; dx++) {
-        const q = dx * dx + dy * dy; if (q > r2) continue;
-        const x = cx + dx; if (x < 0 || x >= W) continue;
-        if (B4[(y & 3) * 4 + (x & 3)] < thr) continue;
-        if (q > in2 && in2 >= 0 && ((x + y) & 1) && f > .12) continue;
-        if (cl && (x < cl[0] || x > cl[2] || y < cl[1] || y > cl[3])) continue;
-        if (e.far && !far[y * W + x]) continue;
-        const sh = dx * .8 + dy * 1.1;
-        g.fillStyle = sh < -r * .4 ? rp[0] : sh > r * .55 ? rp[2] : rp[1];
-        g.fillRect(x, y, 1, 1);
+      let x0 = 0, n = 0, rc = null;                                      // Läufe gleicher Farbe in einem Zug füllen
+      for (let dx = -ri; dx <= ri + 1; dx++) {
+        const x = cx + dx, q = dx * dx + dy * dy; let c = null;
+        if (dx <= ri && q <= r2 && x >= 0 && x < W && B4[(y & 3) * 4 + (x & 3)] >= thr && !(q > in2 && in2 >= 0 && ((x + y) & 1) && f > .05)
+          && !(cl && (x < cl[0] || x > cl[2] || y < cl[1] || y > cl[3])) && !(e.far && !far[y * W + x])) {
+          const sh = dx * .8 + dy * 1.1, k = sh < -r * .5 ? 0 : sh < -r * .05 ? 1 : sh < r * .55 ? 2 : 3;
+          c = three ? rp[k > 1 ? k - 1 : k] : rp[k];
+        }
+        if (c !== rc) { if (rc) { g.fillStyle = rc; g.fillRect(x0, y, n, 1); } rc = c; x0 = x; n = 0; }
+        n++;
       }
     }
   }
@@ -375,14 +391,85 @@
     }
   }
 
+  // ───────── Brunnen, Strahlen, Wasserfall ─────────
+  // arc:   Strahl entlang einer Stützpunktbahn; Striche laufen hinab und werden mit der Fallzeit schneller und länger
+  // fall:  senkrechter Strahl (deckt den gemalten vollständig), helle Strähnen laufen hinab
+  // sheet: Wasserfall — alle hellen Pixel des Tagesbilds im Kasten werden mit strömenden Strähnen überzeichnet, unten Gischt
+  // rings: Ringe auf der Wasserfläche, glit: Glitzern auf Wasserpixeln im Kasten
+  function waterInit(wt) {
+    wt._t = Math.floor(Math.random() * 40); wt._r = [];
+    if (wt.t === 'arc' && !wt._p) {
+      const P = []; for (let i = 0; i + 1 < wt.pts.length; i++) { const a = wt.pts[i], b = wt.pts[i + 1]; for (let y = a[1]; y < b[1]; y++) P.push([Math.round(a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1])), y]); }
+      wt._p = P; wt._ph = Math.random() * 5;
+    }
+  }
+  function waterMask(wt, d) {                                            // helle, nicht grüne Pixel = fallendes Wasser
+    const b = wt.box, m = [];
+    for (let y = b[1]; y <= b[3]; y++) for (let x = b[0]; x <= b[2]; x++) {
+      const v = d[y * W + x], r = v & 255, gg = (v >> 8) & 255, bb = (v >> 16) & 255;
+      if (.3 * r + .59 * gg + .11 * bb > 132 && gg - Math.max(r, bb) < 22) m.push(x, y);
+    }
+    return m;
+  }
+  function drawWater() {
+    const C = RAMP.water[cur.tod || 'd'], d = cur.px;
+    for (const wt of cur.def.water) {
+      const t = ++wt._t;
+      if (wt.t === 'arc') {
+        const P = wt._p, y0 = P[0][1];
+        for (let i = 0; i < P.length; i++) {
+          const ta = Math.sqrt(i + 6) * .62 - t * .16 + wt._ph, fr = ta - Math.floor(ta);
+          if (fr > .72) continue;
+          g.fillStyle = fr < .12 ? C[0] : C[1]; g.fillRect(P[i][0], P[i][1], i > 60 && fr < .4 ? 2 : 1, 1);
+        }
+      } else if (wt.t === 'fall') {
+        for (let y = wt.y0; y <= wt.y1; y++) for (let i = 0; i < wt.w; i++) {
+          const x = wt.x + i, edge = wt.w > 2 && (i === 0 || i === wt.w - 1); if (edge && ((y + t) & 1)) continue;
+          const v = hsh(x, Math.floor((y - t * 3) / 5));
+          g.fillStyle = v > .62 ? C[0] : v > .3 ? C[1] : C[2]; g.fillRect(x, y, 1, 1);
+        }
+      } else if (wt.t === 'sheet') {
+        if (!cur.day) continue;
+        if (!wt._m || wt._for !== cur.name) { wt._m = waterMask(wt, cur.day); wt._for = cur.name; }
+        const m = wt._m, C = RAMP.sheet[cur.tod || 'd'];
+        for (let i = 0; i < m.length; i += 2) {
+          const x = m[i], y = m[i + 1]; let v;
+          if (y >= wt.foam) v = vnoise(x * .45 + t * .23, y * .6 - t * .31) * 1.25;                         // Gischt am Fuß brodelt
+          else v = .6 * vnoise(x * .8, (y - t * 4) * .09) + .4 * vnoise(x * .33 + 9, (y - t * 5.5) * .045);   // Strähnen stürzen
+          g.fillStyle = v > .62 ? C[0] : v > .47 ? C[1] : v > .34 ? C[2] : C[3]; g.fillRect(x, y, 1, 1);
+        }
+      } else if (wt.t === 'rings') {
+        if (t % (wt.every || 5) === 0) wt._r.push({ a: 0, o: (Math.random() - .5) * wt.rx * .3 });
+        for (let i = wt._r.length - 1; i >= 0; i--) {
+          const q = wt._r[i]; q.a += .45; if (q.a > wt.rx) { wt._r.splice(i, 1); continue; }
+          const rx = q.a, ry = Math.max(1, rx * .3), n = Math.ceil(rx * 5), old = q.a > wt.rx * .55;
+          g.fillStyle = old ? C[2] : C[1];
+          for (let k = 0; k < n; k++) {
+            const an = k / n * 6.2832, x = Math.round(wt.x + q.o + Math.cos(an) * rx), y = Math.round(wt.y + Math.sin(an) * ry);
+            if (old && ((x + y) & 1)) continue;
+            g.fillRect(x, y, 1, 1);
+          }
+        }
+        g.fillStyle = C[0]; for (let k = 0; k < 3; k++) g.fillRect(Math.round(wt.x + (Math.random() - .5) * 5), wt.y - 1 - Math.floor(Math.random() * 3), 1, 1);   // Spritzer
+      } else if (wt.t === 'glit' && d) {
+        const b = wt.box; g.fillStyle = C[0];
+        for (let k = 0; k < wt.n * 3; k++) {
+          const x = b[0] + Math.floor(Math.random() * (b[2] - b[0] + 1)), y = b[1] + Math.floor(Math.random() * (b[3] - b[1] + 1)), v = d[y * W + x], r = v & 255, gg = (v >> 8) & 255, bb = (v >> 16) & 255;
+          if (Math.max(gg, bb) > r + 28) g.fillRect(x, y, k & 1 ? 2 : 1, 1);
+        }
+      }
+    }
+  }
+
   // ───────── Takt ─────────
   function frame() {
     if (!cur || !g) return;
-    const d = cur.def, anim = d.em || d.wake;
+    const d = cur.def, anim = d.em || d.wake || d.water;
     if (anim) { stepParts(); if (d.wake) d.wake.forEach(wakeStep); }
     else { const k = gameMinutes() + '|' + (d.clocks.some(c => c.sec) ? Math.floor(Date.now() / 1000) : 0); if (k === cur.key) return; cur.key = k; }
     g.clearRect(0, 0, W, H);
     if (d.wake) d.wake.forEach(w => wakeDraw(w));
+    if (d.water) drawWater();
     if (d.clocks) drawClocks();
     if (d.em) drawParts();
   }
@@ -409,10 +496,10 @@
       const c = cur = { name, file, tod, def, px: null, far: null, parts: [], wisps: [], sparks: [], key: '' };
       g.clearRect(0, 0, W, H);
       (def.em || []).forEach(e => { e._acc = 0; });
-      (def.wake || []).forEach(wakeInit);
-      if (def.em) { const n = Math.min(700, Math.max(130, ...def.em.map(e => (e.life || KIND[e.t].life) * 1.25))); for (let i = 0; i < n; i++) stepParts(); }   // eingeschwungen beginnen, nicht mit leerem Himmel
-      if (def.clocks) loadPixels(file, (d) => { if (cur === c && d) { c.px = d; c.key = ''; frame(); } });
-      if ((def.em || []).some(e => e.far)) loadPixels(name, (d) => { if (cur === c && d) { c.far = farMask(d); frame(); } });
+      (def.wake || []).forEach(wakeInit); (def.water || []).forEach(waterInit);
+      if (def.em) { const n = Math.min(900, Math.max(130, ...def.em.map(e => (e.life || KIND[e.t].life) * 1.25))); for (let i = 0; i < n; i++) stepParts(); }   // eingeschwungen beginnen, nicht mit leerem Himmel
+      if (def.clocks || def.water) loadPixels(file, (d) => { if (cur === c && d) { c.px = d; c.key = ''; frame(); } });
+      if ((def.em || []).some(e => e.far) || (def.water || []).some(w => w.t === 'sheet')) loadPixels(name, (d) => { if (cur === c && d) { c.day = d; c.far = farMask(d); frame(); } });
     }
     cv.style.display = '';
     start(); frame();

@@ -6,6 +6,8 @@
 //   • Rauch und Dampf: Schornsteine aller Gebäude mit Kamin (automatisch an den Chipsets vermessen), Fabrikschlot der Print Works,
 //     Schiffsschlot (Fähre am Kai und von oben auf dem Deck), Ofenrohr (i_stove), Kaminfeuer (i_fire: Funken), Lagerfeuer, Fackeln,
 //     Feuerschalen, heiße Quellen, Badewannen, Dampfspalten (vent), glühendes Lavagestein, Laborkolben, das Becken im Spa.
+//   • Springbrunnen (Sprite fountain): überlaufende Schale, Wasserbögen, Aufschlag, Ringe, Glitzern — im Sprite steht nur
+//     ruhiges Wasser.
 //   • Kielwasser der Fähre (Map mit ship_base_0): der ganze Schaum ist Animation, im Sprite steht keiner mehr — fließender
 //     Schaumteppich hinter dem Heck, Schaumsaum an der Bordwand, Polster am Bug und die beiden auslaufenden Bugwellen-Kämme.
 // Stil (CLAUDE.md): ein Kartenpixel = eine Zelle, ganze Pixel, kein Alpha (Auflösen als 4×4-Bayer-Raster), ruhiger Takt
@@ -51,8 +53,11 @@
     hearth: { n: 0, ember: 4, er: 9, es: 9 },
     steam: { ramp: 'steam', n: 6, P: 3200, rise: 14, r0: 1, r1: 3, lean: 6, wob: 2 },
     bath: { ramp: 'steam', n: 3, P: 3300, rise: 10, r0: 0, r1: 2, lean: 0, wob: 1.5 },
-    vent: { ramp: 'steam', n: 5, P: 3600, rise: 22, r0: 0, r1: 3, lean: 10, wob: 2, sx: 2, over: 1 },
-    fume: { ramp: 'dark', n: 2, P: 5200, rise: 13, r0: 0, r1: 2, lean: 6, wob: 1.5, sx: 8 },
+    vent: { ramp: 'steam', n: 9, P: 5200, rise: 46, r0: 1, r1: 6, lean: 20, wob: 3, sx: 3, over: 1 },     // Dampfspalte: kräftige Fahne, klar größer als Schornsteinrauch
+    // Kratersee eines Vulkans: breite, träge quellende Dampfsäulen (die größten Wolken der Karte), eine Hauptsäule in der Mitte
+    crater: { ramp: 'steam', n: 9, P: 12000, rise: 76, r0: 3, r1: 12, lean: 34, wob: 4, sx: 26, sy: 12, over: 1 },
+    craterMain: { ramp: 'steam', n: 20, P: 15000, rise: 130, r0: 5, r1: 17, lean: 48, wob: 5, sx: 32, sy: 16, over: 1 },
+    fume: { ramp: 'dark', n: 4, P: 5600, rise: 22, r0: 0, r1: 3, lean: 10, wob: 2, sx: 8 },
     flask: { ramp: 'steam', n: 2, P: 2600, rise: 6, r0: 0, r1: 1, lean: 0, wob: 1 },
     pool: { ramp: 'steam', n: 3, P: 3800, rise: 13, r0: 1, r1: 4, lean: 0, wob: 2, sx: 30, sy: 14, over: 1 },
     spray: { ramp: 'steam', n: 5, P: 1900, rise: 9, r0: 1, r1: 3, lean: 0, wob: 2, sx: 14, sy: 5, over: 1 }      // Gischt am Fuß eines Wasserfalls
@@ -101,7 +106,7 @@
   function puff(ramp, tone, r, lvl, v) {
     if (r < 2) v = 0;
     const key = ramp + tone + ':' + r + ':' + lvl + ':' + v; let c = puffs.get(key); if (c) return c;
-    const col = RAMP[ramp][tone], R = r + 2, d = 2 * R + 1; c = document.createElement('canvas'); c.width = c.height = d;
+    const col = RAMP[ramp][tone], R = r + 2 + Math.ceil(r * 0.3), d = 2 * R + 1; c = document.createElement('canvas'); c.width = c.height = d;
     const x2 = c.getContext('2d'), lim = r * r + r * 0.8, thr = [0, 5, 9, 13][lvl], lx = Math.round(LOBE[v][0] * r * 1.1), ly = Math.round(LOBE[v][1] * r * 1.1), lr = r * 0.62, llim = lr * lr + lr * 0.8;
     const inside = (x, y) => x * x + y * y <= lim || (r >= 2 && (x - lx) * (x - lx) + (y - ly) * (y - ly) <= llim);
     for (let y = -R; y <= R; y++) for (let x = -R; x <= R; x++) {
@@ -280,6 +285,54 @@
     }
   }
 
+  // ───────── Springbrunnen (Sprite fountain, 136 × 110, Fußpunkt unten Mitte) ─────────
+  // Im Sprite steht nur noch das Becken mit ruhigem Wasser. Alles Bewegte kommt von hier: das Wasser läuft aus der oberen
+  // Schale über und fällt in sieben Bögen ins Becken (die Bögen atmen: Reichweite und Scheitel steigen und fallen), es
+  // spritzt, wo sie auftreffen, Ringe laufen zum Rand und verlieren sich, die Fläche glitzert, am Schaft rinnt es herab.
+  // Koordinaten im Sprite; Farben: die Wasser-/Schaumtöne der Karte je Tageszeit (FOAM). Bewusst stumm wie alle Dauerläufer.
+  const FMASK = '62-63,73-74;61-63,73-75;60-63,73-76;59-63,73-77;58-63,73-78;57-62,74-79;57-62,74-79;57-62,74-79;56-62,74-80;56-62,74-80;56-62,74-80;56-62,74-80;56-62,74-80;56-63,73-80;52-53,57-63,73-79,83-84;51-53,57-64,72-79,83-85;50-53,57-66,70-79,83-86;49-53,58-78,83-87;47-53,59-77,83-89;47-54,60-76,82-89;46-54,61-75,82-90;45-54,62-74,82-91;44-55,65-71,81-92;43-56,80-93;43-56,80-93;42-57,79-94;42-58,78-94;41-60,76-95;41-61,75-95;41-61,75-95;40-61,75-96;40-61,75-96;40-61,76-96;40-61,76-96;39-61,76-97;39-61,76-97;39-61,76-97;39-61,76-97;39-61,76-97;39-61,75-97;39-61,75-97;39-61,75-97;39-62,74-97;39-63,73-97;40-64,72-96;40-65,71-96;40-96;40-96;41-95;41-95;41-95;42-94;42-94;43-93;43-93;44-92;45-91;46-90;47-89;47-89;49-87;50-86;51-85;52-84;54-82;56-80;59-77;63-73;'.split(';').map(r => r ? r.split(',').map(q => q.split('-').map(Number)) : []);   // Wasserpixel je Zeile ab y = 26
+  const fWater = (x, y) => { const r = FMASK[y - 26]; if (r) for (const q of r) if (x >= q[0] && x < q[1]) return true; return false; };
+  function drawFountain(g, bx, by, t, tone, seed) {
+    const C = FOAM[tone], f = Math.floor(t / WSTEP), f8 = Math.floor(t / STEP), ox = bx - 68, oy = by - 110;
+    const dot = (x, y, c) => { g.fillStyle = c; g.fillRect(ox + x, oy + y, 1, 1); };
+    const tri = mod(f8 + seed, 40) / 40, pulse = tri < 0.5 ? tri * 2 : 2 - tri * 2, R = 17 + Math.round(pulse * 4);   // 5 s je Atemzug
+    // Rinnsale am Schaft
+    for (let k = 0; k < 3; k++) { const x = 63 + k * 5; for (let y = 50; y < 71 - (k !== 1); y++) { const q = mod(y - f - k * 2, 6); if (q < 3) dot(x, y, q === 2 ? C[0] : C[1]); } }
+    // Ringe auf dem Becken
+    for (let j = 0; j < 3; j++) {
+      const a = mod(f8 + j * 8 + seed, 24) / 24, r = R + 3 + a * 9, c = a < 0.35 ? C[1] : a < 0.7 ? C[2] : C[3];
+      for (let i = 0; i < 120; i++) {
+        if ((a > 0.4 && (i + j) % 2) || (a > 0.7 && i % 4 !== j)) continue;
+        const an = i * 0.05236, x = Math.round(68 + r * Math.cos(an)), y = Math.round(66.5 + 0.93 * r * Math.sin(an));
+        if (y < 50 && x > 54 && x < 82) continue;
+        if (fWater(x, y)) dot(x, y, c);
+      }
+    }
+    // Glitzern
+    for (let i = 0; i < 9; i++) {
+      const ph = f8 + i * 3 + seed, st = mod(ph, 11); if (st > 3) continue;
+      const h = hash(i * 131 + Math.floor(ph / 11) * 7919 + seed), x = 39 + (h % 58), y = 44 + ((h >>> 8) % 50);
+      if (!fWater(x, y) || !fWater(x - 1, y) || !fWater(x + 1, y)) continue;
+      dot(x, y, C[0]); if (st > 1) { dot(x - 1, y, C[1]); dot(x + 1, y, C[1]); dot(x, y - 1, C[1]); dot(x, y + 1, C[1]); }
+    }
+    // die Bögen aus der Schale und ihr Aufschlag
+    for (let k = 0; k < 7; k++) {
+      const an = (-12 + k * 34) * 0.017453, cs = Math.cos(an), sn = Math.sin(an), wide = sn > 0.5 ? 2 : 1;
+      const x0 = 68 + 15 * cs, y0 = 39 + 12 * sn, x1 = 68 + R * cs, y1 = 66.5 + 0.93 * R * sn, arc = 2 + 3 * pulse, n = 48;
+      let lx = -1, ly = -1, c = 0;
+      for (let i = 0; i <= n; i++) {
+        const u = i / n, x = Math.round(x0 + (x1 - x0) * u * (1.5 - 0.5 * u)), y = Math.round(y0 + (y1 - y0) * u * u - arc * 4 * u * (1 - u) * (1 - u));
+        if (x === lx && y === ly) continue; lx = x; ly = y; c++;
+        const q = mod(c - f - k * 3, 6); if (q > 3) continue;
+        g.fillStyle = q < 2 ? C[0] : C[1]; g.fillRect(ox + x, oy + y, wide, 1);
+      }
+      const X = Math.round(x1), Y = Math.round(y1), p = (f8 + k) & 1;
+      g.fillStyle = C[0]; g.fillRect(ox + X - 1, oy + Y, 3, 2); g.fillRect(ox + X - (p ? 2 : 0), oy + Y - 1, 2, 1);
+      g.fillStyle = C[1]; g.fillRect(ox + X - 3 + p, oy + Y + (p ? 1 : 0), 1, 1); g.fillRect(ox + X + 2 + p, oy + Y + (p ? 0 : 1), 1, 1); g.fillRect(ox + X - 1 + 2 * p, oy + Y + 2, 2, 1);
+      const hp = mod(f8 + k * 2, 5); if (hp < 3) dot(X + (k & 1 ? 3 : -3) + (hp === 1 ? (k & 1 ? 1 : -1) : 0), Y - 1 - (hp === 1 ? 2 : hp ? 0 : 1), C[0]);   // ein Tropfen springt ab
+    }
+  }
+
   // ───────── Anbindung an die Engine ─────────
   // create({ D, T, minutes }) → { enter(A), obj(g, o, m, img, cam, time, tone, windy), flat(…), over(…) }
   function create(o) {
@@ -294,7 +347,7 @@
       const n = D.names[i], m = D.ometa[i], e = EMIT[n] || [], own = [], over = [];
       for (const q of e) (KIND[q[0]].over || (m && m[6]) ? over : own).push(q);
       overOf[i] = over.length ? over : null;
-      return (fxOf[i] = CLOCK[n] || own.length ? { clock: CLOCK[n] || null, own } : null);
+      return (fxOf[i] = CLOCK[n] || own.length || n === 'fountain' ? { clock: CLOCK[n] || null, own, fount: n === 'fountain' } : null);
     }
     let cur = null;                                    // die Karte, auf der wir stehen: { over: [[x, y, Quelle, seed]], wake }
     function enter(A) {
@@ -311,6 +364,17 @@
       }
       // dampfendes Becken (Bodenkacheln spring0…2) in Bädern
       const S0 = D.decoIdx && D.decoIdx.spring0;
+      // Kratersee: ein vom Land umschlossenes Wasser in einer Aschelandschaft (mehr als 40 % Asche) dampft im großen Maßstab —
+      // Quellen auf jeder ~20. Kachel im Inneren des Sees, dazu eine Hauptsäule über seiner Mitte.
+      if (!A.inside && A.terr && D.terrains) {
+        const ASH = D.terrains.indexOf('ash'), SEA = D.terrains.indexOf('sea'); let ash = 0, n = 0, sx = 0, sy = 0, open = false; const lake = [];
+        const wat = (x, y) => x >= 0 && y >= 0 && x < A.w && y < A.h && A.terr[y * A.w + x] <= SEA;
+        for (let y = 0; y < A.h; y++) for (let x = 0; x < A.w; x++) { const v = A.terr[y * A.w + x]; if (v === ASH) ash++; if (v <= SEA) { if (!x || !y || x === A.w - 1 || y === A.h - 1) open = true; n++; sx += x; sy += y; if (wat(x - 2, y) && wat(x + 2, y) && wat(x, y - 2) && wat(x, y + 2)) lake.push([x, y]); } }
+        if (ASH >= 0 && !open && n > 40 && ash > A.w * A.h * 0.4) {
+          for (const q of lake) if (hash(q[0] * 73 + q[1] * 151) % 20 === 0) cur.over.push([q[0] * T + 8, q[1] * T + 8, ['crater'], q[0] * 31 + q[1] * 57]);
+          cur.over.push([Math.round(sx / n * T) + 8, Math.round(sy / n * T) + 8, ['craterMain'], 9001]);
+        }
+      }
       // Gischt am Fuß jedes Wasserfalls: unterste Kachel einer bewegten Wasserkachel-Säule im Freien
       if (!A.inside && D.anim) for (let y = 0; y < A.h; y++) for (let x = 0; x < A.w; x++) {
         const k = A.deco[y * A.w + x]; if (!k || k === S0 || !D.anim[k] || (y + 1 < A.h && A.deco[(y + 1) * A.w + x] === k)) continue;
@@ -327,6 +391,7 @@
       obj(g, ob, m, img, cam, time, tone, windy) {
         const fx = look(ob[0]); if (!fx) return;
         const bx = ob[1] - cam.x, by = ob[2] - cam.y;
+        if (fx.fount) drawFountain(g, bx, by, time, tone, (ob[1] * 7 + ob[2]) % 40);
         if (fx.clock) drawClock(g, fx.clock, img, m[0] + m[8], m[1] + m[3], bx, by, minutes(), time);
         for (const q of fx.own) emit(g, bx + q[1], by - q[2], q, ob[1] * 31 + ob[2] * 17 + 3, time, tone, windy);
       },
