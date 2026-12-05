@@ -825,6 +825,10 @@ scene("mn_dark_bex", {
         ME("\"The captain's got a treasure map.\""),
         SAY("bex", "\"A whole pirate film, and not one captain made of rubber.\" Deeply let down. \"Two stars. One Piece has ruined me for normal pirates.\""),
         LEARN("bex_x_anime_refs"),
+        // Bex' Lieblingsserie (Bibel bex_like_10); in Hörweite hinten: Tomi an der Tür, Mikoto auf dem roten Sofa, ab sf_stage 2 Fiona und Sammy
+        ME("\"The admiral's bringing the whole fleet.\""),
+        ...STORY.bexRef("fate_zero", "\"Ionioi Hetairoi.\" A delighted hiss. \"A whole army out of nowhere, on a desert that wasn't there. Rider would've taken that ship in one charge.\"",
+          { who: (s) => ["tomi", "mikoto"].concat(SFS(s) >= 2 ? ["fiona", "sammy"] : []), learn: ["bex_like_10"] }),
         { text: "You keep it up for a whole reel, whispering, faster and faster, until somebody in the back row throws a cushion at the pair of you." },
         AFF("bex", 1, "Kept up with her"),
         LEARN("bex_like_2")

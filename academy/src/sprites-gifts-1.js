@@ -193,7 +193,7 @@
       px: ["...eW9KWWK......", "..eWWWW9W9K.KK..", "..eW9W9WWe9K99K.", "..e9W9W9W9eee99K", ".eeHWW9WWWKe999K", "eWKHHWW99W99e9eK", "eWWHHHe99e999eeK", ".KWHHW9eWe99eeeK", ".eWW999e9K9e9eyK", "..K9W999eKe999yK", "..K1W1W1WK99yeyK", "..KWWWWWWK99eyyK", "..KYYYYYYK9yyyK.", "...KKKKKK.KKKK..", "................", "................"] },
     g1_black_notebook: { name: "Plain Black Notebook", text: "A plain black hardcover notebook with an elastic band. No logo, no lines, no questions asked.",
       for: ["gideon"], bible: "A plain black notebook",
-      px: ["................", "..kkkkkkkkkkKK..", ".ky333334k44kAK.", ".k3333344k44kSK.", ".k3333434k44kAK.", ".k3334344k4k4SK.", ".k3343444k444AK.", ".k3434444y444SK.", ".k3344444k4k4AK.", ".k3444444k444SK.", ".k4444k44kk44AK.", ".k4444k4kk4k4SK.", ".k444k4k4kk44AK.", ".Kk4k4k4kkk44SK.", "..KSSSSSSXSSAAK.", "...KKKKKKxKKKK.."] },
+      px: ["................", "..kkkkkkkkkkKK..", ".ky333434k44kAK.", ".k3334343y4k4SK.", ".k3343434kk4kAK.", ".k3434343k4k4SK.", ".k434343kkk4kAK.", ".k34343k4y4k4SK.", ".k4343k4kkk4kAK.", ".k343k4k4y444SK.", ".k4344k4kkk4kAK.", ".k344k4k4y4k4SK.", ".k44k4k4kkkkkAK.", ".K4k4k4kkykk4SK.", "..KSSSSSSXSSAAK.", "...KKKKKKxKKKK.."] },
     g1_earl_grey: { name: "Earl Grey Tea", text: "A navy tin of loose Earl Grey with a gold label. Open it and the whole room smells of bergamot.",
       for: ["gideon"], bible: "Earl Grey tea",
       px: ["...vVVVVVUuK....", "..vHUUUUUuvvK...", "..vVUUUUUuvvK...", "..6EEEEEGg66K...", "..vHUUUUuuvvK...", "..vHUUUUUuvvK...", "..6EEEGGGg66K...", "..6EEuEuugu66K..", "..6EuEuuGu666K..", "..6EEuuEugu66K..", "..6EEEGGGg66K...", "..vHVUUUuuvvK...", "..KVVVUuuuvvK...", "..KVVUUUuvvvK...", "...KUUUuuuvK....", "....KKKKKKK....."] },
