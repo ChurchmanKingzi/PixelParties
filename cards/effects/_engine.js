@@ -61191,6 +61191,12 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (targetedTargets.length > 0) {
         const firstSource = entries.find(e => e.source)?.source || null;
         await this._checkPostTargetHandReactions(targetedTargets, firstSource, {});
+        // ★ Al, 5.12.2026 (Golden Wings gegen Booby Trap): eine Reaktion IN diesem Fenster kann eine getroffene Kreatur immun machen
+        // („unaffected by your opponent's cards and effects", `_gwImmune`). Die Immunität wurde aber schon VOR dem Fenster markiert
+        // (`_markCreatureDamageImmunity` oben) — der Schaden traf trotzdem, Booby Traps 100 töteten den geschützten Pollution Spewer
+        // und negierten so seinen Effekt. Darum die noch NICHT immunen Treffer jetzt erneut bewerten (die Markierung setzt nur, hebt nie auf).
+        const nochOffen = entries.filter(e => e.inst && !e.cancelled && !e._immuneCreature);
+        if (nochOffen.length > 0) this._markCreatureDamageImmunity(nochOffen);
       }
     }
 
