@@ -2746,7 +2746,8 @@ Paritäten über mehrere Karten), stehen als eigener Baustein `_leitplanke-<name
 | `bewertung(engine, pi)` | Zuschlag auf die Stellung im Evaluator (`evaluateState`); der des Gegners zählt gegen uns. Nur kleine, weiche Anreize. |
 | `abwurfWert(engine, pi, name, promptData)` | Zuschlag auf den Abwurf-Preis einer Handkarte im Abwurf-Bewerter (`forceDiscard…`, auch Monia-Kosten): negativ = zuerst abwerfen, positiv = behalten. Summe aller aktiven Leitplanken; der gelernte Evaluator-Verlust zählt weiter mit. |
 
-`aktion.art` ist `'karte'` (mit `cardType`, `zusatz`), `'artefakt'`, `'kreaturEffekt'` (mit `inst`) oder `'heldEffekt'` (mit `heroIdx`).
+`aktion.art` ist `'karte'` (mit `cardType`, `zusatz`), `'artefakt'`, `'kreaturEffekt'` (mit `inst`), `'heldEffekt'` (mit `heroIdx`),
+`'trank'` (Tränke, `playPotions`) oder `'faehigkeit'` (freie Fähigkeiten wie Occultism, `activateFreeAbilities`, mit `heroIdx`).
 Antworten und Vetos gelten auch in den MCTS-Rollouts (die Simulation spielt dieselbe Reihenfolge), Vorränge nur im echten Zug.
 `PP_LEITPLANKEN_AUS=1` schaltet alle ab (A/B), `PP_LEITPLANKEN_AUS=guardian-beasts` einzelne.
 
@@ -2786,6 +2787,17 @@ Gigantisaur, Cute Dog und Heinz nur noch neue Kreaturen bzw. Karten mit Abwurf-E
 Populated Island Turtle und Cute Cat ruhen. Bird wird proaktiv nur getötet, wenn danach 2 Handkarten bleiben. `bewertung`: gerade
 Handkartenzahl ≥ 2 als Futter. Phoenix-Wiederbelebung, außer die zwei billigsten Handkarten sind nach gelernten Werten zusammen
 mehr als 150 wert.
+
+**Elven Leader** (`_leitplanke-elven-leader.js`, jedes Deck mit Elven Leader in Deck, Hand oder auf dem Brett; Vorgabe des
+Spielgestalters: Leader erst einsetzen, wenn so viele Kreaturen wie möglich liegen): Der Leader-Effekt wartet in Main Phase 1,
+solange eine Kreatur der Hand in der Action Phase noch kommen kann, und in jeder Main Phase, solange eine Zusatz-Beschwörung offen
+ist — Handkreatur, deren Beschwörung gerade als Zusatzaktion zählt (`inherentAction`, z. B. Aggressive Town Guard, Elven Archer),
+Elven Druid (Elven-Kreatur aus dem Deck), Psychic Scout (Lv-0-Kreatur der Hand); jeweils nur mit freier Zone und beschwörfähigem
+Helden. Diese Beschwörungen bekommen Vorrang, danach der Leader. Solange ein eigener Leader in der Main Phase feuern kann, wartet
+jede Aktion, die eigene Kreaturen opfert (erkannt am Kartentext „sacrifice a/an/… Creature", „by sacrificing"; nicht „when you
+would sacrifice"). Maya, the Nature Fairy gibt ihre +50 HP einem eigenen Leader, solange einer unter 150 HP hat (den mit den
+meisten HP unter der Marke zuerst). Nicht erkannt: andere beschwörende Kreatur-Effekte als Druid/Scout, Opfer in der Action Phase
+(werden nicht aufgehalten) und Effekte, die eigene Kreaturen ohne „sacrifice" töten.
 
 ## Module Exports — Lifecycle Methods
 

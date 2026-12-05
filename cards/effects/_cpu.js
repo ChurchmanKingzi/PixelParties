@@ -2306,6 +2306,8 @@ async function activateFreeAbilities(engine, helpers) {
         if (!script?.freeActivation || !script.onFreeActivate) continue;
         const hoptKey = `free-ability:${abilityName}:${cpuIdx}`;
         if (gs.hoptUsed?.[hoptKey] === gs.turn) continue;
+        // Deck-Leitplanke: „jetzt nicht" (z. B. Occultism opfert erst, wenn Elven Leader gefeuert hat). Nicht in `tried`.
+        if (Leitplanken.veto(engine, cpuIdx, { art: 'faehigkeit', cardName: abilityName, heroIdx: hi })) continue;
         // Harte CPU-Restriktion (Als Ruling): Draw-Aktivierungen wie
         // Alchemy NIEMALS unter Hand- oder Draw-Lock zünden — der
         // Zieh-Teil fizzlet (actionDrawFromPotionDeck liefert []), das
