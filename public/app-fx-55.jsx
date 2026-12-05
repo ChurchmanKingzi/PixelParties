@@ -29,7 +29,7 @@
 const PP_BF_FELDER = ['stein', 'sand', 'tempel', 'hof', 'kristall', 'mosaik'];       // Rotation; 'dojo' nur im Tutorial
 // ★ Kampagnen-Felder (4.12.2026): Kampagnen-Duelle (`isCampaign`) stehen nie auf den neutralen Feldern, sondern auf einem Ort der Geschichte.
 // Die Academy schickt beim Duellstart `arena` (aus dem Szenenbild, academy/src/game-bridge.js `ARENA_FUER_BG`, oder ausdrücklich am Duell-Schritt);
-// der Server reicht es als `campaignArena` durch. Ohne (oder mit unbekanntem) Wert: der Duell-Tisch. Gebacken von scripts/kampffelder/kampagne.py.
+// der Server reicht es als `campaignArena` durch. Ohne (oder mit unbekanntem) Wert: der Duell-Tisch. Gebacken von scripts/kampffelder/kampagne.py (alle 18, auch das Dojo des Tutorials).
 // Orts-Felder (4.12.2026): Duelle können überall stattfinden — jeder Ort der Insel hat ein passendes Feld. Das Dojo (Übungshalle) dient zusätzlich als Turnhalle.
 const PP_BF_KAMPAGNE = ['schiffsdeck', 'dueltisch', 'stranddecke', 'holoarena', 'bettdecke', 'rasen', 'lagerfeuer', 'heissequelle', 'schwimmbad', 'vulkan',
   'gewoelbe', 'schreibtisch', 'klassenzimmer', 'werkstatt', 'pflaster', 'buehne', 'teppich', 'dojo'];
@@ -215,11 +215,15 @@ function ppFx55Start(root, id, opt) {
         }
         let ix = ixr % TW; if (ix < 0) ix += TW; let iy = iyr % TH; if (iy < 0) iy += TH;
         const ti = iy * TW + ix;
-        if (!col) col = tpx[ti];
-        if (P1) { const v = D.hell.px[ti]; if (v >>> 24) P1[row + cx] = v; }
-        if (P2) { const v = D.halb.px[ti]; if (v >>> 24) P2[row + cx] = v; }
+        const frei = !col;                          // Puls-Masken gehören zur Kachel: nicht über Randstücke und nicht über die Randabdunklung legen
+        if (frei) col = tpx[ti];
         const t2 = rx2[cx] + ry2;
-        if (t2 > 0.3025) { const a = dimA * Math.min(1, (Math.sqrt(t2) - 0.55) / 0.45); if (a > ppBfBayer(ixr, iyr)) col = PP_BF_DIM; }
+        let dunkel = false;
+        if (t2 > 0.3025) { const a = dimA * Math.min(1, (Math.sqrt(t2) - 0.55) / 0.45); if (a > ppBfBayer(ixr, iyr)) { col = PP_BF_DIM; dunkel = true; } }
+        if (frei && !dunkel) {
+          if (P1) { const v = D.hell.px[ti]; if (v >>> 24) P1[row + cx] = v; }
+          if (P2) { const v = D.halb.px[ti]; if (v >>> 24) P2[row + cx] = v; }
+        }
         FB[row + cx] = col;
       }
     }
