@@ -19,6 +19,7 @@
 //   canEnter   (toMapId, fromMapId) => bool     false keeps a door (or the way out of a room) shut
 //   phase      0..4 time of day to start with (morning, midday, afternoon, evening, night); api.setTime(p) changes it:
 //              each phase has its own object sheet (shadows) and palette (day, dusk, night) — see the block above enter()
+//   minutes    () => number   minutes of the day in the game; the clocks on the map show it (map-anim.js). Default: the real time.
 //   roomLit    (mapId, phase) => bool   in the evening and at night: is the light on in this room? false shows the
 //              room dark (own sheets); default: always lit. Call api.relight() when the answer may have changed.
 // api
@@ -164,6 +165,9 @@
     const bytes = b => Uint8Array.from(atob(b), c => c.charCodeAt(0));
     const rowsOf = D.terrains.map(n => D.rows[n]);
     const baseName = D.names.map(n => n.replace(DIRS, ''));
+    // Lebendige Karte (map-anim.js): Uhrzeiger nach Spielzeit (opt.minutes), Rauch, Dampf, Kielwasser. Fehlt die Datei, bleibt alles still.
+    const AN = window.ppMapAnim ? window.ppMapAnim.create({ D, T, minutes: opt.minutes }) : null;
+    let animT = 0, roomDark = false;
     const placeOf = {};                                    // place id -> [map id, place]
     for (const id of Object.keys(D.maps)) for (const p of D.maps[id].places) if (!placeOf[p.id]) placeOf[p.id] = [id, p];
     const ready = {};
@@ -215,6 +219,7 @@
       // false) eigene dunkle Blätter — Lampen aus, in den Fenstern der Himmel draußen (objects_in_*.png, ground_in_*.png).
       const room = litRoom(), dark = room && phase >= 3 && !!opt.roomLit && !opt.roomLit(A.id, phase);
       const lit = room && !dark, p = room ? 2 : phase, pal = lit ? 'day' : D.palOf[phase];
+      roomDark = dark;
       const so = sheet(dark ? 'objects_in_' + pal + '.png' : objFile(p)), sg = sheet(dark ? 'ground_in_' + pal + '.png' : gndFile(pal));
       if (so && !(so instanceof Promise)) { oCur = so; OMp = D.ometaP[p]; shownPhase = p; }
       if (sg && !(sg instanceof Promise)) gCur = sg;
@@ -229,7 +234,7 @@
       timeFx = { t: 0, to: p, done: false };
     }
     function enter(id, announce) {
-      A = area(id); here = undefined; trail = []; applySheets();
+      A = area(id); here = undefined; trail = []; applySheets(); if (AN) AN.enter(A);
       if (announce !== false) { elArea.textContent = A.name; elArea.hidden = false; bannerT = 2.2; }
       if (opt.onArea) opt.onArea(A);
     }
@@ -717,7 +722,14 @@
       }
     }
     const frontY = (o, px) => { const m = OMf(o[0]); return m[9] == null ? o[2] : o[2] - Math.min(m[10], Math.abs(px - (o[1] + m[9]))); };
-    function drawObj(o) { const m = OMf(o[0]); g.drawImage(m[11] || (OMp && !OMp[o[0]] ? objects : oCur), m[0], m[1], m[2], m[3], o[1] - m[8] - cam.x, o[2] - m[3] - cam.y, m[2], m[3]); }   // m[11]: a sprite's own picture (things added at runtime)
+    // Farbton der Animationen: 0 Tag oder heller Raum, 1 Dämmerung, 2 Nacht oder dunkler Raum; Wind nur im Freien und an Deck
+    const animTone = () => litRoom() ? (roomDark ? 2 : 0) : shownPhase >= 4 ? 2 : shownPhase === 3 ? 1 : 0;
+    const animWindy = () => !A.inside || !litRoom();
+    function drawObj(o) {
+      const m = OMf(o[0]), img = m[11] || (OMp && !OMp[o[0]] ? objects : oCur);   // m[11]: a sprite's own picture (things added at runtime)
+      g.drawImage(img, m[0], m[1], m[2], m[3], o[1] - m[8] - cam.x, o[2] - m[3] - cam.y, m[2], m[3]);
+      if (AN && AN.has(o[0])) AN.obj(g, o, m, img, cam, animT, animTone(), animWindy());   // Uhrzeiger, Rauch und Dampf des Objekts in seiner Tiefenordnung
+    }
     function drawFigure(sheet, frame, wx, wy, face) {
       wx = Math.round(wx); wy = Math.round(wy);   // erst die Weltposition auf ganze Pixel, dann versetzen (Breite und Kamera sind ganzzahlig)
       const x = wx - 9 - cam.x, y = wy - 21 - cam.y;
@@ -729,11 +741,12 @@
     }
     let noFigs = false;   // backdrop(): nur Boden und Dinge, ohne Figuren und Markierungen
     function draw(time) {
-      const frame = Math.floor(time / 380);
+      const frame = Math.floor(time / 380); animT = time;
       g.fillStyle = A.inside ? '#0e0c16' : '#1b2a5c'; g.fillRect(0, 0, VW, VH);
       drawGround(frame);
       const r0 = Math.max(0, Math.floor(cam.y / T) - 1), r1 = Math.min(A.h, Math.floor((cam.y + VH) / T) + 30), xa = cam.x - 330, xb = cam.x + VW + 330;
       for (let r = r0; r <= r1; r++) for (const o of A.rows[r]) if (OMf(o[0])[6] && o[1] > xa && o[1] < xb && (o[0] !== glowIdx || (shownPhase >= 3 && !A.inside))) drawObj(o);   // Lichtkreise der Laternen nur abends und nachts
+      if (AN) AN.flat(g, VW, VH, cam, time, i => { const m = OMf(i), img = m[11] || (OMp && !OMp[i] ? objects : oCur); return img ? { img, x: m[0], y: m[1] } : null; });   // Kielwasser: über dem gemalten Wasser, unter den Figuren
       // the figures (player and people) among the standing things. A figure is drawn after everything that stands behind it and
       // touches it on screen; whatever stands in front of it but had to be drawn earlier (the drawing order of the things follows
       // their lowest point, which is wrong beside a building whose front runs diagonally) is drawn again inside the figure's box.
@@ -769,6 +782,8 @@
       for (let i = 0; i < list.length; i++) { while (fi < figs.length && figs[fi].at <= i) place(figs[fi++]); drawObj(list[i]); }
       while (fi < figs.length) place(figs[fi++]);
       for (const f of overFigs) drawFig(f);
+      // Rauch und Dampf von Dächern, Schloten und Spalten (map-anim.js): über den Figuren, unter dem Wetter (Regen fällt davor)
+      if (AN) AN.over(g, VW, VH, cam, time, animTone(), animWindy());
       // Wetter des Gastgebers (weather.js): über allen Figuren, unter den Markierungen; ganze Kartenpixel, Palette, Raster statt Alpha
       if (opt.overlay && !noFigs) { try { opt.overlay(g, VW, VH, cam, time, A, shownPhase); } catch (e) {} }
       // Anklickbare Stellen: ein kleines Pixel-Karo darüber, das im Sekundentakt hart blinkt (kein weiches Pulsieren)
@@ -798,7 +813,7 @@
       const B = area(id), c = document.createElement('canvas'); c.width = B.w * T; c.height = B.h * T; const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
       x.fillStyle = B.inside ? '#0e0c16' : '#62a84a'; x.fillRect(0, 0, c.width, c.height);
       for (let y = 0; y < B.h; y++) for (let i = 0; i < B.w; i++) { const k = B.deco[y * B.w + i]; if (k) x.drawImage(ground, (k % COLS) * T, Math.floor(k / COLS) * T, T, T, i * T, y * T, T, T); }
-      const put = o => { const m = D.ometa[o[0]]; x.drawImage(m[11] || objects, m[0], m[1], m[2], m[3], o[1] - m[8], o[2] - m[3], m[2], m[3]); };
+      const put = o => { const m = D.ometa[o[0]]; x.drawImage(m[11] || objects, m[0], m[1], m[2], m[3], o[1] - m[8], o[2] - m[3], m[2], m[3]); if (AN && AN.has(o[0])) AN.obj(x, o, m, m[11] || objects, { x: 0, y: 0 }, performance.now(), 0, false); };
       for (const o of B.objs) if (D.ometa[o[0]][6]) put(o);
       for (const o of B.objs.filter(o => !D.ometa[o[0]][6]).sort((a, b) => a[2] - b[2])) put(o);
       return c;
@@ -915,7 +930,7 @@
       peopleNow() { return people.filter(Boolean).map(p => ({ id: p.id, map: p.map, tx: Math.round((p.x - 8) / T), ty: Math.round((p.y - 12) / T) })); },
       setGerman(v) { de = !!v; },
       // registers (or replaces) a map made at runtime: same fields as a map in world.json; terr/block/deco may be typed arrays
-      addMap(id, m) { D.maps[id] = m; delete ready[id]; for (const p of m.places || []) if (!placeOf[p.id]) placeOf[p.id] = [id, p]; if (A && A.id === id) A = area(id); },
+      addMap(id, m) { D.maps[id] = m; delete ready[id]; for (const p of m.places || []) if (!placeOf[p.id]) placeOf[p.id] = [id, p]; if (A && A.id === id) { A = area(id); if (AN) AN.enter(A); } },
       pause(v) { paused = !!v; if (paused) { keys.clear(); pointer = null; } },
       // Kamerafahrt über Kachelpunkte [[tx, ty], …], msPer je Strecke; endet wieder beim Spieler. Liefert ein Promise.
       // msPer: Mindestdauer je Strecke; längere Strecken fahren mit höchstens pxPerS Pixeln je Sekunde; an jedem Ort holdMs Halt.

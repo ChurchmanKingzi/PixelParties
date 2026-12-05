@@ -405,11 +405,13 @@ function cmpTravelCost(world, state, targetId) {
 }
 function cmpSfx(k){ var m = { coins: 'shop_purchase', item: 'reveal', itemLoss: 'debuff', spend: 'ui_click', learn: 'ping' }; if (m[k] && window.playSFX) window.playSFX(m[k]); }
 </script>
+<script src="map-anim.js"></script>
 <script src="engine.js"></script>
 <script src="room-builder.js"></script>
 <script src="island.js"></script>
 <script src="map-panel.js"></script>
 <script src="bg-index.js"></script>
+<script src="bg-anim.js"></script>
 <script>/* 00-world.js */
 (function(world,scene){// GENERIERT von campaign/tools/build.js aus campaign/src/*.pps, bible/, src/world.json — nicht von Hand ändern.
 world({
@@ -68129,6 +68131,7 @@ async function initMap(){
       // ist dunkel. STORY.ambient.lit(id, phase) kann das je Raum festlegen (true/false; undefined = diese Regel).
       roomLit: (id, ph) => { const v = STORY.ambient && STORY.ambient.lit ? STORY.ambient.lit(id, ph) : undefined; if (v !== undefined) return !!v; return !!(CMAP && (CMAP.people.some(p => p.map === id) || (CMAP.followers && CMAP.followers.length))); },
       overlay: (...a) => { if (window.ppWeatherOverlay) window.ppWeatherOverlay(...a); },
+      minutes: () => (S ? S.minutes : 0),   // Spielzeit für die Uhren der Karte (map-anim.js)
       canEnter: (to, from) => !zoneBlocked(to, from) && !(STORY.ambient && STORY.ambient.blocked && STORY.ambient.blocked(to, from)),
       onTalk: (npc) => { if (DATA.followers[npc.id]) { if (view === 'map') { sfx('ui_prompt_open', .4); talkFollower(npc.id); } return; } const all = Object.entries(W.locations).flatMap(([lid, l]) => (l.objects || []).map(o => Object.assign({}, o, { at: lid }))); const o = all.find(x => x.id === npc.id); if (o && view === 'map') { sfx('ui_prompt_open', .4); talkTo(o); } },
     });
