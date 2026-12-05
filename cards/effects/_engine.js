@@ -48006,7 +48006,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     const _lvQuelle = reaktor !== playerIdx ? { levelSourcePi: reaktor } : undefined;
     // 24.10. (Reverse Trap): eine verdeckt gelegte Surprise mit Stufe-0-Marke („its level becomes 0 … on the board") braucht keine Stufe.
     // Ruling 2.12.2026: auch eine verdeckte Surprise in Bakhms Support Zone liegt „on the board" (`opts.isBakhmSlot`).
-    const _stufeNullBrett = !opts.spellInHand && this.cardInstances.some(c => c.name === cardName && (c.zone === ZONES.SURPRISE || (opts.isBakhmSlot && c.zone === ZONES.SUPPORT && c.faceDown)) && c.heroIdx === heroIdx && this.physicalSide(c) === playerIdx && c.counters?._rtLevel0);
+    // ★ Sid (5.12.2026): eine geraubte Surprise in SIDS Zone (`_sidLevel0`, s. `sidStufeNullBeimSetzen`) gilt bis zur Aktivierung als Stufe 0 — solange Sid wirkt.
+    const _stufeNullBrett = !opts.spellInHand && this.cardInstances.some(c => c.name === cardName && (c.zone === ZONES.SURPRISE || (opts.isBakhmSlot && c.zone === ZONES.SUPPORT && c.faceDown)) && c.heroIdx === heroIdx && this.physicalSide(c) === playerIdx
+      && (c.counters?._rtLevel0 || (c.counters?._sidLevel0 && this.sidStufeNullGilt(playerIdx, heroIdx))));
     // Als Ruling (Al 26.10., Spider Hive „nur die auf dem Board"): die Stufe einer VERDECKT LIEGENDEN Surprise wird mit `surpriseAufBrett` ausgewertet —
     // nur dann senkt Spider Hive sie (nie die Handkopie). Hand-Reaktionsfenster (`spellInHand`) sind keine Brett-Surprises.
     const _lvEval = !opts.spellInHand ? { surpriseAufBrett: true } : undefined;
@@ -57871,6 +57873,27 @@ this._deathWatch = (this._deathWatchStack || []).length
    * Heldeneffekt stammen (Skript-Flag `handLevelOffsetsArePassive`: Sid), ruhen bei Frost/Betäubung/Negation des Helden.
    * (Grenze: liegt auf demselben Helden zusätzlich ein Sparkfly-Queen-Rabatt mit gleichem Filter, ruht er hier mit.)
    */
+  /**
+   * ★ Sid, the King of Thieves (Al, 5.12.2026): „This Hero may use any level 3 or lower … added this way as if they were level 0." Eine geraubte Surprise,
+   * die in SIDS Surprise Zone gesetzt wird, bleibt dort Stufe 0, bis sie aktiviert wird. Sids Handrabatt hängt am Handplatz (`_handLevelOffsetsTransient`
+   * + `_handLevelOffsetHeroFilter` = Sids Platz) und verfällt beim Verlassen der Hand — darum stempelt `doPlaySurprise` (server.js) die Brettinstanz mit
+   * `counters._sidLevel0`, wenn dieser Rabatt beim Setzen für GENAU diesen Helden gilt. Gelesen von der Aktivierungsprüfung (`_stufeNullBrett`) und der
+   * Brett-Anzeige (`surpriseEffectiveLevels`). Wie in der Hand ein laufender Heldenpassiv: ruht, solange Sid stillgelegt ist (`sidStufeNullGilt`).
+   */
+  sidStufeNullBeimSetzen(playerIdx, handIdx, heroIdx) {
+    const ps = this.gs.players[playerIdx];
+    if (!ps || !Number.isInteger(handIdx)) return false;
+    if (ps._handLevelOffsetHeroFilter?.[handIdx] !== heroIdx) return false;
+    if (!((ps._handLevelOffsetsTransient?.[handIdx] || 0) < 0)) return false;
+    return this.sidStufeNullGilt(playerIdx, heroIdx);
+  }
+  sidStufeNullGilt(playerIdx, heroIdx) {
+    const hero = this.gs.players[playerIdx]?.heroes?.[heroIdx];
+    if (!hero?.name || hero.hp <= 0) return false;
+    if (!require('./_gained-effects-shared').hatEffekt(hero, 'Sid, the King of Thieves')) return false;
+    return !this._isHeroEffectSilenced(playerIdx, heroIdx);
+  }
+
   _heldHandOffsetsRuhen(playerIdx, heroIdx) {
     const hero = this.gs.players[playerIdx]?.heroes?.[heroIdx];
     return !!hero && !!this.heroScript(hero)?.handLevelOffsetsArePassive && this._isHeroEffectSilenced(playerIdx, heroIdx);
