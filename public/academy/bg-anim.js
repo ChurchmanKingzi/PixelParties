@@ -40,7 +40,7 @@
     plume: { d: ['#e5f5fa', '#b3d8f9', '#7bbeea'], k: ['#f0bfbc', '#c5b7a0', '#7e7d9b'], n: ['#405f8c', '#2b457e', '#223962'] },
     fire: { d: ['#535353', '#7f7f7f', '#a8a8a8'], k: ['#886c44', '#535353', '#3e3e51'], n: ['#886c44', '#535353', '#3e3e51', '#282834'] },
     spark: ['#fbe181', '#f9ac20', '#ee6428'],
-    glow: ['#f9ac20', '#886c44', '#6b4a2a'],                        // nachts: junge Schwaden über dem Krater, von der Glut beleuchtet
+    glow: ['#886c44', '#6b4a2a', '#4a2a10'],                        // nachts: junge Schwaden über dem Krater, von der Glut beleuchtet
     wake: { d: ['#fff8e8', '#e6e6e6', '#e5f5fa', '#91e6e6'], k: ['#fff8e8', '#f7e0b5', '#f0bfbc', '#fbe181'], n: ['#b4cff8', '#89abdc', '#7e7d9b', '#405f8c'] }
   };
   const RED = '#c0141c';
@@ -146,12 +146,6 @@
       m[i] = (b > r + 18 && b >= gg - 6 && b > 110) || (r > 195 && gg > 195 && b > 180) || (Math.abs(r - gg) < 22 && b >= r - 4 && b - r < 44 && l > 95 && l < 190) ? 1 : 0;
     }
     return m;
-  }
-  const hex = (v) => '#' + ((v & 255) << 16 | (v & 0xff00) | (v >> 16) & 255).toString(16).padStart(6, '0');
-  function boxColors(d, b, n) {
-    const h = new Map();
-    for (let y = b[1]; y <= b[3]; y++) for (let x = b[0]; x <= b[2]; x++) { const v = d[y * W + x]; h.set(v, (h.get(v) || 0) + 1); }
-    return [...h.entries()].sort((a, c) => c[1] - a[1]).slice(0, n).map(e => e[0]);
   }
 
   // ───────── Uhren ─────────
@@ -366,7 +360,7 @@
         if (au > 1.1) continue;
         const v = .62 * vnoise(u * 3.1 + .35 * Math.sin(q * .6), q * 1.05) + .38 * vnoise(u * 8.5 + 31, q * 2.6 + 17);
         // Dichte: Mitte kräftig, zwischen Mitte und Rand eine ruhigere Rinne, Randkamm; mit der Entfernung dünner
-        let thr = .3 + .2 * (1 - t) - .22 * near;
+        let thr = .24 + .2 * (1 - t) - .2 * near;
         if (au > .9) thr = .34 + .3 * (au - .9) / .2; else if (au > .58) thr += .1 * (1 - t) + .05;
         const crest = Math.sin(q * 4.2 - u * u * 2.4) > .86 && t > .12;               // Querkämme, zum Heck hin gewölbt
         let k = -1;

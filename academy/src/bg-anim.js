@@ -147,12 +147,6 @@
     }
     return m;
   }
-  const hex = (v) => '#' + ((v & 255) << 16 | (v & 0xff00) | (v >> 16) & 255).toString(16).padStart(6, '0');
-  function boxColors(d, b, n) {
-    const h = new Map();
-    for (let y = b[1]; y <= b[3]; y++) for (let x = b[0]; x <= b[2]; x++) { const v = d[y * W + x]; h.set(v, (h.get(v) || 0) + 1); }
-    return [...h.entries()].sort((a, c) => c[1] - a[1]).slice(0, n).map(e => e[0]);
-  }
 
   // ───────── Uhren ─────────
   function clockPrep(c, d) {
