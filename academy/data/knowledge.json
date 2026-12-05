@@ -16624,6 +16624,22 @@
    "how": "Dating stage, off-mic.",
    "sources": []
   },
+  "bex_10": {
+   "who": "bex",
+   "cat": "trait",
+   "text": "She makes anime references all the time, from the famous to the deeply obscure, and is not bothered at all when nobody knows what she means.",
+   "deep": false,
+   "how": "Talk to her for five minutes; ask 'what?' and she just keeps going.",
+   "sources": []
+  },
+  "bex_11": {
+   "who": "bex",
+   "cat": "trait",
+   "text": "Her stream regulars catch every reference, so she takes it for granted that somebody will always get it; her standard verdict on a blank face is 'Chat would've gotten that.'",
+   "deep": false,
+   "how": "Miss one of her references.",
+   "sources": []
+  },
   "bex_like_1": {
    "who": "bex",
    "cat": "like",
@@ -16734,6 +16750,14 @@
      "note": "bonfire: day 5 evening to day 6 10:00; wiederhergestellt (r10) aus der Fassung vor dem Situationsmodus"
     }
    ]
+  },
+  "bex_like_9": {
+   "who": "bex",
+   "cat": "like",
+   "text": "Someone who actually catches one of her references",
+   "deep": false,
+   "how": "",
+   "sources": []
   },
   "bex_dislike_1": {
    "who": "bex",
