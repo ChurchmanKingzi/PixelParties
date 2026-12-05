@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""Kampagnen-Score · Ruhiger Strand (paradiesische Insel mit Bungalows) → public/music/bgm_score_strand_ruhig.ogg           Titel: „Slow Tide, Warm Porch“
+"""Kampagnen-Score · Ruhiger Strand (paradiesische Insel mit Bungalows) → public/music/bgm_score_strand_ruhig_nacht.ogg           Titel: „Slow Tide, Warm Porch“ (Abend und Nacht)
 
-Der ruhige Gegenpol zum lebhaften „Salt & Sunshine“ (bgm_score_strand): ein menschenleerer Strand am Nachmittag, Palmenschatten, Bungalows mit Veranda, Hängematte, kleine Wellen, ein Kolibri
+Die Abend-/Nachtfassung des ruhigen Inselstrands (Tagfassung: score_strand_tag.py, gleiches Lied, mehr Energie): ein menschenleerer Strand im letzten Licht, Palmenschatten, Bungalows mit Veranda, Hängematte, kleine Wellen, ein Kolibri
 irgendwo. Ein langsamer Lounge-Bossa in E-Dur (mit großen Septimen), 78 BPM, 4/4: Ocarina und Flöte singen ein sehr schlichtes Lied, Nylon-Gitarre und Harfe wiegen es in weichen Arpeggien,
 Marimba und Vibraphon tropfen wie Wassertropfen auf Holz, Streicher und Oohs breiten Wärme aus, Windspiel (Glocken) und Kalimba klimpern leise, Wellen kommen und gehen (Wind-Pad per Pitch-Bend).
 Das Schlagzeug ist nur ein Hauch (Besen-Sidestick, Shaker).
@@ -34,9 +34,9 @@ song.inst('vibes', 'vibes', vol=62, pan=88)
 song.inst('strings', 'slowstr', vol=50, pan=62)
 song.inst('oohs', 'oohs', vol=48, pan=70)
 song.inst('bass', 'acbass', vol=80, pan=62)
-song.inst('glock', 'glock', vol=54, pan=92)
-song.inst('bell', 'bell', vol=44, pan=76)
-song.inst('kalimba', 'kalimba', vol=58, pan=30)
+song.inst('glock', 'glock', vol=44, pan=92)
+song.inst('bell', 'bell', vol=36, pan=76)
+song.inst('kalimba', 'kalimba', vol=52, pan=30)
 song.inst('sweep', 'sweep', vol=40, pan=64)
 kit.bend_setup('sweep')
 
@@ -65,12 +65,12 @@ def waves(bar0, nbars, vel=36, shift=0):
         kit.glide('sweep', song.bar(bar0 + k), 6.0, pn('E5') + shift, vel, -3.0, 5.0, steps=24)
         kit.glide('sweep', song.bar(bar0 + k) + 6.0, 6.0, pn('E5') + shift + 5, vel - 6, 5.0, -6.0, steps=24)
 
-def chimes(bar0, nbars, vel=44, shift=0):
+def chimes(bar0, nbars, vel=36, shift=0):
     """Windspiel: einzelne hohe Glockentöne (E-Dur-Pentatonik), selten und leise."""
     for k in range(nbars):
         if k % 2 == 0 or rng.random() < 0.3:
             t = song.bar(bar0 + k) + rng.choice((0.5, 1.5, 2.5, 3.5))
-            song.add(rng.choice(('bell', 'glock')), t, 1.2, pn(rng.choice(('E6', 'G#6', 'B6', 'C#7', 'F#6', 'E7'))) + shift, hv(vel))
+            song.add(rng.choice(('bell', 'glock')), t, 1.2, pn(rng.choice(('E6', 'G#6', 'B6', 'C#6', 'F#6'))) + shift, hv(vel))
 
 def drops(bar0, nbars, vel=50, shift=0):
     """Wassertropfen: Kalimba-/Marimba-Einzeltöne, gelegentlich."""
@@ -88,8 +88,8 @@ def sway(bar0, chords, shift=0, vel=50):
 b = 0
 # ── Intro (4): Wellen und Windspiel, ein Harfenlauf, die Ocarina stellt das Leitmotiv „Freunde“ ganz ruhig vor ─────────────────────────────────────
 waves(b, 4, vel=44)
-chimes(b, 4, vel=46)
-for i, n in enumerate(('E5', 'G#5', 'B5', 'D#6', 'E6', 'G#6')): song.add('harp', song.bar(b) + i * 0.25, 1.4, pn(n), hv(58 + 2 * i))
+chimes(b, 4, vel=38)
+for i, n in enumerate(('E5', 'G#5', 'B5', 'D#6', 'E6')): song.add('harp', song.bar(b) + i * 0.25, 1.4, pn(n), hv(50 + 2 * i))
 kit.pad(b, ['Emaj7', 'Emaj7', 'C#m7', 'B'], vel=30, inst='strings')
 t0 = song.bar(b + 1)
 for off, d in LEITMOTIVE['freunde']:
@@ -100,24 +100,24 @@ b += 4
 
 # ── A (8): das schlichte Lied — Ocarina trägt, Flöte hauchzart darüber, Gitarre und Harfe wiegen; Windspiel, Wassertropfen ───────────────────────────
 kit.mel('ocarina', b, A_MEL, vel=80, legato=.98)
-kit.mel('flute', b, A_MEL, vel=44, octave=1, legato=.98)
+kit.mel('flute', b, A_MEL, vel=38, octave=0, legato=.98, harm=-2)
 sway(b, A_CH, vel=48)
 kit.arp(b, A_CH, vel=40, inst='harp', steps=4, step=1.0, pattern=(2, 4, 5, 3), oct_=4)
 kit.pad(b, A_CH, vel=34, inst='strings')
 waves(b, 8, vel=34)
-chimes(b, 8)
+chimes(b, 8, vel=34)
 drops(b, 8)
 b += 8
 
 # ── B (8): Abendlicht — Marimba und Flöte, Vibraphon in Terzen, Oohs; die Sonne wird tiefer ─────────────────────────────────────────────────────
-kit.mel('marimba', b, B_MEL, vel=78, legato=.8)
-kit.mel('flute', b, B_MEL, vel=66, legato=.98, harm=-2)
-kit.mel('vibes', b, B_MEL, vel=52, octave=1, legato=.85)
-kit.mel('oohs', b, B_MEL, vel=40, legato=1.0)
+kit.mel('marimba', b, B_MEL, vel=74, octave=-1, legato=.8)
+kit.mel('flute', b, B_MEL, vel=58, octave=-1, legato=.98, harm=-2)
+kit.mel('vibes', b, B_MEL, vel=44, octave=0, legato=.85)
+kit.mel('oohs', b, B_MEL, vel=38, octave=-1, legato=1.0)
 sway(b, B_CH, vel=50)
 kit.pad(b, B_CH, vel=40, inst='strings')
 waves(b, 8, vel=38)
-chimes(b, 8, vel=48)
+chimes(b, 8, vel=36)
 drops(b, 8, vel=46)
 b += 8
 
@@ -125,12 +125,12 @@ b += 8
 kit.mel('ocarina', b, A_CLOSE, vel=82, legato=.98)
 kit.mel('flute', b, A_CLOSE, vel=62, harm=-2, legato=.98)
 kit.mel('oohs', b, A_CLOSE, vel=44, octave=0, legato=1.0)
-kit.mel('vibes', b, A_CLOSE, vel=42, octave=1, legato=.85)
+kit.mel('vibes', b, A_CLOSE, vel=36, octave=0, legato=.85)
 sway(b, A_CH_CLOSE, vel=52)
 kit.arp(b, A_CH_CLOSE, vel=44, inst='harp', steps=4, step=1.0, pattern=(2, 4, 5, 3), oct_=4)
 kit.pad(b, A_CH_CLOSE, vel=44, inst='strings')
 waves(b, 8, vel=40)
-chimes(b, 8, vel=50)
+chimes(b, 8, vel=38)
 drops(b, 8, vel=48)
 b += 8
 
@@ -142,11 +142,11 @@ t0 = song.bar(b)
 for off, d in LEITMOTIVE['freunde']:
     song.add('flute', t0, d * .96, pn('B4') + off, hv(62)); t0 += d
 kit.glide('sweep', song.bar(b + 1), 8.0, pn('B4'), 40, 4.0, -8.0, steps=24)
-chimes(b, 4, vel=50)
-for i, n in enumerate(('B6', 'G#6', 'E6', 'D#6')): song.add('glock', song.bar(b + 3) + 0.5 + i * 0.5, 1.0, pn(n), hv(52))
+chimes(b, 4, vel=38)
+for i, n in enumerate(('B5', 'G#5', 'E5', 'D#5')): song.add('glock', song.bar(b + 3) + 0.5 + i * 0.5, 1.0, pn(n), hv(44))
 b += 4
 assert b == BARS, (b, BARS)
 
 if os.environ.get('SCORE_NORENDER') != '1':
-    sf2, out = cli_paths('bgm_score_strand_ruhig.ogg')
-    song.render(sf2, out, target_rms=0.2, saturate=False, compress=True, air_cut=0.0)
+    sf2, out = cli_paths('bgm_score_strand_ruhig_nacht.ogg')
+    song.render(sf2, out, target_rms=0.2, saturate=False, compress=True, air_cut=0.45)
