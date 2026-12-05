@@ -335,6 +335,7 @@ function AcademyScreen() {
           // Geschenkte seltenere Kopien im Gegnerdeck ({ Karte: [Seltenheit, …] }, Academy S.npcDeckUp[Figur]).
           opponentUp: (m.opponentUp && typeof m.opponentUp === 'object') ? m.opponentUp : null,
           arena: typeof m.arena === 'string' ? m.arena : null,   // Kampffeld des Duells (Ort der Szene, academy/src/game-bridge.js)
+          sleeve: typeof m.sleeve === 'string' ? m.sleeve : null,   // in der Academy gesammelte und gewählte Sleeve (Server prüft den Spielstand)
         });
       }
     };
