@@ -3220,6 +3220,14 @@ const ZONE_ANIM_SFX = {
     { name: 'draw',      opts: { rate: 1.9, volume: 0.45, delay: 520,  category: null, dedupe: 0 } },
     { name: 'placement', opts: { rate: 1.2, volume: 0.35, delay: 1380, category: null, dedupe: 0 } },
   ],
+  // Soul Absorption (app-fx-86): der Strudel zieht auf (tiefer dunkler Klang, 0 ms), die Seelenfunken werden eingesogen (Anschwellen ~250 ms), Blitz bei ~1000 ms (dunkler Schlag + Ping), Funkenflug.
+  soul_absorb: [
+    { name: 'elem_dark',  opts: { rate: 0.55, volume: 0.9 } },
+    { name: 'pull_swell', opts: { rate: 0.9,  volume: 0.55, delay: 250,  category: null, dedupe: 0 } },
+    { name: 'elem_dark',  opts: { rate: 0.4,  volume: 1.0,  delay: 1000, category: null, dedupe: 0 } },
+    { name: 'ping',       opts: { rate: 1.6,  volume: 0.3,  delay: 1010, category: null, dedupe: 0 } },
+    { name: 'ping',       opts: { rate: 2.4,  volume: 0.22, delay: 1150, category: null, dedupe: 0 } },
+  ],
   // Loot the Princess: das Beutestück landet beim Dieb — aufsteigende Pings (Funkeln, Taler).
   loot_stow: [
     { name: 'ping', opts: { rate: 2.2, volume: 0.35, category: null, dedupe: 0 } },

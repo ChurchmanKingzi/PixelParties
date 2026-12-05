@@ -5838,5 +5838,9 @@
 "Party Crasher": {
 "id": "Party_Crasher",
 "kind": "a"
+},
+"Soul Absorption": {
+"id": "Soul_Absorption",
+"kind": "a"
 }
 }

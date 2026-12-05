@@ -11751,7 +11751,11 @@ class GameEngine {
     // ★ v1490: HAND-FENSTER „Held wird besiegt" (Surprising Opportunity) — VOR jedem Aufraeumen und auch vor dem
     // Loesch-Ersatz: Ausruestungen und Anhaengsel liegen noch im Feld. Nur im ersten Durchlauf je Tod.
     if (!target._koProcessed && !opts.skipDefeatWindow) {
+      const _stand = (this.gs.players[ownerIdx]?.heroes || []).includes(target);
       await this._checkHeroDefeatWindowReactions(target, source, ownerIdx);
+      // Soul Absorption: eine Reaktion dieses Fensters hat den Helden GELOESCHT (`deleteHero`) — es gibt ihn nicht mehr: kein Aufraeumen, kein Extra Life, keine Rettung,
+      // kein Niederlage-Ablauf (wie beim Loesch-Ersatz unten; die Spielende-Pruefung hat `deleteHero` selbst gemacht).
+      if (_stand && !(this.gs.players[ownerIdx]?.heroes || []).includes(target)) return false;
     }
 
     // ★ v1329/v1330 — LOESCH-ERSATZ BEIM BESIEGEN (Soul Transmigration
