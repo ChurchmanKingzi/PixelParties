@@ -166,6 +166,9 @@ const STORY = helpers.story, DATA = helpers.data;
 //              diese Geschenke nicht einfach zurückgeben, um Affection zu bekommen“); Rowan selbst verschenkt nur ab Uncommon.
 //              Preise aus Duellen und Wetten (Placements, WAGER, Tischpreis) dürfen seltener sein.
 helpers.AFF = (id, n, why) => ({ add: { ['aff_' + id]: n }, run: (s, io) => { if (io && io.popup) io.popup({ type: 'aff', id, n, why }); }, _h: ['aff', id, n, why] });
+// TALKING(id): Läuft gerade ein Gespräch mit dieser Person (Sprite-ID)? Für Ereignisse, die mitten in ein Gespräch fallen (Szene mit keepTalk).
+// convWith setzt die Laufzeit (_tail.html); im Prüflauf gibt es sie nicht.
+const TALKING = (id) => typeof convWith !== 'undefined' && convWith === id;
 helpers.MET = (id, full) => ({ run: (s, io) => { s.names = s.names || {}; if (full && !s.names[id]) s.names[id] = full; if (io && io.popup && !s.flags['met_' + id]) io.popup({ type: 'met', id, name: full }); s.flags['met_' + id] = true; }, _h: ['met', id, full] });
 helpers.DECK = (id) => ({ run: (s, io) => { if (io && io.popup && !s.flags['deck_known_' + id]) io.popup({ type: 'deck', id }); s.flags['deck_known_' + id] = true; s.know = s.know || { r: {}, n: {} }; s.know.r = s.know.r || {}; if (s.know.r[id + '_deck'] == null) s.know.r[id + '_deck'] = s.day; }, _h: ['deck', id] });
 helpers.NOTE = (id, text) => ({ run: (s) => { s.notes = s.notes || {}; const a = (s.notes[id] = s.notes[id] || []); if (a.indexOf(text) < 0) a.push(text); }, _h: ['note', id, text] });

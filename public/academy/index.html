@@ -1455,6 +1455,9 @@ world({
 //              diese Geschenke nicht einfach zurückgeben, um Affection zu bekommen“); Rowan selbst verschenkt nur ab Uncommon.
 //              Preise aus Duellen und Wetten (Placements, WAGER, Tischpreis) dürfen seltener sein.
 const AFF = (id, n, why) => ({ add: { ['aff_' + id]: n }, run: (s, io) => { if (io && io.popup) io.popup({ type: 'aff', id, n, why }); }, _h: ['aff', id, n, why] });
+// TALKING(id): Läuft gerade ein Gespräch mit dieser Person (Sprite-ID)? Für Ereignisse, die mitten in ein Gespräch fallen (Szene mit keepTalk).
+// convWith setzt die Laufzeit (_tail.html); im Prüflauf gibt es sie nicht.
+const TALKING = (id) => typeof convWith !== 'undefined' && convWith === id;
 const MET = (id, full) => ({ run: (s, io) => { s.names = s.names || {}; if (full && !s.names[id]) s.names[id] = full; if (io && io.popup && !s.flags['met_' + id]) io.popup({ type: 'met', id, name: full }); s.flags['met_' + id] = true; }, _h: ['met', id, full] });
 const DECK = (id) => ({ run: (s, io) => { if (io && io.popup && !s.flags['deck_known_' + id]) io.popup({ type: 'deck', id }); s.flags['deck_known_' + id] = true; s.know = s.know || { r: {}, n: {} }; s.know.r = s.know.r || {}; if (s.know.r[id + '_deck'] == null) s.know.r[id + '_deck'] = s.day; }, _h: ['deck', id] });
 const NOTE = (id, text) => ({ run: (s) => { s.notes = s.notes || {}; const a = (s.notes[id] = s.notes[id] || []); if (a.indexOf(text) < 0) a.push(text); }, _h: ['note', id, text] });
@@ -4498,13 +4501,24 @@ const PL_ROUND = (r, id) => {
 const PL_R2 = PL_POOL2.W.concat(PL_POOL2.L);
 const PL_R3 = ["nathan", "baylee", "leona", "dmitri", "maisie", "hedda", "trixie", "sammy"];
 
+// keepTalk: Spricht Rowan um halb zwei gerade mit Tomi, bleibt Tomi stehen und ruft die Placements aus dem Gespräch heraus aus
+// (statt angerannt zu kommen). Wer Tomi schon kennt, sieht seinen Namen statt der Beschreibung.
 scene("placement_call", {
+  keepTalk: ["tomi"],
   steps: [
     { run: (s) => { s.vars["pl_phase"] = "r1"; if (s.day === 1 && s.minutes > 810) s.minutes = 810; } },   // Tomi kommt PUNKT halb zwei, egal wie lange das Gespräch davor gedauert hätte
     { when: (s)=>PL_HERE(s), jump: "here" },
+    { when: ()=>TALKING("tomi"), jump: "talking" },
     { show: "tomi" },
-    { text: "A boy in a yellow bandana is hammering up the boardwalk at a dead run." },
+    { when: (s)=>!s.flags["met_tomi"], text: "A boy in a yellow bandana is hammering up the boardwalk at a dead run." },
+    { when: (s)=>!!s.flags["met_tomi"], text: "Tomi is hammering up the boardwalk at a dead run." },
     { say: "tomi", text: "\"WILDCARD! Placements! They're calling the whole first year, it's half one! All thirty-eight at once, twenty tables, three rounds, Swiss!\"" },
+    { jump: "called" },
+    { label: "talking" },
+    { show: "tomi" },
+    { text: "Tomi's phone buzzes in his pocket. He glances at it mid-sentence, then at you, and his eyes go very wide." },
+    { say: "tomi", text: "\"It's half one. Wildcard, it's HALF ONE. Placements! They're calling the whole first year, all thirty-eight at once, twenty tables, three rounds, Swiss!\"" },
+    { label: "called" },
     { say: "tomi", text: "\"Every hall in together: Commons, Rare Hall, the Tower, no favorites. And you're Dome two, the feature table, where the judge can see you. Lucky you.\"" },
     { say: "tomi", text: "\"Come ON. I've got ten Smug Coins on you not throwing up.\"" },
     LEARN("tomi_2"),
@@ -4514,13 +4528,21 @@ scene("placement_call", {
     { end: true },
     { label: "here" },
     { bg: "trial_domes_plaza" },   // schon bei den Domes: auf dem Rasen davor
+    { when: ()=>TALKING("tomi"), show: "tomi" },   // mitten im Gespräch mit Tomi: er bleibt nach dem Bildwechsel neben Rowan
     { show: "zeynep" },
     { text: "The door of the second dome bangs open. A small, neat girl with a brass stamp on a reel at her hip leans out and rings a handbell, three brisk strokes." },
     { say: "zeynep", alias: "???", text: "\"First years, please! All thirty-eight! Round one. Pairings are posted on both doors.\" A glance at her slip. \"Dome two, feature table: Vance and Marika.\"" },
     { text: "All over the lawn, people who have been pretending not to wait stop pretending: white-and-gold collars, blue collars, gray. They go in through both doors in one long, nervous crowd." },
+    { when: ()=>TALKING("tomi"), jump: "here_talking" },
     { show: "tomi" },
-    { text: "Down the path a boy in a yellow bandana arrives at a dead run, sees you already standing here, and looks personally cheated." },
+    { when: (s)=>!s.flags["met_tomi"], text: "Down the path a boy in a yellow bandana arrives at a dead run, sees you already standing here, and looks personally cheated." },
+    { when: (s)=>!!s.flags["met_tomi"], text: "Down the path Tomi arrives at a dead run, sees you already standing here, and looks personally cheated." },
     { say: "tomi", text: "\"You're HERE? I ran the whole cove! …Ten Smug Coins on you not throwing up. Go on, then.\"" },
+    { jump: "here_go" },
+    { label: "here_talking" },
+    { show: "tomi" },
+    { say: "tomi", text: "\"That's us. That's YOU.\" He shoves you toward the door with both hands. \"Ten Smug Coins on you not throwing up. Go on, then.\"" },
+    { label: "here_go" },
     LEARN("tomi_2"),
     { think: "I haven't thought about it all day. Not once. Which is exactly why it's here." },
     { goto: "trial_dome", travel: 2 },
@@ -67737,8 +67759,15 @@ async function afterScene(){
   if (dayEndDue()) { if (de.scene && STORY.scenes[de.scene]) await playScene(de.scene, true); else mutate(s => { s.day++; s.minutes = cmpTime(de.wake, 420); }); if (de.location) mutate(s => { s.location = de.location; }); }
   let guard = 0, ev;
   // Automatische Szene (Ansage, Rundenende …): wer noch auf der Bühne steht, geht vorher ab
-  while ((ev = pickEvent()) && guard++ < 6) { mutate(s => { s.eventsDone[ev.id || ev.scene] = true; }); actors = []; speakerId = null; convKeep = new Set(); renderConv(); await playScene(ev.scene, true); }
+  // Ausnahme: Spricht man gerade mit jemandem, den die Szene in `keepTalk` nennt, bleibt er stehen (die Szene spielt dann aus dem Gespräch heraus, siehe TALKING).
+  while ((ev = pickEvent()) && guard++ < 6) {
+    mutate(s => { s.eventsDone[ev.id || ev.scene] = true; });
+    const sc = STORY.scenes[ev.scene], bleibt = sc && Array.isArray(sc.keepTalk) && convWith && sc.keepTalk.indexOf(convWith) >= 0 && actors.indexOf(convWith) >= 0 ? convWith : null;
+    actors = bleibt ? [bleibt] : []; speakerId = null; convKeep = new Set(bleibt ? [bleibt] : []); renderConv(); await playScene(ev.scene, true);
+  }
 }
+// Mit wem das laufende Gespräch geführt wird (Sprite-ID; null bei Ortswechsel, Warten, Aktionen). Szenen fragen es über TALKING(id) ab (05-helpers).
+let convWith = null;
 // Ein Gespräch: Überblendung ins Gespräch, Szene(n) spielen, danach zurück zur Karte.
 // keepLoc: Ort, an dem Rowan nach dem Gespräch weiterläuft; steht er dort noch, kehrt er auf den Pixel zurück (kein Teleport zum Ortsanfang).
 let convStartHist = -1;
@@ -67749,6 +67778,7 @@ async function conversation(fn, preset, keepLoc, instantBg){
   const enterConv = async () => { actors = []; lastSpoke = {}; (preset || []).forEach(id => { actors.push(id); lastSpoke[id] = hist.length; loadFig(id); }); speakerId = null; setBg(instantBg || roomBg() || (W.locations[S.location] || {}).background); setView('conv'); renderConv(); $('choices').innerHTML = ''; };
   if (instantBg) await enterConv(); else await fade(enterConv);   // instantBg: Szene beim Betreten einer Karte – gleich ihr Bild, keine Abblende
   try { await fn(); await afterScene(); } catch (e) { console.error(e); }
+  convWith = null;
   if (CMAP && CMAP.cutActive) CUT.end();   // eine Zwischenszene endet spätestens mit dem Gespräch
   await fade(async () => { actors = []; speakerId = null; $('choices').innerHTML = ''; $('box').classList.remove('choosing', 'picklive'); setView('map'); syncMap(pos, keepLoc); });
   busy = false; locationMusic(); refresh();
@@ -67761,6 +67791,7 @@ async function talkTo(o){
   // Bereichs). Dann betritt sie die Bühne erst danach – sonst stünde sie zu Beginn kurz da, verschwände für die Ankunftsszene
   // und käme erst danach wieder.
   const walk = !!(o.at && o.at !== S.location && !o.free);
+  convWith = sprite || null;
   await conversation(async () => {
     let alone = false;
     if (walk) {
@@ -67774,6 +67805,7 @@ async function talkTo(o){
 }
 async function talkFollower(id){
   if (busy) return; const sc = DATA.followers[id]; if (!sc) return;
+  convWith = id;
   await conversation(async () => { await playScene(sc, true); }, [id], S.location);
 }
 async function runAction(a){ if (busy || !a.scene) return; await conversation(async () => { await playScene(a.scene, true); }, [], S.location); }

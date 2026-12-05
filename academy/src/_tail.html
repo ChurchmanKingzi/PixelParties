@@ -494,8 +494,15 @@ async function afterScene(){
   if (dayEndDue()) { if (de.scene && STORY.scenes[de.scene]) await playScene(de.scene, true); else mutate(s => { s.day++; s.minutes = cmpTime(de.wake, 420); }); if (de.location) mutate(s => { s.location = de.location; }); }
   let guard = 0, ev;
   // Automatische Szene (Ansage, Rundenende …): wer noch auf der Bühne steht, geht vorher ab
-  while ((ev = pickEvent()) && guard++ < 6) { mutate(s => { s.eventsDone[ev.id || ev.scene] = true; }); actors = []; speakerId = null; convKeep = new Set(); renderConv(); await playScene(ev.scene, true); }
+  // Ausnahme: Spricht man gerade mit jemandem, den die Szene in `keepTalk` nennt, bleibt er stehen (die Szene spielt dann aus dem Gespräch heraus, siehe TALKING).
+  while ((ev = pickEvent()) && guard++ < 6) {
+    mutate(s => { s.eventsDone[ev.id || ev.scene] = true; });
+    const sc = STORY.scenes[ev.scene], bleibt = sc && Array.isArray(sc.keepTalk) && convWith && sc.keepTalk.indexOf(convWith) >= 0 && actors.indexOf(convWith) >= 0 ? convWith : null;
+    actors = bleibt ? [bleibt] : []; speakerId = null; convKeep = new Set(bleibt ? [bleibt] : []); renderConv(); await playScene(ev.scene, true);
+  }
 }
+// Mit wem das laufende Gespräch geführt wird (Sprite-ID; null bei Ortswechsel, Warten, Aktionen). Szenen fragen es über TALKING(id) ab (05-helpers).
+let convWith = null;
 // Ein Gespräch: Überblendung ins Gespräch, Szene(n) spielen, danach zurück zur Karte.
 // keepLoc: Ort, an dem Rowan nach dem Gespräch weiterläuft; steht er dort noch, kehrt er auf den Pixel zurück (kein Teleport zum Ortsanfang).
 let convStartHist = -1;
@@ -506,6 +513,7 @@ async function conversation(fn, preset, keepLoc, instantBg){
   const enterConv = async () => { actors = []; lastSpoke = {}; (preset || []).forEach(id => { actors.push(id); lastSpoke[id] = hist.length; loadFig(id); }); speakerId = null; setBg(instantBg || roomBg() || (W.locations[S.location] || {}).background); setView('conv'); renderConv(); $('choices').innerHTML = ''; };
   if (instantBg) await enterConv(); else await fade(enterConv);   // instantBg: Szene beim Betreten einer Karte – gleich ihr Bild, keine Abblende
   try { await fn(); await afterScene(); } catch (e) { console.error(e); }
+  convWith = null;
   if (CMAP && CMAP.cutActive) CUT.end();   // eine Zwischenszene endet spätestens mit dem Gespräch
   await fade(async () => { actors = []; speakerId = null; $('choices').innerHTML = ''; $('box').classList.remove('choosing', 'picklive'); setView('map'); syncMap(pos, keepLoc); });
   busy = false; locationMusic(); refresh();
@@ -518,6 +526,7 @@ async function talkTo(o){
   // Bereichs). Dann betritt sie die Bühne erst danach – sonst stünde sie zu Beginn kurz da, verschwände für die Ankunftsszene
   // und käme erst danach wieder.
   const walk = !!(o.at && o.at !== S.location && !o.free);
+  convWith = sprite || null;
   await conversation(async () => {
     let alone = false;
     if (walk) {
@@ -531,6 +540,7 @@ async function talkTo(o){
 }
 async function talkFollower(id){
   if (busy) return; const sc = DATA.followers[id]; if (!sc) return;
+  convWith = id;
   await conversation(async () => { await playScene(sc, true); }, [id], S.location);
 }
 async function runAction(a){ if (busy || !a.scene) return; await conversation(async () => { await playScene(a.scene, true); }, [], S.location); }
