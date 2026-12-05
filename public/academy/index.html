@@ -3954,6 +3954,9 @@ scene("commons_arrival", {
     },
     { label: "next_4" },
     { label: "end_3" },
+    // Odalys bleibt am Strand: vor dem Wechsel ins Bungalow abtreten, sonst löst sie sich mit dem alten Bild sichtbar im Zimmer auf
+    // (bungalow_seven_first setzt sein Bild schon vor dem ersten Schritt).
+    { exit: "odalys" },
     { scene: "bungalow_seven_first" }
   ]
 });
