@@ -22,7 +22,10 @@
 //           sec Länge des Sekundenzeigers (nur große Uhren; tickt im Sekundentakt der echten Zeit), secCol seine Farbe, hub Farbe des Achspunkts
 //   em:     { t: 'smoke' | 'steam' | 'plume' | 'fire', x, y, w?, h?, rate?, rise?, wind?, life?, size?, far?, clip?,
 //             when?: 'dkn'-Teilmenge, in?: Innenraum-Farben, ramp?: Name einer Rampe, sparks?: Funken (Feuer) }
-//   wake:   { ax, ay, by, hw, aw, occ, foam: [Kasten], sea: [Kasten] }   Kielwasser-Dreieck: Spitze am Horizont, Basis am Heck
+//   wake:   { ax, ay, by, hw, aw }   Kielwasser-Dreieck: Spitze am Horizont, Basis am Heck; gezeichnet wird nur in WAKE_MASK
+//   Rauch/Fahne (smoke, plume): Schwaden = wachsende, schattierte Scheiben (r0 → R); rise < 0 lässt die Fahne absinken
+//   (für Quellen am oberen Bildrand, damit sie unter Zuschnitt und Ortsschild sichtbar bleibt).
+//   Gemalter Rauch, Dampf und Kielwasserschaum sind aus den Bildern entfernt: die Animation trägt die ganze Erscheinung.
 //   tod:    'n' | 'k'   Bild ist von Haus aus Nacht/Abend (keine Fassungen)
 (function () {
   'use strict';
@@ -36,17 +39,20 @@
     hearth: { d: ['#886c44', '#6b4a2a', '#4a2a10'], k: ['#886c44', '#6b4a2a', '#4a2a10'], n: ['#886c44', '#6b4a2a', '#4a2a10'] },
     plume: { d: ['#e5f5fa', '#b3d8f9', '#7bbeea'], k: ['#f0bfbc', '#c5b7a0', '#7e7d9b'], n: ['#405f8c', '#2b457e', '#223962'] },
     fire: { d: ['#535353', '#7f7f7f', '#a8a8a8'], k: ['#886c44', '#535353', '#3e3e51'], n: ['#886c44', '#535353', '#3e3e51', '#282834'] },
-    spark: ['#fbe181', '#f9ac20', '#ee6428']
+    spark: ['#fbe181', '#f9ac20', '#ee6428'],
+    glow: ['#886c44', '#6b4a2a', '#4a2a10'],                        // nachts: junge Schwaden über dem Krater, von der Glut beleuchtet
+    wake: { d: ['#fff8e8', '#e6e6e6', '#e5f5fa', '#91e6e6'], k: ['#fff8e8', '#f7e0b5', '#f0bfbc', '#fbe181'], n: ['#b4cff8', '#89abdc', '#7e7d9b', '#405f8c'] }
   };
   const RED = '#c0141c';
   // Voreinstellungen je Art: rate (Teilchen je Takt), rise/wind (Pixel je Takt), life (Takte), size (größte Form 0–5)
   const KIND = {
-    smoke: { rate: .22, rise: .42, wind: .16, life: 64, size: 4, sway: .25 },
+    smoke: { rate: .2, rise: .3, wind: .14, life: 90, size: 4, sway: .25, R: 5, r0: 1 },
     steam: { rate: .09, rise: .5, wind: .03, life: 40, size: 2, sway: .7 },
-    plume: { rate: .22, rise: .11, wind: .1, life: 120, size: 3, sway: .1 },
+    plume: { rate: .1, rise: .1, wind: .09, life: 230, size: 3, sway: .08, R: 8, r0: 1.5 },
     fire: { rate: .3, rise: .55, wind: .1, life: 56, size: 4, sway: .3 }
   };
-  const vol = (x, y, o) => Object.assign({ t: 'plume', x, y, far: 1 }, o || {});
+  const vol = (x, y, o) => Object.assign({ t: 'plume', x, y, far: 1, glow: 1 }, o || {});
+  const TOP = { rise: -.028, wind: .15, life: 300, rate: .09 };       // Krater am oberen Bildrand: Fahne zieht seitwärts und sinkt ins Bild
   const BG = {
     // ── Uhren ──
     clock_tower: { clocks: [
@@ -60,36 +66,34 @@
       { x: 337, y: 157, m: 5, h: 3, col: ['#282834', '#12101f', '#12101f'] }] },
     classroom: { clocks: [{ x: 336, y: 67, m: 4, h: 2, hub: RED, col: ['#222222', '#141414', '#270d0c'] }] },
     festival_grounds: { clocks: [{ x: 301, y: 77, m: 13, h: 8, wh: 2, sec: 14, secCol: '#784437', col: ['#282834', '#222222', '#535353'] }],
-      em: [vol(465, 38)] },
+      em: [vol(472, 43, { R: 7 })] },
     infirmary: { clocks: [{ x: 272, y: 68, m: 4, h: 2, hub: RED, col: ['#222222', '#141414', '#141414'] }] },
     infirmary_ward: { clocks: [{ x: 328, y: 92, m: 4, h: 2, hub: RED, col: ['#1a1a2e', '#12101f', '#1a1a2e'] }] },
     keeper_cottage: { clocks: [{ x: 392, y: 103, m: 7, h: 4, hub: RED, col: ['#12101f', '#222222', '#222222'] }],
       em: [{ t: 'steam', x: 410, y: 172, in: 1, rate: .1, size: 1 }] },
     quad: { clocks: [{ x: 301, y: 77, m: 13, h: 8, wh: 2, sec: 14, secCol: '#784437', col: ['#282834', '#282834', '#535353'] }],
-      em: [vol(472, 45)] },
+      em: [vol(472, 43, { R: 7 })] },
     rare_common_room: { clocks: [{ x: 208, y: 96, m: 5, h: 3, hub: RED, col: ['#282834', '#222222', '#282834'] }] },
     rare_lobby: { clocks: [{ x: 388, y: 88, m: 5, h: 3, hub: RED, col: ['#222222', '#141414', '#222222'] }] },
     rare_room: { clocks: [{ x: 352, y: 105, m: 4, h: 2, col: ['#14285a', '#1a0a3a', '#4e77ca'] }] },
     rooftop_garden: { clocks: [{ x: 365, y: 96, m: 4, h: 2, col: ['#393123', '#222222', '#c5b7a0'] }] },
     pawn_shop: { clocks: [{ x: 236, y: 107, m: 3, h: 2, col: ['#141414'], occ: [[235, 100, 235, 114]] }] },
     // ── Fähre ──
-    ferry_dock: { em: [vol(518, 41), { t: 'smoke', x: 14, y: 17, w: 18, far: 1, wind: .45, rise: .1, rate: .3, life: 90, size: 5 }] },
+    ferry_dock: { em: [vol(518, 41), { t: 'smoke', x: 16, y: 16, w: 8, far: 1, wind: .5, rise: -.04, rate: .13, life: 640, R: 10, r0: 3, sway: .1 }] },
     ferry_deck: { em: [vol(524, 85)] },
-    ferry_bridge: { em: [vol(525, 88, { size: 4, rate: .28 })] },
+    ferry_bridge: { em: [vol(522, 96, { R: 10, rise: .13 })] },
     ferry_lounge: { em: [{ t: 'steam', x: 490, y: 116, in: 1, rate: .08, life: 30, size: 1 }] },
-    ferry_stern: { wake: [{ ax: 310.5, ay: 138, by: 174, hw: 60, aw: 4,
-      occ: [[200, 149, 420, 150], [200, 161, 420, 162], [266, 149, 266, 176], [367, 149, 367, 176], [307, 100, 308, 168]],
-      foam: [288, 164, 300, 169], sea: [330, 141, 400, 147] }] },
+    ferry_stern: { wake: [{ ax: 310.5, ay: 138, by: 175, hw: 58, aw: 5 }] },
     // ── Vulkan in der Ferne, Schornsteine ──
-    duel_terraces: { em: [vol(232, 15)] },
-    fish_market: { em: [vol(345, 56)] },
-    harbor: { em: [vol(497, 21)] },
-    orchard: { em: [vol(87, 25)] },
-    rare_hall_green: { em: [vol(193, 38, { size: 4 })] },
-    trial_domes_plaza: { em: [vol(124, 37)] },
-    workshops_green: { em: [vol(473, 36), { t: 'smoke', x: 574, y: 45, w: 3, far: 1, rate: .16, size: 3 }] },
-    campus_south_walk: { em: [{ t: 'smoke', x: 117, y: 28, w: 2, far: 1, rate: .14, rise: .3, size: 3 }] },
-    lighthouse: { em: [{ t: 'smoke', x: 507, y: 157, far: 1, rate: .1, rise: .22, wind: .12, life: 50, size: 2 }] },
+    duel_terraces: { em: [vol(232, 17, TOP)] },
+    fish_market: { em: [vol(352, 60, { R: 6 })] },
+    harbor: { em: [vol(501, 24, TOP)] },
+    orchard: { em: [vol(88, 24, Object.assign({}, TOP, { rise: -.05, wind: .2, life: 380 }))] },
+    rare_hall_green: { em: [vol(193, 40, { R: 9, rise: .06, wind: .13 })] },
+    trial_domes_plaza: { em: [vol(126, 40, { R: 9 })] },
+    workshops_green: { em: [vol(471, 40), { t: 'smoke', x: 578, y: 47, w: 3, far: 1 }] },
+    campus_south_walk: { em: [{ t: 'smoke', x: 117, y: 28, w: 2, rise: .05, wind: .22, life: 150, clip: [100, 0, 300, 60] }] },
+    lighthouse: { em: [{ t: 'smoke', x: 507, y: 157, far: 1, rate: .12, rise: .2, wind: .12, life: 70, R: 3, r0: .5 }] },
     // ── Küchen, Kessel, Töpfe ──
     commons_kitchen: { em: [{ t: 'steam', x: 216, y: 148, w: 6, in: 1, life: 46 }, { t: 'steam', x: 472, y: 176, w: 8, in: 1 }] },
     chuck_workshop: { em: [{ t: 'steam', x: 552, y: 126, in: 1, rate: .1, wind: -.05, size: 1, life: 32 }] },
@@ -112,8 +116,8 @@
       { t: 'steam', x: 622, y: 226, w: 30, h: 5, in: 1, rate: .07, life: 36, size: 3 }] },
     volcano_rim: { em: [
       { t: 'steam', x: 322, y: 212, w: 100, h: 9, rate: .14, life: 40, size: 3, rise: .4, wind: .04 },
-      { t: 'smoke', x: 295, y: 206, w: 3, rate: .16, rise: .34, wind: .06, life: 70, size: 3 },
-      { t: 'smoke', x: 356, y: 207, w: 3, rate: .14, rise: .3, wind: .06, life: 64, size: 3 }] }
+      { t: 'smoke', x: 295, y: 206, w: 3, rate: .16, rise: .34, wind: .06, life: 70, R: 4 },
+      { t: 'smoke', x: 356, y: 207, w: 3, rate: .14, rise: .3, wind: .06, life: 64, R: 4 }] }
   };
 
   // ───────── Zustand ─────────
@@ -213,6 +217,7 @@
     const p = { e, k, x: e.x + ((e.w || 0) ? (Math.random() - .5) * e.w : 0), y: e.y + ((e.h || 0) ? (Math.random() - .5) * e.h : 0),
       a: 0, life: Math.round((e.life || k.life) * (.75 + Math.random() * .5)), ph: Math.random() * 6.28, s: .7 + Math.random() * .6,
       top: Math.random() < .6 ? (e.size != null ? e.size : k.size) : Math.max(0, (e.size != null ? e.size : k.size) - 1) };
+    if (k.R) { p.R = (e.R || k.R) * (.75 + Math.random() * .4); p.r0 = e.r0 != null ? e.r0 : k.r0; }
     cur.parts.push(p);
   }
   function stepParts(ti) {
@@ -235,12 +240,34 @@
     const Q = cur.sparks;
     for (let i = Q.length - 1; i >= 0; i--) { const q = Q[i]; q.a++; if (q.a >= q.life) { Q.splice(i, 1); continue; } q.x += q.vx; q.y += q.vy; q.vy *= .9; }
   }
+  // Schwade: Scheibe, die von r0 auf R anwächst, Licht von links oben (hell | Körper | Schatten); der Rand ist halb
+  // durchlässig (Schachbrett), im letzten Drittel dünnt das Bayer-Raster die ganze Schwade aus.
+  function drawPuff(p, f, ramp, far) {
+    const e = p.e, r = p.r0 + (p.R - p.r0) * Math.sqrt(Math.min(1, f * 1.8)), ri = Math.ceil(r), r2 = r * r + .5, in2 = r > 2.5 ? (r - 1.3) * (r - 1.3) : -1;
+    const cx = Math.round(p.x), cy = Math.round(p.y), cl = e.clip, thr = f < .6 ? 0 : Math.min(16, Math.floor((f - .6) / .4 * 17));
+    const rp = e.glow && cur.tod === 'n' && f < .16 ? RAMP.glow : ramp;
+    for (let dy = -ri; dy <= ri; dy++) {
+      const y = cy + dy; if (y < 0 || y >= H) continue;
+      for (let dx = -ri; dx <= ri; dx++) {
+        const q = dx * dx + dy * dy; if (q > r2) continue;
+        const x = cx + dx; if (x < 0 || x >= W) continue;
+        if (B4[(y & 3) * 4 + (x & 3)] < thr) continue;
+        if (q > in2 && in2 >= 0 && ((x + y) & 1) && f > .12) continue;
+        if (cl && (x < cl[0] || x > cl[2] || y < cl[1] || y > cl[3])) continue;
+        if (e.far && !far[y * W + x]) continue;
+        const sh = dx * .8 + dy * 1.1;
+        g.fillStyle = sh < -r * .4 ? rp[0] : sh > r * .55 ? rp[2] : rp[1];
+        g.fillRect(x, y, 1, 1);
+      }
+    }
+  }
   function drawParts() {
     const tod = cur.tod || 'd', far = cur.far;
     for (const p of cur.parts) {
       const e = p.e, f = p.a / p.life;
       if (e.far && !far) continue;
       const ramp = (RAMP[e.ramp || (e.t === 'steam' && e.in ? 'steamIn' : e.t)] || RAMP.smoke)[tod];
+      if (p.R) { drawPuff(p, f, ramp, far); continue; }
       const ci = Math.min(ramp.length - 1, Math.floor(f * 1.15 * ramp.length)), c0 = ramp[ci], c1 = ramp[Math.min(ramp.length - 1, ci + 1)];
       const si = Math.min(p.top, Math.floor(f * 2.6 * (p.top + 1))), sh = SHAPE[si], oy = -(sh.length >> 1);
       // Auflösen: junge Teilchen dicht, danach dünnt das Bayer-Raster sie aus (Dampf und ferner Rauch von Anfang an leicht)
@@ -282,43 +309,76 @@
   }
 
   // ───────── Kielwasser ─────────
-  // Dreieck mit Spitze am Horizont (ax, ay) und Basis am Heck (by, halbe Breite hw). t = 0 am Heck … 1 an der Spitze.
-  // Wellentäler (Wasserfarbe) wandern als kurze Striche vom Heck zum Horizont und werden dabei kürzer und langsamer
-  // (Perspektive); an den Rändern treiben Schaumkämme nach außen; direkt am Heck brodelt es.
-  function wakeInit(w) {
-    w._tr = []; w._fo = [];
-    for (let i = 0; i < 26; i++) w._tr.push({ t: Math.random(), u: (Math.random() * 2 - 1) * .86, l: .6 + Math.random() * .8, c: Math.floor(Math.random() * 2) });
-    for (let i = 0; i < 16; i++) w._fo.push({ t: Math.random(), s: Math.random() < .5 ? -1 : 1, o: Math.random() * .3, l: .6 + Math.random() * .8 });
+  // Das gemalte Kielwasser ist aus ferry_stern entfernt (darunter liegt ruhige See); der Schaumteppich entsteht hier.
+  // Dreieck mit Spitze am Horizont (ax, ay) und Basis am Heck (by, halbe Breite hw). Der Schaum ist ein Rauschmuster in
+  // „Wasserkoordinaten“ (u quer, q in Fahrtrichtung, perspektivisch gestaucht), das vom Heck zum Horizont strömt:
+  // dichter, brodelnder Teppich am Heck, Löcher mit Wasser (Wirbel), Querkämme, zwei Randkämme, in der Ferne Streifen.
+  // WAKE_MASK: je Zeile [y, x0, x1, …] — nur dort ist Wasser (Reling, Pfosten, Fahnenstock, Koffer bleiben frei).
+  const WAKE_MASK = [[139,297,305,309,324],
+    [140,296,305,309,325],
+    [141,294,305,309,327],
+    [142,293,305,309,328],
+    [143,291,305,309,330],
+    [144,290,305,309,331],
+    [145,288,305,309,333],
+    [146,287,305,309,334],
+    [147,285,305,309,336],
+    [148,284,305,309,337],
+    [151,280,298,300,305,309,332,334,341],
+    [152,278,298,300,305,309,332,334,343],
+    [153,277,298,300,305,309,332,334,344],
+    [154,275,298,300,305,309,332,334,346],
+    [155,274,298,300,305,309,332,334,347],
+    [156,272,298,300,305,309,332,334,349],
+    [157,271,298,300,305,309,332,334,350],
+    [158,270,298,300,305,309,332,334,352],
+    [159,268,298,300,305,309,332,334,353],
+    [160,267,298,300,305,309,332,334,354],
+    [162,266,298,300,305,309,332,334,357],
+    [163,262,263,266,298,300,305,309,332,334,359],
+    [164,261,263,266,298,300,305,309,332,334,360],
+    [165,259,263,266,298,300,305,309,332,334,362],
+    [166,258,263,266,298,300,305,309,332,334,363],
+    [167,256,263,266,298,300,305,309,332,334,365],
+    [168,255,263,266,298,300,305,309,332,334,366],
+    [169,254,263,266,298,300,305,309,332,334,366],
+    [170,252,263,266,298,300,305,309,332,334,366,368,369],
+    [171,251,263,266,298,300,305,309,332,334,366,368,369],
+    [172,249,263,266,298,300,305,309,332,334,366,368,369],
+    [173,248,263,266,298,300,305,309,332,334,366,368,369],
+    [174,246,263,266,298,300,305,309,332,334,366,368,369],
+    [175,245,263,266,305,308,366,368,369]];
+  const hsh = (x, y) => { let n = (x * 374761393 + y * 668265263) | 0; n = (n ^ (n >>> 13)) * 1274126177 | 0; return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
+  function vnoise(x, y) {
+    const xi = Math.floor(x), yi = Math.floor(y); let fx = x - xi, fy = y - yi; fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy);
+    const a = hsh(xi, yi), b = hsh(xi + 1, yi), c = hsh(xi, yi + 1), d = hsh(xi + 1, yi + 1);
+    return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
   }
-  function wakeStep(w) {
-    for (const s of w._tr) { s.t += .02 * (1 - s.t) + .003; if (s.t > .93) { s.t = 0; s.u = (Math.random() * 2 - 1) * .86; s.l = .6 + Math.random() * .8; s.c = Math.floor(Math.random() * 2); } }
-    for (const s of w._fo) { s.t += .016 * (1 - s.t) + .003; s.o += .006; if (s.t > .9 || s.o > .42) { s.t = Math.random() * .2; s.o = 0; s.s = Math.random() < .5 ? -1 : 1; s.l = .6 + Math.random() * .8; } }
-  }
-  function wakeDraw(w, d) {
-    if (!w._ok || w._for !== cur.file) {
-      w._for = cur.file; w._foam = boxColors(d, w.foam, 2); w._sea = boxColors(d, w.sea, 2);
-      w._ok = new Set(boxColors(d, w.foam, 5).concat(boxColors(d, w.sea, 6)));
-      w._fc = w._foam.map(hex); w._sc = w._sea.map(hex);
+  function wakeInit(w) { w._q = Math.random() * 50; }
+  function wakeStep(w) { w._q += .1; }
+  function wakeDraw(w) {
+    const C = RAMP.wake[cur.tod || 'd'], span = w.by - w.ay, flow = w._q;
+    for (const row of WAKE_MASK) {
+      const y = row[0], t = (y - w.ay) / span; if (t <= 0) continue;                 // t: 0 Horizont … 1 Heck
+      const hw = w.aw + (w.hw - w.aw) * t, q = -Math.log(t + .15) * 5 - flow, near = t > .86 ? (t - .86) / .14 : 0;
+      for (let i = 1; i < row.length; i += 2) for (let x = row[i]; x <= row[i + 1]; x++) {
+        const u = (x - w.ax) / hw, au = Math.abs(u) * (1 + .05 * Math.sin(q * 2.3 + (u > 0 ? 1.7 : 0)));
+        if (au > 1.1) continue;
+        const v = .62 * vnoise(u * 3.1 + .35 * Math.sin(q * .6), q * 1.05) + .38 * vnoise(u * 8.5 + 31, q * 2.6 + 17);
+        // Dichte: Mitte kräftig, zwischen Mitte und Rand eine ruhigere Rinne, Randkamm; mit der Entfernung dünner
+        let thr = .24 + .2 * (1 - t) - .2 * near;
+        if (au > .9) thr = .34 + .3 * (au - .9) / .2; else if (au > .58) thr += .1 * (1 - t) + .05;
+        const crest = Math.sin(q * 4.2 - u * u * 2.4) > .86 && t > .12;               // Querkämme, zum Heck hin gewölbt
+        let k = -1;
+        if (v > thr + .2 || (crest && v > thr - .06)) k = 0;
+        else if (v > thr + .05) k = ((x + y) & 1) ? 1 : 2;
+        else if (v > thr) k = 3;
+        if (near && k !== 0 && Math.random() < .1 * near) k = 0;                        // Brodeln direkt am Heck
+        if (k < 0) continue;
+        if (t < .2 && k === 0) k = 1;
+        g.fillStyle = C[k]; g.fillRect(x, y, 1, 1);
+      }
     }
-    const put = (x, y, col) => {
-      if (x < 0 || x >= W || y < w.ay || y > w.by || !w._ok.has(d[y * W + x])) return;
-      for (const o of w.occ) if (x >= o[0] && x <= o[2] && y >= o[1] && y <= o[3]) return;
-      g.fillStyle = col; g.fillRect(x, y, 1, 1);
-    };
-    const half = (t) => w.hw * (1 - t) + w.aw * t;
-    for (const s of w._tr) {
-      const y = Math.round(w.by - s.t * (w.by - w.ay)), hw = half(s.t), x = Math.round(w.ax + s.u * hw), len = Math.max(1, Math.round(s.l * (1 - s.t) * 7));
-      if (s.t < .04) continue;
-      for (let i = 0; i < len; i++) put(x + i, y, w._sc[s.c % w._sc.length]);
-      if (len > 3) for (let i = 1; i < len - 1; i++) put(x + i + 1, y + 1, w._sc[0]);
-    }
-    for (const s of w._fo) {
-      const y = Math.round(w.by - s.t * (w.by - w.ay)), hw = half(s.t), x = Math.round(w.ax + s.s * hw * (1 + s.o)), len = Math.max(1, Math.round(s.l * (1 - s.t) * 6));
-      const thin = s.o > .28;   // weit draußen: nur noch jedes zweite Pixel
-      for (let i = 0; i < len; i++) { const xx = x + (s.s > 0 ? i : -i); if (thin && ((xx + y) & 1)) continue; put(xx, y, w._fc[0]); }
-    }
-    // Brodeln am Heck: wechselnde Wasserpixel in den untersten Zeilen
-    for (let i = 0; i < 14; i++) { const x = Math.round(w.ax + (Math.random() * 2 - 1) * w.hw * .8), y = w.by - Math.floor(Math.random() * 4); put(x, y, w._sc[i & 1 ? 0 : w._sc.length - 1]); put(x + 1, y, w._sc[0]); }
   }
 
   // ───────── Takt ─────────
@@ -328,7 +388,7 @@
     if (anim) { stepParts(); if (d.wake) d.wake.forEach(wakeStep); }
     else { const k = gameMinutes() + '|' + (d.clocks.some(c => c.sec) ? Math.floor(Date.now() / 1000) : 0); if (k === cur.key) return; cur.key = k; }
     g.clearRect(0, 0, W, H);
-    if (d.wake && cur.px) d.wake.forEach(w => wakeDraw(w, cur.px));
+    if (d.wake) d.wake.forEach(w => wakeDraw(w));
     if (d.clocks) drawClocks();
     if (d.em) drawParts();
   }
@@ -356,8 +416,8 @@
       g.clearRect(0, 0, W, H);
       (def.em || []).forEach(e => { e._acc = 0; });
       (def.wake || []).forEach(wakeInit);
-      if (def.em) for (let i = 0; i < 130; i++) stepParts();          // eingeschwungen beginnen, nicht mit leerem Himmel
-      if (def.clocks || def.wake) loadPixels(file, (d) => { if (cur === c && d) { c.px = d; c.key = ''; frame(); } });
+      if (def.em) { const n = Math.min(700, Math.max(130, ...def.em.map(e => (e.life || KIND[e.t].life) * 1.25))); for (let i = 0; i < n; i++) stepParts(); }   // eingeschwungen beginnen, nicht mit leerem Himmel
+      if (def.clocks) loadPixels(file, (d) => { if (cur === c && d) { c.px = d; c.key = ''; frame(); } });
       if ((def.em || []).some(e => e.far)) loadPixels(name, (d) => { if (cur === c && d) { c.far = farMask(d); frame(); } });
     }
     cv.style.display = '';

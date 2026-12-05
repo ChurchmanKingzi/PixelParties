@@ -6,11 +6,12 @@
 //   • Rauch und Dampf: Schornsteine aller Gebäude mit Kamin (automatisch an den Chipsets vermessen), Fabrikschlot der Print Works,
 //     Schiffsschlot (Fähre am Kai und von oben auf dem Deck), Ofenrohr (i_stove), Kaminfeuer (i_fire: Funken), Lagerfeuer, Fackeln,
 //     Feuerschalen, heiße Quellen, Badewannen, Dampfspalten (vent), glühendes Lavagestein, Laborkolben, das Becken im Spa.
-//   • Kielwasser der Fähre (Map mit ship_base_0): wandernde Schaumkämme hinter dem Heck, aufsteigende Blasen am Heck,
-//     laufende Kämme auf den beiden Bugwellen-Armen und Schaumflocken an der Bordwand.
+//   • Kielwasser der Fähre (Map mit ship_base_0): der ganze Schaum ist Animation, im Sprite steht keiner mehr — fließender
+//     Schaumteppich hinter dem Heck, Schaumsaum an der Bordwand, Polster am Bug und die beiden auslaufenden Bugwellen-Kämme.
 // Stil (CLAUDE.md): ein Kartenpixel = eine Zelle, ganze Pixel, kein Alpha (Auflösen als 4×4-Bayer-Raster), ruhiger Takt
-// (8 Bilder/s), feste Farbreihen aus data/palette.json je Tageszeit (Tag, Dämmerung, Nacht/dunkler Raum). Uhrzeiger und
-// Kielwasser nehmen ihre Farben aus dem gerade gezeigten Chipset (ein Pixel des Sprites), passen also zu jeder Tageszeit.
+// (8 Bilder/s, Wasser 12), feste Farbreihen je Tageszeit (Tag, Dämmerung, Nacht/dunkler Raum): Rauch und Dampf aus
+// data/palette.json, das Kielwasser in den Wasser- und Schaumtönen der Kartenpalette. Die Uhrzeiger nehmen ihre Farbe aus
+// dem gerade gezeigten Chipset (ein Pixel des Sprites), passen also zu jeder Tageszeit.
 // Alles ist eine reine Funktion der Zeit (keine Partikel-Zustände): nichts flackert beim Neuzeichnen, nichts läuft weiter,
 // wenn die Karte nicht gezeichnet wird, und gezeichnet wird nur, was im Bildausschnitt liegt.
 // Ton: bewusst stumm. Rauch, Dampf und Kielwasser sind Dauer-Kulisse ohne Aufbruch/Aufprall (ein Dauerton je Quelle würde
@@ -53,7 +54,8 @@
     vent: { ramp: 'steam', n: 5, P: 3600, rise: 22, r0: 0, r1: 3, lean: 10, wob: 2, sx: 2, over: 1 },
     fume: { ramp: 'dark', n: 2, P: 5200, rise: 13, r0: 0, r1: 2, lean: 6, wob: 1.5, sx: 8 },
     flask: { ramp: 'steam', n: 2, P: 2600, rise: 6, r0: 0, r1: 1, lean: 0, wob: 1 },
-    pool: { ramp: 'steam', n: 3, P: 3800, rise: 13, r0: 1, r1: 4, lean: 0, wob: 2, sx: 30, sy: 14, over: 1 }
+    pool: { ramp: 'steam', n: 3, P: 3800, rise: 13, r0: 1, r1: 4, lean: 0, wob: 2, sx: 30, sy: 14, over: 1 },
+    spray: { ramp: 'steam', n: 5, P: 1900, rise: 9, r0: 1, r1: 3, lean: 0, wob: 2, sx: 14, sy: 5, over: 1 }      // Gischt am Fuß eines Wasserfalls
   };
 
   // ───────── Quellen je Sprite: Name → [[Art, dx, up, sx?, sy?], …] ─────────
@@ -144,20 +146,6 @@
     }
   }
 
-  // ───────── Farbe eines Sprite-Pixels (für Kielwasser): je Bild einmal gelesen ─────────
-  const sampled = new WeakMap();
-  let probe = null;
-  function colorAt(img, x, y) {
-    let m = sampled.get(img); if (!m) sampled.set(img, (m = new Map()));
-    const k = x + ',' + y; let c = m.get(k); if (c) return c;
-    try {
-      if (!probe) { const cv = document.createElement('canvas'); cv.width = cv.height = 1; probe = cv.getContext('2d', { willReadFrequently: true }); }
-      probe.clearRect(0, 0, 1, 1); probe.drawImage(img, x, y, 1, 1, 0, 0, 1, 1);
-      const d = probe.getImageData(0, 0, 1, 1).data; c = d[3] ? '#' + ((1 << 24) | (d[0] << 16) | (d[1] << 8) | d[2]).toString(16).slice(1) : null;
-    } catch (e) { c = null; }
-    m.set(k, c || ''); return c || '';
-  }
-
   // ───────── Uhr ─────────
   function line(x0, y0, x1, y1, put) {                 // Bresenham, ganze Pixel
     const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1; let err = dx + dy;
@@ -185,61 +173,110 @@
     }
   }
 
-  // ───────── Kielwasser (Koordinaten relativ zur linken oberen Ecke von ship_base_0; Schiffsmitte x = 264, Heckkante y ≈ 60) ─────────
-  const WAKE = { cx: 264, stern: 57, w0: 74, grow: 0.55, armTop: 152, armBottom: 414, armX: 251, armSlope: 0.316, hullL: 129, hullR: 406, hullTop: 76, hullBottom: 396,
-    cols: [[215, 10], [214, 10], [203, 10], [201, 10], [200, 10]] };   // Pixel des Sprites mit Schaumweiß und vier Türkistönen
-  function drawWake(g, img, isx, isy, ox, oy, VW, VH, t) {
-    const f = Math.floor(t / STEP), W = WAKE, C = W.cols.map(c => colorAt(img, isx + c[0], isy + c[1]));
-    if (!C[0]) return;
-    const cx = ox + W.cx;
-    // 1) Schaumkämme hinter dem Heck: gebogene, unterbrochene Linien (weißer Kamm, türkise Mulde darunter), sie wandern nach
-    //    achtern (oben), die Mitte eilt voraus; mit dem Alter reißen sie auf (Raster) und werden kürzer
-    if (oy + W.stern >= 0 && oy < VH) {
-      const GAP = 11, SPAN = 66;
-      for (let k = 0; k < SPAN / GAP; k++) {
-        const age = mod(f + k * GAP, SPAN), cyc = Math.floor((f + k * GAP) / SPAN), hs = hash(k * 131 + cyc * 7 + 5);
-        const hw = Math.round(W.w0 + age * W.grow) - 3, keep = age < 14 ? 13 : age < 30 ? 10 : age < 46 ? 7 : 4;
-        for (let pass = 0; pass < (age < 24 ? 3 : 2); pass++) {       // junge Kämme werfen eine breitere Mulde
-          g.fillStyle = C[pass === 0 ? 0 : pass === 1 ? 3 : 2]; g.beginPath();
-          for (let dx = -hw; dx <= hw; dx++) {
-            const seg = hash(hs + ((dx + 400) >> 3) * 31) & 15; if (seg >= keep) continue;                // Lücken: Stücke von 8 Pixeln
-            if (age > 30 && B4[((dx + 400) & 3) + (k & 3) * 4] < (age - 30) / 3) continue;                // Ausdünnen im Raster
-            const yy = W.stern - age + Math.round(2.4 * Math.sin((dx + hs % 50) / 9) + dx * dx / 1500) + pass;
-            if (yy < 0 || yy > W.stern) continue;
-            g.rect(cx + dx, oy + yy, 1, 1);
+  // ───────── Kielwasser und Bugwelle der Fähre ─────────
+  // Das Schiffs-Sprite (ship_base_0…2) zeigt nur noch Rumpf und Rumpfschatten; ALLER Schaum entsteht hier, jedes Bild neu:
+  //   1) der Schaumteppich hinter dem Heck (aufgewühlt direkt an der Heckkante, dahinter Bahnen und Löcher, die nach achtern ziehen),
+  //   2) der Schaumsaum an der Bordwand und das Schaumpolster am Bug,
+  //   3) die beiden Kämme, die der Bug wirft: sie lösen sich an den Schultern und laufen schräg nach achtern aus.
+  // Formen und Schwellen folgen dem früher gemalten Standbild (Generator ship_art.py: gleiche Breiten, gleiche Tonstufen mit
+  // Schachbrett-Mischung), nur wandert das Rauschmuster jetzt mit dem Wasser nach achtern (ein Pixel je Bild, 12 Bilder/s);
+  // das Mischraster hängt am Muster, nicht am Bildschirm, es flimmert also nicht. Gerechnet wird in eine eigene Ebene in
+  // Schiffsgröße, nur die sichtbaren Zeilen und nur, wenn das Bild wechselt.
+  // Farben: die fünf Wasser-/Schaumtöne der Karte je Palette (Tag, Dämmerung, Nacht) — dieselben, die das Standbild hatte.
+  const FOAM = [['#f6fbf4', '#d8f2ea', '#a8e0dc', '#8cd6d0', '#58b4c4'], ['#ffdbd5', '#ead4cd', '#b8c4c2', '#9bbcb8', '#659eae'], ['#5975ab', '#4f71a5', '#3f6a9d', '#356596', '#23578f']];
+  const SW = 528, SH = 736, SCX = 264, WSTEP = 83;
+  // halbe Rumpfbreite (mit Umriss) je Zeile, lauflängencodiert; der Rumpf ist spiegelgleich um x = 264
+  const HULL = (() => { const a = []; '0*59,30,46,55,62,68,73,78,82,85,89,91,94,97,99,101,103,105,107,108,110,111,113,114,115,116,117,118,119,120,121,122*2,123,124*2,125*2,126*2,127*3,128*5,129*398,128*13,127*9,126*6,125*6,124*5,123*4,122*4,121*4,120*4,119*3,118*3,117*3,116*2,115*3,114*2,113*3,112*2,111*2,110*2,109*2,108*2,107*2,106*2,105*2,104*2,103,102*2,101*2,100,99*2,98,97*2,96,95,94*2,93,92,91,90*2,89,88,87,86,85,84,83,82,81,80,79,78,77,76,75,74,73,72,70,69,68,67,65,64,62,61,59,58,56,54,52,51,49,46,44,42,40,37,34,31,27,23,18,10,0*76'.split(',').forEach((e) => { const q = e.split('*'); for (let i = 0; i < (+q[1] || 1); i++) a.push(+q[0]); }); return a; })();
+  const lat = (ix, iy) => (hash((Math.imul(ix, 374761393) + Math.imul(iy, 668265263)) | 0) & 0xffff) / 65535;
+  function vn(x, y) {
+    const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy, ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
+    const a = lat(ix, iy), b = lat(ix + 1, iy), c = lat(ix, iy + 1), d = lat(ix + 1, iy + 1);
+    return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+  }
+  function fbm(x, y, o) { let s = 0, a = 0.5, t = 0; for (let i = 0; i < o; i++) { s += a * vn(x, y); t += a; x = x * 2 + 17.3; y = y * 2 + 9.1; a *= 0.5; } return s / t; }
+  const capHalf = (y) => { if (y < 452) return 128; const t = (y + 0.5 - 452) / 176; return 128 * Math.sqrt(Math.max(0, 1 - Math.pow(t, 2.3))); };   // halbe Breite der Reling (Bug)
+  function wakeLayer() {
+    const cv = document.createElement('canvas'); cv.width = SW; cv.height = SH;
+    const cx = cv.getContext('2d'), im = cx.createImageData(SW, SH), px = new Uint32Array(im.data.buffer);
+    // Abstand jedes Wasserpixels zum Rumpf (Chamfer 3/4, also Drittel-Pixel), einmal gerechnet
+    const dist = new Uint8Array(SW * SH).fill(255);
+    for (let y = 0; y < SH; y++) { const h = HULL[y]; for (let x = SCX - h; x < SCX + h; x++) dist[y * SW + x] = 0; }
+    for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++) { const i = y * SW + x; let d = dist[i]; if (x && dist[i - 1] + 3 < d) d = dist[i - 1] + 3; if (y) { if (dist[i - SW] + 3 < d) d = dist[i - SW] + 3; if (x && dist[i - SW - 1] + 4 < d) d = dist[i - SW - 1] + 4; if (x < SW - 1 && dist[i - SW + 1] + 4 < d) d = dist[i - SW + 1] + 4; } dist[i] = d; }
+    for (let y = SH - 1; y >= 0; y--) for (let x = SW - 1; x >= 0; x--) { const i = y * SW + x; let d = dist[i]; if (x < SW - 1 && dist[i + 1] + 3 < d) d = dist[i + 1] + 3; if (y < SH - 1) { if (dist[i + SW] + 3 < d) d = dist[i + SW] + 3; if (x < SW - 1 && dist[i + SW + 1] + 4 < d) d = dist[i + SW + 1] + 4; if (x && dist[i + SW - 1] + 4 < d) d = dist[i + SW - 1] + 4; } dist[i] = d; }
+    const word = (h) => (0xff000000 | (parseInt(h.slice(5, 7), 16) << 16) | (parseInt(h.slice(3, 5), 16) << 8) | parseInt(h.slice(1, 3), 16)) >>> 0;
+    const COL = FOAM.map(r => r.map(word));
+    // Das Rauschen des Heckteppichs hängt nur an der mitwandernden Zeile (y + Bild): je Bild kommt genau eine neue Zeile dazu,
+    // die übrigen bleiben gemerkt — sonst kostete der Teppich ein Vielfaches.
+    const rowN = new Map();
+    const sternRow = (yy) => { let r = rowN.get(yy); if (!r) { r = new Float32Array(SW); for (let x = 116; x < 412; x++) r[x] = 0.6 * fbm(x / 8, yy / 19 + 40, 3) + 0.4 * fbm(x / 3, yy / 6 + 9, 2); rowN.set(yy, r); } return r; };
+    let key = '';
+    return function (f, tone, y0, y1) {
+      y0 = Math.max(0, y0); y1 = Math.min(SH, y1); if (y1 <= y0) return null;
+      const k = f + '|' + tone + '|' + y0 + '|' + y1; if (k === key) return cv; key = k;
+      if (rowN.size > 240) for (const q of rowN.keys()) if (q < f || q > f + 100) rowN.delete(q);
+      const C = COL[tone], W = C[0], F1 = C[1], F0 = C[2], S3 = C[3], S2 = C[4];
+      for (let y = y0; y < y1; y++) {
+        const row = y * SW, yy = y + f; px.fill(0, row, row + SW);
+        // 1) Schaumteppich hinter dem Heck (reicht um die Heckrundung herum bis Zeile 100)
+        if (y < 100) {
+          const wv = 58 + (100 - y) * 0.5, age = 60 - y, xa = Math.max(116, Math.ceil(SCX - wv * 1.35)), xb = Math.min(412, Math.floor(SCX + wv * 1.35)), rn = sternRow(yy);
+          for (let x = xa; x < xb; x++) {
+            if (!dist[row + x]) continue;
+            const dx = Math.abs(x + 0.5 - SCX) / wv, n = rn[x];
+            let v = n + 0.12 * Math.cos(dx * 7.854) + Math.max(0, 1 - (100 - y) / 110) * 0.16 + 0.3 * (1 - Math.pow(dx, 2.2)) - 0.32;
+            if (age < 16) v += (16 - age) * 0.012 * (0.5 + fbm(x / 5, (y + 3 * f) / 5, 1));      // an der Heckkante kocht es: dichter, schneller
+            else v -= (age - 16) * (age - 16) * 0.00005;                                          // nach achtern dünnt der Teppich aus
+            const par = (x + yy) & 1;
+            px[row + x] = v > 0.5 ? W : v > 0.44 ? (par ? W : F1) : v > 0.37 ? (par ? F1 : F0) : v > 0.3 ? (par ? F0 : S3) : v > 0.2 ? (par ? S3 : S2) : v > 0.12 && !par ? S2 : 0;
           }
-          g.fill();
+        }
+        // 2) Schaumsaum an der Bordwand, Polster am Bug (wächst zum Steven hin)
+        if (y >= 36 && y < 684) {
+          const bw = Math.min(1, Math.max(0, (y - 470) / 150)), add = 13 * Math.pow(bw, 1.6), lim = y < 116 ? 30 : Math.ceil((7.4 + add + (y > 643 ? 3 : 0)) * 3);   // weiter außen kann kein Schaum liegen
+          for (let x = SCX - 152; x < SCX + 152; x++) {
+            const d3 = dist[row + x]; if (!d3 || d3 > lim) continue;
+            const e = d3 / 3, n = fbm(x / 7, yy / 11, 3), par = (x + yy) & 1;
+            let th = y < 116 ? 2 + 5 * n : 1.2 + 4.2 * (n - 0.25) + add; if (y > 643) th += 3;
+            const c = e <= th * 0.4 ? W : e <= th * 0.72 ? (par || n > 0.55 ? F1 : W) : e <= th ? (par || n > 0.5 ? F0 : F1) : e <= th + 3 && !par ? (e <= th + 1.5 ? S3 : S2) : 0;
+            if (c) px[row + x] = c;
+          }
+        }
+        // 3) die beiden Bugwellen-Kämme: Lücken und Dicke wandern mit dem Wasser nach achtern, die Linie selbst steht
+        if (y > 150 && y <= 566) {
+          const kk = (566 - y) / 416, thick = 5 - 3.5 * kk, hwl = capHalf(y - 31);
+          for (let sd = -1; sd <= 1; sd += 2) {
+            const n = fbm(yy / 8, 20 + sd, 2); if (kk > 0.35 && n < 0.1 + 0.42 * kk) continue;
+            const off = 2 + Math.max(0, 548 - y) * 0.3 + 7 * Math.min(1, kk * 3) * (fbm(y / 31, sd * 3 + 7, 2) - 0.5), m = Math.round(thick + 1.5 * n);
+            for (let i = -3; i < m + 4; i++) {
+              const x = Math.floor(SCX + sd * (hwl + off + i)); if (x < 0 || x >= SW || px[row + x] || !dist[row + x]) continue;
+              const par = (x + yy) & 1;
+              if (i >= 0 && i < m) px[row + x] = i >= m - 2 && kk < 0.7 ? (par || kk < 0.3 ? W : F1) : kk < 0.55 ? (par ? F1 : F0) : (par ? F0 : S3);
+              else if (!par && kk < 0.8) px[row + x] = i < 0 ? S3 : S2;
+            }
+          }
         }
       }
-      // 2) Blasen direkt am Heck: Punkt, kleiner Ring, aufgerissener Ring (je drei Bilder), an festen Stellen je Umlauf
-      for (let i = 0; i < 16; i++) {
-        const ph = f + i * 5, st = mod(ph, 12), h = hash(i * 977 + Math.floor(ph / 12) * 613), bx = cx + (h % 131) - 65, by = oy + W.stern - 2 - ((h >>> 8) % 12);
-        if (st >= 9) continue;
-        g.fillStyle = C[st < 3 ? 4 : 3];
-        if (st < 3) g.fillRect(bx, by, 1, 1);
-        else if (st < 6) { g.fillRect(bx - 1, by, 1, 1); g.fillRect(bx + 1, by, 1, 1); g.fillRect(bx, by - 1, 1, 1); g.fillRect(bx, by + 1, 1, 1); }
-        else { g.fillRect(bx - 2, by - 1, 1, 1); g.fillRect(bx + 2, by, 1, 1); g.fillRect(bx - 1, by + 2, 1, 1); g.fillRect(bx + 1, by - 2, 1, 1); }
-      }
-    }
-    // 3) Bugwelle: auf beiden Armen des V laufen helle Kämme nach achtern (über die gemalten Striche hinweg)
-    const LEN = W.armBottom - W.armTop;
-    for (let j = 0; j < 7; j++) {
-      const pos = mod(f + j * 38, LEN), y0 = W.armBottom - pos, n = pos < 20 ? 4 : pos > LEN - 30 ? 5 : 10;
-      if (oy + y0 + n < 0 || oy + y0 > VH) continue;
-      for (let i = 0; i < n; i++) {
-        const y = y0 + i; if (y > W.armBottom) break;
-        const off = Math.round(W.armX - (y - W.armTop + 1) * W.armSlope);
-        g.fillStyle = C[0]; g.fillRect(cx - off, oy + y, 2, 1); g.fillRect(cx + off - 1, oy + y, 2, 1);
-        if (i > 1 && i < n - 2) { g.fillStyle = C[2]; g.fillRect(cx - off - 1, oy + y, 1, 1); g.fillRect(cx + off + 1, oy + y, 1, 1); }
-      }
-    }
-    // 4) Schaumflocken an der Bordwand, sie gleiten nach achtern
-    const HL = W.hullBottom - W.hullTop;
-    for (let j = 0; j < 14; j++) {
-      const pos = mod(f * 2 + j * 23, HL), y = oy + W.hullBottom - pos, lane = j & 1;
-      if (y < -4 || y > VH) continue;
-      g.fillStyle = C[lane ? 1 : 0];
-      g.fillRect(ox + W.hullL - lane, y, 1, 3 - lane); g.fillRect(ox + W.hullR + lane, y + 5, 1, 3 - lane);
+      cx.putImageData(im, 0, 0, 0, y0, SW, y1 - y0);
+      return cv;
+    };
+  }
+  let wakeOf = null;
+  // ox, oy: linke obere Ecke von ship_base_0 auf der Leinwand
+  function drawWake(g, ox, oy, VW, VH, t, tone) {
+    if (ox > VW || ox + SW < 0 || oy > VH || oy + SH < 0) return;
+    if (!wakeOf) wakeOf = wakeLayer();
+    const f = Math.floor(t / WSTEP), y0 = Math.max(0, -oy), y1 = Math.min(SH, VH - oy), cv = wakeOf(f, tone, y0, y1);
+    if (cv) g.drawImage(cv, 0, y0, SW, y1 - y0, ox, oy + y0, SW, y1 - y0);
+    // Blasen direkt an der Heckkante: Punkt, kleiner Ring, aufgerissener Ring, an festen Stellen je Umlauf
+    if (oy + 60 < 0) return;
+    const C = FOAM[tone], cx = ox + SCX, f2 = Math.floor(t / STEP);
+    for (let i = 0; i < 18; i++) {
+      const ph = f2 + i * 5, st = mod(ph, 12), h = hash(i * 977 + Math.floor(ph / 12) * 613), bx = cx + (h % 141) - 70, by = oy + 55 - ((h >>> 8) % 12);
+      if (st >= 9) continue;
+      g.fillStyle = C[st < 3 ? 4 : 3];
+      if (st < 3) g.fillRect(bx, by, 1, 1);
+      else if (st < 6) { g.fillRect(bx - 1, by, 1, 1); g.fillRect(bx + 1, by, 1, 1); g.fillRect(bx, by - 1, 1, 1); g.fillRect(bx, by + 1, 1, 1); }
+      else { g.fillRect(bx - 2, by - 1, 1, 1); g.fillRect(bx + 2, by, 1, 1); g.fillRect(bx - 1, by + 2, 1, 1); g.fillRect(bx + 1, by - 2, 1, 1); }
     }
   }
 
@@ -247,6 +284,9 @@
   // create({ D, T, minutes }) → { enter(A), obj(g, o, m, img, cam, time, tone, windy), flat(…), over(…) }
   function create(o) {
     const D = o.D, T = o.T || 16, minutes = o.minutes || (() => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); });
+    // Warmes Becken: die drei Kacheln spring0…2 sind drei Fassungen desselben Schimmers; die Karten legen nur die erste.
+    // Als Bildfolge der Engine (wie der Wasserfall) eingetragen, steht die Wasserfläche unter dem Dampf nicht mehr still.
+    { const q = D.decoIdx || {}, a = q.spring0; if (a != null && q.spring1 === a + 1 && q.spring2 === a + 2 && D.anim && !D.anim[a]) D.anim[a] = 3; }
     const fxOf = [];                                   // je Sprite-Index: { clock, own: [Quellen in Tiefenordnung] } oder null
     const overOf = [];                                 // je Sprite-Index: Quellen, die über allem liegen
     function look(i) {
@@ -271,6 +311,11 @@
       }
       // dampfendes Becken (Bodenkacheln spring0…2) in Bädern
       const S0 = D.decoIdx && D.decoIdx.spring0;
+      // Gischt am Fuß jedes Wasserfalls: unterste Kachel einer bewegten Wasserkachel-Säule im Freien
+      if (!A.inside && D.anim) for (let y = 0; y < A.h; y++) for (let x = 0; x < A.w; x++) {
+        const k = A.deco[y * A.w + x]; if (!k || k === S0 || !D.anim[k] || (y + 1 < A.h && A.deco[(y + 1) * A.w + x] === k)) continue;
+        cur.over.push([x * T + 8, y * T + 17, ['spray'], x * 57 + y * 113]);
+      }
       if (S0 != null && A.inside && /spa|bath|sauna|spring|onsen/i.test((A.name || '') + ' ' + A.id)) {
         for (let y = 0; y < A.h; y++) for (let x = 0; x < A.w; x++) { const k = A.deco[y * A.w + x]; if (k >= S0 && k <= S0 + 2 && ((x + y * 3) % 4 === 0)) cur.over.push([x * T + 8, y * T + 10, ['pool'], x * 131 + y * 71]); }
       }
@@ -286,10 +331,8 @@
         for (const q of fx.own) emit(g, bx + q[1], by - q[2], q, ob[1] * 31 + ob[2] * 17 + 3, time, tone, windy);
       },
       // nach den flachen Dingen, vor den Figuren: Kielwasser
-      flat(g, VW, VH, cam, time, imgOf) {
-        if (!cur || !cur.wake) return;
-        const w = cur.wake, src = imgOf(w.idx);
-        if (src) drawWake(g, src.img, src.x, src.y, w.ox - cam.x, w.oy - cam.y, VW, VH, time);
+      flat(g, VW, VH, cam, time, tone) {
+        if (cur && cur.wake) drawWake(g, cur.wake.ox - cam.x, cur.wake.oy - cam.y, VW, VH, time, tone);
       },
       // über Figuren und Dächern, unter dem Wetter: Schornsteine, Schlote, Dampfspalten, Becken
       over(g, VW, VH, cam, time, tone, windy) {

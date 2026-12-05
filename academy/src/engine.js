@@ -746,7 +746,7 @@
       drawGround(frame);
       const r0 = Math.max(0, Math.floor(cam.y / T) - 1), r1 = Math.min(A.h, Math.floor((cam.y + VH) / T) + 30), xa = cam.x - 330, xb = cam.x + VW + 330;
       for (let r = r0; r <= r1; r++) for (const o of A.rows[r]) if (OMf(o[0])[6] && o[1] > xa && o[1] < xb && (o[0] !== glowIdx || (shownPhase >= 3 && !A.inside))) drawObj(o);   // Lichtkreise der Laternen nur abends und nachts
-      if (AN) AN.flat(g, VW, VH, cam, time, i => { const m = OMf(i), img = m[11] || (OMp && !OMp[i] ? objects : oCur); return img ? { img, x: m[0], y: m[1] } : null; });   // Kielwasser: über dem gemalten Wasser, unter den Figuren
+      if (AN) AN.flat(g, VW, VH, cam, time, animTone());   // Kielwasser und Bugwelle der Fähre: über dem Wasser, unter den Figuren
       // the figures (player and people) among the standing things. A figure is drawn after everything that stands behind it and
       // touches it on screen; whatever stands in front of it but had to be drawn earlier (the drawing order of the things follows
       // their lowest point, which is wrong beside a building whose front runs diagonally) is drawn again inside the figure's box.
