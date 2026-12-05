@@ -22,6 +22,8 @@
     let r = ''; BAG.forEach((row, y) => { let x = 0; while (x < row.length) { const c = row[x]; if (!BCOL[c]) { x++; continue; } let n = 1; while (row[x + n] === c) n++; r += '<rect x="' + x + '" y="' + y + '" width="' + n + '" height="1" style="fill:' + BCOL[c] + '"/>'; x += n; } });
     return '<svg class="ppx" viewBox="0 0 10 10" width="20" height="20" shape-rendering="crispEdges" aria-hidden="true">' + r + '</svg>';
   }
+  // Gegenstände mit Sprite aus sprites-*.js (PPSPR.byName): kleines Bild vor dem Namen
+  const sprOf = (name) => { try { const x = window.PPSPR && window.PPSPR.byName(name), r = x && (x.px || x.icon); return r ? window.PPSPR.svg(r, 2) : ''; } catch (e) { return ''; } };
   const castName = (id) => { try { return (typeof shownName === 'function' ? shownName(id) : null) || (W.cast[id] && W.cast[id].name) || id; } catch (e) { return id; } };
 
   const st = document.createElement('style');
@@ -52,7 +54,7 @@
       h += '<div class="pk-det" id="pkDet"' + (d ? '' : ' hidden') + '>' + (d ? sprite(d, 5) + '<div><b>' + esc(T[d].name) + '</b><br>' + esc(T[d].text) + '</div>' : '') + '</div>';
     } else h += '<div class="note">Nothing yet. Keep an eye out for anything that glints.</div>';
     const other = Object.entries(items).filter(([k, n]) => n > 0 && !names.has(k));
-    h += '<div class="hh">THINGS YOU CARRY</div>' + (other.length ? other.map(([k, n]) => '<div class="pk-row"><span class="n">' + n + '</span><span>' + esc(k) + '</span>' + (window.PPCards && (window.PPCards.isPack ? window.PPCards.isPack(k) : k === 'Booster Pack') ? ' <button data-pkopen="' + esc(k) + '">Open one</button>' : '') + '</div>').join('') : '<div class="note">Nothing but what you came with.</div>');
+    h += '<div class="hh">THINGS YOU CARRY</div>' + (other.length ? other.map(([k, n]) => '<div class="pk-row"><span class="n">' + n + '</span>' + sprOf(k) + '<span>' + esc(k) + '</span>' + (window.PPCards && (window.PPCards.isPack ? window.PPCards.isPack(k) : k === 'Booster Pack') ? ' <button data-pkopen="' + esc(k) + '">Open one</button>' : '') + '</div>').join('') : '<div class="note">Nothing but what you came with.</div>');
     const fl = S.flags || {}, byArea = {};
     for (const f of FD.FINDS) { const a = (byArea[f.area] = byArea[f.area] || [0, 0]); a[1]++; if (fl['find_' + f.id]) a[0]++; }
     const got = FD.FINDS.filter(f => fl['find_' + f.id]).length;
