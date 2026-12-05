@@ -174,7 +174,7 @@
       for: ["sunny"], bible: "Swim goggles with tinted lenses",
       px: ["............", "...KKKKKK...", "..KUUUUUUK..", ".KUKKKKKKUK.", ".KUK....KUK.", "KKKKK..KKKKK", "KjOoKKKKjOoK", "KOo6KUUKOo6K", "Ko66KKKKo66K", ".KKK....KKK.", "............", "............"] },
     g1_mango: { name: "Ripe Mango", text: "A heavy, sun-warm mango blushing from green to red. It's going to be messy and absolutely worth it.",
-      for: ["sunny"], bible: "A mango from the fish-market fruit stall", shop: "The Fish Market",
+      for: ["sunny", "selene"], bible: ["A mango from the fish-market fruit stall", "A ripe mango from the fish-market stall"], shop: "The Fish Market",
       px: [".......KKK..", "......KLNK..", "...KKKKKdK..", "..KREOOOK...", ".KREEOOOoK..", ".KEEOOOooK..", ".KEOOOOooXK.", ".KLEOOooXxK.", "..KLLOoXxK..", "...KNLLxK...", "....KKKK....", "............"] },
     g1_waterproof_sleeves: { name: "Waterproof Card Sleeves", text: "Thick, sealed card sleeves that laugh at sea spray. Water beads up and rolls right off.",
       for: ["sunny"], bible: "Waterproof card sleeves",
