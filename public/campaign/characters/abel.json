@@ -1,0 +1,31 @@
+{
+ "name": "abel",
+ "sheet": "abel.png",
+ "frameWidth": 20,
+ "frameHeight": 35,
+ "frames": 8,
+ "layout": "horizontal",
+ "axisX": 10.0,
+ "directions": [
+  "S",
+  "SE",
+  "E",
+  "NE",
+  "N",
+  "NW",
+  "W",
+  "SW"
+ ],
+ "directionNames": {
+  "S": "vorne",
+  "SE": "vorne-rechts",
+  "E": "rechts",
+  "NE": "hinten-rechts",
+  "N": "hinten",
+  "NW": "hinten-links",
+  "W": "links",
+  "SW": "vorne-links"
+ },
+ "degreesPerFrame": 45,
+ "note": "Richtung = wohin er schaut; S = zur Kamera (Original-Frame abel.png, 20x35). Reihenfolge = Drehung im Kreis. Overworld-Sprite, Drehachse x=10."
+}
