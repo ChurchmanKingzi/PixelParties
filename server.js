@@ -41,6 +41,13 @@ const express = require('express');
 const http = require('http');
 const https = require('https');
 const { Server } = require('socket.io');
+// ── SPIEL-WORKER (5.12.2026, siehe spiel-worker.js) ──────────────────
+// Dieselbe Datei laeuft auch in den Worker-Threads, die die CPU-Partien
+// rechnen. Dort ersetzt `workerVorbereiten()` die Datenbank durch einen
+// Proxy zum Hauptthread — das muss VOR dem ersten `require('./db')` stehen.
+const spielWorker = require('./spiel-worker');
+const IST_SPIEL_WORKER = spielWorker.istWorker();
+if (IST_SPIEL_WORKER) spielWorker.workerVorbereiten();
 const db = require('./db');
 // Standardfarbe fuer Nicht-Menschen (CPU, Puzzle-/Tutorial-Gegner) —
 // Als Vorgabe 26.9.: rot statt des Spieler-Standards Cyan.
@@ -552,7 +559,7 @@ const ALLOWED_ORIGINS = (process.env.PP_ALLOWED_ORIGINS || '')
   .map(s => s.trim())
   .filter(Boolean);
 
-const io = new Server(server, {
+const io = IST_SPIEL_WORKER ? spielWorker.fakeIo() : new Server(server, {
   cors: { origin: ALLOWED_ORIGINS.length ? ALLOWED_ORIGINS : '*' },
   perMessageDeflate: {
     // SCHWELLE 32, NICHT 1024 (12.8., am Messlauf nachgerechnet).
@@ -714,7 +721,7 @@ app.use('/api/game/result', rateLimit('gameresult', 60 * 1000, 30));
 //  watch in dev so the edit-and-refresh loop still works. In
 //  production set PP_NO_WATCH=1 (the build step having already run).
 // ───────────────────────────────────────────────────────────────
-try {
+if (!IST_SPIEL_WORKER) try {   // Spiel-Worker: der Hauptthread hat schon gebaut (sonst schrieben zwei Threads gleichzeitig nach public/dist)
   const { buildAll, watch } = require('./scripts/build');
   buildAll();
   if (!process.env.PP_NO_WATCH && process.env.NODE_ENV !== 'production') watch();
@@ -1686,7 +1693,7 @@ async function alleSitzungenBeenden(userId, behalte) {
   try { await db.run('DELETE FROM sessions WHERE user_id = ? AND token != ?', [userId, behalte || '']); } catch (e) { console.error('[auth] Sitzungen loeschen:', e.message); }
   try { await db.run('DELETE FROM remember_tokens WHERE user_id = ?', [userId]); } catch (e) { console.error('[auth] Merk-Marken loeschen:', e.message); }
 }
-setInterval(() => {   // abgelaufene Sitzungen/Marken regelmaessig wegraeumen (vorher nur beim Start)
+if (!IST_SPIEL_WORKER) setInterval(() => {   // abgelaufene Sitzungen/Marken regelmaessig wegraeumen (vorher nur beim Start; im Spiel-Worker macht das der Hauptthread)
   for (const tok of [...sessions.keys()]) sitzungFuerToken(tok);
   const jetzt = Date.now();
   db.run('DELETE FROM sessions WHERE created_at < ?', [jetzt - SESSION_MAX_MS]).catch(() => {});
@@ -2439,7 +2446,8 @@ async function purgeVerwaisteGaeste() {
     if (n) console.log(`[guest cleanup] ${n} verwaiste(s) Gastkonto/-konten entfernt`);
   } catch (err) { console.error('[guest cleanup] periodisch:', err.message); }
 }
-setInterval(purgeVerwaisteGaeste, 20 * 60 * 1000).unref?.();
+// NIE im Spiel-Worker: der kennt nur seine eigenen Sockets und hielte alle anderen Gaeste fuer verwaist.
+if (!IST_SPIEL_WORKER) setInterval(purgeVerwaisteGaeste, 20 * 60 * 1000).unref?.();
 const GAESTE_MAX = 3000;   // gleichzeitig vorhandene Gastkonten (Schutz vor Massenanlage)
 
 app.post('/api/auth/guest', async (req, res) => {
@@ -3181,7 +3189,8 @@ app.post('/api/daily/start', authMiddleware, async (req, res) => {
 // ===== MONIABOT (Discord) =====
 // Spieler-Routen für die Verknüpfung und die Bot-Routen unter /api/bot (nur mit BOT_SECRET, nur lokal). Siehe bot-api.js.
 const { berlinDate, cardOfDay } = require('./card-of-day');
-const funnel = funnelModule.mount({ app, db });   // POST /api/funnel/hit (Landing-Beacon), GET /api/funnel/report (Token)
+// Im Spiel-Worker zaehlt der Hauptthread (nur er kennt Quelle/Geraet der Sitzung aus den HTTP-Kopfzeilen).
+const funnel = IST_SPIEL_WORKER ? spielWorker.funnelProxy() : funnelModule.mount({ app, db });   // POST /api/funnel/hit (Landing-Beacon), GET /api/funnel/report (Token)
 botApi.mount({ app, db, authMiddleware, getActiveDaily, rollDailyHeroes, nextNoonCETAfter, mostRecentNoonCETSec, uuidv4, getCardOfDay: (nowMs) => getCardOfDayInfo(nowMs) });
 
 // ===== AVAILABLE CARDS (based on ./cards folder) =====
@@ -4586,6 +4595,7 @@ app.get('/api/health', (req, res) => {
     loopLagMs: { mean: ms(_elHist.mean), p50: ms(_elHist.percentile(50)), p95: ms(_elHist.percentile(95)), p99: ms(_elHist.percentile(99)), max: ms(_elHist.max) },
     cpuAktiv: aktiveCpuPartien(), cpuGrenze: MAX_CPU_PARTIEN, budgetFaktor: Math.round(require('./cards/effects/_cpu-last')._debug().faktor * 100) / 100,
     rooms: rooms.size, cpuRooms: [...rooms.values()].filter(r => r && r.type === 'singleplayer').length,
+    spielWorker: spielPool ? spielPool.info() : null,   // je Worker: bereit, laufende CPU-/Solo-Partien
     rssMb: Math.round(process.memoryUsage().rss / 1048576), heapMb: Math.round(process.memoryUsage().heapUsed / 1048576),
   };
   if (req.query.reset) _elHist.reset();
@@ -4806,6 +4816,8 @@ function shopSkinNames() {
 /** Schickt ein Socket-Ereignis an alle Verbindungen eines Spielers. */
 function emitToUser(userId, event, payload) {
   if (!userId) return;
+  // Spiel-Worker: alle Tabs des Spielers erreichen, nicht nur die im Worker angemeldeten Sockets.
+  if (IST_SPIEL_WORKER) { spielWorker.anUser(userId, event, payload); return; }
   for (const sk of io.sockets.sockets.values()) {
     if (sk.data && sk.data.userId === userId) sk.emit(event, payload);
   }
@@ -5840,11 +5852,20 @@ function destroyRoom(roomId) {
   return rooms.delete(roomId);
 }
 const activeGames = new Map(); // userId -> roomId
+// Spiel-Worker meldet jede Aenderung an den Hauptthread; dort steht der Spieler dann ebenfalls als „im Spiel"
+// (Herausforderungen, PvP-Beitritt, Gaeste-Aufraeumen, Solo-Grenzen sehen ihn so wie bisher).
+if (IST_SPIEL_WORKER) spielWorker.beobachteAktiv(activeGames);
+// Hauptthread: Verwaltung der Spiel-Worker (null = keine, alles laeuft wie frueher hier). Gestartet nach der Datenbank (START-Block).
+let spielPool = null;
 const _eloPaare = new Map(); // "userA|userB" (sortiert) -> Zeitstempel gewerteter Ranked-Saetze (Elo-Schutz gegen Win-Trading)
 const disconnectTimers = new Map(); // userId -> timeout handle
 
 // ===== SOCIAL: Who's Online, private Chats, Herausforderungen (social.js) =====
-const social = require('./social').createSocial({
+// Freunde/DMs/Anwesenheit leben NUR im Hauptthread (dort sind alle Sockets). Der Spiel-Worker bekommt eine stille Attrappe.
+const social = IST_SPIEL_WORKER ? {
+  init: async () => {}, onConnection() {}, onAuth() {}, refreshIdentity() {},
+  hasRoomInvite: () => false, consumeRoomInvite() {},
+} : require('./social').createSocial({
   db, io, uuidv4,
   isInGame: (userId) => activeGames.has(userId),
   startChallengeGame: (opts) => startChallengeGame(opts),
@@ -6044,6 +6065,7 @@ playerProfile.registerPlayerProfileRoutes(app, {
   // „Spielt gerade": eingetragen UND die Partie laeuft noch (activeGames
   // bleibt bis zum Verlassen des Raums stehen, auch nach Spielende).
   isInGame: (userId) => {
+    if (spielPool && spielPool.istWorkerRaum(activeGames.get(userId))) return true;   // CPU-Partie im Spiel-Worker
     const room = rooms.get(activeGames.get(userId));
     return !!(room && room.status === 'playing' && room.gameState && !room.gameState.result);
   },
@@ -8825,7 +8847,7 @@ function makeCpuDriver(room) {
 // Laufende CPU-Partien mit verbundenem Spieler (getrennte warten nur im Speicher auf ihren Ablauf und rechnen nicht).
 const MAX_CPU_PARTIEN = parseInt(process.env.PP_MAX_CPU_GAMES || '30', 10);
 function aktiveCpuPartien() {
-  let n = 0;
+  let n = spielPool ? spielPool.zaehler().cpu : 0;   // Partien in den Spiel-Workern zaehlen mit (die Grenze gilt fuer alle zusammen)
   for (const r of rooms.values()) {
     if (r && r.type === 'singleplayer' && r.gameState && !r.gameState.result && !(r.gameState.players || []).some(p => p && p.disconnected)) n++;
   }
@@ -16845,12 +16867,23 @@ const EREIGNIS_ALLGEMEIN = [2000, 200];   // je Socket 100 Ereignisse/s im Schni
 // Tutorial-/Puzzle-/Kampagnenraeume waren frei (Audit: 100 Gast-Sockets = 100 Raeume, bleiben nach dem Trennen 3 min im Speicher).
 const _userIp = new Map();            // userId -> IP (im 'auth'-Handler gesetzt)
 const SOLO_MAX_JE_IP = 8, SOLO_MAX_GESAMT = 300;
+// Ereignisse, die eine CPU-Partie in einem Spiel-Worker anlegen, und die Zulassungspruefung dafuer im HAUPTthread (sie kennt die
+// Partien aller Threads; dieselben Pruefungen in createCpuBattle sehen im Worker nur dessen eigene). Text wie in createCpuBattle.
+const START_SOLO_EREIGNISSE = spielWorker.START_EREIGNISSE;
+function soloStartAbgelehnt(userId, ereignis) {
+  const voll = 'The server is very busy right now — please try again in a minute.';
+  if (soloGrenzeErreicht(userId)) return voll;
+  if (ereignis !== 'start_campaign_duel' && aktiveCpuPartien() >= MAX_CPU_PARTIEN) return voll;   // Kampagne ist ausgenommen (wie in createCpuBattle)
+  return null;
+}
 function soloGrenzeErreicht(userId) {
   const ip = _userIp.get(userId);
   let gesamt = 0, jeIp = 0;
   for (const [uid, rid] of activeGames) {
     const r = rooms.get(rid);
-    if (!r || !(r.type === 'singleplayer' || r.type === 'puzzle')) continue;
+    // Raeume in den Spiel-Workern sind immer Solo-Partien (die Eintraege spiegelt der Worker hierher).
+    if (!r && !(spielPool && spielPool.istWorkerRaum(rid))) continue;
+    if (r && !(r.type === 'singleplayer' || r.type === 'puzzle')) continue;
     gesamt++;
     if (ip && _userIp.get(uid) === ip) jeIp++;
   }
@@ -16877,6 +16910,25 @@ io.on('connection', (socket) => {
       if (++verstoesse >= 50) { console.warn(`[socket] ${getSocketIP(socket)} trennt wegen Ereignis-Flut (${ereignis})`); socket.disconnect(true); }
       // verworfen: kein next() — der Handler laeuft nicht
     });
+  }
+
+  // ★ SPIEL-WORKER (spiel-worker.js): Hat der Spieler eine CPU-Partie in einem Worker-Thread (oder startet er eine), geht das
+  // Ereignis dorthin und NICHT an die Handler hier. Steht bewusst direkt hinter dem Ereignis-Limit (das gilt fuer alle) und vor
+  // allem anderen: Aktions-Tor, Rueckmeldung und Skill-Test-Phase laufen im Worker auf dessen Raum.
+  if (spielPool) {
+    socket.use((paket, next) => {
+      const [ereignis, nutzlast] = paket;
+      if (ereignis === 'client_clock') { spielPool.anAlleAngemeldeten(socket, ereignis, paket.slice(1)); return next(); }
+      const wid = spielPool.ziel(socket, currentUser, ereignis, nutzlast, (uid) => activeGames.has(uid) && !spielPool.istWorkerRaum(activeGames.get(uid)));
+      if (wid == null) return next();
+      if (START_SOLO_EREIGNISSE.has(ereignis) && !(spielPool.istWorkerRaum(activeGames.get(currentUser.userId)))) {
+        // Grenzen ueber ALLE Threads pruefen (der Worker kennt nur seine eigenen Partien).
+        const fehler = soloStartAbgelehnt(currentUser.userId, ereignis);
+        if (fehler) { socket.emit('cpu_battle_error', fehler, { busy: true }); return; }
+      }
+      spielPool.weiterleiten(socket, wid, ereignis, paket.slice(1));
+    });
+    socket.on('disconnect', (grund) => spielPool.trennen(socket, grund));
   }
 
   // ★ RUECKMELDUNG BEI STILL VERWORFENEN AKTIONEN. Die Handler (und die
@@ -16953,7 +17005,8 @@ io.on('connection', (socket) => {
     next();
   });
   const socketIP = getSocketIP(socket);
-  social.onConnection(socket);
+  if (spielPool) spielPool.hauptEreignisseMerken(socket, () => social.onConnection(socket));   // Freunde/DMs bleiben im Hauptthread
+  else social.onConnection(socket);
 
   // Entwicklerwerkzeuge nur anmelden, wenn PP_DEBUG_TOOLS=1 gesetzt ist
   // (siehe Block bei DEBUG_TOOLS_ENABLED). Ohne den Schalter existiert
@@ -16971,10 +17024,17 @@ io.on('connection', (socket) => {
       currentUser = { ...session, ip: socketIP };
       _userIp.set(session.userId, socketIP);
       socket.data.userId = session.userId;
-      socket.emit('auth_ok', session);
-      grantTutorialSkinIfDone(session.userId, 4000);   // wer das Tutorial schon geschafft hat, bekommt den Skin nachtraeglich
-      social.onAuth(socket, session);
-      try { cubeRebindUser(session.userId, socket); } catch (err) { console.error('[auth] cubeRebindUser:', err.message); }
+      socket.data.ppToken = token;   // fuer die Anmeldung im Spiel-Worker
+      // Im Spiel-Worker ist dies die stille Wiederholung der Anmeldung: Bestaetigung, Skin-Nachtrag, Freunde und Cube hat der
+      // Hauptthread schon erledigt. Es zaehlt nur das Zurueckholen in die laufende Partie weiter unten.
+      if (!IST_SPIEL_WORKER) {
+        socket.emit('auth_ok', session);
+        grantTutorialSkinIfDone(session.userId, 4000);   // wer das Tutorial schon geschafft hat, bekommt den Skin nachtraeglich
+        social.onAuth(socket, session);
+        try { cubeRebindUser(session.userId, socket); } catch (err) { console.error('[auth] cubeRebindUser:', err.message); }
+      }
+      // Laeuft seine Partie in einem Spiel-Worker, holt ihn der Worker zurueck (gleiche Logik wie unten, nur dort).
+      if (spielPool) spielPool.nachAuth(socket, currentUser);
       // Reconnect to active game
       const activeRoomId = activeGames.get(session.userId);
       if (activeRoomId) {
@@ -17026,11 +17086,13 @@ io.on('connection', (socket) => {
   socket.on('get_rooms', () => socket.emit('rooms', getRoomList()));
 
   // Skill Test: CPU-Sitze hinzufügen/entfernen, Raum starten (Host).
-  skillTest.registerLobbyHandlers(socket, {
+  // Skill-Test-Lobby bleibt im Hauptthread (Ereignisse merken, damit sie nie in einen Spiel-Worker gehen).
+  const skillTestLobby = () => skillTest.registerLobbyHandlers(socket, {
     io, rooms, getUser: () => currentUser, sanitizeRoom, getRoomList,
     host: skillTestHost,
     startPrep: (room) => skillTest.startPrep(room, skillTestHost),
   });
+  if (spielPool) spielPool.hauptEreignisseMerken(socket, skillTestLobby); else skillTestLobby();
 
   // Re-sync this socket's cached identity from the DB after the user edits
   // their profile (e.g. a rename), so lobby/chat/new rooms made later in the
@@ -22449,6 +22511,10 @@ function stAct(room, pi, kind, params, fn) {
 }
 
 function getRoomList() {
+  // Raeume der Spiel-Worker (dort mit `eigeneRaumListe` erzeugt) anhaengen.
+  return eigeneRaumListe().concat(spielPool ? spielPool.raeume() : []);
+}
+function eigeneRaumListe() {   // nur die Raeume DIESES Threads (Spiel-Worker meldet sie dem Hauptthread)
   return Array.from(rooms.values())
     .filter(r => r.type !== 'puzzle')
     // Hide cube-tournament child rooms from the public lobby — they're
@@ -24900,11 +24966,65 @@ app.use((err, req, res, next) => {
   return res.status(ok4xx || status === 503 ? status : 500).type('text/plain').send(text);
 });
 
+// ===== SPIEL-WORKER STARTEN (Hauptthread) =====
+// CPU-Partien laufen in eigenen Worker-Threads (spiel-worker.js). PP_SPIEL_WORKER=<Anzahl>, Vorgabe 2 (die Maschine hat vier
+// Kerne; einer bleibt dem Hauptthread, einer Trainingslaeufen/dem System). 0 schaltet ab: alles laeuft wie frueher hier.
+function spielWorkerStarten() {
+  const anzahl = Math.max(0, parseInt(process.env.PP_SPIEL_WORKER ?? '2', 10) || 0);
+  if (!anzahl) { console.log('[spiel-worker] aus (PP_SPIEL_WORKER=0) — CPU-Partien laufen im Hauptthread'); return; }
+  let raumListeTimer = null;
+  spielPool = spielWorker.starteSpielWorker({
+    anzahl, serverDatei: __filename, io, db,
+    hooks: {
+      sitzungVon: (socket) => {
+        const token = socket.data.ppToken;
+        const session = token ? sessions.get(token) : null;
+        return { token, session, uhr: session ? clientClocks.get(session.userId) || null : null };
+      },
+      aktiv: (uid, raum) => { const alt = activeGames.get(uid); if (alt == null || spielPool.istWorkerRaum(alt)) activeGames.set(uid, raum); },
+      inaktiv: (uid, raum) => { if (activeGames.get(uid) === raum) activeGames.delete(uid); },
+      raeumeGeaendert: () => {
+        if (raumListeTimer) return;
+        raumListeTimer = setTimeout(() => { raumListeTimer = null; io.emit('rooms', getRoomList()); }, 250);
+      },
+      funnel: (ev, o) => funnel.record(ev, o),
+      anUser: (uid, ev, payload) => emitToUser(uid, ev, payload),
+      workerWeg: (uid, raum) => {
+        if (activeGames.get(uid) !== raum) return;
+        activeGames.delete(uid);
+        emitToUser(uid, 'room_closed');
+      },
+    },
+  });
+  console.log(`[spiel-worker] ${anzahl} Spiel-Worker werden gestartet`);
+}
+
 // ===== START =====
 // Headless training mode — no DB, no socket server. Sample decks come
 // from data/SampleDecks and setupGameState short-circuits on the
 // injected room._currentDecks, so the whole batch runs engine-only.
-if (process.env.PP_TRAIN) {
+if (IST_SPIEL_WORKER) {   // zuerst: der Worker erbt die Umgebung des Hauptthreads, ein PP_TRAIN o. ae. darf ihn nie umleiten
+  // ── SPIEL-WORKER (spiel-worker.js) ──────────────────────────────────
+  // Kein Port, keine Datenbank-Einrichtung (macht der Hauptthread, dessen Verbindung wir per Proxy nutzen), keine Sitzungen
+  // laden: die Sitzung jedes Spielers kommt mit seiner Anmeldung vom Hauptthread. Kartenskripte sofort vorladen — der
+  // Hauptthread leitet erst Partien hierher, wenn `bereit` gemeldet ist, und dann soll der erste Zug nicht laden muessen.
+  try {
+    const { loadCardEffect } = require('./cards/effects/_loader');
+    const t0 = Date.now();
+    for (const n of Object.keys(getCardDB())) { try { loadCardEffect(n); } catch { /* fehlendes Skript: egal */ } }
+    console.log(`[preload] Kartenskripte im Spiel-Worker geladen (${Date.now() - t0} ms)`);
+  } catch (e) { console.error('[preload]', e.message); }
+  spielWorker.bereit({
+    sitzungSetzen: (token, session) => { sessions.set(token, session); },
+    uhrSetzen: (uid, uhr) => { clientClocks.set(uid, uhr); },
+    stand: () => ({
+      cpu: aktiveCpuPartien(),
+      // laufende Solo-Partien dieses Workers (Grundlage der Lastverteilung)
+      solo: [...rooms.values()].filter(r => r && (r.type === 'singleplayer' || r.type === 'puzzle') && r.gameState && !r.gameState.result).length,
+      raeume: eigeneRaumListe(),
+    }),
+  });
+} else if (process.env.PP_TRAIN) {
   runTrainingBatch()
     .then(() => process.exit(process.exitCode || 0))
     .catch(err => { console.error('[train] batch failed:', err); process.exit(1); });
@@ -24924,6 +25044,7 @@ initDatabase().then(async () => {
   // NACH dem Gaeste-Raeumen, damit Sitzungen geloeschter Gastkonten
   // gar nicht erst in die Map kommen.
   await restoreSessions();
+  spielWorkerStarten();
   server.listen(PORT, HOST, () => {
     // Kartenskripte im Leerlauf vorladen (Profil: ~5 s Ladezeit, sonst beim ersten Spieler nach einem Neustart/Deploy). Kleine Scheiben mit Pausen,
     // damit Sockets waehrenddessen bedient werden.
