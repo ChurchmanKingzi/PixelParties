@@ -143,6 +143,20 @@ const HEAP_CHECK_USED_MB = _envMB('PP_HEAP_USED_MB') || Math.round(_HEAP_LIMIT_M
 // sich so selbst unsichtbar macht.
 let _rssNonHeapMB = 0;
 let _heapGuardAnnounced = false;
+// ── RSS IN EINEM PROZESS MIT SPIEL-WORKERN (5.12.2026) ───────────────────
+// `heapUsed`/`heapTotal` gelten je V8-Isolate, also je Thread. `rss` gilt
+// fuer den GANZEN Prozess — laufen CPU-Partien in Worker-Threads
+// (spiel-worker.js), steckt darin der Speicher aller Threads. Ein Worker
+// mit eigenem, kleinerem Heap-Limit verglich so den Verbrauch der anderen
+// mit seiner eigenen Schwelle und brach gesunde Partien ab (gemessen:
+// „Inline heap check tripped (rss 419 > 141 …)" bei heapUsed 88 MB). Dort
+// gilt der RSS-Vergleich darum nicht (auch nicht die Grundlast-Nachfuehrung);
+// die Heap-Schwellen je Thread bleiben, das V8-Limit je Worker
+// (`resourceLimits`) und die Speichergrenze des Dienstes sind die Netze
+// dahinter. Der Hauptthread setzt `globalThis.__ppRssGeteilt`, sobald er
+// Spiel-Worker startet.
+const _istNebenThread = (() => { try { return !require('worker_threads').isMainThread; } catch { return false; } })();
+const rssGeteilt = () => _istNebenThread || globalThis.__ppRssGeteilt === true;
 /**
  * Gemeinsamer Pruefpunkt aller vier Heap-Waechter (runHooks, snapshot,
  * actionDealDamage, Creature-Damage-Batch).
@@ -154,7 +168,7 @@ function heapGuardExceeded(mu) {
   const usedM = Math.round(mu.heapUsed / 1024 / 1024);
   // `heapSample()` liest RSS nur bei jeder 8. Probe neu (`rssFresh`); dazwischen ist `rss` der letzte Wert und gilt weder für die
   // Grundlast-Nachführung (sonst blähte ein veralteter Wert gegen einen frischen heapTotal die Grundlast auf) noch für den RSS-Vergleich.
-  const rssFresh = mu.rssFresh !== false;
+  const rssFresh = mu.rssFresh !== false && !rssGeteilt();
   if (rssFresh && usedM * 2 < HEAP_CHECK_USED_MB) {
     const gap = Math.max(0, rssM - totM);
     if (gap > _rssNonHeapMB) _rssNonHeapMB = gap;
@@ -166,7 +180,7 @@ function heapGuardExceeded(mu) {
     // niemandem auf — genau das war der Fall.
     console.log(`[heap-guard] V8-Limit ${_HEAP_LIMIT_MB} MB → Schwellen: `
       + `heapUsed>${HEAP_CHECK_USED_MB} MB, heapTotal>${HEAP_CHECK_TOTAL_MB} MB, `
-      + `rss>${HEAP_CHECK_RSS_MB}+${_rssNonHeapMB} MB (inkl. Grundlast) | `
+      + (rssGeteilt() ? 'rss: aus (Prozess mit Spiel-Workern) | ' : `rss>${HEAP_CHECK_RSS_MB}+${_rssNonHeapMB} MB (inkl. Grundlast) | `)
       + `jetzt rss=${rssM} heapTotal=${totM} heapUsed=${usedM}`);
   }
   if (usedM > HEAP_CHECK_USED_MB) return `heapUsed ${usedM} > ${HEAP_CHECK_USED_MB} MB`;

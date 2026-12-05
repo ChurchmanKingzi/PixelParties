@@ -34,3 +34,15 @@ test('heapGuardExceeded: Heap-Überschreitung trippt, veralteter RSS wird nicht 
   assert.match(heapGuardExceeded({ ...calm, heapUsed: 1e6 * MB, rssFresh: false }), /heapUsed/, 'Heap-Schwellen gelten auch bei veraltetem RSS');
   assert.equal(heapGuardExceeded({ rss: 200 * MB, heapTotal: 100 * MB, heapUsed: 50 * MB }), null, 'Form von process.memoryUsage() (ohne rssFresh) gilt als frisch');
 });
+
+test('heapGuardExceeded: in einem Prozess mit Spiel-Workern zählt der (geteilte) RSS nicht, die Heap-Schwellen schon', () => {
+  const MB = 1048576;
+  const limit = require('v8').getHeapStatistics().heap_size_limit / MB;
+  const busy = { rss: 1e6 * MB, rssFresh: true, heapTotal: 0.45 * limit * MB, heapUsed: 0.4 * limit * MB };
+  assert.match(heapGuardExceeded(busy), /^rss /, 'ohne Spiel-Worker trippt der RSS');
+  globalThis.__ppRssGeteilt = true;
+  try {
+    assert.equal(heapGuardExceeded(busy), null, 'RSS aller Threads wird keinem Thread angelastet');
+    assert.match(heapGuardExceeded({ ...busy, heapUsed: 1e6 * MB }), /heapUsed/, 'Heap je Thread trippt weiter');
+  } finally { delete globalThis.__ppRssGeteilt; }
+});

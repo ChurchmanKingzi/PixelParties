@@ -32,11 +32,19 @@
 //
 //  Schalter: PP_SPIEL_WORKER=<Anzahl> (Vorgabe 2; 0 = aus, alles wie
 //  frueher im Hauptthread). Speicher: jeder Worker hat seinen eigenen
-//  V8-Heap und erbt `--max-old-space-size` des Prozesses (NODE_OPTIONS);
-//  die Heap-Waechter der Engine rechnen damit je Worker. `resourceLimits`
-//  wird bewusst NICHT gesetzt: unter Node 22 griff es im Test nicht (der
-//  Worker wuchs darueber hinaus) und `heap_size_limit` meldete es auch
-//  nicht — die Waechter haetten mit einer falschen Grenze gerechnet.
+//  V8-Heap, begrenzt per `resourceLimits` auf PP_SPIEL_WORKER_HEAP_MB
+//  (Vorgabe siehe `WORKER_HEAP_MB`). Alle Threads teilen sich EINEN
+//  Prozess und damit die Speichergrenze der systemd-Slice (MemoryMax):
+//  ohne eigenes Limit erbte jeder Worker das `--max-old-space-size` aus
+//  NODE_OPTIONS (live 2560) — drei Heaps zu je 2,5 GB in einer 3-GB-Slice.
+//  Achtung (Node 22, gemessen 5.12.2026): ein gesetztes
+//  `--max-old-space-size` UEBERSTEUERT `resourceLimits`; deshalb wird das
+//  Flag vor dem Start der Worker auf 0 (= „nicht gesetzt") gestellt. Der
+//  bereits laufende Hauptthread behaelt sein Limit. `heap_size_limit` im
+//  Worker meldet dann die Worker-Grenze, die Heap-Waechter der Engine
+//  (`_engine.js`, `_cpu.js`) rechnen also je Worker richtig. Laeuft ein
+//  Worker trotzdem voll, endet er mit ERR_WORKER_OUT_OF_MEMORY: seine
+//  Partien bekommen `room_closed`, der Prozess (PvP, Menues) lebt weiter.
 //  Startet kein Worker oder stirbt einer, faellt das Routing auf den
 //  Hauptthread zurueck (neue Partien); laufende Partien eines
 //  gestorbenen Workers enden mit `room_closed`.
@@ -340,7 +348,17 @@ const START_EREIGNISSE = new Set(['start_cpu_battle', 'start_campaign_duel']);
 // der einem Raum im Hauptthread beitreten will, bekommt die Antwort des Hauptthreads.
 const NUR_PER_RAUM = new Set(['join_room']);
 
+// Heap-Grenze je Worker in MB. Gemessen 5.12.2026: ~40 MB je laufender CPU-Partie, 4 Partien je Worker → ~170 MB Spitze.
+// 1024 MB tragen die Obergrenze (PP_MAX_CPU_GAMES 30, also ~15 je Worker), bevor die Heap-Waechter (60 % used) bremsen;
+// zwei Worker plus Hauptthread (der ohne CPU-Partien wenig braucht) bleiben in der Slice (MemoryMax 3G).
+// PP_SPIEL_WORKER_HEAP_MB ueberschreibt; /api/health zeigt je Worker `heap` (aktuell, Spitze, Grenze).
+const WORKER_HEAP_MB = Math.max(128, parseInt(process.env.PP_SPIEL_WORKER_HEAP_MB || '', 10) || 1024);
+
 function starteSpielWorker({ anzahl, serverDatei, io, db, hooks }) {
+  // Siehe Kopf: sonst uebersteuert ein --max-old-space-size aus NODE_OPTIONS das resourceLimits der Worker.
+  try { require('v8').setFlagsFromString('--max-old-space-size=0'); } catch { /* egal: dann gilt das geerbte Limit */ }
+  // Ab jetzt steckt im Prozess-RSS der Speicher mehrerer Threads: die RSS-Schwelle der Engine-Heap-Waechter gilt hier nicht mehr (`_engine.js`, `rssGeteilt`).
+  globalThis.__ppRssGeteilt = true;
   const workers = [];                // { id, w, bereit, stand, lebend }
   const orte = new Map();            // userId -> { wid, raum }
   const vorlaeufig = new Map();      // userId -> { wid, bis }  (Start weitergeleitet, Partie noch nicht gemeldet)
@@ -464,15 +482,26 @@ function starteSpielWorker({ anzahl, serverDatei, io, db, hooks }) {
   }
 
   function starte(id) {
-    const w = { id, w: null, bereit: false, lebend: true, stand: { cpu: 0, solo: 0, raeume: [] } };
+    const w = { id, w: null, bereit: false, lebend: true, stand: { cpu: 0, solo: 0, raeume: [] }, heap: null };
     workers[id] = w;
-    w.w = new Worker(serverDatei, { workerData: { ppSpielWorker: true, nr: id } });
+    w.w = new Worker(serverDatei, { workerData: { ppSpielWorker: true, nr: id }, resourceLimits: { maxOldGenerationSizeMb: WORKER_HEAP_MB } });
     w.w.on('message', (msg) => { try { nachricht(w, msg); } catch (e) { console.error('[spiel-worker] Nachricht', msg && msg.t, e && e.stack || e); } });
     w.w.on('error', (e) => { console.error(`[spiel-worker] w${id} Fehler:`, e && e.stack || e); workerWeg(w, 'Fehler: ' + (e && e.message)); });
     w.w.on('exit', (code) => workerWeg(w, 'Exit ' + code));
   }
 
+  // Heap je Worker fuer /api/health (aktuell, Spitze seit Start, Grenze), alle 5 s.
+  function heapMessen(w) {
+    if (!w || !w.lebend || !w.w || typeof w.w.getHeapStatistics !== 'function') return;
+    w.w.getHeapStatistics().then((h) => {
+      const mb = (x) => Math.round(x / 1048576);
+      const spitze = Math.max(w.heap ? w.heap.spitzeMb : 0, mb(h.used_heap_size));
+      w.heap = { mb: mb(h.used_heap_size), spitzeMb: spitze, grenzeMb: mb(h.heap_size_limit) };
+    }).catch(() => {});
+  }
+
   for (let i = 0; i < anzahl; i++) starte(i);
+  setInterval(() => { for (const w of workers) heapMessen(w); }, 5000).unref();
   const beendenAlle = () => { beenden = true; for (const w of workers) if (w && w.w) w.w.terminate().catch(() => {}); };
   process.once('exit', beendenAlle);
 
@@ -578,7 +607,7 @@ function starteSpielWorker({ anzahl, serverDatei, io, db, hooks }) {
     istWorkerRaum: (rid) => raumOrt.has(rid),
     raeume: () => workers.flatMap(w => (w && w.lebend ? w.stand.raeume : [])),
     zaehler: () => workers.reduce((z, w) => (w && w.lebend ? { cpu: z.cpu + w.stand.cpu, solo: z.solo + w.stand.solo } : z), { cpu: 0, solo: 0 }),
-    info: () => workers.map(w => w && { id: w.id, bereit: w.bereit, lebend: w.lebend, cpu: w.stand.cpu, solo: w.stand.solo }),
+    info: () => workers.map(w => w && { id: w.id, bereit: w.bereit, lebend: w.lebend, cpu: w.stand.cpu, solo: w.stand.solo, heap: w.heap }),
     bereitAnzahl: () => workers.filter(w => w && w.lebend && w.bereit).length,
   };
 }
