@@ -185,7 +185,7 @@
       where: ["jungle", "ruins"], when: "night", weather: ["clear", "cloudy"],
       text: "One of the largest moths in the world, with wingtips shaped like snake heads to scare off birds. It looks less like an insect than an old rug.",
       trixie: "Oh, Rowan. Oh, look at her. She's the moth queen. She has a court now, she just doesn't know it yet.",
-      icon: ["............", "KK........KK", "KEKKKKKKKKEK", "KAk66bb66kAK", "Kx6HxbbxH6xK", ".K6xxbbxxxK.", ".KFFFzzFFFK.", "K6xHxzzxHxxK", "Kx6xxzzxx6xK", ".KxxxzzxxxK.", "..KKKzzKKK..", "....KKKK...."],
+      icon: ["KK........KK", "KAKKKKKKKKAK", "KE66xbbx66EK", "KxH6xbbx6HxK", ".Kx6xbbx6xK.", "..KFxbbxFK..", "..KKFzzFKK..", ".K6H6zz6HxK.", "K66xxzzxx6xK", "KxxxxzzxxxxK", ".KKKKzzKKKK.", "....KKKK...."],
       world: [["K..b..K", "K6KbKxK", "KxxbxrK", ".KrbrK.", "..K.K.."], ["...b...", "..KbK..", ".K6bxK.", "K6xbxrK", "KKK.KKK"]] },
     blue_morpho: {
       name: "Blue Morpho", latin: "Morpho", rarity: "rare",
