@@ -101,7 +101,7 @@ scene("chat_row_b2", {
     { say: "rowan", text: "\"Do you always lie on two chairs with a book on your face?\"" },
     {
       say: "freya",
-      text: "\"Only before ten.\" The book lifts. \"It's how I save my face for the evening. The rest of the day it's a rumor.\""
+      text: "\"Until ten tonight.\" The book lifts. \"It's how I save my face for the evening. Until then it's a rumor.\""
     },
     { say: "rowan", text: "\"What are you reading?\"" },
     {

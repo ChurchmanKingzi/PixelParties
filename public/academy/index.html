@@ -21211,7 +21211,7 @@ scene("chat_row_b2", {
         { choice: [
           { text: "\"Do you always lie on two chairs with a book on your face?\"", when: (s)=>!s.flags["chat_freya_1"] && !s.flags["b2_knew_freya"], steps: [
             { say: "rowan", text: "\"Do you always lie on two chairs with a book on your face?\"" },
-            { say: "freya", text: "\"Only before ten.\" The book lifts. \"It is how I save my face for the evening. The rest of the day it is a rumor.\"" },
+            { say: "freya", text: "\"Until ten tonight.\" The book lifts. \"It is how I save my face for the evening. Until then it is a rumor.\"" },
             LEARN("freya_x_night_owl", "freya_x_book_hide"),
             { say: "rowan", text: "\"What are you reading?\"" },
             { say: "freya", text: "\"Nothing. I have been looking at the same sentence since lunch. It is a very good sentence.\"" },
@@ -21220,7 +21220,7 @@ scene("chat_row_b2", {
           ] },
           { text: "\"A bench this morning, two chairs now. Has the book moved at all?\"", when: (s)=>!s.flags["chat_freya_1"] && !!s.flags["b2_knew_freya"], steps: [
             { say: "rowan", text: "\"A bench this morning, two chairs now. Has the book moved at all?\"" },
-            { say: "freya", text: "\"One page.\" The book lifts. \"It is how I save my face for the evening. Until ten it is a rumor.\"" },
+            { say: "freya", text: "\"One page.\" The book lifts. \"It is how I save my face for the evening. Until ten tonight it is a rumor.\"" },
             LEARN("freya_x_night_owl", "freya_x_book_hide"),
             { when: (s)=>!!s.flags["freya_book_told"], say: "rowan", text: "\"And the murder?\"" },
             { when: (s)=>!!s.flags["freya_book_told"], say: "freya", text: "\"Still the one I said. I have been looking at the same sentence since lunch. It is a very good sentence; he lies in it.\"" },
@@ -29948,15 +29948,15 @@ scene("chal_freya", { steps: CHAL("freya", {
   table: "You deal on a folding stool between the two chairs. Freya plays without sitting up, holding her cards above her face like a second book.",
   rules: [ { duel: true, steps: [
     { text: "The book does not move." },
-    "\"Before ten I play badly and lose gracefully. It is very dull to watch.\"",
+    "\"Before ten at night I play badly and lose gracefully. It is very dull to watch.\"",
     LEARN("freya_x_bad_before_ten"),
     "\"Deal them on the stool, then. If you win, you fetch the water. If I win, you fetch the water. It is very hot, and I am lying down.\"", LEARN("freya_6") ] } ],
   win: [ "\"There. Now you have seen me lose sober. Very few people have. Water, please.\"", LEARN("freya_3"),
     { text: "You fetch the water. She drinks half of it and balances the glass on the book." } ],
-  lose: [ "\"Mm. And that was before ten. Imagine after.\"",
+  lose: [ "\"Mm. And that was hours before ten. Imagine tonight.\"",
     { text: "You fetch the water anyway. She raises the glass to you, an inch, without lifting her head." } ],
   affWin: [1, "Fetched the water"], affLose: [1, "Fetched the water"],
-  again: [ "\"Once before ten is plenty. Ask me later, when I am worth losing to.\"" ],
+  again: [ "\"Once before ten tonight is plenty. Ask me later, when I am worth losing to.\"" ],
   late: [ "\"Half past one, Rowan. They will want you with your eyes open. Go.\"" ]
 }) });
 
