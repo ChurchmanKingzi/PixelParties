@@ -101,7 +101,7 @@
     if (e.origin !== ORIGIN || !e.data || e.data.pp !== 'academy') return;
     const m = e.data;
     if (asks[m.type]) { const r = asks[m.type]; delete asks[m.type]; r(m); return; }
-    if (m.type === 'duel_result' && waiter) { const w = waiter; waiter = null; w(m); }
+    if ((m.type === 'duel_result' || m.type === 'puzzle_result') && waiter) { const w = waiter; waiter = null; w(m); }
     else if (m.type === 'rar_pref') {
       // Rarity-Wahl der Galerie im Deck-Editor ({ Karte: rarity }): gehört zum Spielstand der Kampagne, nicht zum Konto.
       const p = {};
@@ -208,6 +208,21 @@
     resendMusic();
     if (result.error) await say({ text: 'The duel could not start: ' + result.error });
     return !!result.won;
+  };
+
+  // ── Rätsel-Automaten (Coin-Op Cove, arcade.js): ein Puzzle aus data/academy-puzzles/<id>.json im Spiel lösen ──
+  // Antwort { solved, error }; der Server zahlt nichts aus (Gus zahlt in der Academy).
+  io.puzzle = async (id) => {
+    window.ppDuelOn = true;
+    const result = await new Promise(res => {
+      waiter = res; flush();
+      let me = null; try { me = window.playerSprite ? window.playerSprite(1).toDataURL('image/png') : null; } catch (e) {}
+      const pv = (S.vars && S.vars.pn) || 'Rowan', pl = (S.vars && S.vars.pl) || 'Vance';
+      send({ type: 'puzzle', puzzleId: String(id), playerName: pv + ' ' + pl, playerAvatar: me });
+    });
+    duelEndedAt = Date.now(); window.ppDuelOn = false;
+    resendMusic();
+    return { solved: !!result.solved, error: result.error || null };
   };
 
   // ── Speichern am Account ──
