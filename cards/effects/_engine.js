@@ -43585,6 +43585,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       fromBoard: false, isPlacement: false, isInherentAction: false, zaehltAlsArt: null,
       goldCost: Number.isFinite(extra.goldCost) ? extra.goldCost : (cd?.cost || 0), wisdomCost: 0,
       isInitialCard: false, negated: false, chainClosed: false, resolve: null,
+      ...(Number.isInteger(extra.sourceOwner) && extra.sourceOwner >= 0 ? { sourceOwner: extra.sourceOwner } : {}),   // Besitzer der Quelle, die die Reaction abwehrt (Unguarded Gate: „one of YOUR cards")
       _zentral: true,   // Platzhalter der schon eingesetzten Reaction: die Kettenauflösung fasst Stapel/Flug/Hooks dieses Glieds nicht an (`_resolveReactionChain`)
     };
     // Liegt die Karte noch in der Hand (Front Soldier, `ort: 'hand'`), ist genau diese Kopie im Spiel und kein Kettenkandidat gegen ihre eigene Gegenreaktion.

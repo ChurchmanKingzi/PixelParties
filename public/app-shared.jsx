@@ -3228,6 +3228,15 @@ const ZONE_ANIM_SFX = {
     { name: 'ping',       opts: { rate: 1.6,  volume: 0.3,  delay: 1010, category: null, dedupe: 0 } },
     { name: 'ping',       opts: { rate: 2.4,  volume: 0.22, delay: 1150, category: null, dedupe: 0 } },
   ],
+  // Unguarded Gate (app-fx-87): das Tor fällt ins Schloss und knarzt auf (0/250 ms), Licht strömt heraus (Anschwellen ab 300 ms), Lichtblitz bei 700 ms (heller Klang + Pings).
+  gate_open: [
+    { name: 'placement',  opts: { rate: 0.5, volume: 0.8 } },
+    { name: 'pull_crack', opts: { rate: 0.6, volume: 0.55, delay: 250, category: null, dedupe: 0 } },
+    { name: 'pull_swell', opts: { rate: 1.1, volume: 0.5,  delay: 300, category: null, dedupe: 0 } },
+    { name: 'elem_holy',  opts: { rate: 1.2, volume: 0.8,  delay: 700, category: null, dedupe: 0 } },
+    { name: 'ping',       opts: { rate: 2.2, volume: 0.3,  delay: 720, category: null, dedupe: 0 } },
+    { name: 'ping',       opts: { rate: 3.0, volume: 0.22, delay: 830, category: null, dedupe: 0 } },
+  ],
   // Loot the Princess: das Beutestück landet beim Dieb — aufsteigende Pings (Funkeln, Taler).
   loot_stow: [
     { name: 'ping', opts: { rate: 2.2, volume: 0.35, category: null, dedupe: 0 } },

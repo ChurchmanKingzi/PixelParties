@@ -5842,5 +5842,9 @@
 "Soul Absorption": {
 "id": "Soul_Absorption",
 "kind": "a"
+},
+"Unguarded Gate": {
+"id": "Unguarded_Gate",
+"kind": "a"
 }
 }
