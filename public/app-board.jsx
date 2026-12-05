@@ -56562,6 +56562,12 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
   // Pilot's ≤Lv1 requirement on the inherent path).
   const validTargetIds = isTargeting ? new Set((pt.validTargets || []).filter(t => !t.ineligible && !blockedTargetIds.has(t.id)).map(t => t.id)) : new Set();
   const ineligibleTargetIds = isTargeting ? new Set((pt.validTargets || []).filter(t => t.ineligible || blockedTargetIds.has(t.id)).map(t => t.id)) : new Set();
+  // Al 5.12.2026 (Snow Cannon: „illegale Ziele, hier eigene, werden nicht ausgegraut"): wählt der Prompt Helden oder Support-Karten (`hero`/`equip`), werden
+  // ALLE vorhandenen Heldenkarten und belegten Support-Zonen, die gar nicht in der Zielliste stehen, ausgegraut — wie im geordneten Picker (`chainPickRolle`).
+  // Bisher graute nur aus, was der Server ausdrücklich als `ineligible` mitschickte; Karten, die nicht in der Liste standen (eigene Seite, gefroren …), blieben hell.
+  // `config.nichtAusgrauen` schaltet das für einen Prompt ab.
+  const zielWahlBrett = isTargeting && !pt.config?.nichtAusgrauen && (pt.validTargets || []).some(t => t && (t.type === 'hero' || t.type === 'equip'));
+  const zielListeIds = zielWahlBrett ? new Set((pt.validTargets || []).map(t => t && t.id)) : null;
   // ★★ v1143b: Ziel-Akzent (`t.accent`) — eine zweite Farbe fuer waehlbare
   // Ziele mit Sonderwirkung, z.B. gruen bei „Forbidden Curse of Aging":
   // gegen dieses Ziel ist der Einsatz eine Zusatz-Aktion.
@@ -58277,7 +58283,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           // (Als Vorgabe 21.8.). Der Kanal dafuer gab es schon
           // (`t.ineligible` → `ineligibleTargetIds`), er war aber nur
           // fuer Support-Zonen verdrahtet, nicht fuer Helden.
-          const isIneligibleHeroTarget = isTargeting && ineligibleTargetIds.has(heroTargetId);
+          const isIneligibleHeroTarget = isTargeting && (ineligibleTargetIds.has(heroTargetId)
+            || (zielWahlBrett && !!hero?.name && hero.hp > 0 && !zielListeIds.has(heroTargetId)));
           const isRedMarkedHeroTarget = isTargeting && (pt?.validTargets || []).some(t => t.markRed && t.id === heroTargetId);
           const isSelectedHeroTarget = selectedSet.has(heroTargetId);
           const isFrozen = hero?.statuses?.frozen;
@@ -59574,7 +59581,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
               const _kopienZiele = _zonenZiele.filter(t => t._stapelKopie);
               const equipTargetIds = (_kopienZiele.length > 0 ? _kopienZiele : _zonenZiele).map(t => t.id);
               const isValidEquipTarget = isTargeting && equipTargetIds.some(id => validTargetIds.has(id));
-              const isIneligibleEquipTarget = isTargeting && !isValidEquipTarget && equipTargetIds.some(id => ineligibleTargetIds.has(id));
+              const isIneligibleEquipTarget = isTargeting && !isValidEquipTarget && (equipTargetIds.some(id => ineligibleTargetIds.has(id))
+                || (zielWahlBrett && cards.length > 0 && _zonenZiele.length === 0));
               // Brackle: das designierte Opfer bleibt gesperrt ROT markiert (`t.markRed`, gesetzt von `markUnmetRed`).
               const isRedMarkedEquipTarget = isTargeting && (pt?.validTargets || []).some(t => t.markRed && t.type === 'equip' && t.owner === pi && t.heroIdx === i && t.slotIdx === z);
               const isSelectedEquipTarget = equipTargetIds.some(id => selectedSet.has(id));
