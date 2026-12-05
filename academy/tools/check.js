@@ -24,7 +24,7 @@ const runnerSrc = head.slice(head.indexOf('function cmpTime'), head.indexOf('</s
 const ctx = { console: { error: (...a) => err('LAUF: ' + a.join(' ')), log() {}, warn() {} }, window: {} }; vm.createContext(ctx); vm.runInContext(runnerSrc + ';this.cmpMakeRunner=cmpMakeRunner;this.cmpCond=cmpCond;', ctx);
 async function runOnce(id, seed, preset) {
   let a = seed >>> 0; const rnd = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-  const S = { day: 1, minutes: 400, location: 'ferry_deck', flags: Object.assign({}, preset), vars: {}, items: {}, coins: 140, known: [], locked: {}, visited: {}, scenesDone: {}, eventsDone: {}, duels: {}, collection: {} };
+  const S = { day: 1, minutes: 400, location: 'ferry_deck', flags: Object.assign({}, preset), vars: {}, items: {}, coins: 150, known: [], locked: {}, visited: {}, scenesDone: {}, eventsDone: {}, duels: {}, collection: {} };
   let lines = 0, depth = 0, cur = id;
   const io = { state: () => S, mutate: (f) => f(S), sleep: async () => {}, popup() {}, addTime(m) { S.minutes += m; }, setBg() {}, clearActors() {}, enter() {}, exit() {}, move() {}, face() {}, dim() {}, music() {}, fx: async () => {}, revealCards: async () => {}, applyReward: async () => {}, deckEdit: async () => {}, gameOver: async () => {}, goTo: async (l) => { S.location = l; },
     say: async (l) => { if (++lines > 4000) throw new Error('mehr als 4000 Zeilen (Schleife?) in ' + cur);
