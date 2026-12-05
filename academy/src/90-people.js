@@ -127,7 +127,7 @@ for (const [tag, lid, id, scene, extra, d0, d1, m0, m1, cond] of LATER)
 //      placement_call) bis placement_done (die Wartenden vor den Domes für den Rest von Tag 1; danach gelten die Gesprächsplätze der Gruppen).
 //   2) Wer in den Pausen (pl_phase p1/p2/p3) und danach (done, bis 18:00) in Dome 1 (campus_west__1), Dome 2 (campus_west__2) und auf dem
 //      Vorplatz (campus_west) steht, liefert 47-placement-afternoon.js als STORY.plPeople: Paare an den Tischen der laufenden Runde (Plätze
-//      links x-1 und rechts x+3 der Tische aus window.CalderaIsland.DOME_TABLES), nach Spielende an ihren Danach-Plätzen, dazu Zeynep,
+//      links x-1 und rechts x+2 der Tische aus window.CalderaIsland.DOME_TABLES), nach Spielende an ihren Danach-Plätzen, dazu Zeynep,
 //      Ms. Kirishima und Coach Delgado. Prof. Santángel und die Floor Judges nur im Text.
 if (has("pl_zeynep")) {
   const PL_CALLED = (s) => s.day === 1 && !!(s.eventsDone && s.eventsDone["placement_call"]);

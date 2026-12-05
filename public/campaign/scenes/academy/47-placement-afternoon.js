@@ -18,7 +18,7 @@ const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLEN
 //   Zeynep die Rangkarten aus (pl_final). Eine Runde: zwanzig Minuten Uhr plus fünf Extrazüge (Ms. Kirishima), Rowans Spiele dauern je
 //   etwa acht Minuten. Zeiten bei zügigem Spiel: Aufruf 13:30, Runde 1 ≈13:45–13:56, Pause 1 bis ≈14:29, Runde 2 bis ≈14:40, Pause 2 bis
 //   ≈15:13, Runde 3 bis ≈15:24, Karten ≈15:52 (danach 15 Minuten Ausklang), frei bis zum Abendessen um 18:00.
-// IN DEN PAUSEN: An den Tischen sitzen ALLE Paare der laufenden Runde (Figuren an beiden Plätzen x-1 und x+3): die aus R1T/R2T/R3T mit
+// IN DEN PAUSEN: An den Tischen sitzen ALLE Paare der laufenden Runde (Figuren an beiden Plätzen x-1 und x+2): die aus R1T/R2T/R3T mit
 //   eigener Zuschau-Szene, die übrigen der Runden 2 und 3 an einem festen Tisch (FIX, beim Laden über alle Äste berechnet) mit einer kurzen
 //   allgemeinen. SEATS(s, r) (auch STORY.plSeats) liefert Dome und Tisch jeder Paarung. Ist ein Paar fertig (PL_OVER), ist der Tisch leer,
 //   und beide stehen woanders (Bank, Vorplatz, Tür) und reden: eigene kurze Szene über das Ergebnis (pla<r>_<sieger>-<verlierer> oder eine
@@ -2319,14 +2319,14 @@ scene("pl3_jessica", {
 });
 
 // ══ Wer wann wo steht (für 90-people.js): [tag, Figur, Szene, Stelle, offen, „!“] ══
-// Sitzplätze: Sieger links (x-1, y), Verlierer rechts (x+3, y), solange das Spiel läuft; danach die Danach-Plätze (Bank, Vorplatz, Tür).
+// Sitzplätze: Sieger links (x-1, y), Verlierer rechts (x+2, y), solange das Spiel läuft; danach die Danach-Plätze (Bank, Vorplatz, Tür).
 const PP = (r) => (s) => s.day === 1 && PL_PH(s) === "p" + r;
 const D1 = (x, y) => ["campus_west__1", x, y, "fest"], D2 = (x, y) => ["campus_west__2", x, y, "fest"], O = (x, y) => ["campus_west", x, y];
 const PEOPLE = [], put = (tag, id, sc, spot, open, alert) => PEOPLE.push([tag, id, sc, spot, open, alert || null]);
 const GEO = [[1, "georgie-magnus"], [2, "georgie-gideon"], [3, "georgie-branden"]];
 for (const [r, T] of [[1, R1T], [2, R2T], [3, R3T]]) for (const [key, dome, x, y] of T.concat(GEO.filter(g => g[0] === r).map(g => [g[1], 1, 15, 7]), Object.entries(FIX[r] || {}).map(([k, t]) => [k, t[0], t[1], t[2]]))) {
   const [a, b] = key.split("-"), M = dome === 1 ? D1 : D2;
-  for (const [id, sx] of [[a, x - 1], [b, x + 3]])
+  for (const [id, sx] of [[a, x - 1], [b, x + 2]])
     put("s" + r + "_" + key, id, "plw" + r + "_" + key, M(sx, y), (s) => { if (!PP(r)(s)) return false; const g = PL_GAME(s, id, r); return !!g && g.key === key && !PL_OVER(s, id, r); });
 }
 // Wohin eine Figur laut Text gegangen ist (Begegnungen), dort steht sie dann auch, statt an ihrem Danach-Platz: [Runde, Figur, Szene,
