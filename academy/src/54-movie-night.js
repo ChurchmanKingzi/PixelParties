@@ -327,7 +327,7 @@ scene("mn_p_bex", {
     { show: "bex" },
     { when: (s) => !!s.flags.mn_bex_seen, jump: "again" },
     { flag: "mn_bex_seen" },
-    WH(MT("bex"), SAY("bex", "\"Storm.\" Without looking up from the reel. \"Come to see the island's oldest projector do its best?\"")),
+    WH(MT("bex"), SAY("bex", "\"Storm.\" Without looking up from the reel. \"Come to see the island's oldest projector do its best? It's older than Astro Boy, and it's got about as many feelings.\"")),
     WH(UN("bex"), SAY("bex", "\"Bex Calloway. The Top Deck. I run the projector, because the last person who ran it made a reel into spaghetti.\"")),
     MET("bex", "Bex Calloway"),
     LEARN("bex_x_projector"),
@@ -471,6 +471,15 @@ scene("mn_film", {
     { text: "Halfway through a duel on a yardarm the picture judders, smears sideways, and goes white. The projector makes a sound like a bicycle chain coming off. The room groans." },
     { show: "bex" },
     SAY("bex", "\"BREAKING: nobody panic. Thirty seconds.\" A torch clicks on at the back, wobbles, and goes out. \"Twenty seconds, if somebody holds a torch.\""),
+    SAY("bex", "\"Pattern blue. Everybody stay in your seats.\""),
+    // Die Einzige im Raum, die Bex' Evangelion-Anspielung erkennt: Inya (Bibel inya_7, aufgewachsen in Hotels bei Turnieren und Conventions)
+    { show: "inya" },
+    SAY("inya", "\"Pattern blue's an Angel.\" Flat, from the green sofa. \"That's worse.\" And, to nobody: \"Grew up in convention hotels. Nothing else on.\""),
+    LEARN("inya_7"),
+    { show: "bex" },
+    SAY("bex", "\"Somebody in this room was raised RIGHT.\" Delighted, into the dark. \"Green sofa, see me after. You've got a segment.\""),
+    LEARN("bex_x_anime_refs", "bex_x_chat_gets_it"),
+    FEEL("bex", "inya", 1, "Caught her Evangelion reference at Movie Night"),
     { when: ON("bex"), jump: "reel_bex" },
     { choice: [
       { text: "Get up and hold the torch for her.", hint: "Help", steps: [
@@ -807,6 +816,9 @@ scene("mn_dark_bex", {
         SAY("bex", "\"The cook's going to poison the captain.\""),
         ME("\"The parrot knows.\""),
         SAY("bex", "\"The parrot ALWAYS knows. Sources say the parrot has an agent.\""),
+        ME("\"The captain's got a treasure map.\""),
+        SAY("bex", "\"A whole pirate film, and not one captain made of rubber.\" Deeply let down. \"Two stars. One Piece has ruined me for normal pirates.\""),
+        LEARN("bex_x_anime_refs"),
         { text: "You keep it up for a whole reel, whispering, faster and faster, until somebody in the back row throws a cushion at the pair of you." },
         AFF("bex", 1, "Kept up with her"),
         LEARN("bex_like_2")
@@ -906,6 +918,8 @@ scene("mn_walk_bex", {
     WH((s) => !!s.flags.mn_bex_story, SAY("bex", "\"Good.\" And, quite seriously: \"I'll trade you one, some time. A good one. I keep my bargains.\"")),
     WH((s) => !!s.flags.mn_bex_story, LEARN("bex_6")),
     WH((s) => !!s.flags.mn_bex_gossip, SAY("bex", "\"Night.\" She takes the case off you at the bottom of the Rare Hall steps.")),
+    WH((s) => !s.flags.mn_bex_gossip, SAY("bex", "\"See you, space cowboy.\" She takes in your face and grins. \"Tough crowd. My regulars would be screaming.\"")),
+    WH((s) => !s.flags.mn_bex_gossip, LEARN("bex_x_anime_refs", "bex_x_chat_gets_it")),
     { text: "She shoulders the case up the steps of Rare Hall, headset round her neck, reel in her hand like a trophy." },
     { time: 8 },
     { goto: "main_gate", travel: 0 }

@@ -996,6 +996,8 @@ scene("or_s_studio", { steps: [
   CAM([33, 12]),
   N("Broadcast Studio: black walls, a red ON AIR lamp over the door, lit. Through the long window, a desk for two casters facing three cameras, a wall of monitors, and a mixing desk glowing like a small city."),
   N("At the window [[bex|a girl with a cat-eared headset]] and purple hair sees eighteen gray collars at the glass. She waves with both hands, then holds up a card in marker: HELLO COMMONS."),
+  N("She flips the card over. On the back, underlined three times: PLUS ULTRA!"),
+  T("tavita", `"No idea," says Tavita, before anybody can ask. "She does it every year."`),
   T("tavita", `"Broadcast Studio. Auxiliary classes at midday. When the ON AIR lamp's lit, nobody knocks. Nobody. The Top Deck goes out from here, Tuesdays and Fridays at half six, when the season's running. That's tonight."`),
   LEARN("bex_x_on_air_lamp"),
   BACK(),
