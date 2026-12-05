@@ -6,8 +6,8 @@
 //  (Bildschirmversatz vom Beute-Platz zum Nutzer).
 //  PIXELGRÖSSE: Rasterzelle S = Hero-Pixel (`ppFxZelleFuer`, via `ppR1Leinwand`). Kein Alpha (Deckung nur als Bayer-Dither), keine Drehung: die Hand gibt es einmal mit den Fingern nach oben und
 //  wird für „Dieb oberhalb" senkrecht gespiegelt.
-//  `loot_snatch` (1500 ms): 0–300 ein schwarzer Handschuh gleitet aus Richtung des Diebes heran (Finger offen, zielt auf die Kartenmitte), 300 die Faust schließt sich — weißer Blitz auf der Karte,
-//  vier Funkenkreuze —, 330–520 kurzes Ruckeln (Zerren), 520–1320 die Hand trägt die Beute in der Flugbahn der Karte zum Dieb (Staubwölkchen im Rücken), 1320–1500 sie löst sich im Dither auf.
+//  `loot_snatch` (1900 ms): 0–300 ein schwarzer Handschuh gleitet aus Richtung des Diebes heran (Finger offen, zielt auf die Kartenmitte), 300 die Faust schließt sich — weißer Blitz auf der Karte,
+//  vier Funkenkreuze —, 330–520 kurzes Ruckeln (Zerren), ab dem Eintreffen von `play_card_transfer` (≈ 520 ms) trägt die Hand die Beute 800 ms lang auf derselben Bahn und im selben Takt wie die fliegende Karte (je Hälfte ease-in-out, 30 px Bogen; Staubwölkchen im Rücken), danach löst sie sich im Dither auf.
 //  `loot_stow` (600 ms): am Nutzer fährt ein goldener Funkenring auf, ein Taler hüpft und sechs Glitzerkreuze funkeln.
 //  Klang: `ZONE_ANIM_SFX.loot_snatch` / `.loot_stow` (app-shared.jsx).
 // ═════════════════════════════════════════════════════════════════
@@ -15,7 +15,19 @@ const PP_FX85_C = {
   K: ppHex('#12101f'), k: ppHex('#282834'), h: ppHex('#59606e'), w: ppHex('#e5edfa'), r: ppHex('#8c0014'),
   blitz: ppHex('#ffffff'), funke: ppHex('#fff196'), gold: ppHex('#fad54a'), dunkelgold: ppHex('#c68206'), staub: ppHex('#9aa3b6'), staubHell: ppHex('#d2d2db'),
 };
-const PP_FX85_DAUER = 1500, PP_FX85_ZUGRIFF = 300, PP_FX85_ZERREN = 520, PP_FX85_TRAG_ENDE = 1320;
+const PP_FX85_DAUER = 1900, PP_FX85_ZUGRIFF = 300, PP_FX85_ZERREN = 520, PP_FX85_FLUG = 800, PP_FX85_AUSBLENDEN = 180, PP_FX85_SPAET = 900;   // FLUG = Dauer des Kartenflugs der Engine (play_card_transfer)
+/** Verlauf der fliegenden Karte (`cardTransferFly`, style.css): zwei Hälften, in jeder `ease-in-out` (cubic-bezier .42,0,.58,1); Mitte = halber Weg und 30 px höher. */
+const ppFx85EaseInOut = (() => {
+  const x1 = 0.42, y1 = 0, x2 = 0.58, y2 = 1, cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+  const sx = (t) => ((ax * t + bx) * t + cx) * t, sy = (t) => ((ay * t + by) * t + cy) * t;
+  return (x) => { if (x <= 0) return 0; if (x >= 1) return 1; let lo = 0, hi = 1, t = x; for (let i = 0; i < 24; i++) { const e = sx(t); if (Math.abs(e - x) < 1e-5) break; if (e < x) lo = t; else hi = t; t = (lo + hi) / 2; } return sy(t); };
+})();
+/** Lage der Karte (relativ zum Start, in Zellen) nach dem Bruchteil u ∈ [0,1] ihres Flugs. */
+function ppFx85FlugPos(u, dx, dy, S) {
+  const bogen = -30 / S, mx = dx / 2, my = dy / 2 + bogen;
+  if (u < 0.5) { const e = ppFx85EaseInOut(u * 2); return [mx * e, my * e]; }
+  const e = ppFx85EaseInOut((u - 0.5) * 2); return [mx + (dx - mx) * e, my + (dy - my) * e];
+}
 const ppFx85Klemme = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const ppFx85Hash = (n) => { n = Math.imul(n ^ (n >>> 15), 2246822507); n = Math.imul(n ^ (n >>> 13), 3266489909); return ((n ^ (n >>> 16)) >>> 0) / 4294967295; };
 
@@ -56,6 +68,12 @@ function ppFx85Kreuz(g, x, y, l, farbe, a = 1) {
 
 const ppFx85Snatch = ppR1Leinwand((g, t, sz, geo) => {
   if (t > PP_FX85_DAUER) return;
+  // Flugbeginn = Ankunft von `play_card_transfer` (onCardTransfer setzt `window.__ppFx85Transfer`): die Hand startet im selben Moment wie die Karte. Bleibt er aus, startet sie nach PP_FX85_SPAET.
+  if (geo.flug == null && t >= PP_FX85_ZUGRIFF) {
+    if ((window.__ppFx85Transfer || 0) >= geo.ab) geo.flug = Math.max(t, PP_FX85_ZERREN - 120);
+    else if (t >= PP_FX85_SPAET) geo.flug = t;
+  }
+  const flug = geo.flug == null ? -1 : geo.flug;
   const S = sz.S, cx = sz.cx, cy = sz.cy, C = PP_FX85_C;
   const hw = sz.hw, hh = sz.hh;                                   // halbe Kartengröße in Zellen
   const dx = geo.nachDx / S, dy = geo.nachDy / S, L = Math.hypot(dx, dy);
@@ -68,28 +86,28 @@ const ppFx85Snatch = ppR1Leinwand((g, t, sz, geo) => {
     const e = 1 - Math.pow(1 - ppFx85Klemme(t / PP_FX85_ZUGRIFF), 3);
     qx = cx + ux * vor * (1 - e); qy = cy + uy * vor * (1 - e);
     a = ppFx85Klemme(t / 90);
-  } else if (t < PP_FX85_ZERREN) {
+  } else if (flug < 0 || t < flug) {
     faust = true; qx = cx; qy = cy;
-    const z = Math.floor((t - PP_FX85_ZUGRIFF) / 33);              // Ruckeln: ±1 Zelle quer, wechselt je Bild
+    const z = Math.floor((t - PP_FX85_ZUGRIFF) / 33);              // Ruckeln: ±1 Zelle quer, wechselt je Bild (die Hand hält die Karte, bis sie fliegt)
     qx += (z % 2 ? 1 : -1) * (z < 5 ? 1 : 0); qy += uy * (z % 3 === 0 ? 1 : 0);
-  } else if (t < PP_FX85_TRAG_ENDE) {
+  } else if (t < flug + PP_FX85_FLUG) {
     faust = true;
-    const u = ppFx85Klemme((t - PP_FX85_ZERREN) / (PP_FX85_TRAG_ENDE - PP_FX85_ZERREN)), e = u * u * (3 - 2 * u);
-    qx = cx + dx * e; qy = cy + dy * e;
+    const p = ppFx85FlugPos((t - flug) / PP_FX85_FLUG, dx, dy, S);   // dieselbe Bahn und derselbe Takt wie die fliegende Karte
+    qx = cx + p[0]; qy = cy + p[1];
   } else {
     faust = true; qx = cx + dx; qy = cy + dy;
-    a = 1 - ppFx85Klemme((t - PP_FX85_TRAG_ENDE) / (PP_FX85_DAUER - PP_FX85_TRAG_ENDE));
+    a = 1 - ppFx85Klemme((t - flug - PP_FX85_FLUG) / PP_FX85_AUSBLENDEN);
   }
 
   // Staubwölkchen im Rücken der tragenden Hand: je 45 ms eins, 300 ms Lebensdauer (Dither-Auflösung)
-  if (L > 4 && t >= PP_FX85_ZERREN) {
-    for (let k = 0; k < 24; k++) {
-      const tk = PP_FX85_ZERREN + k * 45;
-      if (tk > t || tk > PP_FX85_TRAG_ENDE) break;
+  if (L > 4 && flug >= 0 && t >= flug) {
+    for (let k = 0; k < 20; k++) {
+      const tk = flug + k * 45;
+      if (tk > t || tk > flug + PP_FX85_FLUG) break;
       const alter = (t - tk) / 300;
       if (alter >= 1) continue;
-      const u = ppFx85Klemme((tk - PP_FX85_ZERREN) / (PP_FX85_TRAG_ENDE - PP_FX85_ZERREN)), e = u * u * (3 - 2 * u);
-      const px = cx + dx * e + (ppFx85Hash(k * 7 + 1) - 0.5) * 6 - ux * 3, py = cy + dy * e + (ppFx85Hash(k * 7 + 2) - 0.5) * 6 - uy * 3;
+      const pk = ppFx85FlugPos((tk - flug) / PP_FX85_FLUG, dx, dy, S);
+      const px = cx + pk[0] + (ppFx85Hash(k * 7 + 1) - 0.5) * 6 - ux * 3, py = cy + pk[1] + (ppFx85Hash(k * 7 + 2) - 0.5) * 6 - uy * 3;
       const r = 1 + Math.floor(alter * 2);
       g.disc(px, py, r, alter < 0.5 ? C.staubHell : C.staub, 1 - alter);
     }
@@ -100,7 +118,7 @@ const ppFx85Snatch = ppR1Leinwand((g, t, sz, geo) => {
     const k = 1 - (t - PP_FX85_ZUGRIFF) / 150;
     g.block(cx - hw, cy - hh, Math.round(hw * 2), Math.round(hh * 2), C.blitz, 0.75 * k);
   }
-  if (t >= PP_FX85_ZUGRIFF && t < PP_FX85_ZERREN + 60) {
+  if (t >= PP_FX85_ZUGRIFF && t < PP_FX85_ZERREN + 60) {   // Funkenkreuze
     const k = ppFx85Klemme((t - PP_FX85_ZUGRIFF) / 260);
     const ecken = [[-1, -1], [1, -1], [-1, 1], [1, 1]];
     for (let i = 0; i < ecken.length; i++) {
@@ -112,7 +130,7 @@ const ppFx85Snatch = ppR1Leinwand((g, t, sz, geo) => {
 }, PP_FX85_DAUER, (props) => {
   const dx = props.nachDx || 0, dy = props.nachDy || 0, m = Math.ceil(Math.max(props.w || 70, props.h || 96) * 0.7 + 130);
   return { breite: Math.ceil(Math.abs(dx) + 2 * m), hoehe: Math.ceil(Math.abs(dy) + 2 * m), ankerX: m + Math.max(0, -dx), ankerY: m + Math.max(0, -dy) };
-}, { z: 10106, vorbereiten: (sz) => ({ nachDx: sz.props.nachDx || 0, nachDy: sz.props.nachDy || 0 }) });
+}, { z: 10106, vorbereiten: (sz) => ({ nachDx: sz.props.nachDx || 0, nachDy: sz.props.nachDy || 0, ab: performance.now(), flug: null }) });
 
 const ppFx85Stow = ppR1Leinwand((g, t, sz) => {
   if (t > 600) return;

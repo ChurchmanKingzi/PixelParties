@@ -3218,7 +3218,7 @@ const ZONE_ANIM_SFX = {
     { name: 'ping',      opts: { rate: 2.6, volume: 0.3,  delay: 320,  category: null, dedupe: 0 } },
     { name: 'ping',      opts: { rate: 3.1, volume: 0.25, delay: 430,  category: null, dedupe: 0 } },
     { name: 'draw',      opts: { rate: 1.9, volume: 0.45, delay: 520,  category: null, dedupe: 0 } },
-    { name: 'placement', opts: { rate: 1.2, volume: 0.35, delay: 1300, category: null, dedupe: 0 } },
+    { name: 'placement', opts: { rate: 1.2, volume: 0.35, delay: 1380, category: null, dedupe: 0 } },
   ],
   // Loot the Princess: das Beutestück landet beim Dieb — aufsteigende Pings (Funkeln, Taler).
   loot_stow: [

@@ -36,7 +36,7 @@ const { ausgegrauteRestkarten } = require('./_target-dim-shared');
 
 const CARD_NAME = 'Loot the Princess';
 const TITEL_BEUTE = `${CARD_NAME} — Loot`;
-const SNATCH_MS = 1500;         // Länge von `loot_snatch` (deckt sich mit der Animation im Client)
+const SNATCH_MS = 1900;         // Länge von `loot_snatch` (deckt sich mit der Animation im Client)
 const SNATCH_VOR_MS = 520;      // bis die Hand zugegriffen hat, dann fliegt die Karte (Flug der Engine, 800 ms)
 
 /** Current controller of a target resolved across steals / charms. */
