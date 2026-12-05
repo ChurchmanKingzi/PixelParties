@@ -30,6 +30,7 @@
     { day: 24, at: '22:00', title: 'Stargazing Night: the astronomy club opens the old observatory (turns at the telescope until about 23:20; bring a jacket)', short: 'Stargazing', place: 'old_observatory', known: (s) => s.day >= 17 || !!s.flags.umb_star_heard },
     { day: 28, at: '09:30', title: "Mr. Grieve, at the light, after he has wound the clock ('Ask me then. Ask me straight.')", short: 'Mr. Grieve', place: 'lighthouse', known: (s) => !!s.flags.umb_sunday },
   ];
+  window.ppDates = DATES;   // weather.js: zu jedem Termin bleibt es trocken
   const val = (v, s) => (typeof v === 'function' ? v(s) : v);
   const mins = (t) => { const m = /^(\d+):(\d+)$/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : 0; };
 

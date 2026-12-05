@@ -769,6 +769,8 @@
       for (let i = 0; i < list.length; i++) { while (fi < figs.length && figs[fi].at <= i) place(figs[fi++]); drawObj(list[i]); }
       while (fi < figs.length) place(figs[fi++]);
       for (const f of overFigs) drawFig(f);
+      // Wetter des Gastgebers (weather.js): über allen Figuren, unter den Markierungen; ganze Kartenpixel, Palette, Raster statt Alpha
+      if (opt.overlay && !noFigs) { try { opt.overlay(g, VW, VH, cam, time, A, shownPhase); } catch (e) {} }
       // Anklickbare Stellen: ein kleines Pixel-Karo darüber, das im Sekundentakt hart blinkt (kein weiches Pulsieren)
       if (!noFigs && Math.floor(time / 500) % 2 === 0) for (const sp of spots) {
         if (sp.map !== A.id) continue;

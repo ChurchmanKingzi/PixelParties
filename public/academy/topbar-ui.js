@@ -26,6 +26,13 @@
     clock: ['..KKKK..', '.KWWWWK.', 'KWWKWWWK', 'KWWKWWWK', 'KWWKKKWK', 'KWWWWWWK', '.KWWWWK.', '..KKKK..'],
     pin: ['.KKKK.', 'KCCCCK', 'KCKKCK', 'KCCCCK', '.KCCK.', '..KK..'],
     sun: ['....K....', '.K..G..K.', '..KGGGK..', '.KGGGGGK.', 'KGGGWGGGK', '.KGGGGGK.', '..KGGGK..', '.K..G..K.', '....K....'],
+    day: ['.K....K.', 'KKKKKKKK', 'KRRRRRRK', 'KKKKKKKK', 'KWWWKWWK', 'KWWKKWWK', 'KWWWKWWK', 'KWWWKWWK', 'KWWKKKWK', 'KKKKKKKK'],
+    // Wetter (weather.js: STORY.weather.hud): Mond, Wolke, Regen, Gewitter, Nebel
+    w_moon: ['...KKK...', '..KGGK...', '.KGGK....', 'KGGK.....', 'KGGK.....', 'KGGGK..K.', '.KGGGKKGK', '..KGGGGK.', '...KKKK..'],
+    w_cloud: ['....KKK....', '...KWWWK...', '.KKWWWWWKK.', 'KWWWWWWWWWK', 'KWWWWWWWWDK', 'KDWWWWWWDDK', '.KKKKKKKKK.'],
+    w_rain: ['....KKK....', '...KWWWK...', '.KKWWWWWKK.', 'KWWWWWWWWWK', 'KDWWWWWWDDK', '.KKKKKKKKK.', '..C..C..C..', '.C..C..C...', '...........', '..C..C..C..'],
+    w_storm: ['....KKK....', '...KDDDK...', '.KKDDDDDKK.', 'KDDDDDDDDDK', 'KDDDDDDDDDK', '.KKKGGKKKK.', '...GG......', '..GGGG.....', '....GG.....', '....G......'],
+    w_fog: ['.WWWWWWW...', '...........', '...WWWWWWWW', '...........', 'WWWWWWW....', '...........', '..DDDDDDDD.'],
   };
   function svg(name, px) {
     const rows = ICONS[name]; if (!rows) return '';
@@ -56,7 +63,7 @@
     '#where .ppx{flex:0 0 auto;display:block}',
     '#where span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}',
     '@container (max-width: 1400px){#top .sm .lb{display:none} #top .sm{padding:0 7px}}',
-    '@container (max-width: 820px){.ppHud.day .wd{display:none} #where{font-size:13px;height:24px} #top{gap:5px;padding:0 6px} #top .grp{gap:4px;padding-left:7px} #top .sm{padding:0 3px;gap:0} #top .grp{gap:3px;padding-left:6px} #clock{gap:7px} .ppHud.coin .u{display:none} .ppHud{padding:0 6px;gap:4px;font-size:14px} .ppHud .ppx{display:none} .ppHud.coin .ppx{display:block}}',
+    '@container (max-width: 820px){.ppHud.day .wd{display:none} .ppHud.wx .wl{display:none} #where{font-size:13px;height:24px} #top{gap:5px;padding:0 6px} #top .grp{gap:4px;padding-left:7px} #top .sm{padding:0 3px;gap:0} #top .grp{gap:3px;padding-left:6px} #clock{gap:7px} .ppHud.coin .u{display:none} .ppHud{padding:0 6px;gap:4px;font-size:14px} .ppHud .ppx{display:none} .ppHud.coin .ppx{display:block}}',
   ].join('\n');
   document.head.append(st);
   // Ortsname aus der Leiste nach #app (die Leiste schneidet mit overflow:hidden alles darunter ab)
@@ -83,7 +90,8 @@
     const r = baseTop.apply(this, arguments);
     try {
       if (S) {
-        $('clock').innerHTML = '<div class="ppHud day" title="Day of term">' + svg('sun') + '<span>DAY <b>' + S.day + '</b><span class="wd"> · ' + WD[(S.day - 1) % 7] + '</span></span></div>'
+        let wx = ''; try { const h = STORY.weather && STORY.weather.hud(S); if (h) wx = '<div class="ppHud wx" title="' + esc2(h.title) + '">' + svg(h.icon) + '<span class="wl">' + esc2(h.label) + '</span></div>'; } catch (e) {}
+        $('clock').innerHTML = '<div class="ppHud day" title="Day of term">' + svg('day') + '<span>DAY <b>' + S.day + '</b><span class="wd"> · ' + WD[(S.day - 1) % 7] + '</span></span></div>' + wx
           + '<div class="ppHud" title="Time">' + svg('clock') + '<span>' + esc2(cmpFmtTime(S.minutes)) + '</span></div>'
           + '<div class="ppHud coin" title="Smug Coins">' + svg('coin') + '<span>' + S.coins + '<span class="u"> SC</span></span></div>';
         const w = $('where'), txt = w.textContent;
