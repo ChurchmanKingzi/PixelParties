@@ -2128,7 +2128,7 @@ scene("chat_row_b2", {
         { choice: [
           { text: "\"Do you always lie on two chairs with a book on your face?\"", when: (s)=>!s.flags["chat_freya_1"] && !s.flags["b2_knew_freya"], steps: [
             { say: "rowan", text: "\"Do you always lie on two chairs with a book on your face?\"" },
-            { say: "freya", text: "\"Only before ten.\" The book lifts. \"It is how I save my face for the evening. The rest of the day it is a rumor.\"" },
+            { say: "freya", text: "\"Until ten tonight.\" The book lifts. \"It is how I save my face for the evening. Until then it is a rumor.\"" },
             LEARN("freya_x_night_owl", "freya_x_book_hide"),
             { say: "rowan", text: "\"What are you reading?\"" },
             { say: "freya", text: "\"Nothing. I have been looking at the same sentence since lunch. It is a very good sentence.\"" },
@@ -2137,7 +2137,7 @@ scene("chat_row_b2", {
           ] },
           { text: "\"A bench this morning, two chairs now. Has the book moved at all?\"", when: (s)=>!s.flags["chat_freya_1"] && !!s.flags["b2_knew_freya"], steps: [
             { say: "rowan", text: "\"A bench this morning, two chairs now. Has the book moved at all?\"" },
-            { say: "freya", text: "\"One page.\" The book lifts. \"It is how I save my face for the evening. Until ten it is a rumor.\"" },
+            { say: "freya", text: "\"One page.\" The book lifts. \"It is how I save my face for the evening. Until ten tonight it is a rumor.\"" },
             LEARN("freya_x_night_owl", "freya_x_book_hide"),
             { when: (s)=>!!s.flags["freya_book_told"], say: "rowan", text: "\"And the murder?\"" },
             { when: (s)=>!!s.flags["freya_book_told"], say: "freya", text: "\"Still the one I said. I have been looking at the same sentence since lunch. It is a very good sentence; he lies in it.\"" },

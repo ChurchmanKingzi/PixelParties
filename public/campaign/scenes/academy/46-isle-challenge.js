@@ -57,15 +57,15 @@ scene("chal_freya", { steps: CHAL("freya", {
   table: "You deal on a folding stool between the two chairs. Freya plays without sitting up, holding her cards above her face like a second book.",
   rules: [ { duel: true, steps: [
     { text: "The book does not move." },
-    "\"Before ten I play badly and lose gracefully. It is very dull to watch.\"",
+    "\"Before ten at night I play badly and lose gracefully. It is very dull to watch.\"",
     LEARN("freya_x_bad_before_ten"),
     "\"Deal them on the stool, then. If you win, you fetch the water. If I win, you fetch the water. It is very hot, and I am lying down.\"", LEARN("freya_6") ] } ],
   win: [ "\"There. Now you have seen me lose sober. Very few people have. Water, please.\"", LEARN("freya_3"),
     { text: "You fetch the water. She drinks half of it and balances the glass on the book." } ],
-  lose: [ "\"Mm. And that was before ten. Imagine after.\"",
+  lose: [ "\"Mm. And that was hours before ten. Imagine tonight.\"",
     { text: "You fetch the water anyway. She raises the glass to you, an inch, without lifting her head." } ],
   affWin: [1, "Fetched the water"], affLose: [1, "Fetched the water"],
-  again: [ "\"Once before ten is plenty. Ask me later, when I am worth losing to.\"" ],
+  again: [ "\"Once before ten tonight is plenty. Ask me later, when I am worth losing to.\"" ],
   late: [ "\"Half past one, Rowan. They will want you with your eyes open. Go.\"" ]
 }) });
 
