@@ -1,6 +1,8 @@
 // Vögel von Caldera Key: Arten für Heddas Zählbuch (Beobachten statt Fangen) mit Porträt (icon 16×16) und Kartenbildern
 // (perch: sitzend / Kopf gedreht oder pickend; fly: Flügel oben / unten). find: always | hedda1–4 (Sympathie 20/40/60/80, nur mit
 // ihrem Tipp hint) | feeder (Futter feeder) | telescope (Leuchtturm-Fernrohr) | weather (nur bei Wetter weather).
+// Weitere Fernrohr-Arten stehen in sprites-birds-scope.js, mit Feld scope { chapter, from_day, hint, note, migrant? }; die
+// Questreihe dazu steht dort in P.scopeQuest.
 (function () {
   'use strict';
   const P = window.PPSPR = window.PPSPR || {};
@@ -215,7 +217,7 @@
             ["..............", "..............", "..........zbz.", "ZZ.zbzzbzzSjKy", ".ZbzWZBbW1WSKD", "..KKKZbFzKKK..", ".....ZbBzK....", "......ZbzK....", ".......ZK....."]] },
     red_footed_booby: {
       name: "Red-footed Booby", text: "The only booby that sleeps in trees, gripping the branch with bright red feet. Seen far out on the sea stack, white as a sail.",
-      rarity: "rare", where: ["lighthouse", "north_shore"], when: "day", weather: ["clear", "cloudy"], find: "telescope",
+      rarity: "rare", where: ["lighthouse", "tide"], when: "day", weather: ["clear", "cloudy"], find: "telescope",
       icon: [
         "................", "................", ".........222....", "........2HHHWK..",
         "........HHPKIDDu", ".......2HWWsDDu.", ".......HWWW1K...", ".....2HHWW1WK...",
@@ -345,7 +347,7 @@
             ["............", "............", ".........bb.", "b1HBBZbBZbHK", ".bWHZbZkZKK4", "..KKKbZkKK..", ".....bZkK...", "......bZK...", ".......ZK..."]] },
     albatross: {
       name: "Wandering Albatross", text: "Wings longer than a rowing boat, held perfectly still. Through the lighthouse glass it crosses the whole horizon without a single flap.",
-      rarity: "rare", where: ["lighthouse", "north_shore"], when: "day", weather: ["clear", "cloudy", "storm"], find: "telescope",
+      rarity: "rare", where: ["lighthouse", "tide"], when: "day", weather: ["clear", "cloudy", "storm"], find: "telescope",
       icon: [
         "................", "................", "y2..............", ".y21............",
         ".k4W1...........", "..k4WH1.........", "...k4WH1...yW1..", "....k4WHH1yHHKPp",
