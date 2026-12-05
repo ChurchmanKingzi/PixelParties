@@ -3579,6 +3579,23 @@ const ACADEMY_SLOTS = 6;
 const academyPack = (obj) => zlib.deflateRawSync(Buffer.from(JSON.stringify(obj), 'utf8'), { level: 9 }).toString('base64');
 const academyUnpack = (txt) => { try { return txt ? JSON.parse(zlib.inflateRawSync(Buffer.from(txt, 'base64')).toString('utf8')) : null; } catch { return null; } };
 const academyStateOk = (st) => !!st && typeof st === 'object' && !Array.isArray(st) && st.v === 3;
+// Sleeves der Academy (academy/tools/sleeves.py): nur käufliche Shop-Sleeves, keine Gegner-Trophäen. In der Academy gesammelte
+// (state.sleeves = { id: Tag }) schaltet der Server beim Speichern auch im Hauptspiel frei — einmalig, ohne Duplikate (dupes bleibt 0).
+const academySleeveIds = (st) => Object.keys((st && st.sleeves && typeof st.sleeves === 'object' && !Array.isArray(st.sleeves)) ? st.sleeves : {})
+  .filter(id => /^[a-z0-9-]{1,60}$/.test(id) && shopIds('sleeves').has(id) && !cpuSleeves.isCpuSleeve(id)).slice(0, 200);
+async function academyGrantSleeves(userId, st) {
+  for (const id of academySleeveIds(st)) {
+    try { await db.run('INSERT OR IGNORE INTO user_shop_items (id, user_id, item_type, item_id) VALUES (?, ?, ?, ?)', [uuidv4(), userId, 'sleeve', id]); } catch (e) { console.warn('[Academy] Sleeve freischalten:', id, e.message); }
+  }
+}
+async function academySleeveUrl(userId, id) {
+  if (!id) return null;
+  try {
+    const row = await db.get('SELECT cur FROM academy_progress WHERE user_id = ?', [userId]);
+    const st = row ? academyUnpack(row.cur) : null;
+    return academySleeveIds(st).includes(id) ? '/data/shop/sleeves/' + id + '.png' : null;
+  } catch { return null; }
+}
 
 app.get('/api/academy/state', authMiddleware, async (req, res) => {
   try {
@@ -3601,6 +3618,7 @@ app.put('/api/academy/state', authMiddleware, async (req, res) => {
     const when = Math.max(0, Math.floor(Number(at) || Date.now()));
     await db.run(`INSERT INTO academy_progress (user_id, cur, cur_at, updated_at) VALUES (?, ?, ?, unixepoch())
       ON CONFLICT(user_id) DO UPDATE SET cur = excluded.cur, cur_at = excluded.cur_at, updated_at = unixepoch()`, [req.user.userId, packed, when]);
+    await academyGrantSleeves(req.user.userId, state);
     res.json({ ok: true, bytes: packed.length });
   } catch (e) {
     console.error('[Academy] Speichern fehlgeschlagen:', e.message);
@@ -20256,6 +20274,9 @@ io.on('connection', (socket) => {
       }
       // Pixel Academy: der Spieler tritt als seine Figur an — eingegebener Name und Rowans Sprite (kleines PNG als data-URL).
       if (campaign.academy && room.gameState.players?.[0]) {
+        // Kartenrückseite: nur die in der Academy gesammelte und gewählte Sleeve (steht im gespeicherten Spielstand), sonst die
+        // Standardrückseite — die Sleeve des Accounts gilt in der Academy nicht (Sammeln geht nur Academy → Hauptspiel).
+        room.gameState.players[0].cardback = (await academySleeveUrl(currentUser.userId, campaign.academySleeve)) || null;
         const nm = String(campaign.playerName || '').replace(/[<>&"]/g, '').trim().slice(0, 30);
         if (nm) room.gameState.players[0].username = nm;
         const pa = String(campaign.playerAvatar || '');
@@ -20476,13 +20497,14 @@ io.on('connection', (socket) => {
   // createCpuBattle auch ausgewertet, fiel aber genau hier unter den
   // Tisch. Ergebnis: das Kampffeld fiel weiter auf den Zuschnitt des
   // mittleren Helden zurück.
-  socket.on('start_campaign_duel', ({ duelId, opponent, opponentName, opponentAvatar, ante, academy, deck, playerName, playerAvatar, opponentUp, arena } = {}) => {
+  socket.on('start_campaign_duel', ({ duelId, opponent, opponentName, opponentAvatar, ante, academy, deck, playerName, playerAvatar, opponentUp, arena, sleeve } = {}) => {
     if (!currentUser) return;
     // opponentUp (nur Academy): { Karte: [Seltenheit, …] } — vom Spieler geschenkte seltenere Kopien im Gegnerdeck.
     const campaign = academy
       ? { duelId, opponent: 'academy_' + String(opponent || '').toLowerCase().replace(/[^a-z0-9_]/g, ''), opponentName, opponentAvatar,
           ante: false, retry: false, academy: true, academyDeck: deck, playerName, playerAvatar,
-          academyUp: (opponentUp && typeof opponentUp === 'object' && !Array.isArray(opponentUp)) ? opponentUp : null }
+          academyUp: (opponentUp && typeof opponentUp === 'object' && !Array.isArray(opponentUp)) ? opponentUp : null,
+          academySleeve: (typeof sleeve === 'string' && /^[a-z0-9-]{1,60}$/.test(sleeve)) ? sleeve : null }
       : { duelId, opponent, opponentName, opponentAvatar, ante: !!ante };
     // Kampffeld (app-fx-55 `PP_BF_KAMPAGNE`): nur eine schlichte Kennung; unbekannte Werte nimmt der Client als Duell-Tisch.
     campaign.arena = (typeof arena === 'string' && /^[a-z]{2,24}$/.test(arena)) ? arena : null;
