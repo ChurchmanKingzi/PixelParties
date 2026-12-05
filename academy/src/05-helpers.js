@@ -418,7 +418,7 @@ const PL_OVER = (s, id, r) => { const e = PL_E(s, r); if (!e) return false; cons
 // ZURÜCKZIEHEN (Wunsch des Autors): Nach der Ansage wählt Rowan „You're on.“ oder „Actually... I'll sit this one out.“; Zurückziehen
 //   kostet je nach Figur 0 bis 3 Zuneigung (Wiederholung mehr), bringt eine Zeile der Figur und sagt das Duell für heute ab
 //   (chal_<id>_no, vars.duelw_no_<id>). Werte, Zeilen und Ablauf: 49-card-gifts.js, ZURÜCKZIEHEN; CHAL springt danach zu "back".
-const CHAL_NAMES = { junho: "Jun-ho", odalys: "Mama Odalys" };
+const CHAL_NAMES = { junho: "Jun-ho", odalys: "Mama Odalys", laszlo: "László" };
 const CHAL_NAME = (id) => CHAL_NAMES[id] || (id.charAt(0).toUpperCase() + id.slice(1));
 const CHAL_PRE = (s) => s.day === 1 && s.minutes < 810 && !s.flags["placement_done"] && !(s.eventsDone && s.eventsDone["placement_call"]);
 const CHAL_OPEN = (id) => (s) => CHAL_PRE(s) && !!s.flags["met_" + id] && !s.flags["chal_" + id + "_no"];
@@ -470,6 +470,17 @@ const WAGER_NOTE = (id, key, L, won, dflt) => { const V = "wager_" + key, k = wo
   L.forEach((w, i) => { if (w[k]) own.push(Object.assign({}, NOTE(id, w[k]), { when: (s) => s.vars[V] === i })); });
   if (!dflt) return own;
   return own.concat([Object.assign({}, NOTE(id, dflt), { when: (s) => !L.some((w, i) => w[k] && s.vars[V] === i) })]); };
+// Getränke (drinks.js): DRINK(s, id) – wirkt gerade dieses Getränk (das erste des Tages, bis Rowan schläft)?
+const DRINK = (s, id) => !!(s && s.drink && s.drink.id === id && !s.drink.spent);
+// Double or Nothing: verdoppelte Wette (Münzen, Booster, Gegenstände, Kartenpreis), null bei Karte oder Gefallen als Einsatz
+const WAGER_DOUBLE = (b) => { if (!b || !(b.prize || b.stake) || (b.stake && (b.stake.card || b.stake.flag))) return null;
+  const two = (x) => { if (!x) return x; const y = Object.assign({}, x); if (y.coins) y.coins *= 2; if (y.pack) y.pack *= 2; if (y.item || y.card) y.n = (y.n || 1) * 2; delete y.text; delete y.note; return y; };
+  return Object.assign({}, b, { prize: two(b.prize), stake: two(b.stake) }); };
+// Wer verdoppelt mit? Spielernaturen immer, Vorsichtige nie, alle anderen je nach Tag (fest für Figur und Tag).
+const DOUBLE_ALWAYS = ["laszlo", "freya", "rex", "kenji", "branden", "gideon", "brant", "josie", "mika", "gani", "saoirse", "wynn"];
+const DOUBLE_NEVER = ["noor", "sebastian", "teobalt", "imara", "leona", "victoria", "mikoto", "georgie", "dom", "zeynep", "tomi", "livvie"];
+const DOUBLE_TAKES = (s, id) => DOUBLE_ALWAYS.indexOf(id) >= 0 ? true : DOUBLE_NEVER.indexOf(id) >= 0 ? false
+  : ((String(id).split("").reduce((a, c) => a * 31 + c.charCodeAt(0), 7) + (s.day || 0) * 13) >>> 0) % 2 === 0;
 // Gespräch vor dem Spiel: setzt s.vars["wager_<key>"] (Nummer in L, -1 = kein Spiel, leer = ohne Einsatz)
 const WAGER_TALK = (id, key, o, L) => {
   const V = "wager_" + key, many = (a) => CHAL_LINES(id, a), me = CHAL_ME;
@@ -479,6 +490,12 @@ const WAGER_TALK = (id, key, o, L) => {
   if (o.prize) { const pi = reg({ prize: o.prize }); out.push(Object.assign(set(pi), o.prize.when ? { when: o.prize.when } : {})); }
   const b = o.bet, bi = (b && (b.prize || b.stake)) ? reg(b) : -2;
   const take = () => ({ text: b.take, when: WAGER_OK(b), steps: [...me(b.take), ...many(b.yes), ...(bi >= 0 ? [set(bi)] : [])] });
+  // Double or Nothing (Getränk, drinks.js): „Make that double!“ verdoppelt Preis und Einsatz; ob die Figur mitgeht, entscheidet
+  // ihre Art (DOUBLE_TAKES). Lehnt sie ab, gilt die ursprüngliche Wette. Nicht bei Karten oder Gefallen als Einsatz.
+  const dbl = () => { const d = WAGER_DOUBLE(b); if (!d || bi < 0) return null; const di = reg(d), nm = CHAL_NAME(id), acc = (s) => DOUBLE_TAKES(s, id);
+    return { text: "\"Make that double!\"", when: WAGER_AND((s) => DRINK(s, "double_or_nothing"), WAGER_OK(d)), steps: [...me("\"Make that double!\""),
+      { when: acc, text: nm + " looks at you, then at the stakes, and the corner of a smile arrives. \"Double it is.\"" }, Object.assign(set(di), { when: acc }),
+      { when: (s) => !acc(s), text: nm + " does not even blink. \"No. Same stakes, or none.\" The original bet stands." }, Object.assign(set(bi), { when: (s) => !acc(s) })] }; };
   const plain = () => ({ text: b.plain, steps: [...me(b.plain), ...many(b.plainYes), { run: (s) => { delete s.vars[V]; } }] });
   const leave = () => ({ text: b.leave, steps: [...me(b.leave), ...many(b.no), set(-1)] });
   const fallback = () => b ? [{ choice: [take(), ...(b.plain ? [plain()] : []), leave()] }] : [];
@@ -502,6 +519,7 @@ const WAGER_TALK = (id, key, o, L) => {
   };
   const opts = [];
   if (b) opts.push(take());
+  if (b) { const d = dbl(); if (d) opts.push(d); }
   (o.haggle || []).forEach(a => opts.push(ask(a)));
   if (b && b.plain) opts.push(plain());
   if (b) opts.push(leave());

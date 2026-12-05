@@ -1,0 +1,42 @@
+=== PIXEL PARTIES DECK ===
+Name: Finders Keepers
+Cover: Zwei, the Lucky Thief
+
+== HEROES ==
+Zwei, the Lucky Thief
+Key, the Cursed Thief
+Patty, the Ninja of Revenge
+
+== MAIN DECK ==
+3x Backstab
+2x Black Marketeer
+2x Blood-Soaked Coin
+2x Capture Net
+2x Decay Magic
+6x Fighting
+2x Golden Ladybug
+2x Golden Vermin
+2x Loot the Princess
+2x Looting
+1x Magic Emerald
+1x Magic Ruby
+1x Magic Sapphire
+3x Mimic
+3x Mine! Mine! Mine!
+2x Play Money
+3x Quick Attack
+3x Scavenging Crane
+2x Smug Coin
+3x Summoning Magic
+2x Support Magic
+2x Thieving
+3x Thieving Strike
+4x Treasure Chest
+2x Treasure Theft
+
+== POTION DECK ==
+1x Liquid Luck
+2x Smoke Vial
+2x Teleportation Powder
+
+== SIDE DECK ==

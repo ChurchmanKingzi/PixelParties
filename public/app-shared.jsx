@@ -3210,6 +3210,22 @@ const ZONE_ANIM_SFX = {
     { name: 'elem_wind', opts: { rate: 0.8, volume: 0.7, delay: 900, dedupe: 0, category: null } },
     { name: 'elem_dark', opts: { rate: 0.5, volume: 0.8, delay: 1450, dedupe: 0, category: null } },
   ],
+  // Loot the Princess (app-fx-85): die Hand streicht heran (Zieh-Ton, 0 ms), packt zu (dumpfer Platzierungston + Funken-Ping ~300 ms), reißt an der Beute (Ping ~420 ms), trägt sie davon
+  // (zweiter Zieh-Ton ~520 ms) und landet beim Dieb (Platzierungston ~1300 ms). Nur der erste Teil uebernimmt die Sammelkategorie 'effect'.
+  loot_snatch: [
+    { name: 'draw',      opts: { rate: 1.5, volume: 0.45 } },
+    { name: 'placement', opts: { rate: 0.7, volume: 0.6,  delay: 300,  category: null, dedupe: 0 } },
+    { name: 'ping',      opts: { rate: 2.6, volume: 0.3,  delay: 320,  category: null, dedupe: 0 } },
+    { name: 'ping',      opts: { rate: 3.1, volume: 0.25, delay: 430,  category: null, dedupe: 0 } },
+    { name: 'draw',      opts: { rate: 1.9, volume: 0.45, delay: 520,  category: null, dedupe: 0 } },
+    { name: 'placement', opts: { rate: 1.2, volume: 0.35, delay: 1380, category: null, dedupe: 0 } },
+  ],
+  // Loot the Princess: das Beutestück landet beim Dieb — aufsteigende Pings (Funkeln, Taler).
+  loot_stow: [
+    { name: 'ping', opts: { rate: 2.2, volume: 0.35, category: null, dedupe: 0 } },
+    { name: 'ping', opts: { rate: 2.8, volume: 0.3,  delay: 90,  category: null, dedupe: 0 } },
+    { name: 'ping', opts: { rate: 3.4, volume: 0.25, delay: 190, category: null, dedupe: 0 } },
+  ],
   // Blitzregen (Piercer of Heavens, v617): KEIN Eintrag — jeder der
   // acht Blitze spielt seinen eigenen `elem_lightning` aus der
   // Komponente heraus (Als Wunsch: je Einschlag ein Impact-Sound).

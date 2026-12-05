@@ -3579,6 +3579,30 @@ const ACADEMY_SLOTS = 6;
 const academyPack = (obj) => zlib.deflateRawSync(Buffer.from(JSON.stringify(obj), 'utf8'), { level: 9 }).toString('base64');
 const academyUnpack = (txt) => { try { return txt ? JSON.parse(zlib.inflateRawSync(Buffer.from(txt, 'base64')).toString('utf8')) : null; } catch { return null; } };
 const academyStateOk = (st) => !!st && typeof st === 'object' && !Array.isArray(st) && st.v === 3;
+// Sleeves der Academy (academy/tools/sleeves.py): nur käufliche Shop-Sleeves, keine Gegner-Trophäen. In der Academy gesammelte
+// (state.sleeves = { id: Tag }) schaltet der Server beim Speichern auch im Hauptspiel frei — einmalig, ohne Duplikate (dupes bleibt 0).
+const academySleeveIds = (st) => Object.keys((st && st.sleeves && typeof st.sleeves === 'object' && !Array.isArray(st.sleeves)) ? st.sleeves : {})
+  .filter(id => /^[a-z0-9-]{1,60}$/.test(id) && shopIds('sleeves').has(id) && !cpuSleeves.isCpuSleeve(id)).slice(0, 200);
+async function academyGrantSleeves(userId, st) {
+  for (const id of academySleeveIds(st)) {
+    try { await db.run('INSERT OR IGNORE INTO user_shop_items (id, user_id, item_type, item_id) VALUES (?, ?, ?, ?)', [uuidv4(), userId, 'sleeve', id]); } catch (e) { console.warn('[Academy] Sleeve freischalten:', id, e.message); }
+  }
+}
+// Academy-Getränk „Top Deck“: Wenn die Mulligans entschieden sind, sieht der Spieler bis zum Ende seines ersten Zuges die jeweils
+// oberste Karte seines Decks (sendGameState → campaignPeek, live; der Client zeigt sie einmal, wegklickbar). Übrige Zusatz-Mulligans verfallen.
+function academyMulliganEnde(gs) {
+  if (!gs) return;
+  if (gs.campaignPeek && gs.campaignPeekBis == null) gs.campaignPeekBis = (gs.turn || 1) + (gs.activePlayer === 0 ? 0 : 1);
+  delete gs.mulliganExtra; delete gs.mulliganBusy;
+}
+async function academySleeveUrl(userId, id) {
+  if (!id) return null;
+  try {
+    const row = await db.get('SELECT cur FROM academy_progress WHERE user_id = ?', [userId]);
+    const st = row ? academyUnpack(row.cur) : null;
+    return academySleeveIds(st).includes(id) ? '/data/shop/sleeves/' + id + '.png' : null;
+  } catch { return null; }
+}
 
 app.get('/api/academy/state', authMiddleware, async (req, res) => {
   try {
@@ -3601,6 +3625,7 @@ app.put('/api/academy/state', authMiddleware, async (req, res) => {
     const when = Math.max(0, Math.floor(Number(at) || Date.now()));
     await db.run(`INSERT INTO academy_progress (user_id, cur, cur_at, updated_at) VALUES (?, ?, ?, unixepoch())
       ON CONFLICT(user_id) DO UPDATE SET cur = excluded.cur, cur_at = excluded.cur_at, updated_at = unixepoch()`, [req.user.userId, packed, when]);
+    await academyGrantSleeves(req.user.userId, state);
     res.json({ ok: true, bytes: packed.length });
   } catch (e) {
     console.error('[Academy] Speichern fehlgeschlagen:', e.message);
@@ -7104,6 +7129,10 @@ function sendGameState(room, playerIdx, extra) {
     bonusActions: gs.players[playerIdx]?.bonusActions || null,
     bonusMainActions: gs.players[playerIdx]?._bonusMainActions || 0,
     mulliganPending: gs.mulliganPending || false,
+    // Academy-Getränke: zusätzliche Mulligans (Runde, übrig) und die oberste Karte zu Spielbeginn (nur für den Spieler selbst)
+    mulliganRound: gs.mulliganRound?.[playerIdx] || 0,
+    mulliganExtraLeft: gs.mulliganExtra?.[playerIdx] || 0,
+    campaignPeek: (playerIdx === 0 && gs.campaignPeek && gs.campaignPeekBis != null && !gs.mulliganPending && (gs.turn || 1) <= gs.campaignPeekBis) ? (gs.players[0].mainDeck?.[0] || null) : null,
     handReturnToDeck: gs.handReturnToDeck || false,
     handReturnToOppCards: gs.handReturnToOppCards || [],
     potionTargeting: potionTargetingFuer(gs.potionTargeting, playerIdx, room.engine),   // W63d: der Gegner erfaehrt nicht, WELCHE Karte zielt
@@ -17592,6 +17621,7 @@ io.on('connection', (socket) => {
     const gs = room.gameState;
     const pi = gs.players.findIndex(ps => ps.userId === currentUser.userId);
     if (pi < 0 || gs.mulliganDecisions[pi] !== null) return; // Already decided
+    if (gs.mulliganBusy?.[pi]) return;   // zusätzlicher Mulligan (Academy-Getränk) läuft noch
 
     const shuffle = (arr) => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } };
 
@@ -17601,6 +17631,7 @@ io.on('connection', (socket) => {
         console.log(`[SP trace] mulligan both decided — activePlayer=${gs.activePlayer}, calling engine.startGame()`);
         gs.mulliganPending = false;
         delete gs.mulliganDecisions;
+        academyMulliganEnde(gs);
         for (let i = 0; i < 2; i++) sendGameState(room, i); sendSpectatorGameState(room);
         room.engine.startGame()
           .then(() => console.log('[SP trace] engine.startGame() resolved'))
@@ -17608,7 +17639,11 @@ io.on('connection', (socket) => {
       }
     };
 
-    gs.mulliganDecisions[pi] = accept;
+    // Academy-Getränk „The Mulligan“: Solange zusätzliche Mulligans übrig sind, legt ein „Ja“ die Entscheidung noch nicht fest —
+    // nach dem Neuziehen fragt der Client erneut (mulliganRound zählt hoch).
+    const extraMull = !!accept && (gs.mulliganExtra?.[pi] || 0) > 0;
+    if (extraMull) { gs.mulliganBusy = gs.mulliganBusy || [false, false]; gs.mulliganBusy[pi] = true; }
+    else gs.mulliganDecisions[pi] = accept;
 
     if (accept) {
       const ps = gs.players[pi];
@@ -17652,6 +17687,14 @@ io.on('connection', (socket) => {
           ps.hand.push(card);
           for (let p = 0; p < 2; p++) sendGameState(room, p); sendSpectatorGameState(room);
           await new Promise(r => setTimeout(r, 200));
+        }
+        if (extraMull) {
+          gs.mulliganExtra[pi]--;
+          gs.mulliganBusy[pi] = false;
+          gs.mulliganRound = gs.mulliganRound || [0, 0];
+          gs.mulliganRound[pi]++;
+          if (gs.mulliganPending) { sendGameState(room, pi); sendSpectatorGameState(room); }
+          return;
         }
         checkBothReady();
       })();
@@ -20256,6 +20299,14 @@ io.on('connection', (socket) => {
       }
       // Pixel Academy: der Spieler tritt als seine Figur an — eingegebener Name und Rowans Sprite (kleines PNG als data-URL).
       if (campaign.academy && room.gameState.players?.[0]) {
+        // Kartenrückseite: nur die in der Academy gesammelte und gewählte Sleeve (steht im gespeicherten Spielstand), sonst die
+        // Standardrückseite — die Sleeve des Accounts gilt in der Academy nicht (Sammeln geht nur Academy → Hauptspiel).
+        room.gameState.players[0].cardback = (await academySleeveUrl(currentUser.userId, campaign.academySleeve)) || null;
+        // Getränk: zusätzliche Mulligans (mulligan_decision) und der Blick auf die oberste Karte (academyMulliganEnde)
+        if (campaign.academyDrink) {
+          if (campaign.academyDrink.mulligans) room.gameState.mulliganExtra = [campaign.academyDrink.mulligans, 0];
+          if (campaign.academyDrink.peek) room.gameState.campaignPeek = true;
+        }
         const nm = String(campaign.playerName || '').replace(/[<>&"]/g, '').trim().slice(0, 30);
         if (nm) room.gameState.players[0].username = nm;
         const pa = String(campaign.playerAvatar || '');
@@ -20322,6 +20373,7 @@ io.on('connection', (socket) => {
         console.log(`[SP trace] mulligan both decided — activePlayer=${gs.activePlayer}, calling engine.startGame()`);
         gs.mulliganPending = false;
         delete gs.mulliganDecisions;
+        academyMulliganEnde(gs);
         for (let i = 0; i < 2; i++) sendGameState(room, i); sendSpectatorGameState(room);
         room.engine.startGame()
           .then(() => console.log('[SP trace] engine.startGame() resolved'))
@@ -20476,13 +20528,16 @@ io.on('connection', (socket) => {
   // createCpuBattle auch ausgewertet, fiel aber genau hier unter den
   // Tisch. Ergebnis: das Kampffeld fiel weiter auf den Zuschnitt des
   // mittleren Helden zurück.
-  socket.on('start_campaign_duel', ({ duelId, opponent, opponentName, opponentAvatar, ante, academy, deck, playerName, playerAvatar, opponentUp, arena } = {}) => {
+  socket.on('start_campaign_duel', ({ duelId, opponent, opponentName, opponentAvatar, ante, academy, deck, playerName, playerAvatar, opponentUp, arena, sleeve, drinkFx } = {}) => {
     if (!currentUser) return;
     // opponentUp (nur Academy): { Karte: [Seltenheit, …] } — vom Spieler geschenkte seltenere Kopien im Gegnerdeck.
     const campaign = academy
       ? { duelId, opponent: 'academy_' + String(opponent || '').toLowerCase().replace(/[^a-z0-9_]/g, ''), opponentName, opponentAvatar,
           ante: false, retry: false, academy: true, academyDeck: deck, playerName, playerAvatar,
-          academyUp: (opponentUp && typeof opponentUp === 'object' && !Array.isArray(opponentUp)) ? opponentUp : null }
+          academyUp: (opponentUp && typeof opponentUp === 'object' && !Array.isArray(opponentUp)) ? opponentUp : null,
+          academySleeve: (typeof sleeve === 'string' && /^[a-z0-9-]{1,60}$/.test(sleeve)) ? sleeve : null,
+          // Getränk aus dem Café (academy/src/drinks.js): The Mulligan = bis zu zwei zusätzliche Mulligans, Top Deck = oberste Karte sehen
+          academyDrink: (drinkFx && typeof drinkFx === 'object') ? { mulligans: Math.max(0, Math.min(2, Math.floor(Number(drinkFx.mulligans) || 0))), peek: drinkFx.peek === true } : null }
       : { duelId, opponent, opponentName, opponentAvatar, ante: !!ante };
     // Kampffeld (app-fx-55 `PP_BF_KAMPAGNE`): nur eine schlichte Kennung; unbekannte Werte nimmt der Client als Duell-Tisch.
     campaign.arena = (typeof arena === 'string' && /^[a-z]{2,24}$/.test(arena)) ? arena : null;

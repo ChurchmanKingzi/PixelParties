@@ -1,0 +1,38 @@
+=== PIXEL PARTIES DECK ===
+Name: Old Elven Order
+Cover: Saya, the Plant Princess
+
+== HEROES ==
+Saya, the Plant Princess
+Grand Inquisitor Karian
+Johanna, Crusader of Light
+
+== MAIN DECK ==
+3x Attack
+2x Barrier of Faith
+2x Cure
+4x Elven Archer
+3x Elven Druid
+3x Elven Leader
+3x Elven Rider
+3x Fighting
+2x Golden Ankh
+1x Guardian Angel
+3x Heal
+2x Healing Melody
+3x Heavy Hit
+2x Meditation
+2x Regeneration
+2x Stoneskin
+7x Summoning Magic
+5x Support Magic
+3x Thicket
+3x Treasure Chest
+2x Wise Village Elder
+
+== POTION DECK ==
+2x Elixir of Recovery
+1x Elixir of Strength
+2x Healing Potion
+
+== SIDE DECK ==

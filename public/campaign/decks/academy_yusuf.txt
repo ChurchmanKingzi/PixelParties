@@ -1,0 +1,45 @@
+=== PIXEL PARTIES DECK ===
+Name: Dispensary
+Cover: Nicolas, the Hidden Alchemist
+
+== HEROES ==
+Nicolas, the Hidden Alchemist
+Kassaran, Seer of Everything
+Fiedel, the Mercenary Mage
+
+== MAIN DECK ==
+2x Alchemic Journal
+4x Alchemy
+2x Anti Magic Shield
+2x Barrier of Faith
+2x Beer
+2x Brilliant Idea
+2x Cloud Pillow
+3x Cure
+2x Decay Magic
+1x Detection
+1x Elixir of Cold
+2x Elixir of Recovery
+2x Experimental Potion
+2x Golden Ankh
+3x Heal
+2x Healing Melody
+2x Healing Potion
+2x Lamenting Knight
+2x Life Serum
+2x Meditation
+2x Philosopher's Stone
+2x Regeneration
+1x Smoke Vial
+2x Stoneskin
+2x Summoning Magic
+4x Support Magic
+3x Treasure Chest
+2x Wise Village Elder
+
+== POTION DECK ==
+2x Elixir of Quickness
+2x Elixir of Strength
+1x Magnetic Potion
+
+== SIDE DECK ==

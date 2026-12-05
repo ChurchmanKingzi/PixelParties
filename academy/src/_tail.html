@@ -144,6 +144,8 @@ function startMusic(key){
   musicEl = a;
 }
 function setMusic(key){ if (!key || key === curMusic) return; curMusic = key; startMusic(key); }
+// Tageszeit-Fassungen: gibt es zu einem Musikschlüssel „<k>_day“ und „<k>_night“ (musicFiles), spielt tagsüber die eine und ab der Dämmerung (bgTime) die andere; sonst der Schlüssel selbst.
+function todMusic(k){ if (!k || typeof S === 'undefined' || !S) return k; const v = k + (bgTime(S.minutes) ? '_night' : '_day'); return MUSIC[v] ? v : k; }
 let duckT = null;
 function duck(ms){ if (!musicEl) return; const a = musicEl; try { a.volume = 0.05; } catch (e) {} clearTimeout(duckT); duckT = setTimeout(() => { if (musicEl === a) fadeTo(a, 0.3, 700); }, ms); }
 function sfx(name, vol){ if (!audioOn || !audioUnlocked || !name) return; if (name === 'victory') { vol = 0.95; duck(3600); } const a = new Audio('sounds/' + name + '.ogg'); a.volume = vol == null ? 0.45 : vol; const p = a.play(); if (p && p.catch) p.catch(() => {}); }
@@ -160,7 +162,7 @@ function toggleSound(){
 const placementsOn = () => S.day === 1 && S.minutes >= 810 && S.minutes < 1005 && !S.flags.placements_over && !(S.vars && S.vars.pl_phase === 'done');   // nach dem letzten Spiel wieder normale Musik
 function locationMusic(){ if (musicOverride) return; const l = W.locations[S.location] || {}, A = CMAP && CMAP.A;
   if (placementsOn() && A && /^campus_west/.test(A.id)) { setMusic('duel'); return; }
-  setMusic(l.music === 'duel' ? 'plaza' : (l.music || 'ship')); }   // die Domes ohne Placements: normale Campus-Musik
+  setMusic(todMusic(l.music === 'duel' ? 'plaza' : (l.music || 'ship'))); }   // die Domes ohne Placements: normale Campus-Musik
 
 // ───────── Figuren: Ganzkörper-Sprites aus den Porträt-Sheets (Bild 256x320) ─────────
 const figs = new Map(); let figChain = Promise.resolve();
@@ -1000,6 +1002,8 @@ function peoplePanel(sel, draw){
     if (met(sel)) h += '<div class="hh">DECK</div>';
     if (met(sel) && S.flags['deck_known_' + sel] && p.deck) h += '<div><b>' + esc(p.deck.name) + '</b></div><div class="note">Heroes: ' + esc(p.deck.heroes.join(', ')) + '</div>' + p.deck.key.map(k => '<div class="eff"><b>' + esc(k[0]) + '</b>: ' + esc(k[1]) + '</div>').join('');
     else if (met(sel)) h += '<div class="note">You do not know what ' + esc(callName(sel)) + ' plays yet. Ask, or guess from the clues.</div>';
+    const gk = met(sel) && window.PPGifts && window.PPSPR ? window.PPGifts.knownFor(sel) : [];   // Geschenke, von denen Rowan weiß, dass sie ihr gefallen würden
+    if (gk.length) h += '<div class="hh">GIFTS THEY WOULD LIKE</div>' + gk.map(gid => { const g = window.PPSPR.gifts[gid], n = (S.items || {})[g.name] || 0; return '<div class="pgift">' + window.PPSPR.svg(g.px, 2) + '<span>' + esc(g.name) + (n ? ' <span class="note">· you have ' + n + '</span>' : '') + '</span></div>'; }).join('');
     const bonds = p.bonds.filter(b => knowsRel(sel, b.w) && DATA.people[b.w]);
     if (met(sel)) h += '<div class="hh">RELATIONSHIPS YOU KNOW OF</div>' + (bonds.length ? bonds.map(b => '<div>' + esc(met(b.w) ? shownName(b.w) : aliasName(b.w)) + ' — ' + esc(bondLabel(b)) + '</div>').join('') : '<div class="note">Nothing yet.</div>');
     h += '</div>'; body.innerHTML = h;
@@ -1100,7 +1104,7 @@ function askName(){
     setBg((W.locations[S.location] || {}).background); setView('conv'); await initMap();
     // Geladener/fortgesetzter Stand: an die gespeicherte Stelle der Karte statt an den Eingang des Ortes
     { const p = S.mapPos; if (CMAP && p && p.loc === S.location && CMAP.D && CMAP.D.maps && CMAP.D.maps[p.map]) pendingMapTo = [p.map, Math.floor(p.x / 16), Math.floor((p.y - 1) / 16)]; }
-    setMusic((W.locations[S.location] || {}).music || 'ship');
+    setMusic(todMusic((W.locations[S.location] || {}).music || 'ship'));
   } finally {
     // Laufender Spielstand: die schwarze Ladeblende weg, sobald die Szene steht (auch wenn der Aufbau scheitert).
     const o = $('overlay'); if (!nameP && o && !o.firstChild) { o.hidden = true; o.style.background = ''; }
@@ -1125,6 +1129,10 @@ function askName(){
 <script src="sprites-trinkets.js"></script>
 <script src="sprites-bugs.js"></script>
 <script src="sprites-birds.js"></script>
+<script src="sprites-birds-scope.js"></script>
 <script src="sprites-gifts-1.js"></script>
 <script src="sprites-gifts-2.js"></script>
 <script src="sprites-gifts-3.js"></script>
+<script src="gift-hints.js"></script>
+<script src="sleeves-data.js"></script>
+<script src="drinks.js"></script>

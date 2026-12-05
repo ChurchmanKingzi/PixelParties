@@ -2,7 +2,8 @@
 // von public/app-academy.jsx). Läuft NACH _tail.html und cards-ui.js und benutzt deren Namen (S, io, W, MUSIC, DATA, say,
 // sfx, met, aliasName, esc, $, startMusic, curMusic, musicEl).
 //   Duelle:  io.duel schickt Rowans aktuelles Deck an das Spiel; der Server spielt eine echte Partie gegen
-//            public/campaign/decks/academy_<figur>.txt und meldet Sieg oder Niederlage zurück.
+//            public/campaign/decks/academy_<figur>.txt und meldet Sieg oder Niederlage zurück. Rowans Kartenrückseite ist die in
+//            „Pockets“ gewählte Academy-Sleeve (S.sleeve, nur gesammelte; sonst die Standardrückseite, nie die des Accounts).
 //   Musik:   läuft über die Musiksteuerung des Spiels (gleiche Lautstärke wie überall), nicht über ein eigenes Audio-Element.
 //            Der Ton-Knopf schaltet die Stummschaltung des Spiels (sound/sound_state), keinen eigenen Schalter.
 //   Deckbau: „Cards“ öffnet den Deck-Builder des Spiels im Kampagnen-Modus (public/app-deckbuilder.jsx, ppAcadDeckApi):
@@ -201,7 +202,7 @@
       // opponentUp: Karten, die Rowan der Figur in höherer Seltenheit geschenkt hat (S.npcDeckUp, 49-card-gifts.js); der Server ersetzt
       // damit im Gegnerdeck je eine niedrigere Kopie (server.js, academyOpponentRarities).
       const up = (S.npcDeckUp && S.npcDeckUp[id]) || null;
-      send({ type: 'duel', duelId: step.duel, opponent: id, opponentName: shownName(id, step), avatar: avatarOf(id), deck: deckForServer(), playerName: pv + ' ' + pl, playerAvatar: me, opponentUp: up ? JSON.parse(JSON.stringify(up)) : null, arena: arenaFuer(step) });
+      send({ type: 'duel', duelId: step.duel, opponent: id, opponentName: shownName(id, step), avatar: avatarOf(id), deck: deckForServer(), playerName: pv + ' ' + pl, playerAvatar: me, opponentUp: up ? JSON.parse(JSON.stringify(up)) : null, arena: arenaFuer(step), sleeve: (window.PPSleeveBox && window.PPSleeveBox.current()) || null, drinkFx: (window.PPDrinks && window.PPDrinks.duelFx()) || null });
     });
     duelEndedAt = Date.now(); window.ppDuelOn = false;
     resendMusic();

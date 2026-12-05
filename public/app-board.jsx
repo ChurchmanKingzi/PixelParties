@@ -4098,7 +4098,7 @@ function ppFlugVerfolgen(fly, sourceEl, destEl, w0, ms, opEnd, farbe) {
 // Einschlag-Animationen, die ihre Zielzone selbst quetschen (bzw. deren Silhouette/Karte sie beschichten: acid_splash): bekommen das Zonen-Element direkt (`zoneEl`)
 const PP_SQUASH_ANIMS = new Set(['stranglehold_squeeze', 'magic_hammer', 'heavy_hit_smash', 'hammer_skeleton_smash', 'hammer_throw', 'shattering_strike', 'spiked_club_smash', 'giant_dino_stomp', 'mammoth_stomp', 'ankylo_tail_smash', 'acid_splash', 'venom_strike', 'ox_headbutt', 'tiger_kick', 'tiger_blood', 'escape_dodge', 'escape_dodge_end', 'warlord_bite', 'jack_fog']);
 // Mindestlebensdauer (ms) je Animationstyp: `options.duration` (Engine `animDuration`) ist oft kuerzer als die Animation selbst — die Hammer-Animationen (app-fx-57) laufen 1,2–1,8 s.
-const PP_ANIM_MINDAUER = { god_strike: 1400, magic_hammer: 2000, heavy_hit_smash: 1700, hammer_skeleton_smash: 1450, hammer_throw: 1500, flame_avalanche: 2000, venom_strike: 1800, ox_headbutt: 2100, tiger_kick: 1500, tiger_blood: 1200, jack_fog: 2200 };   // ox_headbutt (app-fx-62): 40 Bilder + 19 Bilder Anlauf = 1967 ms + Vorlauf + Reserve; hammer_throw (app-fx-59): 32 Bilder = 1070 ms + Vorlauf + Reserve; tiger_kick (app-fx-63): 34 Bilder = 1130 ms + Vorlauf + Reserve; tiger_blood (app-fx-63, Blut bei der Heilung): 26 Bilder = 870 ms + Vorlauf + Reserve; venom_strike (app-fx-61): 37 Bilder = 1230 ms + Vorlauf + Reserve
+const PP_ANIM_MINDAUER = { god_strike: 1400, magic_hammer: 2000, heavy_hit_smash: 1700, hammer_skeleton_smash: 1450, hammer_throw: 1500, flame_avalanche: 2000, venom_strike: 1800, ox_headbutt: 2100, tiger_kick: 1500, tiger_blood: 1200, jack_fog: 2200, loot_snatch: 1900, loot_stow: 600 };   // ox_headbutt (app-fx-62): 40 Bilder + 19 Bilder Anlauf = 1967 ms + Vorlauf + Reserve; hammer_throw (app-fx-59): 32 Bilder = 1070 ms + Vorlauf + Reserve; tiger_kick (app-fx-63): 34 Bilder = 1130 ms + Vorlauf + Reserve; tiger_blood (app-fx-63, Blut bei der Heilung): 26 Bilder = 870 ms + Vorlauf + Reserve; venom_strike (app-fx-61): 37 Bilder = 1230 ms + Vorlauf + Reserve
 function ppZonenFrost() {
   const m = new Map();
   try { document.querySelectorAll('[data-hero-zone],[data-support-zone]').forEach(el => m.set(el, el.getBoundingClientRect())); } catch (e) { /* ohne Frost: live messen */ }
@@ -43220,6 +43220,12 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
   useEffect(() => {
     if (!gameState.mulliganPending) setMulliganDecided(false);
   }, [gameState.mulliganPending]);
+  // Academy-Getränk „The Mulligan“: nach einem zusätzlichen Neuziehen fragt der Server erneut (mulliganRound zählt hoch).
+  useEffect(() => {
+    if (gameState.mulliganRound) setMulliganDecided(false);
+  }, [gameState.mulliganRound]);
+  // Academy-Getränk „Top Deck“: die oberste Karte zu Spielbeginn, einmal anzeigen, wegklickbar.
+  const [peekWeg, setPeekWeg] = useState(false);
 
   // Reset SC earned display when a new round starts (result clears)
   useEffect(() => {
@@ -46089,6 +46095,20 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         } catch (e) { laeuft = false; }
         setTimeout(() => onZoneAnim({ type: 'rescue_chains', owner, heroIdx, zoneSlot, duration: 1000 }), Math.max(0, (Z.hin || 540) - 280));
         return;
+      }
+      // ★ Loot the Princess (app-fx-85): `loot_snatch` braucht den Bildschirmversatz vom Beute-Platz zum Nutzer (`nachOwner`/`nachHeroIdx` → `nachDx`/`nachDy`).
+      if (type === 'loot_snatch' && typeof rest.nachHeroIdx === 'number') {
+        try {
+          const von = zoneSlot >= 0
+            ? document.querySelector(`[data-support-zone][data-support-owner="${ownerLbl(owner, myIdx)}"][data-support-hero="${heroIdx}"][data-support-slot="${zoneSlot}"]`)
+            : document.querySelector(`[data-hero-zone][data-hero-owner="${ownerLbl(owner, myIdx)}"][data-hero-idx="${heroIdx}"]`);
+          const nach = document.querySelector(`[data-hero-zone][data-hero-owner="${ownerLbl(rest.nachOwner, myIdx)}"][data-hero-idx="${rest.nachHeroIdx}"]`);
+          if (von && nach) {
+            const a = von.getBoundingClientRect(), z = nach.getBoundingClientRect();
+            rest.nachDx = (z.left + z.width / 2) - (a.left + a.width / 2);
+            rest.nachDy = (z.top + z.height / 2) - (a.top + a.height / 2);
+          }
+        } catch (e) { /* ohne Versatz: die Hand greift nur zu */ }
       }
       if (window.playSFXForZoneAnim) window.playSFXForZoneAnim(type, rest);
       const ownerLabel = ownerLbl(owner, myIdx);
@@ -50032,6 +50052,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
 
     const onCardTransfer = ({ sourceOwner, sourceHeroIdx, sourceZoneSlot, sourceZoneKind, targetOwner, targetHeroIdx, targetZoneSlot, targetZoneKind, cardName, duration, particles }) => {
       if (window.playSFX) window.playSFX('placement');
+      window.__ppFx85Transfer = performance.now();   // Loot the Princess (app-fx-85): die Hand startet mit dem Kartenflug
       // Kadaver-Halter loesen — im selben Zug, in dem der Flug beginnt.
       releaseClaimHold(sourceOwner, sourceHeroIdx, sourceZoneSlot);
       const srcLabel = ownerLbl(sourceOwner, myIdx);
@@ -64819,7 +64840,12 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       {!isSpectator && gameState.mulliganPending && !announcement && !mulliganDecided && (
         <DraggablePanel className="first-choice-panel animate-in" style={{ borderColor: 'var(--accent)', minWidth: 300 }}>
           <div className="orbit-font" style={{ fontSize: 15, color: 'var(--accent)', marginBottom: 10 }}>MULLIGAN</div>
-          <div style={{ fontSize: 13, color: 'var(--text2)', marginBottom: 16 }}>Would you like to replace your hand with 5 new cards?</div>
+          <div style={{ fontSize: 13, color: 'var(--text2)', marginBottom: gameState.mulliganExtraLeft ? 6 : 16 }}>Would you like to replace your hand with 5 new cards?</div>
+          {gameState.mulliganExtraLeft > 0 && (
+            <div style={{ fontSize: 12, color: 'var(--accent)', marginBottom: 14 }}>
+              {gameState.mulliganRound ? 'Another one? ' : ''}The Mulligan: {gameState.mulliganExtraLeft} extra {gameState.mulliganExtraLeft === 1 ? 'mulligan' : 'mulligans'} left.
+            </div>
+          )}
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center' }}>
             <button className="btn btn-success" style={{ padding: '10px 28px', fontSize: 13 }}
               onClick={() => { setMulliganDecided(true); socket.emit('mulligan_decision', { roomId: gameState.roomId, accept: true }); }}>
@@ -64835,6 +64861,15 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       {!isSpectator && gameState.mulliganPending && mulliganDecided && (
         <DraggablePanel className="first-choice-panel animate-in" style={{ borderColor: 'var(--accent)', minWidth: 240 }}>
           <div style={{ fontSize: 12, color: 'var(--text2)' }}>Waiting for opponent...</div>
+        </DraggablePanel>
+      )}
+      {/* Academy-Getränk „Top Deck“: die oberste Karte des eigenen Decks zu Spielbeginn */}
+      {!isSpectator && gameState.campaignPeek && !gameState.mulliganPending && !peekWeg && !gameState.result && (
+        <DraggablePanel className="first-choice-panel animate-in" style={{ borderColor: 'var(--accent)', minWidth: 220 }}>
+          <div className="orbit-font" style={{ fontSize: 14, color: 'var(--accent)', marginBottom: 8 }}>TOP DECK</div>
+          <div style={{ fontSize: 12, color: 'var(--text2)', marginBottom: 10 }}>The minty drink kicks in. The top card of your deck is:</div>
+          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 12 }}><BoardCard cardName={gameState.campaignPeek} /></div>
+          <button className="btn" style={{ padding: '8px 22px', fontSize: 12 }} onClick={() => setPeekWeg(true)}>Got it</button>
         </DraggablePanel>
       )}
       {/* Spectator: waiting for mulligan */}
