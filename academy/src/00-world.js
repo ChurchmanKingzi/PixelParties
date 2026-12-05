@@ -67,7 +67,7 @@ world({
     maisie: { name: "Maisie", portrait: "maisie", sprite: "maisie", color: "#8fe3d6" },
     marit: { name: "Marit", portrait: "marit", sprite: "marit", color: "#f2a65a" },
     marrow: { name: "Mr. Marrow", portrait: "marrow", sprite: "marrow", color: "#a9b4ff" },
-    mika: { name: "Mika", portrait: "mika", sprite: "mika", color: "#6cc0ff" },
+    mika: { name: "Mika Tanabe", portrait: "mika", sprite: "mika", color: "#6cc0ff" },
     mikoto: { name: "Mikoto", portrait: "mikoto", sprite: "mikoto", color: "#c58bff" },
     nathan: { name: "Nathan", portrait: "nathan", sprite: "nathan", color: "#a9b4ff" },
     noor: { name: "Noor", portrait: "noor", sprite: "noor", color: "#7ee081" },

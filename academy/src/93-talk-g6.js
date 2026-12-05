@@ -1097,7 +1097,7 @@ TALK("tariq", "club_fair", [
 
 TALK("tariq", "town", [
   TXT("At a Night Market stall of old foreign-language printings Tariq is going through a shoebox of cards with his gloves on, while the stallholder watches him with deep suspicion."),
-  SAY("tariq", "\"Look. A misprint: the text box belongs to a different card.\" He holds it up to the lantern. \"Three credits. The man has no idea what he's got. I'm going to tell him, which is the stupidest thing I'll do all week.\""),
+  SAY("tariq", "\"Look. A misprint: the text box belongs to a different card.\" He holds it up to the lantern. \"Three SC. The man has no idea what he's got. I'm going to tell him, which is the stupidest thing I'll do all week.\""),
   TXT("He tells him. The stallholder doubles the price on the spot. Tariq pays it, looking entirely satisfied."),
   LEARN("tariq_x_honest_dealer"),
 ], ["\"Worth it. Don't tell anyone I'm honest. It's bad for business.\""]);

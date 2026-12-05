@@ -205,7 +205,7 @@ const MEET = {
     { text: "A young woman with short teal hair and an apron so full of enamel pins it clinks when she yawns gives you a sleepy half-smile." },
     { say: "mika", alias: "Young woman with teal hair", text: "\"Morning. It isn't morning? Huh. Still morning for me. Mika. Sleeve & Binder. I work there, I judge, and I know what everything costs.\"" },
     LEARN("mika_1", "mika_2", "mika_4"),
-    MET("mika", "Mika")],
+    MET("mika", "Mika Tanabe")],
   josie: [
     { text: "A woman with long dark red hair under a red hairband, arms bare and tattooed with card suits and waves, gives you a level look." },
     { say: "josie", alias: "Woman with red hair", text: "\"Josie. I own the Mulligan. You're an uphill kid, so you get ginger beer, and I'll call it a mule if it helps.\"" },
