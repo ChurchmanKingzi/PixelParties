@@ -344,6 +344,7 @@ function AcademyScreen() {
           arena: typeof m.arena === 'string' ? m.arena : null,   // Kampffeld des Duells (Ort der Szene, academy/src/game-bridge.js)
           sleeve: typeof m.sleeve === 'string' ? m.sleeve : null,   // in der Academy gesammelte und gewählte Sleeve (Server prüft den Spielstand)
           drinkFx: (m.drinkFx && typeof m.drinkFx === 'object') ? { mulligans: Number(m.drinkFx.mulligans) || 0, peek: m.drinkFx.peek === true } : null,   // Café-Getränk (academy/src/drinks.js)
+          lines: (m.lines && typeof m.lines === 'object') ? m.lines : null,   // eigene Duell-Sprüche (Friday Night Draft: die Figur spielt ein Pool-Deck, academy/src/fnd.js)
         });
       }
     };

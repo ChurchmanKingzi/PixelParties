@@ -4382,6 +4382,13 @@ function academyLinesFor(deckId) {
   const l = _academyLines[m[1]];
   return l ? { greeting: l.greeting, victory: l.victory, defeat: l.defeat, heroKilled: l.heroKilled, middleHeroKilled: l.heroKilled } : null;
 }
+// Sprüche, die die Academy für ein Duell selbst mitschickt (Friday Night Draft): nur kurze Texte, sonst null.
+function academyLinesFromClient(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const out = {};
+  for (const k of ['greeting', 'victory', 'defeat', 'heroKilled']) if (typeof raw[k] === 'string' && raw[k].length <= 240) out[k] = raw[k];
+  return Object.keys(out).length ? out : null;
+}
 function getCpuMessages(deckId) {
   const m = academyLinesFor(deckId) || CPU_MESSAGES[deckId] || {};
   return { greeting: m.greeting || '', victory: m.victory || '', defeat: m.defeat || '', heroKilled: m.heroKilled || '', middleHeroKilled: m.middleHeroKilled || '', bounce: !!m.bounce };
@@ -16535,7 +16542,7 @@ async function setupGameState(room) {
     const usr = String(p.userId).startsWith('cpu-train-') ? undefined : await db.get('SELECT * FROM users WHERE id = ?', [p.userId]);
     // Win/loss speech-bubble lines: a human uses their own profile messages;
     // a CPU (no user record) draws from the per-opponent CPU_MESSAGES table.
-    const cpuMsgs = usr ? null : getCpuMessages(p.deckId);
+    const cpuMsgs = usr ? null : (p.lines ? { ...getCpuMessages(null), ...p.lines, middleHeroKilled: p.lines.heroKilled || '' } : getCpuMessages(p.deckId));
     const victoryMsg = usr ? (usr.victory_msg || '') : cpuMsgs.victory;
     const defeatMsg = usr ? (usr.defeat_msg || '') : cpuMsgs.defeat;
     // CPU-only mid-game barks: general "a Hero was killed" + a higher-priority
@@ -20293,7 +20300,7 @@ io.on('connection', (socket) => {
       playerPw: null, specPw: null,
       players: [
         { username: currentUser.username, userId: currentUser.userId, socketId: socket.id, deckId: playerDeckId },
-        { username: 'CPU', userId: 'cpu-sp-' + roomId, socketId: null, deckId: cpuDeckId },
+        { username: 'CPU', userId: 'cpu-sp-' + roomId, socketId: null, deckId: cpuDeckId, lines: (campaign && campaign.academyLines) || undefined },
       ],
       spectators: [], status: 'waiting', created: Date.now(),
       gameState: null, chatHistory: [], privateChatHistory: {},
@@ -20573,7 +20580,7 @@ io.on('connection', (socket) => {
   // createCpuBattle auch ausgewertet, fiel aber genau hier unter den
   // Tisch. Ergebnis: das Kampffeld fiel weiter auf den Zuschnitt des
   // mittleren Helden zurück.
-  socket.on('start_campaign_duel', ({ duelId, opponent, opponentName, opponentAvatar, ante, academy, deck, playerName, playerAvatar, opponentUp, arena, sleeve, drinkFx } = {}) => {
+  socket.on('start_campaign_duel', ({ duelId, opponent, opponentName, opponentAvatar, ante, academy, deck, playerName, playerAvatar, opponentUp, arena, sleeve, drinkFx, lines } = {}) => {
     if (!currentUser) return;
     // opponentUp (nur Academy): { Karte: [Seltenheit, …] } — vom Spieler geschenkte seltenere Kopien im Gegnerdeck.
     const campaign = academy
@@ -20582,7 +20589,10 @@ io.on('connection', (socket) => {
           academyUp: (opponentUp && typeof opponentUp === 'object' && !Array.isArray(opponentUp)) ? opponentUp : null,
           academySleeve: (typeof sleeve === 'string' && /^[a-z0-9-]{1,60}$/.test(sleeve)) ? sleeve : null,
           // Getränk aus dem Café (academy/src/drinks.js): The Mulligan = bis zu zwei zusätzliche Mulligans, Top Deck = oberste Karte sehen
-          academyDrink: (drinkFx && typeof drinkFx === 'object') ? { mulligans: Math.max(0, Math.min(2, Math.floor(Number(drinkFx.mulligans) || 0))), peek: drinkFx.peek === true } : null }
+          academyDrink: (drinkFx && typeof drinkFx === 'object') ? { mulligans: Math.max(0, Math.min(2, Math.floor(Number(drinkFx.mulligans) || 0))), peek: drinkFx.peek === true } : null,
+          // Friday Night Draft (academy/src/fnd.js): die Figur spielt ein Deck aus dem Draft-Pool (academy_fnd_*) — ihre Sprüche zum eigenen
+          // Deck passen dann nicht; die Academy schickt eigene ({ greeting, victory, defeat, heroKilled }, nur Text)
+          academyLines: academyLinesFromClient(lines) }
       : { duelId, opponent, opponentName, opponentAvatar, ante: !!ante };
     // Kampffeld (app-fx-55 `PP_BF_KAMPAGNE`): nur eine schlichte Kennung; unbekannte Werte nimmt der Client als Duell-Tisch.
     campaign.arena = (typeof arena === 'string' && /^[a-z]{2,24}$/.test(arena)) ? arena : null;

@@ -450,5 +450,6 @@
   const t0 = setInterval(() => { if (S) { ensure(); save(); clearInterval(t0); } }, 200);
   load();
   window.PPCards = { ensure, problems, open, shop, openBooster, load, SHOPS, decks, setDecks, syncDecks: () => syncDecks(S),
-    PACKS, packItem, packFor, isPack, packKeys, packCount, poolOf };
+    PACKS, packItem, packFor, isPack, packKeys, packCount, poolOf,
+    card, artDiv, rtag, showDetail, cardTile, LABEL, maskFn };   // Kartenanzeige für andere Fenster (Friday Night Draft, fnd.js)
 })();
