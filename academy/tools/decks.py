@@ -1,12 +1,14 @@
 # Schreibt die Gegnerdecks der Academy als Deckdateien des Spiels: python3 tools/decks.py <bibel.json> <spiel-repo>
 # Quelle: decks.DECKS der Bibel (heroes, main, potions). Vorrang haben fertige Decklisten des Autors unter data/decks/<id>.txt
-# (Chuck, Victoria, Eloise, Maisie, Helical). Figuren in OHNE_DECK spielen nicht (Tomi handelt nur). Freddie hat dort keine volle Liste; ihr Deck
+# (Chuck, Victoria, Eloise, Maisie, Helical). Figuren mit dem Feld „nodeck“ in cast.CAST (ein Satz, warum sie nicht spielen) bekommen keine
+# Deckdatei, auch wenn decks.DECKS einen Eintrag hat (OHNE_DECK). Freddie hat dort keine volle Liste; ihr Deck
 # entsteht vorläufig aus einem Struktur-Deck des Spiels mit ihren Helden (siehe EXTRA). Branden spielt „Structure Deck Burning Inferno“ unverändert
 # (Helden, Main Deck und Potions stehen als decks.DECKS.branden in der Bibel; optional „cover“ = Titelkarte, sonst der erste Held).
 # Jede Karte wird gegen data/cards.json geprüft.
 import json, os, sys, re
 bibel, repo = sys.argv[1], sys.argv[2]
-D = json.load(open(bibel, encoding='utf-8'))['decks']['DECKS']
+BIBEL = json.load(open(bibel, encoding='utf-8'))
+D = BIBEL['decks']['DECKS']
 cards = json.load(open(os.path.join(repo, 'data', 'cards.json'), encoding='utf-8'))
 NAMES = {c['name'] for c in (cards if isinstance(cards, list) else cards.values())}
 def sample(name):
@@ -26,7 +28,7 @@ EXTRA['freddie'] = {'name': 'Aquatic', 'heroes': ['Silent Water Mizune', 'Kit, t
 out = os.path.join(repo, 'public', 'campaign', 'decks')
 for f in os.listdir(out):
     if f.startswith('academy_') and f.endswith('.txt'): os.remove(os.path.join(out, f))
-OHNE_DECK = {'tomi'}
+OHNE_DECK = {k for k, c in BIBEL['cast']['CAST'].items() if c.get('nodeck')}
 HELD_TAUSCH = {}   # früher Inya: Mini → Transfer Student; Inya spielt jetzt laut Bibel Alice, the Puppeteer Girl
 n = 0; skipped = []
 extra_dir = os.path.join(os.path.dirname(bibel) or '.', 'data', 'decks')

@@ -1,0 +1,41 @@
+=== PIXEL PARTIES DECK ===
+Name: Darkroom
+Cover: Tryse, the Shadow Slayer
+
+== HEROES ==
+Tryse, the Shadow Slayer
+Kohta, the Silent Observer
+Locke, the Unseen Saboteur
+
+== MAIN DECK ==
+2x Alluring Light
+2x Arcane Eyes
+2x At the Source of the Light
+3x Backstab
+2x Create Illusion
+3x Cute Camera
+2x Detection
+6x Fighting
+2x Glass Wall
+2x Golden Ankh
+3x Heavy Hit
+2x Invisibility
+3x Juice
+4x Magic Arts
+1x Midnight Assault
+2x Night Mare
+2x Pillar of Light
+3x Quick Attack
+2x Reflection
+2x Shadowy Slime
+2x Stealth
+3x Summoning Magic
+3x Treasure Chest
+2x Truth-Seeing Eye
+
+== POTION DECK ==
+1x Elixir of Quickness
+2x Flashbang
+2x Smoke Vial
+
+== SIDE DECK ==
