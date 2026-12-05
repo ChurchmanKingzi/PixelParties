@@ -1,4 +1,4 @@
-// Gegenstände für die Stadt-Systeme (PPSPR.items, 12×12): Werkzeuge, Ladenwaren, Getränke der Bar „The Mulligan“, Essen,
+// Gegenstände für die Stadt-Systeme (PPSPR.items, 16×16): Werkzeuge, Ladenwaren, Getränke der Bar „The Mulligan“, Essen,
 // Accessoires der Boutique und Kuriositäten aus dem Pfandhaus. Felder: name, text, kind, shop (wer es verkauft), use (wofür).
 // Fische liegen ebenfalls in PPSPR.items, aber in sprites-trinkets.js.
 (function () {
@@ -163,24 +163,24 @@
     // ── Pfandhaus Second Draw Pawn & Loan: Kuriositäten mit Nutzen ──
     dowsing_twig: { name: "Dowsing Twig", kind: 'curio', shop: "Second Draw Pawn & Loan", use: "Twitches near hidden finds; points to the nearest one you haven't found yet.",
       text: "A forked hazel twig, worn smooth where hands hold it. It jerks so hard near buried things that you'll drop it.",
-      px: [".KK......KK.", ".KFK....KBK.", "..KFK..KBK..", "...KFKKBK...", "....KFBK....", "....KFBK....", "....KFzK....", "....KFzK....", "....KFzK....", "....KFzK....", "....KFzK....", "....KKKK...."] },
+      px: ["................", ".zSK........zSK.", "..zAK......zAK..", "...zFK....zFK...", "....zBK..zBK....", ".....zbKzbK.....", "......zBbK......", "......zBZK......", "......zBbK......", "......zFbKdK....", "......zBbKNTK...", "......zZbKKK....", "......zBbK......", "......zBZK......", "......zFbK......", "......KKKK......"] },
     backward_watch: { name: "Backward Watch", kind: 'curio', shop: "Second Draw Pawn & Loan", use: "Once a day, wind it back to undo the last hour.",
       text: "A gold pocket watch that runs counterclockwise. Wind it the wrong way and the last hour quietly hands itself back.",
-      px: [".....KK.....", "....KjGK....", "...KKKKKK...", "..KjGGGGgK..", ".KGSSkSSSgK.", ".KGSSkSSSgK.", ".KGSSkkkSgK.", ".KGSSSSSSgK.", "..KgSSSSgK..", "...KKKKKKKK.", "..........KK", "..........K."] },
+      px: ["......6EgK......", "......j..gg.....", ".......EgK.6....", ".....6jEEgK.g...", "....6jEGGGgK.6..", "...6jEfgfSggK.g.", "..6jEfWkSfAggK6.", "..6EfSSkSSAAgK.g", "..6GgkkXSSAg6K..", "..6GfSSSASAA6K..", "..6gSSASASAg6K..", "...KgSAgASg6K...", "...KgGAFAg66K...", "....KgG6g66K....", ".....KKKKKK.....", "................"] },
     bottled_fog: { name: "Bottled Fog", kind: 'curio', shop: "Second Draw Pawn & Loan", use: "Uncork it outdoors for a foggy morning; shy birds and rare bugs come out.",
       text: "A corked bottle of real sea fog, labeled in pencil: LIGHTHOUSE, MARCH. It swirls when nobody is looking.",
-      px: [".....KK.....", "....KBbK....", "....KKKK....", ".....KIK....", "....KIIK....", "...KIW11K...", "..KIWW1YYK..", "..KW11WWYK..", "..KSSSSSAK..", "..K1YWW1YK..", "...KYYYYK...", "....KKKK...."] },
+      px: ["................", "......zBFK......", "......bBbK......", "......iIcK......", "......iWcK......", ".....iW11cK.....", "....iIW11WcK....", "...iIW1YY1WcK...", "..iIW1YWW1Y1cK..", "..iWSSSSSSAYcK..", "..iISyyyyyAWcK..", "..iWSyyySAAYcK..", "..iIAAAAAAA1cK..", "...iW1YY1Wc8K...", "....K1YYc88K....", ".....KKKKKK....."] },
     whispering_conch: { name: "Whispering Conch", kind: 'curio', shop: "Second Draw Pawn & Loan", use: "Hold it to your ear once a day for a fresh rumor.",
       text: "A pink conch that doesn't sound like the sea. It sounds like people talking two rooms away.",
-      px: ["............", "............", ".......KKK..", "....KKKSAPK.", ".KKKSAKSAPPK", "KSSAKSAAKPmK", "KSAAKSAAKPmK", ".KKAAKAAKPPK", "....KKAAKPK.", ".......KKK..", "............", "............"] },
+      px: ["................", "................", "................", ".....zA.zA0PPK..", "...zASAzSAPsPpK.", ".zzASSAFSA0sPpK.", "zAFzSASFAF0PppK.", "KBzAFSAFBA0pp0K.", ".KBFzAFBFB0p0rK.", "..KBFBzFBBPp0K..", "...KBBFBzPsPK...", "....KKBzPs0K....", "......KKKKK.....", "................", "................", "................"] },
     elsewhere_mirror: { name: "Elsewhere Mirror", kind: 'curio', shop: "Second Draw Pawn & Loan", use: "Shows where one person you know is right now.",
       text: "A silver compact mirror. Open it and you don't see yourself, you see someone you're thinking of, from the shoulder.",
-      px: ["...KKKKKK...", "..KYWIIIYK..", ".KYWIIIIDYK.", ".KYIIIIDDYK.", "..KYIDDDYK..", "...KKKKKK...", "....K22K....", "..KKKKKKKK..", ".KY111YYY2K.", ".KYYYeQYY2K.", "..KK2222KK..", "....KKKK...."] },
+      px: ["......y22K......", "....yY1IIDYK....", "...y1WI99IDYK...", "...YIIe9eeD2K...", "...YIDeeeeD2K...", "...2DeeQeQDyK...", "....2DQQQDyK....", "......K3yK......", "....y1Y3Y2yK....", "..y1HY2YYY2yyK..", "..Y1Y2Y9eY2y3K..", "..2YY2YQqY2y3K..", "..3y2Y2Y2y33kK..", "....K3yyy33K....", ".....KKKKKK.....", "................"] },
     coin_magnet: { name: "Coin Magnet", kind: 'curio', shop: "Second Draw Pawn & Loan", use: "Whenever you pick up coins, it tugs one or two extra out of the ground.",
       text: "A red horseshoe magnet with silver tips, strong enough to steal a spoon. It hums near Smug Coins.",
-      px: ["............", "...KKKKKK...", "..KXXXXXxK..", ".KXRKKKKXxK.", ".KXK....KxK.", ".KXK....KxK.", ".KXK....KxK.", ".KXK....KxK.", ".KKK....KKK.", ".KWK....KYK.", ".K1K....K2K.", ".KKK....KKK."] },
+      px: ["................", ".....rrrrrK.....", "...rRPRRXXxK....", "..rRPRXKKKXxxK..", "..rRXK....rXxK..", "..rPXK....rXxK..", "..rRXK....r0xK..", "..rPXK....rXxK..", "..rR0K....r0xK..", "..rRXK....rXxK..", "..rX0K....r0xK..", "..KxxK....KxxK..", "..y1HK....yY2K..", "..yY2K....y23K..", "..KKKK....KKKK..", "................"] },
     spirit_glass: { name: "Spirit Glass", kind: 'curio', shop: "Second Draw Pawn & Loan", use: "Look through it at night to see spectral things nobody else can.",
       text: "A monocle of faintly green glass on a fine chain. Through it, the empty chairs at the Mulligan are not always empty.",
-      px: ["............", "...KKKKK....", "..KYYYYYK...", ".KYnnNNNYK..", ".KYnNNNNYK..", ".KYNNNNdYK..", ".KYNNNddYK..", "..KYYYYYK...", "...KKKKKK...", "........KYK.", ".........KYK", "..........K."] },
+      px: ["................", "................", "....6EjggK......", "...6jnnNNgK.....", "..6EHnnNNNgK....", "..6GWnNNNigK....", "..6GnNnNiNgK....", "..6gnNNiNi6K....", "..KgNNiNid6K....", "..KgNiNidd6KY...", "...K6g6g66K.2...", "....KKKKKK...Y..", ".............2..", "..............Y.", "..............2.", "...............Y"] },
   });
 })();
