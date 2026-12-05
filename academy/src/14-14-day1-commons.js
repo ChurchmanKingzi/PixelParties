@@ -639,13 +639,24 @@ const PL_ROUND = (r, id) => {
 const PL_R2 = PL_POOL2.W.concat(PL_POOL2.L);
 const PL_R3 = ["nathan", "baylee", "leona", "dmitri", "maisie", "hedda", "trixie", "sammy"];
 
+// keepTalk: Spricht Rowan um halb zwei gerade mit Tomi, bleibt Tomi stehen und ruft die Placements aus dem Gespräch heraus aus
+// (statt angerannt zu kommen). Wer Tomi schon kennt, sieht seinen Namen statt der Beschreibung.
 scene("placement_call", {
+  keepTalk: ["tomi"],
   steps: [
     { run: (s) => { s.vars["pl_phase"] = "r1"; if (s.day === 1 && s.minutes > 810) s.minutes = 810; } },   // Tomi kommt PUNKT halb zwei, egal wie lange das Gespräch davor gedauert hätte
     { when: (s)=>PL_HERE(s), jump: "here" },
+    { when: ()=>TALKING("tomi"), jump: "talking" },
     { show: "tomi" },
-    { text: "A boy in a yellow bandana is hammering up the boardwalk at a dead run." },
+    { when: (s)=>!s.flags["met_tomi"], text: "A boy in a yellow bandana is hammering up the boardwalk at a dead run." },
+    { when: (s)=>!!s.flags["met_tomi"], text: "Tomi is hammering up the boardwalk at a dead run." },
     { say: "tomi", text: "\"WILDCARD! Placements! They're calling the whole first year, it's half one! All thirty-eight at once, twenty tables, three rounds, Swiss!\"" },
+    { jump: "called" },
+    { label: "talking" },
+    { show: "tomi" },
+    { text: "Tomi's phone buzzes in his pocket. He glances at it mid-sentence, then at you, and his eyes go very wide." },
+    { say: "tomi", text: "\"It's half one. Wildcard, it's HALF ONE. Placements! They're calling the whole first year, all thirty-eight at once, twenty tables, three rounds, Swiss!\"" },
+    { label: "called" },
     { say: "tomi", text: "\"Every hall in together: Commons, Rare Hall, the Tower, no favorites. And you're Dome two, the feature table, where the judge can see you. Lucky you.\"" },
     { say: "tomi", text: "\"Come ON. I've got ten Smug Coins on you not throwing up.\"" },
     LEARN("tomi_2"),
@@ -655,13 +666,21 @@ scene("placement_call", {
     { end: true },
     { label: "here" },
     { bg: "trial_domes_plaza" },   // schon bei den Domes: auf dem Rasen davor
+    { when: ()=>TALKING("tomi"), show: "tomi" },   // mitten im Gespräch mit Tomi: er bleibt nach dem Bildwechsel neben Rowan
     { show: "zeynep" },
     { text: "The door of the second dome bangs open. A small, neat girl with a brass stamp on a reel at her hip leans out and rings a handbell, three brisk strokes." },
     { say: "zeynep", alias: "???", text: "\"First years, please! All thirty-eight! Round one. Pairings are posted on both doors.\" A glance at her slip. \"Dome two, feature table: Vance and Marika.\"" },
     { text: "All over the lawn, people who have been pretending not to wait stop pretending: white-and-gold collars, blue collars, gray. They go in through both doors in one long, nervous crowd." },
+    { when: ()=>TALKING("tomi"), jump: "here_talking" },
     { show: "tomi" },
-    { text: "Down the path a boy in a yellow bandana arrives at a dead run, sees you already standing here, and looks personally cheated." },
+    { when: (s)=>!s.flags["met_tomi"], text: "Down the path a boy in a yellow bandana arrives at a dead run, sees you already standing here, and looks personally cheated." },
+    { when: (s)=>!!s.flags["met_tomi"], text: "Down the path Tomi arrives at a dead run, sees you already standing here, and looks personally cheated." },
     { say: "tomi", text: "\"You're HERE? I ran the whole cove! …Ten Smug Coins on you not throwing up. Go on, then.\"" },
+    { jump: "here_go" },
+    { label: "here_talking" },
+    { show: "tomi" },
+    { say: "tomi", text: "\"That's us. That's YOU.\" He shoves you toward the door with both hands. \"Ten Smug Coins on you not throwing up. Go on, then.\"" },
+    { label: "here_go" },
     LEARN("tomi_2"),
     { think: "I haven't thought about it all day. Not once. Which is exactly why it's here." },
     { goto: "trial_dome", travel: 2 },
