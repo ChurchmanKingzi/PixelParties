@@ -5324,10 +5324,14 @@ const ZONE_ANIM_SFX = {
   ev_tempeste_rain_start: [
     { name: 'elem_water', opts: { rate: 1.3, volume: 0.45, delay: 0, category: null, dedupe: 250 } },
   ],
-  // Smug Coin rettet den Helden
-  ev_smug_coin_save: [
-    { name: 'gold_gain', opts: { rate: 1.5, volume: 0.7, delay: 0, category: null, dedupe: 250 } },
-    { name: 'buff', opts: { rate: 1.3, volume: 0.7, delay: 150, category: null, dedupe: 250 } },
+  // Smug Coin rettet den Helden (Münzregen, `smug_coin_rain`): Münzklang zum Start, Rettungs-Ton beim Einschlag der ersten Welle (280 ms), klimpernde Landungen bis ~900 ms.
+  smug_coin_rain: [
+    { name: 'gold_gain', opts: { rate: 1.5, volume: 0.7, delay: 1, category: null, dedupe: 0 } },
+    { name: 'buff',      opts: { rate: 1.3, volume: 0.65, delay: 280, category: null, dedupe: 0 } },
+    { name: 'ping',      opts: { rate: 2.6, volume: 0.22, delay: 330, category: null, dedupe: 0 } },
+    { name: 'ping',      opts: { rate: 3.0, volume: 0.18, delay: 520, category: null, dedupe: 0 } },
+    { name: 'ping',      opts: { rate: 2.8, volume: 0.18, delay: 720, category: null, dedupe: 0 } },
+    { name: 'ping',      opts: { rate: 3.2, volume: 0.15, delay: 900, category: null, dedupe: 0 } },
   ],
   // Tears of Creation: Traenen fliegen zu den Zielen
   ev_tears_of_creation: [

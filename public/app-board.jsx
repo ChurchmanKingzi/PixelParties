@@ -11795,6 +11795,92 @@ const GoldenGateGoldEffect = (() => {
   return ppPunktBild(malen, ENDE + 40, 240, 300, vorbereiten);
 })();
 
+// ═════════════════════════════════════════════════════════════════
+//  Smug Coin rettet den Helden (`smug_coin_rain`) — PIXELART, EINE Leinwand (Al, 5.12.2026: „während der Smug-Coin-Verarbeitung sind die Frames stark gedroppt").
+//  Vorher: 100 einzelne <img>-Münzen im DOM, jede mit doppeltem `drop-shadow`-Filter, Drehung und Skalierung per CSS-Animation, dazu ein weicher Radial-Schein —
+//  jedes Bild ließ den Browser 100 gefilterte Ebenen neu zeichnen (und verletzte die Pixelart-Regel).
+//  Jetzt: ~40 Münzen (7×7 bzw. 5×5, feste Münzfarben des Spielgestalters, Kontur/Glanz/Schattenseite) fallen gestaffelt (0–560 ms) von oberhalb der Karte
+//  auf den Helden, kippen dabei in Breitenstufen (voll → schmal → Kante → schmal), landen mit kleinem Hüpfer und dithern weg; manche funkeln beim Aufprall.
+//  Bei 280 ms (erste Welle trifft): der Kartenrahmen blinkt golden (steps), ein Goldring läuft vom Helden nach außen. Ende 1300 ms.
+//  Rasterzelle = Hero-Pixel (ppSzene). Klang: ZONE_ANIM_SFX `smug_coin_rain` (Münzklang, Rettungs-Ton beim Einschlag, klimpernde Landungen).
+// ═════════════════════════════════════════════════════════════════
+const SmugCoinRegenEffekt = (() => {
+  const ENDE = 1300, RETTUNG = 280;
+  const [HELL, ORANGE, DUNKEL, KONTUR, GLANZ, WEISS] = GG_FARBE;
+  const zufall = (a, b) => a + Math.random() * (b - a);
+  const vorbereiten = (sz) => {
+    const n = ppFxN(40);
+    const muenzen = Array.from({ length: n }, (_, i) => {
+      const y1 = sz.cy + zufall(-0.35, 0.55) * sz.hh;
+      return {
+        start: Math.round((i / n) * 560 + zufall(-20, 20)),
+        x: sz.cx + zufall(-0.95, 0.95) * sz.hw,
+        y0: Math.max(3, sz.cy - sz.hh - zufall(6, 28)), y1,
+        fall: zufall(220, 380), R: Math.random() < 0.6 ? 3 : 2, phase: Math.floor(Math.random() * 4),
+        funkeln: Math.random() < 0.25,
+      };
+    });
+    return { muenzen };
+  };
+  // Münze: Halbbreite je Zeile (Kreis) × Kippstufe; Rand = Kontur, linke Hälfte hell, rechte orange, Glanzpunkt oben links, dunkle Unterkante.
+  const KIPP = [1, 0.6, 0.2, 0.6];
+  const muenze = (g, cx, cy, R, stufe, a) => {
+    cx = Math.round(cx); cy = Math.round(cy);
+    const f = KIPP[stufe & 3];
+    const halb = (j) => { const aj = Math.abs(j); if (aj > R) return -1; const b = aj === R ? R - 2 : aj === R - 1 && R >= 3 ? R - 1 : R; return Math.round(Math.max(0, b) * f); };
+    for (let j = -R; j <= R; j++) {
+      const b = halb(j);
+      for (let i = -b; i <= b; i++) {
+        const rand = Math.abs(i) === b || halb(j - 1) < Math.abs(i) || halb(j + 1) < Math.abs(i);
+        let c;
+        if (rand) c = KONTUR;
+        else if (j === R - 1 || (j === R - 2 && R >= 3 && b >= 2 && i > 0)) c = DUNKEL;
+        else if (i === -b + 1 && j === -R + 1 + (R >= 3 ? 1 : 0) && b >= 2) c = GLANZ;
+        else if (i > 0 && b >= 2) c = ORANGE;
+        else c = HELL;
+        g.put(cx + i, cy + j, c, a);
+      }
+    }
+  };
+  const malen = (g, t, sz, teile) => {
+    const cx = Math.round(sz.cx), cy = Math.round(sz.cy), hw = sz.hw, hh = sz.hh;
+    // ① Rettung: Kartenrahmen blinkt golden (hart, 66-ms-Takt), Goldring läuft nach außen
+    const k = t - RETTUNG;
+    if (k >= 0 && k < 400) {
+      if (k < 264 && Math.floor(k / 66) % 2 === 0) {
+        const x0 = Math.round(cx - hw), y0 = Math.round(cy - hh), bw = Math.round(hw * 2) + 1, bh = Math.round(hh * 2) + 1;
+        g.frame(x0 - 2, y0 - 2, bw + 4, bh + 4, 1, KONTUR);
+        g.frame(x0 - 1, y0 - 1, bw + 2, bh + 2, 1, HELL);
+      }
+      const u = k / 400, r = 4 + (Math.max(hw, hh) * 1.35) * (1 - (1 - u) * (1 - u));
+      g.band(cx, cy, r, r * 0.9, 2, u < 0.35 ? GLANZ : HELL, 1 - u);
+    }
+    // ② Münzregen
+    for (const m of teile.muenzen) {
+      const tt = t - m.start;
+      if (tt < 0) continue;
+      let y, a = 1, stufe;
+      if (tt < m.fall) {
+        const u = tt / m.fall;
+        y = m.y0 + (m.y1 - m.y0) * u * u;
+        stufe = m.phase + Math.floor(tt / 66);
+      } else {
+        const l = tt - m.fall;
+        if (l > 330) continue;
+        y = m.y1 - (l < 150 ? Math.round(3 * Math.sin(Math.PI * l / 150)) : 0);
+        stufe = 0;
+        if (l > 150) a = 1 - (l - 150) / 180;
+        if (m.funkeln && l < 210) {
+          const arm = [1, 2, 3, 2, 1, 1, 1][Math.min(6, Math.floor(l / 33))];
+          ppKreuzfunkel(g, m.x + m.R + 1, y - m.R - 1, arm, [WEISS, GLANZ, HELL, ORANGE], 1);
+        }
+      }
+      muenze(g, m.x, y, m.R, stufe, a);
+    }
+  };
+  return ppSzene(malen, ENDE + 40, vorbereiten, { radius: (p) => [Math.max(80, (p.w || 64) * 0.75), (p.h || 90) * 0.5 + 110], z: 10200 });
+})();
+
 const GoldenGateSparkleEffect = (() => {
   const ENDE = 1000, FADE_AB = 700;
   const vorbereiten = () => ({
@@ -21891,6 +21977,7 @@ const ANIM_REGISTRY = {
   prank_bucket: PrankBucketEffect,
   golden_gate_gold: GoldenGateGoldEffect,
   golden_gate_sparkle: GoldenGateSparkleEffect,
+  smug_coin_rain: SmugCoinRegenEffekt,
   tail_slap_hit: TailSlapHitEffect,
   udp_impact: UdpImpactGrossEffect,
   udp_land: UdpLandEffect,
@@ -50286,75 +50373,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       }
     };
     socket.on('butterfly_cloud_animation', onButterflyCloud);
+    // Smug Coin: Münzregen als EINE Pixelart-Leinwand (`smug_coin_rain`, Klang in ZONE_ANIM_SFX). Früher 100 DOM-<img> mit Filtern → starke Bildeinbrüche (Al, 5.12.2026).
     const onSmugCoinSave = ({ owner, heroIdx }) => {
-      if (window.playSFXForZoneAnim) window.playSFXForZoneAnim('ev_smug_coin_save');   // Als Befund 10.10.: war stumm (Sweep, ZONE_ANIM_SFX)
-      const ownerLabel = ownerLbl(owner, myIdx);
-      const heroEl = document.querySelector(`[data-hero-zone][data-hero-owner="${ownerLabel}"][data-hero-idx="${heroIdx}"]`);
-      if (!heroEl) return;
-      const hr = heroEl.getBoundingClientRect();
-      const cx = hr.left + hr.width / 2;
-      const cy = hr.top + hr.height / 2;
-
-      // Inject keyframes once
-      if (!document.getElementById('smug-coin-keyframes')) {
-        const style = document.createElement('style');
-        style.id = 'smug-coin-keyframes';
-        style.textContent = `
-          @keyframes smugCoinFall {
-            0% { transform: translateY(var(--scStartY)) rotate(var(--scRot1)) scale(0.6); opacity: 0; } /* pp-ok: drehung */
-            10% { opacity: 1; }
-            70% { opacity: 1; transform: translateY(var(--scMidY)) rotate(var(--scRot2)) scale(1); } /* pp-ok: drehung */
-            100% { transform: translateY(var(--scEndY)) rotate(var(--scRot3)) scale(0.8); opacity: 0; } /* pp-ok: drehung */
-          }
-          @keyframes smugCoinFlash {
-            0% { transform: scale(0); opacity: 0.9; }
-            40% { transform: scale(1.8); opacity: 0.6; }
-            100% { transform: scale(3); opacity: 0; }
-          }
-        `;
-        document.head.appendChild(style);
-      }
-
-      // Golden flash on hero
-      const flash = document.createElement('div');
-      flash.style.cssText = `
-        position:fixed; left:${cx - 50}px; top:${cy - 50}px; width:100px; height:100px;
-        z-index:10201; pointer-events:none; border-radius:50%;
-        background: radial-gradient(circle, rgba(255,198,28,0.95) 0%, rgba(249,172,32,0.5) 40%, transparent 70%);
-        animation: smugCoinFlash 600ms ease-out forwards;
-      `;
-      document.body.appendChild(flash);
-      setTimeout(() => flash.remove(), 700);
-
-      // Rain ~100 sc.png coins from above onto the hero
-      const coinCount = 100;
-      for (let i = 0; i < coinCount; i++) {
-        const coin = document.createElement('img');
-        coin.src = '/data/sc.png';
-        const size = 16 + Math.random() * 16;
-        const xOff = -70 + Math.random() * 140;
-        const startY = -120 - Math.random() * 200;
-        const midY = -10 + Math.random() * 20;
-        const endY = 30 + Math.random() * 40;
-        const rot1 = Math.random() * 360;
-        const rot2 = rot1 + (-180 + Math.random() * 360);
-        const rot3 = rot2 + (-90 + Math.random() * 180);
-        const delay = Math.random() * 800;
-        const dur = 600 + Math.random() * 500;
-
-        coin.style.cssText = `
-          position:fixed; left:${cx + xOff - size/2}px; top:${cy - size/2}px;
-          width:${size}px; height:${size}px; z-index:10200; pointer-events:none;
-          object-fit:contain;
-          filter: drop-shadow(0 0 3px rgba(255,198,28,0.8)) drop-shadow(0 0 6px rgba(249,172,32,0.4));
-          --scStartY:${startY}px; --scMidY:${midY}px; --scEndY:${endY}px;
-          --scRot1:${rot1}deg; --scRot2:${rot2}deg; --scRot3:${rot3}deg;
-          animation: smugCoinFall ${dur}ms ease-in ${delay}ms forwards;
-          opacity: 0;
-        `;
-        document.body.appendChild(coin);
-        setTimeout(() => coin.remove(), delay + dur + 100);
-      }
+      onZoneAnim({ type: 'smug_coin_rain', owner, heroIdx, zoneSlot: -1, duration: 1400 });
     };
     socket.on('smug_coin_save', onSmugCoinSave);
     const onDivineRainStart = ({ turn }) => {

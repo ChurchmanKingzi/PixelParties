@@ -30,7 +30,7 @@ const KANAELE = [
 const TABELLEN_KANAELE = [
   ['onWillyLeprechaun', 'ev_willy_leprechaun'], ['onAlleriaSpiderRedirect', 'ev_alleria_spider_redirect'], ['onPusherFling', 'ev_pusher_fling'],
   ['onBaihuPetrify', 'ev_baihu_petrify'], ['onCardinalBeastWin', 'ev_cardinal_beast_win'], ['onCooldinTerraform', 'ev_cooldin_terraform'],
-  ['onBigGwenClockActivation', 'ev_big_gwen_clock'], ['onTempesteRainStart', 'ev_tempeste_rain_start'], ['onSmugCoinSave', 'ev_smug_coin_save'],
+  ['onBigGwenClockActivation', 'ev_big_gwen_clock'], ['onTempesteRainStart', 'ev_tempeste_rain_start'],
   ['onTearsOfCreation', 'ev_tears_of_creation'], ['onHandSteal', 'ev_hand_steal'], ['onCloakVanish', 'ev_cloak_vanish'], ['onSkullBurst', 'ev_skull_burst'],
   ['onGuardianAngel', 'ev_guardian_angel'], ['onChaosScreen', 'ev_chaos_screen'], ['onBrackleCatapult', 'ev_catapult_fire'],
 ];
