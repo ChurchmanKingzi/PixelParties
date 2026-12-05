@@ -37343,7 +37343,7 @@ function IdentityPileCard({ traegerCard, identityCard, nutzbar = false, onActiva
  * NAMEN abgehakt, und bei zwei Prototypes traf es die falsche Karte
  * (Als Befund 22.8.). Die Sortierung fuehrt den Index deshalb mit.
  */
-function PileSearchModal({ title, cards, onClose, preserveOrder = false, ownerLetheStamps = null, entries = null, onActivate = null, rarities = null }) {
+function PileSearchModal({ title, cards, onClose, preserveOrder = false, eingangsfolge = false, ownerLetheStamps = null, entries = null, onActivate = null, rarities = null }) {
   const [filter, setFilter] = useState('');
   const TYPE_ORDER = ['Hero', 'Creature', 'Spell', 'Attack', 'Artifact', 'Ability', 'Potion', 'Ascended Hero', 'Token'];
   const sorted = useMemo(() => {
@@ -37354,6 +37354,9 @@ function PileSearchModal({ title, cards, onClose, preserveOrder = false, ownerLe
     // reordering, duplicates kept as-is.
     const mit = (cards || []).map((name, idx) => ({ name, idx }));
     if (preserveOrder) return mit.reverse();
+    // `eingangsfolge` (Ablage/Gelöschte, Al 5.12.2026: „NICHT alphabetisch, sondern in der Reihenfolge, in der die Karten hineinkamen"): Stapel-Reihenfolge
+    // unverändert — die Stapel wachsen hinten (push), die zuerst hineingekommene Karte steht also vorne links, die jüngste hinten.
+    if (eingangsfolge) return mit;
     return mit.sort((x, y) => {
       const ca = CARDS_BY_NAME[x.name], cb = CARDS_BY_NAME[y.name];
       const ta = TYPE_ORDER.indexOf(ca?.cardType || '');
@@ -37361,7 +37364,7 @@ function PileSearchModal({ title, cards, onClose, preserveOrder = false, ownerLe
       if (ta !== tb) return ta - tb;
       return x.name.localeCompare(y.name);
     });
-  }, [cards, preserveOrder]);
+  }, [cards, preserveOrder, eingangsfolge]);
   const trimmed = filter.trim().toLowerCase();
   const filtered = trimmed
     ? sorted.filter(e => e.name.toLowerCase().includes(trimmed))
@@ -63409,6 +63412,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           title={pileViewer.title}
           cards={pileViewer.cards || []}
           preserveOrder={pileViewer.preserveOrder}
+          eingangsfolge={!!pileViewer.pile}
           ownerLetheStamps={pileViewer.ownerIdx != null && pileViewer.pile
             ? (gameState.players?.[pileViewer.ownerIdx]?.letheStamps?.[pileViewer.pile] || null)
             : null}
