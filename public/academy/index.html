@@ -100,6 +100,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.tabs button.on{border-color:var(--gold);color:var(--gold)}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
 .pcard{display:flex;gap:8px;align-items:center;padding:4px 6px}.pcard canvas{width:48px;height:48px;image-rendering:pixelated;background:#12101f;border:2px solid var(--edge);flex:0 0 auto}
+.pgift{display:flex;gap:8px;align-items:center;padding:1px 0}.pgift .ppx{flex:0 0 auto;image-rendering:pixelated}
 .pcard b{display:block;font-weight:400;line-height:1}.pcard small{color:var(--dim);font-size:16px;line-height:1}
 .bar{height:8px;background:#08060c;border:2px solid var(--edge);margin:3px 0}.bar i{display:block;height:100%;background:var(--gold)}
 .det{display:grid;gap:6px}.det h3,.hh{font-family:var(--title);font-size:13px;letter-spacing:.08em;color:var(--gold);margin:8px 0 2px;font-weight:400}
@@ -68715,6 +68716,8 @@ function peoplePanel(sel, draw){
     if (met(sel)) h += '<div class="hh">DECK</div>';
     if (met(sel) && S.flags['deck_known_' + sel] && p.deck) h += '<div><b>' + esc(p.deck.name) + '</b></div><div class="note">Heroes: ' + esc(p.deck.heroes.join(', ')) + '</div>' + p.deck.key.map(k => '<div class="eff"><b>' + esc(k[0]) + '</b>: ' + esc(k[1]) + '</div>').join('');
     else if (met(sel)) h += '<div class="note">You do not know what ' + esc(callName(sel)) + ' plays yet. Ask, or guess from the clues.</div>';
+    const gk = met(sel) && window.PPGifts && window.PPSPR ? window.PPGifts.knownFor(sel) : [];   // Geschenke, von denen Rowan weiß, dass sie ihr gefallen würden
+    if (gk.length) h += '<div class="hh">GIFTS THEY WOULD LIKE</div>' + gk.map(gid => { const g = window.PPSPR.gifts[gid], n = (S.items || {})[g.name] || 0; return '<div class="pgift">' + window.PPSPR.svg(g.px, 2) + '<span>' + esc(g.name) + (n ? ' <span class="note">· you have ' + n + '</span>' : '') + '</span></div>'; }).join('');
     const bonds = p.bonds.filter(b => knowsRel(sel, b.w) && DATA.people[b.w]);
     if (met(sel)) h += '<div class="hh">RELATIONSHIPS YOU KNOW OF</div>' + (bonds.length ? bonds.map(b => '<div>' + esc(met(b.w) ? shownName(b.w) : aliasName(b.w)) + ' — ' + esc(bondLabel(b)) + '</div>').join('') : '<div class="note">Nothing yet.</div>');
     h += '</div>'; body.innerHTML = h;
@@ -68845,5 +68848,6 @@ function askName(){
 <script src="sprites-gifts-1.js"></script>
 <script src="sprites-gifts-2.js"></script>
 <script src="sprites-gifts-3.js"></script>
+<script src="gift-hints.js"></script>
 
 </body></html>
