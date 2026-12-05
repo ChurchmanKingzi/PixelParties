@@ -514,15 +514,20 @@ const followerIds = () => following().map(id => (W.cast[id] && W.cast[id].sprite
 async function talkTo(o){
   if (busy) return;
   const sprite = o.sprite;
+  // Steht die Person an einem anderen Ort, geht Rowan erst dorthin (mit Ankunftsszene, z. B. der Einführung eines neuen
+  // Bereichs). Dann betritt sie die Bühne erst danach – sonst stünde sie zu Beginn kurz da, verschwände für die Ankunftsszene
+  // und käme erst danach wieder.
+  const walk = !!(o.at && o.at !== S.location && !o.free);
   await conversation(async () => {
     let alone = false;
-    if (o.at && o.at !== S.location && !o.free) {
+    if (walk) {
       await travel(o.at, undefined, true);
       // Wer zu Fuß ankommt, erlebt zuerst die Ankunftsszene des Ortes; Szenen mit "alone" stehen für sich (danach spricht man die Person erneut an).
       const arr = arriveScene(); if (arr) { await playScene(arr, true); alone = !!(STORY.scenes[arr] && STORY.scenes[arr].alone); }
+      if (!alone && sprite) { convKeep.add(sprite); addActor(sprite); }
     }
     if (!alone && o.scene && cmpCond(S, o.when)) await playScene(o.scene, true);
-  }, [sprite], o.free ? S.location : (o.at || S.location));
+  }, walk ? [] : [sprite], o.free ? S.location : (o.at || S.location));
 }
 async function talkFollower(id){
   if (busy) return; const sc = DATA.followers[id]; if (!sc) return;
