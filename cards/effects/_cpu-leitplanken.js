@@ -54,6 +54,7 @@
 //    'kreaturEffekt'  aktiver Effekt einer eigenen Kreatur (`inst`)
 //    'heldEffekt'     Helden-Effekt (`heroIdx`)
 //    'trank'          Trank aus der Hand (Main Phase)
+//    'faehigkeit'     frei aktivierbare Fähigkeit (`heroIdx`, Main Phase)
 //
 //  Vetos und Vorränge wirken im echten Zug UND in den MCTS-Rollouts, damit
 //  die Simulation dieselbe Reihenfolge spielt wie der echte Zug. Prompt-
@@ -67,6 +68,7 @@ const LEITPLANKEN = [
   require('./_leitplanke-guardian-beasts'),
   require('./_leitplanke-kristalle'),
   require('./_leitplanke-cute-phoenix'),
+  require('./_leitplanke-elven-leader'),
 ];
 
 let _abschalter = null;
