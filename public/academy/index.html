@@ -31127,9 +31127,11 @@ scene("pl_board", {
 });
 
 // Der Bildschirm in Dome d: in den Pausen die Paarungen dieses Domes, die gerade noch spielen (aus PL_TABLE, SEATS und der Uhrzeit;
-// Namen nur für bekannte Figuren, sonst die Beschreibung), sobald alles fertig ist die ausgehängten Paarungen der nächsten Runde,
-// sonst passende Standzeilen (vor dem Aufruf, nach den Placements, an anderen Tagen).
-const SCR_LINE = (s, e) => "Table " + WORDS(TNUM(e.t)) + ": " + NM(s, e.g[0]) + " v. " + NM(s, e.g[1]);
+// immer mit vollem Namen wie im Register, auch für Figuren, die Rowan noch nicht kennt: die Anzeige kennt sie), sobald alles fertig
+// ist die ausgehängten Paarungen der nächsten Runde, sonst passende Standzeilen (vor dem Aufruf, nach den Placements, an anderen Tagen).
+const REG = { anni: "Anneliese Brandt", rowan: "Rowan Vance" };
+const BOARD_NM = (id) => REG[id] || ((FN[id] || id) + (SUR[id] ? " " + SUR[id] : ""));
+const SCR_LINE = (s, e) => "Table " + WORDS(TNUM(e.t)) + ": " + BOARD_NM(e.g[0]) + " v. " + BOARD_NM(e.g[1]);
 const SCR_LIST = (s, d) => { const ph = PL_PH(s), r = RN(s);
   if (s.day !== 1 || !/^p[123]$/.test(ph)) return [];
   const live = LIVE_IN(s, r, d); if (live.length) return live.map(e => SCR_LINE(s, e));
