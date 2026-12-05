@@ -5349,6 +5349,28 @@ const ZONE_ANIM_SFX = {
     { name: 'ping',      opts: { rate: 2.8, volume: 0.18, delay: 720, category: null, dedupe: 0 } },
     { name: 'ping',      opts: { rate: 3.2, volume: 0.15, delay: 900, category: null, dedupe: 0 } },
   ],
+  // Gathering Storm (rote Sturmblitze): Donner beim Aufzug der Wolke, je Einschlag `elem_lightning` (tiefer = bedrohlicher), Nachgrollen.
+  // Mehrere Ziele zugleich → gleiche Zeitpunkte; dedupe faltet sie zu EINEM Klang je Einschlag zusammen.
+  gathering_storm_bolt: [
+    { name: 'weather_thunder', opts: { rate: 1.15, volume: 0.55, delay: 1, category: null, dedupe: 200 } },
+    { name: 'elem_lightning',  opts: { rate: 0.85, volume: 0.8, delay: 110, category: null, dedupe: 60 } },
+    { name: 'elem_lightning',  opts: { rate: 0.95, volume: 0.75, delay: 230, category: null, dedupe: 60 } },
+    { name: 'elem_lightning',  opts: { rate: 0.8, volume: 0.8, delay: 350, category: null, dedupe: 60 } },
+    { name: 'heavy_impact',    opts: { rate: 1.3, volume: 0.35, delay: 360, category: null, dedupe: 120 } },
+  ],
+  // … verdoppelt durch The White Eye: tiefer, lauter, das Auge öffnet sich (dunkles Anschwellen), sechs Einschläge, Hauptblitz mit schwerem Aufprall und langem Grollen.
+  gathering_storm_bolt_eye: [
+    { name: 'weather_thunder', opts: { rate: 0.8, volume: 0.8, delay: 1, category: null, dedupe: 200 } },
+    { name: 'elem_dark',       opts: { rate: 0.7, volume: 0.6, delay: 140, category: null, dedupe: 200 } },
+    { name: 'elem_lightning',  opts: { rate: 0.8, volume: 0.75, delay: 220, category: null, dedupe: 60 } },
+    { name: 'elem_lightning',  opts: { rate: 0.9, volume: 0.7, delay: 305, category: null, dedupe: 60 } },
+    { name: 'elem_lightning',  opts: { rate: 0.75, volume: 0.75, delay: 390, category: null, dedupe: 60 } },
+    { name: 'elem_lightning',  opts: { rate: 0.95, volume: 0.7, delay: 475, category: null, dedupe: 60 } },
+    { name: 'elem_lightning',  opts: { rate: 0.7, volume: 0.8, delay: 560, category: null, dedupe: 60 } },
+    { name: 'elem_lightning',  opts: { rate: 0.6, volume: 1.0, delay: 640, category: null, dedupe: 60 } },
+    { name: 'heavy_impact',    opts: { rate: 0.8, volume: 0.7, delay: 650, category: null, dedupe: 120 } },
+    { name: 'weather_thunder', opts: { rate: 0.6, volume: 0.6, delay: 720, category: null, dedupe: 200 } },
+  ],
   // Tears of Creation: Traenen fliegen zu den Zielen
   ev_tears_of_creation: [
     { name: 'elem_water', opts: { rate: 1.4, volume: 0.5, delay: 0, category: null, dedupe: 250 } },
