@@ -27,10 +27,27 @@ function ppFx84Nominal(cv) {
   return { left: cx - w / 2, top: q.bottom - h, width: w, height: h, cx, cy: q.bottom - h / 2 };
 }
 
+/** Bindet den Nebel an die aktuelle Figur der Zone (`zone._ppFigurPlatz`) und hängt den Beobachter um. */
+function ppFx84Binde(geo) {
+  try {
+    const platz = geo.zoneEl && geo.zoneEl._ppFigurPlatz, cv = platz && platz.isConnected && platz.querySelector && platz.querySelector('canvas');
+    if (!cv || !(cv.width > 0)) return;
+    geo.cv = cv;
+    if (geo.beob) geo.beob.disconnect();
+    if (window.MutationObserver) {
+      geo.beob = new MutationObserver(() => ppFx84Folge(geo));
+      geo.beob.observe(platz, { attributes: true, attributeFilter: ['style'] });
+      geo.beob.observe(cv, { attributes: true, attributeFilter: ['style'] });
+    }
+  } catch (e) { /* Figur weg */ }
+}
+
 /** Setzt die Nebel-Leinwand (`geo.huelle`) so, dass ihre Mitte auf der Mitte der Figur liegt (die Leinwand ist symmetrisch um die Figur gelegt: Rand M ringsum). Gemessen wird die Leinwand SELBST (abzüglich ihres eigenen `translate`) — kein Bezug auf eine Startmessung, damit Mount-Verzug und Startlage der Figur nichts verschieben. */
 function ppFx84Folge(geo) {
   const h = geo.huelle;
-  if (!h || !geo.cv || !geo.cv.isConnected) return;
+  if (!h) return;
+  if (!geo.cv || !geo.cv.isConnected) ppFx84Binde(geo);   // Figur neu gemountet (Zustandsabgleich nach dem Treffer, Tod, Neuaufbau): an die neue Figur binden, sonst bliebe der Nebel mitten im Ausfall stehen
+  if (!geo.cv || !geo.cv.isConnected) return;
   if (!h.isConnected) { if (geo.beob) { geo.beob.disconnect(); geo.beob = null; } return; }
   try {
     const q = ppFx84Nominal(geo.cv), r = h.getBoundingClientRect();
@@ -68,14 +85,8 @@ function ppFx84Geom(props) {
   };
   props.__fx84 = geo;
   // Beobachter: das Rammen (app-fx-27) schreibt `translate` am Platz und `scale` am Canvas — der Nebel folgt im selben Augenblick (Mikroaufgabe vor dem Zeichnen), ohne eigenen Takt.
-  try {
-    const platz = props.zoneEl && props.zoneEl._ppFigurPlatz;
-    if (cv && platz && window.MutationObserver) {
-      geo.beob = new MutationObserver(() => ppFx84Folge(geo));
-      geo.beob.observe(platz, { attributes: true, attributeFilter: ['style'] });
-      geo.beob.observe(cv, { attributes: true, attributeFilter: ['style'] });
-    }
-  } catch (e) { geo.beob = null; }
+  geo.zoneEl = props.zoneEl || null;
+  if (cv) ppFx84Binde(geo);
   return geo;
 }
 
