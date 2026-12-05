@@ -1,0 +1,31 @@
+{
+ "name": "ed",
+ "sheet": "ed.png",
+ "frameWidth": 24,
+ "frameHeight": 32,
+ "frames": 8,
+ "layout": "horizontal",
+ "axisX": 12.0,
+ "directions": [
+  "S",
+  "SE",
+  "E",
+  "NE",
+  "N",
+  "NW",
+  "W",
+  "SW"
+ ],
+ "directionNames": {
+  "S": "vorne",
+  "SE": "vorne-rechts",
+  "E": "rechts",
+  "NE": "hinten-rechts",
+  "N": "hinten",
+  "NW": "hinten-links",
+  "W": "links",
+  "SW": "vorne-links"
+ },
+ "degreesPerFrame": 45,
+ "note": "Richtung = wohin er schaut; S = zur Kamera (Original-Frame ed.png, 19x32, links 1, rechts 4 leere Spalten). Reihenfolge = Drehung im Kreis. Overworld-Sprite, Drehachse x=12."
+}
