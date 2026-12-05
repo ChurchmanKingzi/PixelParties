@@ -31,7 +31,7 @@
   // Farbrampen (jung → alt) je Art und Tageszeit d/k/n; alles Palettenfarben
   const RAMP = {
     smoke: { d: ['#929292', '#b9b9b9', '#e6e6e6'], k: ['#7e7d9b', '#c5b7a0', '#f0bfbc'], n: ['#59606e', '#3e3e51', '#282834'] },
-    steam: { d: ['#ffffff', '#e5f5fa', '#d2d2db'], k: ['#fff8e8', '#f7e0b5', '#ebdcc1'], n: ['#9ba3ca', '#7e7d9b', '#59606e'] },
+    steam: { d: ['#ffffff', '#e5f5fa', '#d2d2db'], k: ['#fff8e8', '#f7e0b5', '#ebdcc1'], n: ['#b4cff8', '#9ba3ca', '#7e7d9b'] },
     steamIn: { d: ['#fff8e8', '#ebdcc1', '#e2d8cb'], k: ['#fff8e8', '#f7e0b5', '#ebdcc1'], n: ['#ebdcc1', '#ccb799', '#a89370'] },
     hearth: { d: ['#886c44', '#6b4a2a', '#4a2a10'], k: ['#886c44', '#6b4a2a', '#4a2a10'], n: ['#886c44', '#6b4a2a', '#4a2a10'] },
     plume: { d: ['#e5f5fa', '#b3d8f9', '#7bbeea'], k: ['#f0bfbc', '#c5b7a0', '#7e7d9b'], n: ['#405f8c', '#2b457e', '#223962'] },
@@ -42,8 +42,8 @@
   // Voreinstellungen je Art: rate (Teilchen je Takt), rise/wind (Pixel je Takt), life (Takte), size (größte Form 0–5)
   const KIND = {
     smoke: { rate: .22, rise: .42, wind: .16, life: 64, size: 4, sway: .25 },
-    steam: { rate: .45, rise: .5, wind: .03, life: 40, size: 2, sway: .7 },
-    plume: { rate: .16, rise: .1, wind: .1, life: 120, size: 2, sway: .1 },
+    steam: { rate: .09, rise: .5, wind: .03, life: 40, size: 2, sway: .7 },
+    plume: { rate: .22, rise: .11, wind: .1, life: 120, size: 3, sway: .1 },
     fire: { rate: .3, rise: .55, wind: .1, life: 56, size: 4, sway: .3 }
   };
   const vol = (x, y, o) => Object.assign({ t: 'plume', x, y, far: 1 }, o || {});
@@ -64,7 +64,7 @@
     infirmary: { clocks: [{ x: 272, y: 68, m: 4, h: 2, hub: RED, col: ['#222222', '#141414', '#141414'] }] },
     infirmary_ward: { clocks: [{ x: 328, y: 92, m: 4, h: 2, hub: RED, col: ['#1a1a2e', '#12101f', '#1a1a2e'] }] },
     keeper_cottage: { clocks: [{ x: 392, y: 103, m: 7, h: 4, hub: RED, col: ['#12101f', '#222222', '#222222'] }],
-      em: [{ t: 'steam', x: 410, y: 172, in: 1, rate: .35, size: 1 }] },
+      em: [{ t: 'steam', x: 410, y: 172, in: 1, rate: .1, size: 1 }] },
     quad: { clocks: [{ x: 301, y: 77, m: 13, h: 8, wh: 2, sec: 14, secCol: '#784437', col: ['#282834', '#282834', '#535353'] }],
       em: [vol(472, 45)] },
     rare_common_room: { clocks: [{ x: 208, y: 96, m: 5, h: 3, hub: RED, col: ['#282834', '#222222', '#282834'] }] },
@@ -73,10 +73,10 @@
     rooftop_garden: { clocks: [{ x: 365, y: 96, m: 4, h: 2, col: ['#393123', '#222222', '#c5b7a0'] }] },
     pawn_shop: { clocks: [{ x: 236, y: 107, m: 3, h: 2, col: ['#141414'], occ: [[235, 100, 235, 114]] }] },
     // ── Fähre ──
-    ferry_dock: { em: [vol(518, 41), { t: 'smoke', x: 12, y: 15, w: 16, far: 1, wind: .28, rise: .3, rate: .3, life: 80, size: 5 }] },
+    ferry_dock: { em: [vol(518, 41), { t: 'smoke', x: 14, y: 17, w: 18, far: 1, wind: .45, rise: .1, rate: .3, life: 90, size: 5 }] },
     ferry_deck: { em: [vol(524, 85)] },
-    ferry_bridge: { em: [vol(525, 88, { size: 3, rate: .14 })] },
-    ferry_lounge: { em: [{ t: 'steam', x: 490, y: 116, in: 1, rate: .25, life: 28, size: 1 }] },
+    ferry_bridge: { em: [vol(525, 88, { size: 4, rate: .28 })] },
+    ferry_lounge: { em: [{ t: 'steam', x: 490, y: 116, in: 1, rate: .08, life: 30, size: 1 }] },
     ferry_stern: { wake: [{ ax: 310.5, ay: 138, by: 174, hw: 60, aw: 4,
       occ: [[200, 149, 420, 150], [200, 161, 420, 162], [266, 149, 266, 176], [367, 149, 367, 176], [307, 100, 308, 168]],
       foam: [288, 164, 300, 169], sea: [330, 141, 400, 147] }] },
@@ -85,33 +85,33 @@
     fish_market: { em: [vol(345, 56)] },
     harbor: { em: [vol(497, 21)] },
     orchard: { em: [vol(87, 25)] },
-    rare_hall_green: { em: [vol(193, 38, { size: 3 })] },
+    rare_hall_green: { em: [vol(193, 38, { size: 4 })] },
     trial_domes_plaza: { em: [vol(124, 37)] },
     workshops_green: { em: [vol(473, 36), { t: 'smoke', x: 574, y: 45, w: 3, far: 1, rate: .16, size: 3 }] },
     campus_south_walk: { em: [{ t: 'smoke', x: 117, y: 28, w: 2, far: 1, rate: .14, rise: .3, size: 3 }] },
     lighthouse: { em: [{ t: 'smoke', x: 507, y: 157, far: 1, rate: .1, rise: .22, wind: .12, life: 50, size: 2 }] },
     // ── Küchen, Kessel, Töpfe ──
     commons_kitchen: { em: [{ t: 'steam', x: 216, y: 148, w: 6, in: 1, life: 46 }, { t: 'steam', x: 472, y: 176, w: 8, in: 1 }] },
-    chuck_workshop: { em: [{ t: 'steam', x: 552, y: 126, in: 1, rate: .3, wind: -.06, size: 1, life: 30 }] },
-    cafe: { em: [{ t: 'steam', x: 262, y: 139, in: 1, rate: .2, life: 22, size: 1 }] },
+    chuck_workshop: { em: [{ t: 'steam', x: 552, y: 126, in: 1, rate: .1, wind: -.05, size: 1, life: 32 }] },
+    cafe: { em: [{ t: 'steam', x: 262, y: 139, in: 1, rate: .07, life: 26, size: 1 }] },
     // ── Feuer ──
     inn: { em: [{ t: 'fire', x: 368, y: 192, w: 6, rate: .22, rise: .4, wind: 0, life: 40, size: 2, clip: [338, 170, 398, 200], sparks: 1, ramp: 'hearth' }] },
-    night_market: { tod: 'n', em: [{ t: 'fire', x: 411, y: 175, w: 3, rate: .2, rise: .4, wind: .08, life: 46, size: 3, sparks: 1 }] },
+    night_market: { tod: 'n', em: [{ t: 'fire', x: 411, y: 175, w: 3, rate: .2, rise: .4, wind: .08, life: 46, size: 2, sparks: 1, ramp: 'hearth' }] },
     bonfire_pit: { em: [{ t: 'fire', x: 345, y: 214, w: 8, when: 'n', rate: .4, rise: .6, wind: .14, life: 70, size: 5, sparks: 2 }] },
     campsite: { em: [{ t: 'fire', x: 265, y: 222, w: 4, when: 'n', rate: .26, rise: .45, wind: .12, life: 56, size: 3, sparks: 1 }] },
     // ── Heiße Quellen, Bad, Kratersee, Wasserfall ──
     hot_springs: { em: [
-      { t: 'steam', x: 88, y: 262, w: 150, h: 14, rate: .5, life: 34, size: 3, rise: .4 },
-      { t: 'steam', x: 205, y: 236, w: 130, h: 10, rate: .4, life: 30, size: 3, rise: .34 },
-      { t: 'steam', x: 320, y: 211, w: 110, h: 7, rate: .3, life: 26, size: 2, rise: .28 },
-      { t: 'steam', x: 425, y: 192, w: 80, h: 5, rate: .22, life: 22, size: 2, rise: .22 }] },
+      { t: 'steam', x: 88, y: 262, w: 150, h: 14, rate: .14, life: 44, size: 4, rise: .5 },
+      { t: 'steam', x: 205, y: 236, w: 130, h: 10, rate: .12, life: 40, size: 3, rise: .42 },
+      { t: 'steam', x: 320, y: 211, w: 110, h: 7, rate: .1, life: 36, size: 2, rise: .34 },
+      { t: 'steam', x: 425, y: 192, w: 80, h: 5, rate: .08, life: 32, size: 1, rise: .26 }] },
     spa: { em: [
-      { t: 'steam', x: 150, y: 262, w: 200, h: 80, in: 1, rate: .6, life: 34, size: 3, rise: .36 },
-      { t: 'steam', x: 506, y: 178, w: 30, h: 3, in: 1, rate: .12, life: 22 },
-      { t: 'steam', x: 560, y: 188, w: 40, h: 4, in: 1, rate: .14, life: 24 },
-      { t: 'steam', x: 622, y: 226, w: 30, h: 5, in: 1, rate: .14, life: 26, size: 3 }] },
+      { t: 'steam', x: 150, y: 262, w: 200, h: 80, in: 1, rate: .2, life: 44, size: 4, rise: .45 },
+      { t: 'steam', x: 506, y: 178, w: 30, h: 3, in: 1, rate: .06, life: 30 },
+      { t: 'steam', x: 560, y: 188, w: 40, h: 4, in: 1, rate: .07, life: 32 },
+      { t: 'steam', x: 622, y: 226, w: 30, h: 5, in: 1, rate: .07, life: 36, size: 3 }] },
     volcano_rim: { em: [
-      { t: 'steam', x: 322, y: 212, w: 100, h: 9, rate: .4, life: 34, size: 3, rise: .3, wind: .06 },
+      { t: 'steam', x: 322, y: 212, w: 100, h: 9, rate: .14, life: 40, size: 3, rise: .4, wind: .04 },
       { t: 'smoke', x: 295, y: 206, w: 3, rate: .16, rise: .34, wind: .06, life: 70, size: 3 },
       { t: 'smoke', x: 356, y: 207, w: 3, rate: .14, rise: .3, wind: .06, life: 64, size: 3 }] }
   };
@@ -200,7 +200,16 @@
     [[-1, 1], [-2, 2], [-2, 2], [-2, 2], [-1, 1]],
     [[-1, 1], [-2, 2], [-3, 3], [-3, 3], [-3, 3], [-2, 2], [-1, 1]]
   ];
+  // Dampf: kein Teilchen, sondern ein Faden — ein Stück einer geschwungenen Bahn, das an ihr hochwandert, sich kräuselt
+  // und an beiden Enden über das Raster ausdünnt (wie die gemalten Dampffahnen der Bilder).
+  function spawnWisp(e, k) {
+    const sz = e.size != null ? e.size : k.size;
+    cur.wisps.push({ e, k, x: Math.round(e.x + ((e.w || 0) ? (Math.random() - .5) * e.w : 0)), y: Math.round(e.y + ((e.h || 0) ? (Math.random() - .5) * e.h : 0)),
+      a: 0, life: Math.round((e.life || k.life) * (.8 + Math.random() * .4)), len: 5 + sz * 3 + Math.floor(Math.random() * (3 + sz * 2)),
+      amp: .8 + sz * .5 + Math.random() * .8, ph: Math.random() * 6.28, fq: .22 + Math.random() * .12, s: .8 + Math.random() * .4 });
+  }
   function spawn(e, k) {
+    if (e.t === 'steam') { spawnWisp(e, k); return; }
     const p = { e, k, x: e.x + ((e.w || 0) ? (Math.random() - .5) * e.w : 0), y: e.y + ((e.h || 0) ? (Math.random() - .5) * e.h : 0),
       a: 0, life: Math.round((e.life || k.life) * (.75 + Math.random() * .5)), ph: Math.random() * 6.28, s: .7 + Math.random() * .6,
       top: Math.random() < .6 ? (e.size != null ? e.size : k.size) : Math.max(0, (e.size != null ? e.size : k.size) - 1) };
@@ -221,6 +230,8 @@
       p.y -= rise * (1 - .45 * f);
       p.x += wind * (.4 + 1.3 * f) + Math.sin(p.ph + p.a * .22) * k.sway * .35;
     }
+    const Wp = cur.wisps;
+    for (let i = Wp.length - 1; i >= 0; i--) { if (++Wp[i].a >= Wp[i].life) Wp.splice(i, 1); }
     const Q = cur.sparks;
     for (let i = Q.length - 1; i >= 0; i--) { const q = Q[i]; q.a++; if (q.a >= q.life) { Q.splice(i, 1); continue; } q.x += q.vx; q.y += q.vy; q.vy *= .9; }
   }
@@ -233,8 +244,8 @@
       const ci = Math.min(ramp.length - 1, Math.floor(f * 1.15 * ramp.length)), c0 = ramp[ci], c1 = ramp[Math.min(ramp.length - 1, ci + 1)];
       const si = Math.min(p.top, Math.floor(f * 2.6 * (p.top + 1))), sh = SHAPE[si], oy = -(sh.length >> 1);
       // Auflösen: junge Teilchen dicht, danach dünnt das Bayer-Raster sie aus (Dampf und ferner Rauch von Anfang an leicht)
-      const wispy = e.t === 'plume' || e.t === 'steam', t0 = wispy ? .25 : .45;
-      const thr = f < t0 ? (wispy ? 3 : 0) : Math.min(15, Math.floor((f - t0) / (1 - t0) * 13) + (wispy ? 3 : 0));
+      const wispy = e.t === 'plume', t0 = wispy ? .3 : .45, b0 = wispy ? 2 : 0;
+      const thr = f < t0 ? b0 : Math.min(15, Math.floor((f - t0) / (1 - t0) * (15 - b0)) + b0);
       const cx = Math.round(p.x), cy = Math.round(p.y), cl = e.clip;
       for (let r = 0; r < sh.length; r++) {
         const y = cy + oy + r; if (y < 0 || y >= H) continue;
@@ -245,6 +256,22 @@
           if (e.far && !far[y * W + x]) continue;
           g.fillStyle = (r === sh.length - 1 && sh.length > 2) || (x === cx + sh[r][1] && sh.length > 3 && r > 0) ? c1 : c0;
           g.fillRect(x, y, 1, 1);
+        }
+      }
+    }
+    for (const w of cur.wisps) {
+      const e = w.e, k = w.k, f = w.a / w.life, ramp = RAMP[e.ramp || (e.in ? 'steamIn' : 'steam')][tod];
+      const rise = (e.rise != null ? e.rise : k.rise) * w.s, wind = e.wind != null ? e.wind : k.wind, off = w.a * rise;
+      const life = f < .15 ? f / .15 : 1 - (f - .15) / .85;            // erscheint rasch, vergeht langsam
+      for (let i = 0; i < w.len; i++) {
+        const hh = off + i, y = Math.round(w.y - hh); if (y < 0 || y >= H) continue;
+        const v = Math.sin(Math.PI * (i + .5) / w.len) * life;         // Mitte des Fadens am dichtesten
+        const x = Math.round(w.x + wind * hh * 2 + w.amp * Math.sin(w.ph + hh * w.fq + w.a * .04) * Math.min(1, hh / 6));
+        const wide = v > .75 && w.len > 9 ? 2 : 1;
+        for (let j = 0; j < wide; j++) {
+          const xx = x + j; if (xx < 0 || xx >= W) continue;
+          if ((B4[(y & 3) * 4 + (xx & 3)] + .5) / 16 > v * 1.25) continue;
+          g.fillStyle = v > .6 ? ramp[0] : ramp[1]; g.fillRect(xx, y, 1, 1);
         }
       }
     }
@@ -325,7 +352,7 @@
     ensureCanvas();
     if (!cur || cur.file !== file) {
       const tod = /_night$/.test(file) ? 'n' : /_dusk$/.test(file) ? 'k' : def.tod || 'd';
-      const c = cur = { name, file, tod, def, px: null, far: null, parts: [], sparks: [], key: '' };
+      const c = cur = { name, file, tod, def, px: null, far: null, parts: [], wisps: [], sparks: [], key: '' };
       g.clearRect(0, 0, W, H);
       (def.em || []).forEach(e => { e._acc = 0; });
       (def.wake || []).forEach(wakeInit);
@@ -342,6 +369,6 @@
     document.addEventListener('visibilitychange', sync);
     sync();
   }
-  window.ppBgAnim = { BG, sync, state: () => cur };   // für Prüfungen in der Konsole
+  window.ppBgAnim = { BG, sync, state: () => cur, running: () => !!timer, frame };   // für Prüfungen in der Konsole
   if (document.getElementById('conv')) init(); else document.addEventListener('DOMContentLoaded', init);
 })();
