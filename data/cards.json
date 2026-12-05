@@ -19877,7 +19877,7 @@
     "hp": null,
     "atk": null,
     "cost": null,
-    "effect": "Play this card immediately when a Hero is defeated.\nThat Hero cannot be healed or revived in any way for the rest of the game. Delete it and all cards in its Ability Zones.",
+    "effect": "Play this card immediately when a Hero is defeated.\nDelete that Hero and all cards in its Ability Zones.",
     "archetype": "",
     "setID": "PP MSGB",
     "banned": "",

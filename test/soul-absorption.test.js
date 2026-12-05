@@ -34,7 +34,7 @@ test('Skript-Vertrag und Kartentext', () => {
   const cd = require('../data/cards.json');
   const k = (cd.cards || cd).find(c => c.name === CARD);
   assert.equal(k.cardType, 'Spell'); assert.equal(k.subtype, 'Reaction'); assert.equal(k.level, 2);
-  assert.match(k.effect, /Delete it and all cards in its Ability Zones/);
+  assert.match(k.effect, /Delete that Hero and all cards in its Ability Zones/);
 });
 
 test('Besiegter GEGNERHELD: gelöscht samt Ability-Karten, Platz leer, Karte verbraucht', async () => {

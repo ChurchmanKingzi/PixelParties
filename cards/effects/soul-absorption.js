@@ -3,7 +3,7 @@
 //  CARD EFFECT: "Soul Absorption"
 //  Spell (Decay Magic Lv2, Reaction), PP MSGB
 //
-//  „Play this card immediately when a Hero is defeated. That Hero cannot be healed or revived in any way for the rest of the game. Delete it and all cards in its Ability Zones."
+//  „Play this card immediately when a Hero is defeated. Delete that Hero and all cards in its Ability Zones."
 //
 //  ── FENSTER ─────────────────────────────────────────────────────────────
 //  `isHeroDefeatWindowReaction` (v1490, wie Surprising Opportunity): läuft ganz vorn im Besiegen-Ablauf (`_runHeroDefeatSequence`), BEIDEN Seiten angeboten (Besitzer des fallenden Helden
