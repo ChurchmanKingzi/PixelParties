@@ -11881,6 +11881,136 @@ const SmugCoinRegenEffekt = (() => {
   return ppSzene(malen, ENDE + 40, vorbereiten, { radius: (p) => [Math.max(80, (p.w || 64) * 0.75), (p.h || 90) * 0.5 + 110], z: 10200 });
 })();
 
+// ═════════════════════════════════════════════════════════════════
+//  Gathering Storm: rote Sturmblitze (`gathering_storm_bolt`, mit „The White Eye" verdoppelt: `gathering_storm_bolt_eye`) — PIXELART
+//  Wunsch Al (5.12.2026): „rote Blitze, die die Ziele treffen, und gefährlich wirken"; ist der Schaden durch The White Eye verdoppelt, extremer.
+//  Über dem Ziel ballt sich eine schwarz-violette Gewitterwolke (Dither ein), das Ziel dunkelt rötlich ab. Gezackte rote Blitze (dunkelroter Rand,
+//  roter Leib, weiß-rosa Kern, Seitenäste) schlagen gestaffelt ein, jeder flackert hart (an/aus/an in Bildschritten) und klingt dunkelrot aus;
+//  am Einschlag Kreuzfunkel, roter Druckring und fliegende Funken, der Kartenrahmen blinkt rot, die Wolke leuchtet von unten rot auf.
+//  Extrem (White Eye): größere Wolke, in ihr öffnet sich ein weißes Auge mit rotem Blick, sechs Blitze statt drei, dicker, mit mehr Ästen,
+//  zum Schluss ein Hauptblitz aus dem Auge (doppelte Dicke) mit Doppelring; kriechende Blitzadern in der Wolke.
+//  Rasterzelle = Hero-Pixel (ppSzene). Klang: ZONE_ANIM_SFX (Donnergrollen zum Aufzug, je Einschlag `elem_lightning`, Nachgrollen).
+// ═════════════════════════════════════════════════════════════════
+function ppGewitterBlitze(extrem) {
+  const [DUNKEL, ROT, HELL, ROSA, WEISS, ORANGE, GELB] = ['#5b0102', '#c80000', '#ff1a1a', '#ff6666', '#ffffff', '#ff7d00', '#fad54a'].map(ppHex);
+  const [W0, W1, W2, W3] = ['#12101f', '#1a0a3a', '#2b0b47', '#3a0000'].map(ppHex);
+  const [AUGE_W, AUGE_G, PUPILLE] = ['#ffffff', '#e5edfa', '#000000'].map(ppHex);
+  const ENDE = extrem ? 1250 : 820;
+  const OBEN = extrem ? 230 : 170;                      // Bildschirmpixel über der Karte (Platz für Wolke und Blitzbahn)
+  const zufall = (a, b) => a + Math.random() * (b - a);
+  // Zackenpfad von (x0, y0) nach (x1, y1): Segmente ~5–9 Rasterpixel, seitlicher Ausschlag, zum Ziel hin schmaler.
+  const zacken = (x0, y0, x1, y1, aus) => {
+    const n = Math.max(3, Math.round(Math.hypot(x1 - x0, y1 - y0) / zufall(5, 9)));
+    const pts = [[x0, y0]];
+    for (let k = 1; k < n; k++) { const f = k / n; pts.push([Math.round(x0 + (x1 - x0) * f + (1 - f * 0.7) * zufall(-aus, aus)), Math.round(y0 + (y1 - y0) * f)]); }
+    pts.push([Math.round(x1), Math.round(y1)]);
+    return pts;
+  };
+  const vorbereiten = (sz) => {
+    const wolkeY = Math.max(6, sz.cy - sz.hh - Math.round((OBEN * 0.62) / sz.S));
+    const wolkeRx = sz.hw * (extrem ? 1.9 : 1.45) + 4, wolkeRy = extrem ? 9 : 6;
+    const nB = extrem ? 11 : 7;
+    const bauschen = Array.from({ length: nB }, (_, i) => ({
+      x: sz.cx + ((i / (nB - 1)) * 2 - 1) * wolkeRx * 0.8 + zufall(-2, 2),
+      y: wolkeY + zufall(-wolkeRy * 0.5, wolkeRy * 0.3), rx: zufall(0.35, 0.55) * wolkeRx * (extrem ? 0.5 : 0.6), ry: wolkeRy * zufall(0.7, 1.1),
+    }));
+    const anzahl = extrem ? 6 : 3;
+    const blitze = Array.from({ length: anzahl }, (_, i) => {
+      const haupt = extrem && i === anzahl - 1;
+      const tx = haupt ? sz.cx : sz.cx + zufall(-0.75, 0.75) * sz.hw, ty = haupt ? sz.cy : sz.cy + zufall(-0.5, 0.4) * sz.hh;
+      const sx = haupt ? sz.cx : tx + zufall(-0.6, 0.6) * wolkeRx * 0.6;
+      const pfad = zacken(sx, wolkeY + (haupt ? 6 : 2), tx, ty, haupt ? 6 : 4);   // Hauptblitz unter dem Auge, damit es sichtbar bleibt
+      const aeste = [];
+      const nAst = (extrem ? 2 : 1) + (Math.random() < 0.5 ? 1 : 0) + (haupt ? 2 : 0);
+      for (let a = 0; a < nAst; a++) {
+        const k = 1 + Math.floor(Math.random() * Math.max(1, pfad.length - 3)), p = pfad[k], dir = Math.random() < 0.5 ? -1 : 1;
+        aeste.push(zacken(p[0], p[1], p[0] + dir * zufall(6, 14), p[1] + zufall(6, 14), 2));
+      }
+      const start = extrem ? (haupt ? 640 : 220 + i * 85 + zufall(-15, 15)) : 110 + i * 120 + zufall(-15, 15);
+      const funken = Array.from({ length: ppFxN(haupt ? 18 : extrem ? 10 : 7) }, () => {
+        const w = zufall(Math.PI * 1.05, Math.PI * 1.95) + (Math.random() < 0.3 ? Math.PI * 0.8 : 0);
+        const v = zufall(0.04, haupt ? 0.13 : 0.09);
+        return { vx: Math.cos(w) * v, vy: Math.sin(w) * v, c: [WEISS, ROSA, HELL, ORANGE, GELB][Math.floor(Math.random() * 5)] };
+      });
+      return { pfad, aeste, tx, ty, start: Math.round(start), haupt, dicke: haupt ? 2 : 1, funken };
+    });
+    const adern = extrem ? Array.from({ length: 4 }, () => {
+      const x0 = sz.cx + zufall(-0.9, 0.9) * wolkeRx * 0.7;
+      return { pfad: zacken(x0, wolkeY + zufall(-3, 3), x0 + zufall(-14, 14), wolkeY + zufall(-4, 4), 2), start: Math.round(zufall(150, 900)) };
+    }) : [];
+    return { wolkeY, wolkeRx, wolkeRy, bauschen, blitze, adern };
+  };
+  // Linienzug mit Dicke (Rasterpixel) — harte Segmente, keine Glättung.
+  const zug = (g, pts, c, a, d) => { for (let k = 0; k + 1 < pts.length; k++) g.line(pts[k][0], pts[k][1], pts[k + 1][0], pts[k + 1][1], c, a, d); };
+  const malen = (g, t, sz, T) => {
+    const { cx, cy, hw, hh } = sz;
+    const aus = t > ENDE - 220 ? Math.max(0, (ENDE - t) / 220) : 1;              // Ausklang: alles dithert weg
+    const auf = Math.min(1, t / 140);
+    // Wolke (zuerst, damit Blitze davor liegen)
+    const wa = auf * aus;
+    let wolkeLicht = 0;
+    for (const b of T.blitze) { const l = t - b.start; if (l >= 0 && l < 130 && Math.floor(l / 33) !== 1) wolkeLicht = Math.max(wolkeLicht, b.haupt ? 1 : 0.7); }
+    for (const b of T.bauschen) g.ellipse(b.x, b.y + 1, b.rx + 1, b.ry + 1, W0, wa);
+    for (const b of T.bauschen) g.ellipse(b.x, b.y, b.rx, b.ry, W1, wa);
+    for (const b of T.bauschen) g.ellipse(b.x - 1, b.y - Math.round(b.ry * 0.35), b.rx * 0.6, b.ry * 0.45, W2, wa);
+    if (wolkeLicht > 0) for (const b of T.bauschen) g.ellipse(b.x, b.y + Math.round(b.ry * 0.5), b.rx * 0.7, Math.max(1, b.ry * 0.35), wolkeLicht > 0.8 ? HELL : W3, wa * wolkeLicht);
+    // Kriechende Adern in der Wolke (extrem)
+    for (const d of T.adern) { const l = t - d.start; if (l >= 0 && l < 200 && Math.floor(l / 33) % 2 === 0) zug(g, d.pfad, ROSA, aus, 1); }
+    // Das Weiße Auge (extrem): öffnet sich 120–360 ms, starrt, schließt sich am Ende
+    if (extrem) {
+      const oeff = t < 120 ? 0 : t < 360 ? Math.round(((t - 120) / 240) * 4) / 4 : t > ENDE - 260 ? Math.max(0, Math.round(((ENDE - 60 - t) / 200) * 4) / 4) : 1;
+      if (oeff > 0) {
+        const ex = cx, ey = T.wolkeY, rx = 9, ry = Math.max(1, Math.round(4 * oeff));
+        g.ellipse(ex, ey, rx + 1, ry + 1, DUNKEL, 1);
+        g.ellipse(ex, ey, rx, ry, AUGE_G, 1);
+        g.ellipse(ex, ey - 1, rx - 1, Math.max(1, ry - 1), AUGE_W, 1);
+        if (oeff >= 0.5) {
+          const glut = t >= 560 && t < 700 && Math.floor(t / 33) % 2 === 0;
+          g.disc(ex, ey, Math.min(3, ry), glut ? HELL : ROT, 1);
+          g.disc(ex, ey, 1, glut ? WEISS : PUPILLE, 1);
+        }
+      }
+    }
+    // Abdunkeln des Ziels (rotes Dither), flackert mit den Einschlägen
+    const dunkelA = (extrem ? 0.38 : 0.24) * auf * aus;
+    g.rect(cx - hw, cy - hh, Math.round(hw * 2), Math.round(hh * 2), wolkeLicht > 0 ? DUNKEL : W0, wolkeLicht > 0 ? dunkelA * 1.4 : dunkelA);
+    // Blitze
+    for (const b of T.blitze) {
+      const l = t - b.start;
+      if (l < 0) continue;
+      const bild = Math.floor(l / 33);
+      const d = b.dicke + 1;
+      if (l < 200 && bild !== 2) {                       // an · an · AUS · an · an · …: hartes Flackern
+        const hellPhase = bild < 2;
+        zug(g, b.pfad, DUNKEL, 1, d + 2);
+        zug(g, b.pfad, hellPhase ? HELL : ROT, 1, d + 1);
+        zug(g, b.pfad, hellPhase ? WEISS : ROSA, 1, d);
+        for (const a of b.aeste) { zug(g, a, DUNKEL, 1, extrem ? 3 : 2); zug(g, a, hellPhase ? ROSA : ROT, 1, extrem ? 2 : 1); }
+      } else if (l >= 200 && l < 320) {                  // Nachglühen: dunkelrote Spur dithert weg
+        zug(g, b.pfad, ROT, (1 - (l - 200) / 120) * aus, Math.max(1, d - 1));
+      }
+      // Einschlag: Kreuzfunkel, Druckring(e), Funken, Rahmenblitz
+      if (l < 120) ppKreuzfunkel(g, b.tx - 1, b.ty - 1, [3, 5, 4, 2][Math.min(3, bild)] + (b.haupt ? 2 : 0), [WEISS, ROSA, HELL, ROT], 1);
+      if (l < 300) {
+        const r = 2 + l / (b.haupt ? 9 : 14);
+        g.band(b.tx, b.ty, r, r * 0.8, 1, bild % 2 ? ROT : HELL, 1 - l / 300);
+        if (b.haupt || extrem) g.band(b.tx, b.ty, r * 1.6, r * 1.3, 1, DUNKEL, 1 - l / 300);
+      }
+      if (l < 420) for (const f of b.funken) {
+        const fx = b.tx + f.vx * l, fy = b.ty + f.vy * l + 0.00008 * l * l;   // leichte Schwerkraft
+        g.rect(fx, fy, 1, 1, f.c, 1 - l / 420);
+      }
+      if (l < 165 && bild % 2 === 0) g.frame(cx - hw, cy - hh, Math.round(hw * 2), Math.round(hh * 2), b.haupt ? 2 : 1, bild === 0 ? HELL : ROT, 1);
+    }
+  };
+  return ppSzene(malen, ENDE + 40, vorbereiten, {
+    radius: (p) => [Math.max(90, (p.w || 64) * (extrem ? 1.15 : 0.9)), (p.h || 90) * 0.5 + OBEN],
+    z: 10200,
+  });
+}
+const GatheringStormBlitzEffekt = ppGewitterBlitze(false);
+const GatheringStormAugeEffekt = ppGewitterBlitze(true);
+
 const GoldenGateSparkleEffect = (() => {
   const ENDE = 1000, FADE_AB = 700;
   const vorbereiten = () => ({
@@ -21978,6 +22108,8 @@ const ANIM_REGISTRY = {
   golden_gate_gold: GoldenGateGoldEffect,
   golden_gate_sparkle: GoldenGateSparkleEffect,
   smug_coin_rain: SmugCoinRegenEffekt,
+  gathering_storm_bolt: GatheringStormBlitzEffekt,
+  gathering_storm_bolt_eye: GatheringStormAugeEffekt,
   tail_slap_hit: TailSlapHitEffect,
   udp_impact: UdpImpactGrossEffect,
   udp_land: UdpLandEffect,
@@ -49305,15 +49437,6 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       setTimeout(() => overlay.remove(), 900);
     };
     socket.on('flashbang_screen', onFlashbangScreen);
-    // ── Gathering Storm: per-target lightning strike SFX ──
-    // Server fires this alongside the electric_strike zone animation
-    // for each target hit by the storm's start-of-turn damage. Plays
-    // the lightning SFX at full volume (the ambient bolt rumbles use
-    // a much lower volume; THIS one is the "strike landed" punch).
-    const onGatheringStormStrike = () => {
-      if (window.playSFX) window.playSFX('elem_lightning', { dedupe: 80, category: 'effect' });
-    };
-    socket.on('gathering_storm_strike', onGatheringStormStrike);
     // ── Compulsory Body Swap: two ghost copies cross paths between heroes ──
     // Server broadcasts `body_swap_souls` with the two hero coords + a
     // duration; we paint a semi-transparent ghost portrait of each hero
@@ -54867,7 +54990,6 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('anti_magic_bubble', onAntiMagicBubble);
       socket.off('fireshield_corona', onFireshieldCorona);
       socket.off('flashbang_screen', onFlashbangScreen);
-      socket.off('gathering_storm_strike', onGatheringStormStrike);
       socket.off('body_swap_souls', onBodySwapSouls);
      
       socket.off('tempeste_rain_start', onTempesteRainStart);
