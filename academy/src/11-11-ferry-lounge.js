@@ -2391,6 +2391,7 @@ scene("table_inya_vs_gideon", {
     { label: "opt_5" },
     { say: "rowan", text: "\"Take your time, Inya. Don't hurry him, and don't hurry yourself.\"" },
     { say: "inya", text: "\"Take my time.\" A flicker of a smile. \"I'll try.\"" },
+    { flag: "told_inya_patience" },
     {
       add: { aff_inya: 1 }
     },
