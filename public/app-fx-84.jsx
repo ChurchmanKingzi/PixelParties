@@ -30,7 +30,7 @@ function ppFx84Nominal(cv) {
 /** Bindet den Nebel an die aktuelle Figur der Zone (`zone._ppFigurPlatz`) und hängt den Beobachter um. */
 function ppFx84Binde(geo) {
   try {
-    const platz = geo.zoneEl && geo.zoneEl._ppFigurPlatz, cv = platz && platz.isConnected && platz.querySelector && platz.querySelector('canvas');
+    const platz = geo.zoneEl && geo.zoneEl._ppFigurPlatz, cv = platz && platz.isConnected && platz.querySelector && platz.querySelector('canvas.hero-idle-canvas');
     if (!cv || !(cv.width > 0)) return;
     geo.cv = cv;
     if (geo.beob) geo.beob.disconnect();
@@ -46,7 +46,12 @@ function ppFx84Binde(geo) {
 function ppFx84Folge(geo) {
   const h = geo.huelle;
   if (!h) return;
-  if (!geo.cv || !geo.cv.isConnected) ppFx84Binde(geo);   // Figur neu gemountet (Zustandsabgleich nach dem Treffer, Tod, Neuaufbau): an die neue Figur binden, sonst bliebe der Nebel mitten im Ausfall stehen
+  // Figur neu gemountet (Zustandsabgleich nach dem Treffer, Tod, Neuaufbau)? Die Zone kennt immer die aktuelle Figur (`_ppFigurPlatz`); weicht sie von der gebundenen ab — oder ist die gebundene weg bzw. ausgeblendet —, an die neue binden. Sonst bliebe der Nebel mitten im Ausfall stehen (die alte Leinwand liefert keine Lage mehr).
+  try {
+    const platz = geo.zoneEl && geo.zoneEl._ppFigurPlatz, cvNeu = platz && platz.isConnected && platz.querySelector && platz.querySelector('canvas.hero-idle-canvas');
+    if (cvNeu && cvNeu !== geo.cv && platz.style.display !== 'none') ppFx84Binde(geo);
+    else if (!geo.cv || !geo.cv.isConnected) ppFx84Binde(geo);
+  } catch (e) { /* ohne Zone: bei der gebundenen Figur bleiben */ }
   if (!geo.cv || !geo.cv.isConnected) return;
   if (!h.isConnected) { if (geo.beob) { geo.beob.disconnect(); geo.beob = null; } return; }
   try {
@@ -67,7 +72,7 @@ function ppFx84Geom(props) {
     const ze = props.zoneEl;
     zr = ze && ze.getBoundingClientRect();
     const platz = ze && ze._ppFigurPlatz;
-    cv = platz && platz.querySelector && platz.querySelector('canvas');
+    cv = platz && platz.querySelector && platz.querySelector('canvas.hero-idle-canvas');
     if (cv && !(cv.width > 0)) cv = null;
     fr = cv ? ppFx84Nominal(cv) : null;
   } catch (e) { cv = null; fr = null; }
