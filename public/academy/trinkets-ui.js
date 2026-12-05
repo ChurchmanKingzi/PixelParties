@@ -152,8 +152,9 @@
   function tabBag(items) {
     const fish = DEX.fish.list(), fishNames = new Set(Object.values(fish).map(f => f.name));
     const other = Object.entries(items).filter(([k, n]) => n > 0 && !names.has(k) && !giftIdOf(k) && !fishNames.has(k));
-    if (!other.length) return '<div class="note">Nothing but what you came with.</div>';
-    return other.map(([k, n]) => { const x = P().byName ? P().byName(k) : null; return '<div class="pk-row"><span class="n">' + n + '</span>' + sprOf(k) + '<span>' + esc(k) + (x && x.text ? '<span class="note"> — ' + esc(x.text) + '</span>' : '') + '</span>' + (window.PPCards && (window.PPCards.isPack ? window.PPCards.isPack(k) : k === 'Booster Pack') ? ' <button data-pkopen="' + esc(k) + '">Open one</button>' : '') + '</div>'; }).join('');
+    const D = window.PPDrinks, top = (drankMsg ? '<div class="pk-det">' + esc(drankMsg) + '</div>' : '') + (D && D.note ? '<div class="note">' + esc(D.note()) + '</div>' : '');
+    if (!other.length) return top + '<div class="note">Nothing but what you came with.</div>';
+    return top + other.map(([k, n]) => { const x = P().byName ? P().byName(k) : null; return '<div class="pk-row"><span class="n">' + n + '</span>' + sprOf(k) + '<span>' + esc(k) + (x && x.text ? '<span class="note"> — ' + esc(x.text) + '</span>' : '') + (x && x.use ? '<span style="display:block;color:var(--gold)">' + esc(x.use) + '</span>' : '') + '</span>' + (window.PPCards && (window.PPCards.isPack ? window.PPCards.isPack(k) : k === 'Booster Pack') ? ' <button data-pkopen="' + esc(k) + '">Open one</button>' : '') + (D && D.isDrink && D.isDrink(k) ? ' <button data-pkdrink="' + esc(k) + '">Drink</button>' : '') + '</div>'; }).join('');
   }
   function tabDex(kind) {
     const D = DEX[kind], list = Object.entries(D.list()), have = dexOf(kind), got = list.filter(([id]) => have[id]).length;
@@ -198,6 +199,7 @@
     return h;
   }
 
+  let drankMsg = null;   // Text nach dem Trinken (drinks.js), einmal angezeigt
   function draw(o) {
     const items = S.items || {};
     const cnt = (kind) => Object.keys(dexOf(kind)).filter(id => DEX[kind].list()[id]).length;
@@ -219,6 +221,8 @@
     o.querySelectorAll('[data-sel]').forEach(b => b.onclick = () => { sel = sel === b.dataset.sel ? null : b.dataset.sel; draw(o); });
     o.querySelectorAll('[data-sleeve]').forEach(b => b.onclick = () => { const v = b.dataset.sleeve || null; try { if (typeof mutate === 'function') mutate(s => { s.sleeve = v; }); else S.sleeve = v; } catch (e) { S.sleeve = v; } try { sfx('ui_click', .35); } catch (e) {} draw(o); });
     o.querySelectorAll('[data-pkopen]').forEach(b => { b.onclick = () => window.PPCards.openBooster(() => draw(o), b.dataset.pkopen); });
+    o.querySelectorAll('[data-pkdrink]').forEach(b => { b.onclick = () => { const r = window.PPDrinks.drink(b.dataset.pkdrink); if (r) drankMsg = r.text; draw(o); }; });
+    drankMsg = null;
   }
   function openPockets(which) { if (!S) return; try { unlockAudio(); } catch (e) {} sfx('ui_prompt_open', .35); if (typeof which === 'string') { tab = which; sel = null; } const o = $('overlay'); o.hidden = false; draw(o); }
 
