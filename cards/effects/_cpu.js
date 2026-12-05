@@ -7195,6 +7195,14 @@ function installCpuBrain(engine) {
       }
       let picked = (cardPick !== undefined) ? cardPick
         : (scriptedPick || areaPick || priorPick || engine._getCpuTargetResponse(validTargets, config, playerIdx));
+      // Schaden auf „bis zu N" Gegner (Al 5.12.: Ghuanjun-CPU traf mit Whirlwind Strike nur EINEN von drei Helden): Prior
+      // (`targetPickDecision` liefert nur ein Ziel) und MCTS-Plan (Einzelziel-Varianten `ids: [alt.id]`) setzen bei
+      // Mehrfachwahl oft nur EIN Ziel; `korrigiereZielAuswahl` füllt nur bis `minRequired` auf. Liegt die gewählte
+      // Teilmenge ganz auf der Gegnerseite, wird sie mit den Gegnerzielen des Standard-Pickers bis zu dessen Anzahl
+      // ergänzt — die Wahl des Priors/Plans bleibt vorn, gekürzt wird nur, wo der Picker selbst weniger nähme.
+      if (cardPick === undefined && (scriptedPick || priorPick) && picked === (scriptedPick || priorPick)) {
+        picked = fuelleSchadensMehrfachwahlAuf(engine, validTargets, config, playerIdx, picked);
+      }
       // Deck-Leitplanke: die fertige Wahl nachjustieren (erzwungene Wahl eigener Ziele: den eigenen Cute Bird hineinnehmen).
       {
         const _lpA = Leitplanken.zielAnpassen(engine, playerIdx, { validTargets, config }, picked);
@@ -7362,6 +7370,36 @@ function targetDamageMultiplier(engine, target) {
     }
     return m;
   } catch { return 1; }
+}
+
+// Ergänzt eine zu kleine CPU-Zielwahl für Schaden auf „bis zu N" Gegnerziele (Whirlwind Strike, Pyroblast …) um die
+// Gegnerziele des Standard-Pickers (`cpuPickTargets` über `engine._getCpuTargetResponse`). Unverändert bleibt sie bei
+// Heilung, ohne Schaden, bei Einzelwahl, wenn sie eigene Ziele enthält oder der Picker selbst nicht mehr Ziele nähme.
+function fuelleSchadensMehrfachwahlAuf(engine, validTargets, config, playerIdx, picked) {
+  try {
+    if (!Array.isArray(picked) || picked.length === 0 || config?.isHealing) return picked;
+    const dealsDamage = config?.dealsDamage === false ? false : (
+      (typeof config?.baseDamage === 'number' && config.baseDamage > 0)
+      || (!!config?.damageType && config.damageType !== 'status' && config.damageType !== 'none'));
+    if (!dealsDamage) return picked;
+    const maxSel = config.maxTotal ?? config.max ?? 1;
+    if (!(maxSel > picked.length)) return picked;
+    const byId = (id) => (validTargets || []).find(t => t && t.id === id);
+    const gegner = (t) => !!t && t.owner != null && t.owner !== playerIdx;
+    if (!picked.every(id => gegner(byId(id)))) return picked;   // eigene Ziele: bewusste Wahl (Kettenfutter u. ä.)
+    const standard = engine._getCpuTargetResponse(validTargets, config, playerIdx);
+    if (!Array.isArray(standard) || standard.length <= picked.length) return picked;
+    const res = [...picked];
+    for (const id of standard) {
+      if (res.length >= Math.min(maxSel, standard.length)) break;
+      if (res.includes(id) || !gegner(byId(id))) continue;
+      res.push(id);
+    }
+    return res;
+  } catch (err) {
+    console.error('[CPU brain] fuelleSchadensMehrfachwahlAuf threw:', err.message);
+    return picked;
+  }
 }
 
 function cpuPickTargets(engine, validTargets, config, promptedPlayerIdx) {
