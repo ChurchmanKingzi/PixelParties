@@ -7,19 +7,25 @@
 // Gewitter am Abend, Nebel am frühen Morgen. Tage 1 und 2 sind immer sonnig (so steht es in der Geschichte); zu jedem
 // Ereignis mit festem Tag (W.events, Kalender) und in den Fenstern von DRY ist es ab einer Stunde vorher trocken und klar.
 //
-// Szenen: STORY.weather.now(s) → 'clear' | 'cloudy' | 'rain' | 'storm' | 'fog'; .is(s, 'rain', …); .wet(s); .at(day, minutes);
-// .plan(day) (24 Stunden); .forecast(s) (Text); .wake(s) (Satz beim Aufwachen oder null). Immer mit typeof-Schutz abfragen.
+// Übernatürlich: Schnee ('snow') und Hagel ('hail') würfelt der Plan nie. Szenen lösen sie aus: STORY.weather.force(s, 'snow', von, bis)
+// (Minuten des laufenden Tages; bis > 1440 reicht in die Nacht; auch andere Typen lassen sich so erzwingen), .unforce(s) hebt alles auf.
+// Gespeichert in s.vars.wx_force = [[absVon, absBis, Typ], …] (abs = Tag·1440 + Minute). Die Vorhersage kennt es nicht.
+// Szenen: STORY.weather.now(s) → 'clear' | 'cloudy' | 'rain' | 'storm' | 'fog' | 'snow' | 'hail'; .is(s, 'rain', …); .wet(s);
+// .supernatural(s); .at(day, minutes); .plan(day) (24 Stunden, ohne Erzwungenes); .forecast(s) (Text); .wake(s) (Satz beim Aufwachen oder null).
+// Immer mit typeof-Schutz abfragen.
 //
 // Grafik (CLAUDE.md): Pixelart in der Pixelgröße der Karte (ein Kartenpixel = ein Heldenpixel) bzw. eines Hintergrund-
 // Bildpixels hinter Gesprächen; Farben nur aus der Palette; Abdunkeln und Nebel als 4×4-Bayer-Raster statt Alpha;
 // Bewegung in ganzen Pixeln im 30-Bilder-Takt; Blitz als hartes Raster-Aufblitzen (zwei Stufen). Drinnen kein Wetter.
 // Klang: Regen als Schleife (draußen weather_rain, drinnen gedämpft weather_rain_inside), Donner nach jedem Blitz mit
-// Verzögerung. Wolken und Nebel bleiben bewusst stumm (still stehendes Wetter, keine Bewegung, die einen Ton bräuchte).
+// Verzögerung, Hagel (weather_hail / _inside), Schnee als leiser Wind mit fernem Klirren (weather_snow, nur draußen: Schnee
+// hört man drinnen nicht). Wolken und Nebel bleiben bewusst stumm (still stehendes Wetter, keine Bewegung, die einen Ton bräuchte).
+// Der Schnee bleibt nicht liegen: er vergeht, sobald er den Boden berührt (übernatürlich; keine Schneedecke zu zeichnen).
 (function () {
   'use strict';
   if (typeof STORY === 'undefined') return;
-  const TYPES = ['clear', 'cloudy', 'rain', 'storm', 'fog'];
-  const WET = { rain: 1, storm: 1 };
+  const TYPES = ['clear', 'cloudy', 'rain', 'storm', 'fog', 'snow', 'hail'];
+  const WET = { rain: 1, storm: 1 }, SUPER = { snow: 1, hail: 1 };
   const SND = location.pathname.indexOf('/academy') >= 0 ? '/sounds/' : 'sounds/';
   const hm = (t) => { const m = /^(\d+):(\d+)$/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : null; };
   const mod = (a, n) => ((a % n) + n) % n;
@@ -83,10 +89,21 @@
     cache.set(key, p); return p;
   }
   function split(day, minutes) { const d = day + Math.floor(minutes / 1440); return [d, mod(minutes, 1440)]; }
-  function at(day, minutes) { const [d, m] = split(day, minutes); return plan(d)[Math.floor(m / 60)]; }
+  // Erzwungenes Wetter (übernatürlich oder von einer Szene gesetzt)
+  const forced = (s) => (s && s.vars && Array.isArray(s.vars.wx_force) ? s.vars.wx_force : []);
+  function forcedAt(s, abs) { for (const f of forced(s)) if (abs >= f[0] && abs < f[1]) return f; return null; }
+  function force(s, type, from, to) {
+    s = s || S; if (!s || TYPES.indexOf(type) < 0) return;
+    const base = s.day * 1440, a = from == null ? s.minutes : from, b = to == null ? a + 120 : to;
+    s.vars = s.vars || {}; s.vars.wx_force = forced(s).filter(f => f[1] > base - 1440).concat([[base + a, base + b, type]]);
+  }
+  function unforce(s) { s = s || S; if (s && s.vars) s.vars.wx_force = []; }
+  function at(day, minutes) { const [d, m] = split(day, minutes), f = forcedAt(S, d * 1440 + m); return f ? f[2] : plan(d)[Math.floor(m / 60)]; }
   // Jetzt: Wetter und Stärke 0..1 (die ersten 20 Minuten einer Wetterlage wächst sie in Vierteln, die letzten 15 klingt sie ab)
   function state(s) {
     if (!s) return { type: 'clear', k: 0 };
+    const fo = forcedAt(s, s.day * 1440 + s.minutes);
+    if (fo) { const abs = s.day * 1440 + s.minutes, into = abs - fo[0], left = fo[1] - abs; let k = into < 20 ? Math.max(1, Math.ceil(into / 5)) / 4 : 1; if (left < 15) k = Math.min(k, Math.max(1, Math.ceil(left / 5)) / 3); return { type: fo[2], k: fo[2] === 'clear' ? 0 : k, forced: true }; }
     const [d, m] = split(s.day, s.minutes), h = Math.floor(m / 60), into = m % 60, p = plan(d);
     const type = p[h], prev = h ? p[h - 1] : plan(d - 1)[23], next = h < 23 ? p[h + 1] : plan(d + 1)[0];
     const kind = (t) => WET[t] ? 'wet' : t;
@@ -97,7 +114,7 @@
   }
 
   // ───────── Texte ─────────
-  const NAME = { clear: 'Clear', cloudy: 'Cloudy', rain: 'Rain', storm: 'Thunderstorm', fog: 'Fog' };
+  const NAME = { clear: 'Clear', cloudy: 'Cloudy', rain: 'Rain', storm: 'Thunderstorm', fog: 'Fog', snow: 'Snow', hail: 'Hail' };
   const fmt = (h) => (typeof cmpFmtTime === 'function' ? cmpFmtTime(h * 60) : String(h).padStart(2, '0') + ':00');
   function forecast(s) {
     if (!s) return '';
@@ -111,14 +128,17 @@
   }
   function hud(s) {
     const st = state(s), night = typeof mapPhase === 'function' ? mapPhase(s.minutes) >= 3 : false;
-    const icon = st.type === 'clear' ? (night ? 'w_moon' : 'sun') : st.type === 'cloudy' ? 'w_cloud' : st.type === 'rain' ? 'w_rain' : st.type === 'storm' ? 'w_storm' : 'w_fog';
+    const icon = st.type === 'clear' ? (night ? 'w_moon' : 'sun') : 'w_' + (st.type === 'cloudy' ? 'cloud' : st.type);
     const label = st.type === 'clear' ? (night ? 'Clear' : 'Sunny') : st.type === 'storm' ? 'Storm' : NAME[st.type];
+    if (SUPER[st.type]) return { icon, label, title: 'Weather: ' + NAME[st.type] + '. On Caldera Key. In this heat. Nobody has a forecast for this.' };
     return { icon, label, title: 'Weather: ' + (st.type === 'clear' ? label : NAME[st.type]) + '. ' + forecast(s) };
   }
   // Ein Satz beim Aufwachen, wenn das Wetter vom gewohnten Sonnenschein abweicht (sonst null)
   function wake(s) {
     if (!s || CLEAR_DAYS.has(s.day)) return null;
     const t = state(s).type, p = plan(s.day), later = p.slice(Math.floor(s.minutes / 60) + 1, 20);
+    if (t === 'snow') return 'Something is wrong with the light. Outside the shutters, in the warm air, snow is falling on the palms, and none of it lands.';
+    if (t === 'hail') return 'You wake to a sound like gravel thrown at the roof, over and over. Hail. On a tropical island. The porch is white with it, then wet, then white again.';
     if (t === 'rain') return 'Rain drums on the roof and runs off the eaves in strings. The cove is a gray blur through the shutters.';
     if (t === 'storm') return 'Thunder somewhere out over the sea. The shutters rattle in their hooks.';
     if (t === 'fog') return 'Fog has come in off the water in the night. Past the porch rail there is nothing but white.';
@@ -130,7 +150,8 @@
 
   STORY.weather = {
     TYPES, now: (s) => state(s || S).type, strength: (s) => state(s || S).k, at, plan, forecast, hud, wake,
-    is: (s, ...types) => types.includes(state(s || S).type), wet: (s) => !!WET[state(s || S).type]
+    is: (s, ...types) => types.includes(state(s || S).type), wet: (s) => !!WET[state(s || S).type],
+    supernatural: (s) => !!SUPER[state(s || S).type], force, unforce
   };
 
   // ───────── Drinnen oder draußen ─────────
@@ -200,7 +221,8 @@
   // Farben (Palette): Regen hell/heller, Abdunkeln, Nebel, Blitz — je nach Tageszeit (Phase wie mapPhase: 3 Dämmerung, 4 Nacht)
   const COL = {
     rain: ['#b4cff8', '#e5edfa'], rainDusk: ['#9aa3b6', '#d2d2db'], rainNight: ['#808898', '#9aa3b6'],
-    shade: '#2d4362', shadeStorm: '#291f3d', fog: '#d2d2db', fogNight: '#808898', flash: '#e5edfa'
+    shade: '#2d4362', shadeStorm: '#291f3d', fog: '#d2d2db', fogNight: '#808898', flash: '#e5edfa',
+    snow: ['#ffffff', '#e5edfa'], snowNight: ['#d2d2db', '#9aa3b6'], cold: '#b4cff8', hail: ['#e5edfa', '#9aa3b6'], hailNight: ['#9aa3b6', '#808898']
   };
   function paint(g, VW, VH, cam, time, ph, st, opts) {
     const f = Math.floor(time / 33.34), night = ph >= 4, dusk = ph === 3, k = st.k, t = st.type;
@@ -216,6 +238,8 @@
       dither(g, c, 3 * k, cam, blobRects(VW, VH, cam, f, 4, true));
       return;
     }
+    if (t === 'snow') { paintSnow(g, VW, VH, cam, f, ph, k, opts); return; }
+    if (t === 'hail') { paintHail(g, VW, VH, cam, f, ph, k, opts); return; }
     if (!WET[t]) return;
     const storm = t === 'storm';
     dither(g, storm ? COL.shadeStorm : COL.shade, (storm ? 4 : 2) * (night ? 0.5 : 1) * Math.max(0.5, k), cam);
@@ -241,6 +265,40 @@
     }
     g.fillStyle = cols[1]; g.fill();
     if (storm && k >= 0.5) { const lv = flashLevel(performance.now()); if (lv) dither(g, COL.flash, lv, { x: 0, y: 0 }); }
+  }
+
+  // Schnee: kalter Schleier (blasses Raster), kleine und große Flocken (Plus-Form), langsam fallend, seitlich pendelnd in ganzen Pixeln
+  function paintSnow(g, VW, VH, cam, f, ph, k, opts) {
+    const night = ph >= 3, cols = night ? COL.snowNight : COL.snow;
+    dither(g, night ? COL.shade : COL.cold, 2 * k, cam);
+    const n = Math.min(DROPS.length, Math.round(VW * VH / 170 * k)), W2 = VW + 24, H2 = VH + 24;
+    for (let pass = 0; pass < 2; pass++) {
+      g.beginPath();
+      for (let i = 0; i < n; i++) {
+        const d = DROPS[i]; if (d.hi !== !!pass) continue;
+        const sway = Math.round(Math.sin((f + i * 13) / (10 + (i % 5))) * 2);
+        const x = mod(Math.floor(d.x * W2) - cam.x + sway - Math.floor(f / 7), W2) - 12, y = mod(Math.floor(d.y * H2) - cam.y + Math.floor(f * d.vy / 12), H2) - 12;
+        if (!pass) g.rect(x, y, 1, 1); else { g.rect(x, y - 1, 1, 3); g.rect(x - 1, y, 3, 1); }
+      }
+      g.fillStyle = cols[pass ? 0 : 1]; g.fill();
+    }
+  }
+  // Hagel: Körner (2×2, unten rechts schattiert), schnell und schräg; am Boden springen sie kurz hoch
+  function paintHail(g, VW, VH, cam, f, ph, k, opts) {
+    const night = ph >= 3, cols = night ? COL.hailNight : COL.hail;
+    dither(g, COL.shade, (night ? 2 : 3) * Math.max(0.5, k), cam);
+    const n = Math.min(DROPS.length, Math.round(VW * VH / 190 * k)), W2 = VW + 24, H2 = VH + 24, pos = [];
+    for (let i = 0; i < n; i++) { const d = DROPS[i]; pos.push([mod(Math.floor(d.x * W2) - cam.x - f * 2, W2) - 12, mod(Math.floor(d.y * H2) - cam.y + f * (d.vy + 4), H2) - 12]); }
+    g.beginPath(); for (const p of pos) g.rect(p[0], p[1], 2, 2); g.fillStyle = cols[0]; g.fill();
+    g.beginPath(); for (const p of pos) g.rect(p[0] + 1, p[1] + 1, 1, 1); g.fillStyle = cols[1]; g.fill();
+    // Abpraller: drei Bilder je Korn (auf dem Boden, 2 px hoch, 1 px hoch und zur Seite)
+    const ns = Math.round(n / 6), f3 = Math.floor(f / 3), y0 = opts && opts.groundFrom ? Math.floor(VH * opts.groundFrom) : 0, ph3 = f % 3;
+    g.beginPath();
+    for (let i = 0; i < ns; i++) {
+      const h = hash(f3 * 6151 + i * 92821 + 3), x = h % VW, y = y0 + (h >>> 11) % Math.max(1, VH - y0), side = (h >>> 5) & 1 ? 1 : -1;
+      if (ph3 === 0) g.rect(x, y, 2, 1); else if (ph3 === 1) g.rect(x + side, y - 2, 1, 1); else g.rect(x + side * 2, y - 1, 1, 1);
+    }
+    g.fillStyle = cols[0]; g.fill();
   }
 
   // Karte: engine.js ruft opt.overlay nach den Figuren und vor den Markierungen; drinnen nichts
@@ -276,19 +334,23 @@
   function convCheck() { if (!convRun && convWanted()) { convRun = true; requestAnimationFrame(convFrame); } else if (!convRun && convCv) convCv.hidden = true; }
 
   // ───────── Klang ─────────
-  const loops = { out: null, in: null }, vols = { out: 0, in: 0 };
-  function loopEl(which) {
-    if (!loops[which]) { const a = new Audio(SND + (which === 'out' ? 'weather_rain' : 'weather_rain_inside') + '.ogg'); a.loop = true; a.volume = 0; loops[which] = a; }
-    return loops[which];
+  // Schleifen je Klang (Datei → Audio); die Lautstärken laufen je Datei auf ihr Ziel zu, so blenden Wetterwechsel über
+  const LOOPS = ['weather_rain', 'weather_rain_inside', 'weather_hail', 'weather_hail_inside', 'weather_snow'];
+  const loops = {}, vols = {}; LOOPS.forEach(n => { vols[n] = 0; });
+  function loopEl(name) {
+    if (!loops[name]) { const a = new Audio(SND + name + '.ogg'); a.loop = true; a.volume = 0; loops[name] = a; }
+    return loops[name];
   }
   let lastSlot = -1;
   function audioTick() {
-    let out = 0, inn = 0;
+    const want = {}; LOOPS.forEach(n => { want[n] = 0; });
     const live = !!S && audioOn && audioUnlocked && !document.hidden && !window.ppDuelOn;
-    const st = live ? state(S) : { type: 'clear', k: 0 };
-    if (WET[st.type]) { const v = (st.type === 'storm' ? 0.42 : 0.3) * st.k; if (outdoors()) out = v; else inn = v * 0.75; }
-    for (const [w, target] of [['out', out], ['in', inn]]) {
-      const cur = vols[w], next = cur < target ? Math.min(target, cur + 0.03) : Math.max(target, cur - 0.03);
+    const st = live ? state(S) : { type: 'clear', k: 0 }, out = live && outdoors();
+    if (WET[st.type]) { const v = (st.type === 'storm' ? 0.42 : 0.3) * st.k; if (out) want.weather_rain = v; else want.weather_rain_inside = v * 0.75; }
+    if (st.type === 'hail') { const v = 0.4 * st.k; if (out) want.weather_hail = v; else want.weather_hail_inside = v * 0.8; }
+    if (st.type === 'snow' && out) want.weather_snow = 0.32 * st.k;
+    for (const w of LOOPS) {
+      const target = want[w], cur = vols[w], next = cur < target ? Math.min(target, cur + 0.03) : Math.max(target, cur - 0.03);
       if (next === cur && !next) continue;
       vols[w] = next; const a = loopEl(w);
       try { a.volume = next; if (next > 0 && a.paused) { const p = a.play(); if (p && p.catch) p.catch(() => {}); } else if (!next && !a.paused) a.pause(); } catch (e) {}
@@ -303,6 +365,17 @@
       }
     }
   }
+
+  // ───────── Testhilfe im Flags-Fenster: Wetter erzwingen ─────────
+  try {
+    const baseDebug = $('bDebug').onclick;
+    $('bDebug').onclick = () => {
+      baseDebug(); const p = $('pbody'); if (!p || !S) return;
+      const b = document.createElement('p'); b.innerHTML = 'Weather now: ' + TYPES.map(t => '<button data-wx="' + t + '">' + NAME[t] + '</button>').join(' ') + ' <button data-wx="">Back to plan</button>';
+      p.append(b);
+      b.querySelectorAll('button').forEach(x => x.onclick = () => { const t = x.dataset.wx; mutate(s => { unforce(s); if (t) force(s, t, s.minutes, s.minutes + 180); }); });
+    };
+  } catch (e) {}
 
   // ───────── Takt ─────────
   let lastHud = '';

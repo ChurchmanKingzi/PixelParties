@@ -27,12 +27,14 @@
     pin: ['.KKKK.', 'KCCCCK', 'KCKKCK', 'KCCCCK', '.KCCK.', '..KK..'],
     sun: ['....K....', '.K..G..K.', '..KGGGK..', '.KGGGGGK.', 'KGGGWGGGK', '.KGGGGGK.', '..KGGGK..', '.K..G..K.', '....K....'],
     day: ['.K....K.', 'KKKKKKKK', 'KRRRRRRK', 'KKKKKKKK', 'KWWWKWWK', 'KWWKKWWK', 'KWWWKWWK', 'KWWWKWWK', 'KWWKKKWK', 'KKKKKKKK'],
-    // Wetter (weather.js: STORY.weather.hud): Mond, Wolke, Regen, Gewitter, Nebel
+    // Wetter (weather.js: STORY.weather.hud): Mond, Wolke, Regen, Gewitter, Nebel, Schnee und Hagel (übernatürlich)
     w_moon: ['...KKK...', '..KGGK...', '.KGGK....', 'KGGK.....', 'KGGK.....', 'KGGGK..K.', '.KGGGKKGK', '..KGGGGK.', '...KKKK..'],
     w_cloud: ['....KKK....', '...KWWWK...', '.KKWWWWWKK.', 'KWWWWWWWWWK', 'KWWWWWWWWDK', 'KDWWWWWWDDK', '.KKKKKKKKK.'],
     w_rain: ['....KKK....', '...KWWWK...', '.KKWWWWWKK.', 'KWWWWWWWWWK', 'KDWWWWWWDDK', '.KKKKKKKKK.', '..C..C..C..', '.C..C..C...', '...........', '..C..C..C..'],
     w_storm: ['....KKK....', '...KDDDK...', '.KKDDDDDKK.', 'KDDDDDDDDDK', 'KDDDDDDDDDK', '.KKKGGKKKK.', '...GG......', '..GGGG.....', '....GG.....', '....G......'],
     w_fog: ['.WWWWWWW...', '...........', '...WWWWWWWW', '...........', 'WWWWWWW....', '...........', '..DDDDDDDD.'],
+    w_snow: ['....KKK....', '...KWWWK...', '.KKWWWWWKK.', 'KWWWWWWWWWK', 'KDWWWWWWDDK', '.KKKKKKKKK.', '..W...W....', '.WWW.WWW.W.', '..W...W.WWW', '....W....W.', '...WWW.....', '....W......'],
+    w_hail: ['....KKK....', '...KDDDK...', '.KKDDDDDKK.', 'KDDDDDDDDDK', 'KDDDDDDDDDK', '.KKKKKKKKK.', '.WW..WW..WW', '.WD..WD..WD', '...WW..WW..', '...WD..WD..'],
   };
   function svg(name, px) {
     const rows = ICONS[name]; if (!rows) return '';

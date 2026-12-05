@@ -1811,8 +1811,8 @@ scene("talk_marit_week2", {
     { when: D8, say: "marit", text: "\"The *SHEET!* From a hundred and forty-four to a hundred and *twenty-nine!* Fifteen places, ladies and gentlemen! A *rise!* A *narrative!*\"" },
     { when: (s) => s.day > 8, say: "marit", text: "\"The sheet! I'm *climbing!* Slowly! Like a vine with ambitions!\" Ordinary: \"Mostly I lose to people who play faster than I can narrate. I'm working on narrating faster.\"" },
     { when: (s) => s.day <= 9, say: "marit", text: (s) => "\"And " + (s.day === 9 ? "tonight" : "on the ninth") + ", The Top Deck returns! Bex says I may sit in the audience and 'react'. I have been rehearsing my reactions.\"" },
-    { when: (s) => s.day > 9, say: "marit", text: "\"And Bex let me react at The Top Deck's premiere. I reacted so well they put a camera on me. *Twice*.\"" },
-    Object.assign({}, LEARN("marit_x_top_deck_react"), { when: (s) => s.day > 9 }),
+    { when: (s) => s.day > 9, say: "marit", text: "\"And Bex let me react at The Top Deck's premiere. I reacted so well they put a camera on me. *Twice*.\" Ordinary: \"She said I was 'pure Utena shadow-play'. No idea what it means. I've decided it's the highest compliment there is.\"" },
+    Object.assign({}, LEARN("marit_x_top_deck_react", "bex_x_anime_refs"), { when: (s) => s.day > 9 }),
     { when: (s) => s.day === 10 || s.day === 11, say: "marit", text: "\"And *MOVIE NIGHT* on the eleventh! The student lounge! An old pirate picture!\" Ordinary: \"Seats from half past seven. Bring a cushion. I'm bringing two; one is for gasping into.\"" },
     { choice: [
       { text: "\"Show me a reaction.\"", steps: [{ say: "rowan", text: "\"Show me a reaction.\"" }, { text: "She gasps, clutches her collar, staggers, recovers." }, { say: "marit", text: "\"That one's 'Lilia Mann is still number one'.\" Ordinary: \"I've got eleven. That's the best one.\"" }, AFF("marit", 1, "Asked for a reaction")] },
@@ -2753,8 +2753,8 @@ scene("talk_pippa_week2", {
     LEARN("pippa_x_thirteen_rolls", "pippa_x_rooms_with_victoria"),
     { when: D8, say: "pippa", text: "\"And tomorrow's The Top Deck's premiere, and Bex wants stills. Stills! Of the actual show! Doors at half past six, if you want to be in the background.\"" },
     { when: AND(DAY(9), (s) => s.minutes < 1230), say: "pippa", text: "\"And tonight's The Top Deck's premiere, and Bex wants stills. Stills! Of the actual show! Doors at half past six.\"" },
-    { when: (s) => s.day > 9 || (s.day === 9 && s.minutes >= 1230), say: "pippa", text: "\"And I shoot stills at The Top Deck now, Tuesdays and Fridays. Bex said 'nice' about one of them. Just 'nice'. I've been floating ever since.\"" },
-    Object.assign({}, LEARN("pippa_x_top_deck_stills"), { when: (s) => s.day > 9 || (s.day === 9 && s.minutes >= 1230) }),
+    { when: (s) => s.day > 9 || (s.day === 9 && s.minutes >= 1230), say: "pippa", text: "\"And I shoot stills at The Top Deck now, Tuesdays and Fridays. Bex said 'nice' about one of them. Well, first she said 'very Shinkai', and then 'nice'. I looked it up. It's skies.\" She glows. \"I've been floating ever since.\"" },
+    Object.assign({}, LEARN("pippa_x_top_deck_stills", "bex_x_anime_refs"), { when: (s) => s.day > 9 || (s.day === 9 && s.minutes >= 1230) }),
     { choice: [
       { text: "\"Can I see them, when they're developed?\"", steps: [{ say: "rowan", text: "\"Can I see them, when they're developed?\"" }, { say: "pippa", text: "\"You'll see them. You'll hate yourself in every one. That's how you know they're good.\" Quieter: \"...Yes. You can see them. You first, actually.\"" }, AFF("pippa", 2, "Asked to see her photographs")] },
       { text: "\"How many rolls was it?\"", steps: [{ say: "rowan", text: "\"How many rolls was it?\"" }, { say: "pippa", text: (s) => "\"Thirteen, the first week. One was still in the camera.\" She hugs it. " + (s.flags["talk_pippa_club_fair_seen"] ? "\"Poor and very well documented. That's still the plan.\"" : "\"I know. I'm going to be poor and very well documented.\"") }, LEARN("pippa_x_thirteen_rolls"), NOTE("pippa", "Shot thirteen rolls of film in her first week. They wait under her bed for the darkroom, labeled in Victoria's handwriting."),
