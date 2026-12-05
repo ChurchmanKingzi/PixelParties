@@ -1,4 +1,4 @@
-// GESCHENKE, Teil 1: Lieblingsgeschenke laut Figurenbibel (Chuck bis Bex), je ein 12×12-Sprite mit Name, Text, Beschenkten (for),
+// GESCHENKE, Teil 1: Lieblingsgeschenke laut Figurenbibel (Chuck bis Bex), je ein 16×16-Sprite (mit Schattierung und Dithering) mit Name, Text, Beschenkten (for),
 // dem Bibelsatz (bible) und, wo die Bibel einen Ort nennt, dem Laden (shop). Unkörperliches und Dinge, die schon Trinkets sind
 // (Sea Glass, Pressed Orchid, Glow Star in 48-finds.js), fehlen hier bewusst.
 (function () {
@@ -169,7 +169,7 @@
       px: ["..ky4Ky4Ky4K....", "..k33K33K33K....", "..ky4Ky4Ky4K....", "..k33K33K33K....", "..ky4Ky4Ky4K....", ".rk33K33K33KK...", "rXRKXHXXXXKXXK..", "rXXXX0XXX0xXxK..", "rXrKx0xrxrK0xK..", ".KKy4Ky4Ky4KK...", "..K3kX34X33K....", "..Ky4XKXKy4K....", "..K33XK3XK34K...", "..Ky40K340KK....", "..K34KK34K......", "...KK..KK......."] },
     g1_lens_cloth: { name: "Embroidered Lens Cloth", text: "A soft lavender lens cloth with a tiny flower embroidered in one corner. Too pretty to wipe anything with.",
       for: ["pippa"], bible: "A lens cloth embroidered by Livvie",
-      px: ["................", ".QQQQQQQQQQQKKK.", "QWH9W9WWH9WeW9WK", "QWW9e99W99ee9W9K", "QWW999WWW999WWWK", "QW99e9WW9ee99W9K", "Q99e9WW99e99W99K", "Q9e99W99ee9W99eK", "Q999WWW9eeWWW9eK", "Q9e9WW9ee99W9PeK", "Qe9WW99e99W9PEPK", "Q99W99ee9W99ePeK", "Q9WWWeee99WdNN9K", "K99W9ee99W9eee9K", "K9WQ9Q9QWQ9QeQWK", ".KKKKKKKKKKKKKK."] },
+      px: ["................", ".QQQQQQQQQQQKKK.", "QW9W9W9W9W9W9WeK", "Q9W9W9W9W9W9WeeK", "QW9W9W9W9W9WWeeK", "QWW9W9W9W9WHe99K", "QW9W9W9W9WWee9eK", "Q9W9W9W9eHe99e9K", "QW9W9W9eWee9e9eK", "Q9W9W9eHe99ePe9K", "QW9W9eWee9ePEPeK", "Q9W9eHe99e9ePe9K", "QW9eWee9e9dNN9eK", "K9eHe99e9e9e9e9K", "K9WQeQeQeQeQeQeK", ".KKKKKKKKKKKKKK."] },
     g1_swim_goggles: { name: "Tinted Swim Goggles", text: "Racing goggles with amber-tinted lenses and a blue strap. The whole pool looks like a sunset through them.",
       for: ["sunny"], bible: "Swim goggles with tinted lenses",
       px: ["...vUVUUVuvvK...", "..vUUKKKKKKUuK..", ".vUuK......KUuK.", ".vUK........KUK.", "vUuK........KUuK", "vUuKkK....KKKUuK", "k3k333KK.K33k33K", "3kkHGG33K3HGGo33", "33GHHOo3k3kHOo63", "33GGOo6kKK3Oo663", "33oo6633KK366633", "K33333KK.K3k333K", ".KKKKK....KKKKK.", "................", "................", "................"] },
