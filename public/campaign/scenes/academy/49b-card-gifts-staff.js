@@ -35,15 +35,15 @@ G("willas", {
   },
   key: {
     "Phoenix Tackle": "\"Phoenix Tackle! Big hit, and it hits you back. That's the honest way to play, that. Most people don't get it.\"",
-    "Phoenix Bombardment": "\"Bombardment. Drops them to nothing and drops me with them. Lovely. Ta.\"",
-    "Last Resort": "\"Last Resort.\" He goes quiet, for once. \"Everybody laughs at that card till it's the last thing on the table. Thanks.\"",
-    "Victory Phoenix Cannon": "\"The Cannon! Into a Burning Finger, and they're picking bits of themselves off the ceiling. Good choice, that.\"",
-    "Destruction Magic": "\"Destruction Magic. The whole deck stands on it. You can't have too many — well, you can, but I've never found out.\""
+    "Victory Phoenix Cannon": "\"The Cannon! Fire it off, chain a spell straight after, and it kicks me back for it. That's the whole plan. Good choice, that.\"",
+    "Destruction Magic": "\"Destruction Magic. The whole deck stands on it. You can't have too many — well, you can, but I've never found out.\"",
+    "Golden Ankh": "\"An Ankh.\" He turns it over, quieter. \"Brings one of mine back for a turn. One more swing before they drop again. That's all I ever need. Ta.\"",
+    "Alchemy": "\"Alchemy. Not glamorous. Keeps the potions coming.\" A shrug that isn't really one. \"Cheers. I'll use it, promise.\""
   },
   hero: {
-    "Tazune, the Angry Hot-Blood": "\"Tazune. Angry, hurts himself, doesn't care.\" A grudging grin. \"Yeah. I know why you picked that one for me. Cheeky.\"",
+    "Ida, the Adept of Destruction": "\"Ida.\" A grudging grin. \"One target, and nothing in the world stops it landing. Yeah. I know why you picked that one for me. Cheeky.\"",
     "Bomb Berserker Bartas": "\"Bartas! Low health, big boom. My kind of lad.\"",
-    "Luna, the Flame Fairy": "\"Luna.\" He's careful with her, the way he isn't with anything else. \"She sets the whole board on fire and nobody sees it coming. Thanks, Rowan.\""
+    "Treasure Huntress Semi": "\"Semi.\" He's careful with her, the way he isn't with anything else. \"She pays for all of it while the rest of us are busy exploding. Thanks, Rowan.\""
   }
 });
 
