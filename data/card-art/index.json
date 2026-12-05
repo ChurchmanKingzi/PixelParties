@@ -5830,5 +5830,9 @@
 "Loot the Princess": {
 "id": "Loot_the_Princess",
 "kind": "a"
+},
+"Off with His Head!": {
+"id": "Off_with_His_Head",
+"kind": "a"
 }
 }
