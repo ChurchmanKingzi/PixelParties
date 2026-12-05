@@ -419,6 +419,8 @@ world({
     ship: "/music/bgm_score_schiffsdeck.ogg",
     plaza: "/music/bgm_score_plaza.ogg",
     beach: "/music/bgm_score_strand.ogg",
+    beach_day: "/music/bgm_score_strand_ruhig_tag.ogg",
+    beach_night: "/music/bgm_score_strand_ruhig_nacht.ogg",
     kitchen: "/music/bgm_score_cafeteria.ogg",
     dorm: "/music/bgm_score_dorm.ogg",
     friends: "/music/bgm_score_gespraeche_unter_freunden.ogg",
@@ -521,7 +523,7 @@ world({
   locations: {
     arcade: { name: "Coin-Op Cove", background: "arcade" },
     bar: { name: "The Mulligan", background: "bar" },
-    beach_cove: { name: "Driftwood Cove", background: "beach_cove" },
+    beach_cove: { name: "Driftwood Cove", background: "beach_cove", music: "beach" },
     boathouse: { name: "The Boathouse", background: "boathouse" },
     bonfire_pit: { name: "The Bonfire Pit", background: "bonfire_pit" },
     boutique: { name: "Maison Topdeck", background: "boutique" },
@@ -1223,7 +1225,7 @@ world({
     maintenance_tunnels: { name: "The Maintenance Tunnels", background: "maintenance_tunnels" },
     mosaic_vault: { name: "The Mosaic Vault", background: "mosaic_vault" },
     night_market: { name: "The Night Market", background: "night_market" },
-    north_shore: { name: "The North Shore", background: "north_shore" },
+    north_shore: { name: "The North Shore", background: "north_shore", music: "beach" },
     old_observatory: { name: "The Old Observatory", background: "old_observatory" },
     old_print_works: { name: "The Old Print Works", background: "old_print_works" },
     orchard: { name: "The Old Orchard", background: "orchard" },
@@ -1246,7 +1248,7 @@ world({
     student_lounge: { name: "The Student Lounge", background: "student_lounge" },
     summit_shrine: { name: "The Summit Shrine", background: "summit_shrine" },
     theatre: { name: "The Little Theater", background: "theatre" },
-    tide_pools: { name: "The Tide Pools", background: "tide_pools" },
+    tide_pools: { name: "The Tide Pools", background: "tide_pools", music: "beach" },
     trial_dome: { name: "The Trial Domes", background: "trial_domes_plaza", music: "duel" },   // draußen der Vorplatz; drinnen (campus_west__1/2) zeigt roomBg das Dome-Innere
     umbra_house: { name: "Umbra House", background: "umbra_house" },
     umbra_room9: { name: "Umbra House — Room 9", background: "umbra_room9" },
@@ -67879,6 +67881,8 @@ function startMusic(key){
   musicEl = a;
 }
 function setMusic(key){ if (!key || key === curMusic) return; curMusic = key; startMusic(key); }
+// Tageszeit-Fassungen: gibt es zu einem Musikschlüssel „<k>_day“ und „<k>_night“ (musicFiles), spielt tagsüber die eine und ab der Dämmerung (bgTime) die andere; sonst der Schlüssel selbst.
+function todMusic(k){ if (!k || typeof S === 'undefined' || !S) return k; const v = k + (bgTime(S.minutes) ? '_night' : '_day'); return MUSIC[v] ? v : k; }
 let duckT = null;
 function duck(ms){ if (!musicEl) return; const a = musicEl; try { a.volume = 0.05; } catch (e) {} clearTimeout(duckT); duckT = setTimeout(() => { if (musicEl === a) fadeTo(a, 0.3, 700); }, ms); }
 function sfx(name, vol){ if (!audioOn || !audioUnlocked || !name) return; if (name === 'victory') { vol = 0.95; duck(3600); } const a = new Audio('/sounds/' + name + '.ogg'); a.volume = vol == null ? 0.45 : vol; const p = a.play(); if (p && p.catch) p.catch(() => {}); }
@@ -67895,7 +67899,7 @@ function toggleSound(){
 const placementsOn = () => S.day === 1 && S.minutes >= 810 && S.minutes < 1005 && !S.flags.placements_over && !(S.vars && S.vars.pl_phase === 'done');   // nach dem letzten Spiel wieder normale Musik
 function locationMusic(){ if (musicOverride) return; const l = W.locations[S.location] || {}, A = CMAP && CMAP.A;
   if (placementsOn() && A && /^campus_west/.test(A.id)) { setMusic('duel'); return; }
-  setMusic(l.music === 'duel' ? 'plaza' : (l.music || 'ship')); }   // die Domes ohne Placements: normale Campus-Musik
+  setMusic(todMusic(l.music === 'duel' ? 'plaza' : (l.music || 'ship'))); }   // die Domes ohne Placements: normale Campus-Musik
 
 // ───────── Figuren: Ganzkörper-Sprites aus den Porträt-Sheets (Bild 256x320) ─────────
 const figs = new Map(); let figChain = Promise.resolve();
@@ -68836,7 +68840,7 @@ function askName(){
     setBg((W.locations[S.location] || {}).background); setView('conv'); await initMap();
     // Geladener/fortgesetzter Stand: an die gespeicherte Stelle der Karte statt an den Eingang des Ortes
     { const p = S.mapPos; if (CMAP && p && p.loc === S.location && CMAP.D && CMAP.D.maps && CMAP.D.maps[p.map]) pendingMapTo = [p.map, Math.floor(p.x / 16), Math.floor((p.y - 1) / 16)]; }
-    setMusic((W.locations[S.location] || {}).music || 'ship');
+    setMusic(todMusic((W.locations[S.location] || {}).music || 'ship'));
   } finally {
     // Laufender Spielstand: die schwarze Ladeblende weg, sobald die Szene steht (auch wenn der Aufbau scheitert).
     const o = $('overlay'); if (!nameP && o && !o.firstChild) { o.hidden = true; o.style.background = ''; }
