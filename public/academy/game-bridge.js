@@ -94,14 +94,20 @@
   }
 
   // ── Nachrichten vom Spiel ──
-  let waiter = null, deckWaiter = null;
+  let waiter = null, deckWaiter = null, custom = null;
   const asks = {};
   const ask = (msg, reply, ms) => new Promise((res, rej) => { asks[reply] = res; send(msg); setTimeout(() => { if (asks[reply] === res) { delete asks[reply]; rej(new Error('timeout')); } }, ms); });
   window.addEventListener('message', (e) => {
     if (e.origin !== ORIGIN || !e.data || e.data.pp !== 'academy') return;
     const m = e.data;
     if (asks[m.type]) { const r = asks[m.type]; delete asks[m.type]; r(m); return; }
-    if (m.type === 'duel_result' && waiter) { const w = waiter; waiter = null; w(m); }
+    if ((m.type === 'duel_result' || m.type === 'puzzle_result') && waiter) { const w = waiter; waiter = null; w(m); }
+    else if ((m.type === 'deck_saved' || m.type === 'deck_closed') && custom) {
+      // Eigener Deckbau (io.editCustomDeck, z. B. das Draft-Deck des Friday Night Draft): nicht in S.decks, nur an den Aufrufer
+      if (m.type === 'deck_saved' && Array.isArray(m.decks)) custom.last = m.decks.find(d => d && d.id === m.activeId) || m.decks[0] || custom.last;
+      if (m.type === 'deck_saved' && m.keep) return;
+      const c = custom; custom = null; c.res(c.last);
+    }
     else if (m.type === 'rar_pref') {
       // Rarity-Wahl der Galerie im Deck-Editor ({ Karte: rarity }): gehört zum Spielstand der Kampagne, nicht zum Konto.
       const p = {};
@@ -139,10 +145,17 @@
     const decks = window.PPCards && window.PPCards.decks ? window.PPCards.decks() : [];
     await new Promise(res => { deckWaiter = res; send({ type: 'deck_edit', decks, activeId: d.id || null, owned: JSON.parse(JSON.stringify(S.owned || {})), rarPref: JSON.parse(JSON.stringify(S.galleryRar || {})), deck: { name: d.name, heroes: d.heroes || [], mainDeck: list(d.main), potionDeck: list(d.potions) }, collection }); });
   }
+  // Deckbau mit eigener Sammlung (owned: { Karte: { Seltenheit: n } }) und genau einem Deck, ohne S.decks anzufassen. Liefert das
+  // zuletzt gespeicherte Deck (Form wie S.decks) oder null, wenn nichts gespeichert wurde.
+  io.editCustomDeck = (deck, owned) => new Promise(res => {
+    try { unlockAudio(); } catch (e) {}
+    custom = { last: null, res };
+    send({ type: 'deck_edit', decks: [JSON.parse(JSON.stringify(deck))], activeId: deck.id, owned: JSON.parse(JSON.stringify(owned || {})), rarPref: {}, deck: { name: deck.name, heroes: deck.heroes || [], mainDeck: [], potionDeck: [] }, collection: {} });
+  });
   const deckBtn = $('bDeck'); if (deckBtn) deckBtn.onclick = () => { gameEditor(); };
   window.deckPanel = () => { gameEditor(); };
-  const deckForServer = () => {
-    const d = S.deck || {};
+  const deckForServer = (over) => {
+    const d = over || S.deck || {};
     return { name: d.name || 'Rowan', heroes: (d.heroes || []).slice(0, 3), main: Object.assign({}, d.main || {}), potions: Object.assign({}, d.potions || {}), rar: d.rar && typeof d.rar === 'object' ? JSON.parse(JSON.stringify(d.rar)) : null };
   };
   const shownName = (id, step) => met(id) ? ((S.names && S.names[id]) || step.opponentName || id) : (aliasName(id) || step.opponentName || 'Opponent');
@@ -183,7 +196,9 @@
   io.duel = async (step) => {
     const id = step.opponent || step.duel;
     if (window.PPCards) { try { await window.PPCards.load(); window.PPCards.ensure(); } catch (e) {} }
-    let probs = window.PPCards ? window.PPCards.problems() : [];
+    // step.deckOverride: ein Deck außerhalb der Sammlung (Friday Night Draft; der Aufrufer prüft es selbst), step.deckId: das Gegnerdeck
+    // (academy_<deckId>.txt) statt dem der Figur, step.lines: eigene Sprüche ({ greeting, victory, defeat, heroKilled }), step.up: Rarities des Gegnerdecks.
+    let probs = window.PPCards && !step.deckOverride ? window.PPCards.problems() : [];
     if (probs.length) {
       await say({ text: 'Your deck is not legal yet: ' + probs.slice(0, 2).join(' ') + ' Fix it before the duel.' });
       await gameEditor();
@@ -201,13 +216,28 @@
       const pv = (S.vars && S.vars.pn) || 'Rowan', pl = (S.vars && S.vars.pl) || 'Vance';
       // opponentUp: Karten, die Rowan der Figur in höherer Seltenheit geschenkt hat (S.npcDeckUp, 49-card-gifts.js); der Server ersetzt
       // damit im Gegnerdeck je eine niedrigere Kopie (server.js, academyOpponentRarities).
-      const up = (S.npcDeckUp && S.npcDeckUp[id]) || null;
-      send({ type: 'duel', duelId: step.duel, opponent: id, opponentName: shownName(id, step), avatar: avatarOf(id), deck: deckForServer(), playerName: pv + ' ' + pl, playerAvatar: me, opponentUp: up ? JSON.parse(JSON.stringify(up)) : null, arena: arenaFuer(step), sleeve: (window.PPSleeveBox && window.PPSleeveBox.current()) || null, drinkFx: (window.PPDrinks && window.PPDrinks.duelFx()) || null });
+      const up = step.up || (S.npcDeckUp && S.npcDeckUp[id]) || null;
+      send({ type: 'duel', duelId: step.duel, opponent: step.deckId || id, lines: step.lines || null, opponentName: shownName(id, step), avatar: avatarOf(id), deck: deckForServer(step.deckOverride), playerName: pv + ' ' + pl, playerAvatar: me, opponentUp: up ? JSON.parse(JSON.stringify(up)) : null, arena: arenaFuer(step), sleeve: (window.PPSleeveBox && window.PPSleeveBox.current()) || null, drinkFx: (window.PPDrinks && window.PPDrinks.duelFx()) || null });
     });
     duelEndedAt = Date.now(); window.ppDuelOn = false;
     resendMusic();
     if (result.error) await say({ text: 'The duel could not start: ' + result.error });
     return !!result.won;
+  };
+
+  // ── Rätsel-Automaten (Coin-Op Cove, arcade.js): ein Puzzle aus data/academy-puzzles/<id>.json im Spiel lösen ──
+  // Antwort { solved, error }; der Server zahlt nichts aus (Gus zahlt in der Academy).
+  io.puzzle = async (id) => {
+    window.ppDuelOn = true;
+    const result = await new Promise(res => {
+      waiter = res; flush();
+      let me = null; try { me = window.playerSprite ? window.playerSprite(1).toDataURL('image/png') : null; } catch (e) {}
+      const pv = (S.vars && S.vars.pn) || 'Rowan', pl = (S.vars && S.vars.pl) || 'Vance';
+      send({ type: 'puzzle', puzzleId: String(id), playerName: pv + ' ' + pl, playerAvatar: me });
+    });
+    duelEndedAt = Date.now(); window.ppDuelOn = false;
+    resendMusic();
+    return { solved: !!result.solved, error: result.error || null };
   };
 
   // ── Speichern am Account ──

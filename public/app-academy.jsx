@@ -242,7 +242,8 @@ function AcademyScreen() {
     outcomeRef.current = null;
     setDuelState(null);
     setBgmMode(musicRef.current ? 'campaign:' + musicRef.current : 'menu');
-    if (p) post({ type: 'duel_result', duelId: p.duelId, won: !!won, error: error || null });
+    if (p && p.puzzleId) post({ type: 'puzzle_result', puzzleId: p.puzzleId, solved: !!won, error: error || null });
+    else if (p) post({ type: 'duel_result', duelId: p.duelId, won: !!won, error: error || null });
   }, [post, setBgmMode]);
 
   // ── Nachrichten aus der Academy ──
@@ -318,6 +319,12 @@ function AcademyScreen() {
         });
         if (window.playSFX) window.playSFX('ui_prompt_open');
         setDeckEdit({ deck: { name: d.name || 'Academy deck', heroes, mainDeck: d.mainDeck || [], potionDeck: d.potionDeck || [], sideDeck: [] }, collection: m.collection || {} });
+      } else if (m.type === 'puzzle') {
+        // Rätsel-Automat aus Coin-Op Cove (academy/src/arcade.js): Puzzle aus data/academy-puzzles/, Ergebnis als puzzle_result zurück
+        if (pendingRef.current || typeof m.puzzleId !== 'string') return;
+        pendingRef.current = { puzzleId: m.puzzleId };
+        outcomeRef.current = null;
+        socket.emit('start_academy_puzzle', { puzzleId: m.puzzleId, playerName: m.playerName || null, playerAvatar: m.playerAvatar || null });
       } else if (m.type === 'duel') {
         if (pendingRef.current) return;
         pendingRef.current = { duelId: m.duelId };
@@ -337,6 +344,7 @@ function AcademyScreen() {
           arena: typeof m.arena === 'string' ? m.arena : null,   // Kampffeld des Duells (Ort der Szene, academy/src/game-bridge.js)
           sleeve: typeof m.sleeve === 'string' ? m.sleeve : null,   // in der Academy gesammelte und gewählte Sleeve (Server prüft den Spielstand)
           drinkFx: (m.drinkFx && typeof m.drinkFx === 'object') ? { mulligans: Number(m.drinkFx.mulligans) || 0, peek: m.drinkFx.peek === true } : null,   // Café-Getränk (academy/src/drinks.js)
+          lines: (m.lines && typeof m.lines === 'object') ? m.lines : null,   // eigene Duell-Sprüche (Friday Night Draft: die Figur spielt ein Pool-Deck, academy/src/fnd.js)
         });
       }
     };
@@ -348,7 +356,8 @@ function AcademyScreen() {
   useEffect(() => {
     const onGameState = (gs) => {
       if (window.ppZustandVeraltet?.(gs)) return;
-      if (gs && gs.isCampaign && pendingRef.current) { setDuelState(gs); setIntro(it => (it && it.phase === 'hold' ? { ...it, phase: 'out' } : it)); }
+      if (gs && gs.isCampaign && pendingRef.current && !pendingRef.current.puzzleId) { setDuelState(gs); setIntro(it => (it && it.phase === 'hold' ? { ...it, phase: 'out' } : it)); }
+      else if (gs && gs.isPuzzle && gs.academyPuzzle && pendingRef.current && pendingRef.current.puzzleId === gs.academyPuzzle) setDuelState(gs);
     };
     const onResult = (r) => { if (pendingRef.current) outcomeRef.current = !!(r && r.won); };
     const onError = (msg) => {
@@ -360,7 +369,10 @@ function AcademyScreen() {
     socket.on('game_state', onGameState);
     socket.on('campaign_duel_result', onResult);
     socket.on('cpu_battle_error', onError);
+    const onPuzzleError = (msg) => { if (pendingRef.current && pendingRef.current.puzzleId) onError(msg); };
+    socket.on('puzzle_error', onPuzzleError);
     return () => {
+      socket.off('puzzle_error', onPuzzleError);
       socket.off('game_state', onGameState);
       socket.off('campaign_duel_result', onResult);
       socket.off('cpu_battle_error', onError);
@@ -393,7 +405,7 @@ function AcademyScreen() {
     const gs = duelState;
     if (gs && gs.roomId) socket.emit('leave_game', { roomId: gs.roomId });
     let won = outcomeRef.current;
-    if (won == null && gs && gs.result) won = gs.result.winnerIdx === gs.myIndex;
+    if (won == null && gs && gs.result) won = gs.result.isPuzzle ? gs.result.puzzleResult === 'success' : gs.result.winnerIdx === gs.myIndex;
     finishDuel(!!won);
   }, [duelState, finishDuel]);
 
