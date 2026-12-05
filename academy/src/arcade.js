@@ -16,6 +16,10 @@
   const PODS = [[6, 10], [9, 10], [13, 10], [16, 10]];               // Holo-Pods (Bodenplatten) auf harbour__2
   const CORNER = [18, 4];
   const TIER = { easy: 'EASY', medium: 'MEDIUM', hard: 'HARD', impossible: '???' };
+  // Die Geschichte des Eck-Automaten (Profi: Vesna Fennimore, „Five-Word Vesna“), falls arcade-data.js keine eigene mitbringt
+  const CORNER_LORE = "Vesna Fennimore built her the last summer she worked my counter, before anybody called her Five-Word Vesna. " +
+    "Swore the eye opens in exactly five words. After she left, a whole season of kids never got past the fourth, so I pulled the plug. " +
+    "She's been waiting for somebody who can count to five.";
 
   const st = () => { if (!S.arcade) S.arcade = { set: 1, solved: {}, tries: {}, fails: {} }; return S.arcade; };
   const sets = () => DATA().sets || [];
@@ -104,7 +108,7 @@
       $('ovok').onclick = () => { o.hidden = true; o.innerHTML = ''; };
       return;
     }
-    if (!a.cornerOn) { mutate(() => { st().cornerOn = S.day; }); return panel(c, { say: c.lore ? 'Fine. You earned it. ' + c.lore : 'Fine. You earned it. Nobody has ever beaten her.' }); }
+    if (!a.cornerOn) { mutate(() => { st().cornerOn = S.day; }); return panel(c, { say: 'Fine. You earned it. ' + (c.lore || CORNER_LORE) }); }
     panel(c);
   }
 

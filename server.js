@@ -6281,13 +6281,23 @@ function sendGameState(room, playerIdx, extra) {
         gs._terrorProcessing = true;
         delete gs._terrorForceEndTurn;
         delete gs._terrorForceEndSource;
-        setTimeout(() => {
+        // ★ 5.12.2026: Ein Creature-Effekt (Infected Greatmaw) zaehlt seinen Namen schon beim ersten bestaetigten Ziel — die Marke
+        // stand, bevor sein Schaden fiel, und `midEffect` oben kennt laufende Spielwege (`_laufendeAktionen`) nicht. Das Zugende lief
+        // dann mitten in die Aufloesung: der toedliche Treffer landete erst nach dem Zugwechsel (im Puzzle: `puzzle_failed` mit
+        // Gegner auf 0 HP). Jetzt wartet das Zwangsende, bis der eigene Spielweg des Spielers ruht, und entfaellt, wenn er das
+        // Spiel entschieden hat.
+        const belegt = () => !!(engine._isMidPromptOrEffect?.() || (engine.eingabeBelegtFuer?.(terrorPi, 'advance_phase') != null));
+        let versuche = 0;
+        const feuern = () => {
+          if (gs.result) { gs._terrorProcessing = false; return; }
+          if (belegt() && ++versuche < 6000) { setTimeout(feuern, 100); return; }
           gs._terrorProcessing = false;
           room.engine.runPhase(5).then(() => { // PHASES.END = 5
             for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i);
             sendSpectatorGameState(room);
           }).catch(err => console.error('[Terror] force end error:', err.message));
-        }, 500);
+        };
+        setTimeout(feuern, 500);
       }
     }
   }

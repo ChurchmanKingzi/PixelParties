@@ -30563,6 +30563,13 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (this._cpuPlayerIdx >= 0) {
       const nextPlayer = this.opponentOf(this.gs.activePlayer);
       if (this.isPuzzle && nextPlayer === this._cpuPlayerIdx) {
+        // Erzwungenes Zugende (Terror) kann den Zug beenden, waehrend
+        // der toedliche Treffer eines Creature-Effekts noch abgewickelt
+        // wird — der letzte Gegner steht dann schon auf 0 HP, die
+        // Besiegt-Pruefung ist aber noch nicht gelaufen. Erst sie, dann
+        // das Urteil „gescheitert“ (Eck-Automat der Academy-Arcade).
+        await this.checkAllHeroesDead();
+        if (this.gs.result || this.gs._endGameLaeuft) return;
         // Guardian Beast Zhu's skip-next-turn flag short-circuits the
         // entire CPU "turn" — no status damage, no ON_TURN_START hooks,
         // no failure. The opponent is asleep; nothing happens to or

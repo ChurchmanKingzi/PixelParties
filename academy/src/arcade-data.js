@@ -154,7 +154,91 @@ window.PPArcadeData = {
     "hint": "That Banner Bearer freezes whoever takes the first hit, and you'd really like a certain smug wizard to stop moving his lips.",
     "solved": "You made my own flag freeze my own counterspeller. That's the cruelest snowball fight I've ever lost."
    }
+  ],
+  [
+   {
+    "id": "s5_1",
+    "cab": "Heart Donor",
+    "title": "The Biggest Heart Gives",
+    "tier": "hard",
+    "attract": "HEART DONOR\nONE HERO GIVES EVERYTHING\nTHE OTHER GIVES IT BACK TWICE",
+    "hint": "Divine Gift doesn't care how hurt the donor is, only how big the donor's heart was, and nobody said the guy holding the scalpel can't be on the table.",
+    "solved": "The cult leader sacrificed himself for the cause. First time I've seen Klaus follow his own sermon."
+   },
+   {
+    "id": "s5_2",
+    "cab": "Spell Recycler",
+    "title": "Pay With the Fireball",
+    "tier": "hard",
+    "attract": "SPELL RECYCLER\nEVERY PRICE TAG IS A SECOND CHANCE\nINSERT FIREBALL TO CONTINUE",
+    "hint": "Wisdom makes you pay in cards, Archibald gives you a refund in spells, so think about which card you'd *like* to see again.",
+    "solved": "You paid for a hammer with a fireball and got the fireball back. That's not magic, that's tax fraud."
+   },
+   {
+    "id": "s5_3",
+    "cab": "Ninja Cash-Out",
+    "title": "Swing First, Sell Later",
+    "tier": "hard",
+    "attract": "NINJA CASH-OUT\nTRAIN HIM UP. LET HIM SWING.\nTHEN SELL EVERYTHING HE OWNS",
+    "hint": "Patty pays fifty a skill but only from one hero, and only one hero here gets stronger every time you teach him something, so teach him twice before anyone gets robbed.",
+    "solved": "You made the axolotl do all the work and the ninja take all the credit. That's every group project I've ever been in."
+   },
+   {
+    "id": "s5_4",
+    "cab": "Deep Sea Boomerang",
+    "title": "Three Trips Home",
+    "tier": "hard",
+    "attract": "DEEP SEA BOOMERANG\nEVERY MONSTER COMES HOME\nAND THE DEMON KEEPS COUNT",
+    "hint": "Siphem gets paid every time something swims back to your hand, the Monstrosity can send home a fish that just got here, and summoning anything the old-fashioned way costs you your only swing.",
+    "solved": "Three round trips and not a single Action spent until the very end. Siphem should charge a ferry fee."
+   }
+  ],
+  [
+   {
+    "id": "s6_1",
+    "cab": "Midnight Express",
+    "title": "Pay Full Price",
+    "tier": "hard",
+    "attract": "MIDNIGHT EXPRESS\nTHE CLOCK STRIKES TWENTY\nMAKE SURE IT STRIKES THEM",
+    "hint": "Count the ticks out loud, kid: the free ride costs you a tick, and the cat has to go on the train before the dogs are gone.",
+    "solved": "You paid full fare for a jaguar just to throw it under the clock. That's the most expensive coin flip this arcade has ever seen."
+   },
+   {
+    "id": "s6_2",
+    "cab": "Hammer Academy",
+    "title": "Teach the Teacher",
+    "tier": "hard",
+    "attract": "HAMMER ACADEMY\nEVERY LESSON THE COACH LEARNS\nTHE STUDENT GETS FOR FREE",
+    "hint": "The hand is full of the wrong homework, but Alex passes a deck card to a buddy every time *he* learns something, so make the coach go back to school.",
+    "solved": "You trained the trainer twice so the demon could swing a hammer. That's how my whole family business works."
+   },
+   {
+    "id": "s6_3",
+    "cab": "Credit Crunch",
+    "title": "Swing Before You Borrow",
+    "tier": "hard",
+    "attract": "CREDIT CRUNCH\nTHE DEEPER YOU SINK\nTHE HARDER IT HITS",
+    "hint": "Kent's bank only lends to people who aren't broke yet, the fee machine doesn't care either way, and once you're in the red nobody's swinging anything, so do your swinging first.",
+    "solved": "Thirty in the hole and grinning about it. You'd fit right in at my bank."
+   },
+   {
+    "id": "s6_4",
+    "cab": "Loan Shark Liquidation",
+    "title": "Trim the Armor",
+    "tier": "hard",
+    "attract": "LOAN SHARK LIQUIDATION\nEVERYTHING MUST GO\nESPECIALLY THE STUFF THAT'S TOO EXPENSIVE",
+    "hint": "Rakah only buys up to one-fifty a pop, so if something's priced too high, knock a bit off the sticker first, and remember the shark wants to eat before it gets eaten.",
+    "solved": "You shot your own armor to get a better appraisal. Rakah would hire you on the spot, then charge you interest for it."
+   }
   ]
  ],
- "corner": null
+ "corner": {
+  "id": "corner",
+  "cab": "The Fifth Word",
+  "title": "Count to Five",
+  "tier": "impossible",
+  "attract": "THE FIFTH WORD\nYOU GET FIVE WORDS\nMAKE EVERY ONE OF THEM SHOUT",
+  "hint": "Vesna says the eye only listens to five different words a turn, so say the same word twice when it's free, spend each new word where it hits hardest, and save the loudest one for last.",
+  "solved": "Five words. That's all she ever needed, and now that's all you needed too. I'm calling her tonight, kid."
+ }
 };
