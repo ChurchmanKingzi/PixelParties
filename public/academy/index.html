@@ -5268,6 +5268,12 @@ scene("welcome_supper", {
     },
     { text: "A ragged, well-fed chorus: \"Yes, Mama.\"" },
     { flag: "heard_day2_plan" },
+    // Gebietsstufen (zoneSteps in _tail.html): bis nach Orientation nur der Campus, danach die Stadt, der Rest nach und nach
+    { say: "odalys", text: "\"And until Orientation is done, you stay on campus! The Arena, the Quad, the Workshops, the pool, the Commons, the gate and the Rare Hall, the Spectral Tower. No further. Not the town, not the hills, not the jungle.\"" },
+    { say: "odalys", text: "\"After the tours you may go into town. The rest of the island you get a piece at a time, when you can find your way home in the dark.\"" },
+    { say: "ed", text: "\"And the forbidden part?\"" },
+    { say: "odalys", text: "\"Is still not being answered.\" She points the spoon at him until he puts the notebook away." },
+    { flag: "heard_zone_rule" },
     {
       text: "By the time the last plate is dry the stars have come out over the cove and the radio has gone to a slow song that Mama hums, quietly, over the sink."
     },
@@ -67893,12 +67899,46 @@ function convTint(){
 //   vor den Placements (bis 13:30): nur die Commons · während der Placements: nur das Dome-Gelände · danach bis zum Abendessen: nur der Campus
 const baseMap = (id) => String(id || '').replace(/__\d+$/, '');
 function zoneRule(){
-  if (!S || S.day !== 1) return null;
+  if (!S) return null;
+  if (S.day !== 1) return zoneSteps();
   const ph = S.vars && S.vars.pl_phase;
   if (!ph && S.minutes < 810 && S.flags && (S.scenesDone || {}).commons_arrival) return { ok: (m) => baseMap(m) === 'commons', say: "I should look around here first and get to know people." };
   if (ph && ph !== 'done') return { ok: (m) => m === 'campus_west' || m === 'campus_west__1' || m === 'campus_west__2', say: "Not between games. They could call me any minute." };
   if (ph === 'done' && !(S.flags && S.flags.supper_done) && S.minutes < 1080) return { ok: (m) => ['campus_west', 'campus_core', 'campus_east', 'campus_sw', 'commons'].indexOf(baseMap(m)) >= 0, say: "I shouldn't go that far. Supper's at six." };
-  return null;
+  return zoneSteps();
+}
+// Die Insel öffnet sich nach und nach (Wunsch des Autors: „der Spieler soll nach und nach herangeführt werden“). Mama Odalys sagt es beim
+// Abendessen an Tag 1 an (14-14-day1-commons.js, Flag heard_zone_rule): bis nach Orientation nur der Campus (Arena, Quad, Workshops,
+// Pool, Commons, Haupttor mit Rare Hall, Spectral Point), danach die Stadt, der Rest „a piece at a time“. Zeitpunkte nach der Geschichte:
+// Teobalt und Ed am Zaun von Umbra House ab Tag 4 (56-arc1-closed.js), Viktors Tagebuch am Wasserfall frühestens Tag 9 (57-arc1-rope.js),
+// Freyas First Friday in der Cove an Tag 12 (55). Gebiete, die in keiner Stufe stehen (Fähre, Sonderkarten), sind nie gesperrt.
+const ZONE_CAMPUS = ['campus_west', 'campus_core', 'campus_east', 'campus_sw', 'commons', 'gate', 'spectral'];
+const ZONE_STEPS = [
+  { maps: ['town_north', 'harbour', 'lighthouse', 'tide'], name: 'Port Mulligan, Mulligan Point and Driftwood Cove',
+    open: (s) => s.day > 2 || (s.day === 2 && (!!(s.flags || {}).or_tour_done || s.minutes >= 900)) },
+  { maps: ['umbra', 'jungle'], name: 'Umbra Heights and the Jungle Trail', open: (s) => s.day >= 4 },
+  { maps: ['falls', 'orchard'], name: 'Falls and Springs, Orchard and Campsite', open: (s) => s.day >= 5 },
+  { maps: ['radio', 'sea_cave', 'ruins'], name: 'Radio Ridge, the Singing Cave and the Ruins', open: (s) => s.day >= 8 },
+  { maps: ['caldera', 'print_works'], name: 'the Caldera and the Old Print Works', open: (s) => s.day >= 10 },
+  { maps: ['crater', 'north_shore'], name: 'the Glass Crater and the North Shore', open: (s) => s.day >= 12 }
+];
+const zoneOpenCount = (s) => ZONE_STEPS.filter(z => z.open(s)).length;
+function zoneSteps(){
+  if (!S || S.day > 12 || (S.day === 1 && !(S.flags && S.flags.supper_done))) return null;
+  const shut = new Set(); ZONE_STEPS.forEach(z => { if (!z.open(S)) z.maps.forEach(m => shut.add(m)); });
+  if (!shut.size) return null;
+  const say = zoneOpenCount(S) ? "Not yet. Mama said we'd get the rest of the island a piece at a time." : "Mama said campus only until Orientation's done.";
+  return { ok: (m) => !shut.has(baseMap(m)), say };
+}
+// Neu geöffnete Gebiete einmal ansagen (beim nächsten freien Blick auf die Karte). Alte Spielstände ab Tag 3 übernehmen den Stand still.
+function zoneNews(){
+  if (!S || busy || view !== 'map') return;
+  const n = zoneOpenCount(S), v = S.vars || {};
+  if (v.zone_open == null && S.day >= 3) { mutate(s => { s.vars.zone_open = n; }); return; }
+  const was = v.zone_open || 0; if (n <= was) return;
+  mutate(s => { s.vars.zone_open = n; });
+  const names = ZONE_STEPS.slice(was, n).map(z => z.name).join(' · ');
+  try { sfx('ping', .5); toast('up', n - was > 1 ? 'New areas open' : 'New area open', esc(names.charAt(0).toUpperCase() + names.slice(1))); } catch (e) {}
 }
 let zoneSaid = 0;
 function zoneBlocked(to, from){
@@ -68034,7 +68074,7 @@ async function initMap(){
       onTalk: (npc) => { if (DATA.followers[npc.id]) { if (view === 'map') { sfx('ui_prompt_open', .4); talkFollower(npc.id); } return; } const all = Object.entries(W.locations).flatMap(([lid, l]) => (l.objects || []).map(o => Object.assign({}, o, { at: lid }))); const o = all.find(x => x.id === npc.id); if (o && view === 'map') { sfx('ui_prompt_open', .4); talkTo(o); } },
     });
     CMAP.pause(true);
-    setInterval(() => { if (CMAP && S && CMAP.setTime) CMAP.setTime(mapPhase(S.minutes), view !== 'map'); if (CMAP && CMAP.relight) CMAP.relight(); if (view === 'map') { alertFrame ^= 1; refreshMapPeople(); } }, 500);
+    setInterval(() => { if (CMAP && S && CMAP.setTime) CMAP.setTime(mapPhase(S.minutes), view !== 'map'); if (CMAP && CMAP.relight) CMAP.relight(); if (view === 'map') { alertFrame ^= 1; refreshMapPeople(); zoneNews(); } }, 500);
   } catch (e) { console.warn('map failed', e); }
 }
 

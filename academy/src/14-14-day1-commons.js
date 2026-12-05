@@ -1406,6 +1406,12 @@ scene("welcome_supper", {
     },
     { text: "A ragged, well-fed chorus: \"Yes, Mama.\"" },
     { flag: "heard_day2_plan" },
+    // Gebietsstufen (zoneSteps in _tail.html): bis nach Orientation nur der Campus, danach die Stadt, der Rest nach und nach
+    { say: "odalys", text: "\"And until Orientation is done, you stay on campus! The Arena, the Quad, the Workshops, the pool, the Commons, the gate and the Rare Hall, the Spectral Tower. No further. Not the town, not the hills, not the jungle.\"" },
+    { say: "odalys", text: "\"After the tours you may go into town. The rest of the island you get a piece at a time, when you can find your way home in the dark.\"" },
+    { say: "ed", text: "\"And the forbidden part?\"" },
+    { say: "odalys", text: "\"Is still not being answered.\" She points the spoon at him until he puts the notebook away." },
+    { flag: "heard_zone_rule" },
     {
       text: "By the time the last plate is dry the stars have come out over the cove and the radio has gone to a slow song that Mama hums, quietly, over the sink."
     },
