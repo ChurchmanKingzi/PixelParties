@@ -30,7 +30,7 @@
 //
 //  Messung (nur Tests): `window.__ppBfBack` = Backzeiten (ms), `window.__ppBfZeit` = Zeichenzeit je Bildwechsel (ms).
 // ═════════════════════════════════════════════════════════════════
-const PP_BF_FELDER = ['stein', 'sand', 'tempel', 'hof', 'kristall', 'mosaik'];       // Rotation; 'dojo' nur im Tutorial
+const PP_BF_FELDER = ['stein', 'sand', 'tempel', 'hof', 'kristall', 'mosaik'];       // Rotation; 'dojo' nur im Tutorial; gebacken von scripts/kampffelder/neutral.py
 // ★ Kampagnen-Felder (4.12.2026): Kampagnen-Duelle (`isCampaign`) stehen nie auf den neutralen Feldern, sondern auf einem Ort der Geschichte.
 // Die Academy schickt beim Duellstart `arena` (aus dem Szenenbild, academy/src/game-bridge.js `ARENA_FUER_BG`, oder ausdrücklich am Duell-Schritt);
 // der Server reicht es als `campaignArena` durch. Ohne (oder mit unbekanntem) Wert: der Duell-Tisch. Gebacken von scripts/kampffelder/kampagne.py (alle 18, auch das Dojo des Tutorials).
