@@ -401,9 +401,23 @@
   };
   io.revealCards = async (list) => { ensure(); await load(); for (const [n, k, r] of list) {
     const t = toast('up', 'Card received', esc(n) + (r && r !== 'common' ? ' · ' + esc(LABEL[r] || r) : '') + (k > 1 ? ' ×' + k : ''));
-    let url = null; try { if (window.parent && window.parent !== window && window.parent.cardImageUrl) url = window.parent.cardImageUrl(n); } catch (e) {}
+    // Die Kartenbilder des Spiels gibt es nicht als Dateien: der Karten-Shim des HAUPTFENSTERS fängt `/cards/…`-Quellen ab und lässt die
+    // Karte zeichnen. Ein <img> dieses iframes sieht den Shim nicht (eigener Prototyp) und bekäme nur einen 404 — darum das Bild mit dem
+    // `Image` des Hauptfensters anfordern und das fertige Bild auf eine eigene Leinwand kopieren (der Blob im Shim-Cache kann später verfallen).
+    let url = null, P = null; try { if (window.parent && window.parent !== window && window.parent.cardImageUrl) { P = window.parent; url = P.cardImageUrl(n); if (url && P.ppRarityUrl) url = P.ppRarityUrl(url, r, true); } } catch (e) {}
     const fallback = () => artCanvas(n, 2);
-    if (url) { const im = new Image(); im.alt = ''; im.style.cssText = 'height:128px;width:auto;flex:0 0 auto;border:3px solid var(--edge);image-rendering:pixelated'; im.onerror = () => { im.replaceWith(fallback()); }; im.src = url; t.prepend(im); }
+    if (url) {
+      const ph = fallback(); t.prepend(ph);
+      const im = new P.Image();
+      im.onload = () => {
+        if (!im.naturalWidth) return;
+        const cv = document.createElement('canvas'); cv.width = im.naturalWidth; cv.height = im.naturalHeight;
+        const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(im, 0, 0);
+        cv.style.cssText = 'height:128px;width:auto;flex:0 0 auto;border:3px solid var(--edge);image-rendering:pixelated';
+        ph.replaceWith(cv);
+      };
+      im.src = url;
+    }
     else t.prepend(fallback());
     setTimeout(() => t.remove(), 7000);
   } };

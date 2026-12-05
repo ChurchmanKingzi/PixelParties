@@ -1455,6 +1455,9 @@ world({
 //              diese Geschenke nicht einfach zurückgeben, um Affection zu bekommen“); Rowan selbst verschenkt nur ab Uncommon.
 //              Preise aus Duellen und Wetten (Placements, WAGER, Tischpreis) dürfen seltener sein.
 const AFF = (id, n, why) => ({ add: { ['aff_' + id]: n }, run: (s, io) => { if (io && io.popup) io.popup({ type: 'aff', id, n, why }); }, _h: ['aff', id, n, why] });
+// TALKING(id): Läuft gerade ein Gespräch mit dieser Person (Sprite-ID)? Für Ereignisse, die mitten in ein Gespräch fallen (Szene mit keepTalk).
+// convWith setzt die Laufzeit (_tail.html); im Prüflauf gibt es sie nicht.
+const TALKING = (id) => typeof convWith !== 'undefined' && convWith === id;
 const MET = (id, full) => ({ run: (s, io) => { s.names = s.names || {}; if (full && !s.names[id]) s.names[id] = full; if (io && io.popup && !s.flags['met_' + id]) io.popup({ type: 'met', id, name: full }); s.flags['met_' + id] = true; }, _h: ['met', id, full] });
 const DECK = (id) => ({ run: (s, io) => { if (io && io.popup && !s.flags['deck_known_' + id]) io.popup({ type: 'deck', id }); s.flags['deck_known_' + id] = true; s.know = s.know || { r: {}, n: {} }; s.know.r = s.know.r || {}; if (s.know.r[id + '_deck'] == null) s.know.r[id + '_deck'] = s.day; }, _h: ['deck', id] });
 const NOTE = (id, text) => ({ run: (s) => { s.notes = s.notes || {}; const a = (s.notes[id] = s.notes[id] || []); if (a.indexOf(text) < 0) a.push(text); }, _h: ['note', id, text] });
@@ -4498,13 +4501,24 @@ const PL_ROUND = (r, id) => {
 const PL_R2 = PL_POOL2.W.concat(PL_POOL2.L);
 const PL_R3 = ["nathan", "baylee", "leona", "dmitri", "maisie", "hedda", "trixie", "sammy"];
 
+// keepTalk: Spricht Rowan um halb zwei gerade mit Tomi, bleibt Tomi stehen und ruft die Placements aus dem Gespräch heraus aus
+// (statt angerannt zu kommen). Wer Tomi schon kennt, sieht seinen Namen statt der Beschreibung.
 scene("placement_call", {
+  keepTalk: ["tomi"],
   steps: [
     { run: (s) => { s.vars["pl_phase"] = "r1"; if (s.day === 1 && s.minutes > 810) s.minutes = 810; } },   // Tomi kommt PUNKT halb zwei, egal wie lange das Gespräch davor gedauert hätte
     { when: (s)=>PL_HERE(s), jump: "here" },
+    { when: ()=>TALKING("tomi"), jump: "talking" },
     { show: "tomi" },
-    { text: "A boy in a yellow bandana is hammering up the boardwalk at a dead run." },
+    { when: (s)=>!s.flags["met_tomi"], text: "A boy in a yellow bandana is hammering up the boardwalk at a dead run." },
+    { when: (s)=>!!s.flags["met_tomi"], text: "Tomi is hammering up the boardwalk at a dead run." },
     { say: "tomi", text: "\"WILDCARD! Placements! They're calling the whole first year, it's half one! All thirty-eight at once, twenty tables, three rounds, Swiss!\"" },
+    { jump: "called" },
+    { label: "talking" },
+    { show: "tomi" },
+    { text: "Tomi's phone buzzes in his pocket. He glances at it mid-sentence, then at you, and his eyes go very wide." },
+    { say: "tomi", text: "\"It's half one. Wildcard, it's HALF ONE. Placements! They're calling the whole first year, all thirty-eight at once, twenty tables, three rounds, Swiss!\"" },
+    { label: "called" },
     { say: "tomi", text: "\"Every hall in together: Commons, Rare Hall, the Tower, no favorites. And you're Dome two, the feature table, where the judge can see you. Lucky you.\"" },
     { say: "tomi", text: "\"Come ON. I've got ten Smug Coins on you not throwing up.\"" },
     LEARN("tomi_2"),
@@ -4514,13 +4528,21 @@ scene("placement_call", {
     { end: true },
     { label: "here" },
     { bg: "trial_domes_plaza" },   // schon bei den Domes: auf dem Rasen davor
+    { when: ()=>TALKING("tomi"), show: "tomi" },   // mitten im Gespräch mit Tomi: er bleibt nach dem Bildwechsel neben Rowan
     { show: "zeynep" },
     { text: "The door of the second dome bangs open. A small, neat girl with a brass stamp on a reel at her hip leans out and rings a handbell, three brisk strokes." },
     { say: "zeynep", alias: "???", text: "\"First years, please! All thirty-eight! Round one. Pairings are posted on both doors.\" A glance at her slip. \"Dome two, feature table: Vance and Marika.\"" },
     { text: "All over the lawn, people who have been pretending not to wait stop pretending: white-and-gold collars, blue collars, gray. They go in through both doors in one long, nervous crowd." },
+    { when: ()=>TALKING("tomi"), jump: "here_talking" },
     { show: "tomi" },
-    { text: "Down the path a boy in a yellow bandana arrives at a dead run, sees you already standing here, and looks personally cheated." },
+    { when: (s)=>!s.flags["met_tomi"], text: "Down the path a boy in a yellow bandana arrives at a dead run, sees you already standing here, and looks personally cheated." },
+    { when: (s)=>!!s.flags["met_tomi"], text: "Down the path Tomi arrives at a dead run, sees you already standing here, and looks personally cheated." },
     { say: "tomi", text: "\"You're HERE? I ran the whole cove! …Ten Smug Coins on you not throwing up. Go on, then.\"" },
+    { jump: "here_go" },
+    { label: "here_talking" },
+    { show: "tomi" },
+    { say: "tomi", text: "\"That's us. That's YOU.\" He shoves you toward the door with both hands. \"Ten Smug Coins on you not throwing up. Go on, then.\"" },
+    { label: "here_go" },
     LEARN("tomi_2"),
     { think: "I haven't thought about it all day. Not once. Which is exactly why it's here." },
     { goto: "trial_dome", travel: 2 },
@@ -30759,7 +30781,7 @@ scene("chal_baylee", { steps: CHAL("baylee", {
 //   Zeynep die Rangkarten aus (pl_final). Eine Runde: zwanzig Minuten Uhr plus fünf Extrazüge (Ms. Kirishima), Rowans Spiele dauern je
 //   etwa acht Minuten. Zeiten bei zügigem Spiel: Aufruf 13:30, Runde 1 ≈13:45–13:56, Pause 1 bis ≈14:29, Runde 2 bis ≈14:40, Pause 2 bis
 //   ≈15:13, Runde 3 bis ≈15:24, Karten ≈15:52 (danach 15 Minuten Ausklang), frei bis zum Abendessen um 18:00.
-// IN DEN PAUSEN: An den Tischen sitzen ALLE Paare der laufenden Runde (Figuren an beiden Plätzen x-1 und x+3): die aus R1T/R2T/R3T mit
+// IN DEN PAUSEN: An den Tischen sitzen ALLE Paare der laufenden Runde (Figuren an beiden Plätzen x-1 und x+2): die aus R1T/R2T/R3T mit
 //   eigener Zuschau-Szene, die übrigen der Runden 2 und 3 an einem festen Tisch (FIX, beim Laden über alle Äste berechnet) mit einer kurzen
 //   allgemeinen. SEATS(s, r) (auch STORY.plSeats) liefert Dome und Tisch jeder Paarung. Ist ein Paar fertig (PL_OVER), ist der Tisch leer,
 //   und beide stehen woanders (Bank, Vorplatz, Tür) und reden: eigene kurze Szene über das Ergebnis (pla<r>_<sieger>-<verlierer> oder eine
@@ -33061,14 +33083,14 @@ scene("pl3_jessica", {
 });
 
 // ══ Wer wann wo steht (für 90-people.js): [tag, Figur, Szene, Stelle, offen, „!“] ══
-// Sitzplätze: Sieger links (x-1, y), Verlierer rechts (x+3, y), solange das Spiel läuft; danach die Danach-Plätze (Bank, Vorplatz, Tür).
+// Sitzplätze: Sieger links (x-1, y), Verlierer rechts (x+2, y), solange das Spiel läuft; danach die Danach-Plätze (Bank, Vorplatz, Tür).
 const PP = (r) => (s) => s.day === 1 && PL_PH(s) === "p" + r;
 const D1 = (x, y) => ["campus_west__1", x, y, "fest"], D2 = (x, y) => ["campus_west__2", x, y, "fest"], O = (x, y) => ["campus_west", x, y];
 const PEOPLE = [], put = (tag, id, sc, spot, open, alert) => PEOPLE.push([tag, id, sc, spot, open, alert || null]);
 const GEO = [[1, "georgie-magnus"], [2, "georgie-gideon"], [3, "georgie-branden"]];
 for (const [r, T] of [[1, R1T], [2, R2T], [3, R3T]]) for (const [key, dome, x, y] of T.concat(GEO.filter(g => g[0] === r).map(g => [g[1], 1, 15, 7]), Object.entries(FIX[r] || {}).map(([k, t]) => [k, t[0], t[1], t[2]]))) {
   const [a, b] = key.split("-"), M = dome === 1 ? D1 : D2;
-  for (const [id, sx] of [[a, x - 1], [b, x + 3]])
+  for (const [id, sx] of [[a, x - 1], [b, x + 2]])
     put("s" + r + "_" + key, id, "plw" + r + "_" + key, M(sx, y), (s) => { if (!PP(r)(s)) return false; const g = PL_GAME(s, id, r); return !!g && g.key === key && !PL_OVER(s, id, r); });
 }
 // Wohin eine Figur laut Text gegangen ist (Begegnungen), dort steht sie dann auch, statt an ihrem Danach-Platz: [Runde, Figur, Szene,
@@ -45250,7 +45272,7 @@ for (const [tag, lid, id, scene, extra, d0, d1, m0, m1, cond] of LATER)
 //      placement_call) bis placement_done (die Wartenden vor den Domes für den Rest von Tag 1; danach gelten die Gesprächsplätze der Gruppen).
 //   2) Wer in den Pausen (pl_phase p1/p2/p3) und danach (done, bis 18:00) in Dome 1 (campus_west__1), Dome 2 (campus_west__2) und auf dem
 //      Vorplatz (campus_west) steht, liefert 47-placement-afternoon.js als STORY.plPeople: Paare an den Tischen der laufenden Runde (Plätze
-//      links x-1 und rechts x+3 der Tische aus window.CalderaIsland.DOME_TABLES), nach Spielende an ihren Danach-Plätzen, dazu Zeynep,
+//      links x-1 und rechts x+2 der Tische aus window.CalderaIsland.DOME_TABLES), nach Spielende an ihren Danach-Plätzen, dazu Zeynep,
 //      Ms. Kirishima und Coach Delgado. Prof. Santángel und die Floor Judges nur im Text.
 if (has("pl_zeynep")) {
   const PL_CALLED = (s) => s.day === 1 && !!(s.eventsDone && s.eventsDone["placement_call"]);
@@ -67737,8 +67759,15 @@ async function afterScene(){
   if (dayEndDue()) { if (de.scene && STORY.scenes[de.scene]) await playScene(de.scene, true); else mutate(s => { s.day++; s.minutes = cmpTime(de.wake, 420); }); if (de.location) mutate(s => { s.location = de.location; }); }
   let guard = 0, ev;
   // Automatische Szene (Ansage, Rundenende …): wer noch auf der Bühne steht, geht vorher ab
-  while ((ev = pickEvent()) && guard++ < 6) { mutate(s => { s.eventsDone[ev.id || ev.scene] = true; }); actors = []; speakerId = null; convKeep = new Set(); renderConv(); await playScene(ev.scene, true); }
+  // Ausnahme: Spricht man gerade mit jemandem, den die Szene in `keepTalk` nennt, bleibt er stehen (die Szene spielt dann aus dem Gespräch heraus, siehe TALKING).
+  while ((ev = pickEvent()) && guard++ < 6) {
+    mutate(s => { s.eventsDone[ev.id || ev.scene] = true; });
+    const sc = STORY.scenes[ev.scene], bleibt = sc && Array.isArray(sc.keepTalk) && convWith && sc.keepTalk.indexOf(convWith) >= 0 && actors.indexOf(convWith) >= 0 ? convWith : null;
+    actors = bleibt ? [bleibt] : []; speakerId = null; convKeep = new Set(bleibt ? [bleibt] : []); renderConv(); await playScene(ev.scene, true);
+  }
 }
+// Mit wem das laufende Gespräch geführt wird (Sprite-ID; null bei Ortswechsel, Warten, Aktionen). Szenen fragen es über TALKING(id) ab (05-helpers).
+let convWith = null;
 // Ein Gespräch: Überblendung ins Gespräch, Szene(n) spielen, danach zurück zur Karte.
 // keepLoc: Ort, an dem Rowan nach dem Gespräch weiterläuft; steht er dort noch, kehrt er auf den Pixel zurück (kein Teleport zum Ortsanfang).
 let convStartHist = -1;
@@ -67749,6 +67778,7 @@ async function conversation(fn, preset, keepLoc, instantBg){
   const enterConv = async () => { actors = []; lastSpoke = {}; (preset || []).forEach(id => { actors.push(id); lastSpoke[id] = hist.length; loadFig(id); }); speakerId = null; setBg(instantBg || roomBg() || (W.locations[S.location] || {}).background); setView('conv'); renderConv(); $('choices').innerHTML = ''; };
   if (instantBg) await enterConv(); else await fade(enterConv);   // instantBg: Szene beim Betreten einer Karte – gleich ihr Bild, keine Abblende
   try { await fn(); await afterScene(); } catch (e) { console.error(e); }
+  convWith = null;
   if (CMAP && CMAP.cutActive) CUT.end();   // eine Zwischenszene endet spätestens mit dem Gespräch
   await fade(async () => { actors = []; speakerId = null; $('choices').innerHTML = ''; $('box').classList.remove('choosing', 'picklive'); setView('map'); syncMap(pos, keepLoc); });
   busy = false; locationMusic(); refresh();
@@ -67761,6 +67791,7 @@ async function talkTo(o){
   // Bereichs). Dann betritt sie die Bühne erst danach – sonst stünde sie zu Beginn kurz da, verschwände für die Ankunftsszene
   // und käme erst danach wieder.
   const walk = !!(o.at && o.at !== S.location && !o.free);
+  convWith = sprite || null;
   await conversation(async () => {
     let alone = false;
     if (walk) {
@@ -67774,6 +67805,7 @@ async function talkTo(o){
 }
 async function talkFollower(id){
   if (busy) return; const sc = DATA.followers[id]; if (!sc) return;
+  convWith = id;
   await conversation(async () => { await playScene(sc, true); }, [id], S.location);
 }
 async function runAction(a){ if (busy || !a.scene) return; await conversation(async () => { await playScene(a.scene, true); }, [], S.location); }
