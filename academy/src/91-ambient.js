@@ -323,7 +323,7 @@ if (typeof DATA !== "undefined") {
     shirin: P("Shirin Daneshvar", "Shirin", "Pop Quiz", ["Great Detective Doq", "Timeless King Zi", "Friedhelm, the Misled Avenger"]),
     saoirse: P("Saoirse Flynn", "Saoirse", "Deepsea Terror", ["Teppes, the Deepsea Vampire", "Siphem, the Deepsea Demon", "Barker, the Monster Tamer"]),
     priya: P("Priya Raman", "Priya", "Pew-Pew!", ["Kazena, the Storming Rebel", "Bow Sniper Darge", "Treasure Huntress Semi"]),
-    willas: P("Willas Tann", "Willas", "Hot-Blood Overdrive", ["Tazune, the Angry Hot-Blood", "Bomb Berserker Bartas", "Luna, the Flame Fairy"]),
+    willas: P("Willas Tann", "Willas", "Suicide Bombers", ["Ida, the Adept of Destruction", "Bomb Berserker Bartas", "Treasure Huntress Semi"]),
     imara: P("Imara Adeyemi", "Imara", "Double Entry", ["Krates, the Smartass", "Koperniko, the Stargazer", "Kassaran, Seer of Everything"]),
     pilar: P("Pilar Estévez", "Pilar", "Full House", ["Pinta, the Singing Ship", "Tempeste Moana, the Rain Singer", "Alice, the Transfer Student"]),
     ophelia: P("Ophelia Capulet", "Ophelia", "Last Day", ["Kazena, the Storming Rebel", "Damus, the Prophet of Apocalypse", "Pseudonia, the Skill Devourer"]),
