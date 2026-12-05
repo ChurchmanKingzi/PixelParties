@@ -222,7 +222,7 @@ module.exports = {
         sourceOwner: hs, sourceHeroIdx: heroIdx,
         targetOwner: tgtOwner, targetHeroIdx: tgtHeroIdx,
         targetZoneSlot: tgtZoneSlot,
-        cardName: hero.name, duration: 600,
+        cardName: hero.name, duration: 600, eigenerTon: true,   // Dash-Ton immer hörbar (Client: ohne Sammelkategorie)
       });
       await engine._delay(80);
       engine._broadcastEvent('play_zone_animation', {

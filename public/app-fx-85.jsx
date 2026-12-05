@@ -66,15 +66,19 @@ function ppFx85Kreuz(g, x, y, l, farbe, a = 1) {
   for (let i = 1; i <= l; i++) { g.put(x - i, y, farbe, a); g.put(x + i, y, farbe, a); g.put(x, y - i, farbe, a); g.put(x, y + i, farbe, a); }
 }
 
-const ppFx85Snatch = ppR1Leinwand((g, t, sz, geo) => {
+/** Die fliegende Karte der Engine (`play_card_transfer` → `.transfer-anim-card`, ohne den Kadaver-Halter), falls schon im DOM. */
+const ppFx85Geist = () => document.querySelector('.transfer-anim-card:not(.claim-hold-card)');
+const ppFx85Snatch = ppR1Leinwand((g, t, sz, geo, huelle) => {
   if (t > PP_FX85_DAUER) return;
-  // Flugbeginn = Ankunft von `play_card_transfer` (onCardTransfer setzt `window.__ppFx85Transfer`): die Hand startet im selben Moment wie die Karte. Bleibt er aus, startet sie nach PP_FX85_SPAET.
+  const S = sz.S, cx = sz.cx, cy = sz.cy, C = PP_FX85_C;
+  // Die Hand HÄNGT AN DER ECHTEN FLIEGENDEN KARTE: Flugbeginn = ihr Erscheinen im DOM, Lage = ihre Mitte in jedem Bild (Bildschirm → Rasterzellen dieser Leinwand). So kann sie weder
+  // langsamer noch schneller sein als die Karte (Berechnung nach Kurve lief nach, weil Start und Takt der Karte vom Rendern abhängen). Ohne Karte (Aufräumen nach 900 ms) bleibt der Rückfall.
+  const geist = geo.flug == null || t < geo.flug + PP_FX85_FLUG + 200 ? ppFx85Geist() : null;
   if (geo.flug == null && t >= PP_FX85_ZUGRIFF) {
-    if ((window.__ppFx85Transfer || 0) >= geo.ab) geo.flug = Math.max(t, PP_FX85_ZERREN - 120);
+    if (geist) geo.flug = t;
     else if (t >= PP_FX85_SPAET) geo.flug = t;
   }
   const flug = geo.flug == null ? -1 : geo.flug;
-  const S = sz.S, cx = sz.cx, cy = sz.cy, C = PP_FX85_C;
   const hw = sz.hw, hh = sz.hh;                                   // halbe Kartengröße in Zellen
   const dx = geo.nachDx / S, dy = geo.nachDy / S, L = Math.hypot(dx, dy);
   const kopf = dy < 0;                                           // Dieb oberhalb: Finger zeigen nach unten (die Hand kommt von oben)
@@ -90,24 +94,31 @@ const ppFx85Snatch = ppR1Leinwand((g, t, sz, geo) => {
     faust = true; qx = cx; qy = cy;
     const z = Math.floor((t - PP_FX85_ZUGRIFF) / 33);              // Ruckeln: ±1 Zelle quer, wechselt je Bild (die Hand hält die Karte, bis sie fliegt)
     qx += (z % 2 ? 1 : -1) * (z < 5 ? 1 : 0); qy += uy * (z % 3 === 0 ? 1 : 0);
-  } else if (t < flug + PP_FX85_FLUG) {
+  } else if (geist && t < flug + PP_FX85_FLUG + 150) {
     faust = true;
-    const p = ppFx85FlugPos((t - flug) / PP_FX85_FLUG, dx, dy, S);   // dieselbe Bahn und derselbe Takt wie die fliegende Karte
+    const r = geist.getBoundingClientRect(), o = huelle ? huelle.getBoundingClientRect() : null;
+    if (o && r.width > 0) { qx = (r.left + r.width / 2 - o.left) / S; qy = (r.top + r.height / 2 - o.top) / S; geo.zuletzt = [qx, qy]; }
+    else { const p = ppFx85FlugPos(Math.min(1, (t - flug) / PP_FX85_FLUG), dx, dy, S); qx = cx + p[0]; qy = cy + p[1]; }
+  } else if (t < flug + PP_FX85_FLUG) {
+    faust = true;                                                  // Rückfall (Karte nicht gefunden): berechnete Bahn
+    const p = ppFx85FlugPos((t - flug) / PP_FX85_FLUG, dx, dy, S);
     qx = cx + p[0]; qy = cy + p[1];
   } else {
-    faust = true; qx = cx + dx; qy = cy + dy;
-    a = 1 - ppFx85Klemme((t - flug - PP_FX85_FLUG) / PP_FX85_AUSBLENDEN);
+    faust = true; qx = cx + dx; qy = cy + dy;                      // Landung: die Karte ist aufgesetzt, die Hand löst sich auf
+    if (geo.zuletzt) { qx = geo.zuletzt[0]; qy = geo.zuletzt[1]; }
+    a = 1 - ppFx85Klemme((t - Math.max(flug + PP_FX85_FLUG, geo.landung ?? (geo.landung = t))) / PP_FX85_AUSBLENDEN);
   }
+  if (flug >= 0 && t >= flug && faust) (geo.spur || (geo.spur = [])).push([t, qx, qy]);
 
-  // Staubwölkchen im Rücken der tragenden Hand: je 45 ms eins, 300 ms Lebensdauer (Dither-Auflösung)
-  if (L > 4 && flug >= 0 && t >= flug) {
-    for (let k = 0; k < 20; k++) {
-      const tk = flug + k * 45;
-      if (tk > t || tk > flug + PP_FX85_FLUG) break;
+  // Staubwölkchen im Rücken der tragenden Hand: je 45 ms eins, 300 ms Lebensdauer (Dither-Auflösung) — an den tatsächlichen Handlagen
+  if (L > 4 && geo.spur) {
+    let letzteZeit = -1e9, k = 0;
+    for (const [tk, px0, py0] of geo.spur) {
+      if (tk - letzteZeit < 45) continue;
+      letzteZeit = tk; k++;
       const alter = (t - tk) / 300;
-      if (alter >= 1) continue;
-      const pk = ppFx85FlugPos((tk - flug) / PP_FX85_FLUG, dx, dy, S);
-      const px = cx + pk[0] + (ppFx85Hash(k * 7 + 1) - 0.5) * 6 - ux * 3, py = cy + pk[1] + (ppFx85Hash(k * 7 + 2) - 0.5) * 6 - uy * 3;
+      if (alter >= 1 || alter < 0) continue;
+      const px = px0 + (ppFx85Hash(k * 7 + 1) - 0.5) * 6 - ux * 3, py = py0 + (ppFx85Hash(k * 7 + 2) - 0.5) * 6 - uy * 3;
       const r = 1 + Math.floor(alter * 2);
       g.disc(px, py, r, alter < 0.5 ? C.staubHell : C.staub, 1 - alter);
     }
@@ -130,7 +141,7 @@ const ppFx85Snatch = ppR1Leinwand((g, t, sz, geo) => {
 }, PP_FX85_DAUER, (props) => {
   const dx = props.nachDx || 0, dy = props.nachDy || 0, m = Math.ceil(Math.max(props.w || 70, props.h || 96) * 0.7 + 130);
   return { breite: Math.ceil(Math.abs(dx) + 2 * m), hoehe: Math.ceil(Math.abs(dy) + 2 * m), ankerX: m + Math.max(0, -dx), ankerY: m + Math.max(0, -dy) };
-}, { z: 10106, vorbereiten: (sz) => ({ nachDx: sz.props.nachDx || 0, nachDy: sz.props.nachDy || 0, ab: performance.now(), flug: null }) });
+}, { z: 10106, vorbereiten: (sz) => ({ nachDx: sz.props.nachDx || 0, nachDy: sz.props.nachDy || 0, ab: performance.now(), flug: null, zuletzt: null, spur: null, landung: null }) });
 
 const ppFx85Stow = ppR1Leinwand((g, t, sz) => {
   if (t > 600) return;
