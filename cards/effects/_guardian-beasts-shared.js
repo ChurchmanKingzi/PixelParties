@@ -227,9 +227,10 @@ async function deleteSelectedDiscardCards(engine, picks, sourceName) {
         source: sourceName || ARCHETYPE,
       });
       if (rescued) continue; // rescue claimed it — leave the discard alone
-      dp.splice(p.idx, 1);
-      ps.deletedPile = ps.deletedPile || [];
-      ps.deletedPile.push(cardName);
+      // Engine-direkt: Entnahme über die Stapel-Schicht (v1398: die Kosten sind bezahlt → `_bypassPileLock`; die Stab-/Eye-of-Ren-Sperre prüfte der
+      // rohe Splice nie — `_bypassDiscardLock` hält das Verhalten, sonst würden Kosten halb bezahlt), Ablage in den Gelöscht-Stapel über `legeInStapel`.
+      if (!engine.takeFromPileSync(ps, 'discard', p.idx, { source: sourceName || ARCHETYPE, _bypassPileLock: true, _bypassDiscardLock: true })) continue;
+      engine.legeInStapel(ps, 'deleted', cardName, { still: true });
       engine.log('card_deleted', {
         card: cardName, player: ps.username, source: sourceName || ARCHETYPE,
       });
@@ -314,7 +315,7 @@ function ruecklegenGeloeschteAblagekarten(engine, geloescht) {
  */
 async function promptAndDeleteFromBothDiscards(ctx, opts = {}) {
   const engine = ctx?._engine;
-  const pi = ctx?.cardOwner;
+  const pi = opts.waehler ?? ctx?._infighting?.waehler ?? ctx?.cardOwner;   // Infighting (`ctx._infighting`, Guardian Beasts): der Infighting-Spieler waehlt und bezahlt die Loeschkosten
   if (engine == null || pi == null) return null;
 
   const totalAvailable = (engine.gs.players[0]?.discardPile?.length || 0)
@@ -456,7 +457,7 @@ function multiplesOfK(k, maxN) {
  */
 function ablageLoeschKostenMoeglich(ctx) {
   const engine = ctx?._engine;
-  const pi = ctx?.cardOwner;
+  const pi = ctx?._infighting?.waehler ?? ctx?.cardOwner;   // Infighting: der Infighting-Spieler zahlt die Loeschkosten
   if (!engine || pi == null) return true;
   return engine.pileOutAllowed(pi, 'discard', { sourceOwner: pi });
 }
@@ -489,8 +490,7 @@ async function deleteTopOfOwnDiscard(engine, pi, count, sourceName) {
       continue;
     }
     if (!engine.takeFromPileSync(ps, 'discard', 0, { source: sourceName || ARCHETYPE, _bypassPileLock: true })) break;   // v1398
-    ps.deletedPile = ps.deletedPile || [];
-    ps.deletedPile.push(cardName);
+    engine.legeInStapel(ps, 'deleted', cardName, { still: true });
     engine.log('card_deleted', {
       card: cardName, player: ps.username, source: sourceName || ARCHETYPE,
     });

@@ -264,11 +264,7 @@ async function _removeOneToken(engine, inst) {
     owner: inst.owner, heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot,
   });
 
-  const slotArr = ps.supportZones?.[inst.heroIdx]?.[inst.zoneSlot];
-  if (Array.isArray(slotArr)) {
-    const nameIdx = slotArr.indexOf('Pollution Token');
-    if (nameIdx >= 0) slotArr.splice(nameIdx, 1);
-  }
+  engine.zoneEntnehmen(ps, inst.heroIdx, inst.zoneSlot, 'Pollution Token');
   engine._untrackCard(inst.id);
 
   engine.log('pollution_removed', {

@@ -109,6 +109,23 @@ function _oncePerGameStempeln(ps, script, cardName) {
   ps._oncePerGameUsed.add(script.oncePerGameKey || cardName);
 }
 
+/** Spielbarkeit jenseits von Kosten/Sperr-Marken — dieselben Tore wie der Handweg. Ein Tor, das wirft, sperrt nicht (wie `_free-artifact-shared`). */
+function _jetztSpielbar(engine, pi, cardName, script) {
+  const gs = engine.gs;
+  if (engine.isBorisBlocked?.(script, pi)) return false;
+  if (engine.zurueckmischAktivierungGesperrt?.(pi, script)) return false;
+  try { if (script?.canActivate && !script.canActivate(gs, pi, engine)) return false; }
+  catch { /* kaputtes Tor sperrt nicht */ }
+  const zielend = !!(script?.isTargetingArtifact && typeof script.getValidTargets === 'function' && script.targetingConfig);
+  if (zielend) {
+    try {
+      const config = typeof script.targetingConfig === 'function' ? script.targetingConfig(gs, pi, 0) : script.targetingConfig;
+      if (!config?.alwaysConfirmable && (script.getValidTargets(gs, pi, engine) || []).filter(t => !t?.ineligible).length === 0) return false;
+    } catch { return false; }
+  }
+  return true;
+}
+
 /**
  * Build the deck gallery the player picks from. Filters out any
  * artifact whose reduced cost (max(0, raw - 10)) the player can't
@@ -122,7 +139,6 @@ function _buildEligibleGallery(engine, pi) {
   if (ps._artifactLockTurn === engine.gs.turn) return [];
   if (!engine.pileOutAllowed(pi, 'deck', { sourceOwner: pi })) return [];
   const cardDB = engine._getCardDB();
-  const gold = ps.gold || 0;
   const seen = new Set();
   const out = [];
   for (const cardName of (ps.mainDeck || [])) {
@@ -138,8 +154,12 @@ function _buildEligibleGallery(engine, pi) {
     if (script?.blockedBySummonLock && ps.summonLocked) continue;
     if (cd.subtype && cd.subtype.toLowerCase() === 'equipment' && !engine.hasLegalEquipHero(cardName, pi)) continue;
     if (_oncePerGameVerbraucht(ps, script, cardName)) continue;   // „only 1 per game": ein verbrauchtes Exemplar wird nicht angeboten (wie beim Handspiel)
+    // Nur anbieten, was jetzt auch spielbar ist (wie das Ausgrauen der Hand, `getUnactivatableArtifacts`): das kartenseitige Tor
+    // (Golden Ankh ohne besiegten Helden), Boris beim Gegner, Distracting Crystal und eine Zielkarte ohne waehlbares Ziel.
+    if (!_jetztSpielbar(engine, pi, cardName, script)) continue;
     const reducedCost = _artifactCost(engine, pi, cardName);
-    if (gold < reducedCost || (reducedCost > 0 && engine.goldSpendBlocked(pi))) continue;   // G1 (A09-11): Goldsperre
+    // Kents Kredit zaehlt mit (`canAffordGold`, inkl. Goldsperre G1/A09-11) — nicht das rohe Gold.
+    if (!engine.canAffordGold(pi, reducedCost, cardName)) continue;
     seen.add(cardName);
     out.push({
       name: cardName, source: 'deck', cost: reducedCost,
@@ -265,7 +285,7 @@ async function _playEquip(engine, pi, cardName, cd, cost) {
       }
       const result = engine.safePlaceInSupport(cardName, destSeite, destHeroIdx, destSlot);
       if (!result) {
-        ps.discardPile.push(cardName);
+        engine.legeInStapel(ps, 'discard', cardName);
         engine.log('dajan_equip_fizzle', { card: cardName, reason: 'zone_occupied' });
         return true;
       }
@@ -291,7 +311,7 @@ async function _playEquip(engine, pi, cardName, cd, cost) {
     // restored). Mirrors doPlayArtifact's negation handling.
     // Immer ablegen: die Kette legt sie nicht selbst ab, und eine gleichnamige Karte, die schon in der Ablage liegt, ist eine ANDERE Kopie
     // (frueher `includes`-Pruefung: die negierte Karte ging dann verloren).
-    ps.discardPile.push(cardName);
+    engine.legeInStapel(ps, 'discard', cardName);
   }
   return true;
 }
@@ -351,10 +371,10 @@ async function _runArtifactResolve(engine, pi, cardName, cost, resolveFn) {
 
   if (chainResult.negated) {
     // Negated artifacts go to discard regardless (matching doConfirmPotion).
-    ps.discardPile.push(cardName);
+    engine.legeInStapel(ps, 'discard', cardName);
   } else {
-    if (script?.deleteOnUse) ps.deletedPile.push(cardName);
-    else ps.discardPile.push(cardName);
+    if (script?.deleteOnUse) engine.legeInStapel(ps, 'deleted', cardName);
+    else engine.legeInStapel(ps, 'discard', cardName);
     // Gespielt ist gespielt: Beobachter wie Luck, Liquid Luck und Koperniko haengen an `afterArtifactUsed` (wie beim Handspiel).
     try {
       await engine.runHooks('afterArtifactUsed', { artifactName: cardName, playerIdx: pi, _skipReactionCheck: true });
@@ -449,7 +469,7 @@ module.exports = {
     const rawCost = cd.cost || 0;
     const cost = _artifactCost(engine, pi, chosenName);
     if (_oncePerGameVerbraucht(ps, script, chosenName)) return false;   // Stempel kann sich waehrend der Auswahl geaendert haben
-    if ((ps.gold || 0) < cost || (cost > 0 && engine.goldSpendBlocked(pi))) return false;   // G1 (A09-11): Goldsperre
+    if (!engine.canAffordGold(pi, cost, chosenName)) return false;   // Kents Kredit zaehlt mit; Goldsperre G1 (A09-11) steckt in `canAffordGold`
 
     // Re-verify deck membership; a mid-prompt mill could have removed it.
     if (!ps.mainDeck.includes(chosenName)) return false;
@@ -504,13 +524,11 @@ module.exports = {
         async () => script.resolve(engine, pi, selectedIds, validTargets));
       if (result === null) {
         // Aborted — return to deck and bail.
-        ps.mainDeck.push(chosenName);
-        engine.shuffleDeck(pi, 'main');
+        engine.legeInStapel(ps, 'deck', chosenName, { mischen: true });
         return false;
       }
       if (result?.cancelled) {
-        ps.mainDeck.push(chosenName);
-        engine.shuffleDeck(pi, 'main');
+        engine.legeInStapel(ps, 'deck', chosenName, { mischen: true });
         return false;
       }
       success = true;
@@ -525,8 +543,7 @@ module.exports = {
       const result = await _runArtifactResolve(engine, pi, chosenName, cost,
         async () => script.resolve(engine, pi, [], []));
       if (result === null || result?.cancelled) {
-        ps.mainDeck.push(chosenName);
-        engine.shuffleDeck(pi, 'main');
+        engine.legeInStapel(ps, 'deck', chosenName, { mischen: true });
         return false;
       }
       success = true;

@@ -151,7 +151,7 @@
   },
   "imara": {
     "greeting": "Double Entry. Every card I draw, I already had a line for. Shall we begin the audit?",
-    "victory": "Balanced. Debit your heroes, credit my side. Sign there, and there.",
+    "victory": "Balanced. Debit your Heroes, credit my side. Sign there, and there.",
     "defeat": "That adds up, unfortunately. I checked it twice. Well played.",
     "heroKilled": "That's a loss on the books. Show me the receipt for that hit."
   },
@@ -183,7 +183,7 @@
     "greeting": "Patch Notes, version eleven. I'd welcome any notes after the game.",
     "victory": "Good game. One small suggestion: watch the Gnome. Placeholders don't stay placeholders.",
     "defeat": "Good game. I've identified the problem. It was me. Patch notes to follow.",
-    "heroKilled": "That hero's down. Noted. I'm adjusting the line for next turn."
+    "heroKilled": "That Hero's down. Noted. I'm adjusting the line for next turn."
   },
   "kenji": {
     "greeting": "Queue's open. Future Tech v9. Let's go, I've got four more after this.",
@@ -231,7 +231,7 @@
     "greeting": "Behold! The curtain rises on a petting zoo of doom! Places, everyone!",
     "victory": "And from the ashes, she RISES! (I genuinely did not think that would work.)",
     "defeat": "Alas! The tragic heroine falls! (Fair play, honestly. That was good.)",
-    "heroKilled": "Alas, poor hero! Fear not, they'll be back for the encore."
+    "heroKilled": "Alas, poor Hero! Fear not, they'll be back for the encore."
   },
   "mika": {
     "greeting": "Mm. Morning. It's afternoon? Still morning for me. Let's see what's in your deck.",
@@ -301,7 +301,7 @@
   },
   "rex": {
     "greeting": "Lightning Caller, baby. I count to lethal, you count to sad. Ez.",
-    "victory": "Ez. Told you. Chain Lightning never misses a three-hero deck.",
+    "victory": "Ez. Told you. Chain Lightning never misses a three-Hero deck.",
     "defeat": "Ez. ...Okay, not ez. Respect. Run it back?",
     "heroKilled": "Oi! That one had my name on it! Fine. Still ez."
   },
@@ -331,9 +331,9 @@
   },
   "sebastian": {
     "greeting": "Let's keep this calm. My deck doesn't fight. It simply makes you an offer.",
-    "victory": "Your creatures signed with me. All quite orderly, I promise. Good game.",
+    "victory": "Your Creatures signed with me. All quite orderly, I promise. Good game.",
     "defeat": "Well played. Not this term, I'd have said, but here we are. Congratulations.",
-    "heroKilled": "Let's keep this calm. It's only a hero. The paperwork will sort it out."
+    "heroKilled": "Let's keep this calm. It's only a Hero. The paperwork will sort it out."
   },
   "shirin": {
     "greeting": "Pop Quiz! Okay, so what do we know? Not what you feel. What do we know?",
@@ -363,7 +363,7 @@
     "greeting": "Three things. One: no shuffling back. Two: no Potions. Three: good luck.",
     "victory": "Minutes of the meeting: the Order of Tusca carried the motion. Thank you all.",
     "defeat": "Three things. One: well played. Two: I'll review this. Three: rematch?",
-    "heroKilled": "Point of order! That hero was still on the agenda."
+    "heroKilled": "Point of order! That Hero was still on the agenda."
   },
   "thandi": {
     "greeting": "Five Signatures. Five trials, then the last one. Write it down.",
@@ -396,7 +396,7 @@
     "heroKilled": "Oh, darling, not in the middle of the act."
   },
   "willas": {
-    "greeting": "Right! Hot-Blood Overdrive! Three turns of fire and no plan B. Let's go!",
+    "greeting": "Right! Suicide Bombers! Everything blows up, me included. Let's go!",
     "victory": "GET IN! ...Sorry. Good game. You all right? I'm making tea.",
     "defeat": "Oh, you absolute teaspoon. ...Sorry. That was good. Well played.",
     "heroKilled": "OI! ...Right. Fair hit. I'm fine. I'm FINE."
@@ -441,6 +441,6 @@
     "greeting": "Thank you for the game. Future Tech, all prototypes. Do stand back from the Organnon.",
     "victory": "Forgive me. The Organnon worked as designed. That is rarer than you would think.",
     "defeat": "Well played, and thank you. The prototype has failed. I shall take notes.",
-    "heroKilled": "Forgive me, a design flaw. Mine, not the hero's."
+    "heroKilled": "Forgive me, a design flaw. Mine, not the Hero's."
   }
 }

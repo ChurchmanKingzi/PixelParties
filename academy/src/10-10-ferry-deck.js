@@ -27,7 +27,7 @@ scene("ferry_prologue", {
       text: "You have never once played this game on a real table. Never shuffled a real deck in front of a real person who was looking at your hands."
     },
     {
-      text: "Your deck box sits in the pocket of your old rain jacket. Gather That Storm. Seventy-four cards, counting the three heroes and their six starting abilities, and you know every one of them by heart. You have known them for years, as pixels. You have owned them for a fortnight."
+      text: "Your deck box sits in the pocket of your old rain jacket. Gather That Storm. Seventy-four cards, counting the three Heroes and their six starting Abilities, and you know every one of them by heart. You have known them for years, as pixels. You have owned them for a fortnight."
     },
     {
       text: "The box was the grand prize. A few days after the Qualifier a courier brought it to the laundromat: the list you won with, printed card for card, exactly as you registered it, down to the last Tea. Apart from those seventy-four, you own no cards at all."
@@ -965,7 +965,7 @@ scene("ferry_ed", {
     { say: "rowan", text: "\"Sure, let's play. On a bench, with both feet on the ground.\"" },
     { say: "ed", text: "\"Fine, fine! Both feet! Mostly!\"" },
     {
-      duel: "ferry_ed",
+      duel: "ferry_ed", arena: "schiffsdeck",
       opponent: "ed",
       opponentName: "Ed Venture",
       mustWin: false,
@@ -1185,7 +1185,7 @@ scene("ferry_georgie", {
     { label: "opt_25" },
     { say: "georgie", text: "\"Thank you for the game.\"" },
     {
-      duel: "ferry_georgie",
+      duel: "ferry_georgie", arena: "schiffsdeck",
       opponent: "georgie",
       opponentName: "Georgie Santa",
       mustWin: false,

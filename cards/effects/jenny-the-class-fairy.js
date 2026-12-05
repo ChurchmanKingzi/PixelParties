@@ -151,6 +151,9 @@ async function recallAbilityCopy(engine, pi, heroIdx, slotIdx, physOwner = pi) {
     .filter(c => c.zone === 'ability' && c.owner === physOwner && c.name === name
                  && c.heroIdx === heroIdx && c.zoneSlot === slotIdx)
     .pop() || null;
+  // Sparrow: die oberste Kopie ist ein Trank → er wird gelöscht (als Potion), nicht auf die Hand gegeben.
+  const _sparrowTk = engine.sparrowTrankInstanz(physOwner, heroIdx, slotIdx, name);
+  if (_sparrowTk) return engine.sparrowKopieLoeschen(_sparrowTk, { source: CARD_NAME, sourceOwner: pi });
 
   engine._broadcastEvent('play_pile_transfer', {
     fromOwner: physOwner, toOwner: pi, cardName: name,
@@ -169,11 +172,7 @@ async function recallAbilityCopy(engine, pi, heroIdx, slotIdx, physOwner = pi) {
   }
 
   // Re-read the slot: a hook may have touched it in the meantime.
-  const live = slotPs.abilityZones?.[heroIdx]?.[slotIdx];
-  if (Array.isArray(live)) {
-    const idx = live.lastIndexOf(name);
-    if (idx >= 0) live.splice(idx, 1);
-  }
+  engine.zoneEntnehmen(slotPs, heroIdx, slotIdx, name, { art: 'ability', letzte: true });
   if (inst) engine._untrackCard(inst.id);
   // Karte des Vorbesitzers: bei Abwurf/Spiel zurück in dessen Ablage (Konvention „gestohlene Karten gehen zu ihrem Besitzer").
   engine.handZugangSync(ps, name, { von: 'brett', source: CARD_NAME, ...(physOwner !== pi ? { originalOwner: physOwner } : {}) });

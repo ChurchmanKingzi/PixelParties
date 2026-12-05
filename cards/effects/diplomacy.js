@@ -21,9 +21,19 @@
 //  Cannot target creatures immune to targeting
 //  or immune to being controlled.
 //  Animation: white doves from hero to target.
+//
+//  ★ HELDEN-VERTRAG `diplomacyModifiers` (George, the Mad Tyrant King):
+//  das Skript des WIRTSHELDEN (auch gewonnener/kopierter Effekt, ruhend
+//  bei Frost/Betaeubung/Negation) darf liefern
+//    { kostenHalbiert: true }  → Kosten halbiert, aufgerundet (20/10/5 → 10/5/3)
+//    { keineNegation:  true }  → uebernommene Creature wird NICHT negiert
+//    { koenig:         true }  → nur Optik: goldene Tauben, goldenes Siegel mit Krone
+//  Das gilt nur fuer die Diplomacy DIESES Helden (bei Leihe/Charme der
+//  Held, an dessen Zone die Ability aktiviert wird).
 // ═══════════════════════════════════════════
 
 const { hasCardType, hasNumericCreatureLevel } = require('./_hooks');
+const { heroScriptOf } = require('./_gained-effects-shared');
 
 const MAX_LEVEL = [1, 2, 3];   // index 0 = Lv1, etc.
 const GOLD_COST = [20, 10, 5]; // index 0 = Lv1, etc.
@@ -32,9 +42,26 @@ const GOLD_COST = [20, 10, 5]; // index 0 = Lv1, etc.
 
 /**
  * Get the gold cost for a given Diplomacy level.
+ * `mods` (optional): Ergebnis von `heldenModifier` — „Cost halved (rounded up)".
  */
-function getCost(level) {
-  return GOLD_COST[Math.min(level - 1, GOLD_COST.length - 1)];
+function getCost(level, mods = null) {
+  const kosten = GOLD_COST[Math.min(level - 1, GOLD_COST.length - 1)];
+  return mods?.kostenHalbiert ? Math.ceil(kosten / 2) : kosten;
+}
+
+/**
+ * Die Modifikatoren, die der WIRTSHELD dieser Diplomacy mitbringt
+ * (`diplomacyModifiers` im Heldenskript, George). Leer, wenn der Held
+ * ruht (Frost/Betaeubung/Negation) oder nichts liefert.
+ */
+function heldenModifier(engine, ctx) {
+  const feld = ctx.cardHeroOwner ?? ctx.cardOwner;
+  const hero = engine.gs.players[feld]?.heroes?.[ctx.cardHeroIdx];
+  if (!hero?.name || hero.hp <= 0) return null;
+  const vertrag = heroScriptOf(hero)?.diplomacyModifiers;
+  if (!vertrag) return null;
+  if (engine._isHeroEffectSilenced(feld, ctx.cardHeroIdx)) return null;
+  return typeof vertrag === 'function' ? vertrag(ctx) : vertrag;
 }
 
 /**
@@ -137,7 +164,7 @@ module.exports = {
     const ps = ctx.players[pi];
     if (!ps) return false;
 
-    const cost = getCost(level);
+    const cost = getCost(level, heldenModifier(engine, ctx));
     if ((ps.gold || 0) < cost) return false;
     if (cost > 0 && engine.goldSpendBlocked(pi)) return false;   // G1 (A09-11): Goldsperre - "Spend N Gold"
 
@@ -162,7 +189,8 @@ module.exports = {
     const ps = gs.players[pi];
     const oppIdx = engine.opponentOf(pi);
 
-    const cost = getCost(ctx.kostenStufe ?? level);   // W82 (Sinister Idol, Al): die Kosten bleiben die der Stufe beim Aktivieren; die Wirkung (Zielstufe) folgt der gesenkten Stufe
+    const mods = heldenModifier(engine, ctx);   // George: Kosten halbiert, keine Negation
+    const cost = getCost(ctx.kostenStufe ?? level, mods);   // W82 (Sinister Idol, Al): die Kosten bleiben die der Stufe beim Aktivieren; die Wirkung (Zielstufe) folgt der gesenkten Stufe
     const maxLv = getMaxCreatureLevel(level);
 
     // Build eligible targets
@@ -217,26 +245,20 @@ module.exports = {
       zoneKind: engine.abilityStapelArt(ctx.card) === 'support' ? 'support' : 'ability',   // W73a: in einer Support Zone (Xal) leuchtet diese, nicht die gleichnummerierte Ability Zone
     });
 
-    // Play dove projectiles from Diplomacy hero to target creature (staggered)
-    for (let i = 0; i < 3; i++) {
-      engine._broadcastEvent('play_projectile_animation', {
-        sourceOwner: ctx.cardHeroOwner,
-        sourceHeroIdx: heroIdx,
-        targetOwner: target.owner,
-        targetHeroIdx: target.heroIdx,
-        targetZoneSlot: target.slotIdx,
-        emoji: '🕊️',
-        duration: 600,
-        emojiStyle: { fontSize: '22px', filter: 'drop-shadow(0 0 6px rgba(255,255,255,.8))' },
-      });
-      await engine._delay(200);
-    }
-    await engine._delay(500);
+    // ★ Animation `diplomacy` (app-fx-75): der Schwarm fliegt vom Helden zur Creature, Lorbeerkranz, Vertragsrolle, das Siegel schlaegt bei ~1560 ms ein — genau dann wird
+    // das Gold gebucht. Danach hebt die Creature ab (Kartenflug ab ~1850 ms, waehrend die Lichtsaeule noch steht).
+    engine._broadcastEvent('play_zone_animation', {
+      type: 'diplomacy', owner: target.owner, heroIdx: target.heroIdx, zoneSlot: target.slotIdx,
+      von: { owner: ctx.cardHeroOwner ?? ctx.cardOwner, heroIdx },
+      koenig: !!mods?.koenig, duration: 2500,
+    });
+    await engine._delay(1560);
 
     // Pay gold
     await engine._payCardCost(pi, cost);
     engine.log('gold_spent', { player: ps.username, amount: cost, reason: 'Diplomacy' });
     engine._broadcastEvent('gold_change', { owner: pi, amount: -cost });
+    await engine._delay(290);
 
     // ── Move creature (centralized transfer) ──
     const inst = target.cardInstance || engine.cardInstances.find(c =>
@@ -250,16 +272,22 @@ module.exports = {
 
     // Transfer creature to player's control (handles zone move, animation, hooks, guardian sync)
     const transferResult = await engine.actionTransferCreature(inst, pi, destHi, destSi,
-      { sourceName: 'Diplomacy', sourceOwner: pi });
+      { sourceName: 'Diplomacy', sourceOwner: pi, animDuration: 700 });
     if (!transferResult.success) return false;
-
-    // Apply negation until end of turn (same as Dark Gear)
-    await engine.actionNegateCreature(inst, 'Diplomacy', {
-      expiresAtTurn: gs.turn + 1,
-      expiresForPlayer: engine.opponentOf(pi),
-      selfInflicted: true,
-      unpreventable: true,   // v1444: kann NICHT verhindert werden
+    // Ankunft am neuen Platz: Tauben stossen herab, Kranz blitzt (app-fx-75); nicht abgewartet — die Negation/Buchfuehrung unten laeuft dabei weiter.
+    engine._broadcastEvent('play_zone_animation', {
+      type: 'diplomacy_ankunft', owner: pi, heroIdx: destHi, zoneSlot: destSi, koenig: !!mods?.koenig, duration: 1100,
     });
+
+    // Apply negation until end of turn (same as Dark Gear) — George (`keineNegation`): die Creature behaelt ihre Effekte
+    if (!mods?.keineNegation) {
+      await engine.actionNegateCreature(inst, 'Diplomacy', {
+        expiresAtTurn: gs.turn + 1,
+        expiresForPlayer: engine.opponentOf(pi),
+        selfInflicted: true,
+        unpreventable: true,   // v1444: kann NICHT verhindert werden
+      });
+    }
 
     engine.log('diplomacy', {
       player: ps.username,

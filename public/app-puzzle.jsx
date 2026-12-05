@@ -457,18 +457,29 @@ const PUZZLE_HERO_COUNTER_BADGES = [
   // muessen im Editor setzbar sein — ohne Eintrag hier gibt es weder
   // Abzeichen noch Eingabefeld.
   { key: '_investCounters',    icon: '🪙', label: 'Invest Counters' },
+  // Serket, Dread of the Desert: Beutemarker (20 Schaden je Marker beim Stich).
+  { key: '_preyCounters',      icon: '🦂', label: 'Prey Counters' },
   // Diamond, the Keeper of Peace: Selbstschaden bisher (Aufstieg ab 150).
   { key: '_diamondSelfLoss',   icon: '💎', label: 'Self Damage inflicted' },
   // Puppets (v707): Luck Counter auf dem Helden (Lucky Puppet Laki).
   { key: '_luckCounter',       icon: '🍀', label: 'Luck Counters', row: 'puppet' },
 ];
 
-function CounterBadges({ source, defs }) {
+function CounterBadges({ source, defs, unten }) {
   if (!source) return null;
   const shown = defs.filter(d => (source[d.key] || 0) > 0);
   if (shown.length === 0) return null;
   return (
-    <div style={{
+    <div className={unten ? 'pz-zaehler-unten' : undefined}
+      // HELDEN: die Zähler nehmen den Zeiger an (eigener Text am Cursor, wie im Duell); den Tooltip der Heldenkarte löst der Container zusätzlich aus — beide stehen gleichzeitig da.
+      onMouseEnter={unten ? (e) => { const k = e.currentTarget.parentElement?.querySelector('.board-card'); if (k?._ppTip && window._boardTooltipSetter) window._boardTooltipSetter(k._ppTip); } : undefined}
+      onMouseLeave={unten ? () => { window._boardTooltipSetter?.(null); } : undefined}
+      style={unten ? {
+      // HELDEN (wie im Spiel, `.badge-zaehler-unten`): eine Reihe UNTEN mittig, zwischen Figur und HP/ATK — oben rechts verdeckt sie die Figur.
+      position: 'absolute', left: 2, right: 2, bottom: 'calc(19px * var(--board-scale))', zIndex: 8,
+      display: 'flex', flexFlow: 'row wrap-reverse', alignItems: 'flex-end', justifyContent: 'center', gap: 2,
+      pointerEvents: 'none',
+    } : {
       // OBEN statt unten: bei Kreaturen sitzt dort die HP-Leiste, die
       // Abzeichen haben sie verdeckt (Als Befund 8.8.). Rechts
       // ausgerichtet, weil die Statusreihe links mittig haengt.
@@ -478,7 +489,9 @@ function CounterBadges({ source, defs }) {
     }}>
       {shown.filter(d => !d.row).map(d => (
         <div key={d.key} className="head-counter-badge"
-          title={`${d.label}: ${source[d.key]}`}
+          title={unten ? undefined : `${d.label}: ${source[d.key]}`}
+          onMouseEnter={unten ? (e) => window.showGameTooltip?.(e, `${d.label}: ${source[d.key]}`) : undefined}
+          onMouseLeave={unten ? () => window.hideGameTooltip?.() : undefined}
           style={{ position: 'static' }}>
           <span className="head-counter-icon">{d.icon}</span>
           {!d.boolean && <span className="head-counter-num">{d.stufe ? 'Lv ' : '×'}{source[d.key]}</span>}
@@ -487,7 +500,9 @@ function CounterBadges({ source, defs }) {
       {/* v708 (Puppets): Luck/Preserve nebeneinander in EINER Zeile. */}
       {shown.some(d => d.row === 'puppet') && (
         <div className="head-counter-badge" style={{ position: 'static', display: 'flex', gap: 4 }}
-          title={shown.filter(d => d.row === 'puppet').map(d => `${d.label}: ${source[d.key]}`).join(' · ')}>
+          title={unten ? undefined : shown.filter(d => d.row === 'puppet').map(d => `${d.label}: ${source[d.key]}`).join(' · ')}
+          onMouseEnter={unten ? (e) => window.showGameTooltip?.(e, shown.filter(d => d.row === 'puppet').map(d => `${d.label}: ${source[d.key]}`).join(' · ')) : undefined}
+          onMouseLeave={unten ? () => window.hideGameTooltip?.() : undefined}>
           {shown.filter(d => d.row === 'puppet').map(d => (
             <span key={d.key} style={{ display: 'inline-flex', alignItems: 'center' }}>
               <span className="head-counter-icon">{d.icon}</span>
@@ -1019,7 +1034,7 @@ function PuzzleCreator() {
       if (td.sourceZone) clearZone(td.sourceZone.zt, td.sourceZone.si, td.sourceZone.hi, td.sourceZone.slot);
       // Place
       if (zt === 'hero') placeHero(td.cardName, siN, hiN);
-      else if (zt === 'ability') placeAbility(td.cardName, siN, hiN, slotN);
+      else if (zt === 'ability') placeAbility(td.cardName, siN, hiN, slotN, td.sourceZone || null);
       else if (zt === 'support') placeSupport(td.cardName, siN, hiN, slotN);
       else if (zt === 'surprise') placeSurprise(td.cardName, siN, hiN);
       else if (zt === 'area') placeArea(td.cardName, siN);
@@ -1198,6 +1213,25 @@ function PuzzleCreator() {
     };
   }, [dragCardName, dragHandSource, dragHandIdx, ziehRiegelLoesen, riegelSpaeter]);
 
+  // ★ Als Befund 1.12.: „Ziehe ich eine Karte von der Hand oder vom Brett zu weit nach rechts, verkleinert sich der Hand-Container;
+  // zurück nach links normalisiert er sich." Ursache: der eingebaute Drag-Autoscroll des Browsers. Bei einem HTML5-Zug scrollt er
+  // den Scroll-Kasten der QUELLE (`.pz-board-wrap`, darin Brett UND beide Handleisten), sobald der Zeiger in dessen Randstreifen
+  // kommt — das Brett samt Leisten rutschte seitlich weg (aus der Galerie nicht, die ist ein eigener Scroll-Kasten). Während
+  // eines Zuges bleibt der Scrollstand des Bretts deshalb fest: jeder Bildlauf wird sofort auf den Stand vom Zugbeginn
+  // zurückgesetzt. Der Zug selbst (Ziehbild, Ablageziele) ist davon unberührt.
+  useEffect(() => {
+    if (dragCardName == null) return undefined;
+    const wrap = boardWrapRef.current;
+    if (!wrap) return undefined;
+    const sl = wrap.scrollLeft, st = wrap.scrollTop;
+    const halten = () => {
+      if (wrap.scrollLeft !== sl) wrap.scrollLeft = sl;
+      if (wrap.scrollTop !== st) wrap.scrollTop = st;
+    };
+    wrap.addEventListener('scroll', halten, { passive: true });
+    return () => wrap.removeEventListener('scroll', halten);
+  }, [dragCardName]);
+
   // ── Auto-save state to localStorage on every change ──
   useEffect(() => {
     try { localStorage.setItem('pz-creator-state', JSON.stringify({ players, areaZones, doomCounters, hand, oppHand, handLv, oppHandLv, puzzleName, meDebuffs, oppDebuffs })); } catch (_) {}
@@ -1231,6 +1265,19 @@ function PuzzleCreator() {
     const onGameState = (state) => {
       if (window.ppZustandVeraltet?.(state)) return;
       if (!state.isPuzzle || puzzleIgnoreRef.current) return;
+      // Gescheiterter Testlauf (Zugende ohne Sieg, alle Helden gefallen, Aufgeben): KEIN „PUZZLE FAILED“-Schirm, sondern
+      // sofort zurück in den Editor (Al, 2.12.2026: stört beim Testen). Der Ergebnis-Zustand wird gar nicht erst angezeigt —
+      // derselbe Rückweg wie `onPuzzleLeave`. Nur der Erfolg zeigt weiter seinen Schirm (er schaltet den Export frei).
+      if (state.result && state.result.puzzleResult !== 'success') {
+        puzzleIgnoreRef.current = true;
+        puzzleRoomRef.current = null;
+        if (window.stopSFX) window.stopSFX('defeat');
+        if (state.roomId) socket.emit('leave_game', { roomId: state.roomId });
+        setPuzzleGameState(null);
+        setValidated(false);
+        // Bewusst OHNE Hinweis-Toast: er lag oben rechts genau über „TEST PUZZLE“ und schluckte den Klick zum sofortigen Neuversuch.
+        return;
+      }
       puzzleRoomRef.current = state.roomId;
       setPuzzleGameState(state);
       // Musik steuert der Effekt oben aus `puzzleGameState`.
@@ -1884,16 +1931,33 @@ function PuzzleCreator() {
     });
   }, [getCard, updatePlayer, ascensionMap]);
 
-  const placeAbility = useCallback((cardName, si, hi, slot) => {
+  // ★ 2.12.2026 — EIN STAPEL JE ABILITY UND HELD (wie im Spiel, `engine.abilityZielZone`): Fuehrt der Held die Ability schon in einer
+  // ANDEREN Zone, kommt die Kopie auf diesen Stapel — nie in eine eigene Zone (sonst zaehlte sie im Spiel als Level 1 und belegte eine
+  // Zone mehr; so entstanden Puzzles mit zwei Creativity nebeneinander). Ist die Zielzone leer, wandert der ganze Stapel dorthin
+  // (Stapel verschieben); liegt dort eine andere Ability, bleibt sie liegen und der Stapel an seinem Platz.
+  // `quelle` = Herkunftszone eines Zonenwechsels ({zt, si, hi, slot}): ihre oberste Kopie ist schon unterwegs (`clearZone`) und zaehlt
+  // beim Stapel nicht mehr mit — der Server legt beim Laden/Export ohnehin zusammen (`puzzle-stapel.js`).
+  const placeAbility = useCallback((cardName, si, hi, slot, quelle = null) => {
     const c = getCard(cardName); if (!c || c.cardType !== 'Ability') return;
     if (!players[si].heroes[hi]) { notify('Place a Hero first!', 'error'); return; }
-    if (window.playSFX) window.playSFX('placement');
-    const zone = players[si].abilityZones[hi][slot];
+    const zonen = players[si].abilityZones[hi];
+    const zone = zonen[slot];
+    const stapelRest = (z) => (zonen[z] || []).length
+      - (quelle && quelle.zt === 'ability' && quelle.si === si && quelle.hi === hi && quelle.slot === z ? 1 : 0);
+    const andere = zonen.findIndex((z, i) => i !== slot && (z || []).length > 0 && z[0] === cardName && stapelRest(i) > 0);
+    if (andere >= 0 && stapelRest(andere) >= 3) { notify('Max level!', 'error'); return; }
     if (zone.length > 0 && zone[0] === cardName && zone.length >= 3) { notify('Max level!', 'error'); return; }
-    if (zone.length > 0 && zone[0] !== cardName) setHand(prev => [...prev, ...zone]);
+    if (window.playSFX) window.playSFX('placement');
+    if (andere < 0 && zone.length > 0 && zone[0] !== cardName) setHand(prev => [...prev, ...zone]);
     updatePlayer(si, (p) => {
-      if (p.abilityZones[hi][slot].length > 0 && p.abilityZones[hi][slot][0] === cardName) p.abilityZones[hi][slot].push(cardName);
-      else p.abilityZones[hi][slot] = [cardName];
+      const az = p.abilityZones[hi];
+      if (andere >= 0) {
+        const stapel = [...(az[andere] || []), cardName];
+        if ((az[slot] || []).length === 0) { az[slot] = stapel; az[andere] = []; }
+        else az[andere] = stapel;
+      }
+      else if (az[slot].length > 0 && az[slot][0] === cardName) az[slot].push(cardName);
+      else az[slot] = [cardName];
       // Biomancy sync: when Biomancy is placed/stacked on a hero, every
       // Biomancy Token already sitting on that hero snaps to the new level.
       if (cardName === 'Biomancy') {
@@ -2148,7 +2212,9 @@ function PuzzleCreator() {
       // Eine Zone auf Stufe 3 nimmt keine vierte Kopie mehr an: `placeAbility` wuerde sie abweisen, nachdem die Quelle schon geleert ist
       // (eine gezogene Kopie ginge verloren).
       const ziel = p.abilityZones[hi]?.[slot] || [];
-      return c.cardType === 'Ability' && !!p.heroes[hi] && !(ziel.length >= 3 && ziel[0] === cardName);
+      // Ein Stapel je Ability und Held (s. `placeAbility`): ein voller gleichnamiger Stapel in einer ANDEREN Zone nimmt ebenfalls nichts mehr an.
+      const vollAnderswo = (p.abilityZones[hi] || []).some((z, i) => i !== slot && (z || []).length >= 3 && z[0] === cardName);
+      return c.cardType === 'Ability' && !!p.heroes[hi] && !(ziel.length >= 3 && ziel[0] === cardName) && !vollAnderswo;
     }
     if (zt === 'support') {
       const islandCount = (p.islandZoneCount || [0,0,0])[hi] || 0;
@@ -2440,7 +2506,7 @@ function PuzzleCreator() {
     entferneAusHandquelle(dragHandSource, dragHandIdx);
     // Place in target
     if (zt === 'hero') placeHero(dragCardName, si, hi);
-    else if (zt === 'ability') placeAbility(dragCardName, si, hi, slot);
+    else if (zt === 'ability') placeAbility(dragCardName, si, hi, slot, dragSource || null);
     else if (zt === 'support') placeSupport(dragCardName, si, hi, slot);
     else if (zt === 'surprise') placeSurprise(dragCardName, si, hi);
     else if (zt === 'area') placeArea(dragCardName, si);
@@ -2857,7 +2923,10 @@ function PuzzleCreator() {
     if (dragCardName == null) return;
     if (dragSource) clearZone(dragSource.zt, dragSource.si, dragSource.hi, dragSource.slot);
     entferneAusHandquelle(dragHandSource, dragHandIdx);
-    updatePlayer(si, pp => { pp[key].push(dragCardName); return pp; });
+    // Deck und Trank-Deck werden vom Index 0 aus gezogen (`shift`): eine neu hineingezogene Karte kommt OBEN drauf, wird also als naechste
+    // gezogen (Als Vorgabe 4.12.). Alle anderen Stapel haengen unten an (bei Ablage/Geloescht liegt die oberste Karte am Ende).
+    const obenAuf = key === 'mainDeck' || key === 'potionDeck';
+    updatePlayer(si, pp => { if (obenAuf) pp[key].unshift(dragCardName); else pp[key].push(dragCardName); return pp; });
     // Klangliche Rueckmeldung beim Ablegen (Als Vorgabe 16.8.): der
     // Editor war beim Ziehen komplett stumm. `placement` ist der
     // vorhandene „Karte liegt jetzt da"-Klang des Spiels; fuer die
@@ -2891,6 +2960,68 @@ function PuzzleCreator() {
     });
   }, [updatePlayer]);
 
+  // ★ Umsortieren in der Stapelansicht per ZEIGER statt HTML5-Drag (Als Befund 4.12.: in Opera liess sich keine Karte mehr greifen). Der Browser-eigene
+  // Zug haengt an Eigenheiten der Engine (Ziehquelle unter dem Druckpunkt, verschachtelte `draggable`-Elemente) und war hier nicht zuverlaessig; Zeigerereignisse
+  // gelten ueberall gleich. Ein Zug beginnt erst nach 5 px Bewegung (Klick und Rechtsklick bleiben frei), das Ziehbild ist eine Pixelkarte mit hartem Rahmen
+  // (kein Schatten), die Zielkarte bekommt einen harten Innenring (`outline`; ein aeusserer Ring wuerde von `content-visibility` abgeschnitten), am Rand scrollt die Liste mit.
+  const [pileZug, setPileZug] = useState(null);   // { von, ziel } — Stapelindizes
+  const pileZugStart = useCallback((e, si, key, idx) => {
+    if (e.button !== 0 || e.pointerType === 'touch' || e.pointerType === 'pen') return;
+    const quelle = e.currentTarget;
+    const liste = quelle.closest('.pz-pile-liste');
+    const r0 = quelle.getBoundingClientRect();
+    const x0 = e.clientX, y0 = e.clientY;
+    let x = x0, y = y0, aktiv = false, ghost = null, ziel = idx, takt = 0;
+    const zielAn = () => {
+      const el = document.elementFromPoint(x, y);
+      const k = el && el.closest ? el.closest('.pz-pile-card') : null;
+      const n = k && k.dataset.pileIdx != null ? parseInt(k.dataset.pileIdx, 10) : null;
+      if (n !== ziel) { ziel = n; setPileZug({ von: idx, ziel: n }); }
+    };
+    const setzeGhost = () => { if (ghost) ghost.style.transform = `translate(${Math.round(x - r0.width / 2)}px,${Math.round(y - r0.height / 2)}px)`; };
+    const start = () => {
+      aktiv = true;
+      ghost = document.createElement('div');
+      ghost.id = 'pz-drag-ghost';
+      ghost.style.cssText = `position:fixed;left:0;top:0;width:${Math.round(r0.width)}px;height:${Math.round(r0.height)}px;border:2px solid var(--accent,#66b6ff);background:var(--bg3,#222);overflow:hidden;pointer-events:none;z-index:100000;box-sizing:border-box;`;
+      const bild = quelle.querySelector('img');
+      if (bild) { const c = bild.cloneNode(); c.draggable = false; c.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;image-rendering:pixelated;'; ghost.appendChild(c); }
+      document.getElementById('pz-drag-ghost')?.remove();
+      document.body.appendChild(ghost);
+      setzeGhost();
+      setPileZug({ von: idx, ziel: idx });
+      // Rand-Bildlauf im Bildtakt, auch wenn der Zeiger still steht
+      takt = setInterval(() => {
+        if (!liste) return;
+        const lr = liste.getBoundingClientRect();
+        const d = y < lr.top + 36 ? -14 : (y > lr.bottom - 36 ? 14 : 0);
+        if (d) { liste.scrollTop += d; zielAn(); }
+      }, 33);
+    };
+    const bewegt = (ev) => {
+      x = ev.clientX; y = ev.clientY;
+      if (!aktiv) { if (Math.hypot(x - x0, y - y0) < 5) return; start(); }
+      setzeGhost(); zielAn();
+    };
+    const auf = (fertig) => {
+      document.removeEventListener('pointermove', bewegt, true);
+      document.removeEventListener('pointerup', ende, true);
+      document.removeEventListener('pointercancel', abbruch, true);
+      document.removeEventListener('keydown', esc, true);
+      clearInterval(takt);
+      try { ghost?.remove(); } catch {}
+      setPileZug(null);
+      if (aktiv && fertig && ziel != null && ziel !== idx) movePileCard(si, key, idx, ziel);
+    };
+    const ende = () => auf(true);
+    const abbruch = () => auf(false);
+    const esc = (ev) => { if (ev.key === 'Escape') { ev.stopPropagation(); auf(false); } };
+    document.addEventListener('pointermove', bewegt, true);
+    document.addEventListener('pointerup', ende, true);
+    document.addEventListener('pointercancel', abbruch, true);
+    document.addEventListener('keydown', esc, true);
+  }, [movePileCard]);
+
   // ── Stat editor ──
   const [editStatuses, setEditStatuses] = useState({});
   const [editBuffs, setEditBuffs] = useState({});
@@ -2923,6 +3054,8 @@ function PuzzleCreator() {
   // Form wie Evolution/Change Counters. Null fuer andere Helden, damit
   // der Abschnitt verborgen bleibt.
   const [editInvestCounter, setEditInvestCounter] = useState(null);
+  // Serket, Dread of the Desert: Prey Counters (`hero._preyCounters`), gleiche Form wie Invest Counters. Null fuer andere Helden.
+  const [editPreyCounter, setEditPreyCounter] = useState(null);
   // Cecilia, the Harrowing Crusader: „has been defeated at least once
   // this game" ist die Aufstiegsbedingung ihrer Ascension. Ohne
   // Setzmoeglichkeit liesse sich „Rescued Damsel Cecilia" im Puzzle
@@ -3062,6 +3195,7 @@ function PuzzleCreator() {
     setEditChangeCounter(null);
     setEditEvolutionCounter(null);
     setEditInvestCounter(null);
+    setEditPreyCounter(null);
     setEditCeciliaDefeated(null);
     setEditHeldKreatur(null);
     setEditDiamondLoss(null);
@@ -3106,6 +3240,9 @@ function PuzzleCreator() {
         : null);
       setEditInvestCounter(h.name === 'Logan, the Investment Monkee'
         ? (h._investCounters || 0)
+        : null);
+      setEditPreyCounter(h.name === 'Serket, Dread of the Desert'
+        ? (h._preyCounters || 0)
         : null);
       setEditLuckCounter(puppetsInPlay([p]) ? (h._luckCounter || 0) : null);
       setEditPreserveCounter(null);
@@ -3335,6 +3472,11 @@ function PuzzleCreator() {
         } else {
           delete p.heroes[hi]._investCounters;
         }
+        if (editPreyCounter != null && editPreyCounter > 0) {
+          p.heroes[hi]._preyCounters = editPreyCounter;
+        } else if (editPreyCounter != null) {
+          delete p.heroes[hi]._preyCounters;
+        }
         // Puppets (v707): Luck Counter auf dem Helden — der Loader reicht
         // `_luckCounter` durch, Laki liest es direkt vom Heldenobjekt.
         if (editLuckCounter != null && editLuckCounter > 0) p.heroes[hi]._luckCounter = editLuckCounter;
@@ -3492,7 +3634,7 @@ function PuzzleCreator() {
       return p;
     });
     setEditTarget(null);
-  }, [editTarget, editSkin, editHp, editMaxHp, editAtk, editStatuses, editBuffs, editBiomancyLevel, editAttachedHero, editHeadCounter, editLinkedHeroSlot, editChangeCounter, editEvolutionCounter, editInvestCounter, editCeciliaDefeated, editHeldKreatur, editDiamondLoss, editJeGetroffen, editBountyMark, editBalanceCounter, editApplause, editBunnyBombCounter, editDemonCounter, editSkullCounter, editPythiaCounter, editPythiaPlan, editStatueSlot, editSparkflyGifts, editAntiMagicLevel, editRegenerationLevel, updatePlayer, getCard, statusScopePasst]);
+  }, [editTarget, editSkin, editHp, editMaxHp, editAtk, editStatuses, editBuffs, editBiomancyLevel, editAttachedHero, editHeadCounter, editLinkedHeroSlot, editChangeCounter, editEvolutionCounter, editInvestCounter, editPreyCounter, editCeciliaDefeated, editHeldKreatur, editDiamondLoss, editJeGetroffen, editBountyMark, editBalanceCounter, editApplause, editBunnyBombCounter, editDemonCounter, editSkullCounter, editPythiaCounter, editPythiaPlan, editStatueSlot, editSparkflyGifts, editAntiMagicLevel, editRegenerationLevel, updatePlayer, getCard, statusScopePasst]);
 
   const toggleHeroDead = useCallback(() => {
     if (!editTarget || editTarget.zt !== 'hero') return;
@@ -3639,6 +3781,7 @@ function PuzzleCreator() {
     };
     if (st.scope === 'hero') return ziel.zt === 'hero';
     if (st.scope === 'oppHero') return ziel.zt === 'hero' && ziel.si === 1;
+    if (st.scope === 'jackHero') return ziel.zt === 'hero' && p?.heroes?.[ziel.hi]?.name === 'Jack, the Crooked Killer';
     if (st.scope === 'equipSummoningInstructions') return karteInZone() === 'Summoning Instructions';
     if (st.scope === 'creature') {
       const n = karteInZone();
@@ -3717,6 +3860,11 @@ function PuzzleCreator() {
       tooltip: 'Heal Reversed: any healing this target would receive deals damage instead.' },
     { key: 'untargetable', label: '👻 Untargetable', color: '#9ba3ca', scope: 'creature',
       tooltip: 'Untargetable: cannot be chosen as a target by Attacks, Spells, or Creature effects.' },
+    // Jack, the Crooked Killer: sein Kill-Schutz (beides gegenseitig ausschliessend; der Server macht daraus den `_targetBlockers`-Eintrag). „Alle" trumpft „nur Creature".
+    { key: 'jack_schutz_creature', label: '🐾 Hidden from Creatures', color: '#9ba3ca', scope: 'jackHero', schliesstAus: ['jack_schutz_alle'],
+      tooltip: 'Jack\'s protection (after defeating a non-Hero target): cannot be chosen by the opponent\'s Creature effects until the beginning of its controller\'s next turn. Excludes the other Jack protection.' },
+    { key: 'jack_schutz_alle', label: '🥷 Hidden from All', color: '#ac87de', scope: 'jackHero', schliesstAus: ['jack_schutz_creature'],
+      tooltip: 'Jack\'s protection (after defeating a Hero): cannot be chosen by ANY cards or effects until the beginning of its controller\'s next turn. Excludes the other Jack protection.' },
     // v723: kein echter Status, sondern eine Herkunftsangabe — die
     // Kreatur gehoert urspruenglich der Gegenseite (`originalOwner`),
     // so wie nach einem Dark Gear. Bewusst OHNE Badge, im Spiel ist
@@ -4093,7 +4241,7 @@ function PuzzleCreator() {
                 data-hero-zone="1" data-hero-idx={hi} data-hero-owner={isOpp ? 'opp' : 'me'}
                 {...zh('hero', si, hi, 0)}>
                 {hero ? <>
-                  <BoardCard cardName={(hero.heldKreatur?.name && CARDS_BY_NAME[hero.heldKreatur.name]) ? hero.heldKreatur.name : hero.name} hp={hero.hp} maxHp={hero.maxHp} atk={hero.atk} hpPosition="hero" skins={hero.skin ? { [hero.name]: hero.skin } : undefined}
+                  <BoardCard cardName={(hero.heldKreatur?.name && CARDS_BY_NAME[hero.heldKreatur.name]) ? hero.heldKreatur.name : hero.name} hp={hero.hp} maxHp={hero.maxHp} atk={hero.atk} hpPosition="hero" liveCounters={window.ppHeldZaehlerListe ? window.ppHeldZaehlerListe(hero) : undefined} skins={hero.skin ? { [hero.name]: hero.skin } : undefined}
                     {...((hero.heldKreatur?.name && CARDS_BY_NAME[hero.heldKreatur.name] && CARDS_BY_NAME[hero.name]) ? { tooltipDarunter: { ...CARDS_BY_NAME[hero.name], _liveHp: hero.hp, _liveMaxHp: hero.maxHp, _liveAtk: hero.atk }, tooltipDarunterTitel: 'Also treated as a Hero' } : null)} />
                   {hero.heldKreatur?.name && CARDS_BY_NAME[hero.heldKreatur.name] && (
                     <div className="attached-hero-badge" data-pz-held-badge="1"
@@ -4111,7 +4259,7 @@ function PuzzleCreator() {
                   {hero.statuses?.healReversed && <HealReversedOverlay />}
                   {hero.statuses?.shielded && <ImmuneIcon heroName={hero.name} statusType="shielded" />}
                   {hero.statuses?.immune && !hero.statuses?.shielded && <ImmuneIcon heroName={hero.name} statusType="immune" />}
-                  <CounterBadges source={hero} defs={PUZZLE_HERO_COUNTER_BADGES} />
+                  <CounterBadges source={hero} defs={PUZZLE_HERO_COUNTER_BADGES} unten />
                   {/* v1143: ohne Handliste — StatusBadges liefert selbst null */}
                   <StatusBadges statuses={{ ...(hero.statuses || {}), _extraLife: hero._extraLife }} isHero={true} />
                   <BuffColumn buffs={hero.buffs} statuses={hero.statuses} />
@@ -5182,7 +5330,7 @@ function PuzzleCreator() {
                   gemeinsamen Setter (`_boardTooltipSetter`), den der Editor
                   selbst stellt — wie bisher links. Ziehen zum Umsortieren und
                   Rechtsklick zum Entfernen bleiben an der Huelle. */}
-              <div style={{ flex: 1, overflowY: 'auto', minHeight: 0, padding: 4 }}>
+              <div className="pz-pile-liste" style={{ flex: 1, overflowY: 'auto', minHeight: 0, padding: 4 }}>
                 <PileGrid>
                   {pile
                     .map((cardName, idx) => ({ cardName, idx }))
@@ -5191,18 +5339,11 @@ function PuzzleCreator() {
                     .map(({ cardName, idx }) => {
                     const card = getCard(cardName);
                     return (
-                      <div key={idx} className="pz-pile-card" draggable
-                        style={{ position: 'relative', width: '100%', height: 120 }}
-                        onDragStart={(e) => {
-                          e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(idx));
-                          e.currentTarget.dataset.pileIdx = idx;
-                        }}
-                        onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; }}
-                        onDrop={(e) => {
-                          e.preventDefault(); e.stopPropagation();
-                          const fromIdx = parseInt(e.dataTransfer.getData('text/plain'));
-                          if (!isNaN(fromIdx) && fromIdx !== idx) movePileCard(viewPile.si, viewPile.key, fromIdx, idx);
-                        }}
+                      <div key={idx} className="pz-pile-card" data-pile-idx={idx}
+                        style={{ position: 'relative', width: '100%', height: 120, userSelect: 'none', touchAction: 'pan-y',
+                          ...(pileZug && pileZug.ziel === idx && pileZug.von !== idx ? { outline: '3px solid var(--accent)', outlineOffset: -3 } : null),
+                          ...(pileZug && pileZug.von === idx ? { outline: '2px dashed var(--accent)', outlineOffset: -2 } : null) }}
+                        onPointerDown={(e) => pileZugStart(e, viewPile.si, viewPile.key, idx)}
                         onContextMenu={(e) => { e.preventDefault(); removePileCard(viewPile.si, viewPile.key, idx); }}
                         >
                         {card ? (
@@ -5256,6 +5397,7 @@ function PuzzleCreator() {
         feld('change', '🌌', 'Change', editChangeCounter, setEditChangeCounter, '#c98aff', 'Change Counters: Cosmic Depths counters this card starts the puzzle with — spendable on turn 1.');
         feld('evolution', '🧬', 'Evolution', editEvolutionCounter, setEditEvolutionCounter, '#68fdc1', 'Evolution Counters (Waflav): the archetype’s whole resource. Ascension costs: Stormkissed 1 · Flamebathed / Swampborne / Thunderstruck 2 · Deep-Drowned 4.');
         feld('invest', '🪙', 'Invest', editInvestCounter, setEditInvestCounter, '#fbe181', `Invest Counters (Logan): cash in at end of turn for ${editInvestCounter || 0} Gold or ${(editInvestCounter || 0) * 5} damage. Lost entirely at 0 Gold.`);
+        feld('prey', '🦂', 'Prey', editPreyCounter, setEditPreyCounter, '#f29a3e', `Prey Counters (Serket): the once-per-turn sting deals ${(editPreyCounter || 0) * 20} damage (20 per counter). Sacrificing a target you control adds 1, a Hero 3.`);
         feld('luck', '🍀', 'Luck', editLuckCounter, setEditLuckCounter, '#75f091', 'Luck Counters: Lucky Puppet Laki may remove ALL Luck Counters to redirect an opponent’s card or effect chosen on a lucky target.');
         feld('preserve', '🔒', 'Preserve', editPreserveCounter, setEditPreserveCounter, '#7bbeea', 'Preserve Counters: Preserving Puppet Vinny may remove ALL Preserve Counters to negate an opponent’s card or effect on preserved Creatures.');
         feld('diamond', '💎', 'Self Dmg', editDiamondLoss, setEditDiamondLoss, '#6be9fa', 'Diamond, the Keeper of Peace: Self Damage inflicted so far — HP lost due to her own effect (150+ is the Ascension condition). The buttons change it by 30.', 30);
@@ -5649,6 +5791,7 @@ function PuzzleCreator() {
                         if (st.stacks) { next[st.key] = active ? undefined : { stacks: st.stackMin || 1 }; }
                         else { next[st.key] = active ? undefined : true; }
                         if (!next[st.key]) delete next[st.key];
+                        if (next[st.key] && st.schliesstAus) for (const k of st.schliesstAus) delete next[k];   // gegenseitig ausschliessend (Jack)
                         return next;
                       })}>
                         {st.label}

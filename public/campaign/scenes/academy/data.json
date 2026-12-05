@@ -3761,22 +3761,26 @@
    "deck": {
     "name": "Hot Stuff",
     "heroes": [
+     "Alex, Trainer of Heroes",
      "Luna Pele, the Flame Dancer",
-     "Tazune, the Angry Hot-Blood",
-     "Luna, the Flame Fairy"
+     "Barker, the Monster Tamer"
     ],
     "key": [
      [
       "Luna Pele, the Flame Dancer",
-      "The main hero: whenever anything is Poisoned it is Burned for the rest of the game, and every time a target is Burned (up to four times a turn) Branden draws a card."
-     ],
-     [
-      "Fireball",
-      "Two targets, 150 damage each: the simple, loud answer to everything."
+      "The center of the deck. Every time something is set on fire she draws him a card, up to four a turn; anything poisoned burns for the rest of the game as well."
      ],
      [
       "Heat Wave",
-      "Burns every target on the board except the caster for the rest of the game."
+      "Sets every target on the board except its caster on fire for the rest of the game; anything already burning takes 150 damage instead. Usually cast twice: once to light the table, once to hit it."
+     ],
+     [
+      "Heart of the Mountain",
+      "Artifact: draws a card for every burning target on the board, up to four, once a turn."
+     ],
+     [
+      "Luna Kiai",
+      "The cover card of the box. Revealed from his hand it sets one of his own heroes on fire; once all his heroes burn it comes down for free, and while it stands their maximum health grows by 60 every time their burn ticks."
      ]
     ]
    },
@@ -3823,7 +3827,13 @@
   ],
   "main": [
    {
-    "n": 2,
+    "n": 1,
+    "name": "Beer",
+    "type": "Artifact",
+    "effect": "Choose any number of targets you control and heal them from any number of status effects. This Artifact's Cost is multiplied by the number of targets chosen."
+   },
+   {
+    "n": 1,
     "name": "Boiling Oil",
     "type": "Spell (Destruction Magic)",
     "effect": "Deal 80 damage to all targets your opponent controls."
@@ -3835,7 +3845,7 @@
     "effect": "Activate this Surprise when the user would be hit by an Attack, Spell or Creature effect. Deal 100 damage to the attacker. \nIf this damage defeats the attacker, negate the Attack, Spell or effect."
    },
    {
-    "n": 3,
+    "n": 4,
     "name": "Burning Finger",
     "type": "Spell (Destruction Magic)",
     "effect": "Choose a target and deal 100/150/200 damage to it."
@@ -3871,13 +3881,13 @@
     "effect": "Choose up to 3 Spells with different names from your discard pile and add them to your hand."
    },
    {
-    "n": 2,
+    "n": 1,
     "name": "Fire Bomb",
     "type": "Potion",
     "effect": "Choose any number of Artifacts on the board equipped to any Heroes and destroy them OR choose an Ability attached to a Hero and send it to the discard pile."
    },
    {
-    "n": 2,
+    "n": 1,
     "name": "Firewall",
     "type": "Spell (Destruction Magic, Surprise)",
     "effect": "Activate this Surprise when the user is hit by an Attack, Spell or Creature effect. Deal 100 damage to the attacker and Burn it for the rest of the game."
@@ -3889,7 +3899,7 @@
     "effect": "Your opponent's next turn immediately ends after they perform their first Action."
    },
    {
-    "n": 3,
+    "n": 2,
     "name": "Gathering Storm",
     "type": "Spell (Destruction Magic, Attachment)",
     "effect": "Attach this Spell to the Hero that uses it. As long as a Hero you control has this card attached to it, your opponent must choose 3 targets (or as many targets as possible) they control at the start of each of their turns. Deal 70 damage to those targets. This damage is doubled if the corresponding Hero is also equipped with \"The White Eye\"."
@@ -3901,7 +3911,7 @@
     "effect": "Play this card immediately when a Hero you control would take damage equal to or greater than its max HP or be defeated by an effect. Negate that damage or effect and any effects associated with it to that Hero."
    },
    {
-    "n": 2,
+    "n": 1,
     "name": "Horn in a Bottle",
     "type": "Potion",
     "effect": "Shuffle any number of cards from your hand back into your deck to draw the same number of cards +1."
@@ -3920,6 +3930,12 @@
    },
    {
     "n": 4,
+    "name": "Magic Arrows",
+    "type": "Spell (Destruction Magic)",
+    "effect": "Choose up to 3 targets and deal 50 damage to them."
+   },
+   {
+    "n": 2,
     "name": "Magnetic Glove",
     "type": "Artifact",
     "effect": "Choose a card from your deck, reveal it and add it to your hand. You can only play 1 \"Magnetic Glove\" per turn."
@@ -3931,7 +3947,13 @@
     "effect": "Choose one of your defeated Heroes and revive it with 50 HP. That Hero's max HP become 50 and cannot be increased in any way. \nYou can only play 1 \"Resuscitation Potion\" per game."
    },
    {
-    "n": 2,
+    "n": 3,
+    "name": "Rockfall",
+    "type": "Spell (Destruction Magic)",
+    "effect": "Choose a target and deal 200 damage to it. This damage cannot be reduced or negated."
+   },
+   {
+    "n": 1,
     "name": "Snow Cannon",
     "type": "Artifact",
     "effect": "Choose a target your opponent controls and Freeze it for 1 turn."
@@ -3943,7 +3965,7 @@
     "effect": "If the user is \"Tarleinn the Traveler\", using this Spell counts as an additional Action. Once per turn, when a target a player controls has its HP healed, that player may draw 1 card."
    },
    {
-    "n": 3,
+    "n": 1,
     "name": "Tea",
     "type": "Artifact",
     "effect": "Choose a target you control and heal it from any number of negative status effects. If you do, choose a different target and inflict those status effects to it."
@@ -3961,18 +3983,36 @@
     "effect": "Choose a Hero you control and deal 150 damage to it. Choose any card on the board that is not a Hero and send it to the discard pile. You can only play 1 \"The Yeeting\" per turn."
    },
    {
-    "n": 2,
+    "n": 1,
     "name": "Treasure Hunter's Backpack",
     "type": "Artifact",
     "effect": "Choose an equippable Artifact with a Cost of 50 or less from your deck and play it immediately without paying its Cost. The Hero you equip the Artifact to cannot perform an Action this turn."
+   },
+   {
+    "n": 2,
+    "name": "Wheels",
+    "type": "Artifact",
+    "effect": "Draw 3 cards and discard 1 OR draw 4 cards and delete 2 cards from your hand. You can only play 1 \"Wheels\" per turn."
    }
   ],
   "potions": [
    {
-    "n": 2,
+    "n": 1,
+    "name": "Elixir of Mana",
+    "type": "Potion",
+    "effect": "Choose up to 3 Spells with different names from your discard pile and add them to your hand."
+   },
+   {
+    "n": 1,
     "name": "Elixir of Quickness",
     "type": "Potion",
     "effect": "Draw 3 cards."
+   },
+   {
+    "n": 1,
+    "name": "Horn in a Bottle",
+    "type": "Potion",
+    "effect": "Shuffle any number of cards from your hand back into your deck to draw the same number of cards +1."
    },
    {
     "n": 1,
@@ -3981,7 +4021,7 @@
     "effect": "Choose 3 different cards from your deck and reveal them. Your opponent chooses 1 of them. Add that card to your opponent's hand and the other 2 to your hand."
    },
    {
-    "n": 2,
+    "n": 1,
     "name": "Magnetic Potion",
     "type": "Potion",
     "effect": "Choose a card from your deck, reveal it and add it to your hand. You can only play 1 \"Magnetic Potion\" per turn."

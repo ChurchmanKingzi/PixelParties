@@ -110,7 +110,7 @@ async function runDiscardChain(engine, potionOwner, potionName) {
     if (handIndex >= 0 && handIndex < hand.length && hand[handIndex] === cardName && erlaubt.includes(handIndex)) {
       engine.takeFromPileSync(currentPlayer, 'hand', handIndex);   // v1394: Stapel-Schicht
       const _ablagePs = engine.handKartenBesitzerPs(ps, cardName);   // W63c: Ablage des permanenten Besitzers (gestohlene Handkarte)
-      _ablagePs.discardPile.push(cardName);
+      engine.legeInStapel(_ablagePs, 'discard', cardName);
       const inst = engine.findCards({ owner: currentPlayer, zone: 'hand', name: cardName })[0];
       if (inst) {
         inst.zone = 'discard';

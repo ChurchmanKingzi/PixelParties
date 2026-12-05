@@ -183,7 +183,7 @@ async function placeBiomancyToken(engine, pi, heroIdx, potionName, level, opts =
       return null;
     }
     const { inst: tokenInst, actualSlot } = platz;
-    Object.assign(tokenInst.counters, biomancyTokenCounters(engine._getCardDB()[potionName], level));
+    Object.assign(tokenInst.counters, biomancyTokenCounters(engine._getCardDB()[potionName], level));   // engine-direkt-ok: Startwerte des eben gelegten eigenen Tokens
     engine.sync();   // der Token erscheint mit der Landung (Zone war bis dahin verborgen)
     const st = tokenStatsForLevel(level);
     engine.log('biomancy_token_created', {
@@ -199,7 +199,7 @@ async function placeBiomancyToken(engine, pi, heroIdx, potionName, level, opts =
   const { inst, actualSlot } = placeResult;
 
   const potionData = engine._getCardDB()[potionName];
-  Object.assign(inst.counters, biomancyTokenCounters(potionData, level));
+  Object.assign(inst.counters, biomancyTokenCounters(potionData, level));   // engine-direkt-ok: Startwerte des eben gelegten eigenen Tokens
 
   engine._broadcastEvent('play_zone_animation', {
     type: 'biomancy_bloom',

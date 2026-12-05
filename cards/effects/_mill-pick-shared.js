@@ -46,10 +46,10 @@ function cpuBesteMillKarte(engine, promptData, { source, ausschliessen = null } 
     const idx = _taken_idx.idx;
     // Probeweise: die Ablage durch eine Kopie mit der Karte ersetzen und danach die ORIGINAL-Liste wieder einsetzen (kein push/pop am Stapel).
     const ablageVorher = ps.discardPile;
-    ps.discardPile = [...ablageVorher, name];
+    ps.discardPile = [...ablageVorher, name];   // engine-direkt-ok: CPU-Bewertungsprobe, die Original-Liste kommt zwei Zeilen tiefer zurück
     let score = -Infinity;
     try { score = evalState(pi); } catch {}
-    ps.discardPile = ablageVorher;
+    ps.discardPile = ablageVorher;   // engine-direkt-ok: Rücksetzen der Probe
     engine.returnToPile(ps, 'deck', name, idx);   // v820: Stapel-Schicht
 
     // Deklarierter Mill-Nutzen: das Delta oben sieht nur „Karte wanderte vom Deck in die Ablage", nicht das `onMill`-Ereignis.

@@ -23,7 +23,13 @@
 //  ergaenzter onDiscard-Hook war falsch und
 //  wurde wieder entfernt (v88 -> v89).
 //  Triggers on onMill (deleteMode false or
-//  true) when playerIdx === owner. In "Grand
+//  true) when playerIdx === owner.
+//  ★ Ruling 2.12.2026: JEDES Löschen aus dem eigenen Deck zählt
+//  (nicht nur ein Mill): `deleteFromPile(pi, 'deck', …)`,
+//  `actionDeleteFromDeckAnimated` (Trade, Nerdy Cheese, Krates),
+//  Chaos Magic, Heart of Cards, Third Circle — die Engine meldet
+//  es zentral über `meldeDeckGeloescht` als `onMill` mit
+//  `deleteMode: true`. Ablage und Hand zählen weiter nicht. In "Grand
 //  Rebellion" liefert Cute Nerd Magenta den
 //  Mill (gezielt, ueber actionMillCards).
 //

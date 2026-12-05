@@ -199,7 +199,7 @@ function _collectBoardTargets(gs, engine) {
  * move-to-discard. Manual splice + push is simpler and preserves the
  * deck top/bottom semantics the rule depends on.
  */
-async function _bounceToDeck(engine, inst, position /* 'top' | 'bottom' */, sourceName) {
+async function _bounceToDeck(engine, inst, position /* 'top' | 'bottom' */, sourceName, opts = {}) {   // `opts.flightStyle` (Standard 'windstorm'; `null` = Standardflug) / `opts.delayMs` (Standard 1200) — Expedition nutzt den Baustein
   const gs = engine.gs;
   // ORIGINAL owner — not the current controller. A charmed/stolen
   // card must return to the player who originally owned it (Charme
@@ -222,9 +222,7 @@ async function _bounceToDeck(engine, inst, position /* 'top' | 'bottom' */, sour
       fromZone: 'coolnessStack', fromOwner: inst.owner, toOwner: owner, toZone: 'deck',
       _skipReactionCheck: true,
     });
-    if (!ownerPs.mainDeck) ownerPs.mainDeck = [];
-    if (position === 'top') ownerPs.mainDeck.unshift(popped.cardName);
-    else ownerPs.mainDeck.push(popped.cardName);
+    engine.legeInStapel(ownerPs, 'deck', popped.cardName, { oben: position === 'top', still: true });   // Logzeile folgt
     engine.log('tengu_windstorm_bounce', { player: ownerPs.username, card: popped.cardName, from: 'coolnessStack', position, by: sourceName });
     engine.sync();
     return true;
@@ -266,7 +264,8 @@ async function _bounceToDeck(engine, inst, position /* 'top' | 'bottom' */, sour
     cardName:    inst.name,
     from:        fromZone,
     to:          istToken ? 'deleted' : 'deck',
-    flightStyle: 'windstorm',
+    ...(opts.flightSfx ? { sfx: opts.flightSfx } : {}), ...(opts.landSfx ? { landSfx: opts.landSfx } : {}),   // Expedition: Abflug-/Landeklang je Creature
+    ...((opts.flightStyle === undefined ? 'windstorm' : opts.flightStyle) ? { flightStyle: opts.flightStyle === undefined ? 'windstorm' : opts.flightStyle } : {}),
   };
   if (fromZone === 'support' || fromZone === 'ability') {
     flightPayload.fromHeroIdx = fromHeroIdx;
@@ -317,12 +316,7 @@ async function _bounceToDeck(engine, inst, position /* 'top' | 'bottom' */, sour
     // eine echte Karte darunter (Biomancy-/Boulder-Token) wird gelöscht.
     engine.tokenAbgang(inst);
   } else if (!engine.ankhotaLoeschtSonderweg(inst, owner, { source: sourceName, vorab: ankhotaVorab })) {   // Ankhota: gelöscht statt oben/unten ins Deck
-    if (!ownerPs.mainDeck) ownerPs.mainDeck = [];
-    if (position === 'top') {
-      ownerPs.mainDeck.unshift(inst.name);
-    } else {
-      ownerPs.mainDeck.push(inst.name);
-    }
+    engine.legeInStapel(ownerPs, 'deck', inst.name, { oben: position === 'top', still: true });
   }
 
   engine.log('tengu_windstorm_bounce', {
@@ -336,7 +330,7 @@ async function _bounceToDeck(engine, inst, position /* 'top' | 'bottom' */, sour
   // to finish before the next phase advances. The sync below ticks the
   // deck count up; clamping the wait roughly to anim length keeps the
   // visual order coherent (card mid-flight → deck count increments → done).
-  await engine._delay(1200);
+  await engine._delay(opts.delayMs ?? 1200);
   engine.sync();
   return true;
 }
@@ -402,6 +396,7 @@ function isFirstActionThisTurn(engine, playerIdx) {
 }
 
 module.exports = {
+  bounceToDeck: _bounceToDeck,   // Expedition: Brett → Deck (Token verschwinden, Ankhota, Leave-Hooks)
   requiresTarget: true,
   // ^ Tagged for Blinded gating — see cards/effects/_hooks.js (blinded status).
   /**

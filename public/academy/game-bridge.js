@@ -4,10 +4,12 @@
 //   Duelle:  io.duel schickt Rowans aktuelles Deck an das Spiel; der Server spielt eine echte Partie gegen
 //            public/campaign/decks/academy_<figur>.txt und meldet Sieg oder Niederlage zurück.
 //   Musik:   läuft über die Musiksteuerung des Spiels (gleiche Lautstärke wie überall), nicht über ein eigenes Audio-Element.
+//            Der Ton-Knopf schaltet die Stummschaltung des Spiels (sound/sound_state), keinen eigenen Schalter.
 //   Deckbau: „Cards“ öffnet den Deck-Builder des Spiels im Kampagnen-Modus (public/app-deckbuilder.jsx, ppAcadDeckApi):
 //            Karten nur aus Rowans Sammlung (S.owned, je Seltenheit), mehrere Decks, aber nur Kampagnen-Decks (S.decks,
 //            cards-ui.js); jede Speicherung kommt als deck_saved (keep) mit allen Decks zurück, das gespielte wird S.deck.
-//            „Collection“ darin führt zur Sammlungsansicht der Academy (Seltenheiten, Booster, Verkauf).
+//            Eine eigene Sammlungsansicht gibt es nicht mehr: die Galerie des Editors zeigt alle Karten samt Rarities (die
+//            Rarity-Wahl der Galerie liegt als S.galleryRar im Spielstand, getrennt vom Konto), Booster öffnet „Pockets“.
 //   Spielstand: am Pixel-Parties-Account (Server-Tabelle academy_progress), laufendes Spiel und 6 Speicherplätze. Beim Start
 //            gewinnt der neuere Stand (Account oder Browser); danach wird gebündelt gespeichert (2,5 s nach der letzten
 //            Änderung, sofort vor Duellen und beim Verlassen). Zum Sparen verdichtet: Notizen werden zu Kennungen
@@ -28,6 +30,20 @@
     send({ type: 'music', track: trackOf(key) });
   };
   const resendMusic = () => send({ type: 'music', track: trackOf(curMusic) });
+  // ── Ton-Knopf = Stummschaltung des Spiels ──
+  // Die Musik läuft über das Spiel; ein eigener Schalter hier wusste nichts davon: War sie im Hauptmenü stumm, zeigte der Knopf
+  // „On“ und konnte sie nie wieder einschalten. Jetzt fragt die Academy beim Start den Zustand des Spiels ab (sound_state) und
+  // schaltet über das Spiel um (public/app-academy.jsx, acadSetSound).
+  const showSound = () => { try { localStorage.setItem(KEY + '_snd', audioOn ? '1' : '0'); } catch (e) {} const b = $('bSnd'); if (b) b.textContent = audioOn ? '♪ On' : '♪ Off'; };
+  toggleSound = function () {   // eslint-disable-line no-global-assign
+    audioOn = !audioOn; showSound();
+    send({ type: 'sound', on: audioOn });
+  };
+  window.addEventListener('message', (e) => {
+    if (e.origin !== ORIGIN || !e.data || e.data.pp !== 'academy' || e.data.type !== 'sound_state') return;
+    audioOn = !!e.data.on; showSound();
+  });
+  send({ type: 'sound_request' });
   // Klänge über das Spiel (gleiche Lautstärke; Fanfaren dämpfen dort die Musik). Direkt nach einem Duell hat das Spielfeld
   // die Sieges-/Niederlagen-Fanfare schon gespielt: die Szene spielt sie dann nicht noch einmal.
   let duelEndedAt = 0;
@@ -85,6 +101,12 @@
     const m = e.data;
     if (asks[m.type]) { const r = asks[m.type]; delete asks[m.type]; r(m); return; }
     if (m.type === 'duel_result' && waiter) { const w = waiter; waiter = null; w(m); }
+    else if (m.type === 'rar_pref') {
+      // Rarity-Wahl der Galerie im Deck-Editor ({ Karte: rarity }): gehört zum Spielstand der Kampagne, nicht zum Konto.
+      const p = {};
+      if (m.prefs && typeof m.prefs === 'object') for (const [k, v] of Object.entries(m.prefs)) if (typeof v === 'string' && v.length < 20) p[k] = v;
+      mutate(st => { st.galleryRar = p; });
+    }
     else if (m.type === 'deck_saved' || m.type === 'deck_closed') {
       // Deck-Builder des Spiels (Kampagnen-Modus): jede Speicherung bringt alle Kampagnen-Decks und das gespielte (keep: der
       // Editor bleibt offen). Ohne decks: der schlichte Editor einer älteren Spielfassung (ein Deck, Listen von Namen).
@@ -98,7 +120,6 @@
       }
       if (m.type === 'deck_saved' && m.keep) return;
       const w = deckWaiter; deckWaiter = null;
-      if (m.then === 'collection' && window.PPCards) window.PPCards.open('coll');
       if (w) w();
     }
   });
@@ -115,24 +136,48 @@
     // decks/activeId/owned: Deck-Builder des Spiels (alle Kampagnen-Decks, Sammlung je Seltenheit); deck/collection: für eine
     // ältere Spielfassung mit dem schlichten Editor.
     const decks = window.PPCards && window.PPCards.decks ? window.PPCards.decks() : [];
-    await new Promise(res => { deckWaiter = res; send({ type: 'deck_edit', decks, activeId: d.id || null, owned: JSON.parse(JSON.stringify(S.owned || {})), deck: { name: d.name, heroes: d.heroes || [], mainDeck: list(d.main), potionDeck: list(d.potions) }, collection }); });
+    await new Promise(res => { deckWaiter = res; send({ type: 'deck_edit', decks, activeId: d.id || null, owned: JSON.parse(JSON.stringify(S.owned || {})), rarPref: JSON.parse(JSON.stringify(S.galleryRar || {})), deck: { name: d.name, heroes: d.heroes || [], mainDeck: list(d.main), potionDeck: list(d.potions) }, collection }); });
   }
   const deckBtn = $('bDeck'); if (deckBtn) deckBtn.onclick = () => { gameEditor(); };
-  window.deckPanel = (coll) => { if (coll && window.PPCards) window.PPCards.open('coll'); else gameEditor(); };
-  // Der Reiter „Deck“ in der Sammlungsansicht der Academy führt ebenfalls in den Editor des Spiels.
-  document.addEventListener('click', (e) => {
-    const t = e.target && e.target.closest && e.target.closest('.ppc-tabs button[data-t="deck"]');
-    if (!t) return;
-    e.preventDefault(); e.stopImmediatePropagation();
-    const o = $('overlay'); if (o) { o.hidden = true; o.innerHTML = ''; }
-    gameEditor();
-  }, true);
+  window.deckPanel = () => { gameEditor(); };
   const deckForServer = () => {
     const d = S.deck || {};
     return { name: d.name || 'Rowan', heroes: (d.heroes || []).slice(0, 3), main: Object.assign({}, d.main || {}), potions: Object.assign({}, d.potions || {}), rar: d.rar && typeof d.rar === 'object' ? JSON.parse(JSON.stringify(d.rar)) : null };
   };
   const shownName = (id, step) => met(id) ? ((S.names && S.names[id]) || step.opponentName || id) : (aliasName(id) || step.opponentName || 'Opponent');
   const avatarOf = (id) => (DATA.px || []).indexOf(id) >= 0 ? '/academy/assets/sprites/' + id + '.png' : '/academy/assets/portraits/' + id + '.png';
+
+  // Kampffeld im Duell (Spiel: public/app-fx-55.jsx `PP_BF_KAMPAGNE`): folgt dem Bild der Szene, in der das Duell beginnt; ein Duell-Schritt
+  // kann es mit `arena: "<id>"` selbst festlegen. Nicht aufgeführte Bilder (Lounges, Cafés, Bar, Küchen, Laden …: dort wird am Tisch gespielt) → Duell-Tisch (Standard des Spiels).
+  const ARENA_FUER_BG = {
+    schiffsdeck: ['ferry_deck', 'ferry_stern', 'ferry_bridge', 'ferry_dock', 'harbor', 'boathouse', 'fish_market', 'lighthouse'],
+    stranddecke: ['commons_beach', 'commons_shore', 'beach_cove', 'north_shore', 'tide_pools', 'islet', 'reef', 'sea_cave'],
+    lagerfeuer: ['bonfire_pit', 'campsite'],
+    holoarena: ['great_arena', 'trial_dome', 'trial_domes_plaza', 'duel_terraces', 'broadcast_studio', 'arcade', 'design_lab'],
+    bettdecke: ['umbra_room9', 'rare_room', 'spectral_suite', 'infirmary_ward', 'infirmary'],
+    rasen: ['quad', 'orchard', 'workshops_green', 'rare_hall_green', 'campus_south_walk', 'festival_grounds', 'hollow_field', 'ruins_field',
+      'jungle_trail', 'rope_bridge', 'waterfall', 'cliff_path', 'headland', 'main_gate', 'night_path', 'observatory_path', 'rooftop_garden', 'greenhouse'],
+    heissequelle: ['hot_springs', 'spa'],
+    schwimmbad: ['pool', 'spectral_terrace'],
+    vulkan: ['volcano_rim', 'crater', 'lava_tubes'],
+    gewoelbe: ['mosaic_vault', 'vault_antechamber', 'summit_shrine', 'ruin_gate'],
+    schreibtisch: ['library', 'card_archive', 'card_shop', 'chancellor_office', 'council_room', 'old_observatory', 'pawn_shop'],
+    klassenzimmer: ['classroom', 'lecture_hall', 'faculty_wing', 'job_board'],
+    werkstatt: ['chuck_workshop', 'maintenance_tunnels', 'old_print_works', 'print_works_yard', 'radio_hut', 'radio_tower', 'store_shed',
+      'clock_tower', 'lighthouse_lamp_room'],
+    pflaster: ['main_street', 'night_market'],
+    buehne: ['theatre', 'gala_ballroom'],
+    teppich: ['commons_room', 'umbra_common_room', 'rare_common_room', 'student_lounge', 'inn', 'keeper_cottage', 'umbra_hall', 'umbra_stairs',
+      'umbra_house', 'rare_lobby', 'spectral_lobby', 'boutique', 'commons_laundry'],
+    dojo: ['gym'],
+  };
+  const arenaFuer = (step) => {
+    if (step && step.arena) return step.arena;
+    // Erst das gezeigte Szenenbild, dann das Bild des Orts (ein Sonderbild wie „@…“ soll den Ort nicht verdecken)
+    let bilder = []; try { bilder = [typeof curBg !== 'undefined' ? curBg : null, (W.locations[S.location] || {}).background]; } catch (e) {}
+    for (const bg of bilder) if (bg) for (const id of Object.keys(ARENA_FUER_BG)) if (ARENA_FUER_BG[id].indexOf(bg) >= 0) return id;
+    return 'dueltisch';
+  };
 
   io.duel = async (step) => {
     const id = step.opponent || step.duel;
@@ -155,7 +200,7 @@
       // opponentUp: Karten, die Rowan der Figur in höherer Seltenheit geschenkt hat (S.npcDeckUp, 49-card-gifts.js); der Server ersetzt
       // damit im Gegnerdeck je eine niedrigere Kopie (server.js, academyOpponentRarities).
       const up = (S.npcDeckUp && S.npcDeckUp[id]) || null;
-      send({ type: 'duel', duelId: step.duel, opponent: id, opponentName: shownName(id, step), avatar: avatarOf(id), deck: deckForServer(), playerName: pv + ' ' + pl, playerAvatar: me, opponentUp: up ? JSON.parse(JSON.stringify(up)) : null });
+      send({ type: 'duel', duelId: step.duel, opponent: id, opponentName: shownName(id, step), avatar: avatarOf(id), deck: deckForServer(), playerName: pv + ' ' + pl, playerAvatar: me, opponentUp: up ? JSON.parse(JSON.stringify(up)) : null, arena: arenaFuer(step) });
     });
     duelEndedAt = Date.now();
     resendMusic();
@@ -208,7 +253,8 @@
   window.ppAcademyBooster = (pack, after, packId) => {
     try { unlockAudio(); } catch (e) {}
     const o = $('overlay'); if (o) { o.hidden = true; o.innerHTML = ''; }
-    boosterWaiter = () => { if (window.PPCards) window.PPCards.open('coll'); if (typeof after === 'function') after(); };
+    // Danach zurück ins Fenster, aus dem geöffnet wurde (Pockets); die Karten stehen schon in der Sammlung.
+    boosterWaiter = () => { if (typeof after === 'function') { const ov = $('overlay'); if (ov) ov.hidden = false; after(); } };
     send({ type: 'booster', cards: pack, packId: packId || null });
   };
   window.addEventListener('message', (e) => {

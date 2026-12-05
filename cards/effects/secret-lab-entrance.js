@@ -23,6 +23,10 @@
 //    oeffnet dennoch ein Kettenfenster fuer Ability-Aktivierungen (Idol, Ragnarock …) und das
 //    Surprise-Fenster, die Stufe wird danach neu gelesen (`engine.abilityAktivierungsFenster`). Bricht der Spieler die Zusatznutzung
 //    ab (Abwurf abgebrochen), bleibt der Lab-Stempel frei.
+//  ③ MEHRERE LABS AM SELBEN HELDEN (Als Vorgabe): jede Lab bietet EINE Zusatznutzung an — N Labs = bis zu N Wiederholungen der Inventing
+//    nacheinander (jede Lab einmal pro Zug). BRICHT der Spieler eine Lab ab („No" oder die Zusatznutzung selbst abgebrochen), bietet
+//    KEINE weitere Lab derselben Nutzung mehr eine an (`gs._labKette`, Schluessel `_aktivId` der Meldung). Eine bereits verbrauchte
+//    Lab (dieser Zug) wird uebersprungen, ohne die Kette zu beenden.
 //    Nur der Traeger selbst: geliehene Abilities (Lizbeth/Smugbeth) und
 //    uebernommene Helden zaehlen nicht ("that Hero's Inventing Ability").
 // ═══════════════════════════════════════════
@@ -58,6 +62,9 @@ module.exports = {
       if (ctx.heroIdx !== lab.heroIdx || ctx.playerIdx !== pi || feld !== pi) return;   // nur die eigene Inventing des Traegers
       const hoptKey = `${CARD_NAME}:${lab.id}`;
       if (gs.hoptUsed?.[`${hoptKey}:${pi}`] === gs.turn) return;
+      // ③ Kette: hat eine Lab dieser Nutzung abgebrochen, bietet keine weitere etwas an
+      const stopp = () => { gs._labKette = { id: ctx._aktivId, gestoppt: true }; };
+      if (gs._labKette && gs._labKette.id === ctx._aktivId && gs._labKette.gestoppt) return;
 
       // Der genutzte Stapel: `ctx.cardName` ist hier die Lab selbst (Hook-Kontext), der Name der genutzten Ability steht nicht
       // im Kontext — er folgt aus Held + Zone der Meldung (`zoneIdx`; Ability Zone, sonst Support-Zonen-Stapel wie bei Xal).
@@ -86,7 +93,7 @@ module.exports = {
         cancelLabel: 'No',
         cancellable: true,
       });
-      if (!engine._confirmSaidYes(ja)) return;
+      if (!engine._confirmSaidYes(ja)) { stopp(); return; }
 
       await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi });
       // ★ W82 (Sinister Idol, Al): auch die Zusatznutzung öffnet das Kettenfenster für Ability-Aktivierungen (Idol, Ragnarock & Co.) samt Surprise-Fenster — sie ist laut Text keine NEUE
@@ -105,7 +112,7 @@ module.exports = {
       abCtx2.kostenStufe = level;
       let ergebnis = await engine.mitPflichtAufloesung(pi, fenster.pflicht, () => engine._alsAkteur(abCtx2, () => script.onFreeActivate(abCtx2, fenster.stufe)));
       if (ergebnis === false && fenster.pflicht) { ergebnis = true; engine.log('sinister_idol_declined', { player: gs.players[pi]?.username, ability: ABILITY }); }
-      if (ergebnis === false) return;                          // abgebrochen: Stempel bleibt frei
+      if (ergebnis === false) { stopp(); return; }             // abgebrochen: Stempel bleibt frei, weitere Labs bieten nichts an
       gs.hoptUsed[`${hoptKey}:${pi}`] = gs.turn;
       engine.log('secret_lab_extra_use', { player: gs.players[pi]?.username, hero: gs.players[feld]?.heroes?.[lab.heroIdx]?.name });
       engine.sync();

@@ -58,6 +58,9 @@ const _profilesByDir = new Map();   // dir -> Map<heroKey, profile>
 function heroKeyOf(heroNames) {
   return (heroNames || []).filter(Boolean).slice().sort().join('||');
 }
+/** Profile mit festem Deck statt Helden-Trio: Campaign-Decks (`campaign:<slug>`, so heißen sie im Training und in der Kampagne). */
+const deckGebunden = (deckName) => typeof deckName === 'string' && deckName.startsWith('campaign:');
+const deckKeyOf = (deckName) => 'deck:' + deckName;
 
 /**
  * ABLATION: einzelne Lernkanäle beim Laden abklemmen.
@@ -129,7 +132,9 @@ function loadAllProfiles(dir = PROFILE_DIR) {
       }
       if (!Array.isArray(p.heroes) || p.heroes.length === 0) continue;
       stripDisabledChannels(p, f);
-      _profiles.set(heroKeyOf(p.heroes), p);
+      // Deck-gebundene Profile (Campaign-Decks, `deck: "campaign:<slug>"`) gelten NUR für genau dieses Deck (`engine._profileDeckBySide`),
+      // nie über das Helden-Trio — viele Campaign-Decks teilen sich ihr Trio mit einem Sample-Deck und würden dessen Profil sonst verdrängen.
+      _profiles.set(deckGebunden(p.deck) ? deckKeyOf(p.deck) : heroKeyOf(p.heroes), p);
       console.log(`[deck-profile] loaded "${p.deck}" (${f}): ${Object.keys(p.cardValues || {}).length} card values, ${Object.keys(p.pairBonuses || {}).length} pairs, ${Object.keys(p.abilityPriors || {}).length} ability priors, trained on ${p.games} games (win-rate ${p.trainWinRate})`);
     } catch (err) {
       console.error(`[deck-profile] failed to load ${f}:`, err.message);
@@ -192,7 +197,10 @@ function profileFor(engine, pi) {
     // und faellt aus dem Vergleich heraus.
     const roh = engine._profileDirBySide?.[pi];
     const dir = roh ? path.resolve(PROFILE_ROOT, roh) : PROFILE_DIR;
-    prof = loadAllProfiles(dir).get(heroKeyOf(names)) || null;
+    const alle = loadAllProfiles(dir);
+    // Ein eigenes Profil des gespielten Decks (Campaign-Deck, `engine._profileDeckBySide`) geht vor; sonst wie bisher über das Trio.
+    const deckName = engine._profileDeckBySide?.[pi];
+    prof = (deckName && alle.get(deckKeyOf(deckName))) || alle.get(heroKeyOf(names)) || null;
   } catch { prof = null; }
   engine._deckProfileCache[pi] = prof;
   return prof;

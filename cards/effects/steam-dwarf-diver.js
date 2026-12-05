@@ -93,7 +93,7 @@ module.exports = attachSteamEngine({
     if (_maxVorher <= HP_COST || _curVorher <= HP_COST) return false;   // W17a: HP haben sich waehrend der Wahl verringert -> Preis nicht mehr zahlbar
     decreaseCreatureMaxHp(engine, inst, HP_COST);
     if (inst.counters && inst.counters.maxHp != null) {
-      inst.counters.currentHp = Math.min(_curVorher - HP_COST, inst.counters.maxHp);
+      inst.counters.currentHp = Math.min(_curVorher - HP_COST, inst.counters.maxHp);   // engine-direkt-ok: HP-Kosten der Kreatur selbst (Selbstwirkung, keine Wirkung auf ein Ziel)
     }
 
     // Route through the canonical helper so ON_CARD_ADDED_TO_HAND fires

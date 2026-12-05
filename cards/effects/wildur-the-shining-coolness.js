@@ -170,7 +170,7 @@ function _uninstallRedirect(engine, pi) {
   );
   if (stillActive) return;
   delete ps[INSTALLED_FLAG];
-  delete ps.discardPile.push; // Remove instance override → restores Array.prototype.push.
+  delete ps.discardPile.push; // engine-direkt-ok: eigene Ablage-Überlagerung abbauen (keine Kartenbewegung). Remove instance override → restores Array.prototype.push.
 }
 
 module.exports = {

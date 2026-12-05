@@ -24,6 +24,8 @@ const CARD_NAME = 'Lunatic Cycle - Crescent Moon';
 const PREREQ = 'Lunatic Cycle - New Moon';
 
 module.exports = {
+  // Ausdrückliche Seitenbindung des Kartentexts („… a Hero you control“): CARD_API `equipOwnSideOnly`. `canEquipToHero` allein bindet nicht mehr an die eigene Seite.
+  equipOwnSideOnly: true,
   // Mischt aus HAND bzw. ABLAGE ins eigene Deck zurueck. Von
   // Distracting Crystal gesperrt und von Hatusbal, the Leader of
   // Tusca mitgelesen. Als Ruling 16.8.: der Krystall deckt NUR
@@ -104,13 +106,7 @@ module.exports = {
         // GEGNER-Deck gingen. `totalReturned` zaehlt beide Decks;
         // die frueher benutzte Auswahlmenge haette bei einem
         // fehlgeschlagenen Rueckweg zu viel gezogen.
-        await engine.actionDrawCards(pi, totalReturned - potionCount);
-        for (let i = 0; i < potionCount; i++) {
-          if ((ps.potionDeck || []).length === 0) break;
-          engine.handZugangSync(ps, ps.potionDeck.shift(), { von: 'rueckgabe', source: CARD_NAME, ohneInstanz: true });
-          engine.sync();
-          await engine._delay(200);
-        }
+        await engine.actionDrawMainAndPotion(pi, totalReturned - potionCount, potionCount, { source: CARD_NAME });   // Potion-Anteil ueber den normalen Ziehweg
         engine.sync();
       } finally {
         delete inst.counters._crescentBusy;

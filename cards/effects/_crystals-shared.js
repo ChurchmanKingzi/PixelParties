@@ -141,7 +141,7 @@ function refreshWeakeningCrystalNegation(engine, opts = {}) {
       // Aufräumen: der Kristall des bisherigen Halters gilt nicht mehr (Karte weg ODER der Held wird nicht mehr von ihm kontrolliert).
       if (meins) {
         const eigner = cur._wcFor ?? seite;   // ältere Marke ohne `_wcFor` = Halter in der Spalte
-        if (eigner !== kontrolleur || !hatKristall[eigner]) { delete hero.statuses.negated; }
+        if (eigner !== kontrolleur || !hatKristall[eigner]) { delete hero.statuses.negated; }   // engine-direkt-ok: Abgleich — die eigene Kristall-Negierung endet mit Karte/Kontrolle
       }
       if (!hatKristall[kontrolleur]) continue;
       // Anlegen nur, wenn gefordert: Kontrollwechsel (sofort) oder `reapply` (Eintritt in die Hand / Rundenbeginn / Laden / Ablauf einer Fremd-Negation).
@@ -168,6 +168,7 @@ function refreshWeakeningCrystalNegation(engine, opts = {}) {
       // Ein FREMDES `negated` nicht überschreiben; liegt unser Kristall-`negated` schon, bleibt es.
       if (aktuell) continue;
       if (!hero.statuses) hero.statuses = {};
+      // engine-direkt-ok: Dauer-Abgleich der Hand-Karte (`sourceBound`); Tore oben (Karian, Status-Immunitäten, Light Ball, Kontroll-Schutz)
       hero.statuses.negated = {
         _byWeakeningCrystal: true,
         _wcFor: kontrolleur,
@@ -234,6 +235,8 @@ function shuffleIntoDeckBlocked(engine, pi) {
  */
 function applyRustingCrystalCostMultiplier(gs, pi, cardName, baseCost, engine, opts) {
   if (!cardName) return baseCost;
+  // Race Boat Captain (Race Boats): „The Cost of "Race Boat" Artifacts in your hand … becomes 4" — der Preis wird ZUERST festgesetzt, Rusting Crystal doppelt danach.
+  baseCost = require('./_race-boat-shared').kapitaenPreis(engine || { gs }, pi, cardName, baseCost);
   const ps = gs?.players?.[pi];
   if (!ps) return baseCost;
   // Welle 11 (Q58, Al: „2 Kopien machen einander teurer"): ein Rusting Crystal ist fuer

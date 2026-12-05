@@ -280,10 +280,10 @@ module.exports = {
     await engine._delay(BLENDE_MS);
 
     for (const eintrag of auftrag.support) {
-      ops.supportZones[hi][eintrag.slot] = [];
+      engine.zoneLeeren(ops, hi, eintrag.slot);
     }
-    for (let zi = 0; zi < (ops.abilityZones?.[hi] || []).length; zi++) ops.abilityZones[hi][zi] = [];
-    if (ops.surpriseZones?.[hi]) ops.surpriseZones[hi] = [];
+    engine.zoneLeeren(ops, hi, null, { art: 'ability' });   // der Auftrag hält Kopien (s. o.)
+    engine.zoneLeeren(ops, hi, null, { art: 'surprise' });
 
     // Alle mitgehenden Instanzen aus der Instanzliste nehmen — still (kein Hook).
     const weg = new Set(auftrag.instanzen.map(e => e.daten.id));
@@ -356,7 +356,7 @@ async function zurueckstellen(engine, auftrag) {
   // Abilities zurueck in ihre Slots.
   if (!ps.abilityZones[hi]) ps.abilityZones[hi] = [[], [], []];
   for (let zi = 0; zi < auftrag.abilities.length; zi++) {
-    ps.abilityZones[hi][zi] = (auftrag.abilities[zi] || []).slice();
+    engine.zoneEinsetzen(ps, hi, zi, auftrag.abilities[zi] || [], { art: 'ability', ersetzen: true });
     if (!neu) for (const name of ps.abilityZones[hi][zi]) engine._trackCard(name, auftrag.besitzer, 'ability', hi, zi);
   }
 
@@ -375,7 +375,7 @@ async function zurueckstellen(engine, auftrag) {
       }
     }
     if (ziel < 0) { verloren.push(...eintrag.namen); continue; }
-    ps.supportZones[hi][ziel] = eintrag.namen.slice();
+    engine.zoneEinsetzen(ps, hi, ziel, eintrag.namen, { ersetzen: true });
     platz[eintrag.slot] = ziel;
     if (!neu) {
       for (const name of eintrag.namen) {
@@ -391,7 +391,7 @@ async function zurueckstellen(engine, auftrag) {
 
   // Surprises zurueck (verdeckt, wie sie lagen).
   if (auftrag.surprises.length > 0) {
-    ps.surpriseZones[hi] = auftrag.surprises.slice();
+    engine.zoneEinsetzen(ps, hi, null, auftrag.surprises, { art: 'surprise', ersetzen: true });
     if (!neu) {
       for (const name of auftrag.surprises) {
         const inst = engine._trackCard(name, auftrag.besitzer, 'surprise', hi);

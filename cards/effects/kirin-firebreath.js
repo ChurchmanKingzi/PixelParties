@@ -170,6 +170,9 @@ module.exports = {
         // (Anti Magic Shield etc.) is handled inside the damage call
         // and only suppresses ITS strike — execution continues.
         if (gs._spellNegatedByEffect) break;
+        // ★ Ruling 2.12.2026: jeder Schlag ist eine eigene Treffer-Instanz — trifft der Spell denselben Resistance-Helden mehrmals (mit
+        // Nicht-Schaden-Beigabe, z. B. Elixir of Cold), kostet jeder Schlag einen eigenen Block (Engine `neueTrefferInstanz`).
+        if (i > 0) engine.neueTrefferInstanz();
 
         let target = (i === 0) ? firstTarget : null;
         if (target == null) {

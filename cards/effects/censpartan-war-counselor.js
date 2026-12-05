@@ -89,14 +89,15 @@ function resyncShield(engine, pi, selfId, selfLeaving = false) {
     const wants = shouldHave.has(inst.id);
     const ours = !!inst.counters._censpartanShield;
 
+    // engine-direkt-ok: laufende Aura („Other War Counselor Creatures you control cannot be chosen …") an eigenen Kreaturen — Abgleich setzen/fallen lassen
     if (wants && !ours) {
       // Fremden Schirm nicht ueberschreiben — dann ist ohnehin geschuetzt.
       if (inst.counters.untargetable_by_opponent) continue;
-      inst.counters.untargetable_by_opponent = 1;
-      inst.counters.untargetable_by_opponent_pi = oppIdx;
+      inst.counters.untargetable_by_opponent = 1;   // engine-direkt-ok: (Aura, s. oben)
+      inst.counters.untargetable_by_opponent_pi = oppIdx;   // engine-direkt-ok: (Aura, s. oben)
       inst.counters._censpartanShield = 1;
     } else if (!wants && ours) {
-      delete inst.counters.untargetable_by_opponent;
+      delete inst.counters.untargetable_by_opponent;   // engine-direkt-ok: Aura-Abgleich — nur der eigene Schirm fällt
       delete inst.counters.untargetable_by_opponent_pi;
       delete inst.counters._censpartanShield;
     }
@@ -111,6 +112,8 @@ function resyncFromCtx(ctx) {
 }
 
 module.exports = {
+  // Jungle Moat (`_jungle-shared.js`): das `onPlay` dieser Creature stempelt nur eine DAUERWIRKUNG und ist kein Einsatz-Effekt — Moat verschiebt es nicht auf den Tod.
+  moatIgnoriert: true,
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
   // laeuft ihr Effekt-Rumpf nie — die Engine spielt dann diese Bilder.
   // Im normalen Weg bleibt es bei den Broadcasts im Effekt selbst.

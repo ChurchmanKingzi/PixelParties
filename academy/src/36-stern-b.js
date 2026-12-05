@@ -161,7 +161,7 @@ scene("ferry_sunny", {
     { label: "game" },
     { unflag: "sunny_go_game" },
     { text: "She swings off the rail and sits down cross-legged on the dry planks under the awning, and deals with the towel still round her neck. Nobody is watching but a gull. Your hands are very nearly steady." },
-    { duel: "ferry_sunny", opponent: "sunny", opponentName: "Sunny Aldane", mustWin: false,
+    { duel: "ferry_sunny", arena: "schiffsdeck", opponent: "sunny", opponentName: "Sunny Aldane", mustWin: false,
       onWin: [
         { say: "sunny", text: "\"No dramas!\"" },
         LEARN("sunny_habit"),
@@ -226,13 +226,21 @@ scene("chat_sunny", {
           { text: "\"Second in the country sounds all right to me.\"", steps: [
             { say: "rowan", text: "\"Second in the country sounds all right to me.\"" },
             { say: "sunny", text: "\"It *is* all right. It's brilliant. Everybody says so.\" A beat. \"That's sort of the trouble. Nobody lets you be cross about brilliant.\"" }
-          ] }
+          ] },
+          { text: "\"Next time, then. You'll get that hand back.\"", steps: [
+            { say: "rowan", text: "\"Next time, then. You'll get that hand back.\"" },
+            { say: "sunny", text: "\"Yeah.\" The grin stays. Just." },
+            { text: "She rolls her right shoulder, once, the way people check a door they already know is locked." },
+            { say: "sunny", text: "\"There isn't really a next time. Shoulder. It's fine.\" Brightly, and a little too fast. \"Ask me something else.\"" },
+            AFF("sunny", -1, "Said next time"),
+            { flag: "chat_sunny_cold_2" }
+          ] },
         ] },
         { say: "sunny", text: "\"And now my letter says 'lifeguard', and people hear 'lifeguard' and think whistle, suncream, nice girl. Fine. They can think it right up until they're doing the push-ups.\"" },
         LEARN("sunny_1", "sunny_dislike_1"),
         { say: "rowan", text: "\"I'll try to think it for as short a time as possible.\"" },
         { say: "sunny", text: "\"Ha!\" She points at you with the whole deck. \"That. That's the right answer.\"" },
-        AFF("sunny", 2, "Took her seriously"),
+        { when: (s)=>!s.flags["chat_sunny_cold_2"], ...AFF("sunny", 2, "Took her seriously") },
         { flag: "chat_sunny_2" },
         NOTE("sunny", "Came second at national juniors by a hand's breadth. Does not care to be 'just the lifeguard'."),
         { time: 3 }
@@ -322,7 +330,6 @@ scene("chat_sunny", {
         { when: ABOARD, say: "sunny", text: "\"Tell you what, though. She's been measuring the drop off this stern all morning. With her eyes. I know that look; I've *had* that look. I'm not on shift till Monday and I can already tell who's going in after her.\"" },
         { when: ASHORE, say: "sunny", text: "\"Tell you what, though. She spent the whole crossing measuring the drop off that stern. With her eyes. I know that look; I've *had* that look. I'm not on shift till Monday and I can already tell who's going in after her.\"" },
         LEARN("freddie_x_eyes_the_drop", "sunny_x_watches_freddie"),
-        AFF("sunny", 1, "Mentioned Freddie"),
         { flag: "chat_sunny_4" },
         REL("sunny", "freddie"),
         NOTE("sunny", "Is racing Freddie at dawn tomorrow, and keeping a lifeguard's eye on her today."),
@@ -362,8 +369,7 @@ scene("deck_sunny", {
       ] },
       { text: "\"What do you play? I'm guessing it's something with a lot of splash.\"", steps: [
         { say: "rowan", text: "\"What do you play? I'm guessing it's something with a lot of splash.\"" },
-        { say: "sunny", text: "\"Frozen splash! Slip 'n Slide. Everything slides, nothing stays where you put it.\"" },
-        AFF("sunny", 1, "Asked about her deck")
+        { say: "sunny", text: "\"Frozen splash! Slip 'n Slide. Everything slides, nothing stays where you put it.\"" }
       ] },
       { text: "Let the cards wait for now.", steps: [
         { flag: "deck_skipped_sunny" },
@@ -371,8 +377,8 @@ scene("deck_sunny", {
       ] }
     ] },
     { text: "Rowan's mouth moves before his voice does, low and quick." },
-    { say: "rowan", text: "\"…Pengu, Polar, Snobbit, Snowman. Skates for an extra slide. Spikeblock. Whoolmoth once every hero has a creature.\"" },
-    { say: "rowan", text: "\"Every Slippery slides into the neighboring hero each turn, and every slide does something. Ingo gets paid per slide.\"" },
+    { say: "rowan", text: "\"…Pengu, Polar, Snobbit, Snowman. Skates for an extra slide. Spikeblock. Whoolmoth once every Hero has a creature.\"" },
+    { say: "rowan", text: "\"Every Slippery slides into the neighboring Hero each turn, and every slide does something. Ingo gets paid per slide.\"" },
     { say: "rowan", text: "A beat. \"But nothing slides before her next turn, and half of them have the health of a paper cup. Kill them on my turn and the slide never happens. One at a time, mind; a sweep just eats a Deepsea Idol. Right.\"" },
     TELL("sunny", "rowan_x_reads_decks"),
     { say: "sunny", text: "\"…Oh, he's *good*.\"" },
@@ -382,6 +388,13 @@ scene("deck_sunny", {
       { text: "\"It's only a weakness if the other side has the patience to pick them off.\"", steps: [
         { say: "rowan", text: "\"It's only a weakness if the other side has the patience to pick them off.\"" },
         { say: "sunny", text: "\"Which nobody does, because they're *adorable*. Rude *and* clever.\"" }
+      ] },
+      { text: "\"I love it. It's a really cute deck.\"", steps: [
+        { say: "rowan", text: "\"I love it. It's a really cute deck.\"" },
+        { say: "sunny", text: "\"*Cute*.\" She tries the word like water that's a bit too cold." },
+        { say: "sunny", text: "\"Everybody says that about me as well. Then they get slid into the next lane and stop saying it.\" A grin, to show there are no hard feelings. There are a few." },
+        LEARN("sunny_dislike_1"),
+        AFF("sunny", -1, "Called my deck cute")
       ] },
       { text: "\"Sorry. I read a lot of decklists. It just comes out.\"", steps: [
         { say: "rowan", text: "\"Sorry. I read a lot of decklists. It just comes out.\"" },
@@ -399,7 +412,7 @@ scene("post_sunny", {
     { when: (s)=>s.duels["ferry_sunny"] !== "won", jump: "lost" },
     { text: "Sunny rolls over onto her back with the towel across her face and goes on talking through it." },
     { say: "sunny", text: "\"Nobody told me you'd go for the Whoolmoth first.\"" },
-    { say: "rowan", text: "\"It was the only card that could slide into three of my heroes. If it landed, I'd have lost.\"" },
+    { say: "rowan", text: "\"It was the only card that could slide into three of my Heroes. If it landed, I'd have lost.\"" },
     { say: "sunny", text: "\"It never landed. Clever.\" She sits up, and the towel falls into her lap. \"I like your storm. It doesn't slide. It just waits.\"" },
     { choice: [
       { text: "\"You're not annoyed?\"", steps: [
@@ -431,7 +444,7 @@ scene("post_sunny", {
     { label: "lost" },
     { text: "You are lying on your back next to a seagull, arms burning. Sunny rolls onto her side and props her head on one hand." },
     { say: "sunny", text: "\"That was a proper game! Everything slides, and you kept the Spikeblock off your Hero for four turns. That's hard.\"" },
-    { say: "rowan", text: "\"I couldn't stop the Snowman, though. That froze me in position for a turn and I couldn't use the spell.\"" },
+    { say: "rowan", text: "\"I couldn't stop the Snowman, though. That froze me in position for a turn and I couldn't use the Spell.\"" },
     { say: "sunny", text: "\"That's the trick.\" Cheerfully. \"You can't stop everything. You can only choose what hurts less.\"" },
     { choice: [
       { text: "\"Is that cards, or swimming?\"", steps: [
@@ -621,7 +634,7 @@ scene("ferry_marit", {
     { when: (s)=>!!s.flags["marit_knows_stagefright"], text: "Marit glances at your hands, and then, without a word, shifts round so that she is between you and most of the crowd, and makes herself a good deal larger." },
     { say: "marit", text: "\"From the ashes of my frankly terrible opening hand — she **RETURNS!** *(I had no idea that would work.)*\"" },
     LEARN("marit_habit"),
-    { duel: "ferry_marit", opponent: "marit", opponentName: "Marit Solberg", mustWin: false,
+    { duel: "ferry_marit", arena: "schiffsdeck", opponent: "marit", opponentName: "Marit Solberg", mustWin: false,
       onWin: [
         { say: "marit", text: "\"**ALAS!** *DEFEAT!* And what a defeat, what a — no. No, it's a good one.\"" },
         { text: "She drops, for exactly one sentence, into an ordinary voice." },
@@ -675,6 +688,13 @@ scene("chat_marit", {
         { say: "marit", text: "\"**EVERYTHING!** If I stop, it is just a girl standing on a bollard! With narration it is an **EVENT!** A **HAPPENING!** A **MOMENT IN HISTORY!**\"" },
         LEARN("marit_1"),
         { choice: [
+          { text: "\"You must be glad of a bit of quiet, sometimes. A rest from it all.\"", steps: [
+            { say: "rowan", text: "\"You must be glad of a bit of quiet, sometimes. A rest from it all.\"" },
+            { text: "For half a second the girl on the bollard is just a girl on a bollard." },
+            { say: "marit", text: "\"Quiet isn't a rest, darling. Not for me.\"" },
+            { text: "The capitals come back, but they come back thinner, as if they had to be fetched from further off." },
+            AFF("marit", -1, "Wished me some quiet")
+          ] },
           { text: "\"And when you're alone?\"", steps: [
             { say: "rowan", text: "\"And when you're alone?\"" },
             { say: "marit", text: "\"…\"" },
@@ -790,8 +810,7 @@ scene("deck_marit", {
       ] },
       { text: "\"What do you play, Marit?\"", steps: [
         { say: "rowan", text: "\"What do you play, Marit?\"" },
-        { say: "marit", text: "\"**Phoenix Encore!** A *grand* revival, a discard pile in a *petting zoo!* Cute Cat, Cute Dog, Cute **PHOENIX!**\"" },
-        AFF("marit", 2, "Asked about her deck")
+        { say: "marit", text: "\"**Phoenix Encore!** A *grand* revival, a discard pile in a *petting zoo!* Cute Cat, Cute Dog, Cute **PHOENIX!**\"" }
       ] },
       { text: "Let the cards wait for now.", steps: [
         { flag: "deck_skipped_marit" },
@@ -799,7 +818,7 @@ scene("deck_marit", {
       ] }
     ] },
     { text: "Rowan has put one hand over his mouth. Behind it his voice is a steady, level murmur." },
-    { say: "rowan", text: "\"…Cute Bird in front. It dies, she discards two, a Phoenix comes off the deck. Cats mill three. Dog comes back out of the pile. Skull Necklace pays on the way down. Glass of Marbles. Gravedigger Slap for every differently named creature in the pile.\" A breath. \"Right. *Right.*\"" },
+    { say: "rowan", text: "\"…Cute Bird in front. It dies, she discards two, a Phoenix comes off the deck. Cats mill three. Dog comes back out of the pile. Skull Necklace pays on the way down. Glass of Marbles. Gravedigger Slap for every differently named Creature in the pile.\" A breath. \"Right. *Right.*\"" },
     TELL("marit", "rowan_x_reads_decks"),
     { say: "marit", text: "\"Is he — is he doing a *monologue?* He's doing a **monologue!** About *my deck!*\"" },
     { choice: [
@@ -813,7 +832,12 @@ scene("deck_marit", {
         { text: "The ordinary voice, and no hesitation in it at all." },
         { say: "marit", text: "\"Everybody asks. A phoenix that turns up on turn two is a chicken with ideas. She has to be *missed* first.\"" },
         LEARN("marit_5")
-      ] }
+      ] },
+      { text: "\"It's a lot of dying for one deck. Doesn't it get a bit sad?\"", steps: [
+        { say: "rowan", text: "\"It's a lot of dying for one deck. Doesn't it get a bit sad?\"" },
+        { say: "marit", text: "\"*Sad?* It's the second act!\" Then, in the ordinary voice, rather quickly: \"Things come back. That's the point. That's the whole and only point.\"" },
+        AFF("marit", -1, "Called my deck sad")
+      ] },
     ] },
     DECK("marit")
   ]
@@ -1017,7 +1041,7 @@ scene("ferry_freddie", {
     { unflag: "freddie_go_game" },
     { say: "freddie", text: "\"A game! Brilliant. I get to show off Mizune.\"" },
     { text: "She sits down on the wet planks as if they were dry and deals out of a deck box that has, at some point, been in the sea." },
-    { duel: "ferry_freddie", opponent: "freddie", opponentName: "Freddie Camara", mustWin: false,
+    { duel: "ferry_freddie", arena: "schiffsdeck", opponent: "freddie", opponentName: "Freddie Camara", mustWin: false,
       onWin: [
         { say: "freddie", text: "\"Oh, you beat me! Good. That's fair, I never got to the Aquatics. Does that count as a loss?\"" },
         { text: "She does not seem to mind in the least." },
@@ -1052,6 +1076,10 @@ scene("chat_freddie", {
             { say: "freddie", text: "\"A teacher told me that one wasn't *accurate*.\" She takes the notebook back and smooths the page. \"Crabs would wear hats if they could get them. That's not inaccurate. That's just early.\"" },
             AFF("freddie", 3, "Looked through the notebook")
           ] },
+          { text: "\"Octopuses. Sure. Anyway.\"", steps: [
+            { say: "rowan", text: "\"Octopuses. Sure. Anyway.\"" },
+            { say: "freddie", text: "\"Anyway!\" She takes it in her stride, mostly, and tucks the pencil behind her ear." }
+          ] },
           { text: "\"Leave the tank for where?\"", steps: [
             { say: "rowan", text: "\"Leave the tank for where?\"" },
             { say: "freddie", text: "\"Anywhere! Down a drain, mostly. They find one of them in the wrong tank in the morning, eating the neighbors.\" With deep approval. \"Nobody asks an octopus where it thinks it's going. It just goes.\"" },
@@ -1079,6 +1107,13 @@ scene("chat_freddie", {
             { say: "freddie", text: "\"Then they'll have to put a *rule* about it.\" She grins. \"Isn't that the best thing about cards? You get to make the rules.\"" },
             AFF("freddie", 2, "Took the eel seriously")
           ] },
+          { text: "\"You should show her to a proper designer. They could fix her into something printable.\"", steps: [
+            { say: "rowan", text: "\"You should show her to a proper designer. They could fix her into something printable.\"" },
+            { say: "freddie", text: "\"I *am* a proper designer. I'm just not old yet.\"" },
+            { text: "She shuts the notebook on Moray, gently, as if to spare her ears." },
+            { say: "freddie", text: "\"She doesn't need fixing. She needs a *rule*. It's different.\"" },
+            AFF("freddie", -1, "Wanted my eel fixed")
+          ] },
           { text: "\"What are her opinions?\"", steps: [
             { say: "rowan", text: "\"What are her opinions?\"" },
             { say: "freddie", text: "\"Strong! She thinks sharks are overrated, she thinks the tide is late, and she thinks you're standing in her doorway. She's right about two of them.\"" },
@@ -1104,7 +1139,6 @@ scene("chat_freddie", {
           { text: "\"That explains the towel.\"", steps: [
             { say: "rowan", text: "\"That explains the towel.\"" },
             { say: "freddie", text: "\"It explains *everything*.\"" },
-            AFF("freddie", 2, "Asked about her family")
           ] },
           { text: "\"And who held your hand?\"", steps: [
             { say: "rowan", text: "\"And who held your hand?\"" },
@@ -1151,7 +1185,6 @@ scene("chat_freddie", {
         { when: ABOARD, say: "freddie", text: "\"She keeps looking over here, have you noticed? Like I'm about to do something.\" Innocently, with her eyes on the drop below the rail. \"I can't think what.\"" },
         { when: ASHORE, say: "freddie", text: "\"She kept looking over at me the whole crossing, did you notice? Like I was about to do something.\" Innocently, with her eyes on the deepest bit of water in sight. \"I can't think what.\"" },
         LEARN("freddie_x_eyes_the_drop", "sunny_x_watches_freddie"),
-        AFF("freddie", 1, "Mentioned Sunny"),
         { flag: "chat_freddie_4" },
         REL("sunny", "freddie"),
         NOTE("freddie", "Is racing Sunny at dawn tomorrow."),
@@ -1188,8 +1221,7 @@ scene("deck_freddie", {
       ] },
       { text: "\"What do you play, Freddie?\"", steps: [
         { say: "rowan", text: "\"What do you play, Freddie?\"" },
-        { say: "freddie", text: "\"Aquatic! Mizune! It's the sea! It's gorgeous! You'll love it!\"" },
-        AFF("freddie", 1, "Asked about her deck")
+        { say: "freddie", text: "\"Aquatic! Mizune! It's the sea! It's gorgeous! You'll love it!\"" }
       ] },
       { text: "Let the cards wait for now.", steps: [
         { flag: "deck_skipped_freddie" },
@@ -1198,7 +1230,7 @@ scene("deck_freddie", {
     ] },
     { text: "Rowan has stopped listening to her and started on the sea." },
     { say: "rowan", text: "\"…Mizune sends a Surprise to the discard, draws a card. Water Golem for the Surprise. Frolake draws two. Land Sharks, Narwhal, Diver Helmet. Aquatic Shield.\"" },
-    { say: "rowan", text: "\"Aquatic Arrows. Aquatic Spear.\" He stops. \"Aquatic Arrows is Destruction Magic. Mizune hasn't got Destruction Magic. None of your heroes have.\"" },
+    { say: "rowan", text: "\"Aquatic Arrows. Aquatic Spear.\" He stops. \"Aquatic Arrows is Destruction Magic. Mizune hasn't got Destruction Magic. None of your Heroes have.\"" },
     TELL("freddie", "rowan_x_reads_decks"),
     { say: "freddie", text: "\"…\"" },
     { text: "A very long, very serene pause." },
@@ -1209,6 +1241,13 @@ scene("deck_freddie", {
     { say: "freddie", text: "\"They look gorgeous *in my hand*!\"" },
     LEARN("freddie_x_aquatics_for_looks"),
     { choice: [
+      { text: "\"Honestly, they'd look great framed on a wall.\"", steps: [
+        { say: "rowan", text: "\"Honestly, they'd look great framed on a wall.\"" },
+        { say: "freddie", text: "\"On a *wall?*\"" },
+        { text: "The fish card goes back into the pile, face down, which seems to be the most protective thing she can think of to do for it." },
+        { say: "freddie", text: "\"Walls don't play. They're for *hands*. That's the whole point of them.\"" },
+        AFF("freddie", -1, "Wanted them on a wall")
+      ] },
       { text: "\"…That's — fair. They do.\"", steps: [
         { say: "rowan", text: "\"…That's — fair. They do.\"" },
         { say: "freddie", text: "\"Thank you! Somebody drew that fish on purpose. The least I can do is hold it.\"" }
@@ -1229,8 +1268,8 @@ scene("post_freddie", {
     { text: "Freddie is studying the board with the cheerful attention of a naturalist who has found a very interesting dead fish." },
     { say: "freddie", text: "\"I couldn't cast a single Aquatic. Not *one*. Not even Aquatic Shield, and Mizune can cast that.\" She considers. \"That's a design flaw. Do you want to hear my solution?\"" },
     { choice: [
-      { text: "\"Is it 'add a Destruction Magic hero'?\"", steps: [
-        { say: "rowan", text: "\"Is it 'add a Destruction Magic hero'?\"" },
+      { text: "\"Is it 'add a Destruction Magic Hero'?\"", steps: [
+        { say: "rowan", text: "\"Is it 'add a Destruction Magic Hero'?\"" },
         { say: "freddie", text: "\"…Ah. No. It's 'bigger crabs'.\"" }
       ] },
       { text: "\"Go on. I want to hear it.\"", steps: [
@@ -1279,8 +1318,8 @@ scene("post_freddie", {
     { when: (s)=>s.duels["ferry_freddie"] === "won", text: "She fishes a card out of the front of her deck box and lays it face up on the Storm in your hand. It has waves on it. In one corner, very small, there is a fish." },
     { when: (s)=>s.duels["ferry_freddie"] === "won", say: "freddie", text: "\"Aquatic Arrows. I can't cast it anyway, so it isn't a sacrifice, it's a *rescue*. You won. Now you've got one card worth looking at.\"" },
     { when: (s)=>s.duels["ferry_freddie"] === "won", choice: [
-      { text: "\"You know my heroes can cast that one.\"", steps: [
-        { say: "rowan", text: "\"You know my heroes can cast that one.\"" },
+      { text: "\"You know my Heroes can cast that one.\"", steps: [
+        { say: "rowan", text: "\"You know my Heroes can cast that one.\"" },
         { say: "freddie", text: "\"…Oh *no*.\" A long look at the card, and then at you. \"Then don't. Promise me you'll mostly just look at it.\"" },
         { card: "Aquatic Arrows", rarity: "common", from: "freddie", flag: "freddie_gave_arrows" }
       ] },
@@ -1429,6 +1468,11 @@ scene("chat_rafa", {
         LEARN("rafa_1"),
         { say: "rafa", text: "\"I am not handing these out, see. I am putting them where they are needed. It's a different job.\"" },
         { choice: [
+          { text: "\"That's kind, but I'm all right. Really.\"", steps: [
+            { say: "rowan", text: "\"That's kind, but I'm all right. Really.\"" },
+            { say: "rafa", text: "\"Okay. You are all right.\" He shrugs, and does not take the mug back. \"Everybody is all right. Nobody has eaten, and everybody is all right. Drink it anyway.\"" },
+            LEARN("rafa_dislike_1")
+          ] },
           { text: "\"And what do I look like?\"", steps: [
             { say: "rowan", text: "\"And what do I look like?\"" },
             { say: "rafa", text: "\"Like a man who spent the last of his money some time yesterday and has been making one supper last ever since.\"" },
@@ -1471,7 +1515,6 @@ scene("chat_rafa", {
         { say: "rowan", text: "\"What time is it now?\"" },
         { when: ABOARD, say: "rafa", text: "\"On this boat?\" He sniffs. \"Diesel and yesterday's cinnamon rolls. That is no time at all. That's why I had to do something.\"" },
         { when: ASHORE, say: "rafa", text: "\"Here?\" He sniffs. \"Onions, and somebody's rice. That is a proper time. On the boat it was diesel and yesterday's cinnamon rolls, which is no time at all. That's why I had to do something.\"" },
-        AFF("rafa", 2, "Asked what he was chewing"),
         { flag: "chat_rafa_2" },
         NOTE("rafa", "Born far from here, raised over his aunt's restaurant in a big port city. Always chewing something, and knows what it is good for."),
         { time: 3 }
@@ -1496,7 +1539,15 @@ scene("chat_rafa", {
             LEARN("rafa_x_kitchens_not_arena"),
             { say: "rafa", text: "\"Don't put that in a letter to anybody.\"" },
             AFF("rafa", 2, "Guessed where his head is")
-          ] }
+          ] },
+          { text: "\"Spices. So cooking's a hobby you brought into the game?\"", steps: [
+            { say: "rowan", text: "\"Spices. So cooking's a hobby you brought into the game?\"" },
+            { say: "rafa", text: "\"A hobby.\"" },
+            { text: "The green stalk stops moving. He takes it out and looks at the end of it." },
+            { say: "rafa", text: "\"Yes. Everybody calls it that.\" He puts it back. \"You will see. Or you will taste.\"" },
+            LEARN("rafa_dislike_3"),
+            AFF("rafa", -1, "Called cooking a hobby")
+          ] },
         ] },
         { when: ASHORE, say: "rafa", text: "\"My roommate, by the way, is the boy with a microphone clipped to his lapel. He said his own name into it on the ferry, and it was the name in my letter: Rare Hall, one-oh-three.\"" },
         { when: ABOARD, say: "rafa", text: "\"My roommate is already on this deck, by the way. Boy with a microphone clipped to his lapel. He said his own name into it, and it's the name in my letter: Rare Hall, one-oh-three.\"" },
@@ -1628,6 +1679,12 @@ scene("isle_freddie", {
       { text: "\"What is it first?\"", steps: [
         { say: "rowan", text: "\"What is it first?\"" },
         { say: "freddie", text: "\"That spoils it.\" But she opens her hands. A shell sits in them; then the shell puts out legs. \"Hermit crab. See? You'd have liked the surprise.\"" }
+      ] },
+      { text: "\"Could you just show me? I'd hate to drop it.\"", steps: [
+        { say: "rowan", text: "\"Could you just show me? I'd hate to drop it.\"" },
+        { say: "freddie", text: "\"Suit yourself.\" She opens her own hands instead. A shell sits in them; then the shell puts out legs." },
+        { say: "freddie", text: "\"Hermit crab. He was going to *pick* you, you know. He doesn't pick everybody.\"" },
+        AFF("freddie", -1, "Wouldn't hold the crab")
       ] },
       { text: "\"Is it alive?\"", steps: [
         { say: "rowan", text: "\"Is it alive?\"" },
@@ -1805,6 +1862,11 @@ scene("isle_rafa", {
     FEEL("rafa", "odalys", 1, "She took his onions seriously"),
     { when: (s)=>!!s.flags["rafa_wants_plantain"], say: "rafa", text: "\"There is plantain in that basket by the door. Black ones. Perfect. I have not touched them. I am being very, very polite in somebody else's kitchen.\"" },
     { choice: [
+      { text: "Push the saucer back. \"I'm fine, thanks.\"", steps: [
+        { say: "rowan", text: "\"I'm fine, thanks.\"" },
+        { text: "He looks at the saucer, and then at you, and slides it a little to one side instead of taking it away." },
+        { say: "rafa", text: "\"Later, then. It keeps. Bread is patient.\"" }
+      ] },
       { text: "Eat the bread. All of it.", steps: [
         { text: "The red stuff is pepper and tomato and something smoked, and the bread is gone before you have decided to finish it. He takes the saucer away, looks at it, and is satisfied." },
         AFF("rafa", 1, "Left a clean plate")

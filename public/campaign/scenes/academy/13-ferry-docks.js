@@ -312,7 +312,8 @@ scene("dock_consequences", {
     { when: (s)=>!!s.flags["met_gideon"], text: "She lets nobody take one. Gideon walks ahead of her with his hands entirely free. Tomi, paying out his book, does not look at her." },
     { when: (s)=>!(!!s.flags["lounge_seen"]), jump: "next_11" },
     { text: "She sees you watching. Her chin comes up. She does not say anything, and neither do you." },
-    { think: "I could have said something. I know I could." },
+    { when: (s)=>!s.flags["told_inya_patience"], think: "I could have said something. I know I could." },
+    { when: (s)=>!!s.flags["told_inya_patience"], think: "I told her to take her time. She went in on turn one anyway." },
     { label: "next_11" },
     { label: "end_10" },
     { label: "end_1" },
@@ -825,6 +826,9 @@ scene("commons_arrival", {
     },
     { label: "next_4" },
     { label: "end_3" },
+    // Odalys bleibt am Strand: vor dem Wechsel ins Bungalow abtreten, sonst löst sie sich mit dem alten Bild sichtbar im Zimmer auf
+    // (bungalow_seven_first setzt sein Bild schon vor dem ersten Schritt).
+    { exit: "odalys" },
     { scene: "bungalow_seven_first" }
   ]
 });
@@ -902,6 +906,7 @@ scene("bungalow_seven_first", {
     },
     {
       duel: "bed_duel",
+      arena: "bettdecke",
       opponent: "nathan",
       opponentName: "Nathan Whisper",
       mustWin: false,

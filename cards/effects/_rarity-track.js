@@ -318,15 +318,15 @@ function annotate(ps, pv, areaNames) {
   const flat = (key, arr) => (arr || []).map((n, i) => g(key, i, nm(n)));
   const out = {};
   out.heroes = (pv.heroes || []).map((h, i) => g('H', i, nm(h)));
-  out.abilityZones = (pv.abilityZones || []).map((hz, h) => (hz || []).map((z, s) => flat('A' + h + '.' + s, z)));
-  out.supportZones = (pv.supportZones || []).map((hz, h) => (hz || []).map((z, s) => flat('S' + h + '.' + s, z)));
-  out.surpriseZones = (pv.surpriseZones || []).map((z, s) => flat('U' + s, z));
+  out.abilityZones = (pv.abilityZones || []).map((hz, h) => (hz || []).map((z, s) => flat('A' + h + '.' + s, z)));   // engine-direkt-ok: Anzeige-Schnappschuss (eigenes Objekt `out`, kein Spielzustand)
+  out.supportZones = (pv.supportZones || []).map((hz, h) => (hz || []).map((z, s) => flat('S' + h + '.' + s, z)));   // engine-direkt-ok: Anzeige-Schnappschuss (eigenes Objekt `out`, kein Spielzustand)
+  out.surpriseZones = (pv.surpriseZones || []).map((z, s) => flat('U' + s, z));   // engine-direkt-ok: Anzeige-Schnappschuss (eigenes Objekt `out`, kein Spielzustand)
   out.area = flat('G', areaNames);
-  out.hand = flat('hand', pv.hand);
+  out.hand = flat('hand', pv.hand);   // engine-direkt-ok: Anzeige-Schnappschuss (eigenes Objekt `out`, kein Spielzustand)
   out.creationZone = flat('cz', pv.creationZone);
   out.coolnessStack = flat('cs', pv.coolnessStack);
-  out.discardPile = flat('dp', pv.discardPile);
-  out.deletedPile = flat('xp', pv.deletedPile);
+  out.discardPile = flat('dp', pv.discardPile);   // engine-direkt-ok: Anzeige-Schnappschuss (eigenes Objekt `out`, kein Spielzustand)
+  out.deletedPile = flat('xp', pv.deletedPile);   // engine-direkt-ok: Anzeige-Schnappschuss (eigenes Objekt `out`, kein Spielzustand)
   out.permanents = flat('P', pv.permanents);
   return any ? out : null;
 }

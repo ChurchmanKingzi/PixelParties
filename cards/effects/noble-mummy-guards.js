@@ -183,6 +183,12 @@ module.exports = {
     // Leafagami Snake: die Ability bleibt liegen, ihr Kontrolleur zieht (der Rückwurf auf die Hand ist ein Entfernen).
     if (bouncedInst && await engine.abilityEntfernungVerhindert(bouncedInst, 'hand', { source: { name: 'Noble Mummy Guards', owner: pi } })) return null;
 
+    // Sparrow: die oberste Kopie ist ein Trank → er wird gelöscht (als Potion), nicht auf die Hand gegeben.
+    {
+      const _sparrowTk = engine.sparrowTrankInstanz(attachOwner, attachHeroIdx, selectedZoneIdx, bouncedCardName, selectedArt === 'support' ? 'support' : 'ability');
+      if (_sparrowTk) { await engine.sparrowKopieLoeschen(_sparrowTk, { source: 'Noble Mummy Guards', sourceOwner: pi }); await engine._delay(125); return null; }
+    }
+
     // Fan animation on the ability zone
     engine._broadcastEvent('play_zone_animation', {
       type: 'fan_blow', owner: attachOwner,

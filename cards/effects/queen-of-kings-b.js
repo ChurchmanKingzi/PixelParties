@@ -27,6 +27,8 @@ const CARD_NAME = 'Queen of Kings [B]';
 const summonedKey = (pi) => `ofkings-summoned:${QUEEN}:${pi}`;
 
 module.exports = {
+  // Jungle Moat (`_jungle-shared.js`): das `onPlay` dieser Creature stempelt nur eine DAUERWIRKUNG und ist kein Einsatz-Effekt — Moat verschiebt es nicht auf den Tod.
+  moatIgnoriert: true,
   cpuResponse(engine, kind, payload) { return ofKingsCpuAnswer(engine, kind, payload); },
   activeIn: ['support'],
 

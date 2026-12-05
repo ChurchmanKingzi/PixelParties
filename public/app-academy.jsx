@@ -12,15 +12,18 @@
 //      { type:'duel_result', duelId, won } zurück an die Academy.
 //    • MUSIK: { type:'music', track } läuft über die Musiksteuerung des
 //      Spiels ('campaign:<track>' → /music/bgm_<track>.ogg).
+//    • TON: Der ♪-Knopf der Academy IST die Stummschaltung des Spiels (pp_muted/pp_volume wie der Lautstärkeregler):
+//      { type:'sound_request' } → { type:'sound_state', on }; { type:'sound', on } schaltet um und antwortet ebenso.
 //    • SPIELSTAND am Account: { type:'load_request' } → GET /api/academy/state
 //      → { type:'account_state', cur, at, slots }; { type:'save', state, at }
 //      → PUT /api/academy/state (gebündelt: läuft schon eine Anfrage, wird
 //      nur der jeweils neueste Stand nachgeschickt); { type:'slot', n, entry }
 //      → PUT /api/academy/slot; { type:'reset' } → DELETE, dann 'reset_done'.
 //    • VERLASSEN: { type:'exit' } führt ins Hauptmenü.
-//    • DECKS: { type:'deck_edit', decks, activeId, owned } öffnet den Deck-Builder des Spiels im Kampagnen-Modus (nur Rowans
-//      Sammlung, nur Kampagnen-Decks); jede Speicherung → { type:'deck_saved', keep:true, decks, activeId, deck }, Schließen →
-//      { type:'deck_closed', then? }. Ohne decks/owned (ältere Academy): der schlichte CampaignDeckEditor.
+//    • DECKS: { type:'deck_edit', decks, activeId, owned, rarPref } öffnet den Deck-Builder des Spiels im Kampagnen-Modus (nur
+//      Rowans Sammlung, nur Kampagnen-Decks); jede Speicherung → { type:'deck_saved', keep:true, decks, activeId, deck }, jede
+//      Rarity-Wahl in der Galerie → { type:'rar_pref', prefs } (Spielstand der Academy, getrennt vom Konto), Schließen →
+//      { type:'deck_closed' }. Ohne decks/owned (ältere Academy): der schlichte CampaignDeckEditor.
 //    • BOOSTER: { type:'booster', packId, cards } zeigt die Öffnung des Shops mit genau diesem Pack → { type:'booster_done' }.
 //  Der iframe bleibt während des Duells eingehängt (nur verborgen), damit
 //  die laufende Szene auf das Ergebnis warten kann.
@@ -197,6 +200,24 @@ function ppAcadDeckFromGame(g) {
   return out;
 }
 
+// Ton an = nicht stumm und Musik lauter als 0 (Hauptmenü: Rechtsklick auf den Lautsprecher oder Regler auf 0).
+const acadSoundOn = () => {
+  try { return localStorage.getItem('pp_muted') !== '1' && !(parseFloat(localStorage.getItem('pp_volume')) <= 0); } catch (e) { return true; }
+};
+// Einschalten hebt die Stummschaltung auf; stand der Musikregler auf 0, kommt er auf den Standard (0.2) zurück.
+// Während der Academy ist kein VolumeControl eingehängt: dessen Getter (_ppGetVolume/_ppGetSfxVolume) hielten sonst den
+// alten Stand fest. Beim nächsten Einhängen (Menü, Duell) liest der Regler pp_muted/pp_volume neu und übernimmt wieder.
+const acadSetSound = (on) => {
+  try {
+    localStorage.setItem('pp_muted', on ? '0' : '1');
+    if (on && !(parseFloat(localStorage.getItem('pp_volume')) > 0)) localStorage.setItem('pp_volume', '0.2');
+  } catch (e) { /* ohne Speicher: nur für diese Sitzung */ }
+  const vol = () => (window._ppPersistedVolume ? window._ppPersistedVolume() : (on ? 0.2 : 0));
+  window._ppGetVolume = vol;
+  window._ppGetSfxVolume = () => { try { return localStorage.getItem('pp_muted') === '1' ? 0 : window._ppSfxVolume; } catch (e) { return on ? window._ppSfxVolume : 0; } };
+  if (window._ppSetMusicVolume) window._ppSetMusicVolume(vol());
+};
+
 function AcademyScreen() {
   const { setScreen, notify, setBgmMode } = useContext(AppContext);
   const frameRef = useRef(null);
@@ -254,6 +275,11 @@ function AcademyScreen() {
         if (window.playSFX) window.playSFX('ui_click');
         setBgmMode('menu');
         setScreen('menu');
+      } else if (m.type === 'sound_request') {
+        post({ type: 'sound_state', on: acadSoundOn() });
+      } else if (m.type === 'sound') {
+        acadSetSound(!!m.on);
+        post({ type: 'sound_state', on: acadSoundOn() });
       } else if (m.type === 'music') {
         musicRef.current = m.track || null;
         if (!pendingRef.current) setBgmMode(m.track ? 'campaign:' + m.track : 'menu');
@@ -279,7 +305,8 @@ function AcademyScreen() {
         if (!decks.length) return;
         if (!decks.some(d => d.isDefault)) decks[0].isDefault = true;
         if (window.playSFX) window.playSFX('ui_prompt_open');
-        setDeckEdit({ builder: true, key: Date.now(), decks, owned: m.owned });
+        const rarPref = m.rarPref && typeof m.rarPref === 'object' && !Array.isArray(m.rarPref) ? m.rarPref : {};
+        setDeckEdit({ builder: true, key: Date.now(), decks, owned: m.owned, rarPref });
       } else if (m.type === 'deck_edit') {
         // Ältere Academy-Fassung (ein Deck, Sammlung als Stückzahlen): der schlichte Deck-Editor des Story-Modus.
         // Die Academy schickt Heldennamen; die Start-Fähigkeiten stehen in der Kartendatenbank.
@@ -307,6 +334,7 @@ function AcademyScreen() {
           playerAvatar: m.playerAvatar || null,
           // Geschenkte seltenere Kopien im Gegnerdeck ({ Karte: [Seltenheit, …] }, Academy S.npcDeckUp[Figur]).
           opponentUp: (m.opponentUp && typeof m.opponentUp === 'object') ? m.opponentUp : null,
+          arena: typeof m.arena === 'string' ? m.arena : null,   // Kampffeld des Duells (Ort der Szene, academy/src/game-bridge.js)
         });
       }
     };
@@ -406,12 +434,13 @@ function AcademyScreen() {
           <window.DeckBuilder key={deckEdit.key} campaign={{
             decks: deckEdit.decks,
             owned: deckEdit.owned,
+            rarPref: deckEdit.rarPref,
+            onRarPref: (prefs) => post({ type: 'rar_pref', prefs }),
             onChange: (list) => {
               const act = list.find(d => d.isDefault) || list[0];
               post({ type: 'deck_saved', keep: true, decks: list.map(ppAcadDeckFromGame), activeId: act ? act.id : null, deck: act ? ppAcadDeckFromGame(act) : null });
             },
             onClose: () => { if (window.playSFX) window.playSFX('ui_click'); setBgmMode(musicRef.current ? 'campaign:' + musicRef.current : 'menu'); setDeckEdit(null); post({ type: 'deck_closed' }); },
-            onCollection: () => { setBgmMode(musicRef.current ? 'campaign:' + musicRef.current : 'menu'); setDeckEdit(null); post({ type: 'deck_closed', then: 'collection' }); },
           }} />
         </div>
       )}
@@ -421,7 +450,6 @@ function AcademyScreen() {
           state={deckEdit}
           onClose={() => { if (window.playSFX) window.playSFX('ui_click'); setDeckEdit(null); post({ type: 'deck_closed' }); }}
           onSave={(deck) => { if (window.playSFX) window.playSFX('ui_click'); setDeckEdit(null); post({ type: 'deck_saved', deck }); }}
-          extra={{ label: 'Collection', onClick: () => { setDeckEdit(null); post({ type: 'deck_closed', then: 'collection' }); } }}
         />
         </div>
       )}

@@ -151,6 +151,7 @@ module.exports = {
       if (!hero?.name || hero.hp <= 0) continue;
       const ok = await engine.actionAddStatus(hero, 'burned', {
         source: CARD_NAME,
+        appliedBy: pi,   // Engine-direkt 1.12.2026: Quellen-Seite (ein per Golden Apple übernommener Held ist „unaffected by your other cards")
         unhealable: true,   // „That Burn cannot be healed."
         // KEIN duration-Feld: laeuft nie ab („for the rest of the game").
       });

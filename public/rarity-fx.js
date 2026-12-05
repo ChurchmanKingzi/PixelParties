@@ -1372,12 +1372,12 @@
     if (!m) return {};
     const v = {};
     if (m.ohne) { if (m.ohne.includes('hp')) v.noHp = true; if (m.ohne.includes('atk')) v.noAtk = true; }
-    if (m.lv != null) v.lv = m.lv;
+    if (m.lv != null) { v.lv = m.lv; if (m.lvh) v.lvHoch = true; }
     if (m.kost != null) v.kost = m.kost;
     if (m.kind === 'skin') v.skin = (root.__cardShimSkinBase && m.stem && Object.keys(root.__cardShimSkinBase).find(k => k.replace(/[^a-zA-Z0-9 ]/g, '').replace(/\s+/g, ' ').trim() === m.stem.replace(/[^a-zA-Z0-9 ]/g, '').replace(/\s+/g, ' ').trim())) || m.stem;
     return v;
   }
-  const variantKey = v => (v.noHp ? 'oh' : '') + (v.noAtk ? 'oa' : '') + (v.lv != null ? 'l' + v.lv : '') + (v.kost != null ? 'k' + v.kost : '') + (v.hp != null ? 'h' + v.hp : '') + (v.skin ? 's' + v.skin : '');
+  const variantKey = v => (v.noHp ? 'oh' : '') + (v.noAtk ? 'oa' : '') + (v.lv != null ? 'l' + v.lv + (v.lvHoch ? 'u' : '') : '') + (v.kost != null ? 'k' + v.kost : '') + (v.hp != null ? 'h' + v.hp : '') + (v.skin ? 's' + v.skin : '');
 
   const coreCache = new Map();     // Schlüssel -> core (LRU)
   // Zellen des Stempels (5x5 zu 9 Kartenpixeln) aus dem Sprite der Basiskarte (CardRender.stampSprite) — NICHT aus dem Kartenbild: die Basiskarte mit

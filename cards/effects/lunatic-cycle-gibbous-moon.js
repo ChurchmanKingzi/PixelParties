@@ -24,7 +24,7 @@ const CARD_NAME = 'Lunatic Cycle - Gibbous Moon';
 const PREREQ = 'Lunatic Cycle - Half Moon';
 const BUFF = 'negative_status_immune';
 
-function grant(ctx) {
+async function grant(ctx) {
   const engine = ctx._engine;
   // Styx 28.9.: Held auf der Brettseite; Quelle ist der Kontrolleur.
   const pi = ctx.cardHeroOwner ?? ctx.cardOwner;
@@ -34,14 +34,16 @@ function grant(ctx) {
   if (hero.buffs?.[BUFF]) return; // already immune (any source)
   // v1067: Quelle ist Pflicht (siehe _affected-shared). Hier der eigene
   // Held — die Klausel loest damit korrekt KEINEN Gegner-Trigger aus.
-  engine.actionAddBuff(hero, pi, hi, BUFF, { source: CARD_NAME, sourceOwner: ctx.cardOwner, permanent: true });
+  await engine.actionAddBuff(hero, pi, hi, BUFF, { source: CARD_NAME, sourceOwner: ctx.cardOwner, permanent: true });
   // Mirror Divine Gift of Coolness: clear any negatives already on it.
   try {
-    engine.cleanseHeroStatuses(hero, pi, hi, getNegativeStatuses(), CARD_NAME);
+    await engine.cleanseHeroStatuses(hero, pi, hi, getNegativeStatuses(), CARD_NAME, { sourceOwner: ctx.cardOwner, _wInst: ctx.card?.id });   // Engine-direkt 1.12.2026: Quelle
   } catch { /* cleanse is best-effort */ }
 }
 
 module.exports = {
+  // Ausdrückliche Seitenbindung des Kartentexts („… a Hero you control“): CARD_API `equipOwnSideOnly`. `canEquipToHero` allein bindet nicht mehr an die eigene Seite.
+  equipOwnSideOnly: true,
   isEquip: true,
   activeIn: ['support'],
 
@@ -69,7 +71,7 @@ module.exports = {
       if (another) return;
       // Only strip the buff if WE were its source.
       if (hero.buffs?.[BUFF]?.source === CARD_NAME) {
-        delete hero.buffs[BUFF];
+        delete hero.buffs[BUFF];   // engine-direkt-ok: Aufräumen — der eigene Buff fällt mit der Ausrüstung (kein Effekt auf den Helden)
         engine.sync();
       }
     },

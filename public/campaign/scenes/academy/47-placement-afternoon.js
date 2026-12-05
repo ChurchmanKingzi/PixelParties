@@ -18,7 +18,7 @@ const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLEN
 //   Zeynep die Rangkarten aus (pl_final). Eine Runde: zwanzig Minuten Uhr plus fünf Extrazüge (Ms. Kirishima), Rowans Spiele dauern je
 //   etwa acht Minuten. Zeiten bei zügigem Spiel: Aufruf 13:30, Runde 1 ≈13:45–13:56, Pause 1 bis ≈14:29, Runde 2 bis ≈14:40, Pause 2 bis
 //   ≈15:13, Runde 3 bis ≈15:24, Karten ≈15:52 (danach 15 Minuten Ausklang), frei bis zum Abendessen um 18:00.
-// IN DEN PAUSEN: An den Tischen sitzen ALLE Paare der laufenden Runde (Figuren an beiden Plätzen x-1 und x+3): die aus R1T/R2T/R3T mit
+// IN DEN PAUSEN: An den Tischen sitzen ALLE Paare der laufenden Runde (Figuren an beiden Plätzen x-1 und x+2): die aus R1T/R2T/R3T mit
 //   eigener Zuschau-Szene, die übrigen der Runden 2 und 3 an einem festen Tisch (FIX, beim Laden über alle Äste berechnet) mit einer kurzen
 //   allgemeinen. SEATS(s, r) (auch STORY.plSeats) liefert Dome und Tisch jeder Paarung. Ist ein Paar fertig (PL_OVER), ist der Tisch leer,
 //   und beide stehen woanders (Bank, Vorplatz, Tür) und reden: eigene kurze Szene über das Ergebnis (pla<r>_<sieger>-<verlierer> oder eine
@@ -97,14 +97,14 @@ const FN = { nathan: "Nathan", baylee: "Baylee", ed: "Ed", inya: "Inya", rana: "
   pippa: "Pippa", victoria: "Victoria", georgie: "Georgie", jessica: "Jessica", anni: "Anni", ashton: "Ashton", gideon: "Gideon", magnus: "Magnus",
   freddie: "Freddie", branden: "Branden", zeynep: "Zeynep", hana: "Ms. Kirishima", rox: "Coach Delgado", santangel: "Prof. Santángel" };
 const DS = { nathan: "the spiky-haired boy", baylee: "the very tall boy in the straw hat", ed: "the boy in the battered hat", inya: "the girl with the bunny clip",
-  rana: "the scowling girl with the red bows", freya: "the tall girl with the pale braid", fiona: "the pale girl in black lace", tobias: "the broad boy with the broken nose",
+  rana: "the scowling girl with the red bows", freya: "the tall girl with the pale braid", fiona: "the pale girl in black lace", tobias: "the black-haired boy with the broken nose",
   livvie: "the girl with the clipboard", hedda: "the tiny girl with green hair", trixie: "the girl in the striped shirt", leona: "the girl with the satchel",
   dmitri: "the boy under a blanket", maisie: "the freckled girl in overalls", viktor: "the man with a compass", tomi: "the boy in the yellow bandana",
-  sammy: "the boy in the long black coat", eberhart: "the tall boy with the scar", mikoto: "the thin boy in round glasses", teobalt: "the boy in the long red coat",
+  sammy: "the boy in the long black coat", eberhart: "the thickset boy with the scar", mikoto: "the thin boy in round glasses", teobalt: "the boy in the long red coat",
   junho: "the neat boy with a stylus behind his ear", cas: "the boy with the radio voice", rafa: "the boy in the chef's bandana", marit: "the girl with orange bows",
   eloise: "the girl in the red beret", noor: "the quiet girl in the blue hijab", sunny: "the tall, sun-browned girl", pippa: "the freckled girl in the yellow bow tie",
   victoria: "the very still girl from Rare Hall", georgie: "the small girl with a feather in her hair", jessica: "the girl with the golden curls", anni: "the girl with the red pen",
-  ashton: "the boy with the rose", gideon: "the boy in white gloves", magnus: "the wiry boy with the tablet", freddie: "the swimmer from the Tower",
+  ashton: "the boy with the rose", gideon: "the boy in white gloves", magnus: "the broad blond boy with the tablet", freddie: "the swimmer from the Tower",
   branden: "the flame-haired kid", zeynep: "the girl with the stamp", hana: "the judge", rox: "the woman with the stopwatch", santangel: "the man in the black turtleneck" };
 const MT = (s, id) => !!(s.flags && s.flags["met_" + id]);
 const NM = (s, id) => MT(s, id) ? (FN[id] || id) : (DS[id] || "somebody");
@@ -363,9 +363,11 @@ scene("pl_board", {
 });
 
 // Der Bildschirm in Dome d: in den Pausen die Paarungen dieses Domes, die gerade noch spielen (aus PL_TABLE, SEATS und der Uhrzeit;
-// Namen nur für bekannte Figuren, sonst die Beschreibung), sobald alles fertig ist die ausgehängten Paarungen der nächsten Runde,
-// sonst passende Standzeilen (vor dem Aufruf, nach den Placements, an anderen Tagen).
-const SCR_LINE = (s, e) => "Table " + WORDS(TNUM(e.t)) + ": " + NM(s, e.g[0]) + " v. " + NM(s, e.g[1]);
+// immer mit vollem Namen wie im Register, auch für Figuren, die Rowan noch nicht kennt: die Anzeige kennt sie), sobald alles fertig
+// ist die ausgehängten Paarungen der nächsten Runde, sonst passende Standzeilen (vor dem Aufruf, nach den Placements, an anderen Tagen).
+const REG = { anni: "Anneliese Brandt", rowan: "Rowan Vance" };
+const BOARD_NM = (id) => REG[id] || ((FN[id] || id) + (SUR[id] ? " " + SUR[id] : ""));
+const SCR_LINE = (s, e) => "Table " + WORDS(TNUM(e.t)) + ": " + BOARD_NM(e.g[0]) + " v. " + BOARD_NM(e.g[1]);
 const SCR_LIST = (s, d) => { const ph = PL_PH(s), r = RN(s);
   if (s.day !== 1 || !/^p[123]$/.test(ph)) return [];
   const live = LIVE_IN(s, r, d); if (live.length) return live.map(e => SCR_LINE(s, e));
@@ -2319,14 +2321,14 @@ scene("pl3_jessica", {
 });
 
 // ══ Wer wann wo steht (für 90-people.js): [tag, Figur, Szene, Stelle, offen, „!“] ══
-// Sitzplätze: Sieger links (x-1, y), Verlierer rechts (x+3, y), solange das Spiel läuft; danach die Danach-Plätze (Bank, Vorplatz, Tür).
+// Sitzplätze: Sieger links (x-1, y), Verlierer rechts (x+2, y), solange das Spiel läuft; danach die Danach-Plätze (Bank, Vorplatz, Tür).
 const PP = (r) => (s) => s.day === 1 && PL_PH(s) === "p" + r;
 const D1 = (x, y) => ["campus_west__1", x, y, "fest"], D2 = (x, y) => ["campus_west__2", x, y, "fest"], O = (x, y) => ["campus_west", x, y];
 const PEOPLE = [], put = (tag, id, sc, spot, open, alert) => PEOPLE.push([tag, id, sc, spot, open, alert || null]);
 const GEO = [[1, "georgie-magnus"], [2, "georgie-gideon"], [3, "georgie-branden"]];
 for (const [r, T] of [[1, R1T], [2, R2T], [3, R3T]]) for (const [key, dome, x, y] of T.concat(GEO.filter(g => g[0] === r).map(g => [g[1], 1, 15, 7]), Object.entries(FIX[r] || {}).map(([k, t]) => [k, t[0], t[1], t[2]]))) {
   const [a, b] = key.split("-"), M = dome === 1 ? D1 : D2;
-  for (const [id, sx] of [[a, x - 1], [b, x + 3]])
+  for (const [id, sx] of [[a, x - 1], [b, x + 2]])
     put("s" + r + "_" + key, id, "plw" + r + "_" + key, M(sx, y), (s) => { if (!PP(r)(s)) return false; const g = PL_GAME(s, id, r); return !!g && g.key === key && !PL_OVER(s, id, r); });
 }
 // Wohin eine Figur laut Text gegangen ist (Begegnungen), dort steht sie dann auch, statt an ihrem Danach-Platz: [Runde, Figur, Szene,

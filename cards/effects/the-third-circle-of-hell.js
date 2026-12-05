@@ -43,7 +43,7 @@ async function restOhneFlugLoeschen(engine, pi, karten) {
       engine.log('delete_rescued', { player: ps.username, card: name, source: CARD_NAME });
       continue;
     }
-    ps.deletedPile.push(name);
+    engine.legeInStapel(ps, 'deleted', name, { still: true });
     gelandet.push(name);
   }
   engine.sync();
@@ -101,7 +101,7 @@ module.exports = {
       engine.sync();
       await engine._delay(aufdeckMs);
       if (offen) gezeigt.push(name);
-      else { ps.deletedPile.push(name); geloeschtAnz++; geloeschtNamen.push(name); engine.sync(); }
+      else { engine.legeInStapel(ps, 'deleted', name, { still: true }); geloeschtAnz++; geloeschtNamen.push(name); engine.sync(); }
     }
     if (genommenAnz === 0) return;
     await engine._delay(150);
@@ -165,14 +165,9 @@ module.exports = {
 
     // ⑤ „deleted from your deck": die geloeschten Deckkarten melden (Mystery Box zieht 2, Jean & Co.) — wie `actionMillCards`
     // mit `deleteMode`: Karten mit `onMill`-Hook brauchen dafuer eine verfolgte Instanz im Geloescht-Stapel.
+    // Seit 2.12.2026 über den zentralen Weg der Engine (`meldeDeckGeloescht`, wie `deleteFromPile(…, 'deck')`).
     if (geloeschtNamen.length > 0) {
-      for (const name of geloeschtNamen) {
-        const vorhanden = engine.cardInstances.find(c => c.owner === pi && c.name === name && c.zone === 'deleted');
-        if (!vorhanden && loadCardEffect(name)?.hooks?.onMill) engine._trackCard(name, pi, 'deleted');
-      }
-      await engine.runHooks('onMill', {
-        playerIdx: pi, milledCards: geloeschtNamen, count: geloeschtNamen.length, source: CARD_NAME, deleteMode: true, _skipReactionCheck: true,
-      });
+      await engine.meldeDeckGeloescht(pi, geloeschtNamen, { source: CARD_NAME });
       engine.sync();
     }
   },

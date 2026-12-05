@@ -191,8 +191,7 @@ module.exports = {
         owner: pi, cardName: gewaehlt,
         from: 'discard', to: 'deleted',
       });
-      if (!ps.deletedPile) ps.deletedPile = [];
-      ps.deletedPile.push(gewaehlt);
+      engine.legeInStapel(ps, 'deleted', gewaehlt);
       // Die Instanz mitziehen, sonst haengt sie als Karteileiche mit
       // `zone: 'discard'` in `cardInstances`, obwohl der Stapel sie
       // nicht mehr fuehrt.

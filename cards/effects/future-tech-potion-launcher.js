@@ -100,9 +100,7 @@ module.exports = {
 
     // Die gewaehlte Karte verlaesst den Trankstapel, der Rest bleibt
     // liegen und wird gleich gemischt.
-    const idx = ps.potionDeck.indexOf(name);
-    if (idx < 0) return false;
-    ps.potionDeck.splice(idx, 1);
+    if (!engine.takeFromPileSync(ps, 'potionDeck', name, { source: 'Future Tech Potion Launcher' })) return false;   // Engine-direkt: Stapel-Schicht
 
     engine._broadcastEvent('card_reveal', { cardName: name, playerIdx: pi });
     await engine._delay(420);

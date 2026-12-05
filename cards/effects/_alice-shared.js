@@ -272,6 +272,82 @@ function describeInstance(engine, inst) {
 }
 
 /**
+ * ★ Zielwahl mit mehreren Zielen (4.12.2026, Als Wunsch zu Book of Doom): schon BEIM Waehlen der Ziele einzelne Kopien eines Stapels anklicken.
+ *
+ * `kopienZieleAnbieten` haengt fuer jedes Kreaturen-Platzziel mit Stapel (2+ Kopien) je Kopie ein eigenes Ziel an:
+ * ID `<Platz-ID>~<Instanz-ID>`, `_stapelKopie: true`, `_stapelBasis: <Platz-ID>`, `cardInstance` = diese Kopie. Der Client erkennt die Kopien an
+ * `_stapelBasis` und zeigt beim Klick auf den Platz eine Liste zum An-/Abwaehlen; alle Auswahlregeln (maxTotal, uniqueBy, Kosten je Ziel …)
+ * gelten fuer jede Kopie wie fuer jedes andere Ziel. Nur fuer Menschen (die CPU plant je Platz) und nur, wenn mehr als ein Ziel waehlbar ist
+ * (sonst bleibt es bei der bisherigen Rueckfrage nach der Bestaetigung).
+ * Der Aufrufer ruft es VOR den Sperr-Markierungen (`ineligible`, Entfernen unwaehlbarer Ziele), damit jede Kopie ihren eigenen Schutz bekommt.
+ */
+function kopienZieleAnbieten(engine, validTargets, waehler, config = {}) {
+  if (!Array.isArray(validTargets) || validTargets.length === 0) return validTargets;
+  if (typeof waehler !== 'number' || engine.isCpuPlayer?.(waehler) || engine._inMctsSim || engine._fastMode) return validTargets;
+  const max = config?.maxTotal ?? config?.selectCount ?? config?.maxSelect;
+  if (max === 1 || config?.autoConfirm) return validTargets;
+  const zusatz = [];
+  for (const t of validTargets) {
+    if (!t || t.type !== 'equip' || t._stapelKopie || t._erlaubteInstanzen || t._eigeneStapelWahl || t._platzWahl) continue;
+    const inst = t.cardInstance || t._cardInstance;
+    if (!inst || inst.zone !== 'support' || t.heroIdx == null || t.slotIdx == null) continue;
+    const seite = inst.controller ?? inst.owner;
+    const stapel = stackAt(engine, seite, t.heroIdx, t.slotIdx, t.owner ?? seite);
+    if (stapel.length < 2 || !stapel.includes(inst)) continue;
+    for (const k of stapel) {
+      const kopie = { ...t, id: `${t.id}~${k.id}`, cardName: k.name, _stapelKopie: true, _stapelBasis: t.id };
+      if (t.cardInstance) kopie.cardInstance = k;
+      if (t._cardInstance || !t.cardInstance) kopie._cardInstance = k;
+      delete kopie.ineligible;   // eigener Schutz je Kopie (s. o.)
+      zusatz.push(kopie);
+    }
+  }
+  validTargets.push(...zusatz);
+  return validTargets;
+}
+
+/**
+ * Gegenstueck nach der Bestaetigung: gewaehlte Kopien werden wieder „normale" Ziele. Die ERSTE Kopie eines Platzes wird zum Platz-Ziel selbst
+ * (`cardInstance` = diese Kopie, gemerkt fuer `stapelWahlFuer`), damit auch Skripte, die die Ids gegen ihre EIGENE Zielliste aufloesen, den Platz
+ * finden; jede weitere Kopie bleibt ein eigenes Ziel (`<Platz>~<Instanz>`). Nicht gewaehlte Kopien verschwinden aus `validTargets`. Gibt die neue
+ * Id-Liste zurueck (`ids` bleibt unveraendert).
+ */
+function kopienZieleAufloesen(engine, validTargets, ids) {
+  if (!Array.isArray(validTargets) || !validTargets.some(t => t?._stapelKopie)) return ids;
+  const gewaehlt = new Set(Array.isArray(ids) ? ids : []);
+  const raus = new Set();
+  const neu = [];
+  const basisBelegt = new Set();
+  for (const id of (Array.isArray(ids) ? ids : [])) {
+    const t = validTargets.find(v => v && v.id === id);
+    if (!t?._stapelKopie) { neu.push(id); continue; }
+    const basis = validTargets.find(v => v && v.id === t._stapelBasis && !v._stapelKopie);
+    const kInst = t.cardInstance || t._cardInstance;
+    // Platz-Ziel UND Kopien gewaehlt (veralteter Client): dieselbe Kopie nicht doppelt treffen.
+    if (basis && gewaehlt.has(basis.id) && (basis.cardInstance || basis._cardInstance) === kInst) { raus.add(id); continue; }
+    if (basis && !gewaehlt.has(basis.id) && !basisBelegt.has(basis.id)) {
+      basisBelegt.add(basis.id);
+      if (basis.cardInstance) basis.cardInstance = kInst;
+      if (basis._cardInstance || !basis.cardInstance) basis._cardInstance = kInst;
+      basis.cardName = kInst?.name || basis.cardName;
+      basis._stapelFest = true;   // `_disambiguateStackedTargets` fragt nicht mehr nach
+      engine._merkeStapelWahl?.(basis);
+      raus.add(id);
+      neu.push(basis.id);
+      continue;
+    }
+    t._stapelFest = true;
+    engine._merkeStapelWahl?.(t);
+    neu.push(id);
+  }
+  for (let i = validTargets.length - 1; i >= 0; i--) {
+    const t = validTargets[i];
+    if (t?._stapelKopie && (raus.has(t.id) || !gewaehlt.has(t.id))) validTargets.splice(i, 1);
+  }
+  return Array.isArray(ids) ? neu : ids;   // Abbruch (`null`) bleibt Abbruch
+}
+
+/**
  * ★ W63a — erster Platz auf EINEM bestimmten Helden (Brettseite `feld`, auch ein seitenfremd kontrollierter Held), ohne Held-/Kontrollfilter der
  * Zonenlisten: erst (Alice-Teilung des Beschwoerers `sharer`) die Zone einer GLEICHNAMIGEN Creature, DANN die erste leere. -1 = kein Platz.
  */
@@ -293,6 +369,8 @@ module.exports = {
   sharingActive,
   armSharing,
   stackAt,
+  kopienZieleAnbieten,
+  kopienZieleAufloesen,
   stackDepth,
   isStacked,
   canShareInto,

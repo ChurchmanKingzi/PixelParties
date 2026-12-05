@@ -32,6 +32,8 @@ const { canEquipToIdejHero, heroHasIdejSword } = require('./_idej-shared');
 const CARD_NAME = 'Idej Sword - Onima';
 
 module.exports = {
+  // Ausdrückliche Seitenbindung des Kartentexts („… a Hero you control“): CARD_API `equipOwnSideOnly`. `canEquipToHero` allein bindet nicht mehr an die eigene Seite.
+  equipOwnSideOnly: true,
   activeIn: ['support'],
 
   canEquipToHero(gs, pi, heroIdx, engine) {
@@ -134,7 +136,17 @@ module.exports = {
             continue;
           }
         }
-        slot.splice(ci, 1);
+        // Sparrow: die oberste Kopie ist ein Trank → er wird gelöscht (als Potion), nicht auf die Hand gegeben.
+        {
+          const _sparrowTk = engine.sparrowTrankInstanz(oppIdx, tHeroIdx, t.slotIdx, t.cardName);
+          if (_sparrowTk) {
+            await engine.sparrowKopieLoeschen(_sparrowTk, { source: CARD_NAME, sourceOwner: ctx.cardOwner });
+            returned++;
+            if (k < ids.length - 1) await engine._delay(420);
+            continue;
+          }
+        }
+        engine.zoneEntnehmen(oppPs, tHeroIdx, t.slotIdx, t.cardName, { art: 'ability', index: ci });
         const inst = engine.cardInstances.find(c =>
           c.zone === 'ability' && c.owner === oppIdx
           && c.heroIdx === tHeroIdx && c.zoneSlot === t.slotIdx && c.name === t.cardName);

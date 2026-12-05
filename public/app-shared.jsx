@@ -3203,6 +3203,13 @@ const ZONE_ANIM_SFX = {
   // hier den Einschlag nach dem Spell-Cast-Cue verschluckt hat.
   // Nebelschleier (Chasing the Legend, v618)
   mist_veil:               { name: 'elem_wind', opts: { rate: 0.6, volume: 0.6 } },
+  // Jack, the Crooked Killer (app-fx-84): Nebel zieht auf (tiefer Wind), verdichtet sich (dunkles Raunen), loest sich auf (Wind, leiser)
+  jack_fog: [
+    { name: 'elem_wind', opts: { rate: 0.55, volume: 1, dedupe: 0, category: null } },
+    { name: 'elem_dark', opts: { rate: 0.7, volume: 0.9, delay: 500, dedupe: 0, category: null } },
+    { name: 'elem_wind', opts: { rate: 0.8, volume: 0.7, delay: 900, dedupe: 0, category: null } },
+    { name: 'elem_dark', opts: { rate: 0.5, volume: 0.8, delay: 1450, dedupe: 0, category: null } },
+  ],
   // Blitzregen (Piercer of Heavens, v617): KEIN Eintrag — jeder der
   // acht Blitze spielt seinen eigenen `elem_lightning` aus der
   // Komponente heraus (Als Wunsch: je Einschlag ein Impact-Sound).
@@ -3826,6 +3833,25 @@ const ZONE_ANIM_SFX = {
     { name: 'heavy_impact',  opts: { rate: 1.3, volume: 0.25, delay: 940, category: null, dedupe: 0 } },
     { name: 'reveal',        opts: { rate: 1.6, volume: 0.4,  delay: 1120, category: null, dedupe: 0 } },
   ],
+  // Area-Einschlag (`area_descend` landet; Blitz 0-700 ms, Ring 0-900 ms, Staub 0-700 ms) — dumpfer Aufprall im Moment des Einschlags (0 ms, tief), ein zweiter, hoeherer Stoss im Nachhall
+  // (~70 ms) und ein leiser Aufdeck-Ton, waehrend der Ring auslaeuft (~320 ms). Das Ablegen selbst vertont das Log `area_placed` (`placement`, beim Start des Falls).
+  area_impact: [
+    { name: 'heavy_impact',  opts: { rate: 0.62, volume: 0.7 } },
+    { name: 'placement',     opts: { rate: 0.5,  volume: 0.5,  delay: 70,  category: null, dedupe: 0 } },
+    { name: 'reveal',        opts: { rate: 0.8,  volume: 0.22, delay: 320, category: null, dedupe: 0 } },
+  ],
+  // Anti Intruder System — drei Salven goldener Pfeile (Abschuss 'projectile' hoch bei 0 / 230 / 460 ms, je ein Durchschlag 'slash' ~150 ms spaeter und ein dumpfer Einschlag), zum
+  // Schluss das Aufloesen der Loecher (Aufdeck-Ton hoch, ~1130 ms). Nur der erste Teil uebernimmt die Sammelkategorie 'effect'.
+  anti_intruder_arrows: [
+    { name: 'projectile',    opts: { rate: 1.9, volume: 0.35 } },
+    { name: 'slash',         opts: { rate: 2.3, volume: 0.3,  delay: 150, category: null, dedupe: 0 } },
+    { name: 'projectile',    opts: { rate: 2.1, volume: 0.35, delay: 230, category: null, dedupe: 0 } },
+    { name: 'slash',         opts: { rate: 2.5, volume: 0.3,  delay: 380, category: null, dedupe: 0 } },
+    { name: 'projectile',    opts: { rate: 1.7, volume: 0.35, delay: 460, category: null, dedupe: 0 } },
+    { name: 'slash',         opts: { rate: 2.1, volume: 0.3,  delay: 610, category: null, dedupe: 0 } },
+    { name: 'heavy_impact',  opts: { rate: 1.8, volume: 0.3,  delay: 640, category: null, dedupe: 0 } },
+    { name: 'reveal',        opts: { rate: 1.8, volume: 0.3,  delay: 1130, category: null, dedupe: 0 } },
+  ],
   // Gather Intel (12.10.) — die Lupe huscht los (Zieh-Ton, 0 ms), tastet die Hand ab (leise Pings im Takt der Funkelkreuze, ~460 / ~620 / ~780 ms), der Blick sitzt (Aufdeck-Ton,
   // ~1000 ms). Nur der erste Teil uebernimmt die Sammelkategorie 'effect'.
   intel_peek: [
@@ -3938,6 +3964,15 @@ const ZONE_ANIM_SFX = {
     { name: 'elem_ice',     opts: { rate: 0.9,  volume: 1.3, delay: 1150, category: null, dedupe: 0 } },
     { name: 'heavy_impact', opts: { rate: 1.3,  volume: 0.8, delay: 1180, category: null, dedupe: 0 } },
   ],
+  // Forbidden Zone (2.12.2026) — die Kugel zischt los, die dunkle Zone schwillt dröhnend über die Gegnerseite, beim Schaden (~1150 ms) der Einschlag, dann Zerfall.
+  forbidden_zone: [
+    { name: 'elem_dark',    opts: { rate: 1.3,  volume: 0.8 } },
+    { name: 'elem_dark',    opts: { rate: 0.6,  volume: 1.2, delay: 380,  category: null, dedupe: 0 } },
+    { name: 'negate',       opts: { rate: 0.7,  volume: 0.7, delay: 700,  category: null, dedupe: 0 } },
+    { name: 'heavy_impact', opts: { rate: 0.6,  volume: 1.0, delay: 1150, category: null, dedupe: 0 } },
+    { name: 'elem_dark',    opts: { rate: 0.85, volume: 0.9, delay: 1170, category: null, dedupe: 0 } },
+    { name: 'status_remove', opts: { rate: 0.7, volume: 0.6, delay: 1680, category: null, dedupe: 0 } },
+  ],
   // Potion Juggler (10.10.) — jonglierte Traenke: Mischen und Klirren der Flaschen, ein heller Biomancy-Ton, wenn die Karten fliegen (~900 ms).
   potion_juggle: [
     { name: 'shuffle',        opts: { rate: 1.3, volume: 0.8 } },
@@ -4039,7 +4074,16 @@ const ZONE_ANIM_SFX = {
   ],
   flamethrower_douse:      { name: 'elem_fire' },
   firewall:                { name: 'elem_fire' },
-  cataclysm:               { name: 'elem_fire' },
+  // Cataclysm (Al, 4.12.2026: „noch keinen Impact-Sound"): der Meteor faellt 1300 ms (Feuer + Rauschen), beim Einschlag ein tiefer Knall mit Explosionsfeuer
+  // und Treffer, unter dem Druckring (bis ~2500 ms) ein Nachgrollen. Spaetere Lagen ohne Kategorie und mit eigenem Dedupe (CARD_API ⑤).
+  cataclysm: [
+    { name: 'elem_fire',    opts: {} },
+    { name: 'elem_wind',    opts: { rate: 0.55, volume: 0.8, category: null, dedupe: 0 } },
+    { name: 'heavy_impact', opts: { rate: 0.45, volume: 1.4, delay: 1300, category: null, dedupe: 0 } },
+    { name: 'elem_fire',    opts: { rate: 0.6,  volume: 1.2, delay: 1300, category: null, dedupe: 0 } },
+    { name: 'damage',       opts: { rate: 0.7,  volume: 0.9, delay: 1330, category: null, dedupe: 0 } },
+    { name: 'heavy_impact', opts: { rate: 0.35, volume: 0.8, delay: 1650, category: null, dedupe: 0 } },
+  ],
   // Hell Fox death — black-flame eruption. Fire SFX, slightly muted
   // since the eruption is a death tag rather than an attack landing.
   hell_fox_death:          { name: 'elem_fire', opts: { rate: 0.85 } },
@@ -4336,7 +4380,15 @@ const ZONE_ANIM_SFX = {
   night_howl_echo:         { name: 'elem_dark', opts: { rate: 0.8, volume: 1.0, delay: 420, dedupe: 0 } },
   massacre_second:         { name: 'slash', opts: { rate: 0.78, volume: 1.9, delay: 300, dedupe: 0 } },
   piranha_bite:            { name: 'slash' },
-  warlord_bite:            { name: 'slash' },
+  // The Warlord's Bite (4.12.2026): Zischen beim Aufgleiten des Mauls, Zuschnappen + Treffer bei 470 ms, Giftspritzer, Tropfen ab ~560 ms.
+  warlord_bite: [
+    { name: 'elem_wind',   opts: { rate: 1.9,  volume: 0.55 } },
+    { name: 'poison',      opts: { rate: 0.7,  volume: 0.5,  delay: 80,  category: null, dedupe: 0 } },
+    { name: 'slash',       opts: { rate: 0.75, volume: 1.1,  delay: 455, category: null, dedupe: 0 } },
+    { name: 'damage',      opts: { rate: 1.2,  volume: 0.8,  delay: 470, category: null, dedupe: 0 } },
+    { name: 'elem_acid',   opts: { rate: 1.1,  volume: 0.8,  delay: 490, category: null, dedupe: 0 } },
+    { name: 'elem_water',  opts: { rate: 1.6,  volume: 0.45, delay: 600, category: null, dedupe: 0 } },
+  ],
   snake_devour:            { name: 'slash' },
   cactus_burst:            { name: 'slash' },
   stranglehold_squeeze:    { name: 'slash' },
@@ -4594,6 +4646,11 @@ const ZONE_ANIM_SFX = {
     { name: 'elem_wind',        opts: { rate: 0.6, volume: 0.4, delay: 90, category: null, dedupe: 0 } },
     { name: 'debuff',           opts: { rate: 0.8, volume: 0.35, delay: 220, category: null, dedupe: 0 } },
     { name: 'ping',             opts: { rate: 1.6, volume: 0.25, delay: 320, category: null, dedupe: 0 } },
+  ],
+  // Attack of a God (3.12.): Quetzahuitl stürzt von oben herab — tiefes Rauschen beim Anflug, zweites Flügelrauschen; der Einschlag selbst kommt als `udp_impact` (eigener Klang).
+  god_strike: [
+    { name: 'elem_wind', opts: { rate: 0.5, volume: 0.8, delay: 1, category: null, dedupe: 0 } },
+    { name: 'elem_wind', opts: { rate: 0.75, volume: 0.5, delay: 180, category: null, dedupe: 0 } },
   ],
   udp_land: [
     { name: 'heavy_impact', opts: { rate: 0.6, volume: 0.8, delay: 1, category: null, dedupe: 0 } },
@@ -4856,7 +4913,11 @@ const ZONE_ANIM_SFX = {
   cloud_gather:            null,
   cloud_disperse:          null,
   sand_reset:              null,
-  anger_mark:              null,
+  // `anger_mark` ist sonst stumm (Deko bei Challenge, Anti-Magnet …); nur wer ein `klang` mitschickt (Infighting: die Creature wird zum Kampf gezwungen) bekommt einen Klang.
+  anger_mark:              (p) => p?.klang === 'infighting' ? [
+    { name: 'debuff', opts: { rate: 0.6, volume: 0.7, delay: 1, category: null, dedupe: 250 } },
+    { name: 'critical_strike', opts: { rate: 0.9, volume: 0.6, delay: 140, category: null, dedupe: 250 } },
+  ] : null,
   thought_bubbles:         null,
   juice_bubbles:           null,
   tea_steam:               null,
@@ -4994,6 +5055,105 @@ const ZONE_ANIM_SFX = {
     { name: 'heavy_impact', opts: { rate: 0.55, volume: 1.0, delay: 400, category: null, dedupe: 250 } },
     { name: 'elem_lightning', opts: { rate: 0.9, volume: 0.6, delay: 410, category: null, dedupe: 250 } },
   ],
+  // Declare the Winner (app-fx-73) — die Zielflagge stürzt (Rauschen), bohrt sich ein (dumpfer Schlag ~330 ms), der goldene Schein der Opfergabe schimmert (ab ~420 ms).
+  declare_winner_loss: [
+    { name: 'elem_wind',    opts: { rate: 1.35, volume: 0.55, delay: 0, category: null, dedupe: 250 } },
+    { name: 'heavy_impact', opts: { rate: 1.05, volume: 0.6, delay: 310, category: null, dedupe: 250 } },
+    { name: 'elem_holy',    opts: { rate: 1.15, volume: 0.45, delay: 420, category: null, dedupe: 250 } },
+  ],
+  // Declare the Winner (app-fx-73) — Siegerehrung: Aufstieg (Ring/Säule), Krone sinkt (~650 ms), Konfetti glitzert, dazu der Heilton für die zusätzlichen HP.
+  declare_winner_win: [
+    { name: 'ascension',      opts: { rate: 1.0, volume: 0.7, delay: 0, category: null, dedupe: 250 } },
+    { name: 'buff',           opts: { rate: 1.25, volume: 0.55, delay: 380, category: null, dedupe: 250 } },
+    { name: 'gold_gain',      opts: { rate: 1.1, volume: 0.6, delay: 700, category: null, dedupe: 250 } },
+    { name: 'booster_glitter', opts: { rate: 1.0, volume: 0.5, delay: 900, category: null, dedupe: 250 } },
+  ],
+  // Fans in High Positions (app-fx-74) — Jubel der Fans (Glitzer), zwei dumpfe Herzschläge (~760/930 ms), der Knall bei 1100 ms (Wiederbelebung, Aufstieg, Heilton), Glitzer danach.
+  fans_revive: [
+    { name: 'booster_glitter', opts: { rate: 0.9, volume: 0.45, delay: 120, category: null, dedupe: 250 } },
+    { name: 'heavy_impact',    opts: { rate: 0.45, volume: 0.55, delay: 760, category: null, dedupe: 250 } },
+    { name: 'heavy_impact',    opts: { rate: 0.4, volume: 0.7, delay: 930, category: null, dedupe: 250 } },
+    { name: 'revive',          opts: { rate: 1.0, volume: 0.9, delay: 1100, category: null, dedupe: 250 } },
+    { name: 'ascension',       opts: { rate: 1.1, volume: 0.6, delay: 1120, category: null, dedupe: 250 } },
+    { name: 'heal',            opts: { rate: 1.3, volume: 0.6, delay: 1300, category: null, dedupe: 250 } },
+    { name: 'booster_glitter', opts: { rate: 1.2, volume: 0.5, delay: 1500, category: null, dedupe: 250 } },
+  ],
+  // Diplomacy (app-fx-75) — Flügelschlag des Schwarms (0–900 ms), Heiligenschein beim Kranz (~900 ms), das Siegel schlägt bei 1560 ms ein (dumpf + Funkeln), Licht und Abflug ab 1700 ms.
+  diplomacy: [
+    { name: 'ability_activate', opts: { rate: 1.25, volume: 0.5, delay: 0, category: null, dedupe: 250 } },
+    // Abflug des Schwarms: Luftstoß + Schwingenschlag, dann gestaffelte Flügelschläge (sieben Tauben starten im Abstand von 55 ms; `dedupe: 0`, sonst verschluckt der Filter sie)
+    { name: 'projectile',       opts: { rate: 1.6, volume: 0.6, delay: 40, category: null, dedupe: 0 } },
+    { name: 'slash',            opts: { rate: 2.0, volume: 0.5, delay: 80, category: null, dedupe: 0 } },
+    { name: 'elem_wind',        opts: { rate: 1.9, volume: 0.65, delay: 110, category: null, dedupe: 0 } },
+    { name: 'elem_wind',        opts: { rate: 2.1, volume: 0.55, delay: 200, category: null, dedupe: 0 } },
+    { name: 'elem_wind',        opts: { rate: 1.8, volume: 0.55, delay: 290, category: null, dedupe: 0 } },
+    { name: 'elem_wind',        opts: { rate: 2.0, volume: 0.45, delay: 390, category: null, dedupe: 0 } },
+    { name: 'elem_wind',        opts: { rate: 2.0, volume: 0.35, delay: 560, category: null, dedupe: 0 } },
+    { name: 'elem_holy',        opts: { rate: 1.3, volume: 0.45, delay: 850, category: null, dedupe: 250 } },
+    { name: 'booster_glitter',  opts: { rate: 0.95, volume: 0.4, delay: 1200, category: null, dedupe: 250 } },
+    { name: 'placement',        opts: { rate: 0.65, volume: 0.95, delay: 1540, category: null, dedupe: 250 } },
+    { name: 'heavy_impact',     opts: { rate: 0.85, volume: 0.4, delay: 1560, category: null, dedupe: 250 } },
+    { name: 'buff',             opts: { rate: 1.25, volume: 0.6, delay: 1640, category: null, dedupe: 250 } },
+    { name: 'elem_wind',        opts: { rate: 1.45, volume: 0.45, delay: 1850, category: null, dedupe: 250 } },
+  ],
+  // Diplomacy, Ankunft am neuen Platz (app-fx-75): Tauben stoßen herab, Kranz blitzt, Glitzer.
+  diplomacy_ankunft: [
+    { name: 'elem_wind',        opts: { rate: 1.8, volume: 0.4, delay: 0, category: null, dedupe: 250 } },
+    { name: 'summon',           opts: { rate: 1.3, volume: 0.45, delay: 200, category: null, dedupe: 250 } },
+    { name: 'booster_glitter',  opts: { rate: 1.15, volume: 0.45, delay: 380, category: null, dedupe: 250 } },
+  ],
+  // Von Pixmarck, the Iron Chancellor (app-fx-76): Kugel stürzt herab, Einschlag mit Stoßringen und Stahlspitzen.
+  // Zwei, the Lucky Thief (app-fx-77): Griff ab 0, Flug 200–720 ms, Landung 720 ms
+  zwei_klau: [
+    { name: 'ability_activate', opts: { rate: 1.4, volume: 0.45, delay: 0, category: null, dedupe: 250 } },
+    { name: 'projectile',       opts: { rate: 1.9, volume: 0.45, delay: 190, category: null, dedupe: 250 } },
+    { name: 'booster_glitter',  opts: { rate: 1.1, volume: 0.45, delay: 330, category: null, dedupe: 250 } },
+    { name: 'placement',        opts: { rate: 1.1, volume: 0.8, delay: 715, category: null, dedupe: 250 } },
+    { name: 'elem_holy',        opts: { rate: 1.6, volume: 0.35, delay: 740, category: null, dedupe: 250 } },
+  ],
+  // Serket, Dread of the Desert (app-fx-78): Aufziehen ab 0, Peitschen 150–440 ms, Einschlag 440 ms, Rückzug ab 540 ms
+  serket_stich: [
+    { name: 'elem_wind',        opts: { rate: 1.6, volume: 0.35, delay: 0, category: null, dedupe: 250 } },
+    { name: 'projectile',       opts: { rate: 1.5, volume: 0.5, delay: 230, category: null, dedupe: 250 } },
+    { name: 'slash',            opts: { rate: 1.9, volume: 0.5, delay: 400, category: null, dedupe: 250 } },
+    { name: 'critical_strike',  opts: { rate: 1.3, volume: 0.55, delay: 440, category: null, dedupe: 250 } },
+    { name: 'poison',           opts: { rate: 1.0, volume: 0.5, delay: 470, category: null, dedupe: 250 } },
+  ],
+  // Unwarranted Burst of Courage (app-fx-80): Stoßring + Pfeile ab 0, Moment der Erhöhung bei 480 ms
+  courage_burst: [
+    { name: 'buff',             opts: { rate: 1.1, volume: 0.5, delay: 0, category: null, dedupe: 250 } },
+    { name: 'booster_glitter',  opts: { rate: 1.3, volume: 0.35, delay: 460, category: null, dedupe: 250 } },
+  ],
+  // Rescue Mission (app-fx-82): Seilschwung — Wurf/Abstoß bei 0, Landung beim Ziel bei 540 ms, Schwung mit dem Ziel ab 720 ms (Standardzeiten, ohne Absetzen), Landung 1240 ms, Heimschwung ab 1440 ms
+  rescue_swing: [
+    { name: 'elem_wind',        opts: { rate: 1.5, volume: 0.35, delay: 0, category: null, dedupe: 250 } },
+    { name: 'heavy_impact',     opts: { rate: 1.9, volume: 0.35, delay: 520, category: null, dedupe: 250 } },
+    { name: 'elem_wind',        opts: { rate: 1.3, volume: 0.35, delay: 730, category: null, dedupe: 250 } },
+    { name: 'heavy_impact',     opts: { rate: 1.7, volume: 0.4, delay: 1250, category: null, dedupe: 250 } },
+    { name: 'elem_wind',        opts: { rate: 1.4, volume: 0.3, delay: 1470, category: null, dedupe: 250 } },
+    { name: 'heavy_impact',     opts: { rate: 2.0, volume: 0.3, delay: 2030, category: null, dedupe: 250 } },
+  ],
+  // Rescue Mission (app-fx-81): Ketten spannen sich 0-280 ms, Schloss springt bei 280 ms auf, Lichtsäulen ab 300 ms
+  rescue_chains: [
+    { name: 'slash',            opts: { rate: 0.8, volume: 0.4, delay: 200, category: null, dedupe: 250 } },
+    { name: 'heavy_impact',     opts: { rate: 1.6, volume: 0.45, delay: 280, category: null, dedupe: 250 } },
+    { name: 'booster_glitter',  opts: { rate: 1.2, volume: 0.4, delay: 330, category: null, dedupe: 250 } },
+  ],
+  // Sparrow, the Bumbling Buffoon (app-fx-79): Platsch ab 0, Blasen 60–600 ms, Sternchen ab 470 ms
+  sparrow_blasen: [
+    { name: 'elem_water',       opts: { rate: 1.3, volume: 0.45, delay: 0, category: null, dedupe: 250 } },
+    { name: 'elem_biomancy',    opts: { rate: 1.5, volume: 0.35, delay: 90, category: null, dedupe: 250 } },
+    { name: 'booster_glitter',  opts: { rate: 1.4, volume: 0.35, delay: 480, category: null, dedupe: 250 } },
+  ],
+  pixmarck_hieb: [
+    { name: 'heavy_impact',     opts: { rate: 1.1, volume: 0.55, delay: 0, category: null, dedupe: 250 } },
+    { name: 'projectile',       opts: { rate: 0.7, volume: 0.6, delay: 40, category: null, dedupe: 250 } },
+    { name: 'heavy_impact',     opts: { rate: 0.6, volume: 0.9, delay: 410, category: null, dedupe: 0 } },
+    { name: 'critical_strike',  opts: { rate: 0.8, volume: 0.6, delay: 422, category: null, dedupe: 250 } },
+    { name: 'slash',            opts: { rate: 0.55, volume: 0.5, delay: 435, category: null, dedupe: 250 } },
+    { name: 'elem_fire',        opts: { rate: 1.1, volume: 0.35, delay: 490, category: null, dedupe: 250 } },
+  ],
+
   guldefaber_gold: [
     { name: 'buff', opts: { rate: 1.3, volume: 0.6, delay: 0, category: null, dedupe: 250 } },
     { name: 'gold_gain', opts: { rate: 1.15, volume: 0.6, delay: 520, category: null, dedupe: 250 } },
@@ -5164,10 +5324,14 @@ const ZONE_ANIM_SFX = {
   ev_tempeste_rain_start: [
     { name: 'elem_water', opts: { rate: 1.3, volume: 0.45, delay: 0, category: null, dedupe: 250 } },
   ],
-  // Smug Coin rettet den Helden
-  ev_smug_coin_save: [
-    { name: 'gold_gain', opts: { rate: 1.5, volume: 0.7, delay: 0, category: null, dedupe: 250 } },
-    { name: 'buff', opts: { rate: 1.3, volume: 0.7, delay: 150, category: null, dedupe: 250 } },
+  // Smug Coin rettet den Helden (Münzregen, `smug_coin_rain`): Münzklang zum Start, Rettungs-Ton beim Einschlag der ersten Welle (280 ms), klimpernde Landungen bis ~900 ms.
+  smug_coin_rain: [
+    { name: 'gold_gain', opts: { rate: 1.5, volume: 0.7, delay: 1, category: null, dedupe: 0 } },
+    { name: 'buff',      opts: { rate: 1.3, volume: 0.65, delay: 280, category: null, dedupe: 0 } },
+    { name: 'ping',      opts: { rate: 2.6, volume: 0.22, delay: 330, category: null, dedupe: 0 } },
+    { name: 'ping',      opts: { rate: 3.0, volume: 0.18, delay: 520, category: null, dedupe: 0 } },
+    { name: 'ping',      opts: { rate: 2.8, volume: 0.18, delay: 720, category: null, dedupe: 0 } },
+    { name: 'ping',      opts: { rate: 3.2, volume: 0.15, delay: 900, category: null, dedupe: 0 } },
   ],
   // Tears of Creation: Traenen fliegen zu den Zielen
   ev_tears_of_creation: [
@@ -5212,6 +5376,7 @@ const ZONE_ANIM_SFX = {
   bomblebee_cluster:       { name: 'summon', opts: { rate: 1.3, volume: 0.7 } },
   wind:                    { name: 'elem_wind' },
   escape_dodge:            { name: 'elem_wind', opts: { rate: 1.5, volume: 0.6 } },
+  escape_dodge_rueck:      { name: 'elem_wind', opts: { rate: 1.2, volume: 0.5 } },   // Rückkehr des Helden auf seinen Platz (app-fx-72: Ausweichen), etwas tiefer als der Absprung
   monkee_shield:           { name: 'buff', opts: { rate: 0.7 } },
   club_bash:               { name: 'heavy_impact', opts: { rate: 1.1, delay: 100 } },
   // Dekoration — bewusst leise
@@ -7133,7 +7298,7 @@ function RarityLayer({ card, rarity, animated, werte, reduced }) {
   useEffect(() => {
     const el = ref.current, fx = window.PpRarityFx;
     if (!el || !card || !fx || !fx.available(rarity)) return undefined;
-    const variant = werte ? { hp: werte.hp, noHp: werte.noHp, noAtk: werte.noAtk, lv: werte.lv, kost: werte.kost } : undefined;
+    const variant = werte ? { hp: werte.hp, noHp: werte.noHp, noAtk: werte.noAtk, lv: werte.lv, lvHoch: werte.lvHoch, kost: werte.kost } : undefined;
     const inst = fx.attach(el, { card, rarity, animated: !!animated, reduced: !!reduced && !animated, variant });
     return () => inst.destroy();
   }, [name, rarity, !!animated, !!reduced, wk]);
@@ -7506,6 +7671,50 @@ const PIXEL_ICONS = {
     '.###...',
     '###....',
     '##.....',
+  ],  // ★ 4.12.2026 (Al: „auf dem Handy nur Symbole — die Handkarten sind wichtiger"): Hand-Knöpfe am Handy (Sort, Shuffle, Surrender, Exit/Leave), je 9 Zeilen hoch.
+  fahne: [
+    '##.......',
+    '#######..',
+    '#########',
+    '########.',
+    '#######..',
+    '#.###....',
+    '#........',
+    '#........',
+    '###......',
+  ],
+  sortieren: [
+    '#########',
+    '.........',
+    '#######..',
+    '.........',
+    '#####....',
+    '.........',
+    '###......',
+    '.........',
+    '#........',
+  ],
+  mischen: [
+    '........#..',
+    '##....#####',
+    '..#...#.#..',
+    '...#.#.....',
+    '....#......',
+    '...#.#.....',
+    '..#...#.#..',
+    '##....#####',
+    '........#..',
+  ],
+  kreuz: [
+    '##.....##',
+    '###...###',
+    '.###.###.',
+    '..#####..',
+    '...###...',
+    '..#####..',
+    '.###.###.',
+    '###...###',
+    '##.....##',
   ],
 };
 // '-' = Hauptfarbe gedimmt (inaktive Lautsprecher-Wellen).
@@ -8547,7 +8756,7 @@ function CardMini({ card, onClick, onRightClick, count, maxCount, dimmed, style,
         onTouchStart={handleTouchStart}
         onContextMenu={handleContextMenu}
         onMouseEnter={show} onMouseLeave={hide}
-        data-card-mini={card.name} data-in-gallery={inGallery ? '1' : undefined}>
+        data-card-mini={card.name} data-in-gallery={inGallery ? '1' : undefined} data-rarity={rar && rar !== 'common' ? rar : undefined}>
         <CardFoil card={card} rarity={rar} skin={skinOfUrl(imgUrl)} />
         {imgUrl ? (
           <img src={imgUrl} alt={card.name} loading="lazy" decoding="async"
@@ -9030,6 +9239,17 @@ function doppelFilterAnwenden(karten, wert) {
 // ★★ v1192: Abzeichen fuer `hero._targetBlockers` (Engine v1191) —
 // Zielregeln von Karten, die nicht mehr auf dem Brett liegen. Je Karte
 // ein Eintrag; fehlt einer, wird still kein Abzeichen gezeigt.
+// Jack, the Crooked Killer (Kill-Schutz, bis zum Beginn des naechsten eigenen Zuges). Zwei Arten der Unwaehlbarkeit; `omni` = gilt fuer ALLE Karten und Effekte.
+const JACK_BADGE_CREATURE = {
+  icon: '🐾', omni: false,
+  tooltip: 'Hidden from Creatures: Cannot be chosen by the opponent\'s Creature effects until the beginning of its controller\'s next turn. '
+    + 'Can still be hit by effects that do not choose.',
+};
+const JACK_BADGE_ALLE = {
+  icon: '🥷', omni: true,
+  tooltip: 'Hidden from All: Cannot be chosen by any cards or effects — not even by its own controller — until the beginning of its controller\'s next turn, '
+    + 'even if it is the only legal target. Can still be hit by effects that do not choose.',
+};
 const TARGET_BLOCKER_BADGES = {
   'Dive Down': {
     icon: '🫧',
@@ -9043,6 +9263,11 @@ const TARGET_BLOCKER_BADGES = {
     tooltip: 'Stealthy Pursuit: Cannot be chosen by the opponent\'s cards or effects '
       + 'while its controller has another Hero that can be chosen by them. Can still be hit '
       + 'by effects that do not choose. Until the end of its controller\'s next turn.',
+  },
+  // Jack, the Crooked Killer: ZWEI Betriebsarten im selben Eintrag (`alle`). „Alle" (Held besiegt) trumpft „nur Creature-Effekte": gilt eines von beiden, steht genau EIN Abzeichen,
+  // und das Creature-Abzeichen erscheint gar nicht erst, solange ein Allschutz anliegt (`TARGET_BLOCKER_BADGES_ALLE`).
+  'Jack, the Crooked Killer': {
+    variante: (e) => (e && e.alle ? JACK_BADGE_ALLE : JACK_BADGE_CREATURE),
   },
   // Perfect Disguise (Hero): Zielschutz als Eintrag am Helden (Regel im Skript, `blocksTargeting`)
   'Perfect Disguise': {
@@ -9124,6 +9349,10 @@ function poisonTooltipText(stacks, perStack, isUnhealable, deadly) {
   return `${isUnhealable ? 'Unhealable ' : ''}Poisoned: Takes ${perStack * stacks} damage at the start of each of its owner's turns.${isUnhealable ? ' Cannot be removed.' : ''}`;
 }
 window.poisonTooltipText = poisonTooltipText;
+// Texte der Brand-/Blutungs-Abzeichen — eine Quelle für die Abzeichenreihe (`StatusBadges`) und die Statussymbole neben der animierten Figur (`HeroStatusSymbole`).
+const PP_BURN_TIP = 'Burned: Takes 60 damage at the start of each of its owner\'s turns.';
+const PP_BLEED_TIP = 'Bleeding: takes 50 damage after each of its own actions or active effects. Permanent until cleansed.';
+window.PP_BURN_TIP = PP_BURN_TIP; window.PP_BLEED_TIP = PP_BLEED_TIP;
 
 /**
  * Dauer-Anzeige von Brand, Gift und Blutung: Pixel-Symbole (app-fx-52, `PpFx52.iconUrl`) statt Emoji im Abzeichen. Ein statisches Bild je Abzeichen (keine Dauer-Animation),
@@ -9260,8 +9489,8 @@ function StatusBadges({ statuses, counters, buffs, isHero, player, cardName, isO
   if (isHero && b.blessed_skill?.locked) badges.push({ key: 'skill_locked', icon: '🚫',
     tooltip: 'Action-locked (Divine Gift of Skill): This Hero cannot perform any more Actions this turn, including additional Actions — unless the Hero that cast Divine Gift of Skill (\"the user\") has at least Magic Arts 1.' });
   if (c._baihuStunned) badges.push({ key: 'petrified', icon: '🪨', tooltip: `Petrified: Stunned and immune to all damage. Lasts for ${c._baihuStunned.duration || 1} of its owner's turns.` });
-  if (s.burned || c.burned) badges.push({ key: 'burned', icon: '🔥', px: 'burn', tooltip: 'Burned: Takes 60 damage at the start of each of its owner\'s turns.' });
-  if (s.bleeding || c.bleeding) badges.push({ key: 'bleeding', icon: '🩸', px: 'bleed', tooltip: 'Bleeding: takes 50 damage after each of its own actions or active effects. Permanent until cleansed.' });
+  if (s.burned || c.burned) badges.push({ key: 'burned', icon: '🔥', px: 'burn', tooltip: PP_BURN_TIP });
+  if (s.bleeding || c.bleeding) badges.push({ key: 'bleeding', icon: '🩸', px: 'bleed', tooltip: PP_BLEED_TIP });
   if (s.poisoned || c.poisoned) {
     const stacks = s.poisoned?.stacks || c.poisonStacks || c.poisoned || 1;
     const perStack = player?.poisonDamagePerStack || 30;
@@ -9539,15 +9768,21 @@ function StatusBadges({ statuses, counters, buffs, isHero, player, cardName, isO
   // Eintrag nennt nur den Kartennamen; Symbol und Text stehen hier, an
   // EINER Stelle fuer alle kuenftigen Karten dieser Bauart.
   if (Array.isArray(s._targetBlockers)) {
+    const _bb = (e) => { const b = TARGET_BLOCKER_BADGES[e?.card]; return b && b.variante ? b.variante(e) : b; };
+    const _hatOmni = s._targetBlockers.some(e => _bb(e)?.omni);   // Omni-Unwaehlbarkeit trumpft die reine Creature-Unwaehlbarkeit
     for (const eintrag of s._targetBlockers) {
-      const beschreibung = TARGET_BLOCKER_BADGES[eintrag?.card];
+      const beschreibung = _bb(eintrag);
       if (!beschreibung) continue;
+      if (beschreibung.omni === false && _hatOmni) continue;
       badges.push({
         key: 'blocker-' + eintrag.card, icon: beschreibung.icon,
         tooltip: beschreibung.tooltip,
       });
     }
   }
+  // Jack (Puzzle-Editor): die Pseudo-Status zeigen vor dem Start dasselbe Abzeichen wie der spaetere `_targetBlockers`-Eintrag; „alle" trumpft „Creature".
+  if (s.jack_schutz_alle) badges.push({ key: 'blocker-jack', icon: JACK_BADGE_ALLE.icon, tooltip: JACK_BADGE_ALLE.tooltip });
+  else if (s.jack_schutz_creature) badges.push({ key: 'blocker-jack', icon: JACK_BADGE_CREATURE.icon, tooltip: JACK_BADGE_CREATURE.tooltip });
   // v724 (Thicket): harte Unwaehlbarkeit fuer BEIDE Seiten — im
   // Gegensatz zum weichen `untargetable` darueber gibt es hier kein
   // „ausser es ist das einzige Ziel"-Ventil.
@@ -9869,7 +10104,7 @@ function TTChip({ color, children }) {
 }
 
 /** Kopf: Name in Kartenfarbe auf einem in Stufen getoenten Band, darunter die Plaketten. */
-function TTHeader({ card, name, level, levelBonus }) {
+function TTHeader({ card, name, level, levelBonus, basis, baseChips }) {
   const color = tooltipTypeColor(card.cardType);
   const schools = card.cardType !== 'Creature' ? [card.spellSchool1, card.spellSchool2].filter(Boolean) : [];
   return (
@@ -9879,8 +10114,9 @@ function TTHeader({ card, name, level, levelBonus }) {
         <TTChip color={color}>{window.ppT(card.cardType)}</TTChip>
         {card.subtype && <TTChip>{window.ppT(card.subtype)}</TTChip>}
         {card.archetype && <TTChip>{window.ppT(card.archetype)}</TTChip>}
-        {level != null && <TTChip color={levelBonus > 0 ? '#d6b3f9' : undefined}>Lv {level}{levelBonus > 0 ? ` (+${levelBonus})` : ''}</TTChip>}
+        {level != null && <TTChip color={levelBonus > 0 ? '#d6b3f9' : undefined}>{basis ? 'Base Lv ' : 'Lv '}{level}{levelBonus > 0 ? ` (+${levelBonus})` : ''}</TTChip>}
         {schools.map(sc => <TTChip key={sc} color={TT_SCHOOL_COLORS[sc]}>{window.ppT(sc)}</TTChip>)}
+        {(baseChips || []).map(b => <TTChip key={b.label} color={b.color}>{b.label} {b.value}</TTChip>)}
       </div>
     </div>
   );
@@ -9923,6 +10159,7 @@ function TTStats({ hp, hpMax, atk, cost, counters }) {
       {hp != null && <TTStat kind="hp" label="HP" color={TT_HP_COLOR}>{hp}{hpMax != null && <span style={{ fontSize: 12, opacity: .75 }}> / {hpMax}</span>}</TTStat>}
       {atk != null && <TTStat kind="atk" label="ATK" color={TT_ATK_COLOR}>{atk}</TTStat>}
       {cost != null && <TTStat kind="cost" label="Cost" color={TT_COST_COLOR}>{cost}</TTStat>}
+
       {zaehler.map(z => <TTStat key={z.key} kind="zaehler" label={z.label} color={TT_COST_COLOR}>×{z.value}</TTStat>)}
     </div>
   );
@@ -9941,6 +10178,19 @@ function ppZaehlerListe(cc) {
   return l;
 }
 window.ppZaehlerListe = ppZaehlerListe;
+/** Zähler eines HELDEN (Felder am Heldenobjekt) für den Karten-Tooltip: stehen in der Wertezeile rechts neben ATK. Reihenfolge wie die Abzeichen unten auf der Karte. */
+const PP_HELD_ZAEHLER_ANZEIGE = [
+  ['_luckCounter', 'Luck Counters'], ['deepseaCounters', 'Deepsea Counters'], ['_timeCounters', 'Time Counters'], ['_divinityCounters', 'Divinity Counters'],
+  ['_evolutionCounters', 'Evolution Counters'], ['_investCounters', 'Invest Counters'], ['_preyCounters', 'Prey Counters'], ['_changeCounters', 'Change Counters'],
+];
+function ppHeldZaehlerListe(hero) {
+  if (!hero || typeof hero !== 'object') return [];
+  const l = [];
+  for (const [key, label] of PP_HELD_ZAEHLER_ANZEIGE) { const v = hero[key]; if (typeof v === 'number' && v > 0) l.push({ key, label, value: v }); }
+  if (Array.isArray(hero._pseudoniaAbsorbiert) && hero._pseudoniaAbsorbiert.length) l.push({ key: '_pseudoniaAbsorbiert', label: 'Devoured Effects', value: hero._pseudoniaAbsorbiert.length });
+  return l;
+}
+window.ppHeldZaehlerListe = ppHeldZaehlerListe;
 
 /** Hinweisfeld im Pixel-Rahmen (Ascension Bonus, Orbs, geerbte Effekte, Handhinweise); `title` optional. */
 function TTCallout({ color, title, children }) {
@@ -10102,6 +10352,14 @@ function TTText({ text, aktiv }) {
       {paras.map((p, i) => {
         const m = /^(\d+)\)\s*([\s\S]*)$/.exec(p);
         const abstand = i ? 8 : 0;
+        // „* Text“ = Listenpunkt: Pixel-Quadrat vorn, haengender Einzug (wie auf der Karte)
+        const pu = !m && /^\*\s+(\S[\s\S]*)$/.exec(p);
+        if (pu) return (
+          <div key={i} className="tt-punkt" style={{ marginTop: i ? 4 : 0, display: 'flex', gap: 8, alignItems: 'baseline' }}>
+            <span className="tt-punkt-marke" aria-hidden="true" />
+            <span>{ttQuoted(pu[1])}</span>
+          </div>
+        );
         if (!m) return <div key={i} style={{ marginTop: abstand }}>{ttQuoted(p)}</div>;
         // Ability auf dem Brett (`aktiv` = aktuelle Stufe): die Zeile der Stufe ist hervorgehoben, die anderen sind grau.
         const stufenKlasse = aktiv ? (parseInt(m[1], 10) === aktiv ? ' tt-stufe-aktiv' : ' tt-stufe-aus') : '';
@@ -10196,15 +10454,15 @@ function TooltipCardImage(props) {
   // Hervorhebung und erst nach einer eigenen Zeichnung die richtige Stufe (Als Befund 23.10.). Eigene Komponente je Fall, damit die Hooks
   // der HP-Fassung nie bedingt aufgerufen werden.
   const { src, hp, stufe, style } = props;
-  if (stufe != null && hp == null && typeof src === 'string' && src) {
+  if (stufe != null && hp == null && props.lv == null && props.kost == null && typeof src === 'string' && src) {
     return <img src={src + (src.includes('?') ? '&' : '?') + 'stufe=' + stufe} style={style} />;
   }
   return <TooltipCardImageHp {...props} />;
 }
-function TooltipCardImageHp({ card, src, hp, stufe, style, rarity }) {
+function TooltipCardImageHp({ card, src, hp, stufe, lv, kost, style, rarity }) {
   const skin = skinOfUrl(src);
   // `hp`: aktuelle max. HP; `stufe`: aktuelle Stufe einer Ability auf dem Brett (ihre Box ist hervorgehoben, die anderen grau)
-  const key = (hp != null || stufe != null) ? `${card.name}|${skin || ''}|${hp ?? ''}|${stufe ?? ''}|${rarity || ''}` : null;
+  const key = (hp != null || stufe != null || lv != null || kost != null) ? `${card.name}|${skin || ''}|${hp ?? ''}|${stufe ?? ''}|${rarity || ''}|${lv ?? ''}|${kost ?? ''}` : null;   // `lv`: aktuelle Stufe einer Kreatur (gruen erhoeht, rot verringert)
   const [alt, setAlt] = useState(() => (key && _ttHpKarten.get(key)) || null);
   useEffect(() => {
     if (key == null) { setAlt(null); return; }
@@ -10218,7 +10476,7 @@ function TooltipCardImageHp({ card, src, hp, stufe, style, rarity }) {
       try {
         // Kanonische Kartendaten wie beim normalen Bild — nur die HP weicht ab.
         const basis = window.CARDS_BY_NAME?.[card.name] || card;
-        const cv = await CR.renderCard(basis, { skin: skin || undefined, hp: hp != null ? hp : undefined, stufe: stufe != null ? stufe : undefined, rarity: skin ? undefined : rarity });
+        const cv = await CR.renderCard(basis, { skin: skin || undefined, hp: hp != null ? hp : undefined, stufe: stufe != null ? stufe : undefined, lv: lv != null ? lv : undefined, lvHoch: lv != null ? true : undefined, kost: kost != null ? kost : undefined, rarity: skin ? undefined : rarity });
         if (!cv || tot) return;
         const blob = await new Promise(res => cv.toBlob(res, 'image/png'));
         if (!blob || tot) return;
@@ -10262,6 +10520,15 @@ function CardTooltipContent({ card, children, imageUrl }) {
   // gedruckten abweicht (Als Vorgabe 12.10.). `_liveMaxHp` setzt BoardCard.
   const liveMaxHp = Number.isFinite(card._liveMaxHp) ? card._liveMaxHp : null;
   const bildHp = liveMaxHp != null && liveMaxHp !== card.hp ? liveMaxHp : null;
+  // Kreatur mit geaenderter Stufe: das Kartenbild zeigt die AKTUELLE Stufe (gruen erhoeht, rot verringert); die Kopfzeile nennt darunter die Basisstufe.
+  // Artifact in der Hand mit geaenderten Kosten (`_liveCost`, von BoardCard): das Bild zeigt die aktuellen Kosten, das Feld "Base Cost" die gedruckten.
+  const bildKost = card.cardType === 'Artifact' && card.cost != null && Number.isFinite(card._liveCost) && card._liveCost !== card.cost ? card._liveCost : null;
+  // "Base"-Werte: gedruckte HP (Held/Kreatur, wenn die aktuelle max. HP abweicht), gedruckte ATK (Helden) und gedruckte Kosten (Artifacts).
+  const baseHp = card.hp != null && bildHp != null ? card.hp : null;
+  const istHeld = card.cardType === 'Hero' || card.cardType === 'Ascended Hero';
+  const baseAtk = istHeld && card.atk != null && Number.isFinite(card._liveAtk) && card._liveAtk !== card.atk ? card.atk : null;
+  const baseCost = bildKost != null ? cardCostText(card) : null;
+  const bildLv = card.cardType === 'Creature' && card.level != null && Number.isFinite(card._liveLevel) && card._liveLevel !== card.level ? Math.max(0, card._liveLevel) : null;
   const bonus = ascensionBonusText(card);
   const effectText = ttEffectText(card.effect, bonus);
   // Ability auf dem Brett: aktuelle Stufe (1 = oberes, 2 = mittleres, 3 = unteres Feld) — im Bild und im Text hervorgehoben
@@ -10271,22 +10538,23 @@ function CardTooltipContent({ card, children, imageUrl }) {
     <>
       {imgUrl && (
         <div style={{ position: 'relative', width: 'round(down, 100%, var(--pp-k75, 75px))', marginInline: 'auto', flexShrink: 0 }}>
-          <TooltipCardImage card={card} src={imgUrl} hp={bildHp} stufe={stufe} rarity={rar} style={{
+          <TooltipCardImage card={card} src={imgUrl} hp={bildHp} stufe={stufe} lv={bildLv} kost={bildKost} rarity={rar} style={{
             width: '100%', aspectRatio: '750/1050', objectFit: 'cover', display: 'block',
           }} />
-          <CardFoil card={card} rarity={rar} animated skin={skinOfUrl(imgUrl)} werte={bildHp != null ? { hp: bildHp } : null} />
+          <CardFoil card={card} rarity={rar} animated skin={skinOfUrl(imgUrl)} werte={(bildHp != null || bildLv != null || bildKost != null) ? { hp: bildHp != null ? bildHp : undefined, lv: bildLv != null ? bildLv : undefined, lvHoch: bildLv != null ? true : undefined, kost: bildKost != null ? bildKost : undefined } : null} />
         </div>
       )}
       <div>
         <TTHeader card={card} name={displayName}
-          level={card._liveLevel != null ? card._liveLevel : card.level} levelBonus={card._stampBonus || 0} />
+          level={bildLv != null ? card.level : (card._liveLevel != null ? card._liveLevel : card.level)} levelBonus={bildLv != null ? 0 : (card._stampBonus || 0)} basis={bildLv != null}
+          baseChips={[baseHp != null && { label: 'Base HP', value: baseHp, color: TT_HP_COLOR }, baseAtk != null && { label: 'Base ATK', value: baseAtk, color: TT_ATK_COLOR }, baseCost != null && { label: 'Base Cost', value: baseCost, color: TT_COST_COLOR }].filter(Boolean)} />
         <div className="tt-body">
           {/* Werte: live (`_liveHp` / `_liveMaxHp` / `_liveAtk`, von BoardCard auf dem Brett gesetzt) vor den Kartenwerten. */}
           <TTStats
             hp={card._liveHp != null ? card._liveHp : card.hp}
             hpMax={card._liveMaxHp != null ? card._liveMaxHp : null}
             atk={card._liveAtk != null ? card._liveAtk : card.atk}
-            cost={cardCostText(card)}
+            cost={bildKost != null ? (card.costLabel ? bildKost + String(card.costLabel).replace(/^\d+/, '') : String(bildKost)) : cardCostText(card)}
             counters={card._liveCounters} />
           {/* Heroes zeigen KEINE Abilities im Tooltip (Als Vorgabe 12.10.): sie liegen sichtbar in den Ability-Zonen, und bei
               Ascended Heroes beschreiben die startingAbility-Felder den Ascension Bonus — der steht hier als ganzer Satz. */}

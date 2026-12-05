@@ -168,6 +168,24 @@ body {
 
 #root { height: 100dvh; position: relative; }
 
+/* ★ Als Vorgabe 2.12.: „In Menüs/dem Login-Screen kann man versehentlich durch Klicken Elemente markieren — das Markieren von
+   Objekten soll nicht funktionieren." Die Anwendung ist eine Spielfläche, kein Dokument: bisher galt `user-select: none` nur auf
+   dem Spielfeld (`.game-layout`) und an einzelnen Karten, in Menüs, Login, Shop, Profil … ließ jeder Doppelklick oder Zug Text
+   und Bilder blau aufleuchten. Jetzt für die ganze Seite. Ausgenommen, was man wirklich markieren/kopieren will: Eingabefelder,
+   Chat-Verläufe (Duell-Log/Chat, Freundes-Chat) und `.pp-select-ok`. Elemente mit eigenem `user-select` (z. B. der `!link`-Code
+   mit `all`) behalten ihn. */
+body {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+input, textarea, [contenteditable="true"],
+.chat-log-column, .social-chat-log, .pp-select-ok {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
 /* Vorgabe der Fenstermasse: ausserhalb skalierter Bereiche sind sie
    schlicht sie selbst. Ueberschrieben wird das unten in den
    Bildschirmen — siehe „OBERFLAECHEN-MASSSTAB". */
@@ -3018,10 +3036,11 @@ body:has(.pz-layout) .pp-bg-particles { display: none; }
   font-size: max(13px, calc(16px * var(--board-scale)));
   white-space: nowrap;
 }
-/* ★ Als Vorgabe 26.9.: die rechte Gruppe ist jetzt das Gegenstueck zu
-   `.hand-rechts` der eigenen Zeile — links der Aufgabe-/Exit-Knopf
-   (wie Sort/Shuffle), rechts daneben Lautstaerke ueber Gold
-   (`.game-hand-topright-spalte`), mittig in der Zeile. */
+/* ★ Als Vorgabe 26.9.: die rechte Gruppe ist das Gegenstueck zu
+   `.hand-rechts` der eigenen Zeile — Lautstaerke ueber dem Aufgabe-/Exit-Knopf
+   (`.game-hand-topright-spalte`, wie Sort/Shuffle), rechts daneben das Gold,
+   mittig in der Zeile. ★ 4.12.2026: der Knopf traegt `hand-action-btn` (Groesse
+   von Sort/Shuffle), die Spalte denselben Abstand wie `.hand-actions`. */
 .game-hand-topright {
   position: absolute;
   right: calc(16px * var(--board-scale));
@@ -3036,8 +3055,10 @@ body:has(.pz-layout) .pp-bg-particles { display: none; }
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: calc(10px * var(--board-scale));
+  gap: calc(6px * var(--board-scale));   /* wie `.hand-actions` (Sort/Shuffle) */
+  width: var(--knopfspalte);             /* so breit wie die Sort/Shuffle-Spalte (s. `.hand-rechts`) */
 }
+.game-hand-topright-spalte .game-hand-quit { min-width: 100%; box-sizing: border-box; }
 /* Dasselbe fuer die Goldanzeige: im Cluster steht sie in der Spalte,
    nicht mehr am rechten Rand der Zeile. */
 .game-hand-topright .game-gold-display {
@@ -6719,6 +6740,22 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * {
   right: auto;
   top: auto;
 }
+/* ★ Al, 4.12.2026: die Knopfspalten beider Zeilen (Sort/Shuffle hier, Lautstaerke/Aufgabe-Knopf in `.game-hand-topright`) sind GLEICH BREIT
+   (`--knopfspalte`) und stehen gleich weit vom Gold — so liegen die Mittelpunkte von Sort, Shuffle und Surrender auf der x-Achse uebereinander.
+   Sort/Shuffle fuellen die Spalte (Strecken), der Aufgabe-Knopf ebenso (`min-width: 100%`); ein laengerer Text waechst mittig ueber sie hinaus. */
+/* Auch das Gold ist in beiden Zeilen gleich breit (`--goldbreite`, Platz fuer eine dreistellige Zahl; Muenze links, die Zahl waechst darin nach rechts) —
+   sonst verschoebe ein unterschiedlicher Goldstand (5 gegen 120) die Spalten gegeneinander. */
+/* Masse (Desktop): Spalte 120 + Abstand 16 + Gold 122 (dreistellig) + Rand 16 = 274 × Massstab — vor dem Trennstrich bei 286 (`--hand-strich`).
+   Der Aufgabe-Knopf („⚑ SURRENDER") ist etwas breiter als die Spalte und waechst mittig darueber hinaus; sein Mittelpunkt bleibt der der Spalte. */
+.hand-rechts, .game-hand-topright {
+  --knopfspalte: calc(120px * var(--board-scale));
+  --goldbreite: calc(122px * var(--board-scale));
+  gap: calc(16px * var(--board-scale));
+}
+.hand-rechts > .hand-actions { width: var(--knopfspalte); }
+/* Wort am Desktop, Pixel-Symbol am Handy (s. u. „HANDY: Tippflaechen"); beide stehen im Knopf. */
+.hand-action-btn .knopf-symbol { display: none; }
+.hand-rechts > .game-gold-display, .game-hand-topright .game-gold-display { min-width: var(--goldbreite); box-sizing: border-box; }
 
 /* Hand action buttons (Sort / Shuffle) — fixed position, left of gold */
 .hand-actions {
@@ -10548,6 +10585,10 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * {
 .attach-pick-dim {
   filter: saturate(0.25) brightness(0.55);
 }
+/* Zonen (Ability/Support) beim Anlegen einer Ability: ausgegraute Zone braucht den Bezugspunkt für die Abdunklung. */
+.board-zone.attach-pick-dim { position: relative; }
+/* Das Bereit-Zeichen (Raute) einer aktivierbaren Ability passt nicht zu einer ausgegrauten Zone. */
+.board-zone.attach-pick-dim::after { display: none; }
 
 /* Panel glow so the instruction card pulls the eye at the same rhythm as
    the board targets. */
@@ -10742,7 +10783,6 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * {
   color: #fff;
   text-shadow: 0 0 4px #000, 0 0 2px #000;
   font-family: var(--font-display), sans-serif;
-  opacity: 0.5;
 }
 .board-card.flipped .board-card-label {
   transform: rotate(180deg);
@@ -10784,7 +10824,7 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * {
 .board-zone-potion .board-card-label,
 .board-zone-discard .board-card-label,
 .board-zone-deleted .board-card-label { font-size: calc(20px * var(--board-scale)); min-width: calc(30px * var(--board-scale)); }
-.deck-empty-label { opacity: .6; }
+/* Leere Stapel: die „0“ steht voll deckend wie jede andere Zahl (Al, 2.12.2026). Vorher abgeschwächt (opacity .5/.6) — der Pixelierer machte daraus ein Dither-Raster, die Zahl wirkte halbtransparent. */
 .board-stack {
   position: relative;
   width: calc(64px * var(--board-scale)); height: calc(90px * var(--board-scale));
@@ -10984,6 +11024,25 @@ body:has(.modal-overlay) { --pz-tooltip-z: 10086; }
   55%  { transform: scaleY(1.1)  scaleX(.94); }
   75%  { transform: scaleY(.96)  scaleX(1.02); }
   100% { transform: scaleY(1)    scaleX(1); }
+}
+
+/* ===== THE WARLORD'S BITE — TREFFER-RUCK (Al, 4.12.2026: „kein richtiger Impact") =====
+   Beim Zuschnappen ruckt das Ziel: Karte (Zone) und Heldenfigur (`.hero-idle-platz[data-ruck]`) springen in GANZEN Pixeln hin und her
+   (`steps(1)`, nur Verschiebung — kein Skalieren der Kartenbilder). Gesetzt von `warlord_bite` (app-board.jsx), 330 ms. */
+.warlord-bite-ruck {
+  animation: ppBissRuck .33s steps(1) both !important;
+}
+.hero-idle-platz[data-ruck]:not(.hero-idle-weg) .hero-idle-holo {
+  animation: ppBissRuck .33s steps(1) both !important;
+}
+@keyframes ppBissRuck {
+  0%   { translate: 0 3px; }
+  15%  { translate: -3px 1px; }
+  30%  { translate: 3px -1px; }
+  45%  { translate: -2px 0; }
+  60%  { translate: 2px 1px; }
+  80%  { translate: -1px 0; }
+  100% { translate: 0 0; }
 }
 
 /* ===== 3-HEADED GIANT — SPIKED CLUB SMASH ===== */
@@ -12067,7 +12126,7 @@ body:has(.modal-overlay) { --pz-tooltip-z: 10086; }
   line-height: 1;
   color: #e5f5fa;
   text-shadow: 0 0 3px rgba(104,198,253,.9), 1px 1px 0 #000, -1px 1px 0 #000, 1px -1px 0 #000, -1px -1px 0 #000;
-  pointer-events: none;
+  pointer-events: auto;   /* die Zahl neben dem Abzeichen gehört zum Abzeichen: gleicher Hover-Text (sie steht außerhalb seiner Fläche) */
 }
 
 /* Bonus action counter (Ghuanjun combo, etc.) */
@@ -12597,7 +12656,32 @@ body:has(.modal-overlay) { --pz-tooltip-z: 10086; }
   pointer-events: auto;
 }
 .badge-spalte-rechts .buff-column { display: contents; }
+/* Puzzle-Editor: Zähler eines Helden — größer als am Brett (die Editor-Karte ist klein) mit eigenem Text am Cursor; den Hero-Tooltip (Zähler neben ATK) löst der Container zusätzlich aus (app-puzzle.jsx). */
+.pz-zaehler-unten > .head-counter-badge { font-size: calc(11px * var(--board-scale)); padding: 1px 4px; pointer-events: auto; }
+.pz-zaehler-unten > .head-counter-badge .head-counter-icon { font-size: calc(13px * var(--board-scale)); }
 .badge-zaehler { order: -1; }
+/* ★ ZÄHLER UNTEN (Als Vorgabe 4.12.): die Zähler eines Helden (Serket, Logan, Siphem, Carris …) stehen in einer Reihe UNTEN auf der Karte, zwischen der
+   animierten Figur und der HP/ATK-Zeile — oben rechts verdeckte sie die Figur. Mehr Zähler als nebeneinander passen brechen nach OBEN um. */
+.badge-zaehler-unten {
+  position: absolute;
+  left: 2px; right: 2px;
+  bottom: calc(13px * var(--board-scale));
+  display: flex;
+  flex-flow: row wrap-reverse;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  z-index: 8;
+  pointer-events: none;
+}
+.badge-zaehler-unten > * {
+  position: relative !important;
+  top: auto !important; right: auto !important;
+  left: auto !important; bottom: auto !important;
+  margin: 0 !important;
+  /* Die Zähler nehmen den Zeiger an (eigener Hover-Text); den Tooltip der Heldenkarte löst der Container zusätzlich aus (onMouseEnter in app-board.jsx, Marke `pp-hover-durch`) — beide stehen gleichzeitig da. */
+  pointer-events: auto;
+}
 .badge-buff    { order: 0; }
 .badge-debuff  { order: 1; }
 .buff-icon.buff-icon-debuff {
@@ -14003,6 +14087,8 @@ body:has(.modal-overlay) { --pz-tooltip-z: 10086; }
 .phase-end-check input { width: calc(12px * var(--board-scale)); height: calc(12px * var(--board-scale)); accent-color: var(--accent); cursor: pointer; }
 /* Beim Brettaufbau unsichtbar, bis die Lage der Leiste feststeht (app-board.jsx, `bereitMelden`): kein Hineingleiten */
 html:not([data-phase-bereit]) .phase-column { visibility: hidden; }
+/* Die Unterlagen (Platten) hinter der Leiste ebenso: sonst stehen zu Beginn leere Kaesten da, in die erst spaeter Phasen und Knoepfe einblenden */
+html:not([data-phase-bereit]) .phase-plate-a, html:not([data-phase-bereit]) .phase-plate-b { visibility: hidden; }
 .phase-column {
   /* ── EIGENER MASSSTAB (v805, Als Vorgabe 5.9.) ─────────────────────
      „Die Elemente fuer die Phase-Buttons (inklusive ihres neuen
@@ -15218,9 +15304,18 @@ html:not([data-phase-bereit]) .phase-column { visibility: hidden; }
     calc(var(--hand-max-lift, 0) * var(--hand-card-h) - var(--hand-frei-oben)));
   overflow-x: auto;
   overflow-y: hidden;   /* ★ v1243, Begründung bei `.game-hand-cards` */
-  scrollbar-width: thin;
+  /* ★ Als Befund 2.12.: „Ziehe ich eine Karte aus einer sehr vollen Hand nach oben über den Hand-Container, ändert sich dessen
+     Höhe je nachdem, wohin ich sie auf der x-Achse ziehe." Eine volle Reihe ist breiter als ihr Platz und bekam eine (dünne)
+     Bildlaufleiste — die macht die Reihe und damit die Leiste um ihre Stärke höher. Beim Ziehen fällt die gezogene Karte aus der
+     Reihe, und die Zieh-Lücke (eine volle Kartenbreite) erscheint nur, solange der Zeiger über einer hochgefächerten Karte steht:
+     die Leiste schaltete im Takt der x-Position zwischen „Balken" und „kein Balken" hin und her. Gesehen hat man den Balken nie —
+     er sitzt am Unterrand des Polsters, bei der eigenen Hand unterhalb des Fensterrands. Deshalb ohne Balken: die Höhe hängt
+     nicht mehr am Überlauf, Scrollen per Mausrad/Trackpad geht weiterhin. */
+  scrollbar-width: none;
   justify-content: safe center;
 }
+.pz-hand-cards[data-pz-hand="hand"]::-webkit-scrollbar,
+.pz-hand-cards[data-pz-hand="oppHand"]::-webkit-scrollbar { display: none; }
 .pz-hand-cards[data-pz-hand="hand"] {
   translate: 0 calc(var(--hand-ueberstand) / 3);
   padding: calc(var(--hand-card-h) * 0.8 + 20px) var(--fan-pad-x) var(--fan-pad-unten);
@@ -25691,6 +25786,7 @@ body.pp-dialog-offen .skin-holo:not(.modal-overlay .skin-holo):not(.card-tooltip
 .tt-callout-titel { font-size: 12px; font-weight: 700; letter-spacing: .5px; margin-bottom: 4px; text-shadow: 1px 1px 0 #000; }
 .tt-textbox { padding: 9px 11px 10px; }
 /* Nummernmarke der Faehigkeitsstufen */
+.tt-punkt-marke { flex: none; width: 6px; height: 6px; margin-left: 2px; background: currentColor; align-self: center; }
 .tt-nummer {
   flex-shrink: 0; min-width: 22px; padding: 0 4px; text-align: center;
   font-size: 12px; font-weight: 700; color: var(--text); line-height: 1.5;
@@ -26152,6 +26248,19 @@ input[type="checkbox"]:focus-visible, input[type="radio"]:focus-visible { outlin
   .top-bar .btn, .top-bar .volume-btn { min-height: calc(30px / var(--ui-scale, 1)); }
   .volume-btn { min-width: calc(30px / var(--ui-scale, 1)) !important; min-height: calc(30px / var(--ui-scale, 1)) !important; }
   .game-hand-quit, .hand-action-btn { min-height: 30px !important; }
+  /* Beide Handzeilen sind 58 px hoch: Sort ueber Shuffle bzw. Lautstaerke ueber dem Aufgabe-Knopf (4.12.2026) ragten mit 30 + Abstand + 30 oben und unten
+     je 2–3 px aus der Zeile (der Regler wurde am Bildrand angeschnitten). 28 + 2 + 28 fuellt die Zeile genau; die Knopfspalte ist 88 px breit
+     (passt fuer „⚑ SURRENDER" in 9 px, s. o. `--knopfspalte`). */
+  /* ★ Al, 4.12.2026 (Option 2): am Handy NUR Symbole auf Sort/Shuffle/Surrender (Exit/Leave: Kreuz) — so passen Knoepfe und Gold LINKS neben die
+     Stapelspalte des Bretts (`--sidebar-w`, sie reicht am Handy ueber die volle Hoehe); vorher lag das Gold auf den Decks. Spalte 36 + 4 + Gold 74
+     (dreistellig) = 114 px zwischen Trennstrich (180 px vom Rand) und Stapelspalte. Symbole: 9 Zeilen × 2 px (ganzzahlig, `crispEdges`). */
+  .hand-rechts, .game-hand-topright { --knopfspalte: 36px; --goldbreite: 74px; gap: 4px; right: calc(var(--sidebar-w) + 3px); }
+  .hand-action-btn .knopf-wort { display: none; }
+  .hand-action-btn .knopf-symbol { display: block; height: 18px; width: auto; margin: 0 auto; }
+  .hand-rechts .hand-action-btn, .game-hand-topright .hand-action-btn { padding: 0 4px !important; display: flex; align-items: center; justify-content: center; }
+  .game-hand-topright .game-hand-topright-spalte .volume-btn { padding: 0 2px; }
+  .hand-rechts .hand-action-btn, .game-hand-topright .hand-action-btn, .game-hand-topright-spalte .volume-btn { min-height: 28px !important; }
+  .hand-rechts > .hand-actions, .game-hand-topright .game-hand-topright-spalte { gap: 2px; }
   .menu-logout-btn { min-height: calc(30px / var(--ui-scale, 1)) !important; }
 }
 
@@ -27104,3 +27213,24 @@ input[type="checkbox"]:focus-visible, input[type="radio"]:focus-visible { outlin
 /* Tooltip-Bild (Skins als hohe Karte): feste Höhe, Bild passt hinein – kein Überlappen mit dem Text darunter */
 .wh-tip-art { height: auto; min-height: 160px; max-height: none; overflow: hidden; }
 .wh-tip-art img { max-width: 100%; max-height: 300px; width: auto; height: auto; object-fit: contain; }
+
+/* ─── Expedition: Creatures rasen aus ihrem Deck ins Ziel (`play_ram_animation` mit `sourceDeck`) ─────────────────────────────────
+   Pixelart-Takt: die Karte springt in groben Stufen (steps) zum Ziel, prallt bei 25 % auf (der Pixelart-Aufprall `udp_land` kommt vom Server passend versetzt), federt zwei Stufen zurück,
+   fährt heim und verschwindet im Deck (harter Schnitt, kein Ausblenden). Keine Drehung, keine Skalierung, kein Leuchten: ein harter Ring aus gestapelten box-shadows. */
+.ram-anim-card.ram-deck { animation-name: ramDeckCharge; animation-timing-function: steps(1, end); filter: none; }
+.ram-anim-card.ram-deck .board-card { box-shadow: 0 0 0 2px #08060c, 0 0 0 4px #f7f7ad; }
+.ram-deck .ram-flame-trail { display: none; }
+@keyframes ramDeckCharge {
+  0%   { transform: translate(0, 0); visibility: visible; }
+  5%   { transform: translate(calc(var(--ramDx) * 0.1), calc(var(--ramDy) * 0.1)); }
+  10%  { transform: translate(calc(var(--ramDx) * 0.25), calc(var(--ramDy) * 0.25)); }
+  15%  { transform: translate(calc(var(--ramDx) * 0.45), calc(var(--ramDy) * 0.45)); }
+  20%  { transform: translate(calc(var(--ramDx) * 0.7), calc(var(--ramDy) * 0.7)); }
+  25%  { transform: translate(var(--ramDx), var(--ramDy)); }
+  32%  { transform: translate(calc(var(--ramDx) * 0.9), calc(var(--ramDy) * 0.9)); }
+  36%  { transform: translate(calc(var(--ramDx) * 0.6), calc(var(--ramDy) * 0.6)); }
+  40%  { transform: translate(calc(var(--ramDx) * 0.3), calc(var(--ramDy) * 0.3)); }
+  44%  { transform: translate(0, 0); }
+  46%  { transform: translate(0, 0); visibility: hidden; }
+  100% { transform: translate(0, 0); visibility: hidden; }
+}

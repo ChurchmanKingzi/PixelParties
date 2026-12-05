@@ -57,8 +57,11 @@ module.exports = {
       const hero = hps?.heroes?.[heroIdx];
       // Host Hero must be alive (a dead Hero has no Surprise Zone).
       if (!hero?.name || hero.hp <= 0) return;
-      // Surprise Zone must be empty.
+      // Surprise Zone must be empty. (Ruling 2.12.2026: eine verdeckte Create-Secret-Room-/Ushabti-Karte ist eine Surprise — dann „has a Surprise"; die Zone ist ohnehin belegt.)
       if ((hps.surpriseZones?.[heroIdx] || []).length > 0) return;
+      // ★ Ruling 2.12.2026 („Ja, sollte gelten"): steht Box Spider bei einem Bakhm, zählt eine verdeckte Surprise in dessen Support Zones als Surprise in
+      // seiner Surprise Zone — dann „has no Surprise in its Surprise Zone" nicht erfüllt. (Gelegt wird weiterhin nur in die echte Surprise Zone.)
+      if (engine.bakhmSlotSurprisesVon(feld, heroIdx).length > 0) return;
       if (engine.surprisesLockedFor(owner)) return;   // Arcane Eyes (Welle 72): der Gegner kontrolliert wirksame Augen — keine Surprise setzen
       // Box Spider must still be alive on the board.
       const cardDB = engine._getCardDB();
@@ -97,7 +100,7 @@ module.exports = {
       const _taken_deckIdx = await engine.takeFromPile(ps, 'deck', chosenName, { source: CARD_NAME });   // v820: Stapel-Schicht
       if (!_taken_deckIdx) return;
 
-      hps.surpriseZones[heroIdx] = [chosenName];
+      engine.zoneEinsetzen(hps, heroIdx, null, chosenName, { art: 'surprise', ersetzen: true });
       const surpriseInst = engine._trackCard(chosenName, feld, 'surprise', heroIdx, 0);
       surpriseInst.faceDown = true;
       // Karte aus As Deck: Ablage/Rueckkehr zu ihm.

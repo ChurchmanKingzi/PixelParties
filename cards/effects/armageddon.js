@@ -252,7 +252,7 @@ async function vorschauSimuliert(engine, pi, heroIdx, helpers) {
       if (p === pi) continue;
       const sp = gs.players[p];
       if (!sp) continue;
-      sp.hand = [];
+      sp.hand = [];   // engine-direkt-ok: Trockenlauf-Sandkasten (`dryRun` stellt alles wieder her) — verdeckte Gegnerkarten ausblenden
       sp.surpriseZones = (sp.surpriseZones || []).map(() => []);
     }
     const { ziele } = sammleZiele(engine);

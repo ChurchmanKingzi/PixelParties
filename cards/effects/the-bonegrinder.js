@@ -129,8 +129,7 @@ module.exports = {
       const consumeSkeleton = async (chosenName) => {
         const _taken_idx = await engine.takeFromPile(ps, 'discard', chosenName, { source: CARD_NAME });   // v820: Stapel-Schicht
         if (!_taken_idx) return;
-        if (!ps.deletedPile) ps.deletedPile = [];
-        ps.deletedPile.push(chosenName);
+        engine.legeInStapel(ps, 'deleted', chosenName, { still: true });
         engine._broadcastEvent('play_pile_transfer', {
           owner: pi, cardName: chosenName, from: 'discard', to: 'deleted',
         });
@@ -287,10 +286,11 @@ module.exports = {
       const engine = ctx._engine;
       const myController = ctx.cardController ?? ctx.cardOwner;
       if (engine.spielerIstVonAreasAusgenommen(myController)) return;   // W82 (Shipwrecked): Area-Effekte aktivieren ist gesperrt
-      // Only react when the discard happened on the SAME side as
-      // this Bonegrinder. Cross-player discards (a future opp-
-      // induced discard) don't qualify.
-      if (ctx.playerIdx !== myController) return;
+      // „sent to YOUR discard pile": massgeblich ist die Ablage, in der die Karte landet — die ihres BESITZERS (`discardPileOwner`, von der
+      // Engine abgeleitet), nicht die des Abwerfenden. Ein eigenes Skelett, das der Gegner als gestohlene Karte abwirft, zaehlt also; ein
+      // gestohlenes fremdes Skelett, das ich abwerfe, geht in SEINE Ablage und zaehlt nicht (wie `onCardLeaveZone`, W16c).
+      const ablageVon = ctx.discardPileOwner ?? ctx.playerIdx;
+      if (ablageVon !== myController) return;
       // `ctx.cardName` ist im Listener-Kontext der Name der LAUSCHENDEN Karte (The Bonegrinder), nicht der der abgelegten -
       // `discardedCardName` zuerst (sonst war die Hand-Ablage-Klausel nie ein Skelett und griff nie).
       const cardName = ctx.discardedCardName || ctx.cardName;
@@ -344,8 +344,7 @@ module.exports = {
       const _taken_finalIdx = await engine.takeFromPile(ps, 'discard', cardName, { source: CARD_NAME, last: true });   // v820: Stapel-Schicht
       if (!_taken_finalIdx) return;
       const finalIdx = _taken_finalIdx.idx;
-      if (!ps.deletedPile) ps.deletedPile = [];
-      ps.deletedPile.push(cardName);
+      engine.legeInStapel(ps, 'deleted', cardName, { still: true });
       engine._broadcastEvent('play_pile_transfer', {
         owner: myController, cardName, from: 'discard', to: 'deleted',
       });
@@ -414,8 +413,7 @@ module.exports = {
 
         const _taken_finalIdx = await engine.takeFromPile(ps, 'discard', cardName, { source: CARD_NAME, last: true });   // v820: Stapel-Schicht
         if (!_taken_finalIdx) continue;
-        if (!ps.deletedPile) ps.deletedPile = [];
-        ps.deletedPile.push(cardName);
+        engine.legeInStapel(ps, 'deleted', cardName, { still: true });
         engine._broadcastEvent('play_pile_transfer', {
           owner: myController, cardName, from: 'discard', to: 'deleted',
         });

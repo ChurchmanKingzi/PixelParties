@@ -121,15 +121,12 @@ module.exports = {
       engine.sync();
       await engine.actionDrawCards(pi, 2, { source: CARD_NAME });
     } else if (await engine.takeFromPile(pi, 'deck', 0, { source: CARD_NAME })) {
-      if (!ps.deletedPile) ps.deletedPile = [];
-      ps.deletedPile.push(oben);
+      engine.legeInStapel(ps, 'deleted', oben, { still: true });
       engine._trackCard(oben, pi, 'deleted');
       engine.log('card_deleted', { player: ps.username, card: oben, from: 'deck', by: CARD_NAME });
-      // W16e (F02-09): „deleted from your DECK" ist ein Mill in den Geloescht-Stapel — `onMill` melden (Mystery Box zieht 2; Jean & Co.),
-      // wie `actionMillCards` mit `deleteMode`.
-      await engine.runHooks('onMill', {
-        playerIdx: pi, milledCards: [oben], count: 1, source: CARD_NAME, deleteMode: true, _skipReactionCheck: true,
-      });
+      // W16e (F02-09): „deleted from your DECK" ist ein Mill in den Geloescht-Stapel — `onMill` melden (Mystery Box zieht 2),
+      // seit 2.12.2026 über den zentralen Weg der Engine (`meldeDeckGeloescht`, wie `deleteFromPile(…, 'deck')`).
+      await engine.meldeDeckGeloescht(pi, [oben], { source: CARD_NAME });
     }
     engine.sync();
     return true;

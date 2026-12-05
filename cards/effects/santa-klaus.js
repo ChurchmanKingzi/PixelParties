@@ -113,6 +113,7 @@ module.exports = {
         if (eligibleIndices.length > 1) {
           const wahl = await engine.promptGeneric(pi, {
             type: 'pickHandCard',
+            giftToOpponent: true,   // CPU-Leitplanke Crystals: Lastkarten zuerst verschenken
             title: CARD_NAME,
             description: `Give a card to ${ops.username} (${n + 1} of ${PREIS}).`,
             eligibleIndices,

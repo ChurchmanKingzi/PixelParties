@@ -150,20 +150,14 @@ module.exports = {
         sent++;
       }
 
-      // ── Deck copies → discard (splice all + one batched
-      //    deck_to_discard_animation; deck cards aren't tracked
-      //    instances — soul-shard-ren pattern). ──
-      const deckHits = [];
-      for (let i = (oppPs.mainDeck || []).length - 1; i >= 0; i--) {
-        if (oppPs.mainDeck[i] !== name) continue;
-        if (await engine.takeFromPile(oppPs, 'deck', i, { source: CARD_NAME, sourceOwner: pi })) deckHits.push(name);   // v820: Stapel-Schicht
-      }
+      // ── Deck copies → discard ──
+      // ★ Ruling 2.12.2026 (Spielgestalter): „send all copies … from their deck to the discard pile" IST ein Mill — über `actionMillCards`
+      // (Ziel-Mill aller Kopien): `onMill`-Reaktionen (Mystery Box, Cute Cat, Jean, The Bonegrinder …), Rebelliokai-Umleitung, Stapel-Sperren,
+      // Erstzug-Schutz und das Mill-Prozedere (Aufdecken in der Mitte) kommen von dort.
+      const deckHits = (oppPs.mainDeck || []).filter(n => n === name);
       if (deckHits.length > 0) {
-        for (const n of deckHits) oppPs.discardPile.push(n);
-        engine._broadcastEvent('deck_to_discard_animation', {
-          owner: oppIdx, cardNames: deckHits.slice(), source: CARD_NAME,
-        });
-        sent += deckHits.length;
+        const gemillt = await engine.actionMillCards(oppIdx, deckHits.length, { targetCardNames: deckHits, source: CARD_NAME, sourceOwner: pi });
+        sent += gemillt.length;
       }
 
       engine.log('pusher', {

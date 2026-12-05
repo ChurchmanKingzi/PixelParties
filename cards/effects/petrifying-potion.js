@@ -143,8 +143,16 @@ module.exports = {
 
     await engine.announceHookActivation(CARD_NAME, pi);
 
+    // Engine-direkt (1.12.2026): die Heilung ist eine Wirkung der Potion (Seite `pi`). Die Versteinerung trägt einen darunterliegenden fremden
+    // Stun (`_ppFremd`), deshalb schreibt die Karte selbst — die Schutz-Tore fragt die Engine (`heldenWirkungPralltAb`: Kontroll-Schutz
+    // Golden Apple & Co., Effekt-Immunität, „other status effects cannot be removed").
+    if (engine.heldenWirkungPralltAb(heroOwner, heroIdx, { sourceOwner: pi, source: CARD_NAME, status: 'stunned' })) { engine.sync(); return false; }
+    // Ruling 2.12.2026: das Heilen ist ein Status-Entfernen durch eine Karte — Resistance fragt mit (sie ruht zwar, solange der Held betäubt ist; der Weg bleibt einheitlich).
+    if (await engine.heldStatusEntfernenAbgefangen(heroOwner, heroIdx, { sourceOwner: pi, source: CARD_NAME, statuses: ['stunned'] })) { engine.sync(); return false; }
+    if (!hero.statuses?.stunned) return false;
+
     const fremd = st2._ppFremd;
-    delete hero.statuses.stunned;
+    delete hero.statuses.stunned;   // engine-direkt-ok: Tor `heldenWirkungPralltAb` direkt davor; der eigene Versteinerungs-Eintrag
 
     // Fremder Stun, der VOR der Potion lag: mit seiner Restdauer zurueck.
     if (fremd?.obj) {
@@ -153,10 +161,15 @@ module.exports = {
       const vergangen = fremd.seit == null ? 0 : engine.echteEigeneZuegeBis(heroOwner, gs.turn - 1, fremd.seit);
       const rest = (fremd.obj.duration || 1) - vergangen;
       if (rest > 0) {
+        // engine-direkt-ok: der darunterliegende fremde Stun liegt wieder frei (er galt die ganze Zeit, kein neuer Effekt)
         hero.statuses.stunned = { ...fremd.obj, duration: rest, appliedTurn: gs.turn };
         delete hero.statuses.stunned._klickHeilung;
         delete hero.statuses.stunned._ppFremd;
       }
+    }
+    // Status-Zuhörer (Johanna & Co.) sehen das Ende des Stuns wie bei `removeHeroStatus`.
+    if (!hero.statuses?.stunned) {
+      await engine.runHooks('onStatusRemoved', { target: hero, heroOwner, heroIdx, status: 'stunned', statusName: 'stunned', _skipReactionCheck: true });
     }
 
     engine._broadcastEvent('play_zone_animation', {

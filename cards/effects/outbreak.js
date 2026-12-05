@@ -184,7 +184,7 @@ module.exports = {
       // damage rarely targets self), so re-resolve the live reference.
       const liveUser = gs.players[hs]?.heroes?.[heroIdx];   // Als Befund 29.9.: Brettseite des Wirkers
       if (liveUser?.name && liveUser.hp > 0) {
-        engine.cleanseHeroStatuses(liveUser, hs, heroIdx, cleansable, CARD_NAME);   // Als Befund 29.9.: Brettseite des Wirkers
+        await engine.cleanseHeroStatuses(liveUser, hs, heroIdx, cleansable, CARD_NAME, { sourceOwner: pi, _wInst: ctx.card?.id });   // Als Befund 29.9.: Brettseite des Wirkers; Engine-direkt 1.12.2026: Quelle
         engine._broadcastEvent('play_zone_animation', {
           type: 'heal_sparkle',
           owner: hs, heroIdx, zoneSlot: -1,   // Als Befund 29.9.: Brettseite des Wirkers

@@ -118,12 +118,15 @@ function resync(engine, pi, ausserId = null) {
     // Gesamtwert als Notbehelf.
     const storedBase = hero.baseAtk !== undefined ? hero.baseAtk : (hero.atk || 0);
     const natural = Math.max(0, storedBase - current);
-    const wanted = (active && kontrolliert) ? natural : 0;
-    const delta = wanted - current;
+    // Engine-Tor (1.12.2026): ein übernommener Held, den die Kontrolle gegen die Karten seines Kontrolleurs schützt (Golden Apple & Co.), wird nicht verdoppelt
+    // (ein schon gebuchter Zuschlag geht zurück).
+    const quelle = { name: CARD_NAME, owner: pi };
+    const gesperrt = active && kontrolliert && engine.atkAuraGesperrt(hero, quelle, { sourceOwner: pi });
+    const wanted = (active && kontrolliert && !gesperrt) ? natural : 0;
+    const delta = engine.actionAtkAura(hero, p, hi, wanted - current, quelle, { sourceOwner: pi });
     if (!delta) continue;
-    engine._applyHeroAtkDelta(hero, p, hi, delta);
-    if (hero.baseAtk !== undefined) hero.baseAtk = Math.max(0, hero.baseAtk + delta);
-    hero._cykyranBonus = wanted;
+    if (hero.baseAtk !== undefined) hero.baseAtk = Math.max(0, hero.baseAtk + delta);   // engine-direkt-ok: Buchführung der Verdopplung im Grundwert, gebucht nach dem Tor (`actionAtkAura`)
+    hero._cykyranBonus = current + delta;
     hero._cykyranBy = pi;
     hero._cykyranGen = hero._formGen || 0;
   }
@@ -138,6 +141,8 @@ function resyncFromCtx(ctx) {
 }
 
 module.exports = {
+  // Jungle Moat (`_jungle-shared.js`): das `onPlay` dieser Creature stempelt nur eine DAUERWIRKUNG und ist kein Einsatz-Effekt — Moat verschiebt es nicht auf den Tod.
+  moatIgnoriert: true,
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
   // laeuft ihr Effekt-Rumpf nie — die Engine spielt dann diese Bilder.
   // Im normalen Weg bleibt es bei den Broadcasts im Effekt selbst.

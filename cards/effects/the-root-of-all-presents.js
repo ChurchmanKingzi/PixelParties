@@ -60,6 +60,7 @@ module.exports = {
     const alle = (ps.hand || []).map((_, i) => i);
     const wahl = await engine.promptGeneric(pi, {
       type: 'handPick',
+      giftToOpponent: true,   // CPU-Leitplanke Crystals: Lastkarten zuerst verschenken
       title: CARD_NAME,
       description: `Choose any number of cards from your hand to give to ${ops.username}. You then draw that many cards.`,
       eligibleIndices: alle,
@@ -93,6 +94,14 @@ module.exports = {
     return true;
   },
 
-  /** CPU: verschenkt NIE freiwillig — ein Tausch ohne Wert-Rechnung wäre nur ein Nachteil (der Gegner bekommt Karten). */
-  cpuMeta: { shouldActivateNow: () => false },
+  /** CPU: verschenkt nur Lastkarten freiwillig (CPU-Leitplanke Crystals: Crystals / Letter of Misinformations auf der Hand) —
+   *  ein Tausch normaler Karten wäre nur ein Nachteil (der Gegner bekommt Karten). Welche Karten, wählt die Leitplanke (`giftToOpponent`). */
+  cpuMeta: {
+    shouldActivateNow: (engine, pi) => {
+      const Leitplanken = require('./_cpu-leitplanken');
+      const LeitplankeKristalle = require('./_leitplanke-kristalle');
+      return Leitplanken.aktive(engine, pi).some(lp => lp.name === LeitplankeKristalle.name)
+        && LeitplankeKristalle.hatLastGeschenk(engine, pi);
+    },
+  },
 };

@@ -9,7 +9,10 @@ const esc = (t) => String(t).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>'
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 function newState(){const st=W.start,known=[];for(const[id,l]of Object.entries(W.locations))if(l.known)known.push(id);if(known.indexOf(st.location)<0)known.push(st.location);return{v:3,day:st.day,minutes:cmpTime(st.time,480),location:st.location,flags:{},vars:{},items:{},coins:st.coins||0,known,locked:{},visited:{},scenesDone:{},eventsDone:{},duels:{},collection:{},affLog:[]};}
 // KEY_at: Zeitpunkt des letzten Speicherns (die Spielfassung vergleicht damit den Stand am Account); ppAcademyHooks nur im Spiel.
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(KEY+'_at',String(Date.now()));}catch(e){} if(window.ppAcademyHooks)window.ppAcademyHooks.saved();}
+// Stelle auf der Karte im Spielstand (S.mapPos): nur, solange man frei herumläuft — mitten im Gespräch passt die Karte nicht zum Ort
+// der Geschichte (Ortswechsel in der Szene). Beim Start stellt sie Rowan dorthin zurück, wenn der Ort noch derselbe ist.
+function markPos(){ try { if (S && CMAP && view === 'map' && !busy) { const w = CMAP.where(); if (w && w.map) S.mapPos = { loc: S.location, map: w.map, x: w.x, y: w.y }; } } catch (e) {} }
+function save(){markPos();try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(KEY+'_at',String(Date.now()));}catch(e){} if(window.ppAcademyHooks)window.ppAcademyHooks.saved();}
 function load(){try{const r=localStorage.getItem(KEY);if(r){const s=JSON.parse(r);if(s&&s.v===3)return s;}}catch(e){}return null;}
 const mutate = (fn) => { const b = { c: S.coins, it: Object.assign({}, S.items), co: Object.assign({}, S.collection) }; fn(S); save(); renderTop(); foundToasts(b); };
 // Gefundenes zeigt eine Einblendung UND ist hörbar (je Änderung ein Klang: Karte > Gegenstand > Münzen).
@@ -53,6 +56,17 @@ function roomBg(){
   if (n === 1) return 'commons_kitchen'; if (n >= 2 && n <= 7) return 'commons_room';
   if (/^campus_west__[12]$/.test(A.id)) return 'trial_dome';                         // in den Domes das gemalte Dome-Innere, nie ein Kartenbild
   return '@' + A.id;
+}
+// Gespräch mit einer Person auf einer AUSSENKARTE (talkTo/talkFollower setzen talkConv): Gehört der Ort der Geschichte zu einem Gebäude
+// (Tür mit Raum dahinter, z. B. Bungalow 7 kurz nach dem Hinausgehen oder eine Person der Bibliothek, die davor steht) oder liegt er auf
+// einer anderen Karte, zeigt das Gespräch das gemalte Bild des Außengebiets, in dem Rowan steht — nie ein Innenraum unter freiem Himmel.
+// talkView: diese Außenkulisse gilt das ganze Gespräch über auch für „@view“ (Begleitgespräche setzen ihr Ortsbild selbst).
+let talkConv = false, talkView = null;
+function outdoorTalkBg(){
+  const A = CMAP && CMAP.A;
+  if (!A || A.inside || view !== 'map' || !S) return null;
+  if (CMAP.placeOf(S.location) === A.id && openAir(S.location)) return null;          // ein Ort im Freien auf dieser Karte: sein eigenes Bild
+  const k = '@' + A.id; return bgPainted(k) ? k : null;
 }
 // Gemalte Hintergründe: Verzeichnis aus bg-index.js (tools/bg-index.js liest assets/bg/*.png und data/bg-areas.json).
 //   png: Bildnamen · time: Tageszeit-Fassungen je Bild (<name>_dusk.png, <name>_night.png, tools/bg-time.py) · area: Karten-Id → Bild
@@ -180,7 +194,7 @@ function layout(n){ if (n <= 1) return [50]; if (n === 2) return [30, 70]; retur
 // Grundhöhe 82 % der früheren (damit Große hineinpassen); Faktoren je Figur: Baylee ist einen Kopf größer als alle, Inya und Georgie sind klein.
 const HEIGHT = { inya: .86, tomi: .92 };   // nur für die alten Porträts; die Pixel-Sprites haben ihre Größe selbst
 function actorHeight(n){ return n <= 2 ? 90 : n === 3 ? 82 : 72; }
-const PXH = 38, PXW = 32;   // höchster und breitester Sprite der Reihe (Rox 38 hoch, Victoria 32 breit), bestimmt die gemeinsame Pixelgröße
+const PXH = 39, PXW = 32;   // höchster und breitester Sprite der Reihe (Rafa 39 hoch, Victoria 32 breit), bestimmt die gemeinsame Pixelgröße
 function pxScale(n){ const st = $('cactors'), H = st.clientHeight || 400, Wd = st.clientWidth || 976; const frac = n <= 2 ? 0.9 : 0.84; return Math.max(2, Math.min(Math.floor(H * frac / PXH), Math.floor(Wd / Math.max(2, n) / PXW))); }
 function addActor(id){
   if (!id || id === 'rowan') return;
@@ -266,8 +280,8 @@ function bgDissolve(){
   };
   setTimeout(step, 33);
 }
-function sceneBg(name){ if (name === '@view') name = (W.locations[S.location] || {}).background || curBg; if ((name || null) !== curBg) { bgDissolve(); actors = []; speakerId = null; renderConv(); } setBg(name); }
-function setBg(name){ if (name === '@view') name = (W.locations[S.location] || {}).background || curBg;   // „@view“ (Szenen im Freien) = das gemalte Bild des Ortes
+function sceneBg(name){ if (name === '@view') name = talkView || (W.locations[S.location] || {}).background || curBg; if ((name || null) !== curBg) { bgDissolve(); actors = []; speakerId = null; renderConv(); } setBg(name); }
+function setBg(name){ if (name === '@view') name = talkView || (W.locations[S.location] || {}).background || curBg;   // „@view“ (Szenen im Freien) = das gemalte Bild des Ortes
   curBg = name || null; bgWant = ''; $('conv').style.backgroundImage = bgShown = bgUrl(name); $('bglabel').textContent = name && name[0] !== '@' && BG_PNG.has(name) ? pretty(name) : ''; try { convTint(); } catch (e) {}
   const p = bgPainted(curBg); if (p) bgPreNext(p); }
 // Tageszeit-Fassungen: Das Bild folgt der Uhr. Wechselt die Tageszeit mitten im Gespräch (bgClock, von renderTop aus), wird die
@@ -463,7 +477,7 @@ async function playScene(id, nested){
   if (!cmpCond(S, sc.when)) return null;
   // Hintergrund der Szene: steht noch keine Zeile dieses Gesprächs da, nur das Bild tauschen – die Figuren, mit denen das
   // Gespräch begonnen hat (z. B. die angesprochene Person), bleiben stehen; später im Gespräch ist es ein Ortswechsel.
-  if (sc.background !== undefined) { if (hist.length === convStartHist) setBg(sc.background === '@view' ? (W.locations[S.location] || {}).background || curBg : sc.background); else sceneBg(sc.background); }
+  if (sc.background !== undefined) { if (hist.length === convStartHist) setBg(sc.background === '@view' ? talkView || (W.locations[S.location] || {}).background || curBg : sc.background); else sceneBg(sc.background); }
   if (sc.music !== undefined) io.music(sc.music);
   let res = null;
   const lines = countSays(sc.steps || []); sceneLines.push(lines);
@@ -494,8 +508,15 @@ async function afterScene(){
   if (dayEndDue()) { if (de.scene && STORY.scenes[de.scene]) await playScene(de.scene, true); else mutate(s => { s.day++; s.minutes = cmpTime(de.wake, 420); }); if (de.location) mutate(s => { s.location = de.location; }); }
   let guard = 0, ev;
   // Automatische Szene (Ansage, Rundenende …): wer noch auf der Bühne steht, geht vorher ab
-  while ((ev = pickEvent()) && guard++ < 6) { mutate(s => { s.eventsDone[ev.id || ev.scene] = true; }); actors = []; speakerId = null; convKeep = new Set(); renderConv(); await playScene(ev.scene, true); }
+  // Ausnahme: Spricht man gerade mit jemandem, den die Szene in `keepTalk` nennt, bleibt er stehen (die Szene spielt dann aus dem Gespräch heraus, siehe TALKING).
+  while ((ev = pickEvent()) && guard++ < 6) {
+    mutate(s => { s.eventsDone[ev.id || ev.scene] = true; });
+    const sc = STORY.scenes[ev.scene], bleibt = sc && Array.isArray(sc.keepTalk) && convWith && sc.keepTalk.indexOf(convWith) >= 0 && actors.indexOf(convWith) >= 0 ? convWith : null;
+    actors = bleibt ? [bleibt] : []; speakerId = null; convKeep = new Set(bleibt ? [bleibt] : []); renderConv(); await playScene(ev.scene, true);
+  }
 }
+// Mit wem das laufende Gespräch geführt wird (Sprite-ID; null bei Ortswechsel, Warten, Aktionen). Szenen fragen es über TALKING(id) ab (05-helpers).
+let convWith = null;
 // Ein Gespräch: Überblendung ins Gespräch, Szene(n) spielen, danach zurück zur Karte.
 // keepLoc: Ort, an dem Rowan nach dem Gespräch weiterläuft; steht er dort noch, kehrt er auf den Pixel zurück (kein Teleport zum Ortsanfang).
 let convStartHist = -1;
@@ -503,9 +524,10 @@ async function conversation(fn, preset, keepLoc, instantBg){
   if (busy) return; busy = true; updateBar(); convStartHist = hist.length;
   const pos = CMAP && view === 'map' ? { map: CMAP.A.id, x: CMAP.P.x, y: CMAP.P.y } : null;
   convKeep = new Set(preset || []);
-  const enterConv = async () => { actors = []; lastSpoke = {}; (preset || []).forEach(id => { actors.push(id); lastSpoke[id] = hist.length; loadFig(id); }); speakerId = null; setBg(instantBg || roomBg() || (W.locations[S.location] || {}).background); setView('conv'); renderConv(); $('choices').innerHTML = ''; };
+  const enterConv = async () => { actors = []; lastSpoke = {}; (preset || []).forEach(id => { actors.push(id); lastSpoke[id] = hist.length; loadFig(id); }); speakerId = null; talkView = talkConv ? outdoorTalkBg() : null; setBg(instantBg || talkView || roomBg() || (W.locations[S.location] || {}).background); talkConv = false; setView('conv'); renderConv(); $('choices').innerHTML = ''; };
   if (instantBg) await enterConv(); else await fade(enterConv);   // instantBg: Szene beim Betreten einer Karte – gleich ihr Bild, keine Abblende
   try { await fn(); await afterScene(); } catch (e) { console.error(e); }
+  convWith = null; talkConv = false; talkView = null;
   if (CMAP && CMAP.cutActive) CUT.end();   // eine Zwischenszene endet spätestens mit dem Gespräch
   await fade(async () => { actors = []; speakerId = null; $('choices').innerHTML = ''; $('box').classList.remove('choosing', 'picklive'); setView('map'); syncMap(pos, keepLoc); });
   busy = false; locationMusic(); refresh();
@@ -514,18 +536,32 @@ const followerIds = () => following().map(id => (W.cast[id] && W.cast[id].sprite
 async function talkTo(o){
   if (busy) return;
   const sprite = o.sprite;
+  // Steht die Person an einem anderen Ort, geht Rowan erst dorthin (mit Ankunftsszene, z. B. der Einführung eines neuen
+  // Bereichs). Dann betritt sie die Bühne erst danach – sonst stünde sie zu Beginn kurz da, verschwände für die Ankunftsszene
+  // und käme erst danach wieder.
+  // Orte ohne Weg dazwischen (travelFrom 0, z. B. trial_dome und trial_dome_2 = drinnen in Dome 2) gelten als derselbe Ort: kein Weg, kein
+  // Bildwechsel auf das Ortsbild (sonst stünde man mitten im Dome plötzlich auf dem Vorplatz, und die Person käme erst nach der Ankunft dazu).
+  const nah = (a, b) => { const la = W.locations[a], lb = W.locations[b]; return !!((la && la.travelFrom && la.travelFrom[b] === 0) || (lb && lb.travelFrom && lb.travelFrom[a] === 0)); };
+  // Steht die Person auf derselben Karte wie Rowan (Platz o.spot), ist er schon bei ihr: auch dann kein Weg; der Ort der Geschichte wird
+  // still auf ihren gesetzt (z. B. von great_arena aus in einen Dome gegangen), ohne Bildwechsel.
+  const hier = !!(o.at && o.at !== S.location && !o.free && o.spot && CMAP && CMAP.A && o.spot[0] === CMAP.A.id && !nah(o.at, S.location));
+  if (hier) mutate(s => { s.location = o.at; if (s.known.indexOf(o.at) < 0) s.known.push(o.at); });
+  const walk = !!(o.at && o.at !== S.location && !o.free && !nah(o.at, S.location));
+  convWith = sprite || null; talkConv = !walk;
   await conversation(async () => {
     let alone = false;
-    if (o.at && o.at !== S.location && !o.free) {
+    if (walk) {
       await travel(o.at, undefined, true);
       // Wer zu Fuß ankommt, erlebt zuerst die Ankunftsszene des Ortes; Szenen mit "alone" stehen für sich (danach spricht man die Person erneut an).
       const arr = arriveScene(); if (arr) { await playScene(arr, true); alone = !!(STORY.scenes[arr] && STORY.scenes[arr].alone); }
+      if (!alone && sprite) { convKeep.add(sprite); addActor(sprite); }
     }
     if (!alone && o.scene && cmpCond(S, o.when)) await playScene(o.scene, true);
-  }, [sprite], o.free ? S.location : (o.at || S.location));
+  }, walk ? [] : [sprite], o.free || (o.at && nah(o.at, S.location)) ? S.location : (o.at || S.location));
 }
 async function talkFollower(id){
   if (busy) return; const sc = DATA.followers[id]; if (!sc) return;
+  convWith = id; talkConv = true;
   await conversation(async () => { await playScene(sc, true); }, [id], S.location);
 }
 async function runAction(a){ if (busy || !a.scene) return; await conversation(async () => { await playScene(a.scene, true); }, [], S.location); }
@@ -590,12 +626,46 @@ function convTint(){
 //   vor den Placements (bis 13:30): nur die Commons · während der Placements: nur das Dome-Gelände · danach bis zum Abendessen: nur der Campus
 const baseMap = (id) => String(id || '').replace(/__\d+$/, '');
 function zoneRule(){
-  if (!S || S.day !== 1) return null;
+  if (!S) return null;
+  if (S.day !== 1) return zoneSteps();
   const ph = S.vars && S.vars.pl_phase;
   if (!ph && S.minutes < 810 && S.flags && (S.scenesDone || {}).commons_arrival) return { ok: (m) => baseMap(m) === 'commons', say: "I should look around here first and get to know people." };
   if (ph && ph !== 'done') return { ok: (m) => m === 'campus_west' || m === 'campus_west__1' || m === 'campus_west__2', say: "Not between games. They could call me any minute." };
   if (ph === 'done' && !(S.flags && S.flags.supper_done) && S.minutes < 1080) return { ok: (m) => ['campus_west', 'campus_core', 'campus_east', 'campus_sw', 'commons'].indexOf(baseMap(m)) >= 0, say: "I shouldn't go that far. Supper's at six." };
-  return null;
+  return zoneSteps();
+}
+// Die Insel öffnet sich nach und nach (Wunsch des Autors: „der Spieler soll nach und nach herangeführt werden“). Mama Odalys sagt es beim
+// Abendessen an Tag 1 an (14-14-day1-commons.js, Flag heard_zone_rule): bis nach Orientation nur der Campus (Arena, Quad, Workshops,
+// Pool, Commons, Haupttor mit Rare Hall, Spectral Point), danach die Stadt, der Rest „a piece at a time“. Zeitpunkte nach der Geschichte:
+// Teobalt und Ed am Zaun von Umbra House ab Tag 4 (56-arc1-closed.js), Viktors Tagebuch am Wasserfall frühestens Tag 9 (57-arc1-rope.js),
+// Freyas First Friday in der Cove an Tag 12 (55). Gebiete, die in keiner Stufe stehen (Fähre, Sonderkarten), sind nie gesperrt.
+const ZONE_CAMPUS = ['campus_west', 'campus_core', 'campus_east', 'campus_sw', 'commons', 'gate', 'spectral'];
+const ZONE_STEPS = [
+  { maps: ['town_north', 'harbour', 'lighthouse', 'tide'], name: 'Port Mulligan, Mulligan Point and Driftwood Cove',
+    open: (s) => s.day > 2 || (s.day === 2 && (!!(s.flags || {}).or_tour_done || s.minutes >= 900)) },
+  { maps: ['umbra', 'jungle'], name: 'Umbra Heights and the Jungle Trail', open: (s) => s.day >= 4 },
+  { maps: ['falls', 'orchard'], name: 'Falls and Springs, Orchard and Campsite', open: (s) => s.day >= 5 },
+  { maps: ['radio', 'sea_cave', 'ruins'], name: 'Radio Ridge, the Singing Cave and the Ruins', open: (s) => s.day >= 8 },
+  { maps: ['caldera', 'print_works'], name: 'the Caldera and the Old Print Works', open: (s) => s.day >= 10 },
+  { maps: ['crater', 'north_shore'], name: 'the Glass Crater and the North Shore', open: (s) => s.day >= 12 }
+];
+const zoneOpenCount = (s) => ZONE_STEPS.filter(z => z.open(s)).length;
+function zoneSteps(){
+  if (!S || S.day > 12 || (S.day === 1 && !(S.flags && S.flags.supper_done))) return null;
+  const shut = new Set(); ZONE_STEPS.forEach(z => { if (!z.open(S)) z.maps.forEach(m => shut.add(m)); });
+  if (!shut.size) return null;
+  const say = zoneOpenCount(S) ? "Not yet. Mama said we'd get the rest of the island a piece at a time." : "Mama said campus only until Orientation's done.";
+  return { ok: (m) => !shut.has(baseMap(m)), say };
+}
+// Neu geöffnete Gebiete einmal ansagen (beim nächsten freien Blick auf die Karte). Alte Spielstände ab Tag 3 übernehmen den Stand still.
+function zoneNews(){
+  if (!S || busy || view !== 'map') return;
+  const n = zoneOpenCount(S), v = S.vars || {};
+  if (v.zone_open == null && S.day >= 3) { mutate(s => { s.vars.zone_open = n; }); return; }
+  const was = v.zone_open || 0; if (n <= was) return;
+  mutate(s => { s.vars.zone_open = n; });
+  const names = ZONE_STEPS.slice(was, n).map(z => z.name).join(' · ');
+  try { sfx('ping', .5); toast('up', n - was > 1 ? 'New areas open' : 'New area open', esc(names.charAt(0).toUpperCase() + names.slice(1))); } catch (e) {}
 }
 let zoneSaid = 0;
 function zoneBlocked(to, from){
@@ -731,7 +801,7 @@ async function initMap(){
       onTalk: (npc) => { if (DATA.followers[npc.id]) { if (view === 'map') { sfx('ui_prompt_open', .4); talkFollower(npc.id); } return; } const all = Object.entries(W.locations).flatMap(([lid, l]) => (l.objects || []).map(o => Object.assign({}, o, { at: lid }))); const o = all.find(x => x.id === npc.id); if (o && view === 'map') { sfx('ui_prompt_open', .4); talkTo(o); } },
     });
     CMAP.pause(true);
-    setInterval(() => { if (CMAP && S && CMAP.setTime) CMAP.setTime(mapPhase(S.minutes), view !== 'map'); if (CMAP && CMAP.relight) CMAP.relight(); if (view === 'map') { alertFrame ^= 1; refreshMapPeople(); } }, 500);
+    setInterval(() => { if (CMAP && S && CMAP.setTime) CMAP.setTime(mapPhase(S.minutes), view !== 'map'); if (CMAP && CMAP.relight) CMAP.relight(); if (view === 'map') { alertFrame ^= 1; refreshMapPeople(); zoneNews(); } }, 500);
   } catch (e) { console.warn('map failed', e); }
 }
 
@@ -883,7 +953,7 @@ function showPanel(title, html, cb){
 function openPanel(tab){
   unlockAudio(); sfx('ui_prompt_open', .35);
   const o = $('overlay'); o.hidden = false;
-  // Zwei getrennte Menüpunkte: People (dieses Fenster, ohne Reiter) und Deck/Collection (cards-ui.js, Reiter Deck | Collection).
+  // Zwei getrennte Menüpunkte: People (dieses Fenster, ohne Reiter) und Cards (cards-ui.js; im Spiel der Deck-Editor des Spiels).
   if (tab === 'deck' || tab === 'coll') {   // cards-ui.js ersetzt deckPanel durch sein eigenes Fenster; sonst die einfache Liste hier
     o.innerHTML = '<div><h2>' + (tab === 'coll' ? 'Your collection' : 'Your deck') + '</h2><div id="pbody"></div><p><button id="ovok">Close</button></p></div>';
     $('ovok').onclick = () => { o.hidden = true; o.innerHTML = ''; };
@@ -935,7 +1005,7 @@ function deckPanel(coll){
   const byType = {}; for (const c of R.main) { const t = (c.type || 'Other').replace(/\s*\(.*$/, ''); (byType[t] = byType[t] || []).push(c); }
   const own = (c) => coll ? ((S.collection && S.collection[c.name]) || 0) + c.n : c.n;
   const nMain = R.main.reduce((a, c) => a + c.n, 0), nPot = R.potions.reduce((a, c) => a + c.n, 0), nAb = R.heroes.reduce((a, h) => a + h.abilities.length, 0);
-  let h = coll ? '<div class="note">Everything you own. Cards you win in the story are added here.</div>' : '<div class="note">' + esc(R.name) + ' · ' + R.heroes.length + ' Heroes + ' + nAb + ' starting Abilities + ' + nMain + ' main deck + ' + nPot + ' potions = <b>' + (R.heroes.length + nAb + nMain + nPot) + ' cards</b></div><div class="note">The prize for winning the Wildcard Qualifier: a printed copy of your winning list, card for card. Every card is a Common.</div>';
+  let h = coll ? '<div class="note">Everything you own. Cards you win in the story are added here.</div>' : '<div class="note">' + esc(R.name) + ' · ' + R.heroes.length + ' Heroes + ' + nAb + ' starting Abilities + ' + nMain + ' main deck + ' + nPot + ' Potions = <b>' + (R.heroes.length + nAb + nMain + nPot) + ' cards</b></div><div class="note">The prize for winning the Wildcard Qualifier: a printed copy of your winning list, card for card. Every card is a Common.</div>';
   h += '<div class="hh">HEROES (' + R.heroes.length + ') AND STARTING ABILITIES (' + nAb + ')</div><div class="cl">' + R.heroes.map(x => '<button data-c="h:' + esc(x.name) + '"><span class="n">1</span><span>' + esc(x.name) + '<br><span class="note">' + esc(x.abilities.join(' + ')) + '</span></span></button>').join('') + '</div>';
   for (const [t, list] of Object.entries(byType)) h += '<div class="hh">' + esc(t.toUpperCase()) + ' (' + list.reduce((a, c) => a + c.n, 0) + ')</div><div class="cl">' + list.map(c => '<button data-c="m:' + esc(c.name) + '"><span class="n">' + own(c) + '</span><span>' + esc(c.name) + '</span></button>').join('') + '</div>';
   h += '<div class="hh">POTION DECK (' + nPot + ')</div><div class="cl">' + R.potions.map(c => '<button data-c="p:' + esc(c.name) + '"><span class="n">' + own(c) + '</span><span>' + esc(c.name) + '</span></button>').join('') + '</div><div class="eff" id="ceff">Click a card to read its text.</div>';
@@ -958,7 +1028,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
   const o = $('overlay'), ok = $('ovok'); if (o.hidden || !ok) return;
   e.preventDefault(); e.stopImmediatePropagation();
-  if ($('ppcP')) { o.hidden = true; o.innerHTML = ''; return; }   // Booster: „Back“ führte zur Sammlung; Escape schließt ganz (die Karten sind schon gebucht)
+  if ($('ppcP')) { o.hidden = true; o.innerHTML = ''; return; }   // Booster: „Back“ führt zu Pockets zurück; Escape schließt ganz (die Karten sind schon gebucht)
   ok.click();
 }, true);
 document.addEventListener('pointerdown', unlockAudio, { once: true });
@@ -989,6 +1059,15 @@ function askName(){
       + '<p style="margin:18px 0 0">' + esc(L.closing) + '</p>'
       + '<p style="margin:6px 0 0;font-size:21px"><b>' + esc(L.signature[0]) + '</b><br><span style="font-size:17px">' + esc(L.signature[1]) + '</span></p>'
       + '<p style="text-align:center;margin:20px -32px 0;padding:14px 0 18px;position:sticky;bottom:0;background:#f1e6c3;border-top:2px solid #c8a85a"><button id="pnOk" style="font:inherit;font-size:28px;padding:12px 56px">Start</button></p></div>';
+    // Der Brief blendet sich ein statt aufzuploppen: dasselbe 4×4-Bayer-Raster wie beim Ortswechsel (bgDissolve), nur
+    // rückwärts — Rasterzelle = Pixelgröße der Figuren, je Stufe zwei Bilder im 30-Hz-Takt (~1 s), harte Kanten, kein Alpha.
+    // Los geht es erst über askName.fadeIn(), wenn der Start den Kartenaufbau hinter sich hat (initMap blockiert sonst den
+    // Hauptfaden und verschluckt Raster-Stufen).
+    { const card = o.firstChild, s = Math.max(2, Math.round(pxScale(1))), sz = (4 * s) + 'px ' + (4 * s) + 'px';
+      const setM = (k) => { const u = 'url(' + dissolveMask(s, k) + ')'; card.style.webkitMaskImage = card.style.maskImage = u; card.style.webkitMaskSize = card.style.maskSize = sz; };
+      let k = 16; setM(k);
+      const step = () => { if (!card.isConnected) return; k -= 1; if (k <= 0) { card.style.webkitMaskImage = card.style.maskImage = ''; return; } setM(k); setTimeout(step, 66); };
+      let go = false; askName.fadeIn = () => { if (go) return; go = true; setTimeout(step, 66); }; setTimeout(askName.fadeIn, 4000); }
     const clean = (v, d) => (v || '').replace(/[<>&]/g, '').trim().slice(0, 14) || d;
     const go = () => { S.vars = S.vars || {}; S.vars.pn = clean($('pnIn').value, 'Rowan'); S.vars.pl = clean($('plIn').value, 'Vance'); S.flags.pn_set = true; save(); renderTop(); unlockAudio(); sfx('reveal', .5); o.hidden = true; o.innerHTML = ''; o.style.background = ''; res(); };
     $('pnOk').onclick = go; for (const id of ['pnIn', 'plIn']) $(id).addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
@@ -998,10 +1077,25 @@ function askName(){
 (async () => {
   // Spielfassung (?game=1): erst den Stand am Account abgleichen (academy/src/game-bridge.js gibt das Startsignal), höchstens 6 s.
   if (new URLSearchParams(location.search).has('game')) await new Promise(res => { window.ppAcademyBootGo = res; setTimeout(res, 6000); });
-  S = load() || newState(); renderTop(); $('bSnd').textContent = audioOn ? '♪ On' : '♪ Off';
-  setBg((W.locations[S.location] || {}).background); setView('conv'); await initMap();
-  setMusic((W.locations[S.location] || {}).music || 'ship');
-  if (!S.flags.pn_set && !(new URLSearchParams(location.search).has('nopn'))) await askName();
+  S = load() || newState();
+  // Neues Spiel: der Brief ist das Erste, was man sieht. Er geht auf, bevor Deck und Karte gebaut werden (das Overlay ist seit
+  // dem Laden schwarz, _head.html); sonst blitzte während initMap() kurz das Schiffsdeck auf.
+  const nameP = (!S.flags.pn_set && !(new URLSearchParams(location.search).has('nopn'))) ? askName() : null;
+  renderTop(); $('bSnd').textContent = audioOn ? '♪ On' : '♪ Off';
+  // Die Abblende steht schon, wenn Brief/Ladeblende weggehen: conversation() blendet dann nur noch auf, statt erst das
+  // fertige Schiffsdeck zu zeigen und davon abzublenden.
+  { const f = $('fade'); f.style.transition = 'none'; f.classList.add('on'); void f.offsetWidth; f.style.transition = ''; }
+  try {
+    setBg((W.locations[S.location] || {}).background); setView('conv'); await initMap();
+    // Geladener/fortgesetzter Stand: an die gespeicherte Stelle der Karte statt an den Eingang des Ortes
+    { const p = S.mapPos; if (CMAP && p && p.loc === S.location && CMAP.D && CMAP.D.maps && CMAP.D.maps[p.map]) pendingMapTo = [p.map, Math.floor(p.x / 16), Math.floor((p.y - 1) / 16)]; }
+    setMusic((W.locations[S.location] || {}).music || 'ship');
+  } finally {
+    // Laufender Spielstand: die schwarze Ladeblende weg, sobald die Szene steht (auch wenn der Aufbau scheitert).
+    const o = $('overlay'); if (!nameP && o && !o.firstChild) { o.hidden = true; o.style.background = ''; }
+    if (nameP && askName.fadeIn) askName.fadeIn();   // Kartenaufbau fertig: jetzt den Brief einblenden
+  }
+  if (nameP) await nameP;
   await conversation(async () => { const sc = arriveScene(); if (sc) await playScene(sc, true); }, []);
 })();
 </script>

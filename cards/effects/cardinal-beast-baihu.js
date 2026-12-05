@@ -9,6 +9,8 @@
 const { _checkCardinalWin, _setCardinalImmune } = require('./_cardinal-shared');
 
 module.exports = {
+  // Jungle Moat (`_jungle-shared.js`): das `onPlay` dieser Creature stempelt nur eine DAUERWIRKUNG und ist kein Einsatz-Effekt — Moat verschiebt es nicht auf den Tod.
+  moatIgnoriert: true,
   // ── CPU: Ziel-Intercept (Shield-of-Life-Klasse) ──────────────────
   // Cancellable Utility-Ziel ohne baseDamage fällt sonst auf den
   // Engine-Decline durch. Politik: Stun auf das stärkste GEGNER-Ziel (Held bevorzugt)
@@ -111,7 +113,7 @@ module.exports = {
         const applied = await engine.applyCreatureStatus(picked.cardInstance, 'stunned', {
           duration: 3, sourceOwner: pi, source: 'Cardinal Beast Baihu',
         });
-        if (applied) picked.cardInstance.counters._petrified = 1;
+        if (applied) picked.cardInstance.counters._petrified = 1;   // engine-direkt-ok: Begleitmarke NACH dem Engine-Tor (`applyCreatureStatus`), fällt mit dem Stun
       }
     }
 

@@ -390,8 +390,7 @@ module.exports = {
 
     // ── Anlegen ───────────────────────────────────────────────────
     const slot = zielZone.slotIdx;
-    if (!hostPs.supportZones[heroIdx]) hostPs.supportZones[heroIdx] = [[], [], []];
-    hostPs.supportZones[heroIdx][slot] = [gestaltName];
+    engine.zoneEinsetzen(hostPs, heroIdx, slot, gestaltName, { ersetzen: true });
     const eqInst = engine._trackCard(gestaltName, hs, 'support', heroIdx, slot);
     if (eqInst) {
       // Styx 28.9.: gehoert dem Kontrolleur — Ablage beim Abfallen dorthin.

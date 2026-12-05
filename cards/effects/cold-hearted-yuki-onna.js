@@ -120,7 +120,7 @@ module.exports = {
       if (n >= 4 && !gs.result) {
         feinde = gegnerZiele(engine, oi).filter(z => istGefroren(engine, z));
         eisblockAnimation(engine, feinde);
-        for (const z of feinde) frostVerlaengern(engine, z, 2);
+        for (const z of feinde) await frostVerlaengern(engine, z, 2, { sourceOwner: pi, source: ctx.card || { name: CARD_NAME, owner: pi } });
         engine.log('yuki_onna_extend', { player: gs.players[pi]?.username, targets: feinde.length });
         engine.sync();
         await engine._delay(300);

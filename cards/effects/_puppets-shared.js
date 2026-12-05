@@ -321,7 +321,7 @@ async function swapPuppetTokens(engine, pi, heroIdx, toHeroName) {
       const zone = ps.supportZones?.[heroIdx]?.[slot];
       if (Array.isArray(zone)) {
         const at = zone.indexOf(old.name);
-        if (at >= 0) zone[at] = neu; else zone[0] = neu;
+        if (at >= 0) zone[at] = neu; else zone[0] = neu;   // engine-direkt-ok: Puppet-Tausch am Platz — Name der eigenen, eben ersetzten Instanz (Engine-Bewegung gibt es dafür nicht; `cannotChangeSupportZone`)
       }
       engine._untrackCard(old.id);
       const inst = engine._trackCard(neu, pi, ZONES.SUPPORT, heroIdx, slot);
@@ -329,7 +329,7 @@ async function swapPuppetTokens(engine, pi, heroIdx, toHeroName) {
       // Persistente Counter mitnehmen (Preserve/Luck ueberleben den Tausch).
       if (inst) {
         for (const k of PERSISTENT_COUNTERS) {
-          if (old.counters?.[k]) inst.counters[k] = old.counters[k];
+          if (old.counters?.[k]) inst.counters[k] = old.counters[k];   // engine-direkt-ok: eigene Zähler (Preserve/Luck) auf die Nachfolge-Instanz übertragen
         }
       }
       engine.log('puppet_token_swapped', {

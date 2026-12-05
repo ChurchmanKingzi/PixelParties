@@ -63,16 +63,8 @@ function tryMarkUsed(engine, pi) {
 
 async function tryMillCuteCat(engine, pi) {
   if (!tryMarkUsed(engine, pi)) return;
-  await engine.actionMillCards(pi, MILL_AMOUNT, {
-    source: CARD_NAME,
-    selfInflicted: true,
-    // Als Ruling (Demo vs Cute Commando): die gemillten Karten fliegen
-    // NACHEINANDER Deck → Bildschirmmitte (Flip, kurzer Hold) →
-    // Discard — Chaos-Magic-Prozedere, nur schneller (Engine-Default
-    // MILL_CENTER_REVEAL_MS statt 2000 ms). Vorher gingen alle
-    // gleichzeitig direkt Deck → Discard.
-    centerReveal: true,
-  });
+  // Self-Mill-Prozedere der Engine (Vorbild für alle Self-Mills): nacheinander Deck → Bildschirmmitte → Ablage, je Karte ein Klang.
+  await engine.actionSelfMill(pi, MILL_AMOUNT, { source: CARD_NAME });
 }
 
 module.exports = {
@@ -183,6 +175,7 @@ module.exports = {
     onMill: async (ctx) => {
       if (!Array.isArray(ctx.milledCards) || !ctx.milledCards.includes(CARD_NAME)) return;
       if (ctx.playerIdx == null) return;
+      if (ctx.deleteMode) return;   // aus dem Deck GELÖSCHT (Heart of Cards, Chaos Magic, Third Circle, `deleteFromPile` …): nicht „sent to the discard pile"
       if (ctx._engine._wurzelAktiv?.()) return;   // R-15: The Root of all Evil löscht die gemillte Katze statt sie abzulegen — nicht „sent to the discard pile"
       await tryMillCuteCat(ctx._engine, ctx.playerIdx);
     },

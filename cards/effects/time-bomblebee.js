@@ -39,10 +39,11 @@ const ANIM_TICK       = 'bomblebee_tick';
 const ANIM_DETONATE   = 'bomblebee_detonate';
 
 function setCharged(inst, charged) {
+  // engine-direkt-ok: Selbstwirkung — eigener Schutz der Kreatur, solange sie Bomb Counter trägt
   if (charged) {
     inst.counters._damageDestroyImmune = true;
   } else {
-    delete inst.counters._damageDestroyImmune;
+    delete inst.counters._damageDestroyImmune;   // engine-direkt-ok: Selbstwirkung endet (keine Bomb Counter mehr)
   }
 }
 

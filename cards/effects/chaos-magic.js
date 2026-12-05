@@ -96,6 +96,7 @@ module.exports = {
       const resolved = ps._spellsResolvedThisGame;
       let found = null;
       let revealedCount = 0;
+      const ausDeckGeloescht = [];
 
       while (revealedCount < MAX_REVEALS && (ps.mainDeck || []).length > 0) {
         const name = ps.mainDeck[0];
@@ -121,17 +122,21 @@ module.exports = {
         // Move the revealed card from the deck to the deleted pile.
         // v1397: Entnahme über die Stapel-Schicht (Deckkopf-Sicht inklusive).
         engine.takeFromPileSync(ps, 'deck', 0, { source: 'Chaos Magic' });
-        if (!ps.deletedPile) ps.deletedPile = [];
-        ps.deletedPile.push(name);
+        engine.legeInStapel(ps, 'deleted', name);
         revealedCount++;
         engine.log('chaos_magic_reveal', { player: ps.username, card: name, n: revealedCount, qualifies });
         engine.sync();
+        ausDeckGeloescht.push(name);
 
         if (qualifies) {
           found = name;
           break;
         }
       }
+
+      // Ruling 2.12.2026: „Delete all cards revealed" — aus dem Deck gelöscht; meldet sich (nach dem Aufdecken, damit z. B. das Ziehen von Mystery Box
+      // die Aufdeck-Reihe nicht stört) wie jedes Löschen aus dem Deck.
+      if (ausDeckGeloescht.length) await engine.meldeDeckGeloescht(pi, ausDeckGeloescht, { source: CARD_NAME });
 
       if (found) {
         engine.log('chaos_magic_become', { player: ps.username, spell: found });

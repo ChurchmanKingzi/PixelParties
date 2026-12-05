@@ -30,6 +30,8 @@ const GC_ERZWINGEN_AB_BYTES = (() => {
 })();
 const deckProfile = require('./_deck-profile');
 const KreaturenBilanz = require('./_kreaturen-bilanz');
+// Deck-/Archetyp-Leitplanken (harte Spielplan-Regeln ganzer Decks, z. B. Guardian Beasts) — siehe `_cpu-leitplanken.js`.
+const Leitplanken = require('./_cpu-leitplanken');
 
 // Small pauses between CPU actions / phase advances so a human spectator
 // can actually follow the sequence. Kept deliberately modest — longer
@@ -580,7 +582,7 @@ async function runCpuTurn(engine, helpers) {
     if (_forceCard) {
       engine._debugCpuTurnsTaken = (engine._debugCpuTurnsTaken || 0) + 1;
       if (engine._debugCpuTurnsTaken === 2 && !ps.hand.includes(_forceCard)) {
-        ps.hand.push(_forceCard);
+        ps.hand.push(_forceCard);   // engine-direkt-ok: Debug-Szenario-Aufbau (CPU-Testbrett)
         try { engine._trackCard(_forceCard, cpuIdx, 'hand'); } catch {}
         cpuLog(`[DEBUG] force-added "${_forceCard}" to CPU hand (CPU turn #2)`);
         engine.sync();
@@ -598,7 +600,7 @@ async function runCpuTurn(engine, helpers) {
           for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
             if (!ps.heroes[hi]?.name) continue;
             ps.abilityZones[hi] = ps.abilityZones[hi] || [];
-            ps.abilityZones[hi][0] = ['Summoning Magic', 'Summoning Magic', 'Summoning Magic'];
+            ps.abilityZones[hi][0] = ['Summoning Magic', 'Summoning Magic', 'Summoning Magic'];   // engine-direkt-ok: Debug-Szenario-Aufbau (CPU-Testbrett)
           }
           cpuLog('[DEBUG] Szenario summonLv3: ALLE Helden → Summoning Magic Lv3');
         }
@@ -606,11 +608,11 @@ async function runCpuTurn(engine, helpers) {
           const h0 = ps.heroes?.[0];
           if (h0?.name) {
             h0.statuses = h0.statuses || {};
-            h0.statuses.poisoned = { stacks: 2, appliedTurn: Math.max(1, gs.turn - 2) };
+            h0.statuses.poisoned = { stacks: 2, appliedTurn: Math.max(1, gs.turn - 2) };   // engine-direkt-ok: Debug-Szenario der CPU (Testaufbau, keine Kartenwirkung)
             cpuLog('[DEBUG] Szenario status: Held 0 → 2 alte Poison-Stacks');
           }
         }
-        if (scen.includes('gold')) { ps.gold = 30; cpuLog('[DEBUG] Szenario gold: 30'); }
+        if (scen.includes('gold')) { ps.gold = 30; cpuLog('[DEBUG] Szenario gold: 30'); }   // engine-direkt-ok: Debug-Szenario-Aufbau (CPU-Testbrett)
         // school:NAME:LEVEL — beliebige Schule/Ability auf allen Helden
         for (const sc of scen) {
           const m = sc.match(/^school:(.+):(\d+)$/);
@@ -619,7 +621,7 @@ async function runCpuTurn(engine, helpers) {
           for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
             if (!ps.heroes[hi]?.name) continue;
             ps.abilityZones[hi] = ps.abilityZones[hi] || [];
-            ps.abilityZones[hi][1] = Array(parseInt(m[2], 10)).fill(m[1]);
+            ps.abilityZones[hi][1] = Array(parseInt(m[2], 10)).fill(m[1]);   // engine-direkt-ok: Debug-Szenario-Aufbau (CPU-Testbrett)
           }
           cpuLog(`[DEBUG] Szenario school: alle Helden → ${m[1]} Lv${m[2]}`);
         }
@@ -997,6 +999,7 @@ async function runActionPhase(engine, helpers) {
           catch { _veto = false; }
           if (_veto) continue;
         }
+        if (Leitplanken.veto(engine, cpuIdx, { art: 'karte', cardName, cardType: cd.cardType, heroIdx, zusatz: false })) continue;
       }
       // `casterAtk` is the casting hero's CURRENT atk stat — used by the
       // candidate-ranking tiebreak so Attack candidates that score
@@ -1866,11 +1869,19 @@ async function activateHeroEffects(engine, helpers) {
     pickCsEvoBefore = null;
     pickCsHeroIdx = -1;
     let pickHc = null;      // Held-als-Kreatur-Kanal (Form 9): die Entscheidung des gewaehlten Helden
-    for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
+    // Deck-Leitplanke: Helden mit Vorrang zuerst (Cute Annoyance Mini holt Cute Bird, bevor Heinz die Hand umbaut); sonst Sitzreihenfolge.
+    const heldReihe = (ps.heroes || []).map((_, i) => i);
+    if (!engine._inMctsSim) {
+      const vr = heldReihe.map(i => (ps.heroes[i]?.name ? Leitplanken.vorrang(engine, cpuIdx, { art: 'heldEffekt', cardName: ps.heroes[i].name, heroIdx: i }) : 0));
+      heldReihe.sort((a, b) => (vr[b] - vr[a]) || (a - b));
+    }
+    for (const hi of heldReihe) {
       const hero = ps.heroes[hi];
       if (!hero?.name || hero.hp <= 0) continue;
       if (hero.statuses?.frozen || hero.statuses?.stunned || hero.statuses?.negated) continue;
       if (tried.has(hi)) continue;
+      // Deck-Leitplanke: „jetzt nicht" (Mao erst nach dem Füllen, Cooldin beendet den Zug erst zuletzt). Nicht in `tried`.
+      if (Leitplanken.veto(engine, cpuIdx, { art: 'heldEffekt', cardName: hero.name, heroIdx: hi })) continue;
       // Mumie (Al, 28.10.): der Mummy-Token ersetzt den Effekt JEDES Helden — die CPU bewertet dann seinen Effekt statt des eigenen
       // (Gegenstueck zu `getActiveHeroEffects` / `doActivateHeroEffect`).
       const mumieInst = engine.cardInstances.find(c => c.owner === cpuIdx && c.zone === 'support' && c.heroIdx === hi && c.name === 'Mummy Token');
@@ -2295,6 +2306,8 @@ async function activateFreeAbilities(engine, helpers) {
         if (!script?.freeActivation || !script.onFreeActivate) continue;
         const hoptKey = `free-ability:${abilityName}:${cpuIdx}`;
         if (gs.hoptUsed?.[hoptKey] === gs.turn) continue;
+        // Deck-Leitplanke: „jetzt nicht" (z. B. Occultism opfert erst, wenn Elven Leader gefeuert hat). Nicht in `tried`.
+        if (Leitplanken.veto(engine, cpuIdx, { art: 'faehigkeit', cardName: abilityName, heroIdx: hi })) continue;
         // Harte CPU-Restriktion (Als Ruling): Draw-Aktivierungen wie
         // Alchemy NIEMALS unter Hand- oder Draw-Lock zünden — der
         // Zieh-Teil fizzlet (actionDrawFromPotionDeck liefert []), das
@@ -2534,7 +2547,11 @@ async function activateCreatureEffects(engine, helpers) {
           }
         }
 
-        pick = { heroIdx: hi, zoneSlot: zi, cardName, instId: inst.id, key };
+        // Deck-Leitplanke: „jetzt nicht" (z. B. erst füllen, dann zahlen). Bewusst NICHT in `tried` — sobald
+        // die Lage sich ändert (Ma hat gefüllt), ist der Effekt im nächsten Durchlauf dieser Schleife wieder dran.
+        if (Leitplanken.veto(engine, cpuIdx, { art: 'kreaturEffekt', cardName, heroIdx: hi, inst })) continue;
+
+        pick = { heroIdx: hi, zoneSlot: zi, cardName, instId: inst.id, key, inst };
         break;
       }
       if (pick) break;
@@ -2570,9 +2587,12 @@ async function activateCreatureEffects(engine, helpers) {
       ? (() => { try { return !!pickScript.cpuMeta.alwaysCommit(engine, cpuIdx, CPU_META_HELPERS); } catch { return false; } })()
       : !!pickScript?.cpuMeta?.alwaysCommit);
     const pickEvalThroughTurnEnd = !!pickScript?.cpuMeta?.evaluateThroughTurnEnd;
+    const pickLpVorrang = pick.inst
+      ? Leitplanken.vorrang(engine, cpuIdx, { art: 'kreaturEffekt', cardName: pick.cardName, heroIdx: pick.heroIdx, inst: pick.inst }) > 0
+      : false;
     const committed = await mctsGatedActivation(engine, helpers, `creature-effect ${pick.cardName}`,
       () => helpers.doActivateCreatureEffect(helpers.room, cpuIdx, { heroIdx: pick.heroIdx, zoneSlot: pick.zoneSlot, ...(pick.charmedOwner != null ? { charmedOwner: pick.charmedOwner, instId: pick.instId } : {}) }),
-      { alwaysCommit: pickAlwaysCommit, evaluateThroughTurnEnd: pickEvalThroughTurnEnd });
+      { alwaysCommit: pickAlwaysCommit || pickLpVorrang, evaluateThroughTurnEnd: pickEvalThroughTurnEnd });
     // Hat sie GEFEUERT? Das meldet der Server jetzt direkt, statt dass
     // wir es aus der Sperre ableiten. Karten mit mehreren Nutzungen pro
     // Runde lassen die Sperre bewusst offen — die alte Ableitung las
@@ -2641,10 +2661,10 @@ function detectDiscardSensitiveSummon(script, engine, pi) {
   // reader sees the original state immediately after.
   const origDiscard = ps.discardPile;
   const probedDiscard = ['__cpu-probe__', ...(origDiscard || [])];
-  ps.discardPile = probedDiscard;
+  ps.discardPile = probedDiscard;   // engine-direkt-ok: CPU-Bewertung — Simulation/Was-wäre-wenn, sofort zurückgesetzt bzw. lokale Kopie
   let afterRes = true;
   try { afterRes = !!script.canSummon(ctx); } catch { afterRes = true; }
-  ps.discardPile = origDiscard;
+  ps.discardPile = origDiscard;   // engine-direkt-ok: CPU-Bewertung — Simulation/Was-wäre-wenn, sofort zurückgesetzt bzw. lokale Kopie
   return beforeRes && !afterRes;
 }
 
@@ -2822,6 +2842,7 @@ async function playArtifacts(engine, helpers) {
           const cd = cardDB[cardName];
           if (!cd || cd.cardType !== 'Artifact' || (cd.cost || 0) <= 0) continue;
           if (loadCardEffect(cardName)?.manualGoldCost) continue;
+          if (Leitplanken.veto(engine, cpuIdx, { art: 'artefakt', cardName })) continue;
           const plan = planArtifactPlay(engine, cpuIdx, cardName, handIdx, cd);
           if (plan && (!best || (cd.cost || 0) > best.cost)) best = { plan, cost: cd.cost || 0 };
         }
@@ -2846,6 +2867,8 @@ async function playArtifacts(engine, helpers) {
       if (tried.has(cardName)) continue;
       const cd = cardDB[cardName];
       if (!cd || cd.cardType !== 'Artifact') continue;
+      const _lpVeto = Leitplanken.veto(engine, cpuIdx, { art: 'artefakt', cardName });
+      if (_lpVeto) { if (!engine._inMctsSim) cpuLog(`      ⏸ artifact "${cardName}" — Leitplanke ${_lpVeto}: jetzt nicht`); continue; }
       const plan = planArtifactPlay(engine, cpuIdx, cardName, handIdx, cd);
       if (plan) { pick = plan; break; }
     }
@@ -3295,6 +3318,8 @@ async function playPotions(engine, helpers) {
       if (tried.has(cardName)) continue;
       const cd = cardDB[cardName];
       if (!cd || cd.cardType !== 'Potion') continue;
+      // Deck-Leitplanke: „jetzt nicht" (z. B. Zieh-Tränke, wenn das eigene Deck schon dünn ist). Nicht in `tried`.
+      if (Leitplanken.veto(engine, cpuIdx, { art: 'trank', cardName })) continue;
       if (isPotionPlayable(engine, cpuIdx, cardName)) {
         pick = { cardName, handIdx };
         break;
@@ -4029,6 +4054,8 @@ async function fireAdditionalActions(engine, helpers) {
             catch { _veto = false; }
             if (_veto) { swapDiag(engine, `summon:karten-veto:${cardName}`); continue; }
           }
+          const _lpVeto = Leitplanken.veto(engine, cpuIdx, { art: 'karte', cardName, cardType: ct, heroIdx: hi, zusatz: true });
+          if (_lpVeto) { swapDiag(engine, `summon:leitplanke-veto:${_lpVeto}:${cardName}`); continue; }
         }
         heroIdx = hi;
         break;
@@ -5255,11 +5282,11 @@ function scoreSpellLevelReducerUnlock(engine, pi, heroIdx, cardName, script, abZ
   const simZones = abZones.map(slot => (slot ? slot.slice() : []));
   let placed = false;
   for (const slot of simZones) {
-    if (slot.length > 0 && slot[0] === cardName && slot.length < 3) { slot.push(cardName); placed = true; break; }
+    if (slot.length > 0 && slot[0] === cardName && slot.length < 3) { slot.push(cardName); placed = true; break; }   // engine-direkt-ok: CPU-Bewertung — Simulation/Was-wäre-wenn, sofort zurückgesetzt bzw. lokale Kopie
   }
   if (!placed) {
     for (const slot of simZones) {
-      if (slot.length === 0) { slot.push(cardName); placed = true; break; }
+      if (slot.length === 0) { slot.push(cardName); placed = true; break; }   // engine-direkt-ok: CPU-Bewertung — Simulation/Was-wäre-wenn, sofort zurückgesetzt bzw. lokale Kopie
     }
   }
   if (!placed) return 0;
@@ -6504,7 +6531,7 @@ function mctsEnumerateGenericAlternatives(engine, promptData, cpuIdxForBias) {
       const script = sourceName ? loadCardEffect(sourceName) : null;
       if (script?.cpuMeta?.preferOpponentSupportZone && cpuIdxForBias != null) {
         const oppIdx = cpuIdxForBias === 0 ? 1 : 0;
-        zones.sort((a, b) => {
+        zones.sort((a, b) => {   // engine-direkt-ok: CPU-Bewertung — Simulation/Was-wäre-wenn, sofort zurückgesetzt bzw. lokale Kopie
           const aOpp = a.ownerIdx === oppIdx ? 0 : 1;
           const bOpp = b.ownerIdx === oppIdx ? 0 : 1;
           return aOpp - bOpp;
@@ -6927,7 +6954,7 @@ function installCpuBrain(engine) {
     // Der Plan-Eintrag wurde oben bereits konsumiert und bleibt es auch
     // — sonst verschöbe sich die Zuordnung aller folgenden Einträge.
     // Nur der WERT wird verworfen, damit die Karten-Antwort greift.
-    if (scriptedValue != null && promptHasPinnedAnswer(promptData)) {
+    if (scriptedValue != null && (promptHasPinnedAnswer(promptData) || Leitplanken.beansprucht(engine, playerIdx, promptData))) {
       scriptedValue = null;
       swapDiag(engine, 'startpick:vorfahrt-vor-plan');
     }
@@ -6963,7 +6990,7 @@ function installCpuBrain(engine) {
       noteRepeat(engine, promptData.type, promptData.title,
         (promptData.cards || promptData.options || []).length, picked, playerIdx);
       if (Array.isArray(engine._mctsTargetRecord) && mctsIsBranchableGeneric(promptData)
-        && !promptHasPinnedAnswer(promptData)) {
+        && !promptHasPinnedAnswer(promptData) && !Leitplanken.beansprucht(engine, playerIdx, promptData)) {
         mctsRecordPush(engine, {
           kind: `generic:${promptData.type}`,
           title: promptData.title,
@@ -7096,6 +7123,11 @@ function installCpuBrain(engine) {
           console.error('[CPU brain] abilityCostPick threw:', err.message);
         }
       }
+      // Deck-Leitplanke (z. B. „eigenen Cute Bird töten, damit Cute Phoenix kommt") — vor der Karte und dem MCTS-Plan.
+      if (cardPick === undefined) {
+        const _lp = Leitplanken.ziel(engine, playerIdx, { validTargets, config });
+        if (_lp !== undefined) cardPick = _lp;
+      }
       if (cardPick === undefined && config.title) {
         const _sc = loadCardEffect(config.source || config.title);
         if (_sc?.cpuResponse) {
@@ -7163,6 +7195,19 @@ function installCpuBrain(engine) {
       }
       let picked = (cardPick !== undefined) ? cardPick
         : (scriptedPick || areaPick || priorPick || engine._getCpuTargetResponse(validTargets, config, playerIdx));
+      // Schaden auf „bis zu N" Gegner (Al 5.12.: Ghuanjun-CPU traf mit Whirlwind Strike nur EINEN von drei Helden): Prior
+      // (`targetPickDecision` liefert nur ein Ziel) und MCTS-Plan (Einzelziel-Varianten `ids: [alt.id]`) setzen bei
+      // Mehrfachwahl oft nur EIN Ziel; `korrigiereZielAuswahl` füllt nur bis `minRequired` auf. Liegt die gewählte
+      // Teilmenge ganz auf der Gegnerseite, wird sie mit den Gegnerzielen des Standard-Pickers bis zu dessen Anzahl
+      // ergänzt — die Wahl des Priors/Plans bleibt vorn, gekürzt wird nur, wo der Picker selbst weniger nähme.
+      if (cardPick === undefined && (scriptedPick || priorPick) && picked === (scriptedPick || priorPick)) {
+        picked = fuelleSchadensMehrfachwahlAuf(engine, validTargets, config, playerIdx, picked);
+      }
+      // Deck-Leitplanke: die fertige Wahl nachjustieren (erzwungene Wahl eigener Ziele: den eigenen Cute Bird hineinnehmen).
+      {
+        const _lpA = Leitplanken.zielAnpassen(engine, playerIdx, { validTargets, config }, picked);
+        if (_lpA !== undefined) picked = _lpA;
+      }
       // Dieselben Picker-Regeln wie für einen Klick im Client (`korrigiereZielAuswahl`: Ober- UND Untergrenzen `maxTotal`/`minRequired`, `maxPerType` …). Dieser Wrapper kehrt für die CPU
       // zurück, ohne `promptEffectTarget` der Engine (samt `_zielwahlAbschliessen`) je zu erreichen; Prior, MCTS-Plan und Bereichs-Wahl liefern aber oft EIN Ziel. Gathering Storm („the opponent
       // chooses 3 targets", `minRequired: 3`) traf deshalb nur das eine gelernte Ziel (Kit), solange die CPU der Wählende war.
@@ -7325,6 +7370,36 @@ function targetDamageMultiplier(engine, target) {
     }
     return m;
   } catch { return 1; }
+}
+
+// Ergänzt eine zu kleine CPU-Zielwahl für Schaden auf „bis zu N" Gegnerziele (Whirlwind Strike, Pyroblast …) um die
+// Gegnerziele des Standard-Pickers (`cpuPickTargets` über `engine._getCpuTargetResponse`). Unverändert bleibt sie bei
+// Heilung, ohne Schaden, bei Einzelwahl, wenn sie eigene Ziele enthält oder der Picker selbst nicht mehr Ziele nähme.
+function fuelleSchadensMehrfachwahlAuf(engine, validTargets, config, playerIdx, picked) {
+  try {
+    if (!Array.isArray(picked) || picked.length === 0 || config?.isHealing) return picked;
+    const dealsDamage = config?.dealsDamage === false ? false : (
+      (typeof config?.baseDamage === 'number' && config.baseDamage > 0)
+      || (!!config?.damageType && config.damageType !== 'status' && config.damageType !== 'none'));
+    if (!dealsDamage) return picked;
+    const maxSel = config.maxTotal ?? config.max ?? 1;
+    if (!(maxSel > picked.length)) return picked;
+    const byId = (id) => (validTargets || []).find(t => t && t.id === id);
+    const gegner = (t) => !!t && t.owner != null && t.owner !== playerIdx;
+    if (!picked.every(id => gegner(byId(id)))) return picked;   // eigene Ziele: bewusste Wahl (Kettenfutter u. ä.)
+    const standard = engine._getCpuTargetResponse(validTargets, config, playerIdx);
+    if (!Array.isArray(standard) || standard.length <= picked.length) return picked;
+    const res = [...picked];
+    for (const id of standard) {
+      if (res.length >= Math.min(maxSel, standard.length)) break;
+      if (res.includes(id) || !gegner(byId(id))) continue;
+      res.push(id);
+    }
+    return res;
+  } catch (err) {
+    console.error('[CPU brain] fuelleSchadensMehrfachwahlAuf threw:', err.message);
+    return picked;
+  }
 }
 
 function cpuPickTargets(engine, validTargets, config, promptedPlayerIdx) {
@@ -8051,6 +8126,13 @@ function cpuGenericChoice(engine, promptData, promptedPlayerIdx) {
   if (type === 'optionPicker' && promptData._cpuOptionId != null
       && (promptData.options || []).some(o => String(o.id) === String(promptData._cpuOptionId))) {
     return { optionId: String(promptData._cpuOptionId) };
+  }
+
+  // Deck-Leitplanken (`_cpu-leitplanken.js`) vor dem Karten-Override: die Regel des ganzen Decks (z. B. „Löschkosten
+  // aus der eigenen Ablage zuerst") steht über der Einzelkarte. Nicht bei Gerrymander (dann wählen wir FÜR den Gegner).
+  if (!promptData._gerryRewritten) {
+    const lp = Leitplanken.antwort(engine, cpuIdx, promptData);
+    if (lp !== undefined) return lp;
   }
 
   // Per-card override wins over the generic brain. Card authors export
@@ -8790,10 +8872,10 @@ function cpuGenericChoice(engine, promptData, promptedPlayerIdx) {
       let verlust = verlustJeName.get(name);
       if (verlust === undefined) {
         const removed = ps.hand[idx];
-        ps.hand.splice(idx, 1);
+        ps.hand.splice(idx, 1);   // engine-direkt-ok: CPU-Bewertung — Simulation/Was-wäre-wenn, sofort zurückgesetzt bzw. lokale Kopie
         let scoreWithout = baseScore;
         try { scoreWithout = evaluateState(engine, cpuIdx); } catch {}
-        ps.hand.splice(idx, 0, removed);
+        ps.hand.splice(idx, 0, removed);   // engine-direkt-ok: CPU-Bewertung — Simulation/Was-wäre-wenn, sofort zurückgesetzt bzw. lokale Kopie
         verlust = Math.max(0, baseScore - scoreWithout);
         verlustJeName.set(name, verlust);
       }
@@ -8921,6 +9003,9 @@ function cpuGenericChoice(engine, promptData, promptedPlayerIdx) {
       else if (copiesLeft === 2) value += 25;
       // Ascended Hero cards are critical win-condition pieces
       if (cd?.cardType === 'Ascended Hero') value += 200;
+      // Deck-Leitplanke: Abwurf-Zuschlag (Karten mit Abwurf-Effekt zuerst, Skull Necklace für den eigenen Cute Bird aufheben …).
+      // Ein Zuschlag auf den statischen Teil — die Untergrenze `lb` bleibt gültig, der gelernte Evaluator-Verlust zählt weiter mit.
+      value += Leitplanken.abwurfWert(engine, cpuIdx, name, promptData);
       // ★ 25.10. (Explosion Toss): eine Hand-Reaktion, die genau auf den Effekt wartet, dessen KOSTE dieser Abwurf ist (Hot Skull Potato → Explosion Toss), nicht als Kosten verheizen.
       // `cpuMeta.keepOnDiscardFor`: Namen der Quellen, bei denen die Karte auf der Hand bleiben soll.
       let keep = 0;
@@ -8942,12 +9027,12 @@ function cpuGenericChoice(engine, promptData, promptedPlayerIdx) {
       // burning Spells. Mirror the move via splice + push, then
       // restore both halves afterwards.
       const removed = ps.hand[c.idx];
-      ps.hand.splice(c.idx, 1);
-      ps.discardPile.push(removed);
+      ps.hand.splice(c.idx, 1);   // engine-direkt-ok: CPU-Bewertung — Simulation/Was-wäre-wenn, sofort zurückgesetzt bzw. lokale Kopie
+      ps.discardPile.push(removed);   // engine-direkt-ok: CPU-Bewertung — Simulation/Was-wäre-wenn, sofort zurückgesetzt bzw. lokale Kopie
       let scoreWithout = baseScore;
       try { scoreWithout = evaluateState(engine, cpuIdx); } catch {}
-      ps.discardPile.pop();
-      ps.hand.splice(c.idx, 0, removed);
+      ps.discardPile.pop();   // engine-direkt-ok: CPU-Bewertung — Simulation/Was-wäre-wenn, sofort zurückgesetzt bzw. lokale Kopie
+      ps.hand.splice(c.idx, 0, removed);   // engine-direkt-ok: CPU-Bewertung — Simulation/Was-wäre-wenn, sofort zurückgesetzt bzw. lokale Kopie
       return (c.stat + Math.max(0, baseScore - scoreWithout)) + c.keep;
     };
     let pick;
@@ -9168,10 +9253,10 @@ function simulateDamageTargetScore(engine, target, damage, ownerIdx) {
     const h = gs.players[target.owner]?.heroes?.[target.heroIdx];
     if (!h || h.hp <= 0) return null;
     const before = h.hp;
-    h.hp = Math.max(0, h.hp - damage);
+    h.hp = Math.max(0, h.hp - damage);   // engine-direkt-ok: CPU-Simulation am Zustand, sofort zurückgesetzt
     let score = null;
     try { score = evalState(ownerIdx); } catch {}
-    h.hp = before;
+    h.hp = before;   // engine-direkt-ok: CPU-Simulation: Rücksetzen
     return score;
   }
   if (target.type === 'creature' || target.type === 'equip') {
@@ -9200,14 +9285,14 @@ function simulateDamageTargetScore(engine, target, damage, ownerIdx) {
     if (!ps?.supportZones?.[heroIdx]) return null;
     const slotBefore = [...(ps.supportZones[heroIdx][slotIdx] || [])];
     const zoneBefore = inst.zone;
-    ps.supportZones[heroIdx][slotIdx] = [];
-    ps.discardPile.push(inst.name);
+    ps.supportZones[heroIdx][slotIdx] = [];   // engine-direkt-ok: CPU-Bewertung — Simulation/Was-wäre-wenn, sofort zurückgesetzt bzw. lokale Kopie
+    ps.discardPile.push(inst.name);   // engine-direkt-ok: CPU-Bewertung — Simulation/Was-wäre-wenn, sofort zurückgesetzt bzw. lokale Kopie
     inst.zone = 'discard';
     let score = null;
     try { score = evalState(ownerIdx); } catch {}
     inst.zone = zoneBefore;
-    ps.discardPile.pop();
-    ps.supportZones[heroIdx][slotIdx] = slotBefore;
+    ps.discardPile.pop();   // engine-direkt-ok: CPU-Bewertung — Simulation/Was-wäre-wenn, sofort zurückgesetzt bzw. lokale Kopie
+    ps.supportZones[heroIdx][slotIdx] = slotBefore;   // engine-direkt-ok: CPU-Bewertung — Simulation/Was-wäre-wenn, sofort zurückgesetzt bzw. lokale Kopie
     return score;
   }
   return null;
@@ -9365,16 +9450,18 @@ async function cpuDryRun(engine, fn) {
 // (Self-Play) ist KEIN Rollout und spielt die Regeln mit.
 async function cpuForcePlay(engine, pi, cardName, heroIdx) {
   if (engine._inMctsSim || !cardName) return 0;
+  // Deck-Leitplanke (z. B. „Guardian Beasts immer beschwören, solange die Ablage leer ist") — wie eine Karten-Regel.
+  const lp = Leitplanken.vorrang(engine, pi, { art: 'karte', cardName, heroIdx });
   const fn = loadCardEffect(cardName)?.cpuMeta?.forcePlay;
-  if (typeof fn !== 'function') return 0;
+  if (typeof fn !== 'function') return lp;
   try {
     // `await`: eine Karte darf den Trockenlauf (`helpers.dryRun`) nutzen und ein Promise liefern.
     const v = await fn(engine, pi, heroIdx, CPU_META_HELPERS);
-    if (v === true) return 1;
-    return (Number.isFinite(v) && v > 0) ? v : 0;
+    if (v === true) return Math.max(1, lp);
+    return Math.max(lp, (Number.isFinite(v) && v > 0) ? v : 0);
   } catch (err) {
     console.error(`[cpu] cpuMeta.forcePlay ${cardName} threw:`, err.message);
-    return 0;
+    return lp;
   }
 }
 
@@ -9387,6 +9474,7 @@ async function cpuForcePlay(engine, pi, cardName, heroIdx) {
 async function cpuForcePlayHero(engine, pi, hero, heroIdx) {
   if (!hero?.name) return 0;
   let best = await cpuForcePlay(engine, pi, hero.name, heroIdx);
+  if (!engine._inMctsSim) best = Math.max(best, Leitplanken.vorrang(engine, pi, { art: 'heldEffekt', cardName: hero.name, heroIdx }));
   for (const n of (Array.isArray(hero.gainedEffectNames) ? hero.gainedEffectNames : [])) {
     best = Math.max(best, await cpuForcePlay(engine, pi, n, heroIdx));
   }
@@ -10972,13 +11060,13 @@ function deadHeroCouldCastWithReviveInHand(engine, pi, cd) {
     const hero = ps.heroes[hi];
     if (!hero?.name || (hero.hp ?? 0) > 0) continue;
     const savedHp = hero.hp;
-    hero.hp = 100;
+    hero.hp = 100;   // engine-direkt-ok: CPU-Probe am Zustand, im finally zurückgesetzt
     let ok = false;
     try {
       // Der Zustand ist hier vorübergehend verändert (hp) — darin gilt ein frischer Auswertungs-Scope, sonst käme das Ergebnis aus dem Cache des unveränderten Zustands.
       ok = engine._withFreshEvalScope(() => listEligibleHeroesForActionCard(engine, pi, cd)).some(e => e.hi === hi);
     } catch { /* defensiv */ } finally {
-      hero.hp = savedHp;
+      hero.hp = savedHp;   // engine-direkt-ok: CPU-Probe: Rücksetzen
     }
     if (ok) return true;
   }
@@ -11054,11 +11142,11 @@ function abilitySearchUnlockBonus(engine, pi, abilityName) {
       const simZones = abZones.map(slot => (slot ? slot.slice() : []));
       let placed = false;
       for (const slot of simZones) {
-        if (slot.length > 0 && slot[0] === abilityName && slot.length < 3) { slot.push(abilityName); placed = true; break; }
+        if (slot.length > 0 && slot[0] === abilityName && slot.length < 3) { slot.push(abilityName); placed = true; break; }   // engine-direkt-ok: CPU-Bewertung — Simulation/Was-wäre-wenn, sofort zurückgesetzt bzw. lokale Kopie
       }
       if (!placed) {
         for (const slot of simZones) {
-          if (slot.length === 0) { slot.push(abilityName); placed = true; break; }
+          if (slot.length === 0) { slot.push(abilityName); placed = true; break; }   // engine-direkt-ok: CPU-Bewertung — Simulation/Was-wäre-wenn, sofort zurückgesetzt bzw. lokale Kopie
         }
       }
       if (!placed) return false;
@@ -11208,6 +11296,9 @@ function estimateHandCardValueForRoh(engine, pi, cardName, seenCount = 0) {
   const cardDB = engine._getCardDB();
   const cd = cardDB[cardName];
   if (!cd) return 15;
+  // Deck-Leitplanke kennt den Wert besser (z. B. Crystals: Last in der Hand, negativ).
+  const _lpWert = Leitplanken.handwert(engine, pi, cardName);
+  if (_lpWert !== undefined) return seenCount >= 1 ? _lpWert * 0.5 : _lpWert;
   const ps = engine.gs.players[pi];
   const gold = ps?.gold || 0;
   // Artefakte: Preis nach Rabatten (guenstigste Kopie in der Hand).
@@ -11602,25 +11693,25 @@ function mctsValueGoldVsDraw(engine, pi, opts = {}) {
   const deckSnap = [...origDeck];
 
   // ── Try GOLD ──────────────────────────────────────────────────────
-  ps.gold = origGold + goldAmt;
+  ps.gold = origGold + goldAmt;   // engine-direkt-ok: CPU-Bewertung — Simulation/Was-wäre-wenn, sofort zurückgesetzt bzw. lokale Kopie
   const goldScore = evaluateState(engine, pi);
 
   // ── Try DRAW ──────────────────────────────────────────────────────
-  ps.gold = origGold;
+  ps.gold = origGold;   // engine-direkt-ok: CPU-Bewertung — Simulation/Was-wäre-wenn, sofort zurückgesetzt bzw. lokale Kopie
   const take = Math.min(drawCount, deckSnap.length);
-  origHand.length = 0;
-  for (const c of handSnap) origHand.push(c);
-  for (let i = 0; i < take; i++) origHand.push(deckSnap[i]);
-  origDeck.length = 0;
-  for (let i = take; i < deckSnap.length; i++) origDeck.push(deckSnap[i]);
+  origHand.length = 0;   // engine-direkt-ok: CPU-Bewertung — Simulation/Was-wäre-wenn, sofort zurückgesetzt bzw. lokale Kopie
+  for (const c of handSnap) origHand.push(c);   // engine-direkt-ok: CPU-Bewertung — Simulation/Was-wäre-wenn, sofort zurückgesetzt bzw. lokale Kopie
+  for (let i = 0; i < take; i++) origHand.push(deckSnap[i]);   // engine-direkt-ok: CPU-Bewertung — Simulation/Was-wäre-wenn, sofort zurückgesetzt bzw. lokale Kopie
+  origDeck.length = 0;   // engine-direkt-ok: CPU-Bewertung — Simulation/Was-wäre-wenn, sofort zurückgesetzt bzw. lokale Kopie
+  for (let i = take; i < deckSnap.length; i++) origDeck.push(deckSnap[i]);   // engine-direkt-ok: CPU-Bewertung — Simulation/Was-wäre-wenn, sofort zurückgesetzt bzw. lokale Kopie
   const drawScore = evaluateState(engine, pi);
 
   // ── Restore ───────────────────────────────────────────────────────
-  ps.gold = origGold;
-  origHand.length = 0;
-  for (const c of handSnap) origHand.push(c);
-  origDeck.length = 0;
-  for (const c of deckSnap) origDeck.push(c);
+  ps.gold = origGold;   // engine-direkt-ok: CPU-Bewertung — Simulation/Was-wäre-wenn, sofort zurückgesetzt bzw. lokale Kopie
+  origHand.length = 0;   // engine-direkt-ok: CPU-Bewertung — Simulation/Was-wäre-wenn, sofort zurückgesetzt bzw. lokale Kopie
+  for (const c of handSnap) origHand.push(c);   // engine-direkt-ok: CPU-Bewertung — Simulation/Was-wäre-wenn, sofort zurückgesetzt bzw. lokale Kopie
+  origDeck.length = 0;   // engine-direkt-ok: CPU-Bewertung — Simulation/Was-wäre-wenn, sofort zurückgesetzt bzw. lokale Kopie
+  for (const c of deckSnap) origDeck.push(c);   // engine-direkt-ok: CPU-Bewertung — Simulation/Was-wäre-wenn, sofort zurückgesetzt bzw. lokale Kopie
 
   return drawScore >= goldScore ? 'draw' : 'gold';
 }
@@ -11722,7 +11813,7 @@ function computeGoldDemand(engine, pi) {
   // planArtifactPlay is read-only and everything runs synchronously.
   const seenArtifact = new Set();
   const origGold = ps.gold;
-  ps.gold = 1e9;
+  ps.gold = 1e9;   // engine-direkt-ok: CPU-Bewertung — Simulation/Was-wäre-wenn, sofort zurückgesetzt bzw. lokale Kopie
   try {
     // Gold ist hier vorübergehend 1e9 — darin gilt ein frischer Auswertungs-Scope (sonst gälten die Treffer des Scopes mit echtem Gold).
     engine._withFreshEvalScope(() => {
@@ -11738,7 +11829,7 @@ function computeGoldDemand(engine, pi) {
       }
     });
   } finally {
-    ps.gold = origGold;
+    ps.gold = origGold;   // engine-direkt-ok: CPU-Bewertung — Simulation/Was-wäre-wenn, sofort zurückgesetzt bzw. lokale Kopie
   }
 
   // (b) On-board activatable effects that charge gold. Ability zones +
@@ -11938,6 +12029,10 @@ function evaluateStateRoh(engine, cpuIdx) {
     score -= deckProx(cpuIdx);
     score += deckProx(oppIdx);
   }
+
+  // ── Deck-Leitplanken: Zuschlag auf die Stellung (z. B. gerade Handkartenzahl ≥ 2 als Phoenix-Futter) ──
+  // Je Seite mit aktiver Leitplanke; der des Gegners zählt gegen uns (Nullsumme wie die übrigen Terme).
+  score += Leitplanken.bewertung(engine, cpuIdx) - Leitplanken.bewertung(engine, oppIdx);
 
   // ── Doomed-hero projection ──────────────────────────────────────────
   // Heroes flagged with `_forceKillAtTurnEnd === gs.turn` (Golden Ankh,

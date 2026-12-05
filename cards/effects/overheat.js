@@ -144,7 +144,8 @@ module.exports = {
       // „Die Artefakt-Wahl IST der Treffer des Trägers": Surprises, die den Zauber abwehren (Frost Rune, Booby Trap …), öffneten sonst erst beim Schaden in Schritt 3 — da wäre das Artefakt
       // schon in der Ablage, obwohl der Zauber negiert wurde. Wie `actionDealDamage` (Heldenfenster), nur früher; der Träger ist danach vorgemerkt, der Schaden fragt nicht noch einmal.
       const quelleFenster = engine._rewriteSourceForCreatureCaster ? engine._rewriteSourceForCreatureCaster(ctx.card) : ctx.card;
-      if (tHero?.name && tHero.hp > 0 && (gs.players[tSeite]?.surpriseZones?.[tHeroIdx] || []).length > 0 && !engine.hasEffectImmunity(tSeite, tHeroIdx, ctx.card)) {
+      // Ruling 2.12.2026: auch verdeckte Surprises in Bakhms Support Zones (und Brain Spider) öffnen das Fenster (`surpriseFensterMoeglich`).
+      if (tHero?.name && tHero.hp > 0 && engine.surpriseFensterMoeglich(tSeite, tHeroIdx) && !engine.hasEffectImmunity(tSeite, tHeroIdx, ctx.card)) {
         const sr = await engine._checkSurpriseWindow(
           [{ type: 'hero', owner: tSeite, heroIdx: tHeroIdx, cardName: tHero.name }], quelleFenster, { damageType: 'destruction_spell' });
         if (sr?.effectNegated) {

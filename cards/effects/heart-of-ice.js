@@ -43,10 +43,11 @@ function traeger(engine, inst) {
 function immunSetzen(hero) {
   // W16e (F02-05): eine schon bestehende Frost-Immunitaet (Broghan angeboren, The Sun Sword) nicht ueberschreiben — sonst
   // loescht der Abgang des Heart sie mit (`immunEntfernen` raeumt nur den eigenen Stempel).
+  // engine-direkt-ok: Stempel der Ausrüstung am eigenen Träger (Anlegen über `canEquipCardToHero` geprüft) + Anzeige
   if (!hero.statuses) hero.statuses = {};
   if (!hero.statuses.freeze_immune) hero.statuses.freeze_immune = { source: CARD_NAME };
   if (!hero.buffs) hero.buffs = {};
-  if (!hero.buffs.freeze_immune) hero.buffs.freeze_immune = { source: CARD_NAME };
+  if (!hero.buffs.freeze_immune) hero.buffs.freeze_immune = { source: CARD_NAME };   // engine-direkt-ok: Anzeige des Stempels
 }
 
 function immunEntfernen(engine, pi, hi, ausserId) {
@@ -54,6 +55,7 @@ function immunEntfernen(engine, pi, hi, ausserId) {
     && c.zone === 'support' && (c.controller ?? c.owner) === pi && c.heroIdx === hi);
   if (nochEins) return;
   const hero = engine.gs.players[pi]?.heroes?.[hi];
+  // engine-direkt-ok: Aufräumen — der eigene Stempel fällt mit der letzten Ausrüstung
   if (hero?.statuses?.freeze_immune?.source === CARD_NAME) delete hero.statuses.freeze_immune;
   if (hero?.buffs?.freeze_immune?.source === CARD_NAME) delete hero.buffs.freeze_immune;
 }

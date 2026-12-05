@@ -249,9 +249,7 @@ module.exports = {
 
     // ── Phase 1: Remove Life-Searcher from board, fire onCardLeaveZone,
     //             shuffle into deck ─────────────────────────────────
-    const slotArr = (sps.supportZones?.[sameHero] || [])[sameSlot] || [];
-    const lsIdx = slotArr.indexOf(CARD_NAME);
-    if (lsIdx >= 0) slotArr.splice(lsIdx, 1);
+    engine.zoneEntnehmen(sps, sameHero, sameSlot, CARD_NAME);
 
     // Suppress damage-number for the disappearing creature.
     engine._broadcastEvent('creature_zone_move', {

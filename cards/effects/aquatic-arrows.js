@@ -71,6 +71,21 @@ function allBoardCreatures(engine) {
   return out;
 }
 
+/**
+ * Telekinesis / Sabrina / Cute Spider („as if a target … of your choice had met its activation condition"): die Helden, die der
+ * Spieler als „that Hero" waehlen darf — Helden, die ein GEGNER kontrolliert (wie beim Ausloeser, Styx 28.9.), mit mindestens einer
+ * offenen Creature in ihren Support Zones (sonst traefe die Salve nichts). Ziel-IDs nach Brettseite.
+ */
+function telekineseHelden(engine, ownerIdx) {
+  const out = [];
+  for (const oi of engine.opponentsOf(ownerIdx)) {
+    for (const t of engine.getControlledHeroTargets(oi)) {
+      if (creaturesUnderHero(engine, t.owner, t.heroIdx).length > 0) out.push(t);
+    }
+  }
+  return out;
+}
+
 module.exports = {
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
   // laeuft ihr Effekt-Rumpf nie — die Engine spielt dann diese Bilder.
@@ -98,6 +113,11 @@ module.exports = {
     return true;
   },
 
+  // ── Telekinesis / Sabrina / Cute Spider: nur mit einem gegnerischen Helden, unter dem eine offene Creature steht ──
+  canTelekinesisActivate(engine, ownerIdx) {
+    return telekineseHelden(engine, ownerIdx).length > 0;
+  },
+
   // ── CPU: Aktivierungs-Confirm + Nachschub-Galerie ─────────────────
   cpuResponse(engine, kind, promptData) {
     if (kind !== 'generic') return undefined;
@@ -120,8 +140,28 @@ module.exports = {
   async onSurpriseActivate(ctx, sourceInfo) {
     const engine = ctx._engine;
     const pi = ctx.cardOwner;
-    const zoneOwner = sourceInfo?.zoneOwner ?? sourceInfo?.summonerIdx ?? (engine.opponentOf(pi));
-    const heroIdx = sourceInfo?.heroIdx ?? -1;
+    let zoneOwner = sourceInfo?.zoneOwner ?? sourceInfo?.summonerIdx ?? (engine.opponentOf(pi));
+    let heroIdx = sourceInfo?.heroIdx ?? -1;
+
+    // ── Telekinesis / Sabrina / Cute Spider: es gibt keine eingetretene Creature — „that Hero" haengt an der Aktivierungsbedingung,
+    // also waehlt der Spieler einen gegnerischen Helden frei (Telekinesis-Text); die Salve trifft alle Creatures in dessen Support Zones.
+    // Vorher las die Karte `sourceInfo.zoneOwner/heroIdx`, die diese Wege nicht setzen — die Surprise wurde verbraucht und tat nichts.
+    if (sourceInfo?.telekinesis) {
+      const helden = telekineseHelden(engine, pi);
+      if (helden.length === 0) return null;
+      const ids = await engine.promptEffectTarget(pi, helden, {
+        title: CARD_NAME,
+        description: `Choose an opponent's Hero. Deal ${AOE_DAMAGE} damage to all Creatures in its Support Zones.`,
+        confirmLabel: '🌊 Volley!',
+        confirmClass: 'btn-danger',
+        cancellable: false,
+        maxTotal: 1,
+        minRequired: 1,
+      });
+      const held = (Array.isArray(ids) && helden.find(t => t.id === ids[0])) || helden[0];
+      zoneOwner = held.owner;
+      heroIdx = held.heroIdx;
+    }
     if (heroIdx < 0) return null;
 
     const ziele = creaturesUnderHero(engine, zoneOwner, heroIdx);

@@ -146,7 +146,7 @@ module.exports = {
         cancellable: false,
       });
       if (millChoice?.optionId === 'self') {
-        await engine.actionMillCards(pi, 3, { source: CARD_NAME, selfInflicted: true });
+        await engine.actionSelfMill(pi, 3, { source: CARD_NAME });   // Mill-Prozedere (Cute Cat); die Gegnerseite unten nutzt es als Voreinstellung
       } else if (millChoice?.optionId === 'opp') {
         await engine.actionMillCards(oi, 3, { source: CARD_NAME });
       }

@@ -86,7 +86,7 @@ module.exports = {
           // Al, QA-Welle 1 Nr. 18: Succubus schützt vor Schaden/Besiegen (Text), NICHT vor negativen Status
           // (der `charmed`-Status trug bisher die Status-Immunität von Charme Lv3 mit) — Marke `nurSchadenSchutz`.
           const stolen = engine.gs.players[target.owner]?.heroes?.[target.heroIdx];
-          if (stolen?.statuses?.charmed) stolen.statuses.charmed.nurSchadenSchutz = true;
+          if (stolen?.statuses?.charmed) stolen.statuses.charmed.nurSchadenSchutz = true;   // engine-direkt-ok: Kontroll-Zustand `charmed` selbst, NACH `actionStealHero`
           engine._broadcastEvent('play_zone_animation', {
             type: 'heal_sparkle', owner: target.owner, heroIdx: target.heroIdx, zoneSlot: -1,
           });

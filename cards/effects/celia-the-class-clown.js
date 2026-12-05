@@ -51,7 +51,7 @@ module.exports = {
     if (last.cardType !== 'Spell') return false;
     if (!engine.opponentsOf(pi).includes(last.owner)) return false;
     if (last.zaehltAlsArt) return false;                 // Alice & Co.: kein echter Spell, keine Karte fuer die Ablage
-    if (last.casterCheck === false) return false;        // von einer Kreatur gewirkt: kein Held als Benutzer
+    if (last.casterCheck === false && !last._zentral) return false;   // von einer Kreatur gewirkt: kein Held als Benutzer (`_zentral` = aus der Hand gespielte Reaction: ihr Wirker steht am Glied)
     const hi = last.isInitialCard ? last.heroIdx : (last.casterHeroIdx ?? last.heroIdx);
     if (hi == null || hi < 0) return false;
     return true;

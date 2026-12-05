@@ -99,7 +99,7 @@ function rohKontext(engine, pi, heroIdx, pool) {
     const db = engine?._getCardDB ? engine._getCardDB() : {};
     const { loadCardEffect } = require('./_loader');
     const hero = ps?.heroes?.[heroIdx];
-    k.hp = Math.max(0, Math.round(hero?.hp || 0));
+    k.hp = Math.max(0, Math.round(hero?.hp || 0));   // engine-direkt-ok: Merkmalsvektor der CPU (k.hp), kein Spielwert
     k.mx = Math.max(0, Math.round(hero?.maxHp || hero?.hp || 0));
     try { k.ma = Math.max(0, Number(engine.heroSchoolLevel('Magic Arts', pi, heroIdx)) || 0); } catch { k.ma = 0; }
     k.bd = kreaturenAuf(ps, db);

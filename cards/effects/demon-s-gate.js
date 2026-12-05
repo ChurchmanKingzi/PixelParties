@@ -352,10 +352,10 @@ module.exports = {
         // gerade NICHT.
         asPlay: 'sole',
       });
-      if (gateQuelle) { engine.rxNimm(ps, gateQuelle); ps.discardPile.push(spellName); }
+      if (gateQuelle) { engine.rxNimm(ps, gateQuelle); engine.legeInStapel(ps, 'discard', spellName); }
       else {
         engine.takeFromPileSync(ps, 'hand', finalIdx);
-        engine.handKartenBesitzerPs(ps, spellName).discardPile.push(spellName);   // W3/W5a: Stapel des permanenten Besitzers
+        engine.legeInStapel(engine.handKartenBesitzerPs(ps, spellName), 'discard', spellName);   // W3/W5a: Stapel des permanenten Besitzers
       }
     }
 

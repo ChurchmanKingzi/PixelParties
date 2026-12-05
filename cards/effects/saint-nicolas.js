@@ -220,6 +220,7 @@ module.exports = {
     } else {
       const result = await engine.promptGeneric(pi, {
         type: 'pickHandCard',
+        giftToOpponent: true,   // CPU-Leitplanke Crystals: Lastkarten zuerst verschenken
         title: CARD_NAME,
         description: 'Choose a Potion to give to your opponent. Your Action will resolve once you confirm.',
         eligibleIndices: indices,

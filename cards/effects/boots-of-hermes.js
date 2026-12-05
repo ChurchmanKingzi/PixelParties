@@ -152,7 +152,7 @@ module.exports = {
       // spent, not discarded. Untrack the hand instance so no orphan
       // listener lingers in the hand zone.
       engine.rxNimm(ps, q);
-      engine._rxAblagePs(ps, CARD_NAME, q).discardPile.push(CARD_NAME);   // W3/W5a: Stapel des permanenten Besitzers
+      engine.legeInStapel(engine._rxAblagePs(ps, CARD_NAME, q), 'discard', CARD_NAME);   // W3/W5a: Stapel des permanenten Besitzers
       if (bootsInst.id != null) engine._untrackCard(bootsInst.id);
 
       // Negate the Surprise — engine reads these after this hook.

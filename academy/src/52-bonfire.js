@@ -267,7 +267,7 @@ scene("bf_duels", {
         SAY("nathan", "\"RE-REMATCH-MATCH!\" He has lost twice already tonight, on the big plank, and has decided this means he is due. \"Tomi! Put me down! On ME!\""),
         SAY("tomi", "\"Whisper's at three to one, Wildcard's at evens. If you take him, the pot pays you ten. If he takes you, he gets your skewer.\""),
         SAY("nathan", "\"I don't WANT his skewer. I want GLORY.\""),
-        { duel: "bf_nathan", opponent: "nathan", opponentName: "Nathan Whisper", mustWin: false,
+        { duel: "bf_nathan", arena: "lagerfeuer", opponent: "nathan", opponentName: "Nathan Whisper", mustWin: false,
           onWin: [
             { text: "Nathan announces his hand twice before he plays it, and you win in the end on a card he told you about three turns early." },
             SAY("nathan", "\"I TOLD you about that one! Why did I tell you about that one?\""),
@@ -292,9 +292,9 @@ scene("bf_duels", {
             SAY("sunny", "\"Coward. I like you anyway.\" She looks at Tomi. \"Put eight in the pot for the winner. I'll owe you.\""),
             SAY("tomi", "\"Everybody owes me. I'll allow it.\"")] }
         ] },
-        { duel: "bf_sunny", opponent: "sunny", opponentName: "Sunny Aldane", mustWin: false,
+        { duel: "bf_sunny", arena: "lagerfeuer", opponent: "sunny", opponentName: "Sunny Aldane", mustWin: false,
           onWin: [
-            { text: "Her creatures shove everything on the board out of position, yours and hers, and in the chaos one of yours gets through." },
+            { text: "Her Creatures shove everything on the board out of position, yours and hers, and in the chaos one of yours gets through." },
             SAY("sunny", "\"HA! Good! Brilliant!\" She is already pulling off her boots. \"Count for me, somebody!\""),
             { text: "She does her twenty push-ups in the shallows, in the dark, while half the fire counts out loud." },
             { when: (s) => s.vars.bf_sunny_bet === 1, coins: 10, text: "Then she comes back dripping and counts ten Smug Coins into your hand, wet." },
@@ -325,7 +325,7 @@ scene("bf_duels", {
         WITNESS(ALL, "inya_x_plank_winner", "gideon_x_beat_inya_plank"),
         { flag: "bf_bet_inya" }, AFF("inya", 1, "Backed me on the plank"), AFF("tomi", 1, "Good business"), { time: 30 }] },
       { text: "Just watch the big plank.", steps: [
-        { text: "Inya wins. Then she wins again: Ed, Maisie, a third-year from Rare Hall, Nathan, and Nathan once more, six games, each one faster. Her bunnies come wide and cheap, and every removal spell her opponents spend looks wasted the moment it lands." },
+        { text: "Inya wins. Then she wins again: Ed, Maisie, a third-year from Rare Hall, Nathan, and Nathan once more, six games, each one faster. Her bunnies come wide and cheap, and every removal Spell her opponents spend looks wasted the moment it lands." },
         DECK("inya"),
         { text: "Then Inya calls into the dark beyond the fire whether anybody else dares, and [[gideon|a pale boy in white gloves]] steps out of it, sits down at the far end of the plank with his gloves on, and ends her run in eleven turns." },
         { show: "gideon" },
@@ -350,7 +350,7 @@ scene("bf_shell", {
     { text: "Nine o'clock. Mama Odalys stands at the head of the fire with a big shell in both hands, pink inside like the lip of a cup, and the whole cove goes quiet without being asked." },
     SAY("odalys", "\"The shell. Whoever holds it tells one true thing, and nobody interrupts. Nobody. Not if it is long, not if it is sad, not if it is about a goat. When you are finished, you pass it on.\""),
     { when: F("talk_eberhart_nine"), show: "eberhart" },
-    { when: F("talk_eberhart_nine"), text: "At the very edge of the light, at nine exactly, [[eberhart|a tall boy with a scar]] arrives and stands at something like parade rest. He checks his watch once, and does not sing." },
+    { when: F("talk_eberhart_nine"), text: "At the very edge of the light, at nine exactly, [[eberhart|a thickset boy with a scar]] arrives and stands at something like parade rest. He checks his watch once, and does not sing." },
     { text: "The shell goes to Baylee first, because he is nearest. He looks at it for a long time." },
     SAY("baylee", "\"Calf.\" A pause. \"Came out backwards. Snowstorm. Dad and me turned her round.\" A very long pause. \"She's fine. Big now.\""),
     { text: "That is the whole story. Beside him, Nathan is crying like a faucet." },

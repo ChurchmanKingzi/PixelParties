@@ -161,7 +161,7 @@ module.exports = {
       const wirt = ps.heroes?.[col];
       const st = wirt?.statuses?.negated;
       if (!st || st._fromAttachment !== CARD_NAME) continue;
-      if (st._fremd) wirt.statuses.negated = st._fremd; else delete wirt.statuses.negated;
+      if (st._fremd) wirt.statuses.negated = st._fremd; else delete wirt.statuses.negated;   // engine-direkt-ok: Teleport-Abgleich des eigenen Anhängsel-Status (fremde Schicht bleibt)
     }
     for (const col of cols) {   // und dem Helden anlegen, der jetzt in der Spalte mit Stowaway steht
       const hier = engine.cardInstances.filter(c => c.name === CARD_NAME && c.zone === 'support' && !c.faceDown
@@ -203,13 +203,8 @@ module.exports = {
         const fromPs = engine.gs.players[fromOwner];
         const toPi = hint.ownerIdx;
         const toPs = engine.gs.players[toPi];
-        const fromSlot = fromPs.supportZones?.[inst.heroIdx];
-        if (fromSlot) {
-          const idx = (fromSlot[inst.zoneSlot] || []).indexOf(CARD_NAME);
-          if (idx >= 0) fromSlot[inst.zoneSlot].splice(idx, 1);
-        }
-        if (!toPs.supportZones[hint.heroIdx]) toPs.supportZones[hint.heroIdx] = [[], [], []];
-        toPs.supportZones[hint.heroIdx][hint.slotIdx] = [CARD_NAME];
+        engine.zoneEntnehmen(fromPs, inst.heroIdx, inst.zoneSlot, CARD_NAME);
+        engine.zoneEinsetzen(toPs, hint.heroIdx, hint.slotIdx, CARD_NAME, { ersetzen: true });
         inst.heroIdx = hint.heroIdx;
         inst.zoneSlot = hint.slotIdx;
         inst.controller = toPi;
@@ -220,7 +215,7 @@ module.exports = {
 
       // „Unaffected by all other cards and effects."
       inst.counters = inst.counters || {};
-      inst.counters._cardinalImmune = true;
+      inst.counters._cardinalImmune = true;   // engine-direkt-ok: Selbstwirkung — „unaffected by all other cards and effects" der eigenen Kreatur
 
       // Der Held dieser Zone wird negiert (echter, heilbarer Status) — es sei denn, er ist gerade status-immun (17.11.2026, JOH-01): dann liegt der Passagier wirkungslos da,
       // bis die Immunität endet (`statusAnhaengselAbgleichen`).

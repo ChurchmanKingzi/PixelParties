@@ -75,8 +75,7 @@ async function handkarteLoeschen(engine, pi, name) {
   if (gerettet) { engine.log('delete_rescued', { player: ps.username, card: name, source: CARD_NAME }); engine.sync(); return false; }
   engine._pileFlight(pi, name, 'hand', 'deleted', { fromHandIdx: idx });
   const dPs = engine.handKartenBesitzerPs(pi, name);   // W3/W5a: Gelöscht-Stapel des permanenten Besitzers
-  engine._geloeschtVerfolgen(engine._resolvePi(dPs));
-  dPs.deletedPile.push(name);
+  engine.legeInStapel(dPs, 'deleted', name, { still: true });
   if (inst) engine._untrackCard(inst.id);
   engine.log('forced_delete', { player: ps.username, card: name, source: CARD_NAME });
   engine.sync();

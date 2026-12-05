@@ -206,7 +206,7 @@ async function zugEndeKreislauf(ctx, selbstName) {
 
   const neu = engine.safePlaceInSupport(gewaehlt.name, pi, heroIdx, platz);
   if (!neu?.inst) {
-    engine.handKartenBesitzerPs(ps, gewaehlt.name).discardPile.push(gewaehlt.name);   // W63c: Ablage des permanenten Besitzers
+    engine.legeInStapel(engine.handKartenBesitzerPs(ps, gewaehlt.name), 'discard', gewaehlt.name);   // W63c: Ablage des permanenten Besitzers
     return;
   }
   await engine.runHooks('onPlay', {

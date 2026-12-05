@@ -92,8 +92,8 @@ function withCastZones(engine, pi, heroIdx, zonesAtCast, fn) {
   const ps = engine.gs.players[pi];
   if (!zonesAtCast || !ps?.abilityZones) return fn();
   const live = ps.abilityZones[heroIdx];
-  ps.abilityZones[heroIdx] = zonesAtCast.map(z => z.slice());
-  try { return fn(); } finally { ps.abilityZones[heroIdx] = live; }
+  ps.abilityZones[heroIdx] = zonesAtCast.map(z => z.slice());   // engine-direkt-ok: reine Probe mit dem Stand beim Wirken, im finally zurückgesetzt
+  try { return fn(); } finally { ps.abilityZones[heroIdx] = live; }   // engine-direkt-ok: Rücksetzen der Probe
 }
 
 // W20c (Al 20.10.): `pi` = Brettseite des Helden (Spalte), `actor` = der Spieler, der die Karte wirkt (Kontrolleur; Standard `pi`).

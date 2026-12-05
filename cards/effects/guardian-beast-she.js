@@ -64,7 +64,7 @@ module.exports = {
     const pi = ctx.cardOwner;
     const total = (engine.gs.players[0]?.discardPile?.length || 0)
       + (engine.gs.players[1]?.discardPile?.length || 0);
-    const cap = Math.min(MAX_DELETE, total, buildAllBoardTargets(engine).length);
+    const cap = Math.min(MAX_DELETE, total, buildAllBoardTargets(engine).length, ctx._infighting ? 1 : Infinity);   // Infighting: genau EIN Ziel
     if (cap <= 0) return false;
 
     const deleted = await promptAndDeleteFromBothDiscards(ctx, {
@@ -140,7 +140,7 @@ module.exports = {
           source: CARD_NAME,
         });
         if (applied) {
-          inst.counters.poisonPermanent = true;
+          inst.counters.poisonPermanent = true;   // engine-direkt-ok: Begleitmarke NACH dem Engine-Tor (`applyCreatureStatus`)
           engine.log('status_add', { target: inst.name, status: 'poisoned', owner: tgt.owner, by: CARD_NAME });
         }
       }

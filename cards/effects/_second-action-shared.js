@@ -140,7 +140,7 @@ function clearBadgeIfNoOtherGrants(engine, playerIdx, heroIdx, excludeInstId) {
   const hero = ps?.heroes?.[heroIdx];
   if (!hero?.buffs?.[SECOND_ACTION_BUFF_KEY]) return;
   if (heroHasOtherActiveSecondActionGrant(engine, playerIdx, heroIdx, excludeInstId)) return;
-  delete hero.buffs[SECOND_ACTION_BUFF_KEY];
+  delete hero.buffs[SECOND_ACTION_BUFF_KEY];   // engine-direkt-ok: Abzeichen der Zusatzaktion (Grant über `registerAdditionalActionType`) — Aufräumen
 }
 
 /**
@@ -192,7 +192,7 @@ async function secondActionGrant(ctx, opts = {}) {
     // W5a (Al 14.10.2026, Slippery Fridge: Boni wandern mit der Ausruestung): wurde die Karte auf einen anderen Helden
     // verschoben (`onPlay` wird dort erneut gefeuert), muss das Abzeichen am NEUEN Wirt stehen — der alte hat es beim Austritt verloren.
     hostHero.buffs = hostHero.buffs || {};
-    if (!hostHero.buffs[SECOND_ACTION_BUFF_KEY]) hostHero.buffs[SECOND_ACTION_BUFF_KEY] = { appliedTurn: gs.turn };
+    if (!hostHero.buffs[SECOND_ACTION_BUFF_KEY]) hostHero.buffs[SECOND_ACTION_BUFF_KEY] = { appliedTurn: gs.turn };   // engine-direkt-ok: Abzeichen (Anzeige) der Zusatzaktion
     return true;
   }
   engine.registerAdditionalActionType(typeId, {
@@ -210,7 +210,7 @@ async function secondActionGrant(ctx, opts = {}) {
   engine.grantAdditionalAction(inst, typeId);
 
   hostHero.buffs = hostHero.buffs || {};
-  hostHero.buffs[SECOND_ACTION_BUFF_KEY] = { appliedTurn: gs.turn };
+  hostHero.buffs[SECOND_ACTION_BUFF_KEY] = { appliedTurn: gs.turn };   // engine-direkt-ok: Abzeichen (Anzeige); der Grant läuft über `registerAdditionalActionType`
 
   if (animationType) {
     engine._broadcastEvent('play_zone_animation', {

@@ -9,7 +9,8 @@
 //  face-down Surprise (either side) lights up at once. Whichever the
 //  player clicks dictates which branch resolves:
 //    • Hero / Creature  → 50 damage.
-//    • Face-down Surprise → destroyed (sent to discard).
+//    • Face-down Surprise → destroyed (sent to discard). Ruling 2.12.2026:
+//      auch verdeckte Surprises in Bakhms Support Zones (`engine.surprisesAufBrett`).
 //
 //  Animation: arrow projectile from Archer's slot to the target slot
 //  (works for support / hero / surprise zones via the projectile
@@ -71,16 +72,28 @@ function collectArcherTargets(engine) {
         cardName: inst.name, _cardInstance: inst,
         _kind: 'damage',
       });
-    } else if (inst.zone === 'surprise' && inst.faceDown) {
-      targets.push({
-        id: `surprise-${inst.owner}-${inst.heroIdx}`,
-        type: 'surprise',
-        owner: inst.owner, heroIdx: inst.heroIdx,
-        cardName: inst.name, _cardInstance: inst,
-        zoneType: 'surprise',
-        _kind: 'surprise',
-      });
     }
+  }
+
+  // Face-down Surprises (both sides) — `engine.surprisesAufBrett` (Ruling 2.12.2026: auch die verdeckten Surprises in Bakhms Support Zones, unabhängig vom Zustand des Bakhm).
+  // ★ Ruling 2.12.2026 (Spielgestalter: „Eine per Create Secret Room gesetzte Karte wird, solange sie face-down ist, behandelt wie eine Surprise"; ebenso Ushabti-Kreaturen):
+  // was als Surprise zählt, sagt `engine.zaehltAlsSurprise` (in `surprisesAufBrett`) — eine verdeckte Create-Secret-Room-/Ushabti-Karte ist ein Ziel wie jede verdeckte Surprise.
+  // Ihr Name bleibt im Zielwähler verborgen (`zielAnzeigeFuer`); erst in der Ablage liegt sie offen.
+  // Eine von Rha'Bi verdeckt gelegte Karte ist ebenfalls keine Surprise (`istBakhmSlotSurprise`).
+  // Bakhm-Slot: Ziel-ID `equip-<seite>-<hi>-<slot>` (Typ 'equip', `zoneType: 'support'`) — kollidiert nicht mit dem Schadensziel, weil verdeckte Support-Karten oben übersprungen werden.
+  for (const e of engine.surprisesAufBrett()) {
+    const inst = e.inst;
+    if (!inst || !inst.faceDown) continue;
+    if (inst.counters?.immovable) continue;
+    targets.push({
+      id: e.zielId,
+      type: e.zielTyp,
+      owner: e.seite, heroIdx: e.heroIdx,
+      ...(e.isBakhmSlot ? { slotIdx: e.zoneSlot } : {}),
+      cardName: inst.name, _cardInstance: inst,
+      zoneType: e.zoneType,
+      _kind: 'surprise',
+    });
   }
 
   return targets;
@@ -98,10 +111,10 @@ async function flyArrow(engine, srcOwner, srcHeroIdx, srcZoneSlot, target) {
   if (target.type === 'hero') {
     targetZoneType = undefined; // hero zone (default)
     impactSlot = -1;
-  } else if (target._kind === 'surprise') {
+  } else if (target._kind === 'surprise' && target.zoneType === 'surprise') {
     targetZoneType = 'surprise';
     impactSlot = -1;
-  } else {
+  } else {   // Kreatur oder verdeckte Surprise in Bakhms Support Zone: der Pfeil fliegt auf den Support-Slot
     targetZoneType = undefined; // support zone (default)
     impactSlot = target.slotIdx;
   }
@@ -112,7 +125,7 @@ async function flyArrow(engine, srcOwner, srcHeroIdx, srcZoneSlot, target) {
     sourceZoneSlot: srcZoneSlot,
     targetOwner: target.owner,
     targetHeroIdx: target.heroIdx,
-    targetZoneSlot: targetZoneType ? undefined : (target._kind === 'surprise' ? undefined : impactSlot),
+    targetZoneSlot: targetZoneType ? undefined : impactSlot,
     targetZoneType, // 'surprise' or undefined
     // Inline SVG arrow shape (filled fletching, filled shaft, filled
     // arrowhead) — rendered by the client's projectile renderer when
@@ -132,8 +145,8 @@ async function flyArrow(engine, srcOwner, srcHeroIdx, srcZoneSlot, target) {
     type: 'arrow_impact',
     owner: target.owner,
     heroIdx: target.heroIdx,
-    zoneSlot: target._kind === 'surprise' ? -1 : impactSlot,
-    ...(target._kind === 'surprise' ? { zoneType: 'surprise' } : {}),
+    zoneSlot: impactSlot,
+    ...(targetZoneType === 'surprise' ? { zoneType: 'surprise' } : {}),
   });
   await engine._delay(220);
 }
@@ -192,7 +205,10 @@ module.exports = {
     if (sel._kind === 'surprise') {
       const inst = sel._cardInstance;
       if (!inst) return false;
-      await engine.actionDestroyCard(sourceCoord, inst);
+      // Surprise Zone: `actionDestroyCard`; Bakhm-Slot: `sendBoardCardToDiscard` (abgelegt, nicht „besiegt", Flug aus dem Support-Slot) — wie Trap Sabotage.
+      if (inst.zone === 'surprise' || (inst.zone === 'support' && inst.faceDown)) {
+        await engine.surpriseInAblage(inst, sourceCoord, { sourceName: CARD_NAME, sourceOwner: pi });
+      }
       engine.log('skeleton_archer_surprise', {
         player: gs.players[pi]?.username,
         destroyed: sel.cardName,

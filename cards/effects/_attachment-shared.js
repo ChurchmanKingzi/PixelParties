@@ -315,6 +315,12 @@ async function placeAttachment(ctx, CARD_NAME, host, opts = {}) {
     engine.log('attach_blocked', { card: CARD_NAME, target: hero.name, reason: 'charme' });
     return null;
   }
+  // Ruling 1.12.2026: Golden Apple / Sixth Circle / Tree of Golden Apples — der übernommene Held ist „unaffected"; kein Anhängsel legt sich an ihn (auch nicht
+  // auf Wegen, die Resistance überspringen).
+  if (engine.eigeneWirkungPralltAb?.(hero, pi, CARD_NAME)) {
+    engine.log('attach_blocked', { card: CARD_NAME, target: hero.name, reason: 'charmed' });
+    return null;
+  }
   if (!opts.skipMagicImmune && engine._isHeroSpellProtected(hero, CARD_NAME)) {
     engine.log('attach_blocked', { card: CARD_NAME, target: hero.name, reason: 'magic_immune' });
     engine._playAntiMagicBlockedAnim(hero);
@@ -341,8 +347,7 @@ async function placeAttachment(ctx, CARD_NAME, host, opts = {}) {
     if (free.length === 0) return null;
     slot = free[0];
   }
-  if (!hps.supportZones[host.heroIdx][slot]) hps.supportZones[host.heroIdx][slot] = [];
-  hps.supportZones[host.heroIdx][slot].push(CARD_NAME);
+  engine.zoneEinsetzen(hps, host.heroIdx, slot, CARD_NAME);
   const oldInst = engine.cardInstances.find(c => c.owner === pi && c.zone === 'hand' && c.name === CARD_NAME);
   if (oldInst) engine._untrackCard(oldInst.id);
   // W63c: die Spell-Instanz einer GESTOHLENEN Karte (Herkunft fremd) darf nicht als Geister-Handkarte zurueckbleiben - eine spaetere eigene Kopie
@@ -419,6 +424,7 @@ function setzeAnhaengselStatus(engine, owner, heroIdx, CARD_NAME, STATUS_NAME, e
   if (STATUS_NAME === 'negated' && engine.heroIgnoresHaltStatuses?.(owner, heroIdx)) return false;
   if (!wirt.statuses) wirt.statuses = {};
   const alt = wirt.statuses[STATUS_NAME];
+  // engine-direkt-ok: Status-Spiegel eines Anhängsels („counts as a negative status") — das Anlegen prüft `placeAttachment`/`canAttach…`, Immunität `statusFolgtImmunitaet`
   wirt.statuses[STATUS_NAME] = {
     permanent: true,
     appliedTurn: engine.gs.turn || 0,
@@ -479,7 +485,7 @@ function anhaengselStatusHooks(CARD_NAME, STATUS_NAME, optionen = {}) {
       // liefe `heilenWirftAb` gegen die Karte, die ohnehin schon geht.
       // W24a (N1-09): eine darunter liegende fremde Negierung (`_fremd`) laeuft weiter statt mitzuverschwinden.
       const fremd = wirt.statuses[STATUS_NAME]._fremd;
-      if (fremd) wirt.statuses[STATUS_NAME] = fremd; else delete wirt.statuses[STATUS_NAME];
+      if (fremd) wirt.statuses[STATUS_NAME] = fremd; else delete wirt.statuses[STATUS_NAME];   // engine-direkt-ok: Aufräumen beim Abgang des Anhängsels
       engine.log('status_remove', { target: wirt.name, status: STATUS_NAME, by: CARD_NAME });
       engine.sync();
     },
@@ -624,7 +630,7 @@ function _abgleichGruppe(engine, g) {
 
   if (traegt && blockiert) {
     const fremd = st._fremd;                       // darunter liegende fremde Negierung läuft weiter (Austritts-Hook-Form)
-    if (fremd) hero.statuses[status] = fremd; else delete hero.statuses[status];
+    if (fremd) hero.statuses[status] = fremd; else delete hero.statuses[status];   // engine-direkt-ok: Abgleich — Immunität begonnen, der Anhängsel-Status ruht
     for (const i of insts) { if (!i.counters) i.counters = {}; i.counters[RUHT] = true; }
     engine.log('status_remove', { target: hero.name, status, owner });   // Immunität begonnen: der Status ruht, die Karte bleibt liegen
     for (const i of insts) loadCardEffect(i.name).statusFolgtImmunitaet.ruhen?.(engine, i, hero, owner, heroIdx);

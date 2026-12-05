@@ -196,7 +196,7 @@ module.exports = {
       }
       const verwaist = (ctx.card.counters._taioAtkTotal || 0) - bleibt;
       if (verwaist <= 0) return;
-      engine._applyHeroAtkDelta(hero, seite, ctx.cardHeroIdx, -verwaist);
+      engine.actionAtkAura(hero, seite, ctx.cardHeroIdx, -verwaist, ctx.card);   // Rücknahme läuft immer
       ctx.card.counters._taioAtkTotal = bleibt;
       engine.sync();
     },
@@ -301,7 +301,8 @@ function _grantAura(ctx, equipInst) {
   const engine = ctx._engine;
   // Canonical engine ATK delta helper — routes through Curse's
   // suppression accumulator when Taio is cursed.
-  engine._applyHeroAtkDelta(hero, ctx.cardHeroOwner ?? ctx.cardOwner, ctx.cardHeroIdx, ATK_PER_ARTIFACT);   // Styx 28.9.
+  // Engine-Tor (1.12.2026): `actionAtkAura` — Taios eigener Heldeneffekt geht durch, gebucht wird nur, was die Engine bucht.
+  if (!engine.actionAtkAura(hero, ctx.cardHeroOwner ?? ctx.cardOwner, ctx.cardHeroIdx, ATK_PER_ARTIFACT, ctx.card)) return;   // Styx 28.9.
   if (!equipInst.counters) equipInst.counters = {};
   equipInst.counters._taioAtkGranted = ATK_PER_ARTIFACT;
   if (ctx.card?.id) equipInst.counters._taioAtkGrantedBy = ctx.card.id;   // W51b: wer hat den Bonus vergeben (Spiegelpartie)
@@ -324,7 +325,7 @@ function _revokeAura(ctx, equipInst) {
   // W51b: nur der Taio bucht ab, der den Bonus vergeben hat (zwei Taios sehen dasselbe Ereignis).
   const geber = equipInst.counters._taioAtkGrantedBy;
   if (geber && ctx.card?.id && geber !== ctx.card.id) return;
-  engine._applyHeroAtkDelta(hero, ctx.cardHeroOwner ?? ctx.cardOwner, ctx.cardHeroIdx, -amount);   // Styx 28.9.
+  engine.actionAtkAura(hero, ctx.cardHeroOwner ?? ctx.cardOwner, ctx.cardHeroIdx, -amount, ctx.card);   // Styx 28.9. — Rücknahme läuft immer
   delete equipInst.counters._taioAtkGranted;
   delete equipInst.counters._taioAtkGrantedBy;
   if (ctx.card?.counters) ctx.card.counters._taioAtkTotal = Math.max(0, (ctx.card.counters._taioAtkTotal || 0) - amount);

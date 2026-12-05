@@ -189,7 +189,7 @@ scene("room_unpack", {
 scene("room_goldfish", {
   steps: [
     {
-      text: (s) => { const d = DECKCOUNT(s), m = (s.deck && s.deck.main) || null; const storm = !m || (m["Gathering Storm"] || 0) > 0; return "You lay " + (d.name || "your deck") + " out on the bed, card by card, in the old pattern: heroes at the top, abilities down the left, " + (storm ? "the Storm itself centered and facing you." : "the gap where the Storm used to go centered and facing you."); }
+      text: (s) => { const d = DECKCOUNT(s), m = (s.deck && s.deck.main) || null; const storm = !m || (m["Gathering Storm"] || 0) > 0; return "You lay " + (d.name || "your deck") + " out on the bed, card by card, in the old pattern: Heroes at the top, Abilities down the left, " + (storm ? "the Storm itself centered and facing you." : "the gap where the Storm used to go centered and facing you."); }
     },
     {
       text: (s) => "\"Goldfishing,\" the forums call it: playing a deck against nobody, to see if it works. You shuffle " + WORDS(DECKCOUNT(s).main) + " cards, deal a seven, and play the hand out against an invisible opponent, turn by turn, all by yourself."
@@ -263,7 +263,7 @@ const PL_OPP = {
     win: ["\"Hm.\" A long, level look at your hands. \"They shake while you are thinking, and not while you are winning. Interesting.\"", TELL("freya", "rowan_x_hands_shake")],
     lose: ["\"Snow wins in the end. It always does, where I come from.\" She stands. \"Good game, Vance. Really.\""] },
   tobias: { full: "Tobias Crowe",
-    look: "A broad boy with a broken nose and a hoodie under his jacket sits down opposite and looks at your shoes, your watch and your deck box, in that order.",
+    look: "A black-haired boy with a broken nose and a hoodie under his jacket sits down opposite and looks at your shoes, your watch and your deck box, in that order.",
     lookMet: "Tobias sits down opposite, hood up under his jacket, and gives your deck box the look of a man pricing it.",
     pre: ["\"No offense.\" Low and unhurried. \"Sid'll have your best card off you. Only for the length of the game, mind.\"", LEARN("tobias_1", "tobias_3", "tobias_deck")],
     win: ["\"Fair's fair.\" He stands and gives you one short nod, the kind you give a man who has paid for his round."],
@@ -354,7 +354,7 @@ const PL_ROUND = (r, id) => {
       return "\"" + (c.call || c.full) + ". " + (w && l ? "One win, one loss." : w ? (w === 1 ? "One win." : "Two wins.") : (l === 1 ? "No wins." : "Two losses.")) + "\""; } },
     MET(id, c.full),
     ...c.pre.map(one),
-    { duel: "placement_r" + r, opponent: id, opponentName: c.full, mustWin: false,
+    { duel: "placement_r" + r, arena: "holoarena", opponent: id, opponentName: c.full, mustWin: false,
       onWin: [...c.win.map(one), AFF(id, 1, "A proper game"), NOTE(id, "Lost to you in round " + PL_ORD[r] + " of the placements.")],
       onLose: [...c.lose.map(one), AFF(id, 1, "A proper game"), NOTE(id, "Beat you in round " + PL_ORD[r] + " of the placements.")] },
     WITNESS([id], "rowan_deck", "rowan_x_fast_deck", "rowan_x_prize_deck"),
@@ -365,13 +365,24 @@ const PL_ROUND = (r, id) => {
 const PL_R2 = PL_POOL2.W.concat(PL_POOL2.L);
 const PL_R3 = ["nathan", "baylee", "leona", "dmitri", "maisie", "hedda", "trixie", "sammy"];
 
+// keepTalk: Spricht Rowan um halb zwei gerade mit Tomi, bleibt Tomi stehen und ruft die Placements aus dem Gespräch heraus aus
+// (statt angerannt zu kommen). Wer Tomi schon kennt, sieht seinen Namen statt der Beschreibung.
 scene("placement_call", {
+  keepTalk: ["tomi"],
   steps: [
     { run: (s) => { s.vars["pl_phase"] = "r1"; if (s.day === 1 && s.minutes > 810) s.minutes = 810; } },   // Tomi kommt PUNKT halb zwei, egal wie lange das Gespräch davor gedauert hätte
     { when: (s)=>PL_HERE(s), jump: "here" },
+    { when: ()=>TALKING("tomi"), jump: "talking" },
     { show: "tomi" },
-    { text: "A boy in a yellow bandana is hammering up the boardwalk at a dead run." },
+    { when: (s)=>!s.flags["met_tomi"], text: "A boy in a yellow bandana is hammering up the boardwalk at a dead run." },
+    { when: (s)=>!!s.flags["met_tomi"], text: "Tomi is hammering up the boardwalk at a dead run." },
     { say: "tomi", text: "\"WILDCARD! Placements! They're calling the whole first year, it's half one! All thirty-eight at once, twenty tables, three rounds, Swiss!\"" },
+    { jump: "called" },
+    { label: "talking" },
+    { show: "tomi" },
+    { text: "Tomi's phone buzzes in his pocket. He glances at it mid-sentence, then at you, and his eyes go very wide." },
+    { say: "tomi", text: "\"It's half one. Wildcard, it's HALF ONE. Placements! They're calling the whole first year, all thirty-eight at once, twenty tables, three rounds, Swiss!\"" },
+    { label: "called" },
     { say: "tomi", text: "\"Every hall in together: Commons, Rare Hall, the Tower, no favorites. And you're Dome two, the feature table, where the judge can see you. Lucky you.\"" },
     { say: "tomi", text: "\"Come ON. I've got ten Smug Coins on you not throwing up.\"" },
     LEARN("tomi_2"),
@@ -381,13 +392,21 @@ scene("placement_call", {
     { end: true },
     { label: "here" },
     { bg: "trial_domes_plaza" },   // schon bei den Domes: auf dem Rasen davor
+    { when: ()=>TALKING("tomi"), show: "tomi" },   // mitten im Gespräch mit Tomi: er bleibt nach dem Bildwechsel neben Rowan
     { show: "zeynep" },
     { text: "The door of the second dome bangs open. A small, neat girl with a brass stamp on a reel at her hip leans out and rings a handbell, three brisk strokes." },
     { say: "zeynep", alias: "???", text: "\"First years, please! All thirty-eight! Round one. Pairings are posted on both doors.\" A glance at her slip. \"Dome two, feature table: Vance and Marika.\"" },
     { text: "All over the lawn, people who have been pretending not to wait stop pretending: white-and-gold collars, blue collars, gray. They go in through both doors in one long, nervous crowd." },
+    { when: ()=>TALKING("tomi"), jump: "here_talking" },
     { show: "tomi" },
-    { text: "Down the path a boy in a yellow bandana arrives at a dead run, sees you already standing here, and looks personally cheated." },
+    { when: (s)=>!s.flags["met_tomi"], text: "Down the path a boy in a yellow bandana arrives at a dead run, sees you already standing here, and looks personally cheated." },
+    { when: (s)=>!!s.flags["met_tomi"], text: "Down the path Tomi arrives at a dead run, sees you already standing here, and looks personally cheated." },
     { say: "tomi", text: "\"You're HERE? I ran the whole cove! …Ten Smug Coins on you not throwing up. Go on, then.\"" },
+    { jump: "here_go" },
+    { label: "here_talking" },
+    { show: "tomi" },
+    { say: "tomi", text: "\"That's us. That's YOU.\" He shoves you toward the door with both hands. \"Ten Smug Coins on you not throwing up. Go on, then.\"" },
+    { label: "here_go" },
     LEARN("tomi_2"),
     { think: "I haven't thought about it all day. Not once. Which is exactly why it's here." },
     { goto: "trial_dome", travel: 2 },
@@ -443,7 +462,7 @@ scene("placement_duel", {
     LEARN("santangel_3"),
     { enter: "rox" },
     {
-      text: "Beside the door, a compact woman with cropped dark hair and a whistle round her neck is looking at your hands. She has a stopwatch in her fist. She does not click it."
+      text: "Beside the door, a tall, muscular woman with cropped dark hair, a red sweatband and a whistle round her neck is looking at your hands. She has a stopwatch in her fist. She does not click it."
     },
     {
       think: "Professor Santángel, from the prospectus. And Coach Delgado — 'Coach Rox', the same page called her. They're watching. Of course they're watching."
@@ -530,7 +549,7 @@ scene("placement_duel", {
     { flag: "hana_checked_print" },
     { say: "hana", text: "\"Begin.\"" },
     {
-      duel: "placement_rana",
+      duel: "placement_rana", arena: "holoarena",
       opponent: "rana",
       opponentName: "Rana Marika",
       mustWin: false,
@@ -1113,6 +1132,12 @@ scene("welcome_supper", {
     },
     { text: "A ragged, well-fed chorus: \"Yes, Mama.\"" },
     { flag: "heard_day2_plan" },
+    // Gebietsstufen (zoneSteps in _tail.html): bis nach Orientation nur der Campus, danach die Stadt, der Rest nach und nach
+    { say: "odalys", text: "\"And until Orientation is done, you stay on campus! The Arena, the Quad, the Workshops, the pool, the Commons, the gate and the Rare Hall, the Spectral Tower. No further. Not the town, not the hills, not the jungle.\"" },
+    { say: "odalys", text: "\"After the tours you may go into town. The rest of the island you get a piece at a time, when you can find your way home in the dark.\"" },
+    { say: "ed", text: "\"And the forbidden part?\"" },
+    { say: "odalys", text: "\"Is still not being answered.\" She points the spoon at him until he puts the notebook away." },
+    { flag: "heard_zone_rule" },
     {
       text: "By the time the last plate is dry the stars have come out over the cove and the radio has gone to a slow song that Mama hums, quietly, over the sink."
     },

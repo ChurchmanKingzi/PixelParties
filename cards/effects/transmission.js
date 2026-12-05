@@ -105,6 +105,7 @@ module.exports = {
       const karten = galerie(gs, pi);
       const wahl = await engine.promptGeneric(pi, {
         type: 'cardGallery',
+        giftToOpponent: true,   // CPU-Leitplanke Crystals: Lastkarten zuerst verschenken
         cards: karten,
         title: CARD_NAME,
         description: "Choose a card from your discard pile to add to your opponent's hand.",

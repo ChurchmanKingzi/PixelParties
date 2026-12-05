@@ -2,45 +2,39 @@
 //  CARD EFFECT: "Luna Pele, the Flame Dancer"
 //  Hero (400 HP, 40 ATK — Destruction Magic + Singing)
 //
+//  "Whenever a target is Poisoned, it is also Burned
+//   for the rest of the game. Up to 4 times per turn,
+//   when a target is Burned, draw 1 card."
+//
 //  Two passive effects, both active only while
 //  this Hero is alive on the board:
 //
 //  1. POISON → BURN (rest-of-game). Whenever a
-//     Hero anywhere on the board gets the
-//     `poisoned` status applied, also Burn that
-//     Hero with `permanent: true` so the Burn
-//     never expires at end of turn (still
-//     cleansable by Beer / Tea / Cure — same
-//     rule that governed Heat Wave's permanent
-//     Burns). Skips if the Hero is already
-//     Burned (avoids the re-application cascade
-//     that overwrites the existing Burn entry
-//     and re-fires `onStatusApplied`); instead,
-//     the existing Burn is upgraded in-place
-//     to `permanent: true` if it wasn't already.
+//     target (Hero or Creature) gets Poisoned,
+//     also Burn it permanently (Hero: `permanent:
+//     true`, Creature: Burn ohne Dauer), so the
+//     Burn never expires at end of turn (still
+//     cleansable by Beer / Tea / Cure). Skips if
+//     the target is already Burned (avoids the
+//     re-application cascade that re-fires
+//     `onStatusApplied`); instead, an existing Hero
+//     Burn is upgraded in-place to `permanent: true`.
 //
 //  2. BURN → DRAW, capped at 4 per turn. Whenever
-//     a Hero gets the `burned` status applied,
-//     this Luna draws 1 card. Cap is per-Luna
-//     (each Luna instance tracks its own counter).
-//     Resets on turn change via a turn-stamped
-//     pair stored on the hero object.
+//     a target (Hero or Creature) gets Burned, this
+//     Luna draws 1 card. Cap is per-Luna (each Luna
+//     instance tracks its own counter, `_charges`).
 //
 //  ─── Scope note ─────────────────────────────
-//  Card text says "target", which in normal
-//  PixelParties usage covers both Heroes and
-//  Creatures. However the engine's
-//  `onStatusApplied` hook ONLY fires for Hero
-//  status applications today — creature burns /
-//  poisons go through direct `inst.counters.X`
-//  writes that don't run hooks (Heat Wave's own
-//  creature-burn path, Mountain Tear River's
-//  burnCreature helper, etc.). So Luna's two
-//  effects cover Hero targets only. Adding
-//  Creature coverage would require centralizing
-//  every creature-status callsite through a
-//  helper that fires the hook — explicitly out
-//  of scope for this card's implementation.
+//  „target" = Heroes UND Creatures: `addHeroStatus`,
+//  `actionAddStatus` und `applyCreatureStatus` feuern
+//  alle `onStatusApplied` (Kreaturen mit `_onCreature`,
+//  W16f). Nur ein Status, der wirklich GILT, zaehlt:
+//  ein Abfaenger (Resistance, geliehene Resistance bei
+//  Lizbeth) laeuft im Status-Fenster zuerst
+//  (`hookPriority`) und bricht es ab — Luna sieht den
+//  verschluckten Burn/Poison dann gar nicht und zieht
+//  nicht (Pool-Befund Branden, 1.12.2026).
 // ═══════════════════════════════════════════
 
 const CARD_NAME = 'Luna Pele, the Flame Dancer';
@@ -80,8 +74,12 @@ module.exports = {
           // re-trigger every onStatusApplied listener including a
           // mirrored Luna on the other side).
           if (target.statuses?.burned) {
-            if (!target.statuses.burned.permanent) {
-              target.statuses.burned.permanent = true;
+            // Engine-direkt (1.12.2026): das Aufwerten zu „for the rest of the game" ist eine Wirkung Lunas auf den Helden — Tor
+            // `heroNonDamageEffectBlocked` (Golden Apple & Co., Effekt-/Spell-Immunität, Resistance) vor dem Schreiben.
+            if (!target.statuses.burned.permanent
+                && !(await engine.heroNonDamageEffectBlocked(heroOwner, heroIdx, 'status_modify', { sourceOwner: pi, source: CARD_NAME }))
+                && target.statuses?.burned) {
+              target.statuses.burned.permanent = true;   // engine-direkt-ok: Marke am liegenden Burn NACH dem Tor `heroNonDamageEffectBlocked`
               engine.log('luna_pele_burn_upgrade', {
                 player: gs.players[pi]?.username,
                 target: target.name,
@@ -101,8 +99,8 @@ module.exports = {
             });
           }
         }
-        // W16f (H03-08): „a target" gilt auch für Kreaturen — `applyCreatureStatus` feuert den Hook mit `_onCreature` (der Kopfkommentar
-        // oben ist überholt). Ein Burn auf einer Kreatur ohne Dauer bleibt liegen (= „rest of the game"); er löst seinen eigenen Hook
+        // W16f (H03-08): „a target" gilt auch für Kreaturen — `applyCreatureStatus` feuert den Hook mit `_onCreature` (siehe Kopfkommentar
+        // oben). Ein Burn auf einer Kreatur ohne Dauer bleibt liegen (= „rest of the game"); er löst seinen eigenen Hook
         // aus, der Effekt 2 (Ziehen) für beide Lunas bedient.
         else if (ctx._onCreature && target?.zone === 'support' && !target.counters?.burned) {
           await engine.applyCreatureStatus(target, 'burned', {

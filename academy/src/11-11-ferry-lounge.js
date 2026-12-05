@@ -392,7 +392,7 @@ scene("lounge_watch", {
     { show: "gideon" },
     { text: "Gideon inclines his head a quarter of an inch. \"How kind.\"" },
     { text: "You find a spot at the rail of the crowd where you can see both hands." },
-    { text: "The deckhand leads with everything he has: an attack on turn one, another on turn two, a Creature behind it. Gideon does nothing. He builds." },
+    { text: "The deckhand leads with everything he has: an Attack on turn one, another on turn two, a Creature behind it. Gideon does nothing. He builds." },
     { text: "A single Guardian Beast, two, then a third, set one beside the other like fence posts. The deckhand commits again on turn three and the board blinks." },
     LEARN("gideon_deck"),
     {
@@ -550,7 +550,7 @@ scene("ferry_gideon", {
     { label: "end_1" },
     { when: (s)=>!(!!!s.flags["met_gideon"]), jump: "next_4" },
     {
-      text: "Up close, he is smaller than you expected. Pale, black hair slicked flat, a thin smile that does not reach gray eyes. His jacket is spotless, his collar starched, white and gold."
+      text: "Up close, he is smaller than you expected. Pale, blue-black hair combed flat to his eyebrows, a thin smile that does not reach gray eyes. His jacket is spotless, his collar starched, white and gold."
     },
     { text: "He does not look up. He squares his deck." },
     { say: "gideon", alias: "Boy in white gloves", text: "\"Vance.\"" },
@@ -1503,7 +1503,7 @@ scene("ferry_magnus", {
   steps: [
     { when: (s)=>!(!!!s.flags["met_magnus"]), jump: "next_2" },
     {
-      text: "Two benches back from the table, a wiry boy with slicked ginger hair has a tablet balanced on his knee and a stylus in his teeth. His sneakers are designer and still creased from the box."
+      text: "Two benches back from the table, a broad-shouldered blond boy, sprawled across the bench as if he had booked it, has a tablet balanced on his knee and a stylus in his teeth. His sneakers are designer and still creased from the box."
     },
     {
       text: "He has logged every game at the table. You can tell from the way his thumb hovers at the end of each round, and the way his lips move on the scores."
@@ -1905,7 +1905,7 @@ scene("ferry_livvie", {
       text: "At the galley end of the saloon, a very pale, thin girl with a glossy violet-black bob and two bright cyan hair clips is adding a column on a clipboard."
     },
     {
-      text: "Her red jacket has been mended at both elbows in slightly different wool. The galley hatch is six feet away, selling cinnamon rolls. She has not bought one."
+      text: "Her gold jacket has been mended at both elbows in slightly different wool. The galley hatch is six feet away, selling cinnamon rolls. She has not bought one."
     },
     {
       text: "She has not looked up. Her pencil moves down the clipboard in short, exact strokes, and every so often it stops and makes a very small tick."
@@ -2175,7 +2175,7 @@ scene("table_rowan_vs_inya", {
     { label: "choiceend_3" },
     { flag: "gideon_scouts_rowan" },
     {
-      duel: "table_rowan_inya",
+      duel: "table_rowan_inya", arena: "dueltisch",
       opponent: "inya",
       opponentName: "Inya Bell",
       mustWin: false,
@@ -2290,7 +2290,7 @@ scene("table_challenge_gideon", {
     { think: "Don't attack first. Don't attack first. He's waiting for you to attack first." },
     { flag: "gideon_scouts_rowan" },
     {
-      duel: "table_gideon_rowan",
+      duel: "table_gideon_rowan", arena: "dueltisch",
       opponent: "gideon",
       opponentName: "Gideon Pryce",
       mustWin: false,
@@ -2325,7 +2325,7 @@ scene("table_challenge_gideon", {
         { jump: "end_5" },
         { label: "next_6" },
         {
-          text: "The board is full of tall, patient creatures, set shoulder to shoulder, not one of them having attacked."
+          text: "The board is full of tall, patient Creatures, set shoulder to shoulder, not one of them having attacked."
         },
         { label: "end_5" },
         { text: "Your hand, you notice, has stopped shaking. It just hasn't done anything useful." },
@@ -2391,6 +2391,7 @@ scene("table_inya_vs_gideon", {
     { label: "opt_5" },
     { say: "rowan", text: "\"Take your time, Inya. Don't hurry him, and don't hurry yourself.\"" },
     { say: "inya", text: "\"Take my time.\" A flicker of a smile. \"I'll try.\"" },
+    { flag: "told_inya_patience" },
     {
       add: { aff_inya: 1 }
     },
@@ -2419,7 +2420,7 @@ scene("table_inya_vs_gideon", {
     { text: "The Guardians fall in a row." },
     { jump: "end_9" },
     { label: "next_10" },
-    { text: "The tall, patient creatures fall in a row." },
+    { text: "The tall, patient Creatures fall in a row." },
     { label: "end_9" },
     { text: "Nobody speaks." },
     { say: "gideon", text: "\"…How interesting.\"" },
@@ -2443,7 +2444,7 @@ scene("table_inya_vs_gideon", {
     { text: "Inya attacks on turn one." },
     { text: "It is a good attack. It is also precisely what he has been waiting for." },
     {
-      text: "The counter-swing lands on turn three, and the next one on turn five, and by the end the tall, patient creatures stand in a neat row across a table that holds only a few scattered rabbits."
+      text: "The counter-swing lands on turn three, and the next one on turn five, and by the end the tall, patient Creatures stand in a neat row across a table that holds only a few scattered rabbits."
     },
     { say: "gideon", text: "\"Four cases. The Spectral Tower. Do try to keep up.\"" },
     { say: "inya", text: "\"…I know what I agreed to.\"" },
@@ -2728,7 +2729,7 @@ scene("inya_rematch", {
     { label: "next_6" },
     { label: "end_5" },
     {
-      duel: "ferry_inya",
+      duel: "ferry_inya", arena: "dueltisch",
       opponent: "inya",
       opponentName: "Inya Bell",
       mustWin: false,

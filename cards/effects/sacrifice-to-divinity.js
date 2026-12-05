@@ -262,8 +262,8 @@ module.exports = {
         // Race: zones filled between check and now. Refund Divinity
         // back to its source so it isn't silently lost.
         if (pickedSource === 'hand')    engine.handkarteZurueck(pi, DIVINITY, handQuelle, { source: CARD_NAME });
-        if (pickedSource === 'deck')  { ps.mainDeck.push(DIVINITY); engine.shuffleDeck(pi, 'main'); }
-        if (pickedSource === 'discard') ps.discardPile.push(DIVINITY);
+        if (pickedSource === 'deck')    engine.legeInStapel(ps, 'deck', DIVINITY, { mischen: true });
+        if (pickedSource === 'discard') engine.legeInStapel(ps, 'discard', DIVINITY);
         engine.log('sacrifice_to_divinity_attach_failed', { player: ps.username, reason: 'no_target_zone' });
         engine.sync();
         return;

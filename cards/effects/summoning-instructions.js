@@ -58,7 +58,7 @@ async function frageX(engine, inst, festesX = null) {
   inst.counters.levelGapCoverage = x;
   // Anzeige-Spiegel fuers Abzeichen.
   inst.counters.buffs = inst.counters.buffs || {};
-  inst.counters.buffs.summoningInstructionsX = { level: x };
+  inst.counters.buffs.summoningInstructionsX = { level: x };   // engine-direkt-ok: Anzeige-Spiegel an der eigenen Karte
 
   engine.log('summoning_instructions_x', {
     player: engine.gs.players[pi]?.username,

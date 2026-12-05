@@ -94,7 +94,11 @@ function destinationsFor(engine, pi, inst) {
       else if (teilbarZiel(engine, inst, hi, zi)) out.push({ heroIdx: hi, slotIdx: zi, shared: true, stackDepth: zones[zi].length });
     }
   }
-  return out.some(z => z.shared) ? [...out.filter(z => z.shared), ...out.filter(z => !z.shared)] : out;   // Al: erst die geteilte Zone, DANN die erste leere
+  // Engine-direkt (2.12.2026): nur Plätze, auf die die Engine das Versetzen zulässt (immovable, „cannot be moved to a different Support Zone",
+  // angehängte Fee, gesperrte Zielspalte, Spell-Immunität) — dieselben Sperren wie `actionMoveCard`.
+  // Ruling des Spielgestalters (2.12.2026, bestätigt): eine Kreatur, die „unaffected by all Spells" ist, lässt sich mit diesem Spell nicht versetzen.
+  const frei = out.filter(z => !engine.kreaturVersetzenGesperrt(inst, pi, z.heroIdx, z.slotIdx, { source: { name: CARD_NAME, owner: pi }, sourceOwner: pi, still: true }));
+  return frei.some(z => z.shared) ? [...frei.filter(z => z.shared), ...frei.filter(z => !z.shared)] : frei;   // Al: erst die geteilte Zone, DANN die erste leere
 }
 
 /**
@@ -131,6 +135,7 @@ async function moveCreature(engine, pi, inst, destHeroIdx, destSlot) {
   const srcZone = (ps.supportZones?.[srcHeroIdx] || [])[srcSlot] || [];
   const idxInSlot = srcZone.indexOf(inst.name);
   if (idxInSlot < 0) return false;
+  if (engine.kreaturVersetzenGesperrt(inst, pi, destHeroIdx, destSlot, { source: { name: CARD_NAME, owner: pi }, sourceOwner: pi })) return false;   // Engine-direkt: Sperren wie `actionMoveCard`
   // W71b (Al, 25.10.2026): Verschieben durch eine Karte ist ein Effekt auf die Kreatur — Schutzfenster (Cool Rescuer Monia & Co.), VOR der ersten Änderung; negiert = Kreatur bleibt stehen.
   if (!(await engine.kreaturBetroffen(inst, 'move', { name: 'Slippery Ice', owner: pi }, { sourceOwner: pi, detail: 'slide' }))) return false;
 
@@ -140,7 +145,7 @@ async function moveCreature(engine, pi, inst, destHeroIdx, destSlot) {
     owner: pi, heroIdx: srcHeroIdx, zoneSlot: srcSlot,
   });
 
-  srcZone.splice(idxInSlot, 1);
+  engine.zoneEntnehmen(ps, srcHeroIdx, srcSlot, inst.name, { index: idxInSlot });
 
   // Slide animation source → destination.
   engine._broadcastEvent('play_card_transfer', {
@@ -157,9 +162,7 @@ async function moveCreature(engine, pi, inst, destHeroIdx, destSlot) {
   engine.sync();
   await engine._delay(420);
 
-  if (!ps.supportZones[destHeroIdx]) ps.supportZones[destHeroIdx] = [[], [], []];
-  if (!ps.supportZones[destHeroIdx][destSlot]) ps.supportZones[destHeroIdx][destSlot] = [];
-  ps.supportZones[destHeroIdx][destSlot].push(inst.name);
+  engine.zoneEinsetzen(ps, destHeroIdx, destSlot, inst.name);
   inst.heroIdx = destHeroIdx;
   inst.zoneSlot = destSlot;
 

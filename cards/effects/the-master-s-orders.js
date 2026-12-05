@@ -146,7 +146,7 @@ async function nimmKontrolle(engine, inst) {
   } finally { if (inst.counters) delete inst.counters._ordersUebernimmt; }
   if (inst.counters) inst.counters._ordersVersuch = { turn: gs.turn, owner, heroIdx, ok: !!ok.ok };
   if (!ok.ok) return false;
-  if (hero.statuses?.charmed) hero.statuses.charmed.quelle = CARD_NAME;
+  if (hero.statuses?.charmed) hero.statuses.charmed.quelle = CARD_NAME;   // engine-direkt-ok: Kontroll-Zustand `charmed` selbst, NACH der Übernahme
   await engine.runHooks('onTakeControl', {
     controllerPi: pi, originalOwnerPi: owner,
     targetType: 'hero', targetName: hero.name, targetHero: hero,
@@ -245,6 +245,7 @@ module.exports = {
     ruhen(engine, inst, hero) {
       if (inst.counters) delete inst.counters._ordersNeu;
       if (hero.charmedBy != null && hero.statuses?.charmed?.quelle === CARD_NAME && hero.permaControlBy == null) {
+        // engine-direkt-ok: Kontrolle endet (der Status ruht) — Aufräumen der eigenen Kontroll-Marke
         delete hero.charmedBy; delete hero.charmedFromOwner; delete hero.charmedHeroIdx;
         delete hero.statuses.charmed; delete hero._kontrollRechte;
       }
@@ -354,6 +355,7 @@ module.exports = {
       } finally { delete engine.gs._ordersCleanseInProgress; }
       const hero = engine.gs.players[owner]?.heroes?.[heroIdx];
       if (hero?.charmedBy != null && hero.statuses?.charmed?.quelle === CARD_NAME) {
+        // engine-direkt-ok: Kontrolle endet mit den Karten (Aufräumen der eigenen Kontroll-Marke)
         delete hero.charmedBy; delete hero.charmedFromOwner; delete hero.charmedHeroIdx;
         delete hero.statuses.charmed; delete hero._kontrollRechte;
       }
@@ -376,11 +378,12 @@ module.exports = {
       if (!hero?.name) return;
       if (kopienAmWirt(engine, owner, heroIdx, card).length > 0) return;
       if (hero.charmedBy != null && hero.statuses?.charmed?.quelle === CARD_NAME && hero.permaControlBy == null) {
+        // engine-direkt-ok: Kontrolle endet mit der letzten Kopie (Aufräumen)
         delete hero.charmedBy; delete hero.charmedFromOwner; delete hero.charmedHeroIdx;
         delete hero.statuses.charmed; delete hero._kontrollRechte;
       }
       if (hero.statuses?.[STATUS_NAME]) {
-        delete hero.statuses[STATUS_NAME];
+        delete hero.statuses[STATUS_NAME];   // engine-direkt-ok: Aufräumen — der Anhängsel-Status fällt mit der letzten Kopie (Hook unten)
         await engine.runHooks('onStatusRemoved', {
           target: hero, status: STATUS_NAME, heroOwner: owner, heroIdx, _viaCleanse: false, _skipReactionCheck: true,
         });

@@ -75,11 +75,11 @@ module.exports = {
       const myDp = ps.discardPile || [];
       if (myDp.length > 0 && await ablageMischenErlaubt(engine, pi)) {
         const moved = myDp.length;
-        ps.mainDeck.push(...myDp);
-        // In place leeren, das Array nicht ersetzen: sonst geht ein
-        // `discardPile.push`-Override (Wildur, Forsaken) verloren (A04-cute-08).
-        myDp.length = 0;
-        engine.shuffleDeck(pi, 'main');
+        // Engine-direkt: die ganze Ablage über die Stapel-Schicht (Entnahme von oben, `_bypassPileLock`/`_bypassDiscardLock` wie bisher: die
+        // Freigabe `ablageMischenErlaubt` steht schon davor) und ins Deck mischen. Die Ablage bleibt dasselbe Array (Wildur, Forsaken; A04-cute-08).
+        const namen = [];
+        while (myDp.length > 0) { const t = engine.takeFromPileSync(ps, 'discard', myDp.length - 1, { source: 'Guard Duty', _bypassPileLock: true, _bypassDiscardLock: true }); if (!t) break; namen.unshift(t.name); }
+        engine.legeInStapel(ps, 'deck', namen, { mischen: true });
         engine.log('guard_duty_shuffle_self', { player: ps.username, moved });
         // Hatusbals Bonus: diese Karte geht an `actionRecycleCards`
         // vorbei (sie schiebt die GANZE Ablage in einem Rutsch), meldet
@@ -102,9 +102,9 @@ module.exports = {
         });
         if (choice?.optionId === 'yes') {
           const moved = ops.discardPile.length;
-          ops.mainDeck.push(...ops.discardPile);
-          ops.discardPile.length = 0;   // in place (A04-cute-08)
-          engine.shuffleDeck(oi, 'main');
+          const namen = [];
+          while (ops.discardPile.length > 0) { const t = engine.takeFromPileSync(ops, 'discard', ops.discardPile.length - 1, { source: 'Guard Duty', _bypassPileLock: true, _bypassDiscardLock: true }); if (!t) break; namen.unshift(t.name); }
+          engine.legeInStapel(ops, 'deck', namen, { mischen: true });   // in place (A04-cute-08)
           engine.log('guard_duty_shuffle_opp', { player: ops.username, moved });
           await engine.noteShuffledBack(oi, moved, CARD_NAME);   // Hatusbal/Leadership des Gegners zählen sein Zurückmischen
         }

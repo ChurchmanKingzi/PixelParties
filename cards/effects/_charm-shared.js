@@ -97,13 +97,17 @@ async function temporaereKontrolle(engine, {
   hero.charmedFromOwner = ownerPi;
   hero.charmedHeroIdx = heroIdx;
   if (!hero.statuses) hero.statuses = {};
-  hero.statuses.charmed = { controller: controllerPi, appliedTurn: gs.turn };
+  hero.statuses.charmed = { controller: controllerPi, appliedTurn: gs.turn };   // engine-direkt-ok: Kontroll-Zustand selbst (Tore ①–③ davor: Status-Fenster, Charme-Schutz, Effekt-Immunität)
   engine._heldenStatusVerursacher(hero.statuses.charmed, { appliedBy: controllerPi });   // v1399
   if (marker) hero.statuses.charmed[marker] = true;
   // Als Vorgabe 29.9.: Charme („It and its Support Zones are unaffected")
   // gibt dem Kontrolleur nichts; ohne Sperre im Kartentext (Golden Apple)
   // darf er beschwoeren und ausruesten.
-  hero._kontrollRechte = { ...(supportZonesLocked ? KONTROLL_RECHTE.nichts : KONTROLL_RECHTE.brett) };
+  // ★ Ruling 1.12.2026: ein Held, den die Kontrolle „unaffected" macht (Golden Apple / The Sixth Circle: `onlyFromController`; Charme-Grundform ohne Marke:
+  // Tree of Golden Apples), bekommt vom Kontrolleur KEINE Ausrüstung, Ability oder Anhängsel — das Anlegen wäre eine Wirkung seiner anderen Karten auf ihn
+  // (W31a: kein Wirt). Kreaturen in seine Support Zones beschwören bleibt (Kreaturen sind eigenständig, W31a; Charme Lv3 sperrt die Zonen über `supportZonesLocked`).
+  const geschuetzt = marker === 'onlyFromController' || marker == null;
+  hero._kontrollRechte = { ...(supportZonesLocked ? KONTROLL_RECHTE.nichts : (geschuetzt ? KONTROLL_RECHTE.nurBeschwoeren : KONTROLL_RECHTE.brett)) };
 
   // ⑤ Support-Zonen nur auf Ansage
   if (supportZonesLocked) {
@@ -111,7 +115,7 @@ async function temporaereKontrolle(engine, {
     gs._charmedSupportLocked.push({ owner: ownerPi, heroIdx });
     // „It and its Support Zones are unaffected by other cards and effects": Marke fuer `engine.heroZonenGeschuetzt` — Anhaengsel werden dort weder angelegt (`placeAttachment`)
     // noch entfernt (Exorcism). (Die Liste `_charmedSupportLocked` oben fuehrt auch dauerhafte Uebernahmen und wird nirgends gelesen.)
-    hero.statuses.charmed.zonenGeschuetzt = true;
+    hero.statuses.charmed.zonenGeschuetzt = true;   // engine-direkt-ok: Kontroll-Zustand `charmed` selbst (Marke der eben angelegten Übernahme)
   }
 
   engine.log('charm_control', {

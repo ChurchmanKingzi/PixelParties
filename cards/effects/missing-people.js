@@ -147,11 +147,7 @@ module.exports = {
         _skipReactionCheck: true,
       });
 
-      const slot = sPs?.supportZones?.[inst.heroIdx]?.[inst.zoneSlot];
-      if (Array.isArray(slot)) {
-        const idx = slot.indexOf(inst.name);
-        if (idx >= 0) slot.splice(idx, 1);
-      }
+      if (sPs) engine.zoneEntnehmen(sPs, inst.heroIdx, inst.zoneSlot, inst.name);
       // ANS ENDE — „at the bottom of their deck".
       if (istToken) {
         engine.tokenAbgang(inst);
@@ -159,10 +155,10 @@ module.exports = {
         // Ankhota: „Delete all Creatures that are moved from the board to anywhere else" — dieser Sonderweg umgeht den zentralen Move, also hier selbst
         // in den Gelöscht-Stapel des Besitzers (meldet die Löschung über den Stapel-Wächter, Ankhotas Zuwachs).
         inst._ankhotaGeloescht = true;
-        bPs.deletedPile.push(inst.name);
+        engine.legeInStapel(bPs, 'deleted', inst.name, { still: true });
         engine.log('ankhota_delete', { player: bPs.username, card: inst.name, by: CARD_NAME });
       } else {
-        bPs.mainDeck.push(inst.name);
+        engine.legeInStapel(bPs, 'deck', inst.name, { still: true });   // unter das Deck
       }
       engine._untrackCard(inst.id);
 

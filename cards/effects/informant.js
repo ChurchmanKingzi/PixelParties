@@ -107,7 +107,7 @@ module.exports = {
     if (entnommen.length === 0) return false;
     if (entnommen.length < gesehen.length) {
       // Teilweise entnommen: unveraendert zurueck und aussteigen.
-      for (let i = entnommen.length - 1; i >= 0; i--) ops.mainDeck.unshift(entnommen[i]);
+      engine.legeInStapel(ops, 'deck', entnommen, { oben: true, still: true });   // unverändert zurück
       engine.sync();
       return false;
     }
@@ -128,10 +128,10 @@ module.exports = {
     // ── 4) Einsortieren ─────────────────────────────────────────────
     // Oben: rueckwaerts per unshift, damit die ZUERST gewaehlte Karte
     // ganz oben liegt.
-    for (let i = oben.length - 1; i >= 0; i--) ops.mainDeck.unshift(oben[i]);
+    engine.legeInStapel(ops, 'deck', oben, { oben: true, still: true });
     // Unten: der zuerst Gewaehlte sitzt naeher am Rest des Decks, also
     // in der gewaehlten Reihenfolge anhaengen.
-    for (const name of unten) ops.mainDeck.push(name);
+    engine.legeInStapel(ops, 'deck', unten, { still: true });
 
     // Sichtbarkeit: die oben einsortierten sind beiden bekannt; was
     // darunter lag, behaelt seinen Zustand.

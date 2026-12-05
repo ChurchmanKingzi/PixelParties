@@ -74,15 +74,15 @@ module.exports = {
         if (!_taken_idx) continue;
         const idx = _taken_idx.idx;
         // Project send-to-discard
-        ps.discardPile.push(name);
+        ps.discardPile.push(name);   // engine-direkt-ok: Was-wäre-wenn der CPU, sofort zurückgesetzt
         let scoreDiscard = -Infinity;
         try { scoreDiscard = evalState(pi); } catch {}
-        ps.discardPile.pop();
+        ps.discardPile.pop();   // engine-direkt-ok: Was-wäre-wenn der CPU, sofort zurückgesetzt
         // Project add-to-hand
-        ps.hand.push(name);   // Was-wäre-wenn (sofort per pop() zurückgesetzt) — bewusst roh, keine Engine-Logik
+        ps.hand.push(name);   // Was-wäre-wenn (sofort per pop() zurückgesetzt) — bewusst roh, keine Engine-Logik   // engine-direkt-ok: Was-wäre-wenn der CPU, sofort zurückgesetzt
         let scoreHand = -Infinity;
         try { scoreHand = evalState(pi); } catch {}
-        ps.hand.pop();
+        ps.hand.pop();   // engine-direkt-ok: Was-wäre-wenn der CPU, sofort zurückgesetzt
         // Restore deck position
         engine.returnToPile(ps, 'deck', name, idx);   // v820: Stapel-Schicht
         const score = Math.max(scoreDiscard, scoreHand);
@@ -102,14 +102,14 @@ module.exports = {
       const _taken_deckIdx = engine.takeFromPileSync(ps, 'deck', name, { source: CARD_NAME });   // v820: Stapel-Schicht
       if (!_taken_deckIdx) return undefined;
       const deckIdx = _taken_deckIdx.idx;
-      ps.discardPile.push(name);
+      ps.discardPile.push(name);   // engine-direkt-ok: Was-wäre-wenn der CPU, sofort zurückgesetzt
       let scoreDiscard = -Infinity;
       try { scoreDiscard = evalState(pi); } catch {}
-      ps.discardPile.pop();
-      ps.hand.push(name);   // Was-wäre-wenn (sofort per pop() zurückgesetzt) — bewusst roh, keine Engine-Logik
+      ps.discardPile.pop();   // engine-direkt-ok: Was-wäre-wenn der CPU, sofort zurückgesetzt
+      ps.hand.push(name);   // Was-wäre-wenn (sofort per pop() zurückgesetzt) — bewusst roh, keine Engine-Logik   // engine-direkt-ok: Was-wäre-wenn der CPU, sofort zurückgesetzt
       let scoreHand = -Infinity;
       try { scoreHand = evalState(pi); } catch {}
-      ps.hand.pop();
+      ps.hand.pop();   // engine-direkt-ok: Was-wäre-wenn der CPU, sofort zurückgesetzt
       engine.returnToPile(ps, 'deck', name, deckIdx);   // v820: Stapel-Schicht
       return { optionId: scoreDiscard > scoreHand ? 'discard' : 'hand' };
     }
@@ -200,7 +200,7 @@ module.exports = {
         // adds don't fire ON_CARD_ADDED_TO_HAND.
         const _taken_idx = engine.takeFromPileSync(ps, 'deck', chosenName, { source: CARD_NAME });   // v820: Stapel-Schicht
         if (!_taken_idx) return;
-        ps.discardPile.push(chosenName);
+        engine.legeInStapel(ps, 'discard', chosenName);
         engine._broadcastEvent('deck_to_discard_animation', {
           owner: pi, cardNames: [chosenName], source: CARD_NAME,
         });

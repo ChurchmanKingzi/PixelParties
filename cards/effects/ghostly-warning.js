@@ -56,7 +56,7 @@ module.exports = {
     if (!istNormalSpell(engine, last.cardName)) return false;
     if (!engine.opponentsOf(pi).includes(last.owner)) return false;
     if (last.zaehltAlsArt) return false;
-    if (last.casterCheck === false) return false;
+    if (last.casterCheck === false && !last._zentral) return false;   // `_zentral` = aus der Hand gespielte Reaction: ihr Wirker steht am Glied (`casterHeroIdx`)
     const hi = last.isInitialCard ? last.heroIdx : (last.casterHeroIdx ?? last.heroIdx);
     return hi != null && hi >= 0;
   },

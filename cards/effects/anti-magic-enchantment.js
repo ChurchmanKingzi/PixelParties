@@ -204,7 +204,7 @@ module.exports = {
         charges: 1,
       };
       if (!entering.counters.buffs) entering.counters.buffs = {};
-      entering.counters.buffs.anti_magic_enchanted = { source: 'Anti Magic Enchantment' };
+      entering.counters.buffs.anti_magic_enchanted = { source: 'Anti Magic Enchantment' };   // engine-direkt-ok: Abzeichen am verzauberten Artefakt (kein Held/keine Kreatur)
 
       _ablagePs.discardPile.push('Anti Magic Enchantment');
       inst.zone = 'discard';

@@ -113,7 +113,9 @@ module.exports = {
   onFizzledPlay: ({ engine, pi }) => { engine.claimHOPT(HOPT_KEY, pi); },
 
   // ⑧ „You can only play 1 per turn" — grau, sobald in diesem Zug schon eine gespielt wurde.
-  spellPlayCondition(gs, pi) {
+  spellPlayCondition(gs, pi, engine) {
+    // Distracting Crystal fuer JEDEN Weg (auch Leih-/Kopierwege wie Skeleton Wizard, Dajan, Tuscan Mystic, die nur diese Bedingung lesen).
+    if (engine && require('./_crystals-shared').shuffleIntoDeckBlocked(engine, pi)) return false;
     return gs.hoptUsed?.[`${HOPT_KEY}:${pi}`] !== gs.turn;
   },
 
@@ -200,7 +202,7 @@ module.exports = {
           await engine._delay(180);
           const genommen = await engine.takeFromPile(pi, 'discard', name, { source: CARD_NAME, ...(stabSperre(engine, pi) ? { _bypassDiscardLock: true } : {}) });
           if (!genommen) break;
-          ps.mainDeck.push(genommen.name);
+          engine.legeInStapel(ps, 'deck', genommen.name, { still: true });   // gemischt wird danach
           zurueck++;
         }
         if (zurueck > 0) {
@@ -221,7 +223,7 @@ module.exports = {
         ...(handIdx >= 0 ? { fromHandIdx: handIdx } : {}),
       });
       gs._spellPlacedOnBoard = true;
-      engine.handKartenBesitzerPs(ps, CARD_NAME).deletedPile.push(CARD_NAME);
+      engine.legeInStapel(engine.handKartenBesitzerPs(ps, CARD_NAME), 'deleted', CARD_NAME);
       if (ctx.card?.id) engine._untrackCard(ctx.card.id);
       engine.sync();
     },

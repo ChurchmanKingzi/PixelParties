@@ -185,6 +185,7 @@ module.exports = {
           type: 'handPick',
           title: CARD_NAME,
           _lsPhase: 'give',
+          giftToOpponent: true,   // CPU-Leitplanke Crystals: Lastkarten zuerst verschenken
           description: zusatz
             ? `Choose at least ${minSel} card${minSel === 1 ? '' : 's'} from your hand to add to ${ops.username}'s hand. You may then take up to that many minus ${UEBERSCHUSS} cards from theirs.`
             : `Choose any number of cards from your hand to add to ${ops.username}'s hand. You may then take up to that many cards from theirs.`,
@@ -229,6 +230,8 @@ module.exports = {
       const ursprung = Math.max(0, (ops.hand || []).length - gegeben);                 // Plätze 0 … ursprung−1 gehören dem Gegner von vornherein
       const nehmbar = Array.from({ length: ursprung }, (_, i) => i);
       const obergrenze = Math.min(Math.max(0, gegeben - (zusatz ? UEBERSCHUSS : 0)), ursprung);
+      // Boris zeigt sich (2.12.2026): das Nehmen entfällt erst jetzt, mitten in der Auflösung.
+      if (obergrenze > 0 && boris && !ps.handLocked) await engine.borisGreiftEin(pi, { art: 'hand', quelle: CARD_NAME });
       if (obergrenze > 0 && !boris && !ps.handLocked) {
         const wahl = await mitOffenerGegnerhand(engine, ops, () => engine.promptGeneric(pi, {
           type: 'blindHandPick',

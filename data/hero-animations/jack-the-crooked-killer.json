@@ -12,5 +12,6 @@
   "padRight": 3,
   "padBottom": 2,
   "faceX": 30.5,
-  "faceY": 17
+  "faceY": 17,
+  "anchorX": 25
 }

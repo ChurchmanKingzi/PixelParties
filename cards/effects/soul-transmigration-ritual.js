@@ -231,6 +231,7 @@ module.exports = {
 
       // ── 4. Der unentfernbare Debuff ───────────────────────────────
       if (!held.statuses) held.statuses = {};
+      // engine-direkt-ok: Teil derselben Wiederbelebung (Tor in `actionReviveHero` oben, laufende Wirkung), unentfernbar — kein eigener Effekt
       held.statuses[STATUS] = {
         appliedTurn: gs.turn || 0, permanent: true, unhealable: true,
         source: CARD_NAME, appliedBy: pi,

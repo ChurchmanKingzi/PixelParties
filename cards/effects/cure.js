@@ -95,9 +95,10 @@ async function doCure(engine, pi, target, casterHeroIdx, casterSeite = pi) {
     // die Heilmenge „100 × entfernt".
     const eintraege = engine.cleansableHeroEntries(target.owner, target.heroIdx);
     const anhaengsel = eintraege.filter(e => String(e.key).startsWith('attach:')).map(e => e.key);
-    const removedKeys = engine.cleanseHeroStatuses(
-      hero, target.owner, target.heroIdx, [...negKeys, ...anhaengsel], 'Cure');
-    removed = removedKeys.length + anhaengsel.length;
+    const removedKeys = await engine.cleanseHeroStatuses(
+      hero, target.owner, target.heroIdx, [...negKeys, ...anhaengsel], 'Cure', { sourceOwner: pi });   // Engine-direkt 1.12.2026: Quellen-Seite
+    // Prallt die Reinigung ab (Resistance, Kontroll-Schutz, Effekt-Immunität — Ruling 2.12.2026), ging auch kein Anhängsel: nichts zählt, keine Heilung.
+    removed = removedKeys.length + (removedKeys.abgeprallt ? 0 : anhaengsel.length);
 
     // Heal 100 × removed
     if (removed > 0 && hero.hp > 0) {

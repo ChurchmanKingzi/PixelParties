@@ -304,9 +304,10 @@ module.exports = {
       if (!aPs.abilityZones[a.heroIdx]) aPs.abilityZones[a.heroIdx] = [[], [], []];
       if (!bPs.abilityZones[b.heroIdx]) bPs.abilityZones[b.heroIdx] = [[], [], []];
 
+      // engine-direkt-ok: atomarer Tausch zweier kompletter Ability-Reihen (keine Karte verlässt das Brett); die Instanzen werden direkt danach umgehängt
       const tmp = aPs.abilityZones[a.heroIdx];
-      aPs.abilityZones[a.heroIdx] = bPs.abilityZones[b.heroIdx];
-      bPs.abilityZones[b.heroIdx] = tmp;
+      aPs.abilityZones[a.heroIdx] = bPs.abilityZones[b.heroIdx];   // engine-direkt-ok: s. o.
+      bPs.abilityZones[b.heroIdx] = tmp;   // engine-direkt-ok: s. o.
 
       // ── Step 5: re-point any tracked ability card instances ──
       // Each instance currently attached to A flips to B (and vice
@@ -350,7 +351,7 @@ module.exports = {
           const eff = engine.decreaseMaxHp(hv, c.hpGranted);
           engine._broadcastEvent('toughness_hp_change', { owner: m.von.owner, heroIdx: m.von.heroIdx, amount: -eff });
         }
-        if (c.atkGranted > 0) engine._applyHeroAtkDelta(hv, m.von.owner, m.von.heroIdx, -c.atkGranted);
+        if (c.atkGranted > 0) engine._applyHeroAtkDelta(hv, m.von.owner, m.von.heroIdx, -c.atkGranted);   // engine-direkt-ok: Fighting-Buchung wandert mit der Ability, nach dem Tor oben (`heroNonDamageEffectBlocked` 'ability_swap')
       }
       for (const m of bewegt) {
         const hn = heroAt(m.nach);
@@ -361,7 +362,7 @@ module.exports = {
           c.hpGranted = eff;
           engine._broadcastEvent('toughness_hp_change', { owner: m.nach.owner, heroIdx: m.nach.heroIdx, amount: eff });
         }
-        if (c.atkGranted > 0) engine._applyHeroAtkDelta(hn, m.nach.owner, m.nach.heroIdx, c.atkGranted);
+        if (c.atkGranted > 0) engine._applyHeroAtkDelta(hn, m.nach.owner, m.nach.heroIdx, c.atkGranted);   // engine-direkt-ok: wie oben
       }
       for (const inst of toFlipToB) repoint(inst, b.owner, b.heroIdx);
       for (const inst of toFlipToA) repoint(inst, a.owner, a.heroIdx);

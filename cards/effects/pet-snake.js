@@ -5,13 +5,19 @@
 //  Two independent features:
 //
 //  [A] Alt summon from hand
-//      When any of your Heroes has the Poisoned
-//      status and the once-per-turn token
+//      When ANY Hero on the board (either side —
+//      Spielgestalter-Ruling 2.12.2026: „jeder
+//      vergiftete Hero, egal wer ihn kontrolliert")
+//      has curable Poison and the once-per-turn token
 //      `pet-snake-alt:<pi>` is unclaimed, this
 //      creature plays as an additional Action
 //      (no Main/Action-Phase cost). The onPlay
 //      hook prompts for which poisoned Hero to
 //      cure as the payment, then claims HOPT.
+//      A Hero the cure would bounce off (Resistance
+//      with blocks left, Golden Apple/Charme/Tree,
+//      effect immunity, Curse of Aging) is no way
+//      to pay and is never offered.
 //      Limited to 1 alt-summon per turn per
 //      player total (across all copies of Pet
 //      Snake in hand).
@@ -31,13 +37,35 @@
 /**
  * W16d (A09-16): ist das Gift dieses Helden HEILBAR? Unter Stinky Stables (Gift-Heilsperre), mit `unhealable`-Gift
  * oder Fluch-Sperre ist „heal a Poisoned Hero from its Poison" nicht zahlbar -> keine Zusatzbeschwörung.
+ * Ruling 2.12.2026: JEDER vergiftete Held zählt, auch ein gegnerischer (`seite` = Brettseite des Helden, `pi` = Pet Snakes Spieler).
+ * Engine-direkt: die Heilung ist eine Wirkung von Pet Snake (Seite `pi`). Prallt sie ab (Kontroll-Schutz Golden Apple/Charme Lv3/Tree,
+ * Effekt-Immunität, Resistance mit freiem Block), ist die Zusatzbeschwörung dort nicht bezahlbar (wie ein Opfer, das verpufft) —
+ * `heldWirkungWuerdeAbprallen` fragt ohne Nebenwirkung (kein Resistance-Verbrauch; läuft auch in `inherentAction`).
  */
-function giftHeilbar(engine, pi, hi, hero) {
-  if (!hero?.statuses?.poisoned) return false;
+function giftHeilbar(engine, pi, seite, hi, hero, inst = null) {
+  if (!hero?.name || !(hero.hp > 0) || !hero.statuses?.poisoned) return false;
   if (hero.statuses.poisoned.unhealable) return false;
-  if (engine && engine._isPoisonHealLocked?.() && !engine._isDiverHelmetProtectedTarget?.(hero)) return false;
-  if (engine && engine._heroStatusRemovalBlocked?.(pi, hi, 'poisoned')) return false;
+  if (!engine) return true;
+  if (engine._isPoisonHealLocked?.() && !engine._isDiverHelmetProtectedTarget?.(hero)) return false;
+  if (engine._heroStatusRemovalBlocked?.(seite, hi, 'poisoned')) return false;
+  if (engine.heldWirkungWuerdeAbprallen?.(seite, hi, { sourceOwner: pi, source: 'Pet Snake', status: 'poisoned', _wInst: inst?.id })) return false;
   return true;
+}
+
+/** Alle Helden, deren Gift Pet Snake (Spieler `pi`) als Zahlung heilen kann — beide Seiten, eigene zuerst. */
+function zahlbareHelden(gs, pi, engine, inst = null) {
+  const liste = [];
+  const n = gs.players?.length || 0;
+  for (let k = 0; k < n; k++) {
+    const seite = (pi + k) % n;
+    const heroes = gs.players[seite]?.heroes || [];
+    for (let hi = 0; hi < heroes.length; hi++) {
+      const h = heroes[hi];
+      if (!giftHeilbar(engine, pi, seite, hi, h, inst)) continue;
+      liste.push({ id: `hero-${seite}-${hi}`, type: 'hero', owner: seite, heroIdx: hi, cardName: h.name });
+    }
+  }
+  return liste;
 }
 
 module.exports = {
@@ -53,14 +81,23 @@ module.exports = {
   // [A] Alt summon gate.
   inherentAction: (gs, pi, _heroIdx, engine) => {
     if (gs.hoptUsed?.[`pet-snake-alt:${pi}`] === gs.turn) return false;
-    const ps = gs.players[pi];
-    if (!ps) return false;
-    const eng = engine || gs._engineRef;
-    for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-      const h = ps.heroes[hi];
-      if (h?.name && h.hp > 0 && h.statuses?.poisoned && giftHeilbar(eng, pi, hi, h)) return true;
-    }
-    return false;
+    if (!gs.players?.[pi]) return false;
+    return zahlbareHelden(gs, pi, engine || gs._engineRef).length > 0;
+  },
+
+  // CPU: die Zahlung heilt lieber einen EIGENEN Helden (meiste Giftstapel zuerst) als einen gegnerischen; nur wenn kein eigener
+  // zahlbar ist, bleibt der gegnerische (mit den wenigsten Stapeln). Nur der Kosten-Prompt (`petSnakeKosten`), nicht [B].
+  cpuResponse(engine, kind, { validTargets, config, playerIdx } = {}) {
+    if ((kind !== 'effectTarget' && kind !== 'target') || !config?.petSnakeKosten || !Array.isArray(validTargets) || validTargets.length === 0) return undefined;
+    const pi = typeof playerIdx === 'number' ? playerIdx : config.petSnakeSpieler;
+    const stapel = (t) => {
+      const p = engine.gs.players[t.owner]?.heroes?.[t.heroIdx]?.statuses?.poisoned;
+      return p ? (p.stacks || 1) : 0;
+    };
+    const eigene = validTargets.filter(t => t.owner === pi).sort((a, b) => stapel(b) - stapel(a));
+    if (eigene.length) return [eigene[0].id];
+    const fremde = validTargets.slice().sort((a, b) => stapel(a) - stapel(b));
+    return [fremde[0].id];
   },
 
   // [B] On-board active effect.
@@ -149,20 +186,11 @@ module.exports = {
 
       // Only fire the alt path on the fresh cast from hand. Skip if:
       //   • HOPT already claimed this turn.
-      //   • No own hero is poisoned (could've changed mid-chain).
+      //   • No Hero (either side) can be cured any more (could've changed mid-chain).
       if (gs.hoptUsed?.[`pet-snake-alt:${pi}`] === gs.turn) return;
 
-      const poisonedHeroes = [];
-      for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-        const h = ps.heroes[hi];
-        if (!h?.name || h.hp <= 0) continue;
-        if (!h.statuses?.poisoned) continue;
-        if (!giftHeilbar(engine, pi, hi, h)) continue;   // W16d (A09-16): nur heilbares Gift ist zahlbar
-        poisonedHeroes.push({
-          id: `hero-${pi}-${hi}`, type: 'hero',
-          owner: pi, heroIdx: hi, cardName: h.name,
-        });
-      }
+      // W16d (A09-16) + Ruling 2.12.2026: jeder vergiftete Held mit heilbarem Gift, an dem die Heilung nicht abprallt (beide Seiten).
+      const poisonedHeroes = zahlbareHelden(gs, pi, engine, ctx.card);
       if (poisonedHeroes.length === 0) return;
 
       const picked = await engine.promptEffectTarget(pi, poisonedHeroes, {
@@ -172,24 +200,32 @@ module.exports = {
         confirmClass: 'btn-success',
         cancellable: false,
         maxTotal: 1,
+        petSnakeKosten: true,   // CPU (`cpuResponse`): eigener Held vor gegnerischem
+        petSnakeSpieler: pi,
       });
       if (!picked || picked.length === 0) return;
       const chosen = poisonedHeroes.find(t => t.id === picked[0]);
       if (!chosen) return;
 
+      const seite = chosen.owner;
+      const ziel = gs.players[seite]?.heroes?.[chosen.heroIdx];
       engine._broadcastEvent('play_zone_animation', {
-        type: 'heal_sparkle', owner: pi, heroIdx: chosen.heroIdx, zoneSlot: -1,
+        type: 'heal_sparkle', owner: seite, heroIdx: chosen.heroIdx, zoneSlot: -1,
       });
       await engine._delay(400);
 
-      await engine.removeHeroStatus(pi, chosen.heroIdx, 'poisoned');
+      // Engine-direkt (1.12.2026): Quelle angeben — Seite, Karte, Instanz (Tor in `removeHeroStatus` gegen den Kontroll-Schutz).
+      // Die Probe davor (synchron, ohne Verbrauch) deckt, was `removeHeroStatus` selbst nicht fragt (Effekt-Immunität, Resistance),
+      // falls sich die Lage seit dem Angebot geändert hat.
+      if (!giftHeilbar(engine, pi, seite, chosen.heroIdx, ziel, ctx.card)) { engine.sync(); return; }
+      await engine.removeHeroStatus(seite, chosen.heroIdx, 'poisoned', { sourceOwner: pi, source: 'Pet Snake', _wInst: ctx.card?.id });
       // W16d (A09-16): nur wenn die Heilung wirklich gelang, sind die Kosten bezahlt (sonst kein Einmal-pro-Zug-Stempel).
-      if (ps.heroes?.[chosen.heroIdx]?.statuses?.poisoned) { engine.sync(); return; }
+      if (ziel?.statuses?.poisoned) { engine.sync(); return; }
       engine.claimHOPT('pet-snake-alt', pi);
 
       engine.log('pet_snake_alt_summon', {
         player: ps.username,
-        cured: ps.heroes?.[chosen.heroIdx]?.name,
+        cured: ziel?.name,
       });
       engine.sync();
     },

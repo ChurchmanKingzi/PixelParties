@@ -166,7 +166,8 @@ async function pickHostSlot(engine, pi, cardName, cardData) {
     if (!isHostable(engine, pi, hi, cardData, physOwner)) continue;
     // W63a: `engine.beschwoerZonenFuer` — freie Zonen UND (Alice-Teilung) die Zone einer GLEICHNAMIGEN Creature; danach geteilte Zonen zuerst.
     for (const z of engine.beschwoerZonenFuer(pi, cardName, { seite: physOwner, heroIdx: hi, nurBasis: true })) {
-      zones.push({ owner: physOwner, heroIdx: hi, slotIdx: z.slotIdx, ...(z.shared ? { shared: true, stackDepth: z.stackDepth, label: z.label } : {}) });
+      zones.push({ owner: physOwner,   // engine-direkt-ok: lokale Kandidatenliste (kein Spielerzustand)
+        heroIdx: hi, slotIdx: z.slotIdx, ...(z.shared ? { shared: true, stackDepth: z.stackDepth, label: z.label } : {}) });
     }
   }
   zones = require('./_alice-shared').geteiltZuerst(zones);

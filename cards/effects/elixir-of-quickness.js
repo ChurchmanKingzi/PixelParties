@@ -75,7 +75,7 @@ module.exports = {
         const inst = engine._findHandInstanceAt(pi, handIdx, true);
         quelle.splice(handIdx, 1);
         if (inst) engine._untrackCard(inst.id);
-        ps.deletedPile.push(CARD_NAME);
+        engine.legeInStapel(ps, 'deleted', CARD_NAME);
       } else {
         engine.takeFromPileSync(ps, 'hand', handIdx);
         // Untrack the hand inst so post-splice scans don't re-find it.
@@ -83,7 +83,7 @@ module.exports = {
           c.owner === pi && c.zone === 'hand' && c.name === CARD_NAME
         );
         if (inst) engine._untrackCard(inst.id);
-        engine.handKartenBesitzerPs(ps, CARD_NAME).deletedPile.push(CARD_NAME);   // W3/W5a: Stapel des permanenten Besitzers
+        engine.legeInStapel(engine.handKartenBesitzerPs(ps, CARD_NAME), 'deleted', CARD_NAME);   // W3/W5a: Stapel des permanenten Besitzers
       }
       // Clear the resolver pointer so the server's post-resolve splice
       // logic doesn't try to re-find / re-splice the (now-deleted) card.

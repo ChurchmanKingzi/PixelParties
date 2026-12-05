@@ -53,7 +53,9 @@ module.exports = {
    * „You can only play this card when there are 4 cards with the same
    * name in your discard pile."
    */
-  spellPlayCondition(gs, pi) {
+  spellPlayCondition(gs, pi, engine) {
+    // Distracting Crystal fuer JEDEN Weg (auch Leih-/Kopierwege wie Skeleton Wizard, Dajan, Tuscan Mystic, die nur diese Bedingung lesen).
+    if (engine && require('./_crystals-shared').shuffleIntoDeckBlocked(engine, pi)) return false;
     return namensGruppen(gs.players[pi]).length > 0;
   },
 
@@ -152,7 +154,7 @@ module.exports = {
         await engine._delay(180);
         const genommen = await engine.takeFromPile(pi, 'discard', name, { source: CARD_NAME });
         if (!genommen) break;
-        ps.mainDeck.push(name);
+        engine.legeInStapel(pi, 'deck', name, { still: true });   // Flug oben, Mischen danach
       }
       await engine._delay(220);
       engine.shuffleDeck(pi, 'main');

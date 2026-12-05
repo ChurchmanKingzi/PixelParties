@@ -40,6 +40,7 @@ module.exports = {
   requiresTarget: true,
 
   canActivateCreatureEffect(ctx) {
+    if (ctx._infighting) return true;   // Infighting: die Ziele (andere Creatures des Besitzers) prüft die Karte „Infighting" selbst
     const engine = ctx._engine;
     const oi = engine.opponentOf(ctx.cardOwner);
     // Need at least one opp creature on board.

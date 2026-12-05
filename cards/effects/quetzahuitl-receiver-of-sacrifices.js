@@ -163,17 +163,15 @@ async function loescheUebernommenenHelden(engine, phys, hi) {
   const loesche = (zoneKey, zi, name) => {
     const inst = insts.find(c => c.zone === zoneKey && c.zoneSlot === zi && c.name === name);
     const besitzer = gs.players[inst ? engine.kartenBesitzerVon(inst) : phys] || hps;
-    if (!besitzer.deletedPile) besitzer.deletedPile = [];
-    besitzer.deletedPile.push(name);
+    engine.legeInStapel(besitzer, 'deleted', name);
   };
   const abZones = hps.abilityZones?.[hi];
-  if (Array.isArray(abZones)) for (let zi = 0; zi < abZones.length; zi++) { for (const name of (abZones[zi] || [])) loesche('ability', zi, name); abZones[zi] = []; }
+  if (Array.isArray(abZones)) for (let zi = 0; zi < abZones.length; zi++) { for (const name of (abZones[zi] || [])) loesche('ability', zi, name); engine.zoneLeeren(hps, hi, zi, { art: 'ability' }); }
   const supZones = hps.supportZones?.[hi];
-  if (Array.isArray(supZones)) for (let zi = 0; zi < supZones.length; zi++) { for (const name of (supZones[zi] || [])) loesche('support', zi, name); supZones[zi] = []; }
+  if (Array.isArray(supZones)) for (let zi = 0; zi < supZones.length; zi++) { for (const name of (supZones[zi] || [])) loesche('support', zi, name); engine.zoneLeeren(hps, hi, zi); }
   engine.cardInstances = engine.cardInstances.filter(c => !(engine.physicalSide(c) === phys && c.heroIdx === hi && (c.zone === 'ability' || c.zone === 'support' || c.zone === 'hero')));
-  if (!hps.deletedPile) hps.deletedPile = [];
-  hps.deletedPile.push(hero.name);
-  hero.name = null; hero.hp = 0; hero.maxHp = 0; hero.atk = 0; hero.baseAtk = 0; hero.ability1 = null; hero.ability2 = null; hero.statuses = {};
+  engine.legeInStapel(hps, 'deleted', hero.name);
+  hero.name = null; hero.hp = 0; hero.maxHp = 0; hero.atk = 0; hero.baseAtk = 0; hero.ability1 = null; hero.ability2 = null; hero.statuses = {};   // engine-direkt-ok: Heldenplatz leeren („delete all your Heroes")
   for (const k of ['permaControlBy', 'permaControlFrom', 'permaControlHeroIdx', 'charmedBy', 'charmedFromOwner', 'charmedHeroIdx', 'controlledBy', '_kontrolleBisZumTod', '_kontrollRechte']) delete hero[k];
   if (Array.isArray(gs._charmedSupportLocked)) gs._charmedSupportLocked = gs._charmedSupportLocked.filter(e => !(e.owner === phys && e.heroIdx === hi));
 }
@@ -280,10 +278,9 @@ async function performDescent(engine, pi, dyingHero, handInst) {
           // W64c: Loeschstapel des permanenten BESITZERS der Karte (eine uebernommene Kreatur / fremde Ausruestung in der Zone gehoert nicht dem Nutzer)
           const _inst = heroInsts.find(c => c.zone === 'ability' && c.zoneSlot === zi && c.name === name);
           const _loeschPs = (_inst ? engine.gs.players[engine.kartenBesitzerVon(_inst)] : null) || ps;
-          if (!_loeschPs.deletedPile) _loeschPs.deletedPile = [];
-          _loeschPs.deletedPile.push(name);
+          engine.legeInStapel(_loeschPs, 'deleted', name);
         }
-        abZones[zi] = [];
+        engine.zoneLeeren(ps, hi, zi, { art: 'ability' });
       }
     }
     if (Array.isArray(supZones)) {
@@ -293,10 +290,9 @@ async function performDescent(engine, pi, dyingHero, handInst) {
           // W64c: Loeschstapel des permanenten BESITZERS der Karte (eine uebernommene Kreatur / fremde Ausruestung in der Zone gehoert nicht dem Nutzer)
           const _inst = heroInsts.find(c => c.zone === 'support' && c.zoneSlot === zi && c.name === name);
           const _loeschPs = (_inst ? engine.gs.players[engine.kartenBesitzerVon(_inst)] : null) || ps;
-          if (!_loeschPs.deletedPile) _loeschPs.deletedPile = [];
-          _loeschPs.deletedPile.push(name);
+          engine.legeInStapel(_loeschPs, 'deleted', name);
         }
-        supZones[zi] = [];
+        engine.zoneLeeren(ps, hi, zi);
       }
     }
 
@@ -321,14 +317,13 @@ async function performDescent(engine, pi, dyingHero, handInst) {
     if (hero.name && !kontrolliertDerHeroen.has(hi)) continue;   // W31a: abgegebener eigener Held bleibt
     // W16f (H03-06): „delete all your Heroes" — die Heldenkarte selbst landet im Gelöscht-Stapel (Konvention `engine.deleteHero`), nicht im Nichts.
     if (hero.name) {
-      if (!ps.deletedPile) ps.deletedPile = [];
-      ps.deletedPile.push(hero.name);
+      engine.legeInStapel(ps, 'deleted', hero.name);
     }
     hero.name = null;
-    hero.hp = 0;
-    hero.maxHp = 0;
-    hero.atk = 0;
-    hero.baseAtk = 0;
+    hero.hp = 0;   // engine-direkt-ok: Heldenplatz leeren („delete all your Heroes")
+    hero.maxHp = 0;   // engine-direkt-ok: wie oben
+    hero.atk = 0;   // engine-direkt-ok: wie oben
+    hero.baseAtk = 0;   // engine-direkt-ok: wie oben
     hero.ability1 = null;
     hero.ability2 = null;
     hero.statuses = {};
@@ -436,8 +431,8 @@ function refundDivinity(engine, pi, source) {
   if (!ps) return;
   if (source === 'hand') engine.handZugangSync(ps, DIVINITY, { von: 'rueckgabe', source: CARD_NAME, ohneInstanz: true });
   else if (source === 'creation-reserve') { ps.creationZone.push(DIVINITY); engine._trackCard(DIVINITY, pi, 'creationZone'); }
-  else if (source === 'deck') { ps.mainDeck.push(DIVINITY); engine.shuffleDeck(pi, 'main'); }
-  else if (source === 'discard') ps.discardPile.push(DIVINITY);
+  else if (source === 'deck') engine.legeInStapel(ps, 'deck', DIVINITY, { mischen: true });
+  else if (source === 'discard') engine.legeInStapel(ps, 'discard', DIVINITY);
 }
 
 
@@ -462,7 +457,7 @@ async function handleLossOnDefeat(ctx) {
   if (gs.skillTest) {
     // Der Kontrolleur scheidet zuerst aus, auch wenn im selben Augenblick andere ausscheiden (checkAllHeroesDead wertet `_quetzaLosers` aus).
     (gs._quetzaLosers || (gs._quetzaLosers = [])).push(pi);
-    for (const h of gs.players[pi]?.heroes || []) if (h && h.name && h.hp > 0) h.hp = 0;
+    for (const h of gs.players[pi]?.heroes || []) if (h && h.name && h.hp > 0) h.hp = 0;   // engine-direkt-ok: Skilltest: der Kontrolleur scheidet aus („you immediately lose the game")
     engine.log('quetzahuitl_defeated', { loser: gs.players[pi]?.username });
     await engine.checkAllHeroesDead();
     return;

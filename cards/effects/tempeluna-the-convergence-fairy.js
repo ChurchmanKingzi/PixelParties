@@ -373,8 +373,7 @@ module.exports = {
     });
     engine.rxNimm(ps, feeQuelle);
 
-    if (!hostPs.supportZones[heroIdx]) hostPs.supportZones[heroIdx] = [[], [], []];
-    hostPs.supportZones[heroIdx][slot] = [feeName];
+    engine.zoneEinsetzen(hostPs, heroIdx, slot, feeName, { ersetzen: true });
     // ★★ v1222: Abgleich SOFORT nach dem Hand-Abgang — sonst taucht die
     // abgeflogene Karte nach dem Flug wieder in der Hand auf (Als
     // Befund 18.9. zu „Dive Down").

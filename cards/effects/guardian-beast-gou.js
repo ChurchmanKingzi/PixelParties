@@ -71,25 +71,6 @@ function getBuffsMap(target) {
   return target.counters?.buffs || null;
 }
 
-/** Get-or-create the buffs map (used when applying a new grant). */
-function ensureBuffsMap(target) {
-  if (!target) return null;
-  if (isHeroTarget(target)) {
-    if (!target.buffs) target.buffs = {};
-    return target.buffs;
-  }
-  if (!target.counters) target.counters = {};
-  if (!target.counters.buffs) target.counters.buffs = {};
-  return target.counters.buffs;
-}
-
-/** Delete the buff key entirely (no live grants left). */
-function clearBuff(target) {
-  const map = getBuffsMap(target);
-  if (!map) return;
-  if (BUFF_NAME in map) delete map[BUFF_NAME];
-}
-
 /** Count own targets excluding Guardian Beast Gou Creatures (Heroes + non-Gou Creatures). */
 function countEligibleOwnTargets(engine, pi, selfInstId) {
   let n = 0;
@@ -146,6 +127,7 @@ function isStillProtected(engine, target) {
     buff.grants = live;
     return true;
   }
+  // engine-direkt-ok: Ablauf der eigenen Wirkung (Gous nächster Zug erreicht / Gou nicht mehr im Spiel) — synchron im Schadens-Hook, kein Effekt auf das Ziel
   delete map[BUFF_NAME];
   return false;
 }
@@ -192,7 +174,7 @@ module.exports = {
     const total = (gs.players[0]?.discardPile?.length || 0)
       + (gs.players[1]?.discardPile?.length || 0);
     const ownCap = countEligibleOwnTargets(engine, pi, selfId);
-    const cap = Math.min(total, ownCap);
+    const cap = Math.min(total, ownCap, ctx._infighting ? 1 : Infinity);   // Infighting: genau EIN Ziel
     if (cap <= 0) return false;
 
     const deleted = await promptAndDeleteFromBothDiscards(ctx, {
@@ -238,15 +220,16 @@ module.exports = {
         ? gs.players[tgt.owner]?.heroes?.[tgt.heroIdx]
         : tgt.cardInstance;
       if (!target) continue;
-      const map = ensureBuffsMap(target);
-      if (!map) continue;
       const grant = { gouInstId: selfId, ownerIdx: pi, expiresAtTurn };
-      if (!map[BUFF_NAME]) {
-        map[BUFF_NAME] = { grants: [grant], appliedTurn: gs.turn };
-      } else {
-        if (!Array.isArray(map[BUFF_NAME].grants)) map[BUFF_NAME].grants = [];
-        map[BUFF_NAME].grants.push(grant);
-      }
+      // Engine-direkt (1.12.2026): der Schutz ist ein Buff auf das gewählte Ziel — über `actionAddBuff`/`actionAddCreatureBuff` mit Quelle (Golden Apple & Co.,
+      // Resistance, Effekt-/Spell-Immunität, Anti Magic, „unaffected by …", Schutzfenster). Weitere Gou-Gewährungen hängen sich an die bestehende Liste an.
+      const vorher = getBuffsMap(target)?.[BUFF_NAME];
+      const grants = [...(Array.isArray(vorher?.grants) ? vorher.grants : []), grant];
+      const quelle = { name: CARD_NAME, owner: pi, controller: pi, id: selfId };
+      const gewirkt = tgt.type === 'hero'
+        ? await engine.actionAddBuff(target, tgt.owner, tgt.heroIdx, BUFF_NAME, { grants, source: CARD_NAME, sourceOwner: pi, _wInst: selfId })
+        : await engine.actionAddCreatureBuff(target, BUFF_NAME, { grants, source: quelle, sourceOwner: pi });
+      if (!gewirkt) continue;
       // Fire one shield bubble per target. Broadcasts in this loop are
       // synchronous so all bubbles arrive at the client in the same
       // frame and start their animation simultaneously.
@@ -323,7 +306,7 @@ module.exports = {
         if (!buff || !Array.isArray(buff.grants)) return;
         const filtered = buff.grants.filter(g => g.gouInstId !== ourId);
         if (filtered.length === 0) {
-          delete map[BUFF_NAME];
+          delete map[BUFF_NAME];   // engine-direkt-ok: Aufräumen beim Abgang dieses Gou („this effect ends prematurely") — Ende der eigenen Wirkung
         } else {
           buff.grants = filtered;
         }

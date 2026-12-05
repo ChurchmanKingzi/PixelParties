@@ -114,7 +114,18 @@ function destsFor(engine, pi, inst) {
   const geteilt = engine.beschwoerZonenFuer(pi, inst.name, { nachKontrolle: true })
     .filter(z => z.shared && z.slotIdx < 3 && !(aSeite === z.owner && z.heroIdx === inst.heroIdx))
     .map(z => ({ owner: z.owner, heroIdx: z.heroIdx, slotIdx: z.slotIdx, shared: true }));
-  return geteilt.length ? [...geteilt, ...out] : out;
+  // Engine-direkt (2.12.2026): nur Plätze, auf die die Engine das Versetzen zulässt (immovable, „cannot be moved to a different Support Zone",
+  // gesperrte Zielspalte, „unaffected by all Spells") — dieselben Sperren wie `actionMoveCard`.
+  // Ruling des Spielgestalters (2.12.2026, bestätigt): eine Kreatur, die „unaffected by all Spells" ist, lässt sich mit diesem Spell nicht versetzen.
+  return (geteilt.length ? [...geteilt, ...out] : out)
+    .filter(d => !engine.kreaturVersetzenGesperrt(inst, d.owner, d.heroIdx, d.slotIdx, { source: { name: 'Guard Change', owner: pi }, sourceOwner: pi, still: true }));
+}
+
+/** Engine-direkt: Tausch nur, wenn die Engine BEIDE Versetzungen zulässt. */
+function tauschErlaubt(engine, pi, a, b, still = true) {
+  const q = { source: { name: 'Guard Change', owner: pi }, sourceOwner: pi, still };
+  return !engine.kreaturVersetzenGesperrt(a, engine.physicalSide(b), b.heroIdx, b.zoneSlot, q)
+    && !engine.kreaturVersetzenGesperrt(b, engine.physicalSide(a), a.heroIdx, a.zoneSlot, q);
 }
 
 /**
@@ -134,7 +145,8 @@ function collectMovable(engine, pi, movedIds) {
       .filter(o => o.id !== inst.id
         && !(engine.physicalSide(o) === aSeite && o.heroIdx === inst.heroIdx)
         && heldKontrolliert(engine, pi, engine.physicalSide(o), o.heroIdx)
-        && tauschOhneMischung(engine, inst, o))   // W63a: ein Tausch mischt nie verschiedene Namen in einer geteilten Zone
+        && tauschOhneMischung(engine, inst, o)   // W63a: ein Tausch mischt nie verschiedene Namen in einer geteilten Zone
+        && tauschErlaubt(engine, pi, inst, o))
       .map(o => o.id);
     if (dests.length === 0 && swaps.length === 0) continue;
     list.push({ inst, dests, swaps });
@@ -177,11 +189,12 @@ async function moveCreature(engine, pi, inst, destOwner, destHeroIdx, destSlot) 
   if (sIdx < 0) return false;
   if (((dps.supportZones?.[destHeroIdx] || [])[destSlot] || []).length > 0
       && !require('./_alice-shared').canShareInto(engine, engine.kontrolleurVon(inst), destHeroIdx, destSlot, inst, destOwner)) return false;   // W63a: belegt nur ok, wenn geteilt (Alice)
+  if (engine.kreaturVersetzenGesperrt(inst, destOwner, destHeroIdx, destSlot, { source: { name: 'Guard Change', owner: pi }, sourceOwner: pi })) return false;   // Engine-direkt: Sperren wie `actionMoveCard`
   // W71b (Al, 25.10.2026): Verschieben durch eine Karte ist ein Effekt auf die Kreatur — Schutzfenster (Cool Rescuer Monia & Co.), VOR der ersten Änderung; negiert = Kreatur bleibt stehen.
   if (!(await engine.kreaturBetroffen(inst, 'move', { name: 'Guard Change', owner: pi }, { sourceOwner: pi, detail: 'reposition' }))) { engine.gs._gcNegiert = true; return false; }
 
   engine._broadcastEvent('creature_zone_move', { owner: aSeite, heroIdx: sH, zoneSlot: sS });
-  sArr.splice(sIdx, 1);
+  engine.zoneEntnehmen(ps, sH, sS, inst.name, { index: sIdx });
   engine._broadcastEvent('play_card_transfer', {
     sourceOwner: aSeite, sourceHeroIdx: sH, sourceZoneSlot: sS,
     targetOwner: destOwner, targetHeroIdx: destHeroIdx, targetZoneSlot: destSlot,
@@ -190,9 +203,7 @@ async function moveCreature(engine, pi, inst, destOwner, destHeroIdx, destSlot) 
   engine.sync();
   await engine._delay(420);
 
-  if (!dps.supportZones[destHeroIdx]) dps.supportZones[destHeroIdx] = [[], [], []];
-  if (!dps.supportZones[destHeroIdx][destSlot]) dps.supportZones[destHeroIdx][destSlot] = [];
-  dps.supportZones[destHeroIdx][destSlot].push(inst.name);
+  engine.zoneEinsetzen(dps, destHeroIdx, destSlot, inst.name);
   inst.heroIdx = destHeroIdx;
   inst.zoneSlot = destSlot;
   if (destOwner !== aSeite) seiteWechseln(engine, inst, destOwner);
@@ -218,14 +229,15 @@ async function swapCreatures(engine, pi, a, b) {
   const aIdx = aArr.indexOf(a.name);
   const bIdx = bArr.indexOf(b.name);
   if (aIdx < 0 || bIdx < 0) return false;
+  if (!tauschErlaubt(engine, pi, a, b, false)) return false;   // Engine-direkt: Sperren wie `actionMoveCard`
   // W71b (Al, 25.10.2026): Verschieben durch eine Karte ist ein Effekt auf die Kreatur — Schutzfenster (Cool Rescuer Monia & Co.), VOR der ersten Änderung; negiert = Kreatur bleibt stehen.
   if (!(await engine.kreaturBetroffen(a, 'move', { name: 'Guard Change', owner: pi }, { sourceOwner: pi, detail: 'swap' }))) { engine.gs._gcNegiert = true; return false; }
   if (!(await engine.kreaturBetroffen(b, 'move', { name: 'Guard Change', owner: pi }, { sourceOwner: pi, detail: 'swap' }))) { engine.gs._gcNegiert = true; return false; }
 
   engine._broadcastEvent('creature_zone_move', { owner: aSeite, heroIdx: aH, zoneSlot: aS });
   engine._broadcastEvent('creature_zone_move', { owner: bSeite, heroIdx: bH, zoneSlot: bS });
-  aArr.splice(aIdx, 1);
-  bArr.splice(bIdx, 1);
+  engine.zoneEntnehmen(aPs, aH, aS, a.name, { index: aIdx });
+  engine.zoneEntnehmen(bPs, bH, bS, b.name, { index: bIdx });
   // Simultaneous: A → B's slot, B → A's slot (both overlays animate
   // concurrently — onCardTransfer keys each by a unique id).
   engine._broadcastEvent('play_card_transfer', {
@@ -241,13 +253,9 @@ async function swapCreatures(engine, pi, a, b) {
   engine.sync();
   await engine._delay(420);
 
-  if (!bPs.supportZones[bH]) bPs.supportZones[bH] = [[], [], []];
-  if (!bPs.supportZones[bH][bS]) bPs.supportZones[bH][bS] = [];
-  if (!aPs.supportZones[aH]) aPs.supportZones[aH] = [[], [], []];
-  if (!aPs.supportZones[aH][aS]) aPs.supportZones[aH][aS] = [];
-  bPs.supportZones[bH][bS].push(a.name);
+  engine.zoneEinsetzen(bPs, bH, bS, a.name);
   a.heroIdx = bH; a.zoneSlot = bS;
-  aPs.supportZones[aH][aS].push(b.name);
+  engine.zoneEinsetzen(aPs, aH, aS, b.name);
   b.heroIdx = aH; b.zoneSlot = aS;
   if (aSeite !== bSeite) { seiteWechseln(engine, a, bSeite); seiteWechseln(engine, b, aSeite); }
   engine.sync();

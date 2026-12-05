@@ -68,7 +68,7 @@ const { spyHat } = require('./cards/effects/_spy-shared');   // Spy in the Enemy
 // ★ v1186: „This Hero gains the effects of X" — dieselbe Aufloesung wie
 // in der Engine, ohne Engine-Referenz (siehe _gained-effects-shared).
 const { heroScriptOf, eigenesHeldenSkript } = require('./cards/effects/_gained-effects-shared');   // v1286
-const { BUFF_EFFECTS, heroCanBeEquipped, hasSpellSchool, baseCardName } = require('./cards/effects/_hooks');
+const { BUFF_EFFECTS, heroCanBeEquipped, hasSpellSchool, baseCardName, hasCardType } = require('./cards/effects/_hooks');
 const { biomancyTokenCounters } = require('./cards/effects/_biomancy-shared');
 const { containsProfanity, MESSAGE_MAX_LEN } = require('./public/profanity.js');
 // Potion-Deck-Klauseln der Helden (Chaos-Diamond, Pinta, …) — dieselbe Tabelle liest der Deckbau im Client.
@@ -181,6 +181,19 @@ function decryptPuzzle(encryptedStr) {
   let decrypted = decipher.update(data, 'base64', 'utf8');
   decrypted += decipher.final('utf8');
   return JSON.parse(decrypted);
+}
+
+// ★ 2.12.2026: Ein Stapel je Ability und Held — gleichnamige Kopien in getrennten Zonen (alte Editor-Staende, z. B. zwei Creativity bei
+// Elana) werden beim Laden und beim Export zusammengelegt, nach derselben Regel wie im Spiel (`puzzle-stapel.js`).
+const { abilityStapelZusammenlegen } = require('./puzzle-stapel');
+function puzzleAbilityStapelPruefen(puzzleData, wo) {
+  const db = getCardDB();
+  const aenderungen = abilityStapelZusammenlegen(puzzleData, { istAbility: (n) => hasCardType(db[n], 'Ability') });
+  for (const a of aenderungen) {
+    console.warn(`[Puzzle] ${wo}: ${a.ability} bei Spieler ${a.seite}/Held ${a.heldIdx} (${a.held || '-'}) aus ${a.von} auf den Stapel in ${a.nach} gelegt`
+      + (a.ueberschuss ? ` — ${a.ueberschuss} Kopie(n) ueber Level 3 bleiben liegen` : ''));
+  }
+  return aenderungen;
 }
 
 // ===== DEBUG FLAGS =====
@@ -1185,6 +1198,8 @@ async function initDatabase() {
   try { await db.execute("ALTER TABLE users ADD COLUMN display_heroes INTEGER DEFAULT 1"); } catch {}
   try { await db.execute("ALTER TABLE users ADD COLUMN dynamic_heroes INTEGER DEFAULT 1"); } catch {}
   try { await db.execute("ALTER TABLE users ADD COLUMN display_creatures INTEGER DEFAULT 1"); } catch {}   // Creature-Figuren auf dem Brett (Unteroption von display_heroes)
+  // Deck-Editor: bevorzugte Rarity je Karte in der Galerie ({ Kartenname: rarity }); neue Kopien bekommen sie, solange eine frei ist.
+  try { await db.execute("ALTER TABLE users ADD COLUMN gallery_rarity TEXT DEFAULT '{}'"); } catch {}
   // Ranked-games counter — incremented when a ranked SET (Bo1/Bo3/Bo5)
   // finishes. Used to filter the leaderboard to "actually competed"
   // players so fresh accounts at the default 1000 ELO don't pollute the
@@ -5106,9 +5121,37 @@ function pendingBoosterView(row) {
 }
 
 // GET /api/collection — gesammelte Rarities { rarities: { "<Karte>": { uncommon: n, … } } } (Common implizit unbegrenzt)
+//  `galleryPref`: bevorzugte Rarity je Karte für die Galerie des Deck-Editors ({ "<Karte>": rarity }, auch 'common').
 app.get('/api/collection', authMiddleware, async (req, res) => {
-  try { res.json({ rarities: await ownedRarities(req.user.userId) }); }
+  try {
+    const u = await db.get('SELECT gallery_rarity FROM users WHERE id = ?', [req.user.userId]);
+    res.json({ rarities: await ownedRarities(req.user.userId), galleryPref: parseGalleryPref(u && u.gallery_rarity) });
+  }
   catch (err) { console.error('[collection]', err.message); res.status(500).json({ error: 'Failed to load collection' }); }
+});
+
+function parseGalleryPref(raw) {
+  let o = {};
+  try { o = JSON.parse(raw || '{}') || {}; } catch { o = {}; }
+  const out = {};
+  if (o && typeof o === 'object' && !Array.isArray(o)) for (const [k, v] of Object.entries(o)) if (RARITIES.isRarity(v)) out[k] = v;
+  return out;
+}
+// PUT /api/collection/gallery-pref { card, rarity } — Rarity-Wahl in der Galerie des Deck-Editors dauerhaft merken
+//  (rarity null/'' löscht die Wahl). Gilt nur für neue Kopien; ob eine Kopie frei ist, prüft der Editor (und beim Speichern der Server).
+app.put('/api/collection/gallery-pref', authMiddleware, async (req, res) => {
+  try {
+    const card = typeof req.body?.card === 'string' ? req.body.card : '';
+    const rarity = req.body?.rarity;
+    if (!card || !getCardDB()[card]) return res.status(400).json({ error: 'Unknown card' });
+    if (rarity && !RARITIES.isRarity(rarity)) return res.status(400).json({ error: 'Unknown rarity' });
+    const u = await db.get('SELECT gallery_rarity FROM users WHERE id = ?', [req.user.userId]);
+    const pref = parseGalleryPref(u && u.gallery_rarity);
+    if (rarity) pref[card] = rarity; else delete pref[card];
+    if (Object.keys(pref).length > 5000) return res.status(400).json({ error: 'Too many entries' });
+    await db.run('UPDATE users SET gallery_rarity = ? WHERE id = ?', [JSON.stringify(pref), req.user.userId]);
+    res.json({ ok: true, galleryPref: pref });
+  } catch (err) { console.error('[gallery-pref]', err.message); res.status(500).json({ error: 'Failed to save' }); }
 });
 
 // GET /api/boosters — Packs mit Cover-Varianten (Pack-Bild `base`, Schimmer-Streifen `shimmer`; relativ zu `dir`, dazu fertige URLs)
@@ -6243,6 +6286,7 @@ function sendGameState(room, playerIdx, extra) {
       heroes: ps.heroes, abilityZones: ps.abilityZones,
       // v1349: verwahrte/versiegelte Zonen (Madame Guillotine) — rotes Kreuz, Anlegen gesperrt.
       verwahrteZonen: require('./cards/effects/_ability-verwahrung-shared').zonenFuerAnzeige(gs, pi),
+      keineKopienAufstufung: (ps.heroes || []).map(h => !!(h?.name && loadCardEffect(h.name)?.noAbilityLevelUpByCopies)),   // Sparrow: Abilities dieses Helden stufen nicht durch Kopien auf (Spiegel von `engine.abilityAufstufenGesperrt`)
       // v642: Helden, denen eine Support-Karte (Plant Golem) oder ihr
       // Skript jede Aktion verbietet — der Client zeigt dafuer ein
       // Abzeichen. Abgeleitet, nie gespeichert (kein Puzzle-Editor-Feld).
@@ -6318,6 +6362,11 @@ function sendGameState(room, playerIdx, extra) {
           const inst = room.engine?.cardInstances.find(c =>
             c.owner === pi && c.zone === 'surprise' && c.heroIdx === hi && c.name === name);
           if (inst?.faceDown && !inst?.knownToOpponent && room.engine?._surpriseKontrolleurRoh?.(pi, hi) !== playerIdx) return null;   // W19b: der Kontrolleur sieht sie
+        }
+        // Stufe-0-Marken der Brettinstanz (Reverse Trap `_rtLevel0`; Sid `_sidLevel0`, solange Sid wirkt) — die Aktivierung braucht dann keine Stufe, also zeigt das Brett 0.
+        {
+          const _si = room.engine?.cardInstances.find(c => c.owner === pi && c.zone === 'surprise' && c.heroIdx === hi && c.name === name);
+          if (_si?.counters?._rtLevel0 || (_si?.counters?._sidLevel0 && room.engine.sidStufeNullGilt(pi, hi))) return 0;
         }
         try { return room.engine.effectiveCardLevel(cd, pi, { surpriseAufBrett: true }); }   // Al 26.10.: verdeckt liegende Surprise AUF DEM BRETT (Spider Hive senkt nur diese)
         catch { return null; }
@@ -6904,6 +6953,7 @@ function sendGameState(room, playerIdx, extra) {
     // Revanche aus und zeigt stattdessen "Weiter" (der Ausgang gehört
     // der Story, nicht dem Spieler).
     isCampaign: gs.isCampaign || false,
+    campaignArena: gs.campaignArena || null,   // Kampffeld des Kampagnen-Duells (app-fx-55 `PP_BF_KAMPAGNE`), von der Academy aus dem Szenenbild gewählt
     campaignRetry: gs.campaignRetry !== false,
     campaignAnte: gs.isAnte || false,
     isCpuBattle: room.type === 'singleplayer',
@@ -7417,6 +7467,7 @@ function sendGameState(room, playerIdx, extra) {
     // Beschraenkung (Crusader's: nur Cecilia). Der Client graut damit
     // Heldenkacheln und Support-Zonen beim Drag korrekt aus.
     equipEligibleHeroes: room.engine ? room.engine.getEquipEligibleHeroes(playerIdx) : {},
+    equipEligibleOppHeroes: room.engine ? room.engine.getEquipEligibleOppHeroes(playerIdx) : {},
     freeSideEquipArtifacts: room.engine ? room.engine.getFreeSideEquipArtifacts(playerIdx) : [],
     // Als Vorgabe 29.9.: Kartenname → [{ owner, heroIdx }] uebernommener
     // Helden, an die die Ausruestung darf (Styx, Golden Apple, FTCD …).
@@ -7430,6 +7481,8 @@ function sendGameState(room, playerIdx, extra) {
     // Der Client verodert sie mit `hero.ascensionReady` — siehe
     // `getAscensionSkipTargets`.
     ascensionSkipTargets: room.engine ? room.engine.getAscensionSkipTargets(playerIdx) : {},
+    // Unlikely Encounter: kein Aufstieg bis zum Zugende — der Client bietet keinen mehr an (Spiegel von `performAscension`).
+    aufstiegGesperrt: room.engine ? room.engine.aufstiegGesperrt(playerIdx) : false,
     // v704 (Tri Ad): Helden-Formen — Hero-Karten, die wie Ascended Heroes
     // per Drag/Klick auf einen Helden gelegt werden (Skript `plainHeroForm`).
     plainHeroForms: room.engine ? room.engine.getPlainHeroFormNames() : [],
@@ -7599,6 +7652,7 @@ function sendSpectatorGameState(room) {
       heroes: ps.heroes, abilityZones: ps.abilityZones,
       // v1349: verwahrte/versiegelte Zonen (Madame Guillotine) — rotes Kreuz, Anlegen gesperrt.
       verwahrteZonen: require('./cards/effects/_ability-verwahrung-shared').zonenFuerAnzeige(gs, spi),
+      keineKopienAufstufung: (ps.heroes || []).map(h => !!(h?.name && loadCardEffect(h.name)?.noAbilityLevelUpByCopies)),
       spellImmuneHeroes: room.engine ? (ps.heroes || []).map((h, hi) => !!(h?.name && room.engine.heroHasSpellImmunity(spi, hi))) : [],   // 24.10.: s. oben
       surprisesLocked: room.engine ? !!room.engine.surprisesLockedFor(spi) : false,   // Arcane Eyes (Welle 72), s. oben
       surpriseZones: ps.surpriseZones.map((sz, hi) => (sz || []).map(cn => {
@@ -7778,6 +7832,7 @@ function sendSpectatorGameState(room) {
     // Revanche aus und zeigt stattdessen "Weiter" (der Ausgang gehört
     // der Story, nicht dem Spieler).
     isCampaign: gs.isCampaign || false,
+    campaignArena: gs.campaignArena || null,   // Kampffeld des Kampagnen-Duells (app-fx-55 `PP_BF_KAMPAGNE`), von der Academy aus dem Szenenbild gewählt
     campaignRetry: gs.campaignRetry !== false,
     campaignAnte: gs.isAnte || false,
     isCpuBattle: room.type === 'singleplayer',
@@ -7910,11 +7965,13 @@ function sendSpectatorGameState(room) {
     crossSidePlayableArtifacts: [],
     ownSideSummonArtifacts: [],
     equipEligibleHeroes: {},
+    equipEligibleOppHeroes: {},
     freeSideEquipArtifacts: [],
     kontrollAusruestZiele: {},
     bouncePlacementTargets: {},
     attachmentHostTargets: {},
     ascensionSkipTargets: {},
+    aufstiegGesperrt: false,
     ascensionGrantOffers: {},
     fremdAufstiegZiele: {},
     bakhmSurpriseSlots: [],
@@ -8829,6 +8886,22 @@ function mulliganMischAnzeigen(room, pi) {
 // "is this really your turn / your hand index" checks. The caller is trusted to
 // pass a valid playerIdx. Returns true on success, false on early-return.
 
+// ★ 1.12.2026 (Pippa, „Room for Seven"): Effektgrenze am Ende JEDES Anlegens einer Ability aus der Hand, wie in allen anderen Spielwegen
+// (Spell, Kreatur, Effekte, Traenke). Ohne sie blieben Reaktionen liegen, die bis zur naechsten Effektgrenze warten: Stellans/Stellins
+// Platzierung (`_deferredReactionSummons`; Performance fuegt dem Helden beim Anlegen 50 Schaden zu), Zieh-Surprises (`_pendingSurpriseDraws`)
+// und aufgeschobene Surprises. Sie oeffneten sich erst beim naechsten Phasenwechsel oder gar in der End Phase — im Client sah es aus, als
+// loese Stellan gar nicht aus. `executeCardWithChain` flusht fuer Abilities nicht selbst (kein `resolve`), also auch im Negiert-Zweig.
+async function abilityAnlegenAbschluss(room) {
+  const engine = room.engine;
+  if (!engine || room.gameState?.result) return;
+  try {
+    await engine._flushSurpriseDrawChecks();
+    await engine._executeDeferredSurprises();
+  } catch (err) {
+    console.error('[Engine] Ability-Anlegen, Effektgrenze:', err.message);
+  }
+}
+
 /**
  * ★ ABILITY IN EINE SUPPORT ZONE LEGEN (Xal, Xalibur; 24.10.2026): derselbe Ablauf wie für eine echte Ability Zone — Karte aus der Hand, Instanz,
  * Flug, Reaktionsfenster (die Ability kann negiert werden), danach die Anlege-Hooks (`onPlay`, `onCardEnterZone`). Früher legte dieser Weg den
@@ -8867,6 +8940,7 @@ async function abilityInSupportAnlegen(room, pi, { cardName, handIndex, heroIdx,
       // Der Platz bleibt verbraucht (s. o.); nur die Sperrmarke des Blessed-Buffs wird neu gelesen (die Ability liegt nicht mehr in der Zone, Magic-Arts-Stufe kann gefallen sein).
       if (hero.buffs?.blessed_skill) hero.buffs.blessed_skill.locked = engine.isHeroSkillLocked(pi, heroIdx);
       engine.log('ability_negated', { card: cardName, player: ps.username });
+      await abilityAnlegenAbschluss(room);   // auch die negierende Reaktionskette kann gezogen/Schaden gemacht haben
       for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i); sendSpectatorGameState(room);
       return true;
     }
@@ -8874,6 +8948,7 @@ async function abilityInSupportAnlegen(room, pi, { cardName, handIndex, heroIdx,
   } catch (err) {
     console.error('[Engine] abilityInSupportAnlegen hooks error:', err.message, err.stack);
   }
+  await abilityAnlegenAbschluss(room);
   engine.sync();
   for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i); sendSpectatorGameState(room);
   return true;
@@ -9031,6 +9106,7 @@ async function doPlayAbility(room, pi, { cardName, handIndex, heroIdx, zoneSlot,
         hero.buffs.blessed_skill.locked = room.engine.isHeroSkillLocked(pi, heroIdx);
       }
       room.engine.log('ability_negated', { card: cardName, player: ps.username });
+      await abilityAnlegenAbschluss(room);   // auch die negierende Reaktionskette kann gezogen/Schaden gemacht haben
       for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i); sendSpectatorGameState(room);
       return true;
     }
@@ -9040,6 +9116,7 @@ async function doPlayAbility(room, pi, { cardName, handIndex, heroIdx, zoneSlot,
   } catch (err) {
     console.error('[Engine] doPlayAbility hooks error:', err.message, err.stack);
   }
+  await abilityAnlegenAbschluss(room);
   for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i); sendSpectatorGameState(room);
   return true;
 }
@@ -9109,6 +9186,7 @@ async function doPlayAbilityFremd(room, pi, { cardName, handIndex, heroIdx, zone
       await engine.routeNegatedInitialCard(negatedAbilityOwner, cardName, chainResult, -1,
         { fromZone: zonenArt, fromHeroIdx: heroIdx, fromSlotIdx: ziel });
       engine.log('ability_negated', { card: cardName, player: ps.username });
+      await abilityAnlegenAbschluss(room);   // auch die negierende Reaktionskette kann gezogen/Schaden gemacht haben
       for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i); sendSpectatorGameState(room);
       return true;
     }
@@ -9119,6 +9197,7 @@ async function doPlayAbilityFremd(room, pi, { cardName, handIndex, heroIdx, zone
   } catch (err) {
     console.error('[Engine] doPlayAbilityFremd hooks error:', err.message, err.stack);
   }
+  await abilityAnlegenAbschluss(room);
   for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i); sendSpectatorGameState(room);
   return true;
 }
@@ -9267,8 +9346,7 @@ async function doPlayArtifact(room, pi, { cardName, handIndex, heroIdx, zoneSlot
   // was der Client anbietet; dieser Riegel ist der, der zaehlt.
   const _isFreeSideEquip = _subLowerEarly === 'equipment'
     && !_isCrossSideArtifact
-    && typeof _script?.canEquipToHero !== 'function'
-    && _script?.equipOwnSideOnly !== true
+    && _script?.equipOwnSideOnly !== true   // 3.12.2026: `canEquipToHero` allein bindet nicht an die eigene Seite
     && (isSeat(gs, targetOwner));
   // ★ KONTROLL-EQUIP (Als Vorgabe 29.9.): an einen UEBERNOMMENEN Helden
   // der Gegenseite darf JEDE Ausruestung (auch mit `canEquipToHero` oder
@@ -9308,7 +9386,7 @@ async function doPlayArtifact(room, pi, { cardName, handIndex, heroIdx, zoneSlot
 
     const equipScript = loadCardEffect(cardName);
     // Kontroll-Equip: die Beschraenkung gegen die Brettseite des Helden fragen.
-    if (equipScript?.canEquipToHero && !equipScript.canEquipToHero(gs, _isKontrollEquip ? placementOwner : pi, heroIdx, room.engine)) return false;
+    if (equipScript?.canEquipToHero && !equipScript.canEquipToHero(gs, (_isKontrollEquip || _isFreeSideEquip) ? placementOwner : pi, heroIdx, room.engine)) return false;
     if (equipScript?.oncePerGame) {
       const opgKey = equipScript.oncePerGameKey || cardName;
       if (ps._oncePerGameUsed?.has(opgKey)) return false;
@@ -9747,7 +9825,10 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
   const heroIdxPub = heroless ? -1 : heroIdx;
 
   const v = room.engine.validateActionPlay(pi, cardName, handIndex, heroIdx, ['Spell', 'Attack'], { charmedOwner, fromCreation });
-  if (!v) return _bail('validateActionPlay: nein (Level/Schule, Sperre, Handindex oder spellPlayCondition)');
+  if (!v) {
+    if (room.engine._validateGrund === 'level') aktionAblehnen(room, pi, 'play_spell', 'level');   // 1.12.2026: wie beim Kreaturweg (Trixie)
+    return _bail('validateActionPlay: nein (Level/Schule, Sperre, Handindex oder spellPlayCondition)');
+  }
   const { ps, cardData, hero, script, isActionPhase, isMainPhase, wasBerserkGranted } = v;
 
   // ★ EINMAL PRO SPIEL — DAS TOR FEHLTE HIER (v1030, Als Auftrag 12.9.).
@@ -11510,7 +11591,8 @@ async function doActivateFreeAbility(room, pi, { heroIdx, zoneIdx, zoneKind, cha
   // Blinded (Spielgestalter-Entscheidung 16.11.2026): auch auf dem Socket-Weg; wirkender Held = der Leiher (Lizbeth) bzw. der Held der Zone.
   if (room.engine.blindedEffektGesperrt(pi, borrowedFromOwner != null ? borrowerOwner : heroOwner, borrowedFromOwner != null ? borrowerHeroIdx : heroIdx, abilityName, { script, level })) return false;
   if (room.engine.heroAbilityLevelsBlanked?.(heroOwner, heroIdx)) return false;   // S1 (C05-10): Stowaway, auch bei Charme/Leihe; W4a: auch harte Standardform
-  if (isActionPhase && !script.actionPhaseEligible) return false;
+  // 1.12.2026 (Leona, Infiltration): freie Abilities ohne `actionPhaseEligible` gehen nur in den Main Phases — hoerbar ablehnen statt still verwerfen.
+  if (isActionPhase && !script.actionPhaseEligible) return aktionAblehnen(room, pi, 'activate_free_ability', 'phase');
   if (isShuffleIntoDeckBlockedByDistractingCrystal(gs, pi, abilityName, room.engine)) return false;
   // Boris beim Gegner sperrt Steal-/Kontroll-Effekte. Abilities laufen
   // NICHT ueber validateActionPlay — Charme (Lv2 stiehlt eine Handkarte)
@@ -11768,7 +11850,10 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
   // erlaubt kein Beschwoeren ueber den uebernommenen Helden.
   if (charmedOwner != null && !room.engine.kontrollRechte(charmedOwner, heroIdx).beschwoeren) return false;
   const v = room.engine.validateActionPlay(pi, cardName, handIndex, heroIdx, ['Creature'], { zoneSlot, fromCreation, charmedOwner });
-  if (!v) return _no('validate-nein');
+  if (!v) {
+    if (room.engine._validateGrund === 'level') aktionAblehnen(room, pi, 'play_creature', 'level');   // 1.12.2026 (Trixie): ueber dem Summoning-Magic-Level des Helden
+    return _no('validate-nein', room.engine._validateGrund || null);
+  }
   const { ps, cardData, hero, script, isActionPhase, isMainPhase, isInherentAction } = v;
 
   // ★ EINMAL PRO SPIEL — AUCH FUER BESCHWOERUNGEN (v1030, Als Auftrag
@@ -13435,6 +13520,8 @@ async function doConfirmPotion(room, pi, { selectedIds }) {
   }
 
   gs.potionTargeting = null;
+  // Alice: in der Zielwahl gewaehlte Stapel-Kopien → Platz-Ziel + weitere Kopien als eigene Ziele (`_alice-shared.kopienZieleAufloesen`).
+  selectedIds = require('./cards/effects/_alice-shared').kopienZieleAufloesen(room.engine, validTargets, selectedIds);
   // ★ v671: UMLEITUNGSFENSTER AUCH FUER DIE ZIELSITZUNG (Als Befund:
   //   die CPU konnte Monia Bot gegen Book of Doom nicht einsetzen).
   //   Ziel-Artefakte/-Traenke waehlen ueber `potionTargeting` am
@@ -13524,7 +13611,11 @@ async function doConfirmPotion(room, pi, { selectedIds }) {
   // ★ W4b (Al, Welle 4): Opfer-/Abwurf-Kosten („… to play this card") VOR dem Reaktionsfenster bezahlen
   // (`payArtifactCost` des Skripts, Engine `_payArtifactCost`); wird das Artefakt danach komplett negiert, bleiben sie
   // bezahlt. `false` = nichts bezahlt → wie `{ cancelled: true }`: Karte bleibt auf der Hand.
+  // Kent-Ruling 2.12.2026 (Kredit nur bei Gold >= 0 zu Beginn der Zahlung): der Grundpreis wird erst NACH der Aufloesung gebucht —
+  // der Zahlungsanker haelt den Kontostand von JETZT als Bezug fest (Zwischenzahlungen wie Deepsea Idol, Aufpreise wie Cool Cheese).
+  if (cardType === 'Artifact') room.engine.goldAnkerOeffnen(pi, potionName, { neu: true });
   if (!(await room.engine._payArtifactCost(potionName, pi, selectedIds, validTargets)).ok) {
+    room.engine.goldAnkerSchliessen(pi, potionName);
     room.engine.itemLockVerwerfen();   // Welle 12 (Q92): Abbruch kostet nichts
     ps._resolvingCard = null;
     delete gs._pendingCardReveal;
@@ -13554,7 +13645,7 @@ async function doConfirmPotion(room, pi, { selectedIds }) {
         // Support Zone liegt (Dark Gear & alle anderen zielenden Karten).
         await room.engine.gateVorZielen(pi, potionName, selectedIds, validTargets);
         // Darion: ein gewaehltes Equip-Ziel ist ein Platz mit mehreren Karten → nachfragen, welche gemeint ist (wie bei den Zaubern ueber `promptEffectTarget`).
-        await room.engine._disambiguateStackedTargets(pi, validTargets, selectedIds, script.targetingConfig || null);
+        await room.engine._disambiguateStackedTargets(pi, validTargets, selectedIds, _ptConfig || (typeof script.targetingConfig === 'object' ? script.targetingConfig : null));   // ausgewertet (Book of Doom: maxTotal aus dem Gold), nicht die Funktion
         // Als Ruling (Al 26.10., Winged Skeleton): auch die GEWÄHLTEN KREATUREN eines Ziel-Tranks/-Artefakts öffnen das Wahl-Fenster der Kreaturen-Reaktionen (negiert: die Karte ist gespielt, wirkt aber nicht).
         const _kreaturWahl = await room.engine.kreaturenWahlFenster(pi, selectedIds, validTargets, { name: potionName, owner: pi, controller: pi, heroIdx: -1, zone: 'hand' });
         if (_kreaturWahl?.effectNegated) return {};
@@ -13573,10 +13664,13 @@ async function doConfirmPotion(room, pi, { selectedIds }) {
   }
   room.engine._verwerfeArtefaktKosten();   // W4b: bei Negation bleibt nur der bezahlte Preis, der Merker entfällt
 
+  let _grundpreisGezahlt = 0;
   if (cardType === 'Artifact' && goldCost > 0 && !script.manualGoldCost && !chainResult.negated) {
-    // `cardName` mit — siehe oben (selfGoldOverdraft).
-    await room.engine._payCardCost(pi, goldCost, { cardName: potionName });
+    // `cardName` mit — siehe oben (selfGoldOverdraft). Ein offener Zahlungsanker dieser Karte (Aufpreis schon gebucht: Cool Cheese,
+    // The Eye of Ren) liefert den Bezug fuer Kents Kredit (Ruling 2.12.2026: nur bei Gold >= 0 zu Beginn der Zahlung).
+    _grundpreisGezahlt = await room.engine._payCardCost(pi, goldCost, { cardName: potionName });
   }
+  room.engine.goldAnkerSchliessen(pi, potionName);   // Kent-Ruling 2.12.2026: auch bei Negation/Abbruch keinen offenen Zahlungsanker stehen lassen
 
   // v1313: gerettetes Opfer → das Artefakt fizzelt, ist aber GESPIELT.
   if (room.engine.nimmOpferFizzle() && chainResult.resolveResult) {
@@ -13594,7 +13688,7 @@ async function doConfirmPotion(room, pi, { selectedIds }) {
     // (Der `cancelled`-Zweig unten machte es von jeher richtig; nur
     // dieser hier fehlte.)
     if (cardType === 'Artifact' && goldCost > 0 && !script.manualGoldCost && !chainResult.negated) {
-      ps.gold += goldCost;
+      ps.gold += _grundpreisGezahlt;   // genau das Gebuchte zurueck (die Buchung kann geklemmt haben)
     }
     ps._resolvingCard = null;
     // Drop any stashed pending reveal/log so they don't leak into the
@@ -13621,6 +13715,7 @@ async function doConfirmPotion(room, pi, { selectedIds }) {
         ? (budget === Infinity ? 99 : Math.floor(budget / goldCost))
         : 99;
     }
+    if (Array.isArray(freshTargets)) require('./cards/effects/_alice-shared').kopienZieleAnbieten(room.engine, freshTargets, pi, config);   // Alice-Stapel: Kopien wieder als eigene Ziele
     // ★ W42a (Al, 22.10.2026, Punkt 5 — Hardy Slime): die neu aufgebaute Liste der erneut geöffneten Zielwahl läuft sonst am Taunt vorbei (`normalizeValidTargets` wurde hier nie gerufen).
     if (Array.isArray(freshTargets) && !config?._truthSeeingEye && typeof room.engine.applyForcedTargetingFilter === 'function') room.engine.applyForcedTargetingFilter(freshTargets, pi, { name: potionName, owner: pi, controller: pi, heroIdx: -1, zone: 'hand' });   // W43a: Quelle = die Karte der Zielwahl (Taunt nur für Attack/Spell/Creature effect)
     if (Array.isArray(freshTargets) && typeof room.engine.ersterZugHinweisSetzen === 'function') room.engine.ersterZugHinweisSetzen(freshTargets, pi, config);   // Spielgestalter-Entscheidung 17.11.2026: Warntext am Ziel
@@ -13637,7 +13732,7 @@ async function doConfirmPotion(room, pi, { selectedIds }) {
 
   if (chainResult.resolveResult?.cancelled) {
     if (cardType === 'Artifact' && goldCost > 0 && !script.manualGoldCost && !chainResult.negated) {
-      ps.gold += goldCost;
+      ps.gold += _grundpreisGezahlt;   // genau das Gebuchte zurueck (die Buchung kann geklemmt haben)
     }
     ps._resolvingCard = null;
     // Same pending-state cleanup as the aborted branch.
@@ -13901,12 +13996,15 @@ async function doPlaySurprise(room, pi, { cardName, handIndex, heroIdx, bakhmSlo
   if ((ps.surpriseZones[heroIdx] || []).length > 0) return false;
 
   if (!ps.surpriseZones[heroIdx]) ps.surpriseZones[heroIdx] = [];
+  // ★ Sid (5.12.2026): gilt Sids Handrabatt dieser Karte für DIESEN Helden, bleibt sie in seiner Zone Stufe 0 (vor dem Splice lesen — der Rabatt hängt am Handplatz).
+  const _sidStufeNull = !fromCreation && room.engine.sidStufeNullBeimSetzen(pi, handIndex, heroIdx);
   ps.surpriseZones[heroIdx] = [cardName];
   (fromCreation ? ps.creationZone : ps.hand).splice(handIndex, 1);
   room.engine.notePlayedFromHand(pi);
 
   const inst = room.engine._trackCard(cardName, pi, 'surprise', heroIdx, 0);
   inst.faceDown = true;
+  if (_sidStufeNull) inst.counters._sidLevel0 = true;
 
   room.engine.log('surprise_set', { player: ps.username, hero: hero.name });
   broadcastHandToBoard(room, pi, { cardName, handIndex, zoneType: 'surprise', heroIdx, slotIdx: 0, faceDown: true });
@@ -14005,6 +14103,9 @@ function normalizeValidTargets(validTargets, casterPi, engine, config, cardName)
     t.owner = physSide;
     t.id = `equip-${physSide}-${t.heroIdx}-${t.slotIdx}`;
   }
+  // ★ Alices Kreaturen-Stapel (4.12.2026): je Kopie ein eigenes Ziel (Book of Doom & Co. waehlen Kopien schon in der Zielwahl) — VOR dem Aussortieren
+  // unten, damit jede Kopie ihren eigenen Schutz bekommt. `doConfirmPotion` fuehrt die Wahl zurueck (`kopienZieleAufloesen`).
+  if (engine && typeof casterPi === 'number') require('./cards/effects/_alice-shared').kopienZieleAnbieten(engine, validTargets, casterPi, config || {});
   // ★ Z3 (F03-04, A06-05): Kreatur-Zielschutz am selben Tor wie die Filter darunter. Ziel-Artefakte/-Traenke
   // bauen ihre Liste selbst und laufen nicht durch die Engine-Picker – „cannot be chosen by cards and
   // effects" (Thicket, `untargetable_all`, fuer jeden Waehler), „… by your opponent" (Censpartan, Golden
@@ -14518,7 +14619,10 @@ async function doUseArtifactEffect(room, pi, { cardName, handIndex, fromCreation
     // ★ W4b (Al, Welle 4): Opfer-/Abwurf-Kosten („… to play this card") VOR dem Reaktionsfenster bezahlen
     // (`payArtifactCost`, Engine `_payArtifactCost`); wird das Artefakt danach komplett negiert, bleiben sie bezahlt.
     // `false` = nichts bezahlt → wie `{ cancelled: true }` unten: Karte bleibt auf der Hand.
+    // Kent-Ruling 2.12.2026: Grundpreis erst nach der Aufloesung — Zahlungsanker mit dem Kontostand von JETZT (siehe doConfirmPotion).
+    room.engine.goldAnkerOeffnen(pi, cardName, { neu: true });
     if (!(await room.engine._payArtifactCost(cardName, pi, [], [])).ok) {
+      room.engine.goldAnkerSchliessen(pi, cardName);
       room.engine.itemLockVerwerfen();   // Welle 12 (Q92): Abbruch kostet nichts
       delete gs._pendingCardReveal;
       delete gs._pendingPlayLog;
@@ -14553,6 +14657,7 @@ async function doUseArtifactEffect(room, pi, { cardName, handIndex, fromCreation
     else await room.engine.itemLockFordern(pi);
 
     if (chainResult.resolveResult?.cancelled) {
+      room.engine.goldAnkerSchliessen(pi, cardName);   // Kent-Ruling 2.12.2026: Zahlungsanker nicht stehen lassen
       delete gs._pendingCardReveal;
       delete gs._pendingPlayLog;
       ps._resolvingCard = null;
@@ -14571,6 +14676,7 @@ async function doUseArtifactEffect(room, pi, { cardName, handIndex, fromCreation
     }
     if (!chainResult.negated && !script.manualGoldCost) room.engine.consumeFreeArtifact(pi, cardName);
     if (cost > 0 && !script.manualGoldCost && !chainResult.negated) await room.engine._payCardCost(pi, cost, { cardName });
+    room.engine.goldAnkerSchliessen(pi, cardName);   // Kent-Ruling 2.12.2026: Zahlungsanker auch bei Negation schliessen
     if (!chainResult.negated && costReduction > 0) {
       delete ps._nextArtifactCostReduction;
       delete ps._nextArtifactCostReductionTurn;
@@ -16621,6 +16727,95 @@ const AKTION_VERWORFEN_NACH_MS = 2000;
 // Laeuft die Engine nach der Frist noch, wird nachgesehen — hoechstens so lange.
 const AKTION_PRUEFUNG_MAX_MS = 30000;
 
+// ★ AKTIONS-TOR (1.12.2026, Runde 2): Grund, aus dem ein Aktions-Ereignis dieses Spielers JETZT abgelehnt wird, oder `null`.
+// Die Regeln stehen in `engine.eingabeBelegtFuer` (eigene offene Abfrage, eigene laufende Aktion, Wartezeit im eigenen Zug, Aufloesungssperre).
+function aktionsTorGrund(user, ereignis, nutzlast) {
+  if (!user || !AKTIONS_EREIGNISSE.has(ereignis)) return null;
+  const room = rooms.get(nutzlast && nutzlast.roomId);
+  if (!room?.gameState || !room.engine) return null;
+  const pi = room.gameState.players.findIndex(ps => ps.userId === user.userId);
+  if (pi < 0) return null;
+  const eng = room.engine;
+  const warum = typeof eng.eingabeBelegtFuer === 'function' ? eng.eingabeBelegtFuer(pi, ereignis) : (eng.eingabeGesperrt?.() ? 'busy' : null);
+  return warum ? { room, pi, warum } : null;
+}
+
+// ★ 1.12.2026: eine Aktion, die ein Spielweg aus einem BENANNTEN Grund verwirft, sofort und mit Grund melden (`action_rejected {action, grund}`
+// plus erzwungener Zustand), statt still `false` zu liefern (Level zu niedrig, freie Ability in der Action Phase …). Nur an menschliche Spieler
+// mit Socket; die CPU und Simulationen bekommen nichts. Gibt `false` zurueck, damit der Spielweg `return aktionAblehnen(…)` schreiben kann.
+function aktionAblehnen(room, pi, aktion, grund) {
+  try {
+    const eng = room?.engine;
+    if (!room?.gameState || !eng || eng._fastMode || eng._inMctsSim || eng.isCpuPlayer?.(pi)) return false;
+    const sid = room.players?.[pi]?.socketId;
+    if (!sid) return false;
+    io.to(sid).emit('action_rejected', { action: aktion, grund });
+    sendGameStateErzwungen(room, pi);
+  } catch (err) { console.error('[aktionAblehnen]', err.message); }
+  return false;
+}
+
+// ★ LAUFENDE AKTION JE SPIELER (1.12.2026, Runde 2): jeder Spielweg (`do…`) zaehlt fuer seinen Spieler mit, solange er laeuft — samt aller
+// Abfragen, Ketten und Animationen darin. Daran erkennt das Aktions-Tor „ein Effekt von ihm laeuft noch", auch wenn gerade KEINE Abfrage
+// offen ist (Jun-ho: Jiggles zwischen Garius' Galeriewahl und der Platzierung). Die Socket-Handler starten die Spielwege ohne zu warten;
+// nur hier ist ihr Ende sichtbar. Die CPU ruft dieselben Funktionen (Zaehler schadet ihr nicht, das Tor fragt nur Socket-Absender).
+// Am Ende des aeussersten Spielwegs zusaetzlich die Effektgrenze, falls noch Aufgeschobenes wartet (siehe `effektgrenzeNachAktion`).
+function mitAktionsMarke(fn) {
+  return async function aktionMitMarke(room, pi, ...rest) {
+    const engine = room?.engine;
+    if (!engine || typeof pi !== 'number' || engine._fastMode || engine._inMctsSim) return fn(room, pi, ...rest);
+    const z = engine._laufendeAktionen || (engine._laufendeAktionen = {});
+    z[pi] = (z[pi] || 0) + 1;
+    engine._aktionsTiefe = (engine._aktionsTiefe || 0) + 1;
+    try {
+      const ergebnis = await fn(room, pi, ...rest);
+      if (engine._aktionsTiefe === 1) await effektgrenzeNachAktion(room);
+      return ergebnis;
+    } finally {
+      engine._aktionsTiefe--;
+      if (--z[pi] <= 0) delete z[pi];
+    }
+  };
+}
+
+// ★ 1.12.2026: Effektgrenze am Ende eines Spielwegs, der selbst keine zieht (Area-, Permanent-, Ablage-, Artefakt-Effekte, Surprise setzen,
+// Treacherous Crystal …): aufgeschobene Platzierungen (Stellan/Stellin, `_deferredReactionSummons`), Zieh-Surprises und aufgeschobene Surprises
+// warteten dort sonst bis zur naechsten Grenze irgendeines spaeteren Spielwegs. Nur wenn etwas wartet und keine andere Aufloesung mehr laeuft.
+async function effektgrenzeNachAktion(room) {
+  const engine = room.engine, gs = room.gameState;
+  if (!engine || !gs || gs.result) return;
+  const wartet = engine._pendingSurpriseDraws || (engine._deferredReactionSummons || []).length > 0 || (gs._deferredSurprises || []).length > 0;
+  if (!wartet) return;
+  if (engine._inReactionCheck || engine._inSurpriseResolution || gs._chainResolvingLock || (gs._spellResolutionDepth || 0) > 0) return;
+  try {
+    await engine._flushSurpriseDrawChecks();
+    await engine._executeDeferredSurprises();
+  } catch (err) {
+    console.error('[Engine] Effektgrenze nach Aktion:', err.message);
+  }
+  for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i);
+  sendSpectatorGameState(room);
+}
+/* eslint-disable no-func-assign */
+doPlayAbility = mitAktionsMarke(doPlayAbility);
+doPlaySurprise = mitAktionsMarke(doPlaySurprise);
+doActivateAbility = mitAktionsMarke(doActivateAbility);
+doActivateFreeAbility = mitAktionsMarke(doActivateFreeAbility);
+doActivateHeroEffect = mitAktionsMarke(doActivateHeroEffect);
+doActivateAreaEffect = mitAktionsMarke(doActivateAreaEffect);
+doActivateCreatureEffect = mitAktionsMarke(doActivateCreatureEffect);
+doTriggerTreacherousCrystal = mitAktionsMarke(doTriggerTreacherousCrystal);
+doActivateDiscardEffect = mitAktionsMarke(doActivateDiscardEffect);
+doActivateEquipEffect = mitAktionsMarke(doActivateEquipEffect);
+doActivatePermanent = mitAktionsMarke(doActivatePermanent);
+doPlayCreature = mitAktionsMarke(doPlayCreature);
+doPlaySpell = mitAktionsMarke(doPlaySpell);
+doPlayArtifact = mitAktionsMarke(doPlayArtifact);
+doUsePotion = mitAktionsMarke(doUsePotion);
+doUseArtifactEffect = mitAktionsMarke(doUseArtifactEffect);
+doConfirmPotion = mitAktionsMarke(doConfirmPotion);
+/* eslint-enable no-func-assign */
+
 // ───────────────────────────────────────────────────────────────
 //  VERBINDUNGS-/EREIGNIS-LIMITS (Sicherheitsaudit 25.11.)
 //  Gemessen: 3000 Sockets einer IP = +623 MB RSS und 1,4 s Loop-Stillstand; 5000 `get_rooms` = 1,9 s CPU; ein Client erzeugte 500
@@ -16699,7 +16894,7 @@ io.on('connection', (socket) => {
     if (!room?.gameState) return;
     const pi = room.gameState.players.findIndex(ps => ps.userId === currentUser.userId);
     if (pi < 0) return;
-    if (room.engine?.eingabeGesperrt?.()) return;   // lehnt die Eingabesperre unten sofort ab (eigene Rueckmeldung)
+    if (aktionsTorGrund(currentUser, event, params)) return;   // lehnt das Aktions-Tor unten sofort ab (eigene Rueckmeldung)
     const zaehler0 = room._stateSeq || 0;
     const start = Date.now();
     const pruefen = () => {
@@ -16731,14 +16926,17 @@ io.on('connection', (socket) => {
   // Jetzt wird die Aktion hier gar nicht erst ausgefuehrt (kein Handler laeuft parallel zur Aufloesung) und SOFORT abgelehnt:
   // `action_rejected` mit `grund: 'busy'` plus erzwungener Zustand — der Client zeigt die Ablehnung und hat den Serverstand.
   // Bewusst nicht gepuffert: ein Doppelklick waehrend der Animation darf nicht nachtraeglich zur zweiten Aktion werden.
+  // ★ 1.12.2026 (Runde 2): dasselbe Tor auch, solange der Spieler eine OFFENE ABFRAGE hat oder eine eigene Aktion/ein eigener Effekt noch
+  // laeuft (`engine.eingabeBelegtFuer`) — vorher nahm der Server waehrend Stellans Galerie, Leadership-/Diplomacy-Wahl, Rha'Bis Zielwahl,
+  // Trainings `abilityAttach` und Garius' Heldeneffekt neue Aktionen an, die parallel in die offene Aufloesung liefen. Erlaubt bleiben die
+  // Antwort (`effect_prompt_response`, `confirm_potion` auf die eigene Zielwahl), das Abbrechen und alles ausser `AKTIONS_EREIGNISSE`
+  // (Chat, Ping, Emotes, Handsortierung …). Der Gegner antwortet in seinen Fenstern ueber dieselben Antwort-Ereignisse; die CPU handelt
+  // serverseitig und kommt hier nie vorbei.
   socket.use(([ereignis, nutzlast], next) => {
-    if (!currentUser || !AKTIONS_EREIGNISSE.has(ereignis)) return next();
-    const room = rooms.get(nutzlast && nutzlast.roomId);
-    if (!room?.gameState || !room.engine?.eingabeGesperrt?.()) return next();
-    const pi = room.gameState.players.findIndex(ps => ps.userId === currentUser.userId);
-    if (pi < 0) return next();
-    socket.emit('action_rejected', { action: ereignis, grund: 'busy' });
-    sendGameStateErzwungen(room, pi);
+    const grund = aktionsTorGrund(currentUser, ereignis, nutzlast);
+    if (!grund) return next();
+    socket.emit('action_rejected', { action: ereignis, grund: 'busy', warum: grund.warum });
+    sendGameStateErzwungen(grund.room, grund.pi);
   });
   // Skill Test: vor jedem Spielereignis die zur Aktion passende Phase einstellen
   // (Main für freie Effekte, Action für die Haupt-Aktion) — siehe skilltest/rounds.js.
@@ -18173,6 +18371,8 @@ io.on('connection', (socket) => {
     if (!room?.gameState) return;
     const pi = room.gameState.players.findIndex(ps => ps.userId === currentUser.userId);
     if (pi < 0) return;
+    // Geheime Wahl (Aufstiegspreis von Fern, the Liberated Fairy): bis zur Bestätigung erfährt der Gegner nichts — auch nicht, welche Karten gerade markiert sind.
+    if (room.gameState.potionTargeting?.config?.geheimeWahl) return;
     const oi = opponentOfGs(room.gameState, pi);
     emitToOpponentsGs(room.gameState, io, pi, 'opponent_targeting', { selectedIds });
     sendToSpectators(room, 'opponent_targeting', { selectedIds });
@@ -18798,6 +18998,8 @@ io.on('connection', (socket) => {
   // Shared function: create and start a puzzle game from puzzle data
   async function createPuzzleGame(puzzleData, opts = {}) {
     if (soloGrenzeErreicht(currentUser.userId)) { socket.emit('puzzle_error', 'The server is very busy right now — please try again in a minute.'); return; }
+    // Gleichnamige Ability-Stapel eines Helden zusammenlegen (Editor-Test, Bibliothek, Tutorial, Neuversuch ueber `_puzzleRawData`).
+    puzzleAbilityStapelPruefen(puzzleData, 'Laden');
     const roomId = 'pz-' + uuidv4().substring(0, 8);
     const cardsByName = getCardDB();
     const usr = await db.get('SELECT color, avatar, cardback, board FROM users WHERE id = ?', [currentUser.userId]);
@@ -18902,6 +19104,10 @@ io.on('connection', (socket) => {
         // fuer den Client filtert sonst alles Unbekannte weg.
         if (typeof h._investCounters === 'number' && h._investCounters > 0) {
           out._investCounters = h._investCounters;
+        }
+        // Prey Counters (Serket, Dread of the Desert) — gleiche Bauart.
+        if (typeof h._preyCounters === 'number' && h._preyCounters > 0) {
+          out._preyCounters = h._preyCounters;
         }
         // Cecilia „has been defeated at least once this game" — die
         // Aufstiegsbedingung ihrer Ascension, im Puzzle-Editor als
@@ -19076,6 +19282,21 @@ io.on('connection', (socket) => {
         const name = hero._heldKreaturName;
         delete hero._heldKreaturName;
         require('./cards/effects/_hero-creature-shared').anlegenOhneEinsatz(room.engine, pi, hi, name);
+      });
+    }
+
+    // ★ Jack, the Crooked Killer: die beiden Editor-Schalter (`jack_schutz_creature` / `jack_schutz_alle`, gegenseitig ausschliessend) werden zu dem Zielschutz-Eintrag,
+    // den sein Kill-Effekt sonst legt (`hero._targetBlockers`, Frist = Beginn des naechsten eigenen Zuges des Kontrolleurs); die Pseudo-Status verschwinden.
+    for (let pi = 0; pi < (gs.players || []).length; pi++) {
+      (gs.players[pi]?.heroes || []).forEach((hero, hi) => {
+        const st = hero?.statuses;
+        if (!st || !(st.jack_schutz_creature || st.jack_schutz_alle)) return;
+        const alle = !!st.jack_schutz_alle;
+        delete st.jack_schutz_creature; delete st.jack_schutz_alle;
+        if (hero.hp <= 0) return;
+        room.engine.addHeroTargetBlocker(pi, hi, 'Jack, the Crooked Killer', {
+          untilTurn: gs.activePlayer === pi ? gs.turn + 1 : gs.turn, appliedBy: pi, alle,
+        });
       });
     }
 
@@ -19777,6 +19998,7 @@ io.on('connection', (socket) => {
     if (!currentUser) return;
     try {
       await stripUnownedPuzzleSkins(currentUser.userId, puzzleData);
+      puzzleAbilityStapelPruefen(puzzleData, 'Export');   // nie zwei Stapel derselben Ability an einem Helden speichern
       const encrypted = encryptPuzzle(puzzleData);
       socket.emit('puzzle_exported', { data: encrypted });
     } catch (err) {
@@ -20007,6 +20229,7 @@ io.on('connection', (socket) => {
       room.gameState.isCampaign = true;
       room.gameState.campaignRetry = campaign.retry !== false;
       room.gameState._campaignDuelId = campaign.duelId || null;
+      room.gameState.campaignArena = campaign.arena || null;   // Kampffeld des Duells (Client: app-fx-55)
       room.gameState.isAnte = !!campaign.ante;
       // Testschalter (siehe CAMPAIGN_TEST_ENEMY_HP): greift NACH
       // setupGameState und VOR startGameEngine, damit die Engine die
@@ -20046,6 +20269,9 @@ io.on('connection', (socket) => {
         ? endCampaignBattle(r, winnerIdx, reason)
         : endCpuBattle(r, winnerIdx, reason));
       engine._cpuPlayerIdx = 1;
+      // Campaign-Gegner: ein eigenes, deck-gebundenes CPU-Profil (`campaign:<slug>`, trainiert mit
+      // `node scripts/train-all-decks.js --campaign`) geht vor dem Profil gleicher Helden.
+      if (campaign) (engine._profileDeckBySide ||= [])[1] = 'campaign:' + String(campaign.opponent || '').replace(/[^A-Za-z0-9 _-]/g, '');
       installCpuBrain(engine);
       // Demo-Recorder (Als Pilot-Spiele): zeichnet menschlich gespielte
       // Singleplayer-Partien Play-by-Play auf — Aktivierung über
@@ -20250,7 +20476,7 @@ io.on('connection', (socket) => {
   // createCpuBattle auch ausgewertet, fiel aber genau hier unter den
   // Tisch. Ergebnis: das Kampffeld fiel weiter auf den Zuschnitt des
   // mittleren Helden zurück.
-  socket.on('start_campaign_duel', ({ duelId, opponent, opponentName, opponentAvatar, ante, academy, deck, playerName, playerAvatar, opponentUp } = {}) => {
+  socket.on('start_campaign_duel', ({ duelId, opponent, opponentName, opponentAvatar, ante, academy, deck, playerName, playerAvatar, opponentUp, arena } = {}) => {
     if (!currentUser) return;
     // opponentUp (nur Academy): { Karte: [Seltenheit, …] } — vom Spieler geschenkte seltenere Kopien im Gegnerdeck.
     const campaign = academy
@@ -20258,6 +20484,8 @@ io.on('connection', (socket) => {
           ante: false, retry: false, academy: true, academyDeck: deck, playerName, playerAvatar,
           academyUp: (opponentUp && typeof opponentUp === 'object' && !Array.isArray(opponentUp)) ? opponentUp : null }
       : { duelId, opponent, opponentName, opponentAvatar, ante: !!ante };
+    // Kampffeld (app-fx-55 `PP_BF_KAMPAGNE`): nur eine schlichte Kennung; unbekannte Werte nimmt der Client als Duell-Tisch.
+    campaign.arena = (typeof arena === 'string' && /^[a-z]{2,24}$/.test(arena)) ? arena : null;
     createCpuBattle({ campaign })
       .catch(err => {
         console.error('[Campaign] Duell-Start fehlgeschlagen:', err.message, err.stack);
@@ -21861,9 +22089,15 @@ io.on('connection', (socket) => {
   });
 
   // ── Retry puzzle/tutorial: clean up current game and immediately restart ──
-  socket.on('retry_puzzle', () => {
+  socket.on('retry_puzzle', ({ roomId } = {}) => {
     if (!currentUser) return;
-    const activeRoomId = activeGames.get(currentUser.userId);
+    // Der Raum kommt aus der Aktiv-Liste ODER (Rückfall) aus der Raumkennung des Clients, sofern er dem Spieler gehört: ein Puzzle, das per `leave_game` aufgegeben wurde, hat den
+    // Aktiv-Eintrag schon verloren — der Retry-Knopf der Niederlage-Zeremonie tat dann gar nichts.
+    let activeRoomId = activeGames.get(currentUser.userId);
+    if (!activeRoomId && typeof roomId === 'string') {
+      const r = rooms.get(roomId);
+      if (r && r.type === 'puzzle' && r.hostId === currentUser.userId) activeRoomId = roomId;
+    }
     if (!activeRoomId) return;
     const room = rooms.get(activeRoomId);
     if (!room?.gameState || room.type !== 'puzzle') return;
@@ -22482,6 +22716,10 @@ async function runHeadlessTrainingGame(pinnedDeck, oppDeck, pinnedIdx, gameOpts 
         // das Gegenteil dessen, was hier gemessen werden soll.
         engine._profileAllowedSide = null;
       }
+      // Campaign-Decks haben deck-gebundene Profile (`campaign:<slug>`, siehe _deck-profile.js) — die Seite muss ihr Deck nennen.
+      for (const [seite, deck] of [[pinnedIdx, pinnedDeck], [1 - pinnedIdx, oppDeck]]) {
+        if (String(deck?.name || '').startsWith('campaign:')) (engine._profileDeckBySide ||= [])[seite] = deck.name;
+      }
       installCpuBrain(engine);
       recorder = attachTrainingRecorder(engine, {
         pinnedIdx,
@@ -22780,7 +23018,20 @@ async function runTrainingBatch() {
     d && Array.isArray(d.heroes) && d.heroes.length > 0
     && Array.isArray(d.mainDeck) && d.mainDeck.length > 0);
   const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
-  const pinned = samples.find(d => norm(d.name).includes(norm(pinName)) || norm(pinName).includes(norm(d.name)));
+  // Campaign-Decks (public/campaign/decks/<slug>.txt): `PP_TRAIN_DECK="campaign:<slug>"`. Das Deck heißt im Training genau so — das
+  // Profil wird dadurch `data/cpu-profiles/campaign-<slug>.json` und gilt zur Laufzeit nur für dieses Deck (`_deck-profile.js`).
+  let pinned;
+  if (/^campaign:/i.test(pinName)) {
+    const slug = pinName.slice('campaign:'.length).replace(/[^A-Za-z0-9 _-]/g, '');
+    const deck = loadCampaignDeck(slug);
+    if (!deck) {
+      console.error(`[train] Campaign-Deck nicht gefunden: "${slug}" (public/campaign/decks/${slug}.txt)`);
+      process.exit(1);
+    }
+    pinned = { ...deck, name: 'campaign:' + slug, anzeigeName: deck.name };
+  } else {
+    pinned = samples.find(d => norm(d.name).includes(norm(pinName)) || norm(pinName).includes(norm(d.name)));
+  }
   if (!pinned) {
     console.error(`[train] pinned deck not found: "${pinName}" — available: ${samples.map(d => d.name).join(', ')}`);
     process.exit(1);

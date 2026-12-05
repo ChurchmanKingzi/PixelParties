@@ -53,7 +53,7 @@ scene("lounge_watch", {
     { show: "gideon" },
     { text: "Gideon inclines his head a quarter of an inch. \"How kind.\"" },
     { text: "You find a spot at the rail of the crowd where you can see both hands." },
-    { text: "The deckhand leads with everything he has: an attack on turn one, another on turn two, a Creature behind it. Gideon does nothing. He builds." },
+    { text: "The deckhand leads with everything he has: an Attack on turn one, another on turn two, a Creature behind it. Gideon does nothing. He builds." },
     { text: "A single Guardian Beast, two, then a third, set one beside the other like fence posts. The deckhand commits again on turn three and the board blinks." },
     LEARN("gideon_deck"),
     {
@@ -447,7 +447,7 @@ scene("inya_rematch", {
     { label: "next_6" },
     { label: "end_5" },
     {
-      duel: "ferry_inya",
+      duel: "ferry_inya", arena: "dueltisch",
       opponent: "inya",
       opponentName: "Inya Bell",
       mustWin: false,

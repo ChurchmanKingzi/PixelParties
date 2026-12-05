@@ -17,7 +17,10 @@
 //
 //  Reiner Passiv-Held — kein aktiver Effekt, keine
 //  Aktivierung. Alle drei Klauseln laufen ueber
-//  Vertraege, die andere Stellen abfragen.
+//  Vertraege, die andere Stellen abfragen. Blockt er
+//  dabei im Moment der Aufloesung wirklich etwas,
+//  zeigt er sich wie ein getriggerter Passiv-Effekt
+//  (`zeigeEingriff`, Engine: `borisGreiftEin`).
 //
 //  Als Rulings (5.8.)
 //  ──────────────────
@@ -93,6 +96,33 @@ function borisHeroSeite(engine, pi) {
   return wirksamerBoris(engine, pi)?.physOwner ?? pi;
 }
 
+/**
+ * ★ SICHTBARER EINGRIFF (Spielgestalter 2.12.2026: „Wenn ein Effekt von Boris blockiert wird, soll Boris ‚aktiviert' werden wie andere
+ * passive Effekte, die triggern."). Boris hat keinen Hook — er wirkt über Verträge, die andere Stellen abfragen. Blockt oder ignoriert
+ * er IM MOMENT DER AUFLÖSUNG tatsächlich einen Effekt, zeigt er sich hier wie jeder getriggerte passive Effekt: Glanz am Helden auf seiner
+ * Brettseite (`effectSourceGlow`), Kartenauftritt an beide Spieler mit Klang (`showTriggeredEffect`) und eine Logzeile. NICHT für Sperren,
+ * die eine Aktivierung schon vorher verhindern (ausgegraut, nicht wählbar): dort passiert nichts, was man anzeigen könnte.
+ * Einstieg für Kartenskripte: `engine.borisGreiftEin(blockierterSpieler, { art, quelle })`.
+ *
+ * @param {number} pi  Kontrolleur des Boris (der Geschützte)
+ * @param {object} opts  art: 'discard' | 'hand' | 'control'; quelle: Name der geblockten Karte; log: false = keine eigene Logzeile
+ */
+async function zeigeEingriff(engine, pi, opts = {}) {
+  const b = wirksamerBoris(engine, pi);
+  if (!b) return;
+  if (opts.log !== false) {
+    engine.log('boris_blocked', { player: engine.gs.players[pi]?.username, art: opts.art || 'hand', source: opts.quelle || undefined });
+  }
+  if (engine._inMctsSim) { engine.sync?.(); return; }
+  try {
+    const inst = (engine.cardInstances || []).find(c => c.zone === 'hero' && c.name === CARD_NAME
+      && c.heroIdx === b.heroIdx && engine.physicalSide(c) === b.physOwner);
+    await engine.effectSourceGlow?.(pi, CARD_NAME, { origin: 'board', ...(inst ? { inst } : {}) });
+    await engine.showTriggeredEffect?.(CARD_NAME, { playerIdx: pi });
+  } catch { /* rein kosmetisch — die Regel (Blocken/Ignorieren) hängt nicht daran */ }
+  engine.sync?.();
+}
+
 module.exports = {
   isHero: true,
   activeIn: ['hero'],
@@ -137,7 +167,7 @@ module.exports = {
         source: opts.sourceName || opts.source || undefined,
         reason: 'unpayable',
       });
-      engine.sync();
+      await zeigeEingriff(engine, pi, { art: 'discard', quelle: opts.sourceName || opts.source, log: false });
       return true;
     }
 
@@ -163,7 +193,7 @@ module.exports = {
       skipped: wieViele,
       source: quelle || undefined,
     });
-    engine.sync();
+    await zeigeEingriff(engine, pi, { art: 'discard', quelle, log: false });
     return true;
   },
 
@@ -196,5 +226,6 @@ module.exports = {
   borisHeroIdx,
   borisHeroSeite,
   verzichtVerbraucht,
+  zeigeEingriff,
   CARD_NAME,
 };

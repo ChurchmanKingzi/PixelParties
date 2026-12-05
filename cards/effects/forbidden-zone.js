@@ -40,16 +40,25 @@
 //  • Deletion: the spell prevents the standard
 //    "send to discard" via `_spellPlacedOnBoard`
 //    and routes itself into the deletedPile.
-//  • Animation: a battlefield-wide eerie red
-//    light overlay broadcast as
-//    `forbidden_zone_overlay`. Per-target
-//    damage hits keep their normal red flash.
+//  • Animation (Al, 2.12.2026): Pixelart-Brett-
+//    Animation `forbidden_zone` — eine Kugel
+//    dunkler Energie fliegt vom Wirker in die
+//    Gegnerseite, eine Zone aus dunkler Energie
+//    verschlingt die GANZE Seite (`regionOwner`),
+//    um jedes Ziel zieht sich ein Ring zusammen.
+//    Der Schaden landet erst, wenn die Seite
+//    verschlungen ist (ANIM_TREFFER_MS — die
+//    Animation platzt dann an jedem Ziel auf).
+//    Ersetzt den roten Vollbild-Schleier
+//    (`forbidden_zone_overlay`).
 // ═══════════════════════════════════════════
 
 const { hasCardType } = require('./_hooks');
 
 const CARD_NAME = 'Forbidden Zone';
 const DAMAGE    = 50;
+const ANIM_MS          = 2350;   // Laenge der Animation `forbidden_zone` (app-board.jsx: ENDE 2300 + Rand)
+const ANIM_TREFFER_MS  = 1150;   // die Zone hat die Seite verschlungen, der Splitterstoss an jedem Ziel (app-board.jsx: TREFFER)
 
 module.exports = {
   // ★ Welle 12 (B-06, Al: „Eine Karte, deren Effekt komplett nutzlos wäre, ist nicht spielbar."): trifft NUR den Gegner — gegen den durch die
@@ -74,13 +83,6 @@ module.exports = {
       const oppIdx = engine.opponentOf(pi);
       const oppPs  = gs.players[oppIdx];
       if (!oppPs) { gs._spellCancelled = true; return; }
-
-      // ── Step 1: eerie red battlefield overlay ──
-      // Client owns the actual fade — we just announce duration.
-      engine._broadcastEvent('forbidden_zone_overlay', {
-        source: pi, durationMs: 2200,
-      });
-      await engine._delay(400);
 
       // ── Step 2: snapshot opp targets BEFORE any damage so on-death
       //         cascades don't shorten the list mid-iteration. ──
@@ -134,6 +136,20 @@ module.exports = {
       const res = await engine.dealDamageToTargets({ ...quelle, cardInstance: ctx.card }, ziele, {
         damage: DAMAGE, damageType: 'decay_spell', sourceName: CARD_NAME,
         istFlaeche: true, hitDelay: 0,
+        // Die Zone aus dunkler Energie verschlingt die Gegnerseite (Pixelart, app-board.jsx `forbidden_zone`) — erst NACH den
+        // Reaktionsfenstern (negiert = keine Zone), der Schaden landet, wenn die Seite verschlungen ist.
+        vorTreffer: async ({ heroes, creatures }) => {
+          engine._broadcastEvent('play_zone_animation', {
+            type: 'forbidden_zone', zoneType: 'board', owner: oppIdx, heroIdx: -1, zoneSlot: -1,
+            duration: ANIM_MS, regionOwner: oppIdx,
+            originOwner: ctx.cardHeroOwner ?? pi, originHeroIdx: heroIdx, originFallback: true,
+            targets: [
+              ...heroes.map(h => ({ owner: h.owner, heroIdx: h.heroIdx })),
+              ...creatures.filter(Boolean).map(c => ({ owner: engine.physicalSide(c), heroIdx: c.heroIdx, zoneSlot: c.zoneSlot, cardName: c.name })),
+            ],
+          });
+          await engine._delay(ANIM_TREFFER_MS);
+        },
         wirkung: async () => {
           for (const z of ziele) {
             if (z.type === 'hero') {
@@ -162,7 +178,7 @@ module.exports = {
       // when `_spellPlacedOnBoard` is set, so we handle untracking
       // ourselves here.
       gs._spellPlacedOnBoard = true;
-      engine.handKartenBesitzerPs(ps, CARD_NAME).deletedPile.push(CARD_NAME);   // W64c: Loeschstapel des permanenten Besitzers (gestohlene Handkarte)
+      engine.legeInStapel(engine.handKartenBesitzerPs(ps, CARD_NAME), 'deleted', CARD_NAME);   // W64c: Loeschstapel des permanenten Besitzers (gestohlene Handkarte)
       engine._untrackCard(ctx.card.id);
 
       engine.log('forbidden_zone', {

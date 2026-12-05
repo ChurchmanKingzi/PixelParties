@@ -203,6 +203,12 @@ async function runOpponentDeathPayload(engine, inst, opts = {}) {
     return;
   }
 
+  // Sparrow: eine Trank-Kopie (Ability Zone oder Support Zone) wird gelöscht (als Potion), nicht unters Deck gelegt.
+  if (fromZone === 'ability' || engine.istAbilityImSupport(targetInst)) {
+    const _sparrowTk = engine.sparrowTrankInstanz(targetInst.owner, fromHeroIdx, fromZoneSlot, cardName, fromZone === 'ability' ? 'ability' : 'support');
+    if (_sparrowTk) { await engine.sparrowKopieLoeschen(_sparrowTk, { source: CARD_NAME, sourceOwner: pi }); engine.sync(); return; }
+  }
+
   // Animation on the target zone — plays even on omni-immune targets
   // (the dive happens, the impact lands, but the actual displacement
   // fizzles below).
@@ -258,18 +264,12 @@ async function runOpponentDeathPayload(engine, inst, opts = {}) {
 
   // Splice the name out of the proper zone array.
   if (fromZone === 'support') {
-    const slotArr = (fps.supportZones?.[fromHeroIdx] || [])[fromZoneSlot] || [];
-    const idx = slotArr.indexOf(cardName);
-    if (idx >= 0) slotArr.splice(idx, 1);
+    engine.zoneEntnehmen(fps, fromHeroIdx, fromZoneSlot, cardName);
   } else if (fromZone === 'ability') {
-    const slotArr = (fps.abilityZones?.[fromHeroIdx] || [])[fromZoneSlot] || [];
-    const idx = slotArr.indexOf(cardName);
-    if (idx >= 0) slotArr.splice(idx, 1);
+    engine.zoneEntnehmen(fps, fromHeroIdx, fromZoneSlot, cardName, { art: 'ability' });
   } else if (fromZone === 'surprise') {
     // Als Ruling (Al 26.10.): verdeckte Surprise aus der Surprise Zone des Helden (`surpriseZones[heroIdx]`).
-    const slotArr = (fps.surpriseZones?.[fromHeroIdx]) || [];
-    const idx = slotArr.indexOf(cardName);
-    if (idx >= 0) slotArr.splice(idx, 1);
+    engine.zoneEntnehmen(fps, fromHeroIdx, null, cardName, { art: 'surprise' });
   }
 
   // Ankhota: „Delete all Creatures that are moved from the board to anywhere else" — dieser Sonderweg umgeht den zentralen Move; vor dem Enttracken auswerten (Ankhota selbst zählt mit).
@@ -287,8 +287,7 @@ async function runOpponentDeathPayload(engine, inst, opts = {}) {
     const besitzerIdx = gs.players[engine.kartenBesitzerVon(targetInst)] ? engine.kartenBesitzerVon(targetInst) : oi;
     const dps = gs.players[besitzerIdx];
     if (!engine.ankhotaLoeschtSonderweg(targetInst, besitzerIdx, { source: CARD_NAME, vorab: ankhotaVorab })) {   // Ankhota: gelöscht statt unters Deck
-      if (!dps.mainDeck) dps.mainDeck = [];
-      dps.mainDeck.push(cardName);
+      engine.legeInStapel(dps, 'deck', cardName);   // unter das Deck
     }
   }
 

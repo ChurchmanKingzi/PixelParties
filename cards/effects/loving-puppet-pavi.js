@@ -80,8 +80,8 @@ module.exports = {
       && c.name === res.cardName && c.turnPlayed === gs.turn);
     const fresh = cands[cands.length - 1];
     if (fresh) {
-      fresh.counters.maxHp = 1;
-      fresh.counters.currentHp = 1;
+      fresh.counters.maxHp = 1;   // engine-direkt-ok: Startwerte der frisch beschworenen Kreatur („its current and max HP become 1")
+      fresh.counters.currentHp = 1;   // engine-direkt-ok: wie oben
       engine._broadcastEvent('play_zone_animation', {
         type: 'puppet_swap_pavi', owner: pi, heroIdx: fresh.heroIdx, zoneSlot: fresh.zoneSlot,
       });

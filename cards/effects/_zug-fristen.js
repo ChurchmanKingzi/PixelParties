@@ -74,7 +74,7 @@ function fristenNachSkip(engine, S, Ts) {
       // Perfect Disguise: „cannot be chosen by your opponent during their next turn" (Ablauf ereignisgebunden zu Beginn des nächsten eigenen Zuges des Wirkers,
       // `processStatusExpiry('START')`: dort bleibt der Schutz, wenn der Gegnerzug davor übersprungen war). Wird der EIGENE Zug übersprungen, läuft dieser Beginn
       // nie: der Schutz endet jetzt, sofern der gezählte Gegnerzug davor ein echter war.
-      if (S === pi && hero.statuses?.untargetable?.gegnerZug && istEchterZug(engine, Ts - 1)) { delete hero.statuses.untargetable; n++; }
+      if (S === pi && hero.statuses?.untargetable?.gegnerZug && istEchterZug(engine, Ts - 1)) { delete hero.statuses.untargetable; n++; }   // engine-direkt-ok: Ablauf der Frist (übersprungener Zug)
       // Spott-Stempel am Helden (Puzzle-Editor): wie an der Kreatur.
       forcesTargeting(hero);
       // Zielregeln einer Karte, die nicht mehr auf dem Brett liegt (Stealthy Pursuit: „until the end of your next turn"; Dive Down: dieser Zug).
@@ -93,7 +93,7 @@ function fristenNachSkip(engine, S, Ts) {
   function forcesTargeting(obj) {
     if (!obj || typeof obj.forcesTargeting_untilTurn !== 'number') return;
     const c = obj.forcesTargeting_fristBeginn ? obj.forcesTargeting_untilTurn + 1 : obj.forcesTargeting_untilTurn;
-    if (betrifft(c)) { obj.forcesTargeting_untilTurn += 2; n++; }
+    if (betrifft(c)) { obj.forcesTargeting_untilTurn += 2; n++; }   // engine-direkt-ok: Fristverschiebung eines übersprungenen Zuges (Buchhaltung)
   }
 
   for (const inst of engine.cardInstances) {
@@ -102,7 +102,7 @@ function fristenNachSkip(engine, S, Ts) {
     for (const b of Object.values(c.buffs || {})) stempel(b);
     forcesTargeting(c);
     if (c.softUntargetable_gegnerZug && c.softUntargetable_by_opponent && inst.owner === S && istEchterZug(engine, Ts - 1)) {   // Perfect Disguise (Kreatur), s. oben
-      delete c.softUntargetable_by_opponent; delete c.softUntargetable_by_opponent_pi; delete c.softUntargetable_gegnerZug; n++;
+      delete c.softUntargetable_by_opponent; delete c.softUntargetable_by_opponent_pi; delete c.softUntargetable_gegnerZug; n++;   // engine-direkt-ok: Ablauf der Frist (kein Effekt)
     }
     // Geliehene Identitäten (Throne Robber, Open Invitation, ???, the Shapeshifter, Future Tech): `_identityExpiresTurn` = Zug, an dessen ENDE sie enden.
     wert(c, '_identityExpiresTurn');

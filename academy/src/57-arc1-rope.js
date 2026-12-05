@@ -461,7 +461,7 @@ scene("umb_lamp", {
       { text: "Do the front properly. The back can wait.", steps: [
         N("You do the front until it shines, and give the back a lick and a promise. From the window, nobody could tell.")] }
     ] },
-    { bg: "lighthouse" },   // BG fehlt: Wärterhäuschen am Leuchtturm (innen); Ersatz: lighthouse (das Häuschen steht im Bild)
+    { bg: "keeper_cottage" },
     N("In the keeper's cottage the kettle has boiled, and the tea he pours is so strong the spoon stands up in it on its own."),
     SAY("silas", "\"All of it?\""),
     { when: F("umb_lamp_honest"), jump: "honest" },
@@ -713,7 +713,7 @@ scene("umb_second_walk", {
     { bg: "cliff_path" },
     { time: 40 },
     N("Along under Spectral Tower, onto the cliff path, and then down by iron rungs to where the tide has gone out and left the reef standing in the moonlight like a floor somebody forgot to finish."),
-    { bg: "tide_pools" },   // BG fehlt: Riff unter dem Cliff Path bei Ebbe; Ersatz: tide_pools
+    { bg: "reef" },
     N("He doesn't talk. You walk the reef behind him, stepping where he steps. The pools hold the stars and small things that move when your shadow goes over them."),
     N("Once he stops, takes the folded official map out of his jacket, holds it to the moon, and puts his finger on the line of the reef. Then he points along the real one. They do not agree by about a hundred meters."),
     SAY("viktor", "\"They drew it from the boat.\" He folds the map away. \"You can't draw a reef from a boat.\""),
@@ -1020,7 +1020,7 @@ scene("umb_field", {
     N("String grids mark the trenches. One trench, at the end, stays under a green tarpaulin weighted with stones."),
     SAY("ashdown", "\"A pre-contact culture. We don't know what they called themselves; I call them the tile-makers, because I have to call them something.\" Crisp. \"Rubbings count toward your grade. Charcoal and paper. Nothing else touches the tiles.\""),
     N("She leads you to the first mosaic: half swallowed by roots, the size of a tabletop. A traveler in a wide hat, with a staff, walking a road of squares."),
-    { think: "That's the hero at the front of my deck. Near enough that I check my pocket without meaning to." },
+    { think: "That's the Hero at the front of my deck. Near enough that I check my pocket without meaning to." },
     SAY("ashdown", "\"Before anyone asks.\" She has clearly been asked. \"The Founder borrowed from the island's art. Everybody here does.\""),
     LEARN("ashdown_1"),
     SAY("pippa", "\"Hang on — don't move —\" The camera comes up. \"Okay. Sorry. The light's doing a thing on the tiles.\""),

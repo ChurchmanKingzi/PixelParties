@@ -68,14 +68,28 @@ async function negationRuhen(engine, golem) {
   if (ziel.type === 'hero') {
     const ng = ziel.hero.statuses?.negated;
     if (ng && ng.sourceBound && ng.source === CARD_NAME) {
-      await engine.removeHeroStatus(ziel.owner, ziel.heroIdx, 'negated', { bypassUnhealable: true });
+      // Engine-direkt (1.12.2026): Quelle angeben, als ENDE der eigenen Wirkung (`natuerlichesEnde`, ungesperrt — ruhender oder gegangener
+      // Golem; ein inzwischen geschützter Held behielte sonst eine Negierung ohne Quelle).
+      await engine.removeHeroStatus(ziel.owner, ziel.heroIdx, 'negated', { bypassUnhealable: true, natuerlichesEnde: true, sourceOwner: golem.controller ?? golem.owner, source: CARD_NAME, _wInst: golem.id });
     }
   } else if (ziel.inst.counters?.negated && ziel.inst.counters.negatedSourceBound === CARD_NAME) {
-    delete ziel.inst.counters.negated;
-    delete ziel.inst.counters.negatedSourceBound;
-    engine.log('status_remove', { target: ziel.inst.name, status: 'negated', by: CARD_NAME });
+    await kreaturNegationEnde(engine, golem, ziel.inst);
   }
   engine.sync();
+}
+
+/**
+ * Engine-direkt (1.12.2026): die EIGENE Negierung einer Kreatur endet (Golem ruht oder geht) — über die Engine als natürliches Ende (ungesperrt,
+ * samt Begleitzählern und `onStatusRemoved`), dazu der Anzeige-Buff der Negierung: er führte `negated` in `clearCountersOnExpire` und hielt als
+ * „anderer Halter" sonst eine spätere Negierung (Diplomacy …) über deren Ablauf hinaus fest.
+ */
+async function kreaturNegationEnde(engine, golem, inst) {
+  await engine.actionRemoveCreatureStatus(inst, 'negated', {
+    natuerlichesEnde: true, sourceOwner: golem.controller ?? golem.owner, source: CARD_NAME, _wInst: golem.id,
+  });
+  if (inst.counters?.buffs?.water_golem_negated) {
+    await engine.actionRemoveCreatureBuff(inst, 'water_golem_negated', { ablauf: true, forceClear: true });
+  }
 }
 
 /** Negation auflegen bzw. auffrischen. */
@@ -100,10 +114,12 @@ async function negationAuffrischen(engine, golem) {
     });
   } else {
     if (ziel.inst.counters?.negated) return;
-    await engine.actionNegateCreature(ziel.inst, CARD_NAME, { selfInflicted: false });
+    // Engine-direkt (1.12.2026): Seite der Quelle mitgeben — sonst sahen Sparkfly Attendant („unaffected by your opponent's cards"), Board of Kings und
+    // die Negations-Wächter eine Negierung ohne Besitzer.
+    await engine.actionNegateCreature(ziel.inst, CARD_NAME, { selfInflicted: false, sourceOwner: golem.controller ?? golem.owner });
     // Gegenstueck zu `sourceBound` beim Helden: der Badge soll auch
     // hier „solange der Golem steht" sagen statt „bis Zugende".
-    if (ziel.inst.counters?.negated) ziel.inst.counters.negatedSourceBound = CARD_NAME;
+    if (ziel.inst.counters?.negated) ziel.inst.counters.negatedSourceBound = CARD_NAME;   // engine-direkt-ok: Begleitmarke NACH dem Engine-Tor (`actionNegateCreature`), fällt mit dem Status
   }
 }
 
@@ -116,12 +132,12 @@ async function negationLoesen(engine, golem) {
   if (ziel.type === 'hero') {
     const ng = ziel.hero.statuses?.negated;
     if (ng && ng.sourceBound && ng.source === CARD_NAME) {
-      await engine.removeHeroStatus(ziel.owner, ziel.heroIdx, 'negated', { bypassUnhealable: true });
+      // Engine-direkt (1.12.2026): Quelle angeben, als ENDE der eigenen Wirkung (`natuerlichesEnde`, ungesperrt — ruhender oder gegangener
+      // Golem; ein inzwischen geschützter Held behielte sonst eine Negierung ohne Quelle).
+      await engine.removeHeroStatus(ziel.owner, ziel.heroIdx, 'negated', { bypassUnhealable: true, natuerlichesEnde: true, sourceOwner: golem.controller ?? golem.owner, source: CARD_NAME, _wInst: golem.id });
     }
   } else if (ziel.inst.counters?.negated && ziel.inst.counters.negatedSourceBound === CARD_NAME) {
-    delete ziel.inst.counters.negated;
-    delete ziel.inst.counters.negatedSourceBound;
-    engine.log('status_remove', { target: ziel.inst.name, status: 'negated', by: CARD_NAME });
+    await kreaturNegationEnde(engine, golem, ziel.inst);
   }
   engine.sync();
 }

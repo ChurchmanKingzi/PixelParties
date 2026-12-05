@@ -197,7 +197,13 @@ async function bonusGrabFromAnyDiscard(ctx, engine, pi) {
   // bleibt nutzbar. Bleibt gar nichts uebrig, greift der
   // "keine Eintraege"-Ausstieg direkt darunter.
   if (!engine.borisHidesOpponentSide?.(pi)) addPile(oppIdx);
-  if (entries.length === 0) return;
+  if (entries.length === 0) {
+    // Boris zeigt sich (2.12.2026), wenn ER den Effekt ganz verpuffen lässt (nur seine Ablage hätte Karten geboten).
+    if (engine.borisHidesOpponentSide?.(pi) && (gs.players[oppIdx]?.discardPile || []).length > 0) {
+      await engine.borisGreiftEin(pi, { art: 'hand', quelle: ctx.cardName || 'Herbithorn Demon' });
+    }
+    return;
+  }
 
   // ★★ v1227 (Als Befund, zweiter Anlauf: „waehrend des Delays ist er
   // unsichtbar"). Der Daemon steht zu diesem Zeitpunkt zwar schon im

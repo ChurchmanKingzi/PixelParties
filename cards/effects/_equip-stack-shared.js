@@ -121,7 +121,8 @@ function freieEquipZonen(engine, seite, heroIdx, cardName) {
  * Karte fuer Karte per `instancePick` (Bild-Galerie), ab der zweiten mit dem Knopf „Done". `mindestens` Karten muessen gewaehlt werden (dann ohne Knopf).
  * Gibt die gewaehlten Instanzen in Wahlreihenfolge zurueck. Eine Antwort ohne brauchbare Karte zaehlt als „Done" (bzw. nimmt bei Pflicht die oberste).
  */
-async function waehleMehrere(engine, pi, insts, { title, description, mindestens = 1, hoechstens = Infinity, doneLabel = '✓ Done' } = {}) {
+// `beschreibeFn`: wie eine Karte in der Liste erscheint (Standard: Equip; Alices Kreaturen-Stapel uebergeben `describeInstance` aus _alice-shared).
+async function waehleMehrere(engine, pi, insts, { title, description, mindestens = 1, hoechstens = Infinity, doneLabel = '✓ Done', beschreibeFn = beschreibe } = {}) {
   const rest = [...insts];
   const gewaehlt = [];
   while (rest.length > 0 && gewaehlt.length < hoechstens) {
@@ -130,7 +131,7 @@ async function waehleMehrere(engine, pi, insts, { title, description, mindestens
       type: 'instancePick',
       title: title || 'Equipped Artifacts',
       description: description || 'These Artifacts share one Support Zone — choose which one you mean.',
-      instances: rest.map(i => beschreibe(engine, i)),
+      instances: rest.map(i => beschreibeFn(engine, i)),
       ...(pflicht ? {} : { doneLabel }),
       cancellable: false,
     });
@@ -228,7 +229,7 @@ async function zusammenfuehren(engine, seite, heroIdx) {
         cardName: inst.name, duration: 600,
       });
       await engine._delay(700);
-      ps.supportZones[heroIdx][ziel].push(inst.name);
+      engine.zoneEinsetzen(ps, heroIdx, ziel, inst.name);
       inst.zoneSlot = ziel;
       engine._stempleStapelNr(inst);   // oben auf den Stapel
       engine.sync();

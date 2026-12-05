@@ -109,6 +109,25 @@ module.exports = {
 
   validateSelection() { return true; },
 
+  /**
+   * CPU: welche Karten verschenken? Die CPU-Leitplanke Crystals wählt die
+   * Lastkarten (Crystals, Letter of Misinformations mit freiem Diebstahl),
+   * so viele das Gold erlaubt — normale Karten verschenkt Cool Presents nie.
+   * Ohne aktive Leitplanke: keine Meinung.
+   */
+  cpuResponse(engine, kind, payload) {
+    if (kind !== 'effectTarget') return undefined;
+    const pi = payload?.playerIdx ?? engine._cpuPlayerIdx;
+    const Leitplanken = require('./_cpu-leitplanken');
+    const LeitplankeKristalle = require('./_leitplanke-kristalle');
+    if (!Leitplanken.aktive(engine, pi).some(lp => lp.name === LeitplankeKristalle.name)) return undefined;
+    const ziele = (payload.validTargets || []).filter(t => t && t.type === 'hand' && t.owner === pi);
+    const preis = Math.max(1, payload.config?.dynamicCostPerTarget || 4);
+    const budget = Math.floor((engine.gs.players[pi]?.gold || 0) / preis);
+    const gew = LeitplankeKristalle.waehleGeschenke(engine, pi, ziele.map(t => ({ schluessel: t.id, name: t.cardName })), { min: 0, max: budget });
+    return gew.filter(w => w.wert >= LeitplankeKristalle.TOTE_STUFE).map(w => w.schluessel);
+  },
+
   async resolve(engine, pi, selectedIds, validTargets) {
     const gs = engine.gs;
     const ps = gs.players[pi];

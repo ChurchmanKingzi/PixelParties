@@ -226,7 +226,7 @@ module.exports = {
         fromHandIdx: hi >= 0 ? hi : 0,
       });
       if (hi >= 0) engine.takeFromPileSync(subPs, 'hand', hi);
-      if (subPileOwner) subPileOwner.discardPile.push(sacName);
+      if (subPileOwner) engine.legeInStapel(subPileOwner, 'discard', sacName);
       sacInst.zone = 'discard'; sacInst.heroIdx = -1; sacInst.zoneSlot = -1;
       engine._untrackCard(sacInst.id);
       engine.sync();

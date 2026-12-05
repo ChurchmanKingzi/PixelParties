@@ -329,7 +329,7 @@ if (typeof DATA !== "undefined") {
     shirin: P("Shirin Daneshvar", "Shirin", "Pop Quiz", ["Great Detective Doq", "Timeless King Zi", "Friedhelm, the Misled Avenger"]),
     saoirse: P("Saoirse Flynn", "Saoirse", "Deepsea Terror", ["Teppes, the Deepsea Vampire", "Siphem, the Deepsea Demon", "Barker, the Monster Tamer"]),
     priya: P("Priya Raman", "Priya", "Pew-Pew!", ["Kazena, the Storming Rebel", "Bow Sniper Darge", "Treasure Huntress Semi"]),
-    willas: P("Willas Tann", "Willas", "Hot-Blood Overdrive", ["Tazune, the Angry Hot-Blood", "Bomb Berserker Bartas", "Luna, the Flame Fairy"]),
+    willas: P("Willas Tann", "Willas", "Suicide Bombers", ["Ida, the Adept of Destruction", "Bomb Berserker Bartas", "Treasure Huntress Semi"]),
     imara: P("Imara Adeyemi", "Imara", "Double Entry", ["Krates, the Smartass", "Koperniko, the Stargazer", "Kassaran, Seer of Everything"]),
     pilar: P("Pilar Estévez", "Pilar", "Full House", ["Pinta, the Singing Ship", "Tempeste Moana, the Rain Singer", "Alice, the Transfer Student"]),
     ophelia: P("Ophelia Capulet", "Ophelia", "Last Day", ["Kazena, the Storming Rebel", "Damus, the Prophet of Apocalypse", "Pseudonia, the Skill Devourer"]),
@@ -1389,7 +1389,7 @@ scene("amb_rana", {
     { label: "terraces" },
     { when: (s)=>s.minutes < 720, text: "Rana has the top terrace to herself, a deck spread out in six piles on the stone. She does not look up." },
     { when: (s)=>s.minutes >= 720, text: "The terraces are empty but for Rana, cross-legged under the one lamp that works, shuffling with her back to everybody." },
-    { when: ODD, say: "rana", text: "\"What? Busy.\" Then, before you can go: \"Twenty-two or twenty-three potions. Which. Don't say 'it depends'.\"" },
+    { when: ODD, say: "rana", text: "\"What? Busy.\" Then, before you can go: \"Twenty-two or twenty-three Potions. Which. Don't say 'it depends'.\"" },
     Object.assign(LEARN("rana_4"), { when: ODD }),
     { when: EVEN, say: "rana", text: "\"If you're here to stare, the view's better from the bottom step.\" A card flips. \"If you're here to test a deck, sit.\"" },
     Object.assign(LEARN("rana_like_3"), { when: EVEN }),
@@ -1767,7 +1767,7 @@ scene("amb_cas", {
     LEARN("cas_x_boats", "cas_1"),
     { jump: "out" },
     { label: "quad" },
-    { when: ODD, say: "cas", text: "\"And on the lawn, a second-year has played a potion into nothing at all, and the crowd, the crowd is... eating lunch. Tough room. Tough room.\"" },
+    { when: ODD, say: "cas", text: "\"And on the lawn, a second-year has played a Potion into nothing at all, and the crowd, the crowd is... eating lunch. Tough room. Tough room.\"" },
     { when: (s)=>EVEN(s) && !KNOWS(s, "cas_x_dream_final"), say: "cas", text: "\"One day I'll call a final in the Great Arena with Lilia Mann on the table and four thousand people breathing in at once. Today, it's a frisbee.\"" },
     { when: (s)=>EVEN(s) && KNOWS(s, "cas_x_dream_final"), say: "cas", text: "\"Still practicing for that final in the Great Arena, folks. Today, it's a frisbee.\"" },
     Object.assign(LEARN("cas_x_dream_final"), { when: EVEN }),
@@ -1861,10 +1861,10 @@ scene("amb_arena_banners", {
 scene("amb_arena_cabinet", {
   steps: [
     { text: "A glass cabinet by the stairs: the Interschool Cup, three engraved plates on its base, and a row of medals on faded ribbons." },
-    { text: "Behind the cup, a framed photograph of the team on this stage under full lights. The captain stands in the middle, half turned away, as if something past the camera had just become more interesting: a pale blond crop, a red jacket, the armband." },
+    { text: "Behind the cup, a framed photograph of the team on this stage under full lights. The captain stands in the middle, half turned away, as if something past the camera had just become more interesting: long dark-blue hair under a gold circlet, a red jacket, the armband." },
     { think: "Everybody else in the picture is looking at the lens. She's looking at the next thing." },
     LEARN("lilia_x_looks"),
-    NOTE("lilia", "In the team photo in the arena's trophy cabinet she is half turned away from the camera: pale blond crop, red jacket, captain's armband."),
+    NOTE("lilia", "In the team photo in the arena's trophy cabinet she is half turned away from the camera: long dark-blue hair under a gold circlet, red jacket, captain's armband."),
     { time: 2 }
   ]
 });

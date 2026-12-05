@@ -382,13 +382,13 @@ scene("umb_sc_leave", {
 });
 
 scene("umb_scullery", {
-  background: "@view",   // beginnt dort, wo Rowan ist (Commons); goto old_observatory. BG fehlt: Old Observatory außen (Pinienpfad, Mauer dahinter); Ersatz: old_observatory (innen)
+  background: "@view",   // beginnt dort, wo Rowan ist (Commons); goto old_observatory; das Außenbild (observatory_path) setzt der Schritt darunter
   steps: [
     { flag: "umb_sc_done" },
     W_(AT_C, { text: "You go up through the dark campus by the back paths, past the library's shut windows and up the long observatory steps, and nobody sees you but a cat." }),
     W_(AT_C, { time: 25 }),
     W_(AT_C, { goto: "old_observatory", travel: 0 }),
-    { bg: "old_observatory" },   // BG fehlt: Old Observatory außen (hinter der Kuppel); Ersatz: old_observatory
+    { bg: "observatory_path" },
     UNTIL(22, 30),
     { text: "Behind the Old Observatory the path goes on uphill into the pines, past a sign that has been asked to say the same thing so often it has nearly stopped saying it: KEEP OFF." },
     { show: "viktor" },
@@ -425,13 +425,15 @@ scene("umb_scullery", {
 
     // ── Innen ──
     { label: "inside" },
-    { bg: "umbra_house" },   // BG fehlt: Umbra House innen (Spülküche, Küche, Gemeinschaftsraum, Flur, Duellzimmer); Ersatz: umbra_house
+    { bg: "umbra_house" },
     { flag: "umbra_entered" },
     LEARN("rowan_x_inside_umbra"), TELL("viktor", "rowan_x_inside_umbra"),
+    { bg: "umbra_scullery" },
     { text: "You go in over a cold stone sill and down into the dark. Viktor opens the lamp to a slit." },
     { text: "A scullery. A stone sink with a rack above it, and in the rack, plates: clean ones, put up to dry nine years ago. A dish towel hangs over the tap, gone stiff as card in the shape of whoever folded it." },
     { text: "The air is cool and still. It smells of dust and old soap and, faintly, under everything, of oranges, from a crate of jars on the shelf labeled MARMALADE in four different hands." },
     SAY("viktor", `"Touch nothing that moves." Low. "Look at anything you like."`),
+    { bg: "umbra_kitchen" },
     { text: "Through the kitchen into the house, and within ten steps you understand what whoever boarded it up must have understood too: nothing here is broken. The floors are level. The plaster is whole. The doors hang true." },
     { think: "Structural damage. You've lived in buildings with more damage than this. You've lived above one." },
     { text: "It isn't damage. It's a pause. An October nine years gone, held exactly where somebody let go of it." },
@@ -439,6 +441,7 @@ scene("umb_scullery", {
     { choice: [
       { text: "The kitchen wall.", when: NF("umb_sc_k"), steps: [
         { flag: "umb_sc_k" }, { flag: "umb_sc_rota_seen" },
+        { bg: "umbra_kitchen" },
         { text: "On the kitchen wall hangs a rota: seven days across, a dozen chores down. Somebody ruled it out carefully in pencil, and nobody ever filled it in." },
         { text: "Except one row. Washing up: Monday, Tuesday, Wednesday, Thursday, in round, careful handwriting, the kind they teach you young, the same name four times. J. HART." },
         { text: "The Friday square is empty." },
@@ -455,6 +458,7 @@ scene("umb_scullery", {
         { time: 4 } ], goto: "rooms" },
       { text: "The common room.", when: NF("umb_sc_c"), steps: [
         { flag: "umb_sc_c" },
+        { bg: "umbra_common_room" },
         { text: "Low chairs round a low table. On the table, mugs, six of them, each with a ring of black crust at the bottom where the last of the tea dried and stayed." },
         { text: "A paperback lies face down on the arm of a chair, keeping somebody's place. A cardigan hangs over the back of another. A box of dominoes has its lid off, and one domino stands on its end, as if somebody had just been about to." },
         { text: "By the door hangs a calendar from the chandlery in Port Mulligan: a fishing boat above, OCTOBER below, and a ring drawn in red pen round THURSDAY 13. Nothing written inside the ring. Nothing crossed off after it." },
@@ -463,6 +467,7 @@ scene("umb_scullery", {
         { time: 4 } ], goto: "rooms" },
       { text: "The coat hooks in the hall.", when: NF("umb_sc_h"), steps: [
         { flag: "umb_sc_h" },
+        { bg: "umbra_hall" },
         { text: "Rows of coat hooks down both sides of the hall, and on the hooks, jackets: red, gold, black, all three majors, all with the same smoke-gray collar. Here and there a scarf. Boots under them, toes together." },
         { text: "Your own collar is gray. Theirs are almost the same. Almost. Theirs are darker, like smoke, like the gray of a fire somebody has just put out." },
         { think: "You find you've put a hand up to your own collar without meaning to." },
@@ -478,7 +483,7 @@ scene("umb_scullery", {
       { text: "The duel room.", when: NF("umb_sc_d"), steps: [
         { flag: "umb_sc_d" },
         { text: "A long room with three stone tables, their playmats gone the color of dust. On the middle table, a game is still going." },
-        { text: "Two hands face down at either end. A board laid out between them: heroes in their rows, a potion half played, a counter left on six, everything under the same gray fur of years." },
+        { text: "Two hands face down at either end. A board laid out between them: Heroes in their rows, a Potion half played, a counter left on six, everything under the same gray fur of years." },
         W_(F("umb_courier_index"), { think: "'House cup: Umbra take the stone table.' The Courier's index. You're standing next to the stone table." }),
         { choice: [
           { text: "Read the board. Who was winning?", steps: [
@@ -491,6 +496,7 @@ scene("umb_scullery", {
     ] },
 
     { label: "up" },
+    { bg: "umbra_stairs" },
     { text: "The main stair goes up in two flights. Viktor steps over the third stair without looking at it." },
     SAY("viktor", `"Third one talks."`),
     { text: "The corridor on the second floor runs the whole length of the house. Numbered doors, one to eight, and every one of them standing open on its own small room." },
@@ -519,6 +525,7 @@ scene("umb_scullery", {
       { text: "\"Leave it. For tonight.\"", steps: [ ME(`"Leave it. For tonight."`) ] }
     ] },
     { text: "Viktor stands a moment longer. Then he turns the lamp down to its slit, and you go back the way you came: corridor, stair, over the third step, hall, kitchen, scullery, sill." },
+    { bg: "umbra_house" },
     { text: "Outside he sets the shutter back on its hinge and wires the fence shut behind you both, and only then breathes out, as if he'd been holding it since the observatory." },
 
     // ── Heimweg (Viktor nimmt immer den Bogen über die Sternwarte) ──
@@ -569,7 +576,7 @@ scene("umb_ed_two_ask", {
 });
 
 scene("umb_ed_two", {
-  background: "@view",   // beginnt dort, wo Rowan ist (Commons); goto old_observatory. BG fehlt: Old Observatory außen (Pinienpfad, Mauer dahinter); Ersatz: old_observatory (innen)
+  background: "@view",   // beginnt dort, wo Rowan ist (Commons); goto old_observatory; das Außenbild (observatory_path) setzt der Schritt darunter
   steps: [
     { flag: "umb_ed_two_done" },
     W_(AT_C, { show: "ed" }),
@@ -577,7 +584,7 @@ scene("umb_ed_two", {
     W_(AT_C, SAY("ed", `"NOW!"`)),
     W_(AT_C, { time: 25 }),
     W_(AT_C, { goto: "old_observatory", travel: 0 }),
-    { bg: "old_observatory" },   // BG fehlt: Old Observatory außen (hinter der Kuppel); Ersatz: old_observatory
+    { bg: "observatory_path" },
     { text: "Behind the Old Observatory, the expedition assembles: Ed, with rope; Tomi, with a notebook and a pencil behind his ear; and Trixie, with a jam jar, in case." },
     W_(F("or_umbra_seen"), SAY("tomi", `"For the record, my friend, I'm here as a neutral party." He licks the pencil. "Book's still open from the tour. First of our lot through that fence: Ed, evens."`)),
     W_(NF("or_umbra_seen"), SAY("tomi", `"For the record, my friend, I'm here as a neutral party." He licks the pencil. "I'm also running a small book. Ed through the fence, evens."`)),
@@ -798,13 +805,13 @@ scene("umb_ghost_watch", {
 });
 
 scene("umb_ghost_inside", {
-  background: "@view",   // beginnt dort, wo Rowan ist (Commons); goto old_observatory. BG fehlt: Old Observatory außen (Pinienpfad, Mauer dahinter); Ersatz: old_observatory (innen)
+  background: "@view",   // beginnt dort, wo Rowan ist (Commons); goto old_observatory; das Außenbild (observatory_path) setzt der Schritt darunter
   steps: [
     { flag: "umb_gw_done" }, { flag: "umb_ghost_was_us" },
     W_(AT_C, { text: "At half past nine Viktor goes past the steps of seven without stopping, and you get up and follow, ten paces behind, the way he likes it." }),
     W_(AT_C, { time: 20 }),
     W_(AT_C, { goto: "old_observatory", travel: 0 }),
-    { bg: "old_observatory" },   // BG fehlt: Old Observatory außen (hinter der Kuppel); Ersatz: old_observatory
+    { bg: "observatory_path" },
     UNTIL(21, 50),
     { show: "viktor" },
     { bg: "umbra_house" },

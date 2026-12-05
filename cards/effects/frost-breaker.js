@@ -143,7 +143,7 @@ module.exports = {
       if (ziel.type === 'hero') {
         const h = gs.players[ziel.owner]?.heroes?.[ziel.heroIdx];
         if (h?.name && h.hp > 0) {
-          aufgetaut = engine.cleanseHeroStatuses(h, ziel.owner, ziel.heroIdx, ['frozen'], CARD_NAME).includes('frozen');
+          aufgetaut = (await engine.cleanseHeroStatuses(h, ziel.owner, ziel.heroIdx, ['frozen'], CARD_NAME, { sourceOwner: pi, _wInst: ctx.card?.id })).includes('frozen');   // Engine-direkt 1.12.2026: Quelle
           engine.sync();
           await ctx.dealDamage(h, damage, 'destruction_spell');
         }

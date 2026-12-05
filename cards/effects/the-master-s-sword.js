@@ -18,6 +18,8 @@
 const ATK_BONUS = 10;
 
 module.exports = {
+  // Ausdrückliche Seitenbindung des Kartentexts („… a Hero you control“): CARD_API `equipOwnSideOnly`. `canEquipToHero` allein bindet nicht mehr an die eigene Seite.
+  equipOwnSideOnly: true,
   activeIn: ['support'],
 
   hooks: {

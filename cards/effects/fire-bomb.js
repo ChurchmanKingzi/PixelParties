@@ -146,7 +146,11 @@ module.exports = {
             engine.log('destroy_blocked', { card: _kopf, by: 'Fire Bomb', reason: 'leafagami_snake' });
             continue;
           }
-          const removed = zone.pop(); // Remove top copy
+          // Sparrow: die oberste Kopie ist ein Trank → er wird gelöscht (als Potion), nicht abgelegt.
+          const _sparrowTk = engine.sparrowTrankInstanz(t.owner, t.heroIdx, t.slotIdx, _kopf);
+          if (_sparrowTk) { await engine.sparrowKopieLoeschen(_sparrowTk, { source: 'Fire Bomb', sourceOwner: playerIdx }); engine.log('destroy', { card: _kopf, by: 'Fire Bomb' }); continue; }
+          engine.zoneEntnehmen(ps, t.heroIdx, t.slotIdx, _kopf, { art: 'ability', letzte: true });   // Remove top copy
+          const removed = _kopf;
           // Find and fire leave hook on the card instance
           const inst = engine.cardInstances.find(c =>
             c.owner === t.owner && c.zone === 'ability' && c.heroIdx === t.heroIdx && c.zoneSlot === t.slotIdx && c.name === removed
@@ -164,9 +168,9 @@ module.exports = {
             await engine.runHooks('onCardLeaveZone', { _onlyCard: inst, card: inst, fromZone: 'ability', fromHeroIdx: t.heroIdx });
             engine.cardInstances = engine.cardInstances.filter(c => c.id !== inst.id);
             const fbDiscardPs = engine.gs.players[inst.originalOwner];
-            if (fbDiscardPs) fbDiscardPs.discardPile.push(removed);
+            if (fbDiscardPs) engine.legeInStapel(fbDiscardPs, 'discard', removed);
           } else {
-            ps.discardPile.push(removed);
+            engine.legeInStapel(ps, 'discard', removed);
           }
           engine.log('destroy', { card: removed, by: 'Fire Bomb' });
         }

@@ -169,8 +169,7 @@ async function _equipOnHel(engine, pi, helHeroIdx, name, feld = pi) {
   const slot = _firstFreeSupportSlot(ps, helHeroIdx);
   if (slot < 0) return null;
 
-  if (!ps.supportZones[helHeroIdx]) ps.supportZones[helHeroIdx] = [[], [], []];
-  ps.supportZones[helHeroIdx][slot] = [name];
+  engine.zoneEinsetzen(ps, helHeroIdx, slot, name, { ersetzen: true });
 
   const inst = engine._trackCard(name, feld, 'support', helHeroIdx, slot);
   if (inst) {
@@ -391,9 +390,7 @@ module.exports = {
         const helQuelle = engine._rxQuelleFuer(ps, name);   // Hand oder Crestinas Vorrat
         if (helQuelle) engine.rxNimm(ps, helQuelle);
       } else {
-        const pile = ps.discardPile;
-        const idx = pile.indexOf(name);
-        if (idx >= 0) pile.splice(idx, 1);
+        engine.takeFromPileSync(ps, 'discard', name, { source: 'Hel, the Bound Specter', _bypassPileLock: true, _bypassDiscardLock: true });   // Engine-direkt: Stapel-Schicht (Sperren prüft der Aufrufer vorher)
       }
 
       const inst = await _equipOnHel(engine, pi, helHeroIdx, name, feld);

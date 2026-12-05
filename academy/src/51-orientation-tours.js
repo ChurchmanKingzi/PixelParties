@@ -1,17 +1,17 @@
 <script>/* 51-orientation-tours.js */
-// ORIENTATION DAY, TEIL 2 (Tag 2, Dienstag, 11:00 bis 15:00): die geführte Campus-Tour der Commons als EINE große Zwischenszene
-// auf der Karte (Cutscene), das Mittagessen in der Mess, die zweite Hälfte, das Ende auf dem Quad mit der Ansage des ersten
-// Battle-Team-Trainings (15:00, Great Arena).
+// ORIENTATION DAY, TEIL 2 (Tag 2, Dienstag, 11:00 bis 15:00): die geführte Campus-Tour der Commons als Zwischenszene auf der Karte
+// (Cutscene) in VIER ETAPPEN mit freien Pausen dazwischen (siehe ETAPPEN), das Mittagessen in der Mess, das Ende auf dem Quad mit der
+// Ansage des ersten Battle-Team-Trainings (15:00, Great Arena).
 // Bibel: calendar.AGENDA["2"] o_tour1 / o_lunch / o_tour2 (Stationen IN DIESER REIHENFOLGE), calendar.EVENTS „orientation“,
 //   places.PLACES (Öffnungszeiten, Personal), plot.TIMELINE t_orientation (Umbra House wird vom Quad aus gezeigt: „closed, keep off“),
 //   plot.MYSTERIES M6 (nur „surface“) und plot.ACTS Akt 1 (foreground/mustNotHint): Umbra House ist eine verbarrikadierte Kuriosität.
 // Teil 1 (Board, Saal 09:00–10:54, Pause auf dem Quad) gehört 50-orientation.js. Schnittstelle: scratchpad or_contract.md.
 //
-// ABLAUF: Die Tour ist eine durchgehende Zwischenszene (engine.js: cutscene; _tail.html: Ansicht 'cut', Helfer CUT). Rowan steuert
+// ABLAUF: Jede Etappe ist eine durchgehende Zwischenszene (engine.js: cutscene; _tail.html: Ansicht 'cut', Helfer CUT). Rowan steuert
 //   nicht; die Gruppe (Tavita, Rowan, die Commons-First-Years) läuft gemeinsam von Station zu Station, die Kamera fährt zu den Orten,
 //   die erklärt werden, und zurück zur Gruppe. Gebietswechsel sind Bayer-Blenden, danach steht die Gruppe am Eingang des neuen Gebiets.
 //   Innenräume (Bibliothek, Domes, Mess, Lab, Krankenstation, Gewächshaus, Theater) laufen als Gespräch mit Hintergrund (c.conv).
-//   Wahlen gibt es nur IN den Gesprächen (Antworten, Tischwahl, kleine Reaktionen); keine freie Bewegung, kein Zurückbleiben.
+//   Wahlen gibt es nur IN den Gesprächen (Antworten, Tischwahl, kleine Reaktionen); frei bewegen nur in den Pausen zwischen den Etappen.
 //   Leertaste während eines Gangs: alles läuft schneller (cutHurry).
 // SCHREIBEN EINES SCHRITTS: { fx: (c, s) => Promise } steuert die Karte (c = CUT aus _tail.html: start, group, walk, cam, area, look,
 //   lookBack, conv, map, add, remove, place, face). Kurzformen unten: CAM, BACK, INSIDE, LOOK, GOING/ARRIVED (gehen, während Text läuft).
@@ -24,10 +24,22 @@
 //   mitten hinein springen kann. Zehn Minuten sind die Zeit, die der Saal (Ende 10:54) und der Weg vom Commons-Strand brauchen.
 //   Viktor (Hale) ist die eine bekannte Ausnahme: Er hat den Saal geschwänzt und stößt um 11:45 an der Arena dazu (Bibel, k42);
 //   Tavita nimmt es hin, weil Hale auf seiner Liste steht und gezählt wurde („Seventeen of eighteen“).
+// ETAPPEN (4.12.2026, Testerwunsch: „eine lange Szene, nirgends speichern“): Die Tour läuft in vier Etappen, dazwischen hat Rowan
+//   frei (Karte, Speichern, Gespräche, eine Herausforderung: kostet 30 Minuten). Tavita entlässt die Gruppe mit Treffpunkt und Uhrzeit
+//   (or_break), wartet dort mit „!“ (or_tav_brk: warten oder später) und zählt zur vollen Zeit (or_meet). Die Gruppe verteilt sich
+//   in der Pause (Quad/Terraces, Mess, Gym), ansprechbar über die normale Gesprächshülle ihrer Stufe.
+//     E1 11:00 Brunnen, Arcade, Bibliothek, Lecture Hall  · Pause bis 12:05, Treffpunkt Great Arena
+//     E2 12:05 Arena, Domes, Terraces, Mittag in der Mess   · Pause 13:10–13:40, Treffpunkt Design Lab
+//     E3 13:40 Lab, Studio, Gym, Krankenstation            · Pause bis 14:40, Treffpunkt Gewächshaus
+//     E4 14:40 Gewächshaus, Theater, Rare Hall, Tor, Quad   · Ende 15:00
+//   Ist Rowan zur Zeit nicht dort, ruft ihn or_call (einmal je Pause): im selben Gebiet holt ihn die Gruppe ab, sonst „hinlaufen“
+//   (5 Minuten) oder „ohne mich“ (or_leave, Flag or_tour_left; die Gruppe läuft dann ohne ihn nach Zeitplan weiter wie bei
+//   or_tour_missed). Nach mehr als LATE Minuten ist sie fort. Vars: ort_pause (Nummer der Pause, 0 = keine), ort_called, ort_fresh.
 // NACH EINEM NEULADEN mitten in der Tour (or_tour_started, nicht or_tour_done): Ereignis or_resume spielt die Tour ab der Station
 //   weiter, an der sie stand (ort_done = letzte fertige Station).
 // ÖFFENTLICHE FLAGS (für andere Dateien): or_tour_started, or_tour1_done (bis zur Mess), or_lunch_done (in der Mess gegessen),
-//   or_tour2_done (zweite Hälfte bis zum Quad), or_tour_done (Tour vorbei, egal wie), or_tour_missed (nie dabei), or_quiz_won
+//   or_tour2_done (zweite Hälfte bis zum Quad), or_tour_done (Tour vorbei, egal wie), or_tour_missed (nie dabei), or_tour_left (in einer
+//   Pause ausgestiegen), or_quiz_won
 //   (Booster Pack). Außerdem or_s_<station> (Station erlebt) und Var or_lunch_table (nathan|bungalows|b4|rare|tower).
 //   Umbra-Teaser (scratchpad arc1_umbra.md, Abschnitt 3): or_umbra_seen, Var or_umbra_pick (ask|fence|rarity|watch), or_inya_green_door
 //   (Beat N am Brunnen, or_umbra), or_viktor_keeper (Beat A an der Arena), or_viktor_ridgepath (Beat G am Haupttor).
@@ -76,24 +88,34 @@ const GIDS = (s) => ["tavita", "rowan"].concat(COMMONS.filter(id => id !== "vikt
 // tav, die anderen um around) · bg: Innenraum als Gespräch (oder null) · from: Ereignisfenster (nur Mittag)
 const ST = [
   { k: "fountain", lid: "quad", t: 660, map: "campus_core", tav: [35, 31], around: [35, 34] },
-  { k: "arcade", lid: "job_board", t: 675, map: "gate", tav: [55, 21], around: [55, 24] },
-  { k: "library", lid: "library", t: 689, map: "campus_core", tav: [35, 14], around: [35, 17], bg: "library" },
-  { k: "arena", lid: "great_arena", t: 705, map: "campus_west", tav: [35, 42], around: [36, 45] },
-  { k: "domes", lid: "trial_dome", t: 718, map: "campus_west", tav: [9, 48], around: [12, 48], bg: "trial_dome" },
-  { k: "terraces", lid: "duel_terraces", t: 730, map: "campus_west", tav: [55, 44], around: [55, 47] },
-  { k: "lunch", lid: "cafeteria", t: 750, from: 746, map: "campus_core", tav: [46, 42], around: [43, 41], bg: "cafeteria" },
-  { k: "lab", lid: "design_lab", t: 802, map: "campus_east", tav: [16, 13], around: [18, 15], bg: "design_lab" },
-  { k: "studio", lid: "broadcast_studio", t: 815, map: "campus_east", tav: [32, 16], around: [33, 19] },
-  { k: "gym", lid: "gym", t: 828, map: "campus_sw", tav: [50, 16], around: [50, 19] },
-  { k: "infirmary", lid: "infirmary", t: 842, map: "campus_sw", tav: [12, 13], around: [14, 15], bg: "infirmary" },
-  { k: "greenhouse", lid: "greenhouse", t: 855, map: "campus_east", tav: [50, 35], around: [48, 37], bg: "greenhouse" },
-  { k: "theater", lid: "theatre", t: 867, map: "campus_east", tav: [31, 38], around: [31, 41], bg: "theatre" },
-  { k: "rare", lid: "rare_lobby", t: 877, map: "gate", tav: [19, 19], around: [21, 22] },
-  { k: "gate", lid: "main_gate", t: 886, map: "gate", tav: [35, 11], around: [35, 14] },
+  { k: "arcade", lid: "job_board", t: 672, map: "gate", tav: [55, 21], around: [55, 24] },
+  { k: "library", lid: "library", t: 684, map: "campus_core", tav: [35, 14], around: [35, 17], bg: "library" },
+  { k: "arena", lid: "great_arena", t: 725, map: "campus_west", tav: [35, 42], around: [36, 45] },
+  { k: "domes", lid: "trial_dome", t: 734, map: "campus_west", tav: [9, 48], around: [12, 48], bg: "trial_dome" },
+  { k: "terraces", lid: "duel_terraces", t: 743, map: "campus_west", tav: [55, 44], around: [55, 47] },
+  { k: "lunch", lid: "cafeteria", t: 752, from: 748, map: "campus_core", tav: [46, 42], around: [43, 41], bg: "cafeteria" },
+  { k: "lab", lid: "design_lab", t: 820, map: "campus_east", tav: [16, 13], around: [18, 15], bg: "design_lab" },
+  { k: "studio", lid: "broadcast_studio", t: 828, map: "campus_east", tav: [32, 16], around: [33, 19] },
+  { k: "gym", lid: "gym", t: 836, map: "campus_sw", tav: [50, 16], around: [50, 19] },
+  { k: "infirmary", lid: "infirmary", t: 844, map: "campus_sw", tav: [12, 13], around: [14, 15], bg: "infirmary" },
+  { k: "greenhouse", lid: "greenhouse", t: 880, map: "campus_east", tav: [50, 35], around: [48, 37], bg: "greenhouse" },
+  { k: "theater", lid: "theatre", t: 885, map: "campus_east", tav: [31, 38], around: [31, 41], bg: "theatre" },
+  { k: "rare", lid: "rare_lobby", t: 889, map: "gate", tav: [19, 19], around: [21, 22] },
+  { k: "gate", lid: "main_gate", t: 893, map: "gate", tav: [35, 11], around: [35, 14] },
   { k: "end", lid: "quad", t: 898, map: "campus_core", tav: [35, 31], around: [35, 34] },
 ];
 const IX = {}; ST.forEach((x, i) => { IX[x.k] = i; });
-const LUNCH = IX.lunch, END = 900, T2 = 795;
+const LUNCH = IX.lunch, END = 900, T2 = 790;
+// Etappen: Stationen je Etappe; Pause n liegt vor Etappe n (Treffpunkt = deren erste Station, Uhrzeit = deren t)
+const STAGES = [[IX.fountain, IX.arcade, IX.library], [IX.arena, IX.domes, IX.terraces, LUNCH], [IX.lab, IX.studio, IX.gym, IX.infirmary],
+  [IX.greenhouse, IX.theater, IX.rare, IX.gate, IX.end]];
+const STAGE = (k) => STAGES.findIndex(a => a.indexOf(k) >= 0);
+const FIRST = (n) => (STAGES[n] || STAGES[1])[0], LAST = (n) => { const a = STAGES[n] || STAGES[0]; return a[a.length - 1]; };
+const LATE_ = [0, 15, 15, 10], LATE = (n) => LATE_[n] || 0;                                     // so lange wartet Tavita nach der vollen Zeit
+// Gebiet des Treffpunkts: wer dort steht, wird von der Gruppe abgeholt
+const MEET_AREA = [null, ["great_arena", "trial_dome", "trial_dome_2", "trial_domes_plaza", "duel_terraces"],
+  ["design_lab", "broadcast_studio", "chuck_workshop", "greenhouse", "theatre", "student_lounge", "workshops_green"],
+  ["design_lab", "broadcast_studio", "chuck_workshop", "greenhouse", "theatre", "student_lounge", "workshops_green"]];
 const setLoc = (s, lid) => { s.location = lid; s.visited = s.visited || {}; s.visited[lid] = (s.visited[lid] || 0) + 1; if (s.known && s.known.indexOf(lid) < 0) s.known.push(lid); };
 
 // ── Karten-Schritte (fx) ──
@@ -138,7 +160,7 @@ const WAYS = {
 // Hingehen (Text läuft dabei weiter; ARRIVED wartet) — oder, wenn die Szene hier erst beginnt, gleich dort stehen
 const GO = (k) => GOING(async (c, s) => { if (!c.on) return SETUP(c, s, k); if (WAYS[ST[k].k]) await WAYS[ST[k].k](c, s); });
 // Beginn einer Erklärung: Uhr, Ort, Zustand
-const ARRIVE = (k) => ({ run: (s) => { s.minutes = Math.max(s.minutes, ST[k].t); setLoc(s, ST[k].lid);
+const ARRIVE = (k) => ({ run: (s) => { s.minutes = Math.max(s.minutes, ST[k].t); setLoc(s, ST[k].lid); delete s.vars.ort_fresh;
   s.flags.or_tour_started = true; s.flags["or_s_" + ST[k].k] = true; s.vars.ort_st = k; if (k === LUNCH) s.flags.or_tour1_done = true; } });
 const DONE = (k) => ({ run: (s) => { s.vars.ort_done = k; } });
 // Leute dazu oder weg (eigene Sprites): [[id, [map, x, y]], …]
@@ -152,18 +174,26 @@ const CROWD_GO = (c, ids, to, around) => c.group(ids, to, { around, stagger: 1 }
 // ═══════════ Ereignisse ═══════════
 const CORE = ["quad", "clock_tower", "library", "lecture_hall", "classroom", "faculty_wing", "chancellor_office", "council_room", "cafeteria", "card_archive"];
 const ON_CORE = (s) => CORE.indexOf(s.location) >= 0;
-const MISSED = (s) => !!s && s.day === 2 && !F(s, "or_tour_started") && s.minutes >= 671;
+const MISSED = (s) => !!s && s.day === 2 && (!F(s, "or_tour_started") || F(s, "or_tour_left")) && s.minutes >= 671;
+// Pause zwischen zwei Etappen (Nummer in ort_pause), Treffzeit und -ort
+const PAUSE = (s) => !!s && s.day === 2 && V(s, "ort_pause") > 0 && !F(s, "or_tour_done") && !F(s, "or_tour_left");
+const MEET_T = (s) => ST[FIRST(V(s, "ort_pause"))].t;
+const MEET_ST = (s) => ST[FIRST(V(s, "ort_pause"))];
 W.events.push(
   // 11:00 bis 11:10: wer auf dem Gelände des Quad ist, wird eingesammelt
   { id: "or_start", scene: "or_tour", day: 2, from: "11:00", to: "11:11", when: (s) => !F(s, "or_tour_started") && ON_CORE(s) },
   // nach einem Neuladen mitten in der Tour: weiter, wo sie stand
-  { id: "or_resume", scene: "or_tour", day: 2, from: "11:00", to: "15:00", once: false, when: (s) => F(s, "or_tour_started") && !F(s, "or_tour_done") },
+  { id: "or_resume", scene: "or_tour", day: 2, from: "11:00", to: "15:00", once: false,
+    when: (s) => F(s, "or_tour_started") && !F(s, "or_tour_done") && !F(s, "or_tour_left") && !PAUSE(s) },
+  // Pause vorbei: Rowan wird gerufen (einmal je Pause; am Treffpunkt selbst startet or_tav_brk)
+  { id: "or_call", scene: "or_call", day: 2, from: "11:00", to: "15:30", once: false,
+    when: (s) => PAUSE(s) && s.minutes >= MEET_T(s) && V(s, "ort_called") !== V(s, "ort_pause") },
   // nach 11:10 ohne Tour: verpasst
   { id: "or_missed", scene: "or_missed", day: 2, from: "11:11", to: "15:00", when: (s) => !F(s, "or_tour_started") },
   // Mittag ohne Tour: wer die Mess betritt, isst trotzdem
   { id: "or_lunch_in", scene: "or_lunch", day: 2, at: "cafeteria", from: "12:26", to: "13:15", when: (s) => MISSED(s) && !F(s, "or_lunch_done") },
   // 15:00: die Tour ist vorbei (für alle, die nicht dabei waren)
-  { id: "or_three", scene: "or_three", day: 2, from: "15:00", to: "18:00", when: (s) => !F(s, "or_tour_done") && !F(s, "or_tour_started") }
+  { id: "or_three", scene: "or_three", day: 2, from: "15:00", to: "18:00", when: (s) => !F(s, "or_tour_done") && (!F(s, "or_tour_started") || F(s, "or_tour_left")) }
 );
 
 // ═══════════ Vor elf und ohne Tour: Figuren auf der Karte ═══════════
@@ -220,8 +250,37 @@ const SEAT = {
 for (const id of COMMONS.concat(RARE, TOWER, ["tavita", "pilar", "sebastian"])) {
   const p = SEAT[id]; if (!p) continue;
   const scn = id === "tavita" ? "or_tavita" : COMMONS.indexOf(id) >= 0 ? "or_m_" + id : "or_r_" + id;
-  put("cafeteria", id, id + "_lunch", ["campus_core__7", p[0], p[1]], (s) => MISSED(s) && s.minutes >= 746 && s.minutes < T2, scn);
+  put("cafeteria", id, id + "_lunch", ["campus_core__7", p[0], p[1]], (s) => MISSED(s) && s.minutes >= FROM(LUNCH) && s.minutes < T2, scn);
 }
+
+// ── In den Pausen: Tavita am Treffpunkt, die Gruppe verteilt (ansprechbar über die Gesprächshülle ihrer Stufe, mit Herausfordern) ──
+const IN_PAUSE = (n) => (s) => PAUSE(s) && V(s, "ort_pause") === n && s.minutes < ST[FIRST(n)].t + LATE(n);
+const TALK2 = (id) => STORY.scenes["talkw_" + id + "_day2"] ? "talkw_" + id + "_day2" : STORY.scenes["talk_" + id + "_day2"] ? "talk_" + id + "_day2" : "or_m_" + id;
+function putTalk(lid, id, key, spot, when) {
+  if (!L[lid]) return; const objs = (L[lid].objects = L[lid].objects || []);
+  const mk = (suffix, label, metCond) => { const o = { id: "ort_" + key + suffix, sprite: id, spot, label, when: (s) => when(s) && metCond(s) };
+    Object.defineProperty(o, "scene", { get: () => TALK2(id), enumerable: true }); return o; };   // Hülle erst beim Ansprechen (99 läuft später)
+  objs.push(mk("", AL[id] || "Somebody", (s) => !F(s, "met_" + id)), mk("_m", NAME(id), (s) => F(s, "met_" + id)));
+}
+for (const n of [1, 2, 3]) {
+  const x = ST[FIRST(n)];
+  put(x.lid, "tavita", "tavita_brk" + n, [x.map, x.tav[0], x.tav[1]], IN_PAUSE(n), "or_tav_brk", { free: false, alert: () => true });
+}
+// Pause 1 (vor der Arena): die meisten auf dem Quad am Brunnen, Inya schon auf den Terraces (sie will spielen), Viktor ist noch nicht da
+COMMONS.forEach((id, i) => {
+  if (id === "viktor") return;
+  if (id === "inya") return putTalk("duel_terraces", id, "inya_brk1", ["campus_west", 56, 46], IN_PAUSE(1));
+  const o = OFF[i % OFF.length]; putTalk("quad", id, id + "_brk1", ["campus_core", 35 + o[0], 35 + o[1]], IN_PAUSE(1));
+});
+// Pause 2 (nach dem Mittag): sitzen geblieben, an ihren Tischen in der Mess
+COMMONS.forEach((id) => { const p = SEAT[id]; if (!p) return;
+  putTalk("cafeteria", id, id + "_brk2", ["campus_core__7", p[0], p[1]], (s) => IN_PAUSE(2)(s) && (id !== "viktor" || F(s, "ort_viktor"))); });
+// Pause 3 (nach der Krankenstation): vor dem Gym im Schatten, Inya wieder auf den Terraces
+COMMONS.forEach((id, i) => {
+  const w = (s) => IN_PAUSE(3)(s) && (id !== "viktor" || F(s, "ort_viktor"));
+  if (id === "inya") return putTalk("duel_terraces", id, "inya_brk3", ["campus_west", 56, 46], w);
+  const o = OFF[i % OFF.length]; putTalk("gym", id, id + "_brk3", ["campus_sw", 50 + o[0], 20 + o[1]], w);
+});
 
 // Plätze aus den Gesprächsdateien (STORY.talkAt, 93-talk-g*.js laufen NACH dieser Datei): Solange eine Figur als Szenenfigur der
 // Tour (oder beim Mittag) steht, gilt ihr Gesprächsplatz nicht. Die Hülle ändert nur das when der Plätze.
@@ -302,9 +361,112 @@ const HALL_NONE = (s) => !F(s, "or_hall_done") && !F(s, "or_hall_partial");
 const RHW = (s) => !!V(s, "ort_rh_wait");   // Rare Hall steht beim Nordblick noch am Becken
 const HALL_PART = (s) => F(s, "or_hall_partial");
 const DONE_K = (s) => { const d = V(s, "ort_done"); return d == null ? -1 : d; };
+// Eine Etappe am Stück (die, in der die nächste offene Station liegt), dann die Pause davor (or_break)
 scene("or_tour", { steps: [
-  { when: (s) => DONE_K(s) >= 0, text: "Tavita's list, Tavita's walk. You fall back into step with the gray collars, as if you had never been anywhere else." },
-  ...ST.map((x, k) => ({ when: (s) => DONE_K(s) < k, scene: "or_s_" + x.k }))
+  { run: (s) => { s.vars.ort_cur = STAGE(DONE_K(s) + 1); } },
+  { when: (s) => DONE_K(s) >= 0 && !V(s, "ort_fresh"), text: "Tavita's list, Tavita's walk. You fall back into step with the gray collars, as if you had never been anywhere else." },
+  ...ST.map((x, k) => ({ when: (s) => DONE_K(s) < k && STAGE(k) === V(s, "ort_cur"), scene: "or_s_" + x.k })),
+  { when: (s) => !F(s, "or_tour_done") && V(s, "ort_cur") < STAGES.length - 1 && DONE_K(s) === LAST(V(s, "ort_cur")), scene: "or_break" }
+] });
+
+const FRESH = (s) => !!V(s, "ort_fresh");                           // Etappe beginnt nach einer Pause (Gruppe sammelt sich am Treffpunkt)
+const WALKING = (st) => WHEN((s) => !FRESH(s), st);                // Zeilen „unterwegs dorthin“: nur, wenn die Gruppe wirklich hingeht
+const P_IS = (n) => (s) => V(s, "ort_pause") === n;
+
+// ── Pause: Tavita entlässt die Gruppe ──
+scene("or_break", { steps: [
+  { run: (s) => { s.vars.ort_pause = V(s, "ort_cur") + 1; delete s.vars.ort_fresh; } },
+  { when: P_IS(2), jump: "p2" }, { when: P_IS(3), jump: "p3" },
+  // Pause 1: aus der Bibliothek hinaus zur Ecke der Lecture Hall (Leonas Notausgänge), dann frei bis 12:05
+  OUTSIDE(), DROP(["pilar"].concat(RARE)),
+  GOING((c, s) => GROUP(c, s, [18, 14], [20, 16])),
+  N("Out into the glare and west past the Lecture Hall. Tavita stops the group at the corner of it without turning round."),
+  ARRIVED(),
+  CAM([15, 11]),
+  T("tavita", `"Lecture Hall. You've met. Nine fire exits."`),
+  T("leona", `"Eleven," says a mild voice. It's [[leona|the girl with the satchel]], counting doors along the side of the building with one finger.`),
+  T("tavita", `"The plan says nine."`), T("leona", `"Then the plan is older than the building."`),
+  N("Tavita looks at the building for a moment, as if it had been caught out. He writes something in the margin of his list."),
+  LEARN("leona_x_fire_exits"),
+  BACK(),
+  { time: 2 },
+  T("tavita", `"Right. Break." He holds up his list so everyone can see he isn't putting it away. "Five past twelve, the steps of the Great Arena. West, down that path. Big, pink. You can't miss it."`),
+  T("tavita", `"Get water. Sit down. Play somebody, if you like; the Terraces are right next to it. Five past. I count then."`),
+  T("nathan", `"A BREAK. We get a BREAK." [[nathan|The spiky-haired boy]] looks at you as if it were your doing. "Rowan. Terraces? Or the fountain? Or both?"`),
+  T("inya", `[[inya|The girl with the bunny clip]] is already walking west. "Terraces," she says over her shoulder. "Obviously."`),
+  TH("Half an hour, more or less. Enough for a game, if somebody wants one. Five past twelve at the arena."),
+  { end: true },
+  // Pause 2: nach dem Mittag (or_t2_start: Tavita steht auf und zählt)
+  { label: "p2" },
+  T("tavita", `"Second half from the Design Lab door. Twenty to two. That's the Workshops: east across the Quad, long building, big windows."`),
+  T("tavita", `"Till then you're free. Toilets, a nap, a game. Not a hedge. Twenty to two."`),
+  N("Half the gray collars stay exactly where they are, as if the benches had grown round them. [[dmitri|The boy under the blanket]] puts his head down on his folded arms."),
+  TH("Half an hour, near enough. Twenty to two at the Design Lab."),
+  { end: true },
+  // Pause 3: vor der Krankenstation, frei bis 14:40
+  { label: "p3" },
+  OUTSIDE(),
+  T("tavita", `"Last stretch after this. Greenhouse, twenty to three: up the path, north and east, the glass one at the far corner of the Workshops."`),
+  T("tavita", `"Sit in the shade. Drink something. Nurse Moreau's watching you all through the window, and so am I."`),
+  T("ed", `[[ed|The boy in the battered hat]] looks at the gym roof, then at the drainpipe, then at Tavita. "Twenty to three," says Tavita, without looking round. Ed puts his hands in his pockets.`),
+  TH("Twenty to three, the greenhouse. Time enough for a game, if I don't dawdle."),
+  { end: true }
+] });
+
+// ── Tavita am Treffpunkt während der Pause ──
+scene("or_tav_brk", { steps: [
+  { when: (s) => !PAUSE(s), end: true },
+  { when: (s) => s.minutes >= MEET_T(s), jump: "now" },
+  WHEN(P_IS(1), T("tavita", `"Five past twelve, bro. Here. I count then, not before." He leans on the arena railing, which creaks.`)),
+  WHEN(P_IS(2), T("tavita", `"Twenty to two. Early's fine. Early's my favorite."`)),
+  WHEN(P_IS(3), T("tavita", `"Twenty to three. You're keen." He seems pleased about it, in a large, quiet way.`)),
+  { choice: [
+    { text: "Wait here with him.", steps: [{ run: (s) => { s.minutes = Math.max(s.minutes, MEET_T(s)); } },
+      N("You lean on the railing next to him. One by one the others drift back, from wherever they went."), { scene: "or_meet" }] },
+    { text: "\"I'll be back in time.\"", steps: [ME(`"I'll be back in time."`), T("tavita", `"I know. I'll count you."`)] } ] },
+  { end: true },
+  { label: "now" },
+  { scene: "or_meet" }
+] });
+
+// ── Rowan ist zur Treffzeit nicht am Treffpunkt ──
+scene("or_call", { steps: [
+  { run: (s) => { s.vars.ort_called = V(s, "ort_pause"); } },
+  { when: (s) => s.minutes >= MEET_T(s) + LATE(V(s, "ort_pause")), jump: "gone" },
+  { when: (s) => (MEET_AREA[V(s, "ort_pause")] || []).indexOf(s.location) >= 0, jump: "near" },
+  WHEN(P_IS(1), TH("Five past twelve. The gray collars are meeting at the Great Arena steps, and Tavita counts once.")),
+  WHEN(P_IS(2), TH("Twenty to two. The gray collars are meeting at the Design Lab door, and Tavita counts once.")),
+  WHEN(P_IS(3), TH("Twenty to three. The gray collars are meeting at the greenhouse, and Tavita counts once.")),
+  { choice: [
+    { text: "Hurry over.", steps: [{ run: (s) => { s.minutes += 5; } }, { scene: "or_meet" }] },
+    { text: "Let them go on without me.", steps: [{ scene: "or_leave" }] } ] },
+  { end: true },
+  { label: "near" },
+  N("Across the way Tavita lifts his list over his head like a flag, and somebody yells your name twice. That settles it."),
+  { scene: "or_meet" },
+  { end: true },
+  { label: "gone" },
+  { scene: "or_leave" }
+] });
+
+// ── Weiter: Tavita zählt am Treffpunkt, die nächste Etappe beginnt ──
+scene("or_meet", { steps: [
+  { run: (s) => { const n = V(s, "ort_pause") || 1, x = ST[FIRST(n)];
+    s.vars.ort_late = Math.max(0, s.minutes - x.t); s.vars.ort_fresh = n; s.vars.ort_pause = 0; s.minutes = Math.max(s.minutes, x.t); setLoc(s, x.lid); } },
+  WHEN((s) => V(s, "ort_fresh") === 1, N("The foot of the Great Arena steps, five past twelve. The gray collars drift in from every side: from the Terraces, from the shade, from the one vending machine on this side of the island.")),
+  WHEN((s) => V(s, "ort_fresh") === 2, N("The Design Lab door, twenty to two. The gray collars come across the Quad in ones and twos, slower than they went to lunch.")),
+  WHEN((s) => V(s, "ort_fresh") === 3, N("The greenhouse, twenty to three. The glass is fogged on the inside, and the gray collars come up the path out of the sun.")),
+  WHEN((s) => V(s, "ort_late") > 3, T("tavita", `"Vance." He doesn't sound cross. He sounds like somebody writing a number in a margin. "Late's late. You're here. Count it."`)),
+  WHEN((s) => V(s, "ort_late") > 3, AFF("tavita", -1, "Late back from the break")),
+  T("tavita", (s) => F(s, "ort_viktor") ? `He counts, finger and lips. "...sixteen, seventeen, eighteen. Good. On."` : `He counts, finger and lips. "...fifteen, sixteen, seventeen. Good. On."`),
+  { scene: "or_tour" }
+] });
+
+// ── Aus der Tour aussteigen (in der Pause) ──
+scene("or_leave", { steps: [
+  { run: (s) => { s.flags.or_tour_left = true; s.vars.ort_pause = 0; delete s.vars.ort_fresh; } },
+  { think: "Somewhere a very large proctor counts his gray collars, comes up one short, writes it in the margin, and sets off without me." },
+  { think: "Fine. I'll find the rest of the island the long way. Doors have opening times on them. People have mouths." }
 ] });
 
 // ── 11:00 Brunnen: Start, Kopfzählung, Rundblick über den Quad, Umbra House ──
@@ -527,30 +689,19 @@ scene("or_s_library", { steps: [
   N("[[dmitri|The boy under the blanket]] has sunk into a reading chair by the window. His eyes are closed. \"I am reading,\" he says, \"with the inside.\""),
   T("fiona", `[[fiona|The pale girl in black lace]], very low: "The library has a pleasant silence. Like a good front parlor at home." She does not say what kind of home has a front parlor that silent.`),
   TH("A whole wall of old tournament reports. Every deck anybody ever won with, written down. I could live in here."),
-  T("tavita", `He counts with his finger, without a sound. Then, aloud, but only just: "Arena next. Out, left, the long way. Quietly."`),
+  T("tavita", `He counts with his finger, without a sound. Then, aloud, but only just: "Out. Quietly."`),
   { time: 4 },
   DONE(IX.library)
 ] });
 
-// ── 11:45 Great Arena von außen (Viktor stößt dazu, die Tower-Gruppe kreuzt) ──
+// ── 12:05 Great Arena von außen (Viktor stößt dazu, die Tower-Gruppe kreuzt) ──
 scene("or_s_arena", { steps: [
-  OUTSIDE(), DROP(["pilar"].concat(RARE)),
-  GOING((c, s) => GROUP(c, s, [18, 14], [20, 16])),
-  N("Out into the glare and west past the Lecture Hall. Tavita stops the group at the corner of it without turning round."),
-  ARRIVED(),
-  CAM([15, 11]),
-  T("tavita", `"Lecture Hall. You've met. Nine fire exits."`),
-  T("leona", `"Eleven," says a mild voice. It's [[leona|the girl with the satchel]], counting doors along the side of the building with one finger.`),
-  T("tavita", `"The plan says nine."`), T("leona", `"Then the plan is older than the building."`),
-  N("Tavita looks at the building for a moment, as if it had been caught out. He writes something in the margin of his list."),
-  LEARN("leona_x_fire_exits"),
-  BACK(),
   GO(IX.arena),
-  N("On, west, down a path between palms that opens without warning onto the biggest building on the island."),
+  WALKING(N("On, west, down a path between palms that opens without warning onto the biggest building on the island.")),
   ARRIVED(), ARRIVE(IX.arena),
   CAM([35, 26]),
   N("The Great Arena fills the sky: a pink bowl of a building, ringed with flags, four thousand seats under a ribbed glass roof. In the middle, a single raised duel stage, like an altar."),
-  T("tavita", `"Great Arena. Events, finals, and the Battle Team. When a match is on in there, the heroes stand up out of the table three stories tall. You'll see it. Everybody sees it the first time with their mouth open."`),
+  T("tavita", `"Great Arena. Events, finals, and the Battle Team. When a match is on in there, the Heroes stand up out of the table three stories tall. You'll see it. Everybody sees it the first time with their mouth open."`),
   CAM([35, 39]),
   N("Long banners hang down the front. The doors are chained. In the glass case by the doors: BATTLE TEAM PRACTICE · WEEKDAYS 3–6 PM · STANDS OPEN DURING PRACTICE · NO FLASH. Chalked underneath: FIRST PRACTICE OF TERM · TODAY."),
   T("tavita", `"Weekdays, three till six, the Team trains, and the stands are open. Sit quiet, clap after, not during. First practice of term is today. The stage and the lights are Mr. Villaluz's; the scorer's table in the afternoons is Zeynep's. You'll meet her in a minute."`),
@@ -596,7 +747,7 @@ scene("or_s_arena", { steps: [
       T("gideon", `"How lovely for you both." He doesn't look at you again. That, it turns out, is what he does instead of losing.`), AFF("gideon", -1, "Answered for her")] },
     { text: "Leave it to Inya.", steps: [T("inya", `"Come down to the Terraces after three and say it at a table." Bright, quick, not angry yet. "Or don't. Then I'll know."`), LEARN("inya_x_never_backs_down"),
       T("gideon", `"Ranked counts from today, I'm told. Within twenty places." A small smile. "I'm not within twenty places of you."`)] },
-    { text: "Glance at Tobias.", steps: [N("[[tobias|The broad boy with the broken nose]] hasn't moved, but he has somehow become slightly bigger."),
+    { text: "Glance at Tobias.", steps: [N("[[tobias|The black-haired boy with the broken nose]] hasn't moved, but he has somehow become slightly bigger."),
       T("tobias", `Level: "Top tier's where you can see who's lying."`), N("[[gideon|The boy in white gloves]] decides the tour is moving on, and moves with it."), AFF("tobias", 1, "Let him say it")] } ] },
   T("branden", `"Is Lilia Mann in there? Does she practice today? Does she come?" [[branden|The flame-haired kid]] has his face against the glass case.`),
   T("tavita", `"Not this week, little man. She's off the island, playing a tournament."`), T("sebastian", `"Her chair is kept," says Sebastian, and takes his white collars away along the front of the arena.`), LEARN("lilia_x_abroad_orientation"),
@@ -625,7 +776,7 @@ scene("or_bet_settle", { steps: [
   T("tomi", `"Somebody went missing before lunch. Up a wall counts." He spreads his hands. "Ed. It's always Ed. I'd tell you I'm sorry, but I'd be lying, and I don't lie to customers."`), { set: { ort_bet: "paid" } }
 ] });
 
-// ── 11:58 Trial Domes ──
+// ── 12:14 Trial Domes ──
 scene("or_s_domes", { steps: [
   GO(IX.domes),
   N("Along the front of the arena to the white domes, half sunk in the lawn like golf balls, each with a brass number over the door."),
@@ -657,7 +808,7 @@ scene("or_s_domes", { steps: [
   DONE(IX.domes)
 ] });
 
-// ── 12:10 Duel Terraces ──
+// ── 12:23 Duel Terraces ──
 scene("or_s_terraces", { steps: [
   GO(IX.terraces),
   N("Out past the domes, and the ground drops away to the south: broad stone steps going down the hillside toward the sea, every level set with tables under striped awnings."),
@@ -796,12 +947,12 @@ scene("or_lt_tower", { steps: [
   T("sebastian", `"Freddie." Perfectly pleasant. "Eat your lunch."`)
 ] });
 
-// 13:15: Tavita sammelt die Commons in der Mess ein
+// 13:10: Tavita steht auf und zählt; danach Pause 2 (or_break) bis 13:40
 scene("or_t2_start", { steps: [
   { run: (s) => { s.minutes = Math.max(s.minutes, T2); setLoc(s, "cafeteria"); } },
-  N("At a quarter past one Tavita stands up, and the bench he was sitting on rises an inch."),
-  T("tavita", `"Commons! Trays back. Second half." He counts. He doesn't need the list; he points, and his lips move. "...sixteen, seventeen, eighteen. Good."`),
-  T("tavita", `"Second half's longer. Workshops, the south end, the gate. If anybody needs the toilet, now's the time. I'm not stopping at a hedge."`),
+  N("At ten past one Tavita stands up, and the bench he was sitting on rises an inch."),
+  T("tavita", `"Commons! Trays back." He counts. He doesn't need the list; he points, and his lips move. "...sixteen, seventeen, eighteen. Good."`),
+  T("tavita", `"Second half's longer. Workshops, the south end, the gate. So first: half an hour off. Nobody's legs are falling off on my tour."`),
   N("[[dmitri|The boy under the blanket]] pours the last of a steel thermos into its own cap and holds it out to you, while the others stack trays. \"For the second half.\" It is strong enough to stand a spoon in."),
   LEARN("dmitri_5")
 ] });
@@ -809,7 +960,7 @@ scene("or_t2_start", { steps: [
 // ═══════════ Zweite Hälfte ═══════════
 scene("or_s_lab", { steps: [
   GO(IX.lab),
-  N("Out of the Mess into the white glare, east across the Quad and into the Workshops. The long north-lit building with the wide windows at the end is the Design Lab."),
+  WALKING(N("Out of the Mess into the white glare, east across the Quad and into the Workshops. The long north-lit building with the wide windows at the end is the Design Lab.")),
   T("maisie", `"Every building here hums," says [[maisie|the girl in welding goggles]], with her head on one side. "Some of them hum right. That one hums right."`),
   ARRIVED(), ARRIVE(IX.lab),
   CAM([14, 8]),
@@ -875,9 +1026,9 @@ scene("or_s_gym", { steps: [
   CAM([59, 12]),
   ADD([["rox", ["campus_sw", 59, 16]]]),
   GOING((c) => c.walk([{ id: "rox", to: [53, 17] }], { speed: 3 })),
-  T("rox", `[[rox|A compact woman with a whistle and a stopwatch]] comes out of the gym doors at a jog. "Commons! Line! Plank! Twenty seconds! Go!"`),
+  T("rox", `[[rox|A tall woman with a whistle and a stopwatch]] comes out of the gym doors at a jog. "Commons! Line! Plank! Twenty seconds! Go!"`),
   ARRIVED(), BACK(),
-  N("Eighteen gray collars hit the warm concrete. So does Tavita, without being asked. [[tobias|The broad boy]] and [[ed|Ed]] are flat and steady; [[nathan|Nathan]] is talking."),
+  N("Eighteen gray collars hit the warm concrete. So does Tavita, without being asked. [[tobias|The black-haired boy]] and [[ed|Ed]] are flat and steady; [[nathan|Nathan]] is talking."),
   T("rox", `"Delgado. Coach. Physical Conditioning, Tuesday mornings, from next week. And the Battle Team." She clicks the stopwatch. "Gym's open seven till ten. Open training. Up!"`), MET("rox", "Coach Delgado"),
   T("tavita", `Getting up, not even breathing hard: "Gym: weights, bags, ropes, a climbing wall, and a ring of duel tables in the corner for people who like to play with their pulse up."`),
   N("[[inya|The girl with the bunny clip]] stays well back from the pool gate, arms folded. [[baylee|Baylee]] doesn't go near it at all."),
@@ -913,13 +1064,12 @@ scene("or_s_infirmary", { steps: [
       T("camille", `"Sunburn. Then blisters. Then people who forgot to eat." A glance at the boy in the hat. "Then whatever he's planning."`), AFF("camille", 1, "Asked about her work")] },
     { text: "Look at the eye chart.", steps: [N("The top line is a single big flame symbol. The bottom line is so small it might just be a rumor. You get to the fourth line and stop, satisfied.")] } ] },
   { time: 4 },
-  T("tavita", `"Greenhouse. Back up toward the Workshops. Last stretch of the long bit."`),
   DONE(IX.infirmary)
 ] });
 
 scene("or_s_greenhouse", { steps: [
   GO(IX.greenhouse),
-  N("Up the path again, north and east, to an iron-and-glass house fogged on the inside, at the far corner of the Workshops."),
+  WALKING(N("Up the path again, north and east, to an iron-and-glass house fogged on the inside, at the far corner of the Workshops.")),
   T("freya", `[[freya|The tall girl with the pale braid]], to nobody: "If there's a bench on this tour, I'm taking it."`),
   ARRIVED(), ARRIVE(IX.greenhouse),
   INSIDE("greenhouse"),
@@ -1087,11 +1237,12 @@ const ONCAMPUS = (s) => ["quad", "clock_tower", "library", "lecture_hall", "clas
   "infirmary", "pool", "spa", "gym", "main_gate", "rare_lobby", "rare_common_room", "campus_store", "job_board", "boathouse", "ferry_dock",
   "commons_beach", "commons_room", "commons_kitchen", "commons_laundry", "commons_shore", "bonfire_pit"].indexOf(s.location) >= 0;
 scene("or_three", { steps: [
-  { run: (s) => { s.flags.or_tour_missed = true; s.flags.or_tour_done = true; } },
+  { run: (s) => { if (!F(s, "or_tour_left")) s.flags.or_tour_missed = true; s.flags.or_tour_done = true; } },
   { when: ONCAMPUS, text: "The clock tower bell rings three across the campus, two seconds early. Somewhere a guide is saying 'that's the island'. The tours are over." },
   { when: (s) => !ONCAMPUS(s), think: "Three o'clock. Back on campus the tours will be finishing about now, without me." },
   { when: ONCAMPUS, text: "From every direction red jackets start drifting west, toward the pink curve of the Great Arena roof. Somebody runs. The Battle Team's first practice of term is starting." },
-  { when: ONCAMPUS, think: "Everybody else got walked round the island today. Fine. I'll learn it the long way." }
+  { when: (s) => ONCAMPUS(s) && !F(s, "or_tour_left"), think: "Everybody else got walked round the island today. Fine. I'll learn it the long way." },
+  { when: (s) => ONCAMPUS(s) && F(s, "or_tour_left"), think: "Half a tour. The other half I'll learn the long way." }
 ] });
 
 })(defineWorld, defineScene);</script>

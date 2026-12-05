@@ -20,6 +20,28 @@
 //     ("as if placed in theirs"). Brain Spider's own presence /
 //     status is the gate, so the card script itself carries no
 //     special hook — the engine query owns the logic.
+//   • ★ Ruling 2.12.2026 (Spielgestalter: „Bakhms Support Zones gelten
+//     komplett als Surprise Zones, wenn Surprises face-down darin sind"):
+//     auch verdeckte Surprises in den Support Zones eines anderen Bakhm
+//     des Kontrolleurs sind Kandidaten. Die Vorprüfung der Schadenswege
+//     (`engine.surpriseFensterMoeglich`) öffnet das Fenster auch, wenn nur
+//     ein anderer Held eine Surprise hat.
+//   • ★ Rulings 2.12.2026 (Spielgestalter): „Der Hero, der die Surprise
+//     actually benutzt, gilt immer als Anwender, auch wenn die Surprise aus
+//     einer Bakhm-Support-Zone kommt", „Visuell sollen von Brain Spider
+//     geliehene Surprises immer in ihrer echten Zone aktiviert werden, der
+//     Effekt gilt aber für den Hero, der sie einsetzt" und „Die Surprise
+//     Creature landet bei dem Hero, der sie aktiviert" (Flug von ihrer
+//     verdeckten Position zu seiner Support Zone). Engine: geliehen aus
+//     einem Bakhm-Slot → `_activateSurprise(…, { bakhmWirt })` (Anwender =
+//     gewählter Held: Stufe/Schule, freie Support Zone, Hooks, „the user";
+//     Aufdecken am Bakhm-Slot, danach Flug `flightStyle: 'surpriseLeihe'`);
+//     aus einer Surprise Zone → `{ hostHeroIdx }` wie bisher, mit demselben
+//     Flug. Ohne freie Support Zone des Anwenders wird eine Surprise-Creature
+//     nicht angeboten (`_canHeroActivateSurprise`).
+//   • „Brain Spider soll NICHT erlauben, dass andere Heroes den Secret Room
+//     auslösen": das Geheimraum-Fenster (Create Secret Room) öffnet nur für
+//     den Helden, in dessen Surprise Zone die Karte liegt.
 //   • While Brain Spider is Frozen / Stunned / Negated / Nulled the
 //     engine helper returns false, naturally silencing the cross-host
 //     clause (the `_controllerHasBrainSpider` guard checks `inst.counters`).
