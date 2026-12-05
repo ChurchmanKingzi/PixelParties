@@ -11669,7 +11669,21 @@ async function doActivateFreeAbility(room, pi, { heroIdx, zoneIdx, zoneKind, cha
   if (!inst) return false;
 
   if (script.canFreeActivate) {
-    const checkCtx = room.engine._createContext(inst, { event: 'canFreeActivateCheck' });
+    let checkCtx;
+    if (charmedOwner != null) {
+      // Uebernommener Held (Charme, Love Shot, Paraseed, aber auch Controlled Attack, das nur `controlledBy` setzt): die Pruefung sieht die Instanz
+      // GENAU wie die Aktivierung weiter unten (Besitzer/Kontrolleur = Aktivierender, Brettseite = `charmedOwner`). Vorher galt `controlledBy` hier nicht —
+      // Diplomacy, Leadership, Alchemy … prueften Hand/Gold/Stapel des GEGNERS statt des Kontrolleurs.
+      const _vorher = { controller: inst.controller, owner: inst.owner, heroOwner: inst.heroOwner };
+      inst.controller = pi; inst.owner = pi; inst.heroOwner = charmedOwner;
+      try { checkCtx = room.engine._createContext(inst, { event: 'canFreeActivateCheck' }); }
+      finally {
+        inst.controller = _vorher.controller; inst.owner = _vorher.owner;
+        if (_vorher.heroOwner === undefined) delete inst.heroOwner; else inst.heroOwner = _vorher.heroOwner;
+      }
+    } else {
+      checkCtx = room.engine._createContext(inst, { event: 'canFreeActivateCheck' });
+    }
     if (borrowedFromOwner != null) {
       // Borrow check uses borrower-side ctx so per-hero checks (gold,
       // hand cards, etc.) hit the activator instead of the source side.
@@ -19104,7 +19118,7 @@ io.on('connection', (socket) => {
       // verwaiste Editor-Werte werden hier gar nicht erst geladen.
       const pzHasPuppetHero = (pz.heroes || []).some(h => h?.name
         && (h.name === 'Tri Fecta, the Puppet Master' || h.name === 'Tri Ad, the Puppet Mistress'));
-      const heroes = (pz.heroes || []).map(h => {
+      const heroes = (pz.heroes || []).map((h, hi) => {
         if (!h || !h.name) return { name: null, hp: 0, maxHp: 0, atk: 0, baseAtk: 0, statuses: {} };
         const out = {
           name: h.name, hp: h.hp ?? 0, maxHp: h.maxHp ?? h.hp ?? 0,
@@ -19171,6 +19185,11 @@ io.on('connection', (socket) => {
         if (typeof h._preyCounters === 'number' && h._preyCounters > 0) {
           out._preyCounters = h._preyCounters;
         }
+        // Weitere Zaehler am Heldenobjekt (gleiche Bauart, die Skripte lesen den Rohwert): Deepsea Counters (Siphem,
+        // `_deepsea-shared.js`), Time Counters (Carris), Divinity Counters (Pharaoh). Fielen bisher beim Laden weg.
+        for (const k of ['deepseaCounters', '_timeCounters', '_divinityCounters']) {
+          if (typeof h[k] === 'number' && h[k] > 0) out[k] = h[k];
+        }
         // Cecilia „has been defeated at least once this game" — die
         // Aufstiegsbedingung ihrer Ascension, im Puzzle-Editor als
         // `h._ceciliaDefeatedOnce` gesetzt. Ohne diese Zeile faellt der
@@ -19234,6 +19253,12 @@ io.on('connection', (socket) => {
           out.permaControlBy = h.permaControlBy;
           out.permaControlFrom = typeof h.permaControlFrom === 'number' ? h.permaControlFrom : (h.permaControlBy === 0 ? 1 : 0);
           if (typeof h.permaControlHeroIdx === 'number') out.permaControlHeroIdx = h.permaControlHeroIdx;
+          // Die Kontroll-Marken, an denen Client, Server und alle Ziel-/Aktionssammler haengen (`charmedBy` …), setzt im Spiel
+          // `actionTakeHeroPermanently` zusammen mit `permaControlBy` — im Puzzle fehlten sie bis zum ersten Zugende: der Held war
+          // nur dem Stempel nach uebernommen (seine freien Abilities, Zauber und Attacken liessen sich nicht nutzen).
+          out.charmedBy = out.permaControlBy;
+          out.charmedFromOwner = out.permaControlFrom;
+          out.charmedHeroIdx = typeof out.permaControlHeroIdx === 'number' ? out.permaControlHeroIdx : hi;
         }
         return out;
       });
@@ -19994,6 +20019,7 @@ io.on('connection', (socket) => {
           }
         }
         room.engine._resetTerrorTracking();
+        room.engine._rebuildPermanentSupportLocks();   // im Puzzle dauerhaft uebernommene Helden (`permaControlBy`): Support-Zonen-Sperre wie nach `actionTakeHeroPermanently`
         await room.engine.runHooks('onGameStart', { _skipReactionCheck: true });
         // ★ „Doomed" aus dem Puzzle-Editor (Buff `doomed` am Helden, 24.10.): die ATK-Sperre des Doomed Pirate, ohne dass eine Pirate auf dem Brett liegt. Sie wird NACH allen ATK-Buchungen
         // des Starts (Fighting, Ausruestung, Polymorph über `onGameStart` …) angelegt, damit der Zwischenspeicher den Gesamtwert hält und die sichtbare ATK 0 ist.

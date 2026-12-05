@@ -81,7 +81,13 @@ module.exports = {
     }
     if (kind !== 'generic' || promptData?.type !== 'confirm') return undefined;
     if (promptData?.title !== CARD_NAME) return undefined;
-    return { confirmed: true };
+    // Puzzle: streng deterministisch (die Puzzle-CPU nutzt jeden Effekt).
+    if (engine.isPuzzle) return { confirmed: true };
+    // 5.12.2026: Natas gegen Natas lief endlos — beide CPUs tauschten JEDEN Zug ihr Ziehen gegen „The Master's Plan", hatten nie spielbare Karten
+    // und liefen nie leer. Darum nur mit einer CHANCE: früh fast immer (die Reaktion ist stark), dann je Zug seltener, nie unter 33 %.
+    const zug = Math.max(1, engine.gs?.turn || 1);
+    const p = Math.max(0.33, 0.95 - 0.06 * (zug - 1));
+    return Math.random() < p ? { confirmed: true } : null;
   },
 
   hooks: {
