@@ -40978,6 +40978,21 @@ this._deathWatch = (this._deathWatchStack || []).length
    * Surprise-Fenster GEGEN `actorIdx`: Normalspiel — nur der Gegner (wie bisher). Skill Test — alle anderen Sitze der
    * Reihe nach (beginnend nach dem Ausloeser); die erste ausgeloeste Surprise beendet das Fenster.
    */
+  /**
+   * ★ Al, 5.12.2026 (Bakhm + 2× Afflicted Vermin: DREI Aktivierungen): liegt die Surprise eines vorab gesammelten Eintrags (`_getAllSurpriseEntries`)
+   * noch verdeckt an ihrem Platz? Zwischen zwei Einträgen kann eine Kette (Beschwörungs-Fenster der aufgedeckten Creature) genau diese Surprise schon
+   * ausgelöst haben — ohne Nachprüfung wurde sie danach aus der alten Liste ein zweites Mal angeboten und aktiviert.
+   */
+  _surpriseEintragNochDa(entry) {
+    if (!entry) return false;
+    const seite = entry.seite;
+    if (entry.isBakhmSlot) {
+      const inst = this.cardInstances.find(c => c.owner === seite && c.zone === ZONES.SUPPORT && c.heroIdx === entry.heroIdx && c.zoneSlot === entry.zoneSlot && c.name === entry.cardName);
+      return !!(inst && inst.faceDown && this.istBakhmSlotSurprise(inst));
+    }
+    return (this.gs.players[seite]?.surpriseZones?.[entry.heroIdx] || [])[0] === entry.cardName;
+  }
+
   async _scanSurprisesAgainst(actorIdx, triggerFlag, triggerInfo, promptConfig) {
     if (!this.gs.skillTest) return this._scanSurpriseEntriesForPlayer(this.opponentOf(actorIdx), triggerFlag, triggerInfo, promptConfig);
     const n = this.gs.players.length;
@@ -40994,6 +41009,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     this.gs.surprisePending = true;
     try {
     for (const entry of entries) {
+      if (!this._surpriseEintragNochDa(entry)) continue;   // 5.12.2026: inzwischen (Kette) schon ausgelöst/weg — nicht aus der alten Liste erneut anbieten
       const script = loadCardEffect(entry.cardName);
       if (!script?.isSurprise || !script[triggerFlag]) continue;
       if (!this.alsSurpriseAktivierbar(entry.cardName)) continue;   // Ruling 2.12.2026 (Create Secret Room / Ushabti): nur echte Surprises aktivieren
@@ -41051,12 +41067,19 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (!this._confirmSaidYes(confirmed)) continue;
 
       const activateOpts = entry.isBakhmSlot ? { isBakhmSlot: true, bakhmZoneSlot: entry.zoneSlot } : {};
+      // Gleichnamige Creatures, die schon VOR der Aktivierung in Support Zones lagen (auch verdeckte Bakhm-Sets) — die Kette unten meint nur DIESE Karte.
+      const _vorherIds = triggerFlag === 'surpriseSummonTrigger'
+        ? new Set(this.cardInstances.filter(c => c.name === entry.cardName && c.owner === seite && c.zone === 'support').map(c => c.id))
+        : null;
       const result = await this._activateSurprise(seite, entry.heroIdx, entry.cardName, triggerInfo, script, activateOpts);
 
       // For summon triggers: check if newly placed creature triggers more surprises
+      // ★ 5.12.2026: gezielt DIESE Creature (Bakhm: derselbe Platz, jetzt aufgedeckt; sonst die neu hinzugekommene Instanz) — vorher die ERSTE gleichnamige
+      // in irgendeiner Support Zone, also womöglich eine andere, schon liegende Afflicted Vermin.
       if (triggerFlag === 'surpriseSummonTrigger') {
         const newCreatureInst = this.cardInstances.find(c =>
-          c.name === entry.cardName && c.owner === seite && c.zone === 'support'
+          c.name === entry.cardName && c.owner === seite && c.zone === 'support' && !c.faceDown
+          && (entry.isBakhmSlot ? (c.heroIdx === entry.heroIdx && c.zoneSlot === entry.zoneSlot) : !_vorherIds.has(c.id))
         );
         if (newCreatureInst) {
           await this._checkSurpriseOnSummon(playerIdx, newCreatureInst);
