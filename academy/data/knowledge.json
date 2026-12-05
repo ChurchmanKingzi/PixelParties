@@ -16757,7 +16757,50 @@
    "text": "Someone who actually catches one of her references",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "STORY.bexRef (Auswahl „Catch the reference.“)",
+     "file": "08-anime.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan fängt die Referenz auf; Bex freut sich (Zuneigung +1, je Serie einmal, höchstens dreimal)",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    }
+   ]
+  },
+  "bex_like_10": {
+   "who": "bex",
+   "cat": "like",
+   "text": "Fate/Zero, her favorite anime of all time (she will defend Kiritsugu to anyone)",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "talk_bex_* (Smalltalk SMALL.bex)",
+     "file": "93-talk-g4.js",
+     "day": 2,
+     "from": "07:00",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Smalltalk reihum ab Tag 2: Fate/Zero, ihre Lieblingsserie",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    },
+    {
+     "scene": "mn_dark_bex",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "21:00",
+     "to": "21:40",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Platz bei Bex, „Trade lines about the film, fast.“: Ionioi Hetairoi (Fate/Zero); in Hörweite Tomi, Mikoto, ab sf_stage 2 Fiona und Sammy",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    }
+   ]
   },
   "bex_dislike_1": {
    "who": "bex",
@@ -99589,8 +99632,19 @@
      "to": "23:00",
      "how": "told",
      "learner": "rowan",
-     "cond": "Gesprächsstufe evening1 (Studio): Haibane-Renmei-Zeile, Rowan versteht nichts",
+     "cond": "Gesprächsstufe evening1 (Studio): Clannad-Zeile über STORY.bexRef (k62; Haibane Renmei ersetzt), ohne Kenner Achselzucken",
      "note": "k61: Bex' Anime-Referenzen"
+    },
+    {
+     "scene": "talk_bex_evening1",
+     "file": "93-talk-g4.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:00",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Gesprächsstufe evening1: Clannad statt Haibane Renmei (wer am Studio steht, kann reagieren) [Clannad]",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
     },
     {
      "scene": "talk_bex_* (Smalltalk SMALL.bex)",
@@ -99611,7 +99665,7 @@
      "to": "23:59",
      "how": "told",
      "learner": "rowan",
-     "cond": "Smalltalk reihum ab Tag 2: Dennou Coil, Rowan versteht nichts",
+     "cond": "Smalltalk reihum ab Tag 2: Dennou Coil über STORY.bexRef (k62), ohne Kenner Achselzucken",
      "note": "k61: Bex' Anime-Referenzen"
     },
     {
@@ -99637,6 +99691,138 @@
      "note": "k61: Bex' Anime-Referenzen"
     },
     {
+     "scene": "talk_bex_* (Smalltalk SMALL.bex)",
+     "file": "93-talk-g4.js",
+     "day": 2,
+     "from": "07:00",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Smalltalk reihum: Dennou Coil, jetzt mit Reaktion [Dennou Coil]",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    },
+    {
+     "scene": "talk_bex_* (Smalltalk SMALL.bex)",
+     "file": "93-talk-g4.js",
+     "day": 2,
+     "from": "07:00",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Smalltalk reihum ab Tag 2: Hunter Exam [Hunter x Hunter]",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    },
+    {
+     "scene": "talk_bex_* (Smalltalk SMALL.bex)",
+     "file": "93-talk-g4.js",
+     "day": 2,
+     "from": "07:00",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Smalltalk reihum ab Tag 2: Spy x Family [Spy x Family]",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    },
+    {
+     "scene": "talk_bex_* (Smalltalk SMALL.bex)",
+     "file": "93-talk-g4.js",
+     "day": 2,
+     "from": "07:00",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Smalltalk reihum ab Tag 2: Dr. Stone (Maisies Werkbank) [Dr. Stone]",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    },
+    {
+     "scene": "talk_bex_* (Smalltalk SMALL.bex)",
+     "file": "93-talk-g4.js",
+     "day": 2,
+     "from": "07:00",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Smalltalk reihum ab Tag 2: Chainsaw Man (Jam on toast) [Chainsaw Man]",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    },
+    {
+     "scene": "talk_bex_* (Smalltalk SMALL.bex)",
+     "file": "93-talk-g4.js",
+     "day": 2,
+     "from": "07:00",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Smalltalk reihum ab Tag 2: Digimon Tamers (Card slash) [Digimon Tamers]",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    },
+    {
+     "scene": "talk_bex_* (Smalltalk SMALL.bex)",
+     "file": "93-talk-g4.js",
+     "day": 2,
+     "from": "07:00",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Smalltalk reihum ab Tag 2: Angel Beats (Mapo Tofu) [Angel Beats!]",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    },
+    {
+     "scene": "talk_bex_* (Smalltalk SMALL.bex)",
+     "file": "93-talk-g4.js",
+     "day": 2,
+     "from": "07:00",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Smalltalk reihum ab Tag 2: Fate/Zero, ihre Lieblingsserie [Fate/Zero]",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    },
+    {
+     "scene": "talk_bex_* (Smalltalk SMALL.bex)",
+     "file": "93-talk-g4.js",
+     "day": 2,
+     "from": "07:00",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Smalltalk reihum ab Tag 2: Parasyte (Migi) [Parasyte -the maxim-]",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    },
+    {
+     "scene": "talk_bex_* (Smalltalk SMALL.bex)",
+     "file": "93-talk-g4.js",
+     "day": 2,
+     "from": "07:00",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Smalltalk reihum ab Tag 2: Fullmetal Alchemist Brotherhood (equivalent exchange) [Fullmetal Alchemist: Brotherhood]",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    },
+    {
+     "scene": "talk_bex_* (Smalltalk SMALL.bex)",
+     "file": "93-talk-g4.js",
+     "day": 2,
+     "from": "07:00",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Smalltalk reihum, nur bei Schnee: Digital World, jetzt mit Reaktion [Digimon Adventure]",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    },
+    {
+     "scene": "talk_bex_day2",
+     "file": "93-talk-g4.js",
+     "day": 2,
+     "from": "07:00",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Gesprächsstufe day2: Attack on Titan (die Tafel als Mauer) [Attack on Titan]",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    },
+    {
      "scene": "talk_bex_classes",
      "file": "93-talk-g4.js",
      "day": 3,
@@ -99648,6 +99834,17 @@
      "note": "k61: Bex' Anime-Referenzen"
     },
     {
+     "scene": "talk_bex_classes",
+     "file": "93-talk-g4.js",
+     "day": 3,
+     "from": "08:40",
+     "to": "14:30",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Gesprächsstufe classes: Bocchi the Rock (Casting-Klasse) [Bocchi the Rock!]",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    },
+    {
      "scene": "talk_bex_club_fair",
      "file": "93-talk-g4.js",
      "day": 3,
@@ -99655,8 +99852,52 @@
      "to": "23:59",
      "how": "told",
      "learner": "rowan",
-     "cond": "Gesprächsstufe club_fair (Tag 3–4): Tatami-Galaxy-Zeile",
+     "cond": "Gesprächsstufe club_fair (Tag 3–4): Tatami-Galaxy-Zeile über STORY.bexRef (k62)",
      "note": "k61: Bex' Anime-Referenzen"
+    },
+    {
+     "scene": "talk_bex_club_fair",
+     "file": "93-talk-g4.js",
+     "day": 3,
+     "from": "14:30",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Gesprächsstufe club_fair: Tatami Galaxy, jetzt mit Reaktion [The Tatami Galaxy]",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    },
+    {
+     "scene": "talk_bex_club_fair",
+     "file": "93-talk-g4.js",
+     "day": 3,
+     "from": "14:30",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Option „Which stall's the strangest?“: Knox' zehn Regeln und Umineko; Leona steht während der Fair (14:30–17:00) auf dem Quad und reagiert bevorzugt [Umineko: When They Cry]",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    },
+    {
+     "scene": "talk_bex_* (Smalltalk SMALL.bex)",
+     "file": "93-talk-g4.js",
+     "day": 5,
+     "from": "07:00",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Smalltalk reihum Tag 5–7: Higurashi (Laternen, Night Market) [Higurashi: When They Cry]",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    },
+    {
+     "scene": "talk_bex_bonfire",
+     "file": "93-talk-g4.js",
+     "day": 5,
+     "from": "19:00",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Gesprächsstufe bonfire: Delicious in Dungeon (gegrillte Krabbe) [Delicious in Dungeon]",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
     },
     {
      "scene": "talk_bex_town",
@@ -99670,6 +99911,28 @@
      "note": "k61: Bex' Anime-Referenzen"
     },
     {
+     "scene": "talk_bex_town",
+     "file": "93-talk-g4.js",
+     "day": 6,
+     "from": "10:00",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Gesprächsstufe town (Samstag): Frieren (Night Market) [Frieren: Beyond Journey's End]",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    },
+    {
+     "scene": "talk_bex_beach",
+     "file": "93-talk-g4.js",
+     "day": 7,
+     "from": "13:00",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Gesprächsstufe beach: Haikyu (Volleyball) [Haikyu!!]",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    },
+    {
      "scene": "talk_bex_week2",
      "file": "93-talk-g4.js",
      "day": 8,
@@ -99677,7 +99940,7 @@
      "to": "23:59",
      "how": "told",
      "learner": "rowan",
-     "cond": "Option „Can I pick my own nickname?“ (Naruto)",
+     "cond": "Option „Can I pick my own nickname?“ (Naruto, über STORY.bexRef, k62)",
      "note": "k61: Bex' Anime-Referenzen"
     },
     {
@@ -99688,7 +99951,7 @@
      "to": "23:59",
      "how": "told",
      "learner": "rowan",
-     "cond": "nur bei Schnee (STORY.weather 'snow'): Bankai-Zeile",
+     "cond": "nur bei Schnee (STORY.weather 'snow'): Black-Clover-Zeile über STORY.bexRef (k62; Bankai ersetzt)",
      "note": "k61: Bex' Anime-Referenzen"
     },
     {
@@ -99712,6 +99975,39 @@
      "learner": "rowan",
      "cond": "Smalltalk reihum Tag 8–10: Paranoia Agent (Countersign-Frist)",
      "note": "k61: Bex' Anime-Referenzen"
+    },
+    {
+     "scene": "talk_bex_* (Smalltalk SMALL.bex)",
+     "file": "93-talk-g4.js",
+     "day": 8,
+     "from": "07:00",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Smalltalk reihum ab Tag 8: Hyouka (Zuckerwürfel) [Hyouka]",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    },
+    {
+     "scene": "talk_bex_week2",
+     "file": "93-talk-g4.js",
+     "day": 8,
+     "from": "07:00",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "nur bei Schnee: Black Clover statt Bankai [Black Clover]",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    },
+    {
+     "scene": "talk_bex_week2",
+     "file": "93-talk-g4.js",
+     "day": 8,
+     "from": "07:00",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Option „Can I pick my own nickname?“: Naruto, jetzt mit Reaktion [Naruto]",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
     },
     {
      "scene": "talk_vivienne_week2",
@@ -99769,6 +100065,17 @@
      "note": "k61: Bex' Anime-Referenzen"
     },
     {
+     "scene": "mn_dark_bex",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "21:00",
+     "to": "21:40",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Platz bei Bex, „Trade lines about the film, fast.“: Ionioi Hetairoi (Fate/Zero); in Hörweite Tomi, Mikoto, ab sf_stage 2 Fiona und Sammy [Fate/Zero]",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    },
+    {
      "scene": "mn_walk_bex",
      "file": "54-movie-night.js",
      "day": 11,
@@ -99797,8 +100104,19 @@
      "to": "23:00",
      "how": "told",
      "learner": "rowan",
-     "cond": "Gesprächsstufe evening1 (Studio): Haibane-Renmei-Zeile, Rowan versteht nichts",
+     "cond": "Gesprächsstufe evening1 (Studio): Clannad-Zeile über STORY.bexRef (k62; Haibane Renmei ersetzt), ohne Kenner Achselzucken",
      "note": "k61: Bex' Anime-Referenzen"
+    },
+    {
+     "scene": "STORY.bexRef (Achselzucken)",
+     "file": "08-anime.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "niemand Anwesendes kennt die Serie (oder Rowan lässt es gehen): eine von acht Achselzucken-Zeilen",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
     },
     {
      "scene": "talk_bex_* (Smalltalk SMALL.bex)",
@@ -99808,7 +100126,7 @@
      "to": "23:59",
      "how": "told",
      "learner": "rowan",
-     "cond": "Smalltalk reihum ab Tag 2: Dennou Coil, Rowan versteht nichts",
+     "cond": "Smalltalk reihum ab Tag 2: Dennou Coil über STORY.bexRef (k62), ohne Kenner Achselzucken",
      "note": "k61: Bex' Anime-Referenzen"
     },
     {
@@ -99894,11 +100212,1229 @@
      "to": "23:59",
      "how": "told",
      "learner": "rowan",
-     "cond": "nur bei Schnee (STORY.weather 'snow'): Bankai-Zeile",
+     "cond": "nur bei Schnee (STORY.weather 'snow'): Black-Clover-Zeile über STORY.bexRef (k62; Bankai ersetzt)",
      "note": "k61: Bex' Anime-Referenzen"
     }
    ],
    "added_by": "k61"
+  },
+  "inya_x_anime": {
+   "who": "inya",
+   "cat": "hobby",
+   "text": "She grew up in tournament and convention hotels with nothing else on, so she knows the famous anime cold and treats that as a fact, not a hobby.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "STORY.bexRef (jede Bex-Referenz, siehe bex_x_anime_refs)",
+     "file": "08-anime.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "anwesend (gleicher Ort wie Bex, Begleiter oder feste Besetzung) und kennt die zitierte Serie (Neon Genesis Evangelion, Cowboy Bebop, Sailor Moon, Pokémon, Digimon Adventure, Cardcaptor Sakura, Naruto, One Piece, Hunter x Hunter, Fate/stay night: Unlimited Blade Works, My Hero Academia, Demon Slayer, Jujutsu Kaisen, Spy x Family, Chainsaw Man, Made in Abyss, Frieren: Beyond Journey's End); reagiert, wenn das Los auf sie/ihn fällt",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    }
+   ],
+   "added_by": "k62"
+  },
+  "lilia_x_anime": {
+   "who": "lilia",
+   "cat": "hobby",
+   "text": "She knows exactly one anime, the absurd bread one the bakery apprentices had on at four in the morning, and has never told anyone.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "STORY.bexRef (jede Bex-Referenz, siehe bex_x_anime_refs)",
+     "file": "08-anime.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "anwesend (gleicher Ort wie Bex, Begleiter oder feste Besetzung) und kennt die zitierte Serie (Yakitate!! Japan); reagiert, wenn das Los auf sie/ihn fällt",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    }
+   ],
+   "added_by": "k62"
+  },
+  "willas_x_anime": {
+   "who": "willas",
+   "cat": "hobby",
+   "text": "He likes the loud fighting anime he watched with his dad on the bus depot's telly, and will deny crying at Attack on Titan to anybody's face.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "STORY.bexRef (jede Bex-Referenz, siehe bex_x_anime_refs)",
+     "file": "08-anime.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "anwesend (gleicher Ort wie Bex, Begleiter oder feste Besetzung) und kennt die zitierte Serie (Dragon Ball Z, One Piece, Attack on Titan); reagiert, wenn das Los auf sie/ihn fällt",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    }
+   ],
+   "added_by": "k62"
+  },
+  "ashton_x_anime": {
+   "who": "ashton",
+   "cat": "hobby",
+   "text": "He watches whatever anime his little sister Clemmie orders him to in her letters, and has extremely detailed opinions on all of it.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "STORY.bexRef (jede Bex-Referenz, siehe bex_x_anime_refs)",
+     "file": "08-anime.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "anwesend (gleicher Ort wie Bex, Begleiter oder feste Besetzung) und kennt die zitierte Serie (Sailor Moon, Ouran High School Host Club, Kaguya-sama: Love Is War, Code Geass); reagiert, wenn das Los auf sie/ihn fällt",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    }
+   ],
+   "added_by": "k62"
+  },
+  "baylee_x_anime": {
+   "who": "baylee",
+   "cat": "hobby",
+   "text": "He has seen one anime, the farm-school one on the feed store's TV, and thinks it got the cows right.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "STORY.bexRef (jede Bex-Referenz, siehe bex_x_anime_refs)",
+     "file": "08-anime.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "anwesend (gleicher Ort wie Bex, Begleiter oder feste Besetzung) und kennt die zitierte Serie (Silver Spoon); reagiert, wenn das Los auf sie/ihn fällt",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    }
+   ],
+   "added_by": "k62"
+  },
+  "jessica_x_anime": {
+   "who": "jessica",
+   "cat": "hobby",
+   "text": "She saw the Ghibli films with a governess and Spy x Family on a long flight, and calls them 'animated features', kindly.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "STORY.bexRef (jede Bex-Referenz, siehe bex_x_anime_refs)",
+     "file": "08-anime.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "anwesend (gleicher Ort wie Bex, Begleiter oder feste Besetzung) und kennt die zitierte Serie (My Neighbor Totoro, Kiki's Delivery Service, Howl's Moving Castle, Spy x Family); reagiert, wenn das Los auf sie/ihn fällt",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    }
+   ],
+   "added_by": "k62"
+  },
+  "georgie_x_anime": {
+   "who": "georgie",
+   "cat": "hobby",
+   "text": "She watches anime with her father over the phone on his long trips, one episode a call; anything with a dragon in it counts double.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "STORY.bexRef (jede Bex-Referenz, siehe bex_x_anime_refs)",
+     "file": "08-anime.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "anwesend (gleicher Ort wie Bex, Begleiter oder feste Besetzung) und kennt die zitierte Serie (Pokémon, Hikaru no Go, Frieren: Beyond Journey's End, Delicious in Dungeon, Spy x Family); reagiert, wenn das Los auf sie/ihn fällt",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    }
+   ],
+   "added_by": "k62"
+  },
+  "livvie_x_anime": {
+   "who": "livvie",
+   "cat": "hobby",
+   "text": "She knows the anime her little brother Danny watches, Pokémon, and Dr. Stone, which she secretly liked.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "STORY.bexRef (jede Bex-Referenz, siehe bex_x_anime_refs)",
+     "file": "08-anime.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "anwesend (gleicher Ort wie Bex, Begleiter oder feste Besetzung) und kennt die zitierte Serie (Pokémon, Dr. Stone); reagiert, wenn das Los auf sie/ihn fällt",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    }
+   ],
+   "added_by": "k62"
+  },
+  "marit_x_anime": {
+   "who": "marit",
+   "cat": "hobby",
+   "text": "She grew up on Moomin and one season of Sailor Moon during a two-month night, and will perform both transformation sequences on request.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "STORY.bexRef (jede Bex-Referenz, siehe bex_x_anime_refs)",
+     "file": "08-anime.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "anwesend (gleicher Ort wie Bex, Begleiter oder feste Besetzung) und kennt die zitierte Serie (Moomin, Sailor Moon); reagiert, wenn das Los auf sie/ihn fällt",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    }
+   ],
+   "added_by": "k62"
+  },
+  "nathan_x_anime": {
+   "who": "nathan",
+   "cat": "hobby",
+   "text": "He has seen every fighting anime ever made, argued over at full volume with four brothers, and thinks Dandadan is basically a documentary.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "STORY.bexRef (jede Bex-Referenz, siehe bex_x_anime_refs)",
+     "file": "08-anime.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "anwesend (gleicher Ort wie Bex, Begleiter oder feste Besetzung) und kennt die zitierte Serie (Dragon Ball Z, Naruto, One Piece, Bleach, Pokémon, Digimon Adventure, Attack on Titan, Hunter x Hunter, My Hero Academia, Demon Slayer, Jujutsu Kaisen, Black Clover, Mob Psycho 100, Chainsaw Man, Parasyte -the maxim-, Dandadan); reagiert, wenn das Los auf sie/ihn fällt",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    }
+   ],
+   "added_by": "k62"
+  },
+  "rana_x_anime": {
+   "who": "rana",
+   "cat": "hobby",
+   "text": "She watched the shogi anime twice during the bad month after she was held back, and will deny it with her whole chest.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "STORY.bexRef (jede Bex-Referenz, siehe bex_x_anime_refs)",
+     "file": "08-anime.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "anwesend (gleicher Ort wie Bex, Begleiter oder feste Besetzung) und kennt die zitierte Serie (Death Note, March Comes In Like a Lion); reagiert, wenn das Los auf sie/ihn fällt",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    }
+   ],
+   "added_by": "k62"
+  },
+  "teobalt_x_anime": {
+   "who": "teobalt",
+   "cat": "hobby",
+   "text": "He knows the episode order of whatever anime his five younger siblings were watching, and nothing he ever picked himself.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "STORY.bexRef (jede Bex-Referenz, siehe bex_x_anime_refs)",
+     "file": "08-anime.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "anwesend (gleicher Ort wie Bex, Begleiter oder feste Besetzung) und kennt die zitierte Serie (Pokémon, Spy x Family, Digimon Adventure); reagiert, wenn das Los auf sie/ihn fällt",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    }
+   ],
+   "added_by": "k62"
+  },
+  "viktor_x_anime": {
+   "who": "viktor",
+   "cat": "hobby",
+   "text": "He only watches the anime where somebody dies and nobody is sure why, and can name the episode it happened in.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "STORY.bexRef (jede Bex-Referenz, siehe bex_x_anime_refs)",
+     "file": "08-anime.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "anwesend (gleicher Ort wie Bex, Begleiter oder feste Besetzung) und kennt die zitierte Serie (Monster, Paranoia Agent, Perfect Blue, Higurashi: When They Cry, Golden Kamuy, Made in Abyss); reagiert, wenn das Los auf sie/ihn fällt",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    }
+   ],
+   "added_by": "k62"
+  },
+  "noor_x_anime": {
+   "who": "noor",
+   "cat": "hobby",
+   "text": "She has read the rules written inside the Death Note and has opinions about how badly they were drafted.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "STORY.bexRef (jede Bex-Referenz, siehe bex_x_anime_refs)",
+     "file": "08-anime.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "anwesend (gleicher Ort wie Bex, Begleiter oder feste Besetzung) und kennt die zitierte Serie (Death Note, Fullmetal Alchemist); reagiert, wenn das Los auf sie/ihn fällt",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    }
+   ],
+   "added_by": "k62"
+  },
+  "pippa_x_anime": {
+   "who": "pippa",
+   "cat": "hobby",
+   "text": "With three little brothers, she knows Pokémon, the volleyball anime and the pirate one whether she wanted to or not.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "STORY.bexRef (jede Bex-Referenz, siehe bex_x_anime_refs)",
+     "file": "08-anime.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "anwesend (gleicher Ort wie Bex, Begleiter oder feste Besetzung) und kennt die zitierte Serie (Pokémon, Haikyu!!, One Piece); reagiert, wenn das Los auf sie/ihn fällt",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    }
+   ],
+   "added_by": "k62"
+  },
+  "sunny_x_anime": {
+   "who": "sunny",
+   "cat": "hobby",
+   "text": "She only watches sports anime, and only to shout at the technique.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "STORY.bexRef (jede Bex-Referenz, siehe bex_x_anime_refs)",
+     "file": "08-anime.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "anwesend (gleicher Ort wie Bex, Begleiter oder feste Besetzung) und kennt die zitierte Serie (Free!, Haikyu!!); reagiert, wenn das Los auf sie/ihn fällt",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    }
+   ],
+   "added_by": "k62"
+  },
+  "tomi_x_anime": {
+   "who": "tomi",
+   "cat": "hobby",
+   "text": "He studies the gambling anime for tells and rates Kaiji as a business course.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "STORY.bexRef (jede Bex-Referenz, siehe bex_x_anime_refs)",
+     "file": "08-anime.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "anwesend (gleicher Ort wie Bex, Begleiter oder feste Besetzung) und kennt die zitierte Serie (Kaiji, Kakegurui, One Piece, Hunter x Hunter); reagiert, wenn das Los auf sie/ihn fällt",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    }
+   ],
+   "added_by": "k62"
+  },
+  "gideon_x_anime": {
+   "who": "gideon",
+   "cat": "hobby",
+   "text": "He has seen the clever anime, where somebody wins by thinking three moves ahead, and would prefer nobody knew.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "STORY.bexRef (jede Bex-Referenz, siehe bex_x_anime_refs)",
+     "file": "08-anime.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "anwesend (gleicher Ort wie Bex, Begleiter oder feste Besetzung) und kennt die zitierte Serie (Death Note, Code Geass, Kaguya-sama: Love Is War); reagiert, wenn das Los auf sie/ihn fällt",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    }
+   ],
+   "added_by": "k62"
+  },
+  "brant_x_anime": {
+   "who": "brant",
+   "cat": "hobby",
+   "text": "He watched the fighting anime with his older brother and quotes them to sound hard.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "STORY.bexRef (jede Bex-Referenz, siehe bex_x_anime_refs)",
+     "file": "08-anime.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "anwesend (gleicher Ort wie Bex, Begleiter oder feste Besetzung) und kennt die zitierte Serie (Dragon Ball Z, Naruto); reagiert, wenn das Los auf sie/ihn fällt",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    }
+   ],
+   "added_by": "k62"
+  },
+  "dom_x_anime": {
+   "who": "dom",
+   "cat": "hobby",
+   "text": "He watched the board-game anime for the games, and keeps a list of the positions they got wrong.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "STORY.bexRef (jede Bex-Referenz, siehe bex_x_anime_refs)",
+     "file": "08-anime.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "anwesend (gleicher Ort wie Bex, Begleiter oder feste Besetzung) und kennt die zitierte Serie (Hikaru no Go, March Comes In Like a Lion, Death Note); reagiert, wenn das Los auf sie/ihn fällt",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    }
+   ],
+   "added_by": "k62"
+  },
+  "saoirse_x_anime": {
+   "who": "saoirse",
+   "cat": "hobby",
+   "text": "She watches whatever anime is on in the boathouse, usually One Piece, and is usually asleep by the second episode.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "STORY.bexRef (jede Bex-Referenz, siehe bex_x_anime_refs)",
+     "file": "08-anime.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "anwesend (gleicher Ort wie Bex, Begleiter oder feste Besetzung) und kennt die zitierte Serie (One Piece, Cowboy Bebop); reagiert, wenn das Los auf sie/ihn fällt",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    }
+   ],
+   "added_by": "k62"
+  },
+  "kenji_x_anime": {
+   "who": "kenji",
+   "cat": "hobby",
+   "text": "He grew up with the ramen counter's TV on all night: he knows every anime up to the age of fifteen and nothing since.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "STORY.bexRef (jede Bex-Referenz, siehe bex_x_anime_refs)",
+     "file": "08-anime.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "anwesend (gleicher Ort wie Bex, Begleiter oder feste Besetzung) und kennt die zitierte Serie (Pokémon, Dragon Ball Z, Naruto, One Piece, Hunter x Hunter, Death Note, Fullmetal Alchemist: Brotherhood, Hikaru no Go, Steins;Gate, Attack on Titan); reagiert, wenn das Los auf sie/ihn fällt",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    }
+   ],
+   "added_by": "k62"
+  },
+  "octavia_x_anime": {
+   "who": "octavia",
+   "cat": "hobby",
+   "text": "She admits to two anime: the student-council one, 'for research', and the music one, which she will not discuss.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "STORY.bexRef (jede Bex-Referenz, siehe bex_x_anime_refs)",
+     "file": "08-anime.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "anwesend (gleicher Ort wie Bex, Begleiter oder feste Besetzung) und kennt die zitierte Serie (Kaguya-sama: Love Is War, Your Lie in April); reagiert, wenn das Los auf sie/ihn fällt",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    }
+   ],
+   "added_by": "k62"
+  },
+  "wren_x_anime": {
+   "who": "wren",
+   "cat": "hobby",
+   "text": "She watches anime with the sound off for the design, and can name the art director of everything she has seen.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "STORY.bexRef (jede Bex-Referenz, siehe bex_x_anime_refs)",
+     "file": "08-anime.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "anwesend (gleicher Ort wie Bex, Begleiter oder feste Besetzung) und kennt die zitierte Serie (Keep Your Hands Off Eizouken!, Shirobako, Mushishi, Dennou Coil, Land of the Lustrous, Made in Abyss); reagiert, wenn das Los auf sie/ihn fällt",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    }
+   ],
+   "added_by": "k62"
+  },
+  "felix_x_anime": {
+   "who": "felix",
+   "cat": "hobby",
+   "text": "He studies anime backgrounds frame by frame; Satoshi Kon is his patron saint and Masaaki Yuasa a close second.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "STORY.bexRef (jede Bex-Referenz, siehe bex_x_anime_refs)",
+     "file": "08-anime.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "anwesend (gleicher Ort wie Bex, Begleiter oder feste Besetzung) und kennt die zitierte Serie (Paranoia Agent, Perfect Blue, Spirited Away, Princess Mononoke, Mononoke (the series), Keep Your Hands Off Eizouken!, The Tatami Galaxy, Ping Pong the Animation, Cowboy Bebop, Castle in the Sky, 5 Centimeters per Second, Your Name, Weathering With You); reagiert, wenn das Los auf sie/ihn fällt",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    }
+   ],
+   "added_by": "k62"
+  },
+  "sammy_x_anime": {
+   "who": "sammy",
+   "cat": "hobby",
+   "text": "He learned to stand in doorways from Lelouch and Light, and to make an entrance from Bleach, and will not admit which.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "STORY.bexRef (jede Bex-Referenz, siehe bex_x_anime_refs)",
+     "file": "08-anime.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "anwesend (gleicher Ort wie Bex, Begleiter oder feste Besetzung) und kennt die zitierte Serie (Code Geass, Death Note, Bleach); reagiert, wenn das Los auf sie/ihn fällt",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    }
+   ],
+   "added_by": "k62"
+  },
+  "leona_x_anime": {
+   "who": "leona",
+   "cat": "hobby",
+   "text": "She watches only mystery anime and judges them by Knox's rules; she treats Umineko as the longest argument ever made about them.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "STORY.bexRef (jede Bex-Referenz, siehe bex_x_anime_refs)",
+     "file": "08-anime.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "anwesend (gleicher Ort wie Bex, Begleiter oder feste Besetzung) und kennt die zitierte Serie (Umineko: When They Cry, Higurashi: When They Cry, Hyouka, Detective Conan, Gosick, Odd Taxi); reagiert, wenn das Los auf sie/ihn fällt",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    }
+   ],
+   "added_by": "k62"
+  },
+  "victoria_x_anime": {
+   "who": "victoria",
+   "cat": "hobby",
+   "text": "She knows the old anime with beautiful dresses and watched them for the dresses; she describes the plots as 'eventful'.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "STORY.bexRef (jede Bex-Referenz, siehe bex_x_anime_refs)",
+     "file": "08-anime.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "anwesend (gleicher Ort wie Bex, Begleiter oder feste Besetzung) und kennt die zitierte Serie (The Rose of Versailles, Princess Tutu, Gosick); reagiert, wenn das Los auf sie/ihn fällt",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    }
+   ],
+   "added_by": "k62"
+  },
+  "eberhart_x_anime": {
+   "who": "eberhart",
+   "cat": "hobby",
+   "text": "He has seen exactly one anime, Fate/Zero, because his roommate insisted, and considers Saber's code the only sensible thing in it.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "STORY.bexRef (jede Bex-Referenz, siehe bex_x_anime_refs)",
+     "file": "08-anime.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "anwesend (gleicher Ort wie Bex, Begleiter oder feste Besetzung) und kennt die zitierte Serie (Fate/Zero); reagiert, wenn das Los auf sie/ihn fällt",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    }
+   ],
+   "added_by": "k62"
+  },
+  "magnus_x_anime": {
+   "who": "magnus",
+   "cat": "hobby",
+   "text": "He watches anime at double speed while the ladder queue runs, and knows every phantom-thief episode of Detective Conan because of his father.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "STORY.bexRef (jede Bex-Referenz, siehe bex_x_anime_refs)",
+     "file": "08-anime.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "anwesend (gleicher Ort wie Bex, Begleiter oder feste Besetzung) und kennt die zitierte Serie (Detective Conan, Death Note, Attack on Titan, Chainsaw Man); reagiert, wenn das Los auf sie/ihn fällt",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    }
+   ],
+   "added_by": "k62"
+  },
+  "maisie_x_anime": {
+   "who": "maisie",
+   "cat": "hobby",
+   "text": "She watches any anime where somebody builds something out of scrap, and shouts at the engineering.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "STORY.bexRef (jede Bex-Referenz, siehe bex_x_anime_refs)",
+     "file": "08-anime.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "anwesend (gleicher Ort wie Bex, Begleiter oder feste Besetzung) und kennt die zitierte Serie (Dr. Stone, Fullmetal Alchemist, Fullmetal Alchemist: Brotherhood, Gurren Lagann, Planetes); reagiert, wenn das Los auf sie/ihn fällt",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    }
+   ],
+   "added_by": "k62"
+  },
+  "mikoto_x_anime": {
+   "who": "mikoto",
+   "cat": "hobby",
+   "text": "He is a real anime fan, far too shy to say so; he giggles when a reference lands and then apologizes for knowing it.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "STORY.bexRef (jede Bex-Referenz, siehe bex_x_anime_refs)",
+     "file": "08-anime.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "anwesend (gleicher Ort wie Bex, Begleiter oder feste Besetzung) und kennt die zitierte Serie (Bocchi the Rock!, Clannad, Angel Beats!, K-On!, Fate/Zero, Fate/stay night: Unlimited Blade Works, Carnival Phantasm, Cardcaptor Sakura, Digimon Tamers, Pokémon, Spy x Family, Frieren: Beyond Journey's End, Steins;Gate); reagiert, wenn das Los auf sie/ihn fällt",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    }
+   ],
+   "added_by": "k62"
+  },
+  "fiona_x_anime": {
+   "who": "fiona",
+   "cat": "hobby",
+   "text": "She watches horror anime for the deaths and grades them on accuracy; the family business has notes.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "STORY.bexRef (jede Bex-Referenz, siehe bex_x_anime_refs)",
+     "file": "08-anime.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "anwesend (gleicher Ort wie Bex, Begleiter oder feste Besetzung) und kennt die zitierte Serie (Higurashi: When They Cry, Umineko: When They Cry, Parasyte -the maxim-, Death Note); reagiert, wenn das Los auf sie/ihn fällt",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    }
+   ],
+   "added_by": "k62"
+  },
+  "freya_x_anime": {
+   "who": "freya",
+   "cat": "hobby",
+   "text": "She approves of exactly one anime, Golden Kamuy, the one with the bears and the rifles; drunk, she will act out Moomin.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "STORY.bexRef (jede Bex-Referenz, siehe bex_x_anime_refs)",
+     "file": "08-anime.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "anwesend (gleicher Ort wie Bex, Begleiter oder feste Besetzung) und kennt die zitierte Serie (Golden Kamuy, Moomin); reagiert, wenn das Los auf sie/ihn fällt",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    }
+   ],
+   "added_by": "k62"
+  },
+  "hedda_x_anime": {
+   "who": "hedda",
+   "cat": "hobby",
+   "text": "She calls Princess Mononoke a documentary and Delicious in Dungeon a crime against monsters.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "STORY.bexRef (jede Bex-Referenz, siehe bex_x_anime_refs)",
+     "file": "08-anime.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "anwesend (gleicher Ort wie Bex, Begleiter oder feste Besetzung) und kennt die zitierte Serie (Princess Mononoke, Nausicaä of the Valley of the Wind, Delicious in Dungeon); reagiert, wenn das Los auf sie/ihn fällt",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    }
+   ],
+   "added_by": "k62"
+  },
+  "tobias_x_anime": {
+   "who": "tobias",
+   "cat": "hobby",
+   "text": "His boxing club had the old anime tapes; Tomorrow's Joe is the only thing he has ever called beautiful.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "STORY.bexRef (jede Bex-Referenz, siehe bex_x_anime_refs)",
+     "file": "08-anime.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "anwesend (gleicher Ort wie Bex, Begleiter oder feste Besetzung) und kennt die zitierte Serie (Hajime no Ippo, Tomorrow's Joe); reagiert, wenn das Los auf sie/ihn fällt",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    }
+   ],
+   "added_by": "k62"
+  },
+  "ed_x_anime": {
+   "who": "ed",
+   "cat": "hobby",
+   "text": "He loves any anime with a map, a cliff and a gunslinger, and thinks Vash the Stampede is a role model.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "STORY.bexRef (jede Bex-Referenz, siehe bex_x_anime_refs)",
+     "file": "08-anime.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "anwesend (gleicher Ort wie Bex, Begleiter oder feste Besetzung) und kennt die zitierte Serie (Trigun, One Piece, Made in Abyss, Hunter x Hunter, Cowboy Bebop, Laid-Back Camp); reagiert, wenn das Los auf sie/ihn fällt",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    }
+   ],
+   "added_by": "k62"
+  },
+  "eloise_x_anime": {
+   "who": "eloise",
+   "cat": "hobby",
+   "text": "She watches anime for the color and loses the plot; Ghibli skies are her church.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "STORY.bexRef (jede Bex-Referenz, siehe bex_x_anime_refs)",
+     "file": "08-anime.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "anwesend (gleicher Ort wie Bex, Begleiter oder feste Besetzung) und kennt die zitierte Serie (My Neighbor Totoro, Castle in the Sky, Spirited Away, Howl's Moving Castle, Kiki's Delivery Service, Mononoke (the series)); reagiert, wenn das Los auf sie/ihn fällt",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    }
+   ],
+   "added_by": "k62"
+  },
+  "trixie_x_anime": {
+   "who": "trixie",
+   "cat": "hobby",
+   "text": "She knows every anime with insects in it, and which ones were unfair to them.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "STORY.bexRef (jede Bex-Referenz, siehe bex_x_anime_refs)",
+     "file": "08-anime.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "anwesend (gleicher Ort wie Bex, Begleiter oder feste Besetzung) und kennt die zitierte Serie (Nausicaä of the Valley of the Wind, Pokémon, Mushishi); reagiert, wenn das Los auf sie/ihn fällt",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    }
+   ],
+   "added_by": "k62"
+  },
+  "dmitri_x_anime": {
+   "who": "dmitri",
+   "cat": "hobby",
+   "text": "He watches anime at three in the morning with subtitles in a third language, and prefers anything slow and nocturnal.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "STORY.bexRef (jede Bex-Referenz, siehe bex_x_anime_refs)",
+     "file": "08-anime.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "anwesend (gleicher Ort wie Bex, Begleiter oder feste Besetzung) und kennt die zitierte Serie (Call of the Night, Mushishi, Serial Experiments Lain, Ghost in the Shell); reagiert, wenn das Los auf sie/ihn fällt",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    }
+   ],
+   "added_by": "k62"
+  },
+  "rafa_x_anime": {
+   "who": "rafa",
+   "cat": "hobby",
+   "text": "He watches the cooking anime with a notebook and has really made the Delicious in Dungeon walking-mushroom skewers, with ordinary mushrooms.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "STORY.bexRef (jede Bex-Referenz, siehe bex_x_anime_refs)",
+     "file": "08-anime.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "anwesend (gleicher Ort wie Bex, Begleiter oder feste Besetzung) und kennt die zitierte Serie (Delicious in Dungeon, Yakitate!! Japan, One Piece, Spirited Away); reagiert, wenn das Los auf sie/ihn fällt",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    }
+   ],
+   "added_by": "k62"
+  },
+  "cas_x_anime": {
+   "who": "cas",
+   "cat": "hobby",
+   "text": "He studies sports anime for their commentators, whom he considers criminally underused.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "STORY.bexRef (jede Bex-Referenz, siehe bex_x_anime_refs)",
+     "file": "08-anime.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "anwesend (gleicher Ort wie Bex, Begleiter oder feste Besetzung) und kennt die zitierte Serie (Haikyu!!, Chihayafuru, Captain Tsubasa); reagiert, wenn das Los auf sie/ihn fällt",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    }
+   ],
+   "added_by": "k62"
+  },
+  "junho_x_anime": {
+   "who": "junho",
+   "cat": "hobby",
+   "text": "He watches the anime about making anime and keeps a list of small improvements for each episode.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "STORY.bexRef (jede Bex-Referenz, siehe bex_x_anime_refs)",
+     "file": "08-anime.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "anwesend (gleicher Ort wie Bex, Begleiter oder feste Besetzung) und kennt die zitierte Serie (Shirobako, Keep Your Hands Off Eizouken!, Hyouka); reagiert, wenn das Los auf sie/ihn fällt",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    }
+   ],
+   "added_by": "k62"
+  },
+  "anni_x_anime": {
+   "who": "anni",
+   "cat": "hobby",
+   "text": "She watches Detective Conan to note procedural errors, and Spy x Family for the dog.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "STORY.bexRef (jede Bex-Referenz, siehe bex_x_anime_refs)",
+     "file": "08-anime.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "anwesend (gleicher Ort wie Bex, Begleiter oder feste Besetzung) und kennt die zitierte Serie (Spy x Family, Detective Conan); reagiert, wenn das Los auf sie/ihn fällt",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    }
+   ],
+   "added_by": "k62"
+  },
+  "lucas_x_anime": {
+   "who": "lucas",
+   "cat": "hobby",
+   "text": "Seven younger siblings means he has seen all of Pokémon, every season, in order.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "STORY.bexRef (jede Bex-Referenz, siehe bex_x_anime_refs)",
+     "file": "08-anime.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "anwesend (gleicher Ort wie Bex, Begleiter oder feste Besetzung) und kennt die zitierte Serie (Pokémon); reagiert, wenn das Los auf sie/ihn fällt",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    }
+   ],
+   "added_by": "k62"
+  },
+  "tariq_x_anime": {
+   "who": "tariq",
+   "cat": "hobby",
+   "text": "He collects the anime about libraries and archives, and considers Hyouka the only realistic portrait of a club room.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "STORY.bexRef (jede Bex-Referenz, siehe bex_x_anime_refs)",
+     "file": "08-anime.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "anwesend (gleicher Ort wie Bex, Begleiter oder feste Besetzung) und kennt die zitierte Serie (Hyouka, Read or Die, Fullmetal Alchemist, Gosick); reagiert, wenn das Los auf sie/ihn fällt",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    }
+   ],
+   "added_by": "k62"
+  },
+  "sebastian_x_anime": {
+   "who": "sebastian",
+   "cat": "hobby",
+   "text": "He has seen the political anime and quotes Legend of the Galactic Heroes in committee, without attribution.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "STORY.bexRef (jede Bex-Referenz, siehe bex_x_anime_refs)",
+     "file": "08-anime.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "anwesend (gleicher Ort wie Bex, Begleiter oder feste Besetzung) und kennt die zitierte Serie (Legend of the Galactic Heroes, Code Geass, Kaguya-sama: Love Is War); reagiert, wenn das Los auf sie/ihn fällt",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    }
+   ],
+   "added_by": "k62"
+  },
+  "imara_x_anime": {
+   "who": "imara",
+   "cat": "hobby",
+   "text": "She has watched exactly one anime, Spice and Wolf, for the economics, and has checked that its currency trades hold.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "STORY.bexRef (jede Bex-Referenz, siehe bex_x_anime_refs)",
+     "file": "08-anime.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "anwesend (gleicher Ort wie Bex, Begleiter oder feste Besetzung) und kennt die zitierte Serie (Spice and Wolf); reagiert, wenn das Los auf sie/ihn fällt",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    }
+   ],
+   "added_by": "k62"
+  },
+  "tavita_x_anime": {
+   "who": "tavita",
+   "cat": "hobby",
+   "text": "He watches One Piece with his cousins every holiday, and the rugby anime on his own, because nobody else will.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "STORY.bexRef (jede Bex-Referenz, siehe bex_x_anime_refs)",
+     "file": "08-anime.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "anwesend (gleicher Ort wie Bex, Begleiter oder feste Besetzung) und kennt die zitierte Serie (One Piece, All Out!!); reagiert, wenn das Los auf sie/ihn fällt",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    }
+   ],
+   "added_by": "k62"
+  },
+  "pilar_x_anime": {
+   "who": "pilar",
+   "cat": "hobby",
+   "text": "She picked up a handful of anime during the double-act days with Bex, and now uses them against her.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "STORY.bexRef (jede Bex-Referenz, siehe bex_x_anime_refs)",
+     "file": "08-anime.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "anwesend (gleicher Ort wie Bex, Begleiter oder feste Besetzung) und kennt die zitierte Serie (Spy x Family, Kaguya-sama: Love Is War, Oshi no Ko); reagiert, wenn das Los auf sie/ihn fällt",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    }
+   ],
+   "added_by": "k62"
+  },
+  "thandi_x_anime": {
+   "who": "thandi",
+   "cat": "hobby",
+   "text": "She has watched some three hundred episodes of Detective Conan and has never once guessed the culprit.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "STORY.bexRef (jede Bex-Referenz, siehe bex_x_anime_refs)",
+     "file": "08-anime.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "anwesend (gleicher Ort wie Bex, Begleiter oder feste Besetzung) und kennt die zitierte Serie (Detective Conan); reagiert, wenn das Los auf sie/ihn fällt",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    }
+   ],
+   "added_by": "k62"
+  },
+  "keoni_x_anime": {
+   "who": "keoni",
+   "cat": "hobby",
+   "text": "He watches the sea anime on the row's old DVD player; Ponyo is the only one he admits to.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "STORY.bexRef (jede Bex-Referenz, siehe bex_x_anime_refs)",
+     "file": "08-anime.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "anwesend (gleicher Ort wie Bex, Begleiter oder feste Besetzung) und kennt die zitierte Serie (Ponyo, One Piece); reagiert, wenn das Los auf sie/ihn fällt",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    }
+   ],
+   "added_by": "k62"
+  },
+  "shirin_x_anime": {
+   "who": "shirin",
+   "cat": "hobby",
+   "text": "She played the basketball anime on loop as a teenager and still shouts its hero's name at her own missed shots.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "STORY.bexRef (jede Bex-Referenz, siehe bex_x_anime_refs)",
+     "file": "08-anime.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "anwesend (gleicher Ort wie Bex, Begleiter oder feste Besetzung) und kennt die zitierte Serie (Slam Dunk); reagiert, wenn das Los auf sie/ihn fällt",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    }
+   ],
+   "added_by": "k62"
+  },
+  "baraka_x_anime": {
+   "who": "baraka",
+   "cat": "hobby",
+   "text": "He likes westerns in anime too, in space or inside the body, and recommends Cells at Work to the people he patches up.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "STORY.bexRef (jede Bex-Referenz, siehe bex_x_anime_refs)",
+     "file": "08-anime.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "anwesend (gleicher Ort wie Bex, Begleiter oder feste Besetzung) und kennt die zitierte Serie (Cowboy Bebop, Trigun, Cells at Work!); reagiert, wenn das Los auf sie/ihn fällt",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    }
+   ],
+   "added_by": "k62"
+  },
+  "cati_x_anime": {
+   "who": "cati",
+   "cat": "hobby",
+   "text": "She grew up on the football anime and the witch who delivers parcels, and considers both career guidance.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "STORY.bexRef (jede Bex-Referenz, siehe bex_x_anime_refs)",
+     "file": "08-anime.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "anwesend (gleicher Ort wie Bex, Begleiter oder feste Besetzung) und kennt die zitierte Serie (Kiki's Delivery Service, Captain Tsubasa); reagiert, wenn das Los auf sie/ihn fällt",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    }
+   ],
+   "added_by": "k62"
+  },
+  "gani_x_anime": {
+   "who": "gani",
+   "cat": "hobby",
+   "text": "He inherited the giant-robot anime from his uncles back home, and watches Shirobako to feel understood.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "STORY.bexRef (jede Bex-Referenz, siehe bex_x_anime_refs)",
+     "file": "08-anime.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "anwesend (gleicher Ort wie Bex, Begleiter oder feste Besetzung) und kennt die zitierte Serie (Voltes V, Shirobako, Ghost in the Shell); reagiert, wenn das Los auf sie/ihn fällt",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    }
+   ],
+   "added_by": "k62"
+  },
+  "branden_x_anime": {
+   "who": "branden",
+   "cat": "hobby",
+   "text": "His anime are Pokémon, Black Clover and Dr. Stone, which he quotes as a legal defense.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "STORY.bexRef (jede Bex-Referenz, siehe bex_x_anime_refs)",
+     "file": "08-anime.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "anwesend (gleicher Ort wie Bex, Begleiter oder feste Besetzung) und kennt die zitierte Serie (Pokémon, Black Clover, Dr. Stone); reagiert, wenn das Los auf sie/ihn fällt",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    }
+   ],
+   "added_by": "k62"
+  },
+  "rowan_x_anime": {
+   "who": "rowan",
+   "cat": "hobby",
+   "text": "He watched whatever anime was free on a cracked phone between folding shifts and on the laundromat's TV: the big ones, mostly, some of them twice. Now and then he catches one of Bex's references.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "STORY.bexRef (Auswahl „Catch the reference.“)",
+     "file": "08-anime.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "told",
+     "learner": "bex",
+     "cond": "Rowan kennt die Serie (Bibel rowan.anime) und kein Anwesender reagiert; TELL an Bex",
+     "note": "k62: Bex' Anime-Referenzen mit Reaktion (STORY.bexRef)"
+    }
+   ],
+   "added_by": "k62"
   }
  },
  "relBase": {
@@ -108181,6 +109717,1521 @@
    "day": 11,
    "cond": "immer (die Rolle springt; Inya sitzt auf dem grünen Sofa)",
    "frag": "k61"
+  },
+  {
+   "a": "bex",
+   "b": "inya",
+   "delta": 1,
+   "why": "Caught one of her references",
+   "scene": "STORY.bexRef",
+   "file": "08-anime.js",
+   "day": 1,
+   "cond": "einmalig, wenn die Reaktion auffängt, korrigiert oder begeistert ist (nicht beim Stöhnen)",
+   "frag": "k62"
+  },
+  {
+   "a": "bex",
+   "b": "lilia",
+   "delta": 1,
+   "why": "Caught one of her references",
+   "scene": "STORY.bexRef",
+   "file": "08-anime.js",
+   "day": 1,
+   "cond": "einmalig, wenn die Reaktion auffängt, korrigiert oder begeistert ist (nicht beim Stöhnen)",
+   "frag": "k62"
+  },
+  {
+   "a": "bex",
+   "b": "willas",
+   "delta": 1,
+   "why": "Caught one of her references",
+   "scene": "STORY.bexRef",
+   "file": "08-anime.js",
+   "day": 1,
+   "cond": "einmalig, wenn die Reaktion auffängt, korrigiert oder begeistert ist (nicht beim Stöhnen)",
+   "frag": "k62"
+  },
+  {
+   "a": "bex",
+   "b": "ashton",
+   "delta": 1,
+   "why": "Caught one of her references",
+   "scene": "STORY.bexRef",
+   "file": "08-anime.js",
+   "day": 1,
+   "cond": "einmalig, wenn die Reaktion auffängt, korrigiert oder begeistert ist (nicht beim Stöhnen)",
+   "frag": "k62"
+  },
+  {
+   "a": "bex",
+   "b": "baylee",
+   "delta": 1,
+   "why": "Caught one of her references",
+   "scene": "STORY.bexRef",
+   "file": "08-anime.js",
+   "day": 1,
+   "cond": "einmalig, wenn die Reaktion auffängt, korrigiert oder begeistert ist (nicht beim Stöhnen)",
+   "frag": "k62"
+  },
+  {
+   "a": "bex",
+   "b": "jessica",
+   "delta": 1,
+   "why": "Caught one of her references",
+   "scene": "STORY.bexRef",
+   "file": "08-anime.js",
+   "day": 1,
+   "cond": "einmalig, wenn die Reaktion auffängt, korrigiert oder begeistert ist (nicht beim Stöhnen)",
+   "frag": "k62"
+  },
+  {
+   "a": "bex",
+   "b": "georgie",
+   "delta": 1,
+   "why": "Caught one of her references",
+   "scene": "STORY.bexRef",
+   "file": "08-anime.js",
+   "day": 1,
+   "cond": "einmalig, wenn die Reaktion auffängt, korrigiert oder begeistert ist (nicht beim Stöhnen)",
+   "frag": "k62"
+  },
+  {
+   "a": "bex",
+   "b": "livvie",
+   "delta": 1,
+   "why": "Caught one of her references",
+   "scene": "STORY.bexRef",
+   "file": "08-anime.js",
+   "day": 1,
+   "cond": "einmalig, wenn die Reaktion auffängt, korrigiert oder begeistert ist (nicht beim Stöhnen)",
+   "frag": "k62"
+  },
+  {
+   "a": "bex",
+   "b": "marit",
+   "delta": 1,
+   "why": "Caught one of her references",
+   "scene": "STORY.bexRef",
+   "file": "08-anime.js",
+   "day": 1,
+   "cond": "einmalig, wenn die Reaktion auffängt, korrigiert oder begeistert ist (nicht beim Stöhnen)",
+   "frag": "k62"
+  },
+  {
+   "a": "bex",
+   "b": "nathan",
+   "delta": 1,
+   "why": "Caught one of her references",
+   "scene": "STORY.bexRef",
+   "file": "08-anime.js",
+   "day": 1,
+   "cond": "einmalig, wenn die Reaktion auffängt, korrigiert oder begeistert ist (nicht beim Stöhnen)",
+   "frag": "k62"
+  },
+  {
+   "a": "bex",
+   "b": "rana",
+   "delta": 1,
+   "why": "Caught one of her references",
+   "scene": "STORY.bexRef",
+   "file": "08-anime.js",
+   "day": 1,
+   "cond": "einmalig, wenn die Reaktion auffängt, korrigiert oder begeistert ist (nicht beim Stöhnen)",
+   "frag": "k62"
+  },
+  {
+   "a": "bex",
+   "b": "teobalt",
+   "delta": 1,
+   "why": "Caught one of her references",
+   "scene": "STORY.bexRef",
+   "file": "08-anime.js",
+   "day": 1,
+   "cond": "einmalig, wenn die Reaktion auffängt, korrigiert oder begeistert ist (nicht beim Stöhnen)",
+   "frag": "k62"
+  },
+  {
+   "a": "bex",
+   "b": "viktor",
+   "delta": 1,
+   "why": "Caught one of her references",
+   "scene": "STORY.bexRef",
+   "file": "08-anime.js",
+   "day": 1,
+   "cond": "einmalig, wenn die Reaktion auffängt, korrigiert oder begeistert ist (nicht beim Stöhnen)",
+   "frag": "k62"
+  },
+  {
+   "a": "bex",
+   "b": "noor",
+   "delta": 1,
+   "why": "Caught one of her references",
+   "scene": "STORY.bexRef",
+   "file": "08-anime.js",
+   "day": 1,
+   "cond": "einmalig, wenn die Reaktion auffängt, korrigiert oder begeistert ist (nicht beim Stöhnen)",
+   "frag": "k62"
+  },
+  {
+   "a": "bex",
+   "b": "pippa",
+   "delta": 1,
+   "why": "Caught one of her references",
+   "scene": "STORY.bexRef",
+   "file": "08-anime.js",
+   "day": 1,
+   "cond": "einmalig, wenn die Reaktion auffängt, korrigiert oder begeistert ist (nicht beim Stöhnen)",
+   "frag": "k62"
+  },
+  {
+   "a": "bex",
+   "b": "sunny",
+   "delta": 1,
+   "why": "Caught one of her references",
+   "scene": "STORY.bexRef",
+   "file": "08-anime.js",
+   "day": 1,
+   "cond": "einmalig, wenn die Reaktion auffängt, korrigiert oder begeistert ist (nicht beim Stöhnen)",
+   "frag": "k62"
+  },
+  {
+   "a": "bex",
+   "b": "tomi",
+   "delta": 1,
+   "why": "Caught one of her references",
+   "scene": "STORY.bexRef",
+   "file": "08-anime.js",
+   "day": 1,
+   "cond": "einmalig, wenn die Reaktion auffängt, korrigiert oder begeistert ist (nicht beim Stöhnen)",
+   "frag": "k62"
+  },
+  {
+   "a": "bex",
+   "b": "gideon",
+   "delta": 1,
+   "why": "Caught one of her references",
+   "scene": "STORY.bexRef",
+   "file": "08-anime.js",
+   "day": 1,
+   "cond": "einmalig, wenn die Reaktion auffängt, korrigiert oder begeistert ist (nicht beim Stöhnen)",
+   "frag": "k62"
+  },
+  {
+   "a": "bex",
+   "b": "brant",
+   "delta": 1,
+   "why": "Caught one of her references",
+   "scene": "STORY.bexRef",
+   "file": "08-anime.js",
+   "day": 1,
+   "cond": "einmalig, wenn die Reaktion auffängt, korrigiert oder begeistert ist (nicht beim Stöhnen)",
+   "frag": "k62"
+  },
+  {
+   "a": "bex",
+   "b": "dom",
+   "delta": 1,
+   "why": "Caught one of her references",
+   "scene": "STORY.bexRef",
+   "file": "08-anime.js",
+   "day": 1,
+   "cond": "einmalig, wenn die Reaktion auffängt, korrigiert oder begeistert ist (nicht beim Stöhnen)",
+   "frag": "k62"
+  },
+  {
+   "a": "bex",
+   "b": "saoirse",
+   "delta": 1,
+   "why": "Caught one of her references",
+   "scene": "STORY.bexRef",
+   "file": "08-anime.js",
+   "day": 1,
+   "cond": "einmalig, wenn die Reaktion auffängt, korrigiert oder begeistert ist (nicht beim Stöhnen)",
+   "frag": "k62"
+  },
+  {
+   "a": "bex",
+   "b": "kenji",
+   "delta": 1,
+   "why": "Caught one of her references",
+   "scene": "STORY.bexRef",
+   "file": "08-anime.js",
+   "day": 1,
+   "cond": "einmalig, wenn die Reaktion auffängt, korrigiert oder begeistert ist (nicht beim Stöhnen)",
+   "frag": "k62"
+  },
+  {
+   "a": "bex",
+   "b": "octavia",
+   "delta": 1,
+   "why": "Caught one of her references",
+   "scene": "STORY.bexRef",
+   "file": "08-anime.js",
+   "day": 1,
+   "cond": "einmalig, wenn die Reaktion auffängt, korrigiert oder begeistert ist (nicht beim Stöhnen)",
+   "frag": "k62"
+  },
+  {
+   "a": "bex",
+   "b": "wren",
+   "delta": 1,
+   "why": "Caught one of her references",
+   "scene": "STORY.bexRef",
+   "file": "08-anime.js",
+   "day": 1,
+   "cond": "einmalig, wenn die Reaktion auffängt, korrigiert oder begeistert ist (nicht beim Stöhnen)",
+   "frag": "k62"
+  },
+  {
+   "a": "bex",
+   "b": "felix",
+   "delta": 1,
+   "why": "Caught one of her references",
+   "scene": "STORY.bexRef",
+   "file": "08-anime.js",
+   "day": 1,
+   "cond": "einmalig, wenn die Reaktion auffängt, korrigiert oder begeistert ist (nicht beim Stöhnen)",
+   "frag": "k62"
+  },
+  {
+   "a": "bex",
+   "b": "sammy",
+   "delta": 1,
+   "why": "Caught one of her references",
+   "scene": "STORY.bexRef",
+   "file": "08-anime.js",
+   "day": 1,
+   "cond": "einmalig, wenn die Reaktion auffängt, korrigiert oder begeistert ist (nicht beim Stöhnen)",
+   "frag": "k62"
+  },
+  {
+   "a": "bex",
+   "b": "leona",
+   "delta": 1,
+   "why": "Caught one of her references",
+   "scene": "STORY.bexRef",
+   "file": "08-anime.js",
+   "day": 1,
+   "cond": "einmalig, wenn die Reaktion auffängt, korrigiert oder begeistert ist (nicht beim Stöhnen)",
+   "frag": "k62"
+  },
+  {
+   "a": "bex",
+   "b": "victoria",
+   "delta": 1,
+   "why": "Caught one of her references",
+   "scene": "STORY.bexRef",
+   "file": "08-anime.js",
+   "day": 1,
+   "cond": "einmalig, wenn die Reaktion auffängt, korrigiert oder begeistert ist (nicht beim Stöhnen)",
+   "frag": "k62"
+  },
+  {
+   "a": "bex",
+   "b": "eberhart",
+   "delta": 1,
+   "why": "Caught one of her references",
+   "scene": "STORY.bexRef",
+   "file": "08-anime.js",
+   "day": 1,
+   "cond": "einmalig, wenn die Reaktion auffängt, korrigiert oder begeistert ist (nicht beim Stöhnen)",
+   "frag": "k62"
+  },
+  {
+   "a": "bex",
+   "b": "magnus",
+   "delta": 1,
+   "why": "Caught one of her references",
+   "scene": "STORY.bexRef",
+   "file": "08-anime.js",
+   "day": 1,
+   "cond": "einmalig, wenn die Reaktion auffängt, korrigiert oder begeistert ist (nicht beim Stöhnen)",
+   "frag": "k62"
+  },
+  {
+   "a": "bex",
+   "b": "maisie",
+   "delta": 1,
+   "why": "Caught one of her references",
+   "scene": "STORY.bexRef",
+   "file": "08-anime.js",
+   "day": 1,
+   "cond": "einmalig, wenn die Reaktion auffängt, korrigiert oder begeistert ist (nicht beim Stöhnen)",
+   "frag": "k62"
+  },
+  {
+   "a": "bex",
+   "b": "mikoto",
+   "delta": 1,
+   "why": "Caught one of her references",
+   "scene": "STORY.bexRef",
+   "file": "08-anime.js",
+   "day": 1,
+   "cond": "einmalig, wenn die Reaktion auffängt, korrigiert oder begeistert ist (nicht beim Stöhnen)",
+   "frag": "k62"
+  },
+  {
+   "a": "bex",
+   "b": "fiona",
+   "delta": 1,
+   "why": "Caught one of her references",
+   "scene": "STORY.bexRef",
+   "file": "08-anime.js",
+   "day": 1,
+   "cond": "einmalig, wenn die Reaktion auffängt, korrigiert oder begeistert ist (nicht beim Stöhnen)",
+   "frag": "k62"
+  },
+  {
+   "a": "bex",
+   "b": "freya",
+   "delta": 1,
+   "why": "Caught one of her references",
+   "scene": "STORY.bexRef",
+   "file": "08-anime.js",
+   "day": 1,
+   "cond": "einmalig, wenn die Reaktion auffängt, korrigiert oder begeistert ist (nicht beim Stöhnen)",
+   "frag": "k62"
+  },
+  {
+   "a": "bex",
+   "b": "hedda",
+   "delta": 1,
+   "why": "Caught one of her references",
+   "scene": "STORY.bexRef",
+   "file": "08-anime.js",
+   "day": 1,
+   "cond": "einmalig, wenn die Reaktion auffängt, korrigiert oder begeistert ist (nicht beim Stöhnen)",
+   "frag": "k62"
+  },
+  {
+   "a": "bex",
+   "b": "tobias",
+   "delta": 1,
+   "why": "Caught one of her references",
+   "scene": "STORY.bexRef",
+   "file": "08-anime.js",
+   "day": 1,
+   "cond": "einmalig, wenn die Reaktion auffängt, korrigiert oder begeistert ist (nicht beim Stöhnen)",
+   "frag": "k62"
+  },
+  {
+   "a": "bex",
+   "b": "ed",
+   "delta": 1,
+   "why": "Caught one of her references",
+   "scene": "STORY.bexRef",
+   "file": "08-anime.js",
+   "day": 1,
+   "cond": "einmalig, wenn die Reaktion auffängt, korrigiert oder begeistert ist (nicht beim Stöhnen)",
+   "frag": "k62"
+  },
+  {
+   "a": "bex",
+   "b": "eloise",
+   "delta": 1,
+   "why": "Caught one of her references",
+   "scene": "STORY.bexRef",
+   "file": "08-anime.js",
+   "day": 1,
+   "cond": "einmalig, wenn die Reaktion auffängt, korrigiert oder begeistert ist (nicht beim Stöhnen)",
+   "frag": "k62"
+  },
+  {
+   "a": "bex",
+   "b": "trixie",
+   "delta": 1,
+   "why": "Caught one of her references",
+   "scene": "STORY.bexRef",
+   "file": "08-anime.js",
+   "day": 1,
+   "cond": "einmalig, wenn die Reaktion auffängt, korrigiert oder begeistert ist (nicht beim Stöhnen)",
+   "frag": "k62"
+  },
+  {
+   "a": "bex",
+   "b": "dmitri",
+   "delta": 1,
+   "why": "Caught one of her references",
+   "scene": "STORY.bexRef",
+   "file": "08-anime.js",
+   "day": 1,
+   "cond": "einmalig, wenn die Reaktion auffängt, korrigiert oder begeistert ist (nicht beim Stöhnen)",
+   "frag": "k62"
+  },
+  {
+   "a": "bex",
+   "b": "rafa",
+   "delta": 1,
+   "why": "Caught one of her references",
+   "scene": "STORY.bexRef",
+   "file": "08-anime.js",
+   "day": 1,
+   "cond": "einmalig, wenn die Reaktion auffängt, korrigiert oder begeistert ist (nicht beim Stöhnen)",
+   "frag": "k62"
+  },
+  {
+   "a": "bex",
+   "b": "cas",
+   "delta": 1,
+   "why": "Caught one of her references",
+   "scene": "STORY.bexRef",
+   "file": "08-anime.js",
+   "day": 1,
+   "cond": "einmalig, wenn die Reaktion auffängt, korrigiert oder begeistert ist (nicht beim Stöhnen)",
+   "frag": "k62"
+  },
+  {
+   "a": "bex",
+   "b": "junho",
+   "delta": 1,
+   "why": "Caught one of her references",
+   "scene": "STORY.bexRef",
+   "file": "08-anime.js",
+   "day": 1,
+   "cond": "einmalig, wenn die Reaktion auffängt, korrigiert oder begeistert ist (nicht beim Stöhnen)",
+   "frag": "k62"
+  },
+  {
+   "a": "bex",
+   "b": "anni",
+   "delta": 1,
+   "why": "Caught one of her references",
+   "scene": "STORY.bexRef",
+   "file": "08-anime.js",
+   "day": 1,
+   "cond": "einmalig, wenn die Reaktion auffängt, korrigiert oder begeistert ist (nicht beim Stöhnen)",
+   "frag": "k62"
+  },
+  {
+   "a": "bex",
+   "b": "lucas",
+   "delta": 1,
+   "why": "Caught one of her references",
+   "scene": "STORY.bexRef",
+   "file": "08-anime.js",
+   "day": 1,
+   "cond": "einmalig, wenn die Reaktion auffängt, korrigiert oder begeistert ist (nicht beim Stöhnen)",
+   "frag": "k62"
+  },
+  {
+   "a": "bex",
+   "b": "tariq",
+   "delta": 1,
+   "why": "Caught one of her references",
+   "scene": "STORY.bexRef",
+   "file": "08-anime.js",
+   "day": 1,
+   "cond": "einmalig, wenn die Reaktion auffängt, korrigiert oder begeistert ist (nicht beim Stöhnen)",
+   "frag": "k62"
+  },
+  {
+   "a": "bex",
+   "b": "sebastian",
+   "delta": 1,
+   "why": "Caught one of her references",
+   "scene": "STORY.bexRef",
+   "file": "08-anime.js",
+   "day": 1,
+   "cond": "einmalig, wenn die Reaktion auffängt, korrigiert oder begeistert ist (nicht beim Stöhnen)",
+   "frag": "k62"
+  },
+  {
+   "a": "bex",
+   "b": "imara",
+   "delta": 1,
+   "why": "Caught one of her references",
+   "scene": "STORY.bexRef",
+   "file": "08-anime.js",
+   "day": 1,
+   "cond": "einmalig, wenn die Reaktion auffängt, korrigiert oder begeistert ist (nicht beim Stöhnen)",
+   "frag": "k62"
+  },
+  {
+   "a": "bex",
+   "b": "tavita",
+   "delta": 1,
+   "why": "Caught one of her references",
+   "scene": "STORY.bexRef",
+   "file": "08-anime.js",
+   "day": 1,
+   "cond": "einmalig, wenn die Reaktion auffängt, korrigiert oder begeistert ist (nicht beim Stöhnen)",
+   "frag": "k62"
+  },
+  {
+   "a": "bex",
+   "b": "pilar",
+   "delta": 1,
+   "why": "Caught one of her references",
+   "scene": "STORY.bexRef",
+   "file": "08-anime.js",
+   "day": 1,
+   "cond": "einmalig, wenn die Reaktion auffängt, korrigiert oder begeistert ist (nicht beim Stöhnen)",
+   "frag": "k62"
+  },
+  {
+   "a": "bex",
+   "b": "thandi",
+   "delta": 1,
+   "why": "Caught one of her references",
+   "scene": "STORY.bexRef",
+   "file": "08-anime.js",
+   "day": 1,
+   "cond": "einmalig, wenn die Reaktion auffängt, korrigiert oder begeistert ist (nicht beim Stöhnen)",
+   "frag": "k62"
+  },
+  {
+   "a": "bex",
+   "b": "keoni",
+   "delta": 1,
+   "why": "Caught one of her references",
+   "scene": "STORY.bexRef",
+   "file": "08-anime.js",
+   "day": 1,
+   "cond": "einmalig, wenn die Reaktion auffängt, korrigiert oder begeistert ist (nicht beim Stöhnen)",
+   "frag": "k62"
+  },
+  {
+   "a": "bex",
+   "b": "shirin",
+   "delta": 1,
+   "why": "Caught one of her references",
+   "scene": "STORY.bexRef",
+   "file": "08-anime.js",
+   "day": 1,
+   "cond": "einmalig, wenn die Reaktion auffängt, korrigiert oder begeistert ist (nicht beim Stöhnen)",
+   "frag": "k62"
+  },
+  {
+   "a": "bex",
+   "b": "baraka",
+   "delta": 1,
+   "why": "Caught one of her references",
+   "scene": "STORY.bexRef",
+   "file": "08-anime.js",
+   "day": 1,
+   "cond": "einmalig, wenn die Reaktion auffängt, korrigiert oder begeistert ist (nicht beim Stöhnen)",
+   "frag": "k62"
+  },
+  {
+   "a": "bex",
+   "b": "cati",
+   "delta": 1,
+   "why": "Caught one of her references",
+   "scene": "STORY.bexRef",
+   "file": "08-anime.js",
+   "day": 1,
+   "cond": "einmalig, wenn die Reaktion auffängt, korrigiert oder begeistert ist (nicht beim Stöhnen)",
+   "frag": "k62"
+  },
+  {
+   "a": "bex",
+   "b": "gani",
+   "delta": 1,
+   "why": "Caught one of her references",
+   "scene": "STORY.bexRef",
+   "file": "08-anime.js",
+   "day": 1,
+   "cond": "einmalig, wenn die Reaktion auffängt, korrigiert oder begeistert ist (nicht beim Stöhnen)",
+   "frag": "k62"
+  },
+  {
+   "a": "bex",
+   "b": "branden",
+   "delta": 1,
+   "why": "Caught one of her references",
+   "scene": "STORY.bexRef",
+   "file": "08-anime.js",
+   "day": 1,
+   "cond": "einmalig, wenn die Reaktion auffängt, korrigiert oder begeistert ist (nicht beim Stöhnen)",
+   "frag": "k62"
   }
- ]
+ ],
+ "anime": {
+  "cat": {
+   "astro_boy": [
+    "Astro Boy",
+    "Astro Boy"
+   ],
+   "ashita_no_joe": [
+    "Tomorrow's Joe",
+    "Joe"
+   ],
+   "voltes_v": [
+    "Voltes V",
+    "Voltes V"
+   ],
+   "rose_versailles": [
+    "The Rose of Versailles",
+    "Rose of Versailles"
+   ],
+   "captain_tsubasa": [
+    "Captain Tsubasa",
+    "Tsubasa"
+   ],
+   "nausicaa": [
+    "Nausicaä of the Valley of the Wind",
+    "Nausicaä"
+   ],
+   "laputa": [
+    "Castle in the Sky",
+    "Castle in the Sky"
+   ],
+   "logh": [
+    "Legend of the Galactic Heroes",
+    "Galactic Heroes"
+   ],
+   "totoro": [
+    "My Neighbor Totoro",
+    "Totoro"
+   ],
+   "dbz": [
+    "Dragon Ball Z",
+    "Dragon Ball Z"
+   ],
+   "kiki": [
+    "Kiki's Delivery Service",
+    "Kiki"
+   ],
+   "moomin": [
+    "Moomin",
+    "Moomin"
+   ],
+   "sailor_moon": [
+    "Sailor Moon",
+    "Sailor Moon"
+   ],
+   "slam_dunk": [
+    "Slam Dunk",
+    "Slam Dunk"
+   ],
+   "evangelion": [
+    "Neon Genesis Evangelion",
+    "Evangelion"
+   ],
+   "ghost_in_the_shell": [
+    "Ghost in the Shell",
+    "Ghost in the Shell"
+   ],
+   "detective_conan": [
+    "Detective Conan",
+    "Detective Conan"
+   ],
+   "perfect_blue": [
+    "Perfect Blue",
+    "Perfect Blue"
+   ],
+   "pokemon": [
+    "Pokémon",
+    "Pokémon"
+   ],
+   "princess_mononoke": [
+    "Princess Mononoke",
+    "Princess Mononoke"
+   ],
+   "utena": [
+    "Revolutionary Girl Utena",
+    "Utena"
+   ],
+   "bebop": [
+    "Cowboy Bebop",
+    "Bebop"
+   ],
+   "cardcaptor_sakura": [
+    "Cardcaptor Sakura",
+    "Cardcaptor Sakura"
+   ],
+   "lain": [
+    "Serial Experiments Lain",
+    "Lain"
+   ],
+   "trigun": [
+    "Trigun",
+    "Trigun"
+   ],
+   "digimon_adventure": [
+    "Digimon Adventure",
+    "Digimon Adventure"
+   ],
+   "one_piece": [
+    "One Piece",
+    "One Piece"
+   ],
+   "hajime_no_ippo": [
+    "Hajime no Ippo",
+    "Ippo"
+   ],
+   "digimon_tamers": [
+    "Digimon Tamers",
+    "Tamers"
+   ],
+   "hikaru_no_go": [
+    "Hikaru no Go",
+    "Hikaru no Go"
+   ],
+   "read_or_die": [
+    "Read or Die",
+    "Read or Die"
+   ],
+   "spirited_away": [
+    "Spirited Away",
+    "Spirited Away"
+   ],
+   "haibane": [
+    "Haibane Renmei",
+    "Haibane Renmei"
+   ],
+   "naruto": [
+    "Naruto",
+    "Naruto"
+   ],
+   "princess_tutu": [
+    "Princess Tutu",
+    "Princess Tutu"
+   ],
+   "fma": [
+    "Fullmetal Alchemist",
+    "Fullmetal Alchemist"
+   ],
+   "planetes": [
+    "Planetes",
+    "Planetes"
+   ],
+   "bleach": [
+    "Bleach",
+    "Bleach"
+   ],
+   "howl": [
+    "Howl's Moving Castle",
+    "Howl"
+   ],
+   "monster": [
+    "Monster",
+    "Monster"
+   ],
+   "paranoia_agent": [
+    "Paranoia Agent",
+    "Paranoia Agent"
+   ],
+   "yakitate": [
+    "Yakitate!! Japan",
+    "Yakitate"
+   ],
+   "mushishi": [
+    "Mushishi",
+    "Mushishi"
+   ],
+   "code_geass": [
+    "Code Geass",
+    "Code Geass"
+   ],
+   "death_note": [
+    "Death Note",
+    "Death Note"
+   ],
+   "higurashi": [
+    "Higurashi: When They Cry",
+    "Higurashi"
+   ],
+   "ouran": [
+    "Ouran High School Host Club",
+    "Ouran"
+   ],
+   "clannad": [
+    "Clannad",
+    "Clannad"
+   ],
+   "dennou_coil": [
+    "Dennou Coil",
+    "Dennou Coil"
+   ],
+   "five_cm": [
+    "5 Centimeters per Second",
+    "5 Centimeters per Second"
+   ],
+   "gurren_lagann": [
+    "Gurren Lagann",
+    "Gurren Lagann"
+   ],
+   "kaiji": [
+    "Kaiji",
+    "Kaiji"
+   ],
+   "mononoke_2007": [
+    "Mononoke (the series)",
+    "Mononoke"
+   ],
+   "ponyo": [
+    "Ponyo",
+    "Ponyo"
+   ],
+   "spice_and_wolf": [
+    "Spice and Wolf",
+    "Spice and Wolf"
+   ],
+   "fmab": [
+    "Fullmetal Alchemist: Brotherhood",
+    "Brotherhood"
+   ],
+   "k_on": [
+    "K-On!",
+    "K-On!"
+   ],
+   "umineko": [
+    "Umineko: When They Cry",
+    "Umineko"
+   ],
+   "angel_beats": [
+    "Angel Beats!",
+    "Angel Beats"
+   ],
+   "tatami_galaxy": [
+    "The Tatami Galaxy",
+    "Tatami Galaxy"
+   ],
+   "carnival_phantasm": [
+    "Carnival Phantasm",
+    "Carnival Phantasm"
+   ],
+   "chihayafuru": [
+    "Chihayafuru",
+    "Chihayafuru"
+   ],
+   "fate_zero": [
+    "Fate/Zero",
+    "Fate/Zero"
+   ],
+   "gosick": [
+    "Gosick",
+    "Gosick"
+   ],
+   "hxh": [
+    "Hunter x Hunter",
+    "Hunter x Hunter"
+   ],
+   "steins_gate": [
+    "Steins;Gate",
+    "Steins;Gate"
+   ],
+   "hyouka": [
+    "Hyouka",
+    "Hyouka"
+   ],
+   "aot": [
+    "Attack on Titan",
+    "Attack on Titan"
+   ],
+   "free": [
+    "Free!",
+    "Free!"
+   ],
+   "silver_spoon": [
+    "Silver Spoon",
+    "Silver Spoon"
+   ],
+   "fate_ubw": [
+    "Fate/stay night: Unlimited Blade Works",
+    "Unlimited Blade Works"
+   ],
+   "haikyuu": [
+    "Haikyu!!",
+    "Haikyu"
+   ],
+   "parasyte": [
+    "Parasyte -the maxim-",
+    "Parasyte"
+   ],
+   "ping_pong": [
+    "Ping Pong the Animation",
+    "Ping Pong"
+   ],
+   "shirobako": [
+    "Shirobako",
+    "Shirobako"
+   ],
+   "your_lie_april": [
+    "Your Lie in April",
+    "Your Lie in April"
+   ],
+   "all_out": [
+    "All Out!!",
+    "All Out!!"
+   ],
+   "march_lion": [
+    "March Comes In Like a Lion",
+    "March Lion"
+   ],
+   "mha": [
+    "My Hero Academia",
+    "My Hero Academia"
+   ],
+   "mob_psycho": [
+    "Mob Psycho 100",
+    "Mob Psycho"
+   ],
+   "your_name": [
+    "Your Name",
+    "Your Name"
+   ],
+   "black_clover": [
+    "Black Clover",
+    "Black Clover"
+   ],
+   "fate_hf": [
+    "Fate/stay night: Heaven's Feel",
+    "Heaven's Feel"
+   ],
+   "kakegurui": [
+    "Kakegurui",
+    "Kakegurui"
+   ],
+   "land_lustrous": [
+    "Land of the Lustrous",
+    "Land of the Lustrous"
+   ],
+   "made_in_abyss": [
+    "Made in Abyss",
+    "Made in Abyss"
+   ],
+   "cells_at_work": [
+    "Cells at Work!",
+    "Cells at Work"
+   ],
+   "golden_kamuy": [
+    "Golden Kamuy",
+    "Golden Kamuy"
+   ],
+   "sora_yori": [
+    "A Place Further Than the Universe",
+    "A Place Further Than the Universe"
+   ],
+   "yuru_camp": [
+    "Laid-Back Camp",
+    "Laid-Back Camp"
+   ],
+   "demon_slayer": [
+    "Demon Slayer",
+    "Demon Slayer"
+   ],
+   "dr_stone": [
+    "Dr. Stone",
+    "Dr. Stone"
+   ],
+   "fate_babylonia": [
+    "Fate/Grand Order: Babylonia",
+    "Babylonia"
+   ],
+   "kaguya": [
+    "Kaguya-sama: Love Is War",
+    "Kaguya-sama"
+   ],
+   "weathering": [
+    "Weathering With You",
+    "Weathering With You"
+   ],
+   "eizouken": [
+    "Keep Your Hands Off Eizouken!",
+    "Eizouken"
+   ],
+   "jjk": [
+    "Jujutsu Kaisen",
+    "Jujutsu Kaisen"
+   ],
+   "odd_taxi": [
+    "Odd Taxi",
+    "Odd Taxi"
+   ],
+   "bocchi": [
+    "Bocchi the Rock!",
+    "Bocchi"
+   ],
+   "call_of_the_night": [
+    "Call of the Night",
+    "Call of the Night"
+   ],
+   "chainsaw_man": [
+    "Chainsaw Man",
+    "Chainsaw Man"
+   ],
+   "spy_family": [
+    "Spy x Family",
+    "Spy x Family"
+   ],
+   "frieren": [
+    "Frieren: Beyond Journey's End",
+    "Frieren"
+   ],
+   "oshi_no_ko": [
+    "Oshi no Ko",
+    "Oshi no Ko"
+   ],
+   "dandadan": [
+    "Dandadan",
+    "Dandadan"
+   ],
+   "dungeon_meshi": [
+    "Delicious in Dungeon",
+    "Dungeon Meshi"
+   ]
+  },
+  "knows": {
+   "rowan": [
+    "pokemon",
+    "digimon_adventure",
+    "dbz",
+    "naruto",
+    "one_piece",
+    "death_note",
+    "fmab",
+    "aot",
+    "hxh",
+    "chainsaw_man"
+   ],
+   "inya": [
+    "evangelion",
+    "bebop",
+    "sailor_moon",
+    "pokemon",
+    "digimon_adventure",
+    "cardcaptor_sakura",
+    "naruto",
+    "one_piece",
+    "hxh",
+    "fate_ubw",
+    "mha",
+    "demon_slayer",
+    "jjk",
+    "spy_family",
+    "chainsaw_man",
+    "made_in_abyss",
+    "frieren"
+   ],
+   "lilia": [
+    "yakitate"
+   ],
+   "willas": [
+    "dbz",
+    "one_piece",
+    "aot"
+   ],
+   "ashton": [
+    "sailor_moon",
+    "ouran",
+    "kaguya",
+    "code_geass"
+   ],
+   "baylee": [
+    "silver_spoon"
+   ],
+   "jessica": [
+    "totoro",
+    "kiki",
+    "howl",
+    "spy_family"
+   ],
+   "georgie": [
+    "pokemon",
+    "hikaru_no_go",
+    "frieren",
+    "dungeon_meshi",
+    "spy_family"
+   ],
+   "livvie": [
+    "pokemon",
+    "dr_stone"
+   ],
+   "marit": [
+    "moomin",
+    "sailor_moon"
+   ],
+   "nathan": [
+    "dbz",
+    "naruto",
+    "one_piece",
+    "bleach",
+    "pokemon",
+    "digimon_adventure",
+    "aot",
+    "hxh",
+    "mha",
+    "demon_slayer",
+    "jjk",
+    "black_clover",
+    "mob_psycho",
+    "chainsaw_man",
+    "parasyte",
+    "dandadan"
+   ],
+   "rana": [
+    "death_note",
+    "march_lion"
+   ],
+   "teobalt": [
+    "pokemon",
+    "spy_family",
+    "digimon_adventure"
+   ],
+   "viktor": [
+    "monster",
+    "paranoia_agent",
+    "perfect_blue",
+    "higurashi",
+    "golden_kamuy",
+    "made_in_abyss"
+   ],
+   "noor": [
+    "death_note",
+    "fma"
+   ],
+   "pippa": [
+    "pokemon",
+    "haikyuu",
+    "one_piece"
+   ],
+   "sunny": [
+    "free",
+    "haikyuu"
+   ],
+   "tomi": [
+    "kaiji",
+    "kakegurui",
+    "one_piece",
+    "hxh"
+   ],
+   "gideon": [
+    "death_note",
+    "code_geass",
+    "kaguya"
+   ],
+   "brant": [
+    "dbz",
+    "naruto"
+   ],
+   "dom": [
+    "hikaru_no_go",
+    "march_lion",
+    "death_note"
+   ],
+   "saoirse": [
+    "one_piece",
+    "bebop"
+   ],
+   "kenji": [
+    "pokemon",
+    "dbz",
+    "naruto",
+    "one_piece",
+    "hxh",
+    "death_note",
+    "fmab",
+    "hikaru_no_go",
+    "steins_gate",
+    "aot"
+   ],
+   "octavia": [
+    "kaguya",
+    "your_lie_april"
+   ],
+   "bex": [
+    "astro_boy",
+    "ashita_no_joe",
+    "rose_versailles",
+    "voltes_v",
+    "captain_tsubasa",
+    "laputa",
+    "totoro",
+    "kiki",
+    "dbz",
+    "moomin",
+    "sailor_moon",
+    "nausicaa",
+    "ghost_in_the_shell",
+    "evangelion",
+    "detective_conan",
+    "princess_mononoke",
+    "perfect_blue",
+    "utena",
+    "pokemon",
+    "trigun",
+    "bebop",
+    "lain",
+    "cardcaptor_sakura",
+    "digimon_adventure",
+    "one_piece",
+    "hajime_no_ippo",
+    "digimon_tamers",
+    "hikaru_no_go",
+    "spirited_away",
+    "haibane",
+    "naruto",
+    "princess_tutu",
+    "planetes",
+    "fma",
+    "bleach",
+    "monster",
+    "paranoia_agent",
+    "yakitate",
+    "howl",
+    "read_or_die",
+    "mushishi",
+    "ouran",
+    "death_note",
+    "code_geass",
+    "higurashi",
+    "mononoke_2007",
+    "dennou_coil",
+    "five_cm",
+    "clannad",
+    "kaiji",
+    "gurren_lagann",
+    "umineko",
+    "fmab",
+    "k_on",
+    "spice_and_wolf",
+    "logh",
+    "angel_beats",
+    "tatami_galaxy",
+    "steins_gate",
+    "fate_zero",
+    "carnival_phantasm",
+    "hxh",
+    "chihayafuru",
+    "gosick",
+    "fate_ubw",
+    "all_out",
+    "hyouka",
+    "aot",
+    "free",
+    "silver_spoon",
+    "haikyuu",
+    "parasyte",
+    "ping_pong",
+    "shirobako",
+    "mha",
+    "your_name",
+    "your_lie_april",
+    "march_lion",
+    "mob_psycho",
+    "kakegurui",
+    "black_clover",
+    "made_in_abyss",
+    "land_lustrous",
+    "cells_at_work",
+    "golden_kamuy",
+    "yuru_camp",
+    "sora_yori",
+    "kaguya",
+    "dr_stone",
+    "demon_slayer",
+    "weathering",
+    "fate_hf",
+    "fate_babylonia",
+    "eizouken",
+    "jjk",
+    "odd_taxi",
+    "call_of_the_night",
+    "spy_family",
+    "chainsaw_man",
+    "bocchi",
+    "oshi_no_ko",
+    "frieren",
+    "dungeon_meshi",
+    "dandadan",
+    "ponyo",
+    "slam_dunk"
+   ],
+   "wren": [
+    "eizouken",
+    "shirobako",
+    "mushishi",
+    "dennou_coil",
+    "land_lustrous",
+    "made_in_abyss"
+   ],
+   "felix": [
+    "paranoia_agent",
+    "perfect_blue",
+    "spirited_away",
+    "princess_mononoke",
+    "mononoke_2007",
+    "eizouken",
+    "tatami_galaxy",
+    "ping_pong",
+    "bebop",
+    "laputa",
+    "five_cm",
+    "your_name",
+    "weathering"
+   ],
+   "sammy": [
+    "code_geass",
+    "death_note",
+    "bleach"
+   ],
+   "leona": [
+    "umineko",
+    "higurashi",
+    "hyouka",
+    "detective_conan",
+    "gosick",
+    "odd_taxi"
+   ],
+   "victoria": [
+    "rose_versailles",
+    "princess_tutu",
+    "gosick"
+   ],
+   "eberhart": [
+    "fate_zero"
+   ],
+   "magnus": [
+    "detective_conan",
+    "death_note",
+    "aot",
+    "chainsaw_man"
+   ],
+   "maisie": [
+    "dr_stone",
+    "fma",
+    "fmab",
+    "gurren_lagann",
+    "planetes"
+   ],
+   "mikoto": [
+    "bocchi",
+    "clannad",
+    "angel_beats",
+    "k_on",
+    "fate_zero",
+    "fate_ubw",
+    "carnival_phantasm",
+    "cardcaptor_sakura",
+    "digimon_tamers",
+    "pokemon",
+    "spy_family",
+    "frieren",
+    "steins_gate"
+   ],
+   "fiona": [
+    "higurashi",
+    "umineko",
+    "parasyte",
+    "death_note"
+   ],
+   "freya": [
+    "golden_kamuy",
+    "moomin"
+   ],
+   "hedda": [
+    "princess_mononoke",
+    "nausicaa",
+    "dungeon_meshi"
+   ],
+   "tobias": [
+    "hajime_no_ippo",
+    "ashita_no_joe"
+   ],
+   "ed": [
+    "trigun",
+    "one_piece",
+    "made_in_abyss",
+    "hxh",
+    "bebop",
+    "yuru_camp"
+   ],
+   "eloise": [
+    "totoro",
+    "laputa",
+    "spirited_away",
+    "howl",
+    "kiki",
+    "mononoke_2007"
+   ],
+   "trixie": [
+    "nausicaa",
+    "pokemon",
+    "mushishi"
+   ],
+   "dmitri": [
+    "call_of_the_night",
+    "mushishi",
+    "lain",
+    "ghost_in_the_shell"
+   ],
+   "rafa": [
+    "dungeon_meshi",
+    "yakitate",
+    "one_piece",
+    "spirited_away"
+   ],
+   "cas": [
+    "haikyuu",
+    "chihayafuru",
+    "captain_tsubasa"
+   ],
+   "junho": [
+    "shirobako",
+    "eizouken",
+    "hyouka"
+   ],
+   "anni": [
+    "spy_family",
+    "detective_conan"
+   ],
+   "lucas": [
+    "pokemon"
+   ],
+   "tariq": [
+    "hyouka",
+    "read_or_die",
+    "fma",
+    "gosick"
+   ],
+   "sebastian": [
+    "logh",
+    "code_geass",
+    "kaguya"
+   ],
+   "imara": [
+    "spice_and_wolf"
+   ],
+   "tavita": [
+    "one_piece",
+    "all_out"
+   ],
+   "pilar": [
+    "spy_family",
+    "kaguya",
+    "oshi_no_ko"
+   ],
+   "thandi": [
+    "detective_conan"
+   ],
+   "keoni": [
+    "ponyo",
+    "one_piece"
+   ],
+   "shirin": [
+    "slam_dunk"
+   ],
+   "baraka": [
+    "bebop",
+    "trigun",
+    "cells_at_work"
+   ],
+   "cati": [
+    "kiki",
+    "captain_tsubasa"
+   ],
+   "gani": [
+    "voltes_v",
+    "shirobako",
+    "ghost_in_the_shell"
+   ],
+   "branden": [
+    "pokemon",
+    "black_clover",
+    "dr_stone"
+   ]
+  }
+ }
 }

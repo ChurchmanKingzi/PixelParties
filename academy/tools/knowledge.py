@@ -9,6 +9,8 @@
 #      { "facts":   { "<key>": { "who": id, "cat": kategorie, "text": "englischer Satz", "deep": bool } },   # neue Fakten
 #        "sources": [ { "key", "scene", "file", "day", "from", "to", "how", "learner", "cond", "note" } ],      # wo thematisiert
 #        "rel":     [ { "a", "b", "delta", "why", "scene", "file", "day", "cond" } ] }                       # Haltungsänderungen
+#   3. Anime (Bex' Referenzen, src/08-anime.js): Katalog cast.ANIME (Schlüssel → name, short, year, about) und je Figur cast.CAST.<id>.anime
+#      (Liste der Serien, die sie kennt) → STORY.anime = { cat: { key: [name, short] }, knows: { id: [keys] } }; ohne Bibel aus data/knowledge.json.
 # Kategorien: trait like dislike fear want secret habit deck history family skill hobby tic body opinion plan event relation about_rowan
 import json, os, re, sys, glob
 os.chdir(os.path.dirname(os.path.abspath(__file__)) + '/..')
@@ -78,20 +80,33 @@ def american(facts):
     sys.path.insert(0, 'tools'); import us_spelling
     for v in facts.values(): v['text'] = us_spelling.conv_text(v['text'])
 
-def write(facts, rel, events):
+def anime():
+    # Bex' Anime-Referenzen: Katalog und wer welche Serie kennt (Laufzeit: STORY.anime, src/08-anime.js)
+    if not os.path.exists('pa-data.json'):
+        try: return json.load(open('data/knowledge.json', encoding='utf-8')).get('anime') or {'cat': {}, 'knows': {}}
+        except Exception: return {'cat': {}, 'knows': {}}
+    d = json.load(open('pa-data.json', encoding='utf-8')); A = d['cast'].get('ANIME') or {}
+    sys.path.insert(0, 'tools'); import us_spelling
+    cat = {k: [us_spelling.conv_text(v.get('name', k)), us_spelling.conv_text(v.get('short') or v.get('name', k))] for k, v in A.items()}
+    knows = {{'okonkwo': 'vicar'}.get(cid, cid): [x for x in (c.get('anime') or []) if x in A] for cid, c in d['cast']['CAST'].items() if c.get('anime')}
+    return {'cat': cat, 'knows': knows}
+
+def write(facts, rel, events, an=None):
     os.makedirs('data', exist_ok=True)
-    json.dump({'facts': facts, 'relBase': rel, 'relEvents': events}, open('data/knowledge.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    json.dump({'facts': facts, 'relBase': rel, 'relEvents': events, 'anime': an or {'cat': {}, 'knows': {}}}, open('data/knowledge.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     # Geheimnisse (secret) nur als Schlüssel ausliefern, nicht im Klartext (sie stehen nie im People-Fenster)
     slim = {k: [v['who'], v['cat'], '' if v['cat'] == 'secret' else v['text'], 1 if v['deep'] else 0] for k, v in facts.items()}
     rb = {k: [v['v'], v['from']] for k, v in rel.items() if v['v']}
     js = ('<script>/* 07-knowledge.js */\n// ERZEUGT von tools/knowledge.py aus der Bibel und data/knowledge/*.json – nicht von Hand ändern.\n'
           '// STORY.facts[key] = [figur, kategorie, text, tief]; STORY.relBase["a>b"] = [haltung, ab Tag]. Helfer: 05-helpers.js (LEARN, TELL, FEEL …).\n'
           'STORY.facts = ' + json.dumps(slim, ensure_ascii=False, separators=(',', ':')) + ';\n'
-          'STORY.relBase = ' + json.dumps(rb, ensure_ascii=False, separators=(',', ':')) + ';\n</script>\n')
+          'STORY.relBase = ' + json.dumps(rb, ensure_ascii=False, separators=(',', ':')) + ';\n'
+          'STORY.anime = ' + json.dumps(an or {'cat': {}, 'knows': {}}, ensure_ascii=False, separators=(',', ':')) + ';\n</script>\n')
     open('src/07-knowledge.js', 'w', encoding='utf-8').write(js)
 
 if __name__ == '__main__':
-    facts, rel = base(); events, unknown = merge(facts, rel); american(facts); write(facts, rel, events)
+    an = anime(); facts, rel = base(); events, unknown = merge(facts, rel); american(facts); write(facts, rel, events, an)
     n_src = sum(len(v['sources']) for v in facts.values()); n_cov = sum(1 for v in facts.values() if v['sources'])
+    print(f'Anime: {len(an["cat"])} Serien, {len(an["knows"])} Figuren mit Wissen')
     print(f'{len(facts)} Fakten ({n_cov} mit Fundstelle, {n_src} Fundstellen), {len(rel)} Grundhaltungen, {len(events)} Haltungsänderungen')
     if unknown: print('Unbekannte Schlüssel in Fundstellen:', len(unknown), unknown[:20])
