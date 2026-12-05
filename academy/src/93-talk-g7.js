@@ -672,7 +672,7 @@ scene("talk_hana_town", {
         LEARN("hana_like_3"),
         AFF("hana", -1, "Asked about her playing days")] },
       { text: "\"Who's winning?\"", steps: [ME("\"Who's winning?\""),
-        { say: "hana", text: "\"The boy at table three, for two more turns. He has not seen the trigger on his opponent's hero.\" A pause. \"Do not tell him. That is also different.\"" },
+        { say: "hana", text: "\"The boy at table three, for two more turns. He has not seen the trigger on his opponent's Hero.\" A pause. \"Do not tell him. That is also different.\"" },
         { choice: [
           { text: "\"Will Mika call it?\"", steps: [ME("\"Will Mika call it?\""), { say: "hana", text: "\"Only once he has missed it. Not before. Nor would I.\"" }] },
           { text: "\"Couldn't you just give him a hint? It's only a Saturday game.\"", steps: [ME("\"Couldn't you just give him a hint? It's only a Saturday game.\""), { say: "hana", text: "\"Only.\" A breath. \"There is no 'only' at a table, Mr. Vance. Not even on Saturdays.\"" }, AFF("hana", -1, "Wanted me to hint to a player")] }] }] },
@@ -2110,7 +2110,7 @@ scene("talk_mika_classes", {
   steps: [
     ...HEAD("mika", "talk_mika_classes", MEET.mika),
     { say: "mika", text: "\"Classes started up the hill. You can tell. Kids come in at lunch and ask for cards by what they do, not what they're called. Like somebody just told them it's all a resource.\"" },
-    { say: "mika", text: "\"You hold your deck box like there's a hero in it you're worried about. Don't worry. I won't ask which.\"" },
+    { say: "mika", text: "\"You hold your deck box like there's a Hero in it you're worried about. Don't worry. I won't ask which.\"" },
     { choice: [
       { text: "\"Is it that obvious?\"", steps: [ME("\"Is it that obvious?\""),
         { say: "mika", text: "\"Only from the stool.\" A slow, sleepy smile. \"The stool's the best seat in town.\"" },

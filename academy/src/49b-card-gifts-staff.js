@@ -30,10 +30,10 @@ G("willas", {
   },
   key: {
     "Phoenix Tackle": "\"Phoenix Tackle! Big hit, and it hits you back. That's the honest way to play, that. Most people don't get it.\"",
-    "Victory Phoenix Cannon": "\"The Cannon! Fire it off, chain a spell straight after, and it kicks me back for it. That's the whole plan. Good choice, that.\"",
+    "Victory Phoenix Cannon": "\"The Cannon! Fire it off, chain a Spell straight after, and it kicks me back for it. That's the whole plan. Good choice, that.\"",
     "Destruction Magic": "\"Destruction Magic. The whole deck stands on it. You can't have too many — well, you can, but I've never found out.\"",
     "Golden Ankh": "\"An Ankh.\" He turns it over, quieter. \"Brings one of mine back for a turn. One more swing before they drop again. That's all I ever need. Ta.\"",
-    "Alchemy": "\"Alchemy. Not glamorous. Keeps the potions coming.\" A shrug that isn't really one. \"Cheers. I'll use it, promise.\""
+    "Alchemy": "\"Alchemy. Not glamorous. Keeps the Potions coming.\" A shrug that isn't really one. \"Cheers. I'll use it, promise.\""
   },
   hero: {
     "Ida, the Adept of Destruction": "\"Ida.\" A grudging grin. \"One target, and nothing in the world stops it landing. Yeah. I know why you picked that one for me. Cheeky.\"",
@@ -60,7 +60,7 @@ G("dom", {
   },
   hero: {
     "Kasperov, the King of Kings [B]": "\"Kasperov. Castled by turn four, always. You know my openings, then.\"",
-    "Junshi, the Tactical Genius": "\"Junshi. He acts out of turn whenever a creature dies. I approve of a hero who is never idle.\"",
+    "Junshi, the Tactical Genius": "\"Junshi. He acts out of turn whenever a Creature dies. I approve of a Hero who is never idle.\"",
     "Tharx, the Never-Losing General": "\"Tharx, the Never-Losing General.\" Dryly: \"An optimistic name. Accurate, in my sample.\""
   },
   rarity: {
@@ -78,7 +78,7 @@ G("kenji", {
     top: [ "\"I've opened about four thousand packs and never seen one of these in person.\" It goes into his breast pocket, not the deck. \"I'm not playing it. I'm just... having it. GG, Rowan.\"" ]
   },
   key: {
-    "Mysterious Core": "\"Core! Three artifacts straight to the bin on turn one, and everything else counts them. You get it, right? You get the deck.\"",
+    "Mysterious Core": "\"Core! Three Artifacts straight to the bin on turn one, and everything else counts them. You get it, right? You get the deck.\"",
     "Future Tech Laser Cannon": "\"Laser Cannon. Costs a fortune until it costs nothing. A fourth copy changes the curve. I ran the numbers. Thank you.\"",
     "Blueprints": "\"Blueprints. Fetch the copy that's already in the discard. Small card. Wins games nobody writes up.\"",
     "Future Tech Escape Device": "\"Escape Device. Five in the bin and nothing cheap gets through. I've never had five. Now I might.\""
@@ -144,7 +144,7 @@ G("rox", {
     top: [ "\"Hey.\" She says it very quietly, which is how you know it matters. \"That's a big thing to give somebody. I'll look after it. Same as I look after my players.\"" ]
   },
   key: {
-    "Muscle Training": "\"Muscle Training! A free attack that fetches a Fighting and sticks it on. That's leg day in a card. Again!\"",
+    "Muscle Training": "\"Muscle Training! A free Attack that fetches a Fighting and sticks it on. That's leg day in a card. Again!\"",
     "Toughness": "\"Toughness. You can't train talent, rookie. You can train this.\"",
     "Heavy Hit": "\"Heavy Hit. Stuns 'em. Nothing fancy, and nothing fancy needed.\"",
     "Training": "\"Training. Extra attachments every turn. Build first, swing second. Write that on your hand.\""
@@ -152,7 +152,7 @@ G("rox", {
   hero: {
     "Arnold, the Maximum Lotl": "\"Arnold! Every Ability makes him bigger. My kind of axolotl.\"",
     "Alex, Trainer of Heroes": "\"Alex, Trainer of Heroes. Hands his spares to his teammates. Best coach on the board, after me.\"",
-    "Ghuanjun, the Undead Martial Artist": "\"Ghuanjun. Three different attacks in one turn. That's a combination, rookie. Jab, jab, cross.\""
+    "Ghuanjun, the Undead Martial Artist": "\"Ghuanjun. Three different Attacks in one turn. That's a combination, rookie. Jab, jab, cross.\""
   }
 });
 
@@ -170,13 +170,13 @@ G("octavia", {
   key: {
     "The Seventh Circle of Hell": "\"The Seventh Circle. You hurt yourself on your own turn, then it leaves on mine and I collect. People call it cruel. I call it accurate.\"",
     "The Fifth Circle of Hell": "\"The Fifth. It doubles the next hit. A very good card about timing. Thank you.\"",
-    "The Sixth Circle of Hell": "\"The Sixth. It borrows your hero for a turn.\" Very dry: \"People do not usually volunteer to supply it.\"",
+    "The Sixth Circle of Hell": "\"The Sixth. It borrows your Hero for a turn.\" Very dry: \"People do not usually volunteer to supply it.\"",
     "Cataclysm": "\"Cataclysm. Everything goes, mine included, and every Circle pays out on the way. The whole deck is costed around the turn this lands.\""
   },
   hero: {
     "Dante, the Wanderer of Hell": "\"Dante.\" A small, involuntary pause. \"He walks you down, one circle at a time. I built the whole machine for him. Thank you.\"",
     "Feral, the Fortress Breaker": "\"Feral. A hit for every Area played. She does the arithmetic loudly.\"",
-    "Madame Guillotine, the Great Equalizer": "\"Madame Guillotine. Every action you take on your own turn costs you something. I like a hero who believes in consequences.\""
+    "Madame Guillotine, the Great Equalizer": "\"Madame Guillotine. Every action you take on your own turn costs you something. I like a Hero who believes in consequences.\""
   }
 });
 
@@ -191,14 +191,14 @@ G("sebastian", {
   },
   key: {
     "Diplomacy": "\"Diplomacy. Nobody fights. Things simply change sides, and everyone is better off. Mostly me.\"",
-    "Plant Golem": "\"A Plant Golem. Your hero stops, and nobody is harmed. It's very civilized.\"",
-    "Golden Apple": "\"Golden Apple. One borrows a hero for a turn. It's an offer, not a threat.\"",
+    "Plant Golem": "\"A Plant Golem. Your Hero stops, and nobody is harmed. It's very civilized.\"",
+    "Golden Apple": "\"Golden Apple. One borrows a Hero for a turn. It's an offer, not a threat.\"",
     "Capture": "\"Capture. Permanent. I prefer arrangements that last.\""
   },
   hero: {
     "Von Pixmarck, the Iron Chancellor": "\"Von Pixmarck.\" A pleased little sound. \"Diplomacy at level two from the first turn. A statesman ought to start ahead.\"",
     "George, the Mad Tyrant King": "\"George. Recruits at half price, twice a turn. Mad, they say. I'd say efficient.\"",
-    "Nero Zira, the Mastermind": "\"Nero Zira grows with every creature that crosses the table. Patience, rewarded.\""
+    "Nero Zira, the Mastermind": "\"Nero Zira grows with every Creature that crosses the table. Patience, rewarded.\""
   }
 });
 
@@ -220,7 +220,7 @@ G("imara", {
   hero: {
     "Krates, the Smartass": "\"Krates, the Smartass. Every search you make, I take a cut. Somebody has to keep the books.\"",
     "Koperniko, the Stargazer": "\"Koperniko. Two where one was offered. She makes every search balance in my favor.\"",
-    "Kassaran, Seer of Everything": "\"Kassaran names three cards before the game. I like a hero who writes things down in advance.\""
+    "Kassaran, Seer of Everything": "\"Kassaran names three cards before the game. I like a Hero who writes things down in advance.\""
   }
 });
 
@@ -304,10 +304,10 @@ G("bex", {
     "Mischief Militia - Thaw Blader": "\"A Thaw Blader! Freeze them, smash them, thaw them, smash them again. Deep, right? Not deep. Brilliant.\"",
     "Mischief Militia - Bear Rider": "\"Bear Rider! Free when enough stuff is frozen, and I make sure enough stuff is frozen. Snowball fight with a body count, babe.\"",
     "Mischief Invasion": "\"Mischief Invasion. One Militia for every frozen target. I had seven once. Chat lost its mind.\"",
-    "Mischief Militia - Chilly Wizard": "\"Chilly Wizard! Goes on anybody's hero, yours included. It's gossip in card form.\""
+    "Mischief Militia - Chilly Wizard": "\"Chilly Wizard! Goes on anybody's Hero, yours included. It's gossip in card form.\""
   },
   hero: {
-    "Klaus, the Cult Leader": "\"Klaus! Every Decay spell, he drops a little friend in for free. Cult leader. Total sweetheart.\"",
+    "Klaus, the Cult Leader": "\"Klaus! Every Decay Spell, he drops a little friend in for free. Cult leader. Total sweetheart.\"",
     "Silent Water Mizune": "\"Mizune. The quiet one. Every deck needs a quiet one, and mine's her.\"",
     "Rafflesia, the Poison Princess": "\"Rafflesia! People think she's in there for the looks. She's in there for the looks AND the poison.\""
   }
@@ -331,7 +331,7 @@ G("wren", {
   hero: {
     "Tri Fecta, the Puppet Master": "\"Tri Fecta. Three puppets and one life between them. When the last one goes, he goes. I think about that a lot.\"",
     "Omikron, the Faceless Illusionist": "\"Omikron. Copies anything, a turn late, with one health. Like a sketch of the real thing. Thank you.\"",
-    "Kohta, the Silent Observer": "\"Kohta. He just watches, and things happen twice. My favorite kind of hero to design around.\""
+    "Kohta, the Silent Observer": "\"Kohta. He just watches, and things happen twice. My favorite kind of Hero to design around.\""
   },
   rarity: {
     "stained|Tri Ad, the Puppet Mistress": "\"Oh.\" No hum at all. She holds it to the lamp and the colored light lies across her hands. \"She looks like she's about to move. Thank you. I'm not going to draw anything else today.\""
@@ -399,7 +399,7 @@ G("lucas", {
   hero: {
     "Xiong, the Bamboo Guardian": "\"Xiong.\" Something unguarded crosses his face. \"Everybody thinks he's my favorite because he's the deck. He's my favorite because he gets back up.\"",
     "Cute Nerd Magenta": "\"Magenta keeps the discard pile stocked for him. A quiet job. Somebody has to do it.\"",
-    "Nicolas, the Hidden Alchemist": "\"Nicolas. He adds the potions and never makes a fuss. Thank you.\""
+    "Nicolas, the Hidden Alchemist": "\"Nicolas. He adds the Potions and never makes a fuss. Thank you.\""
   }
 });
 
@@ -420,7 +420,7 @@ G("tariq", {
   },
   hero: {
     "Champion, the Stormbringer": "\"Champion! Discard five, draw five, and you have to as well. Chaos with a filing system.\"",
-    "Johanna, Crusader of Light": "\"Johanna keeps everybody clean of statuses. The archive's dust sheets, in hero form.\"",
+    "Johanna, Crusader of Light": "\"Johanna keeps everybody clean of statuses. The archive's dust sheets, in Hero form.\"",
     "Cute Nerd Magenta": "\"Magenta. Sends exactly the right card to the pile. A fellow archivist.\""
   }
 });
@@ -481,8 +481,8 @@ G("zeynep", {
   key: {
     "Idej Projection": "\"A Projection. One hit canceled, however small. A thing should be either correct or dead. This keeps it correct.\"",
     "Idej Projector": "\"The Projector. It puts a Projection back where it belongs. Like a correction, but on time.\"",
-    "Idej Sword - Muras": "\"Muras. Nobunakin's first attack becomes an extra Action. Twice a turn, fast, and by the book.\"",
-    "Idej Sword - Kogarasu": "\"Kogarasu. For Daiyo, every spell a little lighter. Thank you.\""
+    "Idej Sword - Muras": "\"Muras. Nobunakin's first Attack becomes an extra Action. Twice a turn, fast, and by the book.\"",
+    "Idej Sword - Kogarasu": "\"Kogarasu. For Daiyo, every Spell a little lighter. Thank you.\""
   },
   hero: {
     "Idej Lord Daiyo": "\"Daiyo. Three Projections before the first draw. The lord who is ready.\"",
@@ -507,7 +507,7 @@ G("shirin", {
   },
   hero: {
     "Great Detective Doq": "\"Doq! He guesses what's in your hand, and he's usually right. Most hands are more predictable than people think.\"",
-    "Timeless King Zi": "\"Zi makes you choose which spell hits you. That's pedagogy.\"",
+    "Timeless King Zi": "\"Zi makes you choose which Spell hits you. That's pedagogy.\"",
     "Friedhelm, the Misled Avenger": "\"Friedhelm plays straight out of the deck. One thing a turn, always the right thing. I wish I were Friedhelm.\""
   }
 });
@@ -522,8 +522,8 @@ G("baraka", {
     top: [ "\"Hm.\" He's quiet so long you wonder if he's fallen asleep. He hasn't. \"Thank you. Some things you don't get twice. I know that one.\"" ]
   },
   key: {
-    "Greatmaw Shark": "\"A Greatmaw. It eats one and the hero hits harder. Sharks keep moving or they sink.\"",
-    "Infected Greatmaw": "\"Infected Greatmaw. Bites for a hero's whole Attack. Patient animal.\"",
+    "Greatmaw Shark": "\"A Greatmaw. It eats one and the Hero hits harder. Sharks keep moving or they sink.\"",
+    "Infected Greatmaw": "\"Infected Greatmaw. Bites for a Hero's whole Attack. Patient animal.\"",
     "Greatmaw Siren": "\"The Siren. They feed on the same turn the food arrives. No waiting at the edge of the pool.\"",
     "Doctor Fester": "\"Doctor Fester.\" A slow grin. \"Bad doctor. Very bad doctor. Thank you.\""
   },
@@ -546,13 +546,13 @@ G("cati", {
   key: {
     "Paraseed": "\"A Paraseed! Kill it and it moves in with you. Signed for, no returns.\"",
     "Paraseed Greenhouse": "\"The Greenhouse. I get to re-address the parcels myself. Best card for a postie.\"",
-    "Plant Golem": "\"Plant Golem. It lands on your hero and he can't move. Like waiting for the ferry.\"",
+    "Plant Golem": "\"Plant Golem. It lands on your Hero and he can't move. Like waiting for the ferry.\"",
     "Stowaway": "\"A Stowaway! Every ferry has one. I know all their names.\""
   },
   hero: {
     "Bloom, the Maniacal Botanist": "\"Bloom. The poison gets worse for every seed you're carrying. Pack light around her.\"",
     "Pes'zet, the Plague Bringer": "\"Pes'zet adds a stack whenever something lands. Like the Saturday sack.\"",
-    "Klaus, the Cult Leader": "\"Klaus drops a little friend into the zone with every Decay spell. Free delivery.\""
+    "Klaus, the Cult Leader": "\"Klaus drops a little friend into the zone with every Decay Spell. Free delivery.\""
   }
 });
 
@@ -598,7 +598,7 @@ G("chuck", {
   hero: {
     "Cute Princess Mary": "\"Mary.\" He goes gentle. \"Smallest thing on the board, and the only reason anything comes back. I drew her for somebody once. Long time ago.\"",
     "Barker, the Monster Tamer": "\"Barker! He tamed a Hydra on a bet. I was holding his coat.\"",
-    "Kazena, the Storming Rebel": "\"Kazena. Draws you back up to seven and then tells you to stop. Wisest hero I ever drew.\""
+    "Kazena, the Storming Rebel": "\"Kazena. Draws you back up to seven and then tells you to stop. Wisest Hero I ever drew.\""
   }
 });
 
@@ -614,13 +614,13 @@ G("santangel", {
   key: {
     "Stranglehold": "\"Stranglehold. The more you are suffering, the harder it hits. A card with excellent manners.\"",
     "The Master's Plan": "\"The Master's Plan. Cancel the one card that mattered. The whole art of tempo in a single rectangle.\"",
-    "Tea": "\"Tea. My poison, your hero.\" The faintest smile. \"The most underrated card in the format.\"",
-    "Blow of the Venom Snake": "\"Venom Snake. Always the second attack of the turn, while your opponent is still answering the first.\""
+    "Tea": "\"Tea. My poison, your Hero.\" The faintest smile. \"The most underrated card in the format.\"",
+    "Blow of the Venom Snake": "\"Venom Snake. Always the second Attack of the turn, while your opponent is still answering the first.\""
   },
   hero: {
     "Reiza, the Chief Tormentor": "\"Reiza. Stun, poison, and then she acts twice. Every student who faces her calls it unfair. It is merely faster than they are.\"",
     "Zsos'Ssar, the Serpent Warlord": "\"Zsos'Ssar poisons himself to hit harder. A lesson I teach every second-year, and nobody learns.\"",
-    "Locke, the Unseen Saboteur": "\"Locke. Switches off one of your heroes every turn, quietly. My favorite colleague.\""
+    "Locke, the Unseen Saboteur": "\"Locke. Switches off one of your Heroes every turn, quietly. My favorite colleague.\""
   }
 });
 
@@ -636,12 +636,12 @@ G("hana", {
   key: {
     "Spike Trap": "\"Spike Trap. Cancels, then punishes. The clearest card in the game. No arguments at the table, ever.\"",
     "Spider Silk Bridge": "\"Spider Silk Bridge. It punishes doing nothing. Most of my students hate it, which is how I know it works.\"",
-    "Spider Avalanche": "\"Spider Avalanche. Hit the hero and everything you own pays for it. A rules question nobody asks until it is too late.\"",
+    "Spider Avalanche": "\"Spider Avalanche. Hit the Hero and everything you own pays for it. A rules question nobody asks until it is too late.\"",
     "The Master's Plan": "\"The Master's Plan. Good. Precise. Thank you, Mr. Vance.\""
   },
   hero: {
-    "Alleria, the Queen of Spiders": "\"Alleria.\" Something very like warmth. \"She tells you exactly where to hit, and it is always the wrong place. My favorite hero to teach with.\"",
-    "Fiedel, the Mercenary Mage": "\"Fiedel. Sturdy, sensible, reactions a level cheaper. The hero a judge would be.\"",
+    "Alleria, the Queen of Spiders": "\"Alleria.\" Something very like warmth. \"She tells you exactly where to hit, and it is always the wrong place. My favorite Hero to teach with.\"",
+    "Fiedel, the Mercenary Mage": "\"Fiedel. Sturdy, sensible, reactions a level cheaper. The Hero a judge would be.\"",
     "Sabrina, the Psychic Witch": "\"Sabrina. Sacrifice, trap, spring. Correctly sequenced, it's beautiful. Incorrectly, it's a penalty.\""
   }
 });
@@ -679,7 +679,7 @@ G("vivienne", {
   },
   key: {
     "Charme": "\"Charme! My whole act. Borrow, take, and then simply — take over.\" A wink. \"Professionally.\"",
-    "Love Shot": "\"Love Shot. I make your own hero hit you, and you thank me for the show. That's commentary in a card.\"",
+    "Love Shot": "\"Love Shot. I make your own Hero hit you, and you thank me for the show. That's commentary in a card.\"",
     "Fans in High Positions": "\"Fans in High Positions.\" A wry little laugh. \"Everybody needs a few. Thank you, darling.\"",
     "Live Show": "\"Live Show. I look at your hand and rearrange it while you watch. Never say 'she plays a card'. She produces it.\""
   },
@@ -774,8 +774,8 @@ G("dex", {
     "Glass of Marbles": "\"Glass of Marbles. Throw it away, draw two. Best trade in the shop.\""
   },
   hero: {
-    "Layn, Defender of Deri": "\"Layn. Makes the little guys start sturdy. A decent shopkeeper, for a hero.\"",
-    "Cute Nerd Magenta": "\"Magenta. Discards for a living. My kind of hero.\"",
+    "Layn, Defender of Deri": "\"Layn. Makes the little guys start sturdy. A decent shopkeeper, for a Hero.\"",
+    "Cute Nerd Magenta": "\"Magenta. Discards for a living. My kind of Hero.\"",
     "Alice, the Puppeteer Girl": "\"Alice counts the crowd. I count the till. Same job.\""
   }
 });
@@ -813,7 +813,7 @@ G("isolde", {
     top: [ "\"I do not know the custom here for a gift of this weight.\" She holds it in both hands. \"At home it would be answered with a promise. Then you have one. Ask me for it when you need it.\"" ]
   },
   key: {
-    "Skeleton Death Knight": "\"The Death Knight. It stops your hero until the end of your next turn. A parry that lasts.\"",
+    "Skeleton Death Knight": "\"The Death Knight. It stops your Hero until the end of your next turn. A parry that lasts.\"",
     "Loyal Bone Dog": "\"The Bone Dog.\" Something in her face softens. \"It brings back what has just fallen. Loyalty that does not stay dead. Thank you.\"",
     "Necromancy": "\"Necromancy. Nothing in my deck stays dead. It is not a trick. It is a philosophy.\"",
     "Rain of Arrows": "\"Rain of Arrows. The whole army, counted and sent. Thank you.\""
@@ -821,7 +821,7 @@ G("isolde", {
   hero: {
     "Vacarn, the Dark Goblin Necromancer": "\"Vacarn. The frailest thing on my side, and the reason it is fast. Every captain knows that feeling.\"",
     "Cute Nerd Magenta": "\"Magenta. She fills the discard pile so the dead have somewhere to rise from. Quietly indispensable.\"",
-    "Alice, the Puppeteer Girl": "\"Alice. She counts those who have stayed. I respect a hero who values those who stay.\""
+    "Alice, the Puppeteer Girl": "\"Alice. She counts those who have stayed. I respect a Hero who values those who stay.\""
   }
 });
 
@@ -835,13 +835,13 @@ G("rex", {
     top: [ "\"Bro.\" No trash talk at all, which is new. \"I've seen these on streams. I didn't think they were real.\" He holds it in both hands. \"Respect. Real respect.\"" ]
   },
   key: {
-    "Chain Lightning": "\"Chain Lightning! Three bolts, heroes first. I count to lethal, you count to sad. Ez.\"",
+    "Chain Lightning": "\"Chain Lightning! Three bolts, Heroes first. I count to lethal, you count to sad. Ez.\"",
     "Golden Ankh": "\"An Ankh. One more Sol Rym, one more Chain. You're feeding the storm, man.\"",
     "Renewable Energy": "\"Renewable Energy. Shuffles the Chains back in. Infinite lightning, basically. Thanks!\"",
     "Snow Cannon": "\"Snow Cannon. Freeze your caster, I zap. Nobody likes playing against it. I love it.\""
   },
   hero: {
-    "Sol Rym, the Thunder Djinn": "\"Sol Rym! One action a turn, and the action is lightning. Best hero in the game. Don't argue.\"",
+    "Sol Rym, the Thunder Djinn": "\"Sol Rym! One action a turn, and the action is lightning. Best Hero in the game. Don't argue.\"",
     "Fiona, the Princess of Blackport": "\"Fiona gets paid every time she gets hurt. Honestly? Relatable.\"",
     "Nicolas, the Hidden Alchemist": "\"Nicolas. Potions in the main deck. He's the guy carrying the snacks.\""
   }

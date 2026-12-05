@@ -40,6 +40,8 @@ Bugfix-Note: _alice-shared | Summons no longer stay on the board after their own
 
 Alle Kampagnentexte stehen in amerikanischer Schreibweise (color, apologize, center, gray …), außer in der Rede von Figuren mit ausdrücklich britischem Akzent (derzeit nur Maisie). Prüfen/nachziehen: `python3 academy/tools/us_spelling.py --dry`.
 
+Kartentypen werden in Kampagnentexten immer großgeschrieben, wenn die Spielkarten gemeint sind: Hero/Heroes, Creature(s), Spell(s), Artifact(s), Ability/Abilities, Potion(s), Attack(s) (als Kartentyp; das Verb „attack“ bleibt klein). Nicht gemeint sind z. B. der Held eines Films oder eine „sea creature“.
+
 ## Grafik-Regel: Jede Animation und jedes Highlight ist Pixelart
 
 Alles, was neu gezeichnet oder animiert wird (Karten-Flüge, Effekte, Zielmarkierungen, Highlights, Symbole), muss **Pixelart** sein – kein weicher Look:

@@ -1011,7 +1011,7 @@ scene("post_inya", {
     { text: "She does not get far. On the bench by the galley the cards are still laid out under the coffee cup, and Inya stops and looks at the board for a long time. Her last bunny is still on it." },
     { say: "inya", text: "\"I should have set off the Bomb on turn five.\"" },
     { say: "rowan", text: "\"You waited because you wanted to see whether I'd kill Bubbles. I didn't, and that was the mistake.\"" },
-    { say: "inya", text: "\"Don't be nice.\" Quick, sharp, almost cheerful. \"You attacked the Haressassins instead of the hero. They're my whole clock.\"" },
+    { say: "inya", text: "\"Don't be nice.\" Quick, sharp, almost cheerful. \"You attacked the Haressassins instead of the Hero. They're my whole clock.\"" },
     LEARN("inya_x_dont_be_nice"),
     { say: "rowan", text: "\"They were the only part of it I could actually reach.\"" },
     { text: "She takes a pencil stub out of the hoodie pocket and writes one line on the back of her hand, because the notebook is in her bag. She does not show it to you." },
@@ -1019,7 +1019,7 @@ scene("post_inya", {
     { jump: "done" },
     { label: "lost" },
     { text: "She does not get far. On the bench by the galley the cards are still laid out under the coffee cup, and Inya's bunnies are scattered across the board in an enormous, happy mess." },
-    { say: "inya", text: "\"That was *my* turn five. You kept the Bomb ticking and you didn't set it off, and it took three of your heroes down with it.\"" },
+    { say: "inya", text: "\"That was *my* turn five. You kept the Bomb ticking and you didn't set it off, and it took three of your Heroes down with it.\"" },
     { say: "rowan", text: "\"I tried to wait you out. You didn't blink.\"" },
     { say: "inya", text: "\"Rabbits turn ninety degrees at full speed.\"" },
     { text: "Pointed, and very pleased with herself." },
@@ -1415,12 +1415,12 @@ scene("deck_tomi", {
       { text: "\"A bag of binders on your hip and prices in your head. You count what everyone's holding. Gold? Wealth, Treasure Chests, a big pile?\"", hint: "From his look", steps: [
         { say: "rowan", text: "\"A bag of binders on your hip and prices in your head. You count what everyone's holding. Gold? Wealth, Treasure Chests, a big pile?\"" },
         { say: "tomi", text: "\"Ha! Right pocket, wrong direction.\" Delighted. \"I don't *pile* it, Wildcard. I take yours.\"" },
-        { say: "tomi", text: "\"Free Port. Thieving on all three heroes, Mimics, Pirates, Dirty Smugglers, and every turn your purse is a little emptier.\"" },
+        { say: "tomi", text: "\"Free Port. Thieving on all three Heroes, Mimics, Pirates, Dirty Smugglers, and every turn your purse is a little emptier.\"" },
         AFF("tomi", 1, "Nearly had it")
       ] },
       { text: "\"Is your deck as much of a business as you are? What do you run?\"", steps: [
         { say: "rowan", text: "\"Is your deck as much of a business as you are? What do you run?\"" },
-        { say: "tomi", text: "\"Free Port. Smugglers. I take your gold. Thieving on all three heroes, and then I buy with it.\"" },
+        { say: "tomi", text: "\"Free Port. Smugglers. I take your gold. Thieving on all three Heroes, and then I buy with it.\"" },
         AFF("tomi", 1, "Asked about his deck")
       ] },
       { text: "Let the cards wait for now.", steps: [
@@ -1429,7 +1429,7 @@ scene("deck_tomi", {
       ] }
     ] },
     { text: "You have stopped listening to the patter. Under your breath, quick and flat:" },
-    { say: "rowan", text: "\"…Thieving. Mimic. Deepsea Pirate. Dirty Smuggler. Golden Abomination redirects the income. Key buys the artifacts out from under you. Smuggler's Pier, so he spends it on the way past. Thieving Strikes, soft hits.\" A beat. \"Answers that cost gold can't be paid for. Gold Trap?\"" },
+    { say: "rowan", text: "\"…Thieving. Mimic. Deepsea Pirate. Dirty Smuggler. Golden Abomination redirects the income. Key buys the Artifacts out from under you. Smuggler's Pier, so he spends it on the way past. Thieving Strikes, soft hits.\" A beat. \"Answers that cost gold can't be paid for. Gold Trap?\"" },
     TELL("tomi", "rowan_x_reads_decks"),
     { say: "tomi", text: "\"Three. And you're the first person who's ever asked that without wanting to rob me.\"" },
     AFF("tomi", 1, "Understood his plan"),
@@ -1987,7 +1987,7 @@ scene("table_challenge_gideon", {
         { jump: "end_5" },
         { label: "next_6" },
         {
-          text: "The board is full of tall, patient creatures, set shoulder to shoulder, not one of them having attacked."
+          text: "The board is full of tall, patient Creatures, set shoulder to shoulder, not one of them having attacked."
         },
         { label: "end_5" },
         { text: "Your hand, you notice, has stopped shaking. It just hasn't done anything useful." },
@@ -2103,7 +2103,7 @@ scene("table_inya_vs_gideon", {
     { text: "The Guardians fall in a row." },
     { jump: "end_9" },
     { label: "next_10" },
-    { text: "The tall, patient creatures fall in a row." },
+    { text: "The tall, patient Creatures fall in a row." },
     { label: "end_9" },
     { text: "Nobody speaks." },
     { say: "gideon", text: "\"…How interesting.\"" },
@@ -2134,7 +2134,7 @@ scene("table_inya_vs_gideon", {
     { text: "It is a good attack. It is also precisely what he has been waiting for." },
     LEARN("gideon_5"),
     {
-      text: "The counter-swing lands on turn three, and the next one on turn five, and by the end the tall, patient creatures stand in a neat row across a table that holds only a few scattered rabbits."
+      text: "The counter-swing lands on turn three, and the next one on turn five, and by the end the tall, patient Creatures stand in a neat row across a table that holds only a few scattered rabbits."
     },
     { say: "gideon", text: "\"Four cases. The Spectral Tower. Do try to keep up.\"" },
     { say: "inya", text: "\"…I know what I agreed to.\"" },

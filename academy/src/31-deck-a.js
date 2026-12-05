@@ -713,7 +713,7 @@ scene("mutter_baylee", {
   steps: [
     { when: (s)=>!!s.flags["deck_known_baylee"], end: true },
     { text: "Rowan's eyes have gone somewhere a long way off. He talks to it, low and quick." },
-    { say: "rowan", text: "\"…Güldefaber, Kit, Alex. Training. Performance. Stack the Summoning Magic until one hero can call a Gigantisaur. Four Chimeras to close. Stomp each turn for every hero beside a giant. Pier keeps the hand full.\" A beat. \"Slow. Honest. Heroes sit there for turns.\"" },
+    { say: "rowan", text: "\"…Güldefaber, Kit, Alex. Training. Performance. Stack the Summoning Magic until one Hero can call a Gigantisaur. Four Chimeras to close. Stomp each turn for every Hero beside a giant. Pier keeps the hand full.\" A beat. \"Slow. Honest. Heroes sit there for turns.\"" },
     TELL("baylee", "rowan_x_reads_decks"),
     { say: "baylee", text: "\"…Yup.\" A very long pause. \"You've seen it.\"" },
     { say: "rowan", text: "\"Online. A few times. Never next to the man who plays it.\"" },
@@ -733,7 +733,7 @@ scene("post_baylee", {
     { when: (s)=>s.duels["ferry_baylee"]!=="won", jump: "lost" },
     { text: "Baylee turns his hand over, one big dinosaur at a time, and studies the board." },
     { say: "baylee", text: "\"You didn't attack at all.\"" },
-    { say: "rowan", text: "\"I waited until you'd stacked your Summoning Magic and then I killed the hero that would have called the Chimera. You never got to call it.\"" },
+    { say: "rowan", text: "\"I waited until you'd stacked your Summoning Magic and then I killed the Hero that would have called the Chimera. You never got to call it.\"" },
     { say: "baylee", text: "\"Huh.\" Slowly. \"Good animal, that one. Big. Never got out of the barn.\"" },
     { say: "rowan", text: "\"If I'd let the Chimera land I'd have lost. It's the best card in your deck.\"" },
     { say: "baylee", text: "\"Don't tell Nathan I said that. He'd put it on a T-shirt.\"" },
@@ -755,7 +755,7 @@ scene("post_baylee", {
         { say: "rowan", text: "\"You noticed.\"" },
         { say: "baylee", text: "\"Calves do it. First time on a halter. Then they forget to.\"" },
         { say: "rowan", text: "\"Did I forget to?\"" },
-        { say: "baylee", text: "\"About when you started counting my heroes.\"" }
+        { say: "baylee", text: "\"About when you started counting my Heroes.\"" }
       ] },
       { text: "\"I was hoping the cards would cover it.\"", steps: [
         { say: "rowan", text: "\"I was hoping the cards would cover it.\"" },
@@ -1118,8 +1118,8 @@ scene("deck_ed", {
   steps: [
     { when: (s)=>!!s.flags["deck_known_ed"], end: true },
     { choice: [
-      { text: "\"Cowboy hat, boots, never both feet on the ground. Horses, I'd say. Warhorse, Sun Sword, everything piled on one hero?\"", hint: "From his look", steps: [
-        { say: "rowan", text: "\"Cowboy hat, boots, never both feet on the ground. Horses, I'd say. Warhorse, Sun Sword, everything piled on one hero?\"" },
+      { text: "\"Cowboy hat, boots, never both feet on the ground. Horses, I'd say. Warhorse, Sun Sword, everything piled on one Hero?\"", hint: "From his look", steps: [
+        { say: "rowan", text: "\"Cowboy hat, boots, never both feet on the ground. Horses, I'd say. Warhorse, Sun Sword, everything piled on one Hero?\"" },
         { say: "ed", text: "\"Ha! Nope! Horses are lovely, I'd never say a word against a horse, but no.\"" },
         { say: "ed", text: "\"**MONKEES!** Two e's! Monkee Rodeo! The hat's for the *Rodeo!* Not the horse!\"" },
         { say: "rowan", text: "\"…Monkees. Right. That's — that's a better one than mine.\"" },
@@ -1138,7 +1138,7 @@ scene("deck_ed", {
     { when: ABOARD, text: "Rowan has stopped listening to the joke. His eyes are on the sea and his voice drops to a rapid undertone." },
     { when: ASHORE, text: "Rowan has stopped listening to the joke. His eyes are on nothing in particular and his voice drops to a rapid undertone." },
     { say: "rowan", text: "\"…Gold in, Monkee out. Cheeky hits, Nimble free, Resilient free. Non-Fungible pays when it comes and when it goes. Wealth. Treasure Chest. Golden Bananas.\"" },
-    { say: "rowan", text: "\"Real money goes onto Logan as Invest Counters, rolls over, deletes a hero at end of turn. Smug Coin. Bamboo Shield.\" He frowns. \"Logan's the smallest hero on the table. Freeze him and the bank stops. Right.\"" },
+    { say: "rowan", text: "\"Real money goes onto Logan as Invest Counters, rolls over, deletes a Hero at end of turn. Smug Coin. Bamboo Shield.\" He frowns. \"Logan's the smallest Hero on the table. Freeze him and the bank stops. Right.\"" },
     { say: "ed", text: "\"Did he just say freeze my banker?\" He waves a hand in front of your face, with interest. \"Rowan? Can people DO that? He's not blinking.\"" },
     TELL("ed", "rowan_x_reads_decks"),
     { say: "rowan", text: "\"Only if someone's watching the gold.\"" },
@@ -1154,7 +1154,7 @@ scene("post_ed", {
     { when: (s)=>s.duels["ferry_ed"]!=="won", jump: "lost" },
     { text: "Ed is flat on his back on the planks with his hat on his chest, grinning at the sky." },
     { say: "ed", text: "\"Whoa. I didn't see the Storm come back around. It just — kept zapping! Every turn! Is that allowed?\"" },
-    { say: "rowan", text: "\"That's the whole deck. Gathering Storm attaches to a hero and keeps hitting three of your targets at the start of every turn.\"" },
+    { say: "rowan", text: "\"That's the whole deck. Gathering Storm attaches to a Hero and keeps hitting three of your targets at the start of every turn.\"" },
     { say: "ed", text: "\"Three! Every turn! My bananas didn't stand a chance.\" He sits up. \"I gained a lot of gold, though. Did you see how much gold I gained?\"" },
     { say: "rowan", text: "\"I saw. If I hadn't destroyed Logan, that bank would have woken every Monkee at once.\"" },
     { say: "ed", text: "\"So you were scared of it! A bit! That's the nicest thing anybody's said about my deck.\"" },
@@ -1171,7 +1171,7 @@ scene("post_ed", {
     { say: "ed", text: "\"A floor AND a view! You drive a hard bargain!\"" },
     // Geschenk nach Rowans Sieg: Eds Glückskarte aus dem Hutband.
     { when: (s)=>s.duels["ferry_ed"]==="won", text: "He takes off the hat, feels round inside the band, and comes out with a card that has been folded once across the middle and flattened again, more or less." },
-    { when: (s)=>s.duels["ferry_ed"]==="won", say: "ed", text: "\"Here. Smug Coin. The card, not the money. When your hero's about to go down, it drops to one instead. Once.\" He grins. \"It's lucky. It's been in the hat since I left home.\"" },
+    { when: (s)=>s.duels["ferry_ed"]==="won", say: "ed", text: "\"Here. Smug Coin. The card, not the money. When your Hero's about to go down, it drops to one instead. Once.\" He grins. \"It's lucky. It's been in the hat since I left home.\"" },
     { when: (s)=>s.duels["ferry_ed"]==="won", ...LEARN("ed_x_lucky_card") },
     { when: (s)=>s.duels["ferry_ed"]==="won", say: "ed", text: "\"You robbed the whole bank. You should get something out of the bank.\"" },
     { when: (s)=>s.duels["ferry_ed"]==="won", choice: [
@@ -1605,7 +1605,7 @@ scene("deck_georgie", {
     ] },
     { text: "Rowan has gone very still. When he speaks it is to the middle distance, soft and fast." },
     { say: "rowan", text: "\"…Icy, Flaming, Shimmering eggs. Free, 1 HP. Worthless unless they break on your own turn. Asriel sacrifices one the turn it lands. Occultism, a hundred to anything.\"" },
-    { say: "rowan", text: "\"Or they go into Green Dragoneer. Every sacrifice-summon, Rubin fires a Destruction spell on top. Black-Thorn Dragon, and neither can be touched by spells.\"" },
+    { say: "rowan", text: "\"Or they go into Green Dragoneer. Every sacrifice-summon, Rubin fires a Destruction Spell on top. Black-Thorn Dragon, and neither can be touched by Spells.\"" },
     { say: "rowan", text: "\"Ten Summoning Magic, because nobody starts with it. Luna turns burns into cards.\" A breath. \"Tight. Never wastes a trigger.\"" },
     { say: "georgie", text: "\"You — you know the *order*.\"" },
     { text: "She has gone pink to the ears." },

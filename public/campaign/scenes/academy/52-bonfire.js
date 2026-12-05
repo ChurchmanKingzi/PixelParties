@@ -300,7 +300,7 @@ scene("bf_duels", {
         ] },
         { duel: "bf_sunny", arena: "lagerfeuer", opponent: "sunny", opponentName: "Sunny Aldane", mustWin: false,
           onWin: [
-            { text: "Her creatures shove everything on the board out of position, yours and hers, and in the chaos one of yours gets through." },
+            { text: "Her Creatures shove everything on the board out of position, yours and hers, and in the chaos one of yours gets through." },
             SAY("sunny", "\"HA! Good! Brilliant!\" She is already pulling off her boots. \"Count for me, somebody!\""),
             { text: "She does her twenty push-ups in the shallows, in the dark, while half the fire counts out loud." },
             { when: (s) => s.vars.bf_sunny_bet === 1, coins: 10, text: "Then she comes back dripping and counts ten Smug Coins into your hand, wet." },
@@ -331,7 +331,7 @@ scene("bf_duels", {
         WITNESS(ALL, "inya_x_plank_winner", "gideon_x_beat_inya_plank"),
         { flag: "bf_bet_inya" }, AFF("inya", 1, "Backed me on the plank"), AFF("tomi", 1, "Good business"), { time: 30 }] },
       { text: "Just watch the big plank.", steps: [
-        { text: "Inya wins. Then she wins again: Ed, Maisie, a third-year from Rare Hall, Nathan, and Nathan once more, six games, each one faster. Her bunnies come wide and cheap, and every removal spell her opponents spend looks wasted the moment it lands." },
+        { text: "Inya wins. Then she wins again: Ed, Maisie, a third-year from Rare Hall, Nathan, and Nathan once more, six games, each one faster. Her bunnies come wide and cheap, and every removal Spell her opponents spend looks wasted the moment it lands." },
         DECK("inya"),
         { text: "Then Inya calls into the dark beyond the fire whether anybody else dares, and [[gideon|a pale boy in white gloves]] steps out of it, sits down at the far end of the plank with his gloves on, and ends her run in eleven turns." },
         { show: "gideon" },

@@ -76,7 +76,7 @@ scene("mutter_baylee", {
     { text: "Rowan's eyes have gone to the horizon. He talks to it, low and quick." },
     {
       say: "rowan",
-      text: "\"…Güldefaber, Kit, Alex. Training. Performance. Stack the Summoning Magic until one hero can call a Gigantisaur. Four Chimeras to close. Stomp each turn for every hero beside a giant. Pier keeps the hand full.\" A beat. \"Slow. Honest. Heroes sit there for turns.\""
+      text: "\"…Güldefaber, Kit, Alex. Training. Performance. Stack the Summoning Magic until one Hero can call a Gigantisaur. Four Chimeras to close. Stomp each turn for every Hero beside a giant. Pier keeps the hand full.\" A beat. \"Slow. Honest. Heroes sit there for turns.\""
     },
     { say: "baylee", text: "\"…Yup.\" A very long pause. \"You've seen it.\"" },
     { say: "rowan", text: "\"Online. A few times. Never next to the man who plays it.\"" },
@@ -101,7 +101,7 @@ scene("deck_ed", {
     {
       choice: [
         {
-          text: "\"Cowboy hat, ranch, boots over the rail. Horses, I'd say. Warhorse, Sun Sword, everything piled on one hero?\"",
+          text: "\"Cowboy hat, ranch, boots over the rail. Horses, I'd say. Warhorse, Sun Sword, everything piled on one Hero?\"",
           goto: "opt_4",
           hint: "From his look"
         },
@@ -113,7 +113,7 @@ scene("deck_ed", {
     { label: "opt_4" },
     {
       say: "rowan",
-      text: "\"Cowboy hat, ranch, boots over the rail. Horses, I'd say. Warhorse, Sun Sword, everything piled on one hero?\""
+      text: "\"Cowboy hat, ranch, boots over the rail. Horses, I'd say. Warhorse, Sun Sword, everything piled on one Hero?\""
     },
     { say: "ed", text: "\"Ha! Nope! Horses are lovely, I'd never say a word against a horse, but no.\"" },
     { say: "ed", text: "\"**MONKEES!** Two e's! Monkee Rodeo! The hat's for the *Rodeo!* Not the horse!\"" },
@@ -147,7 +147,7 @@ scene("deck_ed", {
     },
     {
       say: "rowan",
-      text: "\"…Gold in, Monkee out. Cheeky hits, Nimble free, Resilient free. Non-Fungible pays when it comes and when it goes. Wealth. Treasure Chest. Golden Bananas. Real money goes onto Logan as Invest Counters, rolls over, deletes a hero at end of turn. Smug Coin. Bamboo Shield.\" He frowns. \"Logan's the smallest hero on the table. Freeze him and the bank stops. Right.\""
+      text: "\"…Gold in, Monkee out. Cheeky hits, Nimble free, Resilient free. Non-Fungible pays when it comes and when it goes. Wealth. Treasure Chest. Golden Bananas. Real money goes onto Logan as Invest Counters, rolls over, deletes a Hero at end of turn. Smug Coin. Bamboo Shield.\" He frowns. \"Logan's the smallest Hero on the table. Freeze him and the bank stops. Right.\""
     },
     { say: "ed", text: "\"Did he just say freeze my banker? Is that — can they do that? Is it dangerous?\"" },
     { say: "rowan", text: "\"Only if someone's watching the gold.\"" },
@@ -205,7 +205,7 @@ scene("deck_georgie", {
     { text: "Rowan has gone very still. When he speaks it is to the middle distance, soft and fast." },
     {
       say: "rowan",
-      text: "\"…Icy, Flaming, Shimmering eggs. Free, 1 HP. Worthless unless they break on your own turn. Sacrifice them into Green Dragoneer. Every sacrifice-summon, Rubin fires a Destruction spell on top. Black-Thorn Dragon, and neither can be touched by spells. Luna turns burns into cards.\" A breath. \"Tight. Never wastes a trigger.\""
+      text: "\"…Icy, Flaming, Shimmering eggs. Free, 1 HP. Worthless unless they break on your own turn. Sacrifice them into Green Dragoneer. Every sacrifice-summon, Rubin fires a Destruction Spell on top. Black-Thorn Dragon, and neither can be touched by Spells. Luna turns burns into cards.\" A breath. \"Tight. Never wastes a trigger.\""
     },
     { say: "georgie", text: "\"You — you know the *order*.\"" },
     { text: "She has gone pink to the ears." },
@@ -257,7 +257,7 @@ scene("deck_pippa", {
     { text: "Rowan is looking at the camera, but not through it. His voice comes out of the side of his mouth." },
     {
       say: "rowan",
-      text: "\"…Slimy Infestation. Cloudy, Fiery, Shadowy, Splashy, Sparky, Shiny. Every slime does its job the moment it lands. Burn something forever. Freeze. Switch off. Slime Rancher doubles it. Shadowy brings them back. Alice hits for every creature that's sat a turn. Rain of Arrows hits the whole side.\" A pause. \"Wide board that lives a turn is the entire plan.\""
+      text: "\"…Slimy Infestation. Cloudy, Fiery, Shadowy, Splashy, Sparky, Shiny. Every slime does its job the moment it lands. Burn something forever. Freeze. Switch off. Slime Rancher doubles it. Shadowy brings them back. Alice hits for every Creature that's sat a turn. Rain of Arrows hits the whole side.\" A pause. \"Wide board that lives a turn is the entire plan.\""
     },
     {
       say: "pippa",
@@ -499,7 +499,7 @@ scene("deck_tomi", {
     },
     {
       say: "tomi",
-      text: "\"Free Port. Thieving on all three heroes, Mimics, Pirates, Dirty Smugglers, and every turn your purse is a little emptier.\""
+      text: "\"Free Port. Thieving on all three Heroes, Mimics, Pirates, Dirty Smugglers, and every turn your purse is a little emptier.\""
     },
     {
       add: { aff_tomi: 1 }
@@ -510,7 +510,7 @@ scene("deck_tomi", {
     { say: "rowan", text: "\"Is your deck as much of a business as you are? What do you run?\"" },
     {
       say: "tomi",
-      text: "\"Free Port. Smugglers. I take your gold. Thieving on all three heroes, and then I buy with it.\""
+      text: "\"Free Port. Smugglers. I take your gold. Thieving on all three Heroes, and then I buy with it.\""
     },
     {
       add: { aff_tomi: 1 }
@@ -527,7 +527,7 @@ scene("deck_tomi", {
     { text: "Rowan has stopped listening to the patter. Under his breath, quick and flat:" },
     {
       say: "rowan",
-      text: "\"…Thieving. Mimic. Deepsea Pirate. Dirty Smuggler. Golden Abomination redirects the income. Key buys the artifacts out from under you. Smuggler's Pier, so he spends it on the way past. Thieving Strikes, soft hits.\" A beat. \"Answers that cost gold can't be paid for. Gold Trap?\""
+      text: "\"…Thieving. Mimic. Deepsea Pirate. Dirty Smuggler. Golden Abomination redirects the income. Key buys the Artifacts out from under you. Smuggler's Pier, so he spends it on the way past. Thieving Strikes, soft hits.\" A beat. \"Answers that cost gold can't be paid for. Gold Trap?\""
     },
     { say: "tomi", text: "\"Three. And you're the first person who's ever asked that without wanting to rob me.\"" },
     {
@@ -573,7 +573,7 @@ scene("deck_magnus", {
     { text: "Rowan's eyes go to the stylus in Magnus's hand, and stay there, and his voice comes out low and fast." },
     {
       say: "rowan",
-      text: "\"…Ferocious Tiger Kick, Blow of the Venom Snake, Whirlwind Strike. Three attacks a turn, the second and third with a bonus. Stun. Discard. Poison. First turn can't kill. Stranglehold and the Sun Sword next turn. Jump in the River keeps the one attacker alive.\" A breath. \"One hero deep. Every attack announced.\""
+      text: "\"…Ferocious Tiger Kick, Blow of the Venom Snake, Whirlwind Strike. Three Attacks a turn, the second and third with a bonus. Stun. Discard. Poison. First turn can't kill. Stranglehold and the Sun Sword next turn. Jump in the River keeps the one attacker alive.\" A breath. \"One Hero deep. Every Attack announced.\""
     },
     { say: "magnus", text: "\"You have looked at the same lists I have.\"" },
     { say: "rowan", text: "\"Everyone has. It's the best list on the ladder this week.\"" },
@@ -688,7 +688,7 @@ scene("mutter_livvie", {
     { text: "Rowan has stopped looking at her. His voice is flat and very fast." },
     {
       say: "rowan",
-      text: "\"…Crystal Well. A gift a turn. Crystals break spell levels, shuffling, hero effects, until you pay to get rid of them. Letter of Misinformations takes the best two cards. Mary draws for every gift. Slow, Magic Amber, Spreading Rumor strip the rest of the hand. Laser Volley asks for what's left.\" A breath. \"No board. Heroes like glass.\""
+      text: "\"…Crystal Well. A gift a turn. Crystals break Spell levels, shuffling, Hero effects, until you pay to get rid of them. Letter of Misinformations takes the best two cards. Mary draws for every gift. Slow, Magic Amber, Spreading Rumor strip the rest of the hand. Laser Volley asks for what's left.\" A breath. \"No board. Heroes like glass.\""
     },
     { say: "livvie", text: "\"…That's all of it.\"" },
     { text: "Her voice has gone quite small." },
@@ -715,7 +715,7 @@ scene("deck_jessica", {
     {
       choice: [
         {
-          text: "Three caskets of jewelry. Is the deck the same idea? Everything you own piled onto one hero, Sun Sword, Warhorse?",
+          text: "Three caskets of jewelry. Is the deck the same idea? Everything you own piled onto one Hero, Sun Sword, Warhorse?",
           goto: "opt_4",
           hint: "From her caskets"
         },
@@ -727,7 +727,7 @@ scene("deck_jessica", {
     { label: "opt_4" },
     {
       say: "rowan",
-      text: "\"Three caskets of jewelry. Is the deck the same idea? Everything you own piled onto one hero, Sun Sword, Warhorse?\""
+      text: "\"Three caskets of jewelry. Is the deck the same idea? Everything you own piled onto one Hero, Sun Sword, Warhorse?\""
     },
     { say: "jessica", text: "\"How lovely.\"" },
     { text: "The most gracious tilt of the head." },
@@ -745,7 +745,7 @@ scene("deck_jessica", {
     { say: "rowan", text: "\"What do you play, Jessica? I'd love to hear what a person with your taste builds.\"" },
     {
       say: "jessica",
-      text: "\"Dowry. It is, I am told, an acquired taste: gold, artifacts, and a great deal of patience.\""
+      text: "\"Dowry. It is, I am told, an acquired taste: gold, Artifacts, and a great deal of patience.\""
     },
     {
       add: { aff_jessica: 1 }
@@ -762,9 +762,9 @@ scene("deck_jessica", {
     { text: "Rowan's gaze drifts to the nearest casket, and goes through it." },
     {
       say: "rowan",
-      text: "\"…Wealth. Treasure Chest. Mimic. A gold pile nobody else has. Sun Sword, Warhorse, the Vampiric Sword when it comes. All on Boris. Heavy Hit stuns, Quick Attack swings again, heals off the damage. Golden Apple borrows a hero of mine.\" A pause. \"Everything she paid for sits on one hero. Freeze him, stun him — the whole dowry sits.\""
+      text: "\"…Wealth. Treasure Chest. Mimic. A gold pile nobody else has. Sun Sword, Warhorse, the Vampiric Sword when it comes. All on Boris. Heavy Hit stuns, Quick Attack swings again, heals off the damage. Golden Apple borrows a Hero of mine.\" A pause. \"Everything she paid for sits on one Hero. Freeze him, stun him — the whole dowry sits.\""
     },
-    { say: "jessica", text: "\"You read the hero card.\" She says it quietly. \"Most people read the jewelry.\"" },
+    { say: "jessica", text: "\"You read the Hero card.\" She says it quietly. \"Most people read the jewelry.\"" },
     {
       run: (s,io)=>{ if (io && io.popup && !s.flags["deck_known_jessica"]) io.popup({ type: 'deck', id: "jessica" }); }
     },
@@ -894,7 +894,7 @@ scene("deck_victoria", {
     { text: "Rowan's eyes have unfocused, and for a few seconds the words come out without a face behind them." },
     {
       say: "rowan",
-      text: "\"…Moonlight Butterfly. Cute Bird, no Phoenix behind it. Rainbow's Arrow. Angelfeather Arrow, an arrow with no attack. Gems, every color. Heal. Healing Melody. Golden Apple — borrows a hero of mine. Magic Ruby. No engine. No finisher. Wins if I beat myself.\""
+      text: "\"…Moonlight Butterfly. Cute Bird, no Phoenix behind it. Rainbow's Arrow. Angelfeather Arrow, an arrow with no attack. Gems, every color. Heal. Healing Melody. Golden Apple — borrows a Hero of mine. Magic Ruby. No engine. No finisher. Wins if I beat myself.\""
     },
     { text: "He blinks. His eyes come back. He has said all of that out loud." },
     {
@@ -965,12 +965,12 @@ scene("deck_sunny", {
     { text: "Rowan's mouth moves before his voice does, low and quick." },
     {
       say: "rowan",
-      text: "\"…Pengu, Polar, Snobbit, Snowman. Skates for an extra slide. Spikeblock. Whoolmoth once every hero has a creature. Every Slippery slides into the neighboring hero each turn, and every slide does something. Ingo gets paid per slide.\" A beat. \"Middle hero falls, outer ones aren't neighbors. Right.\""
+      text: "\"…Pengu, Polar, Snobbit, Snowman. Skates for an extra slide. Spikeblock. Whoolmoth once every Hero has a creature. Every Slippery slides into the neighboring Hero each turn, and every slide does something. Ingo gets paid per slide.\" A beat. \"Middle Hero falls, outer ones aren't neighbors. Right.\""
     },
     { say: "sunny", text: "\"…Oh, he's *good*.\"" },
     { text: "She says it to the gulls." },
     { say: "sunny", text: "\"That's the whole weakness and he said it in one go. Rude.\"" },
-    { say: "rowan", text: "\"It's only a weakness if the other side finds the middle hero.\"" },
+    { say: "rowan", text: "\"It's only a weakness if the other side finds the middle Hero.\"" },
     { say: "sunny", text: "\"That's what I said. Rude *and* clever.\"" },
     { run: (s,io)=>{ if (io && io.popup && !s.flags["deck_known_sunny"]) io.popup({ type: 'deck', id: "sunny" }); } },
     { flag: "deck_known_sunny" }
@@ -1035,7 +1035,7 @@ scene("deck_marit", {
     { text: "Rowan has put one hand over his mouth. Behind it his voice is a steady, level murmur." },
     {
       say: "rowan",
-      text: "\"…Cute Bird in front. It dies, she discards two, a Phoenix comes off the deck. Cats mill three. Dog comes back out of the pile. Skull Necklace pays on the way down. Glass of Marbles. Gravedigger Slap for every differently named creature in the pile.\" A breath. \"Right. *Right.*\""
+      text: "\"…Cute Bird in front. It dies, she discards two, a Phoenix comes off the deck. Cats mill three. Dog comes back out of the pile. Skull Necklace pays on the way down. Glass of Marbles. Gravedigger Slap for every differently named Creature in the pile.\" A breath. \"Right. *Right.*\""
     },
     { say: "marit", text: "\"Is he — is he doing a *monologue?* He's doing a **monologue!** Ladies and gentlemen —\"" },
     { say: "rowan", text: "\"Sorry. Sorry. The discard pile's the engine, not the bin. That's all.\"" },
@@ -1095,7 +1095,7 @@ scene("answer_rana", {
     { text: "Rowan says nothing for a moment. Then, so low she may not be meant to hear:" },
     {
       say: "rowan",
-      text: "\"…Cybug LOCUST copies whatever you attach to my hero. LADYBUG cancels an Ability. ANTS punishes damage that doesn't kill. Bee, Centipede, Rhinoceros, Scarab. Each one waits for exactly one thing. Bakhm hits for every Surprise that fires. Paid for by deleting the matching artifact.\" A breath. \"Troop Annihilation refills them. Nobody plays it like that.\""
+      text: "\"…Cybug LOCUST copies whatever you attach to my Hero. LADYBUG cancels an Ability. ANTS punishes damage that doesn't kill. Bee, Centipede, Rhinoceros, Scarab. Each one waits for exactly one thing. Bakhm hits for every Surprise that fires. Paid for by deleting the matching Artifact.\" A breath. \"Troop Annihilation refills them. Nobody plays it like that.\""
     },
     { say: "rana", text: "\"…You read the names.\" Under her breath. \"Nobody reads the names.\"" },
     { say: "rana", text: "\"Whatever.\"" },
@@ -1142,7 +1142,7 @@ scene("deck_teobalt", {
     { say: "rowan", text: "\"What do you play, Teobalt? I'd guess it involves procedure.\"" },
     {
       say: "teobalt",
-      text: "\"Order of Tusca. Control. Hatusbal makes it impossible to shuffle, and each creature adds a clause.\""
+      text: "\"Order of Tusca. Control. Hatusbal makes it impossible to shuffle, and each Creature adds a clause.\""
     },
     { text: "A very small, very pleased pause." },
     { say: "teobalt", text: "\"Yes, that is how it sounds.\"" },
@@ -1194,7 +1194,7 @@ scene("post_baylee", {
     { say: "baylee", text: "\"You didn't attack at all.\"" },
     {
       say: "rowan",
-      text: "\"I waited until you'd stacked your Summoning Magic and then I killed the hero that would have called the Chimera. You never got to call it.\""
+      text: "\"I waited until you'd stacked your Summoning Magic and then I killed the Hero that would have called the Chimera. You never got to call it.\""
     },
     { say: "baylee", text: "\"Huh.\" Slowly. \"Good animal, that one. Big. Never got out of the barn.\"" },
     { say: "rowan", text: "\"If I'd let the Chimera land I'd have lost. It's the best card in your deck.\"" },
@@ -1234,7 +1234,7 @@ scene("post_ed", {
     },
     {
       say: "rowan",
-      text: "\"That's the whole deck. Gathering Storm attaches to a hero and keeps hitting three of your targets at the start of every turn.\""
+      text: "\"That's the whole deck. Gathering Storm attaches to a Hero and keeps hitting three of your targets at the start of every turn.\""
     },
     {
       say: "ed",
@@ -1415,7 +1415,7 @@ scene("post_sunny", {
     { say: "sunny", text: "\"Ten! No dramas! Nobody told me you'd go for the Whoolmoth first.\"" },
     {
       say: "rowan",
-      text: "\"It was the only card that could slide into three of my heroes. If it landed, I'd have lost.\""
+      text: "\"It was the only card that could slide into three of my Heroes. If it landed, I'd have lost.\""
     },
     {
       say: "sunny",
@@ -1432,7 +1432,7 @@ scene("post_sunny", {
     },
     {
       say: "rowan",
-      text: "\"I couldn't stop the Snowman, though. That froze me in position for a turn and I couldn't use the spell.\""
+      text: "\"I couldn't stop the Snowman, though. That froze me in position for a turn and I couldn't use the Spell.\""
     },
     {
       say: "sunny",
@@ -1577,7 +1577,7 @@ scene("post_livvie", {
     },
     {
       say: "livvie",
-      text: "\"The Crystal Well gave you a Crystal on turn one and you used it to break my own spell level.\""
+      text: "\"The Crystal Well gave you a Crystal on turn one and you used it to break my own Spell level.\""
     },
     { say: "rowan", text: "\"That was the whole deck: turn her own present against her.\"" },
     { say: "livvie", text: "\"Nobody does that.\"" },
@@ -1651,7 +1651,7 @@ scene("post_inya", {
     },
     {
       say: "inya",
-      text: "\"Don't be nice.\" Quick, sharp, almost cheerful. \"You attacked the Haressassins instead of the hero. They're my whole clock.\""
+      text: "\"Don't be nice.\" Quick, sharp, almost cheerful. \"You attacked the Haressassins instead of the Hero. They're my whole clock.\""
     },
     { say: "rowan", text: "\"They were the only part of it I could actually reach.\"" },
     { jump: "end_3" },
@@ -1659,7 +1659,7 @@ scene("post_inya", {
     { text: "Inya's bunnies are scattered across the table in an enormous, happy mess." },
     {
       say: "inya",
-      text: "\"That was *my* turn five. You kept the Bomb ticking and you didn't set it off, and it took three of your heroes down with it.\""
+      text: "\"That was *my* turn five. You kept the Bomb ticking and you didn't set it off, and it took three of your Heroes down with it.\""
     },
     { say: "rowan", text: "\"I tried to wait you out. You didn't blink.\"" },
     { say: "inya", text: "\"Rabbits turn ninety degrees at full speed.\"" },
