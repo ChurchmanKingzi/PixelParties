@@ -43220,6 +43220,12 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
   useEffect(() => {
     if (!gameState.mulliganPending) setMulliganDecided(false);
   }, [gameState.mulliganPending]);
+  // Academy-Getränk „The Mulligan“: nach einem zusätzlichen Neuziehen fragt der Server erneut (mulliganRound zählt hoch).
+  useEffect(() => {
+    if (gameState.mulliganRound) setMulliganDecided(false);
+  }, [gameState.mulliganRound]);
+  // Academy-Getränk „Top Deck“: die oberste Karte zu Spielbeginn, einmal anzeigen, wegklickbar.
+  const [peekWeg, setPeekWeg] = useState(false);
 
   // Reset SC earned display when a new round starts (result clears)
   useEffect(() => {
@@ -64834,7 +64840,12 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       {!isSpectator && gameState.mulliganPending && !announcement && !mulliganDecided && (
         <DraggablePanel className="first-choice-panel animate-in" style={{ borderColor: 'var(--accent)', minWidth: 300 }}>
           <div className="orbit-font" style={{ fontSize: 15, color: 'var(--accent)', marginBottom: 10 }}>MULLIGAN</div>
-          <div style={{ fontSize: 13, color: 'var(--text2)', marginBottom: 16 }}>Would you like to replace your hand with 5 new cards?</div>
+          <div style={{ fontSize: 13, color: 'var(--text2)', marginBottom: gameState.mulliganExtraLeft ? 6 : 16 }}>Would you like to replace your hand with 5 new cards?</div>
+          {gameState.mulliganExtraLeft > 0 && (
+            <div style={{ fontSize: 12, color: 'var(--accent)', marginBottom: 14 }}>
+              {gameState.mulliganRound ? 'Another one? ' : ''}The Mulligan: {gameState.mulliganExtraLeft} extra {gameState.mulliganExtraLeft === 1 ? 'mulligan' : 'mulligans'} left.
+            </div>
+          )}
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center' }}>
             <button className="btn btn-success" style={{ padding: '10px 28px', fontSize: 13 }}
               onClick={() => { setMulliganDecided(true); socket.emit('mulligan_decision', { roomId: gameState.roomId, accept: true }); }}>
@@ -64850,6 +64861,15 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       {!isSpectator && gameState.mulliganPending && mulliganDecided && (
         <DraggablePanel className="first-choice-panel animate-in" style={{ borderColor: 'var(--accent)', minWidth: 240 }}>
           <div style={{ fontSize: 12, color: 'var(--text2)' }}>Waiting for opponent...</div>
+        </DraggablePanel>
+      )}
+      {/* Academy-Getränk „Top Deck“: die oberste Karte des eigenen Decks zu Spielbeginn */}
+      {!isSpectator && gameState.campaignPeek && !gameState.mulliganPending && !peekWeg && !gameState.result && (
+        <DraggablePanel className="first-choice-panel animate-in" style={{ borderColor: 'var(--accent)', minWidth: 220 }}>
+          <div className="orbit-font" style={{ fontSize: 14, color: 'var(--accent)', marginBottom: 8 }}>TOP DECK</div>
+          <div style={{ fontSize: 12, color: 'var(--text2)', marginBottom: 10 }}>The minty drink kicks in. The top card of your deck is:</div>
+          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 12 }}><BoardCard cardName={gameState.campaignPeek} /></div>
+          <button className="btn" style={{ padding: '8px 22px', fontSize: 12 }} onClick={() => setPeekWeg(true)}>Got it</button>
         </DraggablePanel>
       )}
       {/* Spectator: waiting for mulligan */}
