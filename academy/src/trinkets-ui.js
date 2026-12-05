@@ -49,9 +49,9 @@
     let h = '<div><h2>Your pockets</h2><div class="note">Little things you have picked up around Caldera Key. Some people like being given things; talk to them and see.</div>';
     h += '<div class="hh">TRINKETS</div>';
     if (mine.length) {
-      h += '<div class="pk-grid">' + mine.map(t => '<button class="pk-t' + (sel === t ? ' on' : '') + '" data-t="' + t + '" title="' + esc(T[t].name) + '">' + sprite(t, 4) + '<span>' + esc(T[t].name) + '</span>' + (items[T[t].name] > 1 ? '<span class="n">×' + items[T[t].name] + '</span>' : '') + '</button>').join('') + '</div>';
+      h += '<div class="pk-grid">' + mine.map(t => '<button class="pk-t' + (sel === t ? ' on' : '') + '" data-t="' + t + '" title="' + esc(T[t].name) + '">' + sprite(t, 3) + '<span>' + esc(T[t].name) + '</span>' + (items[T[t].name] > 1 ? '<span class="n">×' + items[T[t].name] + '</span>' : '') + '</button>').join('') + '</div>';
       const d = sel && mine.indexOf(sel) >= 0 ? sel : null;
-      h += '<div class="pk-det" id="pkDet"' + (d ? '' : ' hidden') + '>' + (d ? sprite(d, 5) + '<div><b>' + esc(T[d].name) + '</b><br>' + esc(T[d].text) + '</div>' : '') + '</div>';
+      h += '<div class="pk-det" id="pkDet"' + (d ? '' : ' hidden') + '>' + (d ? sprite(d, 4) + '<div><b>' + esc(T[d].name) + '</b><br>' + esc(T[d].text) + '</div>' : '') + '</div>';
     } else h += '<div class="note">Nothing yet. Keep an eye out for anything that glints.</div>';
     const other = Object.entries(items).filter(([k, n]) => n > 0 && !names.has(k));
     h += '<div class="hh">THINGS YOU CARRY</div>' + (other.length ? other.map(([k, n]) => '<div class="pk-row"><span class="n">' + n + '</span>' + sprOf(k) + '<span>' + esc(k) + '</span>' + (window.PPCards && (window.PPCards.isPack ? window.PPCards.isPack(k) : k === 'Booster Pack') ? ' <button data-pkopen="' + esc(k) + '">Open one</button>' : '') + '</div>').join('') : '<div class="note">Nothing but what you came with.</div>');

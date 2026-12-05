@@ -1,0 +1,40 @@
+=== PIXEL PARTIES DECK ===
+Name: Last Orders
+Cover: Sparrow, the Bumbling Buffoon
+
+== HEROES ==
+Sparrow, the Bumbling Buffoon
+Xal, the Animated Armor
+Fairy Queen Crestina, the Creation Fairy
+
+== MAIN DECK ==
+3x Attack
+2x Balloons
+4x Barkeeper
+4x Beer
+2x Cheering Rabbit
+2x Coffee
+2x Festive Werz
+3x Fighting
+2x Golden Ankh
+3x Grand Feast
+2x Heal
+2x Inconspicuous Lawn Gnome
+2x Javelin Throw
+3x Juice
+2x Old Couple
+2x Reunion
+4x Summoning Magic
+4x Support Magic
+2x Surprise Party
+2x Tea
+3x Treasure Chest
+3x Waitress
+2x Wise Village Elder
+
+== POTION DECK ==
+2x Elixir of Recovery
+2x Healing Potion
+1x Potion of Greed
+
+== SIDE DECK ==

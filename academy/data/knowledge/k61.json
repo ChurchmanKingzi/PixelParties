@@ -35,7 +35,7 @@
    "to": "23:00",
    "how": "told",
    "learner": "rowan",
-   "cond": "Gesprächsstufe evening1 (Studio): Haibane-Renmei-Zeile, Rowan versteht nichts",
+   "cond": "Gesprächsstufe evening1 (Studio): Clannad-Zeile über STORY.bexRef (k62; Haibane Renmei ersetzt), ohne Kenner Achselzucken",
    "note": "k61: Bex' Anime-Referenzen"
   },
   {
@@ -47,7 +47,7 @@
    "to": "23:00",
    "how": "told",
    "learner": "rowan",
-   "cond": "Gesprächsstufe evening1 (Studio): Haibane-Renmei-Zeile, Rowan versteht nichts",
+   "cond": "Gesprächsstufe evening1 (Studio): Clannad-Zeile über STORY.bexRef (k62; Haibane Renmei ersetzt), ohne Kenner Achselzucken",
    "note": "k61: Bex' Anime-Referenzen"
   },
   {
@@ -71,7 +71,7 @@
    "to": "23:59",
    "how": "told",
    "learner": "rowan",
-   "cond": "Gesprächsstufe club_fair (Tag 3–4): Tatami-Galaxy-Zeile",
+   "cond": "Gesprächsstufe club_fair (Tag 3–4): Tatami-Galaxy-Zeile über STORY.bexRef (k62)",
    "note": "k61: Bex' Anime-Referenzen"
   },
   {
@@ -95,7 +95,7 @@
    "to": "23:59",
    "how": "told",
    "learner": "rowan",
-   "cond": "Option „Can I pick my own nickname?“ (Naruto)",
+   "cond": "Option „Can I pick my own nickname?“ (Naruto, über STORY.bexRef, k62)",
    "note": "k61: Bex' Anime-Referenzen"
   },
   {
@@ -107,7 +107,7 @@
    "to": "23:59",
    "how": "told",
    "learner": "rowan",
-   "cond": "nur bei Schnee (STORY.weather 'snow'): Bankai-Zeile",
+   "cond": "nur bei Schnee (STORY.weather 'snow'): Black-Clover-Zeile über STORY.bexRef (k62; Bankai ersetzt)",
    "note": "k61: Bex' Anime-Referenzen"
   },
   {
@@ -119,7 +119,7 @@
    "to": "23:59",
    "how": "told",
    "learner": "rowan",
-   "cond": "nur bei Schnee (STORY.weather 'snow'): Bankai-Zeile",
+   "cond": "nur bei Schnee (STORY.weather 'snow'): Black-Clover-Zeile über STORY.bexRef (k62; Bankai ersetzt)",
    "note": "k61: Bex' Anime-Referenzen"
   },
   {
@@ -155,7 +155,7 @@
    "to": "23:59",
    "how": "told",
    "learner": "rowan",
-   "cond": "Smalltalk reihum ab Tag 2: Dennou Coil, Rowan versteht nichts",
+   "cond": "Smalltalk reihum ab Tag 2: Dennou Coil über STORY.bexRef (k62), ohne Kenner Achselzucken",
    "note": "k61: Bex' Anime-Referenzen"
   },
   {
@@ -167,7 +167,7 @@
    "to": "23:59",
    "how": "told",
    "learner": "rowan",
-   "cond": "Smalltalk reihum ab Tag 2: Dennou Coil, Rowan versteht nichts",
+   "cond": "Smalltalk reihum ab Tag 2: Dennou Coil über STORY.bexRef (k62), ohne Kenner Achselzucken",
    "note": "k61: Bex' Anime-Referenzen"
   },
   {

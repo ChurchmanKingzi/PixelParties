@@ -16,10 +16,10 @@ for (const [k, v] of Object.entries(COL)) if (!pal.has(v.toLowerCase())) errs.pu
 
 // Größen: [Breite, Höhe] genau bzw. höchstens (max)
 const SIZE = {
-  trinkets: { px: { exact: [[10, 10], [12, 12]] } },
-  items: { px: { exact: [[12, 12]] } },
-  gifts: { px: { exact: [[12, 12]] } },
-  bugs: { icon: { exact: [[12, 12]] }, world: { frames: 2, max: [7, 6] } },
+  trinkets: { px: { exact: [[16, 16]] } },
+  items: { px: { exact: [[16, 16]] } },
+  gifts: { px: { exact: [[16, 16]] } },
+  bugs: { icon: { exact: [[16, 16]] }, world: { frames: 2, max: [7, 6] } },
   birds: { icon: { exact: [[16, 16]] }, perch: { frames: 2, max: [12, 10] }, fly: { frames: 2, max: [14, 10] } }
 };
 const RAR = new Set(['common', 'uncommon', 'rare', 'legendary']);
