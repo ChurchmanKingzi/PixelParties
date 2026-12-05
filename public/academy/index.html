@@ -67795,6 +67795,10 @@ async function talkTo(o){
   // Orte ohne Weg dazwischen (travelFrom 0, z. B. trial_dome und trial_dome_2 = drinnen in Dome 2) gelten als derselbe Ort: kein Weg, kein
   // Bildwechsel auf das Ortsbild (sonst stünde man mitten im Dome plötzlich auf dem Vorplatz, und die Person käme erst nach der Ankunft dazu).
   const nah = (a, b) => { const la = W.locations[a], lb = W.locations[b]; return !!((la && la.travelFrom && la.travelFrom[b] === 0) || (lb && lb.travelFrom && lb.travelFrom[a] === 0)); };
+  // Steht die Person auf derselben Karte wie Rowan (Platz o.spot), ist er schon bei ihr: auch dann kein Weg; der Ort der Geschichte wird
+  // still auf ihren gesetzt (z. B. von great_arena aus in einen Dome gegangen), ohne Bildwechsel.
+  const hier = !!(o.at && o.at !== S.location && !o.free && o.spot && CMAP && CMAP.A && o.spot[0] === CMAP.A.id && !nah(o.at, S.location));
+  if (hier) mutate(s => { s.location = o.at; if (s.known.indexOf(o.at) < 0) s.known.push(o.at); });
   const walk = !!(o.at && o.at !== S.location && !o.free && !nah(o.at, S.location));
   convWith = sprite || null;
   await conversation(async () => {
