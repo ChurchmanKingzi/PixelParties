@@ -37343,7 +37343,7 @@ function IdentityPileCard({ traegerCard, identityCard, nutzbar = false, onActiva
  * NAMEN abgehakt, und bei zwei Prototypes traf es die falsche Karte
  * (Als Befund 22.8.). Die Sortierung fuehrt den Index deshalb mit.
  */
-function PileSearchModal({ title, cards, onClose, preserveOrder = false, ownerLetheStamps = null, entries = null, onActivate = null, rarities = null }) {
+function PileSearchModal({ title, cards, onClose, preserveOrder = false, eingangsfolge = false, ownerLetheStamps = null, entries = null, onActivate = null, rarities = null }) {
   const [filter, setFilter] = useState('');
   const TYPE_ORDER = ['Hero', 'Creature', 'Spell', 'Attack', 'Artifact', 'Ability', 'Potion', 'Ascended Hero', 'Token'];
   const sorted = useMemo(() => {
@@ -37354,6 +37354,9 @@ function PileSearchModal({ title, cards, onClose, preserveOrder = false, ownerLe
     // reordering, duplicates kept as-is.
     const mit = (cards || []).map((name, idx) => ({ name, idx }));
     if (preserveOrder) return mit.reverse();
+    // `eingangsfolge` (Ablage/Gelöschte, Al 5.12.2026: „NICHT alphabetisch, sondern in der Reihenfolge, in der die Karten hineinkamen"): Stapel-Reihenfolge
+    // unverändert — die Stapel wachsen hinten (push), die zuerst hineingekommene Karte steht also vorne links, die jüngste hinten.
+    if (eingangsfolge) return mit;
     return mit.sort((x, y) => {
       const ca = CARDS_BY_NAME[x.name], cb = CARDS_BY_NAME[y.name];
       const ta = TYPE_ORDER.indexOf(ca?.cardType || '');
@@ -37361,7 +37364,7 @@ function PileSearchModal({ title, cards, onClose, preserveOrder = false, ownerLe
       if (ta !== tb) return ta - tb;
       return x.name.localeCompare(y.name);
     });
-  }, [cards, preserveOrder]);
+  }, [cards, preserveOrder, eingangsfolge]);
   const trimmed = filter.trim().toLowerCase();
   const filtered = trimmed
     ? sorted.filter(e => e.name.toLowerCase().includes(trimmed))
@@ -42193,7 +42196,10 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
   // die Zwischenrufe der CPU bisher ebenfalls verschwanden. 10090 =
   // ueber allem Kampf-Interface, unter Kartenfluegen (10150); die Blasen
   // sind ohne Zeiger-Ereignisse, sie verdecken also keinen Knopf.
-  const renderBubbleAt = (msg, color, dir, anchor, tkey, z = 10090, fading = false, bounce = false) => {
+  // ★ 5.12.2026 (Al: „die Sprechblase sollte generell ÜBER den Buffs/Debuffs liegen"): die Spieler-Debuff-Leiste (`.phase-debuffs`) liegt bei 10300 —
+  // Blasen (End- und Zwischenrufe) deshalb auf 10310, weiter unter Menüs/Overlays (ab 20000).
+  const BLASEN_Z = 10310;
+  const renderBubbleAt = (msg, color, dir, anchor, tkey, z = BLASEN_Z, fading = false, bounce = false) => {
     if (!msg || !anchor) return null;
     const isUp = dir === 'up'; // tail points up → bubble sits below the avatar
     // Avatars sit at the screen's left edge, so a bubble centered on the
@@ -42253,8 +42259,12 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     // Standzeit erst die Fade-Phase (result-fade-out, .7s), dann erst
     // der State-Reset. Der Glow des Sprechers bleibt bis zum Ende der
     // Blase stehen und geht mit ihr.
-    const tFade = setTimeout(() => setCpuBark(c => (c && c.id === cpuBark.id ? { ...c, fading: true } : c)), 4100);
-    const tGone = setTimeout(() => setCpuBark(c => (c && c.id === cpuBark.id ? null : c)), 4850);
+    // ★ 5.12.2026 (Al: „Sprechblasentexte müssen länger zu sehen sein, man kann sie schwer ganz lesen"): Standzeit nach Textlänge statt fester 4,1 s —
+    // Tippzeit (26 ms je Zeichen, TypewriterText) + Lesezeit (3 s + 50 ms je Zeichen), mindestens 5 s, höchstens 15 s.
+    const zeichen = String(cpuBark.text || '').length;
+    const stand = Math.min(15000, Math.max(5000, zeichen * 26 + 3000 + zeichen * 50));
+    const tFade = setTimeout(() => setCpuBark(c => (c && c.id === cpuBark.id ? { ...c, fading: true } : c)), stand);
+    const tGone = setTimeout(() => setCpuBark(c => (c && c.id === cpuBark.id ? null : c)), stand + 750);
     return () => { clearTimeout(tFade); clearTimeout(tGone); };
   }, [cpuBark && cpuBark.id]);
   // Resolve each side's end-game line once, shared by the bubbles and the
@@ -60737,7 +60747,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         {/* Mid-game CPU bark (hidden once the end-game bubbles take over).
             z 9650 keeps the opening greeting ABOVE the start-of-game dim +
             first-choice panel (z 9600) instead of being occluded by them. */}
-        {!showEndBubbles && cpuBark && renderBubbleAt(cpuBark.text, '#fad54a', cpuBark.dir, cpuBark.anchor, cpuBark.id, 9650, cpuBark.fading, !!opp?.barkBounce)}
+        {!showEndBubbles && cpuBark && renderBubbleAt(cpuBark.text, '#fad54a', cpuBark.dir, cpuBark.anchor, cpuBark.id, BLASEN_Z, cpuBark.fading, !!opp?.barkBounce)}
         {/* Opponent hand */}
         <div className="game-hand game-hand-opp" style={{ '--hand-accent': opp.color || '#ec2d62' }}>
           {/* ★ v1258 — DER LINKE CLUSTER DER VERSCHMOLZENEN ZEILE.
@@ -61011,7 +61021,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         {/* Board */}
         <div className={'game-board' + (showFirstChoice ? ' game-board-dimmed' : '') + (pt?.config?.greenSelect ? ' beer-targeting' : '') + (pt?.config?.redSelect ? ' sacrifice-targeting' : '') + (pt?.config?.goldSelect ? ' golden-targeting' : '') + (sidebarCollapsed ? ' chat-eingeklappt' : '')}>
           {/* ── Generic Player Debuff Warnings (top of battlefield) ── */}
-          {(() => {
+          {/* Spielende (Al, 5.12.2026): die Spieler-Buffs/-Debuffs ausblenden — sie lagen sonst unter/über der Sprechblase des Gegners und gelten nicht mehr. */}
+          {!result && (() => {
             const debuffs = [];
             if (me.actionLocked) debuffs.push({ key: 'action-me', icon: '⛔', text: 'You cannot perform any more Actions this turn! (Placing Creatures still works.)', color: '#ec2d62' });
             if (opp.actionLocked) debuffs.push({ key: 'action-opp', icon: '⛔', text: `${anzeigeName(opp)} cannot perform any more Actions this turn!`, color: '#ae264c' });
@@ -63401,6 +63412,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           title={pileViewer.title}
           cards={pileViewer.cards || []}
           preserveOrder={pileViewer.preserveOrder}
+          eingangsfolge={!!pileViewer.pile}
           ownerLetheStamps={pileViewer.ownerIdx != null && pileViewer.pile
             ? (gameState.players?.[pileViewer.ownerIdx]?.letheStamps?.[pileViewer.pile] || null)
             : null}

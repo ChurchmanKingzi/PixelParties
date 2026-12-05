@@ -6153,11 +6153,18 @@ class GameEngine {
           // insta-kill) suppresses pure damage-mitigation reactions.
           // (The multi-target path keeps its long-standing baseDamage/
           // damageType inference via `_ptDealsDamage`.)
+          // ★ 5.12.2026 (Al: „Cloud in a Bottle sollte erwähnen, WIE VIEL Schaden gemacht würde"): der voraussichtliche Schaden (Grundwert + Boni des Wirkers,
+          // dieselbe Schätzung wie in der Zielwahl-Beschreibung) geht in die Frage des Nach-Ziel-Fensters.
+          let _ptSchaden;
+          if (config.dealsDamage !== false && typeof config.baseDamage === 'number' && config.baseDamage > 0) {
+            try { _ptSchaden = engine.estimateDamage(pi, cardInstance.heroIdx, config.baseDamage, config.damageType || 'normal', { isSingleTarget: true }); } catch (e) { _ptSchaden = config.baseDamage; }
+          }
           const ptResult = await engine._checkPostTargetHandReactions(
             [selected], reactionSource, {
               damageType: config.damageType,
               dealsDamage: config.dealsDamage === false ? false : true,
               heroChoiceIsCost: config.heroChoiceIsCost === true,
+              ...(_ptSchaden > 0 ? { schaden: _ptSchaden } : {}),
             },
           );
 
@@ -6745,8 +6752,13 @@ class GameEngine {
             (typeof config.baseDamage === 'number' && config.baseDamage > 0) ||
             (!!config.damageType && config.damageType !== 'status' && config.damageType !== 'none')
           );
+          // ★ 5.12.2026: voraussichtlicher Schaden je Ziel für die Frage (wie im Einzelziel-Pfad).
+          let _ptSchaden;
+          if (_ptDealsDamage && typeof config.baseDamage === 'number' && config.baseDamage > 0) {
+            try { _ptSchaden = engine.estimateDamage(effectiveController, cardInstance.heroIdx, config.baseDamage, config.damageType || 'normal', { isSingleTarget: result.length === 1 }); } catch (e) { _ptSchaden = config.baseDamage; }
+          }
           const ptResult = await engine._checkPostTargetHandReactions(
-            result, config.attackerSourceOverride || cardInstance, { damageType: config.damageType, dealsDamage: _ptDealsDamage, heroChoiceIsCost: config.heroChoiceIsCost === true },   // R-12: Quelle = der Held (`attackerSourceOverride`)
+            result, config.attackerSourceOverride || cardInstance, { damageType: config.damageType, dealsDamage: _ptDealsDamage, heroChoiceIsCost: config.heroChoiceIsCost === true, ...(_ptSchaden > 0 ? { schaden: _ptSchaden } : {}) },   // R-12: Quelle = der Held (`attackerSourceOverride`)
           );
           if (ptResult?.effectNegated) {
             gs._spellNegatedByEffect = true;
@@ -46861,6 +46873,17 @@ this._deathWatch = (this._deathWatchStack || []).length
         // Build prompt message
         const targetNames = targetedHeroes.map(t => t.cardName).join(', ');
         const srcName = sourceCard?.name || 'An effect';
+        // ★ 5.12.2026 (Al, Cloud in a Bottle): bekannter Schaden in die Frage — je Ziel `t.schaden` (Flächenschaden) oder `opts.schaden` (Zielwahl-Schätzung:
+        // Grundwert + Boni des Wirkers; Senkungen auf Seiten des Ziels sind darin nicht enthalten). Ohne bekannten Betrag bleibt der alte Text.
+        let _ptFrageText = `${srcName} ${opts.affect ? 'would affect' : 'is targeting'} ${targetNames}!`;
+        if (dealsDamage && !opts.affect) {
+          const _werte = targetedHeroes.map(t => (typeof t.schaden === 'number' ? t.schaden : (typeof opts.schaden === 'number' ? opts.schaden : null)));
+          if (_werte.length > 0 && _werte.every(v => v != null && v > 0)) {
+            _ptFrageText = _werte.every(v => v === _werte[0])
+              ? `${srcName} is targeting ${targetNames} for ${_werte[0]} damage${_werte.length > 1 ? ' each' : ''}!`
+              : `${srcName} is targeting ${targetedHeroes.map((t, k) => `${t.cardName} (${_werte[k]} damage)`).join(', ')}!`;
+          }
+        }
         // Hinweis fuer nutzlose Aktivierungen (Spielgestalter-Entscheidung 16.11.2026): ganz negierende Reaktion gegen „cannot be negated" / Schutzkarte gegen Schaden, der laut Kartentext
         // weder verringert noch negiert werden kann (Skript-Flag `damageCannotBeReducedOrNegated`: Rockfall, Pressure Projectile, Acid Vial).
         const _ptGanzNeg = !!(opts.cannotBeNegated && script.negatesWholeCard);
@@ -46893,7 +46916,7 @@ this._deathWatch = (this._deathWatchStack || []).length
             damageType,
             dealsDamage,
           },
-          message: this._nutzlosFrage(`${srcName} ${opts.affect ? 'would affect' : 'is targeting'} ${targetNames}!`, _ptHinweis, `Activate ${cardName}`),
+          message: this._nutzlosFrage(_ptFrageText, _ptHinweis, `Activate ${cardName}`),
           showCard: cardName,
           confirmLabel: '✨ Activate!',
           cancelLabel: 'No',
@@ -60576,11 +60599,11 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (opts.postTargetCheck !== false && (reagierHelden.length > 0 || reagierKreaturen.length > 0)) {
       const aoeTargets2 = [
         ...reagierHelden.map(h => ({
-          type: 'hero', owner: h.owner, heroIdx: h.heroIdx, cardName: h.hero.name,
+          type: 'hero', owner: h.owner, heroIdx: h.heroIdx, cardName: h.hero.name, schaden: h.amount,   // `schaden`: Betrag für die Frage (5.12.2026)
         })),
         ...reagierKreaturen.map(e => ({
           type: 'creature', owner: this.physicalSide(e.inst), heroIdx: e.inst.heroIdx,
-          slotIdx: e.inst.zoneSlot, cardName: e.inst.name,
+          slotIdx: e.inst.zoneSlot, cardName: e.inst.name, schaden: e.amount,
         })),
       ];
       // W16e (F01-26): auch das Nach-Ziel-Fenster sieht einen Flaechenschlag als solchen — „is chosen by"-Reaktionen (Cool Tech Jetpack,
