@@ -6363,6 +6363,11 @@ function sendGameState(room, playerIdx, extra) {
             c.owner === pi && c.zone === 'surprise' && c.heroIdx === hi && c.name === name);
           if (inst?.faceDown && !inst?.knownToOpponent && room.engine?._surpriseKontrolleurRoh?.(pi, hi) !== playerIdx) return null;   // W19b: der Kontrolleur sieht sie
         }
+        // Stufe-0-Marken der Brettinstanz (Reverse Trap `_rtLevel0`; Sid `_sidLevel0`, solange Sid wirkt) — die Aktivierung braucht dann keine Stufe, also zeigt das Brett 0.
+        {
+          const _si = room.engine?.cardInstances.find(c => c.owner === pi && c.zone === 'surprise' && c.heroIdx === hi && c.name === name);
+          if (_si?.counters?._rtLevel0 || (_si?.counters?._sidLevel0 && room.engine.sidStufeNullGilt(pi, hi))) return 0;
+        }
         try { return room.engine.effectiveCardLevel(cd, pi, { surpriseAufBrett: true }); }   // Al 26.10.: verdeckt liegende Surprise AUF DEM BRETT (Spider Hive senkt nur diese)
         catch { return null; }
       }),
@@ -13991,12 +13996,15 @@ async function doPlaySurprise(room, pi, { cardName, handIndex, heroIdx, bakhmSlo
   if ((ps.surpriseZones[heroIdx] || []).length > 0) return false;
 
   if (!ps.surpriseZones[heroIdx]) ps.surpriseZones[heroIdx] = [];
+  // ★ Sid (5.12.2026): gilt Sids Handrabatt dieser Karte für DIESEN Helden, bleibt sie in seiner Zone Stufe 0 (vor dem Splice lesen — der Rabatt hängt am Handplatz).
+  const _sidStufeNull = !fromCreation && room.engine.sidStufeNullBeimSetzen(pi, handIndex, heroIdx);
   ps.surpriseZones[heroIdx] = [cardName];
   (fromCreation ? ps.creationZone : ps.hand).splice(handIndex, 1);
   room.engine.notePlayedFromHand(pi);
 
   const inst = room.engine._trackCard(cardName, pi, 'surprise', heroIdx, 0);
   inst.faceDown = true;
+  if (_sidStufeNull) inst.counters._sidLevel0 = true;
 
   room.engine.log('surprise_set', { player: ps.username, hero: hero.name });
   broadcastHandToBoard(room, pi, { cardName, handIndex, zoneType: 'surprise', heroIdx, slotIdx: 0, faceDown: true });
