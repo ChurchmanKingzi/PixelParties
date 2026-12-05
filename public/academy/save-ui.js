@@ -1,7 +1,8 @@
 // Speichern und Laden: sechs Speicherplätze im Browser, dazu Export/Import als Datei (für einen anderen Browser oder als Sicherung).
 // Gespeichert wird nur, wenn man frei herumlaufen kann (nicht mitten in einem Gespräch), denn der Stand merkt sich keine Stelle
 // innerhalb einer Szene. Laden schreibt den Stand als laufenden Spielstand und startet die Seite neu (wie „Restart“).
-// Läuft nach _tail.html (nutzt S, KEY, $, esc, W, view, busy, cmpFmtTime, unlockAudio, sfx).
+// Der Stand merkt sich die Stelle auf der Karte (S.mapPos, markPos in _tail.html); Laden setzt Rowan genau dorthin.
+// Läuft nach _tail.html (nutzt S, KEY, $, esc, W, view, busy, cmpFmtTime, unlockAudio, sfx, markPos).
 (function () {
   'use strict';
   const SLOTS = 6, slotKey = (n) => KEY + '_slot' + n;
@@ -36,7 +37,7 @@
     o.querySelectorAll('[data-save]').forEach(b => b.onclick = () => {
       const n = +b.dataset.save; if (!canSave()) return;
       if (read(n) && b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Really overwrite?'; return; }
-      try { const entry = { at: Date.now(), state: S }; localStorage.setItem(slotKey(n), JSON.stringify(entry)); if (window.ppAcademyHooks) window.ppAcademyHooks.slot(n, entry); msg = 'Saved in slot ' + n + (window.ppAcademyHooks ? ' (on your account).' : '.'); sfx('buff', .4); } catch (e) { msg = 'Could not save: the browser has no room or does not allow it.'; }
+      try { markPos(); const entry = { at: Date.now(), state: S }; localStorage.setItem(slotKey(n), JSON.stringify(entry)); if (window.ppAcademyHooks) window.ppAcademyHooks.slot(n, entry); msg = 'Saved in slot ' + n + (window.ppAcademyHooks ? ' (on your account).' : '.'); sfx('buff', .4); } catch (e) { msg = 'Could not save: the browser has no room or does not allow it.'; }
       draw(o);
     });
     o.querySelectorAll('[data-load]').forEach(b => b.onclick = () => {
@@ -48,6 +49,7 @@
       try { localStorage.removeItem(slotKey(+b.dataset.del)); } catch (e) {} if (window.ppAcademyHooks) window.ppAcademyHooks.slot(+b.dataset.del, null); msg = 'Slot ' + b.dataset.del + ' is empty again.'; draw(o);
     });
     $('svExp').onclick = () => {
+      markPos();
       const blob = new Blob([JSON.stringify({ game: 'academy-playtest', at: Date.now(), state: S }, null, 1)], { type: 'application/json' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'academy-' + who(S).replace(/\s+/g, '-').toLowerCase() + '-day' + S.day + '-' + cmpFmtTime(S.minutes).replace(':', '') + '.json';
       document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); note('Exported. Keep the file somewhere safe.');

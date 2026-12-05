@@ -9,7 +9,10 @@ const esc = (t) => String(t).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>'
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 function newState(){const st=W.start,known=[];for(const[id,l]of Object.entries(W.locations))if(l.known)known.push(id);if(known.indexOf(st.location)<0)known.push(st.location);return{v:3,day:st.day,minutes:cmpTime(st.time,480),location:st.location,flags:{},vars:{},items:{},coins:st.coins||0,known,locked:{},visited:{},scenesDone:{},eventsDone:{},duels:{},collection:{},affLog:[]};}
 // KEY_at: Zeitpunkt des letzten Speicherns (die Spielfassung vergleicht damit den Stand am Account); ppAcademyHooks nur im Spiel.
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(KEY+'_at',String(Date.now()));}catch(e){} if(window.ppAcademyHooks)window.ppAcademyHooks.saved();}
+// Stelle auf der Karte im Spielstand (S.mapPos): nur, solange man frei herumläuft — mitten im Gespräch passt die Karte nicht zum Ort
+// der Geschichte (Ortswechsel in der Szene). Beim Start stellt sie Rowan dorthin zurück, wenn der Ort noch derselbe ist.
+function markPos(){ try { if (S && CMAP && view === 'map' && !busy) { const w = CMAP.where(); if (w && w.map) S.mapPos = { loc: S.location, map: w.map, x: w.x, y: w.y }; } } catch (e) {} }
+function save(){markPos();try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(KEY+'_at',String(Date.now()));}catch(e){} if(window.ppAcademyHooks)window.ppAcademyHooks.saved();}
 function load(){try{const r=localStorage.getItem(KEY);if(r){const s=JSON.parse(r);if(s&&s.v===3)return s;}}catch(e){}return null;}
 const mutate = (fn) => { const b = { c: S.coins, it: Object.assign({}, S.items), co: Object.assign({}, S.collection) }; fn(S); save(); renderTop(); foundToasts(b); };
 // Gefundenes zeigt eine Einblendung UND ist hörbar (je Änderung ein Klang: Karte > Gegenstand > Münzen).
@@ -1039,6 +1042,8 @@ function askName(){
   { const f = $('fade'); f.style.transition = 'none'; f.classList.add('on'); void f.offsetWidth; f.style.transition = ''; }
   try {
     setBg((W.locations[S.location] || {}).background); setView('conv'); await initMap();
+    // Geladener/fortgesetzter Stand: an die gespeicherte Stelle der Karte statt an den Eingang des Ortes
+    { const p = S.mapPos; if (CMAP && p && p.loc === S.location && CMAP.D && CMAP.D.maps && CMAP.D.maps[p.map]) pendingMapTo = [p.map, Math.floor(p.x / 16), Math.floor((p.y - 1) / 16)]; }
     setMusic((W.locations[S.location] || {}).music || 'ship');
   } finally {
     // Laufender Spielstand: die schwarze Ladeblende weg, sobald die Szene steht (auch wenn der Aufbau scheitert).
