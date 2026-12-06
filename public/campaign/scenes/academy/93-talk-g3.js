@@ -610,7 +610,7 @@ scene("talk_mikoto_town", {
     ...OPEN("mikoto", "town", [
       { when: NM, text: (s) => MT("mikoto")(s) ? "At the Night Market Mikoto holds a paper cone of something sugared and bright, keeping his back very carefully between it and the gull on the roof of the stall." : "At the Night Market a thin boy in round glasses holds a paper cone of something sugared and bright, keeping his back very carefully between it and the gull on the roof of the stall." }]),
     { say: "mikoto", text: "\"Port Mulligan! There's a shop that sells only sleeves. *Only sleeves!* Jun-ho went in and came out very quiet, like after church.\"" },
-    { when: OR(NM, D7), say: "mikoto", text: "\"And at the end of the market a woman reads your deck for five credits. I didn't, I'm not brave, but Marit did, and she came out and said it was 'tragically vague', and she was delighted.\"" },
+    { when: OR(NM, D7), say: "mikoto", text: "\"And at the end of the market a woman reads your deck for five SC. I didn't, I'm not brave, but Marit did, and she came out and said it was 'tragically vague', and she was delighted.\"" },
     Object.assign({}, LEARN("marit_x_deck_reading"), { when: OR(NM, D7) }),
     Object.assign({}, TELL("mikoto", "marit_x_deck_reading"), { when: OR(NM, D7) }),
     { when: AND(D6, NOT(NM)), say: "mikoto", text: "\"The Night Market starts at six, when they put the lanterns up. The last cart back is half past nine. Teobalt wrote it on my hand. I've been holding that hand very still.\"" },
@@ -1318,7 +1318,7 @@ scene("talk_cas_town", {
   steps: [
     ...OPEN("cas", "town", [
       { when: NM, text: (s) => MT("cas")(s) ? "Under a string of paper lanterns at the Night Market Cas stands with a skewer of something charred in one hand, the other open toward the crowd." : "Under a string of paper lanterns at the Night Market a boy with a microphone clipped to his lapel stands with a skewer of something charred in one hand, the other open toward the crowd." }]),
-    { say: "cas", text: "\"Port Mulligan, folks: lanterns, skewers, cards printed in languages the box can't pronounce. And at the far end of the market, a woman reading decks for five credits.\"" },
+    { say: "cas", text: "\"Port Mulligan, folks: lanterns, skewers, cards printed in languages the box can't pronounce. And at the far end of the market, a woman reading decks for five SC.\"" },
     { when: OR(NM, D7), say: "cas", text: "\"Marit had hers read. Madame Oru turned three cards and said something about a lamp and too many windows.\" Off air: \"Marit went quiet for nearly ten seconds. Then she bought a lantern.\"" },
     Object.assign({}, LEARN("marit_x_deck_reading"), { when: OR(NM, D7) }),
     Object.assign({}, TELL("cas", "marit_x_deck_reading"), { when: OR(NM, D7) }),

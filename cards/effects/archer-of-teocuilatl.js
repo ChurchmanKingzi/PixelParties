@@ -165,6 +165,9 @@ module.exports = {
         confirmLabel: `🏹 ${DAMAGE} Damage!`,
         confirmClass: 'btn-danger',
         cancellable: true,
+        // Der Schuss ist ein ausgeloester Kreatureneffekt, oft MITTEN in einem Zauber, der den Doom Counter legt (Burning Finger …):
+        // ein abgelehnter Schuss darf keine Zauber-Abbruchmarke setzen — sonst ging der Zauber auf die Hand zurueck und die Aktion blieb frei.
+        noSpellCancel: true,
       });
       if (!ziel) return;
 

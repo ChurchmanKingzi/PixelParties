@@ -425,7 +425,7 @@ scene("bf_round", {
   steps: [
     flagAll("bf_round_done"),
     { text: "After the ghost, the shell goes round again, faster now, from hand to hand in the dark." },
-    SAY("livvie", "\"My brother Danny's nine. He prices his drawings at a credit each.\" [[livvie|The girl with the paper plate]] keeps her eyes on the sand. \"He sold out our whole street.\""),
+    SAY("livvie", "\"My brother Danny's nine. He prices his drawings at a coin each.\" [[livvie|The girl with the paper plate]] keeps her eyes on the sand. \"He sold out our whole street.\""),
     { text: "Everybody laughs. She lets them. It is true, though." },
     WITNESS(ALL, "livvie_x_shell_story", "livvie_6"),
     { text: "[[rana|The girl on the far log]] takes the shell, holds it for one second, and passes it on without a word. Nobody says anything. That, apparently, is how she likes it." },

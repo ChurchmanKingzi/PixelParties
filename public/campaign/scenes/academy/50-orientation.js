@@ -30,7 +30,7 @@ const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLEN
 //              „shall“ für „may“ in Artikel drei); Noor liest alles und unterschreibt als Letzte; Viktor fehlt (er schwänzt, g2).
 //     B2 09:16 das Personal, jede und jeder mit eigener Zeile (Nurse Moreau fehlt: verstauchter Daumen; Chucks Stuhl leer).
 //     B3 09:46 die drei Majors (Santángel samt leerem Kapitänsstuhl und Doms Karteikarte, Wren für den Gründer, Ms. Laurent und Bex), die
-//              Ladder in Zahlen (Jun-ho: 26 Minuten), Credits (Imara, elf Minuten, drei schreiben mit), Noten (Dr. Blum, neun Minuten Dias im
+//              Ladder in Zahlen (Jun-ho: 26 Minuten), Smug Coins (Imara, elf Minuten, drei schreiben mit), Noten (Dr. Blum, neun Minuten Dias im
 //              Dunkeln: Sammy); Nurse Moreau kommt, sagt „Infirmary“ und setzt sich.
 //     B4 10:28 Charter Duels und Hausregeln (Ms. Kirishima; Hologramm-Insel mit rotem Kasten um Umbra House), der Student Council (Octavia
 //              neun Minuten, „available“ statt der vier fröhlichen Wörter: Pilar), dann je eine Zeile von Sebastian, Imara, Tavita, Pilar.

@@ -2328,6 +2328,71 @@ class GameEngine {
       return { selectedTargets: selected };
     }
 
+    // ── Wahl-Dialoge ohne eigenen Zweig (Puzzle-CPU, 5.12.2026) ─────────────────────────────────
+    // Ohne installiertes CPU-Gehirn (Puzzle, Rollouts ohne Gehirn) fielen diese Arten auf das blanke `true` unten: die Karte las
+    // `choice.optionId` / `playerIdx` / `instId` … als undefined und brach ab (Noble Mummy Guards gab keine Ability zurück,
+    // Divine Gift of Fire fizzelte). Antworten hier sind streng DETERMINISTISCH (Puzzles müssen immer gleich laufen) und nehmen
+    // die erste echte Wahl — nie einen Ablehnen-Eintrag, solange es eine andere Option gibt (die Puzzle-CPU lehnt nichts ab).
+    // Das Gehirn (`_cpu.js`, `cpuGenericChoice`) beantwortet dieselben Arten in normalen CPU-Partien zuerst und kommt nur
+    // hierher, wenn es selbst nichts weiß.
+    if (type === 'optionPicker') {
+      const options = (promptData.options || []).filter(o => o && o.id != null);
+      if (options.length === 0) return null;
+      if (promptData._cpuOptionId != null && options.some(o => String(o.id) === String(promptData._cpuOptionId))) {
+        return { optionId: String(promptData._cpuOptionId) };
+      }
+      const ABLEHNEN = new Set(['cancel', 'decline', 'no', 'skip', 'none', 'pass']);
+      const wahl = options.find(o => !ABLEHNEN.has(String(o.id).toLowerCase())) || options[0];
+      return { optionId: wahl.id };
+    }
+
+    if (type === 'playerPicker') {
+      const erlaubt = Array.isArray(promptData.allowedPlayers) && promptData.allowedPlayers.length > 0
+        ? promptData.allowedPlayers
+        : this.gs.players.map((_, i) => i);
+      const gegner = erlaubt.find(i => i !== promptPi);
+      const wahl = gegner != null ? gegner : erlaubt[0];
+      return wahl != null ? { playerIdx: wahl } : null;
+    }
+
+    if (type === 'instancePick') {
+      const list = promptData.instances || [];
+      if (list.length === 0) return null;
+      return { instId: list[0].instId };
+    }
+
+    if (type === 'blindHandPick') {
+      const n = Math.min(Math.max(1, promptData.maxSelect || 1), promptData.oppHandCount || 0);
+      return { selectedIndices: Array.from({ length: Math.max(0, n) }, (_, i) => i) };
+    }
+
+    if (type === 'pickSurprise') {
+      const list = promptData.surprises || [];
+      const n = Math.min(Math.max(1, promptData.selectCount || promptData.minSelect || 1), list.length);
+      if (list.length === 0 || n < (promptData.minSelect || 1)) return null;
+      return { selectedSurprises: list.slice(0, n).map(s => ({ ...s })) };
+    }
+
+    if (type === 'cardNamePicker') {
+      const erlaubt = Array.isArray(promptData.cardNames) ? promptData.cardNames : [];
+      if (erlaubt.length === 0) return null;
+      // Erst ein erlaubter Name aus der Gegnerhand (Handreihenfolge), sonst der erste erlaubte Name.
+      const oppHand = this.gs.players[this.opponentOf(promptPi)]?.hand || [];
+      const erlaubtSet = new Set(erlaubt);
+      const ausHand = oppHand.find(n => erlaubtSet.has(n));
+      return { cardName: ausHand || erlaubt[0] };
+    }
+
+    if (type === 'abilityAttachTarget') {
+      const eligible = Array.isArray(promptData.eligibleHeroIdxs) ? promptData.eligibleHeroIdxs : [];
+      return eligible.length > 0 ? { heroIdx: eligible[0] } : null;
+    }
+
+    if (type === 'deckPeekPick') {
+      const wahl = (promptData.cards || []).find(c => c && c.selectable);
+      return wahl ? { cardName: wahl.name } : null;
+    }
+
     // Fallback: confirm
     return true;
   }
@@ -56210,7 +56275,12 @@ this._deathWatch = (this._deathWatchStack || []).length
                 c.owner === oi && c.zone === (_e.zoneKind === 'support' ? 'support' : 'ability') && c.heroIdx === hi && c.zoneSlot === zi
               );
               if (inst) {
+                // Controlled Attack setzt nur `controlledBy` (kein `charmedBy`): `_createContext` saehe den GEGNER als Besitzer. Gepruefte Seite ist
+                // der Kontrolleur, wie bei der Aktivierung (`doActivateFreeAbility`); die Brettseite bleibt die physische.
                 const ctx = this._createContext(inst, { event: 'canFreeActivateCheck' });
+                ctx.cardOwner = playerIdx;
+                ctx.cardController = playerIdx;
+                ctx.cardHeroOwner = oi;
                 canActivate = !!script.canFreeActivate(ctx, slot.length);
               } else canActivate = false;
             } catch { canActivate = false; }

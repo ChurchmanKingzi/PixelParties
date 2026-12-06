@@ -899,7 +899,7 @@ scene("or_lt_nathan", { steps: [
 
 scene("or_lt_bungalows", { steps: [
   N("You squeeze in between [[livvie|the girl with the clipboard]] and [[inya|the girl with the bunny clip]]. Across the table [[freya|the tall girl with the pale braid]] reads with one hand and eats with the other."),
-  T("livvie", `"Thirty-eight free lunches at four credits a tray." Flat, to her notebook. "A hundred and fifty-two credits. Somebody's budget took that. Tomorrow it's ours again: four a tray at the Mess, nothing at Mama's."`),
+  T("livvie", `"Thirty-eight free lunches at four SC a tray." Flat, to her notebook. "A hundred and fifty-two SC. Somebody's budget took that. Tomorrow it's ours again: four a tray at the Mess, nothing at Mama's."`),
   T("inya", `"Mama's is better anyway."`), T("rana", `[[rana|The scowling girl]], at the end, without looking up: "Mama's is better."`),
   T("hedda", `[[hedda|The tiny girl with green hair]] slaps a sheet on the table between the salt and the water jug. "Petition. End seating by collar in the Mess. Sign."`),
   T("freya", `"It's unofficial," says Freya, turning a page. "You can't end unofficial."`), T("hedda", `"Watch me."`),
@@ -916,7 +916,7 @@ scene("or_lt_b4", { steps: [
   T("maisie", `"...and this pea's the projector, see, and it's humming flat, I'd swear to it. Professor caught me looking. Nice about it, mind."`),
   T("leona", `"Eleven exits," says Leona, to nobody in particular. "The plan says nine. I've written to nobody about it. I just wanted it written down."`),
   T("fiona", `"I like a building with more ways out than it admits to." Low and slow. "So does everybody at my family's firm."`),
-  T("tavita", `From the end of the bench, a voice like a bass drum: "Lunch is on the council today. Tomorrow a tray's four credits to a gray collar. Mama's is free. Four years I've eaten at Mama's. It's why I'm the size I am."`),
+  T("tavita", `From the end of the bench, a voice like a bass drum: "Lunch is on the council today. Tomorrow a tray's four SC to a gray collar. Mama's is free. Four years I've eaten at Mama's. It's why I'm the size I am."`),
   LEARN("tavita_x_lunch_on_council", "tavita_4"),
   { choice: [
     { text: "\"Why did you stay in the Commons four years?\"", steps: [ME(`"Why did you stay in the Commons four years?"`),

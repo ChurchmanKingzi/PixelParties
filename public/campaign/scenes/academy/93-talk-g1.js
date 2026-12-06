@@ -2171,9 +2171,9 @@ scene("talk_inya_tod", {
 const P_LIVVIE = [
   { when: UPK(), t: (s) => "\"Quick thing — " + UP(s).t + ".\" Eyes down. \"I'm only telling you because telling's free.\"" },
   { when: (s) => s.minutes >= 420 && s.minutes < 660, t: "\"Job board's open eight till eleven. The good slips go in the first ten minutes. After that it's glass-washing.\"" },
-  "\"A rank's worth nothing on its own. A rank with the Freshman Cup on the end of it is worth four hundred credits.\" A small sideways look. \"I've done the sums.\"",
+  "\"A rank's worth nothing on its own. A rank with the Freshman Cup on the end of it is worth four hundred SC.\" A small sideways look. \"I've done the sums.\"",
   { when: AFTN, t: "\"It's warm. Warm's free.\" A pause. \"I'm enjoying it while it's free.\"" },
-  { when: MET_("tomi"), t: "\"Tomi's binder pays a credit a dozen for commons. That's under.\" Flat. \"Don't tell him I told you. Do tell him.\"" },
+  { when: MET_("tomi"), t: "\"Tomi's binder pays a coin a dozen for commons. That's under.\" Flat. \"Don't tell him I told you. Do tell him.\"" },
   { when: (s) => s.minutes >= 1200 && s.minutes < 1290, t: "\"I'm on Mama's sink from eight. She pays in leftovers.\" The sideways look. \"Best rate on the island.\"" },
   { when: (s) => !!s.flags["met_inya"] && s.minutes >= 840 && s.minutes < 1080, t: "\"Inya's usually at the arcade in town in the afternoons. If you need her, follow the swearing at the cabinet.\"" },
   "\"Somebody sold a prismatic on the Terraces today for less than a sleeve costs.\" Very quietly. \"I nearly cried. Professionally.\""
@@ -2225,7 +2225,7 @@ scene("talk_livvie_post_placement", {
       { text: "\"Do you ever stop?\"", steps: [
         ME("\"Do you ever stop?\""),
         T("livvie", "\"When it's dark. Then I do the sums.\" A small sideways look, to see if it landed."),
-        T("livvie", "\"If you've got commons you'll never play, Tomi's binder takes them. A credit a dozen.\" Flat. \"They're worth a credit for nine. Check his sums.\""),
+        T("livvie", "\"If you've got commons you'll never play, Tomi's binder takes them. A coin a dozen.\" Flat. \"They're worth a coin for nine. Check his sums.\""),
         LEARN("livvie_3") ] }
     ] },
     T("livvie", "\"Supper's at six. I'm going at quarter to. Early is when they need hands.\""),
@@ -2325,7 +2325,7 @@ scene("talk_livvie_classes", {
         NOTE("livvie", "Designs cards on the backs of old receipts, and they are startlingly good.") ] },
       { text: "\"Can I have it?\"", steps: [
         ME("\"Can I have it?\""),
-        T("livvie", "\"Twelve credits.\" You point out that it is a receipt. \"Ten.\"") ] },
+        T("livvie", "\"Twelve SC.\" You point out that it is a receipt. \"Ten.\"") ] },
       { text: "\"Club Fair this afternoon.\"", when: (s) => s.day === 3, steps: [
         ME("\"Club Fair this afternoon.\""),
         T("livvie", "\"Half past two. I'm signing anything that pays and one thing that doesn't, so nobody can say I didn't.\"") ] },
@@ -2368,7 +2368,7 @@ scene("talk_livvie_club_fair", {
         AFF("livvie", 1, "Asked why") ] },
       { text: "\"Anything paid at the bonfire?\"", when: (s) => s.day <= 5, steps: [
         ME("\"Anything paid at the bonfire?\""),
-        T("livvie", "\"Mama needs grill hands from six on Friday. Skewers, not credits.\" A pause. \"Skewers are credits you can eat.\"") ] }
+        T("livvie", "\"Mama needs grill hands from six on Friday. Skewers, not coins.\" A pause. \"Skewers are credits you can eat.\"") ] }
     ] },
     ...OUT("livvie", "club_fair"),
     ...POOL("livvie", P_LIVVIE)
@@ -2380,7 +2380,7 @@ scene("talk_livvie_bonfire", {
     ...IN("livvie", "bonfire"),
     { when: AT_FIRE, text: "Livvie sits on the end of a log with one paper plate she is making last." },
     { when: AT_FIRE, say: "livvie", text: "\"The talking shell's at nine. One true story, Mama says, and nobody interrupts. I'm going to say something dry, so they laugh.\" A beat. \"That's a true story too, in a way.\"" },
-    { when: (s) => !AT_FIRE(s), say: "livvie", text: "\"At the bonfire I had the talking shell. One true story. I told them about my brother pricing his drawings at a credit each and selling out on our street.\" Flat. \"They laughed. It's true, though.\"" },
+    { when: (s) => !AT_FIRE(s), say: "livvie", text: "\"At the bonfire I had the talking shell. One true story. I told them about my brother pricing his drawings at a coin each and selling out on our street.\" Flat. \"They laughed. It's true, though.\"" },
     Object.assign(LEARN("livvie_x_shell_story"), { when: (s) => !AT_FIRE(s) }),
     { choice: [
       { text: "\"You've got a brother?\"", steps: [
@@ -2422,7 +2422,7 @@ scene("talk_livvie_town", {
     { when: (s) => !s.flags["livvie_town_rare"], say: "livvie", text: "\"I sold my one rare at the Sleeve and Binder. Sixteen. It was worth nineteen.\" She does not dwell. \"He knew I'd walk. I nearly did.\"" },
     Object.assign(LEARN("livvie_x_sells_rare"), { when: (s) => !s.flags["livvie_town_rare"] }),
     { when: (s) => s.day === 6 && s.minutes < 1080, say: "livvie", text: "\"I've a shift at the Night Market from six. Skewers. Come and buy one, then I've sold one.\"" },
-    { when: (s) => s.day === 7, say: "livvie", text: "\"Beach Day this afternoon. Mama's lent me her cool box. A credit a can.\" A sideways look. \"Bring a credit.\"" },
+    { when: (s) => s.day === 7, say: "livvie", text: "\"Beach Day this afternoon. Mama's lent me her cool box. A coin a can.\" A sideways look. \"Bring a credit.\"" },
     { jump: "end" },
     { label: "shop" },
     { text: "At the counter of the Sleeve and Binder, Livvie has a hard case open on the glass. Inside it, one rare. The man behind the counter is allowed to look at it. Not to touch it." },
@@ -2439,7 +2439,7 @@ scene("talk_livvie_town", {
         ME("\"Don't sell it. You'll regret it.\""),
         { text: "The man behind the counter hears the word 'regret' and brightens like a lamp." },
         { text: "\"Fifteen,\" he says. It takes Livvie four minutes of flat, polite walking towards the door to get him back to sixteen." },
-        T("livvie", "Outside, quietly: \"Never say that in front of a counter. He heard 'regret' and took a credit off me.\" A pause. \"I know you meant it nicely. Nicely cost a credit.\""),
+        T("livvie", "Outside, quietly: \"Never say that in front of a counter. He heard 'regret' and took a coin off me.\" A pause. \"I know you meant it nicely. Nicely cost a credit.\""),
         AFF("livvie", -2, "Undercut her price in front of the dealer") ] },
       { text: "\"Isn't that your one good card?\"", steps: [
         ME("\"Isn't that your one good card?\""),
@@ -2461,12 +2461,12 @@ scene("talk_livvie_beach", {
   steps: [
     ...IN("livvie", "beach"),
     { when: (s) => s.day === 7 && s.minutes < 840, jump: "pre" },
-    { when: AT_COVE, text: "Livvie sits on Mama's cool box in the shade of the lifeguard chair, selling cold drinks at a credit a can." },
+    { when: AT_COVE, text: "Livvie sits on Mama's cool box in the shade of the lifeguard chair, selling cold drinks at a coin a can." },
     T("livvie", "\"Mama gets the credits. I get one can in ten.\" A beat. \"I've had none. I'm saving them.\""),
     LEARN("livvie_x_beach_drinks"),
     { choice: [
       { text: "Buy two. Hand her one.", when: (s) => AT_COVE(s) && (s.coins || 0) >= 2, steps: [
-        { coins: -2, text: "You put down two credits and hold out the second can. She looks at it for a long moment." },
+        { coins: -2, text: "You put down two SC and hold out the second can. She looks at it for a long moment." },
         T("livvie", "\"That's a gift.\""),
         ME("\"It's a split.\""),
         T("livvie", "\"…Fine. A split.\" She opens it. She drinks half of it at once, which tells you more than anything she has said."),
@@ -2488,7 +2488,7 @@ scene("talk_livvie_beach", {
     ...POOL("livvie", P_LIVVIE),
     { end: true },
     { label: "pre" },
-    T("livvie", "\"Beach Day. I'm on Mama's cool box from two, by the lifeguard chair. A credit a can.\" Eyes down. \"It's very hot. That's not a sales pitch. It's a forecast.\""),
+    T("livvie", "\"Beach Day. I'm on Mama's cool box from two, by the lifeguard chair. A coin a can.\" Eyes down. \"It's very hot. That's not a sales pitch. It's a forecast.\""),
     { time: 2 }
   ]
 });
@@ -3604,7 +3604,7 @@ scene("talk_fiona_town", {
   steps: [
     ...IN("fiona", "town"),
     { when: ALL(TOWNDAY, (s) => s.minutes >= 660 && s.minutes < 900), text: "Fiona stands in front of the bow window of Maison Topdeck, very still, looking at one particular mask." },
-    T("fiona", "\"There is a mask in Maison Topdeck's window with no mouth. I looked at it for twenty minutes.\" A pause. \"Eighty credits. It would be worth it, for the effect on Maisie.\""),
+    T("fiona", "\"There is a mask in Maison Topdeck's window with no mouth. I looked at it for twenty minutes.\" A pause. \"Eighty SC. It would be worth it, for the effect on Maisie.\""),
     LEARN("fiona_x_mouthless_mask"),
     T("fiona", "\"At the top of Main Street there's a churchyard. The oldest stone says only 'a sailor', and a date.\" Quiet approval. \"I think that is very honest of them.\""),
     { choice: [

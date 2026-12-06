@@ -352,9 +352,9 @@ TALK("nathan", "bonfire", [
 ], POOL("nathan", P_NATHAN));
 
 TALK("nathan", "town", [
-  SAY("nathan", `"PORT MULLIGAN! A real town! With a rope shop, and a man who sold me a genuine alien tooth for three credits!"`, { when: D(6) }),
+  SAY("nathan", `"PORT MULLIGAN! A real town! With a rope shop, and a man who sold me a genuine alien tooth for three SC!"`, { when: D(6) }),
   Object.assign(LEARN("nathan_x_alien_tooth"), { when: D(6) }),
-  SAY("nathan", `"I bought a genuine alien tooth in town yesterday. Three credits. Tomi says it's a shark's. Tomi's never even SEEN a shark."`, { when: NOT(D(6)) }),
+  SAY("nathan", `"I bought a genuine alien tooth in town yesterday. Three SC. Tomi says it's a shark's. Tomi's never even SEEN a shark."`, { when: NOT(D(6)) }),
   Object.assign(LEARN("nathan_x_alien_tooth"), { when: NOT(D(6)) }),
   NAR(`He holds up a small, gray, very obviously fish-related tooth.`),
   SAY("nathan", `"Look at it. LOOK at it. Does that look like it came from this planet? …Don't answer. Your face answered."`),
@@ -679,7 +679,7 @@ TALK("baylee", "town", [
       LEARN("baylee_6"),
       NOTE("baylee", "Writes the money from his job on the palm of his hand, so that he won't spend it.") ]),
     OPT(`"Did you buy anything?"`, [
-      SAY("baylee", `"Rope. Four credits." He looks quietly pleased. "Store wants eleven. Tomi told me."`), LEARN("tomi_1"),
+      SAY("baylee", `"Rope. Four SC." He looks quietly pleased. "Store wants eleven. Tomi told me."`), LEARN("tomi_1"),
         { choice: [
           OPT(`"Good deal."`, [
             SAY("baylee", `"Yup." He checks the hand again, and seems satisfied with it.`) ]),
@@ -1005,7 +1005,7 @@ TALK("ed", "bonfire", [
 ], POOL("ed", P_ED));
 
 TALK("ed", "town", [
-  SAY("ed", `"ROPE! In town it's FOUR credits! Tomi said, and it IS! At the store it's eleven! I'd have paid eleven like an idiot!"`, { when: D(6) }),
+  SAY("ed", `"ROPE! In town it's FOUR SC! Tomi said, and it IS! At the store it's eleven! I'd have paid eleven like an idiot!"`, { when: D(6) }),
   Object.assign(LEARN("tomi_1"), { when: D(6) }),
   SAY("ed", `"And the Night Market's tonight! There's a lady in a tent who reads your deck. She's going to read mine and say 'danger'. I can feel it."`, { when: AND(D(6), T(0, 1110)) }),
   SAY("ed", `"The lady in the tent read my deck! Three cards! She said, 'You'll go further than you should.'" He beams. "Best fortune EVER."`, { when: OR(NOT(D(6)), T(1110, 1440)) }),
@@ -1126,7 +1126,7 @@ const P_TOMI = [
   { when: (s) => s.minutes >= 840 && s.minutes < 1080, t: `"Afternoons I'm usually by the pool. Not in it. By it. People trade more when they're damp."` },
   { when: (s) => s.minutes >= 1080 && s.minutes < 1320, t: `"Evenings, the arcade in town. Best odds on the island are on the claw machine. Worst, too. Same machine."` },
   { when: LADDER, t: (s) => `"Book's got you at ${LADDER(s)}, give or take a bad Tuesday." He holds the pencil like a cigar. "I'd take the give."` },
-  { when: AFTN, t: `"Hot day, Wildcard. Cold drinks go up a credit by two o'clock." A shrug. "Market forces. I didn't invent them. I just read them."` },
+  { when: AFTN, t: `"Hot day, Wildcard. Cold drinks go up a coin by two o'clock." A shrug. "Market forces. I didn't invent them. I just read them."` },
   { when: (s) => s.day >= 8 && s.day < 19, t: `"Freshman Cup's on the nineteenth. Four hundred to the winner and a line on the arena wall. The book's already open."` },
   // Arc 1: Gerüchte r07 (ab Tag 4) und r13 (ab Tag 8); Tomi verkauft sie, glaubt r13 selbst nicht und fragt nie nach dem Schlamm
   { when: (s) => s.day >= 4, t: `"Free sample: a real Alpha common went on the mainland last year for more than a Commons kid's whole tuition." He lets that land. "The rest of the story costs extra."` },
@@ -1185,7 +1185,7 @@ TALK("tomi", "post_placement", [
         ] } ]),
     OPT(`"A book on first-years? Isn't that a bit crooked?"`, [
       NAR(`The patter stops dead.`),
-      SAY("tomi", `"Crooked is when the house doesn't pay." Quiet and level, nothing friendly left in it. "My house pays. To the credit. Ask anybody on the row."`),
+      SAY("tomi", `"Crooked is when the house doesn't pay." Quiet and level, nothing friendly left in it. "My house pays. To the coin. Ask anybody on the row."`),
       NAR(`Then he goes back to counting coins, and does not quote you a price for anything.`),
       LEARN("tomi_dislike_1"),
       AFF("tomi", -2, "Called the book crooked") ]),
@@ -1334,13 +1334,13 @@ TALK("tomi", "bonfire", [
             LEARN("tomi_dislike_6"),
             AFF("tomi", -1, "Wanted Livvie to sell cheap") ]),
           OPT(`"Shoes. Noted."`, [
-            SAY("tomi", `"Wear the scruffy ones. Prices drop a credit a scuff."`) ])
+            SAY("tomi", `"Wear the scruffy ones. Prices drop a coin a scuff."`) ])
         ] } ])
   ] }
 ], POOL("tomi", P_TOMI));
 
 TALK("tomi", "town", [
-  SAY("tomi", `"Port Mulligan, Wildcard! Real prices! Skewers are two credits. I got mine for one-fifty and a compliment."`, { when: D(6) }),
+  SAY("tomi", `"Port Mulligan, Wildcard! Real prices! Skewers are two SC. I got mine for one-fifty and a compliment."`, { when: D(6) }),
   SAY("tomi", `"Back from town with an empty binder and a full binder. Same binder. Different day."`, { when: NOT(D(6)) }),
   SAY("tomi", `"The Sleeve & Binder keeps its singles behind glass. Don't look at the glass. The glass is where money goes to be admired."`),
   { choice: [
@@ -2353,7 +2353,7 @@ TALK("tobias", "beach", [
       NAR(`You sit. He shifts over an inch, which from Tobias is a speech. For half an hour you watch the bags together, and nobody touches them.`),
       AFF("tobias", 2, "Watched the bags with me"),
         { choice: [
-          OPT(`"You could make a fortune at this. Charge the Rare lot a credit a bag."`, [
+          OPT(`"You could make a fortune at this. Charge the Rare lot a coin a bag."`, [
             SAY("tobias", `"Not for sale." A pause. "Some things you do so they get done."`),
             AFF("tobias", -1, "Wanted me to charge for it") ]),
           OPT(`"Same time next week?"`, [

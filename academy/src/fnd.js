@@ -1,13 +1,16 @@
 // Friday Night Draft in der Sleeve & Binder (Karte town_north__2, hintere Tische). Jeden Freitag ab Tag 26 (Bibel AGENDA.26, EVENTS
 // friday_draft_*), außer an den Sonderabenden (54 Night of Masks, 103 Winter Gala, 124 Island Open, 166 Cup-Eröffnung).
-// Ablauf: Anmeldung an der Theke (60 SC Eintritt) → Draft am Achtertisch (3 Booster à 16 aus Dex' Wochen-Cube, nimm eine, gib weiter;
+// Ablauf: Anmeldung an der Theke (150 SC Eintritt; Vorwarnung durch Dex' Plakat ab Tag 12, 55b-friday-draft.js) → Draft am Achtertisch (3 Booster à 16 aus Dex' Wochen-Cube, nimm eine, gib weiter;
 // Richtung wechselt je Booster) → Deckbau (Vorschlag + Deck-Builder des Spiels nur mit dem Draft-Pool, Fähigkeiten frei) → drei
 // Swiss-Runden im Pod (echtes Duell oder „schnell ausgespielt“) → Preise. Alles Gedraftete bleibt Rowan („keep what you pick“).
 // Mitspieler: Figuren mit Stufe (strong/mid/weak, aus cast.CAST.<id>.duel.skill und Draft-Eigenheiten); sie draften mit Pick-Profilen
 // und spielen Rowan mit einem gemessenen Deck ihrer Stufe aus dem Pool (fnd-data.js; Decks academy/data/decks/fnd_*.txt, Sprüche
 // der Figur über voice). Am ersten Abend (Tag 26) sitzen laut Bibel Nathan, Inya, Tomi, Kenji und drei Stadtleute am Tisch.
 // Entscheidungen, die die Bibel offenlässt (Entwurf des Spielgestalters steht aus): 3 Booster wie in der Bibel (48 Picks), Eintritt in
-// SC, alle Picks gehen in die Sammlung, Hausregel „Hero box“ (unter 3 Starthelden füllt Dex aus seiner Kiste auf), ein Pod.
+// SC (Spielgestalter: 150, weil alle 48 Picks bleiben), alle Picks gehen in die Sammlung, Hausregel „Hero box“ (unter 3 Starthelden füllt
+// Dex mit zufälligen, als Startheld erlaubten Heroes auf; sie sind nur geliehen), ein Pod.
+// Feste Szenen (55b-friday-draft.js): fd_sign vor der ersten Anmeldung an Tag 26, fd_rail/fd_rail_any (zusehen statt spielen), fd_walk
+// (Heimweg mit Nathan nach dem ersten Abend). An Tag 26 verliert Nathan gegen Inya und Hob und gewinnt höchstens eine Runde (Bibel).
 // Spielstand: S.fnd = { cur (laufender Abend), history: [{ day, record, prize }], seen: { deckId: Tag }, last: { Figur: deckId }, titles }.
 // API: window.PPFnd = { open, state, isFnd }.
 (function () {
@@ -16,7 +19,7 @@
   const FD = () => window.PPFndData || { cubes: {}, info: {}, box: [], abilities: [], pool: [] };
   const R = () => window.PpRarities;
   const C = () => window.PPCards || {};
-  const ENTRY = 60;
+  const ENTRY = 150;
   const SKIP = { 54: 1, 103: 1, 124: 1, 166: 1 };
   const isFnd = (day) => day >= 26 && ((day - 1) % 7 + 7) % 7 === 4 && !SKIP[day];
   // Uhrzeiten (Minuten): vor der Ausgangssperre wie AGENDA.26, ab Tag 67 wie der Benefiz-Draft (AGENDA.159)
@@ -324,6 +327,12 @@
         cur.met.push([a, b]);
         let aw;
         if (a === me) aw = won; else if (b === me) aw = !won;
+        else if (cur.day === 26 && (cur.seats[a] === 'nathan' || cur.seats[b] === 'nathan')) {
+          // Bibel fd_rounds: Nathan verliert gegen Inya und den Fischer und gewinnt eine Runde aus Versehen
+          const n = cur.seats[a] === 'nathan' ? a : b, other = cur.seats[n === a ? b : a];
+          const nw = other !== 'inya' && other !== 'hob' && cur.rec[n] === 0;
+          aw = n === a ? nw : !nw;
+        }
         else aw = rng(cur.day + ':sim:' + cur.r + ':' + a)() < ODDS[TIER[cur.seats[a]] || 'mid'][TIER[cur.seats[b]] || 'mid'];
         cur.rec[aw ? a : b]++;
       }
@@ -336,19 +345,22 @@
     draw({ say: [id, line(id, won)] });
   }
 
-  // ── Preise (Vorschlag aus dem Entwurf, in SC): 3–0 zwei Booster + 10 SC, 2–1 ein Booster, 1–2 10 SC, 0–3 ein Griff in Dex' Kiste ──
+  // ── Preise (bei 150 SC Eintritt): 3–0 vier Booster + 50 SC, 2–1 zwei Booster + 15 SC, 1–2 ein Booster, 0–3 20 SC und ein Griff in Dex' Kiste ──
+  const PRIZES = '3–0: four Booster Packs and 50 SC · 2–1: two Booster Packs and 15 SC · 1–2: one Booster Pack · 0–3: 20 SC and a card from the junk box';
   function finish(dropped) {
     const cur = st().cur; if (!cur) return;
     const me = cur.seats.indexOf('rowan'), wins = cur.results.filter(x => x.won).length, rec = wins + '–' + (cur.results.length - wins);
     let prize = '';
     mutate(s => {
       const F = st(), items = s.items = s.items || {}, pk = () => (C().packItem && C().packFor) ? C().packItem(C().packFor('dex')) : 'Booster Pack';
-      if (!dropped && wins === 3) { for (let i = 0; i < 2; i++) { const k = pk(); items[k] = (items[k] || 0) + 1; } s.coins += 10; F.titles = (F.titles || 0) + 1; prize = 'two Booster Packs and 10 SC of store credit'; }
-      else if (!dropped && wins === 2) { const k = pk(); items[k] = (items[k] || 0) + 1; prize = 'a Booster Pack'; }
-      else if (!dropped && wins === 1) { s.coins += 10; prize = '10 SC of store credit'; }
+      const packs = (n) => { for (let i = 0; i < n; i++) { const k = pk(); items[k] = (items[k] || 0) + 1; } };
+      if (!dropped && wins === 3) { packs(4); s.coins += 50; F.titles = (F.titles || 0) + 1; prize = 'four Booster Packs and 50 SC'; }
+      else if (!dropped && wins === 2) { packs(2); s.coins += 15; prize = 'two Booster Packs and 15 SC'; }
+      else if (!dropped && wins === 1) { packs(1); prize = 'a Booster Pack'; }
       else if (!dropped) {
         const r = rng(cur.day + ':junk'), c = shuffle((FD().cubes[cur.cube] || []).filter(n => !isHero(n)), r)[0];
-        if (c) { s.owned = s.owned || {}; addRar(s.owned, c, 'uncommon'); prize = 'one Uncommon ' + c + ' out of the junk box'; }
+        s.coins += 20; prize = '20 SC';
+        if (c) { s.owned = s.owned || {}; addRar(s.owned, c, 'uncommon'); prize = '20 SC and one Uncommon ' + c + ' out of the junk box'; }
       }
       F.history.push({ day: cur.day, record: rec, prize: prize || null, dropped: dropped || undefined, top: cur.rec[me] === Math.max(...cur.rec) || undefined });
       s.flags['fnd_played_' + cur.day] = true;
@@ -385,6 +397,8 @@
     weak: { greeting: "I mostly picked the pretty ones. Is that allowed?", victory: "Wait, I won? Really?", defeat: "The pretty ones let me down.", heroKilled: "Oh no. Oh no no no." },
   };
   const duelLines = (id) => BARK[id] || BARK_TIER[TIER[id] || 'mid'];
+  const MIKA_RULES = ["Ruling, table two, from her stool: \"No. Saying it louder doesn't make it resolve twice. Play on.\"",
+    "A hand goes up at the next table. A long, sleepy sip of her mug. \"The Potion goes first. ...Yes, I'm sure. I'm always sure.\""];
 
   // ── Oberfläche ──
   const css = document.createElement('style');
@@ -400,6 +414,28 @@
   const talk = (id, t) => '<div class="fnd-talk"><b>' + esc(label(id).toUpperCase()) + '</b>' + esc(t) + '</div>';
   const close = () => { const o = $('overlay'); o.hidden = true; o.innerHTML = ''; };
 
+  // Feste Szenen (55b-friday-draft.js) über die Laufzeit (_tail.html: runAction)
+  async function scene(id) {
+    if (busy || !STORY.scenes[id] || typeof runAction !== 'function') return false;
+    close();
+    await runAction({ scene: id });
+    return true;
+  }
+  async function watch() {
+    if (busy) return;
+    const day = S.day, P = plan(day);
+    mutate(s => { s.flags['fnd_watched_' + day] = true; });
+    await scene(day === 26 ? 'fd_rail' : 'fd_rail_any');
+    if (S.day === day && S.minutes < P.end) addTime(P.end - S.minutes);
+    if (day === 26 && !S.flags.fd_walked) await scene('fd_walk');
+  }
+  async function open() {
+    if (busy) return;
+    const cur = st().cur;
+    if (S.day === 26 && !S.flags.fd_sign_seen && !(cur && cur.day === S.day)) await scene('fd_sign');
+    draw();
+  }
+
   async function draw(opts) {
     const F = st(), cur = F.cur, o = $('overlay');
     if (C().load) { try { await C().load(); } catch (e) {} }
@@ -414,12 +450,14 @@
     const o = $('overlay'), P = plan(S.day), late = S.minutes >= P.draft, poor = S.coins < ENTRY, played = !!S.flags['fnd_played_' + S.day];
     const hm = (m) => { const h = Math.floor(m / 60) % 24, mm = m % 60; return (h % 12 || 12) + ':' + String(mm).padStart(2, '0') + (h < 12 ? ' AM' : ' PM'); };
     let h = '<div><h2>Friday Night Draft</h2><div class="fnd-top"><span>' + esc(CUBE_NAME[cubeOf(S.day)]) + '</span><span>Entry <b>' + ENTRY + ' SC</b></span><span>Draft at <b>' + hm(P.draft) + '</b></span></div>';
-    h += talk('dex', played ? "You've had your night. Same time next Friday." : "Eight to a pod, three boosters each, keep what you pick. Three rounds, and the winner of the pod gets two packs from me.");
-    h += '<div class="note">Take a card, pass the rest. Build a deck from what you drafted (Abilities are free), then play three rounds in the pod.</div>';
-    h += '<div class="fnd-row">' + (played || late ? '' : '<button id="fndGo"' + (poor ? ' disabled' : '') + '>' + (poor ? 'Not enough coins' : 'Pay ' + ENTRY + ' SC and sit down') + '</button>') + '<button id="ovok">Step away</button></div></div>';
+    h += talk('dex', played ? "You've had your night. Same time next Friday." : poor ? "A hundred and fifty at the counter, and you're short. I did warn you. The rail's free, and nobody ever learned less from watching." : "Eight to a pod, three boosters each, keep what you pick. Go three and oh, and you walk out with four packs from me on top.");
+    h += '<div class="note">Take a card, pass the rest: 48 picks, and every one of them is yours to keep. Build a deck from what you drafted (Abilities are free), then play three rounds in the pod.<br>Prizes: ' + esc(PRIZES) + '.</div>';
+    const rail = !played && !late && !S.flags['fnd_watched_' + S.day];
+    h += '<div class="fnd-row">' + (played || late ? '' : '<button id="fndGo"' + (poor ? ' disabled' : '') + '>' + (poor ? 'Not enough coins (' + ENTRY + ' SC)' : 'Pay ' + ENTRY + ' SC and sit down') + '</button>') + (rail ? '<button id="fndRail">Watch from the rail (free)</button>' : '') + '<button id="ovok">Step away</button></div></div>';
     o.hidden = false; o.innerHTML = h;
     $('ovok').onclick = close;
     const g = $('fndGo'); if (g) g.onclick = () => { if (!busy && S.coins >= ENTRY) start(); };
+    const w = $('fndRail'); if (w) w.onclick = watch;
   }
   let sel = null;
   function drawDraft(cur, o) {
@@ -466,6 +504,8 @@
     const id = cur.seats[oppNow(cur)];
     let h = '<div><h2>Round ' + (cur.r + 1) + ' of 3</h2>';
     if (opts && opts.say) { const last = cur.results[cur.results.length - 1]; h += '<p>' + (last.won ? 'You won' : 'You lost') + ' against ' + esc(label(last.opp)) + '.</p>' + talk(opts.say[0], opts.say[1]); }
+    // Bibel fd_rounds: Mika entscheidet am ersten Abend zweimal, ohne aufzustehen
+    if (cur.day === 26 && opts && opts.say && MIKA_RULES[cur.r - 1]) h += talk('mika', MIKA_RULES[cur.r - 1]);
     h += '<p>Next: <b>' + esc(label(id)) + '</b> (' + cur.rec[oppNow(cur)] + '–' + (cur.r - cur.rec[oppNow(cur)]) + ').</p>' + standings(cur);
     h += '<div class="note">Play the duel with your draft deck, or play it quickly and let the cards fall where they fall.</div>';
     h += '<div class="fnd-row"><button id="fndDuel">Play it out</button><button id="fndQuick">Play it quickly</button><button id="fndDrop">Drop from the event</button><button id="ovok">Step away</button></div></div>';
@@ -478,21 +518,24 @@
     let h = '<div><h2>Friday Night Draft</h2><p>Your record: <b>' + esc(cur.record || '–') + '</b>.</p>';
     if (last) h += talk(last.opp, line(last.opp, last.won));
     if (cur.rec) h += standings(cur);
-    h += cur.prize ? talk('dex', 'Here: ' + cur.prize + '.' + (cur.prize.indexOf('two Booster') >= 0 ? ' Open them at home, not on my counter.' : '')) : '';
-    h += '<div class="note">Everything you drafted is in your collection.</div><div class="fnd-row"><button id="ovok">Done</button></div></div>';
-    o.innerHTML = h; $('ovok').onclick = close;
+    h += cur.prize ? talk('dex', 'Here: ' + cur.prize + '.' + (cur.prize.indexOf('four Booster') >= 0 ? ' Open them at home, not on my counter.' : '')) : '';
+    const walk = cur.day === 26 && !S.flags.fd_walked && STORY.scenes.fd_walk;
+    h += '<div class="note">Everything you drafted is in your collection.</div><div class="fnd-row">' + (walk ? '<button id="fndWalk">Walk home with ' + esc(label('nathan')) + '</button>' : '<button id="ovok">Done</button>') + '</div></div>';
+    o.innerHTML = h;
+    if (walk) $('fndWalk').onclick = () => scene('fd_walk'); else $('ovok').onclick = close;
   }
 
   // ── Stelle im Laden (hintere Tische) ──
   window.ppSpotProviders = window.ppSpotProviders || [];
   window.ppSpotProviders.push(() => {
     if (typeof S === 'undefined' || !S) return [];
+    if (S.names && S.names.mika === 'Mika') S.names.mika = 'Mika Tanabe';   // ältere Spielstände: Mika heißt überall Mika Tanabe
     settle();
     const cur = st().cur, P = plan(S.day);
     const live = cur && cur.day === S.day && cur.stage !== 'done';
     if (!live && !(isFnd(S.day) && S.minutes >= P.open && S.minutes < P.draft && !S.flags['fnd_played_' + S.day])) return [];
-    return [{ id: 'fnd:table', label: live ? 'Friday Night Draft (your seat)' : 'Friday Night Draft: sign up', map: MAP, tx: SPOT[0], ty: SPOT[1], lid: 'card_shop', act: () => draw() }];
+    return [{ id: 'fnd:table', label: live ? 'Friday Night Draft (your seat)' : 'Friday Night Draft: sign up', map: MAP, tx: SPOT[0], ty: SPOT[1], lid: 'card_shop', act: () => open() }];
   });
 
-  window.PPFnd = { open: () => draw(), state: st, isFnd, plan, suggest: (c) => suggest(c || st().cur), problems: (d) => problems(st().cur, d || st().cur.deck) };
+  window.PPFnd = { open: () => open(), state: st, isFnd, plan, suggest: (c) => suggest(c || st().cur), problems: (d) => problems(st().cur, d || st().cur.deck) };
 })();

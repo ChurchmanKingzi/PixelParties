@@ -2,7 +2,7 @@
 // NIGHT MARKET IN PORT MULLIGAN, Tag 6 (Samstag), und die Karren des ersten Stadtsamstags (Bibel: calendar.EVENTS night_market_first,
 // first_town_trip; plot.TIMELINE t_town). Ort: night_market auf der Hafenkarte (harbour, alter Zollhof um 33/14; 00-world.js, world.json).
 // Port Mulligan liegt östlich des Haupttors (Karte gate → harbour, zu Fuß eine halbe Stunde); Main Street nördlich des Hafens.
-// GELD: Die Bibel rechnet in „cr“ (credits); im Spiel sind das Smug Coins (s.coins). Madame Oru nimmt 5 (Bibel gm: 5 cr; ihre
+// GELD: Die Bibel rechnet in „cr“ (= SC); im Spiel sind das Smug Coins (s.coins). Madame Oru nimmt 5 (Bibel gm: 5 SC; ihre
 //   Lesung ORU_READ in 93-talk-g7.js kostet 5 Smug Coins). Kleine Käufe 1–5, Wetten um 10 (Maßstab des Autors).
 // KARREN (Bibel): hin ab Haupttor stündlich 09:00–12:00, dazu der Marktkarren um 18:00 (Sunny nimmt „den Sechs-Uhr-Wagen“);
 //   zurück ab Main Street zur halben Stunde, der letzte um 21:30; das Tor schließt um 22:00. Stellen (ppSpotProviders):
