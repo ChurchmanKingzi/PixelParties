@@ -52847,7 +52847,7 @@
   "jory_2": {
    "who": "jory",
    "cat": "trait",
-   "text": "His sign says BOAT HIRE, and the shed behind it has been padlocked since their mother's wake.",
+   "text": "His sign says BOAT HIRE, and the boat bay at the back of his shed has been padlocked since their mother's wake.",
    "deep": false,
    "how": "Read the sign.",
    "sources": []
@@ -52855,7 +52855,7 @@
   "jory_3": {
    "who": "jory",
    "cat": "trait",
-   "text": "He hid the key to the shed the night of the wake and says he cannot remember where.",
+   "text": "He hid the key to the boat bay the night of the wake and says he cannot remember where.",
    "deep": false,
    "how": "Ask about the shed.",
    "sources": []
@@ -109900,6 +109900,15 @@
    "how": "",
    "sources": [],
    "added_by": "r7-essen"
+  },
+  "bray_x_homecoming": {
+   "who": "bray",
+   "cat": "family",
+   "text": "His grandfather Fintan Bray sailed from Port Mulligan in 1952 and never came back; the card he left in the collection plate that morning was a Homecoming.",
+   "deep": true,
+   "how": "",
+   "sources": [],
+   "added_by": "r7-kirche"
   }
  },
  "relBase": {
@@ -114439,6 +114448,13 @@
    "text": "She counts the crows at Tuttle's farm every month, and Hattie tells her each one's name.",
    "public": true
   },
+  "hedda>maud": {
+   "v": 2,
+   "from": 0,
+   "label": "admirer",
+   "text": "The island's bird warden, who whispers and has counted birds for thirty-four years. Hedda would never say she is her hero. She is.",
+   "public": true
+  },
   "tobias>sammy": {
    "v": 1,
    "from": 1,
@@ -114815,6 +114831,20 @@
    "from": 6,
    "label": "friends",
    "text": "Sunny runs with her in the mornings and never tells her to slow down.",
+   "public": true
+  },
+  "trixie>edda": {
+   "v": 2,
+   "from": 0,
+   "label": "mentor",
+   "text": "The beekeeper in Honey Hollow, who lends queens and expects them home. Trixie thinks she is the most sensible grown-up on the island.",
+   "public": true
+  },
+  "trixie>finnian": {
+   "v": 2,
+   "from": 0,
+   "label": "friends",
+   "text": "Edda's nephew, who draws her bees beautifully and will not come within ten feet of a hive. Trixie has noticed. She has not said.",
    "public": true
   },
   "dmitri>sammy": {
@@ -116469,6 +116499,20 @@
    "text": "Her twin. She is older by four minutes and reminds him.",
    "public": true
   },
+  "ezekiel>jory": {
+   "v": 2,
+   "from": 0,
+   "label": "friends",
+   "text": "He tends Agnes Penhallow's stone and tells Jory, without being asked, when Hob has been to it.",
+   "public": true
+  },
+  "ezekiel>dunstan": {
+   "v": 1,
+   "from": 0,
+   "label": "colleagues",
+   "text": "He sawed the churchyard elm the year of the storm and has kept it dry in the lychgate loft for twelve years, waiting for Dunstan to send for it.",
+   "public": true
+  },
   "ola>odalys": {
    "v": 2,
    "from": 0,
@@ -116489,6 +116533,13 @@
    "label": "friends",
    "text": "Grieve knows the truth about the eye and has never told it.",
    "public": false
+  },
+  "hob>jory": {
+   "v": 4,
+   "from": 0,
+   "label": "family",
+   "text": "His younger brother, seven years behind him. They have not spoken since their mother's wake. Hob keeps a place for him in every story and never says his name in any of them.",
+   "public": true
   },
   "ada>bess": {
    "v": 4,

@@ -97,6 +97,12 @@
       px: ["................", "................", "...ZZZZ..ZZZZ...", "..ZSSFBZZAABbZ..", ".ZSSfAFFAAABBzZ.", ".ZSSfAFAFABBbbK.", ".ZFFFFFFFBBbbbK.", ".KbBBBBFBBbbzbK.", "..ZbbbBbBzzzbK..", "..KKbbbBbzzbKK..", "....KbbbbzbK....", ".....KzbzbK.....", "......ZzbK......", "......KbbK......", ".......KK.......", "................"] },
     hag_stone: { name: "Hag Stone", text: "A gray beach pebble with a hole worn clean through. Look through it, the old wives say, and you'll see what's really there.", source: "beach", area: "wild",
       px: ["................", "................", "......kkkk......", "....1k11YYkk....", "..kk11Wy3yY2kk..", "..k1Y23KKK33yK..", ".k13Y3K...K324k.", ".k1Yy3K....k23K.", ".kYYyK.....k24K.", ".kYYy3k...kY34K.", ".K2y2yykkkYy34K.", "..ky3yW222y34K..", "..KK3333y344KK..", "....KK4444KK....", "......KKKK......", "................"] },
+    // Odhrans Glückshaken (96-outer.js): noch nicht erhältlich (Quest „The First Fish“ vorgemerkt). effect = Wirkung im künftigen Angelsystem:
+    // einmal am Tag wird ein Wurf, der nichts oder nur Kram (Old Boot) bringt, kostenlos wiederholt. Überschneidet sich nicht mit dem Bait Tin
+    // (seltene Fische häufiger) und nicht mit den Getränken/Snacks.
+    lucky_hook: { name: "Lucky Hook", text: "A brass fish hook worn smooth by forty-one years of Odhran Vail's fingers. It has never lost a fish. It has never had one to lose.", source: "quest", area: "town",
+      effect: "Once a day, a cast that lands nothing or only junk is cast again for free.",
+      px: ["................", "......KKK.......", ".....KEjEK......", ".....KEKEK......", "......KEK.......", "......KEK.......", "......KEK.......", "......KEK.......", "......KEK.......", "..K...KEK.......", ".KEK..KEK.......", ".KEgK.KEK.......", "..KEgKKgK.......", "...KEggK........", "....KKK.........", "................"] },
   });
   P.items = Object.assign(P.items || {}, {
     fish_mackerel: { name: "Chub Mackerel", text: "A sleek mackerel with wavy dark bars down its back. Mackerel never stop swimming; they breathe by keeping their mouths open as they go.", kind: "fish", rarity: "common", where: ["harbour", "lighthouse"], when: "day",

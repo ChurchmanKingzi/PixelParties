@@ -34,10 +34,13 @@ TALK("tomasz", {
     { n: "Ox is bellowing numbers at a crate of mackerel.", t: "\"TWELVE-twelve-twelve- you! Selling or buying? Neither? Then stand in the gulls' way.\"" }],
   topics: [
     TOPIC("ox_sell", "Sell your catch.", [
-      { run: (s) => { const f = FISH(); let sum = 0, n = 0; for (const k of CATCH(s)) { sum += f[k] * s.items[k]; n += s.items[k]; delete s.items[k]; }
+      { run: (s) => { const f = FISH(), fb = STORY.food && STORY.food.fishBonus ? STORY.food.fishBonus(s) : 0; let sum = 0, n = 0; for (const k of CATCH(s)) { sum += (f[k] + fb) * s.items[k]; n += s.items[k]; delete s.items[k]; }   // fb: Stroopwafel/Salz-Eis (96-food.js)
         s.coins = (s.coins || 0) + sum; s.vars.t8_ox_last = sum; s.vars.t8_ox_fish = ((s.vars || {}).t8_ox_fish || 0) + n; } },
       X((s) => "\"Look at this, look at this, who'll give me- I'LL give me. " + WORDS(s.vars.t8_ox_last || 0).replace(/^./, c => c.toUpperCase()) + " for the lot. SOLD. To me. To you. Money!\""),
       N("He slaps the coins into your palm with a wet hand.")], { repeat: true, noEcho: true, hint: "Sell", time: 4, when: (s) => CATCH(s).length > 0 }),
+    // Räucherei (96-food.js): nachmittags in fishers_row__4; rohen Fisch abgeben, am nächsten Tag geräuchert abholen und verkaufen
+    TOPIC("ox_smokehouse", "\"What's in the shed that smells like a campfire?\"", [{ scene: "fd_smoke_intro" }], { when: (s) => s.minutes >= 720 }),
+    TOPIC("ox_smoke", "Talk about the smoker.", [{ scene: "fd_smoke" }], { repeat: true, noEcho: true, hint: "Smoke", time: 3, when: (s) => !!(STORY.food && STORY.food.smokeTopic && STORY.food.smokeTopic(s)) }),
     TOPIC("ox_sharks", "\"Is it true sharks never sleep?\"", [
       X("\"Wrong. Sharks do not sleep. Sharks SCHEME.\""),
       { choice: [

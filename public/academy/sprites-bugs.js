@@ -264,5 +264,14 @@
       trixie: "She's been waiting for the light. Ages and ages. I don't think she's an insect, quite. I like her anyway.",
       icon: ["....G......G....", "..eeeG....Geee..", ".eHWWKG..GeHW1K.", "eHWW11KjEeHW119K", "eWWj119jEHW1j99K", "eW11199EEW1119eK", ".K11999EE1199eK.", "..K999eEG199eK..", ".eWW111EGWW119K.", "eW11919GGW11919K", "e111j99GG11j19eK", ".K91999Gg1999eK.", "..K999eGg999eK..", "...KKeeKe9eKK...", ".....KK..KK.....", "................"],
       world: [["9.yGy.9", "W1HGH1W", "e91G19e", ".e9g9e.", "..e.e.."], ["...G...", "..WGW..", ".W1G1W.", "e91g19e", "..e.e.."]] },
+    // Eddas Bienenkönigin (96-outer.js): story = nur über die Geschichte (geliehen an Trixie, zurückgeholt → PPDex.mark("bug", "bee_queen",
+    // { g: true })), nie zufällig auf der Karte; ein künftiges Fangsystem überspringt Arten mit story.
+    bee_queen: {
+      name: "Honeybee Queen", latin: "Apis mellifera (regina)", rarity: "legendary", story: true,
+      where: ["honey_hollow"], when: "day", weather: ["clear", "cloudy"],
+      text: "Longer than her workers, golden, and unhurried. She lays two thousand eggs on a good day and has never once been asked how she is.",
+      trixie: "Hello, Your Majesty. You're only lent, I know. I'll keep the kettle on for you anyway.",
+      icon: [".....k....k.....", "......kKKk......", "...yyK4kkkKyy...", "..yIDDBbbbzDDK..", "..KDiBbbzzzDiK..", "...KkEEEGGgkK...", "....K6EEGGg6K...", "....KkkkkkkkK...", "....KGjGgggGK...", "....KkkkkkkkK...", ".....KGjGggK....", ".....KkkkkkK....", "......KGggK.....", "......KkkkK.....", ".......KkK......", "........K......."],
+      world: [["..HI...", ".EkEbk.", "gGkGzkK", ".EkEbk.", "..KkK..", "...K..."], [".IHIc..", ".EkEbk.", "gGkGzkK", ".EkEbk.", "..KkK..", "..K.K.."]] },
   });
 })();

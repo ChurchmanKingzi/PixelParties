@@ -541,13 +541,22 @@ TALK("bram", {
     { w: (s) => s.minutes >= 540, n: "The window shelves are mostly empty. Bram is sweeping crumbs.", t: "\"Nine o'clock. Gone. Come at five.\"" },
     { n: "Bram is stacking trays, very quietly.", t: "\"Morning.\"" }],
   topics: [
-    TOPIC("bram_buy", "\"What's left?\"", [
-      B((s) => s.minutes >= 540 ? "\"Not much. Two coconut rolls. One ginger biscuit, broken.\"" : "\"Ginger biscuits. Coconut rolls. One bacon roll, for whoever is first.\""),
+    // Verkauf (96-food.js, fd_bakery): Card Bread, Snacks (Ingwer/Kokos im Tageswechsel, Bacon Roll, Currant Bun, Stroopwafel); Essen gibt es schon vor town_shops_open
+    TOPIC("bram_buy", "\"What's left?\"", [{ scene: "fd_bakery" }], { repeat: true, hint: "Shop", noEcho: true, time: 3 }),
+    TOPIC("bram_pretzel", "\"Am I the first one in?\"", [{ scene: "fd_pretzel" }], { repeat: true, noEcho: false, time: 2, when: (s) => s.minutes < 360 && (s.vars || {}).fd_pretzel_d !== s.day }),
+    TOPIC("bram_early", "\"Who gets the pretzel on the hook by the door?\"", [
+      B("\"First one in. Before six.\" He looks at you, measuring, the way he measures flour. \"Students don't come before six. Students sleep.\""),
       { choice: [
-        BUY("A bag of coconut rolls. (3 Smug Coins)", 3, [GET("Coconut Rolls"), B("\"Coconut. Good choice.\"")]),
-        BUY("Ginger biscuits. (3 Smug Coins)", 3, [GET("Ginger Biscuits"), B("\"Ginger. Today.\"")]),
-        O("\"Have you got anything gluten-free?\"", [N("A long, flat pause. Somewhere inside, the oven ticks."), B("\"No.\""), LEARN("bram_dislike_1"), DOWN("bram", "Asked for gluten-free")], { when: NF("t8_bram_gf"), flag: "t8_bram_gf" }),
-        O("\"Just saying hello.\"", [B("\"Hello.\"")])] }], { repeat: true, hint: "Shop", noEcho: true, time: 3 }),
+        O("\"Then I'll set my alarm for half past five tomorrow.\"", [B("\"Hm. We'll see.\""), { run: (s) => { s.vars.fd_alarm = s.day + 1; } },
+          N("(Your alarm is set: tomorrow you wake at half past five. The pretzel goes to whoever is first through Bram's door before six.)")]),
+        O("\"Before six? Never mind.\"", [B("\"Most people say that.\"")])] }],
+      { repeat: true, noEcho: false, time: 2, when: (s) => s.minutes >= 360 && (s.vars || {}).fd_alarm !== s.day + 1 && (s.vars || {}).fd_pretzel_d !== s.day }),
+    TOPIC("bram_bake", "Ask if you can use his oven for your flour.", [{ scene: "fd_bake_bram" }], { repeat: true, noEcho: true, hint: "Bake", time: 2,
+      when: (s) => s.minutes >= 540 && !!(STORY.food && STORY.food.canBake && STORY.food.canBake(s)) }),
+    TOPIC("bram_mill", "\"Where does your flour come from?\"", [
+      B((s) => (s.flags || {}).mill_fixed ? "\"The mill. On the hill. Ansel's.\" He rubs some between his fingers. \"Real flour again. Good.\"" : "\"Mainland. In paper sacks. On the ferry.\" He says mainland the way other people say mold."),
+      B((s) => (s.flags || {}).mill_fixed ? "\"Windy days, Ansel grinds. Then I bake better.\"" : "\"The mill on the hill is broken. Ansel won't fix it. Won't ask. Old men.\" A pause. \"I am also an old man. I don't ask either.\""),
+      LEARN("bram_x_mill_flour", "ansel_1")]),
     TOPIC("bram_quiet", "Stand with him in the quiet for a while.", [
       N("You don't say anything. Neither does he. A gull lands on the step, considers the trays, and leaves. The church bell rings, far off up on Church Hill."),
       B("\"Quiet is good for dough. And for people.\""),

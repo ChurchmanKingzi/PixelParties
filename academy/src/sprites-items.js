@@ -218,6 +218,25 @@
     farm_cream: { name: "Farm Cream", kind: 'food', shop: "Tuttle's farm", use: "Xavi can mix it into an ice cream.",
       text: "A small stoneware jug of thick yellow cream from Hattie Tuttle's cows, with a blue band painted around the middle.",
       px: ["................", "................", ".....KKKKKK.....", "....KHHHWHHK....", "....KK1111KK....", ".....KHWWHK.....", "....KHWWWWHKK...", "...KHWWWWWW1KK..", "...KHWUUUUWK.1K.", "...KHWUHHUW1.1K.", "...KHWUUUUWK1K..", "...KHWWWWWW1K...", "...KHWWWWWW1K...", "....KH1111WK....", ".....KKKKKK.....", "................"] },
+    // ── Werft, Außenküste (96-shipyard.js, 96-outer.js): Baustoffe für Dunstans Boot, Eddas Bienenkönigin, Jorys Schlüssel ──
+    ws_elm_planks: { name: "Elm Planks", kind: 'quest', shop: "Ezekiel, for Dunstan's boat", use: "Strakes for the boat on the slip.",
+      text: "Six planks of churchyard elm, sawn the year of the storm and kept dry in the lychgate loft for twelve years. They smell of rain and candle smoke.",
+      px: ["................", "................", "................", ".KKKKKKKKKKKKK..", "KFFFbFFFFFbFFFK.", "KBBBBBBBBBBBBBK.", ".KKKKKKKKKKKKKK.", "..KFFFFbFFFFFbFK", "..KBBBBBBBBBBBBK", ".KKKKKKKKKKKKKK.", "KFFbFFFFFFbFFFK.", "KBBBBBBBBBBBBBK.", ".KKKKKKKKKKKKK..", "................", "................", "................"] },
+    ws_copper_rivets: { name: "Copper Rivets", kind: 'quest', shop: "Hob, for Dunstan's boat", use: "Fastens the planks of the boat on the slip.",
+      text: "A twist of brown paper heavy with copper boat nails and their roves. Hob counted them twice and gave you three extra, 'for the story'.",
+      px: ["................", "................", "................", "......KKKK......", ".....K6OO6K.....", "....K6OjjO6K....", "....KKKKKKKK....", ".....K6OO6K.....", "......K66K......", ".KOK..K66K..KOK.", ".K6K...KK...K6K.", "..K..........K..", "................", "................", "................", "................"] },
+    ws_pitch_pot: { name: "Pitch Pot", kind: 'quest', shop: "Ox, for Dunstan's boat", use: "Seals the seams of the boat on the slip.",
+      text: "A small iron pot of pine pitch from Ox's smokehouse kettle, still warm, with a lid that does not quite fit. Everything it touches stays touched.",
+      px: ["................", ".....KKKKKK.....", "....K......K....", "....KKKKKKKK....", "...K44444444K...", "..K4kkkkkkkk4K..", "..KKKKKKKKKKKK..", "..K3444444443K..", "..K3444444443K..", "..K3444444443K..", "...K34444443K...", "....KKKKKKKK....", "...ZZ......ZZ...", "................", "................", "................"] },
+    ws_sailcloth: { name: "Sailcloth", kind: 'quest', shop: "The Kalloway sisters, for Dunstan's boat", use: "Rigs the boat on the slip.",
+      text: "A sail cut and sewn by the three Kalloway sisters from their father's old canvas, bolt-roped all round. Every seam is perfectly even, and no two of them were sewn by the same sister.",
+      px: ["................", "................", "................", "..KKKKKKKKKKKK..", ".KWWWWWWWWWWW1K.", ".K1111111111YYK.", ".KWWWWBWWWWWW1K.", ".KYYYYBYYYYYYYK.", ".KWWWWBWWWWWW1K.", ".K1111B11111YYK.", ".KWWWWBWWWWWW1K.", "..KKKKBKKKKKKK..", "......B.........", ".....BB.........", "................", "................"] },
+    ws_queen_cage: { name: "Queen Cage", kind: 'quest', shop: "Edda Vossberg (lent, not given)", use: "Carry Edda's queen carefully. She is lent, and she comes home.",
+      text: "A wooden cage the size of a matchbox with a mesh window and a plug of candy at one end. Inside, one long golden bee walks up and down as if she owns the place. She does.",
+      px: ["................", "................", "................", "...KKKKKKKKKK...", "...KFFFFFFFFK...", "...KF2Y2Y2YFK...", "...KFY2EkY2FK...", "...KF2YGg2YFK...", "...KFY2Y2Y2FK...", "...KFFFFFFFFK...", "...KKKKKKKKKK...", "...KjjK.........", "................", "................", "................", "................"] },
+    ws_bay_key: { name: "Boat Bay Key", kind: 'key', shop: "The old well on the Cove Path", use: "Opens the boat bay at the back of Jory's shed.",
+      text: "A heavy iron key on a blue tag that once said PENHALLOW, before nineteen years in a well bucket. It fits exactly one padlock on the island.",
+      px: ["................", "................", "................", "................", "................", "..KKKK..........", ".K2YY2K.........", "K2K..K2KKKKKKKK.", "KYK..KYYYYYYYYYK", "K2K..K2KKKKKK2K.", ".K2YY2K.....KYK.", "..KKKK.......K..", "..KUK...........", "..KUuK..........", "...KK...........", "................"] },
   });
   // Geschenke aus Mehl, Ofen und Räucherei (PPSPR.gifts; verschenkt über „Give something from the kitchen.“, 96-food.js)
   P.gifts = Object.assign(P.gifts || {}, {

@@ -218,6 +218,25 @@
     farm_cream: { name: "Farm Cream", kind: 'food', shop: "Tuttle's farm", use: "Xavi can mix it into an ice cream.",
       text: "A small stoneware jug of thick yellow cream from Hattie Tuttle's cows, with a blue band painted around the middle.",
       px: ["................", "................", ".....KKKKKK.....", "....KHHHWHHK....", "....KK1111KK....", ".....KHWWHK.....", "....KHWWWWHKK...", "...KHWWWWWW1KK..", "...KHWUUUUWK.1K.", "...KHWUHHUW1.1K.", "...KHWUUUUWK1K..", "...KHWWWWWW1K...", "...KHWWWWWW1K...", "....KH1111WK....", ".....KKKKKK.....", "................"] },
+    // ── Werft, Außenküste (96-shipyard.js, 96-outer.js): Baustoffe für Dunstans Boot, Eddas Bienenkönigin, Jorys Schlüssel ──
+    ws_elm_planks: { name: "Elm Planks", kind: 'quest', shop: "Ezekiel, for Dunstan's boat", use: "Strakes for the boat on the slip.",
+      text: "Six planks of churchyard elm, sawn the year of the storm and kept dry in the lychgate loft for twelve years. They smell of rain and candle smoke.",
+      px: ["................", "................", "................", ".KKKKKKKKKKKKK..", "KFFFbFFFFFbFFFK.", "KBBBBBBBBBBBBBK.", ".KKKKKKKKKKKKKK.", "..KFFFFbFFFFFbFK", "..KBBBBBBBBBBBBK", ".KKKKKKKKKKKKKK.", "KFFbFFFFFFbFFFK.", "KBBBBBBBBBBBBBK.", ".KKKKKKKKKKKKK..", "................", "................", "................"] },
+    ws_copper_rivets: { name: "Copper Rivets", kind: 'quest', shop: "Hob, for Dunstan's boat", use: "Fastens the planks of the boat on the slip.",
+      text: "A twist of brown paper heavy with copper boat nails and their roves. Hob counted them twice and gave you three extra, 'for the story'.",
+      px: ["................", "................", "................", "......KKKK......", ".....K6OO6K.....", "....K6OjjO6K....", "....KKKKKKKK....", ".....K6OO6K.....", "......K66K......", ".KOK..K66K..KOK.", ".K6K...KK...K6K.", "..K..........K..", "................", "................", "................", "................"] },
+    ws_pitch_pot: { name: "Pitch Pot", kind: 'quest', shop: "Ox, for Dunstan's boat", use: "Seals the seams of the boat on the slip.",
+      text: "A small iron pot of pine pitch from Ox's smokehouse kettle, still warm, with a lid that does not quite fit. Everything it touches stays touched.",
+      px: ["................", ".....KKKKKK.....", "....K......K....", "....KKKKKKKK....", "...K44444444K...", "..K4kkkkkkkk4K..", "..KKKKKKKKKKKK..", "..K3444444443K..", "..K3444444443K..", "..K3444444443K..", "...K34444443K...", "....KKKKKKKK....", "...ZZ......ZZ...", "................", "................", "................"] },
+    ws_sailcloth: { name: "Sailcloth", kind: 'quest', shop: "The Kalloway sisters, for Dunstan's boat", use: "Rigs the boat on the slip.",
+      text: "A sail cut and sewn by the three Kalloway sisters from their father's old canvas, bolt-roped all round. Every seam is perfectly even, and no two of them were sewn by the same sister.",
+      px: ["................", "................", "................", "..KKKKKKKKKKKK..", ".KWWWWWWWWWWW1K.", ".K1111111111YYK.", ".KWWWWBWWWWWW1K.", ".KYYYYBYYYYYYYK.", ".KWWWWBWWWWWW1K.", ".K1111B11111YYK.", ".KWWWWBWWWWWW1K.", "..KKKKBKKKKKKK..", "......B.........", ".....BB.........", "................", "................"] },
+    ws_queen_cage: { name: "Queen Cage", kind: 'quest', shop: "Edda Vossberg (lent, not given)", use: "Carry Edda's queen carefully. She is lent, and she comes home.",
+      text: "A wooden cage the size of a matchbox with a mesh window and a plug of candy at one end. Inside, one long golden bee walks up and down as if she owns the place. She does.",
+      px: ["................", "................", "................", "...KKKKKKKKKK...", "...KFFFFFFFFK...", "...KF2Y2Y2YFK...", "...KFY2EkY2FK...", "...KF2YGg2YFK...", "...KFY2Y2Y2FK...", "...KFFFFFFFFK...", "...KKKKKKKKKK...", "...KjjK.........", "................", "................", "................", "................"] },
+    ws_bay_key: { name: "Boat Bay Key", kind: 'key', shop: "The old well on the Cove Path", use: "Opens the boat bay at the back of Jory's shed.",
+      text: "A heavy iron key on a blue tag that once said PENHALLOW, before nineteen years in a well bucket. It fits exactly one padlock on the island.",
+      px: ["................", "................", "................", "................", "................", "..KKKK..........", ".K2YY2K.........", "K2K..K2KKKKKKKK.", "KYK..KYYYYYYYYYK", "K2K..K2KKKKKK2K.", ".K2YY2K.....KYK.", "..KKKK.......K..", "..KUK...........", "..KUuK..........", "...KK...........", "................"] },
   });
   // Geschenke aus Mehl, Ofen und Räucherei (PPSPR.gifts; verschenkt über „Give something from the kitchen.“, 96-food.js)
   P.gifts = Object.assign(P.gifts || {}, {
@@ -292,5 +311,32 @@
     champion_medal: { name: "Champion's Medal", kind: 'curio', use: "The end of the trading chain: proof that you carried the first Island Open's prize to its winner.",
       text: "A small brass medal with a lightning bolt, on a ribbon gone the color of tea. Old Tamsin hung it on you herself.",
       px: ["..xXXK...KVVu...", "...xXXK.KVVu....", "....xXXKVVu.....", ".....xXKVu......", "......KggK......", ".....KggggK.....", "....KgJJJJgK....", "...KgJEEEuEgK...", "...KgJEEuuEgK...", "...KgJEuuuEgK...", "...KgJEEuEEgK...", "...KgGJuEEJgK...", "....KgGGGG6K....", ".....K6666K.....", "......KKKK......", "................"] },
+  });
+  // ── Jobs (96-jobs.js / 96-jobs_b.js): Botengut und Lohn aus den Aushängen ──
+  P.items = Object.assign(P.items || {}, {
+    bell_tower_key: { name: "Bell Tower Key", kind: 'key', use: "Opens the little door to the bell tower of St. Brannoc's.",
+      text: "A heavy iron key on a loop of red cord. Reverend Bray handed it over as if it weighed more than it does.",
+      px: ["................", "................", "................", "..KKKK..........", ".KY11YK.........", "KY2KK2YKKKKKKKK.", "K1K..K1Y1111111K", "K1K..K1YYYYYYYYK",
+        "KY2KK2YKKKY2KY2K", ".KY22YK..KY2KY2K", "..KKKK...KKKKKKK", "................", "................", "................", "................", "................"] },
+    mill_bearing: { name: "Mill Bearing", kind: 'material', use: "Vigo's new bearing for the windmill. Ansel is waiting for it.",
+      text: "A bronze ring packed with steel balls, still warm from the forge and wrapped in an oily rag.",
+      px: ["................", "................", ".....KKKKKK.....", "...KKGGGGGGKK...", "..KGEJ1GG1JEGK..", ".KGE1KKKKKK1EgK.", ".KG1K......K1gK.", "KGEGK......KGEgK",
+        "KGEGK......KGgBK", ".Kg1K......K1gK.", ".KgE1KKKKKK1gBK.", "..KgB1gggg1BBK..", "...KKBBBBBBKK...", ".....KKKKKK.....", "................", "................"] },
+    bundle_of_offcuts: { name: "Bundle of Offcuts", kind: 'material', use: "Clothes for one of Hattie's scarecrows.",
+      text: "Three strips of leftover fabric tied with twine. Tinka says scarecrows are not picky. Tinka has never met Hattie.",
+      px: ["................", "................", "................", "......KK.KK.....", ".....KAAKAAK....", "..KKKKKKAKKKKK..", ".KXRXXXXAXXXRXK.", ".KxxxxxxAxxxxxK.",
+        ".KKKKKKKAKKKKKK.", ".KUDUUUUAUUUDUK.", ".KuuuuuuAuuuuuK.", ".KKKKKKKAKKKKKK.", ".KNnNNNNANNNnNK.", ".KddddddAdddddK.", "..KKKKKKKKKKKK..", "................"] },
+    moth_eaten_tailcoat: { name: "Moth-Eaten Tailcoat", kind: 'curio', use: "On loan from the pawnshop. One scarecrow gets to look very formal.",
+      text: "A black tailcoat with more holes than buttons. The Proprietor lent it out for the season and wrote it down.",
+      px: ["................", ".....KK..KK.....", "....KkkKKkkK....", "...KkkKWWKkkK...", "..KkkkKWWKkkkK..", "..Kk4kkKKkk4kK..", ".Kk4kkkk.kkk4kK.", ".Kk4kkkkkkkk4kK.",
+        ".Kk4kkkkkk.k4kK.", ".KkKkk.kkkkkKkK.", ".KK.Kkkkkkkk.KK.", "....KkkKKkkK....", "....Kk.K.Kk.K...", "....KkkK.KkkK...", "....KkK...KkK...", ".....K.....K...."] },
+    post_parcels: { name: "Post Parcels", kind: 'paper', use: "Parcels from the post office. Deliver each one to its door.",
+      text: "Brown paper, string and a stamp each. The addresses are in Clementine's neat, slightly impatient hand.",
+      px: ["................", "................", "....KKKKKKKK....", "....KFFFAFFK....", "....KFFFAFXK....", "....KFFFAFFK....", "..KKKKKKKKKKKK..", "..KffFFFAFFFBK..",
+        "..KFFFFFAFFFBK..", "..KAAAAAAAAABK..", "..KFFFFFAFFFBK..", "..KFWWWFAFFFBK..", "..KFFFFFAFFFBK..", "..KBBBBBBBBBBK..", "..KKKKKKKKKKKK..", "................"] },
+    blue_deck_box: { name: "Blue Deck Box", kind: 'curio', use: "A lost deck. It goes back to the Lost and Found at the Campus Store.",
+      text: "A scuffed blue deck box with a sticker star on the lid. Forty cards inside, and somebody's whole week.",
+      px: ["................", "................", "................", ".....KKKKKK.....", "....KWWWWWWK....", "...KKKKKKKKKK...", "...KIDDDDDDUK...", "...KKKKKKKKKK...",
+        "...KDVVVVVVuK...", "...KVVKKKKVuK...", "...KVVKEEKVuK...", "...KVVKKKKVuK...", "...KVVVVVVVuK...", "...KuuuuuuuuK...", "...KKKKKKKKKK...", "................"] },
   });
 })();

@@ -1,6 +1,6 @@
 // Vögel von Caldera Key: Arten für Heddas Zählbuch (Beobachten statt Fangen) mit Porträt (icon 16×16) und Kartenbildern
 // (perch: sitzend / Kopf gedreht oder pickend; fly: Flügel oben / unten). find: always | hedda1–4 (Sympathie 20/40/60/80, nur mit
-// ihrem Tipp hint) | feeder (Futter feeder) | telescope (Leuchtturm-Fernrohr) | weather (nur bei Wetter weather).
+// ihrem Tipp hint) | feeder (Futter feeder) | telescope (Leuchtturm-Fernrohr) | weather (nur bei Wetter weather) | maud (erst nach Mauds Hinweis, Flag spit_bird_told; 96-outer.js).
 // Weitere Fernrohr-Arten stehen in sprites-birds-scope.js, mit Feld scope { chapter, from_day, hint, note, migrant? }; die
 // Questreihe dazu steht dort in P.scopeQuest.
 (function () {
@@ -449,5 +449,16 @@
               [".........", "....u....", "...uVD...", "..uVHK3K.", ".uVDkkK..", "uVHuW1K..", "uuKKKK...", "uK.y.y...", "..ZzbbZ.."]],
       fly: [[".uV.......", "..uVD..u..", "...uHVuVD.", ".uVuDuHK3K", "uV.KW1kK..", "...KKKK...", ".........."],
             ["..........", ".......u..", "......uVD.", "..uVuuVHK3", "uVuVHuW1K.", "...uVDKK..", "....uK...."]] },
+    // Neuer Vogel auf Sandpiper Spit (96-outer.js): find "maud" = erst nach Mauds Hinweis (Flag spit_bird_told, Brett-Job von Maud),
+    // dann im Morgengrauen an den Gezeitentümpeln des Spit. Nicht einmal Hedda hat ihn gesehen; nötig für „alle Vögel“.
+    spoonbill_sandpiper: {
+      name: "Spoon-billed Sandpiper", text: "A small brick-red wader with a bill that ends in a little black spoon. It has no business within five thousand miles of Caldera Key, and it does not care.",
+      rarity: "legendary", where: ["spit"], when: "dawn", weather: ["clear", "cloudy"], find: "maud",
+      hint: "Tide pools on the Spit, first light, falling tide. Don't walk on the wet sand. Sit. It comes to you or it doesn't.",
+      icon: ["................", "................", "................", "..........666...", ".........6OO6K..", "........6OOOO6K.", "........6OHKO6KK", "......Zz6OWH1KKK", "....ZzBFbBzHWk1K", "..ZzbFbZbFzWHW1K", "ZzbZbzbZbzkW1k1K", ".KzzKZzzZKW1W1K.", "..KK.KKKKKYY1K..", ".........y..y...", "........ky.ky...", "......cIiiIIic.."],
+      perch: [["......66..", ".....6HKKK", "..ZzB6O1KK", "ZzbFbzWH1K", ".KZzKZk1K.", "...KKKKK..", "....y.y..."],
+              ["..........", "ZZ........", ".ZzBbBZ...", "..ZbFbz66.", "...KzbO6HK", "....KK1kKK", "....y.y..K"]],
+      fly: [["..Zz........", "...ZbZ......", "....ZFbZ....", ".....ZbB.66.", "ZZzbZbBzZ6HK", ".KzzWHHW1WKK", "..KKKKKKKK..", "............"],
+            ["............", "............", ".........66.", "ZZzbBbBbZ6HK", ".KzzWzbF1WKK", "..KKZbFzKK..", "....ZbzK....", ".....ZK....."]] },
   });
 })();

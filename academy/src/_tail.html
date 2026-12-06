@@ -419,6 +419,9 @@ function affHtml(nm, n, why){ return esc(nm) + ' <span class="' + (n >= 0 ? 'up'
 const sub_ = (s) => (typeof s === 'string' ? sub(s) : s);
 const aliasName = (id) => DATA.alias[id] || castName(id);
 function popup(p){
+  // Eis-Zutaten (96-food.js über snacks.js, window.ppAffBonus): die erste Person einer Gruppe, die Rowan heute wohlgesinnt wird, +1 extra
+  if (p && p.type === 'aff' && p.n > 0 && typeof window.ppAffBonus === 'function' && S && S.vars) { try { const b = window.ppAffBonus(S, p.id);
+    if (b && b.n) { S.vars['aff_' + p.id] = (S.vars['aff_' + p.id] || 0) + b.n; p = Object.assign({}, p, { n: p.n + b.n, why: (p.why ? p.why + ' · ' : '') + (b.why || '') }); } } catch (e) {} }
   const nm = (p.type === 'aff' && !met(p.id)) ? aliasName(p.id) : shownName(p.id);
   if (p.type === 'met') { sfx('reveal', .5); toast('', 'New acquaintance', esc(p.name || nm), p.id); }
   else if (p.type === 'aff') {
@@ -490,7 +493,14 @@ async function playScene(id, nested){
   if (sc.time) addTime(sc.time);
   return res;
 }
-function dayEndDue(){ const de = W.dayEnd; return !!(de && S.minutes >= cmpTime(de.at, 1439)); }
+// Länger wach (window.ppLateSources: Funktionen s → Minuten; drinks.js, snacks.js): das Tagesende rückt um die Summe nach hinten, höchstens bis
+// Mitternacht. Vorgemerkt (Spielgestalter, Runde 7): Müdigkeit – negative Minuten (früher ins Bett) bzw. eine kurze Zwischenszene, bevor es Rowan ins Bett zieht.
+window.ppLateSources = window.ppLateSources || [];
+function lateMinutes(s){ let m = 0; for (const f of window.ppLateSources) { try { m += Number(f(s)) || 0; } catch (e) {} } return Math.round(m); }
+function dayEndDue(){ const de = W.dayEnd; if (!de) return false; const end = cmpTime(de.at, 1439) + lateMinutes(S); return end < 1440 ? S.minutes >= end : false; }
+// pp_late_sleep (45-days.js, nach Mitternacht): wartet ebenso, solange Rowan länger wach bleiben darf
+(function(){ try { const late = (W.events || []).find(e => e && e.id === 'pp_late_sleep'); if (late && typeof late.when === 'function' && !late.__late) { const w = late.when;
+  late.when = (s) => w(s) && !(s.minutes < cmpTime(W.dayEnd.at, 1439) + lateMinutes(s) - 1440); late.__late = true; } } catch (e) {} })();
 function pickEvent(){
   for (const ev of W.events || []) {
     if (!ev || !ev.scene) continue;
@@ -594,7 +604,8 @@ function walkNote(txt){
 }
 function edgeTime(A, fromId){   // nur vom Schritt über den Rand aufgerufen (engine.js meldet ihn in onArea als via.edge), nie bei Sprüngen
   if (!fromId || fromId === A.id || A.inside) return;
-  const m = edgeMinutes(fromId, A.id), was = walkCredit();
+  const m0 = edgeMinutes(fromId, A.id), was = walkCredit();
+  let m = m0; try { if (typeof window.ppWalkMinutes === 'function') m = Math.max(1, window.ppWalkMinutes(S, m0) | 0); } catch (e) { m = m0; }   // Mint-Eis (snacks.js)
   addTime(m);
   S.walk = { m: was + m, t: nowAbs() };
   walkNote('+' + m + ' min');
@@ -1183,6 +1194,7 @@ function askName(){
 <script src="gift-hints.js"></script>
 <script src="sleeves-data.js"></script>
 <script src="drinks.js"></script>
+<script src="snacks.js"></script>
 <script src="arcade-data.js"></script>
 <script src="arcade.js"></script>
 <script src="fnd-data.js"></script>

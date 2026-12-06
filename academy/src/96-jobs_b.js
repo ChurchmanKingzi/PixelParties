@@ -292,9 +292,9 @@ scene("job_crows_done", { steps: [
   { when: (s) => !!(s.vars || {}).job_crow_coat_on, say: "hattie", text: "\"And who put the bandmaster's coat on one? It's all anyone on the road will talk about for a month.\"" },
   SAY("hattie", "\"Twenty coins. And a card; my grandchildren leave them on the kitchen table like crumbs. And you'll have a hat off me.\""),
   ME("\"A hat?\""),
-  SAY("hattie", "\"A proper one. Plaited from this summer's straw, when the straw's ready, and nobody else on this island will have one like it. You don't argue with a Tuttle about a hat.\""),
+  SAY("hattie", "\"A proper one. Braided from this summer's straw, when the straw's ready, and nobody else on this island will have one like it. You don't argue with a Tuttle about a hat.\""),
   { flag: "hattie_hat_owed" },
-  NOTE("hattie", "Owes you a hat: a straw one of her own plaiting, \"when the straw's ready\". Nobody else on the island will have one like it."),
+  NOTE("hattie", "Owes you a hat: a straw one she braids herself, \"when the straw's ready\". Nobody else on the island will have one like it."),
   AFF1("hattie", "dressed her scarecrows"),
   { time: 15 },
   ...J.PAY("scarecrows")
@@ -367,7 +367,7 @@ scene("job_spit_done", { steps: [
 
 // ═══════════════ Pakete der Post (Clementine) ═══════════════
 // Empfänger: Stadtfiguren mit Wohnsitz in den Vierteln (STORY.homes; sonst diese Liste aus PLAN.md). Tür: world.json maps[raum].out.
-const TOWN_RE = /^(old_lanes|market|fishers_row|church_hill|terraces|shipyard|harbour)__\d+$/;
+const TOWN_RE = new RegExp("^(" + ["old_lanes", "market", "fishers_row", "church_hill", "terraces", "shipyard", "harbour"].join("|") + ")__\\d+$");
 const HOMES0 = { ines: "old_lanes__2", aurele: "terraces__3", tinka: "old_lanes__50", hesper: "market__4", sal: "market__27", bram: "old_lanes__33",
   yusuf: "market__29", dot: "old_lanes__12", augustin: "market__14", ezekiel: "church_hill__5", ola: "terraces__24", tomasz: "shipyard__13",
   hob: "fishers_row__10", imogen: "shipyard__15", gus: "shipyard__16", greta: "shipyard__2", marisol: "fishers_row__7", dex: "old_lanes__25" };

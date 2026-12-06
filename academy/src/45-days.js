@@ -97,6 +97,9 @@ scene("sleep", {
     Object.assign(LEARN("baylee_x_leaves_coffee"), { when: (s)=>!tfMorning(s) && !DAYNOTE(s) && s.day % 3 === 1 }),
     { when: (s)=>!tfMorning(s) && !DAYNOTE(s) && s.day % 3 === 2, show: "nathan" },
     { when: (s)=>!tfMorning(s) && !DAYNOTE(s) && s.day % 3 === 2, text: "Gray light through the teal shutters, then gold. Nathan sleeps flat on his back with both arms out, like a starfish that has won something." },
+    // Post von zu Hause (96-mail.js): Pakete würfeln, Dees Briefe einplanen; Zettel unter der Tür, wenn Post bei Cati wartet
+    { run: (s)=>{ if (STORY.post && STORY.post.roll) STORY.post.roll(s); } },
+    { when: (s)=>!!(s.post && s.post.note), text: (s)=>s.post.note },
     // Wetter (weather.js): ein Satz, wenn der Morgen anders ist als der gewohnte Sonnenschein
     { when: (s)=>typeof STORY.weather === 'object' && !!STORY.weather.wake(s), text: (s)=>STORY.weather.wake(s) },
     { end: true },

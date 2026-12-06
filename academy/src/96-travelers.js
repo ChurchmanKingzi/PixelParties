@@ -197,7 +197,7 @@ const BARK = {
 // ── Registrierung: Sprecher, Sprite, Bezeichnung vor dem Kennenlernen ──
 for (const t of POOL) {
   const id = "tv_" + t.id;
-  if (!W.cast[id]) W.cast[id] = { name: t.first, portrait: id, sprite: id, color: "#c8b48a" };
+  if (!W.cast[id]) W.cast[id] = { name: t.first, portrait: id, sprite: id, color: "#ccb799" };
   if (typeof DATA !== "undefined") {
     DATA.px = DATA.px || []; if (DATA.px.indexOf(id) < 0) DATA.px.push(id);
     DATA.alias = DATA.alias || {}; if (!DATA.alias[id]) DATA.alias[id] = t.alias;

@@ -82,7 +82,7 @@
   const DEX = {
     bug: { list: () => P().bugs || {}, rows: (x) => x.icon },
     bird: { list: () => P().birds || {}, rows: (x) => x.icon },
-    fish: { list: () => { const o = {}; for (const [k, v] of Object.entries(P().items || {})) if (v.cat === 'fish') o[k] = v; return o; }, rows: (x) => x.px },
+    fish: { list: () => { const o = {}; for (const [k, v] of Object.entries(P().items || {})) if (v.kind === 'fish' || v.cat === 'fish') o[k] = v; return o; }, rows: (x) => x.px },
   };
   const dexOf = (kind) => ((S && S.dex) || {})[kind] || {};
   const dexMark = (kind, id, extra) => { if (!S) return; S.dex = S.dex || {}; const m = (S.dex[kind] = S.dex[kind] || {}); const e = (m[id] = m[id] || { d: S.day, n: 0 }); e.n = (e.n || 0) + 1; Object.assign(e, extra || {}); return e; };
@@ -147,14 +147,14 @@
   function tabGifts(items) {
     const gifts = Object.entries(items).filter(([k, n]) => n > 0 && giftIdOf(k));
     if (!gifts.length) return '<div class="note">No gifts on you. The shops and stalls in Port Mulligan sell most things somebody here would be glad of.</div>';
-    return '<div class="pk-gifts">' + gifts.map(([k, n]) => { const gid = giftIdOf(k), g = GIFTS()[gid]; return '<div class="pk-g">' + svgOf(g.px, 3) + '<div class="bd"><b>' + esc(g.name) + '</b>' + (n > 1 ? '<span class="n">×' + n + '</span>' : '') + '<div class="tx">' + esc(g.text) + '</div>' + facesHtml(gid) + '</div></div>'; }).join('') + '</div>';
+    return '<div class="pk-gifts">' + gifts.map(([k, n]) => { const gid = giftIdOf(k), g = GIFTS()[gid]; return '<div class="pk-g">' + svgOf(g.px, 3) + '<div class="bd"><b>' + esc(g.name) + '</b>' + (n > 1 ? '<span class="n">×' + n + '</span>' : '') + '<div class="tx">' + esc(g.text) + '</div>' + facesHtml(gid) + (EAT(k) ? ' <button data-pkeat="' + esc(k) + '">Eat</button>' : '') + '</div></div>'; }).join('') + '</div>';
   }
   function tabBag(items) {
-    const fish = DEX.fish.list(), fishNames = new Set(Object.values(fish).map(f => f.name));
-    const other = Object.entries(items).filter(([k, n]) => n > 0 && !names.has(k) && !giftIdOf(k) && !fishNames.has(k));
-    const D = window.PPDrinks, top = (drankMsg ? '<div class="pk-det">' + esc(drankMsg) + '</div>' : '') + (D && D.note ? '<div class="note">' + esc(D.note()) + '</div>' : '');
+    // Fische (kind "fish") stehen im Sammelbuch; gefangene, die Rowan bei sich trägt (für Ox und die Räucherei), bleiben in der Tasche sichtbar
+    const other = Object.entries(items).filter(([k, n]) => n > 0 && !names.has(k) && !giftIdOf(k));
+    const D = window.PPDrinks, top = (drankMsg ? '<div class="pk-det">' + esc(drankMsg) + '</div>' : '') + (D && D.note ? '<div class="note">' + esc(D.note()) + '</div>' : '') + (window.PPSnacks && window.PPSnacks.note() ? '<div class="note">' + esc(window.PPSnacks.note()) + '</div>' : '');
     if (!other.length) return top + '<div class="note">Nothing but what you came with.</div>';
-    return top + other.map(([k, n]) => { const x = P().byName ? P().byName(k) : null; return '<div class="pk-row"><span class="n">' + n + '</span>' + sprOf(k) + '<span>' + esc(k) + (x && x.text ? '<span class="note"> — ' + esc(x.text) + '</span>' : '') + (x && x.use ? '<span style="display:block;color:var(--gold)">' + esc(x.use) + '</span>' : '') + '</span>' + (window.PPCards && (window.PPCards.isPack ? window.PPCards.isPack(k) : k === 'Booster Pack') ? ' <button data-pkopen="' + esc(k) + '">Open one</button>' : '') + (D && D.isDrink && D.isDrink(k) ? ' <button data-pkdrink="' + esc(k) + '">Drink</button>' : '') + '</div>'; }).join('');
+    return top + other.map(([k, n]) => { const x = P().byName ? P().byName(k) : null; return '<div class="pk-row"><span class="n">' + n + '</span>' + sprOf(k) + '<span>' + esc(k) + (x && x.text ? '<span class="note"> — ' + esc(x.text) + '</span>' : '') + (x && x.use ? '<span style="display:block;color:var(--gold)">' + esc(x.use) + '</span>' : '') + '</span>' + (window.PPCards && (window.PPCards.isPack ? window.PPCards.isPack(k) : k === 'Booster Pack') ? ' <button data-pkopen="' + esc(k) + '">Open one</button>' : '') + (D && D.isDrink && D.isDrink(k) ? ' <button data-pkdrink="' + esc(k) + '">Drink</button>' : '') + (EAT(k) ? ' <button data-pkeat="' + esc(k) + '">Eat</button>' : '') + '</div>'; }).join('');
   }
   function tabDex(kind) {
     const D = DEX[kind], list = Object.entries(D.list()), have = dexOf(kind), got = list.filter(([id]) => have[id]).length;
@@ -199,6 +199,7 @@
     return h;
   }
 
+  const EAT = (k) => !!(window.PPSnacks && window.PPSnacks.isSnack(k));   // Essen aus der Tasche (snacks.js)
   let drankMsg = null;   // Text nach dem Trinken (drinks.js), einmal angezeigt
   function draw(o) {
     const items = S.items || {};
@@ -208,21 +209,25 @@
       ['gifts', 'Gifts', Object.entries(items).filter(([k, n]) => n > 0 && giftIdOf(k)).length],
       ['bag', 'Bag', null],
       ...(window.PPJobs ? [['jobs', 'Jobs', window.PPJobs.count()]] : []),   // Aushänge (96-jobs.js)
+      ...(window.PPPocketsExtra || []).map(x => [x.id, x.label, x.count ? x.count() : null]),   // Zusatzreiter anderer Dateien (95-recipes.js, 96-mail.js): { id, label, count(), html(), bind(o, redraw) }
       ['bug', 'Bugs', cnt('bug')], ['bird', 'Birds', cnt('bird')], ['fish', 'Fish', cnt('fish')],
       ['photos', 'Photos', (S.snaps || []).length],
       ['sleeves', 'Sleeves', ownSleeves().length],
       ['finds', 'Finds', FD.FINDS.filter(f => (S.flags || {})['find_' + f.id]).length],
     ];
     let h = '<div><h2>Your pockets</h2><div class="pk-tabs">' + TABS.map(([k, l, n]) => '<button class="pk-tab' + (tab === k ? ' on' : '') + '" data-tab="' + k + '">' + l + (n != null ? '<small>' + n + '</small>' : '') + '</button>').join('') + '</div>';
-    h += tab === 'trinkets' ? tabTrinkets(items) : tab === 'gifts' ? tabGifts(items) : tab === 'bag' ? tabBag(items) : tab === 'jobs' && window.PPJobs ? window.PPJobs.html() : DEX[tab] ? tabDex(tab) : tab === 'photos' ? tabPhotos() : tab === 'sleeves' ? tabSleeves() : tabFinds();
+    const XT = (window.PPPocketsExtra || []).find(x => x.id === tab);
+    h += XT ? XT.html() : tab === 'trinkets' ? tabTrinkets(items) : tab === 'gifts' ? tabGifts(items) : tab === 'bag' ? tabBag(items) : tab === 'jobs' && window.PPJobs ? window.PPJobs.html() : DEX[tab] ? tabDex(tab) : tab === 'photos' ? tabPhotos() : tab === 'sleeves' ? tabSleeves() : tabFinds();
     h += '<p><button id="ovok">Close</button></p></div>';
     o.innerHTML = h; fillFaces(o);
+    if (XT && XT.bind) { try { XT.bind(o, () => draw(o)); } catch (e) {} }
     $('ovok').onclick = () => { o.hidden = true; o.innerHTML = ''; };
     o.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { if (tab !== b.dataset.tab) { tab = b.dataset.tab; sel = null; try { sfx('ui_click', .3); } catch (e) {} } draw(o); });
     o.querySelectorAll('[data-sel]').forEach(b => b.onclick = () => { sel = sel === b.dataset.sel ? null : b.dataset.sel; draw(o); });
     o.querySelectorAll('[data-sleeve]').forEach(b => b.onclick = () => { const v = b.dataset.sleeve || null; try { if (typeof mutate === 'function') mutate(s => { s.sleeve = v; }); else S.sleeve = v; } catch (e) { S.sleeve = v; } try { sfx('ui_click', .35); } catch (e) {} draw(o); });
     o.querySelectorAll('[data-pkopen]').forEach(b => { b.onclick = () => window.PPCards.openBooster(() => draw(o), b.dataset.pkopen); });
     o.querySelectorAll('[data-pkdrink]').forEach(b => { b.onclick = () => { const r = window.PPDrinks.drink(b.dataset.pkdrink); if (r) drankMsg = r.text; draw(o); }; });
+    o.querySelectorAll('[data-pkeat]').forEach(b => { b.onclick = () => { const r = window.PPSnacks.eat(b.dataset.pkeat); if (r) drankMsg = r.text; draw(o); }; });   // snacks.js (Card Bread, Bäckerei-Snacks)
     drankMsg = null;
   }
   function openPockets(which) { if (!S) return; try { unlockAudio(); } catch (e) {} sfx('ui_prompt_open', .35); if (typeof which === 'string') { tab = which; sel = null; } const o = $('overlay'); o.hidden = false; draw(o); }
