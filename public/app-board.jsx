@@ -4194,8 +4194,21 @@ function HeroStatusSymbole({ st, links, oben, k }) {
   );
 }
 
+/** Statussymbole einer Creature (Brand, Gift mit „xN", Blutung) aus ihren Countern — dieselbe Form wie `statusIcons` der Heroes. null ohne Status. */
+function ppKreaturStatusSymbole(cc, karte, p) {
+  if (!cc || !(cc.burned || cc.poisoned || cc.bleeding)) return null;
+  const stapel = cc.poisoned ? (cc.poisonStacks || 1) : 0;
+  return { burn: !!cc.burned, poison: stapel, bleed: !!cc.bleeding, karte,
+    hinweis: { burn: window.PP_BURN_TIP, bleed: window.PP_BLEED_TIP, poison: (cc.poisoned && window.poisonTooltipText) ? window.poisonTooltipText(stapel, p?.poisonDamagePerStack || 30, cc.poisonedUnhealable) : null } };
+}
+/** Vergrößerung der Statussymbole an einer Karte ohne Figur: wie bei der Heldenfigur (Hero-Pixel 2,8125 × --board-scale, geteilt durch 1,4; ganzzahlig 1–3). */
+function ppStatusSymbolK() {
+  const bs = parseFloat(document.documentElement.style.getPropertyValue('--board-scale')) || 1;
+  return Math.max(1, Math.min(3, Math.round(2.8125 * bs / 1.4)));
+}
+
 // `massstab`: Faktor auf den Maßstab (Clone: Heldenfigur im Creature-Maßstab). `kreatur`: `cardName` ist eine Creature (Sheet aus `data/creature-animations`, sonst identische Darstellung). `ohnePartikel`: nur Tönung/Eis/Stein an der Figur,
-// keine Status-Partikel und -Symbole (Creatures in Support-Zonen behalten die Status-Overlays ihrer Karte).
+// keine Status-Partikel (Creatures in Support-Zonen behalten die Status-Overlays ihrer Karte). Die Statussymbole neben der Figur (`statusIcons`) zeigt sie trotzdem (Al 6.12.2026: wie bei den Heroes).
 /** Jack, the Crooked Killer: Figur scheint durch, solange sein Kill-Schutz liegt — 1 = nur gegen Creature-Effekte (~25 %), 2 = gegen alles (~50 %); sonst 0. */
 function ppJackDurchsicht(hero, turn) {
   const l = hero && hero._targetBlockers;
@@ -4636,7 +4649,7 @@ function HeroIdleSprite({ cardName, kreatur, massstab, ohnePartikel, angehalten,
             <div className="hero-idle-schatten" style={schattenStil} />
             <div className="hero-idle-holo" style={{ transformOrigin: drehpunkt }}>
               <canvas ref={canvasRef} width={fw} height={fh} className="hero-idle-canvas" style={canvasStil} />
-              {statusIcons && !ohnePartikel && (statusIcons.burn || statusIcons.poison || statusIcons.bleed) && (
+              {statusIcons && (statusIcons.burn || statusIcons.poison || statusIcons.bleed) && (
                 <HeroStatusSymbole st={statusIcons} k={Math.max(1, Math.min(3, Math.round(s * (parseFloat(document.documentElement.style.getPropertyValue('--board-scale')) || 1) / 1.4)))}
                   links={`calc(${bs((kern.kopfX1 || kern.x1) * s + 3)})`} oben={`calc(${bs((kern.kopfY != null ? kern.kopfY - 4 : kern.y0 + ch * 0.18) * s)})`} />
               )}
@@ -58684,6 +58697,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                     // Ausgegraut wie die Heldenzone selbst (Zone traegt `board-zone-dead` bzw. wird bei der Klick-Wahl abgedunkelt):
                     // die Figur lebt in einer eigenen Ebene und bekommt den Filter der Zone nicht mit.
                     abgeblendet={!!(abilityIneligible || equipIneligible || creatureIneligible || spellAttackIneligible || surpriseIneligible || ascensionIneligible || pickHeroDropIneligible || heroActionDimmed || additionalActionDimmed || attachPickHeroDim
+                      || isIneligibleHeroTarget   // Zielwahl: kein legales Ziel (Zone traegt `potion-target-ineligible`)
                       || (stExhausted && !stBonus && !stActing)
                       || (summonPickAktiv && !(abilityTarget || equipTarget || spellTarget || surpriseTarget || ascensionTarget || pickHeroDropTarget || attachPickEligibleHero || isCsppHeroTarget || spellPickEntry)))} />
                   );
@@ -59546,6 +59560,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
               const cards = (_behalten != null && cardsVoll.length > _behalten && _behalten > 0
                 && cardsVoll.every(n => n === cardsVoll[0])) ? cardsVoll.slice(0, _behalten) : cardsVoll;
               const rarCards = rarSup(i, z);   // Rarity je Karte dieses Platzes (gleiche Reihenfolge wie `cards`)
+              let _kreaturFigurDa = false;   // steht die Creature-Figur auf der Karte, trägt SIE die Statussymbole (sonst die Zone, unten bei den Overlays)
               // Cross-side equip drag (Powder Keg etc.) drops onto OPP's
               // row instead of own — flip the side gate to `isOpp` when
               // the drag is flagged cross-side.
@@ -60603,7 +60618,10 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                           }
                           if (!(kreatur ? HeroIdleAnims.hatKreaturAnimation(name) : HeroIdleAnims.hatAnimation(name))) return null;
                           const stein = !!(cc?._petrified || cc?._baihuPetrify);
+                          _kreaturFigurDa = true;
                           return <HeroIdleSprite key="figur" cardName={name} kreatur={kreatur} massstab={kreatur ? undefined : HeroIdleAnims.kreaturMass()} ohnePartikel
+                            statusIcons={ppKreaturStatusSymbole(cc, cards[0], p)}
+                            abgeblendet={!!isIneligibleEquipTarget}   // Zielwahl: kein legales Ziel — die Figur lebt in eigener Ebene und bekommt den Filter der Zone nicht mit
                             eingeklappt={heldenDynamisch && (isTargeting || !!chainPickData)}
                             angehalten={!!(cc?.frozen || cc?.stunned || stein)}
                             eingefroren={!!cc?.frozen}
@@ -60824,6 +60842,10 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                       onMouseLeave={hideGameTooltip}
                     >🌀</div> : null}
                     {cc?.burned ? <BurnedOverlay /> : null}
+                    {/* Al 6.12.2026: Statussymbole (Brand, Gift „xN", Blutung) neben der Karte wie bei den Heroes — ohne Figur rechts oben an der Karte. */}
+                    {!_kreaturFigurDa && cards.length > 0 && ppKreaturStatusSymbole(cc, cards[cards.length - 1], p)
+                      ? <HeroStatusSymbole st={ppKreaturStatusSymbole(cc, cards[cards.length - 1], p)} k={ppStatusSymbolK()} links="calc(100% - 4px)" oben="6%" />
+                      : null}
                     {cc?.applause > 0 ? <ApplauseBadge n={cc.applause} akey={`b:${pi}:${i}:${z}`} /> : null}
                     {cc?.bleeding ? <BleedingOverlay /> : null}
                     {cc?.frozen ? <FrozenOverlay /> : null}
