@@ -14,7 +14,7 @@
 //   • Nicht betroffen: Creatures, die von Areas ausgenommen sind (Diver Helmet, Shipwrecked), Umzug innerhalb der Support Zones, Tokens (landen ohnehin im Gelöscht-Stapel).
 //  Die Area wirkt, solange sie in einer Area-Zone liegt (`activeIn: 'area'`; `isCardPassiveDormant` gilt wie bei jeder Karte).
 //
-//  Bild: Hintergrund `BottomlessSandHoleOverlay` (public/app-areas.jsx, Pixelart): Wüste mit einem Sandtrichter, in den der Sand rieselt.
+//  Bild: Hintergrund `BottomlessSandHoleOverlay` (public/app-areas.jsx, Pixelart): Wüste mit einem riesigen, kreisenden Sandtrichter, in den der Sand rieselt.
 // ═══════════════════════════════════════════
 
 module.exports = {

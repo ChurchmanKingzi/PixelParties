@@ -103,7 +103,7 @@ const AREA_OVERLAYS = {
   'Tree of Golden Apples':        { tier: 'opaque',      C: () => <TreeOfGoldenApplesOverlay /> },   // W79: goldener Baum voller glitzernder Äpfel, im Wind schwankend
   'Gigalopolis, the Mega-City':   { tier: 'opaque',      C: () => <GigalopolisOverlay /> },   // Welle 6b: antike Riesenstadt aus großer Höhe, winzige Menschen
   'Barrel Home':                  { tier: 'opaque',      C: () => <BarrelHomeOverlay /> },   // Welle 6b: riesiges Fass auf der Seite, Abenddämmerung
-  'Bottomless Sand Hole':         { tier: 'opaque',      C: () => <BottomlessSandHoleOverlay /> },   // 6.12.: Wüste mit Sandtrichter, in dem ein Ritter versinkt
+  'Bottomless Sand Hole':         { tier: 'opaque',      C: () => <BottomlessSandHoleOverlay /> },   // 6.12.: Wüste mit riesigem, kreisendem Sandtrichter
 };
 
 /** Faserige Diagonale: Punkte von links oben nach rechts unten, leicht gezackt. */
@@ -6336,33 +6336,32 @@ const BarrelHomeOverlay = React.memo(function BarrelHomeOverlay() {
 });
 
 // ═════════════════════════════════════════════════════════════════
-//  BOTTOMLESS SAND HOLE — ein Sandtrichter in der Wüste (6.12.)
+//  BOTTOMLESS SAND HOLE — ein riesiger Sandtrichter in der Wüste (6.12.)
 //
-//  Kartenmotiv: ein riesiger Trichter aus Sand (konzentrische Dither-Ringe, nach innen dunkler), ganz unten ein versinkender Ritter. Kunsthöhe 100, Töne der Karte (Sandgelb bis Braun),
-//  Licht von oben rechts. Ebenen (public/areas/bottomless-sand-hole/, Generator scratchpad gen/sand-hole.py, nicht im Projekt): sand.png (Kachel 128, Dünenrippen), pit.png (Versatzstück
-//  160 breit, ZWEI Bilder: die Ringe rutschen weiter), knight.png (16×11, bis zur Brust im Sand), korn.png (1 Pixel). Bewegung: die Ringe wechseln alle 0,6 s das Bild (steps(1)),
-//  Sandkörner rieseln vom Rand zur Mitte, der Ritter sackt in ganzen Pixeln ein Stück tiefer und wieder hoch.
+//  Kartenmotiv: ein riesiger Trichter aus Sand (konzentrische Dither-Ringe, nach innen dunkler). Kunsthöhe 100, Töne der Karte (Sandgelb bis Braun), Licht von oben rechts. Der Trichter füllt
+//  den Großteil des Bretts (256 Kunstpixel breit, 121 × 47 Halbachsen). Ebenen (public/areas/bottomless-sand-hole/, Generator scratchpad gen/sand-hole.py, nicht im Projekt): sand.png (Kachel 128,
+//  Dünenrippen), pit.png (Versatzstück 256 breit, 33 Bilder übereinander = 32 + Wiederholung des ersten: die Ringe wandern nach innen, die Spiralarme drehen sich, nahtlos).
+//  Bewegung: der Wirbel läuft mit 16 Bildern/s (steps(32), 2 s je Umlauf); Sandkörner rieseln vom Rand zur Mitte.
 // ═════════════════════════════════════════════════════════════════
 const BSH = '/areas/bottomless-sand-hole/';
-const BSH_W = 160;
+const BSH_W = 256, BSH_BILDER = 32;
 const BottomlessSandHoleOverlay = React.memo(function BottomlessSandHoleOverlay() {
-  const koerner = useMemo(() => ppZufall(ppAreaN(22), (i) => {
-    const w = (i / 22) * Math.PI * 2 + (i % 3) * 0.3, r = 0.8 + ((i * 7) % 5) / 25;   // Startpunkt am Rand des Trichters
-    return { x: Math.round(Math.cos(w) * 64 * r), y: Math.round(54 + Math.sin(w) * 36 * r), dur: [3.2, 4.4, 5.6][i % 3], delay: -((i * 5) % 11) / 3 };
+  const koerner = useMemo(() => ppZufall(ppAreaN(36), (i) => {
+    const w = (i / 36) * Math.PI * 2 + (i % 3) * 0.3, r = 0.78 + ((i * 7) % 5) / 25;   // Startpunkt am Rand des Trichters
+    return { x: Math.round(Math.cos(w) * 118 * r), y: Math.round(52 + Math.sin(w) * 45 * r), dur: [3.2, 4.4, 5.6][i % 3], delay: -((i * 5) % 11) / 3 };
   }), []);
   return (
     <PixelScene artH={100} bg="#5a3c14" className="bottomless-sand-hole-overlay">
       <PixelBand src={BSH + 'sand.png'} />
-      <PixelPiece src={BSH + 'pit.png'} w={BSH_W} style={{ backgroundSize: '100% 200%', backgroundPosition: '50% 0%' }} />
-      <PixelPiece src={BSH + 'pit.png'} w={BSH_W} className="pp-area-dyn" style={{ backgroundSize: '100% 200%', animation: 'ppBand2 1.2s steps(1) infinite' }} />
-      <i className="pp-area-dyn bsh-ritter" style={{ left: ppArtX(0, 16), top: ppArt(48) }} />
+      {/* erstes Bild bleibt stehen (Play Animations: aus), der laufende Wirbel liegt darauf */}
+      <PixelPiece src={BSH + 'pit.png'} w={BSH_W} style={{ backgroundSize: `100% ${(BSH_BILDER + 1) * 100}%`, backgroundPosition: '50% 0%' }} />
+      <PixelPiece src={BSH + 'pit.png'} w={BSH_W} className="pp-area-dyn" style={{ backgroundSize: `100% ${(BSH_BILDER + 1) * 100}%`, animation: `bshWirbel 2s steps(${BSH_BILDER}) infinite` }} />
       {koerner.map((k, i) => (
-        <i key={i} className="pp-area-dyn bsh-korn" style={{ left: ppArtX(k.x, 0), top: ppArt(k.y), '--dx': ppArt(-k.x * 0.85), '--dy': ppArt((54 - k.y) * 0.85), animation: `bshKorn ${k.dur}s steps(18) ${k.delay}s infinite` }} />
+        <i key={i} className="pp-area-dyn bsh-korn" style={{ left: ppArtX(k.x, 0), top: ppArt(k.y), '--dx': ppArt(-k.x * 0.85), '--dy': ppArt((52 - k.y) * 0.85), animation: `bshKorn ${k.dur}s steps(36) ${k.delay}s infinite` }} />
       ))}
       <PpRandDim />
       <style>{`
-        .bsh-ritter { position: absolute; width: calc(16 * var(--px)); height: calc(11 * var(--px)); background: url(${BSH}knight.png) 0 0 / 100% 100% no-repeat; animation: bshRitter 6s steps(1) infinite; }
-        @keyframes bshRitter { 0%, 45% { translate: 0 0; } 50%, 70% { translate: 0 var(--px); } 75%, 95% { translate: 0 calc(2 * var(--px)); } 100% { translate: 0 0; } }
+        @keyframes bshWirbel { from { background-position: 50% 0%; } to { background-position: 50% 100%; } }
         .bsh-korn { position: absolute; width: var(--px); height: var(--px); background: #e0c085; }
         @keyframes bshKorn { from { translate: 0 0; } to { translate: var(--dx) var(--dy); } }
       `}</style>
