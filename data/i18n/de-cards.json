@@ -3768,6 +3768,10 @@
 "name": "Heilige Auswahl",
 "effect": "Füge allen Helden mit der Fähigkeit Nekromantie und allen Kreaturen, die durch den Effekt von Nekromantie beschworen wurden, 200 Schaden zu."
 },
+"Hook-Up Haunting": {
+"name": "Verkupplungsspuk",
+"effect": "Wenn du diese Kreatur beschwörst, wählen beide Spieler gleichzeitig einen Helden, den sie kontrollieren. Für den Rest des Spiels gilt: Wird einer der beiden Helden besiegt, wird der andere sofort ebenfalls besiegt. Dieser Effekt von \"Verkupplungsspuk\" kann nur einmal pro Spiel aufgelöst werden."
+},
 "Homecoming": {
 "name": "Heimkehr",
 "effect": "Spiele diese Karte sofort, wenn eine Kreatur das Spielfeld verlässt. Mische diese Kreatur zurück in das Deck ihres ursprünglichen Besitzers."

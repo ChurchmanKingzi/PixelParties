@@ -11881,6 +11881,8 @@ class GameEngine {
         hero: target, source, killerOwner: _toeterBesitzer, _bypassDeadHeroFilter: true,
       });
       await this._runDiscardHooks('onHeroDefeatFinal', { hero: target, source, killerOwner: _toeterBesitzer });
+      // Hook-Up Haunting („Soulmates"): der endgültig gefallene Held reißt seinen Partner mit (spielweit, unabhängig von der Karte; vor Extra Life / Rettung).
+      await require('./_soulmates-shared').folge(this, target);
       // ★ 12.10. (Looting): HAND-FENSTER „ein Held WURDE besiegt" — fuer jeden Spieler, NACH dem Aufraeumen: die Ausruestungen und Anhaengsel des Gefallenen liegen schon in
       // den Ablagen. Vor Extra Life / Rettung: der Tod hat stattgefunden (Ruling 17.8.).
       if (!opts.skipDefeatWindow) await this._checkHeroDefeatWindowReactions(target, source, ownerIdx, 'nach');
@@ -64706,6 +64708,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     this._dynamischeAtkNachrechnen();   // W58a: Core/Gun folgen dem Ist-Zustand der Ablage (auch nach dem Todes-Aufraeumen und Direktzugriffen auf die Ablage)
     this._refreshAscensionReadiness();
     require('./_pythia-shared').abgleichen(this);   // Infallible Oracle Pythia: Plaene/Marken („Death Foreseen") mit dem Brett abgleichen
+    require('./_soulmates-shared').abgleichen(this);   // Hook-Up Haunting: Anzeige-Marke „Soulmates" an beiden Helden nachziehen
     this._equipStapelAbgleichen();   // Darion: Effekt wieder frei → alle Equips in den groessten Stapel (nach der laufenden Wirkung)
     this._aufdeckenInHandAbgleichen();   // 23.10.: `revealAlwaysInHand` (Great Vanguard Demon) — aufgedeckt, sobald und solange die Karte auf der Hand liegt, egal wie sie dorthin kam
     // W18a (S01-04): die Sperre von Divine Gift of Skill hängt an der Magic-Arts-Stufe des NUTZERS (nicht des gesperrten Helden) und kann
