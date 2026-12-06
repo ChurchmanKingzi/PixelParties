@@ -85,7 +85,16 @@
     return () => true;
   }
   // ── Welcher Pack-Typ? ──
-  const weighted = (rnd) => { const r = (rnd == null ? Math.random() : rnd) * PACKS.reduce((a, p) => a + p.w, 0); let x = r; for (const p of PACKS) { x -= p.w; if (x < 0) return p; } return PACKS[0]; };
+  // SETS IN DER KAMPAGNE (Spielgestalter 6.12.2026): Hero und Ability Pack gibt es immer; von den Sets zu Beginn nur Set 1, Clash of
+  // Heroes. Die übrigen erscheinen nach und nach („Release“ an einem festen Tag, je zwei Wochen; Testschalter Flag set_<id>).
+  // Gesperrte Sets gibt es weder im Laden noch als zufälligen Booster (Belohnungen, Pakete, „Booster Pack“); schon besessene
+  // Booster eines Sets lassen sich trotzdem öffnen.
+  const ALWAYS = { hero: 1, ability: 1 };
+  const RELEASE = { clash: 1, monia: 15, future: 29, world1: 43, world2: 57, trials: 71, community: 85 };
+  const unlocked = (p) => !!p && (!!ALWAYS[p.id] || (S && (!!(S.flags || {})['set_' + p.id] || (S.day || 1) >= (RELEASE[p.id] || 1))));
+  const openPacks = () => { const a = PACKS.filter(unlocked); return a.length ? a : PACKS.filter(p => ALWAYS[p.id] || p.id === 'clash'); };
+  const nextRelease = () => { const d = (S && S.day) || 1; let best = null; for (const p of PACKS) { const r = RELEASE[p.id]; if (r && !unlocked(p) && (!best || r < RELEASE[best.id])) best = p; } return best ? { pack: best, day: RELEASE[best.id], inDays: RELEASE[best.id] - d } : null; };
+  const weighted = (rnd) => { const L = openPacks(), r = (rnd == null ? Math.random() : rnd) * L.reduce((a, p) => a + p.w, 0); let x = r; for (const p of L) { x -= p.w; if (x < 0) return p; } return L[0]; };
   // Typ einer Figur: der Set-Pack, aus dem die meisten Karten ihres Duelldecks stammen (Helden und Fähigkeiten zählen
   // nicht; dafür gibt es eigene Packs). Ohne Duelldeck oder ohne Kartendaten: keiner.
   const SIG = {};
@@ -99,7 +108,7 @@
     return (SIG[id] = best ? PACK_BY_ID[best] || null : null);
   }
   // packFor(id): Booster von einer Figur sind meist (60 %) aus „ihrem“ Set, sonst und ohne Figur gewichtet zufällig.
-  function packFor(id) { const sig = signature(id); if (sig && Math.random() < 0.6) return sig; return weighted(); }
+  function packFor(id) { const sig = signature(id); if (sig && unlocked(sig) && Math.random() < 0.6) return sig; return weighted(); }
   // Wer gibt gerade? Tischpreis (dp_id), dann die sprechende Figur, sonst die einzige Figur auf der Bühne.
   function giverNow() {
     const v = (S && S.vars) || {}, ok = (id) => !!id && id !== 'rowan' && id !== '__rowan' && !!(W.cast || {})[id];
@@ -322,7 +331,8 @@
     if (!pool || !pool.length || !((S.items || {})[key] > 0)) return;
     // Kampagnen-Booster: Verteilung wie im Shop (rarities.js rollPack), aber exklusiv dürfen auch Commons darin sein —
     // was sonst eine Uncommon wäre, ist mit 50 % Wahrscheinlichkeit eine Common.
-    let pack = (R ? R.rollPack(pool, { hasMask }) : pool.slice(0, 9).map(n => ({ name: n, rarity: 'common' }))).map(c => (c.rarity === 'uncommon' && Math.random() < 0.5 ? { name: c.name, rarity: 'common' } : c));
+    // Umbra gibt es in regulären Packs der Kampagne nicht (Spielgestalter 6.12.2026): wird zu Stained (dieselbe Motiv-Pflicht).
+    let pack = (R ? R.rollPack(pool, { hasMask }) : pool.slice(0, 9).map(n => ({ name: n, rarity: 'common' }))).map(c => (c.rarity === 'uncommon' && Math.random() < 0.5 ? { name: c.name, rarity: 'common' } : c.rarity === 'umbra' ? { name: c.name, rarity: 'stained' } : c));
     if (window.PPDrinks) pack = window.PPDrinks.luckySeven(pack, hasMask);   // Lucky Seven: jede Karte eine Seltenheit höher
     mutate(s => { s.items[key]--; if (!s.items[key]) delete s.items[key]; for (const c of pack) { const o = (s.owned[c.name] = s.owned[c.name] || {}); o[c.rarity] = (o[c.rarity] || 0) + 1; s.collection[c.name] = (s.collection[c.name] || 0) + 1; } });
     if (window.ppAcademyBooster) { window.ppAcademyBooster(pack, after, pk.id); return; }   // im Spiel: Öffnung wie im Shop (game-bridge.js)
@@ -353,8 +363,8 @@
   function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
   // Booster im Laden: die Sleeve & Binder führt alle Pack-Typen, der Campus Store jeden Tag drei (fest je Tag)
   function shopPacks(id) {
-    if (SHOPS[id].packs === 'all') return PACKS.slice();
-    const r = rng(S.day * 104729 + 17), left = PACKS.slice(), out = [];
+    if (SHOPS[id].packs === 'all') return openPacks();
+    const r = rng(S.day * 104729 + 17), left = openPacks(), out = [];
     while (out.length < 3 && left.length) { const tot = left.reduce((a, p) => a + p.w, 0); let x = r() * tot, i = 0; for (; i < left.length - 1; i++) { x -= left[i].w; if (x < 0) break; } out.push(left.splice(i, 1)[0]); }
     return PACKS.filter(p => out.indexOf(p) >= 0);
   }
@@ -364,12 +374,16 @@
     const sold = (S.shopSold || {})[id + '|' + S.day] || [];
     return tiers.slice(0, s.singles).map((rar, i) => ({ i, name: POOL[Math.floor(r() * POOL.length)], rarity: rar, price: Math.max(1, Math.round(VALUE[rar] * MARKUP)), sold: sold.includes(i) }));
   }
+  // Hinweis im Laden: frisch erschienenes Set (die ersten sieben Tage) und das nächste mit Erscheinungstag
+  const relNote = () => { const d = (S && S.day) || 1, fresh = PACKS.filter(p => RELEASE[p.id] > 1 && unlocked(p) && d - RELEASE[p.id] < 7), nx = nextRelease();
+    const t = [].concat(fresh.map(p => 'New this week: ' + p.name + '!'), nx ? ['Next set: ' + nx.pack.name + ', out on day ' + nx.day + '.'] : []);
+    return t.length ? '<div class="note">' + esc(t.join(' ')) + '</div>' : ''; };
   async function shop(id) {
     unlockAudio(); sfx('ui_prompt_open', .35); ensure(); await load();
     const s = SHOPS[id], o = $('overlay'); o.hidden = false;
     const draw = () => {
       o.innerHTML = '<div><h2>' + esc(s.name) + '</h2><div class="note">' + esc(s.note) + ' · You have <span class="ppc-coin">' + S.coins + ' SC</span></div>'
-        + (s.packs ? '<div class="hh">BOOSTERS</div><div class="ppc-packs">' + shopPacks(id).map(p => '<button data-buy="' + p.id + '"' + (S.coins < PACK_PRICE ? ' disabled' : '') + '>' + esc(packItem(p)) + ' — ' + PACK_PRICE + ' SC</button>').join('') + '</div>' : '')
+        + (s.packs ? '<div class="hh">BOOSTERS</div>' + relNote() + '<div class="ppc-packs">' + shopPacks(id).map(p => '<button data-buy="' + p.id + '"' + (S.coins < PACK_PRICE ? ' disabled' : '') + '>' + esc(packItem(p)) + ' — ' + PACK_PRICE + ' SC</button>').join('') + '</div>' : '')
         + (s.singles ? '<div class="hh">SINGLES TODAY</div><div class="ppc-grid" id="ppcS"></div>' : '')
         + (s.buys ? '<div class="hh">SELL</div><div class="note">Only copies your deck does not use. They pay ' + Math.round(s.buys * 100) + ' % of a card\'s value.</div><div id="ppcSell"></div>' : '')
         + '<div class="ppc-detail" id="ppcDet" hidden></div><p><button id="ovok">Leave the shop</button></p></div>';
@@ -458,7 +472,7 @@
   const t0 = setInterval(() => { if (S) { ensure(); save(); clearInterval(t0); } }, 200);
   load();
   window.PPCards = { ensure, problems, open, shop, openBooster, load, SHOPS, decks, setDecks, syncDecks: () => syncDecks(S),
-    PACKS, packItem, packFor, isPack, packKeys, packCount, poolOf,
+    PACKS, packItem, packFor, isPack, packKeys, packCount, poolOf, unlocked, openPacks, nextRelease, RELEASE, weighted,
     card, artDiv, rtag, showDetail, cardTile, LABEL, maskFn,
     poolNow: () => POOL || null };   // poolNow: alle Kartennamen mit Motiv, sobald load() fertig ist (sonst null)   // Kartenanzeige für andere Fenster (Friday Night Draft, fnd.js)
 })();

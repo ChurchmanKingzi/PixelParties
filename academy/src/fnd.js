@@ -54,7 +54,7 @@
   const firstName = (h) => String(h).split(',')[0].trim();
   const need = (n) => { const i = inf(n); return i[2] && i[4] > 0 ? { school: i[2], alt: i[3] || null, level: i[4] } : null; };
   const heroLv = (h) => { const o = {}; for (const a of (inf(h)[9] || [])) o[a] = (o[a] || 0) + 1; return o; };
-  const rarOf = (day, n) => { const r = R(); if (!r || !r.rollDraftRarity) return 'common'; return r.rollDraftRarity(n, rng(day + ':rar:' + n), (x) => !!inf(x)[8]); };
+  const rarOf = (day, n) => { const r = R(); if (!r || !r.rollDraftRarity) return 'common'; const v = r.rollDraftRarity(n, rng(day + ':rar:' + n), (x) => !!inf(x)[8]); return v === 'umbra' ? 'stained' : v; };   // keine Umbra in Kampagnen-Packs (Spielgestalter 6.12.2026)
   const rank = (r) => { const x = R(); return x && x.rank ? x.rank(r || 'common') : 0; };
 
   // ── Packs: 3 Runden × 8 Packs à 16; je Pack zwei Helden (wie cubeBuildPacks im Hauptspiel: Helden gleichmäßig) ──

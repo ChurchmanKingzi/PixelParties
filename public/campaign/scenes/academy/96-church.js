@@ -36,7 +36,7 @@ const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLEN
 //      Helfer aus dem Jahrgang: Pippa dienstags, Willas donnerstags (nur wenn schon kennengelernt). Bibel: Pippa hat drei jüngere Brüder
 //      und vermisst es, gebraucht zu werden (pippa_6); Willas mag „Commons food and Commons kids“ und „Being asked to teach something
 //      practical“. Jede gemeinsame Sitzung +1 Zuneigung, nach 3 und 6 gemeinsamen Sitzungen eine eigene kleine Szene.
-//      Lohn je Sitzung 6 SC + eine Schulkarte (JOB); nach 4 und 8 Sitzungen 15 SC + Karte (QUEST); nach 12 Sitzungen das Halbjahres-
+//      Lohn je Sitzung 6 SC, die Schulkarte (JOB) nur bei der ersten Sitzung (Einmal-Regel, 96-jobs.js); nach 4 und 8 Sitzungen 15 SC + Karte (QUEST); nach 12 Sitzungen das Halbjahres-
 //      turnier der Kinder, 30 SC + Karte (BIG). Die Kinder werden besser: Stufe 2 und 4 → bessere Kopie einer Schlüsselkarte im Deck.
 //      Zustand: vars.tut_n, tut_day, tut_lv_<kind>, tut_h_<helfer>, st_place, st_real, st_style. Flags: tut_on, tut_m4, tut_m8, tut_term.
 // Gegenstände: keine neuen (liest „Bell Tower Key“ aus 96-jobs.js).
@@ -479,7 +479,9 @@ scene("tut_session", { steps: [
   { label: "pay" },
   D((s) => V(s, "tut_n") === 1 ? "\"The club has a helper's fund. It is a biscuit tin. Here.\" Coins, and a card from the club's prize box. \"Same time next week. You'll come.\" It is not a question." : ["\"Same time next week.\"", "\"Six out of ten for the drawing. Ten for turning up.\"", "\"Good afternoon. They talk about you at lunch. Mostly kindly.\""][V(s, "tut_n") % 3]),
   { coins: 6 },
-  R.card(SCHOOL, { table: "JOB", from: "dorrit" }),
+  // Einmal-Regel (96-jobs.js): der Kartenclub ist eine wiederkehrende Schicht; die Schulkarte gibt es nur bei der ersten Sitzung
+  // (die Meilensteine 4/8/12 bringen weiterhin ihre eigene Karte).
+  Object.assign({ when: (s) => V(s, "tut_n") === 1 }, R.card(SCHOOL, { table: "JOB", from: "dorrit" })),
   { when: (s) => V(s, "tut_n") === 4 && !s.flags.tut_m4, say: "dorrit", text: "\"Four weeks. Leo has stopped putting his cannon in front. That's your doing.\" She hands you a card from her own deck box. \"I don't give these out. I'm giving this one out.\"" },
   { when: (s) => V(s, "tut_n") === 4 && !s.flags.tut_m4, coins: 15 },
   Object.assign({ when: (s) => V(s, "tut_n") === 4 && !s.flags.tut_m4 }, R.card(SCHOOL, { table: "QUEST", from: "dorrit" })),

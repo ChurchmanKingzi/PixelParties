@@ -12,8 +12,8 @@ const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLEN
 //
 // 1. INSELPASS (Petra Nyqvist, Stadtschreiberin im Rathaus, market__19, Mo–Fr 9–17, Sa 9–12; wohnt market__30):
 //    Thema „Island Pass“ stellt ihn aus (Flag pass_got, S.pass = { st: { ort: tag }, paid: { region: true }, day, cover }).
-//    Danach bekommt Rowan an JEDEM Ort der Insel beim ersten Betreten (S.location) bzw. Vorbeigehen (near, draußen) einen Stempel
-//    (Takt alle 0,7 s, nur auf der Karte, Ton + Meldung mit Stempelbild). Stempelorte: STAMPS unten, je Seite (Region aus
+//    Danach stempelt Rowan an JEDEM Ort der Insel selbst: dort steht ein Stempel-Häuschen (BOOTH unten; davor stehen und Aktion →
+//    kurzer Ablauf mit Ton, Meldung mit Stempelbild). Kein Stempeln mehr beim Betreten. Stempelorte: STAMPS unten, je Seite (Region aus
 //    95-places.js); erzeugt aus world.json (Orte auf Außenkarten mit Eintrag in STORY.world.locations, ohne Fähre/Innenräume).
 //    Volle Seite → bei Petra „Show her your Island Pass“: 20 SC + eine Area-Karte der Region (QUEST); volles Heft: BIG-Belohnung
 //    (Tarleinn the Traveler / Tarleinn's Floating Island, 150 SC, Flag pass_full). Passansicht: STORY.travel.openPass() (Knopf
@@ -180,10 +180,11 @@ TALK("petra", {
       { run: (s) => { const p = initPass(s); p.day = s.day; p.st.w_townhall = p.st.w_townhall || s.day; } },
       { flag: "pass_got" },
       N("She opens the pass to the Port Mulligan page, inks the stamp from her lanyard and brings it down. THUNK. The first frame fills with violet: the Town Hall."),
-      P("\"There. You exist. Every place you set foot from now on gives you a stamp. Fill a page and bring it to me: the council pays for full pages, a card for every one.\""),
+      P("\"There. You exist. Every place in the register has a stamp booth of its own: a little roof, a violet pad, and the stamp on a chain so nobody walks off with it. Find the booth, stamp the frame yourself, and do not smudge it.\""),
+      P("\"Fill a page and bring it to me: the council pays for full pages, a card for every one.\""),
       P("\"Fill the whole pass and the council pays considerably more. It has happened once in twenty years. He was a postman.\""),
       P("\"For the far pages you will want Wilf Kettering's cart. When it has four wheels. Last I heard it had three.\""),
-      { flag: "lw_heard" }, LEARN("petra_1", "petra_2"),
+      { flag: "lw_heard" }, LEARN("petra_1", "petra_2", "petra_7"),
       NOTE("petra", "Issued your Island Pass. Full pages pay a card at the Town Hall; the whole pass pays more.")], { when: NF("pass_got"), hint: "Island Pass" }),
     TOPIC("petra_show", "Show her your Island Pass.", [
       { run: (s) => { s.vars.pass_now = 0; } },
@@ -239,7 +240,8 @@ TALK("petra", {
     { t: "\"A smudged stamp is worse than no stamp. No stamp is honest.\"", learn: LEARN("petra_dislike_3") },
     "\"If you see the mayor, he is in a meeting. If he is not in a meeting, he is about to be.\"",
     "\"Hesper prints the forms; I correct them; Hesper apologizes; I bring cake. It is a system.\"",
-    { t: "\"I carved a new stamp last night. Linoleum, a sharp gouge, and a quiet evening. Bliss.\"", learn: LEARN("petra_like_4") }],
+    { t: "\"I carved a new stamp last night. Linoleum, a sharp gouge, and a quiet evening. Bliss.\"", learn: LEARN("petra_like_4") },
+    "\"Wilf tops up the ink in the stamp booths on his rounds. I send out the ink, and he brings back the weather.\""],
   bye: "\"Thank you, Ms. Nyqvist.\""
 });
 GIFT("petra", { love: {
@@ -460,7 +462,7 @@ TR.check = (id) => {
   const why = TR.blocked(s); if (why) return { ok: false, why };
   if (!REG[id]) return { ok: false, why: "Wilf's cart doesn't go there." };
   if (id === s.location) return { ok: false, why: "You are here." };
-  if (!isStamped(s, id)) return { ok: false, why: "Not in your Island Pass yet. Wilf only drives you to places you have been." };
+  if (!isStamped(s, id)) return { ok: false, why: "Not in your Island Pass yet. Wilf only drives you to places you have stamped." };
   const to = mapOfPlace(id), from = hereMap(); if (!to || !from) return { ok: false, why: "Not from here." };
   try { const zr = typeof zoneRule === "function" ? zoneRule() : null; if (zr && !zr.ok(to)) return { ok: false, why: zr.say }; } catch (e) {}
   const h = hops(from, to); if (h <= 1) return { ok: false, why: "That's close enough to walk." };
@@ -536,25 +538,217 @@ const frameCanvas = (r, on) => { const [c, g] = canvasOf(16, 20); px(g, 0, 0, 16
 // Stempel 16 × 16 für die Meldung (Toast: 64 px = ×4)
 const stampCanvas = (r) => { const [c, g] = canvasOf(16, 16); px(g, 2, 1, 12, 14, C.paper); px(g, 3, 1, 10, 1, C.ink); px(g, 3, 14, 10, 1, C.ink); px(g, 2, 2, 1, 12, C.ink); px(g, 13, 2, 1, 12, C.ink); icon(g, r, 4, 4, true); return c; };
 
-// ═══════════ Stempeln beim Betreten ═══════════
+// ═══════════ Stempel-Häuschen: selbst stempeln (Spielgestalter 6.12.2026) ═══════════
+// „Die Orte, die Stempel geben, sollten optisch zu identifizieren sein (z. B. kleine Booths, bei denen man sich selbst bedienen kann),
+// und man bekommt den Stempel durch Interaktion damit.“ Kein Stempeln beim Betreten mehr. An jedem Stempelort steht ein Häuschen:
+// Pult mit Satteldach in der Farbe der Region (ROOF), Aushang mit violettem Stempelbild, violettes Stempelkissen, Stempel an der Kette.
+// Davor stehen und Aktion (Leertaste / Klick auf die Stelle) → TR.booth(id): mit Pass und ungestempelt ein kurzer Ablauf über der
+// Karte (TR.stampAnim: Rowans Hand drückt den Stempel aufs Kissen und in den Pass; Ton bei jedem Schritt), dann Meldung; ohne Pass
+// bzw. schon gestempelt ein Satz in der Kartentextbox (CMAP.say). Alte Spielstände: S.pass.st bleibt, wie es ist.
+// Technik: window.ppWorldPatches (_tail.html, vor CalderaMap.create) trägt die Sprites (eigene Leinwand in ometa[11], Nachtfassung in
+// ometaP[4]) und je Ort ein Objekt samt gesperrter Fußzelle in die Weltdaten ein – so bleibt das Häuschen auch in Karten, die andere
+// Dateien zur Laufzeit neu setzen (Werft: leere Helling). Die Stelle davor liefert window.ppSpotProviders; ihr Karo (über dem Dach)
+// blinkt von weitem nur, solange der Ort mit Pass noch ungestempelt ist, sonst erst aus der Nähe.
+// BOOTH: Ort → [Karte, Zelle x, Zelle y] der Fußzelle. Orte mit eigenem Raum (Tür am Ortspunkt) haben ihr Häuschen innen, Orte im
+// Freien außen (Commons Beach: außen am Strand, die Tür dort führt in Rowans Bungalow). Jede Zelle per Skript geprüft: begehbar, nicht
+// auf/vor Türen, nicht auf Stellen oder Figurenplätzen anderer Dateien, Zelle davor frei und erreichbar, zerschneidet keinen Weg.
+// Neuer Stempelort → hier eine Zelle eintragen (ohne Eintrag gibt es kein Häuschen und damit keinen Stempel).
+const BOOTH = {
+  spectral_lobby: ["spectral__0", 9, 12], cliff_path: ["spectral", 20, 10], spectral_terrace: ["spectral", 21, 36],
+  great_arena: ["campus_west__0", 15, 18], trial_dome: ["campus_west__1", 16, 16], duel_terraces: ["campus_west", 53, 42],
+  library: ["campus_core__0", 10, 14], lecture_hall: ["campus_core__1", 9, 14], classroom: ["campus_core__2", 6, 4],
+  clock_tower: ["campus_core__3", 4, 9], quad: ["campus_core", 30, 29], faculty_wing: ["campus_core__4", 11, 10],
+  chancellor_office: ["campus_core__5", 12, 6], council_room: ["campus_core__6", 16, 8], cafeteria: ["campus_core__7", 17, 9],
+  design_lab: ["campus_east__0", 12, 5], broadcast_studio: ["campus_east__1", 12, 9], chuck_workshop: ["campus_east__2", 6, 5],
+  greenhouse: ["campus_east__3", 5, 10], theatre: ["campus_east__4", 20, 13], student_lounge: ["campus_east__5", 8, 12],
+  infirmary: ["campus_sw__0", 15, 12], pool: ["campus_sw__1", 2, 3], spa: ["campus_sw__2", 15, 8], gym: ["campus_sw__3", 6, 11],
+  commons_beach: ["commons", 51, 26], commons_kitchen: ["commons__0", 10, 13], bonfire_pit: ["commons", 46, 39], commons_shore: ["commons", 27, 34],
+  main_gate: ["gate", 37, 14], rare_lobby: ["gate__0", 12, 11], campus_store: ["gate__1", 8, 8], job_board: ["gate__2", 4, 7],
+  boathouse: ["gate__3", 6, 7], ferry_dock: ["gate", 40, 37], w_bandstand: ["south_walk", 28, 20], w_cliff_lookout: ["cliff_walk", 20, 8],
+  w_headland_light: ["headland", 31, 18], w_breakwater_end: ["breakwater", 37, 27],
+  cafe: ["town_north__0", 17, 6], boutique: ["town_north__1", 6, 8], card_shop: ["town_north__2", 9, 15], pawn_shop: ["town_north__3", 6, 10],
+  main_street: ["town_north", 34, 26], fish_market: ["harbour__0", 6, 8], bar: ["harbour__1", 7, 9], arcade: ["harbour__2", 18, 10],
+  inn: ["harbour__3", 13, 12], harbor: ["harbour", 40, 33], night_market: ["harbour", 35, 19], w_toll_bridge: ["toll_bridge__0", 3, 5],
+  w_well_court: ["old_lanes", 24, 35], w_graveyard: ["church_hill", 19, 17], w_church: ["church_hill__8", 15, 12], w_terrace_view: ["terraces", 60, 16],
+  w_market: ["market", 36, 25], w_townhall: ["market__19", 5, 13], w_slip: ["shipyard", 15, 39], w_customs: ["shipyard__6", 4, 12],
+  w_net_green: ["fishers_row", 25, 35], w_smokehouse: ["fishers_row__4", 7, 9],
+  tide_pools: ["tide", 27, 25], beach_cove: ["tide", 45, 29], lighthouse: ["lighthouse__0", 3, 10], w_cove_boatshed: ["cove_path__0", 5, 8],
+  w_spit_wreck: ["spit", 25, 33], w_gate_hill: ["harbor_road", 31, 23], w_bay_chapel: ["ferry_bay__0", 7, 5], w_bird_hide: ["saltings__0", 12, 10],
+  w_windmill: ["fields__0", 8, 8], w_point_wreck: ["point_road", 24, 23],
+  umbra_house: ["umbra__0", 15, 4], old_observatory: ["umbra__1", 6, 11], jungle_trail: ["jungle", 18, 35], rope_bridge: ["jungle", 39, 24],
+  w_shepherd_shelter: ["high_meadow", 21, 22], w_pine_chapel: ["pine_stair__0", 2, 8], w_ranger_lodge: ["foothills__0", 8, 7],
+  waterfall: ["falls", 32, 22], hot_springs: ["falls", 47, 33], orchard: ["orchard__0", 6, 8], campsite: ["orchard", 50, 49],
+  w_stone_bridge: ["river_run", 23, 20], w_beekeeper: ["honey_hollow__0", 14, 8], w_planter_house: ["plantation__0", 15, 4],
+  radio_tower: ["radio__0", 6, 8], ruin_gate: ["ruins__0", 5, 8], ruins_field: ["ruins", 36, 40], sea_cave: ["sea_cave__0", 11, 10],
+  w_stacks_view: ["gull_stacks", 22, 23], w_pines_lodge: ["pine_cliffs__0", 9, 7], w_signal_tower: ["signal_ridge", 27, 32], w_survey_camp: ["far_gorge", 14, 20],
+  volcano_rim: ["caldera", 38, 35], lava_tubes: ["caldera__0", 7, 10], summit_shrine: ["caldera", 53, 16], old_print_works: ["print_works__0", 9, 11],
+  w_refuge: ["ash_fields__0", 12, 6], w_works_gatehouse: ["works_road__0", 6, 8], w_flow_edge: ["black_flow", 28, 23], w_quarry_pit: ["quarry", 37, 26],
+  north_shore: ["north_shore", 37, 23], crater: ["crater", 37, 33], w_sulfur_pools: ["fumaroles", 21, 24], w_stair_rest: ["storm_stair", 28, 21],
+};
+// Häuschen 16 × 35 Kartenpixel (eine Zelle breit, ragt 19 px in die Zelle dahinter; Wimpel links, damit Dach und Wimpel auch über
+// Rowans Kopf sichtbar bleiben, wenn er davor steht): R/r/Q Dach (Farbe der Region), w/W/d Holz, p Aushang, v/V Tinte (Wimpel,
+// Kissen), L/l Pult, c/C Kette und Wimpelstange, n Griff, g Messingschild
+const BOOTH_ART = [
+  "....k...........", "kkkkC...........", "kVvvC...........", "kvvvC...........", "kkkkC...........", "....C...........", "....C...........",
+  "....C..kk.......", "....C.krRk......", "....CkrRRRk.....", "....krRppRRk....", "...krRpvvpRRk...", "..krRRpvvpRQRk..", ".krRQRRppRRRQRk.",
+  "kQQQQQQQQQQQQQQk", ".kkkkkkkkkkkkkk.", ".kwddddddddddwk.", ".kwWWWWWWWWWWwk.", ".kwWkkkkkkWWcwk.", ".kwWkppppkWWCwk.", ".kwWkpvVpkWWcwk.",
+  ".kwWkpvvpkWWCwk.", ".kwWkppppkWWcwk.", ".kwWkkkkkkWWCwk.", ".kwWWWWWWWWWcwk.", "kkkkkkkkkkkkCkkk", "kLLLLLLLLLLLcLLk", "kLkkkkkLLLLnnLLk",
+  "kLkvVvkLLLkWWkLk", "kLkkkkkLLLkvvkLk", "kllllllllllllllk", "kWwwwwwwwwwwwwWk", "kWwwwwkggkwwwwWk", "kWwwwwwwwwwwwwWk", "kkkkkkkkkkkkkkkk"];
+const BOOTH_COL = { k: "#12101f", w: "#9d612f", W: "#6e4421", d: "#27180c", p: "#ebdcc1", v: "#7e41ba", V: "#b278ed", L: "#e0c085", l: "#b29466",
+  c: "#7e7d9b", C: "#59606e", n: "#b06746", g: "#fbc86a" };
+const ROOF = { academy: ["#405f8c", "#89abdc", "#2d4362"], town: ["#b5171c", "#e94e53", "#6a1c14"], coast: ["#07aec5", "#7ce9dc", "#1788bd"],
+  heights: ["#3a5a25", "#5b9438", "#18300a"], falls: ["#3b9159", "#5bbd7e", "#1a4128"], ridge: ["#59606e", "#9aa3b6", "#3e3e51"],
+  caldera: ["#cf5f00", "#f29a3e", "#7d3911"], north: ["#77c8ee", "#e5f5fa", "#2d4362"] };
+// Nacht (Phase 4): Farbe für Farbe wie die Nachtblätter der Karte (objects_p4.png gegen objects.png gemessen), auf die Palette gerastet
+const NIGHT = { "#12101f": "#170b28", "#9d612f": "#3e3e51", "#6e4421": "#282834", "#27180c": "#12101f", "#ebdcc1": "#7e7d9b", "#7e41ba": "#47117e",
+  "#b278ed": "#50008c", "#e0c085": "#686868", "#b29466": "#535353", "#7e7d9b": "#2b457e", "#59606e": "#223962", "#b06746": "#3e3e51", "#fbc86a": "#686868",
+  "#405f8c": "#14285a", "#89abdc": "#2f539d", "#2d4362": "#14285a", "#b5171c": "#19062d", "#e94e53": "#291f3d", "#6a1c14": "#1a1a2e",
+  "#07aec5": "#405f8c", "#7ce9dc": "#1788bd", "#1788bd": "#2f539d", "#3a5a25": "#323232", "#5b9438": "#29663f", "#18300a": "#222222",
+  "#3b9159": "#1a4128", "#5bbd7e": "#29663f", "#1a4128": "#282834", "#9aa3b6": "#2b457e", "#3e3e51": "#14285a", "#cf5f00": "#5a3c14",
+  "#f29a3e": "#6b4a2a", "#7d3911": "#323232", "#77c8ee": "#2f539d", "#e5f5fa": "#405f8c" };
+const boothCanvas = (r, night) => {
+  const [c, g] = canvasOf(16, BOOTH_ART.length), R = ROOF[r] || ROOF.town, col = Object.assign({}, BOOTH_COL, { R: R[0], r: R[1], Q: R[2] });
+  BOOTH_ART.forEach((row, y) => { for (let x = 0; x < 16; x++) { const h = col[row[x]]; if (h) px(g, x, y, 1, 1, night ? (NIGHT[h] || h) : h); } });
+  return c;
+};
+const blk = { dec: (v) => typeof v === "string" ? Uint8Array.from(atob(v), (ch) => ch.charCodeAt(0)) : Uint8Array.from(v),
+  enc: (a) => { let t = ""; for (let i = 0; i < a.length; i++) t += String.fromCharCode(a[i]); return btoa(t); } };
+// Weltdaten ergänzen (einmal, vor dem Start der Engine): Sprites stampbooth_<Region>, Objekte, gesperrte Fußzellen
+TR.patchWorld = (D) => {
+  if (!D || !D.maps || !D.names || !D.ometa || D.__booths) return D; D.__booths = true;
+  const idx = {};
+  for (const r of RIDS) {
+    idx[r] = D.names.length; D.names.push("stampbooth_" + r); D.ometa.push([0, 0, 16, BOOTH_ART.length, 1, 1, 0, 0, 8, null, null, boothCanvas(r, false)]);
+    if (D.ometaP && D.ometaP[4]) D.ometaP[4][idx[r]] = [0, 0, 16, BOOTH_ART.length, 1, 1, 0, 0, 8, null, null, boothCanvas(r, true)];
+  }
+  for (const [id, [mid, tx, ty]] of Object.entries(BOOTH)) {
+    const m = D.maps[mid], r = REG[id]; if (!m || !r || !Array.isArray(m.objs)) continue;
+    m.objs.push([idx[r], tx * 16 + 8, ty * 16 + 16]);
+    const B = blk.dec(m.block); B[ty * m.w + tx] = 1; m.block = typeof m.block === "string" ? blk.enc(B) : B;
+  }
+  return D;
+};
+TR.booths = BOOTH;
+
+// Stempeln: Pass ändern (sofort beim Aufsetzen, damit ein Abbruch nichts verliert), Meldung mit Stempelbild, volle Seite / volles Heft
 const stampNow = (id) => {
-  const g = G(); if (!g || !g.S) return;
+  const g = G(); if (!g || !g.S || isStamped(g.S, id)) return;
   mutate(s => { initPass(s).st[id] = s.day; });
   const r = REG[id], n = countIn(g.S, r), tot = BYREG[r].length;
-  snd("heavy_impact", .22, 1.6); snd("ui_click", .3, .7, 70);
   try { const el = toast("stamp", "Stamped: " + esc(placeName(id)), esc(regName(r) + " · " + n + " / " + tot)); if (el) el.insertBefore(stampCanvas(r), el.firstChild); } catch (e) {}
   if (n >= tot && !paid(g.S, r)) setTimeout(() => { try { sfx("ping", .5); toast("up", "Page complete: " + esc(regShort(r)), "Show your Island Pass to Petra at the Town Hall."); } catch (e) {} }, 1200);
   if (countAll(g.S) >= ALL.length) setTimeout(() => { try { sfx("victory"); toast("up", "Island Pass complete", "Every place on Caldera Key. Petra will want to see this."); } catch (e) {} }, 2600);
 };
-const tick = () => {
-  const g = G(); if (!g) return;
-  if (!TR._dun) TR._dun = injectTopic("talk_dunstan_day2", DUN_T);
-  const s = g.S; if (!s || !s.flags || !s.flags.pass_got) return;
-  if (g.busy || g.view !== "map" || !g.CMAP || !g.CMAP.A || g.introHold) return;
-  const c = [s.location]; if (!g.CMAP.A.inside && g.near && g.near.id) c.push(g.near.id);
-  for (const id of c) if (REG[id] && !isStamped(s, id)) { stampNow(id); break; }
+// Aktion am Häuschen
+let stamping = false;
+TR.booth = (id) => {
+  const g = G(); if (!g || !g.S || g.busy || stamping || !REG[id]) return;
+  const s = g.S, title = "Stamp booth · " + placeName(id);
+  const line = (t) => { try { g.CMAP.say(title, t, true); } catch (e) {} };
+  if (!F("pass_got")(s)) return line("A card on the booth reads ISLAND PASS HOLDERS. You need a pass first: Petra Nyqvist issues them at the Town Hall on the Market Square.");
+  if (isStamped(s, id)) return line("The " + placeName(id) + " frame in your pass is already violet. One stamp per place. Petra would notice a second.");
+  stamping = true;
+  TR.stampAnim(id).catch((e) => { console.error("[Reise] Stempel:", e); stampNow(id); }).then(() => { stamping = false; try { refresh(); } catch (e) {} });
 };
+// Ablauf über der Karte: 128 × 60 Zellen, Zelle = Kartenpixel (wie die Heroes auf der Karte), 30 Bilder/s, ganze Pixel.
+// Rowans Hand (Ärmel von oben) nimmt den Stempel an der Kette, drückt ihn aufs Kissen, dann über dem leeren Rahmen in den Pass.
+// Töne: Abnehmen (draw), Kissen (ui_click tief), Hinüberführen (shuffle leise), Aufsetzen (heavy_impact), Heben (draw), Schließen (placement).
+TR.stampAnim = (id) => new Promise((resolve) => {
+  const r = REG[id], o = hasDOM && document.getElementById("overlay");
+  if (!o) { stampNow(id); return resolve(); }
+  ensureCss();
+  const CW = 128, CH = 60, FR = 96, HIT = 33;
+  let cell = 3; try { const mc = document.querySelector("#mapRoot canvas"); if (mc && mc.width) cell = Math.round(mc.getBoundingClientRect().width / mc.width); } catch (e) {}
+  cell = Math.max(2, Math.min(cell || 3, Math.floor((Math.max(innerWidth, 320) - 80) / CW)));
+  const nm = placeName(id);
+  o.hidden = false;
+  o.innerHTML = "<div class=\"ppPass ppStamp\"><h2>" + e_(nm) + "</h2><div id=\"ppStampCv\"></div><p id=\"ppStampTx\">You take the stamp off its hook, press it into the violet pad and square it over the empty frame for " + e_(nm) + ".</p><p><button id=\"ovok\">Close</button></p></div>";
+  const [c, g] = canvasOf(CW, CH);
+  c.style.cssText = "display:block;margin:0 auto 8px;image-rendering:pixelated;cursor:pointer;width:" + CW * cell + "px;height:" + CH * cell + "px;box-shadow:0 0 0 3px #12101f,0 0 0 6px #a89370,0 0 0 9px #12101f";
+  document.getElementById("ppStampCv").appendChild(c);
+  // Pass: linke Seite mit zwei anderen Rahmen der Region, rechts der Zielrahmen
+  const others = BYREG[r].filter(x => x !== id).slice(0, 2), S0 = G().S;
+  const fr = { on: frameCanvas(r, true), off: frameCanvas(r, false) };
+  const pad = [10, 30, 32, 18], TGT = [100, 18];
+  const scene = (f, sx, sy, press, done, shake) => {
+    const dx = shake ? (f % 2 ? 1 : -1) : 0;
+    px(g, 0, 0, CW, CH, BOOTH_COL.L); for (const y of [14, 30, 46]) px(g, 0, y, CW, 1, BOOTH_COL.l);
+    for (let i = 0; i < 18; i++) px(g, (i * 37) % CW, (i * 23) % CH, 3, 1, BOOTH_COL.l);
+    // Stempelkissen: Blechdose, Filz mit hellen Tupfen (Raster statt Glanz)
+    px(g, pad[0], pad[1], pad[2], pad[3], BOOTH_COL.k); px(g, pad[0] + 1, pad[1] + 1, pad[2] - 2, pad[3] - 2, BOOTH_COL.c);
+    px(g, pad[0] + 3, pad[1] + 3, pad[2] - 6, pad[3] - 6, BOOTH_COL.v);
+    for (let y = pad[1] + 4; y < pad[1] + pad[3] - 4; y += 2) for (let x = pad[0] + 4 + (y >> 1) % 2 * 2; x < pad[0] + pad[2] - 4; x += 4) px(g, x, y, 1, 1, BOOTH_COL.V);
+    // Pass: Umschlag, zwei Seiten, Falz
+    px(g, 58 + dx, 3, 68, 54, BOOTH_COL.k); px(g, 59 + dx, 4, 66, 52, C.paper); px(g, 91 + dx, 4, 2, 52, C.paperD);
+    px(g, 63 + dx, 7, 20, 1, C.paperD); px(g, 96 + dx, 7, 24, 1, C.paperD);
+    others.forEach((x, i) => g.drawImage(isStamped(S0, x) ? fr.on : fr.off, 67 + dx, 12 + i * 22));
+    g.drawImage(done ? fr.on : fr.off, TGT[0] + dx, TGT[1]);
+    // Kette vom oberen Rand zum Griff (jedes zweite Glied)
+    const kx = sx + 10, ky = sy, ax = 50, steps = Math.max(1, Math.round(Math.hypot(kx - ax, ky) / 2));
+    for (let i = 0; i <= steps; i += 1) if (i % 2 === 0) px(g, Math.round(ax + (kx - ax) * i / steps), Math.round(ky * i / steps) - 1, 1, 1, BOOTH_COL.C);
+    // Stempel: Knauf, Hals, Holzblock, Gummi (eingefärbt); gedrückt eine Zeile flacher
+    const y0 = sy + (press ? 1 : 0);
+    px(g, sx + 6, y0, 8, 5, BOOTH_COL.k); px(g, sx + 7, y0 + 1, 6, 3, BOOTH_COL.n);
+    px(g, sx + 8, y0 + 5, 4, 5, BOOTH_COL.k); px(g, sx + 9, y0 + 5, 2, 5, BOOTH_COL.W);
+    px(g, sx, y0 + 10, 20, 5, BOOTH_COL.k); px(g, sx + 1, y0 + 11, 18, 2, BOOTH_COL.w); px(g, sx + 1, y0 + 13, 18, 2, BOOTH_COL.v);
+    // Rowans Hand um den Knauf: Ärmel von oben aus dem Bild, helle Manschette, Faust mit Fingerkerben
+    const hy = y0 - 2;
+    if (hy > -2) { px(g, sx + 6, -2, 8, hy + 1, BOOTH_COL.k); px(g, sx + 7, -2, 6, hy, "#405f8c"); px(g, sx + 7, hy - 2, 6, 1, C.paper); }
+    px(g, sx + 3, hy, 14, 8, BOOTH_COL.k); px(g, sx + 4, hy + 1, 12, 6, C.skin); px(g, sx + 4, hy + 1, 12, 1, C.straw);
+    for (const fx of [7, 10, 13]) px(g, sx + fx, hy + 4, 1, 3, BOOTH_COL.w);
+  };
+  // Weg des Stempels: [Bild, x, y] Stützpunkte, dazwischen in ganzen Pixeln
+  const PATH = [[0, 16, -22], [6, 16, 25], [10, 16, 25], [16, 16, 2], [28, 98, 2], [HIT, 98, 23], [42, 98, 23], [50, 98, -24], [FR, 98, -24]];
+  const at = (f) => { for (let i = 1; i < PATH.length; i++) if (f <= PATH[i][0]) { const a = PATH[i - 1], b = PATH[i], k = (f - a[0]) / Math.max(1, b[0] - a[0]); return [Math.round(a[1] + (b[1] - a[1]) * k), Math.round(a[2] + (b[2] - a[2]) * k)]; } return [98, -24]; };
+  let done = false, hit = false, last = -1; const t0 = performance.now();
+  const doHit = () => { if (hit) return; hit = true; stampNow(id);
+    const s = G().S, n = countIn(s, r), tot = BYREG[r].length, tx = document.getElementById("ppStampTx");
+    if (tx) tx.textContent = "THUNK. " + nm + " is in your pass: " + regName(r) + ", " + n + " / " + tot + "."; };
+  const finish = () => { if (done) return; done = true; doHit(); document.removeEventListener("keydown", key, true); snd("placement", .3, 1.1); o.hidden = true; o.innerHTML = ""; resolve(); };
+  const key = (e) => { if (e.key === " " || e.key === "Enter" || e.key === "Escape") { e.preventDefault(); e.stopPropagation(); finish(); } };
+  document.addEventListener("keydown", key, true);
+  c.onclick = (e) => { e.stopPropagation(); finish(); };
+  document.getElementById("ovok").onclick = finish;
+  snd("draw", .25, .6);
+  const frame = () => {
+    if (done) return;
+    const f = Math.floor((performance.now() - t0) / (1000 / 30));
+    if (f >= FR) return finish();
+    if (f !== last) {
+      for (let k = last + 1; k <= f; k++) {                     // Töne an ihren Bildern (auch wenn ein Bild ausfällt)
+        if (k === 6) { snd("ui_click", .32, .5); snd("discard", .16, 1.5, 40); }
+        if (k === 16) snd("shuffle", .14, 1.4);
+        if (k === HIT) { snd("heavy_impact", .26, 1.6); snd("ui_click", .3, .7, 70); doHit(); }
+        if (k === 42) snd("draw", .25, .85);
+      }
+      last = f;
+      const [sx, sy] = at(f);
+      scene(f, sx, sy, (f >= 6 && f < 10) || (f >= HIT && f < 42), f >= 42, f >= HIT && f < HIT + 3);
+    }
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+});
+// Stellen an den Häuschen
 const hasDOM = typeof window !== "undefined" && typeof document !== "undefined" && !!window.addEventListener;
+if (hasDOM) {
+  window.ppWorldPatches = window.ppWorldPatches || []; window.ppWorldPatches.push(TR.patchWorld);
+  window.ppSpotProviders = window.ppSpotProviders || [];
+  window.ppSpotProviders.push(() => {
+    const g = G(), s = g && g.S; if (!s) return [];
+    const has = F("pass_got")(s), out = [];
+    for (const [id, [map, tx, ty]] of Object.entries(BOOTH)) {
+      if (!REG[id]) continue;
+      const on = isStamped(s, id), live = has && !on;
+      // ty − 0,5: das Karo (engine.js zeichnet es 20 px über der Stelle) steht neben dem Wimpel über dem Dach; erreichbar bleibt die
+      // Stelle von vorn (auch aus der Zellmitte), von der Seite und von hinten
+      out.push({ id: "stamp:" + id + (live ? "" : on ? ":on" : ":no"), label: live ? "Stamp your Island Pass" : "Stamp booth", map, tx, ty: ty - 0.5, hidden: !live, act: () => TR.booth(id) });
+    }
+    return out;
+  });
+}
+// Takt: Dunstans Thema einhängen, sobald seine Szene geladen ist (früher stempelte hier der Pass beim Betreten)
+const tick = () => { if (!TR._dun && G()) TR._dun = injectTopic("talk_dunstan_day2", DUN_T); };
 if (hasDOM && typeof setInterval === "function") setInterval(tick, 700);
 // Rückfall, solange Dunstan keine eigene Gesprächsszene hat: eine Stelle in seiner Werkstatt (shipyard__5, an der Hobelbank)
 if (hasDOM) {
