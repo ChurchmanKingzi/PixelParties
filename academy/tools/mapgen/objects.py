@@ -1458,7 +1458,7 @@ def atlas():
     newer = getattr(_sys.modules.get('w2_sprites'), 'NAMES', set())
     newer3 = getattr(_sys.modules.get('w3_interior'), 'NAMES', set())          # third group: the second generation of furnishings
     gen = lambda n: 2 if n in newer3 else 1 if n in newer else 0
-    W = 2048
+    W = 4096                                                 # wide, so that no sheet grows taller than the 16384 px some browsers and phones stop at
     x = y = rowh = 0
     pos = {}
     for group in (0, 1, 2):
