@@ -48,10 +48,13 @@
   // Klänge über das Spiel (gleiche Lautstärke; Fanfaren dämpfen dort die Musik). Direkt nach einem Duell hat das Spielfeld
   // die Sieges-/Niederlagen-Fanfare schon gespielt: die Szene spielt sie dann nicht noch einmal.
   let duelEndedAt = 0;
-  sfx = function (name, vol) {   // eslint-disable-line no-global-assign
+  // o (optional): { rate, delay } – umgefärbter Klang (z. B. die Glocke von St. Brannoc's, 96-church.js: pull_note tief, mehrere Schläge)
+  sfx = function (name, vol, o) {   // eslint-disable-line no-global-assign
     if (!name || !audioOn) return;
     if ((name === 'victory' || name === 'defeat') && Date.now() - duelEndedAt < 15000) return;
-    send({ type: 'sfx', name, vol: vol == null ? 0.45 : vol });
+    const m = { type: 'sfx', name, vol: vol == null ? 0.45 : vol };
+    if (o && o.rate) m.rate = o.rate; if (o && o.delay) m.delay = o.delay;
+    send(m);
   };
 
   // ── Spielstand verdichten / entpacken ──
@@ -198,7 +201,8 @@
     if (window.PPCards) { try { await window.PPCards.load(); window.PPCards.ensure(); } catch (e) {} }
     // step.deckOverride: ein Deck außerhalb der Sammlung (Friday Night Draft; der Aufrufer prüft es selbst), step.deckId: das Gegnerdeck
     // (academy_<deckId>.txt) statt dem der Figur, step.lines: eigene Sprüche ({ greeting, victory, defeat, heroKilled }), step.up: Rarities des Gegnerdecks.
-    let probs = window.PPCards && !step.deckOverride ? window.PPCards.problems() : [];
+    // step.swap (Swap Night, 96-lanes.js): Rowan spielt step.deckOverride (das Deck der Figur), die Figur spielt Rowans Deck (opponentDeck) – das muss legal sein
+    let probs = window.PPCards && (!step.deckOverride || step.swap) ? window.PPCards.problems() : [];
     if (probs.length) {
       await say({ text: 'Your deck is not legal yet: ' + probs.slice(0, 2).join(' ') + ' Fix it before the duel.' });
       await gameEditor();
@@ -217,7 +221,7 @@
       // opponentUp: Karten, die Rowan der Figur in höherer Seltenheit geschenkt hat (S.npcDeckUp, 49-card-gifts.js); der Server ersetzt
       // damit im Gegnerdeck je eine niedrigere Kopie (server.js, academyOpponentRarities).
       const up = step.up || (S.npcDeckUp && S.npcDeckUp[id]) || null;
-      send({ type: 'duel', duelId: step.duel, opponent: step.deckId || id, lines: step.lines || null, opponentName: shownName(id, step), avatar: avatarOf(id), deck: deckForServer(step.deckOverride), playerName: pv + ' ' + pl, playerAvatar: me, opponentUp: up ? JSON.parse(JSON.stringify(up)) : null, arena: arenaFuer(step), sleeve: (window.PPSleeveBox && window.PPSleeveBox.current()) || null, drinkFx: (window.PPDrinks && window.PPDrinks.duelFx()) || null });
+      send({ type: 'duel', duelId: step.duel, opponent: step.deckId || id, lines: step.lines || null, opponentName: shownName(id, step), avatar: avatarOf(id), deck: deckForServer(step.deckOverride), opponentDeck: step.swap ? deckForServer() : null, playerName: pv + ' ' + pl, playerAvatar: me, opponentUp: up ? JSON.parse(JSON.stringify(up)) : null, arena: arenaFuer(step), sleeve: (window.PPSleeveBox && window.PPSleeveBox.current()) || null, drinkFx: (window.PPDrinks && window.PPDrinks.duelFx()) || null });
     });
     duelEndedAt = Date.now(); window.ppDuelOn = false;
     resendMusic();

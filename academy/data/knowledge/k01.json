@@ -153,7 +153,7 @@
   "odalys_x_house_rules": {
    "who": "odalys",
    "cat": "trait",
-   "text": "Her Commons rules: nobody eats alone, nobody skips breakfast, lights out means quiet, and if you are sad, tell somebody.",
+   "text": "Her Commons rules: nobody eats alone, nobody skips breakfast, quiet from ten, and if you are sad, tell somebody.",
    "deep": false
   },
   "odalys_x_waits_for_abel": {

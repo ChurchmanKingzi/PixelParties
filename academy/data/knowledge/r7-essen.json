@@ -1,0 +1,13 @@
+{
+ "facts": {
+  "bram_x_card_bread": {"who": "bram", "cat": "trait", "deep": false, "text": "Bram bakes a card in wax paper into every Card Bread; mostly Commons, now and then something better."},
+  "bram_x_pretzel": {"who": "bram", "cat": "habit", "deep": false, "text": "Every morning Bram gives a free pretzel to the first customer through the door before six."},
+  "bram_x_oven": {"who": "bram", "cat": "trait", "deep": false, "text": "After nine, when the shelves are empty, Bram lets you bake in his oven if you bring your own flour."},
+  "bram_x_mill_flour": {"who": "bram", "cat": "opinion", "deep": false, "text": "Bram hates baking with mainland flour and has been waiting all season for Ansel's mill to turn again."},
+  "tomasz_x_smokehouse": {"who": "tomasz", "cat": "trait", "deep": false, "text": "In the afternoons Ox runs the smokehouse on Fishers' Row: he smokes your raw fish overnight for a small fee and buys it back for far more."},
+  "odalys_x_kitchen": {"who": "odalys", "cat": "trait", "deep": false, "text": "Mama Odalys lets students bake in the Commons kitchen outside her cooking hours, as long as they clean up after themselves."},
+  "xavi_x_flavor": {"who": "xavi", "cat": "habit", "deep": false, "text": "Xavi writes a new flavor of the day on his board every morning and is visibly delighted when someone actually orders it."},
+  "ansel_x_letter": {"who": "ansel", "cat": "secret", "deep": true, "text": "Ansel wrote to the rules committee about his ruling in the island final; the answer has been lying unopened in the drawer under his kitchen clock for twelve years."},
+  "hattie_x_crow_names": {"who": "hattie", "cat": "secret", "deep": true, "text": "Hattie has named every crow on her farm and keeps the list in the back of her egg book."}
+ }
+}

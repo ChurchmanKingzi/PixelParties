@@ -200,7 +200,7 @@ const INTRO = {
     { text: "A wiry upper-year in a backwards teal cap and a gold jacket with the sleeves cut off at the elbow has a canvas tool roll under one arm and eight numbered brass keys on a red cord round his neck. There is sawdust on him somewhere." },
     { say: "keoni", alias: ALIAS("keoni"), text: "\"That plank you just stood on. Did it go 'tock' or 'tunk'?\" He listens to the answer as if it matters. \"Tunk. Okay. Keoni. I'm steward of the row: keys, lock-outs, pink slips.\"" },
     MET("keoni", "Keoni Kahale"),
-    NOTE("keoni", "Third-year Game Design from the Old Row. Steward of the first-year bungalow row: spare keys, lock-outs, repair slips, and the knock for quiet at eleven."),
+    NOTE("keoni", "Third-year Game Design from the Old Row. Steward of the first-year bungalow row: spare keys, lock-outs, repair slips, and the knock for quiet at ten."),
     LEARN("keoni_1"),
   ],
   tavita: [
@@ -496,7 +496,7 @@ const CHAT = {
     "\"Have you eaten?\"",
     TIP("c", (x) => Q(x.t) + " He says it like a man reading a list out loud, because he is. " + Q(x.p || "Tell your row.")),
     SEENL(["odalys", "nathan", "baylee"], (x) => Q(x.n + "'s " + x.at + ". I know where everybody is. It's the job.")),
-    { when: (s) => s.minutes >= 1260, t: "\"Bed by eleven. I'm not saying it twice. I'm saying it to everybody once.\"" },
+    { when: (s) => s.minutes >= 1260, t: "\"Quiet from ten. Mama's rule, not mine. I'm not saying it twice. I'm saying it to everybody once.\"" },
     "\"Lost property goes in the crate under B8 on the Row, or to the lodge if it's from the Tower. Two places, same rules.\"",
     "\"Nobody climbs the rocks at the cove after dark. That one I say to everybody twice.\"",
     { when: (s) => s.minutes < 1350, t: "\"Mama's kitchen is open till half past ten. If you happen to be passing.\"" },
@@ -1298,7 +1298,7 @@ TALK("tavita", "evening1", [
       SAY("tavita", "\"The Chancellor speaks, and the Charter. Then every member of staff stands up and sits down again. Then the majors, the ladder, the house rules. Tours by dorm from the fountain at eleven. Lunch at half past twelve. Free about three.\""),
       SAY("tavita", "\"Sit near the front. Not because it matters. Because the back row falls asleep, and I can see the back row.\"") ] },
     { text: "\"Good night, Tavita.\"", steps: [
-      SAY("tavita", "\"Good night. Bed by eleven.\" A wide, slow smile. \"That's not a rule tonight. That's advice. Tomorrow it's a rule.\"") ] } ] },
+      SAY("tavita", "\"Good night. Bed by eleven.\" A wide, slow smile. \"That's not a rule. That's advice. The rule is Mama's: quiet from ten.\"") ] } ] },
   TXT("The lantern swings on down the boardwalk, toward the dark end of the row."),
 ], [SAY("tavita", "\"Bed. I'll still be around in the morning.\""), SAY("tavita", "\"Quarter to eight, the Quad. Nine, the Lecture Hall. Breakfast before both.\"")]);
 
@@ -1333,7 +1333,7 @@ TALK("tavita", "day2", [
         { text: "\"Mama's, then the board.\"", steps: [
           SAY("tavita", "\"Good. Take a second plate. Nobody ever regrets a second plate.\"") ] } ] } ] } ] },
   TIPSTEP("tavita", "c", (x) => Q(x.t) + " He says it like a man reading a list out loud, because he is. " + Q(x.p || "Tell your row."), ["board"]),
-], ["\"Eaten? Good. Bed by eleven.\""]);
+], ["\"Eaten? Good. Quiet from ten.\""]);
 
 TALK("tavita", "classes", [
   SAY("tavita", "\"First week of lectures. Yesterday I carried a second-year to the infirmary because he wouldn't wake up. He was just tired.\" A slow smile. \"Nurse Moreau told me to put him down gently. I did. Then she told me to sit down.\" The smile widens. \"She's the only one who tells me to sit down.\""),
@@ -1350,7 +1350,7 @@ TALK("tavita", "club_fair", [
   { when: AT6("tavita", "fair"), ...LEARN("tavita_habit", "tavita_2") },
   SAY("tavita", "\"Thursday session. I read the inspection list out loud. The vice-president hates that.\" He shrugs, enormous. \"Same list for the Tower as for the Row, read the same way, out loud. Any student can come and listen.\"", AT6("tavita", "session")),
   { when: AT6("tavita", "session"), ...LEARN("tavita_x_reads_list_aloud", "sebastian_x_resents_list", "tavita_3") },
-  SAY("tavita", "\"Club Fair's done, everybody signed up for something, and nobody fell in the fountain.\" He raises the lantern. \"Good day. Bed by eleven.\"", AT6("tavita", "rounds")),
+  SAY("tavita", "\"Club Fair's done, everybody signed up for something, and nobody fell in the fountain.\" He raises the lantern. \"Good day. Quiet from ten.\"", AT6("tavita", "rounds")),
   SAY("tavita", "\"Morning after the fair. Nobody fell in the fountain. Somebody tried.\" He sets the sled down. \"Have you eaten?\"", AT6("tavita", "gym")),
   { when: AT6("tavita", "gym"), ...LEARN("tavita_x_have_you_eaten") },
   TIPSTEP("tavita", "c", (x) => Q(x.t) + " He nods once, slowly. " + Q(x.p || "Tell your row."), ["fair"]),

@@ -97,11 +97,11 @@ DUEL("yusuf", { need: 3, yes: "\"Very well. Slowly. And if you say 'it basically
 SMALL("yusuf", { card: ["\"A card. A rep left it with the samples. I prescribe it to you.\""], coins: ["\"You overpaid for the plasters. I keep honest books.\""], thing: ["\"Here. It is not medicine. It may still help.\""] });
 }
 
-// ═══════════ Clementine Arbuckle, Post Office ═══════════
+// ═══════════ Clementine Arbuckle, Post Office (seit Runde 7 in den Old Lanes, old_lanes__6) ═══════════
 { const C = say("clementine");
 TALK("clementine", {
   meet: [
-    N("The post office is the size of a cupboard. Outside it, a tiny woman with a white bun skewered by three pencils is reading the address on a parcel aloud, and correcting it."),
+    N("The post office in the Old Lanes is the size of a cupboard. Behind its counter, a tiny woman with a white bun skewered by three pencils is reading the address on a parcel aloud, and correcting it."),
     C("\"'Acadmey.' A-C-A-D-E-M-Y, dear. If it's on the outside of the envelope, it's public, and it's spelled wrong.\"", { alias: "Tiny postmistress" }),
     C("\"Clementine Arbuckle. Postmistress. One card a week, by ferry, signed for. Rules are rules.\""),
     LEARN("clementine_1"), MET("clementine", "Clementine Arbuckle")],
@@ -371,7 +371,7 @@ SMALL("leo", { card: ["\"I've got two of this one. It's not even a monster. You 
 SMALL("luz", { card: ["\"This one isn't shiny enough for my deck. It's shiny enough for yours.\""], coins: ["\"Errand money. Leo did half. I did more.\""], thing: ["\"For you! I put a sticker on it. You're welcome.\""] });
 }
 
-// ═══════════ Bürgermeister Augustin Pelletier ═══════════
+// ═══════════ Bürgermeister Augustin Pelletier (Runde 7: vormittags im Rathaus am Market Square, market__19) ═══════════
 { const A = say("augustin");
 TALK("augustin", {
   meet: [
@@ -381,7 +381,7 @@ TALK("augustin", {
     LEARN("augustin_3"), MET("augustin", "Augustin Pelletier")],
   hello: [
     { w: F("t8_mayor_plaque"), n: "The mayor seizes your hand with both of his.", t: "\"The young historian! Port Mulligan remembers its champions, thanks to you. That will be on the plaque. Well. In my speech.\"" },
-    { w: (s) => s.minutes < 720, n: "On the town hall steps, the mayor is rehearsing a speech to a pigeon.", t: "\"Ah! An audience! Better than the pigeon. Marginally.\"" },
+    { w: (s) => s.minutes < 720, n: "In the Town Hall on Market Square, the mayor is rehearsing a speech from the lectern to forty empty chairs.", t: "\"Ah! An audience! Better than the chairs. Marginally.\"" },
     { n: "The mayor is 'on duty', which appears to involve a café chair and a lemonade.", t: "\"Young man! Sit! The office of mayor never sleeps. It occasionally reclines.\"" }],
   topics: [
     TOPIC("aug_photo", "Pose for his photograph.", [
@@ -431,13 +431,13 @@ DUEL("augustin", { never: true, no: "\"Play? Me? Young man, I hand out the troph
 SMALL("augustin", { card: ["\"A small prize, from the mayor, in recognition of civic spirit! Hold it up. Smile.\""], coins: ["\"A civic stipend! For services to the newsletter.\""], thing: ["\"A token of the town's esteem! Two hands, one deck!\""] });
 }
 
-// ═══════════ Ezekiel Marsh, Küster ═══════════
+// ═══════════ Ezekiel Marsh, Küster (Runde 7: Kirche und Kirchhof auf Church Hill) ═══════════
 { const E = say("ezekiel");
 const RUBBED = (s) => (s.vars || {}).t8_rubbings || 0;
 const STONES = ["Agnes Penhallow, who kept the lamp at the old pier", "the three Fairweather brothers, under one stone, as they would have wanted", "Jonah Kalloway, net-maker, who mended the nets of half the island and drowned in the other half"];
 TALK("ezekiel", {
   meet: [
-    N("At the top of Main Street, by the church gate, a gaunt old man in a black suit with a faint green sheen is unlocking something with one of the hundred keys on his ring. He carries a lit lantern, though it is broad day."),
+    N("Up on Church Hill, by the churchyard gate, a gaunt old man in a black suit with a faint green sheen is unlocking something with one of the hundred keys on his ring. He carries a lit lantern, though it is broad day."),
     E("\"Every stone has a name. Some just haven't told it yet.\"", { alias: "Sexton with a lantern" }),
     E("\"Ezekiel Marsh. I ring the bell and I keep the churchyard. The residents are very quiet neighbors.\""),
     LEARN("ezekiel_2"), MET("ezekiel", "Ezekiel Marsh")],

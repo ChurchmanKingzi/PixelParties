@@ -527,12 +527,12 @@ DUEL("sal", { need: 0, busy: 10, affEach: true, yes: "\"SIT! If you win, the sha
 SMALL("sal", { card: ["\"Take it! I have four. A barber needs only three of anything.\""], coins: ["\"A tip. From the barber, to the customer. The world upside down. Take it.\""], thing: ["\"For you. A little something. Don't tell my other customers.\""] });
 }
 
-// ═══════════ Bram de Wit, De Wit's Bakery ═══════════
+// ═══════════ Bram de Wit, De Wit's Bakery (seit Runde 7 in den Old Lanes an der Well Court, old_lanes__17) ═══════════
 { const B = say("bram");
 const EARLY = (s) => s.minutes < 420;
 TALK("bram", {
   meet: [
-    N("Outside De Wit's, a tall man with a blond beard and arms like loaves is sliding the last trays onto the window shelf. Flour up to the elbows. Wooden clogs."),
+    N("In the little bakery by the well in the Old Lanes, a tall man with a blond beard and arms like loaves is sliding the last trays onto the shelf behind the counter. Flour up to the elbows. Wooden clogs."),
     B("\"Fresh at five. Gone at nine.\"", { alias: "Floury baker" }),
     B("\"Bram.\" He nods at the trays. \"Ginger. Today. Tomorrow, coconut.\""),
     LEARN("bram_1"), MET("bram", "Bram de Wit")],
@@ -549,7 +549,7 @@ TALK("bram", {
         O("\"Have you got anything gluten-free?\"", [N("A long, flat pause. Somewhere inside, the oven ticks."), B("\"No.\""), LEARN("bram_dislike_1"), DOWN("bram", "Asked for gluten-free")], { when: NF("t8_bram_gf"), flag: "t8_bram_gf" }),
         O("\"Just saying hello.\"", [B("\"Hello.\"")])] }], { repeat: true, hint: "Shop", noEcho: true, time: 3 }),
     TOPIC("bram_quiet", "Stand with him in the quiet for a while.", [
-      N("You don't say anything. Neither does he. A gull lands on the step, considers the trays, and leaves. The church bell rings, far off at the top of the street."),
+      N("You don't say anything. Neither does he. A gull lands on the step, considers the trays, and leaves. The church bell rings, far off up on Church Hill."),
       B("\"Quiet is good for dough. And for people.\""),
       LEARN("bram_2", "bram_like_1"), UP("bram", "Kept the morning quiet with him")], { when: EARLY, noEcho: true, time: 10 }),
     TOPIC("bram_hedda", "\"Does a girl called Hedda come by? She knows a lot about birds.\"", [

@@ -15,7 +15,7 @@ const say = (id) => (text, o) => Object.assign({ say: id, text }, o || {});
 const N = (text, o) => Object.assign({ text }, o || {});
 const AFF_ = (id, n) => (s) => AFFD(s, id) >= n;
 
-// ═══════════ Tomasz „Ox“ Wierzbicki, Fischauktion ═══════════
+// ═══════════ Tomasz „Ox“ Wierzbicki, Fischauktion (Runde 7: nachmittags in der Räucherei, fishers_row__4) ═══════════
 { const X = say("tomasz");
 const PRICE = { common: 4, uncommon: 8, rare: 15, legendary: 40 };
 const FISH = () => { const it = (typeof window !== "undefined" && window.PPSPR && window.PPSPR.items) || {}; const o = {};
@@ -29,6 +29,7 @@ TALK("tomasz", {
     LEARN("tomasz_1", "tomasz_2"), MET("tomasz", "Tomasz \"Ox\" Wierzbicki")],
   hello: [
     { w: (s) => s.minutes < 420, n: "It is barely past dawn. The ice steams. Ox is already hoarse.", t: "\"EARLY! Good! Early birds get the cod. Late birds get the gulls' leftovers.\"" },
+    { w: T.ON(/^fishers_row__4$/), n: "In the smokehouse on Fishermen's Row the air is thick and golden. Ox is hanging split mackerel on the racks with enormous delicacy.", t: "\"Smoke! Smoke is a fish's second chance. Like a rematch.\"" },
     { w: F("t8_ox_secret"), n: "Ox gives you a nod with the bell, very small, as if it might ring by itself.", t: "\"Hah. You. The man who brings paper. Good catch today? Good. Shh.\"" },
     { n: "Ox is bellowing numbers at a crate of mackerel.", t: "\"TWELVE-twelve-twelve- you! Selling or buying? Neither? Then stand in the gulls' way.\"" }],
   topics: [
@@ -157,10 +158,10 @@ DUEL("hob", { need: 1, yes: "\"A game! Sit. I'll tell you a story while I lose.\
 SMALL("hob", { card: ["\"Found in a crab pot. Card, not crab. Yours.\""], coins: ["\"Change from the bait tin. Nelson says you're owed.\""], thing: ["\"Off the beach. Metal detector loved it. I don't.\""] });
 }
 
-// ═══════════ Die Kalloway-Schwestern ═══════════
+// ═══════════ Die Kalloway-Schwestern (Runde 7: am Netzgrün in Fishermen's Row; Wohnsitz Kalloway Cottage, fishers_row__6) ═══════════
 { const Ad = say("ada"), Be = say("bess"), Co = say("constance");
 const KAL_MEET = (first) => [
-  N("On the long bench at the quay three very old women sit side by side, nets across their knees, needles flying: blue headscarf, red headscarf, green headscarf. A backgammon board sits on an upturned crate between them."),
+  N("On the Net Green in Fishermen's Row three very old women sit side by side on a long bench, nets across their knees, needles flying: blue headscarf, red headscarf, green headscarf. A backgammon board sits on an upturned crate between them."),
   Be("\"Sit. Hold this. No, the other end.\"", { alias: "Old woman in a red headscarf" }),
   Ad("\"Your grandmother? Sat right there. Same bench. Same lie.\"", { alias: "Old woman in a blue headscarf" }),
   Co("\"Leave him be.\"", { alias: "Old woman in a green headscarf" }),
@@ -268,16 +269,18 @@ SMALL("bess", { card: ["\"A spare. My web's full, dear.\""], coins: ["\"For the 
 SMALL("constance", { card: ["\"You'll want this one.\""], coins: ["\"For the tea.\""], thing: ["\"Here.\""] });
 }
 
-// ═══════════ Ms. Imogen Ashby, Hafenmeisterin ═══════════
+// ═══════════ Ms. Imogen Ashby, Hafenmeisterin (Runde 7: früh am Turm, sonst im Harbormaster's Office, shipyard__9) ═══════════
 { const Im = say("imogen");
 TALK("imogen", {
   meet: [
-    N("At the foot of the harbor tower an upright woman with short gray hair and a navy jacket with brass buttons is checking a clipboard against the tide. Binoculars hang at her chest."),
+    N("At the foot of the harbor tower an upright woman with short gray hair and a navy jacket with brass buttons is checking a clipboard against the tide. Binoculars hang at her chest.", { when: (s) => !T.ON(/^shipyard__9$/)(s) }),
+    N("In the Harbormaster's Office by the shipyard an upright woman with short gray hair and a navy jacket with brass buttons is checking a clipboard against the tide tables. Binoculars hang at her chest.", { when: T.ON(/^shipyard__9$/) }),
     Im("\"Wind southwest, force three. Visibility good. That's the weather. That's all the weather there is.\"", { alias: "Harbor master with binoculars" }),
     Im("\"Ashby. Harbor master. Flags go up at six. Read the flags.\""),
     LEARN("imogen_1"), MET("imogen", "Imogen Ashby")],
   hello: [
     { w: (s) => s.minutes < 390, n: "It is just past six. The weather flags are snapping on the tower, freshly raised. Imogen notes the time on her clipboard.", t: "\"On time. Good. Most people aren't.\"" },
+    { w: T.ON(/^shipyard__9$/), n: "Imogen stands at the bay window of the Harbormaster's Office with her binoculars, the logbook open on the desk behind her.", t: "\"Come in. Shut the door. The tide tables blow away.\"" },
     { n: "Imogen lowers her binoculars.", t: "\"Calm today. Calm is an order. Don't disobey it.\"" }],
   topics: [
     TOPIC("imo_flags", "\"What do the flags mean?\"", [

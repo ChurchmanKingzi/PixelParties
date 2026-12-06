@@ -438,7 +438,8 @@ function popup(p){
   else if (p.type === 'deck') { sfx('ping', .5); const d = DATA.people[p.id]; toast('deck', 'Deck learned', esc((d && d.deck ? d.deck.name : '') + ' · ' + nm), p.id); }
 }
 function affection(id){ let v = (DATA.startAff[id] != null ? DATA.startAff[id] : DATA.startAff['default'] != null ? DATA.startAff['default'] : 8); v += (S.vars['aff_' + id] || 0); return Math.max(0, Math.min(100, v)); }
-function stageOf(id, v){ const list = DATA.stages.friend; for (const s of list) if (v <= s.cap) return { name: s.name, cap: s.cap }; return { name: list[list.length - 1].name, cap: 100 }; }
+function stageOf(id, v){ const bs = typeof STORY !== 'undefined' && STORY.bondStage ? STORY.bondStage(id, S) : null; if (bs) return { name: bs, cap: 100 };   // Schmiedestück geschenkt (96-lanes.js): feste Stufe
+  const list = DATA.stages.friend; for (const s of list) if (v <= s.cap) return { name: s.name, cap: s.cap }; return { name: list[list.length - 1].name, cap: 100 }; }
 
 const io = {
   state: () => S, mutate, sleep, say, choose, addTime, popup,
@@ -970,27 +971,33 @@ async function spotAct(sp){
   await runAction(sp.action);
 }
 
-// ───────── Inselkarte (aus Pixel Academy): bekannte Orte, wer wohl wo ist, Schnellreise ─────────
+// ───────── Inselkarte (aus Pixel Academy): bekannte Orte, wer wohl wo ist ─────────
+// Keine freie Schnellreise mehr (Spielgestalter 6.12.2026): Die Karte ist nur noch Ansicht (Orte, Wissen, wer wo ist). Reisen gibt es nur mit
+// Wilf Ketterings Inselkarren (96-travel.js, STORY.travel): unter der Beschreibung eines Ortes steht dann „Ride Wilf's cart …“ bzw. warum
+// es gerade nicht geht (PaMapHost.ride); oben die Knöpfe zum Inselpass und zum Karren (STORY.travel.mapButtons). goPlace bleibt für Szenen.
 function whereIs(id){ for (const [lid, loc] of Object.entries(W.locations)) for (const o of (loc.objects || [])) if (o.sprite === id && cmpCond(S, o.when)) return lid; return null; }
 // Wo Rowan auf der Insel wirklich steht (Außenkarte und Kachel; in einem Raum: dessen Tür) – für die Fahne der Inselkarte zwischen den Orten
 function mapSpot(){ try { let id = CMAP.A.id, x = CMAP.P.x / 16, y = CMAP.P.y / 16, m = CMAP.D.maps[id], n = 0; while (m && m.inside && m.out && n++ < 4) { id = m.out[0]; x = m.out[1]; y = m.out[2]; m = CMAP.D.maps[id]; } return m && !m.inside ? { map: id, x, y } : null; } catch (e) { return null; } }
 window.PaMapHost = {
   state: () => { const rel = {}; for (const id of Object.keys(DATA.people)) rel[id] = { met: met(id), stage: 1 }; const present = {}; for (const id of following()) present[id] = true; return { place: S.location, visited: S.visited, gid: 'playtest', present, rel, at: mapSpot() }; },
   cast: () => DATA.people, where: (st, id) => (S.flags['follow_' + id] ? null : whereIs(id)), name: (st, id) => shownName(id),
+  ride: (id) => (STORY.travel && STORY.travel.mapRow ? STORY.travel.mapRow(id) : null),
 };
 function openMap(){
   if (!window.PaMap || !S) return;
   unlockAudio(); sfx('ui_prompt_open', .35);
   const o = $('overlay'); o.hidden = false;
-  o.innerHTML = '<div id="pamHost"><h2>Caldera Key</h2><div id="pbody"></div><p id="pamNote" class="note" hidden></p><p><button id="ovok">Close</button></p></div>';
+  const TR = STORY.travel || null;
+  o.innerHTML = '<div id="pamHost"><h2>Caldera Key</h2><div id="pbody"></div><p id="pamNote" class="note" hidden></p><p>' + (TR && TR.mapButtons ? TR.mapButtons() : '') + '<button id="ovok">Close</button></p></div>';
   const close = () => { o.hidden = true; o.innerHTML = ''; };
   $('ovok').onclick = close;
+  if (TR && TR.bindMapButtons) TR.bindMapButtons(o, close);
+  // Nur noch mit dem Inselkarren: der Knopf unter der Beschreibung (PaMapHost.ride) ruft go(id); STORY.travel prüft Sperren und fährt
   const go = (id) => {
-    const info = placeInfo(id), note = $('pamNote'), say = (t) => { if (note) { note.hidden = false; note.textContent = t; } };
-    if (busy || view !== 'map') return say('Finish what you are doing first; then the way is free.');
-    if (!info || !info.ok) return say(info ? info.why : 'There is no way there.');
-    if (id === S.location) return say('You are here.');
-    close(); goPlace(id);
+    const note = $('pamNote'), say = (t) => { if (note) { note.hidden = false; note.textContent = t; } };
+    if (!TR || !TR.check || !TR.ride) return say('There is no way there but on foot.');
+    const r = TR.check(id); if (!r.ok) { try { sfx('ui_error', .35); } catch (e) {} return say(r.why); }
+    close(); TR.ride(id);
   };
   try { for (const n of window.PaMap.panel(S.known.slice(), go)) $('pbody').append(n); } catch (e) { console.error('map panel', e); $('pbody').textContent = 'The map could not be drawn.'; }
 }
@@ -1042,6 +1049,7 @@ function peoplePanel(sel, draw){
     else if (met(sel)) h += '<div class="note">You do not know what ' + esc(callName(sel)) + ' plays yet. Ask, or guess from the clues.</div>';
     const gk = met(sel) && window.PPGifts && window.PPSPR ? window.PPGifts.knownFor(sel) : [];   // Geschenke, von denen Rowan weiß, dass sie ihr gefallen würden
     if (gk.length) h += '<div class="hh">GIFTS THEY WOULD LIKE</div>' + gk.map(gid => { const g = window.PPSPR.gifts[gid], n = (S.items || {})[g.name] || 0; return '<div class="pgift">' + window.PPSPR.svg(g.px, 2) + '<span>' + esc(g.name) + (n ? ' <span class="note">· you have ' + n + '</span>' : '') + '</span></div>'; }).join('');
+    if (met(sel) && STORY.crafted && STORY.crafted.html) { try { h += STORY.crafted.html(sel, S) || ''; } catch (e) { console.warn('crafted', e); } }   // Vigos Schmiedestück für diese Person (96-lanes.js)
     const bonds = p.bonds.filter(b => knowsRel(sel, b.w) && DATA.people[b.w]);
     if (met(sel)) h += '<div class="hh">RELATIONSHIPS YOU KNOW OF</div>' + (bonds.length ? bonds.map(b => '<div>' + esc(met(b.w) ? shownName(b.w) : aliasName(b.w)) + ' — ' + esc(bondLabel(b)) + '</div>').join('') : '<div class="note">Nothing yet.</div>');
     h += '</div>'; body.innerHTML = h;
@@ -1171,6 +1179,7 @@ function askName(){
 <script src="sprites-gifts-1.js"></script>
 <script src="sprites-gifts-2.js"></script>
 <script src="sprites-gifts-3.js"></script>
+<script src="sprites-markt.js"></script>
 <script src="gift-hints.js"></script>
 <script src="sleeves-data.js"></script>
 <script src="drinks.js"></script>

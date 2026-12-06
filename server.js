@@ -20285,12 +20285,12 @@ io.on('connection', (socket) => {
         return;
       }
       }
-      cpuDeck = loadCampaignDeck(campaign.opponent);
+      cpuDeck = campaign.academy && campaign.academyOpponentDeck ? academyDeckFromClient(campaign.academyOpponentDeck) : loadCampaignDeck(campaign.opponent);
       if (!campaignDeckLegal(cpuDeck)) {
         socket.emit('cpu_battle_error', 'Campaign deck "' + campaign.opponent + '" is missing or incomplete.');
         return;
       }
-      if (campaign.academy && campaign.academyUp) {
+      if (campaign.academy && campaign.academyUp && !campaign.academyOpponentDeck) {
         // Geschenkte seltenere Kopien spielt die Figur mit (siehe academyOpponentRarities).
         const ur = academyOpponentRarities(cpuDeck, campaign.academyUp);
         if (ur) cpuDeck = { ...cpuDeck, rarities: ur };
@@ -20615,7 +20615,7 @@ io.on('connection', (socket) => {
   // createCpuBattle auch ausgewertet, fiel aber genau hier unter den
   // Tisch. Ergebnis: das Kampffeld fiel weiter auf den Zuschnitt des
   // mittleren Helden zurück.
-  socket.on('start_campaign_duel', ({ duelId, opponent, opponentName, opponentAvatar, ante, academy, deck, playerName, playerAvatar, opponentUp, arena, sleeve, drinkFx, lines } = {}) => {
+  socket.on('start_campaign_duel', ({ duelId, opponent, opponentName, opponentAvatar, ante, academy, deck, playerName, playerAvatar, opponentUp, arena, sleeve, drinkFx, lines, opponentDeck } = {}) => {
     if (!currentUser) return;
     // opponentUp (nur Academy): { Karte: [Seltenheit, …] } — vom Spieler geschenkte seltenere Kopien im Gegnerdeck.
     const campaign = academy
@@ -20627,7 +20627,9 @@ io.on('connection', (socket) => {
           academyDrink: (drinkFx && typeof drinkFx === 'object') ? { mulligans: Math.max(0, Math.min(2, Math.floor(Number(drinkFx.mulligans) || 0))), peek: drinkFx.peek === true } : null,
           // Friday Night Draft (academy/src/fnd.js): die Figur spielt ein Deck aus dem Draft-Pool (academy_fnd_*) — ihre Sprüche zum eigenen
           // Deck passen dann nicht; die Academy schickt eigene ({ greeting, victory, defeat, heroKilled }, nur Text)
-          academyLines: academyLinesFromClient(lines) }
+          academyLines: academyLinesFromClient(lines),
+          // Swap Night (academy/src/96-lanes.js): die Figur spielt Rowans Deck (gleiche Prüfung wie das Spielerdeck), Rowan spielt ihres
+          academyOpponentDeck: (opponentDeck && typeof opponentDeck === 'object' && !Array.isArray(opponentDeck)) ? opponentDeck : null }
       : { duelId, opponent, opponentName, opponentAvatar, ante: !!ante };
     // Kampffeld (app-fx-55 `PP_BF_KAMPAGNE`): nur eine schlichte Kennung; unbekannte Werte nimmt der Client als Duell-Tisch.
     campaign.arena = (typeof arena === 'string' && /^[a-z]{2,24}$/.test(arena)) ? arena : null;

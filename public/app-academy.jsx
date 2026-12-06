@@ -285,7 +285,9 @@ function AcademyScreen() {
         musicRef.current = m.track || null;
         if (!pendingRef.current) setBgmMode(m.track ? 'campaign:' + m.track : 'menu');
       } else if (m.type === 'sfx') {
-        if (window.playSFX && typeof m.name === 'string' && /^[a-z0-9_]+$/.test(m.name)) window.playSFX(m.name, { volume: Math.max(0, Math.min(1, Number(m.vol) || 0.45)) });
+        if (window.playSFX && typeof m.name === 'string' && /^[a-z0-9_]+$/.test(m.name)) window.playSFX(m.name, m.rate || m.delay
+          ? { volume: Math.max(0, Math.min(1, Number(m.vol) || 0.45)), rate: Math.max(0.25, Math.min(4, Number(m.rate) || 1)), delay: Math.max(0, Math.min(20000, Number(m.delay) || 0)), dedupe: 0, category: null }
+          : { volume: Math.max(0, Math.min(1, Number(m.vol) || 0.45)) });
       } else if (m.type === 'booster') {
         // Gleiche Öffnung wie im Shop, mit genau dem Pack, das die Academy geöffnet hat (m.packId aus boosters.json; den Inhalt
         // hat die Academy aus dessen Pool gewürfelt). Cover: eine der regulären Varianten (Gold/Umbra gibt es nur am Glücksrad).
@@ -344,6 +346,7 @@ function AcademyScreen() {
           arena: typeof m.arena === 'string' ? m.arena : null,   // Kampffeld des Duells (Ort der Szene, academy/src/game-bridge.js)
           sleeve: typeof m.sleeve === 'string' ? m.sleeve : null,   // in der Academy gesammelte und gewählte Sleeve (Server prüft den Spielstand)
           drinkFx: (m.drinkFx && typeof m.drinkFx === 'object') ? { mulligans: Number(m.drinkFx.mulligans) || 0, peek: m.drinkFx.peek === true } : null,   // Café-Getränk (academy/src/drinks.js)
+          opponentDeck: (m.opponentDeck && typeof m.opponentDeck === 'object') ? m.opponentDeck : null,   // Swap Night (academy/src/96-lanes.js): die Figur spielt Rowans Deck
           lines: (m.lines && typeof m.lines === 'object') ? m.lines : null,   // eigene Duell-Sprüche (Friday Night Draft: die Figur spielt ein Pool-Deck, academy/src/fnd.js)
         });
       }

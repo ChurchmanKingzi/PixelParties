@@ -207,13 +207,14 @@
       ['trinkets', 'Trinkets', FD.TIDS.filter(t => (items[T[t].name] || 0) > 0).length],
       ['gifts', 'Gifts', Object.entries(items).filter(([k, n]) => n > 0 && giftIdOf(k)).length],
       ['bag', 'Bag', null],
+      ...(window.PPJobs ? [['jobs', 'Jobs', window.PPJobs.count()]] : []),   // Aushänge (96-jobs.js)
       ['bug', 'Bugs', cnt('bug')], ['bird', 'Birds', cnt('bird')], ['fish', 'Fish', cnt('fish')],
       ['photos', 'Photos', (S.snaps || []).length],
       ['sleeves', 'Sleeves', ownSleeves().length],
       ['finds', 'Finds', FD.FINDS.filter(f => (S.flags || {})['find_' + f.id]).length],
     ];
     let h = '<div><h2>Your pockets</h2><div class="pk-tabs">' + TABS.map(([k, l, n]) => '<button class="pk-tab' + (tab === k ? ' on' : '') + '" data-tab="' + k + '">' + l + (n != null ? '<small>' + n + '</small>' : '') + '</button>').join('') + '</div>';
-    h += tab === 'trinkets' ? tabTrinkets(items) : tab === 'gifts' ? tabGifts(items) : tab === 'bag' ? tabBag(items) : DEX[tab] ? tabDex(tab) : tab === 'photos' ? tabPhotos() : tab === 'sleeves' ? tabSleeves() : tabFinds();
+    h += tab === 'trinkets' ? tabTrinkets(items) : tab === 'gifts' ? tabGifts(items) : tab === 'bag' ? tabBag(items) : tab === 'jobs' && window.PPJobs ? window.PPJobs.html() : DEX[tab] ? tabDex(tab) : tab === 'photos' ? tabPhotos() : tab === 'sleeves' ? tabSleeves() : tabFinds();
     h += '<p><button id="ovok">Close</button></p></div>';
     o.innerHTML = h; fillFaces(o);
     $('ovok').onclick = () => { o.hidden = true; o.innerHTML = ''; };

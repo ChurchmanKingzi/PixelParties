@@ -459,5 +459,6 @@
   load();
   window.PPCards = { ensure, problems, open, shop, openBooster, load, SHOPS, decks, setDecks, syncDecks: () => syncDecks(S),
     PACKS, packItem, packFor, isPack, packKeys, packCount, poolOf,
-    card, artDiv, rtag, showDetail, cardTile, LABEL, maskFn };   // Kartenanzeige für andere Fenster (Friday Night Draft, fnd.js)
+    card, artDiv, rtag, showDetail, cardTile, LABEL, maskFn,
+    poolNow: () => POOL || null };   // poolNow: alle Kartennamen mit Motiv, sobald load() fertig ist (sonst null)   // Kartenanzeige für andere Fenster (Friday Night Draft, fnd.js)
 })();
