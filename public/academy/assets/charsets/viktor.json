@@ -1,11 +1,11 @@
 {
  "name": "viktor",
  "sheet": "viktor.png",
- "frameWidth": 20,
- "frameHeight": 32,
+ "frameWidth": 18,
+ "frameHeight": 28,
  "frames": 8,
  "layout": "horizontal",
- "axisX": 10.0,
+ "axisX": 9.0,
  "directions": [
   "S",
   "SE",
@@ -27,5 +27,5 @@
   "SW": "vorne-links"
  },
  "degreesPerFrame": 45,
- "note": "Richtung = wohin er schaut; S = zur Kamera (Original-Frame viktor.png, 20x32). Reihenfolge = Drehung im Kreis. Overworld-Sprite, Drehachse x=10."
+ "note": "Richtung = wohin er schaut; S = zur Kamera (Original-Frame viktor.png, 18x28). Reihenfolge = Drehung im Kreis. Overworld-Sprite, Drehachse x=9."
 }
