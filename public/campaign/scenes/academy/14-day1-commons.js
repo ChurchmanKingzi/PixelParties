@@ -87,9 +87,10 @@ scene("row_lunch", {
     },
     {
       say: "odalys",
-      text: "\"My rules. One, nobody eats alone. Two, nobody skips breakfast. Three, lights out means quiet. Four, if you are sad — \""
+      text: "\"My rules. One, nobody eats alone. Two, nobody skips breakfast. Three, quiet from ten. Four, if you are sad — \""
     },
     LEARN("odalys_x_house_rules", "odalys_dislike_1"),
+    { say: "odalys", text: "\"Three is not a curfew. You are grown, you go where you like at night. But after ten you come home like a cat, not like a goat.\"" },
     { say: "rowan", text: "\"You said. On the quad.\"" },
     { say: "odalys", text: "\"Good. You were listening. That is already more than your roommate.\"" },
     {
@@ -1060,7 +1061,7 @@ scene("welcome_supper", {
     { text: "The spoon hits a pan. The whole table goes silent." },
     {
       say: "odalys",
-      text: "\"Nobody eats alone! Nobody skips breakfast! Lights out means quiet! And if you are sad, you tell somebody!\""
+      text: "\"Nobody eats alone! Nobody skips breakfast! Quiet from ten! And if you are sad, you tell somebody!\""
     },
     LEARN("odalys_x_house_rules"),
     { say: "odalys", text: "\"If you cannot tell somebody, tell me! If you cannot tell me — \"" },

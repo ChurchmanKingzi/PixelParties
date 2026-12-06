@@ -38447,7 +38447,7 @@ function StRanking({ res, players, myIdx }) {
           <span className="st-rank-place">{r.place}.</span>
           <span className="st-rank-dot" style={{ background: r.p.color || '#7f7f7f' }} />
           <span className="st-rank-name">{r.p.username}</span>
-          <span className="st-rank-sc">{r.sc} SC</span>
+          {!res.noSc && <span className="st-rank-sc">{r.sc} SC</span>}{/* Pixel Academy (Kartenclub): Übungsrunde ohne SC */}
         </div>
       ))}
     </div>
@@ -65224,7 +65224,10 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                 Zeile eine feste Hoehe und setzt den Inhalt mittig
                 (style.css). Gilt auch fuer die Satz-Variante oben. */}
             <div className="ergebnis-knoepfe" style={{ display: 'flex', gap: 12, justifyContent: 'center' }}>
-              {(isSpectator || stRes) ? (
+              {(stRes && stRes.campaign && !isSpectator) ? (
+                // Pixel Academy (Kartenclub, app-academy.jsx): die Runde gehört der Story — weiter zur Szene, wie nach einem Kampagnen-Duell
+                <button className="btn btn-success" style={{ padding: '12px 32px', fontSize: 14 }} onClick={handleLeave}>→ CONTINUE</button>
+              ) : (isSpectator || stRes) ? (
                 <button className="btn btn-danger" style={{ padding: '12px 32px', fontSize: 14 }} onClick={handleLeave}>LEAVE</button>
               ) : gameState.isCampaign ? (
                 // KAMPAGNEN-DUELL: der Ausgang gehoert der STORY. Kein

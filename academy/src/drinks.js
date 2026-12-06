@@ -65,7 +65,9 @@
 
   // ── Länger wach (coffee, last_call) ──
   const extra = (s) => { const d = active(s); return d ? (LATE[d.id] || 0) : 0; };
-  try {
+  // Seit Runde 7 (Essen) sammelt _tail.html alle Quellen in window.ppLateSources (dayEndDue und pp_late_sleep); der alte Weg bleibt als Rückfall.
+  if (Array.isArray(window.ppLateSources)) window.ppLateSources.push((s) => extra(s));
+  else try {
     const base = dayEndDue;
     // eslint-disable-next-line no-global-assign
     dayEndDue = function () { if (extra(S) && S.minutes >= 1380) return false; return base(); };   // ab 23:00 übernimmt pp_late_sleep nach Mitternacht

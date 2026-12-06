@@ -775,6 +775,7 @@
     umbra: { label: "Umbra House", text: "A dark stone house on the north ridge. Every window shuttered." },
     radio: { label: "The Radio Tower", text: "A red-and-white mast on a bald knuckle of the ridge, its cables moaning in a wind you can't feel from here." },
     spectral: { label: "Spectral Tower", text: "The white tower on the western cliff. The glass throws odd light back at the lens." },
+    church_hill: { label: "St. Brannoc's Bell Tower", text: "From the louvers of the bell tower: the churchyard yews, the schoolhouse roof, and every slate of the town falling away to the harbor. Jackdaws own the tower; swifts scream round it at dusk." },   // 96-church.js (Turmblick, Agent Kirche)
   });
 
   // Questreihe: Kapitel nacheinander, frühestens ab from_day. goal.count = Zahl verschiedener Arten mit scope.chapter == n;

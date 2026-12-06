@@ -36,9 +36,10 @@ const prepOf = (room) => room.skillTest && room.skillTest.prep;
 
 function othersView(room) {
   const prep = prepOf(room);
+  const fest = room.skillTest.campaign && room.skillTest.campaign.seats;   // Pixel Academy: Rowan unter dem Namen seiner Figur
   return room.players.map((p, idx) => ({
     idx,
-    username: p.username,
+    username: (fest && fest[idx] && fest[idx].name) || p.username,
     isBot: !!p.isBot,
     ready: !!prep.players[idx].ready,
     connected: p.isBot || !!p.socketId,
@@ -132,7 +133,12 @@ function botPrep(room, idx, env) {
       let weights;
       try {
         const L = require('./learn/profile');
-        const per = L.samplePersona(L.get());
+        // Pixel Academy (Kartenclub, `room.skillTest.campaign.weakBots`): die Kinder spielen mit der schwächsten Persona der Liga
+        // (geringste Fitness; ohne Profil: Standard-Gewichte) und ohne Lookahead (server.js setzt `room.skillTest.mcts = false`).
+        const prof = L.get(), weak = room.skillTest.campaign && room.skillTest.campaign.weakBots;
+        const per = weak
+          ? ((prof && prof.personas) || []).reduce((a, b) => (a && (a.fitness || 0) <= (b.fitness || 0) ? a : b), null)
+          : L.samplePersona(prof);
         if (per) { weights = require('./policy').shipped(per.weights); (room.skillTest.botPersonas = room.skillTest.botPersonas || {})[idx] = weights; }
       } catch { /* ohne Profil: Standard-Gewichte */ }
       return prepareBase({ env, ps, room, idx, pool: prep.pool, rules: Rules, config: CONFIG, weights });

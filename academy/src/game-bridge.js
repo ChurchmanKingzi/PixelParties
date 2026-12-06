@@ -4,6 +4,10 @@
 //   Duelle:  io.duel schickt Rowans aktuelles Deck an das Spiel; der Server spielt eine echte Partie gegen
 //            public/campaign/decks/academy_<figur>.txt und meldet Sieg oder Niederlage zurück. Rowans Kartenrückseite ist die in
 //            „Pockets“ gewählte Academy-Sleeve (S.sleeve, nur gesammelte; sonst die Standardrückseite, nie die des Accounts).
+//   Skill Test: io.skillTest({ id, seats: [{ id, name }…], simplified, ranked: false }) (Kartenclub, 96-church.js) spielt eine echte
+//            Partie im Modus „Skill Test“: Rowan gegen CPU-Sitze mit den Namen der Kinder (server.js start_campaign_skilltest, ohne
+//            Wertung). Antwort { placement, winner, places, rounds } (placement = Rowans Platz 1…n, winner/places mit den Sitz-ids,
+//            Rowan = 'rowan') oder null bei Abbruch/Fehler.
 //   Musik:   läuft über die Musiksteuerung des Spiels (gleiche Lautstärke wie überall), nicht über ein eigenes Audio-Element.
 //            Der Ton-Knopf schaltet die Stummschaltung des Spiels (sound/sound_state), keinen eigenen Schalter.
 //   Deckbau: „Cards“ öffnet den Deck-Builder des Spiels im Kampagnen-Modus (public/app-deckbuilder.jsx, ppAcadDeckApi):
@@ -48,10 +52,13 @@
   // Klänge über das Spiel (gleiche Lautstärke; Fanfaren dämpfen dort die Musik). Direkt nach einem Duell hat das Spielfeld
   // die Sieges-/Niederlagen-Fanfare schon gespielt: die Szene spielt sie dann nicht noch einmal.
   let duelEndedAt = 0;
-  sfx = function (name, vol) {   // eslint-disable-line no-global-assign
+  // o (optional): { rate, delay } – umgefärbter Klang (z. B. die Glocke von St. Brannoc's, 96-church.js: pull_note tief, mehrere Schläge)
+  sfx = function (name, vol, o) {   // eslint-disable-line no-global-assign
     if (!name || !audioOn) return;
     if ((name === 'victory' || name === 'defeat') && Date.now() - duelEndedAt < 15000) return;
-    send({ type: 'sfx', name, vol: vol == null ? 0.45 : vol });
+    const m = { type: 'sfx', name, vol: vol == null ? 0.45 : vol };
+    if (o && o.rate) m.rate = o.rate; if (o && o.delay) m.delay = o.delay;
+    send(m);
   };
 
   // ── Spielstand verdichten / entpacken ──
@@ -101,7 +108,7 @@
     if (e.origin !== ORIGIN || !e.data || e.data.pp !== 'academy') return;
     const m = e.data;
     if (asks[m.type]) { const r = asks[m.type]; delete asks[m.type]; r(m); return; }
-    if ((m.type === 'duel_result' || m.type === 'puzzle_result') && waiter) { const w = waiter; waiter = null; w(m); }
+    if ((m.type === 'duel_result' || m.type === 'puzzle_result' || m.type === 'skilltest_result') && waiter) { const w = waiter; waiter = null; w(m); }
     else if ((m.type === 'deck_saved' || m.type === 'deck_closed') && custom) {
       // Eigener Deckbau (io.editCustomDeck, z. B. das Draft-Deck des Friday Night Draft): nicht in S.decks, nur an den Aufrufer
       if (m.type === 'deck_saved' && Array.isArray(m.decks)) custom.last = m.decks.find(d => d && d.id === m.activeId) || m.decks[0] || custom.last;
@@ -198,7 +205,8 @@
     if (window.PPCards) { try { await window.PPCards.load(); window.PPCards.ensure(); } catch (e) {} }
     // step.deckOverride: ein Deck außerhalb der Sammlung (Friday Night Draft; der Aufrufer prüft es selbst), step.deckId: das Gegnerdeck
     // (academy_<deckId>.txt) statt dem der Figur, step.lines: eigene Sprüche ({ greeting, victory, defeat, heroKilled }), step.up: Rarities des Gegnerdecks.
-    let probs = window.PPCards && !step.deckOverride ? window.PPCards.problems() : [];
+    // step.swap (Swap Night, 96-lanes.js): Rowan spielt step.deckOverride (das Deck der Figur), die Figur spielt Rowans Deck (opponentDeck) – das muss legal sein
+    let probs = window.PPCards && (!step.deckOverride || step.swap) ? window.PPCards.problems() : [];
     if (probs.length) {
       await say({ text: 'Your deck is not legal yet: ' + probs.slice(0, 2).join(' ') + ' Fix it before the duel.' });
       await gameEditor();
@@ -217,12 +225,38 @@
       // opponentUp: Karten, die Rowan der Figur in höherer Seltenheit geschenkt hat (S.npcDeckUp, 49-card-gifts.js); der Server ersetzt
       // damit im Gegnerdeck je eine niedrigere Kopie (server.js, academyOpponentRarities).
       const up = step.up || (S.npcDeckUp && S.npcDeckUp[id]) || null;
-      send({ type: 'duel', duelId: step.duel, opponent: step.deckId || id, lines: step.lines || null, opponentName: shownName(id, step), avatar: avatarOf(id), deck: deckForServer(step.deckOverride), playerName: pv + ' ' + pl, playerAvatar: me, opponentUp: up ? JSON.parse(JSON.stringify(up)) : null, arena: arenaFuer(step), sleeve: (window.PPSleeveBox && window.PPSleeveBox.current()) || null, drinkFx: (window.PPDrinks && window.PPDrinks.duelFx()) || null });
+      send({ type: 'duel', duelId: step.duel, opponent: step.deckId || id, lines: step.lines || null, opponentName: shownName(id, step), avatar: avatarOf(id), deck: deckForServer(step.deckOverride), opponentDeck: step.swap ? deckForServer() : null, playerName: pv + ' ' + pl, playerAvatar: me, opponentUp: up ? JSON.parse(JSON.stringify(up)) : null, arena: arenaFuer(step), sleeve: (window.PPSleeveBox && window.PPSleeveBox.current()) || null, drinkFx: (window.PPDrinks && window.PPDrinks.duelFx()) || null });
     });
     duelEndedAt = Date.now(); window.ppDuelOn = false;
     resendMusic();
     if (result.error) await say({ text: 'The duel could not start: ' + result.error });
     return !!result.won;
+  };
+
+  // ── Skill-Test-Runde (Kartenclub, 96-church.js): echte Partie im Modus „Skill Test“ gegen CPU-Sitze mit den Namen der Kinder ──
+  // o: { id, seats: [{ id, name }…], simplified, ranked } — ranked ist hier immer aus (die Runde zählt nirgends). Der Spielstand wird
+  // vorher gesichert (flush), wie vor einem Duell.
+  io.skillTest = async (o) => {
+    o = o || {};
+    const seats = (Array.isArray(o.seats) ? o.seats : []).slice(0, 7).map(x => ({ id: String((x && x.id) || ''), name: String((x && x.name) || '') }));
+    if (!seats.length) return null;
+    $('spk').hidden = false; $('spk').textContent = 'SKILL TEST'; $('txt').className = '';
+    $('txt').innerHTML = 'A round of Skill Test with <strong>' + seats.map(x => esc(x.name)).join(', ') + '</strong>…';
+    $('choices').innerHTML = ''; $('more').hidden = true;
+    window.ppDuelOn = true;   // weather.js: kein Regenrauschen unter der Runde
+    const result = await new Promise(res => {
+      waiter = res;
+      flush();
+      let me = null; try { me = window.playerSprite ? window.playerSprite(1).toDataURL('image/png') : null; } catch (e) {}
+      const pv = (S.vars && S.vars.pn) || 'Rowan', pl = (S.vars && S.vars.pl) || 'Vance';
+      send({ type: 'skilltest', stId: String(o.id || 'club'), seats, simplified: o.simplified !== false, ranked: false, playerName: pv + ' ' + pl, playerAvatar: me,
+        avatar: avatarOf('dorrit'), sleeve: (window.PPSleeveBox && window.PPSleeveBox.current()) || null });
+    });
+    duelEndedAt = Date.now(); window.ppDuelOn = false;
+    resendMusic();
+    if (result.error && result.error !== 'closed') await say({ text: 'The round could not start: ' + result.error });
+    const n = Number(result.placement);
+    return n >= 1 ? { placement: n, winner: result.winner || null, places: result.places || null, rounds: result.rounds || 0 } : null;
   };
 
   // ── Rätsel-Automaten (Coin-Op Cove, arcade.js): ein Puzzle aus data/academy-puzzles/<id>.json im Spiel lösen ──
