@@ -53239,6 +53239,21 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       } catch (e) { /* nur Optik */ }
     };
     socket.on('play_assault_swarm', onAssaultSwarm);
+    // ── Metamorphosis of Serket (app-fx-91): der Held verwandelt sich in die Creature, springt in ihre Support Zone und geht in die Figur dort über ──
+    const onSerketMorph = (d) => {
+      try {
+        if (!d) return;
+        if (d.phase === 'start') {
+          const heroEl = document.querySelector(`[data-hero-zone][data-hero-owner="${ownerLbl(d.owner, myIdx)}"][data-hero-idx="${d.heroIdx}"]`);
+          const tgtSel = `[data-support-zone][data-support-owner="${ownerLbl(d.zone.owner, myIdx)}"][data-support-hero="${d.zone.heroIdx}"][data-support-slot="${d.zone.zoneSlot}"]`;
+          const tgtEl = document.querySelector(tgtSel);
+          if (window.ppFx91Start && heroEl && tgtEl) window.ppFx91Start({ heroEl, tgtEl, tgtSel, creature: d.creature });
+        } else if (d.phase === 'jump') { if (window.ppFx91Springe) window.ppFx91Springe(); }
+        else if (d.phase === 'land') { if (window.ppFx91Lande) window.ppFx91Lande({ ms: d.ms }); }
+        else if (d.phase === 'abort') { if (window.ppFx91Abbruch) window.ppFx91Abbruch(); }
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_serket_morph', onSerketMorph);
 
     // ── Chaorc Interception: der Wurf (Als Vorgabe 26.9.) ──────────────
     // „Der geopferte Chaorc wird STATT DER GENERISCHEN SACRIFICE-ANIMATION
@@ -55058,6 +55073,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('play_hand_card_animation', onHandCardAnim);
       socket.off('play_brackle_catapult', onBrackleCatapult);
       socket.off('play_assault_swarm', onAssaultSwarm);
+      socket.off('play_serket_morph', onSerketMorph);
       socket.off('play_chaorc_wurf', onChaorcWurf);
       socket.off('birthday_present_reveal_start', onBdayPresentStart);
       socket.off('birthday_present_pick_resolved', onBdayPresentResolved);

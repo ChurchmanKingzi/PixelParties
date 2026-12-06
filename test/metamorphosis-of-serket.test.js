@@ -46,7 +46,7 @@ test('Kartendaten: „1%“ statt „1 percent“, Spell Level 0', () => {
 });
 
 test('Anwender: eigener, aktuell UND dauerhaft kontrollierter Held', () => {
-  const t = neu();
+  const t = neu({ hand: ['Cavalry'] });
   const gs = t.gs, hero = t.ps.heroes[0];
   assert.equal(S.canPlayWithHero(gs, 0, 0, null, t.e), true);
   assert.equal(S.spellPlayCondition(gs, 0, t.e), true);
@@ -91,7 +91,7 @@ test('Die HP VOR dem Opfer zählen: 250 HP → höchstens Level 2', async () => 
   assert.ok(angebot.includes('Cavalry:hand'));
 });
 
-test('Auch aus dem Deck; ohne taugliche Creature bleibt es beim Opfer', async () => {
+test('Auch aus dem Deck; ohne taugliche Creature ist die Karte nicht spielbar und verpufft ohne Opfer', async () => {
   const t = neu({ deck: ['Cavalry', 'X1'] });
   antworten(t, { galerie: (c) => c.find(x => x.source === 'deck') });
   await S.hooks.onPlay(ctxFuer(t));
@@ -99,9 +99,12 @@ test('Auch aus dem Deck; ohne taugliche Creature bleibt es beim Opfer', async ()
   assert.deepEqual(t.ps.mainDeck, ['X1']);
 
   const t2 = neu({ hand: ['Slippery Whoolmoth'] });
+  assert.equal(S.canPlayWithHero(t2.gs, 0, 0, null, t2.e), false, 'keine eligible Creature → nicht aktivierbar');
+  assert.equal(S.spellPlayCondition(t2.gs, 0, t2.e), false);
   const log2 = antworten(t2);
-  await S.hooks.onPlay(ctxFuer(t2));
-  assert.equal(t2.ps.heroes[0].hp, 0, 'Opfer bezahlt');
+  await S.hooks.onPlay(ctxFuer(t2));            // trotzdem aufgelöst (Kette): verpufft, nichts geopfert
+  assert.equal(t2.gs._spellCancelled, true);
+  assert.equal(t2.ps.heroes[0].hp, 450, 'kein Opfer ohne Creature');
   assert.equal(log2.includes('cardGallery'), false, 'keine Wahl ohne taugliche Creature');
   assert.deepEqual(t2.ps.hand, ['Slippery Whoolmoth']);
 });
@@ -156,13 +159,60 @@ test('Freie Zone: alle Zonen des Anwenders sind nach dem Opfer frei; bei mehrere
   assert.ok(t.e.cardInstances.some(i => i.name === 'Cavalry' && i.zone === 'support' && i.zoneSlot === 2));
 });
 
-test('Abbruch der Creature-Wahl: nur das Opfer, nichts platziert', async () => {
-  const t = neu({ hand: ['Cavalry'] });
+test('Abbruch der Creature-Wahl: der Zauber ist ungespielt, nichts geopfert, keine Animation', async () => {
+  const t = neu({ hand: ['Cavalry'], eigene: ['Aggressive Town Guard'] });
   antworten(t, { galerie: () => null });
   await S.hooks.onPlay(ctxFuer(t));
-  assert.equal(t.ps.heroes[0].hp, 0);
+  assert.equal(t.gs._spellCancelled, true);
+  assert.equal(t.ps.heroes[0].hp, 450, 'der Anwender lebt');
+  assert.ok(t.e.cardInstances.some(i => i.name === 'Aggressive Town Guard' && i.zone === 'support'), 'seine Creature steht noch');
   assert.deepEqual(t.ps.hand, ['Cavalry']);
+  assert.equal(t.events.some(([n]) => n === 'play_serket_morph'), false);
+});
+
+test('Gate: die Creatures des Anwenders zählen weder als Tribut noch blockieren sie („only 1“) — gerechnet im Zustand NACH dem Opfer', () => {
+  // Blue-Ice Dragon braucht zwei Opfer: nur die eigenen Creatures des Anwenders zählen nicht (sie sind „schon geopfert“)
+  const t = neu({ hand: ['Blue-Ice Dragon'], eigene: ['Cavalry', 'Cannon Tower'] });
+  for (const i of t.meine) i.turnPlayed = 1;
+  assert.equal(S.canPlayWithHero(t.gs, 0, 0, null, t.e), false, 'die zwei Tribute stünden nach dem Opfer nicht mehr zur Verfügung');
+  // …Creatures eines ANDEREN Helden zählen
+  const t2 = neu({ hand: ['Blue-Ice Dragon'], zweiterHeld: true });
+  for (const [i, n] of ['Cavalry', 'Cannon Tower'].entries()) { t2.gs.players[0].supportZones[1][i] = [n]; t2.e._trackCard(n, 0, 'support', 1, i).turnPlayed = 1; }
+  assert.equal(S.canPlayWithHero(t2.gs, 0, 0, null, t2.e), true);
+  // die Probe verändert den Zustand nicht
+  assert.equal(t.e.cardInstances.filter(i => i.zone === 'support').length, 2);
+  assert.deepEqual(t.ps.supportZones[0].map(z => z.length), [1, 1, 0]);
+  assert.equal(t.e._opferInZahlungIds === undefined || t.e._opferInZahlungIds.size === 0, true);
+});
+
+test('Ablauf der Animation: Verwandlung → Sprung → Opfer des Helden → Opfer der Creatures → Landung + Platzieren (in dieser Reihenfolge)', async () => {
+  const t = neu({ hand: ['Cavalry'], eigene: ['Aggressive Town Guard'] });
+  antworten(t);
+  const folge = [];
+  const bc = t.e._broadcastEvent;
+  t.e._broadcastEvent = (n, d) => { bc(n, d); if (n === 'play_serket_morph') folge.push(d.phase); };
+  const alt = t.e.actionDefeatHero.bind(t.e);
+  t.e.actionDefeatHero = async (...a) => { folge.push('defeat'); return alt(...a); };
+  const altOp = t.e.opfereKreatur.bind(t.e);
+  t.e.opfereKreatur = async (...a) => { folge.push('opfer-creature'); return altOp(...a); };
+  const altPl = t.e.placeFromPile.bind(t.e);
+  t.e.placeFromPile = async (...a) => { folge.push('platziert'); return altPl(...a); };
+  await S.hooks.onPlay(ctxFuer(t));
+  assert.deepEqual(folge, ['start', 'jump', 'defeat', 'opfer-creature', 'land', 'platziert']);
+  const start = t.events.find(([n, d]) => n === 'play_serket_morph' && d.phase === 'start')[1];
+  assert.equal(start.creature, 'Cavalry');
+  assert.deepEqual(start.zone, { owner: 0, heroIdx: 0, zoneSlot: start.zone.zoneSlot });
+  assert.equal(t.events.find(([n, d]) => n === 'play_serket_morph' && d.phase === 'land')[1].ms, 720);
+});
+
+test('Wird das Opfer ersetzt/negiert: die Figur kehrt zurück (abort), nichts wird platziert', async () => {
+  const t = neu({ hand: ['Cavalry'], eigene: ['Aggressive Town Guard'] });
+  antworten(t);
+  t.e.actionDefeatHero = async () => ({ defeated: false });
+  await S.hooks.onPlay(ctxFuer(t));
+  assert.deepEqual(t.events.filter(([n]) => n === 'play_serket_morph').map(([, d]) => d.phase), ['start', 'jump', 'abort']);
   assert.equal(t.e.cardInstances.some(i => i.name === 'Cavalry' && i.zone === 'support'), false);
+  assert.deepEqual(t.ps.hand, ['Cavalry']);
 });
 
 test('Pflicht-Kosten der Creature werden beim Platzieren bezahlt: Blue-Ice Dragon opfert zwei andere Creatures', async () => {
