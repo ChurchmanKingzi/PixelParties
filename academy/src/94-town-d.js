@@ -82,6 +82,9 @@ TALK("rosalind", {
           // Einmal-Regel (96-jobs.js): Kellnern ist eine echte Schicht, wöchentlich; die Karte gibt es nur beim ersten Mal.
           { when: NF("t8_waiter_once"), say: "rosalind", text: "\"And this. A guest paid for his pudding with it in 1998 and never came back for his change.\"" },
           { when: NF("t8_waiter_once"), cards: () => [[STORY.reward.one(["Waitress", "Barkeeper", "Grand Feast", "Beer", "Tea", "Juice"]), 1, STORY.reward.roll("JOB")]], from: "rosalind" },
+          // Schicht-Zugabe wie am Brett (96-jobs.js J.PAY): jedes Mal zwei Commons, nie dieselben (STORY.reward lädt erst später: träge)
+          N("From the tips saucer Fergus empties at the end of every night, two cards somebody left with the coins. \"House rule. Cards go to the waiter.\""),
+          { cards: (s) => STORY.reward.distinct(2, "shift_commons", "common").cards(s), from: "rosalind" },
           { run: (s) => { s.vars.t8_waiter_week = WEEK(s); } }, { flag: "t8_waiter_once" },
           LEARN("fergus_4", "rosalind_2", "rosalind_like_2"), AFF("rosalind", 1, "Worked a shift"), AFF("fergus", 1, "Worked a shift")], { time: 120, when: (s) => s.minutes <= 1200 }),
         O("\"Maybe another week.\"", [Ro("\"The plates will wait. Fergus won't.\"")])] }], { repeat: true, noEcho: true, hint: "Shift", time: 2, when: (s) => (s.vars || {}).t8_waiter_week !== WEEK(s) }),

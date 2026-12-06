@@ -471,11 +471,13 @@ scene("tut_session", { steps: [
   AFF("willas", 2, "Saw him walk Nell home in the rain"), LEARN("willas_8", "willas_3"), { flag: "tut_willas6" }, { jump: "pay" },
   // Lohn: jede Sitzung SC und eine Schulkarte; nach 4 und 8 Sitzungen mehr; nach 12 das Halbjahresturnier
   { label: "pay" },
-  D((s) => V(s, "tut_n") === 1 ? "\"The club has a helper's fund. It is a biscuit tin. Here.\" Coins, and a card from the club's prize box. \"Same time next week. You'll come.\" It is not a question." : ["\"Same time next week.\"", "\"Six out of ten for the drawing. Ten for turning up.\"", "\"Good afternoon. They talk about you at lunch. Mostly kindly.\""][V(s, "tut_n") % 3]),
+  D((s) => V(s, "tut_n") === 1 ? "\"The club has a helper's fund. It is a biscuit tin. Here.\" Coins, and a card from the club's prize box, and two spares from the swap pile. \"Same time next week. You'll come.\" It is not a question." : ["\"Same time next week. Two from the swap pile; the children insist.\"", "\"Six out of ten for the drawing. Ten for turning up. Two from the swap pile.\"", "\"Good afternoon. They talk about you at lunch. Mostly kindly. Take two from the swap pile.\""][V(s, "tut_n") % 3]),
   { coins: 6 },
   // Einmal-Regel (96-jobs.js): der Kartenclub ist eine wiederkehrende Schicht; die Schulkarte gibt es nur bei der ersten Sitzung
   // (die Meilensteine 4/8/12 bringen weiterhin ihre eigene Karte).
   Object.assign({ when: (s) => V(s, "tut_n") === 1 }, R.card(SCHOOL, { table: "JOB", from: "dorrit" })),
+  // Schicht-Zugabe wie am Brett (96-jobs.js J.PAY): jede Sitzung zwei Commons, nie dieselben
+  Object.assign(R.distinct(2, "shift_commons", "common"), { from: "dorrit" }),
   { when: (s) => V(s, "tut_n") === 4 && !s.flags.tut_m4, say: "dorrit", text: "\"Four weeks. Leo has stopped putting his cannon in front. That's your doing.\" She hands you a card from her own deck box. \"I don't give these out. I'm giving this one out.\"" },
   { when: (s) => V(s, "tut_n") === 4 && !s.flags.tut_m4, coins: 15 },
   Object.assign({ when: (s) => V(s, "tut_n") === 4 && !s.flags.tut_m4 }, R.card(SCHOOL, { table: "QUEST", from: "dorrit" })),
