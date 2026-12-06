@@ -150,7 +150,7 @@ TALK("jory", {
       LEARN("jory_2", "jory_habit"), { flag: "t8_jory_bay_seen" }]),
     TOPIC("jory_ledger", "\"What do you write in the ledger?\"", [
       Jo("\"Every boat that passes the cove. Name, if she has one. Time. Weather. What she's carrying, if I can see.\""),
-      N("He tips the book so you can see the first page. The hand there is different, big and looping, a boy's hand: 3 June. MUM'S GIG. 6 MACKEREL. RAIN. HOB P. AGED 12."),
+      N("He tips the book so you can see the first page. The hand there is different, big and looping, a boy's hand: 3 June. MOM'S GIG. 6 MACKEREL. RAIN. HOB P. AGED 12."),
       Jo("\"Hob started it. I kept it.\" He turns the page back before you can read more. \"Hob tells the stories. I keep the receipts.\""),
       { choice: [
         O("\"Every boat for fifty years? That's a whole history of the island.\"", [Jo("\"It is.\" Something in his face eases by a degree. \"Nobody's ever called it that. They call it a ledger.\""), LEARN("jory_5", "jory_like_2"), UP("jory", "Called the ledger a history")]),
@@ -182,7 +182,7 @@ TALK("jory", {
       Jo("\"That's the card that beat me.\" Very quiet. \"Out of his deck. On the last turn. In front of her coffin.\" He swallows. \"I threw it in the tin with the key. I'd not touch it.\""),
       ME("\"Turn it over.\""),
       N("He does, because you are holding it out and will not stop. On the back, in big looping pencil, the hand from the first page of the ledger's grandmother:"),
-      N("FOR MY JORY, WHO NEVER CHECKS HIS BROTHER'S DECK. I PUT IT IN THIS MORNING. HA! LOVE, MUM."),
+      N("FOR MY JORY, WHO NEVER CHECKS HIS BROTHER'S DECK. I PUT IT IN THIS MORNING. HA! LOVE, MOM."),
       N("Jory reads it twice. Then a third time, with his finger under the words, like a child. The gulls go on shouting. He doesn't."),
       Jo("\"Nineteen years.\" It comes out cracked. \"I called him a cheat over her coffin. And it was her. It was HER. Laughing.\" He puts a hand over his eyes. \"Course it was. Course it was her.\""),
       Jo("\"Go and tell him.\" He doesn't look up. \"He'll not come for me. He might come for you. Tell him... tell him the boats are still in there.\""),
@@ -278,7 +278,7 @@ scene("jw_bay", { steps: [
   N("Jory makes a sound that might be a laugh, nineteen years out of practice. Then he looks at you, and at the padlock."),
   Jo("\"Go on, then. You found it.\""),
   N("The key goes in stiff and turns sweet. The chain falls in a heap. Together the brothers haul the doors open, and the evening comes in off the water onto two boats under dust sheets: a gig and a little dinghy, both painted the same blue as the shed."),
-  Hb("\"There she is. There's Mum's gig.\" Hob puts a hand on the gunwale like a man greeting a horse."),
+  Hb("\"There she is. There's Mom's gig.\" Hob puts a hand on the gunwale like a man greeting a horse."),
   Jo("\"Dinghy's sprung a plank. Dunstan'll have to see her.\" A pause. \"Dunstan built them both. He'll cry. He'll say it's the sawdust.\""),
   TAKE("Boat Bay Key"),
   Hb("\"Here.\" Hob digs in his oilskin and comes out with a card, warm from his pocket. \"Been carrying it since you came asking about the well. For when we got this far. Reunion. Daft, eh? I'm a daft old man.\""),
