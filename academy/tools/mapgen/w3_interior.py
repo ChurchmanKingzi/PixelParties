@@ -168,14 +168,21 @@ def vline(im, x, y0, y1, c):
         im.p(x, y, c)
 
 
-def inset(im, x, y, w, h, r, base=2.0, tex=None):
-    """A sunk panel (door, drawer front): shade on its top and left inner edge, light on the bottom and right edge."""
+def inset(im, x, y, w, h, r, base=2.0, tex=None, gloss=None):
+    """A sunk panel (door, drawer front): shade on its top and left inner edge, light on the bottom and right edge.
+    Painted (glossy) panels without a texture get a soft sheen down the left and a darker foot."""
     r = R(r)
+    if gloss is None:
+        gloss = tex is None and h >= 6
     for yy in range(h):
         for xx in range(w):
             u = base
             if tex:
                 u += tex(xx, yy)
+            elif gloss and xx in (2, 3) and 1 < yy < h * 0.55:
+                u += 0.5 if xx == 3 else 1.0
+            if h >= 6 and yy > h * 0.75 and yy < h - 1:
+                u -= 0.5                                     # the foot of the panel lies in shade
             im.p(x + xx, y + yy, T(r, u, x + xx, y + yy))
     hline(im, x, x + w - 1, y, r[0])
     vline(im, x, y, y + h - 1, r[0])
@@ -628,6 +635,10 @@ def table(kind, wood, col=None):
                 im.p(a, 3 + (a - 8) // 6, wr[3])
         cyl(im, 13, 15, 4, 4, wood, 0.8, 2.4)
         cube(im, 8, 19, 14, 1, 2, wood)
+        ell(im, 15, 8, 6, 2.2, lambda x, y, d: R('white')[3] if (x + y) % 2 else R('white')[2])       # a lace cloth, a fruit bowl
+        ball(im, 15, 7.5, 3.5, 2, 'white', 1.2, 3.0)
+        for x, y in ((13.5, 6), (16, 5.5), (15, 7)):
+            ball(im, x, y, 1.4, 1.3, ('orange', 'red', 'leaf')[int(x) % 3], 1.0, 3.0)
         return im
     if kind == 'vanity':
         cube(im, 7, 0, 16, 1, 13, wood, ftex=grain(4))
@@ -705,6 +716,14 @@ def table(kind, wood, col=None):
         for x in (8, 22, 36):
             ell(im, x, 6, 3.5, 2, lambda xx, yy, d: R('white')[3] if d > 0.5 else R('white')[2])
             im.p(x + 1, 6, R('white')[1])
+    elif kind == 'long' and not col:                       # candlesticks and a bread board
+        for x in (8, 37):
+            vline(im, x, 0, 3, R('white')[3]); vline(im, x + 1, 0, 3, R('white')[1])
+            hline(im, x - 1, x + 2, 4, BRASS[2]); im.p(x + 2, 4, BRASS[0])
+        cube(im, 17, 4, 12, 2, 1, 'plank')
+        loaf_ = R('sand')
+        ball(im, 22, 4.5, 3.5, 2, 'sand', 0.8, 3.0)
+        im.p(21, 4, loaf_[0]); im.p(23, 4, loaf_[0])
     elif kind == 'long' and col:
         for yy in range(y0 + 3, y0 + top - 2):
             for x in range(4, w - 4):
@@ -1336,6 +1355,10 @@ def instrument(kind, col='wood'):
         hline(im, 6, 9, 24, R('dark')[1])
         if big:
             vline(im, 8, 27, 29, STEEL[1])                   # the endpin
+        else:
+            for i in range(3):                               # a guitar stand
+                im.p(4 - i, 27 + i, STEEL[2]); im.p(11 + i, 27 + i, STEEL[0])
+            hline(im, 5, 10, 27, STEEL[1])
         im.p(4, 19, r[3]); im.p(5, 18, r[3])
     elif kind == 'drum':
         r = R('red')
@@ -1346,8 +1369,9 @@ def instrument(kind, col='wood'):
         ell(im, 8, 11, 6, 2.5, lambda x, y, d: T('cream', 3.0 if x + y < 17 else 2.0, x, y) if d < 0.65 else BRASS[2] if y < 11 else BRASS[1])
         for i in range(6):                                   # drumsticks
             im.p(4 + i, 4 + i // 2 + 2, R('thatch')[3]); im.p(12 - i, 5 + i // 2 + 2, R('thatch')[2])
-        legs(im, (3, 11), 23, 4, STEEL, 1)
+        legs(im, (3, 11), 23, 6, STEEL, 1)
         hline(im, 4, 11, 26, STEEL[0])
+        im.p(2, 28, STEEL[1]); im.p(12, 28, STEEL[0])
     elif kind == 'gramophone':
         cube(im, 2, 17, 12, 3, 6, 'wood', ftex=grain(4))
         ell(im, 7, 18, 4.5, 1.5, lambda x, y, d: SOOT[1] if d > 0.3 else C('red', 2))           # the record
@@ -1958,6 +1982,7 @@ def craft(kind):
         legs(im, (2, 26), 22, 4, 'wood')
         ell(im, 26, 23, 2, 1, lambda x, y, d: R('purple')[1])            # a drip of juice
     elif kind == 'millstone':
+        im0, im = im, Img(w, h)
         ell(im, 8, 15, 7, 5, lambda x, y, d: T('cobble', 1.0 if y > 15 else 2.0, x, y))
         cyl(im, 1, 15, 14, 5, 'cobble', 0.6, 2.4)
         ell(im, 8, 11, 6.5, 3.8, lambda x, y, d: T('cobble', (3.0 if x + y * 1.5 < 23 else 2.0) - (1.0 if (int((x - 8) * 1.5 + (y - 11) * 2)) % 4 == 0 and d > 0.15 else 0), x, y))
@@ -1967,6 +1992,8 @@ def craft(kind):
         vline(im, 8, 5, 10, R('wood')[2]); vline(im, 9, 5, 10, R('wood')[0])
         for x, y in ((3, 20), (12, 21), (13, 19)):
             im.p(x, y, R('white')[3])                        # spilt flour
+        im0.paste(im, 0, 3)
+        im = im0
     elif kind == 'churn':
         sv = lambda xx, yy: -1.0 if xx % 3 == 2 else 0
         for y in range(9, 25):                               # a tapering churn of staves
@@ -2006,43 +2033,162 @@ def craft(kind):
     return im
 
 
+def lines(im, x0, x1, y, c, seed=0):
+    """Pseudo writing: short dashes with gaps."""
+    for x in range(x0, x1 + 1):
+        if hsh(x // 3, y, seed) > 0.25 and (x % 4) != 3:
+            im.p(x, y, c)
+
+
 def study(kind, col='blue'):
     w = {'schooldesk': 16, 'teacher': 30, 'pulpit': 16, 'font': 16, 'confess': 30, 'typing': 30, 'abacus': 16, 'flag': 14, 'easel': 16, 'globe': 16}[kind]
     im = Img(w, 40 if kind in ('confess',) else 30 if kind in ('pulpit', 'flag', 'easel') else 24)
+    h = im.h
     if kind == 'schooldesk':
-        slab(im, 1, 6, 14, 6, 3, 'plank'); legs(im, (2, 12), 15, 4, 'slate'); bx(im, 4, 7, 5, 4, 'white', 2.9); bx(im, 3, 18, 10, 2, 'plank', 2.4); legs(im, (4, 10), 20, 3, 'slate')
+        topf(im, 1, 5, 14, 5, 'plank', tex=grain(2, 0.5, 2))
+        face(im, 1, 10, 14, 3, 'plank', 2.0, 1.0, 0.5, 1)
+        hline(im, 2, 13, 5, R('plank')[1])                   # the pencil groove
+        ell(im, 12, 6.5, 1, 0.8, lambda x, y, d: SOOT[1])    # the inkwell hole
+        cube(im, 3, 6, 6, 3, 0, 'white')                     # an exercise book
+        lines(im, 4, 7, 7, R('dark')[3], 1)
+        for x in range(4, 9):
+            im.p(x, 4, YEL[2] if x < 8 else R('pink')[2])    # a pencil
+        legs(im, (2, 12), 13, 8, IRON, 1)
+        cube(im, 3, 17, 10, 1, 2, 'plank')                   # the bench seat
+        legs(im, (4, 10), 20, 4, IRON, 1)
+        hline(im, 2, 13, 23, IRON[0])
     elif kind == 'teacher':
-        slab(im, 1, 6, 28, 7, 8, 'wood'); bx(im, 4, 7, 8, 5, 'white', 2.9); O.blob(im, 22, 7, 2.5, 2.5, 'red', 1.8, 3.0); bx(im, 15, 8, 3, 3, 'dark', 1.6)
+        cube(im, 1, 6, 28, 4, 11, 'wood', tex=grain(3, 0.5, 2), ftex=grain(4))
+        inset(im, 3, 12, 9, 4, 'wood', 1.6); knob(im, 7, 13)
+        inset(im, 18, 12, 9, 4, 'wood', 1.6); knob(im, 22, 13)
+        for x in range(4, 26):
+            im.px[x, 22] = im.px[x, 22] if x < 13 or x > 16 else (0, 0, 0, 0)
+        cube(im, 3, 5, 9, 2, 1, 'white')                     # papers, an apple, an inkwell, a bell
+        lines(im, 4, 10, 6, R('dark')[3], 2)
+        ball(im, 22, 6, 2, 2, 'red', 0.8, 3.0, spec=True); im.p(22, 3, R('wood')[1]); im.p(23, 3, R('leaf')[2])
+        cube(im, 15, 6, 3, 1, 2, SOOT); im.p(16, 5, MIRROR[2])
+        ball(im, 26, 6.5, 1.5, 1.5, BRASS, 0.6, 3.0, spec=True)
+        for i in range(6):
+            im.p(11 + i, 3 + i // 3, R('wood')[2])            # a pointer
     elif kind == 'pulpit':
-        slab(im, 2, 6, 12, 4, 16, 'wood'); bx(im, 4, 12, 8, 8, col, 2.4); bx(im, 7, 13, 2, 6, 'gold', 2.6); bx(im, 5, 15, 6, 2, 'gold', 2.6); bx(im, 4, 3, 8, 3, 'white', 2.9)
-    elif kind == 'font':
-        O.blob(im, 8, 9, 6.5, 4, 'white', 1.6, 3.0); O.blob(im, 8, 8, 4.5, 2, 'sea', 1.8, 3.0); bx(im, 6, 12, 4, 8, 'white', 2.4); bx(im, 4, 19, 8, 3, 'white', 2.0)
-    elif kind == 'confess':
-        slab(im, 1, 2, 28, 4, 30, 'wood', tt=2.4, ft=1.8); bx(im, 4, 10, 9, 22, 'purple', 1.8); bx(im, 17, 10, 9, 22, 'dark', 1.2)
-        for y in range(12, 22, 2):
-            for x in range(18, 25, 2):
-                im.p(x, y, C('wood', 3))
-    elif kind == 'typing':
-        slab(im, 1, 8, 28, 7, 4, 'plank'); legs(im, (2, 26), 19, 4); bx(im, 5, 4, 10, 6, 'dark', 1.8); bx(im, 6, 2, 8, 3, 'white', 2.9); bx(im, 19, 6, 7, 5, 'white', 2.8); bx(im, 20, 3, 5, 3, 'white', 2.5)
-    elif kind == 'abacus':
-        legs(im, (2, 12), 4, 18, 'wood'); bx(im, 2, 4, 12, 2, 'wood', 2.4)
-        for r, y in enumerate((8, 11, 14, 17)):
+        for y in range(5, 26):                               # a lectern widening to a base
+            hw = 5 if y < 20 else 5 + (y - 19) * 0.4
+            for x in range(int(8 - hw), int(8 + hw)):
+                d = (x - 8) / hw
+                im.p(x, y, T('wood', (2.0 if d < 0.4 else 1.0) + (1.0 if d < -0.75 else 0) - (0.5 if y > 22 else 0) + vgrain(1, 0.5)(x, y), x, y))
+        hline(im, 3, 12, 5, R('wood')[3])
+        for y in range(10, 20):                              # a hanging cloth with a cross
             for x in range(4, 12):
-                im.p(x, y, C('slate', 1))
-            for x in ((4, 5, 6, 10), (4, 9, 10, 11), (4, 5, 10, 11), (5, 6, 7, 11))[r]:
-                im.p(x, y, C(CLOTH[r * 2], 3)); im.p(x, y + 1, C(CLOTH[r * 2], 1))
+                t = 2.0 - (1.0 if x > 9 else 0) + (1.0 if x == 4 else 0)
+                if y == 19 and x % 2:
+                    continue
+                im.p(x, y, T(col, t, x, y))
+        vline(im, 7, 11, 17, BRASS[2]); vline(im, 8, 11, 17, BRASS[1]); hline(im, 5, 10, 13, BRASS[2])
+        for y in range(0, 5):                                # the open book on the slanted top
+            for x in range(2, 14):
+                im.p(x, y, R('white')[3] if x < 8 else R('white')[2])
+        vline(im, 8, 0, 4, R('white')[0])
+        lines(im, 3, 6, 2, R('dark')[3], 3); lines(im, 9, 12, 2, R('dark')[3], 4)
+        hline(im, 2, 13, 5, R('wood')[0])
+        cube(im, 1, 26, 14, 1, 2, 'wood')
+    elif kind == 'font':
+        ell(im, 8, 8.5, 7, 3.5, lambda x, y, d: T('white', 3.0 if x + y < 14 else 2.0, x, y))
+        cyl(im, 2, 9, 12, 3, 'white', 0.8, 2.8)
+        ell(im, 8, 8, 5, 2, lambda x, y, d: T(WATER, 2.5 if d < 0.25 else 1.5, x, y))
+        for y in range(12, 20):
+            hw = 2 + (1 if y > 17 else 0)
+            cyl(im, 8 - hw, y, hw * 2, 1, 'white', 0.8, 2.8, bot=False)
+        cube(im, 3, 19, 10, 1, 3, 'white')
+        for x in range(3, 13, 3):
+            im.p(x + 1, 11, R('white')[0])                   # carved arches
+    elif kind == 'confess':
+        cube(im, 1, 2, 28, 3, 33, 'wood', ftex=vgrain(2, 0.5))
+        for x in range(3, 27):                               # a carved crest
+            im.p(x, 1, R('wood')[3] if x % 4 == 0 else None)
+        for x0, c in ((3, 'purple'), (17, None)):
+            for y in range(9, 33):
+                for x in range(x0, x0 + 10):
+                    if c:
+                        t = 2.0 - (1.0 if (x - x0) % 3 == 2 else 0) + (1.0 if (x - x0) % 3 == 0 and y < 15 else 0)
+                        im.p(x, y, T(c, t - (0.5 if y > 28 else 0), x, y))
+                    else:
+                        im.p(x, y, SOOT[1] if y < 22 else T('wood', 1.5, x, y))
+            hline(im, x0, x0 + 9, 8, R('wood')[0])
+        for y in range(10, 20, 2):                           # the lattice in the priest's door
+            for x in range(18, 26):
+                im.p(x, y, R('wood')[2])
+        for x in range(18, 26, 2):
+            vline(im, x, 10, 19, R('wood')[2])
+        inset(im, 17, 22, 10, 10, 'wood', 1.8)
+        knob(im, 25, 26)
+        cube(im, 1, 35, 28, 1, 3, 'wood')
+        for x in range(4, 26):
+            im.px[x, 39] = (0, 0, 0, 0)
+    elif kind == 'typing':
+        topf(im, 1, 9, 28, 5, 'plank', tex=grain(5, 0.5, 2))
+        face(im, 1, 14, 28, 3, 'plank', 2.0, 1.0, 0.5, 1)
+        legs(im, (2, 26), 17, 7, 'wood')
+        cube(im, 4, 4, 12, 2, 5, SOOT)                       # the typewriter
+        for x in range(5, 15):
+            im.p(x, 9, R('white')[3] if x % 2 else R('dark')[3]); im.p(x, 10, R('white')[2] if x % 2 else SOOT[2])
+        cube(im, 6, 0, 8, 0, 4, 'white', 3.0, 3.0, 2.0)
+        lines(im, 7, 12, 2, R('dark')[2], 5)
+        hline(im, 3, 16, 4, STEEL[3])
+        cube(im, 19, 6, 8, 2, 3, 'white')                    # a stack of paper and a cup
+        lines(im, 20, 25, 7, R('dark')[3], 6)
+        cyl(im, 22, 2, 3, 4, 'red', 1.0, 3.0); im.p(25, 3, R('red')[0])
+    elif kind == 'abacus':
+        legs(im, (2, 12), 3, 20, 'wood')
+        cube(im, 2, 3, 12, 1, 1, 'wood'); cube(im, 2, 20, 12, 1, 1, 'wood')
+        for r_, y in enumerate((7, 10, 13, 16)):
+            hline(im, 4, 11, y, STEEL[1])
+            c = CLOTH[r_ * 2]
+            for x in ((4, 5, 6, 10), (4, 9, 10, 11), (4, 5, 10, 11), (5, 6, 7, 11))[r_]:
+                im.p(x, y - 1, C(c, 3)); im.p(x, y, C(c, 2)); im.p(x, y + 1, C(c, 0))
+        legs(im, (1, 13), 22, 2, 'wood')
     elif kind == 'flag':
-        bx(im, 6, 1, 2, 26, 'gold', 2.2); bx(im, 3, 27, 8, 2, 'gold', 1.6)
-        for y in range(2, 14):
-            for x in range(8, 13 - (y % 5 == 4)):
-                im.p(x, y + (x - 8) // 2, C(col, 3 - (x % 3 == 0)))
+        vline(im, 6, 1, 26, BRASS[2]); vline(im, 7, 1, 26, BRASS[0])
+        ball(im, 7, 0.5, 1.2, 1.2, BRASS, 0.8, 3.0)
+        ell(im, 7, 27.5, 4, 1.5, lambda x, y, d: R('wood')[2] if y < 28 else R('wood')[0])
+        for y in range(2, 15):                               # cloth with folds
+            for x in range(8, 14):
+                yy = y + (x - 8) // 2
+                if y > 12 and (x + y) % 2:
+                    continue
+                t = 3.0 if (x % 3 == 0) else 2.0 if x % 3 == 1 else 1.0
+                im.p(x, yy, T(col, t, x, yy))
+        for y in range(3, 15):
+            im.p(11, y + 1, R('white')[3] if y in (6, 7, 8) else None)
     elif kind == 'easel':
-        for y in range(2, 28):
-            im.p(3 - (y > 20), y, C('thatch', 2)); im.p(12 + (y > 20), y, C('thatch', 1)); im.p(8, min(27, y + 2), C('thatch', 0))
-        bx(im, 2, 5, 12, 12, 'white', 2.9); O.blob(im, 7, 10, 3, 3, col, 1.8, 3.0); bx(im, 4, 13, 8, 2, 'leaf', 2.4); bx(im, 2, 17, 12, 2, 'thatch', 2.4)
+        for y in range(2, 29):
+            im.p(3 - (y > 22), y, R('thatch')[2]); im.p(12 + (y > 22), y, R('thatch')[1])
+            im.p(8, min(28, y + 1), R('thatch')[0])
+        for y in range(4, 18):                               # the canvas: a landscape in progress
+            for x in range(2, 14):
+                if y == 4 or x in (2, 13):
+                    c = R('white')[1] if x == 13 else R('white')[3]
+                elif y < 9:
+                    c = T(MIRROR, 2.5 if y < 7 else 3.0, x, y)
+                elif y < 12:
+                    c = T('leaf', 2.0 + (1.0 if (x * 3 + y) % 5 == 0 else 0), x, y)
+                elif y < 14:
+                    c = T(col, 2.0, x, y)
+                else:
+                    c = R('white')[3] if (x + y) % 5 else R('white')[2]
+                im.p(x, y, c)
+        ball(im, 10, 7, 1.5, 1.5, 'orange', 1.2, 3.0)
+        cube(im, 1, 18, 14, 1, 1, 'thatch')
+        for x, c in ((3, 'red'), (5, 'blue'), (7, 'yellow')):
+            im.p(x, 18, C(c, 2))                             # paint on the ledge
     elif kind == 'globe':
-        O.blob(im, 8, 9, 6, 6, 'sea', 1.2, 3.0); O.blob(im, 6, 8, 2.5, 3, 'leaf', 1.8, 3.0); O.blob(im, 11, 11, 2, 1.5, 'leaf', 1.8, 3.0)
-        bx(im, 7, 15, 2, 4, 'gold', 2.2); bx(im, 4, 19, 8, 2, 'wood', 2.0)
+        ell(im, 8, 9, 7, 7, lambda x, y, d: BRASS[2] if d > 0.8 and x < 8 else BRASS[0] if d > 0.8 else None)
+        ball(im, 8, 9, 5.5, 5.5, 'sea', 0.6, 3.0)
+        for cx, cy, rx, ry in ((6, 7, 2.2, 2.6), (10.5, 11, 1.6, 1.3), (9, 5, 1.2, 0.9)):
+            ell(im, cx, cy, rx, ry, lambda x, y, d: T('leaf', 3.0 if x + y < 13 else 2.0 if x + y < 19 else 1.0, x, y))
+        im.p(5, 6, R('white')[3])
+        cyl(im, 7, 16, 2, 3, BRASS, 0.6, 2.8)
+        ell(im, 8, 20, 4.5, 1.5, lambda x, y, d: R('wood')[3] if y < 20 else R('wood')[1])
+        cube(im, 4, 20, 8, 0, 2, 'wood')
     return im
 
 
@@ -2050,245 +2196,692 @@ def homey(kind, col='blue'):
     w = 30 if kind in ('aquarium', 'train', 'ironing', 'bookpile2', 'washtub') else 16
     im = Img(w, 30 if kind in ('birdcage', 'hatstand', 'mannequin', 'bust', 'armor') else 22)
     h = im.h
+    W_ = R('white')
     if kind == 'aquarium':
-        slab(im, 1, 12, 28, 3, 7, 'wood'); bx(im, 2, 1, 26, 12, 'sea', 2.4); bx(im, 2, 1, 26, 1, 'slate', 2.6)
-        for x, y, c in ((7, 5, 'orange'), (15, 8, 'yellow'), (22, 4, 'red')):
-            O.blob(im, x, y, 2, 1.2, c, 2.0, 3.0)
-        for x in (5, 19, 24):
-            for y in range(8, 12):
-                im.p(x + y % 2, y, C('leaf', 2))
+        cube(im, 1, 13, 28, 2, 7, 'wood', ftex=grain(3))
+        legs(im, (2, 26), 20, 2, 'wood')
+        for y in range(1, 13):                               # glass tank: water, sand, weed, fish
+            for x in range(2, 28):
+                if y == 1:
+                    c = STEEL[3] if x < 26 else STEEL[1]
+                elif y > 10:
+                    c = T('sand', 2.5 if (x * 3 + y) % 4 else 1.5, x, y)
+                else:
+                    c = T(WATER, 2.5 if y < 4 else 2.0 if y < 8 else 1.5, x, y)
+                if x in (2, 27) and y > 1:
+                    c = MIRROR[3] if x == 2 else MIRROR[0]
+                im.p(x, y, c)
+        for x0 in (5, 19, 24):
+            for y in range(6, 11):
+                im.p(x0 + (y % 2), y, R('leaf')[2 if y % 2 else 1])
+        for x, y, c in ((8, 5, 'orange'), (15, 7, 'yellow'), (21, 4, 'red')):
+            ball(im, x, y, 2, 1.2, c, 1.0, 3.0)
+            im.p(x + 2, y - 1 + 1, C(c, 1)); im.p(x - 1, y - 1 + 1, OUTLINE)
+        for x, y in ((12, 4), (13, 2), (17, 3)):
+            im.p(x, y, R('foam')[2])                          # bubbles
     elif kind == 'radio':
-        slab(im, 2, 12, 12, 3, 7, 'thatch'); slab(im, 3, 3, 10, 2, 7, col if col in ('wood', 'plank') else 'wood'); O.blob(im, 6, 8, 2, 2, 'thatch', 1.0, 2.2); bx(im, 9, 6, 3, 2, 'yellow', 3.0)
+        cube(im, 1, 13, 14, 2, 6, 'thatch', ftex=grain(1))
+        legs(im, (2, 12), 20, 2, 'thatch')
+        cs = col if col in ('wood', 'plank') else 'wood'
+        for y in range(2, 13):                               # a cathedral radio, rounded on top
+            hw = 6 if y > 5 else 6 - (6 - y) * 0.9
+            for x in range(int(8 - hw), int(8 + hw)):
+                d = (x - 8) / hw
+                im.p(x, y, T(cs, 3.0 if y < 4 else (2.0 if d < 0.5 else 1.0) + (1.0 if d < -0.8 else 0), x, y))
+        for y in range(5, 10):                               # the speaker cloth with fretwork
+            for x in range(5, 11):
+                im.p(x, y, T('cream', 1.5 if (x + y) % 3 else 0.5, x, y) if not (x == 8 and y > 5) else R(cs)[2])
+        hline(im, 5, 10, 11, RAMP['yellow'][2])              # the lit dial
+        for x in (5, 10):
+            im.p(x, 12, BRASS[2])
     elif kind == 'tv':
-        slab(im, 2, 13, 12, 3, 6, 'wood'); slab(im, 2, 2, 12, 2, 9, 'slate', tt=2.4, ft=1.8); bx(im, 4, 5, 8, 6, 'glass', 2.6); im.p(4, 1, C('slate', 3)); im.p(11, 0, C('slate', 3))
+        cube(im, 1, 14, 14, 2, 4, 'wood', ftex=grain(2))
+        legs(im, (2, 12), 20, 2, 'wood')
+        cube(im, 2, 2, 12, 1, 11, 'wood', ftex=vgrain(1, 0.5))
+        for y in range(4, 11):                               # the screen glows at night
+            for x in range(3, 11):
+                edge = y in (4, 10) or x in (3, 10)
+                im.p(x, y, SOOT[2] if edge else RAMP['glass'][3] if (x - 4) + (y - 5) < 2 else RAMP['glass'][2] if y < 8 else RAMP['glass'][1])
+        for y in (5, 7, 9):
+            im.p(12, y, BRASS[2])
+        im.p(5, 1, STEEL[3]); im.p(4, 0, STEEL[2]); im.p(10, 1, STEEL[1]); im.p(11, 0, STEEL[2])
     elif kind == 'horse':
-        O.blob(im, 8, 11, 5, 3, col, 1.6, 3.0); bx(im, 10, 5, 3, 6, col, 2.6); bx(im, 11, 4, 4, 3, col, 2.8); legs(im, (4, 10), 13, 4, col)
-        for x in range(2, 14):
-            im.p(x, 18 if 3 < x < 12 else 17, C('wood', 2))
+        for x in range(1, 15):                               # the rockers
+            y = 18 if 3 < x < 12 else 17 if 1 < x < 14 else 16
+            im.p(x, y, R('wood')[2]); im.p(x, y + 1, R('wood')[0])
+        legs(im, (4, 10), 13, 5, col)
+        ball(im, 7.5, 11, 5, 3, col, 0.8, 3.0)
+        for y in range(4, 10):                               # neck and head
+            im.p(10 + (y < 6), y, C(col, 3 if y < 7 else 2)); im.p(11 + (y < 6), y, C(col, 1)); im.p(12 + (y < 6), y, C(col, 1) if y < 6 else None)
+        cube(im, 11, 3, 4, 1, 2, col)
+        im.p(13, 4, OUTLINE)
+        for y in range(3, 9):
+            im.p(9 + (y < 5), y, R('wood')[1] if col != 'wood' else R('dark')[2])       # mane
+        im.p(3, 9, R('wood')[1]); im.p(2, 10, R('wood')[1])  # tail
+        hline(im, 6, 9, 9, R('red' if col != 'red' else 'blue')[2])                     # saddle
     elif kind == 'blocks':
-        for x, y, c in ((2, 14, 'red'), (7, 14, 'blue'), (4, 9, 'yellow'), (11, 15, 'leaf')):
-            slab(im, x, y, 4, 2, 3, c, tt=3.2, ft=2.4)
+        for x, y, c, ch in ((1, 13, 'red', 'A'), (7, 13, 'blue', 'B'), (4, 7, 'yellow', 'C'), (11, 14, 'leaf', '')):
+            cube(im, x, y, 5, 2, 4, c)
+            im.p(x + 2, y + 3, R('white')[3]); im.p(x + 2, y + 4, R('white')[2])
     elif kind == 'dollhouse':
-        slab(im, 2, 8, 12, 2, 11, 'pink', tt=3.0, ft=2.6)
-        for y in range(2, 8):
-            for x in range(8 - (y - 1), 8 + (y - 1)):
-                im.p(x, y, C('red', 2 + (x + y) % 2))
-        for x, y in ((4, 12), (9, 12), (4, 16)):
-            bx(im, x, y, 3, 3, 'glass', 2.6)
-        bx(im, 9, 16, 3, 4, 'wood', 2.2)
+        cube(im, 2, 8, 12, 1, 11, 'pink')
+        for y in range(1, 9):                                # the roof
+            for x in range(8 - y, 8 + y):
+                if 1 <= x <= 14:
+                    t = (3.0 if x < 8 else 2.0) - (1.0 if (x + y) % 3 == 0 else 0)
+                    im.p(x, y, T('red', t, x, y))
+        hline(im, 1, 14, 8, R('red')[0])
+        for x, y in ((4, 11), (9, 11), (4, 15)):
+            for yy in range(3):
+                for xx in range(3):
+                    im.p(x + xx, y + yy, R('white')[3] if xx == 0 or yy == 0 else MIRROR[1])
+        cube(im, 9, 15, 3, 0, 4, 'wood')
+        im.p(11, 17, BRASS[2])
+        hline(im, 2, 13, 19, R('pink')[0])
     elif kind == 'teddy':
-        O.blob(im, 8, 15, 4, 4.5, 'thatch', 1.4, 3.0); O.blob(im, 8, 9, 3, 3, 'thatch', 1.6, 3.0); im.p(5, 6, C('thatch', 2)); im.p(11, 6, C('thatch', 2)); im.p(7, 9, C('dark', 0)); im.p(9, 9, C('dark', 0))
+        ball(im, 8, 16, 4.5, 4.8, 'thatch', 0.8, 3.0)
+        ball(im, 8, 17, 2.2, 2.4, 'cream', 1.0, 3.0)
+        for x in (3, 13):
+            ball(im, x, 15, 1.8, 2.4, 'thatch', 0.8, 2.8)
+        for x in (5, 11):
+            ball(im, x, 20.3, 2, 1.5, 'thatch', 0.8, 2.8)
+        ball(im, 8, 9, 3.6, 3.3, 'thatch', 0.8, 3.0)
+        for x in (5, 11):
+            ball(im, x, 6, 1.5, 1.5, 'thatch', 1.0, 3.0); im.p(x, 6, R('cream')[2])
+        ball(im, 8, 10.5, 1.5, 1.1, 'cream', 1.5, 3.0)
+        im.p(6, 8, OUTLINE); im.p(10, 8, OUTLINE); im.p(8, 10, OUTLINE)
+        hline(im, 6, 10, 12, R('red')[2]); im.p(9, 13, R('red')[1])                     # a ribbon
     elif kind == 'train':
-        for x in range(2, 28):
-            im.p(x, 18, C('slate', 2)); im.p(x, 20, C('slate', 1))
+        for x in range(1, 29):                               # track
+            im.p(x, 17, STEEL[2]); im.p(x, 20, STEEL[1])
+            if x % 3 == 0:
+                im.p(x, 18, R('wood')[1]); im.p(x, 19, R('wood')[0])
         for i, x in enumerate((3, 11, 19)):
-            slab(im, x, 11, 7, 2, 4, ('red', 'blue', 'yellow')[i], tt=3.0, ft=2.4); im.p(x + 1, 18, C('dark', 0)); im.p(x + 5, 18, C('dark', 0))
-        bx(im, 4, 7, 2, 4, 'dark', 1.6)
+            c = ('red', 'blue', 'yellow')[i]
+            cube(im, x, 11, 7, 2, 4, c)
+            for xx in (x + 1, x + 5):
+                ell(im, xx + 0.5, 17.5, 1.5, 1.5, lambda x_, y_, d: SOOT[2] if d > 0.3 else STEEL[3])
+            if i:
+                im.p(x - 1, 15, IRON[2])
+        cube(im, 4, 6, 3, 1, 4, SOOT)                        # the chimney of the engine
+        im.p(5, 4, R('white')[2]); im.p(6, 3, R('white')[1])
+        cube(im, 7, 8, 3, 1, 2, 'red')
     elif kind == 'cradle':
-        slab(im, 2, 9, 12, 4, 5, 'thatch'); bx(im, 4, 10, 8, 3, col, 2.8); bx(im, 2, 4, 5, 6, 'thatch', 2.4)
         for x in range(1, 15):
-            im.p(x, 19 if 3 < x < 12 else 18, C('wood', 2))
+            y = 19 if 3 < x < 12 else 18 if 1 < x < 14 else 17
+            im.p(x, y, R('wood')[2]); im.p(x, y + 1, R('wood')[0])
+        for y in range(8, 18):                               # a basket body
+            hw = 6 - max(0, y - 14) * 0.7
+            for x in range(int(8 - hw), int(8 + hw) + 1):
+                d = (x - 8) / hw
+                t = (2.0 if d < 0.5 else 1.0) + (1.0 if d < -0.7 else 0) - (1.0 if (x + y) % 4 == 0 else 0)
+                im.p(x, y, T('thatch', t, x, y))
+        hline(im, 2, 14, 8, R('thatch')[3])
+        for y in range(3, 8):                                # the hood
+            for x in range(2, 8):
+                im.p(x, y, T('thatch', 2.0 + (1.0 if x < 4 else 0) - (1.0 if (y + x) % 3 == 0 else 0), x, y))
+        pad(im, 7, 8, 7, 3, col, 3.0, 2.0, crease=False)
+        ball(im, 5.5, 9, 1.5, 1.2, 'white', 1.5, 3.0)
     elif kind == 'birdcage':
-        bx(im, 7, 14, 2, 14, 'slate', 2.0); bx(im, 4, 27, 8, 2, 'slate', 1.6)
-        for x in range(3, 13, 2):
-            for y in range(3, 14):
-                im.p(x, y, C('gold', 2))
-        for x in range(3, 13):
-            im.p(x, 3, C('gold', 3)); im.p(x, 13, C('gold', 1))
-        O.blob(im, 8, 9, 1.8, 2, col, 2.0, 3.0)
+        vline(im, 7, 15, 27, BRASS[2]); vline(im, 8, 15, 27, BRASS[0])
+        ell(im, 8, 28, 4.5, 1.5, lambda x, y, d: BRASS[3] if x < 7 and y < 28 else BRASS[1] if d < 0.6 else BRASS[0])
+        for y in range(2, 15):
+            hw = 5 if y > 5 else 5 - (5 - y) * 1.0
+            for x in range(int(8 - hw), int(8 + hw) + 1):
+                if (x - int(8 - hw)) % 2 == 0 or y == 14 or y < 3:
+                    im.p(x, y, BRASS[2] if x < 8 else BRASS[1])
+        hline(im, 3, 13, 14, BRASS[0])
+        im.p(8, 1, BRASS[2]); im.p(8, 0, BRASS[1])
+        hline(im, 5, 11, 11, R('wood')[2])                   # perch and bird
+        ball(im, 8, 8.5, 1.8, 2, col, 1.0, 3.0)
+        im.p(10, 8, R('orange')[2]); im.p(8, 8, OUTLINE)
     elif kind == 'shipmodel':
-        slab(im, 1, 15, 14, 3, 3, 'wood'); O.blob(im, 8, 13, 6, 2, 'wood', 1.2, 2.6)
-        for y in range(2, 12):
-            im.p(8, y, C('wood', 1))
-            for x in range(9, 9 + (y - 1) // 2 + 1):
-                im.p(x, y, C('white', 3)); im.p(8 - (x - 8), y + 1 if y < 11 else y, C('white', 2))
+        cube(im, 1, 17, 14, 1, 3, 'wood')
+        for y in range(12, 17):                              # the hull
+            hw = 6 - (y - 12) * 0.6
+            for x in range(int(8 - hw), int(8 + hw) + 1):
+                im.p(x, y, T('wood', 3.0 if y == 12 else 2.0 if x < 10 else 1.0, x, y))
+        hline(im, 3, 13, 13, R('red')[2])
+        vline(im, 8, 1, 12, R('wood')[1])
+        for y0_, hw in ((3, 3), (8, 4)):                     # sails
+            for y in range(y0_, y0_ + 4):
+                for x in range(8 - hw, 8 + hw + 1):
+                    if x != 8:
+                        im.p(x, y, W_[3] if x < 8 else W_[2] if y < y0_ + 3 else W_[1])
+        im.p(9, 0, R('red')[2]); im.p(10, 0, R('red')[1])
     elif kind == 'ironing':
-        slab(im, 2, 8, 26, 4, 2, 'white'); bx(im, 8, 5, 7, 4, 'slate', 2.6)
-        for i in range(8):
-            im.p(8 + i, 14 + i, C('slate', 1)); im.p(22 - i, 14 + i, C('slate', 2))
+        for y in range(7, 11):                               # the board, pointed at one end
+            for x in range(2, 28):
+                if x < 2 + max(0, 9 - y) * 2 and y < 9:
+                    continue
+                im.p(x, y, T('white', 3.0 if y < 9 else 2.0, x, y) if y < 10 else R('slate')[2])
+        stitch(im, 4, 26, 9, R('blue')[2], 3)
+        for i in range(9):
+            im.p(9 + i, 11 + i, STEEL[2]); im.p(21 - i, 11 + i, STEEL[0])
+        cube(im, 15, 3, 8, 2, 2, STEEL)                      # the iron
+        for x in range(16, 22):
+            im.p(x, 2, R('wood')[2])
+        im.p(16, 3, STEEL[3])
+        ball(im, 6, 6.5, 2.5, 1.2, col, 1.0, 3.0)            # a folded shirt
     elif kind == 'washtub':
-        O.blob(im, 15, 14, 12, 6, 'thatch', 1.0, 2.6); O.blob(im, 15, 12, 10, 3.5, 'foam', 1.8, 3.0); bx(im, 20, 4, 6, 9, 'thatch', 2.4)
+        for y in range(8, 21):
+            hw = 13 - max(0, y - 16) * 0.8
+            for x in range(int(15 - hw), int(15 + hw) + 1):
+                d = (x - 15) / hw
+                t = (2.0 if d < 0.5 else 1.0) + (1.0 if d < -0.75 else 0) - (1.0 if (x - 3) % 4 == 3 else 0)
+                im.p(x, y, T('plank', t, x, y))
+        for y in (10, 17):
+            hline(im, 3, 27, y, IRON[2])
+        ell(im, 15, 8, 12, 3, lambda x, y, d: R('plank')[3] if d > 0.75 and y < 8 else R('plank')[1] if d > 0.75 else T('foam', 2.0 if (x + y) % 3 else 1.0, x, y))
+        for y in range(1, 12):                               # the washboard
+            for x in range(20, 26):
+                c = R('wood')[2] if x in (20, 25) else (STEEL[3] if y % 2 else STEEL[1])
+                im.p(x, y, c)
+        for x, y in ((7, 6), (10, 5), (12, 7)):
+            ball(im, x, y, 1.5, 1.2, 'foam', 1.5, 3.0)
     elif kind == 'laundry':
-        O.blob(im, 8, 15, 6, 5, 'thatch', 1.0, 2.8); O.blob(im, 6, 11, 3, 2, 'white', 2.0, 3.0); O.blob(im, 10, 11, 3, 2, col, 2.0, 3.0)
+        for y in range(10, 21):
+            hw = 6.5 - max(0, y - 17) * 0.7
+            for x in range(int(8 - hw), int(8 + hw) + 1):
+                d = (x - 8) / hw
+                t = (2.0 if d < 0.5 else 1.0) + (1.0 if d < -0.7 else 0) - (1.0 if (x + (y // 2) * 2) % 4 < 2 and y % 2 else 0)
+                im.p(x, y, T('thatch', t, x, y))
+        hline(im, 2, 14, 10, R('thatch')[3])
+        ball(im, 5.5, 9, 3.5, 2.2, 'white', 1.0, 3.0)
+        ball(im, 10.5, 8.5, 3.5, 2.2, col, 1.0, 3.0)
+        for x in range(9, 14):
+            im.p(x, 10 + (x % 2), C(col, 1))
+        im.p(2, 13, R('thatch')[1]); im.p(14, 13, R('thatch')[0])
     elif kind == 'bucket':
-        slab(im, 4, 12, 8, 2, 7, 'slate', tt=2.0, ft=2.4); bx(im, 10, 1, 2, 12, 'thatch', 2.4); bx(im, 9, 0, 4, 2, 'white', 2.6)
+        for y in range(11, 21):
+            hw = 4.5 - (y - 11) * 0.12
+            cyl(im, int(round(8 - hw)), y, int(round(hw * 2)), 1, STEEL, 0.6, 3.0, bot=False, q=0.5)
+        for y in (12, 18):
+            hline(im, 4, 12, y, IRON[1])
+        ell(im, 8, 10.5, 4.5, 1.6, lambda x, y, d: STEEL[3] if d > 0.6 and y < 11 else IRON[1] if d > 0.6 else T(WATER, 1.5, x, y))
+        for i in range(9):                                   # the handle
+            a = math.pi * i / 8
+            im.p(int(round(8 - math.cos(a) * 4.5)), int(round(10 - math.sin(a) * 6)), STEEL[2])
+        vline(im, 12, 1, 11, R('thatch')[3]); vline(im, 13, 1, 11, R('thatch')[1])     # a mop
+        for x in range(11, 15):
+            im.p(x, 0, W_[2])
     elif kind == 'catbed':
-        O.blob(im, 8, 15, 6.5, 4, col, 1.2, 2.8); O.blob(im, 8, 14, 3.5, 2.2, ('thatch', 'dark', 'cobble', 'orange')[CLOTH.index(col) % 4], 1.6, 3.0)
+        ell(im, 8, 15, 7, 4.5, lambda x, y, d: T(col, 3.0 if y < 14 and x < 9 else 2.0 if d < 0.85 or x < 8 else 1.0, x, y))
+        ell(im, 8, 15, 4.8, 2.8, lambda x, y, d: T(col, 1.0 if y < 15 else 1.5, x, y))
+        fur = ('thatch', 'dark', 'cobble', 'orange')[CLOTH.index(col) % 4]
+        ball(im, 8, 15.5, 4, 2.4, fur, 0.8, 3.0)              # a sleeping cat
+        ball(im, 5, 14.5, 1.8, 1.6, fur, 1.0, 3.0)
+        im.p(4, 13, C(fur, 2)); im.p(6, 13, C(fur, 2))
+        for x in (8, 10):
+            im.p(x, 15, C(fur, 0))                           # stripes
+        im.p(11, 17, C(fur, 3)); im.p(12, 17, C(fur, 2))
     elif kind in ('bookpile', 'bookpile2'):
-        for i in range(5 if kind == 'bookpile' else 9):
-            x = 3 + (i % 2) + (14 if i >= 5 else 0)
-            slab(im, x, 16 - (i % 5) * 3, 9, 1, 2, CLOTH[(i * 3 + CLOTH.index(col)) % 8], tt=3.0, ft=2.2)
+        ci = CLOTH.index(col)
+        for pile in ((0,) if kind == 'bookpile' else (0, 1)):
+            x0 = 2 + pile * 14
+            n = 5 if not pile else 4
+            for i in range(n):
+                c = CLOTH[(i * 3 + ci + pile) % 8]
+                x = x0 + (i % 2) - (i % 3 == 2)
+                y = 18 - i * 3
+                bw = 11 - (i % 3)
+                cube(im, x, y, bw, 1, 2, c, 3.0, 2.0, 1.0)
+                vline(im, x + bw - 1, y + 1, y + 2, W_[2])  # page edges
+                vline(im, x + bw - 2, y + 1, y + 2, W_[3] if (x + y) % 2 else W_[1])
+                im.p(x + 2, y + 1, BRASS[2])
+            if pile:
+                cube(im, x0 + 3, 1, 6, 1, 2, 'white')         # an open book on top
     elif kind == 'suitcase':
-        slab(im, 2, 11, 12, 3, 7, col if col != 'blue' else 'wood'); bx(im, 6, 9, 4, 2, 'dark', 1.6)
-        for x in (4, 11):
-            bx(im, x, 11, 1, 10, 'gold', 2.4)
+        sc = col if col != 'blue' else 'wood'
+        cube(im, 1, 10, 14, 3, 8, sc)
+        hline(im, 1, 14, 13, C(sc, 0))
+        for x in (3, 12):
+            vline(im, x, 10, 20, R('cream')[2]); vline(im, x + 1, 10, 20, R('cream')[0])   # straps
+        for y in (14, 19):
+            hline(im, 1, 14, y, C(sc, 1))
+        for x in range(6, 10):
+            im.p(x, 8, R('wood')[2] if x in (6, 9) else None); im.p(x, 7, R('wood')[2])
+        im.p(7, 13, BRASS[3]); im.p(8, 13, BRASS[1])
+        cube(im, 9, 15, 3, 0, 2, 'white', 3.0, 3.0, 2.0)     # a label
     elif kind == 'vase':
-        bx(im, 5, 14, 6, 6, 'white', 2.4); O.blob(im, 8, 9, 3, 4.5, col, 1.4, 3.0); bx(im, 7, 3, 2, 3, col, 2.6)
-        for x, y in ((6, 1), (9, 0), (10, 2)):
-            im.p(x, y, C('pink', 3)); im.p(x, y + 1, C('leaf', 2))
+        for y in range(5, 19):
+            hw = 2 + math.sin((y - 4) / 15.0 * math.pi) * 2.8
+            x0 = int(round(8 - hw))
+            cyl(im, x0, y, int(round(hw * 2)), 1, col, 0.6, 3.0, bot=False, q=1.0)
+        hline(im, 6, 9, 5, C(col, 3)); hline(im, 5, 10, 4, C(col, 2))
+        for y in range(9, 13):
+            if y % 2:
+                im.p(6, y, C(col, 3))                        # glaze glint
+        hline(im, 5, 10, 12, W_[3] if col != 'white' else R('blue')[2])                 # a painted band
+        for x, y in ((6, 1), (9, 0), (11, 2), (4, 2)):
+            im.p(x, y, R('pink')[3]); im.p(x + 1, y, R('pink')[2]); im.p(x, y + 1, R('leaf')[2]); im.p(x, y + 2, R('leaf')[1])
+        hline(im, 5, 10, 19, C(col, 0))
     elif kind == 'hatstand':
-        bx(im, 7, 3, 2, 24, 'wood', 2.2); bx(im, 4, 27, 8, 2, 'wood', 1.6)
-        for x, y in ((3, 5), (11, 7), (4, 10)):
-            im.p(x, y, C('wood', 3)); im.p(x + 1, y, C('wood', 2))
-        O.blob(im, 8, 3, 4, 2, 'dark', 1.4, 2.6); bx(im, 9, 8, 4, 10, col, 2.4)
+        vline(im, 7, 3, 26, R('wood')[2]); vline(im, 8, 3, 26, R('wood')[0])
+        for i in range(4):
+            im.p(6 - i, 26 + i // 2, R('wood')[2]); im.p(9 + i, 26 + i // 2, R('wood')[0])
+        for x, y, dx in ((4, 6, -1), (11, 8, 1), (5, 11, -1)):
+            im.p(x, y, R('wood')[3]); im.p(x + dx, y - 1, R('wood')[2])
+        ell(im, 8, 3, 4.5, 1.3, lambda x, y, d: R('dark')[3] if y < 3 else R('dark')[1])    # a hat
+        cube(im, 6, 0, 4, 1, 2, SOOT)
+        for y in range(8, 20):                               # a coat
+            hw = 2 + (y - 8) * 0.2
+            for x in range(int(10 - hw), int(10 + hw) + 1):
+                d = (x - 10) / max(1, hw)
+                im.p(x, y, T(col, (3.0 if y < 10 else 2.0 if d < 0.3 else 1.0) - (1.0 if x == 10 and y > 11 else 0), x, y))
+        for y in (12, 15):
+            im.p(10, y, BRASS[2])
     elif kind == 'mannequin':
-        bx(im, 7, 18, 2, 9, 'wood', 2.2); bx(im, 4, 27, 8, 2, 'wood', 1.6); O.blob(im, 8, 11, 4, 7, col, 1.4, 3.0); O.blob(im, 8, 3, 2, 2, 'thatch', 1.8, 3.0)
+        vline(im, 7, 18, 27, R('wood')[2]); vline(im, 8, 18, 27, R('wood')[0])
+        ell(im, 8, 28, 4, 1.3, lambda x, y, d: R('wood')[3] if y < 28 else R('wood')[1])
+        cyl(im, 7, 1, 2, 3, 'cream', 1.0, 3.0)
+        ball(im, 8, 1.5, 1.5, 1.5, 'cream', 1.0, 3.0)
+        for y in range(4, 19):                               # a dress pinned on the form
+            hw = 4.2 - abs(y - 6) * 0.5 if y < 11 else 2.2 + (y - 11) * 0.45
+            for x in range(int(8 - hw), int(8 + hw) + 1):
+                d = (x - 8) / max(1, hw)
+                t = (3.0 if d < -0.4 else 2.0 if d < 0.4 else 1.0)
+                if y > 12 and (x + y) % 3 == 0:
+                    t -= 1.0                                 # skirt folds
+                im.p(x, y, T(col, t, x, y))
+        hline(im, 6, 10, 11, R('white')[3] if col != 'white' else R('red')[2])
+        for y in (6, 8):
+            im.p(5, y, STEEL[3])                             # pins
     elif kind == 'bust':
-        slab(im, 3, 16, 10, 3, 9, 'white', tt=3.0, ft=2.2); O.blob(im, 8, 12, 4, 3.5, 'cobble', 1.6, 3.0); O.blob(im, 8, 6, 3, 3.5, 'cobble', 1.8, 3.2)
+        cube(im, 3, 16, 10, 2, 11, 'white')
+        hline(im, 4, 11, 26, R('white')[0])
+        ball(im, 8, 13, 4.5, 3.2, 'cobble', 0.8, 3.2)         # shoulders and head in marble
+        cyl(im, 7, 8, 3, 3, 'cobble', 1.0, 3.0)
+        ball(im, 8, 6, 3, 3.6, 'cobble', 0.8, 3.2)
+        im.p(7, 6, R('cobble')[1]); im.p(9, 6, R('cobble')[1]); im.p(8, 8, R('cobble')[1])
+        for x in range(5, 11):
+            im.p(x, 3, R('cobble')[2] if x % 2 else R('cobble')[1])     # curls
     elif kind == 'armor':
-        bx(im, 7, 20, 2, 7, 'wood', 2.0); bx(im, 4, 27, 8, 2, 'wood', 1.6); O.blob(im, 8, 13, 4.5, 6, 'slate', 1.4, 3.2); O.blob(im, 8, 5, 3, 3.5, 'slate', 1.8, 3.2); bx(im, 6, 5, 4, 1, 'dark', 1.0)
+        vline(im, 7, 22, 27, R('wood')[2]); vline(im, 8, 22, 27, R('wood')[0])
+        ell(im, 8, 28, 4, 1.3, lambda x, y, d: R('wood')[3] if y < 28 else R('wood')[1])
+        for x0 in (5, 9):                                    # legs
+            cyl(im, x0, 18, 3, 5, STEEL, 0.6, 3.0)
+        ball(im, 8, 13, 4.8, 5.5, STEEL, 0.6, 3.2)            # breastplate
+        for x in (3, 13):
+            ball(im, x, 10, 2, 2, STEEL, 0.6, 3.0)            # pauldrons
+        hline(im, 4, 12, 16, STEEL[0]); hline(im, 5, 11, 17, R('red')[2])
+        ball(im, 8, 4.5, 3, 3.6, STEEL, 0.6, 3.2)             # helm with a visor slit
+        hline(im, 6, 10, 5, SOOT[0])
+        im.p(8, 0, R('red')[2]); im.p(9, 0, R('red')[1]); im.p(8, 1, R('red')[1])     # plume
     elif kind == 'shoes':
-        slab(im, 1, 10, 14, 2, 9, 'thatch')
+        cube(im, 1, 10, 14, 2, 10, 'thatch', ftex=grain(4))
         for y in (13, 17):
+            face(im, 2, y - 1, 12, 3, SOOT, 1.0, 0.5, 0.5, 1, 0, 0)
+            hline(im, 2, 13, y + 2, R('thatch')[3])
             for i, x in enumerate((2, 6, 10)):
-                bx(im, x, y, 3, 2, ('dark', 'wood', 'red', 'blue')[(i + y) % 4], 2.4)
+                c = ('dark', 'wood', 'red', 'blue')[(i + y) % 4]
+                ball(im, x + 1.5, y + 0.8, 1.8, 1.3, c, 1.0, 3.0)
+                im.p(x, y + 1, C(c, 0)); im.p(x + 3, y + 1, C(c, 1))
+        legs(im, (1, 13), 20, 2, 'thatch')
     return im
 
 
 # ───────────────────────── wall pieces ─────────────────────────
+SKY = [RAMP['sea'][2], RAMP['sea'][3], RAMP['foam'][0], RAMP['foam'][1]]               # painted sky (not window glass)
+
+
+def frame(im, x, y, w, h, r):
+    """A picture frame two pixels wide, bevelled: lit top and left, dark bottom and right."""
+    r = R(r)
+    for yy in range(h):
+        for xx in range(w):
+            if 2 <= xx < w - 2 and 2 <= yy < h - 2:
+                continue
+            outer = xx in (0, w - 1) or yy in (0, h - 1)
+            lit = (yy < 2 and xx < w - 1 - yy) or (xx < 2 and yy < h - 1 - xx)
+            c = (r[3] if not outer else r[2]) if lit else (r[1] if not outer else r[0])
+            im.p(x + xx, y + yy, c)
+    im.p(x + 1, y + 1, r[3])
+
+
+def scene(im, x0, y0, w, h, sub, c, k):
+    """The painting inside a frame: seascape, mountains, portrait, abstract, still life."""
+    for yy in range(h):
+        for xx in range(w):
+            x, y = x0 + xx, y0 + yy
+            u, v = xx / max(1, w - 1), yy / max(1, h - 1)
+            if sub == 0:
+                if v < 0.5:
+                    col = T(SKY, 3.0 - v * 4.0, x, y)
+                else:
+                    col = T('sea', 2.5 - (v - 0.5) * 4 + (1.0 if (xx * 3 + yy * 7) % 9 == 0 else 0), x, y)
+                if abs(v - 0.5) < 0.05 and 0.6 < u < 0.75:
+                    col = R('white')[3]                      # a sail on the horizon
+            elif sub == 1:
+                ridge = 0.25 + abs(u - 0.45) * 0.9
+                if v < ridge:
+                    col = T(SKY, 3.0 - v * 3.0, x, y)
+                elif v < ridge + 0.12:
+                    col = R('white')[3] if u < 0.45 else R('white')[1]
+                elif v < 0.75:
+                    col = T('pine', 2.0 if u < 0.45 else 1.0, x, y) if v > ridge + 0.12 else R('white')[2]
+                else:
+                    col = T('grass', 2.5 - (v - 0.75) * 4, x, y)
+            elif sub == 2:
+                dx = (u - 0.5) * w
+                if (dx / 2.3) ** 2 + ((v - 0.35) * h / 2.6) ** 2 < 1:
+                    col = T('skin', 3.0 if dx < 0 else 2.0, x, y)
+                elif v > 0.62 and abs(dx) < 2 + (v - 0.62) * w * 0.6:
+                    col = T(c, 2.0 if dx < 0 else 1.0, x, y)
+                elif (dx / 2.8) ** 2 + ((v - 0.25) * h / 2.6) ** 2 < 1:
+                    col = R('wood')[1]
+                else:
+                    col = T('cream', 1.5 - v + u * 0.0, x, y) if v < 0.6 else T('cream', 1.0, x, y)
+            elif sub == 3:
+                t = 1.0 + ((xx * 3 + yy * 5) % 7) * 0.25 + (1.0 if u < 0.4 and v < 0.5 else 0)
+                col = T(c if (xx // 3 + yy // 2) % 3 else CLOTH[(k + 3) % 8], t, x, y)
+            else:
+                d2 = ((u - 0.5) * w) ** 2 + ((v - 0.55) * h * 1.2) ** 2
+                if d2 > 10:
+                    col = T(SOOT, 2.0 + (0.5 if v < 0.5 else 0) - u, x, y)
+                else:
+                    cc = ('orange', 'yellow', 'red')[k % 3]
+                    col = T(cc, 3.0 if (u - 0.5) * w + (v - 0.55) * h < -0.5 else 2.0 if d2 < 6 else 1.0, x, y)
+                if v > 0.85:
+                    col = T('wood', 2.0, x, y)
+            im.p(x, y, col)
+
+
 def hang(kind, k=0):
     w = 30 if kind in ('tapestry', 'wshelf', 'bigmap', 'pans', 'board', 'hooks', 'landscape', 'butterflies') else 14
     im = Img(w, 16 if kind not in ('tapestry',) else 22)
     c = CLOTH[k % 8]
     if kind in ('painting', 'landscape'):
-        fr = ('gold', 'wood', 'dark', 'white')[k % 4]
-        bx(im, 0, 1, w, 13, fr, 2.2)
-        for y in range(3, 12):
-            for x in range(2, w - 2):
-                sub = k % 5
-                if sub == 0:
-                    col = tone('glass', 2.4, x, y) if y < 7 else tone('sea', 2.0 + (x + y) % 2, x, y)
-                elif sub == 1:
-                    col = tone('glass', 2.6, x, y) if y < 5 + abs(x - w // 2) // 2 else tone('pine', 2.2, x, y)
-                elif sub == 2:
-                    col = tone('cream', 2.6, x, y) if abs(x - w / 2) > 2.5 or y < 4 else tone(('skin', c)[y > 8], 2.4, x, y)
-                elif sub == 3:
-                    col = tone(c, 1.6 + ((x * 3 + y * 5) % 7) * 0.25, x, y)
-                else:
-                    col = tone('dark', 1.6, x, y) if (x - w / 2) ** 2 + (y - 7) ** 2 > 9 else tone(('orange', 'yellow', 'red')[k % 3], 2.6, x, y)
-                im.p(x, y, col)
+        fr = (BRASS, 'wood', 'dark', 'white')[k % 4]
+        scene(im, 2, 3, w - 4, 9, k % 5, c, k)
+        frame(im, 0, 1, w, 13, fr)
+        if fr is BRASS:
+            for x in range(3, w - 3, 3):
+                im.p(x, 1, BRASS[3])                         # a moulded gilt edge
     elif kind == 'mirror':
+        fr = (BRASS, BRASS, 'wood')[k]
         for y in range(1, 15):
-            hw = (5 if k != 1 else int(5.5 * math.sqrt(max(0, 1 - ((y - 7.5) / 7.0) ** 2)))) + 1
+            hw = (5 if k != 1 else int(round(5.5 * math.sqrt(max(0, 1 - ((y - 7.5) / 7.0) ** 2))))) + 1
             for x in range(7 - hw, 7 + hw):
                 edge = x in (7 - hw, 7 + hw - 1) or y in (1, 14)
-                im.p(x, y, C(('gold', 'gold', 'wood')[k], 2) if edge else tone('glass', 2.2 + (1.0 if (x + y) % 7 < 2 else 0), x, y))
+                if edge:
+                    lit = x == 7 - hw or y == 1
+                    col = C(fr, 2 if lit else 0)
+                else:
+                    s_ = (x - y) % 9
+                    col = T(MIRROR, 3.0 if s_ in (0, 1) else 2.0 if s_ == 3 else 1.5 if y < 8 else 1.0, x, y)
+                im.p(x, y, col)
+        if k == 0:
+            for x in (3, 10):
+                im.p(x, 0, BRASS[2])
     elif kind == 'clock':
         if k == 2:                                           # cuckoo clock
-            bx(im, 3, 3, 8, 8, 'wood', 2.2)
             for y in range(0, 4):
-                for x in range(7 - y - 1, 7 + y + 1):
-                    im.p(x, y, C('wood', 1))
-            bx(im, 6, 11, 1, 4, 'gold', 2.4); bx(im, 8, 11, 1, 3, 'gold', 2.4)
-            O.blob(im, 7, 7, 2.5, 2.5, 'white', 2.2, 3.0)
+                for x in range(7 - y - 2, 7 + y + 2):
+                    im.p(x, y, T('wood', 3.0 if x < 7 else 1.5, x, y))
+            cube(im, 3, 4, 8, 0, 8, 'wood', 0, 2.0, 1.0, ftex=vgrain(1, 0.5))
+            ell(im, 7, 7.5, 2.5, 2.5, lambda x, y, d: R('white')[3] if d < 0.6 else R('cream')[1])
+            im.p(7, 1, SOOT[0]); im.p(7, 2, R('orange')[2])  # the cuckoo's door and bird
+            for x, ln in ((5, 4), (8, 3)):
+                vline(im, x, 12, 11 + ln, BRASS[1]); im.p(x, 12 + ln, BRASS[2])
+            for x in (4, 9):
+                im.p(x, 11, R('leaf')[2])
+            im.p(7, 7, SOOT[0]); im.p(7, 6, SOOT[0]); im.p(8, 6, SOOT[0])
         else:
-            O.blob(im, 7, 8, 6, 6, ('gold', 'slate')[k], 1.4, 2.6); O.blob(im, 7, 8, 4.5, 4.5, 'white', 2.4, 3.0)
-        im.p(7, 8, C('dark', 0)); im.p(7, 6 + (k == 2), C('dark', 0)); im.p(8, 8 - (k == 2), C('dark', 0))
+            rim = (BRASS, STEEL)[k]
+            ell(im, 7, 8, 6, 6, lambda x, y, d: (rim[3] if x + y < 14 else rim[1] if x + y < 17 else rim[0]) if d > 0.62 else
+                T('white', 3.0 if x + y < 14 else 2.0, x, y))
+            for a in range(12):
+                ang = a * math.pi / 6
+                im.p(int(round(7 + math.sin(ang) * 3.4 - 0.5)) + 0, int(round(8 - math.cos(ang) * 3.4 - 0.5)) + 0, SOOT[2] if a % 3 else SOOT[0])
+            vline(im, 7, 6, 8, SOOT[0]); hline(im, 7, 9, 8, SOOT[0])
+            im.p(4, 5, R('white')[3])
     elif kind == 'wshelf':
-        bx(im, 1, 11, 28, 2, 'wood', 2.4); im.p(4, 13, C('wood', 1)); im.p(25, 13, C('wood', 1))
+        cube(im, 1, 10, 28, 1, 2, 'wood')
+        for x in (4, 25):
+            im.p(x, 13, R('wood')[1]); im.p(x, 14, R('wood')[0])          # brackets
         for i, x in enumerate(range(3, 26, 4)):
             j = (i + k * 2) % 6
             if j < 2:
-                bx(im, x, 5, 3, 6, CLOTH[(i * 3 + k) % 8], 2.6)
+                books(im, x, x + 2, 10, 6, i + k * 5)
             elif j < 4:
-                O.blob(im, x + 1.5, 8, 2, 2.6, ('white', 'tile', 'blue', 'gold')[(i + k) % 4], 1.6, 3.0)
+                cc = ('white', 'tile', 'blue', BRASS)[(i + k) % 4]
+                ball(im, x + 1.5, 7.5, 2, 2.6, cc, 0.6, 3.0, spec=True)
             else:
-                bx(im, x, 7, 2, 4, 'leaf', 2.4); bx(im, x, 9, 3, 2, 'tile', 2.2)
+                pot(im, x + 1, 9, 4, 3, 'tile')
+                foliage(im, x + 1.5, 5, 2.5, 2.2, i + k, 'leaf', lr=1.4)
     elif kind == 'antlers':
-        bx(im, 5, 9, 4, 5, 'wood', 2.2)
+        for y in range(9, 14):                               # the shield
+            for x in range(4, 10):
+                if y == 13 and x in (4, 9):
+                    continue
+                im.p(x, y, T('wood', 3.0 if x < 6 else 2.0 if x < 8 else 1.0, x, y))
         for sx in (-1, 1):
-            for i in range(6):
-                im.p(7 + sx * (1 + i), 9 - i, C('cream', 2)); im.p(7 + sx * (3 + i // 2), 5 - i // 2 + 2, C('cream', 3))
+            for i in range(7):
+                x, y = 7 + sx * (1 + i), 9 - i + (i * i) // 8
+                im.p(x if sx > 0 else x - 1, y, R('cream')[3] if sx < 0 else R('cream')[2])
+                im.p(x if sx > 0 else x - 1, y + 1, R('cream')[1])
+            for t_ in (2, 4):
+                xx = 7 + sx * (1 + t_) - (1 if sx < 0 else 0)
+                im.p(xx, 9 - t_ - 2, R('cream')[3]); im.p(xx, 9 - t_ - 1, R('cream')[2])
     elif kind == 'fish':
-        bx(im, 0, 3, 14, 10, 'wood', 2.0); O.blob(im, 6, 8, 5, 2.5, ('sea', 'slate', 'orange')[k % 3], 1.6, 3.2); im.p(12, 6, C('sea', 2)); im.p(12, 10, C('sea', 2)); im.p(3, 7, C('dark', 0))
+        cube(im, 0, 3, 14, 0, 10, 'wood', 0, 2.0, 1.0, ftex=grain(2, 0.5))
+        frame(im, 0, 3, 14, 10, 'wood')
+        fr = ('sea', 'slate', 'orange')[k % 3]
+        ball(im, 6, 8, 4.5, 2.2, fr, 0.8, 3.2)
+        im.p(11, 6, C(fr, 2)); im.p(11, 10, C(fr, 1)); im.p(10, 7, C(fr, 1)); im.p(10, 9, C(fr, 0))
+        im.p(3, 7, OUTLINE); im.p(3, 6, R('white')[3])
+        for x in (5, 7):
+            im.p(x, 9, C(fr, 1))                             # scales
     elif kind == 'bigmap':
-        bx(im, 0, 1, 30, 14, 'wood', 2.0); bx(im, 2, 3, 26, 10, 'cream' if k % 2 == 0 else 'sea', 2.6)
-        for x, y, r in ((9, 8, 4), (19, 7, 3), (24, 10, 1.5)):
-            O.blob(im, x, y, r, r * 0.7, 'leaf' if k % 2 else 'sand', 1.8, 3.0)
-        for x in range(4, 26, 3):
-            im.p(x, 5 + (x * 5) % 6, C('red', 2))
-    elif kind == 'poster':
-        bx(im, 1, 1, 12, 14, 'white', 2.9); bx(im, 2, 2, 10, 7, c, 2.4); O.blob(im, 7, 5, 2.5, 2.5, CLOTH[(k + 3) % 8], 2.0, 3.0)
-        for y in (11, 13):
-            for x in range(3, 11):
-                im.p(x, y, C('dark', 1))
-    elif kind == 'hooks':
-        bx(im, 1, 2, 28, 2, 'wood', 2.4)
-        for i, x in enumerate((4, 11, 18, 24)):
-            im.p(x, 4, C('gold', 3))
-            if (i + k) % 3 != 2:
-                bx(im, x - 2, 5, 5, 10, CLOTH[(i * 3 + k) % 8] if (i + k) % 2 else 'slate', 2.3)
-    elif kind == 'tapestry':
-        for y in range(1, 21):
+        sea = k % 2 == 1
+        for y in range(3, 13):
             for x in range(2, 28):
-                edge = x < 4 or x > 25 or y < 3 or y > 18
+                t = 2.5 if (x + y) % 11 else 2.0
+                im.p(x, y, T('sea' if sea else 'cream', t + (0.5 if y < 5 else 0), x, y))
+        for x, y, r in ((9, 8, 4), (19, 7, 3), (24, 10, 1.5)):
+            ell(im, x, y, r, r * 0.7, lambda xx, yy, d: T('leaf' if sea else 'sand', 3.0 if xx < x and yy < y else 2.0 if d < 0.6 else 1.0, xx, yy))
+        for x in range(4, 26, 2):
+            im.p(x, 5 + (x * 5) % 6, R('red')[2])            # a dotted route
+        im.p(23, 4, R('red')[1]); im.p(22, 3, R('red')[2]); im.p(24, 3, R('red')[2])
+        frame(im, 0, 1, 30, 14, 'wood')
+        for x, y in ((3, 4), (26, 11)):
+            im.p(x, y, STEEL[3])                             # pins
+    elif kind == 'poster':
+        for y in range(1, 15):
+            for x in range(1, 13):
+                im.p(x, y, T('white', 3.0 if x < 11 else 2.0, x, y))
+        scene(im, 2, 2, 10, 7, (0, 3, 4, 1)[k % 4], c, k)
+        ball(im, 7, 5, 2.2, 2.2, CLOTH[(k + 3) % 8], 1.0, 3.0)
+        lines(im, 3, 10, 11, R('dark')[1], k); lines(im, 3, 8, 13, R('dark')[2], k + 1)
+        im.p(1, 1, R('white')[1]); im.p(12, 14, R('white')[1])       # curling corners
+        im.p(6, 1, R('red')[2])                              # a pin
+    elif kind == 'hooks':
+        cube(im, 1, 2, 28, 1, 2, 'wood', ftex=grain(1, 0.5))
+        for i, x in enumerate((4, 11, 18, 24)):
+            im.p(x, 5, BRASS[2]); im.p(x, 6, BRASS[0])
+            if (i + k) % 3 != 2:
+                cc = CLOTH[(i * 3 + k) % 8] if (i + k) % 2 else 'slate'
+                for y in range(6, 15):
+                    hw = 1.5 + (y - 6) * 0.25
+                    for xx in range(int(x - hw), int(x + hw) + 1):
+                        d = (xx - x) / hw
+                        t = (3.0 if d < -0.4 else 2.0 if d < 0.4 else 1.0) - (1.0 if xx == x and y > 9 else 0)
+                        im.p(xx, y, T(cc, t, xx, y))
+            else:
+                ell(im, x, 8, 2.5, 2.5, lambda xx, yy, d: R('thatch')[2] if d > 0.5 and xx < x else R('thatch')[0] if d > 0.5 else None)   # a hoop basket
+    elif kind == 'tapestry':
+        for y in range(2, 21):
+            for x in range(2, 28):
+                edge = x < 4 or x > 25 or y < 4 or y > 18
                 d_ = abs((x % 8) - 3.5) + abs((y % 8) - 3.5)
-                im.p(x, y, C('gold', 2) if edge and (x + y) % 2 else tone(c if d_ > 2.5 else CLOTH[(k + 4) % 8], 2.2, x, y))
-        bx(im, 0, 0, 30, 2, 'wood', 2.2)
+                if edge:
+                    col = T(BRASS, 1.0 if (x + y) % 2 else 0.0, x, y) if not (y > 18 and x % 2) else BRASS[1]
+                else:
+                    t = 2.0 + (0.5 if x < 8 else 0) - (0.5 if x > 22 else 0) - (1.0 if (x - 3) % 5 == 0 and y > 6 else 0)
+                    col = T(c if d_ > 2.5 else CLOTH[(k + 4) % 8], t + (1.0 if d_ < 1.2 else 0), x, y)
+                im.p(x, y, col)
+        for x in range(3, 28, 2):
+            im.p(x, 21, BRASS[1])                            # tassels
+        cyl(im, 0, 0, 30, 2, 'wood', 0.6, 2.8)
     elif kind == 'plate':
-        O.blob(im, 7, 8, 5.5, 5.5, 'white', 2.2, 3.0); O.blob(im, 7, 8, 3, 3, c, 2.0, 3.0); im.p(7, 8, C('white', 3))
+        ell(im, 7, 8, 6, 6, lambda x, y, d: T('white', 3.0 if x + y < 14 else 2.0 if d < 0.95 or x + y < 17 else 1.0, x, y) if d > 0.55 else
+            T(c, 3.0 if x + y < 14 else 2.0, x, y) if d > 0.2 else R('white')[3])
+        for a in range(8):
+            ang = a * math.pi / 4
+            im.p(int(round(7 + math.cos(ang) * 4.2 - 0.5)), int(round(8 + math.sin(ang) * 4.2 - 0.5)), C(c, 1))
+        im.p(4, 4, R('white')[3])
     elif kind == 'sconce':
-        bx(im, 6, 8, 2, 6, 'gold', 2.2); bx(im, 4, 12, 6, 2, 'gold', 2.6)
+        cube(im, 5, 8, 4, 0, 7, BRASS, 0, 2.0, 1.0)
+        hline(im, 3, 10, 12, BRASS[2]); hline(im, 3, 10, 13, BRASS[0])
         if k == 0:
-            bx(im, 6, 5, 2, 3, 'white', 2.8); im.p(6, 3, C('lava', 3)); im.p(7, 4, C('lava', 2)); im.p(6, 4, C('yellow', 3))
+            cyl(im, 6, 5, 2, 4, 'white', 1.0, 3.0, bot=False)
+            im.p(6, 3, RAMP['yellow'][3]); im.p(6, 4, C('lava', 2)); im.p(7, 4, RAMP['yellow'][2]); im.p(6, 2, RAMP['yellow'][2])
         else:
-            slab(im, 3, 3, 8, 2, 4, ('yellow', 'cream', 'orange')[k % 3], tt=3.4, ft=2.9)
+            sh = RAMP['yellow'] if k % 3 == 0 else R(('yellow', 'cream', 'orange')[k % 3])
+            for y in range(2, 8):
+                hw = 2 + (y - 2) * 0.4
+                for x in range(int(7 - hw), int(7 + hw) + 1):
+                    d = (x - 7) / hw
+                    im.p(x, y, T(sh, 3.0 if d < -0.3 else 2.0 if d < 0.5 else 1.0, x, y))
+            hline(im, 5, 9, 8, RAMP['yellow'][3])
     elif kind == 'cross':
-        bx(im, 6, 1, 2, 14, 'gold' if k else 'wood', 2.4); bx(im, 3, 4, 8, 2, 'gold' if k else 'wood', 2.6)
+        r_ = BRASS if k else R('wood')
+        for (x0, y0, ww, hh) in ((6, 1, 2, 14), (3, 4, 8, 2)):
+            for y in range(y0, y0 + hh):
+                for x in range(x0, x0 + ww):
+                    im.p(x, y, r_[3] if (x == x0 or y == y0) and not (x == x0 + ww - 1 and ww > 2) else r_[1] if x < x0 + ww - 1 else r_[0])
+        im.p(6, 5, r_[2]); im.p(7, 4, r_[3] if k else r_[2])
     elif kind == 'anchor':
-        bx(im, 6, 2, 2, 11, 'slate', 2.4); bx(im, 4, 4, 6, 1, 'slate', 2.8); O.blob(im, 7, 2, 1.5, 1.5, 'slate', 2.0, 3.0)
-        for i in range(4):
-            im.p(3 + i, 13 - i // 2, C('slate', 2)); im.p(10 - i, 13 - i // 2, C('slate', 1))
+        vline(im, 6, 3, 12, STEEL[2]); vline(im, 7, 3, 12, STEEL[0])
+        hline(im, 4, 9, 5, STEEL[3]); hline(im, 4, 9, 6, STEEL[1])
+        ell(im, 6.5, 2, 1.6, 1.6, lambda x, y, d: STEEL[3] if d > 0.3 and x < 7 else STEEL[0] if d > 0.3 else None)
+        for i in range(5):
+            im.p(2 + i, 9 + i // 2 + (i > 2), STEEL[3] if i < 2 else STEEL[2]); im.p(11 - i, 9 + i // 2 + (i > 2), STEEL[1])
+        im.p(2, 8, STEEL[3]); im.p(11, 8, STEEL[1])
+        for i in range(6):                                   # a rope wound round the shank
+            im.p(5 + (i % 2) * 3, 7 + i, R('thatch')[3 if i % 2 == 0 else 1])
     elif kind == 'buoy':
-        O.blob(im, 7, 8, 6, 6, 'white', 2.0, 3.0); O.blob(im, 7, 8, 3, 3, 'dark', 0.0, 0.4)
-        for x, y in ((2, 8), (11, 8), (7, 3), (7, 12)):
-            bx(im, x - (x == 7), y - (x != 7), 2 + (x == 7), 2 + (x != 7), 'red', 2.4)
+        ell(im, 7, 8, 6.2, 6.2, lambda x, y, d: (T('white', 3.0 if x + y < 14 else 2.0 if x + y < 18 else 1.0, x, y) if (abs(x - 6.5) > 2 and abs(y - 7.5) > 2) or True else None) if d > 0.35 else None)
+        for x, y, ww, hh in ((0, 6, 3, 4), (11, 6, 3, 4), (5, 1, 4, 3), (5, 12, 4, 3)):
+            for yy in range(y, y + hh):
+                for xx in range(x, x + ww):
+                    dx, dy = (xx + 0.5 - 7) / 6.2, (yy + 0.5 - 8) / 6.2
+                    if 0.35 < dx * dx + dy * dy <= 1:
+                        im.p(xx, yy, T('red', 3.0 if xx + yy < 14 else 2.0 if xx + yy < 18 else 1.0, xx, yy))
+        for a in range(14):
+            ang = a * math.pi / 7
+            im.p(int(round(7 + math.cos(ang) * 5.2 - 0.5)), int(round(8 + math.sin(ang) * 5.2 - 0.5)), R('cream')[1] if a % 2 else None)
     elif kind == 'wheel':
-        O.blob(im, 7, 8, 5.5, 5.5, 'wood', 1.4, 2.8); O.blob(im, 7, 8, 3.5, 3.5, 'dark', 0.2, 0.6); O.blob(im, 7, 8, 1.2, 1.2, 'gold', 2.0, 3.0)
         for dx, dy in ((0, -7), (0, 7), (-7, 0), (7, 0), (-5, -5), (5, 5), (-5, 5), (5, -5)):
-            im.p(7 + dx * 6 // 7, 8 + dy * 6 // 7, C('wood', 3))
-            im.p(7 + dx // 2, 8 + dy // 2, C('wood', 2))
+            for s_ in (0.55, 0.8, 1.0):
+                im.p(int(round(7 + dx * s_)), int(round(8 + dy * s_)), R('wood')[3 if dx + dy < 0 else 1])
+        ell(im, 7, 8, 5, 5, lambda x, y, d: R('wood')[2] if d > 0.62 and x + y < 15 else R('wood')[0] if d > 0.62 else None)
+        for dx, dy in ((0, -1), (0, 1), (-1, 0), (1, 0), (-1, -1), (1, 1), (-1, 1), (1, -1)):
+            for s_ in (1, 2, 3):
+                im.p(7 + dx * s_, 8 + dy * s_, R('wood')[2] if dx + dy <= 0 else R('wood')[1])
+        ball(im, 7.5, 8.5, 1.4, 1.4, BRASS, 0.6, 3.0)
     elif kind == 'calendar':
-        bx(im, 2, 1, 10, 14, 'white', 2.9); bx(im, 2, 1, 10, 4, 'red', 2.4)
+        for y in range(1, 15):
+            for x in range(2, 12):
+                im.p(x, y, T('white', 3.0 if x < 10 else 2.0, x, y))
+        for y in range(1, 5):
+            for x in range(2, 12):
+                im.p(x, y, T('red', 2.0 if y > 1 else 3.0, x, y) if x < 11 else R('red')[0])
+        hline(im, 4, 9, 3, R('white')[3])
         for y in range(7, 14, 2):
-            for x in range(4, 11, 2):
-                im.p(x, y, C('dark', 1))
+            for x in range(3, 11, 2):
+                im.p(x, y, R('dark')[2] if (x, y) != (7, 9) else R('red')[2])
+        hline(im, 2, 11, 14, R('white')[0])
+        im.p(6, 0, STEEL[2]); im.p(7, 0, STEEL[0])
     elif kind == 'diploma':
-        bx(im, 0, 3, 14, 10, ('wood', 'gold')[k % 2], 2.0); bx(im, 2, 5, 10, 6, 'cream', 2.9); im.p(10, 9, C('red', 2)); im.p(10, 10, C('red', 1))
-        for x in range(3, 9):
-            im.p(x, 7, C('dark', 1))
+        for y in range(5, 11):
+            for x in range(2, 12):
+                im.p(x, y, T('cream', 3.0 if x < 10 else 2.5, x, y))
+        lines(im, 4, 9, 6, R('dark')[1], k); lines(im, 3, 8, 8, R('dark')[3], k + 2)
+        ball(im, 10, 9, 1.3, 1.3, 'red', 1.0, 3.0); im.p(10, 10, R('red')[0]); im.p(11, 11, R('red')[1])
+        frame(im, 0, 3, 14, 10, ('wood', BRASS)[k % 2])
     elif kind == 'pans':
-        bx(im, 1, 2, 28, 2, 'slate', 2.2)
+        cube(im, 1, 2, 28, 0, 2, STEEL, 0, 2.0, 1.0)
         for i, x in enumerate((5, 12, 19, 25)):
-            O.blob(im, x, 9, 3 - i % 2, 3 - i % 2, ('slate', 'gold', 'dark', 'gold')[(i + k) % 4], 1.4, 3.0); bx(im, x, 4, 1, 3, 'dark', 1.6)
+            rad = 3 - i % 2
+            mat = (STEEL, 'tile', IRON, 'tile')[(i + k) % 4]
+            vline(im, x, 4, 9 - rad, R('dark')[2])
+            ell(im, x, 9, rad + 0.5, rad + 0.5, lambda xx, yy, d: T(mat, 3.0 if d > 0.6 and xx + yy < x + 9 else 1.0 if d > 0.6 else 2.0 if xx + yy < x + 9 else 1.5, xx, yy))
+            im.p(x - rad + 1, 9 - rad + 1, C(mat, 3))
+        for x in (8, 22):                                    # ladles
+            vline(im, x, 4, 10, STEEL[2]); ell(im, x, 11.5, 1.5, 1.2, lambda xx, yy, d: STEEL[3] if yy < 12 else STEEL[0])
     elif kind == 'herbs':
-        bx(im, 1, 2, 12, 1, 'wood', 2.2)
-        for i, x in enumerate((3, 6, 9)):
-            O.blob(im, x + 0.5, 8, 1.5, 4.5, ('leaf', 'thatch', 'purple', 'white')[(i + k) % 4], 1.4, 3.0)
+        cube(im, 1, 2, 12, 0, 1, 'wood', 0, 2.0, 2.0)
+        for i, x in enumerate((3, 7, 10)):
+            hc = ('leaf', 'thatch', 'purple', 'white')[(i + k) % 4]
+            hline(im, x - 1, x + 1, 3, R('cream')[1])
+            for y in range(4, 13):
+                hw = 0.5 + (y - 4) * 0.22
+                for xx in range(int(x - hw), int(x + hw) + 1):
+                    d = (xx - x) / max(0.5, hw)
+                    t = 3.0 if d < -0.3 else 2.0 if d < 0.4 else 1.0
+                    if (xx + y) % 3 == 0:
+                        t -= 1.0
+                    im.p(xx, y, T(hc, t, xx, y))
     elif kind == 'horseshoe':
-        for a in range(10):
-            t_ = math.pi * (0.1 + a * 0.2)
-            im.p(int(7 + 4.5 * math.cos(t_)), int(7 - 5 * math.sin(t_)) + 2, C('slate', 3)); im.p(int(7 + 3.5 * math.cos(t_)), int(7 - 4 * math.sin(t_)) + 2, C('slate', 1))
+        for a in range(17):                                  # a U, open at the top (for luck), on a nail
+            t_ = math.pi * a / 16
+            for rr, lit in ((4.5, True), (3.5, False)):
+                x, y = int(round(7 + rr * math.cos(t_) - 0.5)), int(round(7 + rr * math.sin(t_) * 1.1))
+                im.p(x, y, (STEEL[3] if x < 7 else STEEL[2]) if lit else (STEEL[1] if x < 7 else STEEL[0]))
+        for x, xi in ((2, 3), (11, 10)):
+            for y in range(3, 8):
+                im.p(x, y, STEEL[3] if x < 7 else STEEL[1]); im.p(xi, y, STEEL[1] if x < 7 else STEEL[0])
+        for x, y in ((2, 5), (11, 5), (4, 11), (9, 11)):
+            im.p(x, y, SOOT[0])                              # nail holes
+        im.p(7, 1, IRON[2]); im.p(7, 2, IRON[0])
     elif kind == 'embroidery':
-        O.blob(im, 7, 8, 6, 6, 'thatch', 1.6, 2.6); O.blob(im, 7, 8, 4.5, 4.5, 'white', 2.6, 3.0); O.blob(im, 7, 8, 2, 2, c, 2.0, 3.0); im.p(7, 11, C('leaf', 2))
+        ell(im, 7, 8, 6, 6, lambda x, y, d: (R('thatch')[3] if x + y < 15 else R('thatch')[1]) if d > 0.7 else
+            T('white', 3.0 if x + y < 15 else 2.5, x, y))
+        for a in range(6):                                   # a stitched flower
+            ang = a * math.pi / 3
+            ball(im, 7 + math.cos(ang) * 2, 8 + math.sin(ang) * 2, 1.2, 1.2, c, 1.0, 3.0)
+        im.p(7, 8, YEL[2]); im.p(7, 12, R('leaf')[2]); im.p(6, 11, R('leaf')[3]); im.p(8, 12, R('leaf')[1])
+        im.p(1, 7, BRASS[2]); im.p(1, 8, BRASS[0])
     elif kind == 'butterflies':
-        bx(im, 0, 1, 30, 14, 'wood', 2.0); bx(im, 2, 3, 26, 10, 'cream', 2.8)
+        for y in range(3, 13):
+            for x in range(2, 28):
+                im.p(x, y, T('cream', 3.0 if (x + y) % 13 else 2.5, x, y))
         for i, x in enumerate(range(5, 26, 5)):
             for y in (5, 9):
                 cc = CLOTH[(i * 3 + y + k) % 8]
-                im.p(x, y + 1, C('dark', 0)); im.p(x - 1, y, C(cc, 3)); im.p(x + 1, y, C(cc, 3)); im.p(x - 1, y + 1, C(cc, 2)); im.p(x + 1, y + 1, C(cc, 2))
+                im.p(x, y, R('dark')[0]); im.p(x, y + 1, R('dark')[0])
+                im.p(x - 1, y, C(cc, 3)); im.p(x - 2, y, C(cc, 2)); im.p(x + 1, y, C(cc, 2)); im.p(x + 2, y, C(cc, 1))
+                im.p(x - 1, y + 1, C(cc, 2)); im.p(x + 1, y + 1, C(cc, 1))
+                im.p(x - 2, y - 1, C(cc, 2)); im.p(x + 2, y - 1, C(cc, 1))
+        frame(im, 0, 1, 30, 14, 'wood')
     elif kind == 'board':                                    # school blackboard / tariff board / hymn board
-        bx(im, 0, 1, 30, 14, 'wood', 2.2); bx(im, 2, 3, 26, 10, ('pine', 'dark', 'slate')[k % 3], 1.4)
+        bd = ('pine', SOOT, 'slate')[k % 3]
+        for y in range(3, 13):
+            for x in range(2, 28):
+                t = 1.5 if (x - y) % 9 in (0, 1) else 1.0
+                im.p(x, y, T(bd, t + (0.5 if y < 5 else 0), x, y))
         for y in (5, 8, 11)[: 2 + k % 2]:
-            for x in range(4, 20 + (y * 3) % 6):
-                if (x * 7 + y) % 5:
-                    im.p(x, y, C('white', 3))
+            lines(im, 4, 19 + (y * 3) % 6, y, R('white')[3], y + k)
+        frame(im, 0, 1, 30, 14, 'wood')
+        cube(im, 3, 13, 24, 1, 1, 'wood')
+        im.p(8, 13, R('white')[3]); im.p(9, 13, R('white')[2])          # chalk
     elif kind == 'keys':
-        bx(im, 1, 3, 12, 9, 'wood', 2.2)
-        for x in range(3, 12, 3):
-            im.p(x, 5, C('gold', 3)); im.p(x, 6, C('gold', 2)); im.p(x, 7, C('gold', 2)); im.p(x + 1, 8, C('gold', 1))
+        cube(im, 1, 3, 12, 0, 9, 'wood', 0, 2.0, 1.0, ftex=grain(3, 0.5))
+        frame(im, 1, 3, 12, 9, 'wood')
+        for i, x in enumerate(range(4, 11, 3)):
+            kc = (BRASS, STEEL, BRASS)[i]
+            im.p(x, 5, kc[2]); im.p(x, 6, kc[3]); im.p(x + 1, 6, kc[1]); im.p(x, 7, kc[2]); im.p(x, 8, kc[1]); im.p(x + 1, 9, kc[0]); im.p(x, 9, kc[1])
     elif kind == 'barometer':
-        bx(im, 5, 1, 4, 14, 'wood', 2.2); O.blob(im, 7, 10, 3.5, 3.5, 'white', 2.4, 3.0); im.p(7, 10, C('dark', 0)); im.p(8, 9, C('red', 2)); bx(im, 6, 3, 2, 4, 'glass', 2.6)
+        for y in range(1, 15):
+            hw = 2.2 if y < 7 else 3.5
+            for x in range(int(7 - hw), int(7 + hw) + 1):
+                d = (x - 7) / hw
+                im.p(x, y, T('wood', 3.0 if d < -0.5 else 2.0 if d < 0.5 else 1.0, x, y))
+        ell(im, 7, 10, 3, 3, lambda x, y, d: (BRASS[2] if x + y < 17 else BRASS[0]) if d > 0.6 else T('white', 3.0 if x + y < 17 else 2.0, x, y))
+        im.p(7, 10, SOOT[0]); im.p(8, 9, R('red')[2]); im.p(9, 8, R('red')[1])
+        vline(im, 7, 2, 6, MIRROR[2]); vline(im, 7, 4, 6, R('red')[2])
     return im
 
 
@@ -2297,20 +2890,32 @@ def window(kind, k=0):
     w = 30 if kind in ('bay', 'shopfront') else 16
     im = Img(w, 16)
     c = CLOTH[k % 8]
-    gl = lambda x, y: tone('glass', 1.4 + (1.4 if (x + y) % 16 < 7 else 0), x, y)
+    G = RAMP['glass']
+
+    def gl(x, y, x0=0, y0=0):
+        """Glass: lighter towards the top, two thin diagonal reflections, a dither band between the tones."""
+        s_ = (x - x0) + (y - y0)
+        if s_ in (3, 4) or s_ == 7:
+            return G[3]
+        v = (y - y0)
+        return T(G, 2.0 if v < 3 else 1.5 if v < 5 else 1.0, x, y)
+    WF = R('white')
     if kind == 'porthole':
-        O.blob(im, 8, 9, 5.5, 5.5, 'gold', 1.6, 2.8)
-        for y in range(5, 14):
-            for x in range(4, 13):
-                if (x - 8) ** 2 + (y - 9) ** 2 <= 12:
-                    im.p(x, y, gl(x, y))
+        ell(im, 8, 8.5, 6.5, 6.5, lambda x, y, d: (BRASS[2] if x + y < 16 else BRASS[1] if x + y < 19 else BRASS[0]) if d > 0.55 else gl(x, y, 4, 4))
+        for a in range(8):
+            ang = a * math.pi / 4 + 0.4
+            im.p(int(round(8 + math.cos(ang) * 5.5 - 0.5)), int(round(8.5 + math.sin(ang) * 5.5 - 0.5)), BRASS[3] if a < 5 else BRASS[0])   # bolts
     elif kind == 'slit':
-        bx(im, 3, 9, 10, 5, 'cobble', 1.8)
+        for y in range(8, 15):
+            for x in range(2, 14):
+                im.p(x, y, T('cobble', 3.0 if y == 8 or x == 2 else 1.0 if y == 14 or x == 13 else 2.0, x, y))
         for y in range(10, 13):
             for x in range(4, 12):
-                im.p(x, y, gl(x, y) if x % 3 else C('dark', 1))
+                im.p(x, y, gl(x, y, 4, 10) if x % 3 else IRON[1])
+        hline(im, 4, 11, 13, R('cobble')[0])
     else:
-        x0, x1, y0, y1 = (2, w - 3, 3, 14) if kind != 'tall' else (4, 11, 1, 15)
+        x0, x1, y0, y1 = (2, w - 3, 2, 13) if kind != 'tall' else (4, 11, 0, 14)
+        fr = WF if kind not in ('lattice', 'stained') else IRON
         for y in range(y0, y1 + 1):
             for x in range(x0, x1 + 1):
                 if kind == 'arch' and y < y0 + 4 and (x - (x0 + x1) / 2.0) ** 2 > ((x1 - x0) / 2.0 + 0.5) ** 2 - ((y0 + 4 - y) * 1.6) ** 2:
@@ -2325,32 +2930,70 @@ def window(kind, k=0):
                     bar = x == (x0 + x1) // 2 or (y - y0) % 5 == 4
                 elif kind == 'blinds':
                     bar = y % 2 == 0
-                col = C('white' if kind not in ('lattice', 'stained') else 'slate', 3 if not edge else 2) if (edge or bar) else gl(x, y)
+                if edge or bar:
+                    lit = (x == x0 or y == y0) if edge else False
+                    col = fr[3] if lit else fr[1] if (x == x1 or y == y1) else fr[2]
+                    if bar and not edge:
+                        col = fr[2] if kind != 'lattice' else IRON[2]
+                else:
+                    col = gl(x, y, x0, y0)
                 if kind == 'stained' and not edge:
                     seg = ((x - x0) // 3 + (y - y0) // 3 * 2 + k)
-                    col = C('dark', 0) if (x - x0) % 3 == 0 or (y - y0) % 3 == 0 else C(('red', 'blue', 'yellow', 'teal', 'purple', 'orange')[seg % 6], 3)
+                    lead = (x - x0) % 3 == 0 or (y - y0) % 3 == 0
+                    sc = ('red', 'blue', 'yellow', 'teal', 'purple', 'orange')[seg % 6]
+                    col = SOOT[1] if lead else (RAMP[sc][3] if (x - x0) % 3 == 1 and (y - y0) % 3 == 1 else RAMP[sc][2])
                 if kind == 'blinds' and bar and not edge:
-                    col = C('cream', 2)
+                    col = R('cream')[3] if x < x1 - 2 else R('cream')[2]
+                if kind == 'blinds' and not bar and not edge:
+                    col = R('cream')[1] if y > y0 + 6 else col
                 im.p(x, y, col)
+        if kind not in ('box', 'shopfront', 'bay'):           # the sill
+            cube(im, x0 - 1, y1 + 1, x1 - x0 + 3, 1, 1, 'white' if kind not in ('lattice', 'stained') else 'cobble', 3.0, 1.5, 1.5)
         if kind == 'curtain':
             for y in range(y0, y1 + 1):
                 for x in (x0, x0 + 1, x0 + 2, x1 - 2, x1 - 1, x1):
-                    if not (y > y1 - 4 and x in (x0 + 2, x1 - 2)):
-                        im.p(x, y, C(c, 3 if x % 2 else 2))
-            bx(im, x0 - 1, y0 - 1, x1 - x0 + 3, 1, 'wood', 2.4)
+                    tied = y > y1 - 5 and x in (x0 + 2, x1 - 2)
+                    if tied:
+                        continue
+                    ph = (x - x0) if x < x0 + 3 else (x1 - x)
+                    t = (3.0, 2.0, 1.0)[ph] if x < x0 + 3 else (2.0, 1.5, 1.0)[ph]
+                    im.p(x, y, T(c, t, x, y))
+                if y == y1 - 5:
+                    im.p(x0 + 1, y, BRASS[2]); im.p(x1 - 1, y, BRASS[1])     # tie-backs
+            cube(im, x0 - 1, y0 - 2, x1 - x0 + 3, 0, 2, 'wood', 0, 2.0, 1.0)
+            for x in range(x0 + 3, x1 - 2):                  # a valance
+                im.p(x, y0, T(c, 2.0 if x % 3 else 1.0, x, y0)); im.p(x, y0 + 1, T(c, 1.0, x, y0 + 1) if x % 3 == 1 else None)
         elif kind == 'shutter':
             for sx in (x0 - 2, x1 + 1):
                 for y in range(y0, y1 + 1):
-                    im.p(sx, y, C(c, 2 + y % 2)); im.p(sx + 1, y, C(c, 1 + y % 2))
+                    louver = (y - y0) % 2 == 0
+                    im.p(sx, y, T(c, 3.0 if louver else 1.0, sx, y)); im.p(sx + 1, y, T(c, 2.0 if louver else 0.0, sx + 1, y))
+                im.p(sx + (1 if sx < x0 else 0), (y0 + y1) // 2, IRON[2])
         elif kind == 'box':
-            bx(im, x0 - 1, y1, x1 - x0 + 3, 2, 'tile', 2.2)
-            for x in range(x0, x1 + 1, 2):
-                im.p(x, y1 - 1, C(c, 3)); im.p(x + 1, y1 - 1, C('leaf', 2))
+            cube(im, x0 - 1, y1, x1 - x0 + 3, 1, 2, 'tile', 3.0, 2.0, 1.0)
+            for x in range(x0, x1 + 1):
+                ph = (x * 5 + k) % 4
+                im.p(x, y1 - 1, R('leaf')[2] if ph else C(c, 3))
+                if ph == 0:
+                    im.p(x, y1 - 2, C(c, 2)); im.p(x + 1, y1 - 1, C(c, 1))
+                elif ph == 2:
+                    im.p(x, y1 - 2, R('leaf')[3])
+                im.p(x, y1, R('leaf')[1] if x % 2 else R('leaf')[0])
         elif kind == 'shopfront':
-            for i, x in enumerate(range(5, 26, 5)):
-                O.blob(im, x, 11, 1.8, 1.8, CLOTH[(i * 3 + k) % 8], 2.0, 3.0)
-            for x in range(1, 29):
-                im.p(x, 2, C(c, 3 if (x // 3) % 2 else 1)); im.p(x, 1, C(c, 2))
+            for i, x in enumerate(range(5, 26, 5)):          # wares in the window
+                ball(im, x, 11, 1.8, 1.8, CLOTH[(i * 3 + k) % 8], 1.0, 3.0)
+            hline(im, 2, 27, 13, R('wood')[2])
+            for x in range(1, 29):                           # a striped awning
+                st = (x // 3) % 2
+                im.p(x, 0, C(c, 2) if st else R('white')[3])
+                im.p(x, 1, C(c, 1) if st else R('white')[2])
+                if x % 3 != 2:
+                    im.p(x, 2, C(c, 0) if st else R('white')[1])
+            cube(im, 1, 14, 28, 1, 1, 'wood')
+        elif kind == 'bay':
+            cube(im, 1, 14, 28, 1, 1, 'white')
+            for x in (x0 + 7, x1 - 7):
+                vline(im, x, y0, y1, WF[1])
     return im
 
 
@@ -2360,44 +3003,115 @@ def rug(kind, col, size=1):
             'fur': (30, 22), 'mat': (30, 10), 'stripe': (62, 30), 'check': (46, 30), 'oval': (46, 26)}[kind]
     im = Img(w, h)
     c2 = CLOTH[(CLOTH.index(col) + 3) % 8] if col in CLOTH else 'cream'
+    CR = R('cream')
     for y in range(h):
         for x in range(w):
             edge = min(x, y, w - 1 - x, h - 1 - y)
             nx, ny = (x - w / 2.0 + 0.5) / (w / 2.0), (y - h / 2.0 + 0.5) / (h / 2.0)
             r2 = nx * nx + ny * ny
+            weave = 0.5 if (x + 2 * y) % 4 == 0 else 0       # a woven texture, half a tone
             c = None
             if kind in ('runner', 'runnerv'):
                 u = x if kind == 'runner' else y
-                c = C('cream', 2) if edge < 1 else C(col, 0) if edge < 2 else tone(col if abs((u % 12) - 6) + abs((y if kind == 'runner' else x) - (h if kind == 'runner' else w) // 2) > 4 else c2, 2.2, x, y)
-                if (u < 2 or u > (w if kind == 'runner' else h) - 3) and (x + y) % 2:
-                    c = None
+                v = y if kind == 'runner' else x
+                L = w if kind == 'runner' else h
+                S = h if kind == 'runner' else w
+                if u < 2 or u > L - 3:                       # fringes on the short ends
+                    c = CR[3] if v % 2 == 0 and 1 <= v < S - 1 else None
+                    if c and (u in (0, L - 1)) and v % 4 == 0:
+                        c = None
+                elif edge < 3 or min(u - 2, L - 3 - u) < 1:
+                    c = CR[2] if edge < 1 or min(u - 2, L - 3 - u) < 1 else C(col, 0)
+                elif edge == 3:
+                    c = T(col, 1.5, x, y)                    # the field fades into the border
+                else:
+                    dm = abs((u % 12) - 6) + abs(v - S // 2)
+                    if dm <= 2:
+                        c = T(c2, 3.0, x, y)
+                    elif dm <= 4:
+                        c = T(c2, 2.0 - weave, x, y)
+                    elif dm == 5:
+                        c = T(col, 1.5, x, y)
+                    else:
+                        c = T(col, 2.0 - weave, x, y)
             elif kind in ('round', 'oval'):
                 if r2 <= 1:
-                    ring = int(math.sqrt(r2) * (4 if kind == 'round' else 6))
-                    c = tone((col, c2, col, 'cream', col, c2)[ring % 6], 2.2 + (0.4 if ring % 2 else 0), x, y)
+                    rr = math.sqrt(r2) * (4 if kind == 'round' else 6)
+                    ring = int(rr)
+                    f = rr - ring
+                    base = (col, c2, col, 'cream', col, c2)[ring % 6]
+                    t = 2.0 + (0.5 if ring % 2 else 0) - weave
+                    if f > 0.8:
+                        t -= 1.0                             # a seam between the braided rings
+                    if r2 > 0.86:
+                        t = 1.0 if (x + y) % 2 else 1.5
+                    c = T(base, t, x, y)
             elif kind == 'persian':
                 if edge < 1:
-                    c = C('cream', 2) if (x + y) % 2 else None
+                    c = CR[3] if (x + y) % 2 and (x < 1 or x > w - 2) else CR[2] if (x < 1 or x > w - 2) else C(col, 0)
+                    if (x < 1 or x > w - 2) and y % 3 == 0:
+                        c = None                             # fringes on the short sides
                 elif edge < 3:
-                    c = C(col, 0)
+                    c = T(col, 1.0 if edge == 1 else 0.0, x, y)
                 elif edge < 6:
-                    c = C('gold', 2) if (x + y) % 4 < 2 else C(c2, 2)
+                    c = BRASS[2] if (x + y) % 4 < 2 else T(c2, 2.0, x, y)
+                    if edge == 5:
+                        c = T(c2, 1.0, x, y)
                 else:
                     med = abs(nx) * 1.4 + abs(ny) * 1.4
-                    c = tone(c2 if med < 0.5 else 'cream' if med < 0.62 else col, 2.0 + (0.6 if (x // 3 + y // 3) % 2 and med > 0.62 else 0), x, y)
+                    if med < 0.42:
+                        c = T(c2, 3.0 - med * 2, x, y)
+                    elif med < 0.5:
+                        c = T(c2, 1.5, x, y)
+                    elif med < 0.62:
+                        c = T('cream', 2.5 - weave, x, y)
+                    else:
+                        c = T(col, 2.0 + (0.5 if (x // 3 + y // 3) % 2 else 0) - weave, x, y)
+                        if (x - 6) % 8 == 0 and (y - 6) % 6 == 0:
+                            c = CR[3]                        # little guls in the field
             elif kind == 'patch':
-                c = tone(CLOTH[((x // 8) * 3 + (y // 8) * 5 + CLOTH.index(col)) % 8], 2.3 - (0.8 if x % 8 == 0 or y % 8 == 0 else 0), x, y)
+                pc = CLOTH[((x // 8) * 3 + (y // 8) * 5 + CLOTH.index(col)) % 8]
+                t = 2.0 - weave + (0.5 if (x % 8) < 1 or (y % 8) < 1 else 0)
+                if x % 8 == 7 or y % 8 == 7:
+                    t = 1.0 if (x + y) % 2 else 0.0          # stitched seams
+                c = T(pc, t, x, y)
+                if edge < 1:
+                    c = C(col, 0)
             elif kind == 'fur':
-                if r2 <= 1 + 0.25 * math.sin(math.atan2(ny, nx) * 4) and not (abs(nx) < 0.25 and ny > 0.75):
-                    c = tone(col, 2.0 + (0.8 if (x * 7 + y * 3) % 5 == 0 else 0) + (0.6 if col == 'white' and ((x // 6 + y // 5) % 3 == 0) and False else 0), x, y)
+                ang = math.atan2(ny, nx)
+                lim = 1 + 0.18 * math.sin(ang * 5) + 0.08 * math.sin(ang * 13)
+                if r2 <= lim and not (abs(nx) < 0.22 and ny > 0.78):
+                    t = 2.0 + (1.0 if (x * 7 + y * 3) % 5 == 0 else 0) - (1.0 if (x * 3 + y * 5) % 7 == 0 else 0)
+                    if r2 > lim - 0.15:
+                        t -= 0.5
+                    c = T(col, t, x, y)
                     if col == 'white' and ((x // 7) * 3 + (y // 6)) % 4 == 0 and r2 < 0.7:
-                        c = tone('dark', 1.6, x, y)
+                        c = T(SOOT, 2.5, x, y)
             elif kind == 'mat':
-                c = C('wood', 0) if edge < 1 else tone(col, 1.6 + (0.8 if y % 3 == 0 else 0), x, y)
+                if x < 1 or x > w - 2:
+                    c = CR[2] if y % 2 else None
+                elif edge < 1:
+                    c = C('wood', 0)
+                else:
+                    c = T(col, (2.0 if y % 3 else 1.0) + (0.5 if (x + y) % 6 == 0 else 0), x, y)
             elif kind == 'stripe':
-                c = tone((col, 'cream', c2, 'cream')[(y // 4) % 4], 2.3, x, y) if 2 <= x < w - 2 or (x + y) % 2 else None
+                if 2 <= x < w - 2:
+                    sc = (col, 'cream', c2, 'cream')[(y // 4) % 4]
+                    t = 2.0 - weave + (0.5 if y % 4 == 0 else 0) - (0.5 if y % 4 == 3 else 0)
+                    c = T(sc, t, x, y)
+                else:
+                    c = CR[3] if (x + y) % 2 else None
             elif kind == 'check':
-                c = C(col, 0) if edge < 1 else tone(col if ((x // 6) + (y // 6)) % 2 else 'cream', 2.4, x, y)
+                if edge < 1:
+                    c = C(col, 0)
+                else:
+                    a_, b_ = (x // 6) % 2, (y // 6) % 2
+                    if a_ and b_:
+                        c = T(col, 1.5 - weave, x, y)
+                    elif a_ or b_:
+                        c = T(col, 2.5 - weave, x, y)
+                    else:
+                        c = T('cream', 2.5 - weave, x, y)
             if c:
                 im.p(x, y, c)
     return im
