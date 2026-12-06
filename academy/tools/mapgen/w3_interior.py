@@ -15,9 +15,7 @@ in the shade tone of the material, a selective outline (the material's darkest t
 outline on the shaded bottom/right rim). Only `glass` is window glass (mirrors and display cases use MIRROR), and the
 glowing ramps (yellow, lava, gold[2:], orange[3]) are kept for flames, lamps and screens; brass uses BRASS."""
 import math
-from pal import RAMP, OUTLINE, tone, Img
-import objects as O
-from interior import slab
+from pal import RAMP, OUTLINE, Img
 
 NAMES = set()
 CAT = {}                                                     # family -> [names] (rooms.py chooses from these)
@@ -30,6 +28,7 @@ _out = []
 BRASS = [RAMP['gold'][0], RAMP['gold'][1], RAMP['thatch'][3], RAMP['sand'][3]]          # brass that does not glow at night
 MIRROR = [RAMP['slate'][2], RAMP['sea'][1], RAMP['sea'][3], RAMP['foam'][1]]            # mirror and display glass (not a window)
 YEL = [RAMP['thatch'][1], RAMP['thatch'][2], RAMP['thatch'][3], RAMP['sand'][3]]        # yellow cloth and paint that does not glow
+ORG = [RAMP['orange'][0], RAMP['orange'][1], RAMP['orange'][2], RAMP['tile'][3]]       # orange without the glowing top tone
 STEEL = [RAMP['slate'][1], RAMP['slate'][3], RAMP['white'][0], RAMP['white'][2]]        # polished metal (pans, chrome)
 IRON = [RAMP['dark'][1], RAMP['slate'][0], RAMP['slate'][1], RAMP['slate'][2]]          # cast iron
 FLAME = [RAMP['lava'][1], RAMP['lava'][2], RAMP['yellow'][2], RAMP['yellow'][3]]        # fire (glows)
@@ -37,14 +36,19 @@ WATER = [RAMP['deep'][2], RAMP['sea'][1], RAMP['sea'][2], RAMP['sea'][3]]
 SOOT = [RAMP['dark'][0], RAMP['dark'][1], RAMP['dark'][2], RAMP['dark'][3]]
 
 
+_SAFE = {'yellow': YEL, 'orange': ORG, 'gold': BRASS}
+
+
 def R(r):
+    """A ramp by name or as a list. The names of glowing ramps give their non-glowing stand-ins; light (flames, lamps,
+    screens) passes RAMP['yellow'], RAMP['lava'], FLAME ... directly."""
     if isinstance(r, str):
-        return YEL if r == 'yellow' else RAMP[r]
+        return _SAFE.get(r) or RAMP[r]
     return r
 
 
 def C(r, i):
-    """Tone i of a ramp ('yellow' is the non-glowing YEL; pass RAMP['yellow'] itself for light)."""
+    """Tone i of a ramp (by name the non-glowing stand-in; lava stays fire)."""
     r = R(r)
     return r[max(0, min(len(r) - 1, i))]
 
@@ -181,8 +185,9 @@ def inset(im, x, y, w, h, r, base=2.0, tex=None, gloss=None):
                 u += tex(xx, yy)
             elif gloss and xx in (2, 3) and 1 < yy < h * 0.55:
                 u += 0.5 if xx == 3 else 1.0
-            if h >= 6 and yy > h * 0.75 and yy < h - 1:
-                u -= 0.5                                     # the foot of the panel lies in shade
+            st = int(h * 0.7) + 1
+            if h >= 6 and st <= yy < h - 1:
+                u = round(u) - (0.5 if yy < st + 2 else 1.0)   # the foot of the panel lies in shade
             im.p(x + xx, y + yy, T(r, u, x + xx, y + yy))
     hline(im, x, x + w - 1, y, r[0])
     vline(im, x, y, y + h - 1, r[0])
@@ -741,7 +746,7 @@ def carcass(im, x, y, w, h, wood, top=3, plinth=3, feet=True, gr=True):
     r = R(wood)
     pnt = paint_of(wood)
     topf(im, x, y, w, top, wood, tex=None if pnt else grain(1, 0.5, 2))
-    face(im, x, y + top, w, h - top - plinth, wood, 2.0, 1.5 if pnt else 1.0, 0.85, 2, 2, 1,
+    face(im, x, y + top, w, h - top - plinth, wood, 2.0, 1.0, 0.88, 2, 2, 1,
          None if (pnt or not gr) else vgrain(3, 0.5))
     hline(im, x, x + w - 1, y + top, r[0])                   # the shadow under the cornice
     face(im, x, y + h - plinth, w, plinth, wood, 1.0, 0.5, 0.5, 1, 2, 1)
@@ -933,7 +938,7 @@ def pot(im, cx, yb, w, h, ramp='tile', soil=True):
     for yy in range(h - 2):
         y = yb - yy
         k = (h - 3 - yy) * 2 // max(1, h) if h > 4 else 0
-        cyl(im, x0 + 1 + (1 if yy < h // 3 else 0), y, w - 2 - (2 if yy < h // 3 else 0), 1, ramp, 0.6, 2.6, bot=False)
+        cyl(im, x0 + 1 + (1 if yy < h // 3 else 0), y, w - 2 - (2 if yy < h // 3 else 0), 1, ramp, 0.6, 2.6, bot=False, q=1.0)
     cube(im, x0, yb - h + 1, w, 1, 1, ramp, 3.0, 2.0, 2.0)
     if soil:
         hline(im, x0 + 1, x0 + w - 2, yb - h + 1, R('dirt')[0])
@@ -1437,10 +1442,10 @@ def plant(kind, col='red'):
     if kind == 'fern':
         for a in (-5, 5, -4, 4, -3, 3, -2, 2, -1, 1, 0):      # arching fronds, outer ones first, drooping over the rim
             ang = a * 0.3
-            ln = 11 - abs(a) * 0.5
+            ln = 7 + abs(a) * 0.55
             for i in range(int(ln)):
                 x = 8 + math.sin(ang) * i * 1.05
-                y = top - 1 - math.cos(ang) * i * 0.95 + abs(math.sin(ang)) * i * i * 0.09
+                y = top - 1 - math.cos(ang) * i * 1.25 + abs(math.sin(ang)) * i * i * 0.16
                 xi, yi = int(round(x)), int(round(y))
                 lit = a < 0 or (a == 0)
                 im.p(xi, yi, C('leaf', 1))
@@ -1586,7 +1591,7 @@ def shop(kind, k=0):
         r = R(wood)
         pnt = paint_of(wood)
         topf(im, 1, 8, 44, 4, wood, tex=None if pnt else grain(k, 0.5, 2))
-        face(im, 1, 12, 44, 15, wood, 2.0, 1.0, 0.8, 2, 2, 1)
+        face(im, 1, 12, 44, 15, wood, 2.0, 1.0, 0.8, 2, 2, 1, None if pnt else vgrain(k + 3, 0.5))
         hline(im, 1, 44, 12, r[0])
         for i, x in enumerate((3, 17, 31)):                  # panels
             inset(im, x, 14, 12, 10, wood, 1.8, None if pnt else vgrain(i + k, 0.5))
@@ -3097,6 +3102,9 @@ def rug(kind, col, size=1):
                 lim = 1 + 0.18 * math.sin(ang * 5) + 0.08 * math.sin(ang * 13)
                 if r2 <= lim and not (abs(nx) < 0.22 and ny > 0.78):
                     t = 2.0 + (1.0 if (x * 7 + y * 3) % 5 == 0 else 0) - (1.0 if (x * 3 + y * 5) % 7 == 0 else 0)
+                    t += 0.5 if nx + ny < -0.35 else -0.5 if nx + ny > 0.45 else 0     # light combed into the pelt from the top left
+                    if hsh(x // 2, y, 5) > 0.82:
+                        t += 1.0 if (x + y) % 2 else -1.0                           # tufts
                     if r2 > lim - 0.15:
                         t -= 0.5
                     c = T(col, t, x, y)
