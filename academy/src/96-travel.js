@@ -683,9 +683,11 @@ TR.stampAnim = (id) => new Promise((resolve) => {
     px(g, sx + 6, y0, 8, 5, BOOTH_COL.k); px(g, sx + 7, y0 + 1, 6, 3, BOOTH_COL.n);
     px(g, sx + 8, y0 + 5, 4, 5, BOOTH_COL.k); px(g, sx + 9, y0 + 5, 2, 5, BOOTH_COL.W);
     px(g, sx, y0 + 10, 20, 5, BOOTH_COL.k); px(g, sx + 1, y0 + 11, 18, 2, BOOTH_COL.w); px(g, sx + 1, y0 + 13, 18, 2, BOOTH_COL.v);
-    // Rowans Hand am Knauf, Ärmel nach oben aus dem Bild
-    px(g, sx + 5, -2, 10, y0 + 2, BOOTH_COL.k); px(g, sx + 6, -2, 8, y0 + 1, "#405f8c");
-    px(g, sx + 4, y0 - 1, 12, 5, BOOTH_COL.k); px(g, sx + 5, y0, 10, 3, C.skin); px(g, sx + 7, y0 + 2, 1, 1, "#9d612f"); px(g, sx + 10, y0 + 2, 1, 1, "#9d612f");
+    // Rowans Hand um den Knauf: Ärmel von oben aus dem Bild, helle Manschette, Faust mit Fingerkerben
+    const hy = y0 - 2;
+    if (hy > -2) { px(g, sx + 6, -2, 8, hy + 1, BOOTH_COL.k); px(g, sx + 7, -2, 6, hy, "#405f8c"); px(g, sx + 7, hy - 2, 6, 1, C.paper); }
+    px(g, sx + 3, hy, 14, 8, BOOTH_COL.k); px(g, sx + 4, hy + 1, 12, 6, C.skin); px(g, sx + 4, hy + 1, 12, 1, C.straw);
+    for (const fx of [7, 10, 13]) px(g, sx + fx, hy + 4, 1, 3, BOOTH_COL.w);
   };
   // Weg des Stempels: [Bild, x, y] Stützpunkte, dazwischen in ganzen Pixeln
   const PATH = [[0, 16, -22], [6, 16, 25], [10, 16, 25], [16, 16, 2], [28, 98, 2], [HIT, 98, 23], [42, 98, 23], [50, 98, -24], [FR, 98, -24]];
