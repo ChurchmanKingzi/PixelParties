@@ -989,7 +989,7 @@
   //  Schichten (unten nach oben): Glas im 150x210-Raster (Kacheln mit Innenlicht, Puls, Lichtstrahlen, Bleiruten) -> Motiv (Original, `cut`) -> Lichtband-Tint des Motivs
   //  (Kunstpixel-Raster) -> Funken und Staub. Je Bild laufen nur: Kachelhelligkeit (Puls/Funken), Strahltabelle, Glaspixel (Tabellenzugriff), Motivpixel im Lichtband, Funken.
   //  Alles andere ist je Karte einmal vorberechnet (Zeitscheiben `prepG` / `warm`).
-  const STAIN = { seed: 5, rArt: 12, rArtMin: 8, minArea: 30, base: 1.3, glow: 4.8, glowRel: .85, glowPow: .9 };   // Kachelgroesse (Radius in Zellen), Mindestflaeche, Grundstufe, Innenlicht (Stufen, Reichweite, Verlauf)
+  const STAIN = { seed: 5, rArt: 18, rArtMin: 12, minArea: 68, base: 1.3, glow: 4.8, glowRel: .85, glowPow: .9 };   // Kachelgroesse (Radius in Zellen), Mindestflaeche, Grundstufe, Innenlicht (Stufen, Reichweite, Verlauf)
   const LEAD_DEF = [110, 96, 120];
   const LEAD_GL = [255, 236, 160];
   const GL_SZ = [0, 1, 2, 3, 3, 2, 1, 0, -1, -1], GL_HOP = 10, GL_N = 5, GL_NH = 40, NU = 360, CS_SZ = [0, 1, 2, 1];
