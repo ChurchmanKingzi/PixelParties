@@ -122,7 +122,7 @@ const castName = (id) => { const c = W.cast[id]; return c ? c.name : id; };
 // Was Rowan über den Namen weiß: 'Olivia "Livvie" Thana' erscheint als 'Livvie Thana', bis der volle Name gefallen ist (@fullname).
 // Namensschild über der Textbox: Staff (Lehrkräfte, Crew, Personal) heißt mit Titel und Nachnamen, wie in W.cast
 // („Captain Stroud“, „Ms. Kirishima“, „Prof. Ashdown“, „Mama Odalys“); Studierende mit Vornamen.
-const STAFF_TITLE = /^(Captain|Prof\.|Professor|Dr\.|Ms\.|Mr\.|Mrs\.|Miss|Nurse|Coach|Chancellor|Mama|Madame|Deckhand|Officer|Mate)(?=\s)/;   // kein \b: nach „Ms.“ folgt keine Wortgrenze
+const STAFF_TITLE = /^(Captain|Prof\.|Professor|Dr\.|Ms\.|Mr\.|Mrs\.|Miss|Nurse|Coach|Chancellor|Mama|Madame|Deckhand|Officer|Mate|Constable|Mayor|Old|The)(?=\s)/;   // kein \b: nach „Ms.“ folgt keine Wortgrenze; „The Proprietor“, „Old Tamsin“: ganzer Name (94-town-0.js)
 function tagName(id){ const c = W.cast && W.cast[id]; return (c && STAFF_TITLE.test(c.name || '')) ? c.name : shownName(id); }
 function shownName(id){ if (S.names && S.names[id]) return S.names[id]; const p = DATA.people[id]; return (p && p.first) || castName(id); }
 const knowsRel = (a, b) => !!(S.flags['rel_' + a + '_' + b] || S.flags['rel_' + b + '_' + a]);
