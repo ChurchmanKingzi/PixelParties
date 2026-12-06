@@ -25167,9 +25167,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
     const taken = await this.takeFromPile(pi, pile, cardName, { ...opts, shuffle: pile === 'deck' });
     if (!taken) return null;
-    this._pileFlight(pi, taken.name, pile, 'support', { toHeroIdx: heroIdx, toSlotIdx: slotIdx });
     const inst = await this.actionPlaceCreature(taken.name, pi, heroIdx, slotIdx, {
       ...placeOpts, source: pile, skipPileTransfer: true,
+      _flugStarter: () => this._pileFlight(pi, taken.name, pile, 'support', { toHeroIdx: heroIdx, toSlotIdx: slotIdx }),   // Flug erst nach dem Platzierungs-Fenster
     });
     if (!inst) this.returnToPile(pi, pile, taken.name);
     return inst;
@@ -34201,6 +34201,16 @@ this._deathWatch = (this._deathWatchStack || []).length
       }
     }
 
+    // ★ Flug-Zeitpunkt (Serket 6.12.): Der Flug einer Stapel-Karte in die Zone darf erst starten, WENN das Platzierungs-Fenster des Gegners (oben) zu ist und die Platzierung
+    // feststeht. Vorher startete ihn der Aufrufer (`summonFromDeck`, `placeFromPile`) schon vor dem Fenster: war eine Reaktionskarte (Off Duty …) im Spiel, landete die Karte
+    // sichtbar auf einer noch LEEREN Zone, und der Zustand kam erst nach dem Fenster („Karte verschwindet, taucht nach einer Sekunde auf"). Neu:
+    //   • `opts._flugStarter` — der Aufrufer reicht den Flug als Funktion; er startet hier, direkt vor dem Setzen.
+    //   • `opts.beimFlug`     — optionaler Haken im selben Augenblick (Serket: Sprung der Figur), egal welche Herkunft die Karte hat.
+    let _beimFlugGerufen = false;
+    const _beimFlug = () => { if (!_beimFlugGerufen && typeof opts.beimFlug === 'function') { _beimFlugGerufen = true; try { opts.beimFlug(); } catch (err) { console.error('[placement] beimFlug:', err.message); } } };
+    if (typeof opts._flugStarter === 'function') { _beimFlug(); opts._flugStarter(); }
+    else if (opts.skipPileTransfer) _beimFlug();
+
     let _handFlug = false;
     let _ablage = null;   // v1389: Entnahme-Beleg bei source 'discard'
     if (source === 'hand' && _ausVorrat) {
@@ -34209,6 +34219,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (vi < 0) return null;
       const q = { liste: ps.creationZone, ausVorrat: true, idx: vi };
       if (!opts.skipPileTransfer && !this._fastMode && !this._inMctsSim) {
+        _beimFlug();
         this._broadcastEvent('play_pile_transfer', {
           owner: playerIdx, cardName,
           from: 'creation', to: 'support', fromHandIdx: q.idx,
@@ -34234,6 +34245,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // (Hunting-Lehre v685). `opts.skipPileTransfer` fuer kuenftige
       // Aufrufer mit eigener Choreographie.
       if (!opts.skipPileTransfer && !this._fastMode && !this._inMctsSim) {
+        _beimFlug();
         this._broadcastEvent('play_pile_transfer', {
           owner: playerIdx, cardName,
           from: 'hand', to: 'support', fromHandIdx: idx,
@@ -34274,6 +34286,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // 'discard', …)`). Jetzt dieselbe Bauform: Flug VOR dem Splice,
       // Hooks warten auf die Landung (`_handFlug`).
       if (!opts.skipPileTransfer && !this._fastMode && !this._inMctsSim) {
+        _beimFlug();
         this._broadcastEvent('play_pile_transfer', {
           fromOwner: _pileOwner, toOwner: feld, owner: playerIdx, cardName,
           from: 'discard', to: 'support',
@@ -44176,14 +44189,18 @@ this._deathWatch = (this._deathWatchStack || []).length
       this._broadcastEvent('play_zone_animation', { type: opts.vorAnim.type, owner: feld, heroIdx, zoneSlot: slotIdx });
       await this._delay(opts.vorAnim.ms ?? 700);
     }
-    if (opts.flug !== false) {
-      this._pileFlight(pi, ab.name, 'deck', 'support', { toHeroIdx: heroIdx, toSlotIdx: slotIdx, ...(feld !== pi ? { toOwner: feld } : {}) });
+    // Platzieren (ohne feste Flugdauer): der Flug startet erst in `actionPlaceCreature`, NACH dem Platzierungs-Fenster des Gegners (siehe dort `_flugStarter`).
+    const _flugSpaeter = mode === 'place' && opts.flug !== false && typeof opts.flug !== 'number';
+    const _flugStarten = () => this._pileFlight(pi, ab.name, 'deck', 'support', { toHeroIdx: heroIdx, toSlotIdx: slotIdx, ...(feld !== pi ? { toOwner: feld } : {}) });
+    if (opts.flug !== false && !_flugSpaeter) {
+      _flugStarten();
       if (typeof opts.flug === 'number' && opts.flug > 0) { this.sync(); await this._delay(opts.flug); }
     }
     let res;
     if (mode === 'place') {
       res = await this.actionPlaceCreature(ab.name, pi, heroIdx, slotIdx, {
         sourceName: opts.source || 'Placement', ...(opts.placeOpts || {}),
+        ...(_flugSpaeter ? { _flugStarter: _flugStarten } : {}),
         source: 'deck', skipPileTransfer: true,
         hookExtras: this.deckHookExtras(opts.hookExtras || {}),
         ...(feld !== pi ? { heldSeite: feld } : {}),

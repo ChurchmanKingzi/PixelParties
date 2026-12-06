@@ -262,7 +262,9 @@ module.exports = {
       if (plan.selbstGelegt) return;                                   // 500 Piranhas liegt schon auf dem Brett des Gegners; hier gibt es nichts zu platzieren
 
       // ── ④ Sprung + Landung: die Figur fliegt los, im selben Augenblick fliegt die Karte ein; die Figur setzt ab, sobald die echte Figur der Zone steht ──
-      if (mitFigur) { bc('jump'); bc('land', { ms: FLUG_MS }); }
+      // Sprung + Flug beginnen erst, wenn die Platzierung feststeht (`beimFlug`, Engine: nach dem Platzierungs-Fenster des Gegners) — sonst landete die Karte bei einer Reaktionskarte
+      // (Off Duty …) sichtbar auf einer leeren Zone, und die Creature erschien erst nach dem Fenster.
+      const beimFlug = mitFigur ? () => { bc('jump'); bc('land', { ms: FLUG_MS }); } : undefined;
       let zone = plan.zone;
       if (!plan.eigenerPlatz && !engine.beschwoerZonenFuer(pi, plan.name, { heroIdx }).some(z => z.heroIdx === zone.heroIdx && z.slotIdx === zone.slotIdx)) {
         zone = engine.beschwoerZonenFuer(pi, plan.name, { heroIdx })[0] || zone;   // die gewählte Zone ist (durch eine Reaktion) nicht mehr frei
@@ -272,12 +274,12 @@ module.exports = {
       if (plan.eigenerPlatz) engine._broadcastEvent('hero_announcement', { text: `${plan.name} awakens!` });
       if (plan.source === 'deck') {
         res = await engine.summonFromDeck(pi, plan.name, zone.heroIdx, zone.slotIdx, {
-          mode: 'place', source: CARD_NAME, hookExtras: plan.extras, placeOpts: { sourceName: CARD_NAME },
+          mode: 'place', source: CARD_NAME, hookExtras: plan.extras, placeOpts: { sourceName: CARD_NAME, beimFlug },
           ...(seite !== pi ? { heldSeite: seite } : {}),
         });
       } else {
         res = await engine.placeFromPile(pi, 'hand', plan.name, zone.heroIdx, zone.slotIdx, {
-          source: CARD_NAME, placeOpts: { sourceName: CARD_NAME, hookExtras: plan.extras },
+          source: CARD_NAME, placeOpts: { sourceName: CARD_NAME, hookExtras: plan.extras, beimFlug },
           ...(seite !== pi ? { heldSeite: seite } : {}),
         });
       }
