@@ -25,6 +25,12 @@
 //      Rarity-Wahl in der Galerie → { type:'rar_pref', prefs } (Spielstand der Academy, getrennt vom Konto), Schließen →
 //      { type:'deck_closed' }. Ohne decks/owned (ältere Academy): der schlichte CampaignDeckEditor.
 //    • BOOSTER: { type:'booster', packId, cards } zeigt die Öffnung des Shops mit genau diesem Pack → { type:'booster_done' }.
+//    • SKILL TEST (Kartenclub, academy/src/96-church.js): { type:'skilltest', stId, seats:[{id,name}…], playerName, playerAvatar,
+//      sleeve } startet über start_campaign_skilltest eine echte Partie im Modus „Skill Test“: Rowan + CPU-Sitze mit den Namen
+//      der Kinder, ohne Lobby, ohne Wertung (keine SC/Elo, server.js). Hier laufen Vorbereitung (SkillTestPrepScreen) und Brett
+//      (GameBoard); danach geht { type:'skilltest_result', stId, placement, winner, places, rounds } zurück (Rowans Platz 1…n,
+//      winner/places mit den ids der Sitze), bei Abbruch placement:null.
+
 //  Der iframe bleibt während des Duells eingehängt (nur verborgen), damit
 //  die laufende Szene auf das Ergebnis warten kann.
 //  Testtasten im Duell wie im Story-Modus: 1 gewinnt sofort, 0 verliert.
@@ -117,14 +123,15 @@ function AcademyDuelIntro({ intro, onCovered, onGone }) {
   if (!intro) return null;
   const k = spriteSize ? Math.max(2, Math.floor(Math.min(window.innerHeight * 0.3, 260) / spriteSize.h)) : 0;
   const drop = Math.max(0, 6 - card) * 2 * k;               // Figur sinkt in ganzen Sprite-Pixeln ein (6 Schritte)
-  const word = 'DUEL'.slice(0, Math.max(0, Math.min(4, card - 5)));
+  const W = intro.word || 'DUEL';                            // Skill Test: „ROUND“ (Kartenclub)
+  const word = W.slice(0, Math.max(0, Math.min(W.length, card - 5)));
   return (
     <div style={{ position: 'fixed', inset: 0, zIndex: 20000, pointerEvents: 'all' }}>
       <canvas ref={cvRef} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', imageRendering: 'pixelated' }} />
       {card > 0 && (
         <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 18, overflow: 'hidden' }}>
           {spriteSize && <img src={intro.sprite} alt="" draggable={false} style={{ width: spriteSize.w * k, height: spriteSize.h * k, imageRendering: 'pixelated', transform: 'translateY(' + (-drop) + 'px)', visibility: card >= 1 ? 'visible' : 'hidden' }} />}
-          <div style={{ fontFamily: "'Pixel Intv', monospace", color: '#fad54a', fontSize: 44, letterSpacing: 6, minHeight: 52, whiteSpace: 'pre' }}>{word.padEnd(4, ' ')}</div>
+          <div style={{ fontFamily: "'Pixel Intv', monospace", color: '#fad54a', fontSize: 44, letterSpacing: 6, minHeight: 52, whiteSpace: 'pre' }}>{word.padEnd(W.length, ' ')}</div>
           <div style={{ fontFamily: "'Pixel Intv', monospace", color: '#ffffff', fontSize: 18, minHeight: 22, visibility: card >= 10 ? 'visible' : 'hidden' }}>{intro.name}</div>
         </div>
       )}
@@ -219,7 +226,7 @@ const acadSetSound = (on) => {
 };
 
 function AcademyScreen() {
-  const { setScreen, notify, setBgmMode } = useContext(AppContext);
+  const { setScreen, notify, setBgmMode, user } = useContext(AppContext);
   const frameRef = useRef(null);
   const pendingRef = useRef(null);    // { duelId } solange ein Duell angefragt oder im Gange ist
   const outcomeRef = useRef(null);    // true/false aus campaign_duel_result
@@ -229,6 +236,8 @@ function AcademyScreen() {
   const pendingStartRef = useRef(null);             // Duell-Anfrage, die nach dem Zulaufen der Blöcke abgeschickt wird
   const [booster, setBooster] = useState(null);     // { packs, boosters } während ein Kampagnen-Booster geöffnet wird
   const [deckEdit, setDeckEdit] = useState(null);   // { deck, collection } solange der Deck-Editor offen ist
+  const [stRoom, setStRoom] = useState(null);       // Skill-Test-Runde (Kartenclub): der Raum (sanitizeRoom) von room_joined bis zum Ende
+  const stRoomRef = useRef(null);
   const saveRef = useRef({ busy: false, next: null });   // Autosave am Account: höchstens eine Anfrage gleichzeitig
 
   const post = useCallback((msg) => {
@@ -236,13 +245,16 @@ function AcademyScreen() {
     if (w) w.postMessage(Object.assign({ pp: 'academy' }, msg), window.location.origin);
   }, []);
 
-  const finishDuel = useCallback((won, error) => {
+  const finishDuel = useCallback((won, error, st) => {
     const p = pendingRef.current;
     pendingRef.current = null;
     outcomeRef.current = null;
+    stRoomRef.current = null;
+    setStRoom(null);
     setDuelState(null);
     setBgmMode(musicRef.current ? 'campaign:' + musicRef.current : 'menu');
-    if (p && p.puzzleId) post({ type: 'puzzle_result', puzzleId: p.puzzleId, solved: !!won, error: error || null });
+    if (p && p.stId) post({ type: 'skilltest_result', stId: p.stId, placement: (st && st.placement) || null, winner: (st && st.winner) || null, places: (st && st.places) || null, rounds: (st && st.rounds) || 0, error: error || null });
+    else if (p && p.puzzleId) post({ type: 'puzzle_result', puzzleId: p.puzzleId, solved: !!won, error: error || null });
     else if (p) post({ type: 'duel_result', duelId: p.duelId, won: !!won, error: error || null });
   }, [post, setBgmMode]);
 
@@ -327,6 +339,20 @@ function AcademyScreen() {
         pendingRef.current = { puzzleId: m.puzzleId };
         outcomeRef.current = null;
         socket.emit('start_academy_puzzle', { puzzleId: m.puzzleId, playerName: m.playerName || null, playerAvatar: m.playerAvatar || null });
+      } else if (m.type === 'skilltest') {
+        // Skill-Test-Runde im Kartenclub (academy/src/96-church.js → io.skillTest): Rowan + CPU-Sitze mit den Namen der Kinder.
+        if (pendingRef.current) { post({ type: 'skilltest_result', stId: m.stId, placement: null, error: 'busy' }); return; }
+        const seats = (Array.isArray(m.seats) ? m.seats : []).filter(x => x && typeof x === 'object').slice(0, 7)
+          .map(x => ({ id: String(x.id || '').slice(0, 24), name: String(x.name || '').slice(0, 20) }));
+        pendingRef.current = { stId: String(m.stId || 'club'), seats };
+        outcomeRef.current = null;
+        const namen = seats.map(x => x.name).filter(Boolean);
+        setIntro({ key: Date.now(), word: 'ROUND', name: namen.length > 1 ? namen.slice(0, -1).join(', ') + ' & ' + namen[namen.length - 1] : (namen[0] || 'Skill Test'), sprite: m.avatar || null, phase: 'in' });
+        pendingStartRef.current = () => socket.emit('start_campaign_skilltest', {
+          stId: pendingRef.current && pendingRef.current.stId, seats,
+          playerName: m.playerName || null, playerAvatar: m.playerAvatar || null,
+          sleeve: typeof m.sleeve === 'string' ? m.sleeve : null,
+        });
       } else if (m.type === 'duel') {
         if (pendingRef.current) return;
         pendingRef.current = { duelId: m.duelId };
@@ -359,7 +385,12 @@ function AcademyScreen() {
   useEffect(() => {
     const onGameState = (gs) => {
       if (window.ppZustandVeraltet?.(gs)) return;
-      if (gs && gs.isCampaign && pendingRef.current && !pendingRef.current.puzzleId) { setDuelState(gs); setIntro(it => (it && it.phase === 'hold' ? { ...it, phase: 'out' } : it)); }
+      if (gs && gs.skillTest && pendingRef.current && pendingRef.current.stId && stRoomRef.current && gs.roomId === stRoomRef.current.id) {
+        if (window.ppHbVorladen) window.ppHbVorladen(gs.roomId, (gs.players || []).length);   // Heimbasen (app-fx-56) wie im Modus
+        setDuelState(gs);
+        return;
+      }
+      if (gs && gs.isCampaign && pendingRef.current && !pendingRef.current.puzzleId && !pendingRef.current.stId) { setDuelState(gs); setIntro(it => (it && it.phase === 'hold' ? { ...it, phase: 'out' } : it)); }
       else if (gs && gs.isPuzzle && gs.academyPuzzle && pendingRef.current && pendingRef.current.puzzleId === gs.academyPuzzle) setDuelState(gs);
     };
     const onResult = (r) => { if (pendingRef.current) outcomeRef.current = !!(r && r.won); };
@@ -369,12 +400,37 @@ function AcademyScreen() {
       setIntro(null);
       finishDuel(false, String(msg || 'unknown'));
     };
+    // Skill Test: Raum der Runde (Vorbereitung → Kampf). room_joined kommt nur auf start_campaign_skilltest, solange die Runde aussteht.
+    const stMine = (r) => r && pendingRef.current && pendingRef.current.stId && r.skillTest;
+    const onRoomJoined = (r) => {
+      if (!stMine(r) || stRoomRef.current) return;
+      stRoomRef.current = r; setStRoom(r);
+      setIntro(it => (it && it.phase === 'hold' ? { ...it, phase: 'out' } : it));   // die Vorbereitung steht: Blöcke auflösen
+    };
+    const onRoomUpdate = (r) => { if (stMine(r) && stRoomRef.current && r.id === stRoomRef.current.id) { stRoomRef.current = r; setStRoom(r); } };
+    const onRoomClosed = () => { if (pendingRef.current && pendingRef.current.stId && stRoomRef.current) { setIntro(null); finishDuel(false, 'closed'); } };
+    const onStError = (msg) => {
+      if (!pendingRef.current || !pendingRef.current.stId) return;
+      notify('Skill Test: ' + msg, 'error');
+      setIntro(null);
+      finishDuel(false, String(msg || 'unknown'));
+    };
+    socket.on('room_joined', onRoomJoined);
+    socket.on('room_update', onRoomUpdate);
+    socket.on('game_started', onRoomUpdate);
+    socket.on('room_closed', onRoomClosed);
+    socket.on('campaign_skilltest_error', onStError);
     socket.on('game_state', onGameState);
     socket.on('campaign_duel_result', onResult);
     socket.on('cpu_battle_error', onError);
     const onPuzzleError = (msg) => { if (pendingRef.current && pendingRef.current.puzzleId) onError(msg); };
     socket.on('puzzle_error', onPuzzleError);
     return () => {
+      socket.off('room_joined', onRoomJoined);
+      socket.off('room_update', onRoomUpdate);
+      socket.off('game_started', onRoomUpdate);
+      socket.off('room_closed', onRoomClosed);
+      socket.off('campaign_skilltest_error', onStError);
       socket.off('puzzle_error', onPuzzleError);
       socket.off('game_state', onGameState);
       socket.off('campaign_duel_result', onResult);
@@ -387,7 +443,9 @@ function AcademyScreen() {
     if (!duelState) return;
     const r = duelState.result;
     if (r && typeof r.winnerIdx === 'number') { setBgmMode(r.winnerIdx === duelState.myIndex ? 'win' : 'defeat'); return; }
-    setBgmMode(duelState.cpuBgm ? 'battle:' + duelState.cpuBgm : 'battle');
+    // Skill Test: einer der Kampftracks des Modus, je Partie fest (bgmSetPick in app-main.jsx, gleiche Wahl wie im Modus)
+    const satz = duelState.bgmSet && typeof bgmSetPick === 'function' ? bgmSetPick(duelState.bgmSet, (duelState.roomId || '') + ':0') : null;
+    setBgmMode(satz ? 'battle:' + satz : duelState.cpuBgm ? 'battle:' + duelState.cpuBgm : 'battle');
   }, [duelState, setBgmMode]);
 
   // Testtasten im Duell: 1 = Sieg, 0 = Niederlage (serverseitig nur in Kampagnen-Räumen).
@@ -404,8 +462,31 @@ function AcademyScreen() {
     return () => window.removeEventListener('keydown', onKey, true);
   }, [duelState]);
 
+  // Skill Test: Ergebnis aus dem Endstand (Rowans Platz, Sieger und Plätze je Sitz-id der Academy). Ohne Ergebnis (vorzeitig gegangen
+  // = aufgegeben, der Raum ist dann abgebaut) → null: die Szene fällt auf die Auswahl der Spielweise zurück.
+  const stOutcome = (gs) => {
+    const res = gs && gs.result && gs.result.skillTest, p = pendingRef.current;
+    if (!res || !res.placements || !p) return null;
+    const idOf = (seat) => (seat === gs.myIndex ? 'rowan' : ((p.seats || [])[seat - 1] || {}).id || ('cpu' + seat));
+    const places = {};
+    (gs.players || []).forEach((_, seat) => { places[idOf(seat)] = res.placements[seat]; });
+    const placement = Number(res.placements[gs.myIndex]) || null;
+    return { placement, winner: typeof gs.result.winnerIdx === 'number' ? idOf(gs.result.winnerIdx) : null, places, rounds: res.rounds || 0 };
+  };
+  // Vorbereitung verlassen („Leave“ im Aufbau): der Server baut den Raum sofort ab (handleLeaveRoom, `_academySkillTest`).
+  const leaveStPrep = useCallback(() => {
+    const r = stRoomRef.current;
+    if (r) socket.emit('leave_room', { roomId: r.id });
+    finishDuel(false, null);
+  }, [finishDuel]);
+
   const leaveDuel = useCallback(() => {
     const gs = duelState;
+    if (pendingRef.current && pendingRef.current.stId) {
+      // GameBoard hat leave_game schon geschickt (handleLeave); hier nur das Ergebnis an die Academy
+      finishDuel(false, null, stOutcome(gs));
+      return;
+    }
     if (gs && gs.roomId) socket.emit('leave_game', { roomId: gs.roomId });
     let won = outcomeRef.current;
     if (won == null && gs && gs.result) won = gs.result.isPuzzle ? gs.result.puzzleResult === 'success' : gs.result.winnerIdx === gs.myIndex;
@@ -424,7 +505,7 @@ function AcademyScreen() {
   // an derselben Stelle wie im Story-Modus, der iframe bleibt dahinter verborgen.
   return (
     <>
-      <div className="academy-root" style={{ position: 'fixed', inset: 0, zIndex: 40, background: '#000000', display: duelState ? 'none' : 'block' }}>
+      <div className="academy-root" style={{ position: 'fixed', inset: 0, zIndex: 40, background: '#000000', display: (duelState || stRoom) ? 'none' : 'block' }}>
         <iframe
           ref={frameRef}
           className="academy-frame"
@@ -469,6 +550,12 @@ function AcademyScreen() {
           onSave={(deck) => { if (window.playSFX) window.playSFX('ui_click'); setDeckEdit(null); post({ type: 'deck_saved', deck }); }}
         />
         </div>
+      )}
+      {stRoom && !duelState && stRoom.skillTest && stRoom.skillTest.phase === 'prep' && window.SkillTestPrepScreen && (
+        <window.SkillTestPrepScreen lobby={stRoom} user={user} leaveRoom={leaveStPrep} notify={notify} />
+      )}
+      {stRoom && !duelState && stRoom.skillTest && stRoom.skillTest.phase !== 'prep' && window.SkillTestBattlePending && (
+        <window.SkillTestBattlePending lobby={stRoom} leaveRoom={leaveStPrep} />
       )}
       {duelState && GameBoard && (
         <GameBoard

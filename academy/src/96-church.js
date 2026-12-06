@@ -22,8 +22,11 @@
 //   3. NACHHILFE (Kartenclub, Dorrit): Di/Do 15–17 Uhr im Schulhaus, nach dem Gespräch do_club (Flag tut_on). Die Kinder lernen das
 //      vereinfachte Skill-Test-Format (18 Handkarten, frei setzen, Recycler, Ready; bei Dorrit offen auf dem Tisch). Je Sitzung (Stelle
 //      „Help at the card club“, einmal am Tag, 2 Stunden): Rowan setzt sich zu einem Kind (Lektion mit guter/schlechter Antwort →
-//      vars.tut_lv_<kind> 0–5), dann eine Runde Skill Test. Die Runde läuft über io.fx "skilltest:club": gibt es io.skillTest (Brücke,
-//      noch nicht gebaut, siehe Bericht), spielt sie echt; sonst entscheidet eine Auswahl (Spielweise) das Ergebnis (vars.st_place).
+//      vars.tut_lv_<kind> 0–5), dann eine Runde Skill Test. Die Runde läuft über io.fx "skilltest:club": im Spiel spielt Rowan sie echt
+//      über die Brücke io.skillTest (game-bridge.js → public/app-academy.jsx → server.js start_campaign_skilltest): eine Partie im Modus
+//      „Skill Test“ gegen drei CPU-Sitze namens Leo, Luz, Nell (schwächste Bot-Stufe, ohne Wertung); zurück kommen Rowans Platz
+//      (vars.st_place, st_real 1, st_style "open") und der Sieger (st_kid, wenn ein Kind gewinnt). Ohne Brücke (Seite allein geöffnet)
+//      oder bei Abbruch der Runde entscheidet eine Auswahl (Spielweise) das Ergebnis (vars.st_place).
 //      Helfer aus dem Jahrgang: Pippa dienstags, Willas donnerstags (nur wenn schon kennengelernt). Bibel: Pippa hat drei jüngere Brüder
 //      und vermisst es, gebraucht zu werden (pippa_6); Willas mag „Commons food and Commons kids“ und „Being asked to teach something
 //      practical“. Jede gemeinsame Sitzung +1 Zuneigung, nach 3 und 6 gemeinsamen Sitzungen eine eigene kleine Szene.
@@ -517,7 +520,9 @@ if (typeof window !== "undefined" && window.addEventListener) window.addEventLis
       if (typeof name === "string" && name.indexOf("skilltest:") === 0) {
         if (typeof io.skillTest === "function") {
           let r = null; try { r = await io.skillTest({ id: name.slice(10), seats: KIDS.map(k => ({ id: k, name: NAME(k) })), simplified: true, ranked: false }); } catch (e) { r = null; }
-          mutate(s => { if (r && r.placement) { s.vars.st_real = 1; s.vars.st_place = r.placement; s.vars.st_style = "open"; s.vars.st_kid = KIDS[0]; } else s.vars.st_real = 0; });
+          // r.winner: id des Siegersitzes ("rowan" oder ein Kind); hat Rowan gewonnen, steht st_kid für das beste Kind (r.places)
+          const kid = (r && KIDS.indexOf(r.winner) >= 0) ? r.winner : (r && r.places ? KIDS.slice().sort((a, b) => (r.places[a] || 9) - (r.places[b] || 9))[0] : KIDS[0]);
+          mutate(s => { if (r && r.placement) { s.vars.st_real = 1; s.vars.st_place = r.placement; s.vars.st_style = "open"; s.vars.st_kid = kid; } else s.vars.st_real = 0; });
         } else mutate(s => { s.vars.st_real = 0; });
         return;
       }

@@ -16906,7 +16906,7 @@ const EREIGNIS_LIMITS = {
   create_room: [20000, 6], join_room: [10000, 20], get_rooms: [10000, 20], spectate_lookup: [10000, 20],
   chat_message: [10000, 10], chat_private: [10000, 10], request_chat_history: [10000, 10],
   start_cpu_battle: [30000, 6], rematch_cpu_battle: [30000, 6], start_tutorial_attempt: [30000, 8], start_puzzle_attempt: [30000, 8],
-  start_puzzle: [30000, 8], start_campaign_duel: [30000, 8], export_puzzle: [30000, 6], get_puzzles: [10000, 10], get_tutorials: [10000, 10],
+  start_puzzle: [30000, 8], start_campaign_duel: [30000, 8], start_campaign_skilltest: [30000, 8], export_puzzle: [30000, 6], get_puzzles: [10000, 10], get_tutorials: [10000, 10],
   ping_card: [5000, 20], refresh_identity: [10000, 10],
 };
 const EREIGNIS_ALLGEMEIN = [2000, 200];   // je Socket 100 Ereignisse/s im Schnitt — weit ueber jedem normalen Spiel
@@ -20640,6 +20640,74 @@ io.on('connection', (socket) => {
       });
   });
 
+  // ── PIXEL ACADEMY: SKILL-TEST-RUNDE IM KARTENCLUB (academy/src/96-church.js, io.skillTest in academy/src/game-bridge.js) ──
+  // Rowan spielt eine echte Partie im Modus „Skill Test“ gegen CPU-Sitze mit den Namen der Kinder (public/app-academy.jsx zeigt
+  // Vorbereitung und Brett). Kein Lobby-Umweg: der Raum entsteht mit allen Sitzen und beginnt sofort mit der Vorbereitung. Er steht in
+  // keiner Raumliste (`_academySkillTest`, getRoomList), niemand kann beitreten oder zuschauen (zufällige Passwörter), und die Runde
+  // zählt nicht: keine SC, keine Elo, keine Freischaltungen (skilltest/battle.js `room.skillTest.campaign`). Die Kinder spielen auf
+  // der schwächsten Stufe: ohne Lookahead (`mcts: false`) und mit der schwächsten Persona der Liga (skilltest/prep.js `weakBots`).
+  // Verlassen in der Vorbereitung baut den Raum sofort ab (handleLeaveRoom); im Kampf gilt der normale Weg (leave_game).
+  socket.on('start_campaign_skilltest', async ({ stId, seats, playerName, playerAvatar, sleeve } = {}) => {
+    const fail = (msg) => socket.emit('campaign_skilltest_error', String(msg || 'unknown'));
+    if (!currentUser) return fail('Not authenticated');
+    if (activeGames.has(currentUser.userId)) return fail('Already in a game');
+    if (soloGrenzeErreicht(currentUser.userId)) return fail('The server is very busy right now — please try again in a minute.');
+    const clean = (v, max) => String(v == null ? '' : v).replace(/[<>&"]/g, '').replace(/\s+/g, ' ').trim().slice(0, max);
+    const me = clean(playerName, 30) || currentUser.username;
+    const taken = new Set([me.toLowerCase(), String(currentUser.username).toLowerCase()]);
+    // Sitzbild: Sprite (bzw. Portrait) der Figur, nur wenn es die Datei gibt — sonst zeigt die Oberfläche das Heldenbild.
+    const figurBild = (id) => {
+      if (!/^[a-z0-9_-]{1,24}$/.test(id)) return null;
+      for (const d of ['sprites', 'portraits']) if (fs.existsSync(path.join(__dirname, 'public', 'academy', 'assets', d, id + '.png'))) return '/academy/assets/' + d + '/' + id + '.png';
+      return null;
+    };
+    const kids = [];
+    for (const s of (Array.isArray(seats) ? seats : []).slice(0, 7)) {
+      if (!s || typeof s !== 'object') continue;
+      let name = clean(s.name, 20) || 'CPU ' + (kids.length + 1);
+      for (let k = 2; taken.has(name.toLowerCase()); k++) name = (clean(s.name, 17) || 'CPU') + ' ' + k;
+      taken.add(name.toLowerCase());
+      kids.push({ name, avatar: figurBild(String(s.id || '').toLowerCase()) });
+    }
+    if (!kids.length) return fail('No seats');
+    const pa = String(playerAvatar || '');
+    const cfg = skillTest.buildRoomConfig({ prepTimerSec: 0 });   // keine Uhr im Aufbau (Kartenclub); Zug-Timer wie im Modus
+    cfg.phase = 'prep';
+    cfg.mcts = false;
+    cfg.campaign = {
+      id: clean(stId, 40) || 'club', weakBots: true,
+      seats: {
+        0: { name: me, avatar: /^data:image\/png;base64,[A-Za-z0-9+/=]{16,24000}$/.test(pa) ? pa : null,
+          // Kartenrückseite: nur die in der Academy gesammelte und gewählte Sleeve (wie im Duell), sonst die Standardrückseite
+          cardback: (await academySleeveUrl(currentUser.userId, (typeof sleeve === 'string' && /^[a-z0-9-]{1,60}$/.test(sleeve)) ? sleeve : null)) || null },
+        ...Object.fromEntries(kids.map((k, i) => [i + 1, k])),
+      },
+    };
+    if (!currentUser || activeGames.has(currentUser.userId)) return fail('Already in a game');   // während des await gestartet?
+    const roomId = uuidv4().substring(0, 8);
+    const room = {
+      id: roomId, host: currentUser.username, hostId: currentUser.userId,
+      type: 'unranked', format: 1, winsNeeded: 1, setScore: [0, 0],
+      playerPw: uuidv4(), specPw: uuidv4(),
+      maxPlayers: 1 + kids.length,
+      players: [{ username: currentUser.username, userId: currentUser.userId, socketId: socket.id, deckId: null, isBot: false }],
+      spectators: [], status: 'playing', created: Date.now(), gameState: null, chatHistory: [], privateChatHistory: {},
+      cubeDraft: null, skillTest: cfg, _academySkillTest: true,
+    };
+    for (const k of kids) { const seat = skillTest.makeCpuSeat(room); seat.username = k.name; room.players.push(seat); }
+    rooms.set(roomId, room);
+    socket.join('room:' + roomId);
+    socket.emit('room_joined', sanitizeRoom(room, currentUser.username));
+    console.log(`[Academy] Skill-Test-Runde '${cfg.campaign.id}' für ${currentUser.username}: ${kids.map(k => k.name).join(', ')} (Raum ${roomId})`);
+    try {
+      await skillTest.startPrep(room, skillTestHost);
+    } catch (err) {
+      console.error('[Academy] Skill-Test-Start fehlgeschlagen:', err && err.stack || err);
+      cleanupRoom(roomId);
+      fail('Could not start the round: ' + ((err && err.message) || 'unknown'));
+    }
+  });
+
   // ── TESTTASTEN IM KAMPAGNEN-DUELL (7.8.) ──
   // Im Story-Modus beendet "1" das Duell als Sieg und "0" als
   // Niederlage — damit lassen sich Verzweigungen prüfen, ohne jedes
@@ -22483,6 +22551,14 @@ function handleLeaveRoom(socket, roomId, user) {
 
   socket.leave('room:' + roomId);
 
+  // Pixel Academy (start_campaign_skilltest): Rowan ist der einzige Mensch — wer in der Vorbereitung (oder nach dem Ende) geht oder
+  // die Verbindung verliert, beendet die Runde; der Raum wird sofort abgebaut (statt CPUs allein weiterspielen zu lassen).
+  // Im laufenden Kampf kommt der Trennungs-Handler gar nicht hierher (die CPU übernimmt den Sitz, wie im Modus).
+  if (room._academySkillTest) {
+    if (room.players.some(p => !p.isBot && p.userId === user.userId)) cleanupRoom(roomId);
+    return;
+  }
+
   // ★ Cube Draft NACH der Lobby (Draft, Deckbau, Turnier): ein Sitz wird nie
   // entfernt und der Raum nie zerstoert, wenn ein Mensch geht oder die
   // Verbindung verliert. Bugfix (Cube-Test): der Trennungs-Handler rief am
@@ -22599,6 +22675,7 @@ function stAct(room, pi, kind, params, fn) {
 function getRoomList() {
   return Array.from(rooms.values())
     .filter(r => r.type !== 'puzzle')
+    .filter(r => !r._academySkillTest)   // Pixel Academy: Skill-Test-Runde im Kartenclub (privat, start_campaign_skilltest)
     // Hide cube-tournament child rooms from the public lobby — they're
     // internal to the tournament and joinable only via the parent room
     // (cross-game spectator UI).
