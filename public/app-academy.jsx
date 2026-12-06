@@ -344,7 +344,7 @@ function AcademyScreen() {
         if (pendingRef.current) { post({ type: 'skilltest_result', stId: m.stId, placement: null, error: 'busy' }); return; }
         const seats = (Array.isArray(m.seats) ? m.seats : []).filter(x => x && typeof x === 'object').slice(0, 7)
           .map(x => ({ id: String(x.id || '').slice(0, 24), name: String(x.name || '').slice(0, 20) }));
-        pendingRef.current = { stId: String(m.stId || 'club'), seats };
+        pendingRef.current = { stId: String(m.stId || 'club'), seats, playerName: typeof m.playerName === 'string' ? m.playerName.slice(0, 30) : null };
         outcomeRef.current = null;
         const namen = seats.map(x => x.name).filter(Boolean);
         setIntro({ key: Date.now(), word: 'ROUND', name: namen.length > 1 ? namen.slice(0, -1).join(', ') + ' & ' + namen[namen.length - 1] : (namen[0] || 'Skill Test'), sprite: m.avatar || null, phase: 'in' });
@@ -473,6 +473,9 @@ function AcademyScreen() {
     const placement = Number(res.placements[gs.myIndex]) || null;
     return { placement, winner: typeof gs.result.winnerIdx === 'number' ? idOf(gs.result.winnerIdx) : null, places, rounds: res.rounds || 0 };
   };
+  const stName = (pendingRef.current && pendingRef.current.playerName) || null;
+  const stFigurUser = useMemo(() => (user && stName ? { ...user, username: stName } : user), [user, stName]);
+  const stFigur = (r) => (user && stName ? { ...r, players: (r.players || []).map(n => (n === user.username ? stName : n)) } : r);
   // Vorbereitung verlassen („Leave“ im Aufbau): der Server baut den Raum sofort ab (handleLeaveRoom, `_academySkillTest`).
   const leaveStPrep = useCallback(() => {
     const r = stRoomRef.current;
@@ -552,7 +555,8 @@ function AcademyScreen() {
         </div>
       )}
       {stRoom && !duelState && stRoom.skillTest && stRoom.skillTest.phase === 'prep' && window.SkillTestPrepScreen && (
-        <window.SkillTestPrepScreen lobby={stRoom} user={user} leaveRoom={leaveStPrep} notify={notify} />
+        // Rowan baut unter dem Namen seiner Figur („Rowan Vance's Home Base“), nicht unter dem Kontonamen
+        <window.SkillTestPrepScreen lobby={stFigur(stRoom)} user={stFigurUser} leaveRoom={leaveStPrep} notify={notify} />
       )}
       {stRoom && !duelState && stRoom.skillTest && stRoom.skillTest.phase !== 'prep' && window.SkillTestBattlePending && (
         <window.SkillTestBattlePending lobby={stRoom} leaveRoom={leaveStPrep} />

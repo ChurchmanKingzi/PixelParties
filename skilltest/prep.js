@@ -36,9 +36,10 @@ const prepOf = (room) => room.skillTest && room.skillTest.prep;
 
 function othersView(room) {
   const prep = prepOf(room);
+  const fest = room.skillTest.campaign && room.skillTest.campaign.seats;   // Pixel Academy: Rowan unter dem Namen seiner Figur
   return room.players.map((p, idx) => ({
     idx,
-    username: p.username,
+    username: (fest && fest[idx] && fest[idx].name) || p.username,
     isBot: !!p.isBot,
     ready: !!prep.players[idx].ready,
     connected: p.isBot || !!p.socketId,
