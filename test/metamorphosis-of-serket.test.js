@@ -242,3 +242,53 @@ test('Wird die Kostenwahl abgebrochen, bleibt die Creature auf der Hand (kein Pl
   assert.deepEqual(t.ps.hand, ['Blue-Ice Dragon']);
   assert.equal(opfer.every(i => i.zone === 'support'), true, 'nichts bezahlt');
 });
+
+// ── Dark Deepsea God: der Landeplatz kommt aus SEINEM Tribut (eine freiwerdende Zone eines anderen Helden), nicht aus den Zonen des Anwenders ──
+function mitGott({ tribute = ['Dragolfin', 'Cavalry'] } = {}) {
+  const t = neu({ hand: ['Dark Deepsea God'], zweiterHeld: true, eigene: ['Aggressive Town Guard', 'Cavalry'] });
+  const trib = tribute.map((n, i) => { t.gs.players[0].supportZones[1][i] = [n]; const inst = t.e._trackCard(n, 0, 'support', 1, i); inst.turnPlayed = 1; return inst; });
+  return { t, trib };
+}
+
+test('Dark Deepsea God: eligible, wenn andere Creatures als Tribut zahlbar sind (die des Anwenders zählen nicht)', () => {
+  const ohne = neu({ hand: ['Dark Deepsea God'], zweiterHeld: true, eigene: ['Cavalry', 'Dragolfin'] });
+  ohne.meine.forEach(i => { i.turnPlayed = 1; });
+  assert.equal(S.canPlayWithHero(ohne.gs, 0, 0, null, ohne.e), false, 'nur Creatures des Anwenders → nicht zahlbar');
+  const { t } = mitGott();
+  assert.equal(S.canPlayWithHero(t.gs, 0, 0, null, t.e), true);
+});
+
+test('Dark Deepsea God: landet in der Zone eines zurückgegebenen Tributs — die Figur-Animation zielt genau dorthin, keine Manifest-Überlagerung', async () => {
+  const { t, trib } = mitGott();
+  antworten(t);
+  t.e.promptEffectTarget = async (pi, ziele) => ziele.filter(x => x.cardInstance && trib.includes(x.cardInstance)).map(x => x.id);
+  await S.hooks.onPlay(ctxFuer(t));
+  const gott = t.e.cardInstances.find(i => i.name === 'Dark Deepsea God' && i.zone === 'support');
+  assert.ok(gott, 'DDG steht auf dem Brett');
+  assert.equal(gott.heroIdx, 1, 'in der Zone des anderen Helden (Tribut-Zone), nicht beim Anwender');
+  assert.equal(t.ps.heroes[0].hp, 0, 'der Anwender ist geopfert');
+  assert.equal(t.meine.some(i => i.zone === 'support'), false, 'seine Creatures sind geopfert');
+  assert.equal(trib.some(i => t.e.cardInstances.includes(i) && i.zone === 'support'), false, 'die Tribute sind nicht mehr auf dem Brett');
+  assert.ok(t.ps.hand.includes('Dragolfin') && t.ps.hand.includes('Cavalry'));
+  assert.equal(gott.counters._serketSperre.heroIdx, 0, 'die Sperre hängt am Gott');
+  const ev = t.events.filter(e => e[0] === 'play_serket_morph').map(e => e[1]);
+  const land = ev.find(e => e.phase === 'land');
+  assert.ok(land, 'Landung wurde gesendet');
+  assert.equal(land.zone.heroIdx, 1); assert.equal(land.zone.zoneSlot, gott.zoneSlot);
+  assert.ok(ev.some(e => e.phase === 'start') && ev.some(e => e.phase === 'jump'));
+  assert.equal(t.events.some(e => e[0] === 'dark_deepsea_god_manifest'), false, 'die Manifest-Animation überdeckt die Verwandlung nicht');
+});
+
+test('Dark Deepsea God: Abbruch der Tribut-Wahl → nichts bezahlt, nichts geopfert', async () => {
+  const { t, trib } = mitGott();
+  let runde = 0;
+  t.e.promptGeneric = async (pi, cfg) => {
+    if (cfg.type === 'cardGallery') return (++runde === 1) ? { cardName: 'Dark Deepsea God', source: 'hand' } : null;
+    return null;
+  };
+  t.e.promptEffectTarget = async () => null;
+  await S.hooks.onPlay(ctxFuer(t));
+  assert.equal(t.ps.heroes[0].hp > 0, true);
+  assert.equal(trib.every(i => i.zone === 'support'), true);
+  assert.deepEqual(t.ps.hand, ['Dark Deepsea God']);
+});

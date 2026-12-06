@@ -43,6 +43,10 @@ const MORPH_WARTE_MS = 960;       // Verwandlung des Helden in die Creature (Cli
 const SPRUNG_MS = 540;            // Sprung über die Ziel-Zone
 const LOSGESPRUNGEN_MS = 180;     // so lange ist die Figur in der Luft, bevor der Held besiegt wird
 const FLUG_MS = 720;              // Landung = normaler Karten-Flug in die Zone (`actionPlaceCreature`)
+const GOTT = 'Dark Deepsea God';  // bestimmt seine Zone SELBST (eine der zurückgegebenen Tribut-Zonen) — braucht keine freie Zone des Anwenders
+
+/** Creatures, deren Pflicht-Kosten den Landeplatz bestimmen (DDG: Tribut zurück auf die Hand, Landung in einer freiwerdenden Zone) — die Zone des Anwenders zählt für sie nicht. */
+const eigenerPlatz = (name) => name === GOTT;
 
 /** Darf `heroIdx` (eigene Spalte von `pi`) diese Karte wirken? */
 function istAnwender(engine, gs, pi, heroIdx) {
@@ -104,7 +108,12 @@ function taugliche(engine, gs, pi, heroIdx, hpVorher, opts = {}) {
       if (engine._eintrittsLimitErreicht?.(name, pi)) continue;                       // „You can only play 1 X per turn"
       if (engine.nurEinerSchonKontrolliert?.(pi, name)) continue;                     // „You can only control 1 X"
       if (!engine.isCreatureSummonable(name, pi, heroIdx, { _bypassBeforeSummon: true })) continue;   // Helden-Voraussetzung, `canSummon` (inkl. zahlbarer Opfer)
-      if (engine.beschwoerZonenFuer(pi, name, { heroIdx }).length === 0) continue;    // es braucht eine freie (oder geteilte) Zone
+      if (eigenerPlatz(name)) {
+        // DDG: der Landeplatz kommt aus seinem Tribut (eine freiwerdende Zone eines ANDEREN Helden — die Creatures des Anwenders zählen nicht); die Zone des Anwenders ist nicht nötig.
+        let platz = false;
+        try { platz = !!sc.canBypassFreeZoneRequirement?.(gs, pi, heroIdx, cd, engine); } catch { platz = false; }
+        if (!platz) continue;
+      } else if (engine.beschwoerZonenFuer(pi, name, { heroIdx }).length === 0) continue;   // es braucht eine freie (oder geteilte) Zone
       out.push({ name, source });
     }
   };
@@ -204,7 +213,7 @@ module.exports = {
 
       // ── ② Der Held verwandelt sich in die Creature und springt los; im Sprung wird er geopfert ──
       const mitFigur = !plan.selbstGelegt;
-      const bc = (phase, extra) => engine._broadcastEvent('play_serket_morph', { phase, owner: pi, heroIdx, creature: plan.name, zone: { owner: pi, heroIdx: plan.zone.heroIdx, zoneSlot: plan.zone.slotIdx }, ...(extra || {}) });
+      const bc = (phase, extra) => engine._broadcastEvent('play_serket_morph', { phase, owner: pi, heroIdx, creature: plan.name, zone: { owner: plan.zone.owner ?? pi, heroIdx: plan.zone.heroIdx, zoneSlot: plan.zone.slotIdx }, ...(extra || {}) });
       if (mitFigur) {
         bc('start');
         await engine._delay(MORPH_WARTE_MS);
@@ -244,20 +253,28 @@ module.exports = {
         bc('land', { ms: FLUG_MS });
       }
       let zone = plan.zone;
-      if (!engine.beschwoerZonenFuer(pi, plan.name, { heroIdx }).some(z => z.heroIdx === zone.heroIdx && z.slotIdx === zone.slotIdx)) {
+      if (!plan.eigenerPlatz && !engine.beschwoerZonenFuer(pi, plan.name, { heroIdx }).some(z => z.heroIdx === zone.heroIdx && z.slotIdx === zone.slotIdx)) {
         zone = engine.beschwoerZonenFuer(pi, plan.name, { heroIdx })[0] || zone;   // die gewählte Zone ist (durch eine Reaktion) nicht mehr frei
       }
       let res;
+      const seite = zone.owner ?? pi;                                  // DDG kann in der Zone eines übernommenen Helden der Gegenspalte landen
+      if (plan.eigenerPlatz) engine._broadcastEvent('hero_announcement', { text: `${plan.name} awakens!` });
       if (plan.source === 'deck') {
         res = await engine.summonFromDeck(pi, plan.name, zone.heroIdx, zone.slotIdx, {
           mode: 'place', source: CARD_NAME, hookExtras: plan.extras, placeOpts: { sourceName: CARD_NAME },
+          ...(seite !== pi ? { heldSeite: seite } : {}),
         });
       } else {
         res = await engine.placeFromPile(pi, 'hand', plan.name, zone.heroIdx, zone.slotIdx, {
           source: CARD_NAME, placeOpts: { sourceName: CARD_NAME, hookExtras: plan.extras },
+          ...(seite !== pi ? { heldSeite: seite } : {}),
         });
       }
       const inst = res?.inst || null;
+      if (inst && plan.eigenerPlatz) {
+        // „On summon"-Effekt des Gottes (sonst in `beforeSummon`): Platzieren durch einen Effekt zählt als Effekt-Beschwörung (wie Creepy Villager)
+        try { await require('./dark-deepsea-god').fireDdgAoE(engine, pi, inst, false); } catch (err) { console.error('[serket] DDG-AoE:', err.message); }
+      }
       if (!inst) { if (mitFigur) bc('abort'); engine.log('serket_place_failed', { player: ps.username, creature: plan.name }); engine.sync(); return; }
 
       // Die Sperre hängt an der Instanz: sie endet von selbst, sobald die Creature das Brett verlässt.
@@ -288,6 +305,24 @@ async function waehle(engine, gs, pi, heroIdx, hero, hpVorher) {
     if (!wahl || !wahl.cardName) return null;
     const name = wahl.cardName;
     const source = angebot.some(e => e.name === name && e.source === wahl.source) ? wahl.source : angebot.find(e => e.name === name).source;
+
+    if (eigenerPlatz(name)) {
+      // Dark Deepsea God: Tribut + Landeplatz-Wahl (`paySummonCost`) JETZT, vor jeder Animation (abbrechbar); gelegt wird er erst bei der Landung der Figur.
+      const altIds = engine._opferInZahlungIds;
+      engine._opferInZahlungIds = new Set([...(altIds || []), ...meineIds]);
+      let bezahlt;
+      try {
+        bezahlt = await engine._payCreatureSummonCost(name, pi, heroIdx, source === 'deck' ? engine.deckHookExtras() : { _summonedFromPile: 'hand' });
+      } finally { engine._opferInZahlungIds = altIds; }
+      if (!bezahlt) continue;                                            // abgebrochen → zurück zur Wahl
+      const k = engine._summonKostenBezahlt;
+      const extras = engine.takeTributeSummonExtras(name, pi);
+      engine._verwerfeSummonKosten();                                    // wir legen ihn selbst (kein `beforeSummon`-Lauf mit eigener Manifest-Animation)
+      if (!k || k.cardName !== name || k.data?.heroIdx == null) continue;
+      const land = k.data.landSeite ?? pi;
+      return { name, source, extras, selbstGelegt: false, eigenerPlatz: true,
+        zone: { heroIdx: k.data.heroIdx, slotIdx: k.data.slotIdx, ...(land !== pi ? { owner: land } : {}) } };
+    }
 
     const zonen = imOpferZustand(engine, gs, pi, heroIdx, () => engine.beschwoerZonenFuer(pi, name, { heroIdx }));
     if (zonen.length === 0) continue;
