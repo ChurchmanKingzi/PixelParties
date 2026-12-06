@@ -576,7 +576,7 @@ scene("talk_odalys_tod", {
     ...HEAD("odalys", "talk_odalys_tod", MEET.odalys),
     { when: (s) => s.day !== (s.vars.tod_day || 0), jump: "after" },
     { text: "The kitchen light is still on. Mama Odalys sits at the end of the long table in her slippers, a cup of something in both hands, facing the door." },
-    { say: "odalys", text: "\"Lights out means quiet. I did not say asleep. I said quiet. I could hear that fire from here, and half of what was said at it.\"" },
+    { say: "odalys", text: "\"Quiet from ten means quiet. I did not say asleep. I said quiet. I could hear that fire from here, and half of what was said at it.\"" },
     { jump: "both" },
     { label: "after" },
     { say: "odalys", text: "\"Some of you have red eyes this morning, and not from the smoke. I don't ask. I make eggs.\"" },

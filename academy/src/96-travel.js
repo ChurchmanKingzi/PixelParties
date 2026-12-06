@@ -484,8 +484,12 @@ TR.ride = async (id) => {
 };
 
 // ═══════════ Töne (mit Tonhöhe; Pfad wie sfx in _tail.html, im Spiel /sounds/) ═══════════
-const sndBase = () => { try { return String(sfx).indexOf("'/sounds/'") >= 0 ? "/sounds/" : "sounds/"; } catch (e) { return "sounds/"; } };
+// Im Spiel ersetzt game-bridge.js sfx (Klang über das Spiel, kennt rate/delay); nur ohne Brücke spielt die Seite selbst, dann
+// immer vom Wurzelpfad /sounds/ (relativ hieße es /academy/sounds/ → 404).
+const viaBridge = () => { try { return typeof sfx === "function" && String(sfx).indexOf("type: 'sfx'") >= 0; } catch (e) { return false; } };
+const sndBase = () => "/sounds/";
 const snd = (name, vol, rate, delay) => {
+  if (viaBridge()) { try { sfx(name, vol == null ? .4 : vol, { rate: rate && rate !== 1 ? rate : 0, delay: delay || 0 }); } catch (e) {} return; }
   try { if (!audioOn || !audioUnlocked) return; } catch (e) { return; }
   const go = () => { try { const a = new Audio(sndBase() + name + ".ogg"); a.volume = Math.max(0, Math.min(1, vol == null ? .4 : vol));
     if (rate && rate !== 1) { a.preservesPitch = false; a.mozPreservesPitch = false; a.webkitPreservesPitch = false; a.playbackRate = rate; }

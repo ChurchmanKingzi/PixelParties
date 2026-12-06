@@ -559,6 +559,10 @@ function dprizeScene(id) {
     { when: mine("win"), run: (s) => { s.vars["dpw_" + id] = (s.vars["dpw_" + id] || 0) + 1; } },
     // Niederlage: Rowans Einsatz (nur wenn vereinbart; Münzen fallen nie unter 0)
     { when: (s) => mine("lose")(s) && s.vars.dp_stake === DP_STAKE(id), coins: -DP_STAKE(id), text: "You pay " + nm + " " + DP_W(DP_STAKE(id)) + "." },
+    // Snacks und Eis (96-food.js, STORY.food.duel): Bacon Roll/Chocolate beim Sieg, Currant Bun bei der Niederlage
+    { when: (s) => (mine("win")(s) || mine("lose")(s)) && !!(STORY.food && STORY.food.duel), run: (s) => STORY.food.duel(s, id, s.vars.dp_mode) },
+    { when: (s) => !!s.vars._sn_msg, text: (s) => s.vars._sn_msg },
+    { run: (s) => { delete s.vars._sn_msg; } },
     { when: (s) => s.vars.dp_mode === "win" || s.vars.dp_mode === "lose", run: (s) => { for (const k of DP_VARS) delete s.vars[k]; } },
   ];
   scene(name, { steps });

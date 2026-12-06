@@ -160,7 +160,7 @@ scene("job_nets", { steps: [
   ...J.PAY("nets")
 ] });
 
-// ═══════════════ Mühlenteil holen (Ansel ↔ Vigo) ═══════════════
+// ═══════════════ Mühlenteil holen (Ansel und Vigo) ═══════════════
 J.add({ id: "mill_part", color: "green", title: "PART TO COLLECT · THE WINDMILL", by: "ansel", pay: 25,
   place: "The smithy in the Old Lanes, then the windmill in Mulligan Fields", hours: "smithy Mon–Sat 8 AM–6 PM, mill 7 AM–7 PM",
   slip: "PART TO COLLECT · ONE BRONZE BEARING, PAID FOR, FROM THE SMITHY IN THE OLD LANES · CARRY IT TO THE WINDMILL, MULLIGAN FIELDS · HEAVY · 25 SC · A. PRUITT. Underlined twice: DO NOT DISCUSS ME WITH THE SMITH.",
