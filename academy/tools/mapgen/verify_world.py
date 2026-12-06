@@ -36,6 +36,10 @@ def flood(B, starts):
 
 
 bad, warn = [], []
+# the first maps: built exactly as before, so their edges are what they are
+FROZEN = set('north_shore crater radio ruins caldera print_works sea_cave umbra jungle falls orchard spectral campus_west campus_core campus_east town_north tide campus_sw commons gate harbour '
+             'lighthouse'.split())
+frozen_open, frozen_water = [], []
 CROSS = {}                                             # per map and direction: neighbour and one edge cell to cross at (--cross file)
 BL = {k: blk(M) for k, M in MAPS.items()}
 cells = {}
@@ -71,8 +75,12 @@ for k, M in MAPS.items():
         one = [c for c in edge[d] if not B[c[1]][c[0]] and NB[opp(*c)[1]][opp(*c)[0]]]
         if len(both) < 2:
             bad.append('%s: exit %s to %s has %d passable edge cells' % (k, d, t, len(both)))
-        if len(one) > 6:
-            warn.append('%s: %d free edge cells to the %s end at a wall in %s' % (k, len(one), d, t))
+        # both sides of an edge open the same cells. The first 22 maps are frozen: where one of THEM is open onto
+        # a cell the newer neighbour cannot open (water, a cliff, a house), that is a listed exception, not an error.
+        if one and k in FROZEN:
+            frozen_open.append('%s %s -> %s: %d cells' % (k, d, t, len(one)))
+        elif one:
+            bad.append('%s: %d open edge cells to the %s are closed in %s (first at %s)' % (k, len(one), d, t, one[0]))
         cross[d] = both
         CROSS.setdefault(k, {})[d] = [t] + list(both[len(both) // 2]) if both else None
     for d in edge:
@@ -112,6 +120,29 @@ for k, M in MAPS.items():
         ws = len(next(a for a in __import__('world_plan').NEW if a['id'] == k).get('signs', []))
         if len(M.get('signs', [])) != ws:
             bad.append('%s: %d of %d signs placed' % (k, len(M.get('signs', [])), ws))
+# no water ends at an edge: across every edge between two maps (with a road or without) sea, river and gorge cells
+# face water. Two frozen maps that disagree are listed; the corner cell of a map may differ (it has two neighbours).
+TR = {k: base64.b64decode(M['terr']) for k, M in MAPS.items() if not M.get('inside')}
+for (c, r), k in sorted(cells.items()):
+    M = MAPS[k]
+    w, h = M['w'], M['h']
+    for d, (dc, dr) in (('E', (1, 0)), ('S', (0, 1))):
+        t = cells.get((c + dc, r + dr))
+        if not t:
+            continue
+        pairs = [((w - 1, i), (0, i)) for i in range(h)] if d == 'E' else [((i, h - 1), (i, 0)) for i in range(w)]
+        wa = [TR[k][p[1] * w + p[0]] < 2 for p, q in pairs]
+        wb = [TR[t][q[1] * w + q[0]] < 2 for p, q in pairs]
+        # a shore or a bank may shift by up to two cells from one column to the next; a water cell facing no water at all has ended
+        diff = [i for i in range(1, len(pairs) - 1) if (wa[i] and not any(wb[max(0, i - 2):i + 3])) or (wb[i] and not any(wa[max(0, i - 2):i + 3]))]
+        if diff and k in FROZEN and t in FROZEN:
+            frozen_water.append('%s %s %s: %d cells' % (k, d, t, len(diff)))
+        elif diff:
+            bad.append('%s: water ends at the %s edge to %s at %d cells (first at %d)' % (k, d, t, len(diff), diff[0]))
+if frozen_open:
+    print('  frozen maps open onto a closed cell (exceptions):', '; '.join(frozen_open))
+if frozen_water:
+    print('  frozen maps whose water does not meet (exceptions):', '; '.join(frozen_water))
 if '--cross' in sys.argv:
     json.dump(CROSS, open(sys.argv[sys.argv.index('--cross') + 1], 'w'))
 print(len(cells), 'outdoor maps,', len(MAPS) - len(cells), 'interiors')

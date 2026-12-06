@@ -1367,7 +1367,7 @@ def build_all():
     import interior
     interior.build_furniture(reg)
     import importlib, os
-    for mod in ('props_a', 'props_b', 'f3_a', 'f3_b', 'f3_c', 'b3_buildings', 'b3_landmarks', 'veg2', 'hedge3', 'ship3', 'ship_art', 'glow3', 'w2_sprites', 'w3_interior', 'w3_town'):
+    for mod in ('props_a', 'props_b', 'f3_a', 'f3_b', 'f3_c', 'b3_buildings', 'b3_landmarks', 'veg2', 'hedge3', 'ship3', 'ship_art', 'glow3', 'w2_sprites', 'w3_interior', 'w3_town', 'w4_edges'):
         if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), mod + '.py')):
             importlib.import_module(mod).register(reg)
     return SPRITES
@@ -1419,7 +1419,7 @@ def _atlas0():
     # CONTENT of the sprite sources, so a fresh checkout or a touched file never serves stale sprites
     import tempfile
     skip = ('areas.py', 'rooms.py', 'export.py', 'tiles.py', 'preview2.py', 'build.py', 'phases.py', 'indoor.py', 'verify_rooms.py', 'verify_world.py', 'world_plan.py', 'spots.py', 'overview.py',
-            'w4_kit.py', 'w4_buildings.py', 'w4_props.py', 'w4_tiles.py', 'w4_districts.py', 'w4_atlas.py')
+            'w4_kit.py', 'w4_buildings.py', 'w4_props.py', 'w4_tiles.py', 'w4_districts.py', 'w4_atlas.py', 'w4_water.py')
     hk = hashlib.md5()
     for f in sorted(glob.glob(os.path.join(here, '*.py'))):
         if os.path.basename(f) not in skip:
@@ -1436,6 +1436,8 @@ def _atlas0():
                 _w2.NAMES.update(c['newer'])                 # the cache also remembers which sprites are the newer ones
                 import w3_interior as _w3
                 _w3.NAMES.update(c.get('newer3', ()))
+                import w4_edges as _w4
+                _w4.NAMES.update(c.get('newer4', ()))
                 m3.CHIM.update(c.get('chim', {}))
                 from PIL import Image
                 sheet = Img(1, 1)
@@ -1465,11 +1467,12 @@ def _atlas0():
     import sys as _sys
     newer = getattr(_sys.modules.get('w2_sprites'), 'NAMES', set())
     newer3 = getattr(_sys.modules.get('w3_interior'), 'NAMES', set())          # third group: the second generation of furnishings
-    gen = lambda n: 2 if n in newer3 else 1 if n in newer else 0
+    newer4 = getattr(_sys.modules.get('w4_edges'), 'NAMES', set())            # fourth group: more edge pieces
+    gen = lambda n: 3 if n in newer4 else 2 if n in newer3 else 1 if n in newer else 0
     W = 4096                                                 # wide, so that no sheet grows taller than the 16384 px some browsers and phones stop at
     x = y = rowh = 0
     pos = {}
-    for group in (0, 1, 2):
+    for group in (0, 1, 2, 3):
         items = sorted(((n, v) for n, v in S.items() if gen(n) == group), key=lambda kv: -kv[1]['im'].h)
         if group and items:
             x = 0
@@ -1495,7 +1498,7 @@ def _atlas0():
             vx = int(round(max(e['poly'], key=lambda p: p[1])[0]))
             vd = int(round(-min(p[1] for p in e['poly'])))
         meta[name] = [px, py, s['im'].w, s['im'].h, s['foot'][0], s['foot'][1], 1 if s['flat'] else 0, 1 if s['door'] else 0, s['ax'], vx, vd]
-    pickle.dump({'key': key, 'size': sheet.im.size, 'data': sheet.im.tobytes(), 'meta': meta, 'extra': dict(m3.EXTRA), 'newer': sorted(newer), 'newer3': sorted(newer3), 'chim': dict(m3.CHIM)}, open(cf, 'wb'))
+    pickle.dump({'key': key, 'size': sheet.im.size, 'data': sheet.im.tobytes(), 'meta': meta, 'extra': dict(m3.EXTRA), 'newer': sorted(newer), 'newer3': sorted(newer3), 'newer4': sorted(newer4), 'chim': dict(m3.CHIM)}, open(cf, 'wb'))
     return sheet, meta
 
 
