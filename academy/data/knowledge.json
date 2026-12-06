@@ -81857,174 +81857,6 @@
    ],
    "added_by": "k08"
   },
-  "rowan_x_tod_thought_hedda": {
-   "who": "rowan",
-   "cat": "relation",
-   "text": "At Fiona's Truth or Dare he said Hedda was the one he had thought about kissing.",
-   "deep": false,
-   "how": "",
-   "sources": [
-    {
-     "scene": "tod_night",
-     "file": "42-truth-or-dare.js",
-     "day": 3,
-     "from": "21:45",
-     "to": "00:30",
-     "how": "seen",
-     "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
-     "cond": "Freyas Truth > \"Hedda.\" (nur bei Zuneigung ≥ 20)",
-     "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY)"
-    }
-   ],
-   "added_by": "k08"
-  },
-  "rowan_x_tod_kiss_hedda": {
-   "who": "rowan",
-   "cat": "event",
-   "text": "On Freya's dare at Fiona's bonfire he asked Hedda, and kissed her.",
-   "deep": false,
-   "how": "",
-   "sources": [
-    {
-     "scene": "tod_night",
-     "file": "42-truth-or-dare.js",
-     "day": 3,
-     "from": "21:45",
-     "to": "00:30",
-     "how": "seen",
-     "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
-     "cond": "Freyas Dare > Hedda (nur bei Zuneigung ≥ 20)",
-     "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY)"
-    }
-   ],
-   "added_by": "k08"
-  },
-  "rowan_x_tod_thought_maisie": {
-   "who": "rowan",
-   "cat": "relation",
-   "text": "At Fiona's Truth or Dare he said Maisie was the one he had thought about kissing.",
-   "deep": false,
-   "how": "",
-   "sources": [
-    {
-     "scene": "tod_night",
-     "file": "42-truth-or-dare.js",
-     "day": 3,
-     "from": "21:45",
-     "to": "00:30",
-     "how": "seen",
-     "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
-     "cond": "Freyas Truth > \"Maisie.\" (nur bei Zuneigung ≥ 20)",
-     "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY)"
-    }
-   ],
-   "added_by": "k08"
-  },
-  "rowan_x_tod_kiss_maisie": {
-   "who": "rowan",
-   "cat": "event",
-   "text": "On Freya's dare at Fiona's bonfire he asked Maisie, and kissed her.",
-   "deep": false,
-   "how": "",
-   "sources": [
-    {
-     "scene": "tod_night",
-     "file": "42-truth-or-dare.js",
-     "day": 3,
-     "from": "21:45",
-     "to": "00:30",
-     "how": "seen",
-     "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
-     "cond": "Freyas Dare > Maisie (nur bei Zuneigung ≥ 20)",
-     "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY)"
-    }
-   ],
-   "added_by": "k08"
-  },
-  "rowan_x_tod_thought_leona": {
-   "who": "rowan",
-   "cat": "relation",
-   "text": "At Fiona's Truth or Dare he said Leona was the one he had thought about kissing.",
-   "deep": false,
-   "how": "",
-   "sources": [
-    {
-     "scene": "tod_night",
-     "file": "42-truth-or-dare.js",
-     "day": 3,
-     "from": "21:45",
-     "to": "00:30",
-     "how": "seen",
-     "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
-     "cond": "Freyas Truth > \"Leona.\" (nur bei Zuneigung ≥ 20)",
-     "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY)"
-    }
-   ],
-   "added_by": "k08"
-  },
-  "rowan_x_tod_kiss_leona": {
-   "who": "rowan",
-   "cat": "event",
-   "text": "On Freya's dare at Fiona's bonfire he asked Leona, and kissed her.",
-   "deep": false,
-   "how": "",
-   "sources": [
-    {
-     "scene": "tod_night",
-     "file": "42-truth-or-dare.js",
-     "day": 3,
-     "from": "21:45",
-     "to": "00:30",
-     "how": "seen",
-     "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
-     "cond": "Freyas Dare > Leona (nur bei Zuneigung ≥ 20)",
-     "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY)"
-    }
-   ],
-   "added_by": "k08"
-  },
-  "rowan_x_tod_thought_jessica": {
-   "who": "rowan",
-   "cat": "relation",
-   "text": "At Fiona's Truth or Dare he said Jessica was the one he had thought about kissing.",
-   "deep": false,
-   "how": "",
-   "sources": [
-    {
-     "scene": "tod_night",
-     "file": "42-truth-or-dare.js",
-     "day": 3,
-     "from": "21:45",
-     "to": "00:30",
-     "how": "seen",
-     "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
-     "cond": "Freyas Truth > \"Jessica.\" (nur bei Zuneigung ≥ 20)",
-     "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY)"
-    }
-   ],
-   "added_by": "k08"
-  },
-  "rowan_x_tod_kiss_jessica": {
-   "who": "rowan",
-   "cat": "event",
-   "text": "On Freya's dare at Fiona's bonfire he asked Jessica, and kissed her.",
-   "deep": false,
-   "how": "",
-   "sources": [
-    {
-     "scene": "tod_night",
-     "file": "42-truth-or-dare.js",
-     "day": 3,
-     "from": "21:45",
-     "to": "00:30",
-     "how": "seen",
-     "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
-     "cond": "Freyas Dare > Jessica (nur bei Zuneigung ≥ 20)",
-     "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY)"
-    }
-   ],
-   "added_by": "k08"
-  },
   "eberhart_x_placement_r1": {
    "who": "eberhart",
    "cat": "event",
@@ -107250,6 +107082,186 @@
     }
    ],
    "added_by": "k50"
+  },
+  "rowan_x_mixer_date": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "He went to the Bonfire Mixer with a date who had asked him herself.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "date_inya",
+     "file": "52b-mixer-dance.js",
+     "day": 5,
+     "from": "10:00",
+     "to": "15:00",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Inya-Route: Beginn des Dates",
+     "note": "Bonfire Mixer, Tag 5 (Teil 1: Date)"
+    },
+    {
+     "scene": "date_marit",
+     "file": "52b-mixer-dance.js",
+     "day": 5,
+     "from": "14:30",
+     "to": "17:30",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Marit-Route: Probe im Little Theater",
+     "note": "Bonfire Mixer, Tag 5 (Teil 1: Date)"
+    },
+    {
+     "scene": "date_pippa",
+     "file": "52b-mixer-dance.js",
+     "day": 5,
+     "from": "16:15",
+     "to": "17:45",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Pippa-Route: Golden Hour",
+     "note": "Bonfire Mixer, Tag 5 (Teil 1: Date)"
+    },
+    {
+     "scene": "date_fiona",
+     "file": "52b-mixer-dance.js",
+     "day": 5,
+     "from": "18:50",
+     "to": "19:45",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Fiona-Route: in der Dämmerung",
+     "note": "Bonfire Mixer, Tag 5 (Teil 1: Date)"
+    }
+   ],
+   "added_by": "k52"
+  },
+  "rafa_x_banquet": {
+   "who": "rafa",
+   "cat": "event",
+   "text": "At the Bonfire Mixer he laid out a banquet on three borrowed bungalow doors; Keoni wrote repair slips for the doors and ate anyway, and Hedda was first in line.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "bf_dance",
+     "file": "52b-mixer-dance.js",
+     "day": 5,
+     "from": "20:05",
+     "to": "20:45",
+     "how": "seen",
+     "learner": "rowan,nathan,baylee,inya,livvie,rana,tomi,hedda,trixie,freya,fiona,sammy,tobias,maisie,ed,viktor,dmitri,cas,rafa,marit,sunny,pippa,victoria,mikoto,teobalt,eloise,noor,freddie,jessica,ashton,odalys,willas,ophelia,keoni,pilar,thandi,gani",
+     "cond": "immer (Bankett)",
+     "note": "Bonfire Mixer, Tag 5 (Teil 2: der Mixer selbst)"
+    }
+   ],
+   "added_by": "k52"
+  },
+  "teobalt_x_danced_freddie": {
+   "who": "teobalt",
+   "cat": "event",
+   "text": "At the Bonfire Mixer Freddie asked him to dance. He wrote it on the rota first, danced like a man folding a map, and by the third chorus had stopped counting out loud.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "bf_dance",
+     "file": "52b-mixer-dance.js",
+     "day": 5,
+     "from": "20:05",
+     "to": "20:45",
+     "how": "seen",
+     "learner": "rowan,nathan,baylee,inya,livvie,rana,tomi,hedda,trixie,freya,fiona,sammy,tobias,maisie,ed,viktor,dmitri,cas,rafa,marit,sunny,pippa,victoria,mikoto,teobalt,eloise,noor,freddie,jessica,ashton,odalys,willas,ophelia,keoni,pilar,thandi,gani",
+     "cond": "immer (Freddie fragt Teobalt)",
+     "note": "Bonfire Mixer, Tag 5 (Teil 2: der Mixer selbst)"
+    }
+   ],
+   "added_by": "k52"
+  },
+  "ashton_x_waltz_jessica": {
+   "who": "ashton",
+   "cat": "event",
+   "text": "At the Bonfire Mixer he and Jessica waltzed to slack-key guitar on wet sand, the only two people on the beach who knew the steps. Her 'one song' became three.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "bf_dance",
+     "file": "52b-mixer-dance.js",
+     "day": 5,
+     "from": "20:05",
+     "to": "20:45",
+     "how": "seen",
+     "learner": "rowan,nathan,baylee,inya,livvie,rana,tomi,hedda,trixie,freya,fiona,sammy,tobias,maisie,ed,viktor,dmitri,cas,rafa,marit,sunny,pippa,victoria,mikoto,teobalt,eloise,noor,freddie,jessica,ashton,odalys,willas,ophelia,keoni,pilar,thandi,gani",
+     "cond": "immer",
+     "note": "Bonfire Mixer, Tag 5 (Teil 2: der Mixer selbst)"
+    }
+   ],
+   "added_by": "k52"
+  },
+  "hedda_x_danced_rafa": {
+   "who": "hedda",
+   "cat": "event",
+   "text": "At the Bonfire Mixer she danced once with Rafa, 'for inspection purposes', and then scrubbed the grill for a long time.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "bf_dance",
+     "file": "52b-mixer-dance.js",
+     "day": 5,
+     "from": "20:05",
+     "to": "20:45",
+     "how": "seen",
+     "learner": "rowan,nathan,baylee,inya,livvie,rana,tomi,hedda,trixie,freya,fiona,sammy,tobias,maisie,ed,viktor,dmitri,cas,rafa,marit,sunny,pippa,victoria,mikoto,teobalt,eloise,noor,freddie,jessica,ashton,odalys,willas,ophelia,keoni,pilar,thandi,gani",
+     "cond": "immer",
+     "note": "Bonfire Mixer, Tag 5 (Teil 2: der Mixer selbst)"
+    }
+   ],
+   "added_by": "k52"
+  },
+  "inya_x_dance_off_gani": {
+   "who": "inya",
+   "cat": "event",
+   "text": "At the Bonfire Mixer she challenged Gani to a dance-off over the arcade high score, lost by a mile, and booked a rematch on the spot.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "bf_dance",
+     "file": "52b-mixer-dance.js",
+     "day": 5,
+     "from": "20:05",
+     "to": "20:45",
+     "how": "seen",
+     "learner": "rowan,nathan,baylee,inya,livvie,rana,tomi,hedda,trixie,freya,fiona,sammy,tobias,maisie,ed,viktor,dmitri,cas,rafa,marit,sunny,pippa,victoria,mikoto,teobalt,eloise,noor,freddie,jessica,ashton,odalys,willas,ophelia,keoni,pilar,thandi,gani",
+     "cond": "ohne Inya-Route",
+     "note": "Bonfire Mixer, Tag 5 (Teil 2: der Mixer selbst)"
+    }
+   ],
+   "added_by": "k52"
+  },
+  "freya_x_mixer_invite": {
+   "who": "freya",
+   "cat": "event",
+   "text": "At the Bonfire Mixer she switched to water at the second song so that she could ask Rowan, sober, to her door after the embers.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "bf_dance_freya",
+     "file": "52b-mixer-dance.js",
+     "day": 5,
+     "from": "20:05",
+     "to": "20:45",
+     "how": "seen",
+     "learner": "rowan,freya",
+     "cond": "ohne Route, Tanz mit Freya, nicht abgelehnt/Freunde, noch keine Nacht",
+     "note": "Bonfire Mixer, Tag 5 (Teil 2: der Mixer selbst)"
+    }
+   ],
+   "added_by": "k52"
   },
   "bex_x_anime_refs": {
    "who": "bex",

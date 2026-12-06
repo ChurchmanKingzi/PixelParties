@@ -410,8 +410,8 @@ const WISHES = {
     wish: "a new handle for the runner-up cup from her last final, so it can face the room again",
     cards: ["Overflowing Chalice", "Declare the Winner", "Friendship"], bg: "cafe" },
   // Gerüst (noch ohne Szenen, ready: false): Idee und Stufe stehen fest, Texte und Bedingungen fehlen
-  anni: { ready: false, romance: true, item: "", wish: "(Idee) ein Ersatz für etwas, das sie vom Festland vermisst; Bibel anni.wants prüfen" },
-  zeynep: { ready: false, romance: true, item: "", wish: "(Idee) ein Messing-Lineal für ihr Kassenbuch, ‚in a ledger nothing is erasable‘" },
+  anni: { ready: false, romance: false, romanceLater: true, item: "", wish: "(Idee) ein Ersatz für etwas, das sie vom Festland vermisst; Bibel anni.wants prüfen" },
+  zeynep: { ready: false, romance: false, romanceLater: true, item: "", wish: "(Idee) ein Messing-Lineal für ihr Kassenbuch, ‚in a ledger nothing is erasable‘" },
   maeve: { ready: false, item: "", wish: "(Idee) ein Kästchen mit Schloss für das Deck ihres Vaters (maeve_secret), damit es nicht mehr im Gummiband hinter dem Tresen liegt" },
   nathan: { ready: false, item: "", wish: "(Idee) nach seinem Strang; Bibel nathan prüfen" },
   fiona: { ready: false, item: "", wish: "(Idee) nach ihrem Strang; Bibel fiona prüfen" },

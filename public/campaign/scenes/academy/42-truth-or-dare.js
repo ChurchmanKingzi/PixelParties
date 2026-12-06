@@ -10,8 +10,9 @@ const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLEN
 // PFLICHT und ROUTENWAHL (Spielgestalter): Der Abend ist Pflicht (keine Absage in tod_invite, kein Auslassen in tod_night;
 //   Ersatz-Einladung tod_invite_found ab 18:00, Nacht ab 21:45 von überall, sleep döst an Tag 3 bis 21:45, siehe 45-days.js).
 //   Freyas Truth („who have you thought about kissing“) bzw. Dare („kiss somebody“) entscheidet die Romance-Route für Akt 1:
-//   Zur Wahl stehen dort nur Figuren mit angezeigter Zuneigung ≥ 20 (TOD_OK). Romanceable im Kreis: Fiona, Hedda, Maisie,
-//   Leona, Jessica, Pippa, Marit, Inya; dazu Freya (casual, keine Route) und Ashton (nicht romanceable, keine Route).
+//   Zur Wahl stehen dort nur Figuren mit angezeigter Zuneigung ≥ 20 (TOD_OK). Romanceable sind vorerst NUR Fiona, Pippa,
+//   Marit und Inya; dazu Freya (casual, keine Route) und Ashton (nicht romanceable, keine Route). Hedda, Maisie, Leona und
+//   Jessica sitzen im Kreis, stehen aber (noch) nicht zur Wahl; sie können später romanceable werden.
 //   Am Ende von tod_night ruft ein run-Schritt STORY.romance.decide (42b-romance-route.js): Kandidat → s.vars.tod_route, sonst
 //   romance_none. Die Einladung zum Mixer (Annehmen = committed, Ablehnen = keine Romance in Akt 1) steht in 42b.
 //
@@ -602,58 +603,8 @@ scene("tod_night", {
             AFF("inya", 2, "Said my name to my face"),
             { flag: "tod_named_inya" },
             WITNESS(["fiona", "sammy", "tobias", "freya", "hedda", "maisie", "leona", "jessica", "ashton", "pippa", "marit", "inya"], "rowan_x_tod_thought_inya")
-          ] },                    { text: "\"Hedda.\"", when: TOD_OK("hedda"), steps: [
-            { say: "rowan", text: "\"Hedda.\"" },
-            { show: "hedda" },
-            { text: "Hedda's hand goes for the megaphone. The megaphone is in a coffin. Her hand closes on nothing." },
-            { say: "hedda", text: "\"Is that a JOKE? Because if that is a joke at my expense, Vance, I will —\"" },
-            { say: "rowan", text: "\"It isn't a joke.\"" },
-            { text: "She stares at you across the fire, ready to argue, and cannot find the point to argue with. For a moment she looks very young." },
-            { say: "hedda", text: "\"Well, you can't just SAY that. In front of a FIRE.\" Furiously, to her cordial. \"It's very — it's completely — I'll have to think about it. Properly. With notes.\"" },
-            { say: "freya", text: "\"She is going to write you a leaflet.\"" },
-            { say: "hedda", text: "\"I MIGHT.\"" },
-            NOTE("hedda", "Went furious and young at once when Rowan said he had thought about kissing her, and said she would have to think about it properly, with notes."),
-            AFF("hedda", 3, "Meant it, didn't mock"),
-            { flag: "tod_named_hedda" },
-            WITNESS(["fiona", "sammy", "tobias", "freya", "hedda", "maisie", "leona", "jessica", "ashton", "pippa", "marit", "inya"], "rowan_x_tod_thought_hedda")
-          ] },
-          { text: "\"Maisie.\"", when: TOD_OK("maisie"), steps: [
-            { say: "rowan", text: "\"Maisie.\"" },
-            { show: "maisie" },
-            { say: "maisie", text: "\"Me? Get away!\" She is delighted, and not in the least flustered. \"Well. That's put a spark in the wiring.\"" },
-            { when: (s)=>!!s.flags["maisie_ferry_met"], say: "maisie", text: "\"Thought about it meself, if we're being honest. On the ferry. You were holding a lamp very nicely.\"" },
-            { when: (s)=>!s.flags["maisie_ferry_met"], say: "maisie", text: "\"Thought about it meself, if we're being honest. Once or twice. You've got good hands for holding things.\"" },
-            { say: "leona", text: "\"She has said so. Twice. In the bungalow.\"" },
-            { say: "maisie", text: "\"*Leona!*\" Then she laughs, a big easy laugh, and the color comes up under the freckles anyway." },
-            NOTE("maisie", "Laughed, delighted and unbothered, when Rowan said he had thought about kissing her, and said she had thought about it too."),
-            AFF("maisie", 3, "Said it straight"),
-            { flag: "tod_named_maisie" },
-            WITNESS(["fiona", "sammy", "tobias", "freya", "hedda", "maisie", "leona", "jessica", "ashton", "pippa", "marit", "inya"], "rowan_x_tod_thought_maisie")
-          ] },
-          { text: "\"Leona.\"", when: TOD_OK("leona"), steps: [
-            { say: "rowan", text: "\"Leona.\"" },
-            { show: "leona" },
-            { text: "Leona turns round, quite calmly, to see who is sitting behind her. There is nobody behind her. There is the sea." },
-            { say: "leona", text: "\"…Me.\" Mild, and a little flat, as if checking a form. \"That isn't usually how that sentence ends.\"" },
-            { text: "A long pause. Then, in exactly the voice she uses for the weather:" },
-            { say: "leona", text: "\"I've read every Christie twice. The second time only for the clues. I thought you should have something true back.\"" },
-            NOTE("leona", "Turned round to see who was behind her when Rowan said her name. Then told him, unasked, that she has read every Christie twice."),
-            AFF("leona", 3, "Noticed me"),
-            { flag: "tod_named_leona" },
-            WITNESS(["fiona", "sammy", "tobias", "freya", "hedda", "maisie", "leona", "jessica", "ashton", "pippa", "marit", "inya"], "rowan_x_tod_thought_leona")
-          ] },
-          { text: "\"Jessica.\"", when: TOD_OK("jessica"), steps: [
-            { say: "rowan", text: "\"Jessica.\"" },
-            { show: "jessica" },
-            { say: "jessica", text: "\"How lovely.\" Unhurried, from the folding chair. \"You took your time saying it. I had begun to wonder whether you would.\"" },
-            { text: "And then, for half a second, the composure slips: her fingers go to the jet brooch, as if to make sure that Agathe is still there." },
-            { say: "jessica", text: "\"…I had rather thought you would say somebody else.\" Quietly. Then, recovered, to the circle: \"Do go on. I shall be thinking about it for some time, and I should prefer to do it in peace.\"" },
-            NOTE("jessica", "Was genuinely surprised, for half a second, when Rowan said her name at the fire."),
-            AFF("jessica", 3, "Surprised me"),
-            { flag: "tod_named_jessica" },
-            WITNESS(["fiona", "sammy", "tobias", "freya", "hedda", "maisie", "leona", "jessica", "ashton", "pippa", "marit", "inya"], "rowan_x_tod_thought_jessica")
-          ] },
-{ text: "\"Nobody. I've mostly thought about sleep.\"", hint: "Dry", steps: [
+           ] },
+          { text: "\"Nobody. I've mostly thought about sleep.\"", hint: "Dry", steps: [
             { say: "rowan", text: "\"Nobody. I've mostly thought about sleep.\"" },
             { say: "freya", text: "\"A lie.\" Comfortably. \"A polite one. I'll allow it, because you said it so tiredly.\"" },
             { say: "jessica", text: "\"It was beautifully delivered.\" From the folding chair. \"Four out of ten for content.\"" }
@@ -747,55 +698,7 @@ scene("tod_night", {
             AFF("fiona", 2, "Kissed my hand properly"),
             { flag: "tod_kissed_fiona" }
           ] },
-                    { text: "Ask Hedda if you may kiss her cheek.", when: TOD_OK("hedda"), steps: [
-            { say: "rowan", text: "\"Hedda? Your cheek. If you'll allow it.\"" },
-            { show: "hedda" },
-            { say: "hedda", text: "\"On a DARE? Absolutely not, it's —\"" },
-            { text: "She stops. She looks at you as though checking you for irony, and finds none." },
-            { say: "hedda", text: "\"…The cheek. ONE. And I'm registering it as a protest.\" She turns her face to you, chin up, eyes shut, like somebody standing in front of a bulldozer." },
-            { text: "You kiss her cheek. It is very warm. She opens her eyes and glares at the fire as if it had done something." },
-            { say: "hedda", text: "\"Noted.\" Furiously. \"That's noted.\"" },
-            NOTE("hedda", "Let Rowan kiss her cheek on Freya's dare, 'as a protest', and was furious about how much she minded not minding."),
-            AFF("hedda", 2, "Asked, didn't grab"),
-            { flag: "tod_kissed_hedda" },
-            WITNESS(["fiona", "sammy", "tobias", "freya", "hedda", "maisie", "leona", "jessica", "ashton", "pippa", "marit", "inya"], "rowan_x_tod_kiss_hedda")
-          ] },
-          { text: "Ask Maisie.", when: TOD_OK("maisie"), steps: [
-            { say: "rowan", text: "\"Maisie?\"" },
-            { show: "maisie" },
-            { say: "maisie", text: "\"Go on, then, love, before I lose me nerve. Not that I've got any.\"" },
-            { text: "She meets you halfway, quick and grinning, and it is a short, warm, practical kiss that smells of solder and cordial." },
-            { say: "maisie", text: "\"There.\" She sits back, entirely pleased. \"Tested. Works.\"" },
-            NOTE("maisie", "Kissed Rowan on Freya's dare, quick and grinning: 'Tested. Works.'"),
-            AFF("maisie", 2, "Asked me, not the room"),
-            { flag: "tod_kissed_maisie" },
-            WITNESS(["fiona", "sammy", "tobias", "freya", "hedda", "maisie", "leona", "jessica", "ashton", "pippa", "marit", "inya"], "rowan_x_tod_kiss_maisie")
-          ] },
-          { text: "Ask Leona, quietly.", when: TOD_OK("leona"), steps: [
-            { say: "rowan", text: "\"Leona?\"" },
-            { show: "leona" },
-            { say: "leona", text: "\"Are you sure you mean me?\" Mild. \"People often mean somebody near me.\"" },
-            { say: "rowan", text: "\"I mean you.\"" },
-            { say: "leona", text: "\"…Then yes.\"" },
-            { text: "You kiss her cheek. She holds very still, as if being looked at were a new kind of weather. When you sit back she is faintly pink, and says nothing for nearly a minute." },
-            { say: "leona", text: "\"Thank you.\" At last. \"That was very specific of you.\"" },
-            NOTE("leona", "Asked Rowan whether he was sure he meant her, before letting him kiss her cheek on a dare."),
-            AFF("leona", 2, "Meant me"),
-            { flag: "tod_kissed_leona" },
-            WITNESS(["fiona", "sammy", "tobias", "freya", "hedda", "maisie", "leona", "jessica", "ashton", "pippa", "marit", "inya"], "rowan_x_tod_kiss_leona")
-          ] },
-          { text: "Cross the circle and ask Jessica properly.", when: TOD_OK("jessica"), steps: [
-            { text: "You get up and cross the ring between the jam jars, all the way to the folding chair, and ask her. Properly." },
-            { show: "jessica" },
-            { say: "jessica", text: "\"You crossed the room.\" Unhurried, and very pleased. \"On purpose. How lovely.\"" },
-            { text: "She offers you her cheek as though it were a dance card. You kiss it. She smells of something expensive and faintly of woodsmoke." },
-            { say: "jessica", text: "\"There. And next time, Rowan, you will ask me for somewhere other than a beach.\"" },
-            NOTE("jessica", "Let Rowan kiss her cheek on a dare because he crossed the circle to ask her properly."),
-            AFF("jessica", 2, "Crossed the room on purpose"),
-            { flag: "tod_kissed_jessica" },
-            WITNESS(["fiona", "sammy", "tobias", "freya", "hedda", "maisie", "leona", "jessica", "ashton", "pippa", "marit", "inya"], "rowan_x_tod_kiss_jessica")
-          ] },
-{ text: "Pick up the bottle and kiss that.", hint: "Loophole", steps: [
+          { text: "Pick up the bottle and kiss that.", hint: "Loophole", steps: [
             { text: "You pick up the bottle and kiss it on the neck. It chose you. It seems only fair." },
             { say: "fiona", text: "\"A loophole.\" With deep approval. \"I respect a loophole. My mother would have offered you a job.\"" },
             NOTE("fiona", "Respects a loophole, and says her mother would have offered Rowan a job."),
@@ -2315,7 +2218,8 @@ scene("tod_turn", {
           ] }
         ] },
         { label: "done_inya" }
-      ] },      { text: "Hand the bottle on without asking anyone.", steps: [
+       ] },
+          { text: "Hand the bottle on without asking anyone.", steps: [
         { show: "pippa" },
         { text: "You stop the bottle with one finger and pass it to Pippa." },
         { say: "fiona", text: "\"Generous.\" A pause. \"Or cowardly. One cannot tell in this light. Both are permitted.\"" }

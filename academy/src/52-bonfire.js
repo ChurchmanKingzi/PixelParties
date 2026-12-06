@@ -10,6 +10,8 @@
 //                    half lives“, Ashton verteilt Rosen, Freya entdeckt die Getränke.
 //   19:50 bf_song    Singen: Freya dirigiert spätestens ab der zweiten Strophe mit einer Flasche, Cas kommentiert die Marshmallows,
 //                    Rafa füttert alle, Trixie stellt Florence (eine Motte) vor, Sammy steht geheimnisvoll am Rand des Lichts.
+//   20:10 bf_dance   (52b-mixer-dance.js) Rafas Bankett, Musik und Tanz: viele kleine Auftritte, Rowan tanzt mit seinem Date
+//                    oder frei (u. a. mit Freya: Einladung). Die Duelle rücken dadurch auf etwa 20:45.
 //   20:15 bf_duels   Feuerschein-Duelle ohne Hologramme: Inyas Planke („winner stays“, sechs Siege, dann schlägt Gideon sie, der „nur vorbeikam“;
 //                    Tomi spielt nie selbst, er hält nur die Wetten; Fakten inya_x_plank_winner, gideon_x_beat_inya_plank). Rowan spielt an
 //                    der zweiten Planke („plank two“) gegen Nathan oder Sunny um einen kleinen Preis, wettet oder sieht zu.
@@ -25,6 +27,8 @@
 // Muschel, Geistergeschichte und zweite Runde direkt ineinander über. Stelle „Sit by the fire“ (ppSpotProviders): Zeit vergeht am
 // Feuer, fällige Beats folgen.
 //
+// Dates (52b-mixer-dance.js): Mit Marit-Date ist ihr Auftritt in bf_crowd schon gespielt (date_marit_entrance), mit Pippa-Date
+// kommt Victoria allein; in bf_embers gehört die Glut dem Date (date_after), nach Freyas Einladung geht Rowan mit ihr (bf_freya_door).
 // Truth or Dare (42-truth-or-dare.js) hat seinen eigenen Abend (Tag 3, STORY.days.TOD_DAY); der Mixer bleibt davon unberührt.
 // Flags: bf_attended (bei irgendeinem Beat gewesen), bf_wood_done … bf_embers_done, bf_log / bf_log2 / bf_no_log, bf_rose,
 //   bf_freya_water / bf_freya_encore, bf_duel_nathan / bf_duel_sunny (Ergebnis in s.duels), bf_bet_inya, bf_shell_* (Rowans
@@ -155,13 +159,16 @@ scene("bf_crowd", {
     flagAll("bf_crowd_done"),
     { text: "By half past seven the cove has filled up. The Commons came down in ones and twos; the other dorms arrive in parties, as if they had been invited, which they were." },
     { show: "marit" },
-    { text: "Down the steepest dune, a paper lantern held high over her head like a torch in a play about a revolution, comes [[marit|a girl with flame-orange hair and a black jacket worn like a cape]]." },
-    SAY("marit", "\"**BEHOLD!**\" To the whole beach. \"The COMMONS FIRE! You may all go on!\""),
-    SAY("cas", "\"And she's down, folks, she's down,\" murmurs [[cas|a boy with a scarf and an unplugged microphone]], \"a clean descent, a little wobble on the second dune, and the lantern never once in danger. Remarkable.\""),
-    WITNESS(["rowan", "cas", "nathan", "inya", "willas"], "marit_x_lantern_entrance"),
+    // Mit Marit-Date kam der Auftritt schon (date_marit_dune in 52b-mixer-dance.js)
+    { when: NF("date_marit_entrance"), text: "Down the steepest dune, a paper lantern held high over her head like a torch in a play about a revolution, comes [[marit|a girl with flame-orange hair and a black jacket worn like a cape]]." },
+    W_(NF("date_marit_entrance"), SAY("marit", "\"**BEHOLD!**\" To the whole beach. \"The COMMONS FIRE! You may all go on!\"")),
+    W_(NF("date_marit_entrance"), SAY("cas", "\"And she's down, folks, she's down,\" murmurs [[cas|a boy with a scarf and an unplugged microphone]], \"a clean descent, a little wobble on the second dune, and the lantern never once in danger. Remarkable.\"")),
+    W_(NF("date_marit_entrance"), WITNESS(["rowan", "cas", "nathan", "inya", "willas"], "marit_x_lantern_entrance")),
+    { when: F("date_marit_entrance"), text: "Marit, still flushed from the dune, takes three curtain calls from a log, and on the third she looks at you instead of the audience." },
     { text: "Out of the dark at the water's edge walks [[sunny|a tall, sun-browned girl]], straight from the sea, towel round her neck, and stands so close to the fire that she steams." },
     { show: "victoria" },
-    { text: "[[victoria|A girl in ruffles]] arrives on Pippa's arm, chooses a log with great care, and opens a lace parasol against the sparks. Two logs behind her, [[ophelia|an older girl with chopped blond hair]] sits down as if by coincidence, and does not once look her way." },
+    { when: (s) => !(s.flags || {}).date_pippa_met, text: "[[victoria|A girl in ruffles]] arrives on Pippa's arm, chooses a log with great care, and opens a lace parasol against the sparks. Two logs behind her, [[ophelia|an older girl with chopped blond hair]] sits down as if by coincidence, and does not once look her way." },
+    { when: F("date_pippa_met"), text: "[[victoria|A girl in ruffles]] arrives alone, Pippa being otherwise engaged, chooses a log with great care, and opens a lace parasol against the sparks. Two logs behind her, [[ophelia|an older girl with chopped blond hair]] sits down as if by coincidence, and does not once look her way." },
     LEARN("victoria_x_parasol", "ophelia_x_two_logs"),
     { show: "jessica" },
     { text: "From the Tower path, in a silk dress that has never met sand and does not intend to start, picks [[jessica|a tall girl with a swallow charm at her throat]]." },
@@ -182,7 +189,7 @@ scene("bf_crowd", {
         { text: "He snaps the stem short and tucks the rose behind your ear with the air of a man finishing a painting." },
         SAY("ashton", "\"There. Best-dressed man in the Commons.\" Brightly: \"Low bar, but you've cleared it.\""),
         { flag: "bf_rose" }, AFF("ashton", 1, "Asked for a rose, and wore it")] },
-      { text: "Tell Marit that was a proper entrance.", steps: [ME("\"That was a proper entrance.\""),
+      { text: "Tell Marit that was a proper entrance.", when: NF("date_marit_entrance"), steps: [ME("\"That was a proper entrance.\""),
         SAY("marit", "\"WASN'T it?\" Then, ordinary, almost shy: \"I practiced on the dune for twenty minutes. Don't tell.\" And, at once, at full volume: \"CAS! The Wildcard says it was PROPER!\""),
         AFF("marit", 1, "Praised the entrance")] },
       { text: "Ask Jessica how the other half is looking so far.", steps: [ME("\"How's the other half looking so far?\""),
@@ -477,9 +484,14 @@ scene("bf_embers", {
   steps: [
     flagAll("bf_embers_done"),
     { text: "By ten past ten the fire has fallen in on itself. Nobody puts more wood on. The embers are the good part now, low and orange and loud with other people's quiet." },
-    { text: "The Tower goes up the path in threes, because somebody up there has a rule about it. Rare Hall goes in one loud knot. Freya is lying on her back in the sand with the bottle on her chest, conducting the stars." },
+    { when: NF("bf_freya_invite"), text: "The Tower goes up the path in threes, because somebody up there has a rule about it. Rare Hall goes in one loud knot. Freya is lying on her back in the sand with the bottle on her chest, conducting the stars." },
+    { when: F("bf_freya_invite"), text: "The Tower goes up the path in threes, because somebody up there has a rule about it. Rare Hall goes in one loud knot. Freya sits on her crate with a glass of water, sober as a lighthouse, watching you over the rim." },
+    // Mit Romance-Route gehört die Glut dem Date (date_after in 52b-mixer-dance.js)
+    { when: (s) => !!(STORY.romance && STORY.romance.route(s)) && !!(s.flags || {}).bf_dance_done && !(s.flags || {}).date_after_done, scene: "date_after" },
+    { when: F("date_after_done"), end: true },
     { choice: [
-      { text: "Help Hedda and Trixie get Freya home.", steps: [
+      { text: "Go up the row with Freya.", when: F("bf_freya_invite"), steps: [ { scene: "bf_freya_door" } ] },
+      { text: "Help Hedda and Trixie get Freya home.", when: NF("bf_freya_invite"), steps: [
         { text: "It takes three of you: Hedda at one elbow, counting the glasses out loud, Trixie at the other, and you at the back, steering. Freya sings the whole way up the row, the fisherman and the goat, all the verses." },
         { goto: "commons_beach", travel: 3 },
         { text: "At the steps of bungalow two she stops, turns, and looks at you as if you were several people, all of them nice." },

@@ -124,7 +124,9 @@
 //   SAMMYS TURNIER (Woche 2 oder später, längerer Nebenstrang): Sammy plant ein großes Turnier mit Sonderregeln und besonderen
 //     Preisen. Rowan kann ihm auf verschiedene Weise helfen und Leute für ihn gewinnen: Teobalt für die Regeln, Tomi für die
 //     Preise, Rafa fürs Catering usw., dazu interessierte Spieler. Wen Rowan gewinnt und wie, prägt das Turnier.
-//   ROMANZEN: Die ersten romanceable Figuren sind Pippa, Fiona und Marit. Marit (Rare Hall, Kommentatorin, spricht für die letzte
+//   ROMANZEN: Vorerst sind NUR Inya, Marit, Fiona und Pippa romanceable (data: romance true). Alle anderen stehen auf
+//     romance false (Bibel: romanceLater true, falls sie früher als Kandidatinnen geführt waren) und können später dazukommen.
+//     Die Akt-1-Route entscheidet sich bei Truth or Dare (42-truth-or-dare.js, 42b-romance-route.js). Marit (Rare Hall, Kommentatorin, spricht für die letzte
 //     Reihe, die echte leise Stimme rutscht nur selten durch; Angst: Stille) ist auf ihre bombastische Art gern dabei und soll in
 //     Szenen mit vielen Leuten oft als Randfigur auftauchen.
 //   CLUBS: Clubs gehören zur Academy. Die Club Fair ist an Tag 3 auf dem Quad (Stände um den Brunnen). Rowan wird Mitglied im
