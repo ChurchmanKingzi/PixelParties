@@ -274,7 +274,7 @@ NEW = [
          spots=[('bird_hide', 56, 40, 'door of the bird hide'), ('boardwalk', 50, 37, 'boardwalk through the reeds'), ('creek_bridge', 44, 27, 'bridge over the creek mouth'),
                 ('saltings_bench', 20, 32, 'bench looking over the marsh'), ('reed_pool', 36, 38, 'still pool among the reeds'), ('beached_boat', 30, 39, 'blue boat left on the mud')]),
     # ───────────────────────── Port Mulligan ─────────────────────────
-    dict(id='fields', name='Mulligan Fields', theme='pasture', zone=1, bg='orchard', turn=0.3,
+    dict(id='fields', name='Mulligan Fields', theme='pasture', zone=1, bg='orchard', turn=0.3, rim={'E': 'country'},
          pl={'w_windmill': ('The Windmill', 'A whitewashed tower mill on the rise behind the town, its sails tied off, flour dust still in the cracks of its door.')},
          items=[('windmill', 50, 19, 'w_windmill'), ('b_farmhouse', 16, 17), ('b_barn', 28, 16), ('well', 22, 20), ('cart', 34, 20), ('hay', 32, 15), ('hay', 33, 14), ('scarecrow', 14, 38),
                 ('scarecrow', 50, 36), ('trough', 24, 22), ('sheep', 58, 28), ('sheep', 54, 30), ('pump', 12, 20), ('bench', 44, 22)],

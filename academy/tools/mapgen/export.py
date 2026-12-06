@@ -127,8 +127,9 @@ for A in areas.AREAS + WIDE:
         if not kind:
             continue
         rid = '%s__%d' % (M['id'], k)
-        R = rooms.build_room(kind, name, ometa, meta['deco'], seed=nrooms, rid=rid)
-        nrooms += 1
+        more = k >= M.get('ndoors', len(M['doors']))        # a further door of a district row (w4_districts): a seed of its own, so no other room shifts
+        R = rooms.build_room(kind, name, ometa, meta['deco'], seed=(20000 + A['idx'] * 211 + k) if more else nrooms, rid=rid)
+        nrooms += 0 if more else 1
         title = (PL[pid][0] if pid in PL else PP[pid]['n']) if pid else ('links' in A and BLD_NAME.get(name)) or ROOM_NAME.get(kind, kind.capitalize())
         places = []
         if name in INSIDE:
