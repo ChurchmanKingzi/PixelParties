@@ -633,7 +633,7 @@ function zoneRule(){
   const ph = S.vars && S.vars.pl_phase;
   if (!ph && S.minutes < 810 && S.flags && (S.scenesDone || {}).commons_arrival) return { ok: (m) => baseMap(m) === 'commons', say: "I should look around here first and get to know people." };
   if (ph && ph !== 'done') return { ok: (m) => m === 'campus_west' || m === 'campus_west__1' || m === 'campus_west__2', say: "Not between games. They could call me any minute." };
-  if (ph === 'done' && !(S.flags && S.flags.supper_done) && S.minutes < 1080) return { ok: (m) => ['campus_west', 'campus_core', 'campus_east', 'campus_sw', 'commons'].indexOf(baseMap(m)) >= 0, say: "I shouldn't go that far. Supper's at six." };
+  if (ph === 'done' && !(S.flags && S.flags.supper_done) && S.minutes < 1080) return { ok: (m) => ['campus_west', 'campus_core', 'campus_east', 'campus_sw', 'commons', 'south_walk'].indexOf(baseMap(m)) >= 0, say: "I shouldn't go that far. Supper's at six." };
   return zoneSteps();
 }
 // Die Insel öffnet sich nach und nach (Wunsch des Autors: „der Spieler soll nach und nach herangeführt werden“). Mama Odalys sagt es beim
@@ -641,15 +641,17 @@ function zoneRule(){
 // Pool, Commons, Haupttor mit Rare Hall, Spectral Point), danach die Stadt, der Rest „a piece at a time“. Zeitpunkte nach der Geschichte:
 // Teobalt und Ed am Zaun von Umbra House ab Tag 4 (56-arc1-closed.js), Viktors Tagebuch am Wasserfall frühestens Tag 9 (57-arc1-rope.js),
 // Freyas First Friday in der Cove an Tag 12 (55). Gebiete, die in keiner Stufe stehen (Fähre, Sonderkarten), sind nie gesperrt.
-const ZONE_CAMPUS = ['campus_west', 'campus_core', 'campus_east', 'campus_sw', 'commons', 'gate', 'spectral'];
+// Die Wegekarten der größeren Insel (mapgen/world_plan.py, dort `zone`) hängen an der Stufe des Ortes, zu dem sie führen: der South Walk
+// (Campus – Commons), Cliff Walk, Headland und Breakwater gehören zum Campus, Hafenstraße und Küstenstraße zur Stadt usw.
+const ZONE_CAMPUS = ['campus_west', 'campus_core', 'campus_east', 'campus_sw', 'commons', 'gate', 'spectral', 'south_walk', 'cliff_walk', 'headland', 'breakwater'];
 const ZONE_STEPS = [
-  { maps: ['town_north', 'harbour', 'lighthouse', 'tide'], name: 'Port Mulligan, Mulligan Point and Driftwood Cove',
+  { maps: ['town_north', 'harbour', 'lighthouse', 'tide', 'harbor_road', 'toll_bridge', 'ferry_bay', 'saltings', 'fields', 'old_lanes', 'church_hill', 'terraces', 'market', 'shipyard', 'fishers_row', 'point_road', 'cove_path', 'spit'], name: 'Port Mulligan, Mulligan Point and Driftwood Cove',
     open: (s) => s.day > 2 || (s.day === 2 && (!!(s.flags || {}).or_tour_done || s.minutes >= 900)) },
-  { maps: ['umbra', 'jungle'], name: 'Umbra Heights and the Jungle Trail', open: (s) => s.day >= 4 },
-  { maps: ['falls', 'orchard'], name: 'Falls and Springs, Orchard and Campsite', open: (s) => s.day >= 5 },
-  { maps: ['radio', 'sea_cave', 'ruins'], name: 'Radio Ridge, the Singing Cave and the Ruins', open: (s) => s.day >= 8 },
-  { maps: ['caldera', 'print_works'], name: 'the Caldera and the Old Print Works', open: (s) => s.day >= 10 },
-  { maps: ['crater', 'north_shore'], name: 'the Glass Crater and the North Shore', open: (s) => s.day >= 12 }
+  { maps: ['umbra', 'jungle', 'pine_stair', 'foothills', 'high_meadow'], name: 'Umbra Heights and the Jungle Trail', open: (s) => s.day >= 4 },
+  { maps: ['falls', 'orchard', 'river_run', 'honey_hollow', 'plantation'], name: 'Falls and Springs, Orchard and Campsite', open: (s) => s.day >= 5 },
+  { maps: ['radio', 'sea_cave', 'ruins', 'signal_ridge', 'far_gorge', 'pine_cliffs', 'gull_stacks'], name: 'Radio Ridge, the Singing Cave and the Ruins', open: (s) => s.day >= 8 },
+  { maps: ['caldera', 'print_works', 'ash_fields', 'black_flow', 'works_road', 'quarry'], name: 'the Caldera and the Old Print Works', open: (s) => s.day >= 10 },
+  { maps: ['crater', 'north_shore', 'storm_stair', 'fumaroles'], name: 'the Glass Crater and the North Shore', open: (s) => s.day >= 12 }
 ];
 const zoneOpenCount = (s) => ZONE_STEPS.filter(z => z.open(s)).length;
 function zoneSteps(){

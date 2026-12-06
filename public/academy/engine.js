@@ -118,6 +118,28 @@
     [/^i_curio/, 'Things people parted with: a clock, a lamp, a guitar with five strings.'],
     [/^i_clothrack|^i_mannequin/, 'Island fashion: light cloth, loud colors.'],
     [/^well$/, 'A well. A coin glints far down.'],
+    // things along the roads of the wider island (tools/mapgen/w2_sprites.py)
+    [/^milestone$/, 'A milestone. The number has weathered to a guess.'],
+    [/^grave\d$/, 'A headstone. Lichen has taken most of the name.'],
+    [/^scope$/, 'A coin telescope. The slot is jammed with a coin from some other country.'],
+    [/^cairn$/, 'A cairn. Walkers add a stone as they pass; it is taller than last year.'],
+    [/^shrine$/, 'A stone lantern, green with moss. Somebody has left a shell on its ledge.'],
+    [/^wreck$/, 'A wrecked boat. Barnacles up to the rail, and a crab at home in the bilge.'],
+    [/^crane$/, 'A hand crane. The crank still turns, with complaint.'],
+    [/^bollard$/, 'A mooring bollard, polished by a century of rope.'],
+    [/^fishrack$/, 'Fish drying on a rack. The gulls know exactly how long they have to wait.'],
+    [/^picnic$/, 'A picnic table. Initials are carved in every plank.'],
+    [/^beehive$/, 'A straw hive, humming. Best admired from here.'],
+    [/^scarecrow$/, 'A scarecrow in a better hat than most people own.'],
+    [/^trough$/, 'A water trough. Something small skates across the surface.'],
+    [/^pump$/, 'A hand pump. Three strokes before anything comes, then it will not stop.'],
+    [/^hullframe$/, 'The ribs of a boat on the slip. The wood has gone silver waiting for its planks.'],
+    [/^obelisk$/, 'A stone needle with an anchor carved on it and a row of names below.'],
+    [/^woodpile$/, 'Split logs, stacked by someone who cares about straight lines.'],
+    [/^gazebo$/, 'A round pavilion. The floor is scuffed in a circle where people dance.'],
+    [/^windmill$/, 'The mill. The sails are tied off, but the whole tower creaks as if thinking about it.'],
+    [/^watchtower$/, 'An old stone tower. Jackdaws have the top floor.'],
+    [/^flagpole$/, 'A flagpole. The halyard taps against it in the wind.'],
     [/^statue/, 'A statue of the founder, card in hand. Pigeons have opinions about him.'],
     [/^fountain/, 'The fountain on the Quad. Someone always throws in a common for luck.'],
     [/^bench/, null], [/^lamp$/, null],
@@ -173,7 +195,7 @@
     const ready = {};
     function area(id) {
       if (ready[id]) return ready[id];
-      const m = D.maps[id], raw = v => (typeof v === 'string' ? bytes(v) : v), a = { id, name: m.name, w: m.w, h: m.h, terr: raw(m.terr), block: raw(m.block), deco: typeof m.deco === 'string' ? new Uint16Array(bytes(m.deco).buffer) : m.deco, exits: m.exits, places: m.places, grid: m.grid, doors: m.doors || [], inside: !!m.inside, out: m.out, spawn: m.spawn, objs: m.objs, rects: m.rects || [] };
+      const m = D.maps[id], raw = v => (typeof v === 'string' ? bytes(v) : v), a = { id, name: m.name, w: m.w, h: m.h, terr: raw(m.terr), block: raw(m.block), deco: typeof m.deco === 'string' ? new Uint16Array(bytes(m.deco).buffer) : m.deco, exits: m.exits, places: m.places, grid: m.grid, doors: m.doors || [], inside: !!m.inside, out: m.out, spawn: m.spawn, objs: m.objs, rects: m.rects || [], signs: m.signs, cold: m.cold };
       a.rows = Array.from({ length: a.h + 1 }, () => []);
       for (const o of m.objs) a.rows[Math.min(a.h, Math.max(0, Math.floor((o[2] - 1) / T)))].push(o);
       return (ready[id] = a);
@@ -353,7 +375,9 @@
         // Ein Schild zeigt, was darauf GESCHRIEBEN steht: die Aufschrift (place.sign, siehe island.js SIGNS), sonst der Name des
         // nächsten Ortes in Großbuchstaben. Die Beschreibung des Ortes (place.text) gehört nicht aufs Schild.
         const pl = best || { name: A.name };
-        const written = pl.sign || String(pl.name || '').replace(/\s+—\s+/g, ' · ').toUpperCase();
+        let own = null;                                  // A.signs: Wegweiser mit eigener Aufschrift ([Zelle x, Zelle y, Text], Kartengenerator)
+        if (A.signs) for (const sg of A.signs) if (sg[0] * T + 8 === o[1] && sg[1] * T + 16 === o[2]) own = sg[2];
+        const written = own || pl.sign || String(pl.name || '').replace(/\s+—\s+/g, ' · ').toUpperCase();
         return { kind: 'sign', title: de ? 'Das Schild' : 'The sign', text: (de ? 'Darauf steht: ' : 'It reads: ') + '\u201c' + written + '\u201d' };
       }
       for (const [re, text] of LOOKS) if (re.test(n)) return text ? { kind: 'object', title: '', text, name: n } : null;
@@ -883,7 +907,7 @@
       elMap.innerHTML = '<div class="cm-mapbox"><div class="cm-maphead"><span>Caldera Key</span><button>' + (de ? 'Schließen' : 'Close') + '</button></div><div class="cm-mapbody"><canvas class="cm-mini"></canvas><div class="cm-list"></div></div></div>';
       root.append(elMap);
       const mini = elMap.querySelector('.cm-mini'), mg = mini.getContext('2d'), ids = Object.keys(D.maps).filter(k => !D.maps[k].inside), CW = D.maps[D.start[0]].w, CH = D.maps[D.start[0]].h;
-      mini.width = 6 * CW; mini.height = 5 * CH;
+      mini.width = (D.gridSize ? D.gridSize[0] : 6) * CW; mini.height = (D.gridSize ? D.gridSize[1] : 5) * CH;
       const drawMini = () => {
         mg.fillStyle = '#22407a'; mg.fillRect(0, 0, mini.width, mini.height);
         for (const id of ids) {

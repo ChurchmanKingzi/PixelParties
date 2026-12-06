@@ -1,0 +1,123 @@
+# -*- coding: utf-8 -*-
+"""Checks a built world.json: every exit leads somewhere and back, every door, place and spot can be walked to.
+
+    python3 verify_world.py <world.json> [--cross <file>]
+
+Per outdoor map: the road cells of every exit must be free on both sides of the edge (the game puts the player on
+the same tile of the neighbour), all exits must lie in one walkable region, and doors, places and spots must be
+reachable from it. Also reports how much free ground cannot be reached at all.
+"""
+import sys, json, base64
+W = json.load(open(sys.argv[1], encoding='utf-8'))
+MAPS = W['maps']
+OPP = {'N': 'S', 'S': 'N', 'W': 'E', 'E': 'W'}
+DV = {'N': (0, -1), 'S': (0, 1), 'W': (-1, 0), 'E': (1, 0)}
+
+
+def blk(M):
+    b = base64.b64decode(M['block'])
+    t = base64.b64decode(M['terr'])
+    w, h = M['w'], M['h']
+    return [[bool(b[y * w + x]) or t[y * w + x] < 2 for x in range(w)] for y in range(h)]
+
+
+def flood(B, starts):
+    h, w = len(B), len(B[0])
+    seen = set(s for s in starts if not B[s[1]][s[0]])
+    q = list(seen)
+    while q:
+        x, y = q.pop()
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nx, ny = x + dx, y + dy
+            if 0 <= nx < w and 0 <= ny < h and not B[ny][nx] and (nx, ny) not in seen:
+                seen.add((nx, ny))
+                q.append((nx, ny))
+    return seen
+
+
+bad, warn = [], []
+CROSS = {}                                             # per map and direction: neighbour and one edge cell to cross at (--cross file)
+BL = {k: blk(M) for k, M in MAPS.items()}
+cells = {}
+for k, M in MAPS.items():
+    if M.get('inside'):
+        continue
+    g = tuple(M['grid'])
+    if g in cells:
+        bad.append('%s and %s share cell %s' % (k, cells[g], g))
+    cells[g] = k
+for k, M in MAPS.items():
+    B = BL[k]
+    w, h = M['w'], M['h']
+    if M.get('inside'):
+        sp = M.get('spawn')
+        if sp and B[sp[1]][sp[0]]:
+            bad.append('%s: spawn blocked' % k)
+        continue
+    edge = {'N': [(x, 0) for x in range(w)], 'S': [(x, h - 1) for x in range(w)], 'W': [(0, y) for y in range(h)], 'E': [(w - 1, y) for y in range(h)]}
+    cross = {}
+    for d, t in M['exits'].items():
+        N = MAPS.get(t)
+        if not N:
+            bad.append('%s: exit %s to unknown map %s' % (k, d, t))
+            continue
+        if N['exits'].get(OPP[d]) != k:
+            bad.append('%s: exit %s to %s does not lead back' % (k, d, t))
+        if (M['grid'][0] + DV[d][0], M['grid'][1] + DV[d][1]) != tuple(N['grid']):
+            bad.append('%s: %s is not the %s neighbour on the grid' % (k, t, d))
+        NB = BL[t]
+        opp = {'N': lambda x, y: (x, h - 1), 'S': lambda x, y: (x, 0), 'W': lambda x, y: (w - 1, y), 'E': lambda x, y: (0, y)}[d]
+        both = [c for c in edge[d] if not B[c[1]][c[0]] and not NB[opp(*c)[1]][opp(*c)[0]]]
+        one = [c for c in edge[d] if not B[c[1]][c[0]] and NB[opp(*c)[1]][opp(*c)[0]]]
+        if len(both) < 2:
+            bad.append('%s: exit %s to %s has %d passable edge cells' % (k, d, t, len(both)))
+        if len(one) > 6:
+            warn.append('%s: %d free edge cells to the %s end at a wall in %s' % (k, len(one), d, t))
+        cross[d] = both
+        CROSS.setdefault(k, {})[d] = [t] + list(both[len(both) // 2]) if both else None
+    for d in edge:
+        if d not in M['exits']:
+            fr = [c for c in edge[d] if not B[c[1]][c[0]]]
+            if fr:
+                warn.append('%s: %d free cells on the %s edge without an exit' % (k, len(fr), d))
+    if not cross:
+        continue
+    d0 = sorted(cross)[0]
+    R = flood(B, cross[d0])
+    for d, cs in cross.items():
+        if cs and not any(c in R for c in cs):
+            bad.append('%s: exit %s cannot be reached from exit %s' % (k, d, d0))
+    for dd in M.get('doors', []):
+        if (dd[0], dd[1]) not in R:
+            bad.append('%s: door %s at %d,%d cannot be reached' % (k, dd[2], dd[0], dd[1]))
+        if dd[2] not in MAPS:
+            bad.append('%s: door to unknown room %s' % (k, dd[2]))
+    for p in M.get('places', []):
+        if not any((p['x'] + dx, p['y'] + dy) in R for dx in range(-5, 6) for dy in range(-5, 6)):
+            bad.append('%s: place %s at %d,%d cannot be reached' % (k, p['id'], p['x'], p['y']))
+    for s in M.get('spots', []):
+        if (s['x'], s['y']) not in R:
+            bad.append('%s: spot %s at %d,%d cannot be reached' % (k, s['id'], s['x'], s['y']))
+    for sg in M.get('signs', []):
+        if not any((sg[0] + dx, sg[1] + dy) in R for dx in (-1, 0, 1) for dy in (-1, 0, 1)):
+            bad.append('%s: sign at %d,%d cannot be reached' % (k, sg[0], sg[1]))
+    free = sum(1 for y in range(h) for x in range(w) if not B[y][x])
+    lost = free - len(R)
+    if lost > 60:
+        warn.append('%s: %d of %d free cells cannot be reached' % (k, lost, free))
+    if 'zone' in M:
+        want = len(next(a for a in __import__('world_plan').NEW if a['id'] == k).get('spots', []))
+        if len(M.get('spots', [])) != want:
+            bad.append('%s: %d of %d spots placed' % (k, len(M.get('spots', [])), want))
+        ws = len(next(a for a in __import__('world_plan').NEW if a['id'] == k).get('signs', []))
+        if len(M.get('signs', [])) != ws:
+            bad.append('%s: %d of %d signs placed' % (k, len(M.get('signs', [])), ws))
+if '--cross' in sys.argv:
+    json.dump(CROSS, open(sys.argv[sys.argv.index('--cross') + 1], 'w'))
+print(len(cells), 'outdoor maps,', len(MAPS) - len(cells), 'interiors')
+for l in warn:
+    print('  note:', l)
+for l in bad:
+    print('  ERROR:', l)
+print('OK' if not bad else '%d errors' % len(bad))
+sys.exit(1 if bad else 0)
