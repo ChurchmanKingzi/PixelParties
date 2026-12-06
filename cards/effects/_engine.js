@@ -15659,6 +15659,109 @@ class GameEngine {
     return null;
   }
 
+  /**
+   * ★ „Blessing of the Sun" (Hand-Reaktion, Level 0): „Play this card immediately when 1 or more of your Abilities would be affected by an opponent's card or effect.
+   * Negate any effects that card or effect would have on your Abilities."
+   * EIN Fenster für jeden Weg, auf dem eine Karte/ein Effekt des GEGNERS eine Ability von `zielPi` betrifft (Entfernen über `abilityEntfernungVerhindert`, Negieren
+   * der Aktivierung durch Cybug LADYBUG …). Wie Defending the Gate gilt der Schutz für GENAU diesen einen Effekt: `gs._blessingSchild[zielPi]` bleibt bis zum Ende der äußersten
+   * Auflösung (`_flushSurpriseDrawChecks`) stehen — jede weitere Wirkung derselben Karte auf Abilities dieses Spielers prallt ohne neue Frage ab; eine Ablehnung
+   * (`gs._blessingAbgelehnt`) fragt in derselben Auflösung nicht erneut. Ausgelöste Einzeleffekte klammert `mitEigenemTorFenster`.
+   * @param {number} zielPi   Spieler, dessen Ability betroffen wäre
+   * @param {object} quelle   `{ source, sourceOwner, sourceName }` wie bei den Entfernungs-Wegen (Karte, Name oder `{ name, owner }`)
+   * @param {object} [info]   `{ abilityName }` für den Fragetext
+   * @returns {Promise<boolean>} true = die Wirkung auf die Ability wird negiert
+   */
+  _blessingQuelle(quelle = {}) {
+    const s = quelle.source;
+    const name = typeof s === 'string' ? s : (s?.name || quelle.sourceName || null);
+    const owner = typeof quelle.sourceOwner === 'number' ? quelle.sourceOwner
+      : ((s && typeof s === 'object') ? (s.controller ?? s.owner) : undefined);
+    return { name, owner: typeof owner === 'number' ? owner : undefined };
+  }
+
+  async blessingAbilitySchutz(zielPi, quelle = {}, info = {}) {
+    const gs = this.gs;
+    if (this._fastMode || this._inBlessingReaction) return false;
+    const q = this._blessingQuelle(quelle);
+    if (q.owner === undefined || q.owner === zielPi) return false;   // nur Karten/Effekte des GEGNERS
+    if (gs._blessingSchild?.[zielPi]) return true;
+    if (gs._blessingAbgelehnt?.[zielPi]) return false;
+    const ps = gs.players[zielPi];
+    if (!ps) return false;
+    if (gs.firstTurnProtectedPlayer === zielPi) return false;
+    const cardDB = this._getCardDB();
+    const seen = new Set();
+    for (const { cardName } of this._rxKandidaten(ps)) {
+      if (seen.has(cardName)) continue;
+      seen.add(cardName);
+      const script = loadCardEffect(cardName);
+      if (!script?.isAbilityShieldReaction) continue;
+      if (this._handPlayLockedFor(ps, cardName)) continue;
+      const cardData = cardDB[cardName];
+      const cost = cardData?.cost || 0;
+      this._noteRxWindow(ps, cardName, 'seen');
+      if (cost > 0 && !this._rxCanAfford(ps, cost, cardName)) { this._noteRxWindow(ps, cardName, 'gold'); continue; }
+      const _w0 = this._rxErsterWirker(zielPi, cardName, script);
+      if (!_w0) continue;
+      const plan = { casterIdx: _w0.heroIdx, casterSeite: _w0.seite, wisdomCost: 0 };
+
+      const confirmed = await this.promptGeneric(zielPi, {
+        type: 'confirm',
+        title: cardName,
+        _handReactionWindow: true,
+        message: `${q.name || "An opponent's effect"} would affect ${info.abilityName ? `your Ability ${info.abilityName}` : 'your Abilities'}! Activate ${cardName}?`,
+        showCard: cardName,
+        confirmLabel: '☀️ Negate!',
+        cancelLabel: 'No',
+        cancellable: true,
+      });
+      if (!this._confirmSaidYes(confirmed)) { (gs._blessingAbgelehnt ||= {})[zielPi] = true; return false; }
+      if (!(await this._rxCastWirkerWaehlen(ps, cardName, script, plan))) { (gs._blessingAbgelehnt ||= {})[zielPi] = true; return false; }
+      const castingHeroIdx = plan.casterIdx, castingSeite = plan.casterSeite ?? zielPi;
+
+      const _q = this._rxQuelleFuer(ps, cardName);
+      if (!_q) continue;
+      const actualIdx = _q.idx;
+      this._rxAbgang(ps, _q);
+      await this._rxPay(ps, cost, { cardName });
+      this.notePlayedFromHand(zielPi);
+      this._broadcastEvent('play_pile_transfer', {
+        owner: zielPi, cardName,
+        from: _q.ausVorrat ? 'creation' : 'hand', to: 'discard', asPlay: true,
+        fromHandIdx: actualIdx,
+        ...this._rxPileOwnerFlug(zielPi, cardName, _q),
+      });
+      this._broadcastEvent('card_reveal', { cardName, playerIdx: zielPi });
+      await this._delay(300);
+      this.log('blessing_of_the_sun', { card: cardName, player: ps.username, source: q.name, ability: info.abilityName || null });
+
+      const wisdomCost = this._rxWisdomKosten(zielPi, castingSeite, castingHeroIdx, cardData);
+      if (wisdomCost > 0) {
+        await this.actionPromptForceDiscard(zielPi, wisdomCost, { title: 'Wisdom Cost', source: 'Wisdom', selfInflicted: true });
+      }
+      // Gegenreaktions-Fenster: wird die Karte negiert, wirkt der Effekt des Gegners wie vorgesehen; die Karte liegt in der Ablage
+      if (await this._reaktionGespielt(zielPi, cardName, cardData?.cardType, { casterIdx: castingHeroIdx, casterSeite: castingSeite, sourceOwner: q.owner, ort: 'limbo', _q, goldCost: cost })) {
+        (gs._blessingAbgelehnt ||= {})[zielPi] = true;
+        this.sync();
+        return false;
+      }
+      (gs._blessingSchild ||= {})[zielPi] = true;
+      this._inBlessingReaction = true;
+      try {
+        if (script.abilityShieldResolve) await script.abilityShieldResolve(this, zielPi, q, info);
+      } catch (err) {
+        console.error(`[BlessingReaction] ${cardName} threw:`, err.message);
+      } finally {
+        this._inBlessingReaction = false;
+      }
+      const _buddyErsetzt = await this._rxAufgeloest(ps, cardName, castingHeroIdx, { spaetAblegen: true, heroOwner: castingSeite });
+      if (!_buddyErsetzt) this._rxAblagePs(ps, cardName, _q).discardPile.push(cardName);
+      this.sync();
+      return true;
+    }
+    return false;
+  }
+
   async abilityEntfernungVerhindert(inst, toZone, opts = {}) {
     if (!inst || this._fastMode) return false;
     if (toZone === ZONES.ABILITY || toZone === ZONES.SUPPORT) return false;
@@ -15666,6 +15769,8 @@ class GameEngine {
       || (inst.zone === ZONES.SUPPORT && !inst.faceDown && (this.countsAsAbilityInZone(inst.name, inst) || hasCardType(this._getCardDB()[inst.name] || {}, 'Ability')));
     if (!istAbility) return false;
     const seite = inst.zone === ZONES.ABILITY ? inst.owner : this.physicalSide(inst);
+    // Blessing of the Sun: die Hand-Reaktion des Ability-Besitzers gegen eine Karte/einen Effekt des Gegners; vor Leafagami Snake (negiert die Wirkung ganz, keine Schlange noetig)
+    if (await this.blessingAbilitySchutz(seite, opts, { abilityName: inst.name, owner: seite, heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot, zoneType: inst.zone === ZONES.ABILITY ? 'ability' : undefined })) return true;
     const schlange = this.laubSchlangeFuer(seite, inst.heroIdx);
     if (!schlange) return false;
     const pi = schlange.controller ?? schlange.owner;
@@ -15742,7 +15847,7 @@ class GameEngine {
       this.log('ability_protected_by_control', { card: targetCard.name, by: source?.name || null });
       return;
     }
-    if (await this.abilityEntfernungVerhindert(targetCard, ZONES.DISCARD, opts)) return;   // W73d: Leafagami Snake
+    if (await this.abilityEntfernungVerhindert(targetCard, ZONES.DISCARD, { ...opts, source: opts.source ?? source })) return;   // W73d: Leafagami Snake (+ Blessing of the Sun: die Quelle muss mit)
     // ★ v1293 — `opts.unaufhaltsam`: „ignores any effect that would …
     // prevent the target from being defeated" (Midnight Assault). Ueber-
     // springt JEDEN Schutz-/Rettungsweg unten (Unzerstoerbarkeit,
@@ -40504,15 +40609,23 @@ this._deathWatch = (this._deathWatchStack || []).length
     const gs = this.gs;
     const hatSchild = Object.prototype.hasOwnProperty.call(gs, '_gateShieldActive'), schild = gs._gateShieldActive;
     const hatAbgelehnt = Object.prototype.hasOwnProperty.call(gs, '_gateDeclined'), abgelehnt = gs._gateDeclined;
+    const hatBl = Object.prototype.hasOwnProperty.call(gs, '_blessingSchild'), bl = gs._blessingSchild;
+    const hatBlA = Object.prototype.hasOwnProperty.call(gs, '_blessingAbgelehnt'), blA = gs._blessingAbgelehnt;
     delete gs._gateShieldActive;
     delete gs._gateDeclined;
+    delete gs._blessingSchild;
+    delete gs._blessingAbgelehnt;
     try {
       return await fn();
     } finally {
       delete gs._gateShieldActive;
       delete gs._gateDeclined;
+      delete gs._blessingSchild;
+      delete gs._blessingAbgelehnt;
       if (hatSchild) gs._gateShieldActive = schild;
       if (hatAbgelehnt) gs._gateDeclined = abgelehnt;
+      if (hatBl) gs._blessingSchild = bl;
+      if (hatBlA) gs._blessingAbgelehnt = blA;
     }
   }
 
@@ -41848,6 +41961,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     // new effect can prompt again).
     delete this.gs._gateShieldActive;
     delete this.gs._gateDeclined;
+    delete this.gs._blessingSchild;      // Blessing of the Sun: gleiche Reichweite wie das Tor
+    delete this.gs._blessingAbgelehnt;
 
     // Schleife: Zuege, die eine ausgeloeste Surprise SELBST macht (Camel →
     // zieht), landen waehrend der Aufloesung neu in `_pendingSurpriseDraws`

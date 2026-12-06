@@ -5862,5 +5862,9 @@
 "Possessed Blade of Sinister Vengeance": {
 "id": "Possessed_Blade_of_Sinister_Vengeance",
 "kind": "a"
+},
+"Blessing of the Sun": {
+"id": "Blessing_of_the_Sun",
+"kind": "a"
 }
 }

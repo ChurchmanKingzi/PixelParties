@@ -229,7 +229,7 @@ async function _bounceToDeck(engine, inst, position /* 'top' | 'bottom' */, sour
   }
   // 25.10.2026 (Xal-Runde 4): eine Ability (Ability Zone, oder oberste Kopie in einer Support Zone) wird von der Leafagami Snake gehalten — sie bleibt liegen,
   // der Kontrolleur der Schlange zieht (der Effekt gilt als aufgelöst, wie bei Noble Mummy Guards).
-  if (await engine.abilityEntfernungVerhindert(inst, 'deck', { source: { name: sourceName } })) {
+  if (await engine.abilityEntfernungVerhindert(inst, 'deck', { source: { name: sourceName, owner: opts.sourceOwner } })) {
     engine.sync();
     return true;
   }
@@ -583,7 +583,7 @@ module.exports = {
       const position = (placement?.optionId === 'bottom') ? 'bottom' : 'top';
 
       // ── Step 4: bounce ──
-      await _bounceToDeck(engine, targetInst, position, CARD_NAME);
+      await _bounceToDeck(engine, targetInst, position, CARD_NAME, { sourceOwner: pi });
 
       engine.log('tengu_windstorm', {
         player:    ps.username,
