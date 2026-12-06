@@ -14965,6 +14965,24 @@ class GameEngine {
       if (!loadCardEffect(c.name)?.deletesCreaturesMovedFromBoard || this.isCardPassiveDormant(c)) continue;
       return true;
     }
+    return this.areaLoeschtKreatur(inst);
+  }
+
+  /**
+   * ★ „Bottomless Sand Hole" (Area): „While this card remains on the board, all Creatures that are moved from the board to anywhere else are deleted instead." Wie Ankhota (Skript-Flag
+   * `deletesCreaturesMovedFromBoard`), nur dass die Karte in einer Area-Zone liegt — Ankhotas Sonderweg-Bausteine (`ankhotaLoeschtVomBrett`/`-Sonderweg`) greifen damit für beide. Areas gelten NICHT für Karten,
+   * die von Areas ausgenommen sind (Diver Helmet, Shipwrecked: `isAreaImmuneInst`); ohne Instanz (nur Name) gilt die Area. Tokens zählen nicht (eigene Wege).
+   */
+  areaLoeschtKreatur(inst) {
+    if (inst) {
+      const cd = this.getEffectiveCardData(inst) || this._getCardDB()[inst.name] || {};
+      if (!hasCardType(cd, 'Creature') || hasCardType(cd, 'Token')) return false;
+    }
+    for (const c of this.cardInstances || []) {
+      if (c.zone !== ZONES.AREA || !loadCardEffect(c.name)?.deletesCreaturesMovedFromBoard || this.isCardPassiveDormant(c)) continue;
+      if (inst && require('./_diver-helmet-shared').isAreaImmuneInst(this, inst)) return false;
+      return true;
+    }
     return false;
   }
 
@@ -16085,7 +16103,7 @@ class GameEngine {
       const _selbstLoeschend = !!loadCardEffect(targetCard.name)?.deletesSelfOnDeath && !this.isCardPassiveDormant(targetCard);   // W8: das Selbstlöschen ruht bei Frost/Betäubung/Negation (Hell Fox, Cute Hydra)
       // Ghazma: besiegte Kreaturen werden geloescht (Umleitung ueber `_redirectToDeleted`).
       // D2: in einer Zerstoerungsschleife (`beginDestroyScope`) einmal VOR der ersten Zerstoerung ausgewertet — die Ersatz-Karte (Ankhota, Root …) darf mitfallen, ohne die Rest-Reihenfolge zu aendern.
-      if (isCreatureTarget && !_selbstLoeschend && (opts.loeschend || (typeof this._destroyScope?.geloeschtVorab === 'boolean' ? this._destroyScope.geloeschtVorab : this._gefalleneKreaturenGeloescht()))) {
+      if (isCreatureTarget && !_selbstLoeschend && (opts.loeschend || (typeof this._destroyScope?.geloeschtVorab === 'boolean' ? this._destroyScope.geloeschtVorab : this._gefalleneKreaturenGeloescht()) || this.areaLoeschtKreatur(targetCard))) {
         targetCard._redirectToDeleted = true;
         if (this._wurzelAktiv() && isBoardZone && fromZone === ZONES.SUPPORT) this._wurzelNebel(targetCard.owner, targetCard.heroIdx, targetCard.zoneSlot);
       }
@@ -17423,7 +17441,8 @@ class GameEngine {
     }
     // ★ W73a (Ankhota, the Burier): „Delete all Creatures that are moved from the board to anywhere else." Die Marke setzt Ankhotas `onCardLeaveZone`;
     // JEDES Ziel außerhalb des Bretts (Hand, Deck, Ablage, …) wird zu Gelöscht — auch ein von `_returnToHand` umgeleiteter Weg (die Löschung kommt danach).
-    if (cardInstance._ankhotaLoescht) {
+    // Bottomless Sand Hole (Area, `areaLoeschtKreatur`): dieselbe Ersatzwirkung ohne Marke — die Area setzt sie nicht über einen Hook, die Engine liest sie hier.
+    if (cardInstance._ankhotaLoescht || (fromZone === ZONES.SUPPORT && this.areaLoeschtKreatur(cardInstance))) {
       delete cardInstance._ankhotaLoescht;
       if (fromZone === ZONES.SUPPORT && toZone !== ZONES.SUPPORT && toZone !== ZONES.DELETED) {
         toZone    = ZONES.DELETED;
@@ -62411,7 +62430,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // Derselbe Fehler wie bei den acht Flugwegen (v1133): eine
       // Absicherung an EINER Stelle ist keine Absicherung.
       // D2: bei zeitgleichen Toden einmal VOR dem ersten Tod ausgewertet (`_geloeschtVorabStempeln`), sonst jetzt.
-      const _ghazmaLoescht = (typeof e._geloeschtVorab === 'boolean') ? e._geloeschtVorab : this._gefalleneKreaturenGeloescht();
+      const _ghazmaLoescht = ((typeof e._geloeschtVorab === 'boolean') ? e._geloeschtVorab : this._gefalleneKreaturenGeloescht()) || this.areaLoeschtKreatur(e.inst);   // Bottomless Sand Hole (Area): nie ein Mitfallen, also nicht vorab gestempelt
       delete e._geloeschtVorab;   // gilt nur fuer DIESEN Tod (ein wiederverwendeter Eintrag bekommt beim naechsten Durchgang einen frischen Wert)
       if (_ghazmaLoescht && this._wurzelAktiv()) this._wurzelNebel(e.inst.owner, e.inst.heroIdx, e.inst.zoneSlot);   // Root: schwarzer Nebel
       const _eigenLoeschend = (!!loadCardEffect(e.inst.name)?.deletesSelfOnDeath && !this.isCardPassiveDormant(e.inst)) || _ghazmaLoescht;   // W8

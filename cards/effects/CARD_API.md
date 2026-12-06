@@ -27571,3 +27571,10 @@ Ausrüstung mit Heldenpreis: Skript-Hook `equipCostMultiplier(gs, pi, heroOwner,
 - Der zentrale Weg `abilityEntfernungVerhindert` ruft das Fenster VOR Leafagami Snake auf (deckt Zerstören/Abwerfen/Hand/Deck/Löschen: The Yeeting, Fire Bomb, Noble Mummy Guards, Rain of Death, Tengu Windstorm …). Karten, die eine Ability anders „betreffen" (z. B. Cybug LADYBUG negiert die Aktivierung), rufen es selbst auf.
 - Schutz gilt für den einen Effekt: `gs._blessingSchild[pi]` / `gs._blessingAbgelehnt[pi]` stehen bis `_flushSurpriseDrawChecks` (wie das Tor); ausgelöste Einzeleffekte laufen in `mitEigenemTorFenster`.
 - Skript-Vertrag: `isAbilityShieldReaction: true`, optional `abilityShieldResolve(engine, pi, quelle, info)` (nur Bilder). Animation `blessing_sun` (`public/app-fx-90.jsx`).
+
+## Bottomless Sand Hole — „deleted instead" als Area (6.12.2026)
+
+- Area (Magic Arts Lv2) mit dem Skript-Flag `deletesCreaturesMovedFromBoard` (dasselbe wie Ankhota, the Burier). `engine.ankhotaLoeschtVomBrett(inst, name)` und `ankhotaLoeschtSonderweg` zählen jetzt auch Areas (`engine.areaLoeschtKreatur(inst)`): ALLE Sonderwege, die schon Ankhota beachten (Deepsea-Bounce/Dark Deepsea God, Expedition, Mass Routing, Tengu Windstorm, Gold Trap …), gelten damit auch für die Area. Der zentrale Move (`_actionMoveCardKern`) und beide Todespfade lesen die Area direkt (keine Hook-Marke).
+- Von Areas ausgenommene Karten (Diver Helmet, Shipwrecked: `isAreaImmuneInst`) werden nicht gelöscht; Tokens zählen nicht.
+- Flüge: wer eine Brett-Karte über einen Sonderweg bewegt, wertet `ankhotaLoeschtVomBrett` VOR dem Flug aus und sendet `to: 'deleted'` (Deepsea-Baustein `returnSupportCreatureToHand`, `_bounceToDeck`). Expedition merkt gelöschte Creatures (`karten[].geloescht`); der Ansturm kommt dann aus dem Gelöscht-Stapel (`play_ram_animation` mit `sourcePile: 'deleted'`), sofern die Karte dort noch liegt, sonst aus dem Deck.
+

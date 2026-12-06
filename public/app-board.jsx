@@ -49975,7 +49975,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       }, 500);
     };
     socket.on('ability_zone_to_discard', onAbilityZoneToDiscard);
-    const onRamAnimation = ({ sourceOwner, sourceHeroIdx, sourceZoneSlot, targetOwner, targetHeroIdx, targetZoneSlot, targetZoneType, targetPermId, cardName, duration, trailType, rueckwaerts, durch, lade, sourceDeck, eigenerTon }) => {
+    const onRamAnimation = ({ sourceOwner, sourceHeroIdx, sourceZoneSlot, targetOwner, targetHeroIdx, targetZoneSlot, targetZoneType, targetPermId, cardName, duration, trailType, rueckwaerts, durch, lade, sourceDeck, sourcePile, eigenerTon }) => {
       // `eigenerTon` (Loot the Princess): der Dash-Ton läuft ohne Sammelkategorie 'effect' (ein Ton kurz davor — Angriffsansage, Kartenspiel — verschluckte ihn sonst); der Schnitt-Klang danach bleibt dazu hörbar.
       // `lade` (ms): Aufladen vor dem Dash (app-fx-68, Server `_rammLadenAnmelden`) — der Dash beginnt erst nach dieser Zeit, der Server wartet entsprechend länger. Der Ton gehört zum Dash-Start.
       const ladeMs = (lade > 0 && lade <= 600 && !rueckwaerts && trailType !== 'fire') ? lade : 0;   // (auch bei Kill-Switch/Retro/reduzierter Bewegung: die Wartezeit bleibt, nur Ringe und Flackern entfallen)
@@ -49986,7 +49986,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       // `sourceDeck` (Expedition): die Karte rast aus dem DECK dieses Spielers (Besitzer-Index) ins Ziel — kein Held, keine Zone.
       const vomDeck = sourceDeck != null && sourceDeck >= 0;
       const srcEl = vomDeck
-        ? document.querySelector(ownerLbl(sourceDeck, myIdx) === 'me' ? '[data-my-deck]' : '[data-opp-deck]')
+        ? document.querySelector(sourcePile === 'deleted'   // Expedition × Ankhota/Bottomless Sand Hole: die Figur kommt aus dem GELÖSCHT-Stapel statt aus dem Deck
+          ? (ownerLbl(sourceDeck, myIdx) === 'me' ? '[data-my-deleted]' : '[data-opp-deleted]')
+          : (ownerLbl(sourceDeck, myIdx) === 'me' ? '[data-my-deck]' : '[data-opp-deck]'))
         : (sourceZoneSlot != null && sourceZoneSlot >= 0)
         ? document.querySelector(`[data-support-zone][data-support-owner="${srcLabel}"][data-support-hero="${sourceHeroIdx}"][data-support-slot="${sourceZoneSlot}"]`)
         : document.querySelector(`[data-hero-zone][data-hero-owner="${srcLabel}"][data-hero-idx="${sourceHeroIdx}"]`);

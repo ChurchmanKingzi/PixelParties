@@ -258,12 +258,15 @@ async function _bounceToDeck(engine, inst, position /* 'top' | 'bottom' */, sour
   // these are the same; for a charmed/stolen card they differ —
   // without the split, the deck flight would try to land on the
   // wrong side.
+  // Ankhota / Bottomless Sand Hole: „Delete all Creatures that are moved from the board to anywhere else" — dieser Sonderweg umgeht den zentralen Move; vor dem Enttracken auswerten
+  // (Ankhota selbst zählt mit) und schon für den FLUG: die Karte fliegt in den Gelöscht-Stapel, nicht ins Deck.
+  const ankhotaVorab = fromZone === 'support' && engine.ankhotaLoeschtVomBrett(inst);
   const flightPayload = {
     fromOwner:   inst.owner,
     toOwner:     owner,
     cardName:    inst.name,
     from:        fromZone,
-    to:          istToken ? 'deleted' : 'deck',
+    to:          (istToken || ankhotaVorab) ? 'deleted' : 'deck',
     ...(opts.flightSfx ? { sfx: opts.flightSfx } : {}), ...(opts.landSfx ? { landSfx: opts.landSfx } : {}),   // Expedition: Abflug-/Landeklang je Creature
     ...((opts.flightStyle === undefined ? 'windstorm' : opts.flightStyle) ? { flightStyle: opts.flightStyle === undefined ? 'windstorm' : opts.flightStyle } : {}),
   };
@@ -306,8 +309,6 @@ async function _bounceToDeck(engine, inst, position /* 'top' | 'bottom' */, sour
 
   // Remove from origin zone. Mirrors `actionMoveCard`'s state step but
   // routes the destination to the deck rather than discard / hand.
-  // Ankhota: „Delete all Creatures that are moved from the board to anywhere else" — dieser Sonderweg umgeht den zentralen Move; vor dem Enttracken auswerten (Ankhota selbst zählt mit).
-  const ankhotaVorab = fromZone === 'support' && engine.ankhotaLoeschtVomBrett(inst);
   engine._removeCardFromState(inst);
   engine._untrackCard(inst.id);
 

@@ -5866,5 +5866,9 @@
 "Blessing of the Sun": {
 "id": "Blessing_of_the_Sun",
 "kind": "a"
+},
+"Bottomless Sand Hole": {
+"id": "Bottomless_Sand_Hole",
+"kind": "a"
 }
 }
