@@ -41,7 +41,6 @@ function alleBrettZiele(engine, ausser) {
 
 module.exports = {
   activeIn: ['support'],
-  creatureEffect: true,
   // „all targets on the board": trifft 2+ Ziele in EINEM Schlag, aber ohne Schaden — von Hand als AoE deklarieren (CARD_API ⑦).
   hitsMultipleTargets: true,
 

@@ -96,3 +96,15 @@ test('Defending the Gate gilt nur für den EINEN Token-Effekt, an den es gekette
   assert.equal(bunny.counters.poisonStacks, 2, 'Token 1 abgewehrt, Token 2 und 3 vergiften den Hasen');
   for (const hi of [0, 1]) assert.equal(t.gs.players[0].heroes[hi].statuses?.poisoned?.stacks, 3, 'Helden sind nicht durch das Tor geschützt');
 });
+
+test('Beide Karten haben nur passive Effekte: kein aktiver Creature-Effekt (kein Schwert-Symbol, nicht aktivierbar)', () => {
+  for (const s of [FEE, TOKEN]) {
+    assert.ok(!s.creatureEffect, 'creatureEffect markiert AKTIVE Effekte');
+    assert.equal(typeof s.onCreatureEffect, 'undefined');
+  }
+  const t = neu();
+  const fee = platziere(t, 'Disease Fairy Leprochaun', 1, 0, 0);
+  const tok = platziere(t, 'Leprochaun Token', 1, 1, 0);
+  const aktiv = (t.e.getActivatableCreatures?.(1) || []).filter(c => [fee, tok].some(i => i.zoneSlot === c.zoneSlot && i.heroIdx === c.heroIdx));
+  assert.equal(aktiv.length, 0);
+});

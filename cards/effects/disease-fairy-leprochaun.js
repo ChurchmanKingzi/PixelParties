@@ -28,7 +28,6 @@ function ersteFreieZone(engine, side, hi) {
 
 module.exports = {
   activeIn: ['support'],
-  creatureEffect: true,
 
   hooks: {
     onTurnStart: async (ctx) => {
