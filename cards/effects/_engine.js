@@ -40419,6 +40419,29 @@ this._deathWatch = (this._deathWatchStack || []).length
     return undefined;
   }
 
+  /**
+   * Defending the Gate: „Negate all effects THAT card or effect would have on cards in your Support Zones" — das Tor gilt für genau EINEN Effekt. Das Merkmal
+   * `gs._gateShieldActive` (und die Ablehnung `_gateDeclined`) wird aber erst am Ende der äußersten Auflösung abgeräumt (`_flushSurpriseDrawChecks`); löst eine
+   * Auflösung MEHRERE getrennte Effekte aus (Book of Doom tötet drei Leprochaun Tokens gleichzeitig, jeder Tod ist ein eigener Auslöser), würde das Tor,
+   * das an den ersten gekettet wurde, auch die übrigen abwehren. Wer so einen eigenständigen, ausgelösten Effekt baut, führt ihn in dieser Klammer aus:
+   * er beginnt ohne fremdes Tor (und fragt das Tor neu), sein eigenes Tor endet mit ihm, ein Tor der äußeren Auflösung bleibt danach unverändert erhalten.
+   */
+  async mitEigenemTorFenster(fn) {
+    const gs = this.gs;
+    const hatSchild = Object.prototype.hasOwnProperty.call(gs, '_gateShieldActive'), schild = gs._gateShieldActive;
+    const hatAbgelehnt = Object.prototype.hasOwnProperty.call(gs, '_gateDeclined'), abgelehnt = gs._gateDeclined;
+    delete gs._gateShieldActive;
+    delete gs._gateDeclined;
+    try {
+      return await fn();
+    } finally {
+      delete gs._gateShieldActive;
+      delete gs._gateDeclined;
+      if (hatSchild) gs._gateShieldActive = schild;
+      if (hatAbgelehnt) gs._gateDeclined = abgelehnt;
+    }
+  }
+
   async _triggerGateCheck(targetOwnerIdx, sourceName = null, quelleBesitzer = undefined, zielName = null) {
     if (!this._gateQuelleIstGegner(targetOwnerIdx, quelleBesitzer)) return false;   // v1377
     // ── v386: Zaehler fuer das Gate-Korrelat ────────────────────────
