@@ -2,6 +2,7 @@
 import sys, json, base64, os
 from PIL import Image
 import tiles, objects, areas
+from pal import RAMP as _RAMP
 out = sys.argv[2]
 os.makedirs(out, exist_ok=True)
 sheet, meta = tiles.build()
@@ -172,7 +173,9 @@ for m_ in maps.values():
         p_['text'] = PL[p_['id']][1] if p_['id'] in PL else ' '.join(_re.split(r'(?<=[.!?])\s+', SG.get(p_['id'], ''))[:2])
 data = {'tile': 16, 'cols': meta['cols'], 'terrains': meta['terrains'], 'rows': meta['rows'], 'names': names, 'ometa': [ometa[n] for n in names], 'maps': maps,
         'start': ['gate', j[0], j[1] + 5], 'decoIdx': {k: v for k, v in meta['deco'].items() if k.startswith(('f_', 'w_', 'spring')) or k == 'lava0'}, 'anim': {str(meta['deco']['fall0']): 3, str(meta['deco']['lava0']): 3},
-        'gridSize': [world_plan.COLS, world_plan.ROWS], 'smoke': SMOKE}
+        'gridSize': [world_plan.COLS, world_plan.ROWS], 'smoke': SMOKE,
+        # Farbreihen (Tagblatt) für die Laufzeit-Animation der Dinge (map-anim.js): Flammenpixel flackern, Wasserpixel glitzern
+        'fxCols': {k: [list(c) for c in _RAMP[k]] for k in ('lava', 'yellow', 'sea', 'deep', 'glass')}}
 json.dump(data, open(os.path.join(out, 'world.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print(len(maps), 'maps,', sum(len(m['objs']) for m in maps.values()), 'objects,', sum(len(m['places']) for m in maps.values()), 'places,', os.path.getsize(os.path.join(out, 'world.json')) // 1024, 'KB')
 got = {p['id'] for m in maps.values() for p in m['places']}
