@@ -185,7 +185,7 @@ test('Gate: die Creatures des Anwenders zählen weder als Tribut noch blockieren
   assert.equal(t.e._opferInZahlungIds === undefined || t.e._opferInZahlungIds.size === 0, true);
 });
 
-test('Ablauf der Animation: Verwandlung → Sprung → Opfer des Helden → Opfer der Creatures → Landung + Platzieren (in dieser Reihenfolge)', async () => {
+test('Ablauf der Animation: Verwandlung → Opfer des Helden → Opfer der Creatures → Sprung + Landung + Platzieren (der Sprung erst nach dem Abbrennen: keine Wartezeit zwischen Figur und Karte)', async () => {
   const t = neu({ hand: ['Cavalry'], eigene: ['Aggressive Town Guard'] });
   antworten(t);
   const folge = [];
@@ -198,7 +198,7 @@ test('Ablauf der Animation: Verwandlung → Sprung → Opfer des Helden → Opfe
   const altPl = t.e.placeFromPile.bind(t.e);
   t.e.placeFromPile = async (...a) => { folge.push('platziert'); return altPl(...a); };
   await S.hooks.onPlay(ctxFuer(t));
-  assert.deepEqual(folge, ['start', 'jump', 'defeat', 'opfer-creature', 'land', 'platziert']);
+  assert.deepEqual(folge, ['start', 'defeat', 'opfer-creature', 'jump', 'land', 'platziert']);
   const start = t.events.find(([n, d]) => n === 'play_serket_morph' && d.phase === 'start')[1];
   assert.equal(start.creature, 'Cavalry');
   assert.deepEqual(start.zone, { owner: 0, heroIdx: 0, zoneSlot: start.zone.zoneSlot });
@@ -210,7 +210,7 @@ test('Wird das Opfer ersetzt/negiert: die Figur kehrt zurück (abort), nichts wi
   antworten(t);
   t.e.actionDefeatHero = async () => ({ defeated: false });
   await S.hooks.onPlay(ctxFuer(t));
-  assert.deepEqual(t.events.filter(([n]) => n === 'play_serket_morph').map(([, d]) => d.phase), ['start', 'jump', 'abort']);
+  assert.deepEqual(t.events.filter(([n]) => n === 'play_serket_morph').map(([, d]) => d.phase), ['start', 'abort']);
   assert.equal(t.e.cardInstances.some(i => i.name === 'Cavalry' && i.zone === 'support'), false);
   assert.deepEqual(t.ps.hand, ['Cavalry']);
 });
