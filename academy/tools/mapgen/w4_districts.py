@@ -1,0 +1,660 @@
+# -*- coding: utf-8 -*-
+"""The six districts of Port Mulligan, each laid out by hand: closed rows on winding lanes (old_lanes), the great square
+(market), stepped terraces above the town beach (terraces), the church on its knoll (church_hill), sheds, slip and
+customs yard (shipyard) and stilt houses on the sand (fishers_row).
+
+areas.build_area hands a map with `district` in its plan to build() here. The coast still comes from build_area (so
+the sea meets the neighbouring maps exactly as before); everything on the land is placed by the layouts below with the
+small canvas `Cv`: ground and pavings (w4_tiles, drawn as deco over a base terrain), buildings of the kit
+(w4_buildings; several doors per row), props, walls, and at the end a walk from the exits to every door, spot and sign.
+
+Doors: the first doors of a map are the ones it always had (same number, same order, same building kind, so the
+rooms behind them stay exactly the same); every further door of a row is appended after them (`ndoors` tells export.py
+where they start; their rooms get seeds of their own and so never shift a room of another map)."""
+import math
+import areas, tiles, w4_tiles, w4_buildings
+from pal import vnoise
+
+W, H = areas.W, areas.H
+TI = tiles.TI
+
+# the doors every district always had: (building kind as export.py knows it, place id)
+OLD_DOORS = {
+    'old_lanes': ['ol_stone', 'ol_low', 'ol_stone', 'ol_stone', 'ol_stone', 'ol_gable', 'b_post', 'ol_stone', 'ol_stone', 'ol_stone', 'ol_stone', 'ol_low', 'ol_board', 'ol_stone', 'ol_stone',
+                  'b_tavern', 'b_smithy', 'b_bakery'],
+    'church_hill': ['ch_alms', 'ch_cottage', 'ch_brick', 'ch_cottage', 'b_guesthouse', 'ch_stone', 'ch_cottage', 'ch_cottage', ('church', 'w_church'), 'b_school'],
+    'terraces': ['te_tower', 'te_cube', 'te_blue', 'te_tower', 'te_cube', 'te_blue', 'te_blue', 'te_hip', 'te_blue', 'te_cube', 'te_cube', 'te_blue', 'te_blue'],
+    'market': ['b_grocer', 'b_bakery', 'mk_tall', 'b_post', 'mk_shop', 'mk_shop', 'mk_tall', 'mk_shop', 'mk_tall', 'mk_shop', 'mk_tall', 'b_chandler', 'mk_tall', 'b_tavern', 'mk_shop', 'mk_tall',
+               'mk_shop', 'mk_shop', 'mk_tall', ('townhall', 'w_townhall')],
+    'shipyard': ['sy_office', 'b_smokehouse', 'sy_brick', 'sy_brick', 'sy_office', 'b_shipwright', ('b_customs', 'w_customs'), 'b_warehouse', 'b_warehouse2', 'b_harbormaster'],
+    'fishers_row': ['b_hut', 'fr_blue', 'b_hut', 'b_hut', ('b_smokehouse', 'w_smokehouse')],
+}
+EXTRA_HOME = {'old_lanes': ('ol_stone', 'ol_low', 'ol_gable', 'ol_board'), 'church_hill': ('ch_cottage', 'ch_brick', 'ch_stone'), 'terraces': ('te_cube', 'te_blue', 'te_hip'),
+              'market': ('mk_tall', 'mk_shop'), 'shipyard': ('sy_brick', 'sy_office'), 'fishers_row': ('b_hut', 'fr_blue')}
+BASE_OF = {'pv_sett': 'cobble', 'pv_fan': 'cobble', 'pv_brick': 'cobble', 'pv_conc': 'plaza', 'pv_ballast': 'gravel', 'pv_boardv': 'plank', 'pv_slip': 'plaza', 'pv_soil': 'dirt', 'pv_quay': 'plaza',
+           'pv_flag_a': 'plaza', 'pv_flag_b': 'plaza', 'pv_band': 'plaza', 'pv_rail_h': 'gravel', 'pv_rail_v': 'gravel', 'pv_hazard': 'plaza', 'pv_flag_d': 'plaza', 'pv_gutter_v': 'cobble',
+           'pv_gutter_h': 'cobble', 'pv_drain': 'cobble', 'rw_top': 'cobble', 'rw_base': 'cobble', 'rw_low': 'cobble', 'rw_steps': 'cobble'}
+
+
+class Cv(object):
+    def __init__(s, A0, SM, D, PP):
+        s.A, s.SM, s.D, s.PP = A0, SM, D, PP
+        s.id = A0['id']
+        s.BM = w4_buildings.meta()
+        raw = areas.build_area(dict(A0, _raw=1, items=[], extras=[], ridges=[], signs=(), spots=(), fill=None), SM, D, PP)
+        s.exits = raw['exits']
+        s.epos = {d: v[1] for d, v in A0['links'].items()}
+        rt = raw['terr']
+        # the sea: water that reaches the map's edge on a side the plan calls sea (ponds inland are not taken over)
+        sea = set()
+        q = []
+        for d in A0.get('sea', ()):
+            q += {'N': [(x, 0) for x in range(W)], 'S': [(x, H - 1) for x in range(W)], 'W': [(0, y) for y in range(H)], 'E': [(W - 1, y) for y in range(H)]}[d]
+        q = [c for c in q if rt[c[1]][c[0]] < 2]
+        sea.update(q)
+        while q:
+            x, y = q.pop()
+            for c in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                if 0 <= c[0] < W and 0 <= c[1] < H and c not in sea and rt[c[1]][c[0]] < 2:
+                    sea.add(c)
+                    q.append(c)
+        s.sea = sea
+        base = TI[A0.get('ground', 'cobble')]
+        beach = TI[A0.get('beach', 'sand')]
+        s.terr = [[base] * W for _ in range(H)]
+        s.deco = [[0] * W for _ in range(H)]
+        s.block = [[False] * W for _ in range(H)]
+        s.lock = [[False] * W for _ in range(H)]             # cells the strewing leaves alone
+        s.shore = set()
+        for y in range(H):
+            for x in range(W):
+                if (x, y) in sea:
+                    s.terr[y][x] = rt[y][x]
+                    s.block[y][x] = True
+                elif any((x + dx, y + dy) in sea for dy in (-2, -1, 0, 1, 2) for dx in (-2, -1, 0, 1, 2)):
+                    s.terr[y][x] = beach
+                    s.shore.add((x, y))
+        s.objs, s.places, s.spots, s.signs = [], [], [], []
+        s.doors = {}
+        s.xdoors = []
+        s.h, s.n = vnoise(977 + A0['idx'] * 13)
+        s.sp_txt = {sp[0]: sp[3] for sp in A0.get('spots', ())}
+        s.sg_txt = [sg[2] for sg in A0.get('signs', ())]
+        for cs in s.openings().values():
+            for x, y in cs:
+                s.lock[y][x] = True
+
+    # ── ground ──
+    def inb(s, x, y):
+        return 0 <= x < W and 0 <= y < H
+
+    def cells(s, x0, y0, x1, y1):
+        return [(x, y) for y in range(max(0, min(y0, y1)), min(H - 1, max(y0, y1)) + 1) for x in range(max(0, min(x0, x1)), min(W - 1, max(x0, x1)) + 1)]
+
+    def fill(s, t, x0, y0, x1, y1, sea=False, clear=True):
+        for x, y in s.cells(x0, y0, x1, y1):
+            if (x, y) in s.sea and not sea:
+                continue
+            if (x, y) in s.sea:
+                s.sea.discard((x, y))
+                s.block[y][x] = False
+            s.terr[y][x] = TI[t]
+            if clear:
+                s.deco[y][x] = 0
+
+    def pave(s, name, x0, y0, x1, y1, sea=False, base=None, only=None):
+        for x, y in s.cells(x0, y0, x1, y1):
+            if (x, y) in s.sea and not sea:
+                continue
+            if only is not None and s.terr[y][x] not in [TI[t] for t in only]:
+                continue
+            if (x, y) in s.sea:
+                s.sea.discard((x, y))
+                s.block[y][x] = False
+            s.terr[y][x] = TI[base or BASE_OF.get(name, 'cobble')]
+            s.deco[y][x] = w4_tiles.at(s.D, name, x, y)
+
+    def ground(s, t, shore=False):
+        for y in range(H):
+            for x in range(W):
+                if (x, y) not in s.sea and (shore or (x, y) not in s.shore):
+                    s.terr[y][x] = TI[t]
+
+    def rwall(s, y, x0, x1, steps=()):
+        """A retaining wall two cells high (rows y and y + 1) from x0 to x1, with flights of steps at the given columns."""
+        for x in range(max(0, x0), min(W - 1, x1) + 1):
+            if (x, y) in s.sea or (x, y + 1) in s.sea:
+                continue
+            st = x in steps
+            for yy, part in ((y, 'rw_top'), (y + 1, 'rw_base')):
+                s.terr[yy][x] = TI['cobble']
+                s.deco[yy][x] = w4_tiles.at(s.D, 'rw_steps' if st else part, x, yy)
+                s.block[yy][x] = not st
+                s.lock[yy][x] = True
+
+    def tile(s, name, x, y):
+        if s.inb(x, y):
+            s.deco[y][x] = s.D[name] if name in s.D else w4_tiles.at(s.D, name, x, y)
+
+    def blk(s, x0, y0, x1, y1, v=True):
+        for x, y in s.cells(x0, y0, x1, y1):
+            s.block[y][x] = v
+
+    def keep(s, x0, y0, x1, y1):
+        for x, y in s.cells(x0, y0, x1, y1):
+            s.lock[y][x] = True
+
+    # ── things ──
+    def prop(s, name, x, y, block=True, dx=0, dy=0):
+        """A prop on the cell (x, y): the left cell of its footprint, the row it stands on."""
+        if name not in s.SM:
+            return False
+        m = s.SM[name]
+        fw, fd = max(1, m[4]), max(1, m[5])
+        if name == 'lamp' and 'lamp_glow' in s.SM:
+            s.objs.append(('lamp_glow', x * 16 + 8, y * 16 + 36))
+        s.objs.append((name, x * 16 + 8 * fw + dx, y * 16 + 16 + dy))
+        if not m[6]:
+            for cx, cy in s.cells(x, y - fd + 1, x + fw - 1, y):
+                if block:
+                    s.block[cy][cx] = True
+                s.lock[cy][cx] = True
+        return True
+
+    def line(s, name, x0, y0, x1, y1, skip=()):
+        n_ = max(abs(x1 - x0), abs(y1 - y0))
+        for i in range(n_ + 1):
+            x, y = int(round(x0 + (x1 - x0) * i / max(1, n_))), int(round(y0 + (y1 - y0) * i / max(1, n_)))
+            if (x, y) not in skip and x not in skip and s.inb(x, y) and not s.block[y][x]:
+                s.prop(name[i % len(name)] if isinstance(name, (list, tuple)) else name, x, y)
+
+    def bld(s, name, x0, yb, d=None, yard=None, gap=True):
+        """A building of the kit with the left cell of its footprint at x0 and its front row at yb. d: for each of its
+        doors the number of an old door of the map, 'x' for a further home, None for a door that stays shut."""
+        base = name[:-2] if name.endswith('_n') else name
+        bm = s.BM[base]
+        m = s.SM[name]
+        wt, dt = bm['wt'], bm['dt']
+        back = name.endswith('_n')
+        s.objs.append((name, x0 * 16 + wt * 8, (yb + 1) * 16 - (0 if back else 6) + (0 if back else bm['by'])))
+        gaps = set()
+        for gx, gn in bm.get('gaps') or []:
+            gaps.update(range(gx, gx + gn))
+        hide = int((m[3] - bm['by'] - 6) // 16) - dt if yard is None else yard
+        for cx, cy in s.cells(x0, yb - dt + 1 - max(0, hide), x0 + wt - 1, yb):
+            if cx - x0 in gaps and not back and gap:
+                s.lock[cy][cx] = True
+                continue
+            s.block[cy][cx] = True
+            s.lock[cy][cx] = True
+            if (cx, cy) in s.sea:
+                s.sea.discard((cx, cy))
+                s.terr[cy][cx] = TI['plaza']
+        if not back:
+            for i, dpx in enumerate(bm['doors']):
+                k = d[i] if d and i < len(d) else ('x' if d is None else None)
+                cell = ((x0 * 16 + dpx) // 16, yb + 1)
+                if s.inb(*cell):
+                    s.lock[cell[1]][cell[0]] = True
+                if k is None:
+                    continue
+                rec = (cell[0], cell[1], 0, -1, x0 * 16 + dpx, (yb + 1) * 16)
+                if k == 'x':
+                    if s.inb(*cell) and 0 < cell[0] < W - 1 and cell[1] < H - 1:
+                        s.xdoors.append(rec)
+                else:
+                    assert k not in s.doors, (s.id, 'door twice', k)
+                    s.doors[k] = rec
+        for pn, pdx, pdy in bm.get('parts') or []:
+            s.bld(pn, x0 + pdx, yb + pdy, d=[], yard=0)
+        return x0 + wt
+
+    def seq(s, yb, x, *items):
+        """Buildings side by side from x on: 'name', ('name', doors), a number (so many cells left open), ('y', n) a
+        new front row from here on."""
+        for it in items:
+            if isinstance(it, int):
+                x += it
+            elif it[0] == 'y':
+                yb = it[1]
+            elif isinstance(it, str):
+                x = s.bld(it, x, yb)
+            else:
+                x = s.bld(it[0], x, yb, d=list(it[1]) if it[1] is not None else None, **(it[2] if len(it) > 2 else {}))
+        return x
+
+    def spot(s, sid, x, y):
+        s.spots.append({'id': sid, 'x': x, 'y': y, 'text': s.sp_txt[sid]})
+        s.lock[y][x] = True
+
+    def sign(s, i, x, y, name='signpost'):
+        s.prop(name, x, y)
+        s.signs.append([x, y, s.sg_txt[i]])
+
+    def place(s, pid, x, y):
+        s.places.append({'id': pid, 'name': s.A['pl'][pid][0] if pid in s.A.get('pl', {}) else s.PP[pid]['n'], 'x': x, 'y': y})
+        s.lock[y][x] = True
+
+    # ── walking ──
+    def openings(s):
+        out = {}
+        for d, e in s.epos.items():
+            if d in 'WE':
+                x = 0 if d == 'W' else W - 1
+                out[d] = [(x + (i if d == 'W' else -i), y) for y in range(e - 1, e + 4) for i in range(3)]
+            else:
+                y = 0 if d == 'N' else H - 1
+                out[d] = [(x, y + (i if d == 'N' else -i)) for x in range(e - 1, e + 4) for i in range(3)]
+        return out
+
+    def free(s, x, y):
+        return s.inb(x, y) and not s.block[y][x] and s.terr[y][x] >= 2
+
+    def reach(s, starts):
+        seen = set(c for c in starts if s.free(*c))
+        q = list(seen)
+        while q:
+            x, y = q.pop()
+            for c in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                if c not in seen and s.free(*c):
+                    seen.add(c)
+                    q.append(c)
+        return seen
+
+    def strew(s, names, x0, y0, x1, y1, n, seed=0, on=None, wall=False, deco=None):
+        """Scatters n props over the free cells of a box without ever closing a way: a prop is only kept if every
+        free cell can still be reached. wall: only against something that already stands."""
+        op = [c for v in s.openings().values() for c in v]
+        R0 = len(s.reach(op))
+        cand = [c for c in s.cells(x0, y0, x1, y1) if s.free(*c) and not s.lock[c[1]][c[0]] and (on is None or s.terr[c[1]][c[0]] in [TI[t] for t in on])
+                and (deco is None or s.deco[c[1]][c[0]] in deco)]
+        cand.sort(key=lambda c: s.h(c[0] * 37 + seed, c[1] * 53 + seed * 2))
+        k = 0
+        for x, y in cand:
+            if k >= n:
+                break
+            name = names[int(s.h(x + seed * 7, y * 3 + seed) * 997) % len(names)]
+            if name not in s.SM:
+                continue
+            m = s.SM[name]
+            fw, fd = max(1, m[4]), max(1, m[5])
+            cs = s.cells(x, y - fd + 1, x + fw - 1, y)
+            if len(cs) != fw * fd or any(not s.free(*c) or s.lock[c[1]][c[0]] for c in cs):
+                continue
+            if wall and not any(s.inb(cx + ddx, cy + ddy) and s.block[cy + ddy][cx + ddx] and (cx + ddx, cy + ddy) not in s.sea for cx, cy in cs for ddx, ddy in ((0, -1), (-1, 0), (1, 0))):
+                continue
+            if any(abs(ox - (x * 16 + 8 * fw)) < 24 + 8 * fw and abs(oy - (y * 16 + 16)) < 20 for _, ox, oy in s.objs[-40:]):
+                continue
+            if m[6]:
+                s.prop(name, x, y)
+                k += 1
+                continue
+            for cx, cy in cs:
+                s.block[cy][cx] = True
+            R1 = len(s.reach(op))
+            if R1 != R0 - len(cs):
+                for cx, cy in cs:
+                    s.block[cy][cx] = False
+                continue
+            R0 = R1
+            s.prop(name, x, y)
+            k += 1
+        return k
+
+    def chk(s, ok, msg):
+        if not ok:
+            import os
+            if os.environ.get('W4_SOFT'):
+                print('!!', msg)
+            else:
+                raise AssertionError(msg)
+
+    def finish(s):
+        op = s.openings()
+        for d in 'NSWE':                                          # the map's edge is closed but for the crossings
+            edge = {'N': [(x, 0) for x in range(W)], 'S': [(x, H - 1) for x in range(W)], 'W': [(0, y) for y in range(H)], 'E': [(W - 1, y) for y in range(H)]}[d]
+            keepo = set(op.get(d, ()))
+            for x, y in edge:
+                if (x, y) not in keepo:
+                    s.block[y][x] = True
+        for d, cs in op.items():
+            for x, y in cs:
+                s.chk(s.free(x, y), (s.id, 'crossing blocked', d, x, y))
+        R = s.reach([c for v in op.values() for c in v])
+        for d, cs in op.items():
+            s.chk(any(c in R for c in cs), (s.id, 'crossing cut off', d))
+        for y in range(H):                                        # pockets nobody can walk into are closed
+            for x in range(W):
+                if s.free(x, y) and (x, y) not in R:
+                    s.block[y][x] = True
+        old = OLD_DOORS[s.id]
+        s.chk(sorted(s.doors) == list(range(len(old))), (s.id, 'old doors', sorted(set(range(len(old))) - set(s.doors)), sorted(set(s.doors) - set(range(len(old))))))
+        doors = []
+        for k, o in enumerate(old):
+            nm, pid = (o, None) if isinstance(o, str) else o
+            r = s.doors.get(k) or (1, 1, 0, -1, 24, 16)
+            s.chk((r[0], r[1]) in R, (s.id, 'door cut off', k, r[:2]))
+            doors.append((nm, pid) + r)
+            if pid:
+                s.place(pid, r[0], r[1])
+        xh = EXTRA_HOME[s.id]
+        for r in sorted(s.xdoors, key=lambda r: (r[1], r[0])):
+            if (r[0], r[1]) in R:
+                doors.append((xh[(r[0] * 7 + r[1] * 3) % len(xh)], None) + r)
+        for sp in s.spots:
+            s.chk((sp['x'], sp['y']) in R, (s.id, 'spot cut off', sp['id'], sp['x'], sp['y']))
+        for p in s.places:
+            s.chk((p['x'], p['y']) in R, (s.id, 'place cut off', p['id'], p['x'], p['y']))
+        for sg in s.signs:
+            s.chk(any((sg[0] + dx, sg[1] + dy) in R for dx, dy in ((0, 1), (1, 0), (-1, 0), (0, -1))), (s.id, 'sign cut off', sg[:2]))
+        s.chk(len(s.spots) == len(s.A.get('spots', ())), (s.id, 'spots', sorted(set(s.sp_txt) - set(sp['id'] for sp in s.spots))))
+        s.chk(len(s.signs) == len(s.sg_txt), (s.id, 'signs'))
+        want = set(s.A.get('pl', {}))
+        s.chk(want <= set(p['id'] for p in s.places), (s.id, 'places', want - set(p['id'] for p in s.places)))
+        return {'id': s.A['id'], 'name': s.A['name'], 'grid': s.A['grid'], 'w': W, 'h': H, 'terr': s.terr, 'deco': s.deco, 'block': s.block, 'objs': s.objs, 'places': s.places,
+                'exits': s.exits, 'spots': s.spots, 'signs': s.signs, 'jetty': None, 'doors': doors, 'ndoors': len(old)}
+
+
+X = ('x',)
+STREET = ('barrel', 'crate', 'st_tub_red', 'st_tub_yellow', 'st_crates', 'st_bicycle_red', 'st_handcart_red', 'pot', 'st_tubwash', 'bin', 'st_gaslamp', 'planter_pink', 'st_bicycle_blue', 'st_tub_pink',
+          'planter_yellow', 'st_handcart_yellow', 'st_hydrant', 'st_pillarbox', 'st_bicycle_leaf', 'woodpile')
+
+
+def old_lanes(c):
+    c.pave('pv_sett', 0, 0, W - 1, H - 1, only=['cobble'])
+    c.pave('pv_quay', 0, 11, W - 1, 12, only=['cobble', 'rock'])              # the sea wall, seen where a lane reaches it
+    # R1: the row under the sea wall
+    c.seq(15, 0, ('o4_row_d', [0, 1, 'x', 'x']), 2, ('y', 14), ('o4_kate', [2]), ('o4_tall', [3]), ('y', 15), ('o4_row_c', ['x', 4, 'x']), 8, ('y', 16), ('o4_row_a', [5, 'x', 7, 'x', 'x']), 2, ('y', 15),
+          ('o4_row_b', ['x', 8, 'x']), ('y', 16), ('o4_tall', ['x']), 2, ('y', 17), ('o4_row_e', [9, 'x', 'x', 'x']), ('o4_kate', ['x']))
+    # R2: the north side of the long lane
+    c.seq(26, 0, ('o4_tavern', [15]), 2, ('y', 25), ('o4_row_b', ['x', 10, 'x']), ('y', 26), 'o4_gate', ('o4_bakery', [17]), ('y', 25), ('o4_row_c', ['x', 'x', 11]), 2, ('y', 27), ('o4_smithy', [16]),
+          ('o4_tall', ['x']), ('y', 28), ('o4_row_d', ['x', 12, 'x', 'x']), 2, ('o4_post', [6]), ('y', 27), ('o4_row_e', ['x', 'x', 13, 'x']), ('y', 28), ('o4_kate', ['x']))
+    # R3: the rows south of it, around the well court
+    c.seq(39, 3, ('o4_row_a', ['x', 'x', 14, 'x', 'x']), ('y', 40), ('o4_tall', ['x']), 2, ('y', 39), ('o4_kate', ['x']), 7, ('o4_kate', ['x']), ('o4_tall', ['x']), 5, ('y', 40), ('o4_row_c', ['x', 'x', 'x']),
+          ('y', 41), ('o4_row_e', ['x', 'x', 'x', 'x']), ('y', 42), ('o4_row_d', ['x', 'x', 'x', 'x']))
+    c.seq(49, 3, ('o4_kate', ['x']), 1, ('o4_kate', ['x']), 2, ('o4_kate', ['x']))
+    c.seq(50, 45, ('o4_kate', ['x']), 2, ('o4_kate', ['x']), 1, ('o4_kate', ['x']), 3, ('o4_kate', ['x']))
+    # the south edge: the next row's houses
+    c.seq(58, -2, 'o4_row_b_n', 'o4_row_a_n', 'o4_row_b_n', 2, 7, 'o4_row_a_n', 'o4_row_b_n', 'o4_row_a_n')
+    c.blk(0, 51, 33, 52); c.blk(41, 51, 69, 52); c.blk(0, 32, 2, 52); c.blk(67, 34, 69, 52); c.blk(0, 0, 0, 26); c.blk(69, 0, 69, 28)
+    # the well court
+    c.pave('pv_fan', 23, 31, 29, 37)
+    c.bld('o4_well', 25, 34, yard=0)
+    c.place('w_well_court', 26, 35)
+    c.spot('well_court', 27, 35)
+    c.prop('bigtree0', 28, 32)
+    c.prop('bench', 23, 32)
+    for k_, n_ in ((15, 'tavern_door'), (16, 'smithy_door'), (17, 'bakery_door')):
+        c.spot(n_, c.doors[k_][0], c.doors[k_][1])
+    for x in (24, 26, 28, 30):
+        c.prop('bollard', x, 12)
+    c.prop('anchor', 22, 13)
+    c.spot('sea_wall', 27, 13)
+    c.sign(1, 29, 13)
+    c.prop('clothesline', 12, 17, block=False)
+    c.prop('clothesline', 37, 19, block=False)
+    c.prop('clothesline', 58, 20, block=False)
+    c.spot('washing_lane', 13, 18)
+    c.spot('back_lane', 44, 16)
+    c.sign(0, 34, 31)
+    c.prop('lamp', 40, 32); c.prop('lamp', 20, 29); c.prop('lamp', 60, 31); c.prop('lamp', 34, 44)
+    c.strew(STREET, 0, 12, W - 1, H - 1, 70, seed=3, wall=True)
+
+
+def market(c):
+    c.pave('pv_sett', 0, 0, W - 1, H - 1, only=['cobble'])
+    # the square: flags in a pattern, bands every few cells, a carpet in the middle
+    c.pave('pv_flag_a', 12, 20, 57, 38)
+    for x in range(12, 58, 9):
+        c.pave('pv_band', x, 20, x, 38)
+    for y in (20, 29, 38):
+        c.pave('pv_band', 12, y, 57, y)
+    c.pave('pv_flag_b', 31, 22, 47, 27)
+    for j in range(4):
+        for i in range(4):
+            c.tile('pv_rose%d%d' % (i, j), 37 + i, 23 + j)
+    # north of the square, behind the hall: a shopping lane
+    c.seq(7, 0, ('m4_row_a', ['x', 2, 'x', 4]), ('m4_grocer', [0]), ('m4_bakery', [1]), ('m4_row_b', ['x', 5]), ('m4_burgher2', ['x']), 5, 5, ('m4_post', [3]), ('m4_row_a', [6, 'x', 7, 'x']), ('m4_cafe', ['x']), ('m4_burgher', ['x']))
+    # the north front of the square: guild houses with arcades, the town hall, burghers' houses
+    c.seq(19, 0, ('m4_row_b', ['x', 8], dict(gap=False)), ('m4_burgher', [9]), ('m4_guild_a', ['x', 10, 'x']), 1, ('m4_clock', [19]), 2, 5, 2, ('m4_guild_b', ['x', 'x', 12]), ('m4_burgher2', ['x']), ('m4_chandler', [11]),
+          ('m4_row_a', ['x', 14, 'x', 'x']))
+    # the blocks beside the square
+    c.seq(37, 0, ('m4_tavern', [13]), ('m4_burgher', ['x']))
+    c.seq(37, 58, ('m4_burgher2', [15]), ('m4_cafe', ['x']), ('m4_bakery', ['x']))
+    # the south front and the lane behind it
+    c.seq(47, 0, ('m4_row_a', ['x', 16, 'x', 17]), ('m4_grocer', ['x']), ('m4_row_b', ['x', 18], dict(gap=False)), ('m4_post', ['x']), ('m4_guild_a', ['x', 'x', 'x']), 2, 5, 2, ('m4_guild_b', ['x', 'x', 'x']),
+          ('m4_burgher', ['x']), ('m4_row_a', ['x', 'x', 'x', 'x']))
+    c.seq(58, -1, 'm4_row_a_n', 'm4_row_b_n', 'm4_row_a_n', 'm4_row_b_n', 3, 6, 'm4_row_b_n', 'm4_row_a_n', 'm4_row_a_n')
+    c.blk(0, 51, 37, 52); c.blk(45, 51, 69, 52); c.blk(0, 0, 0, 22); c.blk(0, 28, 0, 52); c.blk(69, 0, 69, 22); c.blk(69, 28, 69, 52)
+    # on the square
+    c.bld('m4_hall', 15, 31, yard=0)
+    c.prop('obelisk', 38, 25, dx=8)
+    c.place('w_market', 38, 27)
+    c.spot('memorial', 39, 27)
+    c.spot('hall_steps', c.doors[19][0], c.doors[19][1])
+    c.prop('fountain', 27, 35)
+    c.spot('market_fountain', 29, 36)
+    c.prop('gazebo', 49, 36)
+    c.spot('bandstand', 50, 37)
+    for i, (x, y, col) in enumerate(((43, 31, 'red'), (47, 31, 'blue'), (51, 31, 'yellow'), (43, 34, 'purple'), (47, 34, 'teal'), (16, 35, 'yellow'), (20, 35, 'red'), (51, 24, 'blue'))):
+        c.prop('stall_' + col, x, y)
+    c.spot('red_stall', 44, 32)
+    c.spot('teal_stall', 48, 35)
+    c.prop('notice', 31, 21); c.spot('town_notices', 31, 22)
+    c.prop('pump', 13, 33); c.spot('square_pump', 13, 34)
+    c.sign(0, 34, 29)
+    for x in (22, 31, 46, 55):
+        c.prop('flagpole', x, 20)
+    for x, y in ((14, 21), (24, 21), (33, 21), (41, 21), (56, 21), (14, 38), (26, 38), (36, 38), (46, 38), (56, 38), (3, 29), (9, 29), (62, 29), (5, 21), (64, 21)):
+        c.prop('lamp', x, y)
+    for x, y in ((24, 33), (33, 33), (41, 37), (56, 33), (22, 26)):
+        c.prop('bench', x, y)
+    for x, y in ((13, 21), (23, 21), (30, 21), (40, 21), (50, 21)):
+        c.prop('planter_pink' if x % 2 else 'planter_yellow', x, y)
+    c.prop('cart', 25, 30); c.prop('bike_rack', 53, 21); c.prop('st_column', 34, 34); c.prop('st_handcart_red', 46, 29); c.prop('rim_car_cream', 4, 22); c.prop('rim_truck_blue', 60, 22)
+    c.strew(('crate', 'barrel', 'st_crates', 'st_tub_red', 'st_tub_yellow', 'pot'), 40, 29, 56, 37, 14, seed=5)
+    c.strew(STREET, 0, 0, W - 1, H - 1, 55, seed=8, wall=True)
+
+
+def terraces(c):
+    c.ground('grass')
+    c.ground('sand', shore=True)
+    c.ground('grass')
+    for y0, y1 in ((17, 18), (27, 29), (38, 39)):                              # the three lanes
+        c.pave('pv_brick', 0, y0, 57, y1)
+    c.fill('sand', 0, 40, 57, 46)
+    # the top terrace: the tall houses, the sea behind them
+    c.seq(16, 2, ('t4_tower', [0]), 1, ('t4_step', ['x', 1, 'x']), 1, ('t4_cube_b', [2]), ('t4_cube_a', ['x']), 3, ('t4_villa', [7]), 1, ('t4_tower', [3]), ('t4_step2', ['x', 4, 'x']), 2, ('t4_cube_c', [5]))
+    c.rwall(19, 0, 57, steps=(12, 13, 30, 31, 47, 48))
+    c.seq(26, 3, ('t4_cube_c', [6]), 2, ('t4_cube_a', [8]), ('t4_cube_b', ['x']), 3, ('t4_villa', [9]), 2, ('t4_cube_a', ['x']), 5, ('t4_cube_b', [10]), ('t4_cube_c', ['x']), 3, ('t4_cube_a', ['x']), 2, ('t4_villa', ['x']))
+    c.rwall(30, 0, 57, steps=(6, 7, 22, 23, 40, 41, 52, 53))
+    c.seq(37, 1, ('t4_cube_a', [11]), 2, ('t4_villa', ['x']), 3, ('t4_cube_b', [12]), ('t4_cube_a', ['x']), 6, ('t4_cube_c', ['x']), 2, ('t4_cube_a', ['x']), 3, ('t4_cube_b', ['x']), 6, ('t4_cube_c', ['x']), 2, ('t4_cube_a', ['x']))
+    c.blk(0, 0, 0, 24); c.blk(0, 30, 0, 52)
+    # the belvedere at the end of the top terrace
+    c.pave('pv_flag_b', 51, 14, 57, 18, sea=True)
+    c.line('rim_fence_white', 51, 13, 58, 13)
+    c.line('rim_fence_white', 58, 14, 58, 18)
+    c.prop('scope', 56, 15); c.place('w_terrace_view', 56, 16); c.spot('belvedere', 55, 16)
+    c.prop('bench', 52, 15); c.spot('top_bench', 53, 16)
+    c.prop('flagpole', 57, 14)
+    c.spot('middle_steps', 30, 21)
+    c.spot('lower_steps', 40, 32)
+    # gardens, washing, tubs
+    for x0, y0, crop in ((10, 21, 'crop_cabbage'), (25, 22, 'crop_vine'), (36, 21, 'crop_cabbage'), (48, 21, 'crop_vine'), (9, 32, 'crop_vine'), (25, 32, 'crop_cabbage'), (43, 32, 'crop_cabbage')):
+        c.pave('pv_soil', x0, y0, x0 + 4, y0 + 2)
+        for yy in range(y0, y0 + 3):
+            for xx in range(x0, x0 + 5):
+                c.prop(crop, xx, yy)
+    c.prop('clothesline', 25, 27, block=False); c.spot('washing_line', 26, 28)
+    c.prop('clothesline', 44, 38, block=False)
+    c.prop('pump', 12, 28)
+    c.sign(0, 4, 30)
+    # the town beach
+    c.prop('gazebo', 43, 42); c.spot('beach_pavilion', 44, 43)
+    c.prop('parasol_blue', 30, 42); c.spot('blue_parasol', 31, 43)
+    c.sign(1, 48, 41)
+    for x, n_ in ((8, 't4_cabin'), (10, 't4_cabin2'), (12, 't4_cabin'), (14, 't4_cabin2'), (16, 't4_cabin'), (18, 't4_cabin2')):
+        c.bld(n_, x, 41, yard=0)
+    c.bld('t4_bath', 51, 41, d=['x'], yard=0)
+    for x, y, n_ in ((24, 42, 'parasol_red'), (36, 42, 'parasol_yellow'), (27, 43, 'deckchair'), (33, 43, 'deckchair'), (38, 43, 'deckchair'), (22, 43, 'towel_teal'), (34, 42, 'towel_red'), (40, 42, 'towel_yellow'),
+                     (26, 42, 'towel_blue'), (20, 42, 'parasol_teal'), (6, 43, 'rim_boat_teal')):
+        c.prop(n_, x, y)
+    c.strew(('planter_pink', 'planter_yellow', 'planter_white', 'st_tub_red', 'st_tub_yellow', 'pot', 'st_bicycle_blue', 'bench', 'planter_purple', 'st_tub_pink'), 0, 13, 57, 39, 40, seed=4, wall=True)
+    c.strew(('palm0', 'palm1', 'bush_f', 'fruit', 'bush'), 0, 13, 57, 39, 26, seed=9, on=['grass'])
+    c.strew(('flowers_pink', 'flowers_yellow', 'flowers_white', 'tuft0'), 0, 13, 57, 39, 40, seed=12, on=['grass'])
+
+
+def church_hill(c):
+    c.ground('grass')
+    G = lambda x0, y0, x1, y1: c.fill('gravel', x0, y0, x1, y1)
+    G(0, 30, 44, 32); G(42, 26, 69, 28); G(42, 26, 44, 32); G(39, 23, 41, 52); G(0, 29, 2, 33); G(67, 25, 69, 29); G(38, 50, 42, 52)
+    G(33, 23, 47, 25)                                                           # the church square
+    # the church on its knoll, the parsonage beside it
+    c.bld('c4_church', 34, 21, d=[8])
+    c.spot('church_door', c.doors[8][0], c.doors[8][1])
+    c.spot('tower_foot', 35, 23)
+    c.seq(21, 50, ('c4_parsonage', [5]))
+    c.line('hedge', 48, 23, 56, 23, skip=(52,))
+    c.line('hedge', 56, 14, 56, 22)
+    # the walled churchyard
+    c.fill('meadow', 5, 13, 30, 24)
+    c.line('rim_wall_stone', 4, 12, 31, 12)
+    c.line('rim_wall_stone', 4, 13, 4, 25)
+    c.line('rim_wall_stone', 5, 25, 31, 25, skip=(17, 18))
+    c.line('rim_wall_stone', 31, 13, 31, 24)
+    c.bld('c4_lych', 17, 25, yard=0)
+    G(17, 26, 18, 29); G(17, 14, 18, 24); G(8, 18, 28, 18)
+    c.spot('churchyard_gate', 17, 27)
+    for i, (x, y) in enumerate([(x, y) for y in (15, 17, 20, 22) for x in range(7, 29, 3) if x not in (16, 19)]):
+        c.prop('grave%d' % (i * 7 % 3), x, y)
+    c.spot('oldest_grave', 8, 16)
+    c.bld('c4_vault', 26, 16, yard=0)
+    c.prop('shrine', 22, 14); c.place('w_graveyard', 22, 15)
+    c.prop('bigtree0', 12, 14); c.prop('bigtree1', 28, 22); c.prop('pine', 6, 23); c.prop('pine', 29, 14)
+    # the avenue down to Main Street
+    for y in range(27, 50, 3):
+        c.prop('tree0' if y % 2 else 'tree1', 37, y); c.prop('tree1' if y % 2 else 'tree0', 43, y)
+    c.prop('obelisk', 40, 34); c.spot('memorial', 40, 35)
+    c.prop('bench', 35, 24); c.spot('square_bench', 37, 25)
+    c.sign(0, 45, 29)
+    # cottages and the almshouses south of the road
+    c.seq(40, 3, ('c4_alms', [0, 'x', 'x', 'x']), 2, ('c4_cottage', [1]), 2, ('c4_cottage2', [2]), 2, ('c4_cottage', [3]), 3, ('c4_cottage2', ['x']))
+    c.seq(51, 5, ('c4_cottage2', [6]), 3, ('c4_cottage', [7]), 4, ('c4_guest', [4]), 3, ('c4_cottage', ['x']))
+    G(3, 41, 36, 42); G(13, 33, 14, 40); G(26, 33, 27, 40); G(3, 52, 3, 52)
+    # the school and its yard
+    c.bld('c4_school', 49, 40, d=[9])
+    c.spot('school_door', c.doors[9][0], c.doors[9][1])
+    c.fill('plaza', 47, 41, 62, 47)
+    c.line('rim_fence_iron', 46, 48, 63, 48)
+    c.line('rim_fence_iron', 46, 36, 46, 47, skip=((46, 44), (46, 45)))
+    c.line('rim_fence_iron', 63, 36, 63, 47)
+    G(44, 44, 46, 45)
+    c.prop('flagpole', 48, 42); c.prop('bigtree1', 60, 45); c.prop('bench', 54, 47)
+    c.seq(51, 48, ('c4_cottage', ['x']), 4, ('c4_cottage2', ['x']), 3, ('c4_cottage', ['x']))
+    G(44, 52, 68, 52)
+    c.blk(0, 0, 0, 28); c.blk(0, 34, 0, 52); c.blk(69, 0, 69, 24); c.blk(69, 30, 69, 52)
+    for x, y in ((10, 29), (24, 29), (33, 33), (50, 25), (60, 29), (38, 44)):
+        c.prop('lamp', x, y)
+    c.strew(('tree0', 'tree1', 'bigtree0', 'bush', 'bush_f', 'fruit', 'pine', 'hedge'), 0, 12, W - 1, H - 1, 60, seed=2, on=['grass'])
+    c.strew(('flowers_white', 'flowers_yellow', 'tallgrass', 'tuft0', 'tuft1', 'flowers_purple'), 0, 12, W - 1, H - 1, 110, seed=6, on=['grass', 'meadow'])
+    c.strew(('bench', 'planter_white', 'pot', 'st_bicycle_leaf', 'pump'), 0, 12, W - 1, H - 1, 12, seed=7, on=['gravel'], wall=True)
+
+
+def shipyard(c):
+    c.ground('plaza')
+    c.pave('pv_conc', 0, 0, W - 1, 41, only=['plaza'])
+    c.pave('pv_sett', 0, 26, W - 1, 30)
+    c.pave('pv_sett', 39, 0, 43, 26)
+    # the warehouses on the north side
+    c.seq(10, 1, ('s4_store_b', [7]), 1, ('s4_store_a', [2]), 1, ('s4_row', ['x', 3, 'x', 'x']), ('s4_tank', []), 1, ('s4_office', [0]), 's4_stack')
+    # the customs yard: a wall, a gate, the customs house and its own store
+    c.pave('pv_brick', 46, 2, 67, 21)
+    c.seq(11, 47, ('s4_store_a', [8]), 2, ('s4_customs', [6]))
+    c.line('rim_wall_brick', 45, 1, 45, 22)
+    c.line('rim_wall_brick', 68, 1, 68, 22)
+    c.line('rim_wall_brick', 46, 22, 67, 22, skip=(55, 56))
+    c.prop('rim_gate_iron', 55, 22, block=False)
+    c.spot('customs_door', c.doors[6][0], c.doors[6][1])
+    c.sign(1, 53, 23)
+    c.prop('flagpole', 62, 13)
+    c.strew(('crate', 'stack', 'barrel', 'st_crates', 'rim_skip_slate'), 46, 12, 67, 21, 16, seed=4)
+    # the sheds of the yard
+    c.seq(23, 3, ('s4_shed_a', [None]), 1, ('s4_shed_b', [None]), 1, ('s4_wright', [5]), 1, ('s4_office', [4]))
+    c.spot('shipwright_door', c.doors[5][0], c.doors[5][1])
+    c.spot('warehouse_door', c.doors[7][0], c.doors[7][1])
+    # the quay: rails, the slip with the hull, cranes, timber
+    c.pave('pv_rail_h', 16, 33, 66, 33)
+    c.pave('pv_ballast', 16, 32, 66, 32); c.pave('pv_ballast', 16, 34, 66, 34)
+    c.pave('pv_slip', 6, 32, 13, 47, sea=True)
+    c.blk(6, 42, 13, 47)
+    c.pave('pv_rail_v', 9, 31, 10, 47)
+    c.prop('hullframe', 8, 37); c.place('w_slip', 9, 38); c.spot('slip', 10, 38)
+    c.prop('ribs', 8, 41)
+    c.prop('crane', 15, 36); c.spot('yard_crane', 16, 37)
+    c.prop('crane', 4, 35)
+    c.seq(39, 20, ('s4_shed_c', [None]), 3, ('s4_smoke', [1]), 12, ('s4_harbor', [9]), 3, ('s4_row', ['x', 'x', 'x', 'x']))
+    c.spot('harbormaster_door', c.doors[9][0], c.doors[9][1])
+    c.fill('plank', 39, 40, 42, 50, sea=True)
+    c.pave('pv_boardv', 39, 40, 42, 50)
+    c.spot('yard_jetty', 41, 45)
+    for y in (42, 46, 50):
+        c.prop('bollard', 39, y); c.prop('bollard', 42, y)
+    c.prop('stack', 36, 36); c.prop('stack', 33, 37); c.spot('quay_stacks', 35, 37)
+    c.sign(0, 44, 31)
+    for x, y, n_ in ((16, 30, 'planks'), (2, 31, 'planks'), (17, 37, 'log'), (3, 38, 'woodpile'), (2, 33, 'log'), (30, 35, 'anchor'), (62, 35, 'rim_truck_orange'), (58, 31, 'rim_skip_orange'), (26, 31, 'cart'),
+                     (48, 35, 'flagpole'), (34, 25, 'rim_van_white')):
+        c.prop(n_, x, y)
+    for x, y in ((38, 31), (45, 25), (20, 25), (60, 25), (32, 31), (52, 31), (12, 25)):
+        c.prop('lamp', x, y)
+    c.blk(0, 0, 0, 25); c.blk(0, 31, 0, 52); c.blk(69, 0, 69, 25); c.blk(69, 31, 69, 52); c.blk(0, 0, 38, 0); c.blk(44, 0, 69, 0)
+    c.strew(('crate', 'barrel', 'stack', 'st_crates', 'planks', 'log', 'bollard', 'rim_skip_leaf', 'woodpile', 'bin', 'st_handcart_yellow', 'anchor'), 0, 0, W - 1, 41, 70, seed=11, wall=True)
+    c.strew(('crate', 'barrel', 'planks', 'stack'), 14, 35, 66, 40, 14, seed=13)
+
+
+def fishers_row(c):
+    c.ground('sand', shore=True)
+    # the boardwalk through the row and its side arms
+    for x in range(W):
+        y = 24 + int(round(1.2 * math.sin(x / 7.0)))
+        c.fill('plank', x, y, x, y + 2); c.pave('pv_boardv', x, y, x, y + 2)
+    c.fill('plank', 0, 23, 2, 27); c.pave('pv_boardv', 0, 23, 2, 27); c.fill('plank', 67, 23, 69, 27); c.pave('pv_boardv', 67, 23, 69, 27)
+    for x0, y0, y1 in ((10, 6, 23), (30, 14, 24), (51, 27, 46), (22, 27, 36), (62, 12, 23)):
+        c.fill('plank', x0, y0, x0 + 1, y1, sea=True); c.pave('pv_boardv', x0, y0, x0 + 1, y1)
+    c.spot('north_steps', 10, 9)
+    c.spot('boat_ramp', 51, 40)
+    c.sign(1, 50, 35)
+    c.sign(0, 42, 27)
+    # stilt houses on the north beach
+    c.seq(20, 1, ('f4_stilt_a', [0]), 2, ('f4_stilt_c', ['x']), 5, ('f4_stilt_b', [1]), 2, ('f4_stilt_d', ['x']), 1, ('f4_loft', []), 5, ('f4_stilt_e', ['x']), 1, ('f4_stilt_a', ['x']), 2, ('f4_stilt_c', ['x']), 3,
+          ('f4_smoke', [4]), 5, ('f4_stilt_b', ['x']))
+    c.seq(14, 14, ('f4_stilt_e', ['x']), 5, ('f4_stilt_d', ['x']), 14, ('f4_stilt_a', ['x']), 6, ('f4_stilt_e', ['x']))
+    c.spot('smokehouse_door', c.doors[4][0], c.doors[4][1])
+    c.prop('fishrack', 50, 22); c.prop('fishrack', 59, 22); c.spot('drying_racks', 52, 22)
+    # huts and sheds on the south beach
+    c.seq(33, 2, ('f4_hut_a', [2]), 1, ('f4_hut_b', ['x']), 2, ('f4_row', ['x', 'x', 'x', 'x']), 14, ('f4_hut_c', [3]), 1, ('f4_boatshed', [None]), 8, ('f4_hut_b', ['x']), 1, ('f4_hut_a', ['x']), 2, ('f4_hut_c', ['x']))
+    c.seq(40, 5, ('f4_hut_c', ['x']), 3, ('f4_hut_a', ['x']), 20, ('f4_hut_b', ['x']), 24, ('f4_hut_a', ['x']))
+    # the net green
+    c.fill('grass', 25, 29, 38, 35)
+    for x, y in ((26, 30), (30, 32), (34, 30), (27, 34), (35, 34)):
+        c.prop('net_rack', x, y)
+    c.place('w_net_green', 29, 33); c.spot('net_green', 31, 33)
+    for x, y in ((38, 36), (39, 36), (39, 37), (40, 36)):
+        c.prop('pot', x, y)
+    c.spot('lobster_pots', 38, 37)
+    c.prop('bench', 40, 28); c.spot('row_bench', 42, 28)
+    for x, y, n_ in ((4, 37, 'rim_boat_red'), (14, 43, 'rim_boat_blue'), (30, 40, 'rim_boat_teal'), (44, 41, 'boat_red'), (56, 39, 'rim_boat_blue'), (60, 43, 'boat_teal'), (18, 11, 'boat_blue'), (40, 12, 'rim_boat_red'),
+                     (55, 11, 'boat_teal'), (36, 22, 'anchor'), (7, 22, 'woodpile'), (46, 29, 'clothesline'), (16, 29, 'clothesline')):
+        c.prop(n_, x, y)
+    c.blk(0, 0, 0, 22); c.blk(0, 28, 0, 52); c.blk(69, 0, 69, 22); c.blk(69, 28, 69, 52)
+    c.strew(('pot', 'barrel', 'crate', 'net_rack', 'fishrack', 'anchor', 'st_crates', 'woodpile', 'st_tubwash', 'log'), 0, 9, W - 1, 44, 60, seed=5, wall=True)
+    c.strew(('pot', 'rock', 'log', 'gull', 'stump', 'buoy'), 0, 9, W - 1, 44, 24, seed=14, on=['sand'])
+    c.strew(('tuft0', 'tuft1', 'reeds', 'tallgrass'), 0, 9, W - 1, 44, 50, seed=15, on=['sand', 'grass'])
+
+
+def build(A0, SM, D, PP):
+    c = Cv(A0, SM, D, PP)
+    LAYOUT[A0['id']](c)
+    return c.finish()
+
+
+LAYOUT = {'old_lanes': old_lanes, 'market': market, 'terraces': terraces, 'church_hill': church_hill, 'shipyard': shipyard, 'fishers_row': fishers_row}

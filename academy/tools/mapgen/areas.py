@@ -180,6 +180,10 @@ def scaled(A):
 
 
 def build_area(A0, SM, D, places_pub):
+    if A0.get('district') and not A0.get('_raw'):      # a district of the port laid out by hand (w4_districts); only its coast is built here
+        import w4_districts
+        if A0['id'] in w4_districts.LAYOUT:
+            return w4_districts.build(A0, SM, D, places_pub)
     wide = 'links' in A0                               # a map of the wider island (world_plan.py): explicit exits, real tile coordinates
     idx = A0['idx'] if wide else AREAS.index(A0)
     A = dict(A0, items=list(A0.get('items', [])), extras=list(A0.get('extras', [])), ridges=list(A0.get('ridges', [])), sea_depth=A0.get('sea_depth', 8)) if wide else scaled(A0)

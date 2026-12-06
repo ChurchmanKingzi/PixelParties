@@ -32,9 +32,9 @@ if len(sys.argv) > 3:                                      # optional: the walki
     hero.paste(src, (0, 0)); hero.paste(src, (18, 1))
     hero.save(os.path.join(out, 'hero.png'))
 # sprite numbers stay stable: the first-generation names in their old order (lamp_glow came last), new sprites after them
-import w2_sprites, w3_interior
-_new = w2_sprites.NAMES | w3_interior.NAMES
-names = sorted(n for n in ometa if n != 'lamp_glow' and n not in _new) + ['lamp_glow'] + sorted(n for n in ometa if n in w2_sprites.NAMES) + sorted(n for n in ometa if n in w3_interior.NAMES)
+import w2_sprites, w3_interior, w4_atlas
+_new = w2_sprites.NAMES | w3_interior.NAMES | w4_atlas.NAMES
+names = sorted(n for n in ometa if n != 'lamp_glow' and n not in _new) + ['lamp_glow'] + sorted(n for n in ometa if n in w2_sprites.NAMES) + sorted(n for n in ometa if n in w3_interior.NAMES) + sorted(n for n in ometa if n in w4_atlas.NAMES)
 ni = {n: i for i, n in enumerate(names)}
 b64 = lambda rows: base64.b64encode(bytes(v for r in rows for v in r)).decode()
 osort = lambda objs: sorted(objs, key=lambda o: (o[0] == 'lamp_glow', o[2], o[1]))      # pools of light last, as in the first export

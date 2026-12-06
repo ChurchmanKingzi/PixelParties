@@ -1402,6 +1402,13 @@ def cast(im, base_off=0):
 
 
 def atlas():
+    """The sheet of all sprites: the three older groups (_atlas0) and below them the buildings and props of the
+    port's districts (w4_atlas, with its own cache), so that work on those never re-renders the older sprites."""
+    import w4_atlas
+    return w4_atlas.extend(*_atlas0())
+
+
+def _atlas0():
     """Packs all sprites into one sheet. Returns (image, {name: [x, y, w, h, footW, footD, flat, door, anchorX, vx, vd]}).
     vx/vd: for pieces standing at 45 degrees, the x offset of the front corner from the anchor and the footprint depth
     (the engine sorts the player against the slanted front edges with them); None otherwise.
@@ -1411,7 +1418,8 @@ def atlas():
     # the cache lives outside the repository (MAPGEN_CACHE, default: the system's temp folder) and is keyed by the
     # CONTENT of the sprite sources, so a fresh checkout or a touched file never serves stale sprites
     import tempfile
-    skip = ('areas.py', 'rooms.py', 'export.py', 'tiles.py', 'preview2.py', 'build.py', 'phases.py', 'indoor.py', 'verify_rooms.py', 'verify_world.py', 'world_plan.py', 'spots.py', 'overview.py')
+    skip = ('areas.py', 'rooms.py', 'export.py', 'tiles.py', 'preview2.py', 'build.py', 'phases.py', 'indoor.py', 'verify_rooms.py', 'verify_world.py', 'world_plan.py', 'spots.py', 'overview.py',
+            'w4_kit.py', 'w4_buildings.py', 'w4_props.py', 'w4_tiles.py', 'w4_districts.py', 'w4_atlas.py')
     hk = hashlib.md5()
     for f in sorted(glob.glob(os.path.join(here, '*.py'))):
         if os.path.basename(f) not in skip:

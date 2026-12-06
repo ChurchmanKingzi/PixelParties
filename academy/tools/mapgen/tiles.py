@@ -882,6 +882,10 @@ DECO_SPEC += [('w_%s_door_%s' % (m, part), (lambda m=m, part=part: wall_door(m, 
 DECO_SPEC += [('lava_e%d' % m, (lambda m=m: lava_edge(m))) for m in range(1, 16)]
 
 
+import w4_tiles                                                # the pavings of the port's districts: appended, so no older tile moves
+DECO_SPEC += w4_tiles.SPEC
+
+
 def build():
     """Returns (image, meta). Row layout: deep x3 frames, sea x3 frames, then one row per other terrain, then deco."""
     rows = []
