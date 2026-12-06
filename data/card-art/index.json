@@ -5862,5 +5862,21 @@
 "Possessed Blade of Sinister Vengeance": {
 "id": "Possessed_Blade_of_Sinister_Vengeance",
 "kind": "a"
+},
+"Blessing of the Sun": {
+"id": "Blessing_of_the_Sun",
+"kind": "a"
+},
+"Bottomless Sand Hole": {
+"id": "Bottomless_Sand_Hole",
+"kind": "a"
+},
+"Metamorphosis of Serket": {
+"id": "Metamorphosis_of_Serket",
+"kind": "a"
+},
+"Hook-Up Haunting": {
+"id": "Hook_Up_Haunting",
+"kind": "a"
 }
 }

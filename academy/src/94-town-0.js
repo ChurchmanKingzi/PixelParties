@@ -298,8 +298,13 @@ const DUEL = (id, o) => { STORY.duelTalk = STORY.duelTalk || { lines: {} }; (STO
 const SMALL = (id, o) => { STORY.smallGift = STORY.smallGift || { lines: {} }; (STORY.smallGift.lines = STORY.smallGift.lines || {})[id] = o; };
 // Einkauf: BUY(name, preis, steps) als Antwortoption, nur wenn Rowan genug Smug Coins hat
 const BUY = (text, price, steps, o) => O(text, [{ coins: -price }, ...(steps || [])], Object.assign({ when: COINS(price) }, o || {}));
+// Läden der Stadt (Spielgestalter 6.12.2026): verkaufen erst nach der großen Schnitzeljagd (Flag town_shops_open, setzt die Jagd);
+// bis dahin bezahlt die Academy die Ladenleute dafür, die First-Years bei Laune zu halten. Café, Gasthaus, Bar und Garküchen
+// bewirten weiter (Essen und Trinken gehört zum Bei-Laune-Halten). SHUT(key, text, steps): das Ersatzthema, solange zu ist.
+const SHOPS_OPEN = F("town_shops_open");
+const SHUT = (key, text, steps) => TOPIC(key, text, steps, { repeat: true, when: (s) => !SHOPS_OPEN(s), hint: "Shop", noEcho: true, time: 1 });
 const SC = (n) => WORDS(n) + " Smug Coin" + (n === 1 ? "" : "s");
-Object.assign(T, { OUTSIDE, ON, F, NF, ME, AFFD, HAS, GET, TAKE, O, UP, DOWN, TOPIC, TALK, GIFT, CARDS, DUEL, SMALL, BUY, SC, PUT });
+Object.assign(T, { OUTSIDE, ON, F, NF, ME, AFFD, HAS, GET, TAKE, O, UP, DOWN, TOPIC, TALK, GIFT, CARDS, DUEL, SMALL, BUY, SC, PUT, SHOPS_OPEN, SHUT });
 
 })(defineWorld, defineScene);
 </script>

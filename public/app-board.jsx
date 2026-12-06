@@ -4102,7 +4102,7 @@ function ppFlugVerfolgen(fly, sourceEl, destEl, w0, ms, opEnd, farbe) {
 // Einschlag-Animationen, die ihre Zielzone selbst quetschen (bzw. deren Silhouette/Karte sie beschichten: acid_splash): bekommen das Zonen-Element direkt (`zoneEl`)
 const PP_SQUASH_ANIMS = new Set(['stranglehold_squeeze', 'magic_hammer', 'heavy_hit_smash', 'hammer_skeleton_smash', 'hammer_throw', 'shattering_strike', 'spiked_club_smash', 'giant_dino_stomp', 'mammoth_stomp', 'ankylo_tail_smash', 'acid_splash', 'venom_strike', 'ox_headbutt', 'tiger_kick', 'tiger_blood', 'escape_dodge', 'escape_dodge_end', 'warlord_bite', 'jack_fog']);
 // Mindestlebensdauer (ms) je Animationstyp: `options.duration` (Engine `animDuration`) ist oft kuerzer als die Animation selbst — die Hammer-Animationen (app-fx-57) laufen 1,2–1,8 s.
-const PP_ANIM_MINDAUER = { god_strike: 1400, magic_hammer: 2000, heavy_hit_smash: 1700, hammer_skeleton_smash: 1450, hammer_throw: 1500, flame_avalanche: 2000, venom_strike: 1800, ox_headbutt: 2100, tiger_kick: 1500, tiger_blood: 1200, jack_fog: 2200, loot_snatch: 1900, loot_stow: 600, soul_absorb: 1700, gate_open: 1100, help_link: 1300, leprochaun_drop: 700 };   // ox_headbutt (app-fx-62): 40 Bilder + 19 Bilder Anlauf = 1967 ms + Vorlauf + Reserve; hammer_throw (app-fx-59): 32 Bilder = 1070 ms + Vorlauf + Reserve; tiger_kick (app-fx-63): 34 Bilder = 1130 ms + Vorlauf + Reserve; tiger_blood (app-fx-63, Blut bei der Heilung): 26 Bilder = 870 ms + Vorlauf + Reserve; venom_strike (app-fx-61): 37 Bilder = 1230 ms + Vorlauf + Reserve
+const PP_ANIM_MINDAUER = { god_strike: 1400, magic_hammer: 2000, heavy_hit_smash: 1700, hammer_skeleton_smash: 1450, hammer_throw: 1500, flame_avalanche: 2000, venom_strike: 1800, ox_headbutt: 2100, tiger_kick: 1500, tiger_blood: 1200, jack_fog: 2200, loot_snatch: 1900, loot_stow: 600, soul_absorb: 1700, gate_open: 1100, help_link: 1300, leprochaun_drop: 700, blessing_sun: 900 };   // ox_headbutt (app-fx-62): 40 Bilder + 19 Bilder Anlauf = 1967 ms + Vorlauf + Reserve; hammer_throw (app-fx-59): 32 Bilder = 1070 ms + Vorlauf + Reserve; tiger_kick (app-fx-63): 34 Bilder = 1130 ms + Vorlauf + Reserve; tiger_blood (app-fx-63, Blut bei der Heilung): 26 Bilder = 870 ms + Vorlauf + Reserve; venom_strike (app-fx-61): 37 Bilder = 1230 ms + Vorlauf + Reserve
 function ppZonenFrost() {
   const m = new Map();
   try { document.querySelectorAll('[data-hero-zone],[data-support-zone]').forEach(el => m.set(el, el.getBoundingClientRect())); } catch (e) { /* ohne Frost: live messen */ }
@@ -49975,7 +49975,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       }, 500);
     };
     socket.on('ability_zone_to_discard', onAbilityZoneToDiscard);
-    const onRamAnimation = ({ sourceOwner, sourceHeroIdx, sourceZoneSlot, targetOwner, targetHeroIdx, targetZoneSlot, targetZoneType, targetPermId, cardName, duration, trailType, rueckwaerts, durch, lade, sourceDeck, eigenerTon }) => {
+    const onRamAnimation = ({ sourceOwner, sourceHeroIdx, sourceZoneSlot, targetOwner, targetHeroIdx, targetZoneSlot, targetZoneType, targetPermId, cardName, duration, trailType, rueckwaerts, durch, lade, sourceDeck, sourcePile, eigenerTon }) => {
       // `eigenerTon` (Loot the Princess): der Dash-Ton läuft ohne Sammelkategorie 'effect' (ein Ton kurz davor — Angriffsansage, Kartenspiel — verschluckte ihn sonst); der Schnitt-Klang danach bleibt dazu hörbar.
       // `lade` (ms): Aufladen vor dem Dash (app-fx-68, Server `_rammLadenAnmelden`) — der Dash beginnt erst nach dieser Zeit, der Server wartet entsprechend länger. Der Ton gehört zum Dash-Start.
       const ladeMs = (lade > 0 && lade <= 600 && !rueckwaerts && trailType !== 'fire') ? lade : 0;   // (auch bei Kill-Switch/Retro/reduzierter Bewegung: die Wartezeit bleibt, nur Ringe und Flackern entfallen)
@@ -49986,7 +49986,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       // `sourceDeck` (Expedition): die Karte rast aus dem DECK dieses Spielers (Besitzer-Index) ins Ziel — kein Held, keine Zone.
       const vomDeck = sourceDeck != null && sourceDeck >= 0;
       const srcEl = vomDeck
-        ? document.querySelector(ownerLbl(sourceDeck, myIdx) === 'me' ? '[data-my-deck]' : '[data-opp-deck]')
+        ? document.querySelector(sourcePile === 'deleted'   // Expedition × Ankhota/Bottomless Sand Hole: die Figur kommt aus dem GELÖSCHT-Stapel statt aus dem Deck
+          ? (ownerLbl(sourceDeck, myIdx) === 'me' ? '[data-my-deleted]' : '[data-opp-deleted]')
+          : (ownerLbl(sourceDeck, myIdx) === 'me' ? '[data-my-deck]' : '[data-opp-deck]'))
         : (sourceZoneSlot != null && sourceZoneSlot >= 0)
         ? document.querySelector(`[data-support-zone][data-support-owner="${srcLabel}"][data-support-hero="${sourceHeroIdx}"][data-support-slot="${sourceZoneSlot}"]`)
         : document.querySelector(`[data-hero-zone][data-hero-owner="${srcLabel}"][data-hero-idx="${sourceHeroIdx}"]`);
@@ -53237,6 +53239,21 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       } catch (e) { /* nur Optik */ }
     };
     socket.on('play_assault_swarm', onAssaultSwarm);
+    // ── Metamorphosis of Serket (app-fx-91): der Held verwandelt sich in die Creature, springt in ihre Support Zone und geht in die Figur dort über ──
+    const onSerketMorph = (d) => {
+      try {
+        if (!d) return;
+        if (d.phase === 'start') {
+          const heroEl = document.querySelector(`[data-hero-zone][data-hero-owner="${ownerLbl(d.owner, myIdx)}"][data-hero-idx="${d.heroIdx}"]`);
+          const tgtSel = `[data-support-zone][data-support-owner="${ownerLbl(d.zone.owner, myIdx)}"][data-support-hero="${d.zone.heroIdx}"][data-support-slot="${d.zone.zoneSlot}"]`;
+          const tgtEl = document.querySelector(tgtSel);
+          if (window.ppFx91Start && heroEl && tgtEl) window.ppFx91Start({ heroEl, tgtEl, tgtSel, creature: d.creature });
+        } else if (d.phase === 'jump') { if (window.ppFx91Springe) window.ppFx91Springe(); }
+        else if (d.phase === 'land') { if (window.ppFx91Lande) window.ppFx91Lande({ ms: d.ms }); }
+        else if (d.phase === 'abort') { if (window.ppFx91Abbruch) window.ppFx91Abbruch(); }
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_serket_morph', onSerketMorph);
 
     // ── Chaorc Interception: der Wurf (Als Vorgabe 26.9.) ──────────────
     // „Der geopferte Chaorc wird STATT DER GENERISCHEN SACRIFICE-ANIMATION
@@ -55056,6 +55073,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('play_hand_card_animation', onHandCardAnim);
       socket.off('play_brackle_catapult', onBrackleCatapult);
       socket.off('play_assault_swarm', onAssaultSwarm);
+      socket.off('play_serket_morph', onSerketMorph);
       socket.off('play_chaorc_wurf', onChaorcWurf);
       socket.off('birthday_present_reveal_start', onBdayPresentStart);
       socket.off('birthday_present_pick_resolved', onBdayPresentResolved);
@@ -58737,7 +58755,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                     die Bedingung davor war eine zweite Liste aller Status, die
                     jeder neue Status verfehlen konnte (v1142: „Aged"; nie in
                     ihr standen auch Bleeding und Charmed). */}
-                {hero?.name && <StatusBadges statuses={{ ...(hero.statuses || {}), _extraLife: hero._extraLife, _extraLifeStack: hero._extraLifeStack, _oneShotDmgShields: hero._oneShotDmgShields, _targetBlockers: hero._targetBlockers, _pythiaMark: hero._pythiaMark }} buffs={hero.buffs} isHero={true} player={p} cardName={hero.name} isOpponentSide={isOpp} ohneZahl={figurDa} />}
+                {hero?.name && <StatusBadges statuses={{ ...(hero.statuses || {}), _extraLife: hero._extraLife, _extraLifeStack: hero._extraLifeStack, _oneShotDmgShields: hero._oneShotDmgShields, _targetBlockers: hero._targetBlockers, _pythiaMark: hero._pythiaMark, _soulmate: hero._soulmate }} buffs={hero.buffs} isHero={true} player={p} cardName={hero.name} isOpponentSide={isOpp} ohneZahl={figurDa} />}
                 {/* ★ v1342: Immune/Shielded sind STATUS — sie stehen jetzt auch beim
                     Helden in der linken Status-Spalte (wie bei Kreaturen), nicht
                     mehr als eigenes Schild oben rechts. */}

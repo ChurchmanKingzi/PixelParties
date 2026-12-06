@@ -94,13 +94,13 @@ module.exports = {
     // Must have at least one dead hero
     // ★ v1466: „revive it with 100 HP" wird auf die max HP gedeckelt —
     // ein Held mit 0 max HP bliebe bei 0 und zaehlt nicht (s. _revive-shared).
-    if (engine) return engine.getControlledHeroTargets(pi, { defeated: true }).some(t => canReviveHero(gs.players[t.owner].heroes[t.heroIdx]));
+    if (engine) return engine.getControlledHeroTargets(pi, { defeated: true }).some(t => engine.canReviveHero(gs.players[t.owner].heroes[t.heroIdx]));
     const ps = gs.players[pi];
     return (ps.heroes || []).some(h => h?.name && h.hp <= 0 && canReviveHero(h));
   },
 
   getValidTargets(gs, pi, engine) {
-    if (engine) return engine.getControlledHeroTargets(pi, { defeated: true }).filter(t => canReviveHero(gs.players[t.owner].heroes[t.heroIdx]));   // v1466
+    if (engine) return engine.getControlledHeroTargets(pi, { defeated: true }).filter(t => engine.canReviveHero(gs.players[t.owner].heroes[t.heroIdx]));   // v1466
     const ps = gs.players[pi];
     const targets = [];
     for (let hi = 0; hi < (ps.heroes || []).length; hi++) {

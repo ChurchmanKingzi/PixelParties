@@ -2543,7 +2543,7 @@
 },
 "Blessing of the Sun": {
 "name": "Segen der Sonne",
-"effect": "Spiele diese Karte sofort, wenn 1 oder mehr deiner Fähigkeiten von einer Karte oder einem Effekt deines Gegners betroffen würden. Negiere alle Effekte, die diese Karte oder dieser Effekt auf deine Fähigkeiten hätte. Du darfst 1 Karte aus deiner Hand abwerfen, um diesen Zauber unabhängig von seinem Level zu verwenden."
+"effect": "Spiele diese Karte sofort, wenn 1 oder mehr deiner Fähigkeiten von einer Karte oder einem Effekt deines Gegners betroffen würden. Negiere alle Effekte, die diese Karte oder dieser Effekt auf deine Fähigkeiten hätte."
 },
 "Blind Destruction": {
 "name": "Blinde Zerstörung",
@@ -3768,6 +3768,10 @@
 "name": "Heilige Auswahl",
 "effect": "Füge allen Helden mit der Fähigkeit Nekromantie und allen Kreaturen, die durch den Effekt von Nekromantie beschworen wurden, 200 Schaden zu."
 },
+"Hook-Up Haunting": {
+"name": "Verkupplungsspuk",
+"effect": "Wenn du diese Kreatur beschwörst, wählen beide Spieler gleichzeitig einen Helden, den sie kontrollieren. Für den Rest des Spiels gilt: Wird einer der beiden Helden besiegt, wird der andere sofort ebenfalls besiegt. Dieser Effekt von \"Verkupplungsspuk\" kann nur einmal pro Spiel aufgelöst werden."
+},
 "Homecoming": {
 "name": "Heimkehr",
 "effect": "Spiele diese Karte sofort, wenn eine Kreatur das Spielfeld verlässt. Mische diese Kreatur zurück in das Deck ihres ursprünglichen Besitzers."
@@ -4290,7 +4294,7 @@
 },
 "Metamorphosis of Serket": {
 "name": "Metamorphose von Serket",
-"effect": "Dieser Zauber kann nur von einem Helden verwendet werden, der ursprünglich von dir kontrolliert wurde. Opfere den Anwender und alle Kreaturen in seinen Unterstützungszonen. Wähle dann eine beliebige Kreatur aus deiner Hand oder deinem Deck, deren Level höchstens 1 Prozent der aktuellen LP des Anwenders beträgt, bevor er geopfert wurde, und platziere sie in eine freie Unterstützungszone des Anwenders. Solange die Kreatur auf dem Spielfeld bleibt, kann der Anwender durch keinen Effekt wiederbelebt werden."
+"effect": "Dieser Zauber kann nur von einem Helden verwendet werden, der ursprünglich von dir kontrolliert wurde. Opfere den Anwender und alle Kreaturen in seinen Unterstützungszonen. Wähle dann eine beliebige Kreatur aus deiner Hand oder deinem Deck, deren Level höchstens 1% der aktuellen LP des Anwenders beträgt, bevor er geopfert wurde, und platziere sie in eine freie Unterstützungszone des Anwenders. Solange die Kreatur auf dem Spielfeld bleibt, kann der Anwender durch keinen Effekt wiederbelebt werden."
 },
 "Meteor Crash": {
 "name": "Meteoreinschlag",

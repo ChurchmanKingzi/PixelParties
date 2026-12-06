@@ -3247,6 +3247,13 @@ const ZONE_ANIM_SFX = {
     { name: 'ping',       opts: { rate: 3.1, volume: 0.22, delay: 980, category: null, dedupe: 0 } },
   ],
   // Disease Fairy Leprochaun (app-fx-89): Gifttropfen fallen in die Zone (0–300 ms), Aufprall bei 300 ms (Platschen + Blubbern).
+  // Blessing of the Sun (app-fx-90): die Sonne geht auf (0–250 ms), Strahlen schießen bei 200 ms in die Zone, der Schutzring steht ab ~350 ms.
+  blessing_sun: [
+    { name: 'elem_holy',  opts: { rate: 1.1, volume: 0.5 } },
+    { name: 'buff',       opts: { rate: 1.2, volume: 0.7, delay: 200, category: null, dedupe: 0 } },
+    { name: 'ping',       opts: { rate: 2.8, volume: 0.28, delay: 380, category: null, dedupe: 0 } },
+    { name: 'ping',       opts: { rate: 3.4, volume: 0.2, delay: 470, category: null, dedupe: 0 } },
+  ],
   leprochaun_drop: [
     { name: 'pull_swell', opts: { rate: 1.6, volume: 0.35 } },
     { name: 'poison',     opts: { rate: 1.3, volume: 0.6, delay: 300, category: null, dedupe: 0 } },
@@ -9915,6 +9922,15 @@ function StatusBadges({ statuses, counters, buffs, isHero, player, cardName, isO
           ? `Charmed: Controlled by ${ktrl} for the rest of the turn. Immune to negative status effects, but takes damage normally.`
           : `Charmed: Controlled by ${ktrl} and immune to all effects.`;
     badges.push({ key: 'charmed', icon: '💘', tooltip: tip });
+  }
+  // Hook-Up Haunting: „Soulmates" — der Held liegt mit dem Helden des anderen Spielers verbunden (Marke `hero._soulmate`, per Spread durchgereicht, Engine:
+  // `_soulmates-shared.abgleichen`). Stirbt der Partner, stirbt auch dieser Held.
+  if (s._soulmate) {
+    const sm = s._soulmate;
+    badges.push({
+      key: 'soulmates', icon: '💕', className: 'status-soulmates',
+      tooltip: `Soulmates: Cannot live without ${sm.partnerName || 'its Soulmate'}.`,
+    });
   }
   if (s.sirenLinked || c.sirenLinked) {
     const linkData = s.sirenLinked || c.sirenLinked;

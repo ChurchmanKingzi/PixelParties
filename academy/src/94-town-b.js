@@ -11,7 +11,7 @@
 //   Ola: Wunschlieder (1 SC), Hustenbonbons von Dr. Aydın; Geheimnis (Zuneigung 4) → Gitarre beim Proprietor zurückkaufen → ihr geben.
 (function (world, scene) {
 const T = STORY.town8;
-const { F, NF, ME, O, UP, DOWN, TOPIC, TALK, GIFT, CARDS, DUEL, SMALL, BUY, HAS, GET, TAKE, AFFD, DOW, SAT, SUN } = T;
+const { F, NF, ME, O, UP, DOWN, TOPIC, TALK, GIFT, CARDS, DUEL, SMALL, BUY, HAS, GET, TAKE, AFFD, DOW, SAT, SUN, SHOPS_OPEN, SHUT } = T;
 const say = (id) => (text, o) => Object.assign({ say: id, text }, o || {});
 const N = (text, o) => Object.assign({ text }, o || {});
 const AFF_ = (id, n) => (s) => AFFD(s, id) >= n;
@@ -35,7 +35,10 @@ TALK("yusuf", {
       { choice: [
         BUY("Honey cough drops. (2 Smug Coins)", 2, [GET("Honey Cough Drops"), Y("\"For the throat. Not for the soul. People get confused.\"")]),
         BUY("Sunscreen. (3 Smug Coins)", 3, [GET("Sunscreen"), Y("\"Good. Apply it before you need it. That is the whole of medicine.\"")]),
-        O("\"Just browsing.\"", [Y("\"Browsing is not a symptom. Take your time.\"")])] }], { repeat: true, hint: "Shop", noEcho: true, time: 3 }),
+        O("\"Just browsing.\"", [Y("\"Browsing is not a symptom. Take your time.\"")])] }], { repeat: true, hint: "Shop", noEcho: true, time: 3, when: SHOPS_OPEN }),
+    SHUT("yusuf_shut", "Look at the counter.", [
+      N("The counter is bare except for a jar of honey drops with a paper lid and a note: ACADEMY STUDENTS — AFTER THE HUNT."),
+      Y("\"Your Academy pays us to entertain you, not to sell you aspirin. Its words, not mine.\" He taps the barometer. \"When the hunt is over, the counter is yours. If you are actually ill before then, the infirmary up the hill has my aspirin already. Go there.\"")]),
     TOPIC("yusuf_unwell", "\"I've been feeling a bit off. I looked it up and I think I've got...\"", [
       N("He raises one eyebrow. It goes up exactly as far as it needs to."),
       Y("\"You looked it up.\" A pause, prescription-length. \"Ask me how you feel and you will get a bill. Ask me a precise question and you will get a precise answer.\""),
