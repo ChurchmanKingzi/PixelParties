@@ -42,5 +42,6 @@ bed(b, ['A7', 'A7', 'A7', 'A7'], 46, .5); kit.leit('accordion', b, 'A4', 62)
 b += 4
 
 assert b == BARS, (b, BARS)
+kit.enrich(counter='whistle', pulse='marimba', fill='violin', swell='accordion', counter2='accordion', perc='hat', lo=64, hi=81, vel=50, seed=4)
 if os.environ.get('SCORE_NORENDER') != '1':
     sf2, out = cli_paths('bgm_score_taverne.ogg'); song.render(sf2, out, target_rms=0.2, saturate=False, compress=True, air_cut=0.35)

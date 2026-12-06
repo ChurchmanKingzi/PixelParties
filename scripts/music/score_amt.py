@@ -73,5 +73,6 @@ kit.bass(b, ['G', 'G', 'G'], vel=70, style='half'); kit.pad(b, ['G', 'G', 'G'], 
 kit.leit('flute', b, 'G4', 72); stamp(song.bar(b + 2)); stamp(song.bar(b + 3) + 1.0, 90); kit.roll(b + 3, 2, 4, 40, 96)
 b += 4
 assert b == BARS, (b, BARS)
+kit.enrich(counter='oboe', pulse='harpsi', fill='flute', swell='strings', counter2='trumpet', perc='hat', lo=56, hi=74, vel=48, seed=76)
 if os.environ.get('SCORE_NORENDER') != '1':
     sf2, out = cli_paths('bgm_score_amt.ogg'); song.render(sf2, out, target_rms=0.22, saturate=False, compress=True, air_cut=0.3)

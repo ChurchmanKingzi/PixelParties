@@ -59,5 +59,6 @@ b += 8
 bed(b, ['D', 'D', 'D'], vel=40); kit.leit('flute', b, 'D5', 56, stretch=1.0); pages(b, 4, 40)
 b += 4
 assert b == BARS, (b, BARS)
+kit.enrich(counter='clarinet', pulse='pizz', fill='flute', swell='strings', counter2='violin', lo=55, hi=72, vel=44, seed=26)
 if os.environ.get('SCORE_NORENDER') != '1':
     sf2, out = cli_paths('bgm_score_bibliothek.ogg'); song.render(sf2, out, target_rms=0.19, saturate=False, compress=True, air_cut=0.35)

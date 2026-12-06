@@ -60,5 +60,6 @@ b += 8
 bed(b, ['A7', 'A7', 'A7'], 38); kit.leit('clarinet', b, 'A4', 62, minor=True); whisper(b, 4)
 b += 4
 assert b == BARS, (b, BARS)
+kit.enrich(counter='muted', pulse='vibes', fill='clarinet', swell='oohs', perc='hat', lo=56, hi=72, vel=44, seed=45)
 if os.environ.get('SCORE_NORENDER') != '1':
     sf2, out = cli_paths('bgm_score_umbra.ogg'); song.render(sf2, out, target_rms=0.2, saturate=False, compress=True, air_cut=0.3)

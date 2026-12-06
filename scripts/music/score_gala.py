@@ -81,5 +81,6 @@ kit.bass(b, ['Bb', 'Bb', 'Bb'], vel=60, style='oompah'); kit.pad(b, ['Bb', 'Bb',
 kit.leit('flute', b, 'Bb4', 66, stretch=0.75); snow(b, 4, vel=44)
 b += 4
 assert b == BARS, (b, BARS)
+kit.enrich(counter='cello', pulse='harp', fill='flute', swell='oohs', counter2='violin', lo=50, hi=68, vel=46, seed=34)
 if os.environ.get('SCORE_NORENDER') != '1':
     sf2, out = cli_paths('bgm_score_gala.ogg'); song.render(sf2, out, target_rms=0.22, saturate=False, compress=True, air_cut=0.35)

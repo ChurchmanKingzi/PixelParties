@@ -42,5 +42,6 @@ bed(b, ['E7'], 36, False)
 b += 0
 
 assert b == BARS, (b, BARS)
+kit.enrich(counter='guitar', pulse='marimba', fill='flute', swell='strings', counter2='oohs', perc='hat', lo=52, hi=70, vel=50, seed=65)
 if os.environ.get('SCORE_NORENDER') != '1':
     sf2, out = cli_paths('bgm_score_ruinen.ogg'); song.render(sf2, out, target_rms=0.2, saturate=False, compress=True, air_cut=0.35)

@@ -44,5 +44,6 @@ bed(b, ['F7', 'F7', 'F7', 'F7'], 46, .5); kit.leit('clarinet', b, 'F4', 64)
 b += 4
 
 assert b == BARS, (b, BARS)
+kit.enrich(counter='trombone', pulse='vibes', fill='xylo', swell='oohs', counter2='clarinet', perc='hat', lo=50, hi=68, vel=50, seed=10)
 if os.environ.get('SCORE_NORENDER') != '1':
     sf2, out = cli_paths('bgm_score_theater.ogg'); song.render(sf2, out, target_rms=0.2, saturate=False, compress=True, air_cut=0.35)

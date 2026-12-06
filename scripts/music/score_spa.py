@@ -36,5 +36,6 @@ bed(b, ['C', 'C', 'C', 'C'], 36); kit.leit('flute', b, 'C5', 58)
 b += 4
 
 assert b == BARS, (b, BARS)
+kit.enrich(counter='harp', pulse='kalimba', fill='vibes', swell='oohs', counter2='flute', lo=55, hi=72, vel=44, seed=9)
 if os.environ.get('SCORE_NORENDER') != '1':
     sf2, out = cli_paths('bgm_score_spa.ogg'); song.render(sf2, out, target_rms=0.18, saturate=False, compress=True, air_cut=0.4)

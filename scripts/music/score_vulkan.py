@@ -42,5 +42,6 @@ bed(b, ['A7', 'A7', 'A7', 'A7'], 44, False); kit.leit('horns', b, 'A3', 62, mino
 b += 4
 
 assert b == BARS, (b, BARS)
+kit.enrich(counter='bassoon', pulse='marimba', fill='trumpet', swell='strings', counter2='trombone', lo=46, hi=64, vel=52, seed=74)
 if os.environ.get('SCORE_NORENDER') != '1':
     sf2, out = cli_paths('bgm_score_vulkan.ogg'); song.render(sf2, out, target_rms=0.21, saturate=False, compress=True, air_cut=0.3)

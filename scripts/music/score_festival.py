@@ -42,5 +42,6 @@ bed(b, ['E7', 'E7', 'E7', 'E7'], 46, .5); kit.leit('violin', b, 'E4', 66)
 b += 4
 
 assert b == BARS, (b, BARS)
+kit.enrich(counter='harmonica', pulse='marimba', fill='whistle', swell='accordion', counter2='violin', perc='hat', lo=58, hi=76, vel=50, seed=58)
 if os.environ.get('SCORE_NORENDER') != '1':
     sf2, out = cli_paths('bgm_score_festival.ogg'); song.render(sf2, out, target_rms=0.2, saturate=False, compress=True, air_cut=0.35)

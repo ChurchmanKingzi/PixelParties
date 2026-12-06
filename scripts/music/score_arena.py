@@ -44,5 +44,6 @@ bed(b, ['B7', 'B7', 'B7', 'B7'], 46, .55); kit.leit('trumpet', b, 'B4', 68)
 b += 4
 
 assert b == BARS, (b, BARS)
+kit.enrich(counter='trombone', pulse='piano', fill='trumpet', swell='choir', counter2='horns', perc='hat', lo=50, hi=68, vel=52, seed=68)
 if os.environ.get('SCORE_NORENDER') != '1':
     sf2, out = cli_paths('bgm_score_arena.ogg'); song.render(sf2, out, target_rms=0.21, saturate=False, compress=True, air_cut=0.3)

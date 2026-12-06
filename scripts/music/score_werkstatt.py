@@ -38,5 +38,6 @@ bed(b, ['G7', 'G7', 'G7', 'G7'], 44, .5); kit.leit('marimba', b, 'G4', 64)
 b += 4
 
 assert b == BARS, (b, BARS)
+kit.enrich(counter='clarinet', pulse='pizz', fill='xylo', swell='oohs', counter2='glock', perc='hat', lo=55, hi=73, vel=48, seed=85)
 if os.environ.get('SCORE_NORENDER') != '1':
     sf2, out = cli_paths('bgm_score_werkstatt.ogg'); song.render(sf2, out, target_rms=0.2, saturate=False, compress=True, air_cut=0.35)

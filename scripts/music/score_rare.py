@@ -38,5 +38,6 @@ bed(b, ['D7', 'D7', 'D7', 'D7'], 40); kit.leit('oboe', b, 'D4', 60)
 b += 4
 
 assert b == BARS, (b, BARS)
+kit.enrich(counter='violin', pulse='harp', fill='flute', swell='strings', counter2='oboe', lo=60, hi=77, vel=46, seed=76)
 if os.environ.get('SCORE_NORENDER') != '1':
     sf2, out = cli_paths('bgm_score_rare.ogg'); song.render(sf2, out, target_rms=0.19, saturate=False, compress=True, air_cut=0.4)

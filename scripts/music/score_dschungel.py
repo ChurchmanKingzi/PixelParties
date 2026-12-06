@@ -38,5 +38,6 @@ bed(b, ['D7', 'D7', 'D7', 'D7'], 44, .5); kit.leit('whistle', b, 'D5', 62)
 b += 4
 
 assert b == BARS, (b, BARS)
+kit.enrich(counter='flute', pulse='kalimba', fill='xylo', swell='oohs', counter2='whistle', perc='hat', lo=62, hi=79, vel=50, seed=95)
 if os.environ.get('SCORE_NORENDER') != '1':
     sf2, out = cli_paths('bgm_score_dschungel.ogg'); song.render(sf2, out, target_rms=0.2, saturate=False, compress=True, air_cut=0.35)

@@ -57,5 +57,6 @@ b += 8
 bed(b, ['A', 'A', 'A'], 36); kit.leit('flute', b, 'A4', 60); light(b, 4, 40)
 b += 4
 assert b == BARS, (b, BARS)
+kit.enrich(counter='bowed', pulse='crystal', fill='glock', swell='choir', counter2='oohs', lo=52, hi=70, vel=44, seed=55)
 if os.environ.get('SCORE_NORENDER') != '1':
     sf2, out = cli_paths('bgm_score_spectral.ogg'); song.render(sf2, out, target_rms=0.19, saturate=False, compress=True, air_cut=0.4)
