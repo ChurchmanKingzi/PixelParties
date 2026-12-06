@@ -344,16 +344,20 @@ scene("ws_launch", { steps: [VIEW,
   { time: 90 }] });
 
 // Laufzeit: Nach dem Stapellauf ist die Helling leer (Rumpf aus der Karte, Felder begehbar); das Boot liegt am Werftsteg.
-const HULL = { x: 152, y: 624, x0: 5, x1: 13, y0: 36, y1: 38 }, MOOR = [216, 760];
+const HULL = { x: 152, y: 624, x0: 5, x1: 13, y0: 36, y1: 38 }, MOOR = [232, 760];
+let slipBase = null;
 const patchSlip = () => {
   try {
-    if (typeof S === "undefined" || !S || !(S.flags || {}).ws_launched) return;
-    if (typeof CMAP === "undefined" || !CMAP || !CMAP.D || !CMAP.D.maps || !CMAP.addMap) return;
-    const m = CMAP.D.maps.shipyard; if (!m || m.__wsLaunched) return;
-    const names = CMAP.D.names || [], hull = names.indexOf("p4_hull"), boat = names.indexOf("boat_teal_sw");
-    const m2 = Object.assign({}, m, { __wsLaunched: true });
+    if (typeof S === "undefined" || !S || typeof CMAP === "undefined" || !CMAP || !CMAP.D || !CMAP.D.maps || !CMAP.addMap) return;
+    const f = S.flags || {}, key = f.ws_launched ? "on:" + ((S.vars || {}).ws_boat_at || "yard") : "";
+    const cur = CMAP.D.maps.shipyard; if (!cur) return;
+    if (!cur.__ws) slipBase = cur;                          // ungepatchte Fassung merken (auch nach einem Neuladen der Weltdaten)
+    if (key === (cur.__ws || "") || !slipBase) return;
+    if (!key) { CMAP.addMap("shipyard", slipBase); return; }
+    const m = slipBase, names = CMAP.D.names || [], hull = names.indexOf("p4_hull"), boat = names.indexOf("boat_teal_sw");
+    const m2 = Object.assign({}, m, { __ws: key });
     m2.objs = (m.objs || []).filter(o => !(o[0] === hull && o[1] === HULL.x && o[2] === HULL.y));
-    if (boat >= 0 && (S.vars || {}).ws_boat_at !== "spit") m2.objs = m2.objs.concat([[boat, MOOR[0], MOOR[1]]]);
+    if (boat >= 0 && key === "on:yard") m2.objs = m2.objs.concat([[boat, MOOR[0], MOOR[1]]]);
     const blk = typeof m.block === "string" ? Uint8Array.from(atob(m.block), c => c.charCodeAt(0)) : Uint8Array.from(m.block);
     for (let y = HULL.y0; y <= HULL.y1; y++) for (let x = HULL.x0; x <= HULL.x1; x++) blk[y * m.w + x] = 0;
     m2.block = blk;
@@ -594,7 +598,7 @@ scene("ws_auction", { steps: [
   { text: AU_OUT },
   { text: (s) => AU(s).msg },
   { label: "bid" },
-  { prompt: AU_STATE, text: AU_STATE },
+  { text: AU_STATE },
   { choice: [
     { text: "Raise by one.", when: CAN(1), steps: [{ run: AU_ROWAN(1) }], goto: "react" },
     { text: "Raise by three.", when: CAN(3), steps: [{ run: AU_ROWAN(3) }], goto: "react" },
@@ -607,7 +611,7 @@ scene("ws_auction", { steps: [
   { run: AU_SETTLE },
   { text: (s) => AU(s).res },
   { when: (s) => (AU(s).cards || []).length > 0, cards: (s) => AU(s).cards },
-  { when: (s) => !!AU(s).res2, think: (s) => AU(s).res2 },
+  { when: (s) => !!AU(s).res2, think: true, text: (s) => AU(s).res2 },
   { time: 12 },
   { run: (s) => { AU(s).i++; } },
   { when: (s) => AU(s).i < AU(s).lots.length, jump: "lot" },
