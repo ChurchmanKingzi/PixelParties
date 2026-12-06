@@ -245,7 +245,9 @@
       // Die Karte fliegt ein und liegt kurz in der Zone (sie würde eine landende Figur verdecken): bis die echte Figur der Zone da ist, schwebt unsere über der Zone.
       if (s.land.fall0 == null) {
         const cvz = zp && zp.isConnected ? zp.querySelector('canvas.hero-idle-canvas') : null;
-        const echt = zp && zp.isConnected && zp._ppFrame !== undefined && cvz && cvz.getBoundingClientRect().width > 0;
+        // „echt" = die Figur dieser Creature (gleiche Sprite-Grafik), nicht der Rest einer geopferten Vorgängerin derselben Zone
+        const gleich = !zp || !zp._ppEintrag || !zp._ppEintrag.img || zp._ppEintrag.img === s.K.img;
+        const echt = zp && zp.isConnected && zp.style.display !== 'none' && gleich && zp._ppFrame !== undefined && cvz && cvz.getBoundingClientRect().width > 0;
         if (echt || t - s.land.t0 > KARTE_MAX_MS) s.land.fall0 = t;
       }
       const a = s.land.fall0 == null ? 0 : k01((t - s.land.fall0) / s.land.ms);
@@ -269,7 +271,7 @@
 
     // ── Held-Platz verbergen (ab dem ersten Bild der Übernahme), Ziel-Figur festhalten bis zur Landung ──
     if (s.heldPlatz.isConnected && !s.heldPlatz._ppSerket) { s.heldPlatz._ppSerket = true; s.heldPlatz.style.visibility = 'hidden'; }
-    if (!s.abbruch && zp && zp.isConnected && !zp._ppSerketFrei && !zp._ppSerketHalt && !gelandet) { zp._ppSerketHalt = true; zp.style.visibility = 'hidden'; }
+    if (!s.abbruch && s.land && t >= s.land.t0 && zp && zp.isConnected && !zp._ppSerketFrei && !zp._ppSerketHalt && !gelandet) { zp._ppSerketHalt = true; zp.style.visibility = 'hidden'; }
     s.tgtEl._ppOhneAuftritt = performance.now() + 10000;
 
     const fx = rd(pos.x / S) * S, fy = rd(pos.y / S) * S;
@@ -286,13 +288,18 @@
           klang('heavy_impact', { rate: 1.1, volume: 0.45 }, 0);
           klang('placement', { volume: 0.5 }, 40);
         }
-        // Übergabe: steht die echte Figur der Zone (Frame bekannt) und ist der Staubring durch, wird sie freigegeben und die Leinwand abgebaut — im selben Bild
+        // Übergabe: steht die echte Figur der Zone (Frame bekannt) und ist der Staubring durch, wird sie freigegeben; unsere Figur bleibt noch ~3 Bilder darüber (gleiches Bild, keine Lücke),
+        // dann wird die Leinwand abgebaut. Die Schonfrist `_ppOhneAuftritt` bleibt: baut React die Figur danach neu auf, steigt sie nicht noch einmal aus der Karte.
         if (t - s.landetAm >= STAUB_MS && zp && zp.isConnected && zp._ppFrame !== undefined) {
           const cv = zp.querySelector('canvas.hero-idle-canvas'), r = cv ? cv.getBoundingClientRect() : null;
           if (r && r.width > 0) {
-            zp._ppSerketFrei = true; zp._ppSerketHalt = false; zp.style.visibility = '';
-            s.tgtEl._ppOhneAuftritt = 0;
-            aufraeumen(false); return;
+            if (!s.frei) { s.frei = t; zp._ppSerketFrei = true; zp._ppSerketHalt = false; zp.style.visibility = ''; }
+            if (t - s.frei >= TAKT * 3) {
+              const zEl = s.tgtEl;
+              aufraeumen(false);
+              zEl._ppOhneAuftritt = performance.now() + 2500;
+              return;
+            }
           }
         }
         if (t - s.landetAm > WARTE_FIGUR_MS + STAUB_MS) { aufraeumen(false); return; }   // keine echte Figur (Creature-Figuren aus): Leinwand weg
