@@ -133,6 +133,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 @keyframes pamhier { 50% { border-color: #d9576b; inset: -8px; } }
 .pamap .pam-flag { position: absolute; left: 50%; top: -26px; width: 14px; height: 18px; margin-left: -2px; background-size: 14px 18px; image-rendering: pixelated; pointer-events: none; animation: pamhop .8s steps(1) infinite; }
 @keyframes pamhop { 50% { transform: translateY(-2px); } }
+.pamap .pam-flag.pam-you { margin-left: -2px; z-index: 4; }
 .pamap .pin span { position: absolute; left: 0; top: 100%; transform: none; display: block; visibility: hidden; font-family: var(--body); font-size: 15px; line-height: 14px; padding: 0 2px; white-space: nowrap; color: #fff; pointer-events: none; z-index: 6;
   text-shadow: 1px 1px 0 #000, -1px 1px 0 #000, 1px -1px 0 #000, -1px -1px 0 #000, 0 1px 0 #000, 0 -1px 0 #000, 1px 0 0 #000, -1px 0 0 #000; }
 .pamap .pin.new span { color: #c3c0d2; }
@@ -143,6 +144,11 @@ button:disabled{opacity:.4;cursor:not-allowed}
   text-shadow: 1px 1px 0 #0d0b14, -1px 1px 0 #0d0b14, 1px -1px 0 #0d0b14, -1px -1px 0 #0d0b14, 0 2px 0 #0d0b14; }
 .pamap .pam-rl.s { color: #8fd3e0; font-size: 11px; letter-spacing: 2px; }
 .pamap .pam-rl.k { color: #e8c170; font-size: 11px; letter-spacing: 2px; }
+.pamap .pam-scroll { flex: 0 0 auto; max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: 2px; }
+.pamap .pam-wm { position: absolute; left: 0; top: 0; visibility: hidden; font-family: var(--body); font-size: 13px; line-height: 12px; white-space: nowrap; color: #c3c0d2; pointer-events: none; z-index: 1;
+  text-shadow: 1px 1px 0 #0d0b14, -1px 1px 0 #0d0b14, 1px -1px 0 #0d0b14, -1px -1px 0 #0d0b14, 0 1px 0 #0d0b14, 0 -1px 0 #0d0b14, 1px 0 0 #0d0b14, -1px 0 0 #0d0b14; }
+.pamap .pam-wm.a { color: #9d9ab0; font-family: var(--title); font-size: 9px; line-height: 10px; letter-spacing: 1px; text-transform: uppercase; }
+.pamap .mapbox.names .pam-wm.lab { visibility: visible; }
 .pamap .pam-sc { position: absolute; font-family: var(--body); font-size: 14px; line-height: 14px; color: #fff; pointer-events: none; white-space: nowrap; text-shadow: 1px 1px 0 #000, -1px 1px 0 #000, 1px -1px 0 #000, -1px -1px 0 #000; }
 .pamap .pam-side { flex: 1 1 auto; min-width: 0; width: 100%; }
 .pamap .pam-info { background: var(--panel2); border: 2px solid var(--edge); padding: 8px; min-height: 120px; }
@@ -158,6 +164,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .pamap .pam-lr { display: flex; gap: 8px; align-items: center; font-size: 15px; line-height: 1.1; margin: 3px 0; color: var(--dim); }
 .pamap .pam-tip { display: none; margin: 8px 0 0; font-size: 15px; }
 @media (pointer: coarse) { .pamap .pam-tip { display: block; } }
+.pamap .pam-tip[hidden] { display: none; }
 @media (prefers-reduced-motion: reduce) { .pamap .pin.here::after, .pamap .pam-flag { animation: none; } }
 /* Inselkarte: Rahmen im Playtest */
 #overlay > #pamHost { max-width: none; width: min(var(--pamw, 760px), 100%); }
@@ -410,6 +417,7 @@ function cmpSfx(k){ var m = { coins: 'shop_purchase', item: 'reveal', itemLoss: 
 <script src="engine.js"></script>
 <script src="room-builder.js"></script>
 <script src="island.js"></script>
+<script src="map-geo.js"></script>
 <script src="map-panel.js"></script>
 <script src="bg-index.js"></script>
 <script src="bg-anim.js"></script>
