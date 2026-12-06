@@ -9490,6 +9490,8 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * {
   pointer-events: none;
   z-index: 6;
 }
+/* Gesperrter HELD in der Zielwahl (z.B. Jack untargetable): hoverbar bleiben, damit Tooltip/Kartenvorschau erscheinen — der Klick ist im Brett gesperrt. */
+.board-zone-hero.potion-target-ineligible { pointer-events: auto; }
 @keyframes sacrificeMarkBlink {
   0%   { box-shadow: 0 0 0 2px #ffffff, 0 0 0 6px #ef2929, 0 0 0 8px #3a0000; }
   50%  { box-shadow: 0 0 0 2px #f0bfbc, 0 0 0 6px #b5171c, 0 0 0 8px #3a0000; }
