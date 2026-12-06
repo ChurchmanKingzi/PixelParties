@@ -73,3 +73,26 @@ test('Tod eines Tokens: 1 Giftstapel auf jeden lebenden Helden und jede Creature
   assert.equal(tok2.counters.poisonStacks, 1, 'der zweite Token vergiftet, stirbt aber nicht');
   assert.ok(!t.e.cardInstances.includes(tok));
 });
+
+test('Defending the Gate gilt nur für den EINEN Token-Effekt, an den es gekettet wurde (nicht für die gleichzeitig sterbenden Geschwister)', async () => {
+  const t = neu();
+  t.gs.players[0].surpriseZones[0] = ['Defending the Gate'];
+  const bunny = platziere(t, 'Cute Bunny', 0, 0, 0);
+  const toks = [platziere(t, 'Leprochaun Token', 1, 0, 0), platziere(t, 'Leprochaun Token', 1, 0, 1), platziere(t, 'Leprochaun Token', 1, 0, 2)];
+  let fragen = 0;
+  t.e.promptGeneric = async (pi, d) => { fragen++; return { confirmed: true }; };
+  t.e._canHeroActivateSurprise = () => true;
+  // Aktivierung wie im Spiel: das Skript setzt `gs._gateShieldActive`; die Surprise wird verbraucht (ein zweites Tor gibt es nicht).
+  t.e._activateSurprise = async (side, hi, name, info, script) => { t.gs.players[side].surpriseZones[hi] = []; await script.onSurpriseActivate({ _engine: t.e, cardOwner: side, cardHeroIdx: hi }, info); };
+  t.e._getAllSurpriseEntries = (pi) => (t.gs.players[pi].surpriseZones[0] || []).map(n => ({ heroIdx: 0, seite: pi, cardName: n }));
+  // Die äußere Auflösung (Book of Doom) räumt das Tor erst an ihrem Ende ab (`_flushSurpriseDrawChecks`) — das Zwischenräumen der Surprise-Karte selbst unterdrücken wir.
+  const echterFlush = t.e._flushSurpriseDrawChecks.bind(t.e);
+  t.e._flushSurpriseDrawChecks = async () => {};
+  const quelle = { name: 'Book of Doom', owner: 1, controller: 1 };
+  t.e.beginDestroyScope(3);
+  try { for (const k of toks) await t.e.actionDestroyCard(quelle, k, { fireCreatureDeath: true }); } finally { t.e.endDestroyScope(); }
+  t.e._flushSurpriseDrawChecks = echterFlush;
+  assert.equal(fragen, 1, 'das Tor wird einmal aktiviert (Token 1)');
+  assert.equal(bunny.counters.poisonStacks, 2, 'Token 1 abgewehrt, Token 2 und 3 vergiften den Hasen');
+  for (const hi of [0, 1]) assert.equal(t.gs.players[0].heroes[hi].statuses?.poisoned?.stacks, 3, 'Helden sind nicht durch das Tor geschützt');
+});

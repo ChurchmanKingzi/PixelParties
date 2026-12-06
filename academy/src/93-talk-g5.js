@@ -1562,7 +1562,7 @@ TALK("imara", "post_placement", {
     "\"The whole first year has come down Main Street this afternoon to spend a reward they got an hour ago. The Sleeve & Binder's had a very good Monday.\" A note in the ledger. \"Not my money. I still like to know where it went.\"",
     { choice: [
       { text: "\"What kind of jobs?\"", steps: [
-        "\"Kitchen shifts at Mama's, sorting at the card shop, crew for events. About twenty credits a day. Sometimes more. Mostly not.\"",
+        "\"Kitchen shifts at Mama's, sorting at the card shop, crew for events. About twenty SC a day. Sometimes more. Mostly not.\"",
         "\"The board's by the main gate. It opens tomorrow at eight. New slips go up on Monday mornings; today they forgot, because of you lot.\"",
         { choice: [
           { text: "\"Tomorrow at eight. I'll be there.\"", steps: ["\"Bring a pen. You sign twice.\""] },
@@ -1572,7 +1572,7 @@ TALK("imara", "post_placement", {
             AFF("imara", -1, "Rounded the numbers."),
           ] },
         ] },
-        NOTE("imara", "Runs the money side of the job board by the main gate: kitchen shifts, card-shop sorting, event crew, about twenty credits a day."),
+        NOTE("imara", "Runs the money side of the job board by the main gate: kitchen shifts, card-shop sorting, event crew, about twenty SC a day."),
       ] },
       { text: "\"Why the same day?\"", steps: [
         "\"Because a job done today is owed today.\" She says it like a line she has said many times and still believes. \"Waiting for your money is a cost, and you didn't agree to pay it.\"",
@@ -1608,7 +1608,7 @@ TALK("imara", "day2", {
         LEARN("imara_dislike_1"),
         AFF("imara", -1, "You rounded a number at her."),
       ] },
-      { text: "\"Twenty credits isn't much.\"", steps: [
+      { text: "\"Twenty SC isn't much.\"", steps: [
         "\"No.\" She says it kindly, and doesn't argue. \"But it's the same twenty for a gray collar as for a white one. That part I'm proud of.\"",
         LEARN("imara_like_2"),
         AFF("imara", 1, "You were honest about money with her."),

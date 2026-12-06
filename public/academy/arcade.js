@@ -12,7 +12,7 @@
   if (window.PPArcade) return;
   const DATA = () => window.PPArcadeData || { sets: [], corner: null };
   const PAY = { easy: 6, medium: 12, hard: 20, impossible: 75 };   // Smug Coins beim ersten Lösen
-  const TRY_MIN = 20;                                               // ein Versuch dauert (Spielzeit)
+  const TRY_MIN = 10;                                               // ein Versuch dauert (Spielzeit)
   const PODS = [[6, 10], [9, 10], [13, 10], [16, 10]];               // Holo-Pods (Bodenplatten) auf harbour__2
   const CORNER = [18, 4];
   const TIER = { easy: 'EASY', medium: 'MEDIUM', hard: 'HARD', impossible: '???' };

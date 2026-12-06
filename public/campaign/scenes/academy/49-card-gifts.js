@@ -570,6 +570,10 @@ STORY.cardGift.kind = CG_KIND; STORY.cardGift.LABEL = CG_LABEL; STORY.cardGift.O
 STORY.duelTalk.canDuel = DW_CAN; STORY.duelTalk.duelScene = duelScene; STORY.duelTalk.verdict = DW_VERDICT;
 STORY.duelPrize = { prep: DP_PREP, pool: DP_POOL, coins: DP_COINS, small: DP_SMALL, stake: DP_STAKE, skill: DP_SKILL, kids: DP_KIDS, scene: dprizeScene };
 STORY.cardGift.okRarity = CG_OKRAR; STORY.cardGift.from = CG_FROM; STORY.cardGift.upgrade = CG_UP_ADD;
+// Nachträgliche Duelldecks (94-town-0.js: Stadtfiguren): Kartennamen statt Stellen in CG_N; neue Namen werden angehängt
+STORY.cardGift.addDeck = (id, o) => { const ix = (n) => { let i = CG_N.indexOf(n); if (i < 0) { CG_N.push(n); i = CG_N.length - 1; } return i; };
+  CG_DECKS[id] = { h: o.h.map(ix), a: (o.a || []).map(ix), m: o.m.map(ix), p: (o.p || []).map(ix), k: (o.k || []).map(ix), f: (o.f || []).map(ix) }; delete DP_POOLS[id]; };
+STORY.duelPrize.backType = DP_BACK_TYPE;
 // Auswahlfenster (src/cardgift-ui.js): solange _tail.html es nicht einbindet, nach dem Aufbau der Seite nachladen (wie 48-finds.js)
 if (typeof document !== "undefined" && typeof window !== "undefined" && document.addEventListener) {
   const boot = () => { if (window.PPCardGift || document.querySelector("script[data-pp-cardgift]")) return; const sc = document.createElement("script"); sc.src = "cardgift-ui.js"; sc.setAttribute("data-pp-cardgift", "1"); document.body.appendChild(sc); };
