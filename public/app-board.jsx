@@ -61679,7 +61679,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                     className={(myAreaCls + ' area-zone-me').trim()}
                     dataAttrs={{ 'data-area-zone': '1', 'data-area-owner': 'me' }}
                     badge={(gameState.areaZones?.[myIdx] || []).includes('Doom Clock')
-                      ? `☠️${gameState.doomCounters?.[myIdx] || 0}/20` : null}
+                      ? `☠️${gameState.doomCounters?.[myIdx] || 0}/20` : (gameState.areaBadges?.[myIdx] || null)}
                     onClick={onMyAreaClick}
                     renderStack={(cards) => (
                       <AreaStack cards={cards} entries={myAreaEntries} rarities={me.rarity?.area}
@@ -61692,7 +61692,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                     className={(oppAreaCls + ' area-zone-opp').trim()}
                     dataAttrs={{ 'data-area-zone': '1', 'data-area-owner': 'opp' }}
                     badge={(gameState.areaZones?.[oppIdx] || []).includes('Doom Clock')
-                      ? `☠️${gameState.doomCounters?.[oppIdx] || 0}/20` : null}
+                      ? `☠️${gameState.doomCounters?.[oppIdx] || 0}/20` : (gameState.areaBadges?.[oppIdx] || null)}
                     onClick={onOppAreaClick}
                     renderStack={(cards) => (
                       <AreaStack cards={cards} entries={oppAreaEntries} rarities={opp.rarity?.area}

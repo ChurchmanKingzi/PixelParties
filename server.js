@@ -7456,6 +7456,7 @@ function sendGameState(room, playerIdx, extra) {
     discardEntries: room.engine ? room.engine.getDiscardEntries(playerIdx) : [],
     activatablePermanents: room.engine ? room.engine.getActivatablePermanents(playerIdx) : [],
     activatableAreas: room.engine ? room.engine.getActivatableAreas(playerIdx) : [],
+    areaBadges: room.engine ? room.engine.getAreaBadges() : [],   // Pyramid of Schemers: gezahlter Preis am Area-Feld (beide Seiten sichtbar)
     // ★ v1050: wie viele Areas jede Seite gleichzeitig halten darf.
     // Grundwert 1, „Spatial Crevice" hebt auf 3. Der Client kennt nur
     // cards.json, nicht die Kartenskripte — ohne diese Zahl koennte er
@@ -8006,6 +8007,7 @@ function sendSpectatorGameState(room) {
     discardEntries: [],
     activatablePermanents: [],
     activatableAreas: [],
+    areaBadges: room.engine ? room.engine.getAreaBadges() : [],
     areaLimits: [1, 1],
     heroPlayableCards: { own: {}, charmed: {} },
     heroStrictLevelCards: {},
@@ -20002,6 +20004,17 @@ io.on('connection', (socket) => {
         uhr.counters.doom = Math.max(0, Math.min(19, start));
       }
       DC.syncDisplay(room.engine);
+    }
+
+    // Pyramid of Schemers: gezahlter Preis je Seite (`puzzleData.pyramidPaid` = [meiner, gegnerischer]). Ohne Angabe 0 — „Pay Up" kostet dann nichts.
+    if (Array.isArray(puzzleData.pyramidPaid)) {
+      for (let pi = 0; pi < 2; pi++) {
+        const preis = Math.max(0, Math.floor(Number(puzzleData.pyramidPaid[pi]) || 0));
+        const py = room.engine.cardInstances.find(c => c.name === 'Pyramid of Schemers' && c.zone === 'area' && c.owner === pi);
+        if (!py) continue;
+        if (!py.counters) py.counters = {};
+        py.counters._pyramidPaid = preis;
+      }
     }
 
     // Start the puzzle game — go directly to Main Phase 1
