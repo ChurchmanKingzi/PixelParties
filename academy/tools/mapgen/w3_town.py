@@ -135,6 +135,9 @@ for _r, _L in RAMP.items():
     for _c in _L:
         _DARK.setdefault(_c, _L[0])
 _DARK[RAMP['dark'][0]] = OUT
+for _c in RAMP['yellow'] + RAMP['lava'] + RAMP['glass']:      # no rim of a tone that lights up at night
+    _DARK[_c] = OUT
+_NOGLOW = {RAMP['orange'][3]: RAMP['sand'][2]}                # orange paint must not glow after dark (see phases.py)
 
 
 def selout(im):
@@ -158,6 +161,11 @@ def selout(im):
             todo.append((x, y, c))
     for x, y, c in todo:
         px[x, y] = (c[0], c[1], c[2], 255)
+    for y in range(h):
+        for x in range(w):
+            c = _NOGLOW.get(px[x, y][:3])
+            if c and px[x, y][3]:
+                px[x, y] = (c[0], c[1], c[2], 255)
 
 
 def add(name, im, foot=(1, 1), flat=False):
@@ -270,11 +278,6 @@ def wall(kind):
             im.p(x, 3, C('cream', 0))                         # shadow under the coping
         for x, y in ((3, 9), (4, 10), (4, 11), (5, 12), (11, 6), (12, 7)):   # hairline cracks
             im.p(x, y, C('cream', 1))
-        bricks(im, 9, 12, 4, 4, 'brick', 4, 2, 2.0, period=4)            # a patch where the render has fallen off
-        for x in range(9, 13):
-            im.p(x, 11, C('cream', 1))
-        for y in range(12, 16):
-            im.p(13, y, C('cream', 3))
         for y in range(21, 26):                               # stone plinth
             for x in range(16):
                 im.p(x, y, tone('cobble', 2.4 - (y - 21) * 0.2 - (1.0 if (x + (4 if y > 23 else 0)) % 8 == 7 or y == 23 else 0), x, y))
@@ -826,9 +829,10 @@ def dustbin(k):
         for y in (9, 10):
             for x in range(5, 11):
                 im.p(x, y, C(r, 1) if y == 10 else C(r, 3))  # front grip moulding
-        for x, y in ((6, 13), (7, 13), (9, 13)):
-            im.p(x, y, C('white', 2))                         # house number
-        im.p(8, 14, C('white', 1))
+        for x in range(6, 10):                                # sticker with the house number
+            for y in (12, 13, 14):
+                im.p(x, y, C('white', 3) if y == 12 or x == 6 else C('white', 2))
+        im.p(7, 13, C('slate', 0)); im.p(8, 13, C('slate', 0)); im.p(8, 14, C('slate', 1))
         for x in (4, 10):
             ball(im, x + 1, 20, 1.6, 1.6, 'dark', 1.0, 3.0)
     return im
@@ -849,16 +853,16 @@ def boatstand(col):
                 c = C('wood', 3) if x < 40 else C('wood', 2)
             elif y == sheer + 1:
                 c = C('wood', 1)
-            elif f < 0.6:
+            elif y < 13:
                 ph = (y - sheer - 2) % 3
                 v = (2.8, 2.3, 1.6)[ph] - u * 0.3
                 c = tone(col, v, x, y)
-            elif f < 0.72:
-                c = C('white', 3) if f < 0.66 else C('white', 1)
+            elif y == 13:                                     # boot-top: the waterline is level
+                c = C('white', 3) if x < 36 else C('white', 2)
             elif y == keel:
                 c = C('wood', 0)
             else:
-                c = tone('tile', 1.9 - (f - 0.72) * 3.0, x, y)
+                c = tone('tile', 2.0 - (y - 14) * 0.35, x, y)
             im.p(x, y, c)
     for y in range(prof[2][0], prof[2][1] + 1):               # transom (stern), lit
         im.p(2, y, C(col, 3) if y > prof[2][0] + 1 else C('wood', 3)); im.p(3, y, im.get(3, y)[:3])
@@ -1219,7 +1223,7 @@ def furniture(kind, col='red'):
                     im.p(x, y, C('thatch', 3 if y == 6 else 2 if (x + y) % 2 else 1) if x < x0 + 6 else C('thatch', 0))
             for k_ in range(4):                               # fruit heaped on top
                 fx, fy = x0 + 1 + (k_ % 2) * 3 + (k_ // 2), 5 - (k_ // 2) * 2 + (k_ % 2)
-                ball(im, fx + 0.5, fy, 1.6, 1.4, r, 1.0, 3.0 if r != 'orange' else 2.4)
+                ball(im, fx + 0.5, fy, 1.6, 1.4, r, 1.0, 3.0 if r != 'orange' else 2.2)
         ball(im, 12.5, 18.5, 5.8, 5.8, 'slate', 0.8, 3.0)       # big wheel: iron tyre, wooden spokes, hub
         disc(im, 12.5, 18.5, 4.6, lambda x, y, dx, dy, d: C('wood', 3) if (abs(dx) < 0.6 or abs(dy) < 0.6 or abs(abs(dx) - abs(dy)) < 0.7) and dx + dy < 0 else C('wood', 1) if (abs(dx) < 0.6 or abs(dy) < 0.6 or abs(abs(dx) - abs(dy)) < 0.7) else C('dark', 1))
         disc(im, 12.5, 18.5, 1.4, lambda x, y, dx, dy, d: C('slate', 3) if dx + dy < 0 else C('slate', 1))
@@ -1245,7 +1249,7 @@ def furniture(kind, col='red'):
                 im.p(x, y0, C('plank', 3)); im.p(x, y0 + 1, C('wood', 0)); im.p(x, y0 + 2, C('plank', 1) if x not in (x0, x0 + ww - 1) else C('plank', 2))
             for k_ in range(ww // 3):                          # fruit showing over the rim
                 fx = x0 + 2 + k_ * 3
-                ball(im, fx, y0, 1.6, 1.5, fruit, 1.0, 3.0 if fruit != 'orange' else 2.5)
+                ball(im, fx, y0, 1.6, 1.5, fruit, 1.0, 3.0 if fruit != 'orange' else 2.2)
             for x, y in ((x0 + 1, y0 + 4), (x0 + ww - 2, y0 + 4), (x0 + 1, y0 + hh - 2), (x0 + ww - 2, y0 + hh - 2)):
                 im.p(x, y, C('slate', 2))
         crate(1, 13, 15, 13, 'red')
