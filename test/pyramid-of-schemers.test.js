@@ -108,7 +108,7 @@ test('Besitzer: Klick gibt NUR den Summon — keine Auswahl; Held/Zone/Creature 
   assert.ok(inst, 'Instanz getrackt');
   assert.equal(inst.turnPlayed, t.gs.turn, 'frisch beschworen → Summoning Sickness (Spielzug als turnPlayed)');
   assert.equal(gemeldet.length, 1, 'als Zusatzaktion gemeldet');
-  assert.equal(t.gs.hoptUsed['pyramid-of-schemers:0'], 3, 'Einmal pro Zug und Spieler');
+  assert.equal(t.gs.hoptUsed[`pyramid-of-schemers:${t.inst.id}:0`], 3, 'Einmal pro Zug und Spieler');
   assert.equal(eintrag(t, 0).canActivate, false, 'zweiter Summon in dieser Runde nicht möglich');
 });
 
@@ -126,7 +126,7 @@ test('Abbruch in der Zonenwahl verbraucht das Einmal-pro-Zug nicht', async () =>
   const t = neu(); mitCavalry(t);
   antworten(t, { cardGallery: { cardName: 'Cavalry' }, zonePick: null });
   await aktivieren(t, 0);
-  assert.equal(t.gs.hoptUsed['pyramid-of-schemers:0'], undefined);
+  assert.equal(t.gs.hoptUsed[`pyramid-of-schemers:${t.inst.id}:0`], undefined);
   assert.deepEqual(t.gs.players[0].discardPile, ['Cavalry']);
 });
 
@@ -178,13 +178,13 @@ test('Gegner: nur „Summon", wenn das Gold nicht reicht', async () => {
   assert.deepEqual(fragen[0].cfg.options.map(o => o.id), ['summon']);
   assert.ok(t.gs.players[1].supportZones.flat(2).includes('Cavalry'), 'der Gegner beschwört aus SEINER Ablage mit SEINEM Helden');
   assert.deepEqual(t.gs.areaZones[0], [NAME], 'die Area bleibt');
-  assert.equal(t.gs.hoptUsed['pyramid-of-schemers:1'], 3);
-  assert.equal(t.gs.hoptUsed['pyramid-of-schemers:0'], undefined, 'der Summon des Besitzers bleibt frei');
+  assert.equal(t.gs.hoptUsed[`pyramid-of-schemers:${t.inst.id}:1`], 3);
+  assert.equal(t.gs.hoptUsed[`pyramid-of-schemers:${t.inst.id}:0`], undefined, 'der Summon des Besitzers bleibt frei');
 });
 
 test('Pay Up bleibt nach dem Summon möglich (der Summon verbraucht nur sich selbst) — und in JEDER Phase des eigenen Zuges, der Summon nur in den Main Phases', async () => {
   const t = neu(); mitCavalry(t, 1); t.gs.activePlayer = 1;
-  t.gs.hoptUsed['pyramid-of-schemers:1'] = t.gs.turn;   // Summon dieser Runde schon genutzt
+  t.gs.hoptUsed[`pyramid-of-schemers:${t.inst.id}:1`] = t.gs.turn;   // Summon dieser Runde schon genutzt
   for (const ph of [1, 2, 3, 4, 5]) {
     t.gs.currentPhase = ph;
     const eint = eintrag(t, 1);
@@ -227,4 +227,21 @@ test('CPU-Antworten: als Gegner Summon bevorzugt; Pay Up nur günstig und mit �
   t.inst.counters._pyramidPaid = 25;
   assert.equal(S.cpuResponse(t.e, 'generic', opts('pay')), undefined, 'zu teuer');
   assert.equal(S.cpuResponse(t.e, 'generic', { ...opts('x'), renderAs: 'slider' }), undefined, 'Preisregler: Lernkanal');
+});
+
+test('Einmal pro Zug JE PYRAMID: liegt je eine Pyramid pro Seite, beschwört jeder Spieler mit beiden je einmal (nicht öfter pro Instanz)', async () => {
+  const t = neu(); t.gs.players[0].discardPile.push('Cavalry', 'Cavalry');
+  t.gs.areaZones[1] = [NAME];
+  const inst1 = t.e._trackCard(NAME, 1, 'area', -1, -1); inst1.counters = { _pyramidPaid: 4 };
+  const wahl = { optionPicker: { optionId: 'summon' }, cardGallery: { cardName: 'Cavalry' }, zonePick: (cfg) => ({ heroIdx: cfg.zones[0].heroIdx, slotIdx: cfg.zones[0].slotIdx, owner: cfg.zones[0].owner }) };
+  antworten(t, wahl);
+  const eint = () => t.e.getActivatableAreas(0).filter(a => a.areaName === NAME).map(a => a.canActivate);
+  assert.deepEqual(eint(), [true, true], 'beide Pyramids aktivierbar');
+  assert.equal(await t.e.activateAreaEffect(0, 0, NAME), true);
+  assert.deepEqual(eint(), [false, true], 'die eigene Pyramid ist verbraucht, die gegnerische noch frei');
+  assert.equal(t.gs.players[0].supportZones.flat(2).filter(n => n === 'Cavalry').length, 1);
+  await t.e.activateAreaEffect(0, 1, NAME);
+  assert.equal(t.gs.players[0].supportZones.flat(2).filter(n => n === 'Cavalry').length, 2, 'mit der zweiten Pyramid ein zweiter Summon');
+  assert.deepEqual(eint(), [false, true], 'beide Summons verbraucht; an der gegnerischen Pyramid bleibt Pay Up');
+  assert.equal(t.gs.players[0].discardPile.length, 0);
 });
