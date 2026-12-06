@@ -577,19 +577,18 @@ def nets():
 
 
 def _crate(im, x, y, w, h, seed=0, fish=True):
-    if fish:                                                         # the top: fish on ice inside the rim
+    """A fish crate: rim and the catch on ice seen from above (grey backs, white bellies), slatted front, corner posts."""
+    if fish:
+        pat_a = ('foam', 1), ('slate', 3), ('slate', 3), ('slate', 2), ('slate', 1)
+        pat_b = ('white', 2), ('white', 3), ('white', 2), ('foam', 1), ('foam', 0)
         for yy in range(y, y + 3):
             for xx in range(x, x + w):
                 if yy == y or xx in (x, x + w - 1):
                     im.p(xx, yy, C('thatch', 3 if yy == y else 2))
                     continue
-                k = (xx + seed * 3 + (yy - y) * 2) % 5
-                if k == 4:
-                    im.p(xx, yy, C('foam', 1 if yy == y + 1 else 0))          # ice between the fish
-                elif k == 0:
-                    im.p(xx, yy, C('slate', 1))                             # tails
-                else:
-                    im.p(xx, yy, C('white', 3 if k == 1 else 2) if yy == y + 1 else C('slate', 3 if k < 3 else 2))
+                k = (xx - x + seed * 2 + (yy - y) * 1) % 5
+                r, i = (pat_a if yy == y + 1 else pat_b)[k]
+                im.p(xx, yy, C(r, i))
         y0 = y + 3
     else:
         y0 = y
@@ -605,29 +604,30 @@ def _crate(im, x, y, w, h, seed=0, fish=True):
             if xx in (x + w - 2, x + w - 1):
                 t = 1.2 - (0.4 if xx == x + w - 1 else 0)
             sh(im, xx, yy, 'thatch', t)
-    im.p(x + w // 2 - 1, y0 + 1, C('wood', 1)); im.p(x + w // 2, y0 + 1, C('wood', 1)); im.p(x + w // 2 + 1, y0 + 2, C('wood', 1))
+    for xx in range(x + w // 2 - 2, x + w // 2 + 1):                  # a stencilled mark
+        im.p(xx, y0 + 5, C('wood', 1))
 
 
 def fishcrates():
     """Fish crates stacked two high: slatted sides, the catch on ice in the top ones, a stencil on each."""
-    im = Img(38, 25)
-    _crate(im, 1, 13, 12, 11, 1)
-    _crate(im, 13, 13, 12, 11, 2)
-    _crate(im, 25, 14, 12, 10, 3)
-    _crate(im, 6, 3, 12, 10, 4)
-    _crate(im, 19, 4, 12, 10, 5)
+    im = Img(38, 26)
+    _crate(im, 1, 14, 12, 11, 1)
+    _crate(im, 13, 14, 12, 11, 2)
+    _crate(im, 25, 15, 12, 10, 3)
+    _crate(im, 6, 6, 12, 10, 4)
+    _crate(im, 19, 7, 12, 10, 5)
     for x in range(6, 31):
-        contact(im, x, 13) if im.get(x, 12)[3] and x not in range(18, 19) else None
+        contact(im, x, 16) if im.get(x, 15)[3] and im.get(x, 16)[3] else None
     return im
 
 
 def buoys():
     """Net floats in a heap: glossy painted balls with bands and rope loops, a coil of rope at their foot."""
     im = Img(30, 24)
-    for x in range(2, 28):                                           # the rope coil
-        for y in (21, 22):
-            if (x + y) % 2 or y == 21:
-                im.p(x, y, C('thatch', 3 if (x + y) % 3 == 0 else 2 if y == 21 else 1))
+    for x in range(2, 28):                                           # the rope coil, twisted
+        im.p(x, 21, C('thatch', 3 if x % 3 == 0 else 2 if x % 3 == 1 else 1))
+        if 3 <= x <= 26:
+            im.p(x, 22, C('thatch', 2 if x % 3 == 1 else 1 if x % 3 == 2 else 0))
     for x, y, r, c in ((13, 8, 6, 'thatch'), (24, 9, 4, 'white'), (7, 16, 6, 'tile'), (19, 17, 5, 'red')):
         band = 'white' if c in ('red', 'tile') else 'red'
         ball(im, x, y, r, r, c, 0.6, 3.2, gloss=0.05, rim=0.5)
