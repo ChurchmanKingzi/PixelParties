@@ -525,9 +525,9 @@ for _i in range(8):
     KIND_OF['bungalow%d' % _i] = 'bungalow'
 # buildings of the wider island (w2_sprites.py)
 KIND_OF.update({
-    'church': 'church', 'chapel': 'chapel', 'townhall': 'council', 'windmill': 'mill', 'b_bakery': 'cafe', 'b_grocer': 'shop', 'b_post': 'shop', 'b_chandler': 'shop',
-    'b_tavern': 'bar', 'b_guesthouse': 'inn', 'b_school': 'class', 'b_customs': 'offices', 'b_harbormaster': 'office', 'b_warehouse': 'storage', 'b_warehouse2': 'storage',
-    'b_shipwright': 'workshop', 'b_smithy': 'workshop', 'b_smokehouse': 'storage', 'b_farmhouse': 'home', 'b_barn': 'storage', 'b_hut': 'home', 'b_boatshed': 'storage',
+    'church': 'church', 'chapel': 'chapel', 'townhall': 'townhall', 'windmill': 'mill', 'b_bakery': 'bakery', 'b_grocer': 'grocer', 'b_post': 'post', 'b_chandler': 'chandler',
+    'b_tavern': 'tavern', 'b_guesthouse': 'guesthouse', 'b_school': 'school', 'b_customs': 'customs', 'b_harbormaster': 'harbormaster', 'b_warehouse': 'warehouse', 'b_warehouse2': 'warehouse',
+    'b_shipwright': 'shipwright', 'b_smithy': 'smithy', 'b_smokehouse': 'smokehouse', 'b_farmhouse': 'home', 'b_barn': 'barn', 'b_hut': 'home', 'b_boatshed': 'boatshed',
     'b_lodge': 'home', 'b_planter': 'manor',
 })
 for _n in ('coral', 'mint', 'sun', 'sky', 'cream', 'lilac', 'peach', 'white'):

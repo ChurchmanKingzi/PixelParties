@@ -359,6 +359,7 @@ def building3(wt, wall='cream', rooft='tile', roofr='tile', floors=1, icon_name=
             M.box(cxx, cyy, H, 10, 9, hr + 9, tex=wall_fn('brick', 'brick', 2.3))
             M.box(cxx - 1, cyy - 1, H + hr + 9, 12, 11, 3, tex=m3.flat('cobble', 2.4), top=m3.flat('cobble', 2.9))
             M.box(cxx + 2, cyy + 2, H + hr + 12, 6, 5, 1, tex=m3.flat('dark', 1.0))
+            M.chim = (cxx + 5, cyy + 4.5, H + hr + 13)
         if dormers:
             n = max(1, wt // 4)
             dimg = Img(14, 12)

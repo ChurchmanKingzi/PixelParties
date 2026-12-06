@@ -686,6 +686,202 @@ def shaded(fn, top, left):
 DECO_SPEC += [(n + suf, shaded(fn, tp, lf)) for n, fn in list(DECO_SPEC) if n.startswith('f_') and n != 'f_mat' for suf, tp, lf in (('_s', 1, 0), ('_l', 0, 1), ('_sl', 1, 1))]
 
 
+# ───────────────────────── second generation: many more floors and walls for rooms, lava edges ─────────────────────────
+# Appended after everything above, so every older tile keeps its number.
+FLOORS2 = ['herring', 'herring_dark', 'planks_light', 'planks_dark', 'chess', 'panel', 'terracotta', 'bw', 'mosaic', 'hex', 'flag', 'slate',
+           'carpet_purple', 'carpet_pink', 'carpet_ochre', 'carpet_gray', 'carpet_teal', 'concrete', 'clay', 'cobble', 'tile_blue', 'tile_green', 'painted', 'tatami']
+
+
+def floor2(kind):
+    im = Img(T, T)
+    for y in range(T):
+        for x in range(T):
+            if kind in ('herring', 'herring_dark'):               # herringbone parquet: short staves in a zigzag
+                u, v_ = (x + y) % 8, (x - y) % 8
+                a = ((x + y) // 8 + (x - y) // 8) % 2
+                t = (2.5 if a else 1.9) - (0.9 if (u == 0 if a else v_ == 0) else 0) - (0.5 if (v_ % 4 == 0 if a else u % 4 == 0) else 0)
+                c = tone('plank' if kind == 'herring' else 'wood', t + (0.3 if kind == 'herring_dark' else 0), x, y)
+            elif kind in ('planks_light', 'planks_dark', 'painted'):  # long boards, wider than the old floor
+                row = y // 8
+                t = 2.4 + (hp(row, 3, 61) - 0.5) * 0.7 - (1.2 if y % 8 == 0 else 0) - (0.9 if (x + row * 7) % 16 == 0 else 0) + (0.3 if y % 8 == 1 else 0)
+                if hp(x // 2, y, 62) > 0.93:
+                    t -= 0.4
+                c = tone({'planks_light': 'thatch', 'planks_dark': 'wood', 'painted': 'brick'}[kind], t, x, y)
+            elif kind == 'chess':                                 # parquet squares laid crosswise
+                a = ((x // 8) + (y // 8)) % 2
+                t = 2.3 - (0.8 if (x % 8 == 0 or y % 8 == 0) else 0) - (0.4 if ((y % 8) % 3 == 0 if a else (x % 8) % 3 == 0) else 0)
+                c = tone('plank' if a else 'wood', t + (0 if a else 0.6), x, y)
+            elif kind == 'panel':                                 # panel parquet: a framed square with a diamond
+                dx, dy = abs(x - 7.5), abs(y - 7.5)
+                t = 2.4 - (1.0 if max(dx, dy) > 7 else 0) + (0.5 if dx + dy < 5 else 0) - (0.5 if abs(dx + dy - 5) < 0.6 else 0)
+                c = tone('plank' if dx + dy >= 5 else 'thatch', t, x, y)
+            elif kind == 'terracotta':
+                t = 2.2 + (hp(x // 8, y // 8, 63) - 0.5) * 0.9 - (1.3 if (x % 8 == 0 or y % 8 == 0) else 0) + (0.4 if (x % 8 == 1 or y % 8 == 1) else 0)
+                c = tone('tile' if (x % 8 and y % 8) else 'sand', t, x, y)
+            elif kind == 'bw':
+                a = ((x // 8) + (y // 8)) % 2
+                c = tone('white' if a else 'dark', (2.8 if a else 2.2) - (0.6 if (x % 8 == 7 or y % 8 == 7) else 0), x, y)
+            elif kind == 'mosaic':
+                k = (x // 2 + (y // 2) * 3 + int(hp(x // 2, y // 2, 64) * 3)) % 5
+                c = tone(('teal', 'cream', 'blue', 'cream', 'sand')[k], 2.0 + (0.6 if (x % 2 == 0 and y % 2 == 0) else 0) - (0.5 if (x % 2 and y % 2) else 0), x, y)
+            elif kind == 'hex':
+                yy = y % 8
+                xx = (x + (4 if (y // 8) % 2 else 0)) % 8
+                edge = yy == 0 or (xx == 0 and 2 <= yy <= 6) or (yy in (1, 7) and xx in (1, 7))
+                c = tone('cream' if not edge else 'cobble', 2.6 - (1.4 if edge else 0) + (hp(x // 8, y // 8, 65) - 0.5) * 0.4, x, y)
+            elif kind == 'flag':                                  # big uneven flagstones
+                gx = x + int(2 * math.sin(y / 2.6))
+                edge = gx % 11 == 0 or (y + (gx // 11) * 5) % 9 == 0
+                c = tone('rock' if not edge else 'dark', (2.4 + (hp(gx // 11, (y + (gx // 11) * 5) // 9, 66) - 0.5) * 1.0) if not edge else 2.2, x, y)
+            elif kind == 'slate':
+                edge = y % 8 == 0 or (x + (y // 8) * 6) % 12 == 0
+                c = tone('slate', 2.3 - (1.2 if edge else 0) + (0.5 if hp(x, y // 2, 67) > 0.9 else 0), x, y)
+            elif kind.startswith('carpet_'):
+                ramp = {'carpet_purple': 'purple', 'carpet_pink': 'pink', 'carpet_ochre': 'thatch', 'carpet_gray': 'cobble', 'carpet_teal': 'jungle'}[kind]
+                pat = {'carpet_purple': (x % 8 in (0, 1)) != (y % 8 in (0, 1)), 'carpet_pink': (x % 4 == 0 and y % 4 == 0) or (x % 4 == 2 and y % 4 == 2),
+                       'carpet_ochre': (x + y) % 6 == 0, 'carpet_gray': hp(x, y, 68) > 0.7, 'carpet_teal': abs((x % 8) - 3.5) + abs((y % 8) - 3.5) < 1.6}[kind]
+                c = tone(ramp, 1.9 + (0.7 if pat else 0), x, y)
+            elif kind == 'concrete':
+                t = 2.2 + (sp(x, y, 1, 69) - 0.5) * 0.8 - (1.0 if x == 0 or y == 0 else 0)
+                c = tone('plaza', t - 0.6, x, y)
+            elif kind == 'clay':
+                t = 2.0 + (sp(x, y, 2, 70) - 0.5) * 1.2 - (0.6 if hp(x, y, 71) > 0.94 else 0)
+                c = tone('dirt', t, x, y)
+            elif kind == 'cobble':
+                cx_, cy_ = (x + (3 if (y // 5) % 2 else 0)) % 6, y % 5
+                edge = cx_ == 0 or cy_ == 0
+                c = tone('cobble', (2.3 + (hp((x + (3 if (y // 5) % 2 else 0)) // 6, y // 5, 72) - 0.5) * 1.2 + (0.5 if cx_ == 1 and cy_ == 1 else 0)) if not edge else 0.7, x, y)
+            elif kind in ('tile_blue', 'tile_green'):
+                r2 = {'tile_blue': 'blue', 'tile_green': 'leaf'}[kind]
+                dia = abs((x % 8) - 3.5) + abs((y % 8) - 3.5) < 2.2
+                edge = x % 8 == 0 or y % 8 == 0
+                c = tone(r2, 2.4, x, y) if dia else tone('white', 2.9 - (1.3 if edge else 0), x, y)
+            else:                                                 # tatami: woven mats in a brick bond
+                horiz = (y // 8) % 2 == 0
+                edge = y % 8 == 0 or ((x + (0 if horiz else 8)) % 16 == 0)
+                c = tone('grass' if not edge else 'pine', (2.6 - (0.4 if (x if horiz else y) % 2 else 0)) if not edge else 1.2, x, y)
+            im.p(x, y, c)
+    return im
+
+
+# material -> (pattern, ramp of the field, second ramp)
+WALLS2 = {
+    'stripe_red': ('stripe', 'cream', 'red'), 'stripe_blue': ('stripe', 'white', 'blue'), 'stripe_green': ('stripe', 'cream', 'leaf'),
+    'flower_pink': ('flower', 'cream', 'pink'), 'flower_yellow': ('flower', 'white', 'yellow'), 'diamond_teal': ('diamond', 'teal', 'white'), 'diamond_purple': ('diamond', 'purple', 'gold'),
+    'wains_cream': ('wains', 'cream', 'wood'), 'wains_blue': ('wains', 'blue', 'plank'), 'wains_green': ('wains', 'leaf', 'wood'),
+    'paint_pink': ('paint', 'pink', None), 'paint_blue': ('paint', 'sea', None), 'paint_green': ('paint', 'grass', None), 'paint_yellow': ('paint', 'yellow', None), 'paint_gray': ('paint', 'plaza', None),
+    'limewash': ('limebrick', 'white', None), 'rubble': ('rubble', 'rock', None), 'tiled': ('tiled', 'white', 'blue'), 'timber': ('timber', 'wood', None), 'halftimber': ('half', 'cream', 'wood'),
+    'tin': ('tin', 'slate', None),
+}
+
+
+def wall2(mat, part):
+    pat, r1, r2 = WALLS2[mat]
+    im = Img(T, T)
+    for y in range(T):
+        for x in range(T):
+            Y = y + (0 if part == 'top' else T)
+            ramp, t = r1, 2.5
+            if pat == 'stripe':
+                ramp, t = (r2, 2.3) if x % 8 in (2, 3, 4) else (r1, 2.6)
+                if x % 8 == 6:
+                    ramp, t = r2, 2.9
+            elif pat == 'flower':
+                fx, fy = (x + (4 if (Y // 8) % 2 else 0)) % 8, Y % 8
+                d_ = abs(fx - 3) + abs(fy - 3)
+                if d_ == 0:
+                    ramp, t = 'yellow', 3.0
+                elif d_ == 1:
+                    ramp, t = r2, 2.6
+                elif fx == 3 and fy in (5, 6):
+                    ramp, t = 'leaf', 2.2
+            elif pat == 'diamond':
+                d_ = (abs((x % 8) - 3.5) + abs((Y % 8) - 3.5))
+                if abs(d_ - 3.5) < 0.6:
+                    ramp, t = r2, 2.6
+                else:
+                    t = 2.1 + (0.5 if d_ < 1.2 else 0)
+            elif pat == 'wains':
+                if part == 'base' and y >= 2:
+                    ramp = r2
+                    t = 2.3 - (1.0 if x % 8 == 0 or y == 2 else 0) + (0.5 if x % 8 == 1 else 0) - (0.4 if 5 <= y <= 10 and x % 8 in (2, 6) else 0) + (0.3 if 5 <= y <= 10 and 3 <= x % 8 <= 5 else 0)
+                elif part == 'base':
+                    ramp, t = r2, 2.9 if y == 0 else 1.2
+                else:
+                    t = 2.5 - (0.3 if hp(x // 3, y // 2, 73) > 0.85 else 0)
+            elif pat == 'paint':
+                t = 2.4 - (0.3 if hp(x // 3, y // 2, 74) > 0.85 else 0) + (0.3 if part == 'top' and y in (8, 9) else 0)
+            elif pat == 'limebrick':
+                t = 2.9 - (0.7 if (Y % 4 == 0 or (x + (Y // 4) * 4) % 8 == 0) else 0)
+            elif pat == 'rubble':
+                gx = x + int(1.5 * math.sin(Y / 2.0))
+                edge = (Y + (gx // 7) * 3) % 6 == 0 or gx % 7 == 0
+                t = 0.8 if edge else 2.1 + (hp(gx // 7, (Y + (gx // 7) * 3) // 6, 75) - 0.5) * 1.3
+            elif pat == 'tiled':
+                if part == 'base' or y >= 8:
+                    edge = x % 4 == 0 or Y % 4 == 0
+                    t = 1.9 if edge else 3.0
+                    if Y in (9, 10) and not edge:
+                        ramp, t = r2, 2.4
+                else:
+                    ramp, t = 'cream', 2.6
+            elif pat == 'timber':
+                t = 2.2 - (1.1 if Y % 5 == 0 else 0) + (0.4 if Y % 5 == 1 else 0) - (0.5 if (x + (Y // 5) * 6) % 16 == 0 else 0)
+            elif pat == 'half':
+                beam = x % 16 in (0, 1) or Y in (5, 6) or (part == 'top' and abs((x % 16) - (y - 4)) < 1.2 and y > 6)
+                ramp, t = (r2, 1.6) if beam else (r1, 2.7 - (0.3 if hp(x // 3, y // 2, 76) > 0.85 else 0))
+            elif pat == 'tin':
+                t = 2.0 + 0.9 * math.sin(x * math.pi / 2.0) - (0.6 if Y % 16 == 0 else 0)
+                if hp(x // 2, Y // 3, 77) > 0.92:
+                    ramp, t = 'brick', 1.6
+            if part == 'top' and y < 5:
+                t -= 1.4 if y < 3 else (0.7 if (x + y) % 2 == 0 else 0)
+            c = tone(ramp, t, x, y)
+            if part == 'base' and y >= 12 and pat not in ('wains',):
+                c = tone('wood' if pat != 'tiled' else 'slate', 2.4 if y == 12 else (1.2 if y < 15 else 0.4), x, y)
+            im.p(x, y, c)
+    return im
+
+
+_wall_tile1 = wall_tile
+
+
+def wall_tile(mat, part):                                     # the door tiles and the room builder ask here for any material
+    return wall2(mat, part) if mat in WALLS2 and part in ('top', 'base') else _wall_tile1(mat, part)
+
+
+def lava_edge(mask):
+    """Lava against rock: the rock reaches in from the sides named in the mask (1 N, 2 E, 4 S, 8 W) with an uneven, glowing lip."""
+    im = lava(0)
+    for y in range(T):
+        for x in range(T):
+            d = 99
+            n_ = int(3 * hp(x // 2, y // 2, 78))
+            if mask & 1:
+                d = min(d, y - n_)
+            if mask & 2:
+                d = min(d, (T - 1 - x) - n_)
+            if mask & 4:
+                d = min(d, (T - 1 - y) - n_)
+            if mask & 8:
+                d = min(d, x - n_)
+            if d < 4:
+                im.p(x, y, tone('rock', 1.6 + (hp(x // 3, y // 3, 79) - 0.5) * 1.2, x, y))
+            elif d < 5:
+                im.p(x, y, RAMP['dark'][1])
+            elif d < 6 and (x + y) % 2 == 0:
+                im.p(x, y, RAMP['lava'][0])
+    return im
+
+
+_N0 = len(DECO_SPEC)
+DECO_SPEC += [('f_' + k, (lambda k=k: floor2(k))) for k in FLOORS2]
+DECO_SPEC += [(n + suf, shaded(fn, tp, lf)) for n, fn in list(DECO_SPEC[_N0:]) for suf, tp, lf in (('_s', 1, 0), ('_l', 0, 1), ('_sl', 1, 1))]
+DECO_SPEC += [('w_%s_%s' % (m, part), (lambda m=m, part=part: wall2(m, part))) for m in WALLS2 for part in ('top', 'base')]
+DECO_SPEC += [('w_%s_door_%s' % (m, part), (lambda m=m, part=part: wall_door(m, part))) for m in WALLS2 for part in ('top', 'base')]
+DECO_SPEC += [('lava_e%d' % m, (lambda m=m: lava_edge(m))) for m in range(1, 16)]
+
+
 def build():
     """Returns (image, meta). Row layout: deep x3 frames, sea x3 frames, then one row per other terrain, then deco."""
     rows = []

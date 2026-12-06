@@ -1367,7 +1367,7 @@ def build_all():
     import interior
     interior.build_furniture(reg)
     import importlib, os
-    for mod in ('props_a', 'props_b', 'f3_a', 'f3_b', 'f3_c', 'b3_buildings', 'b3_landmarks', 'veg2', 'hedge3', 'ship3', 'ship_art', 'glow3', 'w2_sprites'):
+    for mod in ('props_a', 'props_b', 'f3_a', 'f3_b', 'f3_c', 'b3_buildings', 'b3_landmarks', 'veg2', 'hedge3', 'ship3', 'ship_art', 'glow3', 'w2_sprites', 'w3_interior'):
         if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), mod + '.py')):
             importlib.import_module(mod).register(reg)
     return SPRITES
@@ -1423,9 +1423,12 @@ def atlas():
     if os.path.exists(cf):
         try:
             c = pickle.load(open(cf, 'rb'))
-            if c['key'] == key and 'newer' in c:
+            if c['key'] == key and 'chim' in c:
                 import w2_sprites as _w2
                 _w2.NAMES.update(c['newer'])                 # the cache also remembers which sprites are the newer ones
+                import w3_interior as _w3
+                _w3.NAMES.update(c.get('newer3', ()))
+                m3.CHIM.update(c.get('chim', {}))
                 from PIL import Image
                 sheet = Img(1, 1)
                 sheet.im = Image.frombytes('RGBA', c['size'], c['data'])
@@ -1453,11 +1456,13 @@ def atlas():
     # packed below them, so a new sprite never moves an old one.
     import sys as _sys
     newer = getattr(_sys.modules.get('w2_sprites'), 'NAMES', set())
+    newer3 = getattr(_sys.modules.get('w3_interior'), 'NAMES', set())          # third group: the second generation of furnishings
+    gen = lambda n: 2 if n in newer3 else 1 if n in newer else 0
     W = 2048
     x = y = rowh = 0
     pos = {}
-    for group in (False, True):
-        items = sorted(((n, v) for n, v in S.items() if (n in newer) == group), key=lambda kv: -kv[1]['im'].h)
+    for group in (0, 1, 2):
+        items = sorted(((n, v) for n, v in S.items() if gen(n) == group), key=lambda kv: -kv[1]['im'].h)
         if group and items:
             x = 0
             y += rowh + 1
@@ -1482,7 +1487,7 @@ def atlas():
             vx = int(round(max(e['poly'], key=lambda p: p[1])[0]))
             vd = int(round(-min(p[1] for p in e['poly'])))
         meta[name] = [px, py, s['im'].w, s['im'].h, s['foot'][0], s['foot'][1], 1 if s['flat'] else 0, 1 if s['door'] else 0, s['ax'], vx, vd]
-    pickle.dump({'key': key, 'size': sheet.im.size, 'data': sheet.im.tobytes(), 'meta': meta, 'extra': dict(m3.EXTRA), 'newer': sorted(newer)}, open(cf, 'wb'))
+    pickle.dump({'key': key, 'size': sheet.im.size, 'data': sheet.im.tobytes(), 'meta': meta, 'extra': dict(m3.EXTRA), 'newer': sorted(newer), 'newer3': sorted(newer3), 'chim': dict(m3.CHIM)}, open(cf, 'wb'))
     return sheet, meta
 
 

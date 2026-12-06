@@ -314,6 +314,32 @@ def foot_poly(model, k):
     return [(round(x - cx, 2), round(y - fy, 2)) for x, y in pts]
 
 
+CHIM = {}                                                    # sprite name -> [dx from the foot point, height above the foot line] of its chimney mouth
+
+
+def anchor(model, k, x, y, z):
+    """Where the model point (x, y, z) lands in the sprite of direction k: (dx from the sprite's centre line, height above its bottom row)."""
+    th = k * math.pi / 4
+    c, sn = math.cos(th), math.sin(th)
+    if k % 2 == 0:
+        c, sn = float(round(c)), float(round(sn))
+    B = model.bounds()
+    rot = lambda x, y: (c * x - sn * y, sn * x + c * y)
+    sys_ = []
+    for p in model.prims:
+        b = p[2]
+        for xx in (b[0], b[3]):
+            for yy in (b[1], b[4]):
+                yw = rot(xx, yy)[1]
+                sys_ += [yw - b[2], yw - b[5]]
+    f = model.foot or (B[0], B[1], B[3], B[4])
+    fc = [rot(xx, yy) for xx in (f[0], f[2]) for yy in (f[1], f[3])]
+    cxw = (min(p[0] for p in fc) + max(p[0] for p in fc)) / 2.0
+    bottom = int(math.ceil(max(max(p[1] for p in fc), max(sys_)) - 1e-6)) + 1
+    xw, yw = rot(x, y)
+    return [int(round(xw - cxw)), int(round(bottom - (yw - z)))]
+
+
 def register8(reg, name, model, door=False, dirs=range(8), flat=False):
     """Registers a model in all eight directions: `name` faces south, `name_sw`, `name_w` ... the others."""
     for k in dirs:
@@ -321,3 +347,5 @@ def register8(reg, name, model, door=False, dirs=range(8), flat=False):
         nm = name if k == 0 else '%s_%s' % (name, DIRS[k])
         reg(nm, im, foot, flat=flat, door=door)
         EXTRA[nm] = {'poly': foot_poly(model, k), 'dir': k, 'base': name}
+        if getattr(model, 'chim', None):
+            CHIM[nm] = anchor(model, k, *model.chim)

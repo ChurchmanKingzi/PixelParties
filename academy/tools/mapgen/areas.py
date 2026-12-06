@@ -465,6 +465,13 @@ def build_area(A0, SM, D, places_pub):
                             terr[y][x] = TI['rock']
                         elif q <= 1.9:
                             terr[y][x] = TI['rock']
+            if 'lava_e1' in D:                             # the rim of the vein: rock reaching into the glow (still tiles; the middle keeps flowing)
+                LV = set(D.get('lava_e%d' % m_) for m_ in range(1, 16)) | {D['lava0']}
+                for y in range(int(cy - ry - 2), int(cy + ry + 3)):
+                    for x in range(int(cx - rx - 2), int(cx + rx + 3)):
+                        if inb(x, y) and deco[y][x] in LV:
+                            m_ = sum(b_ for b_, (dx_, dy_) in ((1, (0, -1)), (2, (1, 0)), (4, (0, 1)), (8, (-1, 0))) if not inb(x + dx_, y + dy_) or deco[y + dy_][x + dx_] not in LV)
+                            deco[y][x] = D['lava_e%d' % m_] if m_ else D['lava0']
         elif k == 'rect':                                  # a paved court or a yard
             _, t, x0, y0, w_, h_ = f[:6]
             for y in range(y0, y0 + h_):
@@ -935,14 +942,42 @@ def build_area(A0, SM, D, places_pub):
     wild = theme in ('jungle', 'grove')
     rocky = theme in ('coast', 'ash')
     forest = [[False] * W for _ in range(H)]
+    # How each land edge of a map of the wider island is closed (A0['rim'] = {'N': style, ...} overrides):
+    #   None     woods, as on the first maps
+    #   'open'   nothing: street, square and meadow run on into the next map (both maps are open there)
+    #   'city'   one row of walls, gates, fences, barriers, parked cars, bins, laid-up boats (w3_town.RIM), in stretches
+    #   'country' a thin wood with dry-stone walls, fences and hedges in its gaps
+    rimof, rimline = {}, {}
+    if wide:
+        import world_plan as _wp
+        OPENISH = ('town', 'quay', 'pasture', 'lane', 'park')
+        rawt = A0.get('theme')
+        for d_ in 'NSWE':
+            if d_ in seaS:
+                continue
+            r_ = A0.get('rim', {}).get(d_, 0)
+            if r_ == 0:
+                nb_ = _wp.BY_ID.get(exits.get(d_))
+                r_ = None
+                if rawt in OPENISH:
+                    r_ = 'open' if nb_ and nb_['theme'] in OPENISH and (rawt in ('town', 'quay') or nb_['theme'] in ('town', 'quay')) else ('city' if rawt in ('town', 'quay') else 'country' if rawt != 'park' else None)
+            rimof[d_] = r_
     for y in range(H):
         for x in range(W):
-            if terr[y][x] < 2 or keep[y][x] or path[y][x] or dpk[y][x] <= 1:
+            if terr[y][x] < 2 or keep[y][x] or path[y][x]:
                 continue
-            edge = min(x if 'W' not in seaS else 99, (W - 1 - x) if 'E' not in seaS else 99, y if 'N' not in seaS else 99, (H - 1 - y) if 'S' not in seaS else 99)
+            dists = [(x if 'W' not in seaS else 99, 'W'), ((W - 1 - x) if 'E' not in seaS else 99, 'E'), (y if 'N' not in seaS else 99, 'N'), ((H - 1 - y) if 'S' not in seaS else 99, 'S')]
+            edge, side = min(dists)
+            rim = rimof.get(side)
+            if rim in ('city', 'country') and edge == 0 and not (rim == 'country' and dpk[y][x] <= 1):
+                rimline[(x, y)] = side
+            if dpk[y][x] <= 1:
+                continue
             n1 = s(x / 6.0 + 20, y / 6.0)
             n2 = s(x / 13.0, y / 13.0 + 20)
-            f = edge < (2 + 4.5 * n1 + 4.5 * n2 if wild or rocky else 1.5 + 3 * n1 + 3 * n2) * A0.get('edge', 1)
+            f = edge < (2 + 4.5 * n1 + 4.5 * n2 if wild or rocky else 1.5 + 3 * n1 + 3 * n2) * A0.get('edge', 1) * (0.45 if rim == 'country' else 1)
+            if rim in ('open', 'city'):
+                f = False
             if wild and terr[y][x] == base and dpk[y][x] > 3 + 3.5 * n1 + (2 if theme == 'grove' else 0):
                 f = True
             if theme == 'ash' and terr[y][x] == base and dpk[y][x] > 6 + 4 * n1 and n2 > 0.45:
@@ -964,6 +999,32 @@ def build_area(A0, SM, D, places_pub):
                 if h(x + 9, y) > 0.88:
                     name = 'bigtree1' if wild else 'bigtree0'
                 objs.append((name, x * 16 + 8 + int(h(x + 3, y) * 8) - 4, y * 16 + 16 - int(h(x, y + 3) * 6)))
+    # the rim: stretches of 4 to 9 cells, each in one style
+    if rimline:
+        import w3_town as _wt
+        rr_ = random.Random(idx * 131 + 7)
+        for side in 'NSWE':
+            cells_ = sorted((c for c, sd in rimline.items() if sd == side and not forest[c[1]][c[0]]), key=lambda c: (c[0] if side in 'NS' else c[1]))
+            styles = (_wt.COUNTRY if rimof.get(side) == 'country' else _wt.QUAY if A0.get('theme') == 'quay' else _wt.CITY)[side]
+            i, k_ = 0, rr_.randrange(len(styles))
+            while i < len(cells_):
+                st_ = _wt.RIM[styles[k_ % len(styles)]]
+                k_ += 1
+                n_ = rr_.randint(4, 9)
+                j = 0
+                while j < n_ and i < len(cells_):
+                    cx_, cy_ = cells_[i]
+                    name = st_[j % len(st_)]
+                    fw_ = max(1, SM[name][4]) if name in SM else 1
+                    run_ = all(i + q < len(cells_) and cells_[i + q] == (cx_ + q, cy_) for q in range(fw_))
+                    if name not in SM or (fw_ > 1 and (side in 'WE' or not run_)):
+                        name, fw_ = st_[0] if st_[0] in SM and SM[st_[0]][4] <= 1 else 'hedge', 1
+                    objs.append((name, cx_ * 16 + 8 * fw_, cy_ * 16 + 16))
+                    for q in range(fw_):
+                        block[cy_][cx_ + q] = True
+                        keep[cy_][cx_ + q] = True
+                    i += fw_
+                    j += 1
     # ── 7. lamps and benches along the roads of the built-up areas
     if th['lamps']:
         n = 0
@@ -985,7 +1046,10 @@ def build_area(A0, SM, D, places_pub):
                     if wide and SM[name][7]:
                         auto_doors.append((name, x, y))
                     if fits('planter_pink', x - 4, y + 1):
-                        put(('planter_pink', 'barrel', 'planter_yellow', 'crate')[n % 4], x - 4, y + 1)
+                        yard = ('planter_pink', 'barrel', 'planter_yellow', 'crate')
+                        if wide and 'st_tub_red' in SM:          # what stands by a front door differs from house to house
+                            yard = ('st_tub_red', 'st_bicycle_blue', 'planter_yellow', 'rim_bin0', 'st_tub_purple', 'barrel', 'st_tubwash', 'st_bicycle_red', 'st_tub_yellow', 'crate', 'rim_bin2', 'st_tub_pink', 'st_bicycle_leaf')
+                        put(yard[(n * 5 + idx) % len(yard)], x - 4, y + 1)
                     n += 1
     if theme in ('campus', 'town'):
         n = 0
@@ -994,8 +1058,29 @@ def build_area(A0, SM, D, places_pub):
                 if path[y][x] or not path[y + 1][x] or (x * 7 + y * 3) % 11:
                     continue
                 name = ('bed_pink', 'hedge', 'bed_yellow', 'planter_white', 'hedge', 'bed_purple', 'bin', 'bed_white')[n % 8]
-                if terr[y][x] == TI['grass'] and fits(name, x, y, 0) and fits(name, x + 1, y, 0):
+                if wide and theme == 'town' and 'st_column' in SM:   # along the streets of the port: what a real street collects
+                    name = ('st_gaslamp', 'rim_car_red', 'st_pillarbox', 'bed_pink', 'st_handcart_red', 'st_column', 'rim_car_cream', 'st_hydrant', 'st_crates', 'hedge', 'rim_van_white', 'st_bicycle_red', 'bed_yellow',
+                            'rim_truck_blue', 'st_tub_pink', 'rim_car_teal', 'bin', 'st_handcart_yellow', 'rim_car_blue', 'planter_white', 'rim_skip_leaf')[(n * 4 + idx * 3) % 21]
+                if terr[y][x] == TI['grass'] and fits(name, x, y, 0) and fits(name, x + 1, y, 0) and (SM[name][4] < 3 or fits(name, x + 2, y, 0)):
                     put(name, x, y)
+                    n += 1
+    if wide and A0.get('theme') in ('town', 'quay') and 'st_column' in SM:
+        # street life of the port: every quarter has its own mix standing along its roads
+        MIX = {'old_lanes': ('st_gaslamp', 'st_handcart_red', 'st_tubwash', 'barrel', 'st_tub_red', 'st_crates', 'st_bicycle_red', 'st_gaslamp', 'rim_bin0', 'st_tub_yellow', 'st_pillarbox'),
+               'market': ('st_column', 'rim_car_red', 'st_handcart_yellow', 'st_crates', 'st_gaslamp', 'rim_van_white', 'st_tub_pink', 'st_pillarbox', 'st_bicycle_blue', 'rim_car_cream', 'st_hydrant', 'st_handcart_red'),
+               'church_hill': ('st_tub_purple', 'st_gaslamp', 'bench', 'st_tub_pink', 'rim_car_blue', 'st_bicycle_leaf', 'st_tub_yellow', 'st_pillarbox', 'st_gaslamp'),
+               'terraces': ('st_tub_red', 'st_bicycle_red', 'rim_car_teal', 'st_tub_yellow', 'st_tubwash', 'rim_bin2', 'st_tub_pink', 'st_bicycle_blue', 'rim_car_cream', 'st_hydrant'),
+               'shipyard': ('rim_truck_blue', 'st_crates', 'rim_skip_slate', 'barrel', 'rim_truck_orange', 'crate', 'rim_van_leaf', 'rim_boat_blue', 'st_hydrant', 'rim_bin1', 'stack', 'rim_skip_orange'),
+               'fishers_row': ('rim_boat_red', 'net_rack', 'barrel', 'rim_boat_teal', 'st_crates', 'fishrack', 'st_handcart_red', 'rim_boat_blue', 'crate', 'st_tubwash', 'rim_bin0')}.get(A['id'], ('st_gaslamp', 'st_tub_red', 'rim_car_red', 'st_bicycle_blue'))
+        n = 0
+        for y in range(5, H - 5):
+            for x in range(5, W - 5):
+                if path[y][x] or keep[y][x] or terr[y][x] != TI['grass'] or not (path[y + 1][x] or path[y - 1][x]) or h(x * 3 + 7, y * 5 + idx) > 0.09:
+                    continue
+                name = MIX[n % len(MIX)]
+                fw_ = max(1, SM[name][4])
+                if all(fits(name, x + q, y, 0) and not path[y][x + q] for q in range(fw_ + 1)):
+                    put(name, x + (fw_ - 1) // 2, y)
                     n += 1
     # ── 8. authored scatter, then the theme's own vegetation
     for f in feats:

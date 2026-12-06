@@ -32,21 +32,15 @@ if len(sys.argv) > 3:                                      # optional: the walki
     hero.paste(src, (0, 0)); hero.paste(src, (18, 1))
     hero.save(os.path.join(out, 'hero.png'))
 # sprite numbers stay stable: the first-generation names in their old order (lamp_glow came last), new sprites after them
-import w2_sprites
-names = sorted(n for n in ometa if n != 'lamp_glow' and n not in w2_sprites.NAMES) + ['lamp_glow'] + sorted(n for n in ometa if n in w2_sprites.NAMES)
+import w2_sprites, w3_interior
+_new = w2_sprites.NAMES | w3_interior.NAMES
+names = sorted(n for n in ometa if n != 'lamp_glow' and n not in _new) + ['lamp_glow'] + sorted(n for n in ometa if n in w2_sprites.NAMES) + sorted(n for n in ometa if n in w3_interior.NAMES)
 ni = {n: i for i, n in enumerate(names)}
 b64 = lambda rows: base64.b64encode(bytes(v for r in rows for v in r)).decode()
 osort = lambda objs: sorted(objs, key=lambda o: (o[0] == 'lamp_glow', o[2], o[1]))      # pools of light last, as in the first export
-def chimney_of(n):
-    """Where a new building's chimney ends, for the smoke: (dx from the sprite's foot point, height above its foot line).
-    Read off the sprite: the chimney cap is the 14 px wide topmost thing of a house that faces south."""
-    m = ometa[n]
-    px = osheet.im.load()
-    for y in range(m[3] - 3):
-        if sum(1 for x in range(m[2]) if px[m[0] + x, m[1] + y][3] > 200) >= 3:
-            xs = [x for x in range(m[2]) if px[m[0] + x, m[1] + y + 2][3] > 200]
-            return [int(round(sum(xs) / float(len(xs)))) - m[8], m[3] - y - 5] if len(xs) == 14 else None
-SMOKE = {n: chimney_of(n) for n in sorted(w2_sprites.NAMES) if n in ometa and ometa[n][7] and chimney_of(n)}
+# the chimney mouth of every new house in every direction it is built in, from the model itself (m3.anchor)
+import m3 as _m3
+SMOKE = {n: _m3.CHIM[n] for n in sorted(w2_sprites.NAMES) if n in ometa and ometa[n][7] and n in _m3.CHIM}
 import world_plan
 LK = world_plan.links()
 WIDE = world_plan.specs()
@@ -118,7 +112,8 @@ j0 = maps['gate']['jetty']
 BLD_NAME = {'b_bakery': 'Bakery', 'b_grocer': 'Grocer', 'b_post': 'Post Office', 'b_chandler': 'Ship Chandler', 'b_tavern': 'Tavern', 'b_guesthouse': 'Guesthouse', 'b_school': 'Schoolhouse',
             'b_customs': 'Customs House', 'b_harbormaster': "Harbormaster's Office", 'b_warehouse': 'Warehouse', 'b_warehouse2': 'Warehouse', 'b_shipwright': "Shipwright's Shop", 'b_smithy': 'Smithy',
             'b_smokehouse': 'Smokehouse', 'b_farmhouse': 'Farmhouse', 'b_barn': 'Barn', 'b_hut': 'Hut', 'b_boatshed': 'Boatshed', 'b_lodge': 'Lodge', 'b_shed': 'Shed'}
-ROOM_BG = {'bar': 'bar', 'inn': 'inn', 'cafe': 'cafe', 'storage': 'store_shed'}
+ROOM_BG = {'bar': 'bar', 'inn': 'inn', 'cafe': 'cafe', 'storage': 'store_shed', 'tavern': 'bar', 'guesthouse': 'inn', 'bakery': 'cafe', 'warehouse': 'store_shed', 'barn': 'store_shed',
+           'boatshed': 'store_shed', 'smokehouse': 'store_shed'}
 PL = {k: v for A in WIDE for k, v in A.get('pl', {}).items()}
 for A in areas.AREAS + WIDE:
     M = built(A)
@@ -129,7 +124,7 @@ for A in areas.AREAS + WIDE:
         if not kind:
             continue
         rid = '%s__%d' % (M['id'], k)
-        R = rooms.build_room(kind, name, ometa, meta['deco'], seed=nrooms)
+        R = rooms.build_room(kind, name, ometa, meta['deco'], seed=nrooms, rid=rid)
         nrooms += 1
         title = (PL[pid][0] if pid in PL else PP[pid]['n']) if pid else ('links' in A and BLD_NAME.get(name)) or ROOM_NAME.get(kind, kind.capitalize())
         places = []

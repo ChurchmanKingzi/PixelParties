@@ -10,7 +10,8 @@ from pal import vnoise
 
 VOID = 15
 HANG = ('i_painting', 'i_board', 'i_poster', 'i_banner', 'i_clock', 'i_dart', 'i_window_curtain', 'i_map', 'i_starchart', 'i_notice', 'i_hoop',
-        'i_scoreboard', 'i_toolwall', 'i_oars', 'i_net', 'i_mural', 'i_gatebars', 'i_torch_in', 'i_curtain')
+        'i_scoreboard', 'i_toolwall', 'i_oars', 'i_net', 'i_mural', 'i_gatebars', 'i_torch_in', 'i_curtain', 'i_hang_', 'i_mapx', 'i_win_')
+HANG2 = ('i_hang_', 'i_mapx')                               # second generation: drawn without the empty rows underneath, so they are hung higher
 FLOORRUG = ('i_rug', 'i_mat', 'towel')
 
 
@@ -23,6 +24,14 @@ class Room:
         s.hh, s.sm = vnoise(200 + seed)
         s.windows = windows
         s.ex = None
+        s.wallof = {}                                        # floor cell -> wall material of the wall above it (rooms of one house may differ)
+        s.winstyle, s.winstep, s.winoff = None, 4, 2         # window sprites (w3_interior) instead of the one window tile
+
+    def wallz(s, zone, mat):
+        x0, y0, x1, y1 = s.Z[zone] if isinstance(zone, str) else zone
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1):
+                s.wallof[(x, y)] = mat
 
     # ── floor plan ──
     def carve(s, x0, y0, x1, y1, zone=None, floor=None):
@@ -236,7 +245,7 @@ class Room:
         if any((c, y) in s.hung or (c, y) in s.F or (c, y + 1) not in s.F for c in cols):
             return False
         s.hung.update((c, y) for c in cols)
-        s.objs.append((name, x * 16 + (8 if wd % 2 else 16), y * 16 + 16))
+        s.objs.append((name, x * 16 + (8 if wd % 2 else 16), y * 16 + (9 if name.startswith(HANG2) else 16)))
         return True
 
     def width(s, name):
@@ -373,7 +382,7 @@ class Room:
                     face[(x, y)] = 'base'
                 elif (x, y + 2) in F:
                     face[(x, y)] = 'top'
-        fl = [D[s.floor + '0'], D[s.floor + '1']] if s.floor + '0' in D else [D[s.floor]]
+        wins, wcell = [], []
         for y in range(h):
             for x in range(w):
                 p = (x, y)
@@ -386,15 +395,27 @@ class Room:
                     block[y][x] = p in s.B
                 elif p in face:
                     k = face[p]
-                    win = (s.windows and k == 'top' and s.mat in ('plaster', 'white') and x % 4 == 2 and face.get((x - 1, y)) == 'top' and face.get((x + 1, y)) == 'top'
+                    if s.winstyle:                           # window sprites go where no tall piece stands in front, a few cells apart
+                        wok = (x, y + 2) not in s.B and not any(wy == y and x - wx < s.winstep for wx, wy in wcell)
+                    else:
+                        wok = (x + s.winoff) % s.winstep == 0
+                    win = (s.windows and k == 'top' and (s.winstyle or s.mat in ('plaster', 'white')) and wok and face.get((x - 1, y)) == 'top' and face.get((x + 1, y)) == 'top'
                            and not any((x + d, y + 1) in s.hung for d in (-1, 0, 1)) and not any((x, yy) in F for yy in range(0, y)))
-                    deco[y][x] = D['w_window'] if win else D['w_%s_%s' % (s.mat, k)]
+                    mat = s.wallof.get((x, y + 1 if k == 'base' else y + 2), s.mat)
+                    if win and s.winstyle:
+                        wn = s.winstyle[len(wins) % len(s.winstyle)]
+                        wide = s.SM[wn][2] > 16
+                        if not wide or (face.get((x + 2, y)) == 'top' and not (x + 2, y + 1) in s.hung):
+                            wins.append((wn, x * 16 + (16 if wide else 8), y * 16 + 24))
+                            wcell.append((x + (1 if wide else 0), y))
+                        win = False
+                    deco[y][x] = D['w_window'] if win else D['w_%s_%s' % (mat, k)]
                 elif any((x + dx, y + dy) in F or (x + dx, y + dy) in face for dx in (-1, 0, 1) for dy in (-1, 0, 1)):
                     deco[y][x] = D['w_cap'] if (x, y + 1) in face or 'w_capm' not in D else D['w_capm']
         for x in (s.ex - 1, s.ex):
             deco[h - 1][x] = D['f_mat']
             block[h - 1][x] = False
-        objs, ex = s.objs, s.ex
+        objs, ex = s.objs + wins, s.ex
         if flip:
             deco = [r[::-1] for r in deco]
             block = [r[::-1] for r in block]
@@ -419,7 +440,11 @@ STYLE = {
 }
 
 
-def build_room(kind, name, SM, D, seed=0):
+def build_room(kind, name, SM, D, seed=0, rid=None):
+    import rooms2
+    rid = rid or '%s#%d' % (name, seed)
+    if kind in rooms2.KINDS:                                 # the houses and trades of the wider island: rooms2.py
+        return rooms2.build(kind, name, rid, SM, D, seed)
     mat, floor = STYLE[kind]
     v = seed % 4
     flip = False
@@ -1290,4 +1315,5 @@ def build_room(kind, name, SM, D, seed=0):
         if not R.has('i_torch_in'):
             R.put('torch', 8, 5)
             R.put('torch', 14, 5)
+    rooms2.dress(R, kind, name, rid)
     return R.done(flip)
