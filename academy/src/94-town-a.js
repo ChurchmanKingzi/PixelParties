@@ -11,7 +11,7 @@
 //   Bram: das Brot auf der Hafenbank („Bench Loaf“) → Old Tamsin (94-town-c.js); Coconut Rolls für die Ruiz-Zwillinge.
 (function (world, scene) {
 const T = STORY.town8;
-const { F, NF, ME, O, UP, DOWN, TOPIC, TALK, GIFT, CARDS, DUEL, SMALL, BUY, HAS, GET, TAKE, AFFD, DOW, SAT, SUN, FRI } = T;
+const { F, NF, ME, O, UP, DOWN, TOPIC, TALK, GIFT, CARDS, DUEL, SMALL, BUY, HAS, GET, TAKE, AFFD, DOW, SAT, SUN, FRI, SHOPS_OPEN, SHUT } = T;
 const say = (id) => (text, o) => Object.assign({ say: id, text }, o || {});
 const N = (text, o) => Object.assign({ text }, o || {});
 const AFF_ = (id, n) => (s) => AFFD(s, id) >= n;
@@ -339,7 +339,10 @@ TALK("proprietor", {
       LEARN("proprietor_2"),
       { choice: [...TRAYBUY,
         O("\"Twenty-five for a common? That's robbery.\"", [P("\"It is a price. Robbery is when there isn't one.\""), N("He does not lower it. He does seem, faintly, to enjoy you.")]),
-        O("\"Just looking.\"", [P("\"Looking is free. Leaning is not.\"")])] }], { repeat: true, hint: "Shop", noEcho: true, time: 5 }),
+        O("\"Just looking.\"", [P("\"Looking is free. Leaning is not.\"")])] }], { repeat: true, hint: "Shop", noEcho: true, time: 5, when: SHOPS_OPEN }),
+    SHUT("prop_shut", "Look through the trays of single cards.", [
+      N("A green baize cloth lies over the trays. On it, a typed card: NOT FOR SALE TO ACADEMY STUDENTS UNTIL THE HUNT IS CONCLUDED."),
+      P("\"The Academy pays this whole street to keep its first-years amused. Amusement, young man, is a full-time occupation.\" The loupe turns your way. \"When your hunt is over, I'll sell to you. Until then, I am merely charming.\"")]),
     TOPIC("prop_name", "\"Go on. What's your real name?\"", [
       P("\"People have offered me money for a guess. I don't take guesses.\" He sets the watch down. \"Questions about names are the only thing in this shop that isn't for sale.\""),
       LEARN("proprietor_dislike_2"), DOWN("proprietor", "Pressed him for his name")]),
@@ -353,19 +356,19 @@ TALK("proprietor", {
       P("\"Twenty-five. And it goes back to where it belongs, or I'll know.\""),
       { choice: [
         BUY("Buy the Lisbon Final Card. (25 Smug Coins)", 25, [GET("Lisbon Final Card"), P("\"Mind the edge. Silver flakes.\""), { flag: "t8_prop_lisbon" }]),
-        O("\"Not today.\"", [P("\"It has waited thirty years. It can wait a Tuesday.\"")])] }], { when: (s) => !!s.flags.t8_ines_trophy && !s.flags.t8_prop_lisbon && !s.flags.t8_ines_card, noEcho: true }),
+        O("\"Not today.\"", [P("\"It has waited thirty years. It can wait a Tuesday.\"")])] }], { when: (s) => SHOPS_OPEN(s) && !!s.flags.t8_ines_trophy && !s.flags.t8_prop_lisbon && !s.flags.t8_ines_card, noEcho: true }),
     TOPIC("prop_guitar", "\"Ola from Main Street pawned a guitar here. Is it still for sale?\"", [
       P("\"A twelve-fret, spruce top, a crack she repaired herself, badly. Pawned with a ticket. The ticket has run out.\" He looks at you over the loupe. \"Forty. And if you play it on my step, I charge for the noise.\""),
       { choice: [
         BUY("Buy back Ola's guitar. (40 Smug Coins)", 40, [GET("Guitar"), P("\"Mind the neck. Things come back to people. Not often. Sometimes.\""), { flag: "t8_prop_guitar" }]),
-        O("\"I'll come back with the money.\"", [P("\"So does everybody. Some of them do.\"")])] }], { when: (s) => !!s.flags.t8_ola_secret && !s.flags.t8_prop_guitar, noEcho: true }),
+        O("\"I'll come back with the money.\"", [P("\"So does everybody. Some of them do.\"")])] }], { when: (s) => SHOPS_OPEN(s) && !!s.flags.t8_ola_secret && !s.flags.t8_prop_guitar, noEcho: true }),
     TOPIC("prop_curios", "\"Have you got any records? Or sheet music?\"", [
       P("\"Records in the crate. Music in the drawer. Neither is in the window, because the window is for people with no imagination.\""),
       { choice: [
         BUY("An old opera record, Neapolitan songs. (8 Smug Coins)", 8, [GET("Opera Record"), P("\"Scratched on side two. Most of life is.\"")], { when: (s) => !s.flags.t8_buy_opera && (s.coins || 0) >= 8, flag: "t8_buy_opera" }),
         BUY("A punk record with a torn sleeve. (8 Smug Coins)", 8, [GET("Punk Record"), P("\"Loud. The girl from the hat shop has been eyeing it for a year.\"")], { when: (s) => !s.flags.t8_buy_punk && (s.coins || 0) >= 8, flag: "t8_buy_punk" }),
         BUY("Piano sheet music, Chopin, wrapped in brown paper. (6 Smug Coins)", 6, [GET("Sheet Music"), P("\"Wrapped. Somebody always wants it wrapped.\" He does not say who.")], { when: (s) => !s.flags.t8_buy_sheet && (s.coins || 0) >= 6, flag: "t8_buy_sheet" }),
-        O("\"Just curious.\"", [P("\"Curiosity is the only thing people bring in here that I never buy. Everyone has too much of it.\"")])] }], { repeat: true, hint: "Shop", time: 3 }),
+        O("\"Just curious.\"", [P("\"Curiosity is the only thing people bring in here that I never buy. Everyone has too much of it.\"")])] }], { repeat: true, hint: "Shop", time: 3, when: SHOPS_OPEN }),
     TOPIC("prop_silas", "\"Do you know Mr. Grieve, at the lighthouse?\"", [
       P("\"Silas Grieve. Forty years of nodding.\" He polishes the loupe. \"A man who has never once asked me a personal question. I value that above most things in this shop.\""),
       LEARN("proprietor_5", "proprietor_like_3")], { when: AFF_("proprietor", 2) }),
