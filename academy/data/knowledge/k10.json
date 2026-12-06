@@ -297,7 +297,7 @@
   "livvie_x_shell_story": {
    "who": "livvie",
    "cat": "event",
-   "text": "At the Bonfire Mixer she told the shell story of her little brother pricing his drawings at a credit each and selling out on their street.",
+   "text": "At the Bonfire Mixer she told the shell story of her little brother pricing his drawings at a coin each and selling out on their street.",
    "deep": false
   },
   "livvie_x_market_shift": {
@@ -309,7 +309,7 @@
   "livvie_x_beach_drinks": {
    "who": "livvie",
    "cat": "event",
-   "text": "On Beach Day she sold cold drinks from Mama's cool box at a credit a can, for one can in ten.",
+   "text": "On Beach Day she sold cold drinks from Mama's cool box at a coin a can, for one can in ten.",
    "deep": false
   },
   "livvie_x_week1_same": {
@@ -465,7 +465,7 @@
   "fiona_x_mouthless_mask": {
    "who": "fiona",
    "cat": "like",
-   "text": "In Maison Topdeck's window there is a mask with no mouth (eighty credits) that she looked at for twenty minutes.",
+   "text": "In Maison Topdeck's window there is a mask with no mouth (eighty SC) that she looked at for twenty minutes.",
    "deep": false
   },
   "fiona_x_week1_rise": {
@@ -603,7 +603,7 @@
   "nathan_x_alien_tooth": {
    "who": "nathan",
    "cat": "event",
-   "text": "In Port Mulligan he bought a 'genuine alien tooth' for three credits. Tomi says it's a shark's; it is.",
+   "text": "In Port Mulligan he bought a 'genuine alien tooth' for three SC. Tomi says it's a shark's; it is.",
    "deep": false
   },
   "baylee_x_sunburn": {

@@ -639,7 +639,7 @@ TALK("jessica", "town", {
         LEARN("jessica_dislike_7"),
         AFF("jessica", -1, "Offered to pay")]),
       OPT(`"Who's Madame Oru?"`, [
-        JE(`"She reads your own deck back to you, for five credits." A pause. "I'm told she is never wrong and never clear. I know several people like that, and none of them charge."`)])
+        JE(`"She reads your own deck back to you, for five SC." A pause. "I'm told she is never wrong and never clear. I know several people like that, and none of them charge."`)])
     ] },
     { jump: "done" },
     { label: "sun" },
