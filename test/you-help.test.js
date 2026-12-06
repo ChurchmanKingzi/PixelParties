@@ -27,12 +27,13 @@ const ctxFuer = (t, nutzerIdx) => ({ _engine: t.e, gameState: t.gs, cardOwner: 1
 const attackeZaehlen = (t, idx, name, karte = true) => t.e.zaehleAlsArt('attack', { pi: 1, heroIdx: idx, heroOwner: 1, name, karte });
 
 test('Skript-Vertrag und Kartentext', () => {
-  assert.equal(S.proactivePlay, true);
+  assert.equal(S.inherentAction, true);          // „This counts as an additional Action"
+  assert.ok(!S.proactivePlay && !S.isReaction, 'normale Karte, keine Reaction');
   assert.equal(typeof S.hooks.onPlay, 'function');
   const cd = require('../data/cards.json');
   const k = (cd.cards || cd).find(c => c.name === CARD);
-  assert.equal(k.cardType, 'Attack'); assert.equal(k.subtype, 'Reaction'); assert.equal(k.level, 1);
-  assert.match(k.effect, /^Choose another Hero you control\. The next time the user attacks this turn, its Attack stat is increased by the chosen Hero's base Attack stat\.$/);
+  assert.equal(k.cardType, 'Attack'); assert.equal(k.subtype, 'Normal'); assert.equal(k.level, 1);
+  assert.match(k.effect, /^Choose another Hero you control\. The next time the user attacks this turn, its Attack stat is increased by the chosen Hero's base Attack stat\. This counts as an additional Action\.$/);
 });
 
 test('spellPlayCondition: braucht mindestens zwei lebende eigene Helden', () => {

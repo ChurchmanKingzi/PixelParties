@@ -1,13 +1,14 @@
 // ═══════════════════════════════════════════
 //  CARD EFFECT: "You! Help!"
-//  Attack (Reaction, Lv 1) — Fighting
+//  Attack (Normal, Lv 1, inherent additional Action) — Fighting
 //
-//  „Choose another Hero you control. The next time the user attacks this turn, its Attack stat is increased by the chosen Hero's base Attack stat."
-//  (Spielgestalter 6.12.2026: Die ATK-Erhöhung gilt nur für die EINE Attacke und verfällt am Rundenende, wenn sie nicht genutzt wird.)
+//  „Choose another Hero you control. The next time the user attacks this turn, its Attack stat is increased by the chosen Hero's base Attack stat. This counts as an additional Action."
+//  (Spielgestalter 6.12.2026: Die ATK-Erhöhung gilt nur für die EINE Attacke und verfällt am Rundenende, wenn sie nicht genutzt wird.
+//   Ursprünglich als Reaction gedacht; der Spielgestalter hat sie noch am selben Tag auf Normal + „additional Action" umgestellt.)
 //
 //  ── Spielweise ──
-//  Reaction-Subtyp OHNE Ereignis-Trigger im Text → nur proaktiv (`proactivePlay`, wie Cure/Juice; keine Kettenkarte). Als Reaction kostet sie keine Aktion (`doPlaySpell`: Reaction-Subtyp
-//  ist von der Aktionsökonomie ausgenommen). Der NUTZER ist der Held, der die Karte wirkt; „another Hero you control" = jeder andere lebende Held unter eigener Kontrolle.
+//  Normale Attack-Karte aus der Hand (Main Phase, kein Ereignis-Trigger, keine Kettenkarte). „This counts as an additional Action" = `inherentAction: true`: die Karte verbraucht keine
+//  Aktion (Muster Deadly Poison). Der NUTZER ist der Held, der die Karte wirkt; „another Hero you control" = jeder andere lebende Held unter eigener Kontrolle.
 //
 //  ── Umsetzung ──
 //  Die ATK-Erhöhung ist eine befristete Gabe (`engine.grantTempHeroAtk`, `nurNaechsteAttack: true`): der Held zeigt die höhere ATK sofort, jede Attack (auch ein Effekt, der als Attack
@@ -31,7 +32,6 @@ function helferZiele(engine, pi, nutzerSeite, nutzerIdx) {
 module.exports = {
   // Hauptwirkung ist ein Stärkungs-Effekt, keine Stapel-Bewegung.
   blockedByPileLock: false,
-  proactivePlay: true,
   inherentAction: true,
 
   /** Spielbar, wenn es mindestens zwei kontrollierte lebende Helden gibt (Nutzer + Helfer). */

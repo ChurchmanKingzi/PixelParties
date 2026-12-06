@@ -165,7 +165,7 @@
 },
 "You! Help!": {
 "name": "Du! Hilf!",
-"effect": "Wähle einen anderen Helden, den du kontrollierst. Wenn der Anwender in diesem Zug das nächste Mal angreift, wird sein Angriffswert um den Basis-Angriffswert des gewählten Helden erhöht."
+"effect": "Wähle einen anderen Helden, den du kontrollierst. Wenn der Anwender in diesem Zug das nächste Mal angreift, wird sein Angriffswert um den Basis-Angriffswert des gewählten Helden erhöht. Dies zählt als zusätzliche Aktion."
 },
 "Assault Eagle": {
 "name": "Sturmadler",
