@@ -4290,7 +4290,7 @@
 },
 "Metamorphosis of Serket": {
 "name": "Metamorphose von Serket",
-"effect": "Dieser Zauber kann nur von einem Helden verwendet werden, der ursprünglich von dir kontrolliert wurde. Opfere den Anwender und alle Kreaturen in seinen Unterstützungszonen. Wähle dann eine beliebige Kreatur aus deiner Hand oder deinem Deck, deren Level höchstens 1 Prozent der aktuellen LP des Anwenders beträgt, bevor er geopfert wurde, und platziere sie in eine freie Unterstützungszone des Anwenders. Solange die Kreatur auf dem Spielfeld bleibt, kann der Anwender durch keinen Effekt wiederbelebt werden."
+"effect": "Dieser Zauber kann nur von einem Helden verwendet werden, der ursprünglich von dir kontrolliert wurde. Opfere den Anwender und alle Kreaturen in seinen Unterstützungszonen. Wähle dann eine beliebige Kreatur aus deiner Hand oder deinem Deck, deren Level höchstens 1% der aktuellen LP des Anwenders beträgt, bevor er geopfert wurde, und platziere sie in eine freie Unterstützungszone des Anwenders. Solange die Kreatur auf dem Spielfeld bleibt, kann der Anwender durch keinen Effekt wiederbelebt werden."
 },
 "Meteor Crash": {
 "name": "Meteoreinschlag",

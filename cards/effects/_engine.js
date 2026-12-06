@@ -12712,12 +12712,30 @@ class GameEngine {
   }
 
   /**
+   * ★ Metamorphosis of Serket: Steht auf dem Brett noch die Creature, die die Karte nach dem Opfer in die Zone des Helden gelegt hat (Stempel
+   * `counters._serketSperre = { side, heroIdx }` auf der Instanz), kann dieser Held durch KEINEN Effekt wiederbelebt werden (Golden Ankh, Hymn of Rebirth,
+   * Extra Life, Resuscitation Potion …: alle laufen über `canReviveHero`/`actionReviveHero`). Lebt die Instanz nicht mehr, endet die Sperre von selbst
+   * (kein Zustand am Helden, der veralten könnte).
+   */
+  heldWiederbelebungGesperrt(hero) {
+    if (!hero) return false;
+    for (const c of this.cardInstances) {
+      const m = c.counters?._serketSperre;
+      if (!m || c.zone !== ZONES.SUPPORT || c._deathResolved) continue;
+      if (this.gs.players[m.side]?.heroes?.[m.heroIdx] === hero) return true;
+    }
+    return false;
+  }
+
+  /**
    * Kann dieser Held überhaupt wiederbelebt werden (max HP > 0)? Karten,
    * die Ziele anbieten oder ihre Aktivierung erfragen, filtern hiermit.
    * @param {object} opts  `{ maxHpCap }`, wenn die Karte die max HP fest setzt
    */
   canReviveHero(hero, opts = {}) {
     if (!require('./_revive-shared').canReviveHero(hero, opts)) return false;
+    // ★ Metamorphosis of Serket: „While the Creature remains on the board, the user cannot be revived by any effects."
+    if (this.heldWiederbelebungGesperrt(hero)) return false;
     // ★ v1467: „revive and heal" ist eine Heilung — ein nicht heilbarer
     // Held (Mirjam, Curse of Aging) steht dafuer nicht zur Wahl.
     if (opts.heilt && this._heroHealBlockedObj(hero)) return false;

@@ -14527,7 +14527,7 @@
     "hp": null,
     "atk": null,
     "cost": null,
-    "effect": "This Spell can only be used by a Hero originally controlled by you. Sacrifice the user and all Creatures in its Support Zones. Then, choose any Creature from your hand or deck whose level is lower than or equal to 1 percent of the user's current HP before you sacrificed it and place it into one of the user's free Support Zones. While the Creature remains on the board, the user cannot be revived by any effects.",
+    "effect": "This Spell can only be used by a Hero originally controlled by you. Sacrifice the user and all Creatures in its Support Zones. Then, choose any Creature from your hand or deck whose level is lower than or equal to 1% of the user's current HP before you sacrificed it and place it into one of the user's free Support Zones. While the Creature remains on the board, the user cannot be revived by any effects.",
     "archetype": "",
     "setID": "PP MSEG",
     "banned": "",
