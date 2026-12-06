@@ -56,8 +56,12 @@ W.events.push(
   { id: "pp_tod_invite", scene: "tod_invite_hook", day: TOD_DAY, from: "07:00", to: "08:25",
     when: (s)=>s.location === "commons_beach" && !s.flags["tod_invited"] },
   // Truth or Dare: am festen Abend (Tag 3), 21:45–22:45, wenn Rowan in den Commons ist (sonst steht Fiona an der Bonfire Pit)
-  { id: "pp_tod_night", scene: "tod_night_hook", from: "21:45", to: "22:45",
-    when: (s)=>todTonight(s) && !s.flags["tod_attended"] && !s.flags["tod_skipped"] && COMMONS.indexOf(s.location) >= 0 },
+  // Pflicht: wer bis 18:00 nicht an Bungalow 7 eingeladen wurde, den findet Fiona, wo er gerade ist
+  { id: "pp_tod_invite_late", scene: "tod_invite_found", day: TOD_DAY, from: "18:00", to: "21:44",
+    when: (s)=>!s.flags["tod_invited"] },
+  // Pflicht: ab 21:45 von überall (außerhalb der Commons geht Rowan zuerst zurück, siehe tod_night_hook)
+  { id: "pp_tod_night", scene: "tod_night_hook", from: "21:45", to: "23:59",
+    when: (s)=>s.day === TOD_DAY && !s.flags["tod_attended"] && !s.flags["tod_skipped"] },
   // Club-Fair-Ersatz: Tag 3 auf dem Quad (Sammy und Fiona stehen dort außerdem als Figuren)
   { id: "pp_sf_shadow", scene: "sf_shadow", day: 3, from: "14:30", to: "16:30",
     when: (s)=>s.location === "quad" && !!s.flags["met_sammy"] && !!s.flags["met_fiona"] && !(s.vars["sf_stage"]||0) }
@@ -77,6 +81,17 @@ if (typeof window !== "undefined") {
 scene("sleep", {
   background: "commons_room",   // Bungalow 7 (dayEnd schickt von überall hierher)
   steps: [
+    // Truth or Dare ist Pflicht: an Tag 3 vor 21:45 schläft Rowan nicht ein, sondern döst bis zum Abend; dann die Nacht
+    // (tod_night_hook ruft am Ende selbst sleep, deshalb danach end).
+    { when: (s)=>s.day === TOD_DAY && !s.flags["tod_attended"] && s.minutes >= 330 && s.minutes < 1305, jump: "tod_guard" },
+    { jump: "night" },
+    { label: "tod_guard" },
+    { when: (s)=>!s.flags["tod_invited"], scene: "tod_invite_found" },
+    { text: "You lie down, but sleep will not come. Fiona's black-edged card sits on the windowsill and watches you. In the end you doze, on top of the blanket, until the light outside has gone." },
+    { run: (s)=>{ s.minutes = 1305; } },
+    { scene: "tod_night_hook" },
+    { end: true },
+    { label: "night" },
     { fx: "fadeout", ms: 700 },
     // erste Nacht (auch wenn first_night über Mitternacht läuft und s.day schon 2 ist): pp_day2_note fehlt noch
     { when: (s)=>!s.flags["pp_day2_note"], text: "You sleep. Somewhere on the island a bell rings. Somewhere on the row, a chainsaw, friendly, goes on." },
@@ -181,6 +196,8 @@ scene("tod_invite_hook", {
 // Truth or Dare endet „Bungalow 7 is dark“: danach gleich schlafen (wer absagt, schläft schon in tod_night)
 scene("tod_night_hook", {
   steps: [
+    { when: (s)=>!s.flags["tod_invited"], scene: "tod_invite_found" },
+    { when: (s)=>COMMONS.indexOf(s.location) < 0, text: "A quarter to ten. Fiona's black-edged card is still in your pocket, and it has begun to feel heavier. You head back down to the Commons." },
     { scene: "tod_night" },
     { when: (s)=>!!s.flags["tod_attended"], scene: "sleep" }
   ]

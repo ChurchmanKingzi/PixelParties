@@ -2184,9 +2184,8 @@ scene("talk_inya_tod", {
     { when: (s) => !!s.flags["tod_inya_tomorrow"], choice: [
       { text: "\"I know. Somewhere without eleven people watching?\"", steps: [
         ME("\"I know. Somewhere without eleven people watching?\""),
-        T("inya", "\"Obviously.\" Her ears go scarlet, but her chin stays up. \"The bonfire. Friday. Mixer. You and me, and if anybody watches, they're not *counting*.\""),
-        AFF("inya", 2, "Remembered tomorrow"),
-        { flag: "inya_mixer_hint" } ] },
+        T("inya", "\"Obviously.\" Her ears go scarlet, but her chin stays up. \"Not now. I've got a ranked game in ten minutes. I'll find you. Today. Don't go anywhere stupid.\""),
+        AFF("inya", 2, "Remembered tomorrow") ] },
       { text: "\"I meant it. I just want to do it properly.\"", steps: [
         ME("\"I meant it. I just want to do it properly.\""),
         T("inya", "\"Properly.\" She tries the word like a new card. \"Fine. Properly. I'll know if you're stalling.\""),
