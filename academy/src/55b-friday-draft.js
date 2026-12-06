@@ -31,7 +31,7 @@ if (typeof window !== "undefined") {
   window.ppSpotProviders.push(() => {
     const st = (typeof S !== "undefined") ? S : null;
     if (!st || st.day < 12 || st.day > 26) return [];
-    return [{ id: "card_shop:fd_poster", label: "Poster: Friday Night Draft", map: "town_north__2", tx: 3, ty: 6, lid: "card_shop", action: { id: "fd_poster", scene: "fd_poster", repeat: true } }];
+    return [{ id: "card_shop:fd_poster", label: "Poster: Friday Night Draft", map: "town_north__2", tx: 5, ty: 15, lid: "card_shop", action: { id: "fd_poster", scene: "fd_poster", repeat: true } }];
   });
 }
 
