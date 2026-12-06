@@ -12,7 +12,8 @@
 //   world      the parsed world.json, if the host has loaded (and changed) it itself
 //   texts      (kind, info) => string | null | undefined: override what an object says; undefined = built-in text
 //   onPlace    (place | null, area) => void     the nearest named place changed (place: { id, name, text })
-//   onArea     (area) => void                   another map was entered
+//   onArea     (area, via) => void              another map was entered; via = { edge: 'N'|'S'|'W'|'E', from: map id } when the player
+//                                               walked over the map's edge, otherwise null (door, jump, start)
 //   onTalk     (npc) => void                    the player spoke to a person; the engine shows nothing itself
 //   onRead     ({ kind, title, text }) => bool  return true to show the text yourself instead of the built-in box
 //   canAct     () => bool                       false while the host wants the map frozen (dialogue, menus)
@@ -255,10 +256,10 @@
       if (instant || !A || litRoom()) { phase = p; timeFx = null; applySheets(); return; }
       timeFx = { t: 0, to: p, done: false };
     }
-    function enter(id, announce) {
+    function enter(id, announce, via) {
       A = area(id); here = undefined; trail = []; applySheets(); if (AN) AN.enter(A);
       if (announce !== false) { elArea.textContent = A.name; elArea.hidden = false; bannerT = 2.2; }
-      if (opt.onArea) opt.onArea(A);
+      if (opt.onArea) opt.onArea(A, via || null);
     }
 
     // ── people ──
@@ -458,7 +459,7 @@
       const B = area(to), W = B.w * T, H = B.h * T;
       const spot = { N: [P.x, H - EDGE - 2], S: [P.x, EDGE + 6], W: [W - EDGE - 2, P.y], E: [EDGE + 2, P.y] }[dir];
       if (hitIn(B, spot[0], spot[1])) return false;
-      pending = { to, x: spot[0], y: spot[1] }; fade = 0.001; return true;
+      pending = { to, x: spot[0], y: spot[1], edge: dir, from: A.id }; fade = 0.001; return true;
     }
     // ── Zwischenszene (Cutscene): Figuren laufen nach Skript, die Kamera fährt, der Spieler steuert nichts ──
     // Alles im festen 30-Hz-Takt und in ganzen Pixeln (Pixelart-Regel): Figuren gehen 2 px je Takt, die Kamera fährt mit
@@ -665,7 +666,7 @@
       if (cut) { cutUpdate(dt); return; }
       if (pending) {
         fade += dt * 4;
-        if (fade >= 1 && pending.to) { enter(pending.to); P.x = pending.x; P.y = pending.y; pending.to = null; }
+        if (fade >= 1 && pending.to) { enter(pending.to, undefined, pending.edge ? { edge: pending.edge, from: pending.from } : null); P.x = pending.x; P.y = pending.y; pending.to = null; }
         if (fade >= 2) { pending = null; fade = 0; }
       }
       if (camPan) {
