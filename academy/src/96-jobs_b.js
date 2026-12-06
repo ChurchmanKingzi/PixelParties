@@ -83,7 +83,7 @@ const verseSteps = (slot) => VERSE.flatMap(([text, kind]) => { const when = (s) 
 scene("job_bellows", { steps: [
   N("Inside St. Brannoc's the light comes in colored and slow. Up in the organ loft [[bray|a man in a clerical collar]] is sorting sheet music into piles only he understands."),
   { when: NF("met_bray"), say: "bray", text: "\"Ah! The slip! Bray, Lorcan Bray. The Reverend, if you like titles; I don't mind either way. Come and meet the beast.\"" },
-  MET("bray", "Reverend Lorcan Bray"),
+  MET("bray", "Rev. Lorcan Bray"),
   { set: { job_bel_ok: 0 } },
   { when: (s) => J.n(s, "bellows") > 0, jump: "play" },
   N("Behind the organ case is a narrow cupboard with a great leather bellows in it, a wooden pedal the size of a door, and a lead weight hanging on a string beside three chalk marks."),
