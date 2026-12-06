@@ -1,4 +1,4 @@
-<script>/* 60-rally.js */
+<script>/* 97-rally.js */
 // ERSTSEMESTER-RALLYE („Town Rally“, Tag 2 ab 16:00, Port Mulligan) — KERN. Spielgestalter 6.12.2026 (Planung im Gespräch):
 //   · Alte Stadttradition: Die First-Years werden zu Teams GELOST (alle Kragenfarben gemischt) und sammeln Murmeln aus Lavaglas an
 //     Stationen in der Stadt. Ein POOL von zehn Stationen, FÜNF beliebige reichen. Wer an einer Station nie weiterkommt, nimmt eine andere.
@@ -15,8 +15,8 @@
 //     (RL.TOKENS). Ausgegeben werden sie EINMAL: bei der Fischauktion um 18:00 (Station „auction“, festes Ereignis, eine Chance).
 //   · FINALE: Team-Gauntlet am Market Square, sobald fünf Murmeln da sind (Ereignis rl_finale_call). Alle drei des Teams spielen je
 //     gegen einen Gegner; Ashton und Victoria haben VORGEGEBENE Ergebnisse, nur Rowans Partien zählen für die Wertung.
-// DATEIEN: 60-rally.js (dieser Kern: Zustand, Uhr, Timer, Murmeln, Münzen, Kartenwahl, Deck, Laufzettel, Tafel, Anzeige, Ereignisse),
-//   60a…60h (Stationen), 60t (Teams auf der Karte, Start, Finale, Siegerehrung). Schnittstelle: STORY.rally (unten, „API“).
+// DATEIEN: 97-rally.js (dieser Kern: Zustand, Uhr, Timer, Murmeln, Münzen, Kartenwahl, Deck, Laufzettel, Tafel, Anzeige, Ereignisse),
+//   97a…97k (Stationen), 97t (Teams auf der Karte, Start, Finale, Siegerehrung). Schnittstelle: STORY.rally (unten, „API“).
 // SPIELSTAND: s.rally = { phase: ""|"on"|"auction"|"finale"|"done", ms, m: { station: Reihenfolge }, tok, st: { station: {…} },
 //   owned: { Karte: { common: n } }, deck, found: { id: 1 }, pen, fin: [], offer: [], log: [] }.
 (function (world, scene) {
@@ -48,9 +48,9 @@ RL.TEAMS = {
   rana:    { members: ["rana", "viktor", "mikoto"], rally: 181, fin: 2, m: [0, 1, 2, 2, 3, 3, 4, 5] },
 };
 RL.RIVALS = ["inya", "gideon", "magnus", "georgie", "jessica"];
-// Teamnamen auf der Tafel: Nachnamen erst, wenn Rowan die Leute kennt; sonst „Team <Vorname des Kapitäns>“ (setzt 60t ggf. neu)
+// Teamnamen auf der Tafel: Nachnamen erst, wenn Rowan die Leute kennt; sonst „Team <Vorname des Kapitäns>“ (setzt 97t ggf. neu)
 
-// Startdeck (Platzhalter, bis die gemessenen Rallye-Decks feststehen; 60t/Deck-Datei überschreibt RL.BASE): drei Heroes mit
+// Startdeck (Platzhalter, bis die gemessenen Rallye-Decks feststehen; 97t/Deck-Datei überschreibt RL.BASE): drei Heroes mit
 // Summoning Magic, generische Schadens-Creatures, keine Playsets guter Karten.
 RL.BASE = RL.BASE || { id: "rally", name: "Town Rally", heroes: ["Sett, the Adept of Necromancy", "Barker, the Monster Tamer", "Orthos, the Loyal Guard Dog"],
   main: { "Summoning Magic": 12, "Haressassin": 2, "Mr. Jiggles": 2, "Field Cannon": 1, "Cannon Tower": 1, "3-Headed Giant": 1 }, potions: {} };
@@ -186,7 +186,7 @@ RL.edit = async () => {
   clockOn = was;
 };
 RL.EDIT = { fx: "rl:edit" };
-// Nach der Rallye: Deck und Karten gehören Rowan (zweites Deck), Münzen verfallen (60t tauscht Reste vorher ein)
+// Nach der Rallye: Deck und Karten gehören Rowan (zweites Deck), Münzen verfallen (97t tauscht Reste vorher ein)
 RL.keep = (s) => { const r = st(s);
   s.owned = s.owned || {}; s.collection = s.collection || {};
   for (const [n, byR] of Object.entries(r.owned || {})) { const k = byR.common || 0; if (!k) continue; const o = (s.owned[n] = s.owned[n] || {}); o.common = (o.common || 0) + k; s.collection[n] = (s.collection[n] || 0) + k; }
