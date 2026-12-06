@@ -846,6 +846,8 @@ async function initMap(){
     let world = await fetch('assets/map/world.json').then(r => { if (!r.ok) throw new Error('world.json ' + r.status); return r.json(); });
     if (window.CalderaIsland) world = CalderaIsland.patch(world);
     if (window.CalderaIsland && CalderaIsland.ship) world = await CalderaIsland.ship(world, 'assets/map/');
+    // weitere Änderungen der Weltdaten vor dem Start der Engine (z. B. die Stempel-Häuschen des Inselpasses, 96-travel.js): (D) => D
+    for (const fn of (window.ppWorldPatches || [])) { try { world = fn(world) || world; } catch (e) { console.warn('world patch', e); } }
     CMAP = await window.CalderaMap.create({ stage: $('mapRoot'), base: 'assets/map/', world, hero: blankSprite('#e8c170'), minimap: false, german: false,
       look: window.CalderaIsland ? Object.entries(CalderaIsland.LOOK).map(([k, v]) => [new RegExp('^' + k), v]) : [],
       canAct: () => view === 'map' && !busy && !introHold && $('overlay').hidden,

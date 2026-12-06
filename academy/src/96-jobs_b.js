@@ -1,10 +1,14 @@
 <script>/* 96-jobs_b.js */
 // JOBS AM SCHWARZEN BRETT, Teil 2: Sonderjobs aus der Rückmeldung des Spielgestalters (6.12.2026), Stadt-Jobs und rote Zettel.
 // System und Campus-Jobs: 96-jobs.js (STORY.jobs). Diese Datei lädt danach (Unterstrich sortiert nach dem Punkt).
+// EINMAL-REGEL (Kopf von 96-jobs.js): Aufträge sind nach dem Erledigen für immer weg. Wöchentlich wieder hängen nur die echten
+// Schichten dieser Datei (shift: true, auf dem Zettel „SHIFT · …“): bellows, nets, parcels, draft_floor, pawn_sort. Sie zahlen jedes
+// Mal SC, die Karte nur beim ersten Mal (J.PAY; Lohnzeilen über J.PAYLINE). Einmalig: mill_part, scarecrows, nesting, lost_deck,
+// enzo_wet; rote Lesezettel (red_cat, red_survey) hängen nur in ihrem Zeitfenster.
 //
 // GRÜNE ZETTEL (Stadt; hängen am Campus-Brett und am Aushang auf dem Markt):
 //   bellows      Orgelbalg treten, während Pfarrer Bray übt. St. Brannoc's (Stelle vor der Kirchentür church_hill 40/23), Mi & Sa
-//                17–19 Uhr, 15 SC, wöchentlich. Drei Strophen nach dem Bleigewicht (zu tief → kräftiger, zu hoch → nachlassen, Mitte →
+//                17–19 Uhr, 15 SC, wöchentliche SCHICHT. Drei Strophen nach dem Bleigewicht (zu tief → kräftiger, zu hoch → nachlassen, Mitte →
 //                Takt halten); Register tragen aufgeklebte Pixel-Parties-Karten. Nach der DRITTEN Schicht: Flag tower_key und Gegenstand
 //                „Bell Tower Key“ (Turmblick/Fernrohr baut Agent „Kirche“).
 //   nets         Netze flicken mit den Kalloway-Schwestern auf dem Net Green (fishers_row 31/33), Di/Do/Sa 07–09 Uhr (vor dem Kai), 15 SC,
@@ -57,7 +61,7 @@ for (const [k, nm] of Object.entries({ bray: "Reverend Bray", ansel: "Ansel", vi
 const DAY = IN("07:00", "19:00");
 
 // ═══════════════ Orgelbalg (Pfarrer Bray) ═══════════════
-J.add({ id: "bellows", color: "green", title: "ORGAN BELLOWS · ST. BRANNOC'S", by: "bray", pay: 15, repeat: true,
+J.add({ id: "bellows", color: "green", title: "ORGAN BELLOWS · ST. BRANNOC'S", by: "bray", pay: 15, shift: true,
   place: "St. Brannoc's Church, Church Hill", hours: "Wed & Sat, 5–7 PM",
   slip: "ORGAN BELLOWS · ST. BRANNOC'S · WED & SAT, 5 TO 7, WHILE I PRACTICE · THE BLOWER IS DEAD, LONG LIVE THE BLOWER · STRONG LEGS AND A SENSE OF RHYTHM · 15 SC · REV. L. BRAY. In the corner, a very small organ pipe with a sad face.",
   cards: ["Hymn of Rebirth", "Healing Melody", "Harpyformer Choir", "Prayer", "Storm Piano", "Thunder Trumpet", "Rain Viola", "Classical Harpyformer"],
@@ -111,12 +115,12 @@ scene("job_bellows", { steps: [
   NOTE("bray", "Gave you the key to the bell tower of St. Brannoc's after three evenings on the organ bellows."),
   AFF1("bray", "earned the tower key"),
   { label: "pay" },
-  SAY("bray", "\"Fifteen, from the organ fund, which is a biscuit tin. And from the card box in the vestry, one of the spares the children didn't want. I'm told it's good. I'm told everything is good.\""),
+  ...J.PAYLINE("bellows", "bray", "\"Fifteen, from the organ fund, which is a biscuit tin. And from the card box in the vestry, one of the spares the children didn't want. I'm told it's good. I'm told everything is good.\"", "\"Fifteen, from the organ fund, which is a biscuit tin. The spares in the vestry box are the children's now; you've had yours. Same time Saturday?\""),
   ...J.PAY("bellows")
 ] });
 
 // ═══════════════ Netze flicken (Kalloway-Schwestern) ═══════════════
-J.add({ id: "nets", color: "green", title: "NETS TO MEND · THE NET GREEN", by: "constance", pay: 15, repeat: true,
+J.add({ id: "nets", color: "green", title: "NETS TO MEND · THE NET GREEN", by: "constance", pay: 15, shift: true,
   place: "The Net Green, Fishermen's Row", hours: "Tue, Thu & Sat, 7–9 AM",
   slip: "NETS TO MEND · THE NET GREEN, FISHERMEN'S ROW · TUE, THU & SAT, 7 TO 9, BEFORE THE QUAY · NO EXPERIENCE NEEDED, EXPERIENCE PROVIDED · 15 SC · THE KALLOWAYS. Three different hands have corrected the time, and all three corrections say the same thing.",
   cards: ["Capture Net", "Spider Silk Bridge", "Crimson Web", "Baby Spider", "Cute Spider", "Teal Fishing Rod", "Angler Angel", "Crying Seagulls"],
@@ -155,8 +159,10 @@ scene("job_nets", { steps: [
   ]),
   { time: 115 },
   N("By nine o'clock your fingers are raw and the seine has no holes in it you could put a fist through."),
-  SAY("constance", "\"Fifteen. And from the bottom of the tackle box, something for your deck.\""),
-  SAY("bess", "\"It's a spider.\""), SAY("constance", "\"It is not a spider.\""),
+  { when: (s) => J.n(s, "nets") === 0, say: "constance", text: "\"Fifteen. And from the bottom of the tackle box, something for your deck.\"" },
+  { when: (s) => J.n(s, "nets") === 0, say: "bess", text: "\"It's a spider.\"" }, { when: (s) => J.n(s, "nets") === 0, say: "constance", text: "\"It is not a spider.\"" },
+  { when: (s) => J.n(s, "nets") > 0, say: "constance", text: "\"Fifteen. Same again Thursday.\"" },
+  { when: (s) => J.n(s, "nets") > 0, say: "bess", text: "\"Bring gloves. Or don't. It builds character.\"" },
   ...J.PAY("nets")
 ] });
 
@@ -383,7 +389,7 @@ const CONTENTS = ["a flat box that rattles like a deck in sleeves", "a padded en
   "a heavy box from a mainland card shop, taped like a safe", "a cardboard tube with a playmat in it, by the feel",
   "a soft parcel that is very definitely a sweater, with a card-shaped lump inside the sweater"];
 const parcelLabel = (id) => "a parcel for " + fullName(id) + ", " + CONTENTS[hash(id) % CONTENTS.length];
-J.add({ id: "parcels", color: "green", title: "PARCELS FOR THE LANES", by: "clementine", pay: 18, repeat: true, rush: true,
+J.add({ id: "parcels", color: "green", title: "PARCELS FOR THE LANES", by: "clementine", pay: 18, shift: true, rush: true,
   place: "The Post Office in the Old Lanes, then doors all over town", hours: "Mon–Fri 9 AM–4 PM, Sat 9 AM–noon",
   slip: "PARCELS FOR THE LANES · THREE A WEEK · DOORS, NOT DOORSTEPS, UNLESS NOBODY'S IN · 18 SC · C. ARBUCKLE, POST OFFICE. The handwriting is tiny and perfectly level, as if written with a ruler.",
   cards: ["Birthday Present", "Cool Presents", "Letter of Misinformations", "Wanted Poster", "Treasure Chest"],
@@ -417,14 +423,14 @@ scene("job_parcels_pick", { steps: [
   { time: 6 }
 ] }));
 scene("job_parcels_done", { steps: [
-  SAY("clementine", "\"All three? Under the mat where nobody answered?\" She looks at you over the scale. \"Good. Eighteen, and this; it came loose from a booster crate and nobody can say whose it was.\""),
+  ...J.PAYLINE("parcels", "clementine", "\"All three? Under the mat where nobody answered?\" She looks at you over the scale. \"Good. Eighteen, and this; it came loose from a booster crate and nobody can say whose it was.\"", "\"All three? Under the mat where nobody answered?\" She looks at you over the scale. \"Good. Eighteen. Same time next week, dear.\""),
   { run: (s) => { if (s.items) delete s.items["Post Parcels"]; } },
   { time: 5 },
   ...J.PAY("parcels")
 ] });
 
 // ═══════════════ Friday Night Draft: Helfer (Juno) ═══════════════
-J.add({ id: "draft_floor", color: "green", title: "FRIDAY NIGHT DRAFT · FLOOR HELPER", by: "juno", pay: 25, repeat: true,
+J.add({ id: "draft_floor", color: "green", title: "FRIDAY NIGHT DRAFT · FLOOR HELPER", by: "juno", pay: 25, shift: true,
   place: "The Sleeve & Binder, Main Street", hours: "Fridays, 6–9:30 PM",
   slip: "FRIDAY NIGHT DRAFT · FLOOR HELPER · PACKS OUT, PAIRINGS UP, DECK CHECKS, BROOM · YOU DO NOT PLAY · YOU DO NOT RULE · YOU FETCH ME · 25 SC · J. CASTELLANOS, JUDGE.",
   cards: ["Field Standard", "Guard Duty", "Wanted Poster", "Glimpse of the Future", "Trial of Knowledge", "Detection"],
@@ -445,12 +451,12 @@ scene("job_draft_floor", { steps: [
      SAY("juno", "\"Judging is ninety percent standing still in the right place. The other ten is being right. You're getting the ninety.\"")]
   ]),
   { time: 180 },
-  SAY("juno", "\"Twenty-five from the shop. And one from the prize support, because there's always one left over and the shop pretends not to notice.\""),
+  ...J.PAYLINE("draft_floor", "juno", "\"Twenty-five from the shop. And one from the prize support, because there's always one left over and the shop pretends not to notice.\"", "\"Twenty-five from the shop. Prize support goes to players, not helpers. Once was a gift; twice would be a habit.\""),
   ...J.PAY("draft_floor")
 ] });
 
 // ═══════════════ Nachlass sortieren im Pfandhaus (der Proprietor) ═══════════════
-J.add({ id: "pawn_sort", color: "green", title: "CARDS TO SORT · SECOND DRAW", by: "proprietor", pay: 20, repeat: true,
+J.add({ id: "pawn_sort", color: "green", title: "CARDS TO SORT · SECOND DRAW", by: "proprietor", pay: 20, shift: true,
   place: "Second Draw Pawn & Loan, Main Street", hours: "Tue–Sat, 10 AM–4 PM",
   slip: "WANTED · A DISCREET PAIR OF HANDS TO SORT ESTATE CARDS BY SET AND CONDITION · 20 SC · INQUIRE WITHIN. Typed, on a card that has been cut from something better.",
   cards: ["Treasure Chest", "Play Money", "Mimic", "Golden Vermin", "Black Marketeer", "Market Crash"],
@@ -473,7 +479,7 @@ scene("job_pawn_sort", { steps: [
      ] }]
   ]),
   { time: 180 },
-  SAY("proprietor", "\"Twenty Smug Coins.\" He counts them out in two neat stacks. \"And a card from the 'loved' pile. It has been loved. It can be loved some more.\""),
+  ...J.PAYLINE("pawn_sort", "proprietor", "\"Twenty Smug Coins.\" He counts them out in two neat stacks. \"And a card from the 'loved' pile. It has been loved. It can be loved some more.\"", "\"Twenty Smug Coins.\" He counts them out in two neat stacks. \"The 'loved' pile stays with me this time. It is in no hurry.\""),
   ...J.PAY("pawn_sort")
 ] });
 

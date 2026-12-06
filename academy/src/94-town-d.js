@@ -78,9 +78,13 @@ TALK("rosalind", {
         O("\"I'll do a shift tonight.\"", [
           N("Two hours of plates. Fergus calls every guest 'my friend'. A scout with a clipboard tips you in bottle caps. A sponsor asks what deck you play and doesn't listen. You don't drop anything."),
           Ro("\"Nothing dropped. Correct change at every table.\" She counts out your wages, twice. \"Twelve. Next week, if you like.\""),
-          { coins: 12 }, { run: (s) => { s.vars.t8_waiter_week = WEEK(s); } }, { flag: "t8_waiter_once" },
+          { coins: 12 },
+          // Einmal-Regel (96-jobs.js): Kellnern ist eine echte Schicht, wöchentlich; die Karte gibt es nur beim ersten Mal.
+          { when: NF("t8_waiter_once"), say: "rosalind", text: "\"And this. A guest paid for his pudding with it in 1998 and never came back for his change.\"" },
+          { when: NF("t8_waiter_once"), cards: () => [[STORY.reward.one(["Waitress", "Barkeeper", "Grand Feast", "Beer", "Tea", "Juice"]), 1, STORY.reward.roll("JOB")]], from: "rosalind" },
+          { run: (s) => { s.vars.t8_waiter_week = WEEK(s); } }, { flag: "t8_waiter_once" },
           LEARN("fergus_4", "rosalind_2", "rosalind_like_2"), AFF("rosalind", 1, "Worked a shift"), AFF("fergus", 1, "Worked a shift")], { time: 120, when: (s) => s.minutes <= 1200 }),
-        O("\"Maybe another week.\"", [Ro("\"The plates will wait. Fergus won't.\"")])] }], { repeat: true, noEcho: true, hint: "Work", time: 2, when: (s) => (s.vars || {}).t8_waiter_week !== WEEK(s) }),
+        O("\"Maybe another week.\"", [Ro("\"The plates will wait. Fergus won't.\"")])] }], { repeat: true, noEcho: true, hint: "Shift", time: 2, when: (s) => (s.vars || {}).t8_waiter_week !== WEEK(s) }),
     TOPIC("ros_stair", "\"Your stair really does lean.\"", [
       Ro("\"It's always leaned. It's character.\" She corrects a figure in the ledger. \"Fergus says it's 'a bit wonky'. It is fourteen degrees. I measured.\""),
       LEARN("rosalind_habit")]),
