@@ -34,7 +34,7 @@ R.has = (s, id) => !!(s && s.recipes && s.recipes[id] != null);
 R.given = (s, id) => !!(s && s.recipesGiven && s.recipesGiven[id] != null);
 R.fresh = (s) => Object.keys((s && s.recipes) || {}).filter(id => LIST[id] && !R.given(s, id) && !LIST[id].own);
 R.count = (s) => Object.keys((s && s.recipes) || {}).filter(id => LIST[id]).length;
-const toastNew = (id) => { try { if (typeof toast === "function" && LIST[id]) toast("", "New recipe", LIST[id].name); if (typeof sfx === "function") sfx("learn", .45); } catch (e) {} };
+const toastNew = (id) => { try { if (typeof toast === "function" && LIST[id]) toast("", "New recipe", LIST[id].name); if (typeof sfx === "function") sfx("ping", .45); } catch (e) {} };
 R.take = (s, id) => { if (!LIST[id] || R.has(s, id)) return false; s.recipes = s.recipes || {}; s.recipes[id] = s.day || 1; toastNew(id); return true; };
 R.give = (id) => ({ run: (s) => { R.take(s, id); } });
 

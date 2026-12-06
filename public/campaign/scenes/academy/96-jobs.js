@@ -16,17 +16,29 @@ const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLEN
 //   → Farbe wählen → Zettel lesen → „Tear off a tab“ (= Job angenommen; steht dann in Pockets › Jobs mit Ort, Zeit, Lohn, Stand)
 //   → am Einsatzort erscheint während der Arbeitszeit eine Stelle (blinkendes Karo) → Szene mit Zeitkosten → Lohn: SC + IMMER
 //   mindestens eine thematische Karte (STORY.reward.card, 95-rewards.js) + ggf. Zuneigung/Flags.
-//   Wiederholbare Jobs (repeat) hängen jeden Montag neu; ein abgerissener Abschnitt gilt sieben Tage. Einmalige Jobs bleiben bis erledigt.
+//   EINMAL-REGEL (Spielgestalter 6.12.2026: „einmal erledigte Stadt-Quests nicht wiederholen … deutlich tieferer Fundus an Quests“):
+//   Jeder Auftrag und jede Miniquest ist nach dem Erledigen FÜR IMMER weg (J.posted: !J.isDone). Mehrteilige Aufträge (Stufen über
+//   J.STAGE, z. B. Mühlenteil, Vogelscheuchen) bleiben in Rowans Tasche, bis sie abgeschlossen sind, und sind dann ebenfalls weg.
+//   AUSNAHME NUR ECHTE BEZAHLTE ARBEITSSCHICHTEN (shift: true; repeat ist gleichbedeutend und wird zu shift): Thekendienst, Gläser
+//   spülen, Pakete austragen, Orgelbalg, Netze, Campus-Schichten aus curriculum.JOBS … Sie hängen jeden Montag neu (ein abgerissener
+//   Abschnitt gilt sieben Tage), stehen auf dem Zettel und in Pockets sichtbar als „SHIFT · …“ und zahlen jedes Mal SC — die Karte
+//   und alle give-Extras aber NUR bei der ersten Erledigung (J.PAY: J.n(s, id) war 0 vor dem Abschluss). Szenen sagen ihre Lohnzeile
+//   über J.PAYLINE(id, sprecher, ersteZeile, spätereZeile), damit ab der zweiten Schicht keine Karte versprochen wird.
+//   Schichten (Stand Runde 7): kitchen, card_shop, grounds, bar, spa, lifeguard, stream_crew, playtest, ferry, orderly (diese Datei),
+//   bellows, nets, parcels, draft_floor, pawn_sort (96-jobs_b.js). Außerhalb des Bretts: Kellnern bei Rosalind (94-town-d.js, ros_work)
+//   und der Kartenclub bei Dorrit (96-church.js, tut_session) folgen derselben Regel (Karte nur beim ersten Mal).
+//   Neue Einmal-Aufträge: 96-jobs_b.js (Sonderjobs), 96-jobs_c.js (Stadt, Präfix c_), 96-jobs_d.js (Hafen/Außenkarten, Präfix d_).
 //   „First come, first paid“ (Tavita): Zettel mit rush verschwinden ab Donnerstag manchmal (alle Abschnitte weg, deterministisch je Woche).
 //
 // API (andere Dateien dürfen Jobs ergänzen; Aufruf beim Laden):
 //   STORY.jobs.add({ id, color: "yellow"|"green"|"red", title, slip, by, place, hours, pay, cards: [Kartennamen], table: "JOB", give: [R.give-Einträge],
-//     repeat, rush, from, until, need(s), needText, up(s), site: [{ map, tx, ty, lid?, label, when(s), scene, stage? }] | sites(s),
+//     shift (= repeat; nur echte Schichten, siehe EINMAL-REGEL), rush, from, until, need(s), needText, up(s), site: [{ map, tx, ty, lid?, label, when(s), scene, stage? }] | sites(s),
 //     scene, board: "campus"|"town"|"both", read (nur lesbar), readScene (eigene Szene statt Zettel), onRead, status(s),
 //     activeIf(s), doneIf(s) })
 //     · site[i].stage: Stelle nur in dieser Stufe (J.stage); site[i].scene sonst job.scene. sites(s) liefert Stellen zur Laufzeit.
 //     · Lädt eine Datei VOR dieser: (STORY.jobsQ = STORY.jobsQ || []).push(spec) — wird hier nachgetragen.
-//   Schritte für Szenen: STORY.jobs.PAY(id, o) (Liste: erledigt + SC + Karte; o.pay, o.cards, o.table, o.extra), STORY.jobs.STAGE(id, n),
+//   Schritte für Szenen: STORY.jobs.PAY(id, o) (Liste: erledigt + SC + Karte + give; o.pay, o.cards, o.table, o.give, o.extra; bei shift Karte
+//     und give nur beim ersten Mal), J.PAYLINE(id, sprecher, erste, spätere) (Lohnzeile je nach erster/späterer Schicht), STORY.jobs.STAGE(id, n),
 //     STORY.jobs.TAKE(id) (Job ohne Brett geben). Lesen: J.n(s, id) erledigt-Zahl, J.stage(s, id), J.active(s, id), J.isDone(s, id).
 //   FERNHANDEL-HAKEN (Agent „Post“): STORY.jobs.board.extra.push((s, where) => [ { id, title, text, color?, steps? | scene?, hint? } ])
 //     where = "campus" | "town". Die Angebote erscheinen am Brett in der eigenen Gruppe „Trade offers“ (Zettel in Weiß, wenn keine
@@ -83,15 +95,23 @@ const BOARD_OF = { yellow: "campus", green: "both", red: "both" };
 J.add = (spec) => {
   if (!spec || !spec.id) return null;
   const j = Object.assign({ color: "yellow", pay: 0, cards: [], table: "JOB", from: 2, repeat: false, site: [] }, spec);
+  j.shift = j.repeat = !!(j.shift || j.repeat);                         // EINMAL-REGEL: nur Schichten kommen wieder
   j.board = j.board || BOARD_OF[j.color] || "both";
   if (!DEF[j.id]) ORDER.push(j.id);
   DEF[j.id] = j; return j;
 };
 // Schritte für Szenen
-J.PAY = (id, o) => { o = o || {}; const j = DEF[id] || {}; const pay = o.pay != null ? o.pay : j.pay;
+// Schicht: Karte und give nur bei der ersten Erledigung (nach J.finish ist J.n dann 1); Einmal-Aufträge zahlen ohnehin nur einmal.
+const FIRSTPAY = (id) => (s) => { const j = DEF[id] || {}; return !j.shift || J.n(s, id) <= 1; };
+const gate = (st, f) => Object.assign({}, st, { when: st.when ? (s) => f(s) && !!st.when(s) : f });
+J.PAY = (id, o) => { o = o || {}; const j = DEF[id] || {}; const pay = o.pay != null ? o.pay : j.pay; const first = FIRSTPAY(id);
   return [{ run: (s) => J.finish(s, id) }, ...(pay ? [{ coins: pay }] : []),
-    STORY.reward.card(o.cards || j.cards, { table: o.table || j.table || "JOB", from: o.from || j.by }),
-    ...((o.give || j.give) ? STORY.reward.give(o.give || j.give, { from: o.from || j.by }) : []), ...(o.extra || [])]; };   // give: weitere Belohnungen (95-rewards.js R.give)
+    gate(STORY.reward.card(o.cards || j.cards, { table: o.table || j.table || "JOB", from: o.from || j.by }), first),
+    ...((o.give || j.give) ? STORY.reward.give(o.give || j.give, { from: o.from || j.by }).map(st => gate(st, first)) : []), ...(o.extra || [])]; };   // give: weitere Belohnungen (95-rewards.js R.give)
+// Lohnzeile vor J.PAY: erste Erledigung (mit Karte) oder spätere Schicht (nur SC)
+J.PAYLINE = (id, who, first, again) => [
+  { when: (s) => J.n(s, id) === 0, say: who, alias: ALIAS(who), text: first },
+  { when: (s) => J.n(s, id) > 0, say: who, alias: ALIAS(who), text: again }];
 J.STAGE = (id, n) => ({ run: (s) => J.setStage(s, id, n) });
 J.TAKE = (id) => ({ run: (s) => J.take(s, id) });
 
@@ -116,7 +136,8 @@ const COLORS = [
   ["red", "The red slips", "somebody's in trouble"],
 ];
 const SC = (n) => n + " SC";
-const slipLine = (j) => j.title + (j.pay ? " · " + SC(j.pay) : "");
+const slipLine = (j) => (j.shift ? "SHIFT · " : "") + j.title + (j.pay ? " · " + SC(j.pay) : "");
+const SHIFT_NOTE = "Stamped across the top in red: SHIFT · WEEKLY. Paid every time you work it; the card that comes with it is a one-off, for your first shift.";
 const need = (j) => (s) => okFn(j.need, s, true);
 // Einen Zettel lesen und abreißen
 const readSlip = (j, back) => {
@@ -130,6 +151,7 @@ const readSlip = (j, back) => {
   ];
   return { text: slipLine(j), hint: j.color.charAt(0).toUpperCase() + j.color.slice(1), steps: [
     N(typeof j.slip === "function" ? j.slip : (j.slip || j.title)),
+    ...(j.shift ? [N(SHIFT_NOTE)] : []),
     ...(j.read ? [{ flag: "job_" + j.id + "_read" }, ...(j.onRead || [])] : []),
     { when: (s) => !j.read && J.gone(s, j), text: "Every tab has been torn off already. Somebody was up earlier than me." },
     { when: (s) => !j.read && !J.gone(s, j) && !need(j)(s), text: j.needText || "It isn't a job I could do yet." },
@@ -226,12 +248,12 @@ window.PPJobs = {
     for (const j of act) {
       let st = ""; try { st = j.status ? j.status(s) : ""; } catch (e) {}
       const t = J.takenOn(s, j.id), left = j.repeat && t != null ? 7 - (s.day - t) : null;
-      h += '<div class="pk-det" style="display:block">' + chip(j.color) + '<b>' + esc_(j.title) + '</b>' + (j.pay ? ' <span style="color:var(--gold)">· ' + j.pay + ' SC</span>' : '') +
+      h += '<div class="pk-det" style="display:block">' + chip(j.color) + '<b>' + (j.shift ? 'SHIFT · ' : '') + esc_(j.title) + '</b>' + (j.pay ? ' <span style="color:var(--gold)">· ' + j.pay + ' SC</span>' : '') +
         '<br>' + esc_(j.place) + ' · ' + esc_(j.hours) + (j.by ? '<br><span class="note">Posted by ' + esc_(nameOf(j.by)) + '</span>' : '') +
         (st ? '<br><i>' + esc_(st) + '</i>' : '') + (left != null ? '<br><span class="note">This week\'s tab: ' + (left <= 1 ? 'last day' : left + ' days left') + '</span>' : '') + '</div>';
     }
     const done = ORDER.map(id => DEF[id]).filter(j => !j.read && J.n(s, j.id) > 0);
-    if (done.length) h += '<div class="hh">DONE SO FAR</div>' + done.map(j => '<div class="pk-row"><span class="n">' + J.n(s, j.id) + '</span>' + chip(j.color) + '<span>' + esc_(j.title) + '</span></div>').join('');
+    if (done.length) h += '<div class="hh">DONE SO FAR</div>' + done.map(j => '<div class="pk-row"><span class="n">' + J.n(s, j.id) + '</span>' + chip(j.color) + '<span>' + (j.shift ? 'SHIFT · ' : '') + esc_(j.title) + '</span></div>').join('');
     return h;
   }
 };
@@ -264,7 +286,7 @@ J.VARS = VARS;
 const AFF1 = (id, why) => AFF(id, 1, why);
 
 // 1 · Küche bei Mama Odalys
-J.add({ id: "kitchen", color: "yellow", title: "KITCHEN SHIFT AT MAMA'S", by: "odalys", pay: 20, repeat: true, rush: true,
+J.add({ id: "kitchen", color: "yellow", title: "KITCHEN SHIFT AT MAMA'S", by: "odalys", pay: 20, shift: true, rush: true,
   place: "Mama's kitchen, Bungalow 1 on the Commons row", hours: "mornings 6:30–9:30 or evenings 5–8 PM",
   slip: "KITCHEN HANDS WANTED · BREAKFAST OR SUPPER · TURN UP BEFORE THE MEAL, NOT DURING IT · 20 SC AND A PLATE · COMMONS ONLY. Underneath, in another hand: \"she means it about the plate.\"",
   cards: ["Grand Feast", "Tea", "Coffee", "Juice", "Cute Cheese", "Golden Apple", "Festive Werz"],
@@ -298,12 +320,12 @@ scene("job_kitchen", { steps: [
   ]),
   { time: 150 },
   N("By the end of it your hands smell of garlic and your apron has a history. Mama fills a plate for you and stands over you until it is empty."),
-  SAY("odalys", "\"Twenty, like the slip says. And this. Somebody left it on a tray; somebody can come and ask for it.\""),
+  ...J.PAYLINE("kitchen", "odalys", "\"Twenty, like the slip says. And this. Somebody left it on a tray; somebody can come and ask for it.\"", "\"Twenty, like the slip says. And the plate. The plate is the real wages, mijo.\""),
   ...J.PAY("kitchen")
 ] });
 
 // 2 · Ladenhilfe im Sleeve & Binder (Dex)
-J.add({ id: "card_shop", color: "green", title: "COUNTER & BULK SORTING · THE SLEEVE & BINDER", by: "dex", pay: 25, repeat: true, rush: true,
+J.add({ id: "card_shop", color: "green", title: "COUNTER & BULK SORTING · THE SLEEVE & BINDER", by: "dex", pay: 25, shift: true, rush: true,
   place: "The Sleeve & Binder, Main Street", hours: "Tue–Sun, 2–8 PM",
   slip: "COUNTER & BULK SORTING · 10,000 COMMONS INTO LONG BOXES · PRICE GUN PROVIDED · 25 SC · TUE–SUN AFTERNOONS · ASK DEX. Somebody has drawn a tiny skull next to \"10,000\".",
   need: OR(F("met_dex"), F("met_mika")), needText: "Under the price: MUST HAVE BEEN IN THE SHOP AT LEAST ONCE. I've never been introduced to anyone behind that counter.",
@@ -330,12 +352,12 @@ scene("job_card_shop", { steps: [
      ] }]
   ]),
   { time: 180 },
-  SAY("dex", "\"Twenty-five.\" He counts it once. \"And something from the gold tray. Don't tell Mika I let you pick.\""),
+  ...J.PAYLINE("card_shop", "dex", "\"Twenty-five.\" He counts it once. \"And something from the gold tray. Don't tell Mika I let you pick.\"", "\"Twenty-five.\" He counts it once. \"Same time next week, if the boxes haven't eaten you.\""),
   ...J.PAY("card_shop", { from: "dex" })
 ] });
 
 // 3 · Grounds mit Mr. Grieve (Silas)
-J.add({ id: "grounds", color: "yellow", title: "GROUNDS · RAKE, POT, CARRY", by: "silas", pay: 18, repeat: true,
+J.add({ id: "grounds", color: "yellow", title: "GROUNDS · RAKE, POT, CARRY", by: "silas", pay: 18, shift: true,
   place: "The Greenhouse, East Campus", hours: "mornings and afternoons, 8 AM–5 PM",
   slip: "GROUNDS · RAKE PATHS, POT SEEDLINGS, CARRY THE OIL CAN · 18 SC · ASK AT THE GREENHOUSE · S.G. In square, careful pencil capitals, with a small drawing of a rake that is better than it needs to be.",
   cards: ["Paraseed Greenhouse", "Paraseed", "Jungle Wall", "Gravedigger's Shovel", "Excavator Bucket", "Arcane Lamp"],
@@ -367,12 +389,12 @@ scene("job_grounds", { steps: [
   N("You carry the oil can along the fence line behind him while he checks every post by hand. He finds a loose one and gives it to you to mend."),
   { label: "end" },
   { time: 150 },
-  SAY("silas", "\"Eighteen.\" He counts the coins out of a tobacco tin. Then, from under a seed tray, a card that hasn't been cut in half. \"Spare.\""),
+  ...J.PAYLINE("grounds", "silas", "\"Eighteen.\" He counts the coins out of a tobacco tin. Then, from under a seed tray, a card that hasn't been cut in half. \"Spare.\"", "\"Eighteen.\" He counts the coins out of a tobacco tin. \"Same again next week.\""),
   ...J.PAY("grounds")
 ] });
 
 // 4 · Gläser spülen in The Mulligan (Josie)
-J.add({ id: "bar", color: "green", title: "GLASS-WASHING · THE MULLIGAN", by: "josie", pay: 22, repeat: true,
+J.add({ id: "bar", color: "green", title: "GLASS-WASHING · THE MULLIGAN", by: "josie", pay: 22, shift: true,
   place: "The Mulligan, on the harbor", hours: "evenings 6–10 PM, not Tuesdays",
   slip: "GLASS-WASHING · EVENINGS · BARRELS SOMETIMES · KEEP QUIET · 22 SC · NO STUDENTS WHO WANT TO BE BARTENDERS · J.H.",
   need: F("met_josie"), needText: "Small print: ASK JOSIE FIRST. I've never even said hello to the woman behind that bar.",
@@ -394,12 +416,12 @@ scene("job_bar", { steps: [
      SAY("josie", "\"Took you long enough.\" She's almost smiling. \"Most people come up with the blue one.\"")]
   ]),
   { time: 180 },
-  SAY("josie", "\"Twenty-two.\" A pause, and a card turned face down on the bar. \"Somebody paid their tab with this. They won't be back for it.\""),
+  ...J.PAYLINE("bar", "josie", "\"Twenty-two.\" A pause, and a card turned face down on the bar. \"Somebody paid their tab with this. They won't be back for it.\"", "\"Twenty-two.\" She slides it across without looking up. \"You heard nothing. Good.\""),
   ...J.PAY("bar")
 ] });
 
 // 5 · Handtücher im Campus Spa (Selene)
-J.add({ id: "spa", color: "yellow", title: "TOWEL ATTENDANT · CAMPUS SPA", by: "selene", pay: 16, repeat: true,
+J.add({ id: "spa", color: "yellow", title: "TOWEL ATTENDANT · CAMPUS SPA", by: "selene", pay: 16, shift: true,
   place: "The Campus Spa, South-West Campus", hours: "afternoons and evenings, 2–9 PM",
   slip: "TOWEL ATTENDANT · FOLD, SCRUB, TOP UP THE CEDAR BUCKETS · 16 SC · AFTERNOONS & EVENINGS · S.V. The slip smells, very faintly, of cedar.",
   cards: ["Cloud Pillow", "Meditation", "Heal", "Regeneration", "Healing Melody", "Barrier of Faith"],
@@ -420,12 +442,12 @@ scene("job_spa", { steps: [
      SAY("selene", "\"Everybody shuffles. The good ones shuffle so you can't tell where they were.\" She smooths the rabbit flat. \"Like this.\"")]
   ]),
   { time: 150 },
-  SAY("selene", "\"Sixteen. And a little something for your deck, because you didn't talk to the guests.\""),
+  ...J.PAYLINE("spa", "selene", "\"Sixteen. And a little something for your deck, because you didn't talk to the guests.\"", "\"Sixteen. The towels thank you, cariño. They are the only ones who will.\""),
   ...J.PAY("spa")
 ] });
 
 // 6 · Rettungsschwimmer-Hilfe im Pool (Sunny)
-J.add({ id: "lifeguard", color: "yellow", title: "ASSISTANT LIFEGUARD · THE POOL", by: "sunny", pay: 18, repeat: true,
+J.add({ id: "lifeguard", color: "yellow", title: "ASSISTANT LIFEGUARD · THE POOL", by: "sunny", pay: 18, shift: true,
   place: "The Pool, South-West Campus", hours: "weekends 11 AM–6 PM, weekdays at midday",
   slip: "ASSISTANT LIFEGUARD · SECOND UMBRELLA · WHISTLE PROVIDED · 18 SC · WEEKENDS + FREE MIDDAYS · SWIM TEST FIRST!!! · SUNNY. The exclamation marks are hearts.",
   cards: ["Jump in the River", "Flooding", "Divine Gift of Rain", "Aquatic Shield", "Water Golem", "Muscle Training"],
@@ -453,12 +475,12 @@ scene("job_lifeguard", { steps: [
      SAY("sunny", "\"It's a sprinter. Fast off the blocks. You need one card that's a distance swimmer, for when the race goes long.\"")]
   ]),
   { time: 150 },
-  SAY("sunny", "\"Eighteen, and one from my spares box. It's waterproof! It isn't. Don't test that.\""),
+  ...J.PAYLINE("lifeguard", "sunny", "\"Eighteen, and one from my spares box. It's waterproof! It isn't. Don't test that.\"", "\"Eighteen! Nobody drowned! That's a perfect shift, that's literally the whole job!\""),
   ...J.PAY("lifeguard")
 ] });
 
 // 7 · Crew bei The Top Deck (Bex)
-J.add({ id: "stream_crew", color: "yellow", title: "CREW SHIFT · THE TOP DECK", by: "bex", pay: 25, repeat: true, rush: true,
+J.add({ id: "stream_crew", color: "yellow", title: "CREW SHIFT · THE TOP DECK", by: "bex", pay: 25, shift: true, rush: true,
   place: "The Broadcast Studio, East Campus", hours: "Tue & Fri, 6:30–9 PM",
   slip: "CREW!!! THE TOP DECK, LIVE TUE & FRI · CABLES, CAMERA, TAPE LOG · CAN YOU COIL A CABLE? YOU'RE HIRED · 25 SC · BEX. A drawing of a microphone with sunglasses.",
   cards: ["Live Show", "Performance", "Cute Camera", "Thunder Trumpet", "Glimpse of the Future", "Shooting Star"],
@@ -480,12 +502,12 @@ scene("job_stream_crew", { steps: [
      AFF1("bex", "logged the tapes")]
   ]),
   { time: 150 },
-  SAY("bex", "\"Twenty-five, plus a card from the giveaway pile, because we never actually do the giveaway.\""),
+  ...J.PAYLINE("stream_crew", "bex", "\"Twenty-five, plus a card from the giveaway pile, because we never actually do the giveaway.\"", "\"Twenty-five. Same time next broadcast. Bring your cable hands.\""),
   ...J.PAY("stream_crew")
 ] });
 
 // 8 · Testspielen im Design Lab (Wren)
-J.add({ id: "playtest", color: "yellow", title: "PLAYTESTERS · DESIGN LAB", by: "wren", pay: 12, repeat: true,
+J.add({ id: "playtest", color: "yellow", title: "PLAYTESTERS · DESIGN LAB", by: "wren", pay: 12, shift: true,
   place: "The Design Lab, East Campus", hours: "afternoons and evenings, 2–11 PM",
   slip: "PLAYTESTERS WANTED · PLAY UNFINISHED CARDS · SAY WHAT YOU DID, NOT WHAT YOU THINK · 12 SC + PROTOTYPES + NOODLES · W.I. Half of it is a sketch of a card with a question mark where the cost should be.",
   cards: ["Test Dummy", "Brilliant Idea", "Brainstorming", "Experimental Potion", "Masterpiece", "Lesson in the Arts"],
@@ -506,13 +528,14 @@ scene("job_playtest", { steps: [
      SAY("wren", "\"Is he cheating, or is the card?\" To the card, not to you. \"It's the card.\"")]
   ]),
   { time: 150 },
-  N("[[wren|The designer]] pays in coins, a cup of noodles from the lab kettle, and one of the cards from her proper deck, not a prototype, because she says testers should be paid in real things."),
+  { when: (s) => J.n(s, "playtest") === 0, text: "[[wren|The designer]] pays in coins, a cup of noodles from the lab kettle, and one of the cards from her proper deck, not a prototype, because she says testers should be paid in real things." },
+  { when: (s) => J.n(s, "playtest") > 0, text: "[[wren|The designer]] pays in coins and a cup of noodles from the lab kettle, and thanks you twice: once to you, once to the card." },
   { item: "Noodle Cup" },
   ...J.PAY("playtest")
 ] });
 
 // 9 · Fähre entladen (Captain Stroud)
-J.add({ id: "ferry", color: "yellow", title: "UNLOADING THE FERRY", by: "abel", pay: 30, repeat: true, rush: true,
+J.add({ id: "ferry", color: "yellow", title: "UNLOADING THE FERRY", by: "abel", pay: 30, shift: true, rush: true,
   place: "The Academy Ferry Dock", hours: "ferry mornings (Wed & Sat), 7–9:30 AM",
   slip: "UNLOADING THE FERRY · WED & SAT MORNINGS · CRATES, SACKS, LUGGAGE, MAIL · HEAVY · 30 SC · CAPT. A. STROUD. In the corner: \"I count heads. Be one of them.\"",
   cards: ["Treasure Chest", "Shipwrecked", "Smuggler's Pier", "Heavy Hit", "Crying Seagulls", "Strong Ox Headbutt"],
@@ -533,12 +556,12 @@ scene("job_ferry", { steps: [
      N("He does, on the way back.")]
   ]),
   { time: 150 },
-  SAY("abel", "\"Thirty, the best honest money on the island. And a card from the loose-card bucket; the mail always sheds a few, and nobody ever claims them.\""),
+  ...J.PAYLINE("ferry", "abel", "\"Thirty, the best honest money on the island. And a card from the loose-card bucket; the mail always sheds a few, and nobody ever claims them.\"", "\"Thirty, the best honest money on the island. Wednesday or Saturday, head number six. The ferry doesn't wait.\""),
   ...J.PAY("ferry")
 ] });
 
 // 10 · Freiwillige Hilfe in der Krankenstation (Nurse Moreau), ab Tag 41
-J.add({ id: "orderly", color: "yellow", title: "VOLUNTEER ORDERLY · THE INFIRMARY", by: "camille", pay: 15, repeat: true, from: 41,
+J.add({ id: "orderly", color: "yellow", title: "VOLUNTEER ORDERLY · THE INFIRMARY", by: "camille", pay: 15, shift: true, from: 41,
   place: "The Infirmary, South-West Campus", hours: "afternoons, evenings and nights, 2–11:30 PM",
   slip: "VOLUNTEER ORDERLY · SHEETS, TRAYS, SITTING WITH PEOPLE · QUIET AND KIND ONLY · 15 SC · NURSE C. MOREAU. The handwriting is neat and very tired.",
   need: F("met_camille"), needText: "At the bottom: PLEASE INTRODUCE YOURSELF AT THE DESK FIRST. Nurse Moreau doesn't know me yet.",
@@ -558,7 +581,7 @@ scene("job_orderly", { steps: [
      SAY("camille", "\"When did you last sleep properly?\" She asks it the way other people ask the time. \"Go home after this. That's an order from a nurse.\"")]
   ]),
   { time: 150 },
-  SAY("camille", "\"Fifteen. It pays badly; I'm sorry. And somebody left this on the windowsill when they were discharged. I think they meant it for whoever came next.\""),
+  ...J.PAYLINE("orderly", "camille", "\"Fifteen. It pays badly; I'm sorry. And somebody left this on the windowsill when they were discharged. I think they meant it for whoever came next.\"", "\"Fifteen. It pays badly; I'm sorry. Go home and sleep. That's an order from a nurse.\""),
   ...J.PAY("orderly")
 ] });
 
