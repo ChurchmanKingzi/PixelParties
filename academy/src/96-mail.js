@@ -11,7 +11,7 @@
 // PAKETE: Beim Aufwachen (Szene sleep, 45-days.js) würfelt STORY.post.roll(s) je neuem Tag ab Tag 3 mit 10 % ein Paket; es kommt mit
 // der nächsten Fähre. Inhalt: ein Zettel von Dee + eine Karte (60 %), ein Booster Pack (25 %) oder ein Sleeve, den Rowan noch nicht
 // hat (15 %, PPSleeveBox.give) + eine Kleinigkeit von zu Hause (Geschenk aus PPSPR.gifts 55 %, Trinket 35 %, Rezept 10 %).
-// Einzigartige Kleidung ist nur vorgemerkt (kein Kleidungssystem; Haken: STORY.clothes.give, falls es das einmal gibt).
+// Kleidung: clothes.js (STORY.clothes.give / STORY.reward.give([{ clothes }])); Pakete von zu Hause enthalten bisher keine.
 // Abholung: bei Cati, nur während ihrer Zeiten (91-ambient.js): Schalter im Campus Store (alles, was angekommen ist; Fährpost ab
 // 9:30), am Anleger früh an Fährtagen (nur Abgeben), sonntags am Hafen nur, wenn sie Rowan gut genug mag (Zuneigung ≥ 20).
 // Hinweis am Morgen: liegt angekommene Post schon seit gestern bereit, steckt ein Zettel von Cati unter der Tür.
@@ -158,7 +158,6 @@ function makeParcel(s) {
   const R = STORY.recipes, rec = ["dee_oat_biscuits", "dee_cinnamon_sweets"].find(id => !(R && R.has(s, id)) && !((s.post || {}).recipesSent || []).includes(id));
   if (r2 < 0.10 && rec) { e.recipe = rec; (ST(s).recipesSent = ST(s).recipesSent || []).push(rec); }
   else if (r2 < 0.45) e.thing = pick(HOME_TRINKETS); else e.thing = pick(HOME_GIFTS);
-  // Kleidung (vorgemerkt): if (STORY.clothes && STORY.clothes.give) … — noch kein Kleidungssystem.
   return e;
 }
 // Würfeln beim Aufwachen (je neuer Tag einmal; mehrere übersprungene Tage höchstens 7 Würfe)

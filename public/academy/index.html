@@ -68200,9 +68200,15 @@ const BUY = (text, price, steps, o) => O(text, [{ coins: -price }, ...(steps || 
 // bis dahin bezahlt die Academy die Ladenleute dafür, die First-Years bei Laune zu halten. Café, Gasthaus, Bar und Garküchen
 // bewirten weiter (Essen und Trinken gehört zum Bei-Laune-Halten). SHUT(key, text, steps): das Ersatzthema, solange zu ist.
 const SHOPS_OPEN = F("town_shops_open");
+// Kleidung kaufen (clothes.js): WEAR(text, preis, id, name, steps) als Antwortoption — nur solange Rowan das Stück nicht hat und genug
+// Smug Coins dabei sind. Gibt das Stück über STORY.clothes.give (fehlt clothes.js, wird es in s.vars.clothes_owed vorgemerkt).
+const WEAR_HAS = (s, id) => !!(s.clothes && s.clothes.own && s.clothes.own[id] != null) || ((s.vars || {}).clothes_owed || []).indexOf(id) >= 0;
+const WEAR = (text, price, id, name, steps) => O(text, [{ coins: -price },
+  { run: (s) => { const C = STORY.clothes; if (C && C.give) C.give(id, s); else { const L = (s.vars.clothes_owed = s.vars.clothes_owed || []); if (L.indexOf(id) < 0) L.push(id); } } },
+  ...(steps || []), { text: "(" + name + ". It is in your Pockets, under Clothes.)" }], { when: (s) => !WEAR_HAS(s, id) && (s.coins || 0) >= price });
 const SHUT = (key, text, steps) => TOPIC(key, text, steps, { repeat: true, when: (s) => !SHOPS_OPEN(s), hint: "Shop", noEcho: true, time: 1 });
 const SC = (n) => WORDS(n) + " Smug Coin" + (n === 1 ? "" : "s");
-Object.assign(T, { OUTSIDE, ON, F, NF, ME, AFFD, HAS, GET, TAKE, O, UP, DOWN, TOPIC, TALK, GIFT, CARDS, DUEL, SMALL, BUY, SC, PUT, SHOPS_OPEN, SHUT });
+Object.assign(T, { OUTSIDE, ON, F, NF, ME, AFFD, HAS, GET, TAKE, O, UP, DOWN, TOPIC, TALK, GIFT, CARDS, DUEL, SMALL, BUY, SC, PUT, SHOPS_OPEN, SHUT, WEAR, WEAR_HAS });
 
 })(defineWorld, defineScene);
 </script>
@@ -68220,7 +68226,7 @@ Object.assign(T, { OUTSIDE, ON, F, NF, ME, AFFD, HAS, GET, TAKE, O, UP, DOWN, TO
 //   Bram: das Brot auf der Hafenbank („Bench Loaf“) → Old Tamsin (94-town-c.js); Coconut Rolls für die Ruiz-Zwillinge.
 (function (world, scene) {
 const T = STORY.town8;
-const { F, NF, ME, O, UP, DOWN, TOPIC, TALK, GIFT, CARDS, DUEL, SMALL, BUY, HAS, GET, TAKE, AFFD, DOW, SAT, SUN, FRI, SHOPS_OPEN, SHUT } = T;
+const { F, NF, ME, O, UP, DOWN, TOPIC, TALK, GIFT, CARDS, DUEL, SMALL, BUY, HAS, GET, TAKE, AFFD, DOW, SAT, SUN, FRI, SHOPS_OPEN, SHUT, WEAR, WEAR_HAS } = T;
 const say = (id) => (text, o) => Object.assign({ say: id, text }, o || {});
 const N = (text, o) => Object.assign({ text }, o || {});
 const AFF_ = (id, n) => (s) => AFFD(s, id) >= n;
@@ -68417,6 +68423,15 @@ TALK("aurele", {
       { choice: [
         O("\"What's wrong with a good logo?\"", [A("\"A logo is a sentence somebody else wrote on your chest.\" Cold. \"You may leave.\" You may not, apparently; he keeps pinning."), LEARN("aurele_dislike_1"), DOWN("aurele", "Defended logos")]),
         O("\"I'd rather wear color than somebody's name.\"", [A("\"...Yes.\" The pause before it is long, and approving. \"Beige is loud. It shouts that you are afraid.\""), LEARN("aurele_like_2"), UP("aurele", "Chose color over logos")])] }]),
+    // Kleidung (clothes.js): die Stange mit fertiger Ware
+    TOPIC("aurele_rail", "Look at the rail of ready-to-wear.", [
+      A("\"Ready-to-wear.\" He says it the way other people say 'fast food'. \"Still: nothing on that rail was cut in a hurry. Touch. Do not pull.\""),
+      { choice: [
+        WEAR("The Breton shirt, navy stripes on white. (18 Smug Coins)", 18, "breton_shirt", "Breton shirt", [A("\"Twenty-one stripes. Counted. A sailor could find you in fog.\"")]),
+        WEAR("The green cardigan. (22 Smug Coins)", 22, "green_cardigan", "Green cardigan", [A("\"Green. Good. You were wearing gray like an apology.\"")]),
+        WEAR("The long wool scarf, rust red. (12 Smug Coins)", 12, "wool_scarf", "Wool scarf", [A("\"Twice around. Not once. Once is for people waiting for a bus.\"")]),
+        O("\"Just looking.\"", [A("\"Look with your shoulders back. Then it counts.\"")])] }],
+      { repeat: true, hint: "Shop", noEcho: true, time: 3, when: (s) => SHOPS_OPEN(s) && ["breton_shirt", "green_cardigan", "wool_scarf"].some(id => !WEAR_HAS(s, id)) }),
     TOPIC("aurele_laurent", "\"Do you dress anyone from the Academy?\"", [
       A("\"Ms. Laurent buys gloves. She has the best posture on this island, and she knows it, and she is right to know it.\""),
       LEARN("aurele_4", "aurele_like_3"),
@@ -68473,6 +68488,14 @@ TALK("tinka", {
       { choice: [
         O("\"Fine. Make it loud. Surprise me.\"", [K("\"NOW we're talking.\" She writes something on her arm in pen. \"Red. Safety pins. You'll hate it for a week and then you'll love it forever.\""), UP("tinka", "Let her make it loud")]),
         O("\"Maybe I'll just look.\"", [K("\"Looking's free. Touching's free. Saying 'normal' costs you.\"")])] }]),
+    // Kleidung (clothes.js): Tinkas Hutständer (nicht freitags in der Arcade)
+    TOPIC("tinka_stands", "Look at the hats on Tinka's stands.", [
+      K("\"Hats! Mine. All of them. The ones with feathers are his.\" Pop. \"Try anything. Breathe on nothing.\""),
+      { choice: [
+        WEAR("A red knitted beanie with a white bobble. (10 Smug Coins)", 10, "beanie", "Red beanie", [K("\"RED. Yes. Now people can find you in a crowd, which is the whole point of people.\"")]),
+        WEAR("A pale blue bucket hat. (14 Smug Coins)", 14, "bucket_hat", "Bucket hat", [K("\"A hat for people who've given up, nicely. I respect it. I'd never wear it.\"")]),
+        O("\"Nothing today.\"", [K("\"Your head's going to get cold out of spite.\"")])] }],
+      { repeat: true, hint: "Shop", noEcho: true, time: 3, when: (s) => SHOPS_OPEN(s) && s.location !== "arcade" && ["beanie", "bucket_hat"].some(id => !WEAR_HAS(s, id)) }),
     TOPIC("tinka_deck", "\"Do you play?\"", [
       K("\"Safety Pins! Homemade aggro. Cheap Attacks, Glass Swords, Spiky Armor. I attack every turn and I never count what's coming back.\""),
       K("\"Fridays I'm at the arcade. If anyone tells me to slow down, I speed up out of spite.\""),
@@ -68552,6 +68575,17 @@ TALK("proprietor", {
     SHUT("prop_shut", "Look through the trays of single cards.", [
       N("A green baize cloth lies over the trays. On it, a typed card: NOT FOR SALE TO ACADEMY STUDENTS UNTIL THE HUNT IS CONCLUDED."),
       P("\"The Academy pays this whole street to keep its first-years amused. Amusement, young man, is a full-time occupation.\" The loupe turns your way. \"When your hunt is over, I'll sell to you. Until then, I am merely charming.\"")]),
+    // Kleidung (clothes.js): der Garderobenständer an der Tür und die Schale an der Kasse
+    TOPIC("prop_rack", "Look at the coat rack by the door.", [
+      P("\"Coats nobody came back for. Hats from the same people. Spectacles from cleverer ones.\" The loupe turns your way. \"Each one has a story. The stories are free. The coats are not.\""),
+      { choice: [
+        WEAR("The faded denim jacket. (16 Smug Coins)", 16, "denim_jacket", "Denim jacket", [P("\"A guitarist's, once. He played on my step. I charged him for the noise. He paid in jacket.\"")]),
+        WEAR("The yellow oilskin coat. (20 Smug Coins)", 20, "oilskin_coat", "Oilskin coat", [P("\"From a trawlerman who retired to somewhere dry. He said he never wanted to see yellow again.\"")]),
+        WEAR("A yellow sou'wester. (9 Smug Coins)", 9, "souwester", "Sou'wester", [P("\"It goes with the coat. Everything goes with the coat. That is the problem with the coat.\"")]),
+        WEAR("Dark sunglasses from the tray by the till. (7 Smug Coins)", 7, "sunglasses", "Sunglasses", [P("\"A sailor's. Scratched on the left. Most sailors are.\"")]),
+        WEAR("Pink party shades from the tray by the till. (5 Smug Coins)", 5, "party_shades", "Party shades", [P("\"Pawned on a Sunday morning. Nobody has ever pawned anything on a Sunday morning that they wanted back.\"")]),
+        O("\"Just browsing.\"", [P("\"Browse with your eyes. The rack is older than you.\"")])] }],
+      { repeat: true, hint: "Shop", noEcho: true, time: 3, when: (s) => SHOPS_OPEN(s) && ["denim_jacket", "oilskin_coat", "souwester", "sunglasses", "party_shades"].some(id => !WEAR_HAS(s, id)) }),
     TOPIC("prop_name", "\"Go on. What's your real name?\"", [
       P("\"People have offered me money for a guess. I don't take guesses.\" He sets the watch down. \"Questions about names are the only thing in this shop that isn't for sale.\""),
       LEARN("proprietor_dislike_2"), DOWN("proprietor", "Pressed him for his name")]),
@@ -71239,8 +71273,8 @@ const R = STORY.reward = {
 //   { item: "Name", n }                    Gegenstand, Geschenk oder Trinket (alles liegt in s.items; Name exakt wie in den Sprite-Dateien)
 //   { sleeve: <id> | [ids] | "random" }    Sleeve (window.PPSleeveBox; schon vorhandene werden übersprungen, notfalls ein anderer)
 //   { recipe: <id> }                       Rezept (95-recipes.js: STORY.recipes.take)
-//   { clothes: <id>, name }                Kleidungsstück: gibt es noch nicht als System — wird in s.vars.clothes_owed vorgemerkt und
-//                                          über STORY.clothes.give ausgegeben, sobald es das gibt (Hattie: Hut für die Vogelscheuchen).
+//   { clothes: <id>, name }                Kleidungsstück (clothes.js: STORY.clothes.give; id aus dessen Katalog CAT). Fehlt das System
+//                                          (Artefakt ohne clothes.js), wird es in s.vars.clothes_owed vorgemerkt und später übernommen.
 const PK = () => (typeof window !== "undefined" && window.PPCards) || null;
 const packName = (kind, from) => { const C = PK(); if (!C) return "Booster Pack"; let p = null;
   if (kind === "signature" && C.packFor) p = C.packFor(from); else if (kind && kind !== "random" && C.PACKS) p = C.PACKS.find(x => x.id === kind) || null;
@@ -71265,7 +71299,7 @@ R.give = (list, o) => { o = o || {}; const out = [];
     if (e.recipe) out.push({ run: (s) => { const Rc = STORY.recipes; if (Rc && Rc.take) Rc.take(s, e.recipe); } });
     if (e.clothes) out.push({ run: (s) => { const C = STORY.clothes; if (C && C.give) { try { C.give(e.clothes); return; } catch (err) {} }
         const L = (s.vars.clothes_owed = s.vars.clothes_owed || []); if (L.indexOf(e.clothes) < 0) L.push(e.clothes); } },
-      { text: "(" + (e.name || "A piece of clothing") + ". You will be able to wear it once you have somewhere to keep clothes.)" });
+      { text: "(" + (e.name || "A piece of clothing") + ". It is in your Pockets, under Clothes. Put it on whenever you like.)" });
   }
   return out; };
 if (typeof window !== "undefined" && window.addEventListener) window.addEventListener("load", () => { try { window.PPCards && window.PPCards.load(); } catch (e) {} });
@@ -72889,6 +72923,15 @@ TALK("hattie", {
       Hh("\"Hard winters, I put the bacon rind out for them. Before anyone's up.\" She shuts the book. \"Thirty years of war. Best friends I've got. Don't you DARE tell anyone.\""),
       LEARN("hattie_secret", "hattie_x_crow_names"), AFF("hattie", 3, "Guessed about the crows and kept it quiet"), NOTE("hattie", "Has named every crow on the farm; the list is in the back of her egg book.")],
       { noEcho: false, when: (s) => AFFD(s, "hattie") >= 6 && !!(s.flags || {}).t8_hattie_crows }),
+    // Der versprochene Strohhut (Auftrag scarecrows, 96-jobs_b.js): „when the straw's ready“ = frühestens drei Tage danach
+    TOPIC("hattie_hat", "\"Is the straw ready yet?\"", [
+      Hh("\"Is the straw ready, he asks. As if I'd forget.\" She disappears into the barn and comes back with a hat held out in both hands like a cake."),
+      N("A wide straw hat, braided tight and even, with a green band the color of her boots."),
+      Hh("\"Keeps the sun off and the crows guessing. Now put it on and stand up straight, and if anybody asks, it's a Tuttle.\""),
+      ...STORY.reward.give([{ clothes: "hattie_hat", name: "A Tuttle straw hat, braided by Hattie" }]),
+      AFF("hattie", 2, "Wore the hat she braided"),
+      NOTE("hattie", "Braided you a straw hat from this summer's straw, as promised.")],
+      { when: (s) => !!(s.flags || {}).hattie_hat_owed && s.day >= ((s.vars || {}).hattie_hat_day || 0) + 3 }),
     TOPIC("hattie_deck", "\"Do you play, Mrs. Tuttle?\"", [
       Hh("\"Hattie. Do I play! Crows, cows and a garden gnome, and every one of them has a job. Crow Patrol. I cheer for all of them, even the ones that lose.\""),
       DECK("hattie"), LEARN("hattie_deck")]),
@@ -73529,7 +73572,8 @@ STORY.jobsQ = { push: (spec) => J.add(spec) };
 //                Tinka (Boutique-Tür town_north 46/15, Di–Sa 9–17; „Bundle of Offcuts“ ×2) und ein Frack beim Proprietor (Pfandhaus-
 //                Tür town_north 44/29, Di–Sa 10–17; „Moth-Eaten Tailcoat“, geliehen, weil die Läden noch nicht verkaufen), dann drei
 //                Scheuchen: fields 14/43, harbor_road 20/15, honey_hollow 50/43 (je ein Kleidungsstück, Stil nach einem Hero);
-//                Stufe 2: zurück zu Hattie → Flag hattie_hat_owed (exklusiver Hut, sobald es Kleidung als Belohnung gibt: VORGEMERKT).
+//                Stufe 2: zurück zu Hattie → Flag hattie_hat_owed (+ vars.hattie_hat_day); den Strohhut (clothes.js: hattie_hat) gibt es
+//                ab drei Tage später bei Hattie (Thema hattie_hat in 96-food.js).
 //   nesting      Brutzeit auf Sandpiper Spit bei Maud Pengelly (einmalig, 20 SC). Stufe 0: Maud am Netzgestell (spit 55/31, 7–18 Uhr);
 //                Stufe 1: vier Pfosten in der richtigen Reihenfolge (Möwenpfahl 10/29 → Steinmann 16/15 → Wrack 22/32 → Gezeitentümpel
 //                12/38), jeweils langsam oder schnell (schnell: ein Vogel fliegt auf); falscher Pfosten: Mauds Pfiff. vars job_rope_i,
@@ -73806,13 +73850,13 @@ scene("job_crows_done", { steps: [
   SAY("hattie", "\"Twenty coins. And a card; my grandchildren leave them on the kitchen table like crumbs. And you'll have a hat off me.\""),
   ME("\"A hat?\""),
   SAY("hattie", "\"A proper one. Braided from this summer's straw, when the straw's ready, and nobody else on this island will have one like it. You don't argue with a Tuttle about a hat.\""),
-  { flag: "hattie_hat_owed" },
+  { flag: "hattie_hat_owed" }, { run: (s) => { s.vars.hattie_hat_day = s.day; } },
   NOTE("hattie", "Owes you a hat: a straw one she braids herself, \"when the straw's ready\". Nobody else on the island will have one like it."),
   AFF1("hattie", "dressed her scarecrows"),
   { time: 15 },
   ...J.PAY("scarecrows")
 ] });
-// Hut als Belohnung: VORGEMERKT, sobald es Kleidung gibt (Flag hattie_hat_owed; Gegenstand und Abholszene fehlen noch).
+// Hut als Belohnung: Flag hattie_hat_owed; abholen bei Hattie (96-food.js, Thema hattie_hat), Kleidungsstück hattie_hat.
 
 // ═══════════════ Brutzeit auf Sandpiper Spit (Maud Pengelly) ═══════════════
 J.spitSay = J.spitSay || "\"Something new is nesting out here this year. Small, quick, and not in any book I own. I've seen it twice, at the very end of the day, out by the wreck. Nobody's written it down. Not even that loud girl from the Academy with the tally book.\"";
@@ -76886,7 +76930,7 @@ scene("mabon_yard", { steps: [
 // PAKETE: Beim Aufwachen (Szene sleep, 45-days.js) würfelt STORY.post.roll(s) je neuem Tag ab Tag 3 mit 10 % ein Paket; es kommt mit
 // der nächsten Fähre. Inhalt: ein Zettel von Dee + eine Karte (60 %), ein Booster Pack (25 %) oder ein Sleeve, den Rowan noch nicht
 // hat (15 %, PPSleeveBox.give) + eine Kleinigkeit von zu Hause (Geschenk aus PPSPR.gifts 55 %, Trinket 35 %, Rezept 10 %).
-// Einzigartige Kleidung ist nur vorgemerkt (kein Kleidungssystem; Haken: STORY.clothes.give, falls es das einmal gibt).
+// Kleidung: clothes.js (STORY.clothes.give / STORY.reward.give([{ clothes }])); Pakete von zu Hause enthalten bisher keine.
 // Abholung: bei Cati, nur während ihrer Zeiten (91-ambient.js): Schalter im Campus Store (alles, was angekommen ist; Fährpost ab
 // 9:30), am Anleger früh an Fährtagen (nur Abgeben), sonntags am Hafen nur, wenn sie Rowan gut genug mag (Zuneigung ≥ 20).
 // Hinweis am Morgen: liegt angekommene Post schon seit gestern bereit, steckt ein Zettel von Cati unter der Tür.
@@ -77033,7 +77077,6 @@ function makeParcel(s) {
   const R = STORY.recipes, rec = ["dee_oat_biscuits", "dee_cinnamon_sweets"].find(id => !(R && R.has(s, id)) && !((s.post || {}).recipesSent || []).includes(id));
   if (r2 < 0.10 && rec) { e.recipe = rec; (ST(s).recipesSent = ST(s).recipesSent || []).push(rec); }
   else if (r2 < 0.45) e.thing = pick(HOME_TRINKETS); else e.thing = pick(HOME_GIFTS);
-  // Kleidung (vorgemerkt): if (STORY.clothes && STORY.clothes.give) … — noch kein Kleidungssystem.
   return e;
 }
 // Würfeln beim Aufwachen (je neuer Tag einmal; mehrere übersprungene Tage höchstens 7 Würfe)
@@ -82050,6 +82093,7 @@ function askName(){
 <script src="game-bridge.js"></script>
 <script src="topbar-ui.js"></script>
 <script src="trinkets-ui.js"></script>
+<script src="clothes.js"></script>
 <script src="cardgift-ui.js"></script>
 <script src="weather.js"></script>
 <script src="sprites-pal.js"></script>

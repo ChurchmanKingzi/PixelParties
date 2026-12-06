@@ -28,7 +28,8 @@ const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLEN
 //                Tinka (Boutique-Tür town_north 46/15, Di–Sa 9–17; „Bundle of Offcuts“ ×2) und ein Frack beim Proprietor (Pfandhaus-
 //                Tür town_north 44/29, Di–Sa 10–17; „Moth-Eaten Tailcoat“, geliehen, weil die Läden noch nicht verkaufen), dann drei
 //                Scheuchen: fields 14/43, harbor_road 20/15, honey_hollow 50/43 (je ein Kleidungsstück, Stil nach einem Hero);
-//                Stufe 2: zurück zu Hattie → Flag hattie_hat_owed (exklusiver Hut, sobald es Kleidung als Belohnung gibt: VORGEMERKT).
+//                Stufe 2: zurück zu Hattie → Flag hattie_hat_owed (+ vars.hattie_hat_day); den Strohhut (clothes.js: hattie_hat) gibt es
+//                ab drei Tage später bei Hattie (Thema hattie_hat in 96-food.js).
 //   nesting      Brutzeit auf Sandpiper Spit bei Maud Pengelly (einmalig, 20 SC). Stufe 0: Maud am Netzgestell (spit 55/31, 7–18 Uhr);
 //                Stufe 1: vier Pfosten in der richtigen Reihenfolge (Möwenpfahl 10/29 → Steinmann 16/15 → Wrack 22/32 → Gezeitentümpel
 //                12/38), jeweils langsam oder schnell (schnell: ein Vogel fliegt auf); falscher Pfosten: Mauds Pfiff. vars job_rope_i,
@@ -305,13 +306,13 @@ scene("job_crows_done", { steps: [
   SAY("hattie", "\"Twenty coins. And a card; my grandchildren leave them on the kitchen table like crumbs. And you'll have a hat off me.\""),
   ME("\"A hat?\""),
   SAY("hattie", "\"A proper one. Braided from this summer's straw, when the straw's ready, and nobody else on this island will have one like it. You don't argue with a Tuttle about a hat.\""),
-  { flag: "hattie_hat_owed" },
+  { flag: "hattie_hat_owed" }, { run: (s) => { s.vars.hattie_hat_day = s.day; } },
   NOTE("hattie", "Owes you a hat: a straw one she braids herself, \"when the straw's ready\". Nobody else on the island will have one like it."),
   AFF1("hattie", "dressed her scarecrows"),
   { time: 15 },
   ...J.PAY("scarecrows")
 ] });
-// Hut als Belohnung: VORGEMERKT, sobald es Kleidung gibt (Flag hattie_hat_owed; Gegenstand und Abholszene fehlen noch).
+// Hut als Belohnung: Flag hattie_hat_owed; abholen bei Hattie (96-food.js, Thema hattie_hat), Kleidungsstück hattie_hat.
 
 // ═══════════════ Brutzeit auf Sandpiper Spit (Maud Pengelly) ═══════════════
 J.spitSay = J.spitSay || "\"Something new is nesting out here this year. Small, quick, and not in any book I own. I've seen it twice, at the very end of the day, out by the wreck. Nobody's written it down. Not even that loud girl from the Academy with the tally book.\"";

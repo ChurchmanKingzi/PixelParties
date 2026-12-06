@@ -1,0 +1,104 @@
+{
+ "name": "rowan_clothes",
+ "sheet": "rowan_clothes.png",
+ "body": 0,
+ "frameWidth": 18,
+ "frameHeight": 35,
+ "headroom": 4,
+ "frames": 8,
+ "directions": [
+  "S",
+  "SE",
+  "E",
+  "NE",
+  "N",
+  "NW",
+  "W",
+  "SW"
+ ],
+ "slots": [
+  "top",
+  "neck",
+  "face",
+  "head"
+ ],
+ "items": {
+  "tee": {
+   "row": 1,
+   "slot": "top"
+  },
+  "academy_jacket": {
+   "row": 2,
+   "slot": "top"
+  },
+  "tinka_pin_jacket": {
+   "row": 3,
+   "slot": "top"
+  },
+  "ilse_smock": {
+   "row": 4,
+   "slot": "top"
+  },
+  "kalloway_gansey": {
+   "row": 5,
+   "slot": "top"
+  },
+  "denim_jacket": {
+   "row": 6,
+   "slot": "top"
+  },
+  "oilskin_coat": {
+   "row": 7,
+   "slot": "top"
+  },
+  "breton_shirt": {
+   "row": 8,
+   "slot": "top"
+  },
+  "green_cardigan": {
+   "row": 9,
+   "slot": "top"
+  },
+  "wilf_neckerchief": {
+   "row": 10,
+   "slot": "neck"
+  },
+  "aurele_scarf": {
+   "row": 11,
+   "slot": "neck"
+  },
+  "wool_scarf": {
+   "row": 12,
+   "slot": "neck"
+  },
+  "sunglasses": {
+   "row": 13,
+   "slot": "face"
+  },
+  "party_shades": {
+   "row": 14,
+   "slot": "face"
+  },
+  "beanie": {
+   "row": 15,
+   "slot": "head"
+  },
+  "hattie_hat": {
+   "row": 16,
+   "slot": "head"
+  },
+  "bucket_hat": {
+   "row": 17,
+   "slot": "head"
+  },
+  "souwester": {
+   "row": 18,
+   "slot": "head"
+  },
+  "harbor_cup_cap": {
+   "row": 19,
+   "slot": "head"
+  }
+ },
+ "note": "Erzeugt von academy/tools/clothes.py — nicht von Hand ändern. Zeile 0 = Rowan ohne Oberteil, Zeile i = Kleidungsstück, 8 Ansichten wie im Charset; Figur im Overlay um headroom px nach unten versetzt (Platz für Hüte). Schichtfolge: body, top (Standard tee), neck, face, head."
+}

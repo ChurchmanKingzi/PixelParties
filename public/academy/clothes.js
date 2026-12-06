@@ -1,0 +1,174 @@
+// Kleidung (Spielgestalter 6.12.2026): Rowan sammelt Kleidungsstücke und Accessoires (Belohnungen von Aufträgen, Geschenke, Läden)
+// und trägt sie sichtbar auf der Karte — aus allen acht Blickrichtungen seines Charsets.
+// Läuft nach _tail.html und profile-ui.js (nutzt S, STORY, $, esc, sfx, mutate, save, CMAP).
+//
+// Grafik: public/academy/assets/charsets/rowan_clothes.png + .json, erzeugt von academy/tools/clothes.py (nie von Hand ändern).
+//   Zeile 0 = Rowan ohne Oberteil, danach je Kleidungsstück eine Zeile mit 8 Ansichten (S SE E NE N NW W SW) à 18×35,
+//   die Figur 4 px tiefer (Platz für Hüte). Zusammengesetzt: body, top, neck, face, head. Ein neues Kleidungsstück braucht
+//   einen Eintrag in tools/clothes.py (Zeichnung/Farben) UND hier im Katalog CAT (Name, Text, Herkunft).
+// Spielstand: S.clothes = { own: { id: Tag }, wear: { top, neck, face, head }, nu: { id: 1 } (noch nicht angesehen), jk: 1 (Jacke
+//   nach der Ausgabe einmal angezogen) }. Ohne Oberteil gibt es Rowan nicht: top fällt auf das graue T-Shirt (tee) zurück.
+// API (STORY.clothes = window.PPClothes):
+//   give(id, s?) → true, wenn neu (Belohnungen: STORY.reward.give([{ clothes: id, name }]) in 95-rewards.js ruft das auf)
+//   has(id), wear(id), off(slot), worn(slot), name(id), CAT, SLOTS
+//   sheet() → Leinwand des Charsets mit der aktuellen Kleidung (ppDirs = 8, ppFW = 18; für CMAP.setHero), null solange nicht geladen
+//   frame(dir, scale, ids?) → eine Ansicht als Leinwand (Avatar im Profil, Duell-Bild, Vorschau), key() → ändert sich mit dem Aussehen
+// Vormerkungen aus der Zeit vor dem System (s.vars.clothes_owed) und die Jacken-Ausgabe übernimmt sync() beim Neuzeichnen.
+(function () {
+  'use strict';
+  if (window.PPClothes || typeof STORY === 'undefined') return;
+  const SLOTS = ['top', 'neck', 'face', 'head'];
+  const SLOT_NAME = { top: 'Tops', neck: 'Around the neck', face: 'Eyes', head: 'Hats' };
+  // Katalog: slot, name, text (Beschreibung), from (woher, nur gezeigt, solange es fehlt), shop: true = in einem Laden zu kaufen
+  const CAT = {
+    tee: { slot: 'top', name: 'Gray T-shirt', text: 'The one you came in. Washed at Aunt Dee\'s laundromat so often it has gone soft as a towel.', from: 'You arrived in it.' },
+    academy_jacket: { slot: 'top', name: 'Competitive Play jacket', text: 'Red, gray collar, the Academy crest where a sponsor would go. Issued to the Commons on arrival.', from: 'Issued when you arrive at the Academy.' },
+    tinka_pin_jacket: { slot: 'top', name: 'Safety-pin jacket', text: 'Cut by Tinka from offcuts while you stood there. Black, loud, and held together by more pins than seams.', from: 'Somebody at Maison Topdeck might make you one, for a favor.' },
+    ilse_smock: { slot: 'top', name: 'Paint-flecked smock', text: 'Ilse\'s old painting smock. Every fleck of color is from a different picture.', from: 'A painter might part with it.' },
+    kalloway_gansey: { slot: 'top', name: 'Kalloway gansey', text: 'A fisherman\'s jumper, knitted in the island pattern. Each family on Kalloway has its own stitch.', from: 'Knitted on the island, for somebody who helped.' },
+    breton_shirt: { slot: 'top', name: 'Breton shirt', text: 'Navy stripes on white, short sleeves. Aurèle says the stripes are counted. You believe him.', from: 'On the rail at Maison Topdeck.', shop: true },
+    green_cardigan: { slot: 'top', name: 'Green cardigan', text: 'Soft, deep green, over a white T-shirt. "Not beige," says the label, in Aurèle\'s hand.', from: 'On the rail at Maison Topdeck.', shop: true },
+    denim_jacket: { slot: 'top', name: 'Denim jacket', text: 'Faded at the elbows by somebody else first. The Proprietor swears it once belonged to a guitarist.', from: 'On the coat rack at Second Draw Pawn & Loan.', shop: true },
+    oilskin_coat: { slot: 'top', name: 'Oilskin coat', text: 'Bright yellow and stiff as a sail. Rain runs off it as if it had somewhere better to be.', from: 'On the coat rack at Second Draw Pawn & Loan.', shop: true },
+    wilf_neckerchief: { slot: 'neck', name: 'Red neckerchief', text: 'A carter\'s neckerchief from Wilf, knotted the way they do it on the island roads.', from: 'A carter might give you one.' },
+    aurele_scarf: { slot: 'neck', name: 'Silk scarf', text: 'Cut by Aurèle himself, in teal with a gold edge. He tied it on you twice before he was satisfied.', from: 'Aurèle cuts these for very few people.' },
+    wool_scarf: { slot: 'neck', name: 'Wool scarf', text: 'Long, rust red, cream at the ends. Long enough to wrap twice when the wind comes off the sea.', from: 'On the rail at Maison Topdeck.', shop: true },
+    sunglasses: { slot: 'face', name: 'Sunglasses', text: 'Left behind by a sailor, says the Proprietor. Very dark. Very cool. Slightly scratched.', from: 'In the tray by the till at Second Draw Pawn & Loan.', shop: true },
+    party_shades: { slot: 'face', name: 'Party shades', text: 'Pink frames, pink lenses. Nobody has ever worn them quietly.', from: 'In the tray by the till at Second Draw Pawn & Loan.', shop: true },
+    hattie_hat: { slot: 'head', name: 'Tuttle straw hat', text: 'Braided by Hattie from this summer\'s straw, with a green band. Nobody else on the island has one like it.', from: 'A farmer owes somebody a hat.' },
+    harbor_cup_cap: { slot: 'head', name: 'Harbor Cup steward\'s cap', text: 'White top, navy band, a gold anchor on the front. Stewards of the Harbor Cup wear them on race day.', from: 'Given to people who help at the Harbor Cup.' },
+    beanie: { slot: 'head', name: 'Red beanie', text: 'Knitted by Tinka, with a white bobble. Loud enough to find you in a crowd.', from: 'On Tinka\'s hat stands at Maison Topdeck.', shop: true },
+    bucket_hat: { slot: 'head', name: 'Bucket hat', text: 'Pale blue, floppy, made for sun on the water. Tinka calls it "a hat for people who have given up, nicely".', from: 'On Tinka\'s hat stands at Maison Topdeck.', shop: true },
+    souwester: { slot: 'head', name: 'Sou\'wester', text: 'A fisherman\'s rain hat, long at the back so the rain runs off your collar, not down it.', from: 'On the coat rack at Second Draw Pawn & Loan.', shop: true },
+  };
+  const DEF = { top: 'tee' };
+
+  // ── Spielstand ──
+  const st = (s) => { s = s || S; if (!s) return null; const c = (s.clothes = s.clothes || {}); c.own = c.own || {}; c.wear = c.wear || {}; c.nu = c.nu || {}; if (c.own.tee == null) c.own.tee = 1; return c; };
+  const has = (id) => { const c = st(); return !!(c && c.own[id] != null); };
+  const worn = (slot) => { const c = st(); const id = c && c.wear[slot]; return id && c.own[id] != null && CAT[id] ? id : (DEF[slot] || null); };
+  const outfit = () => SLOTS.map(worn).filter(Boolean);
+  let ver = 0;
+  const changed = () => { ver++; try { if (window.PPHeroSync) window.PPHeroSync(); } catch (e) {} };
+  function give(id, s) {
+    const c = st(s); if (!c || !CAT[id]) return false;
+    if (c.own[id] != null) return false;
+    c.own[id] = (s || S).day || 1; c.nu[id] = 1; changed(); return true;
+  }
+  function wear(id) {
+    const c = st(); if (!c || !CAT[id] || c.own[id] == null) return false;
+    c.wear[CAT[id].slot] = id; delete c.nu[id]; changed(); try { save(); } catch (e) {} return true;
+  }
+  function off(slot) { const c = st(); if (!c || slot === 'top') return false; delete c.wear[slot]; changed(); try { save(); } catch (e) {} return true; }
+  // Vormerkungen übernehmen, Jacke nach der Ausgabe einmal anziehen (danach entscheidet der Spieler)
+  const jacketIssued = (s) => !!(s && (s.flags.jacket_issued || (s.scenesDone && s.scenesDone.quad_jacket)));
+  function sync(s) {
+    s = s || S; if (!s || !s.flags) return; const c = st(s);
+    const owed = s.vars && s.vars.clothes_owed;
+    if (owed && owed.length) { for (const id of owed) give(id, s); delete s.vars.clothes_owed; }
+    if (jacketIssued(s) && !c.jk) { c.jk = 1; give('academy_jacket', s); c.wear.top = 'academy_jacket'; delete c.nu.academy_jacket; changed(); }
+  }
+
+  // ── Grafik ──
+  let atlas = null, meta = null;
+  const img = new Image();
+  img.onload = () => { atlas = img; ready(); };
+  img.src = 'assets/charsets/rowan_clothes.png';
+  try { fetch('assets/charsets/rowan_clothes.json').then(r => r.json()).then(j => { meta = j; ready(); }).catch(() => {}); } catch (e) {}
+  function ready() { if (atlas && meta) { cache.clear(); changed(); } }
+  const FW = () => meta.frameWidth, FH = () => meta.frameHeight;
+  const rowOf = (id) => id === 'body' ? meta.body : (meta.items[id] || {}).row;
+  // Zusammensetzen: body, dann die Kleidung in Schichtfolge; der Platz über dem Kopf (headroom) bleibt nur, wenn etwas hineinragt
+  const cache = new Map();
+  function compose(ids) {
+    const key = ids.join(','); if (cache.has(key)) return cache.get(key);
+    const fw = FW(), fh = FH(), c = document.createElement('canvas'); c.width = fw * 8; c.height = fh;
+    const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+    const order = ['body'].concat(SLOTS.map(sl => ids.find(id => CAT[id] && CAT[id].slot === sl)).filter(id => id && rowOf(id) != null));
+    for (const id of order) g.drawImage(atlas, 0, rowOf(id) * fh, fw * 8, fh, 0, 0, fw * 8, fh);
+    let top = 0; const d = g.getImageData(0, 0, c.width, meta.headroom).data;
+    scan: for (top = 0; top < meta.headroom; top++) for (let x = 0; x < c.width; x++) if (d[(top * c.width + x) * 4 + 3]) break scan;
+    let out = c;
+    if (top > 0) { out = document.createElement('canvas'); out.width = c.width; out.height = fh - top; const o = out.getContext('2d'); o.drawImage(c, 0, top, c.width, fh - top, 0, 0, c.width, fh - top); }
+    out.ppNative = true; out.ppDirs = 8; out.ppFW = fw;
+    cache.set(key, out); if (cache.size > 40) cache.delete(cache.keys().next().value);
+    return out;
+  }
+  const sheet = (ids) => (atlas && meta ? compose(ids || outfit()) : null);
+  // eine Ansicht, ganzzahlig vergrößert (Menü) oder in Pixelgröße
+  function frame(dir, scale, ids) {
+    const sh = sheet(ids); if (!sh) return null; scale = scale || 1;
+    const c = document.createElement('canvas'), w = sh.ppFW; c.width = w * scale; c.height = sh.height * scale;
+    const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(sh, ((dir | 0) & 7) * w, 0, w, sh.height, 0, 0, c.width, c.height);
+    if (scale === 1) c.ppNative = true;
+    return c;
+  }
+  const key = () => (atlas && meta ? 'c' : 'x') + ver + ':' + outfit().join(',');
+
+  const API = { CAT, SLOTS, give, has, wear, off, worn, outfit, sync, sheet, frame, key, name: (id) => (CAT[id] || {}).name || id, get ready() { return !!(atlas && meta); } };
+  window.PPClothes = STORY.clothes = API;
+
+  // ── Pockets › Clothes: die Garderobe ──
+  let dir = 0, pick = null;
+  const DIRN = ['front', 'front right', 'right', 'back right', 'back', 'back left', 'left', 'front left'];
+  const owned = () => Object.keys(CAT).filter(has);
+  function html() {
+    sync();
+    const c = st(), own = owned(), all = Object.keys(CAT);
+    let h = '<div class="cl-wrap"><div class="cl-stage"><canvas class="cl-big" data-cl-big="1"></canvas>'
+      + '<div class="cl-rot"><button data-cl-rot="-1" title="Turn left">&lt;</button><span>' + esc(DIRN[dir]) + '</span><button data-cl-rot="1" title="Turn right">&gt;</button></div></div><div class="cl-side">';
+    h += '<div class="note">Clothes you have collected: ' + own.length + ' / ' + all.length + '. Click to put something on; click a worn hat, scarf or pair of glasses again to take it off. You wear them on the map, too.</div>';
+    for (const sl of SLOTS) {
+      const ids = all.filter(id => CAT[id].slot === sl);
+      h += '<div class="hh">' + esc(SLOT_NAME[sl].toUpperCase()) + '</div><div class="cl-grid">';
+      for (const id of ids) {
+        const mine = has(id), on = worn(sl) === id;
+        h += '<button class="cl-t' + (mine ? '' : ' no') + (on ? ' on' : '') + (pick === id ? ' sel' : '') + '" data-cl="' + id + '" title="' + esc(mine ? CAT[id].name : '???') + '">'
+          + '<canvas data-cl-icon="' + id + '"></canvas>' + (mine && c.nu[id] ? '<i class="cl-new">NEW</i>' : '') + '</button>';
+      }
+      h += '</div>';
+    }
+    const x = pick && CAT[pick];
+    if (x) h += '<div class="pk-det cl-det"><div><b>' + esc(has(pick) ? x.name : '???') + '</b>' + (worn(x.slot) === pick ? ' <span class="note">(wearing)</span>' : '') + '<br>'
+      + esc(has(pick) ? x.text : 'Not yet yours. ' + (x.from || '')) + '</div></div>';
+    return h + '</div></div>';
+  }
+  // Vorschau-Bildchen eines Kleidungsstücks: Rowan von schräg vorn damit (fehlende: nur der Umriss in Schattenblau)
+  function icon(cv, id) {
+    const ids = outfit().filter(o => CAT[o].slot !== CAT[id].slot).concat(id), f = frame(1, 2, ids); if (!f) return;
+    cv.width = f.width; cv.height = f.height; const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(f, 0, 0);
+    if (!has(id)) { g.globalCompositeOperation = 'source-in'; g.fillStyle = '#3e3e51'; g.fillRect(0, 0, cv.width, cv.height); g.globalCompositeOperation = 'source-over'; }
+  }
+  function bind(o, redraw) {
+    const big = o.querySelector('[data-cl-big]');
+    if (big) { const f = frame(dir, 6); if (f) { big.width = f.width; big.height = f.height; const g = big.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(f, 0, 0); } }
+    o.querySelectorAll('[data-cl-icon]').forEach(cv => icon(cv, cv.dataset.clIcon));
+    o.querySelectorAll('[data-cl-rot]').forEach(b => b.onclick = () => { dir = (dir + Number(b.dataset.clRot) + 8) % 8; try { sfx('ui_click', .3); } catch (e) {} redraw(); });
+    o.querySelectorAll('[data-cl]').forEach(b => b.onclick = () => {
+      const id = b.dataset.cl, x = CAT[id]; pick = id;
+      if (has(id)) {
+        if (worn(x.slot) === id && x.slot !== 'top') off(x.slot); else wear(id);
+        try { sfx('booster_card_whoosh', .22); } catch (e) {}
+      } else { try { sfx('ui_cancel', .3); } catch (e) {} }
+      const c = st(); if (c) delete c.nu[id];
+      redraw();
+    });
+    // „NEW“ bleibt am Stück, bis man es anklickt oder anzieht
+  }
+  (window.PPPocketsExtra = window.PPPocketsExtra || []).push({ id: 'clothes', label: 'Clothes', count: () => owned().length, html, bind });
+  const css = document.createElement('style');
+  css.textContent = '.cl-wrap{display:flex;gap:16px;align-items:flex-start}.cl-stage{flex:0 0 auto;text-align:center}'
+    + '.cl-big{image-rendering:pixelated;display:block;background:#1a1a2e;box-shadow:0 0 0 2px #3e3e51;padding:8px;margin:0 auto}'
+    + '.cl-rot{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px}.cl-rot span{min-width:84px;font-size:13px;color:var(--dim)}'
+    + '.cl-side{flex:1 1 auto;min-width:0}.cl-grid{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}'
+    + '.cl-t{position:relative;padding:3px;line-height:0;background:#1a1a2e;box-shadow:0 0 0 2px #3e3e51}.cl-t canvas{image-rendering:pixelated;display:block}'
+    + '.cl-t.on{box-shadow:0 0 0 2px #fbc86a,0 0 0 4px #12101f}.cl-t.sel:not(.on){box-shadow:0 0 0 2px #9ba3ca}'
+    + '.cl-new{position:absolute;right:-4px;top:-6px;font-style:normal;font-size:10px;line-height:1;padding:2px 3px;background:#fbc86a;color:#12101f}'
+    + '@media (max-width:560px){.cl-wrap{flex-direction:column;align-items:stretch}}';
+  document.head.append(css);
+
+  // Spielstand nach dem Laden und nach jedem Schritt nachziehen (Vormerkungen, Jacke)
+  const baseRefresh = window.refresh;
+  if (typeof baseRefresh === 'function') window.refresh = function () { try { sync(); } catch (e) {} return baseRefresh.apply(this, arguments); };
+  try { sync(); } catch (e) {}
+})();
