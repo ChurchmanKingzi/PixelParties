@@ -229,7 +229,7 @@
     const rowsOf = D.terrains.map(n => D.rows[n]);
     const baseName = D.names.map(n => n.replace(DIRS, ''));
     // Lebendige Karte (map-anim.js): Uhrzeiger nach Spielzeit (opt.minutes), Rauch, Dampf, Kielwasser. Fehlt die Datei, bleibt alles still.
-    const AN = window.ppMapAnim ? window.ppMapAnim.create({ D, T, minutes: opt.minutes }) : null;
+    const AN = window.ppMapAnim ? window.ppMapAnim.create({ D, T, day: objects, minutes: opt.minutes }) : null;
     let animT = 0, roomDark = false;
     const placeOf = {};                                    // place id -> [map id, place]
     for (const id of Object.keys(D.maps)) for (const p of D.maps[id].places) if (!placeOf[p.id]) placeOf[p.id] = [id, p];

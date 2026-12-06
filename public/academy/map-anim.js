@@ -16,7 +16,7 @@
 // dem gerade gezeigten Chipset (ein Pixel des Sprites), passen also zu jeder Tageszeit.
 // Alles ist eine reine Funktion der Zeit (keine Partikel-Zustände): nichts flackert beim Neuzeichnen, nichts läuft weiter,
 // wenn die Karte nicht gezeichnet wird, und gezeichnet wird nur, was im Bildausschnitt liegt.
-// Ton: bewusst stumm. Rauch, Dampf und Kielwasser sind Dauer-Kulisse ohne Aufbruch/Aufprall (ein Dauerton je Quelle würde
+// Ton: bewusst stumm. Rauch, Dampf, Kielwasser, Flammenflackern und Wasserglitzern sind Dauer-Kulisse ohne Aufbruch/Aufprall (ein Dauerton je Quelle würde
 // Musik und Wetter überlagern). Die Uhr tickt nicht hörbar: der einzige passende Klang in public/sounds (doom_tick) ist ein
 // 0,6 s langer, tonaler Schlag — im Sekundentakt neben jeder Wanduhr würde er stören.
 // Anker: [dx, up] relativ zum Fußpunkt des Objekts (o[1], o[2]) — der ist in allen Tageszeit-Blättern derselbe, auch wenn der
@@ -73,7 +73,9 @@
     i_stove_nw: [['pipe', 2, 42]], i_stove_se: [['pipe', -3, 48]], i_stove_sw: [['pipe', 2, 48]], i_stove_w: [['pipe', 2, 43]],
     i_fire: [['hearth', 0, 16]], i_fire_se: [['hearth', 1, 25, 5]], i_fire_sw: [['hearth', -2, 25, 5]],
     i_tub: [['bath', -1, 18, 22, 4]], i_tub_n: [['bath', -1, 18, 20, 4]], i_tub_e: [['bath', 0, 27, 5, 20]], i_tub_w: [['bath', -1, 28, 5, 22]],
-    i_tub_ne: [['bath', 0, 27, 14, 12]], i_tub_nw: [['bath', 0, 27, 14, 12]], i_tub_se: [['bath', 0, 27, 14, 12]], i_tub_sw: [['bath', -1, 27, 14, 12]]
+    i_tub_ne: [['bath', 0, 27, 14, 12]], i_tub_nw: [['bath', 0, 27, 14, 12]], i_tub_se: [['bath', 0, 27, 14, 12]], i_tub_sw: [['bath', -1, 27, 14, 12]],
+    // Öfen und Räucherschrank der Inselerweiterung (Rohrmündung oben, gemessen an objects.png)
+    i_stovex_red: [['pipe', -1, 30]], i_stovex_slate: [['pipe', -1, 30]], i_stovex_white: [['pipe', -1, 30]], i_xpotbelly: [['pipe', 0, 30]], i_xsmoker: [['pipe', 0, 11, 14]]
   };
   // Schornsteine: Mitte der Kaminöffnung (automatisch gesucht: dunkles Feld in der grauen Kaminkappe), alle acht Richtungen
   'b_bar:27,108;b_bar_e:-8,163;b_bar_n:-29,96;b_bar_ne:-26,147;b_bar_nw:-15,108;b_bar_se:14,159;b_bar_sw:24,119;b_bar_w:7,107;b_cafeteria:51,108;b_cafeteria_e:-8,211;b_cafeteria_n:-53,96;b_cafeteria_ne:-43,181;b_cafeteria_nw:-32,108;b_cafeteria_se:31,193;b_cafeteria_sw:41,119;b_cafeteria_w:7,107;b_cottage:11,106;b_cottage_e:-8,129;b_cottage_n:-13,94;b_cottage_ne:-15,122;b_cottage_nw:-4,106;b_cottage_se:3,134;b_cottage_sw:13,116;b_cottage_w:7,105;b_inn:43,138;b_inn_e:-8,225;b_inn_n:-45,126;b_inn_ne:-37,200;b_inn_nw:-26,138;b_inn_se:25,211;b_inn_sw:36,148;b_inn_w:7,137;b_kitchen:28,110;b_kitchen_e:-8,165;b_kitchen_n:-28,98;b_kitchen_ne:-25,149;b_kitchen_nw:-15,110;b_kitchen_se:14,161;b_kitchen_sw:25,121;b_kitchen_w:7,109;b_spa:27,108;b_spa_e:-8,163;b_spa_n:-29,96;b_spa_ne:-26,147;b_spa_nw:-15,108;b_spa_se:14,159;b_spa_sw:24,119;b_spa_w:7,107;b_umbra:52,168;b_umbra_e:-8,271;b_umbra_n:-52,156;b_umbra_ne:-42,241;b_umbra_nw:-32,168;b_umbra_se:31,253;b_umbra_sw:42,179;b_umbra_w:7,167;b_workshop:28,112;b_workshop_e:-8,165;b_workshop_n:-28,98;b_workshop_ne:-25,149;b_workshop_nw:-15,110;b_workshop_se:14,161;b_workshop_sw:25,121;b_workshop_w:7,109;house0:11,106;house0_e:-8,129;house0_n:-13,94;house0_ne:-15,122;house0_nw:-4,106;house0_se:3,134;house0_sw:13,116;house0_w:7,105;house2:11,106;house2_e:-8,129;house2_n:-13,94;house2_ne:-15,122;house2_nw:-4,106;house2_se:3,134;house2_sw:13,116;house2_w:7,105;house4:11,106;house4_e:-8,129;house4_n:-13,94;house4_ne:-15,122;house4_nw:-4,106;house4_se:3,134;house4_sw:13,116;house4_w:7,105;works:81,182;works_e:-17,328;works_n:-83,150;works_ne:-70,282;works_nw:-47,167;works_se:46,306;works_sw:69,189;works_w:15,164'.split(';').forEach((e) => { const [n, v] = e.split(':'), [dx, up] = v.split(',').map(Number); EMIT[n] = [[n.indexOf('works') === 0 ? 'stack' : 'chimney', dx, up]]; });
@@ -383,10 +385,111 @@
     }
   }
 
+  // ───────── Flammen und Wasser in den Dingen ─────────
+  // Die Sprites tragen ihr Feuer und ihr Wasser als gemalte Pixel; welche das sind, steht in ihren Farben: Flammen in den
+  // Leuchtreihen lava/yellow (bleiben zu jeder Tageszeit gleich, phases.py), Wasser in sea/deep (glass nur in Becken).
+  // Die Reihen liefert world.json (fxCols, Tagblatt). Masken werden einmal am Tagblatt gemessen (relativ zum Fußpunkt,
+  // der in allen Blättern derselbe ist); die Farben fürs Wasser kommen aus dem gerade gezeigten Blatt (Dämmerung, Nacht,
+  // dunkler Raum), die Flammenfarben sind überall die des Tagblatts.
+  //   • offenes Feuer (Kamin, Lagerfeuer, Fackel, Kerzen, Esse): die Glut „steigt“ — ein Rauschfeld wandert nach oben und hebt
+  //     oder senkt jeden Flammenpixel um eine Stufe seiner Reihe; die Spitzen züngeln ein bis zwei Pixel höher oder ducken sich.
+  //   • Feuer hinter Ofentür oder Sichtfenster: dasselbe Flackern, ohne Züngeln (die Flamme bleibt hinter dem Rahmen).
+  //   • Gasflamme hinter Glas (Laterne, Gaslaterne): ruhig, zuckt nur selten um eine Stufe.
+  //   • Wasser in Trog, Wanne, Brunnen, Becken, Aquarium …: schräge Lichtbänder ziehen langsam über die Fläche, einzelne Pixel
+  //     glitzern auf; der Rand (jeder Pixel mit einem Nachbarn außerhalb des Wassers) bleibt, wie er gemalt ist.
+  // 12 Bilder/s fürs Feuer, 8 fürs Wasser; reine Funktion der Zeit; ganze Pixel, nur Farben aus dem Sprite und seiner Reihe.
+  const PX_OPEN = /^(bonfire|torch|i_torch|i_brazier|i_fire|i_candles|i_xcandelabra|i_xforge)/;
+  const PX_BOX = /^(i_stove|i_xkachel|i_xpotbelly|i_xsmoker)/;
+  const PX_GLOW = /^(i_xlantern|st_gaslamp)/;
+  const PX_WATER = /^(trough|pump|well$|i_tub|i_xtub|i_sink|i_xwashstand|i_xaquarium|i_xfont|i_xwaterbarrel|spring)/;
+  const pxKind = (n) => PX_OPEN.test(n) ? 'open' : PX_BOX.test(n) ? 'box' : PX_GLOW.test(n) ? 'glow' : PX_WATER.test(n) ? 'water' : null;
+  // Glut einer offenen Feuerstelle ohne eigene Quelle: Funken über der Flamme (Mitte und Breite der Maske)
+  const PX_EMBER = /^(i_firex|i_xforge)/;
+  const rgbKey = (r, g, b) => (r << 16) | (g << 8) | b;
+  const css = (k) => 'rgb(' + (k >> 16) + ',' + ((k >> 8) & 255) + ',' + (k & 255) + ')';
+  function rectPixels(img, x, y, w, h) {
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const cx = c.getContext('2d', { willReadFrequently: true }); cx.drawImage(img, x, y, w, h, 0, 0, w, h);
+    return cx.getImageData(0, 0, w, h).data;
+  }
+  // Maske am Tagblatt: [{ dx, up, r (Reihe), k (Stufe 0…3), in (Innenpixel), a1/a2 (darüber darf gezüngelt werden) }]
+  function pxMask(D, day, i, kind) {
+    const m = D.ometa[i], C = D.fxCols, map = new Map();
+    const rows = kind === 'water' ? (/^spring/.test(D.names[i]) ? ['glass'] : ['sea', 'deep']) : ['lava', 'yellow'];
+    rows.forEach((r, ri) => C[r].forEach((c, k) => map.set(rgbKey(c[0], c[1], c[2]), [ri, k])));
+    const px = rectPixels(day, m[0], m[1], m[2], m[3]), w = m[2], h = m[3];
+    const at = (x, y) => { if (x < 0 || y < 0 || x >= w || y >= h) return null; const o = (y * w + x) * 4; return px[o + 3] ? map.get(rgbKey(px[o], px[o + 1], px[o + 2])) || null : null; };
+    const dark = (x, y) => { if (x < 0 || y < 0 || x >= w || y >= h) return true; const o = (y * w + x) * 4; return !px[o + 3] || px[o] + px[o + 1] + px[o + 2] < 200; };
+    const list = [];
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const q = at(x, y); if (!q) continue;
+      const p = { dx: x - m[8], up: m[3] - y, r: q[0], k: q[1], sx: x, sy: y };
+      p.in = !!(at(x - 1, y) && at(x + 1, y) && at(x, y - 1) && at(x, y + 1));
+      p.top = !at(x, y - 1); p.a1 = p.top && dark(x, y - 1) && !at(x, y - 1); p.a2 = p.a1 && dark(x, y - 2);
+      list.push(p);
+    }
+    if (!list.length) return null;
+    // Spitzen nur über Säulen mit mindestens zwei Flammenpixeln (keine Einzelpixel am Rand)
+    for (const p of list) if (p.top) p.col = list.filter(q => q.sx === p.sx).length;
+    // Funken nur über dem größten zusammenhängenden Feuer (nicht über den Kerzen auf dem Kaminsims)
+    const id = new Map(list.map((p, j) => [p.sx + ',' + p.sy, j])), comp = new Int32Array(list.length).fill(-1), size = [];
+    list.forEach((p, j) => { if (comp[j] >= 0) return; const c = size.length, st = [j]; comp[j] = c; let n = 0;
+      while (st.length) { const q = list[st.pop()]; n++; for (const [ax, ay] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = id.get((q.sx + ax) + ',' + (q.sy + ay)); if (k != null && comp[k] < 0) { comp[k] = c; st.push(k); } } }
+      size.push(n); });
+    const big = size.indexOf(Math.max(...size));
+    let x0 = 1e9, x1 = -1e9, u1 = -1e9; list.forEach((p, j) => { if (comp[j] !== big) return; x0 = Math.min(x0, p.dx); x1 = Math.max(x1, p.dx); u1 = Math.max(u1, p.up); });
+    return { list, rows, x0, x1, u1, area: list.filter(p => p.in).length };
+  }
+  // Farben der Wasserstufen im gezeigten Blatt: je Reihe und Stufe die Farbe eines Maskenpixels dieser Stufe
+  function pxTones(mask, img, m) {
+    const px = rectPixels(img, m[0], m[1], m[2], m[3]), T = mask.rows.map(() => [null, null, null, null]);
+    for (const p of mask.list) {
+      if (T[p.r][p.k] != null) continue;
+      const x = m[8] + p.dx, y = m[3] - p.up; if (x < 0 || y < 0 || x >= m[2] || y >= m[3]) continue;
+      const o = (y * m[2] + x) * 4; if (px[o + 3]) T[p.r][p.k] = css(rgbKey(px[o], px[o + 1], px[o + 2]));
+    }
+    return T;
+  }
+  function drawFire(g, M, C, bx, by, t, seed, kind, img, sx0, sy0) {
+    const f = Math.floor(t / 83), rows = M.rows.map(r => C[r].map(c => css(rgbKey(c[0], c[1], c[2])))), s = (seed % 97) * 1.37;
+    const put = (p, k) => { g.fillStyle = rows[p.r][Math.max(0, Math.min(3, k))]; g.fillRect(bx + p.dx, by - p.up, 1, 1); };
+    if (kind === 'glow') {                                // Gasflamme: alle ~2 s zuckt sie kurz um eine Stufe
+      const st = hash(Math.floor(f / 2) * 131 + seed) % 23; if (st > 1) return;
+      for (const p of M.list) if (st === 0 || p.top) put(p, p.k - 1);
+      return;
+    }
+    for (const p of M.list) {
+      const n = vn(p.dx / 2.1 + s, (-p.up + f * 0.85) / 1.7) * 0.75 + 0.25 * vn(p.dx / 1.1 + 40 + s, f / 3);
+      const d = n > 0.64 ? 1 : n < 0.36 ? -1 : 0;
+      if (d && p.k + d >= 0 && p.k + d <= 3) put(p, p.k + d);
+      if (kind !== 'open' || !p.top || p.col < 2) continue;
+      const z = vn(p.dx / 1.6 + s + 9, f / 2.3);
+      if (z > 0.7 && p.a1) { put({ r: p.r, dx: p.dx, up: p.up + 1 }, p.k - 1); if (z > 0.82 && p.a2) put({ r: p.r, dx: p.dx, up: p.up + 2 }, p.k - 2); }
+      else if (z < 0.22 && p.a1 && img) g.drawImage(img, sx0 + p.dx, sy0 - p.up - 1, 1, 1, bx + p.dx, by - p.up, 1, 1);   // die Spitze duckt sich
+    }
+  }
+  function drawWater(g, M, T, bx, by, t, seed) {
+    const f = Math.floor(t / STEP), fw = Math.floor(t / 250), s = seed & 15;
+    const tone = (p, k) => { const row = T[p.r]; k = Math.max(0, Math.min(3, k)); while (k > 0 && !row[k]) k--; return row[k]; };
+    for (const p of M.list) {
+      if (!p.in) continue;
+      const y = -p.up, b = mod(p.dx + 2 * y + (hash(y * 7 + seed) & 3) - fw, 11);
+      const c = b === 0 ? tone(p, p.k + 1) : b === 6 && p.k > 1 ? tone(p, p.k - 1) : null;
+      if (c && c !== tone(p, p.k)) { g.fillStyle = c; g.fillRect(bx + p.dx, by - p.up, 1, 1); }
+    }
+    const inner = M.list.filter(p => p.in); if (!inner.length) return;
+    for (let i = 0, n = Math.max(1, Math.round(M.area / 70)); i < n; i++) {   // Glitzern: auf, Kreuz, aus
+      const ph = f + i * 5 + s, st = mod(ph, 14); if (st > 2) continue;
+      const p = inner[hash(i * 131 + Math.floor(ph / 14) * 7919 + seed) % inner.length], hi = tone(p, 3);
+      g.fillStyle = hi; g.fillRect(bx + p.dx, by - p.up, 1, 1);
+      if (st === 1 && M.area > 24) { g.fillStyle = tone(p, 2); g.fillRect(bx + p.dx - 1, by - p.up, 1, 1); g.fillRect(bx + p.dx + 1, by - p.up, 1, 1); }
+    }
+  }
+
   // ───────── Anbindung an die Engine ─────────
   // create({ D, T, minutes }) → { enter(A), obj(g, o, m, img, cam, time, tone, windy), flat(…), over(…) }
   function create(o) {
-    const D = o.D, T = o.T || 16, minutes = o.minutes || (() => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); });
+    const D = o.D, T = o.T || 16, DAY = o.day || null, minutes = o.minutes || (() => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); });
     // Warmes Becken: die drei Kacheln spring0…2 sind drei Fassungen desselben Schimmers; die Karten legen nur die erste.
     // Als Bildfolge der Engine (wie der Wasserfall) eingetragen, steht die Wasserfläche unter dem Dampf nicht mehr still.
     { const q = D.decoIdx || {}, a = q.spring0; if (a != null && q.spring1 === a + 1 && q.spring2 === a + 2 && D.anim && !D.anim[a]) D.anim[a] = 3; }
@@ -397,7 +500,8 @@
       const n = D.names[i], m = D.ometa[i], sm = D.smoke && D.smoke[n], e = EMIT[n] || (sm ? [['chimney', sm[0], sm[1]]] : []), own = [], over = [];   // D.smoke: Kamine der neueren Häuser, vom Kartengenerator am Sprite vermessen
       for (const q of e) (KIND[q[0]].over || (m && m[6]) ? over : own).push(q);
       overOf[i] = over.length ? over : null;
-      return (fxOf[i] = CLOCK[n] || own.length || n === 'fountain' ? { clock: CLOCK[n] || null, own, fount: n === 'fountain' } : null);
+      const pk = DAY && D.fxCols ? pxKind(n) : null;
+      return (fxOf[i] = CLOCK[n] || own.length || n === 'fountain' || pk ? { clock: CLOCK[n] || null, own, fount: n === 'fountain', pk, i, ember: pk === 'open' && !EMIT[n] && PX_EMBER.test(n) } : null);
     }
     let cur = null;                                    // die Karte, auf der wir stehen: { over: [[x, y, Quelle, seed]], wake }
     function enter(A) {
@@ -437,6 +541,21 @@
         for (let y = 0; y < A.h; y++) for (let x = 0; x < A.w; x++) { const k = A.deco[y * A.w + x]; if (k >= S0 && k <= S0 + 2 && ((x + y * 3) % 4 === 0)) cur.over.push([x * T + 8, y * T + 10, ['pool'], x * 131 + y * 71]); }
       }
     }
+    // Flammen und Wasser eines Dings (Maske einmal je Sprite, Wasserfarben einmal je Blatt)
+    const masks = [], tonesOf = new WeakMap();
+    function drawPx(g, fx, m, img, bx, by, time, seed, tone, windy) {
+      let M = masks[fx.i];
+      if (M === undefined) { try { M = pxMask(D, DAY, fx.i, fx.pk); } catch (e) { M = null; } masks[fx.i] = M; }
+      if (!M) return;
+      if (fx.pk === 'water') {
+        let per = tonesOf.get(img); if (!per) tonesOf.set(img, (per = new Map()));
+        let Tn = per.get(fx.i); if (Tn === undefined) { try { Tn = pxTones(M, img, m); } catch (e) { Tn = null; } per.set(fx.i, Tn); }
+        if (Tn) drawWater(g, M, Tn, bx, by, time, seed);
+        return;
+      }
+      drawFire(g, M, D.fxCols, bx, by, time, seed, fx.pk, img, m[0] + m[8], m[1] + m[3]);
+      if (fx.ember) emit(g, bx + Math.round((M.x0 + M.x1) / 2), by - M.u1, ['hearth', 0, 0, Math.max(3, M.x1 - M.x0 - 2)], seed, time, tone, windy);
+    }
     return {
       enter,
       has: (i) => !!look(i),
@@ -446,6 +565,7 @@
         const bx = ob[1] - cam.x, by = ob[2] - cam.y;
         if (fx.fount) drawFountain(g, bx, by, time, tone, (ob[1] * 7 + ob[2]) % 40);
         if (fx.clock) drawClock(g, fx.clock, img, m[0] + m[8], m[1] + m[3], bx, by, minutes(), time);
+        if (fx.pk && !m[11]) drawPx(g, fx, m, img, bx, by, time, ob[1] * 31 + ob[2] * 17 + 3, tone, windy);
         for (const q of fx.own) emit(g, bx + q[1], by - q[2], q, ob[1] * 31 + ob[2] * 17 + 3, time, tone, windy);
       },
       // nach den flachen Dingen, vor den Figuren: Kielwasser

@@ -4322,7 +4322,9 @@ function PuzzleCreator() {
                   {hero.statuses?.immune && !hero.statuses?.shielded && <ImmuneIcon heroName={hero.name} statusType="immune" />}
                   <CounterBadges source={hero} defs={PUZZLE_HERO_COUNTER_BADGES} unten />
                   {/* v1143: ohne Handliste — StatusBadges liefert selbst null */}
-                  <StatusBadges statuses={{ ...(hero.statuses || {}), _extraLife: hero._extraLife }} isHero={true} />
+                  <StatusBadges statuses={{ ...(hero.statuses || {}), _extraLife: hero._extraLife,
+                    // Hook-Up Haunting: dasselbe Abzeichen mit demselben Tooltip wie im Spiel (`app-shared.jsx`, StatusBadges)
+                    _soulmate: (() => { const l = soulmateLinks.find(x => x.si === si && x.hi === hi); return l ? { partnerName: l.partner } : undefined; })() }} isHero={true} />
                   <BuffColumn buffs={hero.buffs} statuses={hero.statuses} />
                   {/* Alliance (v872): Abzeichen am VERBUENDETEN Helden —
                       dieselbe Auskunft wie am Spielbrett, damit im
@@ -4332,13 +4334,6 @@ function PuzzleCreator() {
                     if (!l) return null;
                     return <div className="status-immune-icon status-alliance-icon"
                       title={`Allied with ${l.userName}`}><PxIcon z="🤝" /></div>;
-                  })()}
-                  {/* Hook-Up Haunting: Abzeichen „Soulmates" an beiden verbundenen Helden (wie im Spiel). */}
-                  {(() => {
-                    const l = soulmateLinks.find(x => x.si === si && x.hi === hi);
-                    if (!l) return null;
-                    return <div className="status-immune-icon status-alliance-icon"
-                      title={`Soulmates — cannot live without ${l.partner}`}><PxIcon z="💕" /></div>;
                   })()}
                 </> : <div className="board-zone-empty">Hero</div>}
               </div>
