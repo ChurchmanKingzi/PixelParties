@@ -1148,23 +1148,24 @@
       lut.fill(0); pre.lutMax = 0;
       const sec = ft / 15;
       for (let b = 0; b < 2; b++) {
-        const per = b ? 11.5 : 7.5, hw = b ? 18 : 44, amp = b ? 5.2 : 4.4, pos = -60 + (((sec + (b ? 4.6 : 0)) / per) % 1) * (NU + 120), ip = Math.round(pos);
+        const per = b ? 11.5 : 7.5, hw = b ? 18 : 44, amp = (b ? 5.2 : 4.4) * 1.7,   // viel Glanz: Lichtbaender heller
+          pos = -60 + (((sec + (b ? 4.6 : 0)) / per) % 1) * (NU + 120), ip = Math.round(pos);
         for (let u = Math.max(0, ip - hw); u <= Math.min(NU - 1, ip + hw); u++) { const k = 1 - Math.abs(u - pos) / hw; if (k > 0) { const v = lut[u] += amp * k * (2 - k) * pre.ray[(u - ip + 200) & 255]; if (v > pre.lutMax) pre.lutMax = v; } }
       }
       // Glas: Stufe = Grundleuchtkraft/Innenlicht/Saum (fest je Pixel) + Funkenflackern + Lichtband (je Lichtkoordinate); Bayer-Raster verteilt die Bruchteile (Dithering in Stufen)
       o.set(pre.base);
-      const { fp, fc, fs, fu, fth } = pre;
+      const { fp, fc, fs, fu } = pre;
       for (let q = 0; q < fp.length; q++) {
-        const c = fc[q]; let L = Math.round((fs[q] + kfd[c] + lut[fu[q]]) / 3) * 3;   // flache Stufen (kein Dithering): Pixelart statt weicher Verlaeufe
+        const c = fc[q]; let L = Math.round((fs[q] + kfd[c] + lut[fu[q]]) / 3) * 3;   // flache Stufen (kein Dithering im Zellraster): Pixelart statt weicher Verlaeufe
         L = L < 0 ? 0 : L > 15 ? 15 : L;
         o[fp[q]] = tab[c * 16 + L] || stainTab(pre, c, L);
       }
       // festes Glanzlicht je Kachel (kurze Diagonale oben links)
       { const { kp, kc } = pre; for (let q = 0; q < kp.length; q++) { const c = kc[q]; o[kp[q]] = tab[c * 16 + 13] || stainTab(pre, c, 13); } }
       // Glanzblitz je Kachel: ein schmaler heller Diagonalstreifen huscht in 3 Bildern ueber EINE Kachel; jede Kachel hat Takt und Versatz, die Abstaende sind unregelmaessig
-      { const { gP, gO, ts, tkey, tpx, tkmin, tkmax } = pre;
+      { const { gO, ts, tkey, tpx, tkmin, tkmax } = pre;
         for (let c = 0; c < n; c++) {
-          const P = gP[c]; if (!P) continue;
+          const P = pre.gP[c] >> 1; if (P < 4) continue;   // viel Glanz: Glanzblitze doppelt so haeufig
           const u = ft + gO[c], k = Math.floor(u / P), f = u - k * P - Math.floor(hash(c, k, 61) * (P - 3)); if (f < 0 || f > 2) continue;
           const kk = tkmin[c] + Math.round((f + .5) / 3 * (tkmax[c] - tkmin[c])), w = tab[c * 16 + 15] || stainTab(pre, c, 15), w2 = tab[c * 16 + 13] || stainTab(pre, c, 13);
           for (let j = ts[c]; j < ts[c + 1]; j++) { const dk = tkey[j] - kk; if (dk === 0 || dk === 1) o[tpx[j]] = w; else if (dk === -1) o[tpx[j]] = w2; }
@@ -1173,7 +1174,7 @@
       if (pre.lutMax > 2.2) { const { lbp, lbu, lh1, lh2 } = pre; for (let q = 0; q < lbp.length; q++) { const l = lut[lbu[q]]; if (l > 2.2) o[lbp[q]] = l > 4 ? lh2[q] : lh1[q]; } }
       // Glanzpunkte auf den Bleiruten
       const ls = pre.lsp;
-      if (ls.length) for (let s = 0; s < 12; s++) { const tt = ft + s * 4, k = Math.floor(tt / 7); if (tt - k * 7 > 2) continue; o[ls[Math.floor(hash(k, s, 303) * ls.length)]] = pre.leadGl; }
+      if (ls.length) for (let s = 0; s < 24; s++) { const tt = ft + s * 4, k = Math.floor(tt / 7); if (tt - k * 7 > 2) continue; o[ls[Math.floor(hash(k, s, 303) * ls.length)]] = pre.leadGl; }
     },
     /** je Ansicht einmal: Kontur um das Motiv, genau EIN Kunstpixel breit (Raster der Kunst), hinter das Motiv in die Motiv-Ebene (`cut`) malen; die Konturpixel liegen NEBEN dem Motiv, nie darauf */
     warmView(core, view) {
