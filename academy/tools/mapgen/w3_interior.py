@@ -1435,16 +1435,20 @@ def plant(kind, col='red'):
     pot(im, 8, yb, pw, ph, 'tile')
     top = yb - ph + 1
     if kind == 'fern':
-        for a in range(-4, 5):                               # arching fronds with leaflets
-            ang = a * 0.36
-            for i in range(11 - abs(a) // 2):
-                x = 8 + math.sin(ang) * i * 0.75
-                y = top - i * math.cos(ang) * 1.0 + (abs(a) * i * i * 0.045)
+        for a in (-5, 5, -4, 4, -3, 3, -2, 2, -1, 1, 0):      # arching fronds, outer ones first, drooping over the rim
+            ang = a * 0.3
+            ln = 11 - abs(a) * 0.5
+            for i in range(int(ln)):
+                x = 8 + math.sin(ang) * i * 1.05
+                y = top - 1 - math.cos(ang) * i * 0.95 + abs(math.sin(ang)) * i * i * 0.09
                 xi, yi = int(round(x)), int(round(y))
+                lit = a < 0 or (a == 0)
                 im.p(xi, yi, C('leaf', 1))
-                if i > 1 and i % 2 == 0:
-                    im.p(xi - 1, yi, C('leaf', 3 if a <= 0 else 2)); im.p(xi + 1, yi, C('leaf', 2 if a <= 0 else 1))
-                    im.p(xi, yi - 1, C('grass', 3) if a < 0 else C('leaf', 2))
+                if 0 < i < ln - 1:                           # leaflets on both sides of the stem
+                    im.p(xi - 1, yi, C('leaf', 3 if lit else 2) if i % 2 else C('leaf', 2))
+                    im.p(xi + 1, yi, C('leaf', 2 if lit else 1) if i % 2 == 0 else C('jungle', 2))
+                    if i % 2 and i < ln - 2:
+                        im.p(xi, yi - 1, C('grass', 3) if lit else C('leaf', 2))
     elif kind == 'cactus':
         for x0, y0_, w_, h_ in ((6, top - 15, 4, 15), (2, top - 11, 3, 4), (12, top - 9, 3, 4)):
             for y in range(y0_, y0_ + h_):
@@ -2490,6 +2494,8 @@ def homey(kind, col='blue'):
     elif kind == 'bust':
         cube(im, 3, 16, 10, 2, 11, 'white')
         hline(im, 4, 11, 26, R('white')[0])
+        for i in range(6):                                   # marble veins
+            im.p(5 + i, 19 + i + (i > 3), R('white')[1]); im.p(10 - i // 2, 21 + i, R('cobble')[2] if i % 2 else None)
         ball(im, 8, 13, 4.5, 3.2, 'cobble', 0.8, 3.2)         # shoulders and head in marble
         cyl(im, 7, 8, 3, 3, 'cobble', 1.0, 3.0)
         ball(im, 8, 6, 3, 3.6, 'cobble', 0.8, 3.2)
@@ -3067,8 +3073,17 @@ def rug(kind, col, size=1):
                         c = T('cream', 2.5 - weave, x, y)
                     else:
                         c = T(col, 2.0 + (0.5 if (x // 3 + y // 3) % 2 else 0) - weave, x, y)
-                        if (x - 6) % 8 == 0 and (y - 6) % 6 == 0:
-                            c = CR[3]                        # little guls in the field
+                        gx, gy = (x - 10) % 10, (y - 9) % 8
+                        gd = abs(gx - 5) + abs(gy - 4)
+                        if gd <= 1:
+                            c = T(c2, 3.0 if gd == 0 else 2.0, x, y)          # little guls in the field
+                        elif gd == 2:
+                            c = T(col, 0.5, x, y)
+                        cx_ = min(edge - 6, 99)
+                        if (min(x, w - 1 - x) - 6) + (min(y, h - 1 - y) - 6) < 5:
+                            c = T('cream', 2.0 if (x + y) % 3 else 3.0, x, y)    # corner pieces
+                        elif edge == 6:
+                            c = T(col, 1.0, x, y)
             elif kind == 'patch':
                 pc = CLOTH[((x // 8) * 3 + (y // 8) * 5 + CLOTH.index(col)) % 8]
                 t = 2.0 - weave + (0.5 if (x % 8) < 1 or (y % 8) < 1 else 0)
