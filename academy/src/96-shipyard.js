@@ -126,7 +126,7 @@ TALK("dunstan", {
       Du("\"Plywood.\" He says it like the name of a man who owes him money. \"Plywood is a sandwich pretending to be a tree.\""),
       LEARN("dunstan_dislike_1"), DOWN("dunstan", "Suggested plywood")]),
     TOPIC("dunstan_cup", "\"What happened at the Harbor Cup?\"", [
-      N("Dunstan puts the chisel down. For a long time he looks at the half-built boat and not at you."),
+      { text: (s) => FL(s).ws_launched ? "Dunstan puts his mug down. For a long time he looks at the empty slip and not at you." : "Dunstan puts the chisel down. For a long time he looks at the half-built boat and not at you." },
       Du("\"Four games in one night. Ox first; he sold me my own Creatures back, one at a time, at auction. Hob told me a story about a shark the whole game, and I listened. Constance didn't say a word, and I lost. Ezekiel...\" He shakes his head. \"Ezekiel played like he had all the time in the world. He has. They all wait for him up there.\""),
       Du("\"I stood on this slip at two in the morning and swore. Not a nail. And I kept it, and the boat stopped, and I told everybody good wood takes time.\" A grim little smile. \"It's pride. With a pencil behind its ear.\""),
       LEARN("dunstan_secret", "dunstan_fear"), AFF("dunstan", 2, "Heard the truth about the Harbor Cup"),
@@ -413,7 +413,8 @@ TALK("kerensa", {
     TOPIC("kerensa_auction", "\"What happens to parcels nobody collects?\"", [
       Ke("\"Unclaimed after ninety days is unclaimed forever. That is the law.\" She lays a hand on a shelf of brown-paper parcels. \"The auction is its mercy. Every fourth Saturday, two o'clock, in this room.\""),
       Ke("\"You bid blind. You see the outside, I tell you the weight and what was declared. People declare all sorts of things. People are rarely accurate.\""),
-      { text: (s) => "\"The next one is on day " + NEXT_AU(s) + ".\" She writes it on a tag and hands it to you, as if you were a parcel. \"Don't be late. I start on the minute.\"" },
+      { text: (s) => { const d = NEXT_AU(s) - s.day, w = d === 0 ? "today" : d === 1 ? "tomorrow" : d < 7 ? "this Saturday" : d < 14 ? "a week on Saturday" : "in " + WORDS(d) + " days, on a Saturday";
+    return "\"The next one is " + w + ".\" She writes it on a tag and hands it to you, as if you were a parcel. \"Don't be late. I start on the minute.\""; } },
       LEARN("kerensa_2"), NOTE("kerensa", "Auctions unclaimed parcels every fourth Saturday at two in the Customs House.")]),
     TOPIC("kerensa_weigh", "\"Would you weigh my bag?\"", [
       N("She does, without a flicker. The needle swings and settles."),
@@ -503,7 +504,7 @@ const BIDDERS = [
   ["imara", "school", "calc", "{N} tilts her head at the parcel, then at Kerensa. \"{p}.\"", "{N} pays and carries it out like evidence."],
 ];
 const BID = {}; for (const b of BIDDERS) BID[b[0]] = b;
-const rng = (seed) => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const rng = (seed0) => { let seed = Math.imul(seed0 ^ 0x9E3779B9, 0x85EBCA6B) ^ (seed0 >>> 13); return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
 const shuffle = (a, r) => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const capOf = (mode, lot, r) => {
   const t = lot.tags || [], v = lot.v, x = r();
@@ -531,7 +532,7 @@ const AU_START = (s) => {
   s.vars.ws_au = { d: s.day, lots, i: 0, bid: town.concat(school), p: 0, ld: "", cap: {}, msg: "", res: "", cards: [], cons: false };
   s.vars.ws_au_last = s.day;
 };
-const AU_WHO = (s) => { const a = AU(s), names = a.bid.map(id => WK.nm(s, id)); return "Around the long table, paddles in their laps: " + names.slice(0, -1).join(", ") + " and " + names[names.length - 1] + ". A few more people stand at the back to watch, because an auction on Caldera Key is the best free entertainment there is."; };
+const AU_WHO = (s) => { const a = AU(s), names = a.bid.map(id => WK.nm(s, id)); return "Around the long table, paddles in their laps: " + names.slice(0, -1).join(", ") + " and " + names[names.length - 1] + "."; };
 const AU_LOT = (s) => {
   const a = AU(s), lot = LOTS[a.lots[a.i]], r = rng(s.day * 131 + a.i * 977 + 5);
   a.cap = {}; for (const id of a.bid) a.cap[id] = capOf(BID[id][2], lot, r);
@@ -543,7 +544,7 @@ const AU_LOT = (s) => {
 };
 const AU_ANN = (s) => { const a = AU(s), lot = LOTS[a.lots[a.i]]; return "\"Lot " + WORDS(a.i + 1) + ".\" Kerensa sets it on the brass scale and waits for the needle. \"" + CAP1(SPELL(lot.g)) + " grams. Declared as '" + lot.dec + "'.\""; };
 const AU_OUT = (s) => { const a = AU(s), lot = LOTS[a.lots[a.i]]; return "It's " + lot.out; };
-const AU_STATE = (s) => { const a = AU(s); return a.ld && a.ld !== "rowan" ? "The bid stands at " + WORDS(a.p) + " Smug Coin" + (a.p === 1 ? "" : "s") + ", with " + WK.nm(s, a.ld) + ". You have " + WORDS(s.coins || 0) + "." : "No bid yet. You have " + WORDS(s.coins || 0) + " Smug Coins."; };
+const AU_STATE = (s) => { const a = AU(s); return a.ld && a.ld !== "rowan" ? "The bid stands at " + WORDS(a.p) + " Smug Coin" + (a.p === 1 ? "" : "s") + ", with " + WK.nm(s, a.ld) + ". You have " + SPELL(s.coins || 0) + "." : "No bid yet. You have " + SPELL(s.coins || 0) + " Smug Coins."; };
 const CAN = (n) => (s) => (s.coins || 0) >= AU(s).p + n;
 const AU_ROWAN = (n) => (s) => { const a = AU(s); a.p += n; a.ld = "rowan"; };
 const AU_REACT = (s) => {
@@ -589,6 +590,7 @@ scene("ws_auction", { steps: [
   { when: (s) => !FL(s).ws_au_seen, say: "kerensa", text: "\"The rules. You see the outside. I tell you the weight and what was declared. You bid. Nobody shakes, nobody sniffs, nobody asks me what is inside, because I do not know and it would be improper if I did.\"" },
   { run: AU_START },
   { text: AU_WHO },
+  N("A few more people stand at the back to watch. An auction on Caldera Key is the best free entertainment there is."),
   { when: (s) => ((s.items || {})["Booster Pack"] || 0) > 0, choice: [
     { text: "Put one of your sealed Booster Packs under the hammer.", steps: [{ run: AU_CONSIGN }, { text: (s) => AU(s).msg }] },
     { text: "Keep your packs. Just bid.", steps: [] }] },

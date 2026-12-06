@@ -20,7 +20,7 @@
 //   Fertig: pippa (Romanze), baylee, sal, ines. Gerüst ohne Texte (ready: false): anni, zeynep, maeve, nathan, fiona, hob.
 //   Werkstoffe (sprites-markt.js): Bar Iron (Vigo), Brass Scrap und Silver Wire (Merricks Kiste, 96-market.js), Black Sand (Stelle am
 //   kleinen Strand des Headland, einmal am Tag, sobald Rowan vigo_4 kennt; s.vars.sand_day).
-// Mabon: sechs Türschwellen am Tag (07–19 Uhr, je zwei Stunden), 19:00–20:30 am Back Lane. Wer ihm an einem Tag an allen sechs der
+// Mabon: sechs Türschwellen am Tag (07–19 Uhr, je zwei Stunden; bei Regen bleibt er drinnen), 19:00–20:30 am Back Lane. Wer ihm an einem Tag an allen sechs der
 //   Reihe nach folgt (s.vars.mb_day, mb_step), dem zeigt er abends den Hinterhof (Flag mb_yard, Karte QUEST). Keine Worte.
 // Flags: mv_hook, t8_<thema>, cr_wish_<id>, cr_got_<id>, bond_<id>, mb_yard, met_mabon. Gegenstände: Bar Iron, Black Sand,
 //   Brass Lens Cap, Forged Cowbell, Barber's Shears, Silver Cup Handle.
@@ -643,7 +643,7 @@ const ROUND = [
 const mbStep = (s) => V(s, "mb_day") === s.day ? (V(s, "mb_step") || 0) : 0;
 ROUND.forEach(([where, [x, y], a, b, txt], i) => {
   STORY.talkAt.push({ id: "mabon", lid: TAV, spot: ["old_lanes", x, y], tag: "_mk_mabon_" + i, own: true, scene: "mabon_" + i,
-    when: (s) => EPO(s) !== "arrival" && D2(s) && H(a, b)(s) && !(typeof weatherWet === "function" && weatherWet(s)) });
+    when: (s) => EPO(s) !== "arrival" && D2(s) && H(a, b)(s) && !(STORY.weather && STORY.weather.wet && STORY.weather.wet(s)) });
   scene("mabon_" + i, { steps: [
     { when: NF("met_mabon"), text: "A big gray tabby with a torn left ear sits on the doorstep in a square of sun, as if he had an appointment here. His red collar has a brass tag on it: MABON." },
     Object.assign(MET("mabon", "Mabon"), { when: NF("met_mabon") }),

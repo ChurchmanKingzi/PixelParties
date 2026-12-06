@@ -86,7 +86,7 @@ const POOL = [
     bag: "a violin case with no violin in it, only spare strings and a tin of rosin", line: "Everything can be repaired. Some things just shouldn't be.",
     story: ["I repair violins. The case is empty because the violin I came for is in your church, inside the organ loft, in pieces.", "The vicar found it in a cupboard. Somebody's grandfather's. I said I'd look. I looked. I've been looking for two days."],
     prize: ["Harpyformer Choir", "Frost Rune", "Coffee"] },
-  { id: "peg", name: "Marguerite \"Peg\" Doyle", first: "Peg", alias: "Skipper in a striped jersey", from: "Kinsale", tier: "mid", deck: "fnd_mid_02", gap: 11,
+  { id: "peg", name: "Peg Doyle", first: "Peg", alias: "Skipper in a striped jersey", from: "Kinsale", tier: "mid", deck: "fnd_mid_02", gap: 11,
     look: "A leathery woman in a striped jersey and a navy skipper's cap, with a laugh you can hear before you see her.",
     bag: "a duffel bag that smells of diesel and oranges", line: "Wind's free. Everything else costs money.",
     story: ["Forty-foot ketch, the Saucy Gannet, moored off the breakwater. I've sailed her round three times. Round what? Everything.", "Your harbormaster charged me for a berth I'm not using. I paid him in oranges. He took them. That's my kind of town."],

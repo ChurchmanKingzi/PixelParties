@@ -193,6 +193,7 @@ TALK("elowen", {
   topics: [
     TOPIC("elowen_room", "\"Have you got a room for tonight?\"", [
       { when: (s) => s.minutes < 720, say: "elowen", text: "\"Check-in's at twelve. Come back then and there'll be a room, unless somebody with better luggage gets here first.\"" },
+      { when: (s) => s.minutes >= 720 && BOOKED(s), say: "elowen", text: "\"You've got one. Room Four. I don't forget a guest, and I'm not about to start with one who wipes their feet.\"" },
       { when: (s) => s.minutes >= 720 && !BOOKED(s), say: "elowen", text: "\"Room Four. Under the roof, best view in the house, worst stairs. Ten Smug Coins with breakfast. It's been ten since 2009.\"" },
       { when: (s) => s.minutes >= 720 && !BOOKED(s), choice: [
         BUY("\"I'll take it.\" (10 Smug Coins)", PRICE, [
@@ -205,7 +206,7 @@ TALK("elowen", {
         O("\"Is there Wi-Fi?\"", [E("\"There's a window.\" A pause just long enough to be a verdict. \"It looks at the sea. People used to find that sufficient.\""), DOWN("elowen", "Asked about the Wi-Fi first"), LEARN("elowen_dislike_2")],
           { when: NF("sv_wifi"), flag: "sv_wifi" }),
         O("\"Not tonight, thanks.\"", [E("\"Suit yourself. The view will still be here.\"")])] },
-      { when: (s) => s.minutes >= 720 && BOOKED(s), say: "elowen", text: "\"You've got one. Room Four. I don't forget a guest, and I'm not about to start with one who wipes their feet.\"" }],
+      ],
       { repeat: true, time: 2, when: (s) => s.minutes < 1350 }),
     TOPIC("elowen_luggage", "\"Who's staying with you at the moment?\"", [
       E(bagLine),

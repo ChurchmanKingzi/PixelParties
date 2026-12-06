@@ -71721,7 +71721,7 @@ scene("bt_top", { steps: [
     { text: "Head back down.", steps: [] },
   ] },
   { when: (s) => !s.flags.bt_card, text: "On the way down, where the stair turns, a card is wedged into a crack in the mortar at eye height, its corner bleached white by eighty summers. You work it loose. Someone left it up here for luck, a long time ago, and the luck seems to be yours now." },
-  Object.assign({ when: (s) => !s.flags.bt_card }, R.card(["Glimpse of the Future", "Shooting Star", "Crying Seagulls", "Aurora Borealis", "Pillar of Light"], { table: "QUEST", from: "bray" })),
+  Object.assign({ when: (s) => !s.flags.bt_card }, R.card(["Glimpse of the Future", "Shooting Star", "Crying Seagulls", "Aurora Borealis", "Pillar of Light"], { table: "QUEST" })),
   { when: (s) => !s.flags.bt_card, flag: "bt_card" },
   { time: 5 },
 ] });
@@ -71839,8 +71839,9 @@ scene("tut_session", { steps: [
   } },
   { when: (s) => V(s, "st_place") === 1, text: (s) => s.vars.st_style === "win" ? "Your board eats theirs one by one. It isn't close. Nobody learns anything, except that you are good at this." : "You win, but slowly, out loud, every move turned face up and explained, and by the end Leo is shouting your moves before you make them." },
   { when: (s) => V(s, "st_place") > 1 && s.vars.st_style !== "throw", text: (s) => "You finish " + ["", "first", "second", "third", "fourth"][V(s, "st_place")] + ". " + NAME(s.vars.st_kid) + " wins the table, properly, with a board you can see every reason for." },
-  { when: (s) => s.vars.st_style === "throw", text: "You leave your Heroes open and your Recycler hungry. Leo wins. Leo is ecstatic." },
-  { when: (s) => s.vars.st_style === "throw", say: "nell", text: "\"You let him win.\" Flat. \"That's cheating, backwards.\"" },
+  { when: (s) => s.vars.st_style === "throw", text: (s) => "You leave your Heroes open and your Recycler hungry. " + NAME(s.vars.st_kid) + " wins. " + NAME(s.vars.st_kid) + " is ecstatic." },
+  { when: (s) => s.vars.st_style === "throw" && s.vars.st_kid !== "nell", say: "nell", text: (s) => "\"You let " + (s.vars.st_kid === "leo" ? "him" : "her") + " win.\" Flat. \"That's cheating, backwards.\"" },
+  { when: (s) => s.vars.st_style === "throw" && s.vars.st_kid === "nell", say: "luz", text: "\"You let her win! That's not fair! That's not fair on HER!\"" },
   { when: (s) => s.vars.st_style === "throw", say: "dorrit", text: "\"Adults who let children win are teaching them that winning is a present. It isn't. It's a skill.\" She does not raise her voice. She doesn't have to." },
   { when: (s) => s.vars.st_style === "throw", run: (s, io) => { s.vars.aff_dorrit = V(s, "aff_dorrit") - 1; if (io && io.popup) io.popup({ type: "aff", id: "dorrit", n: -1, why: "Let a child win" }); } },
   Object.assign(LEARN("dorrit_dislike_2"), { when: (s) => s.vars.st_style === "throw" }),
@@ -73989,7 +73990,7 @@ J.add({ id: "red_survey", color: "red", title: "FIELD ASSISTANTS WANTED", read: 
 //   Fertig: pippa (Romanze), baylee, sal, ines. Gerüst ohne Texte (ready: false): anni, zeynep, maeve, nathan, fiona, hob.
 //   Werkstoffe (sprites-markt.js): Bar Iron (Vigo), Brass Scrap und Silver Wire (Merricks Kiste, 96-market.js), Black Sand (Stelle am
 //   kleinen Strand des Headland, einmal am Tag, sobald Rowan vigo_4 kennt; s.vars.sand_day).
-// Mabon: sechs Türschwellen am Tag (07–19 Uhr, je zwei Stunden), 19:00–20:30 am Back Lane. Wer ihm an einem Tag an allen sechs der
+// Mabon: sechs Türschwellen am Tag (07–19 Uhr, je zwei Stunden; bei Regen bleibt er drinnen), 19:00–20:30 am Back Lane. Wer ihm an einem Tag an allen sechs der
 //   Reihe nach folgt (s.vars.mb_day, mb_step), dem zeigt er abends den Hinterhof (Flag mb_yard, Karte QUEST). Keine Worte.
 // Flags: mv_hook, t8_<thema>, cr_wish_<id>, cr_got_<id>, bond_<id>, mb_yard, met_mabon. Gegenstände: Bar Iron, Black Sand,
 //   Brass Lens Cap, Forged Cowbell, Barber's Shears, Silver Cup Handle.
@@ -74612,7 +74613,7 @@ const ROUND = [
 const mbStep = (s) => V(s, "mb_day") === s.day ? (V(s, "mb_step") || 0) : 0;
 ROUND.forEach(([where, [x, y], a, b, txt], i) => {
   STORY.talkAt.push({ id: "mabon", lid: TAV, spot: ["old_lanes", x, y], tag: "_mk_mabon_" + i, own: true, scene: "mabon_" + i,
-    when: (s) => EPO(s) !== "arrival" && D2(s) && H(a, b)(s) && !(typeof weatherWet === "function" && weatherWet(s)) });
+    when: (s) => EPO(s) !== "arrival" && D2(s) && H(a, b)(s) && !(STORY.weather && STORY.weather.wet && STORY.weather.wet(s)) });
   scene("mabon_" + i, { steps: [
     { when: NF("met_mabon"), text: "A big gray tabby with a torn left ear sits on the doorstep in a square of sun, as if he had an appointment here. His red collar has a brass tag on it: MABON." },
     Object.assign(MET("mabon", "Mabon"), { when: NF("met_mabon") }),
@@ -76555,7 +76556,7 @@ const AU_LOT = (s) => {
 };
 const AU_ANN = (s) => { const a = AU(s), lot = LOTS[a.lots[a.i]]; return "\"Lot " + WORDS(a.i + 1) + ".\" Kerensa sets it on the brass scale and waits for the needle. \"" + CAP1(SPELL(lot.g)) + " grams. Declared as '" + lot.dec + "'.\""; };
 const AU_OUT = (s) => { const a = AU(s), lot = LOTS[a.lots[a.i]]; return "It's " + lot.out; };
-const AU_STATE = (s) => { const a = AU(s); return a.ld && a.ld !== "rowan" ? "The bid stands at " + WORDS(a.p) + " Smug Coin" + (a.p === 1 ? "" : "s") + ", with " + WK.nm(s, a.ld) + ". You have " + WORDS(s.coins || 0) + "." : "No bid yet. You have " + WORDS(s.coins || 0) + " Smug Coins."; };
+const AU_STATE = (s) => { const a = AU(s); return a.ld && a.ld !== "rowan" ? "The bid stands at " + WORDS(a.p) + " Smug Coin" + (a.p === 1 ? "" : "s") + ", with " + WK.nm(s, a.ld) + ". You have " + SPELL(s.coins || 0) + "." : "No bid yet. You have " + SPELL(s.coins || 0) + " Smug Coins."; };
 const CAN = (n) => (s) => (s.coins || 0) >= AU(s).p + n;
 const AU_ROWAN = (n) => (s) => { const a = AU(s); a.p += n; a.ld = "rowan"; };
 const AU_REACT = (s) => {
@@ -76847,6 +76848,7 @@ TALK("elowen", {
   topics: [
     TOPIC("elowen_room", "\"Have you got a room for tonight?\"", [
       { when: (s) => s.minutes < 720, say: "elowen", text: "\"Check-in's at twelve. Come back then and there'll be a room, unless somebody with better luggage gets here first.\"" },
+      { when: (s) => s.minutes >= 720 && BOOKED(s), say: "elowen", text: "\"You've got one. Room Four. I don't forget a guest, and I'm not about to start with one who wipes their feet.\"" },
       { when: (s) => s.minutes >= 720 && !BOOKED(s), say: "elowen", text: "\"Room Four. Under the roof, best view in the house, worst stairs. Ten Smug Coins with breakfast. It's been ten since 2009.\"" },
       { when: (s) => s.minutes >= 720 && !BOOKED(s), choice: [
         BUY("\"I'll take it.\" (10 Smug Coins)", PRICE, [
@@ -76859,7 +76861,7 @@ TALK("elowen", {
         O("\"Is there Wi-Fi?\"", [E("\"There's a window.\" A pause just long enough to be a verdict. \"It looks at the sea. People used to find that sufficient.\""), DOWN("elowen", "Asked about the Wi-Fi first"), LEARN("elowen_dislike_2")],
           { when: NF("sv_wifi"), flag: "sv_wifi" }),
         O("\"Not tonight, thanks.\"", [E("\"Suit yourself. The view will still be here.\"")])] },
-      { when: (s) => s.minutes >= 720 && BOOKED(s), say: "elowen", text: "\"You've got one. Room Four. I don't forget a guest, and I'm not about to start with one who wipes their feet.\"" }],
+      ],
       { repeat: true, time: 2, when: (s) => s.minutes < 1350 }),
     TOPIC("elowen_luggage", "\"Who's staying with you at the moment?\"", [
       E(bagLine),
@@ -77956,7 +77958,7 @@ const POOL = [
     bag: "a violin case with no violin in it, only spare strings and a tin of rosin", line: "Everything can be repaired. Some things just shouldn't be.",
     story: ["I repair violins. The case is empty because the violin I came for is in your church, inside the organ loft, in pieces.", "The vicar found it in a cupboard. Somebody's grandfather's. I said I'd look. I looked. I've been looking for two days."],
     prize: ["Harpyformer Choir", "Frost Rune", "Coffee"] },
-  { id: "peg", name: "Marguerite \"Peg\" Doyle", first: "Peg", alias: "Skipper in a striped jersey", from: "Kinsale", tier: "mid", deck: "fnd_mid_02", gap: 11,
+  { id: "peg", name: "Peg Doyle", first: "Peg", alias: "Skipper in a striped jersey", from: "Kinsale", tier: "mid", deck: "fnd_mid_02", gap: 11,
     look: "A leathery woman in a striped jersey and a navy skipper's cap, with a laugh you can hear before you see her.",
     bag: "a duffel bag that smells of diesel and oranges", line: "Wind's free. Everything else costs money.",
     story: ["Forty-foot ketch, the Saucy Gannet, moored off the breakwater. I've sailed her round three times. Round what? Everything.", "Your harbormaster charged me for a berth I'm not using. I paid him in oranges. He took them. That's my kind of town."],

@@ -84,7 +84,11 @@ if (typeof window !== "undefined" && !WK._prov) {
   });
 }
 // Name im Erzähltext: Vorname, wenn Rowan die Figur kennt, sonst die Bezeichnung (wie 93-talk-g3.js NM_)
-WK.nm = (s, id) => (s.flags || {})["met_" + id] ? ((W.cast[id] && W.cast[id].name) || id) : ((typeof DATA !== "undefined" && DATA.alias && DATA.alias[id]) || "Somebody").replace(/^(\w)/, (c) => c.toLowerCase()).replace(/^/, "the ");
+WK.nm = (s, id) => {
+  if ((s.flags || {})["met_" + id]) return ((W.cast[id] && W.cast[id].name) || id).replace(/^The /, "the ");
+  const al = typeof DATA !== "undefined" && DATA.alias && DATA.alias[id];
+  return al ? "the " + al.charAt(0).toLowerCase() + al.slice(1) : "somebody";
+};
 WK.Nm = (s, id) => { const t = WK.nm(s, id); return t.charAt(0).toUpperCase() + t.slice(1); };
 WK.mark = (kind, id, extra) => ({ run: () => { try { if (typeof window !== "undefined" && window.PPDex) window.PPDex.mark(kind, id, extra); } catch (e) {} } });
 Object.assign(WK, { N, say, AFF_, DAYS, WX, WET, VIEW });
