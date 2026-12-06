@@ -5,6 +5,7 @@
 //                                   o.table (Standard JOB) oder fest o.rarity; o.from = Figur, von der die Kopie stammt.
 //   STORY.reward.cards(list, o)   → Schritt: mehrere Würfe, list = [[names, table|rarity], …]
 //   STORY.reward.bulk(n, table)   → Schritt: n Zufallskarten aus dem ganzen Kartenpool (Wochenmarkt-Bulk, Kartenbrot)
+//   STORY.reward.distinct(n, key) → Schritt: n verschiedene Commons, die über key (s.vars[key]) noch nie kamen
 //   STORY.reward.roll(table)      → Seltenheit würfeln; Tabellen: JOB, QUEST, BIG, BULK, BREAD
 // Seltenheit ist eine Eigenschaft der gesammelten Kopie (rarities.js ORDER); Storm/Stained/Umbra brauchen ein Motiv mit Maske und
 // kommen deshalb in keiner Tabelle vor. Der Kartenpool wird beim Laden der Seite geholt (PPCards.load, cards-ui.js).
@@ -34,6 +35,13 @@ const R = STORY.reward = {
   T, roll, one, pool,
   card: (names, o) => { o = o || {}; return { cards: () => [[one(names), o.n || 1, o.rarity || roll(o.table)]], from: o.from }; },
   cards: (list, o) => { o = o || {}; return { cards: () => list.map(([names, t]) => [one(names), 1, roll(t)]), from: o.from }; },
+  // distinct(n, key, rarity): n verschiedene Karten, die über diese Quelle (s.vars[key]) noch nie kamen — Schicht-Zugaben
+  // (Spielgestalter 6.12.2026: „jedes Mal Karten als Zusatzbelohnungen; nur Commons, und immer verschiedene“). Ist der Pool
+  // durch, beginnt die Liste von vorn.
+  distinct: (n, key, rarity) => ({ cards: (s) => { const v = (s.vars = s.vars || {}); let seen = new Set(v[key] = v[key] || []);
+    let p = pool().filter(c => !seen.has(c)); if (p.length < n) { v[key] = []; p = pool().slice(); }
+    const out = []; for (let i = 0; i < n && p.length; i++) { const c = p.splice(Math.floor(Math.random() * p.length), 1)[0]; out.push([c, 1, rarity || "common"]); v[key].push(c); }
+    return out; } }),
   bulk: (n, table) => ({ cards: () => { const p = pool(), out = {}; for (let i = 0; i < n; i++) { const c = p[Math.floor(Math.random() * p.length)], r = roll(table || "BULK"); out[c + "|" + r] = (out[c + "|" + r] || 0) + 1; }
     return Object.entries(out).map(([k, v]) => { const [c, r] = k.split("|"); return [c, v, r]; }); } }),
 };
