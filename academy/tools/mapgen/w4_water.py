@@ -49,6 +49,8 @@ SHAPES = [
     ('fumaroles', 69, 20, 16, 4.5), ('fumaroles', 69, 44, 12, -3.5), ('quarry', 69, 34, 16, 5.0), ('quarry', 69, 10, 12, -3.0), ('works_road', 30, 0, 18, 4.5), ('works_road', 60, 0, 12, -3.0),
     ('pine_cliffs', 24, 0, 16, 4.5), ('pine_cliffs', 54, 0, 12, -3.5), ('spit', 0, 34, 16, 4.0), ('spit', 34, 52, 16, -3.0), ('headland', 30, 52, 18, 4.0), ('breakwater', 52, 52, 14, 4.0),
     ('old_lanes', 40, 0, 16, 3.0), ('church_hill', 26, 0, 14, -3.0), ('terraces', 69, 28, 14, 3.0), ('fishers_row', 36, 0, 16, 3.5), ('fishers_row', 30, 52, 16, 3.0), ('shipyard', 20, 52, 14, 3.0),
+    ('old_lanes', 56, 0, 11, 3.5), ('old_lanes', 8, 0, 9, -2.5), ('church_hill', 54, 0, 12, 4.0), ('church_hill', 8, 0, 9, 3.0), ('terraces', 22, 0, 11, 3.5), ('terraces', 42, 0, 9, -3.0),
+    ('terraces', 30, 52, 13, 4.0), ('terraces', 56, 52, 9, -3.0), ('fishers_row', 56, 52, 10, 4.0), ('fishers_row', 12, 52, 9, -3.0), ('fishers_row', 54, 0, 11, -3.5), ('fishers_row', 18, 0, 9, 3.0),
 ]
 # rivers: points are (map, x, y[, flags[, width factor]]); flag f = fixed (no bend here: bridges, edges)
 RIVERS = [
@@ -429,7 +431,7 @@ def seal(built, SM, old, terrains):
         return [o for o in M['objs'] if o[1] // 16 == c[0] and (o[2] - 1) // 16 == c[1]]
 
     def openable(M, c):
-        if M['terr'][c[1]][c[0]] < 2 or M['deco'][c[1]][c[0]] or (c[0] in (0, MW - 1) and c[1] in (0, MH - 1)):
+        if M['terr'][c[1]][c[0]] < 2 or M['deco'][c[1]][c[0]] or (c[0] in (0, MW - 1) and c[1] in (0, MH - 1)) or c in M.get('solid', ()):
             return False
         if any(SM[o[0]][4] > 1 or SM[o[0]][5] > 1 or SM[o[0]][7] for o in at(M, c)):
             return False

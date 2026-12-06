@@ -1129,7 +1129,8 @@ def build_area(A0, SM, D, places_pub):
         for side in 'NSWE':
             flat_ = side in 'NS'
             cells_ = sorted((c for c, sd in rimline.items() if sd == side and not forest[c[1]][c[0]]), key=lambda c: (c[0], c[1]) if flat_ else (c[1], c[0]))
-            pieces = dict(_wt.RIM, **_we.FLAT) if flat_ else _we.SIDE
+            # (an earth bank is drawn running across the screen only: along a west or east edge, scrub and stones stand for it)
+            pieces = dict(_wt.RIM, **_we.FLAT) if flat_ else dict(_we.SIDE, bank=['bush', 'rock', 'bush_f', 'tallgrass', 'rock2', 'bush'])
             i = 0
             while i < len(cells_):
                 cx_, cy_ = cells_[i]
@@ -1434,5 +1435,10 @@ def build_area(A0, SM, D, places_pub):
                 for xx in range(it[1] - 1, it[1] + 2):
                     block[yy][xx] = True
                     deco[yy][xx] = D['cave_m%d' % ((yy - it[2] + 1) * 3 + xx - it[1] + 1)]
-    return {'id': A['id'], 'name': A['name'], 'grid': A['grid'], 'w': W, 'h': H, 'terr': terr, 'deco': deco, 'block': block, 'objs': objs, 'places': places, 'exits': exits,
+    M_ = {'id': A['id'], 'name': A['name'], 'grid': A['grid'], 'w': W, 'h': H, 'terr': terr, 'deco': deco, 'block': block, 'objs': objs, 'places': places, 'exits': exits,
             'spots': spots_out, 'signs': signs_out, 'jetty': A.get('_jetty'), 'doors': [(nm_, None) + door_of(nm_, x, y) for nm_, x, y in auto_doors] + [(it[0], it[3] if len(it) > 3 else None) + (door_of(it[0], it[1], it[2]) if it[0] not in special else (it[1], it[2] + 1, 0, -1, it[1] * 16 + 8, it[2] * 16 + 16)) for it in A['items'] if SM[it[0]][7]]}
+    if wide and not A0.get('_raw'):                        # what the town puts out into the country around it (w4_districts.LAND)
+        import w4_districts
+        if A['id'] in w4_districts.LAND:
+            w4_districts.post(M_, A0, SM, D, places_pub)
+    return M_

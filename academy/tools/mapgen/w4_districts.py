@@ -17,6 +17,9 @@ from pal import vnoise
 
 W, H = areas.W, areas.H
 TI = tiles.TI
+_EH, _EN = vnoise(4242)                                  # the wavy line where the town's paving ends: the same on both maps of an edge
+NATURAL = ('tree', 'bigtree', 'palm', 'pine', 'bush', 'rock', 'fern', 'tallgrass', 'junglegrass', 'flowers', 'tuft', 'rim_', 'hedge', 'stump', 'log', 'jtree', 'mushrooms', 'reeds', 'crop_', 'boulder',
+           'fruit', 'banana')
 
 # the doors every district always had: (building kind as export.py knows it, place id)
 OLD_DOORS = {
@@ -45,13 +48,11 @@ class Cv(object):
         s.exits = raw['exits']
         s.epos = {d: v[1] for d, v in A0['links'].items()}
         rt = raw['terr']
-        # the sea: water that reaches the map's edge on a side the plan calls sea (ponds inland are not taken over)
-        sea = set()
-        q = []
-        for d in A0.get('sea', ()):
-            q += {'N': [(x, 0) for x in range(W)], 'S': [(x, H - 1) for x in range(W)], 'W': [(0, y) for y in range(H)], 'E': [(W - 1, y) for y in range(H)]}[d]
-        q = [c for c in q if rt[c[1]][c[0]] < 2]
-        sea.update(q)
+        # the sea: every water cell of the island's one water picture (w4_water), whichever side it comes in from, so the
+        # shore leaves this map at exactly the cells where the neighbouring maps take it up
+        # (water that reaches the edge of the map; the ponds build_area scatters inland are not taken over)
+        q = [c for c in [(x, y) for x in range(W) for y in (0, H - 1)] + [(x, y) for y in range(H) for x in (0, W - 1)] if rt[c[1]][c[0]] < 2]
+        sea = set(q)
         while q:
             x, y = q.pop()
             for c in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
@@ -59,6 +60,7 @@ class Cv(object):
                     sea.add(c)
                     q.append(c)
         s.sea = sea
+        s.solid = set()                                      # cells under a building: the edge pass (w4_water.seal) never opens them
         base = TI[A0.get('ground', 'cobble')]
         beach = TI[A0.get('beach', 'sand')]
         s.terr = [[base] * W for _ in range(H)]
@@ -144,6 +146,113 @@ class Cv(object):
         for x, y in s.cells(x0, y0, x1, y1):
             s.lock[y][x] = True
 
+    # ── the edge of the town ──
+    def depth(s, side, x, y):
+        """-> (cells into the map from that side, position along it)."""
+        return {'W': (x, y), 'E': (W - 1 - x, y), 'N': (y, x), 'S': (H - 1 - y, x)}[side]
+
+    def wave(s, side, i, amp, bias=0.0, reach=0):
+        """Where the town's paving ends at position i of an edge, in cells from the edge line INTO THE TOWN (below 0: the
+        paving runs out into the country). Seeded by the pair of maps, so both draw the same line; along the road that
+        crosses the edge the paving runs `reach` cells out and narrows."""
+        nb = s.exits.get(side) or 'sea'
+        k = sum(ord(ch) * (j + 3) for j, ch in enumerate(min(s.id, nb) + '|' + max(s.id, nb)))
+        b = bias + amp * (2 * _EN(i / 5.0 + k % 97, k % 13 + 0.5) - 1) + 0.5 * amp * (2 * _EN(i / 2.1 + 7, k % 31 + 0.5) - 1)
+        if reach and side in s.epos:
+            e = s.epos[side]
+            dist = 0 if e - 1 <= i <= e + 3 else min(abs(i - (e - 1)), abs(i - (e + 3)))
+            b = min(b, -(reach - 1.3 * dist))
+        return b
+
+    def wavy(s, side, town, amp=4.0, bias=0.0, reach=0, tile='pv_sett', green='grass', span=None, base=None, skip=()):
+        """The town side of an edge (town=True): `green` comes in from the country as far as the line of wave().
+        The country side (town=False): the paving `tile` runs out to that line. -> the cells changed."""
+        out = []
+        n = int(abs(bias) + 1.5 * amp + reach) + 2
+        for y in range(H):
+            for x in range(W):
+                u, i = s.depth(side, x, y)
+                if u > n or (span and not span[0] <= i <= span[1]) or (x, y) in s.sea:
+                    continue
+                b = s.wave(side, i, amp, bias, reach)
+                if town:
+                    if u + 0.5 < b and (x, y) not in s.solid:
+                        s.terr[y][x] = TI[green]
+                        s.deco[y][x] = 0
+                        out.append((x, y))
+                elif u + 0.5 < -b and (x, y) not in s.solid and not s.lock[y][x] and s.terr[y][x] not in [TI[t] for t in skip]:
+                    s.clear([(x, y)])
+                    s.terr[y][x] = TI[base or BASE_OF.get(tile, 'cobble')]
+                    s.deco[y][x] = w4_tiles.at(s.D, tile, x, y) if tile else 0
+                    out.append((x, y))
+        return out
+
+    def clear(s, cells):
+        """Takes away what grows or lies loose on these cells (trees, bushes, rocks, pieces of a rim) and frees them."""
+        cs = set(cells)
+        keep = []
+        for o in s.objs:
+            c = (o[1] // 16, (o[2] - 1) // 16)
+            if c in cs and o[0].startswith(NATURAL) and not s.lock[c[1]][c[0]]:
+                continue
+            keep.append(o)
+        gone = len(s.objs) - len(keep)
+        s.objs[:] = keep
+        left = set((o[1] // 16, (o[2] - 1) // 16) for o in s.objs if not s.SM[o[0]][6])
+        for x, y in cs:
+            if (x, y) not in s.sea and (x, y) not in s.solid and (x, y) not in left and not s.lock[y][x] and not s.deco[y][x]:
+                s.block[y][x] = False
+                if s.terr[y][x] == TI['shade']:
+                    s.terr[y][x] = TI['grass']
+        return gone
+
+    def belt(s, side, d0, d1, trees=('tree0', 'tree1', 'palm0'), span=None, seed=0, big='bigtree0'):
+        """A belt of wood along an edge, as the first maps have it on every land side: its depth wanders between d0 and d1."""
+        n_ = 0
+        for y in range(H):
+            for x in range(W):
+                u, i = s.depth(side, x, y)
+                if (span and not span[0] <= i <= span[1]) or (x, y) in s.sea or s.block[y][x] or s.lock[y][x] or s.deco[y][x] or s.terr[y][x] not in (TI['grass'], TI['sand'], TI['shade'], TI['meadow']):
+                    continue
+                if u >= d0 + (d1 - d0) * (0.6 * _EN(i / 4.0 + seed, 3.5 + seed) + 0.4 * _EN(i / 1.7 + seed, 9.5)):
+                    continue
+                s.block[y][x] = True
+                s.lock[y][x] = True
+                s.terr[y][x] = TI['shade']
+                if (x + y) % 2 == 0:
+                    name = trees[int(s.h(x, y) * 97) % len(trees)]
+                    if s.h(x + 9, y) > 0.88 and big in s.SM:
+                        name = big
+                    s.objs.append((name, x * 16 + 8 + int(s.h(x + 3, y) * 8) - 4, y * 16 + 16 - int(s.h(x, y + 3) * 6)))
+                    n_ += 1
+        return n_
+
+    # ── the shore ──
+    def water(s, x0, y0, x1, y1, deep=False):
+        """A basin cut into the land (a dock, the foot of a slip)."""
+        for x, y in s.cells(x0, y0, x1, y1):
+            s.terr[y][x] = TI['deep' if deep else 'sea']
+            s.deco[y][x] = 0
+            s.block[y][x] = True
+            s.sea.add((x, y))
+
+    def coast(s, r=1):
+        """The land cells within r cells of the water, as the shore stands now (after basins and moles)."""
+        return [(x, y) for y in range(H) for x in range(W) if (x, y) not in s.sea
+                and any((x + dx, y + dy) in s.sea for dy in range(-r, r + 1) for dx in range(-r, r + 1))]
+
+    def depths(s, x0, y0, x1, y1):
+        """Deep water again where no land is near, shallows along every shore of the box (after basins and moles)."""
+        for x, y in s.cells(x0, y0, x1, y1):
+            if (x, y) in s.sea:
+                near = any((x + dx, y + dy) not in s.sea for dy in range(-3, 4) for dx in range(-3, 4) if s.inb(x + dx, y + dy) and abs(dx) + abs(dy) < 6)
+                s.terr[y][x] = TI['sea' if near else 'deep']
+
+    def afloat(s, name, x, y):
+        """A boat lying in the water (pixel position of its keel)."""
+        if name in s.SM:
+            s.objs.append((name, x, y))
+
     # ── things ──
     def prop(s, name, x, y, block=True, dx=0, dy=0):
         """A prop on the cell (x, y): the left cell of its footprint, the row it stands on."""
@@ -187,6 +296,7 @@ class Cv(object):
                 continue
             s.block[cy][cx] = True
             s.lock[cy][cx] = True
+            s.solid.add((cx, cy))
             if (cx, cy) in s.sea:
                 s.sea.discard((cx, cy))
                 s.terr[cy][cx] = TI['plaza']
@@ -261,13 +371,13 @@ class Cv(object):
                     q.append(c)
         return seen
 
-    def strew(s, names, x0, y0, x1, y1, n, seed=0, on=None, wall=False, deco=None):
+    def strew(s, names, x0, y0, x1, y1, n, seed=0, on=None, wall=False, deco=None, among=None):
         """Scatters n props over the free cells of a box without ever closing a way: a prop is only kept if every
         free cell can still be reached. wall: only against something that already stands."""
         op = [c for v in s.openings().values() for c in v]
         R0 = len(s.reach(op))
         cand = [c for c in s.cells(x0, y0, x1, y1) if s.free(*c) and not s.lock[c[1]][c[0]] and (on is None or s.terr[c[1]][c[0]] in [TI[t] for t in on])
-                and (deco is None or s.deco[c[1]][c[0]] in deco)]
+                and (deco is None or s.deco[c[1]][c[0]] in deco) and (among is None or c in among)]
         cand.sort(key=lambda c: s.h(c[0] * 37 + seed, c[1] * 53 + seed * 2))
         k = 0
         for x, y in cand:
@@ -311,11 +421,11 @@ class Cv(object):
 
     def finish(s):
         op = s.openings()
-        for d in 'NSWE':                                          # the map's edge is closed but for the crossings
-            edge = {'N': [(x, 0) for x in range(W)], 'S': [(x, H - 1) for x in range(W)], 'W': [(0, y) for y in range(H)], 'E': [(W - 1, y) for y in range(H)]}[d]
-            keepo = set(op.get(d, ()))
-            for x, y in edge:
-                if (x, y) not in keepo:
+        # The edge of the map stays open wherever the layout leaves ground free (a lane, a square, a lawn runs on into the
+        # next map); w4_water.seal then makes both maps agree cell by cell. Only a side without a neighbour is closed.
+        for d in 'NSWE':
+            if d not in s.epos:
+                for x, y in {'N': [(x, 0) for x in range(W)], 'S': [(x, H - 1) for x in range(W)], 'W': [(0, y) for y in range(H)], 'E': [(W - 1, y) for y in range(H)]}[d]:
                     s.block[y][x] = True
         for d, cs in op.items():
             for x, y in cs:
@@ -355,10 +465,63 @@ class Cv(object):
         want = set(s.A.get('pl', {}))
         s.chk(want <= set(p['id'] for p in s.places), (s.id, 'places', want - set(p['id'] for p in s.places)))
         return {'id': s.A['id'], 'name': s.A['name'], 'grid': s.A['grid'], 'w': W, 'h': H, 'terr': s.terr, 'deco': s.deco, 'block': s.block, 'objs': s.objs, 'places': s.places,
-                'exits': s.exits, 'spots': s.spots, 'signs': s.signs, 'jetty': None, 'doors': doors, 'ndoors': len(old)}
+                'exits': s.exits, 'spots': s.spots, 'signs': s.signs, 'jetty': None, 'doors': doors, 'ndoors': len(old), 'solid': s.solid}
+
+
+class Post(Cv):
+    """The same canvas over a map that areas.build_area has already built: for what the town puts out into the country
+    around it (paving that runs out, cottages, gardens, the stump of the town wall). Further doors are appended after the
+    map's own (`ndoors`), so no room of the island changes its number."""
+    def __init__(s, M, A0, SM, D, PP):
+        s.A, s.SM, s.D, s.PP, s.M = A0, SM, D, PP, M
+        s.id = A0['id']
+        s.BM = w4_buildings.meta()
+        s.exits = M['exits']
+        s.epos = {d: v[1] for d, v in A0['links'].items()}
+        s.terr, s.deco, s.block, s.objs = M['terr'], M['deco'], M['block'], M['objs']
+        s.sea = set((x, y) for y in range(H) for x in range(W) if s.terr[y][x] < 2)
+        s.solid, s.shore = set(), set()
+        s.lock = [[False] * W for _ in range(H)]
+        s.places, s.spots, s.signs = M['places'], M['spots'], M['signs']
+        s.doors, s.xdoors = {}, []
+        s.h, s.n = vnoise(977 + A0['idx'] * 13)
+        s.sp_txt, s.sg_txt = {}, []
+        for d_ in M['doors']:
+            s.lock[d_[3]][d_[2]] = True
+        for p_ in list(s.places) + list(s.spots):
+            s.lock[p_['y']][p_['x']] = True
+        for sg in s.signs:
+            s.lock[sg[1]][sg[0]] = True
+        for o in s.objs:                                     # whatever the plan itself has put up stays
+            if not o[0].startswith(NATURAL) and not SM[o[0]][6]:
+                m = SM[o[0]]
+                tx, ty = (o[1] - 8 * max(1, m[4])) // 16, (o[2] - 1) // 16
+                for cx, cy in s.cells(tx, ty - max(1, m[5]) + 1, tx + max(1, m[4]) - 1, ty):
+                    s.lock[cy][cx] = True
+
+    def house(s, name, x0, yb, d=('x',)):
+        """A building of the kit on cleared ground; left out (and reported) if the plan of the map has something there."""
+        bm = s.BM[name]
+        foot = s.cells(x0, yb - bm['dt'] + 1, x0 + bm['wt'] - 1, yb)
+        road = (TI['cobble'], TI['dirt'], TI['plaza'], TI['plank'], TI['gravel'])
+        if len(foot) != bm['wt'] * bm['dt'] or any(c in s.sea or s.lock[c[1]][c[0]] or (s.terr[c[1]][c[0]] in road and not s.deco[c[1]][c[0]]) for c in foot):
+            print('!! %s: no room for %s at %d,%d' % (s.id, name, x0, yb))
+            return False
+        s.clear(s.cells(x0 - 1, yb - bm['dt'] - 2, x0 + bm['wt'], yb + 2))
+        s.bld(name, x0, yb, d=list(d))
+        return True
+
+    def done(s, kinds=('sb_cottage',)):
+        R = s.reach([c for v in s.openings().values() for c in v])
+        s.M['ndoors'] = len(s.M['doors'])
+        for r in sorted(s.xdoors, key=lambda r: (r[1], r[0])):
+            if (r[0], r[1]) in R:
+                s.M['doors'].append((kinds[(r[0] * 7 + r[1] * 3) % len(kinds)], None) + r)
+        s.M['solid'] = s.solid
 
 
 X = ('x',)
+GREEN = ('tree0', 'tree1', 'bush', 'bush_f', 'tree0', 'tuft0', 'flowers_white', 'bigtree0', 'fruit')
 STREET = ('barrel', 'crate', 'st_tub_red', 'st_tub_yellow', 'st_crates', 'st_bicycle_red', 'st_handcart_red', 'pot', 'st_tubwash', 'bin', 'st_gaslamp', 'planter_pink', 'st_bicycle_blue', 'st_tub_pink',
           'planter_yellow', 'st_handcart_yellow', 'st_hydrant', 'st_pillarbox', 'st_bicycle_leaf', 'woodpile')
 
@@ -377,8 +540,6 @@ def old_lanes(c):
           2, ('y', 41), ('o4_row_e', ['x', 'x', 'x', 'x']), ('y', 42), ('o4_row_d', ['x', 'x', 'x', 'x']))
     # the south edge: the next row's houses, seen from behind
     c.seq(51, 0, 'o4_row_b_n', ('y', 52), 'o4_row_a_n', ('y', 51), 'o4_row_b_n', 2, ('y', 54), 7, 'o4_row_a_n', ('y', 55), 'o4_row_b_n', 'o4_row_a_n')
-    c.blk(0, 32, 2, 52); c.blk(67, 34, 69, 52); c.blk(0, 0, 0, 26); c.blk(69, 0, 69, 28)
-    c.line('rim_wall_stone', 0, 32, 2, 32); c.line('rim_wall_stone', 67, 34, 69, 34)
     # the well court
     c.pave('pv_fan', 23, 31, 30, 38)
     c.bld('o4_well', 26, 35, yard=0)
@@ -390,6 +551,15 @@ def old_lanes(c):
     c.prop('p4_wagon', 14, 42)
     for k_, n_ in ((15, 'tavern_door'), (16, 'smithy_door'), (17, 'bakery_door')):
         c.spot(n_, c.doors[k_][0], c.doors[k_][1])
+    # the old boat harbor below the sea wall: a basin between two short moles of dressed stone
+    c.water(22, 0, 29, 9)
+    c.fill('rock', 20, 4, 21, 10, sea=True); c.fill('rock', 30, 6, 31, 10, sea=True); c.fill('rock', 20, 10, 31, 10, sea=True)
+    c.pave('pv_quay', 20, 4, 21, 10); c.pave('pv_quay', 30, 6, 31, 10); c.pave('pv_quay', 20, 10, 31, 10)
+    c.blk(20, 4, 31, 10)
+    c.depths(14, 0, 38, 10)
+    for n_, x, y in (('boat_red_e', 24 * 16, 8 * 16), ('boat_blue_w', 27 * 16 + 8, 9 * 16), ('boat_teal_n', 28 * 16, 6 * 16), ('boat_blue_sw', 25 * 16, 4 * 16)):
+        c.afloat(n_, x, y)
+    c.prop('bollard', 20, 4); c.prop('bollard', 31, 6)
     c.line('rim_wall_stone', 23, 11, 30, 11)
     for x in (24, 26, 28, 30):
         c.prop('bollard', x, 12)
@@ -405,8 +575,12 @@ def old_lanes(c):
         c.pave('rw_steps', x0, y0, x0 + 1, y0)
     for x, y in ((40, 32), (20, 29), (60, 31), (34, 44), (10, 18), (52, 20), (18, 43), (58, 45)):
         c.prop('lamp', x, y)
-    c.strew(STREET, 0, 12, W - 1, H - 1, 80, seed=3, wall=True)
-    c.strew(('cart', 'st_column', 'pump', 'st_handcart_red', 'barrel', 'st_crates'), 0, 27, W - 1, 46, 12, seed=17)
+    # the town's west end: the paving frays out into the fields, grass and trees come in between the last houses
+    gw = set(c.wavy('W', True, amp=3.0, bias=2.0, reach=7))
+    ge = set(c.wavy('E', True, amp=2.5, reach=6))             # and Church Hill's green on the east side
+    c.strew(GREEN, 0, 12, W - 1, H - 1, 26, seed=21, among=gw | ge)
+    c.strew(STREET, 0, 12, W - 1, H - 1, 80, seed=3, wall=True, on=['cobble'])
+    c.strew(('cart', 'st_column', 'pump', 'st_handcart_red', 'barrel', 'st_crates'), 0, 27, W - 1, 46, 12, seed=17, on=['cobble'])
 
 
 def market(c):
@@ -422,19 +596,19 @@ def market(c):
         for i in range(4):
             c.tile('pv_rose%d%d' % (i, j), 37 + i, 23 + j)
     # north of the square, behind the hall: a shopping lane
-    c.seq(7, 0, ('m4_row_a', ['x', 2, 'x', 4]), ('m4_grocer', [0]), ('m4_bakery', [1]), ('m4_row_b', ['x', 5], dict(gap=False)), ('m4_burgher2', ['x']), 5, 5, ('m4_post', [3]), ('m4_row_a', [6, 'x', 7, 'x']),
+    c.seq(7, 2, ('m4_row_a', ['x', 2, 'x', 4]), ('m4_grocer', [0]), ('m4_bakery', [1]), ('m4_row_b', ['x', 5], dict(gap=False)), 3, 5, 5, ('m4_post', [3]), ('m4_row_a', [6, 'x', 7, 'x']),
           ('m4_cafe', ['x']), ('m4_burgher', ['x']))
     # the north front of the square: guild houses with arcades, the town hall, burghers' houses
-    c.seq(19, 0, ('m4_row_b', ['x', 8], dict(gap=False)), ('m4_burgher', [9]), ('m4_guild_a', ['x', 10, 'x']), 1, ('m4_clock', [19]), 2, 5, 2, ('m4_guild_b', ['x', 'x', 12]), ('m4_burgher2', ['x']), ('m4_chandler', [11]),
-          ('m4_row_a', ['x', 14, 'x', 'x']))
+    c.seq(19, 3, ('m4_row_b', ['x', 8], dict(gap=False)), 1, ('m4_guild_a', [9, 10, 'x']), 2, ('m4_clock', [19]), 2, 5, 2, ('m4_guild_b', ['x', 'x', 12]), ('m4_burgher2', ['x']), ('m4_chandler', [11]),
+          ('m4_burgher', [14]))
     # the blocks beside the square
-    c.seq(36, 0, ('m4_tavern', [13]), ('m4_burgher', ['x']))
-    c.seq(36, 58, ('m4_burgher2', [15]), ('m4_cafe', ['x']), ('m4_grocer', ['x']))
+    c.seq(36, 1, ('m4_tavern', [13]), ('m4_burgher', ['x']))
+    c.seq(36, 58, ('m4_burgher2', [15]), ('m4_cafe', ['x']))
     # the south front and the lane behind it
-    c.seq(48, 0, ('m4_row_a', ['x', 16, 'x', 17]), ('m4_grocer', ['x']), ('m4_row_b', ['x', 18], dict(gap=False)), ('m4_post', ['x']), ('m4_guild_a', ['x', 'x', 'x']), 2, 5, 2, ('m4_guild_b', ['x', 'x', 'x']),
-          ('m4_burgher', ['x']), ('m4_row_a', ['x', 'x', 'x', 'x']))
-    c.seq(60, -1, 'm4_row_a_n', 'm4_row_b_n', 'm4_row_a_n', 'm4_row_b_n', 3, 6, 'm4_row_b_n', 'm4_row_a_n', 'm4_row_a_n')
-    c.blk(0, 51, 37, 52); c.blk(45, 51, 69, 52); c.blk(0, 0, 0, 22); c.blk(0, 28, 0, 52); c.blk(69, 0, 69, 22); c.blk(69, 28, 69, 52)
+    c.seq(48, 3, ('m4_row_a', ['x', 16, 'x', 17]), 1, ('m4_row_b', ['x', 18], dict(gap=False)), ('m4_post', ['x']), ('m4_guild_a', ['x', 'x', 'x']), 2, 5, 2, ('m4_guild_b', ['x', 'x', 'x']),
+          ('m4_burgher', ['x']))
+    c.seq(60, -1, 'm4_row_a_n', 'm4_row_b_n', 'm4_row_a_n', 'm4_row_b_n', 3, 6, 'm4_row_b_n', 'm4_row_a_n')
+    c.blk(0, 51, 37, 52); c.blk(45, 51, 61, 52)
     # on the square
     c.bld('m4_hall', 15, 31, yard=0)
     c.prop('p4_monument', 37, 26, dx=8)
@@ -465,8 +639,15 @@ def market(c):
         c.prop('planter_pink' if x % 2 else 'planter_yellow', x, y)
     c.prop('cart', 25, 30); c.prop('bike_rack', 53, 21); c.prop('st_column', 44, 26); c.prop('st_handcart_red', 46, 29); c.prop('rim_car_cream', 4, 22); c.prop('rim_truck_blue', 60, 22)
     c.prop('p4_wagon', 8, 27); c.prop('rim_van_white', 44, 12)
+    # the west end frays out into the meadows by the toll bridge; on the east side the green of Main Street comes in,
+    # with the same belt of trees that closes the old town map
+    gw = set(c.wavy('W', True, amp=3.0, bias=2.0, reach=8))
+    ge = set(c.wavy('E', True, amp=2.5, bias=5.0, reach=5))
+    c.fill('cobble', 66, 24, 69, 28)
+    c.belt('E', 2.0, 5.5, seed=3)
+    c.strew(GREEN, 0, 0, W - 1, H - 1, 40, seed=21, among=gw | ge)
     c.strew(('crate', 'barrel', 'st_crates', 'st_tub_red', 'st_tub_yellow', 'pot'), 40, 29, 56, 37, 14, seed=5)
-    c.strew(STREET, 0, 0, W - 1, H - 1, 60, seed=8, wall=True)
+    c.strew(STREET, 0, 0, W - 1, H - 1, 60, seed=8, wall=True, on=['cobble', 'plaza'])
 
 
 def terraces(c):
@@ -474,14 +655,13 @@ def terraces(c):
     for y0, y1 in ((16, 17), (26, 28), (37, 38)):                              # the three lanes
         c.pave('pv_brick', 0, y0, 57, y1)
     c.pave('pv_brick', 0, 25, 2, 29)
-    c.fill('sand', 0, 39, 60, 46)
+    c.fill('sand', 0, 39, 69, 52)
     # the top terrace: the tall houses, the sea behind them
     c.seq(15, 2, ('t4_tower', [0]), 1, ('t4_step', ['x', 1, 'x']), 1, ('t4_cube_b', [2]), ('t4_cube_a', ['x']), 3, ('t4_villa', [7]), 1, ('t4_tower', [3]), ('t4_step2', ['x', 4, 'x']), 2, ('t4_cube_c', [5]))
     c.rwall(18, 0, 57, steps=(12, 13, 30, 31, 47, 48))
     c.seq(25, 4, ('t4_cube_c', [6]), 2, ('t4_cube_a', [8]), ('t4_cube_b', ['x']), 3, ('t4_villa', [9]), 2, ('t4_cube_a', ['x']), 5, ('t4_cube_b', [10]), ('t4_cube_c', ['x']), 3, ('t4_cube_a', ['x']), 2, ('t4_villa', ['x']))
     c.rwall(29, 3, 57, steps=(6, 7, 22, 23, 40, 41, 52, 53))
     c.seq(36, 1, ('t4_cube_a', [11]), 2, ('t4_villa', ['x']), 3, ('t4_cube_a', [12]), ('t4_cube_a', ['x']), 6, ('t4_villa', ['x']), 2, ('t4_cube_a', ['x']), 3, ('t4_cube_a', ['x']), 6, ('t4_villa', ['x']), 2, ('t4_cube_a', ['x']))
-    c.blk(0, 0, 0, 23); c.blk(0, 30, 0, 52)
     # the belvedere at the end of the top terrace
     c.pave('pv_flag_b', 51, 13, 57, 17, sea=True)
     c.line('rim_fence_white', 51, 12, 58, 12)
@@ -512,6 +692,9 @@ def terraces(c):
         c.bld(n_, x, 39, yard=0)
     c.bld('t4_bath', 51, 40, d=['x'], yard=0)
     c.prop('p4_lifeguard', 38, 41)
+    c.fill('plank', 47, 44, 48, 50, sea=True); c.pave('pv_boardv', 47, 44, 48, 50)   # the bathing pier
+    c.prop('bollard', 47, 50); c.prop('bollard', 48, 50)
+    c.afloat('boat_teal_e', 51 * 16, 49 * 16); c.afloat('boat_red_w', 44 * 16, 50 * 16)
     for x, y, n_ in ((24, 41, 'parasol_red'), (35, 41, 'parasol_yellow'), (27, 42, 'deckchair'), (33, 42, 'deckchair'), (37, 42, 'deckchair'), (22, 41, 'towel_teal'), (34, 41, 'towel_red'), (40, 41, 'towel_yellow'),
                      (26, 41, 'towel_blue'), (21, 40, 'parasol_teal'), (5, 40, 'p4_boat_up_teal'), (56, 41, 'p4_boat_up_red')):
         c.prop(n_, x, y)
@@ -523,7 +706,7 @@ def terraces(c):
 def church_hill(c):
     c.ground('grass')
     G = lambda x0, y0, x1, y1: c.fill('gravel', x0, y0, x1, y1)
-    G(0, 30, 44, 32); G(42, 26, 69, 28); G(42, 26, 44, 32); G(39, 23, 41, 52); G(0, 29, 2, 33); G(67, 25, 69, 29); G(38, 50, 42, 52)
+    G(0, 30, 44, 32); G(42, 26, 69, 28); G(42, 26, 44, 32); G(39, 23, 41, 52); G(38, 50, 42, 52)
     G(32, 25, 48, 27)                                                           # the church square, below the knoll
     # the church on its knoll, the parsonage beside it
     c.bld('c4_church', 34, 21, d=[8])
@@ -586,7 +769,13 @@ def church_hill(c):
             c.prop('crop_cabbage' if yy % 2 else 'crop_vine', xx, yy)
     G(42, 43, 46, 44)
     c.prop('flagpole', 48, 42); c.prop('bigtree1', 60, 45); c.prop('bench', 54, 46)
-    c.blk(0, 0, 0, 28); c.blk(0, 34, 0, 52); c.blk(69, 0, 69, 24); c.blk(69, 30, 69, 52)
+    for x, y in c.shore:                                                       # the cove in the south-east is the town beach's sand
+        if y > 38 or x > 56 + 8 * c.n(y / 3.0, 0.5):
+            c.terr[y][x] = TI['sand']
+    c.wavy('W', False, amp=2.5, reach=6)                                       # the Old Lanes' setts run in a little way
+    c.wavy('E', False, amp=0.0, bias=1.0, reach=6, tile='pv_brick')            # and the Terraces' brick lane
+    c.fill('cobble', 38, 48, 42, 52)                                           # Main Street begins
+    c.belt('S', 1.5, 4.5, seed=5)                                              # the belt of trees of the old town map
     for x, y in ((10, 33), (24, 33), (33, 33), (50, 25), (60, 29), (38, 44), (45, 33)):
         c.prop('lamp', x, y)
     c.strew(('tree0', 'tree1', 'bigtree0', 'bush', 'bush_f', 'fruit', 'pine', 'hedge', 'tree0', 'bigtree1'), 0, 12, W - 1, H - 1, 70, seed=2, on=['grass'])
@@ -597,31 +786,49 @@ def church_hill(c):
 def shipyard(c):
     c.ground('plaza', shore=True)
     c.pave('pv_conc', 0, 0, W - 1, H - 1, only=['plaza'])
-    for x, y in sorted(c.shore):                                               # the quay's edge of dressed stone
-        c.pave('pv_quay', x, y, x, y)
+    # the harbor front: a straight quay wall with a recess for the boats' steps, a short stub beside the slip, and a
+    # mole with an elbow that shelters the basin east of the yard jetty
+    c.fill('plaza', 16, 38, 62, 43, sea=True)
+    c.water(16, 44, 62, 52)
+    c.water(27, 42, 34, 43)
+    c.fill('plaza', 16, 44, 18, 47, sea=True)
+    c.fill('plaza', 59, 44, 61, 50, sea=True); c.fill('plaza', 50, 49, 61, 50, sea=True)
+    c.depths(3, 38, 64, 52)
+    c.pave('pv_conc', 0, 0, W - 1, H - 1, only=['plaza'])
+    for x, y in c.coast(2):                                                    # the quay's edge of dressed stone
+        if c.terr[y][x] in (TI['plaza'], TI['sand'], TI['cobble']):
+            c.pave('pv_quay', x, y, x, y)
+    c.pave('pv_quay', 59, 44, 61, 50); c.pave('pv_quay', 50, 49, 61, 50); c.pave('pv_quay', 16, 44, 18, 47)
+    c.blk(27, 41, 34, 41, False)
+    for x, y in ((50, 49), (55, 49), (60, 46), (17, 47), (27, 41), (34, 41), (46, 43), (54, 43)):
+        c.prop('bollard', x, y)
+    c.prop('st_gaslamp', 50, 50); c.prop('st_gaslamp', 61, 44)
+    for n_, x, y in (('boat_red_w', 47 * 16, 46 * 16 + 8), ('boat_blue_e', 54 * 16, 47 * 16), ('boat_teal_n', 57 * 16 + 8, 46 * 16), ('boat_blue_w', 30 * 16, 43 * 16 + 6), ('boat_red_e', 33 * 16, 44 * 16 + 10),
+                     ('boat_teal_sw', 22 * 16, 46 * 16), ('boat_red_se', 45 * 16, 51 * 16)):
+        c.afloat(n_, x, y)
     c.pave('pv_sett', 0, 26, W - 1, 30)
     c.pave('pv_sett', 39, 0, 43, 26)
     # the warehouses on the north side
     c.seq(10, 1, ('s4_store_b', [7]), 1, ('s4_store_a', [2]), 1, ('s4_row', ['x', 3, 'x', 'x']), ('s4_tank', []), 1, ('s4_office', [0]), 's4_stack')
     # the customs yard: a wall, a gate, the customs house and its own store
-    c.pave('pv_brick', 46, 2, 67, 21)
+    c.pave('pv_brick', 46, 2, 62, 21)
     c.seq(11, 47, ('s4_store_a', [8]), 2, ('s4_customs', [6]))
     c.line('rim_wall_brick', 45, 1, 45, 22)
-    c.line('rim_wall_brick', 68, 1, 68, 22)
-    c.line('rim_wall_brick', 46, 22, 67, 22, skip=(55, 56))
+    c.line('rim_wall_brick', 63, 1, 63, 22)
+    c.line('rim_wall_brick', 46, 22, 62, 22, skip=(55, 56))
     c.prop('rim_gate_iron', 55, 22, block=False)
     c.prop('p4_sentry', 57, 23)
     c.spot('customs_door', c.doors[6][0], c.doors[6][1])
     c.sign(1, 53, 23)
-    c.prop('flagpole', 62, 13)
-    c.prop('p4_timber', 61, 20); c.prop('p4_drums', 47, 15); c.prop('p4_drums', 64, 16)
-    c.strew(('crate', 'stack', 'barrel', 'st_crates', 'rim_skip_slate'), 46, 12, 67, 21, 12, seed=4)
+    c.prop('flagpole', 61, 13)
+    c.prop('p4_timber', 58, 20); c.prop('p4_drums', 47, 15); c.prop('p4_drums', 60, 16)
+    c.strew(('crate', 'stack', 'barrel', 'st_crates', 'rim_skip_slate'), 46, 12, 62, 21, 10, seed=4)
     # the sheds of the yard
     c.seq(23, 3, ('s4_shed_a', [None]), 1, ('s4_shed_b', [None]), 1, ('s4_wright', [5]), 1, ('s4_office', [4]))
     c.spot('shipwright_door', c.doors[5][0], c.doors[5][1])
     c.spot('warehouse_door', c.doors[7][0], c.doors[7][1])
     # the quay: rails, the slip with the hull, cranes, timber
-    c.pave('pv_ballast', 17, 32, 66, 34); c.pave('pv_rail_h', 17, 33, 66, 33)
+    c.pave('pv_ballast', 17, 32, 62, 34); c.pave('pv_rail_h', 17, 33, 62, 33)
     c.pave('pv_slip', 4, 32, 15, 44, sea=True)
     c.blk(4, 41, 15, 44)
     c.pave('pv_rail_v', 9, 31, 10, 44)
@@ -638,14 +845,19 @@ def shipyard(c):
         c.prop('bollard', 39, y); c.prop('bollard', 42, y)
     c.prop('stack', 36, 36); c.prop('stack', 37, 38); c.spot('quay_stacks', 38, 37)
     c.sign(0, 44, 31)
-    for x, y, n_ in ((17, 30, 'p4_timber'), (1, 31, 'p4_timber'), (18, 40, 'log'), (1, 38, 'woodpile'), (1, 33, 'log'), (30, 36, 'anchor'), (62, 36, 'rim_truck_orange'), (58, 31, 'rim_skip_orange'), (26, 31, 'cart'),
+    for x, y, n_ in ((17, 30, 'p4_timber'), (1, 31, 'p4_timber'), (18, 40, 'log'), (1, 35, 'woodpile'), (1, 33, 'log'), (30, 36, 'anchor'), (57, 36, 'rim_truck_orange'), (58, 31, 'rim_skip_orange'), (26, 31, 'cart'),
                      (48, 36, 'flagpole'), (34, 25, 'rim_van_white'), (12, 31, 'p4_drums'), (30, 31, 'p4_timber'), (44, 39, 'p4_drums'), (2, 25, 'p4_timber'), (20, 12, 'p4_timber'), (30, 14, 'p4_drums')):
         c.prop(n_, x, y)
     for x, y in ((38, 31), (45, 25), (20, 25), (60, 25), (32, 31), (52, 31), (12, 25), (38, 12), (10, 12), (26, 12)):
         c.prop('lamp', x, y)
-    c.blk(0, 0, 0, 25); c.blk(0, 31, 0, 52); c.blk(69, 0, 69, 25); c.blk(69, 31, 69, 52); c.blk(0, 0, 38, 0); c.blk(44, 0, 69, 0)
-    c.strew(('crate', 'barrel', 'stack', 'st_crates', 'planks', 'log', 'bollard', 'rim_skip_leaf', 'woodpile', 'bin', 'st_handcart_yellow', 'anchor', 'p4_drums'), 0, 0, W - 1, 41, 70, seed=11, wall=True)
-    c.strew(('crate', 'barrel', 'planks', 'stack', 'bollard'), 14, 35, 66, 41, 14, seed=13)
+    c.line('rim_wall_brick', 0, 0, 38, 0); c.line('rim_wall_brick', 44, 0, 69, 0)       # the yard wall towards the market's back row
+    gw = set(c.wavy('W', True, amp=3.0, bias=2.0, reach=7))                             # the yard frays out into the saltings
+    ge = set(c.wavy('E', True, amp=2.5, bias=4.5, reach=5))                             # the harbor's green and its belt of trees
+    c.fill('cobble', 66, 27, 69, 31)
+    c.belt('E', 2.0, 5.0, seed=7)
+    c.strew(GREEN, 0, 0, W - 1, 40, 30, seed=21, among=gw | ge)
+    c.strew(('crate', 'barrel', 'stack', 'st_crates', 'planks', 'log', 'bollard', 'rim_skip_leaf', 'woodpile', 'bin', 'st_handcart_yellow', 'anchor', 'p4_drums'), 0, 0, W - 1, 41, 70, seed=11, wall=True, on=['plaza', 'cobble', 'gravel'])
+    c.strew(('crate', 'barrel', 'planks', 'stack', 'bollard'), 14, 35, 62, 41, 14, seed=13, on=['plaza'])
 
 
 def fishers_row(c):
@@ -683,7 +895,9 @@ def fishers_row(c):
                      (39, 12, 'p4_boat_mast_red'), (55, 11, 'p4_boat_up_blue'), (36, 22, 'anchor'), (7, 22, 'woodpile'), (46, 29, 'clothesline'), (16, 29, 'clothesline'), (44, 22, 'p4_fishcrates'), (58, 28, 'p4_fishcrates'),
                      (13, 28, 'p4_nets'), (64, 30, 'p4_nets'), (47, 37, 'p4_buoys'), (24, 22, 'p4_buoys'), (8, 28, 'p4_fishcrates'), (33, 37, 'p4_fishcrates'), (65, 21, 'p4_nets')):
         c.prop(n_, x, y)
-    c.blk(0, 0, 0, 22); c.blk(0, 28, 0, 52); c.blk(69, 0, 69, 22); c.blk(69, 28, 69, 52)
+    gw = set(c.wavy('W', True, amp=2.5, bias=6.0, reach=4))                             # the harbor's green and its belt of trees
+    c.belt('W', 1.5, 4.5, trees=('palm0', 'tree0', 'palm1', 'tree1'), seed=9, span=(0, 16)); c.belt('W', 1.5, 4.5, trees=('palm0', 'tree0', 'palm1', 'tree1'), seed=9, span=(29, 52))
+    c.strew(('palm0', 'bush', 'palm1', 'tuft0', 'bush_f'), 0, 9, 12, 44, 10, seed=21, among=gw)
     c.strew(('pot', 'barrel', 'crate', 'net_rack', 'fishrack', 'anchor', 'p4_fishcrates', 'woodpile', 'st_tubwash', 'log', 'p4_buoys'), 0, 9, W - 1, 44, 60, seed=5, wall=True)
     c.strew(('pot', 'rock', 'log', 'gull', 'stump', 'p4_buoys'), 0, 9, W - 1, 44, 24, seed=14, on=['sand'])
     c.strew(('tuft0', 'tuft1', 'reeds', 'tallgrass'), 0, 9, W - 1, 44, 50, seed=15, on=['sand', 'grass'])
@@ -695,4 +909,44 @@ def build(A0, SM, D, PP):
     return c.finish()
 
 
+def post(M, A0, SM, D, PP):
+    c = Post(M, A0, SM, D, PP)
+    LAND[A0['id']](c)
+    c.done()
+
+
+def _fields(c):
+    c.clear(c.cells(W - 1, 12, W - 1, H - 1))
+    c.wavy('E', False, amp=3.0, bias=2.0, reach=7)
+    c.house('c4_cottage', 66, 15)                                              # the last houses of the Old Lanes stand outside the town
+    c.house('c4_cottage', 65, 35)
+    c.line('rim_wall_stone_s', 62, 32, 62, 34)                                 # a stump of the old town wall
+
+
+def _toll_bridge(c):
+    c.clear(c.cells(W - 1, 0, W - 1, H - 1))
+    c.wavy('E', False, amp=3.0, bias=2.0, reach=8)
+    c.house('c4_cottage2', 62, 17)
+    c.house('o4_kate', 66, 20)
+    c.line('rim_wall_stone_s', 61, 19, 61, 22, skip=((61, 20),))               # what is left of the town wall and its west gate
+    c.line('rim_wall_stone_s', 61, 28, 61, 29)
+
+
+def _saltings(c):
+    c.clear(c.cells(W - 1, 0, W - 1, 34))
+    c.wavy('E', False, amp=3.0, bias=2.0, reach=7)
+    c.house('f4_hut_b', 64, 22)
+    c.prop('p4_boat_up_blue', 60, 23)
+    c.prop('p4_nets', 66, 25)
+
+
+def _point_road(c):
+    c.clear(c.cells(0, 12, 0, 40))
+    c.wavy('W', False, amp=3.0, bias=-5.0, tile=None, base='sand', skip=('dirt', 'plank'))     # the sand of Fishermen's Row runs out among the rocks
+    c.house('f4_hut_a', 4, 20)
+    c.house('f4_hut_c', 3, 32)
+    c.prop('p4_boat_up_red', 6, 33); c.prop('p4_nets', 7, 18)
+
+
+LAND = {'fields': _fields, 'toll_bridge': _toll_bridge, 'saltings': _saltings, 'point_road': _point_road}
 LAYOUT = {'old_lanes': old_lanes, 'market': market, 'terraces': terraces, 'church_hill': church_hill, 'shipyard': shipyard, 'fishers_row': fishers_row}

@@ -110,6 +110,9 @@ import interior, rooms, m3
 import w3_town as _wt
 for _n in _wt.HOUSES:                                # the houses of the port's quarters are homes
     interior.KIND_OF[_n] = 'home'
+import rooms2 as _r2                                   # the cottages outside the town (w4_districts.LAND): homes with a round of their own,
+interior.KIND_OF['sb_cottage'] = 'home'                # so that no room of the quarters changes when one is added
+_r2.QPOOL['sb_'] = ['gardener', 'family', 'weaver', 'hermit', 'fisher', 'carpenter']
 ROOM_NAME = {'bungalow': 'A Bungalow', 'towerroom': 'Tower Room', 'duelroom': 'Trial Dome', 'storage': 'Store Room', 'cave': 'Cave', 'home': 'A House'}
 INSIDE = {'bungalow6': 'commons_room', 'b_rare': 'rare_common_room', 'b_infirmary': 'infirmary_ward', 'b_library': 'card_archive', 'ruin_gate': 'vault_antechamber'}
 pack = lambda M, objs: {'w': M['w'], 'h': M['h'], 'terr': b64(M['terr']), 'deco': base64.b64encode(b''.join(int(v).to_bytes(2, 'little') for r in M['deco'] for v in r)).decode(),
