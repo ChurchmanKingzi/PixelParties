@@ -37398,7 +37398,7 @@
      "A place is not on the island until somebody has stamped it.",
      "The form is not the enemy. The form is how we remember."
     ],
-    "intro": "The town clerk of Port Mulligan at the Town Hall, who keeps the island's register of places and issues the Island Pass, a stamp book for every place on Caldera Key.",
+    "intro": "The town clerk of Port Mulligan at the Town Hall, who keeps the island's register of places and issues the Island Pass, a stamp book for every place on Caldera Key that visitors fill themselves at her little stamp booths.",
     "traits": [
      {
       "id": "petra_1",
@@ -37429,6 +37429,11 @@
       "id": "petra_6",
       "text": "Wilf Kettering describes every road he drives for her register; she has never once ridden on his cart.",
       "how": "Ask how she knows the far places."
+     },
+     {
+      "id": "petra_7",
+      "text": "She had a little roofed stamp booth put up at every place in her register (a violet ink pad, the stamp on a chain), so visitors stamp their own passes; Wilf Kettering tops up the ink on his rounds.",
+      "how": "Ask for the Island Pass."
      }
     ],
     "secret": "She has never been further out of town than Gate Hill. Every place in her register comes from other people's descriptions: she has stamped a hundred places and seen eleven.",

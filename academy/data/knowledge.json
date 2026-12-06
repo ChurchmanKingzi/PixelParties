@@ -54508,6 +54508,14 @@
    "how": "Ask how she knows the far places.",
    "sources": []
   },
+  "petra_7": {
+   "who": "petra",
+   "cat": "trait",
+   "text": "She had a little roofed stamp booth put up at every place in her register (a violet ink pad, the stamp on a chain), so visitors stamp their own passes; Wilf Kettering tops up the ink on his rounds.",
+   "deep": false,
+   "how": "Ask for the Island Pass.",
+   "sources": []
+  },
   "petra_like_1": {
    "who": "petra",
    "cat": "like",

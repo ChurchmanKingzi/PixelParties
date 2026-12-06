@@ -178,7 +178,7 @@ TALK("petra", {
       P("\"Fill a page and bring it to me: the council pays for full pages, a card for every one.\""),
       P("\"Fill the whole pass and the council pays considerably more. It has happened once in twenty years. He was a postman.\""),
       P("\"For the far pages you will want Wilf Kettering's cart. When it has four wheels. Last I heard it had three.\""),
-      { flag: "lw_heard" }, LEARN("petra_1", "petra_2"),
+      { flag: "lw_heard" }, LEARN("petra_1", "petra_2", "petra_7"),
       NOTE("petra", "Issued your Island Pass. Full pages pay a card at the Town Hall; the whole pass pays more.")], { when: NF("pass_got"), hint: "Island Pass" }),
     TOPIC("petra_show", "Show her your Island Pass.", [
       { run: (s) => { s.vars.pass_now = 0; } },
@@ -579,10 +579,12 @@ const BOOTH = {
   w_refuge: ["ash_fields__0", 12, 6], w_works_gatehouse: ["works_road__0", 6, 8], w_flow_edge: ["black_flow", 28, 23], w_quarry_pit: ["quarry", 37, 26],
   north_shore: ["north_shore", 37, 23], crater: ["crater", 37, 33], w_sulfur_pools: ["fumaroles", 21, 24], w_stair_rest: ["storm_stair", 28, 21],
 };
-// Häuschen 16 × 28 Kartenpixel (eine Zelle breit, ragt 12 px in die Zelle dahinter): R/r/Q Dach (Farbe der Region), w/W/d Holz,
-// p Aushang, v/V Tinte, L/l Pult, c/C Kette, n Griff, g Messingschild
+// Häuschen 16 × 35 Kartenpixel (eine Zelle breit, ragt 19 px in die Zelle dahinter; Wimpel links, damit Dach und Wimpel auch über
+// Rowans Kopf sichtbar bleiben, wenn er davor steht): R/r/Q Dach (Farbe der Region), w/W/d Holz, p Aushang, v/V Tinte (Wimpel,
+// Kissen), L/l Pult, c/C Kette und Wimpelstange, n Griff, g Messingschild
 const BOOTH_ART = [
-  ".......kk.......", "......krRk......", ".....krRRRk.....", "....krRppRRk....", "...krRpvvpRRk...", "..krRRpvvpRQRk..", ".krRQRRppRRRQRk.",
+  "....k...........", "kkkkC...........", "kVvvC...........", "kvvvC...........", "kkkkC...........", "....C...........", "....C...........",
+  "....C..kk.......", "....C.krRk......", "....CkrRRRk.....", "....krRppRRk....", "...krRpvvpRRk...", "..krRRpvvpRQRk..", ".krRQRRppRRRQRk.",
   "kQQQQQQQQQQQQQQk", ".kkkkkkkkkkkkkk.", ".kwddddddddddwk.", ".kwWWWWWWWWWWwk.", ".kwWkkkkkkWWcwk.", ".kwWkppppkWWCwk.", ".kwWkpvVpkWWcwk.",
   ".kwWkpvvpkWWCwk.", ".kwWkppppkWWcwk.", ".kwWkkkkkkWWCwk.", ".kwWWWWWWWWWcwk.", "kkkkkkkkkkkkCkkk", "kLLLLLLLLLLLcLLk", "kLkkkkkLLLLnnLLk",
   "kLkvVvkLLLkWWkLk", "kLkkkkkLLLkvvkLk", "kllllllllllllllk", "kWwwwwwwwwwwwwWk", "kWwwwwkggkwwwwWk", "kWwwwwwwwwwwwwWk", "kkkkkkkkkkkkkkkk"];
@@ -599,7 +601,7 @@ const NIGHT = { "#12101f": "#170b28", "#9d612f": "#3e3e51", "#6e4421": "#282834"
   "#3b9159": "#1a4128", "#5bbd7e": "#29663f", "#1a4128": "#282834", "#9aa3b6": "#2b457e", "#3e3e51": "#14285a", "#cf5f00": "#5a3c14",
   "#f29a3e": "#6b4a2a", "#7d3911": "#323232", "#77c8ee": "#2f539d", "#e5f5fa": "#405f8c" };
 const boothCanvas = (r, night) => {
-  const [c, g] = canvasOf(16, 28), R = ROOF[r] || ROOF.town, col = Object.assign({}, BOOTH_COL, { R: R[0], r: R[1], Q: R[2] });
+  const [c, g] = canvasOf(16, BOOTH_ART.length), R = ROOF[r] || ROOF.town, col = Object.assign({}, BOOTH_COL, { R: R[0], r: R[1], Q: R[2] });
   BOOTH_ART.forEach((row, y) => { for (let x = 0; x < 16; x++) { const h = col[row[x]]; if (h) px(g, x, y, 1, 1, night ? (NIGHT[h] || h) : h); } });
   return c;
 };
@@ -610,8 +612,8 @@ TR.patchWorld = (D) => {
   if (!D || !D.maps || !D.names || !D.ometa || D.__booths) return D; D.__booths = true;
   const idx = {};
   for (const r of RIDS) {
-    idx[r] = D.names.length; D.names.push("stampbooth_" + r); D.ometa.push([0, 0, 16, 28, 1, 1, 0, 0, 8, null, null, boothCanvas(r, false)]);
-    if (D.ometaP && D.ometaP[4]) D.ometaP[4][idx[r]] = [0, 0, 16, 28, 1, 1, 0, 0, 8, null, null, boothCanvas(r, true)];
+    idx[r] = D.names.length; D.names.push("stampbooth_" + r); D.ometa.push([0, 0, 16, BOOTH_ART.length, 1, 1, 0, 0, 8, null, null, boothCanvas(r, false)]);
+    if (D.ometaP && D.ometaP[4]) D.ometaP[4][idx[r]] = [0, 0, 16, BOOTH_ART.length, 1, 1, 0, 0, 8, null, null, boothCanvas(r, true)];
   }
   for (const [id, [mid, tx, ty]] of Object.entries(BOOTH)) {
     const m = D.maps[mid], r = REG[id]; if (!m || !r || !Array.isArray(m.objs)) continue;
@@ -732,8 +734,9 @@ if (hasDOM) {
     for (const [id, [map, tx, ty]] of Object.entries(BOOTH)) {
       if (!REG[id]) continue;
       const on = isStamped(s, id), live = has && !on;
-      // ty − 0,75: das Karo steht über dem Dach (engine.js zeichnet es 20 px über der Stelle); erreichbar bleibt es von vorn und von der Seite
-      out.push({ id: "stamp:" + id + (live ? "" : on ? ":on" : ":no"), label: live ? "Stamp your Island Pass" : "Stamp booth", map, tx, ty: ty - 0.75, hidden: !live, act: () => TR.booth(id) });
+      // ty − 0,5: das Karo (engine.js zeichnet es 20 px über der Stelle) steht neben dem Wimpel über dem Dach; erreichbar bleibt die
+      // Stelle von vorn (auch aus der Zellmitte), von der Seite und von hinten
+      out.push({ id: "stamp:" + id + (live ? "" : on ? ":on" : ":no"), label: live ? "Stamp your Island Pass" : "Stamp booth", map, tx, ty: ty - 0.5, hidden: !live, act: () => TR.booth(id) });
     }
     return out;
   });
