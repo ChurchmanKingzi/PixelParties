@@ -666,9 +666,12 @@ def monument():
         contact(im, x, 63)
     for y in range(66, 75):                                          # the plaque
         for x in range(19, 29):
-            edge = x in (19, 28) or y in (66, 74)
-            t = (1.6 if edge else 1.2) + (0.5 if (x == 19 or y == 66) else 0)
-            im.p(x, y, tn('gold', t, x, y))
+            if x == 19 or y == 66:
+                im.p(x, y, C('gold', 1))                              # bronze: gold[0..1] only (gold[2:] glows at night)
+            elif x == 28 or y == 74:
+                im.p(x, y, C('gold', 0))
+            else:
+                im.p(x, y, tn('gold', 0.5 if x > 24 else 0.8, x, y))
     for y in (68, 70, 72):
         for x in range(21, 27):
             if _h(x, y) > 0.3:

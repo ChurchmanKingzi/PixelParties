@@ -231,7 +231,7 @@ def gazebo():
         return ('red', t)
     M.dome(0, 0, 32, R + 2, 11, tex=roof)                       # (a cone this flat does not render: a low dome and a spire)
     M.cone(0, 0, 41, 6, 7, tex=lambda u, v: ('red', 2.0 - 0.6 * math.sin(u / 6.0 - PI) - (0.6 if int(v) % 3 == 2 else 0)))
-    M.box(-1, -1, 47, 2, 2, 5, tex=m3.flat('gold', 1.0))                # brass, not a light: gold[0..1]
+    M.box(-1, -1, 47, 2, 2, 5, tex=m3.flat('gold', 0.5))                # brass, not a light: gold[0..1]
     M.foot = (-R, -R, R, R)
     return M
 
@@ -451,7 +451,7 @@ def board(im, x0, y0, w, h, r='plank', base=2.2, seed=0, top=1, edge=True):
 
 def signpost():
     """A fingerpost: two painted arms pointing left and right, lettered, worn at the edges."""
-    W, H = 26, 37
+    W, H = 26, 36
     im = Img(W, H)
     vcyl(im, 12, 8, 3, 27, 'wood', 0.5, 2.9, tex=lambda x, y: vgrain(x, y, 1))
     im.p(13, 6, C('wood', 3)); im.p(12, 7, C('wood', 3)); im.p(13, 7, C('wood', 2)); im.p(14, 7, C('wood', 1))
@@ -507,7 +507,7 @@ def milestone():
 
 def grave(v=0):
     """Headstones: a rounded one, a dark slab with a crack, and a stone cross; each on a plinth, moss and grass."""
-    W, H = 16, 21
+    W, H = 16, 20
     im = Img(W, H)
     r = 'rock' if v == 1 else 'cobble'
     for y in range(16, 19):                                     # the plinth
@@ -600,7 +600,7 @@ def lowwall(end=False):
 
 def beehive():
     """A straw skep on a stand: coiled straw rings, bound, a dark entrance, the plank bench under it."""
-    W, H = 18, 25
+    W, H = 18, 24
     im = Img(W, H)
     for x in (3, 4, 13, 14):                                    # the stand
         for y in range(19, 23):
@@ -1291,7 +1291,7 @@ def sheep():
 
 def gull():
     """A gull on a mooring post: white head and breast, grey back, black wingtips, a hooked bill; rope and weed on the post."""
-    W, H = 16, 31
+    W, H = 16, 30
     im = Img(W, H)
     vcyl(im, 5, 13, 6, 16, 'wood', 0.5, 2.9, tex=lambda x, y: vgrain(x, y, 4) - (0.8 if y > 25 else 0))
     for x in range(5, 11):                                      # sawn top with rings
