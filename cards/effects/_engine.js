@@ -11028,60 +11028,7 @@ class GameEngine {
     // protectors that opt in via `consumeSelf`. Loop stops as soon
     // as damage falls below lethal.
     if (!hookCtx.trueDamage && target?.hp > 0 && target.hp !== undefined && hookCtx.amount >= target.hp) {
-      const targetOwner = this._findHeroOwner(target);
-      if (targetOwner >= 0) {
-        const heroIdx = this.gs.players[targetOwner].heroes.indexOf(target);
-        if (heroIdx >= 0) {
-          const sup = this.gs.players[targetOwner].supportZones[heroIdx] || [];
-          const protectors = [];
-          for (const slot of sup) {
-            for (const cardName of (slot || [])) {
-              // Override-bewusst — dieselbe Regel wie bei
-              // `blocksTargeting` und dem Reaktions-Durchgang.
-              const script = this.supportCardScript(targetOwner, heroIdx, cardName);
-              if (!script?.lethalProtection) continue;
-              const inst = this.cardInstances.find(c =>
-                c.name === cardName && c.owner === targetOwner
-                && c.zone === 'support' && c.heroIdx === heroIdx
-              );
-              if (inst) protectors.push({ inst, script });
-            }
-          }
-          protectors.sort((a, b) =>
-            (b.script.lethalProtection.priority || 0) - (a.script.lethalProtection.priority || 0)
-          );
-          for (const { inst, script } of protectors) {
-            const lp = script.lethalProtection;
-            const params = { target, source, type, amount: hookCtx.amount, targetOwner, heroIdx };
-            try {
-              if (lp.appliesTo && !lp.appliesTo(this, params)) continue;
-              const res = lp.onTrigger ? lp.onTrigger(this, inst, params) : null;
-              if (!res) continue;
-              if (typeof res.newAmount === 'number') hookCtx.amount = res.newAmount;
-              if (res.consumeSelf) {
-                const ps = this.gs.players[targetOwner];
-                // W52a: dieser Weg nimmt die Ausruestung OHNE `onCardLeaveZone` aus der Zone (Smug Coin) — der Equip-Verlust wird trotzdem gemeldet (`onEquipLost`).
-                await this.fireEquipLost(inst, { reason: 'deleted', toZone: ZONES.DELETED, fromOwner: this.physicalSide(inst), fromHeroIdx: heroIdx, fromZoneSlot: inst.zoneSlot, source: inst.name });
-                if (ps.supportZones[heroIdx]?.[inst.zoneSlot]) {
-                  // Nur DIESE Karte nehmen (Darion: die anderen Equips des Stapels bleiben liegen).
-                  const _zeile = ps.supportZones[heroIdx][inst.zoneSlot];
-                  const _ix = _zeile.indexOf(inst.name);
-                  if (_ix >= 0 && _zeile.length > 1) _zeile.splice(_ix, 1);
-                  else ps.supportZones[heroIdx][inst.zoneSlot] = [];
-                }
-                const ownerPs = this.gs.players[inst.originalOwner ?? targetOwner];
-                if (ownerPs) ownerPs.deletedPile.push(inst.name);
-                this._untrackCard(inst.id);
-                this.log('card_deleted', { card: inst.name, player: ps.username });
-              }
-            } catch (err) {
-              console.error(`[Engine] lethalProtection on "${inst.name}" failed:`, err.message);
-              continue;
-            }
-            if (hookCtx.amount < target.hp) break;
-          }
-        }
-      }
+      await this._lethalProtectionPruefen(target, source, type, hookCtx);
     }
 
     // ── Pre-damage hand reaction check (Homerun!, Bamboo Shield, etc.) ──
@@ -11881,6 +11828,8 @@ class GameEngine {
         hero: target, source, killerOwner: _toeterBesitzer, _bypassDeadHeroFilter: true,
       });
       await this._runDiscardHooks('onHeroDefeatFinal', { hero: target, source, killerOwner: _toeterBesitzer });
+      // Hook-Up Haunting („Soulmates"): der endgültig gefallene Held reißt seinen Partner mit (spielweit, unabhängig von der Karte; vor Extra Life / Rettung).
+      await require('./_soulmates-shared').folge(this, target);
       // ★ 12.10. (Looting): HAND-FENSTER „ein Held WURDE besiegt" — fuer jeden Spieler, NACH dem Aufraeumen: die Ausruestungen und Anhaengsel des Gefallenen liegen schon in
       // den Ablagen. Vor Extra Life / Rettung: der Tod hat stattgefunden (Ruling 17.8.).
       if (!opts.skipDefeatWindow) await this._checkHeroDefeatWindowReactions(target, source, ownerIdx, 'nach');
@@ -12058,6 +12007,68 @@ class GameEngine {
   /** „cannot be defeated while you control it“ (Deepsea Succubus, Little Lyta): trägt der Held eine Kontrolle mit Schutzmarke `nurSchadenSchutz`? */
   heldNichtBesiegbar(hero) {
     return !!hero?.statuses?.charmed?.nurSchadenSchutz;
+  }
+
+  /**
+   * `lethalProtection`-Scan (Smug Coin & Co.): geht die Ausrüstungen des Helden durch und lässt jeden Schützer `hookCtx.amount` senken (`newAmount`), bis der Treffer nicht mehr
+   * tödlich ist. Aus `actionDealDamage` herausgelöst, damit auch die Todesbindung der Soulmates (Hook-Up Haunting: „ein Effekt, der den Tod ausdrücklich verhindert“) sie
+   * nutzen kann. Verändert `hookCtx.amount` in place.
+   */
+  async _lethalProtectionPruefen(target, source, type, hookCtx) {
+      const targetOwner = this._findHeroOwner(target);
+      if (targetOwner >= 0) {
+        const heroIdx = this.gs.players[targetOwner].heroes.indexOf(target);
+        if (heroIdx >= 0) {
+          const sup = this.gs.players[targetOwner].supportZones[heroIdx] || [];
+          const protectors = [];
+          for (const slot of sup) {
+            for (const cardName of (slot || [])) {
+              // Override-bewusst — dieselbe Regel wie bei
+              // `blocksTargeting` und dem Reaktions-Durchgang.
+              const script = this.supportCardScript(targetOwner, heroIdx, cardName);
+              if (!script?.lethalProtection) continue;
+              const inst = this.cardInstances.find(c =>
+                c.name === cardName && c.owner === targetOwner
+                && c.zone === 'support' && c.heroIdx === heroIdx
+              );
+              if (inst) protectors.push({ inst, script });
+            }
+          }
+          protectors.sort((a, b) =>
+            (b.script.lethalProtection.priority || 0) - (a.script.lethalProtection.priority || 0)
+          );
+          for (const { inst, script } of protectors) {
+            const lp = script.lethalProtection;
+            const params = { target, source, type, amount: hookCtx.amount, targetOwner, heroIdx };
+            try {
+              if (lp.appliesTo && !lp.appliesTo(this, params)) continue;
+              const res = lp.onTrigger ? lp.onTrigger(this, inst, params) : null;
+              if (!res) continue;
+              if (typeof res.newAmount === 'number') hookCtx.amount = res.newAmount;
+              if (res.consumeSelf) {
+                const ps = this.gs.players[targetOwner];
+                // W52a: dieser Weg nimmt die Ausruestung OHNE `onCardLeaveZone` aus der Zone (Smug Coin) — der Equip-Verlust wird trotzdem gemeldet (`onEquipLost`).
+                await this.fireEquipLost(inst, { reason: 'deleted', toZone: ZONES.DELETED, fromOwner: this.physicalSide(inst), fromHeroIdx: heroIdx, fromZoneSlot: inst.zoneSlot, source: inst.name });
+                if (ps.supportZones[heroIdx]?.[inst.zoneSlot]) {
+                  // Nur DIESE Karte nehmen (Darion: die anderen Equips des Stapels bleiben liegen).
+                  const _zeile = ps.supportZones[heroIdx][inst.zoneSlot];
+                  const _ix = _zeile.indexOf(inst.name);
+                  if (_ix >= 0 && _zeile.length > 1) _zeile.splice(_ix, 1);
+                  else ps.supportZones[heroIdx][inst.zoneSlot] = [];
+                }
+                const ownerPs = this.gs.players[inst.originalOwner ?? targetOwner];
+                if (ownerPs) ownerPs.deletedPile.push(inst.name);
+                this._untrackCard(inst.id);
+                this.log('card_deleted', { card: inst.name, player: ps.username });
+              }
+            } catch (err) {
+              console.error(`[Engine] lethalProtection on "${inst.name}" failed:`, err.message);
+              continue;
+            }
+            if (hookCtx.amount < target.hp) break;
+          }
+        }
+      }
   }
 
   async actionDefeatHero(source, target, opts = {}) {
@@ -25167,9 +25178,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
     const taken = await this.takeFromPile(pi, pile, cardName, { ...opts, shuffle: pile === 'deck' });
     if (!taken) return null;
-    this._pileFlight(pi, taken.name, pile, 'support', { toHeroIdx: heroIdx, toSlotIdx: slotIdx });
     const inst = await this.actionPlaceCreature(taken.name, pi, heroIdx, slotIdx, {
       ...placeOpts, source: pile, skipPileTransfer: true,
+      _flugStarter: () => this._pileFlight(pi, taken.name, pile, 'support', { toHeroIdx: heroIdx, toSlotIdx: slotIdx }),   // Flug erst nach dem Platzierungs-Fenster
     });
     if (!inst) this.returnToPile(pi, pile, taken.name);
     return inst;
@@ -34201,6 +34212,16 @@ this._deathWatch = (this._deathWatchStack || []).length
       }
     }
 
+    // ★ Flug-Zeitpunkt (Serket 6.12.): Der Flug einer Stapel-Karte in die Zone darf erst starten, WENN das Platzierungs-Fenster des Gegners (oben) zu ist und die Platzierung
+    // feststeht. Vorher startete ihn der Aufrufer (`summonFromDeck`, `placeFromPile`) schon vor dem Fenster: war eine Reaktionskarte (Off Duty …) im Spiel, landete die Karte
+    // sichtbar auf einer noch LEEREN Zone, und der Zustand kam erst nach dem Fenster („Karte verschwindet, taucht nach einer Sekunde auf"). Neu:
+    //   • `opts._flugStarter` — der Aufrufer reicht den Flug als Funktion; er startet hier, direkt vor dem Setzen.
+    //   • `opts.beimFlug`     — optionaler Haken im selben Augenblick (Serket: Sprung der Figur), egal welche Herkunft die Karte hat.
+    let _beimFlugGerufen = false;
+    const _beimFlug = () => { if (!_beimFlugGerufen && typeof opts.beimFlug === 'function') { _beimFlugGerufen = true; try { opts.beimFlug(); } catch (err) { console.error('[placement] beimFlug:', err.message); } } };
+    if (typeof opts._flugStarter === 'function') { _beimFlug(); opts._flugStarter(); }
+    else if (opts.skipPileTransfer) _beimFlug();
+
     let _handFlug = false;
     let _ablage = null;   // v1389: Entnahme-Beleg bei source 'discard'
     if (source === 'hand' && _ausVorrat) {
@@ -34209,6 +34230,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (vi < 0) return null;
       const q = { liste: ps.creationZone, ausVorrat: true, idx: vi };
       if (!opts.skipPileTransfer && !this._fastMode && !this._inMctsSim) {
+        _beimFlug();
         this._broadcastEvent('play_pile_transfer', {
           owner: playerIdx, cardName,
           from: 'creation', to: 'support', fromHandIdx: q.idx,
@@ -34234,6 +34256,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // (Hunting-Lehre v685). `opts.skipPileTransfer` fuer kuenftige
       // Aufrufer mit eigener Choreographie.
       if (!opts.skipPileTransfer && !this._fastMode && !this._inMctsSim) {
+        _beimFlug();
         this._broadcastEvent('play_pile_transfer', {
           owner: playerIdx, cardName,
           from: 'hand', to: 'support', fromHandIdx: idx,
@@ -34274,6 +34297,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // 'discard', …)`). Jetzt dieselbe Bauform: Flug VOR dem Splice,
       // Hooks warten auf die Landung (`_handFlug`).
       if (!opts.skipPileTransfer && !this._fastMode && !this._inMctsSim) {
+        _beimFlug();
         this._broadcastEvent('play_pile_transfer', {
           fromOwner: _pileOwner, toOwner: feld, owner: playerIdx, cardName,
           from: 'discard', to: 'support',
@@ -44176,14 +44200,18 @@ this._deathWatch = (this._deathWatchStack || []).length
       this._broadcastEvent('play_zone_animation', { type: opts.vorAnim.type, owner: feld, heroIdx, zoneSlot: slotIdx });
       await this._delay(opts.vorAnim.ms ?? 700);
     }
-    if (opts.flug !== false) {
-      this._pileFlight(pi, ab.name, 'deck', 'support', { toHeroIdx: heroIdx, toSlotIdx: slotIdx, ...(feld !== pi ? { toOwner: feld } : {}) });
+    // Platzieren (ohne feste Flugdauer): der Flug startet erst in `actionPlaceCreature`, NACH dem Platzierungs-Fenster des Gegners (siehe dort `_flugStarter`).
+    const _flugSpaeter = mode === 'place' && opts.flug !== false && typeof opts.flug !== 'number';
+    const _flugStarten = () => this._pileFlight(pi, ab.name, 'deck', 'support', { toHeroIdx: heroIdx, toSlotIdx: slotIdx, ...(feld !== pi ? { toOwner: feld } : {}) });
+    if (opts.flug !== false && !_flugSpaeter) {
+      _flugStarten();
       if (typeof opts.flug === 'number' && opts.flug > 0) { this.sync(); await this._delay(opts.flug); }
     }
     let res;
     if (mode === 'place') {
       res = await this.actionPlaceCreature(ab.name, pi, heroIdx, slotIdx, {
         sourceName: opts.source || 'Placement', ...(opts.placeOpts || {}),
+        ...(_flugSpaeter ? { _flugStarter: _flugStarten } : {}),
         source: 'deck', skipPileTransfer: true,
         hookExtras: this.deckHookExtras(opts.hookExtras || {}),
         ...(feld !== pi ? { heldSeite: feld } : {}),
@@ -64689,6 +64717,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     this._dynamischeAtkNachrechnen();   // W58a: Core/Gun folgen dem Ist-Zustand der Ablage (auch nach dem Todes-Aufraeumen und Direktzugriffen auf die Ablage)
     this._refreshAscensionReadiness();
     require('./_pythia-shared').abgleichen(this);   // Infallible Oracle Pythia: Plaene/Marken („Death Foreseen") mit dem Brett abgleichen
+    require('./_soulmates-shared').abgleichen(this);   // Hook-Up Haunting: Anzeige-Marke „Soulmates" an beiden Helden nachziehen
     this._equipStapelAbgleichen();   // Darion: Effekt wieder frei → alle Equips in den groessten Stapel (nach der laufenden Wirkung)
     this._aufdeckenInHandAbgleichen();   // 23.10.: `revealAlwaysInHand` (Great Vanguard Demon) — aufgedeckt, sobald und solange die Karte auf der Hand liegt, egal wie sie dorthin kam
     // W18a (S01-04): die Sperre von Divine Gift of Skill hängt an der Magic-Arts-Stufe des NUTZERS (nicht des gesperrten Helden) und kann

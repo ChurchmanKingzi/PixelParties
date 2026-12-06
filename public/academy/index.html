@@ -133,6 +133,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 @keyframes pamhier { 50% { border-color: #fe7476; inset: -8px; } }
 .pamap .pam-flag { position: absolute; left: 50%; top: -26px; width: 14px; height: 18px; margin-left: -2px; background-size: 14px 18px; image-rendering: pixelated; pointer-events: none; animation: pamhop .8s steps(1) infinite; }
 @keyframes pamhop { 50% { transform: translateY(-2px); } }
+.pamap .pam-flag.pam-you { margin-left: -2px; z-index: 4; }
 .pamap .pin span { position: absolute; left: 0; top: 100%; transform: none; display: block; visibility: hidden; font-family: var(--body); font-size: 15px; line-height: 14px; padding: 0 2px; white-space: nowrap; color: #ffffff; pointer-events: none; z-index: 6;
   text-shadow: 1px 1px 0 #000000, -1px 1px 0 #000000, 1px -1px 0 #000000, -1px -1px 0 #000000, 0 1px 0 #000000, 0 -1px 0 #000000, 1px 0 0 #000000, -1px 0 0 #000000; }
 .pamap .pin.new span { color: #d2d2db; }
@@ -143,6 +144,11 @@ button:disabled{opacity:.4;cursor:not-allowed}
   text-shadow: 1px 1px 0 #08060c, -1px 1px 0 #08060c, 1px -1px 0 #08060c, -1px -1px 0 #08060c, 0 2px 0 #08060c; }
 .pamap .pam-rl.s { color: #b3e8f9; font-size: 11px; letter-spacing: 2px; }
 .pamap .pam-rl.k { color: #fbc86a; font-size: 11px; letter-spacing: 2px; }
+.pamap .pam-scroll { flex: 0 0 auto; max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: 2px; }
+.pamap .pam-wm { position: absolute; left: 0; top: 0; visibility: hidden; font-family: var(--body); font-size: 13px; line-height: 12px; white-space: nowrap; color: #d2d2db; pointer-events: none; z-index: 1;
+  text-shadow: 1px 1px 0 #08060c, -1px 1px 0 #08060c, 1px -1px 0 #08060c, -1px -1px 0 #08060c, 0 1px 0 #08060c, 0 -1px 0 #08060c, 1px 0 0 #08060c, -1px 0 0 #08060c; }
+.pamap .pam-wm.a { color: #9aa3b6; font-family: var(--title); font-size: 9px; line-height: 10px; letter-spacing: 1px; text-transform: uppercase; }
+.pamap .mapbox.names .pam-wm.lab { visibility: visible; }
 .pamap .pam-sc { position: absolute; font-family: var(--body); font-size: 14px; line-height: 14px; color: #ffffff; pointer-events: none; white-space: nowrap; text-shadow: 1px 1px 0 #000000, -1px 1px 0 #000000, 1px -1px 0 #000000, -1px -1px 0 #000000; }
 .pamap .pam-side { flex: 1 1 auto; min-width: 0; width: 100%; }
 .pamap .pam-info { background: var(--panel2); border: 2px solid var(--edge); padding: 8px; min-height: 120px; }
@@ -158,6 +164,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .pamap .pam-lr { display: flex; gap: 8px; align-items: center; font-size: 15px; line-height: 1.1; margin: 3px 0; color: var(--dim); }
 .pamap .pam-tip { display: none; margin: 8px 0 0; font-size: 15px; }
 @media (pointer: coarse) { .pamap .pam-tip { display: block; } }
+.pamap .pam-tip[hidden] { display: none; }
 @media (prefers-reduced-motion: reduce) { .pamap .pin.here::after, .pamap .pam-flag { animation: none; } }
 /* Inselkarte: Rahmen im Playtest */
 #overlay > #pamHost { max-width: none; width: min(var(--pamw, 760px), 100%); }
@@ -410,6 +417,7 @@ function cmpSfx(k){ var m = { coins: 'shop_purchase', item: 'reveal', itemLoss: 
 <script src="engine.js"></script>
 <script src="room-builder.js"></script>
 <script src="island.js"></script>
+<script src="map-geo.js"></script>
 <script src="map-panel.js"></script>
 <script src="bg-index.js"></script>
 <script src="bg-anim.js"></script>
@@ -71147,9 +71155,43 @@ async function talkFollower(id){
   await conversation(async () => { await playScene(sc, true); }, [id], S.location);
 }
 async function runAction(a){ if (busy || !a.scene) return; await conversation(async () => { await playScene(a.scene, true); }, [], S.location); }
+// ───────── Wegezeit: Kartenränder kosten Zeit ─────────
+// Wunsch des Spielgestalters: „die Wege sollen beim Traversieren Zeit kosten, aber nicht viel. Pro Mapübergang 3, 4 Minuten.“
+// Jeder Schritt über einen Kartenrand von einer Außenkarte zur Nachbarkarte kostet 3 oder 4 Spielminuten – fest je Kartenpaar
+// (edgeMinutes), in beiden Richtungen gleich, nie zufällig. Die Karte meldet den Schritt selbst (onArea, via.edge); Sprünge zählen nicht. Türen, Innenräume und die Fähre kosten dadurch nichts zusätzlich.
+// Die Zeit läuft über addTime wie jede andere (Uhr, Tageszeit der Karte, Speichern); wird dabei ein Zeitpunkt überschritten (Ansage,
+// Tagesende), spielt er sofort – genau wie nach „Wait 15 minutes“ –, damit die Tagesabschnitte von Tag 1 (zoneRule) nicht durch
+// bloßes Weiterlaufen unterlaufen werden.
+// Keine doppelte Rechnung mit der Ankunftszeit eines Ortes (cmpTravelCost): Die seit der letzten Ankunft gelaufenen Minuten werden auf
+// die nächste Ankunft angerechnet (S.walk = { m: gelaufene Minuten, t: Zeitpunkt danach }; arriveCost). Ein kurzer Weg kostet so wie
+// bisher (zwei Ränder + Tür = die alten 8 Minuten), nur lange Wege kosten mehr. Das Guthaben verfällt, sobald anders Zeit vergeht
+// (Gespräch, Warten: t stimmt dann nicht mehr), und ist mit der nächsten Ankunft verbraucht.
+const edgeMinutes = (a, b) => { const k = a < b ? a + '|' + b : b + '|' + a; let h = 7; for (let i = 0; i < k.length; i++) h = (Math.imul(h, 31) + k.charCodeAt(i)) >>> 0; return 3 + ((h >>> 3) & 1); };
+const nowAbs = () => S.day * 1440 + S.minutes;
+const walkCredit = () => (S && S.walk && S.walk.t === nowAbs() ? S.walk.m || 0 : 0);
+const arriveCost = (id) => Math.max(0, cmpTravelCost(W, S, id) - walkCredit());
+function walkNote(txt){
+  try {
+    let n = document.getElementById('walkNote');
+    if (!n) { n = document.createElement('div'); n.id = 'walkNote'; n.style.cssText = 'position:fixed;z-index:40;pointer-events:none;font-family:var(--title);font-size:13px;line-height:1;padding:4px 6px;color:var(--gold);background:var(--bg);box-shadow:0 0 0 2px var(--edge),0 0 0 4px #000'; document.body.appendChild(n); }
+    const chip = document.querySelector('#clock .ppHud[title="Time"]') || $('clock'), r = chip.getBoundingClientRect();
+    n.textContent = txt; n.style.left = Math.round(r.left) + 'px'; n.style.top = Math.round(r.bottom + 8) + 'px'; n.hidden = false;
+    clearTimeout(walkNote.t); walkNote.t = setTimeout(() => { n.hidden = true; }, 1400);   // erscheint und verschwindet hart (keine Blende)
+  } catch (e) {}
+}
+function edgeTime(A, fromId){   // nur vom Schritt über den Rand aufgerufen (engine.js meldet ihn in onArea als via.edge), nie bei Sprüngen
+  if (!fromId || fromId === A.id || A.inside) return;
+  const m = edgeMinutes(fromId, A.id), was = walkCredit();
+  addTime(m);
+  S.walk = { m: was + m, t: nowAbs() };
+  walkNote('+' + m + ' min');
+  // Im Aufruf (onArea) steht Rowan noch auf der alten Stelle; einen Takt später stimmt sie: dann speichern und Fälliges spielen.
+  setTimeout(() => { if (!S || busy || view !== 'map' || !CMAP || CMAP.A !== A) return; save(); if (hasPending()) conversation(async () => {}, [], S.location); }, 0);
+}
 async function travel(id, cost, fromScene){
   const loc = W.locations[id]; if (!loc) return;
-  const c = cost != null ? cost : cmpTravelCost(W, S, id);
+  const c = cost != null ? cost : arriveCost(id);
+  if (cost == null && S.walk) S.walk = null;
   mutate(s => { s.location = id; s.visited[id] = (s.visited[id] || 0) + 1; if (s.known.indexOf(id) < 0) s.known.push(id); });
   addTime(c); sceneBg(loc.background); musicOverride = false; if (!fromScene) locationMusic();
 }
@@ -71213,7 +71255,7 @@ function zoneRule(){
   const ph = S.vars && S.vars.pl_phase;
   if (!ph && S.minutes < 810 && S.flags && (S.scenesDone || {}).commons_arrival) return { ok: (m) => baseMap(m) === 'commons', say: "I should look around here first and get to know people." };
   if (ph && ph !== 'done') return { ok: (m) => m === 'campus_west' || m === 'campus_west__1' || m === 'campus_west__2', say: "Not between games. They could call me any minute." };
-  if (ph === 'done' && !(S.flags && S.flags.supper_done) && S.minutes < 1080) return { ok: (m) => ['campus_west', 'campus_core', 'campus_east', 'campus_sw', 'commons'].indexOf(baseMap(m)) >= 0, say: "I shouldn't go that far. Supper's at six." };
+  if (ph === 'done' && !(S.flags && S.flags.supper_done) && S.minutes < 1080) return { ok: (m) => ['campus_west', 'campus_core', 'campus_east', 'campus_sw', 'commons', 'south_walk'].indexOf(baseMap(m)) >= 0, say: "I shouldn't go that far. Supper's at six." };
   return zoneSteps();
 }
 // Die Insel öffnet sich nach und nach (Wunsch des Autors: „der Spieler soll nach und nach herangeführt werden“). Mama Odalys sagt es beim
@@ -71221,15 +71263,17 @@ function zoneRule(){
 // Pool, Commons, Haupttor mit Rare Hall, Spectral Point), danach die Stadt, der Rest „a piece at a time“. Zeitpunkte nach der Geschichte:
 // Teobalt und Ed am Zaun von Umbra House ab Tag 4 (56-arc1-closed.js), Viktors Tagebuch am Wasserfall frühestens Tag 9 (57-arc1-rope.js),
 // Freyas First Friday in der Cove an Tag 12 (55). Gebiete, die in keiner Stufe stehen (Fähre, Sonderkarten), sind nie gesperrt.
-const ZONE_CAMPUS = ['campus_west', 'campus_core', 'campus_east', 'campus_sw', 'commons', 'gate', 'spectral'];
+// Die Wegekarten der größeren Insel (mapgen/world_plan.py, dort `zone`) hängen an der Stufe des Ortes, zu dem sie führen: der South Walk
+// (Campus – Commons), Cliff Walk, Headland und Breakwater gehören zum Campus, Hafenstraße und Küstenstraße zur Stadt usw.
+const ZONE_CAMPUS = ['campus_west', 'campus_core', 'campus_east', 'campus_sw', 'commons', 'gate', 'spectral', 'south_walk', 'cliff_walk', 'headland', 'breakwater'];
 const ZONE_STEPS = [
-  { maps: ['town_north', 'harbour', 'lighthouse', 'tide'], name: 'Port Mulligan, Mulligan Point and Driftwood Cove',
+  { maps: ['town_north', 'harbour', 'lighthouse', 'tide', 'harbor_road', 'toll_bridge', 'ferry_bay', 'saltings', 'fields', 'old_lanes', 'church_hill', 'terraces', 'market', 'shipyard', 'fishers_row', 'point_road', 'cove_path', 'spit'], name: 'Port Mulligan, Mulligan Point and Driftwood Cove',
     open: (s) => s.day > 2 || (s.day === 2 && (!!(s.flags || {}).or_tour_done || s.minutes >= 900)) },
-  { maps: ['umbra', 'jungle'], name: 'Umbra Heights and the Jungle Trail', open: (s) => s.day >= 4 },
-  { maps: ['falls', 'orchard'], name: 'Falls and Springs, Orchard and Campsite', open: (s) => s.day >= 5 },
-  { maps: ['radio', 'sea_cave', 'ruins'], name: 'Radio Ridge, the Singing Cave and the Ruins', open: (s) => s.day >= 8 },
-  { maps: ['caldera', 'print_works'], name: 'the Caldera and the Old Print Works', open: (s) => s.day >= 10 },
-  { maps: ['crater', 'north_shore'], name: 'the Glass Crater and the North Shore', open: (s) => s.day >= 12 }
+  { maps: ['umbra', 'jungle', 'pine_stair', 'foothills', 'high_meadow'], name: 'Umbra Heights and the Jungle Trail', open: (s) => s.day >= 4 },
+  { maps: ['falls', 'orchard', 'river_run', 'honey_hollow', 'plantation'], name: 'Falls and Springs, Orchard and Campsite', open: (s) => s.day >= 5 },
+  { maps: ['radio', 'sea_cave', 'ruins', 'signal_ridge', 'far_gorge', 'pine_cliffs', 'gull_stacks'], name: 'Radio Ridge, the Singing Cave and the Ruins', open: (s) => s.day >= 8 },
+  { maps: ['caldera', 'print_works', 'ash_fields', 'black_flow', 'works_road', 'quarry'], name: 'the Caldera and the Old Print Works', open: (s) => s.day >= 10 },
+  { maps: ['crater', 'north_shore', 'storm_stair', 'fumaroles'], name: 'the Glass Crater and the North Shore', open: (s) => s.day >= 12 }
 ];
 const zoneOpenCount = (s) => ZONE_STEPS.filter(z => z.open(s)).length;
 function zoneSteps(){
@@ -71303,16 +71347,16 @@ function areaPlace(A){   // beim Wechsel über den Kartenrand: nächster Ort im 
   let best = null, bd = Infinity; for (const x of A.places || []) { if (!W.locations[x.id] || !openAir(x.id)) continue; const d = (x.x - CMAP.P.x / 16) ** 2 + (x.y - CMAP.P.y / 16) ** 2; if (d < bd) { bd = d; best = x; } }
   if (best && setPlace(best.id)) { musicOverride = false; locationMusic(); }
 }
-function walkedInto(A, from){
+function walkedInto(A, from, via){
   if (!S || busy || view !== 'map' || !CMAP || CMAP.A !== A) return;
-  if (!A.inside && !(from && from.inside)) { areaPlace(A); return; }                 // Kartenrand: nur den Ort nachziehen (Türen siehe unten)
+  if (!A.inside && !(from && from.inside)) { areaPlace(A); if (via && via.edge) edgeTime(A, via.from); return; }   // Kartenrand: den Ort nachziehen, der Weg kostet 3–4 Minuten (Türen siehe unten)
   let p = null;
   if (A.inside) p = (A.places || []).find(x => W.locations[x.id]) || null;
   else { let bd = 5 * 5; for (const x of A.places || []) { if (!W.locations[x.id]) continue; const d = (x.x - CMAP.P.x / 16) ** 2 + (x.y - CMAP.P.y / 16) ** 2; if (d < bd) { bd = d; p = x; } } }
   if (!p || p.id === S.location) return;
   const id = p.id, loc = W.locations[id];
   if (S.locked[id] || !cmpCond(S, loc.when)) return;
-  const cost = cmpTravelCost(W, S, id);
+  const cost = arriveCost(id); S.walk = null;   // die schon gelaufenen Minuten sind angerechnet (siehe Wegezeit)
   mutate(s => { s.location = id; s.visited[id] = (s.visited[id] || 0) + 1; if (s.known.indexOf(id) < 0) s.known.push(id); });
   addTime(cost); lastMapLoc = id; musicOverride = false;
   const sc = arriveScene();
@@ -71370,7 +71414,7 @@ function placeInfo(id){
   if (!S.known.includes(id)) return { ok: false, why: 'You have not heard of this place yet.' };
   if (S.locked[id]) return { ok: false, why: loc.lockedText || 'Not reachable now.' };
   if (!cmpCond(S, loc.when)) return { ok: false, why: loc.closedText || 'Closed right now.' };
-  return { ok: true, name: loc.name || id, cost: id === S.location ? 0 : cmpTravelCost(W, S, id) };
+  return { ok: true, name: loc.name || id, cost: id === S.location ? 0 : arriveCost(id) };
 }
 async function initMap(){
   if (!window.CalderaMap) { return; }
@@ -71382,7 +71426,7 @@ async function initMap(){
       look: window.CalderaIsland ? Object.entries(CalderaIsland.LOOK).map(([k, v]) => [new RegExp('^' + k), v]) : [],
       canAct: () => view === 'map' && !busy && !introHold && $('overlay').hidden,
       onPlace: (p) => { near = p; followPlace(p); updateBar(); renderTop(); },
-      onArea: (A) => { const from = curArea; curArea = A; if (S) renderTop(); walkedInto(A, from); if (!busy && introPlaces(A)) introHold = true; setTimeout(() => areaIntro(A), busy ? 900 : 450); },
+      onArea: (A, via) => { const from = curArea; curArea = A; if (S) renderTop(); walkedInto(A, from, via); if (!busy && introPlaces(A)) introHold = true; setTimeout(() => areaIntro(A), busy ? 900 : 450); },
       onSpot: (sp) => { if (view === 'map' && !busy) spotAct(sp); },
       // Türen gesperrter Räume (91-ambient.js: STORY.ambient.blocked zeigt Rowans Satz und hält die Tür zu)
       // Licht in Räumen am Abend und in der Nacht: es brennt, wo jemand ist (Leute im Raum oder Begleiter); ein leerer Raum
@@ -71516,8 +71560,10 @@ async function spotAct(sp){
 
 // ───────── Inselkarte (aus Pixel Academy): bekannte Orte, wer wohl wo ist, Schnellreise ─────────
 function whereIs(id){ for (const [lid, loc] of Object.entries(W.locations)) for (const o of (loc.objects || [])) if (o.sprite === id && cmpCond(S, o.when)) return lid; return null; }
+// Wo Rowan auf der Insel wirklich steht (Außenkarte und Kachel; in einem Raum: dessen Tür) – für die Fahne der Inselkarte zwischen den Orten
+function mapSpot(){ try { let id = CMAP.A.id, x = CMAP.P.x / 16, y = CMAP.P.y / 16, m = CMAP.D.maps[id], n = 0; while (m && m.inside && m.out && n++ < 4) { id = m.out[0]; x = m.out[1]; y = m.out[2]; m = CMAP.D.maps[id]; } return m && !m.inside ? { map: id, x, y } : null; } catch (e) { return null; } }
 window.PaMapHost = {
-  state: () => { const rel = {}; for (const id of Object.keys(DATA.people)) rel[id] = { met: met(id), stage: 1 }; const present = {}; for (const id of following()) present[id] = true; return { place: S.location, visited: S.visited, gid: 'playtest', present, rel }; },
+  state: () => { const rel = {}; for (const id of Object.keys(DATA.people)) rel[id] = { met: met(id), stage: 1 }; const present = {}; for (const id of following()) present[id] = true; return { place: S.location, visited: S.visited, gid: 'playtest', present, rel, at: mapSpot() }; },
   cast: () => DATA.people, where: (st, id) => (S.flags['follow_' + id] ? null : whereIs(id)), name: (st, id) => shownName(id),
 };
 function openMap(){

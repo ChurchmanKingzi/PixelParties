@@ -661,6 +661,29 @@ function PuzzleCreator() {
     }
     return out;
   }, [players]);
+  /**
+   * Hook-Up Haunting (Soulmates): die im Editor gesetzte Verbindung — gespeichert an der Creature (`_creatureStatuses[hi-slot].soulmates`),
+   * vom Server beim Laden in `gs.soulmates` übernommen. Wie im Spiel zählt nur die ERSTE (einmal pro Spiel). Form: [{ si, hi, partner }] je Held.
+   */
+  const soulmateLinks = useMemo(() => {
+    for (let si = 0; si < players.length; si++) {
+      const p = players[si];
+      for (let hi = 0; hi < (p.supportZones || []).length; hi++) {
+        for (let z = 0; z < (p.supportZones[hi] || []).length; z++) {
+          if (!(p.supportZones[hi][z] || []).includes('Hook-Up Haunting')) continue;
+          const sm = p._creatureStatuses?.[hi + '-' + z]?.soulmates;
+          const A = sm?.a, B = sm?.b;
+          const hA = A && players[A.owner]?.heroes?.[A.heroIdx], hB = B && players[B.owner]?.heroes?.[B.heroIdx];
+          if (!hA?.name || !hB?.name || A.owner === B.owner) continue;
+          return [
+            { si: A.owner, hi: A.heroIdx, partner: hB.name },
+            { si: B.owner, hi: B.heroIdx, partner: hA.name },
+          ];
+        }
+      }
+    }
+    return [];
+  }, [players]);
   const [editHp, setEditHp] = useState('');
   const [editMaxHp, setEditMaxHp] = useState('');
   const [editAtk, setEditAtk] = useState('');
@@ -3162,6 +3185,20 @@ function PuzzleCreator() {
     if (window.playSFX) window.playSFX('buff', { volume: 1.1, dedupe: 0 });
   }, [updatePlayer]);
 
+  /** Hook-Up Haunting: die zwei gewählten Helden (je einer pro Seite) an der Creature speichern — genau das liest der Server beim Laden. */
+  const setzeSoulmates = useCallback((link, a, b) => {
+    updatePlayer(link.si, (p) => {
+      if (!p._creatureStatuses) p._creatureStatuses = {};
+      const key = link.hi + '-' + link.slot;
+      p._creatureStatuses[key] = {
+        ...(p._creatureStatuses[key] || {}),
+        soulmates: { a: { owner: a.si, heroIdx: a.hi }, b: { owner: b.si, heroIdx: b.hi } },
+      };
+      return p;
+    });
+    if (window.playSFX) window.playSFX('buff', { volume: 1.1, dedupe: 0 });
+  }, [updatePlayer]);
+
   const openStatEditor = useCallback((si, zt, hi, slot) => {
     const p = players[si];
     // ── Klang beim Oeffnen (Als Vorgabe 18.8.) ────────────────────────
@@ -3291,6 +3328,13 @@ function PuzzleCreator() {
         if (window.playSFX) window.playSFX('ui_click');
         setEditTarget(null);
         setAllianceLink({ si, hi, slot });
+        return;
+      }
+      // Hook-Up Haunting: ebenfalls Verbindungswahl (zwei Helden, je einer pro Seite) statt Statistik-Dialog — dieselbe Hervorhebung/Escape wie bei Alliance.
+      if (cards[0] === 'Hook-Up Haunting') {
+        if (window.playSFX) window.playSFX('ui_click');
+        setEditTarget(null);
+        setAllianceLink({ si, hi, slot, soul: true, first: null });
         return;
       }
       klangBeimOeffnen();
@@ -3984,10 +4028,11 @@ function PuzzleCreator() {
     // LEGALEN Ziele — die Helden des ANDEREN Spielers — eine eigene
     // Klasse. Die Hervorhebung liegt am DOM-Attribut, damit sie ohne
     // Eingriff in die vorhandene Klassenkette auskommt.
-    const allianzZiel = !!allianceLink && zt === 'hero'
-      && si !== allianceLink.si && !!p.heroes[hi];
-    const allianzQuelle = !!allianceLink && zt === 'support'
-      && si === allianceLink.si && hi === allianceLink.hi && slot === allianceLink.slot;
+    const allianzZiel = !!allianceLink && zt === 'hero' && !!p.heroes[hi]
+      && (allianceLink.soul ? !(allianceLink.first && allianceLink.first.si === si) : si !== allianceLink.si);
+    const allianzQuelle = !!allianceLink && ((zt === 'support'
+      && si === allianceLink.si && hi === allianceLink.hi && slot === allianceLink.slot)
+      || (allianceLink.soul && zt === 'hero' && allianceLink.first?.si === si && allianceLink.first?.hi === hi));
     // ★ Die Karte, die gerade aus dieser Zone gezogen wird, ist in der Zone unsichtbar (style.css `[data-pz-gezogen]`) — das Ziehbild
     // (`#pz-drag-ghost`) ist dann die einzige Karte, wie bei der Hand (`ziehLaeuft`: erst im Tick NACH `dragstart`, sonst bricht der
     // Browser den Zug ab). Bei Abbruch/Ablegen setzt `onDragEnd`/`handleDrop` `dragSource` bzw. `ziehLaeuft` zurueck.
@@ -4061,6 +4106,22 @@ function PuzzleCreator() {
         // Alliance-Verbindungswahl laeuft (v871): ein Klick auf einen
         // GEGNERISCHEN Helden schliesst sie ab, alles andere bricht ab.
         // Der Klick darf hier NICHT weiter in den Stat-Editor laufen.
+        if (allianceLink?.soul) {
+          // Hook-Up Haunting: erster Klick = ein Held (beliebige Seite), zweiter = ein Held der ANDEREN Seite; ein Held derselben Seite tauscht die erste Wahl.
+          if (zt === 'hero' && p.heroes[hi]) {
+            const f = allianceLink.first;
+            if (!f || f.si === si) {
+              if (window.playSFX) window.playSFX('ui_click');
+              setAllianceLink({ ...allianceLink, first: { si, hi } });
+              return;
+            }
+            setzeSoulmates(allianceLink, f, { si, hi });
+          } else if (window.playSFX) {
+            window.playSFX('ui_cancel', { volume: 1.0 });
+          }
+          setAllianceLink(null);
+          return;
+        }
         if (allianceLink) {
           if (zt === 'hero' && si !== allianceLink.si && p.heroes[hi]) {
             setzeAllianz(allianceLink, si, hi);
@@ -4271,6 +4332,13 @@ function PuzzleCreator() {
                     if (!l) return null;
                     return <div className="status-immune-icon status-alliance-icon"
                       title={`Allied with ${l.userName}`}><PxIcon z="🤝" /></div>;
+                  })()}
+                  {/* Hook-Up Haunting: Abzeichen „Soulmates" an beiden verbundenen Helden (wie im Spiel). */}
+                  {(() => {
+                    const l = soulmateLinks.find(x => x.si === si && x.hi === hi);
+                    if (!l) return null;
+                    return <div className="status-immune-icon status-alliance-icon"
+                      title={`Soulmates — cannot live without ${l.partner}`}><PxIcon z="💕" /></div>;
                   })()}
                 </> : <div className="board-zone-empty">Hero</div>}
               </div>

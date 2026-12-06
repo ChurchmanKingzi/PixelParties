@@ -12,7 +12,8 @@
 //   world      the parsed world.json, if the host has loaded (and changed) it itself
 //   texts      (kind, info) => string | null | undefined: override what an object says; undefined = built-in text
 //   onPlace    (place | null, area) => void     the nearest named place changed (place: { id, name, text })
-//   onArea     (area) => void                   another map was entered
+//   onArea     (area, via) => void              another map was entered; via = { edge: 'N'|'S'|'W'|'E', from: map id } when the player
+//                                               walked over the map's edge, otherwise null (door, jump, start)
 //   onTalk     (npc) => void                    the player spoke to a person; the engine shows nothing itself
 //   onRead     ({ kind, title, text }) => bool  return true to show the text yourself instead of the built-in box
 //   canAct     () => bool                       false while the host wants the map frozen (dialogue, menus)
@@ -69,6 +70,46 @@
 
   // what things say when looked at (by sprite name without its direction; first match wins)
   const LOOK = [
+    [/^i_x(loom|spinning|sewing)/, 'Thread, treadle and a half-finished length of cloth. Somebody works here every day.'],
+    [/^i_x(forge|anvil|bellows|grindstone)/, 'Soot, scale and the smell of hot iron.'],
+    [/^i_x(bench|lathe|sawhorse|toolchest)/, 'Shavings on the floor and every tool hung back in its place.'],
+    [/^i_x(smoker|netframe)/, 'It smells of salt, tar and fish, and probably always will.'],
+    [/^i_xcounter/, 'A shop counter, worn smooth where the coins slide across.'],
+    [/^i_xgoods|^i_xpantry|^i_xapo/, 'Shelves packed to the ceiling. Everything has a handwritten price.'],
+    [/^i_x(sack|barrel|crate|basket)/, 'Stores for the week. The label is in pencil.'],
+    [/^i_x(harp|cello|guitar|drum|gramophone|organ)/, 'Well used and well cared for. Better not to touch it.'],
+    [/^i_xkachel|^i_xpotbelly/, 'A stove for the three cold weeks of the year. Somebody polishes it anyway.'],
+    [/^i_x(tub|washstand|toilet|towels)/, 'Clean towels, a cracked bar of soap, a window left open.'],
+    [/^i_x(horse|blocks|dollhouse|teddy|train|cradle)/, 'Somebody small lives here, and has left in a hurry.'],
+    [/^i_x(aquarium|birdcage|catbed)/, 'Whoever lives in there is watching you back.'],
+    [/^i_x(easel)/, 'A painting, half done. The sea again.'],
+    [/^i_x(globe|shipmodel|bust|armor)/, 'Dusted every week by the look of it.'],
+    [/^i_x(pulpit|font|confess)/, 'Old wood, cool stone, and a silence that minds its own business.'],
+    [/^i_x(schooldesk|teacher|abacus)/, 'Initials carved under the lid, generations of them.'],
+    [/^i_x(typing|filing|safe)/, 'Forms in triplicate. None of them yours.'],
+    [/^i_x(clock)/, 'A tall clock with a slow, patient tick.'],
+    [/^i_xplant|^i_xflowers/, 'Watered this morning.'],
+    [/^rim_(car|van|truck)/, 'Parked, locked, and going nowhere today.'],
+    [/^rim_sign|^rim_gate|^rim_wall_private/, 'No way through here.'],
+    [/^st_pillarbox/, 'A pillar box. Collection twice a day, weather permitting.'],
+    [/^st_column/, 'An advertising column, three layers of posters deep.'],
+    [/^p4_hull/, 'A hull on the stocks, ribs open at the bow, planked aft. It smells of fresh-cut wood and pitch.'],
+    [/^p4_gantry/, 'The yard crane. The hook hangs still, and nobody stands under it.'],
+    [/^p4_(trolley|timber)/, 'Sawn timber, stacked with sticks between the layers so the air gets through.'],
+    [/^p4_drums/, 'Drums of tar and paint, lids hammered down.'],
+    [/^p4_sentry/, 'A striped sentry box. Empty, but the stool inside is still warm.'],
+    [/^p4_boat_up/, 'A boat turned keel up, waiting for a fresh coat of paint.'],
+    [/^p4_boat_mast/, 'A fishing boat pulled up above the tide line, its sail furled tight.'],
+    [/^p4_nets/, 'Nets hung out to dry. Somebody has mended them with three colors of twine.'],
+    [/^p4_fishcrates/, 'Crates of the morning catch, packed in salt.'],
+    [/^p4_buoys/, 'Floats and marker buoys, the paint bleached by the sun.'],
+    [/^p4_monument/, 'A column on stone steps. The figure on top looks out toward the harbor.'],
+    [/^p4_kiosk/, 'A kiosk: newspapers, postcards and boiled sweets.'],
+    [/^p4_cafe/, 'A cafe table under a striped parasol. The cups are still warm.'],
+    [/^p4_(tomb|cross)/, 'Old stone, the letters worn soft by the salt wind.'],
+    [/^p4_lemon/, 'A lemon tree in a clay tub, heavy with fruit.'],
+    [/^p4_lifeguard/, 'The lifeguard\'s chair. A red ring hangs from its side.'],
+    [/^p4_wagon/, 'A wagon loaded with barrels, the shafts resting on the cobbles.'],
     [/^i_books|^i_lowshelf/, 'Rule digests, set guides and binders of old tournament reports, shelved by year.'],
     [/^i_boosters/, 'Booster packs and deck boxes, faced out in neat rows. The newest set is behind the counter.'],
     [/^i_cardcase|^i_display/, 'Single cards under glass, each with a small handwritten price.'],
@@ -118,6 +159,28 @@
     [/^i_curio/, 'Things people parted with: a clock, a lamp, a guitar with five strings.'],
     [/^i_clothrack|^i_mannequin/, 'Island fashion: light cloth, loud colors.'],
     [/^well$/, 'A well. A coin glints far down.'],
+    // things along the roads of the wider island (tools/mapgen/w2_sprites.py)
+    [/^milestone$/, 'A milestone. The number has weathered to a guess.'],
+    [/^grave\d$/, 'A headstone. Lichen has taken most of the name.'],
+    [/^scope$/, 'A coin telescope. The slot is jammed with a coin from some other country.'],
+    [/^cairn$/, 'A cairn. Walkers add a stone as they pass; it is taller than last year.'],
+    [/^shrine$/, 'A stone lantern, green with moss. Somebody has left a shell on its ledge.'],
+    [/^wreck$/, 'A wrecked boat. Barnacles up to the rail, and a crab at home in the bilge.'],
+    [/^crane$/, 'A hand crane. The crank still turns, with complaint.'],
+    [/^bollard$/, 'A mooring bollard, polished by a century of rope.'],
+    [/^fishrack$/, 'Fish drying on a rack. The gulls know exactly how long they have to wait.'],
+    [/^picnic$/, 'A picnic table. Initials are carved in every plank.'],
+    [/^beehive$/, 'A straw hive, humming. Best admired from here.'],
+    [/^scarecrow$/, 'A scarecrow in a better hat than most people own.'],
+    [/^trough$/, 'A water trough. Something small skates across the surface.'],
+    [/^pump$/, 'A hand pump. Three strokes before anything comes, then it will not stop.'],
+    [/^hullframe$/, 'The ribs of a boat on the slip. The wood has gone silver waiting for its planks.'],
+    [/^obelisk$/, 'A stone needle with an anchor carved on it and a row of names below.'],
+    [/^woodpile$/, 'Split logs, stacked by someone who cares about straight lines.'],
+    [/^gazebo$/, 'A round pavilion. The floor is scuffed in a circle where people dance.'],
+    [/^windmill$/, 'The mill. The sails are tied off, but the whole tower creaks as if thinking about it.'],
+    [/^watchtower$/, 'An old stone tower. Jackdaws have the top floor.'],
+    [/^flagpole$/, 'A flagpole. The halyard taps against it in the wind.'],
     [/^statue/, 'A statue of the founder, card in hand. Pigeons have opinions about him.'],
     [/^fountain/, 'The fountain on the Quad. Someone always throws in a common for luck.'],
     [/^bench/, null], [/^lamp$/, null],
@@ -173,7 +236,7 @@
     const ready = {};
     function area(id) {
       if (ready[id]) return ready[id];
-      const m = D.maps[id], raw = v => (typeof v === 'string' ? bytes(v) : v), a = { id, name: m.name, w: m.w, h: m.h, terr: raw(m.terr), block: raw(m.block), deco: typeof m.deco === 'string' ? new Uint16Array(bytes(m.deco).buffer) : m.deco, exits: m.exits, places: m.places, grid: m.grid, doors: m.doors || [], inside: !!m.inside, out: m.out, spawn: m.spawn, objs: m.objs, rects: m.rects || [] };
+      const m = D.maps[id], raw = v => (typeof v === 'string' ? bytes(v) : v), a = { id, name: m.name, w: m.w, h: m.h, terr: raw(m.terr), block: raw(m.block), deco: typeof m.deco === 'string' ? new Uint16Array(bytes(m.deco).buffer) : m.deco, exits: m.exits, places: m.places, grid: m.grid, doors: m.doors || [], inside: !!m.inside, out: m.out, spawn: m.spawn, objs: m.objs, rects: m.rects || [], signs: m.signs, cold: m.cold };
       a.rows = Array.from({ length: a.h + 1 }, () => []);
       for (const o of m.objs) a.rows[Math.min(a.h, Math.max(0, Math.floor((o[2] - 1) / T)))].push(o);
       return (ready[id] = a);
@@ -233,10 +296,10 @@
       if (instant || !A || litRoom()) { phase = p; timeFx = null; applySheets(); return; }
       timeFx = { t: 0, to: p, done: false };
     }
-    function enter(id, announce) {
+    function enter(id, announce, via) {
       A = area(id); here = undefined; trail = []; applySheets(); if (AN) AN.enter(A);
       if (announce !== false) { elArea.textContent = A.name; elArea.hidden = false; bannerT = 2.2; }
-      if (opt.onArea) opt.onArea(A);
+      if (opt.onArea) opt.onArea(A, via || null);
     }
 
     // ── people ──
@@ -353,7 +416,9 @@
         // Ein Schild zeigt, was darauf GESCHRIEBEN steht: die Aufschrift (place.sign, siehe island.js SIGNS), sonst der Name des
         // nächsten Ortes in Großbuchstaben. Die Beschreibung des Ortes (place.text) gehört nicht aufs Schild.
         const pl = best || { name: A.name };
-        const written = pl.sign || String(pl.name || '').replace(/\s+—\s+/g, ' · ').toUpperCase();
+        let own = null;                                  // A.signs: Wegweiser mit eigener Aufschrift ([Zelle x, Zelle y, Text], Kartengenerator)
+        if (A.signs) for (const sg of A.signs) if (sg[0] * T + 8 === o[1] && sg[1] * T + 16 === o[2]) own = sg[2];
+        const written = own || pl.sign || String(pl.name || '').replace(/\s+—\s+/g, ' · ').toUpperCase();
         return { kind: 'sign', title: de ? 'Das Schild' : 'The sign', text: (de ? 'Darauf steht: ' : 'It reads: ') + '\u201c' + written + '\u201d' };
       }
       for (const [re, text] of LOOKS) if (re.test(n)) return text ? { kind: 'object', title: '', text, name: n } : null;
@@ -434,7 +499,7 @@
       const B = area(to), W = B.w * T, H = B.h * T;
       const spot = { N: [P.x, H - EDGE - 2], S: [P.x, EDGE + 6], W: [W - EDGE - 2, P.y], E: [EDGE + 2, P.y] }[dir];
       if (hitIn(B, spot[0], spot[1])) return false;
-      pending = { to, x: spot[0], y: spot[1] }; fade = 0.001; return true;
+      pending = { to, x: spot[0], y: spot[1], edge: dir, from: A.id }; fade = 0.001; return true;
     }
     // ── Zwischenszene (Cutscene): Figuren laufen nach Skript, die Kamera fährt, der Spieler steuert nichts ──
     // Alles im festen 30-Hz-Takt und in ganzen Pixeln (Pixelart-Regel): Figuren gehen 2 px je Takt, die Kamera fährt mit
@@ -641,7 +706,7 @@
       if (cut) { cutUpdate(dt); return; }
       if (pending) {
         fade += dt * 4;
-        if (fade >= 1 && pending.to) { enter(pending.to); P.x = pending.x; P.y = pending.y; pending.to = null; }
+        if (fade >= 1 && pending.to) { enter(pending.to, undefined, pending.edge ? { edge: pending.edge, from: pending.from } : null); P.x = pending.x; P.y = pending.y; pending.to = null; }
         if (fade >= 2) { pending = null; fade = 0; }
       }
       if (camPan) {
@@ -883,7 +948,7 @@
       elMap.innerHTML = '<div class="cm-mapbox"><div class="cm-maphead"><span>Caldera Key</span><button>' + (de ? 'Schließen' : 'Close') + '</button></div><div class="cm-mapbody"><canvas class="cm-mini"></canvas><div class="cm-list"></div></div></div>';
       root.append(elMap);
       const mini = elMap.querySelector('.cm-mini'), mg = mini.getContext('2d'), ids = Object.keys(D.maps).filter(k => !D.maps[k].inside), CW = D.maps[D.start[0]].w, CH = D.maps[D.start[0]].h;
-      mini.width = 6 * CW; mini.height = 5 * CH;
+      mini.width = (D.gridSize ? D.gridSize[0] : 6) * CW; mini.height = (D.gridSize ? D.gridSize[1] : 5) * CH;
       const drawMini = () => {
         mg.fillStyle = '#22407a'; mg.fillRect(0, 0, mini.width, mini.height);
         for (const id of ids) {

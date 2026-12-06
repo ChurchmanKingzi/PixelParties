@@ -11045,6 +11045,24 @@
     "startingAbility2": ""
   },
   {
+    "name": "Hook-Up Haunting",
+    "cardType": "Creature",
+    "subtype": "Normal",
+    "level": 1,
+    "hp": 1,
+    "atk": null,
+    "cost": null,
+    "effect": "When you summon this Creature, both players must choose one Hero they control simultaneously. For the rest of the game, whenever one of the two Heroes is defeated, the other one is immediately defeated as well. This effect of \"Hook-Up Haunting\" can only resolve once per game.",
+    "archetype": "",
+    "setID": "PP ART",
+    "banned": "",
+    "skilltestLegal": true,
+    "spellSchool1": "Summoning Magic",
+    "spellSchool2": "",
+    "startingAbility1": "",
+    "startingAbility2": ""
+  },
+  {
     "name": "Homecoming",
     "cardType": "Spell",
     "subtype": "Reaction",

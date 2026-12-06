@@ -185,7 +185,7 @@ test('Gate: die Creatures des Anwenders zählen weder als Tribut noch blockieren
   assert.equal(t.e._opferInZahlungIds === undefined || t.e._opferInZahlungIds.size === 0, true);
 });
 
-test('Ablauf der Animation: Verwandlung → Opfer des Helden → Opfer der Creatures → Sprung + Landung + Platzieren (der Sprung erst nach dem Abbrennen: keine Wartezeit zwischen Figur und Karte)', async () => {
+test('Ablauf der Animation: Verwandlung → Opfer des Helden → Opfer der Creatures → Platzieren mit Sprung + Landung im Augenblick des Karten-Flugs (der Sprung erst nach dem Abbrennen)', async () => {
   const t = neu({ hand: ['Cavalry'], eigene: ['Aggressive Town Guard'] });
   antworten(t);
   const folge = [];
@@ -198,7 +198,7 @@ test('Ablauf der Animation: Verwandlung → Opfer des Helden → Opfer der Creat
   const altPl = t.e.placeFromPile.bind(t.e);
   t.e.placeFromPile = async (...a) => { folge.push('platziert'); return altPl(...a); };
   await S.hooks.onPlay(ctxFuer(t));
-  assert.deepEqual(folge, ['start', 'defeat', 'opfer-creature', 'jump', 'land', 'platziert']);
+  assert.deepEqual(folge, ['start', 'defeat', 'opfer-creature', 'platziert', 'jump', 'land']);
   const start = t.events.find(([n, d]) => n === 'play_serket_morph' && d.phase === 'start')[1];
   assert.equal(start.creature, 'Cavalry');
   assert.deepEqual(start.zone, { owner: 0, heroIdx: 0, zoneSlot: start.zone.zoneSlot });
@@ -313,4 +313,35 @@ test('Dark Deepsea God: Abbruch der Tribut-Wahl → nichts bezahlt, nichts geopf
   assert.equal(trib.every(i => i.zone === 'support'), true);
   assert.deepEqual(t.ps.hand, ['Dark Deepsea God']);
   assert.equal(t.e._landeplatzNur, undefined);
+});
+
+// Gegner hält eine Reaktionskarte (Off Duty …): Flug + Sprung beginnen erst, wenn das Platzierungs-Fenster zu ist (vorher landete die Karte sichtbar auf einer leeren Zone).
+for (const quelle of ['deck', 'hand']) {
+  test(`Platzierungs-Fenster des Gegners (${quelle}): Flug und Sprung beginnen erst NACH dem Fenster`, async () => {
+    const t = neu({ hand: quelle === 'hand' ? ['Cavalry'] : [], deck: quelle === 'deck' ? ['Cavalry'] : [], eigene: ['Aggressive Town Guard'] });
+    antworten(t, { galerie: (c) => c.find(x => x.source === quelle) });
+    const folge = [];
+    const bc = t.e._broadcastEvent;
+    t.e._broadcastEvent = (n, d) => { bc(n, d); if (n === 'play_serket_morph' && d.phase !== 'start') folge.push(d.phase); if (n === 'play_pile_transfer' && d.cardName === 'Cavalry') folge.push('flug'); };
+    t.e._placementReactorHeld = () => true;
+    t.e.executeCardWithChain = async (c) => { folge.push('fenster:' + c.cardName); return { negated: false }; };
+    await S.hooks.onPlay(ctxFuer(t));
+    assert.equal(folge[0], 'fenster:Cavalry', 'das Fenster kommt vor Flug und Sprung');
+    assert.ok(folge.includes('flug') && folge.includes('jump') && folge.includes('land'));
+    assert.equal(folge.filter(x => x === 'fenster:Cavalry').length, 1, 'das Fenster öffnet nur einmal');
+    assert.ok(t.e.cardInstances.some(i => i.name === 'Cavalry' && i.zone === 'support'), 'Cavalry steht auf dem Brett');
+  });
+}
+
+test('Platzierungs-Fenster: negiert der Gegner die Platzierung, gibt es weder Flug noch Sprung (die Figur kehrt zurück)', async () => {
+  const t = neu({ deck: ['Cavalry'], eigene: ['Aggressive Town Guard'] });
+  antworten(t, { galerie: (c) => c.find(x => x.source === 'deck') });
+  t.e._placementReactorHeld = () => true;
+  t.e.executeCardWithChain = async () => ({ negated: true });
+  t.e._negatedPlacementRoute = async () => {};
+  await S.hooks.onPlay(ctxFuer(t));
+  const phasen = t.events.filter(([n]) => n === 'play_serket_morph').map(([, d]) => d.phase);
+  assert.equal(phasen.includes('jump') || phasen.includes('land'), false);
+  assert.equal(phasen.at(-1), 'abort');
+  assert.equal(t.events.some(([n, d]) => n === 'play_pile_transfer' && d.cardName === 'Cavalry' && d.to === 'support'), false, 'kein Flug in die Zone');
 });

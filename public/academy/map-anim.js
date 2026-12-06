@@ -394,7 +394,7 @@
     const overOf = [];                                 // je Sprite-Index: Quellen, die über allem liegen
     function look(i) {
       if (fxOf[i] !== undefined) return fxOf[i];
-      const n = D.names[i], m = D.ometa[i], e = EMIT[n] || [], own = [], over = [];
+      const n = D.names[i], m = D.ometa[i], sm = D.smoke && D.smoke[n], e = EMIT[n] || (sm ? [['chimney', sm[0], sm[1]]] : []), own = [], over = [];   // D.smoke: Kamine der neueren Häuser, vom Kartengenerator am Sprite vermessen
       for (const q of e) (KIND[q[0]].over || (m && m[6]) ? over : own).push(q);
       overOf[i] = over.length ? over : null;
       return (fxOf[i] = CLOCK[n] || own.length || n === 'fountain' ? { clock: CLOCK[n] || null, own, fount: n === 'fountain' } : null);
@@ -404,7 +404,7 @@
       cur = { id: A.id, over: [], wake: null, falls: [] };
       for (const ob of A.objs) {
         look(ob[0]); const ov = overOf[ob[0]];
-        if (ov) for (const q of ov) if (!(COLD[A.id] && (q[0] === 'chimney' || q[0] === 'stack'))) cur.over.push([ob[1] + q[1], ob[2] - q[2], q, ob[1] * 31 + ob[2] * 17 + 3]);
+        if (ov) for (const q of ov) if (!((COLD[A.id] || A.cold) && (q[0] === 'chimney' || q[0] === 'stack'))) cur.over.push([ob[1] + q[1], ob[2] - q[2], q, ob[1] * 31 + ob[2] * 17 + 3]);
         const n = D.names[ob[0]];
         if (n === 'ship_base_0' || n === 'ship_base_0_roof') {
           const m = D.ometa[ob[0]], ox = ob[1] - m[8], oy = ob[2] - m[3];
@@ -427,7 +427,7 @@
       }
       // Gischt am Fuß jedes Wasserfalls: unterste Kachel einer bewegten Wasserkachel-Säule im Freien
       if (!A.inside && D.anim) for (let y = 0; y < A.h; y++) for (let x = 0; x < A.w; x++) {
-        const k = A.deco[y * A.w + x]; if (!k || k === S0 || !D.anim[k] || (y + 1 < A.h && A.deco[(y + 1) * A.w + x] === k)) continue;
+        const k = A.deco[y * A.w + x]; if (!k || k === S0 || k === (D.decoIdx || {}).lava0 || !D.anim[k] || (y + 1 < A.h && A.deco[(y + 1) * A.w + x] === k)) continue;
         cur.over.push([x * T + 8, y * T + 15, ['spray'], x * 57 + y * 113]);
         let y0 = y; while (y0 > 0 && A.deco[(y0 - 1) * A.w + x] === k) y0--;
         const L = cur.falls[cur.falls.length - 1];
