@@ -21,11 +21,11 @@
 //  2. VOR der Animation: Creature aus Hand/Deck wählen (Level × 100 ≤ HP, echte Creature, `isCreatureSummonable`, keine Sperre — gerechnet im Opfer-Zustand),
 //     freie Zone des Anwenders wählen, die Beschwörungs-KOSTEN der Creature bezahlen (`zahleEffektBeschwoerKosten`; die Creatures des Anwenders zählen dabei nicht
 //     als Tribut, sie werden ohnehin geopfert). Jeder Abbruch bis hierher macht den Zauber ungespielt (nichts ist bezahlt).
-//  3. Animation (Client app-fx-91, `play_serket_morph`): der Held verwandelt sich in die Creature (`start`), springt über die Zone (`jump`) — im selben Augenblick wird er geopfert
-//     (`actionDefeatHero`, `isSacrifice`; ersetzt/negiert eine Reaktion die Niederlage → `abort`, der Held kehrt zurück) —, dann werden alle Creatures in seinen Support Zones
-//     geopfert (`opfereKreatur`), während die Figur schwebt.
-//  4. `land`: die Figur senkt sich in 720 ms auf die Zone; im selben Augenblick wird die Karte PLATZIERT (normaler Flug, kein Level-/Aktionsnachweis, keine Beschwörung durch
-//     den Helden) und geht nahtlos in die Figur der Creature über.
+//  3. Animation (Client app-fx-91, `play_serket_morph`): der Held verwandelt sich in die Creature (`start`) und bleibt so über seinem Platz stehen, während er geopfert wird
+//     (`actionDefeatHero`, `isSacrifice`; ersetzt/negiert eine Reaktion die Niederlage → `abort`, der Held kehrt zurück) und alle Creatures in seinen Support Zones abbrennen
+//     (`opfereKreatur`, Einäscherung ~2,6 s je Creature). ERST DANACH `jump` + `land` im selben Augenblick: die Figur fliegt zur Zone, die Karte fliegt gleichzeitig ein (normaler Flug,
+//     kein Level-/Aktionsnachweis, keine Beschwörung durch den Helden) — so gibt es keine Wartezeit zwischen Ankunft der Figur und Karte. Die Figur schwebt über der Zone, bis die echte
+//     Figur steht, und geht dann nahtlos in sie über.
 //  5. Die platzierte Instanz trägt `counters._serketSperre = { side, heroIdx }`: solange sie auf dem Brett steht, ist der Anwender für jede
 //     Wiederbelebung gesperrt (`engine.heldWiederbelebungGesperrt` ← `canReviveHero`: Golden Ankh, Hymn of Rebirth, Extra Life, Cybug Scarab …).
 //  Kein `inherentAction`: die Karte kostet die Aktion des Anwenders wie jeder normale Zauber.
@@ -40,8 +40,6 @@ const { loadCardEffect } = require('./_loader');
 
 const CARD_NAME = 'Metamorphosis of Serket';
 const MORPH_WARTE_MS = 960;       // Verwandlung des Helden in die Creature (Client: 900 ms) + Atempause
-const SPRUNG_MS = 540;            // Sprung über die Ziel-Zone
-const LOSGESPRUNGEN_MS = 180;     // so lange ist die Figur in der Luft, bevor der Held besiegt wird
 const FLUG_MS = 720;              // Landung = normaler Karten-Flug in die Zone (`actionPlaceCreature`)
 const GOTT = 'Dark Deepsea God';  // bestimmt seine Zone SELBST (eine der zurückgegebenen Tribut-Zonen) — braucht keine freie Zone des Anwenders
 
@@ -235,13 +233,12 @@ module.exports = {
       if (mitFigur) {
         bc('start');
         await engine._delay(MORPH_WARTE_MS);
-        bc('jump');
-        await engine._delay(LOSGESPRUNGEN_MS);
       } else {
         engine._broadcastEvent('play_zone_animation', { type: 'snake_devour', owner: pi, heroIdx, zoneSlot: -1 });
         await engine._delay(700);
       }
-      const gesprungenAm = Date.now();
+      // Der Held wird geopfert (seine Figur steht verwandelt über seinem Platz — sein eigenes Sterben bleibt unsichtbar), danach brennen die Creatures seiner Zonen ab (Einäscherung
+      // je Creature ~2,6 s). ERST DANACH springt die Figur: die Karte fliegt im selben Augenblick ein, es gibt keine Wartezeit zwischen Landung der Figur und Karte.
       const opfer = await engine.actionDefeatHero(quelle, hero, { reason: CARD_NAME, respectFirstTurnProtection: false, isSacrifice: true });
       if (!opfer?.defeated) {
         // Eine Reaktion hat die Niederlage ersetzt/negiert (oder verhindert): das Opfer ist nicht bezahlt, die Karte ist gespielt, der Rest entfällt.
@@ -253,7 +250,7 @@ module.exports = {
       }
       if (gs.result) return;
 
-      // ── ③ Alle Creatures in seinen Support Zones werden geopfert (die Figur schwebt über der Zone) ──
+      // ── ③ Alle Creatures in seinen Support Zones werden geopfert ──
       for (const c of insassenVon(engine, pi, heroIdx)) {
         if (gs.result) return;
         if (!engine.cardInstances.includes(c) || c.zone !== 'support') continue;
@@ -264,12 +261,8 @@ module.exports = {
 
       if (plan.selbstGelegt) return;                                   // 500 Piranhas liegt schon auf dem Brett des Gegners; hier gibt es nichts zu platzieren
 
-      // ── ④ Landung: die Figur senkt sich auf die Zone, im selben Augenblick fliegt die Karte hinein ──
-      if (mitFigur) {
-        const rest = SPRUNG_MS + 60 - (Date.now() - gesprungenAm);
-        if (rest > 0) await engine._delay(rest);
-        bc('land', { ms: FLUG_MS });
-      }
+      // ── ④ Sprung + Landung: die Figur fliegt los, im selben Augenblick fliegt die Karte ein; die Figur setzt ab, sobald die echte Figur der Zone steht ──
+      if (mitFigur) { bc('jump'); bc('land', { ms: FLUG_MS }); }
       let zone = plan.zone;
       if (!plan.eigenerPlatz && !engine.beschwoerZonenFuer(pi, plan.name, { heroIdx }).some(z => z.heroIdx === zone.heroIdx && z.slotIdx === zone.slotIdx)) {
         zone = engine.beschwoerZonenFuer(pi, plan.name, { heroIdx })[0] || zone;   // die gewählte Zone ist (durch eine Reaktion) nicht mehr frei
