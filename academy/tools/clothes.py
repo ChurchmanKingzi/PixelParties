@@ -5,8 +5,11 @@ Aufruf (aus dem Repo-Wurzelverzeichnis):  python3 academy/tools/clothes.py [--pr
 
 Liest  public/academy/assets/charsets/rowan.png        (Spielerfigur, graues T-Shirt, 8 Ansichten à 18×31)
        public/academy/assets/charsets/rowan_jacket.png (dieselbe Figur in der roten Academy-Jacke)
-Schreibt public/academy/assets/charsets/rowan_clothes.png  (Atlas: Zeile 0 Rowan ohne Oberteil, dann je Stück eine Zeile)
-         public/academy/assets/charsets/rowan_clothes.json (Zeile je id, Platz über dem Kopf)
+Schreibt public/academy/assets/clothes/<id>.png    (ein Layer je Stück: 8 Ansichten nebeneinander, sonst durchsichtig;
+                                                    dazu body, tee_solo, academy_jacket)
+         public/academy/assets/clothes/index.json  (Maße, Liste aller Layer im Ordner; die Laufzeit lädt nur, was gebraucht wird)
+Von Hand gezeichnete Stücke: <id>.png in derselben Größe (8 × 18 breit, 36 hoch) in den Ordner legen, Eintrag in CAT (clothes.js),
+dann  python3 academy/tools/clothes.py --index  (nimmt sie in index.json auf, ohne etwas neu zu erzeugen).
 
 Ansichten (Reihenfolge wie im Charset): 0 S, 1 SE, 2 E, 3 NE, 4 N, 5 NW, 6 W, 7 SW. Jede Ansicht ist eigens erzeugt.
 
@@ -19,7 +22,8 @@ Malweise (wie die Karte, academy/tools/mapgen/pal.py): Farbrampen dunkel → hel
 Licht zum Gelb), Licht von oben links, 2×2-Schachbrett-Dither zwischen zwei Tönen, 1 px Umriss. Hüte sind aus Teilflächen
 gezeichnet (Krone, Band, Krempe …), die der Schattierer als Kuppel, Zylinder oder Scheibe beleuchtet; dazu Stoffstrukturen
 (Rippen, Strohgeflecht, Steppnaht, Strick, Fransen). Alle Farben rasten auf die Spiel-Palette (data/palette.json) ein.
-Über dem Kopf ist HEAD px Platz (Hüte); die Laufzeit (academy/src/clothes.js) schneidet ihn ab, wenn nichts hineinragt.
+Über dem Kopf ist HEAD px Platz (Hüte); die Laufzeit (academy/src/clothes.js) legt die Layer übereinander und schneidet ihn ab,
+wenn nichts hineinragt.
 """
 import json, os, sys, math
 from PIL import Image
@@ -489,53 +493,84 @@ def body():
     for f in range(N):
         for (x, y) in MASKS[f][0]: im.putpixel((f * FW + x, y + HEAD), (0, 0, 0, 0))
     return im
-ROWS = ['body', 'tee_solo', 'academy_jacket'] + ORDER
+BASE = ['body', 'tee_solo', 'academy_jacket']
 
-def build():
-    atlas = Image.new('RGBA', (FW * N, OH * len(ROWS)), (0, 0, 0, 0))
-    atlas.paste(body(), (0, 0))
-    for i, id_ in enumerate(ROWS[1:], 1):
-        it = ITEMS[id_]
-        for f in range(N):
-            pix = render_tee_solo(f) if id_ == 'tee_solo' else render_jacket(f) if id_ == 'academy_jacket' else RENDER[it['slot']](it, f)
-            for (x, y), c in pix.items():
-                yy = y + HEAD
-                assert 0 <= x < FW and 0 <= yy < OH, (id_, f, x, y)
-                atlas.putpixel((f * FW + x, i * OH + yy), c)
-    return atlas
+def layer(id_):
+    """ein Layer: 8 Ansichten nebeneinander, FW*N × OH, nur die Pixel dieses Stücks"""
+    if id_ == 'body': return body()
+    im = Image.new('RGBA', (FW * N, OH), (0, 0, 0, 0))
+    it = ITEMS[id_]
+    for f in range(N):
+        pix = render_tee_solo(f) if id_ == 'tee_solo' else render_jacket(f) if id_ == 'academy_jacket' else RENDER[it['slot']](it, f)
+        for (x, y), c in pix.items():
+            yy = y + HEAD
+            assert 0 <= x < FW and 0 <= yy < OH, (id_, f, x, y)
+            im.putpixel((f * FW + x, yy), c)
+    return im
 
-def compose(atlas, ids, uniform=True):
+def write_index(gen=None):
+    """index.json aus dem Ordner: jedes <id>.png in der richtigen Größe ist ein Layer (auch von Hand gezeichnete)"""
+    old = {}
+    try: old = json.load(open(IDX, encoding='utf-8'))
+    except (OSError, ValueError): pass
+    if gen is None: gen = old.get('gen', [])
+    ids = []
+    for fn in sorted(os.listdir(OUT)):
+        if not fn.endswith('.png'): continue
+        id_ = fn[:-4]
+        sz = Image.open(os.path.join(OUT, fn)).size
+        if sz != (FW * N, OH): sys.exit('%s: %d×%d statt %d×%d (8 Ansichten à %d×%d)' % (fn, sz[0], sz[1], FW * N, OH, FW, OH))
+        ids.append(id_)
+    for b in BASE:
+        if b not in ids: sys.exit('Grundlayer fehlt: ' + b + '.png')
+    meta = {'frameWidth': FW, 'frameHeight': OH, 'headroom': HEAD, 'frames': N,
+            'directions': ['S', 'SE', 'E', 'NE', 'N', 'NW', 'W', 'SW'], 'slots': ['top', 'neck', 'face', 'head'],
+            'base': BASE, 'layers': ids, 'gen': sorted(gen),
+            'note': 'Ein Layer je Datei <id>.png: 8 Ansichten (S SE E NE N NW W SW) à frameWidth×frameHeight nebeneinander, die Figur '
+                    'headroom px tiefer als im Charset rowan.png (Platz für Hüte), sonst durchsichtig. body = Rowan ohne Oberteil, '
+                    'tee_solo = graues T-Shirt (vor der Jackenausgabe), academy_jacket = Uniformjacke ohne Hemd (danach immer). '
+                    'Schichtfolge: body, tee_solo bzw. academy_jacket + top, neck, face, head. Die Stücke in gen erzeugt '
+                    'academy/tools/clothes.py (nicht von Hand ändern); von Hand gezeichnete Layer einfach dazulegen und '
+                    '"python3 academy/tools/clothes.py --index" laufen lassen. Name, Slot und Text stehen im Katalog CAT in clothes.js.'}
+    with open(IDX, 'w', encoding='utf-8') as fh:
+        json.dump(meta, fh, ensure_ascii=False, indent=1); fh.write('\n')
+    return ids
+
+def compose(layers_im, ids, uniform=True):
     """Vorschau wie clothes.js: body, Jacke (oder T-Shirt), Darunter, Hals, Augen, Kopf."""
     layers = ['body', 'academy_jacket' if uniform else 'tee_solo']
     if uniform: layers.append(next((i for i in ids if ITEMS[i]['slot'] == 'top'), 'uniform_shirt'))
     for slot in ('neck', 'face', 'head'):
         layers += [i for i in ids if ITEMS[i]['slot'] == slot]
     im = Image.new('RGBA', (FW * N, OH), (0, 0, 0, 0))
-    for id_ in layers:
-        k = ROWS.index(id_); im.alpha_composite(atlas.crop((0, k * OH, FW * N, (k + 1) * OH)))
+    for id_ in layers: im.alpha_composite(layers_im[id_])
     return im
 
+OUT = os.path.join(ROOT, 'public', 'academy', 'assets', 'clothes')
+IDX = os.path.join(OUT, 'index.json')
+
 if __name__ == '__main__':
-    atlas = build()
-    atlas.save(os.path.join(CS, 'rowan_clothes.png'), optimize=True)
-    meta = {'name': 'rowan_clothes', 'sheet': 'rowan_clothes.png', 'frameWidth': FW, 'frameHeight': OH, 'headroom': HEAD, 'frames': N,
-            'directions': ['S', 'SE', 'E', 'NE', 'N', 'NW', 'W', 'SW'], 'slots': ['top', 'neck', 'face', 'head'],
-            'body': 0, 'tee_solo': 1, 'academy_jacket': 2,
-            'items': {id_: {'row': ROWS.index(id_), 'slot': ITEMS[id_]['slot']} for id_ in ORDER},
-            'note': 'Erzeugt von academy/tools/clothes.py — nicht von Hand ändern. Zeile 0 Rowan ohne Oberteil, 1 graues T-Shirt '
-                    '(vor der Jackenausgabe), 2 Academy-Jacke ohne Hemd (danach immer), dann je Stück eine Zeile (top = was unter der '
-                    'Jacke zu sehen ist); 8 Ansichten wie im Charset, Figur um headroom px nach unten versetzt. Schichtfolge: body, '
-                    'tee_solo bzw. academy_jacket + top, neck, face, head.'}
-    with open(os.path.join(CS, 'rowan_clothes.json'), 'w', encoding='utf-8') as fh:
-        json.dump(meta, fh, ensure_ascii=False, indent=1); fh.write('\n')
-    print('rowan_clothes.png:', len(ORDER), 'Kleidungsstücke ×', N, 'Ansichten')
+    os.makedirs(OUT, exist_ok=True)
+    if '--index' in sys.argv:
+        print('index.json:', len(write_index()), 'Layer'); sys.exit(0)
+    gen = BASE + ORDER
+    try: before = json.load(open(IDX, encoding='utf-8')).get('gen', [])
+    except (OSError, ValueError): before = []
+    for id_ in before:                       # früher erzeugt, jetzt nicht mehr (umbenannt/entfernt): Datei weg
+        if id_ not in gen and os.path.exists(os.path.join(OUT, id_ + '.png')): os.remove(os.path.join(OUT, id_ + '.png'))
+    ims = {}
+    for id_ in gen:
+        ims[id_] = layer(id_)
+        ims[id_].save(os.path.join(OUT, id_ + '.png'), optimize=True)
+    ids = write_index(gen)
+    print('assets/clothes:', len(gen), 'Layer erzeugt,', len(ids), 'im Index')
     if '--preview' in sys.argv:
         out = sys.argv[sys.argv.index('--preview') + 1]
         sets = [([], False), ([], True)] + [([i], True) for i in ORDER if i != 'uniform_shirt']
         sc, pad = 6, 2
         sheet = Image.new('RGBA', ((FW * N) * sc, (OH + pad) * sc * len(sets)), (60, 70, 90, 255))
-        for k, (ids, uni) in enumerate(sets):
-            im = compose(atlas, ids, uni).resize((FW * N * sc, OH * sc), Image.NEAREST)
+        for k, (ids_, uni) in enumerate(sets):
+            im = compose(ims, ids_, uni).resize((FW * N * sc, OH * sc), Image.NEAREST)
             sheet.alpha_composite(im, (0, k * (OH + pad) * sc))
         sheet.save(out)
         print('Vorschau:', out)

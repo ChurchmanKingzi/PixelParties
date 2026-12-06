@@ -2,9 +2,12 @@
 // und trägt sie sichtbar auf der Karte — aus allen acht Blickrichtungen seines Charsets.
 // Läuft nach _tail.html und profile-ui.js (nutzt S, STORY, $, esc, sfx, mutate, save, CMAP).
 //
-// Grafik: public/academy/assets/charsets/rowan_clothes.png + .json, erzeugt von academy/tools/clothes.py (nie von Hand ändern).
-//   Zeile 0 = Rowan ohne Oberteil, 1 = graues T-Shirt (tee_solo), 2 = Academy-Jacke ohne Hemd, danach je Kleidungsstück eine
-//   Zeile mit 8 Ansichten (S SE E NE N NW W SW) à 18×36, die Figur headroom px tiefer (Platz für Hüte).
+// Grafik: erzeugt von academy/tools/clothes.py (die Stücke in index.json › gen nie von Hand ändern); von Hand gezeichnete Layer
+//   dazulegen und  python3 academy/tools/clothes.py --index  laufen lassen.
+//   Ein Layer je Datei: public/academy/assets/clothes/<id>.png (8 Ansichten S SE E NE N NW W SW à 18×36 nebeneinander, die Figur
+//   headroom px tiefer als im Charset; Platz für Hüte), Liste und Maße in index.json. Grundlayer: body (Rowan ohne Oberteil),
+//   tee_solo (graues T-Shirt), academy_jacket (Jacke ohne Hemd). Geladen wird nur, was getragen wird oder in der Garderobe in
+//   Sicht kommt; nichts ist vorgebacken, jede Kombination entsteht zur Laufzeit (Zwischenspeicher der letzten 40 Outfits).
 // Schuluniform (Spielgestalter 6.12.2026): Sobald Rowan die rote Jacke besitzt, ist sie IMMER zu sehen. Oberteile (slot top) sind
 //   dann, was er darunter trägt (Ausschnitt, Kragen); Standard ist uniform_shirt (Hemd und Krawatte). Vor der Ausgabe trägt er das
 //   graue T-Shirt. Schichtfolge: body, tee_solo ODER academy_jacket + top, neck, face, head. Ein neues Kleidungsstück braucht
@@ -90,27 +93,34 @@
     if (jacketIssued(s) && !c.jk) { c.jk = 1; give('academy_jacket', s); give('uniform_shirt', s); delete c.nu.academy_jacket; delete c.nu.uniform_shirt; changed(); }
   }
 
-  // ── Grafik ──
-  let atlas = null, meta = null;
-  const img = new Image();
-  img.onload = () => { atlas = img; ready(); };
-  img.src = 'assets/charsets/rowan_clothes.png';
-  try { fetch('assets/charsets/rowan_clothes.json').then(r => r.json()).then(j => { meta = j; ready(); }).catch(() => {}); } catch (e) {}
-  function ready() { if (atlas && meta) { cache.clear(); changed(); } }
-  const FW = () => meta.frameWidth, FH = () => meta.frameHeight;
-  const rowOf = (id) => id === 'body' || id === 'tee_solo' || id === 'academy_jacket' ? meta[id] : (meta.items[id] || {}).row;
-  const LAYER = ['uniform'].concat(SLOTS);
+  // ── Grafik: ein Layer je Datei, geladen erst wenn gebraucht ──
+  let meta = null, LAY = new Set();
+  const imgs = new Map();   // id → { im, ok, fail }
+  try { fetch('assets/clothes/index.json').then(r => r.json()).then(j => { meta = j; LAY = new Set(j.layers || []); for (const b of j.base || []) layer(b); for (const id of outfit()) layer(id); }).catch(() => {}); } catch (e) {}
+  // geladenes Bild oder null (lädt dann im Hintergrund nach; ohne Grafik im Index bleibt das Stück unsichtbar)
+  function layer(id) {
+    const e = imgs.get(id); if (e) return e.ok ? e.im : null;
+    if (!meta || !LAY.has(id)) return null;
+    const im = new Image(), rec = { im, ok: false }; imgs.set(id, rec);
+    im.onload = () => { rec.ok = true; loaded(); }; im.onerror = () => { rec.fail = true; };
+    im.src = 'assets/clothes/' + id + '.png';
+    return null;
+  }
+  // nach jedem geladenen Layer (gebündelt): neu zusammensetzen, Held auf der Karte und offene Garderobe neu zeichnen
+  let soon = 0;
+  function loaded() { if (soon) return; soon = setTimeout(() => { soon = 0; cache.clear(); changed(); try { const o = document.querySelector('.cl-wrap'); if (o) paint(o); } catch (e) {} }, 0); }
+  const isReady = () => !!(meta && layer('body') && layer('tee_solo') && layer('academy_jacket'));
   // Zusammensetzen: body, Grundfigur (graues T-Shirt bzw. Jacke + Darunter), dann Hals, Augen, Kopf; der Platz über dem Kopf
-  // (headroom) bleibt nur, wenn etwas hineinragt
+  // (headroom) bleibt nur, wenn etwas hineinragt. Fehlt ein Layer noch, entsteht das Bild ohne ihn (wird nach dem Laden ersetzt).
   const cache = new Map();
   function compose(ids) {
     const key = ids.join(','); if (cache.has(key)) return cache.get(key);
-    const fw = FW(), fh = FH(), c = document.createElement('canvas'); c.width = fw * 8; c.height = fh;
+    const fw = meta.frameWidth, fh = meta.frameHeight, c = document.createElement('canvas'); c.width = fw * 8; c.height = fh;
     const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
     const jk = ids.includes('academy_jacket');
     const order = ['body', jk ? 'academy_jacket' : 'tee_solo'].concat(SLOTS.map(sl => ids.find(id => CAT[id] && CAT[id].slot === sl))
-      .filter(id => id && rowOf(id) != null && (jk || CAT[id].slot !== 'top')));
-    for (const id of order) g.drawImage(atlas, 0, rowOf(id) * fh, fw * 8, fh, 0, 0, fw * 8, fh);
+      .filter(id => id && (jk || CAT[id].slot !== 'top')));
+    for (const id of order) { const im = layer(id); if (im) g.drawImage(im, 0, 0); }
     let top = 0; const d = g.getImageData(0, 0, c.width, meta.headroom).data;
     scan: for (top = 0; top < meta.headroom; top++) for (let x = 0; x < c.width; x++) if (d[(top * c.width + x) * 4 + 3]) break scan;
     let out = c;
@@ -119,7 +129,7 @@
     cache.set(key, out); if (cache.size > 40) cache.delete(cache.keys().next().value);
     return out;
   }
-  const sheet = (ids) => (atlas && meta ? compose(ids || outfit()) : null);
+  const sheet = (ids) => (isReady() ? compose(ids || outfit()) : null);
   // eine Ansicht, ganzzahlig vergrößert (Menü) oder in Pixelgröße
   function frame(dir, scale, ids) {
     const sh = sheet(ids); if (!sh) return null; scale = scale || 1;
@@ -128,9 +138,9 @@
     if (scale === 1) c.ppNative = true;
     return c;
   }
-  const key = () => (atlas && meta ? 'c' : 'x') + ver + ':' + outfit().join(',');
+  const key = () => (isReady() ? 'c' : 'x') + ver + ':' + outfit().join(',');
 
-  const API = { CAT, SLOTS, give, has, wear, off, worn, outfit, uniform, sync, sheet, frame, key, name: (id) => (CAT[id] || {}).name || id, get ready() { return !!(atlas && meta); } };
+  const API = { CAT, SLOTS, give, has, wear, off, worn, outfit, uniform, sync, sheet, frame, key, name: (id) => (CAT[id] || {}).name || id, get ready() { return isReady(); } };
   window.PPClothes = STORY.clothes = API;
 
   // ── Pockets › Clothes: die Garderobe ──
@@ -153,7 +163,7 @@
         if (sl === 'top' && !uni && id !== 'tee' && !has(id)) continue;
         const mine = has(id), on = worn(sl) === id;
         h += '<button class="cl-t' + (mine ? '' : ' no') + (on ? ' on' : '') + (pick === id ? ' sel' : '') + '" data-cl="' + id + '" title="' + esc(mine ? CAT[id].name : '???') + '">'
-          + '<canvas data-cl-icon="' + id + '"></canvas>' + (mine && c.nu[id] ? '<i class="cl-new">NEW</i>' : '') + '</button>';
+          + '<canvas data-cl-icon="' + id + '" width="36" height="72"></canvas>' + (mine && c.nu[id] ? '<i class="cl-new">NEW</i>' : '') + '</button>';
       }
       h += '</div>';
     }
@@ -169,10 +179,16 @@
     cv.width = f.width; cv.height = f.height; const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(f, 0, 0);
     if (!has(id)) { g.globalCompositeOperation = 'source-in'; g.fillStyle = '#3e3e51'; g.fillRect(0, 0, cv.width, cv.height); g.globalCompositeOperation = 'source-over'; }
   }
-  function bind(o, redraw) {
+  // Bildchen erst zeichnen (und ihre Layer erst laden), wenn sie in Sicht kommen: bei hunderten Stücken lädt die Garderobe nur,
+  // was man sieht
+  const io = typeof IntersectionObserver === 'function' ? new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { io.unobserve(e.target); e.target.dataset.clSeen = '1'; icon(e.target, e.target.dataset.clIcon); } }, { rootMargin: '160px' }) : null;
+  function paint(o) {
     const big = o.querySelector('[data-cl-big]');
     if (big) { const f = frame(dir, 6); if (f) { big.width = f.width; big.height = f.height; const g = big.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(f, 0, 0); } }
-    o.querySelectorAll('[data-cl-icon]').forEach(cv => icon(cv, cv.dataset.clIcon));
+    o.querySelectorAll('[data-cl-icon]').forEach(cv => { if (io && !cv.dataset.clSeen) io.observe(cv); else icon(cv, cv.dataset.clIcon); });
+  }
+  function bind(o, redraw) {
+    paint(o);
     o.querySelectorAll('[data-cl-rot]').forEach(b => b.onclick = () => { dir = (dir + Number(b.dataset.clRot) + 8) % 8; try { sfx('ui_click', .3); } catch (e) {} redraw(); });
     o.querySelectorAll('[data-cl]').forEach(b => b.onclick = () => {
       const id = b.dataset.cl, x = CAT[id]; pick = id;
