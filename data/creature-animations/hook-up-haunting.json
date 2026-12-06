@@ -1,0 +1,21 @@
+{
+  "creature": "Hook-Up Haunting",
+  "sheet": "hook-up-haunting.png",
+  "frameWidth": 36,
+  "frameHeight": 50,
+  "frames": 48,
+  "frameMs": 90,
+  "loop": true,
+  "layout": "horizontal",
+  "padTop": 4,
+  "padLeft": 3,
+  "padRight": 3,
+  "padBottom": 2,
+  "faceX": 18.0,
+  "kern": {
+    "x": 10,
+    "y": 6,
+    "w": 16,
+    "h": 40
+  }
+}
