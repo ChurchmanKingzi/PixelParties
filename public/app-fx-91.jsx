@@ -16,6 +16,7 @@
 // ═════════════════════════════════════════════════════════════════
 (function (root) {
   const TAKT = 1000 / 30;
+  const FALL_MS = 267, KARTE_MAX_MS = 3500;   // Absetzen nach dem Auftritt der echten Figur / Rückfall, wenn sie nie kommt
   const MORPH_MS = 900, SPRUNG_MS = 540, RUECK_MS = 320, STAUB_MS = 233, WARTE_FIGUR_MS = 900, MAX_MS = 45000;
   const C = { hell: '#fffbd2', gold: '#f8ca21', orange: '#ff8b1a', weiss: '#ffffff' };
   const BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
@@ -77,7 +78,7 @@
       const ckey = HA.kreaturKey(o.creature);
       if (!platz || !platz.isConnected || !heldE || !heldE.img || !HA.hatKreaturAnimation(o.creature)) return false;
       if (platz.style.display === 'none') return false;
-      const s = ST = { tot: false, bereit: false, o, heroEl: o.heroEl, tgtEl: o.tgtEl, heldPlatz: platz, t0: performance.now(), sprung: null, land: null, abbruch: null, hoeheF: 1.15, landetAm: null, staub: null, geladen: 0 };
+      const s = ST = { tot: false, bereit: false, o, heroEl: o.heroEl, tgtEl: o.tgtEl, heldPlatz: platz, t0: performance.now(), sprung: null, land: null, abbruch: null, hoeheF: 0.4, landetAm: null, staub: null, geladen: 0 };
       const loslegen = (ce) => {
         if (s.tot || ST !== s || !ce || !ce.img || !ce.meta) return;
         const H = platzierung(heldE), K = platzierung(ce);
@@ -142,14 +143,13 @@
     return true;
   };
 
-  /** Absenken auf die Mitte der Zone in `ms` ms. */
+  /** Landung ankündigen: die Figur schwebt über der Zone, bis die echte Figur der Zone steht (Karte ist dann eingeflogen), und setzt dann in `FALL_MS` ab. */
   root.ppFx91Lande = function (o) {
     const s = ST;
     if (!s || s.land) return false;
     const jetzt = performance.now();
-    const ms = Math.max(200, Math.round(((o && o.ms) || 720) / TAKT) * TAKT);
     const von = Math.max(jetzt, (s.sprung || 0) + SPRUNG_MS);
-    s.land = { t0: von, ms };
+    s.land = { t0: von, ms: Math.round(FALL_MS / TAKT) * TAKT, fall0: null };
     return true;
   };
 
@@ -224,7 +224,7 @@
     const { g, S } = s;
     g.clearRect(0, 0, s.W, s.Hh);
     const F0 = heldFuss(s), Z = zielZone(s);
-    const hover = { x: Z.x, y: Z.y - Z.h * s.hoeheF };
+    const hover = { x: Z.x, y: Z.y - Math.max(S * 6, Z.h * s.hoeheF) };   // Schweben: die Füße knapp über der Zone, nicht auf halbem Weg vom Helden
     const lift = S * 9;
     let pos = { x: F0.x, y: F0.y }, u = 1, P = s.pcH, blitzOn = false;
 
@@ -240,9 +240,16 @@
       if (uu >= 1) bahnPos.y -= ((Math.floor(t / 200) & 1) ? 0 : S);                                   // Schweben: wippt um eine Zelle
     }
     let gelandet = false;
+    const zp = s.tgtEl._ppFigurPlatz;
     if (s.land && t >= s.land.t0) {
-      const a = k01((t - s.land.t0) / s.land.ms);
-      bahnPos = { x: hover.x, y: hover.y + (Z.y - hover.y) * a * a };
+      // Die Karte fliegt ein und liegt kurz in der Zone (sie würde eine landende Figur verdecken): bis die echte Figur der Zone da ist, schwebt unsere über der Zone.
+      if (s.land.fall0 == null) {
+        const cvz = zp && zp.isConnected ? zp.querySelector('canvas.hero-idle-canvas') : null;
+        const echt = zp && zp.isConnected && zp._ppFrame !== undefined && cvz && cvz.getBoundingClientRect().width > 0;
+        if (echt || t - s.land.t0 > KARTE_MAX_MS) s.land.fall0 = t;
+      }
+      const a = s.land.fall0 == null ? 0 : k01((t - s.land.fall0) / s.land.ms);
+      bahnPos = { x: hover.x, y: hover.y + (Z.y - hover.y) * a * a - (a === 0 ? ((Math.floor(t / 200) & 1) ? 0 : S) : 0) };
       hierP = s.pcH + (s.pcT - s.pcH) * a;
       hierP = Math.round(hierP * 8) / 8;
       if (a >= 1) { gelandet = true; hierP = s.pcT; }
@@ -262,7 +269,6 @@
 
     // ── Held-Platz verbergen (ab dem ersten Bild der Übernahme), Ziel-Figur festhalten bis zur Landung ──
     if (s.heldPlatz.isConnected && !s.heldPlatz._ppSerket) { s.heldPlatz._ppSerket = true; s.heldPlatz.style.visibility = 'hidden'; }
-    const zp = s.tgtEl._ppFigurPlatz;
     if (!s.abbruch && zp && zp.isConnected && !zp._ppSerketFrei && !zp._ppSerketHalt && !gelandet) { zp._ppSerketHalt = true; zp.style.visibility = 'hidden'; }
     s.tgtEl._ppOhneAuftritt = performance.now() + 10000;
 
