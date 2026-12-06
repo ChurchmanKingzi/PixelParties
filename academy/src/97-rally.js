@@ -300,7 +300,7 @@ const hud = () => {
 if (typeof window !== "undefined" && window.setInterval) setInterval(() => { try { hud(); } catch (e) {} }, 400);
 
 // ═══════════ Ereignisse ═══════════
-// Start (Inhalt: 60t-rally-teams.js, Szene rl_start); Auktion (60h, Szene rl_auction); Finale (60t, Szene rl_finale)
+// Start (Inhalt: 97t-rally-teams.js, Szene rl_start); Auktion (97k, Szene rl_auction); Finale (97t, Szene rl_finale)
 const TOUR_OVER = (s) => !(s.flags || {}).or_tour_started || !!(s.flags || {}).or_tour_done || !!(s.flags || {}).or_tour_left;
 W.events.push(
   { id: "rl_start", scene: "rl_start", day: RL.DAY, from: "15:00", to: "23:00", when: (s) => !ph(s) && TOUR_OVER(s) },
@@ -313,7 +313,7 @@ if (!STORY.scenes.rl_start) scene("rl_start", { steps: [
   { run: (s) => { const r = st(s); r.phase = "on"; s.minutes = Math.max(s.minutes, RL.START); RL.init(s); s.flags.follow_victoria = true; s.flags.follow_ashton = true; } }] });
 if (!STORY.scenes.rl_auction) scene("rl_auction", { steps: [{ run: (s) => { RL.sst(s, "auction").done = 1; } }] });
 if (!STORY.scenes.rl_finale) scene("rl_finale", { steps: [{ run: (s) => { st(s).phase = "done"; RL.keep(s); s.flags.town_shops_open = true; s.flags.follow_victoria = false; s.flags.follow_ashton = false; s.minutes = Math.max(s.minutes, RL.END); } }] });
-// Begleiter: Victoria und Ashton folgen Rowan während der Rallye (Gesprächsszenen rl_tv / rl_ta in 60t)
+// Begleiter: Victoria und Ashton folgen Rowan während der Rallye (Gesprächsszenen rl_tv / rl_ta in 97t)
 DATA.followers = DATA.followers || {};
 DATA.followers.victoria = "rl_tv"; DATA.followers.ashton = "rl_ta";
 if (!STORY.scenes.rl_tv) scene("rl_tv", { steps: [{ say: "victoria", text: "\"The sheet says five. I have counted them twice.\"" }] });
