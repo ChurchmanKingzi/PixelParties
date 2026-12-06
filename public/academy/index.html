@@ -310,9 +310,10 @@ function cmpMakeRunner(io) {
     if (step.add) io.mutate(s => { for (const [k, v] of Object.entries(step.add)) s.vars[k] = (s.vars[k] || 0) + v; });
     if (step.item) {
       const n = step.n != null ? step.n : 1;
-      io.mutate(s => {
-        s.items[step.item] = Math.max(0, (s.items[step.item] || 0) + n);
-        if (!s.items[step.item]) delete s.items[step.item];
+      io.mutate(s => {   // step.item darf eine Funktion (s) => Name sein (z. B. ein zufälliger Booster eines freigeschalteten Sets)
+        const it = typeof step.item === 'function' ? step.item(s) : step.item; if (!it) return;
+        s.items[it] = Math.max(0, (s.items[it] || 0) + n);
+        if (!s.items[it]) delete s.items[it];
       });
       cmpSfx(n >= 0 ? 'item' : 'itemLoss');
     }
@@ -71225,6 +71226,44 @@ const R = STORY.reward = {
   bulk: (n, table) => ({ cards: () => { const p = pool(), out = {}; for (let i = 0; i < n; i++) { const c = p[Math.floor(Math.random() * p.length)], r = roll(table || "BULK"); out[c + "|" + r] = (out[c + "|" + r] || 0) + 1; }
     return Object.entries(out).map(([k, v]) => { const [c, r] = k.split("|"); return [c, v, r]; }); } }),
 };
+// ── Gemischte Belohnungen (Spielgestalter 6.12.2026: „Jobs sollten auch Packs, mehrere Karten, Kleidung, Sleeves, Geschenke und alles
+// mögliche andere als Belohnungen liefern können“) ──
+// STORY.reward.give(list, o) → Schritte. list = Einträge (beliebig gemischt), o.from = Figur (Herkunft der Karten, Signatur-Booster):
+//   { card: [Namen], table|rarity }        eine Karte aus der Themenliste     { cards: [[Namen, table|rarity], …] }  mehrere Würfe
+//   { bulk: n, table }                     n Zufallskarten                    { coins: n }
+//   { pack: "random"|"signature"|<id>, n } Booster (nur freigeschaltete Sets; "signature" = Set des Decks von o.from, cards-ui.js packFor)
+//   { item: "Name", n }                    Gegenstand, Geschenk oder Trinket (alles liegt in s.items; Name exakt wie in den Sprite-Dateien)
+//   { sleeve: <id> | [ids] | "random" }    Sleeve (window.PPSleeveBox; schon vorhandene werden übersprungen, notfalls ein anderer)
+//   { recipe: <id> }                       Rezept (95-recipes.js: STORY.recipes.take)
+//   { clothes: <id>, name }                Kleidungsstück: gibt es noch nicht als System — wird in s.vars.clothes_owed vorgemerkt und
+//                                          über STORY.clothes.give ausgegeben, sobald es das gibt (Hattie: Hut für die Vogelscheuchen).
+const PK = () => (typeof window !== "undefined" && window.PPCards) || null;
+const packName = (kind, from) => { const C = PK(); if (!C) return "Booster Pack"; let p = null;
+  if (kind === "signature" && C.packFor) p = C.packFor(from); else if (kind && kind !== "random" && C.PACKS) p = C.PACKS.find(x => x.id === kind) || null;
+  if (!p && C.weighted) p = C.weighted(); return p && C.packItem ? C.packItem(p) : "Booster Pack"; };
+const sleeveList = () => { try { return (window.PPSleeves || []).map(x => x.id); } catch (e) { return []; } };
+const hasSleeve = (id) => { try { return !!(window.PPSleeveBox && window.PPSleeveBox.has(id)); } catch (e) { return false; } };
+const sleeveName = (id) => { try { const x = (window.PPSleeves || []).find(v => v.id === id); return x ? x.name : id; } catch (e) { return id; } };
+R.give = (list, o) => { o = o || {}; const out = [];
+  for (const e of [].concat(list || [])) {
+    if (!e) continue;
+    if (e.card) out.push(R.card(e.card, { table: e.table, rarity: e.rarity, n: e.n, from: o.from }));
+    if (e.cards) out.push(R.cards(e.cards, { from: o.from }));
+    if (e.bulk) out.push(R.bulk(e.bulk, e.table));
+    if (e.coins) out.push({ coins: e.coins });
+    if (e.item) out.push({ item: e.item, n: e.n || 1 });
+    if (e.pack) for (let i = 0; i < (e.n || 1); i++) out.push({ item: () => packName(e.pack, o.from), n: 1 });
+    if (e.sleeve) out.push({ run: (s) => { const want = e.sleeve === "random" ? sleeveList() : [].concat(e.sleeve);
+        const free = want.filter(id => !hasSleeve(id)), pool = free.length ? free : sleeveList().filter(id => !hasSleeve(id));
+        const id = pool.length ? pool[Math.floor(Math.random() * pool.length)] : null; s.vars._rw_sleeve = id || "";
+        try { if (id && window.PPSleeveBox) window.PPSleeveBox.give(id); } catch (err) {} } },
+      { when: (s) => !!(s.vars || {})._rw_sleeve, text: (s) => "(New card sleeve: " + sleeveName(s.vars._rw_sleeve) + ". It is in your Pockets.)" });
+    if (e.recipe) out.push({ run: (s) => { const Rc = STORY.recipes; if (Rc && Rc.take) Rc.take(s, e.recipe); } });
+    if (e.clothes) out.push({ run: (s) => { const C = STORY.clothes; if (C && C.give) { try { C.give(e.clothes); return; } catch (err) {} }
+        const L = (s.vars.clothes_owed = s.vars.clothes_owed || []); if (L.indexOf(e.clothes) < 0) L.push(e.clothes); } },
+      { text: "(" + (e.name || "A piece of clothing") + ". You will be able to wear it once you have somewhere to keep clothes.)" });
+  }
+  return out; };
 if (typeof window !== "undefined" && window.addEventListener) window.addEventListener("load", () => { try { window.PPCards && window.PPCards.load(); } catch (e) {} });
 })();
 </script>
@@ -71235,7 +71274,7 @@ if (typeof window !== "undefined" && window.addEventListener) window.addEventLis
 // kleine Szene mit Kartenspiel-Bezug, bringt eine Karte aus dem Deck bzw. Umfeld der Figur (Tabelle JOB) und einen Hinweis auf die
 // nächste Figur (auch im Text des Gegenstands, Pockets › Bag). Die Kette erzählt nebenbei eine Geschichte: Die Siegerin des ersten
 // Island Open hat ihren Preis nie abgeholt. Ende: Old Tamsin bekommt den versiegelten Umschlag; Rowan erhält den Preis, „Champion,
-// the Stormbringer“ in Spectral, die Champion's Medal (einmalig), den Sleeve „stormdraw“ und viel Zuneigung (Tamsin +5, Sal +3).
+// the Stormbringer“, Gathering Storm, Chain Lightning, Bottled Lightning, Kazena als Stained Rare (fünf Karten), die Champion's Medal (einmalig), den Sleeve „stormdraw“ und viel Zuneigung (Tamsin +5, Sal +3).
 //   1 Luz (gibt für eine übrige Foil-Kopie ab Uncommon) → Swirl Marble      7 Cas (Honey Cough Drops) → Midnight Tape
 //   2 Wynn, Arcade-Preistheke (Swirl Marble) → Trex Plush                    8 Ox, Fischmarkt (Midnight Tape) → Auction Gavel
 //   3 Leo (Trex Plush) → Fan Card                                             9 Bürgermeister Pelletier (Auction Gavel) → First Open Program
@@ -71397,10 +71436,11 @@ scene("chain_12", { steps: [
   N("Old Tamsin looks at the envelope for a long time. The Admiral looks at it too, from her shoulder, and then at you, with one hard yellow eye."),
   SAY("tamsin", "\"Collected in person.\" Her laugh is mostly pipe smoke. \"That old fool Sal. Kept it, did he? I told him to give it to the first kid who'd carry it.\""),
   SAY("tamsin", "\"I won that tournament, boy. Last draw. A storm in my hand and a gull on my chair. And at five the next morning I was on a tanker for Valparaíso because the captain said he wouldn't wait, and he didn't. Everybody here thinks that's one of my stories.\""),
-  N("She breaks the wax with a tattooed thumb. Inside, wrapped in tissue gone the color of tea: a brass medal with a lightning bolt on it, and a single card in a stiff old sleeve."),
-  SAY("tamsin", "\"Champion, the Stormbringer. First print. They gave the winner the best copy on the island.\" She turns it so the light runs across it. It doesn't look like anything you've seen in a pack. \"I've got the Admiral and a bench. You've got a deck called a storm. Don't argue.\""),
+  N("She breaks the wax with a tattooed thumb. Inside, wrapped in tissue gone the color of tea: a brass medal with a lightning bolt on it, and a little stack of five cards in stiff old sleeves, held together with a perished rubber band."),
+  SAY("tamsin", "\"The winner's five. First prints, every one, the storm cards I won it with. They gave the champion the best copies on the island.\" She fans them so the light runs across them, stained like old church glass. None of them looks like anything you've seen in a pack. \"I've got the Admiral and a bench. You've got a deck called a storm. Don't argue.\""),
   { item: "Sealed Prize Envelope", n: -1 },
-  { card: "Champion, the Stormbringer", rarity: "spectral", from: "tamsin" },
+  // Spielgestalter 6.12.2026: am Ende der Kette ein Stapel aus fünf Stained Rares (alle mit Motiv-Maske, data/subject-masks.json)
+  { cards: [["Champion, the Stormbringer", 1, "stained"], ["Gathering Storm", 1, "stained"], ["Chain Lightning", 1, "stained"], ["Bottled Lightning", 1, "stained"], ["Kazena, the Storming Rebel", 1, "stained"]], from: "tamsin" },
   N("Then she leans forward and hangs the medal round your neck herself, ribbon and all, as if there were a crowd. The Admiral screams once, approvingly."),
   { item: "Champion's Medal" },
   { run: (s) => { try { if (window.PPSleeveBox) window.PPSleeveBox.give("stormdraw"); } catch (e) {} } },
@@ -72888,7 +72928,7 @@ SMALL("hattie", { card: ["\"The crows dropped this. They're always bringing me t
 //   „First come, first paid“ (Tavita): Zettel mit rush verschwinden ab Donnerstag manchmal (alle Abschnitte weg, deterministisch je Woche).
 //
 // API (andere Dateien dürfen Jobs ergänzen; Aufruf beim Laden):
-//   STORY.jobs.add({ id, color: "yellow"|"green"|"red", title, slip, by, place, hours, pay, cards: [Kartennamen], table: "JOB",
+//   STORY.jobs.add({ id, color: "yellow"|"green"|"red", title, slip, by, place, hours, pay, cards: [Kartennamen], table: "JOB", give: [R.give-Einträge],
 //     repeat, rush, from, until, need(s), needText, up(s), site: [{ map, tx, ty, lid?, label, when(s), scene, stage? }] | sites(s),
 //     scene, board: "campus"|"town"|"both", read (nur lesbar), readScene (eigene Szene statt Zettel), onRead, status(s),
 //     activeIf(s), doneIf(s) })
@@ -72958,7 +72998,8 @@ J.add = (spec) => {
 // Schritte für Szenen
 J.PAY = (id, o) => { o = o || {}; const j = DEF[id] || {}; const pay = o.pay != null ? o.pay : j.pay;
   return [{ run: (s) => J.finish(s, id) }, ...(pay ? [{ coins: pay }] : []),
-    STORY.reward.card(o.cards || j.cards, { table: o.table || j.table || "JOB", from: o.from || j.by }), ...(o.extra || [])]; };
+    STORY.reward.card(o.cards || j.cards, { table: o.table || j.table || "JOB", from: o.from || j.by }),
+    ...((o.give || j.give) ? STORY.reward.give(o.give || j.give, { from: o.from || j.by }) : []), ...(o.extra || [])]; };   // give: weitere Belohnungen (95-rewards.js R.give)
 J.STAGE = (id, n) => ({ run: (s) => J.setStage(s, id, n) });
 J.TAKE = (id) => ({ run: (s) => J.take(s, id) });
 
@@ -74950,13 +74991,23 @@ scene("post_pickup", { steps: [
   ME("\"Anything for me?\""),
   { run: (s) => { s.vars.pk_n = 0; } },
   { label: "next" },
-  { run: (s) => { const p = ST(s), i = p.box.findIndex(e => avail(s, e)); p.cur = i >= 0 ? p.box.splice(i, 1)[0] : null; if (p.cur) s.vars.pk_n++; } },
+  // Briefe vor Paketen; kommt mit derselben Fähre ein Paket von zu Hause, erwähnt Dee es im Brief (Spielgestalter 6.12.2026)
+  { run: (s) => { const p = ST(s); let i = p.box.findIndex(e => avail(s, e) && e.kind !== "parcel"); if (i < 0) i = p.box.findIndex(e => avail(s, e));
+    p.cur = i >= 0 ? p.box.splice(i, 1)[0] : null; if (p.cur) s.vars.pk_n++;
+    const c = p.cur;
+    if (c && !c.ps && (c.type === "deeL" || c.type === "reply") && p.box.some(e => e.type === "parcel" && avail(s, e) && e.at === c.at)) {
+      c.ps = 1; const ps = pick(["P.S. I've sent you something as well. It's on the same boat. Don't open it in front of anybody.", "P.S. Look out for a parcel. Same boat. The tape is my fault.", "P.S. There's a box coming with this. Share the toffee, or don't. Your choice, you're grown."]);
+      if (c.kind === "card") (c.cati = c.cati || []).push("\"'" + ps + "'\" She taps the card. \"There's a parcel with your name on it, too.\"");
+      else (c.lines = c.lines || []).push(D(ps));
+    } } },
   { when: (s) => !cur(s), jump: "done" },
   { when: (s) => C("card")(s) && !cur(s).tease, text: (s) => "A postcard: " + (cur(s).title || "a picture of somewhere rainy") + ". Cati doesn't hand it over. She turns it around and reads it to you, as she reads every postcard on the island." },
   { when: lineAt("cati", 0), say: "cati", text: lineTx("cati", 0) },
   { when: lineAt("cati", 1), say: "cati", text: lineTx("cati", 1) },
   { when: lineAt("cati", 2), say: "cati", text: lineTx("cati", 2) },
   { when: lineAt("cati", 3), say: "cati", text: lineTx("cati", 3) },
+  { when: lineAt("cati", 4), say: "cati", text: lineTx("cati", 4) },
+  { when: lineAt("cati", 5), say: "cati", text: lineTx("cati", 5) },
   { when: (s) => C("card")(s), ...LEARN("cati_2", "cati_habit") },
   { when: C("letter"), text: (s) => (cur(s).type === "trade" ? "A stiff envelope with a mainland postmark." : "A blue envelope addressed in block capitals that lean uphill.") + " Cati hands it over without so much as a glance at the back. She has never opened a letter in her life." },
   { when: C("parcel"), text: "A parcel in brown paper, too much tape, and string tied in the laundromat knot nobody else can undo. Cati weighs it before she lets go of it." },
@@ -74973,6 +75024,8 @@ scene("post_pickup", { steps: [
   { when: lineAt("lines", 3), text: lineTx("lines", 3) },
   { when: lineAt("lines", 4), text: lineTx("lines", 4) },
   { when: lineAt("lines", 5), text: lineTx("lines", 5) },
+  { when: lineAt("lines", 6), text: lineTx("lines", 6) },
+  { when: lineAt("lines", 7), text: lineTx("lines", 7) },
   // Beilagen
   { when: (s) => !!(cur(s) && cur(s).coins), run: (s) => { s.coins = (s.coins || 0) + cur(s).coins; } },
   { when: (s) => !!(cur(s) && cur(s).coins && cur(s).type !== "trade"), think: "She doesn't have it to spare. She never has it to spare." },

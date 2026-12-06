@@ -20,7 +20,7 @@ const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLEN
 //   „First come, first paid“ (Tavita): Zettel mit rush verschwinden ab Donnerstag manchmal (alle Abschnitte weg, deterministisch je Woche).
 //
 // API (andere Dateien dürfen Jobs ergänzen; Aufruf beim Laden):
-//   STORY.jobs.add({ id, color: "yellow"|"green"|"red", title, slip, by, place, hours, pay, cards: [Kartennamen], table: "JOB",
+//   STORY.jobs.add({ id, color: "yellow"|"green"|"red", title, slip, by, place, hours, pay, cards: [Kartennamen], table: "JOB", give: [R.give-Einträge],
 //     repeat, rush, from, until, need(s), needText, up(s), site: [{ map, tx, ty, lid?, label, when(s), scene, stage? }] | sites(s),
 //     scene, board: "campus"|"town"|"both", read (nur lesbar), readScene (eigene Szene statt Zettel), onRead, status(s),
 //     activeIf(s), doneIf(s) })
@@ -90,7 +90,8 @@ J.add = (spec) => {
 // Schritte für Szenen
 J.PAY = (id, o) => { o = o || {}; const j = DEF[id] || {}; const pay = o.pay != null ? o.pay : j.pay;
   return [{ run: (s) => J.finish(s, id) }, ...(pay ? [{ coins: pay }] : []),
-    STORY.reward.card(o.cards || j.cards, { table: o.table || j.table || "JOB", from: o.from || j.by }), ...(o.extra || [])]; };
+    STORY.reward.card(o.cards || j.cards, { table: o.table || j.table || "JOB", from: o.from || j.by }),
+    ...((o.give || j.give) ? STORY.reward.give(o.give || j.give, { from: o.from || j.by }) : []), ...(o.extra || [])]; };   // give: weitere Belohnungen (95-rewards.js R.give)
 J.STAGE = (id, n) => ({ run: (s) => J.setStage(s, id, n) });
 J.TAKE = (id) => ({ run: (s) => J.take(s, id) });
 

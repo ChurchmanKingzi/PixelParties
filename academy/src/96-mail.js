@@ -285,13 +285,23 @@ scene("post_pickup", { steps: [
   ME("\"Anything for me?\""),
   { run: (s) => { s.vars.pk_n = 0; } },
   { label: "next" },
-  { run: (s) => { const p = ST(s), i = p.box.findIndex(e => avail(s, e)); p.cur = i >= 0 ? p.box.splice(i, 1)[0] : null; if (p.cur) s.vars.pk_n++; } },
+  // Briefe vor Paketen; kommt mit derselben Fähre ein Paket von zu Hause, erwähnt Dee es im Brief (Spielgestalter 6.12.2026)
+  { run: (s) => { const p = ST(s); let i = p.box.findIndex(e => avail(s, e) && e.kind !== "parcel"); if (i < 0) i = p.box.findIndex(e => avail(s, e));
+    p.cur = i >= 0 ? p.box.splice(i, 1)[0] : null; if (p.cur) s.vars.pk_n++;
+    const c = p.cur;
+    if (c && !c.ps && (c.type === "deeL" || c.type === "reply") && p.box.some(e => e.type === "parcel" && avail(s, e) && e.at === c.at)) {
+      c.ps = 1; const ps = pick(["P.S. I've sent you something as well. It's on the same boat. Don't open it in front of anybody.", "P.S. Look out for a parcel. Same boat. The tape is my fault.", "P.S. There's a box coming with this. Share the toffee, or don't. Your choice, you're grown."]);
+      if (c.kind === "card") (c.cati = c.cati || []).push("\"'" + ps + "'\" She taps the card. \"There's a parcel with your name on it, too.\"");
+      else (c.lines = c.lines || []).push(D(ps));
+    } } },
   { when: (s) => !cur(s), jump: "done" },
   { when: (s) => C("card")(s) && !cur(s).tease, text: (s) => "A postcard: " + (cur(s).title || "a picture of somewhere rainy") + ". Cati doesn't hand it over. She turns it around and reads it to you, as she reads every postcard on the island." },
   { when: lineAt("cati", 0), say: "cati", text: lineTx("cati", 0) },
   { when: lineAt("cati", 1), say: "cati", text: lineTx("cati", 1) },
   { when: lineAt("cati", 2), say: "cati", text: lineTx("cati", 2) },
   { when: lineAt("cati", 3), say: "cati", text: lineTx("cati", 3) },
+  { when: lineAt("cati", 4), say: "cati", text: lineTx("cati", 4) },
+  { when: lineAt("cati", 5), say: "cati", text: lineTx("cati", 5) },
   { when: (s) => C("card")(s), ...LEARN("cati_2", "cati_habit") },
   { when: C("letter"), text: (s) => (cur(s).type === "trade" ? "A stiff envelope with a mainland postmark." : "A blue envelope addressed in block capitals that lean uphill.") + " Cati hands it over without so much as a glance at the back. She has never opened a letter in her life." },
   { when: C("parcel"), text: "A parcel in brown paper, too much tape, and string tied in the laundromat knot nobody else can undo. Cati weighs it before she lets go of it." },
@@ -308,6 +318,8 @@ scene("post_pickup", { steps: [
   { when: lineAt("lines", 3), text: lineTx("lines", 3) },
   { when: lineAt("lines", 4), text: lineTx("lines", 4) },
   { when: lineAt("lines", 5), text: lineTx("lines", 5) },
+  { when: lineAt("lines", 6), text: lineTx("lines", 6) },
+  { when: lineAt("lines", 7), text: lineTx("lines", 7) },
   // Beilagen
   { when: (s) => !!(cur(s) && cur(s).coins), run: (s) => { s.coins = (s.coins || 0) + cur(s).coins; } },
   { when: (s) => !!(cur(s) && cur(s).coins && cur(s).type !== "trade"), think: "She doesn't have it to spare. She never has it to spare." },

@@ -4,7 +4,7 @@
 // kleine Szene mit Kartenspiel-Bezug, bringt eine Karte aus dem Deck bzw. Umfeld der Figur (Tabelle JOB) und einen Hinweis auf die
 // nächste Figur (auch im Text des Gegenstands, Pockets › Bag). Die Kette erzählt nebenbei eine Geschichte: Die Siegerin des ersten
 // Island Open hat ihren Preis nie abgeholt. Ende: Old Tamsin bekommt den versiegelten Umschlag; Rowan erhält den Preis, „Champion,
-// the Stormbringer“ in Spectral, die Champion's Medal (einmalig), den Sleeve „stormdraw“ und viel Zuneigung (Tamsin +5, Sal +3).
+// the Stormbringer“, Gathering Storm, Chain Lightning, Bottled Lightning, Kazena als Stained Rare (fünf Karten), die Champion's Medal (einmalig), den Sleeve „stormdraw“ und viel Zuneigung (Tamsin +5, Sal +3).
 //   1 Luz (gibt für eine übrige Foil-Kopie ab Uncommon) → Swirl Marble      7 Cas (Honey Cough Drops) → Midnight Tape
 //   2 Wynn, Arcade-Preistheke (Swirl Marble) → Trex Plush                    8 Ox, Fischmarkt (Midnight Tape) → Auction Gavel
 //   3 Leo (Trex Plush) → Fan Card                                             9 Bürgermeister Pelletier (Auction Gavel) → First Open Program
@@ -166,10 +166,11 @@ scene("chain_12", { steps: [
   N("Old Tamsin looks at the envelope for a long time. The Admiral looks at it too, from her shoulder, and then at you, with one hard yellow eye."),
   SAY("tamsin", "\"Collected in person.\" Her laugh is mostly pipe smoke. \"That old fool Sal. Kept it, did he? I told him to give it to the first kid who'd carry it.\""),
   SAY("tamsin", "\"I won that tournament, boy. Last draw. A storm in my hand and a gull on my chair. And at five the next morning I was on a tanker for Valparaíso because the captain said he wouldn't wait, and he didn't. Everybody here thinks that's one of my stories.\""),
-  N("She breaks the wax with a tattooed thumb. Inside, wrapped in tissue gone the color of tea: a brass medal with a lightning bolt on it, and a single card in a stiff old sleeve."),
-  SAY("tamsin", "\"Champion, the Stormbringer. First print. They gave the winner the best copy on the island.\" She turns it so the light runs across it. It doesn't look like anything you've seen in a pack. \"I've got the Admiral and a bench. You've got a deck called a storm. Don't argue.\""),
+  N("She breaks the wax with a tattooed thumb. Inside, wrapped in tissue gone the color of tea: a brass medal with a lightning bolt on it, and a little stack of five cards in stiff old sleeves, held together with a perished rubber band."),
+  SAY("tamsin", "\"The winner's five. First prints, every one, the storm cards I won it with. They gave the champion the best copies on the island.\" She fans them so the light runs across them, stained like old church glass. None of them looks like anything you've seen in a pack. \"I've got the Admiral and a bench. You've got a deck called a storm. Don't argue.\""),
   { item: "Sealed Prize Envelope", n: -1 },
-  { card: "Champion, the Stormbringer", rarity: "spectral", from: "tamsin" },
+  // Spielgestalter 6.12.2026: am Ende der Kette ein Stapel aus fünf Stained Rares (alle mit Motiv-Maske, data/subject-masks.json)
+  { cards: [["Champion, the Stormbringer", 1, "stained"], ["Gathering Storm", 1, "stained"], ["Chain Lightning", 1, "stained"], ["Bottled Lightning", 1, "stained"], ["Kazena, the Storming Rebel", 1, "stained"]], from: "tamsin" },
   N("Then she leans forward and hangs the medal round your neck herself, ribbon and all, as if there were a crowd. The Admiral screams once, approvingly."),
   { item: "Champion's Medal" },
   { run: (s) => { try { if (window.PPSleeveBox) window.PPSleeveBox.give("stormdraw"); } catch (e) {} } },
