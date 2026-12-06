@@ -183,3 +183,17 @@ test('CPU wählt ihren WERTLOSESTEN eigenen Helden (Heldenbewertung der CPU: Fä
   assert.deepEqual(S.cpuResponse(t.e, 'effectTarget', cfg), ['hero-0-0']);
   assert.equal(S.cpuResponse(t.e, 'effectTarget', { config: { title: 'Duel' }, validTargets: ziele }), undefined);
 });
+
+test('Jungle Moat am Beschwörer: der Einsatz-Effekt entfällt beim Beschwören und läuft erst, wenn das Haunting fällt (Moat-Regel, kein Fehler)', async () => {
+  const t = neu();
+  const moat = t.e._trackCard('Jungle Moat', 0, 'support', 0, 1);
+  t.gs.players[0].supportZones[0][1] = ['Jungle Moat'];
+  const log = waehlen(t, { 0: 1, 1: 0 });
+  await t.e.runHooks('onPlay', { _onlyCard: t.inst, playedCard: t.inst, cardName: 'Hook-Up Haunting', zone: 'support', heroIdx: 0, zoneSlot: 0 });
+  assert.equal(log.length, 0, 'beim Beschwören keine Frage');
+  assert.equal(t.gs.soulmates, undefined);
+  await require('../cards/effects/_jungle-shared').moatTodEinsatz(t.e, { instId: t.inst.id, controller: 0, heroIdx: 0, zoneSlot: 0 });
+  assert.equal(log.length, 2, 'beim Fallen kommt der Einsatz-Effekt');
+  assert.deepEqual(t.gs.soulmates, { a: { owner: 0, heroIdx: 1 }, b: { owner: 1, heroIdx: 0 }, by: 0 });
+  assert.ok(moat);
+});

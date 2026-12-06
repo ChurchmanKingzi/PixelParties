@@ -16943,7 +16943,7 @@
     "hp": null,
     "atk": null,
     "cost": null,
-    "effect": "Spend any amount of Gold to play this card. \nBoth players may once per turn choose a Creature from their discard pile and summon it with one of their Heroes as an additional Action. \nYour opponent may at any time during their turn spend the same amount of Gold you spent to send this card to the discard pile.",
+    "effect": "Pay any amount of Gold when you play this card. \nBoth players may once per turn choose a Creature from their discard pile and summon it with one of their Heroes as an additional Action. \nYour opponent may at any time during their turn pay the same amount of Gold you spent to send this card to the discard pile.",
     "archetype": "",
     "setID": "PP MSEG",
     "banned": "",

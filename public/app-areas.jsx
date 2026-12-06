@@ -104,6 +104,7 @@ const AREA_OVERLAYS = {
   'Gigalopolis, the Mega-City':   { tier: 'opaque',      C: () => <GigalopolisOverlay /> },   // Welle 6b: antike Riesenstadt aus großer Höhe, winzige Menschen
   'Barrel Home':                  { tier: 'opaque',      C: () => <BarrelHomeOverlay /> },   // Welle 6b: riesiges Fass auf der Seite, Abenddämmerung
   'Bottomless Sand Hole':         { tier: 'opaque',      C: () => <BottomlessSandHoleOverlay /> },   // 6.12.: Wüste mit riesigem, kreisendem Sandtrichter
+  'Pyramid of Schemers':          { tier: 'opaque',      C: () => <PyramidOfSchemersOverlay /> },   // 6.12.: umgedrehte Ziegelpyramide in der Wüste, Lichtstrahl mit Mumie, Kaktus
 };
 
 /** Faserige Diagonale: Punkte von links oben nach rechts unten, leicht gezackt. */
@@ -6364,6 +6365,55 @@ const BottomlessSandHoleOverlay = React.memo(function BottomlessSandHoleOverlay(
         @keyframes bshWirbel { from { background-position: 50% 0%; } to { background-position: 50% 100%; } }
         .bsh-korn { position: absolute; width: var(--px); height: var(--px); background: #e0c085; }
         @keyframes bshKorn { from { translate: 0 0; } to { translate: var(--dx) var(--dy); } }
+      `}</style>
+    </PixelScene>
+  );
+});
+
+// ═════════════════════════════════════════════════════════════════
+//  PYRAMID OF SCHEMERS (6.12., Kartenmotiv)
+//
+//  Wüste aus Chevron-Dünen; mittig eine UMGEDREHTE Ziegelpyramide (Spitze nach unten, rechte Fläche im Licht). Über ihrer Oberkante
+//  steht eine Mumie im Lichtstrahl; rechts daneben ein Kaktus mit rosa Blüte. Ruhig: der Strahl flimmert, die Mumie hebt die Arme,
+//  die Blüte blinkt, vereinzelt weht Sand vorbei. Alles Pixelart aus der Palette (Generator im Scratchpad, nicht im Repository).
+//  Kunsthöhe 100: sand.png (Kachel 128), pyramide.png (220 breit), strahl.png (44 × 2 Bilder übereinander),
+//  mumie.png (2 Bilder nebeneinander à 14 × 17), kaktus.png (2 Bilder nebeneinander à 12 × 11).
+// ═════════════════════════════════════════════════════════════════
+const PYR = '/areas/pyramid-of-schemers/';
+const PYR_W = 220, PYR_OBEN = 40;   // Breite der Pyramide / Zeile ihrer Oberkante
+
+/** Zwei-Bilder-Sprite (nebeneinander) an Kunstpixel-Position; ein stehendes erstes Bild liegt darunter (Play Animations: aus). */
+function PyrSprite({ src, w, h, x, y, takt, className }) {
+  const basis = { position: 'absolute', left: ppArtX(x, w), top: ppArt(y), width: ppArt(w), height: ppArt(h), backgroundImage: `url(${src})`, backgroundRepeat: 'no-repeat', backgroundSize: '200% 100%' };
+  return (
+    <>
+      <div className={'pp-pixel-layer ' + (className || '')} style={{ ...basis, backgroundPosition: '0 0' }} />
+      <div className={'pp-pixel-layer pp-area-dyn ' + (className || '')} style={{ ...basis, animation: `ppSprite2 ${takt}s steps(1) infinite` }} />
+    </>
+  );
+}
+
+const PyramidOfSchemersOverlay = React.memo(function PyramidOfSchemersOverlay() {
+  const koerner = useMemo(() => ppZufall(ppAreaN(18), (i) => ({
+    x: -120 + ((i * 53) % 240), y: 6 + ((i * 29) % 88),
+    dur: [5.2, 6.4, 7.6][i % 3], delay: -((i * 7) % 13) / 2.5, dx: 36 + (i % 4) * 10, dy: ((i % 5) - 2) * 3,
+  })), []);
+  return (
+    <PixelScene artH={100} bg="#886c44" className="pyramid-of-schemers-overlay">
+      <PixelBand src={PYR + 'sand.png'} />
+      {/* Lichtstrahl: erstes Bild bleibt stehen, das Flimmern liegt darauf */}
+      <PixelPiece src={PYR + 'strahl.png'} w={44} style={{ backgroundSize: '100% 200%', backgroundPosition: '50% 0%' }} />
+      <PixelPiece src={PYR + 'strahl.png'} w={44} className="pp-area-dyn" style={{ backgroundSize: '100% 200%', animation: 'ppBand2 1.6s steps(1) infinite' }} />
+      <PixelPiece src={PYR + 'pyramide.png'} w={PYR_W} />
+      <PyrSprite src={PYR + 'mumie.png'} w={14} h={17} x={0} y={PYR_OBEN - 17} takt={1.3} />
+      <PyrSprite src={PYR + 'kaktus.png'} w={12} h={11} x={62} y={20} takt={1.9} />
+      {koerner.map((k, i) => (
+        <i key={i} className="pp-area-dyn pyr-korn" style={{ left: ppArtX(k.x, 0), top: ppArt(k.y), '--dx': ppArt(k.dx), '--dy': ppArt(k.dy), animation: `pyrKorn ${k.dur}s steps(24) ${k.delay}s infinite` }} />
+      ))}
+      <PpRandDim />
+      <style>{`
+        .pyr-korn { position: absolute; width: var(--px); height: var(--px); background: #e0c085; }
+        @keyframes pyrKorn { from { translate: 0 0; } to { translate: var(--dx) var(--dy); } }
       `}</style>
     </PixelScene>
   );
