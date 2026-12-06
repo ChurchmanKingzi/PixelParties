@@ -235,3 +235,12 @@ class Kit:
             self.song.ev.append((int(round((beat + dur * f) * TPB)), 0,
                                  mido.Message('pitchwheel', channel=ch, pitch=int(max(-8192, min(8191, (lo + (hi - lo) * f) / 12.0 * 8192))))))
         self.song.ev.append((int(round((beat + dur + 0.25) * TPB)), 0, mido.Message('pitchwheel', channel=ch, pitch=0)))
+
+    # ── Leitmotiv „Freunde“ ───────────────────────────────────────────────────────────────────
+    def leit(self, inst, bar, tonic, vel=84, stretch=1.0, legato=.92, beat_off=0.0, minor=False):
+        """Das Leitmotiv „Freunde“ (Do–Re–Mi–Sol–La–Sol) ab Takt `bar` auf dem Grundton `tonic` (z. B. 'F5'); minor=True senkt Terz und Sexte."""
+        from score_common import LEITMOTIVE
+        t = self.song.bar(bar) + beat_off
+        for off, d in LEITMOTIVE['freunde']:
+            o = off - 1 if (minor and off in (4, 9)) else off
+            self.song.add(inst, t, d * stretch * legato, pn(tonic) + o, self.hv(vel)); t += d * stretch
