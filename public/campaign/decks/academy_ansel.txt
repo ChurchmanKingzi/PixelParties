@@ -1,0 +1,38 @@
+=== PIXEL PARTIES DECK ===
+Name: Millstone
+Cover: Earth-Shattering Hammer, Relic of Deri
+
+== HEROES ==
+Güldefaber, the King of Dwarfs
+Layn, Defender of Deri
+Diamond, the Keeper of Peace
+
+== MAIN DECK ==
+3x Attack
+2x Cloud Pillow
+2x Earth-Shattering Hammer, Relic of Deri
+4x Fighting
+2x Future Tech Gear
+2x Future Tech Weathercock
+2x Golden Ankh
+4x Heavy Hit
+3x Leadership
+2x Quick Attack
+2x Steam Dwarf Brewer
+3x Steam Dwarf Engineer
+4x Steam Dwarf Miner
+4x Stoneskin
+3x Strong Shield
+4x Summoning Magic
+2x Support Magic
+4x Toughness
+2x Treasure Chest
+2x Wealth
+4x Wheels
+
+== POTION DECK ==
+1x Elixir of Quickness
+2x Elixir of Strength
+2x Healing Potion
+
+== SIDE DECK ==

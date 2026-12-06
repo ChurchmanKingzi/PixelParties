@@ -1,0 +1,41 @@
+=== PIXEL PARTIES DECK ===
+Name: Crow Patrol
+Cover: Inconspicuous Lawn Gnome
+
+== HEROES ==
+Maya, the Nature Fairy
+Barker, the Monster Tamer
+Bubbles, the Bouncy Bunny
+
+== MAIN DECK ==
+2x Assault Eagle
+4x Bird
+2x Booby Trap
+2x Capture Net
+2x Crying Seagulls
+3x Cute Bird
+2x Cute Bunny
+2x Destruction Magic
+3x Field Standard
+3x Friendship
+2x Golden Ankh
+3x Golden Apple
+2x Hammer Horse
+3x Inconspicuous Lawn Gnome
+2x Juice
+2x Man-Eater Birds
+3x Sacred Cattle
+3x Scavenging Crane
+4x Summoning Magic
+2x Toughness
+3x Training
+2x Trapping
+2x Treasure Chest
+2x Warhorse
+
+== POTION DECK ==
+2x Elixir of Recovery
+1x Elixir of Strength
+2x Healing Potion
+
+== SIDE DECK ==
