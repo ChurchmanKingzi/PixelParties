@@ -60,6 +60,7 @@ WK.topic = (id, top) => {
 };
 // Eine Szene in die Gesprächsszenen einer Figur (talk_<id>_<stufe>, 93-talk-g*.js) einhängen: gleich nach der Ansicht und nach der
 // Wiederholungsmarke „again“; die Bedingung sorgt dafür, dass sie nur einmal läuft
+const CAP = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 WK.inject = (id, when, sceneId) => {
   const st0 = { when, scene: sceneId };
   for (const [k, sc] of Object.entries(STORY.scenes)) {
@@ -399,7 +400,7 @@ scene("werft_hedda_bird", { steps: [
       Hd("\"...But thank you for telling me you saw it. That part I'm glad of.\""),
       AFF("hedda", 1, "Told me about the spoon-billed sandpiper"), AFF("maud", -2, "Told Hedda where the bird was")] }] },
   { flag: "ws_hedda_spoonbill" }, { time: 4 }] });
-WK.inject("hedda", (s) => !!(s.flags || {}).ws_spoonbill_seen && !(s.flags || {}).ws_hedda_spoonbill, "werft_hedda_bird");
+WK.inject("hedda", (s) => !!(s.flags || {}).met_hedda && !!(s.flags || {}).ws_spoonbill_seen && !(s.flags || {}).ws_hedda_spoonbill, "werft_hedda_bird");
 }
 
 // ═══════════ Edda Vossberg und Finnian Roe, Honey Hollow ═══════════
@@ -451,7 +452,7 @@ TALK("edda", {
     TOPIC("edda_queen_home", "\"Your queen. Home again.\"", [
       TAKE("Queen Cage"),
       N("Edda takes the cage and holds it up to her ear, as if the queen might have news. Perhaps she does."),
-      Ed("\"Twelve days in a greenhouse with a girl who sings to her.\" Something that is almost a smile. \"She is fatter. Good.\""),
+      { say: "edda", text: (s) => { const d = Math.max(7, s.day - ((s.vars || {}).ws_queen_day || s.day)); return "\"" + CAP(WORDS(d)) + " days in a greenhouse with a girl who sings to her.\" Something that is almost a smile. \"She is fatter. Good.\""; } },
       N("She lets the queen walk back into Bomblebee, and the hive takes her in with a sound like a sigh."),
       Ed("\"Every queen comes home. You made sure. For that, this.\" She presses a card into your hand, sticky at one corner. \"And a jar. Lime-blossom. Do not give it to Finnian. He says he loves honey. On toast. A long way from where it was made.\""),
       RW.card(["Hive's Crown", "Sparkfly Queen", "Time Bomblebee", "Poison Pollen"], { table: "QUEST", from: "edda" }),

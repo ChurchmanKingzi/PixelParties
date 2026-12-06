@@ -283,7 +283,6 @@ scene("ws_work", { steps: [VIEW,
   { when: WI(7), text: (s) => "You paint it on her transom in careful letters, the brush shaking only a little: " + BN(s).toUpperCase() + "." },
   { when: WI(7), say: "dunstan", text: (s) => "\"" + BN(s) + ".\" He tries it out. He knocks on the transom, and listens. \"She says that's her name. Launch tomorrow. Morning tide. Seven.\"" },
   { when: WI(7), run: (s) => { s.flags.ws_named = true; s.vars.ws_named_day = s.day; } },
-  { when: WI(7), learn: "ws_boat" },
   { run: (s) => { s.vars.ws_work = (s.vars.ws_work || 0) + 1; s.vars.ws_work_day = s.day; } },
   AFF("dunstan", 1, "A day's work on the boat"),
   { time: 150 }] });
