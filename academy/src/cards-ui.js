@@ -13,7 +13,7 @@
 //                     zufälliger Pack-Typ. Szenen dürfen weiter { item: "Booster Pack" } vergeben: io.mutate macht daraus
 //                     beim Vergeben einen konkreten Pack-Typ (packFor: passend zur gebenden Figur, sonst gewichtet zufällig);
 //                     ein bestimmter Typ: { item: "Rise of Monia Booster" } usw.
-//           S.flags.shop_open_<laden> = Laden freigeschaltet
+//           S.flags.shop_open_<laden> = Laden freigeschaltet (Testschalter; sonst or_tour_done bzw. town_shops_open, siehe shopOpen)
 // Karten:   cards.json (aus data/cards.json des Spiels, mit Bildposition aus Pixel Academy: art = [Blatt, Spalte, Zeile])
 // Regeln:   wie isDeckLegal/getCardMax in public/app-shared.jsx, vereinfacht auf das, was Rowans Sammlung betreffen kann:
 //           3 Helden (verschieden), Main Deck genau 60, je Karte höchstens 4 (Fähigkeiten beliebig, Potions 2 über Main + Potion
@@ -341,7 +341,15 @@
 
   // ── Läden ──
   const shopHere = () => { if (!S) return null; for (const id of Object.keys(SHOPS)) { if (S.location === id) return id; try { if (CMAP && CMAP.A && CMAP.inner(id) === CMAP.A.id) return id; } catch (e) {} } return null; };
-  const shopOpen = (id) => !!S.flags['shop_open_' + id];
+  // Freigabe (Spielgestalter 6.12.2026): der Campus Store öffnet direkt nach Tavitas Tour (or_tour_done, auch verpasst/abgebrochen;
+  // spätestens ab Tag 3); die Läden der Stadt erst nach der großen Schnitzeljagd (Flag town_shops_open, setzt die Jagd): bis dahin
+  // sind die Ladenleute von der Academy dafür bezahlt, die First-Years bei Laune zu halten. shop_open_<id> bleibt als Testschalter.
+  const shopOpen = (id) => !!S.flags['shop_open_' + id] || (id === 'campus_store' ? !!S.flags.or_tour_done || S.day >= 3 : !!S.flags.town_shops_open);
+  const SHUT = {
+    campus_store: '<p>The shutter is down. A card in the window: OPEN AFTER ORIENTATION.</p>',
+    card_shop: '<p>The till is taped shut, and a crate of hand-drawn maps and clue cards sits where the boosters should be.</p>' +
+      '<p><b>DEX</b> "Can\'t sell you a thing yet, sorry. The Academy pays the whole street to keep you first-years entertained till the welcome hunt\'s over, and that\'s all of us, all day. After that? Shop\'s yours."</p>',
+  };
   function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
   // Booster im Laden: die Sleeve & Binder führt alle Pack-Typen, der Campus Store jeden Tag drei (fest je Tag)
   function shopPacks(id) {
@@ -429,8 +437,8 @@
     for (const id of Object.keys(SHOPS)) {
       let room = null; try { room = CMAP && CMAP.inner ? CMAP.inner(id) : null; } catch (e) {}
       const at = SHOP_COUNTER[id]; if (!room || !at) continue;
-      out.push({ id: 'shop:' + id + (shopOpen(id) ? '' : ':closed'), label: shopOpen(id) ? 'Browse ' + SHOPS[id].name : SHOPS[id].name + ' (closed to you)', map: room, tx: at[0], ty: at[1],
-        act: () => { if (shopOpen(id)) shop(id); else showPanel(SHOPS[id].name, '<p>Closed to you for now.</p>'); } });
+      out.push({ id: 'shop:' + id + (shopOpen(id) ? '' : ':closed'), label: shopOpen(id) ? 'Browse ' + SHOPS[id].name : SHOPS[id].name + ' (not selling yet)', map: room, tx: at[0], ty: at[1],
+        act: () => { if (shopOpen(id)) shop(id); else showPanel(SHOPS[id].name, SHUT[id] || '<p>Closed to you for now.</p>'); } });
     }
     return out;
   });
@@ -438,9 +446,9 @@
   const baseDebug = $('bDebug').onclick;
   $('bDebug').onclick = () => {
     baseDebug(); const p = $('pbody'); if (!p) return;
-    const b = document.createElement('p'); b.innerHTML = '<button id="ppcT1">Test: unlock both shops</button> <button id="ppcT2">Test: +1 old Booster Pack</button> <button id="ppcT4">Test: +1 of each pack type</button> <button id="ppcT3">Test: +100 SC</button>';
+    const b = document.createElement('p'); b.innerHTML = '<button id="ppcT1">Test: unlock all shops (town too)</button> <button id="ppcT2">Test: +1 old Booster Pack</button> <button id="ppcT4">Test: +1 of each pack type</button> <button id="ppcT3">Test: +100 SC</button>';
     p.append(b);
-    $('ppcT1').onclick = () => { mutate(s => { for (const id of Object.keys(SHOPS)) s.flags['shop_open_' + id] = true; }); refresh(); };
+    $('ppcT1').onclick = () => { mutate(s => { for (const id of Object.keys(SHOPS)) s.flags['shop_open_' + id] = true; s.flags.town_shops_open = true; }); refresh(); };
     $('ppcT2').onclick = () => { mutate(s => { s.items[BOOSTER] = (s.items[BOOSTER] || 0) + 1; }); };
     $('ppcT3').onclick = () => { mutate(s => { s.coins += 100; }); };
     $('ppcT4').onclick = () => { mutate(s => { for (const p of PACKS) { const k = packItem(p); s.items[k] = (s.items[k] || 0) + 1; } }); };
