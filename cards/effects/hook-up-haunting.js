@@ -14,13 +14,13 @@
 //    erst danach wird aufgedeckt. Der Beschwörer wählt zuerst, die Reihenfolge ist wegen der Verdecktheit nicht beobachtbar. Es gibt (noch) keine echte parallele
 //    Doppel-Abfrage in der Engine (`gs.effectPrompt` ist einzeln).
 //  • „Once per game" gilt für BEIDE Spieler gemeinsam (`gs.soulmates` ist gesetzt → die Karte tut nie wieder etwas, auch nicht für den Gegner). Eine Beschwörung, die
-//    nicht auflösen kann (schon verbraucht, ein Spieler ohne lebenden Helden), FIZZELT und verbraucht nichts. Eine negierte Beschwörung löst ohnehin nichts aus.
+//    nicht auflösen kann (schon verbraucht, ein Spieler ohne lebenden Helden, Erstrunden-Schonung eines Spielers), FIZZELT und verbraucht nichts. Eine negierte Beschwörung löst ohnehin nichts aus.
 //  • Danach ist die Creature Vanille: Zustand, Tod, Bounce, Negation, Frost — der Zustand `gs.soulmates` hängt nicht an ihr (`_soulmates-shared.js`).
 //  • Anzeige: beide Helden bekommen das Abzeichen „Soulmates" (Herz) mit dem Hover-Text „Cannot live without <Partner>" (`hero._soulmate`, StatusBadges in
 //    app-shared.jsx) und werden mit rosa Herzen hervorgehoben (die vorhandene Animation `pink_hearts` von Little Lyta: Dither-Blitz, aufsteigende Herzen, Klang inklusive).
 //  • Todesfolge: Engine, `_runHeroDefeatSequence` → `_soulmates-shared.folge`.
 //
-//  CPU: wählt unter seinen Kandidaten den Helden mit dem geringsten Wert (HP + Angriff); die Bindung bedroht ja beide.
+//  CPU: wählt unter ihren Kandidaten den WERTLOSESTEN Helden nach der Heldenbewertung der CPU (`_cpu.cpuHeroWert`, dieselbe wie für den wertvollsten Helden); die Bindung bedroht ja beide.
 // ═══════════════════════════════════════════
 
 const { CARD_NAME, eingesetzt, kandidaten, verknuepfe } = require('./_soulmates-shared');
@@ -59,8 +59,10 @@ module.exports = {
 
       // Einmal pro Spiel, für beide gemeinsam; und beide brauchen einen lebenden Helden.
       const meine = kandidaten(engine, pi), seine = kandidaten(engine, oi);
-      if (eingesetzt(gs) || meine.length === 0 || seine.length === 0) {
-        engine.log('hook_up_haunting_fizzle', { player: ps.username, reason: eingesetzt(gs) ? 'already_resolved' : 'no_hero' });
+      // Erstrunden-Schonung (Turn-1-Immunität): ist einer der beiden Spieler noch geschützt, fizzelt die Beschwörung (Spielgestalter 6.12.2026) und verbraucht nichts.
+      const geschuetzt = gs.firstTurnProtectedPlayer === pi || gs.firstTurnProtectedPlayer === oi;
+      if (eingesetzt(gs) || geschuetzt || meine.length === 0 || seine.length === 0) {
+        engine.log('hook_up_haunting_fizzle', { player: ps.username, reason: eingesetzt(gs) ? 'already_resolved' : geschuetzt ? 'first_turn_protection' : 'no_hero' });
         return engine.summonEffektFizzelt(ctx.card, ctx.cardName, { playerIdx: pi, grund: 'no_target' });
       }
 
@@ -72,7 +74,8 @@ module.exports = {
       const wahlB = await waehle(engine, oi, seine,
         `${ps.username} summoned Hook-Up Haunting. Choose a Hero you control. It will be the Soulmate of the Hero ${ps.username} chooses at the same time — neither of you sees the other's choice.`);
       // Zwischen Wahl und Aufdecken kann sich etwas geändert haben (Reaktion): beide müssen noch leben.
-      if ((wahlA.hero.hp || 0) <= 0 || (wahlB.hero.hp || 0) <= 0 || eingesetzt(gs)) {
+      if ((wahlA.hero.hp || 0) <= 0 || (wahlB.hero.hp || 0) <= 0 || eingesetzt(gs)
+          || gs.firstTurnProtectedPlayer === pi || gs.firstTurnProtectedPlayer === oi) {
         engine.log('hook_up_haunting_fizzle', { player: ps.username, reason: 'hero_gone' });
         return engine.summonEffektFizzelt(ctx.card, ctx.cardName, { playerIdx: pi, grund: 'no_target' });
       }
@@ -90,16 +93,26 @@ module.exports = {
     },
   },
 
-  /** CPU: bei der geheimen Heldenwahl den eigenen Helden mit dem geringsten Wert (HP + Angriff) bestimmen. */
+  /**
+   * CPU: bei der geheimen Heldenwahl den WERTLOSESTEN eigenen Helden bestimmen — nach derselben Heldenbewertung, mit der die CPU sonst ihren wertvollsten Helden bzw. den
+   * wertvollsten Gegner-Helden bestimmt (`_cpu.cpuHeroWert`). Fällt die Bewertung aus, gilt HP + Angriff.
+   */
   cpuResponse(engine, kind, promptData) {
     if (kind !== 'effectTarget') return undefined;
     const cfg = promptData?.config;
     if (!cfg || cfg.title !== CARD_NAME || !cfg._soulmates) return undefined;
     const valid = (promptData.validTargets || []).filter(t => !t.ineligible);
     if (!valid.length) return [];
-    const wert = (t) => { const h = engine.gs.players[t.owner]?.heroes?.[t.heroIdx]; return (h?.hp || 0) + (h?.atk || 0); };
-    let best = valid[0];
-    for (const t of valid) if (wert(t) < wert(best)) best = t;
+    let heroWert = null;
+    try { heroWert = require('./_cpu').cpuHeroWert; } catch { /* Rückfall unten */ }
+    const wert = (t) => {
+      const v = heroWert ? heroWert(engine, t.owner, t.heroIdx) : null;
+      if (v != null) return v;
+      const h = engine.gs.players[t.owner]?.heroes?.[t.heroIdx];
+      return ((h?.hp || 0) + (h?.atk || 0)) / 100;
+    };
+    let best = valid[0], bestV = wert(best);
+    for (const t of valid.slice(1)) { const v = wert(t); if (v < bestV) { bestV = v; best = t; } }
     return [best.id];
   },
 };

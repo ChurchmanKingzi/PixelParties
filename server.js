@@ -19714,6 +19714,15 @@ io.on('connection', (socket) => {
               if (typeof cs.pythiaCounters === 'number' && cs.pythiaCounters > 0) inst.counters.pythiaCounters = cs.pythiaCounters;
               if (cs.pythiaPlan && (cs.pythiaPlan.kind === 'hero' || cs.pythiaPlan.kind === 'creature')) pzPythia.push({ inst, pi, plan: cs.pythiaPlan });
             }
+            // Hook-Up Haunting (Soulmates): die im Editor gesetzte Verbindung (`soulmates: { a: { owner, heroIdx }, b: { owner, heroIdx } }`) — „der Effekt ist schon aufgelöst".
+            // Geschrieben wird genau der Spielzustand `gs.soulmates` (`_soulmates-shared.js`); die Creature selbst bleibt Vanille. Nur beim ersten Eintrag (einmal pro Spiel).
+            if (inst.name === 'Hook-Up Haunting' && cs.soulmates && !gs.soulmates) {
+              const _sa = cs.soulmates.a, _sb = cs.soulmates.b;
+              const _ok = (x) => x && (x.owner === 0 || x.owner === 1) && Number.isInteger(x.heroIdx) && gs.players[x.owner]?.heroes?.[x.heroIdx]?.name;
+              if (_ok(_sa) && _ok(_sb) && _sa.owner !== _sb.owner) {
+                gs.soulmates = { a: { owner: _sa.owner, heroIdx: _sa.heroIdx }, b: { owner: _sb.owner, heroIdx: _sb.heroIdx }, by: pi };   // engine-direkt-ok: Puzzle-Aufbau
+              }
+            }
             if (inst.name === 'Ancient Guardian Statue' && Number.isInteger(cs.statueHandSlot) && cs.statueHandSlot > 0) pzStatue.push({ inst, pi, slot: cs.statueHandSlot });
             if (typeof cs.bunnyBombCounter === 'number' && cs.bunnyBombCounter > 0) {
               inst.counters.bunnyBombCounter = cs.bunnyBombCounter;

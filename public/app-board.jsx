@@ -12650,8 +12650,9 @@ const BlackFlamesEffect = (() => {
   return ppPunktBild(malen, ENDE + 40, 300, 340, vorbereiten);
 })();
 
-const PinkHeartsEffect = (() => {
-  const P = ['#ffffff', '#f3bad3', '#f8b4df', '#fc69c6', '#c80480', '#5a023a'].map(ppHex);
+//  dark_hearts (1500 ms, auf dem Ziel; Hook-Up Haunting, Partner-Tod): dieselbe Bewegung wie `pink_hearts`, aber DUNKLE Herzen — ein dunkler Dither-Schleier statt des rosa Blitzes, schwarz
+//     umrandete Herzen in dunklem Violett mit violettem Glanz, violette Funkelkreuze. Palette wie `black_flames`.
+const herzenEffekt = (P, blitz) => {
   const ENDE = 1500, FADE_AB = 1100;
   const KLEIN = ['.X.X.', 'XXXXX', 'XXXXX', '.XXX.', '..X..'];
   const GROSS = ['.XX.XX.', 'XXXXXXX', 'XXXXXXX', 'XXXXXXX', '.XXXXX.', '..XXX..', '...X...'];
@@ -12682,7 +12683,7 @@ const PinkHeartsEffect = (() => {
     // rosa Dither-Blitz über der Karte
     if (t < 260) {
       const dichte = (1 - t / 260) * 0.7;
-      for (let Y = -hh; Y < hh; Y++) for (let X = -hw; X < hw; X++) if (ppBayer(X + 32, Y + 32) < dichte) g.put(cx + X, cy + Y, t < 90 ? P[1] : P[2], 1);
+      for (let Y = -hh; Y < hh; Y++) for (let X = -hw; X < hw; X++) if (ppBayer(X + 32, Y + 32) < dichte) g.put(cx + X, cy + Y, t < 90 ? blitz[0] : blitz[1], 1);
     }
     // aufsteigende Herzen
     for (const h of teile.herzen) {
@@ -12703,7 +12704,9 @@ const PinkHeartsEffect = (() => {
     }
   };
   return ppPunktBild(malen, ENDE + 40, 300, 340, vorbereiten);
-})();
+};
+const PinkHeartsEffect = herzenEffekt(['#ffffff', '#f3bad3', '#f8b4df', '#fc69c6', '#c80480', '#5a023a'].map(ppHex), [ppHex('#f3bad3'), ppHex('#f8b4df')]);
+const DarkHeartsEffect = herzenEffekt(['#d6b3f9', '#9544d5', '#702db3', '#2e0a51', '#08060c', '#170b28'].map(ppHex), [ppHex('#170b28'), ppHex('#2e0a51')]);
 
 // ═════════════════════════════════════════════════════════════════
 //  WELLE 77 (25.10.) — REVENGE!!! (`revenge_rage`) und Grand Feast (`grand_feast`) — PIXELART
@@ -22139,6 +22142,7 @@ const ANIM_REGISTRY = {
   water_burst: WaterBurstEffect,
   black_flames: BlackFlamesEffect,
   pink_hearts: PinkHeartsEffect,
+  dark_hearts: DarkHeartsEffect,
   grand_feast: GrandFeastEffect,
   reverse_trap_ton: ReverseTrapTonEffect,
   deadly_poison_heal: DeadlyPoisonHealEffect,

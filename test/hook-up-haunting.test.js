@@ -75,7 +75,7 @@ test('Fällt einer der beiden, fällt der andere sofort mit (in beide Richtungen
   }
 });
 
-test('Auch Schaden tötet den Soulmate mit; der Partner fällt unaufhaltsam (Immunität/Schild hilft nicht)', async () => {
+test('Auch Schaden tötet den Soulmate mit; ein bloßer Immunitäts-Status des Partners hilft nicht', async () => {
   const t = neu();
   waehlen(t, { 0: 0, 1: 0 });
   await S.hooks.onPlay(ctxFuer(t));
@@ -84,6 +84,34 @@ test('Auch Schaden tötet den Soulmate mit; der Partner fällt unaufhaltsam (Imm
   await t.e.actionDealDamage({ name: 'Feind', owner: 1 }, t.gs.players[0].heroes[0], 999, 'spell');
   assert.equal(t.gs.players[0].heroes[0].hp, 0);
   assert.equal(partner.hp, 0, 'Immunität verhindert den Mit-Tod nicht');
+  assert.ok(t.events.some(([n, d]) => n === 'play_zone_animation' && d.type === 'dark_hearts' && d.owner === 1 && d.heroIdx === 0), 'beim Partner-Tod steigen DUNKLE Herzen auf');
+});
+
+test('Spielgestalter 6.12.: Smug Coin am Partner verhindert den Mit-Tod (Partner bleibt bei 1 HP, die Münze ist weg)', async () => {
+  const t = neu();
+  waehlen(t, { 0: 0, 1: 0 });
+  await S.hooks.onPlay(ctxFuer(t));
+  const partner = t.gs.players[1].heroes[0];
+  t.e._trackCard('Smug Coin', 1, 'support', 0, 0);
+  t.gs.players[1].supportZones[0][0] = ['Smug Coin'];
+  await t.e.actionDefeatHero({ name: 'Feind', owner: 1 }, t.gs.players[0].heroes[0], {});
+  assert.equal(t.gs.players[0].heroes[0].hp, 0, 'der Gefallene bleibt gefallen');
+  assert.equal(partner.hp, 1, 'Smug Coin: „they drop to 1 instead“');
+  assert.deepEqual(t.gs.players[1].supportZones[0][0], [], 'die Münze wurde gelöscht');
+  assert.ok(t.gs.soulmates, 'die Verbindung besteht weiter');
+  assert.ok(!t.events.some(([n, d]) => n === 'play_zone_animation' && d.type === 'dark_hearts'), 'kein Tod, keine dunklen Herzen');
+});
+
+test('Erstrunden-Schonung (Turn-1-Immunität) eines der beiden Spieler: die Beschwörung fizzelt und verbraucht nichts', async () => {
+  for (const geschuetzt of [1, 0]) {
+    const t = neu();
+    t.gs.firstTurnProtectedPlayer = geschuetzt;
+    const log = waehlen(t, { 0: 0, 1: 0 });
+    await S.hooks.onPlay(ctxFuer(t));
+    assert.equal(log.length, 0, 'keine Wahl');
+    assert.equal(t.gs.soulmates, undefined, 'nicht verbraucht');
+    assert.equal(t.inst.counters._summonFizzledTurn, 3);
+  }
 });
 
 test('Extra Life des Gefallenen ändert nichts: der Partner fällt trotzdem', async () => {
@@ -141,10 +169,17 @@ test('Liegt der Partner schon am Boden (beide im selben Schlag), gibt es keine D
   assert.equal(t.events.length, vorher, 'kein weiterer Tod, keine Animation');
 });
 
-test('CPU wählt den eigenen Helden mit dem geringsten Wert', () => {
+test('CPU wählt ihren WERTLOSESTEN eigenen Helden (Heldenbewertung der CPU: Fähigkeiten, Bedrohung …)', () => {
   const t = neu();
-  t.gs.players[0].heroes[1].hp = 20;
+  const h = t.gs.players[0].heroes;
+  h[0].name = 'Ida'; h[1].name = 'Gon';
   const ziele = [0, 1].map(i => ({ id: `hero-0-${i}`, type: 'hero', owner: 0, heroIdx: i }));
-  assert.deepEqual(S.cpuResponse(t.e, 'effectTarget', { config: { title: 'Hook-Up Haunting', _soulmates: true }, validTargets: ziele }), ['hero-0-1']);
+  const cfg = { config: { title: 'Hook-Up Haunting', _soulmates: true }, validTargets: ziele };
+  t.gs.players[0].abilityZones[0] = [['Destruction Magic', 'Destruction Magic'], ['Destruction Magic'], []];   // Held 0 ist der wertvollere
+  assert.ok(require('../cards/effects/_cpu').cpuHeroWert(t.e, 0, 0) > require('../cards/effects/_cpu').cpuHeroWert(t.e, 0, 1));
+  assert.deepEqual(S.cpuResponse(t.e, 'effectTarget', cfg), ['hero-0-1']);
+  t.gs.players[0].abilityZones[0] = [[], [], []];
+  t.gs.players[0].abilityZones[1] = [['Destruction Magic', 'Destruction Magic'], ['Destruction Magic'], []];   // jetzt Held 1
+  assert.deepEqual(S.cpuResponse(t.e, 'effectTarget', cfg), ['hero-0-0']);
   assert.equal(S.cpuResponse(t.e, 'effectTarget', { config: { title: 'Duel' }, validTargets: ziele }), undefined);
 });

@@ -15072,5 +15072,18 @@ async function measureAreaValues(engine, helpers, cpuIdx) {
 // verdichtet beide zu Tags und soll sie NICHT nachbauen — eine
 // Gold-Bedarfsrechnung, die an zwei Stellen gepflegt wird, laeuft
 // garantiert auseinander. Rein additiv, kein Aufrufer geaendert.
-module.exports = { CPU_META_HELPERS, runCpuTurn, installCpuBrain, runTurbo, shouldMulliganStartingHand, setCpuVerbose, getCpuVerbose, setCpuTranscribeFn, setRolloutHorizon, getRolloutHorizon, setRolloutBrain, getRolloutBrain, mctsValueGoldVsDraw, mctsPickFromOptions, rolloutRestOfTurn, seedExploreAttempts, computeGoldDemand, mctsOpponentGoldEconomy,
+/**
+ * Wie wertvoll ist dieser Held für `pi`? Dieselbe Bewertung, mit der die Suche den wertvollsten GEGNER-Helden bestimmt (`mctsEnemyHeroDynamicValue`: Bedrohung,
+ * Schulstufen, Ausrüstung, Goldmotor, Kampfbilanz), hier für einen beliebigen Helden auf Seite `pi`. Größer = wertvoller; der WERTLOSESTE Held ist das Minimum
+ * (Hook-Up Haunting: die CPU opfert ihren entbehrlichsten Helden an die Bindung). `null`, wenn die Bewertung nicht verfügbar ist.
+ */
+function cpuHeroWert(engine, pi, hi) {
+  try {
+    const teamMax = mctsTeamMaxSchoolLvl(engine.gs, pi, engine);
+    const v = mctsEnemyHeroDynamicValue(engine, pi, hi, teamMax);
+    return Number.isFinite(v) ? v : null;
+  } catch { return null; }
+}
+
+module.exports = { cpuHeroWert, CPU_META_HELPERS, runCpuTurn, installCpuBrain, runTurbo, shouldMulliganStartingHand, setCpuVerbose, getCpuVerbose, setCpuTranscribeFn, setRolloutHorizon, getRolloutHorizon, setRolloutBrain, getRolloutBrain, mctsValueGoldVsDraw, mctsPickFromOptions, rolloutRestOfTurn, seedExploreAttempts, computeGoldDemand, mctsOpponentGoldEconomy,
   _test: { attachAbilities, evaluateState, pickEnemyTargets, pickHeroForEquip, activateCreatureEffects, activateHeroEffects, cpuGenericChoice, heroCheatBonusByName, heroEffectGateCheatBonus, candidateCheatBonus, heuristicCandidateCmp, ACTION_CHEAT_BONUS, pickCreatureZoneSlot, listEligibleHeroesForActionCard, resolveAbilityPlace, alleAbilityStapel, scoreAbilityPlacement, isAbilityStackSaturated, activateFreeAbilities, tryActionCostingAbility } };

@@ -11028,60 +11028,7 @@ class GameEngine {
     // protectors that opt in via `consumeSelf`. Loop stops as soon
     // as damage falls below lethal.
     if (!hookCtx.trueDamage && target?.hp > 0 && target.hp !== undefined && hookCtx.amount >= target.hp) {
-      const targetOwner = this._findHeroOwner(target);
-      if (targetOwner >= 0) {
-        const heroIdx = this.gs.players[targetOwner].heroes.indexOf(target);
-        if (heroIdx >= 0) {
-          const sup = this.gs.players[targetOwner].supportZones[heroIdx] || [];
-          const protectors = [];
-          for (const slot of sup) {
-            for (const cardName of (slot || [])) {
-              // Override-bewusst — dieselbe Regel wie bei
-              // `blocksTargeting` und dem Reaktions-Durchgang.
-              const script = this.supportCardScript(targetOwner, heroIdx, cardName);
-              if (!script?.lethalProtection) continue;
-              const inst = this.cardInstances.find(c =>
-                c.name === cardName && c.owner === targetOwner
-                && c.zone === 'support' && c.heroIdx === heroIdx
-              );
-              if (inst) protectors.push({ inst, script });
-            }
-          }
-          protectors.sort((a, b) =>
-            (b.script.lethalProtection.priority || 0) - (a.script.lethalProtection.priority || 0)
-          );
-          for (const { inst, script } of protectors) {
-            const lp = script.lethalProtection;
-            const params = { target, source, type, amount: hookCtx.amount, targetOwner, heroIdx };
-            try {
-              if (lp.appliesTo && !lp.appliesTo(this, params)) continue;
-              const res = lp.onTrigger ? lp.onTrigger(this, inst, params) : null;
-              if (!res) continue;
-              if (typeof res.newAmount === 'number') hookCtx.amount = res.newAmount;
-              if (res.consumeSelf) {
-                const ps = this.gs.players[targetOwner];
-                // W52a: dieser Weg nimmt die Ausruestung OHNE `onCardLeaveZone` aus der Zone (Smug Coin) — der Equip-Verlust wird trotzdem gemeldet (`onEquipLost`).
-                await this.fireEquipLost(inst, { reason: 'deleted', toZone: ZONES.DELETED, fromOwner: this.physicalSide(inst), fromHeroIdx: heroIdx, fromZoneSlot: inst.zoneSlot, source: inst.name });
-                if (ps.supportZones[heroIdx]?.[inst.zoneSlot]) {
-                  // Nur DIESE Karte nehmen (Darion: die anderen Equips des Stapels bleiben liegen).
-                  const _zeile = ps.supportZones[heroIdx][inst.zoneSlot];
-                  const _ix = _zeile.indexOf(inst.name);
-                  if (_ix >= 0 && _zeile.length > 1) _zeile.splice(_ix, 1);
-                  else ps.supportZones[heroIdx][inst.zoneSlot] = [];
-                }
-                const ownerPs = this.gs.players[inst.originalOwner ?? targetOwner];
-                if (ownerPs) ownerPs.deletedPile.push(inst.name);
-                this._untrackCard(inst.id);
-                this.log('card_deleted', { card: inst.name, player: ps.username });
-              }
-            } catch (err) {
-              console.error(`[Engine] lethalProtection on "${inst.name}" failed:`, err.message);
-              continue;
-            }
-            if (hookCtx.amount < target.hp) break;
-          }
-        }
-      }
+      await this._lethalProtectionPruefen(target, source, type, hookCtx);
     }
 
     // ── Pre-damage hand reaction check (Homerun!, Bamboo Shield, etc.) ──
@@ -12060,6 +12007,68 @@ class GameEngine {
   /** „cannot be defeated while you control it“ (Deepsea Succubus, Little Lyta): trägt der Held eine Kontrolle mit Schutzmarke `nurSchadenSchutz`? */
   heldNichtBesiegbar(hero) {
     return !!hero?.statuses?.charmed?.nurSchadenSchutz;
+  }
+
+  /**
+   * `lethalProtection`-Scan (Smug Coin & Co.): geht die Ausrüstungen des Helden durch und lässt jeden Schützer `hookCtx.amount` senken (`newAmount`), bis der Treffer nicht mehr
+   * tödlich ist. Aus `actionDealDamage` herausgelöst, damit auch die Todesbindung der Soulmates (Hook-Up Haunting: „ein Effekt, der den Tod ausdrücklich verhindert“) sie
+   * nutzen kann. Verändert `hookCtx.amount` in place.
+   */
+  async _lethalProtectionPruefen(target, source, type, hookCtx) {
+      const targetOwner = this._findHeroOwner(target);
+      if (targetOwner >= 0) {
+        const heroIdx = this.gs.players[targetOwner].heroes.indexOf(target);
+        if (heroIdx >= 0) {
+          const sup = this.gs.players[targetOwner].supportZones[heroIdx] || [];
+          const protectors = [];
+          for (const slot of sup) {
+            for (const cardName of (slot || [])) {
+              // Override-bewusst — dieselbe Regel wie bei
+              // `blocksTargeting` und dem Reaktions-Durchgang.
+              const script = this.supportCardScript(targetOwner, heroIdx, cardName);
+              if (!script?.lethalProtection) continue;
+              const inst = this.cardInstances.find(c =>
+                c.name === cardName && c.owner === targetOwner
+                && c.zone === 'support' && c.heroIdx === heroIdx
+              );
+              if (inst) protectors.push({ inst, script });
+            }
+          }
+          protectors.sort((a, b) =>
+            (b.script.lethalProtection.priority || 0) - (a.script.lethalProtection.priority || 0)
+          );
+          for (const { inst, script } of protectors) {
+            const lp = script.lethalProtection;
+            const params = { target, source, type, amount: hookCtx.amount, targetOwner, heroIdx };
+            try {
+              if (lp.appliesTo && !lp.appliesTo(this, params)) continue;
+              const res = lp.onTrigger ? lp.onTrigger(this, inst, params) : null;
+              if (!res) continue;
+              if (typeof res.newAmount === 'number') hookCtx.amount = res.newAmount;
+              if (res.consumeSelf) {
+                const ps = this.gs.players[targetOwner];
+                // W52a: dieser Weg nimmt die Ausruestung OHNE `onCardLeaveZone` aus der Zone (Smug Coin) — der Equip-Verlust wird trotzdem gemeldet (`onEquipLost`).
+                await this.fireEquipLost(inst, { reason: 'deleted', toZone: ZONES.DELETED, fromOwner: this.physicalSide(inst), fromHeroIdx: heroIdx, fromZoneSlot: inst.zoneSlot, source: inst.name });
+                if (ps.supportZones[heroIdx]?.[inst.zoneSlot]) {
+                  // Nur DIESE Karte nehmen (Darion: die anderen Equips des Stapels bleiben liegen).
+                  const _zeile = ps.supportZones[heroIdx][inst.zoneSlot];
+                  const _ix = _zeile.indexOf(inst.name);
+                  if (_ix >= 0 && _zeile.length > 1) _zeile.splice(_ix, 1);
+                  else ps.supportZones[heroIdx][inst.zoneSlot] = [];
+                }
+                const ownerPs = this.gs.players[inst.originalOwner ?? targetOwner];
+                if (ownerPs) ownerPs.deletedPile.push(inst.name);
+                this._untrackCard(inst.id);
+                this.log('card_deleted', { card: inst.name, player: ps.username });
+              }
+            } catch (err) {
+              console.error(`[Engine] lethalProtection on "${inst.name}" failed:`, err.message);
+              continue;
+            }
+            if (hookCtx.amount < target.hp) break;
+          }
+        }
+      }
   }
 
   async actionDefeatHero(source, target, opts = {}) {

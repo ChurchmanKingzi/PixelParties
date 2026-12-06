@@ -11,12 +11,13 @@
 //  jedem `sync()` nach (Aufstieg/Ersatz des Helden, Wiederbelebung …) und löscht sie, wenn es keine Verbindung (mehr) gibt.
 //
 //  Todesfolge: `folge` läuft in `_runHeroDefeatSequence` direkt nach `onHeroDefeatFinal` (der Held IST endgültig gefallen; ein Extra Life oder eine Rettung danach
-//  ändert daran nichts — der Partner stirbt trotzdem). Der Partner fällt „unaufhaltsam" (keine Immunität, kein Rettungsfenster, kein Erstrunden-Schutz); „kann nicht
-//  besiegt werden" (Little Lyta, Succubus) schützt weiterhin. Ein Partner, der schon am Boden liegt (beide fallen im selben Schlag), löst nichts aus.
+//  ändert daran nichts — der Partner stirbt trotzdem). Der Partner fällt NICHT „unaufhaltsam": Effekte, die den Tod ausdrücklich verhindern, wirken (Smug Coin
+//  — kappt bei 1 HP —, Guardian Angel, Vor-Niederlage-Reaktionen), ebenso „kann nicht besiegt werden" (Little Lyta, Succubus); Resistance/Erstrunden-Schutz gelten nicht (die Karte
+//  fizzelt in der Erstrunden-Schonung ohnehin). Ein Revive (Extra Life) verhindert nichts. Ein Partner, der schon am Boden liegt (beide fallen im selben Schlag), löst nichts aus.
 // ═══════════════════════════════════════════
 
 const CARD_NAME = 'Hook-Up Haunting';
-const PINK_HEARTS_MS = 1100;   // Länge der Herzen (`pink_hearts`, app-board.jsx: 1500 ms; der Partner fällt, wenn sie am höchsten stehen)
+const DARK_HEARTS_MS = 1100;   // Länge der dunklen Herzen (`dark_hearts`, app-board.jsx: 1500 ms; der Partner fällt, wenn sie am höchsten stehen)
 
 const heldVon = (gs, s) => (s ? gs.players[s.owner]?.heroes?.[s.heroIdx] || null : null);
 
@@ -80,15 +81,29 @@ async function folge(engine, target) {
   const ph = partner?.hero;
   if (!ph?.name || (ph.hp || 0) <= 0) return;   // liegt schon (beide im selben Schlag) → nichts mehr zu tun
   engine.log('soulmates_defeat', { hero: ph.name, soulmate: target.name });
+  // Spielgestalter-Ruling 6.12.2026: ein Effekt, der den Tod AUSDRÜCKLICH verhindert, verhindert auch den Partner-Tod — Smug Coin („drop to 1 instead"), Guardian Angel, die
+  // Vor-Niederlage-Reaktionen (Escape …) — alles, was `actionDefeatHero` ohne `unaufhaltsam` ohnehin fragt. Ein Revive (Extra Life) tut das NICHT: er greift erst nach dem Tod.
+  // Smug Coin liest nur „Schaden": der Tod gilt dafür als tödlicher Schaden in Höhe der HP, Quelle = Gegenseite des Partners.
+  const gegner = engine.opponentOf(partner.owner);
+  const hpVorher = ph.hp;
+  const schutz = { amount: hpVorher };
+  await engine._lethalProtectionPruefen(ph, { name: CARD_NAME, owner: gegner, controller: gegner }, 'soulmates', schutz);
+  if (schutz.amount < hpVorher) {
+    ph.hp = Math.max(1, hpVorher - schutz.amount);   // engine-direkt-ok: Smug Coin kappt den Tod bei 1 HP
+    engine.log('soulmates_defeat_prevented', { hero: ph.name, soulmate: target.name, hp: ph.hp });
+    engine.sync();
+    return;
+  }
   if (!engine._fastMode && !engine._inMctsSim) {
-    // Die rosa Herzen steigen noch einmal um den Partner auf, dann fällt er — Ursache und Wirkung bleiben sichtbar.
-    engine._broadcastEvent('play_zone_animation', { type: 'pink_hearts', owner: partner.owner, heroIdx: partner.heroIdx, zoneSlot: -1 });
-    await engine._delay(PINK_HEARTS_MS);
+    // Dunkle Herzen steigen um den Partner auf, dann fällt er — Ursache und Wirkung bleiben sichtbar.
+    engine._broadcastEvent('play_zone_animation', { type: 'dark_hearts', owner: partner.owner, heroIdx: partner.heroIdx, zoneSlot: -1 });
+    await engine._delay(DARK_HEARTS_MS);
   }
   // Spielende-Prüfung erst, wenn beide Tode abgewickelt sind (der äußere Todesablauf prüft danach selbst).
   gs._deferGameOverCheck = (gs._deferGameOverCheck || 0) + 1;
   try {
-    await engine.actionDefeatHero({ name: CARD_NAME }, ph, { unaufhaltsam: true, respectFirstTurnProtection: false, reason: 'Soulmates' });
+    // Kein `unaufhaltsam` (s. o.); `respectFirstTurnProtection:false`: die Karte fizzelt in der Erstrunden-Schonung ohnehin, und ein Effekt-Schutz (Resistance …) gilt nicht für eine Bindung.
+    await engine.actionDefeatHero({ name: CARD_NAME }, ph, { respectFirstTurnProtection: false, reason: 'Soulmates' });
   } finally {
     gs._deferGameOverCheck = Math.max(0, (gs._deferGameOverCheck || 1) - 1);
   }
