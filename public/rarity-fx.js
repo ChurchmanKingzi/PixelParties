@@ -1013,7 +1013,7 @@
   }
   /** Rechenarbeit in Zeitscheiben: Generator, der zwischen den Teilschritten `yield`et (der Aufrufer gibt dem Hauptfaden zwischendurch Luft) */
   function* stainedBuildG(E) {
-    const opt = STAIN, { B, L, A } = E, r = rng(opt.seed), e = E.e, full = E.full;
+    const TS = window.__tile || 1, opt = TS === 1 ? STAIN : { ...STAIN, rArt: STAIN.rArt * TS, rArtMin: STAIN.rArtMin * TS, minArea: STAIN.minArea * TS * TS }, { B, L, A } = E, r = rng(opt.seed), e = E.e, full = E.full;
     // 1) Motivmaske auf Zellen: Sin = Zellen, die ganz vom Motiv bedeckt sind (alle ueberlappten Kunstpixel der Maske); kleine Luecken/Zacken darin per Schliessen (3x3) zu = sm (Blei unter dem Motiv).
     // S0 = jede Zelle, die ein Maskenpixel beruehrt (fuer die Funken). Teilbedeckte Randzellen gehoeren den Kacheln: die duenne Kontur ums Motiv wird spaeter pixelgenau gezeichnet (`stainContour`).
     const S0 = new Uint8Array(NPX), Sin = new Uint8Array(NPX), sm = new Uint8Array(NPX), gx0 = full ? 0 : AX0, gy0 = full ? 0 : AY0, gW = full ? GW : AW, gH = full ? GH : AH;
