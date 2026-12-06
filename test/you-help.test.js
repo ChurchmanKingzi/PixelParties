@@ -33,7 +33,7 @@ test('Skript-Vertrag und Kartentext', () => {
   const cd = require('../data/cards.json');
   const k = (cd.cards || cd).find(c => c.name === CARD);
   assert.equal(k.cardType, 'Attack'); assert.equal(k.subtype, 'Normal'); assert.equal(k.level, 1);
-  assert.match(k.effect, /^Choose another Hero you control\. The next time the user attacks this turn, its Attack stat is increased by the chosen Hero's base Attack stat\. This counts as an additional Action\.$/);
+  assert.match(k.effect, /^Choose another Hero you control\. The next time the user attacks this turn, its Attack stat is increased by the chosen Hero's base Attack stat\. A Hero can only be chosen by this effect once per turn\. This counts as an additional Action\.$/);
 });
 
 test('spellPlayCondition: braucht mindestens zwei lebende eigene Helden', () => {
@@ -144,4 +144,34 @@ test('CPU: wählt den Helfer mit der höchsten gedruckten ATK', () => {
   const t = neu();
   const ziele = t.e.getControlledHeroTargets(1).filter(z => z.heroIdx !== 0);
   assert.deepEqual(S.cpuResponse(t.e, 'effectTarget', { validTargets: ziele }), ['hero-1-1']);
+});
+
+test('Ein Held kann pro Zug nur EINMAL als Helfer gewählt werden (auch von einem anderen Nutzer/einer anderen Kopie)', async () => {
+  const t = neu({ atks: [60, 80, 40] });
+  t.e.__wahl = 'hero-1-1';
+  await S.hooks.onPlay(ctxFuer(t, 0));
+  assert.equal(t.h[0].atk, 140);
+  // zweite Kopie, gleicher Nutzer: H2 fehlt in der Auswahl, nur H3 bleibt
+  t.e.__wahl = null;
+  await S.hooks.onPlay(ctxFuer(t, 0));
+  assert.deepEqual(t.prompts[1].ziele.map(z => z.id), ['hero-1-2']);
+  assert.equal(t.h[0].atk, 180);
+  // dritte Kopie, anderer Nutzer (H3): H2 ist gesperrt, H1 frei
+  await S.hooks.onPlay(ctxFuer(t, 2));
+  assert.deepEqual(t.prompts[2].ziele.map(z => z.id), ['hero-1-0']);
+});
+
+test('Alle Helfer verbraucht: nicht spielbar bzw. abgebrochen; nächster Zug: wieder frei', async () => {
+  const t = neu({ atks: [60, 80, 0] });
+  t.h[2].hp = 0;                                   // nur H1 + H2 leben
+  t.e.__wahl = 'hero-1-1';
+  await S.hooks.onPlay(ctxFuer(t, 0));
+  assert.equal(S.spellPlayCondition(t.gs, 1, t.e), true, 'mit H1 als Nutzer und H2 … H2 ist gesperrt, aber H1 ist als Helfer frei');
+  await S.hooks.onPlay(ctxFuer(t, 0));              // Nutzer H1 hat keinen freien Helfer mehr
+  assert.equal(t.gs._spellCancelled, true);
+  t.gs._spellCancelled = false;
+  t.gs.turn += 2;                                  // neuer eigener Zug
+  t.e.__wahl = 'hero-1-1';
+  await S.hooks.onPlay(ctxFuer(t, 0));
+  assert.notEqual(t.gs._spellCancelled, true);
 });

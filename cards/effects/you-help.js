@@ -3,6 +3,9 @@
 //  Attack (Normal, Lv 1, inherent additional Action) — Fighting
 //
 //  „Choose another Hero you control. The next time the user attacks this turn, its Attack stat is increased by the chosen Hero's base Attack stat. This counts as an additional Action."
+//  Der Satz „A Hero can only be chosen by this effect once per turn" (Spielgestalter 6.12.2026): jeder Held kann pro Zug nur EINMAL als Helfer gewählt werden — egal von welchem
+//  Nutzer und mit welcher Kopie; seine ATK fliesst also höchstens einmal je Zug ein. Vermerk: `gs.hoptUsed['you-help:<Seite>:<Slot>:<Name>'] = gs.turn` (gesetzt, sobald der Helfer
+//  feststeht); bereits gewählte Helden fehlen in der Auswahl, ohne wählbaren Helfer ist die Karte nicht spielbar.
 //  (Spielgestalter 6.12.2026: Die ATK-Erhöhung gilt nur für die EINE Attacke und verfällt am Rundenende, wenn sie nicht genutzt wird.
 //   Ursprünglich als Reaction gedacht; der Spielgestalter hat sie noch am selben Tag auf Normal + „additional Action" umgestellt.)
 //
@@ -25,8 +28,14 @@ const ANIM_MS = 1300;
 const EINSCHLAG_MS = 850;
 
 /** Mögliche Helfer: andere lebende Helden unter der Kontrolle von `pi` (ausser dem Nutzer). */
+function helferSchluessel(gs, t) {
+  return `you-help:${t.owner}:${t.heroIdx}:${gs.players[t.owner]?.heroes?.[t.heroIdx]?.name || ''}`;
+}
+function schonGewaehlt(gs, t) {
+  return gs.hoptUsed?.[helferSchluessel(gs, t)] === gs.turn;
+}
 function helferZiele(engine, pi, nutzerSeite, nutzerIdx) {
-  return engine.getControlledHeroTargets(pi).filter(t => !(t.owner === nutzerSeite && t.heroIdx === nutzerIdx));
+  return engine.getControlledHeroTargets(pi).filter(t => !(t.owner === nutzerSeite && t.heroIdx === nutzerIdx) && !schonGewaehlt(engine.gs, t));
 }
 
 module.exports = {
@@ -34,10 +43,12 @@ module.exports = {
   blockedByPileLock: false,
   inherentAction: true,
 
-  /** Spielbar, wenn es mindestens zwei kontrollierte lebende Helden gibt (Nutzer + Helfer). */
+  /** Spielbar, wenn es mindestens zwei kontrollierte lebende Helden gibt (Nutzer + Helfer) und ein Held darunter diesen Zug noch nicht als Helfer gewählt wurde. */
   spellPlayCondition(gs, pi, engine) {
     if (!engine) return (gs.players[pi]?.heroes || []).filter(h => h?.name && h.hp > 0).length >= 2;
-    return engine.getControlledHeroTargets(pi).length >= 2;
+    const ziele = engine.getControlledHeroTargets(pi);
+    // Mindestens ein wählbarer Helfer, der nicht der (noch unbekannte) Nutzer sein muss: zwei Helden insgesamt und einer davon noch frei.
+    return ziele.length >= 2 && ziele.filter(t => !schonGewaehlt(gs, t)).length >= 1;
   },
 
   /** CPU: nur mit einer Attack-Karte auf der Hand, die der Nutzer danach spielen kann, und einem Helfer mit ATK. */
@@ -47,7 +58,7 @@ module.exports = {
     const ps = gs.players[pi];
     const hatAttack = (ps?.hand || []).some(n => n !== CARD_NAME && db[n]?.cardType === 'Attack' && (db[n]?.subtype || '').toLowerCase() !== 'reaction');
     if (!hatAttack) return false;
-    return engine.getControlledHeroTargets(pi).some(t => (gs.players[t.owner]?.heroes?.[t.heroIdx]?.baseAtk || 0) > 0);
+    return engine.getControlledHeroTargets(pi).some(t => !schonGewaehlt(gs, t) && (gs.players[t.owner]?.heroes?.[t.heroIdx]?.baseAtk || 0) > 0);
   },
 
   /** CPU-Wahl des Helfers: der mit der höchsten gedruckten ATK. */
@@ -74,7 +85,7 @@ module.exports = {
       const picked = await engine.promptEffectTarget(pi, ziele, {
         maxTotal: 1,
         title: CARD_NAME,
-        description: 'Choose another Hero you control. The user’s next Attack this turn gets that Hero’s base Attack stat as extra ATK.',
+        description: 'Choose another Hero you control (each Hero can be chosen only once per turn). The user’s next Attack this turn gets that Hero’s base Attack stat as extra ATK.',
         confirmLabel: '🤝 Help!',
         confirmClass: 'btn-warning',
         cancellable: true,
@@ -88,6 +99,9 @@ module.exports = {
       const helferHeld = helfer ? gs.players[helfer.owner]?.heroes?.[helfer.heroIdx] : null;
       if (!helferHeld?.name) { gs._spellCancelled = true; return; }
 
+      if (schonGewaehlt(gs, helfer)) { gs._spellCancelled = true; return; }   // (Sicherheitsnetz, falls die Auswahl veraltet war)
+      if (!gs.hoptUsed) gs.hoptUsed = {};
+      gs.hoptUsed[helferSchluessel(gs, helfer)] = gs.turn;
       if (gs._pendingCardReveal) engine._firePendingCardReveal();
       const betrag = Math.max(0, helferHeld.baseAtk || 0);
 
