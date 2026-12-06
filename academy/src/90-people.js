@@ -107,10 +107,15 @@ const LATER = [
   ["sf3", "quad", "sammy", "sf_defend_hook", { spot: ["campus_core", 40, 32] }, 12, 12, 420, 510, (s) => SFS(s) === 2],
   ["sf4", ROW, "fiona", "sf_friends", { spot: ["commons", 30, 25] }, 16, 18, 1260, 1350, (s) => SFS(s) === 3],
   ["sf4", ROW, "sammy", "sf_friends", { spot: ["commons", 29, 26] }, 16, 18, 1260, 1350, (s) => SFS(s) === 3],
-  // Truth or Dare (42-truth-or-dare.js): Einladung an der Treppe von Bungalow 7, abends Fiona an der Bonfire Pit
-  ["tod1", ROW, "baylee", "tod_invite_hook", { spot: ["commons", 47, 24] }, 5, 7, 960, 1050, (s) => !s.flags["tod_invited"]],
-  ["tod1", ROW, "fiona", "tod_invite_hook", { spot: ["commons", 45, 25] }, 5, 7, 960, 1050, (s) => !s.flags["tod_invited"]],
-  ["tod1", ROW, "branden", "tod_invite_hook", { spot: ["commons", 44, 25] }, 5, 7, 960, 1050, (s) => !s.flags["tod_invited"]],
+  // Truth or Dare (42-truth-or-dare.js): Einladung an der Treppe von Bungalow 7, abends Fiona an der Bonfire Pit.
+  //   Fester Abend Tag 3 (STORY.days.TOD_DAY): eingeladen wird morgens 07:00–08:25 (dazu das Ereignis pp_tod_invite) oder nachmittags
+  //   16:45–18:00, wenn Fiona vom Quad zurück ist (sf_shadow bis 16:30)
+  ["tod1", ROW, "baylee", "tod_invite_hook", { spot: ["commons", 47, 24] }, 3, 3, 420, 505, (s) => !s.flags["tod_invited"]],
+  ["tod1", ROW, "fiona", "tod_invite_hook", { spot: ["commons", 45, 25] }, 3, 3, 420, 505, (s) => !s.flags["tod_invited"]],
+  ["tod1", ROW, "branden", "tod_invite_hook", { spot: ["commons", 44, 25] }, 3, 3, 420, 505, (s) => !s.flags["tod_invited"]],
+  ["tod1b", ROW, "baylee", "tod_invite_hook", { spot: ["commons", 47, 24] }, 3, 3, 1005, 1080, (s) => !s.flags["tod_invited"]],
+  ["tod1b", ROW, "fiona", "tod_invite_hook", { spot: ["commons", 45, 25] }, 3, 3, 1005, 1080, (s) => !s.flags["tod_invited"]],
+  ["tod1b", ROW, "branden", "tod_invite_hook", { spot: ["commons", 44, 25] }, 3, 3, 1005, 1080, (s) => !s.flags["tod_invited"]],
   ["tod2", "bonfire_pit", "fiona", "tod_night_hook", { spot: ["commons", 46, 33] }, 2, 999, 1305, 1365, (s) => DAYS.todTonight(s) && !s.flags["tod_attended"] && !s.flags["tod_skipped"]],
   // Teobalt & Freddie (44-teobalt-freddie.js)
   ["tf1", ROW, "teobalt", "tf_notice", { spot: ["commons", 29, 27] }, 2, 3, 1140, 1260, (s) => TFS(s) === 0],

@@ -3083,7 +3083,7 @@ EV("rafa", "quad", ["campus_core", 38, 33], CF, "cf");                         /
 EV("junho", "quad", ["campus_core", 24, 30], CF, "cf");                        // Design Guild
 EV("victoria", "quad", ["campus_core", 33, 35], CF, "cf");                     // ihre Bank, so weit weg wie möglich
 EV("eberhart", "quad", ["campus_core", 23, 34], CF, "cf");                     // am Rand, lehnt Flugblätter ab
-// Tag 5, 19:00–22:30: Commons Bonfire Mixer (am Truth-or-Dare-Abend nur bis 21:30, dann gehört das Feuer Fiona)
+// Tag 5, 19:00–22:30: Commons Bonfire Mixer (Fionas Truth or Dare hat seinen eigenen Abend, Tag 3)
 const BF = both(at("bonfire"), (s) => s.day === 5 && s.minutes >= 1140 && s.minutes < 1350);
 EV("marit", "bonfire_pit", ["commons", 40, 33], BF, "bf");
 EV("cas", "bonfire_pit", ["commons", 39, 35], BF, "bf");

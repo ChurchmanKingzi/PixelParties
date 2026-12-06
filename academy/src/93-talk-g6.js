@@ -23,7 +23,7 @@ const DOW = (s) => ((s.day - 1) % 7 + 7) % 7, MON = 0, THU = 3, SAT = 5, SUN = 6
 const DAY = (...d) => (s) => d.indexOf(s.day) >= 0;
 const WD = (s) => DOW(s) <= 4, WE = (s) => DOW(s) >= 5, ON = (...d) => (s) => d.indexOf(DOW(s)) >= 0, NOT = (...d) => (s) => d.indexOf(DOW(s)) < 0;
 const AND = (...f) => (s) => f.every(g => g(s));
-const FIRE_END = (s) => TODN(s) ? 21.75 : 23;           // Bonfire Mixer: Glut gegen 22 Uhr; am Truth-or-Dare-Abend gehört die Pit ab 21:45 Fiona
+const FIRE_END = (s) => TODN(s) ? 21.75 : 23;           // Bonfire Mixer bis 23 Uhr; am Truth-or-Dare-Abend (Tag 3) gehört die Pit ab 21:45 Fiona
 const MIN = (v, s) => Math.round((typeof v === "function" ? v(s) : v) * 60);
 const cap = (t) => String(t).split("-").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join("-");
 // Rowans Platz auf der Tafel als Spitzname (Brant): 130 → "One-Thirty", 107 → "One-Oh-Seven"; ohne Rang "Wildcard"

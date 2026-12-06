@@ -2155,9 +2155,58 @@ scene("talk_inya_week2", {
   ]
 });
 
+// Am Morgen nach Fionas Truth or Dare (42-truth-or-dare.js): Inya über den Abend, je nachdem, was zwischen ihr und Rowan war
+//   (Kräftemessen, Kakaoschuld, dunkles Wasser, Kuss, ausgefragt). Vorlauf zu inya_e1 „Loser buys cocoa“ am Bonfire Mixer.
 scene("talk_inya_tod", {
   steps: [
-    ...BYDATE("inya")
+    ...IN("inya", "tod"),
+    T("inya", "\"Thirty-one breeds. Off a log. In the dark.\" She says it the way other people say a score. \"Marit says she's stealing the delivery. She can't. It's mine.\""),
+    { choice: [
+      { text: "\"You could've done all fifty-two.\"", steps: [
+        ME("\"You could've done all fifty-two.\""),
+        T("inya", "\"Obviously.\" Instantly. \"But you stop when you've won. Going on after that's just showing off.\" A pause. \"…I'd have done all fifty-two if anybody had said *recite*.\"") ] },
+      { text: "\"Which one's your favorite?\"", steps: [
+        ME("\"Which one's your favorite?\""),
+        T("inya", "\"Flemish Giant. Fifteen pounds and he thinks he's a lap cat.\" She looks at you suspiciously, then decides you meant it. \"Mine's called Colonel. He sits on my feet when I study.\""),
+        LEARN("inya_x_colonel"),
+        AFF("inya", 1, "Asked about the rabbits") ] }
+    ] },
+    { when: (s) => !!s.flags["inya_cocoa_owed"], say: "inya", alias: AL("inya"), text: "\"You owe me a cocoa. Large. I haven't forgotten. I don't forget debts.\"" },
+    Object.assign(LEARN("inya_x_pays_debts"), { when: (s) => !!s.flags["inya_cocoa_owed"] }),
+    { when: (s) => !!s.flags["tod_inya_draw"] && !s.flags["tod_inya_tomorrow"], say: "inya", alias: AL("inya"), text: "\"Two cocoas. Mine first. I already decided I'm buying first, so I win the buying.\"" },
+    { when: (s) => !!s.flags["tod_inya_tomorrow"], say: "inya", alias: AL("inya"), text: "\"It's tomorrow.\" She holds up the notebook, open at the front, where one line has today's date. \"I wrote it down. You said tomorrow.\"" },
+    { when: (s) => !!s.flags["tod_inya_tomorrow"], choice: [
+      { text: "\"I know. Somewhere without eleven people watching?\"", steps: [
+        ME("\"I know. Somewhere without eleven people watching?\""),
+        T("inya", "\"Obviously.\" Her ears go scarlet, but her chin stays up. \"The bonfire. Friday. Mixer. You and me, and if anybody watches, they're not *counting*.\""),
+        AFF("inya", 2, "Remembered tomorrow"),
+        { flag: "inya_mixer_hint" } ] },
+      { text: "\"I meant it. I just want to do it properly.\"", steps: [
+        ME("\"I meant it. I just want to do it properly.\""),
+        T("inya", "\"Properly.\" She tries the word like a new card. \"Fine. Properly. I'll know if you're stalling.\""),
+        AFF("inya", 1, "Wants it done properly") ] }
+    ] },
+    { when: (s) => !!s.flags["tod_inya_sea"], say: "inya", alias: AL("inya"), text: "\"About the water.\" Very quick, eyes on her deck box. \"Rule one still counts. It counts in daylight too.\"" },
+    { when: (s) => !!s.flags["tod_inya_sea"], choice: [
+      { text: "\"Rule one. Always.\"", steps: [
+        ME("\"Rule one. Always.\""),
+        T("inya", "\"Good.\" She lets out a breath she would deny. \"You crouched down. You didn't have to crouch down.\""),
+        AFF("inya", 2, "Kept the water to himself") ] },
+      { text: "\"You did it anyway. That's the part I'll remember.\"", steps: [
+        ME("\"You did it anyway. That's the part I'll remember.\""),
+        T("inya", "\"Don't be nice about it.\" A pause. \"…I'll cry, and I don't have time.\""),
+        LEARN("inya_x_dont_be_nice"),
+        AFF("inya", 1, "Remembered I did it") ] }
+    ] },
+    { when: (s) => !!s.flags["tod_kissed_inya"] && !s.flags["tod_inya_tomorrow"], say: "inya", alias: AL("inya"), text: "\"And the other thing.\" Bright red, entirely businesslike. \"It counted. I checked. I'm not taking questions.\"" },
+    { when: (s) => !!s.flags["tod_named_inya"] && !s.flags["tod_kissed_inya"], say: "inya", alias: AL("inya"), text: "\"You said my name. At the fire. In a truth round.\" Narrowly. \"I've been trying to work out the bluff all night. There isn't one. That's very annoying.\"" },
+    { when: (s) => !!s.flags["tod_inya_threw"], say: "inya", alias: AL("inya"), text: "\"I played Sammy again this morning. Properly. Seven–nil.\" Grim satisfaction. \"Your dare is avenged. Don't ever do that to me again.\"" },
+    Object.assign(AFF("inya", 1, "Let me take the rematch"), { when: (s) => !!s.flags["tod_inya_threw"] }),
+    { when: (s) => !!s.flags["tod_pried_inya"], say: "inya", alias: AL("inya"), text: "\"Last night was one truth.\" Flat, not looking at you. \"You asked for two. Don't do that in daylight.\"" },
+    { when: (s) => !!s.flags["tod_inya_final"], say: "inya", alias: AL("inya"), text: "\"You said you'd least want me in a final.\" She looks almost shy about it, which on her looks like a glare. \"I wrote that down too. In the front.\"" },
+    { when: UPK(), say: "inya", alias: AL("inya"), text: (s) => "\"And " + UP(s).t + ". So stop standing there. Shuffle or go.\"" },
+    ...OUT("inya", "tod"),
+    ...POOL("inya", P_INYA)
   ]
 });
 

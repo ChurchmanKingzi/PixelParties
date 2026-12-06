@@ -3,7 +3,7 @@
 // Auftrag des Autors: nach den Placements und nach jedem großen Ereignis neue Sätze und neue Plätze (Rahmen: 06-talk.js, 99-talk-route.js).
 // Szenen talk_<id>_<stufe> für post_placement, day2, classes, club_fair, bonfire, town, beach, week2 (wo die Figur zu sehen ist), dazu
 //   talk_<id>_tod: ein Verteiler. Am Truth-or-Dare-Abend und am Tag danach hat die Stufe „tod“ Vorrang, der Rückgriff in 99-talk-route.js
-//   ginge dann auf week2 (auch an Tag 5–7). Der Verteiler spielt stattdessen die Szene der Stufe OHNE tod (BASE), vorher bei manchen
+//   ginge dann auf week2 (auch an Tag 3–4). Der Verteiler spielt stattdessen die Szene der Stufe OHNE tod (BASE), vorher bei manchen
 //   einmal eine Zeile über die Nacht am Feuer (die oberen Jahrgänge waren nicht dabei; sie haben nur davon gehört).
 // Aufbau jeder Szene (TALK): Kennenlernen mit MET, falls met_<id> fehlt (MEET[id] oder o.meet), dann der Hauptteil (o.main);
 //   Flag talk_<id>_<stufe>_seen; beim nächsten Ansprechen derselben Stufe einmal die Zeile o.again (Flag talk_<id>_<stufe>_a1), ab Tag 2

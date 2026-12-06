@@ -31,13 +31,7 @@ const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLEN
 // Muschel, Geistergeschichte und zweite Runde direkt ineinander über. Stelle „Sit by the fire“ (ppSpotProviders): Zeit vergeht am
 // Feuer, fällige Beats folgen.
 //
-// TRUTH OR DARE AM SELBEN ABEND (42-truth-or-dare.js): tod_invite setzt vars.tod_day auf den Tag, an dem Rowan nachmittags an
-//   Bungalow 7 vorbeikommt (Tag 5–7). Ist es Tag 5, gehört das Feuer Fiona erst NACH dem Mixer: Mama beendet ihn um ca. 22:10
-//   (bf_round, Ende), Fionas Gäste bleiben, dann tod_night. Dafür hängt sich diese Datei zur Laufzeit ein, ohne 42/45/90 zu ändern:
-//   · Ereignis pp_tod_night (45-days.js) und Fionas Figur tod2 (90-people.js) gelten an Tag 5 erst ab 22:10 (TOD5_FROM).
-//   · tod_night: an Tag 5 statt „A quarter to ten …“ ein Übergang vom Mixer (Baylee kommt allein vom Tower-Pfad zurück: Branden
-//     hat Thandi um halb neun abgeholt, wie in talk_branden_bonfire), und das Feuer ist die neu angefachte Glut des Mixers.
-//   An diesem Abend gibt es keinen eigenen Glut-Beat (bf_embers): die Nacht gehört tod_night.
+// Truth or Dare (42-truth-or-dare.js) hat seinen eigenen Abend (Tag 3, STORY.days.TOD_DAY); der Mixer bleibt davon unberührt.
 // Flags: bf_attended (bei irgendeinem Beat gewesen), bf_wood_done … bf_embers_done, bf_log / bf_log2 / bf_no_log, bf_rose,
 //   bf_freya_water / bf_freya_encore, bf_duel_nathan / bf_duel_sunny (Ergebnis in s.duels), bf_bet_inya, bf_shell_* (Rowans
 //   Muschel: light, phone, pass, lie, nathan), bf_spoiled, bf_watched_gideon, bf_walked_freya, bf_stayed_away, bf_wall_heard.
@@ -52,10 +46,6 @@ const MT = (id) => (s) => !!(s.flags || {})["met_" + id];
 const AND = (...f) => (s) => f.every(g => g(s));
 const ME = (text) => ({ say: "rowan", text });
 const W_ = (when, st) => Object.assign({}, st, { when });
-const TOD5_FROM = HM(22, 10);
-// Fionas Truth or Dare fällt auf heute (Tag 5) und ist noch offen
-const TOD5 = (s) => s.day === 5 && !!(s.flags || {}).tod_invited && ((s.vars || {}).tod_day || 0) === 5;
-const TODGO = (s) => TOD5(s) && !s.flags.tod_attended && !s.flags.tod_skipped;
 // Bezeichnungen für Unbekannte (am Feuer passend)
 const AL = { willas: "Red-haired boy with rolled sleeves", teobalt: "Boy with a clipboard", hedda: "Girl with a scrubbing brush", rafa: "Boy in a chef's bandana",
   odalys: "Woman with a wooden spoon", marit: "Girl with a lantern", cas: "Boy with a microphone", sunny: "Girl with a towel", jessica: "Girl in a silk dress",
@@ -483,13 +473,6 @@ scene("bf_round", {
     ] },
     WITNESS(ALL, "rowan_x_shell_story"),
     { time: 15 },
-    // Truth-or-Dare-Abend (Tag 5): Mama beendet den Mixer, das Feuer gehört Fiona; tod_night beginnt (mit dem Übergang unten)
-    { when: TODGO, flag: "bf_embers_done" },
-    { when: TODGO, text: "Just after ten Mama Odalys stands and claps her hands once." },
-    { when: TODGO, say: "odalys", text: "\"Tower, Rare Hall: bed, or the path at least, in threes. Commons: dishes, then bed. Miss Blackwood has asked me for the fire after ten. She asked properly. In writing. With a seal.\"" },
-    { when: TODGO, text: "The mixer comes apart into lanterns going up the path. A handful of people with black-edged envelopes in their pockets look at one another, and do not go anywhere." },
-    { when: TODGO, ...WITNESS(["rowan", "odalys", "fiona"], "rowan_x_shell_story") },
-    { when: TODGO, scene: "tod_night_hook" },
     { when: (s) => !s.flags.bf_embers_done, scene: "bf_embers" }
   ]
 });
@@ -573,7 +556,7 @@ W.events.push(
   { id: "bf_shell", scene: "bf_shell", day: 5, at: "bonfire_pit", from: "21:00", to: "21:40", when: due("bf_shell_done") },
   { id: "bf_ghost", scene: "bf_ghost", day: 5, at: "bonfire_pit", from: "21:40", to: "21:55", when: due("bf_ghost_done") },
   { id: "bf_round", scene: "bf_round", day: 5, at: "bonfire_pit", from: "21:55", to: "22:10", when: due("bf_round_done") },
-  { id: "bf_embers", scene: "bf_embers", day: 5, at: "bonfire_pit", from: "22:10", to: "22:45", when: AND(due("bf_embers_done"), (s) => !TODGO(s)) },
+  { id: "bf_embers", scene: "bf_embers", day: 5, at: "bonfire_pit", from: "22:10", to: "22:45", when: due("bf_embers_done") },
   { id: "bf_wall", scene: "bf_wall", day: 5, from: "19:40", to: "22:10",
     when: (s) => !s.flags.bf_attended && !s.flags.bf_wall_heard && ["commons_room", "commons_beach", "commons_kitchen", "commons_laundry", "commons_shore"].indexOf(s.location) >= 0 }
 );
@@ -617,59 +600,18 @@ if (L.bonfire_pit) {
   put("nathan", [48, 33], "bf_fig_nathan", WIN(HM(18), HM(19)));
   put("rafa", [37, 33], "bf_fig_rafa", WIN(HM(18), HM(19)));
   put("teobalt", [44, 33], "bf_fig_teobalt", WIN(HM(18), HM(19)));
-  put("odalys", [50, 32], "bf_fig_odalys", WIN(HM(21, 30), HM(22, 30), (s) => !TODGO(s)));
+  put("odalys", [50, 32], "bf_fig_odalys", WIN(HM(21, 30), HM(22, 30)));
   put("eberhart", [57, 31], "bf_fig_eberhart", WIN(HM(21), HM(21, 11), F("talk_eberhart_nine")));
   put("gideon", [55, 32], "bf_fig_gideon", WIN(HM(20, 45), HM(21, 55)));   // nach der Planke am Rand des Lichts, bis die Geistergeschichte vorbei ist
 }
 
-// ── Stelle „Sit by the fire“ an der Bonfire Pit (Tag 5, 18:00–23:00) und spätes Einhängen in Truth or Dare ──
-let todPatched = false;
-const patchTodFigure = () => {   // Fionas Figur tod2 (90-people.js, läuft nach dieser Datei): an Tag 5 erst nach dem Mixer
-  if (todPatched || !L.bonfire_pit) return; todPatched = true;
-  for (const o of L.bonfire_pit.objects || []) if (o.scene === "tod_night_hook" && typeof o.when === "function" && !o._bf) {
-    const w = o.when; o._bf = true; o.when = (s) => !!w(s) && !(s.day === 5 && s.minutes < TOD5_FROM);
-  }
-};
+// ── Stelle „Sit by the fire“ an der Bonfire Pit (Tag 5, 18:00–23:00) ──
 if (typeof window !== "undefined") {
   window.ppSpotProviders = window.ppSpotProviders || [];
   window.ppSpotProviders.push(() => {
-    patchTodFigure();
     const st = (typeof S !== "undefined") ? S : null;
     if (!st || st.day !== 5 || st.minutes < HM(18) || st.minutes >= HM(23)) return [];
     return [{ id: "bonfire_pit:bf_sit", label: "Sit by the fire", map: "commons", tx: 46, ty: 35, lid: "bonfire_pit", action: { id: "bf_sit", scene: "bf_sit" } }];
   });
 }
-// Ereignis pp_tod_night (45-days.js): an Tag 5 erst ab 22:10, wenn der Mixer zu Ende ist
-for (const ev of W.events) if (ev && ev.id === "pp_tod_night" && !ev._bf) {
-  const w = ev.when; ev._bf = true; ev.when = (s) => (typeof w === "function" ? !!w(s) : true) && !(s.day === 5 && s.minutes < TOD5_FROM);
-}
-// tod_night (42-truth-or-dare.js) an Tag 5: Übergang vom Mixer statt „A quarter to ten“; Branden ist seit halb neun im Tower
-(function () {
-  const sc = STORY.scenes && STORY.scenes.tod_night; if (!sc || !Array.isArray(sc.steps) || sc._bf) return; sc._bf = true;
-  const st = sc.steps, at = (pre) => st.findIndex(x => x && typeof x.text === "string" && x.text.indexOf(pre) === 0);
-  const NOT5 = (x) => { if (!x || x._bf5) return; const w = x.when; x._bf5 = true; x.when = (s) => (w == null ? true : (typeof w === "function" ? !!w(s) : cmpCondSafe(s, w))) && s.day !== 5; };
-  const cmpCondSafe = (s, w) => (typeof cmpCond === "function" ? cmpCond(s, w) : true);
-  const i = at("A quarter to ten.");
-  if (i > 0) {
-    // Baylee und Branden auf der Reihe (show, Erzähltext, Brandens Zeilen) gelten an Tag 5 nicht
-    let j = i; while (j < st.length && !(st[j] && st[j].goto === "bonfire_pit")) j++;
-    const branden = [];
-    for (let k = i - 1; k < j; k++) { const x = st[k]; if (!x) continue;
-      if (!(x._h && x._h[0] === "note")) branden.push(x); }   // alles außer den Notizen (Baylee hat ihn ja hinaufgebracht)
-    branden.forEach(NOT5);
-    const D5x = (s) => s.day === 5;
-    st.splice(i, 0,
-      { when: D5x, show: "baylee" },
-      { when: D5x, text: "Just after ten. The mixer has broken up round you: the Tower lanterns have gone up the path in threes, Rare Hall in one loud knot, and the whole row smells of woodsmoke." },
-      { when: D5x, text: "You have been up to bungalow 7 for a jumper; as you come off the porch again, Baylee is coming down the Tower path on his own, hands in his pockets." },
-      { when: D5x, say: "baylee", text: "\"Walked the kid up at half eight. Thandi had the book.\" A pause. \"Won four off me first. Says I'm slow.\"" },
-      { when: D5x, say: "baylee", text: "\"Have a good one.\" He goes up the steps of bungalow 7, and the door bangs, gently, the way only Baylee can bang a door." }
-    );
-  }
-  const OLD = "The fire in the middle is just getting its courage up.";
-  const k = st.findIndex(x => x && typeof x.text === "string" && x.text.indexOf(OLD) >= 0);
-  if (k > 0) { const alt = Object.assign({}, st[k], { _bf5: true, when: (s) => s.day === 5,
-      text: st[k].text.replace(OLD, "What is left of the mixer's fire has been raked back together and fed fresh driftwood, and it is getting its courage up for the second time tonight.") });
-    NOT5(st[k]); st.splice(k + 1, 0, alt); }
-})();
 })(defineWorld, defineScene);

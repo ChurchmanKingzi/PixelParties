@@ -995,6 +995,24 @@
    "cat": "history",
    "text": "He lives in bungalow six.",
    "deep": false
+  },
+  "rowan_x_tod_thought_inya": {
+   "who": "rowan",
+   "cat": "relation",
+   "text": "At Fiona's Truth or Dare he said Inya was the one he had thought about kissing.",
+   "deep": false
+  },
+  "rowan_x_tod_kiss_inya": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "At Fiona's Truth or Dare he asked Inya, on Freya's dare, and she kissed him: 'Now it's not a dare, it's a decision.'",
+   "deep": false
+  },
+  "rowan_x_tod_worst_loss": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "On Inya's dare at Fiona's fire he told the whole circle his worst ranked loss, move by move.",
+   "deep": false
   }
  },
  "sources": [
@@ -1002,1973 +1020,1973 @@
    "key": "fiona_x_dorm",
    "scene": "tod_invite",
    "file": "42-truth-or-dare.js",
-   "day": 5,
-   "from": "16:00",
-   "to": "17:30",
+   "day": 3,
+   "from": "07:00",
+   "to": "18:00",
    "how": "told",
    "learner": "rowan",
    "cond": "when tod_fiona_new",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Tag 3: morgens 07:00–08:25 oder nachmittags 16:45–18:00; der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "fiona_1",
    "scene": "tod_invite",
    "file": "42-truth-or-dare.js",
-   "day": 5,
-   "from": "16:00",
-   "to": "17:30",
+   "day": 3,
+   "from": "07:00",
+   "to": "18:00",
    "how": "seen",
    "learner": "rowan",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Tag 3: morgens 07:00–08:25 oder nachmittags 16:45–18:00; der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "rowan_x_bungalow7",
    "scene": "tod_invite",
    "file": "42-truth-or-dare.js",
-   "day": 5,
-   "from": "16:00",
-   "to": "17:30",
+   "day": 3,
+   "from": "07:00",
+   "to": "18:00",
    "how": "inferred",
    "learner": "fiona",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; sie bringt die Einladung an Bungalow 7"
+   "note": "Tag 3: morgens 07:00–08:25 oder nachmittags 16:45–18:00; der erste, an dem Rowan kommt), hier 5 geschätzt; sie bringt die Einladung an Bungalow 7"
   },
   {
    "key": "fiona_x_mother_stationery",
    "scene": "tod_invite",
    "file": "42-truth-or-dare.js",
-   "day": 5,
-   "from": "16:00",
-   "to": "17:30",
+   "day": 3,
+   "from": "07:00",
+   "to": "18:00",
    "how": "told",
    "learner": "rowan",
    "cond": "when fiona_funeral_home",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Tag 3: morgens 07:00–08:25 oder nachmittags 16:45–18:00; der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "fiona_x_porch_flowers",
    "scene": "tod_invite",
    "file": "42-truth-or-dare.js",
-   "day": 5,
-   "from": "16:00",
-   "to": "17:30",
+   "day": 3,
+   "from": "07:00",
+   "to": "18:00",
    "how": "told",
    "learner": "rowan,baylee,branden",
    "cond": "\"'The darkest secrets of everyone on this island.' That's ambitious.\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Tag 3: morgens 07:00–08:25 oder nachmittags 16:45–18:00; der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "branden_x_ten",
    "scene": "tod_invite",
    "file": "42-truth-or-dare.js",
-   "day": 5,
-   "from": "16:00",
-   "to": "17:30",
+   "day": 3,
+   "from": "07:00",
+   "to": "18:00",
    "how": "told",
    "learner": "rowan,baylee",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Tag 3: morgens 07:00–08:25 oder nachmittags 16:45–18:00; der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "branden_dislike_5",
    "scene": "tod_invite",
    "file": "42-truth-or-dare.js",
-   "day": 5,
-   "from": "16:00",
-   "to": "17:30",
+   "day": 3,
+   "from": "07:00",
+   "to": "18:00",
    "how": "inferred",
    "learner": "rowan,fiona,baylee",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Tag 3: morgens 07:00–08:25 oder nachmittags 16:45–18:00; der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "georgie_x_fiona_letter",
    "scene": "tod_invite",
    "file": "42-truth-or-dare.js",
-   "day": 5,
-   "from": "16:00",
-   "to": "17:30",
+   "day": 3,
+   "from": "07:00",
+   "to": "18:00",
    "how": "told",
    "learner": "rowan,baylee,branden",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Tag 3: morgens 07:00–08:25 oder nachmittags 16:45–18:00; der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "baylee_1",
    "scene": "tod_invite",
    "file": "42-truth-or-dare.js",
-   "day": 5,
-   "from": "16:00",
-   "to": "17:30",
+   "day": 3,
+   "from": "07:00",
+   "to": "18:00",
    "how": "told",
    "learner": "rowan,branden",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Tag 3: morgens 07:00–08:25 oder nachmittags 16:45–18:00; der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "baylee_x_slow_player",
    "scene": "tod_invite",
    "file": "42-truth-or-dare.js",
-   "day": 5,
-   "from": "16:00",
-   "to": "17:30",
+   "day": 3,
+   "from": "07:00",
+   "to": "18:00",
    "how": "told",
    "learner": "rowan,branden,fiona",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Tag 3: morgens 07:00–08:25 oder nachmittags 16:45–18:00; der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "baylee_2",
    "scene": "tod_invite",
    "file": "42-truth-or-dare.js",
-   "day": 5,
-   "from": "16:00",
-   "to": "17:30",
+   "day": 3,
+   "from": "07:00",
+   "to": "18:00",
    "how": "seen",
    "learner": "rowan,fiona,branden",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Tag 3: morgens 07:00–08:25 oder nachmittags 16:45–18:00; der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "branden_like_1",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "seen",
    "learner": "rowan",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "leona_x_overlooked",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "told",
    "learner": "rowan",
    "cond": "when met_leona",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "hedda_1",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "seen",
    "learner": "rowan",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "sammy_x_two_voices",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "seen",
-   "learner": "rowan,fiona,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "learner": "rowan,fiona,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,inya",
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "sammy_x_fiona_jar",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "seen",
-   "learner": "rowan,fiona,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "learner": "rowan,fiona,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,inya",
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "tobias_x_counts_exits",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "told",
-   "learner": "rowan,fiona,sammy,freya,hedda,maisie,leona,jessica,ashton,pippa",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "learner": "rowan,fiona,sammy,freya,hedda,maisie,leona,jessica,ashton,pippa,inya",
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "rowan_x_slept_with_freya",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "announced",
-   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa",
+   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,inya",
    "cond": "when TOD_FO",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "rowan_x_slept_with_freya",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "inferred",
    "learner": "hedda",
    "cond": "when TOD_FH",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Hedda wusste es schon vorher (teilt die Wand)"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Hedda wusste es schon vorher (teilt die Wand)"
   },
   {
    "key": "rowan_x_freya_porch",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "announced",
-   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa",
+   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,inya",
    "cond": "when TOD_FK",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "rowan_x_declined_freya",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "announced",
-   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa",
+   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,inya",
    "cond": "when TOD_FN",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "fiona_x_dorm",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "told",
-   "learner": "rowan,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "learner": "rowan,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,inya",
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "leona_x_first_name",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "told",
-   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,jessica,ashton,pippa",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,jessica,ashton,pippa,inya",
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "maisie_x_burned_curtains",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "told",
-   "learner": "rowan,fiona,sammy,tobias,freya,hedda,leona,jessica,ashton,pippa",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,leona,jessica,ashton,pippa,inya",
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "jessica_like_1",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "inferred",
-   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,ashton,pippa",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,ashton,pippa,inya",
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "jessica_6",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "told",
-   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,ashton,pippa",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,ashton,pippa,inya",
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "jessica_x_brooch_agathe",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "told",
-   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,ashton,pippa",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,ashton,pippa,inya",
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "jessica_1",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "told",
-   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,ashton,pippa",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,ashton,pippa,inya",
    "cond": "when tod_jessica_known",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "ashton_1",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "seen",
-   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,pippa",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,pippa,inya",
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "fiona_like_8",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "inferred",
-   "learner": "rowan,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "learner": "rowan,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,inya",
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "fiona_x_blackport_cards",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "told",
-   "learner": "rowan,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "learner": "rowan,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,inya",
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "fiona_x_surnames",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "told",
    "learner": "rowan",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Pippa flüstert es Rowan zu"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Pippa flüstert es Rowan zu"
   },
   {
    "key": "marit_x_dorm",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "told",
-   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,inya",
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "marit_x_staged_entrance",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "inferred",
    "learner": "rowan",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "marit_4",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "seen",
    "learner": "rowan",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "marit_x_ashton_nemesis",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "told",
-   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,inya",
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "marit_x_sweet_on_rowan",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "inferred",
    "learner": "rowan",
    "cond": "when TOD_FO",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "rowan_x_fiona_candle",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "announced",
-   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
    "cond": "when fiona_ferry_candle",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "fiona_5",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "told",
-   "learner": "rowan,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "learner": "rowan,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
    "cond": "when !fiona_ferry_candle && fiona_funeral_home",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "freya_habit",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "seen",
-   "learner": "rowan,fiona,sammy,tobias,hedda,maisie,leona,jessica,ashton,pippa,marit",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "learner": "rowan,fiona,sammy,tobias,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "hedda_x_cordial",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "inferred",
-   "learner": "rowan,fiona,sammy,tobias,freya,maisie,leona,jessica,ashton,pippa,marit",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "learner": "rowan,fiona,sammy,tobias,freya,maisie,leona,jessica,ashton,pippa,marit,inya",
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "tobias_2",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "seen",
-   "learner": "rowan,fiona,sammy,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "learner": "rowan,fiona,sammy,freya,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "rowan_x_tod_thought_freya",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "announced",
-   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
    "cond": "\"Truth.\" > \"You.\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "freya_4",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "told",
-   "learner": "rowan,fiona,sammy,tobias,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "learner": "rowan,fiona,sammy,tobias,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
    "cond": "\"Truth.\" > \"You.\" · when TOD_F0(s) || TOD_FV(s)",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "pippa_x_hides_behind_camera",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "seen",
-   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,marit",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,marit,inya",
    "cond": "\"Truth.\" > \"Pippa.\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "freya_dislike_2",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "inferred",
-   "learner": "rowan,fiona,sammy,tobias,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "learner": "rowan,fiona,sammy,tobias,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
    "cond": "\"Truth.\" > \"Pippa.\" · when TOD_FO",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "rowan_x_tod_thought_pippa",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "announced",
-   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
    "cond": "\"Truth.\" > \"Pippa.\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "pippa_x_likes_rowan",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "inferred",
-   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,marit",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,marit,inya",
    "cond": "\"Truth.\" > \"Pippa.\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "rowan_x_tod_thought_fiona",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "announced",
-   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
    "cond": "\"Truth.\" > \"Fiona.\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "ashton_x_goes_pink",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "seen",
-   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,pippa,marit",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,pippa,marit,inya",
    "cond": "\"Truth.\" > \"Ashton. Somebody ought to.\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "rowan_x_tod_thought_ashton",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "announced",
-   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
    "cond": "\"Truth.\" > \"Ashton. Somebody ought to.\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "marit_8",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "seen",
-   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,inya",
    "cond": "\"Truth.\" > \"Marit.\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "rowan_x_tod_thought_marit",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "announced",
-   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
    "cond": "\"Truth.\" > \"Marit.\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "freya_x_grandmother",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "told",
-   "learner": "rowan,fiona,sammy,tobias,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "learner": "rowan,fiona,sammy,tobias,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
    "cond": "\"Dare.\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "rowan_x_tod_kiss_freya",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "seen",
-   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
    "cond": "\"Dare.\" > \"You, then.\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "rowan_x_kissed_freya",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "announced",
-   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
    "cond": "\"Dare.\" > \"You, then.\" · when TOD_FK",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "rowan_x_tod_kiss_pippa",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "seen",
-   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
    "cond": "\"Dare.\" > Kiss Pippa on the cheek.",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "pippa_x_likes_rowan",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "inferred",
-   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,marit",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,marit,inya",
    "cond": "\"Dare.\" > Kiss Pippa on the cheek.",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "rowan_x_tod_kiss_marit",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "seen",
-   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
    "cond": "\"Dare.\" > Ask Marit, across the fire, if she'll let you.",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "marit_8",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "seen",
-   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,inya",
    "cond": "\"Dare.\" > Ask Marit, across the fire, if she'll let you.",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "rowan_x_tod_kiss_fiona_hand",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "seen",
-   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
    "cond": "\"Dare.\" > Cross the circle and kiss the back of Fiona's hand.",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "fiona_x_old_manners",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "told",
-   "learner": "rowan,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "learner": "rowan,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
    "cond": "\"Dare.\" > Cross the circle and kiss the back of Fiona's hand.",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "rowan_x_tod_kiss_bottle",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "seen",
-   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
    "cond": "\"Dare.\" > Pick up the bottle and kiss that.",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "fiona_x_loves_loophole",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "told",
-   "learner": "rowan,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "learner": "rowan,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
    "cond": "\"Dare.\" > Pick up the bottle and kiss that.",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "freya_like_1",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "inferred",
    "learner": "rowan",
    "cond": "\"Dare.\" > \"No. Not on a dare.\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "fiona_x_porch_flowers",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "told",
-   "learner": "rowan,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "learner": "rowan,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "tobias_x_leaves_flowers",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "inferred",
    "learner": "rowan,fiona",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "freya_x_always_dare",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "seen",
-   "learner": "rowan,fiona,sammy,tobias,hedda,maisie,leona,jessica,ashton,pippa,marit",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "learner": "rowan,fiona,sammy,tobias,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "freya_x_fancies_tobias",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "seen",
-   "learner": "rowan,fiona,sammy,tobias,hedda,maisie,leona,jessica,ashton,pippa,marit",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "learner": "rowan,fiona,sammy,tobias,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "sammy_1",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "seen",
    "learner": "rowan",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "marit_x_tod_silence",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "seen",
-   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,inya",
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "marit_x_silence_costs",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "inferred",
-   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,inya",
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "fiona_x_aunt_hearse",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "told",
-   "learner": "rowan,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "learner": "rowan,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "fiona_5",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "told",
-   "learner": "rowan,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "learner": "rowan,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "rowan_x_aunt_dee",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "told",
-   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
    "cond": "\"Truth.\" > \"A dryer. At my aunt's laundromat. Then I fixed it, so it shouldn't…",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "rowan_x_fixed_dryer",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "told",
-   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
    "cond": "\"Truth.\" > \"A dryer. At my aunt's laundromat. Then I fixed it, so it shouldn't…",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "rowan_x_threw_mouse",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "told",
-   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
    "cond": "\"Truth.\" > \"A mouse. I threw it at a wall after a bad ranked game.\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "rowan_x_hands_shake",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "seen",
-   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
    "cond": "\"Dare.\" > Try it.",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "maisie_x_dad_lathe",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "told",
-   "learner": "rowan,fiona,sammy,tobias,freya,hedda,leona,jessica,ashton,pippa,marit",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,leona,jessica,ashton,pippa,marit,inya",
    "cond": "\"Dare.\" > Try it.",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "maisie_x_northern_talk",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "seen",
    "learner": "rowan",
    "cond": "\"Dare.\" > Try it.",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "rowan_x_hands_shake",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "inferred",
-   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
    "cond": "\"Dare.\" > \"No. Not with everyone watching.\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "fiona_x_princess_name",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "told",
-   "learner": "rowan,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "learner": "rowan,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
    "cond": "\"Ashton's question, then. Princess, or Empty Vessel?\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "fiona_x_window_candle",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "told",
-   "learner": "rowan,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "learner": "rowan,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "fiona_x_homesick",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "told",
-   "learner": "rowan,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "learner": "rowan,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "fiona_x_nineteen",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "told",
-   "learner": "rowan,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "learner": "rowan,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "fiona_fear",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "told",
-   "learner": "rowan,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "learner": "rowan,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "fiona_x_real_voice",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "seen",
-   "learner": "rowan,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "learner": "rowan,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "sammy_x_admires_fiona",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "inferred",
    "learner": "rowan",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "rowan_x_laundromat_light",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "told",
-   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
    "cond": "\"My aunt leaves the laundromat light on when I'm out. Same thing, I…",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "rowan_x_aunt_dee",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "told",
-   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
    "cond": "\"My aunt leaves the laundromat light on when I'm out. Same thing, I…",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "fiona_6",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "seen",
-   "learner": "rowan,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "learner": "rowan,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "freya_x_dorm",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "inferred",
-   "learner": "rowan,fiona,sammy,tobias,hedda,maisie,leona,jessica,ashton,pippa,marit",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "learner": "rowan,fiona,sammy,tobias,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "freya_3",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "inferred",
-   "learner": "rowan,fiona,sammy,tobias,hedda,maisie,leona,jessica,ashton,pippa,marit",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "learner": "rowan,fiona,sammy,tobias,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "rowan_x_slept_with_freya",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "overheard",
    "learner": "hedda",
    "cond": "when TOD_FH",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "dmitri_6",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "seen",
-   "learner": "rowan,fiona,sammy,tobias,hedda,maisie,leona,jessica,ashton,pippa,marit",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "learner": "rowan,fiona,sammy,tobias,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "freya_x_dmitri_lighthouse",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "seen",
-   "learner": "rowan,fiona,sammy,tobias,hedda,maisie,leona,jessica,ashton,pippa,marit",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "learner": "rowan,fiona,sammy,tobias,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "pippa_x_asks_first",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "seen",
-   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,marit",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,marit,inya",
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "baylee_8",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "overheard",
    "learner": "rowan",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "baylee_x_cow_daisy",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "overheard",
    "learner": "rowan",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "branden_like_5",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "21:45",
    "to": "00:30",
    "how": "inferred",
    "learner": "rowan",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "sammy_x_coat_reason",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "told",
-   "learner": "rowan,fiona,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "learner": "rowan,fiona,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
    "cond": "Towards Sammy. > \"Why the coat? The real reason.\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "sammy_like_4",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "inferred",
    "learner": "rowan",
    "cond": "Towards Sammy. > \"Why the coat? The real reason.\" > \"It's a good coat.\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "sammy_x_admires_fiona",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "told",
-   "learner": "rowan,fiona,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "learner": "rowan,fiona,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
    "cond": "Towards Sammy. > \"Who in this circle would you most like to be?\" > Wait. Let him get there.",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "sammy_x_admires_fiona",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "inferred",
-   "learner": "rowan,fiona,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "learner": "rowan,fiona,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
    "cond": "Towards Sammy. > \"Who in this circle would you most like to be?\" > \"You don't have to say it. We can all see who you're not looking at.\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "sammy_6",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "told",
-   "learner": "rowan,fiona,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "learner": "rowan,fiona,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
    "cond": "Towards Sammy. > \"Say one thing to the circle in your ordinary voice. Not the low one.\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "sammy_dislike_4",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "told",
-   "learner": "rowan,fiona,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "learner": "rowan,fiona,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
    "cond": "Towards Sammy. > \"Say one thing to the circle in your ordinary voice. Not the low one.\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "tobias_2",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "seen",
-   "learner": "rowan,fiona,sammy,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "learner": "rowan,fiona,sammy,freya,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
    "cond": "Towards Sammy. > \"Take the coat off. Five minutes.\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "sammy_1",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "seen",
-   "learner": "rowan,fiona,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "learner": "rowan,fiona,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
    "cond": "Towards Sammy. > \"Take the coat off. Five minutes.\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "freya_x_confides_hedda",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "told",
-   "learner": "rowan,fiona,sammy,tobias,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "learner": "rowan,fiona,sammy,tobias,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
    "cond": "Towards Freya.",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "freya_x_always_dare",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "told",
-   "learner": "rowan,fiona,sammy,tobias,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "learner": "rowan,fiona,sammy,tobias,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
    "cond": "Towards Freya. · when tod_pick === 2",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "freya_x_best_night",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "told",
-   "learner": "rowan,fiona,sammy,tobias,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "learner": "rowan,fiona,sammy,tobias,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
    "cond": "Towards Freya. > \"Best night of your life. Go.\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "freya_like_3",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "told",
-   "learner": "rowan,fiona,sammy,tobias,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "learner": "rowan,fiona,sammy,tobias,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
    "cond": "Towards Freya. > \"Best night of your life. Go.\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "hedda_dislike_6",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "inferred",
-   "learner": "rowan,fiona,sammy,tobias,freya,maisie,leona,jessica,ashton,pippa,marit",
+   "learner": "rowan,fiona,sammy,tobias,freya,maisie,leona,jessica,ashton,pippa,marit,inya",
    "cond": "Towards Freya. > \"Best night of your life. Go.\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "freya_9",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "inferred",
-   "learner": "rowan,fiona,sammy,tobias,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "learner": "rowan,fiona,sammy,tobias,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
    "cond": "Towards Freya. > \"When were you last on your own? Properly on your own.\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "freya_6",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "told",
-   "learner": "rowan,fiona,sammy,tobias,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "learner": "rowan,fiona,sammy,tobias,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
    "cond": "Towards Freya. > \"Swim. Now. To the rocks and back.\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "hedda_x_minds_freya",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "seen",
-   "learner": "rowan,fiona,sammy,tobias,freya,maisie,leona,jessica,ashton,pippa,marit",
+   "learner": "rowan,fiona,sammy,tobias,freya,maisie,leona,jessica,ashton,pippa,marit,inya",
    "cond": "Towards Freya. > \"Drink a pint of water. All of it.\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "hedda_like_1",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "inferred",
-   "learner": "rowan,fiona,sammy,tobias,freya,maisie,leona,jessica,ashton,pippa,marit",
+   "learner": "rowan,fiona,sammy,tobias,freya,maisie,leona,jessica,ashton,pippa,marit,inya",
    "cond": "Towards Hedda.",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "hedda_x_never_lies",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "inferred",
    "learner": "rowan",
    "cond": "Towards Hedda. > \"What's the last thing you ate that you'd picket?\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "hedda_9",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "told",
-   "learner": "rowan,fiona,sammy,tobias,freya,maisie,leona,jessica,ashton,pippa,marit",
+   "learner": "rowan,fiona,sammy,tobias,freya,maisie,leona,jessica,ashton,pippa,marit,inya",
    "cond": "Towards Hedda. > \"What's the last thing you ate that you'd picket?\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "hedda_2",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "told",
-   "learner": "rowan,fiona,sammy,tobias,freya,maisie,leona,jessica,ashton,pippa,marit",
+   "learner": "rowan,fiona,sammy,tobias,freya,maisie,leona,jessica,ashton,pippa,marit,inya",
    "cond": "Towards Hedda. > \"What's the last thing you ate that you'd picket?\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "hedda_7",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "told",
-   "learner": "rowan,fiona,sammy,tobias,freya,maisie,leona,jessica,ashton,pippa,marit",
+   "learner": "rowan,fiona,sammy,tobias,freya,maisie,leona,jessica,ashton,pippa,marit,inya",
    "cond": "Towards Hedda. > \"When were you last home?\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "hedda_x_dad_writes",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "told",
-   "learner": "rowan,fiona,sammy,tobias,freya,maisie,leona,jessica,ashton,pippa,marit",
+   "learner": "rowan,fiona,sammy,tobias,freya,maisie,leona,jessica,ashton,pippa,marit,inya",
    "cond": "Towards Hedda. > \"When were you last home?\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "tobias_x_bacon",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "told",
-   "learner": "rowan,fiona,sammy,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "learner": "rowan,fiona,sammy,freya,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
    "cond": "Towards Hedda. > \"Kiss whoever here eats the most meat.\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "maisie_x_burned_curtains",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "told",
-   "learner": "rowan,fiona,sammy,tobias,freya,hedda,leona,jessica,ashton,pippa,marit",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,leona,jessica,ashton,pippa,marit,inya",
    "cond": "Towards Maisie. > \"What's the worst thing you've ever set fire to?\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "maisie_x_auntie_brenda",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "told",
-   "learner": "rowan,fiona,sammy,tobias,freya,hedda,leona,jessica,ashton,pippa,marit",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,leona,jessica,ashton,pippa,marit,inya",
    "cond": "Towards Maisie. > \"What's the worst thing you've ever set fire to?\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "maisie_fear",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "told",
-   "learner": "rowan,fiona,sammy,tobias,freya,hedda,leona,jessica,ashton,pippa,marit",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,leona,jessica,ashton,pippa,marit,inya",
    "cond": "Towards Maisie. > \"What are you actually scared of?\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "maisie_7",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "told",
-   "learner": "rowan,fiona,sammy,tobias,freya,hedda,leona,jessica,ashton,pippa,marit",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,leona,jessica,ashton,pippa,marit,inya",
    "cond": "Towards Maisie. > \"What are you actually scared of?\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "fiona_dislike_7",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "told",
-   "learner": "rowan,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "learner": "rowan,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
    "cond": "Towards Maisie. > \"Do your best Fiona.\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "leona_x_overlooked",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "seen",
-   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,jessica,ashton,pippa,marit",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,jessica,ashton,pippa,marit,inya",
    "cond": "Towards Leona.",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "leona_x_observant",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "seen",
-   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,jessica,ashton,pippa,marit",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,jessica,ashton,pippa,marit,inya",
    "cond": "Towards Leona. > \"What do you make of this lot? Honestly.\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "ashton_x_eyes_jessica",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "told",
-   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,pippa,marit",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,pippa,marit,inya",
    "cond": "Towards Leona. > \"What do you make of this lot? Honestly.\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "tobias_x_counts_exits",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "told",
-   "learner": "rowan,fiona,sammy,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "learner": "rowan,fiona,sammy,freya,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
    "cond": "Towards Leona. > \"What do you make of this lot? Honestly.\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "leona_like_10",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "told",
-   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,jessica,ashton,pippa,marit",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,jessica,ashton,pippa,marit,inya",
    "cond": "Towards Leona. > \"What do you make of this lot? Honestly.\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "leona_1",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "seen",
-   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,jessica,ashton,pippa,marit",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,jessica,ashton,pippa,marit,inya",
    "cond": "Towards Leona. > \"How did you get in? Which qualifier?\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "leona_dislike_1",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "inferred",
-   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,jessica,ashton,pippa,marit",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,jessica,ashton,pippa,marit,inya",
    "cond": "Towards Leona. > \"How did you get in? Which qualifier?\" > \"Come on. Everybody came through somewhere.\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "leona_x_light_fingers",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "seen",
-   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,jessica,ashton,pippa,marit",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,jessica,ashton,pippa,marit,inya",
    "cond": "Towards Leona. > \"Pinch something off somebody without them noticing. Give it back a…",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "tobias_x_thief_rule",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "told",
-   "learner": "rowan,fiona,sammy,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "learner": "rowan,fiona,sammy,freya,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
    "cond": "Towards Tobias. > \"Have you ever stolen anything?\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "tobias_habit",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "seen",
-   "learner": "rowan,fiona,sammy,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "learner": "rowan,fiona,sammy,freya,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
    "cond": "Towards Tobias. > \"What's the most valuable thing you own?\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "tobias_x_kid_photo",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "told",
-   "learner": "rowan,fiona,sammy,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "learner": "rowan,fiona,sammy,freya,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
    "cond": "Towards Tobias. > \"What's the most valuable thing you own?\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "ashton_x_tips_quietly",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "told",
-   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,pippa,marit",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,pippa,marit,inya",
    "cond": "Towards Tobias. > \"Say something nice to Ashton. And mean it.\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "tobias_like_5",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "inferred",
    "learner": "rowan",
    "cond": "Towards Tobias. > \"Arm-wrestle Freya.\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "freya_x_ice_fishing",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "seen",
-   "learner": "rowan,fiona,sammy,tobias,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "learner": "rowan,fiona,sammy,tobias,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
    "cond": "Towards Tobias. > \"Arm-wrestle Freya.\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "freya_4",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "told",
-   "learner": "rowan,fiona,sammy,tobias,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "learner": "rowan,fiona,sammy,tobias,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
    "cond": "Towards Ashton. > \"Have you ever been turned down?\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "ashton_x_fled_freya",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "told",
-   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,pippa,marit",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,pippa,marit,inya",
    "cond": "Towards Ashton. > \"Have you ever been turned down?\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "jessica_x_dated_ashton",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "seen",
-   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,ashton,pippa,marit",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,ashton,pippa,marit,inya",
    "cond": "Towards Ashton. > \"Who actually ended it — you or Jessica?\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "jessica_x_let_ashton_version",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "seen",
-   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,ashton,pippa,marit",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,ashton,pippa,marit,inya",
    "cond": "Towards Ashton. > \"Who actually ended it — you or Jessica?\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "ashton_x_eyes_jessica",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "seen",
    "learner": "rowan",
    "cond": "Towards Ashton. > \"Say one thing to somebody here with no flattery in it at all.\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "hedda_x_hates_attacking",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "told",
-   "learner": "rowan,fiona,sammy,tobias,freya,maisie,leona,jessica,ashton,pippa,marit",
+   "learner": "rowan,fiona,sammy,tobias,freya,maisie,leona,jessica,ashton,pippa,marit,inya",
    "cond": "Towards Ashton. > \"Say one thing to somebody here with no flattery in it at all.\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "ashton_4",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "inferred",
    "learner": "rowan",
    "cond": "Towards Ashton. > \"Say one thing to somebody here with no flattery in it at all.\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "ashton_x_eleven_words",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "overheard",
-   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,pippa,marit",
+   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,pippa,marit,inya",
    "cond": "Towards Ashton. > \"Say your eleven words. To her. Now.\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "jessica_9",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "inferred",
-   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,ashton,pippa,marit",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,ashton,pippa,marit,inya",
    "cond": "Towards Jessica. · when tod_pick === 2",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "jessica_4",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "told",
-   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,ashton,pippa,marit",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,ashton,pippa,marit,inya",
    "cond": "Towards Jessica. > \"What would you have done tonight if nobody had invited you?\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "jessica_like_1",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "told",
-   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,ashton,pippa,marit",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,ashton,pippa,marit,inya",
    "cond": "Towards Jessica. > \"What would you have done tonight if nobody had invited you?\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "jessica_x_third_casket",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "told",
-   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,ashton,pippa,marit",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,ashton,pippa,marit,inya",
    "cond": "Towards Jessica. > \"What's in the third casket?\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "ashton_x_kiss_seven",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "told",
-   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,pippa,marit",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,pippa,marit,inya",
    "cond": "Towards Jessica. > \"Tell Ashton how he kisses. Marks out of ten.\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "marit_8",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "told",
-   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,inya",
    "cond": "Towards Marit. > \"What are you like when nobody's watching?\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "marit_like_4",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "inferred",
    "learner": "rowan",
    "cond": "Towards Marit. > \"What are you like when nobody's watching?\" > \"I'd like to meet her some time.\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "marit_x_ashton_villain",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "told",
-   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,inya",
    "cond": "Towards Marit. > \"Who in this circle would you cast as your leading man?\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "marit_2",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "told",
-   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,inya",
    "cond": "Towards Marit. > \"Who in this circle would you cast as your leading man?\" · when marit_cast_rowan",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "marit_x_casts_rowan_lead",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "told",
-   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,inya",
    "cond": "Towards Marit. > \"Who in this circle would you cast as your leading man?\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "marit_x_sweet_on_rowan",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "inferred",
-   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,inya",
    "cond": "Towards Marit. > \"Who in this circle would you cast as your leading man?\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "marit_1",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "seen",
-   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,inya",
    "cond": "Towards Marit. > \"Commentate the next round. Properly. Every move.\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "pippa_3",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "told",
-   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,marit",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,marit,inya",
    "cond": "Towards Pippa. > \"Are you ever in your own photographs?\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "pippa_like_1",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "told",
-   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,marit",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,marit,inya",
    "cond": "Towards Pippa. > \"Are you ever in your own photographs?\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "pippa_5",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "told",
-   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,marit",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,marit,inya",
    "cond": "Towards Pippa. > \"Who's in the most photographs on that camera?\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "pippa_x_likes_rowan",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "inferred",
-   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,marit",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,marit,inya",
    "cond": "Towards Pippa. > \"Who's in the most photographs on that camera?\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "pippa_like_2",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "inferred",
-   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,marit",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,marit,inya",
    "cond": "Towards Pippa. > \"Let me take your picture. With your camera.\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "key": "maisie_habit",
    "scene": "tod_maisie_fix",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "seen",
-   "learner": "rowan,fiona,sammy,tobias,freya,hedda,leona,jessica,ashton,pippa,marit",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,leona,jessica,ashton,pippa,marit,inya",
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "maisie_2",
    "scene": "tod_maisie_fix",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "from": "22:15",
    "to": "23:40",
    "how": "seen",
-   "learner": "rowan,fiona,sammy,tobias,freya,hedda,leona,jessica,ashton,pippa,marit",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,leona,jessica,ashton,pippa,marit,inya",
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "key": "sammy_x_imitates_fiona",
@@ -5861,6 +5879,246 @@
    "how": "seen",
    "learner": "rowan",
    "note": "Tag 1, freies Erkunden vor den Placements (Herausforderung bis 13:30)"
+  },
+  {
+   "key": "inya_x_dorm",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 3,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "told",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "Vorstellungsrunde",
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY)"
+  },
+  {
+   "key": "inya_x_never_backs_down",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 3,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "seen",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "Vorstellungsrunde: „Rule two's a door.“",
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY)"
+  },
+  {
+   "key": "rowan_x_tod_thought_inya",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 3,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "seen",
+   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
+   "cond": "Freyas Truth > \"Inya.\"",
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY)"
+  },
+  {
+   "key": "inya_x_suspects_niceness",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 3,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "seen",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "Freyas Truth > \"Inya.\"",
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY)"
+  },
+  {
+   "key": "inya_habit",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 3,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "seen",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "Freyas Truth > \"Inya.\"",
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY)"
+  },
+  {
+   "key": "rowan_x_tod_kiss_inya",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 3,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "seen",
+   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
+   "cond": "Freyas Dare > Ask Inya, across the fire, if she wants to. / Kräftemessen > Kiss her.",
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY)"
+  },
+  {
+   "key": "inya_x_be_asked",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 3,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Freyas Dare > Ask Inya",
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY)"
+  },
+  {
+   "key": "inya_2",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 3,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "seen",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "Marits Dare: Hasenrassen als Pferderennen",
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY)"
+  },
+  {
+   "key": "inya_x_beat_rowan_meaning",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 3,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Inyas Truth > \"You.\"",
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY)"
+  },
+  {
+   "key": "inya_x_beat_everyone",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 3,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Inyas Truth > \"Nobody. I'd take any of you.\"",
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY)"
+  },
+  {
+   "key": "inya_x_grips_deckbox",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 3,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Kräftemessen > dunkles Meer",
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY)"
+  },
+  {
+   "key": "inya_dislike_1",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 3,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Kräftemessen > Rowan passt",
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY)"
+  },
+  {
+   "key": "inya_5",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 3,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Kräftemessen > dunkles Meer > Get up and walk down to the water with her.",
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY)"
+  },
+  {
+   "key": "inya_3",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 3,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Kräftemessen > Inyas Dare zurück > Tell it. All of it.",
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY)"
+  },
+  {
+   "key": "rowan_x_tod_worst_loss",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 3,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "told",
+   "learner": "fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
+   "cond": "Kräftemessen > Inyas Dare zurück > Tell it. All of it.",
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY)"
+  },
+  {
+   "key": "inya_3",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 3,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "seen",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "Towards Inya. > \"What's the worst game you've ever lost?\"",
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "inya_7",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 3,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "told",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "Towards Inya. > \"Where are you from? Actually from.\"",
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "inya_x_likes_loud",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 3,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "told",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "Towards Inya. > \"Where are you from? Actually from.\"",
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "inya_x_rabbits",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 3,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "seen",
+   "learner": "rowan,fiona,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit",
+   "cond": "Towards Inya. > \"Give everybody here a rabbit fact. Made to measure.\"",
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); Rowans Zug, zweimal aus tod_night"
+  },
+  {
+   "key": "inya_dislike_1",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 3,
+   "from": "21:45",
+   "to": "00:30",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Towards Inya. > Rock-paper-scissors mit Sammy",
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); Rowans Zug, zweimal aus tod_night"
   }
  ],
  "rel": [
@@ -5871,8 +6129,8 @@
    "why": "Agreed to mind Branden for her evening",
    "scene": "tod_invite",
    "file": "42-truth-or-dare.js",
-   "day": 5,
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "day": 3,
+   "note": "Tag 3: morgens 07:00–08:25 oder nachmittags 16:45–18:00; der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "a": "branden",
@@ -5881,8 +6139,8 @@
    "why": "Spent the evening at cards with him",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "day": 3,
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "a": "marit",
@@ -5891,8 +6149,8 @@
    "why": "Saved her an entrance",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "day": 3,
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "a": "sammy",
@@ -5901,8 +6159,8 @@
    "why": "Kissed his forehead like a blessing",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "day": 3,
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "a": "sammy",
@@ -5911,8 +6169,8 @@
    "why": "Caught him when he tripped",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "day": 3,
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "a": "marit",
@@ -5921,8 +6179,8 @@
    "why": "Dared her into a minute of silence",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "day": 3,
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "a": "fiona",
@@ -5931,9 +6189,9 @@
    "why": "Asked her the right question",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "cond": "\"Sammy's had his hand up all night. Let him ask.\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "a": "fiona",
@@ -5942,9 +6200,9 @@
    "why": "Filled the silence after her secret kindly",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "cond": "Give her a small nod. Let her fill it.",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "a": "fiona",
@@ -5953,8 +6211,8 @@
    "why": "Moved a candle closer after her secret",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "day": 3,
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "a": "sammy",
@@ -5963,8 +6221,8 @@
    "why": "Heard her secret and liked her the more for it",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "day": 3,
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "a": "fiona",
@@ -5973,8 +6231,8 @@
    "why": "Stayed behind to help with the candles",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
-   "day": 5,
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "day": 3,
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "a": "fiona",
@@ -5983,9 +6241,9 @@
    "why": "Said he admires her, kindly meant",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "cond": "Towards Sammy. > \"Who in this circle would you most like to be?\" > Wait. Let him get there.",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "a": "fiona",
@@ -5994,9 +6252,9 @@
    "why": "Spoke to the circle in his own voice",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "cond": "Towards Sammy. > \"Say one thing to the circle in your ordinary voice. Not the low one.\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "a": "sammy",
@@ -6005,9 +6263,9 @@
    "why": "Stood up for him about the coat",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "cond": "Towards Sammy. > \"Take the coat off. Five minutes.\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "a": "hedda",
@@ -6016,9 +6274,9 @@
    "why": "Held her when home came up",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "cond": "Towards Hedda. > \"When were you last home?\" > Let it be.",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "a": "fiona",
@@ -6027,9 +6285,9 @@
    "why": "Refused to do her voice",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "cond": "Towards Maisie. > \"Do your best Fiona.\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "a": "tobias",
@@ -6038,9 +6296,9 @@
    "why": "Saw how much she notices",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "cond": "Towards Leona. > \"What do you make of this lot? Honestly.\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "a": "tobias",
@@ -6049,9 +6307,9 @@
    "why": "Watched her lift the cufflink, a fellow professional",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "cond": "Towards Leona. > \"Pinch something off somebody without them noticing. Give it back a…",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "a": "leona",
@@ -6060,9 +6318,9 @@
    "why": "Kept quiet about her sleight of hand",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "cond": "Towards Leona. > \"Pinch something off somebody without them noticing. Give it back a…",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "a": "ashton",
@@ -6071,9 +6329,9 @@
    "why": "Said something true and kind about him",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "cond": "Towards Tobias. > \"Say something nice to Ashton. And mean it.\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "a": "tobias",
@@ -6082,9 +6340,9 @@
    "why": "Beat him fairly at arm-wrestling",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "cond": "Towards Tobias. > \"Arm-wrestle Freya.\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "a": "ashton",
@@ -6093,9 +6351,9 @@
    "why": "Let him keep his version in front of everyone",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "cond": "Towards Ashton. > \"Who actually ended it — you or Jessica?\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "a": "hedda",
@@ -6104,9 +6362,9 @@
    "why": "Told her a plain true thing about her play",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "cond": "Towards Ashton. > \"Say one thing to somebody here with no flattery in it at all.\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "a": "fiona",
@@ -6115,9 +6373,9 @@
    "why": "Commentated a round with nobody the joke",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "cond": "Towards Marit. > \"Commentate the next round. Properly. Every move.\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "a": "ashton",
@@ -6126,9 +6384,9 @@
    "why": "Praised his deck and meant it",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "cond": "Towards Marit. > \"Sit next to Ashton and be nice to him for a whole round.\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "a": "marit",
@@ -6137,9 +6395,9 @@
    "why": "Found she admired his deck",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "cond": "Towards Marit. > \"Sit next to Ashton and be nice to him for a whole round.\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "a": "fiona",
@@ -6148,9 +6406,9 @@
    "why": "Described her kindly, as a photograph",
    "scene": "tod_turn",
    "file": "42-truth-or-dare.js",
-   "day": 5,
+   "day": 3,
    "cond": "Towards Pippa. > \"Describe Fiona the way you'd describe a photograph.\"",
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt; Rowans Zug, zweimal aus tod_night"
   },
   {
    "a": "hedda",
@@ -6159,8 +6417,8 @@
    "why": "Mended her squealing megaphone",
    "scene": "tod_maisie_fix",
    "file": "42-truth-or-dare.js",
-   "day": 5,
-   "note": "Tag = vars.tod_day (5, 6 oder 7; der erste, an dem Rowan kommt), hier 5 geschätzt"
+   "day": 3,
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
    "a": "sammy",
@@ -6397,6 +6655,27 @@
    "day": 12,
    "cond": "langsame Fassung (ohne tf_together)",
    "note": "ab Tag 12 oder drei Tage nach tf_choice, hier 12 geschätzt"
+  },
+  {
+   "a": "marit",
+   "b": "inya",
+   "delta": 1,
+   "why": "Took her dare at full volume",
+   "scene": "tod_night",
+   "file": "42-truth-or-dare.js",
+   "day": 3,
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY)"
+  },
+  {
+   "a": "sammy",
+   "b": "inya",
+   "delta": 1,
+   "why": "Let him have the only win he'll ever get off her",
+   "scene": "tod_turn",
+   "file": "42-truth-or-dare.js",
+   "day": 3,
+   "cond": "Towards Inya. > Rock-paper-scissors",
+   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); Rowans Zug, zweimal aus tod_night"
   }
  ]
 }
