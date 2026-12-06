@@ -136,22 +136,34 @@ def windmill():
                 if abs(s2) < 4 and wz <= z < wz + 10:
                     return ('white', 3.4) if abs(s2) > 2.6 or z >= wz + 8.5 or z < wz + 1.2 else ('glass', 1.3 + (1.4 if z > wz + 5 else 0))
             if z < 7:
-                return ('cobble', 2.5 - (0.8 if int(u) % 9 == 0 or int(z) == 3 else 0))
-            return ('cream', 2.9 - (0.5 if int(z) % 9 == 0 and int(u) % 5 else 0) - (0.4 if _h(int(u) // 6, int(z) // 5) > 0.82 else 0))
+                return ('cobble', 2.3 - (0.9 if (int(u) + (int(z) // 3) * 4) % 9 == 0 or int(z) == 3 else 0))
+            fl = _s(u * 0.22 + 3, z * 0.3)
+            if fl > 0.76:                                        # plaster flaked off: the stone courses show
+                return ('plaza', 1.9 - (0.9 if (int(u) + (int(z) // 4) * 5) % 8 == 0 or int(z) % 4 == 0 else 0))
+            if fl > 0.72:
+                return ('cream', 1.6)                            # the broken edge of the plaster
+            t = 2.55 - (0.5 if int(z) % 9 == 0 and int(u) % 5 else 0) - (0.35 if z < 14 else 0)
+            for wa, wz in wins:                                  # rain streaks under the windows
+                da = (a - wa + PI) % (2 * PI) - PI
+                if abs(da * r) < 3 and wz - 9 <= z < wz and int(u) % 2 == 0:
+                    t -= 0.5
+            if _h(int(u), int(z)) > 0.93:
+                t -= 0.4
+            return ('cream', t)
         return tex
     for i in range(n):
         r = r0 + (r1 - r0) * i / (n - 1.0)
         M.cyl(0, 0, i * th, r, th, tex=body(r, (i + 1) * th), top=m3.flat('cream', 1.8))
     Z = n * th
     M.cyl(0, 0, Z, r1 + 2, 3, tex=m3.flat('wood', 1.6), top=m3.flat('wood', 2.0))
-    M.cone(0, 0, Z + 3, r1 + 3, 17, tex=lambda u, v: ('wood', 2.6 - (0.8 if int(u) % 7 < 1 else 0) - (0.3 if int(v) % 4 == 0 else 0)))
+    M.cone(0, 0, Z + 3, r1 + 3, 17, tex=lambda u, v: ('wood', 2.3 - (0.8 if (int(u) + (int(v) // 3) * 3) % 7 < 1 else 0) - (0.6 if int(v) % 3 == 2 else 0) + (0.3 if int(v) % 3 == 0 else 0)))
     hz, y0 = Z - 2, r1 + 3
 
     def sail(u, v, across):
         a, b = (u, v) if across else (v, u)                      # a runs along the arm, b across it
         if b < 1 or b > 9 or int(a) % 8 == 0:
             return ('wood', 1.4)
-        return ('cream', 3.2 - (0.5 if int(a) % 8 == 7 else 0)) if b > 3 else ('wood', 2.2)
+        return ('cream', 2.8 - (0.6 if int(a) % 8 == 7 else 0) - (0.3 if int(b) % 3 == 0 else 0)) if b > 3 else ('wood', 2.2)
     M.box(-2, r1 - 2, hz - 2, 4, 6, 4, tex=m3.flat('wood', 1.2))
     for sx in (-1, 1):
         x0 = 4 if sx > 0 else -42
@@ -207,9 +219,19 @@ def gazebo():
     for k in range(6):
         a = k * PI / 3 + PI / 6
         M.cyl(math.cos(a) * (R - 3), math.sin(a) * (R - 3), 5, 1.6, 24, tex=m3.flat('white', 2.8))
-    M.cyl(0, 0, 29, R + 1, 3, tex=m3.flat('white', 2.4), top=m3.flat('red', 2.0))
-    M.cone(0, 0, 32, R + 2, 15, tex=lambda u, v: ('red', 2.7 - (0.8 if int(u) % 12 < 1 else 0)))
-    M.box(-1, -1, 46, 2, 2, 6, tex=m3.flat('gold', 3.0))
+    M.cyl(0, 0, 29, R + 1, 3, tex=lambda u, v: ('white', 2.4 - (0.7 if int(u) % 4 == 0 and v > 1 else 0)), top=m3.flat('red', 1.6))
+    def roof(u, v, rr=R + 2):
+        a = u / rr - PI
+        seg = (u / (2 * PI * rr) * 12) % 1.0
+        t = 1.9 - 0.6 * math.sin(a) + (0.4 if int(v) % 3 == 0 else 0) - (0.6 if int(v) % 3 == 2 else 0)
+        if (int(u) + (int(v) // 3) * 2) % 4 == 0:
+            t -= 0.3                                             # shingle joints
+        if seg < 0.07 or seg > 0.95:
+            return ('white', 2.4 - 0.5 * math.sin(a))             # the white ribs
+        return ('red', t)
+    M.dome(0, 0, 32, R + 2, 11, tex=roof)                       # (a cone this flat does not render: a low dome and a spire)
+    M.cone(0, 0, 41, 6, 7, tex=lambda u, v: ('red', 2.0 - 0.6 * math.sin(u / 6.0 - PI) - (0.6 if int(v) % 3 == 2 else 0)))
+    M.box(-1, -1, 47, 2, 2, 5, tex=m3.flat('gold', 1.0))                # brass, not a light: gold[0..1]
     M.foot = (-R, -R, R, R)
     return M
 
@@ -222,10 +244,21 @@ def leanto():
     M.box(0, 0, 0, W, 2, H + 8, tex=bd)
     M.box(0, 0, 0, 2, D, H, tex=bd)
     M.box(W - 2, 0, 0, 2, D, H, tex=bd)
-    M.box(4, 4, 0, 22, 12, 7, tex=lambda u, v: ('thatch', 2.6 - (0.7 if int(v) % 3 == 0 else 0)), top=m3.flat('thatch', 3.0))
+    M.box(4, 4, 0, 22, 12, 7, tex=lambda u, v: ('thatch', 2.2 - (0.8 if int(v) % 3 == 0 else 0) - (0.4 if _h(int(u), int(v)) > 0.7 else 0)),
+          top=lambda u, v: ('thatch', 2.2 + (0.5 if _h(int(u), int(v) + 5) > 0.6 else -0.3)))
     for x in (0, W - 3):
         M.box(x, D - 3, 0, 3, 3, H, tex=m3.flat('wood', 1.8))
-    M.shed(-2, -2, H, W + 4, D + 6, 9, tex=lambda u, v: ('thatch', 2.4 - (0.8 if int(v) % 4 == 0 else 0) - (0.4 if int(u) % 7 == 0 else 0)), side=m3.flat('thatch', 1.6), low='front')
+    def thatch(u, v):
+        c = int(v) // 5
+        rv = v - c * 5
+        if v > 31.2 and _h(int(u), 99) > 0.45:
+            return None                                          # the ragged eave
+        st = _h(int(u) + c * 7, c)
+        t = 1.7 + (0.5 if rv < 1.2 else 0) - (0.9 if rv > 4 else 0) + (0.4 if st > 0.72 else -0.35 if st < 0.25 else 0)
+        if 0.5 < rv < 4 and _h(int(u) // 2 + c * 5, int(v)) > 0.9:
+            t -= 0.6
+        return ('thatch', t)
+    M.shed(-2, -2, H, W + 4, D + 6, 9, tex=thatch, side=lambda u, v: ('thatch', 1.2 - (0.5 if int(u) % 3 == 0 else 0)), low='front')
     M.foot = (0, 0, W, D)
     return M
 
@@ -554,7 +587,7 @@ def lowwall(end=False):
                 sh(im, x, y, 'cobble', t + speck(x, y, 5, 0.4))
     for x in range(W):
         contact(im, x, 7)
-    for x0, w in ((1, 3), (7, 4), (13, 2)):                      # moss cushions on the coping and in a few joints
+    for x0, w in ((1, 3), (9, 3)):                               # moss cushions on the coping and in a few joints
         for x in range(x0, x0 + w):
             top = 3 if im.get(x, 3)[3] else 4
             im.p(x, top, C('leaf', 3 if x < x0 + w - 1 else 2))
@@ -585,8 +618,8 @@ def beehive():
         for x in range(int(cx - hw + 0.5), int(cx + hw + 0.5)):
             u = (x + 0.5 - cx) / max(1.0, hw)
             nz = math.sqrt(max(0.0, 1 - u * u))
-            t = 0.5 + 2.8 * _cl((-0.6 * u + 0.75 * nz + 0.5 + f * 0.4) / 1.6)
-            t += 0.45 if row == 1 else -0.35
+            t = 0.4 + 2.6 * _cl((-0.6 * u + 0.75 * nz + 0.5 + f * 0.4) / 1.6)
+            t += 0.3 if row == 1 else -0.4
             if row == 0 and (x + band * 2) % 4 == 0:
                 t = 0.0                                          # the binding round each coil
             sh(im, x, y, 'thatch', t)
@@ -1410,7 +1443,7 @@ def planks_stack():
                 im.p(x, gy, C('wood', 2 if x in (5, 24) else 1) if stick else C('dark', 1 if x % 2 else 2))
     for y in range(2, 6):                                       # the top face of the upper layer
         for x in range(2, 28):
-            t = 3.0 - (0.8 if y == 3 and x % 9 else 0) - (0.4 if y == 5 else 0) + hgrain(x, y, 7, 0.4)
+            t = 3.1 - (x - 2) * 0.03 - (0.8 if y == 3 and x % 9 else 0) - (0.4 if y == 5 else 0) + hgrain(x, y, 7, 0.4)
             sh(im, x, y, 'plank', t)
     for y in (2, 3, 4, 5):
         im.p(28, y, C('plank', 1)); im.p(29, y, C('plank', 0)) if y > 2 else None
