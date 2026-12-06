@@ -3257,6 +3257,9 @@ class GameEngine {
     // (Eraser Beam: „only Spell this turn"). Frueher stempelte nur ein Hook
     // der Eraser-Beam-INSTANZ — fehlte sie in dem Moment (Karte im Deck,
     // spaeter gezogen, aufgedeckt), blieb der Stempel aus.
+    if (hookName === 'afterSpellResolved' && hookCtx?.spellCardData?.cardType === 'Attack' && Number.isInteger(hookCtx.heroIdx)) {
+      this.naechsteAttackAtkVerbrauchen(Number.isInteger(hookCtx.heroOwner) ? hookCtx.heroOwner : hookCtx.casterIdx, hookCtx.heroIdx, hookCtx.spellName || null);   // You! Help!: auch Surprise-Attacks/Effekte, die als Attack zählen
+    }
     if (hookName === 'afterSpellResolved' && hookCtx && hookCtx.spellName && hookCtx.spellName !== 'Eraser Beam') {
       const sp = this.gs.players[hookCtx.casterIdx];
       // W40a (Al, 22.10.2026): NUR Spells stempeln — gespielte Attack-Karten gar nicht (Eraser Beam: „only Spell“); Effekte, die als Spell zählen (Alice: `cardType 'Spell'`), stempeln auch ohne Karte.
@@ -23840,12 +23843,14 @@ this._deathWatch = (this._deathWatchStack || []).length
     const hero = this.gs.players[pi]?.heroes?.[heroIdx];
     if (!hero || !amount) return;
     if (!Array.isArray(hero._tempAtkGrants)) hero._tempAtkGrants = [];
-    hero._tempAtkGrants.push({
+    const gabe = {
       amount,
       expiresAtTurn: opts.expiresAtTurn,
       expiresForPlayer: opts.expiresForPlayer,
       source: opts.source || null,
-    });
+      ...(opts.nurNaechsteAttack ? { nurNaechsteAttack: true } : {}),   // You! Help!: gilt nur für die nächste Attack des Helden (`naechsteAttackAtkVerbrauchen`)
+    };
+    hero._tempAtkGrants.push(gabe);
     // Curse suppression — same routing as actionGrantAtk. The
     // _tempAtkGrants record still exists (so the expiry sweep can
     // find and undo the buff later), but the actual ATK delta lands
@@ -23854,12 +23859,39 @@ this._deathWatch = (this._deathWatchStack || []).length
       hero._cursedAtkSuppressed = (hero._cursedAtkSuppressed || 0) + amount;
       this.log('temp_atk_grant_suppressed', { hero: hero.name, amount, source: opts.source || null, reason: 'cursed' });
       this.sync();
-      return;
+      return gabe;
     }
     // v1087: ueber den kanonischen Trichter (siehe check-atk-funnel).
     this._applyHeroAtkDelta(hero, pi, heroIdx, amount);
     this.log('temp_atk_grant', { hero: hero.name, amount, source: opts.source || null });
     this.sync();
+    return gabe;
+  }
+
+  /**
+   * ★ You! Help! („The next time the user attacks this turn, its Attack stat is increased …"): eine befristete ATK-Gabe mit `nurNaechsteAttack` (`grantTempHeroAtk`) endet mit der NÄCHSTEN
+   * Attack des Helden — ob sie trifft, negiert wird oder verpufft. Aufrufer: `zaehleAlsArt('attack', { karte: true })` (gespielte Attack-Karte, zählt NACH der Auflösung), `alsAttackKette`
+   * (Effekt, der als Attack zählt; dort zählt `zaehleAlsArt` VOR dem Treffer, darum Abschluss erst danach) und `afterSpellResolved` mit Attack-Daten (Surprise-Attacks). Idempotent.
+   * `attackName`: Name der gerade aufgelösten Attack — die Karte, die die Gabe erteilt hat (You! Help! ist selbst eine Attack-KARTE), verbraucht ihre eigene Gabe nicht; zwei Kopien vor DERSELBEN
+   * Attack stapeln sich damit.
+   * @returns {number} wie viel ATK zurückgenommen wurde
+   */
+  naechsteAttackAtkVerbrauchen(seite, heroIdx, attackName = null) {
+    const hero = this.gs?.players?.[seite]?.heroes?.[heroIdx];
+    if (!hero || !Array.isArray(hero._tempAtkGrants) || !hero._tempAtkGrants.some(g => g?.nurNaechsteAttack)) return 0;
+    let zurueck = 0;
+    hero._tempAtkGrants = hero._tempAtkGrants.filter(g => {
+      if (!g?.nurNaechsteAttack) return true;
+      if (attackName && g.source === attackName) return true;   // die ausstellende Karte zählt nicht als die nächste Attack
+      zurueck += g.amount || 0;
+      return false;
+    });
+    if (zurueck) {
+      this._applyHeroAtkDelta(hero, seite, heroIdx, -zurueck);   // wie der Ablauf einer befristeten Gabe (Fluch-Zwischenspeicher, Auren)
+      this.log('temp_atk_consumed', { hero: hero.name, amount: zurueck });
+      this.sync();
+    }
+    return zurueck;
   }
 
   /**
@@ -49319,6 +49351,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       }
     } finally {
       if (hatZiele) { if (logVorher === undefined) delete gs._spellDamageLog; else gs._spellDamageLog = logVorher; }
+      this.naechsteAttackAtkVerbrauchen(Number.isInteger(heroOwner) ? heroOwner : pi, heroIdx, name);   // You! Help!: der Treffer des Effekts ist durch (zaehleAlsArt lief VOR ihm)
     }
     return res;
     });
@@ -49463,6 +49496,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!ps || (art !== 'attack' && art !== 'spell')) return;
     const seite = Number.isInteger(heroOwner) ? heroOwner : pi;
     const hero = Number.isInteger(heroIdx) && heroIdx >= 0 ? gs.players[seite]?.heroes?.[heroIdx] : null;
+    if (art === 'attack' && karte && hero) this.naechsteAttackAtkVerbrauchen(seite, heroIdx, name);   // You! Help!: die Attack-KARTE ist aufgelöst (gezählt wird erst danach)
     // ★ W41a (Al, 22.10.2026, Punkt 6): Idej Sword - Kunagi zählt die ORIGINAL-Attack-Karte schon VOR ihrer Wiederholung (die Wiederholung ist eine eigene Attack und unterliegt den Attack-Limits),
     // `doPlaySpell`/Sofort-Guss zählen sie sonst erst NACH `afterSpellResolved`: die Vormerkung (`gs._attackVorgezaehlt`) macht den späteren regulären Zählschritt dieser Karte zum No-op (kein Doppelzählen).
     if (art === 'attack' && karte && gs._attackVorgezaehlt && gs._attackVorgezaehlt.pi === pi && gs._attackVorgezaehlt.heroIdx === heroIdx && gs._attackVorgezaehlt.name === name) {

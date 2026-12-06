@@ -3237,6 +3237,15 @@ const ZONE_ANIM_SFX = {
     { name: 'ping',       opts: { rate: 2.2, volume: 0.3,  delay: 720, category: null, dedupe: 0 } },
     { name: 'ping',       opts: { rate: 3.0, volume: 0.22, delay: 830, category: null, dedupe: 0 } },
   ],
+  // You! Help! (app-fx-88): Kraft sammelt sich beim Helfer (0 ms), sechs Kraftkugeln fliegen zum Nutzer (250–850 ms), Einschlag + aufsteigende Pfeile bei 850 ms.
+  help_link: [
+    { name: 'pull_swell', opts: { rate: 1.3, volume: 0.5 } },
+    { name: 'projectile', opts: { rate: 1.5, volume: 0.35, delay: 260, category: null, dedupe: 0 } },
+    { name: 'projectile', opts: { rate: 1.8, volume: 0.3,  delay: 420, category: null, dedupe: 0 } },
+    { name: 'buff',       opts: { rate: 0.9, volume: 0.85, delay: 850, category: null, dedupe: 0 } },
+    { name: 'ping',       opts: { rate: 2.4, volume: 0.3,  delay: 870, category: null, dedupe: 0 } },
+    { name: 'ping',       opts: { rate: 3.1, volume: 0.22, delay: 980, category: null, dedupe: 0 } },
+  ],
   // Loot the Princess: das Beutestück landet beim Dieb — aufsteigende Pings (Funkeln, Taler).
   loot_stow: [
     { name: 'ping', opts: { rate: 2.2, volume: 0.35, category: null, dedupe: 0 } },
