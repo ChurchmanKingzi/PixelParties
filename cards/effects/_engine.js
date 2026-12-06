@@ -31717,6 +31717,14 @@ this._deathWatch = (this._deathWatchStack || []).length
       // Selbstrabatt der Karte (Future Tech Laser Cannon).
       + (typeof sk?.selfCostReduction === 'function'
         ? (sk.selfCostReduction(gs, playerIdx, cardData, this) || 0) : 0);
+    // ★ Possessed Blade of Sinister Vengeance: „This Artifact's Cost is multiplied by the number of Abilities currently attached to the Hero you equip it to."
+    // Skript-Hook `equipCostMultiplier(gs, pi, heroOwner, heroIdx, engine)` → Faktor (0 = gratis). Er wirkt auf den Grundpreis (nach Rusting Crystal), BEVOR Rabatte
+    // (Shu'Chaku, Play Money, Tsu'Ki …) und Ferns Halbierung abziehen. `multExtra` = Mehrpreis gegenüber dem Grundpreis (negativ bei Faktor 0).
+    let multExtra = 0;
+    if (opts.heroIdx != null && typeof sk?.equipCostMultiplier === 'function') {
+      const f = sk.equipCostMultiplier(gs, playerIdx, opts.heroOwner ?? playerIdx, opts.heroIdx, this);
+      if (Number.isFinite(f) && f >= 0) multExtra = Math.round(rawCost * f) - rawCost;
+    }
     // Zielheld-Rabatt (Tsu'Ki: Lunatic Cycles −10).
     let heroEquipReduction = 0;
     if (opts.heroIdx != null) {
@@ -31736,12 +31744,13 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (opts.heroIdx != null && (opts.heroOwner ?? playerIdx) === playerIdx
         && (cardData.subtype || '').toLowerCase() === 'equipment' && !sk?.manualGoldCost
         && this._equipCostHalvedFor(playerIdx)) {
-      const vorher = Math.max(0, rawCost - (playerReduction + handReduction + heroEquipReduction));
+      const vorher = Math.max(0, rawCost + multExtra - (playerReduction + handReduction + heroEquipReduction));
       heroEquipReduction += vorher - Math.ceil(vorher / 2);
     }
     const costReduction = playerReduction + handReduction + heroEquipReduction;
-    const cost = Math.max(0, rawCost - costReduction);
-    return { rawCost, playerReduction, handReduction, heroEquipReduction, costReduction, cost };
+    const cost = Math.max(0, rawCost + multExtra - costReduction);
+    // `heroNetReduction`: der Zielheld-Einfluss als Rabatt gerechnet (Tsu'Ki, Fern MINUS Mehrpreis der Heldenvervielfachung; negativ = teurer) — das veröffentlicht der Server dem Client.
+    return { rawCost, playerReduction, handReduction, heroEquipReduction, heroNetReduction: heroEquipReduction - multExtra, multExtra, costReduction, cost };
   }
 
   /** Trägt `playerIdx` einen lebenden, nicht stillgelegten Helden mit `isEquipCostHalver` (Fern, the Ship Slave)? */

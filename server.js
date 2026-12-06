@@ -6929,8 +6929,8 @@ function sendGameState(room, playerIdx, extra) {
           for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
             if (!ps.heroes[hi]?.name) continue;
             let r = 0;
-            try { r = room.engine.artifactPlayCost(pi, n, i, { heroIdx: hi, heroOwner: pi }).heroEquipReduction || 0; } catch {}
-            if (r > 0) (out[i] = out[i] || {})[hi] = r;
+            try { r = room.engine.artifactPlayCost(pi, n, i, { heroIdx: hi, heroOwner: pi }).heroNetReduction || 0; } catch {}
+            if (r !== 0) (out[i] = out[i] || {})[hi] = r;   // negativ = teurer (Possessed Blade: Preis × Abilities des Helden)
           }
         });
         return out;
