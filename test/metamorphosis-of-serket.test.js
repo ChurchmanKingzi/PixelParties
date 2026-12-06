@@ -243,40 +243,61 @@ test('Wird die Kostenwahl abgebrochen, bleibt die Creature auf der Hand (kein Pl
   assert.equal(opfer.every(i => i.zone === 'support'), true, 'nichts bezahlt');
 });
 
-// ── Dark Deepsea God: der Landeplatz kommt aus SEINEM Tribut (eine freiwerdende Zone eines anderen Helden), nicht aus den Zonen des Anwenders ──
-function mitGott({ tribute = ['Dragolfin', 'Cavalry'] } = {}) {
-  const t = neu({ hand: ['Dark Deepsea God'], zweiterHeld: true, eigene: ['Aggressive Town Guard', 'Cavalry'] });
+// ── Dark Deepsea God: landet in der Zone eines Tributs, und die muss eine Zone des ANWENDERS sein (mindestens ein Tribut aus seinen Zonen) ──
+function mitGott({ tribute = ['Dragolfin'], eigene = ['Aggressive Town Guard', 'Cavalry'] } = {}) {
+  const t = neu({ hand: ['Dark Deepsea God'], zweiterHeld: true, eigene });
+  t.meine.forEach(i => { i.turnPlayed = 1; });
   const trib = tribute.map((n, i) => { t.gs.players[0].supportZones[1][i] = [n]; const inst = t.e._trackCard(n, 0, 'support', 1, i); inst.turnPlayed = 1; return inst; });
   return { t, trib };
 }
 
-test('Dark Deepsea God: eligible, wenn andere Creatures als Tribut zahlbar sind (die des Anwenders zählen nicht)', () => {
-  const ohne = neu({ hand: ['Dark Deepsea God'], zweiterHeld: true, eigene: ['Cavalry', 'Dragolfin'] });
-  ohne.meine.forEach(i => { i.turnPlayed = 1; });
-  assert.equal(S.canPlayWithHero(ohne.gs, 0, 0, null, ohne.e), false, 'nur Creatures des Anwenders → nicht zahlbar');
+test('Dark Deepsea God: eligible nur, wenn mindestens ein Tribut in einer Zone des Anwenders steht (dort landet er)', () => {
+  const ohne = mitGott({ eigene: [] });          // Tribute nur bei einem anderen Helden → kein Landeplatz beim Anwender
+  ohne.trib.push(ohne.t.e._trackCard('Cavalry', 0, 'support', 1, 2)); ohne.t.gs.players[0].supportZones[1][2] = ['Cavalry'];
+  assert.equal(S.canPlayWithHero(ohne.t.gs, 0, 0, null, ohne.t.e), false);
   const { t } = mitGott();
   assert.equal(S.canPlayWithHero(t.gs, 0, 0, null, t.e), true);
+  assert.equal(t.e._landeplatzNur, undefined, 'die Probe räumt ihren Filter auf');
+  const zu = mitGott({ tribute: [], eigene: ['Cavalry'] });      // Level-Summe 1 < 4
+  zu.t.meine.forEach(i => { i.turnPlayed = 1; });
+  assert.equal(S.canPlayWithHero(zu.t.gs, 0, 0, null, zu.t.e), false);
 });
 
-test('Dark Deepsea God: landet in der Zone eines zurückgegebenen Tributs — die Figur-Animation zielt genau dorthin, keine Manifest-Überlagerung', async () => {
+test('Dark Deepsea God: der Tribut aus den Zonen des Anwenders geht auf die Hand, der Gott landet in dieser Zone; der Rest wird geopfert', async () => {
   const { t, trib } = mitGott();
   antworten(t);
-  t.e.promptEffectTarget = async (pi, ziele) => ziele.filter(x => x.cardInstance && trib.includes(x.cardInstance)).map(x => x.id);
+  const cavalry = t.meine.find(i => i.name === 'Cavalry');
+  t.e.promptEffectTarget = async (pi, ziele) => ziele.filter(x => x.cardInstance && (x.cardInstance === cavalry || trib.includes(x.cardInstance))).map(x => x.id);
   await S.hooks.onPlay(ctxFuer(t));
   const gott = t.e.cardInstances.find(i => i.name === 'Dark Deepsea God' && i.zone === 'support');
   assert.ok(gott, 'DDG steht auf dem Brett');
-  assert.equal(gott.heroIdx, 1, 'in der Zone des anderen Helden (Tribut-Zone), nicht beim Anwender');
+  assert.equal(gott.heroIdx, 0, 'in der Zone des Anwenders');
+  assert.equal(gott.zoneSlot, cavalry.zoneSlot, 'in der Zone seines Tributs');
   assert.equal(t.ps.heroes[0].hp, 0, 'der Anwender ist geopfert');
-  assert.equal(t.meine.some(i => i.zone === 'support'), false, 'seine Creatures sind geopfert');
-  assert.equal(trib.some(i => t.e.cardInstances.includes(i) && i.zone === 'support'), false, 'die Tribute sind nicht mehr auf dem Brett');
-  assert.ok(t.ps.hand.includes('Dragolfin') && t.ps.hand.includes('Cavalry'));
+  assert.equal(t.e.cardInstances.some(i => i.name === 'Aggressive Town Guard' && i.zone === 'support'), false, 'der Rest der Creatures des Anwenders ist geopfert');
+  assert.ok(t.ps.hand.includes('Dragolfin') && t.ps.hand.includes('Cavalry'), 'die Tribute sind auf der Hand');
   assert.equal(gott.counters._serketSperre.heroIdx, 0, 'die Sperre hängt am Gott');
   const ev = t.events.filter(e => e[0] === 'play_serket_morph').map(e => e[1]);
   const land = ev.find(e => e.phase === 'land');
   assert.ok(land, 'Landung wurde gesendet');
-  assert.equal(land.zone.heroIdx, 1); assert.equal(land.zone.zoneSlot, gott.zoneSlot);
+  assert.equal(land.zone.heroIdx, 0); assert.equal(land.zone.zoneSlot, gott.zoneSlot); assert.equal(land.zone.owner, 0);
   assert.ok(ev.some(e => e.phase === 'start') && ev.some(e => e.phase === 'jump'));
   assert.equal(t.events.some(e => e[0] === 'dark_deepsea_god_manifest'), false, 'die Manifest-Animation überdeckt die Verwandlung nicht');
+});
+
+test('Dark Deepsea God: ohne Tribut aus den Zonen des Anwenders gibt es keinen Landeplatz (Wahl wird nicht angenommen)', async () => {
+  const { t, trib } = mitGott({ tribute: ['Dragolfin', 'Cannon Tower'] });
+  let runde = 0;
+  t.e.promptGeneric = async (pi, cfg) => {
+    if (cfg.type === 'cardGallery') return (++runde === 1) ? { cardName: 'Dark Deepsea God', source: 'hand' } : null;
+    return null;
+  };
+  t.e.isCpuPlayer = () => true;   // keine Neufrage: Abbruch
+  t.e.promptEffectTarget = async (pi, ziele) => ziele.filter(x => x.cardInstance && trib.includes(x.cardInstance)).map(x => x.id);   // nur Tribute anderer Helden
+  await S.hooks.onPlay(ctxFuer(t));
+  assert.equal(t.ps.heroes[0].hp > 0, true, 'nichts geopfert');
+  assert.equal(trib.every(i => t.e.cardInstances.includes(i) && i.zone === 'support'), true, 'nichts bezahlt');
+  assert.deepEqual(t.ps.hand, ['Dark Deepsea God']);
 });
 
 test('Dark Deepsea God: Abbruch der Tribut-Wahl → nichts bezahlt, nichts geopfert', async () => {
@@ -291,4 +312,5 @@ test('Dark Deepsea God: Abbruch der Tribut-Wahl → nichts bezahlt, nichts geopf
   assert.equal(t.ps.heroes[0].hp > 0, true);
   assert.equal(trib.every(i => i.zone === 'support'), true);
   assert.deepEqual(t.ps.hand, ['Dark Deepsea God']);
+  assert.equal(t.e._landeplatzNur, undefined);
 });

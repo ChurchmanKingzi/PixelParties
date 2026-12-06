@@ -45,7 +45,10 @@ const LOSGESPRUNGEN_MS = 180;     // so lange ist die Figur in der Luft, bevor d
 const FLUG_MS = 720;              // Landung = normaler Karten-Flug in die Zone (`actionPlaceCreature`)
 const GOTT = 'Dark Deepsea God';  // bestimmt seine Zone SELBST (eine der zurückgegebenen Tribut-Zonen) — braucht keine freie Zone des Anwenders
 
-/** Creatures, deren Pflicht-Kosten den Landeplatz bestimmen (DDG: Tribut zurück auf die Hand, Landung in einer freiwerdenden Zone) — die Zone des Anwenders zählt für sie nicht. */
+/**
+ * Creatures, deren Pflicht-Kosten den Landeplatz bestimmen (DDG: Tribut zurück auf die Hand, Landung in der Zone eines Tributs). Für Metamorphosis muss der Landeplatz eine Zone des Anwenders sein:
+ * mindestens eine Creature seiner Zonen wird als Tribut gezahlt (nicht mehr geopfert — sie geht auf die Hand zurück), der Gott landet in deren Zone. Die Probe läuft im ECHTEN Zustand.
+ */
 const eigenerPlatz = (name) => name === GOTT;
 
 /** Darf `heroIdx` (eigene Spalte von `pi`) diese Karte wirken? */
@@ -71,6 +74,7 @@ function insassenVon(engine, pi, heroIdx) {
  */
 function imOpferZustand(engine, gs, pi, heroIdx, fn) {
   const ps = gs.players[pi];
+  const gottOk = ((ps.hand || []).includes(GOTT) || (ps.mainDeck || []).includes(GOTT)) ? gottMoeglich(engine, gs, pi, heroIdx) : false;   // vor dem Tausch: seine Tribute sind die Creatures des Anwenders
   const meine = insassenVon(engine, pi, heroIdx);
   const ids = new Set(meine.map(c => c.id));
   const altInst = engine.cardInstances, altZonen = ps.supportZones[heroIdx], altIds = engine._opferInZahlungIds;
@@ -78,12 +82,28 @@ function imOpferZustand(engine, gs, pi, heroIdx, fn) {
     engine.cardInstances = altInst.filter(c => !ids.has(c.id));
     ps.supportZones[heroIdx] = (altZonen || [[], [], []]).map(() => []);   // engine-direkt-ok: synchrone Probe, im finally wiederhergestellt
     engine._opferInZahlungIds = new Set([...(altIds || []), ...ids]);
+    engine._serketGottOk = gottOk;
     return engine._withFreshEvalScope ? engine._withFreshEvalScope(fn) : fn();
   } finally {
+    delete engine._serketGottOk;
     engine.cardInstances = altInst;
     ps.supportZones[heroIdx] = altZonen;   // engine-direkt-ok: Wiederherstellung der Probe
     engine._opferInZahlungIds = altIds;
   }
+}
+
+/** Zonen des Anwenders: nur dort darf der Gott landen (`engine._landeplatzNur`, dark-deepsea-god.js `_landingAllowed`). */
+const nurZonenVon = (pi, heroIdx) => (inst) => inst.owner === pi && inst.heroIdx === heroIdx;
+
+/** Dark Deepsea God im ECHTEN Zustand: Tribut zahlbar und mindestens ein Tribut in einer Zone des Anwenders (dort landet er). */
+function gottMoeglich(engine, gs, pi, heroIdx) {
+  const sc = loadCardEffect(GOTT), cd = engine._getCardDB()[GOTT];
+  if (!sc || !cd) return false;
+  const alt = engine._landeplatzNur;
+  engine._landeplatzNur = nurZonenVon(pi, heroIdx);
+  try {
+    return !!engine.isCreatureSummonable(GOTT, pi, heroIdx, { _bypassBeforeSummon: true }) && !!sc.canBypassFreeZoneRequirement?.(gs, pi, heroIdx, cd, engine);
+  } catch { return false; } finally { if (alt) engine._landeplatzNur = alt; else delete engine._landeplatzNur; }
 }
 
 /** Creatures, die NACH dem Opfer aus Hand/Deck in eine Zone von `heroIdx` gelegt werden dürfen (Level ≤ 1 % der HP von vorher). Muss im Opfer-Zustand laufen. */
@@ -107,12 +127,10 @@ function taugliche(engine, gs, pi, heroIdx, hpVorher, opts = {}) {
       if ((gs.summonBlocked || []).includes(name)) continue;
       if (engine._eintrittsLimitErreicht?.(name, pi)) continue;                       // „You can only play 1 X per turn"
       if (engine.nurEinerSchonKontrolliert?.(pi, name)) continue;                     // „You can only control 1 X"
-      if (!engine.isCreatureSummonable(name, pi, heroIdx, { _bypassBeforeSummon: true })) continue;   // Helden-Voraussetzung, `canSummon` (inkl. zahlbarer Opfer)
+      if (!eigenerPlatz(name) && !engine.isCreatureSummonable(name, pi, heroIdx, { _bypassBeforeSummon: true })) continue;   // DDG: Tribut zahlbar wird im echten Zustand geprüft (`gottMoeglich`)   // Helden-Voraussetzung, `canSummon` (inkl. zahlbarer Opfer)
       if (eigenerPlatz(name)) {
-        // DDG: der Landeplatz kommt aus seinem Tribut (eine freiwerdende Zone eines ANDEREN Helden — die Creatures des Anwenders zählen nicht); die Zone des Anwenders ist nicht nötig.
-        let platz = false;
-        try { platz = !!sc.canBypassFreeZoneRequirement?.(gs, pi, heroIdx, cd, engine); } catch { platz = false; }
-        if (!platz) continue;
+        // DDG: Landeplatz = Zone eines Tributs in den Zonen des Anwenders (im echten Zustand vorab gerechnet, s. `imOpferZustand`).
+        if (!engine._serketGottOk) continue;
       } else if (engine.beschwoerZonenFuer(pi, name, { heroIdx }).length === 0) continue;   // es braucht eine freie (oder geteilte) Zone
       out.push({ name, source });
     }
@@ -307,21 +325,21 @@ async function waehle(engine, gs, pi, heroIdx, hero, hpVorher) {
     const source = angebot.some(e => e.name === name && e.source === wahl.source) ? wahl.source : angebot.find(e => e.name === name).source;
 
     if (eigenerPlatz(name)) {
-      // Dark Deepsea God: Tribut + Landeplatz-Wahl (`paySummonCost`) JETZT, vor jeder Animation (abbrechbar); gelegt wird er erst bei der Landung der Figur.
-      const altIds = engine._opferInZahlungIds;
-      engine._opferInZahlungIds = new Set([...(altIds || []), ...meineIds]);
+      // Dark Deepsea God: Tribut + Landeplatz-Wahl (`paySummonCost`) JETZT, vor jeder Animation (abbrechbar). Echter Zustand: die Creatures des Anwenders sind Tribut-Kandidaten; der Gott landet
+      // in der Zone eines davon (`_landeplatzNur`). Gelegt wird er erst bei der Landung der Figur. Die übrigen Creatures des Anwenders werden danach wie immer geopfert.
+      const altPlatz = engine._landeplatzNur;
+      engine._landeplatzNur = nurZonenVon(pi, heroIdx);
       let bezahlt;
       try {
         bezahlt = await engine._payCreatureSummonCost(name, pi, heroIdx, source === 'deck' ? engine.deckHookExtras() : { _summonedFromPile: 'hand' });
-      } finally { engine._opferInZahlungIds = altIds; }
+      } finally { if (altPlatz) engine._landeplatzNur = altPlatz; else delete engine._landeplatzNur; }
       if (!bezahlt) continue;                                            // abgebrochen → zurück zur Wahl
       const k = engine._summonKostenBezahlt;
       const extras = engine.takeTributeSummonExtras(name, pi);
       engine._verwerfeSummonKosten();                                    // wir legen ihn selbst (kein `beforeSummon`-Lauf mit eigener Manifest-Animation)
       if (!k || k.cardName !== name || k.data?.heroIdx == null) continue;
-      const land = k.data.landSeite ?? pi;
       return { name, source, extras, selbstGelegt: false, eigenerPlatz: true,
-        zone: { heroIdx: k.data.heroIdx, slotIdx: k.data.slotIdx, ...(land !== pi ? { owner: land } : {}) } };
+        zone: { heroIdx: k.data.heroIdx, slotIdx: k.data.slotIdx } };
     }
 
     const zonen = imOpferZustand(engine, gs, pi, heroIdx, () => engine.beschwoerZonenFuer(pi, name, { heroIdx }));
