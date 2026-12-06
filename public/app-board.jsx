@@ -623,7 +623,7 @@ function BoardCard({ cardName, faceDown, flipped, label, hp, maxHp, atk, hpPosit
   );
 }
 
-function BoardZone({ type, cards, label, faceDown, flipped, stackLabel, children, onClick, onHoverCard, style, className, dataAttrs, ownerLetheStamps, badge, pileIdentities, renderStack, rarities, stapelN }) {
+function BoardZone({ type, cards, label, faceDown, flipped, stackLabel, children, onClick, onHoverCard, style, className, dataAttrs, ownerLetheStamps, badge, badgeTip, pileIdentities, renderStack, rarities, stapelN }) {
   const cls = 'board-zone board-zone-' + type + (className ? ' ' + className : '') + ((cards?.length > 0) ? ' zone-has-card' : '');
   // ★ Trailer-Look (app-fx-67.jsx): Deck, Potion-Deck und Ablage mit sichtbarer Dicke (Kanten unter der Karte) und Zähler-Pop der Ablage. `stapelN` = Kartenzahl (Deck/Potion-Deck; Ablage: aus `cards`).
   const K67 = (type === 'deck' || type === 'potion' || type === 'discard') ? window.PpStapelKanten : null;
@@ -686,7 +686,17 @@ function BoardZone({ type, cards, label, faceDown, flipped, stackLabel, children
       {/* Zonen-Badge (Doom Clock: Zaehlerstand). Rein informativ,
           faengt keine Klicks ab. */}
       {badge ? (
-        <span className="board-zone-badge">{badge}</span>
+        badgeTip ? (
+          // Mit Tooltip (Pyramid of Schemers: gezahlter Preis): faengt die Maus, reicht Klicks aber an die Karte darunter durch.
+          <span className="board-zone-badge" style={{ pointerEvents: 'auto' }}
+            onMouseEnter={(e) => showGameTooltip(e, badgeTip)} onMouseLeave={hideGameTooltip}
+            onClick={(e) => {
+              const el = e.currentTarget; el.style.pointerEvents = 'none';
+              const ziel = document.elementFromPoint(e.clientX, e.clientY);
+              el.style.pointerEvents = 'auto';
+              if (ziel && ziel !== el) ziel.click();
+            }}>{badge}</span>
+        ) : <span className="board-zone-badge">{badge}</span>
       ) : null}
       {/* ── Opt-in-Renderer (v1050) ────────────────────────────────
           Die Standard-Darstellung eines Stapels zeigt NUR die oberste
@@ -61679,7 +61689,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                     className={(myAreaCls + ' area-zone-me').trim()}
                     dataAttrs={{ 'data-area-zone': '1', 'data-area-owner': 'me' }}
                     badge={(gameState.areaZones?.[myIdx] || []).includes('Doom Clock')
-                      ? `☠️${gameState.doomCounters?.[myIdx] || 0}/20` : null}
+                      ? `☠️${gameState.doomCounters?.[myIdx] || 0}/20` : (gameState.areaBadges?.[myIdx] || null)}
+                    badgeTip={(gameState.areaZones?.[myIdx] || []).includes('Pyramid of Schemers') ? window.PP_PYRAMID_TIP : null}
                     onClick={onMyAreaClick}
                     renderStack={(cards) => (
                       <AreaStack cards={cards} entries={myAreaEntries} rarities={me.rarity?.area}
@@ -61692,7 +61703,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                     className={(oppAreaCls + ' area-zone-opp').trim()}
                     dataAttrs={{ 'data-area-zone': '1', 'data-area-owner': 'opp' }}
                     badge={(gameState.areaZones?.[oppIdx] || []).includes('Doom Clock')
-                      ? `☠️${gameState.doomCounters?.[oppIdx] || 0}/20` : null}
+                      ? `☠️${gameState.doomCounters?.[oppIdx] || 0}/20` : (gameState.areaBadges?.[oppIdx] || null)}
+                    badgeTip={(gameState.areaZones?.[oppIdx] || []).includes('Pyramid of Schemers') ? window.PP_PYRAMID_TIP : null}
                     onClick={onOppAreaClick}
                     renderStack={(cards) => (
                       <AreaStack cards={cards} entries={oppAreaEntries} rarities={opp.rarity?.area}

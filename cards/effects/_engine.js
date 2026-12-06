@@ -55965,6 +55965,30 @@ this._deathWatch = (this._deathWatchStack || []).length
     return require('./_crystals-shared').isTreacherousLent(this, activatorPi, victimPi);
   }
 
+  // ─── AREA-ABZEICHEN ─────────
+  /**
+   * Zonen-Abzeichen je Areabesitzer: eine Area mit `areaBadge(engine, inst)` im Skript (Pyramid of Schemers: gezahlter Preis) liefert einen kurzen Text,
+   * den der Client am Area-Feld zeigt — fuer BEIDE Spieler sichtbar (der Gegner braucht den Preis fuer „Pay Up").
+   * @returns {Array<string|null>} je Spielerindex der zusammengefasste Text (oder null)
+   */
+  getAreaBadges() {
+    const out = [];
+    for (let owner = 0; owner < this.playerCount(); owner++) {
+      const teile = [];
+      for (const areaName of (this.gs.areaZones?.[owner] || [])) {
+        let script = null;
+        try { script = loadCardEffect(areaName); } catch { continue; }
+        if (typeof script?.areaBadge !== 'function') continue;
+        const inst = this.cardInstances.find(c => c.name === areaName && c.zone === 'area' && c.owner === owner);
+        if (!inst) continue;
+        try { const t = script.areaBadge(this, inst); if (t) teile.push(String(t)); }
+        catch (err) { console.error(`[areaBadge] ${areaName}:`, err.message); }
+      }
+      out.push(teile.length ? teile.join(' ') : null);
+    }
+    return out;
+  }
+
   // ─── ACTIVATABLE AREA EFFECTS ─────────
   /**
    * Walk both players' area zones and return the Areas whose
@@ -55984,19 +56008,21 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!ps) return [];
     if (gs.activePlayer !== playerIdx) return [];
     const isMainPhase = gs.currentPhase === 2 || gs.currentPhase === 4 || !!this.gs.skillTest; // Skill Test: freie Effekte jederzeit im Zug
-    if (!isMainPhase) return [];
+    // Pyramid of Schemers: `areaEffectPhases` weitet die Aktivierung auf weitere Phasen des EIGENEN Zuges aus („at any time during their turn").
     const result = [];
     for (let ownerPi = 0; ownerPi < this.playerCount(); ownerPi++) {
       const areaNames = gs.areaZones?.[ownerPi] || [];
       for (const areaName of areaNames) {
         const script = loadCardEffect(areaName);
         if (!script?.areaEffect) continue;
+        if (!isMainPhase && !(Array.isArray(script.areaEffectPhases) && script.areaEffectPhases.includes(gs.currentPhase))) continue;
         const inst = this.cardInstances.find(c =>
           c.name === areaName && c.zone === 'area' && c.owner === ownerPi
         );
         if (!inst) continue;
         const hoptKey = `area-effect:${areaName}:${playerIdx}`;
-        const exhausted = this.gs.hoptUsed?.[hoptKey] === this.gs.turn;
+        // `areaEffectOwnHopt`: das Skript verwaltet sein Einmal-pro-Zug selbst (Pyramid: Summon einmal je Zug, „Pay Up" jederzeit) — die Engine sperrt und stempelt nichts.
+        const exhausted = !script.areaEffectOwnHopt && this.gs.hoptUsed?.[hoptKey] === this.gs.turn;
         // ★ W82 (Shipwrecked): „you cannot activate the effects of … Areas" — die Area bleibt sichtbar, ist aber ausgegraut.
         let canActivate = !exhausted && !this.spielerIstVonAreasAusgenommen(playerIdx);
         if (canActivate && this.zurueckmischAktivierungGesperrt(playerIdx, script)) canActivate = false;   // Distracting Crystal (The Cosmic Depths)
@@ -56025,13 +56051,14 @@ this._deathWatch = (this._deathWatchStack || []).length
     const gs = this.gs;
     if (gs.activePlayer !== activatorPi) return false;
     const isMainPhase = gs.currentPhase === 2 || gs.currentPhase === 4;
-    if (!isMainPhase) return false;
-    if (this.spielerIstVonAreasAusgenommen(activatorPi)) return false;   // ★ W82 (Shipwrecked): Area-Effekte aktivieren ist gesperrt
-    const hoptKey = `area-effect:${areaName}:${activatorPi}`;
-    if (this.gs.hoptUsed?.[hoptKey] === this.gs.turn) return false;
-
     const script = loadCardEffect(areaName);
     if (!script?.areaEffect || typeof script.onAreaEffect !== 'function') return false;
+    if (!isMainPhase && !(Array.isArray(script.areaEffectPhases) && script.areaEffectPhases.includes(gs.currentPhase))) return false;
+    if (this.spielerIstVonAreasAusgenommen(activatorPi)) return false;   // ★ W82 (Shipwrecked): Area-Effekte aktivieren ist gesperrt
+    const hoptKey = `area-effect:${areaName}:${activatorPi}`;
+    const eigenesHopt = !!script.areaEffectOwnHopt;   // Pyramid of Schemers: das Skript verwaltet sein Einmal-pro-Zug selbst
+    if (!eigenesHopt && this.gs.hoptUsed?.[hoptKey] === this.gs.turn) return false;
+
     if (this.zurueckmischAktivierungGesperrt(activatorPi, script)) return false;   // Distracting Crystal (The Cosmic Depths)
     const inst = this.cardInstances.find(c =>
       c.name === areaName && c.zone === 'area' && c.owner === areaOwnerPi
@@ -56047,8 +56074,10 @@ this._deathWatch = (this._deathWatchStack || []).length
 
     // Claim HOPT BEFORE running the effect so a long-running prompt
     // can't be fired twice by a rapid double-click.
-    if (!this.gs.hoptUsed) this.gs.hoptUsed = {};
-    this.gs.hoptUsed[hoptKey] = this.gs.turn;
+    if (!eigenesHopt) {
+      if (!this.gs.hoptUsed) this.gs.hoptUsed = {};
+      this.gs.hoptUsed[hoptKey] = this.gs.turn;
+    }
     // Clear any leftover Gerrymander-decline marker so we only catch
     // declines from this activation's prompts.
     this._lastPromptGerryDeclined = false;
@@ -56096,7 +56125,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         this.log('gerrymander_veto', {
           player: gs.players[activatorPi]?.username, area: areaName,
         });
-      } else {
+      } else if (!eigenesHopt) {
         delete this.gs.hoptUsed[hoptKey];
       }
     }

@@ -9132,6 +9132,9 @@ function canCardTypeEnterSection(deck, cardName, section) {
 //  puzzle creator, and any future screen.
 // ═══════════════════════════════════════════
 
+// Pyramid of Schemers: Tooltip am Preis-Abzeichen (Kampfbrett und Puzzle-Editor)
+window.PP_PYRAMID_TIP = 'By paying this much, the pyramid scheme could be ended!';
+
 function showGameTooltip(e, text) {
   // `e.currentTarget` JETZT festhalten: React recycelt seine Ereignisse,
   // nach dem Handler ist das Feld null. Die DOM-Referenz selbst bleibt
