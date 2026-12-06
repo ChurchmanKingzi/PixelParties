@@ -302,18 +302,47 @@ def build_area(A0, SM, D, places_pub):
     # ── 1. the sea on every edge without a neighbour
     depth = A['sea_depth']
     bt = TI[A.get('beach', 'sand')]
+    # The maps of the wider island share ONE coast noise in world coordinates, so a shoreline runs through from map to
+    # map; where two of them meet with different depths the depth is blended towards the shared edge, and towards a
+    # first-generation map (whose shore is frozen) the bays flatten out.
+    coastfix = None
+    if wide:
+        import world_plan as _wp0
+        _gs = vnoise(4711)[1]
+        gx0, gy0 = A['grid'][0] * 70, A['grid'][1] * 53
+        PERP = {'N': 'WE', 'S': 'WE', 'W': 'NS', 'E': 'NS'}
+        nbs = {}
+        for d_ in 'NSWE':
+            nb_ = _wp0.BY_ID.get(exits.get(d_))
+            nbs[d_] = (nb_.get('sea_d', {}).get, nb_.get('sea_depth', 8), set(nb_.get('sea', ()))) if nb_ else None
+
+        def coastfix(d_, x, y):
+            dd, amp = float(sea_d.get(d_, depth)), 1.0
+            for e_ in PERP[d_]:
+                if e_ in seaS:
+                    continue
+                dist = {'W': x, 'E': W - 1 - x, 'N': y, 'S': H - 1 - y}[e_]
+                t_ = min(1.0, dist / 16.0)
+                if nbs[e_] and d_ in nbs[e_][2]:
+                    nd = float(nbs[e_][0](d_, nbs[e_][1]))
+                    dd = (dd + nd) / 2 + (dd - (dd + nd) / 2) * t_
+                elif exits.get(e_):
+                    amp = min(amp, t_)
+            gx, gy = gx0 + x, gy0 + y
+            n_ = (_gs(gx / 7.0, gy / 7.0) - 0.5) * 5 + (_gs(gx / 23.0 + 91, gy / 23.0) - 0.5) * 9 * amp
+            return dd + n_ * (0.35 + 0.65 * amp)
     for y in range(H):
         for x in range(W):
             dsea = 99
             n = (s(x / 7.0, y / 7.0) - 0.5) * 5
             if 'N' in seaS:
-                dsea = min(dsea, y - sea_d.get('N', depth) - n)
+                dsea = min(dsea, y - (coastfix('N', x, y) if coastfix else sea_d.get('N', depth) + n))
             if 'S' in seaS:
-                dsea = min(dsea, (H - 1 - y) - sea_d.get('S', depth) - n)
+                dsea = min(dsea, (H - 1 - y) - (coastfix('S', x, y) if coastfix else sea_d.get('S', depth) + n))
             if 'W' in seaS:
-                dsea = min(dsea, x - sea_d.get('W', depth) - n)
+                dsea = min(dsea, x - (coastfix('W', x, y) if coastfix else sea_d.get('W', depth) + n))
             if 'E' in seaS:
-                dsea = min(dsea, (W - 1 - x) - sea_d.get('E', depth) - n)
+                dsea = min(dsea, (W - 1 - x) - (coastfix('E', x, y) if coastfix else sea_d.get('E', depth) + n))
             if dsea < -4:
                 terr[y][x] = TI['deep']
             elif dsea < 0:
@@ -443,10 +472,20 @@ def build_area(A0, SM, D, places_pub):
             _, pts, hw = f[:3]
             for (ax_, ay_), (bx_, by_) in zip(pts, pts[1:]):
                 n_ = int(max(abs(bx_ - ax_), abs(by_ - ay_)) * 2) + 1
+                seg_ = math.hypot(bx_ - ax_, by_ - ay_) or 1.0
                 for i in range(n_ + 1):
                     px_, py_ = ax_ + (bx_ - ax_) * i / n_, ay_ + (by_ - ay_) * i / n_
                     px_ += (s(py_ / 5.0 + 7, px_ / 9.0) - 0.5) * 2.2
-                    r_ = hw + (s(px_ / 4.0, py_ / 4.0 + 30) - 0.5) * 0.9
+                    if wide:                               # a real bend in every reach (none at its two ends, where bridges and the next map join), pools and narrows
+                        bend_ = math.sin(math.pi * i / n_) * (s(ax_ * 0.37 + 3, ay_ * 0.37) - 0.5) * min(7.0, seg_ * 0.5)
+                        px_ += -(by_ - ay_) / seg_ * bend_
+                        py_ += (bx_ - ax_) / seg_ * bend_
+                    r_ = hw + (s(px_ / 4.0, py_ / 4.0 + 30) - 0.5) * (0.9 if not wide else 1.9) + (0.9 * math.sin(math.pi * i / n_) ** 2 * (s(ax_ + 9, by_) - 0.3) if wide else 0)
+                    if wide and s(px_ / 3.0 + 60, py_ / 3.0) > 0.66:   # gravel bars on the banks
+                        for y in range(int(py_ - r_ - 2), int(py_ + r_ + 3)):
+                            for x in range(int(px_ - r_ - 2), int(px_ + r_ + 3)):
+                                if inb(x, y) and terr[y][x] >= 2 and not keep[y][x] and (x + 0.5 - px_) ** 2 + (y + 0.5 - py_) ** 2 <= (r_ + 1.2) ** 2:
+                                    terr[y][x] = TI['sand']
                     for y in range(int(py_ - r_ - 1), int(py_ + r_ + 2)):
                         for x in range(int(px_ - r_ - 1), int(px_ + r_ + 2)):
                             if inb(x, y) and (x + 0.5 - px_) ** 2 + (y + 0.5 - py_) ** 2 <= r_ * r_ + 0.3:

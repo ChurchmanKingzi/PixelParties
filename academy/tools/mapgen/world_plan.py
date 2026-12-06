@@ -265,7 +265,7 @@ NEW = [
          signs=[(40, 24, 'WEST: ACADEMY FERRY DOCK · EAST: PORT MULLIGAN · NORTH: GATE HILL')],
          spots=[('chapel_door', 22, 23, "door of the sailors' chapel"), ('bay_boats', 25, 37, 'two boats pulled up on the sand'), ('shore_bench', 52, 32, 'bench above the beach'),
                 ('milestone', 36, 26, 'milestone on the coast road'), ('red_parasol', 56, 37, 'red parasol on the beach'), ('hill_picnic', 54, 14, 'picnic table north of the road')]),
-    dict(id='saltings', name='Coast Road: The Saltings', theme='lane', zone=1, bg='harbor', sea=['S'], beach='sand', sea_depth=12,
+    dict(id='saltings', name='Coast Road: The Saltings', theme='lane', zone=1, bg='harbor', sea=['S'], beach='sand', sea_depth=9,
          pl={'w_bird_hide': ('The Bird Hide', 'A plank hut on stilts at the end of a boardwalk through the reeds, where the mill stream runs out into the bay.')},
          items=[('b_hut', 56, 38, 'w_bird_hide'), ('milestone', 30, 25), ('bench', 20, 31), ('boat_blue', 30, 38), ('gull', 50, 36), ('gull', 38, 39), ('bollard', 60, 32), ('fishrack', 14, 34), ('lamp', 10, 26), ('lamp', 26, 30), ('lamp', 54, 26), ('lamp', 64, 30)],
          extras=[('river', [(44, 0), (43, 12), (45, 24), (43, 34), (44, 42)], 1.5), ('cross', 40, 26, 48, 26, 'plaza', 4), ('road', [(0, 28), (39, 28)], 1, 'cobble'), ('road', [(49, 28), (69, 28)], 1, 'cobble'), ('rect', 'plank', 46, 36, 9, 2), ('pond', 36, 36, 3, 2),
@@ -405,12 +405,29 @@ def links():
     return out
 
 
+import w3_town as _wt
+OLDW = {'th_coral': (5, 1), 'th_mint': (5, 1), 'th_sun': (6, 1), 'th_sky': (6, 1), 'th_cream': (7, 1), 'th_lilac': (5, 1), 'th_peach': (6, 1), 'th_white': (5, 1), 'th_tall': (5, 0), 'th_rose': (6, 0),
+        'house0': (6, 0), 'house1': (6, 0), 'house2': (6, 0), 'house3': (6, 0), 'house4': (6, 0), 'house5': (6, 0)}
+
+
 def specs():
     """The new maps as build_area takes them: with their links, their number (the seed) and their grid cell."""
     L = links()
     out = []
     for i, A in enumerate(NEW):
         B = dict(A, idx=len(areas.AREAS) + i, grid=GRID[A['id']], links=L[A['id']])
+        if A['id'] in _wt.QUARTER:                          # the quarters of the port build their own houses (w3_town.QUARTER)
+            k_ = [0]
+
+            def sub(n):
+                if n in OLDW:
+                    k_[0] += 1
+                    return _wt.quarter_house(A['id'], OLDW[n][0], OLDW[n][1], k_[0] * 5 + i)
+                return n
+            B['extras'] = [(e[0], e[1], e[2], [sub(n) for n in e[3]]) + tuple(e[4:]) if e[0] == 'houses' else e for e in A.get('extras', [])]
+            B['items'] = [(sub(it[0]),) + tuple(it[1:]) for it in A.get('items', [])]
+            if A.get('fill'):
+                B['fill'] = [sub(n) for n in A['fill']]
         B.setdefault('sea', [])
         out.append(B)
     return out

@@ -40,7 +40,7 @@ b64 = lambda rows: base64.b64encode(bytes(v for r in rows for v in r)).decode()
 osort = lambda objs: sorted(objs, key=lambda o: (o[0] == 'lamp_glow', o[2], o[1]))      # pools of light last, as in the first export
 # the chimney mouth of every new house in every direction it is built in, from the model itself (m3.anchor)
 import m3 as _m3
-SMOKE = {n: _m3.CHIM[n] for n in sorted(w2_sprites.NAMES) if n in ometa and ometa[n][7] and n in _m3.CHIM}
+SMOKE = {n: _m3.CHIM[n] for n in sorted(_new) if n in ometa and n in _m3.CHIM}
 import world_plan
 LK = world_plan.links()
 WIDE = world_plan.specs()
@@ -103,6 +103,9 @@ for A in areas.AREAS + WIDE:
         maps[M['id']]['grid'] = list(world_plan.GRID[M['id']])
         maps[M['id']]['exits'] = {d: LK[M['id']][d][0] for d in M['exits']}
 import interior, rooms, m3
+import w3_town as _wt
+for _n in _wt.HOUSES:                                # the houses of the port's quarters are homes
+    interior.KIND_OF[_n] = 'home'
 ROOM_NAME = {'bungalow': 'A Bungalow', 'towerroom': 'Tower Room', 'duelroom': 'Trial Dome', 'storage': 'Store Room', 'cave': 'Cave', 'home': 'A House'}
 INSIDE = {'bungalow6': 'commons_room', 'b_rare': 'rare_common_room', 'b_infirmary': 'infirmary_ward', 'b_library': 'card_archive', 'ruin_gate': 'vault_antechamber'}
 pack = lambda M, objs: {'w': M['w'], 'h': M['h'], 'terr': b64(M['terr']), 'deco': base64.b64encode(b''.join(int(v).to_bytes(2, 'little') for r in M['deco'] for v in r)).decode(),

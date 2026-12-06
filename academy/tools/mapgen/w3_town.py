@@ -311,7 +311,52 @@ QUAY = {'N': ['boats', 'tin', 'plank', 'bins', 'gables', 'boats', 'brick'], 'S':
 COUNTRY = {'N': ['lowwall', 'hedge', 'fence', 'rocks', 'white'], 'S': ['fence', 'lowwall', 'hedge', 'white'], 'W': ['hedge', 'lowwall', 'fence', 'rocks'], 'E': ['lowwall', 'fence', 'hedge', 'rocks']}
 
 
+# ───────────── houses of the quarters ─────────────
+# Every quarter of the port builds differently: (name, directions, width in tiles, building3 arguments).
+# Each comes twice: `name` with a door (a house one can enter) and `name`x without (a neighbour's house).
+QUARTER = {
+    'old_lanes': [('ol_narrow', 4, ('cream', 'slate', 'slate', 3), dict(shutter='wood', dormers=True, chimney=True)), ('ol_gable', 4, ('orange', 'tile', 'tile', 3), dict(shutter='leaf')),
+                  ('ol_stone', 5, ('rock', 'slate', 'slate', 2), dict(wtex='stone', chimney=True, shutter='wood')), ('ol_board', 5, ('wood', 'slate', 'slate', 2), dict(wtex='board', lit=True)),
+                  ('ol_brick', 5, ('brick', 'tile', 'tile', 2), dict(wtex='brick', chimney=True, shutter='white')), ('ol_low', 6, ('white', 'thatch', 'thatch', 1), dict(chimney=True, shutter='wood'))],
+    'market': [('mk_arcade', 7, ('cream', 'tile', 'tile', 3), dict(arcade=True, dormers=True, shutter='leaf')), ('mk_loggia', 6, ('yellow', 'slate', 'slate', 2), dict(arcade=True, trim='white')),
+               ('mk_flat', 6, ('white', 'flat', 'cream', 3), dict(trim='gold', awn='blue')), ('mk_bank', 7, ('rock', 'flat', 'slate', 2), dict(wtex='stone', double=True, trim='gold')),
+               ('mk_shop', 5, ('pink', 'tile', 'tile', 2), dict(awn='teal', flowers='white')), ('mk_tall', 5, ('blue', 'slate', 'slate', 3), dict(awn='yellow', dormers=True, chimney=True))],
+    'terraces': [('te_villa', 7, ('white', 'flat', 'cream', 2), dict(shutter='blue', flowers='pink')), ('te_cube', 5, ('white', 'flat', 'cream', 1), dict(shutter='blue', flowers='yellow')),
+                 ('te_tower', 5, ('yellow', 'flat', 'cream', 3), dict(shutter='white')), ('te_hip', 6, ('pink', 'tile', 'tile', 2), dict(hip=True, shutter='white', flowers='white', chimney=True)),
+                 ('te_loggia', 6, ('cream', 'tile', 'tile', 1), dict(hip=True, arcade=True)), ('te_blue', 5, ('teal', 'flat', 'cream', 2), dict(shutter='white', awn='white'))],
+    'church_hill': [('ch_parsonage', 7, ('white', 'slate', 'slate', 2), dict(hip=True, shutter='leaf', chimney=True, dormers=True)), ('ch_cottage', 5, ('rock', 'thatch', 'thatch', 1), dict(wtex='stone', chimney=True)),
+                    ('ch_stone', 6, ('rock', 'slate', 'slate', 2), dict(wtex='stone', shutter='leaf', flowers='pink')), ('ch_alms', 6, ('cream', 'slate', 'slate', 1), dict(arcade=True, hip=True)),
+                    ('ch_brick', 5, ('brick', 'slate', 'slate', 2), dict(wtex='brick', shutter='white', chimney=True))],
+    'shipyard': [('sy_store', 6, ('brick', 'flat', 'slate', 3), dict(wtex='brick', double=True, door_ramp='plank')), ('sy_shed', 7, ('slate', 'slate', 'slate', 1), dict(wtex='board', double=True, door_ramp='plank')),
+                 ('sy_office', 5, ('wood', 'slate', 'slate', 2), dict(wtex='board', chimney=True)), ('sy_loft', 6, ('red', 'slate', 'slate', 2), dict(wtex='board', double=True, door_ramp='plank')),
+                 ('sy_brick', 5, ('brick', 'slate', 'slate', 1), dict(wtex='brick', chimney=True, lit=True))],
+    'fishers_row': [('fr_red', 4, ('red', 'thatch', 'thatch', 1), dict(wtex='board', door_ramp='plank')), ('fr_blue', 4, ('blue', 'slate', 'slate', 1), dict(wtex='board', door_ramp='plank', chimney=True)),
+                    ('fr_teal', 5, ('teal', 'thatch', 'thatch', 1), dict(wtex='board', chimney=True)), ('fr_yellow', 4, ('yellow', 'slate', 'slate', 1), dict(wtex='board', door_ramp='plank')),
+                    ('fr_tar', 5, ('dark', 'slate', 'slate', 1), dict(wtex='board', door_ramp='plank', chimney=True)), ('fr_loft', 5, ('white', 'thatch', 'thatch', 2), dict(wtex='board', shutter='blue'))],
+}
+HOUSES = {n: w for L in QUARTER.values() for n, w, _, _ in L}
+
+
+def quarter_house(quarter, old_w, door, k):
+    """A house of this quarter no wider than the one it replaces (counted through, so neighbours differ)."""
+    c = [n for n, w, _, _ in QUARTER[quarter] if w <= old_w] or [min(QUARTER[quarter], key=lambda q: q[1])[0]]
+    return c[k % len(c)] + ('' if door else 'x')
+
+
 def register(reg0):
+    import m3, b3_buildings as B3
+    spec = [(n, w, a, k) for L in QUARTER.values() for n, w, a, k in L]
+    models = [B3.building3(w, *a, **k) for n, w, a, k in spec]
+    done = B3.render_all(models)
+    for i, (n, w, a, k) in enumerate(spec):
+        M = models[i]
+        M.render = (lambda kk, outline=True, i=i: done[(i, kk)])
+        for nm, door in ((n, True), (n + 'x', False)):
+            def reg(name, im, foot=(1, 1), flat=False, door=False):
+                W3.NAMES.add(name)
+                reg0(name, im, foot, flat=flat, door=door)
+            m3.register8(reg, nm, M, door=door, dirs=(0, 1, 7))
+        del M.render
     for name, im, foot, flat in build():
         W3.NAMES.add(name)
         reg0(name, im, foot, flat=flat)

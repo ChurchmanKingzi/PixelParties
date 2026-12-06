@@ -251,6 +251,9 @@ POOL = {
 }
 
 
+QPOOL = {'ol_': ['elder', 'weaver', 'cook', 'potter', 'musician', 'family', 'carpenter', 'student'], 'mk_': ['collector', 'captain', 'scholar', 'musician', 'elder', 'cook', 'family'],
+         'te_': ['painter', 'gardener', 'captain', 'student', 'collector', 'family', 'musician'], 'ch_': ['scholar', 'elder', 'gardener', 'family', 'hunter', 'weaver'],
+         'sy_': ['carpenter', 'fisher', 'student', 'hermit', 'cook'], 'fr_': ['fisher', 'hermit', 'family', 'weaver', 'fisher', 'potter']}
 # ───────────── floor plans ─────────────
 def l_single(mk, rr):
     R = mk(rr.choice((11, 13, 15)), rr.choice((9, 10, 11))); R.box(); return R, ['main']
@@ -338,11 +341,13 @@ def finish(R, P, hang, sig, rr, nh=4, ns=4, wins=None, mat=True):
 
 def home(name, rid, SM, D, seed):
     rr = random.Random(zlib.crc32(rid.encode()))
+    if name[:3] in QPOOL:                                      # the quarters of the port have their own people
+        POOL[name] = POOL.get(name) or QPOOL[name[:3]]
     pool = POOL.get(name, POOL['town'])
-    n = nth('home:' + ('town' if name not in POOL else name))
+    n = nth('home:' + ('town' if name not in POOL else name[:3] if name[:3] in QPOOL else name))
     ch = pool[n % len(pool)]
     walls, floors, wins, cols, woods, rooms, sig, hang, tools, rich = CH[ch]
-    lays = SMALL if name in ('b_hut', 'b_lodge') or ch == 'hermit' else LAYOUTS
+    lays = SMALL if name in ('b_hut', 'b_lodge') or name[:3] == 'fr_' or ch == 'hermit' else LAYOUTS
     lay = lays[(n * 3 + n // len(pool)) % len(lays)] if name not in POOL else lays[(n * 2 + 1) % len(lays)]
     k = n // len(pool) + rr.randrange(2)
     mat, floor = walls[k % len(walls)], floors[(k + n // 3) % len(floors)]
