@@ -179,6 +179,16 @@ def scaled(A):
     return B
 
 
+_LEG = {}
+
+
+def legacy_built(k, SM, D, places_pub):
+    """A first map as built (kept: the wider island reads the frozen edges from it)."""
+    if k not in _LEG:
+        _LEG[k] = build_area(next(a for a in AREAS if a['id'] == k), SM, D, places_pub)
+    return _LEG[k]
+
+
 def build_area(A0, SM, D, places_pub):
     wide = 'links' in A0                               # a map of the wider island (world_plan.py): explicit exits, real tile coordinates
     idx = A0['idx'] if wide else AREAS.index(A0)
@@ -302,47 +312,65 @@ def build_area(A0, SM, D, places_pub):
     # ── 1. the sea on every edge without a neighbour
     depth = A['sea_depth']
     bt = TI[A.get('beach', 'sand')]
-    # The maps of the wider island share ONE coast noise in world coordinates, so a shoreline runs through from map to
-    # map; where two of them meet with different depths the depth is blended towards the shared edge, and towards a
-    # first-generation map (whose shore is frozen) the bays flatten out.
-    coastfix = None
+    # The maps of the wider island take their shore from ONE picture of the island's water in world coordinates
+    # (w4_water): it runs through from map to map and meets the frozen first maps at exactly their cells.
+    WF = RV = None
+    riv = [[False] * W for _ in range(H)]
     if wide:
-        import world_plan as _wp0
-        _gs = vnoise(4711)[1]
-        gx0, gy0 = A['grid'][0] * 70, A['grid'][1] * 53
-        PERP = {'N': 'WE', 'S': 'WE', 'W': 'NS', 'E': 'NS'}
-        nbs = {}
-        for d_ in 'NSWE':
-            nb_ = _wp0.BY_ID.get(exits.get(d_))
-            nbs[d_] = (nb_.get('sea_d', {}).get, nb_.get('sea_depth', 8), set(nb_.get('sea', ()))) if nb_ else None
-
-        def coastfix(d_, x, y):
-            dd, amp = float(sea_d.get(d_, depth)), 1.0
-            for e_ in PERP[d_]:
-                if e_ in seaS:
-                    continue
-                dist = {'W': x, 'E': W - 1 - x, 'N': y, 'S': H - 1 - y}[e_]
-                t_ = min(1.0, dist / 16.0)
-                if nbs[e_] and d_ in nbs[e_][2]:
-                    nd = float(nbs[e_][0](d_, nbs[e_][1]))
-                    dd = (dd + nd) / 2 + (dd - (dd + nd) / 2) * t_
-                elif exits.get(e_):
-                    amp = min(amp, t_)
-            gx, gy = gx0 + x, gy0 + y
-            n_ = (_gs(gx / 7.0, gy / 7.0) - 0.5) * 5 + (_gs(gx / 23.0 + 91, gy / 23.0) - 0.5) * 9 * amp
-            return dd + n_ * (0.35 + 0.65 * amp)
-    for y in range(H):
+        import w4_water
+        WF = w4_water.field(A['id'], SM, lambda k_: legacy_built(k_, SM, D, places_pub))
+        RV = w4_water.rivers(A['id'])
+        for y in range(H):
+            for x in range(W):
+                f_ = WF['F'][y][x]
+                if f_ < -4:
+                    terr[y][x] = TI['deep']
+                elif f_ < 0:
+                    terr[y][x] = TI['sea']
+                elif WF['cliff'][y][x]:
+                    if f_ < 2.3:
+                        terr[y][x] = TI['rock']
+                elif f_ < WF['beach'][y][x]:
+                    terr[y][x] = bt if (bt != TI['rock'] or s(x / 4.0, y / 4.0) > 0.3) else TI['sand']
+        for (x, y), c_ in RV['cells'].items():             # rivers, gorges, their gravel bars and islands
+            if c_ in 'wd':
+                terr[y][x] = TI['deep'] if c_ == 'd' else TI['sea']
+                keep[y][x] = True
+                riv[y][x] = c_
+            elif c_ == 'i':
+                terr[y][x] = TI['sand']
+                keep[y][x] = True
+            elif c_ == 'r':
+                terr[y][x] = TI['rock']
+                keep[y][x] = True
+            elif terr[y][x] >= 2:
+                terr[y][x] = TI['sand']
+        for x, y in RV['falls']:                           # a step in the stream bed
+            deco[y][x] = D['fall0']
+            block[y][x] = True
+        for d_ in exits:                                   # a plank causeway where the road to the next map crosses a sound
+            if (A['id'], exits[d_]) in w4_water.BRIDGED or (exits[d_], A['id']) in w4_water.BRIDGED:
+                for q_ in (0, 1):
+                    j_ = 0
+                    while j_ < 20:
+                        x, y = {'N': (epos[d_] + q_, j_), 'S': (epos[d_] + q_, H - 1 - j_), 'W': (j_, epos[d_] + q_), 'E': (W - 1 - j_, epos[d_] + q_)}[d_]
+                        if terr[y][x] >= 2 and j_ > 2:
+                            break
+                        terr[y][x] = TI['plank']
+                        keep[y][x] = True
+                        j_ += 1
+    for y in range(H if not wide else 0):
         for x in range(W):
             dsea = 99
             n = (s(x / 7.0, y / 7.0) - 0.5) * 5
             if 'N' in seaS:
-                dsea = min(dsea, y - (coastfix('N', x, y) if coastfix else sea_d.get('N', depth) + n))
+                dsea = min(dsea, y - (sea_d.get('N', depth) + n))
             if 'S' in seaS:
-                dsea = min(dsea, (H - 1 - y) - (coastfix('S', x, y) if coastfix else sea_d.get('S', depth) + n))
+                dsea = min(dsea, (H - 1 - y) - (sea_d.get('S', depth) + n))
             if 'W' in seaS:
-                dsea = min(dsea, x - (coastfix('W', x, y) if coastfix else sea_d.get('W', depth) + n))
+                dsea = min(dsea, x - (sea_d.get('W', depth) + n))
             if 'E' in seaS:
-                dsea = min(dsea, (W - 1 - x) - (coastfix('E', x, y) if coastfix else sea_d.get('E', depth) + n))
+                dsea = min(dsea, (W - 1 - x) - (sea_d.get('E', depth) + n))
             if dsea < -4:
                 terr[y][x] = TI['deep']
             elif dsea < 0:
@@ -468,7 +496,7 @@ def build_area(A0, SM, D, places_pub):
                             terr[y][x] = TI[f[5]]
                         if q <= 1:
                             keep[y][x] = True
-        elif k == 'river':                                 # a stream along a polyline, `hw` cells to each side
+        elif k == 'river' and not wide:                    # a stream along a polyline (the wider island's rivers: w4_water)
             _, pts, hw = f[:3]
             for (ax_, ay_), (bx_, by_) in zip(pts, pts[1:]):
                 n_ = int(max(abs(bx_ - ax_), abs(by_ - ay_)) * 2) + 1
@@ -807,8 +835,22 @@ def build_area(A0, SM, D, places_pub):
     # ── 5. roads: exits and every door, joined by the cheapest tree of paths
     path = [[False] * W for _ in range(H)]
     nodes = []
+    ez = {}                                                # per exit: the edge cells the road leaves through
     for d in exits:
         e = epos[d]
+        ez[d] = list(range(e - 1, e + 4))
+        if wide and any(a_['id'] == exits[d] for a_ in AREAS):   # a frozen neighbour: the road leaves where ITS edge is open
+            LB = legacy_built(exits[d], SM, D, places_pub)
+            oc = {'N': lambda i: (i, H - 1), 'S': lambda i: (i, 0), 'W': lambda i: (W - 1, i), 'E': lambda i: (0, i)}[d]
+            mc = {'N': lambda i: (i, 0), 'S': lambda i: (i, H - 1), 'W': lambda i: (0, i), 'E': lambda i: (W - 1, i)}[d]
+            ok = [i for i in range(max(1, e - 7), min((W if d in 'NS' else H) - 1, e + 10))
+                  if not LB['block'][oc(i)[1]][oc(i)[0]] and LB['terr'][oc(i)[1]][oc(i)[0]] >= 2 and terr[mc(i)[1]][mc(i)[0]] >= 2]
+            if len(ok) >= 2:
+                c0 = min(ok, key=lambda i: abs(i - e - 1))
+                run = [i for i in ok if all(j in ok for j in range(min(i, c0), max(i, c0) + 1))]
+                run.sort(key=lambda i: abs(i - c0))
+                ez[d] = sorted(run[:5])
+                e = ez[d][len(ez[d]) // 2]
         nodes.append({'N': (e, 1), 'S': (e, H - 2), 'W': (1, e), 'E': (W - 2, e)}[d])
     for it in A['items']:
         if SM[it[0]][7] or len(it) > 3 or it[0] in ('gate',):
@@ -835,7 +877,7 @@ def build_area(A0, SM, D, places_pub):
         if block[y][x] and not cliff[y][x]:
             return 60.0
         if terr[y][x] < 2:
-            return 80.0
+            return 14.0 if riv[y][x] == 'w' else 80.0
         c = 0.3 if path[y][x] else 1.0
         if cliff[y][x]:
             c += 30.0 if diag[y][x] or (x > 0 and diag[y - 1][x]) or diag[y - 2][x] else 6.0
@@ -865,14 +907,21 @@ def build_area(A0, SM, D, places_pub):
             cur = came[cur]
             out.append(cur)
         return out
+    bridged = set()
     if nodes:
         done = [nodes[0]]
         rest = nodes[1:]
         while rest:
             best = min(((abs(a[0] - b[0]) + abs(a[1] - b[1]), a, b) for a in done for b in rest), key=lambda t: t[0])
+            bt_ = TI['plaza'] if preroad or th['road'] != 'dirt' else TI['plank'] if h(best[2][0] + 3, best[2][1]) > 0.42 else TI['bank']
             for x, y in astar(best[1], best[2]):
+                wet_ = riv[y][x] == 'w' and terr[y][x] < 2      # the trail meets a river: a bridge, or a ford of wet shingle
                 for dx, dy in (((0, 0), (1, 0), (0, 1), (1, 1), (2, 0), (2, 1), (0, 2), (1, 2), (2, 2)) if th['lamps'] else ((0, 0), (1, 0), (0, 1), (1, 1))):
                     xx, yy = x + dx, y + dy
+                    if wet_ and inb(xx, yy) and riv[yy][xx] == 'w' and terr[yy][xx] < 2 and not block[yy][xx]:
+                        terr[yy][xx] = bt_
+                        keep[yy][xx] = True
+                        bridged.add((xx, yy))
                     if inb(xx, yy) and terr[yy][xx] >= 2 and (not block[yy][xx] or cliff[yy][xx]):
                         path[yy][xx] = True
             done.append(best[2])
@@ -919,13 +968,12 @@ def build_area(A0, SM, D, places_pub):
                 cliff[y][x] = False
                 deco[y][x] = D['stairs_rock']
                 block[y][x] = False
-            elif terr[y][x] not in (TI['plank'], TI['plaza'], TI['cobble']):
+            elif terr[y][x] not in (TI['plank'], TI['plaza'], TI['cobble']) and (x, y) not in bridged:
                 terr[y][x] = road
     for d in exits:                                       # the road runs out through the edge
-        e = epos[d]
-        for k in range(-1, 4):
+        for e_ in ez[d]:
             for j in range(3):
-                x, y = {'N': (e + k, j), 'S': (e + k, H - 1 - j), 'W': (j, e + k), 'E': (W - 1 - j, e + k)}[d]
+                x, y = {'N': (e_, j), 'S': (e_, H - 1 - j), 'W': (j, e_), 'E': (W - 1 - j, e_)}[d]
                 if inb(x, y) and terr[y][x] >= 2:
                     if terr[y][x] not in (TI['plank'], TI['plaza'], TI['cobble']):
                         terr[y][x] = road
@@ -943,6 +991,21 @@ def build_area(A0, SM, D, places_pub):
                 shore.append((x, y, TI['bank'] if t_ in (TI['rock'], TI['ash'], TI['cobble']) or theme in ('ash', 'coast') else TI['sand']))
     for x, y, t_ in shore:
         terr[y][x] = t_
+    if WF:                                                # along the water: reeds and stones on the river banks, rocks off the shore, boulders under the cliffs
+        for n_, x, y in RV['objs']:
+            if inb(x, y) and fits(n_, x, y) and not path[y][x]:
+                put(n_, x, y, blockit=not SM[n_][6])
+        jx_ = A['_jetty'][0] if '_jetty' in A else None
+        for y in range(1, H - 1):
+            for x in range(1, W - 1):
+                f_ = WF['F'][y][x]
+                hv = w4_water.hash2(A['grid'][0] * W + x, A['grid'][1] * H + y)
+                if -6.5 < f_ < -2.2 and hv < 0.016 and terr[y][x] < 2 and not keep[y][x] and not riv[y][x] and (jx_ is None or abs(x - jx_) > 16):
+                    terr[y][x] = TI['rock']
+                    block[y][x] = keep[y][x] = True
+                    objs.append((('rock_big', 'rock2', 'rock3', 'basalt')[int(hv * 4000) % 4], x * 16 + 8, y * 16 + 16))
+                elif WF['cliff'][y][x] and 0 <= f_ < 2.3 and hv < 0.4 and not path[y][x] and fits('rock', x, y):
+                    put(('rock_big', 'rock2', 'rock', 'rock3', 'rock_moss')[int(hv * 5000) % 5], x, y)
     # ── 5c. outcrops: raised ground with rock walls on all eight sides, in dead corners away from the trails
     rr = random.Random(idx * 131 + 7)
     nm = {'ash': 7, 'coast': 5, 'jungle': 4, 'grove': 3}.get(theme, 2)
@@ -986,21 +1049,35 @@ def build_area(A0, SM, D, places_pub):
     #   'open'   nothing: street, square and meadow run on into the next map (both maps are open there)
     #   'city'   one row of walls, gates, fences, barriers, parked cars, bins, laid-up boats (w3_town.RIM), in stretches
     #   'country' a thin wood with dry-stone walls, fences and hedges in its gaps
-    rimof, rimline = {}, {}
+    rimof, rimline, rimplan, rimback = {}, {}, {}, []
     if wide:
         import world_plan as _wp
+        import w3_town as _wt
+        import w4_edges as _we
         OPENISH = ('town', 'quay', 'pasture', 'lane', 'park')
         rawt = A0.get('theme')
         for d_ in 'NSWE':
-            if d_ in seaS:
+            if d_ in seaS and d_ not in exits:
                 continue
             r_ = A0.get('rim', {}).get(d_, 0)
             if r_ == 0:
                 nb_ = _wp.BY_ID.get(exits.get(d_))
                 r_ = None
-                if rawt in OPENISH:
+                if exits.get(d_) and not nb_:
+                    r_ = 'old'                             # a frozen map closes its side with trees: the same belt on this side
+                elif rawt in OPENISH:
                     r_ = 'open' if nb_ and nb_['theme'] in OPENISH and (rawt in ('town', 'quay') or nb_['theme'] in ('town', 'quay')) else ('city' if rawt in ('town', 'quay') else 'country' if rawt != 'park' else None)
             rimof[d_] = r_
+            # the edge in stretches of 4 to 10 cells, each in one style and set back 0 to 2 cells; both maps of an edge cut
+            # the same stretches (the seed is the pair), each builds them from its own kind of pieces
+            nb_ = exits.get(d_) or 'sea'
+            rs_ = random.Random(sum(ord(c_) * (i_ + 3) for i_, c_ in enumerate(min(A['id'], nb_) + '|' + max(A['id'], nb_))) + (1 if d_ in 'NS' else 2))
+            lst_ = ['open'] if r_ == 'open' else ['woods'] if r_ == 'old' else (_wt.QUAY if rawt == 'quay' else _wt.CITY)[d_] if r_ == 'city' else _we.COUNTRY if r_ == 'country' else _we.ASH if theme == 'ash' else _we.ROCKY if theme == 'coast' else _we.WILD
+            arr_ = []
+            while len(arr_) < W:
+                n_, k_, dp_ = rs_.randint(4, 10), rs_.randrange(1000), rs_.choice((0, 0, 1, 1, 2))
+                arr_ += [(lst_[k_ % len(lst_)], 0 if r_ == 'city' else dp_, len(arr_))] * n_
+            rimplan[d_] = arr_
     for y in range(H):
         for x in range(W):
             if terr[y][x] < 2 or keep[y][x] or path[y][x]:
@@ -1008,18 +1085,23 @@ def build_area(A0, SM, D, places_pub):
             dists = [(x if 'W' not in seaS else 99, 'W'), ((W - 1 - x) if 'E' not in seaS else 99, 'E'), (y if 'N' not in seaS else 99, 'N'), ((H - 1 - y) if 'S' not in seaS else 99, 'S')]
             edge, side = min(dists)
             rim = rimof.get(side)
-            if rim in ('city', 'country') and edge == 0 and not (rim == 'country' and dpk[y][x] <= 1):
-                rimline[(x, y)] = side
+            st_ = rimplan[side][x if side in 'NS' else y] if side in rimplan else ('woods', 0, 0)
+            built_ = st_[0] not in ('woods', 'open')
+            if built_ and edge <= st_[1] and not (rim != 'city' and dpk[y][x] <= 1):
+                if edge == st_[1]:
+                    rimline[(x, y)] = side
+                else:
+                    rimback.append((x, y, st_[0]))
             if dpk[y][x] <= 1:
                 continue
             n1 = s(x / 6.0 + 20, y / 6.0)
             n2 = s(x / 13.0, y / 13.0 + 20)
-            f = edge < (2 + 4.5 * n1 + 4.5 * n2 if wild or rocky else 1.5 + 3 * n1 + 3 * n2) * A0.get('edge', 1) * (0.45 if rim == 'country' else 1)
-            if rim in ('open', 'city'):
+            f = edge < (2 + 4.5 * n1 + 4.5 * n2 if wild or rocky else 1.5 + 3 * n1 + 3 * n2) * (max(0.8, A0.get('edge', 1)) if rim == 'old' else A0.get('edge', 1)) * (0.45 if rim == 'country' and st_[0] != 'woods' else 1)
+            if rim in ('open', 'city') or (built_ and edge <= st_[1] + 1):
                 f = False
-            if wild and terr[y][x] == base and dpk[y][x] > 3 + 3.5 * n1 + (2 if theme == 'grove' else 0):
+            if wild and terr[y][x] == base and dpk[y][x] > 3 + 3.5 * n1 + (2 if theme == 'grove' else 0) and not (built_ and edge <= st_[1]):
                 f = True
-            if theme == 'ash' and terr[y][x] == base and dpk[y][x] > 6 + 4 * n1 and n2 > 0.45:
+            if theme == 'ash' and terr[y][x] == base and dpk[y][x] > 6 + 4 * n1 and n2 > 0.45 and not (built_ and edge <= st_[1]):
                 f = True
             forest[y][x] = f
     for y in range(H):
@@ -1038,32 +1120,45 @@ def build_area(A0, SM, D, places_pub):
                 if h(x + 9, y) > 0.88:
                     name = 'bigtree1' if wild else 'bigtree0'
                 objs.append((name, x * 16 + 8 + int(h(x + 3, y) * 8) - 4, y * 16 + 16 - int(h(x, y + 3) * 6)))
-    # the rim: stretches of 4 to 9 cells, each in one style
+    # the rim: every stretch in its style; on a west or east edge the pieces are the ones drawn running up the screen
     if rimline:
-        import w3_town as _wt
-        rr_ = random.Random(idx * 131 + 7)
         for side in 'NSWE':
-            cells_ = sorted((c for c, sd in rimline.items() if sd == side and not forest[c[1]][c[0]]), key=lambda c: (c[0] if side in 'NS' else c[1]))
-            styles = (_wt.COUNTRY if rimof.get(side) == 'country' else _wt.QUAY if A0.get('theme') == 'quay' else _wt.CITY)[side]
-            i, k_ = 0, rr_.randrange(len(styles))
+            flat_ = side in 'NS'
+            cells_ = sorted((c for c, sd in rimline.items() if sd == side and not forest[c[1]][c[0]]), key=lambda c: (c[0], c[1]) if flat_ else (c[1], c[0]))
+            pieces = dict(_wt.RIM, **_we.FLAT) if flat_ else _we.SIDE
+            i = 0
             while i < len(cells_):
-                st_ = _wt.RIM[styles[k_ % len(styles)]]
-                k_ += 1
-                n_ = rr_.randint(4, 9)
-                j = 0
-                while j < n_ and i < len(cells_):
-                    cx_, cy_ = cells_[i]
-                    name = st_[j % len(st_)]
-                    fw_ = max(1, SM[name][4]) if name in SM else 1
-                    run_ = all(i + q < len(cells_) and cells_[i + q] == (cx_ + q, cy_) for q in range(fw_))
-                    if name not in SM or (fw_ > 1 and (side in 'WE' or not run_)):
-                        name, fw_ = st_[0] if st_[0] in SM and SM[st_[0]][4] <= 1 else 'hedge', 1
-                    objs.append((name, cx_ * 16 + 8 * fw_, cy_ * 16 + 16))
-                    for q in range(fw_):
-                        block[cy_][cx_ + q] = True
-                        keep[cy_][cx_ + q] = True
-                    i += fw_
-                    j += 1
+                cx_, cy_ = cells_[i]
+                st_, dp_, s0_ = rimplan[side][cx_ if flat_ else cy_]
+                pcs = [n_ for n_ in pieces.get(st_, ()) if n_ in SM] or ['hedge']
+                name = pcs[((cx_ if flat_ else cy_) - s0_) % len(pcs)]
+                fw_ = max(1, SM[name][4 if flat_ else 5])
+                if fw_ > 1 and not all(i + q < len(cells_) and cells_[i + q] == ((cx_ + q, cy_) if flat_ else (cx_, cy_ + q)) for q in range(fw_)):
+                    name = next((n_ for n_ in pcs if max(1, SM[n_][4 if flat_ else 5]) == 1), 'hedge')
+                    fw_ = 1
+                if st_ in ('field', 'crack'):
+                    terr[cy_][cx_] = TI['dirt'] if st_ == 'field' else TI['rock']
+                objs.append((name, cx_ * 16 + 8 * fw_, cy_ * 16 + 16) if flat_ else (name, cx_ * 16 + 8, (cy_ + fw_ - 1) * 16 + 16))
+                for q in range(fw_):
+                    xx, yy = (cx_ + q, cy_) if flat_ else (cx_, cy_ + q)
+                    block[yy][xx] = True
+                    keep[yy][xx] = True
+                i += fw_
+        for x, y, st_ in rimback:                          # the ground between the pieces and the edge
+            if forest[y][x] or block[y][x]:
+                continue
+            block[y][x] = keep[y][x] = True
+            if st_ == 'field':
+                terr[y][x] = TI['dirt']
+                objs.append(('crop_corn' if 'crop_corn' in SM else 'bush', x * 16 + 8, y * 16 + 16))
+            elif st_ in ('crack', 'scree', 'rocks'):
+                if h(x + 5, y) > 0.35:
+                    objs.append((('rock', 'rock2', 'rock_big', 'rock3')[int(h(x, y + 9) * 4) % 4], x * 16 + 8, y * 16 + 16))
+            else:
+                if terr[y][x] in (TI['grass'], TI['dirt']):
+                    terr[y][x] = TI['shade']
+                if (x + y) % 2 == 0 or h(x, y + 2) > 0.6:
+                    objs.append((('bush', 'tallgrass', 'bush_f', 'fern', 'bush')[int(h(x + 1, y) * 5) % 5], x * 16 + 8, y * 16 + 16))
     # ── 7. lamps and benches along the roads of the built-up areas
     if th['lamps']:
         n = 0
@@ -1084,6 +1179,9 @@ def build_area(A0, SM, D, places_pub):
                     put(name, x, y)
                     if wide and SM[name][7]:
                         auto_doors.append((name, x, y))
+                        dc_ = door_of(name, x, y)
+                        if inb(dc_[0], dc_[1]):               # nothing may be put down in front of the door
+                            keep[dc_[1]][dc_[0]] = True
                     if fits('planter_pink', x - 4, y + 1):
                         yard = ('planter_pink', 'barrel', 'planter_yellow', 'crate')
                         if wide and 'st_tub_red' in SM:          # what stands by a front door differs from house to house
@@ -1187,7 +1285,7 @@ def build_area(A0, SM, D, places_pub):
                 wet = []
                 for yy in range(cy - r, cy + r + 1):
                     for xx in range(cx - r, cx + r + 1):
-                        if is_open(xx, yy) and ((xx - cx) / wr) ** 2 + ((yy - cy) / (wr * 0.7)) ** 2 <= 1 + (s(xx / 2.0, yy / 2.0) - 0.5) * 0.5:
+                        if is_open(xx, yy) and ((xx - cx) / wr) ** 2 + ((yy - cy) / (wr * 0.7)) ** 2 <= 1 + (s(xx / 2.0, yy / 2.0) - 0.5) * 0.5 and (not wide or (2 <= xx < W - 2 and 2 <= yy < H - 2)):
                             wet.append((xx, yy))
                 for xx, yy in wet:
                     terr[yy][xx] = TI['sea']
@@ -1261,7 +1359,7 @@ def build_area(A0, SM, D, places_pub):
                 place(name, *around(k + 1, r * 0.85 * math.sqrt(rn(k + 80) + 0.1)))
             if not ash and r >= 3:
                 for xx, yy in ((cx + 2, cy + 2), (cx + 3, cy + 2)):
-                    if is_open(xx, yy):
+                    if is_open(xx, yy) and (not wide or (2 <= xx < W - 2 and 2 <= yy < H - 2)):   # no water ends at an edge
                         terr[yy][xx] = TI['sea']
                         keep[yy][xx] = True
         for yy in range(cy - r, cy + r + 1):

@@ -32,9 +32,9 @@ if len(sys.argv) > 3:                                      # optional: the walki
     hero.paste(src, (0, 0)); hero.paste(src, (18, 1))
     hero.save(os.path.join(out, 'hero.png'))
 # sprite numbers stay stable: the first-generation names in their old order (lamp_glow came last), new sprites after them
-import w2_sprites, w3_interior
-_new = w2_sprites.NAMES | w3_interior.NAMES
-names = sorted(n for n in ometa if n != 'lamp_glow' and n not in _new) + ['lamp_glow'] + sorted(n for n in ometa if n in w2_sprites.NAMES) + sorted(n for n in ometa if n in w3_interior.NAMES)
+import w2_sprites, w3_interior, w4_edges
+_new = w2_sprites.NAMES | w3_interior.NAMES | w4_edges.NAMES
+names = sorted(n for n in ometa if n != 'lamp_glow' and n not in _new) + ['lamp_glow'] + sorted(n for n in ometa if n in w2_sprites.NAMES) + sorted(n for n in ometa if n in w3_interior.NAMES) + sorted(n for n in ometa if n in w4_edges.NAMES)
 ni = {n: i for i, n in enumerate(names)}
 b64 = lambda rows: base64.b64encode(bytes(v for r in rows for v in r)).decode()
 osort = lambda objs: sorted(objs, key=lambda o: (o[0] == 'lamp_glow', o[2], o[1]))      # pools of light last, as in the first export
@@ -47,7 +47,7 @@ WIDE = world_plan.specs()
 BUILT = {}
 def built(A):
     if A['id'] not in BUILT:
-        BUILT[A['id']] = areas.build_area(A, ometa, meta['deco'], PP)
+        BUILT[A['id']] = areas.build_area(A, ometa, meta['deco'], PP) if 'links' in A else areas.legacy_built(A['id'], ometa, meta['deco'], PP)
     return BUILT[A['id']]
 SPOT_TEXT = [('fountain', 'rim of the fountain'), ('statue', 'foot of the statue'), ('well', 'the well'), ('notice', 'notice board'), ('bonfire', 'fire ring'),
              ('duel_table', 'open-air duel table'), ('bench', 'bench'), ('tent', 'tent'), ('boat', 'boat pulled up on the shore'), ('log', 'fallen log'), ('stump', 'tree stump')]
@@ -85,6 +85,10 @@ def auto_spots(M):
             out.append({'id': '%s_%d' % (key, 1 + sum(1 for o in out if o['id'].startswith(key + '_'))), 'x': x, 'y': y, 'text': txt})
     return out
 maps = {}
+for A in areas.AREAS + WIDE:
+    built(A)
+import w4_water                                          # both sides of every edge open the same cells (the first maps stay as they are)
+print('edges:', w4_water.seal(BUILT, ometa, set(a['id'] for a in areas.AREAS), meta['terrains']))
 for A in areas.AREAS + WIDE:
     M = built(A)
     objs = osort(M['objs'])
