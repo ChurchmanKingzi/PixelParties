@@ -5850,5 +5850,13 @@
 "You! Help!": {
 "id": "You_Help",
 "kind": "a"
+},
+"Disease Fairy Leprochaun": {
+"id": "Disease_Fairy_Leprochaun",
+"kind": "a"
+},
+"Leprochaun Token": {
+"id": "Leprochaun_Token",
+"kind": "a"
 }
 }

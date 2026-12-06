@@ -3074,7 +3074,7 @@
 },
 "Disease Fairy Leprochaun": {
 "name": "Seuchenfee Leprochaun",
-"effect": "Zu Beginn jedes deiner Züge platzierst du, wenn möglich, 1 Leprochaun-Token in eine freie Unterstützungszone jedes Helden, den du kontrollierst."
+"effect": "Zu Beginn jedes deiner Züge platzierst du, wenn möglich, 1 Leprochaun-Token in eine freie Unterstützungszone jedes Helden, den du kontrollierst. Leprochaun-Tokens sind Kreaturen mit Stufe 1, 50 LP und diesem Effekt: \"Wenn diese Kreatur besiegt wird, füge allen Zielen auf dem Spielfeld 1 Giftstapel zu.\""
 },
 "Disgruntled Forest Warden": {
 "name": "Verärgerter Waldwächter",
@@ -4054,7 +4054,7 @@
 },
 "Leprochaun Token": {
 "name": "Leprochaun-Token",
-"effect": "Am Ende jedes deiner Züge fügst du dem zugehörigen Helden 50 Schaden zu. Wenn diese Kreatur besiegt wird, füge dem zugehörigen Helden 50 Schaden zu."
+"effect": "Wenn diese Kreatur besiegt wird, füge allen Zielen auf dem Spielfeld 1 Giftstapel zu."
 },
 "Lesson in the Arts": {
 "name": "Lektion in den Künsten",
