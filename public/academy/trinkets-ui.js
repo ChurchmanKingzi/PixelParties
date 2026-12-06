@@ -28,7 +28,8 @@
     let r = ''; BAG.forEach((row, y) => { let x = 0; while (x < row.length) { const c = row[x]; if (!BCOL[c]) { x++; continue; } let n = 1; while (row[x + n] === c) n++; r += '<rect x="' + x + '" y="' + y + '" width="' + n + '" height="1" style="fill:' + BCOL[c] + '"/>'; x += n; } });
     return '<svg class="ppx" viewBox="0 0 10 10" width="20" height="20" shape-rendering="crispEdges" aria-hidden="true">' + r + '</svg>';
   }
-  const sprOf = (name) => { try { const x = P().byName && P().byName(name), r = x && (x.px || x.icon); return r ? svgOf(r, 2) : ''; } catch (e) { return ''; } };
+  const sprOf = (name) => { try { let x = P().byName && P().byName(name); if (!(x && (x.px || x.icon)) && window.PPCards && window.PPCards.isPack && window.PPCards.isPack(name)) x = P().byName('Booster Pack');   // Set-Booster und Ability Pack: Bild des Booster Packs
+    const r = x && (x.px || x.icon); return r ? svgOf(r, 2) : ''; } catch (e) { return ''; } };
   const castName = (id) => { try { return (typeof shownName === 'function' ? shownName(id) : null) || (W.cast[id] && W.cast[id].name) || id; } catch (e) { return id; } };
   const placeName = (id) => { const p = (window.PaMapPlaces || {})[id]; return (p && p.name) || String(id).replace(/_/g, ' '); };
   const knows = (key) => !!(S && S.know && S.know.r && S.know.r[key] != null);

@@ -6,7 +6,7 @@
 //   Nell: Fährgeld-Dose (ab Zuneigung 5), Rowan kann etwas dazulegen.
 //   Leo/Luz: Süßes von Bram gegen Gerüchte; danach (Zuneigung 3) das Geheimnis ihres Vaters.
 //   Augustin und Kalloway-Schwestern (94-town-c.js) und Greta: Foto von Constances Turniersieg („Tournament Photograph“) → Tafel im Rathaus.
-//   Ezekiel: Papier und Kohle, drei Abriebe an drei Tagen („Gravestone Rubbing“) → der Name auf dem Stein „a sailor“.
+//   Ezekiel: drei Partien an der Kirchhofmauer an drei Tagen (statt Abrieben, Spielgestalter 6.12.2026) → der Name auf dem Stein „a sailor“.
 //   Juno: schwarzer Kaffee von Inês („Coffee“) → Wette mit Dex (Geheimnis, ab Zuneigung 4); Tinkas Skizze → Freitagspreis (t8_juno_sleeves).
 //   Ola: Wunschlieder (1 SC), Hustenbonbons von Dr. Aydın; Geheimnis (Zuneigung 4) → Gitarre beim Proprietor zurückkaufen → ihr geben.
 (function (world, scene) {
@@ -460,24 +460,30 @@ TALK("ezekiel", {
     TOPIC("ez_sailor", "\"Which is the oldest stone?\"", [
       N("He leads you to the corner by the wall. A slab worn almost smooth. All it says, deep-cut: A SAILOR. And a date, two hundred years gone."),
       E("\"No name. The sea gave him back and the town did not know him.\" A pause. \"Or so the town believes.\""),
-      E("\"Rubbings, child. Paper and charcoal. Bring me three, from three different stones, three different days, and I will tell you a name. The stones like to be remembered.\""),
-      GET("Charcoal and Paper"), { flag: "t8_ez_charcoal" }, LEARN("ezekiel_4"),
-      NOTE("ezekiel", "Will tell you the name on the 'a sailor' stone if you bring him three gravestone rubbings from three different days.")]),
-    TOPIC("ez_rub", "Kneel by a stone with paper and charcoal.", [
+      E("\"A bargain, then. A game at the churchyard wall, one a day and no more. The stones like to watch a game played slowly. Win or lose, afterward I tell you who was watching.\""),
+      E("\"Three games, on three different days, and I will tell you a name.\""),
+      { flag: "t8_ez_charcoal" }, LEARN("ezekiel_4"),
+      NOTE("ezekiel", "Will tell you the name on the 'a sailor' stone after three games with him at the churchyard wall, on three different days.")]),
+    // Spielgestalter 6.12.2026: kein Abrieb-Sammeln, Miniquests mit Bezug zu Pixel Parties. Drei Partien an der Mauer, je Tag eine;
+    // nach jeder erzählt Ezekiel von einem der „Zuschauer“ (STONES). t8_ez_charcoal/t8_rubbings/t8_rub_day bleiben als Namen (Spielstände).
+    TOPIC("ez_rub", "\"A game at the wall, Mr. Marsh?\"", [
       { run: (s) => { s.vars = s.vars || {}; s.vars.t8_rub_day = s.day; } },
-      N((s) => "You press the paper flat and rub the charcoal over it, slowly. Letters rise out of the black: " + STONES[Math.min(RUBBED(s), 2)] + "."),
-      E("\"Gently. They like gently.\""),
-      GET("Gravestone Rubbing"), { run: (s) => { s.vars.t8_rubbings = RUBBED(s) + 1; } },
-      E((s) => RUBBED(s) >= 3 ? "\"Three. Three days, three neighbors remembered.\" He holds his lantern up to your face. \"Come, then.\"" : "\"Another day, another stone. The dead are not in a hurry. Nor should you be.\"")],
+      N("He clears the moss from the flat top of the churchyard wall with his sleeve and sets his lantern at the end of it, where a third player would sit."),
+      { duel: "t8_ez_wall", opponent: "ezekiel", opponentName: "Ezekiel Marsh", mustWin: false,
+        onWin: [E("\"Well played. They saw that.\" He nods toward the stones, not at all joking.")],
+        onLose: [E("\"Slowly is not the same as badly. You only hurried twice.\"")] },
+      N((s) => "He gathers the cards and tips his lantern toward one stone: " + STONES[Math.min(RUBBED(s), 2)] + "."),
+      E((s) => ["\"Agnes kept the lamp lit forty years. She would have played the long game. She'd have liked yours.\"", "\"The brothers argued over every card, my father said. Three under one stone. They are still arguing.\"", "\"Jonah mended nets on this wall. He used to say a knot is only a card you play with string.\""][Math.min(RUBBED(s), 2)]),
+      { run: (s) => { s.vars.t8_rubbings = RUBBED(s) + 1; } },
+      E((s) => RUBBED(s) >= 3 ? "\"Three games. Three days. Three neighbors who watched.\" He holds his lantern up to your face. \"Come, then.\"" : "\"Another day, another game. The dead are not in a hurry. Nor should you be.\"")],
       { repeat: true, noEcho: true, time: 20, when: (s) => !!s.flags.t8_ez_charcoal && RUBBED(s) < 3 && (s.vars || {}).t8_rub_day !== s.day }),
-    TOPIC("ez_secret", "Hand him the three rubbings.", [
-      TAKE("Gravestone Rubbing", 3),
-      N("He spreads them on the wall, one, two, three, and looks at them for a long time by the light of his lantern."),
-      E("\"Agnes. The brothers. Jonah.\" He nods to each, as if they'd come in. \"Good. You held the paper still.\""),
+    TOPIC("ez_secret", "\"You promised me a name.\"", [
+      N("He walks you to the corner by the wall and holds the lantern low over the smooth slab, for a long time."),
+      E("\"Agnes. The brothers. Jonah.\" He nods to each stone, as if they had come in. \"Good. You played slowly enough for them to follow.\""),
       E("\"The sailor's name was Elias Dunmore. Of the brig Kittiwake, lost on the reef in a winter storm. The town buried him as nobody because the town was ashamed. The Kittiwake's lamps were burning. Somebody on this island put out the light on the point.\""),
       E("\"I found the logbook in the church loft fifty years ago. I have told four people. You are the fifth.\" He snuffs his lantern, then lights it again. \"Elias is very grateful. He is also very quiet about it.\""),
-      LEARN("ezekiel_x_sailor_name"), { flag: "t8_ez_secret" }, AFF("ezekiel", 4, "Brought him three rubbings"), { card: "Salute to the Fallen", rarity: "uncommon", from: "ezekiel" },
-      NOTE("ezekiel", "Told you the name on the 'a sailor' stone: Elias Dunmore of the brig Kittiwake. The light on the point was put out the night he drowned.")], { when: (s) => RUBBED(s) >= 3 && HAS("Gravestone Rubbing", 3)(s), noEcho: true }),
+      LEARN("ezekiel_x_sailor_name"), { flag: "t8_ez_secret" }, AFF("ezekiel", 4, "Played three games for the sailor's name"), { card: "Salute to the Fallen", rarity: "uncommon", from: "ezekiel" },
+      NOTE("ezekiel", "Told you the name on the 'a sailor' stone: Elias Dunmore of the brig Kittiwake. The light on the point was put out the night he drowned.")], { when: (s) => RUBBED(s) >= 3 && !s.flags.t8_ez_secret, noEcho: true }),
     TOPIC("ez_piano", "\"I heard piano music from the church last night.\"", [
       E("\"Did you.\" He polishes his lantern glass. \"The church is very old. It makes many sounds at night.\""),
       E("\"Some of them are in tune.\" That is all he will say. But he leaves the side door's key on the ring where you can see it."),

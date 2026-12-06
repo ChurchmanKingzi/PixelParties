@@ -49519,9 +49519,9 @@
   "ezekiel_4": {
    "who": "ezekiel",
    "cat": "trait",
-   "text": "He collects gravestone rubbings and will trade for them.",
+   "text": "He plays slow games on the churchyard wall and says the stones like to watch.",
    "deep": false,
-   "how": "Bring a rubbing.",
+   "how": "Ask about the oldest stone.",
    "sources": []
   },
   "ezekiel_5": {
@@ -49583,7 +49583,7 @@
   "ezekiel_secret": {
    "who": "ezekiel",
    "cat": "secret",
-   "text": "He knows the name on the 'a sailor' stone and will say it only to someone who brings him three rubbings.",
+   "text": "He knows the name on the 'a sailor' stone and will say it only to someone who plays him three games at the churchyard wall, on three different days.",
    "deep": true,
    "how": "",
    "sources": []

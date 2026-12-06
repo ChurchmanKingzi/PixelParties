@@ -33632,8 +33632,8 @@
      },
      {
       "id": "ezekiel_4",
-      "text": "He collects gravestone rubbings and will trade for them.",
-      "how": "Bring a rubbing."
+      "text": "He plays slow games on the churchyard wall and says the stones like to watch.",
+      "how": "Ask about the oldest stone."
      },
      {
       "id": "ezekiel_5",
@@ -33641,7 +33641,7 @@
       "how": "Night, by the church."
      }
     ],
-    "secret": "He knows the name on the 'a sailor' stone and will say it only to someone who brings him three rubbings.",
+    "secret": "He knows the name on the 'a sailor' stone and will say it only to someone who plays him three games at the churchyard wall, on three different days.",
     "likes": [
      "Fiona, at once",
      "Rain",
@@ -33655,7 +33655,7 @@
     "gifts": [
      "Charcoal",
      "Candles",
-     "A gravestone rubbing"
+     "A pressed flower"
     ],
     "duel": {
      "skill": 3,
