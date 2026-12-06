@@ -8,7 +8,7 @@
 // der Figur über voice). Am ersten Abend (Tag 26) sitzen laut Bibel Nathan, Inya, Tomi, Kenji und drei Stadtleute am Tisch.
 // Entscheidungen, die die Bibel offenlässt (Entwurf des Spielgestalters steht aus): 3 Booster wie in der Bibel (48 Picks), Eintritt in
 // SC (Spielgestalter: 150, weil alle 48 Picks bleiben), alle Picks gehen in die Sammlung, Hausregel „Hero box“ (unter 3 Starthelden füllt
-// Dex mit zufälligen, als Startheld erlaubten Heroes auf; sie sind nur geliehen), ein Pod.
+// Dex mit zufälligen, als Startheld erlaubten Heroes auf, ohne Tri Fecta; sie sind nur geliehen), ein Pod.
 // Feste Szenen (55b-friday-draft.js): fd_sign vor der ersten Anmeldung an Tag 26, fd_rail/fd_rail_any (zusehen statt spielen), fd_walk
 // (Heimweg mit Nathan nach dem ersten Abend). An Tag 26 verliert Nathan gegen Inya und Hob und gewinnt höchstens eine Runde (Bibel).
 // Spielstand: S.fnd = { cur (laufender Abend), history: [{ day, record, prize }], seen: { deckId: Tag }, last: { Figur: deckId }, titles }.
@@ -345,11 +345,23 @@
     draw({ say: [id, line(id, won)] });
   }
 
-  // ── Preise (bei 150 SC Eintritt): 3–0 vier Booster + 50 SC, 2–1 zwei Booster + 15 SC, 1–2 ein Booster, 0–3 20 SC und ein Griff in Dex' Kiste ──
-  const PRIZES = '3–0: four Booster Packs and 50 SC · 2–1: two Booster Packs and 15 SC · 1–2: one Booster Pack · 0–3: 20 SC and a card from the junk box';
-  function finish(dropped) {
+  // ── Preise (bei 150 SC Eintritt): 3–0 vier Booster + 50 SC, 2–1 zwei Booster + 15 SC, 1–2 ein Booster, 0–3 20 SC und ein Griff in Dex' Kiste.
+  // Dazu (Spielgestalter): eine Karte aus Rowans aktuellem Haupt-Deck (S.deck.main) in besonderer Rarity — 3–0 Stained Rare, 2–1 Spectral,
+  // 1–2 Storm Rare. Stained/Storm nur für Karten mit Motiv-Maske (wie überall); hat das Deck keine, eine Karte des Cubes mit Maske.
+  const PRIZES = '3–0: four Booster Packs, 50 SC and a Stained Rare card from your deck · 2–1: two Booster Packs, 15 SC and a Spectral card from your deck · 1–2: one Booster Pack and a Storm Rare card from your deck · 0–3: 20 SC and a card from the junk box';
+  const DECK_PRIZE = { 3: 'stained', 2: 'spectral', 1: 'storm' };
+  async function deckPrize(cur, wins, dropped) {
+    const rar = !dropped && DECK_PRIZE[wins]; if (!rar) return null;
+    let mask = () => true; if (rar !== 'spectral' && C().maskFn) { try { mask = await C().maskFn(); } catch (e) {} }
+    const r = rng(cur.day + ':deckprize');
+    const main = Object.keys((S.deck && S.deck.main) || {}).filter(n => (S.deck.main[n] || 0) > 0 && mask(n)).sort();
+    const pool = main.length ? main : (FD().cubes[cur.cube] || []).filter(n => !isHero(n) && mask(n));
+    return pool.length ? { name: shuffle(pool, r)[0], rar } : null;
+  }
+  async function finish(dropped) {
     const cur = st().cur; if (!cur) return;
     const me = cur.seats.indexOf('rowan'), wins = cur.results.filter(x => x.won).length, rec = wins + '–' + (cur.results.length - wins);
+    const bonus = await deckPrize(cur, wins, dropped);
     let prize = '';
     mutate(s => {
       const F = st(), items = s.items = s.items || {}, pk = () => (C().packItem && C().packFor) ? C().packItem(C().packFor('dex')) : 'Booster Pack';
@@ -361,6 +373,13 @@
         const r = rng(cur.day + ':junk'), c = shuffle((FD().cubes[cur.cube] || []).filter(n => !isHero(n)), r)[0];
         s.coins += 20; prize = '20 SC';
         if (c) { s.owned = s.owned || {}; addRar(s.owned, c, 'uncommon'); prize = '20 SC and one Uncommon ' + c + ' out of the junk box'; }
+      }
+      if (bonus) {
+        s.owned = s.owned || {}; addRar(s.owned, bonus.name, bonus.rar);
+        s.collection = s.collection || {}; s.collection[bonus.name] = (s.collection[bonus.name] || 0) + 1;
+        const lab = (C().LABEL || {})[bonus.rar] || ({ stained: 'Stained Rare', spectral: 'Spectral', storm: 'Storm Rare' })[bonus.rar];
+        prize += ', and ' + (/^[AEIOU]/.test(lab) ? 'an ' : 'a ') + lab + ' ' + bonus.name + ' for your own deck';
+        cur.bonus = bonus;
       }
       F.history.push({ day: cur.day, record: rec, prize: prize || null, dropped: dropped || undefined, top: cur.rec[me] === Math.max(...cur.rec) || undefined });
       s.flags['fnd_played_' + cur.day] = true;
@@ -519,10 +538,12 @@
     if (last) h += talk(last.opp, line(last.opp, last.won));
     if (cur.rec) h += standings(cur);
     h += cur.prize ? talk('dex', 'Here: ' + cur.prize + '.' + (cur.prize.indexOf('four Booster') >= 0 ? ' Open them at home, not on my counter.' : '')) : '';
+    if (cur.bonus) h += '<div class="ppc-grid" id="fndBonus"></div>';
     const walk = cur.day === 26 && !S.flags.fd_walked && STORY.scenes.fd_walk;
     h += '<div class="note">Everything you drafted is in your collection.</div><div class="fnd-row">' + (walk ? '<button id="fndWalk">Walk home with ' + esc(label('nathan')) + '</button>' : '<button id="ovok">Done</button>') + '</div></div>';
     o.innerHTML = h;
     if (walk) $('fndWalk').onclick = () => scene('fd_walk'); else $('ovok').onclick = close;
+    const bx = $('fndBonus'); if (bx && C().cardTile) { const t = C().cardTile(cur.bonus.name, (C().LABEL || {})[cur.bonus.rar] || cur.bonus.rar, cur.bonus.rar, () => {}); if (t) bx.append(t); }
   }
 
   // ── Stelle im Laden (hintere Tische) ──
