@@ -360,17 +360,17 @@ TALK("proprietor", {
     SHUT("prop_shut", "Look through the trays of single cards.", [
       N("A green baize cloth lies over the trays. On it, a typed card: NOT FOR SALE TO ACADEMY STUDENTS UNTIL THE HUNT IS CONCLUDED."),
       P("\"The Academy pays this whole street to keep its first-years amused. Amusement, young man, is a full-time occupation.\" The loupe turns your way. \"When your hunt is over, I'll sell to you. Until then, I am merely charming.\"")]),
-    // Kleidung (clothes.js): der Garderobenständer an der Tür und die Schale an der Kasse
-    TOPIC("prop_rack", "Look at the coat rack by the door.", [
-      P("\"Coats nobody came back for. Hats from the same people. Spectacles from cleverer ones.\" The loupe turns your way. \"Each one has a story. The stories are free. The coats are not.\""),
+    // Kleidung (clothes.js): der Kleiderständer an der Tür und die Schale an der Kasse (Oberteile = unter der Uniformjacke)
+    TOPIC("prop_rack", "Look at the clothes rack by the door.", [
+      P("\"Shirts nobody came back for. Hats from the same people. Spectacles from cleverer ones.\" The loupe takes in your red jacket. \"You'll be wanting things that go under the uniform, I expect. Each one has a story. The stories are free. The shirts are not.\""),
       { choice: [
-        WEAR("The faded denim jacket. (16 Smug Coins)", 16, "denim_jacket", "Denim jacket", [P("\"A guitarist's, once. He played on my step. I charged him for the noise. He paid in jacket.\"")]),
-        WEAR("The yellow oilskin coat. (20 Smug Coins)", 20, "oilskin_coat", "Oilskin coat", [P("\"From a trawlerman who retired to somewhere dry. He said he never wanted to see yellow again.\"")]),
-        WEAR("A yellow sou'wester. (9 Smug Coins)", 9, "souwester", "Sou'wester", [P("\"It goes with the coat. Everything goes with the coat. That is the problem with the coat.\"")]),
+        WEAR("The faded denim shirt. (16 Smug Coins)", 16, "denim_shirt", "Denim shirt", [P("\"A guitarist's, once. He played on my step. I charged him for the noise. He paid in shirt.\"")]),
+        WEAR("The cream rollneck. (20 Smug Coins)", 20, "rollneck", "Cream rollneck", [P("\"From a trawlerman who retired to somewhere dry. He left the sou'wester too. He said he never wanted to see weather again.\"")]),
+        WEAR("A yellow sou'wester. (9 Smug Coins)", 9, "souwester", "Sou'wester", [P("\"It goes with the rollneck. It goes with the rain. It does not go with the Academy, but nothing does.\"")]),
         WEAR("Dark sunglasses from the tray by the till. (7 Smug Coins)", 7, "sunglasses", "Sunglasses", [P("\"A sailor's. Scratched on the left. Most sailors are.\"")]),
         WEAR("Pink party shades from the tray by the till. (5 Smug Coins)", 5, "party_shades", "Party shades", [P("\"Pawned on a Sunday morning. Nobody has ever pawned anything on a Sunday morning that they wanted back.\"")]),
         O("\"Just browsing.\"", [P("\"Browse with your eyes. The rack is older than you.\"")])] }],
-      { repeat: true, hint: "Shop", noEcho: true, time: 3, when: (s) => SHOPS_OPEN(s) && ["denim_jacket", "oilskin_coat", "souwester", "sunglasses", "party_shades"].some(id => !WEAR_HAS(s, id)) }),
+      { repeat: true, hint: "Shop", noEcho: true, time: 3, when: (s) => SHOPS_OPEN(s) && ["denim_shirt", "rollneck", "souwester", "sunglasses", "party_shades"].some(id => !WEAR_HAS(s, id)) }),
     TOPIC("prop_name", "\"Go on. What's your real name?\"", [
       P("\"People have offered me money for a guess. I don't take guesses.\" He sets the watch down. \"Questions about names are the only thing in this shop that isn't for sale.\""),
       LEARN("proprietor_dislike_2"), DOWN("proprietor", "Pressed him for his name")]),

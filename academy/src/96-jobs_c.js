@@ -26,7 +26,7 @@
 //   Tag 43  c_entry_forms    Petra (Kette)           15 SC · Karte + Form in Triplicate + Booster
 //   Tag 43  c_market_voice   Merrick (Marktschreier) 18 SC · Karte + 10 Bulk-Karten
 //   Tag 50  c_blend_name     Farida (Gewürz)         12 SC · Karte + Dates and Almonds + Rezept farida_spice_rice
-//   Tag 50  c_hero_fitting   Tinka (Kostüm)          10 SC · Karte + Kleidung tinka_pin_jacket (Vormerkung)
+//   Tag 50  c_hero_fitting   Tinka (Kostüm)          10 SC · Karte + Kleidung tinka_pin_jacket (Weste unter der Uniform)
 //   Tag 57  c_sleeve_match   Aurèle (Sleeves)        15 SC · Karte + 2 Sleeves + Kleidung aurele_scarf (Vormerkung)
 //   Tag 57  c_steady_hand    Dr. Aydın (Patient)     12 SC · Karte + Ginger Tea + Signatur-Booster (Yusuf)
 //   Tag 64  c_dead_letters   Clementine (Post)       15 SC · Karte + Found Card with Note + Posted Postcard
@@ -556,7 +556,7 @@ J.add({ id: "c_hero_fitting", color: "green", title: "LIVING MANNEQUIN · MAISON
   slip: "LIVING MANNEQUIN WANTED · STAND STILL FOR TWO HOURS WHILE I PIN A HERO ONTO YOU · COSTUME FOR THE CARD PARADE · DON'T BREATHE ON THE GLUE · 10 SC AND YOU KEEP THE OFFCUTS · T.H. Drawn in marker: a stick figure with spiky hair, covered in pins.",
   need: F("met_tinka"), needText: "T.H., Maison Topdeck. I haven't met the girl with the safety pins yet.",
   cards: FIT.map(f => f[0]).concat(["Perfect Disguise", "Cute Wings"]),
-  give: [{ clothes: "tinka_pin_jacket", name: "Tinka's safety-pin jacket" }],
+  give: [{ clothes: "tinka_pin_jacket", name: "Tinka's safety-pin waistcoat" }],
   site: [{ map: "town_north", tx: 45, ty: 15, lid: "boutique", label: "Maison Topdeck: stand still for the fitting", when: BOUTIQUE }],
   scene: "c_hero_fitting", status: () => "Maison Topdeck on Main Street, Tuesday to Saturday." });
 scene("c_hero_fitting", { steps: [
@@ -567,7 +567,7 @@ scene("c_hero_fitting", { steps: [
   N("Aurèle comes out of the back room, looks at you for a very long time, and says: \"Yes.\" Tinka screams and throws a pin cushion at the ceiling."),
   AFF1("tinka", "stood still for two hours"),
   { time: 120 },
-  Q("tinka", "Ten coins. And this one I made out of the offcuts while you were standing there. It's a jacket. It's yours. Wear it somewhere loud."),
+  Q("tinka", "Ten coins. And this one I made out of the offcuts while you were standing there. It's a waistcoat. Goes under your Academy jacket, so they can't stop you. It's yours. Wear it somewhere loud."),
   ...J.PAY("c_hero_fitting")
 ] });
 

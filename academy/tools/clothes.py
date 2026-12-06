@@ -5,27 +5,28 @@ Aufruf (aus dem Repo-Wurzelverzeichnis):  python3 academy/tools/clothes.py [--pr
 
 Liest  public/academy/assets/charsets/rowan.png        (Spielerfigur, graues T-Shirt, 8 Ansichten à 18×31)
        public/academy/assets/charsets/rowan_jacket.png (dieselbe Figur in der roten Academy-Jacke)
-Schreibt public/academy/assets/charsets/rowan_clothes.png  (Atlas: eine Zeile je Kleidungsstück, 8 Ansichten à 18×35)
+Schreibt public/academy/assets/charsets/rowan_clothes.png  (Atlas: Zeile 0 Rowan ohne Oberteil, dann je Stück eine Zeile)
          public/academy/assets/charsets/rowan_clothes.json (Zeile je id, Platz über dem Kopf)
 
-Ansichten (Reihenfolge wie im Charset): 0 S, 1 SE, 2 E, 3 NE, 4 N, 5 NW, 6 W, 7 SW. Jede Ansicht ist eigens erzeugt:
-  • Oberteile: die Torso-Maske jeder Ansicht stammt aus den beiden Charsets (lang: alle Pixel der Jacke inkl. Ärmel; kurz: die
-    Pixel des T-Shirts). Jede Farbe der Vorlage hat eine Rolle (Umriss, Licht, Mitte, Schatten, Hemd, Krawatte), die das
-    Kleidungsstück neu einfärbt; Muster (Streifen, Strick, Farbflecken, Sicherheitsnadeln) liegen fest auf dem Figurenraster.
-    Riemen und Tasche gehören nicht zur Maske und bleiben über jedem Oberteil sichtbar.
-  • Halstücher und Schals: um den Hals jeder Ansicht (Zeile 12/13, unter dem Taschenriemen), Enden je Blickrichtung.
-  • Brillen: aus den Augenpixeln jeder Ansicht (von hinten unsichtbar).
-  • Kopfbedeckungen: gezeichnet auf dem Haar (das in allen Ansichten denselben Umriss hat); Mützen mit Schirm je Richtung,
-    W/NW/SW sind die gespiegelten E/NE/SE.
-Über dem Kopf ist 4 px Platz (Hüte); die Laufzeit (academy/src/clothes.js) schneidet ihn ab, wenn nichts hineinragt.
-Alle neuen Farben rasten auf die Spiel-Palette (data/palette.json) ein.
+Ansichten (Reihenfolge wie im Charset): 0 S, 1 SE, 2 E, 3 NE, 4 N, 5 NW, 6 W, 7 SW. Jede Ansicht ist eigens erzeugt.
+
+Schuluniform: Ab der Ausgabe trägt Rowan IMMER die rote Competitive-Play-Jacke (Zeile academy_jacket, ohne Hemd/Krawatte).
+Oberteile (Slot top) sind dann, was er DARUNTER trägt: sie füllen genau die Hemd- und Krawattenpixel der Jacke (vorn der
+Ausschnitt, seitlich ein Streifen, hinten der Kragenrand im Nacken; Standard: uniform_shirt = weißes Hemd mit Krawatte).
+Vor der Ausgabe gibt es nur das graue T-Shirt (tee_solo, Rowans Originalpixel).
+
+Malweise (wie die Karte, academy/tools/mapgen/pal.py): Farbrampen dunkel → hell mit Farbverschiebung (Schatten zum Blau,
+Licht zum Gelb), Licht von oben links, 2×2-Schachbrett-Dither zwischen zwei Tönen, 1 px Umriss. Hüte sind aus Teilflächen
+gezeichnet (Krone, Band, Krempe …), die der Schattierer als Kuppel, Zylinder oder Scheibe beleuchtet; dazu Stoffstrukturen
+(Rippen, Strohgeflecht, Steppnaht, Strick, Fransen). Alle Farben rasten auf die Spiel-Palette (data/palette.json) ein.
+Über dem Kopf ist HEAD px Platz (Hüte); die Laufzeit (academy/src/clothes.js) schneidet ihn ab, wenn nichts hineinragt.
 """
-import json, os, sys
+import json, os, sys, math
 from PIL import Image
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 CS = os.path.join(ROOT, 'public', 'academy', 'assets', 'charsets')
-FW, FH, HEAD, N = 18, 31, 4, 8
+FW, FH, HEAD, N = 18, 31, 5, 8
 OH = FH + HEAD
 
 # ── Palette ──
@@ -45,36 +46,39 @@ def P(hexc):
     c = tuple(int(hexc[i:i + 2], 16) for i in (1, 3, 5)); l = _lab(c)
     k = min(range(len(PAL)), key=lambda i: sum((a - b) ** 2 for a, b in zip(l, PAL_LAB[i])))
     return PAL_RGB[k] + (255,)
-def H(hexc):
-    """Farbe des Charsets selbst (unverändert, z. B. die Jacke)."""
-    return tuple(int(hexc[i:i + 2], 16) for i in (1, 3, 5)) + (255,)
+def RAMP(*hexes):
+    """Farbrampe dunkel → hell, eingerastet; gleiche Nachbarn nach dem Einrasten fallen weg."""
+    out = []
+    for h in hexes:
+        c = P(h)
+        if not out or out[-1] != c: out.append(c)
+    return out
+def tone(ramp, t, x, y):
+    """Ton einer Rampe an der Stelle t (0 … len-1), zwischen zwei Tönen im 2×2-Schachbrett gedithert."""
+    t = max(0.0, min(len(ramp) - 1.0, t)); i = int(t); fr = t - i
+    if i >= len(ramp) - 1: return ramp[-1]
+    if fr < 0.3: return ramp[i]
+    if fr > 0.7: return ramp[i + 1]
+    return ramp[i + 1] if (x + y) % 2 == 0 else ramp[i]
 
 base = Image.open(os.path.join(CS, 'rowan.png')).convert('RGBA')
 jack = Image.open(os.path.join(CS, 'rowan_jacket.png')).convert('RGBA')
 assert base.size == (FW * N, FH) and jack.size == base.size, 'Charset-Größe unerwartet'
 px = lambda im, f, x, y: im.getpixel((f * FW + x, y)) if 0 <= x < FW and 0 <= y < FH else (0, 0, 0, 0)
 hx = lambda c: '#%02x%02x%02x' % c[:3]
+def cls(im, f, x, y):
+    c = px(im, f, x, y)
+    return hx(c) if c[3] else None
 
 # Farbklassen des Charsets
-HAIR = {'#1e120c', '#3a2618', '#86603a', '#b08a58', '#5c3e24'}
 SKIN = {'#a85c50', '#dc9c78', '#f2c49c', '#ffe2c4'}
 EYES = {'#1f72ff', '#fbf4e6', '#cfcad6', '#113d88'}
 STRAP = {'#553220', '#80502c', '#ad7a44', '#f2c23e'}
-TEE_ROLE = {'#6c6c6c': 'o', '#e6e6e6': 'l', '#b8b8b8': 'm', '#999999': 'd'}
-JACK_ROLE = {'#240105': 'o', '#7d0715': 'l', '#610003': 'm', '#4f080c': 'd', '#e6e6e6': 'sl', '#b8b8b8': 'sm', '#262840': 'td', '#363a58': 'tm'}
-
-def frame_masks(f):
-    long_, short = {}, {}
-    for y in range(FH):
-        for x in range(FW):
-            r = JACK_ROLE.get(hx(px(jack, f, x, y))) if px(jack, f, x, y)[3] else None
-            if r: long_[(x, y)] = r
-            r = TEE_ROLE.get(hx(px(base, f, x, y))) if px(base, f, x, y)[3] else None
-            if r: short[(x, y)] = r
-    return long_, short
-MASKS = [frame_masks(f) for f in range(N)]
-# Die Grundfigur der Laufzeit ist Rowan OHNE Oberteil (Zeile „body“ im Atlas): ein langes Oberteil deckt nicht jedes
-# T-Shirt-Pixel (Ansicht S, ein Saumpixel), darum ist auch das T-Shirt ein Kleidungsstück (Standard im Slot top).
+HAIR = {'#1e120c', '#3a2618', '#86603a', '#b08a58', '#5c3e24'}
+TEE = {'#6c6c6c', '#e6e6e6', '#b8b8b8', '#999999'}
+JACKET = {'#240105', '#7d0715', '#610003', '#4f080c'}
+# Hemd/Krawatte unter der Jacke: Rolle je Farbe (c Kragen/Hemd hell, s Hemd im Schatten, t Krawatte, u Krawatte unten)
+UNDER = {'#e6e6e6': 'c', '#b8b8b8': 's', '#262840': 't', '#363a58': 'u'}
 
 def h32(*a):
     """feste Pseudozufallszahl je Pixel (Muster sehen in jedem Bau gleich aus)"""
@@ -83,258 +87,245 @@ def h32(*a):
         v = ((v ^ (n & 0xffffffff)) * 16777619) & 0xffffffff
     return v
 
-# ── Oberteile ──
-# cols: Rolle → Farbe. Rollen lang: o Umriss, l Licht, m Mitte, d Schatten, sl/sm Hemd hell/mittel, td/tm Krawatte dunkel/mittel
-#       Rollen kurz: o Umriss/Saum, l Licht, m Mitte, d Schatten.
-# pat(x, y, f, role, col) → Farbe oder None (= col)
-def top(kind, cols, pat=None, copy=None):
-    return {'slot': 'top', 'kind': kind, 'cols': cols, 'pat': pat, 'copy': copy}
-
-def stripes(a, b):
-    def p(x, y, f, r, c):
-        if r == 'o': return None
-        return a if y % 2 == 1 else None
-    return p
-def knit(dk):
-    def p(x, y, f, r, c):
-        if r in ('o',): return None
-        if (x + y) % 2 == 0 and r in ('l', 'm', 'sl', 'sm'): return dk.get(r)
-        return None
-    return p
-def flecks(paints):
-    def p(x, y, f, r, c):
-        if r == 'o': return None
-        v = h32(x, y, f, 7) % 100
-        if v < 9: return paints[h32(x, y, f, 3) % len(paints)]
-        return None
-    return p
-def pins(pin, pin_d):
-    def p(x, y, f, r, c):
-        if r not in ('l', 'm') or y < 13 or y > 19: return None
-        v = h32(x, y, f, 11) % 100
-        if v < 10: return pin
-        if v < 13: return pin_d
-        return None
-    return p
+# Masken je Ansicht
+def masks(f):
+    tee, jk, under = {}, {}, {}
+    for y in range(FH):
+        for x in range(FW):
+            b, j = cls(base, f, x, y), cls(jack, f, x, y)
+            if b in TEE: tee[(x, y)] = b
+            if j in JACKET: jk[(x, y)] = j
+            if j in UNDER: under[(x, y)] = UNDER[j]
+    return tee, jk, under
+MASKS = [masks(f) for f in range(N)]
+# Mitte des Ausschnitts je Ansicht (für Licht von links / Knopfleiste)
+def under_cx(f):
+    u = MASKS[f][2]
+    return sum(x for x, y in u) / len(u) if u else FW / 2
 
 ITEMS = {}
-ITEMS['tee'] = top('short', {}, copy=base)
-ITEMS['academy_jacket'] = top('long', {}, copy=jack)
-ITEMS['tinka_pin_jacket'] = top('long', {'o': P('#141020'), 'l': P('#4a4a5a'), 'm': P('#34343e'), 'd': P('#24242c'),
-                                         'sl': P('#c83c3c'), 'sm': P('#9a2a2a'), 'td': P('#6e1c1c'), 'tm': P('#9a2a2a')},
-                                pins(P('#e6e6ee'), P('#9aa0b0')))
-ITEMS['ilse_smock'] = top('long', {'o': P('#5a4630'), 'l': P('#e8dcc0'), 'm': P('#cbbb98'), 'd': P('#a8946e'),
-                                   'sl': P('#e8dcc0'), 'sm': P('#cbbb98'), 'td': P('#a8946e'), 'tm': P('#cbbb98')},
-                          flecks([P('#d23c3c'), P('#3c6ed2'), P('#f0c83c'), P('#3caa5a')]))
-_nav = {'o': P('#101830'), 'l': P('#3a5288'), 'm': P('#2c3e6c'), 'd': P('#1e2a4c'), 'sl': P('#3a5288'), 'sm': P('#2c3e6c'), 'td': P('#1e2a4c'), 'tm': P('#2c3e6c')}
-ITEMS['kalloway_gansey'] = top('long', _nav, knit({'l': _nav['m'], 'm': _nav['d'], 'sl': _nav['m'], 'sm': _nav['d']}))
-ITEMS['denim_jacket'] = top('long', {'o': P('#1a2440'), 'l': P('#6e94cc'), 'm': P('#4e74ae'), 'd': P('#36568a'),
-                                     'sl': H('#e6e6e6'), 'sm': H('#b8b8b8'), 'td': H('#e6e6e6'), 'tm': H('#b8b8b8')})
-ITEMS['oilskin_coat'] = top('long', {'o': P('#4a3a08'), 'l': P('#fad84a'), 'm': P('#e6b82c'), 'd': P('#b88c1c'),
-                                     'sl': P('#fad84a'), 'sm': P('#e6b82c'), 'td': P('#4a3a08'), 'tm': P('#b88c1c')})
-ITEMS['breton_shirt'] = top('short', {'o': P('#28324e'), 'l': P('#f4f4f4'), 'm': P('#dcdce4'), 'd': P('#b4b8c8')},
-                            stripes(P('#2c3e78'), None))
-ITEMS['green_cardigan'] = top('long', {'o': P('#14301c'), 'l': P('#5aa064'), 'm': P('#3e8048'), 'd': P('#2c6034'),
-                                     'sl': P('#3e8048'), 'sm': P('#2c6034'), 'td': P('#e6e6e6'), 'tm': P('#b8b8b8')})
 
-def render_top(it, f):
-    lo, sh = MASKS[f]
+# ══════════ Oberteile ══════════
+# Vor der Jacke: das graue T-Shirt (Originalpixel). Danach: die Jacke ohne Hemd + ein Stück darunter.
+ITEMS['tee_solo'] = {'slot': 'base'}
+ITEMS['academy_jacket'] = {'slot': 'base'}
+def render_tee_solo(f):
+    return {p: px(base, f, *p) for p in MASKS[f][0]}
+def render_jacket(f):
+    return {p: px(jack, f, *p) for p in MASKS[f][1]}
+
+# under(fn): fn(x, y, f, role, ctx) → Farbe. ctx: u (–1 links … 1 rechts im Ausschnitt), top (oberste Zeile des Ausschnitts)
+def under(fn, neck=None):
+    return {'slot': 'top', 'fn': fn, 'neck': neck}
+def ctx_of(f):
+    u = MASKS[f][2]
+    if not u: return None
+    xs = [x for x, y in u]; ys = [y for x, y in u]
+    return {'cx': under_cx(f), 'w': max(1, (max(xs) - min(xs)) / 2), 'top': min(ys), 'bot': max(ys), 'back': f in (3, 4, 5)}
+def shade_u(x, y, c, k=0.6):
+    """Licht von links oben: links heller, nach unten dunkler"""
+    return -k * (x - c['cx']) / c['w'] - 0.12 * (y - c['top'])
+
+ITEMS['uniform_shirt'] = under(lambda x, y, f, r, c: px(jack, f, x, y))
+TEE_R = RAMP('#4a4c5c', '#7c7e8c', '#a6a8b2', '#cacbd0', '#e8e8e8')
+def f_tee(x, y, f, r, c):
+    t = 2.6 + shade_u(x, y, c) + (0.9 if y == c['top'] else 0)
+    return tone(TEE_R, t, x, y)
+ITEMS['tee'] = under(f_tee)
+BRE_W = RAMP('#a8acbc', '#d4d6e0', '#f0f0f4', '#fcfcf8'); BRE_N = RAMP('#141c3c', '#22305e', '#32468a')
+def f_breton(x, y, f, r, c):
+    s = shade_u(x, y, c)
+    if y % 2 == 0 and y != c['top']: return tone(BRE_N, 1.4 + s, x, y)
+    return tone(BRE_W, 2.2 + s, x, y)
+ITEMS['breton_shirt'] = under(f_breton)
+GAN = RAMP('#0e1428', '#1a2648', '#26386a', '#34508c', '#4a6aa8')
+def f_gansey(x, y, f, r, c):
+    t = 2.2 + shade_u(x, y, c)
+    if y == c['top']: return tone(GAN, t + 1.2, x, y) if x % 2 else tone(GAN, t + 0.3, x, y)   # Rippenbund am Hals
+    t += -0.7 if (x + (y // 2)) % 2 else 0.2                                                     # Strick: versetzte Maschen
+    return tone(GAN, t, x, y)
+ITEMS['kalloway_gansey'] = under(f_gansey)
+CARD = RAMP('#10301c', '#1c4a2a', '#2c6a3c', '#44904e', '#6cb064'); WHT = RAMP('#a8acbc', '#d4d6e0', '#f4f4f0')
+def f_cardigan(x, y, f, r, c):
+    s = shade_u(x, y, c)
+    if r in ('t', 'u'): return tone(WHT, 1.6 + s, x, y)                                         # weißes Shirt im V
+    if r == 's' and (y - c['top']) % 3 == 1 and not c['back']: return P('#e0c48c')               # Knöpfe
+    return tone(CARD, (3.0 if r == 'c' else 2.1) + s + (-0.6 if (x + y) % 2 and r == 's' else 0), x, y)
+ITEMS['green_cardigan'] = under(f_cardigan)
+SMK = RAMP('#6a5a40', '#9c8a66', '#c4b28c', '#e0d2b0', '#f2e8d0')
+PAINTS = [P('#d23c3c'), P('#3c6ed2'), P('#f0c83c'), P('#3caa5a'), P('#c85ab4')]
+def f_smock(x, y, f, r, c):
+    if h32(x, y, f, 7) % 100 < 16 and y != c['top']: return PAINTS[h32(x, y, f, 3) % len(PAINTS)]
+    return tone(SMK, 2.6 + shade_u(x, y, c) + (0.6 if y == c['top'] else 0) - (0.8 if r in ('t', 'u') else 0), x, y)
+ITEMS['ilse_smock'] = under(f_smock)
+WC = RAMP('#0c0a14', '#1c1a26', '#2c2a38', '#403e50'); RED = RAMP('#5a1418', '#8c2226', '#c03a34', '#e05a48')
+PIN = RAMP('#5a6478', '#9ba3ca', '#e6e8f0')
+def f_waistcoat(x, y, f, r, c):
+    s = shade_u(x, y, c)
+    if r == 'c': return tone(RED, 2.4 + s, x, y)                                                 # rotes Hemd: Kragen
+    v = h32(x, y, f, 11) % 100
+    if v < 18 and y > c['top']: return PIN[2] if v < 9 else PIN[1]                               # Sicherheitsnadeln
+    return tone(WC, 1.8 + s + (0.6 if (x + y) % 3 == 0 else 0), x, y)
+ITEMS['tinka_pin_jacket'] = under(f_waistcoat)
+DEN = RAMP('#1a2a4c', '#2c4a7c', '#4a70a8', '#6e94c8', '#a0bce0')
+def f_denim(x, y, f, r, c):
+    s = shade_u(x, y, c)
+    if r in ('t', 'u'):                                                                          # Knopfleiste
+        return P('#d8d0c0') if (y - c['top']) % 3 == 2 and x % 2 == 0 else tone(DEN, 1.3 + s, x, y)
+    return tone(DEN, (3.4 if r == 'c' else 2.4) + s + (0.5 if (x + y) % 2 == 0 and r == 's' else 0), x, y)   # Köper
+ITEMS['denim_shirt'] = under(f_denim)
+ROLL = RAMP('#7a6a50', '#a8987a', '#cfc2a4', '#e8dec6', '#f8f2e2')
+def f_roll(x, y, f, r, c):
+    t = 2.6 + shade_u(x, y, c)
+    return tone(ROLL, t + (-0.8 if x % 2 else 0.3), x, y)                                         # Rippen senkrecht
+def neck_roll(f):
+    """Rollkragen: deckt den Hals (Zeile 12, von hinten auch 11) bis an den Kragen der Jacke"""
     out = {}
-    m = lo if it['kind'] == 'long' else sh
-    for (x, y), r in m.items():
-        if it['copy']:
-            out[(x, y)] = px(it['copy'], f, x, y); continue
-        c = it['cols'][r]
-        if it['pat']:
-            q = it['pat'](x, y, f, r, c)
-            if q: c = q
-        out[(x, y)] = c
+    for y in ((11, 12) if f in (3, 4, 5) else (12,)):
+        xs = [x for x in range(FW) if cls(base, f, x, y) in SKIN]
+        if not xs: continue
+        cx, w = sum(xs) / len(xs), max(1, (max(xs) - min(xs)) / 2)
+        for x in xs: out[(x, y)] = tone(ROLL, 2.8 - 0.7 * (x - cx) / w + (-0.8 if x % 2 else 0.3) + (0.4 if y == 11 else 0), x, y)
+    return out
+ITEMS['rollneck'] = under(f_roll, neck=neck_roll)
+
+def render_under(it, f):
+    c = ctx_of(f); out = {}
+    if c:
+        for (x, y), r in MASKS[f][2].items(): out[(x, y)] = it['fn'](x, y, f, r, c)
+    if it.get('neck'): out.update(it['neck'](f))
     return out
 
-# ── Hals ──
-# Hals jeder Ansicht: Zeile 12 (Kragen) — Haut und Oberteil, ohne Haar und Riemen; Mitte = Mittel der Hautpixel
+# ══════════ Hals ══════════
 def neck_info(f):
-    row = []
-    for x in range(FW):
-        cb, cj = hx(px(base, f, x, 12)), hx(px(jack, f, x, 12))
-        ok = lambda c, a: a and (c in SKIN or c in TEE_ROLE or c in JACK_ROLE)
-        if ok(cb, px(base, f, x, 12)[3]) or ok(cj, px(jack, f, x, 12)[3]): row.append(x)
-    skin = [x for x in range(FW) if hx(px(base, f, x, 12)) in SKIN and px(base, f, x, 12)[3]]
+    skin = [x for x in range(FW) if cls(base, f, x, 12) in SKIN]
     cx = sum(skin) / len(skin)
+    row = [x for x in range(FW) if (cls(base, f, x, 12) in SKIN | TEE) or (cls(jack, f, x, 12) in JACKET | set(UNDER))]
     return row, cx
 NECK = [neck_info(f) for f in range(N)]
-STRAP_AT = lambda f, x, y: hx(px(base, f, x, y)) in STRAP and px(base, f, x, y)[3]
-# Enden des Schals/Halstuchs je Ansicht (x relativ zur Halsmitte): vorn sichtbar, von hinten nicht
+STRAP_AT = lambda f, x, y: cls(base, f, x, y) in STRAP
+# Enden je Ansicht: (Versatz zur Halsmitte, Breite-1); von hinten keine
 TAIL = {0: (1, 1), 1: (2, 1), 2: (2, 0), 3: None, 4: None, 5: None, 6: (-3, 0), 7: (-2, 1)}
-
-def neckwear(style, cols):
-    return {'slot': 'neck', 'style': style, 'cols': cols}
-ITEMS['wilf_neckerchief'] = neckwear('kerchief', {'o': P('#3c0c10'), 'l': P('#e04040'), 'm': P('#b42828'), 'd': P('#821c1c'), 'p': P('#f4f4f4')})
-ITEMS['aurele_scarf'] = neckwear('silk', {'o': P('#0c2a2a'), 'l': P('#5cc8b4'), 'm': P('#2c9a8a'), 'd': P('#1c6a60'), 'p': P('#f0c83c')})
-ITEMS['wool_scarf'] = neckwear('wool', {'o': P('#3a1010'), 'l': P('#d8603c'), 'm': P('#b84428'), 'd': P('#86301c'), 'p': P('#f0e0c0')})
+def neckwear(style, ramp, accent, outline):
+    return {'slot': 'neck', 'style': style, 'ramp': ramp, 'acc': accent, 'o': outline}
+ITEMS['wilf_neckerchief'] = neckwear('kerchief', RAMP('#4a0c14', '#7a1820', '#a82828', '#d03c34', '#ec6a50'), P('#f4f0e4'), P('#2a0a10'))
+ITEMS['aurele_scarf'] = neckwear('silk', RAMP('#0a2a30', '#14484c', '#1f6f6a', '#2f968a', '#6ccab4'), RAMP('#8a5a14', '#d0a030', '#f6dc78'), P('#08181c'))
+ITEMS['wool_scarf'] = neckwear('wool', RAMP('#4a1410', '#7a2a1a', '#a84426', '#cc6434', '#e8925a'), RAMP('#b0987a', '#e2d2b4', '#f6eedc'), P('#2a0c08'))
 
 def render_neck(it, f):
-    style, C = it['style'], it['cols']
+    st, Rm, A, O = it['style'], it['ramp'], it['acc'], it['o']
     row, cx = NECK[f]
     out = {}
-    put = lambda x, y, c: out.__setitem__((x, y), c) if 0 <= x < FW and not STRAP_AT(f, x, y) else None
-    # Wickel um den Hals: Zeile 12 über die ganze Halsbreite (± ein Pixel), Wolle zweilagig bis Zeile 13
-    lo, hi = min(row), max(row)
-    l0, h0 = max(lo, int(round(cx)) - 3), min(hi, int(round(cx)) + 3)
-    for x in range(l0, h0 + 1):
-        put(x, 12, C['m'] if (x + f) % 3 else C['l'])
-    put(l0 - 1, 12, C['o']); put(h0 + 1, 12, C['o'])
-    if style == 'wool':
-        for x in range(l0, h0 + 1): put(x, 13, C['d'] if x in (l0, h0) else (C['p'] if x % 3 == 1 else C['m']))
-        put(l0 - 1, 13, C['o']); put(h0 + 1, 13, C['o'])
-        for x in range(l0, h0 + 1): put(x, 11, C['o']) if hx(px(base, f, x, 11)) in SKIN and f in (3, 4, 5) else None
+    def put(x, y, c):
+        if 0 <= x < FW and not STRAP_AT(f, x, y): out[(x, y)] = c
+    l0, h0 = max(min(row), int(round(cx)) - 3), min(max(row), int(round(cx)) + 3)
+    w = max(1, (h0 - l0) / 2); mid = (l0 + h0) / 2
+    rows = (12, 13) if st == 'wool' else (12,)
+    for y in rows:
+        for x in range(l0, h0 + 1):
+            u = (x - mid) / w
+            t = 2.6 - 0.9 * u - (0.8 if y == 13 else 0)                     # links hell, untere Lage im Schatten
+            if (x + 2 * y + f) % 4 == 0: t -= 1.1                            # Falte: schräg gedrehter Stoff
+            if st == 'silk' and abs(u + 0.4) < 0.25 and y == 12: t += 1.2   # Seidenglanz
+            if st == 'wool' and (x + y) % 2 == 0: t -= 0.4                   # Wolle: feine Struktur
+            put(x, y, tone(Rm, t, x, y))
+        put(l0 - 1, y, O); put(h0 + 1, y, O)
+    if f in (3, 4, 5):                                                       # von hinten: Wickel über dem Nacken
+        for x in range(l0, h0 + 1):
+            if cls(base, f, x, 11) in SKIN: put(x, 11, tone(Rm, 1.8 - 0.6 * (x - mid) / w, x, 11))
     t = TAIL[f]
-    if style == 'kerchief':
-        # Dreieck vorn (die Spitze zeigt nach unten in Blickrichtung), von hinten der Knoten
+    if st == 'kerchief':
         if t is not None:
             dx = int(round(cx + t[0] * 0.5))
-            for y, w in ((13, 2), (14, 1)):
-                for x in range(dx - w + 1, dx + w + 1): put(x, y, C['m'] if y == 13 else C['d'])
-            put(dx, 13, C['p'])
+            for y, ws in ((13, (dx - 1, dx, dx + 1)), (14, (dx, dx + 1)), (15, (dx,))):
+                for x in ws: put(x, y, tone(Rm, 2.4 - 0.8 * (x - dx) - 0.5 * (y - 13), x, y))
+            put(dx - 1, 14, O); put(dx + 2, 14, O); put(dx - 1, 15, O); put(dx + 1, 15, O); put(dx, 16, O)
+            put(dx, 13, A); put(dx + 1, 14, A) if (dx + 1, 14) in out else None   # Tupfen
         else:
-            k = int(round(cx))
-            put(k, 13, C['d']); put(k + 1, 13, C['m'])
+            k = int(round(cx))                                               # Knoten im Nacken, Zipfel nach unten
+            put(k, 13, Rm[1]); put(k + 1, 13, Rm[2]); put(k, 14, Rm[1]); put(k - 1, 13, O); put(k + 2, 13, O); put(k + 1, 14, O); put(k, 15, O)
     else:
-        # Enden: ein Streifen vorn herunter (Seide kürzer, Wolle bis zum Gürtel), Saum in der Zweitfarbe
         if t is not None:
-            x0 = int(round(cx + t[0]))
-            ln = 4 if style == 'silk' else 6
+            x0 = int(round(cx + t[0])); ln = 4 if st == 'silk' else 6; wd = t[1] + 1
             for i in range(ln):
                 y = 13 + i
-                for w in range(t[1] + 1):
-                    put(x0 + w, y, C['p'] if i == ln - 1 else (C['l'] if w == 0 else C['d']))
-                put(x0 - 1, y, C['o']) if (x0 - 1, y) not in out else None
-                put(x0 + t[1] + 1, y, C['o']) if (x0 + t[1] + 1, y) not in out else None
-            for w in range(t[1] + 1): put(x0 + w, 13 + ln, C['o'])
+                for k in range(wd):
+                    tt = 2.8 - 1.2 * k / max(1, wd - 1) * (1 if wd > 1 else 0) - 0.15 * i - (0.9 if (y + k) % 3 == 0 and st == 'wool' else 0)
+                    if st == 'silk' and i == 1 and k == 0: tt += 1.0
+                    c = tone(Rm, tt, x0 + k, y)
+                    if i == ln - 1: c = tone(A, 1.6 - k * 0.8, x0 + k, y)     # Saum in der Zweitfarbe
+                    put(x0 + k, y, c)
+                if (x0 - 1, y) not in out: put(x0 - 1, y, O)
+                if (x0 + wd, y) not in out: put(x0 + wd, y, O)
+            fy = 13 + ln
+            if st == 'wool':                                                 # Fransen
+                for k in range(wd): put(x0 + k, fy, A[0] if k % 2 == 0 else O)
+                put(x0 + (0 if wd == 1 else 1), fy + 1, A[0]) if wd > 1 else None
+            else:
+                for k in range(wd): put(x0 + k, fy, O)
     return out
 
-# ── Brillen: aus den Augenpixeln jeder Ansicht ──
+# ══════════ Brillen ══════════
 def glasses(lens, shine, rim):
     return {'slot': 'face', 'lens': lens, 'shine': shine, 'rim': rim}
-ITEMS['sunglasses'] = glasses(P('#141020'), P('#8c96b4'), P('#141020'))
-ITEMS['party_shades'] = glasses(P('#c83c8c'), P('#f4b4dc'), P('#5a1440'))
+ITEMS['sunglasses'] = glasses(RAMP('#0c0a14', '#1c2234', '#2c3a58'), P('#c8d4f0'), P('#12101f'))
+ITEMS['party_shades'] = glasses(RAMP('#6a1448', '#a8287a', '#dc50a4'), P('#fcd8ec'), P('#3c0c2c'))
 
 def render_face(it, f):
     out = {}
-    eyes = [(x, y) for y in (8, 9) for x in range(FW) if px(base, f, x, y)[3] and hx(px(base, f, x, y)) in EYES]
+    eyes = [(x, y) for y in (8, 9) for x in range(FW) if cls(base, f, x, y) in EYES]
     if not eyes: return out
-    for p in eyes: out[p] = it['lens']
-    # Gläser: zusammenhängende Gruppen in Zeile 8; je Glas ein heller Lichtpunkt oben außen
+    L = it['lens']
+    for x, y in eyes: out[(x, y)] = L[1] if y == 8 else L[0]               # Glas: oben heller (Himmel), unten dunkel
     xs = sorted(x for x, y in eyes if y == 8)
     groups = []
     for x in xs:
         if groups and x == groups[-1][-1] + 1: groups[-1].append(x)
         else: groups.append([x])
-    for g in groups: out[(g[0], 8)] = it['shine']
-    # Steg zwischen zwei Gläsern, Bügel vom äußeren Glas bis zum Haar
+    for g in groups:
+        out[(g[0], 8)] = it['shine']                                         # Lichtpunkt oben links
+        if len(g) > 1: out[(g[-1], 9)] = L[2]                               # Spiegelung unten rechts
     if len(groups) >= 2:
         for x in range(groups[0][-1] + 1, groups[1][0]): out[(x, 8)] = it['rim']
     for g, d in ((groups[0], -1), (groups[-1], 1)):
         x = g[0] - 1 if d < 0 else g[-1] + 1
-        while 0 <= x < FW and hx(px(base, f, x, 8)) in SKIN and px(base, f, x, 8)[3]:
+        while 0 <= x < FW and cls(base, f, x, 8) in SKIN:
             out[(x, 8)] = it['rim']; x += d
     return out
 
-# ── Kopfbedeckungen ──
-# Zeichnungen: Zeilen ab Figurzeile r0 (negativ = über dem Haar), Buchstaben → Farbe; '.' leer.
-# art: eine Zeichnung für alle Ansichten (rund) oder dict Ansicht → Zeichnung (0–4; 5/6/7 sind Spiegel von 3/2/1)
-def hat(r0, art, cols):
-    return {'slot': 'head', 'r0': r0, 'art': art, 'cols': cols}
-BEANIE = [
-    '.......oooo.......',
-    '......opPPpo......',
-    '.....oooppooo.....',
-    '....oLLLLMMMMo....',
-    '...oLLMMLMMMMMo...',
-    '..oLMMLMMMMMMMDo..',
-    '..oLMMMMMMMMMDDo..',
-    '..oCcCcCcCcCcCco..',
-    '..oCcCcCcCcCcCco..',
-    '...oooooooooooo...']
-ITEMS['beanie'] = hat(-4, BEANIE, {'o': P('#2a0c10'), 'L': P('#e05a4a'), 'M': P('#c03c34'), 'D': P('#8a2424'), 'C': P('#c03c34'), 'c': P('#8a2424'),
-                                   'P': P('#f4f4f4'), 'p': P('#c8c8d4')})
-STRAW = [
-    '......oooooo......',
-    '.....oSSsSSSo.....',
-    '.....oSsSSSSo.....',
-    '..ooooSSSSSSoooo..',
-    '.oBBBoRRRRRRoBBBo.',
-    'oBbBBBRRRRRRBBbBBo',
-    'oBBbBBBbBBbBBBbBBo',
-    '.oBBBBBBBBBBBBBBo.',
-    '..oooooooooooooo..']
-ITEMS['hattie_hat'] = hat(-4, STRAW, {'o': P('#5a3c14'), 'S': P('#ecc870'), 's': P('#fae6a0'), 'B': P('#dcb45a'), 'b': P('#b48c3c'),
-                                      'R': P('#3c7a4a')})
-BUCKET = [
-    '......oooooo......',
-    '.....oUUuUUUo.....',
-    '....oUuUUUUUUo....',
-    '....oUUUUUUUVo....',
-    '...ooWWWWWWWWoo...',
-    '..oUUUUUUUUUUUVo..',
-    '.oUUuUUUUUUUUUVVo.',
-    '.oVUUUUUUUUUUUUVo.',
-    '..oooooooooooooo..']
-ITEMS['bucket_hat'] = hat(-4, BUCKET, {'o': P('#20283c'), 'U': P('#8cb0d8'), 'u': P('#c0d8f0'), 'V': P('#5a80b0'), 'W': P('#3c5a8a')})
-SOUWESTER = [
-    '......oooooo......',
-    '.....oYYyYYYo.....',
-    '....oYyYYYYYYo....',
-    '....oYYYYYYYZo....',
-    '...ooYYYYYYYZoo...',
-    '..oYYYYYYYYYYYZo..',
-    '.oYYyYYYYYYYYYZZo.',
-    'oZYYYYYYYYYYYYYYZo',
-    'oZZYYYYYYYYYYYYZZo',
-    '.ooZZoooooooooZZo.',
-    '...oo.......oo....']
-ITEMS['souwester'] = hat(-4, SOUWESTER, {'o': P('#4a3a08'), 'Y': P('#f0c83c'), 'y': P('#fae68c'), 'Z': P('#c0961c')})
-# Mütze des Harbor-Cup-Stewards: weißer Deckel, marineblaues Band, goldenes Abzeichen, schwarzer Schirm — je Richtung
-CAP = {
-    0: ['...oooooooooooo...',
-        '..oWWWwWWWWWWWWo..',
-        '..oWWWWWWWWWWWVo..',
-        '...oBBBBGGBBBBo...',
-        '...oBBBBBBBBBBo...',
-        '....oKkKKKKKKo....',
-        '.....oooooooo.....'],
-    1: ['...oooooooooooo...',
-        '..oWWWwWWWWWWWWo..',
-        '..oWWWWWWWWWWWVo..',
-        '...oBBBBBBGGBBo...',
-        '...oBBBBBBBBBBo...',
-        '......oKkKKKKKKo..',
-        '.......oooooooo...'],
-    2: ['...oooooooooooo...',
-        '..oWWWwWWWWWWWWo..',
-        '..oWWWWWWWWWWWVo..',
-        '...oBBBBBBBBBGBo..',
-        '...oBBBBBBBBBBBKo.',
-        '............oKkKo.',
-        '.............oooo.'],
-    3: ['...oooooooooooo...',
-        '..oWWWwWWWWWWWWo..',
-        '..oWWWWWWWWWWWVo..',
-        '...oBBBBBBBBBBBo..',
-        '...oBBBBBBBBBBBo..',
-        '..............oo..',
-        '..................'],
-    4: ['...oooooooooooo...',
-        '..oWWWwWWWWWWWWo..',
-        '..oWWWWWWWWWWWVo..',
-        '...oBBBBBBBBBBo...',
-        '...oBBBBBBBBBBo...',
-        '....oooooooooo....',
-        '..................'],
-}
-ITEMS['harbor_cup_cap'] = hat(-2, CAP, {'o': P('#141020'), 'W': P('#f4f4f4'), 'w': P('#ffffff'), 'V': P('#c8c8d4'), 'B': P('#24305a'),
-                                        'G': P('#f0c83c'), 'K': P('#141020'), 'k': P('#5a6478')})
-
+# ══════════ Kopfbedeckungen ══════════
+# Zeichnung aus Teilflächen: Buchstabe → Fläche {ramp, base, amp, kind, tex}; feste Farben als Fläche mit 'fix'.
+# kind: dome (Kuppel), band (Zylinder: links hell), brim (Krempe von oben; die unterste Zeile je Spalte ist die Unterseite),
+#       flat. tex: rib (senkrechte Rippen), weave (Strohgeflecht), stitch (Steppnähte), knit. Umriss automatisch (1 px).
+# art: eine Zeichnung für alle Ansichten oder dict Ansicht 0–4 → Zeichnung (5/6/7 sind gespiegelte 3/2/1).
+def hat(art, regions, outline):
+    return {'slot': 'head', 'art': art, 'reg': regions, 'o': outline}
+def shade_region(pix, spec):
+    out = {}
+    if 'fix' in spec:
+        for p in pix: out[p] = spec['fix']
+        return out
+    ys = [y for x, y in pix]; y0, y1 = min(ys), max(ys)
+    rows = {}
+    for x, y in pix: rows.setdefault(y, []).append(x)
+    cols = {}
+    for x, y in pix: cols.setdefault(x, []).append(y)
+    R, b, a, kind, tex = spec['ramp'], spec['base'], spec.get('amp', 1.0), spec.get('kind', 'flat'), spec.get('tex')
+    for x, y in pix:
+        rx = rows[y]; c = (min(rx) + max(rx)) / 2; hw = max(1.0, (max(rx) - min(rx)) / 2)
+        u = (x - c) / hw; v = (y - (y0 + y1) / 2) / max(1.0, (y1 - y0) / 2)
+        if kind == 'dome': t = b + a * (-0.75 * u - 0.6 * v) - 0.6 * max(0.0, u * u + v * v - 0.7)
+        elif kind == 'band': t = b + a * (-0.9 * u) - 0.5 * max(0.0, abs(u) - 0.7)
+        elif kind == 'brim':
+            t = b + a * (-0.6 * u - 0.25 * v)
+            if y == max(cols[x]) and y > y0: t -= 1.3                        # Unterseite der Krempe vorn
+        else: t = b + a * (-0.5 * u - 0.5 * v)
+        if tex == 'rib': t += -0.8 if x % 2 else 0.2
+        elif tex == 'weave': t += 0.5 if ((x // 2) + y) % 2 == 0 else -0.45
+        elif tex == 'stitch': t += 0.7 if (y - y0) % 2 == 1 and x % 2 == 0 else 0
+        elif tex == 'knit': t += -0.6 if (x + y // 2) % 2 else 0.15
+        out[(x, y)] = tone(R, t, x, y)
+    return out
 def render_head(it, f):
     art = it['art']
     if isinstance(art, dict):
@@ -343,67 +334,208 @@ def render_head(it, f):
         if mir: rows = [r[::-1] for r in rows]
     else:
         rows = art
-    out = {}
+    top = -HEAD + 1   # die oberste Zeile bleibt für den Umriss frei
+    reg = {}
     for i, r in enumerate(rows):
         for x, ch in enumerate(r):
-            if ch == '.': continue
-            out[(x, it['r0'] + i)] = it['cols'][ch]
+            if ch != '.': reg.setdefault(ch, []).append((x, top + i))
+    out = {}
+    for ch, pix in reg.items(): out.update(shade_region(pix, it['reg'][ch]))
+    for (x, y) in list(out):
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            q = (x + dx, y + dy)
+            if q not in out and 0 <= q[0] < FW and q[1] >= -HEAD: out[q] = it['o']
+    # Umriss nicht über das Gesicht: unter der Krempe nur über Haar oder Luft
+    for (x, y), c in list(out.items()):
+        if c == it['o'] and 0 <= y < FH and cls(base, f, x, y) in SKIN | EYES: del out[(x, y)]
     return out
 
-RENDER = {'top': render_top, 'neck': render_neck, 'face': render_face, 'head': render_head}
-ORDER = list(ITEMS)
+BEANIE = ['.......PPPP.......',
+          '......PPPPPP......',
+          '.......CCCC.......',
+          '.....CCCCCCCC.....',
+          '....CCCCCCCCCC....',
+          '...CCCCCCCCCCCC...',
+          '...CCCCCCCCCCCC...',
+          '..CCCCCCCCCCCCCC..',
+          '..FFFFFFFFFFFFFF..',
+          '..FFFFFFFFFFFFFF..']
+RED_KNIT = RAMP('#3c0c18', '#6a1824', '#a02a30', '#cc4038', '#ec6a50')
+ITEMS['beanie'] = hat(BEANIE, {'C': {'ramp': RED_KNIT, 'base': 2.4, 'amp': 1.3, 'kind': 'dome', 'tex': 'knit'},
+                               'F': {'ramp': RED_KNIT, 'base': 2.0, 'amp': 1.1, 'kind': 'band', 'tex': 'rib'},
+                               'P': {'ramp': RAMP('#8c93a6', '#b9bfcc', '#dfe3ea', '#f8f8f4'), 'base': 2.0, 'amp': 1.4, 'kind': 'dome'}}, P('#24080c'))
+STRAW = ['......CCCCCC......',
+         '.....CCCCCCCC.....',
+         '.....CCCCCCCC.....',
+         '.....BBBBBBBB.....',
+         '..WWWBBBBBBBBWWW..',
+         '.WWWWWWWWWWWWWWWW.',
+         'WWWWWWWWWWWWWWWWWW',
+         '.WWWWWWWWWWWWWWWW.',
+         '...WWWWWWWWWWWW...']
+STRAW_R = RAMP('#6a4a1c', '#9a7432', '#c49c48', '#e2c46a', '#f6e4a0')
+ITEMS['hattie_hat'] = hat(STRAW, {'C': {'ramp': STRAW_R, 'base': 2.6, 'amp': 1.2, 'kind': 'band', 'tex': 'weave'},
+                                  'B': {'ramp': RAMP('#143a24', '#225a34', '#3c7a4a', '#5c9a5a'), 'base': 1.8, 'amp': 1.2, 'kind': 'band'},
+                                  'W': {'ramp': STRAW_R, 'base': 2.7, 'amp': 1.2, 'kind': 'brim', 'tex': 'weave'}}, P('#3a2810'))
+BUCKET = ['......CCCCCC......',
+          '.....CCCCCCCC.....',
+          '....CCCCCCCCCC....',
+          '....CCCCCCCCCC....',
+          '....BBBBBBBBBB....',
+          '..WWWWWWWWWWWWWW..',
+          '.WWWWWWWWWWWWWWWW.',
+          '.WWWWWWWWWWWWWWWW.']
+BLUE_R = RAMP('#1e2f6a', '#3a5a98', '#6a8cc4', '#9ab8e0', '#cce0f4')
+ITEMS['bucket_hat'] = hat(BUCKET, {'C': {'ramp': BLUE_R, 'base': 2.7, 'amp': 1.2, 'kind': 'dome', 'tex': 'stitch'},
+                                   'B': {'ramp': BLUE_R, 'base': 1.6, 'amp': 1.0, 'kind': 'band'},
+                                   'W': {'ramp': BLUE_R, 'base': 2.8, 'amp': 1.1, 'kind': 'brim', 'tex': 'stitch'}}, P('#141c3c'))
+# Südwester: vorn kurze Krempe mit hängenden Seitenlappen, hinten der lange Nackenschirm
+SOU = {
+    0: ['......CCCCCC......',
+        '.....CCCCCCCC.....',
+        '....CCCCCCCCCC....',
+        '....CCCCCCCCCC....',
+        '...WWCCCCCCCCWW...',
+        '.WWWWWWWWWWWWWWWW.',
+        'WWWWWWWWWWWWWWWWWW',
+        'WWW............WWW',
+        'WW..............WW'],
+    1: ['......CCCCCC......',
+        '.....CCCCCCCC.....',
+        '....CCCCCCCCCC....',
+        '....CCCCCCCCCC....',
+        '..WWWCCCCCCCCWW...',
+        '.WWWWWWWWWWWWWWWW.',
+        'WWWWWWWWWWWWWWWWWW',
+        'WWWW...........WWW',
+        'WWW.............W.'],
+    2: ['......CCCCCC......',
+        '.....CCCCCCCC.....',
+        '....CCCCCCCCCC....',
+        '....CCCCCCCCCC....',
+        '..WWWCCCCCCCCWW...',
+        '.WWWWWWWWWWWWWWWW.',
+        'WWWWWWWWWWWWWWWWWW',
+        'WWWWW..........WW.',
+        'WWWW..............',
+        '.WWW..............'],
+    3: ['......CCCCCC......',
+        '.....CCCCCCCC.....',
+        '....CCCCCCCCCC....',
+        '....CCCCCCCCCC....',
+        '..WWWCCCCCCCCWW...',
+        '.WWWWWWWWWWWWWWWW.',
+        'WWWWWWWWWWWWWWWWWW',
+        'WWWWWWWWWWWWWWWWW.',
+        'WWWWWWWWWWWWWW....',
+        '.WWWWWWWWWW.......'],
+    4: ['......CCCCCC......',
+        '.....CCCCCCCC.....',
+        '....CCCCCCCCCC....',
+        '....CCCCCCCCCC....',
+        '..WWWCCCCCCCCWWW..',
+        '.WWWWWWWWWWWWWWWW.',
+        'WWWWWWWWWWWWWWWWWW',
+        'WWWWWWWWWWWWWWWWWW',
+        '.WWWWWWWWWWWWWWWW.',
+        '...WWWWWWWWWWWW...'],
+}
+YEL = RAMP('#5a3c08', '#9a6c14', '#d09a24', '#f0c83c', '#fae68c')
+ITEMS['souwester'] = hat(SOU, {'C': {'ramp': YEL, 'base': 2.7, 'amp': 1.3, 'kind': 'dome', 'tex': 'stitch'},
+                               'W': {'ramp': YEL, 'base': 2.6, 'amp': 1.2, 'kind': 'brim'}}, P('#3a2604'))
+# Mütze des Harbor-Cup-Stewards: weißer Deckel, marineblaues Band, goldenes Abzeichen, schwarzer Lackschirm — je Richtung
+CAP = {
+    0: ['...TTTTTTTTTTTT...',
+        '..TTTTTTTTTTTTTT..',
+        '..TTTTTTTTTTTTTT..',
+        '...BBBBBGGBBBBB...',
+        '...BBBBBGGBBBBB...',
+        '.....VVVVVVVV.....'],
+    1: ['...TTTTTTTTTTTT...',
+        '..TTTTTTTTTTTTTT..',
+        '..TTTTTTTTTTTTTT..',
+        '...BBBBBBBGGBBB...',
+        '...BBBBBBBGGBBB...',
+        '.......VVVVVVVV...'],
+    2: ['...TTTTTTTTTTTT...',
+        '..TTTTTTTTTTTTTT..',
+        '..TTTTTTTTTTTTTT..',
+        '...BBBBBBBBBBBGB..',
+        '...BBBBBBBBBBBBVV.',
+        '.............VVVV.'],
+    3: ['...TTTTTTTTTTTT...',
+        '..TTTTTTTTTTTTTT..',
+        '..TTTTTTTTTTTTTT..',
+        '...BBBBBBBBBBBBB..',
+        '...BBBBBBBBBBBBBV.',
+        '................V.'],
+    4: ['...TTTTTTTTTTTT...',
+        '..TTTTTTTTTTTTTT..',
+        '..TTTTTTTTTTTTTT..',
+        '...BBBBBBBBBBBB...',
+        '...BBBBBBBBBBBB...'],
+}
+ITEMS['harbor_cup_cap'] = hat(CAP, {'T': {'ramp': RAMP('#8c93a6', '#b9bfcc', '#dfe3ea', '#f8f8f4', '#ffffff'), 'base': 3.0, 'amp': 1.0, 'kind': 'brim'},
+                                    'B': {'ramp': RAMP('#0e1430', '#1c2650', '#2c3c78', '#40569a'), 'base': 1.8, 'amp': 1.1, 'kind': 'band', 'tex': 'rib'},
+                                    'G': {'ramp': RAMP('#7a5a1c', '#b0842a', '#dcb040', '#f6dc78'), 'base': 2.4, 'amp': 1.4, 'kind': 'flat'},
+                                    'V': {'ramp': RAMP('#0a0a12', '#1c2030', '#3a4258', '#8a96b4'), 'base': 1.2, 'amp': 1.4, 'kind': 'band'}}, P('#0c0a14'))
+
+RENDER = {'top': render_under, 'neck': render_neck, 'face': render_face, 'head': render_head}
+ORDER = [k for k in ITEMS if ITEMS[k]['slot'] != 'base']
 
 def body():
     im = Image.new('RGBA', (FW * N, OH), (0, 0, 0, 0))
     im.paste(base, (0, HEAD))
     for f in range(N):
-        for (x, y) in MASKS[f][1]: im.putpixel((f * FW + x, y + HEAD), (0, 0, 0, 0))
+        for (x, y) in MASKS[f][0]: im.putpixel((f * FW + x, y + HEAD), (0, 0, 0, 0))
     return im
-ROWS = ['body'] + ORDER
+ROWS = ['body', 'tee_solo', 'academy_jacket'] + ORDER
 
 def build():
     atlas = Image.new('RGBA', (FW * N, OH * len(ROWS)), (0, 0, 0, 0))
     atlas.paste(body(), (0, 0))
-    for i, id_ in enumerate(ORDER, 1):
+    for i, id_ in enumerate(ROWS[1:], 1):
         it = ITEMS[id_]
         for f in range(N):
-            for (x, y), c in RENDER[it['slot']](it, f).items():
+            pix = render_tee_solo(f) if id_ == 'tee_solo' else render_jacket(f) if id_ == 'academy_jacket' else RENDER[it['slot']](it, f)
+            for (x, y), c in pix.items():
                 yy = y + HEAD
                 assert 0 <= x < FW and 0 <= yy < OH, (id_, f, x, y)
                 atlas.putpixel((f * FW + x, i * OH + yy), c)
     return atlas
 
-def compose(atlas, ids):
-    """Vorschau: Grundfigur + Kleidungsstücke in Schichtfolge (wie clothes.js); ohne Oberteil das T-Shirt."""
-    if not any(ITEMS[i]['slot'] == 'top' for i in ids): ids = ['tee'] + list(ids)
-    im = atlas.crop((0, 0, FW * N, OH))
-    for slot in ('top', 'neck', 'face', 'head'):
-        for id_ in ids:
-            if ITEMS[id_]['slot'] != slot: continue
-            row = atlas.crop((0, ROWS.index(id_) * OH, FW * N, (ROWS.index(id_) + 1) * OH))
-            im.alpha_composite(row)
+def compose(atlas, ids, uniform=True):
+    """Vorschau wie clothes.js: body, Jacke (oder T-Shirt), Darunter, Hals, Augen, Kopf."""
+    layers = ['body', 'academy_jacket' if uniform else 'tee_solo']
+    if uniform: layers.append(next((i for i in ids if ITEMS[i]['slot'] == 'top'), 'uniform_shirt'))
+    for slot in ('neck', 'face', 'head'):
+        layers += [i for i in ids if ITEMS[i]['slot'] == slot]
+    im = Image.new('RGBA', (FW * N, OH), (0, 0, 0, 0))
+    for id_ in layers:
+        k = ROWS.index(id_); im.alpha_composite(atlas.crop((0, k * OH, FW * N, (k + 1) * OH)))
     return im
 
 if __name__ == '__main__':
     atlas = build()
     atlas.save(os.path.join(CS, 'rowan_clothes.png'), optimize=True)
-    meta = {'name': 'rowan_clothes', 'sheet': 'rowan_clothes.png', 'body': 0, 'frameWidth': FW, 'frameHeight': OH,
-            'headroom': HEAD, 'frames': N, 'directions': ['S', 'SE', 'E', 'NE', 'N', 'NW', 'W', 'SW'],
-            'slots': ['top', 'neck', 'face', 'head'],
-            'items': {id_: {'row': i, 'slot': ITEMS[id_]['slot']} for i, id_ in enumerate(ORDER, 1)},
-            'note': 'Erzeugt von academy/tools/clothes.py — nicht von Hand ändern. Zeile 0 = Rowan ohne Oberteil, Zeile i = Kleidungsstück, 8 Ansichten wie im Charset; '
-                    'Figur im Overlay um headroom px nach unten versetzt (Platz für Hüte). Schichtfolge: body, top (Standard tee), neck, face, head.'}
+    meta = {'name': 'rowan_clothes', 'sheet': 'rowan_clothes.png', 'frameWidth': FW, 'frameHeight': OH, 'headroom': HEAD, 'frames': N,
+            'directions': ['S', 'SE', 'E', 'NE', 'N', 'NW', 'W', 'SW'], 'slots': ['top', 'neck', 'face', 'head'],
+            'body': 0, 'tee_solo': 1, 'academy_jacket': 2,
+            'items': {id_: {'row': ROWS.index(id_), 'slot': ITEMS[id_]['slot']} for id_ in ORDER},
+            'note': 'Erzeugt von academy/tools/clothes.py — nicht von Hand ändern. Zeile 0 Rowan ohne Oberteil, 1 graues T-Shirt '
+                    '(vor der Jackenausgabe), 2 Academy-Jacke ohne Hemd (danach immer), dann je Stück eine Zeile (top = was unter der '
+                    'Jacke zu sehen ist); 8 Ansichten wie im Charset, Figur um headroom px nach unten versetzt. Schichtfolge: body, '
+                    'tee_solo bzw. academy_jacket + top, neck, face, head.'}
     with open(os.path.join(CS, 'rowan_clothes.json'), 'w', encoding='utf-8') as fh:
         json.dump(meta, fh, ensure_ascii=False, indent=1); fh.write('\n')
     print('rowan_clothes.png:', len(ORDER), 'Kleidungsstücke ×', N, 'Ansichten')
     if '--preview' in sys.argv:
         out = sys.argv[sys.argv.index('--preview') + 1]
-        sets = [['academy_jacket']] + [[i] for i in ORDER if i not in ('tee', 'academy_jacket')] + [['kalloway_gansey', 'wool_scarf', 'beanie'], ['oilskin_coat', 'souwester'],
-                                               ['breton_shirt', 'sunglasses', 'bucket_hat'], ['denim_jacket', 'aurele_scarf', 'harbor_cup_cap']]
+        sets = [([], False), ([], True)] + [([i], True) for i in ORDER if i != 'uniform_shirt']
         sc, pad = 6, 2
         sheet = Image.new('RGBA', ((FW * N) * sc, (OH + pad) * sc * len(sets)), (60, 70, 90, 255))
-        for k, ids in enumerate(sets):
-            im = compose(atlas, ids).resize((FW * N * sc, OH * sc), Image.NEAREST)
+        for k, (ids, uni) in enumerate(sets):
+            im = compose(atlas, ids, uni).resize((FW * N * sc, OH * sc), Image.NEAREST)
             sheet.alpha_composite(im, (0, k * (OH + pad) * sc))
         sheet.save(out)
         print('Vorschau:', out)
