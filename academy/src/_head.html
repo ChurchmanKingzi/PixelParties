@@ -330,6 +330,22 @@ function cmpMakeRunner(io) {
       // Nur beim Gewinnen zeigen, nicht beim Wegnehmen (n < 0).
       if (n > 0 && io.revealCards) await io.revealCards([[step.card, n, rar]]);
     }
+    // cards: mehrere Karten auf einmal, als Liste [[Name, n, Seltenheit], …] oder als Funktion (s) => Liste (Zufallsbelohnungen,
+    // 95-rewards.js STORY.reward); from wie bei card. Alle neuen Karten erscheinen gemeinsam.
+    if (step.cards) {
+      const got = [];
+      io.mutate(s => {
+        let L = []; try { L = (typeof step.cards === 'function' ? step.cards(s) : step.cards) || []; } catch (e) { console.error('[Kampagne] cards() warf:', e); }
+        for (const [c, n0, r0] of L) {
+          if (!c) continue; const n = n0 != null ? n0 : 1, rar = r0 || 'common';
+          s.collection[c] = Math.max(0, (s.collection[c] || 0) + n); if (!s.collection[c]) delete s.collection[c];
+          s.owned = s.owned || {}; const o = (s.owned[c] = s.owned[c] || {}); o[rar] = Math.max(0, (o[rar] || 0) + n);
+          if (step.from && n > 0) { s.cardFrom = s.cardFrom || {}; const a = (s.cardFrom[step.from] = s.cardFrom[step.from] || []), k = c + '|' + rar; if (a.indexOf(k) < 0) a.push(k); }
+          if (n > 0) got.push([c, n, rar]);
+        }
+      });
+      if (got.length && io.revealCards) await io.revealCards(got);
+    }
     if (step.learn) io.mutate(s => {
       if (s.known.indexOf(step.learn) < 0) { s.known.push(step.learn); cmpSfx('learn', { dedupe: 120, volume: 0.5 }); }
     });

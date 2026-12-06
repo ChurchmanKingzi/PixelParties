@@ -144,6 +144,14 @@ const FIG = {
     px: [[1, 15, "#3a8a4a"], [2, 16, "#3a8a4a"], [1, 17, "#3a8a4a"], [2, 18, "#c02a2a"], [5, 18, "#c89a5a"], [8, 20, "#c89a5a"], [12, 19, "#a8a8b0"], [12, 20, "#a8a8b0"], [12, 21, "#a8a8b0"], [13, 19, "#a8a8b0"]] },   // Drachen-Tattoo, Brühe, Kelle
 };
 
+// Erweiterungen (neue Stadtviertel, Inselfiguren): tools/town-sprites-<teil>.js exportiert { HEAD?, BODY?, BEARD?, FIG } und
+// bekommt die Bausteine (HEAD, BODY, BEARD, SKIN, shade) übergeben: module.exports = (B) => ({ FIG: { id: { head: "short", … } } }).
+for (const f of fs.readdirSync(__dirname).filter(f => /^town-sprites-[a-z0-9]+\.js$/.test(f)).sort()) {
+  const ext = require(path.join(__dirname, f))({ HEAD, BODY, BEARD, SKIN, shade });
+  for (const k of ["HEAD", "BODY", "BEARD"]) Object.assign({ HEAD, BODY, BEARD }[k], ext[k] || {});
+  for (const [id, v] of Object.entries(ext.FIG || {})) { if (FIG[id]) throw new Error(f + ": Sprite " + id + " gibt es schon"); FIG[id] = v; }
+}
+
 function build(id) {
   const f = FIG[id];
   const head = HEAD[f.head].map(r => r.split(""));
