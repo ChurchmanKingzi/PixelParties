@@ -52,6 +52,11 @@ lum = lambda c: 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
 # Laufanimation haben, sie trägt ihn nur“): Farbtest je Figur; solche Pixel und ihr dunkler Umriss bleiben beim Körper.
 PROP = {
     'georgie': lambda c: (c[1] > c[0] + 40 and c[1] > c[2] + 30) or sum(c[:3]) > 600,   # grünes Plüschtier mit weißem Bauch
+    'inya': (lambda c: c[:3] in ((0xfb, 0xf4, 0xe6), (0xe8, 0x7a, 0xa0)), False),      # Blüten zu ihren Füßen (ohne Umriss)
+}
+# Was am nahen Fuß hängt und von der Seite hinter der Trennspalte liegt, aber mit ihm schwingt (Eds Sporen an der Ferse)
+NEARFOOT = {
+    'ed': lambda c: c[:3] in ((0xb3, 0xb3, 0xb3), (0x9f, 0x9f, 0x9f)),
 }
 
 def frames(im, fw):
@@ -112,8 +117,11 @@ def find_legs(px, ax, cap):
 def split(px, seam, hip, ybot, ax, prop=None):
     """Beinpixel (über der Breite der Füße, unterhalb der Hüfte) → (links von der Naht, rechts), Rest"""
     keep = set()
+    outline = True
+    if isinstance(prop, tuple): prop, outline = prop
     if prop:                                                 # Getragenes samt dunklem Umriss gehört zum Oberkörper
         keep = {p for p, c in px.items() if prop(c)}
+    if prop and outline:
         keep |= {(x + dx, y + dy) for x, y in keep for dx in (-1, 0, 1) for dy in (-1, 0, 1)
                  if (x + dx, y + dy) in px and lum(px[(x + dx, y + dy)]) < 60}
     feet = [x for x in body_feet({p: c for p, c in px.items() if p not in keep}, ax)[1]] or [seam]
@@ -139,7 +147,7 @@ def shade_map(cols):
         m[c] = min(cand, key=lambda k: sum((a - b) ** 2 for a, b in zip(k[:3], t))) if cand else c
     return m
 
-def step(px, d, left_first, legs, fw, fh, ax, shade=None, prop=None):
+def step(px, d, left_first, legs, fw, fh, ax, shade=None, prop=None, nearfoot=None):
     if not legs: return dict(px)
     seam, hip, ybot = legs
     fx, fy = FACE[d]
@@ -157,19 +165,32 @@ def step(px, d, left_first, legs, fw, fh, ax, shade=None, prop=None):
         legs_all = {**A, **B}
         L = max(1, ybot - hip); amp = 2 if L >= 5 else 1
         up = list(range(hip, hip + max(1, (L + 1) // 2)))       # Oberschenkel (über dem Schuh)
+        nshoe = max(1, min(3, round(L * 0.4)))                   # Schuh: die untersten Zeilen bewegen sich als Ganzes
+        ytop_shoe = ybot - nshoe + 1
         xs = [x for x, y in legs_all if y in up] or [x for x, y in legs_all]
         x0, x1 = min(xs), max(xs)
         cand = [x for x in range(x0 + 1, x1) if all((x, y) in legs_all and dark(px, x, y) for y in up)]
         seam2 = min(cand, key=lambda x: abs(x - (x0 + x1) / 2)) if cand else None
         if seam2 is not None:
             near = {p: c for p, c in legs_all.items() if (p[0] - seam2) * fx >= 0}
+            if nearfoot: near.update({p: c for p, c in legs_all.items() if nearfoot(c)})
             off = (x0 if fx > 0 else x1) - seam2                     # fernes Bein: so weit hinter dem nahen
-        else:
+            nw = len({x for x, y in near if y in up})
+            if not (1 <= abs(off) <= 3 and nw >= 3 and L >= 3): seam2 = None   # keine glaubhafte Trennung (Saum, Requisit)
+        if seam2 is None and L >= 3 and x1 - x0 + 1 >= 5:
+            # ein breiter Block ohne innere Trennung (beide Beine decken sich): wie bei Abel gelten die hinteren 2 Spalten als
+            # Streifen des fernen Beins; die neue Hinterkante des nahen bekommt zeilenweise die Umrissfarbe der Blockkante
+            back = x0 if fx > 0 else x1
+            seam2 = back + 2 * fx; off = back - seam2
+            near = {p: c for p, c in legs_all.items() if (p[0] - seam2) * fx >= 0}
+            if nearfoot: near.update({p: c for p, c in legs_all.items() if nearfoot(c)})
+            for (x, y) in list(near):
+                if x == seam2 and y < ytop_shoe and (back, y) in legs_all: near[(x, y)] = legs_all[(back, y)]
+        elif seam2 is None:
             near, off = legs_all, 0
+        if os.environ.get('WALK_DEBUG') and left_first: print('  Seite', d, 'Beine', hip, '-', ybot, 'Trennspalte', seam2, 'fern um', off)
         near_fwd = left_first == (fx < 0)                        # linke Seite der Figur: beim Blick nach Osten fern
         sn = 1 if near_fwd else -1
-        nshoe = max(1, min(3, round(L * 0.4)))                   # Schuh: die untersten Zeilen bewegen sich als Ganzes
-        ytop_shoe = ybot - nshoe + 1
         def sheared(Lg, top, bottom, dark_):
             """oben (Hüfte) um top versetzt, der Fuß um bottom, dazwischen gleichmäßig gestuft: von Zeile zu Zeile höchstens
             1 px (sonst reißt die Kontur), der Schuh als Ganzes"""
@@ -182,7 +203,8 @@ def step(px, d, left_first, legs, fw, fh, ax, shade=None, prop=None):
         # Fußziele: nah amp vor bzw. amp + 1 hinter seinen Stand; fern gegengleich: nach vorn bis amp vor den Stand des nahen Beins, nach hinten
         # amp hinter seinen eigenen Stand (off) – so ist es in beiden Schrittbildern zu sehen
         far_bottom = fx * amp if sn < 0 else off - fx * amp
-        paint(out, sheared(near, off, far_bottom, True), 0, 0, fh, fw)      # fern, dunkler
+        farleg = {p: c for p, c in near.items() if not (nearfoot and nearfoot(c))}   # Sporen nur am nahen Fuß
+        paint(out, sheared(farleg, off, far_bottom, True), 0, 0, fh, fw)      # fern, dunkler
         near_bottom = fx * amp if sn > 0 else -fx * (amp + 1)     # zurück 1 px weiter (Spielgestalter zu Abel)
         paint(out, sheared(near, 0, near_bottom, False), 0, 0, fh, fw)      # nah
         paint(out, rest, 0, sink, fh, fw)
@@ -308,7 +330,7 @@ def build(name):
             for (x, y), c in px.items(): out.putpixel((d * fw + x, y), c)
             continue
         for ph, lf in ((1, True), (2, False)):
-            for (x, y), c in step(px, d, lf, legs, fw, fh, ax, shade, prop).items(): out.putpixel((d * fw + x, ph * fh + y), c)
+            for (x, y), c in step(px, d, lf, legs, fw, fh, ax, shade, prop, NEARFOOT.get(name)).items(): out.putpixel((d * fw + x, ph * fh + y), c)
         for (x, y), c in px.items(): out.putpixel((d * fw + x, y), c)
     out.save(os.path.join(CS, name + '_walk.png'))
     return {'w': fw, 'h': fh, 'rows': 4 if spec else PH, 'leg': leg_h, 'legs': {str(d): (list(v) if v else None) for d, v in info.items()}}
