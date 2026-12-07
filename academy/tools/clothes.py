@@ -6,11 +6,15 @@ Aufruf (aus dem Repo-Wurzelverzeichnis):  python3 academy/tools/clothes.py [--pr
 Liest  public/academy/assets/charsets/rowan.png        (Spielerfigur, graues T-Shirt, 8 Ansichten à 18×31)
        public/academy/assets/charsets/rowan_jacket.png (dieselbe Figur in der roten Academy-Jacke)
 Schreibt public/academy/assets/clothes/<id>.png    (ein Layer je Stück: 8 Ansichten nebeneinander, sonst durchsichtig;
-                                                    dazu body, tee_solo, academy_jacket)
+                                                    dazu body, tee_solo, academy_jacket, hair_default)
          public/academy/assets/clothes/index.json  (Maße, Liste aller Layer im Ordner; die Laufzeit lädt nur, was gebraucht wird)
 Von Hand gezeichnete Stücke: <id>.png in derselben Größe (8 × 18 breit, 3 × 36 hoch: Stand, linker, rechter Fuß vor; in den
 Schritt-Zeilen 1 px tiefer) in den Ordner legen, Eintrag in CAT (clothes.js),
 dann  python3 academy/tools/clothes.py --index  (nimmt sie in index.json auf, ohne etwas neu zu erzeugen).
+
+Frisuren (Spielgestalter 7.12.2026): body ist Rowan mit Glatze (rowan_bald_walk.png, academy/tools/rowan_bald.py), die Frisur ein
+eigener Layer im Slot hair, direkt über body und unter allem anderen (Hüte, Schals, Jacke liegen darüber). hair_default sind
+genau seine Original-Locken: body + hair_default ergibt pixelgenau den alten Rowan.
 
 Ansichten (Reihenfolge wie im Charset): 0 S, 1 SE, 2 E, 3 NE, 4 N, 5 NW, 6 W, 7 SW. Jede Ansicht ist eigens erzeugt.
 
@@ -71,7 +75,9 @@ def tone(ramp, t, x, y):
 # Lauf-Charsets (rowan_walk.py): Raster 8 Richtungen × 3 Phasen. Frame k = Phase·8 + Richtung; k < 8 sind die Standbilder.
 base = Image.open(os.path.join(CS, 'rowan_walk.png')).convert('RGBA')
 jack = Image.open(os.path.join(CS, 'rowan_jacket_walk.png')).convert('RGBA')
-assert base.size == (FW * N, FH * PH) and jack.size == base.size, 'Charset-Größe unerwartet (erst academy/tools/rowan_walk.py)'
+# Glatze (academy/tools/rowan_bald.py): Grundfigur des Layers body; die Locken sind der Layer hair_default
+bald = Image.open(os.path.join(CS, 'rowan_bald_walk.png')).convert('RGBA')
+assert base.size == (FW * N, FH * PH) and jack.size == base.size and bald.size == base.size, 'Charset-Größe unerwartet (erst academy/tools/rowan_walk.py)'
 px = lambda im, f, x, y: im.getpixel(((f % N) * FW + x, (f // N) * FH + y)) if 0 <= x < FW and 0 <= y < FH else (0, 0, 0, 0)
 hx = lambda c: '#%02x%02x%02x' % c[:3]
 def cls(im, f, x, y):
@@ -116,6 +122,10 @@ ITEMS = {}
 # ══════════ Oberteile ══════════
 # Vor der Jacke: das graue T-Shirt (Originalpixel). Danach: die Jacke ohne Hemd + ein Stück darunter.
 ITEMS['tee_solo'] = {'slot': 'base'}
+# Frisur: Rowans Locken genau aus dem Original (je Frame, sie wippen mit); weitere Frisuren im Slot hair
+ITEMS['hair_default'] = {'slot': 'hair'}
+def render_hair_default(f):
+    return {(x, y): px(base, f, x, y) for y in range(FH) for x in range(FW) if cls(base, f, x, y) in HAIR}
 ITEMS['academy_jacket'] = {'slot': 'base'}
 def render_tee_solo(f):
     return {p: px(base, f, *p) for p in MASKS[f][0]}
@@ -489,15 +499,15 @@ ITEMS['harbor_cup_cap'] = hat(CAP, {'T': {'ramp': RAMP('#8c93a6', '#b9bfcc', '#d
                                     'V': {'ramp': RAMP('#0a0a12', '#1c2030', '#3a4258', '#8a96b4'), 'base': 1.2, 'amp': 1.4, 'kind': 'band'}}, P('#0c0a14'))
 
 RENDER = {'top': render_under, 'neck': render_neck, 'face': render_face, 'head': render_head}
-ORDER = [k for k in ITEMS if ITEMS[k]['slot'] != 'base']
+ORDER = [k for k in ITEMS if ITEMS[k]['slot'] != 'base' and k != 'hair_default']
 
 def body():
     im = Image.new('RGBA', (FW * N, OH * PH), (0, 0, 0, 0))
-    for ph in range(PH): im.paste(base.crop((0, ph * FH, FW * N, (ph + 1) * FH)), (0, ph * OH + HEAD))
+    for ph in range(PH): im.paste(bald.crop((0, ph * FH, FW * N, (ph + 1) * FH)), (0, ph * OH + HEAD))
     for k in range(N * PH):
         for (x, y) in MASKS[k][0]: im.putpixel(((k % N) * FW + x, (k // N) * OH + y + HEAD), (0, 0, 0, 0))
     return im
-BASE = ['body', 'tee_solo', 'academy_jacket']
+BASE = ['body', 'tee_solo', 'academy_jacket', 'hair_default']
 
 def layer(id_):
     """ein Layer: 8 Ansichten nebeneinander × 3 Laufphasen untereinander, FW*N × OH*PH, nur die Pixel dieses Stücks.
@@ -510,8 +520,8 @@ def layer(id_):
     stand = {}
     for k in range(N * PH):
         d, ph = k % N, k // N
-        if id_ in ('tee_solo', 'academy_jacket'):
-            pix, dy = (render_tee_solo(k) if id_ == 'tee_solo' else render_jacket(k)), 0
+        if id_ in ('tee_solo', 'academy_jacket', 'hair_default'):
+            pix, dy = {'tee_solo': render_tee_solo, 'academy_jacket': render_jacket, 'hair_default': render_hair_default}[id_](k), 0
         else:
             if d not in stand: stand[d] = RENDER[it['slot']](it, d)
             pix, dy = stand[d], BOB[ph]
@@ -539,13 +549,14 @@ def write_index(gen=None):
         if b not in ids: sys.exit('Grundlayer fehlt: ' + b + '.png')
     meta = {'frameWidth': FW, 'frameHeight': OH, 'headroom': HEAD, 'frames': N, 'rows': PH,
             'phases': ['stand', 'left foot forward', 'right foot forward'],
-            'directions': ['S', 'SE', 'E', 'NE', 'N', 'NW', 'W', 'SW'], 'slots': ['top', 'neck', 'face', 'head'],
+            'directions': ['S', 'SE', 'E', 'NE', 'N', 'NW', 'W', 'SW'], 'slots': ['hair', 'top', 'neck', 'face', 'head'],
             'base': BASE, 'layers': ids, 'gen': sorted(gen),
             'note': 'Ein Layer je Datei <id>.png: 8 Ansichten (S SE E NE N NW W SW) à frameWidth×frameHeight nebeneinander, darunter '
                     'die Laufphasen (Zeile 0 Stand, 1 linker Fuß vor, 2 rechter Fuß vor; Oberkörper dort 1 px tiefer), die Figur '
-                    'headroom px tiefer als im Charset rowan.png (Platz für Hüte), sonst durchsichtig. body = Rowan ohne Oberteil, '
+                    'headroom px tiefer als im Charset rowan.png (Platz für Hüte), sonst durchsichtig. body = Rowan ohne Oberteil und mit Glatze, '
+                    'hair_default = seine Locken (Frisuren: Slot hair), '
                     'tee_solo = graues T-Shirt (vor der Jackenausgabe), academy_jacket = Uniformjacke ohne Hemd (danach immer). '
-                    'Schichtfolge: body, tee_solo bzw. academy_jacket + top, neck, face, head. Die Stücke in gen erzeugt '
+                    'Schichtfolge: body, hair, tee_solo bzw. academy_jacket + top, neck, face, head. Die Stücke in gen erzeugt '
                     'academy/tools/clothes.py (nicht von Hand ändern); von Hand gezeichnete Layer einfach dazulegen und '
                     '"python3 academy/tools/clothes.py --index" laufen lassen. Name, Slot und Text stehen im Katalog CAT in clothes.js.'}
     with open(IDX, 'w', encoding='utf-8') as fh:
@@ -553,8 +564,8 @@ def write_index(gen=None):
     return ids
 
 def compose(layers_im, ids, uniform=True):
-    """Vorschau wie clothes.js: body, Jacke (oder T-Shirt), Darunter, Hals, Augen, Kopf."""
-    layers = ['body', 'academy_jacket' if uniform else 'tee_solo']
+    """Vorschau wie clothes.js: body, Frisur, Jacke (oder T-Shirt), Darunter, Hals, Augen, Kopf."""
+    layers = ['body', next((i for i in ids if ITEMS[i]['slot'] == 'hair'), 'hair_default'), 'academy_jacket' if uniform else 'tee_solo']
     if uniform: layers.append(next((i for i in ids if ITEMS[i]['slot'] == 'top'), 'uniform_shirt'))
     for slot in ('neck', 'face', 'head'):
         layers += [i for i in ids if ITEMS[i]['slot'] == slot]

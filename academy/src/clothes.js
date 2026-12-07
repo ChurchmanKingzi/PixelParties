@@ -6,14 +6,16 @@
 //   dazulegen und  python3 academy/tools/clothes.py --index  laufen lassen.
 //   Ein Layer je Datei: public/academy/assets/clothes/<id>.png (8 Ansichten S SE E NE N NW W SW à 18×36 nebeneinander, darunter
 //   die Laufphasen: Zeile 0 Stand, 1 linker Fuß vor, 2 rechter Fuß vor; academy/tools/rowan_walk.py), die Figur
-//   headroom px tiefer als im Charset; Platz für Hüte), Liste und Maße in index.json. Grundlayer: body (Rowan ohne Oberteil),
-//   tee_solo (graues T-Shirt), academy_jacket (Jacke ohne Hemd). Geladen wird nur, was getragen wird oder in der Garderobe in
+//   headroom px tiefer als im Charset; Platz für Hüte), Liste und Maße in index.json. Grundlayer: body (Rowan ohne Oberteil, mit
+//   Glatze), tee_solo (graues T-Shirt), academy_jacket (Jacke ohne Hemd), hair_default (seine Locken). Geladen wird nur, was getragen wird oder in der Garderobe in
 //   Sicht kommt; nichts ist vorgebacken, jede Kombination entsteht zur Laufzeit (Zwischenspeicher der letzten 40 Outfits).
 // Schuluniform (Spielgestalter 6.12.2026): Sobald Rowan die rote Jacke besitzt, ist sie IMMER zu sehen. Oberteile (slot top) sind
 //   dann, was er darunter trägt (Ausschnitt, Kragen); Standard ist uniform_shirt (Hemd und Krawatte). Vor der Ausgabe trägt er das
-//   graue T-Shirt. Schichtfolge: body, tee_solo ODER academy_jacket + top, neck, face, head. Ein neues Kleidungsstück braucht
+//   graue T-Shirt. Schichtfolge: body, hair, tee_solo ODER academy_jacket + top, neck, face, head.
+// Frisuren (Spielgestalter 7.12.2026): Slot hair, direkt auf die Glatze von body gelegt, unter allem anderen. Standard sind
+//   Rowans Locken (hair_default, immer im Besitz); eine Frisur lässt sich wechseln, aber nicht ablegen. Ein neues Kleidungsstück braucht
 //   einen Eintrag in tools/clothes.py (Zeichnung/Farben) UND hier im Katalog CAT (Name, Text, Herkunft).
-// Spielstand: S.clothes = { own: { id: Tag }, wear: { top, neck, face, head }, nu: { id: 1 } (noch nicht angesehen), jk: 1 (Jacke
+// Spielstand: S.clothes = { own: { id: Tag }, wear: { hair, top, neck, face, head }, nu: { id: 1 } (noch nicht angesehen), jk: 1 (Jacke
 //   übernommen) }. Alte ids (denim_jacket, oilskin_coat, wear.top = academy_jacket) setzt st() um.
 // API (STORY.clothes = window.PPClothes):
 //   give(id, s?) → true, wenn neu (Belohnungen: STORY.reward.give([{ clothes: id, name }]) in 95-rewards.js ruft das auf)
@@ -25,10 +27,12 @@
 (function () {
   'use strict';
   if (window.PPClothes || typeof STORY === 'undefined') return;
-  const SLOTS = ['top', 'neck', 'face', 'head'];
-  const SLOT_NAME = { top: 'Tops', neck: 'Around the neck', face: 'Eyes', head: 'Hats' };
+  const SLOTS = ['hair', 'top', 'neck', 'face', 'head'];
+  const SLOT_NAME = { hair: 'Hair', top: 'Tops', neck: 'Around the neck', face: 'Eyes', head: 'Hats' };
+  const KEEP = { hair: 'hair_default' };   // Slots, die nie leer sind: Standard
   // Katalog: slot, name, text (Beschreibung), from (woher, nur gezeigt, solange es fehlt), shop: true = in einem Laden zu kaufen
   const CAT = {
+    hair_default: { slot: 'hair', name: 'Your own curls', text: 'Brown, springy and impossible to flatten. Aunt Dee gave up on the comb when you were nine.', from: 'You were born with them.' },
     academy_jacket: { slot: 'uniform', name: 'Competitive Play jacket', text: 'Red, gray collar, the Academy crest where a sponsor would go. Issued to the Commons on arrival.', from: 'Issued when you arrive at the Academy.' },
     uniform_shirt: { slot: 'top', name: 'Academy shirt and tie', text: 'White shirt, navy tie. It came folded inside the jacket, with a note: "Top button optional. Tie not."', from: 'Comes with the Academy jacket.' },
     tee: { slot: 'top', name: 'Gray T-shirt', text: 'The one you came in. Washed at Aunt Dee\'s laundromat so often it has gone soft as a towel.', from: 'You arrived in it.' },
@@ -57,6 +61,7 @@
   const st = (s) => {
     s = s || S; if (!s) return null; const c = (s.clothes = s.clothes || {}); c.own = c.own || {}; c.wear = c.wear || {}; c.nu = c.nu || {};
     if (c.own.tee == null) c.own.tee = 1;
+    if (c.own.hair_default == null) c.own.hair_default = 1;
     for (const o in OLD) { if (c.own[o] != null) { if (c.own[OLD[o]] == null) c.own[OLD[o]] = c.own[o]; delete c.own[o]; } if (c.nu[o]) { c.nu[OLD[o]] = 1; delete c.nu[o]; } }
     for (const sl in c.wear) { const id = c.wear[sl]; if (OLD[id]) c.wear[sl] = OLD[id]; else if (id === 'academy_jacket') delete c.wear[sl]; }
     if (c.own.academy_jacket != null && c.own.uniform_shirt == null) c.own.uniform_shirt = c.own.academy_jacket;
@@ -69,7 +74,7 @@
     const c = st(); if (!c) return slot === 'top' ? 'tee' : null;
     if (slot === 'top' && !uniform()) return 'tee';
     const id = c.wear[slot]; if (id && c.own[id] != null && CAT[id] && CAT[id].slot === slot) return id;
-    return slot === 'top' ? 'uniform_shirt' : null;
+    return slot === 'top' ? 'uniform_shirt' : KEEP[slot] || null;
   };
   // Schichten für das Bild: Grundfigur (T-Shirt oder Jacke), dann die Slots
   const outfit = () => (uniform() ? ['academy_jacket'] : []).concat(SLOTS.map(worn).filter(Boolean));
@@ -85,7 +90,7 @@
     if (CAT[id].slot === 'uniform') return false;
     c.wear[CAT[id].slot] = id; delete c.nu[id]; changed(); try { save(); } catch (e) {} return true;
   }
-  function off(slot) { const c = st(); if (!c || slot === 'top') return false; delete c.wear[slot]; changed(); try { save(); } catch (e) {} return true; }
+  function off(slot) { const c = st(); if (!c || slot === 'top' || KEEP[slot]) return false; delete c.wear[slot]; changed(); try { save(); } catch (e) {} return true; }
   // Vormerkungen übernehmen; ab der Jackenausgabe gehören Jacke und Hemd dazu (die Jacke bleibt dann immer an)
   const jacketIssued = (s) => !!(s && (s.flags.jacket_issued || (s.scenesDone && s.scenesDone.quad_jacket)));
   function sync(s) {
@@ -111,8 +116,9 @@
   // nach jedem geladenen Layer (gebündelt): neu zusammensetzen, Held auf der Karte und offene Garderobe neu zeichnen
   let soon = 0;
   function loaded() { if (soon) return; soon = setTimeout(() => { soon = 0; cache.clear(); changed(); try { const o = document.querySelector('.cl-wrap'); if (o) paint(o); } catch (e) {} }, 0); }
-  const isReady = () => !!(meta && layer('body') && layer('tee_solo') && layer('academy_jacket'));
-  // Zusammensetzen: body, Grundfigur (graues T-Shirt bzw. Jacke + Darunter), dann Hals, Augen, Kopf; der Platz über dem Kopf
+  // bereit, wenn die Grundlayer und die getragene Frisur da sind (ohne sie stünde Rowan kurz mit Glatze da)
+  const isReady = () => !!(meta && layer('body') && layer('tee_solo') && layer('academy_jacket') && (!LAY.has(worn('hair')) || layer(worn('hair'))));
+  // Zusammensetzen: body (Glatze), Frisur, Grundfigur (graues T-Shirt bzw. Jacke + Darunter), dann Hals, Augen, Kopf; der Platz über dem Kopf
   // (headroom) bleibt nur, wenn etwas hineinragt. Fehlt ein Layer noch, entsteht das Bild ohne ihn (wird nach dem Laden ersetzt).
   const cache = new Map();
   function compose(ids) {
@@ -120,7 +126,8 @@
     const fw = meta.frameWidth, fh = meta.frameHeight, rows = meta.rows || 1, c = document.createElement('canvas'); c.width = fw * 8; c.height = fh * rows;
     const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
     const jk = ids.includes('academy_jacket');
-    const order = ['body', jk ? 'academy_jacket' : 'tee_solo'].concat(SLOTS.map(sl => ids.find(id => CAT[id] && CAT[id].slot === sl))
+    const of = (sl) => ids.find(id => CAT[id] && CAT[id].slot === sl);
+    const order = ['body', of('hair') || KEEP.hair, jk ? 'academy_jacket' : 'tee_solo'].concat(SLOTS.filter(sl => sl !== 'hair').map(of)
       .filter(id => id && (jk || CAT[id].slot !== 'top')));
     for (const id of order) { const im = layer(id); if (im) g.drawImage(im, 0, 0); }
     // freie Zeilen über dem Kopf: in allen Laufphasen gleich viel abschneiden (sonst springt die Figur beim Gehen)
@@ -203,7 +210,7 @@
     o.querySelectorAll('[data-cl]').forEach(b => b.onclick = () => {
       const id = b.dataset.cl, x = CAT[id]; pick = id;
       if (has(id)) {
-        if (worn(x.slot) === id && x.slot !== 'top') off(x.slot); else wear(id);
+        if (worn(x.slot) === id && x.slot !== 'top' && !KEEP[x.slot]) off(x.slot); else wear(id);
         try { sfx('booster_card_whoosh', .22); } catch (e) {}
       } else { try { sfx('ui_cancel', .3); } catch (e) {} }
       const c = st(); if (c) delete c.nu[id];

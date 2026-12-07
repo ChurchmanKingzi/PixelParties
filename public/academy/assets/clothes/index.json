@@ -20,6 +20,7 @@
   "SW"
  ],
  "slots": [
+  "hair",
   "top",
   "neck",
   "face",
@@ -28,7 +29,8 @@
  "base": [
   "body",
   "tee_solo",
-  "academy_jacket"
+  "academy_jacket",
+  "hair_default"
  ],
  "layers": [
   "academy_jacket",
@@ -39,6 +41,7 @@
   "bucket_hat",
   "denim_shirt",
   "green_cardigan",
+  "hair_default",
   "harbor_cup_cap",
   "hattie_hat",
   "ilse_smock",
@@ -63,6 +66,7 @@
   "bucket_hat",
   "denim_shirt",
   "green_cardigan",
+  "hair_default",
   "harbor_cup_cap",
   "hattie_hat",
   "ilse_smock",
@@ -78,5 +82,5 @@
   "wilf_neckerchief",
   "wool_scarf"
  ],
- "note": "Ein Layer je Datei <id>.png: 8 Ansichten (S SE E NE N NW W SW) à frameWidth×frameHeight nebeneinander, darunter die Laufphasen (Zeile 0 Stand, 1 linker Fuß vor, 2 rechter Fuß vor; Oberkörper dort 1 px tiefer), die Figur headroom px tiefer als im Charset rowan.png (Platz für Hüte), sonst durchsichtig. body = Rowan ohne Oberteil, tee_solo = graues T-Shirt (vor der Jackenausgabe), academy_jacket = Uniformjacke ohne Hemd (danach immer). Schichtfolge: body, tee_solo bzw. academy_jacket + top, neck, face, head. Die Stücke in gen erzeugt academy/tools/clothes.py (nicht von Hand ändern); von Hand gezeichnete Layer einfach dazulegen und \"python3 academy/tools/clothes.py --index\" laufen lassen. Name, Slot und Text stehen im Katalog CAT in clothes.js."
+ "note": "Ein Layer je Datei <id>.png: 8 Ansichten (S SE E NE N NW W SW) à frameWidth×frameHeight nebeneinander, darunter die Laufphasen (Zeile 0 Stand, 1 linker Fuß vor, 2 rechter Fuß vor; Oberkörper dort 1 px tiefer), die Figur headroom px tiefer als im Charset rowan.png (Platz für Hüte), sonst durchsichtig. body = Rowan ohne Oberteil und mit Glatze, hair_default = seine Locken (Frisuren: Slot hair), tee_solo = graues T-Shirt (vor der Jackenausgabe), academy_jacket = Uniformjacke ohne Hemd (danach immer). Schichtfolge: body, hair, tee_solo bzw. academy_jacket + top, neck, face, head. Die Stücke in gen erzeugt academy/tools/clothes.py (nicht von Hand ändern); von Hand gezeichnete Layer einfach dazulegen und \"python3 academy/tools/clothes.py --index\" laufen lassen. Name, Slot und Text stehen im Katalog CAT in clothes.js."
 }
