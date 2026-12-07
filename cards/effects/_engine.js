@@ -488,7 +488,7 @@ class CardInstance {
     // ★ W63b: Inyas Fantasy Buddy Token trägt den NAMEN des Zaubers (Bild), ist aber ein Token — der Zauber-Text und seine Hooks
     // (`afterSpellResolved`-Lauscher, Anhang-/Aura-Hooks wie Idej Projection …) gehören nicht zum Token. Ohne diese Sperre liefe das
     // Skript des Zaubers auf dem Brett an der Token-Instanz (und verschwände mit ihr).
-    if (this.counters && this.counters._fantasyBuddyToken) return null;
+    if (this.counters && (this.counters._fantasyBuddyToken || this.counters._scrollToken)) return null;   // Tushus Scroll Token: dasselbe (Name des Zaubers, aber ein Token)
     if (this.script === undefined || this.script === null) {
       this.script = loadCardEffect(this.name) || null;
     }
@@ -17912,7 +17912,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     cardInstance.zoneSlot = toSlot !== undefined ? toSlot : -1;
     cardInstance.faceDown = toZone === ZONES.SURPRISE;
     // ★ W64a: ein Fantasy Buddy hat das Brett verlassen — die Instanz ist wieder die gewöhnliche Spell-Karte (Ablage/Gelöscht), kein Token mehr.
-    if (cardInstance.counters?._fantasyBuddyToken && toZone !== ZONES.SUPPORT && fromZone === ZONES.SUPPORT && cardInstance._ppSchonGelandet === toZone) {
+    if ((cardInstance.counters?._fantasyBuddyToken || cardInstance.counters?._scrollToken) && toZone !== ZONES.SUPPORT && fromZone === ZONES.SUPPORT && cardInstance._ppSchonGelandet === toZone) {
       this._fantasyBuddyEntmarken(cardInstance);
       cardInstance._buddyAbgang = true;   // die Karte liegt als NAME im Stapel; eine eigene Instanz braucht sie dort nicht (wie jeder abgelegte Zauber)
     }
@@ -53598,13 +53598,14 @@ this._deathWatch = (this._deathWatchStack || []).length
    * Ein ausdrückliches „delete" bleibt Löschen (der Aufrufer nennt es: `tokenAbgang(inst, { geloescht: true })`).
    */
   tokenStapelZiel(inst) {
-    return inst?.counters?._fantasyBuddyToken ? 'discard' : 'deleted';
+    return (inst?.counters?._fantasyBuddyToken || inst?.counters?._scrollToken) ? 'discard' : 'deleted';
   }
 
   /** ★ W64a: Token-Markierungen eines Fantasy Buddys entfernen (die Instanz bleibt als gewöhnliche Karte in Ablage/Gelöscht-Stapel). */
   _fantasyBuddyEntmarken(inst) {
     if (!inst?.counters) return;
     delete inst.counters._fantasyBuddyToken;
+    delete inst.counters._scrollToken;   // Tushus Scroll Token (gleiche Entmarkung)
     delete inst.counters._cardDataOverride;
     delete inst.counters.currentHp;
     delete inst.counters.maxHp;

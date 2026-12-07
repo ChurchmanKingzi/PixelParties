@@ -446,7 +446,7 @@ function ppKreaturStufe(cc, cardName) {
   const aufKarte = gedruckt != null && ov == null;
   return { gesamt, lethe, delta, ov, aufKarte, boardLevel: aufKarte && Math.max(0, gesamt) !== gedruckt ? Math.max(0, gesamt) : undefined };
 }
-function BoardCard({ cardName, faceDown, flipped, label, hp, maxHp, atk, hpPosition, style, noTooltip, skins, tooltipCardOverride, tooltipDarunter, tooltipDarunterTitel, inheritedEffects, copiedHeroes, revealTooltipWhenFaceDown, abilities, orbs, effectiveLevel, stampBonus, showLevelBadge, boardLevel, handLevel, handCost, handNotes, abilityLevel, liveCounters, rarity: rarityProp, children }) {
+function BoardCard({ cardName, scroll, faceDown, flipped, label, hp, maxHp, atk, hpPosition, style, noTooltip, skins, tooltipCardOverride, tooltipDarunter, tooltipDarunterTitel, inheritedEffects, copiedHeroes, revealTooltipWhenFaceDown, abilities, orbs, effectiveLevel, stampBonus, showLevelBadge, boardLevel, handLevel, handCost, handNotes, abilityLevel, liveCounters, rarity: rarityProp, children }) {
   const card = faceDown ? null : CARDS_BY_NAME[cardName];
   // Rarity der Karteninstanz (Prop vor card.rarity; Test-Schalter ?rarity=… vor beidem). Auf dem Brett und in der Hand nur als Standbild (CardFoil, FoilBrettContext).
   const rar = faceDown ? 'common' : ppRarityOf(card, rarityProp);
@@ -468,6 +468,8 @@ function BoardCard({ cardName, faceDown, flipped, label, hp, maxHp, atk, hpPosit
   // Ability auf dem Brett (Als Vorgabe 13.10.): die Box der aktuellen Stufe (1–3) ist hervorgehoben, die anderen beiden sind grau.
   // Der Renderer wendet das nur auf Faehigkeitskarten mit drei Stufen an; bei allen anderen Karten bleibt es ohne Wirkung.
   if (abilityLevel != null) bildParams.push('stufe=' + abilityLevel);
+  // Tushus Scroll Token: der Spell als grauer Token (Kunst des Spells, Token-Rahmen ohne Werte) — Renderer-Variante `scroll=1`.
+  if (scroll) bildParams.push('scroll=1');
   const boardImgUrl = ppRarityUrl(imgUrl && bildParams.length ? imgUrl + '?' + bildParams.join('&') : imgUrl, rar);
   // A caller (e.g. Biomancy Token in the puzzle builder) can override what
   // the hover tooltip renders without changing the card image / name by
@@ -492,9 +494,10 @@ function BoardCard({ cardName, faceDown, flipped, label, hp, maxHp, atk, hpPosit
     ? CARDS_BY_NAME[cardName]
     : card;
   // Gewählter Skin gilt auch im Hover-Tooltip (CardTooltipContent liest `_skinUrl`).
-  const tooltipBase00 = tooltipCardOverride || tooltipCardData;
+  const scrollKarte = (scroll && tooltipCardData && window.CardRender && window.CardRender.scrollTokenKarte) ? window.CardRender.scrollTokenKarte(tooltipCardData) : null;
+  const tooltipBase00 = scrollKarte ? { ...scrollKarte, _skinUrl: imgUrl ? imgUrl + '?scroll=1' : undefined } : (tooltipCardOverride || tooltipCardData);
   const tooltipBase0 = tooltipBase00 && rar !== 'common' && tooltipBase00.rarity !== rar ? { ...tooltipBase00, rarity: rar } : tooltipBase00;   // der Tooltip zeigt dieselbe Rarity (animiert)
-  const tooltipBase = (tooltipBase0 && !faceDown && skins && skins[cardName] && imgUrl) ? { ...tooltipBase0, _skinUrl: imgUrl } : tooltipBase0;
+  const tooltipBase = (tooltipBase0 && !faceDown && !scrollKarte && skins && skins[cardName] && imgUrl) ? { ...tooltipBase0, _skinUrl: imgUrl } : tooltipBase0;
   const tooltipTarget0 = (() => {
     if (!tooltipBase) return null;
     const hasLiveAbilities = Array.isArray(abilities) && abilities.length > 0;
@@ -60488,7 +60491,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                       <>
                         {equipStapelAnzeige
                           ? <EquipStack cards={cards} skins={gameSkins} rarities={rarCards} />
-                          : <BoardCard cardName={cards[cards.length-1]} skins={gameSkins} rarity={rarCards[cards.length-1] || undefined} />}
+                          : <BoardCard cardName={cards[cards.length-1]} scroll={!!cc?._scrollToken} skins={gameSkins} rarity={rarCards[cards.length-1] || undefined} />}
                         {ladung ? (
                           <div className={'zone-charge-badge' + (ladung.remaining === 0 ? ' zone-charge-empty' : '')}
                             onMouseEnter={e => showGameTooltip(e, ladung.max != null

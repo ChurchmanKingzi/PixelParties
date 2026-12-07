@@ -1072,6 +1072,17 @@
     }
   }
 
+  /** Tushus „<Spell> Scroll Token": dieselbe Karte als Token (grauer Rahmen, keine HP/ATK/Stufe/Kosten); Name und Text im Token-Stil, der Spell-Text bleibt lesbar. */
+  function scrollTokenKarte(c) {
+    const de = !!(window.PP_I18N && window.PP_I18N.get && window.PP_I18N.get() === 'de');
+    const anzeige = c.displayName || c.name;
+    return Object.assign({}, c, {
+      name: anzeige + (de ? ' Schriftrollen-Token' : ' Scroll Token'), displayName: anzeige + (de ? ' Schriftrollen-Token' : ' Scroll Token'),
+      cardType: 'Token', subtype: 'Normal', hp: null, atk: null, level: null, cost: null, costLabel: null,
+      effect: (de ? 'Schriftrollen-Token, zählt nicht als Kreatur. Tushu darf ihn löschen, um diesen Zauber zu verwenden:\n' : 'Scroll Token, does not count as a Creature. Tushu may delete it to use this Spell:\n') + (c.effect || ''),
+    });
+  }
+
   /**
    * Komplette Karte als Canvas.
    * @param {object} card  Karte aus cards.json
@@ -1088,13 +1099,15 @@
     const key = o.skin ? 'skin/' + o.skin : card.name;
     const art = await getArt(key);
     if (!art) return null;
+    // `o.scroll` (Tushu): der Spell als grauer „<Spell> Scroll Token" — Kunst und Meta der Spell-Karte, aber Token-Rahmen ohne Werte, eigener Name und Text.
+    const druckKarte = o.scroll ? scrollTokenKarte(card) : card;
     // Ein Skin zeigt die Karte seines Helden mit eigener Kunst und eigenem Namen; weicht seine Seltenheit oder
     // sein Rahmen von der Basiskarte ab (r / f im Skin-Eintrag), gilt der des Skins.
     const skin = o.skin ? (meta.skins[o.skin] || {}) : null;
     const m = Object.assign({}, meta.cards[card.name]);
     if (skin) { if (skin.r) m.r = skin.r; if (skin.f) m.f = skin.f; }
-    const spec = specFromCard(card, m, Object.assign({ rarity: o.rarity, noStamp: o.noStamp }, skin ? { name: skin.name || o.skin } : null));
-    applyOverrides(spec, card, o);
+    const spec = specFromCard(druckKarte, o.scroll ? {} : m, Object.assign({ rarity: o.rarity, noStamp: o.noStamp }, skin ? { name: skin.name || o.skin } : null));
+    applyOverrides(spec, druckKarte, o);
     // Skins teilen die Foils ihrer Base-Karte: kein eigenes Skin-Holo und kein goldener Name mehr — Namensfarbe, Stempel und Effekt richten sich allein
     // nach der Rarity der Karteninstanz (Common = schlichter Name), siehe CardFoil in app-shared.jsx.
     const cv = draw(spec, art);
@@ -1620,5 +1633,5 @@
   }
   function rimCached(rk) { return (rk && rimDone.get(rk.kind)) || null; }
 
-  root.CardRender = { OPT, last: {}, statsLayer, meta_card: (n, r) => { meta.cards[n] = Object.assign(meta.cards[n] || {}, { r: r === 'common' ? undefined : r }); }, meta_set: (k, name) => { meta.skins[k] = Object.assign(meta.skins[k] || {}, { name }); }, init, draw, specFromCard, renderCard, holoLayers, holoFor, holoCached, textLayer, geometryOf, artGrid, textMasks, rarityBase, stampSprite, isFullart, hatchFor, hatchCached, hatchEligible, rimKind, rimFor, rimCached, openCache, cacheGet, cachePut, cacheDel, cacheStats, toBlob, HOLO, getArt, hasArt, loadMeta, loadArtIndex, W, H, _adv: adv, _unitsOf: unitsOf, _paragraphs: paragraphs, STATUS_TERMS, statusMatches, _statusDarstellung: statusDarstellung, _kontrast: kontrast, STATUS_OUTLINES: { dark: OUT_DARK, light: OUT_LIGHT } };
+  root.CardRender = { OPT, last: {}, statsLayer, scrollTokenKarte, meta_card: (n, r) => { meta.cards[n] = Object.assign(meta.cards[n] || {}, { r: r === 'common' ? undefined : r }); }, meta_set: (k, name) => { meta.skins[k] = Object.assign(meta.skins[k] || {}, { name }); }, init, draw, specFromCard, renderCard, holoLayers, holoFor, holoCached, textLayer, geometryOf, artGrid, textMasks, rarityBase, stampSprite, isFullart, hatchFor, hatchCached, hatchEligible, rimKind, rimFor, rimCached, openCache, cacheGet, cachePut, cacheDel, cacheStats, toBlob, HOLO, getArt, hasArt, loadMeta, loadArtIndex, W, H, _adv: adv, _unitsOf: unitsOf, _paragraphs: paragraphs, STATUS_TERMS, statusMatches, _statusDarstellung: statusDarstellung, _kontrast: kontrast, STATUS_OUTLINES: { dark: OUT_DARK, light: OUT_LIGHT } };
 })(typeof window !== 'undefined' ? window : globalThis);

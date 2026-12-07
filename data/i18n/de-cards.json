@@ -5588,7 +5588,7 @@
 },
 "Tushu, the Knowledge Keeper": {
 "name": "Tushu, der Wissenshüter",
-"effect": "Du darfst einmal pro Zug 1 der folgenden Effekte aktivieren:\n* Wenn du in diesem Zug das nächste Mal einen Normalen Zauber spielst, darfst du ihn nach seiner Abwicklung als Schriftrollen-Token in die freie Unterstützungszone dieses Helden platzieren. Schriftrollen-Token zählen nicht als Kreaturen.\n* Du darfst einen Schriftrollen-Token löschen, und wenn du das tust, verwendet dieser Held diesen gelöschten Zauber sofort als zusätzliche Aktion, als hättest du ihn aus deiner Hand gespielt, falls möglich."
+"effect": "Du darfst einmal pro Zug 1 der folgenden Effekte aktivieren:\n* Wenn du in diesem Zug das nächste Mal einen Normalen Nicht-Kreatur-Zauber spielst, darfst du ihn nach seiner Abwicklung als Schriftrollen-Token in die freie Unterstützungszone dieses Helden platzieren. Schriftrollen-Token zählen nicht als Kreaturen.\n* Du darfst einen Schriftrollen-Token löschen, und wenn du das tust, verwendet dieser Held diesen gelöschten Zauber sofort als zusätzliche Aktion, als hättest du ihn aus deiner Hand gespielt, falls möglich."
 },
 "Ultimate Destroyer Punch": {
 "name": "Ultimativer Zerstörerschlag",

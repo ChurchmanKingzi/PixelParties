@@ -5894,5 +5894,9 @@
 "Firework Cannon": {
 "id": "Firework_Cannon",
 "kind": "a"
+},
+"Tushu, the Knowledge Keeper": {
+"id": "Tushu_the_Knowledge_Keeper",
+"kind": "a"
 }
 }
