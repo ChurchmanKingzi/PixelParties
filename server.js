@@ -20310,7 +20310,8 @@ io.on('connection', (socket) => {
       }
       playerDeckId = 'campaign-player';
       cpuDeckId = 'campaign-' + campaign.opponent;
-      console.log(`[Campaign] Duell '${campaign.duelId}' gegen '${campaign.opponent}' für ${currentUser.username}`);
+      console.log(`[Campaign] Duell '${campaign.duelId}' gegen '${campaign.opponent}' für ${currentUser.username}` +
+        (campaign.academy ? ` (Spielerdeck '${playerDeck.name}', Gegnerdeck '${cpuDeck.name}'${campaign.academyOpponentDeck ? ' vom Client' : ''})` : ''));
     } else {
       console.log(`[createCpuBattle] playerDeckId='${playerDeckId}' cpuDeckId='${cpuDeckId}' user=${currentUser.username}`);
       playerDeck = await fetchDeck(playerDeckId, { label: 'player' });
@@ -20641,7 +20642,9 @@ io.on('connection', (socket) => {
           // Friday Night Draft (academy/src/fnd.js): die Figur spielt ein Deck aus dem Draft-Pool (academy_fnd_*) — ihre Sprüche zum eigenen
           // Deck passen dann nicht; die Academy schickt eigene ({ greeting, victory, defeat, heroKilled }, nur Text)
           academyLines: academyLinesFromClient(lines),
-          // Swap Night (academy/src/96-lanes.js): die Figur spielt Rowans Deck (gleiche Prüfung wie das Spielerdeck), Rowan spielt ihres
+          // Swap Night (academy/src/96-lanes.js): die Figur spielt Rowans Deck (gleiche Prüfung wie das Spielerdeck), Rowan spielt ihres.
+          // Town Rally (academy/src/97a-rally-shop.js, step.opponentDeckOverride in game-bridge.js): ausdrücklich übergebenes Gegnerdeck
+          // (Mikas Draft-Deck, Josie mit Rowans Rallye-Deck) — derselbe Weg, dieselbe Prüfung.
           academyOpponentDeck: (opponentDeck && typeof opponentDeck === 'object' && !Array.isArray(opponentDeck)) ? opponentDeck : null }
       : { duelId, opponent, opponentName, opponentAvatar, ante: !!ante };
     // Kampffeld (app-fx-55 `PP_BF_KAMPAGNE`): nur eine schlichte Kennung; unbekannte Werte nimmt der Client als Duell-Tisch.
