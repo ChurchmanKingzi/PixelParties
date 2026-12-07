@@ -510,7 +510,7 @@
     function act(t) {
       t = t || facing(); if (!t) return false;
       keys.clear(); pointer = null;
-      if (t.npc) { turnTo(t.npc.x, t.npc.y - 8); t.npc.face = t.npc.x < P.x ? 1 : -1; if (opt.onTalk) opt.onTalk(t.npc); return true; }
+      if (t.npc) { turnTo(t.npc.x, t.npc.y - 8); t.npc.face = t.npc.x < P.x ? 1 : -1; t.npc.dir = dirOf(P.x - t.npc.x, P.y - t.npc.y); if (opt.onTalk) opt.onTalk(t.npc); return true; }
       if (t.spot) { turnTo(t.spot.x, t.spot.y - 8); if (opt.onSpot) opt.onSpot(t.spot); return true; }
       if (t.x != null && t.y != null) turnTo(t.x, t.y);
       let info = lookText(t.obj);
@@ -854,15 +854,16 @@
     // sonst wie bisher abwechselnd 0/1 (1 px Wippen)
     const WALK = [1, 0, 2, 0];
     const walkFrame = (sh, moving, step) => !moving ? 0 : sh && sh.ppRows > 1 ? WALK[Math.floor(step || 0) & 3] : Math.floor(step || 0) % 2;
-    function drawFigure(sheet, frame, wx, wy, face, dir) {
+    function drawFigure(sheet, frame, wx, wy, face, dir, idle) {
       wx = Math.round(wx); wy = Math.round(wy);   // erst die Weltposition auf ganze Pixel, dann versetzen (Breite und Kamera sind ganzzahlig)
       const x = wx - 9 - cam.x, y = wy - 21 - cam.y;
       g.fillStyle = '#141020'; for (let i = -5; i <= 5; i++) for (let j = 0; j < 2; j++) if ((i + j) % 2 === 0 && Math.abs(i) < 6 - j * 2) g.fillRect(Math.round(wx - cam.x) + i, Math.round(wy - cam.y) + j, 1, 1);
       // Charset: die Ansicht der Blickrichtung (kein Spiegeln: jede Richtung ist eigens gezeichnet). Mit Laufphasen (ppRows = 3:
       // Zeile 0 Stand, 1 linker Fuß vor, 2 rechter Fuß vor; das Wippen steckt in den Bildern) ist frame die Zeile, sonst 1 px Wippen.
+      // idle: stehende Person im Atemtakt 1 px tiefer (wie das Bild 1 der alten Sprites)
       if (sheet.ppDirs) {
         const w = sheet.ppFW, rows = sheet.ppRows || 1, h = sheet.height / rows, k = ((dir | 0) % sheet.ppDirs + sheet.ppDirs) % sheet.ppDirs;
-        const r = rows > 1 ? Math.min(rows - 1, frame | 0) : 0, bob = rows > 1 ? 0 : (frame ? 1 : 0);
+        const r = rows > 1 ? Math.min(rows - 1, frame | 0) : 0, bob = rows > 1 ? (idle ? 1 : 0) : (frame ? 1 : 0);
         g.drawImage(sheet, k * w, r * h, w, h, wx - (w >> 1) - cam.x, wy - h + 1 - cam.y + bob, w, h); return;
       }
       if (sheet.ppNative) { const w = sheet.width, h = sheet.height, nx = wx - (w >> 1) - cam.x, ny = wy - h + 1 - cam.y + (frame ? 1 : 0); if (face < 0) { g.save(); g.translate(nx + w, ny); g.scale(-1, 1); g.drawImage(sheet, 0, 0); g.restore(); } else g.drawImage(sheet, nx, ny); return; }
@@ -887,10 +888,12 @@
       // Follower stehen eine feste Wegstrecke hinter dem Spieler auf seiner Spur (zwischen den Spurpunkten genau eingepasst):
       // so laufen sie so gleichmäßig wie er. Früher sprangen sie von Spurpunkt zu Spurpunkt und zitterten gegen den pixelfesten Spieler.
       const along = (dist) => { let px = P.x, py = P.y, left = dist; for (const t of trail) { const d = Math.hypot(t[0] - px, t[1] - py); if (d >= left && d > 0) { const k = left / d; return [px + (t[0] - px) * k, py + (t[1] - py) * k]; } left -= d; px = t[0]; py = t[1]; } return trail.length ? [px, py] : null; };
-      if (!cut) followers.forEach((f, i) => { const t = along(20 * (i + 1)) || [P.x, P.y - 1]; f.x = t[0]; f.y = t[1]; f.face = t[0] < P.x - 1 ? 1 : t[0] > P.x + 1 ? -1 : P.face; figs.push({ y: f.y - 0.01, x: f.x, p: f, walk: true, sheet: f.sprite }); });
+      // Mit Charset (8 Ansichten, Laufphasen) blicken sie in ihre eigene Laufrichtung und setzen die Füße um einen halben
+      // Zyklus versetzt zum Spieler (jeder Follower ein Stück weiter), stehend behalten sie ihre letzte Richtung.
+      if (!cut) followers.forEach((f, i) => { const t = along(20 * (i + 1)) || [P.x, P.y - 1]; const mx = t[0] - f.x, my = t[1] - f.y; f.moving = P.moving && Math.hypot(mx, my) > 0.05; if (f.moving && Math.hypot(mx, my) > 0.2) f.dir = dirOf(mx, my, f.dir); f.step = (P.step || 0) + 2 + i; f.x = t[0]; f.y = t[1]; f.face = t[0] < P.x - 1 ? 1 : t[0] > P.x + 1 ? -1 : P.face; figs.push({ y: f.y - 0.01, x: f.x, p: f, walk: true, sheet: f.sprite }); });
       if (noFigs) figs.length = 0;
       figs.sort((a, b) => a.y - b.y);
-      const drawFig = f => f.cut ? drawFigure(f.sheet, walkFrame(f.sheet, f.p.moving, f.p.step), f.p.x, f.p.y, f.p.face, f.p.dir) : f.me ? drawFigure(hero, walkFrame(hero, P.moving, P.step), P.x, P.y, P.face, P.dir) : drawFigure(f.p.sprite, f.walk ? (P.moving ? Math.floor(P.step + 1) % 2 : 0) : Math.floor(time / 600 + f.p.x) % 6 === 0 ? 1 : 0, f.p.x, f.p.y, f.p.face);
+      const drawFig = f => f.cut ? drawFigure(f.sheet, walkFrame(f.sheet, f.p.moving, f.p.step), f.p.x, f.p.y, f.p.face, f.p.dir) : f.me ? drawFigure(hero, walkFrame(hero, P.moving, P.step), P.x, P.y, P.face, P.dir) : f.sheet && f.sheet.ppRows > 1 ? drawFigure(f.sheet, f.walk ? walkFrame(f.sheet, f.p.moving, f.p.step) : 0, f.p.x, f.p.y, f.p.face, f.p.dir || 0, !f.walk && Math.floor(time / 600 + f.p.x) % 6 === 0) : drawFigure(f.p.sprite, f.walk ? (P.moving ? Math.floor(P.step + 1) % 2 : 0) : Math.floor(time / 600 + f.p.x) % 6 === 0 ? 1 : 0, f.p.x, f.p.y, f.p.face);
       const list = [];
       for (let r = r0; r <= r1; r++) for (const o of A.rows[r]) if (!OMf(o[0])[6] && o[1] > xa && o[1] < xb) list.push(o);
       let floor = 0;

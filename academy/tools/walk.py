@@ -1,0 +1,195 @@
+#!/usr/bin/env python3
+"""Laufanimation für alle Figuren mit 8-Richtungs-Charset (Spielgestalter 7.12.2026: „eine Laufanimation für alle Charaktere,
+die bisher bereits acht Richtungen haben“). Rowan hat sein eigenes, auf seine Farben abgestimmtes Werkzeug (rowan_walk.py);
+dieses hier arbeitet allgemein, ohne Farbtabellen, nur mit der Form der Figur.
+
+Aufruf (aus dem Repo-Wurzelverzeichnis):  python3 academy/tools/walk.py [name …] [--sheet <png>]
+Liest  public/academy/assets/charsets/<name>.json + .png  (8 Ansichten S SE E NE N NW W SW, nur Stand; die Originale)
+Schreibt public/academy/assets/charsets/<name>_walk.png  (Raster 8 × 3: Spalte = Richtung, Zeile = Phase 0 Stand,
+         1 linker Fuß vor, 2 rechter Fuß vor) und charsets/walk.json (Liste der Figuren mit Laufbildern, Breite, Höhe).
+Laufzyklus in der Engine wie bei Rowan: 1, 0, 2, 0 (academy/src/engine.js, walkFrame). Nie von Hand ändern, neu erzeugen.
+
+Ein Schritt-Bild (Kontaktpose) entsteht so:
+  * Beine finden: in der Vorderansicht (S) von den Füßen aufwärts die Lücke bzw. dunkle Naht zwischen den Beinen; wo sie
+    in heller Kleidung endet, liegt die Hüfte. Bei Kleidern und Mänteln bleiben so nur die Füße unter dem Saum übrig.
+    Beinpixel sind die Pixel unterhalb der Hüfte, die über der Breite der Füße liegen; Hände, Taschen, Schirme daneben
+    gehören zum Oberkörper.
+  * Oberkörper (alles andere) 1 px tiefer: die Hüfte sinkt beim Aufsetzen (nicht bei sehr kurzen Beinen unter Kleidern).
+  * von vorn/hinten/schräg: das hintere Bein hebt den Fuß 1 px; schräg setzt das vordere Bein zusätzlich 1 px in
+    Blickrichtung auf und das hintere 1 px dagegen. Welches Bein vorn ist, folgt der Blickrichtung (linke Seite der
+    Figur bei Blick (fx, fy) liegt in Richtung (fy, −fx), y nach unten).
+  * von der Seite (E/W): Schrittstellung, unten schert die vordere Hälfte der Beine in Blickrichtung aus, die hintere
+    zurück (1 px, bei Beinen ab 5 Zeilen gestuft bis 2 px wie bei Rowan).
+Alles bleibt pixelgenau aus den Originalfarben (keine neuen Farben, Palette unberührt).
+"""
+import json, os, sys
+from PIL import Image
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+CS = os.path.join(ROOT, 'public', 'academy', 'assets', 'charsets')
+N, PH = 8, 3
+FACE = [(0, 1), (1, 1), (1, 0), (1, -1), (0, -1), (-1, -1), (-1, 0), (-1, 1)]
+SKIP = {'rowan', 'rowan_jacket', 'rowan_walk'}            # Rowan: rowan_walk.py
+
+# Beinlänge je Figur, von Hand an der Vorderansicht abgelesen: oberste Zeile, die noch zum Bein gehört, gezählt von der
+# Fußzeile (0) aufwärts. Bei Kleidern, Röcken, Roben und langen Mänteln nur das, was unter dem Saum hervorschaut
+# (≤ 2: Füße unter dem Saum, der Oberkörper sinkt dann nicht). Fehlt eine Figur, sucht find_legs die Hüfte selbst.
+LEGS = {
+    'abel': 7, 'anni': 4, 'ashdown': 7, 'ashton': 6, 'baylee': 5, 'bex': 2, 'branden': 1, 'camille': 3,
+    'cas': 9, 'cati': 3, 'dmitri': 6, 'eberhart': 7, 'ed': 7, 'eloise': 2, 'fiona': 3, 'freddie': 4,
+    'freya': 6, 'georgie': 2, 'gideon': 8, 'hana': 3, 'hedda': 2, 'imara': 2, 'inya': 2, 'isolde': 3,
+    'jessica': 3, 'junho': 8, 'leona': 2, 'lilia': 2, 'livvie': 3, 'magnus': 8, 'marit': 3, 'mikoto': 6,
+    'nathan': 1, 'noor': 2, 'ophelia': 6, 'pippa': 4, 'rafa': 5, 'rana': 1, 'rox': 9, 'sammy': 2,
+    'saoirse': 2, 'sunny': 4, 'teobalt': 1, 'thandi': 1, 'tobias': 6, 'tomi': 7, 'trixie': 5, 'vicar': 3,
+    'victoria': 1, 'viktor': 3, 'willas': 5, 'zeynep': 8,
+}
+
+lum = lambda c: 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
+
+def frames(im, fw):
+    out = []
+    for f in range(N):
+        px = {}
+        for y in range(im.height):
+            for x in range(fw):
+                c = im.getpixel((f * fw + x, y))
+                if c[3]: px[(x, y)] = c
+        out.append(px)
+    return out
+
+def runs(xs):
+    xs = sorted(xs); r = []; cur = [xs[0]]
+    for x in xs[1:]:
+        if x == cur[-1] + 1: cur.append(x)
+        else: r.append(cur); cur = [x]
+    r.append(cur); return r
+
+def dark(px, x, y):
+    c = px.get((x, y))
+    if c is None: return True
+    # Naht: deutlich dunkler als beide Nachbarn oder sehr dunkel
+    l = lum(c); nb = [lum(px[q]) for q in ((x - 1, y), (x + 1, y)) if q in px]
+    return l < 45 or (nb and l < min(nb) - 25)
+
+def body_feet(px, ax):
+    """Fußzeile und Füße nahe der Körperachse ax (Requisiten wie Schirme, Krücken, Taschen daneben zählen nicht)"""
+    near = [(x, y) for x, y in px if abs(x - ax) <= 7]
+    ybot = max(y for x, y in near)
+    return ybot, [x for x, y in near if y >= ybot - 1]
+
+def find_legs(px, ax, cap):
+    """→ (Naht-Spalte xs, Hüftzeile hip, Fußzeile ybot) oder None; ax Körperachse, cap größte Beinlänge"""
+    ybot, feet = body_feet(px, ax)
+    cx = (min(feet) + max(feet)) / 2 if feet else ax
+    seam = None
+    for y in range(ybot, ybot - 4, -1):                     # Lücke zwischen den Füßen
+        row = [x for x, yy in px if yy == y and abs(x - ax) <= 7]
+        if not row: continue
+        rs = runs(row)
+        best = None
+        for a, b in zip(rs, rs[1:]):
+            g = (a[-1] + b[0]) / 2
+            if abs(g - cx) <= 4 and (best is None or abs(g - cx) < abs(best - cx)): best = g
+        if best is not None: seam = int(round(best)); break
+    if seam is None:                                         # keine Lücke: dunkle Naht in der Mitte der Fußzeilen
+        for dx in (0, -1, 1, -2, 2):
+            x = int(round(cx)) + dx
+            if all(dark(px, x, y) and (x - 1, y) in px and (x + 1, y) in px for y in (ybot - 1, ybot - 2)): seam = x; break
+    if seam is None: return None
+    hip = ybot
+    while hip > ybot - cap and dark(px, seam, hip - 1): hip -= 1
+    if ybot - hip < 1: hip = ybot - 1
+    return seam, hip, ybot
+
+def split(px, seam, hip, ybot, ax):
+    """Beinpixel (über der Breite der Füße, unterhalb der Hüfte) → (links von der Naht, rechts), Rest"""
+    feet = body_feet(px, ax)[1] or [seam]
+    x0, x1 = min(feet) - 1, max(feet) + 1
+    A, B, rest = {}, {}, {}
+    for (x, y), c in px.items():
+        if y >= hip and x0 <= x <= x1:
+            if x < seam: A[(x, y)] = c
+            elif x > seam: B[(x, y)] = c
+            else: (A if c is not None else B)[(x, y)] = c      # Nahtspalte bleibt beim linken Bein (dunkler Rand)
+        else: rest[(x, y)] = c
+    return A, B, rest
+
+def paint(dst, src, dx=0, dy=0, fh=99, fw=99):
+    for (x, y), c in src.items():
+        if 0 <= x + dx < fw and 0 <= y + dy < fh: dst[(x + dx, y + dy)] = c
+
+def step(px, d, left_first, legs, fw, fh, ax):
+    if not legs: return dict(px)
+    seam, hip, ybot = legs
+    fx, fy = FACE[d]
+    A, B, rest = split(px, seam, hip, ybot, ax)
+    short = ybot - hip <= 2                                 # nur Füße unter einem Saum: kein Absinken
+    sink = 0 if short else 1
+    out = {}
+    if fx and not fy:                                       # Seite: Schrittstellung
+        legs_all = {**A, **B}
+        xs = [x for x, y in legs_all if y >= ybot - 1] or [x for x, y in legs_all]
+        xc = (min(xs) + max(xs)) / 2
+        for (x, y), c in legs_all.items():
+            t = (y - hip) / max(1, ybot - hip)
+            if ybot - hip >= 5: k = 2 if t >= 0.7 else (1 if t >= 0.3 else 0)    # lange Beine: Schritt wie bei Rowan
+            else: k = 1 if t >= 0.45 else 0
+            front = (x - xc) * fx > 0
+            out[(x + (k if front else -k) * fx, y)] = c
+        # Lücke im Schritt schließen: Oberkörper sinkt darüber
+        paint(out, rest, 0, sink, fh, fw)
+        return {p: c for p, c in out.items() if 0 <= p[0] < fw and 0 <= p[1] < fh}
+    # vorn/hinten/schräg: welches Bild-Bein ist das linke der Figur?
+    lx = fy                                                  # linke Seite in Bildrichtung x: (fy, −fx) → x-Anteil fy
+    left_is_B = lx > 0                                       # rechts im Bild
+    fwd, back = (B, A) if left_is_B == left_first else (A, B)
+    if not left_first and lx == 0: fwd, back = B, A
+    sx = fx                                                  # schräg: vorderes Bein in Blickrichtung
+    paint(out, back, -sx if fx else 0, -1, fh, fw)
+    paint(out, fwd, sx if fx else 0, 0, fh, fw)
+    paint(out, rest, 0, sink, fh, fw)
+    return out
+
+def build(name):
+    j = json.load(open(os.path.join(CS, name + '.json'), encoding='utf-8'))
+    fw = j['frameWidth']; im = Image.open(os.path.join(CS, j['sheet'])).convert('RGBA'); fh = im.height
+    fr = frames(im, fw)
+    ax = int(j.get('axisX', fw / 2))
+    ys = [y for x, y in fr[0]]
+    cap = max(2, round((max(ys) - min(ys) + 1) * 0.28))       # Beine höchstens gut ein Viertel der Figur
+    legs0 = find_legs(fr[0], ax, cap)
+    out = Image.new('RGBA', (fw * N, fh * PH), (0, 0, 0, 0))
+    info = {}
+    leg_h = LEGS.get(name) or ((legs0[2] - legs0[1]) if legs0 else cap)   # Beinlänge (Vorderansicht), gilt für alle Ansichten
+    for d in range(N):
+        px = fr[d]
+        fx, fy = FACE[d]
+        legs = find_legs(px, ax, cap) if fy else None
+        if legs: legs = (legs[0], legs[2] - leg_h, legs[2])    # Hüfte überall auf derselben Höhe
+        elif px:                                             # Seite, oder keine Naht gefunden: Naht in der Mitte der Füße
+            ybot, xs = body_feet(px, ax)
+            legs = (int(round((min(xs) + max(xs)) / 2)), ybot - leg_h, ybot)
+        info[d] = legs
+        for ph, lf in ((1, True), (2, False)):
+            for (x, y), c in step(px, d, lf, legs, fw, fh, ax).items(): out.putpixel((d * fw + x, ph * fh + y), c)
+        for (x, y), c in px.items(): out.putpixel((d * fw + x, y), c)
+    out.save(os.path.join(CS, name + '_walk.png'))
+    return {'w': fw, 'h': fh, 'leg': leg_h, 'legs': {str(d): (list(v) if v else None) for d, v in info.items()}}
+
+def main():
+    names = [a for a in sys.argv[1:] if not a.startswith('--')]
+    allnames = sorted(f[:-5] for f in os.listdir(CS) if f.endswith('.json') and f[:-5] not in SKIP and not f.endswith('_walk.json') and f != 'walk.json')
+    todo = names or allnames
+    idx_path = os.path.join(CS, 'walk.json')
+    idx = json.load(open(idx_path, encoding='utf-8')) if os.path.exists(idx_path) else {}
+    for n in todo:
+        r = build(n); idx[n] = {'w': r['w'], 'h': r['h']}
+        bad = [d for d, v in r['legs'].items() if v is None]
+        print(n, 'Beinlänge', r['leg'], 'ohne Naht:', ','.join(d for d in r['legs'] if FACE[int(d)][1] and r['legs'][d] is None))
+    idx = {k: idx[k] for k in sorted(idx) if k in allnames}
+    with open(idx_path, 'w', encoding='utf-8') as f:
+        json.dump(idx, f, ensure_ascii=False, indent=1)
+    print(len(todo), 'Laufbilder erzeugt;', len(idx), 'im Index')
+
+if __name__ == '__main__':
+    main()

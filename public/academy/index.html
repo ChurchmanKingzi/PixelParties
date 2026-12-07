@@ -85846,15 +85846,28 @@ function locationMusic(){ if (musicOverride) return; const l = W.locations[S.loc
   setMusic(todMusic(l.music === 'duel' ? 'plaza' : (l.music || 'ship'))); }   // die Domes ohne Placements: normale Campus-Musik
 
 // ───────── Figuren: Ganzkörper-Sprites aus den Porträt-Sheets (Bild 256x320) ─────────
+// Laufbilder der Figuren mit 8-Richtungs-Charset (academy/tools/walk.py): assets/charsets/<id>_walk.png, 8 Ansichten S SE E NE N NW
+// W SW nebeneinander, 3 Zeilen Stand / linker Fuß vor / rechter Fuß vor. Auf der Karte (Personen, Follower, Szenen-Figuren) ersetzen
+// sie den einzelnen Sprite (rec.small); rec.px bleibt der Sprite für Köpfe und Porträt-Ausschnitte.
+const walkIdx = fetch('assets/charsets/walk.json').then(r => r.ok ? r.json() : {}).catch(() => ({}));
+function loadWalk(id, info){
+  return new Promise(done => { const im = new Image();
+    im.onload = () => { try { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(im, 0, 0);
+      c.ppNative = true; c.ppDirs = 8; c.ppFW = info.w; c.ppRows = 3; im.src = ''; done(c); } catch (e) { console.warn('walk', id, e); done(null); } };
+    im.onerror = () => done(null); im.src = 'assets/charsets/' + id + '_walk.png'; });
+}
 const figs = new Map(); let figChain = Promise.resolve();
 function loadFig(id){
   if (figs.has(id)) return figs.get(id).p;
   const rec = { ok: false, big: null, small: null, px: null };
   const isPx = DATA.px.indexOf(id) >= 0;
-  rec.p = figChain = figChain.then(() => new Promise(done => {
+  rec.p = figChain = figChain.then(() => isPx ? walkIdx : null).then(idx => new Promise(done => {
     const im = new Image();
     im.onload = () => {
-      if (isPx) { try { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(im, 0, 0); c.ppNative = true; rec.px = c; rec.small = c; rec.ok = true; } catch (e) { console.warn('sprite', id, e); } im.src = ''; done(rec); return; }
+      if (isPx) { try { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(im, 0, 0); c.ppNative = true; rec.px = c; rec.small = c; } catch (e) { console.warn('sprite', id, e); } im.src = '';
+        const fin = (w) => { if (w) rec.small = w; rec.ok = !!rec.small; done(rec); };
+        if (rec.small && idx && idx[id]) loadWalk(id, idx[id]).then(fin); else fin(null);
+        return; }
       try { const c = document.createElement('canvas'); c.width = 256; c.height = 320; c.getContext('2d').drawImage(im, 0, 0, 256, 320, 0, 0, 256, 320); rec.big = c; rec.ok = true;
         if (window.CalderaMap) { try { rec.small = window.CalderaMap.shrink(im, 0, 0, 256, 320); } catch (e) {} } } catch (e) { console.warn('figure', id, e); }
       im.src = ''; done(rec);
@@ -86489,7 +86502,23 @@ async function oneHour(){ if (busy) return; addTime(60); if (hasPending()) await
 // ───────── Karte (CalderaMap aus dem alten Artefakt) ─────────
 let mapPeopleKey = '', alertFrame = 0, followKey = '';
 function blankSprite(col){ const c = document.createElement('canvas'); c.width = 18; c.height = 22; const g = c.getContext('2d'); g.fillStyle = '#141020'; g.fillRect(5, 1, 8, 8); g.fillRect(3, 9, 12, 12); g.fillStyle = col; g.fillRect(6, 2, 6, 6); g.fillRect(4, 10, 10, 10); return c; }
-function bangSprite(base, up){ const w = Math.max(18, base.width), h = Math.max(22, base.height); const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); if (base.ppNative) { c.ppNative = true; g.drawImage(base, Math.round((w - base.width) / 2), (h - base.height) + (up ? -1 : 0)); } else g.drawImage(base, 0, up ? -1 : 0); g.fillStyle = '#000'; g.fillRect(w - 6, 0, 5, 9); g.fillStyle = '#e8c170'; g.fillRect(w - 5, 1, 3, 5); g.fillRect(w - 5, 7, 3, 1); return c; }
+// Ausrufezeichen über einer Person mit Auftrag; beim Charset in jeder Ansicht und Laufzeile rechts oben neben der Figur
+const bangCache = new WeakMap();
+function bangSprite(base, up){
+  if (base.ppDirs) {
+    let m = bangCache.get(base); if (!m) bangCache.set(base, m = {}); if (m[up ? 1 : 0]) return m[up ? 1 : 0];
+    const fw = base.ppFW, h = base.height / base.ppRows, c = document.createElement('canvas'); c.width = base.width; c.height = base.height;
+    c.ppNative = true; c.ppDirs = base.ppDirs; c.ppFW = fw; c.ppRows = base.ppRows; const g = c.getContext('2d');
+    const d = base.getContext('2d').getImageData(0, 0, base.width, h).data;
+    for (let r = 0; r < base.ppRows; r++) for (let k = 0; k < base.ppDirs; k++) {
+      g.drawImage(base, k * fw, r * h + (up ? 1 : 0), fw, h - (up ? 1 : 0), k * fw, r * h, fw, h - (up ? 1 : 0));
+      let right = 0, top = h; for (let y = 0; y < h; y++) for (let x = 0; x < fw; x++) if (d[(y * base.width + k * fw + x) * 4 + 3]) { right = Math.max(right, x + 1); top = Math.min(top, y); }
+      const bx = k * fw + Math.min(fw - 5, Math.max(right - 6, 0)), by = r * h + (top < h ? top : 0);   // wie beim Einzelsprite: rechts oben
+      g.fillStyle = '#000'; g.fillRect(bx, by, 5, 9); g.fillStyle = '#e8c170'; g.fillRect(bx + 1, by + 1, 3, 5); g.fillRect(bx + 1, by + 7, 3, 1);
+    }
+    return m[up ? 1 : 0] = c;
+  }
+  const w = Math.max(18, base.width), h = Math.max(22, base.height); const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); if (base.ppNative) { c.ppNative = true; g.drawImage(base, Math.round((w - base.width) / 2), (h - base.height) + (up ? -1 : 0)); } else g.drawImage(base, 0, up ? -1 : 0); g.fillStyle = '#000'; g.fillRect(w - 6, 0, 5, 9); g.fillStyle = '#e8c170'; g.fillRect(w - 5, 1, 3, 5); g.fillRect(w - 5, 7, 3, 1); return c; }
 function smallOf(id){ const r = figs.get(id) || (loadFig(id), figs.get(id)); return (r && r.small) || blankSprite('#a79fc0'); }
 function mapPeople(){
   const list = [];
