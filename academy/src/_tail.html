@@ -581,8 +581,9 @@ async function conversation(fn, preset, keepLoc, instantBg, replay){
   if (instantBg) await enterConv(); else await fade(enterConv);   // instantBg: Szene beim Betreten einer Karte – gleich ihr Bild, keine Abblende
   try { await fn(); await afterScene(); } catch (e) { console.error(e); }
   convWith = null; talkConv = false; talkView = null;
-  if (CMAP && CMAP.cutActive) CUT.end();   // eine Zwischenszene endet spätestens mit dem Gespräch
-  await fade(async () => { actors = []; speakerId = null; $('choices').innerHTML = ''; $('box').classList.remove('choosing', 'picklive'); setView('map'); syncMap(pos, keepLoc); });
+  const toMap = () => { actors = []; speakerId = null; $('choices').innerHTML = ''; $('box').classList.remove('choosing', 'picklive', 'overfade'); setView('map'); syncMap(pos, keepLoc); };
+  if (CMAP && CMAP.cutActive && view === 'cut') await cutLeave(toMap);   // Zwischenszene auf der Karte: die Leute gehen auseinander, dann Raster-Übergang
+  else { if (CMAP && CMAP.cutActive) CUT.end(); await fade(toMap); }   // eine Zwischenszene endet spätestens mit dem Gespräch
   busy = false; cutSnap = null; save(); locationMusic(); refresh();
 }
 const followerIds = () => following().map(id => (W.cast[id] && W.cast[id].sprite) || id);
@@ -856,11 +857,13 @@ function mapPeople(){
   }
   return list;
 }
+// Liste für CMAP.setPeople/placeDry (who: Sprite, damit eine endende Zwischenszene ihre Mitspieler den Plätzen zuordnen kann)
+const peopleSpec = (list) => list.map(p => Object.assign(p.near ? { id: p.id, name: p.name, sprite: p.sprite, near: p.near } : p.room ? { id: p.id, name: p.name, sprite: p.sprite, map: p.room } : { id: p.id, name: p.name, sprite: p.sprite, place: p.place, indoors: p.indoors }, { who: p.who }));
 function refreshMapPeople(force){
   if (!CMAP) return;
   const list = mapPeople(), key = list.map(p => p.id + '@' + p.place + (p.near ? p.near.join('.') : '') + (p.room || '') + (p.alert ? '!' + alertFrame : '') + (p.ready ? 1 : 0)).join(',');
   if (!force && key === mapPeopleKey) return; mapPeopleKey = key;
-  try { CMAP.setPeople(list.map(p => p.near ? { id: p.id, name: p.name, sprite: p.sprite, near: p.near } : p.room ? { id: p.id, name: p.name, sprite: p.sprite, map: p.room } : { id: p.id, name: p.name, sprite: p.sprite, place: p.place, indoors: p.indoors })); } catch (e) { console.warn('setPeople', e); }
+  try { CMAP.setPeople(peopleSpec(list)); } catch (e) { console.warn('setPeople', e); }
 }
 function refreshFollowers(){
   if (!CMAP) return; const ids = following(), key = ids.join(',') + '|' + ids.map(i => (figs.get(i) && figs.get(i).ok) ? 1 : 0).join('');
@@ -1014,9 +1017,41 @@ const CUT = {
   async look(map, from, to, o){ if (!this.on) return; await this.map(); await CMAP.cutLook(map, from, to, o); refreshMapPeople(true); },
   async lookBack(){ if (!this.on) return; await CMAP.cutLookBack(); refreshMapPeople(true); },
   // Ende: Rowan bleibt, wo er in der Szene steht (die Leute gehen an ihre Tagesplätze zurück)
-  end(){ if (!CMAP || !CMAP.cutActive) return; CMAP.cutFinish(); const w = CMAP.cutWhere('rowan'); CMAP.cutscene(null); cutHide.clear(); cutHideFix.clear(); const c = $('cutCover'); if (c) c.hidden = true; if (w) pendingMapTo = w; refreshMapPeople(true); },
+  end(keepCover){ if (!CMAP || !CMAP.cutActive) return; CMAP.cutFinish(); const w = CMAP.cutWhere('rowan'); CMAP.cutscene(null); cutHide.clear(); cutHideFix.clear(); const c = $('cutCover'); if (c && !keepCover) c.hidden = true; if (w) pendingMapTo = w; refreshMapPeople(true); },
 };
 window.ppCut = CUT;
+// Ende einer Zwischenszene, die auf der Karte spielt (Spielgestalter 7.12.2026: „Der Cut von der Tour-Cutscene zum freien Bewegen
+// in der Pause ist sehr abrupt und wirkt etwas buggy/da war ein kurzer Flash?“). Früher verschwanden die Mitspieler sofort, die Leute
+// standen an ihren Tagesplätzen, die Kamera sprang, und erst dann blendete es schwarz ab und wieder auf. Jetzt: Wer danach auf
+// dieser Karte steht, geht zu seinem Platz (höchstens ~2 s; dieselbe Platzwahl wie danach, placeDry), dann rastert die Karte im
+// 4×4-Bayer-Raster zu, unter der Abdeckung endet die Szene und die Karte wird frei, und das Raster löst sich wieder auf.
+async function cutLeave(toMap){
+  try {
+    CMAP.cutFinish();
+    const here = CMAP.A.id, ids = CMAP.cutIds(), keep = [...cutHide], keepF = [...cutHideFix];
+    cutHide.clear(); cutHideFix.clear(); let dry = [];
+    try { dry = CMAP.placeDry(peopleSpec(mapPeople())); } finally { keep.forEach(id => cutHide.add(id)); keepF.forEach(id => cutHideFix.add(id)); }
+    const moves = [];
+    // wer auf eine andere Karte gehört, geht zu deren Tür oder an den Kartenrand in ihrer Richtung
+    const A = CMAP.A, away = (m) => { const d = (A.doors || []).find(d => d[2] === m); if (d) return [d[0], d[1]];
+      for (const [k, v] of Object.entries(A.exits || {})) if (v === m) return k; return null; };
+    for (const id of ids) {
+      const w = CMAP.cutWhere(id); if (!w || w[0] !== here) continue;
+      const t = dry.find(d => d.who === id && d.map === here), o = !t && dry.find(d => d.who === id);
+      if (t) { if ((w[1] !== t.tx || w[2] !== t.ty) && Math.abs(w[1] - t.tx) + Math.abs(w[2] - t.ty) <= 60) moves.push({ id, to: [t.tx, t.ty] }); continue; }
+      const e = o && away(o.map); if (!e) continue;
+      const c = Array.isArray(e) ? e : e === 'W' ? [w[1] - 30, w[2]] : e === 'E' ? [w[1] + 30, w[2]] : e === 'N' ? [w[1], w[2] - 30] : [w[1], w[2] + 30];
+      moves.push({ id, to: [Math.max(0, Math.min(A.w - 1, c[0])), Math.max(0, Math.min(A.h - 1, c[1]))] });
+    }
+    if (moves.length) {   // Klick oder Taste kürzt ab
+      $('choices').innerHTML = ''; let off = null; const skip = new Promise(r => { off = () => { removeEventListener('pointerdown', off, true); removeEventListener('keydown', off, true); r(); }; addEventListener('pointerdown', off, true); addEventListener('keydown', off, true); });
+      await Promise.race([CMAP.cutWalk(moves, { stagger: 1 }), sleep(2200), skip]); off();
+    }
+  } catch (e) { console.warn('cutLeave', e); }
+  await ditherCover(true);
+  CUT.end(true); toMap();
+  await sleep(60); await ditherCover(false);
+}
 
 // ───────── Leiste unter der Karte ─────────
 function updateBar(){
