@@ -80921,6 +80921,9 @@ RL.counting = () => {
   try { return view === "map" && !busy; } catch (e) { return false; }
 };
 if (typeof window !== "undefined" && window.setInterval) setInterval(() => { try { if (RL.counting()) S.rally.ms = (S.rally.ms || 0) + 1000; } catch (e) {} }, 1000);
+// Der Timer zählt nur im Speicher; gespeichert wird er mit der nächsten Änderung. Beim Neuladen/Verlassen der Seite während der Rallye
+// darum sofort sichern, sonst ginge die Zeit seit dem letzten Speichern verloren (z. B. ein ganzes Duell; Draft-Neustart in 97a: die Zeit ist der Preis)
+if (typeof window !== "undefined" && window.addEventListener) window.addEventListener("pagehide", () => { try { if (typeof S !== "undefined" && S && RL.live(S)) save(); } catch (e) {} });
 RL.minutes = (s) => Math.round(((s && s.rally && s.rally.ms) || 0) / 1000 * RL.FACTOR / 60);   // Rallye-Minuten aus den Stationen
 RL.score = (s) => RL.minutes(s) + ((s && s.rally && s.rally.pen) || 0);
 RL.fmt = (min) => { min = Math.max(0, Math.round(min)); const h = Math.floor(min / 60), m = min % 60; return (h ? h + " h " : "") + m + " min"; };
@@ -81083,8 +81086,10 @@ RL.sheet = () => {
   const r = st(S), n = RL.marbles(S);
   let h = "<div class=\"rlSheet\"><h2>Town Rally · Team sheet</h2><p class=\"sub\">Any five marbles. " + n + " / " + RL.NEED + " so far · " + (r.tok || 0) + " " + RL.TOKEN + "s · Fish auction at six sharp, one chance only.</p><ol>";
   RL.ORDER.forEach((id, i) => { const d = RL.STATIONS[id], got = RL.has(S, id), gone = RL.failed(S, id);
+    // d.progress(s) (optional): kurzer Zwischenstand der Station hinter der Notiz, z. B. „Cleared so far: 1 of 3.“ (97c)
+    let pr = ""; if (!got && !gone && typeof d.progress === "function") { try { pr = String(d.progress(S) || ""); } catch (e) { pr = ""; } }
     h += "<li class=\"" + (got ? "done" : gone ? "gone" : "") + "\" data-m=\"" + esc_(d.color) + "\" data-e=\"" + (got ? "" : "1") + "\"><canvas></canvas><div><b>" + (i + 1) + ". " + esc_(d.clue || d.name) + "</b>" +
-      "<small>" + (got ? "Marble collected: " + esc_(d.name) : gone ? "Closed for your team." : esc_(d.note || "")) + "</small></div></li>"; });
+      "<small>" + (got ? "Marble collected: " + esc_(d.name) : gone ? "Closed for your team." : esc_(d.note || "") + (pr ? " " + esc_(pr) : "")) + "</small></div></li>"; });
   h += "</ol><div class=\"row\"><button id=\"rlDeck\">Rally deck</button><button id=\"rlBoard\">Scoreboard</button><button id=\"ovok\">Close</button></div></div>";
   o.hidden = false; o.innerHTML = h;
   o.querySelectorAll("li").forEach(li => { const cv = li.querySelector("canvas"), src = RL.marbleCanvas(li.dataset.m, li.dataset.e === "1"); cv.width = 12; cv.height = 12; const g = cv.getContext("2d"); g.imageSmoothingEnabled = false; g.drawImage(src, 0, 0); });
@@ -81157,16 +81162,22 @@ if (!STORY.scenes.rl_ta) scene("rl_ta", { steps: [{ say: "ashton", text: "\"Lead
 //   · DRAFT (violett, once): Dex und Mika, hintere Tische der Sleeve & Binder (card_shop). Mini-Draft mit der Technik des Friday Night
 //     Draft (fnd.js, window.PPFnd.core: derselbe Wochen-Cube, dieselben Pick-Profile, Seltenheiten, Hausregel „Hero box“, Deckvorschlag,
 //     Prüfung und Deck-Builder io.editCustomDeck mit dem Draft-Pool, Abilities frei). Pod aus VIER: Rowan, Ashton (links, pickt nach
-//     Glanz: Profil „weak“), Mika („strong“), Victoria („weak“). Drei Packs à 12 (2 Heroes + 10), Richtung wechselt je Pack, 36 Picks.
+//     Glanz: Profil „weak“), Mika („strong“), Victoria („weak“). Drei GROSSE Packs à 16 wie beim FND (2 Heroes + 14), Richtung wechselt
+//     je Pack, 48 Picks (Spielgestalter 7.12.2026: „Mach da 3 draus“; vorher 3 × 12 = 36, Abilities füllten dann rund die Hälfte des Decks).
+//     Der Wochen-Cube (512 Karten, 64 Heroes) reicht für 4 × 3 × 16 = 192 Karten (24 Heroes + 168 andere).
 //     Danach EIN Duell gegen Mika; Mika spielt ihr eigenes Draft-Deck (suggest aus ihrem Pool, step.opponentDeckOverride in
 //     game-bridge.js; nur wenn es nicht legal wäre, ein gemessenes FND-Deck „fnd_mid_01“).
 //     NUR EIN VERSUCH, vor dem Hinsetzen angekündigt und bestätigt. Sieg: Rowan BEHÄLT alle gedrafteten Karten (vorher als Anreiz
 //     benannt), aber NICHT für die Rallye: sie gehen in S.owned/S.collection (Draft-Seltenheit, wie beim FND), nicht in die Rallye-Box
 //     (s.rally.owned); Heroes aus der Hero box sind nur geliehen. Dazu die normale Rallye-Belohnung: Murmel, RL.PICK, 3 Rally Tokens.
-//     Niederlage: RL.FAIL("draft") (Laufzettel: durchgestrichen), Packs zurück in den Karton. Wer mitten im Duell neu lädt, hat
-//     aufgegeben (Mika: Concession). Startet das Duell gar nicht (io.duelError), zählt es nicht: zurück an den Deckbau.
-//     Zustand RL.sst(s, "draft"): { seen, seed, stage: ""|"draft"|"build"|"ready"|"duel"|"won"|"lost", cur (laufender Draft:
-//     key, cube, round, pick, packs, pools, rar, talk; nach dem Draft pool, box, deck, mika), kept }.
+//     Niederlage (zu Ende gespielt): RL.FAIL("draft") (Laufzettel: durchgestrichen), Packs zurück in den Karton. Startet das Duell gar
+//     nicht (io.duelError), zählt es nicht: zurück an den Deckbau.
+//     NEULADEN (Spielgestalter 7.12.2026: „cheesy, aber Draft kostet sowieso Zeit“): Wer während Draft, Deckbau oder Duell neu lädt (oder
+//     das Spiel verlässt), steht wieder VOR dem Draft: Station offen, kein RL.FAIL, keine Karten, der angefangene Draft samt Würfelsamen
+//     verworfen (Dex mischt neu, Szene „redeal“). Erkannt an der Kennung der Seitenladung (SID): ein laufender Zustand aus einer anderen
+//     Ladung ist verwaist. Der echte Timer s.rally.ms läuft weiter (97-rally.js sichert ihn beim Verlassen der Seite) — die Zeit ist der Preis.
+//     Zustand RL.sst(s, "draft"): { seen, seed, sid, stage: ""|"draft"|"build"|"ready"|"duel"|"won"|"lost", cur (laufender Draft:
+//     key, cube, round, pick, packs, pools, rar, talk; nach dem Draft pool, box, deck, mika), kept, redeal (Zahl), told }.
 //   · SWAP (orange, wiederholbar): Josie. Tag 2 ist ein Dienstag, und dienstags hat die Mulligan zu (94-town-0.js OPEN_MUL; Josie:
 //     „Tuesday the Mulligan rests“) — darum sitzt sie für die Rallye draußen auf der Bretterterrasse vor der Tür (harbour 49/15, wo sie
 //     auch am ersten Tag steht), zwei Kisten als Tisch. Decktausch: Rowan spielt Josies „House Special“ (deckOverride; Liste aus
@@ -81186,7 +81197,7 @@ const sum = (o) => Object.values(o || {}).reduce((a, k) => a + (Number(k) || 0),
 const dErr = () => { try { return typeof io !== "undefined" && io && io.duelError ? io.duelError : null; } catch (e) { return null; } };
 
 RL.station({ id: "draft", name: "Mini Draft", place: "card_shop", host: "dex", color: "violet", once: true,
-  clue: "Four seats, three small packs, one game only. Ask the man whose tattoos were all once for sale.",
+  clue: "Four seats, three fat packs, one game only. Ask the man whose tattoos were all once for sale.",
   note: "One attempt. Win and you keep every card you draft, just not for the rally." });
 RL.station({ id: "swap", name: "Deck Swap", place: "bar", host: "josie", color: "orange",
   clue: "The harbor bar named for a second chance rests on Tuesdays. Its owner doesn't.",
@@ -81202,12 +81213,19 @@ const DR = RL.draftMini = {};
 const K = () => (typeof window !== "undefined" && window.PPFnd && window.PPFnd.core) || null;
 const C = () => (typeof window !== "undefined" && window.PPCards) || {};
 const SEATS = ["rowan", "ashton", "mika", "victoria"], PROF = { ashton: "weak", mika: "strong", victoria: "weak" };
-const PACK = 12, BOOSTERS = 3, PICKS = PACK * BOOSTERS, MIKA_FALLBACK = "fnd_mid_01";
+const PACK = 16, BOOSTERS = 3, PICKS = PACK * BOOSTERS, MIKA_FALLBACK = "fnd_mid_01";
 const dst = (s) => RL.sst(s, "draft");
+// Neuladen: jede Seitenladung hat ihre eigene Kennung. Ein laufender Draft (draft/build/ready) aus einer anderen Ladung ist verwaist; „duel“
+// beim Szenenstart ebenso (ein Duell, auf das keine Szene mehr wartet). Dann: alles zurück auf VOR den Draft (redeal), Timer bleibt.
+const SID = Math.random().toString(36).slice(2, 10), LIVE = ["draft", "build", "ready", "duel"];
+DR.stale = (s) => { const d = (s && s.rally && s.rally.st && s.rally.st.draft) || null; return !!d && LIVE.indexOf(d.stage || "") >= 0 && (d.stage === "duel" || d.sid !== SID); };
+DR.redeal = (s) => { const d = dst(s); delete d.cur; delete d.seed; delete d.sid; d.stage = ""; d.redeal = (d.redeal || 0) + 1; d.told = 0; };
+// Gleich nach dem Laden aufräumen und speichern (auch am Account), damit Laufzettel und Zustand überall stimmen
+if (typeof window !== "undefined" && window.setInterval) { const iv = setInterval(() => { try { if (typeof S === "undefined" || !S) return; clearInterval(iv); if (DR.stale(S)) { DR.redeal(S); save(); } } catch (e) {} }, 300); }
 DR.ready = () => { const k = K(); return !!(k && k.data && (k.data().cubes || {})[k.cubeOf(2)]); };
 DR.stage = (s) => dst(s).stage || "";
-// Packs: je Pack zwei Heroes und zehn andere Karten aus dem Cube der Woche (wie packsOf in fnd.js, nur kleiner); aus dem Schlüssel, damit
-// ein Neuladen denselben Tisch ergibt
+// Packs: je Pack zwei Heroes und vierzehn andere Karten aus dem Cube der Woche (wie packsOf in fnd.js, nur vier Plätze); aus dem Schlüssel
+// (Tag + Würfelsamen der Station). Ein Neuladen verwirft den Samen: neuer Tisch, neue Packs.
 function packsOf(cur, round) {
   const k = K(), r = k.rng(cur.key + ":packs"), cube = k.shuffle(k.data().cubes[cur.cube] || [], r);
   const heroes = cube.filter(k.isHero), rest = cube.filter(n => !k.isHero(n)), all = [];
@@ -81219,7 +81237,7 @@ DR.start = (s) => {
   const d = dst(s), k = K(); if (d.cur || !k) return;
   d.seed = d.seed || Math.floor(Math.random() * 1e9);
   const cur = { key: "rally" + s.day + ":" + d.seed, day: s.day, cube: k.cubeOf(s.day), round: 0, pick: 0, pools: SEATS.map(() => []), rar: {}, talk: [] };
-  cur.packs = packsOf(cur, 0); d.cur = cur; d.stage = "draft";
+  cur.packs = packsOf(cur, 0); d.cur = cur; d.stage = "draft"; d.sid = SID;
 };
 // Tischgespräch (höchstens zwei Zeilen): Ashton ruft jede glänzende Karte aus, Victoria beschreibt Bilder, Mika sagt selten etwas
 const VIC = ["\"This one has a lighthouse on it. The light is painted the wrong way round. I am keeping it for that.\"",
@@ -81300,7 +81318,7 @@ function drawDraft(cur, o) {
   const k = K(), pack = cur.packs[0] || [], rar = rarFn(cur);
   const from = SEATS[(0 - (cur.round % 2 === 0 ? 1 : -1) + SEATS.length) % SEATS.length];
   let h = "<div><h2>Rally draft</h2><div class=\"fnd-top\"><span>Pack <b>" + (cur.round + 1) + "/" + BOOSTERS + "</b></span><span>Pick <b>" + (cur.pick + 1) + "/" + PACK + "</b></span>" +
-    "<span>This pack came from " + esc(label(from)) + "</span><span>One sitting, one game against Mika</span></div>";
+    "<span>" + (cur.pick ? "This pack came from " + esc(label(from)) : "Your own pack") + "</span><span>One sitting, one game against Mika</span></div>";
   for (const [id, t] of cur.talk || []) h += talk(id, t);
   h += "<div class=\"fnd-cols\"><div><div class=\"ppc-grid\" id=\"rlDrPack\"></div><div class=\"ppc-detail\" id=\"rlDrDet\" hidden></div><div class=\"fnd-row\"><button id=\"rlDrPick\" disabled>Take it</button></div></div>" +
     "<div class=\"fnd-mine\" id=\"rlDrMine\"></div></div></div>";
@@ -81348,21 +81366,22 @@ const DRAFT_ON = (s) => RL.open(s, "draft");
 
 scene("rl_draft", { background: "card_shop", steps: [
   { show: ["dex", "mika"] },
+  { run: (s) => { if (DR.stale(s)) DR.redeal(s); } },
   WH((s) => RL.has(s, "draft"), { jump: "won" }),
   WH((s) => RL.failed(s, "draft"), { jump: "gone" }),
   WH((s) => !DRAFT_ON(s), { jump: "away" }),
-  WH((s) => DR.stage(s) === "duel", { jump: "conceded" }),
   WH((s) => ["draft", "build", "ready"].indexOf(DR.stage(s)) >= 0, { jump: "resume" }),
   WH((s) => !RL.sst(s, "draft").seen, { jump: "intro" }),
+  WH((s) => !!dst(s).redeal && !dst(s).told, { jump: "redeal" }),
   { say: "dex", text: "\"Back for the table? Same deal. One sitting, one game against Mika. Win, and the cards are yours. For after the rally.\"" },
   { jump: "ask" },
 
   { label: "intro" },
-  { text: "The Sleeve & Binder smells of new plastic and old cardboard. On the back table: four place mats, three small shrink-wrapped packs on each, and a card in marker. RALLY STATION. ONE SITTING." },
+  { text: "The Sleeve & Binder smells of new plastic and old cardboard. On the back table: four place mats, three fat shrink-wrapped packs on each, and a card in marker. RALLY STATION. ONE SITTING." },
   WH(NOT(MET_("dex")), { text: "A bald, broad man with a dark beard and both arms tattooed with cards from wrist to shoulder pushes heavy glasses up his nose to look at you." }),
   WH(NOT(MET_("dex")), { say: "dex", alias: "Tattooed man in a shop apron", text: "\"Dex. My shop. Today it's also a rally station, which means I'm giving away cards. Don't get used to it.\"" }),
   WH(NOT(MET_("dex")), MET("dex", "Dex")),
-  { say: "dex", text: "\"You want a marble, you draft for it.\" He taps the place mats one by one. \"Pod of four: you, your two, and Mika. Three packs each, twelve a pack. Take one, pass the rest.\"" },
+  { say: "dex", text: "\"You want a marble, you draft for it.\" He taps the place mats one by one. \"Pod of four: you, your two, and Mika. Three packs each, sixteen a pack, same as my Friday table. Take one, pass the rest.\"" },
   { say: "dex", text: "\"Then you build sixty out of what you took. Abilities are on the house. And you play one game against Mika. She plays what she drafted, same as you.\"" },
   WH(NOT(MET_("mika")), { text: "On the stool by the register, a young woman with short teal hair and an apron full of enamel pins opens one eye." }),
   { say: "mika", alias: "Young woman with teal hair", text: "\"One.\" She holds up a finger without opening the other eye. \"Not best of three. Not 'that one didn't count.' One.\"" },
@@ -81437,12 +81456,12 @@ scene("rl_draft", { background: "card_shop", steps: [
   ]),
   { end: true },
 
-  { label: "conceded" },
-  { say: "mika", text: "\"You got up in the middle of a game.\" She hasn't moved from the stool. \"Judge's call. That's a concession.\"" },
-  { say: "dex", text: "\"Packs go back in the box. Sorry, kid. One sitting means one sitting.\"" },
-  RL.FAIL("draft"),
-  { run: (s) => { const d = dst(s); d.stage = "lost"; delete d.cur; } },
-  { end: true },
+  { label: "redeal" },
+  { text: "The back table has been cleared. Your half-finished pile is gone. Dex is riffling a fresh stack of shrink-wrapped packs like a deck of cards." },
+  { say: "dex", text: "\"You got up. Seat went cold, so I swept it.\" He doesn't look up. \"An unfinished sitting doesn't count. Not as a loss, not as a pile. New packs, new table.\"" },
+  { say: "mika", text: "\"Only a finished game counts.\" One eye opens. \"You lost time, though. The clock on the square doesn't care about Dex's table.\"" },
+  { run: (s) => { RL.sst(s, "draft").told = 1; } },
+  { jump: "ask" },
 
   { label: "won" },
   { say: "dex", text: "\"You've got your marble and your pile. Go spend the cards tomorrow, not today.\"" },
@@ -81559,16 +81578,20 @@ scene("rl_swap", { background: "harbor", steps: [
 //     links oben). Drei ECHTE Kartenspiel-Puzzles hintereinander über io.puzzle (game-bridge.js → app-academy.jsx → server.js
 //     start_academy_puzzle), verschlüsselt unter data/academy-puzzles/rl_1…rl_3.json (Kopien aus der Puzzle-Bibliothek data/puzzles,
 //     gleiche Verschlüsselung; die Server-Regel für Automaten-IDs kennt dafür rl_<n>). Reihenfolge leicht → mittel:
-//       rl_1 „Ask First, Pop Last“ (easy), rl_2 „Three Heads, Three Clocks“ (easy; Field Cannon, Cannon Tower, 3-Headed Giant
-//       im Deck wie im Rallye-Deck), rl_3 „Exchange Rate“ (medium). Keines davon steht in Gus' normalen Sets (arcade-data.js).
-//   · Alle drei in Folge gelöst = Murmel. Ein Fehlschlag (oder Aufgeben) setzt auf Stufe 1 zurück; beliebig oft wiederholbar, kostet
+//       rl_1 „Ask First, Pop Last“ (easy), rl_2 „Three Heads, Three Clocks“ (easy; mit 3-Headed Giant wie im Rallye-Deck),
+//       rl_3 „Exchange Rate“ (medium). Keines davon steht in Gus' normalen Sets (arcade-data.js). Lösungen nie hier notieren
+//       (die Quelle geht an den Client).
+//   · Alle drei gelöst = Murmel. Spielgestalter 7.12.2026: Ein Fehlschlag (oder Aufgeben) wiederholt NUR dieses Puzzle, es geht nicht
+//     zu Stufe 1 zurück. Gelöste Stufen bleiben gelöst, auch wenn Rowan geht und später wiederkommt. Beliebig oft wiederholbar, kostet
 //     keine Spielzeit und kein SC (der Stadtrat zahlt). Kein Lösungshinweis nach X Fehlversuchen (Vertrag).
 //   · Echte Zeit: Während eines Puzzles zählt der Rallye-Timer ohnehin (window.ppDuelOn in io.puzzle); zwischen den Stufen und beim
 //     Neustart zählt er über RL.CLOCK(true), am Ende jedes Zweigs RL.CLOCK(false).
-//   · Belohnung: RL.MARBLE("arcade"), 1 aus 3 Karten (RL.PICK), 2 Rally Tokens, +1, wenn der erste Lauf gleich alle drei schafft.
+//   · Belohnung: RL.MARBLE("arcade"), 1 aus 3 Karten (RL.PICK), 2 Rally Tokens, +1, wenn alle drei ohne einen einzigen Fehlversuch
+//     gelingen (fails === 0; ein Ausfall des Automaten zählt nicht als Fehlversuch).
 //   · Ohne Spiel (Seite allein, tools/check.js) bleibt io.puzzle aus: dann entscheidet eine Auswahl, ob die Stufe zählt.
-// ZUSTAND (RL.sst(s, "arcade")): met (Erklärung gehört), runs (gestartete Läufe), stage (gelöste Stufen im laufenden Lauf, 0–3),
-//   last ("" | "win" | "fail" | "err" | "nobridge"), failAt (Stufe des letzten Fehlschlags, 0–2), best (weiteste Stufe), err (Text).
+// ZUSTAND (RL.sst(s, "arcade")): met (Erklärung gehört), runs (wie oft Rowan an den Automaten getreten ist), stage (gelöste Stufen,
+//   0–3, wird nie zurückgesetzt), last ("" | "win" | "fail" | "err" | "nobridge"), failAt (Stufe des letzten Fehlschlags, 0–2),
+//   fails (Fehlversuche insgesamt), best (weiteste Stufe), err (Text).
 (function (world, scene) {
 const W = STORY.world;
 const RL = STORY.rally;
@@ -81586,7 +81609,8 @@ const LAST = (s) => A(s).last || "";
 
 RL.station({ id: ID, name: "Marble Run", place: "arcade", host: "gus", color: "teal",
   clue: "Down by the water, where everything blinks and nobody is allowed to kick anything.",
-  note: "Three puzzles in a row on one cabinet. Miss one, start again from the first." });
+  note: "Three puzzles on one cabinet. Miss one and you retry just that one; cleared stages stay cleared.",
+  progress: (s) => STAGE(s) > 0 && STAGE(s) < 3 ? "Cleared so far: " + STAGE(s) + " of 3." : "" });
 
 // Gus steht während der Rallye neben seinem Rallye-Automaten (sein normaler Platz am Eckautomaten bleibt leer)
 RL.npc("gus", "arcade", ["harbour__2", 6, 4], "rl_arcade");
@@ -81602,7 +81626,7 @@ RL.fx("rl:arcade", async (io) => {
   mutate(s => { const a = A(s);
     if (res && res.error) { a.last = "err"; a.err = String(res.error).slice(0, 80); return; }
     if (res && res.solved) { a.stage = n + 1; a.best = Math.max(a.best || 0, n + 1); a.last = "win"; }
-    else { a.last = "fail"; a.failAt = n; a.stage = 0; a.fails = (a.fails || 0) + 1; }
+    else { a.last = "fail"; a.failAt = n; a.fails = (a.fails || 0) + 1; }   // nur diese Stufe wiederholen (stage bleibt)
   });
 });
 
@@ -81628,11 +81652,11 @@ scene("rl_arcade", { steps: [
   { when: (s) => !(s.flags || {}).met_gus, say: "gus", text: "\"Gus Pallino. This is my cove. That,\" a reverent nod at the cabinet, \"is my station.\"" },
   Object.assign({ when: (s) => !(s.flags || {}).met_gus }, MET("gus", "Gus Pallino")),
   G("\"Every year the council asks me for a rally station, and every year I build them something new. This year she's three cabinets in one box. Three puzzles, back to back, real cards, real rules.\""),
-  G("\"One turn each. Knock out every enemy Hero before your turn ends. Clear one and she loads the next. Clear all three in a row and she pays out the marble.\" He taps the round slot. \"Miss one, give up, sneeze on the buttons? Back to stage one. She doesn't do 'almost'.\""),
+  G("\"One turn each. Knock out every enemy Hero before your turn ends. Clear one and she loads the next. Clear all three and she pays out the marble.\" He taps the round slot. \"Miss one, give up, sneeze on the buttons? She loads that same one again. What you've cleared stays cleared. She keeps your place, even if you wander off and come back.\""),
   G("\"No coins today. The rally's on the council's tab. Play her as often as you like. She doesn't get tired. I get tired. She doesn't.\""),
   { show: "wynn" },
   WY("\"I'm keeping the times.\" From the prize counter, the student in the taped glasses lifts a laptop like a shield. \"Every team, every try. Two teams have cleared her so far. I have graphs.\""),
-  VI("\"Three puzzles, and one mistake resets all three.\" Victoria considers the cabinet the way other people consider a painting. \"Then nothing about it is luck. I find that very fair.\""),
+  VI("\"Three puzzles, and a mistake only costs you the puzzle you made it on.\" Victoria considers the cabinet the way other people consider a painting. \"Then nothing about it is luck. I find that very fair.\""),
   AS("\"Puzzles. How quaint.\" Ashton adjusts his collar, the white-and-gold one, so the light catches it. \"One pair of hands on the buttons, I take it? You do it, Vance. I'd hate to make it look easy in front of the locals.\""),
   { run: (s) => { A(s).met = 1; } },
   { jump: "ask" },
@@ -81640,10 +81664,11 @@ scene("rl_arcade", { steps: [
   // ── Wiederkommen ──
   { label: "again" },
   { when: (s) => !(A(s).runs || 0), text: "\"Back! Good. She's warmed up. Warm is good. Warm is when she's honest.\"", say: "gus" },
-  { when: (s) => (A(s).runs || 0) > 0, say: "gus", text: ROT(["\"Again? Good. She likes a regular.\"", "\"She remembers you. That's a compliment. Mostly.\"", "\"From the top, kid. Stage one's been missing you.\""], "runs") },
+  { when: (s) => (A(s).runs || 0) > 0, say: "gus", text: ROT(["\"Again? Good. She likes a regular.\"", "\"She remembers you. That's a compliment. Mostly.\"", "\"Back for more, kid. She's been saving your seat.\""], "runs") },
+  { when: (s) => STAGE(s) > 0 && STAGE(s) < 3, say: "gus", text: (s) => "\"She kept your place, see?\" The marquee blinks STAGE " + (STAGE(s) + 1) + ". \"What you cleared stays cleared.\"" },
 
   { label: "ask" },
-  { prompt: "Marble Run: three puzzles in a row, one turn each.", choice: [
+  { prompt: "Marble Run: three puzzles, one turn each.", choice: [
     { text: "Step up to the cabinet.", goto: "play" },
     { text: "Not yet.", goto: "leave" },
   ] },
@@ -81651,8 +81676,8 @@ scene("rl_arcade", { steps: [
   // ── Ein Lauf: Stufe 1 bis 3 ──
   { label: "play" },
   RL.CLOCK(true),
-  { run: (s) => { const a = A(s); a.stage = 0; a.last = ""; a.runs = (a.runs || 0) + 1; } },
-  N("You press START. The screen flickers, clears its throat in eight bits, and lights up."),
+  { run: (s) => { const a = A(s); a.last = ""; a.runs = (a.runs || 0) + 1; } },   // gelöste Stufen bleiben (stage)
+  N((s) => STAGE(s) > 0 ? "You press START. The screen flickers, finds your place and skips ahead, ticking off what you've already cleared." : "You press START. The screen flickers, clears its throat in eight bits, and lights up."),
   { label: "next" },
   N((s) => "MARBLE RUN · STAGE " + (STAGE(s) + 1) + " OF 3 · " + PUZ[Math.min(2, STAGE(s))].tier + "\n\"" + PUZ[Math.min(2, STAGE(s))].title.toUpperCase() + "\""),
   { run: (s) => { A(s).last = ""; } },
@@ -81660,7 +81685,7 @@ scene("rl_arcade", { steps: [
   // Ohne Spiel (oder wenn der Haken nicht lief): eine Auswahl entscheidet die Stufe
   { when: (s) => LAST(s) === "" || LAST(s) === "nobridge", prompt: "(The card game isn't connected here.)", choice: [
     { text: "Count this stage as solved.", steps: [{ run: (s) => { const a = A(s), n = Math.min(2, a.stage || 0); a.stage = n + 1; a.best = Math.max(a.best || 0, n + 1); a.last = "win"; } }] },
-    { text: "Count it as missed.", steps: [{ run: (s) => { const a = A(s); a.failAt = Math.min(2, a.stage || 0); a.stage = 0; a.last = "fail"; a.fails = (a.fails || 0) + 1; } }] },
+    { text: "Count it as missed.", steps: [{ run: (s) => { const a = A(s); a.failAt = Math.min(2, a.stage || 0); a.last = "fail"; a.fails = (a.fails || 0) + 1; } }] },
   ] },
   { when: (s) => LAST(s) === "err", jump: "broken" },
   { when: (s) => LAST(s) === "fail", jump: "lost" },
@@ -81669,22 +81694,23 @@ scene("rl_arcade", { steps: [
   { when: (s) => STAGE(s) === 1, say: "gus", text: "\"One! Don't look at me, look at her. She's loading.\"" },
   { when: (s) => STAGE(s) === 2, text: "Two chimes, a little higher. STAGE 2 CLEAR. Somewhere inside the cabinet, something rolls downhill and stops." },
   { when: (s) => STAGE(s) === 2, say: "gus", text: "\"Two! Hear that? That's your marble, one stage from the slot. This last one eats people. Read everything twice.\"" },
-  { when: (s) => STAGE(s) === 2 && (A(s).runs || 0) === 1, say: "victoria", text: "\"Twice is the minimum. I would read it three times. I would also lose, but for other reasons.\"" },
+  { when: (s) => STAGE(s) === 2 && !(A(s).fails || 0), say: "victoria", text: "\"Twice is the minimum. I would read it three times. I would also lose, but for other reasons.\"" },
   { jump: "next" },
 
-  // ── Verloren: von vorn ──
+  // ── Verloren: nur diese Stufe noch einmal ──
   { label: "lost" },
   RL.CLOCK(false),
   { when: (s) => (A(s).failAt || 0) === 0, text: "A low, sad bloop. The screen shows one word, GAME, and then, after a cruel pause, OVER." },
-  { when: (s) => (A(s).failAt || 0) > 0, text: (s) => "STAGE " + ((A(s).failAt || 0) + 1) + " FAILED. The cabinet thinks about it, then rolls something back uphill with a long, rattling sigh. STAGE 1." },
+  { when: (s) => (A(s).failAt || 0) > 0, text: (s) => "STAGE " + ((A(s).failAt || 0) + 1) + " FAILED. The cabinet thinks about it, rattles, and lights the same stage up again. Everything before it stays lit." },
   { when: (s) => (A(s).failAt || 0) === 0, say: "gus", text: ROT(["\"Stage one ate you. It happens. It happens less, usually.\"", "\"Don't kick her. She remembers.\"", "\"Close. Probably. I wasn't watching. I was watching.\""], "fails") },
-  { when: (s) => (A(s).failAt || 0) === 1, say: "gus", text: "\"One down and back to the start. That's the deal, kid. Breathe. She'll still be here.\"" },
-  { when: (s) => (A(s).failAt || 0) === 2, say: "gus", text: "\"Stage THREE! So close she's blushing.\" He pats the cabinet's flank. \"From the top. You know the first two now.\"" },
+  { when: (s) => (A(s).failAt || 0) === 1, say: "gus", text: "\"Stage two bit back. That's fine. Stage one stays yours, kid. Breathe. She'll still be here.\"" },
+  { when: (s) => (A(s).failAt || 0) === 2, say: "gus", text: "\"Stage THREE! So close she's blushing.\" He pats the cabinet's flank. \"The first two stay cleared. It's just you and the last one now.\"" },
   { when: (s) => (A(s).fails || 0) % 3 === 1, say: "ashton", text: "\"Unlucky, Vance. I'd have seen it, of course, but I was looking at the claw machine. It has a sort of honest stupidity I admire.\"" },
   { when: (s) => (A(s).fails || 0) % 3 === 2, say: "victoria", text: "\"You hesitated before the last card. You were right before the hesitation.\"" },
   { when: (s) => (A(s).fails || 0) % 3 === 0, say: "wynn", text: "\"Logged.\" Wynn types something. \"Don't worry. The average team takes four runs. I made the average up just now, but I believe in it.\"" },
-  { prompt: "Marble Run waits at STAGE 1.", choice: [
-    { text: "Again, from the top.", goto: "play" },
+  { text: (s) => "Marble Run waits at STAGE " + (STAGE(s) + 1) + "." },
+  { choice: [
+    { text: "Try that stage again.", goto: "play" },
     { text: "Leave it for now. There are other stations.", goto: "leave" },
   ] },
 
@@ -81692,23 +81718,23 @@ scene("rl_arcade", { steps: [
   { label: "won" },
   RL.CLOCK(false),
   N("Three chimes, then a fanfare that is mostly one note played very fast. STAGE 3 CLEAR. ALL CLEAR. Deep in the cabinet something rolls, drops and rolls again, and a marble clatters into the round slot: teal lava glass, still warm from the solder lamp."),
-  G("\"THREE! Kid! KID!\" Gus grabs your shoulders and very nearly shakes you. \"In a row! She hasn't paid out like that since lunch!\""),
+  G("\"THREE! Kid! KID!\" Gus grabs your shoulders and very nearly shakes you. \"All three! She hasn't paid out like that since lunch!\""),
   { show: "wynn" },
   WY("\"Logged, logged, logged.\" Wynn's fingers are a blur. \"Your team is on the graph now. You're a dot. A very good dot.\""),
-  { when: (s) => (A(s).runs || 0) === 1, say: "gus", text: "\"First run, too. All three, first go.\" He digs under the counter and comes up with a fistful of brass. \"That deserves a bonus. Don't tell the council. Tell the council.\"" },
+  { when: (s) => !(A(s).fails || 0), say: "gus", text: "\"And not one miss. All three, clean.\" He digs under the counter and comes up with a fistful of brass. \"That deserves a bonus. Don't tell the council. Tell the council.\"" },
   AS("\"Well played, Vance. Genuinely.\" A beat. \"I'd have done it in two, but nobody likes a show-off, so I let you.\""),
   VI("\"You read the last one four times. I counted. It was the correct number of times.\""),
   RL.MARBLE(ID),
   ...RL.PICK({ prompt: "Gus also has a shoebox of first-edition prizes behind the counter. One goes in your rally box." }),
   RL.TOKENS(2, "Gus's prize money for a clear Marble Run"),
-  Object.assign({ when: (s) => (A(s).runs || 0) === 1 }, RL.TOKENS(1, "Bonus: all three on the first run")),
+  Object.assign({ when: (s) => !(A(s).fails || 0) }, RL.TOKENS(1, "Bonus: all three without a single miss")),
   { end: true },
 
   // ── Ausfall: Puzzle startete nicht ──
   { label: "broken" },
   RL.CLOCK(false),
   { say: "gus", text: (s) => "\"She's not booting.\" He thumps the side of the cabinet, gently, the way you'd wake a dog. \"Hang on. She says: " + (A(s).err || "something") + ". Try her again in a minute.\"" },
-  { run: (s) => { const a = A(s); a.stage = 0; a.last = ""; } },
+  { run: (s) => { A(s).last = ""; } },   // Ausfall: kein Fehlversuch, gelöste Stufen bleiben
   { end: true },
 
   // ── Gehen ──

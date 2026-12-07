@@ -10,16 +10,22 @@ const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLEN
 //   · DRAFT (violett, once): Dex und Mika, hintere Tische der Sleeve & Binder (card_shop). Mini-Draft mit der Technik des Friday Night
 //     Draft (fnd.js, window.PPFnd.core: derselbe Wochen-Cube, dieselben Pick-Profile, Seltenheiten, Hausregel „Hero box“, Deckvorschlag,
 //     Prüfung und Deck-Builder io.editCustomDeck mit dem Draft-Pool, Abilities frei). Pod aus VIER: Rowan, Ashton (links, pickt nach
-//     Glanz: Profil „weak“), Mika („strong“), Victoria („weak“). Drei Packs à 12 (2 Heroes + 10), Richtung wechselt je Pack, 36 Picks.
+//     Glanz: Profil „weak“), Mika („strong“), Victoria („weak“). Drei GROSSE Packs à 16 wie beim FND (2 Heroes + 14), Richtung wechselt
+//     je Pack, 48 Picks (Spielgestalter 7.12.2026: „Mach da 3 draus“; vorher 3 × 12 = 36, Abilities füllten dann rund die Hälfte des Decks).
+//     Der Wochen-Cube (512 Karten, 64 Heroes) reicht für 4 × 3 × 16 = 192 Karten (24 Heroes + 168 andere).
 //     Danach EIN Duell gegen Mika; Mika spielt ihr eigenes Draft-Deck (suggest aus ihrem Pool, step.opponentDeckOverride in
 //     game-bridge.js; nur wenn es nicht legal wäre, ein gemessenes FND-Deck „fnd_mid_01“).
 //     NUR EIN VERSUCH, vor dem Hinsetzen angekündigt und bestätigt. Sieg: Rowan BEHÄLT alle gedrafteten Karten (vorher als Anreiz
 //     benannt), aber NICHT für die Rallye: sie gehen in S.owned/S.collection (Draft-Seltenheit, wie beim FND), nicht in die Rallye-Box
 //     (s.rally.owned); Heroes aus der Hero box sind nur geliehen. Dazu die normale Rallye-Belohnung: Murmel, RL.PICK, 3 Rally Tokens.
-//     Niederlage: RL.FAIL("draft") (Laufzettel: durchgestrichen), Packs zurück in den Karton. Wer mitten im Duell neu lädt, hat
-//     aufgegeben (Mika: Concession). Startet das Duell gar nicht (io.duelError), zählt es nicht: zurück an den Deckbau.
-//     Zustand RL.sst(s, "draft"): { seen, seed, stage: ""|"draft"|"build"|"ready"|"duel"|"won"|"lost", cur (laufender Draft:
-//     key, cube, round, pick, packs, pools, rar, talk; nach dem Draft pool, box, deck, mika), kept }.
+//     Niederlage (zu Ende gespielt): RL.FAIL("draft") (Laufzettel: durchgestrichen), Packs zurück in den Karton. Startet das Duell gar
+//     nicht (io.duelError), zählt es nicht: zurück an den Deckbau.
+//     NEULADEN (Spielgestalter 7.12.2026: „cheesy, aber Draft kostet sowieso Zeit“): Wer während Draft, Deckbau oder Duell neu lädt (oder
+//     das Spiel verlässt), steht wieder VOR dem Draft: Station offen, kein RL.FAIL, keine Karten, der angefangene Draft samt Würfelsamen
+//     verworfen (Dex mischt neu, Szene „redeal“). Erkannt an der Kennung der Seitenladung (SID): ein laufender Zustand aus einer anderen
+//     Ladung ist verwaist. Der echte Timer s.rally.ms läuft weiter (97-rally.js sichert ihn beim Verlassen der Seite) — die Zeit ist der Preis.
+//     Zustand RL.sst(s, "draft"): { seen, seed, sid, stage: ""|"draft"|"build"|"ready"|"duel"|"won"|"lost", cur (laufender Draft:
+//     key, cube, round, pick, packs, pools, rar, talk; nach dem Draft pool, box, deck, mika), kept, redeal (Zahl), told }.
 //   · SWAP (orange, wiederholbar): Josie. Tag 2 ist ein Dienstag, und dienstags hat die Mulligan zu (94-town-0.js OPEN_MUL; Josie:
 //     „Tuesday the Mulligan rests“) — darum sitzt sie für die Rallye draußen auf der Bretterterrasse vor der Tür (harbour 49/15, wo sie
 //     auch am ersten Tag steht), zwei Kisten als Tisch. Decktausch: Rowan spielt Josies „House Special“ (deckOverride; Liste aus
@@ -39,7 +45,7 @@ const sum = (o) => Object.values(o || {}).reduce((a, k) => a + (Number(k) || 0),
 const dErr = () => { try { return typeof io !== "undefined" && io && io.duelError ? io.duelError : null; } catch (e) { return null; } };
 
 RL.station({ id: "draft", name: "Mini Draft", place: "card_shop", host: "dex", color: "violet", once: true,
-  clue: "Four seats, three small packs, one game only. Ask the man whose tattoos were all once for sale.",
+  clue: "Four seats, three fat packs, one game only. Ask the man whose tattoos were all once for sale.",
   note: "One attempt. Win and you keep every card you draft, just not for the rally." });
 RL.station({ id: "swap", name: "Deck Swap", place: "bar", host: "josie", color: "orange",
   clue: "The harbor bar named for a second chance rests on Tuesdays. Its owner doesn't.",
@@ -55,12 +61,19 @@ const DR = RL.draftMini = {};
 const K = () => (typeof window !== "undefined" && window.PPFnd && window.PPFnd.core) || null;
 const C = () => (typeof window !== "undefined" && window.PPCards) || {};
 const SEATS = ["rowan", "ashton", "mika", "victoria"], PROF = { ashton: "weak", mika: "strong", victoria: "weak" };
-const PACK = 12, BOOSTERS = 3, PICKS = PACK * BOOSTERS, MIKA_FALLBACK = "fnd_mid_01";
+const PACK = 16, BOOSTERS = 3, PICKS = PACK * BOOSTERS, MIKA_FALLBACK = "fnd_mid_01";
 const dst = (s) => RL.sst(s, "draft");
+// Neuladen: jede Seitenladung hat ihre eigene Kennung. Ein laufender Draft (draft/build/ready) aus einer anderen Ladung ist verwaist; „duel“
+// beim Szenenstart ebenso (ein Duell, auf das keine Szene mehr wartet). Dann: alles zurück auf VOR den Draft (redeal), Timer bleibt.
+const SID = Math.random().toString(36).slice(2, 10), LIVE = ["draft", "build", "ready", "duel"];
+DR.stale = (s) => { const d = (s && s.rally && s.rally.st && s.rally.st.draft) || null; return !!d && LIVE.indexOf(d.stage || "") >= 0 && (d.stage === "duel" || d.sid !== SID); };
+DR.redeal = (s) => { const d = dst(s); delete d.cur; delete d.seed; delete d.sid; d.stage = ""; d.redeal = (d.redeal || 0) + 1; d.told = 0; };
+// Gleich nach dem Laden aufräumen und speichern (auch am Account), damit Laufzettel und Zustand überall stimmen
+if (typeof window !== "undefined" && window.setInterval) { const iv = setInterval(() => { try { if (typeof S === "undefined" || !S) return; clearInterval(iv); if (DR.stale(S)) { DR.redeal(S); save(); } } catch (e) {} }, 300); }
 DR.ready = () => { const k = K(); return !!(k && k.data && (k.data().cubes || {})[k.cubeOf(2)]); };
 DR.stage = (s) => dst(s).stage || "";
-// Packs: je Pack zwei Heroes und zehn andere Karten aus dem Cube der Woche (wie packsOf in fnd.js, nur kleiner); aus dem Schlüssel, damit
-// ein Neuladen denselben Tisch ergibt
+// Packs: je Pack zwei Heroes und vierzehn andere Karten aus dem Cube der Woche (wie packsOf in fnd.js, nur vier Plätze); aus dem Schlüssel
+// (Tag + Würfelsamen der Station). Ein Neuladen verwirft den Samen: neuer Tisch, neue Packs.
 function packsOf(cur, round) {
   const k = K(), r = k.rng(cur.key + ":packs"), cube = k.shuffle(k.data().cubes[cur.cube] || [], r);
   const heroes = cube.filter(k.isHero), rest = cube.filter(n => !k.isHero(n)), all = [];
@@ -72,7 +85,7 @@ DR.start = (s) => {
   const d = dst(s), k = K(); if (d.cur || !k) return;
   d.seed = d.seed || Math.floor(Math.random() * 1e9);
   const cur = { key: "rally" + s.day + ":" + d.seed, day: s.day, cube: k.cubeOf(s.day), round: 0, pick: 0, pools: SEATS.map(() => []), rar: {}, talk: [] };
-  cur.packs = packsOf(cur, 0); d.cur = cur; d.stage = "draft";
+  cur.packs = packsOf(cur, 0); d.cur = cur; d.stage = "draft"; d.sid = SID;
 };
 // Tischgespräch (höchstens zwei Zeilen): Ashton ruft jede glänzende Karte aus, Victoria beschreibt Bilder, Mika sagt selten etwas
 const VIC = ["\"This one has a lighthouse on it. The light is painted the wrong way round. I am keeping it for that.\"",
@@ -153,7 +166,7 @@ function drawDraft(cur, o) {
   const k = K(), pack = cur.packs[0] || [], rar = rarFn(cur);
   const from = SEATS[(0 - (cur.round % 2 === 0 ? 1 : -1) + SEATS.length) % SEATS.length];
   let h = "<div><h2>Rally draft</h2><div class=\"fnd-top\"><span>Pack <b>" + (cur.round + 1) + "/" + BOOSTERS + "</b></span><span>Pick <b>" + (cur.pick + 1) + "/" + PACK + "</b></span>" +
-    "<span>This pack came from " + esc(label(from)) + "</span><span>One sitting, one game against Mika</span></div>";
+    "<span>" + (cur.pick ? "This pack came from " + esc(label(from)) : "Your own pack") + "</span><span>One sitting, one game against Mika</span></div>";
   for (const [id, t] of cur.talk || []) h += talk(id, t);
   h += "<div class=\"fnd-cols\"><div><div class=\"ppc-grid\" id=\"rlDrPack\"></div><div class=\"ppc-detail\" id=\"rlDrDet\" hidden></div><div class=\"fnd-row\"><button id=\"rlDrPick\" disabled>Take it</button></div></div>" +
     "<div class=\"fnd-mine\" id=\"rlDrMine\"></div></div></div>";
@@ -201,21 +214,22 @@ const DRAFT_ON = (s) => RL.open(s, "draft");
 
 scene("rl_draft", { background: "card_shop", steps: [
   { show: ["dex", "mika"] },
+  { run: (s) => { if (DR.stale(s)) DR.redeal(s); } },
   WH((s) => RL.has(s, "draft"), { jump: "won" }),
   WH((s) => RL.failed(s, "draft"), { jump: "gone" }),
   WH((s) => !DRAFT_ON(s), { jump: "away" }),
-  WH((s) => DR.stage(s) === "duel", { jump: "conceded" }),
   WH((s) => ["draft", "build", "ready"].indexOf(DR.stage(s)) >= 0, { jump: "resume" }),
   WH((s) => !RL.sst(s, "draft").seen, { jump: "intro" }),
+  WH((s) => !!dst(s).redeal && !dst(s).told, { jump: "redeal" }),
   { say: "dex", text: "\"Back for the table? Same deal. One sitting, one game against Mika. Win, and the cards are yours. For after the rally.\"" },
   { jump: "ask" },
 
   { label: "intro" },
-  { text: "The Sleeve & Binder smells of new plastic and old cardboard. On the back table: four place mats, three small shrink-wrapped packs on each, and a card in marker. RALLY STATION. ONE SITTING." },
+  { text: "The Sleeve & Binder smells of new plastic and old cardboard. On the back table: four place mats, three fat shrink-wrapped packs on each, and a card in marker. RALLY STATION. ONE SITTING." },
   WH(NOT(MET_("dex")), { text: "A bald, broad man with a dark beard and both arms tattooed with cards from wrist to shoulder pushes heavy glasses up his nose to look at you." }),
   WH(NOT(MET_("dex")), { say: "dex", alias: "Tattooed man in a shop apron", text: "\"Dex. My shop. Today it's also a rally station, which means I'm giving away cards. Don't get used to it.\"" }),
   WH(NOT(MET_("dex")), MET("dex", "Dex")),
-  { say: "dex", text: "\"You want a marble, you draft for it.\" He taps the place mats one by one. \"Pod of four: you, your two, and Mika. Three packs each, twelve a pack. Take one, pass the rest.\"" },
+  { say: "dex", text: "\"You want a marble, you draft for it.\" He taps the place mats one by one. \"Pod of four: you, your two, and Mika. Three packs each, sixteen a pack, same as my Friday table. Take one, pass the rest.\"" },
   { say: "dex", text: "\"Then you build sixty out of what you took. Abilities are on the house. And you play one game against Mika. She plays what she drafted, same as you.\"" },
   WH(NOT(MET_("mika")), { text: "On the stool by the register, a young woman with short teal hair and an apron full of enamel pins opens one eye." }),
   { say: "mika", alias: "Young woman with teal hair", text: "\"One.\" She holds up a finger without opening the other eye. \"Not best of three. Not 'that one didn't count.' One.\"" },
@@ -290,12 +304,12 @@ scene("rl_draft", { background: "card_shop", steps: [
   ]),
   { end: true },
 
-  { label: "conceded" },
-  { say: "mika", text: "\"You got up in the middle of a game.\" She hasn't moved from the stool. \"Judge's call. That's a concession.\"" },
-  { say: "dex", text: "\"Packs go back in the box. Sorry, kid. One sitting means one sitting.\"" },
-  RL.FAIL("draft"),
-  { run: (s) => { const d = dst(s); d.stage = "lost"; delete d.cur; } },
-  { end: true },
+  { label: "redeal" },
+  { text: "The back table has been cleared. Your half-finished pile is gone. Dex is riffling a fresh stack of shrink-wrapped packs like a deck of cards." },
+  { say: "dex", text: "\"You got up. Seat went cold, so I swept it.\" He doesn't look up. \"An unfinished sitting doesn't count. Not as a loss, not as a pile. New packs, new table.\"" },
+  { say: "mika", text: "\"Only a finished game counts.\" One eye opens. \"You lost time, though. The clock on the square doesn't care about Dex's table.\"" },
+  { run: (s) => { RL.sst(s, "draft").told = 1; } },
+  { jump: "ask" },
 
   { label: "won" },
   { say: "dex", text: "\"You've got your marble and your pile. Go spend the cards tomorrow, not today.\"" },
