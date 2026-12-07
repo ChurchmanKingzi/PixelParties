@@ -5890,5 +5890,9 @@
 "Reverse Prism": {
 "id": "Reverse_Prism",
 "kind": "a"
+},
+"Firework Cannon": {
+"id": "Firework_Cannon",
+"kind": "a"
 }
 }

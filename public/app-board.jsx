@@ -53297,6 +53297,20 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     };
     socket.on('play_reverse_prism', onReversePrism);
 
+    // ── Firework Cannon: drei Raketen von der Kanone zum Ziel, Feuerwerk + Stun-Sternchen (app-fx-94) ──
+    const onFireworkCannon = (d) => {
+      try {
+        if (!d || !window.ppFx94Start || !d.from || !d.to) return;
+        const sel = (z) => z.zoneSlot < 0
+          ? `[data-hero-zone][data-hero-owner="${ownerLbl(z.owner, myIdx)}"][data-hero-idx="${z.heroIdx}"]`
+          : `[data-support-zone][data-support-owner="${ownerLbl(z.owner, myIdx)}"][data-support-hero="${z.heroIdx}"][data-support-slot="${z.zoneSlot}"]`;
+        const mk = (z) => { const s = sel(z); return { sel: s, el: document.querySelector(s) }; };
+        const from = mk(d.from), to = mk(d.to);
+        if (from.el && to.el) window.ppFx94Start({ from, to });
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_firework_cannon', onFireworkCannon);
+
     // ── Chaorc Interception: der Wurf (Als Vorgabe 26.9.) ──────────────
     // „Der geopferte Chaorc wird STATT DER GENERISCHEN SACRIFICE-ANIMATION
     //  auf das urspruengliche Ziel geworfen, klatscht dagegen, wird von
@@ -55118,6 +55132,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('play_serket_morph', onSerketMorph);
       socket.off('play_stampede', onStampede);
       socket.off('play_reverse_prism', onReversePrism);
+      socket.off('play_firework_cannon', onFireworkCannon);
       socket.off('play_chaorc_wurf', onChaorcWurf);
       socket.off('birthday_present_reveal_start', onBdayPresentStart);
       socket.off('birthday_present_pick_resolved', onBdayPresentResolved);

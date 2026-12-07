@@ -10628,6 +10628,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
         // (bei Teleport ≠ `heroIdx`). Spaltengebundene Kreaturen (Clone: „when the corresponding Hero uses …") vergleichen damit.
         heroIdxWirkzeit: heroIdxPub,
         damageTargets: uniqueTargets, isSecondCast: !!gs._bartasSecondCast,
+        fremdTreffer: room.engine.spellFremdeTreffer({ casterIdx: pi, heroOwner, heroIdx }),   // Firework Cannon: Zahl der ANDEREN getroffenen Ziele
         // The provider instance whose additional-action token was just
         // consumed by THIS spell-play, or null if the spell was cast as
         // a normal action. Friendship's draw rider gates on this so it

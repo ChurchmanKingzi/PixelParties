@@ -8056,6 +8056,24 @@
     "startingAbility2": ""
   },
   {
+    "name": "Firework Cannon",
+    "cardType": "Artifact",
+    "subtype": "Equipment",
+    "level": null,
+    "hp": null,
+    "atk": null,
+    "cost": 6,
+    "effect": "Once per turn, when the equipped Hero performs an Attack or Spell but does not hit any other targets with it, you may choose a target and Stun it for 1 turn.",
+    "archetype": "",
+    "setID": "PP MSCH",
+    "banned": "",
+    "skilltestLegal": true,
+    "spellSchool1": "",
+    "spellSchool2": "",
+    "startingAbility1": "",
+    "startingAbility2": ""
+  },
+  {
     "name": "First Contact",
     "cardType": "Spell",
     "subtype": "Reaction",
