@@ -402,7 +402,7 @@ async function choose(c){
 }
 // Auf der Fähre (Tag 1 bis zum Anlegen um 10:40) kosten Gespräche nur gut die Hälfte der Zeit, damit man mehr Leute ansprechen kann.
 const FERRY_TIME = 0.55;
-function addTime(m){ if (!m) return; if (S && S.day === 1 && S.minutes < 640 && /^ferry/.test(S.location || '') && m > 0) m = Math.max(1, Math.round(m * FERRY_TIME)); mutate(s => { s.minutes += m; while (s.minutes >= 1440) { s.minutes -= 1440; s.day++; } }); }
+function addTime(m){ if (!m) return; if (m > 0 && typeof window.ppTimeFrozen === 'function' && S && window.ppTimeFrozen(S)) return; if (S && S.day === 1 && S.minutes < 640 && /^ferry/.test(S.location || '') && m > 0) m = Math.max(1, Math.round(m * FERRY_TIME)); mutate(s => { s.minutes += m; while (s.minutes >= 1440) { s.minutes -= 1440; s.day++; } }); }
 
 // ───────── Popups: kennengelernt, Zuneigung, Deck ─────────
 function toast(kind, head, sub, id){
