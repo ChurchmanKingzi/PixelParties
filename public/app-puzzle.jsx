@@ -4472,9 +4472,20 @@ function PuzzleCreator() {
                   {(() => {
                     // Beim Ziehen einer Kopie zeigt die Zone eine weniger (Stufe − 1); die letzte Kopie blendet `data-pz-gezogen` aus.
                     const kopien = (p.abilityZones[hi]?.[slot] || []).length - (abilityKopieWeg('ability', si, hi, slot) ? 1 : 0);
-                    return kopien > 0
-                      ? <BoardCard cardName={p.abilityZones[hi][slot][0]} abilityLevel={Math.min(3, kopien)} label={kopien > 1 ? String(kopien) : undefined} />
-                      : <div className="board-zone-empty">Ability</div>;
+                    if (kopien <= 0) return <div className="board-zone-empty">Ability</div>;
+                    // Wie im Spiel (`AbilityStack`, app-board.jsx): versetzter Stapel, die Stufenzahl mittig unten über dem Stapel (Al 7.12.2026: das Karten-Label
+                    // `label` stand rechts unten auf der Karte statt mittig).
+                    const sichtbar = p.abilityZones[hi][slot].slice(0, kopien);
+                    return (
+                      <div className="board-ability-stack">
+                        {sichtbar.map((cn, ci) => (
+                          <div key={ci} className="board-ability-stack-card" style={{ top: ci * 5 }}>
+                            <BoardCard cardName={cn} abilityLevel={Math.min(3, kopien)} />
+                          </div>
+                        ))}
+                        {kopien > 1 && <div className="board-card-label">{kopien}</div>}
+                      </div>
+                    );
                   })()}
                 </div>
               ))}

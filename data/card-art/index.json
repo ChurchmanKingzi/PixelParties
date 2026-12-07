@@ -5886,5 +5886,9 @@
 "Taunting Elephant": {
 "id": "Taunting_Elephant",
 "kind": "a"
+},
+"Reverse Prism": {
+"id": "Reverse_Prism",
+"kind": "a"
 }
 }

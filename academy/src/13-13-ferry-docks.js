@@ -466,7 +466,7 @@ scene("quad_address", {
       say: "vicar",
       text: "\"I am Dr Marguerite Vicar. I am Chancellor of Pixel Academy, and I have been for a very long time.\""
     },
-    LEARN("okonkwo_1"),
+    LEARN("vicar_1"),
     {
       say: "vicar",
       text: "\"You have been admitted to this school out of two thousand, one hundred and fourteen applicants. That is not a boast. It is a statistic, and I distrust everything else I might say about it.\""
@@ -482,7 +482,7 @@ scene("quad_address", {
       say: "vicar",
       text: "\"There is one law on this island above all the others. Every conflict here may be settled at a table. Every one. You will be given the Charter tomorrow. Read it. The position is that there are no exceptions.\""
     },
-    LEARN("okonkwo_habit"),
+    LEARN("vicar_habit"),
     {
       say: "vicar",
       text: "\"For today, you will be assigned a dormitory. The lists will be read in rank order. Do not take your assignment as a verdict. It is merely an arrangement. Verdicts, on this island, are earned at the table.\""

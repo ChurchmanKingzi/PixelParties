@@ -73,7 +73,7 @@
     return room(D, 27, 16, 'wood', 'f_wood', 11, R => {
       // Rückwand: Kühlschrank, Küchenzeile, Lücken für Pfannen und Knoblauch, der geschwärzte Herd in der Ecke
       R.putl('i_fridge', 1, 3); R.putl('i_kitchen', 2, 3); R.putl('i_sink', 5, 3); R.putl('i_kitchen', 10, 3); R.putl('i_shelf_pots', 13, 3);
-      R.putl('i_cupboard', 19, 3); R.putl('i_shelf_pots', 20, 3); R.putl('i_stove', 23, 3); R.putl('i_stove', 24, 3);
+      R.putl('i_cupboard', 19, 3); R.putl('i_shelf_pots', 20, 3); R.putl('i_stove', 22, 3); R.putl('i_stove', 24, 3);   // zwei Herde mit einer Zelle Abstand (nebeneinander überlappten sich die 20 px breiten Öfen)
       R.hang('i_pans', 7, 2); R.hang('i_garlic', 6, 2); R.hang('i_garlic', 9, 2); R.hang('i_pans', 16, 2); R.hang('i_garlic', 15, 2); R.hang('i_garlic', 18, 2); R.hang('i_garlic', 22, 2);
       // der lange Tisch: sieben Tischstücke in einer Reihe, Bänke davor und dahinter
       for (let i = 0; i < 8; i++) { const x = 5 + i * 2; R.putl('i_bench_in', x, 8); R.putl('i_table', x, 9); R.putl(R.v('i_bench_in', 'n'), x, 10, false); }

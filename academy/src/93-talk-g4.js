@@ -129,7 +129,6 @@ const EVTS = [
   { d: 8, from: 465, to: 466, txt: "the first printed ladder sheet at the board", det: "a quarter to eight" },
   { d: 8, from: 1140, to: 1245, txt: "the first Judge Circle in Seminar Room 2B", det: "seven o'clock; bring a ruling you got wrong" },
   { d: 9, from: 1110, to: 1180, txt: "the Top Deck premiere at the Broadcast Studio", det: "doors at half past six" },
-  { d: 10, from: 840, to: 1080, txt: "the deadline to countersign your list at the council clerk's desk", det: "two till six, or it costs ten places" },
   // Ankündigungen (Runde 10): Movie Night (Bibel movie_night_1, sichtbar ab Tag 6) und die Strandparty an der Cove (freya_first_friday, ab Tag 9);
   // EVNEXT nennt sie höchstens zwei Tage vorher, also innerhalb der Sichtbarkeit. Nur Termin und Ort.
   { d: 11, from: 1170, to: 1320, txt: "Movie Night in the Student Lounge", det: "seats from half past seven, the film at eight" },
@@ -2365,7 +2364,7 @@ TALK("willas", "week2", {
     ...WI_TRY.map((x) => IF((s) => TRYON(s) && x.when(s), x)),
     { choice: [
       OPT(`"Anything I should be doing this week?"`, [
-        WI((s) => (s.day <= 10 ? `"Countersign your list at the clerk's desk by Wednesday, or it's ten places. Ten! For a pen! ` : `"Play people. Up the window, not down it. `) + `And get every result stamped. If Zeynep didn't stamp it, it didn't happen, and I don't care how good the game was."`),
+        WI((s) => `"Play people. Up the window, not down it. ` + `And get every result stamped. If Zeynep didn't stamp it, it didn't happen, and I don't care how good the game was."`),
         AFF("willas", 1, "Asked straight")]),
       OPT(`"Then don't read them."`, [
         WI(`"Can't help it. It's like a scab." Then, grudgingly: "…Thanks. That's a nice thing to say. Don't say it again, I'll go soft."`)]),
@@ -2417,7 +2416,6 @@ SMALL.bex = [
   SM(D2_, ...BXR("fmab", `"The Commons binder runs on equivalent exchange." She claps and slaps a palm on the nearest flat surface. "To gain something, something of equal value must be lost. Brotherhood, not the first one. Fight me."`)),
   SM((s) => s.day >= 5 && s.day <= 7, ...BXR("higurashi", `"Lanterns, smiling stallholders, everybody far too friendly." She narrows her eyes at the town. "Very Higurashi. If tomorrow's June again, I'm running."`)),
   SM((s) => s.day >= 8, ...BXR("hyouka", `"Somebody leaves one wrapped sugar cube on the studio desk. Every morning. Nobody's admitted it." Eyes enormous. "I'm curious! Very Hyouka. Somebody be Oreki and solve it with the least possible effort."`)),
-  SM((s) => s.day >= 8 && s.day <= 10, BE(`"Countersign deadline's got half the Quad staring at the board like it owes them money." She pops her gum. "Very Paranoia Agent. Everybody waiting for a kid on golden skates to turn up and solve it for them with a bat."`), LEARN("bex_x_anime_refs")),
   // Wetter: Schnee (ihr Deck heißt „Snow Day“) und Hagel
   SM(BX_WX("snow"), ...BXR("digimon_adventure", `"Snow. On a volcano. Out of nowhere." She turns to you slowly, deadly serious. "Oh no. I've seen this before. Next we all get swept up into the Digital World." A beat. "Dibs on the bird."`, { learn: ["bex_x_snow_day"] })),
   SM(BX_WX("snow"), BE(`"If the ferry's late tonight because of snow, somebody's going to sit in the waiting room at the pier till midnight with a lunch going cold." A happy, wrecked sigh. "I've seen 5 Centimeters per Second. I'm not okay. I'm also thrilled."`), LEARN("bex_x_anime_refs", "bex_x_snow_day")),
@@ -2584,7 +2582,7 @@ TALK("bex", "club_fair", {
 TALK("bex", "bonfire", {
   main: [
     IF((s) => s.day === 5, BE(`"Covered the bonfire from the cliff with a long lens. Very moody. Very 'the first-years discover fire'." She scrubs through footage. "Spill. Who did something stupid?"`)),
-    IF((s) => s.day !== 5, BE(`"Last night's bonfire is trending in a chat of four hundred people, three hundred of whom were there." She yawns. "Peak Commons. Spill anyway. Who did something stupid?"`)),
+    IF((s) => s.day !== 5, BE(`"Last night's bonfire is trending in a chat of a hundred and forty people, thirty-eight of whom were there." She yawns. "Peak Commons. Spill anyway. Who did something stupid?"`)),
     ...BXR("dungeon_meshi", `"Somebody grilled a crab from the tide pools on a stick, on the beach, in the dark." Reverent. "Very Delicious in Dungeon. Senshi would've made a sauce out of the seaweed."`),
     { choice: [
       OPT("Give her something harmless.", [

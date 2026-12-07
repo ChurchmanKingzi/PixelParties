@@ -406,7 +406,7 @@ function duelScene(id) {
 const DP_SKILL = { abel:1,anni:3,ashdown:3,ashton:4,baraka:6,baylee:2,bex:4,blum:6,branden:5,brant:4,camille:2,cas:3,cati:4,chuck:6,dex:6,dmitri:4,
   dom:7,eberhart:5,ed:3,eloise:2,felix:3,fiona:6,freya:4,gani:4,georgie:8,gideon:5,hana:9,hedda:3,helical:3,imara:5,inya:5,isolde:9,jessica:3,
   josie:6,junho:4,kenji:7,keoni:4,leona:3,lilia:10,livvie:4,lucas:5,magnus:6,maisie:3,marit:3,marrow:4,mika:6,mikoto:4,nathan:3,noor:4,octavia:6,
-  odalys:3,okonkwo:5,ophelia:6,oru:7,pilar:4,pippa:3,priya:6,rafa:3,rana:5,rex:8,rox:6,sammy:4,santangel:9,saoirse:8,sebastian:6,selene:3,
+  odalys:3,vicar:5,ophelia:6,oru:7,pilar:4,pippa:3,priya:6,rafa:3,rana:5,rex:8,rox:6,sammy:4,santangel:9,saoirse:8,sebastian:6,selene:3,
   shirin:5,silas:2,sunny:3,tariq:5,tavita:5,teobalt:4,thandi:5,tobias:4,tomi:4,trixie:3,victoria:1,viktor:3,vivienne:5,willas:4,wren:5,zeynep:6 };
 const DP_KIDS = new Set(["georgie", "branden"]);                     // nie um Geld; Rowan setzt nichts
 // Maßstab (Wunsch des Autors): Ein Booster kostet später 20 SC (rarities.js PACK_PRICE), Geld-Einsätze bei Duellen liegen um 10 SC.

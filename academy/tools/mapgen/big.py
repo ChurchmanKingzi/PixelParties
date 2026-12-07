@@ -1506,4 +1506,28 @@ def arena():
             im.p(x, ey + k * 3 + 1, RAMP['cobble'][2])
             im.p(x, ey + k * 3 + 2, RAMP['cobble'][0])
     im.outline()
-    return im
+    return _arena_shadow(im, cx, cy, rx, ry, wallh)
+
+
+def _arena_shadow(im, cx, cy, rx, ry, wallh):
+    """The shadow of the drum, as SHADOW marker pixels (the atlas dithers them): a cylinder wallh pixels high standing on
+    the ground ellipse (cx, cy + wallh, rx, ry), lit as every cast shadow (m3.LIGHT). The generic objects.cast() took each
+    pixel's height from its distance to the bottom edge of the sprite, which for a bowl seen from above made the far rim
+    400 px tall and threw a shadow far into the grass behind and beside the arena (Befund 7.12.2026). Both sides are padded
+    alike, so the anchor (the middle of the sprite) stays on the middle of the arena."""
+    import numpy as np
+    import m3 as _m3
+    lx, ly = _m3.LIGHT
+    E = int(math.ceil(abs(lx) * wallh)) + 2
+    out = Img(im.w + 2 * E, im.h)
+    out.paste(im, E, 0)
+    X, Y = np.meshgrid(np.arange(out.w, dtype=float) - E, np.arange(out.h, dtype=float))
+    sh = np.zeros(X.shape, dtype=bool)
+    for z in range(wallh + 1):
+        sh |= ((X - z * lx - cx) / rx) ** 2 + ((Y - z * ly - (cy + wallh)) / ry) ** 2 <= 1
+    px = out.im.load()
+    for y, x in zip(*np.nonzero(sh)):
+        if not px[int(x), int(y)][3]:
+            px[int(x), int(y)] = _m3.SHADOW
+    out.px = px
+    return out

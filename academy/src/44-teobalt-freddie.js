@@ -7,7 +7,7 @@
 //   3. tf_beach: Tag 5–7, 06:30–07:15, Wasserkante der Bucht (commons 30/41), tf_stage 2. An einem solchen Morgen weckt
 //      sleep (45-days.js) Rowan schon um 06:30 statt 07:00, mit einem Gedanken über die leere Bucht.
 //   4. tf_choice: Tag 7–9, 20:30–22:30, Bonfire Pit (commons 44/34; Ort bonfire_pit), tf_stage 3; nicht am Abend von
-//      Fionas Truth or Dare (s.vars.tod_day), dann gehört das Feuer ihr.
+//      Fionas Truth or Dare (s.vars.tod_day, fest Tag 3; die Ausnahme greift hier also nicht mehr).
 //   5. tf_coda: Morgen 06:30–07:15 an der Wasserkante, wenn !tf_coda_done && (tf_stage 4 && day > tf_day + 2 || day >= 12);
 //      auch hier frühes Wecken. Die Logik steht als STORY.days.tfMorning in 45-days.js.
 //

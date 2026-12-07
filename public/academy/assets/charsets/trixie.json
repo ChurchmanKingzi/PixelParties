@@ -1,0 +1,38 @@
+{
+ "name": "trixie",
+ "sheet": "trixie.png",
+ "frameWidth": 30,
+ "frameHeight": 27,
+ "frames": 8,
+ "layout": "horizontal",
+ "axisX": 15.0,
+ "directions": [
+  "S",
+  "SE",
+  "E",
+  "NE",
+  "N",
+  "NW",
+  "W",
+  "SW"
+ ],
+ "directionNames": {
+  "S": "vorne",
+  "SE": "vorne-rechts",
+  "E": "rechts",
+  "NE": "hinten-rechts",
+  "N": "hinten",
+  "NW": "hinten-links",
+  "W": "links",
+  "SW": "vorne-links"
+ },
+ "degreesPerFrame": 45,
+ "note": "Richtung = wohin sie schaut; S = zur Kamera (Original-Frame trixie.png 24x27, auf der Leinwand ab Spalte 6). Reihenfolge = Drehung im Kreis. Overworld-Sprite, Drehachse x=15. charset.png = nur die Figur; die Biene liegt als Ebene in flames_back/flames_front (charset_flames.png = Figur mit Biene).",
+ "sheetWithFlames": "charset_flames.png",
+ "layers": [
+  "flames_back.png",
+  "body.png",
+  "flames_front.png"
+ ],
+ "bodySheet": "trixie_body.png"
+}
