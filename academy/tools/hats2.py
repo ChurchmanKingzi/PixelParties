@@ -163,13 +163,14 @@ def define(ITEMS, hat, RAMP, P):
     # ── Narrenkappe: zwei Zipfel (rot und grün) mit goldenen Glöckchen ──
     JR = RAMP('#4a0810', '#8a1420', '#c42a30', '#e85a4a')
     JG = RAMP('#0c2a1c', '#164a2a', '#26703a', '#3c9a48', '#6cc45c')
-    # breit wie der Kopf: Band und Kappe über die ganze Stirn, die Zipfel drei Pixel dick, die Glöckchen außen neben dem Kopf
+    # breit wie der Kopf: Band und Kappe über die ganze Stirn, die Mitte voll bis zur Kerbe zwischen den Zipfeln, die Zipfel
+    # drei Pixel dick, die Glöckchen außen neben dem Kopf
     J0 = [h + h[::-1].replace('R', 'G') for h in
-          ['...RRRRR.', '.RRRRRRRR', 'RRRRRRRRR', 'RRR...RRR', 'RR.....RR', 'YY....RRR', 'YY.RRRRRR', '..RRRRRRR', '..BBBBBBB']]
-    J1 = ['...RRRRR..GGGG....', '.RRRRRRRRGGGGGG...', 'RRRRRRRRRGGGGGGG..', 'RRR...RRRGG..GGG..', 'RR.....RRG....GG..',
-          'YY....RRRG....YY..', 'YY.RRRRRRGGGG.YY..', '..RRRRRRRGGGGGGG..', '..BBBBBBBBBBBBBB..']
-    J2 = ['.......GGGG.......', '.....RRRRRGG......', '....RRRRRRRGG.....', '....RRR..RRRG.....', '....RR....RR......',
-          '....YY...RRRRR....', '...RYY.RRRRRRRR...', '..RRRRRRRRRRRRRR..', '..BBBBBBBBBBBBBB..']
+          ['..RRRR...', '.RRRRRRR.', 'RRR..RRRR', 'RR...RRRR', 'YY..RRRRR', 'YY.RRRRRR', '..RRRRRRR', '..RRRRRRR', '..BBBBBBB']]
+    J1 = ['..RRRR....GGG.....', '.RRRRRRR.GGGGG....', 'RRR..RRRRGGGGGG...', 'RR...RRRRGGG.GG...', 'YY..RRRRRGGG..YY..',
+          'YY.RRRRRRGGGG.YY..', '..RRRRRRRGGGGGGG..', '..RRRRRRRGGGGGGG..', '..BBBBBBBBBBBBBB..']
+    J2 = ['.......GGGG.......', '.....RRRRRGG......', '....RRRRRRRGG.....', '....RR..RRRRG.....', '....RR...RRRR.....',
+          '....YY..RRRRRR....', '...RYYRRRRRRRRR...', '..RRRRRRRRRRRRRR..', '..BBBBBBBBBBBBBB..']
     ITEMS['jester_hat'] = hat({
         # die Zipfel fallen nach links und rechts über die Ohren: von vorn sein rechter (rot) links im Bild, von hinten rechts;
         # schräg ist der nahe Zipfel breit, der ferne kürzer; von der Seite sieht man nur den nahen Zipfel von vorn verkürzt,
