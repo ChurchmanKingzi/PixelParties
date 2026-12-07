@@ -494,7 +494,8 @@ def render_head(it, f, clip=None):
     for ch, pix in reg.items():
         out.update(shade_region(pix, it['reg'][ch]))
         if clip is not None and not it.get('onhair') and ch not in it.get('noclip', ''):
-            clip.update(p for p in pix if p[1] >= it.get('noclip_rows', -HEAD))     # noclip_rows: Zeilen darüber blenden nichts aus
+            lo, hi = it.get('clip_rows', (-HEAD, FH))                          # clip_rows: nur diese Zeilen blenden Haar aus
+            clip.update(p for p in pix if lo <= p[1] <= hi)
     if it['o'] is not None:
         body = dict(out)
         for (x, y) in body:
@@ -719,7 +720,7 @@ def clip_lows(id_):
     """Haar-Ausblendung eines Huts mit Teilen, die NICHT ausblenden (noclip/onhair): je Laufphase und Spalte das unterste Pixel
     der ausblendenden Flächen (-1: nichts); [] = blendet gar nichts aus. None: wie das Bild selbst (Laufzeit rechnet es aus)."""
     it = ITEMS[id_]
-    if it.get('slot') != 'head' or 'art' not in it or not (it.get('noclip') or it.get('onhair') or 'noclip_rows' in it): return None
+    if it.get('slot') != 'head' or 'art' not in it or not (it.get('noclip') or it.get('onhair') or 'clip_rows' in it): return None
     if it.get('onhair'): return []
     low = [-1] * (FW * N * PH)
     for d in range(N):
