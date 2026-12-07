@@ -1,0 +1,35 @@
+=== PIXEL PARTIES DECK ===
+Name: Beat Cop
+Cover: Boris, the Guardian of Blackport
+
+== HEROES ==
+Boris, the Guardian of Blackport
+Vena, the Bounty Huntress
+Sorin, the Warden of Blood Rock
+
+== MAIN DECK ==
+4x Aggressive Town Guard
+4x Attack
+3x Capture
+2x Capture Net
+2x Cloud Pillow
+3x Doomed Town Guard
+3x Enhanced Guard Dog
+8x Fighting
+2x Front Soldier
+2x Golden Ankh
+4x Heavy Hit
+2x Informant
+2x Juice
+2x Quick Attack
+2x Spearman
+2x Stranglehold
+2x Strong Shield
+3x Summoning Magic
+3x Treasure Chest
+3x Wanted Poster
+2x Warhorse
+
+== POTION DECK ==
+
+== SIDE DECK ==

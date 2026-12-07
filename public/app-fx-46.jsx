@@ -58,6 +58,7 @@
     try { if (window.PPPixelAnim && window.PPPixelAnim.KONFIG && window.PPPixelAnim.KONFIG.aktiv === false) return; } catch (e) { /* weiter */ }
     try { if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch (e) { /* weiter */ }
     if (platz.classList.contains('hero-idle-aufstieg')) return;
+    if (zone && zone._ppOhneAuftritt && performance.now() < zone._ppOhneAuftritt) return;   // Metamorphosis of Serket (app-fx-91): die Figur kommt nahtlos aus der Landung, kein zweiter Auftritt
     const cv = platz.querySelector('canvas.hero-idle-canvas'), sch = platz.querySelector('.hero-idle-schatten');
     if (!cv) return;
     if (platz._ppAuftritt) platz._ppAuftritt();          // ein früherer Lauf (Ebene neu eingehängt): abbrechen und sauber beenden

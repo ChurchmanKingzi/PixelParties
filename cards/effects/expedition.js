@@ -72,9 +72,17 @@ const IMPACT_VERSATZ_MS = 230;  // Impact nach dem Start der Figur: Ankunft 330 
 async function ansturm(engine, e, target) {
   const karten = Array.isArray(e.karten) && e.karten.length ? e.karten : Array.from({ length: e.n }, () => ({ name: 'Creature', deck: e.pi }));
   const zoneSlot = target.type === 'hero' ? -1 : target.slotIdx;
+  const geloeschtNoch = new Map();   // Stapel-Besitzer → Namen im Gelöscht-Stapel, die noch nicht für eine Figur „verbraucht" sind
   for (const k of karten) {
+    // Gelöscht statt gemischt (Ankhota, Bottomless Sand Hole): kommt die Figur aus dem Gelöscht-Stapel — aber nur, wenn die Karte dort noch liegt; sonst (Ghazma holte sie zurück …) wie gehabt aus dem Deck.
+    let ausGeloescht = false;
+    if (k.geloescht) {
+      if (!geloeschtNoch.has(k.deck)) geloeschtNoch.set(k.deck, [...(engine.gs.players[k.deck]?.deletedPile || [])]);
+      const rest = geloeschtNoch.get(k.deck), ix = rest.indexOf(k.name);
+      if (ix >= 0) { rest.splice(ix, 1); ausGeloescht = true; }
+    }
     engine._broadcastEvent('play_ram_animation', {
-      sourceOwner: e.pi, sourceHeroIdx: -1, sourceDeck: k.deck, targetOwner: target.owner, targetHeroIdx: target.heroIdx,
+      sourceOwner: e.pi, sourceHeroIdx: -1, sourceDeck: k.deck, ...(ausGeloescht ? { sourcePile: 'deleted' } : {}), targetOwner: target.owner, targetHeroIdx: target.heroIdx,
       ...(zoneSlot >= 0 ? { targetZoneSlot: zoneSlot } : {}), cardName: k.name, duration: RAMM_MS,
     });
     await engine._delay(IMPACT_VERSATZ_MS);   // der Sprite braucht ~330 ms bis ins Ziel, Brett-Animationen stehen ~100 ms nach dem Ereignis
@@ -187,7 +195,8 @@ module.exports = {
         if (inst.zone !== 'support') continue;
         const besitzer = inst.originalOwner != null ? inst.originalOwner : inst.owner;
         const ok = await bounceToDeck(engine, inst, 'top', CARD_NAME, { flightStyle: null, delayMs: 350, flightSfx: 'draw', landSfx: 'placement' });
-        if (ok && !engine.cardInstances.includes(inst)) { n++; decks.add(besitzer); karten.push({ name: inst.name, deck: besitzer }); }   // wirklich vom Brett (Instanz ausgetragen)
+        // Ankhota / Bottomless Sand Hole: die Creature kam in den GELÖSCHT-Stapel statt ins Deck — sie zählt trotzdem (sie hat das Brett verlassen), der Ansturm kommt dann aus dem Gelöscht-Stapel.
+        if (ok && !engine.cardInstances.includes(inst)) { n++; decks.add(besitzer); karten.push({ name: inst.name, deck: besitzer, ...(inst._ankhotaGeloescht ? { geloescht: true } : {}) }); }   // wirklich vom Brett (Instanz ausgetragen)
       }
       for (const d of decks) engine.shuffleDeck(d);
 

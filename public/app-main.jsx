@@ -3651,6 +3651,13 @@ function App() {
           socket.emit('leave_game', { roomId: state.roomId });
           return;
         }
+        // Pixel Academy: nach einem Neuladen wartet keine Szene mehr auf das Duell (sie lief im iframe) — das Brett nicht wieder
+        // zeigen, sondern den Raum abbauen (server.js academy_duel_abandon; die Academy wertet den Abbruch selbst). Läuft das Duell
+        // in der Academy noch (nur kurz getrennt: window.__ppAcademyDuel aus app-academy.jsx), nimmt AcademyScreen den Zustand selbst.
+        if (state.isCampaign && state.campaignAcademy) {
+          if (!window.__ppAcademyDuel) socket.emit('academy_duel_abandon', { roomId: state.roomId });
+          return;
+        }
         // CPU-Kämpfe rendert der SINGLEPLAYER-Bildschirm, nicht PlayScreen
         // (der bedient den Mehrspieler-Weg). Bisher landete der
         // Wiedereinstieg pauschal auf 'play' — nach F5 sah Al deshalb das

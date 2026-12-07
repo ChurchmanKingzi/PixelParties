@@ -989,7 +989,7 @@
   //  Schichten (unten nach oben): Glas im 150x210-Raster (Kacheln mit Innenlicht, Puls, Lichtstrahlen, Bleiruten) -> Motiv (Original, `cut`) -> Lichtband-Tint des Motivs
   //  (Kunstpixel-Raster) -> Funken und Staub. Je Bild laufen nur: Kachelhelligkeit (Puls/Funken), Strahltabelle, Glaspixel (Tabellenzugriff), Motivpixel im Lichtband, Funken.
   //  Alles andere ist je Karte einmal vorberechnet (Zeitscheiben `prepG` / `warm`).
-  const STAIN = { seed: 5, rArt: 12, rArtMin: 8, minArea: 30, base: 1.3, glow: 4.8, glowRel: .85, glowPow: .9 };   // Kachelgroesse (Radius in Zellen), Mindestflaeche, Grundstufe, Innenlicht (Stufen, Reichweite, Verlauf)
+  const STAIN = { seed: 5, rArt: 18, rArtMin: 12, minArea: 68, base: 1.3, glow: 4.8, glowRel: .85, glowPow: .9 };   // Kachelgroesse (Radius in Zellen), Mindestflaeche, Grundstufe, Innenlicht (Stufen, Reichweite, Verlauf)
   const LEAD_DEF = [110, 96, 120];
   const LEAD_GL = [255, 236, 160];
   const GL_SZ = [0, 1, 2, 3, 3, 2, 1, 0, -1, -1], GL_HOP = 10, GL_N = 5, GL_NH = 40, NU = 360, CS_SZ = [0, 1, 2, 1];
@@ -1148,22 +1148,24 @@
       lut.fill(0); pre.lutMax = 0;
       const sec = ft / 15;
       for (let b = 0; b < 2; b++) {
-        const per = b ? 11.5 : 7.5, hw = b ? 18 : 44, amp = b ? 5.2 : 4.4, pos = -60 + (((sec + (b ? 4.6 : 0)) / per) % 1) * (NU + 120), ip = Math.round(pos);
+        const per = b ? 11.5 : 7.5, hw = b ? 18 : 44, amp = (b ? 5.2 : 4.4) * 1.7,   // viel Glanz: Lichtbaender heller
+          pos = -60 + (((sec + (b ? 4.6 : 0)) / per) % 1) * (NU + 120), ip = Math.round(pos);
         for (let u = Math.max(0, ip - hw); u <= Math.min(NU - 1, ip + hw); u++) { const k = 1 - Math.abs(u - pos) / hw; if (k > 0) { const v = lut[u] += amp * k * (2 - k) * pre.ray[(u - ip + 200) & 255]; if (v > pre.lutMax) pre.lutMax = v; } }
       }
       // Glas: Stufe = Grundleuchtkraft/Innenlicht/Saum (fest je Pixel) + Funkenflackern + Lichtband (je Lichtkoordinate); Bayer-Raster verteilt die Bruchteile (Dithering in Stufen)
       o.set(pre.base);
-      const { fp, fc, fs, fu, fth } = pre;
+      const { fp, fc, fs, fu } = pre;
       for (let q = 0; q < fp.length; q++) {
-        const c = fc[q]; let L = (fs[q] + kfd[c] + lut[fu[q]] + fth[q]) | 0; L = L < 0 ? 0 : L > 15 ? 15 : L;
+        const c = fc[q]; let L = Math.round((fs[q] + kfd[c] + lut[fu[q]]) / 3) * 3;   // flache Stufen (kein Dithering im Zellraster): Pixelart statt weicher Verlaeufe
+        L = L < 0 ? 0 : L > 15 ? 15 : L;
         o[fp[q]] = tab[c * 16 + L] || stainTab(pre, c, L);
       }
       // festes Glanzlicht je Kachel (kurze Diagonale oben links)
       { const { kp, kc } = pre; for (let q = 0; q < kp.length; q++) { const c = kc[q]; o[kp[q]] = tab[c * 16 + 13] || stainTab(pre, c, 13); } }
       // Glanzblitz je Kachel: ein schmaler heller Diagonalstreifen huscht in 3 Bildern ueber EINE Kachel; jede Kachel hat Takt und Versatz, die Abstaende sind unregelmaessig
-      { const { gP, gO, ts, tkey, tpx, tkmin, tkmax } = pre;
+      { const { gO, ts, tkey, tpx, tkmin, tkmax } = pre;
         for (let c = 0; c < n; c++) {
-          const P = gP[c]; if (!P) continue;
+          const P = pre.gP[c] >> 1; if (P < 4) continue;   // viel Glanz: Glanzblitze doppelt so haeufig
           const u = ft + gO[c], k = Math.floor(u / P), f = u - k * P - Math.floor(hash(c, k, 61) * (P - 3)); if (f < 0 || f > 2) continue;
           const kk = tkmin[c] + Math.round((f + .5) / 3 * (tkmax[c] - tkmin[c])), w = tab[c * 16 + 15] || stainTab(pre, c, 15), w2 = tab[c * 16 + 13] || stainTab(pre, c, 13);
           for (let j = ts[c]; j < ts[c + 1]; j++) { const dk = tkey[j] - kk; if (dk === 0 || dk === 1) o[tpx[j]] = w; else if (dk === -1) o[tpx[j]] = w2; }
@@ -1172,28 +1174,23 @@
       if (pre.lutMax > 2.2) { const { lbp, lbu, lh1, lh2 } = pre; for (let q = 0; q < lbp.length; q++) { const l = lut[lbu[q]]; if (l > 2.2) o[lbp[q]] = l > 4 ? lh2[q] : lh1[q]; } }
       // Glanzpunkte auf den Bleiruten
       const ls = pre.lsp;
-      if (ls.length) for (let s = 0; s < 12; s++) { const tt = ft + s * 4, k = Math.floor(tt / 7); if (tt - k * 7 > 2) continue; o[ls[Math.floor(hash(k, s, 303) * ls.length)]] = pre.leadGl; }
+      if (ls.length) for (let s = 0; s < 24; s++) { const tt = ft + s * 4, k = Math.floor(tt / 7); if (tt - k * 7 > 2) continue; o[ls[Math.floor(hash(k, s, 303) * ls.length)]] = pre.leadGl; }
     },
-    /** je Ansicht einmal: duenne Kontur pixelgenau um das Motiv (Leinwandpixel, Breite ca. K/2) in die Motiv-Ebene (`cut`) malen; die Konturpixel liegen NEBEN dem Motiv, nie darauf */
+    /** je Ansicht einmal: Kontur um das Motiv, genau EIN Kunstpixel breit (Raster der Kunst), hinter das Motiv in die Motiv-Ebene (`cut`) malen; die Konturpixel liegen NEBEN dem Motiv, nie darauf */
     warmView(core, view) {
       const cut = view.cut, pre = core.st.pre; if (!cut) return;
       const cvs = cut.cv, w = cvs.width, h = cvs.height, K = view.K, full = core.full, gx0 = full ? 0 : AX0, gy0 = full ? 0 : AY0, A = core.A, cd = pre.cd;
-      const al = cvs.getContext('2d').getImageData(0, 0, w, h).data, M = new Uint8Array(w * h);
-      for (let q = 0; q < w * h; q++) M[q] = al[q * 4 + 3] > 127 ? 1 : 0;
-      const t = Math.max(1, Math.round(K / 2)), offs = []; for (let dy = -t; dy <= t; dy++) for (let dx = -t; dx <= t; dx++) if ((dx || dy) && dx * dx + dy * dy <= t * t + 1) offs.push(dx, dy);
-      const out = new ImageData(w, h), o32 = new Uint32Array(out.data.buffer);
-      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-        const q = y * w + x; if (!M[q]) continue;
-        if (!((x > 0 && !M[q - 1]) || (x < w - 1 && !M[q + 1]) || (y > 0 && !M[q - w]) || (y < h - 1 && !M[q + w]))) continue;   // nur Randpixel des Motivs stempeln
-        for (let k = 0; k < offs.length; k += 2) {
-          const nx = x + offs[k], ny = y + offs[k + 1]; if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
-          const nq = ny * w + nx; if (M[nq]) continue;
-          const cell = (gy0 + Math.floor(ny / K)) * GW + gx0 + Math.floor(nx / K); if (!A[cell]) continue;
-          o32[nq] = cd[cell];
+      if (core.e) {   // Kontur = EIN Kunstpixel breit, im Raster der Kunst, neben dem Motiv
+        const e = core.e, mn = e.mn, ew = e.w, eh = e.h, [tc, tg] = cv2d(w, h), cg0 = cvs.getContext('2d');
+        for (let ay = 0; ay < eh; ay++) for (let ax = 0; ax < ew; ax++) {
+          if (mn[ay * ew + ax]) continue;
+          if (!((ax > 0 && mn[ay * ew + ax - 1]) || (ax < ew - 1 && mn[ay * ew + ax + 1]) || (ay > 0 && mn[(ay - 1) * ew + ax]) || (ay < eh - 1 && mn[(ay + 1) * ew + ax]))) continue;
+          const x0 = Math.floor(ax * w / ew), x1 = Math.ceil((ax + 1) * w / ew), y0 = Math.floor(ay * h / eh), y1 = Math.ceil((ay + 1) * h / eh);
+          const cell = (gy0 + Math.min((full ? GH : AH) - 1, Math.floor((ay + .5) * (full ? GH : AH) / eh))) * GW + gx0 + Math.min((full ? GW : AW) - 1, Math.floor((ax + .5) * (full ? GW : AW) / ew));
+          if (!A[cell]) continue; const v = cd[cell]; tg.fillStyle = 'rgb(' + (v & 255) + ',' + ((v >> 8) & 255) + ',' + ((v >> 16) & 255) + ')'; tg.fillRect(x0, y0, x1 - x0, y1 - y0);
         }
+        cg0.globalCompositeOperation = 'destination-over'; cg0.drawImage(tc, 0, 0); cg0.globalCompositeOperation = 'source-over'; view.contourT = Math.round(w / ew); return;
       }
-      const [tc, tg] = cv2d(w, h); tg.putImageData(out, 0, 0); const cg = cvs.getContext('2d'); cg.globalCompositeOperation = 'source-over'; cg.drawImage(tc, 0, 0);
-      view.contourT = t;
     },
     /** nach dem Motiv (Original, unberuehrt): Funkensterne ganz oben (Raster der Karte), nur auf dem gekachelten Hintergrund, nie auf dem Motiv */
     after(core, view, g, st, t) {
@@ -1536,7 +1533,38 @@
     if (!FX[sp.fx].textFull) for (const l of view.layers) l.d32.fill(0);
     FX[sp.fx].frame(E, st, t, o);
     g.imageSmoothingEnabled = false;
-    if (!FX[sp.fx].gridless) { gb.g.putImageData(gb.im, 0, 0); g.drawImage(gb.c, 0, 0, GW, GH, 0, 0, W, H); }   // gridless: der Effekt schreibt nichts ins Raster (nur Text und Stempel)
+    if (!FX[sp.fx].gridless) {
+      gb.g.putImageData(gb.im, 0, 0); g.drawImage(gb.c, 0, 0, GW, GH, 0, 0, W, H);
+      if (sp.fx === 'stain' && core.e) {   // Glas auf dem Pixelraster der Kunst: jede Kunstzelle = ein Glaspixel
+        const e = core.e, gx0 = core.full ? 0 : AX0, gy0 = core.full ? 0 : AY0, gW = core.full ? GW : AW, gH = core.full ? GH : AH, [sc, sg] = cv2d(e.w, e.h), im = sg.createImageData(e.w, e.h), d32 = new Uint32Array(im.data.buffer);
+        // Kachel-Nr. je Kunstpixel (groesster Flaechenanteil), Bleiruten daraus abgeleitet: genau EIN Kunstpixel breit (rechts/unten der Kachelgrenze), nie unterbrochen
+        const pl = st.pre && st.pre.lead2, vid = st.v.id, cw = gW / e.w, ch = gH / e.h, NP = e.w * e.h, aid = new Int16Array(NP), aq = new Int32Array(NP), gqa = new Int32Array(NP).fill(-1);
+        let defLead = 0; if (pl) for (let q = 0; q < pl.length; q++) if (pl[q] && vid[q] >= 0) { defLead = o[q]; break; }
+        for (let ay = 0; ay < e.h; ay++) {
+          const ya = ay * ch, yb = ya + ch;
+          for (let ax = 0; ax < e.w; ax++) {
+            const xa = ax * cw, xb = xa + cw; let best = 0, bq = -1, gb2 = 0, gq = -1;
+            for (let y = Math.floor(ya); y < Math.min(gH, Math.ceil(yb)); y++) { const hy = Math.min(yb, y + 1) - Math.max(ya, y); for (let x = Math.floor(xa); x < Math.min(gW, Math.ceil(xb)); x++) {
+              const wt = hy * (Math.min(xb, x + 1) - Math.max(xa, x)), q = (gy0 + y) * GW + gx0 + x;
+              if (wt > best) { best = wt; bq = q; } }
+            }
+            const i = ay * e.w + ax; aq[i] = bq; aid[i] = vid[bq];
+            if (aid[i] >= 0) for (let y = Math.floor(ya); y < Math.min(gH, Math.ceil(yb)); y++) { const hy = Math.min(yb, y + 1) - Math.max(ya, y); for (let x = Math.floor(xa); x < Math.min(gW, Math.ceil(xb)); x++) {
+              const q = (gy0 + y) * GW + gx0 + x; if (vid[q] !== aid[i] || (pl && pl[q])) continue; const wt = hy * (Math.min(xb, x + 1) - Math.max(xa, x)); if (wt > gb2) { gb2 = wt; gq = q; } } }
+            gqa[i] = gq;
+          }
+        }
+        for (let ay = 0; ay < e.h; ay++) for (let ax = 0; ax < e.w; ax++) {
+          const i = ay * e.w + ax, c = aid[i]; let v;
+          if (c < 0) v = o[aq[i]];
+          else if ((ax < e.w - 1 && aid[i + 1] >= 0 && aid[i + 1] !== c) || (ay < e.h - 1 && aid[i + e.w] >= 0 && aid[i + e.w] !== c)) v = defLead;
+          else v = o[gqa[i] >= 0 ? gqa[i] : aq[i]];
+          d32[i] = v;
+        }
+        sg.putImageData(im, 0, 0);
+        const fx = gx0 * K, fy = gy0 * K, fw = gW * K, fh = gH * K; g.clearRect(fx, fy, fw, fh); g.drawImage(sc, 0, 0, e.w, e.h, fx, fy, fw, fh);
+      }
+    }   // gridless: der Effekt schreibt nichts ins Raster (nur Text und Stempel)
     if (view.rim) { const bx = view.rimBox; if (bx[2] > 0 && bx[3] > 0) g.drawImage(view.rim[Math.floor(t * 4) % 6 < 3 ? 1 : 0], bx[0], bx[1], bx[2], bx[3], bx[0], bx[1], bx[2], bx[3]); }
     if (view.cut) g.drawImage(view.cut.cv, view.cut.x, view.cut.y);
     if (FX[sp.fx].after) FX[sp.fx].after(core, view, g, st, t);   // Stained: Tint des Motivs und Funken ueber dem Original

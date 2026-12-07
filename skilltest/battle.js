@@ -120,6 +120,23 @@ function nameBots(room, gs) {
   });
 }
 
+/**
+ * Pixel Academy (Kartenclub, academy/src/96-church.js → server.js `start_campaign_skilltest`): feste Namen und Bilder je Sitz
+ * (`room.skillTest.campaign.seats[seat] = { name, avatar, cardback }`) — die Kinder heißen Leo, Luz, Nell statt nach ihrem Hero,
+ * Rowan tritt als seine Figur an. Der Name des Menschen bleibt in `room.players` der Kontoname (Wiederverbinden, Verlassen).
+ */
+function applyCampaignSeats(room, gs) {
+  const c = room.skillTest && room.skillTest.campaign;
+  if (!c || !c.seats) return;
+  room.players.forEach((p, seat) => {
+    const f = c.seats[seat], ps = gs.players[seat];
+    if (!f || !ps) return;
+    if (f.name) { ps.username = f.name; if (p.isBot) p.username = f.name; }
+    if (f.avatar) ps.avatar = f.avatar;
+    if ('cardback' in f) ps.cardback = f.cardback || null;
+  });
+}
+
 async function start(room, host, prep) {
   const cards = getCardDB();
   const n = room.players.length;
@@ -133,6 +150,7 @@ async function start(room, host, prep) {
   gs.areaZones = Array.from({ length: n }, () => []);
   applyBoards(gs, prep, cards);
   nameBots(room, gs);
+  applyCampaignSeats(room, gs);
   gs.turn = 0; gs.activePlayer = starter; gs.currentPhase = 0;
   gs.awaitingFirstChoice = false; gs.mulliganPending = false; delete gs.mulliganDecisions;
   gs.isSkillTest = true;                                     // Client: zufällige Kampfmusik des Modus (BGM_SETS, gs.bgmSet)
@@ -157,6 +175,8 @@ async function start(room, host, prep) {
     const fromPrep = room.skillTest.botPersonas || {};
     for (const seat of skillGs.botSeats) {
       if (fromPrep[seat]) { skillGs.botWeights[seat] = fromPrep[seat]; continue; }
+      if (room.skillTest.campaign) continue;   // Academy: die Persona wählt schon die Vorbereitung (schwächste, prep.js), sonst Standard
+
       const per = L.samplePersona(prof);
       if (per) skillGs.botWeights[seat] = require('./policy').shipped(per.weights);
     }
@@ -352,9 +372,11 @@ async function finishGame(room, winnerIdx, reason, host) {
   if (!gs || gs.result) return;
   const st = gs.skillTest;
   const place = placementsOf(gs, winnerIdx);
-  const sc = gs.players.map((_, seat) => scFor(gs, seat, winnerIdx, place));
-  const scDetail = gs.players.map((_, seat) => scParts(gs, seat, winnerIdx, place));
-  gs.result = { winnerIdx, reason, skillTest: { rounds: st.round, placements: place, sc, scDetail } };
+  // Pixel Academy (`room.skillTest.campaign`): eine Übungsrunde im Kartenclub — keine SC, keine Elo, keine Freischaltungen.
+  const campaign = !!room.skillTest.campaign;
+  const sc = gs.players.map((_, seat) => (campaign ? 0 : scFor(gs, seat, winnerIdx, place)));
+  const scDetail = gs.players.map((_, seat) => (campaign ? null : scParts(gs, seat, winnerIdx, place)));
+  gs.result = { winnerIdx, reason, skillTest: { rounds: st.round, placements: place, sc, scDetail, ...(campaign ? { noSc: true, campaign: true } : {}) } };
   st.phase = 'over'; room.skillTest.phase = 'over';
   if (st._timer) clearTimeout(st._timer);
   if (st._watch) clearInterval(st._watch);
@@ -362,20 +384,20 @@ async function finishGame(room, winnerIdx, reason, host) {
   const ms = room.skillTest && room.skillTest.mctsStats;
   console.log(`[skilltest] Raum ${room.id}: Ende nach ${st.round} Rounds, Sieger ${gs.players[winnerIdx] ? gs.players[winnerIdx].username : '–'} (${reason})${ms ? ` — Lookahead: ${ms.searches} Suchen, ${ms.rollouts} Rollouts, ${ms.ms} ms, ${ms.changed} Entscheidungen geändert` : ''}`);
   // Ranked: Elo nach Platzierung unter den Menschen, BEVOR der Endstand rausgeht — die Zeremonie zeigt `eloChanges`.
-  try {
+  if (!campaign) try {
     const eloChanges = await applyRankedElo(room, gs, place, host);
     if (eloChanges) { gs.result.isRanked = true; gs.result.eloChanges = eloChanges; }
   } catch (e) { console.error('[skilltest] Elo-Vergabe fehlgeschlagen:', e && e.message); }
   // SC an Menschen (Spieler-Vorgabe 6.10.): 1/Round + 5 je überlebtem Gegner + 5 für den Sieg.
   for (let seat = 0; seat < room.players.length; seat++) {
     const p = room.players[seat];
-    if (p.isBot || !p.userId || !sc[seat]) continue;
+    if (campaign || p.isBot || !p.userId || !sc[seat]) continue;
     try { await host.db.run('UPDATE users SET sc = sc + ? WHERE id = ?', [sc[seat], p.userId]); }
     catch (e) { console.error('[skilltest] SC-Vergabe fehlgeschlagen:', e.message); }
   }
   // Ein Mensch (kein Bot) hat gewonnen: datumsabhaengige Freischaltungen (31.10.-Skin) pruefen.
   const wp = room.players[winnerIdx];
-  if (wp && !wp.isBot && wp.userId && host.onHumanWon) host.onHumanWon(wp.userId);
+  if (!campaign && wp && !wp.isBot && wp.userId && host.onHumanWon) host.onHumanWon(wp.userId);
   for (let i = 0; i < gs.players.length; i++) host.sendGameState(room, i);
   host.sendSpectatorGameState(room);
   host.io.to('room:' + room.id).emit('st_game_over', { winnerIdx, reason, placements: place, sc, rounds: st.round });

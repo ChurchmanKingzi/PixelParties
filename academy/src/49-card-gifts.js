@@ -406,7 +406,7 @@ function duelScene(id) {
 const DP_SKILL = { abel:1,anni:3,ashdown:3,ashton:4,baraka:6,baylee:2,bex:4,blum:6,branden:5,brant:4,camille:2,cas:3,cati:4,chuck:6,dex:6,dmitri:4,
   dom:7,eberhart:5,ed:3,eloise:2,felix:3,fiona:6,freya:4,gani:4,georgie:8,gideon:5,hana:9,hedda:3,helical:3,imara:5,inya:5,isolde:9,jessica:3,
   josie:6,junho:4,kenji:7,keoni:4,leona:3,lilia:10,livvie:4,lucas:5,magnus:6,maisie:3,marit:3,marrow:4,mika:6,mikoto:4,nathan:3,noor:4,octavia:6,
-  odalys:3,okonkwo:5,ophelia:6,oru:7,pilar:4,pippa:3,priya:6,rafa:3,rana:5,rex:8,rox:6,sammy:4,santangel:9,saoirse:8,sebastian:6,selene:3,
+  odalys:3,vicar:5,ophelia:6,oru:7,pilar:4,pippa:3,priya:6,rafa:3,rana:5,rex:8,rox:6,sammy:4,santangel:9,saoirse:8,sebastian:6,selene:3,
   shirin:5,silas:2,sunny:3,tariq:5,tavita:5,teobalt:4,thandi:5,tobias:4,tomi:4,trixie:3,victoria:1,viktor:3,vivienne:5,willas:4,wren:5,zeynep:6 };
 const DP_KIDS = new Set(["georgie", "branden"]);                     // nie um Geld; Rowan setzt nichts
 // Maßstab (Wunsch des Autors): Ein Booster kostet später 20 SC (rarities.js PACK_PRICE), Geld-Einsätze bei Duellen liegen um 10 SC.
@@ -554,6 +554,10 @@ function dprizeScene(id) {
     { when: mine("win"), run: (s) => { s.vars["dpw_" + id] = (s.vars["dpw_" + id] || 0) + 1; } },
     // Niederlage: Rowans Einsatz (nur wenn vereinbart; Münzen fallen nie unter 0)
     { when: (s) => mine("lose")(s) && s.vars.dp_stake === DP_STAKE(id), coins: -DP_STAKE(id), text: "You pay " + nm + " " + DP_W(DP_STAKE(id)) + "." },
+    // Snacks und Eis (96-food.js, STORY.food.duel): Bacon Roll/Chocolate beim Sieg, Currant Bun bei der Niederlage
+    { when: (s) => (mine("win")(s) || mine("lose")(s)) && !!(STORY.food && STORY.food.duel), run: (s) => STORY.food.duel(s, id, s.vars.dp_mode) },
+    { when: (s) => !!s.vars._sn_msg, text: (s) => s.vars._sn_msg },
+    { run: (s) => { delete s.vars._sn_msg; } },
     { when: (s) => s.vars.dp_mode === "win" || s.vars.dp_mode === "lose", run: (s) => { for (const k of DP_VARS) delete s.vars[k]; } },
   ];
   scene(name, { steps });
@@ -565,6 +569,10 @@ STORY.cardGift.kind = CG_KIND; STORY.cardGift.LABEL = CG_LABEL; STORY.cardGift.O
 STORY.duelTalk.canDuel = DW_CAN; STORY.duelTalk.duelScene = duelScene; STORY.duelTalk.verdict = DW_VERDICT;
 STORY.duelPrize = { prep: DP_PREP, pool: DP_POOL, coins: DP_COINS, small: DP_SMALL, stake: DP_STAKE, skill: DP_SKILL, kids: DP_KIDS, scene: dprizeScene };
 STORY.cardGift.okRarity = CG_OKRAR; STORY.cardGift.from = CG_FROM; STORY.cardGift.upgrade = CG_UP_ADD;
+// Nachträgliche Duelldecks (94-town-0.js: Stadtfiguren): Kartennamen statt Stellen in CG_N; neue Namen werden angehängt
+STORY.cardGift.addDeck = (id, o) => { const ix = (n) => { let i = CG_N.indexOf(n); if (i < 0) { CG_N.push(n); i = CG_N.length - 1; } return i; };
+  CG_DECKS[id] = { h: o.h.map(ix), a: (o.a || []).map(ix), m: o.m.map(ix), p: (o.p || []).map(ix), k: (o.k || []).map(ix), f: (o.f || []).map(ix) }; delete DP_POOLS[id]; };
+STORY.duelPrize.backType = DP_BACK_TYPE;
 // Auswahlfenster (src/cardgift-ui.js): solange _tail.html es nicht einbindet, nach dem Aufbau der Seite nachladen (wie 48-finds.js)
 if (typeof document !== "undefined" && typeof window !== "undefined" && document.addEventListener) {
   const boot = () => { if (window.PPCardGift || document.querySelector("script[data-pp-cardgift]")) return; const sc = document.createElement("script"); sc.src = "cardgift-ui.js"; sc.setAttribute("data-pp-cardgift", "1"); document.body.appendChild(sc); };
@@ -1128,7 +1136,7 @@ Object.assign(DWL, {
   willas: { yes: "\"You? Ha! Go on, then. Don't cry when it's over by turn six.\"", no: "\"Not today, kid. Got my own mess to sort.\"",
     win: "\"Burned myself out.\" A grunt. Ninety seconds later: \"...That was good. Well played. Don't make a thing of it.\"", lose: "\"Over by the crisis phase. Told you.\"" },
   bex: { yes: "\"Breaking news: first-year challenges Calloway! Sit down, I'm commentating.\"", no: "\"Can't, I'm on air soon. Watch the show!\"",
-    win: "\"Headline: Calloway falls! Sources say she's fine about it.\"", lose: "\"Calloway wins, and the crowd — that's you — goes wild. Good game!\"" },
+    win: "\"Headline: Calloway falls! Should've read the conditions on that Nen contract. Sources say she's fine about it.\"", lose: "\"Calloway wins, and the crowd — that's you — goes wild! Looks like the Wildcard's blasting off again!\" A beat. \"Team Rocket? No? Good game anyway.\"" },
   ophelia: { yes: "\"Yes. One game. Don't talk during it.\"", no: "\"No. I'm busy.\"",
     win: "\"You won.\" Flat. \"I went a turn early. That was my mistake.\"", lose: "\"Armageddon.\" She stacks her cards. \"That's how it ends.\"" },
   cati: { yes: "\"A first-year with nerve! Sit, sit. I've got presents for you.\"", no: "\"Not now, sweetheart, I've got somewhere to be. Ask me tomorrow?\"",

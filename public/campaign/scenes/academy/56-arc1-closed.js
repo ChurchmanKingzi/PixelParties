@@ -150,7 +150,7 @@ scene("umb_rollcall", {
         { flag: "umb_rc_viktor" }, LEARN("viktor_x_watches_ashdown"),
         WH(MT("viktor"), NOTE("viktor", "Came to the first Lore class, sat in the back corner, and watched Professor Ashdown, not the slides.")) ] },
       { text: "Get your pencil out. Take notes.", steps: [
-        N("You write the date at the top of a clean page, and LORE & HISTORY, and underline it. Around you two hundred phones come up for the first slide."),
+        N("You write the date at the top of a clean page, and LORE & HISTORY, and underline it. Around you thirty-seven phones come up for the first slide."),
         { flag: "umb_rc_notes" }, LEARN("rowan_x_handwritten_notes") ] }
     ] },
     { jump: "lecture" },
@@ -190,7 +190,7 @@ scene("umb_rollcall", {
     WH(F("umb_rc_ashdown"), LEARN("ashdown_8")),
     N("She ends on the island itself: \"The island keeps its own counsel. So should a good historian, until she has two sources.\" Two rows in front of you, somebody writes that down twice."),
     TO(HM("10:30")),
-    N("The bell. The lights come up. Two hundred people discover they have legs."),
+    N("The bell. The lights come up. Thirty-eight people discover they have legs."),
     WH(OR(F("umb_rc_viktor"), F("umb_lore_late")), N("The corner seat at the back is empty. You didn't see him go. Nobody did; that seems to be the idea.")),
     WH(AND(NF("umb_rc_viktor"), NF("umb_lore_late")), N("When you look round, the back row is empty. Whoever was in the corner has gone without anybody seeing.")),
     // Zu spät gekommen: Ed hat den Namensaufruf gehört (wie seine Ersatzzeile in g2)
@@ -214,7 +214,7 @@ scene("umb_vicar_walk", {
     N("At a cracked flagstone she stops, looks at it as if it had said something rude, and writes. A lamp with a dead bulb: she writes. A bench with one slat loose: she presses it with two fingers, and writes."),
     N("At the north end the path turns toward the library, and beyond the library roof the ridge stands up dark against the morning. Umbra House sits on it, sharp and black in the low sun, every shutter closed."),
     N("She turns her shoulder to it. Not much. The way you turn from an acquaintance across a street when you have decided, quite calmly, not to say good morning. Then she writes something about the bench."),
-    LEARN("okonkwo_7"),
+    LEARN("vicar_7"),
     WH(MT("vicar"), NOTE("vicar", "Walks the Quad at seven with a notebook, writing down every cracked flagstone. Never looks at Umbra House when she passes it.")),
     { choice: [
       { text: "\"Good morning, Chancellor.\"", steps: [ME("\"Good morning, Chancellor.\""),
@@ -224,7 +224,7 @@ scene("umb_vicar_walk", {
         N("She doesn't follow your look up the hill. She doesn't need to; she knows which building."),
         SAY("vicar", "\"The position is: it is closed. That is the whole of the position.\""),
         N("She walks on. The notebook does not come out again until the library steps."),
-        { flag: "umb_vw_asked" }, LEARN("okonkwo_dislike_3"),
+        { flag: "umb_vw_asked" }, LEARN("vicar_dislike_3"),
         AFF("vicar", -1, "Asked about Umbra House") ] },
       { text: "Say nothing. Just watch her go.", steps: [
         TH("She stopped for a crack the width of a hair. She walked straight past a whole house.") ] }
@@ -247,7 +247,7 @@ scene("umb_vicar_walk2", {
       { text: "\"Is that building really unsafe?\"", when: AND(UMB_SEEN, NF("umb_vw_asked")), steps: [ME("\"Is that building really unsafe?\""),
         SAY("vicar", "\"The position is: it is closed. That is the whole of the position.\""),
         N("She walks on."),
-        { flag: "umb_vw_asked" }, LEARN("okonkwo_dislike_3"), AFF("vicar", -1, "Asked about Umbra House") ] },
+        { flag: "umb_vw_asked" }, LEARN("vicar_dislike_3"), AFF("vicar", -1, "Asked about Umbra House") ] },
       { text: "Watch her pass the north end.", steps: [
         TH("Same place, same turn of the shoulder. You could set a watch by the not-looking.") ] }
     ] },
@@ -597,7 +597,7 @@ scene("umb_mulligan", {
     { flag: "umb_josie_jacket_seen" },
     { choice: [
       { text: "\"Why does he drink free?\"", steps: [ME("\"Why does he drink free?\""),
-        SAY("josie", "\"Because I like his face, uphill kid.\" She doesn't look at him. \"Grow one.\""),
+        SAY("josie", "\"Because I say so, uphill kid.\" She doesn't look at him. \"Next question.\""),
         LEARN("josie_x_doubles_viktor"),
         WH(MT("viktor"), SAY("viktor", "\"Mm.\" Into the coffee. He doesn't look as if he knows the answer either.")) ] },
       { text: "Look at the jacket behind the bottles.", steps: [

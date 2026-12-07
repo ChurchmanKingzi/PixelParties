@@ -1,0 +1,44 @@
+=== PIXEL PARTIES DECK ===
+Name: The Spoon
+Cover: Zamorin, the Spice Rajah
+
+== HEROES ==
+Zamorin, the Spice Rajah
+Nao, the Barrier Priestess
+Bubbles, the Bouncy Bunny
+
+== MAIN DECK ==
+2x Alchemy
+3x Attack
+2x Barkeeper
+2x Beer
+3x Cheering Rabbit
+1x Cloud in a Bottle
+1x Elixir of Immortality
+2x Elixir of Recovery
+3x Fighting
+3x Grand Feast
+3x Heal
+2x Healing Melody
+2x Healing Potion
+2x Lamenting Knight
+1x Magnetic Potion
+1x Monster in a Bottle
+2x Old Couple
+2x Secret Golden Spice
+2x Secret Green Spice
+2x Secret Red Spice
+2x Secret Spice Jar
+2x Spice Mortar
+3x Summoning Magic
+4x Support Magic
+3x Treasure Chest
+3x Waitress
+2x Wealth
+
+== POTION DECK ==
+2x Bottled Flame
+1x Horn in a Bottle
+2x Potion of Greed
+
+== SIDE DECK ==

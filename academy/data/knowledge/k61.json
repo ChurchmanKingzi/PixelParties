@@ -1,0 +1,366 @@
+{
+ "facts": {
+  "bex_x_anime_refs": {
+   "who": "bex",
+   "cat": "habit",
+   "text": "She makes anime references all the time, some famous and some very obscure, and does not mind in the least when nobody knows what she is talking about.",
+   "deep": false
+  },
+  "bex_x_chat_gets_it": {
+   "who": "bex",
+   "cat": "opinion",
+   "text": "Her stream regulars catch every reference she makes, so she takes it for granted that somebody always will; a blank face just gets 'Chat would've gotten that.'",
+   "deep": false
+  },
+  "bex_x_present_day": {
+   "who": "bex",
+   "cat": "habit",
+   "text": "She opens every Top Deck broadcast with the same line from an old cartoon: 'Present day. Present time.'",
+   "deep": false
+  },
+  "bex_x_snow_day": {
+   "who": "bex",
+   "cat": "like",
+   "text": "Snow electrifies her: her deck is called Snow Day, and real snow is the best thing that could ever happen to it.",
+   "deep": false
+  }
+ },
+ "sources": [
+  {
+   "key": "bex_x_anime_refs",
+   "scene": "talk_bex_evening1",
+   "file": "93-talk-g4.js",
+   "day": 1,
+   "from": "18:00",
+   "to": "23:00",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Gesprächsstufe evening1 (Studio): Clannad-Zeile über STORY.bexRef (k62; Haibane Renmei ersetzt), ohne Kenner Achselzucken",
+   "note": "k61: Bex' Anime-Referenzen"
+  },
+  {
+   "key": "bex_x_chat_gets_it",
+   "scene": "talk_bex_evening1",
+   "file": "93-talk-g4.js",
+   "day": 1,
+   "from": "18:00",
+   "to": "23:00",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Gesprächsstufe evening1 (Studio): Clannad-Zeile über STORY.bexRef (k62; Haibane Renmei ersetzt), ohne Kenner Achselzucken",
+   "note": "k61: Bex' Anime-Referenzen"
+  },
+  {
+   "key": "bex_x_anime_refs",
+   "scene": "talk_bex_classes",
+   "file": "93-talk-g4.js",
+   "day": 3,
+   "from": "08:40",
+   "to": "14:30",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "nur bei Regen, Gewitter oder Nebel (STORY.weather): Totoro / Castle in the Sky / Mushishi",
+   "note": "k61: Bex' Anime-Referenzen"
+  },
+  {
+   "key": "bex_x_anime_refs",
+   "scene": "talk_bex_club_fair",
+   "file": "93-talk-g4.js",
+   "day": 3,
+   "from": "14:30",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Gesprächsstufe club_fair (Tag 3–4): Tatami-Galaxy-Zeile über STORY.bexRef (k62)",
+   "note": "k61: Bex' Anime-Referenzen"
+  },
+  {
+   "key": "bex_x_anime_refs",
+   "scene": "talk_bex_town",
+   "file": "93-talk-g4.js",
+   "day": 6,
+   "from": "10:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Option „Going to the Night Market tonight?“ → „What does she read for you instead?“ (Spirited Away)",
+   "note": "k61: Bex' Anime-Referenzen"
+  },
+  {
+   "key": "bex_x_anime_refs",
+   "scene": "talk_bex_week2",
+   "file": "93-talk-g4.js",
+   "day": 8,
+   "from": "07:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Option „Can I pick my own nickname?“ (Naruto, über STORY.bexRef, k62)",
+   "note": "k61: Bex' Anime-Referenzen"
+  },
+  {
+   "key": "bex_x_anime_refs",
+   "scene": "talk_bex_week2",
+   "file": "93-talk-g4.js",
+   "day": 8,
+   "from": "07:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "nur bei Schnee (STORY.weather 'snow'): Black-Clover-Zeile über STORY.bexRef (k62; Bankai ersetzt)",
+   "note": "k61: Bex' Anime-Referenzen"
+  },
+  {
+   "key": "bex_x_snow_day",
+   "scene": "talk_bex_week2",
+   "file": "93-talk-g4.js",
+   "day": 8,
+   "from": "07:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "nur bei Schnee (STORY.weather 'snow'): Black-Clover-Zeile über STORY.bexRef (k62; Bankai ersetzt)",
+   "note": "k61: Bex' Anime-Referenzen"
+  },
+  {
+   "key": "bex_x_anime_refs",
+   "scene": "talk_bex_week2",
+   "file": "93-talk-g4.js",
+   "day": 8,
+   "from": "07:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "nur bei Hagel (STORY.weather 'hail'): Weathering With You",
+   "note": "k61: Bex' Anime-Referenzen"
+  },
+  {
+   "key": "bex_x_anime_refs",
+   "scene": "talk_bex_* (Smalltalk SMALL.bex)",
+   "file": "93-talk-g4.js",
+   "day": 2,
+   "from": "07:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Smalltalk reihum ab Tag 2: Medicine Seller aus Mononoke",
+   "note": "k61: Bex' Anime-Referenzen"
+  },
+  {
+   "key": "bex_x_anime_refs",
+   "scene": "talk_bex_* (Smalltalk SMALL.bex)",
+   "file": "93-talk-g4.js",
+   "day": 2,
+   "from": "07:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Smalltalk reihum ab Tag 2: Dennou Coil über STORY.bexRef (k62), ohne Kenner Achselzucken",
+   "note": "k61: Bex' Anime-Referenzen"
+  },
+  {
+   "key": "bex_x_chat_gets_it",
+   "scene": "talk_bex_* (Smalltalk SMALL.bex)",
+   "file": "93-talk-g4.js",
+   "day": 2,
+   "from": "07:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Smalltalk reihum ab Tag 2: Dennou Coil über STORY.bexRef (k62), ohne Kenner Achselzucken",
+   "note": "k61: Bex' Anime-Referenzen"
+  },
+  {
+   "key": "bex_x_anime_refs",
+   "scene": "talk_bex_* (Smalltalk SMALL.bex)",
+   "file": "93-talk-g4.js",
+   "day": 8,
+   "from": "07:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Smalltalk reihum Tag 8–10: Paranoia Agent (Countersign-Frist)",
+   "note": "k61: Bex' Anime-Referenzen"
+  },
+  {
+   "key": "bex_x_anime_refs",
+   "scene": "talk_bex_* (Smalltalk SMALL.bex)",
+   "file": "93-talk-g4.js",
+   "day": 2,
+   "from": "07:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Smalltalk reihum, nur bei Schnee: Digital World (Digimon) bzw. 5 Centimeters per Second",
+   "note": "k61: Bex' Anime-Referenzen"
+  },
+  {
+   "key": "bex_x_snow_day",
+   "scene": "talk_bex_* (Smalltalk SMALL.bex)",
+   "file": "93-talk-g4.js",
+   "day": 2,
+   "from": "07:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Smalltalk reihum, nur bei Schnee: Digital World (Digimon) bzw. 5 Centimeters per Second",
+   "note": "k61: Bex' Anime-Referenzen"
+  },
+  {
+   "key": "bex_x_anime_refs",
+   "scene": "talk_bex_* (Smalltalk SMALL.bex)",
+   "file": "93-talk-g4.js",
+   "day": 2,
+   "from": "07:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Smalltalk reihum, nur bei Hagel: „All hail Lelouch“ (Code Geass)",
+   "note": "k61: Bex' Anime-Referenzen"
+  },
+  {
+   "key": "inya_7",
+   "scene": "mn_film",
+   "file": "54-movie-night.js",
+   "day": 11,
+   "from": "20:45",
+   "to": "21:00",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Die Rolle springt: Bex' „Pattern blue“ (Evangelion), Inya erkennt es vom grünen Sofa",
+   "note": "k61: Bex' Anime-Referenzen"
+  },
+  {
+   "key": "bex_x_anime_refs",
+   "scene": "mn_film",
+   "file": "54-movie-night.js",
+   "day": 11,
+   "from": "20:45",
+   "to": "21:00",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Die Rolle springt: Bex' „Pattern blue“ (Evangelion), Inya erkennt es vom grünen Sofa",
+   "note": "k61: Bex' Anime-Referenzen"
+  },
+  {
+   "key": "bex_x_chat_gets_it",
+   "scene": "mn_film",
+   "file": "54-movie-night.js",
+   "day": 11,
+   "from": "20:45",
+   "to": "21:00",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Die Rolle springt: Bex' „Pattern blue“ (Evangelion), Inya erkennt es vom grünen Sofa",
+   "note": "k61: Bex' Anime-Referenzen"
+  },
+  {
+   "key": "bex_x_anime_refs",
+   "scene": "mn_dark_bex",
+   "file": "54-movie-night.js",
+   "day": 11,
+   "from": "21:00",
+   "to": "21:40",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Platz bei Bex, Option „Trade lines about the film, fast.“ (One Piece)",
+   "note": "k61: Bex' Anime-Referenzen"
+  },
+  {
+   "key": "bex_x_anime_refs",
+   "scene": "mn_walk_bex",
+   "file": "54-movie-night.js",
+   "day": 11,
+   "from": "21:40",
+   "to": "22:10",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Heimweg mit Bex, außer nach mn_bex_gossip („See you, space cowboy.“)",
+   "note": "k61: Bex' Anime-Referenzen"
+  },
+  {
+   "key": "bex_x_chat_gets_it",
+   "scene": "mn_walk_bex",
+   "file": "54-movie-night.js",
+   "day": 11,
+   "from": "21:40",
+   "to": "22:10",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Heimweg mit Bex, außer nach mn_bex_gossip („See you, space cowboy.“)",
+   "note": "k61: Bex' Anime-Referenzen"
+  },
+  {
+   "key": "bex_x_present_day",
+   "scene": "amb_bex",
+   "file": "91-ambient.js",
+   "day": 2,
+   "from": "18:00",
+   "to": "21:00",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Studio mit ON-AIR-Lampe (abends): Lain-Eröffnung der Sendung",
+   "note": "k61: Bex' Anime-Referenzen"
+  },
+  {
+   "key": "bex_x_present_day",
+   "scene": "talk_vivienne_week2",
+   "file": "93-talk-g7.js",
+   "day": 9,
+   "from": "18:30",
+   "to": "20:45",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Premiere der Top Deck im Studio, Ms. Laurent erzählt",
+   "note": "k61: Bex' Anime-Referenzen"
+  },
+  {
+   "key": "bex_x_anime_refs",
+   "scene": "talk_vivienne_week2",
+   "file": "93-talk-g7.js",
+   "day": 9,
+   "from": "18:30",
+   "to": "20:45",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Premiere der Top Deck im Studio, Ms. Laurent erzählt",
+   "note": "k61: Bex' Anime-Referenzen"
+  },
+  {
+   "key": "bex_x_anime_refs",
+   "scene": "talk_marit_week2",
+   "file": "93-talk-g3.js",
+   "day": 10,
+   "from": "07:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "ab Tag 10: Marit über die Premiere („pure Utena shadow-play“)",
+   "note": "k61: Bex' Anime-Referenzen"
+  },
+  {
+   "key": "bex_x_anime_refs",
+   "scene": "talk_pippa_week2",
+   "file": "93-talk-g3.js",
+   "day": 9,
+   "from": "20:30",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "nach der Premiere: Pippa über Bex' Lob („very Shinkai“)",
+   "note": "k61: Bex' Anime-Referenzen"
+  }
+ ],
+ "rel": [
+  {
+   "a": "bex",
+   "b": "inya",
+   "delta": 1,
+   "why": "Caught her Evangelion reference at Movie Night",
+   "scene": "mn_film",
+   "file": "54-movie-night.js",
+   "day": 11,
+   "cond": "immer (die Rolle springt; Inya sitzt auf dem grünen Sofa)"
+  }
+ ]
+}

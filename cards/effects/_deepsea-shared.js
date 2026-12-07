@@ -365,6 +365,16 @@ async function returnSupportCreatureToHand(engine, inst, sourceName, opts = {}) 
   // DESTINATION index (the hand slot it's about to occupy — end of hand
   // after the push below). Client queries DOM via these locators.
   const toHandIdx = (ps.hand || []).length;
+  // Ankhota / Bottomless Sand Hole: „deleted instead" — die Karte fliegt in den GELÖSCHT-Stapel ihres Besitzers (`handZugangSync` bucht sie dort ein), nicht auf die Hand.
+  if (engine.ankhotaLoeschtVomBrett(inst)) {
+    const _bes = engine.kartenBesitzerVon(inst);
+    engine._broadcastEvent('play_pile_transfer', {
+      owner: _bes, cardName, from: 'support', to: 'deleted',
+      ...(seite !== _bes ? { fromOwner: seite, toOwner: _bes } : {}),
+      fromHeroIdx: heroIdx, fromSlotIdx: slotIdx,
+      ...(opts.flugStil ? { flightStyle: opts.flugStil } : {}),
+    });
+  } else
   engine._broadcastEvent('play_pile_transfer', {
     owner: ownerIdx, cardName, from: 'support', to: 'hand',
     ...(seite !== ownerIdx ? { fromOwner: seite, toOwner: ownerIdx } : {}),   // Styx 28.9.

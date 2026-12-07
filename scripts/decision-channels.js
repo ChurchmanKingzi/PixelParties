@@ -48,6 +48,12 @@
 //      Karten, die auf Abraeumen reagieren). Siehe FORM 7 unten und
 //      cards/effects/_area-removal-shared.js.
 //
+//  10. METAMORPHOSIS OF SERKET (》wann lohnt sich das Opfer eines Helden?《) →
+//      Einheit ist das Paar (Entscheidung x angebotene Creature) gegen 》nicht gespielt《; Identitaet je
+//      Creature plus additive Tags (Opfer: Held, Abilities, Laehmung, Helden-Effekt benutzt; Lage: Brett,
+//      Gegner; Creature: Herkunft, Wirkung, Stufe, Kopien). Siehe FORM 10 unten und
+//      cards/effects/_serket-learn-shared.js.
+//
 //   9. HELD ALS KREATUR (Hulijing: 》verwandeln – und in WELCHE Kreatur aus
 //      Hand oder Deck?《) → Einheit ist das Paar (Entscheidung x angebotene
 //      Kreatur) gegen 》nichts aufgelegt《; Identitaet je Held plus additive
@@ -761,6 +767,66 @@ function buildDecisionChannels(spiele, opts = {}) {
     stat.hc = { zeilen: rows.length, einheiten: nEinheiten, helden: Object.keys(heroCreatureRules).length };
   }
 
+  // ═════════════════════════════════════════════════════════════════
+  //  FORM 10 — METAMORPHOSIS OF SERKET (6.12.2026)
+  // ═════════════════════════════════════════════════════════════════
+  //  „Wann lohnt sich das Opfer?" — eine Zeile je Held, Zug und Phase (Art `serket`): der Pool der legalen Creatures samt Merkmalen (`sk.pl`),
+  //  die Wahl (`w` + Herkunft `wp`, null = nicht gespielt) und der rohe Kontext (`sk`: Held, Abilities, Lähmung, Support-Creatures, Brett …).
+  //  EINHEIT ist das Paar (Entscheidung × angebotene Creature): 》wurde DIESE Creature gelegt?《 gegen den Ausgang; die Zeilen ohne Spiel sind der
+  //  Nicht-gewählt-Arm (das Ablehnen gehört zur Wahl, wie bei Form 7/9). IDENTITÄT je Creature ist lernbar (》diese Creature wird unbedingt gebraucht《),
+  //  die des OPFERS (》Willy hat seinen Zweck erfüllt《, 》Abilities entfernt《) läuft als Tag `hero:<Name>` / `ab:0` / `neut:*`.
+  //  Gelernt wird (eine Regel für die Karte):  ident[Name], base, tags[Tag] — additiv, jedes Tag mit eigenem Welch-Gate (Vokabular: `_serket-learn-shared.js`).
+  const SK_PREV_LO = 0.03, SK_PREV_HI = 0.97;
+  const SK_T_MIN = parseFloat(process.env.PP_SK_T_MIN || process.env.PP_HC_T_MIN || '3.0');
+  let serketRules = {};
+  {
+    const skShared = require('../cards/effects/_serket-learn-shared.js');
+    const rows = nachArt('serket').filter(r => r.d.sk && Array.isArray(r.d.sk.pl) && r.d.sk.pl.length);
+    const einheiten = [];
+    for (const r of rows) {
+      const gewaehlt = r.d.w == null ? null : String(r.d.w);
+      const wp = r.d.wp || null;
+      for (const k of r.d.sk.pl) {
+        const dies = gewaehlt !== null && gewaehlt === k.n && (!wp || wp === k.p);
+        if (gewaehlt !== null && !dies) continue;   // eine ANDERE Creature wurde gelegt: die Zeile trägt deren Wirkung — für diese hier kein Beleg
+        einheiten.push({ y: r.y, gi: r.gi, key: k.n, gew: dies, tags: r.tags.concat(skShared.alleTags(r.d.sk, k)) });
+      }
+    }
+    if (einheiten.length >= MIN_ARM * 2) {
+      const ident = Object.create(null);
+      {
+        const jeKey = Object.create(null);
+        for (const u of einheiten) (jeKey[u.key] = jeKey[u.key] || []).push(u);
+        for (const [key, us] of Object.entries(jeKey)) {
+          const ja = us.filter(u => u.gew), nein = us.filter(u => !u.gew);
+          const prev = us.length ? ja.length / us.length : 0;
+          if (prev > SK_PREV_HI || prev < SK_PREV_LO) continue;
+          const pts = kontrast(ja, nein, { tMin: SK_T_MIN });
+          if (pts !== null) ident[key] = pts;
+        }
+      }
+      const basis = kontrast(einheiten.filter(u => u.gew), einheiten.filter(u => !u.gew), { tMin: SK_T_MIN }) || 0;
+      const tags = Object.create(null);
+      const alleTags = new Set();
+      for (const u of einheiten) for (const t of u.tags) alleTags.add(t);
+      for (const tag of alleTags) {
+        const mit = einheiten.filter(u => u.tags.includes(tag));
+        const prev = mit.length / einheiten.length;
+        if (prev > SK_PREV_HI || prev < SK_PREV_LO) continue;
+        const lift = kontrast(mit.filter(u => u.gew), mit.filter(u => !u.gew), { tMin: SK_T_MIN });
+        if (lift === null) continue;
+        const delta = Math.round((lift - basis) * 10) / 10;
+        if (Math.abs(delta) >= 3.5) tags[tag] = delta;
+      }
+      const regel = {};
+      if (Object.keys(ident).length) regel.ident = ident;
+      if (basis !== 0) regel.base = basis;
+      if (Object.keys(tags).length) regel.tags = tags;
+      if (Object.keys(regel).length) serketRules = regel;
+    }
+    stat.sk = { zeilen: rows.length, einheiten: einheiten.length, regeln: Object.keys(serketRules).length };
+  }
+
   // ── Bericht ──────────────────────────────────────────────────────
   log(`Entscheidungs-Kanaele: ${stat.zeilen} beschriftete Zeilen`);
   log(`  1 optIn (pro Karte):    ${stat.optIn.zeilen} Zeilen → ${stat.optIn.karten} Karten-Regeln`);
@@ -772,6 +838,7 @@ function buildDecisionChannels(spiele, opts = {}) {
   log(`  8 ability (Wertigkeit): ${stat.abil.spiele} Spiele → ${stat.abil.own} eigene / ${stat.abil.opp} gegnerische Ability-Werte`);
   log(`  7 area (Abräumung):     ${stat.area.einheiten} Paare → ${stat.area.ident} Identitäten, `
     + `${stat.area.tagsOwn} Tags eigene / ${stat.area.tagsOpp} Tags gegnerische Seite`);
+  log(`  10 serket (Opfer):      ${stat.sk.zeilen} Zeilen, ${stat.sk.einheiten} Paare → ${stat.sk.regeln ? 'Regel gelernt' : 'keine Regel'}`);
   log(`  9 heroCreature (Held):  ${stat.hc.zeilen} Zeilen, ${stat.hc.einheiten} Paare → ${stat.hc.helden} Helden-Regeln`);
 
   const leer = (o) => Object.keys(o).length === 0;
@@ -784,6 +851,7 @@ function buildDecisionChannels(spiele, opts = {}) {
     poolFeatureRules: leer(poolFeatureRules) ? undefined : poolFeatureRules,
     areaRemovalRules: leer(areaRemovalRules) ? undefined : areaRemovalRules,
     heroCreatureRules: leer(heroCreatureRules) ? undefined : heroCreatureRules,
+    serketRules: leer(serketRules) ? undefined : serketRules,
     abilityWorthRules: leer(abilityWorthRules) ? undefined : abilityWorthRules,
     decisionStats: stat,
   };

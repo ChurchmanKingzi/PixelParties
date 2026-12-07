@@ -667,12 +667,18 @@ async function runCpuTurn(engine, helpers) {
   // qualifizierendes Ziel …), ist die Phase noch offen und die ECHTE Aktion
   // unverbraucht — ohne diesen Durchgang erzwänge der Phasenwechsel unten
   // sie ungenutzt. `_cpuAPFreePlay` setzt `runActionPhase` genau dann.
+  //
+  // ★ Dazu der allgemeine zweite Platz `_bonusMainActions` (Torchure,
+  // Clausss, Zusatz-Action je Action Phase aus `gs.extraActionEachPhase`):
+  // bisher fehlte er hier, die CPU verliess die Phase nach der ersten
+  // Action und liess ihn verfallen (gemessen 7.12.2026: 1 von 25 genutzt).
   let comboSafety = 8;
   while (stillCpuTurn(engine, cpuIdx)
          && engine.gs.currentPhase === 3
          && comboSafety-- > 0
          && (((gs.players[cpuIdx]?.bonusActions?.remaining || 0) > 0)
              || hasSpendableSecondActionGrant(engine, cpuIdx)
+             || hasBonusMainAction(engine, cpuIdx)
              || engine._cpuAPFreePlay === true)) {
     const bonus = gs.players[cpuIdx]?.bonusActions?.remaining || 0;
     cpuLog(`→ Action Phase (combo follow-up) bonus=${bonus} secondActionGrant=${hasSpendableSecondActionGrant(engine, cpuIdx)} freePlay=${engine._cpuAPFreePlay === true}`);
@@ -876,6 +882,12 @@ function hasSpendableSecondActionGrant(engine, pi) {
     if (engine.findAdditionalActionForCategory(pi, 'ability_activation', hi)) return true;
   }
   return false;
+}
+
+// Offener zweiter Platz der Action Phase (`_bonusMainActions`): die erste Action ist gespielt, die Zusatz-Action noch frei.
+function hasBonusMainAction(engine, pi) {
+  const ps = engine.gs?.players?.[pi];
+  return !!ps && (ps._bonusMainActions || 0) > 0 && (ps._actionsPlayedThisPhase || 0) >= 1;
 }
 
 async function runActionPhase(engine, helpers) {
@@ -15072,5 +15084,18 @@ async function measureAreaValues(engine, helpers, cpuIdx) {
 // verdichtet beide zu Tags und soll sie NICHT nachbauen — eine
 // Gold-Bedarfsrechnung, die an zwei Stellen gepflegt wird, laeuft
 // garantiert auseinander. Rein additiv, kein Aufrufer geaendert.
-module.exports = { CPU_META_HELPERS, runCpuTurn, installCpuBrain, runTurbo, shouldMulliganStartingHand, setCpuVerbose, getCpuVerbose, setCpuTranscribeFn, setRolloutHorizon, getRolloutHorizon, setRolloutBrain, getRolloutBrain, mctsValueGoldVsDraw, mctsPickFromOptions, rolloutRestOfTurn, seedExploreAttempts, computeGoldDemand, mctsOpponentGoldEconomy,
+/**
+ * Wie wertvoll ist dieser Held für `pi`? Dieselbe Bewertung, mit der die Suche den wertvollsten GEGNER-Helden bestimmt (`mctsEnemyHeroDynamicValue`: Bedrohung,
+ * Schulstufen, Ausrüstung, Goldmotor, Kampfbilanz), hier für einen beliebigen Helden auf Seite `pi`. Größer = wertvoller; der WERTLOSESTE Held ist das Minimum
+ * (Hook-Up Haunting: die CPU opfert ihren entbehrlichsten Helden an die Bindung). `null`, wenn die Bewertung nicht verfügbar ist.
+ */
+function cpuHeroWert(engine, pi, hi) {
+  try {
+    const teamMax = mctsTeamMaxSchoolLvl(engine.gs, pi, engine);
+    const v = mctsEnemyHeroDynamicValue(engine, pi, hi, teamMax);
+    return Number.isFinite(v) ? v : null;
+  } catch { return null; }
+}
+
+module.exports = { cpuHeroWert, CPU_META_HELPERS, runCpuTurn, installCpuBrain, runTurbo, shouldMulliganStartingHand, setCpuVerbose, getCpuVerbose, setCpuTranscribeFn, setRolloutHorizon, getRolloutHorizon, setRolloutBrain, getRolloutBrain, mctsValueGoldVsDraw, mctsPickFromOptions, rolloutRestOfTurn, seedExploreAttempts, computeGoldDemand, mctsOpponentGoldEconomy,
   _test: { attachAbilities, evaluateState, pickEnemyTargets, pickHeroForEquip, activateCreatureEffects, activateHeroEffects, cpuGenericChoice, heroCheatBonusByName, heroEffectGateCheatBonus, candidateCheatBonus, heuristicCandidateCmp, ACTION_CHEAT_BONUS, pickCreatureZoneSlot, listEligibleHeroesForActionCard, resolveAbilityPlace, alleAbilityStapel, scoreAbilityPlacement, isAbilityStackSaturated, activateFreeAbilities, tryActionCostingAbility } };

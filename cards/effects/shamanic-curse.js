@@ -1,6 +1,6 @@
 // ═══════════════════════════════════════════
 //  CARD EFFECT: "Shamanic Curse"
-//  Spell (Reaction) — Decay Magic Lv3
+//  Spell (Reaction) — Decay Magic Lv2
 //
 //  ★ W34a (Al, 22.10.2026): reagiert NICHT auf Effekte, die nur als Spell
 //  ZÄHLEN (Alice): der Spell müsste in den Ablagestapel geschickt werden

@@ -4,7 +4,7 @@
 //  Server (cards/effects/jack-the-crooked-killer.js) schickt `play_zone_animation { type: 'jack_fog', owner, heroIdx, zoneSlot: -1, duration }`, sobald Jack einen seiner beiden Kill-Schutzzustände
 //  erreicht („Hidden from Creatures" / „Hidden from All"). Die Zonenanimation bekommt das Zonen-Element (`zoneEl`, PP_SQUASH_ANIMS), daraus die Figur (`_ppFigurPlatz`).
 //  PIXELGRÖSSE: Rasterzelle S = Hero-Pixel (`ppFxZelleFuer`, via `ppR1Leinwand`). Die Leinwand deckt die Figur samt Rand ab; bewegt sich die Figur (Angriffsausfall, Rückkehr), wird ihre Lage
-//  (Mitte, Fußpunkt; ohne Rammstreckung) alle ~66 ms gemessen und die ganze Leinwand mitverschoben.
+//  (Mitte, Fußpunkt; ohne Rammstreckung) alle ~66 ms (während der Fahrt jedes Bild) gemessen und die ganze Leinwand mitverschoben.
 //  Ablauf (2200 ms): 0–800 ms wabernde Schwaden ziehen von außen heran (waagerechte Wolkenbänder mit Lücken, feste Pixelflächen, nur der Rand im Bayer-Dither, nie Alpha), 800–1500 ms Jack ist
 //  eingehüllt und schimmert durch, 1500–2200 ms der Nebel löst sich im Dither auf. (Ein eigens gezeichnetes Gesicht wurde verworfen: es ließ sich nicht verlässlich auf die Figur legen.)
 //  Klang: `ZONE_ANIM_SFX.jack_fog` (app-shared.jsx): Wind tief beim Aufziehen, dunkles Raunen beim Verdichten.
@@ -18,10 +18,50 @@ const ppFx84Rausch = (x, y) => {                          // weicher Wertrausch 
   return ppFx84Lerp(ppFx84Lerp(ppFx84Hash(xi, yi), ppFx84Hash(xi + 1, yi), u), ppFx84Lerp(ppFx84Hash(xi, yi + 1), ppFx84Hash(xi + 1, yi + 1), u), v);
 };
 
-/** Rechteck der Figur ohne Rammstreckung: Breite und Fußpunkt (Unterkante) des Canvas, Höhe aus dem Seitenverhältnis des Frames. `scale` beim Rammen (app-fx-27) streckt um den Fußpunkt — ein Rechteck-Rand (oben/links) wanderte dabei, der Nebel mit. */
+/** Rechteck der Figur ohne Rammstreckung: `scale` des Canvas (Rammen/Federung, app-fx-27, Drehpunkt Fußpunkt) wird herausgerechnet — Breite durch sx, Höhe aus dem Seitenverhältnis des Frames; Mitte (x) und Fußpunkt (Unterkante) bleiben. Ohne das saß der Nebel bei gestreckter Figur zu hoch und zu breit. */
 function ppFx84Nominal(cv) {
-  const q = cv.getBoundingClientRect(), asp = cv.height / cv.width, h = q.width * asp;
-  return { left: q.left, top: q.bottom - h, width: q.width, height: h, cx: q.left + q.width / 2, cy: q.bottom - h / 2 };
+  const q = cv.getBoundingClientRect(), asp = cv.height / cv.width;
+  const sc = String(cv.style.scale || '').trim().split(/\s+/).map(Number);
+  const sx = Math.abs(sc[0]) > 0.05 ? Math.abs(sc[0]) : 1;
+  const w = q.width / sx, h = w * asp, cx = q.left + q.width / 2;
+  return { left: cx - w / 2, top: q.bottom - h, width: w, height: h, cx, cy: q.bottom - h / 2 };
+}
+
+/** Bindet den Nebel an die aktuelle Figur der Zone (`zone._ppFigurPlatz`) und hängt den Beobachter um. */
+function ppFx84Binde(geo) {
+  try {
+    const platz = geo.zoneEl && geo.zoneEl._ppFigurPlatz, cv = platz && platz.isConnected && platz.querySelector && platz.querySelector('canvas.hero-idle-canvas');
+    if (!cv || !(cv.width > 0)) return;
+    geo.cv = cv;
+    if (geo.beob) geo.beob.disconnect();
+    if (window.MutationObserver) {
+      geo.beob = new MutationObserver(() => ppFx84Folge(geo));
+      geo.beob.observe(platz, { attributes: true, attributeFilter: ['style'] });
+      geo.beob.observe(cv, { attributes: true, attributeFilter: ['style'] });
+    }
+  } catch (e) { /* Figur weg */ }
+}
+
+/** Setzt die Nebel-Leinwand (`geo.huelle`) so, dass ihre Mitte auf der Mitte der Figur liegt (die Leinwand ist symmetrisch um die Figur gelegt: Rand M ringsum). Gemessen wird die Leinwand SELBST (abzüglich ihres eigenen `translate`) — kein Bezug auf eine Startmessung, damit Mount-Verzug und Startlage der Figur nichts verschieben. */
+function ppFx84Folge(geo) {
+  const h = geo.huelle;
+  if (!h) return;
+  // Figur neu gemountet (Zustandsabgleich nach dem Treffer, Tod, Neuaufbau)? Die Zone kennt immer die aktuelle Figur (`_ppFigurPlatz`); weicht sie von der gebundenen ab — oder ist die gebundene weg bzw. ausgeblendet —, an die neue binden. Sonst bliebe der Nebel mitten im Ausfall stehen (die alte Leinwand liefert keine Lage mehr).
+  try {
+    const platz = geo.zoneEl && geo.zoneEl._ppFigurPlatz, cvNeu = platz && platz.isConnected && platz.querySelector && platz.querySelector('canvas.hero-idle-canvas');
+    if (cvNeu && cvNeu !== geo.cv && platz.style.display !== 'none') ppFx84Binde(geo);
+    else if (!geo.cv || !geo.cv.isConnected) ppFx84Binde(geo);
+  } catch (e) { /* ohne Zone: bei der gebundenen Figur bleiben */ }
+  if (!geo.cv || !geo.cv.isConnected) return;
+  if (!h.isConnected) { if (geo.beob) { geo.beob.disconnect(); geo.beob = null; } return; }
+  try {
+    const q = ppFx84Nominal(geo.cv), r = h.getBoundingClientRect();
+    if (!(q.width > 0) || !(r.width > 0)) return;
+    const tx = geo.tx || 0, ty = geo.ty || 0;
+    geo.tx = Math.round(q.cx - (r.left + r.width / 2 - tx));
+    geo.ty = Math.round(q.cy - (r.top + r.height / 2 - ty));
+    h.style.translate = geo.tx + 'px ' + geo.ty + 'px';
+  } catch (e) { /* Figur weg: Nebel bleibt stehen */ }
 }
 
 /** Geometrie der Figur (einmal beim Start): Leinwandmaß, Sprite-Pixelgröße, Lage der Figur in der Leinwand. */
@@ -32,7 +72,7 @@ function ppFx84Geom(props) {
     const ze = props.zoneEl;
     zr = ze && ze.getBoundingClientRect();
     const platz = ze && ze._ppFigurPlatz;
-    cv = platz && platz.querySelector && platz.querySelector('canvas');
+    cv = platz && platz.querySelector && platz.querySelector('canvas.hero-idle-canvas');
     if (cv && !(cv.width > 0)) cv = null;
     fr = cv ? ppFx84Nominal(cv) : null;
   } catch (e) { cv = null; fr = null; }
@@ -49,23 +89,20 @@ function ppFx84Geom(props) {
     figB: fr.width, figH: fr.height,
   };
   props.__fx84 = geo;
+  // Beobachter: das Rammen (app-fx-27) schreibt `translate` am Platz und `scale` am Canvas — der Nebel folgt im selben Augenblick (Mikroaufgabe vor dem Zeichnen), ohne eigenen Takt.
+  geo.zoneEl = props.zoneEl || null;
+  if (cv) ppFx84Binde(geo);
   return geo;
 }
 
 const ppFx84Bild = ppR1Leinwand((g, t, sz, geo, huelle) => {
   const S = sz.S, gw = sz.gw, gh = sz.gh, px = geo.px, M = geo.M, C = PP_FX84_FARBEN;
-  if (t > PP_FX84_DAUER) return;
-  // Figur folgt: ihre Lage (Mitte/Fußpunkt) gegenüber dem Start wird alle ~66 ms gemessen (kein Layout-Lesen in jedem Bild) und die ganze Nebel-Leinwand um ganze Bildschirm-Pixel mitverschoben
-  // (Angriffsausfall und Rückkehr legen weite Wege zurück; ein Zeichnen mit Versatz in der Leinwand reichte nur wenige Pixel weit).
-  if (geo.cv && huelle && (geo.nachlese == null || t - geo.nachlese >= 66)) {
-    geo.nachlese = t;
-    try {
-      if (geo.cv.isConnected) {
-        const q = ppFx84Nominal(geo.cv);
-        if (q.width > 0) huelle.style.translate = Math.round(q.cx - geo.f0.cx) + 'px ' + Math.round(q.cy - geo.f0.cy) + 'px';
-      }
-    } catch (e) { /* Figur weg: Nebel bleibt stehen */ }
-  }
+  if (t > PP_FX84_DAUER) { if (geo.beob) { geo.beob.disconnect(); geo.beob = null; } return; }
+  // Figur folgt: ihre Lage (Mitte/Fußpunkt) gegenüber dem Start wird gemessen und die ganze Nebel-Leinwand um ganze Bildschirm-Pixel mitverschoben (Angriffsausfall und Rückkehr legen weite Wege
+  // zurück). Während der Fahrt folgt der Nebel SOFORT: ein Beobachter (`ppFx84Folge`, in `ppFx84Geom` angelegt) misst in derselben Bildfolge, in der das Rammen den Platz verschiebt — eine Messung
+  // im eigenen Takt hinkte bei bis zu 3500 px/s um ein ganzes Bild (100+ px) hinterher. In Ruhe zusätzlich alle ~66 ms (Auflösung, Tod, Neuaufbau).
+  geo.huelle = huelle;
+  if (geo.nachlese == null || t - geo.nachlese >= 66) { geo.nachlese = t; ppFx84Folge(geo); }
   const bau = ppR1Weich(ppR1Klemme(t / 800)), aus = 1 - ppR1Weich(ppR1Klemme((t - 1500) / 700));
   const mx = M + geo.figB / 2, my = M + geo.figH / 2, rx = geo.figB * 0.62, ry = geo.figH * 0.6;
   const front = 1.5 - 1.7 * bau;                            // Nebelfront von außen nach innen

@@ -3051,6 +3051,123 @@ function heroCreatureOutcome(engine, pi, heroIdx, dec) {
   } catch { return null; }
 }
 
+// ═══════════════════════════════════════════════════════════════════
+//  FORM 10 — METAMORPHOSIS OF SERKET (6.12.2026)
+//
+//  „Ein eigener Lernkanal, der — wenn Metamorphosis im Deck ist — auswertet, WANN die Karte sich lohnt: eine bestimmte Creature wird unbedingt
+//   gebraucht, ein Held hat seinen Zweck erfüllt (z. B. Willy), ein Held wurde vom Gegner quasi ausgeschaltet (z. B. Abilities entfernt) …"
+//
+//  Eine Entscheidung je Held, Zug und Phase: „opfern — und welche Creature aus Hand/Deck legen?" gegen „nicht". Vokabular im gemeinsamen
+//  Modul `_serket-learn-shared.js`; Trainer: FORM 10 in `scripts/decision-channels.js`; Profil: `serketRules` = { ident[Creature], base, tags[Tag] }.
+//
+//    serketDecision(engine, pi, heroIdx)
+//      → null                          kein Pool / nie opferbar (letzter lebender Held, Karte nicht spielbar)
+//      → { none: true, mode }          nicht spielen
+//      → { name, pile, handIdx, mode } diese Creature legen
+//      mode 'force' = die Entscheidung steht (gelernte Regel oder Exploration): ohne Wert-Gate spielen (`cpuMeta.forcePlay`).
+//      mode 'gate'  = Vorschlag (Startwert ohne Training, `heuristik`): das Gate der CPU prüft ihn gegen das Auslassen.
+//    Vorrang: Exploration (nur Datensammlung) > gelernte Regel (≥ +3 spielen, ≤ −3 auslassen) > Startwert.
+//
+//  Karten-Vertrag (Skript): `cpuMeta.serket = { pool(engine, pi, heroIdx) → [{ name, pile, handIdx?, level }] }`.
+//  Harte Regel (nicht lernbar): der LETZTE lebende Held wird nie geopfert (das wäre die Niederlage).
+// ═══════════════════════════════════════════════════════════════════
+
+function serketScore(rules, roh, k, stTags) {
+  let s = (rules.ident?.[k.n] || 0) + (rules.base || 0);
+  const tg = rules.tags;
+  if (tg) {
+    const shared = require('./_serket-learn-shared');
+    for (const t of shared.alleTags(roh, k).concat(stTags || [])) s += tg[t] || 0;
+  }
+  return s;
+}
+
+function noteSerket(engine, pi, key, roh, dec) {
+  try {
+    if (engine._inMctsSim) return;
+    if (!engine._serketRows) engine._serketRows = {};
+    if (engine._serketRows[key]) return;
+    const id = require('./_decision-log').notiere(engine, pi, {
+      art: 'serket', karte: 'Metamorphosis of Serket', optionen: roh.pl.map(k => k.n),
+      gewaehlt: dec.none ? null : dec.name,
+      zusatz: { sk: roh, wp: dec.none ? null : (dec.pile === 'deck' ? 'd' : 'h'), ...(dec.explored ? { ex: 1 } : {}) },
+    });
+    if (id) engine._serketRows[key] = id;
+  } catch { /* Aufzeichnung darf nie stören */ }
+}
+
+function serketDecision(engine, pi, heroIdx) {
+  try {
+    const gs = engine.gs;
+    const hero = gs?.players?.[pi]?.heroes?.[heroIdx];
+    if (!hero?.name || hero.hp <= 0) return null;
+    const { loadCardEffect } = require('./_loader');
+    const vertrag = loadCardEffect('Metamorphosis of Serket')?.cpuMeta?.serket;
+    if (!vertrag || typeof vertrag.pool !== 'function') return null;
+    if ((gs.players[pi].heroes || []).filter(h => h?.name && h.hp > 0).length <= 1) return null;   // der letzte Held wird nie geopfert
+    const live = !engine._inMctsSim;
+    const key = `${pi}:${heroIdx}:${gs.turn || 0}:${gs.currentPhase}`;
+    const cache = live ? (engine._serketCache = engine._serketCache || {}) : null;
+    const pool = vertrag.pool(engine, pi, heroIdx) || [];
+    if (!pool.length) return null;
+    if (cache && cache[key]) {
+      const c = cache[key];
+      if (c.none || pool.some(p => p.name === c.name && p.pile === c.pile)) return c;
+      delete cache[key];
+    }
+    const shared = require('./_serket-learn-shared');
+    const roh = shared.rohKontext(engine, pi, heroIdx, pool);
+    const prof = profileFor(engine, pi);
+    const rules = prof?.serketRules || null;
+
+    let dec = null;
+    // ── Exploration: nur Datensammlung, nur der gepinnte Spieler, nie im Rollout (ohne sie gäbe es keinen 》gespielt《-Arm) ──
+    const sammeln = isCollecting() && live && (engine._decisionPinned == null || engine._decisionPinned === pi);
+    if (sammeln) {
+      const eps = rules ? parseFloat(process.env.PP_RULE_EXPLORE || '0.15') : parseFloat(process.env.PP_SERKET_EXPLORE || '0.35');
+      if (Math.random() < eps) {
+        const optionen = [null, ...pool.slice(0, roh.pl.length)];
+        const w = optionen[Math.floor(Math.random() * optionen.length)];
+        dec = w ? { name: w.name, pile: w.pile, handIdx: w.handIdx, mode: 'force', explored: true } : { none: true, mode: 'force', explored: true };
+      }
+    }
+    // ── gelernte Regel ──
+    if (!dec && rules) {
+      const st = decisionStateTags(engine, pi);
+      const conf = confidence(prof);
+      let best = null, bestS = -Infinity;
+      for (let i = 0; i < roh.pl.length; i++) {
+        const sc = serketScore(rules, roh, roh.pl[i], st) * conf;
+        if (sc > bestS) { bestS = sc; best = pool[i]; }
+      }
+      if (best && bestS >= 3) dec = { name: best.name, pile: best.pile, handIdx: best.handIdx, mode: 'force', score: bestS };
+      else if (best && bestS <= -3) dec = { none: true, mode: 'force', score: bestS };
+    }
+    // ── Startwert (ohne Training / ohne Urteil): ein Vorschlag fürs Gate, oder nichts ──
+    if (!dec) {
+      const h = shared.heuristik(roh);
+      const p = h ? pool.find(c => c.name === h.n && (h.p === 'd' ? 'deck' : 'hand') === c.pile) : null;
+      dec = p ? { name: p.name, pile: p.pile, handIdx: p.handIdx, mode: 'gate', heuristic: true } : { none: true, mode: 'gate', heuristic: true };
+    }
+    dec.key = key;
+    if (cache) { cache[key] = dec; noteSerket(engine, pi, key, roh, dec); }
+    return dec;
+  } catch { return null; }
+}
+
+/** Die Karte wurde TATSÄCHLICH gespielt (Skript, nach dem Platzieren): das Ergebnis in die aufgezeichnete Zeile eintragen. */
+function serketPlayed(engine, pi, heroIdx, name, pile) {
+  try {
+    if (engine._inMctsSim) return;
+    const key = `${pi}:${heroIdx}:${engine.gs?.turn || 0}:${engine.gs?.currentPhase}`;
+    const id = engine._serketRows?.[key];
+    if (id && Array.isArray(engine._decisionLog)) {
+      const z = engine._decisionLog.find(x => x.i === id);
+      if (z) { z.w = name; z.f = 1; z.wp = pile === 'deck' ? 'd' : 'h'; }
+    }
+  } catch { /* Beiwerk */ }
+}
+
 /**
  * FORM 3 — ORDINAL (》wie viel《). Liefert den Index der Option, die der
  * gelernten Zielstufe am naechsten kommt, oder null.
@@ -3702,6 +3819,8 @@ module.exports = {
   areaStandingValue,
   heroCreatureDecision,
   heroCreatureOutcome,
+  serketDecision,
+  serketPlayed,
   isCollecting,
   profileConfidence: confidence,
   __getProfile: profileFor,

@@ -19,8 +19,10 @@ const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLEN
 //   08:10–08:44 or_magnus    Magnus sucht Rowan für das erste Ranked-Duell (nur in Reichweite ±20; Rang 143 ist es nicht): jetzt auf den
 //                            Terraces (Duell, Zeynep stempelt, Platztausch über vars.or_swap), später, oder nein.
 //   08:10–08:49 or_terraces  die Terraces: Dom, Kenji und Priya spielen je eine Schlange von Herausforderern ab.
-//   08:50–08:59 or_bell      die Glocke; die First-Years gehen gemeinsam hinauf (mitgehen / gleich / schwänzen).
-//   09:04–10:39 or_late      Rowan ist nicht im Saal: noch hingehen (zu spät) oder es lassen (or_hall_missed).
+//   08:50–08:59 or_bell      die Glocke; die First-Years gehen gemeinsam hinauf. Orientation ist PFLICHT (Spielgestalter 7.12.2026):
+//                            nur mit Nathan/den Commons gehen oder allein kurz danach; wer nicht auf dem Quad ist, den holt Nathan.
+//   09:04–10:39 or_late      Rowan ist (z. B. nach einem langen Duell) nicht im Saal: er geht zu spät hinein, ohne Wahl.
+//   Schwänzen (or_hall_missed) und vorzeitiges Gehen (or_hall_left) gibt es nicht mehr; die Flags bleiben nur für alte Spielstände.
 //   08:30–10:53 or_hall      Betreten der Kowalczyk Lecture Hall (Innenraum campus_core__1; Ort lecture_hall, siehe Platz unten): der Saal
 //                            in fünf Beats nach Bibel-Reihenfolge, jeder vollständig. Wer spät kommt, steht bis zur nächsten Beat-Grenze an der
 //                            Rückwand und sitzt dann hinten (or_hall_partial). Ende 10:54 (geplant 10:45; Octavias Rede: Teobalts „nine
@@ -30,14 +32,14 @@ const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLEN
 //              „shall“ für „may“ in Artikel drei); Noor liest alles und unterschreibt als Letzte; Viktor fehlt (er schwänzt, g2).
 //     B2 09:16 das Personal, jede und jeder mit eigener Zeile (Nurse Moreau fehlt: verstauchter Daumen; Chucks Stuhl leer).
 //     B3 09:46 die drei Majors (Santángel samt leerem Kapitänsstuhl und Doms Karteikarte, Wren für den Gründer, Ms. Laurent und Bex), die
-//              Ladder in Zahlen (Jun-ho: 26 Minuten), Credits (Imara, elf Minuten, drei schreiben mit), Noten (Dr. Blum, neun Minuten Dias im
+//              Ladder in Zahlen (Jun-ho: 26 Minuten), Smug Coins (Imara, elf Minuten, drei schreiben mit), Noten (Dr. Blum, neun Minuten Dias im
 //              Dunkeln: Sammy); Nurse Moreau kommt, sagt „Infirmary“ und setzt sich.
 //     B4 10:28 Charter Duels und Hausregeln (Ms. Kirishima; Hologramm-Insel mit rotem Kasten um Umbra House), der Student Council (Octavia
 //              neun Minuten, „available“ statt der vier fröhlichen Wörter: Pilar), dann je eine Zeile von Sebastian, Imara, Tavita, Pilar.
 //     B5 10:47 Chuck kommt zu spät (Wren und das Skalpell), neunzig Sekunden Tarleinn-Geschichte (Rowans Online-Name!), Stundenpläne, Pilar
 //              liest die Tour-Gruppen: COMMONS mit Tavita Leota, RARE HALL mit Pilar Estévez, SPECTRAL TOWER mit Sebastian Thorne.
 //   Sitzplatz (vars.or_seat): commons (Nathan, Baylee) · front (Marit, Jun-ho) · aisle (Fiona am Gang, Sammy) · back (Tobias, Dmitri, Pippa,
-//   Victoria am Reihenende, Freya). Je Beat ein Flüstern mit den Nachbarn (Zuneigung ±), dazu Mitschreiben, Einnicken, Gehen.
+//   Victoria am Reihenende, Freya). Je Beat ein Flüstern mit den Nachbarn (Zuneigung ±), dazu Mitschreiben und Einnicken (vorzeitig gehen gibt es nicht).
 //
 // FLAGS (Übergabe an 51 und spätere Rückblicke): or_hall_done (bis zum Ende da), or_hall_partial (zu spät gekommen oder vorher gegangen),
 //   or_hall_left (vorher gegangen; Saal danach zu), or_hall_missed (bewusst geschwänzt), or_charter_signed, or_tours_announced,
@@ -226,8 +228,8 @@ if (typeof window !== "undefined") {
 
 // ── Ereignisse ──
 W.events.push(
-  { id: "or_board", scene: "or_board", day: 2, from: "07:40", to: "08:05", when: (s) => ON_QUAD(s) && !s.flags["or_board_seen"] },
-  { id: "or_season", scene: "or_season", day: 2, from: "08:05", to: "08:20", when: ON_QUAD },
+  { id: "or_board", scene: "or_board", day: 2, from: "07:30", to: "08:05", when: (s) => ON_QUAD(s) && !s.flags["or_board_seen"] },
+  { id: "or_season", scene: "or_season", day: 2, from: "08:05", to: "08:20", when: (s) => ON_QUAD(s) && !s.flags["or_season_seen"] },
   { id: "or_magnus", scene: "or_magnus", day: 2, from: "08:10", to: "08:45", when: (s) => (ON_QUAD(s) || ON_TERR(s)) && !s.flags["or_magnus_asked"] },
   { id: "or_terraces", scene: "or_terraces", day: 2, from: "08:10", to: "08:50", at: "duel_terraces" },
   { id: "or_bell", scene: "or_bell", day: 2, from: "08:50", to: "09:00", when: (s) => !IN_HALL(s) && !s.flags["or_hall_missed"] },
@@ -241,9 +243,12 @@ scene("or_board", {
   background: "quad",
   steps: [
     { flag: "or_board_seen" },
+    // Die Commons kommen gemeinsam vom Frühstück (46-day2-breakfast.js): auf dem Quad löst sich die Reihe in der Menge auf
+    { when: (s) => !!(STORY.day2Walk && STORY.day2Walk.on(s)), text: "The Commons come up onto the Quad behind you in a ragged line, and the line comes apart at once in the crowd." },
+    { run: (s) => { if (STORY.day2Walk) STORY.day2Walk.end(s); } },
     { when: (s) => s.minutes >= HM("07:50"), jump: "after" },
     AT(HM("07:41")),
-    N("The Quad is full before breakfast is over: second-years in slippers, third-years with toothbrushes, a red jacket over pajamas. Everyone faces the clock tower and the tall black board at its foot."),
+    N("The Quad is already full: second-years in slippers, third-years with toothbrushes, a red jacket over pajamas. Everyone faces the clock tower and the tall black board at its foot."),
     N("Under the board stands [[zeynep|a girl with a stamp]], the ledger flat against her side and the stamp on its reel. Beside her, head tipped back, [[magnus|a broad blond boy with a tablet]] is looking at the empty bottom rows as if they owed him money."),
     { when: MT("magnus"), say: "magnus", text: "\"Seven forty. I said I'd be here at seven forty.\" He doesn't look round. \"I want to hear the first flap.\"" },
     { when: MT("nathan"), text: "Somebody takes hold of the back of your shirt. Nathan, eyes screwed shut. \"I'm here. I'm not looking. You look. Tell me with your face.\"" },
@@ -266,8 +271,8 @@ scene("or_board", {
     N((s) => "The second flap is yours. 108 " + lineOf(s, "rowan") + " 3–0. It is very loud. It is, you realize, exactly as loud as all the others."),
     { when: MT("magnus"), say: "magnus", text: "\"Second flap.\" He still hasn't looked at you. \"I said.\"" },
     { label: "mine" },
-    N("The last rows fall. 144 SOLBERG, M. A delighted shriek from somewhere near the fountain. Then the board is quiet, and three hundred people start talking at once."),
-    TH("Online my rank blinked. This one made a noise, and three hundred people heard it."),
+    N("The last rows fall. 144 SOLBERG, M. A delighted shriek from somewhere near the fountain. Then the board is quiet, and the whole school starts talking at once."),
+    TH("Online my rank blinked. This one made a noise, and the whole school heard it."),
     { choice: [
       { text: "Find Nathan's line for him.", when: MT("nathan"), steps: [
         N((s) => "You find him at " + RW(NATHAN_RANK(s)) + ". You turn around. Nathan opens one eye, reads your face, and opens the other."),
@@ -311,7 +316,6 @@ const LADDER_AGAIN = (tag, shortText) => [
   LEARN("zeynep_1"),
   SAY("santangel", "\"The board moves with every stamped result. Every morning at a quarter to eight it also runs the whole list through once, top to bottom: new lines, changed lines, penalties. Every Monday a printed sheet goes up beside it, for those of you who like to hold a thing in your hand.\""),
   SAY("santangel", "\"Why it matters: on the snapshot dates, the top eight lines qualify for the events that matter. Cups, invitations, the Battle Team's tryouts. The first snapshot is the thirty-first day of term. Count backward from that.\""),
-  SAY("santangel", "\"Your deck list is registered with the council. Changes are made at their desk in the afternoons and count from the next morning, never during the day you change them.\""),
   SAY("santangel", "\"And one thing that is not the Ladder: inside each major there is a Standing list. It decides where you live next year. The Ladder decides who you are.\" A pause. \"That is all. I promise you nothing above adequate.\""),
   LEARN("santangel_x_season_rules", "santangel_2"),
   { label: "ladder_again_" + tag }
@@ -331,7 +335,7 @@ scene("or_board_read", {
     // Wer weder Santángel noch den Saal gehört hat: der Aushang unter der Tafel erklärt die Ladder vollständig
     { when: (s) => !s.flags["or_season_seen"] && !(s.know && s.know.r && s.know.r["santangel_x_season_rules"] != null), text: "Under the board, behind glass, a typed notice: LADDER, SEASON ONE. One list for every student, all years and majors, a hundred and forty-four lines. You may challenge anyone within twenty lines of your own, by name and aloud; a challenge spoken in range stays in range." },
     { when: (s) => !s.flags["or_season_seen"] && !(s.know && s.know.r && s.know.r["santangel_x_season_rules"] != null), text: "Play in a booked Trial Dome or at a table on the Terraces. If the lower line wins, the lines swap; if the higher line wins, nothing moves. Both players take the result to the registrar: stamped, it happened; unstamped, it did not." },
-    { when: (s) => !s.flags["or_season_seen"] && !(s.know && s.know.r && s.know.r["santangel_x_season_rules"] != null), text: "The board moves with every stamped result and runs the whole list each morning at 7:45. A printed sheet every Monday. On snapshot dates the top eight qualify for events; the first snapshot is Day 31. Deck lists change at the council desk, from the next morning." },
+    { when: (s) => !s.flags["or_season_seen"] && !(s.know && s.know.r && s.know.r["santangel_x_season_rules"] != null), text: "The board moves with every stamped result and runs the whole list each morning at 7:45. A printed sheet every Monday. On snapshot dates the top eight qualify for events; the first snapshot is Day 31." },
     Object.assign(LEARN("santangel_x_season_rules"), { when: (s) => !s.flags["or_season_seen"] }),
     { time: 2 }
   ]
@@ -342,9 +346,13 @@ scene("or_season", {
   background: "quad",
   steps: [
     { flag: "or_season_seen" },
+    { run: (s) => { if (STORY.day2Walk) STORY.day2Walk.end(s); } },
     { when: (s) => !s.flags["or_board_seen"], text: "The board has finished its morning run; the flaps are still. A crowd stands under it, reading, as if it might change its mind." },
     { when: (s) => !s.flags["or_board_seen"], run: (s) => { s.flags["or_board_seen"] = true; } },
     AT(HM("08:05")),
+    // Wie Rowan zu Nathan kommt (Spielgestalter 7.12.2026: „es fehlt eine kurze Einführung, wie Rowan sich zu Nathan gesellt“)
+    { when: (s) => !!s.flags["or_season_late"] && !!s.flags["met_nathan"], text: "You come up onto the Quad at Nathan's pace, which is a run, and he steers you through the crowd by the sleeve to the Commons, packed together at the foot of the clock tower steps. Baylee moves half a step and there is room for you." },
+    { when: (s) => !s.flags["or_season_late"] && !!s.flags["met_nathan"], text: "Five past eight. The Commons have drifted back together at the foot of the clock tower steps. Nathan spots you, waves with his whole arm, and hauls you into the gap beside him by the sleeve." },
     N("At five past eight a man in a black turtleneck walks up the steps of the clock tower, turns around under the board and waits. He has no notes. The Quad goes quiet in rings, from the steps outward."),
     MET("santangel", "Prof. Santángel"),
     SAY("santangel", "\"Santángel. Competitive Play.\" He doesn't raise his voice; he doesn't have to. \"Season one is open. From this moment, ranked play counts.\""),
@@ -353,7 +361,7 @@ scene("or_season", {
     LEARN("zeynep_1"),
     SAY("santangel", "\"The board moves with every stamped result. And every morning at a quarter to eight it runs the whole list through once: new lists, changed lists, penalties.\""),
     SAY("santangel", "\"Every Monday a printed sheet goes up beside it, the first on Monday next. At each snapshot date the top eight qualify for the events that matter. The first snapshot is the thirty-first day of term.\""),
-    SAY("santangel", "\"Deck lists are changed at the council desk in the afternoons, and count from the next morning. That is all.\" A pause. \"I promise you nothing above adequate.\""),
+    SAY("santangel", "\"That is all.\" A pause. \"I promise you nothing above adequate.\""),
     LEARN("santangel_x_season_rules", "santangel_2"),
     N("Beside you, Nathan's hand shoots up and doesn't wait to be called on."),
     SAY("nathan", "\"Sir! Does she actually EXIST?\" He points at line one. \"Because nobody's SEEN her, sir, I've asked everybody!\""),
@@ -363,7 +371,7 @@ scene("or_season", {
     { choice: [
       { text: "\"When does 'within twenty' count: when it's said, or when it's played?\"", steps: [
         ME("\"When does 'within twenty' count: when it's said, or when it's played?\""),
-        N("Three hundred heads turn around. Prof. Santángel finds you without looking for you."),
+        N("Every head in the Quad turns around. Prof. Santángel finds you without looking for you."),
         SAY("santangel", "\"When it is said, Mr. Vance. A challenge spoken within range stays in range, whoever moves before the game.\" A pause. \"A real question. There will be fewer of those than you think.\""),
         LEARN("santangel_like_1"), AFF("santangel", 1, "Asked a genuinely new question"), { flag: "or_asked_santangel" },
         WITNESS(["santangel", "zeynep", "magnus"], "rowan_x_asked_santangel") ] },
@@ -486,11 +494,16 @@ scene("or_bell", {
   steps: [
     { when: (s) => ON_QUAD(s) || ON_TERR(s), jump: "here" },
     TH("A bell, faintly, from up the hill: ten to nine. Orientation's at nine, in the Lecture Hall."),
-    { choice: [
-      { text: "Go up to the Lecture Hall.", steps: [{ flag: "or_go" }] },
-      { text: "Not today.", steps: [TH("Whoever stays away misses it. Fine. I'll miss it."), { flag: "or_hall_missed" }] }
+    // Nicht auf dem Quad: Nathan holt Rowan (Mamas Regel: niemand geht verloren)
+    { when: MT("nathan"), say: "nathan", text: "\"ROWAN!\" From a long way off, and getting closer. Nathan arrives at a run, out of breath and very pleased with himself. \"Found you! Orientation! Mama said nobody gets lost, so I'm getting you!\"" },
+    { when: MT("nathan"), choice: [
+      { text: "Go up with him.", steps: [ME("\"Lead the way.\""), SAY("nathan", "\"I LOVE leading the way!\""), { flag: "or_walked_up" }] },
+      { text: "\"Go on ahead. I'll be right behind you.\"", steps: [ME("\"Go on ahead. I'll be right behind you.\""),
+        SAY("nathan", "\"Right behind! I'll save you a seat! I'll save you TWO seats, in case you're big!\""), N("He runs. You give it a minute on your own, then follow him up the hill."), { flag: "or_after_nathan" }] }
     ] },
-    ...WALK_IN.map(x => Object.assign({}, x, { when: F("or_go") })),
+    // Nathan rennt: mit ihm (oder knapp hinter ihm) ist man noch vor neun im Saal, egal von wo
+    { run: (s) => { s.minutes = Math.max(s.minutes, HM(s.flags["or_after_nathan"] ? "08:59" : "08:58")); s.location = "lecture_hall"; } },
+    { mapTo: ["campus_core__1", 12, 15] },
     { end: true },
     { label: "here" },
     N("The clock tower rings ten to nine, two seconds early, and the Quad empties toward the Lecture Hall. Not by order: the first-years simply start walking, the Commons in a loose gray clump, Rare Hall in a neat blue file, the Tower in ones and twos."),
@@ -498,44 +511,36 @@ scene("or_bell", {
     { when: MT("baylee"), text: "Baylee falls in on your other side without a word, the straw hat pushed back, and adjusts his stride to yours." },
     { choice: [
       { text: "Walk up with them.", steps: [{ flag: "or_go" }, { flag: "or_walked_up" }] },
-      { text: "\"Go on. I'll be right behind you.\"", steps: [ME("\"Go on. I'll be right behind you.\""), N("They go. The Quad is suddenly very large and very empty.")] },
-      { text: "Let them go. Skip it.", steps: [
-        TH("Two hours of people telling me where the toilets are. I'll find the toilets."),
-        { when: MT("nathan"), text: "Nathan looks back twice. The second time he waves, uncertainly, and then the doors swallow him." },
-        { flag: "or_hall_missed" } ] }
+      { text: "\"Go on. I'll be right behind you.\"", steps: [ME("\"Go on. I'll be right behind you.\""),
+        N("They go. The Quad is suddenly very large and very empty. You give it a minute, alone with the board and the gulls, and then you follow them up.")] }
     ] },
     { when: F("or_go"), text: "Up the path, past the lamp posts, in at the tall doors of the Kowalczyk Lecture Hall with the whole first year around you." },
-    { when: F("or_go"), run: (s) => { s.minutes = Math.max(s.minutes, HM("08:56")); s.location = "lecture_hall"; } },
-    { when: F("or_go"), mapTo: ["campus_core__1", 12, 15] }
+    { when: (s) => !s.flags["or_go"], text: "Up the path on your own, past the lamp posts, in at the tall doors of the Kowalczyk Lecture Hall just behind the last of the first year." },
+    { run: (s) => { s.minutes = Math.max(s.minutes, HM(s.flags["or_go"] ? "08:56" : "08:58")); s.location = "lecture_hall"; } },
+    { mapTo: ["campus_core__1", 12, 15] }
   ]
 });
 
 // ═════════════════════ NICHT IM SAAL (ab 09:04) ═════════════════════
 scene("or_late", {
   steps: [
-    TH("Orientation started at nine. Up on the Quad the doors of the Lecture Hall are shut, with the whole first year on the other side of them."),
-    { choice: [
-      { text: "Go anyway. Late still counts for something.", steps: [{ flag: "or_go_late" }] },
-      { text: "Let it go.", steps: [TH("Whoever stays away misses it. Today that's me."), { flag: "or_hall_missed" }] }
-    ] },
-    { when: F("or_go_late"), text: "You go up the hill at a pace that isn't quite running, past the clock tower and the silent board, to the tall doors of the Kowalczyk Lecture Hall." },
-    ...WALK_IN.map(x => Object.assign({}, x, { when: F("or_go_late") }))
+    TH("Orientation started at nine. Up on the Quad the doors of the Lecture Hall are shut, with the whole first year on the other side of them. Late still counts for something."),
+    { flag: "or_go_late" },
+    N("You go up the hill at a pace that isn't quite running, past the clock tower and the silent board, to the tall doors of the Kowalczyk Lecture Hall."),
+    ...WALK_IN
   ]
 });
 
 // ═════════════════════ DIE LECTURE HALL (09:00–10:54) ═════════════════════
 // Flüstern mit den Sitznachbarn: je Beat eine Stelle, je Platz ein Austausch (Wahl mit Zuneigung)
-const LEAVE = (when) => ({ when, choice: [
-  { text: "Stay where you are.", steps: [] },
-  { text: "Slip out the back.", steps: [{ flag: "or_leave" }] } ] });
 scene("or_hall", {
   background: HALL_BG,
   steps: [
     { when: (s) => s.minutes > T_START, jump: "late" },
     { when: (s) => s.minutes < HM("08:50"), text: "The Kowalczyk Lecture Hall is nearly empty. Mr. Grieve stands by the back doors with a ring of keys the size of a dinner plate and nods you in without a word." },
-    { when: (s) => s.minutes < HM("08:50"), text: "You sit, and wait, and watch two hundred seats fill up from the front: the first-years by collar, more or less, as if somebody had told them to. Nobody did." },
+    { when: (s) => s.minutes < HM("08:50"), text: "You sit, and wait, and watch the first rows fill up from the front: the first-years by collar, more or less, as if somebody had told them to. Nobody did. Behind them the tiers climb away empty." },
     AT(HM("08:56")),
-    N("Two hundred seats in tiers, and every desk has a felt playmat stretched over it where the writing surface ought to be. In the pit at the bottom sits a hologram table the size of a rowing boat, dark."),
+    N("Two hundred seats in tiers, far too many for thirty-eight first-years, and every desk has a felt playmat stretched over it where the writing surface ought to be. In the pit at the bottom sits a hologram table the size of a rowing boat, dark."),
     N("The strip lights make everyone faintly green. At the back the upper-years who were told to come stand along the wall in red team jackets, arms folded, doing their best to look frightening. Mr. Grieve has the keys."),
     LEARN("silas_1"),
     { choice: [
@@ -561,7 +566,7 @@ scene("or_hall", {
     { label: "late" },
     { flag: "or_hall_partial" },
     { set: { or_seat: "back" } },
-    N("Mr. Grieve opens the back door a hand's width, looks at you for exactly as long as it takes to be sure you know you're late, and lets you in. The strip lights hum. Two hundred seats; nobody turns around except the people who always do."),
+    N("Mr. Grieve opens the back door a hand's width, looks at you for exactly as long as it takes to be sure you know you're late, and lets you in. The strip lights hum. Thirty-seven first-years in the front rows; nobody turns around except the people who always do."),
     N("You stand against the back wall beside [[sunny|a tall, sun-browned girl]], who is taking notes standing up, and wait for a gap to sit down in."),
     LEARN("sunny_7"),
     { when: (s) => s.minutes < T_SIGN, text: "Down in the pit the Chancellor is reading something aloud from a small book, steadily, article after article." },
@@ -584,7 +589,7 @@ scene("or_hall", {
     SAY("vicar", "\"Good morning. You are the twelfth intake of this Academy. Four years. Three majors. One Ladder.\""),
     N("From the third row [[ed|a boy in a battered hat]] whoops, once. Nobody joins in. He seems pleased with it anyway."),
     SAY("vicar", "\"The position is this. We expect two things of you: that you attend, and that you are honest at the table. Everything else we can teach. Those two we cannot.\""),
-    LEARN("okonkwo_habit"),
+    LEARN("vicar_habit"),
     SAY("vicar", "\"The island ends, for students, where I say it ends. The wild interior by daylight only, and never alone. Umbra House, on the north ridge, is closed. Keep off.\""),
     N("She says it to the back wall. Behind her the hologram table is dark, and she doesn't look at it."),
     LEARN("vicar_x_umbra_closed"),
@@ -692,7 +697,7 @@ scene("or_hall", {
     N("A woman with a whistle around her neck doesn't come down to the pit. She just stands up in the front row and turns around."),
     MET("rox", "Coach Delgado"),
     SAY("rox", "\"Delgado. Practicum, Conditioning, Battle Team. Everybody up.\""),
-    N("Two hundred seats creak. The whole hall stands."),
+    N("Thirty-seven seats creak. The whole first year stands, and along the back wall the upper-years in red jackets straighten up out of habit."),
     { when: F("or_dozed"), jump: "rox_late" },
     SAY("rox", "\"Sit.\" They sit. \"Your legs are weak. Gym opens at seven.\" She sits down. It has taken forty seconds."),
     LEARN("rox_x_stand_up"),
@@ -707,7 +712,7 @@ scene("or_hall", {
     { when: NOT(MT("gideon")), text: "Halfway up the hall [[gideon|a boy in white gloves]] has turned in his seat. He isn't looking at the coach. He's looking at you, with the polite interest of a man watching who yawns." },
     { when: SEAT("commons"), text: "Nathan's elbow arrives in your ribs a second too late to help. \"You were SNORING,\" he whispers. \"A bit. Nicely.\"" },
     { label: "after_rox" },
-    N("At the back [[trixie|the girl in the striped shirt]] slips out of the front row and up the steps to the red jackets along the wall. One of them, a red-haired boy with rolled sleeves, listens, and points gloomily at a door."),
+    N("Down in the front row [[trixie|the girl in the striped shirt]] slips out of her seat and up the steps to the red jackets along the wall. One of them, a red-haired boy with rolled sleeves, listens, and points gloomily at a door. She is through it at a fast walk."),
     N("A woman in a stage blazer comes down the steps as if there were a spotlight following her. There isn't. It doesn't matter."),
     MET("vivienne", "Ms. Laurent"),
     SAY("vivienne", "\"Welcome back.\""),
@@ -725,7 +730,7 @@ scene("or_hall", {
     SAY("silas", "\"The north cliffs are rotten. The tide at Mulligan Point comes in faster than you walk. If somebody's hurt, ring the infirmary bell, not the lighthouse.\" Then nothing. That was all of it."),
     LEARN("silas_x_three_sentences"),
     SAY("vicar", "\"And our Mrs. Fuentes.\""),
-    N("At the very back Mama Odalys stands up and waves a wooden spoon over her head like a flag. \"Breakfast is not optional!\" Half the Commons cheers. The other half wasn't at breakfast."),
+    N("At the very back Mama Odalys stands up and waves a wooden spoon over her head like a flag. \"Breakfast is not optional!\" The whole Commons cheers, every one of them still full of plantain. Viktor's empty seat says nothing."),
     LEARN("odalys_x_mrs_fuentes"),
     SAY("vicar", "\"Mr. Kaboom, our Founder and honorary lecturer, will join us.\" Without inflection. Beside the pit an armchair stands empty, with a coat over it."),
     N("A few upper-years along the back wall laugh, the way people laugh at the weather."),
@@ -748,10 +753,8 @@ scene("or_hall", {
       { text: "\"Should we wake him?\"", steps: [ME("\"Should we wake him?\""), SAY("tobias", "\"Never wake a man who's winning.\""), AFF("tobias", 1, "Let Dmitri sleep")] },
       { text: "Leave him be.", steps: [] }
     ] },
-    { when: SEAT("front"), text: "At the other end of the front row Trixie is still sitting on her hands. Hedda's elbow is ready, just in case." },
+    { when: SEAT("front"), text: "At the other end of the front row Trixie is back in her seat, sitting on her hands again. Hedda's elbow is ready, just in case." },
     AT(HM("09:44")),
-    LEAVE((s) => true),
-    { when: F("or_leave"), jump: "leave" },
 
     // ── B3 09:46: die drei Majors, die Ladder, Credits, Noten ──
     { label: "b3" },
@@ -882,8 +885,6 @@ scene("or_hall", {
       { text: "Smile, and say nothing.", steps: [] }
     ] },
     AT(HM("10:38")),
-    LEAVE((s) => true),
-    { when: F("or_leave"), jump: "leave" },
     N("The other four, one line each."),
     MET("sebastian", "Sebastian Thorne"),
     SAY("sebastian", "\"Sebastian Thorne, vice-president. Permits and sanctions. Let's keep this calm: if you need a yes, come early. I say 'not this term' far more often than I say no.\""),
@@ -900,7 +901,7 @@ scene("or_hall", {
     AT(T_B5),
     N("The side door bangs open so hard that the hologram table flickers. A big old man in a salt-stained coat comes in backward, talking over his shoulder to somebody outside, drops a sheaf of notes on the steps and leaves them there."),
     MET("chuck", "Chuck Kaboom"),
-    SAY("chuck", "\"Sorry! Sorry. The tide.\" He beams up at two hundred seats. \"Have I missed me? Founder, honorary lecturer, gloriously unreliable. Hello, Wren!\""),
+    SAY("chuck", "\"Sorry! Sorry. The tide.\" He beams up at thirty-seven first-years and a hundred and sixty-odd empty seats. \"Have I missed me? Founder, honorary lecturer, gloriously unreliable. Hello, Wren!\""),
     N("He waves at the third-year in the gold jacket. Wren waves back, with the scalpel she has been trimming card stock with all morning. The two people on either side of her move a seat away."),
     LEARN("wren_x_scalpel_wave"),
     SAY("chuck", "\"I'm meant to say something useful. Instead I'll tell you about the time I crossed the Sandlands with Tarleinn. We had one canteen between us, and Tarleinn said —\""),
@@ -927,24 +928,12 @@ scene("or_hall", {
     LEARN("teobalt_x_measures"),
     { flag: "or_hall_done" },
     { goto: "quad" },
-    N("Two hundred seats empty at once. The whole first year pours down the steps and out into the white sunshine of the Quad, blinking, toward the fountain."),
+    N("The front rows empty at once. The whole first year pours down the steps and out into the white sunshine of the Quad, blinking, toward the fountain."),
     { when: MT("nathan"), say: "nathan", text: "\"Commons! Tavita! He's the big one! He looks like a DOOR!\"" },
     TH("Six minutes till the tours. The fountain, at eleven."),
     { run: (s) => { s.location = "quad"; s.minutes = Math.max(s.minutes, T_END + 1); } },
     { mapTo: ["campus_core", 35, 31] },
-    { end: true },
-
-    // ── Vorzeitig gegangen ──
-    { label: "leave" },
-    { flag: "or_hall_partial" }, { flag: "or_hall_left" },
-    N("You get up, as if you'd been sent for, and climb the steps to the back. Mr. Grieve opens the door for you a hand's width."),
-    SAY("silas", "\"Not my business.\""),
-    LEARN("silas_habit"),
-    N("At the side aisle the very large proctor watches you go, the way a man watches the last bench on his round. Behind you the door closes on the hall."),
-    WITNESS(["tavita", "silas"], "rowan_x_left_orientation"),
-    { goto: "quad" },
-    { run: (s) => { s.location = "quad"; s.minutes += 2; } },
-    { mapTo: ["campus_core", 15, 14] }
+    { end: true }
   ]
 });
 

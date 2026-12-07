@@ -2232,6 +2232,7 @@ const SFX_NAMES = [
   'doom_tick',   // v1421: Uhrzeiger-Tick der Doom Clock (synthetisiert)
   // Shop-Pull-Inszenierung (synthetisiert, scripts/sfx/pull-sounds.py)
   'pull_circle', 'pull_crack', 'pull_note', 'pull_swell', 'pull_shatter', 'pull_reveal', 'pull_sparkle',
+  'footstep',    // Schritte in der Kampagne (synthetisiert, scripts/sfx/footstep.py; academy/src/engine.js)
 ];
 
 let _sfxCtx = null;
@@ -3209,6 +3210,61 @@ const ZONE_ANIM_SFX = {
     { name: 'elem_dark', opts: { rate: 0.7, volume: 0.9, delay: 500, dedupe: 0, category: null } },
     { name: 'elem_wind', opts: { rate: 0.8, volume: 0.7, delay: 900, dedupe: 0, category: null } },
     { name: 'elem_dark', opts: { rate: 0.5, volume: 0.8, delay: 1450, dedupe: 0, category: null } },
+  ],
+  // Loot the Princess (app-fx-85): die Hand streicht heran (Zieh-Ton, 0 ms), packt zu (dumpfer Platzierungston + Funken-Ping ~300 ms), reißt an der Beute (Ping ~420 ms), trägt sie davon
+  // (zweiter Zieh-Ton ~520 ms) und landet beim Dieb (Platzierungston ~1300 ms). Nur der erste Teil uebernimmt die Sammelkategorie 'effect'.
+  loot_snatch: [
+    { name: 'draw',      opts: { rate: 1.5, volume: 0.45 } },
+    { name: 'placement', opts: { rate: 0.7, volume: 0.6,  delay: 300,  category: null, dedupe: 0 } },
+    { name: 'ping',      opts: { rate: 2.6, volume: 0.3,  delay: 320,  category: null, dedupe: 0 } },
+    { name: 'ping',      opts: { rate: 3.1, volume: 0.25, delay: 430,  category: null, dedupe: 0 } },
+    { name: 'draw',      opts: { rate: 1.9, volume: 0.45, delay: 520,  category: null, dedupe: 0 } },
+    { name: 'placement', opts: { rate: 1.2, volume: 0.35, delay: 1380, category: null, dedupe: 0 } },
+  ],
+  // Soul Absorption (app-fx-86): der Strudel zieht auf (tiefer dunkler Klang, 0 ms), die Seelenfunken werden eingesogen (Anschwellen ~250 ms), Blitz bei ~1000 ms (dunkler Schlag + Ping), Funkenflug.
+  soul_absorb: [
+    { name: 'elem_dark',  opts: { rate: 0.55, volume: 0.9 } },
+    { name: 'pull_swell', opts: { rate: 0.9,  volume: 0.55, delay: 250,  category: null, dedupe: 0 } },
+    { name: 'elem_dark',  opts: { rate: 0.4,  volume: 1.0,  delay: 1000, category: null, dedupe: 0 } },
+    { name: 'ping',       opts: { rate: 1.6,  volume: 0.3,  delay: 1010, category: null, dedupe: 0 } },
+    { name: 'ping',       opts: { rate: 2.4,  volume: 0.22, delay: 1150, category: null, dedupe: 0 } },
+  ],
+  // Unguarded Gate (app-fx-87): das Tor fällt ins Schloss und knarzt auf (0/250 ms), Licht strömt heraus (Anschwellen ab 300 ms), Lichtblitz bei 700 ms (heller Klang + Pings).
+  gate_open: [
+    { name: 'placement',  opts: { rate: 0.5, volume: 0.8 } },
+    { name: 'pull_crack', opts: { rate: 0.6, volume: 0.55, delay: 250, category: null, dedupe: 0 } },
+    { name: 'pull_swell', opts: { rate: 1.1, volume: 0.5,  delay: 300, category: null, dedupe: 0 } },
+    { name: 'elem_holy',  opts: { rate: 1.2, volume: 0.8,  delay: 700, category: null, dedupe: 0 } },
+    { name: 'ping',       opts: { rate: 2.2, volume: 0.3,  delay: 720, category: null, dedupe: 0 } },
+    { name: 'ping',       opts: { rate: 3.0, volume: 0.22, delay: 830, category: null, dedupe: 0 } },
+  ],
+  // You! Help! (app-fx-88): Kraft sammelt sich beim Helfer (0 ms), sechs Kraftkugeln fliegen zum Nutzer (250–850 ms), Einschlag + aufsteigende Pfeile bei 850 ms.
+  help_link: [
+    { name: 'pull_swell', opts: { rate: 1.3, volume: 0.5 } },
+    { name: 'projectile', opts: { rate: 1.5, volume: 0.35, delay: 260, category: null, dedupe: 0 } },
+    { name: 'projectile', opts: { rate: 1.8, volume: 0.3,  delay: 420, category: null, dedupe: 0 } },
+    { name: 'buff',       opts: { rate: 0.9, volume: 0.85, delay: 850, category: null, dedupe: 0 } },
+    { name: 'ping',       opts: { rate: 2.4, volume: 0.3,  delay: 870, category: null, dedupe: 0 } },
+    { name: 'ping',       opts: { rate: 3.1, volume: 0.22, delay: 980, category: null, dedupe: 0 } },
+  ],
+  // Disease Fairy Leprochaun (app-fx-89): Gifttropfen fallen in die Zone (0–300 ms), Aufprall bei 300 ms (Platschen + Blubbern).
+  // Blessing of the Sun (app-fx-90): die Sonne geht auf (0–250 ms), Strahlen schießen bei 200 ms in die Zone, der Schutzring steht ab ~350 ms.
+  blessing_sun: [
+    { name: 'elem_holy',  opts: { rate: 1.1, volume: 0.5 } },
+    { name: 'buff',       opts: { rate: 1.2, volume: 0.7, delay: 200, category: null, dedupe: 0 } },
+    { name: 'ping',       opts: { rate: 2.8, volume: 0.28, delay: 380, category: null, dedupe: 0 } },
+    { name: 'ping',       opts: { rate: 3.4, volume: 0.2, delay: 470, category: null, dedupe: 0 } },
+  ],
+  leprochaun_drop: [
+    { name: 'pull_swell', opts: { rate: 1.6, volume: 0.35 } },
+    { name: 'poison',     opts: { rate: 1.3, volume: 0.6, delay: 300, category: null, dedupe: 0 } },
+    { name: 'ping',       opts: { rate: 2.6, volume: 0.25, delay: 330, category: null, dedupe: 0 } },
+  ],
+  // Loot the Princess: das Beutestück landet beim Dieb — aufsteigende Pings (Funkeln, Taler).
+  loot_stow: [
+    { name: 'ping', opts: { rate: 2.2, volume: 0.35, category: null, dedupe: 0 } },
+    { name: 'ping', opts: { rate: 2.8, volume: 0.3,  delay: 90,  category: null, dedupe: 0 } },
+    { name: 'ping', opts: { rate: 3.4, volume: 0.25, delay: 190, category: null, dedupe: 0 } },
   ],
   // Blitzregen (Piercer of Heavens, v617): KEIN Eintrag — jeder der
   // acht Blitze spielt seinen eigenen `elem_lightning` aus der
@@ -4707,6 +4763,13 @@ const ZONE_ANIM_SFX = {
     { name: 'ping', opts: { rate: 2.2, volume: 0.35, delay: 420, category: null, dedupe: 0 } },
     { name: 'ping', opts: { rate: 2.6, volume: 0.3, delay: 760, category: null, dedupe: 0 } },
   ],
+  // Hook-Up Haunting (6.12.): dunkle Herzen beim Partner-Tod — tiefere, dumpfe Glöckchen, ein dunkler Schlag, wenn sie am höchsten stehen.
+  dark_hearts: [
+    { name: 'ping', opts: { rate: 0.8, volume: 0.5, delay: 1, category: null, dedupe: 0 } },
+    { name: 'heavy_impact', opts: { rate: 0.5, volume: 0.45, delay: 140, category: null, dedupe: 0 } },
+    { name: 'ping', opts: { rate: 0.6, volume: 0.35, delay: 520, category: null, dedupe: 0 } },
+    { name: 'ping', opts: { rate: 0.5, volume: 0.3, delay: 880, category: null, dedupe: 0 } },
+  ],
   // Feral (25.10.): Wasserexplosion — Platschen und dumpfer Schlag.
   water_burst: [
     { name: 'elem_water',   opts: { rate: 0.9, volume: 1.3, delay: 1, category: null, dedupe: 0 } },
@@ -5332,6 +5395,28 @@ const ZONE_ANIM_SFX = {
     { name: 'ping',      opts: { rate: 3.0, volume: 0.18, delay: 520, category: null, dedupe: 0 } },
     { name: 'ping',      opts: { rate: 2.8, volume: 0.18, delay: 720, category: null, dedupe: 0 } },
     { name: 'ping',      opts: { rate: 3.2, volume: 0.15, delay: 900, category: null, dedupe: 0 } },
+  ],
+  // Gathering Storm (rote Sturmblitze): Donner beim Aufzug der Wolke, je Einschlag `elem_lightning` (tiefer = bedrohlicher), Nachgrollen.
+  // Mehrere Ziele zugleich → gleiche Zeitpunkte; dedupe faltet sie zu EINEM Klang je Einschlag zusammen.
+  gathering_storm_bolt: [
+    { name: 'weather_thunder', opts: { rate: 1.15, volume: 0.55, delay: 1, category: null, dedupe: 200 } },
+    { name: 'elem_lightning',  opts: { rate: 0.85, volume: 0.8, delay: 110, category: null, dedupe: 60 } },
+    { name: 'elem_lightning',  opts: { rate: 0.95, volume: 0.75, delay: 230, category: null, dedupe: 60 } },
+    { name: 'elem_lightning',  opts: { rate: 0.8, volume: 0.8, delay: 350, category: null, dedupe: 60 } },
+    { name: 'heavy_impact',    opts: { rate: 1.3, volume: 0.35, delay: 360, category: null, dedupe: 120 } },
+  ],
+  // … verdoppelt durch The White Eye: tiefer, lauter, das Auge öffnet sich (dunkles Anschwellen), sechs Einschläge, Hauptblitz mit schwerem Aufprall und langem Grollen.
+  gathering_storm_bolt_eye: [
+    { name: 'weather_thunder', opts: { rate: 0.8, volume: 0.8, delay: 1, category: null, dedupe: 200 } },
+    { name: 'elem_dark',       opts: { rate: 0.7, volume: 0.6, delay: 140, category: null, dedupe: 200 } },
+    { name: 'elem_lightning',  opts: { rate: 0.8, volume: 0.75, delay: 220, category: null, dedupe: 60 } },
+    { name: 'elem_lightning',  opts: { rate: 0.9, volume: 0.7, delay: 305, category: null, dedupe: 60 } },
+    { name: 'elem_lightning',  opts: { rate: 0.75, volume: 0.75, delay: 390, category: null, dedupe: 60 } },
+    { name: 'elem_lightning',  opts: { rate: 0.95, volume: 0.7, delay: 475, category: null, dedupe: 60 } },
+    { name: 'elem_lightning',  opts: { rate: 0.7, volume: 0.8, delay: 560, category: null, dedupe: 60 } },
+    { name: 'elem_lightning',  opts: { rate: 0.6, volume: 1.0, delay: 640, category: null, dedupe: 60 } },
+    { name: 'heavy_impact',    opts: { rate: 0.8, volume: 0.7, delay: 650, category: null, dedupe: 120 } },
+    { name: 'weather_thunder', opts: { rate: 0.6, volume: 0.6, delay: 720, category: null, dedupe: 200 } },
   ],
   // Tears of Creation: Traenen fliegen zu den Zielen
   ev_tears_of_creation: [
@@ -9048,6 +9133,9 @@ function canCardTypeEnterSection(deck, cardName, section) {
 //  puzzle creator, and any future screen.
 // ═══════════════════════════════════════════
 
+// Pyramid of Schemers: Tooltip am Preis-Abzeichen (Kampfbrett und Puzzle-Editor)
+window.PP_PYRAMID_TIP = 'By paying this much, the pyramid scheme could be ended!';
+
 function showGameTooltip(e, text) {
   // `e.currentTarget` JETZT festhalten: React recycelt seine Ereignisse,
   // nach dem Handler ist das Feld null. Die DOM-Referenz selbst bleibt
@@ -9845,6 +9933,15 @@ function StatusBadges({ statuses, counters, buffs, isHero, player, cardName, isO
           ? `Charmed: Controlled by ${ktrl} for the rest of the turn. Immune to negative status effects, but takes damage normally.`
           : `Charmed: Controlled by ${ktrl} and immune to all effects.`;
     badges.push({ key: 'charmed', icon: '💘', tooltip: tip });
+  }
+  // Hook-Up Haunting: „Soulmates" — der Held liegt mit dem Helden des anderen Spielers verbunden (Marke `hero._soulmate`, per Spread durchgereicht, Engine:
+  // `_soulmates-shared.abgleichen`). Stirbt der Partner, stirbt auch dieser Held.
+  if (s._soulmate) {
+    const sm = s._soulmate;
+    badges.push({
+      key: 'soulmates', icon: '💕', className: 'status-soulmates',
+      tooltip: `Soulmates: Cannot live without ${sm.partnerName || 'its Soulmate'}.`,
+    });
   }
   if (s.sirenLinked || c.sirenLinked) {
     const linkData = s.sirenLinked || c.sirenLinked;

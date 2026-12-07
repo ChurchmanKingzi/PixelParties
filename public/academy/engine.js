@@ -12,20 +12,22 @@
 //   world      the parsed world.json, if the host has loaded (and changed) it itself
 //   texts      (kind, info) => string | null | undefined: override what an object says; undefined = built-in text
 //   onPlace    (place | null, area) => void     the nearest named place changed (place: { id, name, text })
-//   onArea     (area) => void                   another map was entered
+//   onArea     (area, via) => void              another map was entered; via = { edge: 'N'|'S'|'W'|'E', from: map id } when the player
+//                                               walked over the map's edge, otherwise null (door, jump, start)
 //   onTalk     (npc) => void                    the player spoke to a person; the engine shows nothing itself
 //   onRead     ({ kind, title, text }) => bool  return true to show the text yourself instead of the built-in box
 //   canAct     () => bool                       false while the host wants the map frozen (dialogue, menus)
 //   canEnter   (toMapId, fromMapId) => bool     false keeps a door (or the way out of a room) shut
 //   phase      0..4 time of day to start with (morning, midday, afternoon, evening, night); api.setTime(p) changes it:
 //              each phase has its own object sheet (shadows) and palette (day, dusk, night) — see the block above enter()
+//   minutes    () => number   minutes of the day in the game; the clocks on the map show it (map-anim.js). Default: the real time.
 //   roomLit    (mapId, phase) => bool   in the evening and at night: is the light on in this room? false shows the
 //              room dark (own sheets); default: always lit. Call api.relight() when the answer may have changed.
 // api
 //   setPeople(list)   list of { id, name, sprite (canvas 18x22), place (place id) | near: [map, tx, ty] (a free cell at or close to that cell) | map + x + y (pixels) | map alone (a free spot in that room) }
 //   goPlace(id), goTo(map, tx, ty), where() -> { map, x, y, place, inside }, say(title, text), pause(bool),
 //   shrink(image, sx, sy, sw, sh) -> canvas 18x22 (a small outlined figure from a portrait), destroy(), D, P, area(id)
-//   hasPlace(id), placeOf(id) -> map id, setHero(canvas), setGerman(bool) (switch the interface language later),
+//   hasPlace(id), placeOf(id) -> map id, setHero(canvas; Charset: canvas.ppDirs Ansichten à canvas.ppFW px nebeneinander, Reihenfolge S SE E NE N NW W SW; canvas.ppRows = 3: Zeilen Stand, linker Fuß vor, rechter Fuß vor), setGerman(bool) (switch the interface language later),
 //   addMap(id, map) registers a map made at runtime (doors work inside rooms too: area(id).doors.push([x, y, toMapId, 0, -1]) on the
 //   floor cell below a wall opens a door in that wall; the room behind it names its way back in `out`),
 //   setFollowers(list of { id, name, sprite }) figures that trail the player; route(map, tx, ty) -> { dist, step, maps } the walking
@@ -36,6 +38,7 @@
 // cutscene (Zwischenszene: der Spieler steuert nichts; Takt 30 Hz, ganze Pixel; Zellen [tx, ty]; Figur 'rowan' = der Held):
 //   cutscene({ actors: [{ id, name, sprite, at: [tx, ty] | [map, tx, ty] }], inset }) beginnt (inset: unterer Anteil, den die Textbox
 //   verdeckt; die Kamera zentriert darüber), cutscene(null) endet. cutAdd(list), cutRemove(ids), cutPlace([{ id, at, face, over }]) sofort (over: vor allem gezeichnet),
+//   face überall: ±1 (rechts/links; beim Helden schräg zur Kamera) oder eine Richtung 'S' 'SE' 'E' 'NE' 'N' 'NW' 'W' 'SW' (Helden-Charset: genau diese Ansicht)
 //   cutWalk([{ id, to, face }], { stagger, speed }) und cutGroup(ids, to, { around, instant, map }) gehen (ids[0] führt, die anderen
 //   verteilen sich um `around`) -> Promise bei Ankunft; cutCam([tx, ty] | id, { snap, max }) fährt die Kamera (Id = ihr folgen) -> Promise;
 //   cutArea(map, { ids, from: 'N'|'S'|'W'|'E', toward, at, cam, dark }) Gebietswechsel mit Bayer-Blende, die Gruppe steht am Eingang;
@@ -67,7 +70,60 @@
 .cm-root [hidden]{display:none!important}`;
 
   // what things say when looked at (by sprite name without its direction; first match wins)
+  // Anschlagbretter im Freien (Objekt „notice“), je nach nächstem Ort
+  const NOTICES = {
+    '': 'A notice board: club sign-ups, a lost deck box and a timetable nobody has updated.',
+    great_arena: 'Fixtures for the Arena: exhibition nights, the Battle Team\'s tryout dates, and a sign-up sheet for line judges with one name on it.',
+    quad: 'Ladder notices, club sign-ups, a lost deck box ("REWARD: gratitude") and a campus map with YOU ARE HERE rubbed off by fingers.',
+    design_lab: 'A call for playtesters, the print room schedule, and a sketch of a card nobody has claimed.',
+    commons_beach: 'The Commons board: a chore rota in Mama\'s handwriting, one lost sandal, and a reminder in red that supper is at six.',
+    job_board: 'Club posters, and an arrow pointing inside: JOB BOARD. Slips on the cork wall.',
+    w_bandstand: 'Concert dates for the bandstand, mostly in the past, and a poster for a choir that badly wants basses.',
+    old_observatory: 'Notices about the observatory\'s opening hours, curled with damp. The newest is eleven years old.',
+    w_ranger_lodge: 'Trail notices from the ranger: two paths closed, the fire-risk arrow on "moderate", and a drawing of a goat marked DO NOT FEED.',
+    w_townhall: 'Lost cats, a choir rota and tear-off slips for odd jobs.'
+  };
   const LOOK = [
+    [/^i_x(loom|spinning|sewing)/, 'Thread, treadle and a half-finished length of cloth. Somebody works here every day.'],
+    [/^i_x(forge|anvil|bellows|grindstone)/, 'Soot, scale and the smell of hot iron.'],
+    [/^i_x(bench|lathe|sawhorse|toolchest)/, 'Shavings on the floor and every tool hung back in its place.'],
+    [/^i_x(smoker|netframe)/, 'It smells of salt, tar and fish, and probably always will.'],
+    [/^i_xcounter/, 'A shop counter, worn smooth where the coins slide across.'],
+    [/^i_xgoods|^i_xpantry|^i_xapo/, 'Shelves packed to the ceiling. Everything has a handwritten price.'],
+    [/^i_x(sack|barrel|crate|basket)/, 'Stores for the week. The label is in pencil.'],
+    [/^i_x(harp|cello|guitar|drum|gramophone|organ)/, 'Well used and well cared for. Better not to touch it.'],
+    [/^i_xkachel|^i_xpotbelly/, 'A stove for the three cold weeks of the year. Somebody polishes it anyway.'],
+    [/^i_x(tub|washstand|toilet|towels)/, 'Clean towels, a cracked bar of soap, a window left open.'],
+    [/^i_x(horse|blocks|dollhouse|teddy|train|cradle)/, 'Somebody small lives here, and has left in a hurry.'],
+    [/^i_x(aquarium|birdcage|catbed)/, 'Whoever lives in there is watching you back.'],
+    [/^i_x(easel)/, 'A painting, half done. The sea again.'],
+    [/^i_x(globe|shipmodel|bust|armor)/, 'Dusted every week by the look of it.'],
+    [/^i_x(pulpit|font|confess)/, 'Old wood, cool stone, and a silence that minds its own business.'],
+    [/^i_x(schooldesk|teacher|abacus)/, 'Initials carved under the lid, generations of them.'],
+    [/^i_x(typing|filing|safe)/, 'Forms in triplicate. None of them yours.'],
+    [/^i_x(clock)/, 'A tall clock with a slow, patient tick.'],
+    [/^i_xplant|^i_xflowers/, 'Watered this morning.'],
+    [/^rim_(car|van|truck)/, 'Parked, locked, and going nowhere today.'],
+    [/^rim_sign|^rim_gate|^rim_wall_private/, 'No way through here.'],
+    [/^st_pillarbox/, 'A pillar box. Collection twice a day, weather permitting.'],
+    [/^st_column/, 'An advertising column, three layers of posters deep.'],
+    [/^p4_hull/, 'A hull on the stocks, ribs open at the bow, planked aft. It smells of fresh-cut wood and pitch.'],
+    [/^p4_gantry/, 'The yard crane. The hook hangs still, and nobody stands under it.'],
+    [/^p4_(trolley|timber)/, 'Sawn timber, stacked with sticks between the layers so the air gets through.'],
+    [/^p4_drums/, 'Drums of tar and paint, lids hammered down.'],
+    [/^p4_sentry/, 'A striped sentry box. Empty, but the stool inside is still warm.'],
+    [/^p4_boat_up/, 'A boat turned keel up, waiting for a fresh coat of paint.'],
+    [/^p4_boat_mast/, 'A fishing boat pulled up above the tide line, its sail furled tight.'],
+    [/^p4_nets/, 'Nets hung out to dry. Somebody has mended them with three colors of twine.'],
+    [/^p4_fishcrates/, 'Crates of the morning catch, packed in salt.'],
+    [/^p4_buoys/, 'Floats and marker buoys, the paint bleached by the sun.'],
+    [/^p4_monument/, 'A column on stone steps. The figure on top looks out toward the harbor.'],
+    [/^p4_kiosk/, 'A kiosk: newspapers, postcards and boiled sweets.'],
+    [/^p4_cafe/, 'A cafe table under a striped parasol. The cups are still warm.'],
+    [/^p4_(tomb|cross)/, 'Old stone, the letters worn soft by the salt wind.'],
+    [/^p4_lemon/, 'A lemon tree in a clay tub, heavy with fruit.'],
+    [/^p4_lifeguard/, 'The lifeguard\'s chair. A red ring hangs from its side.'],
+    [/^p4_wagon/, 'A wagon loaded with barrels, the shafts resting on the cobbles.'],
     [/^i_books|^i_lowshelf/, 'Rule digests, set guides and binders of old tournament reports, shelved by year.'],
     [/^i_boosters/, 'Booster packs and deck boxes, faced out in neat rows. The newest set is behind the counter.'],
     [/^i_cardcase|^i_display/, 'Single cards under glass, each with a small handwritten price.'],
@@ -117,6 +173,28 @@
     [/^i_curio/, 'Things people parted with: a clock, a lamp, a guitar with five strings.'],
     [/^i_clothrack|^i_mannequin/, 'Island fashion: light cloth, loud colors.'],
     [/^well$/, 'A well. A coin glints far down.'],
+    // things along the roads of the wider island (tools/mapgen/w2_sprites.py)
+    [/^milestone$/, 'A milestone. The number has weathered to a guess.'],
+    [/^grave\d$/, 'A headstone. Lichen has taken most of the name.'],
+    [/^scope$/, 'A coin telescope. The slot is jammed with a coin from some other country.'],
+    [/^cairn$/, 'A cairn. Walkers add a stone as they pass; it is taller than last year.'],
+    [/^shrine$/, 'A stone lantern, green with moss. Somebody has left a shell on its ledge.'],
+    [/^wreck$/, 'A wrecked boat. Barnacles up to the rail, and a crab at home in the bilge.'],
+    [/^crane$/, 'A hand crane. The crank still turns, with complaint.'],
+    [/^bollard$/, 'A mooring bollard, polished by a century of rope.'],
+    [/^fishrack$/, 'Fish drying on a rack. The gulls know exactly how long they have to wait.'],
+    [/^picnic$/, 'A picnic table. Initials are carved in every plank.'],
+    [/^beehive$/, 'A straw hive, humming. Best admired from here.'],
+    [/^scarecrow$/, 'A scarecrow in a better hat than most people own.'],
+    [/^trough$/, 'A water trough. Something small skates across the surface.'],
+    [/^pump$/, 'A hand pump. Three strokes before anything comes, then it will not stop.'],
+    [/^hullframe$/, 'The ribs of a boat on the slip. The wood has gone silver waiting for its planks.'],
+    [/^obelisk$/, 'A stone needle with an anchor carved on it and a row of names below.'],
+    [/^woodpile$/, 'Split logs, stacked by someone who cares about straight lines.'],
+    [/^gazebo$/, 'A round pavilion. The floor is scuffed in a circle where people dance.'],
+    [/^windmill$/, 'The mill. The sails are tied off, but the whole tower creaks as if thinking about it.'],
+    [/^watchtower$/, 'An old stone tower. Jackdaws have the top floor.'],
+    [/^flagpole$/, 'A flagpole. The halyard taps against it in the wind.'],
     [/^statue/, 'A statue of the founder, card in hand. Pigeons have opinions about him.'],
     [/^fountain/, 'The fountain on the Quad. Someone always throws in a common for luck.'],
     [/^bench/, null], [/^lamp$/, null],
@@ -164,12 +242,15 @@
     const bytes = b => Uint8Array.from(atob(b), c => c.charCodeAt(0));
     const rowsOf = D.terrains.map(n => D.rows[n]);
     const baseName = D.names.map(n => n.replace(DIRS, ''));
+    // Lebendige Karte (map-anim.js): Uhrzeiger nach Spielzeit (opt.minutes), Rauch, Dampf, Kielwasser. Fehlt die Datei, bleibt alles still.
+    const AN = window.ppMapAnim ? window.ppMapAnim.create({ D, T, day: objects, minutes: opt.minutes }) : null;
+    let animT = 0, roomDark = false;
     const placeOf = {};                                    // place id -> [map id, place]
     for (const id of Object.keys(D.maps)) for (const p of D.maps[id].places) if (!placeOf[p.id]) placeOf[p.id] = [id, p];
     const ready = {};
     function area(id) {
       if (ready[id]) return ready[id];
-      const m = D.maps[id], raw = v => (typeof v === 'string' ? bytes(v) : v), a = { id, name: m.name, w: m.w, h: m.h, terr: raw(m.terr), block: raw(m.block), deco: typeof m.deco === 'string' ? new Uint16Array(bytes(m.deco).buffer) : m.deco, exits: m.exits, places: m.places, grid: m.grid, doors: m.doors || [], inside: !!m.inside, out: m.out, spawn: m.spawn, objs: m.objs, rects: m.rects || [] };
+      const m = D.maps[id], raw = v => (typeof v === 'string' ? bytes(v) : v), a = { id, name: m.name, w: m.w, h: m.h, terr: raw(m.terr), block: raw(m.block), deco: typeof m.deco === 'string' ? new Uint16Array(bytes(m.deco).buffer) : m.deco, exits: m.exits, places: m.places, grid: m.grid, doors: m.doors || [], inside: !!m.inside, out: m.out, spawn: m.spawn, objs: m.objs, rects: m.rects || [], signs: m.signs, cold: m.cold };
       a.rows = Array.from({ length: a.h + 1 }, () => []);
       for (const o of m.objs) a.rows[Math.min(a.h, Math.max(0, Math.floor((o[2] - 1) / T)))].push(o);
       return (ready[id] = a);
@@ -194,7 +275,19 @@
     }
     const ro = new ResizeObserver(resize); ro.observe(root); resize();
 
-    const P = { x: D.start[1] * T + 8, y: D.start[2] * T + 12, face: 1, fx: 0, fy: 1, step: 0, moving: false };
+    const P = { x: D.start[1] * T + 8, y: D.start[2] * T + 12, face: 1, dir: 0, fx: 0, fy: 1, step: 0, moving: false };
+    // Blickrichtung (Charset mit acht Ansichten, Reihenfolge wie im Sheet): 0 S (zur Kamera), 1 SE, 2 E, 3 NE, 4 N, 5 NW, 6 W, 7 SW.
+    // dirOf(dx, dy): Bildschirmvektor → Richtung; cur: bisherige Richtung, die erst ab 27° Abweichung wechselt (kein Flackern beim
+    // Zeigen mit Maus oder Finger auf der Grenze zweier Ansichten). face (±1, Spiegeln einfacher Sprites) folgt der Richtung.
+    const FACE_DIRS = ['S', 'SE', 'E', 'NE', 'N', 'NW', 'W', 'SW'];
+    const dirOf = (dx, dy, cur) => { if (!dx && !dy) return cur == null ? 0 : cur; const a = Math.atan2(dx, dy) * 180 / Math.PI;
+      if (cur != null) { const d = Math.abs(((a - cur * 45) % 360 + 540) % 360 - 180); if (d <= 27) return cur; } return ((Math.round(a / 45) % 8) + 8) % 8; };
+    const dirFace = (d, face) => d >= 1 && d <= 3 ? 1 : d >= 5 ? -1 : face;
+    // Richtung aus einer Angabe der Szenen: ±1 (wie face: nach rechts/links, schräg zur Kamera), 'N', 'SE' … oder eine Zahl 0–7 als String
+    const dirFromFace = (f, cur) => typeof f === 'string' ? (FACE_DIRS.indexOf(f.toUpperCase()) >= 0 ? FACE_DIRS.indexOf(f.toUpperCase()) : cur) : f > 0 ? 1 : f < 0 ? 7 : cur;
+    function setFace(o, f) { if (!f) return; o.dir = dirFromFace(f, o.dir || 0); o.face = typeof f === 'number' ? f : dirFace(o.dir, o.face); }
+    // Zu einem Ziel drehen (Gespräch, Fundstelle, Ding): Richtung vom Oberkörper aus
+    function turnTo(tx, ty) { P.dir = dirOf(tx - P.x, ty - (P.y - 8)); P.face = dirFace(P.dir, P.face); P.fx = Math.sin(P.dir * Math.PI / 4); P.fy = Math.cos(P.dir * Math.PI / 4); }
     let startMap = D.start[0];
     if (opt.start && D.maps[opt.start.map] && !hitIn(area(opt.start.map), opt.start.x, opt.start.y)) { startMap = opt.start.map; P.x = opt.start.x; P.y = opt.start.y; }
     let bannerT = 0;
@@ -215,6 +308,7 @@
       // false) eigene dunkle Blätter — Lampen aus, in den Fenstern der Himmel draußen (objects_in_*.png, ground_in_*.png).
       const room = litRoom(), dark = room && phase >= 3 && !!opt.roomLit && !opt.roomLit(A.id, phase);
       const lit = room && !dark, p = room ? 2 : phase, pal = lit ? 'day' : D.palOf[phase];
+      roomDark = dark;
       const so = sheet(dark ? 'objects_in_' + pal + '.png' : objFile(p)), sg = sheet(dark ? 'ground_in_' + pal + '.png' : gndFile(pal));
       if (so && !(so instanceof Promise)) { oCur = so; OMp = D.ometaP[p]; shownPhase = p; }
       if (sg && !(sg instanceof Promise)) gCur = sg;
@@ -228,10 +322,10 @@
       if (instant || !A || litRoom()) { phase = p; timeFx = null; applySheets(); return; }
       timeFx = { t: 0, to: p, done: false };
     }
-    function enter(id, announce) {
-      A = area(id); here = undefined; trail = []; applySheets();
+    function enter(id, announce, via) {
+      A = area(id); here = undefined; trail = []; applySheets(); if (AN) AN.enter(A);
       if (announce !== false) { elArea.textContent = A.name; elArea.hidden = false; bannerT = 2.2; }
-      if (opt.onArea) opt.onArea(A);
+      if (opt.onArea) opt.onArea(A, via || null);
     }
 
     // ── people ──
@@ -348,8 +442,16 @@
         // Ein Schild zeigt, was darauf GESCHRIEBEN steht: die Aufschrift (place.sign, siehe island.js SIGNS), sonst der Name des
         // nächsten Ortes in Großbuchstaben. Die Beschreibung des Ortes (place.text) gehört nicht aufs Schild.
         const pl = best || { name: A.name };
-        const written = pl.sign || String(pl.name || '').replace(/\s+—\s+/g, ' · ').toUpperCase();
+        let own = null;                                  // A.signs: Wegweiser mit eigener Aufschrift ([Zelle x, Zelle y, Text], Kartengenerator)
+        if (A.signs) for (const sg of A.signs) if (sg[0] * T + 8 === o[1] && sg[1] * T + 16 === o[2]) own = sg[2];
+        const written = own || pl.sign || String(pl.name || '').replace(/\s+—\s+/g, ' · ').toUpperCase();
         return { kind: 'sign', title: de ? 'Das Schild' : 'The sign', text: (de ? 'Darauf steht: ' : 'It reads: ') + '\u201c' + written + '\u201d' };
+      }
+      if (n === 'notice') {                              // Anschlagbrett im Freien: Text nach dem nächsten Ort (vorher ganz ohne Text)
+        for (const sp of spots) if (sp.map === A.id && Math.abs(sp.x - o[1]) < 24 && Math.abs(sp.y - o[2]) < 24) return null;   // hat das Brett eine Handlung (Stadt-Aushang), geht die vor
+        let best = null, bd = 24 * 24;                   // der nächste Ort der Karte (die Bretter stehen bis zu 21 Zellen von ihm)
+        for (const p of A.places) { const d = (p.x - o[1] / T) ** 2 + (p.y - o[2] / T) ** 2; if (d < bd) { bd = d; best = p; } }
+        return { kind: 'object', title: '', text: NOTICES[best && best.id] || NOTICES[''], name: n };
       }
       for (const [re, text] of LOOKS) if (re.test(n)) return text ? { kind: 'object', title: '', text, name: n } : null;
       return null;
@@ -408,8 +510,9 @@
     function act(t) {
       t = t || facing(); if (!t) return false;
       keys.clear(); pointer = null;
-      if (t.npc) { if (t.npc.x < P.x - 2) P.face = -1; else if (t.npc.x > P.x + 2) P.face = 1; t.npc.face = t.npc.x < P.x ? 1 : -1; if (opt.onTalk) opt.onTalk(t.npc); return true; }
-      if (t.spot) { if (t.spot.x < P.x - 2) P.face = -1; else if (t.spot.x > P.x + 2) P.face = 1; if (opt.onSpot) opt.onSpot(t.spot); return true; }
+      if (t.npc) { turnTo(t.npc.x, t.npc.y - 8); t.npc.face = t.npc.x < P.x ? 1 : -1; if (opt.onTalk) opt.onTalk(t.npc); return true; }
+      if (t.spot) { turnTo(t.spot.x, t.spot.y - 8); if (opt.onSpot) opt.onSpot(t.spot); return true; }
+      if (t.x != null && t.y != null) turnTo(t.x, t.y);
       let info = lookText(t.obj);
       if (opt.texts) { const v = opt.texts(info.kind, Object.assign({ place: here, area: A }, info)); if (v === null) return false; if (v !== undefined) info = Object.assign({}, info, { text: v }); }
       if (!(opt.onRead && opt.onRead(info))) say(info.title, info.text || (de ? 'Hier steht nichts weiter.' : 'Nothing more to see.'));
@@ -429,7 +532,7 @@
       const B = area(to), W = B.w * T, H = B.h * T;
       const spot = { N: [P.x, H - EDGE - 2], S: [P.x, EDGE + 6], W: [W - EDGE - 2, P.y], E: [EDGE + 2, P.y] }[dir];
       if (hitIn(B, spot[0], spot[1])) return false;
-      pending = { to, x: spot[0], y: spot[1] }; fade = 0.001; return true;
+      pending = { to, x: spot[0], y: spot[1], edge: dir, from: A.id }; fade = 0.001; return true;
     }
     // ── Zwischenszene (Cutscene): Figuren laufen nach Skript, die Kamera fährt, der Spieler steuert nichts ──
     // Alles im festen 30-Hz-Takt und in ganzen Pixeln (Pixelart-Regel): Figuren gehen 2 px je Takt, die Kamera fährt mit
@@ -484,11 +587,25 @@
       const mx = Math.sign(dx) * Math.min(Math.abs(dx), sp), my = Math.sign(dy) * Math.min(Math.abs(dy), sp);
       o.x += mx; o.y += my; o.moving = true; o.step = (o.step || 0) + 0.25;
       if (mx < 0) o.face = -1; else if (mx > 0) o.face = 1;
-      if (o.x === tx && o.y === ty) { o.path.shift(); if (!o.path.length) { o.moving = false; if (o.endFace) o.face = o.endFace; } }
+      if (mx || my) o.dir = dirOf(mx, my);
+      if (o.x === tx && o.y === ty) { o.path.shift(); if (!o.path.length) { o.moving = false; if (o.endFace) setFace(o, o.endFace); } }
+    }
+    // Schritte hörbar (Ton-Regel): ein leiser Schritt, sobald ein Fuß aufsetzt — im Laufzyklus 1-0-2-0 jedes zweite Bild
+    // (linker und rechter Fuß vor). Drinnen härter (Holz, Fliesen), draußen weicher, der rechte Fuß etwas tiefer, dazu ein
+    // Hauch Zufall, damit es nicht maschinell klingt. Figuren in Zwischensequenzen leiser und nur, solange sie im Bild sind.
+    function footstep(o, vol) {
+      if (!o.moving) { o.stepHeard = -1; return; }
+      const n = Math.floor(o.step || 0);
+      if (n === o.stepHeard) return;
+      o.stepHeard = n;
+      if (n & 1 || typeof sfx !== 'function') return;
+      try { sfx('footstep', vol, { rate: (A.inside ? 1.12 : 0.9) * (n & 2 ? 0.93 : 1) * (0.96 + Math.random() * 0.08) }); } catch (e) {}
     }
     function cutTick() {
       for (const o of [cut.me, ...cut.actors.values()]) cutStepObj(o);
-      P.x = cut.me.x; P.y = cut.me.y; P.face = cut.me.face; P.moving = !!cut.me.moving; P.step = cut.me.step || 0;
+      P.x = cut.me.x; P.y = cut.me.y; P.face = cut.me.face; P.dir = cut.me.dir || 0; P.moving = !!cut.me.moving; P.step = cut.me.step || 0;
+      if (!cut.hurry) footstep(P, 0.16);           // im Schnelldurchlauf stumm
+      for (const o of cut.actors.values()) if (!cut.hurry && Math.abs(o.x - cam.x - VW / 2) < VW / 2 + 8 && Math.abs(o.y - cam.y - VH / 2) < VH / 2 + 16) footstep(o, 0.09); else o.stepHeard = -1;
       // Kamera: ganzzahlige Schritte, Tempo steigt an und fällt vor dem Ziel wieder ab
       const w = cutCamWant(cutCamPoint()), dx = w.x - cam.x, dy = w.y - cam.y, d = Math.hypot(dx, dy);
       if (cut.camSnap) { cam.x = w.x; cam.y = w.y; cut.camSnap = false; cut.camRun = 0; }
@@ -526,14 +643,15 @@
     // Sprechende Figur: ein kleiner Pixel-Pfeil über dem Kopf, hüpft im Takt um ein Pixel (steps, kein weiches Pulsieren)
     function cutDrawSpeaker(time) {
       const o = cut && cut.speaker ? cutObj(cut.speaker) : null; if (!o || objMap(o) !== A.id || (o === cut.me && cut.hideMe)) return;
-      const sh = o === cut.me ? hero : (typeof o.sprite === 'function' ? o.sprite() : o.sprite), h = sh && sh.ppNative ? sh.height : 22;
+      const sh = o === cut.me ? hero : (typeof o.sprite === 'function' ? o.sprite() : o.sprite), h = figH(sh);
       const x = Math.round(o.x) - cam.x, y = Math.round(o.y) - h - 6 - cam.y + (Math.floor(time / 400) % 2);
       g.fillStyle = '#141020'; g.fillRect(x - 4, y - 1, 9, 4); g.fillRect(x - 3, y + 3, 7, 1); g.fillRect(x - 2, y + 4, 5, 1); g.fillRect(x - 1, y + 5, 3, 1);
       g.fillStyle = '#e8c170'; g.fillRect(x - 3, y, 7, 2); g.fillRect(x - 2, y + 2, 5, 1); g.fillRect(x - 1, y + 3, 3, 1); g.fillRect(x, y + 4, 1, 1);
     }
     function cutMake(a, mapId) {
       const at = a.at || [], m = at.length === 3 ? at[0] : mapId || A.id, tx = at.length === 3 ? at[1] : at[0], ty = at.length === 3 ? at[2] : at[1];
-      return { id: a.id, name: a.name || '', sprite: a.sprite, map: m, x: (tx | 0) * T + 8, y: (ty | 0) * T + 12, face: a.face || 1, path: [], delay: 0, step: 0, moving: false };
+      const o = { id: a.id, name: a.name || '', sprite: a.sprite, map: m, x: (tx | 0) * T + 8, y: (ty | 0) * T + 12, face: 1, dir: 0, path: [], delay: 0, step: 0, moving: false };
+      if (a.face) setFace(o, a.face); return o;
     }
     // Wege für mehrere Figuren: moves = [{ id, to: [tx, ty], face }] (id 'rowan' = Held); stagger: Takte Versatz je Figur
     function cutSend(moves, o) {
@@ -559,7 +677,7 @@
       // Beginn: { actors: [{ id, name, sprite (Canvas oder Funktion), at: [tx, ty] | [map, tx, ty], face }], inset: Anteil unten, den die Textbox verdeckt }
       cutscene(o) {
         if (!o) { if (!cut) return; const home = cut.home; cut.waits.forEach(w => w.res()); cut = null; if (home) { enter(home.map, false); P.x = home.x; P.y = home.y; } P.moving = false; return; }
-        cut = { actors: new Map(), me: { id: 'rowan', x: Math.round(P.x), y: Math.round(P.y), face: P.face, path: [], delay: 0, step: 0 }, camAt: 'rowan', camSnap: !o.keepCam, inset: o.inset || 0, fade: 0, fadeDir: 0, waits: [], speaker: null, hideMe: false, home: null };
+        cut = { actors: new Map(), me: { id: 'rowan', x: Math.round(P.x), y: Math.round(P.y), face: P.face, dir: P.dir, path: [], delay: 0, step: 0 }, camAt: 'rowan', camSnap: !o.keepCam, inset: o.inset || 0, fade: 0, fadeDir: 0, waits: [], speaker: null, hideMe: false, home: null };
         keys.clear(); pointer = null; elSay.hidden = true;
         for (const a of o.actors || []) cut.actors.set(a.id, cutMake(a));
       },
@@ -571,7 +689,7 @@
       cutIds() { return cut ? [...cut.actors.keys()] : []; },
       cutSprite(id, sprite) { const o = cut && cut.actors.get(id); if (o) o.sprite = sprite; },
       // sofort hinstellen: list = [{ id, at: [tx, ty] | [map, tx, ty], face }]
-      cutPlace(list) { if (!cut) return; for (const a of list || []) { const ob = cutObj(a.id); if (!ob) continue; if (ob !== cut.me) ob.over = !!a.over; const at = a.at; if (at.length === 3 && ob !== cut.me) ob.map = at[0]; const tx = at.length === 3 ? at[1] : at[0], ty = at.length === 3 ? at[2] : at[1]; ob.x = tx * T + 8; ob.y = ty * T + 12; ob.path = []; ob.delay = 0; if (a.face) ob.face = a.face; } if (cutObj('rowan')) { P.x = cut.me.x; P.y = cut.me.y; } },
+      cutPlace(list) { if (!cut) return; for (const a of list || []) { const ob = cutObj(a.id); if (!ob) continue; if (ob !== cut.me) ob.over = !!a.over; const at = a.at; if (at.length === 3 && ob !== cut.me) ob.map = at[0]; const tx = at.length === 3 ? at[1] : at[0], ty = at.length === 3 ? at[2] : at[1]; ob.x = tx * T + 8; ob.y = ty * T + 12; ob.path = []; ob.delay = 0; if (a.face) setFace(ob, a.face); } if (cutObj('rowan')) { P.x = cut.me.x; P.y = cut.me.y; P.dir = cut.me.dir || 0; P.face = cut.me.face; } },
       cutWalk(moves, o) { return cut ? cutSend(moves, o) : Promise.resolve(); },
       // Gruppe gemeinsam gehen lassen: ids[0] führt (genau auf `to`), die übrigen verteilen sich um o.around; o.instant: sofort hinstellen
       cutGroup(ids, to, o) {
@@ -619,15 +737,15 @@
         await new Promise(r => setTimeout(r, 60)); await cutFadeTo(0);
       },
       cutSpeaker(id) { if (cut) cut.speaker = id && cutObj(id) ? id : null; },
-      cutFace(id, f) { const o = cutObj(id); if (o) { o.face = f; if (o === cut.me) P.face = f; } },
+      cutFace(id, f) { const o = cutObj(id); if (o) { setFace(o, f); if (o === cut.me) { P.face = o.face; P.dir = o.dir || 0; } } },
       cutWhere(id) { const o = cutObj(id); return o ? [objMap(o), Math.round((o.x - 8) / T), Math.round((o.y - 12) / T)] : null; },
       // Leertaste während einer Fahrt: alles läuft viermal so schnell (nicht die Blenden)
       cutHurry() { if (cut && (cutMovers() || !cut.camStill)) cut.hurry = true; },
       // alles sofort ans Ziel (bevor die Karte verborgen wird, sonst warten die Versprechen auf Takte, die nicht kommen)
       cutFinish() {
         if (!cut) return;
-        for (const o of [cut.me, ...cut.actors.values()]) { if (o.path && o.path.length) { const e = o.path[o.path.length - 1]; o.x = e[0]; o.y = e[1]; if (o.endFace) o.face = o.endFace; } o.path = []; o.delay = 0; o.moving = false; }
-        P.x = cut.me.x; P.y = cut.me.y; P.moving = false; const w = cutCamWant(cutCamPoint()); cam.x = w.x; cam.y = w.y; cut.camStill = true;
+        for (const o of [cut.me, ...cut.actors.values()]) { if (o.path && o.path.length) { const e = o.path[o.path.length - 1]; o.x = e[0]; o.y = e[1]; if (o.endFace) setFace(o, o.endFace); } o.path = []; o.delay = 0; o.moving = false; }
+        P.x = cut.me.x; P.y = cut.me.y; P.dir = cut.me.dir || 0; P.face = cut.me.face; P.moving = false; const w = cutCamWant(cutCamPoint()); cam.x = w.x; cam.y = w.y; cut.camStill = true;
         if (cut.fadeDir) { cut.fade = cut.fadeDir > 0 ? 16 : 0; cut.fadeDir = 0; const r = cut.fadeRes; cut.fadeRes = null; if (r) r(); }
         cutCheck(); cut.waits.forEach(w => w.res()); cut.waits = []; cut.hurry = false;
       },
@@ -636,7 +754,7 @@
       if (cut) { cutUpdate(dt); return; }
       if (pending) {
         fade += dt * 4;
-        if (fade >= 1 && pending.to) { enter(pending.to); P.x = pending.x; P.y = pending.y; pending.to = null; }
+        if (fade >= 1 && pending.to) { enter(pending.to, undefined, pending.edge ? { edge: pending.edge, from: pending.from } : null); P.x = pending.x; P.y = pending.y; pending.to = null; }
         if (fade >= 2) { pending = null; fade = 0; }
       }
       if (camPan) {
@@ -680,8 +798,12 @@
           else if (P.y < EDGE + 5 && dy < 0) leave('N'); else if (P.y > A.h * T - EDGE + 3 && dy > 0) leave('S');
         }
       }
-      if (dx < -0.3) P.face = -1; else if (dx > 0.3) P.face = 1;
+      // Diagonal stehen bleiben: lässt man zwei Tasten fast gleichzeitig los (bis 0,12 s Abstand), bleibt die schräge Ansicht
+      if (dx || dy) { P.dir = dirOf(dx, dy, pointer && !keys.size ? P.dir : null); P.face = dirFace(P.dir, P.face);
+        if (dx && dy) { P.diag = P.dir; P.diagT = 0.12; } else if (P.diagT > 0) P.diagT -= dt; }
+      else if (P.diagT > 0) { P.dir = P.diag; P.face = dirFace(P.dir, P.face); P.diagT = 0; }
       P.step = P.moving ? P.step + dt * (run ? 11 : 7) : 0;
+      footstep(P, run ? 0.2 : 0.16);
       if (P.moving && followers.length) { const l = trail[0]; if (!l || Math.abs(l[0] - P.x) + Math.abs(l[1] - P.y) >= 2) { trail.unshift([P.x, P.y]); if (trail.length > 40 + followers.length * 12) trail.pop(); } }
       const mw = A.w * T, mh = A.h * T;
       // Kamera aus der GERUNDETEN Spielerposition: so steht der Spieler pixelfest und die Welt scrollt in ganzen Pixeln (sonst springt
@@ -717,11 +839,32 @@
       }
     }
     const frontY = (o, px) => { const m = OMf(o[0]); return m[9] == null ? o[2] : o[2] - Math.min(m[10], Math.abs(px - (o[1] + m[9]))); };
-    function drawObj(o) { const m = OMf(o[0]); g.drawImage(m[11] || (OMp && !OMp[o[0]] ? objects : oCur), m[0], m[1], m[2], m[3], o[1] - m[8] - cam.x, o[2] - m[3] - cam.y, m[2], m[3]); }   // m[11]: a sprite's own picture (things added at runtime)
-    function drawFigure(sheet, frame, wx, wy, face) {
+    // Farbton der Animationen: 0 Tag oder heller Raum, 1 Dämmerung, 2 Nacht oder dunkler Raum; Wind nur im Freien und an Deck
+    const animTone = () => litRoom() ? (roomDark ? 2 : 0) : shownPhase >= 4 ? 2 : shownPhase === 3 ? 1 : 0;
+    const animWindy = () => !A.inside || !litRoom();
+    function drawObj(o) {
+      const m = OMf(o[0]), img = m[11] || (OMp && !OMp[o[0]] ? objects : oCur);   // m[11]: a sprite's own picture (things added at runtime)
+      g.drawImage(img, m[0], m[1], m[2], m[3], o[1] - m[8] - cam.x, o[2] - m[3] - cam.y, m[2], m[3]);
+      if (AN && AN.has(o[0])) AN.obj(g, o, m, img, cam, animT, animTone(), animWindy());   // Uhrzeiger, Rauch und Dampf des Objekts in seiner Tiefenordnung
+    }
+    // Breite einer Figur: Charset (ppDirs Ansichten nebeneinander, je ppFW breit), eigener Sprite (ppNative) oder altes 18×22-Raster
+    const figW = (sh) => sh && sh.ppDirs ? sh.ppFW : sh && sh.ppNative ? sh.width : 18;
+    const figH = (sh) => sh && sh.ppNative ? sh.height / (sh.ppRows || 1) : 22;   // Höhe eines Bildes (Charset: eine Zeile)
+    // Laufbild: Charset mit Laufphasen im Zyklus linker Fuß – Stand – rechter Fuß – Stand (step zählt ~7 Schritte/s, rennend 11),
+    // sonst wie bisher abwechselnd 0/1 (1 px Wippen)
+    const WALK = [1, 0, 2, 0];
+    const walkFrame = (sh, moving, step) => !moving ? 0 : sh && sh.ppRows > 1 ? WALK[Math.floor(step || 0) & 3] : Math.floor(step || 0) % 2;
+    function drawFigure(sheet, frame, wx, wy, face, dir) {
       wx = Math.round(wx); wy = Math.round(wy);   // erst die Weltposition auf ganze Pixel, dann versetzen (Breite und Kamera sind ganzzahlig)
       const x = wx - 9 - cam.x, y = wy - 21 - cam.y;
       g.fillStyle = '#141020'; for (let i = -5; i <= 5; i++) for (let j = 0; j < 2; j++) if ((i + j) % 2 === 0 && Math.abs(i) < 6 - j * 2) g.fillRect(Math.round(wx - cam.x) + i, Math.round(wy - cam.y) + j, 1, 1);
+      // Charset: die Ansicht der Blickrichtung (kein Spiegeln: jede Richtung ist eigens gezeichnet). Mit Laufphasen (ppRows = 3:
+      // Zeile 0 Stand, 1 linker Fuß vor, 2 rechter Fuß vor; das Wippen steckt in den Bildern) ist frame die Zeile, sonst 1 px Wippen.
+      if (sheet.ppDirs) {
+        const w = sheet.ppFW, rows = sheet.ppRows || 1, h = sheet.height / rows, k = ((dir | 0) % sheet.ppDirs + sheet.ppDirs) % sheet.ppDirs;
+        const r = rows > 1 ? Math.min(rows - 1, frame | 0) : 0, bob = rows > 1 ? 0 : (frame ? 1 : 0);
+        g.drawImage(sheet, k * w, r * h, w, h, wx - (w >> 1) - cam.x, wy - h + 1 - cam.y + bob, w, h); return;
+      }
       if (sheet.ppNative) { const w = sheet.width, h = sheet.height, nx = wx - (w >> 1) - cam.x, ny = wy - h + 1 - cam.y + (frame ? 1 : 0); if (face < 0) { g.save(); g.translate(nx + w, ny); g.scale(-1, 1); g.drawImage(sheet, 0, 0); g.restore(); } else g.drawImage(sheet, nx, ny); return; }
       const sx = sheet.width >= 36 ? frame * 18 : 0, oy = sheet.width >= 36 ? 0 : frame;
       if (face < 0) { g.save(); g.translate(x + 18, y + oy); g.scale(-1, 1); g.drawImage(sheet, sx, 0, 18, 22, 0, 0, 18, 22); g.restore(); }
@@ -729,11 +872,12 @@
     }
     let noFigs = false;   // backdrop(): nur Boden und Dinge, ohne Figuren und Markierungen
     function draw(time) {
-      const frame = Math.floor(time / 380);
+      const frame = Math.floor(time / 380); animT = time;
       g.fillStyle = A.inside ? '#0e0c16' : '#1b2a5c'; g.fillRect(0, 0, VW, VH);
       drawGround(frame);
       const r0 = Math.max(0, Math.floor(cam.y / T) - 1), r1 = Math.min(A.h, Math.floor((cam.y + VH) / T) + 30), xa = cam.x - 330, xb = cam.x + VW + 330;
       for (let r = r0; r <= r1; r++) for (const o of A.rows[r]) if (OMf(o[0])[6] && o[1] > xa && o[1] < xb && (o[0] !== glowIdx || (shownPhase >= 3 && !A.inside))) drawObj(o);   // Lichtkreise der Laternen nur abends und nachts
+      if (AN) AN.flat(g, VW, VH, cam, time, animTone());   // Kielwasser und Bugwelle der Fähre: über dem Wasser, unter den Figuren
       // the figures (player and people) among the standing things. A figure is drawn after everything that stands behind it and
       // touches it on screen; whatever stands in front of it but had to be drawn earlier (the drawing order of the things follows
       // their lowest point, which is wrong beside a building whose front runs diagonally) is drawn again inside the figure's box.
@@ -746,12 +890,12 @@
       if (!cut) followers.forEach((f, i) => { const t = along(20 * (i + 1)) || [P.x, P.y - 1]; f.x = t[0]; f.y = t[1]; f.face = t[0] < P.x - 1 ? 1 : t[0] > P.x + 1 ? -1 : P.face; figs.push({ y: f.y - 0.01, x: f.x, p: f, walk: true, sheet: f.sprite }); });
       if (noFigs) figs.length = 0;
       figs.sort((a, b) => a.y - b.y);
-      const drawFig = f => f.cut ? drawFigure(f.sheet, f.p.moving ? Math.floor(f.p.step) % 2 : 0, f.p.x, f.p.y, f.p.face) : f.me ? drawFigure(hero, P.moving ? Math.floor(P.step) % 2 : 0, P.x, P.y, P.face) : drawFigure(f.p.sprite, f.walk ? (P.moving ? Math.floor(P.step + 1) % 2 : 0) : Math.floor(time / 600 + f.p.x) % 6 === 0 ? 1 : 0, f.p.x, f.p.y, f.p.face);
+      const drawFig = f => f.cut ? drawFigure(f.sheet, walkFrame(f.sheet, f.p.moving, f.p.step), f.p.x, f.p.y, f.p.face, f.p.dir) : f.me ? drawFigure(hero, walkFrame(hero, P.moving, P.step), P.x, P.y, P.face, P.dir) : drawFigure(f.p.sprite, f.walk ? (P.moving ? Math.floor(P.step + 1) % 2 : 0) : Math.floor(time / 600 + f.p.x) % 6 === 0 ? 1 : 0, f.p.x, f.p.y, f.p.face);
       const list = [];
       for (let r = r0; r <= r1; r++) for (const o of A.rows[r]) if (!OMf(o[0])[6] && o[1] > xa && o[1] < xb) list.push(o);
       let floor = 0;
       for (const f of figs) {
-        const sw = f.sheet && f.sheet.ppNative ? f.sheet.width : 18, sh = f.sheet && f.sheet.ppNative ? f.sheet.height : 22;
+        const sw = figW(f.sheet), sh = figH(f.sheet);
         f.bx = Math.round(f.x - sw / 2) - 1; f.by = Math.round(f.y - sh) - 1; f.bw = sw + 2; f.bh = sh + 5; f.at = floor; f.again = [];
         for (let i = 0; i < list.length; i++) {
           const o = list[i], m = OMf(o[0]), ox = o[1] - m[8], oy = o[2] - m[3];
@@ -769,6 +913,10 @@
       for (let i = 0; i < list.length; i++) { while (fi < figs.length && figs[fi].at <= i) place(figs[fi++]); drawObj(list[i]); }
       while (fi < figs.length) place(figs[fi++]);
       for (const f of overFigs) drawFig(f);
+      // Rauch und Dampf von Dächern, Schloten und Spalten (map-anim.js): über den Figuren, unter dem Wetter (Regen fällt davor)
+      if (AN) AN.over(g, VW, VH, cam, time, animTone(), animWindy());
+      // Wetter des Gastgebers (weather.js): über allen Figuren, unter den Markierungen; ganze Kartenpixel, Palette, Raster statt Alpha
+      if (opt.overlay && !noFigs) { try { opt.overlay(g, VW, VH, cam, time, A, shownPhase); } catch (e) {} }
       // Anklickbare Stellen: ein kleines Pixel-Karo darüber, das im Sekundentakt hart blinkt (kein weiches Pulsieren)
       if (!noFigs && Math.floor(time / 500) % 2 === 0) for (const sp of spots) {
         if (sp.map !== A.id) continue;
@@ -796,7 +944,7 @@
       const B = area(id), c = document.createElement('canvas'); c.width = B.w * T; c.height = B.h * T; const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
       x.fillStyle = B.inside ? '#0e0c16' : '#62a84a'; x.fillRect(0, 0, c.width, c.height);
       for (let y = 0; y < B.h; y++) for (let i = 0; i < B.w; i++) { const k = B.deco[y * B.w + i]; if (k) x.drawImage(ground, (k % COLS) * T, Math.floor(k / COLS) * T, T, T, i * T, y * T, T, T); }
-      const put = o => { const m = D.ometa[o[0]]; x.drawImage(m[11] || objects, m[0], m[1], m[2], m[3], o[1] - m[8], o[2] - m[3], m[2], m[3]); };
+      const put = o => { const m = D.ometa[o[0]]; x.drawImage(m[11] || objects, m[0], m[1], m[2], m[3], o[1] - m[8], o[2] - m[3], m[2], m[3]); if (AN && AN.has(o[0])) AN.obj(x, o, m, m[11] || objects, { x: 0, y: 0 }, performance.now(), 0, false); };
       for (const o of B.objs) if (D.ometa[o[0]][6]) put(o);
       for (const o of B.objs.filter(o => !D.ometa[o[0]][6]).sort((a, b) => a[2] - b[2])) put(o);
       return c;
@@ -866,7 +1014,7 @@
       elMap.innerHTML = '<div class="cm-mapbox"><div class="cm-maphead"><span>Caldera Key</span><button>' + (de ? 'Schließen' : 'Close') + '</button></div><div class="cm-mapbody"><canvas class="cm-mini"></canvas><div class="cm-list"></div></div></div>';
       root.append(elMap);
       const mini = elMap.querySelector('.cm-mini'), mg = mini.getContext('2d'), ids = Object.keys(D.maps).filter(k => !D.maps[k].inside), CW = D.maps[D.start[0]].w, CH = D.maps[D.start[0]].h;
-      mini.width = 6 * CW; mini.height = 5 * CH;
+      mini.width = (D.gridSize ? D.gridSize[0] : 6) * CW; mini.height = (D.gridSize ? D.gridSize[1] : 5) * CH;
       const drawMini = () => {
         mg.fillStyle = '#22407a'; mg.fillRect(0, 0, mini.width, mini.height);
         for (const id of ids) {
@@ -913,7 +1061,7 @@
       peopleNow() { return people.filter(Boolean).map(p => ({ id: p.id, map: p.map, tx: Math.round((p.x - 8) / T), ty: Math.round((p.y - 12) / T) })); },
       setGerman(v) { de = !!v; },
       // registers (or replaces) a map made at runtime: same fields as a map in world.json; terr/block/deco may be typed arrays
-      addMap(id, m) { D.maps[id] = m; delete ready[id]; for (const p of m.places || []) if (!placeOf[p.id]) placeOf[p.id] = [id, p]; if (A && A.id === id) A = area(id); },
+      addMap(id, m) { D.maps[id] = m; delete ready[id]; for (const p of m.places || []) if (!placeOf[p.id]) placeOf[p.id] = [id, p]; if (A && A.id === id) { A = area(id); if (AN) AN.enter(A); } },
       pause(v) { paused = !!v; if (paused) { keys.clear(); pointer = null; } },
       // Kamerafahrt über Kachelpunkte [[tx, ty], …], msPer je Strecke; endet wieder beim Spieler. Liefert ein Promise.
       // msPer: Mindestdauer je Strecke; längere Strecken fahren mit höchstens pxPerS Pixeln je Sekunde; an jedem Ort holdMs Halt.

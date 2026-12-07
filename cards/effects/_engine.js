@@ -2328,6 +2328,71 @@ class GameEngine {
       return { selectedTargets: selected };
     }
 
+    // ── Wahl-Dialoge ohne eigenen Zweig (Puzzle-CPU, 5.12.2026) ─────────────────────────────────
+    // Ohne installiertes CPU-Gehirn (Puzzle, Rollouts ohne Gehirn) fielen diese Arten auf das blanke `true` unten: die Karte las
+    // `choice.optionId` / `playerIdx` / `instId` … als undefined und brach ab (Noble Mummy Guards gab keine Ability zurück,
+    // Divine Gift of Fire fizzelte). Antworten hier sind streng DETERMINISTISCH (Puzzles müssen immer gleich laufen) und nehmen
+    // die erste echte Wahl — nie einen Ablehnen-Eintrag, solange es eine andere Option gibt (die Puzzle-CPU lehnt nichts ab).
+    // Das Gehirn (`_cpu.js`, `cpuGenericChoice`) beantwortet dieselben Arten in normalen CPU-Partien zuerst und kommt nur
+    // hierher, wenn es selbst nichts weiß.
+    if (type === 'optionPicker') {
+      const options = (promptData.options || []).filter(o => o && o.id != null);
+      if (options.length === 0) return null;
+      if (promptData._cpuOptionId != null && options.some(o => String(o.id) === String(promptData._cpuOptionId))) {
+        return { optionId: String(promptData._cpuOptionId) };
+      }
+      const ABLEHNEN = new Set(['cancel', 'decline', 'no', 'skip', 'none', 'pass']);
+      const wahl = options.find(o => !ABLEHNEN.has(String(o.id).toLowerCase())) || options[0];
+      return { optionId: wahl.id };
+    }
+
+    if (type === 'playerPicker') {
+      const erlaubt = Array.isArray(promptData.allowedPlayers) && promptData.allowedPlayers.length > 0
+        ? promptData.allowedPlayers
+        : this.gs.players.map((_, i) => i);
+      const gegner = erlaubt.find(i => i !== promptPi);
+      const wahl = gegner != null ? gegner : erlaubt[0];
+      return wahl != null ? { playerIdx: wahl } : null;
+    }
+
+    if (type === 'instancePick') {
+      const list = promptData.instances || [];
+      if (list.length === 0) return null;
+      return { instId: list[0].instId };
+    }
+
+    if (type === 'blindHandPick') {
+      const n = Math.min(Math.max(1, promptData.maxSelect || 1), promptData.oppHandCount || 0);
+      return { selectedIndices: Array.from({ length: Math.max(0, n) }, (_, i) => i) };
+    }
+
+    if (type === 'pickSurprise') {
+      const list = promptData.surprises || [];
+      const n = Math.min(Math.max(1, promptData.selectCount || promptData.minSelect || 1), list.length);
+      if (list.length === 0 || n < (promptData.minSelect || 1)) return null;
+      return { selectedSurprises: list.slice(0, n).map(s => ({ ...s })) };
+    }
+
+    if (type === 'cardNamePicker') {
+      const erlaubt = Array.isArray(promptData.cardNames) ? promptData.cardNames : [];
+      if (erlaubt.length === 0) return null;
+      // Erst ein erlaubter Name aus der Gegnerhand (Handreihenfolge), sonst der erste erlaubte Name.
+      const oppHand = this.gs.players[this.opponentOf(promptPi)]?.hand || [];
+      const erlaubtSet = new Set(erlaubt);
+      const ausHand = oppHand.find(n => erlaubtSet.has(n));
+      return { cardName: ausHand || erlaubt[0] };
+    }
+
+    if (type === 'abilityAttachTarget') {
+      const eligible = Array.isArray(promptData.eligibleHeroIdxs) ? promptData.eligibleHeroIdxs : [];
+      return eligible.length > 0 ? { heroIdx: eligible[0] } : null;
+    }
+
+    if (type === 'deckPeekPick') {
+      const wahl = (promptData.cards || []).find(c => c && c.selectable);
+      return wahl ? { cardName: wahl.name } : null;
+    }
+
     // Fallback: confirm
     return true;
   }
@@ -3257,6 +3322,9 @@ class GameEngine {
     // (Eraser Beam: „only Spell this turn"). Frueher stempelte nur ein Hook
     // der Eraser-Beam-INSTANZ — fehlte sie in dem Moment (Karte im Deck,
     // spaeter gezogen, aufgedeckt), blieb der Stempel aus.
+    if (hookName === 'afterSpellResolved' && hookCtx?.spellCardData?.cardType === 'Attack' && Number.isInteger(hookCtx.heroIdx)) {
+      this.naechsteAttackAtkVerbrauchen(Number.isInteger(hookCtx.heroOwner) ? hookCtx.heroOwner : hookCtx.casterIdx, hookCtx.heroIdx, hookCtx.spellName || null);   // You! Help!: auch Surprise-Attacks/Effekte, die als Attack zählen
+    }
     if (hookName === 'afterSpellResolved' && hookCtx && hookCtx.spellName && hookCtx.spellName !== 'Eraser Beam') {
       const sp = this.gs.players[hookCtx.casterIdx];
       // W40a (Al, 22.10.2026): NUR Spells stempeln — gespielte Attack-Karten gar nicht (Eraser Beam: „only Spell“); Effekte, die als Spell zählen (Alice: `cardType 'Spell'`), stempeln auch ohne Karte.
@@ -10960,60 +11028,7 @@ class GameEngine {
     // protectors that opt in via `consumeSelf`. Loop stops as soon
     // as damage falls below lethal.
     if (!hookCtx.trueDamage && target?.hp > 0 && target.hp !== undefined && hookCtx.amount >= target.hp) {
-      const targetOwner = this._findHeroOwner(target);
-      if (targetOwner >= 0) {
-        const heroIdx = this.gs.players[targetOwner].heroes.indexOf(target);
-        if (heroIdx >= 0) {
-          const sup = this.gs.players[targetOwner].supportZones[heroIdx] || [];
-          const protectors = [];
-          for (const slot of sup) {
-            for (const cardName of (slot || [])) {
-              // Override-bewusst — dieselbe Regel wie bei
-              // `blocksTargeting` und dem Reaktions-Durchgang.
-              const script = this.supportCardScript(targetOwner, heroIdx, cardName);
-              if (!script?.lethalProtection) continue;
-              const inst = this.cardInstances.find(c =>
-                c.name === cardName && c.owner === targetOwner
-                && c.zone === 'support' && c.heroIdx === heroIdx
-              );
-              if (inst) protectors.push({ inst, script });
-            }
-          }
-          protectors.sort((a, b) =>
-            (b.script.lethalProtection.priority || 0) - (a.script.lethalProtection.priority || 0)
-          );
-          for (const { inst, script } of protectors) {
-            const lp = script.lethalProtection;
-            const params = { target, source, type, amount: hookCtx.amount, targetOwner, heroIdx };
-            try {
-              if (lp.appliesTo && !lp.appliesTo(this, params)) continue;
-              const res = lp.onTrigger ? lp.onTrigger(this, inst, params) : null;
-              if (!res) continue;
-              if (typeof res.newAmount === 'number') hookCtx.amount = res.newAmount;
-              if (res.consumeSelf) {
-                const ps = this.gs.players[targetOwner];
-                // W52a: dieser Weg nimmt die Ausruestung OHNE `onCardLeaveZone` aus der Zone (Smug Coin) — der Equip-Verlust wird trotzdem gemeldet (`onEquipLost`).
-                await this.fireEquipLost(inst, { reason: 'deleted', toZone: ZONES.DELETED, fromOwner: this.physicalSide(inst), fromHeroIdx: heroIdx, fromZoneSlot: inst.zoneSlot, source: inst.name });
-                if (ps.supportZones[heroIdx]?.[inst.zoneSlot]) {
-                  // Nur DIESE Karte nehmen (Darion: die anderen Equips des Stapels bleiben liegen).
-                  const _zeile = ps.supportZones[heroIdx][inst.zoneSlot];
-                  const _ix = _zeile.indexOf(inst.name);
-                  if (_ix >= 0 && _zeile.length > 1) _zeile.splice(_ix, 1);
-                  else ps.supportZones[heroIdx][inst.zoneSlot] = [];
-                }
-                const ownerPs = this.gs.players[inst.originalOwner ?? targetOwner];
-                if (ownerPs) ownerPs.deletedPile.push(inst.name);
-                this._untrackCard(inst.id);
-                this.log('card_deleted', { card: inst.name, player: ps.username });
-              }
-            } catch (err) {
-              console.error(`[Engine] lethalProtection on "${inst.name}" failed:`, err.message);
-              continue;
-            }
-            if (hookCtx.amount < target.hp) break;
-          }
-        }
-      }
+      await this._lethalProtectionPruefen(target, source, type, hookCtx);
     }
 
     // ── Pre-damage hand reaction check (Homerun!, Bamboo Shield, etc.) ──
@@ -11751,7 +11766,11 @@ class GameEngine {
     // ★ v1490: HAND-FENSTER „Held wird besiegt" (Surprising Opportunity) — VOR jedem Aufraeumen und auch vor dem
     // Loesch-Ersatz: Ausruestungen und Anhaengsel liegen noch im Feld. Nur im ersten Durchlauf je Tod.
     if (!target._koProcessed && !opts.skipDefeatWindow) {
+      const _stand = (this.gs.players[ownerIdx]?.heroes || []).includes(target);
       await this._checkHeroDefeatWindowReactions(target, source, ownerIdx);
+      // Soul Absorption: eine Reaktion dieses Fensters hat den Helden GELOESCHT (`deleteHero`) — es gibt ihn nicht mehr: kein Aufraeumen, kein Extra Life, keine Rettung,
+      // kein Niederlage-Ablauf (wie beim Loesch-Ersatz unten; die Spielende-Pruefung hat `deleteHero` selbst gemacht).
+      if (_stand && !(this.gs.players[ownerIdx]?.heroes || []).includes(target)) return false;
     }
 
     // ★ v1329/v1330 — LOESCH-ERSATZ BEIM BESIEGEN (Soul Transmigration
@@ -11809,6 +11828,8 @@ class GameEngine {
         hero: target, source, killerOwner: _toeterBesitzer, _bypassDeadHeroFilter: true,
       });
       await this._runDiscardHooks('onHeroDefeatFinal', { hero: target, source, killerOwner: _toeterBesitzer });
+      // Hook-Up Haunting („Soulmates"): der endgültig gefallene Held reißt seinen Partner mit (spielweit, unabhängig von der Karte; vor Extra Life / Rettung).
+      await require('./_soulmates-shared').folge(this, target);
       // ★ 12.10. (Looting): HAND-FENSTER „ein Held WURDE besiegt" — fuer jeden Spieler, NACH dem Aufraeumen: die Ausruestungen und Anhaengsel des Gefallenen liegen schon in
       // den Ablagen. Vor Extra Life / Rettung: der Tod hat stattgefunden (Ruling 17.8.).
       if (!opts.skipDefeatWindow) await this._checkHeroDefeatWindowReactions(target, source, ownerIdx, 'nach');
@@ -11986,6 +12007,68 @@ class GameEngine {
   /** „cannot be defeated while you control it“ (Deepsea Succubus, Little Lyta): trägt der Held eine Kontrolle mit Schutzmarke `nurSchadenSchutz`? */
   heldNichtBesiegbar(hero) {
     return !!hero?.statuses?.charmed?.nurSchadenSchutz;
+  }
+
+  /**
+   * `lethalProtection`-Scan (Smug Coin & Co.): geht die Ausrüstungen des Helden durch und lässt jeden Schützer `hookCtx.amount` senken (`newAmount`), bis der Treffer nicht mehr
+   * tödlich ist. Aus `actionDealDamage` herausgelöst, damit auch die Todesbindung der Soulmates (Hook-Up Haunting: „ein Effekt, der den Tod ausdrücklich verhindert“) sie
+   * nutzen kann. Verändert `hookCtx.amount` in place.
+   */
+  async _lethalProtectionPruefen(target, source, type, hookCtx) {
+      const targetOwner = this._findHeroOwner(target);
+      if (targetOwner >= 0) {
+        const heroIdx = this.gs.players[targetOwner].heroes.indexOf(target);
+        if (heroIdx >= 0) {
+          const sup = this.gs.players[targetOwner].supportZones[heroIdx] || [];
+          const protectors = [];
+          for (const slot of sup) {
+            for (const cardName of (slot || [])) {
+              // Override-bewusst — dieselbe Regel wie bei
+              // `blocksTargeting` und dem Reaktions-Durchgang.
+              const script = this.supportCardScript(targetOwner, heroIdx, cardName);
+              if (!script?.lethalProtection) continue;
+              const inst = this.cardInstances.find(c =>
+                c.name === cardName && c.owner === targetOwner
+                && c.zone === 'support' && c.heroIdx === heroIdx
+              );
+              if (inst) protectors.push({ inst, script });
+            }
+          }
+          protectors.sort((a, b) =>
+            (b.script.lethalProtection.priority || 0) - (a.script.lethalProtection.priority || 0)
+          );
+          for (const { inst, script } of protectors) {
+            const lp = script.lethalProtection;
+            const params = { target, source, type, amount: hookCtx.amount, targetOwner, heroIdx };
+            try {
+              if (lp.appliesTo && !lp.appliesTo(this, params)) continue;
+              const res = lp.onTrigger ? lp.onTrigger(this, inst, params) : null;
+              if (!res) continue;
+              if (typeof res.newAmount === 'number') hookCtx.amount = res.newAmount;
+              if (res.consumeSelf) {
+                const ps = this.gs.players[targetOwner];
+                // W52a: dieser Weg nimmt die Ausruestung OHNE `onCardLeaveZone` aus der Zone (Smug Coin) — der Equip-Verlust wird trotzdem gemeldet (`onEquipLost`).
+                await this.fireEquipLost(inst, { reason: 'deleted', toZone: ZONES.DELETED, fromOwner: this.physicalSide(inst), fromHeroIdx: heroIdx, fromZoneSlot: inst.zoneSlot, source: inst.name });
+                if (ps.supportZones[heroIdx]?.[inst.zoneSlot]) {
+                  // Nur DIESE Karte nehmen (Darion: die anderen Equips des Stapels bleiben liegen).
+                  const _zeile = ps.supportZones[heroIdx][inst.zoneSlot];
+                  const _ix = _zeile.indexOf(inst.name);
+                  if (_ix >= 0 && _zeile.length > 1) _zeile.splice(_ix, 1);
+                  else ps.supportZones[heroIdx][inst.zoneSlot] = [];
+                }
+                const ownerPs = this.gs.players[inst.originalOwner ?? targetOwner];
+                if (ownerPs) ownerPs.deletedPile.push(inst.name);
+                this._untrackCard(inst.id);
+                this.log('card_deleted', { card: inst.name, player: ps.username });
+              }
+            } catch (err) {
+              console.error(`[Engine] lethalProtection on "${inst.name}" failed:`, err.message);
+              continue;
+            }
+            if (hookCtx.amount < target.hp) break;
+          }
+        }
+      }
   }
 
   async actionDefeatHero(source, target, opts = {}) {
@@ -12640,12 +12723,30 @@ class GameEngine {
   }
 
   /**
+   * ★ Metamorphosis of Serket: Steht auf dem Brett noch die Creature, die die Karte nach dem Opfer in die Zone des Helden gelegt hat (Stempel
+   * `counters._serketSperre = { side, heroIdx }` auf der Instanz), kann dieser Held durch KEINEN Effekt wiederbelebt werden (Golden Ankh, Hymn of Rebirth,
+   * Extra Life, Resuscitation Potion …: alle laufen über `canReviveHero`/`actionReviveHero`). Lebt die Instanz nicht mehr, endet die Sperre von selbst
+   * (kein Zustand am Helden, der veralten könnte).
+   */
+  heldWiederbelebungGesperrt(hero) {
+    if (!hero) return false;
+    for (const c of this.cardInstances) {
+      const m = c.counters?._serketSperre;
+      if (!m || c.zone !== ZONES.SUPPORT || c._deathResolved) continue;
+      if (this.gs.players[m.side]?.heroes?.[m.heroIdx] === hero) return true;
+    }
+    return false;
+  }
+
+  /**
    * Kann dieser Held überhaupt wiederbelebt werden (max HP > 0)? Karten,
    * die Ziele anbieten oder ihre Aktivierung erfragen, filtern hiermit.
    * @param {object} opts  `{ maxHpCap }`, wenn die Karte die max HP fest setzt
    */
   canReviveHero(hero, opts = {}) {
     if (!require('./_revive-shared').canReviveHero(hero, opts)) return false;
+    // ★ Metamorphosis of Serket: „While the Creature remains on the board, the user cannot be revived by any effects."
+    if (this.heldWiederbelebungGesperrt(hero)) return false;
     // ★ v1467: „revive and heal" ist eine Heilung — ein nicht heilbarer
     // Held (Mirjam, Curse of Aging) steht dafuer nicht zur Wahl.
     if (opts.heilt && this._heroHealBlockedObj(hero)) return false;
@@ -14893,6 +14994,24 @@ class GameEngine {
       if (!loadCardEffect(c.name)?.deletesCreaturesMovedFromBoard || this.isCardPassiveDormant(c)) continue;
       return true;
     }
+    return this.areaLoeschtKreatur(inst);
+  }
+
+  /**
+   * ★ „Bottomless Sand Hole" (Area): „While this card remains on the board, all Creatures that are moved from the board to anywhere else are deleted instead." Wie Ankhota (Skript-Flag
+   * `deletesCreaturesMovedFromBoard`), nur dass die Karte in einer Area-Zone liegt — Ankhotas Sonderweg-Bausteine (`ankhotaLoeschtVomBrett`/`-Sonderweg`) greifen damit für beide. Areas gelten NICHT für Karten,
+   * die von Areas ausgenommen sind (Diver Helmet, Shipwrecked: `isAreaImmuneInst`); ohne Instanz (nur Name) gilt die Area. Tokens zählen nicht (eigene Wege).
+   */
+  areaLoeschtKreatur(inst) {
+    if (inst) {
+      const cd = this.getEffectiveCardData(inst) || this._getCardDB()[inst.name] || {};
+      if (!hasCardType(cd, 'Creature') || hasCardType(cd, 'Token')) return false;
+    }
+    for (const c of this.cardInstances || []) {
+      if (c.zone !== ZONES.AREA || !loadCardEffect(c.name)?.deletesCreaturesMovedFromBoard || this.isCardPassiveDormant(c)) continue;
+      if (inst && require('./_diver-helmet-shared').isAreaImmuneInst(this, inst)) return false;
+      return true;
+    }
     return false;
   }
 
@@ -15587,6 +15706,109 @@ class GameEngine {
     return null;
   }
 
+  /**
+   * ★ „Blessing of the Sun" (Hand-Reaktion, Level 0): „Play this card immediately when 1 or more of your Abilities would be affected by an opponent's card or effect.
+   * Negate any effects that card or effect would have on your Abilities."
+   * EIN Fenster für jeden Weg, auf dem eine Karte/ein Effekt des GEGNERS eine Ability von `zielPi` betrifft (Entfernen über `abilityEntfernungVerhindert`, Negieren
+   * der Aktivierung durch Cybug LADYBUG …). Wie Defending the Gate gilt der Schutz für GENAU diesen einen Effekt: `gs._blessingSchild[zielPi]` bleibt bis zum Ende der äußersten
+   * Auflösung (`_flushSurpriseDrawChecks`) stehen — jede weitere Wirkung derselben Karte auf Abilities dieses Spielers prallt ohne neue Frage ab; eine Ablehnung
+   * (`gs._blessingAbgelehnt`) fragt in derselben Auflösung nicht erneut. Ausgelöste Einzeleffekte klammert `mitEigenemTorFenster`.
+   * @param {number} zielPi   Spieler, dessen Ability betroffen wäre
+   * @param {object} quelle   `{ source, sourceOwner, sourceName }` wie bei den Entfernungs-Wegen (Karte, Name oder `{ name, owner }`)
+   * @param {object} [info]   `{ abilityName }` für den Fragetext
+   * @returns {Promise<boolean>} true = die Wirkung auf die Ability wird negiert
+   */
+  _blessingQuelle(quelle = {}) {
+    const s = quelle.source;
+    const name = typeof s === 'string' ? s : (s?.name || quelle.sourceName || null);
+    const owner = typeof quelle.sourceOwner === 'number' ? quelle.sourceOwner
+      : ((s && typeof s === 'object') ? (s.controller ?? s.owner) : undefined);
+    return { name, owner: typeof owner === 'number' ? owner : undefined };
+  }
+
+  async blessingAbilitySchutz(zielPi, quelle = {}, info = {}) {
+    const gs = this.gs;
+    if (this._fastMode || this._inBlessingReaction) return false;
+    const q = this._blessingQuelle(quelle);
+    if (q.owner === undefined || q.owner === zielPi) return false;   // nur Karten/Effekte des GEGNERS
+    if (gs._blessingSchild?.[zielPi]) return true;
+    if (gs._blessingAbgelehnt?.[zielPi]) return false;
+    const ps = gs.players[zielPi];
+    if (!ps) return false;
+    if (gs.firstTurnProtectedPlayer === zielPi) return false;
+    const cardDB = this._getCardDB();
+    const seen = new Set();
+    for (const { cardName } of this._rxKandidaten(ps)) {
+      if (seen.has(cardName)) continue;
+      seen.add(cardName);
+      const script = loadCardEffect(cardName);
+      if (!script?.isAbilityShieldReaction) continue;
+      if (this._handPlayLockedFor(ps, cardName)) continue;
+      const cardData = cardDB[cardName];
+      const cost = cardData?.cost || 0;
+      this._noteRxWindow(ps, cardName, 'seen');
+      if (cost > 0 && !this._rxCanAfford(ps, cost, cardName)) { this._noteRxWindow(ps, cardName, 'gold'); continue; }
+      const _w0 = this._rxErsterWirker(zielPi, cardName, script);
+      if (!_w0) continue;
+      const plan = { casterIdx: _w0.heroIdx, casterSeite: _w0.seite, wisdomCost: 0 };
+
+      const confirmed = await this.promptGeneric(zielPi, {
+        type: 'confirm',
+        title: cardName,
+        _handReactionWindow: true,
+        message: `${q.name || "An opponent's effect"} would affect ${info.abilityName ? `your Ability ${info.abilityName}` : 'your Abilities'}! Activate ${cardName}?`,
+        showCard: cardName,
+        confirmLabel: '☀️ Negate!',
+        cancelLabel: 'No',
+        cancellable: true,
+      });
+      if (!this._confirmSaidYes(confirmed)) { (gs._blessingAbgelehnt ||= {})[zielPi] = true; return false; }
+      if (!(await this._rxCastWirkerWaehlen(ps, cardName, script, plan))) { (gs._blessingAbgelehnt ||= {})[zielPi] = true; return false; }
+      const castingHeroIdx = plan.casterIdx, castingSeite = plan.casterSeite ?? zielPi;
+
+      const _q = this._rxQuelleFuer(ps, cardName);
+      if (!_q) continue;
+      const actualIdx = _q.idx;
+      this._rxAbgang(ps, _q);
+      await this._rxPay(ps, cost, { cardName });
+      this.notePlayedFromHand(zielPi);
+      this._broadcastEvent('play_pile_transfer', {
+        owner: zielPi, cardName,
+        from: _q.ausVorrat ? 'creation' : 'hand', to: 'discard', asPlay: true,
+        fromHandIdx: actualIdx,
+        ...this._rxPileOwnerFlug(zielPi, cardName, _q),
+      });
+      this._broadcastEvent('card_reveal', { cardName, playerIdx: zielPi });
+      await this._delay(300);
+      this.log('blessing_of_the_sun', { card: cardName, player: ps.username, source: q.name, ability: info.abilityName || null });
+
+      const wisdomCost = this._rxWisdomKosten(zielPi, castingSeite, castingHeroIdx, cardData);
+      if (wisdomCost > 0) {
+        await this.actionPromptForceDiscard(zielPi, wisdomCost, { title: 'Wisdom Cost', source: 'Wisdom', selfInflicted: true });
+      }
+      // Gegenreaktions-Fenster: wird die Karte negiert, wirkt der Effekt des Gegners wie vorgesehen; die Karte liegt in der Ablage
+      if (await this._reaktionGespielt(zielPi, cardName, cardData?.cardType, { casterIdx: castingHeroIdx, casterSeite: castingSeite, sourceOwner: q.owner, ort: 'limbo', _q, goldCost: cost })) {
+        (gs._blessingAbgelehnt ||= {})[zielPi] = true;
+        this.sync();
+        return false;
+      }
+      (gs._blessingSchild ||= {})[zielPi] = true;
+      this._inBlessingReaction = true;
+      try {
+        if (script.abilityShieldResolve) await script.abilityShieldResolve(this, zielPi, q, info);
+      } catch (err) {
+        console.error(`[BlessingReaction] ${cardName} threw:`, err.message);
+      } finally {
+        this._inBlessingReaction = false;
+      }
+      const _buddyErsetzt = await this._rxAufgeloest(ps, cardName, castingHeroIdx, { spaetAblegen: true, heroOwner: castingSeite });
+      if (!_buddyErsetzt) this._rxAblagePs(ps, cardName, _q).discardPile.push(cardName);
+      this.sync();
+      return true;
+    }
+    return false;
+  }
+
   async abilityEntfernungVerhindert(inst, toZone, opts = {}) {
     if (!inst || this._fastMode) return false;
     if (toZone === ZONES.ABILITY || toZone === ZONES.SUPPORT) return false;
@@ -15594,6 +15816,8 @@ class GameEngine {
       || (inst.zone === ZONES.SUPPORT && !inst.faceDown && (this.countsAsAbilityInZone(inst.name, inst) || hasCardType(this._getCardDB()[inst.name] || {}, 'Ability')));
     if (!istAbility) return false;
     const seite = inst.zone === ZONES.ABILITY ? inst.owner : this.physicalSide(inst);
+    // Blessing of the Sun: die Hand-Reaktion des Ability-Besitzers gegen eine Karte/einen Effekt des Gegners; vor Leafagami Snake (negiert die Wirkung ganz, keine Schlange noetig)
+    if (await this.blessingAbilitySchutz(seite, opts, { abilityName: inst.name, owner: seite, heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot, zoneType: inst.zone === ZONES.ABILITY ? 'ability' : undefined })) return true;
     const schlange = this.laubSchlangeFuer(seite, inst.heroIdx);
     if (!schlange) return false;
     const pi = schlange.controller ?? schlange.owner;
@@ -15670,7 +15894,7 @@ class GameEngine {
       this.log('ability_protected_by_control', { card: targetCard.name, by: source?.name || null });
       return;
     }
-    if (await this.abilityEntfernungVerhindert(targetCard, ZONES.DISCARD, opts)) return;   // W73d: Leafagami Snake
+    if (await this.abilityEntfernungVerhindert(targetCard, ZONES.DISCARD, { ...opts, source: opts.source ?? source })) return;   // W73d: Leafagami Snake (+ Blessing of the Sun: die Quelle muss mit)
     // ★ v1293 — `opts.unaufhaltsam`: „ignores any effect that would …
     // prevent the target from being defeated" (Midnight Assault). Ueber-
     // springt JEDEN Schutz-/Rettungsweg unten (Unzerstoerbarkeit,
@@ -15908,7 +16132,7 @@ class GameEngine {
       const _selbstLoeschend = !!loadCardEffect(targetCard.name)?.deletesSelfOnDeath && !this.isCardPassiveDormant(targetCard);   // W8: das Selbstlöschen ruht bei Frost/Betäubung/Negation (Hell Fox, Cute Hydra)
       // Ghazma: besiegte Kreaturen werden geloescht (Umleitung ueber `_redirectToDeleted`).
       // D2: in einer Zerstoerungsschleife (`beginDestroyScope`) einmal VOR der ersten Zerstoerung ausgewertet — die Ersatz-Karte (Ankhota, Root …) darf mitfallen, ohne die Rest-Reihenfolge zu aendern.
-      if (isCreatureTarget && !_selbstLoeschend && (opts.loeschend || (typeof this._destroyScope?.geloeschtVorab === 'boolean' ? this._destroyScope.geloeschtVorab : this._gefalleneKreaturenGeloescht()))) {
+      if (isCreatureTarget && !_selbstLoeschend && (opts.loeschend || (typeof this._destroyScope?.geloeschtVorab === 'boolean' ? this._destroyScope.geloeschtVorab : this._gefalleneKreaturenGeloescht()) || this.areaLoeschtKreatur(targetCard))) {
         targetCard._redirectToDeleted = true;
         if (this._wurzelAktiv() && isBoardZone && fromZone === ZONES.SUPPORT) this._wurzelNebel(targetCard.owner, targetCard.heroIdx, targetCard.zoneSlot);
       }
@@ -17246,7 +17470,8 @@ class GameEngine {
     }
     // ★ W73a (Ankhota, the Burier): „Delete all Creatures that are moved from the board to anywhere else." Die Marke setzt Ankhotas `onCardLeaveZone`;
     // JEDES Ziel außerhalb des Bretts (Hand, Deck, Ablage, …) wird zu Gelöscht — auch ein von `_returnToHand` umgeleiteter Weg (die Löschung kommt danach).
-    if (cardInstance._ankhotaLoescht) {
+    // Bottomless Sand Hole (Area, `areaLoeschtKreatur`): dieselbe Ersatzwirkung ohne Marke — die Area setzt sie nicht über einen Hook, die Engine liest sie hier.
+    if (cardInstance._ankhotaLoescht || (fromZone === ZONES.SUPPORT && this.areaLoeschtKreatur(cardInstance))) {
       delete cardInstance._ankhotaLoescht;
       if (fromZone === ZONES.SUPPORT && toZone !== ZONES.SUPPORT && toZone !== ZONES.DELETED) {
         toZone    = ZONES.DELETED;
@@ -23836,12 +24061,14 @@ this._deathWatch = (this._deathWatchStack || []).length
     const hero = this.gs.players[pi]?.heroes?.[heroIdx];
     if (!hero || !amount) return;
     if (!Array.isArray(hero._tempAtkGrants)) hero._tempAtkGrants = [];
-    hero._tempAtkGrants.push({
+    const gabe = {
       amount,
       expiresAtTurn: opts.expiresAtTurn,
       expiresForPlayer: opts.expiresForPlayer,
       source: opts.source || null,
-    });
+      ...(opts.nurNaechsteAttack ? { nurNaechsteAttack: true } : {}),   // You! Help!: gilt nur für die nächste Attack des Helden (`naechsteAttackAtkVerbrauchen`)
+    };
+    hero._tempAtkGrants.push(gabe);
     // Curse suppression — same routing as actionGrantAtk. The
     // _tempAtkGrants record still exists (so the expiry sweep can
     // find and undo the buff later), but the actual ATK delta lands
@@ -23850,12 +24077,39 @@ this._deathWatch = (this._deathWatchStack || []).length
       hero._cursedAtkSuppressed = (hero._cursedAtkSuppressed || 0) + amount;
       this.log('temp_atk_grant_suppressed', { hero: hero.name, amount, source: opts.source || null, reason: 'cursed' });
       this.sync();
-      return;
+      return gabe;
     }
     // v1087: ueber den kanonischen Trichter (siehe check-atk-funnel).
     this._applyHeroAtkDelta(hero, pi, heroIdx, amount);
     this.log('temp_atk_grant', { hero: hero.name, amount, source: opts.source || null });
     this.sync();
+    return gabe;
+  }
+
+  /**
+   * ★ You! Help! („The next time the user attacks this turn, its Attack stat is increased …"): eine befristete ATK-Gabe mit `nurNaechsteAttack` (`grantTempHeroAtk`) endet mit der NÄCHSTEN
+   * Attack des Helden — ob sie trifft, negiert wird oder verpufft. Aufrufer: `zaehleAlsArt('attack', { karte: true })` (gespielte Attack-Karte, zählt NACH der Auflösung), `alsAttackKette`
+   * (Effekt, der als Attack zählt; dort zählt `zaehleAlsArt` VOR dem Treffer, darum Abschluss erst danach) und `afterSpellResolved` mit Attack-Daten (Surprise-Attacks). Idempotent.
+   * `attackName`: Name der gerade aufgelösten Attack — die Karte, die die Gabe erteilt hat (You! Help! ist selbst eine Attack-KARTE), verbraucht ihre eigene Gabe nicht; zwei Kopien vor DERSELBEN
+   * Attack stapeln sich damit.
+   * @returns {number} wie viel ATK zurückgenommen wurde
+   */
+  naechsteAttackAtkVerbrauchen(seite, heroIdx, attackName = null) {
+    const hero = this.gs?.players?.[seite]?.heroes?.[heroIdx];
+    if (!hero || !Array.isArray(hero._tempAtkGrants) || !hero._tempAtkGrants.some(g => g?.nurNaechsteAttack)) return 0;
+    let zurueck = 0;
+    hero._tempAtkGrants = hero._tempAtkGrants.filter(g => {
+      if (!g?.nurNaechsteAttack) return true;
+      if (attackName && g.source === attackName) return true;   // die ausstellende Karte zählt nicht als die nächste Attack
+      zurueck += g.amount || 0;
+      return false;
+    });
+    if (zurueck) {
+      this._applyHeroAtkDelta(hero, seite, heroIdx, -zurueck);   // wie der Ablauf einer befristeten Gabe (Fluch-Zwischenspeicher, Auren)
+      this.log('temp_atk_consumed', { hero: hero.name, amount: zurueck });
+      this.sync();
+    }
+    return zurueck;
   }
 
   /**
@@ -24924,9 +25178,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
     const taken = await this.takeFromPile(pi, pile, cardName, { ...opts, shuffle: pile === 'deck' });
     if (!taken) return null;
-    this._pileFlight(pi, taken.name, pile, 'support', { toHeroIdx: heroIdx, toSlotIdx: slotIdx });
     const inst = await this.actionPlaceCreature(taken.name, pi, heroIdx, slotIdx, {
       ...placeOpts, source: pile, skipPileTransfer: true,
+      _flugStarter: () => this._pileFlight(pi, taken.name, pile, 'support', { toHeroIdx: heroIdx, toSlotIdx: slotIdx }),   // Flug erst nach dem Platzierungs-Fenster
     });
     if (!inst) this.returnToPile(pi, pile, taken.name);
     return inst;
@@ -29737,6 +29991,9 @@ this._deathWatch = (this._deathWatchStack || []).length
         }
         // v1444 Torchure: Zusatz-Action, solange der Held noch vergiftet ist.
         this._torchureZusatz(this.gs.activePlayer);
+        // Spielregel des Duells (Academy-Ausdauerduell, server.js academyGoalWrap): `gs.extraActionEachPhase[p]` gibt Seite p in
+        // JEDER Action Phase eine Zusatz-Action (derselbe zweite Platz wie Torchure, `_bonusMainActions`).
+        this._zusatzActionJePhase(this.gs.activePlayer);
         // Compute which creatures have custom summon conditions that block them
         this.gs.summonBlocked = this.getSummonBlocked(this.gs.activePlayer);
         // Opp-Action-Phase hand reaction window (Burning Fuse, etc.).
@@ -30117,6 +30374,14 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!hero) return;
     ps._bonusMainActions = Math.max(1, ps._bonusMainActions || 0);
     this.log('torchure_bonus_action', { player: ps.username, hero: hero.name });
+  }
+
+  /** Beginn der Action Phase: Zusatz-Action aus einer Spielregel des Duells (`gs.extraActionEachPhase`, je Seite, kein Karteneffekt). */
+  _zusatzActionJePhase(pi) {
+    const ps = this.gs.players[pi];
+    if (!ps || !Array.isArray(this.gs.extraActionEachPhase) || !this.gs.extraActionEachPhase[pi]) return;
+    ps._bonusMainActions = Math.max(1, ps._bonusMainActions || 0);
+    this.log('extra_action_each_phase', { player: ps.username });
   }
 
   async advanceToPhase(playerIdx, targetPhase, opts = {}) {
@@ -30563,6 +30828,13 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (this._cpuPlayerIdx >= 0) {
       const nextPlayer = this.opponentOf(this.gs.activePlayer);
       if (this.isPuzzle && nextPlayer === this._cpuPlayerIdx) {
+        // Erzwungenes Zugende (Terror) kann den Zug beenden, waehrend
+        // der toedliche Treffer eines Creature-Effekts noch abgewickelt
+        // wird — der letzte Gegner steht dann schon auf 0 HP, die
+        // Besiegt-Pruefung ist aber noch nicht gelaufen. Erst sie, dann
+        // das Urteil „gescheitert“ (Eck-Automat der Academy-Arcade).
+        await this.checkAllHeroesDead();
+        if (this.gs.result || this.gs._endGameLaeuft) return;
         // Guardian Beast Zhu's skip-next-turn flag short-circuits the
         // entire CPU "turn" — no status damage, no ON_TURN_START hooks,
         // no failure. The opponent is asleep; nothing happens to or
@@ -31609,6 +31881,14 @@ this._deathWatch = (this._deathWatchStack || []).length
       // Selbstrabatt der Karte (Future Tech Laser Cannon).
       + (typeof sk?.selfCostReduction === 'function'
         ? (sk.selfCostReduction(gs, playerIdx, cardData, this) || 0) : 0);
+    // ★ Possessed Blade of Sinister Vengeance: „This Artifact's Cost is multiplied by the number of Abilities currently attached to the Hero you equip it to."
+    // Skript-Hook `equipCostMultiplier(gs, pi, heroOwner, heroIdx, engine)` → Faktor (0 = gratis). Er wirkt auf den Grundpreis (nach Rusting Crystal), BEVOR Rabatte
+    // (Shu'Chaku, Play Money, Tsu'Ki …) und Ferns Halbierung abziehen. `multExtra` = Mehrpreis gegenüber dem Grundpreis (negativ bei Faktor 0).
+    let multExtra = 0;
+    if (opts.heroIdx != null && typeof sk?.equipCostMultiplier === 'function') {
+      const f = sk.equipCostMultiplier(gs, playerIdx, opts.heroOwner ?? playerIdx, opts.heroIdx, this);
+      if (Number.isFinite(f) && f >= 0) multExtra = Math.round(rawCost * f) - rawCost;
+    }
     // Zielheld-Rabatt (Tsu'Ki: Lunatic Cycles −10).
     let heroEquipReduction = 0;
     if (opts.heroIdx != null) {
@@ -31628,12 +31908,13 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (opts.heroIdx != null && (opts.heroOwner ?? playerIdx) === playerIdx
         && (cardData.subtype || '').toLowerCase() === 'equipment' && !sk?.manualGoldCost
         && this._equipCostHalvedFor(playerIdx)) {
-      const vorher = Math.max(0, rawCost - (playerReduction + handReduction + heroEquipReduction));
+      const vorher = Math.max(0, rawCost + multExtra - (playerReduction + handReduction + heroEquipReduction));
       heroEquipReduction += vorher - Math.ceil(vorher / 2);
     }
     const costReduction = playerReduction + handReduction + heroEquipReduction;
-    const cost = Math.max(0, rawCost - costReduction);
-    return { rawCost, playerReduction, handReduction, heroEquipReduction, costReduction, cost };
+    const cost = Math.max(0, rawCost + multExtra - costReduction);
+    // `heroNetReduction`: der Zielheld-Einfluss als Rabatt gerechnet (Tsu'Ki, Fern MINUS Mehrpreis der Heldenvervielfachung; negativ = teurer) — das veröffentlicht der Server dem Client.
+    return { rawCost, playerReduction, handReduction, heroEquipReduction, heroNetReduction: heroEquipReduction - multExtra, multExtra, costReduction, cost };
   }
 
   /** Trägt `playerIdx` einen lebenden, nicht stillgelegten Helden mit `isEquipCostHalver` (Fern, the Ship Slave)? */
@@ -33942,6 +34223,16 @@ this._deathWatch = (this._deathWatchStack || []).length
       }
     }
 
+    // ★ Flug-Zeitpunkt (Serket 6.12.): Der Flug einer Stapel-Karte in die Zone darf erst starten, WENN das Platzierungs-Fenster des Gegners (oben) zu ist und die Platzierung
+    // feststeht. Vorher startete ihn der Aufrufer (`summonFromDeck`, `placeFromPile`) schon vor dem Fenster: war eine Reaktionskarte (Off Duty …) im Spiel, landete die Karte
+    // sichtbar auf einer noch LEEREN Zone, und der Zustand kam erst nach dem Fenster („Karte verschwindet, taucht nach einer Sekunde auf"). Neu:
+    //   • `opts._flugStarter` — der Aufrufer reicht den Flug als Funktion; er startet hier, direkt vor dem Setzen.
+    //   • `opts.beimFlug`     — optionaler Haken im selben Augenblick (Serket: Sprung der Figur), egal welche Herkunft die Karte hat.
+    let _beimFlugGerufen = false;
+    const _beimFlug = () => { if (!_beimFlugGerufen && typeof opts.beimFlug === 'function') { _beimFlugGerufen = true; try { opts.beimFlug(); } catch (err) { console.error('[placement] beimFlug:', err.message); } } };
+    if (typeof opts._flugStarter === 'function') { _beimFlug(); opts._flugStarter(); }
+    else if (opts.skipPileTransfer) _beimFlug();
+
     let _handFlug = false;
     let _ablage = null;   // v1389: Entnahme-Beleg bei source 'discard'
     if (source === 'hand' && _ausVorrat) {
@@ -33950,6 +34241,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (vi < 0) return null;
       const q = { liste: ps.creationZone, ausVorrat: true, idx: vi };
       if (!opts.skipPileTransfer && !this._fastMode && !this._inMctsSim) {
+        _beimFlug();
         this._broadcastEvent('play_pile_transfer', {
           owner: playerIdx, cardName,
           from: 'creation', to: 'support', fromHandIdx: q.idx,
@@ -33975,6 +34267,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // (Hunting-Lehre v685). `opts.skipPileTransfer` fuer kuenftige
       // Aufrufer mit eigener Choreographie.
       if (!opts.skipPileTransfer && !this._fastMode && !this._inMctsSim) {
+        _beimFlug();
         this._broadcastEvent('play_pile_transfer', {
           owner: playerIdx, cardName,
           from: 'hand', to: 'support', fromHandIdx: idx,
@@ -34015,6 +34308,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // 'discard', …)`). Jetzt dieselbe Bauform: Flug VOR dem Splice,
       // Hooks warten auf die Landung (`_handFlug`).
       if (!opts.skipPileTransfer && !this._fastMode && !this._inMctsSim) {
+        _beimFlug();
         this._broadcastEvent('play_pile_transfer', {
           fromOwner: _pileOwner, toOwner: feld, owner: playerIdx, cardName,
           from: 'discard', to: 'support',
@@ -40376,6 +40670,37 @@ this._deathWatch = (this._deathWatchStack || []).length
     return undefined;
   }
 
+  /**
+   * Defending the Gate: „Negate all effects THAT card or effect would have on cards in your Support Zones" — das Tor gilt für genau EINEN Effekt. Das Merkmal
+   * `gs._gateShieldActive` (und die Ablehnung `_gateDeclined`) wird aber erst am Ende der äußersten Auflösung abgeräumt (`_flushSurpriseDrawChecks`); löst eine
+   * Auflösung MEHRERE getrennte Effekte aus (Book of Doom tötet drei Leprochaun Tokens gleichzeitig, jeder Tod ist ein eigener Auslöser), würde das Tor,
+   * das an den ersten gekettet wurde, auch die übrigen abwehren. Wer so einen eigenständigen, ausgelösten Effekt baut, führt ihn in dieser Klammer aus:
+   * er beginnt ohne fremdes Tor (und fragt das Tor neu), sein eigenes Tor endet mit ihm, ein Tor der äußeren Auflösung bleibt danach unverändert erhalten.
+   */
+  async mitEigenemTorFenster(fn) {
+    const gs = this.gs;
+    const hatSchild = Object.prototype.hasOwnProperty.call(gs, '_gateShieldActive'), schild = gs._gateShieldActive;
+    const hatAbgelehnt = Object.prototype.hasOwnProperty.call(gs, '_gateDeclined'), abgelehnt = gs._gateDeclined;
+    const hatBl = Object.prototype.hasOwnProperty.call(gs, '_blessingSchild'), bl = gs._blessingSchild;
+    const hatBlA = Object.prototype.hasOwnProperty.call(gs, '_blessingAbgelehnt'), blA = gs._blessingAbgelehnt;
+    delete gs._gateShieldActive;
+    delete gs._gateDeclined;
+    delete gs._blessingSchild;
+    delete gs._blessingAbgelehnt;
+    try {
+      return await fn();
+    } finally {
+      delete gs._gateShieldActive;
+      delete gs._gateDeclined;
+      delete gs._blessingSchild;
+      delete gs._blessingAbgelehnt;
+      if (hatSchild) gs._gateShieldActive = schild;
+      if (hatAbgelehnt) gs._gateDeclined = abgelehnt;
+      if (hatBl) gs._blessingSchild = bl;
+      if (hatBlA) gs._blessingAbgelehnt = blA;
+    }
+  }
+
   async _triggerGateCheck(targetOwnerIdx, sourceName = null, quelleBesitzer = undefined, zielName = null) {
     if (!this._gateQuelleIstGegner(targetOwnerIdx, quelleBesitzer)) return false;   // v1377
     // ── v386: Zaehler fuer das Gate-Korrelat ────────────────────────
@@ -41708,6 +42033,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     // new effect can prompt again).
     delete this.gs._gateShieldActive;
     delete this.gs._gateDeclined;
+    delete this.gs._blessingSchild;      // Blessing of the Sun: gleiche Reichweite wie das Tor
+    delete this.gs._blessingAbgelehnt;
 
     // Schleife: Zuege, die eine ausgeloeste Surprise SELBST macht (Camel →
     // zieht), landen waehrend der Aufloesung neu in `_pendingSurpriseDraws`
@@ -43581,6 +43908,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       fromBoard: false, isPlacement: false, isInherentAction: false, zaehltAlsArt: null,
       goldCost: Number.isFinite(extra.goldCost) ? extra.goldCost : (cd?.cost || 0), wisdomCost: 0,
       isInitialCard: false, negated: false, chainClosed: false, resolve: null,
+      ...(Number.isInteger(extra.sourceOwner) && extra.sourceOwner >= 0 ? { sourceOwner: extra.sourceOwner } : {}),   // Besitzer der Quelle, die die Reaction abwehrt (Unguarded Gate: „one of YOUR cards")
       _zentral: true,   // Platzhalter der schon eingesetzten Reaction: die Kettenauflösung fasst Stapel/Flug/Hooks dieses Glieds nicht an (`_resolveReactionChain`)
     };
     // Liegt die Karte noch in der Hand (Front Soldier, `ort: 'hand'`), ist genau diese Kopie im Spiel und kein Kettenkandidat gegen ihre eigene Gegenreaktion.
@@ -43883,14 +44211,18 @@ this._deathWatch = (this._deathWatchStack || []).length
       this._broadcastEvent('play_zone_animation', { type: opts.vorAnim.type, owner: feld, heroIdx, zoneSlot: slotIdx });
       await this._delay(opts.vorAnim.ms ?? 700);
     }
-    if (opts.flug !== false) {
-      this._pileFlight(pi, ab.name, 'deck', 'support', { toHeroIdx: heroIdx, toSlotIdx: slotIdx, ...(feld !== pi ? { toOwner: feld } : {}) });
+    // Platzieren (ohne feste Flugdauer): der Flug startet erst in `actionPlaceCreature`, NACH dem Platzierungs-Fenster des Gegners (siehe dort `_flugStarter`).
+    const _flugSpaeter = mode === 'place' && opts.flug !== false && typeof opts.flug !== 'number';
+    const _flugStarten = () => this._pileFlight(pi, ab.name, 'deck', 'support', { toHeroIdx: heroIdx, toSlotIdx: slotIdx, ...(feld !== pi ? { toOwner: feld } : {}) });
+    if (opts.flug !== false && !_flugSpaeter) {
+      _flugStarten();
       if (typeof opts.flug === 'number' && opts.flug > 0) { this.sync(); await this._delay(opts.flug); }
     }
     let res;
     if (mode === 'place') {
       res = await this.actionPlaceCreature(ab.name, pi, heroIdx, slotIdx, {
         sourceName: opts.source || 'Placement', ...(opts.placeOpts || {}),
+        ...(_flugSpaeter ? { _flugStarter: _flugStarten } : {}),
         source: 'deck', skipPileTransfer: true,
         hookExtras: this.deckHookExtras(opts.hookExtras || {}),
         ...(feld !== pi ? { heldSeite: feld } : {}),
@@ -49127,6 +49459,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       abilityZone: cardInfo.abilityZone || null,
       // ★ W74b (Flesh-Eating Swarm Trap): der Held, den die Karte BEIM SPIELEN waehlt (Ausruestung, Attachment, Ability-Anlegen, Trank): `{ owner (Brettseite), heroIdx }`.
       chosenHero: cardInfo.chosenHero || null,
+      chosenHeroes: cardInfo.chosenHeroes || null,   // Party Crasher: alle beim Spielen gewaehlten Helden (Trank/Artefakt mit Mehrfachwahl)
       // ★ W34a: virtuelle Kette eines Effekts, der als Attack/Spell ZÄHLT (`alsAttackKette` / `alsSpellKette`): `'attack' | 'spell'`. Leser, die ein echtes Kartenspiel
       // verlangen (Shamanic Curse: der Zauber müsste in den Ablagestapel gehen), schließen solche Glieder aus.
       zaehltAlsArt: cardInfo.zaehltAlsArt || null,
@@ -49306,6 +49639,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       }
     } finally {
       if (hatZiele) { if (logVorher === undefined) delete gs._spellDamageLog; else gs._spellDamageLog = logVorher; }
+      this.naechsteAttackAtkVerbrauchen(Number.isInteger(heroOwner) ? heroOwner : pi, heroIdx, name);   // You! Help!: der Treffer des Effekts ist durch (zaehleAlsArt lief VOR ihm)
     }
     return res;
     });
@@ -49450,6 +49784,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!ps || (art !== 'attack' && art !== 'spell')) return;
     const seite = Number.isInteger(heroOwner) ? heroOwner : pi;
     const hero = Number.isInteger(heroIdx) && heroIdx >= 0 ? gs.players[seite]?.heroes?.[heroIdx] : null;
+    if (art === 'attack' && karte && hero) this.naechsteAttackAtkVerbrauchen(seite, heroIdx, name);   // You! Help!: die Attack-KARTE ist aufgelöst (gezählt wird erst danach)
     // ★ W41a (Al, 22.10.2026, Punkt 6): Idej Sword - Kunagi zählt die ORIGINAL-Attack-Karte schon VOR ihrer Wiederholung (die Wiederholung ist eine eigene Attack und unterliegt den Attack-Limits),
     // `doPlaySpell`/Sofort-Guss zählen sie sonst erst NACH `afterSpellResolved`: die Vormerkung (`gs._attackVorgezaehlt`) macht den späteren regulären Zählschritt dieser Karte zum No-op (kein Doppelzählen).
     if (art === 'attack' && karte && gs._attackVorgezaehlt && gs._attackVorgezaehlt.pi === pi && gs._attackVorgezaehlt.heroIdx === heroIdx && gs._attackVorgezaehlt.name === name) {
@@ -55641,6 +55976,30 @@ this._deathWatch = (this._deathWatchStack || []).length
     return require('./_crystals-shared').isTreacherousLent(this, activatorPi, victimPi);
   }
 
+  // ─── AREA-ABZEICHEN ─────────
+  /**
+   * Zonen-Abzeichen je Areabesitzer: eine Area mit `areaBadge(engine, inst)` im Skript (Pyramid of Schemers: gezahlter Preis) liefert einen kurzen Text,
+   * den der Client am Area-Feld zeigt — fuer BEIDE Spieler sichtbar (der Gegner braucht den Preis fuer „Pay Up").
+   * @returns {Array<string|null>} je Spielerindex der zusammengefasste Text (oder null)
+   */
+  getAreaBadges() {
+    const out = [];
+    for (let owner = 0; owner < this.playerCount(); owner++) {
+      const teile = [];
+      for (const areaName of (this.gs.areaZones?.[owner] || [])) {
+        let script = null;
+        try { script = loadCardEffect(areaName); } catch { continue; }
+        if (typeof script?.areaBadge !== 'function') continue;
+        const inst = this.cardInstances.find(c => c.name === areaName && c.zone === 'area' && c.owner === owner);
+        if (!inst) continue;
+        try { const t = script.areaBadge(this, inst); if (t) teile.push(String(t)); }
+        catch (err) { console.error(`[areaBadge] ${areaName}:`, err.message); }
+      }
+      out.push(teile.length ? teile.join(' ') : null);
+    }
+    return out;
+  }
+
   // ─── ACTIVATABLE AREA EFFECTS ─────────
   /**
    * Walk both players' area zones and return the Areas whose
@@ -55660,19 +56019,21 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!ps) return [];
     if (gs.activePlayer !== playerIdx) return [];
     const isMainPhase = gs.currentPhase === 2 || gs.currentPhase === 4 || !!this.gs.skillTest; // Skill Test: freie Effekte jederzeit im Zug
-    if (!isMainPhase) return [];
+    // Pyramid of Schemers: `areaEffectPhases` weitet die Aktivierung auf weitere Phasen des EIGENEN Zuges aus („at any time during their turn").
     const result = [];
     for (let ownerPi = 0; ownerPi < this.playerCount(); ownerPi++) {
       const areaNames = gs.areaZones?.[ownerPi] || [];
       for (const areaName of areaNames) {
         const script = loadCardEffect(areaName);
         if (!script?.areaEffect) continue;
+        if (!isMainPhase && !(Array.isArray(script.areaEffectPhases) && script.areaEffectPhases.includes(gs.currentPhase))) continue;
         const inst = this.cardInstances.find(c =>
           c.name === areaName && c.zone === 'area' && c.owner === ownerPi
         );
         if (!inst) continue;
         const hoptKey = `area-effect:${areaName}:${playerIdx}`;
-        const exhausted = this.gs.hoptUsed?.[hoptKey] === this.gs.turn;
+        // `areaEffectOwnHopt`: das Skript verwaltet sein Einmal-pro-Zug selbst (Pyramid: Summon einmal je Zug, „Pay Up" jederzeit) — die Engine sperrt und stempelt nichts.
+        const exhausted = !script.areaEffectOwnHopt && this.gs.hoptUsed?.[hoptKey] === this.gs.turn;
         // ★ W82 (Shipwrecked): „you cannot activate the effects of … Areas" — die Area bleibt sichtbar, ist aber ausgegraut.
         let canActivate = !exhausted && !this.spielerIstVonAreasAusgenommen(playerIdx);
         if (canActivate && this.zurueckmischAktivierungGesperrt(playerIdx, script)) canActivate = false;   // Distracting Crystal (The Cosmic Depths)
@@ -55701,13 +56062,14 @@ this._deathWatch = (this._deathWatchStack || []).length
     const gs = this.gs;
     if (gs.activePlayer !== activatorPi) return false;
     const isMainPhase = gs.currentPhase === 2 || gs.currentPhase === 4;
-    if (!isMainPhase) return false;
-    if (this.spielerIstVonAreasAusgenommen(activatorPi)) return false;   // ★ W82 (Shipwrecked): Area-Effekte aktivieren ist gesperrt
-    const hoptKey = `area-effect:${areaName}:${activatorPi}`;
-    if (this.gs.hoptUsed?.[hoptKey] === this.gs.turn) return false;
-
     const script = loadCardEffect(areaName);
     if (!script?.areaEffect || typeof script.onAreaEffect !== 'function') return false;
+    if (!isMainPhase && !(Array.isArray(script.areaEffectPhases) && script.areaEffectPhases.includes(gs.currentPhase))) return false;
+    if (this.spielerIstVonAreasAusgenommen(activatorPi)) return false;   // ★ W82 (Shipwrecked): Area-Effekte aktivieren ist gesperrt
+    const hoptKey = `area-effect:${areaName}:${activatorPi}`;
+    const eigenesHopt = !!script.areaEffectOwnHopt;   // Pyramid of Schemers: das Skript verwaltet sein Einmal-pro-Zug selbst
+    if (!eigenesHopt && this.gs.hoptUsed?.[hoptKey] === this.gs.turn) return false;
+
     if (this.zurueckmischAktivierungGesperrt(activatorPi, script)) return false;   // Distracting Crystal (The Cosmic Depths)
     const inst = this.cardInstances.find(c =>
       c.name === areaName && c.zone === 'area' && c.owner === areaOwnerPi
@@ -55723,8 +56085,10 @@ this._deathWatch = (this._deathWatchStack || []).length
 
     // Claim HOPT BEFORE running the effect so a long-running prompt
     // can't be fired twice by a rapid double-click.
-    if (!this.gs.hoptUsed) this.gs.hoptUsed = {};
-    this.gs.hoptUsed[hoptKey] = this.gs.turn;
+    if (!eigenesHopt) {
+      if (!this.gs.hoptUsed) this.gs.hoptUsed = {};
+      this.gs.hoptUsed[hoptKey] = this.gs.turn;
+    }
     // Clear any leftover Gerrymander-decline marker so we only catch
     // declines from this activation's prompts.
     this._lastPromptGerryDeclined = false;
@@ -55772,7 +56136,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         this.log('gerrymander_veto', {
           player: gs.players[activatorPi]?.username, area: areaName,
         });
-      } else {
+      } else if (!eigenesHopt) {
         delete this.gs.hoptUsed[hoptKey];
       }
     }
@@ -56140,7 +56504,12 @@ this._deathWatch = (this._deathWatchStack || []).length
                 c.owner === oi && c.zone === (_e.zoneKind === 'support' ? 'support' : 'ability') && c.heroIdx === hi && c.zoneSlot === zi
               );
               if (inst) {
+                // Controlled Attack setzt nur `controlledBy` (kein `charmedBy`): `_createContext` saehe den GEGNER als Besitzer. Gepruefte Seite ist
+                // der Kontrolleur, wie bei der Aktivierung (`doActivateFreeAbility`); die Brettseite bleibt die physische.
                 const ctx = this._createContext(inst, { event: 'canFreeActivateCheck' });
+                ctx.cardOwner = playerIdx;
+                ctx.cardController = playerIdx;
+                ctx.cardHeroOwner = oi;
                 canActivate = !!script.canFreeActivate(ctx, slot.length);
               } else canActivate = false;
             } catch { canActivate = false; }
@@ -62147,7 +62516,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // Derselbe Fehler wie bei den acht Flugwegen (v1133): eine
       // Absicherung an EINER Stelle ist keine Absicherung.
       // D2: bei zeitgleichen Toden einmal VOR dem ersten Tod ausgewertet (`_geloeschtVorabStempeln`), sonst jetzt.
-      const _ghazmaLoescht = (typeof e._geloeschtVorab === 'boolean') ? e._geloeschtVorab : this._gefalleneKreaturenGeloescht();
+      const _ghazmaLoescht = ((typeof e._geloeschtVorab === 'boolean') ? e._geloeschtVorab : this._gefalleneKreaturenGeloescht()) || this.areaLoeschtKreatur(e.inst);   // Bottomless Sand Hole (Area): nie ein Mitfallen, also nicht vorab gestempelt
       delete e._geloeschtVorab;   // gilt nur fuer DIESEN Tod (ein wiederverwendeter Eintrag bekommt beim naechsten Durchgang einen frischen Wert)
       if (_ghazmaLoescht && this._wurzelAktiv()) this._wurzelNebel(e.inst.owner, e.inst.heroIdx, e.inst.zoneSlot);   // Root: schwarzer Nebel
       const _eigenLoeschend = (!!loadCardEffect(e.inst.name)?.deletesSelfOnDeath && !this.isCardPassiveDormant(e.inst)) || _ghazmaLoescht;   // W8
@@ -64388,6 +64757,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     this._dynamischeAtkNachrechnen();   // W58a: Core/Gun folgen dem Ist-Zustand der Ablage (auch nach dem Todes-Aufraeumen und Direktzugriffen auf die Ablage)
     this._refreshAscensionReadiness();
     require('./_pythia-shared').abgleichen(this);   // Infallible Oracle Pythia: Plaene/Marken („Death Foreseen") mit dem Brett abgleichen
+    require('./_soulmates-shared').abgleichen(this);   // Hook-Up Haunting: Anzeige-Marke „Soulmates" an beiden Helden nachziehen
     this._equipStapelAbgleichen();   // Darion: Effekt wieder frei → alle Equips in den groessten Stapel (nach der laufenden Wirkung)
     this._aufdeckenInHandAbgleichen();   // 23.10.: `revealAlwaysInHand` (Great Vanguard Demon) — aufgedeckt, sobald und solange die Karte auf der Hand liegt, egal wie sie dorthin kam
     // W18a (S01-04): die Sperre von Divine Gift of Skill hängt an der Magic-Arts-Stufe des NUTZERS (nicht des gesperrten Helden) und kann

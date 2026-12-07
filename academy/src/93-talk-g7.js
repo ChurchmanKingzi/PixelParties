@@ -199,7 +199,7 @@ const MEET = {
     { text: "A young woman with short teal hair and an apron so full of enamel pins it clinks when she yawns gives you a sleepy half-smile." },
     { say: "mika", alias: "Young woman with teal hair", text: "\"Morning. It isn't morning? Huh. Still morning for me. Mika. Sleeve & Binder. I work there, I judge, and I know what everything costs.\"" },
     LEARN("mika_1", "mika_2", "mika_4"),
-    MET("mika", "Mika")],
+    MET("mika", "Mika Tanabe")],
   josie: [
     { text: "A woman with long dark red hair under a red hairband, arms bare and tattooed with card suits and waves, gives you a level look." },
     { say: "josie", alias: "Woman with red hair", text: "\"Josie. I own the Mulligan. You're an uphill kid, so you get ginger beer, and I'll call it a mule if it helps.\"" },
@@ -237,7 +237,6 @@ const CHAT = {
     TIP("c", (x) => Q(x.t) + " She says it exactly once. " + Q(x.p || "I will not repeat it.")),
     "\"Results are stamped by the duty clerk, or they did not happen. Call your result before you pack up.\"",
     { when: (s) => s.day >= 3, t: "\"Card text beats rule text. 'Cannot' beats 'can'. You may write that down again.\"" },
-    "\"Lists may be changed at the council clerk's desk in the afternoons. The change counts from the next morning, not from the moment you have a better idea.\"",
     { when: (s) => s.day >= 2, t: "\"The Judge Circle meets on Monday evenings, Seminar Room 2B. Bring a ruling you got wrong.\"" },
   ],
   rox: [
@@ -570,7 +569,7 @@ scene("talk_odalys_tod", {
     ...HEAD("odalys", "talk_odalys_tod", MEET.odalys),
     { when: (s) => s.day !== (s.vars.tod_day || 0), jump: "after" },
     { text: "The kitchen light is still on. Mama Odalys sits at the end of the long table in her slippers, a cup of something in both hands, facing the door." },
-    { say: "odalys", text: "\"Lights out means quiet. I did not say asleep. I said quiet. I could hear that fire from here, and half of what was said at it.\"" },
+    { say: "odalys", text: "\"Quiet from ten means quiet. I did not say asleep. I said quiet. I could hear that fire from here, and half of what was said at it.\"" },
     { jump: "both" },
     { label: "after" },
     { say: "odalys", text: "\"Some of you have red eyes this morning, and not from the smoke. I don't ask. I make eggs.\"" },
@@ -586,9 +585,8 @@ scene("talk_hana_day2", {
   steps: [
     ...HEAD("hana", "talk_hana_day2", MEET.hana),
     { text: "Ms. Kirishima's office: a desk, a kettle, attendance sheets squared to the millimeter, and a printout of this morning's board with one line underlined in red." },
-    { say: "hana", text: "\"Mr. Vance. The board accepted your list at seven forty-five. I registered it yesterday at the table; it is now a matter of record.\"" },
+    { say: "hana", text: "\"Mr. Vance. The board put your name up at seven forty-five. I registered it yesterday at the table; it is now a matter of record.\"" },
     LEARN("hana_1"),
-    { say: "hana", text: "\"If you wish to change it, the council clerk's desk takes changes in the afternoons. They count from the next morning, not from the moment you have a better idea.\"" },
     { say: "hana", text: "\"Classes begin tomorrow. Lore and History at nine, Table Practicum at half past eleven. Rules and Judging is mine, on Thursday at midday. Bring the full Comprehensive Rules.\"" },
     { choice: [
       { text: "\"Could I ask about judging?\"", when: NF("talk_hana_circle"), steps: [ME("\"Could I ask about judging?\""),
@@ -691,7 +689,6 @@ scene("talk_hana_week2", {
     { when: ON(/^campus_core__2$/), jump: "circle" },
     { when: ON(/^town_north__2$/), jump: "shop" },
     { say: "hana", text: "\"The first weekly sheet is up. I do not read it for the ranks, Mr. Vance. I read it for the penalties. There were fewer than last year.\"" },
-    { say: "hana", text: (s) => s.day < 10 ? "\"Your list must be countersigned at the council clerk's desk by Wednesday evening, between two and six. Sign it. Ten ranks is a great deal to lose to a pen.\"" : s.day === 10 ? "\"Today is the countersigning deadline. If you have not signed your list, go now: the clerk's desk, until six. Ten ranks is a great deal to lose to a pen.\"" : "\"You signed your list on time, I hope. The ones who did not are now ten ranks wiser.\"" },
     TIPSTEP("hana", "c", TPL.hana, ["sign", "sheet"]),
     { jump: "done" },
     { label: "circle" },
@@ -1254,7 +1251,7 @@ scene("talk_santangel_day2", {
     { when: ON(/^campus_core__4$/), jump: "office" },
     { when: ON(/^campus_west$/), jump: "terraces" },
     { text: "The Quad is full before breakfast is over. Prof. Santángel stands by the main steps with no notes, watching the board finish its clatter." },
-    { say: "santangel", text: (s) => s.minutes < 485 ? "\"In a few minutes I shall tell three hundred people that the ladder does not lie. It does, occasionally. It lies less than they do.\"" : "\"I have just told three hundred people that the ladder does not lie. It does, occasionally. It lies less than they do.\"" },
+    { say: "santangel", text: (s) => s.minutes < 485 ? "\"In a few minutes I shall tell a hundred and forty-four people that the ladder does not lie. It does, occasionally. It lies less than they do.\"" : "\"I have just told a hundred and forty-four people that the ladder does not lie. It does, occasionally. It lies less than they do.\"" },
     { say: "santangel", text: "\"Orientation is at nine, in the Lecture Hall. The ladder will still be here at three.\"" },
     { jump: "done" },
     { label: "office" },
@@ -1697,6 +1694,8 @@ scene("talk_vivienne_week2", {
     { text: "The ON AIR lamp is lit and the studio is packed for the Top Deck's season premiere. Ms. Laurent stands in the dark behind camera two, mouthing every line half a second before Bex says it." },
     { say: "vivienne", text: "\"Shh. She's good, isn't she? Better than I was at her age. Don't you ever tell her I said that, darling, or I'll have to retire again.\" Her eyes don't leave the desk. \"Watch her hands, not the camera. That's where the show is.\"" },
     LEARN("vivienne_x_rates_bex", "bex_1"),
+    { say: "vivienne", text: "\"She opens every show with the same line from some old cartoon. 'Present day. Present time.'\" A sigh. \"I asked her once what it meant, darling. She told me for forty minutes. I've never asked again.\"" },
+    LEARN("bex_x_present_day", "bex_x_anime_refs"),
     { label: "done" },
     TIPSTEP("vivienne", "c", TPL.vivienne, ["topdeck"]),
     ...ENDR("vivienne", "talk_vivienne_week2", [{ t: "\"Darling.\" A finger to her lips, and a wink.", n: true }])

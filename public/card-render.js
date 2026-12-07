@@ -1007,22 +1007,35 @@
   }
 
   // ═════════════ Kunst ═════════════
-  // art.json: { atlas, a: { Schluessel: [x,y,w,h] }, b: { Schluessel: 'id.webp' } }
-  //   a = natives Pixelraster im Atlas (EINE Datei), b = Vollaufloesung als Einzeldatei (nur bei Bedarf geladen)
-  let artIndex = null, atlasImg = null, artBase = '/cardgen/';
-  const fullCache = new Map();
-  async function loadArtIndex() {
-    if (artIndex) return artIndex;
-    const idx = await fetch(artBase + 'art.json').then(r => r.json());
-    atlasImg = await loadImage(artBase + idx.atlas);
-    artIndex = idx;
-    return idx;
+  // art-chunks.json: { chunks: ['<hash>.png', …], a: { Schluessel: [Chunk, x, y, w, h] }, b: { Schluessel: 'id.webp' } }
+  //   a = natives Pixelraster in einem kleinen Teil-Atlas (cardgen/chunks/, ~16 Bilder nach Archetyp, gebaut von
+  //   scripts/build-card-art.py) — geladen wird nur der Chunk der Karte, die gerade gezeichnet wird, nicht mehr der ganze
+  //   13-MB-Atlas vor der ersten Karte; b = Vollaufloesung als Einzeldatei (nur bei Bedarf geladen).
+  //   Fehlt art-chunks.json (alter Stand), gilt art.json: { atlas, a: { Schluessel: [x,y,w,h] }, b } mit EINEM Atlas.
+  let artIndex = null, artIndexP = null, artBase = '/cardgen/';
+  const fullCache = new Map(), chunkCache = new Map();
+  function loadArtIndex() {
+    if (artIndex) return Promise.resolve(artIndex);
+    if (!artIndexP) artIndexP = (async () => {
+      let idx = null;
+      try { const r = await fetch(artBase + 'art-chunks.json'); if (r.ok) idx = await r.json(); } catch (e) { /* alter Stand */ }
+      if (!idx || !Array.isArray(idx.chunks)) { idx = await fetch(artBase + 'art.json').then(r => r.json()); idx.chunks = null; }
+      artIndex = idx;
+      return idx;
+    })().catch(e => { artIndexP = null; throw e; });
+    return artIndexP;
+  }
+  // ein Teil-Atlas (bzw. der alte Gesamt-Atlas), je Datei nur einmal geladen; ein Fehlschlag wird beim naechsten Mal neu versucht
+  function chunkImage(k) {
+    const f = artIndex.chunks ? 'chunks/' + artIndex.chunks[k] : artIndex.atlas;
+    if (!chunkCache.has(f)) { const p = loadImage(artBase + f); chunkCache.set(f, p); p.catch(() => chunkCache.delete(f)); }
+    return chunkCache.get(f);
   }
   /** Kunst zu einem Schluessel (Kartenname oder Skin-Name) — null, wenn es keine gibt. */
   async function getArt(key) {
     const idx = await loadArtIndex();
     const r = idx.a[key];
-    if (r) return { src: atlasImg, sx: r[0], sy: r[1], sw: r[2], sh: r[3] };
+    if (r) return idx.chunks ? { src: await chunkImage(r[0]), sx: r[1], sy: r[2], sw: r[3], sh: r[4] } : { src: await chunkImage(), sx: r[0], sy: r[1], sw: r[2], sh: r[3] };
     const f = idx.b[key];
     if (f) {
       if (!fullCache.has(f)) fullCache.set(f, loadImage(artBase + 'art/' + f));

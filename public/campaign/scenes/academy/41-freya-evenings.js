@@ -85,12 +85,25 @@ const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLEN
 // Ton: Abends ist Freya ausgesprochen flirty, aber nie drängend; jedes Nein wird sofort und freundlich angenommen und gibt
 //   eher Zuneigung. Sex nur angedeutet (Einwilligung ausdrücklich an der Tür, Abblende, Morgen danach). Casual, nicht
 //   romanceable: sie sagt es selbst (Besuch 1 Ende, Einladung, Morgen, Stufe 2/3). Nächte geben KEINE Zuneigung.
+// ROMANCE-ROUTE (42b-romance-route.js), Vorgabe des Spielgestalters: Freya flirtet auch bei einer Route weiter (das ist ihre
+//   Natur), nur weniger forsch, und sie wird NIE körperlich, solange ein anderes Mädchen im Spiel ist. FHOLD = Route committed
+//   oder Kandidatin aus Truth or Dare noch offen. Dann: Stufe 1 (necken, nichts vor Publikum), Besuch 1 ja (reines Gespräch),
+//   Besuch 2 (Gutenachtkuss) und 3 (Einladung) nicht, kein Nachfragen, keine Nacht-Angebote in freya_again. Ist die Route
+//   committed, sagt sie es einmal selbst (freya_step_back, Flag freya_stepped_back) und neckt danach mit Blick auf das Date
+//   (FBACK-Zeilen in freya_again). Ohne Route (romance_none) ist sie weiter casual spielbar; am Mixer kann der Strang mit
+//   einer ausdrücklichen Einladung richtig losgehen (bf_dance_freya in 52b-mixer-dance.js).
 // Offen für den Autor: Freyas „eine Regel“ (Bibel) bleibt unberührt; Dmitri/Josie/Tobias-Bezüge erst ab ihren Tagen.
 
 const FALIAS = { hedda: "Girl with a petition", trixie: "Girl in a striped shirt", odalys: "Woman with a wooden spoon" };
 const FVIS = (s)=>s.vars["freya_visits"]||0, FNIGHTS = (s)=>s.vars["freya_nights"]||0;
+// Romance-Route committed (42b-romance-route.js): Freya sagt es einmal (freya_step_back) und neckt danach nur noch.
+const FBACK = (s)=>!!(STORY.romance && STORY.romance.committed(s));
+// Ein anderes Mädchen ist im Spiel (Route committed oder Kandidatin noch offen): flirten ja, körperlich nie.
+const FHOLD = (s)=>FBACK(s) || !!(STORY.romance && STORY.romance.candidate(s) && !STORY.romance.none(s));
+const FDATE = (s)=>(STORY.romance && STORY.romance.NAME[STORY.romance.route(s)]) || "your date";
 // Flirt-Stufe 1–3 (siehe Kopfkommentar).
 const FTIER = (s)=>{
+  if (FHOLD(s)) return 1;
   if (!s.flags["freya_slept"] && (s.flags["freya_declined"] || s.flags["freya_friends"])) return 1;
   const p = FVIS(s) + 2 * FNIGHTS(s), t = p >= 11 ? 3 : p >= 6 ? 2 : 1, cap = s.vars["freya_cap"]||0;
   return cap ? Math.min(t, cap) : t;
@@ -101,6 +114,7 @@ const FOPEN = (s)=>!s.flags["freya_open_secret"] && !!s.flags["freya_slept"] && 
 // Fragt sie heute (unter Freunden) nach, ob er es sich anders überlegt hat? (siehe Kopfkommentar)
 const FRLAST = (s)=>(s.vars["freya_reask_last"] === undefined ? 3 : s.vars["freya_reask_last"]), FRNO = (s)=>s.vars["freya_reask_no"]||0;
 const FREASK = (s)=>{
+  if (FHOLD(s)) return false;
   if (s.flags["freya_slept"] || s.flags["freya_friends"] || FVIS(s) - FRLAST(s) < 3) return false;
   if (s.flags["freya_not_yet"]) return FRNO(s) < 3;
   if (s.flags["freya_declined"]) return !s.flags["freya_reask_final"] && FVIS(s) >= 9;
@@ -119,10 +133,15 @@ scene("freya_evening", {
     { run: (s)=>{ s.vars["freya_day"] = s.day; } },
     // Beim Einhängen korrigiert: erst verzweigen, dann spielen (sonst liefen Besuch 1, 2 und 3 an einem Abend hintereinander,
     // weil jeder Besuch die Bedingung des folgenden end-Schritts schon selbst aufhebt).
+    // Besuch 1 ist reines Gespräch und läuft auch bei einer Route; Kuss (2) und Einladung (3) nicht (FHOLD).
     { when: (s)=>!s.flags["freya_v1"], jump: "v1" },
-    { when: (s)=>!s.flags["freya_v2"], jump: "v2" },
-    { when: (s)=>!s.flags["freya_invited"], jump: "v3" },
+    { when: (s)=>FBACK(s) && !s.flags["freya_stepped_back"], jump: "back" },
+    { when: (s)=>!FHOLD(s) && !s.flags["freya_v2"], jump: "v2" },
+    { when: (s)=>!FHOLD(s) && !s.flags["freya_invited"], jump: "v3" },
     { scene: "freya_again" },
+    { end: true },
+    { label: "back" },
+    { scene: "freya_step_back" },
     { end: true },
     { label: "v1" },
     { scene: "freya_visit1" },
@@ -811,6 +830,12 @@ scene("freya_again", {
     { when: (s)=>FT(1)(s) && FV(2)(s), ...NOTE("trixie", "Talks to the bees in her sleep, according to Freya; once it was about rent.") },
     { when: (s)=>FT(1)(s) && FV(2)(s), ...LEARN("trixie_x_sleep_talks") },
     { when: (s)=>FT(1)(s) && FV(0)(s), say: "freya", text: "The book lifts a quarter of an inch. \"You have caught the sun on your nose. It suits you. I say so in case nobody else has had the manners.\"" },
+    // Route committed: sie neckt weiter, mit Blick auf das Date, und bleibt dabei auf ihrer Seite der Stufe
+    { when: (s)=>FBACK(s) && FV(1)(s), say: "freya", text: (s)=>"\"How is " + FDATE(s) + "? Tell her I said you have a good jaw. Not to make trouble. To make conversation.\"" },
+    { when: (s)=>FBACK(s) && FV(2)(s), text: "She looks you over, once, out of pure habit, and then turns to the sea with enormous virtue." },
+    { when: (s)=>FBACK(s) && FV(2)(s), say: "freya", text: "\"I was not looking. I was admiring the general area. It is allowed; I asked the general area.\"" },
+    { when: (s)=>FBACK(s) && FV(0)(s), say: "freya", text: (s)=>"\"I am behaving, Rowan. It is exhausting. You may tell " + FDATE(s) + " I am behaving, and that it is a compliment to her.\"" },
+    { when: FBACK, ...NOTE("freya", "Still flirts now that he has a date, lightly and out loud, and keeps her hands entirely to herself.") },
     // Stufe 2: sagt laut, was ihr Spaß macht
     { when: (s)=>FT(2)(s) && FV(1)(s), say: "freya", text: "\"Do you know my favorite thing on this island? Not the sea. The half-second before you go red, while you are still deciding whether to.\"" },
     { when: (s)=>FT(2)(s) && FV(1)(s), ...NOTE("freya", "Says her favorite thing on the island is the half-second before he goes red.") },
@@ -865,17 +890,17 @@ scene("freya_again", {
         { text: "Somewhere in the middle of it you notice that this is one of the easier hours of your week." },
         { time: 30 }
       ] },
-      { text: "\"Is that standing offer still standing?\"", when: (s)=>!!s.flags["freya_slept"], steps: [
+      { text: "\"Is that standing offer still standing?\"", when: (s)=>!!s.flags["freya_slept"] && !FHOLD(s), steps: [
         { say: "rowan", text: "\"Is that standing offer still standing?\"" },
         { scene: "freya_night_again" }
       ] },
-      { text: "\"That offer of yours. Does it keep?\"", when: (s)=>!s.flags["freya_slept"] && !s.flags["freya_reoffered"] && FRLAST(s) !== FVIS(s) && !!(s.flags["freya_not_yet"] || s.flags["freya_declined"]), steps: [
+      { text: "\"That offer of yours. Does it keep?\"", when: (s)=>!FHOLD(s) && !s.flags["freya_slept"] && !s.flags["freya_reoffered"] && FRLAST(s) !== FVIS(s) && !!(s.flags["freya_not_yet"] || s.flags["freya_declined"]), steps: [
         { say: "rowan", text: "\"That offer of yours. Does it keep?\"" },
         { flag: "freya_reoffered" },
         { say: "freya", text: "\"It keeps.\" She looks at her glass, which is her first, and pushes it a little away along the step. \"Tonight? Or are you only asking?\"" },
         { flag: "freya_ask_now" }
       ] },
-      { text: "\"I said I might change my mind. I have.\"", when: (s)=>!s.flags["freya_slept"] && !s.flags["freya_reoffered"] && !!s.flags["freya_door_open"] && !s.flags["freya_not_yet"] && !s.flags["freya_declined"], steps: [
+      { text: "\"I said I might change my mind. I have.\"", when: (s)=>!FHOLD(s) && !s.flags["freya_slept"] && !s.flags["freya_reoffered"] && !!s.flags["freya_door_open"] && !s.flags["freya_not_yet"] && !s.flags["freya_declined"], steps: [
         { say: "rowan", text: "\"I said I might change my mind. I have.\"" },
         { flag: "freya_reoffered" },
         { say: "freya", text: "\"Have you.\" She sits up, interested, and not in the least surprised, and pushes her glass a little away along the step." },

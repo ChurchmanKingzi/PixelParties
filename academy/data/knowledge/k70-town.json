@@ -1,0 +1,1015 @@
+{
+ "facts": {
+  "ines_x_lisbon_card": {
+   "who": "ines",
+   "cat": "history",
+   "text": "The Lisbon finalists were given a silver-edged card; she gave hers away the night of the final, and it ended up in the pawn shop's glass case.",
+   "deep": false
+  },
+  "ines_x_final_kept": {
+   "who": "ines",
+   "cat": "event",
+   "text": "She keeps the Lisbon finalists' card behind the grinder now, next to her old trophy, because Rowan brought it home.",
+   "deep": false
+  },
+  "ines_x_lost_on_purpose": {
+   "who": "ines",
+   "cat": "history",
+   "text": "She lost the Lisbon final on purpose so her opponent would keep his scholarship; he teaches at the Academy today, and neither has ever said a word.",
+   "deep": true
+  },
+  "ravi_x_undercard": {
+   "who": "ravi",
+   "cat": "history",
+   "text": "He anonymously writes 'The Undercard', the student paper's gossip column; printer's ink on his cuff gave him away.",
+   "deep": true
+  },
+  "aurele_x_never_plays": {
+   "who": "aurele",
+   "cat": "trait",
+   "text": "He has never played the game himself; he only ever needed to see how the players stood up.",
+   "deep": false
+  },
+  "aurele_x_tinka_best": {
+   "who": "aurele",
+   "cat": "opinion",
+   "text": "Privately he thinks Tinka is the best hatmaker he has ever trained, and would never tell her.",
+   "deep": false
+  },
+  "aurele_x_vanished_costume": {
+   "who": "aurele",
+   "cat": "history",
+   "text": "He keeps the midnight-blue costume of a player who walked out in the middle of a final decades ago and was never seen again.",
+   "deep": true
+  },
+  "tinka_x_sleeve_art": {
+   "who": "tinka",
+   "cat": "want",
+   "text": "She draws her own card-sleeve designs and would love Dex to sell them, but would rather die than ask.",
+   "deep": true
+  },
+  "tinka_x_sleeves_prize": {
+   "who": "tinka",
+   "cat": "event",
+   "text": "Her sleeve design became a Friday Draft prize at Sleeve & Binder after Rowan showed it to Juno.",
+   "deep": false
+  },
+  "proprietor_x_uncollected_box": {
+   "who": "proprietor",
+   "cat": "history",
+   "text": "Behind his counter stands a box of uncollected pledges dated thirty years ago; he sells nothing from it.",
+   "deep": true
+  },
+  "hesper_x_daughter": {
+   "who": "hesper",
+   "cat": "family",
+   "text": "The '& Daughter' on her sign is Lottie, who left for the mainland ten years ago and does not write; Hesper has never changed the sign.",
+   "deep": true
+  },
+  "sal_x_loss_book": {
+   "who": "sal",
+   "cat": "habit",
+   "text": "He keeps a leather book of every game he has lost at his window: nine in forty years, before Rowan.",
+   "deep": true
+  },
+  "bram_x_loaf_for_tamsin": {
+   "who": "bram",
+   "cat": "history",
+   "text": "The extra loaf he leaves on the harbor bench is for Old Tamsin, who once brought his father home through a storm.",
+   "deep": true
+  },
+  "yusuf_x_keeps_silent": {
+   "who": "yusuf",
+   "cat": "trait",
+   "text": "He knows every prescription at the Academy and keeps absolute silence; he would break it only if a life depended on it.",
+   "deep": true
+  },
+  "clementine_x_never_opened": {
+   "who": "clementine",
+   "cat": "trait",
+   "text": "She has handled every booster on the island for forty years without opening one, and can tell a foil by its weight.",
+   "deep": false
+  },
+  "clementine_x_reads_postcards": {
+   "who": "clementine",
+   "cat": "history",
+   "text": "She reads every postcard that passes through her hands and trades rumors for stamps.",
+   "deep": true
+  },
+  "dot_x_gladys_bell": {
+   "who": "dot",
+   "cat": "event",
+   "text": "Gladys's brass bell, from Dot's father's bicycle, went missing outside the police station.",
+   "deep": false
+  },
+  "dot_x_knows_nell": {
+   "who": "dot",
+   "cat": "history",
+   "text": "Dot knows Nell is behind the 'finds' and lets her be while things turn up again; one missing thing does not fit the pattern.",
+   "deep": true
+  },
+  "nell_x_sells_to_enzo": {
+   "who": "nell",
+   "cat": "history",
+   "text": "Nell sells shiny cards to the dealer with the sunglasses at the night market, and he does not ask where they come from.",
+   "deep": false
+  },
+  "nell_x_ferry_tin": {
+   "who": "nell",
+   "cat": "want",
+   "text": "Nell keeps a tin of coins for the ferry and a train to the mainland, to look for her mother.",
+   "deep": true
+  },
+  "leo_x_father_dropout": {
+   "who": "leo",
+   "cat": "family",
+   "text": "The twins' father, who sweeps the harbor every morning, went to the Academy and dropped out; he keeps one card in his wallet and never plays it.",
+   "deep": true
+  },
+  "augustin_x_looks_uphill": {
+   "who": "augustin",
+   "cat": "opinion",
+   "text": "Asked who will pay for the breakwater, he glances up the hill toward the Academy.",
+   "deep": false
+  },
+  "augustin_x_plaque": {
+   "who": "augustin",
+   "cat": "plan",
+   "text": "He is putting up a plaque in the town hall for Constance Kalloway's unrecorded tournament win.",
+   "deep": false
+  },
+  "augustin_x_tournament_lever": {
+   "who": "augustin",
+   "cat": "plan",
+   "text": "He wants the Academy to pay for the breakwater and has hinted in a letter that the tournament's welcome depends on it.",
+   "deep": true
+  },
+  "ezekiel_x_sailor_name": {
+   "who": "ezekiel",
+   "cat": "history",
+   "text": "The 'a sailor' stone belongs to Elias Dunmore of the brig Kittiwake, wrecked on the reef the night someone put out the light on the point.",
+   "deep": true
+  },
+  "juno_x_wheel_dex": {
+   "who": "juno",
+   "cat": "relation",
+   "text": "Dex sometimes decides what goes on the special-rule wheel with her.",
+   "deep": false
+  },
+  "juno_x_tinka_prize": {
+   "who": "juno",
+   "cat": "plan",
+   "text": "She put Tinka's sleeve design up as a Friday Draft prize.",
+   "deep": false
+  },
+  "juno_x_bet_with_dex": {
+   "who": "juno",
+   "cat": "history",
+   "text": "The weekly special rules settle a running bet with Dex; whoever wins gets the shop for a day.",
+   "deep": true
+  },
+  "ola_x_pawned_guitar": {
+   "who": "ola",
+   "cat": "history",
+   "text": "When money got tight she pawned her old twelve-fret guitar at Second Draw, and the ticket has run out.",
+   "deep": true
+  },
+  "ola_x_guitar_home": {
+   "who": "ola",
+   "cat": "event",
+   "text": "Rowan bought back her pawned guitar and gave it to her; she plays it on Main Street again.",
+   "deep": false
+  },
+  "tomasz_x_plays_piano": {
+   "who": "tomasz",
+   "cat": "hobby",
+   "text": "He plays nocturnes on the church piano at night; Ezekiel leaves the side door open for him.",
+   "deep": true
+  },
+  "hob_x_lighthouse_fall": {
+   "who": "hob",
+   "cat": "history",
+   "text": "He lost his eye falling from the lighthouse gallery, not to a shark; Silas Grieve found him and never told.",
+   "deep": true
+  },
+  "ada_x_backgammon_only": {
+   "who": "ada",
+   "cat": "opinion",
+   "text": "Ada plays only backgammon and says cards are for people who cannot count pips.",
+   "deep": false
+  },
+  "ada_x_constance_win": {
+   "who": "ada",
+   "cat": "history",
+   "text": "Constance won the town's Academy tournament sixty-five years ago; the town book has a gap that year, and Ada still minds.",
+   "deep": true
+  },
+  "ada_x_plaque_tuesday": {
+   "who": "ada",
+   "cat": "event",
+   "text": "The final Constance won was on a Tuesday: the only date the sisters have ever agreed on.",
+   "deep": false
+  },
+  "constance_x_won_tournament": {
+   "who": "constance",
+   "cat": "history",
+   "text": "Constance was the first woman to win the town's Academy tournament, beating a boy from the hill three games straight.",
+   "deep": true
+  },
+  "constance_x_photo_tuesday": {
+   "who": "constance",
+   "cat": "event",
+   "text": "Constance keeps the photograph of her tournament win in her net bag, where it won't get wet.",
+   "deep": false
+  },
+  "bess_x_taught_constance": {
+   "who": "bess",
+   "cat": "history",
+   "text": "Bess taught Constance to play sixty years ago and has never beaten her since.",
+   "deep": true
+  },
+  "imogen_x_six_oh_two": {
+   "who": "imogen",
+   "cat": "event",
+   "text": "Rowan helped her raise the weather flags at two minutes past six, which she called acceptable.",
+   "deep": false
+  },
+  "imogen_x_megaphone": {
+   "who": "imogen",
+   "cat": "history",
+   "text": "Captain Stroud broke off their engagement thirty-one years ago from the ferry bridge, by megaphone; he tells it the other way round.",
+   "deep": true
+  },
+  "tamsin_x_last_game": {
+   "who": "tamsin",
+   "cat": "history",
+   "text": "Tamsin played her last game on a ship's deck sixty years ago and won a ring off her opponent's little finger.",
+   "deep": false
+  },
+  "tamsin_x_all_true_hint": {
+   "who": "tamsin",
+   "cat": "trait",
+   "text": "Tamsin hints that all her wildest stories are true, including the light in the north and something under Gull Rock.",
+   "deep": true
+  },
+  "greta_x_father_wrote_winner": {
+   "who": "greta",
+   "cat": "history",
+   "text": "Greta's father photographed Constance's tournament win and was the only one who wrote 'WINNER' on it.",
+   "deep": false
+  },
+  "greta_x_burned_quickly": {
+   "who": "greta",
+   "cat": "trait",
+   "text": "She says the missing year in her archive burned, too quickly; the shelves around the gap are not even smoky.",
+   "deep": true
+  },
+  "marisol_x_room7_light": {
+   "who": "marisol",
+   "cat": "event",
+   "text": "After midnight Marisol heard that the light in Room 7 at the Drowned Anchor was on.",
+   "deep": false
+  },
+  "marisol_x_took_laszlos_deck": {
+   "who": "marisol",
+   "cat": "history",
+   "text": "Thirty years ago Marisol was the harbor's card shark and took László's first deck off him; she still plays it.",
+   "deep": true
+  },
+  "marisol_x_sleeves_fit": {
+   "who": "marisol",
+   "cat": "event",
+   "text": "László's old sleeves, brought by Rowan, still fit the deck she took from him.",
+   "deep": false
+  },
+  "fergus_x_room7": {
+   "who": "fergus",
+   "cat": "history",
+   "text": "Room 7 has been booked by post, in cash, every year for thirty years; nobody comes, and Fergus makes the bed every Sunday.",
+   "deep": true
+  },
+  "rosalind_x_something_else": {
+   "who": "rosalind",
+   "cat": "history",
+   "text": "Besides the cash, the Room 7 envelope always holds something else, which Rosalind has never told Fergus about.",
+   "deep": true
+  },
+  "gus_x_famous_builder": {
+   "who": "gus",
+   "cat": "history",
+   "text": "The switched-off corner cabinet holds the last puzzle of a series by someone who once worked his counter and is famous now.",
+   "deep": true
+  },
+  "gus_x_corner_solved": {
+   "who": "gus",
+   "cat": "event",
+   "text": "Rowan solved the corner cabinet after it had been dark for twelve years.",
+   "deep": false
+  },
+  "wynn_x_paid_wins": {
+   "who": "wynn",
+   "cat": "history",
+   "text": "Gus pays Wynn to win the odd plush in front of people so the claw stays popular.",
+   "deep": true
+  },
+  "enzo_x_buys_from_nell": {
+   "who": "enzo",
+   "cat": "history",
+   "text": "Enzo buys shiny cards from Nell, pays her more than his usual rate, and does not ask where they come from.",
+   "deep": true
+  },
+  "hamish_x_oru_recipe": {
+   "who": "hamish",
+   "cat": "history",
+   "text": "The Lucky Seven recipe came from Madame Oru on an upside-down card, and Hamish does not know why it works.",
+   "deep": true
+  },
+  "laszlo_x_first_deck": {
+   "who": "laszlo",
+   "cat": "history",
+   "text": "László lost his first deck to Marisol thirty years ago and never asked for it back; he gave Rowan his old sleeves for her.",
+   "deep": false
+  },
+  "laszlo_x_owes_josie": {
+   "who": "laszlo",
+   "cat": "history",
+   "text": "László owes Josie a great deal and plays at her corner table to work it off, on her terms.",
+   "deep": true
+  }
+ },
+ "sources": [
+  {
+   "key": "ines_x_lisbon_card",
+   "scene": "talk_ines_day2",
+   "file": "94-town-a.js",
+   "day": 2,
+   "from": "06:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Thema „trophy“ ab Zuneigung 2",
+   "note": "Stadtfiguren (94-town)"
+  },
+  {
+   "key": "ines_x_final_kept",
+   "scene": "talk_ines_day2",
+   "file": "94-town-a.js",
+   "day": 2,
+   "from": "06:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Lisbon-Karte vom Proprietor übergeben",
+   "note": "Stadtfiguren (94-town)"
+  },
+  {
+   "key": "ines_x_lost_on_purpose",
+   "scene": "talk_ines_day2",
+   "file": "94-town-a.js",
+   "day": 2,
+   "from": "06:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "nach der Lisbon-Karte, Zuneigung 6",
+   "note": "Stadtfiguren (94-town)"
+  },
+  {
+   "key": "ravi_x_undercard",
+   "scene": "talk_ravi_day2",
+   "file": "94-town-a.js",
+   "day": 2,
+   "from": "06:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Zuneigung 5",
+   "note": "Stadtfiguren (94-town)"
+  },
+  {
+   "key": "aurele_x_never_plays",
+   "scene": "talk_aurele_day2",
+   "file": "94-town-a.js",
+   "day": 2,
+   "from": "06:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Thema Fotos",
+   "note": "Stadtfiguren (94-town)"
+  },
+  {
+   "key": "aurele_x_tinka_best",
+   "scene": "talk_aurele_day2",
+   "file": "94-town-a.js",
+   "day": 2,
+   "from": "06:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Zuneigung 2",
+   "note": "Stadtfiguren (94-town)"
+  },
+  {
+   "key": "aurele_x_vanished_costume",
+   "scene": "talk_aurele_day2",
+   "file": "94-town-a.js",
+   "day": 2,
+   "from": "06:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Zuneigung 5",
+   "note": "Stadtfiguren (94-town)"
+  },
+  {
+   "key": "tinka_x_sleeve_art",
+   "scene": "talk_tinka_day2",
+   "file": "94-town-a.js",
+   "day": 2,
+   "from": "06:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Zuneigung 4",
+   "note": "Stadtfiguren (94-town)"
+  },
+  {
+   "key": "tinka_x_sleeves_prize",
+   "scene": "talk_tinka_day2",
+   "file": "94-town-a.js",
+   "day": 2,
+   "from": "06:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Juno nimmt die Skizze",
+   "note": "Stadtfiguren (94-town)"
+  },
+  {
+   "key": "proprietor_x_uncollected_box",
+   "scene": "talk_proprietor_day2",
+   "file": "94-town-a.js",
+   "day": 2,
+   "from": "06:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Zuneigung 5",
+   "note": "Stadtfiguren (94-town)"
+  },
+  {
+   "key": "hesper_x_daughter",
+   "scene": "talk_hesper_day2",
+   "file": "94-town-a.js",
+   "day": 2,
+   "from": "06:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Zuneigung 5",
+   "note": "Stadtfiguren (94-town)"
+  },
+  {
+   "key": "sal_x_loss_book",
+   "scene": "talk_sal_day2",
+   "file": "94-town-a.js",
+   "day": 2,
+   "from": "06:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "nach einem Duellsieg gegen Sal",
+   "note": "Stadtfiguren (94-town)"
+  },
+  {
+   "key": "bram_x_loaf_for_tamsin",
+   "scene": "talk_bram_day2",
+   "file": "94-town-a.js",
+   "day": 2,
+   "from": "06:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Brot zu Tamsin gebracht",
+   "note": "Stadtfiguren (94-town)"
+  },
+  {
+   "key": "yusuf_x_keeps_silent",
+   "scene": "talk_yusuf_day2",
+   "file": "94-town-b.js",
+   "day": 2,
+   "from": "06:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Zuneigung 5",
+   "note": "Stadtfiguren (94-town)"
+  },
+  {
+   "key": "clementine_x_never_opened",
+   "scene": "talk_clementine_day2",
+   "file": "94-town-b.js",
+   "day": 2,
+   "from": "06:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Thema Booster",
+   "note": "Stadtfiguren (94-town)"
+  },
+  {
+   "key": "clementine_x_reads_postcards",
+   "scene": "talk_clementine_day2",
+   "file": "94-town-b.js",
+   "day": 2,
+   "from": "06:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Zuneigung 5",
+   "note": "Stadtfiguren (94-town)"
+  },
+  {
+   "key": "dot_x_gladys_bell",
+   "scene": "talk_dot_day2",
+   "file": "94-town-b.js",
+   "day": 2,
+   "from": "06:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Thema Gladys",
+   "note": "Stadtfiguren (94-town)"
+  },
+  {
+   "key": "dot_x_knows_nell",
+   "scene": "talk_dot_day2",
+   "file": "94-town-b.js",
+   "day": 2,
+   "from": "06:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Klingel zurückgebracht",
+   "note": "Stadtfiguren (94-town)"
+  },
+  {
+   "key": "nell_x_sells_to_enzo",
+   "scene": "talk_nell_day2",
+   "file": "94-town-b.js",
+   "day": 2,
+   "from": "06:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Süßes für Nell",
+   "note": "Stadtfiguren (94-town)"
+  },
+  {
+   "key": "nell_x_ferry_tin",
+   "scene": "talk_nell_day2",
+   "file": "94-town-b.js",
+   "day": 2,
+   "from": "06:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Zuneigung 5",
+   "note": "Stadtfiguren (94-town)"
+  },
+  {
+   "key": "leo_x_father_dropout",
+   "scene": "talk_leo_day2",
+   "file": "94-town-b.js",
+   "day": 2,
+   "from": "06:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "nach Süßem, Zuneigung 3",
+   "note": "Stadtfiguren (94-town)"
+  },
+  {
+   "key": "augustin_x_looks_uphill",
+   "scene": "talk_augustin_day2",
+   "file": "94-town-b.js",
+   "day": 2,
+   "from": "06:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Thema Wellenbrecher",
+   "note": "Stadtfiguren (94-town)"
+  },
+  {
+   "key": "augustin_x_plaque",
+   "scene": "talk_augustin_day2",
+   "file": "94-town-b.js",
+   "day": 2,
+   "from": "06:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Foto übergeben",
+   "note": "Stadtfiguren (94-town)"
+  },
+  {
+   "key": "augustin_x_tournament_lever",
+   "scene": "talk_augustin_day2",
+   "file": "94-town-b.js",
+   "day": 2,
+   "from": "06:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Zuneigung 5",
+   "note": "Stadtfiguren (94-town)"
+  },
+  {
+   "key": "ezekiel_x_sailor_name",
+   "scene": "talk_ezekiel_day2",
+   "file": "94-town-b.js",
+   "day": 2,
+   "from": "06:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "drei Abriebe",
+   "note": "Stadtfiguren (94-town)"
+  },
+  {
+   "key": "juno_x_wheel_dex",
+   "scene": "talk_juno_day2",
+   "file": "94-town-b.js",
+   "day": 2,
+   "from": "06:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Thema Rad",
+   "note": "Stadtfiguren (94-town)"
+  },
+  {
+   "key": "juno_x_tinka_prize",
+   "scene": "talk_juno_day2",
+   "file": "94-town-b.js",
+   "day": 2,
+   "from": "06:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Skizze übergeben",
+   "note": "Stadtfiguren (94-town)"
+  },
+  {
+   "key": "juno_x_bet_with_dex",
+   "scene": "talk_juno_day2",
+   "file": "94-town-b.js",
+   "day": 2,
+   "from": "06:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "nach dem Kaffee, Zuneigung 4",
+   "note": "Stadtfiguren (94-town)"
+  },
+  {
+   "key": "ola_x_pawned_guitar",
+   "scene": "talk_ola_day2",
+   "file": "94-town-b.js",
+   "day": 2,
+   "from": "06:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Zuneigung 4",
+   "note": "Stadtfiguren (94-town)"
+  },
+  {
+   "key": "ola_x_guitar_home",
+   "scene": "talk_ola_day2",
+   "file": "94-town-b.js",
+   "day": 2,
+   "from": "06:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Gitarre übergeben",
+   "note": "Stadtfiguren (94-town)"
+  },
+  {
+   "key": "tomasz_x_plays_piano",
+   "scene": "talk_tomasz_day2",
+   "file": "94-town-c.js",
+   "day": 2,
+   "from": "06:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Noten übergeben",
+   "note": "Stadtfiguren (94-town)"
+  },
+  {
+   "key": "hob_x_lighthouse_fall",
+   "scene": "talk_hob_day2",
+   "file": "94-town-c.js",
+   "day": 2,
+   "from": "06:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Zuneigung 5",
+   "note": "Stadtfiguren (94-town)"
+  },
+  {
+   "key": "ada_x_backgammon_only",
+   "scene": "talk_ada_day2",
+   "file": "94-town-c.js",
+   "day": 2,
+   "from": "06:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Thema Karten",
+   "note": "Stadtfiguren (94-town)"
+  },
+  {
+   "key": "ada_x_constance_win",
+   "scene": "talk_ada_day2",
+   "file": "94-town-c.js",
+   "day": 2,
+   "from": "06:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Zuneigung 3",
+   "note": "Stadtfiguren (94-town)"
+  },
+  {
+   "key": "ada_x_plaque_tuesday",
+   "scene": "talk_ada_day2",
+   "file": "94-town-c.js",
+   "day": 2,
+   "from": "06:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Tafel geplant",
+   "note": "Stadtfiguren (94-town)"
+  },
+  {
+   "key": "constance_x_won_tournament",
+   "scene": "talk_constance_day2",
+   "file": "94-town-c.js",
+   "day": 2,
+   "from": "06:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Adas Geheimnis",
+   "note": "Stadtfiguren (94-town)"
+  },
+  {
+   "key": "constance_x_photo_tuesday",
+   "scene": "talk_constance_day2",
+   "file": "94-town-c.js",
+   "day": 2,
+   "from": "06:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Foto übergeben",
+   "note": "Stadtfiguren (94-town)"
+  },
+  {
+   "key": "bess_x_taught_constance",
+   "scene": "talk_bess_day2",
+   "file": "94-town-c.js",
+   "day": 2,
+   "from": "06:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Zuneigung 4",
+   "note": "Stadtfiguren (94-town)"
+  },
+  {
+   "key": "imogen_x_six_oh_two",
+   "scene": "talk_imogen_day2",
+   "file": "94-town-c.js",
+   "day": 2,
+   "from": "06:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Fahnen um sechs",
+   "note": "Stadtfiguren (94-town)"
+  },
+  {
+   "key": "imogen_x_megaphone",
+   "scene": "talk_imogen_day2",
+   "file": "94-town-c.js",
+   "day": 2,
+   "from": "06:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Zuneigung 5",
+   "note": "Stadtfiguren (94-town)"
+  },
+  {
+   "key": "tamsin_x_last_game",
+   "scene": "talk_tamsin_day2",
+   "file": "94-town-c.js",
+   "day": 2,
+   "from": "06:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Thema Karten",
+   "note": "Stadtfiguren (94-town)"
+  },
+  {
+   "key": "tamsin_x_all_true_hint",
+   "scene": "talk_tamsin_day2",
+   "file": "94-town-c.js",
+   "day": 2,
+   "from": "06:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Zuneigung 5",
+   "note": "Stadtfiguren (94-town)"
+  },
+  {
+   "key": "greta_x_father_wrote_winner",
+   "scene": "talk_greta_day2",
+   "file": "94-town-c.js",
+   "day": 2,
+   "from": "06:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Abzüge abgeholt",
+   "note": "Stadtfiguren (94-town)"
+  },
+  {
+   "key": "greta_x_burned_quickly",
+   "scene": "talk_greta_day2",
+   "file": "94-town-c.js",
+   "day": 2,
+   "from": "06:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Zuneigung 5",
+   "note": "Stadtfiguren (94-town)"
+  },
+  {
+   "key": "marisol_x_room7_light",
+   "scene": "talk_marisol_day2",
+   "file": "94-town-c.js",
+   "day": 2,
+   "from": "06:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Gerücht nach Mitternacht",
+   "note": "Stadtfiguren (94-town)"
+  },
+  {
+   "key": "marisol_x_took_laszlos_deck",
+   "scene": "talk_marisol_day2",
+   "file": "94-town-c.js",
+   "day": 2,
+   "from": "06:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Zuneigung 5",
+   "note": "Stadtfiguren (94-town)"
+  },
+  {
+   "key": "marisol_x_sleeves_fit",
+   "scene": "talk_marisol_day2",
+   "file": "94-town-c.js",
+   "day": 2,
+   "from": "06:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Hüllen übergeben",
+   "note": "Stadtfiguren (94-town)"
+  },
+  {
+   "key": "fergus_x_room7",
+   "scene": "talk_fergus_day2",
+   "file": "94-town-d.js",
+   "day": 2,
+   "from": "06:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Zuneigung 4",
+   "note": "Stadtfiguren (94-town)"
+  },
+  {
+   "key": "rosalind_x_something_else",
+   "scene": "talk_rosalind_day2",
+   "file": "94-town-d.js",
+   "day": 2,
+   "from": "06:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Zuneigung 6",
+   "note": "Stadtfiguren (94-town)"
+  },
+  {
+   "key": "gus_x_famous_builder",
+   "scene": "talk_gus_day2",
+   "file": "94-town-d.js",
+   "day": 2,
+   "from": "06:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Zuneigung 5",
+   "note": "Stadtfiguren (94-town)"
+  },
+  {
+   "key": "gus_x_corner_solved",
+   "scene": "talk_gus_day2",
+   "file": "94-town-d.js",
+   "day": 2,
+   "from": "06:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Eck-Automat gelöst",
+   "note": "Stadtfiguren (94-town)"
+  },
+  {
+   "key": "wynn_x_paid_wins",
+   "scene": "talk_wynn_day2",
+   "file": "94-town-d.js",
+   "day": 2,
+   "from": "06:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Zuneigung 4",
+   "note": "Stadtfiguren (94-town)"
+  },
+  {
+   "key": "enzo_x_buys_from_nell",
+   "scene": "talk_enzo_day2",
+   "file": "94-town-d.js",
+   "day": 2,
+   "from": "06:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "nach Nells Gerücht",
+   "note": "Stadtfiguren (94-town)"
+  },
+  {
+   "key": "hamish_x_oru_recipe",
+   "scene": "talk_hamish_day2",
+   "file": "94-town-d.js",
+   "day": 2,
+   "from": "06:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Zuneigung 5",
+   "note": "Stadtfiguren (94-town)"
+  },
+  {
+   "key": "laszlo_x_first_deck",
+   "scene": "talk_laszlo_day2",
+   "file": "94-town-d.js",
+   "day": 2,
+   "from": "06:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "nach Marisols Geheimnis",
+   "note": "Stadtfiguren (94-town)"
+  },
+  {
+   "key": "laszlo_x_owes_josie",
+   "scene": "talk_laszlo_day2",
+   "file": "94-town-d.js",
+   "day": 2,
+   "from": "06:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Zuneigung 5",
+   "note": "Stadtfiguren (94-town)"
+  }
+ ],
+ "rel": []
+}

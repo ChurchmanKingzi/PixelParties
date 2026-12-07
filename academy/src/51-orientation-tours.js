@@ -16,7 +16,10 @@
 // SCHREIBEN EINES SCHRITTS: { fx: (c, s) => Promise } steuert die Karte (c = CUT aus _tail.html: start, group, walk, cam, area, look,
 //   lookBack, conv, map, add, remove, place, face). Kurzformen unten: CAM, BACK, INSIDE, LOOK, GOING/ARRIVED (gehen, während Text läuft).
 //   Eine Station: GO(k) (hingehen; nach einem Neuladen dort aufstellen), ARRIVE(k) (Uhr, Ort, Flags), Inhalt, DONE(k).
-// REGEL FÜR ZU SPÄT KOMMENDE: Tavita zählt EINMAL, am Brunnen. Er wartet zehn Minuten (11:00–11:10, Ereignis or_start). Steht
+// PFLICHT (Spielgestalter 6.12.2026): Die Tour ist Pflicht, auch nach geschwänztem Saal. Wer um 11:10 nicht auf dem Quad-Gelände ist
+//   oder in einer Pause den Treffpunkt verpasst, wird geholt (or_fetch / FETCH: auf dem Campus von Nathan, außerhalb vom Wagen der
+//   Academy). Aussteigen (or_leave) und Verpassen (or_missed) gibt es nicht mehr; die Szenen und Flags bleiben nur für alte Spielstände.
+// FRÜHERE REGEL FÜR ZU SPÄT KOMMENDE (gilt nur noch für das Einsammeln bis 11:10): Tavita zählt EINMAL, am Brunnen. Er wartet zehn Minuten (11:00–11:10, Ereignis or_start). Steht
 //   Rowan in dieser Zeit irgendwo auf dem Gelände des Quad (Karte campus_core, auch in einem seiner Gebäude), sammelt Tavita ihn ein
 //   (wer nicht am Brunnen steht, wird von Nathan geholt) und die Tour beginnt. Danach ist sie verpasst (or_tour_missed, Ereignis
 //   or_missed): Unterwegs nimmt Tavita niemanden mehr auf. Begründung: eine Liste, eine Zählung, ein Weg (so steht es in der Bibel:
@@ -33,8 +36,8 @@
 //     E3 13:40 Lab, Studio, Gym, Krankenstation            · Pause bis 14:40, Treffpunkt Gewächshaus
 //     E4 14:40 Gewächshaus, Theater, Rare Hall, Tor, Quad   · Ende 15:00
 //   Ist Rowan zur Zeit nicht dort, ruft ihn or_call (einmal je Pause): im selben Gebiet holt ihn die Gruppe ab, sonst „hinlaufen“
-//   (5 Minuten) oder „ohne mich“ (or_leave, Flag or_tour_left; die Gruppe läuft dann ohne ihn nach Zeitplan weiter wie bei
-//   or_tour_missed). Nach mehr als LATE Minuten ist sie fort. Vars: ort_pause (Nummer der Pause, 0 = keine), ort_called, ort_fresh.
+//   (5 Minuten). Nach mehr als LATE Minuten oder außerhalb des Campus wird er geholt (FETCH, Pflicht-Tour); „ohne mich“ gibt es
+//   nicht mehr (or_leave nur noch für alte Spielstände). Vars: ort_pause (Nummer der Pause, 0 = keine), ort_called, ort_fresh.
 // NACH EINEM NEULADEN mitten in der Tour (or_tour_started, nicht or_tour_done): Ereignis or_resume spielt die Tour ab der Station
 //   weiter, an der sie stand (ort_done = letzte fertige Station).
 // ÖFFENTLICHE FLAGS (für andere Dateien): or_tour_started, or_tour1_done (bis zur Mess), or_lunch_done (in der Mess gegessen),
@@ -188,8 +191,8 @@ W.events.push(
   // Pause vorbei: Rowan wird gerufen (einmal je Pause; am Treffpunkt selbst startet or_tav_brk)
   { id: "or_call", scene: "or_call", day: 2, from: "11:00", to: "15:30", once: false,
     when: (s) => PAUSE(s) && s.minutes >= MEET_T(s) && V(s, "ort_called") !== V(s, "ort_pause") },
-  // nach 11:10 ohne Tour: verpasst
-  { id: "or_missed", scene: "or_missed", day: 2, from: "11:11", to: "15:00", when: (s) => !F(s, "or_tour_started") },
+  // nach 11:10 ohne Tour: Pflicht (Spielgestalter 6.12.2026) — Tavita fängt ohne Rowan nicht an, Rowan wird geholt (or_fetch)
+  { id: "or_fetch", scene: "or_fetch", day: 2, from: "11:11", to: "15:00", when: (s) => !F(s, "or_tour_started") },
   // Mittag ohne Tour: wer die Mess betritt, isst trotzdem
   { id: "or_lunch_in", scene: "or_lunch", day: 2, at: "cafeteria", from: "12:26", to: "13:15", when: (s) => MISSED(s) && !F(s, "or_lunch_done") },
   // 15:00: die Tour ist vorbei (für alle, die nicht dabei waren)
@@ -429,24 +432,52 @@ scene("or_tav_brk", { steps: [
   { scene: "or_meet" }
 ] });
 
+// ── Pflicht-Tour (Spielgestalter 6.12.2026): wer nicht da ist, wird geholt ──
+// Die Tour ist Pflicht, auch wenn Rowan den Saal geschwänzt hat (or_hall_missed). Tavita fängt ohne ihn nicht an (Start) bzw. zieht
+// nicht ohne ihn weiter (Pause). Auf dem Campus schickt er Nathan, außerhalb (Stadt, Wildnis) holt ihn ein Wagen der Academy.
+// Wer die Gruppe warten ließ, verliert einen Punkt bei Tavita (beim Start hier, in der Pause über or_meet / ort_late).
+const FETCH = (kind) => [
+  { when: (s) => !ONCAMPUS(s), jump: "far_" + kind },
+  N("Running footsteps, and then [[nathan|the spiky-haired boy]] skids round the corner, red in the face and out of breath."),
+  WHEN(() => kind === "start", T("nathan", `"THERE you are! Tavita won't start! He says it's everybody or nobody, and you're on his list, and he's just standing at the fountain like a lighthouse. We're melting, Rowan!"`)),
+  WHEN((s) => kind === "start" && F(s, "or_hall_missed"), T("nathan", `"You skipped the whole hall, didn't you? Doesn't matter, he says. The hall was yours to miss. The tour isn't. Come ON."`)),
+  WHEN(() => kind === "pause", T("nathan", `"He counted and came up one short and sent me. He says he doesn't leave people lying around on islands."`)),
+  N("He takes hold of your sleeve and doesn't let go until you're back among the gray collars."),
+  { run: (s) => { s.minutes += 10; } },
+  { jump: "back_" + kind },
+  { label: "far_" + kind },
+  N("An electric cart in Academy blue comes whining down the road and stops beside you with a squeak. The groundskeeper at the wheel checks a slip of paper, then your face, then the slip again."),
+  N(`"Vance? Get in. There's a very large young man on the Quad who won't move until you're back, and the Chancellor would like her Quad back."`),
+  WHEN((s) => kind === "start" && F(s, "or_hall_missed"), TH("Skipping the hall was one thing. Apparently the tour is not optional.")),
+  N("The cart takes the hill road at a speed nobody would call safe. Twenty minutes later you climb out, windblown, a few steps from the gray collars."),
+  { run: (s) => { s.minutes += 20; } },
+  { label: "back_" + kind }
+];
 // ── Rowan ist zur Treffzeit nicht am Treffpunkt ──
 scene("or_call", { steps: [
   { run: (s) => { s.vars.ort_called = V(s, "ort_pause"); } },
-  { when: (s) => s.minutes >= MEET_T(s) + LATE(V(s, "ort_pause")), jump: "gone" },
+  { when: (s) => s.minutes >= MEET_T(s) + LATE(V(s, "ort_pause")) || !ONCAMPUS(s), jump: "gone" },
   { when: (s) => (MEET_AREA[V(s, "ort_pause")] || []).indexOf(s.location) >= 0, jump: "near" },
   WHEN(P_IS(1), TH("Five past twelve. The gray collars are meeting at the Great Arena steps, and Tavita counts once.")),
   WHEN(P_IS(2), TH("Twenty to two. The gray collars are meeting at the Design Lab door, and Tavita counts once.")),
   WHEN(P_IS(3), TH("Twenty to three. The gray collars are meeting at the greenhouse, and Tavita counts once.")),
   { choice: [
-    { text: "Hurry over.", steps: [{ run: (s) => { s.minutes += 5; } }, { scene: "or_meet" }] },
-    { text: "Let them go on without me.", steps: [{ scene: "or_leave" }] } ] },
+    { text: "Hurry over.", steps: [{ run: (s) => { s.minutes += 5; } }, { scene: "or_meet" }] } ] },
   { end: true },
   { label: "near" },
   N("Across the way Tavita lifts his list over his head like a flag, and somebody yells your name twice. That settles it."),
   { scene: "or_meet" },
   { end: true },
   { label: "gone" },
-  { scene: "or_leave" }
+  ...FETCH("pause"),
+  { scene: "or_meet" }
+] });
+
+scene("or_fetch", { steps: [
+  ...FETCH("start"),
+  { flag: "or_fetched" },
+  { goto: "quad", travel: 0 },
+  { scene: "or_tour" }
 ] });
 
 // ── Weiter: Tavita zählt am Treffpunkt, die nächste Etappe beginnt ──
@@ -481,8 +512,9 @@ scene("or_s_fountain", { steps: [
     await crowdIn(c, "pilar", RARE, "campus_core", [28, 34]); await crowdIn(c, "sebastian", TOWER, "campus_core", [42, 34]);
   }),
   // wer nicht am Brunnen stand (aber auf dem Quad-Gelände), wird geholt
-  WHEN((s) => s.minutes > 662, N("Nathan finds you before you have finished deciding where to go. \"THERE you are! He's counting! He won't START!\" He tows you across the Quad by the sleeve, and the gray collars part to let you in.")),
-  N("Eleven. The clock tower bell rings it out over the Quad, and the fountain keeps throwing its water up through a spray of bronze cards."),
+  WHEN((s) => s.minutes > 662 && !F(s, "or_fetched"), N("Nathan finds you before you have finished deciding where to go. \"THERE you are! He's counting! He won't START!\" He tows you across the Quad by the sleeve, and the gray collars part to let you in.")),
+  WHEN((s) => !F(s, "or_fetched"), N("Eleven. The clock tower bell rings it out over the Quad, and the fountain keeps throwing its water up through a spray of bronze cards.")),
+  WHEN((s) => F(s, "or_fetched"), N("Eleven is long gone. The fountain keeps throwing its water up through a spray of bronze cards, and around it the first-years have been standing in the sun for longer than any of them wanted.")),
   N("Bronze Chuck Kaboom, mustache and all, flings them over the heads of thirty-eight first-years, three guides, and a gull that has decided to come too."),
   T("pilar", `"Rare Hall! With me! Blue collars, find the red ribbon!" [[pilar|The girl with the red-ribboned ponytail]] holds her clipboard over her head like a flag.`),
   CAM("pilar"),
@@ -506,6 +538,8 @@ scene("or_s_fountain", { steps: [
     { text: "\"Here.\"", steps: [ME(`"Here."`), T("tavita", `"Good." A tick.`)] },
     { text: "Raise a hand.", steps: [N("You raise a hand. He looks at it, then at you, and ticks the list as if a hand were as good as a word. For him, apparently, it is.")] } ] },
   T("tavita", `"Hale." Silence. "Hale?" More silence. "Seventeen of eighteen." He writes something small in the margin and does not look worried. "He'll turn up. They always turn up."`),
+  WHEN((s) => F(s, "or_fetched"), T("tavita", `He looks at you over the top of his list. "Everybody else was here at eleven. They stood in the sun for you." No heat in it: just a fact, going into a margin.`)),
+  WHEN((s) => F(s, "or_fetched"), AFF("tavita", -1, "Kept the whole tour waiting")),
   WHEN(HALL_NONE, T("tavita", `He looks down at you, then at his list again. "You weren't in the hall this morning. I stand at the back; I'd have seen you." No heat in it at all.`)),
   WHEN((s) => HALL_NONE(s) && !F(s, "or_charter_signed"), T("tavita", `"You missed the Charter, then, and the clipboard. Council desk, noon, any weekday. Somebody will chase you for that signature. Probably me."`)),
   WHEN((s) => HALL_NONE(s) && F(s, "or_charter_signed"), T("tavita", `"Your name's on the Charter, though. So you were somewhere. That'll do me."`)),
@@ -893,7 +927,7 @@ scene("or_lt_nathan", { steps: [
 
 scene("or_lt_bungalows", { steps: [
   N("You squeeze in between [[livvie|the girl with the clipboard]] and [[inya|the girl with the bunny clip]]. Across the table [[freya|the tall girl with the pale braid]] reads with one hand and eats with the other."),
-  T("livvie", `"Thirty-eight free lunches at four credits a tray." Flat, to her notebook. "A hundred and fifty-two credits. Somebody's budget took that. Tomorrow it's ours again: four a tray at the Mess, nothing at Mama's."`),
+  T("livvie", `"Thirty-eight free lunches at four SC a tray." Flat, to her notebook. "A hundred and fifty-two SC. Somebody's budget took that. Tomorrow it's ours again: four a tray at the Mess, nothing at Mama's."`),
   T("inya", `"Mama's is better anyway."`), T("rana", `[[rana|The scowling girl]], at the end, without looking up: "Mama's is better."`),
   T("hedda", `[[hedda|The tiny girl with green hair]] slaps a sheet on the table between the salt and the water jug. "Petition. End seating by collar in the Mess. Sign."`),
   T("freya", `"It's unofficial," says Freya, turning a page. "You can't end unofficial."`), T("hedda", `"Watch me."`),
@@ -910,7 +944,7 @@ scene("or_lt_b4", { steps: [
   T("maisie", `"...and this pea's the projector, see, and it's humming flat, I'd swear to it. Professor caught me looking. Nice about it, mind."`),
   T("leona", `"Eleven exits," says Leona, to nobody in particular. "The plan says nine. I've written to nobody about it. I just wanted it written down."`),
   T("fiona", `"I like a building with more ways out than it admits to." Low and slow. "So does everybody at my family's firm."`),
-  T("tavita", `From the end of the bench, a voice like a bass drum: "Lunch is on the council today. Tomorrow a tray's four credits to a gray collar. Mama's is free. Four years I've eaten at Mama's. It's why I'm the size I am."`),
+  T("tavita", `From the end of the bench, a voice like a bass drum: "Lunch is on the council today. Tomorrow a tray's four SC to a gray collar. Mama's is free. Four years I've eaten at Mama's. It's why I'm the size I am."`),
   LEARN("tavita_x_lunch_on_council", "tavita_4"),
   { choice: [
     { text: "\"Why did you stay in the Commons four years?\"", steps: [ME(`"Why did you stay in the Commons four years?"`),
@@ -996,6 +1030,8 @@ scene("or_s_studio", { steps: [
   CAM([33, 12]),
   N("Broadcast Studio: black walls, a red ON AIR lamp over the door, lit. Through the long window, a desk for two casters facing three cameras, a wall of monitors, and a mixing desk glowing like a small city."),
   N("At the window [[bex|a girl with a cat-eared headset]] and purple hair sees eighteen gray collars at the glass. She waves with both hands, then holds up a card in marker: HELLO COMMONS."),
+  N("She flips the card over. On the back, underlined three times: PLUS ULTRA!"),
+  T("tavita", `"No idea," says Tavita, before anybody can ask. "She does it every year."`),
   T("tavita", `"Broadcast Studio. Auxiliary classes at midday. When the ON AIR lamp's lit, nobody knocks. Nobody. The Top Deck goes out from here, Tuesdays and Fridays at half six, when the season's running. That's tonight."`),
   LEARN("bex_x_on_air_lamp"),
   BACK(),

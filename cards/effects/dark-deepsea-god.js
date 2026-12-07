@@ -111,6 +111,8 @@ function _collectTributeCandidates(engine, playerIdx, selfId) {
  */
 function _landingAllowed(engine, pi, inst, verfuegbar) {
   if (!inst) return false;
+  // Metamorphosis of Serket (`engine._landeplatzNur`): der Gott darf NUR in Zonen des Anwenders landen (Zauber-Vorgabe: „into one of the user's Support Zones“).
+  if (typeof engine._landeplatzNur === 'function' && !engine._landeplatzNur(inst)) return false;
   // W19a (Al, 19.10.2026): „Es ist jede Zone ein Ziel, die durch Opfern für die Beschwörung leer wird; bei mehr Creatures als benötigten
   // Opfern ist eine Zone nicht viable." (löst W17a „nur Zonen mit exakt einer Karte" ab.) DDG gibt eine beliebige Zahl (>= 2) Kreaturen
   // zurück: eine Zone ist Landeplatz, wenn ALLE ihre Insassen zurückgegeben werden — `verfuegbar` = Set der Instanz-IDs, die zurückgegeben
@@ -307,11 +309,12 @@ async function _zahleTribut(ctx) {
     const sumLvl = chosenInsts.reduce((s, i) => s + (levelVon.get(i.id) || 0), 0);
     const gewaehlteIds = new Set(chosenInsts.map(i => i.id));
     const hatLandeplatz = chosenTargets.some(t => _landingAllowed(engine, pi, t.cardInstance, gewaehlteIds));
-    if (chosenInsts.length >= SACRIFICE_SPEC.minCount && sumLvl >= SACRIFICE_SPEC.minSumLevel && (hatLandeplatz || !teilGewaehlt)) break;
+    const _nurPlatz = typeof engine._landeplatzNur === 'function';   // Serket: ohne Tribut in einer erlaubten Zone gibt es keinen Landeplatz → neu fragen
+    if (chosenInsts.length >= SACRIFICE_SPEC.minCount && sumLvl >= SACRIFICE_SPEC.minSumLevel && (hatLandeplatz || (!teilGewaehlt && !_nurPlatz))) break;
     // Ohne Teilwahl wie bisher: abgebrochen. Mit Teilwahl hat der Spieler die Bedingungen u. U. nur wegen der Teilmenge verfehlt
     // (Level-Summe, Anzahl, kein vollständig zurückgegebener Landeplatz) - dann neu fragen (CPU/Schnellmodus: Abbruch).
-    if (!teilGewaehlt || engine.isCpuPlayer(pi) || engine._inMctsSim || engine._fastMode) return false;
-    engine._broadcastEvent('hero_announcement', { text: `${CARD_NAME}: return 2+ Creatures (Levels 4+) and ALL Creatures of at least one zone` });
+    if (!(teilGewaehlt || _nurPlatz) || engine.isCpuPlayer(pi) || engine._inMctsSim || engine._fastMode) return false;
+    engine._broadcastEvent('hero_announcement', { text: _nurPlatz ? `${CARD_NAME}: include a Creature of the sacrificed Hero's zones (${CARD_NAME} lands there)` : `${CARD_NAME}: return 2+ Creatures (Levels 4+) and ALL Creatures of at least one zone` });
   }
 
   // ── Step 2: pick DDG's placement slot (one of the tribute slots) ──

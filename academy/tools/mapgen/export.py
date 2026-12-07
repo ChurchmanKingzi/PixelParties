@@ -1,0 +1,185 @@
+# -*- coding: utf-8 -*-
+import sys, json, base64, os
+from PIL import Image
+import tiles, objects, areas
+from pal import RAMP as _RAMP
+out = sys.argv[2]
+os.makedirs(out, exist_ok=True)
+sheet, meta = tiles.build()
+osheet, ometa = objects.atlas()
+PP = json.loads(open(sys.argv[1], encoding='utf-8').read().split('\n')[0])
+sheet.im.save(os.path.join(out, 'ground.png'))
+osheet.im.save(os.path.join(out, 'objects.png'))
+if len(sys.argv) > 3:                                      # optional: the walking figure from a portrait
+    # hero: a small version of the portrait (neutral frame), two bob frames, outlined like every other sprite
+    big = Image.open(sys.argv[3]).convert('RGBA').crop((0, 0, 128, 160))
+    small = big.resize((16, 20), Image.BOX)
+    src = Image.new('RGBA', (18, 22))
+    px = small.load()
+    for y in range(20):
+        for x in range(16):
+            r, g_, b, a = px[x, y]
+            if a >= 120:
+                src.putpixel((x + 1, y + 1), (r, g_, b, 255))
+    # snap to at most 20 colours so the shrunken portrait stays pixel art, then the house outline
+    q = src.convert('RGB').quantize(20, method=Image.MEDIANCUT, dither=Image.NONE).convert('RGB')
+    al = src.getchannel('A')
+    src = q.convert('RGBA'); src.putalpha(al)
+    sp = src.load()
+    edge = [(x, y) for y in range(22) for x in range(18) if sp[x, y][3] == 0 and any(0 <= x + dx < 18 and 0 <= y + dy < 22 and sp[x + dx, y + dy][3] == 255 for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))]
+    for x, y in edge:
+        sp[x, y] = (20, 16, 32, 255)
+    hero = Image.new('RGBA', (36, 22))
+    hero.paste(src, (0, 0)); hero.paste(src, (18, 1))
+    hero.save(os.path.join(out, 'hero.png'))
+# sprite numbers stay stable: the first-generation names in their old order (lamp_glow came last), new sprites after them
+import w2_sprites, w3_interior, w4_atlas, w4_edges
+_new = w2_sprites.NAMES | w3_interior.NAMES | w4_atlas.NAMES | w4_edges.NAMES
+names = sorted(n for n in ometa if n != 'lamp_glow' and n not in _new) + ['lamp_glow'] + sorted(n for n in ometa if n in w2_sprites.NAMES) + sorted(n for n in ometa if n in w3_interior.NAMES) + sorted(n for n in ometa if n in w4_atlas.NAMES) + sorted(n for n in ometa if n in w4_edges.NAMES and n not in w4_atlas.NAMES)
+ni = {n: i for i, n in enumerate(names)}
+b64 = lambda rows: base64.b64encode(bytes(v for r in rows for v in r)).decode()
+osort = lambda objs: sorted(objs, key=lambda o: (o[0] == 'lamp_glow', o[2], o[1]))      # pools of light last, as in the first export
+# the chimney mouth of every new house in every direction it is built in, from the model itself (m3.anchor)
+import m3 as _m3
+SMOKE = {n: _m3.CHIM[n] for n in sorted(_new) if n in ometa and n in _m3.CHIM}
+import world_plan
+LK = world_plan.links()
+WIDE = world_plan.specs()
+BUILT = {}
+def built(A):
+    if A['id'] not in BUILT:
+        BUILT[A['id']] = areas.build_area(A, ometa, meta['deco'], PP) if 'links' in A else areas.legacy_built(A['id'], ometa, meta['deco'], PP)
+    return BUILT[A['id']]
+SPOT_TEXT = [('fountain', 'rim of the fountain'), ('statue', 'foot of the statue'), ('well', 'the well'), ('notice', 'notice board'), ('bonfire', 'fire ring'),
+             ('duel_table', 'open-air duel table'), ('bench', 'bench'), ('tent', 'tent'), ('boat', 'boat pulled up on the shore'), ('log', 'fallen log'), ('stump', 'tree stump')]
+REACH = {}
+def reach(M):
+    """Cells one can walk to from the map's exits."""
+    w, h = M['w'], M['h']
+    ok = lambda x, y: 0 <= x < w and 0 <= y < h and not M['block'][y][x] and M['terr'][y][x] >= 2
+    q = [c for c in [(x, y) for x in range(w) for y in (0, h - 1)] + [(x, y) for y in range(h) for x in (0, w - 1)] if ok(*c)]
+    seen = set(q)
+    while q:
+        x, y = q.pop()
+        for c in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            if c not in seen and ok(*c):
+                seen.add(c)
+                q.append(c)
+    return seen
+def auto_spots(M):
+    """Named points for writers on a first map, taken from what stands there: up to six, far apart, each on a free cell."""
+    cand = []
+    for n, x, y in M['objs']:
+        for key, txt in SPOT_TEXT:
+            if n == key or n.startswith(key + '_'):
+                tx, ty = (x - 8) // 16, (y - 16) // 16
+                free = [(abs(dx) + abs(dy), tx + dx, ty + dy) for dy in (1, 0, -1, 2) for dx in (0, -1, 1, 2, -2)
+                        if 1 <= tx + dx < M['w'] - 1 and 1 <= ty + dy < M['h'] - 1 and not M['block'][ty + dy][tx + dx] and M['terr'][ty + dy][tx + dx] >= 2]
+                free = [f for f in free if f[1:] in REACH[M['id']]]
+                if free:
+                    cand.append((SPOT_TEXT.index((key, txt)), key, txt) + min(free)[1:])
+                break
+    cand.sort()
+    out = []
+    for _, key, txt, x, y in cand:
+        if len(out) < 6 and all(abs(x - o['x']) + abs(y - o['y']) >= 12 for o in out):
+            out.append({'id': '%s_%d' % (key, 1 + sum(1 for o in out if o['id'].startswith(key + '_'))), 'x': x, 'y': y, 'text': txt})
+    return out
+maps = {}
+for A in areas.AREAS + WIDE:
+    built(A)
+import w4_water                                          # both sides of every edge open the same cells (the first maps stay as they are)
+print('edges:', w4_water.seal(BUILT, ometa, set(a['id'] for a in areas.AREAS), meta['terrains']))
+for A in areas.AREAS + WIDE:
+    M = built(A)
+    objs = osort(M['objs'])
+    maps[M['id']] = {'name': M['name'], 'grid': M['grid'], 'w': M['w'], 'h': M['h'], 'terr': b64(M['terr']),
+                     'deco': base64.b64encode(b''.join(int(v).to_bytes(2, 'little') for r in M['deco'] for v in r)).decode(),
+                     'block': b64([[1 if v else 0 for v in r] for r in M['block']]), 'objs': [[ni[n], x, y] for n, x, y in objs], 'places': M['places'], 'exits': M['exits'], 'jetty': M['jetty']}
+    if 'links' in A:                                       # a map of the wider island
+        maps[M['id']].update(spots=M['spots'], signs=M['signs'], zone=A['zone'], bg=A['bg'])
+        if A.get('cold'):
+            maps[M['id']]['cold'] = 1
+        if not M['jetty']:
+            del maps[M['id']]['jetty']
+    else:                                                  # a first map: unchanged, in its new cell with its new neighbours
+        REACH[M['id']] = reach(M)
+        maps[M['id']]['spots'] = auto_spots(M)
+        maps[M['id']]['grid'] = list(world_plan.GRID[M['id']])
+        maps[M['id']]['exits'] = {d: LK[M['id']][d][0] for d in M['exits']}
+import interior, rooms, m3
+import w3_town as _wt
+for _n in _wt.HOUSES:                                # the houses of the port's quarters are homes
+    interior.KIND_OF[_n] = 'home'
+import rooms2 as _r2                                   # the cottages outside the town (w4_districts.LAND): homes with a round of their own,
+interior.KIND_OF['sb_cottage'] = 'home'                # so that no room of the quarters changes when one is added
+_r2.QPOOL['sb_'] = ['gardener', 'family', 'weaver', 'hermit', 'fisher', 'carpenter']
+ROOM_NAME = {'bungalow': 'A Bungalow', 'towerroom': 'Tower Room', 'duelroom': 'Trial Dome', 'storage': 'Store Room', 'cave': 'Cave', 'home': 'A House'}
+INSIDE = {'bungalow6': 'commons_room', 'b_rare': 'rare_common_room', 'b_infirmary': 'infirmary_ward', 'b_library': 'card_archive', 'ruin_gate': 'vault_antechamber', 'b_theatre': 'theatre'}
+INSIDE_MORE = {'b_theatre': [('music_room', 15, 3)]}         # further places in a room (tile): the music room behind the stage-right wing
+pack = lambda M, objs: {'w': M['w'], 'h': M['h'], 'terr': b64(M['terr']), 'deco': base64.b64encode(b''.join(int(v).to_bytes(2, 'little') for r in M['deco'] for v in r)).decode(),
+                        'block': b64([[1 if v else 0 for v in r] for r in M['block']]), 'objs': [[ni[n], x, y] for n, x, y in osort(objs)]}
+nrooms = 0
+j0 = maps['gate']['jetty']
+BLD_NAME = {'b_bakery': 'Bakery', 'b_grocer': 'Grocer', 'b_post': 'Post Office', 'b_chandler': 'Ship Chandler', 'b_tavern': 'Tavern', 'b_guesthouse': 'Guesthouse', 'b_school': 'Schoolhouse',
+            'b_customs': 'Customs House', 'b_harbormaster': "Harbormaster's Office", 'b_warehouse': 'Warehouse', 'b_warehouse2': 'Warehouse', 'b_shipwright': "Shipwright's Shop", 'b_smithy': 'Smithy',
+            'b_smokehouse': 'Smokehouse', 'b_farmhouse': 'Farmhouse', 'b_barn': 'Barn', 'b_hut': 'Hut', 'b_boatshed': 'Boatshed', 'b_lodge': 'Lodge', 'b_shed': 'Shed'}
+ROOM_BG = {'bar': 'bar', 'inn': 'inn', 'cafe': 'cafe', 'storage': 'store_shed', 'tavern': 'bar', 'guesthouse': 'inn', 'bakery': 'cafe', 'warehouse': 'store_shed', 'barn': 'store_shed',
+           'boatshed': 'store_shed', 'smokehouse': 'store_shed'}
+PL = {k: v for A in WIDE for k, v in A.get('pl', {}).items()}
+for A in areas.AREAS + WIDE:
+    M = built(A)
+    doors = []
+    for k, (name, pid, x, y, ddx, ddy, dpx, dpy) in enumerate(M['doors']):
+        name = m3.EXTRA.get(name, {}).get('base', name)
+        kind = interior.KIND_OF.get(name)
+        if not kind:
+            continue
+        rid = '%s__%d' % (M['id'], k)
+        more = k >= M.get('ndoors', len(M['doors']))        # a further door of a district row (w4_districts): a seed of its own, so no other room shifts
+        R = rooms.build_room(kind, name, ometa, meta['deco'], seed=(20000 + A['idx'] * 211 + k) if more else nrooms, rid=rid)
+        nrooms += 0 if more else 1
+        title = (PL[pid][0] if pid in PL else PP[pid]['n']) if pid else ('links' in A and BLD_NAME.get(name)) or ROOM_NAME.get(kind, kind.capitalize())
+        places = []
+        if name in INSIDE:
+            places.append({'id': INSIDE[name], 'name': PP[INSIDE[name]]['n'], 'x': R['w'] // 2, 'y': R['h'] // 2})
+        for pid_, px_, py_ in INSIDE_MORE.get(name, []):  # after the room's own place, so that walking in still means the room itself
+            places.append({'id': pid_, 'name': PP[pid_]['n'], 'x': px_, 'y': py_})
+        maps[rid] = dict(pack(R, R['objs']), name=title, places=places, exits={}, inside=True, out=[M['id'], x, y], spawn=list(R['spawn']))
+        if 'links' in A and kind in ROOM_BG:               # a painted picture that fits such a room (conversations indoors)
+            maps[rid]['bg'] = ROOM_BG[kind]
+        doors.append([x, y, rid, ddx, ddy, dpx, dpy])
+    maps[M['id']]['doors'] = doors
+# ── the ferry: a map of its own out at sea (bow down the screen), with the lounge as a room behind the deckhouse door
+def ferry_map():
+    import tiles as _t, ship_art
+    TI = _t.TI
+    L = ship_art.layout()                                  # the hull picture, the upright pieces and the walkable cells
+    W, H = L['w'], L['h']
+    terr = [[TI['plank'] if L['walk'][y][x] else TI['deep'] for x in range(W)] for y in range(H)]   # hidden under the hull sprite
+    block = [[not L['walk'][y][x] for x in range(W)] for y in range(H)]
+    deco = [[0] * W for _ in range(H)]
+    objs = list(L['base']) + list(L['pieces'])
+    places = [{'id': k, 'name': PP[k]['n'], 'x': x, 'y': y} for k, (x, y) in L['places'].items()]
+    return {'w': W, 'h': H, 'terr': terr, 'deco': deco, 'block': block}, objs, places, L['door'], L['spawn']
+FM, fobjs, fplaces, fdoor, fspawn = ferry_map()
+maps['ferry'] = dict(pack(FM, fobjs), name='The Second Chance', places=fplaces, exits={}, inside=True, ship=True, out=['gate', j0[0], j0[1] + 5], spawn=list(fspawn), doors=[[fdoor[0], fdoor[1], 'ferry__0', 0, -1]])
+FR = rooms.build_room('ferrylounge', 'ferry', ometa, meta['deco'], seed=901)
+maps['ferry__0'] = dict(pack(FR, FR['objs']), name=PP['ferry_lounge']['n'], places=[{'id': 'ferry_lounge', 'name': PP['ferry_lounge']['n'], 'x': FR['w'] // 2, 'y': FR['h'] // 2}],
+                        exits={}, inside=True, out=['ferry', fdoor[0], fdoor[1]], spawn=list(FR['spawn']))
+print(nrooms, 'interiors')
+j = maps['gate']['jetty']
+SG = json.loads(open(os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), 'sights.json'), encoding='utf-8').read())
+for m_ in maps.values():
+    for p_ in m_['places']:
+        import re as _re
+        p_['text'] = PL[p_['id']][1] if p_['id'] in PL else ' '.join(_re.split(r'(?<=[.!?])\s+', SG.get(p_['id'], ''))[:2])
+data = {'tile': 16, 'cols': meta['cols'], 'terrains': meta['terrains'], 'rows': meta['rows'], 'names': names, 'ometa': [ometa[n] for n in names], 'maps': maps,
+        'start': ['gate', j[0], j[1] + 5], 'decoIdx': {k: v for k, v in meta['deco'].items() if k.startswith(('f_', 'w_', 'spring')) or k == 'lava0'}, 'anim': {str(meta['deco']['fall0']): 3, str(meta['deco']['lava0']): 3},
+        'gridSize': [world_plan.COLS, world_plan.ROWS], 'smoke': SMOKE,
+        # Farbreihen (Tagblatt) für die Laufzeit-Animation der Dinge (map-anim.js): Flammenpixel flackern, Wasserpixel glitzern
+        'fxCols': {k: [list(c) for c in _RAMP[k]] for k in ('lava', 'yellow', 'sea', 'deep', 'glass')}}
+json.dump(data, open(os.path.join(out, 'world.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+print(len(maps), 'maps,', sum(len(m['objs']) for m in maps.values()), 'objects,', sum(len(m['places']) for m in maps.values()), 'places,', os.path.getsize(os.path.join(out, 'world.json')) // 1024, 'KB')
+got = {p['id'] for m in maps.values() for p in m['places']}
+print('places without a spot:', sorted(k for k, v in PP.items() if v['xy'] and k not in got))

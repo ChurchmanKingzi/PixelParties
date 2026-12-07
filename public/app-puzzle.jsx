@@ -588,6 +588,9 @@ function PuzzleCreator() {
   // Doom Clock: Startzaehler je Seite (Als Vorgabe 5.8.). 0..19 —
   // 20 waere sofortige Niederlage, das ergibt als AUFBAU keinen Sinn.
   const [doomCounters, setDoomCounters] = useState(saved?.doomCounters || [0, 0]);
+  // Pyramid of Schemers: gezahlter Preis je Seite (Klick auf die Karte, wie bei der Doom Clock). Server: `puzzleData.pyramidPaid`.
+  const [pyramidPaid, setPyramidPaid] = useState(saved?.pyramidPaid || [0, 0]);
+  const [pyramidEdit, setPyramidEdit] = useState(null);
   const [hand, setHand] = useState(saved?.hand || []);
   const [oppHand, setOppHand] = useState(saved?.oppHand || []);
   // 23.10. (Al): Level je HANDKOPIE von Hand anpassen (Linksklick auf eine Karte mit Level). Parallel zu `hand` / `oppHand`: `handLv[i]` ist die
@@ -660,6 +663,29 @@ function PuzzleCreator() {
       }
     }
     return out;
+  }, [players]);
+  /**
+   * Hook-Up Haunting (Soulmates): die im Editor gesetzte Verbindung — gespeichert an der Creature (`_creatureStatuses[hi-slot].soulmates`),
+   * vom Server beim Laden in `gs.soulmates` übernommen. Wie im Spiel zählt nur die ERSTE (einmal pro Spiel). Form: [{ si, hi, partner }] je Held.
+   */
+  const soulmateLinks = useMemo(() => {
+    for (let si = 0; si < players.length; si++) {
+      const p = players[si];
+      for (let hi = 0; hi < (p.supportZones || []).length; hi++) {
+        for (let z = 0; z < (p.supportZones[hi] || []).length; z++) {
+          if (!(p.supportZones[hi][z] || []).includes('Hook-Up Haunting')) continue;
+          const sm = p._creatureStatuses?.[hi + '-' + z]?.soulmates;
+          const A = sm?.a, B = sm?.b;
+          const hA = A && players[A.owner]?.heroes?.[A.heroIdx], hB = B && players[B.owner]?.heroes?.[B.heroIdx];
+          if (!hA?.name || !hB?.name || A.owner === B.owner) continue;
+          return [
+            { si: A.owner, hi: A.heroIdx, partner: hB.name },
+            { si: B.owner, hi: B.heroIdx, partner: hA.name },
+          ];
+        }
+      }
+    }
+    return [];
   }, [players]);
   const [editHp, setEditHp] = useState('');
   const [editMaxHp, setEditMaxHp] = useState('');
@@ -1234,8 +1260,8 @@ function PuzzleCreator() {
 
   // ── Auto-save state to localStorage on every change ──
   useEffect(() => {
-    try { localStorage.setItem('pz-creator-state', JSON.stringify({ players, areaZones, doomCounters, hand, oppHand, handLv, oppHandLv, puzzleName, meDebuffs, oppDebuffs })); } catch (_) {}
-  }, [players, areaZones, doomCounters, hand, oppHand, handLv, oppHandLv, puzzleName, meDebuffs, oppDebuffs]);
+    try { localStorage.setItem('pz-creator-state', JSON.stringify({ players, areaZones, doomCounters, pyramidPaid, hand, oppHand, handLv, oppHandLv, puzzleName, meDebuffs, oppDebuffs })); } catch (_) {}
+  }, [players, areaZones, doomCounters, pyramidPaid, hand, oppHand, handLv, oppHandLv, puzzleName, meDebuffs, oppDebuffs]);
 
   const puzzleIgnoreRef = useRef(false); // true after leaving — blocks inflight game_state updates
 
@@ -1326,6 +1352,7 @@ function PuzzleCreator() {
     setPlayers([emptyPlayer(), emptyPlayer()]);
     setAreaZones([[], []]);
     setDoomCounters([0, 0]);
+    setPyramidPaid([0, 0]);
     setHand([]);
     setOppHand([]);
     setHandLv([]);
@@ -3162,6 +3189,20 @@ function PuzzleCreator() {
     if (window.playSFX) window.playSFX('buff', { volume: 1.1, dedupe: 0 });
   }, [updatePlayer]);
 
+  /** Hook-Up Haunting: die zwei gewählten Helden (je einer pro Seite) an der Creature speichern — genau das liest der Server beim Laden. */
+  const setzeSoulmates = useCallback((link, a, b) => {
+    updatePlayer(link.si, (p) => {
+      if (!p._creatureStatuses) p._creatureStatuses = {};
+      const key = link.hi + '-' + link.slot;
+      p._creatureStatuses[key] = {
+        ...(p._creatureStatuses[key] || {}),
+        soulmates: { a: { owner: a.si, heroIdx: a.hi }, b: { owner: b.si, heroIdx: b.hi } },
+      };
+      return p;
+    });
+    if (window.playSFX) window.playSFX('buff', { volume: 1.1, dedupe: 0 });
+  }, [updatePlayer]);
+
   const openStatEditor = useCallback((si, zt, hi, slot) => {
     const p = players[si];
     // ── Klang beim Oeffnen (Als Vorgabe 18.8.) ────────────────────────
@@ -3291,6 +3332,13 @@ function PuzzleCreator() {
         if (window.playSFX) window.playSFX('ui_click');
         setEditTarget(null);
         setAllianceLink({ si, hi, slot });
+        return;
+      }
+      // Hook-Up Haunting: ebenfalls Verbindungswahl (zwei Helden, je einer pro Seite) statt Statistik-Dialog — dieselbe Hervorhebung/Escape wie bei Alliance.
+      if (cards[0] === 'Hook-Up Haunting') {
+        if (window.playSFX) window.playSFX('ui_click');
+        setEditTarget(null);
+        setAllianceLink({ si, hi, slot, soul: true, first: null });
         return;
       }
       klangBeimOeffnen();
@@ -3673,12 +3721,12 @@ function PuzzleCreator() {
     }
     // Send puzzle to server — starts a real battle against a CPU opponent
     puzzleIgnoreRef.current = false;
-    socket.emit('start_puzzle', { players, areaZones, doomCounters, hand, oppHand, handLevels: lvFuerDaten(handLv, hand), oppHandLevels: lvFuerDaten(oppHandLv, oppHand), playerDebuffs: [meDebuffs, oppDebuffs] });
-  }, [players, areaZones, doomCounters, hand, oppHand, handLv, oppHandLv, meDebuffs, oppDebuffs, notify]);
+    socket.emit('start_puzzle', { players, areaZones, doomCounters, pyramidPaid, hand, oppHand, handLevels: lvFuerDaten(handLv, hand), oppHandLevels: lvFuerDaten(oppHandLv, oppHand), playerDebuffs: [meDebuffs, oppDebuffs] });
+  }, [players, areaZones, doomCounters, pyramidPaid, hand, oppHand, handLv, oppHandLv, meDebuffs, oppDebuffs, notify]);
 
   const handleExport = useCallback(() => {
     if (!validated) return;
-    const data = { players, areaZones, doomCounters, hand, oppHand, handLevels: lvFuerDaten(handLv, hand), oppHandLevels: lvFuerDaten(oppHandLv, oppHand), playerDebuffs: [meDebuffs, oppDebuffs], version: 1 };
+    const data = { players, areaZones, doomCounters, pyramidPaid, hand, oppHand, handLevels: lvFuerDaten(handLv, hand), oppHandLevels: lvFuerDaten(oppHandLv, oppHand), playerDebuffs: [meDebuffs, oppDebuffs], version: 1 };
     socket.emit('export_puzzle', data);
   }, [validated, players, areaZones, hand, oppHand, handLv, oppHandLv, meDebuffs, oppDebuffs]);
 
@@ -3713,6 +3761,7 @@ function PuzzleCreator() {
       if (removePopupPos)     { e.preventDefault(); e.stopImmediatePropagation(); if (window.playSFX) window.playSFX('ui_cancel', { volume: 1.0 }); setRemovePopupPos(null);      return; }
       if (mobileSelected)     { e.preventDefault(); e.stopImmediatePropagation(); if (window.playSFX) window.playSFX('ui_cancel', { volume: 1.0 }); setMobileSelected(null);      return; }
       if (editTarget)         { e.preventDefault(); e.stopImmediatePropagation(); if (window.playSFX) window.playSFX('ui_cancel', { volume: 1.0 }); setEditTarget(null);          return; }
+      if (pyramidEdit)        { e.preventDefault(); e.stopImmediatePropagation(); if (window.playSFX) window.playSFX('ui_cancel', { volume: 1.0 }); setPyramidEdit(null);         return; }
       if (doomEdit)           { e.preventDefault(); e.stopImmediatePropagation(); if (window.playSFX) window.playSFX('ui_cancel', { volume: 1.0 }); setDoomEdit(null);            return; }
       // No open overlay — actually leave the creator.
       e.stopImmediatePropagation();
@@ -3720,7 +3769,7 @@ function PuzzleCreator() {
       setScreen('menu');
     };
     window.addEventListener('keydown', h, true); return () => window.removeEventListener('keydown', h, true);
-  }, [editTarget, doomEdit, puzzleGameState, viewPile, debuffMenuOpen, removePopupPos, mobileSelected, allianceLink]);
+  }, [editTarget, doomEdit, pyramidEdit, puzzleGameState, viewPile, debuffMenuOpen, removePopupPos, mobileSelected, allianceLink]);
 
   // ── Surprise eligibility: can the host Hero actually cast this
   //    Surprise (a Spell)? Mirrors the main board's canHeroPlayCard
@@ -3936,10 +3985,19 @@ function PuzzleCreator() {
   //    Alle anderen Areas reagieren auf den Linksklick nicht (kein
   //    leerer Dialog, dieselbe Regel wie bei Attachments, v1221).
   const oeffneAreaEditor = (si, slot) => {
-    if (areaZones[si]?.[slot] !== 'Doom Clock') return;
+    const nm = areaZones[si]?.[slot];
+    if (nm !== 'Doom Clock' && nm !== 'Pyramid of Schemers') return;
     if (window.playSFX) window.playSFX('ui_prompt_open', { volume: 0.5 });
     setEditTarget(null);
+    if (nm === 'Pyramid of Schemers') { setPyramidEdit({ si, wert: pyramidPaid[si] ?? 0 }); return; }
     setDoomEdit({ si, wert: doomCounters[si] ?? 0 });
+  };
+  const speicherePyramid = () => {
+    if (!pyramidEdit) return;
+    const v = Math.max(0, Math.min(9999, pyramidEdit.wert | 0));
+    setPyramidPaid(prev => { const n = [...prev]; n[pyramidEdit.si] = v; return n; });
+    setValidated(false);
+    setPyramidEdit(null);
   };
   const speichereDoom = () => {
     if (!doomEdit) return;
@@ -3984,10 +4042,11 @@ function PuzzleCreator() {
     // LEGALEN Ziele — die Helden des ANDEREN Spielers — eine eigene
     // Klasse. Die Hervorhebung liegt am DOM-Attribut, damit sie ohne
     // Eingriff in die vorhandene Klassenkette auskommt.
-    const allianzZiel = !!allianceLink && zt === 'hero'
-      && si !== allianceLink.si && !!p.heroes[hi];
-    const allianzQuelle = !!allianceLink && zt === 'support'
-      && si === allianceLink.si && hi === allianceLink.hi && slot === allianceLink.slot;
+    const allianzZiel = !!allianceLink && zt === 'hero' && !!p.heroes[hi]
+      && (allianceLink.soul ? !(allianceLink.first && allianceLink.first.si === si) : si !== allianceLink.si);
+    const allianzQuelle = !!allianceLink && ((zt === 'support'
+      && si === allianceLink.si && hi === allianceLink.hi && slot === allianceLink.slot)
+      || (allianceLink.soul && zt === 'hero' && allianceLink.first?.si === si && allianceLink.first?.hi === hi));
     // ★ Die Karte, die gerade aus dieser Zone gezogen wird, ist in der Zone unsichtbar (style.css `[data-pz-gezogen]`) — das Ziehbild
     // (`#pz-drag-ghost`) ist dann die einzige Karte, wie bei der Hand (`ziehLaeuft`: erst im Tick NACH `dragstart`, sonst bricht der
     // Browser den Zug ab). Bei Abbruch/Ablegen setzt `onDragEnd`/`handleDrop` `dragSource` bzw. `ziehLaeuft` zurueck.
@@ -4061,6 +4120,22 @@ function PuzzleCreator() {
         // Alliance-Verbindungswahl laeuft (v871): ein Klick auf einen
         // GEGNERISCHEN Helden schliesst sie ab, alles andere bricht ab.
         // Der Klick darf hier NICHT weiter in den Stat-Editor laufen.
+        if (allianceLink?.soul) {
+          // Hook-Up Haunting: erster Klick = ein Held (beliebige Seite), zweiter = ein Held der ANDEREN Seite; ein Held derselben Seite tauscht die erste Wahl.
+          if (zt === 'hero' && p.heroes[hi]) {
+            const f = allianceLink.first;
+            if (!f || f.si === si) {
+              if (window.playSFX) window.playSFX('ui_click');
+              setAllianceLink({ ...allianceLink, first: { si, hi } });
+              return;
+            }
+            setzeSoulmates(allianceLink, f, { si, hi });
+          } else if (window.playSFX) {
+            window.playSFX('ui_cancel', { volume: 1.0 });
+          }
+          setAllianceLink(null);
+          return;
+        }
         if (allianceLink) {
           if (zt === 'hero' && si !== allianceLink.si && p.heroes[hi]) {
             setzeAllianz(allianceLink, si, hi);
@@ -4261,7 +4336,9 @@ function PuzzleCreator() {
                   {hero.statuses?.immune && !hero.statuses?.shielded && <ImmuneIcon heroName={hero.name} statusType="immune" />}
                   <CounterBadges source={hero} defs={PUZZLE_HERO_COUNTER_BADGES} unten />
                   {/* v1143: ohne Handliste — StatusBadges liefert selbst null */}
-                  <StatusBadges statuses={{ ...(hero.statuses || {}), _extraLife: hero._extraLife }} isHero={true} />
+                  <StatusBadges statuses={{ ...(hero.statuses || {}), _extraLife: hero._extraLife,
+                    // Hook-Up Haunting: dasselbe Abzeichen mit demselben Tooltip wie im Spiel (`app-shared.jsx`, StatusBadges)
+                    _soulmate: (() => { const l = soulmateLinks.find(x => x.si === si && x.hi === hi); return l ? { partnerName: l.partner } : undefined; })() }} isHero={true} />
                   <BuffColumn buffs={hero.buffs} statuses={hero.statuses} />
                   {/* Alliance (v872): Abzeichen am VERBUENDETEN Helden —
                       dieselbe Auskunft wie am Spielbrett, damit im
@@ -4395,9 +4472,20 @@ function PuzzleCreator() {
                   {(() => {
                     // Beim Ziehen einer Kopie zeigt die Zone eine weniger (Stufe − 1); die letzte Kopie blendet `data-pz-gezogen` aus.
                     const kopien = (p.abilityZones[hi]?.[slot] || []).length - (abilityKopieWeg('ability', si, hi, slot) ? 1 : 0);
-                    return kopien > 0
-                      ? <BoardCard cardName={p.abilityZones[hi][slot][0]} abilityLevel={Math.min(3, kopien)} label={kopien > 1 ? String(kopien) : undefined} />
-                      : <div className="board-zone-empty">Ability</div>;
+                    if (kopien <= 0) return <div className="board-zone-empty">Ability</div>;
+                    // Wie im Spiel (`AbilityStack`, app-board.jsx): versetzter Stapel, die Stufenzahl mittig unten über dem Stapel (Al 7.12.2026: das Karten-Label
+                    // `label` stand rechts unten auf der Karte statt mittig).
+                    const sichtbar = p.abilityZones[hi][slot].slice(0, kopien);
+                    return (
+                      <div className="board-ability-stack">
+                        {sichtbar.map((cn, ci) => (
+                          <div key={ci} className="board-ability-stack-card" style={{ top: ci * 5 }}>
+                            <BoardCard cardName={cn} abilityLevel={Math.min(3, kopien)} />
+                          </div>
+                        ))}
+                        {kopien > 1 && <div className="board-card-label">{kopien}</div>}
+                      </div>
+                    );
                   })()}
                 </div>
               ))}
@@ -5022,7 +5110,7 @@ function PuzzleCreator() {
                           const g = zh('area', si, 0, ai);
                           return (
                             <div key={nm + ':' + ai} className="board-area-stack-card"
-                              style={{ top: `calc(var(--area-stack-offset) * ${ai})`, cursor: nm === 'Doom Clock' ? 'pointer' : undefined }}
+                              style={{ top: `calc(var(--area-stack-offset) * ${ai})`, cursor: (nm === 'Doom Clock' || nm === 'Pyramid of Schemers') ? 'pointer' : undefined }}
                               data-pz-zone={g['data-pz-zone']}
                               data-pz-gezogen={g['data-pz-gezogen']}
                               draggable={g.draggable}
@@ -5050,11 +5138,15 @@ function PuzzleCreator() {
                               // die Zone weiter.
                               onClick={(e) => {
                                 if (mobileSelected || allianceLink) return;
-                                if (nm !== 'Doom Clock') return;
+                                if (nm !== 'Doom Clock' && nm !== 'Pyramid of Schemers') return;
                                 e.stopPropagation();
                                 oeffneAreaEditor(si, ai);
                               }}>
                               <BoardCard cardName={nm} />
+                              {nm === 'Pyramid of Schemers' && (
+                                <span className="board-zone-badge" style={{ pointerEvents: 'auto' }}
+                                  onMouseEnter={(e) => window.showGameTooltip?.(e, window.PP_PYRAMID_TIP)} onMouseLeave={() => window.hideGameTooltip?.()}>🪙{pyramidPaid[si] ?? 0}</span>
+                              )}
                             </div>
                           );
                         })}
@@ -5891,6 +5983,43 @@ function PuzzleCreator() {
         </div>
         );
       })()}
+      {pyramidEdit && (
+        <div className="modal-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) setPyramidEdit(null); }}>
+          <div className="modal" style={{ maxWidth: 360, padding: 20 }}>
+            <h3 className="orbit-font" style={{ fontSize: 13, color: 'var(--accent)', marginBottom: 14 }}>
+              EDIT PYRAMID OF SCHEMERS ({pyramidEdit.si === 0 ? 'YOU' : 'OPPONENT'})
+            </h3>
+            <div style={{ marginBottom: 14 }}>
+              <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--text2)', textTransform: 'uppercase', letterSpacing: 1 }}>
+                🪙 Gold spent
+              </span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 6 }}>
+                <button className="btn" style={{ padding: '6px 12px', fontSize: 12, minWidth: 36 }}
+                  disabled={pyramidEdit.wert <= 0}
+                  onClick={() => setPyramidEdit(d => ({ ...d, wert: Math.max(0, d.wert - 1) }))}>−</button>
+                <input className="input" type="number" min={0} max={9999} autoFocus
+                  value={pyramidEdit.wert}
+                  onChange={(e) => {
+                    const n = parseInt(e.target.value, 10);
+                    setPyramidEdit(d => ({ ...d, wert: Number.isFinite(n) ? Math.max(0, Math.min(9999, n)) : 0 }));
+                  }}
+                  onKeyDown={(e) => e.key === 'Enter' && speicherePyramid()}
+                  style={{ flex: 1, textAlign: 'center', fontSize: 13, fontWeight: 700, color: '#fad54a' }} />
+                <button className="btn" style={{ padding: '6px 12px', fontSize: 12, minWidth: 36 }}
+                  disabled={pyramidEdit.wert >= 9999}
+                  onClick={() => setPyramidEdit(d => ({ ...d, wert: Math.min(9999, d.wert + 1) }))}>+</button>
+              </div>
+              <div style={{ fontSize: 10, color: 'var(--text2)', opacity: 0.7, marginTop: 4 }}>
+                The Gold the owner spent on this Pyramid. The opponent can pay the same amount to send it to the discard pile.
+              </div>
+            </div>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <button className="btn btn-success" style={{ flex: 1, padding: '8px 0' }} onClick={speicherePyramid}>SAVE</button>
+              <button className="btn" style={{ flex: 1, padding: '8px 0' }} onClick={() => setPyramidEdit(null)}>CANCEL</button>
+            </div>
+          </div>
+        </div>
+      )}
       {doomEdit && (
         <div className="modal-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) setDoomEdit(null); }}>
           <div className="modal" style={{ maxWidth: 360, padding: 20 }}>

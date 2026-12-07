@@ -165,7 +165,7 @@
 },
 "You! Help!": {
 "name": "Du! Hilf!",
-"effect": "Wähle einen anderen Helden, den du kontrollierst. Wenn der Anwender in diesem Zug das nächste Mal angreift, wird sein Angriffswert um den Basis-Angriffswert des gewählten Helden erhöht."
+"effect": "Wähle einen anderen Helden, den du kontrollierst. Wenn der Anwender in diesem Zug das nächste Mal angreift, wird sein Angriffswert um den Basis-Angriffswert des gewählten Helden erhöht. Ein Held kann pro Zug nur einmal durch diesen Effekt gewählt werden. Dies zählt als zusätzliche Aktion."
 },
 "Assault Eagle": {
 "name": "Sturmadler",
@@ -2543,7 +2543,7 @@
 },
 "Blessing of the Sun": {
 "name": "Segen der Sonne",
-"effect": "Spiele diese Karte sofort, wenn 1 oder mehr deiner Fähigkeiten von einer Karte oder einem Effekt deines Gegners betroffen würden. Negiere alle Effekte, die diese Karte oder dieser Effekt auf deine Fähigkeiten hätte. Du darfst 1 Karte aus deiner Hand abwerfen, um diesen Zauber unabhängig von seinem Level zu verwenden."
+"effect": "Spiele diese Karte sofort, wenn 1 oder mehr deiner Fähigkeiten von einer Karte oder einem Effekt deines Gegners betroffen würden. Negiere alle Effekte, die diese Karte oder dieser Effekt auf deine Fähigkeiten hätte."
 },
 "Blind Destruction": {
 "name": "Blinde Zerstörung",
@@ -3074,7 +3074,7 @@
 },
 "Disease Fairy Leprochaun": {
 "name": "Seuchenfee Leprochaun",
-"effect": "Zu Beginn jedes deiner Züge platzierst du, wenn möglich, 1 Leprochaun-Token in eine freie Unterstützungszone jedes Helden, den du kontrollierst."
+"effect": "Zu Beginn jedes deiner Züge platzierst du, wenn möglich, 1 Leprochaun-Token in eine freie Unterstützungszone jedes Helden, den du kontrollierst. Leprochaun-Tokens sind Kreaturen mit Stufe 1, 50 LP und diesem Effekt: \"Wenn diese Kreatur besiegt wird, füge allen Zielen auf dem Spielfeld 1 Giftstapel zu.\""
 },
 "Disgruntled Forest Warden": {
 "name": "Verärgerter Waldwächter",
@@ -3768,6 +3768,10 @@
 "name": "Heilige Auswahl",
 "effect": "Füge allen Helden mit der Fähigkeit Nekromantie und allen Kreaturen, die durch den Effekt von Nekromantie beschworen wurden, 200 Schaden zu."
 },
+"Hook-Up Haunting": {
+"name": "Verkupplungsspuk",
+"effect": "Wenn du diese Kreatur beschwörst, wählen beide Spieler gleichzeitig einen Helden, den sie kontrollieren. Für den Rest des Spiels gilt: Wird einer der beiden Helden besiegt, wird der andere sofort ebenfalls besiegt. Dieser Effekt von \"Verkupplungsspuk\" kann nur einmal pro Spiel aufgelöst werden."
+},
 "Homecoming": {
 "name": "Heimkehr",
 "effect": "Spiele diese Karte sofort, wenn eine Kreatur das Spielfeld verlässt. Mische diese Kreatur zurück in das Deck ihres ursprünglichen Besitzers."
@@ -4054,7 +4058,7 @@
 },
 "Leprochaun Token": {
 "name": "Leprochaun-Token",
-"effect": "Am Ende jedes deiner Züge fügst du dem zugehörigen Helden 50 Schaden zu. Wenn diese Kreatur besiegt wird, füge dem zugehörigen Helden 50 Schaden zu."
+"effect": "Wenn diese Kreatur besiegt wird, füge allen Zielen auf dem Spielfeld 1 Giftstapel zu."
 },
 "Lesson in the Arts": {
 "name": "Lektion in den Künsten",
@@ -4290,7 +4294,7 @@
 },
 "Metamorphosis of Serket": {
 "name": "Metamorphose von Serket",
-"effect": "Dieser Zauber kann nur von einem Helden verwendet werden, der ursprünglich von dir kontrolliert wurde. Opfere den Anwender und alle Kreaturen in seinen Unterstützungszonen. Wähle dann eine beliebige Kreatur aus deiner Hand oder deinem Deck, deren Level höchstens 1 Prozent der aktuellen LP des Anwenders beträgt, bevor er geopfert wurde, und platziere sie in eine freie Unterstützungszone des Anwenders. Solange die Kreatur auf dem Spielfeld bleibt, kann der Anwender durch keinen Effekt wiederbelebt werden."
+"effect": "Dieser Zauber kann nur von einem Helden verwendet werden, der ursprünglich von dir kontrolliert wurde. Opfere den Anwender und alle Kreaturen in seinen Unterstützungszonen. Wähle dann eine beliebige Kreatur aus deiner Hand oder deinem Deck, deren Level höchstens 1% der aktuellen LP des Anwenders beträgt, bevor er geopfert wurde, und platziere sie in eine freie Unterstützungszone des Anwenders. Solange die Kreatur auf dem Spielfeld bleibt, kann der Anwender durch keinen Effekt wiederbelebt werden."
 },
 "Meteor Crash": {
 "name": "Meteoreinschlag",
@@ -4650,7 +4654,7 @@
 },
 "Pyramid of Schemers": {
 "name": "Pyramide der Intriganten",
-"effect": "Gib eine beliebige Menge Gold aus, um diese Karte zu spielen. \nBeide Spieler dürfen einmal pro Zug eine Kreatur aus ihrem Ablagestapel wählen und sie mit einem ihrer Helden als zusätzliche Aktion beschwören. \nDein Gegner darf jederzeit während seines Zuges dieselbe Menge Gold ausgeben, die du ausgegeben hast, um diese Karte auf den Ablagestapel zu legen."
+"effect": "Zahle eine beliebige Menge Gold, wenn du diese Karte spielst. \nBeide Spieler dürfen einmal pro Zug eine Kreatur aus ihrem Ablagestapel wählen und sie mit einem ihrer Helden als zusätzliche Aktion beschwören. \nDein Gegner darf jederzeit während seines Zuges dieselbe Menge Gold zahlen, die du gezahlt hast, um diese Karte auf den Ablagestapel zu legen."
 },
 "Quest of the Chosen One": {
 "name": "Suche des Auserwählten",

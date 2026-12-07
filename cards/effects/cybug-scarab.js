@@ -73,7 +73,7 @@ module.exports = {
     if (!gefallen?.name || gefallen.hp > 0) return false;
     // ★ v1466: „mit 100 HP" wird auf die max HP gedeckelt — bei 0 max HP
     // loest die Falle gar nicht erst aus (s. _revive-shared).
-    if (!canReviveHero(gefallen)) return false;
+    if (engine ? !engine.canReviveHero(gefallen) : !canReviveHero(gefallen)) return false;   // Engine: auch Metamorphosis of Serket (Sperre)
     return hasCybugFuel(gs, ownerIdx, FUEL_CARD);
   },
 

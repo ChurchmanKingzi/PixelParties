@@ -4,7 +4,8 @@
 (function () {
   'use strict';
   // ── Die Spielerfigur ──
-  // Liegt assets/sprites/rowan.png vor (und für die Zeit nach der Jackenausgabe gern rowan_jacket.png), wird dieser Sprite genommen.
+  // Auf der Karte: das Charset aus clothes.js (acht Blickrichtungen, mit der getragenen Kleidung; window.PPClothes.sheet()).
+  // Bis es geladen ist (und als Rückfall): assets/sprites/rowan.png bzw. nach der Jackenausgabe rowan_jacket.png, sonst
   // Bis dahin ein gezeichneter Platzhalter (16 × 26, Umriss automatisch): erst ohne Jacke (graues T-Shirt, kurze Ärmel; bei Sonne
   // trägt niemand eine Regenjacke, und Freddie nennt ihn „Jacketless“), nach der Ausgabe die rote Jacke mit grauem Kragen.
   const SKIN = ['#e2b48a', '#c08a5e'], HAIR = ['#6b4226', '#4a2c18'];
@@ -47,7 +48,9 @@
   }
   // Leinwand in Pixelgröße (für die Karte) oder ganzzahlig vergrößert (für das Menü)
   const FILE = {}; for (const [k, f] of [['plain', 'rowan'], ['jacket', 'rowan_jacket']]) { const im = new Image(); im.onload = () => { FILE[k] = im; heroKey = ''; syncHero(); }; im.src = 'assets/sprites/' + f + '.png'; }
-  function sprite(scale) {
+  // sprite(scale, dir): eine Ansicht (0 = von vorn), mit Kleidung, sobald clothes.js bereit ist
+  function sprite(scale, dir) {
+    const C = window.PPClothes; if (C && C.ready) { const f = C.frame(dir || 0, scale || 1); if (f) return f; }
     const red = jacketIssued(), im = (red && FILE.jacket) || FILE.plain, c = document.createElement('canvas'), x = c.getContext('2d');
     if (im) { c.width = im.width * scale; c.height = im.height * scale; x.imageSmoothingEnabled = false; x.drawImage(im, 0, 0, c.width, c.height); }
     else { const g = grid(red); c.width = SW * scale; c.height = SH * scale; for (let y = 0; y < SH; y++) for (let i = 0; i < SW; i++) if (g[y][i]) { x.fillStyle = g[y][i]; x.fillRect(i * scale, y * scale, scale, scale); } }
@@ -59,9 +62,11 @@
   let heroKey = '';
   function syncHero() {
     if (!S || typeof CMAP === 'undefined' || !CMAP || !CMAP.setHero) return;
-    const k = String(jacketIssued()) + !!FILE.plain + !!FILE.jacket; if (k === heroKey) return; heroKey = k;
-    try { CMAP.setHero(sprite(1)); } catch (e) {}
+    const C = window.PPClothes, cs = C && C.ready ? C.sheet() : null;
+    const k = cs ? C.key() : String(jacketIssued()) + !!FILE.plain + !!FILE.jacket; if (k === heroKey) return; heroKey = k;
+    try { CMAP.setHero(cs || sprite(1)); } catch (e) {}
   }
+  window.PPHeroSync = () => { heroKey = ''; syncHero(); };   // clothes.js: Aussehen geändert
 
   // ── Ruf: was über Rowan erzählt wird ──
   // Name oder Umschreibung („the boy with a rose“); cap: am Satzanfang groß
@@ -119,6 +124,7 @@
     let h = '<div><h2>' + esc(PN() + ' ' + LN()) + '</h2><div class="pf-top"><div id="pfAv"></div><div class="pf-facts">';
     h += '<div class="pf-sub">The Wildcard</div>';
     h += '<div>Commons · Bungalow 7 · ' + (red ? 'Competitive Play (red jacket, gray collar)' : 'No jacket yet (yours will be issued on arrival)') + '</div>';
+    const CL = window.PPClothes; if (CL) { const wear = CL.outfit().map(CL.name); h += '<div>Wearing: ' + esc(wear.join(', ')) + ' <button class="sm" id="pfClothes">Clothes</button></div>'; }
     h += '<div>Online: <b>Best_Tarleinn</b>, top ten on the ladder for your age bracket, winner of the Wildcard Qualifier</div>';
     h += '<div>Academy ladder: ' + (lad ? '<b>#' + lad + '</b> of 144' + (S.day === 1 ? ' (provisional; on the board from tomorrow morning)' : '') : 'unranked until the placement duels') + '</div>';
     h += '<div>Purse: <span class="ppc-coin">' + S.coins + ' SC</span>' + (packs ? ' · ' + packs + ' unopened booster' + (packs > 1 ? 's' : '') : '') + '</div>';
@@ -138,6 +144,7 @@
     h += '<p><button id="ovok">Close</button></p></div>';
     o.innerHTML = h;
     $('pfAv').append(sprite(6));
+    if ($('pfClothes')) $('pfClothes').onclick = () => { if (window.openPockets) window.openPockets('clothes'); };
     $('ovok').onclick = () => { o.hidden = true; o.innerHTML = ''; };
   }
   function openProfile() { if (!S) return; unlockAudio(); sfx('ui_prompt_open', .35); const o = $('overlay'); o.hidden = false; draw(o); }
