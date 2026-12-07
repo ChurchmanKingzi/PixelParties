@@ -41,6 +41,8 @@ function othersView(room) {
     idx,
     username: (fest && fest[idx] && fest[idx].name) || p.username,
     isBot: !!p.isBot,
+    // Pixel Academy: Sitzbild der Figur (Sprite-Pfad bzw. Rowans Sprite als data-URL), sonst null → „?“-Kachel bzw. Anfangsbuchstabe
+    avatar: (fest && fest[idx] && typeof fest[idx].avatar === 'string' && fest[idx].avatar) || null,
     ready: !!prep.players[idx].ready,
     connected: p.isBot || !!p.socketId,
   }));
