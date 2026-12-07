@@ -20197,12 +20197,13 @@ io.on('connection', (socket) => {
 
   // Pixel Academy, Coin-Op Cove (academy/src/arcade.js): Rätsel-Automat. Die Puzzles liegen verschlüsselt unter data/academy-puzzles/<id>.json
   // (s<Set>_<Platz> oder corner); der Versuch kostet in der Academy 1 SC, die Auszahlung macht die Academy selbst — hier gibt es kein SC.
+  // Dazu die Rallye-Reihe rl_<n> (Town Rally, Station „Marble Run“ in academy/src/97c-rally-arcade.js: drei Puzzles hintereinander, ohne SC).
   socket.on('start_academy_puzzle', ({ puzzleId, playerName, playerAvatar } = {}) => {
     if (!currentUser) return;
     if (activeGames.has(currentUser.userId)) { socket.emit('puzzle_error', 'Already in a game'); return; }
     (async () => {
       try {
-        if (typeof puzzleId !== 'string' || !/^(s[1-9][0-9]?_[1-9]|corner)$/.test(puzzleId)) { socket.emit('puzzle_error', 'Puzzle not found'); return; }
+        if (typeof puzzleId !== 'string' || !/^(s[1-9][0-9]?_[1-9]|rl_[1-9]|corner)$/.test(puzzleId)) { socket.emit('puzzle_error', 'Puzzle not found'); return; }
         const filePath = path.join(__dirname, 'data', 'academy-puzzles', puzzleId + '.json');
         if (!fs.existsSync(filePath)) { socket.emit('puzzle_error', 'Puzzle not found'); return; }
         const raw = JSON.parse(fs.readFileSync(filePath, 'utf-8'));

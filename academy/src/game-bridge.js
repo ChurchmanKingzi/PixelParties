@@ -4,10 +4,12 @@
 //   Duelle:  io.duel schickt Rowans aktuelles Deck an das Spiel; der Server spielt eine echte Partie gegen
 //            public/campaign/decks/academy_<figur>.txt und meldet Sieg oder Niederlage zurück. Rowans Kartenrückseite ist die in
 //            „Pockets“ gewählte Academy-Sleeve (S.sleeve, nur gesammelte; sonst die Standardrückseite, nie die des Accounts).
-//   Skill Test: io.skillTest({ id, seats: [{ id, name }…], simplified, ranked: false }) (Kartenclub, 96-church.js) spielt eine echte
-//            Partie im Modus „Skill Test“: Rowan gegen CPU-Sitze mit den Namen der Kinder (server.js start_campaign_skilltest, ohne
-//            Wertung). Antwort { placement, winner, places, rounds } (placement = Rowans Platz 1…n, winner/places mit den Sitz-ids,
-//            Rowan = 'rowan') oder null bei Abbruch/Fehler.
+//   Skill Test: io.skillTest({ id, seats: [{ id, name }], avatar, simplified, ranked: false }) (Kartenclub 96-church.js, Rallye-Station
+//            97d-rally-kids.js) spielt eine echte Partie im Modus „Skill Test“: Rowan gegen EINEN CPU-Sitz mit dem Namen eines Kindes
+//            (server.js start_campaign_skilltest, ohne Wertung). Immer 1 gegen 1 (Spielgestalter 7.12.2026: mehr als zwei Spieler
+//            funktionieren in der Academy von der Bedienung her nicht); weitere Sitze werden verworfen. avatar: Figuren-id für das Bild
+//            im Übergang (Standard Dorrit). Antwort { placement, winner, places, rounds } (placement = Rowans Platz 1 oder 2,
+//            winner/places mit den Sitz-ids, Rowan = 'rowan') oder null bei Abbruch/Fehler.
 //   Musik:   läuft über die Musiksteuerung des Spiels (gleiche Lautstärke wie überall), nicht über ein eigenes Audio-Element.
 //            Der Ton-Knopf schaltet die Stummschaltung des Spiels (sound/sound_state), keinen eigenen Schalter.
 //   Deckbau: „Cards“ öffnet den Deck-Builder des Spiels im Kampagnen-Modus (public/app-deckbuilder.jsx, ppAcadDeckApi):
@@ -233,12 +235,12 @@
     return !!result.won;
   };
 
-  // ── Skill-Test-Runde (Kartenclub, 96-church.js): echte Partie im Modus „Skill Test“ gegen CPU-Sitze mit den Namen der Kinder ──
-  // o: { id, seats: [{ id, name }…], simplified, ranked } — ranked ist hier immer aus (die Runde zählt nirgends). Der Spielstand wird
-  // vorher gesichert (flush), wie vor einem Duell.
+  // ── Skill-Test-Runde (Kartenclub 96-church.js, Rallye 97d-rally-kids.js): echte Partie im Modus „Skill Test“, 1 gegen 1 ──
+  // o: { id, seats: [{ id, name }], avatar, simplified, ranked } — ranked ist hier immer aus (die Runde zählt nirgends). Nur der erste
+  // Sitz zählt (immer zwei Spieler: Rowan und ein Kind). Der Spielstand wird vorher gesichert (flush), wie vor einem Duell.
   io.skillTest = async (o) => {
     o = o || {};
-    const seats = (Array.isArray(o.seats) ? o.seats : []).slice(0, 7).map(x => ({ id: String((x && x.id) || ''), name: String((x && x.name) || '') }));
+    const seats = (Array.isArray(o.seats) ? o.seats : []).slice(0, 1).map(x => ({ id: String((x && x.id) || ''), name: String((x && x.name) || '') }));
     if (!seats.length) return null;
     $('spk').hidden = false; $('spk').textContent = 'SKILL TEST'; $('txt').className = '';
     $('txt').innerHTML = 'A round of Skill Test with <strong>' + seats.map(x => esc(x.name)).join(', ') + '</strong>…';
@@ -250,7 +252,7 @@
       let me = null; try { me = window.playerSprite ? window.playerSprite(1).toDataURL('image/png') : null; } catch (e) {}
       const pv = (S.vars && S.vars.pn) || 'Rowan', pl = (S.vars && S.vars.pl) || 'Vance';
       send({ type: 'skilltest', stId: String(o.id || 'club'), seats, simplified: o.simplified !== false, ranked: false, playerName: pv + ' ' + pl, playerAvatar: me,
-        avatar: avatarOf('dorrit'), sleeve: (window.PPSleeveBox && window.PPSleeveBox.current()) || null });
+        avatar: avatarOf(/^[a-z0-9_]{1,24}$/.test(String(o.avatar || '')) ? o.avatar : (seats[0].id || 'dorrit')), sleeve: (window.PPSleeveBox && window.PPSleeveBox.current()) || null });
     });
     duelEndedAt = Date.now(); window.ppDuelOn = false;
     resendMusic();
