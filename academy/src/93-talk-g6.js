@@ -309,9 +309,6 @@ const G67 = STORY.g67 = (function () {
     { id: "topdeck", d: 9, a: "18:30", b: "19:40", k: "c", lid: "broadcast_studio", from: 4,
       t: (r, n) => n ? "The Top Deck's season premiere is on in the broadcast studio. On air at seven." : "The Top Deck's season premiere is " + eve(r) + ", live from the broadcast studio: doors at half past six, on air at seven.",
       p: "There's a studio audience." },
-    { id: "sign", d: 10, a: "14:00", b: "18:00", k: "c", lid: "council_room", from: 3,
-      t: (r, n) => n ? "The council clerk's desk is countersigning decklists till six. Unsigned lists cost ten ranks." : "Decklists have to be countersigned at the council clerk's desk by " + eve(r) + ", between two and six. Unsigned lists cost ten ranks.",
-      p: "" },
     { id: "movie1", d: 11, a: "19:30", b: "22:00", k: "c", lid: "student_lounge", from: 6,
       t: (r, n) => n ? "Movie Night's on in the Student Lounge till ten." : "Movie Night is " + eve(r) + " in the Student Lounge: seats from half past seven, the film at eight.",
       p: "Bring a cushion." },
@@ -444,7 +441,6 @@ const CHAT = {
   sebastian: [
     TIP("c", (x) => Q(x.t) + " A single dimple. " + Q(x.p || "I mention it so that nobody can say they weren't told.")),
     "\"The council sits on Mondays and Thursdays at two, in the chamber. Any student may attend. Almost none do, which is how the rest of us get our way.\"",
-    "\"Changes to a decklist go to the clerk's desk in the afternoon and count from the next morning. Never the same morning. People ask.\"",
     "\"A calm day. Nobody has asked me for anything that isn't in the rules.\"",
     { when: RANKED, t: (s) => "\"" + UP(RANKWORDS(s)) + ". A respectable place to start from, and an even better one to leave.\"" },
     "\"The Battle Team's practice is closed. The stands are not. Sit in the stands, Wildcard. Being seen to watch is half of being seen.\"",
@@ -700,8 +696,7 @@ TALK("sebastian", "day2", [
   SAY("sebastian", "\"Classes begin tomorrow: the first bell at twenty to nine, Lore and History at nine in the Lecture Hall, Table Practicum at half past eleven in the Domes. And Wednesday afternoon the Club Fair, round the fountain. I stamp the charters.\""),
   { choice: [
     { text: "\"And if I wanted something stamped?\"", steps: [
-      SAY("sebastian", "\"Then you'd come to the desk at noon with the right form and the right collar on it, and I'd be delighted.\" He smiles evenly. \"Mostly the form.\""), LEARN("sebastian_3"),
-      SAY("sebastian", "\"Decklist changes go to the clerk's desk in the afternoon, by the way. They count from the next morning.\"") ] },
+      SAY("sebastian", "\"Then you'd come to the desk at noon with the right form and the right collar on it, and I'd be delighted.\" He smiles evenly. \"Mostly the form.\""), LEARN("sebastian_3") ] },
     { text: "\"Bit of a snob about the board, aren't you?\"", steps: [
       SAY("sebastian", "\"Traditional,\" he says warmly, as if agreeing with you. \"'Snob' is what people call 'traditional' when they're standing underneath it.\" The smile does not move at all."),
       LEARN("sebastian_dislike_5"),
@@ -782,8 +777,6 @@ TALK("sebastian", "week2", [
   TXT("Sebastian sits at the permits desk with the first printed ladder sheet folded square beside the stamp case.", AT6("sebastian", "desk")),
   TXT("The Thursday session has broken for tea, and Sebastian is the only person in the chamber who looks as if he enjoyed it.", AT6("sebastian", "session")),
   SAY("sebastian", "\"Monday is my favorite day. Everybody comes to the desk to complain about their rank, and I get to explain the rules, which is the next best thing to making them.\"", (s) => s.day < 10),
-  SAY("sebastian", (s) => "\"Your decklist wants your own signature at the clerk's desk by the Evening bell " + (s.day === 9 ? "tomorrow" : s.day === 8 ? "on Wednesday" : "today") + ", between two and six. Unsigned lists cost ten ranks, and I'd hate to stamp that one.\"", (s) => s.day <= 10),
-  SAY("sebastian", "\"I stamped eleven penalties for unsigned lists on Wednesday night. Every one of them was correct.\" A single dimple. \"That's the comfort of rules. They're never unkind on purpose.\"", (s) => s.day > 10),
   TIPSTEP("sebastian", "c", (x) => Q(x.t) + " A single dimple. " + Q(x.p || "I mention it so that nobody can say they weren't told."), ["sign"]),
 ], ["\"Right form, right desk, noon. You're learning.\""]);
 

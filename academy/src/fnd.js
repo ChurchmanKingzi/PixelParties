@@ -35,7 +35,7 @@
   const cubeOf = (day) => day < 34 ? 'autumn' : day < 132 ? 'newset' : 'spring';
   const CUBE_NAME = { autumn: "Dex's Autumn Cube", newset: "Dex's Tidebreak Cube", spring: "Dex's Ashfall Crown Cube" };
   const SPOT = [6, 9], MAP = 'town_north__2';
-  const PACK = 16, BOOSTERS = 3, SEATS = 8, PICKS = PACK * BOOSTERS;
+  const PACK = 16, BOOSTERS = 3, SEATS = 8, PICKS_ALL = PACK * BOOSTERS;
 
   // ── Wer am Tisch sitzt, und wie stark ──
   const TIER = { kenji: 'strong', inya: 'strong', dex: 'strong', gus: 'strong', enzo: 'strong', constance: 'strong', priya: 'strong', fiona: 'strong',
@@ -86,8 +86,8 @@
     }
     return Object.entries(w).sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => x[0]);
   }
-  function pickValue(n, pool, pol, rar, r) {
-    const i = inf(n), pickNo = pool.length;
+  function pickValue(n, pool, pol, rar, r, picks) {   // picks: Picks des ganzen Drafts (Standard 48; der Rallye-Draft hat weniger)
+    const i = inf(n), pickNo = pool.length, PICKS = picks || PICKS_ALL;
     let v = i[1];
     const heroes = pool.filter(isHero).length, ln = pickNo >= 8 ? lanes(pool) : [];
     if (isHero(n)) {
@@ -566,5 +566,8 @@
     return [{ id: 'fnd:table', label: live ? 'Friday Night Draft (your seat)' : 'Friday Night Draft: sign up', map: MAP, tx: SPOT[0], ty: SPOT[1], lid: 'card_shop', act: () => open() }];
   });
 
-  window.PPFnd = { open: () => open(), state: st, isFnd, plan, suggest: (c) => suggest(c || st().cur), problems: (d) => problems(st().cur, d || st().cur.deck) };
+  // core: Bausteine für andere Drafts mit demselben Cube, denselben Pick-Profilen und demselben Deckbau (Town Rally, Station „draft“,
+  // 97a-rally-shop.js). cur-Objekte dort: { day, pool, box, rar } wie hier; rarOf(Schlüssel, Karte) würfelt wie die Packs hier.
+  const core = { data: FD, inf, isHero, firstName, rng, shuffle, POL, TIER, pickValue, rarOf, cubeOf, suggest, problems, ownedFor, addRar, abilities: ABIL };
+  window.PPFnd = { open: () => open(), state: st, isFnd, plan, core, suggest: (c) => suggest(c || st().cur), problems: (d) => problems(st().cur, d || st().cur.deck) };
 })();

@@ -728,7 +728,6 @@ TALK("baylee", "week2", [
   ...PREB(PRE8),
   SAY("baylee", `"Sheet's up." A pause. "Moved four." He holds up four fingers, in case.`),
   LEARN("baylee_x_week1_rise"),
-  SAY("baylee", (s) => `"Signed my list. Clerk's desk." A pause. "Six o'clock ${ON_(s, 10)}'s the last of it. Ten places if you don't."`, { when: (s) => s.day >= 8 && s.day <= 10 }),
   SAY("baylee", `"Nathan says I talk in my sleep." A long pause. "To who?"`),
   { choice: [
     OPT(`"Cows, apparently."`, [

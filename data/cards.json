@@ -21516,7 +21516,7 @@
     "hp": 100,
     "atk": null,
     "cost": null,
-    "effect": "At the beginning of each of your turns, choose a target and deal damage equal to 40 times the number of Creatures on the board that do not have an active effect to it.",
+    "effect": "At the beginning of each of your turns, choose a target and deal damage to it equal to 40 times the number of Creatures on the board that do not have an active effect.",
     "archetype": "",
     "setID": "PP MBS1",
     "banned": "",

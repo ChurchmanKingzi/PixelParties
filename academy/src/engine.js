@@ -27,7 +27,7 @@
 //   setPeople(list)   list of { id, name, sprite (canvas 18x22), place (place id) | near: [map, tx, ty] (a free cell at or close to that cell) | map + x + y (pixels) | map alone (a free spot in that room) }
 //   goPlace(id), goTo(map, tx, ty), where() -> { map, x, y, place, inside }, say(title, text), pause(bool),
 //   shrink(image, sx, sy, sw, sh) -> canvas 18x22 (a small outlined figure from a portrait), destroy(), D, P, area(id)
-//   hasPlace(id), placeOf(id) -> map id, setHero(canvas), setGerman(bool) (switch the interface language later),
+//   hasPlace(id), placeOf(id) -> map id, setHero(canvas; Charset: canvas.ppDirs Ansichten à canvas.ppFW px nebeneinander, Reihenfolge S SE E NE N NW W SW; canvas.ppRows = 3: Zeilen Stand, linker Fuß vor, rechter Fuß vor), setGerman(bool) (switch the interface language later),
 //   addMap(id, map) registers a map made at runtime (doors work inside rooms too: area(id).doors.push([x, y, toMapId, 0, -1]) on the
 //   floor cell below a wall opens a door in that wall; the room behind it names its way back in `out`),
 //   setFollowers(list of { id, name, sprite }) figures that trail the player; route(map, tx, ty) -> { dist, step, maps } the walking
@@ -38,6 +38,7 @@
 // cutscene (Zwischenszene: der Spieler steuert nichts; Takt 30 Hz, ganze Pixel; Zellen [tx, ty]; Figur 'rowan' = der Held):
 //   cutscene({ actors: [{ id, name, sprite, at: [tx, ty] | [map, tx, ty] }], inset }) beginnt (inset: unterer Anteil, den die Textbox
 //   verdeckt; die Kamera zentriert darüber), cutscene(null) endet. cutAdd(list), cutRemove(ids), cutPlace([{ id, at, face, over }]) sofort (over: vor allem gezeichnet),
+//   face überall: ±1 (rechts/links; beim Helden schräg zur Kamera) oder eine Richtung 'S' 'SE' 'E' 'NE' 'N' 'NW' 'W' 'SW' (Helden-Charset: genau diese Ansicht)
 //   cutWalk([{ id, to, face }], { stagger, speed }) und cutGroup(ids, to, { around, instant, map }) gehen (ids[0] führt, die anderen
 //   verteilen sich um `around`) -> Promise bei Ankunft; cutCam([tx, ty] | id, { snap, max }) fährt die Kamera (Id = ihr folgen) -> Promise;
 //   cutArea(map, { ids, from: 'N'|'S'|'W'|'E', toward, at, cam, dark }) Gebietswechsel mit Bayer-Blende, die Gruppe steht am Eingang;
@@ -69,6 +70,19 @@
 .cm-root [hidden]{display:none!important}`;
 
   // what things say when looked at (by sprite name without its direction; first match wins)
+  // Anschlagbretter im Freien (Objekt „notice“), je nach nächstem Ort
+  const NOTICES = {
+    '': 'A notice board: club sign-ups, a lost deck box and a timetable nobody has updated.',
+    great_arena: 'Fixtures for the Arena: exhibition nights, the Battle Team\'s tryout dates, and a sign-up sheet for line judges with one name on it.',
+    quad: 'Ladder notices, club sign-ups, a lost deck box ("REWARD: gratitude") and a campus map with YOU ARE HERE rubbed off by fingers.',
+    design_lab: 'A call for playtesters, the print room schedule, and a sketch of a card nobody has claimed.',
+    commons_beach: 'The Commons board: a chore rota in Mama\'s handwriting, one lost sandal, and a reminder in red that supper is at six.',
+    job_board: 'Club posters, and an arrow pointing inside: JOB BOARD. Slips on the cork wall.',
+    w_bandstand: 'Concert dates for the bandstand, mostly in the past, and a poster for a choir that badly wants basses.',
+    old_observatory: 'Notices about the observatory\'s opening hours, curled with damp. The newest is eleven years old.',
+    w_ranger_lodge: 'Trail notices from the ranger: two paths closed, the fire-risk arrow on "moderate", and a drawing of a goat marked DO NOT FEED.',
+    w_townhall: 'Lost cats, a choir rota and tear-off slips for odd jobs.'
+  };
   const LOOK = [
     [/^i_x(loom|spinning|sewing)/, 'Thread, treadle and a half-finished length of cloth. Somebody works here every day.'],
     [/^i_x(forge|anvil|bellows|grindstone)/, 'Soot, scale and the smell of hot iron.'],
@@ -261,7 +275,19 @@
     }
     const ro = new ResizeObserver(resize); ro.observe(root); resize();
 
-    const P = { x: D.start[1] * T + 8, y: D.start[2] * T + 12, face: 1, fx: 0, fy: 1, step: 0, moving: false };
+    const P = { x: D.start[1] * T + 8, y: D.start[2] * T + 12, face: 1, dir: 0, fx: 0, fy: 1, step: 0, moving: false };
+    // Blickrichtung (Charset mit acht Ansichten, Reihenfolge wie im Sheet): 0 S (zur Kamera), 1 SE, 2 E, 3 NE, 4 N, 5 NW, 6 W, 7 SW.
+    // dirOf(dx, dy): Bildschirmvektor → Richtung; cur: bisherige Richtung, die erst ab 27° Abweichung wechselt (kein Flackern beim
+    // Zeigen mit Maus oder Finger auf der Grenze zweier Ansichten). face (±1, Spiegeln einfacher Sprites) folgt der Richtung.
+    const FACE_DIRS = ['S', 'SE', 'E', 'NE', 'N', 'NW', 'W', 'SW'];
+    const dirOf = (dx, dy, cur) => { if (!dx && !dy) return cur == null ? 0 : cur; const a = Math.atan2(dx, dy) * 180 / Math.PI;
+      if (cur != null) { const d = Math.abs(((a - cur * 45) % 360 + 540) % 360 - 180); if (d <= 27) return cur; } return ((Math.round(a / 45) % 8) + 8) % 8; };
+    const dirFace = (d, face) => d >= 1 && d <= 3 ? 1 : d >= 5 ? -1 : face;
+    // Richtung aus einer Angabe der Szenen: ±1 (wie face: nach rechts/links, schräg zur Kamera), 'N', 'SE' … oder eine Zahl 0–7 als String
+    const dirFromFace = (f, cur) => typeof f === 'string' ? (FACE_DIRS.indexOf(f.toUpperCase()) >= 0 ? FACE_DIRS.indexOf(f.toUpperCase()) : cur) : f > 0 ? 1 : f < 0 ? 7 : cur;
+    function setFace(o, f) { if (!f) return; o.dir = dirFromFace(f, o.dir || 0); o.face = typeof f === 'number' ? f : dirFace(o.dir, o.face); }
+    // Zu einem Ziel drehen (Gespräch, Fundstelle, Ding): Richtung vom Oberkörper aus
+    function turnTo(tx, ty) { P.dir = dirOf(tx - P.x, ty - (P.y - 8)); P.face = dirFace(P.dir, P.face); P.fx = Math.sin(P.dir * Math.PI / 4); P.fy = Math.cos(P.dir * Math.PI / 4); }
     let startMap = D.start[0];
     if (opt.start && D.maps[opt.start.map] && !hitIn(area(opt.start.map), opt.start.x, opt.start.y)) { startMap = opt.start.map; P.x = opt.start.x; P.y = opt.start.y; }
     let bannerT = 0;
@@ -421,6 +447,12 @@
         const written = own || pl.sign || String(pl.name || '').replace(/\s+—\s+/g, ' · ').toUpperCase();
         return { kind: 'sign', title: de ? 'Das Schild' : 'The sign', text: (de ? 'Darauf steht: ' : 'It reads: ') + '\u201c' + written + '\u201d' };
       }
+      if (n === 'notice') {                              // Anschlagbrett im Freien: Text nach dem nächsten Ort (vorher ganz ohne Text)
+        for (const sp of spots) if (sp.map === A.id && Math.abs(sp.x - o[1]) < 24 && Math.abs(sp.y - o[2]) < 24) return null;   // hat das Brett eine Handlung (Stadt-Aushang), geht die vor
+        let best = null, bd = 24 * 24;                   // der nächste Ort der Karte (die Bretter stehen bis zu 21 Zellen von ihm)
+        for (const p of A.places) { const d = (p.x - o[1] / T) ** 2 + (p.y - o[2] / T) ** 2; if (d < bd) { bd = d; best = p; } }
+        return { kind: 'object', title: '', text: NOTICES[best && best.id] || NOTICES[''], name: n };
+      }
       for (const [re, text] of LOOKS) if (re.test(n)) return text ? { kind: 'object', title: '', text, name: n } : null;
       return null;
     }
@@ -478,8 +510,9 @@
     function act(t) {
       t = t || facing(); if (!t) return false;
       keys.clear(); pointer = null;
-      if (t.npc) { if (t.npc.x < P.x - 2) P.face = -1; else if (t.npc.x > P.x + 2) P.face = 1; t.npc.face = t.npc.x < P.x ? 1 : -1; if (opt.onTalk) opt.onTalk(t.npc); return true; }
-      if (t.spot) { if (t.spot.x < P.x - 2) P.face = -1; else if (t.spot.x > P.x + 2) P.face = 1; if (opt.onSpot) opt.onSpot(t.spot); return true; }
+      if (t.npc) { turnTo(t.npc.x, t.npc.y - 8); t.npc.face = t.npc.x < P.x ? 1 : -1; if (opt.onTalk) opt.onTalk(t.npc); return true; }
+      if (t.spot) { turnTo(t.spot.x, t.spot.y - 8); if (opt.onSpot) opt.onSpot(t.spot); return true; }
+      if (t.x != null && t.y != null) turnTo(t.x, t.y);
       let info = lookText(t.obj);
       if (opt.texts) { const v = opt.texts(info.kind, Object.assign({ place: here, area: A }, info)); if (v === null) return false; if (v !== undefined) info = Object.assign({}, info, { text: v }); }
       if (!(opt.onRead && opt.onRead(info))) say(info.title, info.text || (de ? 'Hier steht nichts weiter.' : 'Nothing more to see.'));
@@ -554,11 +587,25 @@
       const mx = Math.sign(dx) * Math.min(Math.abs(dx), sp), my = Math.sign(dy) * Math.min(Math.abs(dy), sp);
       o.x += mx; o.y += my; o.moving = true; o.step = (o.step || 0) + 0.25;
       if (mx < 0) o.face = -1; else if (mx > 0) o.face = 1;
-      if (o.x === tx && o.y === ty) { o.path.shift(); if (!o.path.length) { o.moving = false; if (o.endFace) o.face = o.endFace; } }
+      if (mx || my) o.dir = dirOf(mx, my);
+      if (o.x === tx && o.y === ty) { o.path.shift(); if (!o.path.length) { o.moving = false; if (o.endFace) setFace(o, o.endFace); } }
+    }
+    // Schritte hörbar (Ton-Regel): ein leiser Schritt, sobald ein Fuß aufsetzt — im Laufzyklus 1-0-2-0 jedes zweite Bild
+    // (linker und rechter Fuß vor). Drinnen härter (Holz, Fliesen), draußen weicher, der rechte Fuß etwas tiefer, dazu ein
+    // Hauch Zufall, damit es nicht maschinell klingt. Figuren in Zwischensequenzen leiser und nur, solange sie im Bild sind.
+    function footstep(o, vol) {
+      if (!o.moving) { o.stepHeard = -1; return; }
+      const n = Math.floor(o.step || 0);
+      if (n === o.stepHeard) return;
+      o.stepHeard = n;
+      if (n & 1 || typeof sfx !== 'function') return;
+      try { sfx('footstep', vol, { rate: (A.inside ? 1.12 : 0.9) * (n & 2 ? 0.93 : 1) * (0.96 + Math.random() * 0.08) }); } catch (e) {}
     }
     function cutTick() {
       for (const o of [cut.me, ...cut.actors.values()]) cutStepObj(o);
-      P.x = cut.me.x; P.y = cut.me.y; P.face = cut.me.face; P.moving = !!cut.me.moving; P.step = cut.me.step || 0;
+      P.x = cut.me.x; P.y = cut.me.y; P.face = cut.me.face; P.dir = cut.me.dir || 0; P.moving = !!cut.me.moving; P.step = cut.me.step || 0;
+      if (!cut.hurry) footstep(P, 0.16);           // im Schnelldurchlauf stumm
+      for (const o of cut.actors.values()) if (!cut.hurry && Math.abs(o.x - cam.x - VW / 2) < VW / 2 + 8 && Math.abs(o.y - cam.y - VH / 2) < VH / 2 + 16) footstep(o, 0.09); else o.stepHeard = -1;
       // Kamera: ganzzahlige Schritte, Tempo steigt an und fällt vor dem Ziel wieder ab
       const w = cutCamWant(cutCamPoint()), dx = w.x - cam.x, dy = w.y - cam.y, d = Math.hypot(dx, dy);
       if (cut.camSnap) { cam.x = w.x; cam.y = w.y; cut.camSnap = false; cut.camRun = 0; }
@@ -596,14 +643,15 @@
     // Sprechende Figur: ein kleiner Pixel-Pfeil über dem Kopf, hüpft im Takt um ein Pixel (steps, kein weiches Pulsieren)
     function cutDrawSpeaker(time) {
       const o = cut && cut.speaker ? cutObj(cut.speaker) : null; if (!o || objMap(o) !== A.id || (o === cut.me && cut.hideMe)) return;
-      const sh = o === cut.me ? hero : (typeof o.sprite === 'function' ? o.sprite() : o.sprite), h = sh && sh.ppNative ? sh.height : 22;
+      const sh = o === cut.me ? hero : (typeof o.sprite === 'function' ? o.sprite() : o.sprite), h = figH(sh);
       const x = Math.round(o.x) - cam.x, y = Math.round(o.y) - h - 6 - cam.y + (Math.floor(time / 400) % 2);
       g.fillStyle = '#141020'; g.fillRect(x - 4, y - 1, 9, 4); g.fillRect(x - 3, y + 3, 7, 1); g.fillRect(x - 2, y + 4, 5, 1); g.fillRect(x - 1, y + 5, 3, 1);
       g.fillStyle = '#e8c170'; g.fillRect(x - 3, y, 7, 2); g.fillRect(x - 2, y + 2, 5, 1); g.fillRect(x - 1, y + 3, 3, 1); g.fillRect(x, y + 4, 1, 1);
     }
     function cutMake(a, mapId) {
       const at = a.at || [], m = at.length === 3 ? at[0] : mapId || A.id, tx = at.length === 3 ? at[1] : at[0], ty = at.length === 3 ? at[2] : at[1];
-      return { id: a.id, name: a.name || '', sprite: a.sprite, map: m, x: (tx | 0) * T + 8, y: (ty | 0) * T + 12, face: a.face || 1, path: [], delay: 0, step: 0, moving: false };
+      const o = { id: a.id, name: a.name || '', sprite: a.sprite, map: m, x: (tx | 0) * T + 8, y: (ty | 0) * T + 12, face: 1, dir: 0, path: [], delay: 0, step: 0, moving: false };
+      if (a.face) setFace(o, a.face); return o;
     }
     // Wege für mehrere Figuren: moves = [{ id, to: [tx, ty], face }] (id 'rowan' = Held); stagger: Takte Versatz je Figur
     function cutSend(moves, o) {
@@ -629,7 +677,7 @@
       // Beginn: { actors: [{ id, name, sprite (Canvas oder Funktion), at: [tx, ty] | [map, tx, ty], face }], inset: Anteil unten, den die Textbox verdeckt }
       cutscene(o) {
         if (!o) { if (!cut) return; const home = cut.home; cut.waits.forEach(w => w.res()); cut = null; if (home) { enter(home.map, false); P.x = home.x; P.y = home.y; } P.moving = false; return; }
-        cut = { actors: new Map(), me: { id: 'rowan', x: Math.round(P.x), y: Math.round(P.y), face: P.face, path: [], delay: 0, step: 0 }, camAt: 'rowan', camSnap: !o.keepCam, inset: o.inset || 0, fade: 0, fadeDir: 0, waits: [], speaker: null, hideMe: false, home: null };
+        cut = { actors: new Map(), me: { id: 'rowan', x: Math.round(P.x), y: Math.round(P.y), face: P.face, dir: P.dir, path: [], delay: 0, step: 0 }, camAt: 'rowan', camSnap: !o.keepCam, inset: o.inset || 0, fade: 0, fadeDir: 0, waits: [], speaker: null, hideMe: false, home: null };
         keys.clear(); pointer = null; elSay.hidden = true;
         for (const a of o.actors || []) cut.actors.set(a.id, cutMake(a));
       },
@@ -641,7 +689,7 @@
       cutIds() { return cut ? [...cut.actors.keys()] : []; },
       cutSprite(id, sprite) { const o = cut && cut.actors.get(id); if (o) o.sprite = sprite; },
       // sofort hinstellen: list = [{ id, at: [tx, ty] | [map, tx, ty], face }]
-      cutPlace(list) { if (!cut) return; for (const a of list || []) { const ob = cutObj(a.id); if (!ob) continue; if (ob !== cut.me) ob.over = !!a.over; const at = a.at; if (at.length === 3 && ob !== cut.me) ob.map = at[0]; const tx = at.length === 3 ? at[1] : at[0], ty = at.length === 3 ? at[2] : at[1]; ob.x = tx * T + 8; ob.y = ty * T + 12; ob.path = []; ob.delay = 0; if (a.face) ob.face = a.face; } if (cutObj('rowan')) { P.x = cut.me.x; P.y = cut.me.y; } },
+      cutPlace(list) { if (!cut) return; for (const a of list || []) { const ob = cutObj(a.id); if (!ob) continue; if (ob !== cut.me) ob.over = !!a.over; const at = a.at; if (at.length === 3 && ob !== cut.me) ob.map = at[0]; const tx = at.length === 3 ? at[1] : at[0], ty = at.length === 3 ? at[2] : at[1]; ob.x = tx * T + 8; ob.y = ty * T + 12; ob.path = []; ob.delay = 0; if (a.face) setFace(ob, a.face); } if (cutObj('rowan')) { P.x = cut.me.x; P.y = cut.me.y; P.dir = cut.me.dir || 0; P.face = cut.me.face; } },
       cutWalk(moves, o) { return cut ? cutSend(moves, o) : Promise.resolve(); },
       // Gruppe gemeinsam gehen lassen: ids[0] führt (genau auf `to`), die übrigen verteilen sich um o.around; o.instant: sofort hinstellen
       cutGroup(ids, to, o) {
@@ -689,15 +737,15 @@
         await new Promise(r => setTimeout(r, 60)); await cutFadeTo(0);
       },
       cutSpeaker(id) { if (cut) cut.speaker = id && cutObj(id) ? id : null; },
-      cutFace(id, f) { const o = cutObj(id); if (o) { o.face = f; if (o === cut.me) P.face = f; } },
+      cutFace(id, f) { const o = cutObj(id); if (o) { setFace(o, f); if (o === cut.me) { P.face = o.face; P.dir = o.dir || 0; } } },
       cutWhere(id) { const o = cutObj(id); return o ? [objMap(o), Math.round((o.x - 8) / T), Math.round((o.y - 12) / T)] : null; },
       // Leertaste während einer Fahrt: alles läuft viermal so schnell (nicht die Blenden)
       cutHurry() { if (cut && (cutMovers() || !cut.camStill)) cut.hurry = true; },
       // alles sofort ans Ziel (bevor die Karte verborgen wird, sonst warten die Versprechen auf Takte, die nicht kommen)
       cutFinish() {
         if (!cut) return;
-        for (const o of [cut.me, ...cut.actors.values()]) { if (o.path && o.path.length) { const e = o.path[o.path.length - 1]; o.x = e[0]; o.y = e[1]; if (o.endFace) o.face = o.endFace; } o.path = []; o.delay = 0; o.moving = false; }
-        P.x = cut.me.x; P.y = cut.me.y; P.moving = false; const w = cutCamWant(cutCamPoint()); cam.x = w.x; cam.y = w.y; cut.camStill = true;
+        for (const o of [cut.me, ...cut.actors.values()]) { if (o.path && o.path.length) { const e = o.path[o.path.length - 1]; o.x = e[0]; o.y = e[1]; if (o.endFace) setFace(o, o.endFace); } o.path = []; o.delay = 0; o.moving = false; }
+        P.x = cut.me.x; P.y = cut.me.y; P.dir = cut.me.dir || 0; P.face = cut.me.face; P.moving = false; const w = cutCamWant(cutCamPoint()); cam.x = w.x; cam.y = w.y; cut.camStill = true;
         if (cut.fadeDir) { cut.fade = cut.fadeDir > 0 ? 16 : 0; cut.fadeDir = 0; const r = cut.fadeRes; cut.fadeRes = null; if (r) r(); }
         cutCheck(); cut.waits.forEach(w => w.res()); cut.waits = []; cut.hurry = false;
       },
@@ -750,8 +798,12 @@
           else if (P.y < EDGE + 5 && dy < 0) leave('N'); else if (P.y > A.h * T - EDGE + 3 && dy > 0) leave('S');
         }
       }
-      if (dx < -0.3) P.face = -1; else if (dx > 0.3) P.face = 1;
+      // Diagonal stehen bleiben: lässt man zwei Tasten fast gleichzeitig los (bis 0,12 s Abstand), bleibt die schräge Ansicht
+      if (dx || dy) { P.dir = dirOf(dx, dy, pointer && !keys.size ? P.dir : null); P.face = dirFace(P.dir, P.face);
+        if (dx && dy) { P.diag = P.dir; P.diagT = 0.12; } else if (P.diagT > 0) P.diagT -= dt; }
+      else if (P.diagT > 0) { P.dir = P.diag; P.face = dirFace(P.dir, P.face); P.diagT = 0; }
       P.step = P.moving ? P.step + dt * (run ? 11 : 7) : 0;
+      footstep(P, run ? 0.2 : 0.16);
       if (P.moving && followers.length) { const l = trail[0]; if (!l || Math.abs(l[0] - P.x) + Math.abs(l[1] - P.y) >= 2) { trail.unshift([P.x, P.y]); if (trail.length > 40 + followers.length * 12) trail.pop(); } }
       const mw = A.w * T, mh = A.h * T;
       // Kamera aus der GERUNDETEN Spielerposition: so steht der Spieler pixelfest und die Welt scrollt in ganzen Pixeln (sonst springt
@@ -795,10 +847,24 @@
       g.drawImage(img, m[0], m[1], m[2], m[3], o[1] - m[8] - cam.x, o[2] - m[3] - cam.y, m[2], m[3]);
       if (AN && AN.has(o[0])) AN.obj(g, o, m, img, cam, animT, animTone(), animWindy());   // Uhrzeiger, Rauch und Dampf des Objekts in seiner Tiefenordnung
     }
-    function drawFigure(sheet, frame, wx, wy, face) {
+    // Breite einer Figur: Charset (ppDirs Ansichten nebeneinander, je ppFW breit), eigener Sprite (ppNative) oder altes 18×22-Raster
+    const figW = (sh) => sh && sh.ppDirs ? sh.ppFW : sh && sh.ppNative ? sh.width : 18;
+    const figH = (sh) => sh && sh.ppNative ? sh.height / (sh.ppRows || 1) : 22;   // Höhe eines Bildes (Charset: eine Zeile)
+    // Laufbild: Charset mit Laufphasen im Zyklus linker Fuß – Stand – rechter Fuß – Stand (step zählt ~7 Schritte/s, rennend 11),
+    // sonst wie bisher abwechselnd 0/1 (1 px Wippen)
+    const WALK = [1, 0, 2, 0];
+    const walkFrame = (sh, moving, step) => !moving ? 0 : sh && sh.ppRows > 1 ? WALK[Math.floor(step || 0) & 3] : Math.floor(step || 0) % 2;
+    function drawFigure(sheet, frame, wx, wy, face, dir) {
       wx = Math.round(wx); wy = Math.round(wy);   // erst die Weltposition auf ganze Pixel, dann versetzen (Breite und Kamera sind ganzzahlig)
       const x = wx - 9 - cam.x, y = wy - 21 - cam.y;
       g.fillStyle = '#141020'; for (let i = -5; i <= 5; i++) for (let j = 0; j < 2; j++) if ((i + j) % 2 === 0 && Math.abs(i) < 6 - j * 2) g.fillRect(Math.round(wx - cam.x) + i, Math.round(wy - cam.y) + j, 1, 1);
+      // Charset: die Ansicht der Blickrichtung (kein Spiegeln: jede Richtung ist eigens gezeichnet). Mit Laufphasen (ppRows = 3:
+      // Zeile 0 Stand, 1 linker Fuß vor, 2 rechter Fuß vor; das Wippen steckt in den Bildern) ist frame die Zeile, sonst 1 px Wippen.
+      if (sheet.ppDirs) {
+        const w = sheet.ppFW, rows = sheet.ppRows || 1, h = sheet.height / rows, k = ((dir | 0) % sheet.ppDirs + sheet.ppDirs) % sheet.ppDirs;
+        const r = rows > 1 ? Math.min(rows - 1, frame | 0) : 0, bob = rows > 1 ? 0 : (frame ? 1 : 0);
+        g.drawImage(sheet, k * w, r * h, w, h, wx - (w >> 1) - cam.x, wy - h + 1 - cam.y + bob, w, h); return;
+      }
       if (sheet.ppNative) { const w = sheet.width, h = sheet.height, nx = wx - (w >> 1) - cam.x, ny = wy - h + 1 - cam.y + (frame ? 1 : 0); if (face < 0) { g.save(); g.translate(nx + w, ny); g.scale(-1, 1); g.drawImage(sheet, 0, 0); g.restore(); } else g.drawImage(sheet, nx, ny); return; }
       const sx = sheet.width >= 36 ? frame * 18 : 0, oy = sheet.width >= 36 ? 0 : frame;
       if (face < 0) { g.save(); g.translate(x + 18, y + oy); g.scale(-1, 1); g.drawImage(sheet, sx, 0, 18, 22, 0, 0, 18, 22); g.restore(); }
@@ -824,12 +890,12 @@
       if (!cut) followers.forEach((f, i) => { const t = along(20 * (i + 1)) || [P.x, P.y - 1]; f.x = t[0]; f.y = t[1]; f.face = t[0] < P.x - 1 ? 1 : t[0] > P.x + 1 ? -1 : P.face; figs.push({ y: f.y - 0.01, x: f.x, p: f, walk: true, sheet: f.sprite }); });
       if (noFigs) figs.length = 0;
       figs.sort((a, b) => a.y - b.y);
-      const drawFig = f => f.cut ? drawFigure(f.sheet, f.p.moving ? Math.floor(f.p.step) % 2 : 0, f.p.x, f.p.y, f.p.face) : f.me ? drawFigure(hero, P.moving ? Math.floor(P.step) % 2 : 0, P.x, P.y, P.face) : drawFigure(f.p.sprite, f.walk ? (P.moving ? Math.floor(P.step + 1) % 2 : 0) : Math.floor(time / 600 + f.p.x) % 6 === 0 ? 1 : 0, f.p.x, f.p.y, f.p.face);
+      const drawFig = f => f.cut ? drawFigure(f.sheet, walkFrame(f.sheet, f.p.moving, f.p.step), f.p.x, f.p.y, f.p.face, f.p.dir) : f.me ? drawFigure(hero, walkFrame(hero, P.moving, P.step), P.x, P.y, P.face, P.dir) : drawFigure(f.p.sprite, f.walk ? (P.moving ? Math.floor(P.step + 1) % 2 : 0) : Math.floor(time / 600 + f.p.x) % 6 === 0 ? 1 : 0, f.p.x, f.p.y, f.p.face);
       const list = [];
       for (let r = r0; r <= r1; r++) for (const o of A.rows[r]) if (!OMf(o[0])[6] && o[1] > xa && o[1] < xb) list.push(o);
       let floor = 0;
       for (const f of figs) {
-        const sw = f.sheet && f.sheet.ppNative ? f.sheet.width : 18, sh = f.sheet && f.sheet.ppNative ? f.sheet.height : 22;
+        const sw = figW(f.sheet), sh = figH(f.sheet);
         f.bx = Math.round(f.x - sw / 2) - 1; f.by = Math.round(f.y - sh) - 1; f.bw = sw + 2; f.bh = sh + 5; f.at = floor; f.again = [];
         for (let i = 0; i < list.length; i++) {
           const o = list[i], m = OMf(o[0]), ox = o[1] - m[8], oy = o[2] - m[3];

@@ -226,8 +226,8 @@ if (typeof window !== "undefined") {
 
 // ── Ereignisse ──
 W.events.push(
-  { id: "or_board", scene: "or_board", day: 2, from: "07:40", to: "08:05", when: (s) => ON_QUAD(s) && !s.flags["or_board_seen"] },
-  { id: "or_season", scene: "or_season", day: 2, from: "08:05", to: "08:20", when: ON_QUAD },
+  { id: "or_board", scene: "or_board", day: 2, from: "07:30", to: "08:05", when: (s) => ON_QUAD(s) && !s.flags["or_board_seen"] },
+  { id: "or_season", scene: "or_season", day: 2, from: "08:05", to: "08:20", when: (s) => ON_QUAD(s) && !s.flags["or_season_seen"] },
   { id: "or_magnus", scene: "or_magnus", day: 2, from: "08:10", to: "08:45", when: (s) => (ON_QUAD(s) || ON_TERR(s)) && !s.flags["or_magnus_asked"] },
   { id: "or_terraces", scene: "or_terraces", day: 2, from: "08:10", to: "08:50", at: "duel_terraces" },
   { id: "or_bell", scene: "or_bell", day: 2, from: "08:50", to: "09:00", when: (s) => !IN_HALL(s) && !s.flags["or_hall_missed"] },
@@ -241,9 +241,12 @@ scene("or_board", {
   background: "quad",
   steps: [
     { flag: "or_board_seen" },
+    // Die Commons kommen gemeinsam vom Frühstück (46-day2-breakfast.js): auf dem Quad löst sich die Reihe in der Menge auf
+    { when: (s) => !!(STORY.day2Walk && STORY.day2Walk.on(s)), text: "The Commons come up onto the Quad behind you in a ragged line, and the line comes apart at once in the crowd." },
+    { run: (s) => { if (STORY.day2Walk) STORY.day2Walk.end(s); } },
     { when: (s) => s.minutes >= HM("07:50"), jump: "after" },
     AT(HM("07:41")),
-    N("The Quad is full before breakfast is over: second-years in slippers, third-years with toothbrushes, a red jacket over pajamas. Everyone faces the clock tower and the tall black board at its foot."),
+    N("The Quad is already full: second-years in slippers, third-years with toothbrushes, a red jacket over pajamas. Everyone faces the clock tower and the tall black board at its foot."),
     N("Under the board stands [[zeynep|a girl with a stamp]], the ledger flat against her side and the stamp on its reel. Beside her, head tipped back, [[magnus|a broad blond boy with a tablet]] is looking at the empty bottom rows as if they owed him money."),
     { when: MT("magnus"), say: "magnus", text: "\"Seven forty. I said I'd be here at seven forty.\" He doesn't look round. \"I want to hear the first flap.\"" },
     { when: MT("nathan"), text: "Somebody takes hold of the back of your shirt. Nathan, eyes screwed shut. \"I'm here. I'm not looking. You look. Tell me with your face.\"" },
@@ -266,8 +269,8 @@ scene("or_board", {
     N((s) => "The second flap is yours. 108 " + lineOf(s, "rowan") + " 3–0. It is very loud. It is, you realize, exactly as loud as all the others."),
     { when: MT("magnus"), say: "magnus", text: "\"Second flap.\" He still hasn't looked at you. \"I said.\"" },
     { label: "mine" },
-    N("The last rows fall. 144 SOLBERG, M. A delighted shriek from somewhere near the fountain. Then the board is quiet, and three hundred people start talking at once."),
-    TH("Online my rank blinked. This one made a noise, and three hundred people heard it."),
+    N("The last rows fall. 144 SOLBERG, M. A delighted shriek from somewhere near the fountain. Then the board is quiet, and the whole school starts talking at once."),
+    TH("Online my rank blinked. This one made a noise, and the whole school heard it."),
     { choice: [
       { text: "Find Nathan's line for him.", when: MT("nathan"), steps: [
         N((s) => "You find him at " + RW(NATHAN_RANK(s)) + ". You turn around. Nathan opens one eye, reads your face, and opens the other."),
@@ -311,7 +314,6 @@ const LADDER_AGAIN = (tag, shortText) => [
   LEARN("zeynep_1"),
   SAY("santangel", "\"The board moves with every stamped result. Every morning at a quarter to eight it also runs the whole list through once, top to bottom: new lines, changed lines, penalties. Every Monday a printed sheet goes up beside it, for those of you who like to hold a thing in your hand.\""),
   SAY("santangel", "\"Why it matters: on the snapshot dates, the top eight lines qualify for the events that matter. Cups, invitations, the Battle Team's tryouts. The first snapshot is the thirty-first day of term. Count backward from that.\""),
-  SAY("santangel", "\"Your deck list is registered with the council. Changes are made at their desk in the afternoons and count from the next morning, never during the day you change them.\""),
   SAY("santangel", "\"And one thing that is not the Ladder: inside each major there is a Standing list. It decides where you live next year. The Ladder decides who you are.\" A pause. \"That is all. I promise you nothing above adequate.\""),
   LEARN("santangel_x_season_rules", "santangel_2"),
   { label: "ladder_again_" + tag }
@@ -331,7 +333,7 @@ scene("or_board_read", {
     // Wer weder Santángel noch den Saal gehört hat: der Aushang unter der Tafel erklärt die Ladder vollständig
     { when: (s) => !s.flags["or_season_seen"] && !(s.know && s.know.r && s.know.r["santangel_x_season_rules"] != null), text: "Under the board, behind glass, a typed notice: LADDER, SEASON ONE. One list for every student, all years and majors, a hundred and forty-four lines. You may challenge anyone within twenty lines of your own, by name and aloud; a challenge spoken in range stays in range." },
     { when: (s) => !s.flags["or_season_seen"] && !(s.know && s.know.r && s.know.r["santangel_x_season_rules"] != null), text: "Play in a booked Trial Dome or at a table on the Terraces. If the lower line wins, the lines swap; if the higher line wins, nothing moves. Both players take the result to the registrar: stamped, it happened; unstamped, it did not." },
-    { when: (s) => !s.flags["or_season_seen"] && !(s.know && s.know.r && s.know.r["santangel_x_season_rules"] != null), text: "The board moves with every stamped result and runs the whole list each morning at 7:45. A printed sheet every Monday. On snapshot dates the top eight qualify for events; the first snapshot is Day 31. Deck lists change at the council desk, from the next morning." },
+    { when: (s) => !s.flags["or_season_seen"] && !(s.know && s.know.r && s.know.r["santangel_x_season_rules"] != null), text: "The board moves with every stamped result and runs the whole list each morning at 7:45. A printed sheet every Monday. On snapshot dates the top eight qualify for events; the first snapshot is Day 31." },
     Object.assign(LEARN("santangel_x_season_rules"), { when: (s) => !s.flags["or_season_seen"] }),
     { time: 2 }
   ]
@@ -342,9 +344,13 @@ scene("or_season", {
   background: "quad",
   steps: [
     { flag: "or_season_seen" },
+    { run: (s) => { if (STORY.day2Walk) STORY.day2Walk.end(s); } },
     { when: (s) => !s.flags["or_board_seen"], text: "The board has finished its morning run; the flaps are still. A crowd stands under it, reading, as if it might change its mind." },
     { when: (s) => !s.flags["or_board_seen"], run: (s) => { s.flags["or_board_seen"] = true; } },
     AT(HM("08:05")),
+    // Wie Rowan zu Nathan kommt (Spielgestalter 7.12.2026: „es fehlt eine kurze Einführung, wie Rowan sich zu Nathan gesellt“)
+    { when: (s) => !!s.flags["or_season_late"] && !!s.flags["met_nathan"], text: "You come up onto the Quad at Nathan's pace, which is a run, and he steers you through the crowd by the sleeve to the Commons, packed together at the foot of the clock tower steps. Baylee moves half a step and there is room for you." },
+    { when: (s) => !s.flags["or_season_late"] && !!s.flags["met_nathan"], text: "Five past eight. The Commons have drifted back together at the foot of the clock tower steps. Nathan spots you, waves with his whole arm, and hauls you into the gap beside him by the sleeve." },
     N("At five past eight a man in a black turtleneck walks up the steps of the clock tower, turns around under the board and waits. He has no notes. The Quad goes quiet in rings, from the steps outward."),
     MET("santangel", "Prof. Santángel"),
     SAY("santangel", "\"Santángel. Competitive Play.\" He doesn't raise his voice; he doesn't have to. \"Season one is open. From this moment, ranked play counts.\""),
@@ -353,7 +359,7 @@ scene("or_season", {
     LEARN("zeynep_1"),
     SAY("santangel", "\"The board moves with every stamped result. And every morning at a quarter to eight it runs the whole list through once: new lists, changed lists, penalties.\""),
     SAY("santangel", "\"Every Monday a printed sheet goes up beside it, the first on Monday next. At each snapshot date the top eight qualify for the events that matter. The first snapshot is the thirty-first day of term.\""),
-    SAY("santangel", "\"Deck lists are changed at the council desk in the afternoons, and count from the next morning. That is all.\" A pause. \"I promise you nothing above adequate.\""),
+    SAY("santangel", "\"That is all.\" A pause. \"I promise you nothing above adequate.\""),
     LEARN("santangel_x_season_rules", "santangel_2"),
     N("Beside you, Nathan's hand shoots up and doesn't wait to be called on."),
     SAY("nathan", "\"Sir! Does she actually EXIST?\" He points at line one. \"Because nobody's SEEN her, sir, I've asked everybody!\""),
@@ -363,7 +369,7 @@ scene("or_season", {
     { choice: [
       { text: "\"When does 'within twenty' count: when it's said, or when it's played?\"", steps: [
         ME("\"When does 'within twenty' count: when it's said, or when it's played?\""),
-        N("Three hundred heads turn around. Prof. Santángel finds you without looking for you."),
+        N("Every head in the Quad turns around. Prof. Santángel finds you without looking for you."),
         SAY("santangel", "\"When it is said, Mr. Vance. A challenge spoken within range stays in range, whoever moves before the game.\" A pause. \"A real question. There will be fewer of those than you think.\""),
         LEARN("santangel_like_1"), AFF("santangel", 1, "Asked a genuinely new question"), { flag: "or_asked_santangel" },
         WITNESS(["santangel", "zeynep", "magnus"], "rowan_x_asked_santangel") ] },

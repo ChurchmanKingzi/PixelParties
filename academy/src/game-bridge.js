@@ -4,10 +4,31 @@
 //   Duelle:  io.duel schickt Rowans aktuelles Deck an das Spiel; der Server spielt eine echte Partie gegen
 //            public/campaign/decks/academy_<figur>.txt und meldet Sieg oder Niederlage zurück. Rowans Kartenrückseite ist die in
 //            „Pockets“ gewählte Academy-Sleeve (S.sleeve, nur gesammelte; sonst die Standardrückseite, nie die des Accounts).
-//   Skill Test: io.skillTest({ id, seats: [{ id, name }…], simplified, ranked: false }) (Kartenclub, 96-church.js) spielt eine echte
-//            Partie im Modus „Skill Test“: Rowan gegen CPU-Sitze mit den Namen der Kinder (server.js start_campaign_skilltest, ohne
-//            Wertung). Antwort { placement, winner, places, rounds } (placement = Rowans Platz 1…n, winner/places mit den Sitz-ids,
-//            Rowan = 'rowan') oder null bei Abbruch/Fehler.
+//            Ausnahmen je Duell-Schritt: deckOverride (Rowan spielt ein Deck außerhalb seiner Sammlung), deckId (anderes Gegnerdeck
+//            als academy_<figur>.txt), swap (Swap Night: die Figur spielt Rowans Deck) und opponentDeckOverride (das Gegnerdeck
+//            AUSDRÜCKLICH, Form wie S.deck; geht vor deckId und swap; server.js spielt es wie bei swap statt der Deckdatei, nach
+//            derselben Prüfung wie das Spielerdeck). Town Rally (97a-rally-shop.js): Station „draft“ – Mika spielt ihr Draft-Deck,
+//            Station „swap“ – Josie spielt Rowans RALLYE-Deck. Dazu checkDeck() (Liste der Probleme; ersetzt PPCards.problems,
+//            z. B. RL.problems gegen die Rallye-Box) und fixDeck() (async, öffnet den passenden Deck-Builder statt des normalen).
+//            Ohne checkDeck wird ein opponentDeckOverride nur grob geprüft (3 Heroes, 60 Karten im Hauptdeck). Nach dem Duell
+//            steht ein Startfehler in io.duelError (sonst null), damit eine Szene ihn von einer echten Niederlage unterscheiden kann.
+//            Ergebnis im Detail: io.lastDuel = { duel, won, turns, goal, goalMet } (turns = Rowans begonnene eigene Züge).
+//   Duellziel (Renn- und Ausdauerduelle; zuerst Town Rally 97e-rally-harbor.js, später auch in der Stadt nutzbar): ein Duell-Schritt mit
+//            `goal: { winBy: X }` (Rennen: gewinnen bis zum ENDE des X. eigenen Zugs — egal wer anfängt, Rowan hat genau X eigene Züge;
+//            beginnt danach irgendein Zug, beendet der Server die Partie als verfehlt) oder `goal: { survive: N }` (Durchhalten: Rowan
+//            steht noch, wenn sein N+1. Zug beginnen würde; der Server beendet die Partie dann als geschafft, ohne Sieg-Folgen und ohne
+//            Statistik, server.js academyGoalWrap). Optional bei beiden: `foe: { extraAction: true, first: true }` — der Gegner hat in
+//            JEDER Action Phase eine Zusatz-Action (Engine `_zusatzActionJePhase`, steht im Action Log) bzw. beginnt die Partie, außer
+//            Rowan hat einen Effekt, der ihn anfangen lässt (drinkFx.first, server.js academyFirstPlayer). Die Rundenanzeige im Duell
+//            zeigt das Ziel („WIN BY 3/8“, „HOLD 3/6“, mit foe.extraAction darunter „FOE 2 ACT“). Die Szene sagt die Regeln vorher an. Mit
+//            `goal` heißen onWin/onLose/gotoWin/gotoLose/reward/mustWin „Ziel erreicht“ bzw. „Ziel verfehlt“ (_head.html), s.duels[duel]
+//            ebenso ('won'/'lost'); ein Sieg nach Zug X zählt beim Rennen als verfehlt. Details für den Szenentext: io.lastDuel.
+//   Skill Test: io.skillTest({ id, seats: [{ id, name }], avatar, simplified, ranked: false }) (Kartenclub 96-church.js, Rallye-Station
+//            97d-rally-kids.js) spielt eine echte Partie im Modus „Skill Test“: Rowan gegen EINEN CPU-Sitz mit dem Namen eines Kindes
+//            (server.js start_campaign_skilltest, ohne Wertung). Immer 1 gegen 1 (Spielgestalter 7.12.2026: mehr als zwei Spieler
+//            funktionieren in der Academy von der Bedienung her nicht); weitere Sitze werden verworfen. avatar: Figuren-id für das Bild
+//            im Übergang (Standard Dorrit). Antwort { placement, winner, places, rounds } (placement = Rowans Platz 1 oder 2,
+//            winner/places mit den Sitz-ids, Rowan = 'rowan') oder null bei Abbruch/Fehler.
 //   Musik:   läuft über die Musiksteuerung des Spiels (gleiche Lautstärke wie überall), nicht über ein eigenes Audio-Element.
 //            Der Ton-Knopf schaltet die Stummschaltung des Spiels (sound/sound_state), keinen eigenen Schalter.
 //   Deckbau: „Cards“ öffnet den Deck-Builder des Spiels im Kampagnen-Modus (public/app-deckbuilder.jsx, ppAcadDeckApi):
@@ -165,6 +186,13 @@
     const d = over || S.deck || {};
     return { name: d.name || 'Rowan', heroes: (d.heroes || []).slice(0, 3), main: Object.assign({}, d.main || {}), potions: Object.assign({}, d.potions || {}), rar: d.rar && typeof d.rar === 'object' ? JSON.parse(JSON.stringify(d.rar)) : null };
   };
+  // Grobe Prüfung eines ausdrücklich übergebenen Gegnerdecks (step.opponentDeckOverride ohne checkDeck); genauer prüft server.js
+  const basicProblems = (d) => {
+    const sum = (o) => Object.values(o || {}).reduce((a, k) => a + (Number(k) || 0), 0), out = [];
+    if (!d || (d.heroes || []).length !== 3) out.push('The opposing deck needs exactly 3 Heroes.');
+    if (!d || sum(d.main) !== 60) out.push('The opposing deck needs exactly 60 cards (' + (d ? sum(d.main) : 0) + '/60).');
+    return out;
+  };
   const shownName = (id, step) => met(id) ? ((S.names && S.names[id]) || step.opponentName || id) : (aliasName(id) || step.opponentName || 'Opponent');
   const avatarOf = (id) => (DATA.px || []).indexOf(id) >= 0 ? '/academy/assets/sprites/' + id + '.png' : '/academy/assets/portraits/' + id + '.png';
 
@@ -206,11 +234,18 @@
     // step.deckOverride: ein Deck außerhalb der Sammlung (Friday Night Draft; der Aufrufer prüft es selbst), step.deckId: das Gegnerdeck
     // (academy_<deckId>.txt) statt dem der Figur, step.lines: eigene Sprüche ({ greeting, victory, defeat, heroKilled }), step.up: Rarities des Gegnerdecks.
     // step.swap (Swap Night, 96-lanes.js): Rowan spielt step.deckOverride (das Deck der Figur), die Figur spielt Rowans Deck (opponentDeck) – das muss legal sein
-    let probs = window.PPCards && (!step.deckOverride || step.swap) ? window.PPCards.problems() : [];
+    // step.opponentDeckOverride / checkDeck / fixDeck: siehe Kopf (Town Rally). Getter werden erst beim Senden gelesen (nach fixDeck).
+    io.duelError = null;
+    const hasOpp = () => { try { return !!step.opponentDeckOverride; } catch (e) { return false; } };
+    let check = null, fix = null;
+    if (typeof step.checkDeck === 'function') { check = () => { try { return step.checkDeck() || []; } catch (e) { return ['The deck could not be checked.']; } }; fix = typeof step.fixDeck === 'function' ? step.fixDeck : null; }
+    else if (hasOpp()) check = () => basicProblems(step.opponentDeckOverride);
+    else if (window.PPCards && (!step.deckOverride || step.swap)) { check = () => window.PPCards.problems(); fix = gameEditor; }
+    let probs = check ? check() : [];
     if (probs.length) {
       await say({ text: 'Your deck is not legal yet: ' + probs.slice(0, 2).join(' ') + ' Fix it before the duel.' });
-      await gameEditor();
-      probs = window.PPCards.problems();
+      if (fix) { try { await fix(); } catch (e) {} }
+      probs = check();
       if (probs.length) { await say({ text: 'You forfeit the duel.' }); return false; }
     }
     $('spk').hidden = false; $('spk').textContent = 'DUEL'; $('txt').className = '';
@@ -225,20 +260,33 @@
       // opponentUp: Karten, die Rowan der Figur in höherer Seltenheit geschenkt hat (S.npcDeckUp, 49-card-gifts.js); der Server ersetzt
       // damit im Gegnerdeck je eine niedrigere Kopie (server.js, academyOpponentRarities).
       const up = step.up || (S.npcDeckUp && S.npcDeckUp[id]) || null;
-      send({ type: 'duel', duelId: step.duel, opponent: step.deckId || id, lines: step.lines || null, opponentName: shownName(id, step), avatar: avatarOf(id), deck: deckForServer(step.deckOverride), opponentDeck: step.swap ? deckForServer() : null, playerName: pv + ' ' + pl, playerAvatar: me, opponentUp: up ? JSON.parse(JSON.stringify(up)) : null, arena: arenaFuer(step), sleeve: (window.PPSleeveBox && window.PPSleeveBox.current()) || null, drinkFx: (window.PPDrinks && window.PPDrinks.duelFx()) || null });
+      send({ type: 'duel', duelId: step.duel, opponent: step.deckId || id, lines: step.lines || null, goal: goalOf(step), opponentName: shownName(id, step), avatar: avatarOf(id), deck: deckForServer(step.deckOverride), opponentDeck: hasOpp() ? deckForServer(step.opponentDeckOverride) : step.swap ? deckForServer() : null, playerName: pv + ' ' + pl, playerAvatar: me, opponentUp: up ? JSON.parse(JSON.stringify(up)) : null, arena: arenaFuer(step), sleeve: (window.PPSleeveBox && window.PPSleeveBox.current()) || null, drinkFx: (window.PPDrinks && window.PPDrinks.duelFx()) || null });
     });
     duelEndedAt = Date.now(); window.ppDuelOn = false;
     resendMusic();
+    io.duelError = result.error || null;
     if (result.error) await say({ text: 'The duel could not start: ' + result.error });
+    // Ziel (step.goal): ältere Spielfassung ohne goalMet → aus Sieg und Zugzahl ableiten (Durchhalten dann nur bei Sieg)
+    const goal = goalOf(step), turns = Number.isFinite(result.turns) ? result.turns : null;
+    const goalMet = !goal ? null : result.goalMet != null ? !!result.goalMet : (!!result.won && (!goal.winBy || turns == null || turns <= goal.winBy));
+    io.lastDuel = { duel: step.duel, won: !!result.won, turns, goal, goalMet, reason: result.reason || null, error: result.error || null };
     return !!result.won;
   };
+  // Ziel eines Duell-Schritts: { winBy: X } oder { survive: N } (ganze Zahlen 1–40), optional mit foe { extraAction, first }, sonst null
+  const goalOf = (step) => { const g = step && step.goal, n = (v) => { const k = Math.floor(Number(v)); return k >= 1 && k <= 40 ? k : null; };
+    const out = !g ? null : n(g.winBy) ? { winBy: n(g.winBy) } : n(g.survive) ? { survive: n(g.survive) } : null;
+    const f = out && g.foe, foe = {};
+    if (f && f.extraAction === true) foe.extraAction = true;
+    if (f && f.first === true) foe.first = true;
+    if (out && Object.keys(foe).length) out.foe = foe;
+    return out; };
 
-  // ── Skill-Test-Runde (Kartenclub, 96-church.js): echte Partie im Modus „Skill Test“ gegen CPU-Sitze mit den Namen der Kinder ──
-  // o: { id, seats: [{ id, name }…], simplified, ranked } — ranked ist hier immer aus (die Runde zählt nirgends). Der Spielstand wird
-  // vorher gesichert (flush), wie vor einem Duell.
+  // ── Skill-Test-Runde (Kartenclub 96-church.js, Rallye 97d-rally-kids.js): echte Partie im Modus „Skill Test“, 1 gegen 1 ──
+  // o: { id, seats: [{ id, name }], avatar, simplified, ranked } — ranked ist hier immer aus (die Runde zählt nirgends). Nur der erste
+  // Sitz zählt (immer zwei Spieler: Rowan und ein Kind). Der Spielstand wird vorher gesichert (flush), wie vor einem Duell.
   io.skillTest = async (o) => {
     o = o || {};
-    const seats = (Array.isArray(o.seats) ? o.seats : []).slice(0, 7).map(x => ({ id: String((x && x.id) || ''), name: String((x && x.name) || '') }));
+    const seats = (Array.isArray(o.seats) ? o.seats : []).slice(0, 1).map(x => ({ id: String((x && x.id) || ''), name: String((x && x.name) || '') }));
     if (!seats.length) return null;
     $('spk').hidden = false; $('spk').textContent = 'SKILL TEST'; $('txt').className = '';
     $('txt').innerHTML = 'A round of Skill Test with <strong>' + seats.map(x => esc(x.name)).join(', ') + '</strong>…';
@@ -250,7 +298,7 @@
       let me = null; try { me = window.playerSprite ? window.playerSprite(1).toDataURL('image/png') : null; } catch (e) {}
       const pv = (S.vars && S.vars.pn) || 'Rowan', pl = (S.vars && S.vars.pl) || 'Vance';
       send({ type: 'skilltest', stId: String(o.id || 'club'), seats, simplified: o.simplified !== false, ranked: false, playerName: pv + ' ' + pl, playerAvatar: me,
-        avatar: avatarOf('dorrit'), sleeve: (window.PPSleeveBox && window.PPSleeveBox.current()) || null });
+        avatar: avatarOf(/^[a-z0-9_]{1,24}$/.test(String(o.avatar || '')) ? o.avatar : (seats[0].id || 'dorrit')), sleeve: (window.PPSleeveBox && window.PPSleeveBox.current()) || null });
     });
     duelEndedAt = Date.now(); window.ppDuelOn = false;
     resendMusic();

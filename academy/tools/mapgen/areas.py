@@ -1435,6 +1435,17 @@ def build_area(A0, SM, D, places_pub):
                 for xx in range(it[1] - 1, it[1] + 2):
                     block[yy][xx] = True
                     deco[yy][xx] = D['cave_m%d' % ((yy - it[2] + 1) * 3 + xx - it[1] + 1)]
+    for it in A['items']:                                  # die Arena sperrt genau, was gezeichnet ist (erst hier, damit die Zufallsfolge
+        if it[0] == 'arena':                               # der Bepflanzung oben unverändert bleibt; Befund 7.12.2026)
+            x, y = it[1], it[2]
+            for yy in range(y - 29, y):
+                for xx in range(x - 20, x + 21):
+                    if not inb(xx, yy):
+                        continue
+                    old = ((xx - x) / 20.3) ** 2 + ((yy - (y - 15.5)) / 15.2) ** 2 <= 1 or (yy > y - 16 and ((xx - x) / 20.3) ** 2 + ((yy - 4 - (y - 15.5)) / 15.2) ** 2 <= 1)
+                    if old:                                # big.arena: Rand-Ellipse rx 316, ry 188 px, 196 px unter der Oberkante, Mauer 64 px, Sprite 452 px hoch
+                        px_, py_ = (xx - x) * 16, yy * 16 + 8 - (y * 16 + 16 - 452)
+                        block[yy][xx] = (px_ / 316) ** 2 + ((py_ - 196) / 188) ** 2 <= 1 or (px_ / 316) ** 2 + ((py_ - 260) / 188) ** 2 <= 1
     M_ = {'id': A['id'], 'name': A['name'], 'grid': A['grid'], 'w': W, 'h': H, 'terr': terr, 'deco': deco, 'block': block, 'objs': objs, 'places': places, 'exits': exits,
             'spots': spots_out, 'signs': signs_out, 'jetty': A.get('_jetty'), 'doors': [(nm_, None) + door_of(nm_, x, y) for nm_, x, y in auto_doors] + [(it[0], it[3] if len(it) > 3 else None) + (door_of(it[0], it[1], it[2]) if it[0] not in special else (it[1], it[2] + 1, 0, -1, it[1] * 16 + 8, it[2] * 16 + 16)) for it in A['items'] if SM[it[0]][7]]}
     if wide and not A0.get('_raw'):                        # what the town puts out into the country around it (w4_districts.LAND)

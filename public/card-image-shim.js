@@ -7,7 +7,7 @@
 //  Statt dafür 1.200 fertige Karten-PNGs auszuliefern, fängt diese Datei
 //  solche Quellen ab und lässt die Karte von `card-render.js` zusammensetzen:
 //  Rahmen + Icons + Schrift (zusammen ~40 KB) und die Kunst der Karte aus
-//  EINEM Atlas (`cardgen/art.png`). Der Rest des Spiels bleibt unverändert —
+//  einem kleinen Teil-Atlas (`cardgen/chunks/`, nur der Chunk der Karte wird geladen). Der Rest des Spiels bleibt unverändert —
 //  `img.src` liefert weiterhin die Karten-URL zurück.
 //
 //  Ablauf je Bild: Quelle -> Karte bestimmen (cards.json / skins.json) ->
@@ -338,6 +338,30 @@
     if (String(name).toLowerCase() === 'src') { this.__cardOrig = null; this.__cardTok = (this.__cardTok || 0) + 1; }
     return nativeRemoveAttr.call(this, name);
   };
+
+  // `el.innerHTML = '<img src="/cards/…">'` (Kartenflüge in app-board.jsx, Puzzle-Geister …): Der HTML-Parser startet die Anfrage
+  // sofort, noch bevor der MutationObserver unten das Bild übernimmt — die Datei gibt es nicht, also 404 in der Konsole (Befund
+  // 7.12.2026, je Kartenflug eine). Darum wird solches HTML zuerst in einem <template> geparst (träges Dokument, lädt nichts),
+  // die Kartenquellen werden dort herausgenommen und nach dem Einhängen über den Setter oben gesetzt. Anderes HTML bleibt unberührt.
+  const ihDesc = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
+  if (ihDesc && ihDesc.set && typeof document.createElement('template').content !== 'undefined') {
+    Object.defineProperty(Element.prototype, 'innerHTML', {
+      configurable: true, enumerable: ihDesc.enumerable,
+      get() { return ihDesc.get.call(this); },
+      set(v) {
+        if (typeof v !== 'string' || v.indexOf('/cards/') < 0 || v.indexOf('<img') < 0 || this.namespaceURI !== 'http://www.w3.org/1999/xhtml'
+          || this.nodeName === 'TEMPLATE' || typeof this.replaceChildren !== 'function') return ihDesc.set.call(this, v);
+        const t = document.createElement('template'); ihDesc.set.call(t, v);
+        const later = [];
+        for (const img of t.content.querySelectorAll('img')) {
+          const s = nativeGetAttr.call(img, 'src');
+          if (s && parse(s)) { nativeRemoveAttr.call(img, 'src'); later.push([img, s]); }
+        }
+        this.replaceChildren(t.content);
+        for (const [img, s] of later) img.src = s;
+      },
+    });
+  }
 
   // ── Sprachwechsel ohne Neuladen ──
   // Kartendaten in der neuen Sprache holen, Dauer-Cache (je Sprache eine Datenbank) umstellen, alle Blob-Bilder verwerfen und jedes

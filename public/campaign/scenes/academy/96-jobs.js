@@ -21,14 +21,21 @@ const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLEN
 //   J.STAGE, z. B. Mühlenteil, Vogelscheuchen) bleiben in Rowans Tasche, bis sie abgeschlossen sind, und sind dann ebenfalls weg.
 //   AUSNAHME NUR ECHTE BEZAHLTE ARBEITSSCHICHTEN (shift: true; repeat ist gleichbedeutend und wird zu shift): Thekendienst, Gläser
 //   spülen, Pakete austragen, Orgelbalg, Netze, Campus-Schichten aus curriculum.JOBS … Sie hängen jeden Montag neu (ein abgerissener
-//   Abschnitt gilt sieben Tage), stehen auf dem Zettel und in Pockets sichtbar als „SHIFT · …“ und zahlen jedes Mal SC — die Karte
-//   und alle give-Extras aber NUR bei der ersten Erledigung (J.PAY: J.n(s, id) war 0 vor dem Abschluss). Szenen sagen ihre Lohnzeile
-//   über J.PAYLINE(id, sprecher, ersteZeile, spätereZeile), damit ab der zweiten Schicht keine Karte versprochen wird.
+//   Abschnitt gilt sieben Tage), stehen auf dem Zettel und in Pockets sichtbar als „SHIFT · …“ und zahlen jedes Mal SC plus zwei
+//   Commons als Zugabe (Spielgestalter 6.12.2026: „nur Commons, und immer verschiedene“ — STORY.reward.distinct über
+//   s.vars.shift_commons, keine Karte kommt zweimal, über alle Schichten hinweg). Die thematische Karte und alle give-Extras gibt es
+//   NUR bei der ersten Erledigung (J.PAY: J.n(s, id) war 0 vor dem Abschluss). Szenen sagen ihre Lohnzeile über
+//   J.PAYLINE(id, sprecher, ersteZeile, spätereZeile), damit ab der zweiten Schicht keine besondere Karte versprochen wird.
 //   Schichten (Stand Runde 7): kitchen, card_shop, grounds, bar, spa, lifeguard, stream_crew, playtest, ferry, orderly (diese Datei),
 //   bellows, nets, parcels, draft_floor, pawn_sort (96-jobs_b.js). Außerhalb des Bretts: Kellnern bei Rosalind (94-town-d.js, ros_work)
 //   und der Kartenclub bei Dorrit (96-church.js, tut_session) folgen derselben Regel (Karte nur beim ersten Mal).
 //   Neue Einmal-Aufträge: 96-jobs_b.js (Sonderjobs), 96-jobs_c.js (Stadt, Präfix c_), 96-jobs_d.js (Hafen/Außenkarten, Präfix d_).
 //   „First come, first paid“ (Tavita): Zettel mit rush verschwinden ab Donnerstag manchmal (alle Abschnitte weg, deterministisch je Woche).
+//   VERFALL (Spielgestalter 7.12.2026: „Jobs sollten 3 Wochen halten und dann verfallen“): Ein Einmal-Zettel hängt LIFE = 21 Tage ab
+//   dem Tag, an dem er zum ersten Mal am Brett hing (S.jobs.p, gestempelt beim Kartenaufbau und beim Lesen des Bretts), danach ist er
+//   für immer weg. Ein abgerissener Abschnitt gilt ebenfalls 21 Tage ab dem Abreißen; ist der Auftrag schon angefangen (Stufe > 0),
+//   verfällt er nicht mehr. Ausgenommen: Schichten (eigene 7-Tage-Regel), rote Lesezettel, readScene/activeIf-Jobs, Jobs mit until
+//   oder noExpire: true. Pockets zeigt die Resttage; abgelaufene Abschnitte stehen dort unter „LAPSED“.
 //
 // API (andere Dateien dürfen Jobs ergänzen; Aufruf beim Laden):
 //   STORY.jobs.add({ id, color: "yellow"|"green"|"red", title, slip, by, place, hours, pay, cards: [Kartennamen], table: "JOB", give: [R.give-Einträge],
@@ -38,14 +45,15 @@ const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLEN
 //     · site[i].stage: Stelle nur in dieser Stufe (J.stage); site[i].scene sonst job.scene. sites(s) liefert Stellen zur Laufzeit.
 //     · Lädt eine Datei VOR dieser: (STORY.jobsQ = STORY.jobsQ || []).push(spec) — wird hier nachgetragen.
 //   Schritte für Szenen: STORY.jobs.PAY(id, o) (Liste: erledigt + SC + Karte + give; o.pay, o.cards, o.table, o.give, o.extra; bei shift Karte
-//     und give nur beim ersten Mal), J.PAYLINE(id, sprecher, erste, spätere) (Lohnzeile je nach erster/späterer Schicht), STORY.jobs.STAGE(id, n),
+//     und give nur beim ersten Mal, dazu jedes Mal zwei verschiedene Commons), J.PAYLINE(id, sprecher, erste, spätere) (Lohnzeile je nach erster/späterer Schicht), STORY.jobs.STAGE(id, n),
 //     STORY.jobs.TAKE(id) (Job ohne Brett geben). Lesen: J.n(s, id) erledigt-Zahl, J.stage(s, id), J.active(s, id), J.isDone(s, id).
 //   FERNHANDEL-HAKEN (Agent „Post“): STORY.jobs.board.extra.push((s, where) => [ { id, title, text, color?, steps? | scene?, hint? } ])
 //     where = "campus" | "town". Die Angebote erscheinen am Brett in der eigenen Gruppe „Trade offers“ (Zettel in Weiß, wenn keine
 //     Farbe angegeben). steps/scene laufen beim Wählen; danach geht es zurück an die Zettelwand.
 //   Pockets-Reiter „Jobs“: window.PPJobs.html()/count() (Einhängung in trinkets-ui.js).
 //
-// ZUSTAND: S.jobs = { t: { id: Tag angenommen }, d: { id: Anzahl erledigt }, w: { id: Woche der letzten Erledigung }, st: { id: Stufe } }.
+// ZUSTAND: S.jobs = { t: { id: Tag angenommen }, d: { id: Anzahl erledigt }, w: { id: Woche der letzten Erledigung }, st: { id: Stufe },
+//   p: { id: Tag, an dem der Zettel zuerst aushing } } (VERFALL).
 // FLAGS: jb_seen (Brett einmal gelesen), job_<id>_read (rote Zettel, nur lesbar), job_umb_card (Karte zum Lampenöl-Zettel, s. unten).
 // GEGENSTÄNDE (sprites-items.js): Bell Tower Key, Mill Bearing, Bundle of Offcuts, Moth-Eaten Tailcoat, Post Parcels, Blue Deck Box.
 // DER GELBE ZETTEL AUS ARC 1 (57-arc1-rope.js, umb_slip „LAMP OIL & LENS“) hängt hier mit: am Brett als gelber Zettel (spielt
@@ -71,9 +79,10 @@ const J = STORY.jobs = Object.assign(prev, { DEF, ORDER, DOW, WK, IN, ON, AND, O
 J.board = prev.board || {}; J.board.extra = J.board.extra || [];
 
 // ── Zustand ──
-const RO = { t: {}, d: {}, w: {}, st: {} };
+const RO = { t: {}, d: {}, w: {}, st: {}, p: {} };
+const LIFE = 21;                                                        // VERFALL: drei Wochen
 const ro = (s) => (s && s.jobs) || RO;
-const rw = (s) => { s.jobs = s.jobs || {}; for (const k of ["t", "d", "w", "st"]) s.jobs[k] = s.jobs[k] || {}; return s.jobs; };
+const rw = (s) => { s.jobs = s.jobs || {}; for (const k of ["t", "d", "w", "st", "p"]) s.jobs[k] = s.jobs[k] || {}; return s.jobs; };
 J.n = (s, id) => (ro(s).d || {})[id] || 0;
 J.stage = (s, id) => (ro(s).st || {})[id] || 0;
 J.takenOn = (s, id) => (ro(s).t || {})[id];
@@ -81,8 +90,15 @@ J.active = (s, id) => {
   const j = DEF[id]; if (!j || !s) return false;
   if (j.activeIf) { try { return !!j.activeIf(s); } catch (e) { return false; } }
   const t = J.takenOn(s, id); if (t == null) return false;
-  return j.repeat ? s.day - t < 7 : true;                              // ein Abschnitt eines Wochen-Zettels gilt sieben Tage
+  if (j.repeat) return s.day - t < 7;                                  // ein Abschnitt eines Wochen-Zettels gilt sieben Tage
+  return !J.lapsed(s, id);
 };
+// VERFALL
+J.LIFE = LIFE;
+J.expires = (j) => !!j && !j.repeat && !j.read && !j.readScene && !j.activeIf && !j.until && !j.noExpire;
+J.lapsed = (s, id) => { const j = DEF[id], t = J.takenOn(s, id); return J.expires(j) && t != null && !J.stage(s, id) && s.day - t >= LIFE; };
+J.tabLeft = (s, id) => { const j = DEF[id], t = J.takenOn(s, id); return J.expires(j) && t != null && !J.stage(s, id) ? LIFE - (s.day - t) : null; };
+J.postedOn = (s, id) => (ro(s).p || {})[id];
 J.doneWeek = (s, id) => (ro(s).w || {})[id] === WK(s);
 J.isDone = (s, id) => { const j = DEF[id]; if (j && j.doneIf) { try { return !!j.doneIf(s); } catch (e) { return false; } } return J.n(s, id) > 0; };
 J.take = (s, id) => { const j = rw(s); j.t[id] = s.day; j.st[id] = 0; };
@@ -103,11 +119,13 @@ J.add = (spec) => {
 // Schritte für Szenen
 // Schicht: Karte und give nur bei der ersten Erledigung (nach J.finish ist J.n dann 1); Einmal-Aufträge zahlen ohnehin nur einmal.
 const FIRSTPAY = (id) => (s) => { const j = DEF[id] || {}; return !j.shift || J.n(s, id) <= 1; };
+const SHIFT_COMMONS = 2;                                                // Schicht-Zugabe: jedes Mal zwei Commons, nie dieselben (95-rewards.js distinct)
 const gate = (st, f) => Object.assign({}, st, { when: st.when ? (s) => f(s) && !!st.when(s) : f });
 J.PAY = (id, o) => { o = o || {}; const j = DEF[id] || {}; const pay = o.pay != null ? o.pay : j.pay; const first = FIRSTPAY(id);
   return [{ run: (s) => J.finish(s, id) }, ...(pay ? [{ coins: pay }] : []),
     gate(STORY.reward.card(o.cards || j.cards, { table: o.table || j.table || "JOB", from: o.from || j.by }), first),
-    ...((o.give || j.give) ? STORY.reward.give(o.give || j.give, { from: o.from || j.by }).map(st => gate(st, first)) : []), ...(o.extra || [])]; };   // give: weitere Belohnungen (95-rewards.js R.give)
+    ...((o.give || j.give) ? STORY.reward.give(o.give || j.give, { from: o.from || j.by }).map(st => gate(st, first)) : []),
+    ...(j.shift ? [Object.assign(STORY.reward.distinct(SHIFT_COMMONS, "shift_commons", "common"), { from: o.from || j.by })] : []), ...(o.extra || [])]; };   // give: weitere Belohnungen (95-rewards.js R.give)
 // Lohnzeile vor J.PAY: erste Erledigung (mit Karte) oder spätere Schicht (nur SC)
 J.PAYLINE = (id, who, first, again) => [
   { when: (s) => J.n(s, id) === 0, say: who, alias: ALIAS(who), text: first },
@@ -122,10 +140,17 @@ J.posted = (s, j) => {
   if (!okFn(j.up, s, true)) return false;
   if (j.read) return true;
   if (j.readScene) return true;                                          // fremde Szene (umb_slip): up entscheidet allein
-  if (J.active(s, j.id)) return false;                                   // Abschnitt schon in Rowans Tasche
+  if (J.takenOn(s, j.id) != null && (J.active(s, j.id) || J.lapsed(s, j.id))) return false;   // Abschnitt in der Tasche oder verfallen
   if (j.repeat) return !J.doneWeek(s, j.id) && !(j.limit && J.n(s, j.id) >= j.limit);
-  return !J.isDone(s, j.id);
+  if (J.isDone(s, j.id)) return false;
+  if (!J.expires(j)) return true;
+  const p = J.postedOn(s, j.id);                                         // VERFALL: erster Aushang wird gestempelt
+  if (p == null) { if (s.jobs || s === cur()) rw(s).p[j.id] = s.day; return true; }
+  return s.day - p < LIFE;
 };
+// Verfall stempeln, auch wenn Rowan das Brett nicht liest (einmal je Tag beim Kartenaufbau, siehe Stellen)
+let stampDay = -1;
+J.stamp = (s) => { if (!s || s.day < 2 || stampDay === s.day) return; stampDay = s.day; try { J.slips(s, "campus"); J.slips(s, "town"); } catch (e) { console.error("[Jobs] Stempeln warf:", e); } };
 J.gone = (s, j) => !!j.rush && DOW(s) >= 3 && hash(j.id + ":" + WK(s)) % 3 === 0;
 const onBoard = (j, where) => j.board === "both" || j.board === where;
 J.slips = (s, where) => ORDER.map(id => DEF[id]).filter(j => onBoard(j, where) && J.posted(s, j));
@@ -137,7 +162,7 @@ const COLORS = [
 ];
 const SC = (n) => n + " SC";
 const slipLine = (j) => (j.shift ? "SHIFT · " : "") + j.title + (j.pay ? " · " + SC(j.pay) : "");
-const SHIFT_NOTE = "Stamped across the top in red: SHIFT · WEEKLY. Paid every time you work it; the card that comes with it is a one-off, for your first shift.";
+const SHIFT_NOTE = "Stamped across the top in red: SHIFT · WEEKLY. Paid every time you work it, with a couple of spare common cards thrown in each time. The special card is a one-off, for your first shift.";
 const need = (j) => (s) => okFn(j.need, s, true);
 // Einen Zettel lesen und abreißen
 const readSlip = (j, back) => {
@@ -214,6 +239,7 @@ if (typeof window !== "undefined") {
   window.ppSpotProviders = window.ppSpotProviders || [];
   window.ppSpotProviders.push(() => {
     const s = cur(); if (!s || s.day < 2) return [];
+    J.stamp(s);
     const out = [];
     if (IN("08:00", "18:00")(s)) out.push({ id: "job_board:jobs_board", label: "The cork wall: this week's slips", map: "gate__2", tx: 8, ty: 3, lid: "job_board", action: { id: "jobs_board", scene: "jobs_board" } });
     if (IN("06:00", "22:00")(s)) out.push({ id: "market:jobs_town", label: "The town notice board", map: "market", tx: 31, ty: 22, lid: lidOk("w_market"), action: { id: "jobs_town", scene: "jobs_town" } });
@@ -247,11 +273,13 @@ window.PPJobs = {
     if (!act.length) h += '<div class="note">No job slips on you. The cork wall at the Job Board (by the Campus Store) and the town notice board on Market Square put up new ones every Monday.</div>';
     for (const j of act) {
       let st = ""; try { st = j.status ? j.status(s) : ""; } catch (e) {}
-      const t = J.takenOn(s, j.id), left = j.repeat && t != null ? 7 - (s.day - t) : null;
+      const t = J.takenOn(s, j.id), left = j.repeat && t != null ? 7 - (s.day - t) : J.tabLeft(s, j.id);
       h += '<div class="pk-det" style="display:block">' + chip(j.color) + '<b>' + (j.shift ? 'SHIFT · ' : '') + esc_(j.title) + '</b>' + (j.pay ? ' <span style="color:var(--gold)">· ' + j.pay + ' SC</span>' : '') +
         '<br>' + esc_(j.place) + ' · ' + esc_(j.hours) + (j.by ? '<br><span class="note">Posted by ' + esc_(nameOf(j.by)) + '</span>' : '') +
-        (st ? '<br><i>' + esc_(st) + '</i>' : '') + (left != null ? '<br><span class="note">This week\'s tab: ' + (left <= 1 ? 'last day' : left + ' days left') + '</span>' : '') + '</div>';
+        (st ? '<br><i>' + esc_(st) + '</i>' : '') + (left != null ? '<br><span class="note">' + (j.repeat ? 'This week\'s tab: ' : 'Tab good for: ') + (left <= 1 ? 'last day' : left + ' days left') + '</span>' : '') + '</div>';
     }
+    const lap = ORDER.map(id => DEF[id]).filter(j => J.lapsed(s, j.id) && !J.isDone(s, j.id));
+    if (lap.length) h += '<div class="hh">LAPSED</div><div class="note">Tabs older than three weeks. Whoever posted them found somebody else.</div>' + lap.map(j => '<div class="pk-row">' + chip(j.color) + '<span>' + esc_(j.title) + '</span></div>').join('');
     const done = ORDER.map(id => DEF[id]).filter(j => !j.read && J.n(s, j.id) > 0);
     if (done.length) h += '<div class="hh">DONE SO FAR</div>' + done.map(j => '<div class="pk-row"><span class="n">' + J.n(s, j.id) + '</span>' + chip(j.color) + '<span>' + (j.shift ? 'SHIFT · ' : '') + esc_(j.title) + '</span></div>').join('');
     return h;

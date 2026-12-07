@@ -5,6 +5,7 @@
 //                                   o.table (Standard JOB) oder fest o.rarity; o.from = Figur, von der die Kopie stammt.
 //   STORY.reward.cards(list, o)   → Schritt: mehrere Würfe, list = [[names, table|rarity], …]
 //   STORY.reward.bulk(n, table)   → Schritt: n Zufallskarten aus dem ganzen Kartenpool (Wochenmarkt-Bulk, Kartenbrot)
+//   STORY.reward.distinct(n, key) → Schritt: n verschiedene Commons, die über key (s.vars[key]) noch nie kamen
 //   STORY.reward.roll(table)      → Seltenheit würfeln; Tabellen: JOB, QUEST, BIG, BULK, BREAD
 // Seltenheit ist eine Eigenschaft der gesammelten Kopie (rarities.js ORDER); Storm/Stained/Umbra brauchen ein Motiv mit Maske und
 // kommen deshalb in keiner Tabelle vor. Der Kartenpool wird beim Laden der Seite geholt (PPCards.load, cards-ui.js).
@@ -34,6 +35,13 @@ const R = STORY.reward = {
   T, roll, one, pool,
   card: (names, o) => { o = o || {}; return { cards: () => [[one(names), o.n || 1, o.rarity || roll(o.table)]], from: o.from }; },
   cards: (list, o) => { o = o || {}; return { cards: () => list.map(([names, t]) => [one(names), 1, roll(t)]), from: o.from }; },
+  // distinct(n, key, rarity): n verschiedene Karten, die über diese Quelle (s.vars[key]) noch nie kamen — Schicht-Zugaben
+  // (Spielgestalter 6.12.2026: „jedes Mal Karten als Zusatzbelohnungen; nur Commons, und immer verschiedene“). Ist der Pool
+  // durch, beginnt die Liste von vorn.
+  distinct: (n, key, rarity) => ({ cards: (s) => { const v = (s.vars = s.vars || {}); let seen = new Set(v[key] = v[key] || []);
+    let p = pool().filter(c => !seen.has(c)); if (p.length < n) { v[key] = []; p = pool().slice(); }
+    const out = []; for (let i = 0; i < n && p.length; i++) { const c = p.splice(Math.floor(Math.random() * p.length), 1)[0]; out.push([c, 1, rarity || "common"]); v[key].push(c); }
+    return out; } }),
   bulk: (n, table) => ({ cards: () => { const p = pool(), out = {}; for (let i = 0; i < n; i++) { const c = p[Math.floor(Math.random() * p.length)], r = roll(table || "BULK"); out[c + "|" + r] = (out[c + "|" + r] || 0) + 1; }
     return Object.entries(out).map(([k, v]) => { const [c, r] = k.split("|"); return [c, v, r]; }); } }),
 };
@@ -46,8 +54,8 @@ const R = STORY.reward = {
 //   { item: "Name", n }                    Gegenstand, Geschenk oder Trinket (alles liegt in s.items; Name exakt wie in den Sprite-Dateien)
 //   { sleeve: <id> | [ids] | "random" }    Sleeve (window.PPSleeveBox; schon vorhandene werden übersprungen, notfalls ein anderer)
 //   { recipe: <id> }                       Rezept (95-recipes.js: STORY.recipes.take)
-//   { clothes: <id>, name }                Kleidungsstück: gibt es noch nicht als System — wird in s.vars.clothes_owed vorgemerkt und
-//                                          über STORY.clothes.give ausgegeben, sobald es das gibt (Hattie: Hut für die Vogelscheuchen).
+//   { clothes: <id>, name }                Kleidungsstück (clothes.js: STORY.clothes.give; id aus dessen Katalog CAT). Fehlt das System
+//                                          (Artefakt ohne clothes.js), wird es in s.vars.clothes_owed vorgemerkt und später übernommen.
 const PK = () => (typeof window !== "undefined" && window.PPCards) || null;
 const packName = (kind, from) => { const C = PK(); if (!C) return "Booster Pack"; let p = null;
   if (kind === "signature" && C.packFor) p = C.packFor(from); else if (kind && kind !== "random" && C.PACKS) p = C.PACKS.find(x => x.id === kind) || null;
@@ -72,7 +80,7 @@ R.give = (list, o) => { o = o || {}; const out = [];
     if (e.recipe) out.push({ run: (s) => { const Rc = STORY.recipes; if (Rc && Rc.take) Rc.take(s, e.recipe); } });
     if (e.clothes) out.push({ run: (s) => { const C = STORY.clothes; if (C && C.give) { try { C.give(e.clothes); return; } catch (err) {} }
         const L = (s.vars.clothes_owed = s.vars.clothes_owed || []); if (L.indexOf(e.clothes) < 0) L.push(e.clothes); } },
-      { text: "(" + (e.name || "A piece of clothing") + ". You will be able to wear it once you have somewhere to keep clothes.)" });
+      { text: "(" + (e.name || "A piece of clothing") + ". It is in your Pockets, under Clothes. Put it on whenever you like.)" });
   }
   return out; };
 if (typeof window !== "undefined" && window.addEventListener) window.addEventListener("load", () => { try { window.PPCards && window.PPCards.load(); } catch (e) {} });

@@ -29991,6 +29991,9 @@ this._deathWatch = (this._deathWatchStack || []).length
         }
         // v1444 Torchure: Zusatz-Action, solange der Held noch vergiftet ist.
         this._torchureZusatz(this.gs.activePlayer);
+        // Spielregel des Duells (Academy-Ausdauerduell, server.js academyGoalWrap): `gs.extraActionEachPhase[p]` gibt Seite p in
+        // JEDER Action Phase eine Zusatz-Action (derselbe zweite Platz wie Torchure, `_bonusMainActions`).
+        this._zusatzActionJePhase(this.gs.activePlayer);
         // Compute which creatures have custom summon conditions that block them
         this.gs.summonBlocked = this.getSummonBlocked(this.gs.activePlayer);
         // Opp-Action-Phase hand reaction window (Burning Fuse, etc.).
@@ -30371,6 +30374,14 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!hero) return;
     ps._bonusMainActions = Math.max(1, ps._bonusMainActions || 0);
     this.log('torchure_bonus_action', { player: ps.username, hero: hero.name });
+  }
+
+  /** Beginn der Action Phase: Zusatz-Action aus einer Spielregel des Duells (`gs.extraActionEachPhase`, je Seite, kein Karteneffekt). */
+  _zusatzActionJePhase(pi) {
+    const ps = this.gs.players[pi];
+    if (!ps || !Array.isArray(this.gs.extraActionEachPhase) || !this.gs.extraActionEachPhase[pi]) return;
+    ps._bonusMainActions = Math.max(1, ps._bonusMainActions || 0);
+    this.log('extra_action_each_phase', { player: ps.username });
   }
 
   async advanceToPhase(playerIdx, targetPhase, opts = {}) {

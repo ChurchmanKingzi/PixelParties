@@ -9,7 +9,8 @@
 //      opponentName, avatar, deck }. Der Server spielt eine echte Partie
 //      (start_campaign_duel mit academy:true) mit Rowans Deck gegen
 //      public/campaign/decks/academy_<figur>.txt. Danach geht
-//      { type:'duel_result', duelId, won } zurück an die Academy.
+//      { type:'duel_result', duelId, won, turns, goal, goalMet } zurück an die Academy (turns: Rowans begonnene
+//      Züge; goal/goalMet nur mit Ziel { winBy } / { survive }, Town Rally — „survive“ geschafft ist goalMet, nicht won).
 //    • MUSIK: { type:'music', track } läuft über die Musiksteuerung des
 //      Spiels ('campaign:<track>' → /music/bgm_<track>.ogg).
 //    • TON: Der ♪-Knopf der Academy IST die Stummschaltung des Spiels (pp_muted/pp_volume wie der Lautstärkeregler):
@@ -230,6 +231,7 @@ function AcademyScreen() {
   const frameRef = useRef(null);
   const pendingRef = useRef(null);    // { duelId } solange ein Duell angefragt oder im Gange ist
   const outcomeRef = useRef(null);    // true/false aus campaign_duel_result
+  const detailRef = useRef(null);     // { turns, goal, goalMet } aus campaign_duel_result (Academy: Zugzahl und Ziel des Duells)
   const musicRef = useRef(null);      // zuletzt von der Academy gewünschter Track
   const [duelState, setDuelState] = useState(null);
   const [intro, setIntro] = useState(null);         // Übergang ins Duell: { key, name, sprite, phase: 'in' | 'hold' | 'out' }
@@ -248,6 +250,7 @@ function AcademyScreen() {
   const finishDuel = useCallback((won, error, st) => {
     const p = pendingRef.current;
     pendingRef.current = null;
+    window.__ppAcademyDuel = false;
     outcomeRef.current = null;
     stRoomRef.current = null;
     setStRoom(null);
@@ -255,7 +258,8 @@ function AcademyScreen() {
     setBgmMode(musicRef.current ? 'campaign:' + musicRef.current : 'menu');
     if (p && p.stId) post({ type: 'skilltest_result', stId: p.stId, placement: (st && st.placement) || null, winner: (st && st.winner) || null, places: (st && st.places) || null, rounds: (st && st.rounds) || 0, error: error || null });
     else if (p && p.puzzleId) post({ type: 'puzzle_result', puzzleId: p.puzzleId, solved: !!won, error: error || null });
-    else if (p) post({ type: 'duel_result', duelId: p.duelId, won: !!won, error: error || null });
+    else if (p) { const d = detailRef.current || {}; post({ type: 'duel_result', duelId: p.duelId, won: !!won, error: error || null, turns: d.turns == null ? null : d.turns, goal: d.goal || null, goalMet: d.goalMet == null ? null : !!d.goalMet, reason: d.reason || null }); }
+    detailRef.current = null;
   }, [post, setBgmMode]);
 
   // ── Nachrichten aus der Academy ──
@@ -356,6 +360,7 @@ function AcademyScreen() {
       } else if (m.type === 'duel') {
         if (pendingRef.current) return;
         pendingRef.current = { duelId: m.duelId };
+        window.__ppAcademyDuel = true;   // app-main.jsx: ein Wiedereintritt (kurz getrennt) gehört dieser Szene, kein verwaistes Duell
         outcomeRef.current = null;
         setIntro({ key: Date.now(), name: m.opponentName || 'Opponent', sprite: m.avatar || null, phase: 'in' });
         pendingStartRef.current = () => socket.emit('start_campaign_duel', {
@@ -371,9 +376,10 @@ function AcademyScreen() {
           opponentUp: (m.opponentUp && typeof m.opponentUp === 'object') ? m.opponentUp : null,
           arena: typeof m.arena === 'string' ? m.arena : null,   // Kampffeld des Duells (Ort der Szene, academy/src/game-bridge.js)
           sleeve: typeof m.sleeve === 'string' ? m.sleeve : null,   // in der Academy gesammelte und gewählte Sleeve (Server prüft den Spielstand)
-          drinkFx: (m.drinkFx && typeof m.drinkFx === 'object') ? { mulligans: Number(m.drinkFx.mulligans) || 0, peek: m.drinkFx.peek === true } : null,   // Café-Getränk (academy/src/drinks.js)
+          drinkFx: (m.drinkFx && typeof m.drinkFx === 'object') ? { mulligans: Number(m.drinkFx.mulligans) || 0, peek: m.drinkFx.peek === true, first: m.drinkFx.first === true, second: m.drinkFx.second === true } : null,   // Café-Getränk (academy/src/drinks.js); first = Rowan beginnt (server.js academyFirstPlayer)
           opponentDeck: (m.opponentDeck && typeof m.opponentDeck === 'object') ? m.opponentDeck : null,   // Swap Night (academy/src/96-lanes.js): die Figur spielt Rowans Deck
           lines: (m.lines && typeof m.lines === 'object') ? m.lines : null,   // eigene Duell-Sprüche (Friday Night Draft: die Figur spielt ein Pool-Deck, academy/src/fnd.js)
+          goal: (m.goal && typeof m.goal === 'object') ? m.goal : null,   // Ziel des Duells (Town Rally: { winBy } / { survive }, server.js academyGoalFromClient)
         });
       }
     };
@@ -393,7 +399,7 @@ function AcademyScreen() {
       if (gs && gs.isCampaign && pendingRef.current && !pendingRef.current.puzzleId && !pendingRef.current.stId) { setDuelState(gs); setIntro(it => (it && it.phase === 'hold' ? { ...it, phase: 'out' } : it)); }
       else if (gs && gs.isPuzzle && gs.academyPuzzle && pendingRef.current && pendingRef.current.puzzleId === gs.academyPuzzle) setDuelState(gs);
     };
-    const onResult = (r) => { if (pendingRef.current) outcomeRef.current = !!(r && r.won); };
+    const onResult = (r) => { if (pendingRef.current) { outcomeRef.current = !!(r && r.won); detailRef.current = r ? { turns: r.turns, goal: r.goal, goalMet: r.goalMet, reason: r.reason } : null; } };
     const onError = (msg) => {
       if (!pendingRef.current) return;
       notify('Duel: ' + msg, 'error');
@@ -492,7 +498,8 @@ function AcademyScreen() {
     }
     if (gs && gs.roomId) socket.emit('leave_game', { roomId: gs.roomId });
     let won = outcomeRef.current;
-    if (won == null && gs && gs.result) won = gs.result.isPuzzle ? gs.result.puzzleResult === 'success' : gs.result.winnerIdx === gs.myIndex;
+    if (won == null && gs && gs.result) won = gs.result.isPuzzle ? gs.result.puzzleResult === 'success' : (gs.result.winnerIdx === gs.myIndex && gs.result.reason !== 'goal_survived');
+    if (!detailRef.current && gs && gs.result && gs.result.campaignGoal) detailRef.current = { turns: gs.result.campaignTurns, goal: gs.result.campaignGoal, goalMet: gs.result.goalMet, reason: gs.result.reason };
     finishDuel(!!won);
   }, [duelState, finishDuel]);
 

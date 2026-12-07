@@ -103,7 +103,8 @@ scene("sleep", {
     // vor Mitternacht eingeschlafen: nächster Tag; nach Mitternacht: derselbe Kalendertag. Früh wach, wenn Teobalt am Strand ist.
     { run: (s)=>{ if (s.minutes >= 720) s.day += 1; s.minutes = tfMorning(s) ? 390 : 420; } },
     { goto: "commons_room", travel: 0 },
-    { fx: "fadein", ms: 700 },
+    // Tageswechsel als eigene Überblendung (_tail.html daybreak): Titelkarte „DAY N · Wochentag“, Nacht → Dämmerung → Morgen im Raster
+    { fx: "daybreak" },
     { when: (s)=>!s.flags["pp_day2_note"], jump: "first" },
     { when: (s)=>!!tfMorning(s), think: "Awake before seven, for no reason you can name. Through the shutters the cove is gray and glassy, and very nearly empty." },
     { when: (s)=>s.day === 3, say: "nathan", text: "\"Rowan! CLASSES! First bell's at twenty to nine, they hand the timetables out on the Quad! I've been up since six! I've been dressed since five past six!\"" },
@@ -132,20 +133,7 @@ scene("sleep", {
   ]
 });
 
-// Der erste Morgen: Hinweis auf die Testfassung
-scene("day2_morning", {
-  steps: [
-    { flag: "pp_day2_note" },
-    { text: "Morning on Caldera Key. Gulls, surf, and the ceiling fan ticking on every fourth turn. Nathan's bed is a landslide of blanket; Baylee's is already made." },
-    LEARN("baylee_1"),
-    { say: "nathan", text: "\"Rowan!\" From somewhere under the blanket. \"Quarter to eight they put us on the ladder board, all of us! It counts from today! Go and find me on it, I can't look!\"" },
-    LEARN("nathan_x_cant_look"),
-    { say: "nathan", text: "\"And then Orientation! Nine o'clock, the Lecture Hall! Then the tours from the fountain at eleven! Mama said!\"" },
-    { text: "From bungalow 1 comes the smell of coffee and fried plantain: Mama's breakfast, since six. Today: the board on the Quad at a quarter to eight, the season opening at five past, Orientation at nine in the Lecture Hall." },
-    { text: "**Test build.** Classes and the main plot are not written yet. Walk the island, let time pass with **+1 h**, and sleep in bungalow 7." },
-    { text: "People keep their own hours: evenings on the porches of the row and at supper in bungalow 1, middays on the Quad, early mornings on the beach. The island map shows who is where." }
-  ]
-});
+// Der erste Morgen (day2_morning) mit Pflicht-Frühstück und gemeinsamem Gang zum Quad: 46-day2-breakfast.js
 
 scene("go_to_bed", {
   steps: [
