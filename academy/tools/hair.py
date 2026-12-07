@@ -47,6 +47,7 @@ SPRITE = [_sprite(d) for d in range(N)]
 # von hinten (3, 4, 5) darf langes Haar Nacken und Wange verdecken
 _orig = Image.open(os.path.join(CS, 'rowan.png')).convert('RGBA')
 FACE = [set() if d in (3, 4, 5) else {(x, y) for y in range(8, 13) for x in range(FW) if _orig.getpixel((d * FW + x, y))[3] and hx(_orig.getpixel((d * FW + x, y))) in (RB.SKIN + list(EYES))} for d in range(N)]
+for d in range(N): FACE[d] |= set(RB.view(d)['brow'])                 # Brauen bleiben sichtbar (außer style eyes)
 
 # ───────── Rauschen ─────────
 def _hash(ix, iy, iz, seed):
@@ -172,10 +173,11 @@ def inside(part, lx, ly, lz):
 def strands(a, k, lx, ly, lz, seed, width=0.17):
     """Strähnen um den Winkel a: dunkle Trennlinien zwischen Büscheln, dazwischen leichtes Auf und Ab → (Versatz, Büschelmitte?)"""
     g = (a * k / (2 * math.pi) + 0.55 * noise3(lx * 0.45, ly * 0.22, lz * 0.45, seed)) % 1.0
-    o = np.where(g < width, -1.15, 0.5 * np.sin((g - width) / (1 - width) * math.pi) - 0.15)
+    u = (g - width) / (1 - width)                                                     # quer über das Büschel: 0 … 1
+    o = np.where(g < width, -1.45, 0.95 * np.sin(u * math.pi) - 0.55 * u - 0.05)       # rund, zur Schattenseite dunkler
     g2 = (a * k * 2.6 / (2 * math.pi) + 1.3 * noise3(lx * 0.7, ly * 0.3, lz * 0.7, seed + 5)) % 1.0     # feine Strähnen
-    o = o - 0.55 * (g2 < 0.16) + 0.3 * (noise3(lx * 1.6, ly * 0.5, lz * 1.6, seed + 9) - 0.5)
-    return o, (g > 0.3) & (g < 0.85) & (g2 > 0.2)
+    o = o - 0.75 * (g2 < 0.16) + 0.45 * (noise3(lx * 1.6, ly * 0.5, lz * 1.6, seed + 9) - 0.5)
+    return o, (g > 0.3) & (g < 0.7) & (g2 > 0.2)
 def texture(mat, lx, ly, lz, s, n, seed, part, rot):
     el, psi, r = angles(lx, ly, lz); ct, st = rot; yes = np.ones(np.shape(lx), bool)
     if mat == 'curly':
@@ -183,7 +185,7 @@ def texture(mat, lx, ly, lz, s, n, seed, part, rot):
         f1, f2, (vx, vy, vz) = worley(lx * f, ly * f, lz * f, seed)
         wx = vx * ct + vz * st                                            # Lockenvektor in Bildrichtung
         bump = -(0.55 * wx + 0.65 * vy) / 0.55                            # jede Locke: oben links hell, unten rechts dunkel
-        o = 0.75 * np.clip(bump, -1, 1) - 1.25 * ((f2 - f1) < 0.16) + 0.3 * (noise3(lx * 2.3, ly * 2.3, lz * 2.3, seed + 7) - 0.5)
+        o = 1.05 * np.clip(bump, -1, 1) - 1.35 * ((f2 - f1) < 0.16) + 0.3 * (noise3(lx * 2.3, ly * 2.3, lz * 2.3, seed + 7) - 0.5)
         return o, bump > 0.45
     if mat == 'wound':                                                    # Dutt: gewickelt, spiralige Lagen
         c = part['c']; ax_, ay_ = lx - c[0], ly - c[1]
@@ -197,6 +199,7 @@ def texture(mat, lx, ly, lz, s, n, seed, part, rot):
         if mat == 'wavy':
             wv = np.sin(ly * 1.5 + 0.8 * np.sin(psi * 3) + seed); o = o + 0.6 * wv; mid = mid & (wv > -0.2)
         if 'part' in part: o = o - 1.8 * ((np.abs(lx - part['part']) < 0.4) & (ly < -1.2) & (lz > -2.5))
+        if part.get('partback'): o = o - 1.8 * ((np.abs(lx) < 0.6) & (lz < -1.0) & (ly < 2.5))
         return o, mid
     if mat == 'stubble':
         return 0.9 * (noise3(lx * 2.6, ly * 2.6, lz * 2.6, seed) - 0.5) - 0.3 * (noise3(lx * 5, ly * 5, lz * 5, seed + 1) > 0.6), ~yes
@@ -206,9 +209,9 @@ def texture(mat, lx, ly, lz, s, n, seed, part, rot):
         return np.where((f < 0.2) | (f > 0.86), -1.8, np.where(plait < 0.45, 0.45, -0.35)), (f > 0.35) & (f < 0.7) & (plait < 0.45)
     if mat == 'braid':
         p = (s / part.get('plait', 1.1)) % 1.0
-        side = np.sign(n[0] * ct + n[2] * st + 1e-6)
-        q = (p + 0.25 * side) % 1.0
-        return np.where(q < 0.12, -1.3, np.where(q < 0.55, 0.55, -0.45)), (q > 0.15) & (q < 0.45)
+        sx = n[0] * ct + n[2] * st                                       # Normale nach rechts im Bild: −1 … 1
+        q = (p + 0.4 * np.abs(sx)) % 1.0                                  # Glieder als Winkel (Fischgrät): außen tiefer als in der Mitte
+        return np.where(q < 0.17, -1.6, 0.75 - 1.4 * (q - 0.17) / 0.83), (q > 0.2) & (q < 0.42)
     if mat == 'dread':
         return 0.45 * np.sin(s * 3.1 + seed) - 0.15, yes
     if mat == 'ropes':
@@ -261,8 +264,9 @@ def render(style, d):
                 cj, ci = sub[len(sub) // 2]
             k = first[cj, ci]; w = which[cj, ci]
             sc = sp.get((x, y))
-            if sc is not None and y >= 12 and zw[cj, ci, ] < 0.5: continue          # hinter Rücken/Armen
-            if (x, y) in FACE[d] and not (style.get('eyes') and d in (0, 1, 7) and y <= 9): continue   # Gesicht bleibt frei (eyes: Pony darf von vorn über ein Auge)
+            # hinter Rücken/Armen; over: Tiefe, ab der das Teil vor dem Sprite liegt (Zöpfe seitlich am Arm: von vorn und hinten sichtbar)
+            if sc is not None and y >= 12 and zw[cj, ci] < parts[w].get('over', 0.5): continue
+            if (x, y) in FACE[d] and not (style.get('eyes') and d in (0, 7) and y <= 9): continue   # Gesicht bleibt frei (eyes: Pony darf von vorn über ein Auge)
             pix[(x, y)] = (cj, ci, k, w)
     part_of = {}
     for (x, y), (cj, ci, k, w) in pix.items():
@@ -274,11 +278,11 @@ def render(style, d):
         sv = None if s is None else np.array([s[cj, ci, k]])
         tx, shine = texture(p['mat'], np.array([lx]), np.array([ly]), np.array([lz]), sv, nl, seed + w, p, (ct, st))
         tex = float(np.ravel(tx)[0]); shine = bool(np.ravel(shine)[0])
-        base = p.get('base', style.get('base', 2.5)) - 0.15; amp = p.get('amp', style.get('amp', 1.2)) * 0.9
+        base = p.get('base', style.get('base', 2.5)) - 0.15; amp = p.get('amp', style.get('amp', 1.2)) * 1.2
         t = base + amp * lit + tex - 0.75 * (1 - max(0.0, float(nw[2]))) ** 2            # zum Rand hin dunkler (Rundung)
         t = min(t, 4.3)                                                                    # der hellste Ton bleibt dem Glanz
         spec = float(nw @ HALF)
-        if shine and spec > p.get('gloss', 0.93): t += 1.3                                # schmales Glanzband auf den Büscheln
+        if shine and spec > p.get('gloss', 0.88): t += 1.3                                # schmales Glanzband auf den Büscheln
         pix[(x, y)] = t; part_of[(x, y)] = (w, D[k])
     # Haar deckt den Schädel ganz: ein Umrisspixel der Glatze (über dem Kiefer), das innen an Haar grenzt (waagrecht zur
     # Kopfmitte oder darunter), gehört zum Haar; sonst ragt der Schädelrand einen Pixel unter der Frisur hervor
@@ -291,27 +295,36 @@ def render(style, d):
         if (x, y + 1) not in pix and (x, y + 2) not in pix: continue
         if (x, y + 2) not in pix or (x, y + 1) not in pix: pix[(x, y)] -= 0.45
     ramp = style.get('ramp', BROWN)
+    sparse = lambda q: parts[part_of[q][0]].get('sparse')
     for (x, y), t in pix.items():
         w, depth = part_of[(x, y)]
+        if parts[w].get('sparse'):                       # rasiert: die Kopfhaut darunter einen Hautton dunkler (Stoppelschatten), ohne Umriss
+            c = sp.get((x, y)); k_ = RB.SKIN.index(hx(c)) if c is not None and hx(c) in RB.SKIN else -1
+            if k_ > 0: out[(x, y)] = rgba(RB.SKIN[k_ - 1])
+            continue
         edge = False
         for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
             q = (x + dx, y + dy)
-            if q not in pix: edge = True; break
+            if q not in pix or sparse(q): edge = True; break
             w2, d2 = part_of[q]
-            if w2 != w and depth < d2 - 0.9 and not (parts[w]['kind'] == parts[w2]['kind'] == 'cap' and not (parts[w].get('edge') or parts[w2].get('edge'))):
+            thr = 0.0 if (parts[w].get('edge') or parts[w2].get('edge')) else 0.9
+            if w2 != w and depth < d2 - thr and not (parts[w]['kind'] == parts[w2]['kind'] == 'cap' and not (parts[w].get('edge') or parts[w2].get('edge'))):
                 edge = True; break   # hinteres Teil an einem vorderen (zwei Kappen gehen ineinander über, außer mit edge)
         if edge: out[(x, y)] = rgba(ramp[0]); continue
         t = max(1.0, min(len(ramp) - 1.0, t)); lo = int(math.floor(t)); fr = t - lo
         i = lo + 1 if fr > BAYER[y % 2][x % 2] else lo
         out[(x, y)] = rgba(ramp[min(i, len(ramp) - 1)])
     # einzelne Ausreißer weg (ein Pixel ohne Nachbarn)
-    for p_ in [p_ for p_ in out if sum((p_[0] + a, p_[1] + b) in out for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))) == 0]: del out[p_]
+    for p_ in [p_ for p_ in out if not parts[part_of[p_][0]].get('sparse') and sum((p_[0] + a, p_[1] + b) in out for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))) == 0]: del out[p_]
     return out
 
 # ───────── Haaransatz-Helfer ─────────
 def line(front, temple, side, back, tilt=0.0):
     """Haaransatz: Höhenwinkel vorn, an der Schläfe (|psi| 50°), seitlich (90°), hinten; tilt verschiebt ihn zur Seite
     (Seitenscheitel, schräger Pony: + senkt ihn auf der lx-Seite)"""
+    # die Kamera schaut von oben: im Profil wirkt die Stirn höher als von vorn; darum sitzt der Haaransatz vorn tief und
+    # endet von vorn an den Brauen (FACE schützt sie), sonst bleibt im Profil und schräg viel Stirn frei
+    front, temple = min(front, 0.32), min(temple, 0.26)
     def f(el, psi, ux, uy, uz):
         a = np.abs(psi)
         h = np.interp(a, [0, 0.87, 1.2, 1.57, 3.15], [front, temple, (temple + 2 * side) / 3, side, back]) - tilt * np.sin(psi) * (a < 1.4)
@@ -357,14 +370,14 @@ def style(id_, name, parts, **kw):
 
 # ═══════════ Die Frisuren ═══════════
 # Haaransatz: Höhenwinkel vorn / Schläfe / seitlich / hinten (Bogenmaß). Kurz an den Seiten: SIDE_SHORT.
-SHORT = line(0.85, 0.45, -0.25, -0.95)
+SHORT = line(0.52, 0.3, -0.3, -0.95)
 SIDE_SHORT = cap(SHORT, thick(0.42), mat='stubble', base=1.6, amp=0.8)
 TOP = lambda lo=0.45: (lambda el, psi, ux, uy, uz: el >= lo)
-BACKLINE = line(0.85, 0.45, -0.3, -1.05)
+BACKLINE = line(0.52, 0.32, -0.35, -1.05)
 
 style('buzz_cut', 'Buzz cut', [cap(SHORT, thick(0.45), mat='stubble', base=1.7, amp=0.8)])
 style('crew_cut', 'Crew cut', [cap(SHORT, thick(0.5, top=0.9, front=0.5), mat='straight', streak=14, base=2.2)])
-style('side_part', 'Side part', [cap(line(0.8, 0.55, -0.2, -0.95, tilt=-0.15), thick(0.8, top=0.9, front=0.5, side=0.25), mat='straight', streak=7, flow='back', part=1.5)])
+style('side_part', 'Side part', [cap(line(0.5, 0.32, -0.25, -0.95, tilt=-0.15), thick(0.8, top=0.9, front=0.5, side=0.25), mat='straight', streak=7, flow='back', part=1.5)])
 style('undercut', 'Undercut', [SIDE_SHORT, cap(TOP(0.42), thick(1.1, top=0.9, front=0.9), mat='straight', streak=8, flow='back', base=2.7, edge=True)])
 style('pompadour', 'Pompadour', [cap(SHORT, thick(0.55), mat='slick', base=2.0), cap(TOP(0.3), thick(0.9, top=2.2, front=1.5), mat='slick', base=2.6)])
 style('quiff', 'Quiff', [cap(SHORT, thick(0.5), mat='straight', streak=14, base=2.0), cap(TOP(0.35), thick(0.9, top=0.8, front=2.0), mat='straight', streak=6, flow='back', base=2.7)])
@@ -372,18 +385,28 @@ style('slicked_back', 'Slicked back', [cap(BACKLINE, thick(0.7, top=0.5, back=0.
 style('curtains', 'Curtains', [cap(lambda el, psi, ux, uy, uz: el >= np.where(np.abs(psi) < 0.12, 0.85, np.interp(np.abs(psi), [0.12, 0.6, 1.57, 3.15], [0.28, 0.4, -0.3, -1.0])),
                                    thick(1.0, top=0.6, side=0.45), mat='straight', streak=6, part=0.0)])
 style('bowl_cut', 'Bowl cut', [cap(line(0.22, 0.18, -0.05, -0.55), thick(1.0, top=0.5, side=0.55), mat='straight', streak=11, base=2.6)])
-style('mohawk', 'Mohawk', [SIDE_SHORT, cap(both(NARROW(0.26), TOP(-0.75)), thick(0.9, top=2.6, front=0.6), mat='straight', streak=4, base=2.8)])
-style('faux_hawk', 'Faux hawk', [cap(SHORT, thick(0.5), mat='straight', streak=14, base=2.0), cap(both(NARROW(0.5), TOP(0.1)), thick(0.9, top=1.5, front=1.2), mat='straight', streak=5, base=2.8)])
+def _crest(base, top, teeth, n):
+    """Kamm von der Stirn über den Scheitel zum Nacken, oben gezackt (n Zacken)"""
+    def f(el, psi, ux, uy, uz):
+        a = np.arctan2(-uy, uz)                                              # 0 vorn, pi/2 oben, pi hinten
+        saw = 1 - np.abs(((a * n / math.pi + 0.5) % 1.0) * 2 - 1)            # Dreieckszacken
+        return base + top * np.clip(-uy + 0.2, 0, 1.2) + teeth * saw * np.clip(-uy + 0.5, 0, 1)
+    return f
+SHAVED = cap(SHORT, thick(0.3), mat='stubble', base=1.5, amp=0.5, sparse=True)
+style('mohawk', 'Mohawk', [SHAVED, cap(both(NARROW(0.3), TOP(-0.85)), _crest(0.9, 2.4, 1.6, 5), mat='straight', streak=3, flow='back', base=2.8, edge=True)])
+style('faux_hawk', 'Faux hawk', [SHAVED,
+                                 cap(both(NARROW(0.55), TOP(-0.2)), lambda *q: _crest(0.7, 1.5, 1.0, 4)(*q) + 1.1 * np.clip(q[4], 0, 1) * np.clip(-q[3] + 0.2, 0, 1),
+                                     mat='straight', streak=4, flow='back', base=2.8, edge=True)])
 style('spiky', 'Spiky', [cap(SHORT, spikes(ring(5, 28, spread=2 * math.pi) + ring(3, 62, psi0=0.5, spread=2 * math.pi) + [(0.15, -1, 0.35)], 2.8, 0.34, base=0.8), mat='straight', streak=5, base=2.7)])
-style('bedhead', 'Bedhead', [cap(line(0.6, 0.45, -0.3, -1.0), noisy(1.1, 1.5, top=0.5), mat='straight', streak=5, base=2.5)])
-style('afro', 'Afro', [cap(line(0.8, 0.55, -0.4, -1.05), thick(3.2, top=0.8), mat='curly', freq=0.7, base=2.6, inner=1.2)])
-style('tight_curls', 'Tight curls', [cap(line(0.75, 0.55, -0.25, -1.0), thick(1.3, top=0.7), mat='curly', freq=1.25, base=2.5)])
+style('bedhead', 'Bedhead', [cap(line(0.42, 0.28, -0.3, -1.0), noisy(1.1, 1.5, top=0.5), mat='straight', streak=5, base=2.5)])
+style('afro', 'Afro', [cap(line(0.5, 0.35, -0.4, -1.05), thick(3.2, top=0.8), mat='curly', freq=0.7, base=2.6, inner=1.2)])
+style('tight_curls', 'Tight curls', [cap(line(0.48, 0.32, -0.3, -1.0), thick(1.3, top=0.7), mat='curly', freq=1.25, base=2.5)])
 style('man_bun', 'Man bun', [cap(BACKLINE, thick(0.6, top=0.3), mat='slick', base=2.3), ell((0, -5.4, -2.6), (2.0, 1.8, 1.9), mat='wound', base=2.6)])
 style('low_ponytail', 'Low ponytail', [cap(BACKLINE, thick(0.6, top=0.3), mat='slick', base=2.3),
                                         tube([(0, 0.6, -4.6), (0, 3.5, -5.6), (0, 8.0, -4.8)], [1.7, 1.55, 0.9], mat='straight', streak=6, base=2.6)])
-style('shoulder_length', 'Shoulder length', [cap(line(0.75, 0.42, -0.45, -1.0), thick(0.9, top=0.5, side=0.5), mat='straight', streak=6, part=0.0),
+style('shoulder_length', 'Shoulder length', [cap(line(0.48, 0.3, -0.45, -1.0), thick(0.9, top=0.5, side=0.5), mat='straight', streak=6, part=0.0),
                                               curtain(lambda psi: 6.6 + 0.6 * np.cos(psi), fz=0.6, ax=R + 0.9, widen=-0.4, mat='straight', streak=8)])
-style('long_wavy', 'Long and wavy', [cap(line(0.7, 0.4, -0.45, -1.0), thick(1.1, top=0.5, side=0.6), mat='wavy', streak=6, part=-1.2),
+style('long_wavy', 'Long and wavy', [cap(line(0.48, 0.3, -0.45, -1.0), thick(1.1, top=0.5, side=0.6), mat='wavy', streak=6, part=-1.2),
                                      curtain(lambda psi: 11.0 + 1.6 * np.abs(np.cos(psi / 2)) ** 0.5 * (np.abs(psi) > 1.6), fz=0.4, ax=R + 1.0, widen=-1.3, mat='wavy', streak=7)])
 style('mullet', 'Mullet', [cap(SHORT, thick(0.8, top=0.8, front=0.4), mat='straight', streak=9), curtain(lambda psi: 8.0 + 0.8 * np.cos(psi), y0=0.5, fz=-1.5, ax=R + 0.6, widen=-0.6, mat='straight', streak=9)])
 style('bob', 'Bob', [cap(line(0.55, 0.35, -0.45, -1.0), thick(1.1, top=0.4, side=0.7), mat='straight', streak=9, base=2.6), curtain(4.0, fz=1.6, ax=R + 1.4, mat='straight', streak=9, base=2.4)])
@@ -393,18 +416,25 @@ style('side_fringe', 'Side-swept fringe', [cap(line(0.42, 0.32, -0.25, -0.95, ti
 style('cornrows', 'Cornrows', [cap(BACKLINE, thick(0.6), mat='rows', rowW=1.5, base=2.4)])
 _dreads = [tube([(math.sin(a) * 4.1, -1.0, math.cos(a) * 4.1), (math.sin(a) * 5.0, 3.0, math.cos(a) * 5.0 - 0.3), (math.sin(a) * 5.2, 6.8 + (i % 3) * 0.7, math.cos(a) * 5.0 - 0.6)],
                 [0.85, 0.8, 0.7], mat='dread', base=2.3) for i, a in enumerate(np.linspace(math.radians(70), math.radians(290), 9))]
-style('dreadlocks', 'Dreadlocks', [cap(line(0.75, 0.5, -0.3, -1.0), thick(1.1, top=0.6), mat='ropes', ropes=13, base=2.4),
+style('dreadlocks', 'Dreadlocks', [cap(line(0.48, 0.32, -0.3, -1.0), thick(1.1, top=0.6), mat='ropes', ropes=13, base=2.4),
                                     curtain(lambda psi: 7.5 + 0.8 * np.cos(psi * 5), fz=0.3, ax=R + 1.2, widen=0.8, mat='ropes', ropes=13, base=2.4)])
-_braid = tube([(3.6, 0.8, -1.8), (4.8, 3.6, -0.2), (5.0, 7.0, 1.6), (4.8, 10.0, 2.0)], [1.25, 1.2, 1.1, 0.75], mat='braid', base=2.5)
-style('twin_braids', 'Twin braids', [cap(line(0.8, 0.55, -0.3, -1.0), thick(0.7, top=0.3), mat='straight', streak=7, part=0.0), _braid, mirror(_braid)])
+_BR = dict(over=-2.0)          # Zöpfe hängen seitlich am Arm: von vorn und hinten vor dem Sprite, im Profil der ferne dahinter
+_braid = [tube([(2.4, 2.0, -3.2), (4.6, 3.4, -1.4), (5.9, 5.8, -0.1), (6.1, 8.0, 0.1), (6.0, 11.2, 0.2)], [1.6, 1.75, 1.8, 1.7, 1.5], mat='braid', plait=1.5, base=2.7, edge=True, **_BR),
+          tube([(6.0, 11.2, 0.2), (6.0, 11.9, 0.2)], [1.3, 1.3], mat='stubble', base=1.3, amp=0.4, **_BR),                  # Haargummi
+          tube([(6.0, 11.9, 0.2), (6.0, 12.8, 0.2), (6.0, 13.9, 0.2)], [1.2, 1.45, 0.4], mat='straight', streak=9, base=2.6, **_BR)]   # Quaste
+style('twin_braids', 'Twin braids', [cap(line(0.5, 0.33, -0.3, -1.0), thick(0.7, top=0.3), mat='straight', streak=7, part=0.0, partback=True)]
+      + _braid + [mirror(b) for b in _braid])
 style('high_ponytail', 'High ponytail', [cap(BACKLINE, thick(0.6, top=0.3), mat='slick', base=2.3),
                                           tube([(0, -4.2, -2.6), (0, -5.0, -4.4), (0, -2.4, -6.0), (0, 2.5, -6.0), (0, 6.5, -5.2)], [1.3, 1.45, 1.35, 1.05, 0.6], mat='straight', streak=6, base=2.5)])
-style('flat_top', 'Flat top', [cap(SHORT, lambda el, psi, ux, uy, uz: np.where(uy < -0.45, np.clip((R + 2.2) / np.maximum(-uy, 0.3) - R, 0.5, 3.2), 0.5),
-                                    mat='straight', streak=14, base=2.4)])
+def _flat(el, psi, ux, uy, uz):
+    """Kasten: flache Platte oben (R + 1,5), senkrechte Wände an den Seiten (R + 0,8)"""
+    top = (R + 1.0) / np.maximum(-uy, 1e-3); wall = (R + 0.6) / np.maximum(np.sqrt(ux * ux + uz * uz), 1e-3)
+    return np.where(uy < -0.4, np.clip(np.minimum(top, wall) - R, 0.45, 3.0), 0.45)
+style('flat_top', 'Flat top', [cap(SHORT, _flat, mat='straight', streak=14, base=2.4)])
 style('wolf_cut', 'Wolf cut', [cap(line(0.45, 0.35, -0.45, -1.0), noisy(1.2, 1.0, freq=3.0, top=0.6), mat='straight', streak=6, base=2.5),
                                curtain(5.2, y0=0.5, fz=-0.6, ax=R + 0.9, mat='straight', streak=8, cut=lambda lx, ly, lz: ly < 4.0 + 1.6 * noise3(lx * 1.7, lz * 1.7, 0 * lx, 11))])
 _bun = ell((3.7, -4.7, -0.3), (2.0, 1.9, 1.9), mat='wound', base=2.6)
-style('space_buns', 'Space buns', [cap(line(0.8, 0.55, -0.3, -1.0), thick(0.65, top=0.3), mat='straight', streak=7, part=0.0), _bun, mirror(_bun)])
+style('space_buns', 'Space buns', [cap(line(0.5, 0.33, -0.3, -1.0), thick(0.65, top=0.3), mat='straight', streak=7, part=0.0), _bun, mirror(_bun)])
 
 if __name__ == '__main__':
     only = None
