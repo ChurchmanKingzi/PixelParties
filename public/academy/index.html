@@ -72965,6 +72965,11 @@ SMALL("hattie", { card: ["\"The crows dropped this. They're always bringing me t
 //   und der Kartenclub bei Dorrit (96-church.js, tut_session) folgen derselben Regel (Karte nur beim ersten Mal).
 //   Neue Einmal-Aufträge: 96-jobs_b.js (Sonderjobs), 96-jobs_c.js (Stadt, Präfix c_), 96-jobs_d.js (Hafen/Außenkarten, Präfix d_).
 //   „First come, first paid“ (Tavita): Zettel mit rush verschwinden ab Donnerstag manchmal (alle Abschnitte weg, deterministisch je Woche).
+//   VERFALL (Spielgestalter 7.12.2026: „Jobs sollten 3 Wochen halten und dann verfallen“): Ein Einmal-Zettel hängt LIFE = 21 Tage ab
+//   dem Tag, an dem er zum ersten Mal am Brett hing (S.jobs.p, gestempelt beim Kartenaufbau und beim Lesen des Bretts), danach ist er
+//   für immer weg. Ein abgerissener Abschnitt gilt ebenfalls 21 Tage ab dem Abreißen; ist der Auftrag schon angefangen (Stufe > 0),
+//   verfällt er nicht mehr. Ausgenommen: Schichten (eigene 7-Tage-Regel), rote Lesezettel, readScene/activeIf-Jobs, Jobs mit until
+//   oder noExpire: true. Pockets zeigt die Resttage; abgelaufene Abschnitte stehen dort unter „LAPSED“.
 //
 // API (andere Dateien dürfen Jobs ergänzen; Aufruf beim Laden):
 //   STORY.jobs.add({ id, color: "yellow"|"green"|"red", title, slip, by, place, hours, pay, cards: [Kartennamen], table: "JOB", give: [R.give-Einträge],
@@ -72981,7 +72986,8 @@ SMALL("hattie", { card: ["\"The crows dropped this. They're always bringing me t
 //     Farbe angegeben). steps/scene laufen beim Wählen; danach geht es zurück an die Zettelwand.
 //   Pockets-Reiter „Jobs“: window.PPJobs.html()/count() (Einhängung in trinkets-ui.js).
 //
-// ZUSTAND: S.jobs = { t: { id: Tag angenommen }, d: { id: Anzahl erledigt }, w: { id: Woche der letzten Erledigung }, st: { id: Stufe } }.
+// ZUSTAND: S.jobs = { t: { id: Tag angenommen }, d: { id: Anzahl erledigt }, w: { id: Woche der letzten Erledigung }, st: { id: Stufe },
+//   p: { id: Tag, an dem der Zettel zuerst aushing } } (VERFALL).
 // FLAGS: jb_seen (Brett einmal gelesen), job_<id>_read (rote Zettel, nur lesbar), job_umb_card (Karte zum Lampenöl-Zettel, s. unten).
 // GEGENSTÄNDE (sprites-items.js): Bell Tower Key, Mill Bearing, Bundle of Offcuts, Moth-Eaten Tailcoat, Post Parcels, Blue Deck Box.
 // DER GELBE ZETTEL AUS ARC 1 (57-arc1-rope.js, umb_slip „LAMP OIL & LENS“) hängt hier mit: am Brett als gelber Zettel (spielt
@@ -73007,9 +73013,10 @@ const J = STORY.jobs = Object.assign(prev, { DEF, ORDER, DOW, WK, IN, ON, AND, O
 J.board = prev.board || {}; J.board.extra = J.board.extra || [];
 
 // ── Zustand ──
-const RO = { t: {}, d: {}, w: {}, st: {} };
+const RO = { t: {}, d: {}, w: {}, st: {}, p: {} };
+const LIFE = 21;                                                        // VERFALL: drei Wochen
 const ro = (s) => (s && s.jobs) || RO;
-const rw = (s) => { s.jobs = s.jobs || {}; for (const k of ["t", "d", "w", "st"]) s.jobs[k] = s.jobs[k] || {}; return s.jobs; };
+const rw = (s) => { s.jobs = s.jobs || {}; for (const k of ["t", "d", "w", "st", "p"]) s.jobs[k] = s.jobs[k] || {}; return s.jobs; };
 J.n = (s, id) => (ro(s).d || {})[id] || 0;
 J.stage = (s, id) => (ro(s).st || {})[id] || 0;
 J.takenOn = (s, id) => (ro(s).t || {})[id];
@@ -73017,8 +73024,15 @@ J.active = (s, id) => {
   const j = DEF[id]; if (!j || !s) return false;
   if (j.activeIf) { try { return !!j.activeIf(s); } catch (e) { return false; } }
   const t = J.takenOn(s, id); if (t == null) return false;
-  return j.repeat ? s.day - t < 7 : true;                              // ein Abschnitt eines Wochen-Zettels gilt sieben Tage
+  if (j.repeat) return s.day - t < 7;                                  // ein Abschnitt eines Wochen-Zettels gilt sieben Tage
+  return !J.lapsed(s, id);
 };
+// VERFALL
+J.LIFE = LIFE;
+J.expires = (j) => !!j && !j.repeat && !j.read && !j.readScene && !j.activeIf && !j.until && !j.noExpire;
+J.lapsed = (s, id) => { const j = DEF[id], t = J.takenOn(s, id); return J.expires(j) && t != null && !J.stage(s, id) && s.day - t >= LIFE; };
+J.tabLeft = (s, id) => { const j = DEF[id], t = J.takenOn(s, id); return J.expires(j) && t != null && !J.stage(s, id) ? LIFE - (s.day - t) : null; };
+J.postedOn = (s, id) => (ro(s).p || {})[id];
 J.doneWeek = (s, id) => (ro(s).w || {})[id] === WK(s);
 J.isDone = (s, id) => { const j = DEF[id]; if (j && j.doneIf) { try { return !!j.doneIf(s); } catch (e) { return false; } } return J.n(s, id) > 0; };
 J.take = (s, id) => { const j = rw(s); j.t[id] = s.day; j.st[id] = 0; };
@@ -73060,10 +73074,17 @@ J.posted = (s, j) => {
   if (!okFn(j.up, s, true)) return false;
   if (j.read) return true;
   if (j.readScene) return true;                                          // fremde Szene (umb_slip): up entscheidet allein
-  if (J.active(s, j.id)) return false;                                   // Abschnitt schon in Rowans Tasche
+  if (J.takenOn(s, j.id) != null && (J.active(s, j.id) || J.lapsed(s, j.id))) return false;   // Abschnitt in der Tasche oder verfallen
   if (j.repeat) return !J.doneWeek(s, j.id) && !(j.limit && J.n(s, j.id) >= j.limit);
-  return !J.isDone(s, j.id);
+  if (J.isDone(s, j.id)) return false;
+  if (!J.expires(j)) return true;
+  const p = J.postedOn(s, j.id);                                         // VERFALL: erster Aushang wird gestempelt
+  if (p == null) { if (s.jobs || s === cur()) rw(s).p[j.id] = s.day; return true; }
+  return s.day - p < LIFE;
 };
+// Verfall stempeln, auch wenn Rowan das Brett nicht liest (einmal je Tag beim Kartenaufbau, siehe Stellen)
+let stampDay = -1;
+J.stamp = (s) => { if (!s || s.day < 2 || stampDay === s.day) return; stampDay = s.day; try { J.slips(s, "campus"); J.slips(s, "town"); } catch (e) { console.error("[Jobs] Stempeln warf:", e); } };
 J.gone = (s, j) => !!j.rush && DOW(s) >= 3 && hash(j.id + ":" + WK(s)) % 3 === 0;
 const onBoard = (j, where) => j.board === "both" || j.board === where;
 J.slips = (s, where) => ORDER.map(id => DEF[id]).filter(j => onBoard(j, where) && J.posted(s, j));
@@ -73152,6 +73173,7 @@ if (typeof window !== "undefined") {
   window.ppSpotProviders = window.ppSpotProviders || [];
   window.ppSpotProviders.push(() => {
     const s = cur(); if (!s || s.day < 2) return [];
+    J.stamp(s);
     const out = [];
     if (IN("08:00", "18:00")(s)) out.push({ id: "job_board:jobs_board", label: "The cork wall: this week's slips", map: "gate__2", tx: 8, ty: 3, lid: "job_board", action: { id: "jobs_board", scene: "jobs_board" } });
     if (IN("06:00", "22:00")(s)) out.push({ id: "market:jobs_town", label: "The town notice board", map: "market", tx: 31, ty: 22, lid: lidOk("w_market"), action: { id: "jobs_town", scene: "jobs_town" } });
@@ -73185,11 +73207,13 @@ window.PPJobs = {
     if (!act.length) h += '<div class="note">No job slips on you. The cork wall at the Job Board (by the Campus Store) and the town notice board on Market Square put up new ones every Monday.</div>';
     for (const j of act) {
       let st = ""; try { st = j.status ? j.status(s) : ""; } catch (e) {}
-      const t = J.takenOn(s, j.id), left = j.repeat && t != null ? 7 - (s.day - t) : null;
+      const t = J.takenOn(s, j.id), left = j.repeat && t != null ? 7 - (s.day - t) : J.tabLeft(s, j.id);
       h += '<div class="pk-det" style="display:block">' + chip(j.color) + '<b>' + (j.shift ? 'SHIFT · ' : '') + esc_(j.title) + '</b>' + (j.pay ? ' <span style="color:var(--gold)">· ' + j.pay + ' SC</span>' : '') +
         '<br>' + esc_(j.place) + ' · ' + esc_(j.hours) + (j.by ? '<br><span class="note">Posted by ' + esc_(nameOf(j.by)) + '</span>' : '') +
-        (st ? '<br><i>' + esc_(st) + '</i>' : '') + (left != null ? '<br><span class="note">This week\'s tab: ' + (left <= 1 ? 'last day' : left + ' days left') + '</span>' : '') + '</div>';
+        (st ? '<br><i>' + esc_(st) + '</i>' : '') + (left != null ? '<br><span class="note">' + (j.repeat ? 'This week\'s tab: ' : 'Tab good for: ') + (left <= 1 ? 'last day' : left + ' days left') + '</span>' : '') + '</div>';
     }
+    const lap = ORDER.map(id => DEF[id]).filter(j => J.lapsed(s, j.id) && !J.isDone(s, j.id));
+    if (lap.length) h += '<div class="hh">LAPSED</div><div class="note">Tabs older than three weeks. Whoever posted them found somebody else.</div>' + lap.map(j => '<div class="pk-row">' + chip(j.color) + '<span>' + esc_(j.title) + '</span></div>').join('');
     const done = ORDER.map(id => DEF[id]).filter(j => !j.read && J.n(s, j.id) > 0);
     if (done.length) h += '<div class="hh">DONE SO FAR</div>' + done.map(j => '<div class="pk-row"><span class="n">' + J.n(s, j.id) + '</span>' + chip(j.color) + '<span>' + (j.shift ? 'SHIFT · ' : '') + esc_(j.title) + '</span></div>').join('');
     return h;
