@@ -571,9 +571,22 @@
       if (mx || my) o.dir = dirOf(mx, my);
       if (o.x === tx && o.y === ty) { o.path.shift(); if (!o.path.length) { o.moving = false; if (o.endFace) setFace(o, o.endFace); } }
     }
+    // Schritte hörbar (Ton-Regel): ein leiser Schritt, sobald ein Fuß aufsetzt — im Laufzyklus 1-0-2-0 jedes zweite Bild
+    // (linker und rechter Fuß vor). Drinnen härter (Holz, Fliesen), draußen weicher, der rechte Fuß etwas tiefer, dazu ein
+    // Hauch Zufall, damit es nicht maschinell klingt. Figuren in Zwischensequenzen leiser und nur, solange sie im Bild sind.
+    function footstep(o, vol) {
+      if (!o.moving) { o.stepHeard = -1; return; }
+      const n = Math.floor(o.step || 0);
+      if (n === o.stepHeard) return;
+      o.stepHeard = n;
+      if (n & 1 || typeof sfx !== 'function') return;
+      try { sfx('footstep', vol, { rate: (A.inside ? 1.12 : 0.9) * (n & 2 ? 0.93 : 1) * (0.96 + Math.random() * 0.08) }); } catch (e) {}
+    }
     function cutTick() {
       for (const o of [cut.me, ...cut.actors.values()]) cutStepObj(o);
       P.x = cut.me.x; P.y = cut.me.y; P.face = cut.me.face; P.dir = cut.me.dir || 0; P.moving = !!cut.me.moving; P.step = cut.me.step || 0;
+      if (!cut.hurry) footstep(P, 0.16);           // im Schnelldurchlauf stumm
+      for (const o of cut.actors.values()) if (!cut.hurry && Math.abs(o.x - cam.x - VW / 2) < VW / 2 + 8 && Math.abs(o.y - cam.y - VH / 2) < VH / 2 + 16) footstep(o, 0.09); else o.stepHeard = -1;
       // Kamera: ganzzahlige Schritte, Tempo steigt an und fällt vor dem Ziel wieder ab
       const w = cutCamWant(cutCamPoint()), dx = w.x - cam.x, dy = w.y - cam.y, d = Math.hypot(dx, dy);
       if (cut.camSnap) { cam.x = w.x; cam.y = w.y; cut.camSnap = false; cut.camRun = 0; }
@@ -771,6 +784,7 @@
         if (dx && dy) { P.diag = P.dir; P.diagT = 0.12; } else if (P.diagT > 0) P.diagT -= dt; }
       else if (P.diagT > 0) { P.dir = P.diag; P.face = dirFace(P.dir, P.face); P.diagT = 0; }
       P.step = P.moving ? P.step + dt * (run ? 11 : 7) : 0;
+      footstep(P, run ? 0.2 : 0.16);
       if (P.moving && followers.length) { const l = trail[0]; if (!l || Math.abs(l[0] - P.x) + Math.abs(l[1] - P.y) >= 2) { trail.unshift([P.x, P.y]); if (trail.length > 40 + followers.length * 12) trail.pop(); } }
       const mw = A.w * T, mh = A.h * T;
       // Kamera aus der GERUNDETEN Spielerposition: so steht der Spieler pixelfest und die Welt scrollt in ganzen Pixeln (sonst springt

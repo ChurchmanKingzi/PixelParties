@@ -8,7 +8,8 @@ Liest  public/academy/assets/charsets/rowan.png        (Spielerfigur, graues T-S
 Schreibt public/academy/assets/clothes/<id>.png    (ein Layer je Stück: 8 Ansichten nebeneinander, sonst durchsichtig;
                                                     dazu body, tee_solo, academy_jacket)
          public/academy/assets/clothes/index.json  (Maße, Liste aller Layer im Ordner; die Laufzeit lädt nur, was gebraucht wird)
-Von Hand gezeichnete Stücke: <id>.png in derselben Größe (8 × 18 breit, 36 hoch) in den Ordner legen, Eintrag in CAT (clothes.js),
+Von Hand gezeichnete Stücke: <id>.png in derselben Größe (8 × 18 breit, 3 × 36 hoch: Stand, linker, rechter Fuß vor; in den
+Schritt-Zeilen 1 px tiefer) in den Ordner legen, Eintrag in CAT (clothes.js),
 dann  python3 academy/tools/clothes.py --index  (nimmt sie in index.json auf, ohne etwas neu zu erzeugen).
 
 Ansichten (Reihenfolge wie im Charset): 0 S, 1 SE, 2 E, 3 NE, 4 N, 5 NW, 6 W, 7 SW. Jede Ansicht ist eigens erzeugt.
@@ -515,6 +516,7 @@ def layer(id_):
             if d not in stand: stand[d] = RENDER[it['slot']](it, d)
             pix, dy = stand[d], BOB[ph]
         for (x, y), c in pix.items():
+            if dy and any(cls(im, k, x, y + dy) in SKIN and cls(im, d, x, y) not in SKIN for im in (base, jack)): continue   # schwingende Hand liegt vorn
             yy = y + dy + HEAD
             assert 0 <= x < FW and 0 <= yy < OH, (id_, k, x, y)
             im.putpixel((d * FW + x, ph * OH + yy), c)
