@@ -83,15 +83,17 @@ scene("day2_breakfast", {
     N("Rana sits at the far end of the bench with a folded sheet of notes beside her plate, and talks to it rather than to anyone else."),
     SAY("rana", "\"The board's at seven forty-five.\" She folds the sheet once more. \"Some of us want to see it before it sees us.\""),
     // Viktor ist schon draußen (g2: er schwänzt später auch die Orientation)
-    N("One place at the table stays empty. Mama has covered it with a plate, a tea towel and a fork laid on top, like a lid."),
+    // Zwei Plätze bleiben leer: Viktor (zugedeckter Teller) und Dmitri (Becher, er kommt noch)
+    N("Two places at the table stay empty. Mama has covered one of them with a plate, a tea towel and a fork laid on top, like a lid. On the other there is only a mug, turned upside down."),
     SAY("odalys", "\"Viktor Hale. Out before the sun, again. Up a mountain, I suppose.\""),
     SAY("nathan", "\"He said there's a path past the waterfall!\""),
     SAY("odalys", "\"There is a path past everything. He still eats.\""),
+    SAY("odalys", "She taps the upturned mug. \"And this one is Dmitri. He is coming. Dmitri is always coming.\""),
     // Dmitri kommt zu spät
-    AT("07:18"),
+    AT("07:20"),
     N("At twenty past seven the door opens, and Dmitri comes in sideways, still in his long black coat, eyes very nearly closed."),
     SAY("dmitri", "\"I've come to investigate the rumor.\""),
-    N("Mama pours him a coffee without looking up. He drinks half of it standing."),
+    N("Mama turns his mug over and fills it without looking up. He drinks half of it standing."),
     SAY("dmitri", "\"Confirmed. It's bright, and everyone's loud.\""),
     WITNESS(AT_TABLE.concat(["dmitri"]), "dmitri_x_no_mornings"),
     N("A mug slides along the table and stops at your elbow, handle turned your way. Baylee doesn't look up from his eggs."),
