@@ -123,7 +123,7 @@ const PAGE_CARDS = {
   coast: ["Deepsea Castle", "Dark Ocean", "Cottage at the Forest's Edge", "Stinky Stables"],
   heights: ["Skulltop Castle", "Spatial Crevice", "Pangaia, the Dino Domain"],
   falls: ["Tree of Golden Apples", "Crystal Well", "Paraseed Greenhouse"],
-  ridge: ["The Cosmic Depths", "Pyramid of Schemers", "Ritual Chamber", "Temple of Sacrifice"],
+  ridge: ["Graveyard of Limited Power", "Pyramid of Schemers", "Ritual Chamber", "Temple of Sacrifice"],
   caldera: ["Tearing Mountain", "The Bonegrinder", "Doom Clock"],
   north: ["The Golden Gate", "Bottomless Sand Hole", "Slippery Ice"],
 };
