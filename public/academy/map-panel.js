@@ -458,7 +458,6 @@ var PaMap = (() => {
   // ui.z = { vk, lvl, cx, cy } (Mitte in Karteneinheiten). Der gezoomte Ausschnitt ist eine eigene, neu gerechnete Ansicht (kein
   // Hochskalieren: die Insel wird in feinerem Raster gezeichnet), Schlüssel „<ansicht>@<stufe>@<x>@<y>“; höchstens 12 im Speicher.
   const ZMAX = 4;
-  const zMeters = (lbl, f) => { const m = parseFloat(lbl) * (/km/.test(lbl) ? 1000 : 1) / f; return m >= 1000 ? +(m / 1000).toFixed(1) + " km" : Math.round(m) + " m"; };
   const zView = (vk) => {
     const z = ui.z; if (!z || z.vk !== vk || z.lvl <= 1) return vk;
     const B = VIEWS[vk], [bx, by, bs] = B.r, s = bs / z.lvl, sh = s * ASPECT, bh = bs * ASPECT;
@@ -468,7 +467,10 @@ var PaMap = (() => {
     if (!VIEWS[k]) {
       const zk = Object.keys(VIEWS).filter((n) => n.indexOf("@") > 0);
       if (zk.length >= 12) for (const n of zk.slice(0, zk.length - 11)) { delete VIEWS[n]; for (const c of [...cache.keys()]) if (c.startsWith(n + ":")) cache.delete(c); }
-      VIEWS[k] = Object.assign({}, B, { r: [x, y, s], scale: [B.scale[0] / z.lvl * (z.lvl >= 3 ? 2 : 1), zMeters(B.scale[1], z.lvl / (z.lvl >= 3 ? 2 : 1))] });
+      // Maßstab: glatter Wert (50, 100, 200, 250, 500 m, 1 km …) nahe der halben Bildbreite des alten Balkens
+      const bm = parseFloat(B.scale[1]) * (/km/.test(B.scale[1]) ? 1000 : 1), want = bm / z.lvl * 1.5;
+      const m = [50, 100, 200, 250, 500, 1000, 2000].reduce((a, c) => (Math.abs(c - want) < Math.abs(a - want) ? c : a));
+      VIEWS[k] = Object.assign({}, B, { r: [x, y, s], scale: [B.scale[0] * m / bm, m >= 1000 ? m / 1000 + " km" : m + " m"] });
     }
     return k;
   };
