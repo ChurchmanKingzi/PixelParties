@@ -30,6 +30,7 @@ from PIL import Image
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 CS = os.path.join(ROOT, 'public', 'academy', 'assets', 'charsets')
 N, PH = 8, 3
+TOP = 1                                                     # leere Zeile über jeder Figur im Laufblatt
 FACE = [(0, 1), (1, 1), (1, 0), (1, -1), (0, -1), (-1, -1), (-1, 0), (-1, 1)]
 SKIP = {'rowan', 'rowan_jacket', 'rowan_walk'}            # Rowan: rowan_walk.py
 
@@ -171,7 +172,8 @@ def shade_map(cols, nb=None):
         if l < 45: m[c] = c; continue
         lo_ = 0.6 if gray(c) else 0.55                       # eine Stufe tiefer; bei Grau nie bis zur Umrissfarbe (Gideon)
         darker = [k for k in cols if l * lo_ <= lum(k) < l - 6 and (nb is None or (c, k) in nb)]
-        same = [k for k in darker if gray(k)] if gray(c) else [k for k in darker if not gray(k) and dh(c, k) < 0.07]
+        same = [k for k in darker if gray(k)] if gray(c) else [k for k in darker if not gray(k) and dh(c, k) < 0.07
+                                                                     and abs(hsv[c][1] - hsv[k][1]) < 0.3]   # Haut wird nicht Sandale
         m[c] = max(same, key=lum) if same else c
     return m
 
@@ -206,10 +208,17 @@ def step(px, d, left_first, legs, fw, fh, ax, shade=None, prop=None, nearfoot=No
         # des nahen, setzt an seiner eigenen Stelle an (off px dahinter) und schert gegengleich. Ohne erkennbare Trennung
         # (ein Beinblock, Robe) ist der ganze Block das nahe Bein, das ferne beginnt deckungsgleich.
         legs_all = {**A, **B}
+        far_own = None
         L = max(1, ybot - hip); amp = 2 if L >= 3 or skirt else 1
         up = list(range(hip, hip + max(1, (L + 1) // 2)))       # Oberschenkel (über dem Schuh)
         nshoe = max(1, min(3, round(L * 0.4)))                   # Schuh: die untersten Zeilen bewegen sich als Ganzes
         ytop_shoe = ybot - nshoe + 1
+        def front(y):
+            r = [x * fx for (x, yy) in legs_all if yy == y]
+            return max(r) if r else None
+        while ytop_shoe - 1 > hip and ybot - ytop_shoe < 3 and front(ytop_shoe - 1) is not None and front(ytop_shoe - 2) is not None \
+                and front(ytop_shoe - 1) > front(ytop_shoe - 2):
+            ytop_shoe -= 1                                       # die Schuhspitze ragt höher hinauf: sie gehört zum Schuh (Willas)
         xs = [x for x, y in legs_all if y in up] or [x for x, y in legs_all]
         x0, x1 = min(xs), max(xs)
         need = len(up) - (1 if len(up) >= 3 else 0)              # eine Zeile darf abweichen (Schritt der Hose)
@@ -222,10 +231,16 @@ def step(px, d, left_first, legs, fw, fh, ax, shade=None, prop=None, nearfoot=No
             behind = {p: c for p, c in legs_all.items() if (p[0] - seam2) * fx <= 0}
             def bright(L_): v = [lum(c) for (x, y), c in L_.items() if y in up and lum(c) >= 45]; return sum(v) / len(v) if v else 0
             wid = lambda L_: len({x for x, y in L_ if y in up})
-            if bright(behind) > bright(near) + 15 and wid(behind) >= wid(near) + 2:
+            if bright(behind) > bright(near) + 10 and wid(behind) >= wid(near) + 1:
                 near = behind; off = (x1 if fx > 0 else x0) - seam2
             nw = len({x for x, y in near if y in up})
             if not (1 <= abs(off) <= 3 and nw >= 3 and (L >= 3 or skirt)): seam2 = None   # keine glaubhafte Trennung (Saum, Requisit)
+            else:
+                # Ist das ferne Bein im Stand ganz zu sehen (mindestens 2 helle Spalten), läuft es selbst – als Kopie des nahen
+                # wären dünne Beine verknotet (Spielgestalter zu Fiona); nur ein Streifen (Abel) wird zur Kopie des nahen
+                far_o = {p: c for p, c in legs_all.items() if (p[0] - seam2) * fx * (1 if near is not behind else -1) <= 0}
+                fcols = {x for (x, y), c in far_o.items() if y in up and lum(c) >= 60 and not dark(px, x, y)}
+                if len(fcols) >= 2: far_own = {(x - off, y): c for (x, y), c in far_o.items()}
         lw = [len({x for x, yy in legs_all if yy == y}) for y in range(hip, ytop_shoe)]
         if seam2 is None and L >= 3 and x1 - x0 + 1 >= 5 and lw and min(lw) >= 5:
             # ein breiter Block ohne innere Trennung (beide Beine decken sich): wie bei Abel gelten die hinteren 2 Spalten als
@@ -247,11 +262,12 @@ def step(px, d, left_first, legs, fw, fh, ax, shade=None, prop=None, nearfoot=No
         near_fwd = left_first == (fx < 0)                        # linke Seite der Figur: beim Blick nach Osten fern
         sn = 1 if near_fwd else -1
         hidden = L if skirt else 0                                # verdeckte Beinzeilen unter dem Saum
-        if skirt and L >= 2:
+        if skirt and L >= 2 and min(y for x, y in rest) > 0:      # oben ist Platz im Bild (sonst ragte Thandi hinaus)
             # Unter einem Rock würde der sinkende Saum die ohnehin kurzen Beine zudecken (ein Hautstreifen bliebe): der Körper
             # wippt hier nach oben, die Beine reichen eine Zeile weiter unter den Saum
             sink = -1
             near = {**{(x, y - 1): c for (x, y), c in near.items() if y == hip}, **near}
+            if far_own: far_own = {**{(x, y - 1): c for (x, y), c in far_own.items() if y == hip}, **far_own}
         def sheared(Lg, top, bottom, dark_):
             """oben (Hüfte) um top versetzt, der Fuß um bottom, dazwischen gleichmäßig gestuft: von Zeile zu Zeile höchstens
             1 px (sonst reißt die Kontur), der Schuh als Ganzes; unter einem Saum liegt die Hüfte verdeckt darüber"""
@@ -270,9 +286,20 @@ def step(px, d, left_first, legs, fw, fh, ax, shade=None, prop=None, nearfoot=No
         # amp hinter seinen eigenen Stand (off) – so ist es in beiden Schrittbildern zu sehen
         far_bottom = fx * amp if sn < 0 else (off - fx * amp if off * fx <= 0 else -fx * amp)
         far_top = 0 if (sn > 0 and off * fx > 0) else off                 # liegt das ferne vorn, kreuzte es beim Zurückgehen das nahe
-        paint(out, sheared(near, far_top, far_bottom, True), 0, 0, fh, fw)  # fern, dunkler
+        if (far_own or skirt) and far_bottom * off < 0: far_top = 0       # dünne Beine: nicht zum X kreuzen (Spielgestalter zu Fiona)
+        farS = sheared(far_own or near, far_top, far_bottom, True)
         near_bottom = fx * amp if sn > 0 else -fx * (amp + 1)     # zurück 1 px weiter (Spielgestalter zu Abel)
-        paint(out, sheared(near, 0, near_bottom, False), 0, 0, fh, fw)      # nah
+        nearS = sheared(near, 0, near_bottom, False)
+        if skirt:
+            # kurze Beine unter dem Rock: wo das ferne Bein ohne Kontrast an das nahe stößt, bleibt eine Spalte frei – sonst
+            # verschmelzen beide zu einer breiten Hautfläche (Spielgestalter zu Anni, Hana, Isolde)
+            for (x, y), c in list(farS.items()):
+                if (x, y) in nearS: continue
+                for ex in (-1, 1):
+                    q = nearS.get((x + ex, y))
+                    if q is not None and abs(lum(q) - lum(c)) < 40 and lum(c) >= 45: farS.pop((x, y)); break
+        paint(out, farS, 0, 0, fh, fw)                                      # fern, dunkler
+        paint(out, nearS, 0, 0, fh, fw)                                     # nah
         paint(out, rest, 0, sink, fh, fw)
         return {p: c for p, c in out.items() if 0 <= p[0] < fw and 0 <= p[1] < fh}
     # vorn/hinten/schräg: welches Bild-Bein ist das linke der Figur?
@@ -324,7 +351,7 @@ def bend(leg, dx, dy):
 def stride_frames(px, d, spec, fw, fh):
     """→ (links vor, rechts vor, Mittelbild) für eine Figur mit Gehpose im Original"""
     hexc = lambda c: '#%02x%02x%02x' % c[:3]
-    legpx = {p: c for p, c in px.items() if p[1] >= spec['hip'] and hexc(c) in spec['legs']}
+    legpx = {p: c for p, c in px.items() if p[1] >= spec['hip'] + TOP and hexc(c) in spec['legs']}
     rest = {p: c for p, c in px.items() if p not in legpx}
     ybot = max(y for x, y in legpx)
     xs = sorted({x for x, y in legpx if y >= ybot - 3})          # Lücke zwischen den Unterschenkeln
@@ -370,7 +397,9 @@ def stride_frames(px, d, spec, fw, fh):
 def build(name):
     j = json.load(open(os.path.join(CS, name + '.json'), encoding='utf-8'))
     fw = j['frameWidth']; im = Image.open(os.path.join(CS, j['sheet'])).convert('RGBA'); fh = im.height
-    fr = frames(im, fw)
+    # Laufblatt 1 px höher als das Original (leere Zeile oben): unter Röcken wippt der Körper nach oben, ohne oben aus dem Bild
+    # zu ragen (Spielgestalter zu Thandi). Die Engine zeichnet Figuren unten verankert (drawFigure: wy − h + 1).
+    fr = [{(x, y + TOP): c for (x, y), c in f.items()} for f in frames(im, fw)]; fh += TOP
     ax = int(j.get('axisX', fw / 2))
     ys = [y for x, y in fr[0]]
     cap = max(2, round((max(ys) - min(ys) + 1) * 0.28))       # Beine höchstens gut ein Viertel der Figur
