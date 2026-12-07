@@ -24,7 +24,7 @@ Ein Schritt-Bild (Kontaktpose) entsteht so:
   * Getragenes zwischen den Beinen (PROP, z. B. Georgies Drache) bleibt samt Umriss beim Oberkörper.
 Alles bleibt pixelgenau aus den Originalfarben (keine neuen Farben, Palette unberührt).
 """
-import json, os, sys
+import colorsys, json, os, sys
 from PIL import Image
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
@@ -46,15 +46,33 @@ LEGS = {
     'victoria': 1, 'viktor': 3, 'willas': 5, 'zeynep': 8,
 }
 
+# Von der Seite (E/W) eigene Beinlänge: sichtbare Beinzeilen unter Rock, Mantel oder Hemd bis zur Fußzeile (Spielgestalter
+# 7.12.2026: bei Bex, Camille, Eloise … „bewegen sich die Beine gar nicht, sondern nur ihre Füße“ – die Hüfte lag zu tief).
+SIDE_LEGS = {
+    'anni': 3, 'ashton': 6, 'baylee': 3, 'bex': 3, 'camille': 4, 'cati': 3, 'eberhart': 5, 'eloise': 4, 'fiona': 3,
+    'hana': 3, 'hedda': 2, 'imara': 2, 'inya': 4, 'isolde': 5, 'jessica': 4, 'junho': 7, 'leona': 2, 'lilia': 3,
+    'livvie': 2, 'marit': 3, 'mikoto': 7, 'noor': 2, 'pippa': 1, 'rafa': 7, 'rana': 2, 'sammy': 4, 'saoirse': 2,
+    'sunny': 2, 'thandi': 2, 'vicar': 3, 'victoria': 2,
+}
+# Beine, die unter einem Rock, Kleid, Mantel oder einer Robe hervorkommen: die Hüfte liegt verdeckt darüber, also schwingt
+# schon die oberste sichtbare Beinzeile mit (sonst bewegten sich nur die Füße)
+SKIRT = {
+    'anni', 'baylee', 'bex', 'branden', 'camille', 'cati', 'eloise', 'fiona', 'georgie', 'hana', 'hedda', 'imara', 'inya',
+    'isolde', 'jessica', 'leona', 'lilia', 'livvie', 'marit', 'nathan', 'noor', 'pippa', 'rana', 'saoirse', 'sunny',
+    'teobalt', 'thandi', 'vicar', 'victoria',
+}
+
 lum = lambda c: 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
 
 # Getragenes, das bis zwischen die Beine reicht, aber nicht mitläuft (Spielgestalter: „Georgies Drache sollte keine
 # Laufanimation haben, sie trägt ihn nur“): Farbtest je Figur; solche Pixel und ihr dunkler Umriss bleiben beim Körper.
 PROP = {
     'georgie': lambda c: (c[1] > c[0] + 40 and c[1] > c[2] + 30) or sum(c[:3]) > 600,   # grünes Plüschtier mit weißem Bauch
-    'inya': (lambda c: c[:3] in ((0xfb, 0xf4, 0xe6), (0xe8, 0x7a, 0xa0)), False),      # Blüten zu ihren Füßen (ohne Umriss)
+    'inya': (lambda c: c[:3] in ((0xfb, 0xf4, 0xe6), (0xe8, 0x7a, 0xa0)), 0),          # Blüten zu ihren Füßen (ohne Umriss)
+    # Enden der Decke hängen VOR den Beinen (Spielgestalter: „sollten nicht teilweise verdeckt werden“), samt braunem Rand
+    'dmitri': (lambda c: c[:3] in ((0xa0, 0x8a, 0x68), (0xcd, 0xbb, 0x96), (0xe6, 0xe6, 0xe6)), 65),
 }
-# Was am nahen Fuß hängt und von der Seite hinter der Trennspalte liegt, aber mit ihm schwingt (Eds Sporen an der Ferse)
+# Was am Fuß hängt und von der Seite hinter der Trennspalte liegt, aber mit ihm schwingt (Eds Sporen an der Ferse, an beiden Füßen)
 NEARFOOT = {
     'ed': lambda c: c[:3] in ((0xb3, 0xb3, 0xb3), (0x9f, 0x9f, 0x9f)),
 }
@@ -117,13 +135,13 @@ def find_legs(px, ax, cap):
 def split(px, seam, hip, ybot, ax, prop=None):
     """Beinpixel (über der Breite der Füße, unterhalb der Hüfte) → (links von der Naht, rechts), Rest"""
     keep = set()
-    outline = True
+    outline = 60                                             # Umriss: Nachbarn dunkler als das
     if isinstance(prop, tuple): prop, outline = prop
     if prop:                                                 # Getragenes samt dunklem Umriss gehört zum Oberkörper
         keep = {p for p, c in px.items() if prop(c)}
     if prop and outline:
         keep |= {(x + dx, y + dy) for x, y in keep for dx in (-1, 0, 1) for dy in (-1, 0, 1)
-                 if (x + dx, y + dy) in px and lum(px[(x + dx, y + dy)]) < 60}
+                 if (x + dx, y + dy) in px and lum(px[(x + dx, y + dy)]) < outline}
     feet = [x for x in body_feet({p: c for p, c in px.items() if p not in keep}, ax)[1]] or [seam]
     x0, x1 = min(feet) - 1, max(feet) + 1
     A, B, rest = {}, {}, {}
@@ -139,15 +157,40 @@ def paint(dst, src, dx=0, dy=0, fh=99, fw=99):
     for (x, y), c in src.items():
         if 0 <= x + dx < fw and 0 <= y + dy < fh: dst[(x + dx, y + dy)] = c
 
-def shade_map(cols):
-    """je Farbe eine dunklere aus den eigenen Farben der Figur (fernes Bein von der Seite), keine neuen Farben"""
+def shade_map(cols, nb=None):
+    """je Farbe die nächstdunklere derselben Farbtreppe aus den eigenen Farben der Figur (fernes Bein von der Seite): Haut
+    bleibt Haut, Grau bleibt Grau (Spielgestalter: Annis Beine bekamen rote Konturen, Ashtons graue Hose Lila); keine
+    neuen Farben. Umrissfarben bleiben, wie sie sind. nb: Farbpaare, die an der Figur nebeneinander liegen – eine Stufe
+    derselben Treppe grenzt an ihre Nachbarstufe (so wird ein brauner Schuh nicht zum roten Schal)."""
+    hsv = {c: colorsys.rgb_to_hsv(*(v / 255 for v in c[:3])) for c in cols}
+    def gray(c): return hsv[c][1] < 0.15 or hsv[c][2] < 0.12
+    def dh(a, b): d = abs(hsv[a][0] - hsv[b][0]); return min(d, 1 - d)
     m = {}
     for c in cols:
-        t = tuple(v * 0.72 for v in c[:3]); cand = [k for k in cols if lum(k) < lum(c) - 6]
-        m[c] = min(cand, key=lambda k: sum((a - b) ** 2 for a, b in zip(k[:3], t))) if cand else c
+        l = lum(c)
+        if l < 45: m[c] = c; continue
+        lo_ = 0.6 if gray(c) else 0.55                       # eine Stufe tiefer; bei Grau nie bis zur Umrissfarbe (Gideon)
+        darker = [k for k in cols if l * lo_ <= lum(k) < l - 6 and (nb is None or (c, k) in nb)]
+        same = [k for k in darker if gray(k)] if gray(c) else [k for k in darker if not gray(k) and dh(c, k) < 0.07]
+        m[c] = max(same, key=lum) if same else c
     return m
 
-def step(px, d, left_first, legs, fw, fh, ax, shade=None, prop=None, nearfoot=None):
+def outline_back(o, fx):
+    """Schnittkante eines Beins nachziehen: hat die Vorderkante einer Zeile einen Umriss (dunkler als das Pixel dahinter),
+    bekommt die Hinterkante dieselbe Umrissfarbe (Spielgestalter: fehlende Konturen an Innenseiten und Fersen)"""
+    rows = {}
+    for (x, y) in o: rows.setdefault(y, []).append(x)
+    def edge(p, inner):
+        if inner not in o: return True
+        return lum(o[p]) < 45 or lum(o[p]) < lum(o[inner]) - 25
+    for y, xs in rows.items():
+        if len(xs) < 3: continue
+        f, b = (max(xs), min(xs)) if fx > 0 else (min(xs), max(xs))
+        if (b + fx, y) not in o: continue                    # abgesetztes Teil (Sporn)
+        if edge((f, y), (f - fx, y)) and o[(b, y)] != o[(f, y)] and lum(o[(b, y)]) > lum(o[(f, y)]) + 12: o[(b, y)] = o[(f, y)]
+    return o
+
+def step(px, d, left_first, legs, fw, fh, ax, shade=None, prop=None, nearfoot=None, skirt=False):
     if not legs: return dict(px)
     seam, hip, ybot = legs
     fx, fy = FACE[d]
@@ -163,48 +206,71 @@ def step(px, d, left_first, legs, fw, fh, ax, shade=None, prop=None, nearfoot=No
         # des nahen, setzt an seiner eigenen Stelle an (off px dahinter) und schert gegengleich. Ohne erkennbare Trennung
         # (ein Beinblock, Robe) ist der ganze Block das nahe Bein, das ferne beginnt deckungsgleich.
         legs_all = {**A, **B}
-        L = max(1, ybot - hip); amp = 2 if L >= 5 else 1
+        L = max(1, ybot - hip); amp = 2 if L >= 3 or skirt else 1
         up = list(range(hip, hip + max(1, (L + 1) // 2)))       # Oberschenkel (über dem Schuh)
         nshoe = max(1, min(3, round(L * 0.4)))                   # Schuh: die untersten Zeilen bewegen sich als Ganzes
         ytop_shoe = ybot - nshoe + 1
         xs = [x for x, y in legs_all if y in up] or [x for x, y in legs_all]
         x0, x1 = min(xs), max(xs)
-        cand = [x for x in range(x0 + 1, x1) if all((x, y) in legs_all and dark(px, x, y) for y in up)]
+        need = len(up) - (1 if len(up) >= 3 else 0)              # eine Zeile darf abweichen (Schritt der Hose)
+        cand = [x for x in range(x0 + 1, x1) if sum((x, y) in legs_all and dark(px, x, y) for y in up) >= need]
         seam2 = min(cand, key=lambda x: abs(x - (x0 + x1) / 2)) if cand else None
         if seam2 is not None:
             near = {p: c for p, c in legs_all.items() if (p[0] - seam2) * fx >= 0}
-            if nearfoot: near.update({p: c for p, c in legs_all.items() if nearfoot(c)})
             off = (x0 if fx > 0 else x1) - seam2                     # fernes Bein: so weit hinter dem nahen
+            # Ist das Bein hinter der Trennspalte deutlich breiter und heller, ist es das nahe (Gideon); das ferne liegt dann davor
+            behind = {p: c for p, c in legs_all.items() if (p[0] - seam2) * fx <= 0}
+            def bright(L_): v = [lum(c) for (x, y), c in L_.items() if y in up and lum(c) >= 45]; return sum(v) / len(v) if v else 0
+            wid = lambda L_: len({x for x, y in L_ if y in up})
+            if bright(behind) > bright(near) + 15 and wid(behind) >= wid(near) + 2:
+                near = behind; off = (x1 if fx > 0 else x0) - seam2
             nw = len({x for x, y in near if y in up})
-            if not (1 <= abs(off) <= 3 and nw >= 3 and L >= 3): seam2 = None   # keine glaubhafte Trennung (Saum, Requisit)
-        if seam2 is None and L >= 3 and x1 - x0 + 1 >= 5:
+            if not (1 <= abs(off) <= 3 and nw >= 3 and (L >= 3 or skirt)): seam2 = None   # keine glaubhafte Trennung (Saum, Requisit)
+        lw = [len({x for x, yy in legs_all if yy == y}) for y in range(hip, ytop_shoe)]
+        if seam2 is None and L >= 3 and x1 - x0 + 1 >= 5 and lw and min(lw) >= 5:
             # ein breiter Block ohne innere Trennung (beide Beine decken sich): wie bei Abel gelten die hinteren 2 Spalten als
             # Streifen des fernen Beins; die neue Hinterkante des nahen bekommt zeilenweise die Umrissfarbe der Blockkante
             back = x0 if fx > 0 else x1
             seam2 = back + 2 * fx; off = back - seam2
             near = {p: c for p, c in legs_all.items() if (p[0] - seam2) * fx >= 0}
-            if nearfoot: near.update({p: c for p, c in legs_all.items() if nearfoot(c)})
             for (x, y) in list(near):
                 if x == seam2 and y < ytop_shoe and (back, y) in legs_all: near[(x, y)] = legs_all[(back, y)]
         elif seam2 is None:
             near, off = legs_all, 0
+        spur = {}
+        if nearfoot:                                             # Anhängsel an der Ferse (Sporn): später an jeden Schuh
+            spur = {p: c for p, c in legs_all.items() if nearfoot(c)}
+            near = {p: c for p, c in near.items() if not nearfoot(c)}
+            sx_ = [x for (x, y) in legs_all if y >= ytop_shoe and (x, y) not in spur]
+            spur_back = min(sx_) if fx > 0 else max(sx_)
         if os.environ.get('WALK_DEBUG') and left_first: print('  Seite', d, 'Beine', hip, '-', ybot, 'Trennspalte', seam2, 'fern um', off)
         near_fwd = left_first == (fx < 0)                        # linke Seite der Figur: beim Blick nach Osten fern
         sn = 1 if near_fwd else -1
+        hidden = L if skirt else 0                                # verdeckte Beinzeilen unter dem Saum
+        if skirt and L >= 2:
+            # Unter einem Rock würde der sinkende Saum die ohnehin kurzen Beine zudecken (ein Hautstreifen bliebe): der Körper
+            # wippt hier nach oben, die Beine reichen eine Zeile weiter unter den Saum
+            sink = -1
+            near = {**{(x, y - 1): c for (x, y), c in near.items() if y == hip}, **near}
         def sheared(Lg, top, bottom, dark_):
             """oben (Hüfte) um top versetzt, der Fuß um bottom, dazwischen gleichmäßig gestuft: von Zeile zu Zeile höchstens
-            1 px (sonst reißt die Kontur), der Schuh als Ganzes"""
-            k = max(1, ytop_shoe - hip)
+            1 px (sonst reißt die Kontur), der Schuh als Ganzes; unter einem Saum liegt die Hüfte verdeckt darüber"""
+            k = max(1, ytop_shoe - hip + hidden)
             o = {}
             for (x, y), c in Lg.items():
-                i = min(k, max(0, y - hip))
+                i = min(k, max(0, y - hip + hidden))
                 o[(x + top + round((bottom - top) * i / k), y)] = shade.get(c, c) if dark_ and shade else c
+            o = outline_back(o, fx)
+            if spur:
+                sx_ = [x for (x, y) in o if y >= ytop_shoe]
+                d_ = (min(sx_) if fx > 0 else max(sx_)) - spur_back
+                for (x, y), c in spur.items(): o.setdefault((x + d_, y), shade.get(c, c) if dark_ and shade else c)
             return o
         # Fußziele: nah amp vor bzw. amp + 1 hinter seinen Stand; fern gegengleich: nach vorn bis amp vor den Stand des nahen Beins, nach hinten
         # amp hinter seinen eigenen Stand (off) – so ist es in beiden Schrittbildern zu sehen
-        far_bottom = fx * amp if sn < 0 else off - fx * amp
-        farleg = {p: c for p, c in near.items() if not (nearfoot and nearfoot(c))}   # Sporen nur am nahen Fuß
-        paint(out, sheared(farleg, off, far_bottom, True), 0, 0, fh, fw)      # fern, dunkler
+        far_bottom = fx * amp if sn < 0 else (off - fx * amp if off * fx <= 0 else -fx * amp)
+        far_top = 0 if (sn > 0 and off * fx > 0) else off                 # liegt das ferne vorn, kreuzte es beim Zurückgehen das nahe
+        paint(out, sheared(near, far_top, far_bottom, True), 0, 0, fh, fw)  # fern, dunkler
         near_bottom = fx * amp if sn > 0 else -fx * (amp + 1)     # zurück 1 px weiter (Spielgestalter zu Abel)
         paint(out, sheared(near, 0, near_bottom, False), 0, 0, fh, fw)      # nah
         paint(out, rest, 0, sink, fh, fw)
@@ -313,7 +379,11 @@ def build(name):
     out = Image.new('RGBA', (fw * N, fh * (4 if spec else PH)), (0, 0, 0, 0))
     info = {}
     leg_h = LEGS.get(name) or ((legs0[2] - legs0[1]) if legs0 else cap)   # Beinlänge (Vorderansicht), gilt für alle Ansichten
-    shade = shade_map({c for f in fr for c in f.values()})
+    # Farbtreppe des fernen Beins nur aus den Farben unten an der Figur (Beine, Schuhe, Saum): sonst würde Haut zu Orange
+    lo = max(3, SIDE_LEGS.get(name, leg_h), leg_h) + 2
+    low = [{p: c for p, c in f.items() if p[1] >= max(yy for _, yy in f) - lo} for f in fr if f]
+    nb = {(c, L_[(x + dx, y + dy)]) for L_ in low for (x, y), c in L_.items() for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)) if (x + dx, y + dy) in L_}
+    shade = shade_map({c for L_ in low for c in L_.values()}, nb)
     prop = PROP.get(name)
     for d in range(N):
         px = fr[d]
@@ -322,7 +392,8 @@ def build(name):
         if legs: legs = (legs[0], legs[2] - leg_h, legs[2])    # Hüfte überall auf derselben Höhe
         elif px:                                             # Seite, oder keine Naht gefunden: Naht in der Mitte der Füße
             ybot, xs = body_feet(px, ax)
-            legs = (int(round((min(xs) + max(xs)) / 2)), ybot - leg_h, ybot)
+            lh = SIDE_LEGS.get(name, leg_h) if not fy else leg_h
+            legs = (int(round((min(xs) + max(xs)) / 2)), ybot - lh, ybot)
         info[d] = legs
         if spec:
             for ph, fr_ in zip((1, 2, 3), stride_frames(px, d, spec, fw, fh)):
@@ -330,7 +401,7 @@ def build(name):
             for (x, y), c in px.items(): out.putpixel((d * fw + x, y), c)
             continue
         for ph, lf in ((1, True), (2, False)):
-            for (x, y), c in step(px, d, lf, legs, fw, fh, ax, shade, prop, NEARFOOT.get(name)).items(): out.putpixel((d * fw + x, ph * fh + y), c)
+            for (x, y), c in step(px, d, lf, legs, fw, fh, ax, shade, prop, NEARFOOT.get(name), name in SKIRT).items(): out.putpixel((d * fw + x, ph * fh + y), c)
         for (x, y), c in px.items(): out.putpixel((d * fw + x, y), c)
     out.save(os.path.join(CS, name + '_walk.png'))
     return {'w': fw, 'h': fh, 'rows': 4 if spec else PH, 'leg': leg_h, 'legs': {str(d): (list(v) if v else None) for d, v in info.items()}}
