@@ -22,6 +22,7 @@
  "slots": [
   "hair",
   "top",
+  "bag",
   "neck",
   "face",
   "head"
@@ -35,6 +36,13 @@
  "layers": [
   "academy_jacket",
   "aurele_scarf",
+  "bag_backpack",
+  "bag_canvas_messenger",
+  "bag_courier_bag",
+  "bag_deck_pouch",
+  "bag_default",
+  "bag_fanny_pack",
+  "bag_tote_bag",
   "beanie",
   "body",
   "breton_shirt",
@@ -90,6 +98,13 @@
  "gen": [
   "academy_jacket",
   "aurele_scarf",
+  "bag_backpack",
+  "bag_canvas_messenger",
+  "bag_courier_bag",
+  "bag_deck_pouch",
+  "bag_default",
+  "bag_fanny_pack",
+  "bag_tote_bag",
   "beanie",
   "body",
   "breton_shirt",
@@ -2272,5 +2287,5 @@
    ]
   }
  },
- "note": "Ein Layer je Datei <id>.png: 8 Ansichten (S SE E NE N NW W SW) à frameWidth×frameHeight nebeneinander, darunter die Laufphasen (Zeile 0 Stand, 1 linker Fuß vor, 2 rechter Fuß vor; Oberkörper dort 1 px tiefer), die Figur headroom px tiefer als im Charset rowan.png (Platz für Hüte), sonst durchsichtig. body = Rowan ohne Oberteil und mit Glatze, hair_default = seine Locken (Frisuren: Slot hair), tee_solo = graues T-Shirt (vor der Jackenausgabe), academy_jacket = Uniformjacke ohne Hemd (danach immer). Schichtfolge: body, tee_solo bzw. academy_jacket + top, hair, neck, face, head. Die Stücke in gen erzeugt academy/tools/clothes.py (nicht von Hand ändern); von Hand gezeichnete Layer einfach dazulegen und \"python3 academy/tools/clothes.py --index\" laufen lassen. Name, Slot und Text stehen im Katalog CAT in clothes.js. hairColors (academy/tools/hair_colors.py): je Palettenfarbe sechs Palettenfarben; die Laufzeit färbt Frisur und Brauen (body) um, Ton i von source wird ramps[Farbe][i]."
+ "note": "Ein Layer je Datei <id>.png: 8 Ansichten (S SE E NE N NW W SW) à frameWidth×frameHeight nebeneinander, darunter die Laufphasen (Zeile 0 Stand, 1 linker Fuß vor, 2 rechter Fuß vor; Oberkörper dort 1 px tiefer), die Figur headroom px tiefer als im Charset rowan.png (Platz für Hüte), sonst durchsichtig. body = Rowan ohne Oberteil und mit Glatze, hair_default = seine Locken (Frisuren: Slot hair), tee_solo = graues T-Shirt (vor der Jackenausgabe), academy_jacket = Uniformjacke ohne Hemd (danach immer). Schichtfolge: body, tee_solo bzw. academy_jacket + top, bag, hair, neck, face, head (bag_default = Rowans Ledertasche, body ist ohne Tasche). Die Stücke in gen erzeugt academy/tools/clothes.py (nicht von Hand ändern); von Hand gezeichnete Layer einfach dazulegen und \"python3 academy/tools/clothes.py --index\" laufen lassen. Name, Slot und Text stehen im Katalog CAT in clothes.js. hairColors (academy/tools/hair_colors.py): je Palettenfarbe sechs Palettenfarben; die Laufzeit färbt Frisur und Brauen (body) um, Ton i von source wird ramps[Farbe][i]."
 }

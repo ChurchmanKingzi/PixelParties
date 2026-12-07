@@ -68493,13 +68493,15 @@ TALK("tinka", {
         O("\"Fine. Make it loud. Surprise me.\"", [K("\"NOW we're talking.\" She writes something on her arm in pen. \"Red. Safety pins. You'll hate it for a week and then you'll love it forever.\""), UP("tinka", "Let her make it loud")]),
         O("\"Maybe I'll just look.\"", [K("\"Looking's free. Touching's free. Saying 'normal' costs you.\"")])] }]),
     // Kleidung (clothes.js): Tinkas Hutständer (nicht freitags in der Arcade)
-    TOPIC("tinka_stands", "Look at the hats on Tinka's stands.", [
-      K("\"Hats! Mine. All of them. The ones with feathers are his.\" Pop. \"Try anything. Breathe on nothing.\""),
+    TOPIC("tinka_stands", "Look at the hats on Tinka's stands and the bags on her hook.", [
+      K("\"Hats! Mine. All of them. The ones with feathers are his. The bags on the hook are mine too.\" Pop. \"Try anything. Breathe on nothing.\""),
       { choice: [
         WEAR("A red knitted beanie with a white bobble. (10 Smug Coins)", 10, "beanie", "Red beanie", [K("\"RED. Yes. Now people can find you in a crowd, which is the whole point of people.\"")]),
         WEAR("A pale blue bucket hat. (14 Smug Coins)", 14, "bucket_hat", "Bucket hat", [K("\"A hat for people who've given up, nicely. I respect it. I'd never wear it.\"")]),
+        WEAR("A cream tote bag with one red square printed on it. (8 Smug Coins)", 8, "bag_tote_bag", "Tote bag", [K("\"Hand-printed. The square is a statement.\" Pop. \"No, I won't tell you what about. That's how statements work.\"")]),
+        WEAR("A pink and teal fanny pack. (11 Smug Coins)", 11, "bag_fanny_pack", "Fanny pack", [K("\"Front. FRONT. If you wear it round the back I'm taking it off you myself.\"")]),
         O("\"Nothing today.\"", [K("\"Your head's going to get cold out of spite.\"")])] }],
-      { repeat: true, hint: "Shop", noEcho: true, time: 3, when: (s) => SHOPS_OPEN(s) && s.location !== "arcade" && ["beanie", "bucket_hat"].some(id => !WEAR_HAS(s, id)) }),
+      { repeat: true, hint: "Shop", noEcho: true, time: 3, when: (s) => SHOPS_OPEN(s) && s.location !== "arcade" && ["beanie", "bucket_hat", "bag_tote_bag", "bag_fanny_pack"].some(id => !WEAR_HAS(s, id)) }),
     TOPIC("tinka_deck", "\"Do you play?\"", [
       K("\"Safety Pins! Homemade aggro. Cheap Attacks, Glass Swords, Spiky Armor. I attack every turn and I never count what's coming back.\""),
       K("\"Fridays I'm at the arcade. If anyone tells me to slow down, I speed up out of spite.\""),
@@ -68581,15 +68583,18 @@ TALK("proprietor", {
       P("\"The Academy pays this whole street to keep its first-years amused. Amusement, young man, is a full-time occupation.\" The loupe turns your way. \"When your hunt is over, I'll sell to you. Until then, I am merely charming.\"")]),
     // Kleidung (clothes.js): der Kleiderständer an der Tür und die Schale an der Kasse (Oberteile = unter der Uniformjacke)
     TOPIC("prop_rack", "Look at the clothes rack by the door.", [
-      P("\"Shirts nobody came back for. Hats from the same people. Spectacles from cleverer ones.\" The loupe takes in your red jacket. \"You'll be wanting things that go under the uniform, I expect. Each one has a story. The stories are free. The shirts are not.\""),
+      P("\"Shirts nobody came back for. Hats from the same people. Spectacles from cleverer ones. Bags from people who decided to travel light.\" The loupe takes in your red jacket. \"You'll be wanting things that go under the uniform, I expect. Each one has a story. The stories are free. The shirts are not.\""),
       { choice: [
         WEAR("The faded denim shirt. (16 Smug Coins)", 16, "denim_shirt", "Denim shirt", [P("\"A guitarist's, once. He played on my step. I charged him for the noise. He paid in shirt.\"")]),
         WEAR("The cream rollneck. (20 Smug Coins)", 20, "rollneck", "Cream rollneck", [P("\"From a trawlerman who retired to somewhere dry. He left the sou'wester too. He said he never wanted to see weather again.\"")]),
         WEAR("A yellow sou'wester. (9 Smug Coins)", 9, "souwester", "Sou'wester", [P("\"It goes with the rollneck. It goes with the rain. It does not go with the Academy, but nothing does.\"")]),
         WEAR("Dark sunglasses from the tray by the till. (7 Smug Coins)", 7, "sunglasses", "Sunglasses", [P("\"A sailor's. Scratched on the left. Most sailors are.\"")]),
         WEAR("Pink party shades from the tray by the till. (5 Smug Coins)", 5, "party_shades", "Party shades", [P("\"Pawned on a Sunday morning. Nobody has ever pawned anything on a Sunday morning that they wanted back.\"")]),
+        WEAR("An olive canvas messenger bag on the hook. (14 Smug Coins)", 14, "bag_canvas_messenger", "Canvas messenger bag", [P("\"Army surplus. Which army is between the army and me.\"")]),
+        WEAR("A bright orange courier bag. (16 Smug Coins)", 16, "bag_courier_bag", "Courier bag", [P("\"A bicycle courier's. He went inland. There are no hills to speak of inland, he said. He seemed sad about it.\"")]),
+        WEAR("A blue backpack with two buckles. (19 Smug Coins)", 19, "bag_backpack", "Blue backpack", [P("\"Two straps. Distributes the weight. Also the blame, if you fall over.\"")]),
         O("\"Just browsing.\"", [P("\"Browse with your eyes. The rack is older than you.\"")])] }],
-      { repeat: true, hint: "Shop", noEcho: true, time: 3, when: (s) => SHOPS_OPEN(s) && ["denim_shirt", "rollneck", "souwester", "sunglasses", "party_shades"].some(id => !WEAR_HAS(s, id)) }),
+      { repeat: true, hint: "Shop", noEcho: true, time: 3, when: (s) => SHOPS_OPEN(s) && ["denim_shirt", "rollneck", "souwester", "sunglasses", "party_shades", "bag_canvas_messenger", "bag_courier_bag", "bag_backpack"].some(id => !WEAR_HAS(s, id)) }),
     TOPIC("prop_name", "\"Go on. What's your real name?\"", [
       P("\"People have offered me money for a guess. I don't take guesses.\" He sets the watch down. \"Questions about names are the only thing in this shop that isn't for sale.\""),
       LEARN("proprietor_dislike_2"), DOWN("proprietor", "Pressed him for his name")]),

@@ -4,7 +4,10 @@
   "rowan_walk.png",
   "rowan_jacket_walk.png",
   "rowan_bald_walk.png",
-  "rowan_jacket_bald_walk.png"
+  "rowan_jacket_bald_walk.png",
+  "rowan_nobag_walk.png",
+  "rowan_jacket_nobag_walk.png",
+  "rowan_bald_nobag_walk.png"
  ],
  "frameWidth": 18,
  "frameHeight": 31,

@@ -4,7 +4,8 @@
 Aufruf (aus dem Repo-Wurzelverzeichnis):  python3 academy/tools/rowan_walk.py [--preview <gif>] [--sheet <png>]
 
 Liest  public/academy/assets/charsets/rowan.png, rowan_jacket.png   (8 Ansichten à 18×31, nur Stand; die Originale)
-       und rowan_bald.png, rowan_jacket_bald.png (Glatze als Grundfigur für Frisuren; academy/tools/rowan_bald.py)
+       und rowan_bald.png, rowan_jacket_bald.png (Glatze als Grundfigur für Frisuren; academy/tools/rowan_bald.py),
+       rowan_nobag.png, rowan_jacket_nobag.png, rowan_bald_nobag.png (ohne Tasche; academy/tools/rowan_nobag.py)
 Schreibt public/academy/assets/charsets/<name>_walk.png, also rowan_walk.png, rowan_jacket_walk.png, rowan_bald_walk.png,
          rowan_jacket_bald_walk.png  (Raster 8 × 3: Spalte = Richtung
          S SE E NE N NW W SW, Zeile = Phase 0 Stand, 1 linker Fuß vor, 2 rechter Fuß vor) und rowan_walk.json.
@@ -177,9 +178,11 @@ def build(src):
 
 if __name__ == '__main__':
     res = {}
-    for src in ('rowan.png', 'rowan_jacket.png', 'rowan_bald.png', 'rowan_jacket_bald.png'):   # _bald: academy/tools/rowan_bald.py
+    # _bald: academy/tools/rowan_bald.py; _nobag (ohne Umhängetasche, Grundfiguren der Kleidung): academy/tools/rowan_nobag.py
+    for src in ('rowan.png', 'rowan_jacket.png', 'rowan_bald.png', 'rowan_jacket_bald.png', 'rowan_nobag.png', 'rowan_jacket_nobag.png', 'rowan_bald_nobag.png'):
         im = build(src); dst = src.replace('.png', '_walk.png'); im.save(os.path.join(CS, dst), optimize=True); res[src] = im
-    meta = {'name': 'rowan_walk', 'sheets': ['rowan_walk.png', 'rowan_jacket_walk.png', 'rowan_bald_walk.png', 'rowan_jacket_bald_walk.png'], 'frameWidth': FW, 'frameHeight': FH,
+    meta = {'name': 'rowan_walk', 'sheets': ['rowan_walk.png', 'rowan_jacket_walk.png', 'rowan_bald_walk.png', 'rowan_jacket_bald_walk.png',
+                                           'rowan_nobag_walk.png', 'rowan_jacket_nobag_walk.png', 'rowan_bald_nobag_walk.png'], 'frameWidth': FW, 'frameHeight': FH,
             'columns': N, 'rows': PH, 'directions': ['S', 'SE', 'E', 'NE', 'N', 'NW', 'W', 'SW'],
             'phases': ['stand', 'left foot forward', 'right foot forward'], 'cycle': [1, 0, 2, 0],
             'note': 'Erzeugt von academy/tools/rowan_walk.py aus rowan.png / rowan_jacket.png (nicht von Hand ändern). '

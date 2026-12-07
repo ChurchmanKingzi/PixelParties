@@ -1,0 +1,173 @@
+#!/usr/bin/env python3
+"""Taschen für Rowan (Spielgestalter 7.12.2026): Slot bag, je Tasche acht Ansichten, gezeichnet aus Zeichenrastern.
+
+Wird von academy/tools/clothes.py geladen (Layer bag_<id>); die Grundfigur ohne Tasche macht academy/tools/rowan_nobag.py.
+bag_default ist Rowans braune Ledertasche, Pixel für Pixel aus dem Original; nur was dort hinter seiner Hand lag, ist ergänzt
+(die Hand schwingt beim Gehen, darunter muss Tasche sein). Die übrigen Taschen benutzen dieselben Ankerpunkte je Ansicht.
+
+Raster: je Ansicht (Spalte x0, Zeile y0, Zeilen) mit Zeichen o Umriss, d dunkel, m Mitte, l hell, x/y Zierfarben, s Riemen,
+. leer. Die Farben je Tasche in COLORS (Palettenfarben; bag_default: Rowans eigene). Licht von links oben wie überall.
+Jedes Pixel hat eine Art (mode), nach der clothes.py es je Lauf-Frame einpasst:
+  over   über der Figur; Rowans Hände liegen davor
+  sat    Umhängetasche: wie over, aber wo die Hand im Original hinter der Tasche lag (HAND_BEHIND), liegt die Tasche vorn
+  satleg wie sat, dazu hinter der Hose (von schräg hinten hängt die Tasche hinter dem Bein)
+  leg    wie over, dazu hinter der Hose
+  behind nur wo die Figur nicht ist (Rucksack hinter dem Rücken)
+  body   nur auf der Figur (Gürtel), Hände davor
+Ansichten: 0 S, 1 SE, 2 E, 3 NE, 4 N, 5 NW, 6 W, 7 SW.
+"""
+import os
+from PIL import Image
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+CS = os.path.join(ROOT, 'public', 'academy', 'assets', 'charsets')
+FW, FH, N = 18, 31, 8
+hx = lambda c: '#%02x%02x%02x' % c[:3]
+STRAP = {'#553220': 'o', '#80502c': 'm', '#ad7a44': 'l', '#f2c23e': 'x'}
+SKIN = {'#a85c50', '#dc9c78', '#f2c49c', '#ffe2c4'}
+_orig = Image.open(os.path.join(CS, 'rowan.png')).convert('RGBA')
+_nob = Image.open(os.path.join(CS, 'rowan_nobag.png')).convert('RGBA')
+def _px(im, d, x, y):
+    c = im.getpixel((d * FW + x, y)); return hx(c) if c[3] else None
+
+# ── Rowans Tasche: Riemenpfad (Originalpixel über der Tasche) und die Tasche selbst, vollständig ──
+# Tasche je Ansicht: (x0, Zeilen ab y=19); von vorn (0, 1, 2, 7) mit Schnalle x, von hinten (3, 4, 5) ohne
+_FRONT = ['.ooooo', 'ommmmo', 'olxlmo', 'olxlmo', 'olllmo', 'ommmmo', '.oooo.']
+_BACK = ['ooooo.', 'ommmmo', 'omlllo', 'omlllo', 'omlllo', 'ommmmo', '.oooo.']
+SATCHEL = {0: (0, _FRONT), 1: (2, _FRONT), 2: (5, _FRONT), 3: (10, _BACK), 4: (12, _BACK),
+           5: (13, ['oo.', 'mmo', 'llo', 'llo', 'llo', 'mmo', 'oo.']), 7: (2, ['.oo', 'omm', 'olx', 'olx', 'oll', 'omm', '.oo'])}
+BOX_Y = 19
+LEG_VIEWS = (5, 7)                     # dort hängt die Tasche hinter dem Bein
+def _satchel_cells(d):
+    if d not in SATCHEL: return set()
+    x0, rows = SATCHEL[d]
+    return {(x0 + i, BOX_Y + j) for j, r in enumerate(rows) for i, ch in enumerate(r) if ch != '.'}
+# Riemen: alle Taschenpixel des Originals außerhalb der Tasche, von oben nach unten
+STRAP_PATH = {d: sorted(((x, y) for y in range(FH) for x in range(FW) if _px(_orig, d, x, y) in STRAP and (x, y) not in _satchel_cells(d)),
+                        key=lambda p: (p[1], p[0])) for d in range(N)}
+# Hand hinter der Tasche: im Original Tasche, ohne Tasche Haut (dort liegt die Tasche vor der Hand)
+HAND_BEHIND = {d: {(x, y) for y in range(FH) for x in range(FW) if _px(_orig, d, x, y) in STRAP and _px(_nob, d, x, y) in SKIN} for d in range(N)}
+
+def _grid(x0, y0, rows, mode, out):
+    for j, r in enumerate(rows):
+        for i, ch in enumerate(r):
+            if ch != '.': out[(x0 + i, y0 + j)] = (ch, mode)
+
+def satchel(d, rows_of=None, drop=0):
+    """Umhängetasche an Rowans Riemenpfad; rows_of(d, rows) darf das Raster der Tasche ändern, drop senkt sie ab"""
+    out = {}
+    path = STRAP_PATH[d]
+    for (x, y) in path: out[(x, y)] = ('s' if _px(_orig, d, x, y) == '#553220' else 't', 'over')
+    if d not in SATCHEL: return out
+    x0, rows = SATCHEL[d]
+    if rows_of: rows = rows_of(d, rows)
+    if drop and path:                                        # Riemen bis zur abgesenkten Tasche verlängern
+        lx, ly = path[-1]
+        for k in range(1, drop + 1): out[(lx, ly + k)] = ('s' if k % 2 else 't', 'over')
+    _grid(x0, BOX_Y + drop, rows, 'satleg' if d in LEG_VIEWS else 'sat', out)
+    return out
+
+def default(d):
+    """Rowans Tasche: genau das Original (geprüft), ergänzt hinter der Hand"""
+    out = satchel(d)
+    for (x, y), (ch, m) in out.items():
+        o = _px(_orig, d, x, y)
+        if o in STRAP:
+            want = STRAP[o] if (x, y) not in STRAP_PATH[d] else ('s' if o == '#553220' else 't')
+            assert ch == want, ('bag_default', d, x, y, ch, o)
+        else:
+            assert (x, y) in HAND_BEHIND[d] or _px(_nob, d, x, y) in SKIN, ('bag_default: Ergänzung nicht hinter der Hand', d, x, y)
+    for p in {(x, y) for y in range(FH) for x in range(FW) if _px(_orig, d, x, y) in STRAP}:
+        assert p in out, ('bag_default: Originalpixel fehlt', d, p)
+    return out
+
+# ── Varianten der Umhängetasche ──
+def courier(d):
+    """Kuriertasche: Reflexstreifen quer über die Klappe"""
+    def rows_of(d, rows):
+        rows = list(rows); rows[4] = ''.join('y' if ch in 'lm' else ch for ch in rows[4])
+        return rows
+    return satchel(d, rows_of)
+
+def tote(d):
+    """Stoffbeutel: länger, ohne Klappe, mit aufgedrucktem Zeichen (von vorn)"""
+    if d not in SATCHEL: return satchel(d)
+    x0, rows = SATCHEL[d]; w = len(rows[0])
+    front = d in (0, 1, 2, 7)
+    def rows_of(d, _):
+        if w == 3:
+            if d == 7: return ['ooo', 'oll', 'olx', 'olx', 'oll', 'oll', 'ooo']
+            return ['ooo', 'llo', 'llo', 'llo', 'llo', 'mlo', 'ooo']
+        out = ['o' * w]
+        for j in range(5): out.append('olxxmo' if front and j in (1, 2) else 'ollmmo')
+        out.append('o' * w)
+        return out
+    return satchel(d, rows_of, drop=1)
+
+# ── Rucksack: zwei Riemen vorn, der Sack auf dem Rücken ──
+_PACK_BACK = ['.oooooo.', 'olllmmmo', 'ollmmmdo', 'oxooooxo', 'olmmmmdo', 'oloooodo', 'olollodo', 'oloooodo', '.oooooo.']
+_PACK_34 = ['.ooooo.', 'ollmmmo', 'olmmmdo', 'oxoooxo', 'olmmmdo', 'olooodo', 'ololodo', 'olooodo', '.ooooo.']
+_PACK_SIDE = ['.oooo', 'ollmo', 'olmmo', 'oxmmo', 'olmmo', 'olmdo', 'olmdo', 'olmdo', '.oooo']
+_PACK_SIDE_W = ['oooo.', 'ollmo', 'olmmo', 'olmxo', 'olmmo', 'olmdo', 'olmdo', 'olmdo', 'oooo.']
+# Riemen vorn: Pixel von der Schulter abwärts (Zierfarbe x = Schnalle)
+_PACK_STRAPS = {
+    0: [(5, 12), (5, 13), (5, 14), (5, 15), (5, 16), (5, 17), (12, 12), (12, 13), (12, 14), (12, 15), (12, 16), (12, 17)],
+    1: [(6, 12), (7, 13), (7, 14), (7, 15), (7, 16), (7, 17), (12, 12), (12, 13), (12, 14), (12, 15), (12, 16), (12, 17)],
+    2: [(7, 13), (8, 13), (9, 13), (10, 14), (10, 15), (10, 16), (10, 17)],
+    6: [(10, 13), (9, 13), (8, 13), (7, 14), (7, 15), (7, 16), (7, 17)],
+    7: [(5, 12), (5, 13), (5, 14), (5, 15), (5, 16), (5, 17), (11, 12), (11, 13), (11, 14), (11, 15), (11, 16), (11, 17)],
+}
+_PACK_BUCKLE = {0: {(5, 15), (12, 15)}, 1: {(7, 15), (12, 15)}, 7: {(5, 15), (11, 15)}, 2: {(10, 15)}, 6: {(7, 15)}}
+def backpack(d):
+    out = {}
+    if d == 4: _grid(5, 13, _PACK_BACK, 'over', out)
+    elif d == 3: _grid(4, 13, _PACK_34, 'over', out)
+    elif d == 5: _grid(7, 13, _PACK_34, 'over', out)
+    elif d == 2: _grid(2, 13, _PACK_SIDE, 'behind', out)
+    elif d == 6: _grid(11, 13, _PACK_SIDE_W, 'behind', out)
+    elif d == 1: _grid(1, 13, _PACK_SIDE, 'behind', out)        # von schräg vorn lugt der Sack hinter der Schulter hervor
+    elif d == 7: _grid(12, 13, _PACK_SIDE_W, 'behind', out)
+    for p in _PACK_STRAPS.get(d, []):
+        out[p] = ('x' if p in _PACK_BUCKLE.get(d, ()) else 's', 'over')
+    return out
+
+# ── Gürteltasche für ein Kartendeck: klein, an der rechten Hüfte, ohne Riemen ──
+_POUCH = ['oooo', 'omxo', 'ollo', 'oooo']
+_POUCH_AT = {0: (3, 20), 1: (5, 20), 2: (8, 20), 3: (11, 20), 4: (12, 20), 5: (12, 20), 7: (4, 20)}
+def pouch(d):
+    out = {}
+    if d in _POUCH_AT:
+        x0, y0 = _POUCH_AT[d]
+        rows = _POUCH if d not in (3, 4, 5) else ['oooo', 'ommo', 'ollo', 'oooo']   # von hinten ohne Druckknopf
+        if d in (5, 7): rows = [r[:3] if d == 5 else r[1:] for r in rows]           # schräg hinten: nur der Rand zu sehen
+        _grid(x0 + (1 if d == 7 else 0), y0, rows, 'leg' if d in (5, 7) else 'over', out)
+    return out
+
+# ── Bauchtasche: Gürtel um die Hüfte, die Tasche vorn ──
+_FANNY = ['.oooooo.', 'olllmmmo', 'oxxxxxxo', 'olmmmmdo', '.oooooo.']
+_FANNY_AT = {0: (5, 19, _FANNY), 1: (7, 19, ['.ooooo.', 'ollmmmo', 'oxxxxxo', 'olmmmdo', '.ooooo.']),
+             7: (5, 19, ['.ooooo.', 'ollmmmo', 'oxxxxxo', 'olmmmdo', '.ooooo.']),
+             2: (10, 19, ['.oo.', 'olmo', 'oxxo', 'omdo', '.oo.']), 6: (4, 19, ['.oo.', 'olmo', 'oxxo', 'omdo', '.oo.'])}
+def fanny(d):
+    out = {}
+    for x in range(FW): out[(x, 21)] = ('s' if x % 3 else 't', 'body')    # Gurtband, mit Webmuster
+    if d in _FANNY_AT:
+        x0, y0, rows = _FANNY_AT[d]; _grid(x0, y0, rows, 'over', out)
+    return out
+
+# Taschen: Zeichnung und Farben (o, d, m, l, x, y, s Riemen, t Riemen hell); None = Rowans Originalfarben
+STYLES = {
+    'default': (default, {'o': '#553220', 'm': '#80502c', 'l': '#ad7a44', 'x': '#f2c23e', 's': '#553220', 't': '#80502c'}, True),
+    'canvas_messenger': (satchel, {'o': '#2b3018', 'm': '#4d5a2c', 'l': '#76843e', 'x': '#c43a2a', 's': '#3b3a22', 't': '#5d5a36'}, False),
+    'courier_bag': (courier, {'o': '#4a1e0c', 'm': '#c45a1a', 'l': '#ec8a34', 'x': '#1a1a2e', 'y': '#e6e6ee', 's': '#1a1a2e', 't': '#3a3a4e'}, False),
+    'tote_bag': (tote, {'o': '#7a6a4e', 'm': '#cbbd9c', 'l': '#ece2c8', 'x': '#c42a3a', 's': '#7a6a4e', 't': '#b0a07c'}, False),
+    'backpack': (backpack, {'o': '#1a1a3a', 'd': '#2a3a7a', 'm': '#3456a8', 'l': '#4f7ad0', 'x': '#e8c33c', 's': '#1a1a2e'}, False),
+    'deck_pouch': (pouch, {'o': '#3e2210', 'm': '#a8743e', 'l': '#d0a060', 'x': '#f0e8d0'}, False),
+    'fanny_pack': (fanny, {'o': '#3a0c2a', 'd': '#9a2a5a', 'm': '#c83c6c', 'l': '#f06c9a', 'x': '#2ac0c0', 's': '#a8306a', 't': '#6e1a44'}, False),
+}
+
+def render(id_, d, snap):
+    """Ansicht d der Tasche id_ → {(x, y): ((r, g, b, a), mode)}; snap(hex) rastet auf die Palette ein"""
+    fn, colors, exact = STYLES[id_]
+    col = (lambda h: tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) + (255,)) if exact else snap
+    return {p: (col(colors[ch]), m) for p, (ch, m) in fn(d).items()}

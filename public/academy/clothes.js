@@ -11,15 +11,19 @@
 //   Sicht kommt; nichts ist vorgebacken, jede Kombination entsteht zur Laufzeit (Zwischenspeicher der letzten 40 Outfits).
 // Schuluniform (Spielgestalter 6.12.2026): Sobald Rowan die rote Jacke besitzt, ist sie IMMER zu sehen. Oberteile (slot top) sind
 //   dann, was er darunter trägt (Ausschnitt, Kragen); Standard ist uniform_shirt (Hemd und Krawatte). Vor der Ausgabe trägt er das
-//   graue T-Shirt. Schichtfolge: body, tee_solo ODER academy_jacket + top, hair, neck, face, head.
+//   graue T-Shirt. Schichtfolge: body, tee_solo ODER academy_jacket + top, bag, hair, neck, face, head.
 // Frisuren (Spielgestalter 7.12.2026): Slot hair, auf die Glatze von body gelegt, über Jacke und Oberteil (lange Haare fallen über
 //   den Rücken), unter Schal, Brille und Hut. Standard sind Rowans Locken (hair_default, immer im Besitz); eine Frisur lässt sich
 //   wechseln, aber nicht ablegen. Die übrigen (hair_<id>) zeichnet academy/tools/hair.py; geschnitten werden sie bei Sal. Ein neues Kleidungsstück braucht
 //   einen Eintrag in tools/clothes.py (Zeichnung/Farben) UND hier im Katalog CAT (Name, Text, Herkunft).
+// Taschen (Spielgestalter 7.12.2026): Slot bag. Rowans braune Ledertasche war fest im Sprite; jetzt ist body ohne Tasche
+//   (academy/tools/rowan_nobag.py) und sie der Layer bag_default (immer im Besitz, Standard, solange nichts anderes gewählt ist).
+//   Anders als die Frisur lässt sich die Tasche ablegen: wear.bag = '' heißt „keine Tasche“ (fehlt wear.bag, trägt er seine).
+//   Gezeichnet in academy/tools/bags.py; die Hände liegen vor der Tasche, ein Rucksack hinter dem Rücken.
 // Haarfarbe (Spielgestalter 7.12.2026): frei wählbar in der Garderobe (Standardfarben oder Farbrad). Jede Wahl ist eine Farbe der
 //   256-Farben-Palette; index.json › hairColors (academy/tools/hair_colors.py) hält zu jeder einen Verlauf aus sechs Palettenfarben.
 //   compose() färbt damit die Frisur und die Brauen (body) um: Ton i von hairColors.source wird ramps[Farbe][i]. Ohne Wahl: Rowans Braun.
-// Spielstand: S.clothes = { own: { id: Tag }, wear: { hair, top, neck, face, head }, nu: { id: 1 } (noch nicht angesehen), jk: 1 (Jacke
+// Spielstand: S.clothes = { own: { id: Tag }, wear: { hair, top, bag, neck, face, head }, nu: { id: 1 } (noch nicht angesehen), jk: 1 (Jacke
 //   übernommen), hc: '#rrggbb' (Haarfarbe, fehlt = natürlich) }. Alte ids (denim_jacket, oilskin_coat, wear.top = academy_jacket) setzt st() um.
 // API (STORY.clothes = window.PPClothes):
 //   give(id, s?) → true, wenn neu (Belohnungen: STORY.reward.give([{ clothes: id, name }]) in 95-rewards.js ruft das auf)
@@ -32,9 +36,10 @@
 (function () {
   'use strict';
   if (window.PPClothes || typeof STORY === 'undefined') return;
-  const SLOTS = ['hair', 'top', 'neck', 'face', 'head'];
-  const SLOT_NAME = { hair: 'Hair', top: 'Tops', neck: 'Around the neck', face: 'Eyes', head: 'Hats' };
-  const KEEP = { hair: 'hair_default' };   // Slots, die nie leer sind: Standard
+  const SLOTS = ['hair', 'top', 'bag', 'neck', 'face', 'head'];
+  const SLOT_NAME = { hair: 'Hair', top: 'Tops', bag: 'Bags', neck: 'Around the neck', face: 'Eyes', head: 'Hats' };
+  const DEF = { hair: 'hair_default', bag: 'bag_default' };   // Standard je Slot (immer im Besitz)
+  const KEEP = { hair: 1 };                                   // Slots, die nie leer sind (die Tasche lässt sich ablegen)
   // Katalog: slot, name, text (Beschreibung), from (woher, nur gezeigt, solange es fehlt), shop: true = in einem Laden zu kaufen
   const SAL = 'Sal could cut it for you, at his barbershop on Main Street.';
   const CAT = {
@@ -70,6 +75,13 @@
     hair_flat_top: { slot: 'hair', name: 'Flat top', text: 'Clipped short at the sides, the top cut dead flat. You could rest a cup of tea on it.', from: SAL },
     hair_wolf_cut: { slot: 'hair', name: 'Wolf cut', text: 'Shaggy, choppy layers, longer at the back. Half rock band, half shipwreck.', from: SAL },
     hair_space_buns: { slot: 'hair', name: 'Space buns', text: 'Two buns, one on each side of the crown. Very hard to take seriously, which is freeing.', from: SAL },
+    bag_default: { slot: 'bag', name: 'Your satchel', text: 'Brown leather, a brass buckle, a strap you have shortened twice. It has carried every deck you ever owned.', from: 'You arrived with it.' },
+    bag_canvas_messenger: { slot: 'bag', name: 'Canvas messenger bag', text: 'Olive canvas with a red patch where a badge used to be. Army surplus, says the Proprietor, from an army he declines to name.', from: 'On the clothes rack at Second Draw Pawn & Loan.', shop: true },
+    bag_courier_bag: { slot: 'bag', name: 'Courier bag', text: 'Bright orange, waterproof, with a reflective stripe. Built for cyclists in the rain, and for being found by them.', from: 'On the clothes rack at Second Draw Pawn & Loan.', shop: true },
+    bag_backpack: { slot: 'bag', name: 'Blue backpack', text: 'Two straps, two buckles, one pocket on the front for the things you need in a hurry. Holds more decks than is healthy.', from: 'On the clothes rack at Second Draw Pawn & Loan.', shop: true },
+    bag_tote_bag: { slot: 'bag', name: 'Tote bag', text: 'Cream canvas, printed by hand with one red square. Tinka says the square is a statement. She will not say what about.', from: 'At Tinka\'s counter in Maison Topdeck.', shop: true },
+    bag_fanny_pack: { slot: 'bag', name: 'Fanny pack', text: 'Pink and teal, worn proudly at the front. Room for a deck, a pencil and a sandwich, if the sandwich is small.', from: 'At Tinka\'s counter in Maison Topdeck.', shop: true },
+    bag_deck_pouch: { slot: 'bag', name: 'Deck pouch', text: 'A tan leather pouch on your belt, sized for exactly one deck and its sleeves. The snap is a little playing card.', from: 'Serious players carry one. Somebody might give you theirs.' },
     academy_jacket: { slot: 'uniform', name: 'Competitive Play jacket', text: 'Red, gray collar, the Academy crest where a sponsor would go. Issued to the Commons on arrival.', from: 'Issued when you arrive at the Academy.' },
     uniform_shirt: { slot: 'top', name: 'Academy shirt and tie', text: 'White shirt, navy tie. It came folded inside the jacket, with a note: "Top button optional. Tie not."', from: 'Comes with the Academy jacket.' },
     tee: { slot: 'top', name: 'Gray T-shirt', text: 'The one you came in. Washed at Aunt Dee\'s laundromat so often it has gone soft as a towel.', from: 'You arrived in it.' },
@@ -98,7 +110,7 @@
   const st = (s) => {
     s = s || S; if (!s) return null; const c = (s.clothes = s.clothes || {}); c.own = c.own || {}; c.wear = c.wear || {}; c.nu = c.nu || {};
     if (c.own.tee == null) c.own.tee = 1;
-    if (c.own.hair_default == null) c.own.hair_default = 1;
+    for (const sl in DEF) if (c.own[DEF[sl]] == null) c.own[DEF[sl]] = 1;
     for (const o in OLD) { if (c.own[o] != null) { if (c.own[OLD[o]] == null) c.own[OLD[o]] = c.own[o]; delete c.own[o]; } if (c.nu[o]) { c.nu[OLD[o]] = 1; delete c.nu[o]; } }
     for (const sl in c.wear) { const id = c.wear[sl]; if (OLD[id]) c.wear[sl] = OLD[id]; else if (id === 'academy_jacket') delete c.wear[sl]; }
     if (c.own.academy_jacket != null && c.own.uniform_shirt == null) c.own.uniform_shirt = c.own.academy_jacket;
@@ -111,7 +123,8 @@
     const c = st(); if (!c) return slot === 'top' ? 'tee' : null;
     if (slot === 'top' && !uniform()) return 'tee';
     const id = c.wear[slot]; if (id && c.own[id] != null && CAT[id] && CAT[id].slot === slot) return id;
-    return slot === 'top' ? 'uniform_shirt' : KEEP[slot] || null;
+    if (id === '' && !KEEP[slot]) return null;               // abgelegt (z. B. keine Tasche)
+    return slot === 'top' ? 'uniform_shirt' : DEF[slot] || null;
   };
   // Schichten für das Bild: Grundfigur (T-Shirt oder Jacke), dann die Slots
   const outfit = () => (uniform() ? ['academy_jacket'] : []).concat(SLOTS.map(worn).filter(Boolean));
@@ -136,7 +149,8 @@
     if (hex) c.hc = hex; else delete c.hc;
     cache.clear(); changed(); try { save(); } catch (e) {} return true;
   }
-  function off(slot) { const c = st(); if (!c || slot === 'top' || KEEP[slot]) return false; delete c.wear[slot]; changed(); try { save(); } catch (e) {} return true; }
+  // ablegen: Slots mit Standard (Tasche) merken sich „nichts“ als '', sonst käme der Standard zurück
+  function off(slot) { const c = st(); if (!c || slot === 'top' || KEEP[slot]) return false; if (DEF[slot]) c.wear[slot] = ''; else delete c.wear[slot]; changed(); try { save(); } catch (e) {} return true; }
   // Vormerkungen übernehmen; ab der Jackenausgabe gehören Jacke und Hemd dazu (die Jacke bleibt dann immer an)
   const jacketIssued = (s) => !!(s && (s.flags.jacket_issued || (s.scenesDone && s.scenesDone.quad_jacket)));
   function sync(s) {
@@ -162,9 +176,9 @@
   // nach jedem geladenen Layer (gebündelt): neu zusammensetzen, Held auf der Karte und offene Garderobe neu zeichnen
   let soon = 0;
   function loaded() { if (soon) return; soon = setTimeout(() => { soon = 0; cache.clear(); changed(); try { const o = document.querySelector('.cl-wrap'); if (o) paint(o); } catch (e) {} }, 0); }
-  // bereit, wenn die Grundlayer und die getragene Frisur da sind (ohne sie stünde Rowan kurz mit Glatze da)
-  const isReady = () => !!(meta && layer('body') && layer('tee_solo') && layer('academy_jacket') && (!LAY.has(worn('hair')) || layer(worn('hair'))));
-  // Zusammensetzen: body (Glatze), Grundfigur (graues T-Shirt bzw. Jacke + Darunter), Frisur (lange Haare fallen über den Rücken),
+  // bereit, wenn die Grundlayer, die getragene Frisur und Tasche da sind (ohne sie stünde Rowan kurz mit Glatze da)
+  const isReady = () => !!(meta && layer('body') && layer('tee_solo') && layer('academy_jacket') && ['hair', 'bag'].every(sl => !LAY.has(worn(sl)) || layer(worn(sl))));
+  // Zusammensetzen: body (Glatze, ohne Tasche), Grundfigur (graues T-Shirt bzw. Jacke + Darunter), Tasche, Frisur (lange Haare fallen über den Rücken),
   // dann Hals, Augen, Kopf; der Platz über dem Kopf
   // (headroom) bleibt nur, wenn etwas hineinragt. Fehlt ein Layer noch, entsteht das Bild ohne ihn (wird nach dem Laden ersetzt).
   const cache = new Map(), dyes = new Map();
@@ -191,7 +205,7 @@
     const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
     const jk = ids.includes('academy_jacket');
     const of = (sl) => ids.find(id => CAT[id] && CAT[id].slot === sl);
-    const order = ['body', jk ? 'academy_jacket' : 'tee_solo', jk && of('top'), of('hair') || KEEP.hair, of('neck'), of('face'), of('head')].filter(Boolean);
+    const order = ['body', jk ? 'academy_jacket' : 'tee_solo', jk && of('top'), of('bag'), of('hair') || DEF.hair, of('neck'), of('face'), of('head')].filter(Boolean);
     for (const id of order) { const im = hc && (id === 'body' || (CAT[id] && CAT[id].slot === 'hair')) ? dyed(id, hc) : layer(id); if (im) g.drawImage(im, 0, 0); }
     // freie Zeilen über dem Kopf: in allen Laufphasen gleich viel abschneiden (sonst springt die Figur beim Gehen)
     let top = meta.headroom;
@@ -233,7 +247,7 @@
     const c = st(), all = GRID(), own = all.filter(has), uni = uniform();
     let h = '<div class="cl-wrap"><div class="cl-stage"><canvas class="cl-big" data-cl-big="1"></canvas>'
       + '<div class="cl-rot"><button data-cl-rot="-1" title="Turn left">&lt;</button><span>' + esc(DIRN[dir]) + '</span><button data-cl-rot="1" title="Turn right">&gt;</button></div></div><div class="cl-side">';
-    h += '<div class="note">Clothes you have collected: ' + own.length + ' / ' + all.length + '. Click to put something on; click a worn hat, scarf or pair of glasses again to take it off. You wear them on the map, too.</div>'
+    h += '<div class="note">Clothes you have collected: ' + own.length + ' / ' + all.length + '. Click to put something on; click a worn bag, hat, scarf or pair of glasses again to take it off. You wear them on the map, too.</div>'
       + '<div class="note">' + (uni ? 'The red Competitive Play jacket is your school uniform: it stays on. Tops are what you wear under it.'
         : 'You are in the gray T-shirt you came in. Once the Academy issues your jacket, tops are what you wear under it.') + '</div>';
     for (const sl of SLOTS) {
