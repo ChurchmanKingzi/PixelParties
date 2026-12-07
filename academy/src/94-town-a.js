@@ -673,5 +673,48 @@ DUEL("bram", { never: true, no: "\"No.\" A pause. \"I fall asleep. Every time. B
 SMALL("bram", { card: ["\"Somebody left this on the counter. You have it.\""], coins: ["\"Change. You forgot.\""], thing: ["\"For you. Still warm.\""] });
 }
 
+// ═══════════ Fan-Merch in der Sleeve & Binder (Spielgestalter 7.12.2026: Kleidung mit direktem Spielbezug) ═══════════
+// Ein Drehständer am Ende der Glasvitrine (town_north__2, Kachel 11/15): Hüte der Heroes (pixelgenau aus ihren Sprites), Fan-Shirts,
+// Engelsflügel, Semi-Plüschrucksack. Täglich vier andere (ROTA); Dex kommentiert jedes Stück. Erst nach der Schnitzeljagd (SHOPS_OPEN).
+{ const D = say("dex");
+const MERCH_IDS = ["semi_tiara", "teocuilatl_crown", "blackstache_hat", "willy_topper", "george_goggle_hat", "santa_hat", "cooldin_wing_cap",
+  "kasperov_plume_hat", "beato_hood", "devlin_mask", "fan_tee_semi", "fan_tee_teocuilatl", "fan_tee_willy", "fan_tee_blackstache",
+  "bag_angel_wings", "bag_semi_plush"];
+const MER = ROTA(MERCH_IDS, 4, 5);
+  scene("dex_merch", { background: "card_shop", steps: [
+  N("A squeaky spinner rack at the end of the glass case, under a hand-lettered sign: OFFICIAL-ISH MERCH. Hats, shirts and other things that should not exist, all of them Heroes."),
+  { when: (s) => MERCH_IDS.every(id => WEAR_HAS(s, id)), text: "You already own everything on it. Dex has started looking at you like a supplier." },
+  { when: (s) => MERCH_IDS.every(id => WEAR_HAS(s, id)), jump: "end" },
+  D("\"Licensed by the people who print the cards, sewn by a woman in the next town. Different stuff out every day. Don't spin it too hard, it comes off.\""),
+  { choice: [
+    WEAR("Semi's little gold crown. (18 Smug Coins)", 18, "semi_tiara", "Semi's little crown", [D("\"Wear it crooked. Straight is for people who didn't dig it up themselves.\"")], MER("semi_tiara")),
+    WEAR("Teocuilatl's feather crown, the big one. (30 Smug Coins)", 30, "teocuilatl_crown", "Teocuilatl's feather crown", [D("\"Biggest thing on the rack. Mind the ceiling fan.\"")], MER("teocuilatl_crown")),
+    WEAR("Blackstache's pirate hat. (22 Smug Coins)", 22, "blackstache_hat", "Blackstache's pirate hat", [D("\"Sideways. If you wear it front to back, I take it back.\"")], MER("blackstache_hat")),
+    WEAR("Willy's green top hat. (20 Smug Coins)", 20, "willy_topper", "Willy's top hat", [D("\"Every March I sell out. It's December. You're early or late, I'm not sure which.\"")], MER("willy_topper")),
+    WEAR("Hatmaker George's top hat. (20 Smug Coins)", 20, "george_goggle_hat", "Hatmaker George's top hat", [D("\"Leave the tag in. That's the joke. Nobody gets the joke.\"")], MER("george_goggle_hat")),
+    WEAR("A Santa Klaus hat. (12 Smug Coins)", 12, "santa_hat", "Santa Klaus hat", [D("\"Seasonal. I sell three a year and one of them is to Mika.\"")], MER("santa_hat")),
+    WEAR("Cooldin's winged cap. (22 Smug Coins)", 22, "cooldin_wing_cap", "Cooldin's winged cap", [D("\"Shades not included. Cool is not included either. That's on you.\"")], MER("cooldin_wing_cap")),
+    WEAR("Kasperov's plumed hat. (26 Smug Coins)", 26, "kasperov_plume_hat", "Kasperov's plumed hat", [D("\"The feathers shed. Everybody who buys it leaves a trail. Kings do.\"")], MER("kasperov_plume_hat")),
+    WEAR("The Butterfly Witch hood. (19 Smug Coins)", 19, "beato_hood", "Butterfly Witch hood", [D("\"Beato players buy these and then never take them off. Fair warning.\"")], MER("beato_hood")),
+    WEAR("Devlin's mask. (15 Smug Coins)", 15, "devlin_mask", "Devlin's mask", [D("\"For cosplay. Not for the Friday Draft. Mika has opinions about masks at the table.\"")], MER("devlin_mask")),
+    WEAR("A black Semi fan shirt. (14 Smug Coins)", 14, "fan_tee_semi", "Semi fan shirt", [D("\"Goes under the jacket. You'll see her face in the gap. That's the design.\"")], MER("fan_tee_semi")),
+    WEAR("A black Teocuilatl fan shirt. (14 Smug Coins)", 14, "fan_tee_teocuilatl", "Teocuilatl fan shirt", [D("\"The gold's the good ink. It'll outlast the shirt.\"")], MER("fan_tee_teocuilatl")),
+    WEAR("A black Willy fan shirt. (14 Smug Coins)", 14, "fan_tee_willy", "Willy fan shirt", [D("\"Lucky shirt. Says so on the tag. The tag's lying, but it's a nice tag.\"")], MER("fan_tee_willy")),
+    WEAR("A black Blackstache fan shirt. (14 Smug Coins)", 14, "fan_tee_blackstache", "Blackstache fan shirt", [D("\"Black on black. I'll be honest, I can't see the print either.\"")], MER("fan_tee_blackstache")),
+    WEAR("Molinda's angel wings. (24 Smug Coins)", 24, "bag_angel_wings", "Angel wings", [D("\"Straps go under the jacket. Don't flap them in the shop. I've got singles on that wall.\"")], MER("bag_angel_wings")),
+    WEAR("The Semi plush backpack. (23 Smug Coins)", 23, "bag_semi_plush", "Semi plush backpack", [D("\"She looks better on your back than in my window. She's been in my window two years.\"")], MER("bag_semi_plush")),
+    O("\"Just spinning it.\"", [D("\"Gently.\"")])] },
+  { label: "end" },
+  { time: 3 }] });
+if (typeof window !== "undefined") {
+  window.ppSpotProviders = window.ppSpotProviders || [];
+  window.ppSpotProviders.push(() => {
+    const st = (typeof S !== "undefined") ? S : null;
+    if (!st || !SHOPS_OPEN(st)) return [];
+    return [{ id: "card_shop:dex_merch", label: "Fan merch spinner", map: "town_north__2", tx: 11, ty: 15, lid: "card_shop", action: { id: "dex_merch", scene: "dex_merch", repeat: true } }];
+  });
+}
+}
+
 })(defineWorld, defineScene);
 </script>

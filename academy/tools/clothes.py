@@ -9,7 +9,7 @@ Liest  public/academy/assets/charsets/rowan.png        (Spielerfigur, graues T-S
 Schreibt public/academy/assets/clothes/<id>.png    (ein Layer je Stück: 8 Ansichten nebeneinander, sonst durchsichtig;
                                                     dazu body, tee_solo, academy_jacket, hair_default)
          public/academy/assets/clothes/index.json  (Maße, Liste aller Layer im Ordner; die Laufzeit lädt nur, was gebraucht wird)
-Von Hand gezeichnete Stücke: <id>.png in derselben Größe (8 × 18 breit, 3 × 36 hoch: Stand, linker, rechter Fuß vor; in den
+Von Hand gezeichnete Stücke: <id>.png in derselben Größe (8 × 18 breit, 3 × 38 hoch: Stand, linker, rechter Fuß vor; in den
 Schritt-Zeilen 1 px tiefer) in den Ordner legen, Eintrag in CAT (clothes.js),
 dann  python3 academy/tools/clothes.py --index  (nimmt sie in index.json auf, ohne etwas neu zu erzeugen).
 
@@ -38,15 +38,15 @@ Malweise (wie die Karte, academy/tools/mapgen/pal.py): Farbrampen dunkel → hel
 Licht zum Gelb), Licht von oben rechts (Spielgestalter 7.12.2026, wie in seinen eigenen Pixeleien), 2×2-Schachbrett-Dither zwischen zwei Tönen, 1 px Umriss. Hüte sind aus Teilflächen
 gezeichnet (Krone, Band, Krempe …), die der Schattierer als Kuppel, Zylinder oder Scheibe beleuchtet; dazu Stoffstrukturen
 (Rippen, Strohgeflecht, Steppnaht, Strick, Fransen). Alle Farben rasten auf die Spiel-Palette (data/palette.json) ein.
-Über dem Kopf ist HEAD px Platz (Hüte); die Laufzeit (academy/src/clothes.js) legt die Layer übereinander und schneidet ihn ab,
-wenn nichts hineinragt.
+Über dem Kopf ist HEAD px Platz (Hüte; 7 seit Teocuilatls Federkrone, die pixelgenau aus seinem Sprite stammt); die Laufzeit
+(academy/src/clothes.js) liest ihn aus index.json, legt die Layer übereinander und schneidet ihn ab, wenn nichts hineinragt.
 """
 import json, os, sys, math
 from PIL import Image
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 CS = os.path.join(ROOT, 'public', 'academy', 'assets', 'charsets')
-FW, FH, HEAD, N = 18, 31, 5, 8
+FW, FH, HEAD, N = 18, 31, 7, 8
 PH = 3                      # Laufphasen (Zeilen): 0 Stand, 1 linker Fuß vor, 2 rechter Fuß vor
 BOB = (0, 1, 1)             # in Schritt-Frames sitzt der Oberkörper 1 px tiefer (academy/tools/rowan_walk.py)
 OH = FH + HEAD
@@ -493,7 +493,8 @@ def render_head(it, f, clip=None):
     out = {}
     for ch, pix in reg.items():
         out.update(shade_region(pix, it['reg'][ch]))
-        if clip is not None and not it.get('onhair') and ch not in it.get('noclip', ''): clip.update(pix)
+        if clip is not None and not it.get('onhair') and ch not in it.get('noclip', ''):
+            clip.update(p for p in pix if p[1] >= it.get('noclip_rows', -HEAD))     # noclip_rows: Zeilen darüber blenden nichts aus
     if it['o'] is not None:
         body = dict(out)
         for (x, y) in body:
@@ -639,6 +640,9 @@ HATS.define(ITEMS, hat, RAMP, P)
 # weitere Halsstücke und Gesichts-Accessoires: academy/tools/accessories.py
 import accessories as ACC
 ACC.define(ITEMS, hat, drape, neckwear, glasses, RAMP, P)
+# Stücke mit Spielbezug, die Kopfbedeckungen pixelgenau aus den Hero-Sprites (data/hero-animations) ausgeschnitten (Semis Krönchen, Teocuilatls Federkrone, Fan-Shirts …): academy/tools/hero_items.py
+import hero_items as HERO
+HERO.define(ITEMS, hat, under, tone, shade_u, RAMP, P)
 
 # ══════════ Frisuren ══════════
 # Modelle und Zeichnung in academy/tools/hair.py (3D um Kopf und Körper, alle Ansichten aus einem Modell)
@@ -715,7 +719,7 @@ def clip_lows(id_):
     """Haar-Ausblendung eines Huts mit Teilen, die NICHT ausblenden (noclip/onhair): je Laufphase und Spalte das unterste Pixel
     der ausblendenden Flächen (-1: nichts); [] = blendet gar nichts aus. None: wie das Bild selbst (Laufzeit rechnet es aus)."""
     it = ITEMS[id_]
-    if it.get('slot') != 'head' or 'art' not in it or not (it.get('noclip') or it.get('onhair')): return None
+    if it.get('slot') != 'head' or 'art' not in it or not (it.get('noclip') or it.get('onhair') or 'noclip_rows' in it): return None
     if it.get('onhair'): return []
     low = [-1] * (FW * N * PH)
     for d in range(N):
