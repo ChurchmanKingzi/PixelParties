@@ -106,6 +106,9 @@ RL.counting = () => {
   try { return view === "map" && !busy; } catch (e) { return false; }
 };
 if (typeof window !== "undefined" && window.setInterval) setInterval(() => { try { if (RL.counting()) S.rally.ms = (S.rally.ms || 0) + 1000; } catch (e) {} }, 1000);
+// Der Timer zählt nur im Speicher; gespeichert wird er mit der nächsten Änderung. Beim Neuladen/Verlassen der Seite während der Rallye
+// darum sofort sichern, sonst ginge die Zeit seit dem letzten Speichern verloren (z. B. ein ganzes Duell; Draft-Neustart in 97a: die Zeit ist der Preis)
+if (typeof window !== "undefined" && window.addEventListener) window.addEventListener("pagehide", () => { try { if (typeof S !== "undefined" && S && RL.live(S)) save(); } catch (e) {} });
 RL.minutes = (s) => Math.round(((s && s.rally && s.rally.ms) || 0) / 1000 * RL.FACTOR / 60);   // Rallye-Minuten aus den Stationen
 RL.score = (s) => RL.minutes(s) + ((s && s.rally && s.rally.pen) || 0);
 RL.fmt = (min) => { min = Math.max(0, Math.round(min)); const h = Math.floor(min / 60), m = min % 60; return (h ? h + " h " : "") + m + " min"; };
@@ -268,8 +271,10 @@ RL.sheet = () => {
   const r = st(S), n = RL.marbles(S);
   let h = "<div class=\"rlSheet\"><h2>Town Rally · Team sheet</h2><p class=\"sub\">Any five marbles. " + n + " / " + RL.NEED + " so far · " + (r.tok || 0) + " " + RL.TOKEN + "s · Fish auction at six sharp, one chance only.</p><ol>";
   RL.ORDER.forEach((id, i) => { const d = RL.STATIONS[id], got = RL.has(S, id), gone = RL.failed(S, id);
+    // d.progress(s) (optional): kurzer Zwischenstand der Station hinter der Notiz, z. B. „Cleared so far: 1 of 3.“ (97c)
+    let pr = ""; if (!got && !gone && typeof d.progress === "function") { try { pr = String(d.progress(S) || ""); } catch (e) { pr = ""; } }
     h += "<li class=\"" + (got ? "done" : gone ? "gone" : "") + "\" data-m=\"" + esc_(d.color) + "\" data-e=\"" + (got ? "" : "1") + "\"><canvas></canvas><div><b>" + (i + 1) + ". " + esc_(d.clue || d.name) + "</b>" +
-      "<small>" + (got ? "Marble collected: " + esc_(d.name) : gone ? "Closed for your team." : esc_(d.note || "")) + "</small></div></li>"; });
+      "<small>" + (got ? "Marble collected: " + esc_(d.name) : gone ? "Closed for your team." : esc_(d.note || "") + (pr ? " " + esc_(pr) : "")) + "</small></div></li>"; });
   h += "</ol><div class=\"row\"><button id=\"rlDeck\">Rally deck</button><button id=\"rlBoard\">Scoreboard</button><button id=\"ovok\">Close</button></div></div>";
   o.hidden = false; o.innerHTML = h;
   o.querySelectorAll("li").forEach(li => { const cv = li.querySelector("canvas"), src = RL.marbleCanvas(li.dataset.m, li.dataset.e === "1"); cv.width = 12; cv.height = 12; const g = cv.getContext("2d"); g.imageSmoothingEnabled = false; g.drawImage(src, 0, 0); });

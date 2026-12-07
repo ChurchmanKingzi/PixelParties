@@ -57,7 +57,7 @@
     'Idej Lord Shoguwana': { proj: 1, blade: 2 },
     'Idej Lord Todugawin': { proj: 0, blade: 3 },
   };
-  const SPAWNED_ONLY_DELETE = 'Diese Karte ist aus dem Nichts erschienen — sie lässt sich nur löschen (Rechtsklick) oder überbauen, nicht aufnehmen oder recyceln.';
+  const SPAWNED_ONLY_DELETE = 'This card appeared out of nowhere: you can only delete it (right-click) or build over it, not pick it up or recycle it.';
 
   const sameCopyFamily = (n, base) => !!n && (n === base || n.startsWith(base + ' ('));
 
@@ -179,7 +179,7 @@
       }
       case 'hero': {
         const name = ps.heroes[src.hi];
-        if (!name) return { error: 'Hier steht kein Hero.' };
+        if (!name) return { error: 'There is no Hero here.' };
         // Die ganze Spalte verlässt das Feld: Hand-Abilities, Support- und Surprise-Karten kehren zurück
         // (aus dem Nichts erschienene Karten verschwinden dagegen).
         despawn(ps, src.hi);
@@ -197,7 +197,7 @@
       }
       case 'ability': {
         const az = ps.abilityZones[src.hi][src.slot];
-        if (!az || !az.c) return { error: 'Start-Abilities sind fest — nur löschen ist möglich.' };
+        if (!az || !az.c) return { error: 'Starting Abilities are fixed: you can only delete them.' };
         az.c = false;
         if (!az.s) ps.abilityZones[src.hi][src.slot] = null;
         return { name: az.n };
@@ -222,7 +222,7 @@
         ps.areaZone.splice(src.idx != null ? src.idx : ps.areaZone.length - 1, 1);
         return { name: n };
       }
-      default: return { error: 'Unbekannte Quelle.' };
+      default: return { error: 'Unknown source.' };
     }
   }
 
@@ -242,8 +242,8 @@
   /** Karte an ein Ziel legen. Verdrängte Karten gehen auf die Hand. */
   function putIn(env, ps, name, dst) {
     const c = env.cards[name];
-    if (!c) return fail('Unbekannte Karte.');
-    if (!zoneAccepts(env, ps, name, dst)) return fail('Diese Zone nimmt die Karte nicht auf.');
+    if (!c) return fail('Unknown card.');
+    if (!zoneAccepts(env, ps, name, dst)) return fail('This zone does not accept that card.');
     const { kind, hi, slot } = dst;
     switch (kind) {
       case 'hero': {
@@ -266,14 +266,14 @@
       }
       case 'ability': {
         // Jede Ability liegt je Hero nur einmal; die Stufen stapeln sich in EINER Zone (auch auf einer Start-Ability, die schon Stufe 3 hat).
-        if (ps.abilityZones[hi].some((q, i) => i !== slot && q && q.n === name)) return fail('Dieser Hero hat die Ability schon — lege sie auf ihre Zone, um die Stufe zu erhöhen.');
+        if (ps.abilityZones[hi].some((q, i) => i !== slot && q && q.n === name)) return fail('This Hero already has that Ability: place it on its zone to raise the level.');
         const z = ps.abilityZones[hi][slot];
         if (z) {
           if (z.n === name) {
-            if (abilityLevel(z) >= MAX_ABILITY_LEVEL) return fail('Maximales Level erreicht.');
+            if (abilityLevel(z) >= MAX_ABILITY_LEVEL) return fail('Maximum level reached.');
             z.c = true;
           } else if (z.s > 0) {
-            return fail('Start-Abilities sind fest.');
+            return fail('Starting Abilities are fixed.');
           } else {
             ps.hand.push(z.n);
             ps.abilityZones[hi][slot] = { n: name, s: 0, c: true };
@@ -286,7 +286,7 @@
       case 'support': {
         const st = ps.supportZones[hi][slot];
         if (c.cardType === 'Ability' && st.length && st[0] === name) {
-          if (st.length >= MAX_ABILITY_LEVEL) return fail('Maximales Level erreicht.');
+          if (st.length >= MAX_ABILITY_LEVEL) return fail('Maximum level reached.');
           st.push(name);
           return { ok: true, ps };
         }
@@ -301,22 +301,22 @@
         return { ok: true, ps };
       }
       case 'area': {
-        if (ps.areaZone.includes(name)) return fail('Diese Area liegt bereits.');
+        if (ps.areaZone.includes(name)) return fail('That Area is already in play.');
         if (ps.areaZone.length >= areaLimit(env, ps)) {
-          if (areaLimit(env, ps) !== 1) return fail('Area-Limit erreicht.');
+          if (areaLimit(env, ps) !== 1) return fail('Area limit reached.');
           ps.hand.push(ps.areaZone.pop()); // Limit 1: Tausch
         }
         ps.areaZone.push(name);
         return { ok: true, ps };
       }
       case 'hand': ps.hand.push(name); return { ok: true, ps };
-      default: return fail('Unbekanntes Ziel.');
+      default: return fail('Unknown target.');
     }
   }
 
   /** Kein Spieler darf in einen Zustand geraten, aus dem die Heldenzahl unerreichbar ist. */
   function heroInvariant(ps) {
-    if (heroCount(ps) > requiredHeroes(ps)) return 'Mit Zhigao sind höchstens 2 Heroes erlaubt.';
+    if (heroCount(ps) > requiredHeroes(ps)) return 'With Zhigao, at most 2 Heroes are allowed.';
     return null;
   }
 
@@ -336,29 +336,29 @@
    */
   function applyMove(env, psIn, move) {
     const ps = ensureSpawned(clone(psIn));
-    if (ps.ready) return fail('Du bist bereit — nimm das Ready zurück, um etwas zu ändern.');
+    if (ps.ready) return fail('You are ready: take back Ready to change something.');
     switch (move && move.type) {
       case 'deleteSpawned': {
         // Rechtsklick auf eine aus dem Nichts erschienene Karte: löschen (nicht auf die Hand, nicht in den Recycler).
-        if (!ps.supportZones[move.hi] || !isSpawned(ps, move.hi, move.slot)) return fail('Hier liegt keine aus dem Nichts erschienene Karte.');
+        if (!ps.supportZones[move.hi] || !isSpawned(ps, move.hi, move.slot)) return fail('There is no card here that appeared out of nowhere.');
         ps.supportZones[move.hi][move.slot] = [];
         ps.spawned[move.hi][move.slot] = false;
         return { ok: true, ps };
       }
       case 'removeStart': {
         const z = ps.abilityZones[move.hi] && ps.abilityZones[move.hi][move.slot];
-        if (!z || !z.s) return fail('Hier gibt es keine Start-Ability.');
+        if (!z || !z.s) return fail('There is no starting Ability here.');
         z.s = 0;
         if (!z.c) ps.abilityZones[move.hi][move.slot] = null;
         return { ok: true, ps };
       }
       case 'unplace': {
-        if (!move.from || move.from.kind === 'hand') return fail('Ungültig.');
+        if (!move.from || move.from.kind === 'hand') return fail('Invalid.');
         const out = takeOut(ps, move.from);
         if (out.error) return fail(out.error);
         ps.hand.push(out.name);
         const inv = heroInvariant(ps); if (inv) return fail(inv);
-        if (totalHeroes(env, ps) < requiredHeroes(ps)) return fail('Dann hättest du nicht mehr genug Heroes.');
+        if (totalHeroes(env, ps) < requiredHeroes(ps)) return fail('Then you would no longer have enough Heroes.');
         return { ok: true, ps };
       }
       case 'recycle': {
@@ -368,13 +368,13 @@
         const c = env.cards[out.name];
         if (c && c.cardType === 'Hero') {
           // Heroes: NUR von der Hand und nur bei vollem Board (3, mit Zhigao 2).
-          if (from.kind !== 'hand') return fail('Heroes auf dem Feld können nicht recycelt werden.');
-          if (!boardFull(psIn)) return fail('Heroes lassen sich nur recyceln, solange dein Board voll besetzt ist.');
+          if (from.kind !== 'hand') return fail('Heroes on the board cannot be recycled.');
+          if (!boardFull(psIn)) return fail('Heroes can only be recycled while your board is full.');
         }
         // Ein Ability-/Support-Stapel zählt als EINE Karte.
         ps.recycled += 1;
         const inv = heroInvariant(ps); if (inv) return fail(inv);
-        if (totalHeroes(env, ps) < requiredHeroes(ps)) return fail('Dann hättest du nicht mehr genug Heroes.');
+        if (totalHeroes(env, ps) < requiredHeroes(ps)) return fail('Then you would no longer have enough Heroes.');
         return { ok: true, ps, recycledCard: out.name };
       }
       case 'place': {
@@ -382,7 +382,7 @@
         // Hero auf eine andere Hero-Zone ziehen: die ganze Spalte (Hero, Abilities,
         // Support, Surprise) tauscht den Platz — nichts geht auf die Hand.
         if (from.kind === 'hero' && to.kind === 'hero') {
-          if (from.hi === to.hi || !ps.heroes[from.hi]) return fail('Ungültig.');
+          if (from.hi === to.hi || !ps.heroes[from.hi]) return fail('Invalid.');
           const a = from.hi, b = to.hi;
           for (const key of ['heroes', 'abilityZones', 'supportZones', 'surpriseZones', 'spawned']) {
             const t = ps[key][a]; ps[key][a] = ps[key][b]; ps[key][b] = t;
@@ -396,10 +396,10 @@
         if (!res.ok) return res;
         // Ein Hero-Tausch darf Zhigao-Regel und Heldenzahl nicht verletzen.
         const inv = heroInvariant(ps); if (inv) return fail(inv);
-        if (totalHeroes(env, ps) < requiredHeroes(ps)) return fail('Dann hättest du nicht mehr genug Heroes.');
+        if (totalHeroes(env, ps) < requiredHeroes(ps)) return fail('Then you would no longer have enough Heroes.');
         return { ok: true, ps };
       }
-      default: return fail('Unbekannte Aktion.');
+      default: return fail('Unknown action.');
     }
   }
 
@@ -429,7 +429,7 @@
 
   /** Bereit-Prüfung. */
   function readyProblem(ps) {
-    if (!boardFull(ps)) return `Du brauchst ${requiredHeroes(ps)} Heroes auf dem Feld.`;
+    if (!boardFull(ps)) return `You need ${requiredHeroes(ps)} Heroes on the board.`;
     return null;
   }
 

@@ -7,13 +7,21 @@ const STORY = helpers.story, DATA = helpers.data;
 const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION } = helpers;
 // TOWN RALLY: STATIONEN „race“ (Hafen, Captain Abel Stroud, Murmel blau) und „hold“ (Werft, Dunstan Keel, Murmel obsidian).
 // Kern und Schnittstelle: 97-rally.js (STORY.rally = RL). Beide Stationen sind Duelle mit ZIEL (game-bridge.js `step.goal`, server.js
-// academyGoalWrap); die Rundenanzeige im Duell zeigt es („WIN BY 3/10“ bzw. „HOLD 3/5“), der Server beendet die Partie am Zugbeginn:
-//   · race — Abels Neuheitendeck „Race Boats“ (academy_abel). Rowan muss mit dem Rallye-Deck bis zum Ende seines RACE_X. eigenen Zugs
-//     gewinnen; beginnt danach Abels Zug, ist die Zeit um (Grund goal_missed). Ein späterer Sieg zählt nicht. Freundlich, beliebig
-//     wiederholbar (RL.open). Kalibriert mit CPU-gegen-CPU (PP_TRAIN, Rallye-Kandidatendecks gegen academy_abel), siehe Bericht.
-//   · hold — Dunstans Stapellauf-Deck „Launch Day“ (academy/data/decks/rl_hold.txt: sein Werkstattdeck „Good Wood Takes Time“ plus
-//     2 Acid Vial und 2 Elixir of Strength im Trankdeck; im CPU-Test gewinnt das Rallye-Deck nur jede fünfte Partie).
+// academyGoalWrap); die Rundenanzeige im Duell zeigt es („WIN BY 3/5“ bzw. „HOLD 3/4“), der Server beendet die Partie am Zugbeginn:
+//   · race — Spielgestalter 7.12.2026: „Wenn das wirklich ein Rennen sein und Speed etwas bedeuten soll, wäre das Ende des fünften
+//     eigenen Zugs für ein zusammengewürfeltes Deck okay.“ Rowan muss mit dem Rallye-Deck bis zum ENDE SEINES RACE_X. EIGENEN ZUGS
+//     gewinnen (egal wer anfängt: genau RACE_X eigene Züge); beginnt danach ein weiterer Zug, ist die Zeit um (Grund goal_missed).
+//     Abel spielt dafür sein Renndeck „Regatta“ (academy/data/decks/rl_race.txt): leichte Boote — drei Idej Lords mit je 100 HP
+//     und 120 Attack (ohne Idej Projections im Deck, also ungeschützt), keine Heilung, kein Schutz, keine Wiederbelebung; dafür Race
+//     Boats und Fighting, die schnell zurückrammen (der Whale Race Boat trifft beide Seiten). Mit Hel/Bartas/Beato (850 HP) oder
+//     Idej + Hel + Bartas (650 HP) gewann das Rallye-Deck im Test nie vor dem 7./8. eigenen Zug — es macht früh nur ~50 Schaden je
+//     Zug. Freundlich, beliebig wiederholbar (RL.open).
+//   · hold — Spielgestalter 7.12.2026: Deckstärke allein trägt kein Ausdauerduell. Dunstan spielt sein normales Werkstattdeck
+//     „Good Wood Takes Time“ (academy_dunstan), aber mit Spielregeln des Duells: `goal.foe` = { extraAction: true, first: true } —
+//     er hat in JEDER Action Phase eine Zusatz-Action und beginnt immer, außer Rowan hat einen Effekt, der ihn anfangen lässt
+//     (server.js academyFirstPlayer). Die Plakette zeigt „FOE +1 ACT“, das Action Log jede Zusatz-Action, Dunstan sagt beides an.
 //     Rowan muss noch stehen, wenn sein HOLD_N+1. Zug beginnen würde (Grund goal_survived, kein Sieg) — oder gewinnen.
+//   Kalibriert CPU gegen CPU (PP_TRAIN, Rallye-Deck „Siege Crew“ als Spieler, Zielregeln im Trainingslauf nachgebildet), siehe unten.
 // Belohnung je Station einmal: RL.MARBLE, ...RL.PICK() (1 aus 3), Rally Tokens (race 2, hold 3). Danach kommt man nicht mehr hinein
 // (die Figur sagt nur noch ein Wort). Zustand: RL.sst(s, "race"|"hold") = { seen, tries, last: { won, turns, met } }.
 // Figuren während der Rallye (RL.npc, verdrängt ihren normalen Platz): Abel am Ende des Hafenstegs (harbour 35/40, dort liegt der Steg
@@ -22,7 +30,15 @@ const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLEN
 (function (world, scene) {
 const RL = STORY.rally;
 if (!RL || !RL.station) return;
-const RACE_X = 16, HOLD_N = 5;                       // Ziele (eigene Züge), nachgemessen 7.12.2026 mit dem Rallye-Deck „Siege Crew“ (CPU gegen CPU, je 24 Spiele: race bis Zug 16 ≈ 38 %, hold 5 Züge ≈ 71 % je Versuch; mit Upgrades leichter)
+// Ziele (eigene Züge), gemessen 7.12.2026 CPU gegen CPU mit dem Rallye-Deck „Siege Crew“ (je Versuch):
+//   race 5 gegen „Regatta“: 42 % (20 von 48); mit sechs Tempo-Upgrades (Assault Eagle ×2, Bomb Mite, Moonlight Butterfly, Mr. Jiggles,
+//     Aggressive Town Guard) 62 %; mit der allgemeinen Ausbaustufe (mehr Alchemy/Summoning Magic, für lange Partien) nur 21 %.
+//   hold 4 gegen Dunstans Werkstattdeck mit Zusatz-Action und Anzug: 44 % (21 von 48; 5 Züge wären 17 %, 3 Züge 94 %); mit sechs
+//     Verteidigungs-Upgrades (Toughness ×2, Empty Armor, Lamenting Knight ×2, Cannon Tower) 58 %. Ohne die Zusatzregeln überlebte das
+//     Rallye-Deck selbst das schwerere alte Stapellauf-Deck (Werkstattdeck + Acid Vial/Elixir of Strength) 4 Züge in 83 % — die
+//     Regeln tragen die Überlegenheit, nicht die Deckstärke (Spielgestalter 7.12.2026). Die CPU nutzt die Zusatz-Action in jeder
+//     Action Phase (gemessen: 169 von 169), seit _cpu.js den zweiten Platz `_bonusMainActions` in der Combo-Schleife kennt.
+const RACE_X = 5, HOLD_N = 4;
 const sst = (s, id) => RL.sst(s, id);
 const FL = (s) => s.flags || {};
 // Ergebnis des eben gespielten Duells (io.lastDuel, game-bridge.js) in den Stationszustand: Texte danach lesen es über last()
@@ -39,10 +55,10 @@ const Cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 // ═══════════ Stationen (Laufzettel) ═══════════
 RL.station({ id: "race", name: "The Harbor Race", place: "harbor", host: "abel", color: "blue",
   clue: "The one who counted you aboard is counting again, at the end of the jetty. Be quick about it.",
-  note: "Captain Stroud's race: beat his boats by your turn " + RACE_X + "." });
+  note: "Captain Stroud's race: sink his boats by the end of your " + ord(RACE_X) + " turn." });
 RL.station({ id: "hold", name: "Launch Day", place: "w_slip", host: "dunstan", color: "obsidian",
   clue: "Up the slip where a hull has been seasoning for twelve years, someone wants to see whether you float.",
-  note: "The shipwright's launch: stay afloat for " + HOLD_N + " turns." });
+  note: "The shipwright's launch: stay afloat for " + HOLD_N + " turns. The sea goes first and gets two Actions." });
 
 // Figuren nur während der freien Rallye (nicht bei Auktion/Finale)
 RL.npc("abel", "harbor", ["harbour", 35, 40], "rl_race", (s) => RL.on(s));
@@ -55,7 +71,7 @@ const RACE_LINES = {
   defeat: "Ha! That's a race boat sunk. Head count still correct.",
   heroKilled: "Man overboard! Keep rowing.",
 };
-const raceDuel = () => RL.DUEL({ duel: "rl_race", opponent: "abel", opponentName: "Captain Stroud", lines: RACE_LINES, goal: { winBy: RACE_X }, arena: "schiffsdeck", mustWin: false,
+const raceDuel = () => RL.DUEL({ duel: "rl_race", opponent: "abel", deckId: "rl_race", opponentName: "Captain Stroud", lines: RACE_LINES, goal: { winBy: RACE_X }, arena: "schiffsdeck", mustWin: false,
   onWin: [LAST("race"),
     { text: (s) => "Captain Stroud clicks the stopwatch and holds it up to the light, squinting. Your " + ord(last(s, "race").turns || RACE_X) + " turn. Inside the line." },
     { say: "abel", text: "\"In before the bell! That's a race, that is. One a year, and this year somebody won it properly.\"" },
@@ -93,7 +109,8 @@ scene("rl_race", { background: "harbor", steps: [
   { say: "abel", text: "\"Harbor Race. I play one game a year with my race boats, and this is the day. Rally day.\"" },
   { label: "rules" },
   { say: "abel", text: "\"Rules are simple. You play me, I start the watch. Win before the end of your " + ord(RACE_X) + " turn and the marble's yours. Win after that and you've won a game, which is nice for you, and lost a race, which is nice for me.\"" },
-  { say: "abel", text: "\"My boats don't hit hard. They just keep on coming. So don't dawdle, and don't play it safe. Safe is for harbors.\"" },
+  { say: "abel", text: "\"My race boats are built light. No armor, no lifeboats, nobody bailing. Hit them hard and they go down like stones.\"" },
+  { say: "abel", text: "\"Mind you, light means quick. They'll ram you right back. So don't dawdle, and don't play it safe. Safe is for harbors.\"" },
   { when: (s) => !sst(s, "race").seen, say: "ashton", text: "\"A race against bath toys. Vance, I could do this with my eyes closed. Sadly the sheet insists that you play. Do try to be brisk.\"" },
   { when: (s) => !sst(s, "race").seen, say: "victoria", text: "\"" + Cap(turnWord(RACE_X)) + " turns. My last game took nineteen. I shall watch the stopwatch for you.\"" },
   { run: (s) => { sst(s, "race").seen = 1; } },
@@ -122,12 +139,12 @@ scene("rl_race", { background: "harbor", steps: [
 
 // ═══════════ Station „hold“: Dunstan Keel ═══════════
 const HOLD_LINES = {
-  greeting: "Launch day. She's going in the water. Let's see if you're still afloat when she does.",
+  greeting: "Launch day. The sea goes first, and it gets two goes at you. Let's see if you're still afloat.",
   victory: "Sunk. Good wood takes time. You'll take a little more.",
   defeat: "Well, I'll be. You've sunk the sea.",
   heroKilled: "Taking water. Bail.",
 };
-const holdDuel = () => RL.DUEL({ duel: "rl_hold", opponent: "dunstan", deckId: "rl_hold", opponentName: "Dunstan Keel", lines: HOLD_LINES, goal: { survive: HOLD_N }, arena: "werkstatt", mustWin: false,
+const holdDuel = () => RL.DUEL({ duel: "rl_hold", opponent: "dunstan", opponentName: "Dunstan Keel", lines: HOLD_LINES, goal: { survive: HOLD_N, foe: { extraAction: true, first: true } }, arena: "werkstatt", mustWin: false,
   onWin: [LAST("hold"),
     { when: (s) => last(s, "hold").won, text: "Dunstan stares at the board for a long moment. Then he knocks on the table, twice, and listens." },
     { when: (s) => last(s, "hold").won, say: "dunstan", text: "\"You were meant to float. Not to sink me.\" Something that might be a smile. \"She says that'll do.\"" },
@@ -145,7 +162,7 @@ const holdDuel = () => RL.DUEL({ duel: "rl_hold", opponent: "dunstan", deckId: "
     { when: (s) => !last(s, "hold").err, text: (s) => "Your last Hero goes under on your " + ord(Math.max(1, last(s, "hold").turns || 1)) + " turn. Dunstan does not gloat. He sweeps the cards together and taps them square on the trestle." },
     { say: "dunstan", text: (s) => (last(s, "hold").turns || 0) >= HOLD_N - 1 ? "\"Close. Wet in the heart still. Come back when you're dry.\"" : "\"Sank like a sandwich pretending to be a tree.\" He doesn't explain that. \"Again, when you're ready.\"" },
     { when: (s) => (sst(s, "hold").tries || 0) === 1, say: "ashton", text: "\"Defending was never your strength, Vance. Or was it? I wasn't watching closely. I was watching me in the window.\"" },
-    { when: (s) => (sst(s, "hold").tries || 0) >= 2, say: "victoria", text: "\"He has more Creatures than you will ever kill. You do not have to kill them. You only have to still be there.\"" },
+    { when: (s) => (sst(s, "hold").tries || 0) >= 2, say: "victoria", text: "\"He does two things for every one of yours. You do not have to keep up. You only have to still be there.\"" },
     { say: "dunstan", text: "\"No charge. The sea doesn't keep a tab.\"" }],
 });
 
@@ -162,8 +179,10 @@ scene("rl_hold", { steps: [
   { when: (s) => !!FL(s).met_dunstan, say: "dunstan", text: "\"Rally.\" He knocks on the card table twice and listens. \"Thought so.\"" },
   { say: "dunstan", text: "\"Launch day, this is. For the rally, anyway. She's not going anywhere.\" A nod at the hull. \"A hull's not a boat till she's taken a sea. So I'm the sea.\"" },
   { label: "rules" },
-  { say: "dunstan", text: "\"You'll play my launch deck. It's heavy. It's meant to be. You'll not beat it, most likely, and you don't need to.\"" },
-  { say: "dunstan", text: "\"Still standing when your " + ord(HOLD_N + 1) + " turn comes round, and you float. Float, and the marble's yours. Sink before that, and you sink.\"" },
+  { say: "dunstan", text: "\"You'll play my own deck. The one I play of an evening. But today I'm the sea, and the sea doesn't play fair.\"" },
+  { say: "dunstan", text: "\"The sea goes first. Always. And every time it comes at you, it comes twice: two Actions, every Action Phase. You get your one.\"" },
+  { say: "dunstan", text: "\"Unless you've brought something that says you go first. Then you go first. Fair's fair. The two Actions stay.\"" },
+  { say: "dunstan", text: "\"Still standing when your " + ord(HOLD_N + 1) + " turn comes round, and you float. Float, and the marble's yours. Sink before that, and you sink. You'll not beat me, most likely, and you don't need to.\"" },
   { say: "dunstan", text: "\"Don't race. Bail.\"" },
   { when: (s) => !sst(s, "hold").seen, say: "ashton", text: "\"Survive? How terribly defeatist. I shall expect you to win anyway, Vance. It's more becoming.\"" },
   { when: (s) => !sst(s, "hold").seen, say: "victoria", text: "\"Surviving is the part of the game I am best at. I have had a great deal of practice.\"" },
@@ -176,6 +195,7 @@ scene("rl_hold", { steps: [
   { prompt: "The tin box sits open on the trestle.", choice: [
     { text: "\"Launch her.\"", steps: [
       { say: "dunstan", text: "\"Right.\" He knocks once on the hull as he passes, for luck or for listening. \"Bail.\"" },
+      { text: "He sets two brass washers beside his deck, one for each Action, and deals himself in first. The sea's turn." },
       holdDuel()] },
     { text: "\"What do I have to do again?\"", goto: "rules" },
     { text: "\"Not yet.\"", steps: [

@@ -13,10 +13,14 @@
 //            Ohne checkDeck wird ein opponentDeckOverride nur grob geprüft (3 Heroes, 60 Karten im Hauptdeck). Nach dem Duell
 //            steht ein Startfehler in io.duelError (sonst null), damit eine Szene ihn von einer echten Niederlage unterscheiden kann.
 //            Ergebnis im Detail: io.lastDuel = { duel, won, turns, goal, goalMet } (turns = Rowans begonnene eigene Züge).
-//   Duellziel (Town Rally, 97e-rally-harbor.js): ein Duell-Schritt mit `goal: { winBy: X }` (Rennen: gewinnen bis zum Ende des X. eigenen
-//            Zugs; beginnt danach der Zug des Gegners, beendet der Server die Partie als verfehlt) oder `goal: { survive: N }` (Durchhalten:
-//            Rowan steht noch, wenn sein N+1. Zug beginnen würde; der Server beendet die Partie dann als geschafft, ohne Sieg-Folgen
-//            und ohne Statistik, server.js academyGoalWrap). Die Rundenanzeige im Duell zeigt das Ziel („WIN BY 3/8“, „HOLD 3/6“). Mit
+//   Duellziel (Renn- und Ausdauerduelle; zuerst Town Rally 97e-rally-harbor.js, später auch in der Stadt nutzbar): ein Duell-Schritt mit
+//            `goal: { winBy: X }` (Rennen: gewinnen bis zum ENDE des X. eigenen Zugs — egal wer anfängt, Rowan hat genau X eigene Züge;
+//            beginnt danach irgendein Zug, beendet der Server die Partie als verfehlt) oder `goal: { survive: N }` (Durchhalten: Rowan
+//            steht noch, wenn sein N+1. Zug beginnen würde; der Server beendet die Partie dann als geschafft, ohne Sieg-Folgen und ohne
+//            Statistik, server.js academyGoalWrap). Optional bei beiden: `foe: { extraAction: true, first: true }` — der Gegner hat in
+//            JEDER Action Phase eine Zusatz-Action (Engine `_zusatzActionJePhase`, steht im Action Log) bzw. beginnt die Partie, außer
+//            Rowan hat einen Effekt, der ihn anfangen lässt (drinkFx.first, server.js academyFirstPlayer). Die Rundenanzeige im Duell
+//            zeigt das Ziel („WIN BY 3/8“, „HOLD 3/6“, mit foe.extraAction darunter „FOE 2 ACT“). Die Szene sagt die Regeln vorher an. Mit
 //            `goal` heißen onWin/onLose/gotoWin/gotoLose/reward/mustWin „Ziel erreicht“ bzw. „Ziel verfehlt“ (_head.html), s.duels[duel]
 //            ebenso ('won'/'lost'); ein Sieg nach Zug X zählt beim Rennen als verfehlt. Details für den Szenentext: io.lastDuel.
 //   Skill Test: io.skillTest({ id, seats: [{ id, name }], avatar, simplified, ranked: false }) (Kartenclub 96-church.js, Rallye-Station
@@ -268,9 +272,14 @@
     io.lastDuel = { duel: step.duel, won: !!result.won, turns, goal, goalMet, reason: result.reason || null, error: result.error || null };
     return !!result.won;
   };
-  // Ziel eines Duell-Schritts: { winBy: X } oder { survive: N } (ganze Zahlen 1–40), sonst null
+  // Ziel eines Duell-Schritts: { winBy: X } oder { survive: N } (ganze Zahlen 1–40), optional mit foe { extraAction, first }, sonst null
   const goalOf = (step) => { const g = step && step.goal, n = (v) => { const k = Math.floor(Number(v)); return k >= 1 && k <= 40 ? k : null; };
-    return !g ? null : n(g.winBy) ? { winBy: n(g.winBy) } : n(g.survive) ? { survive: n(g.survive) } : null; };
+    const out = !g ? null : n(g.winBy) ? { winBy: n(g.winBy) } : n(g.survive) ? { survive: n(g.survive) } : null;
+    const f = out && g.foe, foe = {};
+    if (f && f.extraAction === true) foe.extraAction = true;
+    if (f && f.first === true) foe.first = true;
+    if (out && Object.keys(foe).length) out.foe = foe;
+    return out; };
 
   // ── Skill-Test-Runde (Kartenclub 96-church.js, Rallye 97d-rally-kids.js): echte Partie im Modus „Skill Test“, 1 gegen 1 ──
   // o: { id, seats: [{ id, name }], avatar, simplified, ranked } — ranked ist hier immer aus (die Runde zählt nirgends). Nur der erste

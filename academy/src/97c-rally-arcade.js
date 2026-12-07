@@ -5,16 +5,20 @@
 //     links oben). Drei ECHTE Kartenspiel-Puzzles hintereinander über io.puzzle (game-bridge.js → app-academy.jsx → server.js
 //     start_academy_puzzle), verschlüsselt unter data/academy-puzzles/rl_1…rl_3.json (Kopien aus der Puzzle-Bibliothek data/puzzles,
 //     gleiche Verschlüsselung; die Server-Regel für Automaten-IDs kennt dafür rl_<n>). Reihenfolge leicht → mittel:
-//       rl_1 „Ask First, Pop Last“ (easy), rl_2 „Three Heads, Three Clocks“ (easy; Field Cannon, Cannon Tower, 3-Headed Giant
-//       im Deck wie im Rallye-Deck), rl_3 „Exchange Rate“ (medium). Keines davon steht in Gus' normalen Sets (arcade-data.js).
-//   · Alle drei in Folge gelöst = Murmel. Ein Fehlschlag (oder Aufgeben) setzt auf Stufe 1 zurück; beliebig oft wiederholbar, kostet
+//       rl_1 „Ask First, Pop Last“ (easy), rl_2 „Three Heads, Three Clocks“ (easy; mit 3-Headed Giant wie im Rallye-Deck),
+//       rl_3 „Exchange Rate“ (medium). Keines davon steht in Gus' normalen Sets (arcade-data.js). Lösungen nie hier notieren
+//       (die Quelle geht an den Client).
+//   · Alle drei gelöst = Murmel. Spielgestalter 7.12.2026: Ein Fehlschlag (oder Aufgeben) wiederholt NUR dieses Puzzle, es geht nicht
+//     zu Stufe 1 zurück. Gelöste Stufen bleiben gelöst, auch wenn Rowan geht und später wiederkommt. Beliebig oft wiederholbar, kostet
 //     keine Spielzeit und kein SC (der Stadtrat zahlt). Kein Lösungshinweis nach X Fehlversuchen (Vertrag).
 //   · Echte Zeit: Während eines Puzzles zählt der Rallye-Timer ohnehin (window.ppDuelOn in io.puzzle); zwischen den Stufen und beim
 //     Neustart zählt er über RL.CLOCK(true), am Ende jedes Zweigs RL.CLOCK(false).
-//   · Belohnung: RL.MARBLE("arcade"), 1 aus 3 Karten (RL.PICK), 2 Rally Tokens, +1, wenn der erste Lauf gleich alle drei schafft.
+//   · Belohnung: RL.MARBLE("arcade"), 1 aus 3 Karten (RL.PICK), 2 Rally Tokens, +1, wenn alle drei ohne einen einzigen Fehlversuch
+//     gelingen (fails === 0; ein Ausfall des Automaten zählt nicht als Fehlversuch).
 //   · Ohne Spiel (Seite allein, tools/check.js) bleibt io.puzzle aus: dann entscheidet eine Auswahl, ob die Stufe zählt.
-// ZUSTAND (RL.sst(s, "arcade")): met (Erklärung gehört), runs (gestartete Läufe), stage (gelöste Stufen im laufenden Lauf, 0–3),
-//   last ("" | "win" | "fail" | "err" | "nobridge"), failAt (Stufe des letzten Fehlschlags, 0–2), best (weiteste Stufe), err (Text).
+// ZUSTAND (RL.sst(s, "arcade")): met (Erklärung gehört), runs (wie oft Rowan an den Automaten getreten ist), stage (gelöste Stufen,
+//   0–3, wird nie zurückgesetzt), last ("" | "win" | "fail" | "err" | "nobridge"), failAt (Stufe des letzten Fehlschlags, 0–2),
+//   fails (Fehlversuche insgesamt), best (weiteste Stufe), err (Text).
 (function (world, scene) {
 const W = STORY.world;
 const RL = STORY.rally;
@@ -32,7 +36,8 @@ const LAST = (s) => A(s).last || "";
 
 RL.station({ id: ID, name: "Marble Run", place: "arcade", host: "gus", color: "teal",
   clue: "Down by the water, where everything blinks and nobody is allowed to kick anything.",
-  note: "Three puzzles in a row on one cabinet. Miss one, start again from the first." });
+  note: "Three puzzles on one cabinet. Miss one and you retry just that one; cleared stages stay cleared.",
+  progress: (s) => STAGE(s) > 0 && STAGE(s) < 3 ? "Cleared so far: " + STAGE(s) + " of 3." : "" });
 
 // Gus steht während der Rallye neben seinem Rallye-Automaten (sein normaler Platz am Eckautomaten bleibt leer)
 RL.npc("gus", "arcade", ["harbour__2", 6, 4], "rl_arcade");
@@ -48,7 +53,7 @@ RL.fx("rl:arcade", async (io) => {
   mutate(s => { const a = A(s);
     if (res && res.error) { a.last = "err"; a.err = String(res.error).slice(0, 80); return; }
     if (res && res.solved) { a.stage = n + 1; a.best = Math.max(a.best || 0, n + 1); a.last = "win"; }
-    else { a.last = "fail"; a.failAt = n; a.stage = 0; a.fails = (a.fails || 0) + 1; }
+    else { a.last = "fail"; a.failAt = n; a.fails = (a.fails || 0) + 1; }   // nur diese Stufe wiederholen (stage bleibt)
   });
 });
 
@@ -74,11 +79,11 @@ scene("rl_arcade", { steps: [
   { when: (s) => !(s.flags || {}).met_gus, say: "gus", text: "\"Gus Pallino. This is my cove. That,\" a reverent nod at the cabinet, \"is my station.\"" },
   Object.assign({ when: (s) => !(s.flags || {}).met_gus }, MET("gus", "Gus Pallino")),
   G("\"Every year the council asks me for a rally station, and every year I build them something new. This year she's three cabinets in one box. Three puzzles, back to back, real cards, real rules.\""),
-  G("\"One turn each. Knock out every enemy Hero before your turn ends. Clear one and she loads the next. Clear all three in a row and she pays out the marble.\" He taps the round slot. \"Miss one, give up, sneeze on the buttons? Back to stage one. She doesn't do 'almost'.\""),
+  G("\"One turn each. Knock out every enemy Hero before your turn ends. Clear one and she loads the next. Clear all three and she pays out the marble.\" He taps the round slot. \"Miss one, give up, sneeze on the buttons? She loads that same one again. What you've cleared stays cleared. She keeps your place, even if you wander off and come back.\""),
   G("\"No coins today. The rally's on the council's tab. Play her as often as you like. She doesn't get tired. I get tired. She doesn't.\""),
   { show: "wynn" },
   WY("\"I'm keeping the times.\" From the prize counter, the student in the taped glasses lifts a laptop like a shield. \"Every team, every try. Two teams have cleared her so far. I have graphs.\""),
-  VI("\"Three puzzles, and one mistake resets all three.\" Victoria considers the cabinet the way other people consider a painting. \"Then nothing about it is luck. I find that very fair.\""),
+  VI("\"Three puzzles, and a mistake only costs you the puzzle you made it on.\" Victoria considers the cabinet the way other people consider a painting. \"Then nothing about it is luck. I find that very fair.\""),
   AS("\"Puzzles. How quaint.\" Ashton adjusts his collar, the white-and-gold one, so the light catches it. \"One pair of hands on the buttons, I take it? You do it, Vance. I'd hate to make it look easy in front of the locals.\""),
   { run: (s) => { A(s).met = 1; } },
   { jump: "ask" },
@@ -86,10 +91,11 @@ scene("rl_arcade", { steps: [
   // ── Wiederkommen ──
   { label: "again" },
   { when: (s) => !(A(s).runs || 0), text: "\"Back! Good. She's warmed up. Warm is good. Warm is when she's honest.\"", say: "gus" },
-  { when: (s) => (A(s).runs || 0) > 0, say: "gus", text: ROT(["\"Again? Good. She likes a regular.\"", "\"She remembers you. That's a compliment. Mostly.\"", "\"From the top, kid. Stage one's been missing you.\""], "runs") },
+  { when: (s) => (A(s).runs || 0) > 0, say: "gus", text: ROT(["\"Again? Good. She likes a regular.\"", "\"She remembers you. That's a compliment. Mostly.\"", "\"Back for more, kid. She's been saving your seat.\""], "runs") },
+  { when: (s) => STAGE(s) > 0 && STAGE(s) < 3, say: "gus", text: (s) => "\"She kept your place, see?\" The marquee blinks STAGE " + (STAGE(s) + 1) + ". \"What you cleared stays cleared.\"" },
 
   { label: "ask" },
-  { prompt: "Marble Run: three puzzles in a row, one turn each.", choice: [
+  { prompt: "Marble Run: three puzzles, one turn each.", choice: [
     { text: "Step up to the cabinet.", goto: "play" },
     { text: "Not yet.", goto: "leave" },
   ] },
@@ -97,8 +103,8 @@ scene("rl_arcade", { steps: [
   // ── Ein Lauf: Stufe 1 bis 3 ──
   { label: "play" },
   RL.CLOCK(true),
-  { run: (s) => { const a = A(s); a.stage = 0; a.last = ""; a.runs = (a.runs || 0) + 1; } },
-  N("You press START. The screen flickers, clears its throat in eight bits, and lights up."),
+  { run: (s) => { const a = A(s); a.last = ""; a.runs = (a.runs || 0) + 1; } },   // gelöste Stufen bleiben (stage)
+  N((s) => STAGE(s) > 0 ? "You press START. The screen flickers, finds your place and skips ahead, ticking off what you've already cleared." : "You press START. The screen flickers, clears its throat in eight bits, and lights up."),
   { label: "next" },
   N((s) => "MARBLE RUN · STAGE " + (STAGE(s) + 1) + " OF 3 · " + PUZ[Math.min(2, STAGE(s))].tier + "\n\"" + PUZ[Math.min(2, STAGE(s))].title.toUpperCase() + "\""),
   { run: (s) => { A(s).last = ""; } },
@@ -106,7 +112,7 @@ scene("rl_arcade", { steps: [
   // Ohne Spiel (oder wenn der Haken nicht lief): eine Auswahl entscheidet die Stufe
   { when: (s) => LAST(s) === "" || LAST(s) === "nobridge", prompt: "(The card game isn't connected here.)", choice: [
     { text: "Count this stage as solved.", steps: [{ run: (s) => { const a = A(s), n = Math.min(2, a.stage || 0); a.stage = n + 1; a.best = Math.max(a.best || 0, n + 1); a.last = "win"; } }] },
-    { text: "Count it as missed.", steps: [{ run: (s) => { const a = A(s); a.failAt = Math.min(2, a.stage || 0); a.stage = 0; a.last = "fail"; a.fails = (a.fails || 0) + 1; } }] },
+    { text: "Count it as missed.", steps: [{ run: (s) => { const a = A(s); a.failAt = Math.min(2, a.stage || 0); a.last = "fail"; a.fails = (a.fails || 0) + 1; } }] },
   ] },
   { when: (s) => LAST(s) === "err", jump: "broken" },
   { when: (s) => LAST(s) === "fail", jump: "lost" },
@@ -115,22 +121,23 @@ scene("rl_arcade", { steps: [
   { when: (s) => STAGE(s) === 1, say: "gus", text: "\"One! Don't look at me, look at her. She's loading.\"" },
   { when: (s) => STAGE(s) === 2, text: "Two chimes, a little higher. STAGE 2 CLEAR. Somewhere inside the cabinet, something rolls downhill and stops." },
   { when: (s) => STAGE(s) === 2, say: "gus", text: "\"Two! Hear that? That's your marble, one stage from the slot. This last one eats people. Read everything twice.\"" },
-  { when: (s) => STAGE(s) === 2 && (A(s).runs || 0) === 1, say: "victoria", text: "\"Twice is the minimum. I would read it three times. I would also lose, but for other reasons.\"" },
+  { when: (s) => STAGE(s) === 2 && !(A(s).fails || 0), say: "victoria", text: "\"Twice is the minimum. I would read it three times. I would also lose, but for other reasons.\"" },
   { jump: "next" },
 
-  // ── Verloren: von vorn ──
+  // ── Verloren: nur diese Stufe noch einmal ──
   { label: "lost" },
   RL.CLOCK(false),
   { when: (s) => (A(s).failAt || 0) === 0, text: "A low, sad bloop. The screen shows one word, GAME, and then, after a cruel pause, OVER." },
-  { when: (s) => (A(s).failAt || 0) > 0, text: (s) => "STAGE " + ((A(s).failAt || 0) + 1) + " FAILED. The cabinet thinks about it, then rolls something back uphill with a long, rattling sigh. STAGE 1." },
+  { when: (s) => (A(s).failAt || 0) > 0, text: (s) => "STAGE " + ((A(s).failAt || 0) + 1) + " FAILED. The cabinet thinks about it, rattles, and lights the same stage up again. Everything before it stays lit." },
   { when: (s) => (A(s).failAt || 0) === 0, say: "gus", text: ROT(["\"Stage one ate you. It happens. It happens less, usually.\"", "\"Don't kick her. She remembers.\"", "\"Close. Probably. I wasn't watching. I was watching.\""], "fails") },
-  { when: (s) => (A(s).failAt || 0) === 1, say: "gus", text: "\"One down and back to the start. That's the deal, kid. Breathe. She'll still be here.\"" },
-  { when: (s) => (A(s).failAt || 0) === 2, say: "gus", text: "\"Stage THREE! So close she's blushing.\" He pats the cabinet's flank. \"From the top. You know the first two now.\"" },
+  { when: (s) => (A(s).failAt || 0) === 1, say: "gus", text: "\"Stage two bit back. That's fine. Stage one stays yours, kid. Breathe. She'll still be here.\"" },
+  { when: (s) => (A(s).failAt || 0) === 2, say: "gus", text: "\"Stage THREE! So close she's blushing.\" He pats the cabinet's flank. \"The first two stay cleared. It's just you and the last one now.\"" },
   { when: (s) => (A(s).fails || 0) % 3 === 1, say: "ashton", text: "\"Unlucky, Vance. I'd have seen it, of course, but I was looking at the claw machine. It has a sort of honest stupidity I admire.\"" },
   { when: (s) => (A(s).fails || 0) % 3 === 2, say: "victoria", text: "\"You hesitated before the last card. You were right before the hesitation.\"" },
   { when: (s) => (A(s).fails || 0) % 3 === 0, say: "wynn", text: "\"Logged.\" Wynn types something. \"Don't worry. The average team takes four runs. I made the average up just now, but I believe in it.\"" },
-  { prompt: "Marble Run waits at STAGE 1.", choice: [
-    { text: "Again, from the top.", goto: "play" },
+  { text: (s) => "Marble Run waits at STAGE " + (STAGE(s) + 1) + "." },
+  { choice: [
+    { text: "Try that stage again.", goto: "play" },
     { text: "Leave it for now. There are other stations.", goto: "leave" },
   ] },
 
@@ -138,23 +145,23 @@ scene("rl_arcade", { steps: [
   { label: "won" },
   RL.CLOCK(false),
   N("Three chimes, then a fanfare that is mostly one note played very fast. STAGE 3 CLEAR. ALL CLEAR. Deep in the cabinet something rolls, drops and rolls again, and a marble clatters into the round slot: teal lava glass, still warm from the solder lamp."),
-  G("\"THREE! Kid! KID!\" Gus grabs your shoulders and very nearly shakes you. \"In a row! She hasn't paid out like that since lunch!\""),
+  G("\"THREE! Kid! KID!\" Gus grabs your shoulders and very nearly shakes you. \"All three! She hasn't paid out like that since lunch!\""),
   { show: "wynn" },
   WY("\"Logged, logged, logged.\" Wynn's fingers are a blur. \"Your team is on the graph now. You're a dot. A very good dot.\""),
-  { when: (s) => (A(s).runs || 0) === 1, say: "gus", text: "\"First run, too. All three, first go.\" He digs under the counter and comes up with a fistful of brass. \"That deserves a bonus. Don't tell the council. Tell the council.\"" },
+  { when: (s) => !(A(s).fails || 0), say: "gus", text: "\"And not one miss. All three, clean.\" He digs under the counter and comes up with a fistful of brass. \"That deserves a bonus. Don't tell the council. Tell the council.\"" },
   AS("\"Well played, Vance. Genuinely.\" A beat. \"I'd have done it in two, but nobody likes a show-off, so I let you.\""),
   VI("\"You read the last one four times. I counted. It was the correct number of times.\""),
   RL.MARBLE(ID),
   ...RL.PICK({ prompt: "Gus also has a shoebox of first-edition prizes behind the counter. One goes in your rally box." }),
   RL.TOKENS(2, "Gus's prize money for a clear Marble Run"),
-  Object.assign({ when: (s) => (A(s).runs || 0) === 1 }, RL.TOKENS(1, "Bonus: all three on the first run")),
+  Object.assign({ when: (s) => !(A(s).fails || 0) }, RL.TOKENS(1, "Bonus: all three without a single miss")),
   { end: true },
 
   // ── Ausfall: Puzzle startete nicht ──
   { label: "broken" },
   RL.CLOCK(false),
   { say: "gus", text: (s) => "\"She's not booting.\" He thumps the side of the cabinet, gently, the way you'd wake a dog. \"Hang on. She says: " + (A(s).err || "something") + ". Try her again in a minute.\"" },
-  { run: (s) => { const a = A(s); a.stage = 0; a.last = ""; } },
+  { run: (s) => { A(s).last = ""; } },   // Ausfall: kein Fehlversuch, gelöste Stufen bleiben
   { end: true },
 
   // ── Gehen ──

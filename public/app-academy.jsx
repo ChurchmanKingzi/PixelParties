@@ -250,6 +250,7 @@ function AcademyScreen() {
   const finishDuel = useCallback((won, error, st) => {
     const p = pendingRef.current;
     pendingRef.current = null;
+    window.__ppAcademyDuel = false;
     outcomeRef.current = null;
     stRoomRef.current = null;
     setStRoom(null);
@@ -359,6 +360,7 @@ function AcademyScreen() {
       } else if (m.type === 'duel') {
         if (pendingRef.current) return;
         pendingRef.current = { duelId: m.duelId };
+        window.__ppAcademyDuel = true;   // app-main.jsx: ein Wiedereintritt (kurz getrennt) gehört dieser Szene, kein verwaistes Duell
         outcomeRef.current = null;
         setIntro({ key: Date.now(), name: m.opponentName || 'Opponent', sprite: m.avatar || null, phase: 'in' });
         pendingStartRef.current = () => socket.emit('start_campaign_duel', {
@@ -374,7 +376,7 @@ function AcademyScreen() {
           opponentUp: (m.opponentUp && typeof m.opponentUp === 'object') ? m.opponentUp : null,
           arena: typeof m.arena === 'string' ? m.arena : null,   // Kampffeld des Duells (Ort der Szene, academy/src/game-bridge.js)
           sleeve: typeof m.sleeve === 'string' ? m.sleeve : null,   // in der Academy gesammelte und gewählte Sleeve (Server prüft den Spielstand)
-          drinkFx: (m.drinkFx && typeof m.drinkFx === 'object') ? { mulligans: Number(m.drinkFx.mulligans) || 0, peek: m.drinkFx.peek === true } : null,   // Café-Getränk (academy/src/drinks.js)
+          drinkFx: (m.drinkFx && typeof m.drinkFx === 'object') ? { mulligans: Number(m.drinkFx.mulligans) || 0, peek: m.drinkFx.peek === true, first: m.drinkFx.first === true } : null,   // Café-Getränk (academy/src/drinks.js); first = Rowan beginnt (server.js academyFirstPlayer)
           opponentDeck: (m.opponentDeck && typeof m.opponentDeck === 'object') ? m.opponentDeck : null,   // Swap Night (academy/src/96-lanes.js): die Figur spielt Rowans Deck
           lines: (m.lines && typeof m.lines === 'object') ? m.lines : null,   // eigene Duell-Sprüche (Friday Night Draft: die Figur spielt ein Pool-Deck, academy/src/fnd.js)
           goal: (m.goal && typeof m.goal === 'object') ? m.goal : null,   // Ziel des Duells (Town Rally: { winBy } / { survive }, server.js academyGoalFromClient)
