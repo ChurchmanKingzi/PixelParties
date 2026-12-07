@@ -163,7 +163,7 @@ def school(mk, rr, n, v):
     H.p('i_xabacus', 1, 3); H.p('i_xglobe', 13, 3); H.p('i_xflag_red', 10, 3)
     H.p('i_yteacher', 5, 4); H.c('i_ychair', 6, 3)
     for y in (6, 8, 10):
-        for x in (1, 2, 4, 5, 8, 9, 11, 12):
+        for x in (1, 3, 5, 8, 10, 12):
             H.p('i_yschooldesk_n', x, y)
     H.p('i_xplant_snake', 13, 12); H.p('i_xbookpile_blue', 1, 12)
     # the cloakroom
