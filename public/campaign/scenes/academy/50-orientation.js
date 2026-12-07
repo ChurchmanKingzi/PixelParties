@@ -226,6 +226,41 @@ if (typeof window !== "undefined") {
   });
 }
 
+// Die Fallblatt-Tafel selbst als Sprite (32 × 52 Kartenpixel, zwei Zellen breit) rechts am Fuß des Uhrturms: Fußzellen (27,24) und
+// (28,24) gesperrt, die Stelle „The ladder board“ (27,25) liegt davor. Gleicher Weg wie die Stempel-Häuschen (96-travel.js):
+// window.ppWorldPatches trägt Sprite (ometa[11], Nachtfassung in ometaP[4]) und Objekt vor dem Start der Engine in die Weltdaten ein.
+// Schwarzer Kasten mit Goldschild, darunter Fallblatt-Zeilen (Rang · Name · Bilanz); unter der ersten Zeile die Lücke, eine Bilanz rot.
+if (typeof window !== "undefined") {
+  const LB_DAY = { k: "#12101f", B: "#282834", S: "#59606e", K: "#3e3e51", G: "#fbc86a", P: "#ebdcc1", Q: "#e0c085", R: "#b5171c" };
+  const LB_NIGHT = { k: "#170b28", B: "#12101f", S: "#223962", K: "#14285a", G: "#686868", P: "#7e7d9b", Q: "#686868", R: "#19062d" };
+  const LB_NAMES = [12, 0, 14, 9, 13, 11, 14, 8, 12, 10, 13];
+  const boardCanvas = (night) => {
+    const c = document.createElement("canvas"); c.width = 32; c.height = 52; c.setAttribute("data-pp-px", "aus");
+    const g = c.getContext("2d"), C = night ? LB_NIGHT : LB_DAY, p = (x, y, w, h, k) => { g.fillStyle = C[k]; g.fillRect(x, y, w, h); };
+    p(4, 44, 4, 8, "k"); p(5, 44, 2, 7, "S"); p(24, 44, 4, 8, "k"); p(25, 44, 2, 7, "S");     // Beine
+    p(0, 0, 32, 46, "k"); p(1, 1, 30, 44, "B"); p(1, 1, 30, 1, "S"); p(1, 1, 1, 44, "S"); p(30, 2, 1, 43, "K"); p(2, 44, 28, 1, "K");
+    p(3, 3, 26, 5, "k"); p(4, 4, 24, 3, "G"); for (let x = 6; x <= 24; x += 3) p(x, 5, 2, 1, "k");   // Schild
+    LB_NAMES.forEach((n, i) => {
+      const y = 10 + i * 3; if (!n) return;
+      p(3, y, 4, 2, "Q"); p(8, y, n, 2, "P"); p(24, y, 5, 2, i === 6 ? "R" : "Q");
+    });
+    return c;
+  };
+  window.ppWorldPatches = window.ppWorldPatches || [];
+  window.ppWorldPatches.push((D) => {
+    const m = D && D.maps && D.maps.campus_core;
+    if (!m || !D.names || !D.ometa || D.__ladderBoard || !Array.isArray(m.objs)) return D; D.__ladderBoard = true;
+    const i = D.names.length; D.names.push("ladder_board");
+    D.ometa.push([0, 0, 32, 52, 2, 1, 0, 0, 16, null, null, boardCanvas(false)]);
+    if (D.ometaP && D.ometaP[4]) D.ometaP[4][i] = [0, 0, 32, 52, 2, 1, 0, 0, 16, null, null, boardCanvas(true)];
+    m.objs.push([i, 28 * 16, 24 * 16 + 16]);
+    const str = typeof m.block === "string", B = str ? Uint8Array.from(atob(m.block), (ch) => ch.charCodeAt(0)) : Uint8Array.from(m.block);
+    B[24 * m.w + 27] = 1; B[24 * m.w + 28] = 1;
+    if (str) { let t = ""; for (let k = 0; k < B.length; k++) t += String.fromCharCode(B[k]); m.block = btoa(t); } else m.block = B;
+    return D;
+  });
+}
+
 // ── Ereignisse ──
 W.events.push(
   { id: "or_board", scene: "or_board", day: 2, from: "07:30", to: "08:05", when: (s) => ON_QUAD(s) && !s.flags["or_board_seen"] },

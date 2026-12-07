@@ -353,9 +353,30 @@ function renderSegs(segs, count, shake){
   return out;
 }
 let typeTimer = null, typing = null, typingDone = true;
+// Zwischenszene auf der Karte: Sprite der Sprechenden als Porträt in der Textbox. Alle Sprites teilen eine Pixelgröße
+// (Zelle = PXW×PXH wie in der Gesprächsansicht), unten mittig; Rowan aus der Kleidung (playerSprite), sonst assets/sprites.
+let cportWho = null;
+function cutPort(who){
+  const cv = $('cport'), box = $('box'); if (!cv) return;
+  let src = null;
+  if (view === 'cut' && who) {
+    if (who === 'rowan') { try { src = window.playerSprite ? window.playerSprite(1, 0) : null; } catch (e) { src = null; } }
+    else { const r = figs.get(who); if (r && r.ok && r.px) src = r.px; else if (DATA.px.indexOf(who) >= 0) loadFig(who).then(() => { if (cportWho === who) cutPort(who); }); }
+  }
+  cportWho = who;
+  if (!src || !src.width) { cv.hidden = true; box.classList.remove('hasport'); return; }
+  const inner = Math.max(40, box.clientHeight - 62), Sc = Math.max(1, Math.floor(inner / PXH));
+  const w = Math.max(PXW, src.width), h = Math.max(PXH, src.height);
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, w, h);
+  g.drawImage(src, Math.floor((w - src.width) / 2), h - src.height);
+  cv.style.width = (w * Sc) + 'px'; cv.style.height = (h * Sc) + 'px';
+  cv.hidden = false; box.style.setProperty('--portL', (16 + w * Sc + 18) + 'px'); box.classList.add('hasport');
+}
 function showLine(h, old){
   clearInterval(typeTimer);
   $('spk').hidden = !h.name; $('spk').textContent = h.name || '';
+  cutPort(h.who);
   $('txt').className = (h.think ? 'think ' : '') + (old ? 'old' : '');
   const segs = parseInline(h.text);
   if (old) { $('txt').innerHTML = renderSegs(segs, 99999, h.shake); typingDone = true; return; }
@@ -397,7 +418,7 @@ function say(l){
     if (speakerId && speakerId !== '__rowan') { addActor(speakerId); markSeen(speakerId); spoke(speakerId); }
     expireActors(speakerId);
     renderConv();
-    hist.push({ name, text: sub(l.text), think: !!l.think, shake: !!l.shake }); if (hist.length > 300) hist.shift();
+    hist.push({ name, text: sub(l.text), think: !!l.think, shake: !!l.shake, who: l.speaker === 'rowan' || l.think ? 'rowan' : (l.speaker || null) }); if (hist.length > 300) hist.shift();
     review = null;
     waiter = () => { $('more').hidden = true; res(); };
     updateReview();
@@ -491,7 +512,7 @@ const runner = cmpMakeRunner(io);
 
 // ───────── Ablauf: Karte = Erkundung, Gespräch = Szene ─────────
 async function fade(fn){ const f = $('fade'); f.classList.add('on'); await sleep(300); await fn(); await sleep(70); $('box').classList.remove('overfade'); f.classList.remove('on'); }
-function setView(v){ view = v; $('app').classList.toggle('mapview', v === 'map'); $('app').classList.toggle('cutview', v === 'cut');
+function setView(v){ view = v; if (v !== 'cut') cutPort(null); $('app').classList.toggle('mapview', v === 'map'); $('app').classList.toggle('cutview', v === 'cut');
   // Zurück auf der Karte: die Szene davor ist vorbei, also keine offene Textbox mehr (weder die Szenen-Box noch eine Lesebox der Karte)
   if (v === 'map') { $('txt').innerHTML = ''; $('spk').hidden = true; $('choices').innerHTML = ''; $('more').hidden = true; $('review').hidden = true; if (CMAP && CMAP.hideSay && !CMAP.panning) CMAP.hideSay(); } $('conv').hidden = v !== 'conv'; $('cactors').hidden = v !== 'conv'; $('mapRoot').hidden = v !== 'map' && v !== 'cut'; if (CMAP) CMAP.pause(v !== 'map'); renderTop(); }
 async function playScene(id, nested){

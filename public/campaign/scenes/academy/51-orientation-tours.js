@@ -179,6 +179,7 @@ const DROP = (ids) => FX((c) => c.remove(ids));
 const crowdIn = (c, lead, ids, map, at) => { const all = [lead].concat(ids); c.add(all.map(id => ({ id, at: [map, at[0], at[1]] }))); return c.group(all, [at[0], at[1] - 2], { around: at, instant: true, map }); };
 const CROWD = (lead, ids, map, at) => FX((c) => crowdIn(c, lead, ids, map, at));
 const CROWD_GO = (c, ids, to, around) => c.group(ids, to, { around, stagger: 1 });
+const FAR = [35, 22], FAR_AROUND = [35, 24];   // Nordseite des Brunnenbeckens (vom Treffpunkt der Commons aus „across the basin“)
 
 // ═══════════ Ereignisse ═══════════
 const CORE = ["quad", "clock_tower", "library", "lecture_hall", "classroom", "faculty_wing", "chancellor_office", "council_room", "cafeteria", "card_archive"];
@@ -527,7 +528,8 @@ scene("or_s_fountain", { steps: [
   T("pilar", `"Library first, then the council chamber, then the Workshops, and lunch at half twelve! We are going to be ON TIME!" A gust takes one of the stickers off her clipboard. "Ish!"`),
   T("sebastian", `"Tower, if you'd follow me." [[sebastian|A tall boy with a silver star pin on his sash]] doesn't raise his voice. He doesn't need to; the white collars are already there.`),
   CAM("sebastian"),
-  WHEN(RHW, GOING((c) => CROWD_GO(c, ["sebastian"].concat(TOWER), [58, 34], [56, 36]))),
+  // Rare Hall geht auf die andere Seite des Beckens (dort zählt Pilar, bis sie beim Nordblick zur Bibliothek aufbricht)
+  WHEN(RHW, GOING((c) => Promise.all([CROWD_GO(c, ["pilar"].concat(RARE), FAR, FAR_AROUND), CROWD_GO(c, ["sebastian"].concat(TOWER), [58, 34], [56, 36])]))),
   WHEN(RHW, N("The white collars drift east behind the star pin, unhurried, toward the Chancellor's building. On the far side of the basin [[pilar|the red ribbon]] starts counting her own lot, and then, because somebody moved, counting them again.")),
   WHEN((s) => !RHW(s), GOING((c) => Promise.all([CROWD_GO(c, ["pilar"].concat(RARE), [35, 15], [35, 17]), CROWD_GO(c, ["sebastian"].concat(TOWER), [58, 34], [56, 36])]))),
   WHEN((s) => !RHW(s), N("The blue collars stream north toward the library steps; the white ones drift east behind the star pin, unhurried, toward the Chancellor's building.")),
