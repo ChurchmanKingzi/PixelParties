@@ -7025,6 +7025,7 @@ function sendGameState(room, playerIdx, extra) {
     // Revanche aus und zeigt stattdessen "Weiter" (der Ausgang gehört
     // der Story, nicht dem Spieler).
     isCampaign: gs.isCampaign || false,
+    campaignAcademy: !!(gs.isCampaign && room._campaign && room._campaign.academy),   // Pixel Academy: nach einem Neuladen baut app-main.jsx das Duell ab (academy_duel_abandon)
     campaignArena: gs.campaignArena || null,   // Kampffeld des Kampagnen-Duells (app-fx-55 `PP_BF_KAMPAGNE`), von der Academy aus dem Szenenbild gewählt
     campaignRetry: gs.campaignRetry !== false,
     campaignAnte: gs.isAnte || false,
@@ -7912,6 +7913,7 @@ function sendSpectatorGameState(room) {
     // Revanche aus und zeigt stattdessen "Weiter" (der Ausgang gehört
     // der Story, nicht dem Spieler).
     isCampaign: gs.isCampaign || false,
+    campaignAcademy: !!(gs.isCampaign && room._campaign && room._campaign.academy),   // Pixel Academy: nach einem Neuladen baut app-main.jsx das Duell ab (academy_duel_abandon)
     campaignArena: gs.campaignArena || null,   // Kampffeld des Kampagnen-Duells (app-fx-55 `PP_BF_KAMPAGNE`), von der Academy aus dem Szenenbild gewählt
     campaignRetry: gs.campaignRetry !== false,
     campaignAnte: gs.isAnte || false,
@@ -20699,6 +20701,19 @@ io.on('connection', (socket) => {
         console.error('[Campaign] Duell-Start fehlgeschlagen:', err.message, err.stack);
         socket.emit('cpu_battle_error', 'Could not start duel: ' + (err.message || 'unknown'));
       });
+  });
+
+  // Pixel Academy: Neuladen mitten im Duell. Die Szene, die auf das Ergebnis wartete, lief im iframe und ist mit der Seite weg; die
+  // Academy wertet den Abbruch selbst (Town Rally „draft“: wieder vor dem Draft). app-main.jsx schickt dieses Ereignis statt das verwaiste
+  // Brett zu zeigen: der Raum wird ohne Ergebnis abgebaut (keine Statistik, keine Folgen), damit das nächste Duell starten kann.
+  socket.on('academy_duel_abandon', ({ roomId } = {}) => {
+    if (!currentUser) return;
+    const room = rooms.get(roomId);
+    if (!room || !room._campaign || !room._campaign.academy) return;
+    if (!room.players?.some(p => p.userId === currentUser.userId)) return;
+    console.log(`[Academy] Duell '${room._campaign.duelId}' nach Neuladen verworfen (${currentUser.username}, Raum ${roomId})`);
+    socket.leave('room:' + roomId);
+    cleanupRoom(roomId);
   });
 
   // ── PIXEL ACADEMY: SKILL-TEST-RUNDE IM KARTENCLUB (academy/src/96-church.js, io.skillTest in academy/src/game-bridge.js) ──

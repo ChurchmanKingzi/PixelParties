@@ -250,6 +250,7 @@ function AcademyScreen() {
   const finishDuel = useCallback((won, error, st) => {
     const p = pendingRef.current;
     pendingRef.current = null;
+    window.__ppAcademyDuel = false;
     outcomeRef.current = null;
     stRoomRef.current = null;
     setStRoom(null);
@@ -359,6 +360,7 @@ function AcademyScreen() {
       } else if (m.type === 'duel') {
         if (pendingRef.current) return;
         pendingRef.current = { duelId: m.duelId };
+        window.__ppAcademyDuel = true;   // app-main.jsx: ein Wiedereintritt (kurz getrennt) gehört dieser Szene, kein verwaistes Duell
         outcomeRef.current = null;
         setIntro({ key: Date.now(), name: m.opponentName || 'Opponent', sprite: m.avatar || null, phase: 'in' });
         pendingStartRef.current = () => socket.emit('start_campaign_duel', {

@@ -106,6 +106,9 @@ RL.counting = () => {
   try { return view === "map" && !busy; } catch (e) { return false; }
 };
 if (typeof window !== "undefined" && window.setInterval) setInterval(() => { try { if (RL.counting()) S.rally.ms = (S.rally.ms || 0) + 1000; } catch (e) {} }, 1000);
+// Der Timer zählt nur im Speicher; gespeichert wird er mit der nächsten Änderung. Beim Neuladen/Verlassen der Seite während der Rallye
+// darum sofort sichern, sonst ginge die Zeit seit dem letzten Speichern verloren (z. B. ein ganzes Duell; Draft-Neustart in 97a: die Zeit ist der Preis)
+if (typeof window !== "undefined" && window.addEventListener) window.addEventListener("pagehide", () => { try { if (typeof S !== "undefined" && S && RL.live(S)) save(); } catch (e) {} });
 RL.minutes = (s) => Math.round(((s && s.rally && s.rally.ms) || 0) / 1000 * RL.FACTOR / 60);   // Rallye-Minuten aus den Stationen
 RL.score = (s) => RL.minutes(s) + ((s && s.rally && s.rally.pen) || 0);
 RL.fmt = (min) => { min = Math.max(0, Math.round(min)); const h = Math.floor(min / 60), m = min % 60; return (h ? h + " h " : "") + m + " min"; };
