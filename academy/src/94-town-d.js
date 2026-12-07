@@ -328,6 +328,8 @@ SMALL("enzo", { card: ["\"From the bargain box. Don't tell anyone I have a barga
 { const Hm = say("hamish");
 const MENU = [["The Mulligan", 8, "\"Ginger, lime, a wee bit of patience. That's a Mulligan. Throw it back and try again.\""],
   ["Top Deck", 8, "\"Strawberry float. Whatever's on top is the best part. Like your deck, next game.\""],
+  ["First Round", 10, "\"Sunrise soda with a wee flag on it. Whoever drinks it sits down first. Twice, mind; then it's just juice.\""],
+  ["Chaser", 8, "\"Cherry cola, one big cube. For folk who like to see what the other side does before they move. Good for two games.\""],
   ["Poker Face", 6, "\"Sour lemonade. Finish it without wincing and nothing else can rattle you.\""],
   ["Double or Nothing", 10, "\"Cold brew under sweet cream. Two straws. Half of it's a bet you already lost.\""],
   ["Last Call", 12, "\"Blue cream soda. Drink it slow. It's the last thing I sell before the shutters, and it knows it.\""],
