@@ -16,6 +16,7 @@ Jedes Pixel hat eine Art (mode), nach der clothes.py es je Lauf-Frame einpasst:
   leg    wie over, dazu hinter der Hose
   behind nur wo die Figur nicht ist (Rucksack hinter dem Rücken)
   body   nur auf der Figur (Gürtel), Hände davor
+  cover  über allem, auch über den Händen (Umhang von hinten: die Arme liegen darunter)
 Ansichten: 0 S, 1 SE, 2 E, 3 NE, 4 N, 5 NW, 6 W, 7 SW.
 """
 import os, math
@@ -254,7 +255,8 @@ angel_wings = make_pack(['.' * 9] * 9, ['.' * 7] * 9, ['.' * 5] * 9, straps=Fals
 # Gerechnet statt gerastert: Samt in fünf Tönen (a … e), Licht von rechts oben, Falten, die nach unten breiter werden,
 # Zwischentöne im 2×2-Schachbrett gedithert; Kragen über den Schultern, Schattenkante darunter, gestickte Goldpunkte und eine
 # geflochtene Goldborte am Saum (g/k); von vorn das hellere Futter (p … r).
-_CAPE_ROWS_BACK = {12: (4, 13), 13: (3, 14), **{y: (3, 14) for y in range(14, 22)}, 22: (2, 15), **{y: (1, 16) for y in range(23, 29)}}
+# von hinten über die Arme: ab den Schultern so breit wie Rowan mit hängenden Armen (die Hände verschwinden darunter)
+_CAPE_ROWS_BACK = {12: (4, 13), 13: (3, 14), 14: (2, 15), 15: (1, 16), **{y: (0, 17) for y in range(16, 29)}}
 _CAPE_ROWS_SIDE = {12: (5, 6), 13: (5, 6), 14: (4, 6), 15: (4, 6), **{y: (3, 6) for y in range(16, 22)}, 22: (2, 6), 23: (2, 6),
                    24: (2, 6), 25: (2, 6), 26: (1, 6), 27: (1, 6), 28: (1, 6)}
 _CAPE_CLASP = {0: [(5, 13), (12, 13)], 1: [(6, 13), (12, 13)], 7: [(5, 13), (11, 13)], 2: [(11, 13)], 6: [(6, 13)]}
@@ -276,7 +278,7 @@ def cape(d):
     rows = {}
     for x, y in cells: rows.setdefault(y, []).append(x)
     lining = d in (0, 1, 7)                                                     # von vorn sieht man das Futter
-    mode = 'over' if d in (3, 4, 5) else 'behind'
+    mode = 'cover' if d in (3, 4, 5) else 'behind'
     for (x, y) in cells:
         if (x, y) in rim: out[(x, y)] = ('o', mode); continue
         xs = rows[y]; cx = (min(xs) + max(xs)) / 2; hw = max(1.0, (max(xs) - min(xs)) / 2)
@@ -348,7 +350,7 @@ STYLES = {
     'mushroom_satchel': (mushroom, {'o': '#3a0a10', 'm': '#c42a30', 'l': '#e85a4a', 'x': '#f8f8f4', 'y': '#e8d8b4', 's': '#5a3c24', 't': '#8a6440'}, False),
     'potion_bandolier': (bandolier, {'s': '#5a3418', 't': '#8a5a2c', 'c': '#c4a070', 'x': '#d02a3a', 'y': '#3a7ad0', 'z': '#4ab43a'}, False),
     'cape': (cape, {'o': '#0c0414', 'a': '#1c0a2a', 'b': '#36124a', 'c': '#521c6a', 'd': '#74308c', 'e': '#9a54b0', 'g': '#f6dc78',
-              'k': '#b0842a', 'x': '#f0c83c', 'p': '#74308c', 'q': '#9a54b0', 'r': '#c07ab0'}, False),
+              'k': '#b0842a', 'x': '#f0c83c', 'p': '#521c6a', 'q': '#74308c', 'r': '#9a54b0'}, False),
     'quiver': (quiver, {'o': '#2a1608', 'd': '#5a3418', 'm': '#8a5a2c', 'l': '#b48048', 'y': '#c49a20', 'w': '#f8f8f4', 'f': '#d02a3a', 's': '#3a2410', 't': '#6a4426'}, False),
     'angel_wings': (angel_wings, {'o': '#7a7ad8', 'm': '#c4c4f0', 'l': '#f6ffff'}, False),
     'fanny_pack': (fanny, {'o': '#3a0c2a', 'd': '#9a2a5a', 'm': '#c83c6c', 'l': '#f06c9a', 'x': '#2ac0c0', 's': '#a8306a', 't': '#6e1a44'}, False),

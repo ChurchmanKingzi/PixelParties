@@ -163,30 +163,25 @@ def define(ITEMS, hat, RAMP, P):
     # ── Narrenkappe: zwei Zipfel (rot und grün) mit goldenen Glöckchen ──
     JR = RAMP('#4a0810', '#8a1420', '#c42a30', '#e85a4a')
     JG = RAMP('#0c2a1c', '#164a2a', '#26703a', '#3c9a48', '#6cc45c')
-    J1 = ['....RRRRR.GGGG....', '..RRRRRRRRGGGGGG..', '.RRRR..RRRGGG.GGG.', '.RRR....RRGG...GG.', '.YY.....RRGG...YY.',
-          '.YY....RRRGGG..YY.', '...RRRRRRGGGGGG...', '...BBBBBBBBBBBB...']
-    J2 = ['........GGG.......', '......RRRRGG......', '.....RRRRRRGG.....', '.....RR..RRRG.....', '.....YY.RRRRRR....',
-          '....RYYRRRRRRRR...', '...RRRRRRRRRRRR...', '...BBBBBBBBBBBB...']
-    J3 = ['....GGGG.RRRRR....', '..GGGGGGRRRRRRRR..', '.GGG.GGGRRR..RRRR.', '.GG...GGRR....RRR.', '.YY...GGRR.....YY.',
-          '.YY..GGGRRR....YY.', '...GGGGGGRRRRRR...', '...BBBBBBBBBBBB...']
+    # breit wie der Kopf: Band und Kappe über die ganze Stirn, die Zipfel drei Pixel dick, die Glöckchen außen neben dem Kopf
+    J0 = [h + h[::-1].replace('R', 'G') for h in
+          ['...RRRRR.', '.RRRRRRRR', 'RRRRRRRRR', 'RRR...RRR', 'RR.....RR', 'YY....RRR', 'YY.RRRRRR', '..RRRRRRR', '..BBBBBBB']]
+    J1 = ['...RRRRR..GGGG....', '.RRRRRRRRGGGGGG...', 'RRRRRRRRRGGGGGGG..', 'RRR...RRRGG..GGG..', 'RR.....RRG....GG..',
+          'YY....RRRG....YY..', 'YY.RRRRRRGGGG.YY..', '..RRRRRRRGGGGGGG..', '..BBBBBBBBBBBBBB..']
+    J2 = ['.......GGGG.......', '.....RRRRRGG......', '....RRRRRRRGG.....', '....RRR..RRRG.....', '....RR....RR......',
+          '....YY...RRRRR....', '...RYY.RRRRRRRR...', '..RRRRRRRRRRRRRR..', '..BBBBBBBBBBBBBB..']
     ITEMS['jester_hat'] = hat({
-        # die Zipfel fallen nach links und rechts über die Ohren: von hinten sind die Farben vertauscht; schräg ist der nahe
-        # Zipfel breit, der ferne kürzer; von der Seite sieht man nur den nahen (roten) Zipfel von vorn verkürzt, sein Glöckchen
-        # hängt über dem Ohr, dahinter lugt die Spitze des fernen (grünen) hervor
-        0: ['...RRRRR..GGGGG...', '.RRRRRRRRGGGGGGGG.', 'RRRR..RRRGGG..GGGG', 'RRR....RRGG....GGG', 'YY.....RRGG.....YY',
-            'YY....RRRGGG....YY', '...RRRRRRGGGGGG...', '...BBBBBBBBBBBB...'],
-        1: J1,
-        2: J2,
-        3: J3,
-        4: ['...GGGGG..RRRRR...', '.GGGGGGGGRRRRRRRR.', 'GGGG..GGGRRR..RRRR', 'GGG....GGRR....RRR', 'YY.....GGRR.....YY',
-            'YY....GGGRRR....YY', '...GGGGGGRRRRRR...', '...BBBBBBBBBBBB...'],
-        # gespiegelte Ansichten (Westen und schräg): Farben tauschen, damit sein rechter Zipfel rot bleibt
-        **{v: [r[::-1].translate(str.maketrans('RG', 'GR')) for r in rows] for v, rows in ((5, J3), (6, J2), (7, J1))}},
+        # die Zipfel fallen nach links und rechts über die Ohren: von vorn sein rechter (rot) links im Bild, von hinten rechts;
+        # schräg ist der nahe Zipfel breit, der ferne kürzer; von der Seite sieht man nur den nahen Zipfel von vorn verkürzt,
+        # sein Glöckchen hängt über dem Ohr, dahinter lugt die Spitze des fernen hervor. Gespiegelte Ansichten (Westen und
+        # schräg) tauschen die Farben, damit sein rechter Zipfel rot bleibt.
+        0: J0, 1: J1, 2: J2, 3: [r[::-1] for r in J1], 4: [r[::-1] for r in J0],
+        **{v: [r[::-1].translate(str.maketrans('RG', 'GR')) for r in rows] for v, rows in ((5, [r[::-1] for r in J1]), (6, J2), (7, J1))}},
         {'R': {'ramp': JR, 'base': 1.8, 'amp': 1.2, 'kind': 'dome'},
          'G': {'ramp': JG, 'base': 2.4, 'amp': 1.2, 'kind': 'dome'},
          'Y': {'ramp': GOLD, 'base': 2.0, 'amp': 1.4, 'kind': 'dome'},
          'B': {'ramp': GOLD, 'base': 1.8, 'amp': 1.2, 'kind': 'band', 'tex': 'rib'}},
-        None, -4, noclip='Y')
+        None, -5, noclip='Y')
 
     # ── Schlafmütze: blau-weiß geringelt, der Zipfel fällt nach hinten, am Ende eine Bommel ──
     NB = RAMP('#0e1430', '#1c2650', '#2c3c78', '#40569a', '#6a84c4')

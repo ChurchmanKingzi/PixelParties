@@ -685,7 +685,7 @@ def bag_layer(im, it):
             yy = y + dy
             if not (0 <= x < FW and 0 <= yy < FH): continue
             here = [cls(b, k, x, yy) for b in (base, jack)]
-            if yy >= 16 and any(h in SKIN for h in here) and not (mode.startswith('sat') and (x, y) in BAGS.HAND_BEHIND[d]): continue
+            if yy >= 16 and mode != 'cover' and any(h in SKIN for h in here) and not (mode.startswith('sat') and (x, y) in BAGS.HAND_BEHIND[d]): continue
             if mode in ('leg', 'satleg') and here[0] in PANTS: continue
             if mode == 'behind' and any(here): continue
             if mode == 'body' and not all(here): continue
