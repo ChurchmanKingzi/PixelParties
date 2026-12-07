@@ -85,9 +85,8 @@
   };
   const LOOK = [
     // Sal's Barbershop (room town_north__4, sprites from tools/mapgen/w5_salon.py). The barber chair i_salon_chair stands on
-    // cell (11, 4) of the room, which world.json also names as the room's spot `salon_chair`. Until the hairstyle menu is
-    // connected it only has this text. To connect it, add a spot provider (as cards-ui.js does for the shop counters):
-    //   window.ppSpotProviders.push(() => [{ id: 'salon_chair', label: 'Sit down in the barber chair', map: 'town_north__4', tx: 11, ty: 4, act: openMenu }]);
+    // cell (11, 4) of the room, which world.json also names as the room's spot `salon_chair`. The hairstyle menu (salon.js)
+    // hangs on that cell as a spot provider, the way cards-ui.js does it for the shop counters; this text is only the fallback.
     // A spot on an object goes before its look text (see targets()).
     [/^i_salon_chair/, 'A barber chair of red leather on a chrome foot, turned to face the middle mirror. The seat is still warm.'],
     [/^i_salon_seat/, 'A barber chair, pumped up high and waiting for its next customer.'],

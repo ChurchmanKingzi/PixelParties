@@ -69,6 +69,44 @@ def _shopwin(im, x, y, w, h):
         im.p(x + xx, y + h + 1, KC('cobble', 1))
 
 
+# The scissors on the shop board, drawn pixel by pixel (the 7x7 icon of big.sign read as an X at this size): two pointed
+# blades, only slightly open, crossing at the screw, and below it two round finger rings.  # blade  o screw  r ring
+SCISSORS = ('.......#.....#.......',
+            '.......##...##.......',
+            '.......##...##.......',
+            '.......##...##.......',
+            '........##.##........',
+            '........##.##........',
+            '........##.##........',
+            '........##.##........',
+            '.........###.........',
+            '.........#o#.........',
+            '.........rrr.........',
+            '........rr.rr........',
+            '.....rrrr...rrrr.....',
+            '....rr..rr.rr..rr....',
+            '....r....r.r....r....',
+            '....rr..rr.rr..rr....',
+            '.....rrrr...rrrr.....')
+
+
+def _scissors_board():
+    import big
+    w, h = 24, 21
+    im = Img(w, h)
+    big.box(im, 0, 0, w, h, 'plank', 2.6)
+    for xx in range(w):
+        im.p(xx, 0, RAMP['wood'][0])
+        im.p(xx, h - 1, RAMP['wood'][0])
+    col = {'#': RAMP['dark'][0], 'o': RAMP['yellow'][3], 'r': RAMP['red'][1]}
+    x0, y0 = (w - len(SCISSORS[0])) // 2 + 1, 2
+    for j, row in enumerate(SCISSORS):
+        for i, ch in enumerate(row):
+            if ch != '.':
+                im.p(x0 + i, y0 + j, col[ch])
+    return im
+
+
 def barbershop():
     """The shop as a solid model, built like b3_buildings.building3 (same walls, plinth, roof, awning, board and
     steps), but with the door at the right end of the front and one wide shop window beside it."""
@@ -76,7 +114,6 @@ def barbershop():
     import objects as O
     import big, m3
     import b3_buildings as B3
-    O.ICONS.setdefault('scissors', ['#.....#', '##...##', '.##.##.', '..###..', '.##.##.', '#.#.#.#', '##...##'])
     W, D, H = 5 * 16 - 2, 2 * 16 - 4, B3.HG
     wall, wtex, trim, rooft, roofr, awn = 'white', 'board', 'blue', 'tile', 'slate', 'red'
     M = B3.Model3()
@@ -114,12 +151,11 @@ def barbershop():
     M.box(cxx - 1, cyy - 1, H + hr + 9, 12, 11, 3, tex=m3.flat('cobble', 2.4), top=m3.flat('cobble', 2.9))
     M.box(cxx + 2, cyy + 2, H + hr + 12, 6, 5, 1, tex=m3.flat('dark', 1.0))
     M.chim = (cxx + 5, cyy + 4.5, H + hr + 13)
-    sg = Img(18, 17)                                          # the shop board on the eave, over the window
-    big.sign(sg, 0, 0, 'scissors')
+    sg = _scissors_board()                                    # the shop board on the eave, over the window
     cx = 29
-    M.box(cx - 10, D - 1, H, 20, 2, 19, tex=B3.planks('wood', 1.4), front=T_(sg, -1, -1, ('wood', 0.6)), top=m3.flat('wood', 2.2))
-    for sx in (cx - 12, cx + 10):
-        M.box(sx, D - 1.5, H, 2, 3, 21, tex=m3.flat('wood', 1.0), top=m3.flat('wood', 2.6))
+    M.box(cx - 13, D - 1, H, 26, 2, 23, tex=B3.planks('wood', 1.4), front=T_(sg, -1, -1, ('wood', 0.6)), top=m3.flat('wood', 2.2))
+    for sx in (cx - 15, cx + 13):
+        M.box(sx, D - 1.5, H, 2, 3, 25, tex=m3.flat('wood', 1.0), top=m3.flat('wood', 2.6))
     az, ah, ad = H - 4.5, 4.5, 5                              # the awning over the window
     M.shed(3, D, az, 52, ad, ah, tex=B3.stripes(awn), side=m3.flat(awn, 1.6))
     M.box(3, D + ad - 1.5, az - 2, 52, 1.5, 2.4, tex=lambda u, v: ((awn if (int(u) // 6) % 2 == 0 else 'white'), 1.9), top=B3.stripes(awn))

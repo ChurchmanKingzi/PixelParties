@@ -14,7 +14,9 @@
 //   graue T-Shirt. Schichtfolge: body, legs, feet, tee_solo ODER academy_jacket + top, bag, hair, neck, face, head.
 // Frisuren (Spielgestalter 7.12.2026): Slot hair, auf die Glatze von body gelegt, über Jacke und Oberteil (lange Haare fallen über
 //   den Rücken), unter Schal, Brille und Hut. Standard sind Rowans Locken (hair_default, immer im Besitz); eine Frisur lässt sich
-//   wechseln, aber nicht ablegen. Die übrigen (hair_<id>) zeichnet academy/tools/hair.py; geschnitten werden sie bei Sal. Ein neues Kleidungsstück braucht
+//   wechseln, aber nicht ablegen. Die übrigen (hair_<id>) zeichnet academy/tools/hair.py. Schnitt und Farbe ändert man NUR bei Sal
+//   (salon.js: Frisierstuhl im Barbershop an der Main Street, gegen SC); die Garderobe zeigt die Frisuren, die man schon hatte,
+//   als Übersicht ohne Klick. Belohnungen dürfen weiter give('hair_<id>') + wear(id) rufen. Ein neues Kleidungsstück braucht
 //   einen Eintrag in tools/clothes.py (Zeichnung/Farben) UND hier im Katalog CAT (Name, Text, Herkunft).
 // Taschen (Spielgestalter 7.12.2026): Slot bag. Rowans braune Ledertasche war fest im Sprite; jetzt ist body ohne Tasche
 //   (academy/tools/rowan_nobag.py) und sie der Layer bag_default (immer im Besitz, Standard, solange nichts anderes gewählt ist).
@@ -24,7 +26,7 @@
 //   Einträge pants_default/shoes_default haben darum keinen Layer (immer im Besitz, Standard). Die übrigen (academy/tools/legs.py)
 //   färben genau diese Pixel je Frame um und liegen direkt über body, unter T-Shirt bzw. Jacke (der Saum deckt den Bund).
 // Hüte sitzen auf dem Kopf (Spielgestalter 7.12.2026): unter dem Hut blendet compose() das Haar aus (underHat).
-// Haarfarbe (Spielgestalter 7.12.2026): frei wählbar in der Garderobe (Standardfarben oder Farbrad). Jede Wahl ist eine Farbe der
+// Haarfarbe (Spielgestalter 7.12.2026): gefärbt wird bei Sal (salon.js: Standardfarben oder Farbrad). Jede Wahl ist eine Farbe der
 //   256-Farben-Palette; index.json › hairColors (academy/tools/hair_colors.py) hält zu jeder einen Verlauf aus sechs Palettenfarben.
 //   compose() färbt damit die Frisur und die Brauen (body) um: Ton i von hairColors.source wird ramps[Farbe][i]. Ohne Wahl: Rowans Braun.
 // Spielstand: S.clothes = { own: { id: Tag }, wear: { hair, top, legs, feet, bag, neck, face, head }, nu: { id: 1 } (noch nicht angesehen), jk: 1 (Jacke
@@ -34,8 +36,12 @@
 //   has(id), wear(id), off(slot), worn(slot), name(id), CAT, SLOTS
 //   sheet() → Leinwand des Charsets mit der aktuellen Kleidung (ppDirs = 8, ppFW = 18, ppRows = 3 Laufphasen; für CMAP.setHero),
 //     null solange nicht geladen
-//   frame(dir, scale, ids?) → eine Ansicht als Leinwand (Avatar im Profil, Duell-Bild, Vorschau), key() → ändert sich mit dem Aussehen
+//   frame(dir, scale, ids?, hc?) → eine Ansicht als Leinwand (Avatar im Profil, Duell-Bild, Vorschau), key() → ändert sich mit dem Aussehen
+//     hc (auch bei sheet): Haarfarbe nur für dieses Bild — weggelassen = die gewählte, null = natürlich, '#rrggbb' = diese (Vorschau
+//     im Salon, bevor bezahlt ist); sie steht im Zwischenspeicher-Schlüssel, der Spielstand bleibt unberührt
 //   dye(hex | null) → Haarfarbe setzen (null = natürlich), hairColor() → gewählte Farbe oder null
+//   hairColors() → index.json › hairColors (presets, ramps, source) oder null, solange nicht geladen
+//   onLoaded(fn) → fn läuft nach jedem nachgeladenen Layer (offene Fenster zeichnen ihre Bildchen dann neu)
 // Vormerkungen aus der Zeit vor dem System (s.vars.clothes_owed) und die Jacken-Ausgabe übernimmt sync() beim Neuzeichnen.
 (function () {
   'use strict';
@@ -45,10 +51,10 @@
   const DEF = { hair: 'hair_default', bag: 'bag_default', legs: 'pants_default', feet: 'shoes_default' };   // Standard je Slot (immer im Besitz)
   const KEEP = { hair: 1, legs: 1, feet: 1 };                 // Slots, die nie leer sind (die Tasche lässt sich ablegen)
   // Katalog: slot, name, text (Beschreibung), from (woher, nur gezeigt, solange es fehlt), shop: true = in einem Laden zu kaufen
-  const SAL = 'Sal could cut it for you, at his barbershop on Main Street.';
+  const SAL = 'On the price list at Sal\'s Barbershop on Main Street.';
   const CAT = {
     hair_default: { slot: 'hair', name: 'Your own curls', text: 'Brown, springy and impossible to flatten. Aunt Dee gave up on the comb when you were nine.', from: 'You were born with them.' },
-    // Frisuren (academy/tools/hair.py; die Reihenfolge ist die der Garderobe): bei Sal, Barbershop an der Main Street
+    // Frisuren (academy/tools/hair.py; die Reihenfolge ist die der Preistafel in salon.js): bei Sal, Barbershop an der Main Street
     hair_buzz_cut: { slot: 'hair', name: 'Buzz cut', text: 'Clippers all over, one length. Sal says it takes four minutes and a steady hand, and he has both.', from: SAL },
     hair_crew_cut: { slot: 'hair', name: 'Crew cut', text: 'Short on the sides, a little longer on top. The haircut of people who get up early on purpose.', from: SAL },
     hair_side_part: { slot: 'hair', name: 'Side part', text: 'Combed to one side with a straight part. Respectable. Your aunt would approve.', from: SAL },
@@ -317,8 +323,8 @@
     return null;
   }
   // nach jedem geladenen Layer (gebündelt): neu zusammensetzen, Held auf der Karte und offene Garderobe neu zeichnen
-  let soon = 0;
-  function loaded() { if (soon) return; soon = setTimeout(() => { soon = 0; cache.clear(); changed(); try { const o = document.querySelector('.cl-wrap'); if (o) paint(o); } catch (e) {} }, 0); }
+  let soon = 0; const loadFns = [];
+  function loaded() { if (soon) return; soon = setTimeout(() => { soon = 0; cache.clear(); changed(); try { const o = document.querySelector('.cl-wrap'); if (o) paint(o); } catch (e) {} for (const f of loadFns) { try { f(); } catch (e) {} } }, 0); }
   // bereit, wenn die Grundlayer, die getragene Frisur und Tasche da sind (ohne sie stünde Rowan kurz mit Glatze da)
   const isReady = () => !!(meta && layer('body') && layer('tee_solo') && layer('academy_jacket') && ['hair', 'bag'].every(sl => !LAY.has(worn(sl)) || layer(worn(sl))));
   // Zusammensetzen: body (Glatze, ohne Tasche), Grundfigur (graues T-Shirt bzw. Jacke + Darunter), Tasche, Frisur (lange Haare fallen über den Rücken),
@@ -371,8 +377,10 @@
     clips.set(k, c); if (clips.size > 24) clips.delete(clips.keys().next().value);
     return c;
   }
-  function compose(ids) {
-    const hc = hairColor(), key = ids.join(',') + (hc ? '|' + hc : ''); if (cache.has(key)) return cache.get(key);
+  // hc: Haarfarbe nur für dieses Bild (undefined = die gewählte, null = natürlich; unbekannte Farben = natürlich)
+  const hcOf = (hc) => (hc === undefined ? hairColor() : hc && meta.hairColors && meta.hairColors.ramps[hc] ? hc : null);
+  function compose(ids, hc) {
+    hc = hcOf(hc); const key = ids.join(',') + (hc ? '|' + hc : ''); if (cache.has(key)) return cache.get(key);
     const fw = meta.frameWidth, fh = meta.frameHeight, rows = meta.rows || 1, c = document.createElement('canvas'); c.width = fw * 8; c.height = fh * rows;
     const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
     const jk = ids.includes('academy_jacket');
@@ -401,10 +409,10 @@
     cache.set(key, out); if (cache.size > 40) cache.delete(cache.keys().next().value);
     return out;
   }
-  const sheet = (ids) => (isReady() ? compose(ids || outfit()) : null);
+  const sheet = (ids, hc) => (isReady() ? compose(ids || outfit(), hc) : null);
   // eine Ansicht, ganzzahlig vergrößert (Menü) oder in Pixelgröße
-  function frame(dir, scale, ids) {
-    const sh = sheet(ids); if (!sh) return null; scale = scale || 1;
+  function frame(dir, scale, ids, hc) {
+    const sh = sheet(ids, hc); if (!sh) return null; scale = scale || 1;
     const c = document.createElement('canvas'), w = sh.ppFW, h = sh.height / (sh.ppRows || 1); c.width = w * scale; c.height = h * scale;
     const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(sh, ((dir | 0) & 7) * w, 0, w, h, 0, 0, c.width, c.height);
     if (scale === 1) c.ppNative = true;
@@ -412,7 +420,7 @@
   }
   const key = () => (isReady() ? 'c' : 'x') + ver + ':' + outfit().join(',') + ':' + (hairColor() || '');
 
-  const API = { CAT, SLOTS, give, has, wear, off, worn, outfit, uniform, sync, sheet, frame, key, dye, hairColor, name: (id) => (CAT[id] || {}).name || id, get ready() { return isReady(); } };
+  const API = { CAT, SLOTS, give, has, wear, off, worn, outfit, uniform, sync, sheet, frame, key, dye, hairColor, hairColors: () => (meta && meta.hairColors) || null, onLoaded: (fn) => { loadFns.push(fn); }, name: (id) => (CAT[id] || {}).name || id, get ready() { return isReady(); } };
   window.PPClothes = STORY.clothes = API;
 
   // ── Pockets › Clothes: die Garderobe ──
@@ -431,6 +439,11 @@
     for (const sl of SLOTS) {
       const ids = all.filter(id => CAT[id].slot === sl);
       h += '<div class="hh">' + esc(SLOT_NAME[sl].toUpperCase()) + '</div><div class="cl-grid">';
+      // Frisuren: nur die, die man schon hatte, als Übersicht ohne Klick (geschnitten und gefärbt wird im Salon, salon.js)
+      if (sl === 'hair') {
+        for (const id of ids) if (has(id)) h += '<span class="cl-t cl-ro' + (worn(sl) === id ? ' on' : '') + '" title="' + esc(CAT[id].name) + '"><canvas data-cl-icon="' + id + '" width="36" height="72"></canvas></span>';
+        h += '</div>' + hairNote(); continue;
+      }
       for (const id of ids) {
         if (sl === 'top' && !uni && id !== 'tee' && !has(id)) continue;
         const mine = has(id), on = worn(sl) === id;
@@ -438,68 +451,18 @@
           + '<canvas data-cl-icon="' + id + '" width="36" height="72"></canvas>' + (mine && c.nu[id] ? '<i class="cl-new">NEW</i>' : '') + '</button>';
       }
       h += '</div>';
-      if (sl === 'hair') h += dyeHtml();
     }
     const x = pick && CAT[pick];
     if (x) h += '<div class="pk-det cl-det"><div><b>' + esc(has(pick) ? x.name : '???') + '</b>' + (worn(x.slot) === pick ? ' <span class="note">(wearing)</span>' : x.slot === 'top' && !uni && has(pick) ? ' <span class="note">(goes under the Academy jacket)</span>' : '') + '<br>'
       + esc(has(pick) ? x.text : 'Not yet yours. ' + (x.from || '')) + '</div></div>';
     return h + '</div></div>';
   }
-  // ── Haarfarbe: Standardfarben und ein Farbrad aus Palettenfarben (Farbton rundum, Sättigung nach außen, Helligkeit in Stufen) ──
-  const LIGHT = [18, 32, 46, 60, 74, 88];                  // Helligkeitsstufen (CIE-L*) des Rads
-  const WR = 8, WC = 6;                                     // Rad: Radius in Zellen, Zellgröße in px
-  let lt = 2;
-  const labOf = (() => {
-    const lin = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }, m = new Map();
-    return (h) => {
-      if (m.has(h)) return m.get(h);
-      const r = lin(parseInt(h.slice(1, 3), 16)), g = lin(parseInt(h.slice(3, 5), 16)), b = lin(parseInt(h.slice(5, 7), 16));
-      const f = (t) => t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116;
-      const x = f((0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047), y = f(0.2126 * r + 0.7152 * g + 0.0722 * b), z = f((0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883);
-      const v = [116 * y - 16, 500 * (x - y), 200 * (y - z)]; m.set(h, v); return v;
-    };
-  })();
-  // Zelle (i, j) des Rads → nächste Palettenfarbe zu Farbton, Sättigung und Helligkeitsstufe (null außerhalb)
-  const wheelCache = new Map();
-  function wheel(l) {
-    if (wheelCache.has(l)) return wheelCache.get(l);
-    const pal = Object.keys(meta.hairColors.ramps).map(h => [h, labOf(h)]), n = 2 * WR + 1, cells = [];
-    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-      const u = (i - WR) / WR, v = (j - WR) / WR, r = Math.hypot(u, v); if (r > 1.04) { cells.push(null); continue; }
-      const hu = Math.atan2(v, u), C = r * 80, L = LIGHT[l], A = C * Math.cos(hu), B = C * Math.sin(hu);
-      let best = null, bd = 1e9;
-      for (const [h, q] of pal) { const d = (q[0] - L) * (q[0] - L) * 1.4 + (q[1] - A) * (q[1] - A) + (q[2] - B) * (q[2] - B); if (d < bd) { bd = d; best = h; } }
-      cells.push(best);
-    }
-    wheelCache.set(l, cells); return cells;
-  }
-  function dyeHtml() {
-    if (!meta || !meta.hairColors) return '';
-    const hc = hairColor(), P = meta.hairColors;
-    let h = '<div class="hh">HAIR COLOR</div><div class="note">Dye your hair any color you like: pick a classic shade, or choose your own on the wheel. Natural brings back your own brown.</div><div class="cl-dye">';
-    for (const p of P.presets) {
-      const sw = p.base ? P.ramps[p.base] : P.source;
-      h += '<button class="cl-sw' + ((p.base || null) === hc ? ' on' : '') + '" data-cl-dye="' + (p.base || '') + '" title="' + esc(p.name) + '">'
-        + '<i style="background:' + sw[4] + '"></i><i style="background:' + sw[3] + '"></i><i style="background:' + sw[2] + '"></i></button>';
-    }
-    h += '</div><div class="cl-wheel"><canvas data-cl-wheel="1" width="' + (2 * WR + 1) * WC + '" height="' + (2 * WR + 1) * WC + '" title="Pick a color"></canvas><div class="cl-light">';
-    for (let i = LIGHT.length - 1; i >= 0; i--) h += '<button class="cl-lt' + (i === lt ? ' on' : '') + '" data-cl-lt="' + i + '" title="' + (i === LIGHT.length - 1 ? 'Lightest' : i === 0 ? 'Darkest' : 'Lighter / darker') + '"><i data-cl-ltc="' + i + '"></i></button>';
-    h += '</div><div class="cl-pick"><span class="note">' + (hc ? 'Your color' : 'Natural') + '</span>' + (hc ? '<i style="background:' + hc + '"></i>' : '') + '</div></div>';
-    return h;
-  }
-  function paintWheel(o) {
-    const cv = o.querySelector('[data-cl-wheel]'); if (!cv || !meta || !meta.hairColors) return;
-    const g = cv.getContext('2d'), cells = wheel(lt), n = 2 * WR + 1, hc = hairColor();
-    g.clearRect(0, 0, cv.width, cv.height);
-    cells.forEach((h, k) => { if (!h) return; g.fillStyle = h; g.fillRect((k % n) * WC, ((k / n) | 0) * WC, WC, WC); });
-    // gewählte Farbe: jede Zelle mit ihr bekommt einen Rahmen (hell auf dunkel, dunkel auf hell)
-    if (hc) cells.forEach((h, k) => {
-      if (h !== hc) return; const x = (k % n) * WC, y = ((k / n) | 0) * WC;
-      g.fillStyle = labOf(h)[0] > 55 ? '#12101f' : '#fff8e8';
-      g.fillRect(x, y, WC, 1); g.fillRect(x, y + WC - 1, WC, 1); g.fillRect(x, y, 1, WC); g.fillRect(x + WC - 1, y, 1, WC);
-    });
-    // Helligkeitsknöpfe: Grau der Stufe
-    o.querySelectorAll('[data-cl-ltc]').forEach(i => { const c = wheel(Number(i.dataset.clLtc)); i.style.background = c[WR * n + WR]; });
+  // Haare in der Garderobe: nur Auskunft (Frisur, Farbe) und der Hinweis auf den Salon
+  function hairNote() {
+    const hc = hairColor(), P = meta && meta.hairColors, pre = hc && P ? P.presets.find(p => p.base === hc) : null, sw = hc && P ? P.ramps[hc] : P ? P.source : null;
+    return '<div class="note cl-hc">' + esc(CAT[worn('hair')].name) + ' · ' + esc(!hc ? 'Natural color' : pre ? pre.name : 'Custom color')
+      + (sw ? ' <span class="cl-sw"><i style="background:' + sw[4] + '"></i><i style="background:' + sw[3] + '"></i><i style="background:' + sw[2] + '"></i></span>' : '')
+      + '<br>Cut and color are changed at Sal\'s Barbershop on Main Street.</div>';
   }
   // Vorschau-Bildchen eines Kleidungsstücks: Rowan von schräg vorn damit (fehlende: nur der Umriss in Schattenblau)
   function icon(cv, id) {
@@ -514,7 +477,6 @@
   function paint(o) {
     const big = o.querySelector('[data-cl-big]');
     if (big) { const f = frame(dir, 6); if (f) { big.width = f.width; big.height = f.height; const g = big.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(f, 0, 0); } }
-    paintWheel(o);
     o.querySelectorAll('[data-cl-icon]').forEach(cv => { if (io && !cv.dataset.clSeen) io.observe(cv); else icon(cv, cv.dataset.clIcon); });
   }
   function bind(o, redraw) {
@@ -529,16 +491,6 @@
       const c = st(); if (c) delete c.nu[id];
       redraw();
     });
-    o.querySelectorAll('[data-cl-dye]').forEach(b => b.onclick = () => { dye(b.dataset.clDye || null); try { sfx('booster_card_whoosh', .22); } catch (e) {} redraw(); });
-    o.querySelectorAll('[data-cl-lt]').forEach(b => b.onclick = () => { lt = Number(b.dataset.clLt); try { sfx('ui_click', .3); } catch (e) {} redraw(); });
-    const wv = o.querySelector('[data-cl-wheel]');
-    if (wv) wv.onclick = (e) => {
-      const r = wv.getBoundingClientRect(), n = 2 * WR + 1;
-      const i = Math.floor((e.clientX - r.left) / r.width * n), j = Math.floor((e.clientY - r.top) / r.height * n);
-      if (i < 0 || j < 0 || i >= n || j >= n) return;
-      const h = wheel(lt)[j * n + i]; if (!h) return;
-      dye(h); try { sfx('booster_card_whoosh', .22); } catch (e2) {} redraw();
-    };
     // „NEW“ bleibt am Stück, bis man es anklickt oder anzieht
   }
   (window.PPPocketsExtra = window.PPPocketsExtra || []).push({ id: 'clothes', label: 'Clothes', count: () => GRID().filter(has).length, html, bind });
@@ -550,11 +502,7 @@
     + '.cl-t{position:relative;padding:3px;line-height:0;background:#1a1a2e;box-shadow:0 0 0 2px #3e3e51}.cl-t canvas{image-rendering:pixelated;display:block}'
     + '.cl-t.on{box-shadow:0 0 0 2px #fbc86a,0 0 0 4px #12101f}.cl-t.sel:not(.on){box-shadow:0 0 0 2px #9ba3ca}'
     + '.cl-new{position:absolute;right:-4px;top:-6px;font-style:normal;font-size:10px;line-height:1;padding:2px 3px;background:#fbc86a;color:#12101f}'
-    + '.cl-dye{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.cl-sw{display:flex;padding:3px;background:#1a1a2e;box-shadow:0 0 0 2px #3e3e51}'
-    + '.cl-sw i{display:block;width:6px;height:18px}.cl-sw.on{box-shadow:0 0 0 2px #fbc86a,0 0 0 4px #12101f}'
-    + '.cl-wheel{display:flex;align-items:flex-start;gap:10px;margin:4px 0 8px}.cl-wheel canvas{image-rendering:pixelated;cursor:pointer;background:#1a1a2e;padding:4px;box-shadow:0 0 0 2px #3e3e51}'
-    + '.cl-light{display:flex;flex-direction:column;gap:4px}.cl-lt{padding:2px;line-height:0;background:#1a1a2e;box-shadow:0 0 0 2px #3e3e51}.cl-lt i{display:block;width:12px;height:10px}'
-    + '.cl-lt.on{box-shadow:0 0 0 2px #fbc86a}.cl-pick{display:flex;flex-direction:column;gap:4px}.cl-pick i{display:block;width:24px;height:24px;box-shadow:0 0 0 2px #3e3e51}'
+    + '.cl-ro{display:inline-block}.cl-hc{margin:0 0 6px}.cl-sw{display:inline-flex;vertical-align:middle;margin-left:4px;padding:2px;background:#1a1a2e;box-shadow:0 0 0 2px #3e3e51}.cl-sw i{display:block;width:5px;height:12px}'
     + '@media (max-width:560px){.cl-wrap{flex-direction:column;align-items:stretch}}';
   document.head.append(css);
 
