@@ -117,6 +117,20 @@ def step(px, d, phase):
         f2 = shift(fwd_leg, fx, 0, 26) if fx else dict(fwd_leg)
         b2 = shift(back_leg, 0, -1, HIP + 1)
         if fx: b2 = shift(b2, -fx, 0, 25)
+        else:                                          # gerade von vorn/hinten: Beine rücken unter den Körper zusammen
+            inward = lambda l: 1 if l is A else -1
+            f2 = shift(f2, inward(fwd_leg), 0, 25)
+            b2 = shift(b2, inward(back_leg), 0, 24)
+            # die gehobene Ferse wirkt verkürzt: der Schuh verliert eine Spalte innen (Umriss rückt nach), damit zwischen
+            # den Füßen eine Lücke bleibt
+            sx = [x for (x, y), c in b2.items() if hx(c) in SHOES]
+            k = -1 if back_leg is A else 1             # nach außen
+            inner_x = max(sx) if back_leg is A else min(sx)
+            sh = {p: c for p, c in b2.items() if hx(c) in SHOES}
+            b2 = {p: c for p, c in b2.items() if p not in sh}
+            for (x, y), c in sh.items():
+                if x == inner_x + k: continue
+                b2[(x + k, y) if x == inner_x else (x, y)] = c
         b2 = {p: c for p, c in b2.items() if p[1] >= HIP or p in back_leg}
         legs = {}
         # das nähere Bein zuletzt: von vorn/schräg vorn das vordere, von hinten das hintere
