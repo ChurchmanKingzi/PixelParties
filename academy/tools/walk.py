@@ -19,8 +19,10 @@ Ein Schritt-Bild (Kontaktpose) entsteht so:
   * von vorn/hinten/schräg: das hintere Bein hebt den Fuß 1 px; schräg setzt das vordere Bein zusätzlich 1 px in
     Blickrichtung auf und das hintere 1 px dagegen. Welches Bein vorn ist, folgt der Blickrichtung (linke Seite der
     Figur bei Blick (fx, fy) liegt in Richtung (fy, −fx), y nach unten).
-  * von der Seite (E/W): Schrittstellung, unten schert die vordere Hälfte der Beine in Blickrichtung aus, die hintere
-    zurück (1 px, bei Beinen ab 5 Zeilen gestuft bis 2 px wie bei Rowan).
+  * von der Seite (E/W): Schrittstellung wie bei Rowan (umgekehrtes V): der ganze Beinblock zweimal, an der Hüfte deckungs-
+    gleich, nach unten gestuft 1 px (ab 5 Zeilen Beinlänge 2 px) vor bzw. zurück; das ferne Bein in dunkleren Tönen aus den
+    eigenen Farben der Figur, das nahe darüber.
+  * Getragenes zwischen den Beinen (PROP, z. B. Georgies Drache) bleibt samt Umriss beim Oberkörper.
 Alles bleibt pixelgenau aus den Originalfarben (keine neuen Farben, Palette unberührt).
 """
 import json, os, sys
@@ -46,6 +48,12 @@ LEGS = {
 }
 
 lum = lambda c: 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
+
+# Getragenes, das bis zwischen die Beine reicht, aber nicht mitläuft (Spielgestalter: „Georgies Drache sollte keine
+# Laufanimation haben, sie trägt ihn nur“): Farbtest je Figur; solche Pixel und ihr dunkler Umriss bleiben beim Körper.
+PROP = {
+    'georgie': lambda c: (c[1] > c[0] + 40 and c[1] > c[2] + 30) or sum(c[:3]) > 600,   # grünes Plüschtier mit weißem Bauch
+}
 
 def frames(im, fw):
     out = []
@@ -102,42 +110,58 @@ def find_legs(px, ax, cap):
     if ybot - hip < 1: hip = ybot - 1
     return seam, hip, ybot
 
-def split(px, seam, hip, ybot, ax):
+def split(px, seam, hip, ybot, ax, prop=None):
     """Beinpixel (über der Breite der Füße, unterhalb der Hüfte) → (links von der Naht, rechts), Rest"""
-    feet = body_feet(px, ax)[1] or [seam]
+    keep = set()
+    if prop:                                                 # Getragenes samt dunklem Umriss gehört zum Oberkörper
+        keep = {p for p, c in px.items() if prop(c)}
+        keep |= {(x + dx, y + dy) for x, y in keep for dx in (-1, 0, 1) for dy in (-1, 0, 1)
+                 if (x + dx, y + dy) in px and lum(px[(x + dx, y + dy)]) < 60}
+    feet = [x for x in body_feet({p: c for p, c in px.items() if p not in keep}, ax)[1]] or [seam]
     x0, x1 = min(feet) - 1, max(feet) + 1
     A, B, rest = {}, {}, {}
     for (x, y), c in px.items():
-        if y >= hip and x0 <= x <= x1:
+        if y >= hip and x0 <= x <= x1 and (x, y) not in keep:
             if x < seam: A[(x, y)] = c
             elif x > seam: B[(x, y)] = c
             else: (A if c is not None else B)[(x, y)] = c      # Nahtspalte bleibt beim linken Bein (dunkler Rand)
         else: rest[(x, y)] = c
-    return A, B, rest
+    return A, B, rest, {p: rest[p] for p in keep}
 
 def paint(dst, src, dx=0, dy=0, fh=99, fw=99):
     for (x, y), c in src.items():
         if 0 <= x + dx < fw and 0 <= y + dy < fh: dst[(x + dx, y + dy)] = c
 
-def step(px, d, left_first, legs, fw, fh, ax):
+def shade_map(cols):
+    """je Farbe eine dunklere aus den eigenen Farben der Figur (fernes Bein von der Seite), keine neuen Farben"""
+    m = {}
+    for c in cols:
+        t = tuple(v * 0.72 for v in c[:3]); cand = [k for k in cols if lum(k) < lum(c) - 6]
+        m[c] = min(cand, key=lambda k: sum((a - b) ** 2 for a, b in zip(k[:3], t))) if cand else c
+    return m
+
+def step(px, d, left_first, legs, fw, fh, ax, shade=None, prop=None):
     if not legs: return dict(px)
     seam, hip, ybot = legs
     fx, fy = FACE[d]
-    A, B, rest = split(px, seam, hip, ybot, ax)
+    A, B, rest, held = split(px, seam, hip, ybot, ax, prop)
     short = ybot - hip <= 2                                 # nur Füße unter einem Saum (Kleid, Robe, langer Mantel)
     sink = 1                                                # die Hüfte sinkt beim Aufsetzen, bei jeder Figur
     out = {}
-    if fx and not fy:                                       # Seite: Schrittstellung
+    if fx and not fy:                                       # Seite: Schrittstellung wie bei Rowan (umgekehrtes V)
+        # Von der Seite decken sich die Beine; der ganze Beinblock wird zweimal gezeichnet, oben an der Hüfte deckungsgleich,
+        # nach unten gestuft auseinander: ein Bein in Blickrichtung, eins zurück. Das ferne Bein in dunkleren Tönen der Figur
+        # zuerst, das nahe darüber. Linke Seite der Figur bei Blick nach Osten liegt hinten (fern), nach Westen vorn.
         legs_all = {**A, **B}
-        xs = [x for x, y in legs_all if y >= ybot - 1] or [x for x, y in legs_all]
-        xc = (min(xs) + max(xs)) / 2
-        for (x, y), c in legs_all.items():
-            t = (y - hip) / max(1, ybot - hip)
-            if ybot - hip >= 5: k = 2 if t >= 0.7 else (1 if t >= 0.3 else 0)    # lange Beine: Schritt wie bei Rowan
-            else: k = 1 if t >= 0.45 else 0
-            front = (x - xc) * fx > 0
-            out[(x + (k if front else -k) * fx, y)] = c
-        # Lücke im Schritt schließen: Oberkörper sinkt darüber
+        L = max(1, ybot - hip); off = 2 if L >= 5 else 1
+        near_fwd = left_first == (fx < 0)
+        def leg_copy(sign, dark):
+            o = {}
+            for (x, y), c in legs_all.items():
+                o[(x + sign * fx * round(off * (y - hip) / L), y)] = shade.get(c, c) if dark and shade else c
+            return o
+        paint(out, leg_copy(-1 if near_fwd else 1, True), 0, 0, fh, fw)     # fern
+        paint(out, leg_copy(1 if near_fwd else -1, False), 0, 0, fh, fw)    # nah
         paint(out, rest, 0, sink, fh, fw)
         return {p: c for p, c in out.items() if 0 <= p[0] < fw and 0 <= p[1] < fh}
     # vorn/hinten/schräg: welches Bild-Bein ist das linke der Figur?
@@ -152,6 +176,7 @@ def step(px, d, left_first, legs, fw, fh, ax):
         paint(out, far, far_d[0], far_d[1], fh, fw)
         paint(out, rest, 0, sink, fh, fw)
         paint(out, near, near_d[0], near_d[1], fh, fw)
+        paint(out, held, 0, sink, fh, fw)                    # Getragenes liegt vor den Füßen
         return out
     paint(out, back, -sx if fx else 0, -1, fh, fw)
     paint(out, fwd, sx if fx else 0, 0, fh, fw)
@@ -169,6 +194,8 @@ def build(name):
     out = Image.new('RGBA', (fw * N, fh * PH), (0, 0, 0, 0))
     info = {}
     leg_h = LEGS.get(name) or ((legs0[2] - legs0[1]) if legs0 else cap)   # Beinlänge (Vorderansicht), gilt für alle Ansichten
+    shade = shade_map({c for f in fr for c in f.values()})
+    prop = PROP.get(name)
     for d in range(N):
         px = fr[d]
         fx, fy = FACE[d]
@@ -179,7 +206,7 @@ def build(name):
             legs = (int(round((min(xs) + max(xs)) / 2)), ybot - leg_h, ybot)
         info[d] = legs
         for ph, lf in ((1, True), (2, False)):
-            for (x, y), c in step(px, d, lf, legs, fw, fh, ax).items(): out.putpixel((d * fw + x, ph * fh + y), c)
+            for (x, y), c in step(px, d, lf, legs, fw, fh, ax, shade, prop).items(): out.putpixel((d * fw + x, ph * fh + y), c)
         for (x, y), c in px.items(): out.putpixel((d * fw + x, y), c)
     out.save(os.path.join(CS, name + '_walk.png'))
     return {'w': fw, 'h': fh, 'leg': leg_h, 'legs': {str(d): (list(v) if v else None) for d, v in info.items()}}
