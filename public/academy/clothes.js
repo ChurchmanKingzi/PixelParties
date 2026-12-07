@@ -11,9 +11,10 @@
 //   Sicht kommt; nichts ist vorgebacken, jede Kombination entsteht zur Laufzeit (Zwischenspeicher der letzten 40 Outfits).
 // Schuluniform (Spielgestalter 6.12.2026): Sobald Rowan die rote Jacke besitzt, ist sie IMMER zu sehen. Oberteile (slot top) sind
 //   dann, was er darunter trägt (Ausschnitt, Kragen); Standard ist uniform_shirt (Hemd und Krawatte). Vor der Ausgabe trägt er das
-//   graue T-Shirt. Schichtfolge: body, hair, tee_solo ODER academy_jacket + top, neck, face, head.
-// Frisuren (Spielgestalter 7.12.2026): Slot hair, direkt auf die Glatze von body gelegt, unter allem anderen. Standard sind
-//   Rowans Locken (hair_default, immer im Besitz); eine Frisur lässt sich wechseln, aber nicht ablegen. Ein neues Kleidungsstück braucht
+//   graue T-Shirt. Schichtfolge: body, tee_solo ODER academy_jacket + top, hair, neck, face, head.
+// Frisuren (Spielgestalter 7.12.2026): Slot hair, auf die Glatze von body gelegt, über Jacke und Oberteil (lange Haare fallen über
+//   den Rücken), unter Schal, Brille und Hut. Standard sind Rowans Locken (hair_default, immer im Besitz); eine Frisur lässt sich
+//   wechseln, aber nicht ablegen. Die übrigen (hair_<id>) zeichnet academy/tools/hair.py; geschnitten werden sie bei Sal. Ein neues Kleidungsstück braucht
 //   einen Eintrag in tools/clothes.py (Zeichnung/Farben) UND hier im Katalog CAT (Name, Text, Herkunft).
 // Spielstand: S.clothes = { own: { id: Tag }, wear: { hair, top, neck, face, head }, nu: { id: 1 } (noch nicht angesehen), jk: 1 (Jacke
 //   übernommen) }. Alte ids (denim_jacket, oilskin_coat, wear.top = academy_jacket) setzt st() um.
@@ -31,8 +32,40 @@
   const SLOT_NAME = { hair: 'Hair', top: 'Tops', neck: 'Around the neck', face: 'Eyes', head: 'Hats' };
   const KEEP = { hair: 'hair_default' };   // Slots, die nie leer sind: Standard
   // Katalog: slot, name, text (Beschreibung), from (woher, nur gezeigt, solange es fehlt), shop: true = in einem Laden zu kaufen
+  const SAL = 'Sal could cut it for you, at his barbershop on Main Street.';
   const CAT = {
     hair_default: { slot: 'hair', name: 'Your own curls', text: 'Brown, springy and impossible to flatten. Aunt Dee gave up on the comb when you were nine.', from: 'You were born with them.' },
+    // Frisuren (academy/tools/hair.py; die Reihenfolge ist die der Garderobe): bei Sal, Barbershop an der Main Street
+    hair_buzz_cut: { slot: 'hair', name: 'Buzz cut', text: 'Clippers all over, one length. Sal says it takes four minutes and a steady hand, and he has both.', from: SAL },
+    hair_crew_cut: { slot: 'hair', name: 'Crew cut', text: 'Short on the sides, a little longer on top. The haircut of people who get up early on purpose.', from: SAL },
+    hair_side_part: { slot: 'hair', name: 'Side part', text: 'Combed to one side with a straight part. Respectable. Your aunt would approve.', from: SAL },
+    hair_undercut: { slot: 'hair', name: 'Undercut', text: 'Sides clipped close, the top left long and swept back. It looks like a decision.', from: SAL },
+    hair_pompadour: { slot: 'hair', name: 'Pompadour', text: 'Swept up and back into a roll, held there by something Sal calls "pomade" and won\'t let you smell.', from: SAL },
+    hair_quiff: { slot: 'hair', name: 'Quiff', text: 'Like a pompadour, but it has stopped trying quite so hard.', from: SAL },
+    hair_slicked_back: { slot: 'hair', name: 'Slicked back', text: 'Combed straight back and set. You could be a croupier. You could be a villain.', from: SAL },
+    hair_curtains: { slot: 'hair', name: 'Curtains', text: 'Parted down the middle, falling to either side like stage curtains.', from: SAL },
+    hair_bowl_cut: { slot: 'hair', name: 'Bowl cut', text: 'Cut straight around, as if by someone with a bowl. Sal swears he did not use a bowl.', from: SAL },
+    hair_mohawk: { slot: 'hair', name: 'Mohawk', text: 'Shaved at the sides, one tall ridge down the middle. Nobody will lose you in a crowd.', from: SAL },
+    hair_faux_hawk: { slot: 'hair', name: 'Faux hawk', text: 'A mohawk for people who still want a job interview.', from: SAL },
+    hair_spiky: { slot: 'hair', name: 'Spiky', text: 'Pulled into points with far too much wax. It sways a little when you run.', from: SAL },
+    hair_bedhead: { slot: 'hair', name: 'Bedhead', text: 'Exactly how it looks when you wake up, but on purpose and for money.', from: SAL },
+    hair_afro: { slot: 'hair', name: 'Afro', text: 'Round, soft and enormous. Hats are a negotiation now.', from: SAL },
+    hair_tight_curls: { slot: 'hair', name: 'Tight curls', text: 'Short, springy curls, kept neat. Like yours, but they have been to a good school.', from: SAL },
+    hair_man_bun: { slot: 'hair', name: 'Man bun', text: 'Pulled back and tied in a knot on the back of your head. You have started saying "honestly" a lot.', from: SAL },
+    hair_low_ponytail: { slot: 'hair', name: 'Low ponytail', text: 'Pulled back and tied low at the nape. Practical, for long days at the table.', from: SAL },
+    hair_shoulder_length: { slot: 'hair', name: 'Shoulder length', text: 'Straight, parted down the middle, down to your shoulders.', from: SAL },
+    hair_long_wavy: { slot: 'hair', name: 'Long and wavy', text: 'Long, loose waves halfway down your back. The sea air does the rest.', from: SAL },
+    hair_mullet: { slot: 'hair', name: 'Mullet', text: 'Business at the front, a party at the back. Sal did it with a straight face.', from: SAL },
+    hair_bob: { slot: 'hair', name: 'Bob', text: 'Cut level with your chin all the way around, with a heavy fringe at the sides.', from: SAL },
+    hair_emo_fringe: { slot: 'hair', name: 'Swoop fringe', text: 'A long fringe swept across your forehead. It gets in your eyes, and that is the point.', from: SAL },
+    hair_side_fringe: { slot: 'hair', name: 'Side-swept fringe', text: 'Bangs combed sideways across the forehead.', from: SAL },
+    hair_cornrows: { slot: 'hair', name: 'Cornrows', text: 'Braided flat to the head in neat rows, front to back. It took a whole afternoon.', from: SAL },
+    hair_dreadlocks: { slot: 'hair', name: 'Dreadlocks', text: 'Rope-thick locks down past your shoulders. They swing when you turn.', from: SAL },
+    hair_twin_braids: { slot: 'hair', name: 'Twin braids', text: 'Parted in the middle, two braids hanging forward over your shoulders.', from: SAL },
+    hair_high_ponytail: { slot: 'hair', name: 'High ponytail', text: 'Pulled high on the crown and left to swing. It whips around when you turn your head.', from: SAL },
+    hair_flat_top: { slot: 'hair', name: 'Flat top', text: 'Clipped short at the sides, the top cut dead flat. You could rest a cup of tea on it.', from: SAL },
+    hair_wolf_cut: { slot: 'hair', name: 'Wolf cut', text: 'Shaggy, choppy layers, longer at the back. Half rock band, half shipwreck.', from: SAL },
+    hair_space_buns: { slot: 'hair', name: 'Space buns', text: 'Two buns, one on each side of the crown. Very hard to take seriously, which is freeing.', from: SAL },
     academy_jacket: { slot: 'uniform', name: 'Competitive Play jacket', text: 'Red, gray collar, the Academy crest where a sponsor would go. Issued to the Commons on arrival.', from: 'Issued when you arrive at the Academy.' },
     uniform_shirt: { slot: 'top', name: 'Academy shirt and tie', text: 'White shirt, navy tie. It came folded inside the jacket, with a note: "Top button optional. Tie not."', from: 'Comes with the Academy jacket.' },
     tee: { slot: 'top', name: 'Gray T-shirt', text: 'The one you came in. Washed at Aunt Dee\'s laundromat so often it has gone soft as a towel.', from: 'You arrived in it.' },
@@ -118,7 +151,8 @@
   function loaded() { if (soon) return; soon = setTimeout(() => { soon = 0; cache.clear(); changed(); try { const o = document.querySelector('.cl-wrap'); if (o) paint(o); } catch (e) {} }, 0); }
   // bereit, wenn die Grundlayer und die getragene Frisur da sind (ohne sie stünde Rowan kurz mit Glatze da)
   const isReady = () => !!(meta && layer('body') && layer('tee_solo') && layer('academy_jacket') && (!LAY.has(worn('hair')) || layer(worn('hair'))));
-  // Zusammensetzen: body (Glatze), Frisur, Grundfigur (graues T-Shirt bzw. Jacke + Darunter), dann Hals, Augen, Kopf; der Platz über dem Kopf
+  // Zusammensetzen: body (Glatze), Grundfigur (graues T-Shirt bzw. Jacke + Darunter), Frisur (lange Haare fallen über den Rücken),
+  // dann Hals, Augen, Kopf; der Platz über dem Kopf
   // (headroom) bleibt nur, wenn etwas hineinragt. Fehlt ein Layer noch, entsteht das Bild ohne ihn (wird nach dem Laden ersetzt).
   const cache = new Map();
   function compose(ids) {
@@ -127,8 +161,7 @@
     const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
     const jk = ids.includes('academy_jacket');
     const of = (sl) => ids.find(id => CAT[id] && CAT[id].slot === sl);
-    const order = ['body', of('hair') || KEEP.hair, jk ? 'academy_jacket' : 'tee_solo'].concat(SLOTS.filter(sl => sl !== 'hair').map(of)
-      .filter(id => id && (jk || CAT[id].slot !== 'top')));
+    const order = ['body', jk ? 'academy_jacket' : 'tee_solo', jk && of('top'), of('hair') || KEEP.hair, of('neck'), of('face'), of('head')].filter(Boolean);
     for (const id of order) { const im = layer(id); if (im) g.drawImage(im, 0, 0); }
     // freie Zeilen über dem Kopf: in allen Laufphasen gleich viel abschneiden (sonst springt die Figur beim Gehen)
     let top = meta.headroom;

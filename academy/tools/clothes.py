@@ -13,8 +13,9 @@ Schritt-Zeilen 1 px tiefer) in den Ordner legen, Eintrag in CAT (clothes.js),
 dann  python3 academy/tools/clothes.py --index  (nimmt sie in index.json auf, ohne etwas neu zu erzeugen).
 
 Frisuren (Spielgestalter 7.12.2026): body ist Rowan mit Glatze (rowan_bald_walk.png, academy/tools/rowan_bald.py), die Frisur ein
-eigener Layer im Slot hair, direkt über body und unter allem anderen (Hüte, Schals, Jacke liegen darüber). hair_default sind
-genau seine Original-Locken: body + hair_default ergibt pixelgenau den alten Rowan.
+eigener Layer im Slot hair, über Jacke und Oberteil (lange Haare fallen über den Rücken), unter Schal, Brille und Hut.
+hair_default sind genau seine Original-Locken (sie teilen kein Pixel mit Jacke, Oberteil oder Schal: body + hair_default ergibt
+pixelgenau den alten Rowan). Die weiteren Frisuren hair_<id> zeichnet academy/tools/hair.py.
 
 Ansichten (Reihenfolge wie im Charset): 0 S, 1 SE, 2 E, 3 NE, 4 N, 5 NW, 6 W, 7 SW. Jede Ansicht ist eigens erzeugt.
 
@@ -498,7 +499,14 @@ ITEMS['harbor_cup_cap'] = hat(CAP, {'T': {'ramp': RAMP('#8c93a6', '#b9bfcc', '#d
                                     'G': {'ramp': RAMP('#7a5a1c', '#b0842a', '#dcb040', '#f6dc78'), 'base': 2.4, 'amp': 1.4, 'kind': 'flat'},
                                     'V': {'ramp': RAMP('#0a0a12', '#1c2030', '#3a4258', '#8a96b4'), 'base': 1.2, 'amp': 1.4, 'kind': 'band'}}, P('#0c0a14'))
 
-RENDER = {'top': render_under, 'neck': render_neck, 'face': render_face, 'head': render_head}
+# ══════════ Frisuren ══════════
+# Modelle und Zeichnung in academy/tools/hair.py (3D um Kopf und Körper, alle Ansichten aus einem Modell)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import hair as HAIRS
+for _id, _st in HAIRS.STYLES.items(): ITEMS['hair_' + _id] = {'slot': 'hair', 'style': _st}
+def render_hair(it, f):
+    return HAIRS.render(it['style'], f)
+RENDER = {'top': render_under, 'neck': render_neck, 'face': render_face, 'head': render_head, 'hair': render_hair}
 ORDER = [k for k in ITEMS if ITEMS[k]['slot'] != 'base' and k != 'hair_default']
 
 def body():
@@ -556,7 +564,7 @@ def write_index(gen=None):
                     'headroom px tiefer als im Charset rowan.png (Platz für Hüte), sonst durchsichtig. body = Rowan ohne Oberteil und mit Glatze, '
                     'hair_default = seine Locken (Frisuren: Slot hair), '
                     'tee_solo = graues T-Shirt (vor der Jackenausgabe), academy_jacket = Uniformjacke ohne Hemd (danach immer). '
-                    'Schichtfolge: body, hair, tee_solo bzw. academy_jacket + top, neck, face, head. Die Stücke in gen erzeugt '
+                    'Schichtfolge: body, tee_solo bzw. academy_jacket + top, hair, neck, face, head. Die Stücke in gen erzeugt '
                     'academy/tools/clothes.py (nicht von Hand ändern); von Hand gezeichnete Layer einfach dazulegen und '
                     '"python3 academy/tools/clothes.py --index" laufen lassen. Name, Slot und Text stehen im Katalog CAT in clothes.js.'}
     with open(IDX, 'w', encoding='utf-8') as fh:
@@ -564,9 +572,10 @@ def write_index(gen=None):
     return ids
 
 def compose(layers_im, ids, uniform=True):
-    """Vorschau wie clothes.js: body, Frisur, Jacke (oder T-Shirt), Darunter, Hals, Augen, Kopf."""
-    layers = ['body', next((i for i in ids if ITEMS[i]['slot'] == 'hair'), 'hair_default'), 'academy_jacket' if uniform else 'tee_solo']
+    """Vorschau wie clothes.js: body, Jacke (oder T-Shirt), Darunter, Frisur, Hals, Augen, Kopf."""
+    layers = ['body', 'academy_jacket' if uniform else 'tee_solo']
     if uniform: layers.append(next((i for i in ids if ITEMS[i]['slot'] == 'top'), 'uniform_shirt'))
+    layers.append(next((i for i in ids if ITEMS[i]['slot'] == 'hair'), 'hair_default'))
     for slot in ('neck', 'face', 'head'):
         layers += [i for i in ids if ITEMS[i]['slot'] == slot]
     im = Image.new('RGBA', (FW * N, OH * PH), (0, 0, 0, 0))
