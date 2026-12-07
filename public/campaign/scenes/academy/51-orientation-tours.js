@@ -139,7 +139,7 @@ let ortGoing = null;                                              // laufender G
 const GOING = (fn) => FX((c, s) => { ortGoing = Promise.resolve(fn(c, s)).catch(e => console.error(e)); });
 const ARRIVED = () => FX(() => { const p = ortGoing; ortGoing = null; return p; });
 // die ganze Gruppe zu einer Zelle (Tavita vorn, die anderen um `around`)
-const GROUP = (c, s, tav, around) => c.group(GIDS(s), tav, { around: around || [tav[0], tav[1] + 3] });
+const GROUP = (c, s, tav, around) => c.group(GIDS(s), tav, { around: around || [tav[0], tav[1] + 3], front: true });   // front: Tavita geht vorn (engine.js cutFormation)
 // innerhalb eines Gebiets mit der ganzen Gruppe zu einer Zelle gehen (Text läuft weiter; danach ARRIVED())
 const VISIT = (tav, around) => GOING((c, s) => GROUP(c, s, tav, around));
 // Kartenrand: hinlaufen, dann Blende ins nächste Gebiet; die Gruppe steht am Eingang (Rand `from`), der der Station k am nächsten liegt
@@ -157,7 +157,8 @@ const WAYS = {
   arena: async (c, s) => { await LEAVE(c, s, [1, 27], "campus_west", "E", IX.arena); await GROUP(c, s, ST[IX.arena].tav, ST[IX.arena].around); },
   domes: async (c, s) => { await GROUP(c, s, ST[IX.domes].tav, ST[IX.domes].around); },
   terraces: async (c, s) => { await GROUP(c, s, ST[IX.terraces].tav, ST[IX.terraces].around); },
-  lunch: async (c, s) => { await LEAVE(c, s, [68, 28], "campus_core", "W", IX.lunch); await GROUP(c, s, ST[LUNCH].tav, ST[LUNCH].around); },
+  lunch: async (c, s) => { await LEAVE(c, s, [68, 28], "campus_core", "W", IX.lunch);
+    await Promise.all([GROUP(c, s, ST[LUNCH].tav, ST[LUNCH].around), CROWD_GO(c, ["pilar"].concat(RARE), [48, 44], [44, 44]), CROWD_GO(c, ["sebastian"].concat(TOWER), [49, 43], [48, 39])]); },
   lab: async (c, s) => { await LEAVE(c, s, [68, 27], "campus_east", "W", IX.lab); await GROUP(c, s, ST[IX.lab].tav, ST[IX.lab].around); },
   studio: async (c, s) => { await GROUP(c, s, ST[IX.studio].tav, ST[IX.studio].around); },
   gym: async (c, s) => { await LEAVE(c, s, [33, 51], "campus_sw", "N", IX.gym); await GROUP(c, s, ST[IX.gym].tav, ST[IX.gym].around); },
@@ -169,7 +170,18 @@ const WAYS = {
   end: async (c, s) => { await LEAVE(c, s, [35, 1], "campus_core", "S", IX.end); await GROUP(c, s, ST[IX.end].tav, ST[IX.end].around); },
 };
 // Hingehen (Text läuft dabei weiter; ARRIVED wartet) — oder, wenn die Szene hier erst beginnt, gleich dort stehen
-const GO = (k) => GOING(async (c, s) => { if (!c.on) return SETUP(c, s, k); if (WAYS[ST[k].k]) await WAYS[ST[k].k](c, s); });
+// PRE_AT[k]: wer an Station k schon steht, bevor die Gruppe kommt (Personal, die anderen Häuser) – wird gesetzt, solange die Gruppe noch
+// im Gebiet davor ist, damit niemand vor ihren Augen auftaucht; beim Neuaufbau (SETUP) gleich mit.
+const PRE_AT = {
+  arcade: (c) => c.add([{ id: "cati", at: ["gate", 51, 18] }, { id: "imara", at: ["gate", 58, 26] }]),
+  library: async (c) => { c.remove(["cati", "imara"]); await crowdIn(c, "pilar", RARE, "campus_core", [35, 15]); },   // Cati und Imara bleiben an der Arkade, bis die Gruppe fort ist
+  lunch: async (c) => { await crowdIn(c, "pilar", RARE, "campus_core", [35, 16]); await crowdIn(c, "sebastian", TOWER, "campus_core", [60, 34]); },
+  gym: (c) => crowdIn(c, "pilar", RARE, "campus_sw", [42, 16]),
+  rare: (c) => crowdIn(c, "pilar", RARE, "gate", [27, 17]),
+};
+const GO = (k) => GOING(async (c, s) => { const pre = PRE_AT[ST[k].k];
+  if (!c.on) { await SETUP(c, s, k); if (pre) await pre(c, s); return; }
+  if (pre) await pre(c, s); if (WAYS[ST[k].k]) await WAYS[ST[k].k](c, s); });
 // Beginn einer Erklärung: Uhr, Ort, Zustand
 const ARRIVE = (k) => ({ run: (s) => { s.minutes = Math.max(s.minutes, ST[k].t); setLoc(s, ST[k].lid); delete s.vars.ort_fresh;
   s.flags.or_tour_started = true; s.flags["or_s_" + ST[k].k] = true; s.vars.ort_st = k; if (k === LUNCH) s.flags.or_tour1_done = true; } });
@@ -180,7 +192,7 @@ const DROP = (ids) => FX((c) => c.remove(ids));
 // eine andere Gruppe (Leitung vorn) als Haufen um eine Zelle hinstellen, oder gemeinsam irgendwohin gehen lassen
 const crowdIn = (c, lead, ids, map, at) => { const all = [lead].concat(ids); c.add(all.map(id => ({ id, at: [map, at[0], at[1]] }))); return c.group(all, [at[0], at[1] - 2], { around: at, instant: true, map }); };
 const CROWD = (lead, ids, map, at) => FX((c) => crowdIn(c, lead, ids, map, at));
-const CROWD_GO = (c, ids, to, around) => c.group(ids, to, { around, stagger: 1 });
+const CROWD_GO = (c, ids, to, around) => c.group(ids, to, { around, stagger: 1, front: true });   // Pilar/Sebastian vorn
 const FAR = [35, 22], FAR_AROUND = [35, 24];   // Nordseite des Brunnenbeckens (vom Treffpunkt der Commons aus „across the basin“)
 
 // ═══════════ Ereignisse ═══════════
@@ -684,7 +696,6 @@ scene("or_s_arcade", { steps: [
   VISIT([53, 18], [54, 21]), ARRIVED(),
   N("An arcade of white arches runs along the front of the Campus Store. In the window: sleeves by the thousand, plain deck boxes, notebooks, sunscreen, instant noodles, current boosters at list price. A sign agrees with everything Tavita is about to say: NO SINGLES · TRY TOWN."),
   T("tavita", `"Store. Eight till eight, Monday to Saturday, shut Sundays. Run by a rota of upper-years who'd rather be somewhere else. Sleeves, deck boxes, sunscreen, noodles, boosters at list. No singles. For singles you go to town."`),
-  ADD([["cati", ["gate", 51, 18]]]),
   T("cati", `"Mail window at the back!" [[cati|A girl with a mail satchel]] leans out of a hatch at the side, braids swinging. "Ferry's Wednesdays and Saturdays. I carry the sack up myself. Want it on tomorrow's boat? In my box by tonight. After supper it waits till Saturday."`),
   LEARN("cati_1", "cati_x_mail_deadline"),
   T("tavita", `"Letters home go through Cati. Parcels from home come through Cati. Be nice to Cati."`),
@@ -692,7 +703,6 @@ scene("or_s_arcade", { steps: [
   N("At the end of the arcade, in a deep alcove tiled in blue and white, a cork wall three meters wide bristles with slips of colored paper. Tear-off tabs flutter in the draft. Beside it, glass cases: exam schedules, event rosters, results."),
   ARRIVED(),
   T("tavita", `"Job board. Yellow slips are campus jobs, green is town, red means somebody's in trouble. New slips go up Monday mornings, after the stipend. First come, first paid."`),
-  ADD([["imara", ["gate", 58, 26]]]),
   T("imara", `[[imara|A girl with a ledger]], round glasses, a council sash, looks up from a slip she is initialing. "And pay is counted out at my table. Bring the slip signed, or bring nothing."`),
   LEARN("imara_1", "imara_x_pay_table"),
   BACK(),
@@ -710,7 +720,6 @@ scene("or_s_arcade", { steps: [
       NOTE("cati", "Mail sorting on ferry days is a paid job on the board; ask her at the mail window."), BACK()] } ] },
   T("tavita", `He counts. His lips move. "...sixteen, seventeen. Good. Library next. Back up the avenue. Mind the bikes."`),
   { time: 4 },
-  DROP(["cati", "imara"]),
   DONE(IX.arcade)
 ] });
 
@@ -719,7 +728,6 @@ scene("or_s_library", { steps: [
   GO(IX.library),
   N("Back up the palm avenue and onto the Quad, and across it to the library steps. Halfway there, a stream of blue collars comes down them the other way, led by a red ribbon."),
   ARRIVED(),
-  CROWD("pilar", RARE, "campus_core", [35, 15]),
   CAM([35, 15]),
   T("pilar", `"Rare Hall, out, out, OUT, thank you! Commons, it's all yours, it's lovely, don't touch the ladders!"`),
   T("teobalt", `[[teobalt|A boy in a long red coat]] counts his group past you. "Fifty-two steps up, fifty-two down. Your guide's four minutes behind ours. I've allowed for his stride."`),
@@ -750,7 +758,7 @@ scene("or_s_library", { steps: [
     { text: "Ask Shirin, quietly, how anyone gets into the Archive.", steps: [ME(`Quietly: "How does anyone get into the Archive?"`),
       T("shirin", `"Written permission from staff. Supervised. Gloves." She doesn't look up. "And no, I can't get you in. Everybody asks. You were polite about it; that's new."`),
       LEARN("shirin_x_archive_rule"), AFF("shirin", 1, "Asked politely")] } ] },
-  N("[[dmitri|The boy under the blanket]] has sunk into a reading chair by the window. His eyes are closed. \"I am reading,\" he says, \"with the inside.\""),
+  T("dmitri", "[[dmitri|The boy under the blanket]] has sunk into a reading chair by the window. His eyes are closed. \"I am reading,\" he says, \"with the inside.\""),
   T("fiona", `[[fiona|The pale girl in black lace]], very low: "The library has a pleasant silence. Like a good front parlor at home." She does not say what kind of home has a front parlor that silent.`),
   TH("A whole wall of old tournament reports. Every deck anybody ever won with, written down. I could live in here."),
   T("tavita", `He counts with his finger, without a sound. Then, aloud, but only just: "Out. Quietly."`),
@@ -772,7 +780,7 @@ scene("or_s_arena", { steps: [
   LEARN("rox_x_arena_practice"),
   BACK(),
   // Viktor kommt vom Osten her (vom Leuchtturm, über den Quad)
-  ADD([["viktor", ["campus_west", 68, 30]]]),
+  ADD([["viktor", ["campus_west", 69, 30]]]),
   CAM("viktor"),
   GOING((c) => c.walk([{ id: "viktor", to: [39, 46] }])),
   N("[[viktor|A man with a compass]] comes down the east path from the direction of the Quad, and of the lighthouse far beyond it, unhurried, and stops at the back of the group as if he had always been there."),
@@ -796,7 +804,7 @@ scene("or_s_arena", { steps: [
     { text: "Say nothing.", steps: [T("ed", `Answering for everybody: "He NEVER takes me."`), T("viktor", `"That's the idea."`)] } ] },
 
   // die Tower-Gruppe kommt um die Rundung
-  CROWD("sebastian", TOWER, "campus_west", [20, 43]),
+  CROWD("sebastian", TOWER, "campus_west", [8, 43]),
   GOING((c) => CROWD_GO(c, ["sebastian"].concat(TOWER), [29, 42], [28, 44])),
   N("Round the curve of the arena comes a knot of white collars behind the silver star pin."),
   ARRIVED(),
@@ -866,7 +874,7 @@ scene("or_s_domes", { steps: [
     { text: "Ask the professor what's down there.", steps: [ME(`"What's down there, sir?"`),
       T("helical", `"Projectors, cable, cooling, and a great deal of patience, mostly mine." A tired half-smile. "Magic lanterns with good manners. Thank you for asking instead of looking."`), LEARN("helical_2"), AFF("helical", 1, "Asked instead of looking")] } ] },
   T("tavita", `"Table Practicum's in here from tomorrow. Some of you have it Wednesday at half eleven. Check your sheet."`),
-  N("[[freya|The tall girl with the pale braid]] has sat down on the witness bench and stretched out her legs. \"Comfortable,\" she says, like a verdict."),
+  T("freya", "[[freya|The tall girl with the pale braid]] has sat down on the witness bench and stretched out her legs. \"Comfortable,\" she says, like a verdict."),
   { time: 4 },
   T("tavita", `"Terraces. Then food. I can hear some of you thinking about food."`),
   DONE(IX.domes)
@@ -903,12 +911,10 @@ scene("or_s_lunch", { steps: [
   N("East, back across the Quad to the Mess. Half the island seems to be going the same way."),
   T("dmitri", `[[dmitri|The boy under the blanket]], walking with his eyes half shut: "Walking is sleeping with steps."`),
   ARRIVED(),
-  CROWD("pilar", RARE, "campus_core", [36, 36]), CROWD("sebastian", TOWER, "campus_core", [44, 34]),
-  GOING(async (c) => { await Promise.all([CROWD_GO(c, ["pilar"].concat(RARE), [48, 44], [44, 44]), CROWD_GO(c, ["sebastian"].concat(TOWER), [49, 43], [48, 39])]); }),
   N("Blue collars from the north, white collars from the east, gray from the west: all three tours arrive at the Mess door within a minute of each other, as if somebody had planned it. Somebody had. Her clipboard says so."),
-  ARRIVED(), DROP(["pilar", "sebastian"].concat(RARE, TOWER)),
+  ARRIVED(),
   ARRIVE(LUNCH),
-  INSIDE("cafeteria"),
+  INSIDE("cafeteria"), DROP(["pilar", "sebastian"].concat(RARE, TOWER)),
   { scene: "or_lunch" },
   { scene: "or_t2_start" },
   DONE(LUNCH)
@@ -990,7 +996,7 @@ scene("or_lt_rare", { steps: [
   T("teobalt", `"Lunch rota. For people who forget lunch." He taps a line. "You're on it. I added you this morning. It seemed likely."`), LEARN("teobalt_x_rotas"), AFF("teobalt", 1, "Sat at his table"),
   T("noor", (s) => `[[noor|A quiet girl in a blue hijab]], very precise: "There is a misprint on page nine of the Charter. Anni found it; she has informed the council in writing. You may wish to know` + (s.flags.or_charter_signed ? `, as a signatory."` : ` before you sign it."`)),
   T("marit", `"NOOR! It's LUNCH!" [[marit|The girl with orange bows]] beams down the table. Ordinary voice: "Sorry. Hi. I'm Marit. I'm loud. You'll get used to it; people do."`), MET("marit", "Marit Solberg"),
-  N("Halfway through, [[sunny|the sun-browned girl]] stands up, says \"Right,\" to nobody, and walks the whole length of the Mess up to the Tower end, straight to [[ashton|the boy with the rose]]."),
+  T("sunny", "Halfway through, [[sunny|the sun-browned girl]] stands up, says \"Right,\" to nobody, and walks the whole length of the Mess up to the Tower end, straight to [[ashton|the boy with the rose]]."),
   N("Whatever she says to him, it's short. He goes pink. She comes back and sits down and eats a potato as if nothing at all has happened."), LEARN("sunny_x_eyes_ashton"),
   T("pippa", `[[pippa|The freckled girl in the yellow bow tie]] has a camera up. "Can I? You, with the rota. It's a good picture. Analog. You'll see it in a week."`),
   { choice: [
@@ -1017,7 +1023,7 @@ scene("or_t2_start", { steps: [
   N("At ten past one Tavita stands up, and the bench he was sitting on rises an inch."),
   T("tavita", `"Commons! Trays back." He counts. He doesn't need the list; he points, and his lips move. "...sixteen, seventeen, eighteen. Good."`),
   T("tavita", `"Second half's longer. Workshops, the south end, the gate. So first: half an hour off. Nobody's legs are falling off on my tour."`),
-  N("[[dmitri|The boy under the blanket]] pours the last of a steel thermos into its own cap and holds it out to you, while the others stack trays. \"For the second half.\" It is strong enough to stand a spoon in."),
+  T("dmitri", "[[dmitri|The boy under the blanket]] pours the last of a steel thermos into its own cap and holds it out to you, while the others stack trays. \"For the second half.\" It is strong enough to stand a spoon in."),
   LEARN("dmitri_5")
 ] });
 
@@ -1083,14 +1089,13 @@ scene("or_s_gym", { steps: [
   N("South, out of the Workshops and down through the trees to the far end of campus, where a high timber hall stands at one end of a terrace and the pool glitters behind its own white walls."),
   T("ed", `"Does the gym have a rope? Every good gym has a rope."`), T("tobias", `"Nobody's said where they keep the punch bags."`),
   ARRIVED(), ARRIVE(IX.gym),
-  CROWD("pilar", RARE, "campus_sw", [42, 16]),
   VISIT([45, 14], [47, 17]),
   N("The Rare Hall group is lined up along the pool rail. Through the open gate: hard blue water, flags snapping, lane ropes in dorm colors. White and gold, blue, gray. The gray rope is on the outside lane, nearest the sea."),
   ARRIVED(),
   T("pilar", `"Commons! Again! Hello! We have to stop meeting like this!" Then, to her own group, without a breath: "Sunny, the lifeguard's chair is not for sitting in."`),
   N("[[sunny|The sun-browned girl]] is looking at the lifeguard's chair the way some people look at a throne."),
   T("tavita", `"Pool. Lane swimming in the mornings, open swim from midday to evening, a lifeguard on whenever it's open. Closed at night. Gray rope's ours."`),
-  ADD([["rox", ["campus_sw", 59, 16]]]),
+  ADD([["rox", ["campus_sw", 59, 15]]]),
   GOING((c, s) => Promise.all([GROUP(c, s, [51, 15], [50, 18]), c.walk([{ id: "rox", to: [53, 17] }], { speed: 3 })])),
   T("rox", `[[rox|A tall woman with a whistle and a stopwatch]] comes out of the gym doors at a jog. "Commons! Line! Plank! Twenty seconds! Go!"`),
   ARRIVED(), BACK(),
@@ -1104,7 +1109,8 @@ scene("or_s_gym", { steps: [
       T("rox", `"Three o'clock. Arena. First practice of term. Stands are open." She points the stopwatch at you. "Don't clap during drills. I'll know it was you."`), LEARN("rox_x_arena_practice"), AFF("rox", 1, "Asked about the team")] },
     { text: "\"Twenty seconds? I thought there'd be more.\"", steps: [ME(`"Twenty seconds? I thought there'd be more."`),
       T("rox", `"Name?" "Vance." "Vance." She writes it on the back of her hand. "There will be more, Vance. Next week. For you."`), AFF("rox", -1, "Mouthed off")] } ] },
-  GOING((c) => c.walk([{ id: "rox", to: [59, 16] }], { speed: 3 })),
+  // Rox zurück in die Halle, Rare Hall durch das Pooltor (beide verschwinden in einer Tür, nicht vor den Augen der Gruppe)
+  GOING((c) => Promise.all([c.walk([{ id: "rox", to: [59, 15] }], { speed: 3 }), CROWD_GO(c, ["pilar"].concat(RARE), [39, 11], [39, 12])])),
   { time: 4 },
   T("tavita", `"Infirmary. Other end of the path. Nobody's going in today, Venture."`), T("ed", `"Not TODAY."`),
   ARRIVED(), DROP(["rox", "pilar"].concat(RARE)),
@@ -1180,7 +1186,6 @@ scene("or_s_rare", { steps: [
   N("South out of the Workshops, down the road and back in under the arch of the main gate, to a four-story sandstone block with blue carpet showing through its doors: Rare Hall."),
   T("hedda", `"Write it down," [[hedda|Hedda]] says, to nobody: "this island has one public bench for every forty students. I've counted."`),
   ARRIVED(), ARRIVE(IX.rare),
-  CROWD("pilar", RARE, "gate", [27, 17]),
   GOING((c) => CROWD_GO(c, ["pilar"].concat(RARE), [17, 18], [18, 19])),
   T("pilar", `"Commons! Hello again! Welcome to Rare Hall! Our desk is your desk, after you've signed in!" [[pilar|The girl with the red ribbon]] waves her group past you and through the doors like a conductor.`),
   ARRIVED(), DROP(["pilar"].concat(RARE)),
