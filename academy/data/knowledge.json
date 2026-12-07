@@ -103099,7 +103099,7 @@
   "vicar_x_umbra_closed": {
    "who": "vicar",
    "cat": "plan",
-   "text": "She told the first-years that Umbra House on the north ridge is closed and they are to keep off, and that the wild interior is for daylight only and never alone; she did not look at the map while she said it.",
+   "text": "She told the first-years that Umbra House on the north ridge is closed for building works and they are to keep off, and that the wild interior is for daylight only and never alone; she did not look at the map while she said it.",
    "deep": false,
    "how": "",
    "sources": [
@@ -103728,7 +103728,7 @@
   "tavita_x_umbra": {
    "who": "tavita",
    "cat": "event",
-   "text": "On the orientation tour he pointed out Umbra House on the north ridge: 'Closed. Keep off.' He gave no reason but the notice.",
+   "text": "On the orientation tour he pointed out Umbra House on the north ridge: shut nine years, being done up since the summer, a building site to keep off. He gave no reason for either.",
    "deep": false,
    "how": "",
    "sources": [
@@ -105474,7 +105474,7 @@
   "teobalt_x_rarity_houses": {
    "who": "teobalt",
    "cat": "opinion",
-   "text": "He noticed that the houses are named up the rarity table, Commons, Rare, Spectral, Umbra, and that the top one is closed.",
+   "text": "He noticed that the houses are named up the rarity table, Commons, Rare, Spectral, Umbra, that the top one was closed, and that nobody has said for whom it is being reopened.",
    "deep": false,
    "how": "",
    "sources": [
@@ -105537,7 +105537,7 @@
   "nathan_x_haunted_theory": {
    "who": "nathan",
    "cat": "opinion",
-   "text": "He believes Umbra House is haunted and that a whole class vanished there; Tomi told him at breakfast.",
+   "text": "He believes the story that a whole class went up to Umbra House one night and never came down; Tomi sold it to him at breakfast.",
    "deep": false,
    "how": "",
    "sources": [

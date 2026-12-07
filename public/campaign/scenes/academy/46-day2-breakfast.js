@@ -80,7 +80,7 @@ scene("day2_breakfast", {
     SAY("tomi", "He slides it across the table. \"Found it. Under the jam. Free of charge, this once. Don't spread it around.\""),
     // Das Gerücht, auf das Nathan sich bei der Tour beruft (51-orientation-tours.js, or_umbra: „Tomi said at breakfast…“)
     N("Then Tomi leans across the jam toward Nathan and drops his voice to a level only half the table can hear."),
-    SAY("tomi", "\"That old house up on the ridge, behind the library. Locked up. People say a whole class went up there one night and never came down.\" He spreads his empty hands. \"That's the first half. Second half's a coin.\""),
+    SAY("tomi", "\"That old house up on the ridge, behind the library. Shut for years, and now there's scaffolding all over it. People say a whole class went up there one night and never came down.\" He spreads his empty hands. \"That's the first half. Second half's a coin.\""),
     SAY("nathan", "\"A WHOLE CLASS?\" He pays. From his face afterwards, nobody is any the wiser, Nathan included."),
     SAY("odalys", "\"Tomi. Not at my table.\""),
     SAY("tomi", "\"Book's shut, Mama.\""),
