@@ -552,7 +552,11 @@ scene("or_hall", {
     { when: SEAT("commons"), text: "You squeeze in between Nathan and Baylee in the third row. Nathan bounces. Baylee folds himself into a seat built for somebody half his length and is, somehow, comfortable." },
     { when: SEAT("commons"), text: "In front of you [[ed|a boy in a battered hat]] and [[inya|a girl with a bunny clip]]; behind, the rest of the gray collars, whispering." },
     { when: SEAT("front"), text: "Front row, right above the pit. On your left [[marit|a girl with orange bows]] is looking at it the way some people look at a stage; on your right [[junho|a neat boy with a stylus]] has his tablet out already." },
-    { when: SEAT("front"), say: "junho", text: "\"Best view of the hologram table.\" He doesn't look up. \"I checked at half past eight. Nobody else checked.\"" },
+    { when: SEAT("front"), say: "junho", alias: "Boy with a stylus", text: "\"Best view of the hologram table.\" He doesn't look up. \"I checked at half past eight. Nobody else checked.\"" },
+    // Kennt Rowan ihn noch nicht (z. B. auf der Fähre nicht getroffen): kurze Vorstellung, bevor er weiter flüstert
+    { when: AND(SEAT("front"), NOT(MT("junho"))), say: "rowan", text: "\"Rowan. Commons.\"" },
+    { when: AND(SEAT("front"), NOT(MT("junho"))), say: "junho", alias: "Boy with a stylus", text: "\"Park Jun-ho. Rare Hall.\" He looks up, for exactly one second. \"An observation: we sat down together without introductions. A proposed adjustment: hello.\"" },
+    Object.assign(MET("junho", "Park Jun-ho"), { when: SEAT("front") }),
     { when: SEAT("front"), text: "Further along, [[hedda|a tiny girl with green hair]] has taken the middle seat of the front row, and next to her [[trixie|a girl in a striped shirt]] is sitting on both hands." },
     { when: SEAT("aisle"), say: "fiona", text: "\"One should always sit where one can leave.\" She has taken the very last seat of the row, on the aisle, and is arranging her lace over the armrest." },
     { when: SEAT("aisle"), text: "You take the seat beside her. On your other side [[sammy|a boy in a long black coat]] sits down, notices how she is sitting, and sits exactly the same way." },
