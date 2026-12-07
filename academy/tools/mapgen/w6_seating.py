@@ -53,9 +53,12 @@ def Cc(col, t=2.0):
     return lambda u, v: (col, t)
 
 
-def cushion(col, w, h, t=2.0, button=False, seam=None):
-    """A cushion face: lit top and left edge, dark bottom and right edge, a glint top left, a button or a seam."""
+def cushion(col, w, h, t=2.0, button=False, seam=None, shade=''):
+    """A cushion face: a lit top and left edge, a dark bottom and right edge, a glint top left, a button or a seam.
+    shade: the sides ('t', 'l', 'r') where a back or an arm stands over a seat cushion and darkens it."""
     def tex(u, v):
+        if ('t' in shade and v < 2.2) or ('l' in shade and u < 2.2) or ('r' in shade and u >= w - 2.2):
+            return (col, t - 0.8)
         if v < 1 or u < 1:
             return (col, t + 0.6)
         if v >= h - 1 or u >= w - 1:
@@ -160,75 +163,85 @@ def checker(col, t=2.2, sq=3, fringe=None):
 
 
 # ───────────────────────── chairs ─────────────────────────
-def chair(wood='plank', col=None, back='pad', rock=False):
-    """A dining chair, 16 wide and 14 deep: seat at 10, back up to 20. back: 'pad' (upholstered panel with a button),
-    'slat' (the plain wooden chair), 'spindle'. rock: a rocking chair with arms on two long skids."""
+def chair(wood='plank', col=None, back='pad', rock=False, frame=None):
+    """A dining chair, 16 wide and 14 deep: seat at 10, back up to 21 and leaning back a little (its upper part stands
+    one pixel behind the stiles). back: 'pad' (an upholstered panel with a button), 'slat' (the plain wooden chair),
+    'spindle'. rock: a rocking chair with arms on two long skids. frame: the wood of legs, rails and stiles."""
     F = _F()
     M = F.new(14, 12)
+    fr = frame or wood
     x0, y0, w, d = -1, -2, 16, 14
     lz = 2 if rock else 0
     for x in (x0, x0 + w - 2):
         for y in (y0, y0 + d - 2):
-            M.box(x, y, lz, 2, 2, 9 - lz, tex=Cc(wood, 1.9))
+            M.box(x, y, lz, 2, 2, 9 - lz, tex=Cc(fr, 1.8))
     if rock:
         for x in (x0, x0 + w - 2):
-            M.box(x, y0 - 1, 0, 2, d + 2, 1.5, tex=Cc(wood, 2.0), top=Cc(wood, 2.2))
-            M.box(x, y0 - 3, 1, 2, 3, 1.5, tex=Cc(wood, 2.0), top=Cc(wood, 2.2))
-            M.box(x, y0 + d, 1, 2, 2, 1.5, tex=Cc(wood, 2.0), top=Cc(wood, 2.2))
+            M.box(x, y0 - 1, 0, 2, d + 2, 1.5, tex=Cc(fr, 2.0), top=Cc(fr, 2.2))
+            M.box(x, y0 - 3, 1, 2, 3, 1.5, tex=Cc(fr, 2.0), top=Cc(fr, 2.2))
+            M.box(x, y0 + d, 1, 2, 2, 1.5, tex=Cc(fr, 2.0), top=Cc(fr, 2.2))
     else:
-        M.box(x0 + 2, y0 + d - 1.5, 4, w - 4, 1, 1.2, tex=Cc(wood, 1.5))        # the stretcher between the front legs
-    M.box(x0, y0, 9, w, d, 1.6, tex=Cc(wood, 2.2), top=boards(wood, 2.2, 4, 0.4), front=lambda u, v: (wood, 2.6 if v < 1 else 2.0))
-    if col:
-        M.box(x0 + 1, y0 + 2, 10.6, w - 2, d - 3, 1.2, tex=Cc(col, 1.9), top=cushion(col, w - 2, d - 3, 2.0), front=lambda u, v: (col, 2.6 if v < 0.6 else 1.9))
-    h = 10.5 if not rock else 12.5
-    if back == 'pad' and col:
-        def bt(u, v):
-            if v < 2 or u < 2 or u >= w - 2:
-                return (wood, 2.6 + (0.4 if v < 1 else 0))
-            if v >= h - 2.5:
-                return (wood, 2.3) if v < h - 1.5 else None
-            return cushion(col, w - 4, h - 4.5, 2.5, True)(u - 2, v - 2)
+        M.box(x0 + 2, y0 + d - 1.5, 4, w - 4, 1, 1.2, tex=Cc(fr, 1.5))         # stretchers: front and both sides
+        for x in (x0 + 0.5, x0 + w - 1.5):
+            M.box(x, y0 + 2, 5, 1, d - 4, 1.2, tex=Cc(fr, 1.5))
 
+    def seat(u, v):
+        if min(u, v, w - u, d - v) < 1:
+            return (fr, 1.5)
+        return (wood, 2.3 - (0.5 if int(u) % 4 == 3 else 0))
+    edge = lambda u, v: (fr, 2.7 if v < 0.8 else 1.9)
+    M.box(x0, y0, 9, w, d, 1.6, tex=edge, top=seat)
+    if col:
+        ce = lambda u, v: (col, 2.7 if v < 0.6 else 1.7)
+        M.box(x0 + 1.5, y0 + 3, 10.6, w - 3, d - 4.5, 1.4, tex=ce, top=cushion(col, w - 3, d - 4.5, 2.0, shade='t'))
+    h = 10.5 if not rock else 12.5
+    for x in (x0, x0 + w - 2):                                                # the stiles up to the back
+        M.box(x, y0, 10.6, 2, 2, 3.4, tex=Cc(fr, 2.1))
+    ph = h - 3
+    if back == 'pad' and col:
         def bb(u, v):
-            if v < 2 or u < 2 or u >= w - 2:
-                return (wood, 2.7 + (0.4 if v < 1 else 0))
-            if v >= h - 2.5:
-                return (wood, 2.3) if v < h - 1.5 else None
+            if v < 2 or u < 2 or u >= w - 2 or v >= ph - 1.5:
+                return (fr, 2.7 + (0.4 if v < 1 else 0))
             return (wood, 2.3 - (0.5 if int(u) % 4 == 1 else 0))
-        M.box(x0, y0, 10.6, w, 2, h, tex=Cc(wood, 2.2), front=bt, back=bb, top=Cc(wood, 2.4))
-    elif back == 'spindle':
-        sp = spindles(wood, w, h)
-        M.box(x0, y0, 10.6, w, 2, h, tex=Cc(wood, 2.2), front=sp, back=sp, top=Cc(wood, 2.4))
+        M.box(x0, y0 - 1, 13.6, w, 2, ph, tex=Cc(fr, 2.1), front=Cc(fr, 2.6), back=bb, top=Cc(fr, 2.4))
+        M.box(x0 + 2, y0 + 1, 14.6, w - 4, 1, ph - 2.5, tex=Cc(col, 1.9), front=cushion(col, w - 4, ph - 2.5, 2.5, True), top=Cc(col, 2.4))
     else:
-        sl = slats(wood, w, h)
-        M.box(x0, y0, 10.6, w, 2, h, tex=Cc(wood, 2.2), front=sl, back=sl, top=Cc(wood, 2.4))
+        tx = spindles(fr, w, ph) if back == 'spindle' else slats(fr, w, ph)
+        M.box(x0, y0 - 1, 13.6, w, 2, ph, tex=Cc(fr, 2.1), front=tx, back=tx, top=Cc(fr, 2.4))
     if rock:
         for x in (x0 - 1, x0 + w - 2):                                        # arms on a post
-            M.box(x + 0.5, y0 + d - 3, 10.6, 2, 2, 4.5, tex=Cc(wood, 2.0))
-            M.box(x, y0 + 1, 15, 3, d - 1, 1.5, tex=Cc(wood, 2.2), top=Cc(wood, 2.5))
+            M.box(x + 0.5, y0 + d - 3, 10.6, 2, 2, 4.5, tex=Cc(fr, 2.0))
+            M.box(x, y0 + 1, 15, 3, d - 1, 1.5, tex=Cc(fr, 2.2), top=Cc(fr, 2.5))
     return M
 
 
 def stool(wood='wood'):
-    """A three-legged wooden stool, 14 across, 11 high."""
+    """A three-legged wooden stool, 14 across, 12 high: a thick round seat, rungs between the legs."""
     F = _F()
     M = F.new(14, 12)
-    for x, y in ((1, 9), (11, 9), (6, 1)):
-        M.box(x, y, 0, 2, 2, 9, tex=Cc(wood, 1.8))
-    M.box(3, 9.5, 3.5, 8, 1, 1.2, tex=Cc(wood, 1.5))
-    M.cyl(7, 5.5, 9, 7, 2.2, tex=lambda u, v: (wood, 2.6 if v < 0.8 else 1.9),
-          top=lambda u, v: (wood, 2.1 - (0.5 if int((u - 7) ** 2 + (v - 7) ** 2) in range(9, 16) else 0) + (0.4 if u + v < 9 else 0)))
+    for x, y in ((0.5, 9), (11.5, 9), (6, 1)):
+        M.box(x, y, 0, 2, 2, 9, tex=Cc(wood, 1.7))
+    M.box(2.5, 9.5, 3.5, 9, 1, 1.2, tex=Cc(wood, 1.4))
+    M.box(1, 2, 3.5, 1, 7, 1.2, tex=Cc(wood, 1.4))
+    M.box(12, 2, 3.5, 1, 7, 1.2, tex=Cc(wood, 1.4))
+    M.cyl(7, 5.5, 9, 7, 3, tex=lambda u, v: (wood, 2.9 if v < 0.8 else 1.5 if v >= 2.2 else 2.1),
+          top=lambda u, v: (wood, 2.1 - (0.5 if int((u - 7) ** 2 + (v - 7) ** 2) in range(9, 16) else 0) + (0.4 if u + v < 9 else 0) - (0.5 if (u - 7) ** 2 + (v - 7) ** 2 > 36 else 0)))
     return M
 
 
 def barstool(col='red'):
-    """A bar stool: a round padded seat at 14 (as high as a counter top) on a chrome column with a foot ring."""
+    """A bar stool: a thick round padded seat at 14 (as high as a counter top) on four steel legs with a foot ring."""
     F = _F()
     M = F.new(14, 12)
-    M.cyl(7, 6, 0, 5.5, 1.2, tex=Cc('slate', 2.2), top=Cc('slate', 2.7))
-    M.cyl(7, 6, 1.2, 1.5, 10, tex=lambda u, v: ('slate', 3.0 if int(u) % 5 < 2 else 2.3))
-    M.cyl(7, 6, 5, 4.2, 1, tex=Cc('slate', 2.9), top=Cc('slate', 2.4))
-    M.cyl(7, 6, 11.2, 6.2, 2.8, tex=lambda u, v: (col, 2.5 if v < 0.8 else 1.7), top=lambda u, v: (col, 2.5 - (u + v) * 0.07))
+    for x, y in ((1.5, 1.5), (11, 1.5), (1.5, 9.5), (11, 9.5)):
+        M.box(x, y, 0, 1.5, 1.5, 11, tex=lambda u, v: ('slate', 3.0 if u < 0.8 else 2.2))
+    for y in (1.8, 9.8):
+        M.box(3, y, 4, 8, 1, 1, tex=Cc('slate', 2.8), top=Cc('slate', 3.2))
+    for x in (1.8, 11.3):
+        M.box(x, 3, 4, 1, 6.5, 1, tex=Cc('slate', 2.4), top=Cc('slate', 3.0))
+    M.cyl(7, 6, 10.5, 5.5, 1, tex=Cc('slate', 1.6))
+    M.cyl(7, 6, 11.5, 6.4, 2.8, tex=lambda u, v: (col, 2.9 if v < 0.8 else 1.2 if v >= 2 else 1.9),
+          top=lambda u, v: (col, 2.5 - (u + v) * 0.07 - (0.7 if (u - 6.4) ** 2 + (v - 6.4) ** 2 > 28 else 0)))
     return M
 
 
@@ -243,53 +256,61 @@ def beanbag(col='red'):
 
 # ───────────────────────── armchairs ─────────────────────────
 def armchair(col='red', style='arm', wood='wood'):
-    """An armchair, 24..26 wide: 'arm' (soft, rolled arms, a loose seat and back cushion), 'wing' (a high back with
-    wings on turned legs), 'club' (the square leather chair of the lounges, buttoned back, wooden plinth)."""
+    """An armchair, 24 wide: 'arm' (soft: rolled arms, a loose seat and back cushion), 'wing' (a high buttoned back
+    with wings, on turned legs), 'club' (the square leather chair of the lounges, buttoned back, wooden plinth).
+    The upper back stands a pixel behind the lower one (it leans), the tops of arms and back are rounded off, the
+    seat cushion comes forward of the arms."""
     F = _F()
     M = F.new(14, 12)
     x0, y0, w, d = -5, -2, 24, 15
     wing, club = style == 'wing', style == 'club'
-    base = 4 if wing else 2
+    base = 4 if wing else 2 if club else 3
     if not club:
         for x in (x0 + 1, x0 + w - 3):
             for y in (y0 + 1, y0 + d - 3):
                 M.box(x, y, 0, 2, 2, base, tex=Cc(wood, 1.7))
     else:
         M.box(x0 + 1, y0 + 1, 0, w - 2, d - 2, 2, tex=Cc(wood, 1.6))
-    M.box(x0 + 1, y0, base, w - 2, d - 1, 5, tex=Cc(col, 1.6), front=skirt(col, 5, 1.9))
-    sz = base + 5
-    M.box(x0 + 4, y0 + 3, sz, w - 8, d - 3, 3, tex=Cc(col, 1.8), top=cushion(col, w - 8, d - 3, 2.0), front=lambda u, v: (col, 2.8 if v < 1 else 2.0))
-    ah = 13 if not wing else 12
-    for x in (x0, x0 + w - 5):
-        def afront(u, v, ah=ah):
+    M.box(x0 + 1, y0 + 0.5, base, w - 2, d - 1.5, 4.5, tex=Cc(col, 1.5), front=skirt(col, 4.5, 1.8))
+    sz = base + 4.5
+    ce = lambda u, v: (col, 2.9 if v < 1 else 1.3 if v >= 2.2 else 2.0)
+    M.box(x0 + 4.5, y0 + 3.5, sz, w - 9, d - 2.5, 3, tex=ce, top=cushion(col, w - 9, d - 2.5, 2.0, shade='tlr'))
+    ah = 12.5 if wing else 13.5
+    for k, x in enumerate((x0, x0 + w - 5)):
+        def afront(u, v):
             if v < 1:
                 return (col, 2.9)
             if club and abs(u - 2.5) < 0.6 and int(v) in (3, 6):
                 return (col, 1.0)
-            return (col, 2.3 if u < 4 else 1.7)
+            if not club and 1 <= u < 4 and 1 <= v < 4.5:
+                return (col, 2.6)                                             # the roll of the arm, end on
+            if not club and 4.5 <= v < 5.5:
+                return (col, 1.3)
+            return (col, 2.1 if u < 4 else 1.6)
         ap = panel(col, d - 2, ah - base, 2.3)
-        M.box(x, y0 + 2, base, 5, d - 2, ah - base, tex=Cc(col, 1.9), front=afront, left=ap, right=ap, top=lambda u, v: (col, 2.4 if u < 3.5 else 1.8))
-        if not club:
-            M.box(x + 0.5, y0 + 2.5, ah, 4, d - 3, 1, tex=Cc(col, 2.0), top=Cc(col, 2.4))       # the roll on top of the arm
+        M.box(x, y0 + 2, base, 5, d - 2, ah - base, tex=Cc(col, 1.9), front=afront, left=ap, right=ap, top=lambda u, v, k=k: (col, 1.5 if (u >= 4.2 if k == 0 else u < 0.8) else 2.2))
+        M.box(x + (1 if k == 0 else 0), y0 + 2, ah, 4, d - 3, 1, tex=Cc(col, 2.1), front=Cc(col, 3.0), top=Cc(col, 2.5))       # rounded off
     bh = {'arm': 24, 'wing': 28, 'club': 21}[style]
     bw = w - 2
+    zs = ah + 2                                                               # where the back starts to lean
+    uh = bh - 1 - zs
 
     def bfront(u, v):
-        if u < 4 or u >= bw - 4 or v < 2:
-            return (col, 2.4 + (0.6 if v < 1 else 0))
+        if u < 4 or u >= bw - 4 or v < 1.5:
+            return (col, 2.3 + (0.6 if v < 1 else 0))
         if club or wing:
-            return tufted(col, bw - 8, 20, 2.5, 5, (3, 7))(u - 4, v - 2)
-        return cushion(col, bw - 8, bh - sz - 4, 2.6, True)(u - 4, v - 2)
-
-    bback = panel(col, bw, bh - base, 2.6, 2, bw / 2.0 if not club else None)
-    bside = panel(col, 4, bh - base, 2.3)
-    M.box(x0 + 1, y0, base, bw, 4, bh - base, tex=Cc(col, 1.9), front=bfront, back=bback, left=bside, right=bside, top=Cc(col, 2.3))
-    if not club:
-        M.box(x0 + 3, y0, bh, bw - 4, 4, 1.2, tex=Cc(col, 2.0), front=Cc(col, 3.2), back=Cc(col, 2.8), top=Cc(col, 2.3))
+            return tufted(col, bw - 8, 20, 2.5, 5, (3, 7))(u - 4, v - 1.5)
+        return (col, 2.2)
+    bside = panel(col, 3.5, uh, 2.3, 0)
+    M.box(x0 + 1, y0 + 0.5, base, bw, 3.5, zs - base, tex=Cc(col, 1.9), front=Cc(col, 2.2), back=panel(col, bw, zs - base + 3, 2.6, 2, None if club else bw / 2.0), left=panel(col, 3.5, zs - base, 2.3), right=panel(col, 3.5, zs - base, 2.3))
+    M.box(x0 + 1, y0 - 0.5, zs, bw, 3.5, uh, tex=Cc(col, 1.9), front=bfront, back=panel(col, bw, uh + 3, 2.6, 0, None if club else bw / 2.0), left=bside, right=bside, top=Cc(col, 2.2))
+    M.box(x0 + 3, y0 - 0.5, bh - 1, bw - 4, 3.5, 1, tex=Cc(col, 2.0), front=Cc(col, 3.2), back=Cc(col, 2.9), top=Cc(col, 2.4))
+    if style == 'arm':                                                        # the loose back cushion
+        M.box(x0 + 5, y0 + 3, sz + 2.5, w - 10, 2, bh - sz - 6, tex=Cc(col, 1.8), front=cushion(col, w - 10, bh - sz - 6, 2.6, True), top=Cc(col, 2.5))
     if wing:
         for x in (x0, x0 + w - 3):
-            M.box(x, y0 + 1, ah + 1, 3, 6, bh - ah - 3, tex=Cc(col, 2.0), front=lambda u, v: (col, 2.9 if v < 1 else 2.4), top=Cc(col, 2.4))
-            M.box(x, y0 + 1, ah + 1, 3, 9, 4, tex=Cc(col, 2.0), front=Cc(col, 2.4), top=Cc(col, 2.4))
+            M.box(x, y0 + 0.5, ah + 1, 3, 6, bh - ah - 3, tex=Cc(col, 2.0), front=lambda u, v: (col, 2.9 if v < 1 else 2.4), left=panel(col, 6, bh - ah - 3, 2.3, 0), right=panel(col, 6, bh - ah - 3, 2.3, 0), top=Cc(col, 2.4))
+            M.box(x, y0 + 0.5, ah + 1, 3, 9, 4, tex=Cc(col, 2.0), front=Cc(col, 2.4), top=Cc(col, 2.4))
     return M
 
 
@@ -314,7 +335,7 @@ def sofa(col='red', style=0, seats=2):
         for i in range(seats):
             x = aw + sw * i
             M.box(x + 0.3, y0 + 2.5, 10, sw - 0.6, 3, 10, tex=Cc(col, 1.9), front=cushion(col, sw - 0.6, 10, 2.6, True), top=Cc(col, 2.3))
-            M.box(x + 0.3, y0 + 4, 7, sw - 0.6, d - 4, 3.2, tex=Cc(col, 1.8), top=cushion(col, sw - 0.6, d - 4, 2.0), front=lambda u, v: (col, 2.8 if v < 1 else 2.0))
+            M.box(x + 0.3, y0 + 5, 7, sw - 0.6, d - 4.5, 3.2, tex=lambda u, v: (col, 2.9 if v < 1 else 1.3 if v >= 2.4 else 2.0), top=cushion(col, sw - 0.6, d - 4.5, 2.0, shade='t'))
         c2 = CLOTH[(CLOTH.index(col) + 4) % 8] if col in CLOTH else 'cream'
         th = lambda u, v: (c2, 2.2 + (0.6 if int(u + v / 2) % 3 == 0 else 0))
 
@@ -332,18 +353,21 @@ def sofa(col='red', style=0, seats=2):
             for y in (y0 + 1, y0 + d - 3):
                 M.box(x, y, 0, 2.5, 2, 2, tex=Cc(wood, 1.7))
     M.box(0.5, y0, 2, W - 1, d - 0.5, 5, tex=Cc(col, 1.6), front=skirt(col, 5, 1.9))
-    ah, bh = ((14, 21), (18.5, 18.5), None, (12, 18))[style]
-    for x in (0, W - aw):
+    ah, bh = ((13, 20), (17.5, 17.5), None, (12, 17))[style]
+    for k, x in enumerate((0, W - aw)):
         def afront(u, v):
             if v < 1:
                 return (col, 2.9)
             if style == 1 and abs(u - aw / 2.0) < 0.6 and int(v) in (3, 6, 9):
                 return (col, 1.0)
-            return (col, 2.3 if u < aw - 1.5 else 1.7)
+            if style == 0 and 1 <= u < aw - 1 and 1 <= v < 4.5:
+                return (col, 2.6)                                             # the roll of the arm, end on
+            if style == 0 and 4.5 <= v < 5.5:
+                return (col, 1.3)
+            return (col, 2.1 if u < aw - 1.5 else 1.6)
         ap = panel(col, d - 2, ah - 2, 2.3)
-        M.box(x, y0 + 2, 2, aw, d - 2, ah - 2, tex=Cc(col, 1.9), front=afront, left=ap, right=ap, top=lambda u, v: (col, 2.4 if u < aw - 1.5 else 1.8))
-        if style != 3:
-            M.box(x + 0.5, y0 + 2.5, ah, aw - 1, d - 3, 1, tex=Cc(col, 2.0), top=Cc(col, 2.4))
+        M.box(x, y0 + 2, 2, aw, d - 2, ah - 2, tex=Cc(col, 1.9), front=afront, left=ap, right=ap, top=lambda u, v, k=k: (col, 1.5 if (u >= aw - 0.8 if k == 0 else u < 0.8) else 2.2))
+        M.box(x + (1 if k == 0 else 0), y0 + 2, ah, aw - 1, d - 3, 1, tex=Cc(col, 2.1), front=Cc(col, 3.0), top=Cc(col, 2.5))       # rounded off
 
     pn = panel(col, W, bh - 2, 2.6)
 
@@ -354,36 +378,53 @@ def sofa(col='red', style=0, seats=2):
             return (col, 1.7)
         return pn(u, v)
     bf = tufted(col, W, bh - 2, 2.5, 6, (3, 7)) if style == 1 else Cc(col, 2.4)
-    M.box(0, y0, 2, W, 4, bh - 2, tex=Cc(col, 1.9), front=bf, back=rear, top=Cc(col, 2.3))
+    bs = panel(col, 4, bh - 2, 2.3)
+    M.box(0, y0, 2, W, 4, bh - 2, tex=Cc(col, 1.9), front=bf, back=rear, left=bs, right=bs, top=Cc(col, 2.2))
+    M.box(2, y0, bh, W - 4, 3.5, 1, tex=Cc(col, 2.0), front=Cc(col, 3.2), back=Cc(col, 2.9), top=Cc(col, 2.5))       # rounded off
+    ce = lambda u, v: (col, 2.9 if v < 1 else 1.3 if v >= 2.4 else 2.0)
     if style == 1:
-        M.box(1, y0 + 0.5, bh, W - 2, 3, 1, tex=Cc(col, 2.0), front=Cc(col, 3.2), top=Cc(col, 2.4))
-        M.box(aw, y0 + 4, 7, W - 2 * aw, d - 4, 3, tex=Cc(col, 1.8), top=tufted(col, W - 2 * aw, d - 4, 2.0, 6, (3, 7)), front=lambda u, v: (col, 2.8 if v < 1 else 2.0))
+        tt = tufted(col, W - 2 * aw, d - 3.5, 2.0, 6, (4, 8))
+        M.box(aw, y0 + 4, 7, W - 2 * aw, d - 3.5, 3, tex=ce, top=lambda u, v: (col, 1.2) if v < 2.2 or u < 2.2 or u >= W - 2 * aw - 2.2 else tt(u, v))
         return M
     for i in range(seats):
         x = aw + sw * i
+        sh = 't' + ('l' if i == 0 else '') + ('r' if i == seats - 1 else '')
         if style == 0:
-            M.box(x + 0.3, y0 + 3, 9.5, sw - 0.6, 3, 11.5, tex=Cc(col, 1.9), front=cushion(col, sw - 0.6, 11.5, 2.6), top=Cc(col, 2.4))
+            M.box(x + 0.3, y0 + 3, 9.5, sw - 0.6, 3, 10, tex=Cc(col, 1.8), front=cushion(col, sw - 0.6, 10, 2.6, True), top=Cc(col, 2.5))
         else:
-            M.box(x + 0.5, y0 + 3, 10, sw - 1, 2, 7, tex=Cc(col, 1.9), front=cushion(col, sw - 1, 7, 2.7), top=Cc(col, 2.4))
-        M.box(x + 0.2, y0 + 4, 7, sw - 0.4, d - 4, 3.2, tex=Cc(col, 1.8), top=cushion(col, sw - 0.4, d - 4, 2.0), front=lambda u, v: (col, 2.8 if v < 1 else 2.0))
+            M.box(x + 0.5, y0 + 3, 10, sw - 1, 2, 6, tex=Cc(col, 1.8), front=cushion(col, sw - 1, 6, 2.7), top=Cc(col, 2.5))
+        M.box(x + 0.2, y0 + 5, 7, sw - 0.4, d - 4.5, 3.2, tex=ce, top=cushion(col, sw - 0.4, d - 4.5, 2.0, shade=sh))
     return M
 
 
 def pew():
-    """A church pew for three: a high panelled back with a hymn-book ledge behind, carved ends."""
+    """A church pew for three: a high panelled back with a hymn-book ledge behind; the ends are carved boards that
+    step up from the arm to the back, with a rounded top."""
     F = _F()
     M = F.new(46, 12)
     y0, d = -1, 13
+
+    def end(dd, hh):
+        fr = F.framed(dd, hh, 'wood', 2.3, 1)
+
+        def tex(u, v):
+            if hh > 10 and (abs(u - dd / 2.0) < 1.6 and abs(v - 6) < 1.6) and not (abs(u - dd / 2.0) < 0.6 and abs(v - 6) < 0.6):
+                return ('wood', 1.2)                                          # a carved quatrefoil
+            return fr(u, v)
+        return tex
     for x in (0, 43.5):
-        M.box(x, y0, 0, 2.5, d, 13, tex=F.framed(d, 13, 'wood', 2.2, 1), top=Cc('wood', 2.5))
-        M.box(x, y0, 13, 2.5, 4, 9, tex=Cc('wood', 2.2), top=Cc('wood', 2.6))
+        M.box(x, y0, 0, 2.5, d, 12, tex=end(d, 12), top=Cc('wood', 2.6))
+        M.box(x, y0, 12, 2.5, d - 1.5, 1, tex=Cc('wood', 2.2), top=Cc('wood', 2.7))
+        M.box(x, y0, 13, 2.5, 7, 4, tex=Cc('wood', 2.2), top=Cc('wood', 2.6))
+        M.box(x, y0, 17, 2.5, 4, 4, tex=Cc('wood', 2.2), top=Cc('wood', 2.6))
+        M.box(x, y0 + 0.5, 21, 2.5, 3, 1, tex=Cc('wood', 2.2), top=Cc('wood', 2.7))
 
     def rear(u, v):
         if 9 <= v < 11:
             return ('wood', 3.0)                                              # the hymn-book ledge
         if 5 <= v < 9 and int(u) % 11 in (3, 4, 5):
             return (('red', 'blue', 'teal')[int(u) // 11 % 3], 2.6 if v > 5.9 else 3.2)
-        return F.framed(46, 22, 'wood', 2.2, 2, F.vl('wood', 2.1, 6))(u, v)
+        return F.framed(46, 21, 'wood', 2.2, 2, F.vl('wood', 2.1, 6))(u, v)
 
     def fr(u, v):
         if v >= 12:
@@ -391,8 +432,8 @@ def pew():
         if v < 2:
             return ('wood', 2.9)
         return ('wood', 2.6 - (0.6 if int(u) % 7 == 0 else 0))
-    M.box(0, y0, 0, 46, 2.5, 22, tex=Cc('wood', 2.3), front=fr, back=rear, top=Cc('wood', 2.6))
-    M.box(2, y0 + 2, 8, 42, d - 2, 2, tex=Cc('wood', 2.0), top=boards('wood', 2.2, 4, 0.6, 'v'), front=lambda u, v: ('wood', 2.7 if v < 1 else 2.1))
+    M.box(2, y0, 0, 42, 2.5, 21, tex=Cc('wood', 2.3), front=fr, back=rear, top=Cc('wood', 2.6))
+    M.box(2, y0 + 2, 8, 42, d - 2, 2, tex=Cc('wood', 2.0), top=lambda u, v: ('wood', 1.4) if v < 2 else ('wood', 2.2 - (0.6 if int(v) % 4 == 3 else 0)), front=lambda u, v: ('wood', 2.8 if v < 1 else 2.0))
     M.box(22, y0 + 3, 0, 2, d - 4, 8, tex=Cc('wood', 1.7))
     return M
 
@@ -417,8 +458,29 @@ def _frame(M, x, y, w, d, z, wood='wood', leg=3, apron=3):
     M.box(x + 1, y + 1, z - apron, w - 2, d - 2, apron, tex=Cc(wood, 1.6))
 
 
-def _plate(M, x, y, z, r=3.2):
-    M.cyl(x, y, z, r, 0.6, tex=Cc('white', 1.6), top=lambda u, v: ('white', 1.3 if (u - r) ** 2 + (v - r) ** 2 < (r - 1.5) ** 2 else 2.5))
+def _plate(M, x, y, z, r=3.2, food=None, cutlery='x'):
+    """A place laid: a plate with a rim (and something on it), a fork and a knife beside it (along x or y)."""
+    M.cyl(x, y, z, r, 0.6, tex=Cc('white', 1.4), top=lambda u, v: ('white', 2.6) if (u - r) ** 2 + (v - r) ** 2 >= (r - 1.1) ** 2 else ('white', 1.5))
+    if food:
+        M.dome(x, y, z + 0.5, r - 1.6, 1.4, tex=Cc(food, 2.4))
+    st = Cc('slate', 3.4)
+    if cutlery == 'x':
+        M.box(x - r - 1.6, y - 2, z, 0.9, 4, 0.3, tex=st)
+        M.box(x + r + 0.8, y - 2, z, 0.9, 4, 0.3, tex=st)
+    elif cutlery == 'y':
+        M.box(x - 2, y - r - 1.6, z, 4, 0.9, 0.3, tex=st)
+        M.box(x - 2, y + r + 0.8, z, 4, 0.9, 0.3, tex=st)
+
+
+def _cup(M, x, y, z, col='white'):
+    M.cyl(x, y, z, 2.3, 0.4, tex=Cc('white', 1.5), top=Cc('white', 2.3))
+    M.cyl(x, y, z + 0.4, 1.5, 1.8, tex=lambda u, v: (col, 2.9 if v < 0.7 else 2.2), top=Cc('dirt', 0.8))
+
+
+def _jug(M, x, y, z, col='blue'):
+    M.cyl(x, y, z, 2.2, 4, tex=lambda u, v: (col, 2.9 if int(u) % 7 < 2 else 2.2) if not 1.5 <= v < 2.5 else ('white', 2.4), top=Cc(col, 0.8))
+    M.cyl(x, y, z + 4, 1.6, 1.2, tex=Cc(col, 2.6), top=Cc('dark', 2.4))
+    M.box(x + 2, y - 0.6, z + 1.5, 1.4, 1.2, 2.6, tex=Cc(col, 2.0))
 
 
 def _candle(M, x, y, z):
@@ -503,10 +565,15 @@ def round_table(wood='wood', load='fruit'):
         return (wood, 2.3 - (0.5 if int(v) % 6 == 2 else 0) + (0.3 if (int(u) // 7) % 2 else 0) - (0.5 if dd > (r - 1.5) ** 2 else 0))
     M.cyl(cx, cy, 12.5, r, 2.5, tex=lambda u, v: (wood, 2.8 if v < 1 else 2.1), top=top)
     if load == 'fruit':
-        _bowl(M, cx, cy, 15)
+        _bowl(M, cx, cy - 1, 15)
+        _cup(M, cx - 8, cy + 6, 15, 'blue')
+        _cup(M, cx + 8, cy - 7, 15, 'blue')
     elif load == 'cafe':
-        M.cyl(cx, cy, 15, 1.5, 3, tex=Cc('blue', 2.4), top=Cc('blue', 1.6))
-        M.dome(cx, cy, 17.5, 2.2, 2.6, tex=lambda u, v: ('red', 2.6) if int(u) % 3 else ('leaf', 2.2))
+        M.cyl(cx, cy - 1, 15, 1.5, 3, tex=Cc('blue', 2.4), top=Cc('blue', 1.6))
+        M.dome(cx, cy - 1, 17.5, 2.2, 2.6, tex=lambda u, v: ('red', 2.6) if int(u) % 3 else ('leaf', 2.2))
+        _cup(M, cx - 5.5, cy + 3, 15)
+        _cup(M, cx + 5.5, cy - 4, 15)
+        M.box(cx + 1.5, cy + 3.5, 15, 4, 3, 0.4, tex=Cc('cream', 2.4), top=lambda u, v: ('slate', 2.6) if int(v) == 1 and 0.5 < u < 3.5 else ('cream', 2.6))
     return M
 
 
@@ -520,7 +587,9 @@ def cloth_table(col='red'):
             M.box(xx, yy, 0, 2.5, 2.5, 9, tex=Cc('plank', 1.8))
     side = checker(col, 2.6, 3, 8)
     M.box(x0, y0, 7, w, d, 8, tex=side, top=checker(col, 2.1, 3))
-    _bowl(M, x0 + w / 2.0, y0 + d / 2.0, 15)
+    _bowl(M, x0 + w / 2.0, y0 + d / 2.0 - 1, 15)
+    _plate(M, x0 + 6, y0 + d / 2.0 + 1, 15, 3, None, 'y')
+    _plate(M, x0 + w - 6, y0 + d / 2.0 + 1, 15, 3, None, 'y')
     return M
 
 
@@ -543,18 +612,25 @@ def long_table(wood='wood', load='plates'):
     M.box(x0, y0, 13, w, d, 2, tex=Cc(wood, 2.2), top=top, front=lambda u, v: (wood, 2.9 if v < 1 else 2.2))
     cy = y0 + d / 2.0
     if load == 'plates':
-        for xx in (x0 + 9, x0 + 24, x0 + 39):
-            _plate(M, xx, cy + 3.5, 15)
-        for xx in (x0 + 16.5, x0 + 31.5):
-            _plate(M, xx, cy - 4, 15, 2.8)
-        M.cyl(x0 + 24, cy - 1, 15, 1.6, 4, tex=Cc('white', 2.2), top=Cc('white', 1.6))       # a jug
+        for i, xx in enumerate((x0 + 9, x0 + 24, x0 + 39)):
+            _plate(M, xx, cy + 4.6, 15, 3, ('leaf', None, 'orange')[i])
+            _plate(M, xx, cy - 4.6, 15, 3, (None, 'tile', None)[i])
+        _jug(M, x0 + 16.5, cy, 15, 'blue')
+        _cup(M, x0 + 31.5, cy + 0.5, 15)
     elif load == 'runner':
         _plant(M, x0 + 24, cy, 15, 'white', 'leaf', 4)
+        _cup(M, x0 + 9, cy + 5, 15)
+        _cup(M, x0 + 39, cy - 5, 15)
+        M.box(x0 + 33, cy + 3.4, 15, 6, 4, 0.8, tex=Cc('red', 2.0), top=lambda u, v: ('white', 2.4) if u >= 5 else ('red', 2.2))       # a book
     else:
         _candle(M, x0 + 8, cy - 1, 15)
         _candle(M, x0 + 40, cy - 1, 15)
-        M.box(x0 + 17, cy - 3, 15, 14, 7, 0.8, tex=Cc('plank', 2.0), top=Cc('plank', 2.4))
-        M.dome(x0 + 23, cy + 0.5, 15.8, 4.5, 3.2, tex=lambda u, v: ('sand', 1.4 if int(u) % 5 == 0 else 2.2))
+        M.box(x0 + 17, cy - 4, 15, 14, 7, 0.8, tex=Cc('plank', 2.0), top=Cc('plank', 2.4))
+        M.dome(x0 + 23, cy - 0.5, 15.8, 4.5, 3.2, tex=lambda u, v: ('sand', 1.4 if int(u) % 5 == 0 else 2.2))
+        M.box(x0 + 28, cy - 0.2, 15.8, 2.5, 0.8, 0.3, tex=Cc('slate', 3.4))                    # the bread knife
+        _jug(M, x0 + 13, cy + 5, 15, 'tile')
+        _cup(M, x0 + 34, cy + 5, 15)
+        _cup(M, x0 + 20, cy + 6, 15)
     return M
 
 
@@ -568,9 +644,8 @@ def side_table(wood='wood', col=None):
     if col:
         _plant(M, 7, 6, 12.6, col, 'leaf', 4)
     else:
-        M.cyl(7, 6, 12.6, 4, 0.4, tex=Cc('white', 2.0), top=lambda u, v: ('white', 2.4 if (int(u) + int(v)) % 2 else 1.8))
-        M.cyl(7, 6, 13, 2, 2.4, tex=Cc('blue', 2.4), top=Cc('dirt', 1.0))
-        M.box(8.6, 5.5, 13.6, 1.4, 1, 1.4, tex=Cc('blue', 2.2))
+        M.box(0.5, 2, 12.6, 7, 5, 0.9, tex=Cc('white', 1.8), top=lambda u, v: ('red', 2.2) if u < 6 else ('white', 2.4))       # a book
+        _cup(M, 11, 8, 12.6, 'blue')
     return M
 
 
@@ -624,10 +699,11 @@ def school_desk():
     M = F.new(14, 12)
     x0, w = -2, 18
     for xx in (x0 + 1, x0 + w - 3):
-        M.box(xx, -5, 0, 2, 8, 1.2, tex=Cc('slate', 1.2))
-        M.box(xx, -3, 1.2, 2, 2, 10, tex=Cc('slate', 1.6))
-        M.box(xx, 6, 0, 2, 6, 1.2, tex=Cc('slate', 1.2))
-        M.box(xx, 8, 1.2, 2, 2, 6, tex=Cc('slate', 1.6))
+        M.box(xx, -6, 0, 2, 18, 1.4, tex=Cc('slate', 1.4), top=Cc('slate', 2.0))            # one cast-iron skid under desk and bench
+        M.box(xx, -3, 1.4, 2, 2, 10, tex=Cc('slate', 1.7))
+        M.box(xx, -5, 6, 2, 6, 1.2, tex=Cc('slate', 1.5))
+        M.box(xx, 8, 1.4, 2, 2, 6, tex=Cc('slate', 1.7))
+        M.box(xx, 3, 3.5, 2, 5, 1.2, tex=Cc('slate', 1.5))
     M.box(x0 + 1, -6, 8, w - 2, 9.5, 3.5, tex=Cc('plank', 1.9), front=lambda u, v: ('plank', 2.4) if v < 1 else ('dark', 2.2) if 1 <= u < w - 3 else ('plank', 2.0))
 
     def lid(u, v):
@@ -639,7 +715,8 @@ def school_desk():
             return ('yellow', 2.2) if u < 15 else ('pink', 2.2)
         return ('plank', 2.4 - (0.5 if int(v) % 4 == 1 else 0))
     M.shed(x0, -7, 11.5, w, 11, 2, tex=lid, side=Cc('plank', 2.0))
-    M.box(x0 + 1, 6.5, 7.2, w - 2, 5.5, 1.6, tex=Cc('plank', 2.1), top=boards('plank', 2.3, 3, 0.5, 'v'), front=lambda u, v: ('plank', 2.8 if v < 1 else 2.2))
+    be = lambda u, v: ('plank', 2.9 if v < 0.8 else 1.6)
+    M.box(x0 + 1, 6.5, 7.2, w - 2, 5.5, 2, tex=be, top=boards('plank', 2.3, 3, 0.5, 'v'))
     return M
 
 
@@ -658,13 +735,15 @@ def sewing_table():
     M.box(x0 + 11, 2, 14.4, 4, 4, 6.5, tex=Cc('dark', 2.6), front=lambda u, v: ('gold', 2.4) if int(v) == 3 and 1 <= u < 3 else ('dark', 2.8), top=Cc('dark', 3.0))
     M.box(x0 + 3, 2.5, 18, 9, 3, 2.9, tex=Cc('dark', 2.6), front=lambda u, v: ('gold', 2.2) if int(v) == 1 and int(u) % 2 else ('dark', 2.8), top=Cc('dark', 3.0))
     M.box(x0 + 3, 2.5, 14.4, 2.5, 3, 3.6, tex=Cc('dark', 2.6), front=lambda u, v: ('slate', 3.0) if u >= 1 and v >= 2 else ('dark', 2.8))
-    M.box(x0 + 15, 2.5, 15.5, 1.2, 3, 4, tex=Cc('slate', 2.8))                                 # the hand wheel
+    wh = lambda u, v: None if (u - 2.5) ** 2 + (v - 2.5) ** 2 > 7.5 else ('gold', 2.4) if (u - 2.5) ** 2 + (v - 2.5) ** 2 < 1 else ('slate', 3.2)
+    M.box(x0 + 15.5, 1.5, 14.6, 1.2, 5, 5, tex=Cc('slate', 2.8), left=wh, right=wh)             # the hand wheel
     M.box(x0 + 1, 6.5, 13, 9, 5.5, 0.6, tex=Cc('red', 2.0), top=lambda u, v: ('red', 2.3 - (0.6 if int(u) % 4 == 3 else 0)), front=Cc('red', 2.6))
     M.box(x0 + 1, 11.6, 9.5, 7, 0.6, 3.6, tex=Cc('red', 1.8), front=lambda u, v: None if v >= 2.6 and int(u) % 3 == 0 else ('red', 2.6 - (0.6 if int(u) % 4 == 3 else 0)))
     return M
 
 
 # ───────────────────────── catalogue ─────────────────────────
+LIGHT = (0.45, -0.25)                                        # the afternoon light of m3 (rooms use the afternoon sheet)
 D4, D8, D1, D2 = (0, 2, 4, 6), tuple(range(8)), (0,), (0, 6)
 SIDE = {0: 's', 1: 'sw', 2: 'w', 3: 'nw', 4: 'n', 5: 'ne', 6: 'e', 7: 'se'}
 _ROT = 'swne'                                                # the model's front, turned k quarter turns clockwise
@@ -677,7 +756,7 @@ def _catalogue():
     old8 = lambda name: {k: name if k == 0 else '%s_%s' % (name, SIDE[k]) for k in D8}
     A = lambda *a: L.append(a)
     # chairs
-    A('chair', 'i_ychair', lambda: chair('plank', None, 'slat'), (0, 0), D8, 'f', old8('i_chair'), (0, 0))
+    A('chair', 'i_ychair', lambda: chair('plank', None, 'slat', False, 'wood'), (0, 0), D8, 'f', old8('i_chair'), (0, 0))
     for i, c in enumerate(CLOTH):
         A('chair', 'i_ychair_' + c, lambda c=c, i=i: chair(WOODS[i % 3], c, 'pad'), (1, 1), D4, 'f', ['i_xchair_' + c], (1, 1))
     for w_ in WOODS:
@@ -764,7 +843,12 @@ def _model(M, k=0):
     """A model as a sprite, as w5_salon._model: no shadow on the ground (indoors), cut to what is drawn, evenly on
     both sides, so the footprint stays under its middle; glowing ramp tones swapped for their stand-ins."""
     import m3
-    im, foot = M.render(k)
+    light = m3.LIGHT
+    m3.LIGHT = LIGHT                                         # the canvas (and with it the dither raster) must not depend on the time of day
+    try:
+        im, foot = M.render(k)
+    finally:
+        m3.LIGHT = light
     px = im.im.load()
     for y in range(im.h):
         for x in range(im.w):

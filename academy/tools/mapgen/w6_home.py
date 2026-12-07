@@ -391,42 +391,43 @@ def stove(col='white', flue=False):
                 return ('dark', 2.2) if d >= 2.0 or d < 0.8 else ('slate', 1.4)
         return ('slate', 2.0)
     M.box(0, 0.5, 2, W, D - 0.5, 11.5, tex=K(col, 2.4), front=front, back=K(col, 2.0))
-    M.box(-0.5, 0, 13.5, W + 1, D + 0.5, 1.5, tex=K('slate', 2.3), top=top)
-    M.cyl(6, 8.5, 15, 3.6, 4.5, tex=lambda u, v: ('tile', 3.4) if v < 1 else ('tile', 2.8 if int(u) % 11 < 4 else 2.2), top=lambda u, v: ('tile', 2.6) if math.hypot(u - 3.6, v - 3.6) > 2.7 else ('thatch', 2.4 if (int(u) + int(v)) % 3 else 1.6))
+    M.box(0, 0, 13.5, W, D + 0.5, 1.5, tex=K('slate', 2.3), top=top)
+    M.cyl(6, 8.5, 15, 3.6, 4.5, tex=lambda u, v: ('white', 2.4) if v < 1 else ('slate', 3.4 if int(u) % 11 < 4 else 2.8), top=lambda u, v: ('white', 2.2) if math.hypot(u - 3.6, v - 3.6) < 1.1 else ('slate', 3.0 if math.hypot(u - 3.6, v - 3.6) > 2.6 else 2.5))
     M.box(1, 8, 17.5, 1.5, 1.2, 1, tex=K('dark', 2.2))
     M.box(9.6, 8, 17.5, 1.5, 1.2, 1, tex=K('dark', 2.2))
     if flue:
         M.cyl(16.5, 2.5, 15, 2.6, 28, tex=lambda u, v: ('slate', 1.5 if int(v) % 7 == 6 else 2.6), top=K('dark', 0.4))
         M.cyl(16.5, 2.5, 15, 3.4, 1.5, tex=K('slate', 2.9))
     else:
-        M.box(-0.5, 0, 15, W + 1, 1.5, 8, tex=K(col, 2.2), top=K(col, 2.6), front=lambda u, v: (col, 3.1 if v < 1 else 2.7))
-        M.box(-0.5, 0, 23, W + 1, 3.5, 1, tex=K(col, 2.2), top=K(col, 2.6))
+        M.box(0, 0, 15, W, 1.5, 8, tex=K(col, 2.2), top=K(col, 2.6), front=lambda u, v: (col, 3.1 if v < 1 else 2.7))
+        M.box(0, 0, 23, W, 3.5, 1, tex=K(col, 2.2), top=K(col, 2.6))
         M.box(2, 0.5, 24, 3, 2.5, 3.5, tex=K('red', 2.4), top=K('dark', 2.0))
         M.box(6.5, 0.5, 24, 3, 2.5, 2.5, tex=K('cream', 2.4), top=K('wood', 2.0))
     return M
 
 
 def potbelly():
-    """A cast-iron pot-bellied stove with its pipe: the mica window glows."""
+    """A cast-iron pot-bellied stove with its pipe: a round belly between a narrower foot and shoulder, the mica
+    window of its door glows."""
     M = _new(20, 14, 1, 1)
     iron = lambda t: (lambda u, v: ('slate', t))
-    M.cyl(10, 7.5, 0, 7.5, 1.5, tex=iron(1.6), top=iron(1.9))
-    for dx, dy in ((-5, 3), (5, 3), (-5, -2), (5, -2)):
-        M.box(10 + dx - 1, 7.5 + dy - 1, 1.5, 2, 2, 3, tex=iron(1.4))
+    for dx, dy in ((-5, 3.5), (5, 3.5), (-5, -2), (5, -2)):
+        M.box(10 + dx - 1, 7.5 + dy - 1, 0, 2, 2, 3.5, tex=iron(1.4))
+    M.cyl(10, 7.5, 2.5, 6.5, 3, tex=iron(1.7), top=iron(1.6))
 
     def belly(u, v):
-        a = u / 9.0                                                           # angle from the front, u = 0 at the back
-        if abs(a - math.pi) < 0.8 and 4 <= v < 11:
-            if abs(a - math.pi) > 0.62 or v < 5 or v >= 10:
+        a = u / 9.0                                                           # the angle round the stove; pi faces the viewer
+        if abs(a - math.pi) < 0.8 and 2 <= v < 9:
+            if abs(a - math.pi) > 0.62 or v < 3 or v >= 8:
                 return ('slate', 3.0)
             return ('lava', 2.9 if int(v) % 2 else 1.9)
-        if int(v) in (2, 12):
+        if int(v) in (0, 10):
             return ('slate', 2.8)
         return ('slate', 1.9)
-    M.cyl(10, 7.5, 4.5, 9, 14, tex=belly, top=iron(1.6))
-    M.dome(10, 7.5, 18.5, 9, 6, tex=lambda u, v: ('slate', 2.2))
-    M.cyl(10, 7.5, 23.5, 3.6, 2, tex=iron(2.9), top=iron(2.4))
-    M.cyl(10, 7, 25, 2.6, 20, tex=lambda u, v: ('slate', 1.4 if int(v) % 7 == 6 else 2.5), top=K('dark', 0.4))
+    M.cyl(10, 7.5, 5.5, 9, 11, tex=belly, top=iron(1.5))
+    M.cyl(10, 7.5, 16.5, 6.5, 3.5, tex=iron(1.8), top=iron(1.6))
+    M.cyl(10, 7.5, 20, 7.5, 1.5, tex=iron(2.8), top=lambda u, v: ('dark', 2.2) if math.hypot(u - 7.5, v - 9) < 2.6 else ('slate', 2.0))
+    M.cyl(10, 5, 21.5, 2.4, 22, tex=lambda u, v: ('slate', 1.4 if int(v) % 7 == 6 else 2.5), top=K('dark', 0.4))
     M.box(1.5, 12, 0, 6, 4, 0.8, tex=K('cobble', 2.0), top=lambda u, v: ('dark', 2.0) if (int(u) + int(v)) % 2 else ('cobble', 1.6))   # ash
     return M
 
@@ -458,15 +459,14 @@ def kachel(col='leaf'):
     M.box(1, 0.5, 3, W - 2, D - 1, 22, tex=tiles(D - 1), front=tiles(W - 2, True, 22))
     M.box(0, 0, 25, W, D, 2, tex=K('white', 2.4), top=K('white', 2.5))
     M.box(3, 1.5, 27, W - 6, D - 3, 9, tex=tiles(D - 3), front=tiles(W - 6))
-    M.box(2, 1, 36, W - 4, D - 2, 1.5, tex=K('white', 2.4), top=K('white', 2.5))
-    M.box(5, 2.5, 37.5, W - 10, D - 5, 1.5, tex=K('white', 2.2), top=K('white', 2.2))
+    M.box(2, 1, 36, W - 4, D - 2, 1.5, tex=K('white', 2.4), top=lambda u, v: ('white', 2.4) if min(u, v, W - 4 - u, D - 2 - v) < 1.5 else (col, 1.6 if (int(u) % 5 == 1 or int(v) % 5 == 1) else 2.2))
     return M
 
 
 def fridge(col='white', modern=False):
     """A refrigerator as tall as a man: freezer door above, the big door below, chrome handles. modern: the flat white
     one of the campus kitchens, with notes and magnets on its door."""
-    W, D, H = 22, 12, 35
+    W, D, H = 22, (16 if modern else 12), 35
     M = _new(W, D, 1, 1)
 
     def front(u, v):
@@ -505,7 +505,8 @@ def fridge(col='white', modern=False):
             return ('dark', 2.2) if 4 <= u < W - 4 else ('slate', 2.0)
         return ('dark', 1.8) if int(v) % 2 == 1 and 3 <= u < W - 3 else ('slate', 2.6)
     M.box(1, 1.5, 0, W - 2, D - 3, 1, tex=K('slate', 1.4))
-    M.box(0, 0.5, 1, W, D - 0.5, H - 1, tex=K(col, 2.6), front=front, back=back, top=K(col, 2.4))
+    sd = lambda fr: (lambda u, v: (col, 1.6) if (D - 3.5 <= u < D - 2.5 if fr else 2 <= u < 3) or ((u >= D - 2.5 if fr else u < 2) and 11 <= v < 12) else (col, 2.7 - (0.5 if v >= H - 4 else 0)))
+    M.box(0, 0.5, 1, W, D - 0.5, H - 1, tex=K(col, 2.6), front=front, back=back, top=K(col, 2.4), left=sd(True), right=sd(False))
     if not modern:
         M.box(1, 1.5, H, W - 2, D - 2.5, 1, tex=K(col, 2.6), top=K(col, 2.6))
     return M
@@ -590,7 +591,7 @@ def kcab(col='white', sink=True):
 # ───────────────────────── narrow cupboards ─────────────────────────
 def narrow(wood='wood', two=False):
     """A cupboard one cell wide, broader than the figure and above its head: one panelled door (two: a pair), a cornice."""
-    W, D, H = (22 if two else 20), 10, 34
+    W, D, H = (22 if two else 20), (16 if two else 10), 34          # the turned piece is deep enough to stand as wide as the figure from the side
     M = _new(W, D, 1, 1)
     painted = wood == 'white'
     gb = _brass(M)
@@ -617,14 +618,15 @@ def narrow(wood='wood', two=False):
                 if e >= 3:
                     return (wood, 2.3 - (0 if painted else 0.4 if int(u) % 3 == 0 else 0))
         return (wood, 2.7)
-    M.box(0, 0.5, 2, W, D - 0.5, H - 2, tex=(K(wood, 2.5) if painted else F.vl(wood, 2.4, 4, 0.4)), front=door, back=F.backboard(W, H - 2, wood, 2.1, 5), top=K(wood, 2.2))
+    M.box(0, 0.5, 2, W, D - 0.5, H - 2, tex=(K(wood, 2.5) if painted else F.vl(wood, 2.4, 4, 0.4)), front=door, back=F.backboard(W, H - 2, wood, 2.1, 5), top=K(wood, 2.2),
+          left=F.framed(D - 0.5, H - 2, wood, 2.4, 2), right=F.framed(D - 0.5, H - 2, wood, 2.4, 2))
     M.box(-1, 0, H, W + 2, D + 1, 2, tex=K(wood, 2.6), top=K(wood, 2.4))
     return M
 
 
 def filing(col='slate', tray=False):
     """A filing cabinet of four deep drawers, each with its label and pull. tray: the grey office one, a letter tray on top."""
-    W, D, H = (20 if not tray else 19), 11, 32
+    W, D, H = (20 if not tray else 19), (15 if tray else 11), 32
     M = _new(W, D, 1, 1)
     metal = col in ('slate', 'cobble')
     hd = ('white' if metal else _brass(M))
@@ -642,9 +644,10 @@ def filing(col='slate', tray=False):
         if 4.6 <= dv < 5.6 and 7.5 <= u < W - 7.5:
             return (hd, 3.2)
         return (col, 2.6)
-    M.box(0, 0.5, 0, W, D - 0.5, H, tex=(K(col, 2.4) if metal else F.vl(col, 2.4, 4, 0.4)), front=front, back=F.framed(W, H, col, 2.0, 1), top=K(col, 2.3))
+    M.box(0, 0.5, 0, W, D - 0.5, H, tex=(K(col, 2.4) if metal else F.vl(col, 2.4, 4, 0.4)), front=front, back=F.framed(W, H, col, 2.0, 1), top=K(col, 2.3),
+          left=F.framed(D - 0.5, H, col, 2.5, 1, d=0.4), right=F.framed(D - 0.5, H, col, 2.5, 1, d=0.4))
     if tray:
-        M.box(4, 3, H, 11, 7, 1.6, tex=K('slate', 2.3), top=lambda u, v: ('white', 2.7) if 1 <= u < 10 and 1 <= v < 6 else ('slate', 2.1))
+        M.box(4, 5, H, 11, 7, 1.6, tex=K('slate', 2.3), top=lambda u, v: ('white', 2.7) if 1 <= u < 10 and 1 <= v < 6 else ('slate', 2.1))
     else:
         M.box(-0.5, 0, H, W + 1, D + 0.5, 1.2, tex=K(col, 2.5), top=K(col, 2.4))
     return M
@@ -686,7 +689,7 @@ def safe():
 
 def medcab():
     """The medicine cabinet of the infirmary: glass doors over rows of bottles, a red cross on the cupboard below."""
-    W, D, H = 20, 10, 34
+    W, D, H = 20, 15, 34
     M = _new(W, D, 1, 1)
 
     def front(u, v):
@@ -812,7 +815,7 @@ def organ():
 # ───────────────────────── boats, the wheel ─────────────────────────
 def boat(col='blue'):
     """A rowing boat for two (the old one, drawn twice as long): hull in colour and white, two thwarts, a bow deck,
-    rudder post and tiller, the oars laid across the thwarts."""
+    a coil of rope, the oars laid across the thwarts."""
     sx, sy, sz = 2.0, 1.5, 1.6
     M = m3.Model()
     M.swap = {}
@@ -844,8 +847,6 @@ def boat(col='blue'):
     M.poly([P(0, 0, 1, 6.0, fl('plank', 2.2)), P(0, 0, -1, -4.6, None), P(-1, 0, 0, -8.5, fl('plank', 2.6)),
             P(1, 1.2, 0, 15, fl(col, 2.6)), P(1, -1.2, 0, 15, fl(col, 2.6))], (8.5 * sx, -6 * sy, 4.6 * sz, 15 * sx, 6 * sy, 6.0 * sz))   # bow deck
     M.box(13 * sx, -1.2, 5.5 * sz, 2.4, 2.4, 3.5, fl('wood', 2.8))             # mooring post at the bow
-    M.box(-16.5 * sx, -1.2, 0.8, 2.4, 2.4, 11, fl('wood', 2.6), top=fl('wood', 2.6))   # rudder post at the stern
-    M.box(-16.5 * sx, -1, 10.5, 9, 2, 1.6, fl('wood', 3.0))                     # tiller
     for y in (4.2, -4.6):                                                     # the oars on the thwarts
         F.beam(M, (-10 * sx, y, 9.6), (7.5 * sx, y * 0.75, 9.6), 1.2, fl('wood', 3.0))
         M.box(6.5 * sx, y * 0.75 - 1.3, 9.2, 6, 2.6, 1.2, fl('plank', 3.2))
