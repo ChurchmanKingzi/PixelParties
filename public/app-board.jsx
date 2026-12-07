@@ -57223,6 +57223,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       }
       if (t === 'creature_summoned') { const p = playerByName(entry.player); return <span>{pName(p.name, p.color)} summoned {cName(entry.card)}!</span>; }
       if (t === 'hero_ascension') { const p = playerByName(entry.player); return <span>🦋 {pName(p.name, p.color)}'s {entry.oldHero} ascended into {cName(entry.newHero)}!</span>; }
+      // Ausdauerduell der Academy (server.js academyGoalWrap, goal.foe.extraAction): Zusatz-Action in jeder Action Phase
+      if (t === 'extra_action_each_phase') { const p = playerByName(entry.player); return <span className="log-status">⚡ {pName(p.name, p.color)} may perform an additional Action this Action Phase (Endurance duel).</span>; }
       if (t === 'torchure_poison') { const p = playerByName(entry.player); return <span>☠️ {pName(p.name, p.color)} torchured {entry.hero}!</span>; }
       if (t === 'willy_draw') { const p = playerByName(entry.player); return <span>🍀 {pName(p.name, p.color)}'s Willy drew {entry.count} cards!</span>; }
       if (t === 'willy_gold') { const p = playerByName(entry.player); return <span>💰 {pName(p.name, p.color)}'s Willy granted {entry.amount} Gold!</span>; }
@@ -61342,7 +61344,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                     {/* Pixel Academy, Town Rally (server.js academyGoalWrap): Ziel des Duells mit Rowans eigenem Zug —
                         „WIN BY / 3/8“ (gewinnen bis zum Ende des 8. eigenen Zugs) bzw. „HOLD / 3/6“ (stehen, wenn der 7. eigene Zug
                         beginnt). Zweizeilig, weil die Spalte schmal ist; harter Pixelrahmen aus box-shadow-Ringen, Palettenfarben, im
-                        letzten Zug gold. Auf dem Telefon quer fällt es mit der Beschriftung weg (die Szene nennt das Ziel vorher). */}
+                        letzten Zug gold. Auf dem Telefon quer fällt es mit der Beschriftung weg (die Szene nennt das Ziel vorher).
+                        Mit goal.foe.extraAction (Ausdauerduell: Gegner hat in jeder Action Phase eine Zusatz-Action) steht darunter
+                        rot „FOE / +1 ACT“ — die Zusatz-Action selbst meldet das Action Log (extra_action_each_phase). */}
                     {gameState.campaignGoal && !isSpectator && (() => {
                       const g = gameState.campaignGoal, n = g.winBy || g.survive || 0;
                       const k = Math.max(1, Math.min(n, gameState.campaignTurns || 1));
@@ -61351,6 +61355,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                           style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'calc(2px * var(--board-scale))', marginTop: 'calc(5px * var(--board-scale))', padding: 'calc(3px * var(--board-scale)) calc(3px * var(--board-scale))', fontSize: 'calc(10px * var(--board-scale))', background: '#12101f', color: k >= n ? '#fbc86a' : '#e6e6e6', boxShadow: '0 0 0 2px #a89370, 0 0 0 4px #12101f' }}>
                           <span>{g.winBy ? 'WIN BY' : 'HOLD'}</span>
                           <span>{k + '/' + n}</span>
+                          {g.foe && g.foe.extraAction && <span data-pp-goal-foe="1" style={{ color: '#fe5154', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'calc(2px * var(--board-scale))', marginTop: 'calc(2px * var(--board-scale))' }}><span>FOE</span><span>+1 ACT</span></span>}
                         </span>
                       );
                     })()}
@@ -65190,8 +65195,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
             r.reason === 'surrender' ? (w ? 'Opponent surrendered' : 'You surrendered') :
             r.reason === 'all_heroes_dead' ? (w ? 'All enemy Heroes defeated!' : 'All your Heroes were defeated') + (r.campaignGoal && r.campaignGoal.winBy ? (r.goalMet ? ` On your turn ${r.campaignTurns}, in time!` : w ? ` But only on your turn ${r.campaignTurns}: the goal was turn ${r.campaignGoal.winBy}.` : '') : '') :
             // Pixel Academy, Town Rally (server.js academyGoalWrap): Ziel erreicht bzw. verfehlt
-            r.reason === 'goal_survived' ? `You held out for ${(r.campaignGoal && r.campaignGoal.survive) || r.campaignTurns} turns!` :
-            r.reason === 'goal_missed' ? `Out of time: the goal was to win by your turn ${(r.campaignGoal && r.campaignGoal.winBy) || r.campaignTurns}.` :
+            r.reason === 'goal_survived' ? ((n) => `You held out for ${n} turn${n === 1 ? '' : 's'}!`)((r.campaignGoal && r.campaignGoal.survive) || r.campaignTurns) :
+            r.reason === 'goal_missed' ? `Out of time: the goal was to win by the end of your turn ${(r.campaignGoal && r.campaignGoal.winBy) || r.campaignTurns}.` :
             ppGameOverText(r.reason, w ? 'win' : 'lose', r.loserName, r.winnerName)
           )); })();
         return (
