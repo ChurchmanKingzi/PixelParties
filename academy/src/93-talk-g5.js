@@ -3,7 +3,7 @@
 // Auftrag des Autors: nach den Placements und nach jedem großen Ereignis neue Sätze und neue Plätze (Rahmen: 06-talk.js, 99-talk-route.js).
 // Szenen talk_<id>_<stufe> für post_placement, day2, classes, club_fair, bonfire, town, beach, week2 (wo die Figur zu sehen ist), dazu
 //   talk_<id>_tod: ein Verteiler. Am Truth-or-Dare-Abend und am Tag danach hat die Stufe „tod“ Vorrang, der Rückgriff in 99-talk-route.js
-//   ginge dann auf week2 (auch an Tag 5–7). Der Verteiler spielt stattdessen die Szene der Stufe OHNE tod (BASE), vorher bei manchen
+//   ginge dann auf week2 (auch an Tag 3–4). Der Verteiler spielt stattdessen die Szene der Stufe OHNE tod (BASE), vorher bei manchen
 //   einmal eine Zeile über die Nacht am Feuer (die oberen Jahrgänge waren nicht dabei; sie haben nur davon gehört).
 // Aufbau jeder Szene (TALK): Kennenlernen mit MET, falls met_<id> fehlt (MEET[id] oder o.meet), dann der Hauptteil (o.main);
 //   Flag talk_<id>_<stufe>_seen; beim nächsten Ansprechen derselben Stufe einmal die Zeile o.again (Flag talk_<id>_<stufe>_a1), ab Tag 2
@@ -1770,7 +1770,7 @@ TALK("thandi", "day2", {
     "\"She's on the board. One hundred and seventh, because the placements went in order and she was first. Somebody on the lawn called that showing off.\" A pause. \"I'd like his name.\"",
     LEARN("georgie_x_placement", "thandi_x_guards_georgie"),
     // Orientation (9 bis etwa 15 Uhr): vorher die Ankündigung, danach der Rückblick
-    { when: (s) => s.day > 2 || s.minutes >= 900, say: "thandi", text: "\"Orientation ran long. The ten-year-old asked the Chancellor a question in front of four hundred people. It was a good question. I've written it down.\"" },
+    { when: (s) => s.day > 2 || s.minutes >= 900, say: "thandi", text: "\"Orientation ran long. The ten-year-old asked the Chancellor a question in front of the whole first year. It was a good question. I've written it down.\"" },
     { when: (s) => s.day === 2 && s.minutes < 900, say: "thandi", text: "\"Orientation at nine. Both of mine are going. The ten-year-old has prepared a question for the Chancellor, and I've asked him not to ask it.\"" },
     // Thesis: am Tag 1 schon erzählt, wenn Rowan „What do you study?“ gefragt hat (KNOWS thandi_3); sonst wie früher hier
     { when: (s) => !KNOWS(s, "thandi_3"), say: "thandi", text: "\"My thesis is a game where nobody is eliminated. My professors call that a lack of tension. I call it a thesis.\"" },
@@ -2166,7 +2166,6 @@ TOD("pilar", ["post_placement", "day2", "classes", "club_fair", "bonfire", "town
 
 // ═══════════ OCTAVIA ═══════════ (4. Jahr Game Design, Spectral, Council-Präsidentin; „Noted.“)
 SMALL5.octavia = [
-  SM((s) => s.day >= 8 && s.day <= 10, "\"Your list is to be countersigned at the clerk's desk by Wednesday evening. Ten places, otherwise.\" She does not repeat it. She has told you once."),
   SM(D2_, "\"Sessions on Mondays and Thursdays at two. Petitions at noon. Anything else, in writing.\""),
   SM(EVN_, EVL((e) => "\"" + CAP(e.txt) + ", " + e.when + ". Approved. " + CAP(e.det) + ".\"")),
   SM(D2_, (s) => "\"Your rank is " + RANK(s) + ".\" She does not look up. \"I mention it so that you know I know.\""),
@@ -2202,7 +2201,6 @@ TALK("octavia", "post_placement", {
       { text: "\"What does the council actually do?\"", steps: [
         "\"Petitions at noon on weekdays. Sessions on Mondays and Thursdays at two. Nothing in student life happens without a signature.\" A pause, perfectly timed. \"Mine.\"",
         LEARN("octavia_1", "octavia_x_council_hours"),
-        "\"Your list was registered today at the placements. It must be countersigned at the clerk's desk by the tenth, or it costs ten places. I tell everybody once.\"",
       ] },
     ] },
   ],
@@ -2301,8 +2299,6 @@ TALK("octavia", "town", {
 });
 TALK("octavia", "week2", {
   main: [
-    { when: (s) => s.day <= 10, say: "octavia", text: "\"The registration deadline is Wednesday evening. Lists countersigned at the clerk's desk, or ten ranks' penalty. I don't make exceptions. I rarely need to; nobody asks twice.\"" },
-    { when: (s) => s.day > 10, say: "octavia", text: "\"Your list is countersigned, I assume. If not, you have already lost ten ranks and the reason why.\"" },
     { when: MET_("dom"), say: "octavia", text: "\"You've met the vice-captain. Mr. Achterberg will give you your numbers. Believe them. I always have.\"" },
     { when: MET_("dom"), ...LEARN("dom_5") },
   ],

@@ -13,7 +13,6 @@
     { day: 3, at: '14:30', title: 'Club Fair: stalls round the fountain', short: 'Club Fair', place: 'quad', known: (s) => s.day >= 2 },
     { day: 2, at: '07:45', short: 'Ladder board', title: 'Ladder Season 1 opens: the first-years go up on the board', place: 'quad', known: (s) => !!s.flags.placement_done || s.day > 1 },
     { day: 8, at: '07:45', short: 'Ladder sheet', title: 'The first weekly ladder sheet is printed', place: 'quad', note: 'A fresh sheet every Monday.', known: (s) => !!s.flags.placement_done || s.day > 1 },
-    { day: 10, at: '14:00', short: 'Ladder register', title: 'Ladder register: countersign your list by the Evening bell', place: 'council_room', note: 'Late: ten ranks.', known: (s) => s.day >= 8 },
     { day: (s) => (s.vars && s.vars.tod_day) || null, at: '21:45', title: "Fiona's Truth or Dare", short: 'Truth or Dare', place: 'bonfire_pit', known: (s) => !!s.flags.tod_invited },
     { day: 2, at: '09:00', title: 'Orientation Day: the Chancellor, the staff, the majors, the ladder and the Charter', short: 'Orientation', place: 'lecture_hall', known: (s) => !!s.flags.heard_day2_plan || s.day > 1 },
     { day: 2, at: '11:00', title: 'Orientation tours by dorm, from the fountain', short: 'Campus tours', place: 'quad', known: (s) => !!s.flags.heard_day2_plan || s.day > 1 },

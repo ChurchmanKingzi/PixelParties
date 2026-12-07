@@ -161,19 +161,84 @@ STORY.jobs.board.extra.push((s, where) => offers(s, where === "town" ? "town" : 
 STORY.talkExtra = STORY.talkExtra || [];
 const LINES = [
   ["\"Trade? Yeah, go on. I'd give you my", "for your", "copy. Same rarity, straight swap.\""],
-  ["\"Funny you ask. I've been after your", "for weeks, and I've got a spare", "you haven't got. Same rarity?\""],
+  ["\"Funny you ask. I was hoping somebody had a spare", "and I've got a", "you haven't got. Same rarity?\""],
   ["\"I'll trade. You've got one", "I want, and my", "is doing nothing in my binder. Same rarity, no takebacks.\""],
 ];
+// Eigene Zeilen je Mitschüler (Spielgestalter 7.12.2026: „jeder NPC soll einen eigenen Dialog haben, wenn man den Trade vollendet“):
+// offer mit {want} (Rowans Karte) und {give} (ihre Karte), done nach dem Tausch. Fehlt ein Eintrag, gelten LINES und die alte Schlusszeile.
+// Kein Satz darf eine längere gemeinsame Vorgeschichte voraussetzen: Tauschen geht ab Tag 2.
+const TLINES = {
+  "inya": {"offer": "\"Your {want} for my {give}. Same rarity. I did the math, it's fair, stop looking at me like that.\"", "done": "\"Done. Don't get attached to the {give}. Rabbits don't get attached to burrows. They just dig a better one.\""},
+  "willas": {"offer": "\"Go on, then. Your {want}, my {give}, same rarity, and don't haggle or I'll lose my temper and give you the lot.\"", "done": "\"There. Not so hard, was it, you absolute teaspoon?\" A pause. \"That was friendly. I meant that friendly.\""},
+  "ashton": {"offer": "\"I'll be generous, old thing: my {give} for your {want}, same rarity, and you may tell people I was charming about it.\"", "done": "\"Splendid. The {want} goes straight into the smog, where it will do dreadful things to people with nicer decks than yours.\""},
+  "baylee": {"offer": "He thinks about it for a while. \"Your {want}. For my {give}. Same rarity.\" Another pause. \"Seems square.\"", "done": "\"Good trade.\" He tucks the {want} into his box like an egg he doesn't want to crack. \"Thanks.\""},
+  "jessica": {"offer": "\"I should like your {want}, and I'm prepared to part with my {give} for it. The same rarity, naturally. I don't haggle.\"", "done": "\"How lovely. Thank you for not making me ask twice.\""},
+  "georgie": {"offer": "\"Um. If it's all right — your {want}? I have a {give}. It's the same rarity, I checked twice. You don't have to.\"", "done": "\"Thank you. The {want} goes in the front sleeve, next to Ember. She'll guard it.\" A small pause. \"She's a plush. I know.\""},
+  "livvie": {"offer": "\"Quick thing — your {want} for my {give}. Same rarity, so nobody's out a coin. I did the sums.\"", "done": "\"Good. First trade this week I didn't lose money on.\" A small sideways look. \"Don't tell Tomi the rarity.\""},
+  "marit": {"offer": "\"Behold, a bargain! Your {want} for my {give}, rarity for rarity, a fair exchange between artists.\" Quieter: \"It's a good deal, honestly.\"", "done": "\"And the {give} exits stage left, to thunderous applause!\" Then, in her ordinary voice: \"Look after it. I'm sentimental about odd things.\""},
+  "nathan": {"offer": "\"Trade! Yes! Your {want}, my {give}, same rarity, done. It's better for you, no offense. Or for me. One of us.\"", "done": "\"Ha! My old guys are gonna argue about the {want} all night. That's a compliment. To the card, not you.\""},
+  "rana": {"offer": "\"Your {want}. My {give}. Same rarity. Yes or no?\"", "done": "\"Fine. Good.\" She is already slotting the {want} between two bugs. \"It chains off the ants. Not that you asked. Whatever.\""},
+  "teobalt": {"offer": "\"Three things. One: I'd like your {want}. Two: I offer my {give}. Three: same rarity, as the rules require.\"", "done": "\"Excellent. I'll log it: date, cards, rarity. Purely for the record. You may request a copy of the record.\""},
+  "viktor": {"offer": "\"Your {want}. I'd give the {give} for it. Same rarity.\" A long pause. \"Found that one under a jetty. It wants to move on.\"", "done": "\"Mm.\" He turns the {want} over twice. \"Man in Gull Reach traded his whole binder for one card, '91. They found the binder.\""},
+  "noor": {"offer": "\"I'd propose your {want} for my {give}. Same rarity, as the trade rules require, so neither of us has grounds to appeal.\"", "done": "\"Then it's settled, and fairly. To be precise, it was settled the moment you let go of the card.\""},
+  "pippa": {"offer": "\"Ooh, okay: your {want} for my {give}? Same rarity, I promise, I checked it under the lamp.\"", "done": "\"Hang on — don't move — okay. Got it. You, holding my {give} like it might bite. That one's going on the wall.\""},
+  "sunny": {"offer": "\"Swap? Your {want} for my {give}, same rarity, no dramas. Shake on it.\"", "done": "\"Sorted! The {want} is gonna slide all over the place. Nice doing business with you, wildcard.\""},
+  "tomi": {"offer": "\"Now we're talking. Your {want}, my {give}, same rarity, straight across. Friend price, which is the price.\"", "done": "\"Pleasure doing business. Don't tell anyone what I gave you for it. They'll all want the same deal, and they can't have it.\""},
+  "gideon": {"offer": "\"I find myself wanting your {want}. My {give} in exchange; same rarity, of course. One does like things tidy.\"", "done": "\"How resourceful. I'll remember who had a spare {want}, and where he kept it.\""},
+  "brant": {"offer": "\"Your {want}. I'll even give you my {give} for it, same rarity. See? I can be nice. Relax.\"", "done": "\"Look at you. A proper trade, and nothing missing from the binder.\" He grins a beat too early. \"Relax, it's a joke.\""},
+  "dom": {"offer": "\"By my count your {want} improves my list by four percent. I offer my {give}; same rarity. That is a fair price.\"", "done": "\"Objectively a fair trade. You lost nothing on the rarity, which is more than most first-years manage.\""},
+  "saoirse": {"offer": "\"Ah, go on, pet. Your {want} for my {give}, same rarity. I'll not even pretend I'm robbing you.\"", "done": "\"Lovely. That {want} will be down at the bottom of the sea with the rest of them by tonight.\""},
+  "kenji": {"offer": "\"Quick. Your {want} for my {give}, same rarity. My list's at sixty-one percent without it. Yes?\"", "done": "\"Cool. Testing it next queue. If the {want} breaks something, you heard it here first. GG.\""},
+  "priya": {"offer": "\"I'd like your {want}. I can give you my {give}, same rarity. That's fair both ways.\"", "done": "She slides the {want} into a sleeve, straight and level. \"Fair. Thank you.\""},
+  "octavia": {"offer": "\"Your {want}, my {give}, same rarity. It's an efficient trade, and I don't have time for the other kind.\"", "done": "\"Noted. You'll find the {give} does exactly what it says. Mine always do.\""},
+  "bex": {"offer": "\"BREAKING: I want your {want}. You get my {give}, same rarity, and I keep it off the stream. Deal of the century.\"", "done": "\"And that's the trade of the day, folks. Storm boy walks off with the {give}. Back after the break.\""},
+  "wren": {"offer": "\"Hm. Hmm. Your {want}... for my {give}? Same rarity. I want to see where the strings go on it.\"", "done": "\"Thank you.\" She is already holding the {want} up to the light. \"Oh, there's a hinge in this. Look. No, go, I'll lose the thread.\""},
+  "felix": {"offer": "\"Trade you my {give} for your {want}? Same rarity. Mostly I want to stare at the art for a while.\"", "done": "\"Thanks. Tell me later what color the {give} turns when you play it. Not what it does. The color.\""},
+  "sammy": {"offer": "\"Your {want}. I will take it... in exchange for my {give}. Same rarity.\" A beat. \"That sounded ominous. It's a normal trade.\"", "done": "\"It is done. The {want} belongs to the darkness now.\" He checks your face. \"I mean my binder. It's a nice binder.\""},
+  "leona": {"offer": "\"Would you trade your {want} for my {give}? Same rarity. It seems fair to me.\"", "done": "\"Thank you.\" She puts the {want} away so neatly you lose track of which pocket. \"That one was yours a minute ago.\""},
+  "victoria": {"offer": "\"I should like your {want}, for the picture. You may have my {give}, which is the same rarity and has a very fine sky.\"", "done": "\"Thank you. A lady does not gloat over a trade, so I shall only look at it a little.\" She looks at it for some time."},
+  "ophelia": {"offer": "\"Your {want} for my {give}. Same rarity. I need it for the turn that ends the game.\"", "done": "\"Good. One card closer to the turn.\" A pause. \"That wasn't a joke. Why are you smiling?\""},
+  "eberhart": {"offer": "\"Your {want}. I offer my {give}. The same rarity. It is a fair exchange.\"", "done": "He gives a short, correct bow of the head. \"Thank you. The {give} is a good card. Use it honestly.\""},
+  "magnus": {"offer": "\"Your {want} for my {give}. Same rarity. Don't get excited, it's not a compliment. The numbers like it this week.\"", "done": "\"Fine. It's in my list by tonight, and I'll win more with it than you did.\" Then, carefully polite: \"Thank you for the trade.\""},
+  "maisie": {"offer": "\"Hold that a sec.\" She hands you a spanner. \"Right, your {want} for my {give}, same rarity, fair's fair. Deal, love?\"", "done": "\"Lovely. That {want}'s going straight in with the Debt-O-Trons. They'll adore it till the bill arrives. Spanner back, ta.\""},
+  "mikoto": {"offer": "\"Okay, okay, um — your {want}? For my {give}? Same rarity, I checked, I checked twice, sorry. Is that allowed? It's allowed.\"", "done": "\"We did it!\" A bright, helpless giggle. \"I'm calling the {want} Mister Rattles. He's going to be so happy with the others.\""},
+  "fiona": {"offer": "\"Your {want}. My {give} in exchange, same rarity.\" A pause, placed like a candle. \"Everything changes hands eventually.\"", "done": "\"Thank you. The {give} will outlive us both, you know. Cards usually do.\""},
+  "freya": {"offer": "\"Your {want} for my {give}. Same rarity. I'd call that a fair trade sober, so it is one.\"", "done": "\"Good. I'd propose a toast to the {want}, but it's daylight. Remind me after ten.\""},
+  "hedda": {"offer": "\"Fair trade proposal: your {want} for my {give}. Same rarity, no exploitation. I'll put it in writing if you want.\"", "done": "\"There. A fair exchange between equals. Do you know how rare that is on this island? Don't answer. I have figures.\""},
+  "tobias": {"offer": "\"Your {want}. My {give} for it, same rarity. You won't miss it. I don't take what people would miss.\"", "done": "\"Fair and square.\" He weighs the {want} in his hand. \"Six coins on the docks. Worth more in the deck.\""},
+  "ed": {"offer": "\"Hey, trade ya! Your {want} for my {give}, same rarity. Is it a dangerous card? Please say it's a dangerous card.\"", "done": "\"Yeehaw! The monkees are gonna go wild for the {want}. Thanks, partner. I owe you one.\""},
+  "eloise": {"offer": "\"Your {want}... the light in it is wrong for you and right for me. My {give} for it? Same rarity. Yes, the same.\"", "done": "\"Thank you. I'm going to paint it six feet tall and then—\" She has stopped to stare at the window. \"Sorry. Thank you.\""},
+  "trixie": {"offer": "\"Ooh, swap? Your {want} for my {give}, same rarity, honest as a hive. Oh, hello, little beetle! Sorry. Swap?\"", "done": "\"Thank you! Buzz, buzz, bang. The {want} goes right in. Dad'll say it's not respectful to bees.\""},
+  "dmitri": {"offer": "\"Your {want}. I give my {give}, same rarity. I decided this at 2:47 last night. It seemed a good idea then also.\"", "done": "\"Good. I will try it tonight, on the porch, around the second pot of tea. Come by, if you are awake.\""},
+  "rafa": {"offer": "\"You eaten? Good. Your {want} for my {give}, same rarity. Fair as a loaf cut down the middle.\"", "done": "\"There we go. A fair trade deserves a fair plate. Kitchen's open at six; come hungry.\""},
+  "cas": {"offer": "\"And here's the offer: Abernathy puts his {give} on the table for the {want}, same rarity. The crowd leans in.\"", "done": "\"The trade is complete! Clean exchange, nobody dies, somebody wins a little cup.\" Then, in his own voice: \"Th-thanks. Really.\""},
+  "junho": {"offer": "\"Proposal: your {want} for my {give}. Same rarity, so the trade is balanced. I've run it twice.\"", "done": "\"Thank you. Patch note: deck is now one card closer to finished. I'll update the version number tonight.\""},
+  "anni": {"offer": "\"I would like to propose an exchange: your {want} for my {give}. Same rarity, as the rule requires. Do you accept?\"", "done": "\"Accepted, and correctly done. Both rarities matched; I watched. You may consider this a properly conducted trade.\""},
+  "lucas": {"offer": "\"If you'd like — no rush — I could give you my {give} for your {want}. Same rarity, of course. Only if it suits you.\"", "done": "\"Thank you. I'll keep it beside the deck for now.\" He looks at the {want} as if it might ask him to decide something."},
+  "tariq": {"offer": "\"Your {want} for my {give}. Same rarity. You knew I'd ask, didn't you? Go on, how did you know?\"", "done": "\"Lovely. Your {want} is now filed under B-14: Things Acquired Fairly. It's a short shelf.\""},
+  "sebastian": {"offer": "\"I'd hate to rush you. But your {want}, my {give}, same rarity... I think we'd both come out of it rather well.\"", "done": "\"There. Everyone leaves the table content. You'd be surprised how rarely that happens upstairs.\""},
+  "imara": {"offer": "\"Your {want} for my {give}. Same rarity, so the books balance. Let me check that aloud: one card in, one out. Yes.\"", "done": "\"Balanced. I'm writing it down anyway, with the date and the rarity. A trade without a record is only a rumor.\""},
+  "tavita": {"offer": "\"Hey, bro. Your {want} for my {give}? Same rarity, straight swap. Nobody gets shorted on my watch.\"", "done": "\"Good trade. Clean.\" He tucks the {want} away. \"Now. Have you had dinner? No? Go have dinner.\""},
+  "pilar": {"offer": "\"You! Perfect. Your {want} for my {give}, same rarity. Best deal on campus, and I would know, I write the bulletin.\"", "done": "\"Fabulous! The {want} will be the star of my crowd. Trust me, it will be beautiful.\""},
+  "thandi": {"offer": "\"I'll trade my {give} for your {want}. Same rarity, so nobody comes out worse. That's the only kind of trade I make.\"", "done": "\"Good. Nobody hurt, both sides happy. Write it down; it doesn't happen often enough.\""},
+  "keoni": {"offer": "\"Ooh, that {want} of yours, where's it been living? I'd swap my {give} for it, same rarity. Give it a good home.\"", "done": "\"Thanks, eh. I'll find the {want} a proper box. Every card needs somewhere to live.\""},
+  "zeynep": {"offer": "\"For the record: your {want}, my {give}. Same rarity, which makes it a valid trade. Do you accept?\"", "done": "\"Recorded.\" She makes one small, very straight mark in a notebook. \"Not in the ledger. The ledger is for results.\""},
+  "shirin": {"offer": "\"Okay, so what do we know? You have a spare {want}. I have a {give}. Same rarity. So we trade! See? Easy.\"", "done": "\"Perfect, perfect. If the {give} confuses you, come to the tutor desk. Tuesdays. Don't make that face.\""},
+  "baraka": {"offer": "\"Your {want}. My {give}, same rarity. My mother would haggle for an hour. I'm too tired.\"", "done": "\"Good. The sharks thank you.\" He settles back in his chair. \"My mother would say I left money on the table. She'd be wrong. She'd say it anyway.\""},
+  "gani": {"offer": "\"Your {want} for my {give}? Same rarity. Quick one, I've got a lighting cue at eight.\"", "done": "\"Thanks. Clean change, nobody saw a thing.\" Under his breath, already walking: \"Standing by.\""},
+  "branden": {"offer": "\"Trade! Your {want} for my {give}. Same rarity. That's a rule. It's *my* rule. Also it's the actual rule.\"", "done": "\"YES. Champion trade. When I beat Georgie with the {want}, you're *technically* allowed to say you helped.\""}
+};
+const fill = (t, o) => t.replace("{want}", o.want).replace("{give}", o.give);
 for (const id of STUDENTS) {
   scene("trade_k_" + id, { steps: [
     ME("\"Want to trade cards?\""),
     { run: (s) => { const o = clsOffer(s, id); s.vars.tr_offer = o ? o.id : ""; } },
     { when: (s) => !s.vars.tr_offer, say: id, text: "\"Not this week. You've got nothing spare I need, and I'm not giving anything away for free.\"" },
     { when: (s) => !s.vars.tr_offer, end: true },
-    { say: id, text: (s) => { const o = curO(s), L = LINES[hash(id) % LINES.length];
+    { say: id, text: (s) => { const o = curO(s), L = LINES[hash(id) % LINES.length]; if (TLINES[id]) return fill(TLINES[id].offer, o);
       return L === LINES[0] ? L[0] + " " + o.give + " " + L[1] + " " + o.want + " " + L[2] : L[0] + " " + o.want + " " + L[1] + " " + o.give + " " + L[2]; } },
     { scene: "trade_do" },
-    { when: (s) => !!(s.trade && s.trade.done && s.trade.done[s.vars.tr_offer]), say: id, text: "\"Pleasure. Don't tell anyone what I gave you for it.\"" },
+    { when: (s) => !!(s.trade && s.trade.done && s.trade.done[s.vars.tr_offer]), say: id, text: (s) => { const o = curO(s) || { want: "card", give: "card" }; return TLINES[id] ? fill(TLINES[id].done, o) : "\"Pleasure. Don't tell anyone what I gave you for it.\""; } },
     { run: (s) => { delete s.vars.tr_offer; delete s.vars.tr_rar; } }
   ] });
 }

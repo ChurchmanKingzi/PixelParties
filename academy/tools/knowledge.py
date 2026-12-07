@@ -52,8 +52,8 @@ def base():
         for b, v in (c.get('bonds') or {}).items():
             if isinstance(v, dict):
                 rel[cid + '>' + b] = {'v': LABEL.get(v.get('label'), 0), 'from': v.get('from') or 0, 'label': v.get('label'), 'text': v.get('text', ''), 'public': bool(v.get('public'))}
-    # Bibel-Ids, die im Spiel anders heißen (die Kanzlerin ist im Spiel „Dr Marguerite Vicar“, Id vicar); Schlüssel bleiben (okonkwo_1 …)
-    GAME_ID = {'okonkwo': 'vicar'}
+    # Bibel-Ids, die im Spiel anders heißen (zurzeit keine; die Kanzlerin heißt in Bibel und Spiel vicar)
+    GAME_ID = {}
     for v in facts.values(): v['who'] = GAME_ID.get(v['who'], v['who'])
     rel = {'>'.join(GAME_ID.get(x, x) for x in k.split('>')): v for k, v in rel.items()}
     return facts, rel
@@ -88,7 +88,7 @@ def anime():
     d = json.load(open('pa-data.json', encoding='utf-8')); A = d['cast'].get('ANIME') or {}
     sys.path.insert(0, 'tools'); import us_spelling
     cat = {k: [us_spelling.conv_text(v.get('name', k)), us_spelling.conv_text(v.get('short') or v.get('name', k))] for k, v in A.items()}
-    knows = {{'okonkwo': 'vicar'}.get(cid, cid): [x for x in (c.get('anime') or []) if x in A] for cid, c in d['cast']['CAST'].items() if c.get('anime')}
+    knows = {cid: [x for x in (c.get('anime') or []) if x in A] for cid, c in d['cast']['CAST'].items() if c.get('anime')}
     return {'cat': cat, 'knows': knows}
 
 def write(facts, rel, events, an=None):

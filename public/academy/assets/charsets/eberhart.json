@@ -1,0 +1,31 @@
+{
+ "name": "eberhart",
+ "sheet": "eberhart.png",
+ "frameWidth": 36,
+ "frameHeight": 27,
+ "frames": 8,
+ "layout": "horizontal",
+ "axisX": 18.0,
+ "directions": [
+  "S",
+  "SE",
+  "E",
+  "NE",
+  "N",
+  "NW",
+  "W",
+  "SW"
+ ],
+ "directionNames": {
+  "S": "vorne",
+  "SE": "vorne-rechts",
+  "E": "rechts",
+  "NE": "hinten-rechts",
+  "N": "hinten",
+  "NW": "hinten-links",
+  "W": "links",
+  "SW": "vorne-links"
+ },
+ "degreesPerFrame": 45,
+ "note": "Richtung = wohin er schaut; S = zur Kamera (Original-Frame eberhart.png, 26x27, 10 Spalten Rand links). Reihenfolge = Drehung im Kreis. Overworld-Sprite, Drehachse x=18."
+}

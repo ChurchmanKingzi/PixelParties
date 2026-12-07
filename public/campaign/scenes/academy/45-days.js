@@ -19,8 +19,8 @@ const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLEN
 //     SPOT_POS in _tail.html steht).
 //   · Frühes Wecken (06:30 statt 07:00), wenn an diesem Morgen tf_beach oder tf_coda fällig ist (STORY.days.tfMorning).
 //   · Morgen-Hinweise: Tag 3 Nathan zum Unterrichtsbeginn (Glocke 08:40, Stundenpläne auf dem Quad) und Flugblatt zur Club
-//     Fair, Tag 5 Baylee repariert nachmittags den Verandastuhl (Truth-or-Dare-Einladung) und Nathan zum Bonfire (18:00 Holz,
-//     18:45 Feuer), Tag 6 Nathan zum Stadtsamstag (Karren ab Haupttor 9–12 Uhr, letzter zurück 21:30, Night Market 18:00),
+//     Fair, dazu Baylee: er repariert vor der Veranda den Stuhl (gleich danach Fionas Truth-or-Dare-Einladung), Tag 5 Nathan
+//     zum Bonfire (18:00 Holz, 18:45 Feuer), Tag 6 Nathan zum Stadtsamstag (Karren ab Haupttor 9–12 Uhr, letzter zurück 21:30, Night Market 18:00),
 //     Tag 7 Baylee zum Beach Day (14:00), Tag 12 Nathan über das Ladder Board auf dem Quad (Morgenlauf 07:45; sf_defend).
 //     Am ersten Morgen (Tag 2, day2_morning) erinnert Nathan an das Board (07:45) und an Orientation (09:00, Lecture Hall).
 //     Ansagen am Vorabend: Tag 1 Mama Odalys beim welcome_supper (Tag 2) und Nathan in first_night; commons_supper an Tag 2
@@ -37,11 +37,17 @@ const tfMorning = (s)=>{
   if (!s.flags["tf_coda_done"] && s.day >= 2 && ((TFS(s) === 4 && s.day > TFD(s) + 2) || s.day >= 12)) return "tf_coda";
   return null;
 };
-// Ist heute Fionas Truth-or-Dare-Abend? (tod_invite_hook merkt sich den Tag)
-const todTonight = (s)=>!!s.flags["tod_invited"] && (s.vars["tod_day"]||0) === s.day;
+// Fionas Truth or Dare hat einen festen Abend: Tag 3 (Mittwoch), 21:45 bis etwa 00:30 an der Bonfire Pit (Spielgestalter
+// 6.12.2026: ein Tag, an dem sonst noch nichts geplant ist, und VOR dem Bonfire Mixer an Tag 5, damit Rowan die möglichen
+// Love Interests vorher kennenlernen und eine davon zum Mixer einladen kann). Eingeladen wird am selben Tag: morgens
+// 07:00–08:25 vor Bungalow 7 (Ereignis pp_tod_invite unten und Figuren in 90-people.js), sonst nachmittags 16:45–18:00
+// (nur Figuren; vorher stehen Fiona und Sammy bis 16:30 auf dem Quad, sf_shadow). vars.tod_day bleibt für die Leser
+// (06-talk.js, 93-talk-g7.js, calendar-ui.js) und wird von tod_invite_hook gesetzt.
+const TOD_DAY = 3;
+const todTonight = (s)=>!!s.flags["tod_invited"] && s.day === TOD_DAY;
 // Morgen mit eigenem Tageshinweis (sleep): dann kein allgemeiner Morgensatz
 const DAYNOTE = (s)=>[3, 5, 6, 7, 12].indexOf(s.day) >= 0;
-STORY.days = { COMMONS, tfMorning, todTonight };
+STORY.days = { COMMONS, tfMorning, todTonight, TOD_DAY };
 
 W.events.push(
   // Tag 1, nach dem Abendessen: freier Abend; die erste Nacht beginnt in Bungalow 7 oder spätestens um 23:00
@@ -51,9 +57,16 @@ W.events.push(
   { id: "pp_day1_bed", scene: "sleep", day: 1, when: (s)=>!!s.flags["day1_complete"] },
   // nach Mitternacht noch wach: schlafen bis 07:00 (derselbe Kalendertag)
   { id: "pp_late_sleep", scene: "sleep", once: false, when: (s)=>s.day >= 2 && s.minutes < 330 },
-  // Truth or Dare: am Abend der Einladung, 21:45–22:45, wenn Rowan in den Commons ist (sonst steht Fiona an der Bonfire Pit)
-  { id: "pp_tod_night", scene: "tod_night_hook", from: "21:45", to: "22:45",
-    when: (s)=>todTonight(s) && !s.flags["tod_attended"] && !s.flags["tod_skipped"] && COMMONS.indexOf(s.location) >= 0 },
+  // Truth-or-Dare-Einladung: Tag 3 morgens, sobald Rowan vor Bungalow 7 auf die Reihe tritt (Baylee hat es beim Aufwachen angekündigt)
+  { id: "pp_tod_invite", scene: "tod_invite_hook", day: TOD_DAY, from: "07:00", to: "08:25",
+    when: (s)=>s.location === "commons_beach" && !s.flags["tod_invited"] },
+  // Truth or Dare: am festen Abend (Tag 3), 21:45–22:45, wenn Rowan in den Commons ist (sonst steht Fiona an der Bonfire Pit)
+  // Pflicht: wer bis 18:00 nicht an Bungalow 7 eingeladen wurde, den findet Fiona, wo er gerade ist
+  { id: "pp_tod_invite_late", scene: "tod_invite_found", day: TOD_DAY, from: "18:00", to: "21:44",
+    when: (s)=>!s.flags["tod_invited"] },
+  // Pflicht: ab 21:45 von überall (außerhalb der Commons geht Rowan zuerst zurück, siehe tod_night_hook)
+  { id: "pp_tod_night", scene: "tod_night_hook", from: "21:45", to: "23:59",
+    when: (s)=>s.day === TOD_DAY && !s.flags["tod_attended"] && !s.flags["tod_skipped"] },
   // Club-Fair-Ersatz: Tag 3 auf dem Quad (Sammy und Fiona stehen dort außerdem als Figuren)
   { id: "pp_sf_shadow", scene: "sf_shadow", day: 3, from: "14:30", to: "16:30",
     when: (s)=>s.location === "quad" && !!s.flags["met_sammy"] && !!s.flags["met_fiona"] && !(s.vars["sf_stage"]||0) }
@@ -73,6 +86,17 @@ if (typeof window !== "undefined") {
 scene("sleep", {
   background: "commons_room",   // Bungalow 7 (dayEnd schickt von überall hierher)
   steps: [
+    // Truth or Dare ist Pflicht: an Tag 3 vor 21:45 schläft Rowan nicht ein, sondern döst bis zum Abend; dann die Nacht
+    // (tod_night_hook ruft am Ende selbst sleep, deshalb danach end).
+    { when: (s)=>s.day === TOD_DAY && !s.flags["tod_attended"] && s.minutes >= 330 && s.minutes < 1305, jump: "tod_guard" },
+    { jump: "night" },
+    { label: "tod_guard" },
+    { when: (s)=>!s.flags["tod_invited"], scene: "tod_invite_found" },
+    { text: "You lie down, but sleep will not come. Fiona's black-edged card sits on the windowsill and watches you. In the end you doze, on top of the blanket, until the light outside has gone." },
+    { run: (s)=>{ s.minutes = 1305; } },
+    { scene: "tod_night_hook" },
+    { end: true },
+    { label: "night" },
     { fx: "fadeout", ms: 700 },
     // erste Nacht (auch wenn first_night über Mitternacht läuft und s.day schon 2 ist): pp_day2_note fehlt noch
     { when: (s)=>!s.flags["pp_day2_note"], text: "You sleep. Somewhere on the island a bell rings. Somewhere on the row, a chainsaw, friendly, goes on." },
@@ -84,13 +108,14 @@ scene("sleep", {
     // vor Mitternacht eingeschlafen: nächster Tag; nach Mitternacht: derselbe Kalendertag. Früh wach, wenn Teobalt am Strand ist.
     { run: (s)=>{ if (s.minutes >= 720) s.day += 1; s.minutes = tfMorning(s) ? 390 : 420; } },
     { goto: "commons_room", travel: 0 },
-    { fx: "fadein", ms: 700 },
+    // Tageswechsel als eigene Überblendung (_tail.html daybreak): Titelkarte „DAY N · Wochentag“, Nacht → Dämmerung → Morgen im Raster
+    { fx: "daybreak" },
     { when: (s)=>!s.flags["pp_day2_note"], jump: "first" },
     { when: (s)=>!!tfMorning(s), think: "Awake before seven, for no reason you can name. Through the shutters the cove is gray and glassy, and very nearly empty." },
     { when: (s)=>s.day === 3, say: "nathan", text: "\"Rowan! CLASSES! First bell's at twenty to nine, they hand the timetables out on the Quad! I've been up since six! I've been dressed since five past six!\"" },
     { when: (s)=>s.day === 3, text: "Somebody has pushed a flyer under the door in the night: CLUB FAIR — THE QUAD — THIS AFTERNOON, HALF PAST TWO TILL HALF PAST FOUR · DEMONSTRATIONS ON THE FOUNTAIN STEPS AT HALF PAST THREE. Nathan has circled it twice." },
-    { when: (s)=>s.day === 5 && !s.flags["tod_invited"], say: "baylee", text: "\"Porch chair's broke.\" From the doorway, already dressed. \"Fixing it. Teatime.\"" },
-    Object.assign(LEARN("baylee_2"), { when: (s)=>s.day === 5 && !s.flags["tod_invited"] }),
+    { when: (s)=>s.day === TOD_DAY && !s.flags["tod_invited"], say: "baylee", text: "\"Porch chair's broke.\" From the doorway, already dressed. \"Fixing it. Out front.\"" },
+    Object.assign(LEARN("baylee_2"), { when: (s)=>s.day === TOD_DAY && !s.flags["tod_invited"] }),
     { when: (s)=>s.day === 5, say: "nathan", text: "\"BONFIRE TONIGHT! Down at the cove, our cove! Wood at six, they light it at quarter to seven, and every dorm comes down! Every dorm, Rowan!\"" },
     { when: (s)=>s.day === 6, say: "nathan", text: "\"Town day! The carts go from the main gate on the hour, nine till twelve, and you sign out at the lodge. Last one back from Main Street is half past nine. Night Market at six! Lanterns!\"" },
     { when: (s)=>s.day === 7, say: "baylee", text: "\"Beach. Two o'clock.\" From the doorway, a towel already over one shoulder. A pause. \"Volleyball.\"" },
@@ -113,20 +138,7 @@ scene("sleep", {
   ]
 });
 
-// Der erste Morgen: Hinweis auf die Testfassung
-scene("day2_morning", {
-  steps: [
-    { flag: "pp_day2_note" },
-    { text: "Morning on Caldera Key. Gulls, surf, and the ceiling fan ticking on every fourth turn. Nathan's bed is a landslide of blanket; Baylee's is already made." },
-    LEARN("baylee_1"),
-    { say: "nathan", text: "\"Rowan!\" From somewhere under the blanket. \"Quarter to eight they put us on the ladder board, all of us! It counts from today! Go and find me on it, I can't look!\"" },
-    LEARN("nathan_x_cant_look"),
-    { say: "nathan", text: "\"And then Orientation! Nine o'clock, the Lecture Hall! Then the tours from the fountain at eleven! Mama said!\"" },
-    { text: "From bungalow 1 comes the smell of coffee and fried plantain: Mama's breakfast, since six. Today: the board on the Quad at a quarter to eight, the season opening at five past, Orientation at nine in the Lecture Hall." },
-    { text: "**Test build.** Classes and the main plot are not written yet. Walk the island, let time pass with **+1 h**, and sleep in bungalow 7." },
-    { text: "People keep their own hours: evenings on the porches of the row and at supper in bungalow 1, middays on the Quad, early mornings on the beach. The island map shows who is where." }
-  ]
-});
+// Der erste Morgen (day2_morning) mit Pflicht-Frühstück und gemeinsamem Gang zum Quad: 46-day2-breakfast.js
 
 scene("go_to_bed", {
   steps: [
@@ -170,13 +182,15 @@ scene("commons_supper", {
 // Einstiege mit Vorlauf
 scene("tod_invite_hook", {
   steps: [
-    { run: (s)=>{ s.vars["tod_day"] = s.day; } },
+    { run: (s)=>{ s.vars["tod_day"] = TOD_DAY; } },
     { scene: "tod_invite" }
   ]
 });
 // Truth or Dare endet „Bungalow 7 is dark“: danach gleich schlafen (wer absagt, schläft schon in tod_night)
 scene("tod_night_hook", {
   steps: [
+    { when: (s)=>!s.flags["tod_invited"], scene: "tod_invite_found" },
+    { when: (s)=>COMMONS.indexOf(s.location) < 0, text: "A quarter to ten. Fiona's black-edged card is still in your pocket, and it has begun to feel heavier. You head back down to the Commons." },
     { scene: "tod_night" },
     { when: (s)=>!!s.flags["tod_attended"], scene: "sleep" }
   ]

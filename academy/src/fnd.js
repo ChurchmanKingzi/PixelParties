@@ -16,7 +16,15 @@
 (function () {
   'use strict';
   if (window.PPFnd || typeof STORY === 'undefined') return;
-  const FD = () => window.PPFndData || { cubes: {}, info: {}, box: [], abilities: [], pool: [] };
+  // Cosmic-Depths-Karten (Kampagnen-Bann, window.PPBanned aus cards-ui.js) fallen aus Cubes und Heldenkiste heraus.
+  const BAN = (n) => (typeof window.PPBanned === 'function' ? window.PPBanned(n) : /Cosmic Depths|^Argos, the Eye|^Cosmic Ma(lfunction|nipulation)$/.test(n));
+  let FDC = null;
+  const FD = () => {
+    const d = window.PPFndData; if (!d) return { cubes: {}, info: {}, box: [], abilities: [], pool: [] };
+    if (!FDC || FDC.src !== d) { const cubes = {}; for (const k of Object.keys(d.cubes || {})) cubes[k] = d.cubes[k].filter(n => !BAN(n));
+      FDC = { src: d, val: Object.assign({}, d, { cubes, box: (d.box || []).filter(n => !BAN(n)) }) }; }
+    return FDC.val;
+  };
   const R = () => window.PpRarities;
   const C = () => window.PPCards || {};
   const ENTRY = 150;

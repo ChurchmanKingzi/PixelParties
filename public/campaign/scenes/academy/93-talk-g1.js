@@ -217,7 +217,6 @@ const UPS = [
   ["judge", 8, 465, 8, 1140, 3, null, () => "the Judge Circle meets in Seminar Room 2B at seven tonight"],
   ["teobalt", 8, 1140, 9, 960, 2, MET_("teobalt"), (s) => "there's cake for Teobalt's birthday in the council chamber at four " + ON_(s, 9)],
   ["premiere", 8, 1140, 9, 1170, 4, null, (s) => "The Top Deck goes back on air at seven " + ON_(s, 9, true) + ", doors at half past six"],
-  ["countersign", 9, 1170, 10, 1080, 3, null, (s) => "every placement list has to be countersigned at the council clerk's desk by six " + ON_(s, 10)],
   ["trixie", 10, 1080, 10, 1200, 3, MET_("trixie"), () => "there's cake for Trixie at Mama's at about seven"],
   ["movie", 10, 1080, 11, 1200, 6, null, (s) => "movie night is " + ON_(s, 11, true) + " in the student lounge: seats from half past seven, an old pirate film at eight"],
   ["firstfriday", 11, 1200, 12, 1290, 9, MET_("freya"), (s) => "Freya's party at Driftwood Cove is " + ON_(s, 12, true) + ", from half past eight"],
@@ -1017,7 +1016,7 @@ scene("talk_hedda_bonfire", {
     { when: DAY6AM, say: "hedda", text: "\"The clean grill held. Nobody put a sausage on it. I watched it for three hours.\"" },
     { when: DAY6AM, say: "hedda", text: "\"Thirty-eight gulls this morning. Three fewer. They don't like smoke.\" She shuts the notebook. \"Last night was good, though. I'm allowed to say both.\"" },
     Object.assign(LEARN("hedda_5"), { when: DAY6AM }),
-    T("hedda", "\"The boy from Rare Hall in the chef's bandana brought me a whole tray. He asked what I eat FIRST.\" She goes pink, and is furious about it. \"Nobody asks first.\""),
+    T("hedda", "\"The boy from Rare Hall in the chef's bandana brought me a whole tray. He asked what I eat FIRST.\" She says it like a complaint, and it is not one. \"Nobody asks first.\""),
     LEARN("hedda_x_rafa_tray"),
     FEEL("hedda", "rafa", 1, "Brought her a tray and asked what she eats first"),
     NOTE("hedda", "At the Bonfire Mixer a boy from Rare Hall in a chef's bandana asked her first what she eats. She has not recovered."),
@@ -1207,7 +1206,7 @@ scene("talk_hedda_tod", {
         T("hedda", "\"Nobody. That's how you know it was a proper argument.\"") ] },
       { text: "\"Sounds like you two secretly get on.\"", steps: [
         ME("\"Sounds like you two secretly get on.\""),
-        T("hedda", "\"We do NOT get on. We ARGUE.\" She goes pink to the ears. \"That's completely different. Write that down.\""),
+        T("hedda", "\"We do NOT get on. We ARGUE.\" She glares at you over the notebook. \"That's completely different. Write that down.\""),
         AFF("hedda", -1, "Said Ashton and I get on") ] },
       { text: "\"Maybe let him have his kippers? It's only breakfast.\"", steps: [
         ME("\"Maybe let him have his kippers? It's only breakfast.\""),
@@ -2161,9 +2160,57 @@ scene("talk_inya_week2", {
   ]
 });
 
+// Am Morgen nach Fionas Truth or Dare (42-truth-or-dare.js): Inya über den Abend, je nachdem, was zwischen ihr und Rowan war
+//   (Kräftemessen, Kakaoschuld, dunkles Wasser, Kuss, ausgefragt). Vorlauf zu inya_e1 „Loser buys cocoa“ am Bonfire Mixer.
 scene("talk_inya_tod", {
   steps: [
-    ...BYDATE("inya")
+    ...IN("inya", "tod"),
+    T("inya", "\"Thirty-one breeds. Off a log. In the dark.\" She says it the way other people say a score. \"Marit says she's stealing the delivery. She can't. It's mine.\""),
+    { choice: [
+      { text: "\"You could've done all fifty-two.\"", steps: [
+        ME("\"You could've done all fifty-two.\""),
+        T("inya", "\"Obviously.\" Instantly. \"But you stop when you've won. Going on after that's just showing off.\" A pause. \"…I'd have done all fifty-two if anybody had said *recite*.\"") ] },
+      { text: "\"Which one's your favorite?\"", steps: [
+        ME("\"Which one's your favorite?\""),
+        T("inya", "\"Flemish Giant. Fifteen pounds and he thinks he's a lap cat.\" She looks at you suspiciously, then decides you meant it. \"Mine's called Colonel. He sits on my feet when I study.\""),
+        LEARN("inya_x_colonel"),
+        AFF("inya", 1, "Asked about the rabbits") ] }
+    ] },
+    { when: (s) => !!s.flags["inya_cocoa_owed"], say: "inya", alias: AL("inya"), text: "\"You owe me a cocoa. Large. I haven't forgotten. I don't forget debts.\"" },
+    Object.assign(LEARN("inya_x_pays_debts"), { when: (s) => !!s.flags["inya_cocoa_owed"] }),
+    { when: (s) => !!s.flags["tod_inya_draw"] && !s.flags["tod_inya_tomorrow"], say: "inya", alias: AL("inya"), text: "\"Two cocoas. Mine first. I already decided I'm buying first, so I win the buying.\"" },
+    { when: (s) => !!s.flags["tod_inya_tomorrow"], say: "inya", alias: AL("inya"), text: "\"It's tomorrow.\" She holds up the notebook, open at the front, where one line has today's date. \"I wrote it down. You said tomorrow.\"" },
+    { when: (s) => !!s.flags["tod_inya_tomorrow"], choice: [
+      { text: "\"I know. Somewhere without eleven people watching?\"", steps: [
+        ME("\"I know. Somewhere without eleven people watching?\""),
+        T("inya", "\"Obviously.\" Her ears go scarlet, but her chin stays up. \"Not now. I've got a ranked game in ten minutes. I'll find you. Today. Don't go anywhere stupid.\""),
+        AFF("inya", 2, "Remembered tomorrow") ] },
+      { text: "\"I meant it. I just want to do it properly.\"", steps: [
+        ME("\"I meant it. I just want to do it properly.\""),
+        T("inya", "\"Properly.\" She tries the word like a new card. \"Fine. Properly. I'll know if you're stalling.\""),
+        AFF("inya", 1, "Wants it done properly") ] }
+    ] },
+    { when: (s) => !!s.flags["tod_inya_sea"], say: "inya", alias: AL("inya"), text: "\"About the water.\" Very quick, eyes on her deck box. \"Rule one still counts. It counts in daylight too.\"" },
+    { when: (s) => !!s.flags["tod_inya_sea"], choice: [
+      { text: "\"Rule one. Always.\"", steps: [
+        ME("\"Rule one. Always.\""),
+        T("inya", "\"Good.\" She lets out a breath she would deny. \"You crouched down. You didn't have to crouch down.\""),
+        AFF("inya", 2, "Kept the water to himself") ] },
+      { text: "\"You did it anyway. That's the part I'll remember.\"", steps: [
+        ME("\"You did it anyway. That's the part I'll remember.\""),
+        T("inya", "\"Don't be nice about it.\" A pause. \"…I'll cry, and I don't have time.\""),
+        LEARN("inya_x_dont_be_nice"),
+        AFF("inya", 1, "Remembered I did it") ] }
+    ] },
+    { when: (s) => !!s.flags["tod_kissed_inya"] && !s.flags["tod_inya_tomorrow"], say: "inya", alias: AL("inya"), text: "\"And the other thing.\" Bright red, entirely businesslike. \"It counted. I checked. I'm not taking questions.\"" },
+    { when: (s) => !!s.flags["tod_named_inya"] && !s.flags["tod_kissed_inya"], say: "inya", alias: AL("inya"), text: "\"You said my name. At the fire. In a truth round.\" Narrowly. \"I've been trying to work out the bluff all night. There isn't one. That's very annoying.\"" },
+    { when: (s) => !!s.flags["tod_inya_threw"], say: "inya", alias: AL("inya"), text: "\"I played Sammy again this morning. Properly. Seven–nil.\" Grim satisfaction. \"Your dare is avenged. Don't ever do that to me again.\"" },
+    Object.assign(AFF("inya", 1, "Let me take the rematch"), { when: (s) => !!s.flags["tod_inya_threw"] }),
+    { when: (s) => !!s.flags["tod_pried_inya"], say: "inya", alias: AL("inya"), text: "\"Last night was one truth.\" Flat, not looking at you. \"You asked for two. Don't do that in daylight.\"" },
+    { when: (s) => !!s.flags["tod_inya_final"], say: "inya", alias: AL("inya"), text: "\"You said you'd least want me in a final.\" She looks almost shy about it, which on her looks like a glare. \"I wrote that down too. In the front.\"" },
+    { when: UPK(), say: "inya", alias: AL("inya"), text: (s) => "\"And " + UP(s).t + ". So stop standing there. Shuffle or go.\"" },
+    ...OUT("inya", "tod"),
+    ...POOL("inya", P_INYA)
   ]
 });
 
@@ -2501,7 +2548,6 @@ scene("talk_livvie_week2", {
     LEARN("livvie_x_week1_same"),
     T("livvie", "\"New slips every Monday. I've four shifts this week, and a fifth if Tomi stops underpricing me.\""),
     LEARN("livvie_1"),
-    { when: (s) => s.day >= 8 && s.day <= 10, say: "livvie", text: (s) => "\"Quick thing — placement lists have to be countersigned at the council clerk's desk by six " + ON_(s, 10) + ". Ten places' penalty if not. Ten places is a lot of money.\"" },
     { choice: [
       { text: "\"Need a hand with one?\"", steps: [
         ME("\"Need a hand with one?\""),
@@ -2906,7 +2952,6 @@ scene("talk_rana_week2", {
     LEARN("rana_x_week1_rise"),
     T("rana", "\"Last year I was up twenty by now. Then I stopped.\" A pause. \"Don't say anything about that.\""),
     LEARN("rana_x_last_year_stall"),
-    { when: (s) => s.day >= 8 && s.day <= 10, say: "rana", text: (s) => "\"Countersign your list at the clerk's desk by six " + ON_(s, 10) + ". Ten places if you don't.\" A pause. \"I'm not reminding you. I'm saying it out loud.\"" },
     { choice: [
       { text: "\"Want to test against me? Not ranked.\"", steps: [
         ME("\"Want to test against me? Not ranked.\""),

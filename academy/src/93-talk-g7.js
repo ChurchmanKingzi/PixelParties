@@ -237,7 +237,6 @@ const CHAT = {
     TIP("c", (x) => Q(x.t) + " She says it exactly once. " + Q(x.p || "I will not repeat it.")),
     "\"Results are stamped by the duty clerk, or they did not happen. Call your result before you pack up.\"",
     { when: (s) => s.day >= 3, t: "\"Card text beats rule text. 'Cannot' beats 'can'. You may write that down again.\"" },
-    "\"Lists may be changed at the council clerk's desk in the afternoons. The change counts from the next morning, not from the moment you have a better idea.\"",
     { when: (s) => s.day >= 2, t: "\"The Judge Circle meets on Monday evenings, Seminar Room 2B. Bring a ruling you got wrong.\"" },
   ],
   rox: [
@@ -586,9 +585,8 @@ scene("talk_hana_day2", {
   steps: [
     ...HEAD("hana", "talk_hana_day2", MEET.hana),
     { text: "Ms. Kirishima's office: a desk, a kettle, attendance sheets squared to the millimeter, and a printout of this morning's board with one line underlined in red." },
-    { say: "hana", text: "\"Mr. Vance. The board accepted your list at seven forty-five. I registered it yesterday at the table; it is now a matter of record.\"" },
+    { say: "hana", text: "\"Mr. Vance. The board put your name up at seven forty-five. I registered it yesterday at the table; it is now a matter of record.\"" },
     LEARN("hana_1"),
-    { say: "hana", text: "\"If you wish to change it, the council clerk's desk takes changes in the afternoons. They count from the next morning, not from the moment you have a better idea.\"" },
     { say: "hana", text: "\"Classes begin tomorrow. Lore and History at nine, Table Practicum at half past eleven. Rules and Judging is mine, on Thursday at midday. Bring the full Comprehensive Rules.\"" },
     { choice: [
       { text: "\"Could I ask about judging?\"", when: NF("talk_hana_circle"), steps: [ME("\"Could I ask about judging?\""),
@@ -691,7 +689,6 @@ scene("talk_hana_week2", {
     { when: ON(/^campus_core__2$/), jump: "circle" },
     { when: ON(/^town_north__2$/), jump: "shop" },
     { say: "hana", text: "\"The first weekly sheet is up. I do not read it for the ranks, Mr. Vance. I read it for the penalties. There were fewer than last year.\"" },
-    { say: "hana", text: (s) => s.day < 10 ? "\"Your list must be countersigned at the council clerk's desk by Wednesday evening, between two and six. Sign it. Ten ranks is a great deal to lose to a pen.\"" : s.day === 10 ? "\"Today is the countersigning deadline. If you have not signed your list, go now: the clerk's desk, until six. Ten ranks is a great deal to lose to a pen.\"" : "\"You signed your list on time, I hope. The ones who did not are now ten ranks wiser.\"" },
     TIPSTEP("hana", "c", TPL.hana, ["sign", "sheet"]),
     { jump: "done" },
     { label: "circle" },
@@ -1254,7 +1251,7 @@ scene("talk_santangel_day2", {
     { when: ON(/^campus_core__4$/), jump: "office" },
     { when: ON(/^campus_west$/), jump: "terraces" },
     { text: "The Quad is full before breakfast is over. Prof. Santángel stands by the main steps with no notes, watching the board finish its clatter." },
-    { say: "santangel", text: (s) => s.minutes < 485 ? "\"In a few minutes I shall tell three hundred people that the ladder does not lie. It does, occasionally. It lies less than they do.\"" : "\"I have just told three hundred people that the ladder does not lie. It does, occasionally. It lies less than they do.\"" },
+    { say: "santangel", text: (s) => s.minutes < 485 ? "\"In a few minutes I shall tell a hundred and forty-four people that the ladder does not lie. It does, occasionally. It lies less than they do.\"" : "\"I have just told a hundred and forty-four people that the ladder does not lie. It does, occasionally. It lies less than they do.\"" },
     { say: "santangel", text: "\"Orientation is at nine, in the Lecture Hall. The ladder will still be here at three.\"" },
     { jump: "done" },
     { label: "office" },

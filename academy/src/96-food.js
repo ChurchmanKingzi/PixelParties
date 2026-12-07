@@ -87,7 +87,7 @@ if (DP.scene) for (const id of Object.keys(DECKS)) DP.scene(id);   // dprize_<id
 
 // ═══════════ Gruppen (für die Eis-Zutaten: „die erste Person dieser Gruppe, die dir heute wohlgesinnt wird“) ═══════════
 const KIDS = new Set(["georgie", "branden", "nell", "leo", "luz"]);
-const STAFF = new Set(["ashdown", "blum", "camille", "chuck", "hana", "helical", "odalys", "okonkwo", "vicar", "rox", "santangel", "silas", "vivienne"]);
+const STAFF = new Set(["ashdown", "blum", "camille", "chuck", "hana", "helical", "odalys", "vicar", "rox", "santangel", "silas", "vivienne"]);
 const STUDENTS = new Set(("anni ashton baraka baylee bex brant cas cati dmitri dom eberhart ed eloise felix fiona freya gani gideon hedda imara inya jessica " +
   "junho kenji keoni leona lilia livvie lucas magnus maisie marit mikoto nathan noor octavia ophelia pilar pippa priya rafa rana sammy saoirse sebastian shirin " +
   "sunny tariq tavita teobalt thandi tobias tomi trixie victoria viktor willas wren zeynep").split(" "));
