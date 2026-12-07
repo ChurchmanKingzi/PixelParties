@@ -1,0 +1,564 @@
+<script>/* 97t-rally-teams.js */
+// TOWN RALLY: RAHMEN, TEAMS AUF DER KARTE, FINALE (Spielgestalter 6./7.12.2026). Kern und Schnittstelle: 97-rally.js (STORY.rally = RL).
+//   · rl_start (Ereignis ab 15:00, nach den Touren): Nachricht aufs Telefon, Rowan auf dem Market Square, Bürgermeister Pelletier lost
+//     die Teams aus einem Hummerkorb (ausdrücklich alle Kragenfarben gemischt; Teamnamen sind Fische: RL.FISH), Petra Nyqvist führt das
+//     Register und teilt die Laufzettel aus. Regeln kurz und in der Welt. Rallye-Deck (RL.init), Laufzettel (fx rl:sheet), Victoria und
+//     Ashton folgen (follow_victoria / follow_ashton), Phase „on“, Uhr 16:00.
+//   · Begleiter rl_tv / rl_ta: Lage (Murmeln, Münzen, gescheiterte Station, Uhr) + Hinweis auf eine offene Station (aus RL.STATIONS:
+//     Victoria liest die Rätselzeile und deutet den Ort, Ashton tippt auf den Gastgeber) + Charakterzeile.
+//   · Andere Teams auf der Karte (RL.npc): die fünf Rivalen ziehen mit der Uhr (Murmelschritt = Index in ROUTE) von Ort zu Ort, je eigene
+//     Szene rl_tm_<team> mit Sticheleien und Hinweisen; vier weitere Teams stehen fest (kurze Szene). Tomi (Tafel, Wetten), Petra
+//     (Register), Mayor Pelletier stehen am Platz. Alle anderen Plätze der First-Years ruhen während der Rallye (HIDE unten).
+//   · rl_finale (Ereignis nach der 5. Murmel): Team-Gauntlet am Market Square. Fest: Ashton verliert gegen Georgie, Victoria gewinnt gegen
+//     Sunny; Rowan spielt ECHT gegen Gideon (RL.DUEL, Deck rally_gideon). Jede verlorene Partie: s.rally.pen += RL.LOSS_PEN (auch Ashtons,
+//     wie bei den anderen Teams: deren Gesamtzeit = TEAMS[k].rally + (3 − fin) × LOSS_PEN). Danach Tafel (fx rl:final), Siegerehrung
+//     (Preise nach Platz, PRIZE), Petra stellt den Island Pass aus und Rowan setzt den ersten Stempel am Häuschen des Platzes (TR.stampAnim),
+//     Rest-Münzen am Preistisch, RL.keep, town_shops_open, Begleiter weg, Phase „done“, Uhr 20:30.
+//   · TAGESPLAN: Während RL.live wartet jedes andere Ereignis (W.events, Hülle unten); das Gebiet ist auf die Stadt begrenzt
+//     (window.ppZoneExtra, Haken in _tail.html zoneRule); das Abendessen der Commons (Tag 2) gibt es nach der Rallye bis 22:00.
+(function (world, scene) {
+const W = STORY.world, L = W.locations, RL = STORY.rally;
+if (!RL || !RL.TEAMS) return;
+const TR = () => STORY.travel || {};
+const HM = (h, m) => h * 60 + (m || 0);
+const CC_ = (s, w) => w == null ? true : typeof w === "function" ? !!w(s) : (typeof cmpCond === "function" ? cmpCond(s, w) : true);
+const DA = () => (typeof DATA !== "undefined" && DATA.alias) || {};
+const N = (text, o) => Object.assign({ text }, o || {});
+const SAY = (id) => (text, o) => Object.assign({ say: id, text, alias: DA()[id] }, o || {});
+const ME = (text) => ({ say: "rowan", text }), TH = (t) => ({ think: t });
+const V = SAY("victoria"), A = SAY("ashton");
+const met = (s, id) => !!((s && s.flags) || {})["met_" + id];
+const first = (id) => (typeof DATA !== "undefined" && DATA.people[id] && DATA.people[id].first) || (W.cast[id] && W.cast[id].name) || id;
+// Name in Erzähltext: bekannt → Vorname, sonst die Bezeichnung („the boy with a tablet“)
+const who = (s, id) => met(s, id) ? first(id) : "the " + String(DA()[id] || "student").replace(/^./, (c) => c.toLowerCase());
+const Who = (s, id) => { const t = who(s, id); return t.charAt(0).toUpperCase() + t.slice(1); };
+const step = (s) => Math.max(0, Math.min(7, Math.floor((((s && s.minutes) || 0) - RL.START) / RL.STEP)));
+const theirs = (s, k) => ((RL.TEAMS[k] || {}).m || [])[step(s)] || 0;
+const mine = (s) => RL.marbles(s);
+const AUC = (s) => RL.sst(s, "auction");
+const WORD = (n) => ["none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"][n] || String(n);
+const sfxS = (n, v, d) => { try { if (d) setTimeout(() => { try { sfx(n, v); } catch (e) {} }, d); else sfx(n, v); } catch (e) {} };
+
+// ═══════════ Teamnamen (gelost, aus dem Hummerkorb) ═══════════
+RL.FISH = { rowan: "Herrings", inya: "Gulls", gideon: "Eels", magnus: "Marlins", georgie: "Crabs", jessica: "Oysters",
+  branden: "Sprats", fiona: "Squids", tobias: "Groupers", sammy: "Anchovies", maisie: "Lobsters", rana: "Urchins" };
+// Tafel: Fischname, dazu die Vornamen der Leute, die Rowan kennt
+RL.teamLabel = (k) => { const t = RL.TEAMS[k]; if (!t) return k; const s = (typeof S !== "undefined" && S) || null;
+  if (k === "rowan") return "The Herrings · " + ((s && s.vars && s.vars.pn) || "Rowan") + ", Victoria, Ashton";
+  const known = (t.members || []).filter(id => met(s, id)).map(first);
+  return "The " + RL.FISH[k] + (known.length ? " · " + known.join(", ") : ""); };
+RL.FIRST_YEARS = [].concat(...Object.values(RL.TEAMS).map(t => t.members || [])).concat(["tomi", "freddie"]).filter(id => id !== "rowan");
+
+// ═══════════ Plätze der Teams ═══════════
+// Gruppen zu dritt nebeneinander (x, x+1, x+2 in Zeile y); jede Zelle geprüft: begehbar, keine Tür, keine Stelle, nicht auf Plätzen
+// der Stationsgastgeber (Abel, Dunstan, Leo/Luz, Nell, Merrick …) und nicht auf Tagesplätzen, die um 16 Uhr an einem Dienstag gelten.
+const SPOT = {
+  quay: ["harbor", "harbour", 20, 40], fishA: ["fish_market", "harbour", 26, 22], fishB: ["fish_market", "harbour", 18, 23],
+  fishC: ["fish_market", "harbour", 30, 23], fishD: ["fish_market", "harbour", 34, 25], fishE: ["fish_market", "harbour", 27, 28],
+  arcade: ["arcade", "harbour", 61, 27], card: ["card_shop", "town_north", 30, 35], center: ["main_street", "town_north", 52, 17],
+  msouth: ["main_street", "town_north", 34, 42], slip: ["w_slip", "shipyard", 20, 42], customs: ["w_customs", "shipyard", 53, 14],
+  yard: ["w_slip", "shipyard", 35, 28], well: ["w_well_court", "old_lanes", 24, 38], lanes: ["w_well_court", "old_lanes", 24, 18],
+  square: ["w_market", "market", 50, 23], net: ["w_net_green", "fishers_row", 20, 25], church: ["w_graveyard", "church_hill", 36, 27],
+};
+// Rivalen: Ort je Murmelschritt (0 = 16:00 … 4 = 18:40; ab der fünften Murmel spielt das Finale). Schritt 3 = gleich nach der Auktion.
+const ROUTE = {
+  inya: ["quay", "slip", "well", "fishA", "card"],
+  gideon: ["square", "customs", "card", "fishB", "lanes"],
+  magnus: ["arcade", "center", "quay", "fishC", "customs"],
+  georgie: ["lanes", "arcade", "square", "fishD", "quay"],
+  jessica: ["center", "well", "customs", "fishE", "arcade"],
+};
+const STILL = { branden: "net", fiona: "church", tobias: "msouth", sammy: "yard" };
+RL.TEAM_SPOT = SPOT; RL.TEAM_ROUTE = ROUTE; RL.TEAM_STILL = STILL;
+const putTeam = (k, key, cond, tag) => { const sp = SPOT[key], t = RL.TEAMS[k]; if (!sp || !t) return;
+  t.members.forEach((id, j) => RL.npc(id, sp[0], [sp[1], sp[2] + j, sp[3]], "rl_tm_" + k, cond, { tag })); };
+for (const [k, r] of Object.entries(ROUTE)) r.forEach((key, i) => putTeam(k, key, (s) => RL.on(s) && step(s) === i, "s" + i));
+for (const [k, key] of Object.entries(STILL)) putTeam(k, key, (s) => RL.on(s), "still");
+// Am Platz: Tomi an der Tafel (Punktestand, Wetten), Petra mit dem Register, der Bürgermeister am Musikpavillon
+RL.npc("tomi", "w_market", ["market", 30, 23], "rl_tomi", (s) => RL.on(s));
+RL.npc("petra", "w_market", ["market", 26, 23], "rl_petra", (s) => RL.on(s));
+RL.npc("augustin", "w_market", ["market", 47, 23], "rl_mayor", (s) => RL.on(s));
+RL.SPOTS.push(() => { try { if (!RL.on(S)) return []; } catch (e) { return []; }
+  return [{ id: "rl:board", label: "The rally scoreboard", map: "market", tx: 29, ty: 22, act: () => RL.board() }]; });
+
+// ═══════════ Während der Rallye: andere Plätze der First-Years ruhen, kein anderes Ereignis, nur die Stadt ═══════════
+const FY = new Set(RL.FIRST_YEARS);
+const hideOthers = () => {
+  for (const l of Object.values(L)) for (const o of l.objects || []) {
+    if (!o || o._rl || !FY.has(o.sprite) || /^rl_/.test(String(o.id))) continue;
+    const w = o.when; o._rl = true;
+    o.when = (s) => !RL.live(s) && (typeof w === "function" ? !!w(s) : (w == null ? true : CC_(s, w)));
+  }
+};
+const holdEvents = () => {
+  for (const ev of W.events || []) {
+    if (!ev || ev._rl || /^rl_/.test(String(ev.id || ev.scene))) continue;
+    const w = ev.when; ev._rl = true;
+    ev.when = (s) => !RL.live(s) && (w == null ? true : typeof w === "function" ? !!w(s) : CC_(s, w));
+  }
+};
+holdEvents();
+if (typeof window !== "undefined" && window.addEventListener) window.addEventListener("load", () => { try { holdEvents(); hideOthers(); } catch (e) { console.warn("[Rallye] Teams", e); } });
+// Gebiet: nur Port Mulligan (Haken window.ppZoneExtra in _tail.html zoneRule)
+const TOWN_MAPS = new Set(["town_north", "harbour", "old_lanes", "church_hill", "terraces", "market", "shipyard", "fishers_row"]);
+if (typeof window !== "undefined") window.ppZoneExtra = (s) => RL.live(s)
+  ? { ok: (m) => TOWN_MAPS.has(String(m || "").replace(/__\d+$/, "")), say: "Not now. The rally is in town, and Victoria has the sheet." } : null;
+// Kalender: Termin am Tag 2
+if (typeof window !== "undefined" && window.addEventListener) window.addEventListener("load", () => { try {
+  if (Array.isArray(window.ppDates) && !window.ppDates.some(d => d && d.short === "Town Rally"))
+    window.ppDates.push({ day: 2, at: "16:00", title: "Town Rally: the first-years are drawn into teams on the Market Square in Port Mulligan", short: "Town Rally", place: "w_market", known: (s) => s.day >= 2 });
+} catch (e) {} });
+// Abendessen der Commons (45-days.js, Tag 2 sonst 18:00–19:30): nach der Rallye bis 22:00 nachholen
+const LATE_SUP = (s) => s.day === RL.DAY && RL.done(s) && s.minutes >= RL.END && s.minutes < HM(22);
+if (typeof window !== "undefined" && window.addEventListener) window.addEventListener("load", () => { try {
+  for (const o of (L.commons_kitchen && L.commons_kitchen.objects) || []) {
+    if (o.sprite !== "odalys" || o.scene !== "commons_supper" || o._rlsup || typeof o.when !== "function") continue;
+    const w = o.when, m = /_m$/.test(String(o.id)); o._rlsup = true;
+    o.when = (s) => !!w(s) || (LATE_SUP(s) && met(s, "odalys") === m);
+  }
+} catch (e) {} });
+
+// ═══════════ fx: Laufzettel zeigen und warten, Endtafel, erster Stempel ═══════════
+const waitOverlay = () => new Promise((res) => { const o = document.getElementById("overlay"); if (!o) return res();
+  const t = setInterval(() => { if (o.hidden || !o.innerHTML) { clearInterval(t); res(); } }, 120); });
+RL.fx("rl:sheet", async () => { if (typeof document === "undefined") return; RL.sheet(); await waitOverlay(); });
+RL.fx("rl:board", async () => { if (typeof document === "undefined") return; RL.board(); await waitOverlay(); });
+RL.fx("rl:stamp", async () => { const T = TR(); try { if (T.stampAnim && typeof S !== "undefined" && S && S.pass && S.pass.st && !Object.keys(S.pass.st).length) await T.stampAnim("w_market"); } catch (e) { console.warn("[Rallye] Stempel", e); } });
+// Gesamtzeit je Team: feste Stationszeit + LOSS_PEN je verlorener Finalpartie; Rowan: RL.score (echte Zeit × FACTOR + Aufschläge)
+RL.totalOf = (s, k) => k === "rowan" ? RL.score(s) : (RL.TEAMS[k].rally || 0) + (3 - (RL.TEAMS[k].fin || 0)) * RL.LOSS_PEN;
+RL.standings = (s) => Object.keys(RL.TEAMS).map(k => ({ k, t: RL.totalOf(s, k) })).sort((a, b) => a.t - b.t || (a.k === "rowan" ? -1 : b.k === "rowan" ? 1 : 0));
+RL.rank = (s) => RL.standings(s).findIndex(r => r.k === "rowan") + 1;
+const esc_ = (t) => String(t == null ? "" : t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" })[c]);
+RL.fx("rl:final", async () => {
+  if (typeof document === "undefined" || typeof S === "undefined" || !S) return;
+  const o = document.getElementById("overlay"); if (!o) return;
+  RL.sheet(); o.hidden = true;   // Stil der Laufzettel (97-rally.js) laden
+  let h = "<div class=\"rlSheet\"><h2>Town Rally · Final times</h2><p class=\"sub\">Petra Nyqvist's register, copied onto the board by Tomi. Each lost board in the Gauntlet adds a quarter of an hour.</p><ol>";
+  RL.standings(S).forEach((r, i) => {
+    h += "<li class=\"" + (r.k === "rowan" ? "done" : "") + "\" style=\"padding:2px 0;justify-content:space-between\"><b>" + (i + 1) + ". " + esc_(RL.teamName(r.k)) + "</b><b>" + esc_(RL.fmt(r.t)) + "</b></li>"; });
+  h += "</ol><div class=\"row\"><button id=\"ovok\">Close</button></div></div>";
+  o.hidden = false; o.innerHTML = h;
+  document.getElementById("ovok").onclick = () => { o.hidden = true; o.innerHTML = ""; };
+  sfxS("reveal", .5);
+  await waitOverlay();
+});
+
+// ═══════════ Start: Market Square, Losziehung, Regeln ═══════════
+const MAYOR = SAY("augustin"), PETRA = SAY("petra"), TOMI = SAY("tomi");
+scene("rl_start", { steps: [
+  N("At three o'clock every phone in the first year buzzes at once, a sound like a startled hive."),
+  N("ACADEMY NOTICE. All first-years: the Market Square, Port Mulligan, four o'clock sharp. THE TOWN RALLY. An island tradition older than the Academy. Comfortable shoes. Attendance is not optional."),
+  TH("A rally. In a town I've only seen from the ferry rail."),
+  { fx: "fadeout", ms: 500 },
+  { goto: "w_market", travel: 0, run: (s) => { s.minutes = Math.max(s.minutes, RL.START); } },
+  { fx: "fadein", ms: 500 },
+  N("Four o'clock on the Market Square. Striped awnings, gulls on the stone needle, and thirty-eight first-years in every color of collar, milling about between the stalls like a shoal that hasn't decided which way to turn."),
+  N("Somebody has wheeled a blackboard out of the Town Hall and ruled it into twelve columns. A boy in a yellow bandana is chalking a row of empty circles under each one."),
+  N("On the steps of the bandstand a round man in a linen suit taps a glass with a pen. A chain of office hangs across his stomach, and he dabs his forehead before he speaks."),
+  MAYOR("\"Academy! Welcome to Port Mulligan! Port Mulligan and the Academy: two hands, one deck!\"", { alias: "Man with a chain of office" }),
+  MAYOR("\"Augustin Pelletier, mayor. Every year the town meets the new first-years the old way: we send you all over it at once, and we see who comes back first.\""),
+  MET("augustin", "Augustin Pelletier"),
+  MAYOR("\"Ten stations in town. At each one a citizen of Port Mulligan is guarding a marble of lava glass, from the crater, polished in the old print works. Any five marbles, and you come back here.\""),
+  MAYOR("\"Every team plays the same deck! The town's own Town Rally deck: Commons only, printed by the council, equally weak for everybody.\" A ripple of laughter."),
+  MAYOR("\"Whatever you win along the way goes into your box. You build it in yourselves. And you keep the deck afterwards. With our compliments.\""),
+  MAYOR("\"Also hidden around town: Rally Tokens. Brass, with the town crest. Some stations pay in them. You spend them ONCE, at Ox's fish auction, six o'clock sharp. One chance. Don't come crying at five past.\""),
+  MAYOR("\"Five marbles, back to the square, and you face the Gauntlet. Fastest team home wins. And the winners,\" he spreads his arms, \"get boosters. Plural! Per person!\""),
+  N("Beside the board a tall woman with a silver-blond braid pinned round her head squares a stack of printed sheets that is already square. A brass date stamp hangs from her lanyard."),
+  PETRA("\"The times go in the register. My register. Nobody argues with the register.\"", { alias: "Clerk with a braid crown" }),
+  MAYOR("\"Quite right, quite right. And now: the teams! Drawn by lot, as always. Every color mixed, as always!\""),
+  N("He lifts a lobster pot full of folded tickets onto the bandstand rail and plunges his arm in up to the elbow."),
+  MAYOR("\"Team one!\" He unfolds three tickets. \"Inya Bell! Eberhart von Düsterwald! Anneliese Brandt! You are the Gulls!\""),
+  N((s) => Who(s, "inya") + " looks at the sky as if the gulls had done it personally. " + Who(s, "eberhart") + " bows to her. " + Who(s, "anni") + " is already writing something down."),
+  MAYOR("\"Gideon Pryce, Olivia Thana, Noor Al-Sayed: the Eels! Magnus Prospero, Baylee Halvorsen, Sunniva Aldane: the Marlins! Georgie Santa, Freya Nordlicht, Marit Solberg: the Crabs!\""),
+  MAYOR("\"Jessica Montclair, Nathan Whisper, Pippa Lund: the Oysters!\""),
+  { say: "nathan", alias: DA().nathan, text: "\"OYSTERS! We're the OYSTERS!\"", alias: "Spiky-haired boy" },
+  N("The pot goes round and round. Sprats, Squids, Groupers, Anchovies, Lobsters, Urchins. Then the mayor squints at three tickets for a long time."),
+  MAYOR("\"Rowan Vance! Victoria Capulet! Ashton Beaumont-Lyle!\" A pause for effect. \"The Herrings!\""),
+  N("Two people detach themselves from the crowd and come toward you from opposite sides of the square: a girl in a ruffled dress under a lace parasol, and a boy in a Spectral blazer with a rose in his buttonhole."),
+  N("You know them from the ferry the way you know a face from a crowded train. That's about it."),
+  A("\"Herrings.\" He straightens his cuffs. \"There's been a clerical error. I'm a Beaumont-Lyle. We're not a herring family.\"", { alias: "Boy with a rose" }),
+  A("\"Ashton Beaumont-Lyle. Spectral, obviously. And you're the Wildcard, Vance. Gray collar, hand-written into the year. I've seen your placement replays, old thing.\""),
+  MET("ashton", "Ashton Beaumont-Lyle"),
+  V("\"Victoria Capulet. Rare Hall.\" She does not look at you; she looks just beside you, at a point over your left shoulder. \"A herring is silver. I do not mind silver.\"", { alias: "Girl with a parasol" }),
+  MET("victoria", "Victoria Capulet"),
+  V("\"I should like to know the plan, please. With times.\""),
+  ME("\"I think the plan is: five marbles, as fast as we can.\""),
+  V("\"That is not a time.\" She considers it. \"It will do for now.\""),
+  N("The clerk with the braid crown goes down the line of teams handing out sheets. She gives yours to Victoria without being asked, as if she had decided at a glance who in your team keeps paper."),
+  PETRA("\"Your team sheet. Ten stations, written as riddles, because the council thinks it is charming. Your marbles go in the circles. The times go in my register.\""),
+  N("A boy in a yellow bandana pushes three canvas deck boxes into your arms, one each, the town crest stamped on the lid."),
+  TOMI("\"Town Rally decks, compliments of the council, signed for by me, Tomi Reyes. I'm not on a team: I'm keeping the board and the book.\" He grins. \"Odds on the Herrings are long, Rowan. Prove me wrong. I'd lose money happily.\"", { alias: "Boy in a yellow bandana" }),
+  MET("tomi", "Tomás \"Tomi\" Reyes"),
+  TOMI("\"And Freddie's not here because she's swimming round the island. Don't ask. She asked the mayor. He said yes before he understood the question.\""),
+  { run: (s) => { const r = RL.st(s); r.phase = "on"; s.minutes = Math.max(s.minutes, RL.START); RL.init(s); s.flags.follow_victoria = true; s.flags.follow_ashton = true; s.flags.rl_started = true; } },
+  N("You open the box. Sixty cards and three Heroes, every one a Common, every one stamped on the back with the anchor of Port Mulligan. It is a deck the way a raft is a boat."),
+  A("\"Dreadful. Truly dreadful. I love it.\" He fans the deck one-handed. \"Everybody gets the same rubbish, so it's who builds the cards they win into it fastest. That's you, Vance. I'll supply the charm.\""),
+  V("\"May I see the sheet first? I should like to read it before it is in a hurry.\""),
+  { fx: "rl:sheet" },
+  N("The mayor rings a brass handbell over his head. Thirty-six people start moving at once, in twelve directions."),
+  MAYOR("\"Off you go! The town is yours until the last marble!\""),
+  N("(Your marbles, tokens, team sheet and rally deck are in the corner of the map. Talk to Victoria or Ashton any time.)"),
+  { mapTo: ["market", 33, 26] },
+] });
+
+// ═══════════ Begleiter: Victoria ═══════════
+// Hinweis: eine offene Station (Reihenfolge des Laufzettels, reihum je Gespräch); Victoria liest die Rätselzeile vor und deutet den Ort
+const openIds = (s) => RL.ORDER.filter(id => RL.open(s, id) && id !== "auction");
+const pickOpen = (s, key) => { const a = openIds(s); if (!a.length) return null; const v = (s.vars = s.vars || {}); v[key] = ((v[key] || 0) + 1) % a.length; return RL.STATIONS[a[v[key]]]; };
+const placeName = (id) => (id && L[id] && L[id].name) || null;
+const hostName = (id) => !id ? null : (typeof DATA !== "undefined" && DATA.people[id] ? (DATA.people[id].name || first(id)) : (W.cast[id] && W.cast[id].name) || null);
+const failedName = (s) => { const id = RL.ORDER.find(x => RL.failed(s, x)); return id ? (RL.STATIONS[id] || {}).name || id : null; };
+const clockLine = (s) => { const m = s.minutes; const h = Math.floor(m / 60) % 12 || 12, mi = m % 60; return mi ? h + ":" + String(mi).padStart(2, "0") : WORD(h) + " o'clock"; };
+const vtState = (s) => {
+  const n = mine(s), t = RL.tokens(s), f = failedName(s), a = AUC(s);
+  if (n >= RL.NEED - 1) return "\"Four marbles. One more, and then the square. I have counted them three times, which is once more than necessary.\"";
+  if (f && !(s.vars || {}).rl_tv_f) { s.vars.rl_tv_f = 1; return "\"The " + f + " is closed to us now. It says so on the sheet: there is a line through it.\" She looks at the line. \"I do not mind. I mind a little.\""; }
+  if (n === 2 && !a.done && !RL.failed(s, "auction")) return "\"After the next marble it will be six o'clock, and six o'clock is the fish auction. We have " + WORD(t) + " token" + (t === 1 ? "" : "s") + ". I do not know what fish cost.\"";
+  if (n === 0) return "\"It is " + clockLine(s) + ". We have no marbles. That is the correct number to have at the start.\"";
+  return ["\"It is " + clockLine(s) + ", and we have " + WORD(n) + " marble" + (n === 1 ? "" : "s") + ". The " + (n === 1 ? "marble is" : "marbles are") + " in my pocket. I check on them.\"",
+    "\"" + WORD(t).replace(/^./, c => c.toUpperCase()) + " token" + (t === 1 ? "" : "s") + ". Mr. Beaumont-Lyle wished to tip somebody with one. I have taken them into my care.\""][(s.day + n + t) % 2];
+};
+const vtHint = (s) => {
+  const d = pickOpen(s, "rl_tv_i");
+  if (!d) return "\"The sheet has nothing left on it that we can do. That is a strange feeling, like the end of a book.\"";
+  const pl = placeName(d.place);
+  const cl = String(d.clue || d.name || "").trim(); return "\"Number " + (RL.ORDER.indexOf(d.id) + 1) + " says: '" + cl + "'" + (/[.!?]$/.test(cl) ? "" : ".") + "\" She reads it twice, the second time more slowly. \"" + (pl ? "I think it means " + pl + "." : "I do not know where that is. I should like to find out.") + (d.once ? " It also says we may only try once." : "") + "\"";
+};
+const VT_CHAR = [
+  "\"There are forty-one striped awnings in the old town. I counted them while you were talking to people. Mr. Beaumont-Lyle says that is not helping. I think it is helping me.\"",
+  "\"A lady does not run.\" She walks a little faster. \"A lady walks with purpose.\"",
+  "\"The art on the town's Commons is very old. The Bird has a real feather pattern, not a quick one. Somebody liked drawing birds.\"",
+  "\"Ophelia is somewhere near. My sister. I saw her on Main Street reading a menu in a window. She does not eat on Main Street.\" A pause. \"It is a gift. I let her think I have not seen.\"",
+  "\"I am not good at the game. I am the lowest on the ladder, by a distance.\" She says it as she would say the time. \"I shall try to be useful in other ways. I notice things.\"",
+  "\"Pippa writes my day on a card by the door. Today's card said: 'Four o'clock, town, a rally.' It did not say Herrings.\" She seems to find this important. \"I shall tell her.\"",
+];
+scene("rl_tv", { steps: [
+  { when: (s) => !RL.live(s), say: "victoria", alias: DA().victoria, text: "\"The rally is over. I shall keep the sheet. It has our marbles drawn on it.\"" },
+  { when: (s) => !RL.live(s), end: true },
+  { say: "victoria", alias: DA().victoria, text: (s) => vtState(s) },
+  { choice: [
+    { text: "\"Where should we go next?\"", steps: [ME("\"Where should we go next?\""), { say: "victoria", alias: DA().victoria, text: (s) => vtHint(s) }] },
+    { text: "\"How are you holding up?\"", steps: [ME("\"How are you holding up?\""), { say: "victoria", alias: DA().victoria, text: (s) => VT_CHAR[((s.vars.rl_tv_c = ((s.vars.rl_tv_c || 0) + 1)) - 1) % VT_CHAR.length] }] },
+    { text: "\"Can I see the sheet?\"", steps: [V("\"Of course. Please give it back.\""), { fx: "rl:sheet" }] },
+    { text: "\"Let's keep moving.\"", steps: [V("\"Yes. With purpose.\"")] },
+  ] },
+] });
+
+// ═══════════ Begleiter: Ashton ═══════════
+const atState = (s) => {
+  const n = mine(s), t = RL.tokens(s), a = AUC(s);
+  if (a.done && a.won) return "\"We bought a marble at a fish auction, Vance. Clemmie will never believe it. I'm writing to her tonight. You'll be in it. Flatteringly.\"";
+  if (a.done && !a.won && RL.failed(s, "auction")) return "\"Lost a fish auction. A Beaumont-Lyle, outbid on a marble by a girl with a clipboard. Never speak of it. Five from the other nine, then.\"";
+  if (n >= 3) return "\"" + WORD(n).replace(/^./, c => c.toUpperCase()) + " marbles. I've stopped pretending not to care, old thing. It's exhausting, caring. How do you all do it?\"";
+  if (n === 0 && t > 0) return "\"No marbles yet, but " + WORD(t) + " token" + (t === 1 ? "" : "s") + ". I tried to tip a fisherman with one. Victoria confiscated it. Fair.\"";
+  return ["\"" + (n ? WORD(n).replace(/^./, c => c.toUpperCase()) + " marble" + (n === 1 ? "" : "s") : "No marbles yet") + ". We're doing splendidly. I assume. Nobody tells a Herring anything.\"",
+    "\"The thing about a rally deck, Vance, is that it's terrible for everyone at once. That's the most democratic thing I've ever held.\""][(n + t) % 2];
+};
+const atHint = (s) => {
+  const d = pickOpen(s, "rl_ta_i");
+  if (!d) return "\"Nothing left on the sheet for us. We could stand on the square and look heroic. I'm very good at that.\"";
+  const host = hostName(d.host), pl = placeName(d.place);
+  const nm = String(d.name || "next one"); return "\"" + (/^the /i.test(nm) ? nm.replace(/^the/i, "The") : "The " + nm) + ". " + (host ? "If I know this town, and I've known it for six hours, that's " + host + "'s." : "Somebody in town is sitting on that marble.") + (pl ? " Somewhere round " + pl + "." : "") + (d.note ? " " + d.note : "") + "\"";
+};
+const AT_CHAR = [
+  "\"I watched every replay from the placements, you know. Every single one. Don't tell anyone. I have a reputation for not trying.\"",
+  "\"Mud. There's mud on my shoe, Vance. Real mud. From a real fish. I'm going to write to Clemmie about this one too.\"",
+  "\"Clemmie's my little sister. She'd love this. She'd have the whole town organized and the mayor in tears by five.\"",
+  "\"I'm rather good at this game, actually.\" He says it lightly, as if it were a joke he was trying on. \"Don't look at me like that. I'm only good when nobody's watching.\"",
+  "\"Victoria counted the gulls on the needle. Eleven. Then she counted them again, because one moved. I find that very soothing.\"",
+  "\"Why do they call it a Gauntlet? Is someone going to throw one at us? I'd catch it. I'd catch it beautifully.\"",
+];
+scene("rl_ta", { steps: [
+  { when: (s) => !RL.live(s), say: "ashton", alias: DA().ashton, text: "\"Still here, Vance? Victory, or whatever it was, goes straight to the knees. I'm going to sit down for a week.\"" },
+  { when: (s) => !RL.live(s), end: true },
+  { say: "ashton", alias: DA().ashton, text: (s) => atState(s) },
+  { choice: [
+    { text: "\"Any idea where the next marble is?\"", steps: [ME("\"Any idea where the next marble is?\""), { say: "ashton", alias: DA().ashton, text: (s) => atHint(s) }] },
+    { text: "\"What do you make of all this?\"", steps: [ME("\"What do you make of all this?\""), { say: "ashton", alias: DA().ashton, text: (s) => AT_CHAR[((s.vars.rl_ta_c = ((s.vars.rl_ta_c || 0) + 1)) - 1) % AT_CHAR.length] }] },
+    { text: "\"Let's look at the deck.\"", steps: [A("\"Yes, let's. Build something less tragic.\""), RL.EDIT] },
+    { text: "\"Come on.\"", steps: [A("\"Lead on. I'll supply the charm.\"")] },
+  ] },
+] });
+
+// ═══════════ Am Platz: Tomi, Petra, der Bürgermeister ═══════════
+scene("rl_tomi", { steps: [
+  { say: "tomi", alias: DA().tomi, text: (s) => { const n = mine(s), best = Math.max(...RL.RIVALS.map(k => theirs(s, k)));
+    return n > best ? "\"Herrings on top of the board! I've had to shorten your odds twice. You're costing me money, Rowan. Keep going.\""
+      : n === best ? "\"Level with the leaders. On marbles, anyway. Marbles aren't everything: it's who gets home first. Petra's got the clock.\""
+      : "\"Behind on marbles, but it's a long afternoon. The Gulls went out like a rocket. Rockets come down.\""; }, alias: "Boy in a yellow bandana" },
+  { choice: [
+    { text: "Look at the scoreboard.", steps: [{ fx: "rl:board" }] },
+    { text: "\"Who are you backing?\"", steps: [ME("\"Who are you backing?\""), TOMI("\"Officially? Nobody. I'm staff.\" He taps a little book in his shirt pocket. \"Unofficially, the Marlins at two to one, the Gulls at three, and you at eleven. Make me cry, Rowan.\"")] },
+    { text: "\"Never mind.\"", steps: [] },
+  ] },
+] });
+scene("rl_petra", { steps: [
+  PETRA("\"The register is open. You do not need to look at it. It is looking at you.\"", { alias: "Clerk with a braid crown" }),
+  { when: (s) => !s.flags.pass_got, say: "petra", alias: DA().petra, text: "\"If you were going to ask about an Island Pass: after the rally. Every team that finishes gets one, from the council. I have them in a box. Finish first.\"", alias: "Clerk with a braid crown" },
+  { when: (s) => !!s.flags.pass_got, say: "petra", alias: DA().petra, text: "\"Your pass will have to wait for its next stamp. Finish first.\"", alias: "Clerk with a braid crown" },
+] });
+scene("rl_mayor", { steps: [
+  MAYOR("\"Ah! A Herring! Splendid, splendid. Two hands, one deck!\" He dabs his forehead. \"Between you and me, the breakwater is in a shocking state. If you happen to win, do mention it to the Academy.\"", { alias: "Man with a chain of office" }),
+] });
+
+// ═══════════ Rivalen ═══════════
+// Gemeinsame Bausteine: Gespräch nur wenn RL.on; erste Begegnung (Flag rl_tm_<k>) länger; danach Zeile zum Ort/Schritt
+const T_ = (k) => (s) => !!(s.flags || {})["rl_tm_" + k];
+const AT = (i) => (s) => step(s) === i;
+const COUNT = (k, id, mk) => ({ say: id, alias: DA()[id], text: (s) => mk(theirs(s, k), mine(s)) });
+const AUCWON = (s) => !!AUC(s).won, AUCLOST = (s) => RL.failed(s, "auction") || (!!AUC(s).done && !AUC(s).won);
+const X = (cond, st) => Object.assign({}, st, { when: st.when ? ((s) => cond(s) && CC_(s, st.when)) : cond });
+const I = SAY("inya"), EB = SAY("eberhart"), AN = SAY("anni"), GI = SAY("gideon"), LI = SAY("livvie"), NO = SAY("noor"),
+  MG = SAY("magnus"), BY = SAY("baylee"), SU = SAY("sunny"), GE = SAY("georgie"), FR = SAY("freya"), MA = SAY("marit"),
+  JE = SAY("jessica"), NA = SAY("nathan"), PI = SAY("pippa");
+
+// ── Die Gulls: Inya, Eberhart, Anni ──
+scene("rl_tm_inya", { steps: [
+  { when: (s) => !T_("inya")(s), show: ["eberhart", "anni"] },
+  X((s) => !T_("inya")(s), N((s) => Who(s, "inya") + " sees you coming and does not stop walking until you are close enough that it would be rude. Behind her, " + who(s, "eberhart") + " carries all three deck boxes and " + who(s, "anni") + " carries a red pen.")),
+  X((s) => !T_("inya")(s), I("\"Herrings.\" A pause. \"Rude.\"")),
+  X((s) => !T_("inya")(s), A("\"Inya Bell, darling. Your Gulls look terrifying.\"")),
+  X((s) => !T_("inya")(s), I("\"They are.\" She looks at you, not at him. \"I'm going to beat you home, Vance. Then I'm going to beat you at the Gauntlet. Then we're even for the ferry.\"")),
+  X((s) => !T_("inya")(s), N((s) => Who(s, "eberhart") + " bows to Victoria, then to you, then, after a visible struggle, to Ashton.")),
+  X((s) => !T_("inya")(s), AN("\"Mr. Beaumont-Lyle. Running on the quay. Section four of the harbor bylaws.\" She writes it down. \"I'm only telling you this time.\"")),
+  X((s) => !T_("inya")(s), A("\"I wasn't running. I was striding. Beaumont-Lyles stride.\"")),
+  X((s) => !T_("inya")(s), { flag: "rl_tm_inya" }),
+  X((s) => T_("inya")(s), N((s) => Who(s, "inya") + " and her Gulls, mid-argument about a map, which " + who(s, "anni") + " is winning.")),
+  X(AT(0), I("\"Captain Abel's race. He counts the turns on a slate, not you. Win by his number or it doesn't count.\" She shrugs. \"We're about to find out what his number is.\"")),
+  X(AT(1), I("\"Dunstan's thing at the slip.\" She makes a face. \"You don't win it. You just don't die for long enough. I hate it. Good marble.\"")),
+  X(AT(1), EB("\"One must stand still and endure. It is like fencing.\" He touches the scar through his eyebrow. \"It is exactly like fencing.\"")),
+  X(AT(2), AN("\"The girl in the big jacket moves if you guess wrong. That is not in any rule. I checked every rule.\" She shows you the page. \"So the rule is: ask the neighbors first, and listen.\"")),
+  X((s) => AT(3)(s) && AUCWON(s), I("\"You let me sit there. You knew I'd only bid against you.\" A long look. \"Rude.\" Then, quieter: \"Good.\"")),
+  X((s) => AT(3)(s) && AUCLOST(s), I("\"Tokens are for spending, Vance. You hesitated. I noticed.\"")),
+  X((s) => AT(3)(s) && !AUC(s).done, I("\"Six o'clock. Fish auction. Bring everything.\"")),
+  X(AT(4), I("\"Draft at the card shop. One go. The girl with the grin doesn't grin when she wins.\" Something like respect. \"I liked her.\"")),
+  COUNT("inya", "inya", (t, m) => t > m ? "\"" + WORD(t).replace(/^./, c => c.toUpperCase()) + ".\" She holds up the fingers. \"You?\" She doesn't wait. \"Thought so.\"" : t === m ? "\"" + WORD(t).replace(/^./, c => c.toUpperCase()) + ". Same as you.\" She hates it, visibly." : "\"Don't.\" She won't say how many. You can see Anni's sheet: " + WORD(t) + "."),
+] });
+
+// ── Die Eels: Gideon, Livvie, Noor ──
+scene("rl_tm_gideon", { steps: [
+  { when: (s) => !T_("gideon")(s), show: ["livvie", "noor"] },
+  X((s) => !T_("gideon")(s), N((s) => Who(s, "gideon") + " stands a little apart from his team in a pair of white gloves, writing in a small black notebook. He closes it when he sees you, with the air of a man closing a file.")),
+  X((s) => !T_("gideon")(s), GI("\"The Wildcard and his Herrings. How resourceful.\" He tilts his head at Ashton. \"Beaumont-Lyle. I believe I beat you on the ferry.\"")),
+  X((s) => !T_("gideon")(s), A("\"You did, Pryce. I let you. It's a family tradition: we lose to people we'll need later.\"")),
+  X((s) => !T_("gideon")(s), LI("\"Olivia Thana. Livvie.\" A clipboard, a pencil behind one ear. \"Your rally deck is worth about four Smug Coins at the pawnshop. Mine too. I asked.\"")),
+  X((s) => !T_("gideon")(s), NO("\"Noor Al-Sayed. I have read the rally regulations. There are rally regulations.\" She sounds delighted. \"Regulation seven: a token found on the ground belongs to the team that finds it. I have not yet found a token on the ground.\"")),
+  X((s) => !T_("gideon")(s), { flag: "rl_tm_gideon" }),
+  X((s) => T_("gideon")(s), N((s) => Who(s, "gideon") + " looks up from his notebook. " + Who(s, "noor") + " is reading something laminated. " + Who(s, "livvie") + " is pricing a lamppost, as far as you can tell.")),
+  X(AT(0), GI("\"I like to know the field before I walk on it.\" He nods at the scoreboard. \"The man at the striped stall wants a card nobody in this town has. So one trades for it. Person to person. The chain is the puzzle.\"")),
+  X(AT(1), NO("\"The customs house! Cargo manifests with mistakes in them. You find the contradiction and name it.\" She is glowing. \"It is the best thing I have done all week.\"")),
+  X(AT(2), GI("\"The draft at the card shop allows one attempt. I declined. I prefer to choose my risks.\" He writes something. \"You, I think, will not decline.\"")),
+  X((s) => AT(3)(s) && AUCWON(s), LI("\"Four. I said four, and I meant four. You worked that out.\" She almost smiles. \"Annoying.\"")),
+  X((s) => AT(3)(s) && AUCLOST(s), LI("\"Never pay more than a thing's worth. You didn't. Neither did I. Somebody else did.\"")),
+  X((s) => AT(3)(s) && !AUC(s).done, LI("\"The auction's at six. I've priced the marble.\" She taps the clipboard. \"I'm not telling you the number.\"")),
+  X(AT(4), NO("\"The girl in the big jacket. Nell. She hides in plain sight and the whole street knows where. They tell you if you ask nicely. Regulation nothing. Manners.\"")),
+  X((s) => !(s.vars || {}).rl_noor_tok, NO("\"Oh!\" She bends and picks something out of the gutter at your feet: a brass token with the town crest. \"Regulation seven. Found on the ground, by your team's feet, while I was talking to your team.\" She frowns at it. \"It's yours. I'm almost certain.\"")),
+  X((s) => !(s.vars || {}).rl_noor_tok, RL.TOKENS(1, "Noor's regulation seven")),
+  X((s) => !(s.vars || {}).rl_noor_tok, { set: { rl_noor_tok: 1 } }),
+  COUNT("gideon", "gideon", (t, m) => "\"We have " + WORD(t) + ". You have " + WORD(m) + ".\" He writes both numbers down. \"" + (t > m ? "Interesting." : t === m ? "Even. For now." : "How resourceful.") + "\""),
+] });
+
+// ── Die Marlins: Magnus, Baylee, Sunny ──
+scene("rl_tm_magnus", { steps: [
+  { when: (s) => !T_("magnus")(s), show: ["baylee", "sunny"] },
+  X((s) => !T_("magnus")(s), N((s) => Who(s, "magnus") + " is reading a tablet as he walks and steps round a lamppost without looking up. Behind him " + who(s, "baylee") + " ducks under an awning that would have missed anyone else by a foot, and " + who(s, "sunny") + " jogs backward in front of them both.")),
+  X((s) => !T_("magnus")(s), MG("\"Vance.\" He doesn't look up. \"I've modeled the rally. Expected finish: Marlins third, Herrings sixth. Error bars: wide. Don't take it personally. Take it statistically.\"")),
+  X((s) => !T_("magnus")(s), BY("\"Long walk.\" He considers the town. \"Nice one.\"")),
+  X((s) => !T_("magnus")(s), SU("\"Hey! It's the rose guy!\" She laughs, not unkindly. \"You gave me a rose on the ferry. It had no thorns. I couldn't figure out if that was romantic or creepy.\"")),
+  X((s) => !T_("magnus")(s), A("\"Romantic. I take the thorns off myself.\" He straightens his cuffs. \"Have dinner with me, Sunny. Saturday. Somewhere with tablecloths.\"")),
+  X((s) => !T_("magnus")(s), SU("\"Ha!\" She thinks about it for exactly one jog on the spot. \"Sure. You're buying, and I'm ordering everything.\"")),
+  X((s) => !T_("magnus")(s), LEARN("ashton_x_asked_sunny")),
+  X((s) => !T_("magnus")(s), V("\"Mr. Beaumont-Lyle has gone pink.\"")),
+  X((s) => !T_("magnus")(s), A("\"It's the sun. Herrings burn.\"")),
+  X((s) => !T_("magnus")(s), { flag: "rl_tm_magnus" }),
+  X((s) => T_("magnus")(s), N((s) => "The Marlins: " + who(s, "magnus") + " on his tablet, " + who(s, "sunny") + " stretching a calf against a wall, " + who(s, "baylee") + " holding everyone's water.")),
+  X(AT(0), MG("\"Arcade. Three puzzles on one machine. Solved in eleven minutes.\" He scrolls. \"The third one looks impossible until you stop trying to win it on the first turn.\"")),
+  X(AT(1), BY("\"Twins down at the harbor.\" He thinks. \"Tough. The girl's tougher.\"")),
+  X(AT(2), SU("\"Abel's race! You've got to go fast. Like, faster than that. Don't build anything pretty, just hit.\"")),
+  X((s) => AT(3)(s) && AUC(s).lot1 === "rowan", MG("\"You jumped the crate. I'd have folded anyway; the expected value went negative at five.\" He doesn't look up. \"You knew that. Annoying.\"")),
+  X((s) => AT(3)(s) && AUC(s).lot1 !== "rowan" && !!AUC(s).done, MG("\"I priced the crate and stopped at my number. Discipline. That's the whole game.\"")),
+  X((s) => AT(3)(s) && !AUC(s).done, MG("\"Fish auction at six. I've modeled that too. Don't ask.\"")),
+  X(AT(4), MG("\"Customs house. It's a logic grid with fish on it. I liked it more than I liked anything today.\"")),
+  X((s) => !(s.vars || {}).rl_bay_tok, BY("\"Here.\" He holds out a brass token. \"Found two by the bollards. We need one.\" He puts it in your hand before Magnus can object, and Magnus does object.")),
+  X((s) => !(s.vars || {}).rl_bay_tok, RL.TOKENS(1, "From Baylee")),
+  X((s) => !(s.vars || {}).rl_bay_tok, { set: { rl_bay_tok: 1 } }),
+  COUNT("magnus", "magnus", (t, m) => "\"Marlins: " + WORD(t) + ". Herrings: " + WORD(m) + ".\" He reads it off the tablet as if you weren't the source. \"" + (t > m ? "Within the model." : "Outside the model. I'll update it.") + "\""),
+] });
+
+// ── Die Crabs: Georgie, Freya, Marit ──
+scene("rl_tm_georgie", { steps: [
+  { when: (s) => !T_("georgie")(s), show: ["freya", "marit"] },
+  X((s) => !T_("georgie")(s), N((s) => "You hear the Crabs before you see them: " + who(s, "marit") + " is narrating their route in three different voices. " + Who(s, "georgie") + " walks between the other two, lips moving, counting her steps. " + Who(s, "freya") + " has a bottle of something that is probably lemonade.")),
+  X((s) => !T_("georgie")(s), MA("\"AND THEN, out of the alley, the HERRINGS! Our deadliest foes!\" She flings an arm. \"Marit Solberg. Hello. I'm narrating.\"")),
+  X((s) => !T_("georgie")(s), V("\"It is very loud.\" Victoria moves her parasol a little, like a wall.")),
+  X((s) => !T_("georgie")(s), FR("\"Freya.\" She looks you over, then Ashton, then you again, and says to your face: \"You've got a good jaw, Vance. Shame about the deck.\"")),
+  X((s) => !T_("georgie")(s), GE("\"Hello. Sorry. Hello.\" A small girl with a dark-purple feather pinned in her hair and a plush dragon under her arm. \"I'm Georgie. This is Ember. Ember is also on the team.\"")),
+  X((s) => !T_("georgie")(s), { flag: "rl_tm_georgie" }),
+  X((s) => T_("georgie")(s), N((s) => "The Crabs again. " + Who(s, "marit") + " is mid-sentence. " + Who(s, "georgie") + " is holding the dragon by one paw, counting under her breath.")),
+  X(AT(0), MA("\"We are HUNTING the MAGPIE! A girl in a big jacket who has the marble and moves like smoke! The neighbors all know! The neighbors are WEAK!\"")),
+  X(AT(1), GE("\"The arcade machine has three puzzles. I liked the second one.\" She looks at her shoes. \"I solved it before Marit finished reading it out. Sorry.\"")),
+  X(AT(2), FR("\"The man at the red stall wants a card he can't buy. Everybody in this town wants something. Find out what, and pass it along.\"")),
+  X((s) => AT(3)(s) && !!AUC(s).done, FR("\"I said my number at the crate. Three. I always say my number once.\" She drinks her probably-lemonade. \"Then I go home.\"")),
+  X((s) => AT(3)(s) && !AUC(s).done, FR("\"Fish auction at six. I'm going to shout a number.\"")),
+  X(AT(4), GE("\"Captain Abel's boat.\" She counts on her fingers. \"You have to win before he says. He says it out loud. He says it loud.\"")),
+  COUNT("georgie", "georgie", (t, m) => t > m ? "\"We've got " + WORD(t) + ".\" A pause. \"Sorry.\"" : "\"We've got " + WORD(t) + ".\" She looks at Ember. \"That's fine. That's fine.\""),
+] });
+
+// ── Die Oysters: Jessica, Nathan, Pippa ──
+scene("rl_tm_jessica", { steps: [
+  { when: (s) => !T_("jessica")(s), show: ["nathan", "pippa"] },
+  X((s) => !T_("jessica")(s), N((s) => Who(s, "jessica") + " has a parasol of her own, plainer than Victoria's, and a hand-drawn map of the town in three colors of ink. " + Who(s, "nathan") + " is eating something from a paper cone. " + Who(s, "pippa") + " lifts a camera, looks at your team through it, and doesn't press the button.")),
+  X((s) => !T_("jessica")(s), JE("\"Ashton.\" A small, perfect smile. \"How lovely.\"")),
+  X((s) => !T_("jessica")(s), A("\"Jessica.\" He bows slightly, then seems to regret the bow. \"You look well. You always look well. It's very inconvenient.\"")),
+  X((s) => !T_("jessica")(s), NA("\"ROWAN! We're the Oysters! Oysters make PEARLS! What do Herrings make?\"")),
+  X((s) => !T_("jessica")(s), ME("\"Other herrings, I think.\"")),
+  X((s) => !T_("jessica")(s), PI("\"Victoria.\" Gently. \"Your card said four o'clock, town, rally. I didn't know about Herrings. I'm sorry.\"")),
+  X((s) => !T_("jessica")(s), V("\"It is all right, Pippa. I am adapting.\" She sounds surprised to hear herself say it.")),
+  X((s) => !T_("jessica")(s), { flag: "rl_tm_jessica" }),
+  X((s) => T_("jessica")(s), N((s) => "The Oysters, consulting " + who(s, "jessica") + "'s hand-drawn map. " + Who(s, "nathan") + " has a new paper cone.")),
+  X(AT(0), JE("\"We have a plan. It has a picnic in it.\" She folds the map. \"Josie at The Mulligan makes you play her deck while she plays yours. Nathan has opinions about that.\"")),
+  X(AT(0), NA("\"She played OUR deck BETTER than us, Rowan! With the SAME CARDS!\"")),
+  X(AT(1), PI("\"I photographed a girl in a big jacket three times on the way here. Different streets.\" She winds the film on. \"I think it was the same girl.\"")),
+  X(AT(2), NA("\"CUSTOMS. There's a WHOLE OFFICE of paper and one of the crates of herring is actually a crate of SHOES. You have to SPOT it.\"")),
+  X((s) => AT(3)(s) && !!AUC(s).done, JE("\"I bid once, at 'going twice'. A lady is never in a hurry.\" A glance at Victoria. \"You knew that, I think.\"")),
+  X((s) => AT(3)(s) && !!AUC(s).done, V("\"I noticed that you were waiting. You wait very beautifully.\"")),
+  X((s) => AT(3)(s) && !AUC(s).done, JE("\"The auction is at six. I shall be early, and then I shall be patient.\"")),
+  X(AT(4), JE("\"The arcade. Loud, sticky, and the puzzles are rather good.\" She looks at Ashton. \"You'd hate it. You'd be good at it and hate it.\"")),
+  COUNT("jessica", "jessica", (t, m) => "\"We have " + WORD(t) + ", I believe.\" She checks the map, where they are drawn as little pearls. \"" + (t > m ? "How lovely." : t === m ? "How lovely," : "How lovely.") + "\" It means something different each time."),
+] });
+
+// ── Vier Teams, die stehen bleiben (kurz) ──
+const MINI = {
+  branden: [SAY("branden")("\"Herrings! We're the Sprats! We're SMALLER fish but we're FASTER!\" He bounces on his toes. \"The kids at the harbor beat me. Twice. They're NINE.\""), SAY("trixie")("\"They're ten. The girl told us. Twice.\"")],
+  fiona: [SAY("fiona")("\"The Squids are taking a dignified pause in the churchyard.\" She arranges her lace. \"Ed climbed something. Teobalt wrote it down.\""), SAY("teobalt")("\"For the record. The shipyard man makes you hold out for so many turns. Count them yourself. He counts slowly.\"")],
+  tobias: [SAY("tobias")("\"Groupers.\" Nothing else follows."), SAY("hedda")("\"We are three marbles behind and Rafa has found a bakery.\" Furious. \"It's a very good bakery.\"")],
+  sammy: [SAY("sammy")("\"The Anchovies are resting.\" He spreads his long black coat over a bollard and sits on it. \"Leona says the customs puzzle is beneath her. Eloise is drawing the cranes.\""), SAY("leona")("\"It isn't beneath me. It's beside me. I just haven't solved it.\"")],
+};
+for (const [k, lines] of Object.entries(MINI)) scene("rl_tm_" + k, { steps: [
+  { show: RL.TEAMS[k].members.slice(1) },
+  ...lines,
+  { say: k, alias: DA()[k], text: (s) => "\"" + (theirs(s, k) ? WORD(theirs(s, k)).replace(/^./, c => c.toUpperCase()) + " marble" + (theirs(s, k) === 1 ? "" : "s") : "No marbles yet") + ". Go on, then. Shoo.\"" },
+] });
+
+// ═══════════ Finale: Team-Gauntlet am Market Square ═══════════
+// Paarungen fest: Ashton – Georgie (verliert), Victoria – Sunny (gewinnt), Rowan – Gideon (echtes Duell mit dem Rallye-Deck)
+RL.GAUNTLET = [["ashton", "georgie", "L"], ["victoria", "sunny", "W"], ["rowan", "gideon", null]];
+const PEN = (who_, opp, res) => ({ run: (s) => { const r = RL.st(s); r.fin = r.fin || []; if (!r.fin.some(x => x[0] === who_)) { r.fin.push([who_, opp, res]); if (res === "L") r.pen = (r.pen || 0) + RL.LOSS_PEN; } } });
+const RES = (s) => { const r = RL.st(s); return { wins: (r.fin || []).filter(x => x[2] === "W").length, rowan: ((r.fin || []).find(x => x[0] === "rowan") || [])[2] }; };
+const GL = { greeting: "The whole square is watching. Good. A game should have witnesses.", victory: "How resourceful. I'll be writing that one down.", defeat: "Noted. Every move of it. We'll play again, Vance, for something.", heroKilled: "A sacrifice. I approve of sacrifices made on purpose." };
+// Preise nach Platz (STORY.reward.give): Siegerteam drei Booster pro Person; gute Plätze kleiner
+const RW = () => STORY.reward;
+const PRIZE = [
+  { rank: [1, 1], give: [{ pack: "random", n: 3 }, { coins: 60 }, { sleeve: "random" }] },
+  { rank: [2, 2], give: [{ pack: "random", n: 2 }, { coins: 30 }] },
+  { rank: [3, 3], give: [{ pack: "random", n: 1 }, { coins: 25 }] },
+  { rank: [4, 6], give: [{ pack: "random", n: 1 }] },
+  { rank: [7, 12], give: [{ coins: 15 }] },
+];
+const RANK = (a, b) => (s) => { const r = (s.rally && s.rally.rank) || 99; return r >= a && r <= b; };
+const ORD = (n) => n + (n % 10 === 1 && n % 100 !== 11 ? "st" : n % 10 === 2 && n % 100 !== 12 ? "nd" : n % 10 === 3 && n % 100 !== 13 ? "rd" : "th");
+const prizeSteps = () => { const out = [];
+  for (const p of PRIZE) { const c = RANK(p.rank[0], p.rank[1]); for (const st of (RW() ? RW().give(p.give, { from: "augustin" }) : [])) out.push(X(c, st)); }
+  return out; };
+// Rest-Münzen am Preistisch (Tomi): Kleinigkeiten, der Rest zu 3 SC
+const SWAP = [["Glass Marble", 2], ["Tiny Lighthouse", 3], ["Lava Glass Shard", 4]];
+const tok = (s) => RL.tokens(s);
+scene("rl_finale", { steps: [
+  { run: (s) => { RL.st(s).phase = "finale"; } },
+  N("The fifth marble clicks against the other four in Victoria's pocket. She stops dead in the street and closes her eyes for a moment, as if listening to it."),
+  V("\"Five. Market Square. Now, please. With purpose.\""),
+  { fx: "fadeout", ms: 500 },
+  { goto: "w_market", travel: 0 },
+  { fx: "fadein", ms: 500 },
+  N("The square has filled up with townspeople: fishermen on their way home, the baker's apron, a constable with a bicycle. When the Herrings come round the corner at a near-run, a cheer goes up, mostly from people who don't know who you are."),
+  TOMI("\"HERRINGS! FIVE!\" Tomi chalks five circles under your column so hard the chalk breaks. \"Petra! Clock!\""),
+  PETRA("\"Noted.\" The brass stamp comes down on the register: THUNK. \"Your rally time is in. Now the Gauntlet.\""),
+  MAYOR("\"The Gauntlet! Three tables, three challengers, drawn from the teams still out on the course! The bell calls them in, the town holds their clocks, and nobody leaves until the boards are cleared!\""),
+  N("He rings the brass bell three times. Somewhere in the old town a door bangs. Somewhere by the harbor somebody swears. Within five minutes, three people come jogging onto the square from three directions."),
+  N((s) => Who(s, "georgie") + " from the Crabs, with her dragon under her arm, counting her steps. " + Who(s, "sunny") + " from the Marlins, not even out of breath. And, last, unhurried, pulling on his white gloves, " + who(s, "gideon") + " from the Eels."),
+  MAYOR("\"Table one: Mr. Beaumont-Lyle against Miss Santa! Table two: Miss Capulet against Miss Aldane! Table three,\" he dabs his forehead, \"Mr. Vance against Mr. Pryce!\""),
+  A("\"Georgie Santa.\" Ashton sits down slowly. \"National junior champion at eleven. With a rally deck. Wonderful. Wonderful.\" He straightens his cuffs twice. \"Be gentle with me, darling.\""),
+  GE("\"Sorry,\" says Georgie, before anything has happened, and sets the dragon on the table edge."),
+  V("\"I have never played Miss Aldane. I shall describe the cards to her as we go. It helps me.\""),
+  SU("\"Sure! Talk all you want. I play fast.\""),
+  GI("\"Vance.\" He doesn't offer his hand. \"I wondered when. I'm glad it's here, in front of everyone. I don't play for nothing.\""),
+  { run: (s) => { s.vars.rl_fin_go = 1; } },
+  RL.DUEL({ duel: "rl_gauntlet_gideon", opponent: "gideon", opponentName: "Gideon", deckId: "rally_gideon", lines: GL, mustWin: false,
+    onWin: [PEN("rowan", "gideon", "W"), N("Gideon looks at the board for a long moment after it's over. Then he takes out the black notebook and writes, and writes, and writes."), GI("\"How resourceful.\" For once it doesn't sound like an insult.")],
+    onLose: [PEN("rowan", "gideon", "L"), N("Gideon gathers his cards without any sign of triumph, as if he had only confirmed something."), GI("\"Thank you. I learned more than I expected.\" He writes one line in the notebook. \"So did you, I hope.\"")] }),
+  N("You look up from your table for the first time. The other two boards are already cleared."),
+  PEN("ashton", "georgie", "L"), PEN("victoria", "sunny", "W"),
+  N("At table one Ashton is leaning back in his chair with his eyes closed. He played well, the watchers are saying: better than anyone expected, better than he wanted anyone to see. He built a turn three that made two fishermen whistle. Georgie answered it on turn four, quite gently."),
+  GE("\"Sorry.\" She means it. She has no idea what for."),
+  A("\"Don't be, darling. That was the best game I've played all week.\" He opens his eyes. \"Tell no one. I have a reputation.\""),
+  N("At table two Victoria is still sitting very upright, her cards squared in front of her. Sunny played at sprint pace, the whole game."),
+  N("Victoria played every card exactly as it was written and described the art on each one aloud, slowly. Somewhere around turn six Sunny ran out of things to hit, and Victoria had not."),
+  SU("\"I lost! To the parasol!\" She's laughing. \"That was so slow. That was SO slow. Good game!\""),
+  V("\"I won.\" She says it to the table, carefully, as if setting it down where it can't break. \"I should like Pippa to write that on a card.\""),
+  { when: (s) => RES(s).rowan === "W", text: "Two boards out of three. The square claps for the Herrings, and Tomi chalks a 2 beside your five circles." },
+  { when: (s) => RES(s).rowan !== "W", text: "One board out of three. Petra writes the two lost boards into the register: a quarter of an hour each, added to your time." },
+  { when: (s) => RES(s).rowan !== "W", say: "ashton", alias: DA().ashton, text: "\"Two losses. One of them mine, so let's agree it was the important one.\"" },
+  { run: (s) => { const r = RL.st(s); r.total = RL.score(s); r.rank = RL.rank(s); } },
+  // ── Warten auf die anderen, Tafel ──
+  N("Then there is nothing to do but wait. The Herrings sit on the bandstand steps and watch the other teams come in one by one, sunburned, arguing, carrying each other's deck boxes. The light goes copper, then gold, then the long blue of evening."),
+  N("At half past eight the last team limps in. Tomi climbs onto a crate and copies Petra's register onto the board, line by line, while the whole square reads over his shoulder."),
+  { run: (s) => { s.minutes = Math.max(s.minutes, RL.END); } },
+  { fx: "rl:final" },
+  // ── Siegerehrung ──
+  MAYOR("\"Academy! Port Mulligan! The results!\" The bell rings. \"Every team came home! Every single one! Two hands, one deck!\""),
+  { when: RANK(1, 1), text: "He reads out the list from the bottom up, so that by the time he gets to the top the square has gone quiet. Then he reads out the top line, and it's you." },
+  { when: RANK(1, 1), say: "augustin", alias: DA().augustin, text: "\"First place: the HERRINGS! Mr. Vance, Miss Capulet, Mr. Beaumont-Lyle!\"" },
+  { when: RANK(1, 1), say: "tomi", alias: DA().tomi, text: "\"ELEVEN TO ONE!\" Tomi is laughing so hard he has to hold onto the board. \"Rowan, you've ruined me! I've never been happier!\"" },
+  { when: RANK(1, 1), say: "ashton", alias: DA().ashton, text: "\"We won? We actually won?\" He has gone pink to the ears. \"Vance, I'm going to have to write Clemmie a second letter.\"" },
+  { when: RANK(1, 1), say: "victoria", alias: DA().victoria, text: "\"First.\" She looks at the board, and then, very briefly, directly at you. \"I chose to come today. I should like it written down that it stood.\"" },
+  { when: RANK(2, 3), say: "augustin", alias: DA().augustin, text: (s) => "\"In " + (s.rally.rank === 2 ? "second" : "third") + " place: the Herrings! A podium for the Wildcard and his team! Splendid!\"" },
+  { when: RANK(2, 3), say: "ashton", alias: DA().ashton, text: "\"A podium. My family has stood on podiums for two hundred years, Vance, but always for horses.\"" },
+  { when: RANK(2, 3), say: "victoria", alias: DA().victoria, text: "\"We are on the board in the middle of the top. I like it there. It is easy to find.\"" },
+  { when: RANK(4, 12), say: "augustin", alias: DA().augustin, text: (s) => "\"And in " + ORD(s.rally.rank) + " place, the Herrings! Who came home, which is the main thing, and with a story, which is the other main thing!\"" },
+  { when: RANK(4, 12), say: "ashton", alias: DA().ashton, text: "\"Middle of the table. I'll tell Clemmie we came first in style.\"" },
+  { when: RANK(4, 12), say: "victoria", alias: DA().victoria, text: "\"I won my game.\" She seems to think this settles a great deal. \"I shall remember the rest less clearly, on purpose.\"" },
+  { when: (s) => RL.rank(s) !== 1, say: "augustin", alias: DA().augustin, text: (s) => "\"And the winners: the " + RL.FISH[RL.standings(s)[0].k] + "!\" The square roars. Somewhere, " + (RL.standings(s)[0].k === "inya" ? "Inya Bell says \"Rude\" in a tone that means the opposite." : "a team that isn't yours is being hoisted onto shoulders.") },
+  { when: RANK(1, 1), text: "The mayor presents the Herrings with three boosters each, a purse from the council and a box of card sleeves he describes, at length, as 'commemorative'." },
+  { when: RANK(2, 6), text: "The mayor presses something into each Herring's hands from a table of prizes, and shakes every hand twice, once for each hand of the town." },
+  { when: RANK(7, 12), text: "The mayor gives every team that finished a small purse from the council, with a handshake and a short speech about the breakwater." },
+  ...prizeSteps(),
+  // ── Petra: Island Pass, erster Stempel ──
+  N("Petra Nyqvist closes the register, squares it, and takes a flat cardboard box from under the board."),
+  { when: (s) => !s.flags.pass_got, say: "petra", alias: DA().petra, text: "\"And from the council, for every first-year who came home: an Island Pass. It is free, it is official, and it is the only document on Caldera Key that anyone enjoys carrying.\"" },
+  { when: (s) => !s.flags.pass_got && !met(s, "petra"), say: "petra", alias: DA().petra, text: "\"Petra Nyqvist, town clerk. I keep the register of every place on this island. Every place has a stamp, and every stamp has a booth.\"" },
+  X((s) => !s.flags.pass_got, MET("petra", "Petra Nyqvist")),
+  { when: (s) => !s.flags.pass_got, text: "She hands you a slim booklet folded from a misprinted card sheet, rows of Treasure Chest cut clean through the middle. Your name is already on it, in ink, spelled right." },
+  { when: (s) => !s.flags.pass_got, say: "petra", alias: DA().petra, text: "\"The cover gets a Hero. Every pass has one. Which Hero goes on yours?\"" },
+  { when: (s) => !s.flags.pass_got, choice: [
+    { text: "\"Tarleinn the Traveler.\"", steps: [{ run: (s) => { s.vars.rl_cover = "Tarleinn the Traveler"; } }, PETRA("\"The traveler. That is either very fitting or very ambitious. We shall see which.\"")] },
+    { text: "\"Nicolas, the Hidden Alchemist.\"", steps: [{ run: (s) => { s.vars.rl_cover = "Nicolas, the Hidden Alchemist"; } }, PETRA("\"A Hero who turns one thing into another. Like a form into a person.\"")] },
+    { text: "\"Treasure Huntress Semi.\"", steps: [{ run: (s) => { s.vars.rl_cover = "Treasure Huntress Semi"; } }, PETRA("\"Good. A pass is a treasure map, if you fill it in properly.\"")] },
+    { text: "\"Leave it plain.\"", steps: [{ run: (s) => { s.vars.rl_cover = ""; } }, PETRA("\"Plain. A man who wants the stamps to speak for him. I approve.\"")] },
+  ] },
+  { when: (s) => !s.flags.pass_got, run: (s) => { if (!s.pass || !s.pass.st) s.pass = { st: {}, paid: {}, day: s.day }; s.pass.paid = s.pass.paid || {}; s.pass.cover = s.vars.rl_cover || ""; s.pass.day = s.day; s.flags.pass_got = true; s.flags.lw_heard = true; } },
+  { when: (s) => !!s.flags.pass_got && !!s.pass && !Object.keys(s.pass.st || {}).length, say: "petra", alias: DA().petra, text: "\"The first frame is the Market Square. The booth is there, by the needle: a little roof, a violet pad, the stamp on a chain. You stamp it yourself. Do not smudge it.\"" },
+  LEARN("petra_1", "petra_2", "petra_7"),
+  NOTE("petra", "Gave every rally finisher an Island Pass. Full pages pay a card at the Town Hall; the whole pass pays more."),
+  { when: (s) => !!s.flags.pass_got && !!s.pass && !Object.keys(s.pass.st || {}).length, text: "You walk over to the booth with Victoria and Ashton at your shoulders. Half the square watches you do it, which is ridiculous, and which you find you don't mind." },
+  { fx: "rl:stamp" },
+  { when: (s) => !!s.pass && !!(s.pass.st || {}).w_market, say: "petra", alias: DA().petra, text: "\"There. You exist. Fill a page and bring it to me at the Town Hall: the council pays for full pages. For the far pages you will want Wilf Kettering's cart, when it has four wheels.\"" },
+  // ── Rest-Münzen am Preistisch ──
+  { when: (s) => tok(s) > 0, say: "tomi", alias: DA().tomi, text: (s) => "\"Leftover tokens! The council's prize table takes them, tonight only.\" Tomi taps a tray of oddments: glass marbles, souvenir lighthouses, splinters of crater glass. \"You've got " + WORD(tok(s)) + ". What'll it be?\"" },
+  { label: "swap" },
+  { when: (s) => tok(s) > 0, choice: [
+    ...SWAP.map(([it, n]) => ({ text: it + " (" + n + " tokens)", when: (s) => tok(s) >= n, steps: [RL.TOKENS(-n, "Prize table"), { item: it }], goto: "swap" })),
+    { text: "Cash in the rest (3 SC each).", steps: [{ run: (s) => { s.vars.rl_cash = tok(s); } }, { text: (s) => "Tomi counts " + WORD(s.vars.rl_cash) + " token" + (s.vars.rl_cash === 1 ? "" : "s") + " into a cash box, writes it in his third ledger, and counts out " + (s.vars.rl_cash * 3) + " Smug Coins. \"Procurement.\"" },
+      { run: (s) => { s.coins = (s.coins || 0) + (s.vars.rl_cash || 0) * 3; RL.st(s).tok = 0; try { toast("coin", "+" + ((s.vars.rl_cash || 0) * 3) + " SC", "Rally Tokens cashed in"); sfx("shop_purchase", .45); } catch (e) {} } }] },
+  ] },
+  // ── Deck behalten, Abschied ──
+  { run: (s) => { RL.keep(s); const r = RL.st(s); r.phase = "done"; s.flags.town_shops_open = true; s.flags.rl_done = true; s.flags.follow_victoria = false; s.flags.follow_ashton = false; s.minutes = Math.max(s.minutes, RL.END); } },
+  N("(The rally deck is yours now: 'Town Rally' is in your deck box next to your own, and every card you won is in your collection.)"),
+  N("The square starts to empty. The shops along it put their lights on and their prices up, all at once, as if the rally had been holding the town's breath."),
+  A("\"Well. That was the most fun I've had with my clothes on in a month.\" He looks down. \"Mud. Still mud. Goodnight, Vance. Victoria.\" He bows, a real one. \"Herrings forever, or at least until breakfast.\""),
+  V("\"Goodnight, Mr. Beaumont-Lyle.\" Then, to you: \"Thank you for telling me the plan. It changed a great deal, and you told me every time.\" She opens her parasol, although the sun is gone, and walks off toward the cart stand with purpose."),
+  TH("Five marbles, a deck of rubbish that's mine now, a pass with one stamp in it. Mama's kitchen keeps supper late on rally night, somebody said. I could eat a herring."),
+  AFF("victoria", 2, "Won the Town Rally's Gauntlet board beside you"), AFF("ashton", 2, "Herrings together"),
+  { mapTo: ["market", 33, 26] },
+] });
+})(defineWorld, defineScene);
+</script>

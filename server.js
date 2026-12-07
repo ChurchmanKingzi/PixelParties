@@ -4389,6 +4389,35 @@ function academyLinesFromClient(raw) {
   for (const k of ['greeting', 'victory', 'defeat', 'heroKilled']) if (typeof raw[k] === 'string' && raw[k].length <= 240) out[k] = raw[k];
   return Object.keys(out).length ? out : null;
 }
+// Ziel eines Academy-Duells (academy/src/game-bridge.js `step.goal`, Town Rally 97e): { winBy: X } = Rowan muss in seinen ersten
+// X eigenen Zügen gewinnen (beginnt der X+1. Zug des Gegners nach Rowans X. Zug, endet die Partie als verfehlt, Grund 'goal_missed');
+// { survive: N } = Rowan steht noch, wenn sein N+1. Zug beginnen würde (Partie endet als geschafft, Grund 'goal_survived' — kein
+// Sieg: keine Siegesfolgen, academyGoalWrap/endCampaignBattle). Gezählt werden begonnene eigene Züge (gs._goalTurns, je Seite), nicht
+// gs.turn; übersprungene Züge (Zhu) zählen nicht. Unbekannt/ungültig → null (normales Duell).
+function academyGoalFromClient(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const n = (v) => { const k = Math.floor(Number(v)); return k >= 1 && k <= 40 ? k : null; };
+  if (n(raw.winBy)) return { winBy: n(raw.winBy) };
+  if (n(raw.survive)) return { survive: n(raw.survive) };
+  return null;
+}
+// Zählt die begonnenen Züge je Seite und beendet ein Academy-Duell mit Ziel am Zugbeginn (nach allen Zugende-Effekten des vorigen
+// Zugs, vor allen Zugbeginn-Effekten des neuen). Nur im echten Spiel, nie in einer MCTS-Simulation. Ohne Ziel wird nur gezählt.
+function academyGoalWrap(engine) {
+  if (!engine || engine._academyGoalWrapped || typeof engine.startTurn !== 'function') return;
+  engine._academyGoalWrapped = true;
+  const orig = engine.startTurn;
+  engine.startTurn = async function (...args) {
+    const gs = this.gs;
+    if (gs && !gs.result && !this._inMctsSim && !this._fastMode && !this.isPuzzle) {
+      const t = gs._goalTurns || (gs._goalTurns = [0, 0]), p = gs.activePlayer, g = gs.campaignGoal;
+      if (g && g.survive && p === 0 && t[0] >= g.survive && typeof this.onGameOver === 'function') { this.onGameOver(this.room, 0, 'goal_survived'); return; }
+      if (g && g.winBy && p === 1 && t[0] >= g.winBy && typeof this.onGameOver === 'function') { this.onGameOver(this.room, 1, 'goal_missed'); return; }
+      if (p === 0 || p === 1) t[p] = (t[p] || 0) + 1;
+    }
+    return orig.apply(this, args);
+  };
+}
 function getCpuMessages(deckId) {
   const m = academyLinesFor(deckId) || CPU_MESSAGES[deckId] || {};
   return { greeting: m.greeting || '', victory: m.victory || '', defeat: m.defeat || '', heroKilled: m.heroKilled || '', middleHeroKilled: m.middleHeroKilled || '', bounce: !!m.bounce };
@@ -6999,6 +7028,8 @@ function sendGameState(room, playerIdx, extra) {
     campaignArena: gs.campaignArena || null,   // Kampffeld des Kampagnen-Duells (app-fx-55 `PP_BF_KAMPAGNE`), von der Academy aus dem Szenenbild gewählt
     campaignRetry: gs.campaignRetry !== false,
     campaignAnte: gs.isAnte || false,
+    campaignGoal: gs.campaignGoal || null,   // Academy (Town Rally): { winBy } / { survive } — Anzeige an der Rundenanzeige (app-board.jsx)
+    campaignTurns: gs._goalTurns ? (gs._goalTurns[0] || 0) : null,
     isCpuBattle: room.type === 'singleplayer',
     // Gegnerspezifisches Battle-Theme (Slug ohne 'bgm_'-Präfix und
     // Endung). null → der Client nimmt das generische Kampfthema.
@@ -7884,6 +7915,8 @@ function sendSpectatorGameState(room) {
     campaignArena: gs.campaignArena || null,   // Kampffeld des Kampagnen-Duells (app-fx-55 `PP_BF_KAMPAGNE`), von der Academy aus dem Szenenbild gewählt
     campaignRetry: gs.campaignRetry !== false,
     campaignAnte: gs.isAnte || false,
+    campaignGoal: gs.campaignGoal || null,   // Academy (Town Rally): { winBy } / { survive } — Anzeige an der Rundenanzeige (app-board.jsx)
+    campaignTurns: gs._goalTurns ? (gs._goalTurns[0] || 0) : null,
     isCpuBattle: room.type === 'singleplayer',
     // Gegnerspezifisches Battle-Theme (Slug ohne 'bgm_'-Präfix und
     // Endung). null → der Client nimmt das generische Kampfthema.
@@ -20197,12 +20230,13 @@ io.on('connection', (socket) => {
 
   // Pixel Academy, Coin-Op Cove (academy/src/arcade.js): Rätsel-Automat. Die Puzzles liegen verschlüsselt unter data/academy-puzzles/<id>.json
   // (s<Set>_<Platz> oder corner); der Versuch kostet in der Academy 1 SC, die Auszahlung macht die Academy selbst — hier gibt es kein SC.
+  // Dazu die Rallye-Reihe rl_<n> (Town Rally, Station „Marble Run“ in academy/src/97c-rally-arcade.js: drei Puzzles hintereinander, ohne SC).
   socket.on('start_academy_puzzle', ({ puzzleId, playerName, playerAvatar } = {}) => {
     if (!currentUser) return;
     if (activeGames.has(currentUser.userId)) { socket.emit('puzzle_error', 'Already in a game'); return; }
     (async () => {
       try {
-        if (typeof puzzleId !== 'string' || !/^(s[1-9][0-9]?_[1-9]|corner)$/.test(puzzleId)) { socket.emit('puzzle_error', 'Puzzle not found'); return; }
+        if (typeof puzzleId !== 'string' || !/^(s[1-9][0-9]?_[1-9]|rl_[1-9]|corner)$/.test(puzzleId)) { socket.emit('puzzle_error', 'Puzzle not found'); return; }
         const filePath = path.join(__dirname, 'data', 'academy-puzzles', puzzleId + '.json');
         if (!fs.existsSync(filePath)) { socket.emit('puzzle_error', 'Puzzle not found'); return; }
         const raw = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
@@ -20310,7 +20344,8 @@ io.on('connection', (socket) => {
       }
       playerDeckId = 'campaign-player';
       cpuDeckId = 'campaign-' + campaign.opponent;
-      console.log(`[Campaign] Duell '${campaign.duelId}' gegen '${campaign.opponent}' für ${currentUser.username}`);
+      console.log(`[Campaign] Duell '${campaign.duelId}' gegen '${campaign.opponent}' für ${currentUser.username}` +
+        (campaign.academy ? ` (Spielerdeck '${playerDeck.name}', Gegnerdeck '${cpuDeck.name}'${campaign.academyOpponentDeck ? ' vom Client' : ''})` : ''));
     } else {
       console.log(`[createCpuBattle] playerDeckId='${playerDeckId}' cpuDeckId='${cpuDeckId}' user=${currentUser.username}`);
       playerDeck = await fetchDeck(playerDeckId, { label: 'player' });
@@ -20374,6 +20409,8 @@ io.on('connection', (socket) => {
       room.gameState._campaignDuelId = campaign.duelId || null;
       room.gameState.campaignArena = campaign.arena || null;   // Kampffeld des Duells (Client: app-fx-55)
       room.gameState.isAnte = !!campaign.ante;
+      // Academy: Ziel des Duells (Town Rally: Rennen/Durchhalten, academyGoalWrap) und Zugzähler je Seite (Ergebnis `turns`)
+      if (campaign.academy) { room.gameState.campaignGoal = campaign.goal || null; room.gameState._goalTurns = [0, 0]; }
       // Testschalter (siehe CAMPAIGN_TEST_ENEMY_HP): greift NACH
       // setupGameState und VOR startGameEngine, damit die Engine die
       // gesenkten Werte als Ausgangslage übernimmt.
@@ -20420,6 +20457,7 @@ io.on('connection', (socket) => {
         ? endCampaignBattle(r, winnerIdx, reason)
         : endCpuBattle(r, winnerIdx, reason));
       engine._cpuPlayerIdx = 1;
+      if (campaign && campaign.academy) academyGoalWrap(engine);
       // Campaign-Gegner: ein eigenes, deck-gebundenes CPU-Profil (`campaign:<slug>`, trainiert mit
       // `node scripts/train-all-decks.js --campaign`) geht vor dem Profil gleicher Helden.
       if (campaign) (engine._profileDeckBySide ||= [])[1] = 'campaign:' + String(campaign.opponent || '').replace(/[^A-Za-z0-9 _-]/g, '');
@@ -20559,18 +20597,24 @@ io.on('connection', (socket) => {
       campaignDuelId: gs._campaignDuelId || null,
       scAwarded: 0,
     };
+    // Academy: begonnene eigene Züge und Ziel (academyGoalWrap). 'goal_survived' zählt als geschafft, ist aber kein Sieg (s. u.).
+    const goal = gs.campaignGoal || null, turns = gs._goalTurns ? (gs._goalTurns[0] || 0) : null;
+    const goalMet = goal ? (goal.survive ? winnerIdx === 0 : (winnerIdx === 0 && reason !== 'goal_missed' && turns <= goal.winBy)) : null;
+    if (goal) Object.assign(gs.result, { campaignGoal: goal, campaignTurns: turns, goalMet });
     gs.rematchRequests = [];
     // Wie bei endCpuBattle: MCTS-Rollouts teilen sich den echten
     // Zustand — ohne diesen Riegel meldet jede Simulation ein
     // Duellergebnis an den Client.
     if (room.engine?._fastMode) return;
     room.status = 'finished';
-    if (winnerIdx === 0) onHumanWonGame(room.players?.[0]?.userId);   // 31.10.-Skin (Kampagnenduell gewonnen)
+    if (winnerIdx === 0 && reason !== 'goal_survived') onHumanWonGame(room.players?.[0]?.userId);   // 31.10.-Skin (Kampagnenduell gewonnen; Durchhalten ist kein Sieg)
     const sid = room.players?.[0]?.socketId;
     if (sid) io.to(sid).emit('campaign_duel_result', {
       duelId: gs._campaignDuelId || null,
-      won: winnerIdx === 0,
+      won: winnerIdx === 0 && reason !== 'goal_survived',
       reason,
+      turns,                                   // Academy: Rowans begonnene Züge (sonst null)
+      goal, goalMet,                           // Academy mit step.goal: Ziel und ob es erreicht wurde (sonst null)
     });
 
     // ── ANTE ──
@@ -20628,7 +20672,7 @@ io.on('connection', (socket) => {
   // createCpuBattle auch ausgewertet, fiel aber genau hier unter den
   // Tisch. Ergebnis: das Kampffeld fiel weiter auf den Zuschnitt des
   // mittleren Helden zurück.
-  socket.on('start_campaign_duel', ({ duelId, opponent, opponentName, opponentAvatar, ante, academy, deck, playerName, playerAvatar, opponentUp, arena, sleeve, drinkFx, lines, opponentDeck } = {}) => {
+  socket.on('start_campaign_duel', ({ duelId, opponent, opponentName, opponentAvatar, ante, academy, deck, playerName, playerAvatar, opponentUp, arena, sleeve, drinkFx, lines, opponentDeck, goal } = {}) => {
     if (!currentUser) return;
     // opponentUp (nur Academy): { Karte: [Seltenheit, …] } — vom Spieler geschenkte seltenere Kopien im Gegnerdeck.
     const campaign = academy
@@ -20641,7 +20685,11 @@ io.on('connection', (socket) => {
           // Friday Night Draft (academy/src/fnd.js): die Figur spielt ein Deck aus dem Draft-Pool (academy_fnd_*) — ihre Sprüche zum eigenen
           // Deck passen dann nicht; die Academy schickt eigene ({ greeting, victory, defeat, heroKilled }, nur Text)
           academyLines: academyLinesFromClient(lines),
-          // Swap Night (academy/src/96-lanes.js): die Figur spielt Rowans Deck (gleiche Prüfung wie das Spielerdeck), Rowan spielt ihres
+          // Town Rally (academy/src/97e-rally-harbor.js): Ziel { winBy } / { survive } (academyGoalFromClient, academyGoalWrap)
+          goal: academyGoalFromClient(goal),
+          // Swap Night (academy/src/96-lanes.js): die Figur spielt Rowans Deck (gleiche Prüfung wie das Spielerdeck), Rowan spielt ihres.
+          // Town Rally (academy/src/97a-rally-shop.js, step.opponentDeckOverride in game-bridge.js): ausdrücklich übergebenes Gegnerdeck
+          // (Mikas Draft-Deck, Josie mit Rowans Rallye-Deck) — derselbe Weg, dieselbe Prüfung.
           academyOpponentDeck: (opponentDeck && typeof opponentDeck === 'object' && !Array.isArray(opponentDeck)) ? opponentDeck : null }
       : { duelId, opponent, opponentName, opponentAvatar, ante: !!ante };
     // Kampffeld (app-fx-55 `PP_BF_KAMPAGNE`): nur eine schlichte Kennung; unbekannte Werte nimmt der Client als Duell-Tisch.

@@ -61339,6 +61339,21 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                         Spieler — die Beschriftung heisst deshalb „TURN", nicht „ROUND". */}
                     <span className="board-round-counter-label">{stInfo ? 'ROUND' : 'TURN'}</span>
                     <span className="board-round-counter-zahl">{zaehlerWert}</span>
+                    {/* Pixel Academy, Town Rally (server.js academyGoalWrap): Ziel des Duells mit Rowans eigenem Zug —
+                        „WIN BY / 3/8“ (gewinnen bis zum Ende des 8. eigenen Zugs) bzw. „HOLD / 3/6“ (stehen, wenn der 7. eigene Zug
+                        beginnt). Zweizeilig, weil die Spalte schmal ist; harter Pixelrahmen aus box-shadow-Ringen, Palettenfarben, im
+                        letzten Zug gold. Auf dem Telefon quer fällt es mit der Beschriftung weg (die Szene nennt das Ziel vorher). */}
+                    {gameState.campaignGoal && !isSpectator && (() => {
+                      const g = gameState.campaignGoal, n = g.winBy || g.survive || 0;
+                      const k = Math.max(1, Math.min(n, gameState.campaignTurns || 1));
+                      return (
+                        <span className="board-round-counter-label" data-pp-goal="1"
+                          style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'calc(2px * var(--board-scale))', marginTop: 'calc(5px * var(--board-scale))', padding: 'calc(3px * var(--board-scale)) calc(3px * var(--board-scale))', fontSize: 'calc(10px * var(--board-scale))', background: '#12101f', color: k >= n ? '#fbc86a' : '#e6e6e6', boxShadow: '0 0 0 2px #a89370, 0 0 0 4px #12101f' }}>
+                          <span>{g.winBy ? 'WIN BY' : 'HOLD'}</span>
+                          <span>{k + '/' + n}</span>
+                        </span>
+                      );
+                    })()}
                   </div>
                 );
               })()}
@@ -65173,13 +65188,16 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
             r.reason === 'disconnect_timeout' ? 'Opponent timed out' :
             r.reason === 'opponent_left' ? 'Opponent left the game' :
             r.reason === 'surrender' ? (w ? 'Opponent surrendered' : 'You surrendered') :
-            r.reason === 'all_heroes_dead' ? (w ? 'All enemy Heroes defeated!' : 'All your Heroes were defeated') :
+            r.reason === 'all_heroes_dead' ? (w ? 'All enemy Heroes defeated!' : 'All your Heroes were defeated') + (r.campaignGoal && r.campaignGoal.winBy ? (r.goalMet ? ` On your turn ${r.campaignTurns}, in time!` : w ? ` But only on your turn ${r.campaignTurns}: the goal was turn ${r.campaignGoal.winBy}.` : '') : '') :
+            // Pixel Academy, Town Rally (server.js academyGoalWrap): Ziel erreicht bzw. verfehlt
+            r.reason === 'goal_survived' ? `You held out for ${(r.campaignGoal && r.campaignGoal.survive) || r.campaignTurns} turns!` :
+            r.reason === 'goal_missed' ? `Out of time: the goal was to win by your turn ${(r.campaignGoal && r.campaignGoal.winBy) || r.campaignTurns}.` :
             ppGameOverText(r.reason, w ? 'win' : 'lose', r.loserName, r.winnerName)
           )); })();
         return (
         <ResultCeremony
           won={!!iWon} spectator={!!isSpectator}
-          title={isSpectator ? `${result.winnerName || gameState.players?.[result.winnerIdx]?.username || '?'} WINS!` : (iWon ? (satz ? 'SET VICTORY!' : 'VICTORY') : (stRes ? stPlaceTitle(stRes.placements?.[myIdx]) : (satz ? 'SET LOST!' : 'DEFEAT')))}
+          title={isSpectator ? `${result.winnerName || gameState.players?.[result.winnerIdx]?.username || '?'} WINS!` : (iWon ? (result.reason === 'goal_survived' ? 'SURVIVED!' : satz ? 'SET VICTORY!' : 'VICTORY') : result.reason === 'goal_missed' ? "TIME'S UP" : (stRes ? stPlaceTitle(stRes.placements?.[myIdx]) : (satz ? 'SET LOST!' : 'DEFEAT')))}
           subtitle={stRes ? `${stRes.rounds} round${stRes.rounds === 1 ? '' : 's'} played` : (satz ? `Best of ${result.format}  |  Score ${(result.setScore || [0, 0])[0]} - ${(result.setScore || [0, 0])[1]}` : grundText)}
           rewards={stRes ? ((isSpectator || user?.isGuest) ? [] : stRewards(stRes, myIdx)) : ((!isSpectator && scEarned && !user?.isGuest) ? (scEarned.rewards || []) : [])}
           total={stRes ? ((isSpectator || user?.isGuest) ? 0 : (stRes.sc?.[myIdx] || 0)) : ((!isSpectator && scEarned && !user?.isGuest) ? (scEarned.total || 0) : 0)}
