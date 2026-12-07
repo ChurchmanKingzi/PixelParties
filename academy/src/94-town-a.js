@@ -11,7 +11,7 @@
 //   Bram: das Brot auf der Hafenbank („Bench Loaf“) → Old Tamsin (94-town-c.js); Coconut Rolls für die Ruiz-Zwillinge.
 (function (world, scene) {
 const T = STORY.town8;
-const { F, NF, ME, O, UP, DOWN, TOPIC, TALK, GIFT, CARDS, DUEL, SMALL, BUY, HAS, GET, TAKE, AFFD, DOW, SAT, SUN, FRI, SHOPS_OPEN, SHUT, WEAR, WEAR_HAS } = T;
+const { F, NF, ME, O, UP, DOWN, TOPIC, TALK, GIFT, CARDS, DUEL, SMALL, BUY, HAS, GET, TAKE, AFFD, DOW, SAT, SUN, FRI, SHOPS_OPEN, SHUT, WEAR, WEAR_HAS, ROTA } = T;
 const say = (id) => (text, o) => Object.assign({ say: id, text }, o || {});
 const N = (text, o) => Object.assign({ text }, o || {});
 const AFF_ = (id, n) => (s) => AFFD(s, id) >= n;
@@ -185,6 +185,8 @@ SMALL("ravi", { card: ["\"Psst. Spare card. You didn't get it from me.\""], coin
 
 // ═══════════ Aurèle Fontaine, Maison Topdeck ═══════════
 { const A = say("aurele");
+// Aurèles Stange: dazu jeden Tag zwei der feinen Stücke (ROTA, 94-town-0.js)
+const AUR_IDS = ["velvet_stole", "ermine_stole", "feather_boa", "ruff_collar", "bow_tie", "top_hat", "round_glasses", "monocle"], AUR = ROTA(AUR_IDS, 2, 1);
 TALK("aurele", {
   meet: [
     N("A very tall, very thin man with a silver braid and a tape measure around his neck looks at your shirt before he looks at your face. He keeps looking at the shirt."),
@@ -215,8 +217,16 @@ TALK("aurele", {
         WEAR("The Breton shirt, navy stripes on white. (18 Smug Coins)", 18, "breton_shirt", "Breton shirt", [A("\"Twenty-one stripes. Counted. A sailor could find you in fog.\"")]),
         WEAR("The green cardigan. (22 Smug Coins)", 22, "green_cardigan", "Green cardigan", [A("\"Green. Good. You were wearing gray like an apology.\"")]),
         WEAR("The long wool scarf, rust red. (12 Smug Coins)", 12, "wool_scarf", "Wool scarf", [A("\"Twice around. Not once. Once is for people waiting for a bus.\"")]),
+        WEAR("A purple velvet stole with gold fringe. (32 Smug Coins)", 32, "velvet_stole", "Velvet stole", [A("\"Over both shoulders. Both. A stole on one shoulder is a towel.\"")], AUR("velvet_stole")),
+        WEAR("A white ermine stole with black tips. (28 Smug Coins)", 28, "ermine_stole", "Ermine stole", [A("\"For kings, judges and people who win finals. You may grow into one of the three.\"")], AUR("ermine_stole")),
+        WEAR("A long pink feather boa. (15 Smug Coins)", 15, "feather_boa", "Feather boa", [A("\"Not my taste.\" He hands it over anyway. \"But it is somebody's, very strongly, and today that is you.\"")], AUR("feather_boa")),
+        WEAR("A white ruff collar. (20 Smug Coins)", 20, "ruff_collar", "Ruff collar", [A("\"Pleated by hand. Sixty-four pleats. Chin up, or it wins.\"")], AUR("ruff_collar")),
+        WEAR("A red silk bow tie. (11 Smug Coins)", 11, "bow_tie", "Red bow tie", [A("\"I will show you how to tie it once. Once. Then it is your problem, for the rest of your life.\"")], AUR("bow_tie")),
+        WEAR("A black silk top hat with a red band. (30 Smug Coins)", 30, "top_hat", "Top hat", [A("\"Tall hats are for people who stand straight. Stand straight, then.\"")], AUR("top_hat")),
+        WEAR("Round gold-wire glasses. (14 Smug Coins)", 14, "round_glasses", "Round glasses", [A("\"Clear glass. Nothing to correct. Only the impression.\"")], AUR("round_glasses")),
+        WEAR("A monocle on a gold chain. (19 Smug Coins)", 19, "monocle", "Monocle", [A("\"Left eye. Raise the eyebrow, do not squint. Squinting is for people who need it.\"")], AUR("monocle")),
         O("\"Just looking.\"", [A("\"Look with your shoulders back. Then it counts.\"")])] }],
-      { repeat: true, hint: "Shop", noEcho: true, time: 3, when: (s) => SHOPS_OPEN(s) && ["breton_shirt", "green_cardigan", "wool_scarf"].some(id => !WEAR_HAS(s, id)) }),
+      { repeat: true, hint: "Shop", noEcho: true, time: 3, when: (s) => SHOPS_OPEN(s) && ["breton_shirt", "green_cardigan", "wool_scarf"].concat(AUR_IDS).some(id => !WEAR_HAS(s, id)) }),
     TOPIC("aurele_laurent", "\"Do you dress anyone from the Academy?\"", [
       A("\"Ms. Laurent buys gloves. She has the best posture on this island, and she knows it, and she is right to know it.\""),
       LEARN("aurele_4", "aurele_like_3"),
@@ -249,6 +259,9 @@ DUEL("aurele", { never: true, no: "\"Sit at a table? Me?\" A long pause. \"No. I
 SMALL("aurele", { card: ["\"A customer left this in a pocket. It belongs to someone who stands straighter. Today, you.\""], coins: ["\"Your change. You hurried. Do not hurry.\""], thing: ["\"Take it. It is the right color for you.\""] });
 }
 
+// Tinkas Hutständer und Haken: dazu jeden Tag drei der verspielten Stücke (ROTA, 94-town-0.js)
+const TNK_IDS = ["dragon_beanie", "cat_beanie", "frog_hat", "toadstool_hat", "beret", "flat_cap", "bunny_ears", "flower_crown",
+  "bag_ladybug_backpack", "bag_teddy_backpack", "bag_kitty_window", "bag_mushroom_satchel", "bag_turtle_shell"], TNK = ROTA(TNK_IDS, 3, 2);
 // ═══════════ Tinka Horvath, Maison Topdeck (freitags in der Arcade) ═══════════
 { const K = say("tinka");
 TALK("tinka", {
@@ -281,8 +294,21 @@ TALK("tinka", {
         WEAR("A pale blue bucket hat. (14 Smug Coins)", 14, "bucket_hat", "Bucket hat", [K("\"A hat for people who've given up, nicely. I respect it. I'd never wear it.\"")]),
         WEAR("A cream tote bag with one red square printed on it. (8 Smug Coins)", 8, "bag_tote_bag", "Tote bag", [K("\"Hand-printed. The square is a statement.\" Pop. \"No, I won't tell you what about. That's how statements work.\"")]),
         WEAR("A pink and teal fanny pack. (11 Smug Coins)", 11, "bag_fanny_pack", "Fanny pack", [K("\"Front. FRONT. If you wear it round the back I'm taking it off you myself.\"")]),
+        WEAR("A green beanie with a crest and two little bat wings. (18 Smug Coins)", 18, "dragon_beanie", "Dragon beanie", [K("\"The wings flap when you run.\" Pop. \"They don't. But they look like they want to, and that's better.\"")], TNK("dragon_beanie")),
+        WEAR("A black beanie with cat ears. (13 Smug Coins)", 13, "cat_beanie", "Cat-ear beanie", [K("\"Pink inside. Like real cats. I checked a real cat. It didn't like it.\"")], TNK("cat_beanie")),
+        WEAR("A green bucket hat with two frog eyes on top. (15 Smug Coins)", 15, "frog_hat", "Frog hat", [K("\"He's called Gerald. Don't rename him, he's sensitive.\"")], TNK("frog_hat")),
+        WEAR("A red toadstool hat with white spots. (14 Smug Coins)", 14, "toadstool_hat", "Toadstool hat", [K("\"Poisonous-looking. In a good way. Like me.\"")], TNK("toadstool_hat")),
+        WEAR("A wine-red beret. (12 Smug Coins)", 12, "beret", "Beret", [K("\"Tilt it. TILT it. Straight berets are a crime in three countries.\"")], TNK("beret")),
+        WEAR("A gray tweed flat cap. (12 Smug Coins)", 12, "flat_cap", "Flat cap", [K("\"Very old man. Very sharp. You'll start haggling over fish.\"")], TNK("flat_cap")),
+        WEAR("White bunny ears on a pink headband. (8 Smug Coins)", 8, "bunny_ears", "Bunny ears", [K("\"Not an ears person. YOU might be. Go and find out.\"")], TNK("bunny_ears")),
+        WEAR("A flower crown. (10 Smug Coins)", 10, "flower_crown", "Flower crown", [K("\"Fabric flowers. Real ones die. These just fade, dramatically, over years.\"")], TNK("flower_crown")),
+        WEAR("A round red ladybug backpack. (17 Smug Coins)", 17, "bag_ladybug_backpack", "Ladybug backpack", [K("\"Seven spots. I counted. Then I added one, because six looked lonely.\"")], TNK("bag_ladybug_backpack")),
+        WEAR("A teddy bear backpack. (18 Smug Coins)", 18, "bag_teddy_backpack", "Teddy backpack", [K("\"He watches your back. Literally. That's his whole job.\"")], TNK("bag_teddy_backpack")),
+        WEAR("A lilac backpack with a cat in a round window. (19 Smug Coins)", 19, "bag_kitty_window", "Cat-window backpack", [K("\"The cat's stitched in. Don't let it out. It's not that kind of bag.\"")], TNK("bag_kitty_window")),
+        WEAR("A little toadstool shoulder bag. (13 Smug Coins)", 13, "bag_mushroom_satchel", "Toadstool satchel", [K("\"Matches the hat. Matching is allowed if it's funny.\"")], TNK("bag_mushroom_satchel")),
+        WEAR("A turtle-shell backpack. (16 Smug Coins)", 16, "bag_turtle_shell", "Turtle-shell backpack", [K("\"Slow and steady wins!\" She is already halfway across the shop. \"Probably!\"")], TNK("bag_turtle_shell")),
         O("\"Nothing today.\"", [K("\"Your head's going to get cold out of spite.\"")])] }],
-      { repeat: true, hint: "Shop", noEcho: true, time: 3, when: (s) => SHOPS_OPEN(s) && s.location !== "arcade" && ["beanie", "bucket_hat", "bag_tote_bag", "bag_fanny_pack"].some(id => !WEAR_HAS(s, id)) }),
+      { repeat: true, hint: "Shop", noEcho: true, time: 3, when: (s) => SHOPS_OPEN(s) && s.location !== "arcade" && ["beanie", "bucket_hat", "bag_tote_bag", "bag_fanny_pack"].concat(TNK_IDS).some(id => !WEAR_HAS(s, id)) }),
     TOPIC("tinka_deck", "\"Do you play?\"", [
       K("\"Safety Pins! Homemade aggro. Cheap Attacks, Glass Swords, Spiky Armor. I attack every turn and I never count what's coming back.\""),
       K("\"Fridays I'm at the arcade. If anyone tells me to slow down, I speed up out of spite.\""),
@@ -342,6 +368,9 @@ const PICKS = (s) => { const free = TRAY.filter(c => !(s.flags || {})["t8_tray_"
 const TRAYBUY = TRAY.map(c => ({ text: c + ". (25 Smug Coins)", when: (s) => PICKS(s).indexOf(c) >= 0 && (s.coins || 0) >= 25, steps: [
   { coins: -25 }, { card: c, rarity: "common" }, { flag: "t8_tray_" + c },
   P("\"Twenty-five. Once. I don't sell the same card twice.\" The card goes into a paper sleeve, the sleeve into your hand.")] }));
+// Kleiderständer und Schale an der Kasse: dazu jeden Tag drei weitere Fundstücke (ROTA, 94-town-0.js)
+const PRP_IDS = ["mortarboard", "fez", "headphones", "aviators", "house_scarf", "blue_bandana", "lucky_card_pendant", "bag_guitar_case",
+  "bag_deck_box", "bag_potion_bandolier"], PRP = ROTA(PRP_IDS, 3, 3);
 TALK("proprietor", {
   meet: [
     N("Behind the grille sits a stooped, bald old man with a white mustache and a jeweler's loupe screwed into one eye. Cloth sleeve protectors, a cardigan with elbow patches, and all the time in the world."),
@@ -364,7 +393,7 @@ TALK("proprietor", {
       P("\"The Academy pays this whole street to keep its first-years amused. Amusement, young man, is a full-time occupation.\" The loupe turns your way. \"When your hunt is over, I'll sell to you. Until then, I am merely charming.\"")]),
     // Kleidung (clothes.js): der Kleiderständer an der Tür und die Schale an der Kasse (Oberteile = unter der Uniformjacke)
     TOPIC("prop_rack", "Look at the clothes rack by the door.", [
-      P("\"Shirts nobody came back for. Hats from the same people. Spectacles from cleverer ones. Bags from people who decided to travel light.\" The loupe takes in your red jacket. \"You'll be wanting things that go under the uniform, I expect. Each one has a story. The stories are free. The shirts are not.\""),
+      P("\"Shirts nobody came back for. Hats from the same people. Spectacles from cleverer ones. Bags from people who decided to travel light. A different few on the rack each day; I rotate my regrets.\" The loupe takes in your red jacket. \"You'll be wanting things that go under the uniform, I expect. Each one has a story. The stories are free. The shirts are not.\""),
       { choice: [
         WEAR("The faded denim shirt. (16 Smug Coins)", 16, "denim_shirt", "Denim shirt", [P("\"A guitarist's, once. He played on my step. I charged him for the noise. He paid in shirt.\"")]),
         WEAR("The cream rollneck. (20 Smug Coins)", 20, "rollneck", "Cream rollneck", [P("\"From a trawlerman who retired to somewhere dry. He left the sou'wester too. He said he never wanted to see weather again.\"")]),
@@ -374,8 +403,18 @@ TALK("proprietor", {
         WEAR("An olive canvas messenger bag on the hook. (14 Smug Coins)", 14, "bag_canvas_messenger", "Canvas messenger bag", [P("\"Army surplus. Which army is between the army and me.\"")]),
         WEAR("A bright orange courier bag. (16 Smug Coins)", 16, "bag_courier_bag", "Courier bag", [P("\"A bicycle courier's. He went inland. There are no hills to speak of inland, he said. He seemed sad about it.\"")]),
         WEAR("A blue backpack with two buckles. (19 Smug Coins)", 19, "bag_backpack", "Blue backpack", [P("\"Two straps. Distributes the weight. Also the blame, if you fall over.\"")]),
+        WEAR("A graduate's mortarboard. (16 Smug Coins)", 16, "mortarboard", "Mortarboard", [P("\"Pawned the week after the ceremony. Education is priceless. The hat was nine coins.\"")], PRP("mortarboard")),
+        WEAR("A red fez with a black tassel. (13 Smug Coins)", 13, "fez", "Fez", [P("\"From a magician. He said he would come back for it. Magicians say a lot of things.\"")], PRP("fez")),
+        WEAR("Red headphones from the tray. (15 Smug Coins)", 15, "headphones", "Headphones", [P("\"No cable. No music. Excellent for not hearing customers. I recommend them.\"")], PRP("headphones")),
+        WEAR("Gold aviator sunglasses from the tray. (14 Smug Coins)", 14, "aviators", "Aviator sunglasses", [P("\"A pilot's. Or a man who wanted to look like a pilot. The price is the same.\"")], PRP("aviators")),
+        WEAR("A long scarf in Academy red and gold. (12 Smug Coins)", 12, "house_scarf", "Striped scarf", [P("\"A graduate left it on my counter. It has waited four years. It may as well wait on you.\"")], PRP("house_scarf")),
+        WEAR("A navy bandana with white dots. (7 Smug Coins)", 7, "blue_bandana", "Blue bandana", [P("\"Cowboys and sailors both wore them. Neither came back for this one.\"")], PRP("blue_bandana")),
+        WEAR("A tiny playing-card pendant on a cord, from the tray. (17 Smug Coins)", 17, "lucky_card_pendant", "Lucky card pendant", [P("\"Its owner said it never lost. Then he pawned it. Draw your own conclusions.\"")], PRP("lucky_card_pendant")),
+        WEAR("A brown leather guitar case. (22 Smug Coins)", 22, "bag_guitar_case", "Guitar case", [P("\"The guitarist's. The shirt's friend. He kept the guitar, which I respect.\"")], PRP("bag_guitar_case")),
+        WEAR("A backpack shaped like a giant deck box. (21 Smug Coins)", 21, "bag_deck_box", "Deck-box backpack", [P("\"Promotional. A card shop on the mainland closed. Everything closes eventually, young man, except this shop.\"")], PRP("bag_deck_box")),
+        WEAR("A leather bandolier with three corked vials. (18 Smug Coins)", 18, "bag_potion_bandolier", "Potion bandolier", [P("\"Do not drink them. I didn't. That is how I'm still here.\"")], PRP("bag_potion_bandolier")),
         O("\"Just browsing.\"", [P("\"Browse with your eyes. The rack is older than you.\"")])] }],
-      { repeat: true, hint: "Shop", noEcho: true, time: 3, when: (s) => SHOPS_OPEN(s) && ["denim_shirt", "rollneck", "souwester", "sunglasses", "party_shades", "bag_canvas_messenger", "bag_courier_bag", "bag_backpack"].some(id => !WEAR_HAS(s, id)) }),
+      { repeat: true, hint: "Shop", noEcho: true, time: 3, when: (s) => SHOPS_OPEN(s) && ["denim_shirt", "rollneck", "souwester", "sunglasses", "party_shades", "bag_canvas_messenger", "bag_courier_bag", "bag_backpack"].concat(PRP_IDS).some(id => !WEAR_HAS(s, id)) }),
     TOPIC("prop_name", "\"Go on. What's your real name?\"", [
       P("\"People have offered me money for a guess. I don't take guesses.\" He sets the watch down. \"Questions about names are the only thing in this shop that isn't for sale.\""),
       LEARN("proprietor_dislike_2"), DOWN("proprietor", "Pressed him for his name")]),

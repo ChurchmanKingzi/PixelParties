@@ -19,7 +19,7 @@
 (function (world, scene) {
 const T = STORY.town8, R = STORY.reward, MK = STORY.markt || {}, FD = STORY.food || {};
 const { F, NF, ME, O, UP, DOWN, TOPIC, TALK, GIFT, CARDS, DUEL, SMALL, BUY, HAS, GET, TAKE, AFFD, DOW, MON, TUE, WED, THU, FRI, SAT, SUN,
-  H, AND, OR, NOT, WDAYS, D2, SHOPS_OPEN, SHUT, SC } = T;
+  H, AND, OR, NOT, WDAYS, D2, SHOPS_OPEN, SHUT, SC, WEAR, WEAR_HAS, ROTA } = T;
 const say = (id) => (text, o) => Object.assign({ say: id, text }, o || {});
 const N = (text, o) => Object.assign({ text }, o || {});
 const V = (s, k) => ((s && s.vars) || {})[k];
@@ -65,6 +65,10 @@ const goodsToday = (s) => { const k = WEEK(s) * 2 + (DOW(s) === SAT ? 1 : 0); re
 const MATS = [["Brass Scrap", 12], ["Silver Wire", 20]];
 const ODD_LINE = ["\"Odds and ends, my friend! A box of mysteries that isn't a box of cards!\"", "\"Something for everyone, and nothing for anyone in particular!\""];
 
+// Kiste mit Verkleidungen aus einer Theaterauflösung (Kleidung, clothes.js; Spielgestalter 7.12.2026): je Markttag vier Stücke
+const DRESS_IDS = ["wizard_hat", "crown", "halo", "viking_helmet", "tricorne", "propeller_cap", "chef_hat", "fake_mustache", "eye_patch",
+  "heart_shades", "flower_lei", "bag_jetpack", "bag_dragon_wings"];
+const DRS = ROTA(DRESS_IDS, 4, 4, (s) => WEEK(s) * 2 + (DOW(s) === SAT ? 1 : 0));
 TALK("merrick", {
   meet: [
     N("Under a red awning on the Market Square, a barrel-chested man in a red waistcoat stands behind a stack of sealed cardboard boxes. He has a brass speaking trumpet on a cord round his neck, and he is not using it, and you can still hear him from the far side of the square."),
@@ -104,6 +108,24 @@ TALK("merrick", {
           { when: (s) => (s.coins || 0) >= p })),
         O("\"Nothing today.\"", [Mk("\"Nothing today! Something next time! The crate is bottomless, my friend, it just looks like it has a bottom.\"")])] }],
       { repeat: true, noEcho: true, hint: "Shop", time: 2, when: (s) => SHOPS_OPEN(s) && AT_STALL(s) }),
+    TOPIC("mk_dress", "Look in the crate marked THEATER.", [
+      Mk("\"The Old Pier Players closed down! Forty years of costumes, my friend, and a man has to put them somewhere. Every market day I dig out a few more. Try anything on! Mirror's the shop window!\""),
+      { choice: [
+        WEAR("A blue wizard hat with gold stars. (16 Smug Coins)", 16, "wizard_hat", "Wizard hat", [Mk("\"From a school play! The wizard forgot his lines and made up a spell. Best night they ever had!\"")], DRS("wizard_hat")),
+        WEAR("A gold pantomime crown. (24 Smug Coins)", 24, "crown", "Gold crown", [Mk("\"Long live the king! Of the stall! Of this exact square foot!\"")], DRS("crown")),
+        WEAR("A tinsel halo on a hidden wire. (20 Smug Coins)", 20, "halo", "Halo", [Mk("\"From a nativity play. You look innocent, my friend. Suspiciously innocent.\"")], DRS("halo")),
+        WEAR("A horned Viking helmet. (22 Smug Coins)", 22, "viking_helmet", "Viking helmet", [Mk("\"Tin! Light as a pie dish! Real Vikings had no horns, my friend, which is why nobody remembers them.\"")], DRS("viking_helmet")),
+        WEAR("A black pirate tricorne with gold trim. (18 Smug Coins)", 18, "tricorne", "Tricorne", [Mk("\"Arr! That's free with the hat. Every arr is free.\"")], DRS("tricorne")),
+        WEAR("A rainbow propeller cap. (11 Smug Coins)", 11, "propeller_cap", "Propeller cap", [Mk("\"Hold it up to the wind! There! Spinning! Now you're an aviator, my friend!\"")], DRS("propeller_cap")),
+        WEAR("A tall white chef's hat. (12 Smug Coins)", 12, "chef_hat", "Chef's hat", [Mk("\"From a pantomime about soup. Don't ask. It was three hours long.\"")], DRS("chef_hat")),
+        WEAR("A stick-on handlebar mustache. (6 Smug Coins)", 6, "fake_mustache", "Fake mustache", [Mk("\"Distinguished! Disguised! Both at once! The glue lasts a week, my friend, don't sneeze.\"")], DRS("fake_mustache")),
+        WEAR("A black eye patch. (7 Smug Coins)", 7, "eye_patch", "Eye patch", [Mk("\"Right eye! Always the right! The left is for spotting bargains.\"")], DRS("eye_patch")),
+        WEAR("Heart-shaped red sunglasses. (9 Smug Coins)", 9, "heart_shades", "Heart shades", [Mk("\"Everything's lovely through those! Even me! Especially me!\"")], DRS("heart_shades")),
+        WEAR("A garland of paper flowers. (8 Smug Coins)", 8, "flower_lei", "Flower garland", [Mk("\"For luck, or summer, whichever comes first!\"")], DRS("flower_lei")),
+        WEAR("A silver jetpack with painted flames. (30 Smug Coins)", 30, "bag_jetpack", "Jetpack", [Mk("\"From a play about the moon! It doesn't fly. I tried. Off the stall. Once.\"")], DRS("bag_jetpack")),
+        WEAR("A little pack with leathery dragon wings. (26 Smug Coins)", 26, "bag_dragon_wings", "Dragon-wing pack", [Mk("\"The dragon in their last show! Only the wings survived. The rest of the dragon was two people, and they went home.\"")], DRS("bag_dragon_wings")),
+        O("\"Nothing today.\"", [Mk("\"Nothing today! Next market day, more! The Players had a LOT of plays, my friend!\"")])] }],
+      { repeat: true, noEcho: true, hint: "Shop", time: 2, when: (s) => SHOPS_OPEN(s) && AT_STALL(s) && DRESS_IDS.some(id => !WEAR_HAS(s, id)) }),
     SHUT("mk_shut", "Ask to buy a box.", [
       Mk("\"Can't, my friend! Can't! The Academy pays me to shout, not to sell, until the big hunt is done. So I shout.\" He shouts something about the weather, for practice. \"After the hunt! Boxes, crates, wonders! Twenty-five coins!\"")]),
     TOPIC("mk_where", "\"Where do the boxes come from?\"", [

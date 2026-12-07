@@ -312,12 +312,20 @@ const SHOPS_OPEN = F("town_shops_open");
 // Kleidung kaufen (clothes.js): WEAR(text, preis, id, name, steps) als Antwortoption — nur solange Rowan das Stück nicht hat und genug
 // Smug Coins dabei sind. Gibt das Stück über STORY.clothes.give (fehlt clothes.js, wird es in s.vars.clothes_owed vorgemerkt).
 const WEAR_HAS = (s, id) => !!(s.clothes && s.clothes.own && s.clothes.own[id] != null) || ((s.vars || {}).clothes_owed || []).indexOf(id) >= 0;
-const WEAR = (text, price, id, name, steps) => O(text, [{ coins: -price },
+// show(s): zusätzliche Bedingung, z. B. ROTA (Tagesauswahl eines Ladens)
+const WEAR = (text, price, id, name, steps, show) => O(text, [{ coins: -price },
   { run: (s) => { const C = STORY.clothes; if (C && C.give) C.give(id, s); else { const L = (s.vars.clothes_owed = s.vars.clothes_owed || []); if (L.indexOf(id) < 0) L.push(id); } } },
-  ...(steps || []), { text: "(" + name + ". It is in your Pockets, under Clothes.)" }], { when: (s) => !WEAR_HAS(s, id) && (s.coins || 0) >= price });
+  ...(steps || []), { text: "(" + name + ". It is in your Pockets, under Clothes.)" }], { when: (s) => !WEAR_HAS(s, id) && (s.coins || 0) >= price && (!show || show(s)) });
+// Tagesauswahl (Spielgestalter 7.12.2026, viele neue Stücke): von den Stücken in ids, die Rowan noch nicht hat, liegen jeden Tag n
+// andere aus (fester Wechsel nach Tag und Laden). ROTA(ids, n, salt, dayOf) → (id) → show(s); dayOf(s) zählt die Tage (Standard s.day).
+const ROTA = (ids, n, salt, dayOf) => (id) => (s) => {
+  const free = ids.filter(i => !WEAR_HAS(s, i)), k = free.indexOf(id); if (k < 0) return false; if (free.length <= n) return true;
+  const d = dayOf ? dayOf(s) : (s.day || 1), start = ((d * 5 + (salt || 0)) % free.length + free.length) % free.length;
+  return (k - start + free.length) % free.length < n;
+};
 const SHUT = (key, text, steps) => TOPIC(key, text, steps, { repeat: true, when: (s) => !SHOPS_OPEN(s), hint: "Shop", noEcho: true, time: 1 });
 const SC = (n) => WORDS(n) + " Smug Coin" + (n === 1 ? "" : "s");
-Object.assign(T, { OUTSIDE, ON, F, NF, ME, AFFD, HAS, GET, TAKE, O, UP, DOWN, TOPIC, TALK, GIFT, CARDS, DUEL, SMALL, BUY, SC, PUT, SHOPS_OPEN, SHUT, WEAR, WEAR_HAS });
+Object.assign(T, { OUTSIDE, ON, F, NF, ME, AFFD, HAS, GET, TAKE, O, UP, DOWN, TOPIC, TALK, GIFT, CARDS, DUEL, SMALL, BUY, SC, PUT, SHOPS_OPEN, SHUT, WEAR, WEAR_HAS, ROTA });
 
 })(defineWorld, defineScene);
 </script>

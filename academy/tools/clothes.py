@@ -22,6 +22,11 @@ Taschen (Spielgestalter 7.12.2026): Die Grundfiguren sind ohne Rowans Umhängeta
 Layer bag_default im Slot bag (über Jacke und Oberteil, unter Frisur, Hals, Augen und Kopf), die weiteren Taschen bag_<id> zeichnet
 academy/tools/bags.py. body + tee_solo/academy_jacket + bag_default + hair_default ergibt im Stand pixelgenau das Original (geprüft).
 
+Weitere Stücke (Spielgestalter 7.12.2026, „einen Haufen davon“): Hüte in academy/tools/hats.py, Halsstücke und Gesichts-Accessoires
+in academy/tools/accessories.py (Zeichenraster wie die Hüte; Umhänge wie Stola und Boa zeichnet render_drape), Taschen in bags.py.
+Hüte mit Teilen neben dem Kopf (Flügel, Hörner) blenden Haar nur unter der eigentlichen Mütze aus, Stücke auf dem Haar (Blumenkranz,
+Kopfhörer, Heiligenschein) gar nicht: index.json › clip (clip_lows), die Laufzeit liest es (clothes.js, hatLow).
+
 Ansichten (Reihenfolge wie im Charset): 0 S, 1 SE, 2 E, 3 NE, 4 N, 5 NW, 6 W, 7 SW. Jede Ansicht ist eigens erzeugt.
 
 Schuluniform: Ab der Ausgabe trägt Rowan IMMER die rote Competitive-Play-Jacke (Zeile academy_jacket, ohne Hemd/Krawatte).
@@ -237,8 +242,9 @@ def neck_info(f):
 NECK = [neck_info(f) for f in range(N)]
 # Enden je Ansicht: (Versatz zur Halsmitte, Breite-1); von hinten keine
 TAIL = {0: (1, 1), 1: (2, 1), 2: (2, 0), 3: None, 4: None, 5: None, 6: (-3, 0), 7: (-2, 1)}
-def neckwear(style, ramp, accent, outline):
-    return {'slot': 'neck', 'style': style, 'ramp': ramp, 'acc': accent, 'o': outline}
+def neckwear(style, ramp, accent, outline, stripe=None):
+    """stripe: zweite Rampe für Ringel (Schal der Academy-Häuser): quer über die Enden, längs über das Band"""
+    return {'slot': 'neck', 'style': style, 'ramp': ramp, 'acc': accent, 'o': outline, 'stripe': stripe}
 ITEMS['wilf_neckerchief'] = neckwear('kerchief', RAMP('#4a0c14', '#7a1820', '#a82828', '#d03c34', '#ec6a50'), P('#f4f0e4'), P('#2a0a10'))
 ITEMS['aurele_scarf'] = neckwear('silk', RAMP('#0a2a30', '#14484c', '#1f6f6a', '#2f968a', '#6ccab4'), RAMP('#8a5a14', '#d0a030', '#f6dc78'), P('#08181c'))
 ITEMS['wool_scarf'] = neckwear('wool', RAMP('#4a1410', '#7a2a1a', '#a84426', '#cc6434', '#e8925a'), RAMP('#b0987a', '#e2d2b4', '#f6eedc'), P('#2a0c08'))
@@ -266,7 +272,7 @@ def render_neck(it, f):
             if st == 'silk' and abs(u - 0.4) < 0.25 and i == 0: t += 1.2    # Seidenglanz
             if st == 'wool' and (x + y) % 2 == 0: t -= 0.4                   # Wolle: feine Struktur
             if i == len(rows) - 1 and not (l0 < x < h0): t -= 0.6            # Ecken der untersten Lage: Rundung
-            put(x, y, tone(Rm, t, x, y))
+            put(x, y, tone(it['stripe'] if it.get('stripe') and (x // 2) % 2 == 0 else Rm, t, x, y))
         if min(ext) < l0: put(l0 - 1, y, O)
         if max(ext) > h0: put(h0 + 1, y, O)
     yb = rows[-1] + 1                                                        # unter dem Band: Umriss bzw. Enden
@@ -295,7 +301,7 @@ def render_neck(it, f):
                 for k in range(wd):
                     tt = 2.8 - 1.2 * (wd - 1 - k) / max(1, wd - 1) * (1 if wd > 1 else 0) - 0.15 * i - (0.9 if (y + k) % 3 == 0 and st == 'wool' else 0)
                     if st == 'silk' and i == 1 and k == wd - 1: tt += 1.0
-                    c = tone(Rm, tt, x0 + k, y)
+                    c = tone(it['stripe'] if it.get('stripe') and (i // 2) % 2 == 1 else Rm, tt, x0 + k, y)
                     if i == ln - 1: c = tone(A, 1.6 - (wd - 1 - k) * 0.8, x0 + k, y)     # Saum in der Zweitfarbe
                     put(x0 + k, y, c)
                 if (x0 - 1, y) not in out: put(x0 - 1, y, O)
@@ -306,6 +312,99 @@ def render_neck(it, f):
                 put(x0 + (0 if wd == 1 else 1), fy + 1, A[0]) if wd > 1 else None
             else:
                 for k in range(wd): put(x0 + k, fy, O)
+    return out
+
+# Umhänge (Spielgestalter 7.12.2026: „eine richtige Stola“): breit über beide Schultern, vorn zwei lange Enden; dazu Federboa,
+# Halskrause und Blumenkette. drape(stil, rampe, zweitfarbe, umriss); Enden je Ansicht (Spalte, Breite) für 0/1/2, 7/6 gespiegelt.
+DRAPE_TAILS = {0: [(4, 3), (11, 3)], 1: [(6, 2), (12, 2)], 2: [(10, 2)]}
+BOA_TAILS = {0: [(5, 1), (12, 1)], 1: [(6, 1), (13, 1)], 2: [(11, 1)]}
+def drape(style, ramp, accent, outline, length=7):
+    return {'slot': 'neck', 'drape': style, 'ramp': ramp, 'acc': accent, 'o': outline, 'len': length}
+def drape_tails(f, tab=DRAPE_TAILS):
+    if f in tab: return tab[f]
+    if f in (6, 7): return [(FW - x - w, w) for x, w in tab[{6: 2, 7: 1}[f]]]
+    return []
+def front_x(f, l0, h0, cx):
+    return {0: cx, 1: cx + 1, 7: cx - 1, 2: h0 - 1, 6: l0 + 1}.get(f)
+def render_drape(it, f):
+    st, Rm, A, O = it['drape'], it['ramp'], it['acc'], it['o']
+    row, cx = NECK[f]
+    out = {}
+    def put(x, y, c):
+        if 0 <= x < FW and -HEAD <= y < FH: out[(x, y)] = c
+    def on_fig(x, y): return (cls(base, f, x, y) or cls(jack, f, x, y)) and cls(base, f, x, y) not in HAIR
+    if st == 'lei':                                                           # Blumenkette: Blüten (2×2) auf einem Bogen
+        ext = [x for x in range(FW) if on_fig(x, 12)]
+        l0, h0 = min(ext), max(ext); fx = front_x(f, l0, h0, cx)
+        petals = [RAMP('#a83a6a', '#e87a9a', '#fcc4d4'), RAMP('#c4501a', '#f08a34', '#fcc47a'), RAMP('#b9bfcc', '#f8f8f4', '#ffffff')]
+        for i, x in enumerate(range(l0, h0, 2)):
+            if fx is None: y = 12
+            else:
+                w = max(1.0, (h0 - l0) / 2)
+                y = 12 + int(round(3 * max(0.0, 1 - ((x + 0.5 - fx) / w) ** 2))) if f in (0, 1, 7) else 12 + int(round(3 * (x - l0) / max(1, h0 - l0) if f == 2 else 3 * (h0 - x) / max(1, h0 - l0)))
+            pr = petals[i % 3]
+            hi, md, lo = pr[-1], pr[len(pr) // 2], pr[0]
+            put(x, y, hi if len(pr) > 2 else md); put(x + 1, y, hi); put(x, y + 1, md); put(x + 1, y + 1, A[0] if (i + f) % 2 else lo)
+        return out
+    rows = {'ruff': (11, 12, 13), 'boa': (12, 13)}.get(st, (12, 13, 14))
+    for i, y in enumerate(rows):
+        ext = [x for x in range(FW) if on_fig(x, y)]
+        if st == 'ruff':                                                      # Halskrause: rund um den Hals, gefältelt
+            ext = [x for x in range(FW) if on_fig(x, y) or abs(x + 0.5 - cx) <= 5]
+            ext = [x for x in ext if abs(x + 0.5 - cx) <= 5.5]
+        if st == 'boa':                                                       # Boa: um den Hals, nicht über die Schultern
+            ext = [x for x in ext if abs(x + 0.5 - cx) <= 4.0 + i]
+        if not ext: continue
+        l0, h0 = min(ext), max(ext); w = max(1.0, (h0 - l0) / 2); mid = (l0 + h0) / 2
+        for x in range(l0, h0 + 1):
+            u = (x - mid) / w
+            if st == 'ruff':
+                t = 3.4 + 0.6 * u - 0.3 * i + (-0.7 if (x + i) % 2 else 0.4)
+            elif st == 'boa':
+                t = 2.6 + 0.8 * u - 0.4 * i + (0.7 if h32(x, y, f, 1) % 3 == 0 else -0.3 if h32(x, y, f, 2) % 3 == 0 else 0)
+            else:
+                t = 2.6 + 0.9 * u - 0.5 * i
+                if st == 'stole' and i == 0 and abs(u - 0.45) < 0.2: t += 1.0       # Samtglanz
+            c = tone(Rm, t, x, y)
+            if st == 'ermine' and i == 1 and (x + f) % 4 == 1 and l0 < x < h0: c = A[0]   # Hermelin: schwarze Schwänzchen
+            put(x, y, c)
+        if f in (3, 4, 5) and st != 'ruff':                                   # von hinten auch über dem Nacken
+            for x in range(l0, h0 + 1):
+                if cls(base, f, x, rows[0] - 1) in SKIN: put(x, rows[0] - 1, tone(Rm, 1.8 + 0.6 * (x - mid) / w, x, rows[0] - 1))
+    if st == 'boa':                                                           # Federn: flauschiger Rand oben und unten
+        for (x, y) in list(out):
+            for dy in (-1, 1):
+                q = (x, y + dy)
+                if q not in out and h32(x, y, f, dy) % 3 == 0: put(x, y + dy, tone(Rm, 2.0 + (h32(x, f) % 3) * 0.5, x, y + dy))
+    yb = rows[-1] + 1
+    tails = [] if st == 'ruff' else drape_tails(f, BOA_TAILS if st == 'boa' else DRAPE_TAILS)
+    ln = it['len']
+    for x0, wd in tails:
+        for i in range(ln):
+            y = yb + i
+            for k in range(wd):
+                tt = 2.7 + 0.9 * (k - (wd - 1) / 2) / max(1, wd - 1) - 0.12 * i
+                c = tone(Rm, tt, x0 + k, y)
+                if st == 'ermine' and i % 3 == 1 and k == (i // 3) % wd: c = A[0]
+                if st == 'stole' and i == ln - 1: c = tone(A, 1.5 + k * 0.5, x0 + k, y)   # Goldborte
+                if st == 'boa' and h32(x0 + k, y, f) % 4 == 0: c = tone(Rm, 3.4, x0 + k, y)
+                put(x0 + k, y, c)
+            if st == 'boa':                                                   # Federn ragen seitlich heraus
+                if h32(x0, y, f, 7) % 2: put(x0 - 1, y, tone(Rm, 1.8, x0 - 1, y))
+                if h32(x0 + wd, y, f, 8) % 2: put(x0 + wd, y, tone(Rm, 2.6, x0 + wd, y))
+        fy = yb + ln
+        if st == 'stole':                                                     # Fransen
+            for k in range(wd): put(x0 + k, fy, A[1] if (k + f) % 2 == 0 else O)
+    # Umriss rund um das Ganze, aber nicht über Haut oben (Hals, Kinn)
+    body = dict(out)
+    for (x, y) in body:
+        for dx, dy in ((1, 0), (-1, 0), (0, 1)):
+            q = (x + dx, y + dy)
+            if q in out or not (0 <= q[0] < FW): continue
+            if st == 'boa' and q[1] < yb + ln: continue                       # Federn: Umriss nur unten an den Enden
+            if cls(base, f, q[0], q[1]) in SKIN | EYES and q[1] < 16: continue
+            if st != 'ruff' and q[1] < FH and not (cls(base, f, q[0], q[1]) or cls(jack, f, q[0], q[1])) and dy == 0 and q[1] < yb: continue
+            put(q[0], q[1], O)
     return out
 
 # ══════════ Brillen ══════════
@@ -344,8 +443,11 @@ def render_face(it, f):
 # y0: Zeile der ersten Rasterzeile (Spielgestalter 7.12.2026: Hüte sitzen auf dem Kopf, nicht auf dem Haar). Rowans Schädel beginnt
 # bei y = 2 (Umriss), die Locken bei y = 0, die Brauen liegen bei y = 7; ein Mützenrand gehört etwa auf y = 4–5. Haar über dem Hut
 # blendet die Laufzeit aus (je Spalte bis zum untersten Hutpixel; clothes.js, compose).
-def hat(art, regions, outline, y0):
-    return {'slot': 'head', 'art': art, 'reg': regions, 'o': outline, 'y0': y0}
+def hat(art, regions, outline, y0, noclip='', onhair=False, slot='head'):
+    """noclip: Flächen, die das Haar darunter NICHT ausblenden (Flügel, Hörner, Propeller …); onhair: das ganze Stück liegt auf
+    dem Haar (Blumenkranz, Haarreif, Kopfhörer, Heiligenschein) und blendet nichts aus. outline None: kein Umriss.
+    slot: dieselbe Zeichenweise dient auch für Hals (Fliege, Anhänger) und Gesicht (Brillen, Augenklappe, Bart)."""
+    return {'slot': slot, 'art': art, 'reg': regions, 'o': outline, 'y0': y0, 'noclip': noclip, 'onhair': onhair}
 def shade_region(pix, spec):
     out = {}
     if 'fix' in spec:
@@ -372,29 +474,35 @@ def shade_region(pix, spec):
         elif tex == 'knit': t += -0.6 if (x + y // 2) % 2 else 0.15
         out[(x, y)] = tone(R, t, x, y)
     return out
-def render_head(it, f):
+def render_head(it, f, clip=None):
+    """clip: Menge, in die die Pixel kommen, die Haar ausblenden (Laufzeit: index.json › clip)"""
     art = it['art']
     if isinstance(art, dict):
-        mir = f in (5, 6, 7)
-        rows = art[{5: 3, 6: 2, 7: 1}[f]] if mir else art[f]
-        if mir: rows = [r[::-1] for r in rows]
+        if f in art: rows = art[f]                                           # eigene Zeichnung dieser Ansicht
+        elif f in (5, 6, 7): rows = [r[::-1] for r in art[{5: 3, 6: 2, 7: 1}[f]]]   # sonst gespiegelt
+        else: rows = []
     else:
         rows = art
     top = it['y0']
-    assert top >= -HEAD + 1, 'Hut ragt über den Platz über dem Kopf hinaus'
+    assert not rows or top >= -HEAD + 1, 'Hut ragt über den Platz über dem Kopf hinaus'
     reg = {}
     for i, r in enumerate(rows):
+        assert len(r) == FW, (r, len(r))
         for x, ch in enumerate(r):
             if ch != '.': reg.setdefault(ch, []).append((x, top + i))
     out = {}
-    for ch, pix in reg.items(): out.update(shade_region(pix, it['reg'][ch]))
-    for (x, y) in list(out):
-        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            q = (x + dx, y + dy)
-            if q not in out and 0 <= q[0] < FW and q[1] >= -HEAD: out[q] = it['o']
-    # Umriss nicht über das Gesicht: unter der Krempe nur über Haar oder Luft
-    for (x, y), c in list(out.items()):
-        if c == it['o'] and 0 <= y < FH and cls(base, f, x, y) in SKIN | EYES: del out[(x, y)]
+    for ch, pix in reg.items():
+        out.update(shade_region(pix, it['reg'][ch]))
+        if clip is not None and not it.get('onhair') and ch not in it.get('noclip', ''): clip.update(pix)
+    if it['o'] is not None:
+        body = dict(out)
+        for (x, y) in body:
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                q = (x + dx, y + dy)
+                if q not in out and 0 <= q[0] < FW and q[1] >= -HEAD: out[q] = it['o']
+        # Umriss nicht über das Gesicht: unter der Krempe nur über Haar oder Luft
+        for (x, y), c in list(out.items()):
+            if (x, y) not in body and 0 <= y < FH and cls(base, f, x, y) in SKIN | EYES: del out[(x, y)]
     return out
 
 BEANIE = ['........PP........',
@@ -524,6 +632,14 @@ ITEMS['harbor_cup_cap'] = hat(CAP, {'T': {'ramp': RAMP('#8c93a6', '#b9bfcc', '#d
                                     'G': {'ramp': RAMP('#7a5a1c', '#b0842a', '#dcb040', '#f6dc78'), 'base': 2.4, 'amp': 1.4, 'kind': 'flat'},
                                     'V': {'ramp': RAMP('#0a0a12', '#1c2030', '#3a4258', '#8a96b4'), 'base': 1.2, 'amp': 1.4, 'kind': 'band'}}, P('#0c0a14'), -1)
 
+# weitere Kopfbedeckungen (Spielgestalter 7.12.2026): academy/tools/hats.py
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import hats as HATS
+HATS.define(ITEMS, hat, RAMP, P)
+# weitere Halsstücke und Gesichts-Accessoires: academy/tools/accessories.py
+import accessories as ACC
+ACC.define(ITEMS, hat, drape, neckwear, glasses, RAMP, P)
+
 # ══════════ Frisuren ══════════
 # Modelle und Zeichnung in academy/tools/hair.py (3D um Kopf und Körper, alle Ansichten aus einem Modell)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -538,7 +654,7 @@ def render_hair(it, f):
 # Zeichnung in academy/tools/bags.py (bag_default = Rowans Ledertasche aus dem Original); Einpassen je Lauf-Frame in layer()
 import bags as BAGS
 for _id in BAGS.STYLES: ITEMS['bag_' + _id] = {'slot': 'bag', 'bag': _id}
-RENDER = {'top': render_under, 'neck': render_neck, 'face': render_face, 'head': render_head, 'hair': render_hair}
+RENDER = {'top': render_under, 'neck': lambda it, f: (render_drape if 'drape' in it else render_neck)(it, f), 'face': render_face, 'head': render_head, 'hair': render_hair}
 ORDER = [k for k in ITEMS if ITEMS[k]['slot'] != 'base' and k != 'hair_default']
 
 def body():
@@ -586,7 +702,7 @@ def layer(id_):
         if id_ in ('tee_solo', 'academy_jacket', 'hair_default'):
             pix, dy = {'tee_solo': render_tee_solo, 'academy_jacket': render_jacket, 'hair_default': render_hair_default}[id_](k), 0
         else:
-            if d not in stand: stand[d] = RENDER[it['slot']](it, d)
+            if d not in stand: stand[d] = (render_head if 'art' in it else RENDER[it['slot']])(it, d)
             pix, dy = stand[d], BOB[ph]
         for (x, y), c in pix.items():
             if dy and any(cls(im, k, x, y + dy) in SKIN and cls(im, d, x, y) not in SKIN for im in (base, jack)): continue   # schwingende Hand liegt vorn
@@ -594,6 +710,24 @@ def layer(id_):
             assert 0 <= x < FW and 0 <= yy < OH, (id_, k, x, y)
             im.putpixel((d * FW + x, ph * OH + yy), c)
     return im
+
+def clip_lows(id_):
+    """Haar-Ausblendung eines Huts mit Teilen, die NICHT ausblenden (noclip/onhair): je Laufphase und Spalte das unterste Pixel
+    der ausblendenden Flächen (-1: nichts); [] = blendet gar nichts aus. None: wie das Bild selbst (Laufzeit rechnet es aus)."""
+    it = ITEMS[id_]
+    if it.get('slot') != 'head' or 'art' not in it or not (it.get('noclip') or it.get('onhair')): return None
+    if it.get('onhair'): return []
+    low = [-1] * (FW * N * PH)
+    for d in range(N):
+        cl = set(); render_head(it, d, cl)
+        for ph in range(PH):
+            for (x, y) in cl:
+                i = ph * FW * N + d * FW + x; low[i] = max(low[i], y + BOB[ph] + HEAD)
+    return low
+
+def clip_text(low):
+    """kompakt für index.json: je Laufphase eine Zeichenkette, Zeichen chr(48 + Zeile + 1) ('0' = nichts)"""
+    return [''.join(chr(49 + v) for v in low[ph * FW * N:(ph + 1) * FW * N]) for ph in range(PH)] if low else []
 
 def write_index(gen=None):
     """index.json aus dem Ordner: jedes <id>.png in der richtigen Größe ist ein Layer (auch von Hand gezeichnete)"""
@@ -614,6 +748,7 @@ def write_index(gen=None):
             'phases': ['stand', 'left foot forward', 'right foot forward'],
             'directions': ['S', 'SE', 'E', 'NE', 'N', 'NW', 'W', 'SW'], 'slots': ['hair', 'top', 'bag', 'neck', 'face', 'head'],
             'base': BASE, 'layers': ids, 'gen': sorted(gen),
+            'clip': {i: clip_text(clip_lows(i)) for i in sorted(ITEMS) if clip_lows(i) is not None},
             'hairColors': HAIR_COLORS.table(),
             'note': 'Ein Layer je Datei <id>.png: 8 Ansichten (S SE E NE N NW W SW) à frameWidth×frameHeight nebeneinander, darunter '
                     'die Laufphasen (Zeile 0 Stand, 1 linker Fuß vor, 2 rechter Fuß vor; Oberkörper dort 1 px tiefer), die Figur '
@@ -625,7 +760,10 @@ def write_index(gen=None):
                     'academy/tools/clothes.py (nicht von Hand ändern); von Hand gezeichnete Layer einfach dazulegen und '
                     '"python3 academy/tools/clothes.py --index" laufen lassen. Name, Slot und Text stehen im Katalog CAT in clothes.js. '
                     'hairColors (academy/tools/hair_colors.py): je Palettenfarbe sechs Palettenfarben; die Laufzeit färbt Frisur und '
-                    'Brauen (body) um, Ton i von source wird ramps[Farbe][i].'}
+                    'Brauen (body) um, Ton i von source wird ramps[Farbe][i]. '
+                    'clip: Hüte, die Haar nur teilweise ausblenden (Flügel, Hörner) oder gar nicht (auf dem Haar: []): je Laufphase '
+                    'eine Zeichenkette aus 8 × frameWidth Zeichen, je Spalte chr(48 + unterste ausblendende Zeile + 1) (\'0\': nichts); ohne Eintrag blendet '
+                    'die Laufzeit je Spalte bis zum untersten Pixel des Huts aus.'}
     with open(IDX, 'w', encoding='utf-8') as fh:
         json.dump(meta, fh, ensure_ascii=False, indent=1); fh.write('\n')
     return ids
@@ -642,16 +780,18 @@ def compose(layers_im, ids, uniform=True):
     hats = [i for i in ids if ITEMS[i]['slot'] == 'head']
     for id_ in layers:
         L = layers_im[id_]
-        if hats and ITEMS.get(id_, {}).get('slot') == 'hair': L = under_hat(L, layers_im[hats[0]])
+        if hats and ITEMS.get(id_, {}).get('slot') == 'hair': L = under_hat(L, layers_im[hats[0]], clip_lows(hats[0]))
         im.alpha_composite(L)
     return im
 
-def under_hat(hair_im, hat_im):
-    """Haar unter dem Hut: je Spalte und Laufphase verschwindet alles Haar bis zum untersten Hutpixel (wie clothes.js)"""
+def under_hat(hair_im, hat_im, lows=None):
+    """Haar unter dem Hut: je Spalte und Laufphase verschwindet alles Haar bis zum untersten Hutpixel (wie clothes.js);
+    lows (clip_lows) statt des Bildes, wo Teile des Huts das Haar nicht verdecken"""
     out = hair_im.copy(); a = hat_im.getchannel('A').load(); o = out.load()
     for ph in range(PH):
         for x in range(FW * N):
-            low = max((y for y in range(OH) if a[x, ph * OH + y]), default=-1)
+            if lows is not None: low = lows[ph * FW * N + x] if lows else -1
+            else: low = max((y for y in range(OH) if a[x, ph * OH + y]), default=-1)
             for y in range(low + 1): o[x, ph * OH + y] = (0, 0, 0, 0)
     return out
 

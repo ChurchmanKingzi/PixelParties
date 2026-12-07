@@ -103,6 +103,51 @@
     beanie: { slot: 'head', name: 'Red beanie', text: 'Knitted by Tinka, with a white bobble. Loud enough to find you in a crowd.', from: 'On Tinka\'s hat stands at Maison Topdeck.', shop: true },
     bucket_hat: { slot: 'head', name: 'Bucket hat', text: 'Pale blue, floppy, made for sun on the water. Tinka calls it "a hat for people who have given up, nicely".', from: 'On Tinka\'s hat stands at Maison Topdeck.', shop: true },
     souwester: { slot: 'head', name: 'Sou\'wester', text: 'A fisherman\'s rain hat, long at the back so the rain runs off your collar, not down it.', from: 'On the clothes rack at Second Draw Pawn & Loan.', shop: true },
+    // Spielgestalter 7.12.2026: ein Haufen weiterer Hüte, Halsstücke, Brillen und Taschen (academy/tools/hats.py, accessories.py, bags.py)
+    dragon_beanie: { slot: 'head', name: 'Dragon beanie', text: 'Green knit with an orange crest and two little bat wings that flap when you run. Tinka says they do not. They do.', from: 'On Tinka\'s hat stands at Maison Topdeck.', shop: true },
+    cat_beanie: { slot: 'head', name: 'Cat-ear beanie', text: 'Black knit with two pointed ears, pink on the inside. You keep catching yourself listening with them.', from: 'On Tinka\'s hat stands at Maison Topdeck.', shop: true },
+    frog_hat: { slot: 'head', name: 'Frog hat', text: 'A green bucket hat with two goggling eyes on top. It watches the sky so you do not have to.', from: 'On Tinka\'s hat stands at Maison Topdeck.', shop: true },
+    toadstool_hat: { slot: 'head', name: 'Toadstool hat', text: 'Red with white spots, like the mushrooms in a picture book that you are told never to eat.', from: 'On Tinka\'s hat stands at Maison Topdeck.', shop: true },
+    beret: { slot: 'head', name: 'Beret', text: 'Wine red, worn at an angle. You feel an urge to say "Mm, yes" while looking at paintings.', from: 'On Tinka\'s hat stands at Maison Topdeck.', shop: true },
+    flat_cap: { slot: 'head', name: 'Flat cap', text: 'Gray herringbone tweed with a short peak. The hat of men who know the price of everything at the market.', from: 'On Tinka\'s hat stands at Maison Topdeck.', shop: true },
+    bunny_ears: { slot: 'head', name: 'Bunny ears', text: 'White ears on a pink headband. Tinka made them for a party and then decided she was "not an ears person".', from: 'On Tinka\'s hat stands at Maison Topdeck.', shop: true },
+    flower_crown: { slot: 'head', name: 'Flower crown', text: 'A ring of leaves with pink, yellow and blue flowers woven in. It sits on your hair, not under it.', from: 'On Tinka\'s hat stands at Maison Topdeck.', shop: true },
+    top_hat: { slot: 'head', name: 'Top hat', text: 'Black silk, a red band, tall enough to hide a rabbit or a spare deck. Aurèle brushed it before he handed it over.', from: 'On the rail at Maison Topdeck.', shop: true },
+    mortarboard: { slot: 'head', name: 'Mortarboard', text: 'A graduate\'s square cap with a gold tassel. Pawned, says the Proprietor, by somebody who graduated and then needed the bus fare.', from: 'On the clothes rack at Second Draw Pawn & Loan.', shop: true },
+    fez: { slot: 'head', name: 'Fez', text: 'Red felt, flat on top, with a black tassel that swings when you turn. Fezzes are cool. Everybody says so eventually.', from: 'On the clothes rack at Second Draw Pawn & Loan.', shop: true },
+    headphones: { slot: 'head', name: 'Headphones', text: 'Big red ear cups on a black band. The cable was cut long ago. They still make everything quieter, which is the point.', from: 'In the tray by the till at Second Draw Pawn & Loan.', shop: true },
+    wizard_hat: { slot: 'head', name: 'Wizard hat', text: 'Midnight blue, gold stars, a tip that will not stand up straight however you fold it. From a school play, says Merrick.', from: 'In Merrick\'s crate of fancy dress, on market days.', shop: true },
+    crown: { slot: 'head', name: 'Gold crown', text: 'Gold paint, glass rubies, one glass sapphire. From a pantomime king, and it still thinks it rules.', from: 'In Merrick\'s crate of fancy dress, on market days.', shop: true },
+    halo: { slot: 'head', name: 'Halo', text: 'A ring of gold tinsel on a wire you cannot see. It floats over your head and makes everyone trust you a little more than they should.', from: 'In Merrick\'s crate of fancy dress, on market days.', shop: true },
+    viking_helmet: { slot: 'head', name: 'Viking helmet', text: 'Tin dome, rivets, two horns. Real Vikings never wore horns, says Merrick. This one is not a real Viking.', from: 'In Merrick\'s crate of fancy dress, on market days.', shop: true },
+    tricorne: { slot: 'head', name: 'Tricorne', text: 'A black three-cornered pirate hat with a gold edge. You have started saying "arr" under your breath.', from: 'In Merrick\'s crate of fancy dress, on market days.', shop: true },
+    propeller_cap: { slot: 'head', name: 'Propeller cap', text: 'Four bright panels and a little propeller on top that spins in a sea breeze. No lift so far.', from: 'In Merrick\'s crate of fancy dress, on market days.', shop: true },
+    chef_hat: { slot: 'head', name: 'Chef\'s hat', text: 'Tall, white and pleated. Bram looked at it for a long time and then said nothing, which from a baker is a lot.', from: 'In Merrick\'s crate of fancy dress, on market days.', shop: true },
+    velvet_stole: { slot: 'neck', name: 'Velvet stole', text: 'Deep purple velvet over both shoulders, the ends finished in gold braid and fringe. Aurèle draped it on you himself and then stepped back to look for a full minute.', from: 'On the rail at Maison Topdeck.', shop: true },
+    ermine_stole: { slot: 'neck', name: 'Ermine stole', text: 'White with little black tips, worn by kings in old paintings. This one is rabbit fur and a felt-tip pen, says Aurèle. Do not tell anyone.', from: 'On the rail at Maison Topdeck.', shop: true },
+    feather_boa: { slot: 'neck', name: 'Feather boa', text: 'Long, pink and shedding. You will be finding feathers in your Pockets for a year.', from: 'On the rail at Maison Topdeck.', shop: true },
+    ruff_collar: { slot: 'neck', name: 'Ruff collar', text: 'A white pleated collar like the ones in portraits of serious men. It makes looking down at your cards a project.', from: 'On the rail at Maison Topdeck.', shop: true },
+    bow_tie: { slot: 'neck', name: 'Red bow tie', text: 'Proper silk, tied by hand. Aurèle will not sell you a clip-on. He will not even say the word.', from: 'On the rail at Maison Topdeck.', shop: true },
+    house_scarf: { slot: 'neck', name: 'Striped scarf', text: 'Long, in Academy red and gold stripes. A graduate left it on the Proprietor\'s counter and never came back for it.', from: 'On the clothes rack at Second Draw Pawn & Loan.', shop: true },
+    blue_bandana: { slot: 'neck', name: 'Blue bandana', text: 'Navy cotton with white dots, knotted at the neck. Half cowboy, half sailor, all yours.', from: 'On the clothes rack at Second Draw Pawn & Loan.', shop: true },
+    lucky_card_pendant: { slot: 'neck', name: 'Lucky card pendant', text: 'A tiny playing card with a red heart, on a leather cord. Whoever wore it before you swore it never lost a game. The Proprietor does not swear to anything.', from: 'In the tray by the till at Second Draw Pawn & Loan.', shop: true },
+    flower_lei: { slot: 'neck', name: 'Flower garland', text: 'A string of pink, orange and white paper flowers that hangs down your chest. Merrick says it is "for luck, or summer, whichever comes first".', from: 'In Merrick\'s crate of fancy dress, on market days.', shop: true },
+    aviators: { slot: 'face', name: 'Aviator sunglasses', text: 'Gold frames, mirrored teal lenses. You can see yourself in them, which is a lot to see.', from: 'In the tray by the till at Second Draw Pawn & Loan.', shop: true },
+    round_glasses: { slot: 'face', name: 'Round glasses', text: 'Thin gold wire, perfectly round lenses with no prescription. You look like you have read every rulebook twice.', from: 'On the rail at Maison Topdeck.', shop: true },
+    monocle: { slot: 'face', name: 'Monocle', text: 'One lens on a gold chain, worn on the left eye. Aurèle says it is for reading the small print on Spell cards. Nobody believes him.', from: 'On the rail at Maison Topdeck.', shop: true },
+    eye_patch: { slot: 'face', name: 'Eye patch', text: 'Black, over your right eye. Merrick swears it came off a real pirate. The pirate, he says, was fine.', from: 'In Merrick\'s crate of fancy dress, on market days.', shop: true },
+    heart_shades: { slot: 'face', name: 'Heart shades', text: 'Two little red hearts on a frame. Everything looks a bit more romantic and a bit less in focus.', from: 'In Merrick\'s crate of fancy dress, on market days.', shop: true },
+    fake_mustache: { slot: 'face', name: 'Fake mustache', text: 'A twirled handlebar mustache that sticks on. Nobody is fooled. Everybody is delighted.', from: 'In Merrick\'s crate of fancy dress, on market days.', shop: true },
+    bag_ladybug_backpack: { slot: 'bag', name: 'Ladybug backpack', text: 'A round red backpack with black spots and a little black head. Small children wave at you now.', from: 'On the hook by Tinka\'s counter at Maison Topdeck.', shop: true },
+    bag_teddy_backpack: { slot: 'bag', name: 'Teddy backpack', text: 'A brown bear rides on your back and looks at everyone behind you. Its ears peek over your shoulders.', from: 'On the hook by Tinka\'s counter at Maison Topdeck.', shop: true },
+    bag_kitty_window: { slot: 'bag', name: 'Cat-window backpack', text: 'A lilac backpack with a round window, and in the window a stitched orange cat looking out. It has opinions about the weather.', from: 'On the hook by Tinka\'s counter at Maison Topdeck.', shop: true },
+    bag_mushroom_satchel: { slot: 'bag', name: 'Toadstool satchel', text: 'A little shoulder bag shaped like a red toadstool, cream stalk and all. Room for one deck and some moss.', from: 'On the hook by Tinka\'s counter at Maison Topdeck.', shop: true },
+    bag_turtle_shell: { slot: 'bag', name: 'Turtle-shell backpack', text: 'Green and domed, with yellow seams between the plates. Slow and steady wins, Tinka says, and then she runs off.', from: 'On the hook by Tinka\'s counter at Maison Topdeck.', shop: true },
+    bag_guitar_case: { slot: 'bag', name: 'Guitar case', text: 'A brown leather case on a strap, the neck sticking up over your shoulder. There is no guitar in it. There is room for forty decks.', from: 'On the clothes rack at Second Draw Pawn & Loan.', shop: true },
+    bag_deck_box: { slot: 'bag', name: 'Deck-box backpack', text: 'Shaped like a giant deck box, navy with a gold pattern like the back of a card. It holds actual deck boxes, which is very confusing.', from: 'On the clothes rack at Second Draw Pawn & Loan.', shop: true },
+    bag_potion_bandolier: { slot: 'bag', name: 'Potion bandolier', text: 'A leather strap across your chest with three corked vials, red, blue and green. Colored water, says the Proprietor. Probably.', from: 'On the clothes rack at Second Draw Pawn & Loan.', shop: true },
+    bag_jetpack: { slot: 'bag', name: 'Jetpack', text: 'Two silver tanks with red caps and little painted flames. From a play about the moon. It does not fly. You have checked twice.', from: 'In Merrick\'s crate of fancy dress, on market days.', shop: true },
+    bag_dragon_wings: { slot: 'bag', name: 'Dragon-wing pack', text: 'A small purple pack with two leathery wings that stick out behind your shoulders. You walk into doorframes a lot now.', from: 'In Merrick\'s crate of fancy dress, on market days.', shop: true },
   };
   // umbenannte Stücke (vor der Uniform-Regel waren es Jacken): alte Spielstände und Vormerkungen
   const OLD = { denim_jacket: 'denim_shirt', oilskin_coat: 'rollneck' };
@@ -203,8 +248,15 @@
   // Haar unter dem Hut (Spielgestalter 7.12.2026: Hüte sitzen auf dem Kopf, nicht auf dem Haar): je Spalte und Laufphase
   // verschwindet alles Haar bis zum untersten Pixel des Huts; seitlich und unter der Krempe bleibt es stehen
   const lows = new Map(), clips = new Map();
+  // Hüte mit Flügeln, Hörnern o. Ä. (nur ein Teil blendet aus) und Stücke auf dem Haar (blenden nichts aus) bringen ihre
+  // Spalten in index.json › clip mit: je Laufphase eine Zeichenkette, Zeichen chr(48 + unterste Zeile + 1), '0' = nichts
   function hatLow(hat) {
     if (lows.has(hat)) return lows.get(hat);
+    const cl = meta.clip && meta.clip[hat];
+    if (cl) {
+      const low = cl.length ? Int16Array.from(cl.join(''), (ch) => ch.charCodeAt(0) - 49) : null;
+      lows.set(hat, low); return low;
+    }
     const im = layer(hat); if (!im) return null;
     const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
     const g = c.getContext('2d'); g.drawImage(im, 0, 0);

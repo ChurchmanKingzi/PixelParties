@@ -163,6 +163,103 @@ def fanny(d):
         x0, y0, rows = _FANNY_AT[d]; _grid(x0, y0, rows, 'over', out)
     return out
 
+# ══ Rucksäcke mit Gesicht (Spielgestalter 7.12.2026: „ein Rucksack in Form eines Marienkäfers usw.“) ══
+# make_pack(rücken 9 breit, schräg 7 breit, seitlich 5 breit, extra): Sack hinter dem Rücken wie backpack, Riemen vorn;
+# extra: Ansicht → [(x0, y0, Raster, mode)] (Ohren, Flügel, Gitarrenhals … die hinter der Figur hervorschauen)
+def _mir(rows): return [r[::-1] for r in rows]
+def make_pack(back, b34, side, extra=None, y0=13, straps=True):
+    def fn(d):
+        out = {}
+        if d == 4: _grid(4, y0, back, 'over', out)
+        elif d == 3: _grid(4, y0, b34, 'over', out)
+        elif d == 5: _grid(7, y0, b34, 'over', out)
+        elif d == 2: _grid(2, y0, side, 'behind', out)
+        elif d == 6: _grid(11, y0, _mir(side), 'behind', out)
+        elif d == 1: _grid(1, y0, side, 'behind', out)
+        elif d == 7: _grid(12, y0, _mir(side), 'behind', out)
+        for x0, yy, rows, mode in (extra or {}).get(d, []): _grid(x0, yy, rows, mode, out)
+        if straps:
+            for p in _PACK_STRAPS.get(d, []):
+                out[p] = ('x' if p in _PACK_BUCKLE.get(d, ()) else 's', 'over')
+        return out
+    return fn
+
+# Marienkäfer: roter Panzer mit schwarzen Punkten und Mittelnaht, schwarzer Kopf
+ladybug = make_pack(['..ooooo..', '.oyyyyyo.', 'ollmzmmdo', 'olxmzmxdo', 'ollmzmmdo', 'oxlmzmmxo', 'ollxzxmdo', '.olmzmdo.', '..ooooo..'],
+                    ['.ooooo.', 'oyyyyyo', 'olmzmdo', 'oxmzmxo', 'olmzmdo', 'olxzmdo', 'olmzxdo', '.olzdo.', '..ooo..'],
+                    ['.ooo.', 'oyyyo', 'ollmo', 'olxmo', 'ollmo', 'olmxo', 'ollmo', '.olo.', '..o..'])
+# Teddybär: Gesicht auf dem Rücken, die Ohren schauen vorn über die Schultern
+_EAR_L, _EAR_R = ['.oo', 'oyo', 'ooo'], ['oo.', 'oyo', 'ooo']
+teddy = make_pack(['oo.....oo', 'oyooooooyo'[:9], 'ommmmmmmo', 'olxmmmxdo', 'olmyyymdo', 'ollyxymdo', 'ollmyymdo', '.olmmmdo.', '..ooooo..'],
+                  ['oo...oo', 'oyoooyo', 'olxmxdo', 'olyyydo', 'olyxydo', 'ollmmdo', 'ollmmdo', '.olmdo.', '..ooo..'],
+                  ['.oo..', 'oyoo.', 'ollmo', 'ollmo', 'ollmo', 'ollmo', 'ollmo', '.olo.', '..o..'],
+                  extra={0: [(1, 10, _EAR_L, 'behind'), (14, 10, _EAR_R, 'behind')], 1: [(2, 10, _EAR_L, 'behind'), (15, 10, _EAR_R, 'behind')],
+                         7: [(0, 10, _EAR_L, 'behind'), (13, 10, _EAR_R, 'behind')]}, y0=12)
+# Drachenflügel: kleiner Lederranzen, zwei Fledermausflügel, die von vorn hinter den Schultern hervorschauen
+_WING = ['x.....', 'xx....', 'xwx...', 'xwwxx.', 'xvwwwx', '.xvvwx', '..x.vx', '.....x']
+_WINGS = [(0, 9, _WING, 'behind'), (12, 9, _mir(_WING), 'behind')]
+dragon_wings = make_pack(['.........', '.........', '..ooooo..', '.olmmmdo.', '.olyyydo.', '.olmmmdo.', '.olmmmdo.', '..ooooo..', '.........'],
+                         ['.......', '.......', '.ooooo.', 'olmmmdo', 'olyyydo', 'olmmmdo', '.ooooo.', '.......', '.......'],
+                         ['.....', '.....', '.ooo.', 'olmdo', 'olmdo', 'olmdo', '.ooo.', '.....', '.....'],
+                         extra={0: _WINGS, 1: _WINGS, 7: _WINGS, 2: [(0, 9, _WING, 'behind')], 6: [(12, 9, _mir(_WING), 'behind')],
+                                3: [(0, 9, _WING, 'over'), (12, 9, _mir(_WING), 'over')], 4: [(0, 9, _WING, 'over'), (12, 9, _mir(_WING), 'over')],
+                                5: [(0, 9, _WING, 'over'), (12, 9, _mir(_WING), 'over')]})
+# Schildkrötenpanzer: grün, mit hellen Nähten zwischen den Schilden
+turtle = make_pack(['..ooooo..', '.olmxmdo.', 'olxmmmxdo', 'oxmmxmmxo', 'olxmmmxdo', 'oxmmxmmxo', 'olxmmmxdo', '.oxmxmxo.', '..ooooo..'],
+                   ['.ooooo.', 'olmxmdo', 'oxmmmxo', 'olmxmdo', 'oxmmmxo', 'olmxmdo', 'oxmmmxo', '.oxmxo.', '..ooo..'],
+                   ['.ooo.', 'olmdo', 'oxmxo', 'olmdo', 'oxmxo', 'olmdo', 'oxmxo', '.oxo.', '..o..'])
+# Gitarrenkoffer: schräg auf dem Rücken, der Hals ragt über die Schulter (vorn links, hinten rechts im Bild)
+_GUITAR = ['..........oo.', '.........ommo', '........ommo.', '.......ommo..', '......ommo...', '.....ommo....', '...ooommo....',
+           '..ommmmmo....', '.ommmmmmmo...', 'ommmxmmmmo...', 'ommmmmmmmo...', 'ommmmmmmo....', '.ommmmmmo....', '.ommmmmo.....', '..ooooo......']
+def guitar_case(d):
+    out = {}
+    if d in (3, 4, 5): _grid({3: 2, 4: 3, 5: 4}[d], 7, _GUITAR, 'over', out)
+    elif d in (0, 1, 7): _grid({0: 1, 1: 2, 7: 0}[d], 6, ['.oo', 'omo', 'omo', 'omo', '.omo', '..omo', '...om'][:5], 'behind', out)
+    elif d == 2: _grid(1, 6, ['.oo.', 'ommo', '.omo', '.omo', '.omo', '.omo', 'ommmo', 'ommmo', 'ommmo', 'ommmo', 'ommmo', 'ommmo', 'ommmo', '.ooo.'], 'behind', out)
+    elif d == 6: _grid(12, 6, _mir(['.oo.', 'ommo', '.omo', '.omo', '.omo', '.omo', 'ommmo', 'ommmo', 'ommmo', 'ommmo', 'ommmo', 'ommmo', 'ommmo', '.ooo.']), 'behind', out)
+    for p in _PACK_STRAPS.get(d, [])[len(_PACK_STRAPS.get(d, [])) // 2:] if d in (0, 1, 7) else _PACK_STRAPS.get(d, []):
+        out[p] = ('s', 'over')
+    return out
+# Deckbox: ein riesiges Kartendeck-Etui mit Kartenrücken-Muster
+deck_box = make_pack(['ooooooooo', 'oyyyyyyyo', 'olmmmmmdo', 'olmmxmmdo', 'olmxmxmdo', 'olmmxmmdo', 'olmmmmmdo', 'oyyyyyyyo', 'ooooooooo'],
+                     ['ooooooo', 'oyyyyyo', 'olmmmdo', 'olmxmdo', 'olxmxdo', 'olmxmdo', 'olmmmdo', 'oyyyyyo', 'ooooooo'],
+                     ['ooooo', 'oyyyo', 'olmdo', 'olmdo', 'olmdo', 'olmdo', 'olmdo', 'oyyyo', 'ooooo'])
+# Raketenrucksack: zwei Tanks mit roten Kappen, unten kleine Flammen
+_JET = ['.ooo..ooo.', 'orrroorrro', 'olmdoolmdo', 'olmdoolmdo', 'obbbbbbbbo', 'olmdoolmdo', 'olmdoolmdo', 'olmdoolmdo', '.ooo..ooo.', '.oxo..oxo.', '..f....f..']
+def jetpack(d):
+    out = {}
+    if d in (3, 4, 5): _grid({3: 3, 4: 4, 5: 5}[d], 11, _JET, 'over', out)
+    side = ['.ooo.', 'orrro', 'olmdo', 'olmdo', 'obbbo', 'olmdo', 'olmdo', 'olmdo', '.ooo.', '.oxo.', '..f..']
+    if d in (1, 2): _grid({1: 1, 2: 2}[d], 11, side, 'behind', out)
+    if d in (6, 7): _grid({6: 11, 7: 12}[d], 11, _mir(side), 'behind', out)
+    for p in _PACK_STRAPS.get(d, []): out[p] = ('x' if p in _PACK_BUCKLE.get(d, ()) else 's', 'over')
+    return out
+# Katzenfenster-Rucksack: rundes Bullauge, darin schaut eine Katze heraus
+kitty = make_pack(['..ooooo..', '.olmmmdo.', 'olgkgkgdo', 'olkkkkkdo', 'olkekekdo', 'olkkpkkdo', 'olgkkkgdo', '.olmmmdo.', '..ooooo..'],
+                  ['.ooooo.', 'olmmmdo', 'okgkgko', 'okkkkko', 'okekeko', 'okkpkko', '.ooooo.', '.......', '.......'],
+                  ['.ooo.', 'olmdo', 'olmdo', 'olmdo', 'olmdo', 'olmdo', 'olmdo', '.olo.', '..o..'])
+
+# ══ Umhängetaschen-Varianten ══
+def mushroom(d):
+    """Fliegenpilz-Tasche: roter Hut mit weißen Tupfen, cremefarbener Stiel"""
+    def rows_of(d, rows):
+        w = len(rows[0])
+        if w == 6: return ['.oooo.', 'oxmmxo', 'ommlmo', 'oooooo', '.oyyo.', '.oyyo.', '.oooo.']
+        if d == 7: return ['.oo', 'oxm', 'oml', 'ooo', '.oy', '.oy', '.oo']
+        return ['oo.', 'mxo', 'lmo', 'ooo', 'yo.', 'yo.', 'oo.']
+    return satchel(d, rows_of)
+def bandolier(d):
+    """Trankgurt: Rowans Riemen quer über die Brust, daran drei Phiolen (rot, blau, grün) mit Korken, ohne Tasche"""
+    out = {}
+    path = STRAP_PATH[d]
+    for (x, y) in path: out[(x, y)] = ('s' if (x + y) % 3 else 't', 'over')
+    if d in (0, 1, 2, 6, 7) and path:
+        spots = [p for p in path if 13 <= p[1] <= 18]
+        for k, (x, y) in enumerate(spots[::2][:3]):
+            ch = 'xyz'[k]
+            _grid(x, y, ['c', ch, ch], 'over', out)
+    return out
+
 # Taschen: Zeichnung und Farben (o, d, m, l, x, y, s Riemen, t Riemen hell); None = Rowans Originalfarben
 STYLES = {
     'default': (default, {'o': '#553220', 'm': '#80502c', 'l': '#ad7a44', 'x': '#f2c23e', 's': '#553220', 't': '#80502c'}, True),
@@ -171,6 +268,16 @@ STYLES = {
     'tote_bag': (tote, {'o': '#7a6a4e', 'm': '#cbbd9c', 'l': '#ece2c8', 'x': '#c42a3a', 's': '#7a6a4e', 't': '#b0a07c'}, False),
     'backpack': (backpack, {'o': '#1a1a3a', 'd': '#2a3a7a', 'm': '#3456a8', 'l': '#4f7ad0', 'x': '#e8c33c', 's': '#1a1a2e'}, False),
     'deck_pouch': (pouch, {'o': '#3e2210', 'm': '#a8743e', 'l': '#d0a060', 'x': '#f0e8d0'}, False),
+    'ladybug_backpack': (ladybug, {'o': '#2a0408', 'd': '#8a1420', 'm': '#c42a30', 'l': '#e85a4a', 'x': '#0a0a12', 'y': '#1c1c2c', 'z': '#4a0810', 's': '#1a1a2e'}, False),
+    'teddy_backpack': (teddy, {'o': '#2a1608', 'd': '#5a3418', 'm': '#8a5a2c', 'l': '#b48048', 'x': '#0a0a12', 'y': '#e2c49a', 's': '#3a2410'}, False),
+    'dragon_wings': (dragon_wings, {'o': '#140a1c', 'd': '#2c1a3a', 'm': '#4a2c58', 'l': '#6a4478', 'y': '#d0a020', 'x': '#2c1a3a', 'w': '#c07ab0', 'v': '#8a4a8a', 's': '#140a1c'}, False),
+    'turtle_shell': (turtle, {'o': '#0c240e', 'd': '#1c4a1c', 'm': '#2e6e2a', 'l': '#4e9a3a', 'x': '#c4b46a', 's': '#3a2a14'}, False),
+    'guitar_case': (guitar_case, {'o': '#2a1608', 'm': '#7a4a24', 'x': '#f0c83c', 's': '#3a2410'}, False),
+    'deck_box': (deck_box, {'o': '#0a0a24', 'd': '#141c48', 'm': '#22306e', 'l': '#34489a', 'x': '#dcb040', 'y': '#b0842a', 's': '#141420'}, False),
+    'jetpack': (jetpack, {'o': '#1a1c28', 'd': '#5a6070', 'm': '#8c93a6', 'l': '#c4cad6', 'r': '#c42a30', 'b': '#2a2c3a', 'x': '#24243a', 'f': '#f08a34', 's': '#1a1a2e'}, False),
+    'kitty_window': (kitty, {'o': '#2a1a3a', 'd': '#5a4a8a', 'm': '#8a78c0', 'l': '#b4a4e0', 'g': '#9ad0e8', 'k': '#f08a34', 'e': '#14301c', 'p': '#f0a0b8', 's': '#2a1a3a', 'x': '#f0c83c'}, False),
+    'mushroom_satchel': (mushroom, {'o': '#3a0a10', 'm': '#c42a30', 'l': '#e85a4a', 'x': '#f8f8f4', 'y': '#e8d8b4', 's': '#5a3c24', 't': '#8a6440'}, False),
+    'potion_bandolier': (bandolier, {'s': '#5a3418', 't': '#8a5a2c', 'c': '#c4a070', 'x': '#d02a3a', 'y': '#3a7ad0', 'z': '#4ab43a'}, False),
     'fanny_pack': (fanny, {'o': '#3a0c2a', 'd': '#9a2a5a', 'm': '#c83c6c', 'l': '#f06c9a', 'x': '#2ac0c0', 's': '#a8306a', 't': '#6e1a44'}, False),
 }
 
