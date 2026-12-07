@@ -16,14 +16,18 @@
 //   den Rücken), unter Schal, Brille und Hut. Standard sind Rowans Locken (hair_default, immer im Besitz); eine Frisur lässt sich
 //   wechseln, aber nicht ablegen. Die übrigen (hair_<id>) zeichnet academy/tools/hair.py; geschnitten werden sie bei Sal. Ein neues Kleidungsstück braucht
 //   einen Eintrag in tools/clothes.py (Zeichnung/Farben) UND hier im Katalog CAT (Name, Text, Herkunft).
+// Haarfarbe (Spielgestalter 7.12.2026): frei wählbar in der Garderobe (Standardfarben oder Farbrad). Jede Wahl ist eine Farbe der
+//   256-Farben-Palette; index.json › hairColors (academy/tools/hair_colors.py) hält zu jeder einen Verlauf aus sechs Palettenfarben.
+//   compose() färbt damit die Frisur und die Brauen (body) um: Ton i von hairColors.source wird ramps[Farbe][i]. Ohne Wahl: Rowans Braun.
 // Spielstand: S.clothes = { own: { id: Tag }, wear: { hair, top, neck, face, head }, nu: { id: 1 } (noch nicht angesehen), jk: 1 (Jacke
-//   übernommen) }. Alte ids (denim_jacket, oilskin_coat, wear.top = academy_jacket) setzt st() um.
+//   übernommen), hc: '#rrggbb' (Haarfarbe, fehlt = natürlich) }. Alte ids (denim_jacket, oilskin_coat, wear.top = academy_jacket) setzt st() um.
 // API (STORY.clothes = window.PPClothes):
 //   give(id, s?) → true, wenn neu (Belohnungen: STORY.reward.give([{ clothes: id, name }]) in 95-rewards.js ruft das auf)
 //   has(id), wear(id), off(slot), worn(slot), name(id), CAT, SLOTS
 //   sheet() → Leinwand des Charsets mit der aktuellen Kleidung (ppDirs = 8, ppFW = 18, ppRows = 3 Laufphasen; für CMAP.setHero),
 //     null solange nicht geladen
 //   frame(dir, scale, ids?) → eine Ansicht als Leinwand (Avatar im Profil, Duell-Bild, Vorschau), key() → ändert sich mit dem Aussehen
+//   dye(hex | null) → Haarfarbe setzen (null = natürlich), hairColor() → gewählte Farbe oder null
 // Vormerkungen aus der Zeit vor dem System (s.vars.clothes_owed) und die Jacken-Ausgabe übernimmt sync() beim Neuzeichnen.
 (function () {
   'use strict';
@@ -123,6 +127,15 @@
     if (CAT[id].slot === 'uniform') return false;
     c.wear[CAT[id].slot] = id; delete c.nu[id]; changed(); try { save(); } catch (e) {} return true;
   }
+  // Haarfarbe: nur Farben mit Verlauf in index.json (sonst natürlich)
+  const hairColor = () => { const c = st(), h = c && c.hc; return h && meta && meta.hairColors && meta.hairColors.ramps[h] ? h : null; };
+  function dye(hex) {
+    const c = st(); if (!c) return false;
+    if (hex && !(meta && meta.hairColors && meta.hairColors.ramps[hex])) return false;
+    if ((c.hc || null) === (hex || null)) return false;
+    if (hex) c.hc = hex; else delete c.hc;
+    cache.clear(); changed(); try { save(); } catch (e) {} return true;
+  }
   function off(slot) { const c = st(); if (!c || slot === 'top' || KEEP[slot]) return false; delete c.wear[slot]; changed(); try { save(); } catch (e) {} return true; }
   // Vormerkungen übernehmen; ab der Jackenausgabe gehören Jacke und Hemd dazu (die Jacke bleibt dann immer an)
   const jacketIssued = (s) => !!(s && (s.flags.jacket_issued || (s.scenesDone && s.scenesDone.quad_jacket)));
@@ -154,15 +167,32 @@
   // Zusammensetzen: body (Glatze), Grundfigur (graues T-Shirt bzw. Jacke + Darunter), Frisur (lange Haare fallen über den Rücken),
   // dann Hals, Augen, Kopf; der Platz über dem Kopf
   // (headroom) bleibt nur, wenn etwas hineinragt. Fehlt ein Layer noch, entsteht das Bild ohne ihn (wird nach dem Laden ersetzt).
-  const cache = new Map();
+  const cache = new Map(), dyes = new Map();
+  // Layer in der Haarfarbe: Frisur und body (dort sind nur die Brauen in einem Haarton); Rowans Töne → Verlauf der Farbe
+  function dyed(id, hc) {
+    const im = layer(id); if (!im || !hc) return im;
+    const k = id + '|' + hc; if (dyes.has(k)) return dyes.get(k);
+    const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+    const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(im, 0, 0);
+    const num = (h) => parseInt(h.slice(1), 16), map = new Map(), hcs = meta.hairColors, to = hcs.ramps[hc];
+    hcs.source.forEach((h, i) => map.set(num(h), num(to[i])));
+    const d = g.getImageData(0, 0, c.width, c.height), a = d.data;
+    for (let i = 0; i < a.length; i += 4) {
+      if (!a[i + 3]) continue; const v = map.get((a[i] << 16) | (a[i + 1] << 8) | a[i + 2]); if (v == null) continue;
+      a[i] = v >> 16; a[i + 1] = (v >> 8) & 255; a[i + 2] = v & 255;
+    }
+    g.putImageData(d, 0, 0);
+    dyes.set(k, c); if (dyes.size > 24) dyes.delete(dyes.keys().next().value);
+    return c;
+  }
   function compose(ids) {
-    const key = ids.join(','); if (cache.has(key)) return cache.get(key);
+    const hc = hairColor(), key = ids.join(',') + (hc ? '|' + hc : ''); if (cache.has(key)) return cache.get(key);
     const fw = meta.frameWidth, fh = meta.frameHeight, rows = meta.rows || 1, c = document.createElement('canvas'); c.width = fw * 8; c.height = fh * rows;
     const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
     const jk = ids.includes('academy_jacket');
     const of = (sl) => ids.find(id => CAT[id] && CAT[id].slot === sl);
     const order = ['body', jk ? 'academy_jacket' : 'tee_solo', jk && of('top'), of('hair') || KEEP.hair, of('neck'), of('face'), of('head')].filter(Boolean);
-    for (const id of order) { const im = layer(id); if (im) g.drawImage(im, 0, 0); }
+    for (const id of order) { const im = hc && (id === 'body' || (CAT[id] && CAT[id].slot === 'hair')) ? dyed(id, hc) : layer(id); if (im) g.drawImage(im, 0, 0); }
     // freie Zeilen über dem Kopf: in allen Laufphasen gleich viel abschneiden (sonst springt die Figur beim Gehen)
     let top = meta.headroom;
     for (let r = 0; r < rows; r++) {
@@ -188,9 +218,9 @@
     if (scale === 1) c.ppNative = true;
     return c;
   }
-  const key = () => (isReady() ? 'c' : 'x') + ver + ':' + outfit().join(',');
+  const key = () => (isReady() ? 'c' : 'x') + ver + ':' + outfit().join(',') + ':' + (hairColor() || '');
 
-  const API = { CAT, SLOTS, give, has, wear, off, worn, outfit, uniform, sync, sheet, frame, key, name: (id) => (CAT[id] || {}).name || id, get ready() { return isReady(); } };
+  const API = { CAT, SLOTS, give, has, wear, off, worn, outfit, uniform, sync, sheet, frame, key, dye, hairColor, name: (id) => (CAT[id] || {}).name || id, get ready() { return isReady(); } };
   window.PPClothes = STORY.clothes = API;
 
   // ── Pockets › Clothes: die Garderobe ──
@@ -216,11 +246,68 @@
           + '<canvas data-cl-icon="' + id + '" width="36" height="72"></canvas>' + (mine && c.nu[id] ? '<i class="cl-new">NEW</i>' : '') + '</button>';
       }
       h += '</div>';
+      if (sl === 'hair') h += dyeHtml();
     }
     const x = pick && CAT[pick];
     if (x) h += '<div class="pk-det cl-det"><div><b>' + esc(has(pick) ? x.name : '???') + '</b>' + (worn(x.slot) === pick ? ' <span class="note">(wearing)</span>' : x.slot === 'top' && !uni && has(pick) ? ' <span class="note">(goes under the Academy jacket)</span>' : '') + '<br>'
       + esc(has(pick) ? x.text : 'Not yet yours. ' + (x.from || '')) + '</div></div>';
     return h + '</div></div>';
+  }
+  // ── Haarfarbe: Standardfarben und ein Farbrad aus Palettenfarben (Farbton rundum, Sättigung nach außen, Helligkeit in Stufen) ──
+  const LIGHT = [18, 32, 46, 60, 74, 88];                  // Helligkeitsstufen (CIE-L*) des Rads
+  const WR = 8, WC = 6;                                     // Rad: Radius in Zellen, Zellgröße in px
+  let lt = 2;
+  const labOf = (() => {
+    const lin = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }, m = new Map();
+    return (h) => {
+      if (m.has(h)) return m.get(h);
+      const r = lin(parseInt(h.slice(1, 3), 16)), g = lin(parseInt(h.slice(3, 5), 16)), b = lin(parseInt(h.slice(5, 7), 16));
+      const f = (t) => t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116;
+      const x = f((0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047), y = f(0.2126 * r + 0.7152 * g + 0.0722 * b), z = f((0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883);
+      const v = [116 * y - 16, 500 * (x - y), 200 * (y - z)]; m.set(h, v); return v;
+    };
+  })();
+  // Zelle (i, j) des Rads → nächste Palettenfarbe zu Farbton, Sättigung und Helligkeitsstufe (null außerhalb)
+  const wheelCache = new Map();
+  function wheel(l) {
+    if (wheelCache.has(l)) return wheelCache.get(l);
+    const pal = Object.keys(meta.hairColors.ramps).map(h => [h, labOf(h)]), n = 2 * WR + 1, cells = [];
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      const u = (i - WR) / WR, v = (j - WR) / WR, r = Math.hypot(u, v); if (r > 1.04) { cells.push(null); continue; }
+      const hu = Math.atan2(v, u), C = r * 80, L = LIGHT[l], A = C * Math.cos(hu), B = C * Math.sin(hu);
+      let best = null, bd = 1e9;
+      for (const [h, q] of pal) { const d = (q[0] - L) * (q[0] - L) * 1.4 + (q[1] - A) * (q[1] - A) + (q[2] - B) * (q[2] - B); if (d < bd) { bd = d; best = h; } }
+      cells.push(best);
+    }
+    wheelCache.set(l, cells); return cells;
+  }
+  function dyeHtml() {
+    if (!meta || !meta.hairColors) return '';
+    const hc = hairColor(), P = meta.hairColors;
+    let h = '<div class="hh">HAIR COLOR</div><div class="note">Dye your hair any color you like: pick a classic shade, or choose your own on the wheel. Natural brings back your own brown.</div><div class="cl-dye">';
+    for (const p of P.presets) {
+      const sw = p.base ? P.ramps[p.base] : P.source;
+      h += '<button class="cl-sw' + ((p.base || null) === hc ? ' on' : '') + '" data-cl-dye="' + (p.base || '') + '" title="' + esc(p.name) + '">'
+        + '<i style="background:' + sw[4] + '"></i><i style="background:' + sw[3] + '"></i><i style="background:' + sw[2] + '"></i></button>';
+    }
+    h += '</div><div class="cl-wheel"><canvas data-cl-wheel="1" width="' + (2 * WR + 1) * WC + '" height="' + (2 * WR + 1) * WC + '" title="Pick a color"></canvas><div class="cl-light">';
+    for (let i = LIGHT.length - 1; i >= 0; i--) h += '<button class="cl-lt' + (i === lt ? ' on' : '') + '" data-cl-lt="' + i + '" title="' + (i === LIGHT.length - 1 ? 'Lightest' : i === 0 ? 'Darkest' : 'Lighter / darker') + '"><i data-cl-ltc="' + i + '"></i></button>';
+    h += '</div><div class="cl-pick"><span class="note">' + (hc ? 'Your color' : 'Natural') + '</span>' + (hc ? '<i style="background:' + hc + '"></i>' : '') + '</div></div>';
+    return h;
+  }
+  function paintWheel(o) {
+    const cv = o.querySelector('[data-cl-wheel]'); if (!cv || !meta || !meta.hairColors) return;
+    const g = cv.getContext('2d'), cells = wheel(lt), n = 2 * WR + 1, hc = hairColor();
+    g.clearRect(0, 0, cv.width, cv.height);
+    cells.forEach((h, k) => { if (!h) return; g.fillStyle = h; g.fillRect((k % n) * WC, ((k / n) | 0) * WC, WC, WC); });
+    // gewählte Farbe: jede Zelle mit ihr bekommt einen Rahmen (hell auf dunkel, dunkel auf hell)
+    if (hc) cells.forEach((h, k) => {
+      if (h !== hc) return; const x = (k % n) * WC, y = ((k / n) | 0) * WC;
+      g.fillStyle = labOf(h)[0] > 55 ? '#12101f' : '#fff8e8';
+      g.fillRect(x, y, WC, 1); g.fillRect(x, y + WC - 1, WC, 1); g.fillRect(x, y, 1, WC); g.fillRect(x + WC - 1, y, 1, WC);
+    });
+    // Helligkeitsknöpfe: Grau der Stufe
+    o.querySelectorAll('[data-cl-ltc]').forEach(i => { const c = wheel(Number(i.dataset.clLtc)); i.style.background = c[WR * n + WR]; });
   }
   // Vorschau-Bildchen eines Kleidungsstücks: Rowan von schräg vorn damit (fehlende: nur der Umriss in Schattenblau)
   function icon(cv, id) {
@@ -235,6 +322,7 @@
   function paint(o) {
     const big = o.querySelector('[data-cl-big]');
     if (big) { const f = frame(dir, 6); if (f) { big.width = f.width; big.height = f.height; const g = big.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(f, 0, 0); } }
+    paintWheel(o);
     o.querySelectorAll('[data-cl-icon]').forEach(cv => { if (io && !cv.dataset.clSeen) io.observe(cv); else icon(cv, cv.dataset.clIcon); });
   }
   function bind(o, redraw) {
@@ -249,6 +337,16 @@
       const c = st(); if (c) delete c.nu[id];
       redraw();
     });
+    o.querySelectorAll('[data-cl-dye]').forEach(b => b.onclick = () => { dye(b.dataset.clDye || null); try { sfx('booster_card_whoosh', .22); } catch (e) {} redraw(); });
+    o.querySelectorAll('[data-cl-lt]').forEach(b => b.onclick = () => { lt = Number(b.dataset.clLt); try { sfx('ui_click', .3); } catch (e) {} redraw(); });
+    const wv = o.querySelector('[data-cl-wheel]');
+    if (wv) wv.onclick = (e) => {
+      const r = wv.getBoundingClientRect(), n = 2 * WR + 1;
+      const i = Math.floor((e.clientX - r.left) / r.width * n), j = Math.floor((e.clientY - r.top) / r.height * n);
+      if (i < 0 || j < 0 || i >= n || j >= n) return;
+      const h = wheel(lt)[j * n + i]; if (!h) return;
+      dye(h); try { sfx('booster_card_whoosh', .22); } catch (e2) {} redraw();
+    };
     // „NEW“ bleibt am Stück, bis man es anklickt oder anzieht
   }
   (window.PPPocketsExtra = window.PPPocketsExtra || []).push({ id: 'clothes', label: 'Clothes', count: () => GRID().filter(has).length, html, bind });
@@ -260,6 +358,11 @@
     + '.cl-t{position:relative;padding:3px;line-height:0;background:#1a1a2e;box-shadow:0 0 0 2px #3e3e51}.cl-t canvas{image-rendering:pixelated;display:block}'
     + '.cl-t.on{box-shadow:0 0 0 2px #fbc86a,0 0 0 4px #12101f}.cl-t.sel:not(.on){box-shadow:0 0 0 2px #9ba3ca}'
     + '.cl-new{position:absolute;right:-4px;top:-6px;font-style:normal;font-size:10px;line-height:1;padding:2px 3px;background:#fbc86a;color:#12101f}'
+    + '.cl-dye{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.cl-sw{display:flex;padding:3px;background:#1a1a2e;box-shadow:0 0 0 2px #3e3e51}'
+    + '.cl-sw i{display:block;width:6px;height:18px}.cl-sw.on{box-shadow:0 0 0 2px #fbc86a,0 0 0 4px #12101f}'
+    + '.cl-wheel{display:flex;align-items:flex-start;gap:10px;margin:4px 0 8px}.cl-wheel canvas{image-rendering:pixelated;cursor:pointer;background:#1a1a2e;padding:4px;box-shadow:0 0 0 2px #3e3e51}'
+    + '.cl-light{display:flex;flex-direction:column;gap:4px}.cl-lt{padding:2px;line-height:0;background:#1a1a2e;box-shadow:0 0 0 2px #3e3e51}.cl-lt i{display:block;width:12px;height:10px}'
+    + '.cl-lt.on{box-shadow:0 0 0 2px #fbc86a}.cl-pick{display:flex;flex-direction:column;gap:4px}.cl-pick i{display:block;width:24px;height:24px;box-shadow:0 0 0 2px #3e3e51}'
     + '@media (max-width:560px){.cl-wrap{flex-direction:column;align-items:stretch}}';
   document.head.append(css);
 

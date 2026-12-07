@@ -503,6 +503,8 @@ ITEMS['harbor_cup_cap'] = hat(CAP, {'T': {'ramp': RAMP('#8c93a6', '#b9bfcc', '#d
 # Modelle und Zeichnung in academy/tools/hair.py (3D um Kopf und Körper, alle Ansichten aus einem Modell)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import hair as HAIRS
+import hair_colors as HAIR_COLORS
+assert HAIR_COLORS.SOURCE == HAIRS.BROWN, "hair_colors.SOURCE muss hair.BROWN sein (die Laufzeit färbt diese Töne um)"
 for _id, _st in HAIRS.STYLES.items(): ITEMS['hair_' + _id] = {'slot': 'hair', 'style': _st}
 def render_hair(it, f):
     return HAIRS.render(it['style'], f)
@@ -559,6 +561,7 @@ def write_index(gen=None):
             'phases': ['stand', 'left foot forward', 'right foot forward'],
             'directions': ['S', 'SE', 'E', 'NE', 'N', 'NW', 'W', 'SW'], 'slots': ['hair', 'top', 'neck', 'face', 'head'],
             'base': BASE, 'layers': ids, 'gen': sorted(gen),
+            'hairColors': HAIR_COLORS.table(),
             'note': 'Ein Layer je Datei <id>.png: 8 Ansichten (S SE E NE N NW W SW) à frameWidth×frameHeight nebeneinander, darunter '
                     'die Laufphasen (Zeile 0 Stand, 1 linker Fuß vor, 2 rechter Fuß vor; Oberkörper dort 1 px tiefer), die Figur '
                     'headroom px tiefer als im Charset rowan.png (Platz für Hüte), sonst durchsichtig. body = Rowan ohne Oberteil und mit Glatze, '
@@ -566,7 +569,9 @@ def write_index(gen=None):
                     'tee_solo = graues T-Shirt (vor der Jackenausgabe), academy_jacket = Uniformjacke ohne Hemd (danach immer). '
                     'Schichtfolge: body, tee_solo bzw. academy_jacket + top, hair, neck, face, head. Die Stücke in gen erzeugt '
                     'academy/tools/clothes.py (nicht von Hand ändern); von Hand gezeichnete Layer einfach dazulegen und '
-                    '"python3 academy/tools/clothes.py --index" laufen lassen. Name, Slot und Text stehen im Katalog CAT in clothes.js.'}
+                    '"python3 academy/tools/clothes.py --index" laufen lassen. Name, Slot und Text stehen im Katalog CAT in clothes.js. '
+                    'hairColors (academy/tools/hair_colors.py): je Palettenfarbe sechs Palettenfarben; die Laufzeit färbt Frisur und '
+                    'Brauen (body) um, Ton i von source wird ramps[Farbe][i].'}
     with open(IDX, 'w', encoding='utf-8') as fh:
         json.dump(meta, fh, ensure_ascii=False, indent=1); fh.write('\n')
     return ids
